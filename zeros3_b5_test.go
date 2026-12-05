@@ -125,6 +125,7 @@ func TestB5RecordBlocksFlag(t *testing.T) {
 // TestB5BlockedRoundTrip compacts compressible objects into restartable records
 // and proves whole reads, ranges, spans, verify -deep and a reopen.
 func TestB5BlockedRoundTrip(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	dir := t.TempDir()
 	s, err := OpenStore(dir)
 	if err != nil {
@@ -238,6 +239,7 @@ func b5Flip(t *testing.T, path string, off int64) {
 // bytes); a damaged table digest fails the span but the whole read, which checks
 // the chunk digest, still serves; verify -deep reports both.
 func TestB5BlockedCorruption(t *testing.T) {
+	g1CDCSpecific(t, "corruption") // DF39: injects damage into a CDC chunk, pack record or cached page that the authority-served content no longer reads
 	for _, where := range []string{"block", "table", "header"} {
 		t.Run(where, func(t *testing.T) {
 			dir, data := b5Blocked(t)
@@ -292,6 +294,7 @@ func TestB5BlockedCorruption(t *testing.T) {
 // TestB5DictionaryCopy: losing the cited dictionary record is survived through its second copy;
 // losing both fails closed.
 func TestB5DictionaryCopy(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	dir, data := b5Blocked(t)
 	path, entries := b5OnlyPack(t, dir)
 	first, last := entries[0], entries[len(entries)-1]
@@ -329,6 +332,7 @@ func TestB5DictionaryCopy(t *testing.T) {
 // the feature, and a pack's records stay unreadable to readers that cannot resolve
 // dictionaries (bundles use decodePackPayload).
 func TestB5FeatureGate(t *testing.T) {
+	g1CDCSpecific(t, "storelevel") // DF39: asserts the exact feature/format set; body records raise the authority level and features
 	dir, _ := b5Blocked(t)
 	var f storeFormat
 	b, _ := os.ReadFile(filepath.Join(dir, "FORMAT.json"))
@@ -439,6 +443,7 @@ func b5Live(t *testing.T, s *Store) *liveSet {
 // packs hold its records in plan order; reads stay exact; the relaid family is not
 // planned again; restartable records compose with it.
 func TestB5ReconRelayout(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // DF39: premise is a CDC-authoritative store the optimizer admits from; the hook already published a record per object
 	l := b5Family(t)
 	s := l.s
 	live := b5Live(t, s)
@@ -501,6 +506,7 @@ func TestB5ReconRelayout(t *testing.T) {
 // TestB5OnlineRelayoutUnderLoad runs online passes with the recon layout and
 // restartable records while readers and writers work; every read is exact.
 func TestB5OnlineRelayoutUnderLoad(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // DF39: premise is a CDC-authoritative store the optimizer admits from; the hook already published a record per object
 	l := b5Family(t)
 	l.close()
 	s := b4OpenMaint(t, l.dir)
@@ -614,6 +620,7 @@ func TestB5HelperProcess(t *testing.T) {
 // relayout pass leaves a store that reopens, deep-verifies and reads exactly, and
 // the next passes converge.
 func TestB5CrashCutsRecover(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // DF39: premise is a CDC-authoritative store the optimizer admits from; the hook already published a record per object
 	for _, point := range []string{hookMaintMarked, hookPackValidated, hookPackAfterRename, hookPackAfterDirSync,
 		hookMaintCarried, hookMaintSwapped, hookMaintDrained, hookMaintBeforePackUnlink, hookMaintRetired} {
 		t.Run(point, func(t *testing.T) {
@@ -702,6 +709,7 @@ func TestB5DamagedStagedPackRefused(t *testing.T) {
 // TestB5RevertAllKeepsPackFeature: reverting every authority record clears the
 // authority features but not packblk, which describes pack records that remain.
 func TestB5RevertAllKeepsPackFeature(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // DF39: premise is a CDC-authoritative store the optimizer admits from; the hook already published a record per object
 	l := b5Family(t)
 	l.close()
 	b5Repack(t, l.dir, repackOptions{BlockLog: 15})
@@ -724,6 +732,7 @@ func TestB5RevertAllKeepsPackFeature(t *testing.T) {
 // only blocks; a repeat reads it whole so the chunk cache admits it; the next
 // repeat is a cache hit with no pack read (served CDC and authority paths alike).
 func TestB5RepeatedSpanAdmits(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	t.Setenv("ZEROS3_CHUNK_CACHE_MIB", "32")
 	dir, data := b5Blocked(t)
 	s, err := OpenStore(dir)
@@ -765,6 +774,7 @@ func TestB5RepeatedSpanAdmits(t *testing.T) {
 }
 
 func TestB5RepeatedSpanAdmitsAuthority(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // DF39: premise is a CDC-authoritative store the optimizer admits from; the hook already published a record per object
 	t.Setenv("ZEROS3_CHUNK_CACHE_MIB", "32")
 	l := b5Family(t)
 	l.close()

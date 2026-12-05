@@ -82,6 +82,7 @@ func TestDF36RepCachedHitLength(t *testing.T) {
 // TestDF36PrefetchChargesResidentBytes: prefetching the same adjacent records twice keeps one copy of each and
 // charges it once (Dot MA30-002).
 func TestDF36PrefetchChargesResidentBytes(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	dir := t.TempDir()
 	s, err := OpenStore(dir)
 	if err != nil {

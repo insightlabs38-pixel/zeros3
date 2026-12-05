@@ -954,6 +954,7 @@ func TestDF12TreeRangeDisjointDamage(t *testing.T) {
 }
 
 func TestDF12NativeTreeClosure(t *testing.T) {
+	g1CDCSpecific(t, "hook") // DF39: the fixture publishes or enumerates its own body records; the hook's record of the same content (or its private base pin) conflicts
 	t.Setenv("ZEROS3_CONCAT_TREE_RANGES", "1")
 	objects := df12Generated()["synthetic-edit-move"]
 	l := df12SignedIngress(t, "qualification", objects)

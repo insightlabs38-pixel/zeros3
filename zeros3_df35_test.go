@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"errors"
 	"fmt"
+	"io"
 	"math/rand/v2"
 	"os"
 	"path/filepath"
@@ -226,14 +227,20 @@ func df35ReadManifest(t *testing.T, s *Store, id string, sum [32]byte) []byte {
 	m, _, err := s.readManifestSHA(id, sum)
 	mustOK(t, err)
 	var out []byte
-	for _, c := range m.Chunks {
-		h, err := decodeHexSHA256(c.SHA256)
-		mustOK(t, err)
-		data, err := s.casRead(h)
-		mustOK(t, err)
-		out = append(out, data...)
+	if m.TotalLength == 0 {
+		return out
 	}
-	return out
+	// The production reader: an authoritative body serves the version when one replaced its chunks.
+	rd := s.openObjectReader(m, byteRange{0, m.TotalLength - 1})
+	defer rd.close()
+	for {
+		d, err := rd.next()
+		if err == io.EOF {
+			return out
+		}
+		mustOK(t, err)
+		out = append(out, d...)
+	}
 }
 
 // The ordinary maintenance passes (gc, repack -recompress, compact) of a small

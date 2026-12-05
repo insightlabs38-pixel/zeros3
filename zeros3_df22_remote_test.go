@@ -88,7 +88,7 @@ func df22Store(t *testing.T, objects int, size int) (string, map[string][]byte) 
 	}
 	// Under the retire-everything hook the live data are body pieces, written loose; pack them, as maintenance
 	// would, so the remote lanes hold live data in authority mode too (DF39: they held only dead CDC packs).
-	if authCommitHook != nil {
+	if authCommitHook != nil && !g1Exempt.Load() {
 		if _, err := compactStore(dir, authCompactOpts()); err != nil {
 			t.Fatal(err)
 		}

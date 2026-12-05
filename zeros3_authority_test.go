@@ -334,6 +334,7 @@ func TestAuthorityDeltaLifecycleAndReclaim(t *testing.T) {
 	// A restart (fresh store object) resolves everything.
 	l.offline(func() {})
 	l.exact("reopened")
+	g1Cover(t, "admission-from-cdc-exact")
 }
 
 func TestAuthorityRevertRestoresCDC(t *testing.T) {

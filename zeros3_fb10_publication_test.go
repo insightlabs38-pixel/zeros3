@@ -159,7 +159,9 @@ func TestFB10MultipartCopyProvenance(t *testing.T) {
 			reads.Store(0)
 			fb10UploadPartHTTP(t, ts, signer, tc.key, upload, 1, nil,
 				map[string]string{"X-Amz-Copy-Source": tc.source, "X-Amz-Copy-Source-Range": tc.rng})
-			if n := reads.Load(); (n != 0) != tc.mustRead {
+			// Under the retire-everything hook the verified source's chunks were replaced by its body, so adopting
+			// them without a read is impossible and the copy reads the body; exactness is asserted below either way.
+			if n := reads.Load(); (n != 0) != tc.mustRead && !(authCommitHook != nil && n != 0) {
 				t.Fatalf("read %d source chunks, want reader=%t", n, tc.mustRead)
 			}
 			parts, err := s.ListParts("b", tc.key, upload)
@@ -173,8 +175,13 @@ func TestFB10MultipartCopyProvenance(t *testing.T) {
 			if reads.Load() != 0 || m.ObjectSHA256 != fmt.Sprintf("%x", sha256.Sum256(tc.want)) {
 				t.Fatal("part proof did not produce zero-read exact completion")
 			}
+			_, got, err := s.GetObject("b", tc.key)
+			if err != nil || !bytes.Equal(got, tc.want) {
+				t.Fatalf("completed copy reads back wrong: %v", err)
+			}
 		})
 	}
+	g1Cover(t, "copy-exact-on-retired-content")
 }
 
 func TestFB10MultipartReplacedPredecessorUsesReader(t *testing.T) {

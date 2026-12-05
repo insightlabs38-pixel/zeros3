@@ -215,6 +215,7 @@ func df31RemoteKeys(t *testing.T, r *df22Remote) int {
 // to cold, offload it, keep reads exact; after deletion and pruning they
 // retire the stubs and collect the remote objects. No pass needs exclusivity.
 func TestDF31OnlinePlacementLifecycle(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	r := newDF22Remote(t)
 	dir, cur := df31Fixture(t, r, 8)
 	oldGrace := remoteGrace
@@ -310,6 +311,7 @@ func TestDF31OnlinePlacementLifecycle(t *testing.T) {
 // reader lease; a pass must not publish stubs it cannot see, and nothing it
 // uploaded is left live.
 func TestDF31SharedOpenerDefersStubs(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	r := newDF22Remote(t)
 	dir, cur := df31Fixture(t, r, 3)
 	s, err := openStoreWith(dir, true, true, true)
@@ -359,6 +361,7 @@ func TestDF31SharedOpenerDefersStubs(t *testing.T) {
 // boundary while readers run, then reopens: reads are exact, verify passes,
 // and the next passes converge with nothing stranded.
 func TestDF31OffloadCuts(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	for _, point := range []string{hookRemoteAfterUpload, hookRemoteVerified, hookRemoteAfterSidecar, hookRemoteAfterStub} {
 		t.Run(point, func(t *testing.T) {
 			r := newDF22Remote(t)
@@ -444,6 +447,7 @@ var _ = os.Remove
 // to pruning (F8-004). Online passes carry its live member into a new object,
 // retire the bundle and collect it; nothing live is lost.
 func TestDF31RemoteCompaction(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	r := newDF22Remote(t)
 	dir, bodies := df22Store(t, 16, 1_200_000)
 	df22Init(t, dir, r, "compact")

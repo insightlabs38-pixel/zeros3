@@ -32427,6 +32427,7 @@ func TestRepack_AbortsWhenASourcePackIsUnusable(t *testing.T) {
 // the repack (FB-03 M-A7): the pack stays byte for byte, its copy is
 // quarantined, nothing is laundered and the rest of the repack runs.
 func TestRepack_IsolatesCorruptLiveSource(t *testing.T) {
+	g1CDCSpecific(t, "corruption") // DF39: injects damage into a CDC chunk, pack record or cached page that the authority-served content no longer reads
 	useLooseLayout(t, "fixture is loose chunks that compact/repack convert (the packed default is covered by the direct-pack and TestLayoutMatrix tests)")
 	fx := buildDeadPackStore(t, 1_500_000, 1_500_000, 82)
 	s, _ := OpenStore(fx.dir)
@@ -32501,6 +32502,7 @@ func TestRepack_AbortsWhenReplacementFailsValidation(t *testing.T) {
 }
 
 func TestRepack_ConflictingPackedCopiesBlockDestructiveWork(t *testing.T) {
+	g1CDCSpecific(t, "corruption") // DF39: injects damage into a CDC chunk, pack record or cached page that the authority-served content no longer reads
 	useLooseLayout(t, "fixture is loose chunks that compact/repack convert (the packed default is covered by the direct-pack and TestLayoutMatrix tests)")
 	fx := buildDeadPackStore(t, 1_000_000, 1_000_000, 84)
 	s, _ := OpenStore(fx.dir)
@@ -37752,6 +37754,7 @@ func TestTierRebalance_DryRunThenApplyOnLooseChunks(t *testing.T) {
 func tierPackedStore(t *testing.T, dir string) { t.Helper(); compactTestDir(t, dir) }
 
 func TestTierRebalance_WholePackMoveKeepsBytes(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	useLooseLayout(t, "asserts exact tier plan counts over chunk records; sealed segments add inline manifest records to every plan (tier moves of segment packs: TestP1C_TierMoveCarriesInlineManifests)")
 	dir := t.TempDir()
 	s, _ := OpenStore(dir)
@@ -44341,6 +44344,7 @@ func TestUploadPartCopy_ProtocolAndFailures(t *testing.T) {
 }
 
 func TestRepack_KeepUnchangedChecksReplacement(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	useLooseLayout(t, "stage the pack layout before testing recompression")
 	for _, scenario := range []struct {
 		name    string

@@ -300,6 +300,7 @@ func TestDF24PlanCacheDamage(t *testing.T) {
 // by the plan, but its publication re-encodes from verified reads, fails closed, and publishes nothing
 // wrong; deep verify reports the damage independently of the cache.
 func TestDF24PlanCacheCannotHideRot(t *testing.T) {
+	g1CDCSpecific(t, "corruption") // DF39: injects damage into a CDC chunk, pack record or cached page that the authority-served content no longer reads
 	l := df24Lab(t)
 	dry := df24Optimize(t, l, OptimizePolicy{})
 	if len(dry.Changes) == 0 {

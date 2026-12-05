@@ -14,6 +14,7 @@ import (
 )
 
 func TestDF5ScopedRepairProcessCuts(t *testing.T) {
+	g1CDCSpecific(t, "cdcref") // DF39: the fixture builds records or representations whose components are named CDC chunk ids of another object
 	if cut := os.Getenv("ZEROS3_DF5_REPAIR_CUT"); cut != "" {
 		withTestHook(t, func(point string) {
 			if point == cut {

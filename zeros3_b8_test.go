@@ -471,6 +471,7 @@ func TestB8EvalCycles(t *testing.T) {
 // TestB8IncumbentAndProfiles: offering canonical options never plans a worse objective than the same run
 // without them, the hot profile refuses replayed representations, and unsupported containers keep CDC.
 func TestB8IncumbentAndProfiles(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // DF39: premise is a CDC-authoritative store the optimizer admits from; the hook already published a record per object
 	l := newAuthLab(t)
 	v := b8Tree(17, 12)
 	for i := range 3 {

@@ -20,14 +20,17 @@ import (
 )
 
 func TestDF5IncumbentCompiledRepair(t *testing.T) {
+	g1CDCSpecific(t, "cdcref") // DF39: the fixture builds records or representations whose components are named CDC chunk ids of another object
 	df5CompiledRepair(t, false, false)
 }
 
 func TestDF5ScopedCompiledRepair(t *testing.T) {
+	g1CDCSpecific(t, "cdcref") // DF39: the fixture builds records or representations whose components are named CDC chunk ids of another object
 	df5CompiledRepair(t, true, false)
 }
 
 func TestDF5MetadataLastControl(t *testing.T) {
+	g1CDCSpecific(t, "cdcref") // DF39: the fixture builds records or representations whose components are named CDC chunk ids of another object
 	df5CompiledRepair(t, true, true)
 }
 
@@ -115,6 +118,7 @@ func df5CompiledRepair(t *testing.T, exact, metadataLast bool) {
 }
 
 func TestDF5DiscoveryMatchesBruteClosure(t *testing.T) {
+	g1CDCSpecific(t, "hook") // DF39: the fixture publishes or enumerates its own body records; the hook's record of the same content (or its private base pin) conflicts
 	l := authMigratedLab(t)
 	root := mustLoad(t, l.s, sha256.Sum256(l.want["k3"]))
 	if len(root.Bases) == 0 {
@@ -165,6 +169,7 @@ type df5ResponseBody struct {
 }
 
 func TestDF5ScopedStreamRefusesInvalidBody(t *testing.T) {
+	g1CDCSpecific(t, "cdcref") // DF39: the fixture builds records or representations whose components are named CDC chunk ids of another object
 	raw := gf2TarFixture(t, false)
 	base := gf2GzipFixture(t, raw, 1, 65<<10, "basis.tar")
 	target := gf2GzipFixture(t, raw, 9, 83<<10, "changed.tar")
@@ -335,6 +340,7 @@ func TestDF5DiscoveryScale(t *testing.T) {
 }
 
 func TestDF5ScopedMultiBaseSnapshot(t *testing.T) {
+	g1CDCSpecific(t, "hook") // DF39: the fixture publishes or enumerates its own body records; the hook's record of the same content (or its private base pin) conflicts
 	a, b := genRandomBytes(915, 256<<10), genRandomBytes(916, 256<<10)
 	target := append(bytes.Clone(a), b...)
 	for i := 4095; i < len(target); i += 4096 {

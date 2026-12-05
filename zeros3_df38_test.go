@@ -65,7 +65,7 @@ func df38Store(t *testing.T, n int) (string, map[string][]byte) {
 	if err := s.Close(); err != nil {
 		t.Fatal(err)
 	}
-	if authCommitHook != nil { // the live body pieces are loose: pack them so they are offloaded (as df22Store)
+	if authCommitHook != nil && !g1Exempt.Load() { // the live body pieces are loose: pack them so they are offloaded (as df22Store)
 		if _, err := compactStore(dir, authCompactOpts()); err != nil {
 			t.Fatal(err)
 		}
@@ -308,6 +308,7 @@ func TestDF38UnmanagedRefusesCollect(t *testing.T) {
 // C3/C4: overlapping roots over churn; releasing one keeps the others; the
 // final release lets the collector reclaim everything no stub names.
 func TestDF38OverlappingRootsRelease(t *testing.T) {
+	g1CDCSpecific(t, "accounting") // DF39: asserts exact reclaim or remote object counts; the hook's records retire CDC chunks between the counted steps
 	r := newDF22Remote(t)
 	dir, bodies := df38Setup(t, r, "c3", 12, 0)
 	snap1 := maps.Clone(bodies)
@@ -371,6 +372,7 @@ func mustRS(t *testing.T, dir string) *remoteStore {
 // C6: every way the protection state can be missing, damaged, foreign or
 // stale stops collection before any deletion.
 func TestDF38CollectFailsClosed(t *testing.T) {
+	g1CDCSpecific(t, "accounting") // DF39: asserts exact reclaim or remote object counts; the hook's records retire CDC chunks between the counted steps
 	r := newDF22Remote(t)
 	for _, c := range []struct {
 		name        string
@@ -493,6 +495,7 @@ func TestDF38CollectFailsClosed(t *testing.T) {
 
 // C6 (remote faults): list or registry/manifest GET failures stop collection.
 func TestDF38CollectRemoteFaults(t *testing.T) {
+	g1CDCSpecific(t, "accounting") // DF39: asserts exact reclaim or remote object counts; the hook's records retire CDC chunks between the counted steps
 	r := newDF22Remote(t)
 	for _, c := range []struct {
 		name string
@@ -761,6 +764,7 @@ func TestDF38OwnerRestore(t *testing.T) {
 // Migration: a legacy repository is held until its unmanaged copy is
 // adopted as a managed backup; then the copy survives collection.
 func TestDF38LegacyAdoption(t *testing.T) {
+	g1CDCSpecific(t, "accounting") // DF39: asserts exact reclaim or remote object counts; the hook's records retire CDC chunks between the counted steps
 	r := newDF22Remote(t)
 	dir, bodies := df38Store(t, 6)
 	if err := RemoteInit(dir, remoteConfig{Endpoint: r.url, Bucket: r.bucket, Prefix: "legacy", Region: "us-east-1"}); err != nil {
@@ -820,6 +824,7 @@ func TestDF38LegacyAdoption(t *testing.T) {
 // same committed backup or starts over, and collection never deletes a
 // committed root's body.
 func TestDF38CreateCrashTable(t *testing.T) {
+	g1CDCSpecific(t, "accounting") // DF39: asserts exact reclaim or remote object counts; the hook's records retire CDC chunks between the counted steps
 	r := newDF22Remote(t)
 	for _, c := range []struct {
 		point     string
@@ -878,6 +883,7 @@ func TestDF38CreateCrashTable(t *testing.T) {
 
 // C5: crashes inside release and init converge on rerun.
 func TestDF38ReleaseAndInitCrashes(t *testing.T) {
+	g1CDCSpecific(t, "accounting") // DF39: asserts exact reclaim or remote object counts; the hook's records retire CDC chunks between the counted steps
 	r := newDF22Remote(t)
 	for _, point := range []string{hookManagedIntent, hookManagedRegistryPut, hookManagedFenced, hookBackupReleased} {
 		t.Run("release/"+point, func(t *testing.T) {
@@ -1019,6 +1025,7 @@ func TestDF38ProbeRefusesUnconditionalEndpoint(t *testing.T) {
 // retires the deleted keys' stubs and collects with zero grace, yet keeps every
 // protected object; after the release the same maintenance reclaims them.
 func TestDF38OnlineMaintenanceCollect(t *testing.T) {
+	g1CDCSpecific(t, "accounting") // DF39: asserts exact reclaim or remote object counts; the hook's records retire CDC chunks between the counted steps
 	r := newDF22Remote(t)
 	dir, bodies := df38Setup(t, r, "c1online", 6, 0)
 	acked := maps.Clone(bodies)
@@ -1183,6 +1190,7 @@ func TestDF38CollectLostUnprotectedStub(t *testing.T) {
 		t.Fatalf("collect after repair: %+v %v", c, err)
 	}
 	df38Read(t, dir, bodies)
+	g1Cover(t, "remote-collect-protects-live")
 }
 
 // C5 (takeover): a crash at each step of a takeover leaves exactly one owner
@@ -1190,6 +1198,7 @@ func TestDF38CollectLostUnprotectedStub(t *testing.T) {
 // neither until the rerun fences the new one); protected bodies survive and
 // the rerun converges.
 func TestDF38TakeoverCrashes(t *testing.T) {
+	g1CDCSpecific(t, "accounting") // DF39: asserts exact reclaim or remote object counts; the hook's records retire CDC chunks between the counted steps
 	r := newDF22Remote(t)
 	for _, point := range []string{hookManagedIntent, hookManagedRegistryPut, hookManagedFenced} {
 		t.Run(point, func(t *testing.T) {

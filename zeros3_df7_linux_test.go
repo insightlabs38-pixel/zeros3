@@ -344,6 +344,7 @@ func TestDF7IndependentHistories(t *testing.T) {
 }
 
 func TestDF7CompactedNumericRetainsImportanceMatrix(t *testing.T) {
+	g1CDCSpecific(t, "hook") // DF39: the fixture publishes or enumerates its own body records; the hook's record of the same content (or its private base pin) conflicts
 	source, matrix, target := zn7QuantFixture(t, ncQcoreQ4_K, 12, ncQcoreStrict)
 	l := newAuthLab(t)
 	l.put("model/00-basis.gguf", source)

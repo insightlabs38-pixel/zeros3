@@ -76,6 +76,7 @@ func df37Converge(t *testing.T, s *Store, opt MaintOptions, max int) []MaintRepo
 // a pass seals an active segment holding cold-bound history and the next pass
 // places it; without rotation the same store converges with the history hot.
 func TestDF37RotateActiveSegmentPlacesHistory(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	for _, rotate := range []bool{false, true} {
 		t.Run(fmt.Sprintf("rotate=%v", rotate), func(t *testing.T) {
 			df37SetRotateMin(t, map[bool]int64{false: math.MaxInt64, true: 1 << 20}[rotate])
@@ -162,6 +163,7 @@ func TestDF37RotateActiveSegmentPlacesHistory(t *testing.T) {
 // TestDF37RotateThreshold: below the minimum, or when eligible payload is
 // under a quarter of the segment, nothing rotates.
 func TestDF37RotateThreshold(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	df37SetRotateMin(t, 64<<20)
 	s, _ := df37Open(t, 4)
 	opt := defaultMaintOptions()
@@ -391,6 +393,7 @@ func TestDF37RotateCrash(t *testing.T) {
 // pending is continued after a short gap, not after the (hour-long) interval;
 // the drained store reports nothing pending and schedules no continuation.
 func TestDF37RunnerContinuesBacklog(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	old := maintContinueMinGap
 	maintContinueMinGap = 10 * time.Millisecond
 	t.Cleanup(func() { maintContinueMinGap = old })
@@ -592,6 +595,7 @@ func mustOK2[T any](_ T, err error) {
 // one re-check continuation on first sight) and rotated once a pass finds it
 // unchanged. A large eligible payload rotates even while growing.
 func TestDF37RotateWaitsForQuiet(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	df37SetRotateMin(t, 1<<20)
 	s, _ := df37Open(t, 8) // ~6.4 MB eligible of ~9.7 MB, below 16 MiB
 	opt := defaultMaintOptions()
@@ -679,6 +683,7 @@ func FuzzDF37ContinueGap(f *testing.F) {
 // TestDF37RotateQuarterRule: eligible payload above the minimum but under a
 // quarter of a mostly current segment never rotates, quiet or not.
 func TestDF37RotateQuarterRule(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	df37SetRotateMin(t, 100_000)
 	s, err := openStoreWith(t.TempDir(), true, true, true)
 	mustOK(t, err)

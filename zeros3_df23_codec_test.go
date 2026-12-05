@@ -170,6 +170,7 @@ func df23NativeObjs() map[string][]byte {
 // TestDF23NativeColdRoundTrip: cold compaction writes LZRC records with a pack
 // dictionary; whole reads, ranges, block spans, verify -deep and a reopen are exact.
 func TestDF23NativeColdRoundTrip(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	objs := df23NativeObjs()
 	dir := df23Native(t, objs)
 	s, err := OpenStore(dir)
@@ -243,6 +244,7 @@ func df23ColdPack(t *testing.T, dir string) (string, []packEntry) {
 // which check the chunk digest, still serve; one damaged dictionary copy is
 // survived through the other, both fail closed.
 func TestDF23NativeDamage(t *testing.T) {
+	g1CDCSpecific(t, "corruption") // DF39: injects damage into a CDC chunk, pack record or cached page that the authority-served content no longer reads
 	objs := map[string][]byte{"a": b5Text(51, 2<<20)}
 	for _, where := range []string{"block", "table", "header", "dict1", "dict2"} {
 		t.Run(where, func(t *testing.T) {
@@ -313,6 +315,7 @@ func TestDF23NativeDamage(t *testing.T) {
 // TestDF23NativeFeatureGate: a build without packlzrc refuses the store; a
 // codec-2 reader refuses a codec-6 table and the reverse.
 func TestDF23NativeFeatureGate(t *testing.T) {
+	g1CDCSpecific(t, "storelevel") // DF39: asserts the exact feature/format set; body records raise the authority level and features
 	dir := df23Native(t, map[string][]byte{"a": b5Text(61, 1<<20)})
 	var f storeFormat
 	b, _ := os.ReadFile(filepath.Join(dir, "FORMAT.json"))
@@ -344,6 +347,7 @@ func TestDF23NativeFeatureGate(t *testing.T) {
 // TestDF23NativeRemoteSpans: offloaded LZRC packs serve 4 KiB ranges from their
 // covered blocks, with tables and the dictionary from the stub's read index.
 func TestDF23NativeRemoteSpans(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	r := newDF22Remote(t)
 	objs := map[string][]byte{"a": b5Text(71, 3<<20), "b": b5Text(72, 1<<20)}
 	old := smallObjectSegments

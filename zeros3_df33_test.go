@@ -227,6 +227,7 @@ func TestDF33ColdDictSmallObjects(t *testing.T) {
 // the large-dictionary pack is retired with its dictionary (pack-local: no
 // shared-base closure), survivors read exactly and verify -deep passes.
 func TestDF33BigDictLifecycle(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	objs := df33BigObjects(600)
 	dir := df23Native(t, objs)
 	s, err := OpenStore(dir)
@@ -304,6 +305,7 @@ func df33ResetDicts() {
 // bytes; an unknown-feature reader (the feature removed from the known set
 // cannot be simulated in-process) is covered by the old-binary check in DF33/raw.
 func TestDF33BigDictDamage(t *testing.T) {
+	g1CDCSpecific(t, "corruption") // DF39: injects damage into a CDC chunk, pack record or cached page that the authority-served content no longer reads
 	objs := df33BigObjects(600)
 	for _, where := range []string{"dict1", "dict2", "block", "table"} {
 		t.Run(where, func(t *testing.T) {
@@ -447,6 +449,7 @@ func FuzzDF33SelectNativeDict(f *testing.F) {
 // dictionary its blocks cite (kind 2) and not its second copy; with a cold
 // dictionary cache, ranges and whole reads are exact and need no dictionary GET.
 func TestDF33RemoteIndexCitedDict(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	r := newDF22Remote(t)
 	old := smallObjectSegments
 	smallObjectSegments = false // manifests stay files, so the packs are offloadable
@@ -503,6 +506,7 @@ func TestDF33RemoteIndexCitedDict(t *testing.T) {
 // reads every object exactly and verifies; a second repack converges to the
 // large dictionary.
 func TestDF33BigDictPublicationKill(t *testing.T) {
+	g1CDCSpecific(t, "storelevel") // DF39: asserts the exact feature/format set; body records raise the authority level and features
 	opt := repackOptions{Tier: "cold", TargetBytes: defaultPackTargetBytes, MaxLivePercent: 100, Compress: true, Recompress: true}
 	if cut := os.Getenv("ZEROS3_DF33_KILL"); cut != "" {
 		testHook = func(point string) {

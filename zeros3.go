@@ -66889,6 +66889,7 @@ func (s *Store) openObjectReader(man manifestV1, rng byteRange) objectReader {
 
 // openServedReader is openObjectReader for a manifest that is already in served form.
 func (s *Store) openServedReader(sm *servedManifest, rng byteRange) objectReader {
+	var authErr error
 	if s.authMay() {
 		rd, err := s.authOpenReader(sm.man, rng)
 		if rd != nil {
@@ -66897,8 +66898,34 @@ func (s *Store) openServedReader(sm *servedManifest, rng byteRange) objectReader
 		if err != nil {
 			s.auth.fallbacks.Add(1)
 			log.Printf("zeros3: authoritative body of manifest %s unreadable, trying its CDC chunk list: %v", sm.man.ManifestUUID, err)
+			authErr = err
 		}
 	}
+	rd := s.openFallbackReader(sm, rng)
+	if authErr != nil {
+		return &authCauseReader{rd, authErr}
+	}
+	return rd
+}
+
+// authCauseReader is a fallback reader for content whose authoritative body
+// failed: when the fallback fails too (its chunks were reclaimed), the error
+// keeps its class and also names the body's failure, the cause a caller can act
+// on (for example missing remote credentials).
+type authCauseReader struct {
+	objectReader
+	cause error
+}
+
+func (r *authCauseReader) next() ([]byte, error) {
+	d, err := r.objectReader.next()
+	if err != nil && err != io.EOF {
+		err = fmt.Errorf("%w (authoritative body: %v)", err, r.cause)
+	}
+	return d, err
+}
+
+func (s *Store) openFallbackReader(sm *servedManifest, rng byteRange) objectReader {
 	// Whole structured reconstruction is slower than authoritative CDC for
 	// every measured kind. Keep structural decoding for ranges and verification.
 	whole := rng.start == 0 && rng.end == sm.man.TotalLength-1

@@ -162,6 +162,7 @@ func TestB9FrameScan(t *testing.T) {
 // reads exactly through reopen, gc and compaction; deleted contents are retired by tombs and their
 // groups reclaimed; a retired identity is published again; revert, ungroup and regroup keep it exact.
 func TestB9GroupedLifecycle(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // DF39: premise is a CDC-authoritative store the optimizer admits from; the hook already published a record per object
 	b9Grouped(t, 8<<10)
 	l := newAuthLab(t)
 	b9SmallHistory(l, 3, 24, 3)
@@ -249,7 +250,8 @@ func TestB9GroupedLifecycle(t *testing.T) {
 // TestB9MixedLegacyAndGrouped: records published as files before grouping keep reading beside grouped
 // ones; a grouped generation supersedes its file; repack regroups the rest.
 func TestB9MixedLegacyAndGrouped(t *testing.T) {
-	authLegacyLayout(t) // the first phase must write record files whatever ZEROS3_RECORD_GROUPS says
+	g1CDCSpecific(t, "cdcbaseline") // DF39: premise is a CDC-authoritative store the optimizer admits from; the hook already published a record per object
+	authLegacyLayout(t)             // the first phase must write record files whatever ZEROS3_RECORD_GROUPS says
 	l := newAuthLab(t)
 	b9SmallHistory(l, 5, 12, 2)
 	l.reclaim()
@@ -301,6 +303,7 @@ func TestB9MixedLegacyAndGrouped(t *testing.T) {
 // cuts the torn tail; a damaged frame fails its own content closed (never another record's bytes) and
 // verify reports it; damaged seals fall back to the scan; a foreign group header refuses the open.
 func TestB9GroupFaults(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // DF39: premise is a CDC-authoritative store the optimizer admits from; the hook already published a record per object
 	b9Grouped(t, 1<<20)
 	l := newAuthLab(t)
 	b9SmallHistory(l, 7, 10, 2)
@@ -550,6 +553,7 @@ func TestB9ConcurrentGrouped(t *testing.T) {
 // TestB9CrossProcess: records another process publishes into groups are seen by an open store (the
 // tail refresh), and its compaction (another process unlinking groups) is followed by a reload.
 func TestB9CrossProcess(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // DF39: premise is a CDC-authoritative store the optimizer admits from; the hook already published a record per object
 	b9Grouped(t, 4<<10)
 	l := newAuthLab(t)
 	b9SmallHistory(l, 13, 10, 2)
@@ -582,6 +586,7 @@ func TestB9CrossProcess(t *testing.T) {
 // of gc/repack compaction (frames copied, groups unlinked, legacy files unlinked by regroup) and of
 // ungrouping. After each: every acknowledged object is exact, reclamation converges, deep verify passes.
 func TestB9CrashMatrix(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // DF39: premise is a CDC-authoritative store the optimizer admits from; the hook already published a record per object
 	if testing.Short() {
 		t.Skip("process-kill matrix")
 	}
@@ -1054,6 +1059,7 @@ func TestB9WindowCache(t *testing.T) {
 // TestB9ActiveGroupReclaimed: records retired while their group is still the active (unsealed) one are
 // reclaimed too: compaction seals a mostly dead active group above 64 KiB and rewrites it.
 func TestB9ActiveGroupReclaimed(t *testing.T) {
+	g1CDCSpecific(t, "cdcref") // DF39: the fixture builds records or representations whose components are named CDC chunk ids of another object
 	b9Grouped(t, 1<<20)
 	l := newAuthLab(t)
 	l.put("x", genRandomBytes(7, 200_000))

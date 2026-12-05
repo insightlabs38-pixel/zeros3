@@ -16,6 +16,7 @@ import (
 )
 
 func TestFB09LegacyCopy(t *testing.T) {
+	g1CDCSpecific(t, "storelevel") // DF39: asserts the exact feature/format set; body records raise the authority level and features
 	for _, mode := range []string{"legacy", "j2"} {
 		t.Run(mode, func(t *testing.T) {
 			t.Setenv("ZEROS3_JOURNAL_FORMAT", mode)

@@ -59,6 +59,7 @@ func c16Fixture(t *testing.T) c16Case {
 }
 
 func TestC16NamedBaseReplication(t *testing.T) {
+	g1CDCSpecific(t, "hook") // DF39: the fixture publishes or enumerates its own body records; the hook's record of the same content (or its private base pin) conflicts
 	fixture := c16Fixture(t)
 	creds := Credentials{AccessKeyID: defaultAccessKeyID, SecretAccessKey: defaultSecretAccessKey}
 	src := httptest.NewServer(NewServer(fixture.src.s, creds, defaultRegion))
@@ -123,6 +124,7 @@ func c16ImportWire(t *testing.T, dst *authLab, fixture c16Case, mutate func(*aut
 }
 
 func TestC16NamedBaseChecksScopeAndFrame(t *testing.T) {
+	g1CDCSpecific(t, "hook") // DF39: the fixture publishes or enumerates its own body records; the hook's record of the same content (or its private base pin) conflicts
 	fx := c16Fixture(t)
 	for _, scenario := range []string{"unmatched-scope", "stale-version", "bad-frame", "wrong-size"} {
 		t.Run(scenario, func(t *testing.T) {
@@ -183,6 +185,7 @@ func TestC16NamedBaseDiscoveryAuthentication(t *testing.T) {
 }
 
 func TestC16NamedBaseDecodedBudget(t *testing.T) {
+	g1CDCSpecific(t, "hook") // DF39: the fixture publishes or enumerates its own body records; the hook's record of the same content (or its private base pin) conflicts
 	dst := newAuthLab(t)
 	var compressed bytes.Buffer
 	writer := gzip.NewWriter(&compressed)
@@ -207,6 +210,7 @@ func TestC16NamedBaseDecodedBudget(t *testing.T) {
 }
 
 func TestC16DerivedBaseImportCuts(t *testing.T) {
+	g1CDCSpecific(t, "hook") // DF39: the fixture publishes or enumerates its own body records; the hook's record of the same content (or its private base pin) conflicts
 	fx := c16Fixture(t)
 	for _, cut := range []string{hookPackBeforePublish, hookAuthImportChunks, hookAfterManifestPublished, hookAfterJournalSync} {
 		t.Run(cut, func(t *testing.T) {

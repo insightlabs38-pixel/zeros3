@@ -1283,6 +1283,7 @@ func repSmallCompact() compactOptions {
 }
 
 func TestRepELFSectionsPreserveGapsAndOverlaps(t *testing.T) {
+	g1CDCSpecific(t, "cdcref") // DF39: the fixture builds records or representations whose components are named CDC chunk ids of another object
 	body := genRandomBytes(946, 320_000)
 	copy(body[:7], "\x7fELF\x02\x01\x01")
 	order := binary.LittleEndian

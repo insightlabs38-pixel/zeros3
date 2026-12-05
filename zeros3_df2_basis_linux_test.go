@@ -262,6 +262,7 @@ func TestDF2CompactBasis(t *testing.T) {
 }
 
 func TestDF2CompactAuthorityEdges(t *testing.T) {
+	g1CDCSpecific(t, "hook") // DF39: the fixture publishes or enumerates its own body records; the hook's record of the same content (or its private base pin) conflicts
 	payload := gf2TarFixture(t, false)
 	baseRaw := gf2GzipFixture(t, payload, 1, 65<<10, "base.tar")
 	buf := gf2GzipFixture(t, payload, 9, 83<<10, "target.tar")

@@ -1031,6 +1031,7 @@ func TestB3ReachProbe(t *testing.T) {
 // The planner prices a not yet packed component as the pack writer will store it: the
 // level it used to price at (BestSpeed) overstated compressible components by far more.
 func TestAuthPriceMatchesPackedBytes(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	l := newAuthLab(t)
 	rng := rand.New(rand.NewPCG(11, 12))
 	words := make([]string, 400)
@@ -1095,6 +1096,7 @@ func TestAuthPriceMatchesPackedBytes(t *testing.T) {
 // A representation group's economics are reported next to the per-object ones, and
 // the estimate does not depend on the policy threshold that accepts or refuses it.
 func TestAuthGroupEconomicsAreReported(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // DF39: premise is a CDC-authoritative store the optimizer admits from; the hook already published a record per object
 	files := seekFixtures(t)
 	run := func(minSaving float64) AuthReport {
 		l := newAuthLab(t)
@@ -2176,6 +2178,7 @@ func TestNamespaceCloseDuringConsolidation(t *testing.T) {
 // staged chunks and raw records at the recompressed end state, current-storage
 // pricing at what is on disk, across text, model-like, structured and random data.
 func TestAuthPriceIsThePackWritersChoice(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	rng := rand.New(rand.NewPCG(21, 22))
 	var text, csv strings.Builder
 	for text.Len() < 1<<20 {

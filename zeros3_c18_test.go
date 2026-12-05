@@ -39,6 +39,7 @@ func c18PackFixture(t *testing.T) (string, string, []packEntry, map[string][]byt
 }
 
 func TestC18PackDictionaryRepair(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	for _, fault := range []string{"primary", "backup", "both", "unrelated-member"} {
 		t.Run(fault, func(t *testing.T) {
 			dir, packPath, records, bodies := c18PackFixture(t)
@@ -95,6 +96,7 @@ func TestC18PackDictionaryRepair(t *testing.T) {
 }
 
 func TestC18PackDictionaryRepairCuts(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	if cut := os.Getenv("ZEROS3_C18_DICT_KILL"); cut != "" {
 		dir := os.Getenv("ZEROS3_C18_DICT_STORE")
 		lock, err := acquireStoreLock(dir, true)

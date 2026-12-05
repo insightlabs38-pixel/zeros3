@@ -210,7 +210,7 @@ func TestDF39_G1HookOracleSequence(t *testing.T) {
 			rnd := rand.New(rand.NewPCG(seed, 39))
 			fam := [3][]byte{b5Text(seed*10+1, 96<<10), b5Text(seed*10+2, 96<<10), genRandomBytes(int64(seed*10+3), 160<<10)}
 			model := map[string][]byte{}
-			maxRetired := 0
+			maxRetired, optimized := 0, 0
 			pol := defaultServeOptimizePolicy()
 			pol.WorkBudget = 8 << 20
 			for step := range 40 {
@@ -260,6 +260,7 @@ func TestDF39_G1HookOracleSequence(t *testing.T) {
 				case op == 10:
 					_, err := s.AuthorityOptimize(t.Context(), pol)
 					mustOK(t, err)
+					optimized++
 				default:
 					if rnd.IntN(3) == 0 {
 						_, err := s.AuthorityRevertAll()
@@ -276,12 +277,13 @@ func TestDF39_G1HookOracleSequence(t *testing.T) {
 			if err != nil || !res.OK() {
 				t.Fatalf("deep verify: %v %v", err, res.Issues)
 			}
-			if maxRetired == 0 {
-				t.Fatal("no chunk was ever retired: the sequence did not exercise authority")
+			if maxRetired == 0 || optimized == 0 {
+				t.Fatalf("the sequence did not exercise authority: retired %d, optimizer runs %d", maxRetired, optimized)
 			}
-			t.Logf("max retired chunks %d, model keys %d", maxRetired, len(model))
+			t.Logf("max retired chunks %d, optimizer runs %d, model keys %d", maxRetired, optimized, len(model))
 		})
 	}
+	g1Cover(t, "optimizer-exact-on-retired-content")
 }
 
 // The native wire chooser decided on one wall-clock probe (Q1 L-20: a preempted probe turned records raw under

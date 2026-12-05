@@ -76,6 +76,7 @@ func df2LargeFrameAlternatives(t *testing.T, base, target []byte, packets []df2P
 }
 
 func TestDF2LargeLegalFrame(t *testing.T) {
+	g1CDCSpecific(t, "hook") // DF39: the fixture publishes or enumerates its own body records; the hook's record of the same content (or its private base pin) conflicts
 	data := genRandomBytes(741, 300<<10)
 	member := func(seed uint32) []byte {
 		var raw bytes.Buffer

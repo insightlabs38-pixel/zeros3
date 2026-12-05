@@ -381,6 +381,7 @@ func df0DiagnosticTar(t *testing.T, order []int, edit bool) []byte {
 }
 
 func TestDF0Diagnostics(t *testing.T) {
+	g1CDCSpecific(t, "cdcref") // DF39: the fixture builds records or representations whose components are named CDC chunk ids of another object
 	parent := df0DiagnosticTar(t, []int{0, 1, 2, 3, 4, 5}, false)
 	base := df0DiagnosticGzip(t, parent, gzip.BestSpeed)
 	for _, sample := range []df0Object{
@@ -397,6 +398,7 @@ func TestDF0Diagnostics(t *testing.T) {
 }
 
 func TestDF0LiveReadCostProbe(t *testing.T) {
+	g1CDCSpecific(t, "cdcref") // DF39: the fixture builds records or representations whose components are named CDC chunk ids of another object
 	raw := append(gf2TarFixture(t, false), genRandomBytes(539, 90<<10)...)
 	base := df0Object{"base", gf2GzipFixture(t, raw, 1, 65<<10, "source.tar")}
 	target := df0Object{"target", gf2GzipFixture(t, raw, 9, 83<<10, "target.tar")}

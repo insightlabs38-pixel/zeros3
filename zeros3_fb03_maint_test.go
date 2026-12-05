@@ -165,6 +165,7 @@ func fb03Without(want map[string][]byte, keys []string) map[string][]byte {
 // reclaimed; the next pass leaves the pack alone without reading it again;
 // once the record is repaired the quarantine is released and the pack goes.
 func TestFB03_MaintIsolatesCorruptRecord(t *testing.T) {
+	g1CDCSpecific(t, "corruption") // DF39: injects damage into a CDC chunk, pack record or cached page that the authority-served content no longer reads
 	// The undamaged control: what a pass reclaims from this fixture.
 	cdir, _ := fb03MaintFixture(t)
 	cs := b4OpenMaint(t, cdir)
@@ -237,6 +238,7 @@ func TestFB03_MaintIsolatesCorruptRecord(t *testing.T) {
 // file the damaged objects reach. A missing manifest is a root that cannot be
 // resolved: the pass deletes nothing anywhere.
 func TestFB03_MaintProceedsAroundMissingLeaf(t *testing.T) {
+	g1CDCSpecific(t, "corruption") // DF39: injects damage into a CDC chunk, pack record or cached page that the authority-served content no longer reads
 	t.Run("loose-chunk", func(t *testing.T) {
 		dir, want := fb03MaintFixture(t)
 		s := b4OpenMaint(t, dir)
@@ -320,6 +322,7 @@ func TestFB03_MaintProceedsAroundMissingLeaf(t *testing.T) {
 // reaches. After reopening, every undamaged object is intact, every copy of
 // the damaged digest is still there, and a new pass completes.
 func TestFB03_MaintCrashDuringIsolatedPass(t *testing.T) {
+	g1CDCSpecific(t, "corruption") // DF39: injects damage into a CDC chunk, pack record or cached page that the authority-served content no longer reads
 	fixture := func(t *testing.T) (string, *Store, map[string][]byte, []string, map[string][32]byte) {
 		dir, want := fb03MaintFixture(t)
 		s := b4OpenMaint(t, dir)
@@ -358,6 +361,7 @@ func TestFB03_MaintCrashDuringIsolatedPass(t *testing.T) {
 // concatenations of other bodies), with leaf or root damage injected before
 // a pass and repaired after it.
 func TestFB03_MaintModel(t *testing.T) {
+	g1CDCSpecific(t, "accounting") // DF39: asserts exact reclaim or remote object counts; the hook's records retire CDC chunks between the counted steps
 	seeds := 6
 	if testing.Short() {
 		seeds = 2

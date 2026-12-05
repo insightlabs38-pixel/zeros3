@@ -20,6 +20,7 @@ import (
 )
 
 func TestGF8CompiledSnapshotRepair(t *testing.T) {
+	g1CDCSpecific(t, "cdcref") // DF39: the fixture builds records or representations whose components are named CDC chunk ids of another object
 	base := genRandomBytes(62, 480<<10)
 	target := slices.Clone(base)
 	for k := range 19 {

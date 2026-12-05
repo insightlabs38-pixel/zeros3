@@ -171,6 +171,7 @@ func TestB10GroupedMissingBase(t *testing.T) {
 // every record, and online maintenance in a third process defers every unlink and compaction while the
 // opener holds the reader lease; once it closes, maintenance proceeds and the store is exact.
 func TestB10GroupStaleViews(t *testing.T) {
+	g1CDCSpecific(t, "hook") // DF39: the fixture publishes or enumerates its own body records; the hook's record of the same content (or its private base pin) conflicts
 	b9Grouped(t, 4<<10)
 	l := newAuthLab(t)
 	b9SmallHistory(l, 23, 12, 3)

@@ -49,9 +49,29 @@ RULES = [
  (r"^Rep(BundleBackfill|Codec|KindMatrix|ModesAnd|Z4ModelStreaming)", ["rep-lifecycle-exact", "writes-and-reads-stay-exact-under-migration"]),
  # revive on write
  (r"^(Bundle_PartialOverlap|CASBatch_)", ["revive-on-write"]),
+ # pre-existing exemption with no rule (DF38 left the ledger failing on it)
+ (r"^GC_MissingLiveChunkKeepsLiveData_K7$", ["missing-component-refused", "gc-refuses-corrupt-record"]),
+ # DF39: the residual of the repaired hook, by family
+ (r"^(AuthGroupEconomics|B4AuthorityClosures|B5(CrashCuts|OnlineRelayout|ReconRelayout|RepeatedSpanAdmitsAuthority|RevertAll)|B6|B7LazyRep|B8Incumbent|B9(CrashMatrix|CrossProcess|GroupFaults|GroupedLifecycle|MixedLegacy)|FB13LocalizedRebase)",
+  ["admission-from-cdc-exact", "optimizer-exact-on-retired-content"]),
+ (r"^(B10GroupStaleViews|DF12NativeTree|DF2(CompactAuthority|LargeLegal)|GF3NativePhrase|GF6.*Negotiation|DF30Windowed|DF5(Discovery|ScopedMultiBase)|DF7Compacted|C16)",
+  ["admission-from-cdc-exact", "optimizer-exact-on-retired-content", "rep-lifecycle-exact"]),
+ (r"^(GF2NativeCrashBoundaries|GF7PublicationCuts)$", ["rep-crash-publication"]),
+ (r"^(B9ActiveGroupReclaimed|DF0(Diagnostics|GenericRepair|LiveReadCost)|DF4RangeReuse|DF5(Incumbent|MetadataLast|ScopedCompiled|ScopedRepair|ScopedStream)|DFSatSigned|GF2NativeAuthority|GF7TranslatedAuthority|GF8CompiledSnapshot|RepELFSections)",
+  ["rep-lifecycle-exact", "rep-shared-components", "missing-component-refused"]),
+ (r"^FB15CheckedJournalSuffix$", ["gc-counts-components"]),
+ (r"^(AuthPrice|B5(BlockedRoundTrip|DictionaryCopy|RepeatedSpanAdmits$)|C13PresetPack|C18PackDictionary|DF20Repack|DF23(ColdManifests|DiskCacheEviction|NativeColdRoundTrip|NativeRemoteSpans|RebalanceRecode|RecodeCrash|RemoteSpanBlocked|RemoteSpanRaw)|DF31|DF33(BigDictLifecycle|RemoteIndex)|DF36Prefetch|DF37|FB03_(CasStatCost|PackFDCache|PresenceWaits|SegmentDedup)|FB05|FB06Generation|FB07SealedRaw|Repack_KeepUnchanged|TierRebalance_WholePack)",
+  ["layout-compact-tier-repack-exact"]),
+ (r"^(DF23RemoteSpan|DF23NativeRemote|DF36Prefetch)", ["range-reads-bounded"]),
+ (r"^(B5BlockedCorruption|DF23(DiskCacheCorruption|NativeDamage|RemoteSpanFaults)|DF24PlanCache|DF33BigDictDamage|FB03_Maint(CrashDuring|Isolates|ProceedsAround)|Repack_(Conflicting|IsolatesCorrupt))",
+  ["damage-fails-closed", "verify-deep-finds-corruption", "gc-refuses-corrupt-record"]),
+ (r"^(B5FeatureGate|DF23NativeFeatureGate|DF33BigDictPublicationKill|FB09LegacyCopy)$", ["format-level-moves-with-records", "format-stable-under-maintenance"]),
+ (r"^(B4OnlineReclaimsDeadData|FB03_MaintModel)$", ["gc-counts-components", "maintenance-crash-converges"]),
+ (r"^DF38", ["remote-collect-protects-live", "gc-counts-components"]),
 ]
 # the classes of the g1CDCSpecific labels, for the report
-CLASSES = {"corruption", "layout", "storelevel", "accounting", "cdcref", "hook", "revive"}
+# cdcbaseline (DF39): the test's premise is a CDC-authoritative store that the optimizer or migration admits from.
+CLASSES = {"corruption", "layout", "storelevel", "accounting", "cdcref", "hook", "revive", "cdcbaseline"}
 # always required beyond the exempt tests: the differential and retirement checks
 ALWAYS = ["retirement-physical", "differential-reads", "differential-errors", "differential-metadata"]
 

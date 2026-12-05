@@ -316,6 +316,7 @@ func gf6Trial(t *testing.T, policy, topology string, edits int, delay time.Durat
 }
 
 func TestGF6SignedNegotiation(t *testing.T) {
+	g1CDCSpecific(t, "hook") // DF39: the fixture publishes or enumerates its own body records; the hook's record of the same content (or its private base pin) conflicts
 	for _, edits := range []int{0, 1, 7, 1000} {
 		for _, policy := range []string{"plain", "v3", "prepared", "joint"} {
 			t.Run(fmt.Sprintf("%d/%s", edits, policy), func(t *testing.T) { gf6Trial(t, policy, "near", edits, 0, 0, false) })
@@ -329,6 +330,7 @@ func TestGF6SignedNegotiation(t *testing.T) {
 }
 
 func TestGF6ShapedSignedNegotiation(t *testing.T) {
+	g1CDCSpecific(t, "hook") // DF39: the fixture publishes or enumerates its own body records; the hook's record of the same content (or its private base pin) conflicts
 	for _, delay := range []time.Duration{0, 20 * time.Millisecond, 80 * time.Millisecond, 150 * time.Millisecond} {
 		for _, policy := range []string{"plain", "v3", "joint"} {
 			pair := strings.ReplaceAll(delay.String(), ".", "-") + "/" + policy

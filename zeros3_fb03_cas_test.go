@@ -74,6 +74,7 @@ func fb03ChunkSums(t *testing.T, s *Store, key string) [][32]byte {
 // assertions: re-putting content whose chunks are loose grows the store by
 // about what the segments-first control grows (inline manifests only).
 func TestFB03_SegmentDedupAgainstLooseChunks(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	for _, tc := range []struct {
 		name string
 		size int
@@ -138,6 +139,7 @@ func TestFB03_SegmentDedupAgainstLooseChunks(t *testing.T) {
 // failed stat of the loose path (F2-CAS-02 measured 1,004 ns against 34 ns
 // for the lookup and 977 ns for the failed stat).
 func TestFB03_CasStatCost(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	useProductionLayout(t)
 	dir := t.TempDir()
 	s, err := OpenStore(dir)
@@ -201,6 +203,7 @@ func fb03Absent(t *testing.T, s *Store, sum [32]byte, when string) {
 
 // No dedup hit on a chunk whose pack or segment is not published yet.
 func TestFB03_PresenceWaitsForPublication(t *testing.T) {
+	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	t.Run("direct-pack", func(t *testing.T) {
 		useProductionLayout(t)
 		s, err := OpenStore(t.TempDir())

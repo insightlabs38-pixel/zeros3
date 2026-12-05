@@ -122,6 +122,7 @@ func TestB6ClosureIncremental(t *testing.T) {
 // TestB6JointMoveOnly: with a and b unable to serve each other (their mutual options removed), no single
 // move from all-CDC pays (each frees only its tail), and the joint move that frees the shared section does.
 func TestB6JointMoveOnly(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // DF39: premise is a CDC-authoritative store the optimizer admits from; the hook already published a record per object
 	l, _ := b6Shared(t)
 	g := b6Graph(t, l, OptimizePolicy{})
 	ka := map[string]int32{}
@@ -315,6 +316,7 @@ func allocStore(dir string) (alloc, apparent int64) {
 // TestB6HistoryApplyConverges: a version history plus negative controls; the plan applies exactly,
 // survives reclamation and reopen, deep-verifies, and a second run changes nothing.
 func TestB6HistoryApplyConverges(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // DF39: premise is a CDC-authoritative store the optimizer admits from; the hook already published a record per object
 	l := newAuthLab(t)
 	v := b5Text(81, 384<<10)
 	for i := range 5 {
@@ -380,6 +382,7 @@ func b6Raised(t *testing.T) *authLab {
 // TestB6BridgedTransition: with dependents bridged to pins instead of moved first, the transition still
 // keeps a valid graph at every publication, reads exactly and leaves only collectible garbage.
 func TestB6BridgedTransition(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // DF39: premise is a CDC-authoritative store the optimizer admits from; the hook already published a record per object
 	l := b6Raised(t)
 	defer func() { rgBridgeFirst, testHook = false, nil }()
 	rgBridgeFirst = true
@@ -408,6 +411,7 @@ func TestB6BridgedTransition(t *testing.T) {
 // becomes a delta itself; its dependents are republished deeper first (no bridge), every step stays a
 // valid published graph, and the result reads exactly.
 func TestB6RebaseRaisesBase(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // DF39: premise is a CDC-authoritative store the optimizer admits from; the hook already published a record per object
 	l := b6Raised(t)
 	var steps int
 	defer func() { testHook = nil }()
@@ -490,6 +494,7 @@ func TestB6InterruptedRecovers(t *testing.T) {
 
 // TestB6NoBenefitKeepsCDC: unrelated incompressible contents and a lone document plan nothing.
 func TestB6NoBenefitKeepsCDC(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // DF39: premise is a CDC-authoritative store the optimizer admits from; the hook already published a record per object
 	l := newAuthLab(t)
 	rnd := rand.New(rand.NewPCG(8, 9))
 	for i := range 4 {
@@ -532,6 +537,7 @@ func TestB6DeterministicPlan(t *testing.T) {
 
 // TestB6OracleGap: on small partitions the scalable search reaches the exhaustive optimum across read weights.
 func TestB6OracleGap(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // DF39: premise is a CDC-authoritative store the optimizer admits from; the hook already published a record per object
 	l, _ := b6Shared(t)
 	v := b5Text(131, 160<<10)
 	for i := range 4 {
@@ -715,6 +721,7 @@ func hexOf(b []byte) string {
 // TestB6ScopedRun: a prefix-scoped optimization changes only contents in scope, treats chunks that
 // out-of-scope contents share as already paid, and leaves out-of-scope records and bases alone.
 func TestB6ScopedRun(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // DF39: premise is a CDC-authoritative store the optimizer admits from; the hook already published a record per object
 	l := newAuthLab(t)
 	v := b5Text(161, 300<<10)
 	for i := range 3 {

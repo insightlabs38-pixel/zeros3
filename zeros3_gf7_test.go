@@ -164,6 +164,7 @@ func gf7Publish(t *testing.T, l *authLab, base, target []byte, baseManifest, tar
 }
 
 func TestGF7TranslatedAuthority(t *testing.T) {
+	g1CDCSpecific(t, "cdcref") // DF39: the fixture builds records or representations whose components are named CDC chunk ids of another object
 	raw := gf2TarFixture(t, false)
 	one := gf2GzipFixture(t, raw, 1, 65<<10, "source.tar")
 	two := gf2GzipFixture(t, raw, 9, 83<<10, "different.tar")
@@ -324,6 +325,7 @@ func gf7CrashChild(t *testing.T, dir string) {
 }
 
 func TestGF7PublicationCuts(t *testing.T) {
+	g1CDCSpecific(t, "hook") // DF39: counts publication boundaries of a cut matrix; the hook's commit adds its own record publication
 	raw := gf2TarFixture(t, false)
 	src := newAuthLab(t)
 	src.put("base", gf2GzipFixture(t, raw, 1, 65<<10, "source.tar"))
