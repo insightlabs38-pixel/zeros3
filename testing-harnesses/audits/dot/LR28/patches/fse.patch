@@ -1,0 +1,27 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -72853,8 +72853,22 @@
+ 	}
+ 	t.byBase = append([]uint16(nil), t.symList...)
+ 	for s := 0; s < n; s++ {
+-		seg := t.byBase[t.symOff[s]:t.symOff[s+1]]
+-		sort.Slice(seg, func(i, j int) bool { return t.dec[seg[i]].base < t.dec[seg[j]].base })
++		lo, hi := t.symOff[s], t.symOff[s+1]
++		seg := t.byBase[lo:hi]
++		if len(seg) < 2 {
++			continue
++		}
++		slices.SortFunc(seg, func(a, b uint16) int {
++			return int(t.dec[a].base) - int(t.dec[b].base)
++		})
++		for i := 1; i < len(seg); i++ {
++			if t.dec[seg[i-1]].base == t.dec[seg[i]].base {
++				// Keep the old tie behavior even for equal baselines.
++				copy(seg, t.symList[lo:hi])
++				sort.Slice(seg, func(i, j int) bool { return t.dec[seg[i]].base < t.dec[seg[j]].base })
++				break
++			}
++		}
+ 	}
+ }
+ 

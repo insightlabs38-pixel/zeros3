@@ -1,0 +1,13 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -72854,7 +72854,9 @@
+ 	t.byBase = append([]uint16(nil), t.symList...)
+ 	for s := 0; s < n; s++ {
+ 		seg := t.byBase[t.symOff[s]:t.symOff[s+1]]
+-		sort.Slice(seg, func(i, j int) bool { return t.dec[seg[i]].base < t.dec[seg[j]].base })
++		if len(seg) > 1 {
++			sort.Slice(seg, func(i, j int) bool { return t.dec[seg[i]].base < t.dec[seg[j]].base })
++		}
+ 	}
+ }
+ 
