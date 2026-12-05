@@ -1,0 +1,7 @@
+package main
+
+func ma56ReadCostKey(g *rgGraph,e *rgEval,v int32,whole bool)(rgReadCosts,[16]byte,bool,bool){
+ c,k,h:=g.readTab(e,v,whole)
+ if k==nil{return c,[16]byte{},false,h}
+ return c,*k,true,h
+}

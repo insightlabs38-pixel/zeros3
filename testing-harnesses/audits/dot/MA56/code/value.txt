@@ -1,0 +1,5 @@
+package main
+
+func ma56ReadCostKey(g *rgGraph,e *rgEval,v int32,whole bool)(rgReadCosts,[16]byte,bool,bool){
+ return g.readTab(e,v,whole)
+}
