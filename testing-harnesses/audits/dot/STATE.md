@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- MA49 closed PARTIAL, 2026-12-05T08:23:22Z. Scoped exact multi-base refinement, repeated metadata pricing and serial recompressed estimator workspace save allocations; native CPU recheck did not improve, so composition is not recommended by default. Four crossed native plan dry/apply pairs match both physical price models and grouped/loose layouts. Native reconstructed snapshots, availability/refusal and focused race/standalone checks passed.
-- Pinned DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43, current development observed 811924600225abfcb2f1ae24fff066d13826d212. Audit changes remain confined to audit/dot; LR33 closed 4bf0626f3b276c843a801cb8558a595c1a07b639.
-- Next MA50 starts at authPinFor after 84952, covering revert and authority physical accounting. See MA49/NEXT.md. No lease is claimed yet.
+- MA50 ACTIVE, owner `160be4b3b269d2a0569b930f71f9e3b7`, lease through 2026-12-05T09:09:34Z.
+- Continue after MA49 (28db290f7151a2df000a7a30528be4bc2b8ef489), audit DF39 rows 84953–85708. Current development 811924600225abfcb2f1ae24fff066d13826d212 still active; untouched.
+- Next exact depth order, staged CDC scratch, and typed physical accounting as separate mechanisms; see MA50/PLAN.md.
