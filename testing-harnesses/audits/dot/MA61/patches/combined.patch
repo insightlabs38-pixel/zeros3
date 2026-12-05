@@ -1,0 +1,80 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -92796,9 +92796,10 @@
+ 		cur[i] = ce{e.from, e.to, e.w, i}
+ 	}
+ 	// Each level contracts every cycle of its cheapest in-edges and is remembered for the expansion.
++	type link struct{ to, id int }
+ 	type level struct {
+-		in    []int // chosen in-edge (index into edges) per vertex
+-		edges []ce
++		in    []int // chosen in-edge (index into links) per vertex
++		links []link
+ 		comp  []int // vertex -> contracted vertex
+ 		cyc   []bool
+ 	}
+@@ -92841,7 +92842,7 @@
+ 			}
+ 		}
+ 		if nc == 0 {
+-			ids := make([]int, 0, N)
++			ids := make([]int, 0, max(0, n-1))
+ 			for v := range N {
+ 				if v != r {
+ 					ids = append(ids, cur[in[v]].id)
+@@ -92850,9 +92851,11 @@
+ 			for li := len(levels) - 1; li >= 0; li-- {
+ 				lv := levels[li]
+ 				entered := map[int]int{} // contracted cycle -> the vertex its chosen in-edge enters
+-				out := slices.Clone(ids)
++				// Read the lower level's complete selected-ID list first.
++				// The buffer can then be extended and rewritten in place.
++				out := ids
+ 				for _, k := range ids {
+-					if t := lv.edges[k].to; lv.cyc[t] {
++					if t := lv.links[k].to; lv.cyc[t] {
+ 						entered[lv.comp[t]] = t
+ 					}
+ 				}
+@@ -92862,7 +92865,7 @@
+ 					}
+ 				}
+ 				for i, k := range out {
+-					out[i] = lv.edges[k].id
++					out[i] = lv.links[k].id
+ 				}
+ 				ids = out
+ 			}
+@@ -92874,20 +92877,27 @@
+ 				nc++
+ 			}
+ 		}
+-		levels = append(levels, level{in: in, edges: cur, comp: comp, cyc: cyc})
+-		next := make([]ce, 0, len(cur))
++		// Expansion needs only the old destination and parent index.
++		// Copy those before rewriting the active edge prefix in input order.
++		// The selected incoming weights already live in inW, so even an
++		// incoming edge overwritten by an earlier write is priced exactly.
++		links := make([]link, len(cur))
++		next := 0
+ 		for k, e := range cur {
++			links[k] = link{e.to, e.id}
+ 			u, v := comp[e.from], comp[e.to]
+ 			if u == v {
+ 				continue
+ 			}
+ 			w := e.w
+ 			if cyc[e.to] {
+-				w -= cur[in[e.to]].w
++				w -= inW[e.to]
+ 			}
+-			next = append(next, ce{u, v, w, k})
++			cur[next] = ce{u, v, w, k}
++			next++
+ 		}
+-		cur, N, r = next, nc, comp[r]
++		levels = append(levels, level{in: in, links: links, comp: comp, cyc: cyc})
++		cur, N, r = cur[:next], nc, comp[r]
+ 	}
+ }
+ 

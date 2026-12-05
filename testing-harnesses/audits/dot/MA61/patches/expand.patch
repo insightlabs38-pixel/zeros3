@@ -1,0 +1,22 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -92841,7 +92841,7 @@
+ 			}
+ 		}
+ 		if nc == 0 {
+-			ids := make([]int, 0, N)
++			ids := make([]int, 0, max(0, n-1))
+ 			for v := range N {
+ 				if v != r {
+ 					ids = append(ids, cur[in[v]].id)
+@@ -92850,7 +92850,9 @@
+ 			for li := len(levels) - 1; li >= 0; li-- {
+ 				lv := levels[li]
+ 				entered := map[int]int{} // contracted cycle -> the vertex its chosen in-edge enters
+-				out := slices.Clone(ids)
++				// Read the lower level's complete selected-ID list first.
++				// The buffer can then be extended and rewritten in place.
++				out := ids
+ 				for _, k := range ids {
+ 					if t := lv.edges[k].to; lv.cyc[t] {
+ 						entered[lv.comp[t]] = t
