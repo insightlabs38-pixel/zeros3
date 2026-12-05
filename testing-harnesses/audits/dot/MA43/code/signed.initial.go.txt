@@ -1,0 +1,32 @@
+//go:build linux
+
+package main
+
+import (
+	"crypto/sha256"
+	"fmt"
+	"testing"
+)
+
+func TestMA43SignedArchive(t *testing.T) {
+	v0, v1 := df25Reloc(43011, 1<<20)
+	l := newAuthLab(t)
+	l.put("base", v0)
+	l.put("derived", v1)
+	p := OptimizePolicy{AuthPolicy: AuthPolicy{Apply: true, Order: "oldest", MaxDepth: 2, MaxBases: 2, MinSaving: .05, DeltaDictWindow: true, DeltaCoding: true}, Profile: "archive"}
+	p.noLZRCFrames = true
+	r := l.optimize(p)
+	if r.Failed != 0 || r.Applied == 0 {
+		t.Fatalf("native archive optimize: %+v", r)
+	}
+	s := sha256.Sum256(v1)
+	body, e := l.s.authLoad(s)
+	if e != nil || body == nil || body.Form != authFormDelta {
+		t.Fatalf("no native xdelta body: %v", e)
+	}
+	o := df0Object{key: "derived", raw: v1}
+	m := df0SignedRun(t, l, o, df0Queries(len(v1), 24, 431125), 2, false)
+	m["sha256"] = fmt.Sprintf("%x", s)
+	df0Log(t, "MA43SIGNED", m)
+	l.verifyOK("MA43 signed archive")
+}

@@ -1,0 +1,23 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -79507,10 +79507,16 @@
+ // (summed per block).
+ func (x *xdDictIndex) window(need []uint64) []xdDictSeg {
+ 	const block = 1 << 10
+-	by := x.blocks(need, block)
+-	score := make(map[xdBlockKey]int, len(by))
+-	for k, l := range by {
+-		score[k] = len(l)
++	score := make(map[xdBlockKey]int)
++	for _, g := range need {
++		last := xdBlockKey{-1, -1}
++		for _, v := range x.pos[g] {
++			k := xdBlockKey{int(v >> 28), int64(v&(1<<28-1)) / block}
++			if k != last {
++				score[k]++
++				last = k
++			}
++		}
+ 	}
+ 	nb := int64(xdDictMax / block)
+ 	best, bk := 0, xdBlockKey{}

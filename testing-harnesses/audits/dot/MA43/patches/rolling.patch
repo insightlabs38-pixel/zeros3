@@ -1,0 +1,91 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -79507,27 +79507,73 @@
+ // (summed per block).
+ func (x *xdDictIndex) window(need []uint64) []xdDictSeg {
+ 	const block = 1 << 10
+-	by := x.blocks(need, block)
+-	score := make(map[xdBlockKey]int, len(by))
+-	for k, l := range by {
+-		score[k] = len(l)
++	score := make(map[xdBlockKey]int)
++	for _, g := range need {
++		last := xdBlockKey{-1, -1}
++		for _, v := range x.pos[g] {
++			k := xdBlockKey{int(v >> 28), int64(v&(1<<28-1)) / block}
++			if k != last {
++				score[k]++
++				last = k
++			}
++		}
+ 	}
+ 	nb := int64(xdDictMax / block)
+ 	best, bk := 0, xdBlockKey{}
++	keys := make([]xdBlockKey, 0, len(score))
+ 	for k := range score {
+-		for _, s := range []int64{k.blk, k.blk - nb + 1} {
+-			if s < 0 {
+-				continue
+-			}
+-			sum := 0
+-			for j := s; j < s+nb; j++ {
+-				sum += score[xdBlockKey{k.base, j}]
+-			}
+-			c := xdBlockKey{k.base, s}
+-			if sum > best || sum == best && sum > 0 && (c.base < bk.base || c.base == bk.base && c.blk < bk.blk) {
+-				best, bk = sum, c
++		keys = append(keys, k)
++	}
++	slices.SortFunc(keys, func(a, b xdBlockKey) int {
++		if a.base != b.base {
++			return a.base - b.base
++		}
++		return int(a.blk - b.blk)
++	})
++	const infinity = int64(math.MaxInt64)
++	for b := 0; b < len(keys); {
++		e := b + 1
++		for e < len(keys) && keys[e].base == keys[b].base {
++			e++
++		}
++		l, r, sum := b, b, 0
++		i, j := b, b
++		for j < e && keys[j].blk-nb+1 < 0 {
++			j++
++		}
++		for i < e || j < e {
++			left, right := infinity, infinity
++			if i < e {
++				left = keys[i].blk
++			}
++			if j < e {
++				right = keys[j].blk - nb + 1
++			}
++			st := min(left, right)
++			if st == left {
++				i++
++			}
++			if st == right {
++				j++
++			}
++			for l < r && keys[l].blk < st {
++				sum -= score[keys[l]]
++				l++
++			}
++			for r < e && keys[r].blk < st {
++				r++
++				l++
++			}
++			for r < e && keys[r].blk < st+nb {
++				sum += score[keys[r]]
++				r++
++			}
++			// Bases and starts are already ascending, retaining the old stable tie.
++			if sum > best {
++				best, bk = sum, xdBlockKey{keys[b].base, st}
+ 			}
+ 		}
++		b = e
+ 	}
+ 	if best == 0 {
+ 		return nil
