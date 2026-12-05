@@ -1,0 +1,29 @@
+=== RUN   TestMA60SearchBudgetProbe
+    ma60_budget_test.go:47: MA60BUDGET lane=local budget=1 options=8 transitions=16 selected=0 before=0 after=0
+    ma60_budget_test.go:47: MA60BUDGET lane=local budget=1 options=64 transitions=128 selected=0 before=0 after=0
+    ma60_budget_test.go:47: MA60BUDGET lane=local budget=1 options=256 transitions=512 selected=0 before=0 after=0
+    ma60_budget_test.go:47: MA60BUDGET lane=local budget=4 options=8 transitions=16 selected=0 before=0 after=0
+    ma60_budget_test.go:47: MA60BUDGET lane=local budget=4 options=64 transitions=128 selected=0 before=0 after=0
+    ma60_budget_test.go:47: MA60BUDGET lane=local budget=4 options=256 transitions=512 selected=0 before=0 after=0
+    ma60_budget_test.go:47: MA60BUDGET lane=local budget=16 options=8 transitions=16 selected=0 before=0 after=0
+    ma60_budget_test.go:47: MA60BUDGET lane=local budget=16 options=64 transitions=128 selected=0 before=0 after=0
+    ma60_budget_test.go:47: MA60BUDGET lane=local budget=16 options=256 transitions=512 selected=0 before=0 after=0
+    ma60_budget_test.go:60: MA60BUDGET lane=joint budget=1 members=4 options=12 transitions=244 changed=true before=1048576 after=48
+    ma60_budget_test.go:60: MA60BUDGET lane=joint budget=16 members=4 options=12 transitions=244 changed=true before=1048576 after=48
+    ma60_budget_test.go:60: MA60BUDGET lane=joint budget=1 members=16 options=12 transitions=3280 changed=true before=1048576 after=192
+    ma60_budget_test.go:60: MA60BUDGET lane=joint budget=16 members=16 options=12 transitions=3280 changed=true before=1048576 after=192
+    ma60_budget_test.go:60: MA60BUDGET lane=joint budget=1 members=32 options=12 transitions=12704 changed=true before=1048576 after=384
+    ma60_budget_test.go:60: MA60BUDGET lane=joint budget=16 members=32 options=12 transitions=12704 changed=true before=1048576 after=384
+--- PASS: TestMA60SearchBudgetProbe (0.00s)
+=== RUN   TestMA60NativeSingleBudgetProbe
+    ma60_budget_test.go:106: MA60BUDGET native=true budget=1 parts=5 active=3 worst_transitions=9 all_transitions=15
+    ma60_budget_test.go:106: MA60BUDGET native=true budget=8 parts=5 active=3 worst_transitions=9 all_transitions=27
+    ma60_budget_test.go:106: MA60BUDGET native=true budget=128 parts=5 active=3 worst_transitions=87 all_transitions=105
+--- PASS: TestMA60NativeSingleBudgetProbe (0.49s)
+=== RUN   TestMA60HolderKeyExact
+--- PASS: TestMA60HolderKeyExact (0.02s)
+=== RUN   TestMA60SurvivorExact
+--- PASS: TestMA60SurvivorExact (1.33s)
+=== RUN   TestB6JointMoveOnly
+--- PASS: TestB6JointMoveOnly (0.30s)
+PASS

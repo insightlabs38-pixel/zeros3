@@ -322,3 +322,12 @@ The complete 24-bit tag and bounded offset fit six bytes. Preserve strict scope 
 
 ### LR38-IDEA-03: Price snapshot lineage separately from cache equivalence
 The cross-backup first paper suggests prioritizing earlier exact history candidates before unrelated within-snapshot candidates in some ingestion systems. That mechanism changes candidate sets and can make anchor retention or survivor pricing worse. Test only on a clearly snapshotted native family and actual post-prune storage before assigning it a wider scope; a cache hit alone is insufficient.
+
+### MA60-IDEA-01: Budget full work without cutting joint cohorts mid-transaction
+The native one-unit cap issued nine selection transitions; a shared-group case with nominal cap 32,768 explored 67,616. A strict local/joint prototype can reserve rollback safely, but missed the entire shared component gain in the same example. Future hard-cap work must define what budget is advertised, share a counter across other search phases, and compare quality at equal actual work. Do not reinterpret the current option silently.
+
+### MA60-IDEA-02: Generalize safe group pricing only under a distinct contract
+The optimizer's negative float sentinel lost valid structural options once group prices crossed the conversion range. The selected independent fix uses explicit option enumeration instead. Migration remains price-gated and its independent extreme-threshold validation remains a separate question. A future policy should bound user thresholds and write progress together with result provenance rather than rely on signed conversions.
+
+### MA60-IDEA-03: Count unique shared groups before formatting
+Exact decimal formatting avoids boxing/allocation on each key. If identical holder sequences are still common enough to dominate future traces, add a verified collision-resolving sequence dedup stage before formatting unique keys. Do not reorder first-improving groups.

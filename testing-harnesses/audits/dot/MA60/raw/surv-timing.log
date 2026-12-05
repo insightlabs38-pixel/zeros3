@@ -1,0 +1,176 @@
+
+=== surv-cut-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60Survivors/512-4-keep1         	     990	    189715 ns/op	   27192 B/op	     743 allocs/op
+BenchmarkMA60Survivors/8192-8-keep2        	      44	   4319079 ns/op	  445592 B/op	   11041 allocs/op
+BenchmarkMA60Survivors/32768-2-keep1       	       1	 835264065 ns/op	 1835640 B/op	   43455 allocs/op
+BenchmarkMA60Survivors/32768-4-keep128     	       4	  47997347 ns/op	 1808664 B/op	   44506 allocs/op
+PASS
+
+=== surv-cut-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60Survivors/512-4-keep1         	     999	    218113 ns/op	   27192 B/op	     743 allocs/op
+BenchmarkMA60Survivors/8192-8-keep2        	      25	   7775334 ns/op	  445592 B/op	   11041 allocs/op
+BenchmarkMA60Survivors/32768-2-keep1       	       4	  51157848 ns/op	 1835632 B/op	   43455 allocs/op
+BenchmarkMA60Survivors/32768-4-keep128     	       5	  33932830 ns/op	 1808665 B/op	   44506 allocs/op
+PASS
+
+=== surv-cut-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60Survivors/512-4-keep1         	     975	    195395 ns/op	   27192 B/op	     743 allocs/op
+BenchmarkMA60Survivors/8192-8-keep2        	      31	   5501532 ns/op	  445592 B/op	   11041 allocs/op
+BenchmarkMA60Survivors/32768-2-keep1       	       2	  85652334 ns/op	 1835632 B/op	   43455 allocs/op
+BenchmarkMA60Survivors/32768-4-keep128     	       3	  66121729 ns/op	 1808666 B/op	   44506 allocs/op
+PASS
+
+=== surv-cut-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60Survivors/512-4-keep1         	    1027	    179084 ns/op	   27192 B/op	     743 allocs/op
+BenchmarkMA60Survivors/8192-8-keep2        	      45	   4392025 ns/op	  445592 B/op	   11041 allocs/op
+BenchmarkMA60Survivors/32768-2-keep1       	       3	 246540883 ns/op	 1835634 B/op	   43455 allocs/op
+BenchmarkMA60Survivors/32768-4-keep128     	       4	  41292044 ns/op	 1808668 B/op	   44506 allocs/op
+PASS
+
+=== surv-prefix-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60Survivors/512-4-keep1         	    2624	     68617 ns/op	   19688 B/op	     237 allocs/op
+BenchmarkMA60Survivors/8192-8-keep2        	      96	   1898067 ns/op	  296776 B/op	    2855 allocs/op
+BenchmarkMA60Survivors/32768-2-keep1       	      12	  14777133 ns/op	 1233448 B/op	   10691 allocs/op
+BenchmarkMA60Survivors/32768-4-keep128     	      13	  15649141 ns/op	 1207648 B/op	   11744 allocs/op
+PASS
+
+=== surv-prefix-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60Survivors/512-4-keep1         	    2462	     66818 ns/op	   19688 B/op	     237 allocs/op
+BenchmarkMA60Survivors/8192-8-keep2        	     106	   1761678 ns/op	  296776 B/op	    2855 allocs/op
+BenchmarkMA60Survivors/32768-2-keep1       	      12	  14467060 ns/op	 1233448 B/op	   10691 allocs/op
+BenchmarkMA60Survivors/32768-4-keep128     	      13	  13845807 ns/op	 1207648 B/op	   11744 allocs/op
+PASS
+
+=== surv-prefix-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60Survivors/512-4-keep1         	    2623	     82874 ns/op	   19688 B/op	     237 allocs/op
+BenchmarkMA60Survivors/8192-8-keep2        	      61	   2853492 ns/op	  296776 B/op	    2855 allocs/op
+BenchmarkMA60Survivors/32768-2-keep1       	      13	  13783765 ns/op	 1233448 B/op	   10691 allocs/op
+BenchmarkMA60Survivors/32768-4-keep128     	      12	  15367922 ns/op	 1207648 B/op	   11744 allocs/op
+PASS
+
+=== surv-prefix-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60Survivors/512-4-keep1         	    3038	     63010 ns/op	   19688 B/op	     237 allocs/op
+BenchmarkMA60Survivors/8192-8-keep2        	     124	   1537531 ns/op	  296776 B/op	    2855 allocs/op
+BenchmarkMA60Survivors/32768-2-keep1       	      13	  12686800 ns/op	 1233448 B/op	   10691 allocs/op
+BenchmarkMA60Survivors/32768-4-keep128     	      14	  12451992 ns/op	 1207648 B/op	   11744 allocs/op
+PASS
+
+=== surv-surv-stock-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60Survivors/512-4-keep1         	     864	    215067 ns/op	   27192 B/op	     743 allocs/op
+BenchmarkMA60Survivors/8192-8-keep2        	      25	   6929675 ns/op	  445592 B/op	   11041 allocs/op
+BenchmarkMA60Survivors/32768-2-keep1       	       5	  39336418 ns/op	 1835633 B/op	   43455 allocs/op
+BenchmarkMA60Survivors/32768-4-keep128     	       4	  46400826 ns/op	 1808664 B/op	   44506 allocs/op
+PASS
+
+=== surv-surv-stock-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60Survivors/512-4-keep1         	    1057	    554134 ns/op	   27192 B/op	     743 allocs/op
+BenchmarkMA60Survivors/8192-8-keep2        	      32	   5662564 ns/op	  445592 B/op	   11041 allocs/op
+BenchmarkMA60Survivors/32768-2-keep1       	       3	  60968052 ns/op	 1835634 B/op	   43455 allocs/op
+BenchmarkMA60Survivors/32768-4-keep128     	       5	  34680676 ns/op	 1808665 B/op	   44506 allocs/op
+PASS
+
+=== surv-surv-stock-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60Survivors/512-4-keep1         	     638	    263279 ns/op	   27192 B/op	     743 allocs/op
+BenchmarkMA60Survivors/8192-8-keep2        	      15	  11648596 ns/op	  445592 B/op	   11041 allocs/op
+BenchmarkMA60Survivors/32768-2-keep1       	       3	  73173275 ns/op	 1835634 B/op	   43455 allocs/op
+BenchmarkMA60Survivors/32768-4-keep128     	       4	  43424724 ns/op	 1808668 B/op	   44506 allocs/op
+PASS
+
+=== surv-surv-stock-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60Survivors/512-4-keep1         	    1074	    168996 ns/op	   27192 B/op	     743 allocs/op
+BenchmarkMA60Survivors/8192-8-keep2        	      39	   4441037 ns/op	  445592 B/op	   11041 allocs/op
+BenchmarkMA60Survivors/32768-2-keep1       	       5	  32017253 ns/op	 1835633 B/op	   43455 allocs/op
+BenchmarkMA60Survivors/32768-4-keep128     	       4	 172791462 ns/op	 1808664 B/op	   44506 allocs/op
+PASS
+
+=== surv-survivor-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60Survivors/512-4-keep1         	    2668	     71893 ns/op	   19688 B/op	     237 allocs/op
+BenchmarkMA60Survivors/8192-8-keep2        	     132	   1438952 ns/op	  296776 B/op	    2855 allocs/op
+BenchmarkMA60Survivors/32768-2-keep1       	      14	  12168628 ns/op	 1233448 B/op	   10691 allocs/op
+BenchmarkMA60Survivors/32768-4-keep128     	      19	   9443299 ns/op	 1207648 B/op	   11744 allocs/op
+PASS
+
+=== surv-survivor-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60Survivors/512-4-keep1         	    2775	     68147 ns/op	   19688 B/op	     237 allocs/op
+BenchmarkMA60Survivors/8192-8-keep2        	     132	   1688045 ns/op	  296776 B/op	    2855 allocs/op
+BenchmarkMA60Survivors/32768-2-keep1       	      10	  17788130 ns/op	 1233448 B/op	   10691 allocs/op
+BenchmarkMA60Survivors/32768-4-keep128     	      15	  52870418 ns/op	 1207648 B/op	   11744 allocs/op
+PASS
+
+=== surv-survivor-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60Survivors/512-4-keep1         	    2335	     84399 ns/op	   19688 B/op	     237 allocs/op
+BenchmarkMA60Survivors/8192-8-keep2        	      74	  10309258 ns/op	  296776 B/op	    2855 allocs/op
+BenchmarkMA60Survivors/32768-2-keep1       	      10	  17737379 ns/op	 1233448 B/op	   10691 allocs/op
+BenchmarkMA60Survivors/32768-4-keep128     	      14	  12945864 ns/op	 1207648 B/op	   11744 allocs/op
+PASS
+
+=== surv-survivor-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60Survivors/512-4-keep1         	    2488	     72541 ns/op	   19688 B/op	     237 allocs/op
+BenchmarkMA60Survivors/8192-8-keep2        	     120	   1550369 ns/op	  296776 B/op	    2855 allocs/op
+BenchmarkMA60Survivors/32768-2-keep1       	      13	  13239825 ns/op	 1233448 B/op	   10691 allocs/op
+BenchmarkMA60Survivors/32768-4-keep128     	      19	   9735713 ns/op	 1207648 B/op	   11744 allocs/op
+PASS

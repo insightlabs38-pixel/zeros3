@@ -1,0 +1,45 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -92537,6 +92537,11 @@
+ 				if o == e.sel[v] || !e.allowed(v, o) {
+ 					continue
+ 				}
++				// A single-lane trial mutates then restores, and the best
++				// candidate may require one final transition to keep it.
++				if e.single && budget-(e.evals-start) < 3 {
++					break
++				}
+ 				if d := e.try(v, o); d < bestD {
+ 					bestD, bestO = d, o
+ 				}
+@@ -92652,6 +92657,7 @@
+ 		}
+ 		bestJ, bestN := j0, 0
+ 		var trail []int32
++	build:
+ 		for range grp {
+ 			// add the member whose best move hurts least
+ 			bv, bo, bj := int32(-1), int32(-1), math.Inf(1)
+@@ -92664,6 +92670,12 @@
+ 					if o == e.sel[v] || opt.kind == rgCDC || !e.allowed(v, o) {
+ 						continue
+ 					}
++					// Always reserve the current trail's rollback plus
++					// this trial's two mutations. A possible next committed
++					// prefix is sent through its own check below.
++					if budget-(e.evals-start) < int64(len(trail))+2 {
++						break build
++					}
+ 					if d := e.try(v, o); d < bj {
+ 						bv, bo, bj = v, o, d
+ 					}
+@@ -92672,6 +92684,9 @@
+ 			if bv < 0 || math.IsInf(bj, 1) {
+ 				break
+ 			}
++			if budget-(e.evals-start) < int64(len(trail))+2 {
++				break
++			}
+ 			e.set(bv, bo)
+ 			trail = append(trail, bv)
+ 			if j := e.objective(); j < bestJ-1 {

@@ -1,0 +1,17 @@
+=== RUN   TestMA60RepresentationEnumeration
+=== RUN   TestMA60RepresentationEnumeration/staged=false
+    ma60_rep_enum_test.go:71: MA60REP staged=false per_chunk_modeled_bytes=-1 largest_group_cdc_bytes=3095178 options=14
+    ma60_rep_enum_test.go:71: MA60REP staged=false per_chunk_modeled_bytes=3221225472 largest_group_cdc_bytes=125627793408 options=14
+    ma60_rep_enum_test.go:71: MA60REP staged=false per_chunk_modeled_bytes=12884901888 largest_group_cdc_bytes=502511173632 options=14
+=== RUN   TestMA60RepresentationEnumeration/staged=true
+    ma60_rep_enum_test.go:71: MA60REP staged=true per_chunk_modeled_bytes=-1 largest_group_cdc_bytes=3095178 options=14
+    ma60_rep_enum_test.go:71: MA60REP staged=true per_chunk_modeled_bytes=3221225472 largest_group_cdc_bytes=125627793408 options=14
+    ma60_rep_enum_test.go:71: MA60REP staged=true per_chunk_modeled_bytes=12884901888 largest_group_cdc_bytes=502511173632 options=14
+--- PASS: TestMA60RepresentationEnumeration (30.05s)
+    --- PASS: TestMA60RepresentationEnumeration/staged=false (18.08s)
+    --- PASS: TestMA60RepresentationEnumeration/staged=true (11.96s)
+=== RUN   TestMA60MigrationPriceGateUnchanged
+    ma60_rep_enum_test.go:121: MA60MIGRATION_PRICE offered=0 groups=9
+--- PASS: TestMA60MigrationPriceGateUnchanged (3.15s)
+PASS
+ok  	zeros3	34.237s

@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"os"
 	"slices"
 	"testing"
 )
@@ -15,7 +16,11 @@ func TestMA60RepresentationEnumeration(t *testing.T) {
 			}
 			// Distinct compressed byte sequences built from an identical, eligible source.
 			raw := b5Text(98123, 212<<10)
-			for i := range 5 {
+			ncodec := 5
+			if os.Getenv("MA60_REP_WIDE") == "1" {
+				ncodec = 19 // exercises progressive abandonment as well as the final price gate
+			}
+			for i := range ncodec {
 				l.put(fmt.Sprintf("codec/%d", i), df3Gzip(t, raw, fmt.Sprintf("version-%d", i)))
 			}
 			p := OptimizePolicy{Profile: "archive", StageReps: staged,
@@ -82,4 +87,36 @@ func TestMA60RepresentationEnumeration(t *testing.T) {
 			l.exact("representation enumeration did not change stored objects")
 		})
 	}
+}
+
+func TestMA60MigrationPriceGateUnchanged(t *testing.T) {
+	l := newAuthLab(t)
+	for _, f := range repFixtures(t) {
+		l.put(f.name, f.data)
+	}
+	p := OptimizePolicy{Profile: "archive", AuthPolicy: AuthPolicy{AllowRep: true, MinRepGroup: 1, MinObject: 1, NoReadCost: true}}.norm()
+	g, e := l.s.rgBuild(t.Context(), p)
+	mustOK(t, e)
+	defer g.close()
+	m := &authMigrator{ctx: t.Context(), s: l.s, pol: p.AuthPolicy,
+		dryRep: true, refs: map[[32]byte]int{}, phys: map[[32]byte]int64{}, repC: map[int]*authRepCand{},
+		groups: map[int]*AuthGroup{}, wc: newAuthWinCache(authPlanWinCacheMax)}
+	m.pol.MinSaving = 1
+	for _, nd := range g.nodes {
+		if !nd.live || nd.obj == nil {
+			continue
+		}
+		m.order = append(m.order, nd.obj)
+		m.countChunks(nd.obj.man.Chunks)
+	}
+	mustOK(t, m.planRepGroups())
+	if len(m.groups) == 0 || len(m.repC) != 0 {
+		t.Fatalf("migration price gate did not reject all real positive-cost candidates: groups=%d offered=%d", len(m.groups), len(m.repC))
+	}
+	for _, v := range m.groups {
+		if v.Admitted {
+			t.Fatal("normal migration bypassed the actual price gate")
+		}
+	}
+	t.Logf("MA60MIGRATION_PRICE offered=%d groups=%d", len(m.repC), len(m.groups))
 }

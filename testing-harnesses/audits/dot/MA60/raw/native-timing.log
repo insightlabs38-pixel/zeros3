@@ -1,0 +1,108 @@
+
+=== native-group-true-native-patch-1.txt ===
+=== RUN   TestMA60NativePartTiming
+    ma60_native_test.go:133: MA60NATPART family=group-true nodes=518 comps=614 partitions=513 loops=40 ns=19396 B=28032 allocs=6 sha=a547c8b79f72f51da673a97b5a280b32d1dab55fb7666797b77ea46ad2033cdd
+--- PASS: TestMA60NativePartTiming (0.49s)
+PASS
+
+=== native-group-true-native-patch-2.txt ===
+=== RUN   TestMA60NativePartTiming
+    ma60_native_test.go:133: MA60NATPART family=group-true nodes=518 comps=614 partitions=513 loops=40 ns=14289 B=28032 allocs=6 sha=a547c8b79f72f51da673a97b5a280b32d1dab55fb7666797b77ea46ad2033cdd
+--- PASS: TestMA60NativePartTiming (0.51s)
+PASS
+
+=== native-group-true-native-patch-3.txt ===
+=== RUN   TestMA60NativePartTiming
+    ma60_native_test.go:133: MA60NATPART family=group-true nodes=518 comps=614 partitions=513 loops=40 ns=24592 B=28032 allocs=6 sha=a547c8b79f72f51da673a97b5a280b32d1dab55fb7666797b77ea46ad2033cdd
+--- PASS: TestMA60NativePartTiming (0.92s)
+PASS
+
+=== native-group-true-native-stock-1.txt ===
+=== RUN   TestMA60NativePartTiming
+    ma60_native_test.go:133: MA60NATPART family=group-true nodes=518 comps=614 partitions=513 loops=40 ns=132702 B=129152 allocs=556 sha=a547c8b79f72f51da673a97b5a280b32d1dab55fb7666797b77ea46ad2033cdd
+--- PASS: TestMA60NativePartTiming (0.53s)
+PASS
+
+=== native-group-true-native-stock-2.txt ===
+=== RUN   TestMA60NativePartTiming
+    ma60_native_test.go:133: MA60NATPART family=group-true nodes=518 comps=614 partitions=513 loops=40 ns=93513 B=129152 allocs=556 sha=a547c8b79f72f51da673a97b5a280b32d1dab55fb7666797b77ea46ad2033cdd
+--- PASS: TestMA60NativePartTiming (0.53s)
+PASS
+
+=== native-group-true-native-stock-3.txt ===
+=== RUN   TestMA60NativePartTiming
+    ma60_native_test.go:133: MA60NATPART family=group-true nodes=518 comps=614 partitions=513 loops=40 ns=91452 B=129152 allocs=556 sha=a547c8b79f72f51da673a97b5a280b32d1dab55fb7666797b77ea46ad2033cdd
+--- PASS: TestMA60NativePartTiming (0.52s)
+PASS
+
+=== native-small-8192-native-patch-1.txt ===
+=== RUN   TestMA60NativePartTiming
+    ma60_native_test.go:133: MA60NATPART family=small-8192 nodes=8192 comps=8192 partitions=8192 loops=40 ns=286740 B=393216 allocs=6 sha=a57412c3a0e19d56be6b872cfb4cc759915b6f373984e6fb7631315299c5dff2
+--- PASS: TestMA60NativePartTiming (0.26s)
+PASS
+
+=== native-small-8192-native-patch-2.txt ===
+=== RUN   TestMA60NativePartTiming
+    ma60_native_test.go:133: MA60NATPART family=small-8192 nodes=8192 comps=8192 partitions=8192 loops=40 ns=336329 B=393216 allocs=6 sha=a57412c3a0e19d56be6b872cfb4cc759915b6f373984e6fb7631315299c5dff2
+--- PASS: TestMA60NativePartTiming (0.29s)
+PASS
+
+=== native-small-8192-native-patch-3.txt ===
+=== RUN   TestMA60NativePartTiming
+    ma60_native_test.go:133: MA60NATPART family=small-8192 nodes=8192 comps=8192 partitions=8192 loops=40 ns=277123 B=393216 allocs=6 sha=a57412c3a0e19d56be6b872cfb4cc759915b6f373984e6fb7631315299c5dff2
+--- PASS: TestMA60NativePartTiming (0.28s)
+PASS
+
+=== native-small-8192-native-stock-1.txt ===
+=== RUN   TestMA60NativePartTiming
+    ma60_native_test.go:133: MA60NATPART family=small-8192 nodes=8192 comps=8192 partitions=8192 loops=40 ns=2406695 B=2327800 allocs=8311 sha=a57412c3a0e19d56be6b872cfb4cc759915b6f373984e6fb7631315299c5dff2
+--- PASS: TestMA60NativePartTiming (0.37s)
+PASS
+
+=== native-small-8192-native-stock-2.txt ===
+=== RUN   TestMA60NativePartTiming
+    ma60_native_test.go:133: MA60NATPART family=small-8192 nodes=8192 comps=8192 partitions=8192 loops=40 ns=2408496 B=2327800 allocs=8311 sha=a57412c3a0e19d56be6b872cfb4cc759915b6f373984e6fb7631315299c5dff2
+--- PASS: TestMA60NativePartTiming (0.36s)
+PASS
+
+=== native-small-8192-native-stock-3.txt ===
+=== RUN   TestMA60NativePartTiming
+    ma60_native_test.go:133: MA60NATPART family=small-8192 nodes=8192 comps=8192 partitions=8192 loops=40 ns=9091156 B=2327800 allocs=8311 sha=a57412c3a0e19d56be6b872cfb4cc759915b6f373984e6fb7631315299c5dff2
+--- PASS: TestMA60NativePartTiming (0.78s)
+PASS
+
+=== native-text-wide-native-patch-1.txt ===
+=== RUN   TestMA60NativePartTiming
+    ma60_native_test.go:133: MA60NATPART family=text-wide nodes=480 comps=4488 partitions=96 loops=40 ns=82294 B=31360 allocs=6 sha=ae5ffbd8a28c2b577b883c99d04f50bcdffd0978203cc8e1e9017c7ffbc218d3
+--- PASS: TestMA60NativePartTiming (6.75s)
+PASS
+
+=== native-text-wide-native-patch-2.txt ===
+=== RUN   TestMA60NativePartTiming
+    ma60_native_test.go:133: MA60NATPART family=text-wide nodes=480 comps=4488 partitions=96 loops=40 ns=74833 B=31360 allocs=6 sha=ae5ffbd8a28c2b577b883c99d04f50bcdffd0978203cc8e1e9017c7ffbc218d3
+--- PASS: TestMA60NativePartTiming (7.34s)
+PASS
+
+=== native-text-wide-native-patch-3.txt ===
+=== RUN   TestMA60NativePartTiming
+    ma60_native_test.go:133: MA60NATPART family=text-wide nodes=480 comps=4488 partitions=96 loops=40 ns=68241 B=31360 allocs=6 sha=ae5ffbd8a28c2b577b883c99d04f50bcdffd0978203cc8e1e9017c7ffbc218d3
+--- PASS: TestMA60NativePartTiming (6.52s)
+PASS
+
+=== native-text-wide-native-stock-1.txt ===
+=== RUN   TestMA60NativePartTiming
+    ma60_native_test.go:133: MA60NATPART family=text-wide nodes=480 comps=4488 partitions=96 loops=40 ns=147103 B=45544 allocs=318 sha=ae5ffbd8a28c2b577b883c99d04f50bcdffd0978203cc8e1e9017c7ffbc218d3
+--- PASS: TestMA60NativePartTiming (7.32s)
+PASS
+
+=== native-text-wide-native-stock-2.txt ===
+=== RUN   TestMA60NativePartTiming
+    ma60_native_test.go:133: MA60NATPART family=text-wide nodes=480 comps=4488 partitions=96 loops=40 ns=87261 B=45544 allocs=318 sha=ae5ffbd8a28c2b577b883c99d04f50bcdffd0978203cc8e1e9017c7ffbc218d3
+--- PASS: TestMA60NativePartTiming (6.29s)
+PASS
+
+=== native-text-wide-native-stock-3.txt ===
+=== RUN   TestMA60NativePartTiming
+    ma60_native_test.go:133: MA60NATPART family=text-wide nodes=480 comps=4488 partitions=96 loops=40 ns=100579 B=45544 allocs=318 sha=ae5ffbd8a28c2b577b883c99d04f50bcdffd0978203cc8e1e9017c7ffbc218d3
+--- PASS: TestMA60NativePartTiming (6.66s)
+PASS

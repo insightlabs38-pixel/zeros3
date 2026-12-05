@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- MA60 ACTIVE, owner 53a92893ed4ee7fc43f88425909ff561, lease through 2026-12-05T13:41:49Z.
-- Confirmed representation candidate loss: optimizer enumeration used a sentinel multiplier that converted a sufficiently large modeled CDC group price to a negative value (at 9,223,372,028 bytes on this build). Native structural fixture produced 14 options at actual prices; four modeled-large dry/staged cases retained zero. Fixture data was not multi-gigabyte, did not lose content, and no savings claim is made.
-- Explicit enumeration patch under qualification. Preserve normal migration pricing and structural validation; selected exact allocation patches remain separate. See MA60/raw/rep-enum-stock.txt.
+- MA60 closed EFFECTIVE, 2026-12-05T13:01:38Z. Selected exact flat partition, survivor prefix and holder-list key changes. Independent representation-enumeration fix verified with simulated high costs and true codec/structural fixtures. Keep default search work behavior until a deliberately scoped policy is chosen.
+- Reviewed DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43 lines 92,273–92,694. Latest observed upstream fa57fbe5ea07013ee4e0b216cb113196bd9cc0ed.
+- Next MA61: arborescence and oracle solver, starting at DF39 line 92,695 or equivalent on newest explicitly closed development source. See MA60/NEXT.md. No active lease claimed.

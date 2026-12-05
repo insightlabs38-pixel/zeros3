@@ -1,0 +1,304 @@
+
+=== part-combined-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60Partition/singleton/128         	   44100	      3897 ns/op	    7296 B/op	       6 allocs/op
+BenchmarkMA60Partition/cohorts/128           	   30726	      6655 ns/op	    4192 B/op	       6 allocs/op
+BenchmarkMA60Partition/connected/128         	   39050	      4467 ns/op	    4120 B/op	       6 allocs/op
+BenchmarkMA60Partition/fanout/128            	   10000	     18303 ns/op	    4192 B/op	       6 allocs/op
+BenchmarkMA60Partition/singleton/8192        	       2	 157510260 ns/op	  401408 B/op	       6 allocs/op
+BenchmarkMA60Partition/cohorts/8192          	     355	    496905 ns/op	  205504 B/op	       6 allocs/op
+BenchmarkMA60Partition/connected/8192        	     507	    326608 ns/op	  204824 B/op	       6 allocs/op
+BenchmarkMA60Partition/fanout/8192           	     433	    419382 ns/op	  204896 B/op	       6 allocs/op
+BenchmarkMA60Partition/singleton/65536       	      30	   6053052 ns/op	 3153920 B/op	       6 allocs/op
+BenchmarkMA60Partition/cohorts/65536         	      27	   6427130 ns/op	 1581080 B/op	       6 allocs/op
+BenchmarkMA60Partition/connected/65536       	      32	   6459606 ns/op	 1581080 B/op	       6 allocs/op
+BenchmarkMA60Partition/fanout/65536          	      32	   5610449 ns/op	 1581152 B/op	       6 allocs/op
+PASS
+
+=== part-combined-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60Partition/singleton/128         	   37618	      4280 ns/op	    7296 B/op	       6 allocs/op
+BenchmarkMA60Partition/cohorts/128           	   27990	      6435 ns/op	    4192 B/op	       6 allocs/op
+BenchmarkMA60Partition/connected/128         	   10000	     33487 ns/op	    4120 B/op	       6 allocs/op
+BenchmarkMA60Partition/fanout/128            	    8690	     34997 ns/op	    4192 B/op	       6 allocs/op
+BenchmarkMA60Partition/singleton/8192        	     261	    602760 ns/op	  401408 B/op	       6 allocs/op
+BenchmarkMA60Partition/cohorts/8192          	     415	    431631 ns/op	  205504 B/op	       6 allocs/op
+BenchmarkMA60Partition/connected/8192        	     597	    294335 ns/op	  204824 B/op	       6 allocs/op
+BenchmarkMA60Partition/fanout/8192           	     480	    371899 ns/op	  204896 B/op	       6 allocs/op
+BenchmarkMA60Partition/singleton/65536       	      19	   9968097 ns/op	 3153920 B/op	       6 allocs/op
+BenchmarkMA60Partition/cohorts/65536         	      30	   6500877 ns/op	 1581080 B/op	       6 allocs/op
+BenchmarkMA60Partition/connected/65536       	      28	   5864417 ns/op	 1581080 B/op	       6 allocs/op
+BenchmarkMA60Partition/fanout/65536          	      26	   6505474 ns/op	 1581152 B/op	       6 allocs/op
+PASS
+
+=== part-combined-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60Partition/singleton/128         	   46209	      3608 ns/op	    7296 B/op	       6 allocs/op
+BenchmarkMA60Partition/cohorts/128           	   28852	      5918 ns/op	    4192 B/op	       6 allocs/op
+BenchmarkMA60Partition/connected/128         	   50348	      4005 ns/op	    4120 B/op	       6 allocs/op
+BenchmarkMA60Partition/fanout/128            	   26254	      6012 ns/op	    4192 B/op	       6 allocs/op
+BenchmarkMA60Partition/singleton/8192        	     439	    344959 ns/op	  401408 B/op	       6 allocs/op
+BenchmarkMA60Partition/cohorts/8192          	     404	    441966 ns/op	  205504 B/op	       6 allocs/op
+BenchmarkMA60Partition/connected/8192        	     622	    306290 ns/op	  204824 B/op	       6 allocs/op
+BenchmarkMA60Partition/fanout/8192           	     530	    362009 ns/op	  204896 B/op	       6 allocs/op
+BenchmarkMA60Partition/singleton/65536       	      31	   5668272 ns/op	 3153920 B/op	       6 allocs/op
+BenchmarkMA60Partition/cohorts/65536         	      28	   6246228 ns/op	 1581080 B/op	       6 allocs/op
+BenchmarkMA60Partition/connected/65536       	      31	  19376561 ns/op	 1581080 B/op	       6 allocs/op
+BenchmarkMA60Partition/fanout/65536          	      31	   6042531 ns/op	 1581152 B/op	       6 allocs/op
+PASS
+
+=== part-combined-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60Partition/singleton/128         	   37794	      4192 ns/op	    7296 B/op	       6 allocs/op
+BenchmarkMA60Partition/cohorts/128           	   29140	      6151 ns/op	    4192 B/op	       6 allocs/op
+BenchmarkMA60Partition/connected/128         	   47962	      3796 ns/op	    4120 B/op	       6 allocs/op
+BenchmarkMA60Partition/fanout/128            	   35775	      5349 ns/op	    4192 B/op	       6 allocs/op
+BenchmarkMA60Partition/singleton/8192        	     516	    295481 ns/op	  401408 B/op	       6 allocs/op
+BenchmarkMA60Partition/cohorts/8192          	     450	    419007 ns/op	  205504 B/op	       6 allocs/op
+BenchmarkMA60Partition/connected/8192        	     591	    289023 ns/op	  204824 B/op	       6 allocs/op
+BenchmarkMA60Partition/fanout/8192           	     500	    366122 ns/op	  204896 B/op	       6 allocs/op
+BenchmarkMA60Partition/singleton/65536       	      31	  17195273 ns/op	 3153920 B/op	       6 allocs/op
+BenchmarkMA60Partition/cohorts/65536         	      27	   5967329 ns/op	 1581080 B/op	       6 allocs/op
+BenchmarkMA60Partition/connected/65536       	      30	   5277378 ns/op	 1581080 B/op	       6 allocs/op
+BenchmarkMA60Partition/fanout/65536          	      30	   6788701 ns/op	 1581152 B/op	       6 allocs/op
+PASS
+
+=== part-flat-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60Partition/singleton/128         	   40065	      4422 ns/op	    7296 B/op	       6 allocs/op
+BenchmarkMA60Partition/cohorts/128           	   32160	      5778 ns/op	    4192 B/op	       6 allocs/op
+BenchmarkMA60Partition/connected/128         	   34652	      4696 ns/op	    4120 B/op	       6 allocs/op
+BenchmarkMA60Partition/fanout/128            	   33272	      5604 ns/op	    4192 B/op	       6 allocs/op
+BenchmarkMA60Partition/singleton/8192        	     500	    326627 ns/op	  401408 B/op	       6 allocs/op
+BenchmarkMA60Partition/cohorts/8192          	     444	    408905 ns/op	  205504 B/op	       6 allocs/op
+BenchmarkMA60Partition/connected/8192        	     427	    358229 ns/op	  204824 B/op	       6 allocs/op
+BenchmarkMA60Partition/fanout/8192           	     416	    418094 ns/op	  204896 B/op	       6 allocs/op
+BenchmarkMA60Partition/singleton/65536       	      30	  30389884 ns/op	 3153920 B/op	       6 allocs/op
+BenchmarkMA60Partition/cohorts/65536         	      30	   6045172 ns/op	 1581080 B/op	       6 allocs/op
+BenchmarkMA60Partition/connected/65536       	      27	   5721966 ns/op	 1581080 B/op	       6 allocs/op
+BenchmarkMA60Partition/fanout/65536          	      27	   6611799 ns/op	 1581152 B/op	       6 allocs/op
+PASS
+
+=== part-flat-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60Partition/singleton/128         	   42384	      4103 ns/op	    7296 B/op	       6 allocs/op
+BenchmarkMA60Partition/cohorts/128           	   31185	      6331 ns/op	    4192 B/op	       6 allocs/op
+BenchmarkMA60Partition/connected/128         	   37011	      4769 ns/op	    4120 B/op	       6 allocs/op
+BenchmarkMA60Partition/fanout/128            	   30756	      5868 ns/op	    4192 B/op	       6 allocs/op
+BenchmarkMA60Partition/singleton/8192        	     484	    327720 ns/op	  401408 B/op	       6 allocs/op
+BenchmarkMA60Partition/cohorts/8192          	     325	    490179 ns/op	  205504 B/op	       6 allocs/op
+BenchmarkMA60Partition/connected/8192        	     586	    311152 ns/op	  204824 B/op	       6 allocs/op
+BenchmarkMA60Partition/fanout/8192           	     380	    454914 ns/op	  204896 B/op	       6 allocs/op
+BenchmarkMA60Partition/singleton/65536       	      21	   8340954 ns/op	 3153920 B/op	       6 allocs/op
+BenchmarkMA60Partition/cohorts/65536         	      22	   8587794 ns/op	 1581080 B/op	       6 allocs/op
+BenchmarkMA60Partition/connected/65536       	      26	   8113442 ns/op	 1581080 B/op	       6 allocs/op
+BenchmarkMA60Partition/fanout/65536          	      26	   6820568 ns/op	 1581152 B/op	       6 allocs/op
+PASS
+
+=== part-flat-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60Partition/singleton/128         	   40006	      4249 ns/op	    7296 B/op	       6 allocs/op
+BenchmarkMA60Partition/cohorts/128           	   31662	      6350 ns/op	    4192 B/op	       6 allocs/op
+BenchmarkMA60Partition/connected/128         	   10000	     45575 ns/op	    4120 B/op	       6 allocs/op
+BenchmarkMA60Partition/fanout/128            	   31334	      5626 ns/op	    4192 B/op	       6 allocs/op
+BenchmarkMA60Partition/singleton/8192        	     369	    421016 ns/op	  401408 B/op	       6 allocs/op
+BenchmarkMA60Partition/cohorts/8192          	     458	    395213 ns/op	  205504 B/op	       6 allocs/op
+BenchmarkMA60Partition/connected/8192        	     534	    337004 ns/op	  204824 B/op	       6 allocs/op
+BenchmarkMA60Partition/fanout/8192           	     463	    397197 ns/op	  204896 B/op	       6 allocs/op
+BenchmarkMA60Partition/singleton/65536       	      27	   6290277 ns/op	 3153920 B/op	       6 allocs/op
+BenchmarkMA60Partition/cohorts/65536         	      22	   7510958 ns/op	 1581080 B/op	       6 allocs/op
+BenchmarkMA60Partition/connected/65536       	      30	   5953695 ns/op	 1581080 B/op	       6 allocs/op
+BenchmarkMA60Partition/fanout/65536          	      25	   6771346 ns/op	 1581152 B/op	       6 allocs/op
+PASS
+
+=== part-flat-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60Partition/singleton/128         	   42420	      4011 ns/op	    7296 B/op	       6 allocs/op
+BenchmarkMA60Partition/cohorts/128           	   31485	      5775 ns/op	    4192 B/op	       6 allocs/op
+BenchmarkMA60Partition/connected/128         	   35523	      5066 ns/op	    4120 B/op	       6 allocs/op
+BenchmarkMA60Partition/fanout/128            	   32304	      6171 ns/op	    4192 B/op	       6 allocs/op
+BenchmarkMA60Partition/singleton/8192        	     451	    627281 ns/op	  401408 B/op	       6 allocs/op
+BenchmarkMA60Partition/cohorts/8192          	     447	    398093 ns/op	  205504 B/op	       6 allocs/op
+BenchmarkMA60Partition/connected/8192        	     573	    358745 ns/op	  204824 B/op	       6 allocs/op
+BenchmarkMA60Partition/fanout/8192           	     422	    440004 ns/op	  204896 B/op	       6 allocs/op
+BenchmarkMA60Partition/singleton/65536       	      26	   7119526 ns/op	 3153920 B/op	       6 allocs/op
+BenchmarkMA60Partition/cohorts/65536         	      26	   6604773 ns/op	 1581080 B/op	       6 allocs/op
+BenchmarkMA60Partition/connected/65536       	      28	   6566987 ns/op	 1581080 B/op	       6 allocs/op
+BenchmarkMA60Partition/fanout/65536          	      27	   7204169 ns/op	 1581152 B/op	       6 allocs/op
+PASS
+
+=== part-owner-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60Partition/singleton/128         	    5847	     30819 ns/op	   30728 B/op	     160 allocs/op
+BenchmarkMA60Partition/cohorts/128           	   21279	      8987 ns/op	    4576 B/op	      34 allocs/op
+BenchmarkMA60Partition/connected/128         	   34476	      5763 ns/op	    3672 B/op	      15 allocs/op
+BenchmarkMA60Partition/fanout/128            	   23026	      7827 ns/op	    3808 B/op	      31 allocs/op
+BenchmarkMA60Partition/singleton/8192        	      70	   2509565 ns/op	 2335992 B/op	    8311 allocs/op
+BenchmarkMA60Partition/cohorts/8192          	     310	   2731578 ns/op	  228168 B/op	     275 allocs/op
+BenchmarkMA60Partition/connected/8192        	     451	    376743 ns/op	  247768 B/op	      25 allocs/op
+BenchmarkMA60Partition/fanout/8192           	     412	    441593 ns/op	  191200 B/op	      59 allocs/op
+BenchmarkMA60Partition/singleton/65536       	       6	  30616528 ns/op	21039224 B/op	   66122 allocs/op
+BenchmarkMA60Partition/cohorts/65536         	      26	   7428542 ns/op	 1968088 B/op	      32 allocs/op
+BenchmarkMA60Partition/connected/65536       	      27	   6650330 ns/op	 1968088 B/op	      32 allocs/op
+BenchmarkMA60Partition/fanout/65536          	      22	   8063556 ns/op	 1883872 B/op	      87 allocs/op
+PASS
+
+=== part-owner-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60Partition/singleton/128         	    5990	     40070 ns/op	   30728 B/op	     160 allocs/op
+BenchmarkMA60Partition/cohorts/128           	   10000	     56297 ns/op	    4576 B/op	      34 allocs/op
+BenchmarkMA60Partition/connected/128         	   35467	      4953 ns/op	    3672 B/op	      15 allocs/op
+BenchmarkMA60Partition/fanout/128            	   26744	      7233 ns/op	    3808 B/op	      31 allocs/op
+BenchmarkMA60Partition/singleton/8192        	      33	   4620273 ns/op	 2335993 B/op	    8311 allocs/op
+BenchmarkMA60Partition/cohorts/8192          	     370	    530436 ns/op	  228168 B/op	     275 allocs/op
+BenchmarkMA60Partition/connected/8192        	     428	    399496 ns/op	  247768 B/op	      25 allocs/op
+BenchmarkMA60Partition/fanout/8192           	     404	    473183 ns/op	  191200 B/op	      59 allocs/op
+BenchmarkMA60Partition/singleton/65536       	       6	  29587924 ns/op	21039224 B/op	   66122 allocs/op
+BenchmarkMA60Partition/cohorts/65536         	      27	   6462744 ns/op	 1968088 B/op	      32 allocs/op
+BenchmarkMA60Partition/connected/65536       	      31	   5673708 ns/op	 1968088 B/op	      32 allocs/op
+BenchmarkMA60Partition/fanout/65536          	      28	  23078524 ns/op	 1883872 B/op	      87 allocs/op
+PASS
+
+=== part-owner-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60Partition/singleton/128         	    4114	     38506 ns/op	   30728 B/op	     160 allocs/op
+BenchmarkMA60Partition/cohorts/128           	   10000	     39236 ns/op	    4576 B/op	      34 allocs/op
+BenchmarkMA60Partition/connected/128         	   38166	      5209 ns/op	    3672 B/op	      15 allocs/op
+BenchmarkMA60Partition/fanout/128            	   21354	      7959 ns/op	    3808 B/op	      31 allocs/op
+BenchmarkMA60Partition/singleton/8192        	      60	   2932801 ns/op	 2335992 B/op	    8311 allocs/op
+BenchmarkMA60Partition/cohorts/8192          	     337	    605286 ns/op	  228168 B/op	     275 allocs/op
+BenchmarkMA60Partition/connected/8192        	     384	    518996 ns/op	  247768 B/op	      25 allocs/op
+BenchmarkMA60Partition/fanout/8192           	     361	    439918 ns/op	  191200 B/op	      59 allocs/op
+BenchmarkMA60Partition/singleton/65536       	       6	  29242284 ns/op	21039226 B/op	   66122 allocs/op
+BenchmarkMA60Partition/cohorts/65536         	      25	   6096263 ns/op	 1968088 B/op	      32 allocs/op
+BenchmarkMA60Partition/connected/65536       	      33	   6609414 ns/op	 1968088 B/op	      32 allocs/op
+BenchmarkMA60Partition/fanout/65536          	      28	  20314983 ns/op	 1883872 B/op	      87 allocs/op
+PASS
+
+=== part-owner-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60Partition/singleton/128         	    6481	     27704 ns/op	   30728 B/op	     160 allocs/op
+BenchmarkMA60Partition/cohorts/128           	   23923	      7693 ns/op	    4576 B/op	      34 allocs/op
+BenchmarkMA60Partition/connected/128         	   39340	      4619 ns/op	    3672 B/op	      15 allocs/op
+BenchmarkMA60Partition/fanout/128            	   27538	      6603 ns/op	    3808 B/op	      31 allocs/op
+BenchmarkMA60Partition/singleton/8192        	      72	   2271031 ns/op	 2335992 B/op	    8311 allocs/op
+BenchmarkMA60Partition/cohorts/8192          	     367	    498088 ns/op	  228168 B/op	     275 allocs/op
+BenchmarkMA60Partition/connected/8192        	     170	    933447 ns/op	  247768 B/op	      25 allocs/op
+BenchmarkMA60Partition/fanout/8192           	     445	    417347 ns/op	  191200 B/op	      59 allocs/op
+BenchmarkMA60Partition/singleton/65536       	       6	  30394870 ns/op	21039224 B/op	   66122 allocs/op
+BenchmarkMA60Partition/cohorts/65536         	      28	   6308890 ns/op	 1968088 B/op	      32 allocs/op
+BenchmarkMA60Partition/connected/65536       	      32	   6260498 ns/op	 1968088 B/op	      32 allocs/op
+BenchmarkMA60Partition/fanout/65536          	      28	   5887964 ns/op	 1883872 B/op	      87 allocs/op
+PASS
+
+=== part-stock-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60Partition/singleton/128         	    5918	     30380 ns/op	   30728 B/op	     160 allocs/op
+BenchmarkMA60Partition/cohorts/128           	   22594	      7719 ns/op	    4576 B/op	      34 allocs/op
+BenchmarkMA60Partition/connected/128         	   27873	      6522 ns/op	    3672 B/op	      15 allocs/op
+BenchmarkMA60Partition/fanout/128            	   23721	      7432 ns/op	    3808 B/op	      31 allocs/op
+BenchmarkMA60Partition/singleton/8192        	      58	   2916657 ns/op	 2335992 B/op	    8311 allocs/op
+BenchmarkMA60Partition/cohorts/8192          	     346	    505722 ns/op	  228168 B/op	     275 allocs/op
+BenchmarkMA60Partition/connected/8192        	     440	    392088 ns/op	  247768 B/op	      25 allocs/op
+BenchmarkMA60Partition/fanout/8192           	     399	    465765 ns/op	  191200 B/op	      59 allocs/op
+BenchmarkMA60Partition/singleton/65536       	       6	  28272607 ns/op	21039224 B/op	   66122 allocs/op
+BenchmarkMA60Partition/cohorts/65536         	       2	 336957417 ns/op	 1968088 B/op	      32 allocs/op
+BenchmarkMA60Partition/connected/65536       	      24	   6883610 ns/op	 1968088 B/op	      32 allocs/op
+BenchmarkMA60Partition/fanout/65536          	      24	   7318650 ns/op	 1883872 B/op	      87 allocs/op
+PASS
+
+=== part-stock-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60Partition/singleton/128         	    6067	     29462 ns/op	   30728 B/op	     160 allocs/op
+BenchmarkMA60Partition/cohorts/128           	   24220	      7825 ns/op	    4576 B/op	      34 allocs/op
+BenchmarkMA60Partition/connected/128         	   32781	      5671 ns/op	    3672 B/op	      15 allocs/op
+BenchmarkMA60Partition/fanout/128            	   19606	      9153 ns/op	    3808 B/op	      31 allocs/op
+BenchmarkMA60Partition/singleton/8192        	      78	   2559150 ns/op	 2335992 B/op	    8311 allocs/op
+BenchmarkMA60Partition/cohorts/8192          	     325	    575102 ns/op	  228168 B/op	     275 allocs/op
+BenchmarkMA60Partition/connected/8192        	     421	    435388 ns/op	  247768 B/op	      25 allocs/op
+BenchmarkMA60Partition/fanout/8192           	     100	   3877954 ns/op	  191200 B/op	      59 allocs/op
+BenchmarkMA60Partition/singleton/65536       	       6	  31926000 ns/op	21039224 B/op	   66122 allocs/op
+BenchmarkMA60Partition/cohorts/65536         	      26	   7023773 ns/op	 1968088 B/op	      32 allocs/op
+BenchmarkMA60Partition/connected/65536       	      27	   6517702 ns/op	 1968088 B/op	      32 allocs/op
+BenchmarkMA60Partition/fanout/65536          	      25	   6798737 ns/op	 1883872 B/op	      87 allocs/op
+PASS
+
+=== part-stock-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60Partition/singleton/128         	    6360	     37505 ns/op	   30728 B/op	     160 allocs/op
+BenchmarkMA60Partition/cohorts/128           	   18472	      9337 ns/op	    4576 B/op	      34 allocs/op
+BenchmarkMA60Partition/connected/128         	   30344	      6349 ns/op	    3672 B/op	      15 allocs/op
+BenchmarkMA60Partition/fanout/128            	   20426	      8961 ns/op	    3808 B/op	      31 allocs/op
+BenchmarkMA60Partition/singleton/8192        	      66	  11708001 ns/op	 2335992 B/op	    8311 allocs/op
+BenchmarkMA60Partition/cohorts/8192          	     372	    473944 ns/op	  228168 B/op	     275 allocs/op
+BenchmarkMA60Partition/connected/8192        	     459	    379991 ns/op	  247768 B/op	      25 allocs/op
+BenchmarkMA60Partition/fanout/8192           	     381	    463339 ns/op	  191200 B/op	      59 allocs/op
+BenchmarkMA60Partition/singleton/65536       	       6	  40062168 ns/op	21039224 B/op	   66122 allocs/op
+BenchmarkMA60Partition/cohorts/65536         	      22	   7945143 ns/op	 1968088 B/op	      32 allocs/op
+BenchmarkMA60Partition/connected/65536       	      26	   6664585 ns/op	 1968088 B/op	      32 allocs/op
+BenchmarkMA60Partition/fanout/65536          	      25	   7033654 ns/op	 1883872 B/op	      87 allocs/op
+PASS
+
+=== part-stock-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60Partition/singleton/128         	    6036	     30216 ns/op	   30728 B/op	     160 allocs/op
+BenchmarkMA60Partition/cohorts/128           	   23500	      7701 ns/op	    4576 B/op	      34 allocs/op
+BenchmarkMA60Partition/connected/128         	   32342	      8000 ns/op	    3672 B/op	      15 allocs/op
+BenchmarkMA60Partition/fanout/128            	   24438	      7466 ns/op	    3808 B/op	      31 allocs/op
+BenchmarkMA60Partition/singleton/8192        	      58	   2716497 ns/op	 2335992 B/op	    8311 allocs/op
+BenchmarkMA60Partition/cohorts/8192          	     352	    549259 ns/op	  228168 B/op	     275 allocs/op
+BenchmarkMA60Partition/connected/8192        	     452	    390709 ns/op	  247768 B/op	      25 allocs/op
+BenchmarkMA60Partition/fanout/8192           	     381	    472671 ns/op	  191200 B/op	      59 allocs/op
+BenchmarkMA60Partition/singleton/65536       	       6	  31453168 ns/op	21039224 B/op	   66122 allocs/op
+BenchmarkMA60Partition/cohorts/65536         	      26	   6846819 ns/op	 1968088 B/op	      32 allocs/op
+BenchmarkMA60Partition/connected/65536       	      28	   6269922 ns/op	 1968088 B/op	      32 allocs/op
+BenchmarkMA60Partition/fanout/65536          	      25	   6451473 ns/op	 1883872 B/op	      87 allocs/op
+PASS

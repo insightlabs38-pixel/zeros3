@@ -1,0 +1,140 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -92380,19 +92380,40 @@
+ 			}
+ 		}
+ 	}
+-	byRoot := map[int32][]int32{}
+-	g.partOf = make([]int32, n)
+-	for i := range g.nodes {
+-		r := find(int32(i))
+-		byRoot[r] = append(byRoot[r], int32(i))
++	// Union chooses the smallest node ordinal as root. Scanning roots in
++	// ordinal order therefore yields the old sorted partition order directly.
++	count := make([]int, n)
++	nparts := 0
++	for i := range parent {
++		root := find(int32(i))
++		parent[i] = root
++		count[root]++
++		if count[root] == 1 {
++			nparts++
++		}
+ 	}
+-	roots := slices.Sorted(maps.Keys(byRoot))
++	g.partOf = make([]int32, n)
+ 	g.parts = nil
+-	for k, r := range roots {
+-		for _, v := range byRoot[r] {
+-			g.partOf[v] = int32(k)
++	if nparts == 0 {
++		return
++	}
++	g.parts = make([][]int32, 0, nparts)
++	members := make([]int32, n)
++	pos := 0
++	for root, size := range count {
++		if size == 0 {
++			continue
+ 		}
+-		g.parts = append(g.parts, byRoot[r])
++		g.partOf[root] = int32(len(g.parts))
++		end := pos + size
++		g.parts = append(g.parts, members[pos:end:end])
++		count[root] = pos // per-part write cursor
++		pos = end
++	}
++	for i, root := range parent {
++		members[count[root]] = int32(i)
++		count[root]++
++		g.partOf[i] = g.partOf[root]
+ 	}
+ }
+ 
+@@ -92425,12 +92446,22 @@
+ 		}
+ 		return x
+ 	}
+-	prefix := func(v int32) (string, bool) {
+-		nd := g.nodes[v]
+-		if !g.survives[v] || nd.obj == nil {
+-			return "", false
++	type prefixKey struct{ bucket, dir string }
++	// Assign exact bucket and directory identities once for all candidate edges.
++	// Bucket names cannot contain the separator used by the prior concatenation.
++	ids := make(map[prefixKey]int32)
++	prefix := make([]int32, n)
++	for i, nd := range g.nodes {
++		if !g.survives[i] || nd.obj == nil {
++			continue
+ 		}
+-		return nd.obj.bucket + "\x00" + nd.obj.key[:strings.LastIndexByte(nd.obj.key, '/')+1], true
++		p := prefixKey{nd.obj.bucket, nd.obj.key[:strings.LastIndexByte(nd.obj.key, '/')+1]}
++		label := ids[p]
++		if label == 0 {
++			label = int32(len(ids)) + 1
++			ids[p] = label
++		}
++		prefix[i] = label
+ 	}
+ 	union := func(a, b int32) {
+ 		if ra, rb := find(a), find(b); ra != rb {
+@@ -92439,22 +92470,22 @@
+ 	}
+ 	linked := make([]bool, n)
+ 	for i, nd := range g.nodes {
+-		pi, ok := prefix(int32(i))
+-		if !ok {
++		pi := prefix[i]
++		if pi == 0 {
+ 			continue
+ 		}
+ 		for _, o := range nd.opts {
+ 			for _, b := range o.bases {
+-				if pb, ok := prefix(b); ok && pb == pi {
++				if prefix[b] == pi {
+ 					union(int32(i), b)
+ 					linked[i], linked[b] = true, true
+ 				}
+ 			}
+ 		}
+ 	}
+-	unlinked := map[string]int32{}
+-	for i := range g.nodes {
+-		if p, ok := prefix(int32(i)); ok && !linked[i] {
++	unlinked := map[int32]int32{}
++	for i, p := range prefix {
++		if p != 0 && !linked[i] {
+ 			if first, seen := unlinked[p]; seen {
+ 				union(first, int32(i))
+ 			} else {
+@@ -92618,6 +92649,20 @@
+ 	return false
+ }
+ 
++// rgHolderKey renders the same decimal list as fmt.Sprint, including its
++// ordering. The first improving group wins, so a binary key is not equivalent.
++func rgHolderKey(vs []int32) string {
++	var tmp [768]byte
++	out := append(tmp[:0], '[')
++	for i, v := range vs {
++		if i != 0 {
++			out = append(out, ' ')
++		}
++		out = strconv.AppendInt(out, int64(v), 10)
++	}
++	return string(append(out, ']'))
++}
++
+ // jointMoves switches the members of a shared-component group to non-CDC forms together, keeping the
+ // best prefix: a shared chunk is freed only when every holder leaves it.
+ func (e *rgEval) jointMoves(part []int32, budget int64) bool {
+@@ -92635,7 +92680,7 @@
+ 		if len(hs) < 2 || len(hs) > 64 {
+ 			continue
+ 		}
+-		k := fmt.Sprint(hs)
++		k := rgHolderKey(hs)
+ 		groups[k] = hs
+ 	}
+ 	keys := slices.Sorted(maps.Keys(groups))

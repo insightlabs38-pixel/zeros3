@@ -1,0 +1,27 @@
+=== RUN   TestMA60RepresentationEnumeration
+=== RUN   TestMA60RepresentationEnumeration/staged=false
+    ma60_rep_enum_test.go:71: MA60REP staged=false per_chunk_modeled_bytes=-1 largest_group_cdc_bytes=3095178 options=28
+    ma60_rep_enum_test.go:71: MA60REP staged=false per_chunk_modeled_bytes=3221225472 largest_group_cdc_bytes=125627793408 options=0
+    ma60_rep_enum_test.go:83: modeled price suppressed valid native representation candidates: 0/28
+    ma60_rep_enum_test.go:71: MA60REP staged=false per_chunk_modeled_bytes=12884901888 largest_group_cdc_bytes=502511173632 options=0
+    ma60_rep_enum_test.go:83: modeled price suppressed valid native representation candidates: 0/28
+=== RUN   TestMA60RepresentationEnumeration/staged=true
+    ma60_rep_enum_test.go:71: MA60REP staged=true per_chunk_modeled_bytes=-1 largest_group_cdc_bytes=3095178 options=28
+    ma60_rep_enum_test.go:71: MA60REP staged=true per_chunk_modeled_bytes=3221225472 largest_group_cdc_bytes=125627793408 options=0
+    ma60_rep_enum_test.go:83: modeled price suppressed valid native representation candidates: 0/28
+    ma60_rep_enum_test.go:71: MA60REP staged=true per_chunk_modeled_bytes=12884901888 largest_group_cdc_bytes=502511173632 options=0
+    ma60_rep_enum_test.go:83: modeled price suppressed valid native representation candidates: 0/28
+--- FAIL: TestMA60RepresentationEnumeration (2.83s)
+    --- FAIL: TestMA60RepresentationEnumeration/staged=false (1.59s)
+    --- FAIL: TestMA60RepresentationEnumeration/staged=true (1.24s)
+=== RUN   TestMA60MigrationPriceGateUnchanged
+    ma60_rep_enum_test.go:121: MA60MIGRATION_PRICE offered=0 groups=9
+--- PASS: TestMA60MigrationPriceGateUnchanged (0.25s)
+=== RUN   TestAuthorityPlannerRepGroupsExact
+    zeros3_authority_test.go:2779: admitted 2/9, reuse=3 repNotBuilt=0
+--- PASS: TestAuthorityPlannerRepGroupsExact (2.09s)
+=== RUN   TestDF3CompiledOptimizer
+--- PASS: TestDF3CompiledOptimizer (0.20s)
+FAIL
+exit status 1
+FAIL	zeros3	5.451s

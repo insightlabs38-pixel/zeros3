@@ -1,0 +1,9 @@
+# Reproduce MA60
+
+Use Go 1.27.0, a private TMPDIR and GOCACHE, and the immutable base SHA in the report. Use scratch copies of the repository. No on-disk schema change.
+
+- To reconstruct variants from pinned zeros3.go, use code/partition.py with none, owner, flat or owner flat; code/survivor.py with prefix, cut, prefix cut, or holder; code/budget.py for the separately guarded budget trial. Patch files are independently applicable with git apply --check. Distinguish the exact composition from the semantics-changing trial.
+- Place code/partition_test.go, survivor_test.go, budget_test.go and budget_quality_test.go beside engine source under distinct ma60_..._test.go names. Include holder_test.go only in a copy containing the new key helper. Include native_test.go with the root fixture helpers on applicable variants.
+- Build test executables named stock.test, owner.test, flat.test, combined.test, surv-stock.test, prefix.test, cut.test, survivor.test, holder.test. Run code/partition-timing.sh 4 and code/survivor-timing.sh after all compiles finish. Adjust CPU pins. Run code/table_part.py and code/table_remaining.py to produce paired data.
+- code/native-pass.sh takes the campaign fixture root; alternatively reconstruct LR37 text-wide and LR34 grouped holdouts by their documented original inputs. TestMA60PrepareSmallNative makes an 8,192-object store in a new MA60_NATIVE_SMALL directory. code/native-timing.sh runs the identical partition timing on stock and patched copies; table_remaining.py native verifies normalized parity.
+- Run the budget probes with and without budget-trial.patch independently; select MA60_REQUIRE_STRICT=1 only in the guarded copy. Compare raw MA60QUALITY logs including actual transition counts and objective changes. This is not a test of a global hard cap.

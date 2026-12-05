@@ -1,0 +1,92 @@
+
+=== key-holder-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60HolderKeyBaseline/4         	  642078	       964.4 ns/op	      64 B/op	       6 allocs/op
+BenchmarkMA60HolderKeyBaseline/16        	  219991	      1007 ns/op	     200 B/op	      18 allocs/op
+BenchmarkMA60HolderKeyBaseline/64        	   53979	      3689 ns/op	     792 B/op	      66 allocs/op
+BenchmarkMA60HolderKeyNative/4           	 2815936	        67.66 ns/op	      24 B/op	       1 allocs/op
+BenchmarkMA60HolderKeyNative/16          	 1000000	       212.0 ns/op	     112 B/op	       1 allocs/op
+BenchmarkMA60HolderKeyNative/64          	  244422	       813.9 ns/op	     512 B/op	       1 allocs/op
+PASS
+
+=== key-holder-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60HolderKeyBaseline/4         	  672864	       298.5 ns/op	      64 B/op	       6 allocs/op
+BenchmarkMA60HolderKeyBaseline/16        	  229714	      1117 ns/op	     200 B/op	      18 allocs/op
+BenchmarkMA60HolderKeyBaseline/64        	   48422	      3945 ns/op	     792 B/op	      66 allocs/op
+BenchmarkMA60HolderKeyNative/4           	 2629046	        73.47 ns/op	      24 B/op	       1 allocs/op
+BenchmarkMA60HolderKeyNative/16          	  857810	       237.6 ns/op	     112 B/op	       1 allocs/op
+BenchmarkMA60HolderKeyNative/64          	  198098	      3665 ns/op	     512 B/op	       1 allocs/op
+PASS
+
+=== key-holder-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60HolderKeyBaseline/4         	  503077	       392.9 ns/op	      64 B/op	       6 allocs/op
+BenchmarkMA60HolderKeyBaseline/16        	  172983	      1063 ns/op	     200 B/op	      18 allocs/op
+BenchmarkMA60HolderKeyBaseline/64        	   51444	      3926 ns/op	     792 B/op	      66 allocs/op
+BenchmarkMA60HolderKeyNative/4           	 2002380	       264.7 ns/op	      24 B/op	       1 allocs/op
+BenchmarkMA60HolderKeyNative/16          	  941302	       217.5 ns/op	     112 B/op	       1 allocs/op
+BenchmarkMA60HolderKeyNative/64          	  238873	       839.4 ns/op	     512 B/op	       1 allocs/op
+PASS
+
+=== key-holder-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60HolderKeyBaseline/4         	  585128	       320.2 ns/op	      64 B/op	       6 allocs/op
+BenchmarkMA60HolderKeyBaseline/16        	  226692	      1129 ns/op	     200 B/op	      18 allocs/op
+BenchmarkMA60HolderKeyBaseline/64        	   48930	      4281 ns/op	     792 B/op	      66 allocs/op
+BenchmarkMA60HolderKeyNative/4           	 2100972	        84.80 ns/op	      24 B/op	       1 allocs/op
+BenchmarkMA60HolderKeyNative/16          	  931591	       257.3 ns/op	     112 B/op	       1 allocs/op
+BenchmarkMA60HolderKeyNative/64          	  133398	      1333 ns/op	     512 B/op	       1 allocs/op
+PASS
+
+=== key-surv-stock-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60HolderKeyBaseline/4         	  521384	       326.0 ns/op	      64 B/op	       6 allocs/op
+BenchmarkMA60HolderKeyBaseline/16        	  191004	      1058 ns/op	     200 B/op	      18 allocs/op
+BenchmarkMA60HolderKeyBaseline/64        	   48477	      4184 ns/op	     792 B/op	      66 allocs/op
+PASS
+
+=== key-surv-stock-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60HolderKeyBaseline/4         	  402261	       398.5 ns/op	      64 B/op	       6 allocs/op
+BenchmarkMA60HolderKeyBaseline/16        	  217552	      1063 ns/op	     200 B/op	      18 allocs/op
+BenchmarkMA60HolderKeyBaseline/64        	   37753	      4920 ns/op	     792 B/op	      66 allocs/op
+PASS
+
+=== key-surv-stock-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60HolderKeyBaseline/4         	  464377	       411.1 ns/op	      64 B/op	       6 allocs/op
+BenchmarkMA60HolderKeyBaseline/16        	  163897	      1274 ns/op	     200 B/op	      18 allocs/op
+BenchmarkMA60HolderKeyBaseline/64        	   51645	      4271 ns/op	     792 B/op	      66 allocs/op
+PASS
+
+=== key-surv-stock-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA60HolderKeyBaseline/4         	  699128	       320.0 ns/op	      64 B/op	       6 allocs/op
+BenchmarkMA60HolderKeyBaseline/16        	  232564	      1050 ns/op	     200 B/op	      18 allocs/op
+BenchmarkMA60HolderKeyBaseline/64        	   50598	      7391 ns/op	     792 B/op	      66 allocs/op
+PASS

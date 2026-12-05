@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"os"
 	"testing"
 )
 
@@ -99,7 +100,11 @@ func TestMA60NativeSingleBudgetProbe(t *testing.T) {
 				t.Fatal("native search found infeasible selection")
 			}
 		}
-		if moves == 0 {
+		strict := os.Getenv("MA60_REQUIRE_STRICT") == "1"
+		if strict && worst > budget {
+			t.Fatalf("strict native control exceeded transitions: budget=%d got=%d", budget, worst)
+		}
+		if moves == 0 && (!strict || budget >= 3) {
 			t.Fatal("native control did not exercise local search")
 		}
 		g.close()

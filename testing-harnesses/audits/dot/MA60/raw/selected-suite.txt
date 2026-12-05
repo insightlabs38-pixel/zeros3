@@ -1,0 +1,94 @@
+=== RUN   TestMA60BudgetQuality
+    ma60_budget_quality_test.go:39: MA60QUALITY cap=1 groupsize=1 transitions=129 changed=1 before=120000 after=35456
+    ma60_budget_quality_test.go:39: MA60QUALITY cap=1 groupsize=32 transitions=67616 changed=32 before=1048576 after=384
+    ma60_budget_quality_test.go:39: MA60QUALITY cap=8 groupsize=1 transitions=129 changed=1 before=120000 after=35456
+    ma60_budget_quality_test.go:39: MA60QUALITY cap=8 groupsize=32 transitions=67616 changed=32 before=1048576 after=384
+    ma60_budget_quality_test.go:39: MA60QUALITY cap=16 groupsize=1 transitions=129 changed=1 before=120000 after=35456
+    ma60_budget_quality_test.go:39: MA60QUALITY cap=16 groupsize=32 transitions=67616 changed=32 before=1048576 after=384
+    ma60_budget_quality_test.go:39: MA60QUALITY cap=64 groupsize=1 transitions=129 changed=1 before=120000 after=35456
+    ma60_budget_quality_test.go:39: MA60QUALITY cap=64 groupsize=32 transitions=67616 changed=32 before=1048576 after=384
+    ma60_budget_quality_test.go:39: MA60QUALITY cap=192 groupsize=1 transitions=257 changed=1 before=120000 after=35456
+    ma60_budget_quality_test.go:39: MA60QUALITY cap=192 groupsize=32 transitions=67616 changed=32 before=1048576 after=384
+    ma60_budget_quality_test.go:39: MA60QUALITY cap=2048 groupsize=1 transitions=257 changed=1 before=120000 after=35456
+    ma60_budget_quality_test.go:39: MA60QUALITY cap=2048 groupsize=32 transitions=67616 changed=32 before=1048576 after=384
+    ma60_budget_quality_test.go:39: MA60QUALITY cap=32768 groupsize=1 transitions=257 changed=1 before=120000 after=35456
+    ma60_budget_quality_test.go:39: MA60QUALITY cap=32768 groupsize=32 transitions=67616 changed=32 before=1048576 after=384
+    ma60_budget_quality_test.go:39: MA60QUALITY cap=131072 groupsize=1 transitions=257 changed=1 before=120000 after=35456
+    ma60_budget_quality_test.go:39: MA60QUALITY cap=131072 groupsize=32 transitions=67616 changed=32 before=1048576 after=384
+--- PASS: TestMA60BudgetQuality (0.04s)
+=== RUN   TestMA60SearchBudgetProbe
+    ma60_budget_test.go:48: MA60BUDGET lane=local budget=1 options=8 transitions=16 selected=0 before=0 after=0
+    ma60_budget_test.go:48: MA60BUDGET lane=local budget=1 options=64 transitions=128 selected=0 before=0 after=0
+    ma60_budget_test.go:48: MA60BUDGET lane=local budget=1 options=256 transitions=512 selected=0 before=0 after=0
+    ma60_budget_test.go:48: MA60BUDGET lane=local budget=4 options=8 transitions=16 selected=0 before=0 after=0
+    ma60_budget_test.go:48: MA60BUDGET lane=local budget=4 options=64 transitions=128 selected=0 before=0 after=0
+    ma60_budget_test.go:48: MA60BUDGET lane=local budget=4 options=256 transitions=512 selected=0 before=0 after=0
+    ma60_budget_test.go:48: MA60BUDGET lane=local budget=16 options=8 transitions=16 selected=0 before=0 after=0
+    ma60_budget_test.go:48: MA60BUDGET lane=local budget=16 options=64 transitions=128 selected=0 before=0 after=0
+    ma60_budget_test.go:48: MA60BUDGET lane=local budget=16 options=256 transitions=512 selected=0 before=0 after=0
+    ma60_budget_test.go:61: MA60BUDGET lane=joint budget=1 members=4 options=12 transitions=244 changed=true before=1048576 after=48
+    ma60_budget_test.go:61: MA60BUDGET lane=joint budget=16 members=4 options=12 transitions=244 changed=true before=1048576 after=48
+    ma60_budget_test.go:61: MA60BUDGET lane=joint budget=1 members=16 options=12 transitions=3280 changed=true before=1048576 after=192
+    ma60_budget_test.go:61: MA60BUDGET lane=joint budget=16 members=16 options=12 transitions=3280 changed=true before=1048576 after=192
+    ma60_budget_test.go:61: MA60BUDGET lane=joint budget=1 members=32 options=12 transitions=12704 changed=true before=1048576 after=384
+    ma60_budget_test.go:61: MA60BUDGET lane=joint budget=16 members=32 options=12 transitions=12704 changed=true before=1048576 after=384
+--- PASS: TestMA60SearchBudgetProbe (0.00s)
+=== RUN   TestMA60NativeSingleBudgetProbe
+    ma60_budget_test.go:111: MA60BUDGET native=true budget=1 parts=5 active=3 worst_transitions=9 all_transitions=15
+    ma60_budget_test.go:111: MA60BUDGET native=true budget=8 parts=5 active=3 worst_transitions=9 all_transitions=27
+    ma60_budget_test.go:111: MA60BUDGET native=true budget=128 parts=5 active=3 worst_transitions=87 all_transitions=105
+--- PASS: TestMA60NativeSingleBudgetProbe (0.83s)
+=== RUN   TestMA60HolderKeyExact
+--- PASS: TestMA60HolderKeyExact (0.01s)
+=== RUN   TestMA60NativePartitionSurvival
+=== RUN   TestMA60NativePartitionSurvival/archive
+    ma60_native_test.go:76: MA60NATIVE mode=archive nodes=17 partitions=11 reps=0 table=7171c6999d0ba50be054fd73d0cb407d4cdd45220eb393700b1d5ac768e31274 selected=553f6b7e191a41b824942a71f25f133ebecbf412b10e0ae5709f4380715412fd bytes=912655
+=== RUN   TestMA60NativePartitionSurvival/staged-representations
+    ma60_native_test.go:76: MA60NATIVE mode=staged-representations nodes=17 partitions=11 reps=0 table=7171c6999d0ba50be054fd73d0cb407d4cdd45220eb393700b1d5ac768e31274 selected=553f6b7e191a41b824942a71f25f133ebecbf412b10e0ae5709f4380715412fd bytes=912655
+=== RUN   TestMA60NativePartitionSurvival/release-only
+    ma60_native_test.go:76: MA60NATIVE mode=release-only nodes=7 partitions=6 reps=0 table=7b450fa31faf255554a85e943c0b7c2313892ea99287db6a9a574655783b2d72 selected=972a836a018b4869f19a02e12e10635b051f1a5ba72a85ae5d8180952cc9a26c bytes=1330299
+=== RUN   TestMA60NativePartitionSurvival/joint-pack
+    ma60_native_test.go:76: MA60NATIVE mode=joint-pack nodes=17 partitions=1 reps=0 table=7171c6999d0ba50be054fd73d0cb407d4cdd45220eb393700b1d5ac768e31274 selected=686c0b5e2604020775452e4346b9395f3255f31b99037210faebe37e7ba4720e bytes=933888
+--- PASS: TestMA60NativePartitionSurvival (0.79s)
+    --- PASS: TestMA60NativePartitionSurvival/archive (0.26s)
+    --- PASS: TestMA60NativePartitionSurvival/staged-representations (0.20s)
+    --- PASS: TestMA60NativePartitionSurvival/release-only (0.01s)
+    --- PASS: TestMA60NativePartitionSurvival/joint-pack (0.16s)
+=== RUN   TestMA60PrepareSmallNative
+    ma60_native_test.go:85: explicit benchmark store output required
+--- SKIP: TestMA60PrepareSmallNative (0.00s)
+=== RUN   TestMA60NativePartTiming
+    ma60_native_test.go:100: explicit native fixture path
+--- SKIP: TestMA60NativePartTiming (0.00s)
+=== RUN   TestMA60PartitionExact
+    ma60_partition_test.go:134: MA60PARTITION trial=0 nodes=41 groups=1 sha=19d8bc46183fe3b46c4b2dff55d480303167cbed703a373fdc1bfaac4de9d5c2
+    ma60_partition_test.go:134: MA60PARTITION trial=50 nodes=24 groups=1 sha=091881c3d3840d6ac3d23cefc4b32db8626e4c3939527f1d4e124236bf7a349b
+    ma60_partition_test.go:134: MA60PARTITION trial=100 nodes=35 groups=1 sha=fa7aebf7d0b1f8085dc0e1c880daa252f17fc0b5f9f3cc9f32ecc7a0b2d54736
+    ma60_partition_test.go:134: MA60PARTITION trial=150 nodes=1 groups=1 sha=8e7f851c5b393403b3b83668531c00455e76c2d3b9c203ab272463e17c1c8ba8
+    ma60_partition_test.go:134: MA60PARTITION trial=200 nodes=58 groups=1 sha=21bc021eae4add0d42b599954e5f6902fca396c85876d3cf36e5c49812e94c9b
+    ma60_partition_test.go:134: MA60PARTITION trial=250 nodes=41 groups=1 sha=19d8bc46183fe3b46c4b2dff55d480303167cbed703a373fdc1bfaac4de9d5c2
+    ma60_partition_test.go:134: MA60PARTITION trial=300 nodes=62 groups=1 sha=a246ddc63a90901d54b8e7a759eab931a246dab54cc794e5da068dbfa2692a6a
+    ma60_partition_test.go:134: MA60PARTITION trial=350 nodes=52 groups=1 sha=b5abf9fe4f11a8ef432cd56a04bb80eb1b39d96dc54dd2d97c3a44c309faa1dc
+    ma60_partition_test.go:134: MA60PARTITION trial=400 nodes=25 groups=1 sha=72e546d3450ab917200a660c4cc8dbe09e3283fb24a84b8e7c2e9734101343cd
+    ma60_partition_test.go:134: MA60PARTITION trial=450 nodes=18 groups=1 sha=7bae87b942471399b0910972d51e2cd0439af4fd8b7aac647988c4958edfad58
+--- PASS: TestMA60PartitionExact (0.06s)
+=== RUN   TestMA60SurvivorExact
+--- PASS: TestMA60SurvivorExact (0.89s)
+=== RUN   TestB6ClosureIncremental
+--- PASS: TestB6ClosureIncremental (1.07s)
+=== RUN   TestB6JointMoveOnly
+--- PASS: TestB6JointMoveOnly (0.28s)
+=== RUN   TestB6HistoryApplyConverges
+--- PASS: TestB6HistoryApplyConverges (0.77s)
+=== RUN   TestB6DeterministicPlan
+--- PASS: TestB6DeterministicPlan (0.34s)
+=== RUN   TestB6ScopedRun
+--- PASS: TestB6ScopedRun (0.62s)
+=== RUN   TestDF24PlanCacheExact
+--- PASS: TestDF24PlanCacheExact (1.83s)
+=== RUN   TestDF28PlanCacheScopedKeeps
+--- PASS: TestDF28PlanCacheScopedKeeps (1.71s)
+=== RUN   TestDF3CompiledOptimizer
+--- PASS: TestDF3CompiledOptimizer (0.21s)
+PASS
+ok  	zeros3	9.574s
