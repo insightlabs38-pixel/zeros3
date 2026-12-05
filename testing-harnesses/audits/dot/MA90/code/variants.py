@@ -158,3 +158,28 @@ def directValues(s):
         .replace('values: e.vs[ci].addValues,','valueWriter:e.vs[ci],',1))
 put('direct',directValues(x))
 put('bulk-direct',directValues(bulkContent(x)))
+
+def reciprocal(s):
+    def cutter(f):
+        f=f.replace('min, max, p uint64','min, max, p uint64\n recip uint64',1)
+        a='return repPQcutter{mode: o.Cut, min: t / 4, max: 4 * t, p: max(t*3/4, 1), fixed: max(o.FixedCount, 1)}'
+        assert a in f
+        f=f.replace(a,'''p:=max(t*3/4,1)
+    return repPQcutter{mode:o.Cut,min:t/4,max:4*t,p:p,recip:(uint64(1)<<32)/p,fixed:max(o.FixedCount,1)}''',1)
+        a='if pos >= c.min && uint64(uint32(c.h>>32))%c.p == 0 {'
+        assert a in f
+        f=f.replace(a,'if !pending && pos >= c.min && repPQcutDivisible(uint32(c.h>>32),c.p,c.recip) {',1)
+        return f
+    i=s.index('type repPQcutter struct')
+    s=s[:i]+"""// With R=floor(2^32/d), n<2^32 implies (n*R)>>32 is
+// floor(n/d) or one less. A divisible n has remainder 0 or d.
+func repPQcutDivisible(n uint32,d,r uint64) bool {
+    q:=(uint64(n)*r)>>32
+    remainder:=uint64(n)-q*d
+    return remainder==0 || remainder==d
+}
+
+"""+s[i:]
+    return scope(s,'type repPQcutter struct','const (\n\trepPQnodeMin',cutter)
+put('reciprocal',reciprocal(s))
+put('full',reciprocal(directValues(bulkContent(x))))

@@ -603,3 +603,11 @@ The warm decoder saves about 74 KB for footer-only narrow reads on 1,024-column 
 ### LR53-I1: Price retained exact level and string-prefix validation by physical width
 
 The 2026 Velox work transfers as bounded word extraction but not as a speed claim for Go. Independently compiled scalar options looked close once physical string copies and compression dominated. Revisit dedicated byte-width kernels only with wide real string-prefix/data corpora; separately profile variable-length buffers and original-wire predictor applicability. Future ALP-in-Parquet integration is not a side-effect of this patch; an exact floating-point transform requires separate raw-bit qualification and compatibility.
+
+### MA90-I1: Proof-bearing immutable footer snapshots
+
+An ordinary 1,024-column footer is roughly 1 MB. Reusing the original parse bytes preserves the artifact on healthy sources but changes the late ReaderAt behavior under faults. Consider a narrow optimization only where the native store can prove that the staged source is immutable and that error ownership is identical. Keep the generic ReaderAt path and its exact late-read behavior. Compare proof steps, stale reads, incorrect source handles, and bytes on small and wide families.
+
+### MA90-I2: Skip duplicate transport only behind the actual emitter contract
+
+A controlled wide table yielded 4,482 ordered component emissions but 68 distinct bytes-by-ID values. Generic callers can observe every occurrence, including the first one that fails; suppressing duplicate callbacks is not a default. Profile production callback work by first-seen/seen cases, and consider a narrower internal identity-only fast path if the production sink already verifies it and does not depend on callback occurrence.

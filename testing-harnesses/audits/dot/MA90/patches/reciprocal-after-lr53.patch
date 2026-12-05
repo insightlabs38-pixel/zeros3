@@ -1,0 +1,40 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -130360,9 +130360,18 @@
+ }()
+ 
+ // Port source: zeros3-z3/parquetz3/stream.go
++// With R=floor(2^32/d), n<2^32 implies (n*R)>>32 is
++// floor(n/d) or one less. A divisible n has remainder 0 or d.
++func repPQcutDivisible(n uint32, d, r uint64) bool {
++	q := (uint64(n) * r) >> 32
++	remainder := uint64(n) - q*d
++	return remainder == 0 || remainder == d
++}
++
+ type repPQcutter struct {
+ 	mode        repPQCutMode
+ 	min, max, p uint64
++	recip       uint64
+ 	fixed       int
+ 	h           uint64
+ 	cur         uint64
+@@ -130372,7 +130381,8 @@
+ // Port source: zeros3-z3/parquetz3/stream.go
+ func repPQnewCutter(o *repPQOptions) repPQcutter {
+ 	t := uint64(o.Target)
+-	return repPQcutter{mode: o.Cut, min: t / 4, max: 4 * t, p: max(t*3/4, 1), fixed: max(o.FixedCount, 1)}
++	p := max(t*3/4, 1)
++	return repPQcutter{mode: o.Cut, min: t / 4, max: 4 * t, p: p, recip: (uint64(1) << 32) / p, fixed: max(o.FixedCount, 1)}
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/stream.go
+@@ -130397,7 +130407,7 @@
+ 	for _, b := range rec {
+ 		c.h = c.h<<1 + repPQgear[b]
+ 		pos++
+-		if pos >= c.min && uint64(uint32(c.h>>32))%c.p == 0 {
++		if !pending && pos >= c.min && repPQcutDivisible(uint32(c.h>>32), c.p, c.recip) {
+ 			pending = true
+ 		}
+ 	}
