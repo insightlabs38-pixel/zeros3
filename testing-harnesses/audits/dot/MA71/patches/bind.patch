@@ -1,0 +1,59 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -100416,10 +100416,11 @@
+ var errDeflateTranslate = fmt.Errorf("%w: invalid DEFLATE translation", errRepCorrupt)
+ 
+ type deflateTranslatePlan struct {
+-	index      translateIndex
+-	baseOffset int
+-	corrected  bool
+-	mode       byte
++	declaredSizes map[[32]byte]int64 // validated for this immutable rep identity
++	index         translateIndex
++	baseOffset    int
++	corrected     bool
++	mode          byte
+ }
+ 
+ func translateHeader(m repIRBlockMeta) (repDFBlock, error) {
+@@ -101719,23 +101720,27 @@
+ 		if err != nil {
+ 			return err
+ 		}
+-		if c.env.Cache != nil {
+-			c.env.Cache.putDerived(c.ID, p, int64(1024*len(p.index.Frames)+512*len(p.index.SourceTables)+len(c.Rep.Recipe)))
+-		}
+-	}
+-	if int64(p.index.Size) != c.Rep.Size {
+-		return errDeflateTranslate
+-	}
+-	sizes := make(map[[32]byte]int64, len(c.Rep.Members))
+-	for _, m := range c.Rep.Members {
+-		if m.Role != repStored || m.Size < 1 || m.Size > repDirectMax {
++		if int64(p.index.Size) != c.Rep.Size {
+ 			return errDeflateTranslate
+ 		}
+-		if prior, ok := sizes[m.SHA]; ok && prior != m.Size {
+-			return errDeflateTranslate
++		sizes := make(map[[32]byte]int64, len(c.Rep.Members))
++		for _, m := range c.Rep.Members {
++			if m.Role != repStored || m.Size < 1 || m.Size > repDirectMax {
++				return errDeflateTranslate
++			}
++			if prior, ok := sizes[m.SHA]; ok && prior != m.Size {
++				return errDeflateTranslate
++			}
++			sizes[m.SHA] = m.Size
++		}
++		p.declaredSizes = sizes
++		if c.env.Cache != nil {
++			// Cap cached metadata using a conservative per-member map price.
++			price := 1024*len(p.index.Frames) + 512*len(p.index.SourceTables) + len(c.Rep.Recipe) + 96*len(c.Rep.Members)
++			c.env.Cache.putDerived(c.ID, p, int64(price))
+ 		}
+-		sizes[m.SHA] = m.Size
+ 	}
++	sizes := p.declaredSizes
+ 	out, _, err := p.readContext(c.env.replayCtx, int(off), int(n), len(c.Rep.Recipe), func(id [32]byte) ([]byte, error) {
+ 		size, ok := sizes[id]
+ 		if !ok {

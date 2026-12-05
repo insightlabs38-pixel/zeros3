@@ -1,0 +1,14 @@
+=== RUN   TestMA71BindingBudget
+--- PASS: TestMA71BindingBudget (0.10s)
+=== RUN   TestMA71NativeRace
+--- PASS: TestMA71NativeRace (0.12s)
+=== RUN   TestMA71BindingFallback
+--- PASS: TestMA71BindingFallback (0.10s)
+=== RUN   TestMA71FrameProof
+--- PASS: TestMA71FrameProof (0.05s)
+=== RUN   TestMA71DetachedNative
+    ma71_replay_test.go:103: detached version=0 id=212580bcb33b50a020c946752fce2f6cdcffcd561b2bd7fe7822bead3a865ab5 records=24 logical_B=113210
+    ma71_replay_test.go:103: detached version=1 id=8f6b7d8a39dfa46e4984983adac4a983956c8bca7c3ebaef566dac9da55544bd records=24 logical_B=113728
+    ma71_replay_test.go:103: detached version=2 id=1904027d546e96df97bc3f37a164e33fb557a29cc4fe9eba48d65613bee264da records=24 logical_B=114138
+--- PASS: TestMA71DetachedNative (0.06s)
+PASS

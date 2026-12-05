@@ -1,0 +1,126 @@
+variant=stock run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71Compiler/log/exact-2         	       3	  44596154 ns/op	     18463 wireB	37420709 B/op	    7825 allocs/op
+BenchmarkMA71Compiler/log/relative-2      	       4	  37354096 ns/op	     18420 wireB	32512692 B/op	    8608 allocs/op
+BenchmarkMA71Compiler/log/distance-corrected-2         	       3	 169650041 ns/op	     18435 wireB	33047138 B/op	    8032 allocs/op
+BenchmarkMA71Compiler/gofmt/exact-2                    	       1	 127940429 ns/op	     42889 wireB	49328864 B/op	    8681 allocs/op
+BenchmarkMA71Compiler/gofmt/relative-2                 	       2	  76985880 ns/op	     42986 wireB	52441196 B/op	    9975 allocs/op
+BenchmarkMA71Compiler/gofmt/distance-corrected-2       	       2	  66725090 ns/op	     42868 wireB	51478300 B/op	    9385 allocs/op
+BenchmarkMA71CellKey/32-2                              	  260436	       507.9 ns/op	     512 B/op	       3 allocs/op
+BenchmarkMA71CellKey/128-2                             	   82005	      1609 ns/op	    1888 B/op	       3 allocs/op
+BenchmarkMA71CellKey/1024-2                            	   10000	     11720 ns/op	   14848 B/op	       4 allocs/op
+PASS
+variant=cells-pair run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71Compiler/log/exact-2         	       3	  41672981 ns/op	     18463 wireB	37256306 B/op	    7761 allocs/op
+BenchmarkMA71Compiler/log/relative-2      	       3	  37779013 ns/op	     18420 wireB	32959250 B/op	    8509 allocs/op
+BenchmarkMA71Compiler/log/distance-corrected-2         	       3	  40782788 ns/op	     18435 wireB	32686898 B/op	    7976 allocs/op
+BenchmarkMA71Compiler/gofmt/exact-2                    	       2	  63158792 ns/op	     42889 wireB	49866164 B/op	    8624 allocs/op
+BenchmarkMA71Compiler/gofmt/relative-2                 	       2	  72515976 ns/op	     42986 wireB	51363832 B/op	    9835 allocs/op
+BenchmarkMA71Compiler/gofmt/distance-corrected-2       	       2	 407014338 ns/op	     42868 wireB	51478000 B/op	    9325 allocs/op
+BenchmarkMA71CellKey/32-2                              	  312595	       363.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA71CellKey/128-2                             	  115185	      1140 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA71CellKey/1024-2                            	   10000	     11820 ns/op	   16384 B/op	       5 allocs/op
+PASS
+variant=positions-cells-pair run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71Compiler/log/exact-2         	       3	  38373600 ns/op	     18463 wireB	36234613 B/op	    7764 allocs/op
+BenchmarkMA71Compiler/log/relative-2      	       3	  37104535 ns/op	     18420 wireB	31545869 B/op	    8505 allocs/op
+BenchmarkMA71Compiler/log/distance-corrected-2         	       3	  37164169 ns/op	     18435 wireB	31633984 B/op	    7978 allocs/op
+BenchmarkMA71Compiler/gofmt/exact-2                    	       2	  57791148 ns/op	     42889 wireB	48653956 B/op	    8634 allocs/op
+BenchmarkMA71Compiler/gofmt/relative-2                 	       2	  61803231 ns/op	     42986 wireB	49613308 B/op	    9834 allocs/op
+BenchmarkMA71Compiler/gofmt/distance-corrected-2       	       2	  65556136 ns/op	     42868 wireB	49727552 B/op	    9325 allocs/op
+BenchmarkMA71CellKey/32-2                              	  366411	       368.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA71CellKey/128-2                             	  119052	      1109 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA71CellKey/1024-2                            	   10808	     12047 ns/op	   16384 B/op	       5 allocs/op
+PASS
+variant=stock run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71Compiler/log/exact-2         	       3	  74224559 ns/op	     18463 wireB	37974005 B/op	    7828 allocs/op
+BenchmarkMA71Compiler/log/relative-2      	       1	 192205658 ns/op	     18420 wireB	33323208 B/op	    8622 allocs/op
+BenchmarkMA71Compiler/log/distance-corrected-2         	       3	  44048903 ns/op	     18435 wireB	31971381 B/op	    8020 allocs/op
+BenchmarkMA71Compiler/gofmt/exact-2                    	       2	  69649246 ns/op	     42889 wireB	50404696 B/op	    8694 allocs/op
+BenchmarkMA71Compiler/gofmt/relative-2                 	       2	  66752114 ns/op	     42986 wireB	51902748 B/op	    9964 allocs/op
+BenchmarkMA71Compiler/gofmt/distance-corrected-2       	       2	  65540128 ns/op	     42868 wireB	50940380 B/op	    9379 allocs/op
+BenchmarkMA71CellKey/32-2                              	  250272	       460.4 ns/op	     512 B/op	       3 allocs/op
+BenchmarkMA71CellKey/128-2                             	   92811	      1429 ns/op	    1888 B/op	       3 allocs/op
+BenchmarkMA71CellKey/1024-2                            	   12757	     10546 ns/op	   14848 B/op	       4 allocs/op
+PASS
+variant=cells-pair run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71Compiler/log/exact-2         	       3	  36877956 ns/op	     18463 wireB	37321744 B/op	    7763 allocs/op
+BenchmarkMA71Compiler/log/relative-2      	       3	  37784053 ns/op	     18420 wireB	32600600 B/op	    8505 allocs/op
+BenchmarkMA71Compiler/log/distance-corrected-2         	       3	  36879701 ns/op	     18435 wireB	31969688 B/op	    7968 allocs/op
+BenchmarkMA71Compiler/gofmt/exact-2                    	       2	  60646642 ns/op	     42889 wireB	49866432 B/op	    8627 allocs/op
+BenchmarkMA71Compiler/gofmt/relative-2                 	       2	  62391908 ns/op	     42986 wireB	52439820 B/op	    9848 allocs/op
+BenchmarkMA71Compiler/gofmt/distance-corrected-2       	       1	 475736784 ns/op	     42868 wireB	50939752 B/op	    9316 allocs/op
+BenchmarkMA71CellKey/32-2                              	  389901	       362.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA71CellKey/128-2                             	  126496	      1059 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA71CellKey/1024-2                            	   10239	     12203 ns/op	   16384 B/op	       5 allocs/op
+PASS
+variant=positions-cells-pair run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71Compiler/log/exact-2         	       3	  38012414 ns/op	     18463 wireB	36300104 B/op	    7766 allocs/op
+BenchmarkMA71Compiler/log/relative-2      	       3	  36699138 ns/op	     18420 wireB	31187242 B/op	    8500 allocs/op
+BenchmarkMA71Compiler/log/distance-corrected-2         	       4	  35463418 ns/op	     18435 wireB	31452768 B/op	    7973 allocs/op
+BenchmarkMA71Compiler/gofmt/exact-2                    	       2	  56727832 ns/op	     42889 wireB	48115884 B/op	    8626 allocs/op
+BenchmarkMA71Compiler/gofmt/relative-2                 	       2	  60734600 ns/op	     42986 wireB	50689572 B/op	    9850 allocs/op
+BenchmarkMA71Compiler/gofmt/distance-corrected-2       	       2	  67612730 ns/op	     42868 wireB	49727292 B/op	    9323 allocs/op
+BenchmarkMA71CellKey/32-2                              	  356494	       367.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA71CellKey/128-2                             	  120072	      1056 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA71CellKey/1024-2                            	   11907	     10743 ns/op	   16384 B/op	       5 allocs/op
+PASS
+variant=stock run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71Compiler/log/exact-2         	       3	  38254500 ns/op	     18463 wireB	37387976 B/op	    7825 allocs/op
+BenchmarkMA71Compiler/log/relative-2      	       1	 227234262 ns/op	     18420 wireB	32247128 B/op	    8608 allocs/op
+BenchmarkMA71Compiler/log/distance-corrected-2         	       3	  44646657 ns/op	     18435 wireB	32329770 B/op	    8023 allocs/op
+BenchmarkMA71Compiler/gofmt/exact-2                    	       2	  86583059 ns/op	     42889 wireB	50404752 B/op	    8694 allocs/op
+BenchmarkMA71Compiler/gofmt/relative-2                 	       2	  68521846 ns/op	     42986 wireB	51903072 B/op	    9967 allocs/op
+BenchmarkMA71Compiler/gofmt/distance-corrected-2       	       2	  64933964 ns/op	     42868 wireB	50940476 B/op	    9380 allocs/op
+BenchmarkMA71CellKey/32-2                              	  218852	       507.6 ns/op	     512 B/op	       3 allocs/op
+BenchmarkMA71CellKey/128-2                             	   91250	      1503 ns/op	    1888 B/op	       3 allocs/op
+BenchmarkMA71CellKey/1024-2                            	   10000	     11680 ns/op	   14848 B/op	       4 allocs/op
+PASS
+variant=cells-pair run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71Compiler/log/exact-2         	       3	  38170339 ns/op	     18463 wireB	38137930 B/op	    7780 allocs/op
+BenchmarkMA71Compiler/log/relative-2      	       3	  40732562 ns/op	     18420 wireB	32600650 B/op	    8505 allocs/op
+BenchmarkMA71Compiler/log/distance-corrected-2         	       3	  39129542 ns/op	     18435 wireB	32686992 B/op	    7977 allocs/op
+BenchmarkMA71Compiler/gofmt/exact-2                    	       2	  61828373 ns/op	     42889 wireB	49328088 B/op	    8617 allocs/op
+BenchmarkMA71Compiler/gofmt/relative-2                 	       2	 225496071 ns/op	     42986 wireB	52439808 B/op	    9848 allocs/op
+BenchmarkMA71Compiler/gofmt/distance-corrected-2       	       2	  73436292 ns/op	     42868 wireB	51477936 B/op	    9324 allocs/op
+BenchmarkMA71CellKey/32-2                              	  268714	       410.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA71CellKey/128-2                             	  111483	      1150 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA71CellKey/1024-2                            	   12036	     10834 ns/op	   16384 B/op	       5 allocs/op
+PASS
+variant=positions-cells-pair run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71Compiler/log/exact-2         	       3	  37357864 ns/op	     18463 wireB	36299770 B/op	    7764 allocs/op
+BenchmarkMA71Compiler/log/relative-2      	       3	  42065499 ns/op	     18420 wireB	31545880 B/op	    8505 allocs/op
+BenchmarkMA71Compiler/log/distance-corrected-2         	       3	  42397477 ns/op	     18435 wireB	30914768 B/op	    7966 allocs/op
+BenchmarkMA71Compiler/gofmt/exact-2                    	       2	  64539261 ns/op	     42889 wireB	48653672 B/op	    8632 allocs/op
+BenchmarkMA71Compiler/gofmt/relative-2                 	       2	  70077127 ns/op	     42986 wireB	51227192 B/op	    9854 allocs/op
+BenchmarkMA71Compiler/gofmt/distance-corrected-2       	       2	  74340958 ns/op	     42868 wireB	49727400 B/op	    9324 allocs/op
+BenchmarkMA71CellKey/32-2                              	  322996	       439.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA71CellKey/128-2                             	   92733	      1214 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA71CellKey/1024-2                            	   11214	     12361 ns/op	   16384 B/op	       5 allocs/op
+PASS

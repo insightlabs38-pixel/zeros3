@@ -1,0 +1,55 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -100236,7 +100236,14 @@
+ 	return repDFMatch(token.Sym(), token.LenExtra(), code, uint32(distance-repDFdistBase[code]))
+ }
+ 
++type translatedTablePair struct{ l, d *repDFdecoder }
++
+ func translateReplayFrameMode(data []byte, f translateFrame, tables []translateSourceBlock, load func(int, int) ([]byte, error), mode byte) ([]byte, error) {
++	return translateReplayFrameTables(data, f, tables, load, mode, nil)
++}
++
++func translateReplayFrameTables(data []byte, f translateFrame, tables []translateSourceBlock, load func(int, int) ([]byte, error), mode byte,
++	cached map[int]translatedTablePair) ([]byte, error) {
+ 	if f.Start < 0 || f.End <= f.Start || f.End-f.Start > translateMaxFrameBits || len(data) > translateMaxFramePacket {
+ 		return nil, errDeflateTranslate
+ 	}
+@@ -100270,8 +100277,9 @@
+ 	if tokens < 1 || tokens > 1<<20 {
+ 		return nil, errDeflateTranslate
+ 	}
+-	type tablePair struct{ l, d *repDFdecoder }
+-	cached := map[int]tablePair{}
++	if cached == nil {
++		cached = map[int]translatedTablePair{}
++	}
+ 	emit := func(t repDFToken) error {
+ 		sym := t.Sym()
+ 		if sym == 256 || sym > 285 || sym < 256 && uint32(t) != uint32(sym) {
+@@ -100327,7 +100335,7 @@
+ 			if !litOK || !distOK {
+ 				return nil, errDeflateTranslate
+ 			}
+-			pair = tablePair{l, d}
++			pair = translatedTablePair{l, d}
+ 			cached[index] = pair
+ 		}
+ 		lo, hi := offset/8, (offset+bits+7)/8
+@@ -100591,6 +100599,7 @@
+ 		}
+ 		return result, nil
+ 	}
++	tables := map[int]translatedTablePair{}
+ 	prior := 0
+ 	for _, f := range m.Frames {
+ 		if f.Start != prior || f.End <= f.Start || f.End > m.DeflateLen*8 {
+@@ -100609,7 +100618,7 @@
+ 			return nil, work, err
+ 		}
+ 		work += int64(len(program))
+-		output, err := translateReplayFrameMode(program, f, m.SourceTables, load, p.mode)
++		output, err := translateReplayFrameTables(program, f, m.SourceTables, load, p.mode, tables)
+ 		if err != nil {
+ 			return nil, work, err
+ 		}

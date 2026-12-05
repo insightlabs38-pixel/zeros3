@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -100538,12 +100538,12 @@
+ 			return
+ 		}
+ 		if combine {
+-			for i := lo; i < hi; i++ {
+-				out[i-start] |= bs[i-pos]
+-			}
+-		} else {
+-			copy(out[lo-start:hi-start], bs[lo-pos:hi-pos])
++			// Contiguous frame bit intervals can overlap the previous
++			// frame in their first output byte only. The rest is new.
++			out[lo-start] |= bs[lo-pos]
++			lo++
+ 		}
++		copy(out[lo-start:hi-start], bs[lo-pos:hi-pos])
+ 	}
+ 	offsetBytes(0, m.Header, false)
+ 	offsetBytes(m.HeaderLen+m.DeflateLen, m.Trailer, false)

@@ -1,0 +1,172 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -100416,10 +100416,13 @@
+ var errDeflateTranslate = fmt.Errorf("%w: invalid DEFLATE translation", errRepCorrupt)
+ 
+ type deflateTranslatePlan struct {
+-	index      translateIndex
+-	baseOffset int
+-	corrected  bool
+-	mode       byte
++	declaredSizes map[[32]byte]int64 // validated for this immutable rep identity
++	ordered       bool               // all ordered source/program bindings checked
++	geometryOK    bool               // only set after the full immutable frame walk in parse
++	index         translateIndex
++	baseOffset    int
++	corrected     bool
++	mode          byte
+ }
+ 
+ func translateHeader(m repIRBlockMeta) (repDFBlock, error) {
+@@ -100519,6 +100522,7 @@
+ 			}
+ 		}
+ 	}
++	p.geometryOK = true
+ 	return p, nil
+ }
+ 
+@@ -100527,6 +100531,10 @@
+ }
+ 
+ func (p *deflateTranslatePlan) readContext(ctx context.Context, start, length, wireSize int, fetch func([32]byte) ([]byte, error)) ([]byte, int64, error) {
++	return p.readBound(ctx, start, length, wireSize, func(_ int, _ bool, id [32]byte) ([]byte, error) { return fetch(id) })
++}
++
++func (p *deflateTranslatePlan) readBound(ctx context.Context, start, length, wireSize int, fetch func(int, bool, [32]byte) ([]byte, error)) ([]byte, int64, error) {
+ 	m, baseOffset := &p.index, p.baseOffset
+ 	if start < 0 || length < 0 || start > m.Size || length > m.Size-start {
+ 		return nil, 0, errDeflateTranslate
+@@ -100557,7 +100565,7 @@
+ 			if p := cache[k]; p != nil {
+ 				return p, nil
+ 			}
+-			p, err := fetch(m.Sources[k])
++			p, err := fetch(k, false, m.Sources[k])
+ 			if err != nil {
+ 				return nil, err
+ 			}
+@@ -100592,11 +100600,28 @@
+ 		return result, nil
+ 	}
+ 	prior := 0
+-	for _, f := range m.Frames {
+-		if f.Start != prior || f.End <= f.Start || f.End > m.DeflateLen*8 {
+-			return nil, work, errDeflateTranslate
++	frames := m.Frames
++	baseFrame := 0
++	if p.geometryOK {
++		// Geometry and final padding were verified by parse, including
++		// every frame outside the requested output interval.
++		first := sort.Search(len(frames), func(i int) bool {
++			return m.HeaderLen+(frames[i].End+7)/8 > start
++		})
++		last := first + sort.Search(len(frames)-first, func(i int) bool {
++			return m.HeaderLen+frames[first+i].Start/8 >= start+length
++		})
++		prior = frames[len(frames)-1].End
++		baseFrame = first
++		frames = frames[first:last]
++	}
++	for frame, f := range frames {
++		if !p.geometryOK {
++			if f.Start != prior || f.End <= f.Start || f.End > m.DeflateLen*8 {
++				return nil, work, errDeflateTranslate
++			}
++			prior = f.End
+ 		}
+-		prior = f.End
+ 		from, to := m.HeaderLen+f.Start/8, m.HeaderLen+(f.End+7)/8
+ 		if from >= start+length || to <= start {
+ 			continue
+@@ -100604,7 +100629,7 @@
+ 		if ctx != nil && ctx.Err() != nil {
+ 			return nil, work, ctx.Err()
+ 		}
+-		program, err := fetch(f.Program)
++		program, err := fetch(baseFrame+frame, true, f.Program)
+ 		if err != nil {
+ 			return nil, work, err
+ 		}
+@@ -101713,33 +101738,66 @@
+ 	if c.env.Cache != nil {
+ 		p, _ = c.env.Cache.getDerived(c.ID).(*deflateTranslatePlan)
+ 	}
+-	if p == nil {
++	fresh := p == nil
++	if fresh {
+ 		var err error
+ 		p, err = parseDeflateTranslate(c.Rep.Recipe)
+ 		if err != nil {
+ 			return err
+ 		}
+-		if c.env.Cache != nil {
+-			c.env.Cache.putDerived(c.ID, p, int64(1024*len(p.index.Frames)+512*len(p.index.SourceTables)+len(c.Rep.Recipe)))
+-		}
+ 	}
+ 	if int64(p.index.Size) != c.Rep.Size {
+ 		return errDeflateTranslate
+ 	}
+-	sizes := make(map[[32]byte]int64, len(c.Rep.Members))
+-	for _, m := range c.Rep.Members {
+-		if m.Role != repStored || m.Size < 1 || m.Size > repDirectMax {
+-			return errDeflateTranslate
++	sizes := p.declaredSizes
++	if sizes == nil && !p.ordered {
++		sizes = make(map[[32]byte]int64, len(c.Rep.Members))
++		ns := len(p.index.Sources)
++		ordered := fresh && len(c.Rep.Members) == ns+len(p.index.Frames)
++		for i, m := range c.Rep.Members {
++			if m.Role != repStored || m.Size < 1 || m.Size > repDirectMax {
++				return errDeflateTranslate
++			}
++			if prior, ok := sizes[m.SHA]; ok && prior != m.Size {
++				return errDeflateTranslate
++			}
++			sizes[m.SHA] = m.Size
++			if ordered {
++				if i < ns {
++					ordered = m.SHA == p.index.Sources[i] && m.Size == int64(p.index.SourceSizes[i])
++				} else {
++					ordered = m.SHA == p.index.Frames[i-ns].Program
++				}
++			}
+ 		}
+-		if prior, ok := sizes[m.SHA]; ok && prior != m.Size {
+-			return errDeflateTranslate
++		if fresh {
++			p.ordered = ordered
+ 		}
+-		sizes[m.SHA] = m.Size
+ 	}
+-	out, _, err := p.readContext(c.env.replayCtx, int(off), int(n), len(c.Rep.Recipe), func(id [32]byte) ([]byte, error) {
+-		size, ok := sizes[id]
+-		if !ok {
+-			return nil, errDeflateTranslate
++	if fresh && c.env.Cache != nil {
++		price := int64(1024*len(p.index.Frames) + 512*len(p.index.SourceTables) + len(c.Rep.Recipe))
++		withMap := price + int64(96*len(c.Rep.Members))
++		if !p.ordered && withMap <= c.env.Cache.max/4 {
++			p.declaredSizes = sizes
++			price = withMap
++		}
++		// A larger verified binding must not block caching the smaller
++		// parsed plan under the previous admission limit.
++		c.env.Cache.putDerived(c.ID, p, price)
++	}
++	out, _, err := p.readBound(c.env.replayCtx, int(off), int(n), len(c.Rep.Recipe), func(index int, frame bool, id [32]byte) ([]byte, error) {
++		var size int64
++		if p.ordered {
++			if frame {
++				index += len(p.index.Sources)
++			}
++			size = c.Rep.Members[index].Size
++		} else {
++			var ok bool
++			size, ok = sizes[id]
++			if !ok {
++				return nil, errDeflateTranslate
++			}
+ 		}
+ 		if err := c.decodeWork().step(1); err != nil {
+ 			return nil, err

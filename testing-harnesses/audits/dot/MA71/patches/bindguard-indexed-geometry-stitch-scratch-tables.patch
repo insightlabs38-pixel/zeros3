@@ -1,0 +1,259 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -100236,7 +100236,14 @@
+ 	return repDFMatch(token.Sym(), token.LenExtra(), code, uint32(distance-repDFdistBase[code]))
+ }
+ 
++type translatedTablePair struct{ l, d *repDFdecoder }
++
+ func translateReplayFrameMode(data []byte, f translateFrame, tables []translateSourceBlock, load func(int, int) ([]byte, error), mode byte) ([]byte, error) {
++	return translateReplayFrameTables(data, f, tables, load, mode, nil)
++}
++
++func translateReplayFrameTables(data []byte, f translateFrame, tables []translateSourceBlock, load func(int, int) ([]byte, error), mode byte,
++	cached map[int]translatedTablePair) ([]byte, error) {
+ 	if f.Start < 0 || f.End <= f.Start || f.End-f.Start > translateMaxFrameBits || len(data) > translateMaxFramePacket {
+ 		return nil, errDeflateTranslate
+ 	}
+@@ -100270,8 +100277,9 @@
+ 	if tokens < 1 || tokens > 1<<20 {
+ 		return nil, errDeflateTranslate
+ 	}
+-	type tablePair struct{ l, d *repDFdecoder }
+-	cached := map[int]tablePair{}
++	if cached == nil {
++		cached = map[int]translatedTablePair{}
++	}
+ 	emit := func(t repDFToken) error {
+ 		sym := t.Sym()
+ 		if sym == 256 || sym > 285 || sym < 256 && uint32(t) != uint32(sym) {
+@@ -100327,7 +100335,7 @@
+ 			if !litOK || !distOK {
+ 				return nil, errDeflateTranslate
+ 			}
+-			pair = tablePair{l, d}
++			pair = translatedTablePair{l, d}
+ 			cached[index] = pair
+ 		}
+ 		lo, hi := offset/8, (offset+bits+7)/8
+@@ -100416,10 +100424,13 @@
+ var errDeflateTranslate = fmt.Errorf("%w: invalid DEFLATE translation", errRepCorrupt)
+ 
+ type deflateTranslatePlan struct {
+-	index      translateIndex
+-	baseOffset int
+-	corrected  bool
+-	mode       byte
++	declaredSizes map[[32]byte]int64 // validated for this immutable rep identity
++	ordered       bool               // all ordered source/program bindings checked
++	geometryOK    bool               // only set after the full immutable frame walk in parse
++	index         translateIndex
++	baseOffset    int
++	corrected     bool
++	mode          byte
+ }
+ 
+ func translateHeader(m repIRBlockMeta) (repDFBlock, error) {
+@@ -100519,6 +100530,7 @@
+ 			}
+ 		}
+ 	}
++	p.geometryOK = true
+ 	return p, nil
+ }
+ 
+@@ -100527,6 +100539,10 @@
+ }
+ 
+ func (p *deflateTranslatePlan) readContext(ctx context.Context, start, length, wireSize int, fetch func([32]byte) ([]byte, error)) ([]byte, int64, error) {
++	return p.readBound(ctx, start, length, wireSize, func(_ int, _ bool, id [32]byte) ([]byte, error) { return fetch(id) })
++}
++
++func (p *deflateTranslatePlan) readBound(ctx context.Context, start, length, wireSize int, fetch func(int, bool, [32]byte) ([]byte, error)) ([]byte, int64, error) {
+ 	m, baseOffset := &p.index, p.baseOffset
+ 	if start < 0 || length < 0 || start > m.Size || length > m.Size-start {
+ 		return nil, 0, errDeflateTranslate
+@@ -100538,17 +100554,18 @@
+ 			return
+ 		}
+ 		if combine {
+-			for i := lo; i < hi; i++ {
+-				out[i-start] |= bs[i-pos]
+-			}
+-		} else {
+-			copy(out[lo-start:hi-start], bs[lo-pos:hi-pos])
++			// Contiguous frame bit intervals can overlap the previous
++			// frame in their first output byte only. The rest is new.
++			out[lo-start] |= bs[lo-pos]
++			lo++
+ 		}
++		copy(out[lo-start:hi-start], bs[lo-pos:hi-pos])
+ 	}
+ 	offsetBytes(0, m.Header, false)
+ 	offsetBytes(m.HeaderLen+m.DeflateLen, m.Trailer, false)
+ 	cache := map[int][]byte{}
+ 	work := int64(wireSize)
++	var crossing []byte
+ 	load := func(off, n int) ([]byte, error) {
+ 		if off < 0 || n < 1 || off > m.BaseSize-baseOffset-8 || n > m.BaseSize-baseOffset-8-off {
+ 			return nil, errDeflateTranslate
+@@ -100557,7 +100574,7 @@
+ 			if p := cache[k]; p != nil {
+ 				return p, nil
+ 			}
+-			p, err := fetch(m.Sources[k])
++			p, err := fetch(k, false, m.Sources[k])
+ 			if err != nil {
+ 				return nil, err
+ 			}
+@@ -100579,7 +100596,11 @@
+ 			x := at - (m.sourceEnds[first] - m.SourceSizes[first])
+ 			return p[x : x+n], nil
+ 		}
+-		result := make([]byte, 0, n)
++		if cap(crossing) < n {
++			crossing = make([]byte, 0, n)
++		} else {
++			crossing = crossing[:0]
++		}
+ 		for k := first; k <= last; k++ {
+ 			p, err := open(k)
+ 			if err != nil {
+@@ -100587,16 +100608,34 @@
+ 			}
+ 			origin := m.sourceEnds[k] - m.SourceSizes[k]
+ 			x, y := max(0, at-origin), min(len(p), at+n-origin)
+-			result = append(result, p[x:y]...)
++			crossing = append(crossing, p[x:y]...)
+ 		}
+-		return result, nil
++		return crossing, nil
+ 	}
++	tables := map[int]translatedTablePair{}
+ 	prior := 0
+-	for _, f := range m.Frames {
+-		if f.Start != prior || f.End <= f.Start || f.End > m.DeflateLen*8 {
+-			return nil, work, errDeflateTranslate
++	frames := m.Frames
++	baseFrame := 0
++	if p.geometryOK {
++		// Geometry and final padding were verified by parse, including
++		// every frame outside the requested output interval.
++		first := sort.Search(len(frames), func(i int) bool {
++			return m.HeaderLen+(frames[i].End+7)/8 > start
++		})
++		last := first + sort.Search(len(frames)-first, func(i int) bool {
++			return m.HeaderLen+frames[first+i].Start/8 >= start+length
++		})
++		prior = frames[len(frames)-1].End
++		baseFrame = first
++		frames = frames[first:last]
++	}
++	for frame, f := range frames {
++		if !p.geometryOK {
++			if f.Start != prior || f.End <= f.Start || f.End > m.DeflateLen*8 {
++				return nil, work, errDeflateTranslate
++			}
++			prior = f.End
+ 		}
+-		prior = f.End
+ 		from, to := m.HeaderLen+f.Start/8, m.HeaderLen+(f.End+7)/8
+ 		if from >= start+length || to <= start {
+ 			continue
+@@ -100604,12 +100643,12 @@
+ 		if ctx != nil && ctx.Err() != nil {
+ 			return nil, work, ctx.Err()
+ 		}
+-		program, err := fetch(f.Program)
++		program, err := fetch(baseFrame+frame, true, f.Program)
+ 		if err != nil {
+ 			return nil, work, err
+ 		}
+ 		work += int64(len(program))
+-		output, err := translateReplayFrameMode(program, f, m.SourceTables, load, p.mode)
++		output, err := translateReplayFrameTables(program, f, m.SourceTables, load, p.mode, tables)
+ 		if err != nil {
+ 			return nil, work, err
+ 		}
+@@ -101713,33 +101752,66 @@
+ 	if c.env.Cache != nil {
+ 		p, _ = c.env.Cache.getDerived(c.ID).(*deflateTranslatePlan)
+ 	}
+-	if p == nil {
++	fresh := p == nil
++	if fresh {
+ 		var err error
+ 		p, err = parseDeflateTranslate(c.Rep.Recipe)
+ 		if err != nil {
+ 			return err
+ 		}
+-		if c.env.Cache != nil {
+-			c.env.Cache.putDerived(c.ID, p, int64(1024*len(p.index.Frames)+512*len(p.index.SourceTables)+len(c.Rep.Recipe)))
+-		}
+ 	}
+ 	if int64(p.index.Size) != c.Rep.Size {
+ 		return errDeflateTranslate
+ 	}
+-	sizes := make(map[[32]byte]int64, len(c.Rep.Members))
+-	for _, m := range c.Rep.Members {
+-		if m.Role != repStored || m.Size < 1 || m.Size > repDirectMax {
+-			return errDeflateTranslate
++	sizes := p.declaredSizes
++	if sizes == nil && !p.ordered {
++		sizes = make(map[[32]byte]int64, len(c.Rep.Members))
++		ns := len(p.index.Sources)
++		ordered := fresh && len(c.Rep.Members) == ns+len(p.index.Frames)
++		for i, m := range c.Rep.Members {
++			if m.Role != repStored || m.Size < 1 || m.Size > repDirectMax {
++				return errDeflateTranslate
++			}
++			if prior, ok := sizes[m.SHA]; ok && prior != m.Size {
++				return errDeflateTranslate
++			}
++			sizes[m.SHA] = m.Size
++			if ordered {
++				if i < ns {
++					ordered = m.SHA == p.index.Sources[i] && m.Size == int64(p.index.SourceSizes[i])
++				} else {
++					ordered = m.SHA == p.index.Frames[i-ns].Program
++				}
++			}
+ 		}
+-		if prior, ok := sizes[m.SHA]; ok && prior != m.Size {
+-			return errDeflateTranslate
++		if fresh {
++			p.ordered = ordered
+ 		}
+-		sizes[m.SHA] = m.Size
+ 	}
+-	out, _, err := p.readContext(c.env.replayCtx, int(off), int(n), len(c.Rep.Recipe), func(id [32]byte) ([]byte, error) {
+-		size, ok := sizes[id]
+-		if !ok {
+-			return nil, errDeflateTranslate
++	if fresh && c.env.Cache != nil {
++		price := int64(1024*len(p.index.Frames) + 512*len(p.index.SourceTables) + len(c.Rep.Recipe))
++		withMap := price + int64(96*len(c.Rep.Members))
++		if !p.ordered && withMap <= c.env.Cache.max/4 {
++			p.declaredSizes = sizes
++			price = withMap
++		}
++		// A larger verified binding must not block caching the smaller
++		// parsed plan under the previous admission limit.
++		c.env.Cache.putDerived(c.ID, p, price)
++	}
++	out, _, err := p.readBound(c.env.replayCtx, int(off), int(n), len(c.Rep.Recipe), func(index int, frame bool, id [32]byte) ([]byte, error) {
++		var size int64
++		if p.ordered {
++			if frame {
++				index += len(p.index.Sources)
++			}
++			size = c.Rep.Members[index].Size
++		} else {
++			var ok bool
++			size, ok = sizes[id]
++			if !ok {
++				return nil, errDeflateTranslate
++			}
+ 		}
+ 		if err := c.decodeWork().step(1); err != nil {
+ 			return nil, err

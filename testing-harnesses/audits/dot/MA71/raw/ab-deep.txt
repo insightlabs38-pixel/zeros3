@@ -1,0 +1,54 @@
+variant=stock run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71GeometryOnly/128-2 	   75069	      2093 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA71GeometryOnly/1024-2         	   39170	      3708 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA71GeometryOnly/3072-2         	   13904	     10228 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA71DetachedNative-2            	       4	  36451685 ns/op	         3.000 versions	24061484 B/op	    7101 allocs/op
+PASS
+variant=qualified run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71GeometryOnly/128-2 	  103062	      1397 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA71GeometryOnly/1024-2         	  415779	       365.2 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA71GeometryOnly/3072-2         	  532924	       264.7 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA71DetachedNative-2            	       4	  33317138 ns/op	         3.000 versions	24033108 B/op	    7080 allocs/op
+PASS
+variant=stock run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71GeometryOnly/128-2 	   80962	      1919 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA71GeometryOnly/1024-2         	   38685	      3766 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA71GeometryOnly/3072-2         	   14210	     10360 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA71DetachedNative-2            	       3	 202721409 ns/op	         3.000 versions	24887285 B/op	    7138 allocs/op
+PASS
+variant=qualified run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71GeometryOnly/128-2 	   98379	      1462 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA71GeometryOnly/1024-2         	  378040	       366.3 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA71GeometryOnly/3072-2         	  502795	       256.5 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA71DetachedNative-2            	       3	  41007105 ns/op	         3.000 versions	24909328 B/op	    7126 allocs/op
+PASS
+variant=stock run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71GeometryOnly/128-2 	   75694	      1814 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA71GeometryOnly/1024-2         	   40782	      3519 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA71GeometryOnly/3072-2         	   13701	     10447 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA71DetachedNative-2            	       4	  36276465 ns/op	         3.000 versions	24090372 B/op	    7110 allocs/op
+PASS
+variant=qualified run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71GeometryOnly/128-2 	   99765	      1470 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA71GeometryOnly/1024-2         	  404185	       371.1 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA71GeometryOnly/3072-2         	  377642	       350.1 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA71DetachedNative-2            	       3	  43282445 ns/op	         3.000 versions	24454658 B/op	    7105 allocs/op
+PASS

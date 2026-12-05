@@ -1,0 +1,17 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -100964,7 +100964,13 @@
+ }
+ 
+ func detachedDeflateCellKey(tokens []repDFToken) ([32]byte, int) {
+-	data := make([]byte, 1, 2*len(tokens)+1)
++	// Typical decision cells fit on the stack. Larger cells still fall
++	// back to ordinary append growth; their byte encoding is unchanged.
++	var scratch [1 + detachedDeflateCellTokens*binary.MaxVarintLen32]byte
++	data := scratch[:1]
++	if len(tokens) > (len(scratch)-1)/binary.MaxVarintLen32 {
++		data = make([]byte, 1, 2*len(tokens)+1)
++	}
+ 	data[0] = 1
+ 	for _, token := range tokens {
+ 		data = binary.AppendUvarint(data, uint64(token))

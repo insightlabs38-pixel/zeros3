@@ -1,0 +1,49 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -100416,6 +100416,7 @@
+ var errDeflateTranslate = fmt.Errorf("%w: invalid DEFLATE translation", errRepCorrupt)
+ 
+ type deflateTranslatePlan struct {
++	geometryOK bool // only set after the full immutable frame walk in parse
+ 	index      translateIndex
+ 	baseOffset int
+ 	corrected  bool
+@@ -100519,6 +100520,7 @@
+ 			}
+ 		}
+ 	}
++	p.geometryOK = true
+ 	return p, nil
+ }
+ 
+@@ -100592,11 +100594,26 @@
+ 		return result, nil
+ 	}
+ 	prior := 0
+-	for _, f := range m.Frames {
+-		if f.Start != prior || f.End <= f.Start || f.End > m.DeflateLen*8 {
+-			return nil, work, errDeflateTranslate
++	frames := m.Frames
++	if p.geometryOK {
++		// Geometry and final padding were verified by parse, including
++		// every frame outside the requested output interval.
++		first := sort.Search(len(frames), func(i int) bool {
++			return m.HeaderLen+(frames[i].End+7)/8 > start
++		})
++		last := first + sort.Search(len(frames)-first, func(i int) bool {
++			return m.HeaderLen+frames[first+i].Start/8 >= start+length
++		})
++		prior = frames[len(frames)-1].End
++		frames = frames[first:last]
++	}
++	for _, f := range frames {
++		if !p.geometryOK {
++			if f.Start != prior || f.End <= f.Start || f.End > m.DeflateLen*8 {
++				return nil, work, errDeflateTranslate
++			}
++			prior = f.End
+ 		}
+-		prior = f.End
+ 		from, to := m.HeaderLen+f.Start/8, m.HeaderLen+(f.End+7)/8
+ 		if from >= start+length || to <= start {
+ 			continue

@@ -433,3 +433,6 @@ Measure identical versus overlapping signed GETs and their output backpressure. 
 
 ### MA70-IDEA-01: Predict seed density before paying for a sizing pass
 A measured distinct-seed sampler saves 75% on one stored ZIP and 87% on its repeated-tail control, but dense compressed data pays CPU for no space win. Prefer a conservative cheap gate or workspace budget and preserve all verified candidate positions; recheck hot signed whole behavior separately from compile allocation.
+
+### MA71-IDEA-01: Compact authenticated translation indexes
+JSON recipes repeat fixed-length IDs and retain all geometry/tables; the 4 MiB expanded cap is distinct from pack bytes and cold allocation. LR44 should compare exact compact schemas, seek checkpoints and sparse table preparation to the ordinary compressed recipe and keep new wires experimental.

@@ -1,0 +1,25 @@
+=== RUN   TestMA71Native
+=== RUN   TestMA71Native/many
+    ma71_test.go:209: artifacts recipe=1d5c23ac1cbc28b0d7eb475973ce3680533eca3cffa2b80964f9eb57fcd7bbd6 output=ac5dc7750c8f7afbc96af3ab35351376262e6c3ca7201c293663e5830a4ca5ab frames=2048 translated=0 members=2118
+=== RUN   TestMA71Native/direct
+    ma71_test.go:209: artifacts recipe=4b2cf26128a6ccc0136f45e41b238641c5fcab65d2ca5bc2b36be7fb3c88d4b9 output=7015f687410e33672ee41ae88b553a0b07925c5e693cc706fb39a39647e96672 frames=130 translated=0 members=139
+=== RUN   TestMA71Native/exact
+    ma71_test.go:209: artifacts recipe=ca44a065b4bca5ea698b60ffd67b9e713d84c150869eddfd307c7f2b837965b1 output=7015f687410e33672ee41ae88b553a0b07925c5e693cc706fb39a39647e96672 frames=130 translated=64 members=139
+=== RUN   TestMA71Native/relative
+    ma71_test.go:209: artifacts recipe=87dafd92d4ac483aed221884fbe3d807c84e59f039307b02b0b0e90c9d033a21 output=113068ee0fde70b651c5ee3266626bfdcf9fc22e87176118c88c8b9db3d97fe1 frames=130 translated=64 members=139
+=== RUN   TestMA71Native/distance-corrected
+    ma71_test.go:209: artifacts recipe=901fcbd1ab89fab7873ca6fdd8c20a7bd71efa8941dc42baa1514ad79daf6205 output=113068ee0fde70b651c5ee3266626bfdcf9fc22e87176118c88c8b9db3d97fe1 frames=130 translated=64 members=139
+=== RUN   TestMA71Native/gofmt
+    ma71_test.go:209: artifacts recipe=085f0d98cff638f4a7615c174c8290a4023b3d4a376051e6be1aa91d026c5a61 output=b5f04a6c93fe247dd44dceb672b4753bd544dd4755f756917f6afab752bd3549 frames=128 translated=64 members=144
+--- PASS: TestMA71Native (1.70s)
+    --- PASS: TestMA71Native/many (0.48s)
+    --- PASS: TestMA71Native/direct (0.28s)
+    --- PASS: TestMA71Native/exact (0.23s)
+    --- PASS: TestMA71Native/relative (0.19s)
+    --- PASS: TestMA71Native/distance-corrected (0.21s)
+    --- PASS: TestMA71Native/gofmt (0.30s)
+=== RUN   TestMA71CellKey
+--- PASS: TestMA71CellKey (0.00s)
+=== RUN   TestMA71BindingBudget
+--- PASS: TestMA71BindingBudget (0.06s)
+PASS

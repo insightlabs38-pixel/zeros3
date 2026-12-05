@@ -1,0 +1,22 @@
+=== RUN   TestDF8ExactTokenFactoring
+--- PASS: TestDF8ExactTokenFactoring (0.00s)
+=== RUN   TestDFSatReplayContextBeforeFetch
+--- PASS: TestDFSatReplayContextBeforeFetch (0.00s)
+=== RUN   TestDFSatSignedScopeAndCorruption
+--- PASS: TestDFSatSignedScopeAndCorruption (0.06s)
+=== RUN   TestGF2NativeAuthority
+--- PASS: TestGF2NativeAuthority (0.21s)
+=== RUN   TestGF7TranslatedControl
+=== RUN   TestGF7TranslatedControl/direct
+GF7 {"allocated":24576,"build_cpu_ns":13981000,"build_wall_ns":10327645,"family":"compressor-settings","lane":"direct","logical":7285,"pack":8192,"range_decoded_record_p95":4251,"range_ns":[303968,440995,666235],"stats":{"Tokens":0,"Matched":0,"CoveredBits":0,"Corrections":0,"PlannedBlocks":0},"whole_ns":[336748,544055,544055]}
+=== RUN   TestGF7TranslatedControl/token-copy
+GF7 {"allocated":24576,"build_cpu_ns":10771000,"build_wall_ns":9161316,"family":"compressor-settings","lane":"token-copy","logical":7285,"pack":8192,"range_decoded_record_p95":9310,"range_ns":[424170,535658,836847],"stats":{"Tokens":3614,"Matched":3302,"CoveredBits":16712,"Corrections":0,"PlannedBlocks":1},"whole_ns":[415096,447304,447304]}
+=== RUN   TestGF7TranslatedControl/distance-corrected
+GF7 {"allocated":24576,"build_cpu_ns":14903000,"build_wall_ns":10145706,"family":"compressor-settings","lane":"distance-corrected","logical":7285,"pack":8192,"range_decoded_record_p95":9471,"range_ns":[415557,676871,786416],"stats":{"Tokens":3614,"Matched":3395,"CoveredBits":17330,"Corrections":14,"PlannedBlocks":1},"whole_ns":[735173,773943,773943]}
+--- PASS: TestGF7TranslatedControl (0.08s)
+    --- PASS: TestGF7TranslatedControl/direct (0.02s)
+    --- PASS: TestGF7TranslatedControl/token-copy (0.02s)
+    --- PASS: TestGF7TranslatedControl/distance-corrected (0.03s)
+=== RUN   TestGF7TranslatedAuthority
+--- PASS: TestGF7TranslatedAuthority (0.06s)
+PASS

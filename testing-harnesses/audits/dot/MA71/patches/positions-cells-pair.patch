@@ -1,0 +1,200 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -100654,7 +100654,9 @@
+ 
+ type translatePosition struct{ block, token int }
+ type translateCatalog struct {
+-	positions [][]int
++	// Translation inputs are bounded at 8 MiB compressed: every bit
++	// position fits in uint32 and no larger machine word is needed.
++	positions [][]uint32
+ 	index     map[uint64][2]translatePosition
+ }
+ 
+@@ -100681,16 +100683,16 @@
+ }
+ 
+ func translateCatalogOf(s *repDFStream, mask uint32) translateCatalog {
+-	result := translateCatalog{positions: make([][]int, len(s.Blocks)), index: map[uint64][2]translatePosition{}}
++	result := translateCatalog{positions: make([][]uint32, len(s.Blocks)), index: map[uint64][2]translatePosition{}}
+ 	for k, b := range s.Blocks {
+ 		if len(b.Tokens) == 0 {
+ 			continue
+ 		}
+ 		l, d := translateTokenLengths(b)
+ 		pos := int(b.StartBit) + 3 + b.HeaderBits
+-		positions := make([]int, len(b.Tokens)+1)
++		positions := make([]uint32, len(b.Tokens)+1)
+ 		for i, token := range b.Tokens {
+-			positions[i] = pos
++			positions[i] = uint32(pos)
+ 			pos += translateTokenBits(token, l, d)
+ 			if i%4 != 0 || len(b.Tokens)-i < 4 {
+ 				continue
+@@ -100704,7 +100706,7 @@
+ 			row[1] = hit
+ 			result.index[key] = row
+ 		}
+-		positions[len(b.Tokens)] = pos
++		positions[len(b.Tokens)] = uint32(pos)
+ 		result.positions[k] = positions
+ 	}
+ 	return result
+@@ -100731,17 +100733,35 @@
+ }
+ 
+ func translateCompileBlockMode(b repDFBlock, c translateCatalog, source *repDFStream, mask uint32, relative bool) ([]byte, translateCompileStats) {
++	dense, sparse, stats := translateCompileOutputs(b, c, source, mask, !relative, relative)
++	if relative {
++		return sparse, stats
++	}
++	return dense, stats
++}
++
++func translateCompileOutputs(b repDFBlock, c translateCatalog, source *repDFStream, mask uint32, denseMode, relative bool) ([]byte, []byte, translateCompileStats) {
+ 	l, d := translateTokenLengths(b)
+-	var result []byte
++	var dense, sparse, correctionEvents []byte
+ 	matches := translateCompileStats{Tokens: int64(len(b.Tokens))}
+ 	literal := 0
+ 	emit := func(end int) {
+ 		if end <= literal {
+ 			return
+ 		}
+-		result = binary.AppendUvarint(result, uint64(end-literal)<<1)
++		if denseMode {
++			dense = binary.AppendUvarint(dense, uint64(end-literal)<<1)
++		}
++		if relative {
++			sparse = binary.AppendUvarint(sparse, uint64(end-literal)<<1)
++		}
+ 		for _, v := range b.Tokens[literal:end] {
+-			result = binary.AppendUvarint(result, uint64(v))
++			if denseMode {
++				dense = binary.AppendUvarint(dense, uint64(v))
++			}
++			if relative {
++				sparse = binary.AppendUvarint(sparse, uint64(v))
++			}
+ 		}
+ 	}
+ 	for i := 0; i+8 <= len(b.Tokens); {
+@@ -100764,14 +100784,21 @@
+ 			continue
+ 		}
+ 		emit(i)
+-		result = binary.AppendUvarint(result, uint64(best)<<1|1)
+-		result = binary.AppendUvarint(result, uint64(at.block-1))
++		var common [4 * binary.MaxVarintLen64]byte
++		h := binary.AppendUvarint(common[:0], uint64(best)<<1|1)
++		h = binary.AppendUvarint(h, uint64(at.block-1))
+ 		sourcePos := c.positions[at.block-1]
+ 		begin, end := sourcePos[at.token], sourcePos[at.token+best]
+-		result = binary.AppendUvarint(result, uint64(begin))
+-		result = binary.AppendUvarint(result, uint64(end-begin))
++		h = binary.AppendUvarint(h, uint64(begin))
++		h = binary.AppendUvarint(h, uint64(end-begin))
++		if denseMode {
++			dense = append(dense, h...)
++		}
++		if relative {
++			sparse = append(sparse, h...)
++		}
+ 		matches.Matched += int64(best)
+-		var correctionEvents []byte
++		correctionEvents = correctionEvents[:0]
+ 		events, gap, prior := 0, 0, 0
+ 		for j := range best {
+ 			matches.CoveredBits += int64(translateTokenBits(b.Tokens[i+j], l, d))
+@@ -100780,29 +100807,32 @@
+ 				if diff != 0 {
+ 					matches.Corrections++
+ 				}
+-				if !relative {
+-					result = binary.AppendUvarint(result, uint64(diff))
+-				} else if diff == 0 {
+-					gap++
+-				} else {
+-					tgt, src := b.Tokens[i+j], source.Blocks[at.block-1].Tokens[at.token+j]
+-					delta := tgt.Distance() - src.Distance()
+-					correctionEvents = binary.AppendUvarint(correctionEvents, uint64(gap))
+-					correctionEvents = binary.AppendVarint(correctionEvents, int64(delta-prior))
+-					gap, prior = 0, delta
+-					events++
++				if denseMode {
++					dense = binary.AppendUvarint(dense, uint64(diff))
++				}
++				if relative {
++					if diff == 0 {
++						gap++
++					} else {
++						tgt, src := b.Tokens[i+j], source.Blocks[at.block-1].Tokens[at.token+j]
++						delta := tgt.Distance() - src.Distance()
++						correctionEvents = binary.AppendUvarint(correctionEvents, uint64(gap))
++						correctionEvents = binary.AppendVarint(correctionEvents, int64(delta-prior))
++						gap, prior = 0, delta
++						events++
++					}
+ 				}
+ 			}
+ 		}
+ 		if relative {
+-			result = binary.AppendUvarint(result, uint64(events))
+-			result = append(result, correctionEvents...)
++			sparse = binary.AppendUvarint(sparse, uint64(events))
++			sparse = append(sparse, correctionEvents...)
+ 		}
+ 		i += best
+ 		literal = i
+ 	}
+ 	emit(len(b.Tokens))
+-	return result, matches
++	return dense, sparse, matches
+ }
+ 
+ func compileDeflateTranslation(ctx context.Context, base, target []byte, mode string, parts []repMember, emit func([]byte) [32]byte) ([]byte, []repMember, translateCompileStats, error) {
+@@ -100858,15 +100888,19 @@
+ 		f := translateFrame{Start: first, End: last, Raw: true, Sum: sha256.Sum256(raw)}
+ 		encoded := raw
+ 		if mode != "direct" && block.Kind != repDFStored && len(block.Tokens) > 0 {
+-			r, work := translateCompileBlock(block, c, source, mask)
++			var r []byte
++			var work translateCompileStats
+ 			if encoding == translateRelativeMode {
+-				sparse, _ := translateCompileBlockMode(block, c, source, mask, true)
++				var sparse []byte
++				r, sparse, work = translateCompileOutputs(block, c, source, mask, true, true)
+ 				sparse = append([]byte{1}, sparse...)
+ 				dense := append([]byte{0}, r...)
+ 				r = dense
+ 				if len(sparse) <= translateMaxFramePacket && (len(dense) > translateMaxFramePacket || packPriceLen(sparse) < packPriceLen(dense)) {
+ 					r = sparse
+ 				}
++			} else {
++				r, work = translateCompileBlock(block, c, source, mask)
+ 			}
+ 			stats.Tokens += work.Tokens
+ 			stats.Matched += work.Matched
+@@ -100964,7 +100998,10 @@
+ }
+ 
+ func detachedDeflateCellKey(tokens []repDFToken) ([32]byte, int) {
+-	data := make([]byte, 1, 2*len(tokens)+1)
++	// Typical decision cells fit on the stack. Larger cells still fall
++	// back to ordinary append growth; their byte encoding is unchanged.
++	var scratch [1024]byte
++	data := scratch[:1]
+ 	data[0] = 1
+ 	for _, token := range tokens {
+ 		data = binary.AppendUvarint(data, uint64(token))
+@@ -101023,8 +101060,8 @@
+ 		block := int(r.uv(uint64(len(source.Blocks) - 1)))
+ 		bit, width := int(r.uv(bitPatchMaxObject*8)), int(r.uv(translateMaxFrameBits))
+ 		offsets := prior.positions[block]
+-		first, ok := slices.BinarySearch(offsets, bit)
+-		if r.err != nil || !ok || first+count >= len(offsets) || offsets[first+count]-bit != width {
++		first, ok := slices.BinarySearch(offsets, uint32(bit))
++		if r.err != nil || !ok || first+count >= len(offsets) || offsets[first+count]-uint32(bit) != uint32(width) {
+ 			return nil, errDeflateTranslate
+ 		}
+ 		events := int(r.uv(uint64(count)))

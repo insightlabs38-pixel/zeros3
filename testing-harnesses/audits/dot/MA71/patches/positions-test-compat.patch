@@ -1,0 +1,13 @@
+--- a/zeros3_df8_tape_linux_test.go
++++ b/zeros3_df8_tape_linux_test.go
+@@ -486,8 +486,8 @@
+ 		block := int(r.uv(uint64(len(basis.Blocks) - 1)))
+ 		start, width := int(r.uv(bitPatchMaxObject*8)), int(r.uv(translateMaxFrameBits))
+ 		offsets := catalog.positions[block]
+-		first, found := slices.BinarySearch(offsets, start)
+-		if r.err != nil || !found || first+count >= len(offsets) || offsets[first+count]-start != width {
++		first, found := slices.BinarySearch(offsets, uint32(start))
++		if r.err != nil || !found || first+count >= len(offsets) || offsets[first+count]-uint32(start) != uint32(width) {
+ 			t.Fatal("incumbent source window does not identify exact decisions")
+ 		}
+ 		input := basis.Blocks[block].Tokens[first : first+count]

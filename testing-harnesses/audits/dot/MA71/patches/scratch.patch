@@ -1,0 +1,35 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -100549,6 +100549,7 @@
+ 	offsetBytes(m.HeaderLen+m.DeflateLen, m.Trailer, false)
+ 	cache := map[int][]byte{}
+ 	work := int64(wireSize)
++	var crossing []byte
+ 	load := func(off, n int) ([]byte, error) {
+ 		if off < 0 || n < 1 || off > m.BaseSize-baseOffset-8 || n > m.BaseSize-baseOffset-8-off {
+ 			return nil, errDeflateTranslate
+@@ -100579,7 +100580,11 @@
+ 			x := at - (m.sourceEnds[first] - m.SourceSizes[first])
+ 			return p[x : x+n], nil
+ 		}
+-		result := make([]byte, 0, n)
++		if cap(crossing) < n {
++			crossing = make([]byte, 0, n)
++		} else {
++			crossing = crossing[:0]
++		}
+ 		for k := first; k <= last; k++ {
+ 			p, err := open(k)
+ 			if err != nil {
+@@ -100587,9 +100592,9 @@
+ 			}
+ 			origin := m.sourceEnds[k] - m.SourceSizes[k]
+ 			x, y := max(0, at-origin), min(len(p), at+n-origin)
+-			result = append(result, p[x:y]...)
++			crossing = append(crossing, p[x:y]...)
+ 		}
+-		return result, nil
++		return crossing, nil
+ 	}
+ 	prior := 0
+ 	for _, f := range m.Frames {

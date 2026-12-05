@@ -1,0 +1,357 @@
+variant=stock run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71Native/many/128-2     	     512	    184887 ns/op	   0.69 MB/s	       281.0 bodyB/op	         0 planFrames	         3.000 srcCalls/op	  197419 B/op	      20 allocs/op
+BenchmarkMA71Native/many/4096-2    	     501	    203492 ns/op	  20.13 MB/s	      4212 bodyB/op	         0 planFrames	        45.00 srcCalls/op	  208096 B/op	     146 allocs/op
+BenchmarkMA71Native/many/whole-2   	      50	   2232852 ns/op	 127.58 MB/s	    287513 bodyB/op	         0 planFrames	      3072 srcCalls/op	  975040 B/op	    9227 allocs/op
+BenchmarkMA71Native/exact/128-2    	     680	    129262 ns/op	   0.99 MB/s	     32777 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   73152 B/op	      45 allocs/op
+BenchmarkMA71Native/exact/4096-2   	     426	    229467 ns/op	  17.85 MB/s	     32791 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	  106424 B/op	      85 allocs/op
+BenchmarkMA71Native/exact/whole-2  	      10	   8570904 ns/op	  33.47 MB/s	    287808 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2511424 B/op	    2609 allocs/op
+BenchmarkMA71Native/relative/128-2 	     538	    150862 ns/op	   0.85 MB/s	     32791 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   73160 B/op	      45 allocs/op
+BenchmarkMA71Native/relative/4096-2         	     318	    347745 ns/op	  11.78 MB/s	     32831 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	  106472 B/op	      85 allocs/op
+BenchmarkMA71Native/relative/whole-2        	       9	   9126018 ns/op	  31.44 MB/s	    289210 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2505368 B/op	    2609 allocs/op
+BenchmarkMA71Native/gofmt/128-2             	     154	    604383 ns/op	   0.21 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  186233 B/op	      93 allocs/op
+BenchmarkMA71Native/gofmt/4096-2            	     157	    568213 ns/op	   7.21 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  190200 B/op	      93 allocs/op
+BenchmarkMA71Native/gofmt/whole-2           	       6	  15129932 ns/op	  33.91 MB/s	    513988 bodyB/op	        64.00 planFrames	       144.0 srcCalls/op	 4331072 B/op	    2754 allocs/op
+PASS
+variant=bind run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71Native/many/128-2     	    4370	     44805 ns/op	   2.86 MB/s	       281.0 bodyB/op	         0 planFrames	         3.000 srcCalls/op	     640 B/op	      11 allocs/op
+BenchmarkMA71Native/many/4096-2    	    1902	     48878 ns/op	  83.80 MB/s	      4212 bodyB/op	         0 planFrames	        45.00 srcCalls/op	   11328 B/op	     137 allocs/op
+BenchmarkMA71Native/many/whole-2   	      45	   1964049 ns/op	 145.04 MB/s	    287513 bodyB/op	         0 planFrames	      3072 srcCalls/op	  778272 B/op	    9218 allocs/op
+BenchmarkMA71Native/exact/128-2    	     633	    143096 ns/op	   0.89 MB/s	     32777 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   62232 B/op	      42 allocs/op
+BenchmarkMA71Native/exact/4096-2   	     456	    221044 ns/op	  18.53 MB/s	     32791 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	   95504 B/op	      82 allocs/op
+BenchmarkMA71Native/exact/whole-2  	       9	   8896179 ns/op	  32.24 MB/s	    287808 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2500528 B/op	    2606 allocs/op
+BenchmarkMA71Native/relative/128-2 	     613	    156497 ns/op	   0.82 MB/s	     32791 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   62240 B/op	      42 allocs/op
+BenchmarkMA71Native/relative/4096-2         	     261	    412259 ns/op	   9.94 MB/s	     32831 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	   95552 B/op	      82 allocs/op
+BenchmarkMA71Native/relative/whole-2        	      12	   8469440 ns/op	  33.88 MB/s	    289210 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2494448 B/op	    2606 allocs/op
+BenchmarkMA71Native/gofmt/128-2             	     169	    524520 ns/op	   0.24 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  175312 B/op	      90 allocs/op
+BenchmarkMA71Native/gofmt/4096-2            	     199	    496453 ns/op	   8.25 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  179280 B/op	      90 allocs/op
+BenchmarkMA71Native/gofmt/whole-2           	       6	  14056393 ns/op	  36.50 MB/s	    513988 bodyB/op	        64.00 planFrames	       144.0 srcCalls/op	 4320149 B/op	    2751 allocs/op
+PASS
+variant=geometry run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71Native/many/128-2     	     574	    167453 ns/op	   0.76 MB/s	       281.0 bodyB/op	         0 planFrames	         3.000 srcCalls/op	  197408 B/op	      20 allocs/op
+BenchmarkMA71Native/many/4096-2    	     456	    195507 ns/op	  20.95 MB/s	      4212 bodyB/op	         0 planFrames	        45.00 srcCalls/op	  208097 B/op	     146 allocs/op
+BenchmarkMA71Native/many/whole-2   	      51	   2316261 ns/op	 122.98 MB/s	    287513 bodyB/op	         0 planFrames	      3072 srcCalls/op	  975040 B/op	    9227 allocs/op
+BenchmarkMA71Native/exact/128-2    	     489	    176744 ns/op	   0.72 MB/s	     32777 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   73152 B/op	      45 allocs/op
+BenchmarkMA71Native/exact/4096-2   	     100	   3608196 ns/op	   1.14 MB/s	     32791 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	  106424 B/op	      85 allocs/op
+BenchmarkMA71Native/exact/whole-2  	       4	  53758156 ns/op	   5.34 MB/s	    287808 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2511424 B/op	    2609 allocs/op
+BenchmarkMA71Native/relative/128-2 	     715	    152407 ns/op	   0.84 MB/s	     32791 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   73160 B/op	      45 allocs/op
+BenchmarkMA71Native/relative/4096-2         	     294	    307246 ns/op	  13.33 MB/s	     32831 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	  106472 B/op	      85 allocs/op
+BenchmarkMA71Native/relative/whole-2        	       8	  10240466 ns/op	  28.02 MB/s	    289210 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2505368 B/op	    2609 allocs/op
+BenchmarkMA71Native/gofmt/128-2             	     171	    578257 ns/op	   0.22 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  186232 B/op	      93 allocs/op
+BenchmarkMA71Native/gofmt/4096-2            	     151	    708871 ns/op	   5.78 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  190200 B/op	      93 allocs/op
+BenchmarkMA71Native/gofmt/whole-2           	       5	  16280304 ns/op	  31.51 MB/s	    513988 bodyB/op	        64.00 planFrames	       144.0 srcCalls/op	 4331068 B/op	    2754 allocs/op
+PASS
+variant=stitch run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71Native/many/128-2     	     426	    204572 ns/op	   0.63 MB/s	       281.0 bodyB/op	         0 planFrames	         3.000 srcCalls/op	  197408 B/op	      20 allocs/op
+BenchmarkMA71Native/many/4096-2    	     364	    221771 ns/op	  18.47 MB/s	      4212 bodyB/op	         0 planFrames	        45.00 srcCalls/op	  208096 B/op	     146 allocs/op
+BenchmarkMA71Native/many/whole-2   	      50	   2131532 ns/op	 133.64 MB/s	    287513 bodyB/op	         0 planFrames	      3072 srcCalls/op	  975040 B/op	    9227 allocs/op
+BenchmarkMA71Native/exact/128-2    	     688	    144706 ns/op	   0.88 MB/s	     32777 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   73152 B/op	      45 allocs/op
+BenchmarkMA71Native/exact/4096-2   	     426	    245531 ns/op	  16.68 MB/s	     32791 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	  106424 B/op	      85 allocs/op
+BenchmarkMA71Native/exact/whole-2  	      10	   8900847 ns/op	  32.23 MB/s	    287808 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2511424 B/op	    2609 allocs/op
+BenchmarkMA71Native/relative/128-2 	     585	    170212 ns/op	   0.75 MB/s	     32791 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   73160 B/op	      45 allocs/op
+BenchmarkMA71Native/relative/4096-2         	     386	    235538 ns/op	  17.39 MB/s	     32831 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	  106472 B/op	      85 allocs/op
+BenchmarkMA71Native/relative/whole-2        	      10	  20763293 ns/op	  13.82 MB/s	    289210 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2505369 B/op	    2609 allocs/op
+BenchmarkMA71Native/gofmt/128-2             	     184	    510281 ns/op	   0.25 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  186232 B/op	      93 allocs/op
+BenchmarkMA71Native/gofmt/4096-2            	     210	    459470 ns/op	   8.91 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  190200 B/op	      93 allocs/op
+BenchmarkMA71Native/gofmt/whole-2           	       6	  14223514 ns/op	  36.07 MB/s	    513988 bodyB/op	        64.00 planFrames	       144.0 srcCalls/op	 4331109 B/op	    2754 allocs/op
+PASS
+variant=scratch run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71Native/many/128-2     	     547	    198692 ns/op	   0.64 MB/s	       281.0 bodyB/op	         0 planFrames	         3.000 srcCalls/op	  197408 B/op	      20 allocs/op
+BenchmarkMA71Native/many/4096-2    	     405	    237452 ns/op	  17.25 MB/s	      4212 bodyB/op	         0 planFrames	        45.00 srcCalls/op	  208096 B/op	     146 allocs/op
+BenchmarkMA71Native/many/whole-2   	      40	   2455930 ns/op	 115.99 MB/s	    287513 bodyB/op	         0 planFrames	      3072 srcCalls/op	  975040 B/op	    9227 allocs/op
+BenchmarkMA71Native/exact/128-2    	     670	    134795 ns/op	   0.95 MB/s	     32777 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   73152 B/op	      45 allocs/op
+BenchmarkMA71Native/exact/4096-2   	     358	    273546 ns/op	  14.97 MB/s	     32791 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	  106424 B/op	      85 allocs/op
+BenchmarkMA71Native/exact/whole-2  	      10	  10862290 ns/op	  26.41 MB/s	    287808 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2487105 B/op	    2604 allocs/op
+BenchmarkMA71Native/relative/128-2 	     676	    145553 ns/op	   0.88 MB/s	     32791 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   73160 B/op	      45 allocs/op
+BenchmarkMA71Native/relative/4096-2         	     374	    285403 ns/op	  14.35 MB/s	     32831 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	  106472 B/op	      85 allocs/op
+BenchmarkMA71Native/relative/whole-2        	      10	  10429949 ns/op	  27.51 MB/s	    289210 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2483608 B/op	    2603 allocs/op
+BenchmarkMA71Native/gofmt/128-2             	     171	    543998 ns/op	   0.24 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  186233 B/op	      93 allocs/op
+BenchmarkMA71Native/gofmt/4096-2            	     208	    764580 ns/op	   5.36 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  190200 B/op	      93 allocs/op
+BenchmarkMA71Native/gofmt/whole-2           	       5	  18314584 ns/op	  28.01 MB/s	    513988 bodyB/op	        64.00 planFrames	       144.0 srcCalls/op	 4227648 B/op	    2742 allocs/op
+PASS
+variant=tables run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71Native/many/128-2     	     529	    173735 ns/op	   0.74 MB/s	       281.0 bodyB/op	         0 planFrames	         3.000 srcCalls/op	  197408 B/op	      20 allocs/op
+BenchmarkMA71Native/many/4096-2    	     464	    216029 ns/op	  18.96 MB/s	      4212 bodyB/op	         0 planFrames	        45.00 srcCalls/op	  208096 B/op	     146 allocs/op
+BenchmarkMA71Native/many/whole-2   	      48	   2091749 ns/op	 136.18 MB/s	    287513 bodyB/op	         0 planFrames	      3072 srcCalls/op	  975040 B/op	    9227 allocs/op
+BenchmarkMA71Native/exact/128-2    	     441	    210003 ns/op	   0.61 MB/s	     32777 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   73152 B/op	      45 allocs/op
+BenchmarkMA71Native/exact/4096-2   	     259	    381022 ns/op	  10.75 MB/s	     32791 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	  106424 B/op	      85 allocs/op
+BenchmarkMA71Native/exact/whole-2  	       8	  10345667 ns/op	  27.73 MB/s	    287808 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2518120 B/op	    2618 allocs/op
+BenchmarkMA71Native/relative/128-2 	     596	    153900 ns/op	   0.83 MB/s	     32791 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   73160 B/op	      45 allocs/op
+BenchmarkMA71Native/relative/4096-2         	     392	    334392 ns/op	  12.25 MB/s	     32831 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	  106472 B/op	      85 allocs/op
+BenchmarkMA71Native/relative/whole-2        	       7	  12020860 ns/op	  23.87 MB/s	    289210 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2512080 B/op	    2618 allocs/op
+BenchmarkMA71Native/gofmt/128-2             	     217	    498185 ns/op	   0.26 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  186233 B/op	      93 allocs/op
+BenchmarkMA71Native/gofmt/4096-2            	     182	    563466 ns/op	   7.27 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  190200 B/op	      93 allocs/op
+BenchmarkMA71Native/gofmt/whole-2           	       5	  17872052 ns/op	  28.71 MB/s	    513988 bodyB/op	        64.00 planFrames	       144.0 srcCalls/op	 4337768 B/op	    2763 allocs/op
+PASS
+variant=bind-geometry-stitch-scratch-tables run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71Native/many/128-2     	   46728	      2069 ns/op	  61.87 MB/s	       281.0 bodyB/op	         0 planFrames	         3.000 srcCalls/op	     640 B/op	      11 allocs/op
+BenchmarkMA71Native/many/4096-2    	    3830	     25975 ns/op	 157.69 MB/s	      4212 bodyB/op	         0 planFrames	        45.00 srcCalls/op	   11328 B/op	     137 allocs/op
+BenchmarkMA71Native/many/whole-2   	      39	   2204284 ns/op	 129.23 MB/s	    287513 bodyB/op	         0 planFrames	      3072 srcCalls/op	  778274 B/op	    9218 allocs/op
+BenchmarkMA71Native/exact/128-2    	     574	    156939 ns/op	   0.82 MB/s	     32777 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   62232 B/op	      42 allocs/op
+BenchmarkMA71Native/exact/4096-2   	     310	    296685 ns/op	  13.81 MB/s	     32791 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	   95505 B/op	      82 allocs/op
+BenchmarkMA71Native/exact/whole-2  	      12	   8583641 ns/op	  33.42 MB/s	    287808 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2482880 B/op	    2610 allocs/op
+BenchmarkMA71Native/relative/128-2 	     708	    126779 ns/op	   1.01 MB/s	     32791 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   62240 B/op	      42 allocs/op
+BenchmarkMA71Native/relative/4096-2         	     366	    275834 ns/op	  14.85 MB/s	     32831 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	   95553 B/op	      82 allocs/op
+BenchmarkMA71Native/relative/whole-2        	      10	   9821039 ns/op	  29.22 MB/s	    289210 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2479395 B/op	    2609 allocs/op
+BenchmarkMA71Native/gofmt/128-2             	     153	    628433 ns/op	   0.20 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  175315 B/op	      90 allocs/op
+BenchmarkMA71Native/gofmt/4096-2            	     177	    543072 ns/op	   7.54 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  179282 B/op	      90 allocs/op
+BenchmarkMA71Native/gofmt/whole-2           	       7	  16624885 ns/op	  30.86 MB/s	    513988 bodyB/op	        64.00 planFrames	       144.0 srcCalls/op	 4223419 B/op	    2748 allocs/op
+PASS
+variant=stock run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71Native/many/128-2     	     525	    183069 ns/op	   0.70 MB/s	       281.0 bodyB/op	         0 planFrames	         3.000 srcCalls/op	  197408 B/op	      20 allocs/op
+BenchmarkMA71Native/many/4096-2    	     444	    235512 ns/op	  17.39 MB/s	      4212 bodyB/op	         0 planFrames	        45.00 srcCalls/op	  208097 B/op	     146 allocs/op
+BenchmarkMA71Native/many/whole-2   	      42	   2862379 ns/op	  99.52 MB/s	    287513 bodyB/op	         0 planFrames	      3072 srcCalls/op	  975040 B/op	    9227 allocs/op
+BenchmarkMA71Native/exact/128-2    	     619	    170724 ns/op	   0.75 MB/s	     32777 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   73152 B/op	      45 allocs/op
+BenchmarkMA71Native/exact/4096-2   	     391	    246494 ns/op	  16.62 MB/s	     32791 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	  106424 B/op	      85 allocs/op
+BenchmarkMA71Native/exact/whole-2  	       7	  24679554 ns/op	  11.62 MB/s	    287808 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2511424 B/op	    2609 allocs/op
+BenchmarkMA71Native/relative/128-2 	     627	    147235 ns/op	   0.87 MB/s	     32791 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   73160 B/op	      45 allocs/op
+BenchmarkMA71Native/relative/4096-2         	     368	    248635 ns/op	  16.47 MB/s	     32831 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	  106472 B/op	      85 allocs/op
+BenchmarkMA71Native/relative/whole-2        	      10	   8241325 ns/op	  34.82 MB/s	    289210 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2505369 B/op	    2609 allocs/op
+BenchmarkMA71Native/gofmt/128-2             	     186	    480397 ns/op	   0.27 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  186233 B/op	      93 allocs/op
+BenchmarkMA71Native/gofmt/4096-2            	     200	    477666 ns/op	   8.58 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  190200 B/op	      93 allocs/op
+BenchmarkMA71Native/gofmt/whole-2           	       7	  13245011 ns/op	  38.73 MB/s	    513988 bodyB/op	        64.00 planFrames	       144.0 srcCalls/op	 4331072 B/op	    2754 allocs/op
+PASS
+variant=bind run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71Native/many/128-2     	    6135	     13396 ns/op	   9.56 MB/s	       281.0 bodyB/op	         0 planFrames	         3.000 srcCalls/op	     640 B/op	      11 allocs/op
+BenchmarkMA71Native/many/4096-2    	    2323	     38078 ns/op	 107.57 MB/s	      4212 bodyB/op	         0 planFrames	        45.00 srcCalls/op	   11328 B/op	     137 allocs/op
+BenchmarkMA71Native/many/whole-2   	      54	   2045160 ns/op	 139.29 MB/s	    287513 bodyB/op	         0 planFrames	      3072 srcCalls/op	  778276 B/op	    9218 allocs/op
+BenchmarkMA71Native/exact/128-2    	     758	    119472 ns/op	   1.07 MB/s	     32777 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   62239 B/op	      42 allocs/op
+BenchmarkMA71Native/exact/4096-2   	     418	    261958 ns/op	  15.64 MB/s	     32791 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	   95504 B/op	      82 allocs/op
+BenchmarkMA71Native/exact/whole-2  	      10	   9645576 ns/op	  29.74 MB/s	    287808 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2500515 B/op	    2606 allocs/op
+BenchmarkMA71Native/relative/128-2 	     716	    160440 ns/op	   0.80 MB/s	     32791 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   62240 B/op	      42 allocs/op
+BenchmarkMA71Native/relative/4096-2         	     278	    411323 ns/op	   9.96 MB/s	     32831 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	   95552 B/op	      82 allocs/op
+BenchmarkMA71Native/relative/whole-2        	       7	  20615648 ns/op	  13.92 MB/s	    289210 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2494448 B/op	    2606 allocs/op
+BenchmarkMA71Native/gofmt/128-2             	     145	    619989 ns/op	   0.21 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  175313 B/op	      90 allocs/op
+BenchmarkMA71Native/gofmt/4096-2            	     138	    865741 ns/op	   4.73 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  179281 B/op	      90 allocs/op
+BenchmarkMA71Native/gofmt/whole-2           	       6	  15891134 ns/op	  32.28 MB/s	    513988 bodyB/op	        64.00 planFrames	       144.0 srcCalls/op	 4320152 B/op	    2751 allocs/op
+PASS
+variant=geometry run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71Native/many/128-2     	     628	    165659 ns/op	   0.77 MB/s	       281.0 bodyB/op	         0 planFrames	         3.000 srcCalls/op	  197408 B/op	      20 allocs/op
+BenchmarkMA71Native/many/4096-2    	     565	    165575 ns/op	  24.74 MB/s	      4212 bodyB/op	         0 planFrames	        45.00 srcCalls/op	  208096 B/op	     146 allocs/op
+BenchmarkMA71Native/many/whole-2   	      52	   2124520 ns/op	 134.08 MB/s	    287513 bodyB/op	         0 planFrames	      3072 srcCalls/op	  975040 B/op	    9227 allocs/op
+BenchmarkMA71Native/exact/128-2    	     721	    132339 ns/op	   0.97 MB/s	     32777 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   73152 B/op	      45 allocs/op
+BenchmarkMA71Native/exact/4096-2   	     368	    248728 ns/op	  16.47 MB/s	     32791 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	  106424 B/op	      85 allocs/op
+BenchmarkMA71Native/exact/whole-2  	      10	   8183305 ns/op	  35.05 MB/s	    287808 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2511425 B/op	    2609 allocs/op
+BenchmarkMA71Native/relative/128-2 	     764	    126157 ns/op	   1.01 MB/s	     32791 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   73160 B/op	      45 allocs/op
+BenchmarkMA71Native/relative/4096-2         	     396	    231478 ns/op	  17.70 MB/s	     32831 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	  106472 B/op	      85 allocs/op
+BenchmarkMA71Native/relative/whole-2        	      10	   9603785 ns/op	  29.88 MB/s	    289210 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2505368 B/op	    2609 allocs/op
+BenchmarkMA71Native/gofmt/128-2             	     163	    531674 ns/op	   0.24 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  186232 B/op	      93 allocs/op
+BenchmarkMA71Native/gofmt/4096-2            	     205	    976889 ns/op	   4.19 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  190200 B/op	      93 allocs/op
+BenchmarkMA71Native/gofmt/whole-2           	       2	 145116824 ns/op	   3.54 MB/s	    513988 bodyB/op	        64.00 planFrames	       144.0 srcCalls/op	 4331072 B/op	    2754 allocs/op
+PASS
+variant=stitch run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71Native/many/128-2     	     567	    165884 ns/op	   0.77 MB/s	       281.0 bodyB/op	         0 planFrames	         3.000 srcCalls/op	  197408 B/op	      20 allocs/op
+BenchmarkMA71Native/many/4096-2    	     514	    184776 ns/op	  22.17 MB/s	      4212 bodyB/op	         0 planFrames	        45.00 srcCalls/op	  208096 B/op	     146 allocs/op
+BenchmarkMA71Native/many/whole-2   	      55	   1807518 ns/op	 157.60 MB/s	    287513 bodyB/op	         0 planFrames	      3072 srcCalls/op	  975042 B/op	    9227 allocs/op
+BenchmarkMA71Native/exact/128-2    	     678	    127140 ns/op	   1.01 MB/s	     32777 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   73152 B/op	      45 allocs/op
+BenchmarkMA71Native/exact/4096-2   	     409	    236055 ns/op	  17.35 MB/s	     32791 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	  106424 B/op	      85 allocs/op
+BenchmarkMA71Native/exact/whole-2  	      12	   7916461 ns/op	  36.23 MB/s	    287808 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2511426 B/op	    2609 allocs/op
+BenchmarkMA71Native/relative/128-2 	     698	    126656 ns/op	   1.01 MB/s	     32791 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   73160 B/op	      45 allocs/op
+BenchmarkMA71Native/relative/4096-2         	     429	    233649 ns/op	  17.53 MB/s	     32831 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	  106472 B/op	      85 allocs/op
+BenchmarkMA71Native/relative/whole-2        	      10	   8053598 ns/op	  35.63 MB/s	    289210 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2505368 B/op	    2609 allocs/op
+BenchmarkMA71Native/gofmt/128-2             	     217	    436399 ns/op	   0.29 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  186233 B/op	      93 allocs/op
+BenchmarkMA71Native/gofmt/4096-2            	     176	    529322 ns/op	   7.74 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  190201 B/op	      93 allocs/op
+BenchmarkMA71Native/gofmt/whole-2           	       7	  12789628 ns/op	  40.11 MB/s	    513988 bodyB/op	        64.00 planFrames	       144.0 srcCalls/op	 4331072 B/op	    2754 allocs/op
+PASS
+variant=scratch run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71Native/many/128-2     	     477	    182438 ns/op	   0.70 MB/s	       281.0 bodyB/op	         0 planFrames	         3.000 srcCalls/op	  197408 B/op	      20 allocs/op
+BenchmarkMA71Native/many/4096-2    	     399	    217699 ns/op	  18.82 MB/s	      4212 bodyB/op	         0 planFrames	        45.00 srcCalls/op	  208097 B/op	     146 allocs/op
+BenchmarkMA71Native/many/whole-2   	      48	   2150848 ns/op	 132.44 MB/s	    287513 bodyB/op	         0 planFrames	      3072 srcCalls/op	  975040 B/op	    9227 allocs/op
+BenchmarkMA71Native/exact/128-2    	     604	    150843 ns/op	   0.85 MB/s	     32777 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   73152 B/op	      45 allocs/op
+BenchmarkMA71Native/exact/4096-2   	     332	    317459 ns/op	  12.90 MB/s	     32791 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	  106424 B/op	      85 allocs/op
+BenchmarkMA71Native/exact/whole-2  	       9	   9936225 ns/op	  28.87 MB/s	    287808 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2487725 B/op	    2604 allocs/op
+BenchmarkMA71Native/relative/128-2 	     668	    130897 ns/op	   0.98 MB/s	     32791 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   73160 B/op	      45 allocs/op
+BenchmarkMA71Native/relative/4096-2         	     421	    242469 ns/op	  16.89 MB/s	     32831 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	  106472 B/op	      85 allocs/op
+BenchmarkMA71Native/relative/whole-2        	      10	   9361710 ns/op	  30.65 MB/s	    289210 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2483608 B/op	    2603 allocs/op
+BenchmarkMA71Native/gofmt/128-2             	     177	    508546 ns/op	   0.25 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  186232 B/op	      93 allocs/op
+BenchmarkMA71Native/gofmt/4096-2            	     207	    510478 ns/op	   8.02 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  190200 B/op	      93 allocs/op
+BenchmarkMA71Native/gofmt/whole-2           	       6	  15689468 ns/op	  32.70 MB/s	    513988 bodyB/op	        64.00 planFrames	       144.0 srcCalls/op	 4227648 B/op	    2742 allocs/op
+PASS
+variant=tables run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71Native/many/128-2     	     518	    167624 ns/op	   0.76 MB/s	       281.0 bodyB/op	         0 planFrames	         3.000 srcCalls/op	  197408 B/op	      20 allocs/op
+BenchmarkMA71Native/many/4096-2    	     482	    198008 ns/op	  20.69 MB/s	      4212 bodyB/op	         0 planFrames	        45.00 srcCalls/op	  208096 B/op	     146 allocs/op
+BenchmarkMA71Native/many/whole-2   	      51	   2077743 ns/op	 137.10 MB/s	    287513 bodyB/op	         0 planFrames	      3072 srcCalls/op	  975040 B/op	    9227 allocs/op
+BenchmarkMA71Native/exact/128-2    	     643	    126020 ns/op	   1.02 MB/s	     32777 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   73152 B/op	      45 allocs/op
+BenchmarkMA71Native/exact/4096-2   	     414	    228164 ns/op	  17.95 MB/s	     32791 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	  106424 B/op	      85 allocs/op
+BenchmarkMA71Native/exact/whole-2  	      10	   8071606 ns/op	  35.54 MB/s	    287808 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2518121 B/op	    2618 allocs/op
+BenchmarkMA71Native/relative/128-2 	     775	    195927 ns/op	   0.65 MB/s	     32791 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   73160 B/op	      45 allocs/op
+BenchmarkMA71Native/relative/4096-2         	     223	    425817 ns/op	   9.62 MB/s	     32831 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	  106472 B/op	      85 allocs/op
+BenchmarkMA71Native/relative/whole-2        	       6	  30934889 ns/op	   9.28 MB/s	    289210 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2512061 B/op	    2618 allocs/op
+BenchmarkMA71Native/gofmt/128-2             	     202	    470906 ns/op	   0.27 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  186234 B/op	      93 allocs/op
+BenchmarkMA71Native/gofmt/4096-2            	     192	    594054 ns/op	   6.89 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  190201 B/op	      93 allocs/op
+BenchmarkMA71Native/gofmt/whole-2           	       6	  13828069 ns/op	  37.10 MB/s	    513988 bodyB/op	        64.00 planFrames	       144.0 srcCalls/op	 4337768 B/op	    2763 allocs/op
+PASS
+variant=bind-geometry-stitch-scratch-tables run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71Native/many/128-2     	   48241	      1838 ns/op	  69.65 MB/s	       281.0 bodyB/op	         0 planFrames	         3.000 srcCalls/op	     640 B/op	      11 allocs/op
+BenchmarkMA71Native/many/4096-2    	    4879	     22259 ns/op	 184.02 MB/s	      4212 bodyB/op	         0 planFrames	        45.00 srcCalls/op	   11328 B/op	     137 allocs/op
+BenchmarkMA71Native/many/whole-2   	      61	   1791975 ns/op	 158.96 MB/s	    287513 bodyB/op	         0 planFrames	      3072 srcCalls/op	  778273 B/op	    9218 allocs/op
+BenchmarkMA71Native/exact/128-2    	     591	    145998 ns/op	   0.88 MB/s	     32777 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   62232 B/op	      42 allocs/op
+BenchmarkMA71Native/exact/4096-2   	     396	    246501 ns/op	  16.62 MB/s	     32791 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	   95504 B/op	      82 allocs/op
+BenchmarkMA71Native/exact/whole-2  	      10	   8172640 ns/op	  35.10 MB/s	    287808 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2482881 B/op	    2610 allocs/op
+BenchmarkMA71Native/relative/128-2 	     771	    125328 ns/op	   1.02 MB/s	     32791 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   62240 B/op	      42 allocs/op
+BenchmarkMA71Native/relative/4096-2         	     409	    240284 ns/op	  17.05 MB/s	     32831 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	   95565 B/op	      82 allocs/op
+BenchmarkMA71Native/relative/whole-2        	      10	  11119293 ns/op	  25.81 MB/s	    289210 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2479406 B/op	    2609 allocs/op
+BenchmarkMA71Native/gofmt/128-2             	     204	    450594 ns/op	   0.28 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  175312 B/op	      90 allocs/op
+BenchmarkMA71Native/gofmt/4096-2            	     195	    473652 ns/op	   8.65 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  179281 B/op	      90 allocs/op
+BenchmarkMA71Native/gofmt/whole-2           	       7	  13357575 ns/op	  38.41 MB/s	    513988 bodyB/op	        64.00 planFrames	       144.0 srcCalls/op	 4223421 B/op	    2748 allocs/op
+PASS
+variant=stock run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71Native/many/128-2     	     496	    178405 ns/op	   0.72 MB/s	       281.0 bodyB/op	         0 planFrames	         3.000 srcCalls/op	  197408 B/op	      20 allocs/op
+BenchmarkMA71Native/many/4096-2    	     469	    227932 ns/op	  17.97 MB/s	      4212 bodyB/op	         0 planFrames	        45.00 srcCalls/op	  208096 B/op	     146 allocs/op
+BenchmarkMA71Native/many/whole-2   	      39	   2347379 ns/op	 121.35 MB/s	    287513 bodyB/op	         0 planFrames	      3072 srcCalls/op	  975040 B/op	    9227 allocs/op
+BenchmarkMA71Native/exact/128-2    	     543	    149824 ns/op	   0.85 MB/s	     32777 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   73152 B/op	      45 allocs/op
+BenchmarkMA71Native/exact/4096-2   	     422	    244597 ns/op	  16.75 MB/s	     32791 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	  106424 B/op	      85 allocs/op
+BenchmarkMA71Native/exact/whole-2  	      10	   8410306 ns/op	  34.11 MB/s	    287808 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2511435 B/op	    2609 allocs/op
+BenchmarkMA71Native/relative/128-2 	     541	    154616 ns/op	   0.83 MB/s	     32791 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   73160 B/op	      45 allocs/op
+BenchmarkMA71Native/relative/4096-2         	     355	    265203 ns/op	  15.44 MB/s	     32831 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	  106472 B/op	      85 allocs/op
+BenchmarkMA71Native/relative/whole-2        	      10	   8289324 ns/op	  34.62 MB/s	    289210 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2505368 B/op	    2609 allocs/op
+BenchmarkMA71Native/gofmt/128-2             	     172	    565054 ns/op	   0.23 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  186232 B/op	      93 allocs/op
+BenchmarkMA71Native/gofmt/4096-2            	     171	    546225 ns/op	   7.50 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  190200 B/op	      93 allocs/op
+BenchmarkMA71Native/gofmt/whole-2           	       5	  16555375 ns/op	  30.99 MB/s	    513988 bodyB/op	        64.00 planFrames	       144.0 srcCalls/op	 4331072 B/op	    2754 allocs/op
+PASS
+variant=bind run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71Native/many/128-2     	    4941	     17859 ns/op	   7.17 MB/s	       281.0 bodyB/op	         0 planFrames	         3.000 srcCalls/op	     640 B/op	      11 allocs/op
+BenchmarkMA71Native/many/4096-2    	    2076	     45939 ns/op	  89.16 MB/s	      4212 bodyB/op	         0 planFrames	        45.00 srcCalls/op	   11328 B/op	     137 allocs/op
+BenchmarkMA71Native/many/whole-2   	      45	   2040939 ns/op	 139.57 MB/s	    287513 bodyB/op	         0 planFrames	      3072 srcCalls/op	  778272 B/op	    9218 allocs/op
+BenchmarkMA71Native/exact/128-2    	     766	    121961 ns/op	   1.05 MB/s	     32777 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   62232 B/op	      42 allocs/op
+BenchmarkMA71Native/exact/4096-2   	     186	    621859 ns/op	   6.59 MB/s	     32791 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	   95504 B/op	      82 allocs/op
+BenchmarkMA71Native/exact/whole-2  	       7	  33449248 ns/op	   8.58 MB/s	    287808 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2500504 B/op	    2606 allocs/op
+BenchmarkMA71Native/relative/128-2 	     700	    134449 ns/op	   0.95 MB/s	     32791 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   62240 B/op	      42 allocs/op
+BenchmarkMA71Native/relative/4096-2         	     367	    255015 ns/op	  16.06 MB/s	     32831 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	   95552 B/op	      82 allocs/op
+BenchmarkMA71Native/relative/whole-2        	      12	   8806704 ns/op	  32.58 MB/s	    289210 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2494448 B/op	    2606 allocs/op
+BenchmarkMA71Native/gofmt/128-2             	     194	    507093 ns/op	   0.25 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  175312 B/op	      90 allocs/op
+BenchmarkMA71Native/gofmt/4096-2            	     151	    603870 ns/op	   6.78 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  179280 B/op	      90 allocs/op
+BenchmarkMA71Native/gofmt/whole-2           	       5	  17893521 ns/op	  28.67 MB/s	    513988 bodyB/op	        64.00 planFrames	       144.0 srcCalls/op	 4320155 B/op	    2751 allocs/op
+PASS
+variant=geometry run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71Native/many/128-2     	     618	    166570 ns/op	   0.77 MB/s	       281.0 bodyB/op	         0 planFrames	         3.000 srcCalls/op	  197417 B/op	      20 allocs/op
+BenchmarkMA71Native/many/4096-2    	     434	    219985 ns/op	  18.62 MB/s	      4212 bodyB/op	         0 planFrames	        45.00 srcCalls/op	  208096 B/op	     146 allocs/op
+BenchmarkMA71Native/many/whole-2   	      40	   2268744 ns/op	 125.56 MB/s	    287513 bodyB/op	         0 planFrames	      3072 srcCalls/op	  975040 B/op	    9227 allocs/op
+BenchmarkMA71Native/exact/128-2    	     445	    183059 ns/op	   0.70 MB/s	     32777 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   73152 B/op	      45 allocs/op
+BenchmarkMA71Native/exact/4096-2   	     350	    242552 ns/op	  16.89 MB/s	     32791 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	  106424 B/op	      85 allocs/op
+BenchmarkMA71Native/exact/whole-2  	      12	  10206347 ns/op	  28.10 MB/s	    287808 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2511422 B/op	    2609 allocs/op
+BenchmarkMA71Native/relative/128-2 	     607	    165676 ns/op	   0.77 MB/s	     32791 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   73160 B/op	      45 allocs/op
+BenchmarkMA71Native/relative/4096-2         	     368	    289959 ns/op	  14.13 MB/s	     32831 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	  106472 B/op	      85 allocs/op
+BenchmarkMA71Native/relative/whole-2        	      10	   8215309 ns/op	  34.93 MB/s	    289210 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2505369 B/op	    2609 allocs/op
+BenchmarkMA71Native/gofmt/128-2             	     196	    499138 ns/op	   0.26 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  186232 B/op	      93 allocs/op
+BenchmarkMA71Native/gofmt/4096-2            	     145	    647567 ns/op	   6.33 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  190201 B/op	      93 allocs/op
+BenchmarkMA71Native/gofmt/whole-2           	       5	  17849627 ns/op	  28.74 MB/s	    513988 bodyB/op	        64.00 planFrames	       144.0 srcCalls/op	 4331072 B/op	    2754 allocs/op
+PASS
+variant=stitch run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71Native/many/128-2     	     460	    188462 ns/op	   0.68 MB/s	       281.0 bodyB/op	         0 planFrames	         3.000 srcCalls/op	  197408 B/op	      20 allocs/op
+BenchmarkMA71Native/many/4096-2    	     507	    186386 ns/op	  21.98 MB/s	      4212 bodyB/op	         0 planFrames	        45.00 srcCalls/op	  208096 B/op	     146 allocs/op
+BenchmarkMA71Native/many/whole-2   	      49	   1930182 ns/op	 147.58 MB/s	    287513 bodyB/op	         0 planFrames	      3072 srcCalls/op	  975040 B/op	    9227 allocs/op
+BenchmarkMA71Native/exact/128-2    	     734	    128248 ns/op	   1.00 MB/s	     32777 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   73152 B/op	      45 allocs/op
+BenchmarkMA71Native/exact/4096-2   	     411	    230242 ns/op	  17.79 MB/s	     32791 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	  106424 B/op	      85 allocs/op
+BenchmarkMA71Native/exact/whole-2  	      12	   8009533 ns/op	  35.81 MB/s	    287808 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2511425 B/op	    2609 allocs/op
+BenchmarkMA71Native/relative/128-2 	     510	    160203 ns/op	   0.80 MB/s	     32791 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   73160 B/op	      45 allocs/op
+BenchmarkMA71Native/relative/4096-2         	     302	    306688 ns/op	  13.36 MB/s	     32831 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	  106472 B/op	      85 allocs/op
+BenchmarkMA71Native/relative/whole-2        	      12	  11692951 ns/op	  24.54 MB/s	    289210 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2505370 B/op	    2609 allocs/op
+BenchmarkMA71Native/gofmt/128-2             	     176	    488992 ns/op	   0.26 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  186232 B/op	      93 allocs/op
+BenchmarkMA71Native/gofmt/4096-2            	     218	    599376 ns/op	   6.83 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  190200 B/op	      93 allocs/op
+BenchmarkMA71Native/gofmt/whole-2           	       4	  33965124 ns/op	  15.11 MB/s	    513988 bodyB/op	        64.00 planFrames	       144.0 srcCalls/op	 4331072 B/op	    2754 allocs/op
+PASS
+variant=scratch run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71Native/many/128-2     	     538	    160240 ns/op	   0.80 MB/s	       281.0 bodyB/op	         0 planFrames	         3.000 srcCalls/op	  197408 B/op	      20 allocs/op
+BenchmarkMA71Native/many/4096-2    	     513	    212873 ns/op	  19.24 MB/s	      4212 bodyB/op	         0 planFrames	        45.00 srcCalls/op	  208096 B/op	     146 allocs/op
+BenchmarkMA71Native/many/whole-2   	      46	   2043932 ns/op	 139.37 MB/s	    287513 bodyB/op	         0 planFrames	      3072 srcCalls/op	  975040 B/op	    9227 allocs/op
+BenchmarkMA71Native/exact/128-2    	     710	    131498 ns/op	   0.97 MB/s	     32777 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   73152 B/op	      45 allocs/op
+BenchmarkMA71Native/exact/4096-2   	     398	    237356 ns/op	  17.26 MB/s	     32791 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	  106424 B/op	      85 allocs/op
+BenchmarkMA71Native/exact/whole-2  	      10	   8353936 ns/op	  34.34 MB/s	    287808 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2487115 B/op	    2604 allocs/op
+BenchmarkMA71Native/relative/128-2 	     570	    160861 ns/op	   0.80 MB/s	     32791 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   73160 B/op	      45 allocs/op
+BenchmarkMA71Native/relative/4096-2         	     349	    267831 ns/op	  15.29 MB/s	     32831 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	  106472 B/op	      85 allocs/op
+BenchmarkMA71Native/relative/whole-2        	       7	  12395673 ns/op	  23.15 MB/s	    289210 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2483605 B/op	    2603 allocs/op
+BenchmarkMA71Native/gofmt/128-2             	     169	    585395 ns/op	   0.22 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  186233 B/op	      93 allocs/op
+BenchmarkMA71Native/gofmt/4096-2            	     165	    550216 ns/op	   7.44 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  190200 B/op	      93 allocs/op
+BenchmarkMA71Native/gofmt/whole-2           	       7	  13789536 ns/op	  37.21 MB/s	    513988 bodyB/op	        64.00 planFrames	       144.0 srcCalls/op	 4227648 B/op	    2742 allocs/op
+PASS
+variant=tables run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71Native/many/128-2     	     559	    170539 ns/op	   0.75 MB/s	       281.0 bodyB/op	         0 planFrames	         3.000 srcCalls/op	  197408 B/op	      20 allocs/op
+BenchmarkMA71Native/many/4096-2    	     463	    195199 ns/op	  20.98 MB/s	      4212 bodyB/op	         0 planFrames	        45.00 srcCalls/op	  208096 B/op	     146 allocs/op
+BenchmarkMA71Native/many/whole-2   	      50	   4165706 ns/op	  68.38 MB/s	    287513 bodyB/op	         0 planFrames	      3072 srcCalls/op	  975040 B/op	    9227 allocs/op
+BenchmarkMA71Native/exact/128-2    	     469	    188262 ns/op	   0.68 MB/s	     32777 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   73164 B/op	      45 allocs/op
+BenchmarkMA71Native/exact/4096-2   	     350	    251492 ns/op	  16.29 MB/s	     32791 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	  106424 B/op	      85 allocs/op
+BenchmarkMA71Native/exact/whole-2  	      10	   9698285 ns/op	  29.58 MB/s	    287808 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2518129 B/op	    2618 allocs/op
+BenchmarkMA71Native/relative/128-2 	     613	    156057 ns/op	   0.82 MB/s	     32791 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   73160 B/op	      45 allocs/op
+BenchmarkMA71Native/relative/4096-2         	     398	    258253 ns/op	  15.86 MB/s	     32831 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	  106472 B/op	      85 allocs/op
+BenchmarkMA71Native/relative/whole-2        	      10	   8438531 ns/op	  34.01 MB/s	    289210 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2512064 B/op	    2618 allocs/op
+BenchmarkMA71Native/gofmt/128-2             	     178	    484009 ns/op	   0.26 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  186233 B/op	      93 allocs/op
+BenchmarkMA71Native/gofmt/4096-2            	     190	    488357 ns/op	   8.39 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  190201 B/op	      93 allocs/op
+BenchmarkMA71Native/gofmt/whole-2           	       6	  13554924 ns/op	  37.85 MB/s	    513988 bodyB/op	        64.00 planFrames	       144.0 srcCalls/op	 4337768 B/op	    2763 allocs/op
+PASS
+variant=bind-geometry-stitch-scratch-tables run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71Native/many/128-2     	   53569	      1779 ns/op	  71.95 MB/s	       281.0 bodyB/op	         0 planFrames	         3.000 srcCalls/op	     640 B/op	      11 allocs/op
+BenchmarkMA71Native/many/4096-2    	    4813	     21762 ns/op	 188.22 MB/s	      4212 bodyB/op	         0 planFrames	        45.00 srcCalls/op	   11328 B/op	     137 allocs/op
+BenchmarkMA71Native/many/whole-2   	      62	   1602270 ns/op	 177.79 MB/s	    287513 bodyB/op	         0 planFrames	      3072 srcCalls/op	  778272 B/op	    9218 allocs/op
+BenchmarkMA71Native/exact/128-2    	     722	    135429 ns/op	   0.95 MB/s	     32777 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   62232 B/op	      42 allocs/op
+BenchmarkMA71Native/exact/4096-2   	     386	    233302 ns/op	  17.56 MB/s	     32791 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	   95504 B/op	      82 allocs/op
+BenchmarkMA71Native/exact/whole-2  	       9	   8973475 ns/op	  31.97 MB/s	    287808 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2482880 B/op	    2610 allocs/op
+BenchmarkMA71Native/relative/128-2 	     710	    138375 ns/op	   0.93 MB/s	     32791 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   62240 B/op	      42 allocs/op
+BenchmarkMA71Native/relative/4096-2         	     417	    231199 ns/op	  17.72 MB/s	     32831 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	   95552 B/op	      82 allocs/op
+BenchmarkMA71Native/relative/whole-2        	      10	  10114629 ns/op	  28.37 MB/s	    289210 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2479385 B/op	    2609 allocs/op
+BenchmarkMA71Native/gofmt/128-2             	     224	    426536 ns/op	   0.30 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  175313 B/op	      90 allocs/op
+BenchmarkMA71Native/gofmt/4096-2            	     204	    484085 ns/op	   8.46 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  179281 B/op	      90 allocs/op
+BenchmarkMA71Native/gofmt/whole-2           	       7	  13561396 ns/op	  37.83 MB/s	    513988 bodyB/op	        64.00 planFrames	       144.0 srcCalls/op	 4223424 B/op	    2748 allocs/op
+PASS

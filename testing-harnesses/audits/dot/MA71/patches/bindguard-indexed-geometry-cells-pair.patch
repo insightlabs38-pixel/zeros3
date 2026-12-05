@@ -1,0 +1,322 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -100416,10 +100416,13 @@
+ var errDeflateTranslate = fmt.Errorf("%w: invalid DEFLATE translation", errRepCorrupt)
+ 
+ type deflateTranslatePlan struct {
+-	index      translateIndex
+-	baseOffset int
+-	corrected  bool
+-	mode       byte
++	declaredSizes map[[32]byte]int64 // validated for this immutable rep identity
++	ordered       bool               // all ordered source/program bindings checked
++	geometryOK    bool               // only set after the full immutable frame walk in parse
++	index         translateIndex
++	baseOffset    int
++	corrected     bool
++	mode          byte
+ }
+ 
+ func translateHeader(m repIRBlockMeta) (repDFBlock, error) {
+@@ -100519,6 +100522,7 @@
+ 			}
+ 		}
+ 	}
++	p.geometryOK = true
+ 	return p, nil
+ }
+ 
+@@ -100527,6 +100531,10 @@
+ }
+ 
+ func (p *deflateTranslatePlan) readContext(ctx context.Context, start, length, wireSize int, fetch func([32]byte) ([]byte, error)) ([]byte, int64, error) {
++	return p.readBound(ctx, start, length, wireSize, func(_ int, _ bool, id [32]byte) ([]byte, error) { return fetch(id) })
++}
++
++func (p *deflateTranslatePlan) readBound(ctx context.Context, start, length, wireSize int, fetch func(int, bool, [32]byte) ([]byte, error)) ([]byte, int64, error) {
+ 	m, baseOffset := &p.index, p.baseOffset
+ 	if start < 0 || length < 0 || start > m.Size || length > m.Size-start {
+ 		return nil, 0, errDeflateTranslate
+@@ -100557,7 +100565,7 @@
+ 			if p := cache[k]; p != nil {
+ 				return p, nil
+ 			}
+-			p, err := fetch(m.Sources[k])
++			p, err := fetch(k, false, m.Sources[k])
+ 			if err != nil {
+ 				return nil, err
+ 			}
+@@ -100592,11 +100600,28 @@
+ 		return result, nil
+ 	}
+ 	prior := 0
+-	for _, f := range m.Frames {
+-		if f.Start != prior || f.End <= f.Start || f.End > m.DeflateLen*8 {
+-			return nil, work, errDeflateTranslate
++	frames := m.Frames
++	baseFrame := 0
++	if p.geometryOK {
++		// Geometry and final padding were verified by parse, including
++		// every frame outside the requested output interval.
++		first := sort.Search(len(frames), func(i int) bool {
++			return m.HeaderLen+(frames[i].End+7)/8 > start
++		})
++		last := first + sort.Search(len(frames)-first, func(i int) bool {
++			return m.HeaderLen+frames[first+i].Start/8 >= start+length
++		})
++		prior = frames[len(frames)-1].End
++		baseFrame = first
++		frames = frames[first:last]
++	}
++	for frame, f := range frames {
++		if !p.geometryOK {
++			if f.Start != prior || f.End <= f.Start || f.End > m.DeflateLen*8 {
++				return nil, work, errDeflateTranslate
++			}
++			prior = f.End
+ 		}
+-		prior = f.End
+ 		from, to := m.HeaderLen+f.Start/8, m.HeaderLen+(f.End+7)/8
+ 		if from >= start+length || to <= start {
+ 			continue
+@@ -100604,7 +100629,7 @@
+ 		if ctx != nil && ctx.Err() != nil {
+ 			return nil, work, ctx.Err()
+ 		}
+-		program, err := fetch(f.Program)
++		program, err := fetch(baseFrame+frame, true, f.Program)
+ 		if err != nil {
+ 			return nil, work, err
+ 		}
+@@ -100731,17 +100756,35 @@
+ }
+ 
+ func translateCompileBlockMode(b repDFBlock, c translateCatalog, source *repDFStream, mask uint32, relative bool) ([]byte, translateCompileStats) {
++	dense, sparse, stats := translateCompileOutputs(b, c, source, mask, !relative, relative)
++	if relative {
++		return sparse, stats
++	}
++	return dense, stats
++}
++
++func translateCompileOutputs(b repDFBlock, c translateCatalog, source *repDFStream, mask uint32, denseMode, relative bool) ([]byte, []byte, translateCompileStats) {
+ 	l, d := translateTokenLengths(b)
+-	var result []byte
++	var dense, sparse, correctionEvents []byte
+ 	matches := translateCompileStats{Tokens: int64(len(b.Tokens))}
+ 	literal := 0
+ 	emit := func(end int) {
+ 		if end <= literal {
+ 			return
+ 		}
+-		result = binary.AppendUvarint(result, uint64(end-literal)<<1)
++		if denseMode {
++			dense = binary.AppendUvarint(dense, uint64(end-literal)<<1)
++		}
++		if relative {
++			sparse = binary.AppendUvarint(sparse, uint64(end-literal)<<1)
++		}
+ 		for _, v := range b.Tokens[literal:end] {
+-			result = binary.AppendUvarint(result, uint64(v))
++			if denseMode {
++				dense = binary.AppendUvarint(dense, uint64(v))
++			}
++			if relative {
++				sparse = binary.AppendUvarint(sparse, uint64(v))
++			}
+ 		}
+ 	}
+ 	for i := 0; i+8 <= len(b.Tokens); {
+@@ -100764,14 +100807,21 @@
+ 			continue
+ 		}
+ 		emit(i)
+-		result = binary.AppendUvarint(result, uint64(best)<<1|1)
+-		result = binary.AppendUvarint(result, uint64(at.block-1))
++		var common [4 * binary.MaxVarintLen64]byte
++		h := binary.AppendUvarint(common[:0], uint64(best)<<1|1)
++		h = binary.AppendUvarint(h, uint64(at.block-1))
+ 		sourcePos := c.positions[at.block-1]
+ 		begin, end := sourcePos[at.token], sourcePos[at.token+best]
+-		result = binary.AppendUvarint(result, uint64(begin))
+-		result = binary.AppendUvarint(result, uint64(end-begin))
++		h = binary.AppendUvarint(h, uint64(begin))
++		h = binary.AppendUvarint(h, uint64(end-begin))
++		if denseMode {
++			dense = append(dense, h...)
++		}
++		if relative {
++			sparse = append(sparse, h...)
++		}
+ 		matches.Matched += int64(best)
+-		var correctionEvents []byte
++		correctionEvents = correctionEvents[:0]
+ 		events, gap, prior := 0, 0, 0
+ 		for j := range best {
+ 			matches.CoveredBits += int64(translateTokenBits(b.Tokens[i+j], l, d))
+@@ -100780,29 +100830,32 @@
+ 				if diff != 0 {
+ 					matches.Corrections++
+ 				}
+-				if !relative {
+-					result = binary.AppendUvarint(result, uint64(diff))
+-				} else if diff == 0 {
+-					gap++
+-				} else {
+-					tgt, src := b.Tokens[i+j], source.Blocks[at.block-1].Tokens[at.token+j]
+-					delta := tgt.Distance() - src.Distance()
+-					correctionEvents = binary.AppendUvarint(correctionEvents, uint64(gap))
+-					correctionEvents = binary.AppendVarint(correctionEvents, int64(delta-prior))
+-					gap, prior = 0, delta
+-					events++
++				if denseMode {
++					dense = binary.AppendUvarint(dense, uint64(diff))
++				}
++				if relative {
++					if diff == 0 {
++						gap++
++					} else {
++						tgt, src := b.Tokens[i+j], source.Blocks[at.block-1].Tokens[at.token+j]
++						delta := tgt.Distance() - src.Distance()
++						correctionEvents = binary.AppendUvarint(correctionEvents, uint64(gap))
++						correctionEvents = binary.AppendVarint(correctionEvents, int64(delta-prior))
++						gap, prior = 0, delta
++						events++
++					}
+ 				}
+ 			}
+ 		}
+ 		if relative {
+-			result = binary.AppendUvarint(result, uint64(events))
+-			result = append(result, correctionEvents...)
++			sparse = binary.AppendUvarint(sparse, uint64(events))
++			sparse = append(sparse, correctionEvents...)
+ 		}
+ 		i += best
+ 		literal = i
+ 	}
+ 	emit(len(b.Tokens))
+-	return result, matches
++	return dense, sparse, matches
+ }
+ 
+ func compileDeflateTranslation(ctx context.Context, base, target []byte, mode string, parts []repMember, emit func([]byte) [32]byte) ([]byte, []repMember, translateCompileStats, error) {
+@@ -100858,15 +100911,19 @@
+ 		f := translateFrame{Start: first, End: last, Raw: true, Sum: sha256.Sum256(raw)}
+ 		encoded := raw
+ 		if mode != "direct" && block.Kind != repDFStored && len(block.Tokens) > 0 {
+-			r, work := translateCompileBlock(block, c, source, mask)
++			var r []byte
++			var work translateCompileStats
+ 			if encoding == translateRelativeMode {
+-				sparse, _ := translateCompileBlockMode(block, c, source, mask, true)
++				var sparse []byte
++				r, sparse, work = translateCompileOutputs(block, c, source, mask, true, true)
+ 				sparse = append([]byte{1}, sparse...)
+ 				dense := append([]byte{0}, r...)
+ 				r = dense
+ 				if len(sparse) <= translateMaxFramePacket && (len(dense) > translateMaxFramePacket || packPriceLen(sparse) < packPriceLen(dense)) {
+ 					r = sparse
+ 				}
++			} else {
++				r, work = translateCompileBlock(block, c, source, mask)
+ 			}
+ 			stats.Tokens += work.Tokens
+ 			stats.Matched += work.Matched
+@@ -100964,7 +101021,13 @@
+ }
+ 
+ func detachedDeflateCellKey(tokens []repDFToken) ([32]byte, int) {
+-	data := make([]byte, 1, 2*len(tokens)+1)
++	// Typical decision cells fit on the stack. Larger cells still fall
++	// back to ordinary append growth; their byte encoding is unchanged.
++	var scratch [1024]byte
++	data := scratch[:1]
++	if len(tokens) > (len(scratch)-1)/binary.MaxVarintLen32 {
++		data = make([]byte, 1, 2*len(tokens)+1)
++	}
+ 	data[0] = 1
+ 	for _, token := range tokens {
+ 		data = binary.AppendUvarint(data, uint64(token))
+@@ -101713,33 +101776,66 @@
+ 	if c.env.Cache != nil {
+ 		p, _ = c.env.Cache.getDerived(c.ID).(*deflateTranslatePlan)
+ 	}
+-	if p == nil {
++	fresh := p == nil
++	if fresh {
+ 		var err error
+ 		p, err = parseDeflateTranslate(c.Rep.Recipe)
+ 		if err != nil {
+ 			return err
+ 		}
+-		if c.env.Cache != nil {
+-			c.env.Cache.putDerived(c.ID, p, int64(1024*len(p.index.Frames)+512*len(p.index.SourceTables)+len(c.Rep.Recipe)))
+-		}
+ 	}
+ 	if int64(p.index.Size) != c.Rep.Size {
+ 		return errDeflateTranslate
+ 	}
+-	sizes := make(map[[32]byte]int64, len(c.Rep.Members))
+-	for _, m := range c.Rep.Members {
+-		if m.Role != repStored || m.Size < 1 || m.Size > repDirectMax {
+-			return errDeflateTranslate
++	sizes := p.declaredSizes
++	if sizes == nil && !p.ordered {
++		sizes = make(map[[32]byte]int64, len(c.Rep.Members))
++		ns := len(p.index.Sources)
++		ordered := fresh && len(c.Rep.Members) == ns+len(p.index.Frames)
++		for i, m := range c.Rep.Members {
++			if m.Role != repStored || m.Size < 1 || m.Size > repDirectMax {
++				return errDeflateTranslate
++			}
++			if prior, ok := sizes[m.SHA]; ok && prior != m.Size {
++				return errDeflateTranslate
++			}
++			sizes[m.SHA] = m.Size
++			if ordered {
++				if i < ns {
++					ordered = m.SHA == p.index.Sources[i] && m.Size == int64(p.index.SourceSizes[i])
++				} else {
++					ordered = m.SHA == p.index.Frames[i-ns].Program
++				}
++			}
+ 		}
+-		if prior, ok := sizes[m.SHA]; ok && prior != m.Size {
+-			return errDeflateTranslate
++		if fresh {
++			p.ordered = ordered
+ 		}
+-		sizes[m.SHA] = m.Size
+ 	}
+-	out, _, err := p.readContext(c.env.replayCtx, int(off), int(n), len(c.Rep.Recipe), func(id [32]byte) ([]byte, error) {
+-		size, ok := sizes[id]
+-		if !ok {
+-			return nil, errDeflateTranslate
++	if fresh && c.env.Cache != nil {
++		price := int64(1024*len(p.index.Frames) + 512*len(p.index.SourceTables) + len(c.Rep.Recipe))
++		withMap := price + int64(96*len(c.Rep.Members))
++		if !p.ordered && withMap <= c.env.Cache.max/4 {
++			p.declaredSizes = sizes
++			price = withMap
++		}
++		// A larger verified binding must not block caching the smaller
++		// parsed plan under the previous admission limit.
++		c.env.Cache.putDerived(c.ID, p, price)
++	}
++	out, _, err := p.readBound(c.env.replayCtx, int(off), int(n), len(c.Rep.Recipe), func(index int, frame bool, id [32]byte) ([]byte, error) {
++		var size int64
++		if p.ordered {
++			if frame {
++				index += len(p.index.Sources)
++			}
++			size = c.Rep.Members[index].Size
++		} else {
++			var ok bool
++			size, ok = sizes[id]
++			if !ok {
++				return nil, errDeflateTranslate
++			}
+ 		}
+ 		if err := c.decodeWork().step(1); err != nil {
+ 			return nil, err

@@ -1,0 +1,48 @@
+variant=stock run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71CellKey/32-2         	  268749	       475.8 ns/op	     512 B/op	       3 allocs/op
+BenchmarkMA71CellKey/128-2        	   98407	      1362 ns/op	    1888 B/op	       3 allocs/op
+BenchmarkMA71CellKey/1024-2       	   12902	     10443 ns/op	   14848 B/op	       4 allocs/op
+PASS
+variant=cells-cellwide run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71CellKey/32-2         	  345861	       394.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA71CellKey/128-2        	  125440	      1136 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA71CellKey/1024-2       	   16327	      8164 ns/op	       0 B/op	       0 allocs/op
+PASS
+variant=stock run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71CellKey/32-2         	  277785	       487.9 ns/op	     512 B/op	       3 allocs/op
+BenchmarkMA71CellKey/128-2        	   85788	      1500 ns/op	    1888 B/op	       3 allocs/op
+BenchmarkMA71CellKey/1024-2       	   10000	     11851 ns/op	   14848 B/op	       4 allocs/op
+PASS
+variant=cells-cellwide run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71CellKey/32-2         	  266226	       474.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA71CellKey/128-2        	  105379	      1143 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA71CellKey/1024-2       	   14128	      8901 ns/op	       0 B/op	       0 allocs/op
+PASS
+variant=stock run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71CellKey/32-2         	  212148	       591.6 ns/op	     512 B/op	       3 allocs/op
+BenchmarkMA71CellKey/128-2        	   82386	      1606 ns/op	    1888 B/op	       3 allocs/op
+BenchmarkMA71CellKey/1024-2       	   12438	     10525 ns/op	   14848 B/op	       4 allocs/op
+PASS
+variant=cells-cellwide run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71CellKey/32-2         	  324806	       443.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA71CellKey/128-2        	  117260	      1155 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA71CellKey/1024-2       	   12232	     10831 ns/op	       0 B/op	       0 allocs/op
+PASS
