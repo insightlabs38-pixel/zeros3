@@ -1,0 +1,8 @@
+MA37PLAN typical cap=512 target=32768 groups=5 rows=147456
+MA37PLAN finer cap=256 target=2048 groups=4 rows=8192
+MA37PLAN small cap=512 target=512 groups=3 rows=1536
+MA37PLAN default cap=1048576 target=1048576 groups=4 rows=4194304
+MA37PLAN disabled cap=0 target=0 groups=128 rows=147456
+MA37PLAN large-pack cap=2048 target=32768 groups=80 rows=3760000
+--- PASS: TestMA37GroupingPlan (0.00s)
+PASS

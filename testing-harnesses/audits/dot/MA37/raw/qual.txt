@@ -1,0 +1,15 @@
+LR26META phase=existing-uncovered cap=512 levels=5 runs=5 rows=18272 resident=0 diskB=1081088 diskSynopsisB=61716 residentRecordB=0 residentTableB=0 builds=32 spills=0 merges=4 purges=0 writeB=1800448 writtenRows=30368 fallbacks=0
+MA37EXISTING files=32 births=32
+LR26SIGNED cap=512 requests=2
+--- PASS: TestMA37LeavesExistingSidecarAppendGrouping (0.21s)
+MA37PLAN typical cap=512 target=32768 groups=5 rows=147456
+MA37PLAN finer cap=256 target=2048 groups=4 rows=8192
+MA37PLAN small cap=512 target=512 groups=3 rows=1536
+MA37PLAN default cap=1048576 target=1048576 groups=4 rows=4194304
+MA37PLAN disabled cap=0 target=0 groups=128 rows=147456
+MA37PLAN large-pack cap=2048 target=32768 groups=80 rows=3760000
+--- PASS: TestMA37GroupingPlan (0.00s)
+--- PASS: TestDF21LocatorRunsLifecycle (14.60s)
+--- PASS: TestDF37RotateConcurrentCommits (2.50s)
+--- PASS: TestFB05RewriteBudgetRetiresDeadSeparately (1.57s)
+PASS

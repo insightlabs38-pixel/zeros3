@@ -1,0 +1,16 @@
+LR26OPEN cap=512 cpuUS=65280 wallUS=76667
+LR26META phase=build cap=512 levels=1 runs=1 rows=9088 resident=0 diskB=536128 diskSynopsisB=27972 residentRecordB=0 residentTableB=0 builds=8 spills=0 merges=1 purges=0 writeB=1072704 writtenRows=18176 fallbacks=0
+MA37PEAK case=inventory n=8192 per=1024 limit=512 before=41459712 sampledPeak=50806784
+MA37EXACT samples=200 completeCopiesAndPrimaryTier=true equalTierDifferentPhysical=0
+LR26OPEN cap=512 cpuUS=3857 wallUS=4536
+LR26META phase=reopen cap=512 levels=1 runs=1 rows=9088 resident=0 diskB=536128 diskSynopsisB=27972 residentRecordB=0 residentTableB=0 builds=0 spills=0 merges=0 purges=0 writeB=0 writtenRows=0 fallbacks=0
+MA37EXACT samples=200 completeCopiesAndPrimaryTier=true equalTierDifferentPhysical=9
+LR26SIGNED cap=512 requests=2
+--- PASS: TestMA37BootstrapInventory (0.18s)
+LR26META phase=existing-uncovered cap=512 levels=5 runs=5 rows=18272 resident=0 diskB=1081088 diskSynopsisB=61716 residentRecordB=0 residentTableB=0 builds=32 spills=0 merges=4 purges=0 writeB=1800448 writtenRows=30368 fallbacks=0
+MA37EXISTING files=32 births=32
+LR26SIGNED cap=512 requests=2
+--- PASS: TestMA37LeavesExistingSidecarAppendGrouping (0.37s)
+--- PASS: TestDF21LocatorRunsLifecycle (36.61s)
+--- PASS: TestFB05RewriteBudgetRetiresDeadSeparately (0.42s)
+PASS

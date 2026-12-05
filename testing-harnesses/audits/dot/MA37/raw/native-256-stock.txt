@@ -1,0 +1,9 @@
+LR26OPEN cap=512 cpuUS=30936 wallUS=67743
+LR26META phase=archive-build cap=512 levels=7 runs=7 rows=10568 resident=0 diskB=622576 diskSynopsisB=32532 residentRecordB=0 residentTableB=0 builds=21 spills=0 merges=2 purges=0 writeB=1296944 writtenRows=21976 fallbacks=0
+MA37PEAK case=archive limit=512 sealEvery=256 objects=5284 before=43458560 sampledPeak=51474432
+LR26OPEN cap=512 cpuUS=13186 wallUS=15105
+LR26META phase=archive-reopen cap=512 levels=7 runs=7 rows=10568 resident=0 diskB=622576 diskSynopsisB=32532 residentRecordB=0 residentTableB=0 builds=0 spills=0 merges=0 purges=0 writeB=0 writtenRows=0 fallbacks=0
+LR26SIGNED cap=512 requests=78
+MA37ARCHIVE verified=true requestedRuntimeLimit=512 currentRuntimeLimit=512
+--- PASS: TestMA37ArchiveBootstrap (30.00s)
+PASS

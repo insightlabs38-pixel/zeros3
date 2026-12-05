@@ -1,0 +1,10 @@
+LR26OPEN cap=512 cpuUS=13526 wallUS=32937
+LR26META phase=build cap=512 levels=1 runs=1 rows=9088 resident=0 diskB=536128 diskSynopsisB=27972 residentRecordB=0 residentTableB=0 builds=8 spills=0 merges=1 purges=0 writeB=1072704 writtenRows=18176 fallbacks=0
+MA37PEAK case=inventory n=8192 per=1024 limit=512 before=17297408 sampledPeak=22925312
+MA37EXACT samples=200 completeCopiesAndPrimaryTier=true equalTierDifferentPhysical=0
+LR26OPEN cap=512 cpuUS=2563 wallUS=2912
+LR26META phase=reopen cap=512 levels=1 runs=1 rows=9088 resident=0 diskB=536128 diskSynopsisB=27972 residentRecordB=0 residentTableB=0 builds=0 spills=0 merges=0 purges=0 writeB=0 writtenRows=0 fallbacks=0
+MA37EXACT samples=200 completeCopiesAndPrimaryTier=true equalTierDifferentPhysical=9
+LR26SIGNED cap=512 requests=2
+--- PASS: TestMA37BootstrapInventory (0.09s)
+PASS

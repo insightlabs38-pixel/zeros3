@@ -1,0 +1,19 @@
+LR26OPEN cap=512 cpuUS=13986 wallUS=26270
+LR26META phase=first cap=512 levels=5 runs=5 rows=36736 resident=0 diskB=2154560 diskSynopsisB=100372 residentRecordB=0 residentTableB=0 builds=5 spills=0 merges=0 purges=0 writeB=2154560 writtenRows=36736 fallbacks=0
+LR26OPEN cap=512 cpuUS=2221 wallUS=3606
+LR26META phase=reopen cap=512 levels=5 runs=5 rows=36736 resident=0 diskB=2154560 diskSynopsisB=100372 residentRecordB=0 residentTableB=0 builds=0 spills=0 merges=0 purges=0 writeB=0 writtenRows=0 fallbacks=0
+LR26PROBE phase=uniform cap=512 coldHint=false n=768 hits=576 rep=0 cpuUS=427 wallUS=424 deviceReadB=0 rightRows=587
+LR26PROBE phase=uniform cap=512 coldHint=false n=768 hits=576 rep=1 cpuUS=433 wallUS=429 deviceReadB=0 rightRows=587
+LR26PROBE phase=uniform cap=512 coldHint=false n=768 hits=576 rep=2 cpuUS=643 wallUS=641 deviceReadB=0 rightRows=587
+LR26PROBE phase=uniform cap=512 coldHint=false n=768 hits=576 rep=3 cpuUS=737 wallUS=733 deviceReadB=0 rightRows=587
+LR26PROBE phase=uniform cap=512 coldHint=false n=768 hits=576 rep=4 cpuUS=634 wallUS=630 deviceReadB=0 rightRows=587
+LR26PROBE phase=uniform cap=512 coldHint=false n=768 hits=576 rep=5 cpuUS=457 wallUS=454 deviceReadB=0 rightRows=587
+LR26PROBE phase=uniform cap=512 coldHint=true n=768 hits=576 rep=0 cpuUS=22026 wallUS=1314843 deviceReadB=2056192 rightRows=587
+LR26PROBE phase=uniform cap=512 coldHint=true n=768 hits=576 rep=1 cpuUS=36037 wallUS=92051 deviceReadB=1765376 rightRows=587
+LR26PROBE phase=uniform cap=512 coldHint=true n=768 hits=576 rep=2 cpuUS=13717 wallUS=93756 deviceReadB=1912832 rightRows=587
+LR26PROBE phase=uniform cap=512 coldHint=true n=768 hits=576 rep=3 cpuUS=16066 wallUS=58390 deviceReadB=1892352 rightRows=587
+LR26PROBE phase=uniform cap=512 coldHint=true n=768 hits=576 rep=4 cpuUS=11255 wallUS=59232 deviceReadB=1855488 rightRows=587
+LR26PROBE phase=uniform cap=512 coldHint=true n=768 hits=576 rep=5 cpuUS=15156 wallUS=56951 deviceReadB=1892352 rightRows=587
+LR26SIGNED cap=512 requests=32
+--- PASS: TestLR26ResidentReopen (1.83s)
+PASS

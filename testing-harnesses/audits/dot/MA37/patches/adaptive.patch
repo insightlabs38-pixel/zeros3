@@ -1,0 +1,73 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -6442,8 +6442,48 @@
+ 	return st, uncovered, nil
+ }
+ 
++// Initial construction must bound working memory, but using the steady
++// residency limit as its sort group can birth dozens of short-lived runs.
++// Keep the same indivisible source-pack grouping and do not change spill
++// admission, existing sidecars, or default behavior above this floor.
++func locInitialBuildTarget(files []packInventoryFile, steady int) int {
++	const maxRows = 32 << 10
++	if steady <= 0 || steady >= maxRows || locBuildBirths(files, steady, locRunMaxRuns) <= locRunMaxRuns {
++		return steady
++	}
++	for target := steady; ; {
++		next := min(2*target, maxRows)
++		if next == target || locBuildBirths(files, next, locRunFanIn-1) < locRunFanIn {
++			return next
++		}
++		target = next
++	}
++}
++
++func locBuildBirths(files []packInventoryFile, limit, stop int) int {
++	n := 0
++	for start := 0; start < len(files); {
++		end, _ := locBuildGroup(files, start, limit)
++		n++
++		if n > stop {
++			break
++		}
++		start = end
++	}
++	return n
++}
++
++func locBuildGroup(files []packInventoryFile, start, limit int) (end, n int) {
++	end, n = start+1, files[start].hint
++	for end < len(files) && n <= limit && files[end].hint <= limit-n {
++		n += files[end].hint
++		end++
++	}
++	return end, n
++}
++
+ // build derives runs for files from their pack indexes in batches of about
+-// locResidentRecords records, and appends them to the manifest (caller holds
++// the build target records, and appends them to the manifest (caller holds
+ // mu). Memory is one batch of records; a pack that fails validation is left
+ // to the resident load, which records it as bad.
+ func (rs *locRunSet) build(files []packInventoryFile) error {
+@@ -6452,15 +6492,15 @@
+ 	}
+ 	m := rs.man
+ 	m.Runs = slices.Clone(m.Runs)
++	limit := locResidentRecords
++	if len(m.Runs) == 0 {
++		limit = locInitialBuildTarget(files, limit)
++	}
+ 	var made []string
+ 	var worker packIndexWorker
+ 	var recs []locRec
+ 	for start := 0; start < len(files); {
+-		end, n := start, 0
+-		for end < len(files) && (end == start || n+files[end].hint <= locResidentRecords) {
+-			n += files[end].hint
+-			end++
+-		}
++		end, n := locBuildGroup(files, start, limit)
+ 		recs = slices.Grow(recs[:0], n)[:n]
+ 		var packs []locRunPack
+ 		w := 0
