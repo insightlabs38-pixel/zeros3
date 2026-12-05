@@ -1,0 +1,6 @@
+# Next MA53: authority read cost and virtual read accounting
+Continue directly from the end of MA52 (DF39 line 86885), shifting the source coordinates to the latest **closed** development pin if needed. Map exact whole/range planning, virtual-index accounting, frame/closure estimation, repeated read-cost work and representation-depth failure propagation. Separate estimate precision, result identity and wall-clock behavior; keep a real grouped/loose cloned-store lane on the actual caller, not just a mock costing API.
+
+Pay particular attention to duplicate work across multiple requested ranges or representation components, proof that any cached value is local to a stable representation snapshot, and tails from conservative expansion of already examined closures. Do not transfer prior accounting without checking producer and consumer units. Review multiple plausible improvements and retain independently tested changes or negative findings. LR35 leaves no broad anchor warm-up change recommended.
+
+A distinct possible later LR follow-up is to establish prevalence for exact bounded within-base periodic runs before any non-synthetic bench promotion. The whole-source periodic witness does not generalize to embedded runs without exact handling of windows crossing every run boundary and insertion state carried into the gap. The next MA is not dependent on that work.

@@ -1,0 +1,100 @@
+
+=== nativebench-stock-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34NativeRebase 	       4	  30054172 ns/op	28360300 B/op	   19719 allocs/op
+BenchmarkLR35ColdBest/synthetic         	       4	  33065817 ns/op	29064120 B/op	     577 allocs/op
+BenchmarkLR35ColdBest/authentic         	       4	  39623554 ns/op	30726296 B/op	    1281 allocs/op
+PASS
+
+=== nativebench-stock-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34NativeRebase 	       4	  31367168 ns/op	28360300 B/op	   19719 allocs/op
+BenchmarkLR35ColdBest/synthetic         	       4	  38343096 ns/op	29064120 B/op	     577 allocs/op
+BenchmarkLR35ColdBest/authentic         	       4	  38423914 ns/op	30726296 B/op	    1281 allocs/op
+PASS
+
+=== nativebench-stock-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34NativeRebase 	       4	  30520806 ns/op	28360260 B/op	   19719 allocs/op
+BenchmarkLR35ColdBest/synthetic         	       4	  29608420 ns/op	28332832 B/op	     568 allocs/op
+BenchmarkLR35ColdBest/authentic         	       4	  34404090 ns/op	29991974 B/op	    1274 allocs/op
+PASS
+
+=== nativebench-stock-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34NativeRebase 	       4	  28627047 ns/op	28341832 B/op	   19717 allocs/op
+BenchmarkLR35ColdBest/synthetic         	       4	  28039726 ns/op	28332836 B/op	     568 allocs/op
+BenchmarkLR35ColdBest/authentic         	       4	  36280550 ns/op	30726296 B/op	    1281 allocs/op
+PASS
+
+=== nativebench-stock-5.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34NativeRebase 	       4	  30094626 ns/op	28360260 B/op	   19719 allocs/op
+BenchmarkLR35ColdBest/synthetic         	       4	  31797939 ns/op	28332832 B/op	     568 allocs/op
+BenchmarkLR35ColdBest/authentic         	       4	  34794178 ns/op	29991974 B/op	    1274 allocs/op
+PASS
+
+=== nativebench-unroll-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34NativeRebase 	       4	  33618565 ns/op	28360308 B/op	   19719 allocs/op
+BenchmarkLR35ColdBest/synthetic         	       4	  31319866 ns/op	29064116 B/op	     577 allocs/op
+BenchmarkLR35ColdBest/authentic         	       4	  34603383 ns/op	29991974 B/op	    1274 allocs/op
+PASS
+
+=== nativebench-unroll-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34NativeRebase 	       4	  29087119 ns/op	28360272 B/op	   19719 allocs/op
+BenchmarkLR35ColdBest/synthetic         	       4	  33280601 ns/op	29064116 B/op	     577 allocs/op
+BenchmarkLR35ColdBest/authentic         	       4	  39935170 ns/op	30726296 B/op	    1281 allocs/op
+PASS
+
+=== nativebench-unroll-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34NativeRebase 	       4	  30071060 ns/op	28360380 B/op	   19719 allocs/op
+BenchmarkLR35ColdBest/synthetic         	       4	  31802131 ns/op	28332832 B/op	     568 allocs/op
+BenchmarkLR35ColdBest/authentic         	       4	  77938773 ns/op	29991974 B/op	    1274 allocs/op
+PASS
+
+=== nativebench-unroll-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34NativeRebase 	       4	  28439091 ns/op	28341752 B/op	   19717 allocs/op
+BenchmarkLR35ColdBest/synthetic         	       4	  31383882 ns/op	29064148 B/op	     577 allocs/op
+BenchmarkLR35ColdBest/authentic         	       4	  37380595 ns/op	29991974 B/op	    1274 allocs/op
+PASS
+
+=== nativebench-unroll-5.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34NativeRebase 	       4	  29687707 ns/op	28360260 B/op	   19719 allocs/op
+BenchmarkLR35ColdBest/synthetic         	       4	  30032880 ns/op	29064116 B/op	     577 allocs/op
+BenchmarkLR35ColdBest/authentic         	       4	  32785108 ns/op	29991974 B/op	    1274 allocs/op
+PASS

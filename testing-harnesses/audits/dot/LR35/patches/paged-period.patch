@@ -1,0 +1,221 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -83409,7 +83409,7 @@
+ 			delete(c.m, sha)
+ 			return
+ 		}
+-		e.cost = int64(len(x.table))*8 + int64(cap(b))
++		e.cost = x.footprint() + int64(cap(b))
+ 		if e.cost > c.budget {
+ 			delete(c.m, sha)
+ 			return
+@@ -103383,19 +103383,72 @@
+ // Index is an immutable anchor table over one or more base regions. It may be
+ // shared by concurrent Match calls and reused across targets.
+ type dwDcoreIndex struct {
+-	p      dwDcoreParams
+-	bases  [][]byte
+-	starts []int64 // virtual start of each base
+-	total  int64
+-	nbits  uint     // sampling: an anchor is kept when the top nbits of h*sampleK are zero
+-	table  []uint64 // tag<<posBits | (virtual offset + 1); 0 = empty
+-	tmask  uint64
+-	tshift uint
++	p        dwDcoreParams
++	bases    [][]byte
++	starts   []int64 // virtual start of each base
++	total    int64
++	nbits    uint     // sampling: an anchor is kept when the top nbits of h*sampleK are zero
++	table    []uint64 // tag<<posBits | (virtual offset + 1); 0 = empty
++	pages    []*[512]uint64
++	pageUsed int
++	tmask    uint64
++	tshift   uint
+ 	// Stats from the build (not used for correctness).
+ 	Anchors, Dropped int
+ 	touch            uint64 // insertMixed's prefetch loads land here (unused)
+ }
+ 
++// Only try sparse geometry for long bases with an actually verified short
++// period. Select a single prefix witness, then check it once over all bytes.
++func dwDcoreSmallPeriod(bases [][]byte) bool {
++	if len(bases) == 0 {
++		return false
++	}
++	for _, b := range bases {
++		if len(b) < 4096 {
++			return false
++		}
++		head := b[:512]
++		p := 1
++		for ; p <= 128; p++ {
++			if bytes.Equal(head[p:], head[:len(head)-p]) {
++				break
++			}
++		}
++		if p > 128 || !bytes.Equal(b[p:], b[:len(b)-p]) {
++			return false
++		}
++	}
++	return true
++}
++func (x *dwDcoreIndex) anchorSlot(slot uint64) uint64 {
++	if len(x.pages) == 0 {
++		return x.table[slot]
++	}
++	p := x.pages[slot>>9]
++	if p == nil {
++		return 0
++	}
++	return p[slot&511]
++}
++func (x *dwDcoreIndex) placeAnchor(slot, word uint64) {
++	if len(x.pages) == 0 {
++		x.table[slot] = word
++		return
++	}
++	j := slot >> 9
++	p := x.pages[j]
++	if p == nil {
++		p = new([512]uint64)
++		x.pages[j] = p
++		x.pageUsed++
++	}
++	p[slot&511] = word
++}
++func (x *dwDcoreIndex) footprint() int64 {
++	return int64(cap(x.table))*8 + int64(cap(x.pages))*int64(bits.UintSize/8) + int64(x.pageUsed)*4096
++}
++
+ // layout assigns virtual starts to base sizes with checked arithmetic.
+ func dwDcore_layout(sizes []int64) (starts []int64, total int64, err error) {
+ 	starts = make([]int64, len(sizes))
+@@ -103431,7 +103484,11 @@
+ 	for 1<<tbits < 2*est {
+ 		tbits++
+ 	}
+-	x.table = make([]uint64, 1<<tbits)
++	if tbits >= 16 && dwDcoreSmallPeriod(bases) {
++		x.pages = make([]*[512]uint64, (1<<tbits)/512)
++	} else {
++		x.table = make([]uint64, 1<<tbits)
++	}
+ 	x.tmask = 1<<tbits - 1
+ 	x.tshift = 64 - tbits
+ 	for bi, b := range bases {
+@@ -103488,6 +103545,10 @@
+ 	if len(b) < w {
+ 		return
+ 	}
++	if p := dwDcoreAnchorPeriod(b); p != 0 && len(b)-w+1 >= 2*p {
++		x.indexPeriodicBase(bi, b, p)
++		return
++	}
+ 	h := x.hash0(b)
+ 	vs := x.starts[bi]
+ 	// The anchors of a batch are hashed first and inserted afterwards, in position order: the table is the same
+@@ -103514,13 +103575,70 @@
+ 	}
+ }
+ 
++// dwDcoreAnchorPeriod checks one candidate, not 128 full-source comparisons.
++// The complete byte comparison is essential: a repeated prefix is not proof.
++func dwDcoreAnchorPeriod(b []byte) int {
++	if len(b) < 4096 {
++		return 0
++	}
++	head := b[:512]
++	for p := 1; p <= 128; p++ {
++		if bytes.Equal(head[p:], head[:len(head)-p]) {
++			if bytes.Equal(b[p:], b[:len(b)-p]) {
++				return p
++			}
++			break
++		}
++	}
++	return 0
++}
++
++func (x *dwDcoreIndex) indexPeriodicBase(bi int, b []byte, period int) {
++	w, vs := x.p.Window, x.starts[bi]
++	total := len(b) - w + 1
++	h := x.hash0(b)
++	var mixed [128]uint64
++	var offsets [128]int
++	n := 0
++	for j := 0; j < period; j++ {
++		if x.sampled(h) {
++			mixed[n], offsets[n] = dwDcore_mix64(h), j
++			n++
++		}
++		if j+1 < period {
++			h = dwDcore_rollNext(h, b[j], b[j+w], w)
++		}
++	}
++	for i := 0; i+period <= total; i += period {
++		before := x.Anchors
++		for j := 0; j < n; j++ {
++			x.insertM(mixed[j], vs+int64(i+offsets[j]))
++		}
++		if x.Anchors == before {
++			// The table was not changed, so every subsequent request against
++			// this same cycle must drop. The prefix of the final partial
++			// cycle also sees exactly that unchanged table.
++			rem := total - i - period
++			x.Dropped += (rem / period) * n
++			for j := 0; j < n && offsets[j] < rem%period; j++ {
++				x.Dropped++
++			}
++			return
++		}
++	}
++	tail := total - total%period
++	for j := 0; j < n && offsets[j] < total-tail; j++ {
++		x.insertM(mixed[j], vs+int64(tail+offsets[j]))
++	}
++}
++
+ // insertMixed inserts anchors whose hashes are already mixed, in order. It first loads every home slot of the
+ // batch: those loads are independent, so their cache misses are in flight together (a software prefetch; the
+ // sum only keeps them from being dropped), and the inserts that follow find their lines cached.
+ func (x *dwDcoreIndex) insertMixed(ms []uint64, offs []int64) {
+ 	var touch uint64
+ 	for _, m := range ms {
+-		touch += x.table[m>>x.tshift]
++		touch += x.anchorSlot(m >> x.tshift)
+ 	}
+ 	x.touch += touch
+ 	for j, m := range ms {
+@@ -103535,12 +103653,12 @@
+ 	tag := (m >> 8) & 0xffffff
+ 	n := 0
+ 	for probe := 0; probe < x.p.MaxProbe; probe++ {
+-		e := x.table[slot]
++		e := x.anchorSlot(slot)
+ 		if e == 0 {
+ 			if n >= x.p.Slots {
+ 				break
+ 			}
+-			x.table[slot] = tag<<dwDcore_posBits | uint64(voff+1)
++			x.placeAnchor(slot, tag<<dwDcore_posBits|uint64(voff+1))
+ 			x.Anchors++
+ 			return
+ 		}
+@@ -103622,7 +103740,7 @@
+ 		}
+ 	}
+ 	hb, hoff, hend := -1, int64(0), 0 // previous COPY: base, base end, target end
+-	if len(t) >= w && len(x.table) > 0 {
++	if len(t) >= w && (len(x.table) > 0 || len(x.pages) > 0) {
+ 		h := x.hash0(t)
+ 		for i := 0; i+w <= len(t); {
+ 			n, back, bi, off := 0, 0, 0, int64(0)
+@@ -103700,7 +103818,7 @@
+ 	tag := (m >> 8) & 0xffffff
+ 	score := 0
+ 	for probe := 0; probe < x.p.MaxProbe; probe++ {
+-		e := x.table[slot]
++		e := x.anchorSlot(slot)
+ 		if e == 0 {
+ 			break
+ 		}

@@ -256,3 +256,9 @@ A linear scoped repair callback drains one exact response into synchronous CAS s
 
 ### MA52-IDEA-02: Match discovery optimization to distinct body count, not alias count
 The 8,192-alias trial visits only four committed body records after memoization; its heap is driven by manifest enumeration. Measure a naturally wider verified authority graph before attributing cache benefits to per-record membership speed.
+
+### LR35-IDEA-01: Workload-measure contained periodic runs before generalizing
+Keep only bounded windows with a verified full run witness; never skip crossing-window probes or move a source position ahead of existing state. Count run prevalence on representative raw byte objects separately from archive tar members and stronger synthetic stress tests before opening a replacement design.
+
+### LR35-IDEA-02: Specialize dense/sparse hot loops only if sparse coverage merits it
+The scoped physical layout pays table-access routing cost even on dense fallback. A future experiment can dispatch once outside the insert/read loops but must preserve same bounded tag/probe decisions and stored words, including collisions; compare compiled hot loops and instruction/cache miss profiles. No promoted patch.

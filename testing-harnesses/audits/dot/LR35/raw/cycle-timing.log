@@ -1,0 +1,168 @@
+
+=== cycle-pagecycle-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR35Build/N65536/random/Multifalse         	     157	    939170 ns/op	 2097370 B/op	       3 allocs/op
+BenchmarkLR35Build/N65536/repeated/Multifalse       	    3747	     42670 ns/op	  263128 B/op	      66 allocs/op
+BenchmarkLR35Build/N65536/nginx/Multifalse          	     133	   1120632 ns/op	 2097368 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/random/Multifalse        	      13	  13091569 ns/op	16777433 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/repeated/Multifalse      	    2206	     70680 ns/op	  319705 B/op	      73 allocs/op
+BenchmarkLR35Build/N524288/lua/Multifalse           	       7	  19848763 ns/op	16777435 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/nginx/Multitrue          	       8	  18333478 ns/op	16777440 B/op	       3 allocs/op
+PASS
+
+=== cycle-pagecycle-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR35Build/N65536/random/Multifalse         	     183	    806398 ns/op	 2097370 B/op	       3 allocs/op
+BenchmarkLR35Build/N65536/repeated/Multifalse       	    4310	     43445 ns/op	  263128 B/op	      66 allocs/op
+BenchmarkLR35Build/N65536/nginx/Multifalse          	     139	    994565 ns/op	 2097368 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/random/Multifalse        	      13	  11779242 ns/op	16777433 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/repeated/Multifalse      	    2434	     65780 ns/op	  319705 B/op	      73 allocs/op
+BenchmarkLR35Build/N524288/lua/Multifalse           	      10	  13636580 ns/op	16777435 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/nginx/Multitrue          	       9	  16388152 ns/op	16777440 B/op	       3 allocs/op
+PASS
+
+=== cycle-pagecycle-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR35Build/N65536/random/Multifalse         	     187	    783696 ns/op	 2097370 B/op	       3 allocs/op
+BenchmarkLR35Build/N65536/repeated/Multifalse       	    4311	     38323 ns/op	  263128 B/op	      66 allocs/op
+BenchmarkLR35Build/N65536/nginx/Multifalse          	     140	   1027862 ns/op	 2097368 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/random/Multifalse        	      15	  12458567 ns/op	16777433 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/repeated/Multifalse      	    2391	     76801 ns/op	  319705 B/op	      73 allocs/op
+BenchmarkLR35Build/N524288/lua/Multifalse           	       8	  16314826 ns/op	16777434 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/nginx/Multitrue          	       8	  19371579 ns/op	16777440 B/op	       3 allocs/op
+PASS
+
+=== cycle-paged-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR35Build/N65536/random/Multifalse         	     160	    961847 ns/op	 2097370 B/op	       3 allocs/op
+BenchmarkLR35Build/N65536/repeated/Multifalse       	     100	   2960827 ns/op	  263128 B/op	      66 allocs/op
+BenchmarkLR35Build/N65536/nginx/Multifalse          	     128	   1156892 ns/op	 2097368 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/random/Multifalse        	       8	  16468644 ns/op	16777434 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/repeated/Multifalse      	      26	   5838101 ns/op	  319704 B/op	      73 allocs/op
+BenchmarkLR35Build/N524288/lua/Multifalse           	      13	  16537709 ns/op	16777435 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/nginx/Multitrue          	       6	  23887884 ns/op	16777440 B/op	       3 allocs/op
+PASS
+
+=== cycle-paged-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR35Build/N65536/random/Multifalse         	      51	   6343169 ns/op	 2097370 B/op	       3 allocs/op
+BenchmarkLR35Build/N65536/repeated/Multifalse       	     206	    755954 ns/op	  263128 B/op	      66 allocs/op
+BenchmarkLR35Build/N65536/nginx/Multifalse          	     133	   1018976 ns/op	 2097368 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/random/Multifalse        	       9	  16093577 ns/op	16777432 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/repeated/Multifalse      	      25	   5754976 ns/op	  319704 B/op	      73 allocs/op
+BenchmarkLR35Build/N524288/lua/Multifalse           	      13	  13739850 ns/op	16777433 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/nginx/Multitrue          	       8	  19210712 ns/op	16777440 B/op	       3 allocs/op
+PASS
+
+=== cycle-paged-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR35Build/N65536/random/Multifalse         	     195	    764753 ns/op	 2097370 B/op	       3 allocs/op
+BenchmarkLR35Build/N65536/repeated/Multifalse       	     199	    803569 ns/op	  263128 B/op	      66 allocs/op
+BenchmarkLR35Build/N65536/nginx/Multifalse          	     164	    940012 ns/op	 2097368 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/random/Multifalse        	      10	  37991250 ns/op	16777435 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/repeated/Multifalse      	      26	   6028806 ns/op	  319704 B/op	      73 allocs/op
+BenchmarkLR35Build/N524288/lua/Multifalse           	      14	  13965449 ns/op	16777434 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/nginx/Multitrue          	       8	  18140678 ns/op	16777440 B/op	       3 allocs/op
+PASS
+
+=== cycle-period-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR35Build/N65536/random/Multifalse         	     216	    707280 ns/op	 2097338 B/op	       3 allocs/op
+BenchmarkLR35Build/N65536/repeated/Multifalse       	    1425	     95873 ns/op	 2097338 B/op	       3 allocs/op
+BenchmarkLR35Build/N65536/nginx/Multifalse          	     160	   2908763 ns/op	 2097336 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/random/Multifalse        	       6	  21746301 ns/op	16777402 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/repeated/Multifalse      	     136	   1105995 ns/op	16777400 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/lua/Multifalse           	      14	  10632928 ns/op	16777401 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/nginx/Multitrue          	       9	  17864579 ns/op	16777408 B/op	       3 allocs/op
+PASS
+
+=== cycle-period-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR35Build/N65536/random/Multifalse         	     217	    684295 ns/op	 2097338 B/op	       3 allocs/op
+BenchmarkLR35Build/N65536/repeated/Multifalse       	    1651	    107195 ns/op	 2097338 B/op	       3 allocs/op
+BenchmarkLR35Build/N65536/nginx/Multifalse          	     171	    861002 ns/op	 2097336 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/random/Multifalse        	      13	  11278219 ns/op	16777401 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/repeated/Multifalse      	     160	    920451 ns/op	16777400 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/lua/Multifalse           	      14	  11206956 ns/op	16777401 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/nginx/Multitrue          	       9	  19141592 ns/op	16777408 B/op	       3 allocs/op
+PASS
+
+=== cycle-period-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR35Build/N65536/random/Multifalse         	     204	    698444 ns/op	 2097338 B/op	       3 allocs/op
+BenchmarkLR35Build/N65536/repeated/Multifalse       	    1723	     86888 ns/op	 2097338 B/op	       3 allocs/op
+BenchmarkLR35Build/N65536/nginx/Multifalse          	     196	    767273 ns/op	 2097336 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/random/Multifalse        	      14	  10409265 ns/op	16777401 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/repeated/Multifalse      	     100	   3452471 ns/op	16777400 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/lua/Multifalse           	      16	  10430065 ns/op	16777400 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/nginx/Multitrue          	       9	  16400905 ns/op	16777408 B/op	       3 allocs/op
+PASS
+
+=== cycle-stock-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR35Build/N65536/random/Multifalse         	     208	    699924 ns/op	 2097338 B/op	       3 allocs/op
+BenchmarkLR35Build/N65536/repeated/Multifalse       	     241	    642592 ns/op	 2097338 B/op	       3 allocs/op
+BenchmarkLR35Build/N65536/nginx/Multifalse          	     188	    799261 ns/op	 2097336 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/random/Multifalse        	      14	  11370917 ns/op	16777401 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/repeated/Multifalse      	      30	   5481662 ns/op	16777402 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/lua/Multifalse           	      16	  10855958 ns/op	16777401 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/nginx/Multitrue          	      10	  16135722 ns/op	16777408 B/op	       3 allocs/op
+PASS
+
+=== cycle-stock-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR35Build/N65536/random/Multifalse         	     201	    743995 ns/op	 2097338 B/op	       3 allocs/op
+BenchmarkLR35Build/N65536/repeated/Multifalse       	     236	    659042 ns/op	 2097338 B/op	       3 allocs/op
+BenchmarkLR35Build/N65536/nginx/Multifalse          	     166	    858712 ns/op	 2097336 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/random/Multifalse        	      13	  11149841 ns/op	16777401 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/repeated/Multifalse      	      30	   5511890 ns/op	16777402 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/lua/Multifalse           	      15	  11548076 ns/op	16777401 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/nginx/Multitrue          	       9	  46046900 ns/op	16777408 B/op	       3 allocs/op
+PASS
+
+=== cycle-stock-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR35Build/N65536/random/Multifalse         	     214	    706415 ns/op	 2097338 B/op	       3 allocs/op
+BenchmarkLR35Build/N65536/repeated/Multifalse       	     243	    636863 ns/op	 2097338 B/op	       3 allocs/op
+BenchmarkLR35Build/N65536/nginx/Multifalse          	     186	    805034 ns/op	 2097336 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/random/Multifalse        	      16	  10388682 ns/op	16777402 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/repeated/Multifalse      	      30	   5149860 ns/op	16777402 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/lua/Multifalse           	      16	  11271850 ns/op	16777401 B/op	       3 allocs/op
+BenchmarkLR35Build/N524288/nginx/Multitrue          	       9	  16113593 ns/op	16777408 B/op	       3 allocs/op
+PASS

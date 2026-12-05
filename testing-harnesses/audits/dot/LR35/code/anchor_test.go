@@ -47,8 +47,10 @@ func lr35Bytes(t testing.TB, kind string, n int, seed int64) []byte {
 	}
 	return d
 }
+func lr35Words(x *dwDcoreIndex) []uint64 { return x.table }
+
 func lr35Oracle(x *dwDcoreIndex) (table []uint64, accepted, dropped int) {
-	table = make([]uint64, len(x.table))
+	table = make([]uint64, len(lr35Words(x)))
 	p := x.p
 	for b, data := range x.bases {
 		for j := 0; j+p.Window <= len(data); j++ {
@@ -125,12 +127,12 @@ func TestLR35ExactAnchors(t *testing.T) {
 					t.Fatal(e)
 				}
 				words, wantA, wantD := lr35Oracle(x)
-				if !slices.Equal(words, x.table) || x.Anchors != wantA || x.Dropped != wantD {
+				if !slices.Equal(words, lr35Words(x)) || x.Anchors != wantA || x.Dropped != wantD {
 					t.Fatalf("exact words or counts differ kind=%s n=%d shape=%d A=%d/%d D=%d/%d", kind, n, shape, x.Anchors, wantA, x.Dropped, wantD)
 				}
 				target := lr35Target(sets)
 				var table bytes.Buffer
-				for _, word := range x.table {
+				for _, word := range lr35Words(x) {
 					var raw [8]byte
 					binary.LittleEndian.PutUint64(raw[:], word)
 					table.Write(raw[:])

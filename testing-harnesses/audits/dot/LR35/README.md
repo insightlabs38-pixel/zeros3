@@ -1,0 +1,15 @@
+# LR35: exact anchor index locality, PARTIAL
+Six complete primary papers (165 pages) suggested measuring locality, not reordering probes. DF39 anchors must keep exact slot/offset choice, accepted/dropped counts and ordered COPY/literal programs. The oracle independently recomputes every sampled window; each selected variant agrees across 207 cases. Period admission and preoccupied-table controls add 288 checks.
+
+| Independent mechanism | Experimental result | Decision |
+|---|---|---|
+| Four independent home-slot warm-up chains | Initial authentic-build geometric mean 10.4% faster. On repeat, 4 MiB nginx was ~2.8% faster, but Lua was slower and a wide random repeat had a 235 ms outlier. Native cold authentic was 36.28 → 37.38 ms; actual grouped rebase 30.09 → 29.69 ms. | Retain exact patch, no default change. |
+| Capacity-based no-touch, fast empty first probe, 16/128 batches, combined | Exact anchor choices; none beat unroll on the primary authentic screen. No-touch was 13.4% slower on that screen. | Retain independent negative controls. No claims from kernel hotness alone. |
+| Guarded sparse page backing | Native 2 MiB cache retained equivalent sparse table: 25 pages, ~135 KB backing vs 16.78 MB dense at identical 2,097,152 virtual slots. Dense fallback frequently costs CPU; sparse backing alone was slower on the synthetic repeated object. | Resource prototype, not broad default. |
+| Verified periodic fixed-point (dense / sparse) | Synthetic 512 KiB period-71: 5.48 ms stock, 1.11 ms dense-cycle, 0.071 ms sparse-cycle, 16.78 MB → 0.320 MB allocated. At 64 KiB stock 0.643 ms vs 0.043 ms sparse-cycle. | Narrow exact prototype, not a native speed claim. |
+
+**Why cycle skipping is exact.** A verified source period makes each repeating window hash and sampling decision equal. The original insertion loop runs every full cycle until one full cycle inserts nothing. The next cycle sees the same unchanged table; every sampled request must drop again. The final incomplete cycle is counted only at the certified phase. A one-byte tail deviation rejects the optimization. The final table and accepted/dropped counts remain indistinguishable; the unused private warm-up accumulator is outside the contract.
+
+**Relevance gate.** Nine available tar/object streams, including Lua, nginx, HTTP and mixed release data, had no whole-object witness. No eligible regular member matched across the 747 complete members inspected (some tar fragments were truncated). This is a fixture prevalence observation, not evidence about all workloads. Unrolling alone did not reliably help native rebase, and sparse fallback still has a dense hot-loop cost.
+
+**Native proof.** Cold two-base wire/record/cost and actual grouped 517-body rebase plan/apply/reopened receipts are paired against the same persisted fixture, not separately generated writes. Exact/race/build receipts and each standalone reconstruction are in raw/. No codec, file format, or trust path was changed. See SOURCES.md for literature transfer limits and NEXT.md for the next contiguous audit.
