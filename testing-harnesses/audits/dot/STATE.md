@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- LR52 EFFECTIVE: 7 full papers / 101 pages, 23 physical files, bounded same-wire metadata allocations and ordered span fast path. Physical side directory and price-aware footer suffix remain optional research, not production modes.
-- MA87 EFFECTIVE d1ddc6d6f30a5c75f67833e7b7e80afdfc837a5f. Next MA88 begins DF40 125531 for Parquet page/chunk analysis and exact codecs. Active DF41 qualifications do not advance the baseline until closed.
-- Publish exclusively on audit/dot.
+- MA88 ACTIVE: DF40 71441eebdf2d614abc7c912fd19a150460d65c1b lines 125531–126285. Audit Parquet page/chunk analysis and replay. Resuming from the same-wire LR52 composition.
+- LR52 EFFECTIVE 8b96bb8fb82f65fc7d39c5bb529688f86f274120. Full text, patch, and independent layout experiments are in LR52.
+- Keep DF41 provisional until explicit closure; publish exclusively on audit/dot.
