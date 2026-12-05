@@ -1,0 +1,5 @@
+# LR50: Immutable-pack parity and verified reconstruction
+
+Active. Source: closed DF40 71441eebdf2d614abc7c912fd19a150460d65c1b (zeros3.go SHA-256 c33bf091e34ad50b64a982f9f0783415efa5b0ba2ca9945a6c3122077cda5432). Exact engine paths: parity encoding, recovery, installation and authoritative validation. DF41 remains active, not a qualification baseline.
+
+Compare recent selective-recovery and locality work against actual ZeroS3 I/O and validation obligations. Run paired native benchmarks, including healthy and degraded stripes, on real archive bytes in real packs. Candidate changes: checkpoint the incremental pack hash at the footer boundary, defer XOR until a stripe actually needs reconstruction, and evaluate bounded workspace with measured reread cost. Require equal sidecar bytes, equal restored packs, unchanged damaged-sidecar refusal, unchanged double-loss refusal and verified complete output. Do not change parity geometry or relax a digest check to improve measurements. Preserve exact patches, raw experiments and negative results. The next contiguous implementation range remains DF40 121049.
