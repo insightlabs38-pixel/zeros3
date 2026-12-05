@@ -1,0 +1,10 @@
+case	variant	pairs	stock_ns	variant_ns	paired_ratio	min_ratio	max_ratio	stock_B	variant_B	stock_allocs	variant_allocs
+wide-sparse-graph	oracle-compact	4	49225.5	3252.0	0.0695	0.0603	0.0752	131072.0	0.0	1.0	0.0
+wide-sparse-graph	oracle-choices	4	49225.5	54387.0	1.0663	0.8462	1.5747	131072.0	131368.0	1.0	10.0
+wide-sparse-graph	oracle-both	4	49225.5	3573.0	0.0701	0.0593	0.2705	131072.0	296.0	1.0	9.0
+fixed-tail	oracle-compact	4	7720192.0	4769345.0	0.7192	0.3814	1.4277	12288.0	12288.0	1.0	1.0
+fixed-tail	oracle-choices	4	7720192.0	490292.0	0.0795	0.0374	0.138	12288.0	12608.0	1.0	12.0
+fixed-tail	oracle-both	4	7720192.0	486434.0	0.0699	0.0409	0.1133	12288.0	12608.0	1.0	12.0
+narrow	oracle-compact	4	51658.0	51272.0	0.9947	0.9448	1.1378	64.0	64.0	1.0	1.0
+narrow	oracle-choices	4	51658.0	25683.5	0.4972	0.4524	1.4955	64.0	664.0	1.0	15.0
+narrow	oracle-both	4	51658.0	24683.0	0.4718	0.4526	0.5044	64.0	664.0	1.0	15.0

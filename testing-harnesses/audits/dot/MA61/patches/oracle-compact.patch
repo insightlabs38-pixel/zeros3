@@ -1,0 +1,36 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -92973,7 +92973,10 @@
+ 			return false
+ 		}
+ 	}
+-	best := slices.Clone(e.sel)
++	best := make([]int32, len(part))
++	for i, v := range part {
++		best[i] = e.sel[v]
++	}
+ 	bestJ := math.Inf(1)
+ 	if e.feasibleAll(part) {
+ 		bestJ = e.objective()
+@@ -92983,7 +92986,9 @@
+ 		if k == len(part) {
+ 			if j := e.objective(); j < bestJ-1e-6 && e.feasibleAll(part) {
+ 				bestJ = j
+-				copy(best, e.sel)
++				for i, v := range part {
++					best[i] = e.sel[v]
++				}
+ 			}
+ 			return
+ 		}
+@@ -92999,8 +93004,8 @@
+ 		e.set(v, old)
+ 	}
+ 	rec(0)
+-	for _, v := range part {
+-		e.set(v, best[v])
++	for i, v := range part {
++		e.set(v, best[i])
+ 	}
+ 	return true
+ }

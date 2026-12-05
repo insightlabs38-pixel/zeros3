@@ -1,0 +1,79 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -92960,18 +92960,47 @@
+ // oracle enumerates every allowed combination of a partition (product of option counts <= limit) and
+ // leaves the best feasible one selected; false when the partition is too large.
+ func (e *rgEval) oracle(part []int32, limit int64) bool {
++	type choices struct {
++		v    int32
++		opts []int32
++	}
++	var active []choices
+ 	prod := int64(1)
+ 	for _, v := range part {
+-		k := int64(0)
++		var first int32
++		var opts []int32
++		count := 0
+ 		for o := range int32(len(e.g.nodes[v].opts)) {
+-			if e.allowed(v, o) {
+-				k++
++			if !e.allowed(v, o) {
++				continue
++			}
++			count++
++			if count == 1 {
++				first = o
++				continue
++			}
++			if count == 2 {
++				opts = append(opts, first)
+ 			}
++			opts = append(opts, o)
+ 		}
+-		prod *= max(k, 1)
+-		if prod > limit {
++		// A zero-choice row had no leaves in the old search either.
++		// Returning before it cannot change the retained plan or mutation count
++		// only when all earlier rows were no-ops; preserve its exact search shape.
++		if count == 0 {
++			active = append(active, choices{v: v})
++		} else if count == 1 {
++			if e.sel[v] != first {
++				active = append(active, choices{v: v, opts: []int32{first}})
++			}
++		} else {
++			active = append(active, choices{v: v, opts: opts})
++		}
++		k := max(int64(count), 1)
++		if limit/prod < k {
+ 			return false
+ 		}
++		prod *= k
+ 	}
+ 	best := slices.Clone(e.sel)
+ 	bestJ := math.Inf(1)
+@@ -92980,19 +93009,17 @@
+ 	}
+ 	var rec func(k int)
+ 	rec = func(k int) {
+-		if k == len(part) {
++		if k == len(active) {
+ 			if j := e.objective(); j < bestJ-1e-6 && e.feasibleAll(part) {
+ 				bestJ = j
+ 				copy(best, e.sel)
+ 			}
+ 			return
+ 		}
+-		v := part[k]
++		p := active[k]
++		v := p.v
+ 		old := e.sel[v]
+-		for o := range int32(len(e.g.nodes[v].opts)) {
+-			if !e.allowed(v, o) {
+-				continue
+-			}
++		for _, o := range p.opts {
+ 			e.set(v, o)
+ 			rec(k + 1)
+ 		}
