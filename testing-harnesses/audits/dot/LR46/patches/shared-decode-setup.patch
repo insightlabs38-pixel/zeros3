@@ -1,0 +1,15 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -110066,6 +110066,12 @@
+ 			flat[i][slot] = uint32(t.freq[sy])<<19 | (uint32(slot)-uint32(t.start[sy]))<<7 | sy
+ 		}
+ 	}
++	return l46NRCDecodeFlat(d, payload[pos:], pred, n, c, eb, flat)
++}
++
++func l46NRCDecodeFlat(d ncNumcoreDType, payload, pred []byte, n int, c ncNumcore_nrcCfg, eb int, flat [][ncNumcore_ransM]uint32) ([]byte, error) {
++	w := d.Width()
++	pos := 0
+ 	rl, k := binary.Uvarint(payload[pos:])
+ 	if k <= 0 || rl > uint64(n)*uint64(8*w) {
+ 		return nil, ncNumcoreErrCorrupt
