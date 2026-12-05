@@ -1,0 +1,30 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -110325,6 +110325,27 @@
+ // tensor non-narrowable rather than approximate.
+ func ncNumcoreNarrow(src []byte, to ncNumcoreDType) (dst []byte, ok bool) {
+ 	n := len(src) / 4
++	// A cheap prefix refusal avoids a full destination allocation on
++	// ordinary non-narrowable float windows. Accepted/late cases still
++	// write the full native conversion, including exact NaN payload rules.
++	if n >= 512 {
++		prefix := min(n, 64)
++		if to == ncNumcoreDBF16 {
++			for i := 0; i < prefix; i++ {
++				if binary.LittleEndian.Uint16(src[4*i:]) != 0 {
++					return nil, false
++				}
++			}
++		} else {
++			for i := 0; i < prefix; i++ {
++				b := binary.LittleEndian.Uint32(src[4*i:])
++				h := ncNumcoreF64ToF16(float64(math.Float32frombits(b)))
++				if math.Float32bits(float32(ncNumcoreF16ToF64(h))) != b {
++					return nil, false
++				}
++			}
++		}
++	}
+ 	dst = make([]byte, 2*n)
+ 	for i := 0; i < n; i++ {
+ 		b := binary.LittleEndian.Uint32(src[4*i:])

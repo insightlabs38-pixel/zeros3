@@ -1,0 +1,77 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -109753,29 +109753,46 @@
+ 	w := d.Width()
+ 	n := len(words) / w
+ 	cnt := make([]uint32, 1<<eb)
+-	syms := make([]uint8, n)
+ 	rawN := uint(8*w) - eb
+-	raw := make([]byte, 0, n*int(rawN)/8+8)
+-	var acc uint64
+-	var nacc uint
+-	lowMask := uint32(1)<<sh - 1
+-	for i := 0; i < n; i++ {
+-		v := ncNumcoreLE(words, w, i)
+-		e := (v >> sh) & (1<<eb - 1)
+-		syms[i] = uint8(e)
+-		cnt[e]++
+-		r := v&lowMask | (v>>(sh+eb))<<sh
+-		acc |= uint64(r) << nacc
+-		nacc += rawN
+-		for nacc >= 8 {
++	var raw []byte
++	switch d {
++	case ncNumcoreDBF16:
++		raw = make([]byte, n)
++		for i := range raw {
++			v := binary.LittleEndian.Uint16(words[2*i:])
++			cnt[(v>>7)&255]++
++			raw[i] = byte(v&127 | v>>8&128)
++		}
++	case ncNumcoreDF32:
++		raw = make([]byte, n*3)
++		for i := 0; i < n; i++ {
++			v := binary.LittleEndian.Uint32(words[4*i:])
++			cnt[(v>>23)&255]++
++			j := 3 * i
++			r := raw[j : j+3]
++			r[0], r[1], r[2] = byte(v), byte(v>>8), byte(v>>16&127|v>>24&128)
++		}
++	default:
++		raw = make([]byte, 0, n*int(rawN)/8+8)
++		var acc uint64
++		var nacc uint
++		lowMask := uint32(1)<<sh - 1
++		for i := 0; i < n; i++ {
++			v := ncNumcoreLE(words, w, i)
++			cnt[(v>>sh)&(1<<eb-1)]++
++			r := v&lowMask | (v>>(sh+eb))<<sh
++			acc |= uint64(r) << nacc
++			nacc += rawN
++			for nacc >= 8 {
++				raw = append(raw, byte(acc))
++				acc >>= 8
++				nacc -= 8
++			}
++		}
++		if nacc > 0 {
+ 			raw = append(raw, byte(acc))
+-			acc >>= 8
+-			nacc -= 8
+ 		}
+ 	}
+-	if nacc > 0 {
+-		raw = append(raw, byte(acc))
+-	}
+ 	f := ncNumcore_normFreqs(cnt)
+ 	tab, err := ncNumcore_newTab(f)
+ 	if err != nil {
+@@ -109785,7 +109802,7 @@
+ 	out = binary.AppendUvarint(out, uint64(len(raw)))
+ 	enc := ncNumcore_newRansEnc()
+ 	for i := n - 1; i >= 0; i-- {
+-		s := int(syms[i])
++		s := int((ncNumcoreLE(words, w, i) >> sh) & (1<<eb - 1))
+ 		enc.put(i&1, uint32(tab.freq[s]), uint32(tab.start[s]))
+ 	}
+ 	out = append(out, enc.finish()...)

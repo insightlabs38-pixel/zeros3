@@ -387,6 +387,101 @@ def fpword():
 		if nacc>0 {raw=append(raw,byte(acc))}
 	}""")
 
+def narrow():
+    replace("""	n := len(src) / 4
+	dst = make([]byte, 2*n)
+	for i := 0; i < n; i++ {
+		b := binary.LittleEndian.Uint32(src[4*i:])""","""	n := len(src) / 4
+	// Most ordinary F32 windows fail the exact narrowing test early.
+	// Start on the stack rather than allocate the complete destination.
+	var small [128]byte
+	out:=small[:2*min(n,64)]
+	for i := 0; i < n; i++ {
+		b := binary.LittleEndian.Uint32(src[4*i:])""")
+    replace("""		binary.LittleEndian.PutUint16(dst[2*i:], uint16(h))
+	}
+	return dst, true""","""		if i==64 {
+			out=make([]byte,2*n)
+			copy(out,small[:])
+		}
+		binary.LittleEndian.PutUint16(out[2*i:], uint16(h))
+	}
+	if n<=64 {
+		return bytes.Clone(out),true
+	}
+	return out, true""")
+
+def patchlead():
+    replace("""			p = binary.AppendUvarint(p, uint64(b-last))
+			p = append(p, want[b*by:(b+1)*by]...)""","""			if p==nil {
+				// Reserve a maximum-length count before the first patch,
+				// then prefix from the tail of that reservation.
+				p=make([]byte,binary.MaxVarintLen64,2*binary.MaxVarintLen64+by)
+			}
+			p = binary.AppendUvarint(p, uint64(b-last))
+			p = append(p, want[b*by:(b+1)*by]...)""")
+    replace("""	p = append(binary.AppendUvarint(nil, uint64(n)), p...)
+	if z := ncNumcore_deflateBytes(p); len(z)+4 < len(p) {""","""	var header [binary.MaxVarintLen64]byte
+	k:=binary.PutUvarint(header[:],uint64(n))
+	start:=binary.MaxVarintLen64-k
+	copy(p[start:],header[:k])
+	p=p[start:]
+	if z := ncNumcore_deflateBytes(p); len(z)+4 < len(p) {""")
+
+def rankbound():
+    replace("""	if lowOK {
+		delta:=ncNumcore_fitDelta(t.DT,b,tw)
+		for _, r := range []int{1, 2, 4, 8, 16} {
+			if r >= rows || r >= cols {
+				break
+			}
+			try(ncNumcore_lowRankDelta(delta,cols,r,4,2,1))
+		}
+	}""","""	if lowOK {
+		var delta []float32
+		for _, r := range []int{1, 2, 4, 8, 16} {
+			if r >= rows || r >= cols {
+				break
+			}
+			// A rank-r predictor includes both factor arrays. Even
+			// zero residual bits cannot beat their monotone byte floor.
+			minBytes:= (float64(rows)+float64(cols))*float64(4*r)
+			if minBytes>=best*0.97 {
+				break
+			}
+			if delta==nil {
+				delta=ncNumcore_fitDelta(t.DT,b,tw)
+			}
+			try(ncNumcore_lowRankDelta(delta,cols,r,4,2,1))
+		}
+	}""")
+
+def narrowpre():
+    replace("""	n := len(src) / 4
+	dst = make([]byte, 2*n)
+	for i := 0; i < n; i++ {
+		b := binary.LittleEndian.Uint32(src[4*i:])""","""	n := len(src) / 4
+	// A cheap prefix refusal avoids a full destination allocation on
+	// ordinary non-narrowable float windows. Accepted/late cases still
+	// write the full native conversion, including exact NaN payload rules.
+	if n>=512 {
+		prefix:=min(n,64)
+		if to==ncNumcoreDBF16 {
+			for i:=0;i<prefix;i++ {
+				if binary.LittleEndian.Uint16(src[4*i:])!=0 {return nil,false}
+			}
+		} else {
+			for i:=0;i<prefix;i++ {
+				b:=binary.LittleEndian.Uint32(src[4*i:])
+				h:=ncNumcoreF64ToF16(float64(math.Float32frombits(b)))
+				if math.Float32bits(float32(ncNumcoreF16ToF64(h)))!=b {return nil,false}
+			}
+		}
+	}
+	dst = make([]byte, 2*n)
+	for i := 0; i < n; i++ {
+		b := binary.LittleEndian.Uint32(src[4*i:])""")
+
 for name in sys.argv[3].split(","):
     globals()[name]()
 Path(sys.argv[2]).write_text(s)

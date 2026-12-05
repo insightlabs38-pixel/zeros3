@@ -1,0 +1,59 @@
+=== RUN   TestAuthorityZN7ModelHistory
+    zeros3_authority_test.go:6355: containers=3 cdc=8422490 final=3127389 (0.371x)
+2026/12/05 14:16:43 zeros3: authoritative body of manifest 01a247a3-1dd9-70a6-a4ff-fe33a8549659 unreadable, trying its CDC chunk list: authority: reconstruction does not equal the object: pack: chunk a55d093e4db2c2c813a8c08672059da92587e451daa6b924e6b3d5d8bf3699bc is corrupt (content hash mismatch)
+--- PASS: TestAuthorityZN7ModelHistory (1.49s)
+=== RUN   TestAuthorityZN7BaseRetentionRevertAndFeature
+    zeros3_g1_test.go:32: G1 covered: rep-model-base-survives-retirement
+--- PASS: TestAuthorityZN7BaseRetentionRevertAndFeature (1.82s)
+=== RUN   TestAuthorityZN7LlamaCrossFormatAliases
+=== RUN   TestAuthorityZN7LlamaCrossFormatAliases/llama
+=== RUN   TestAuthorityZN7LlamaCrossFormatAliases/gptneox
+--- PASS: TestAuthorityZN7LlamaCrossFormatAliases (0.12s)
+    --- PASS: TestAuthorityZN7LlamaCrossFormatAliases/llama (0.08s)
+    --- PASS: TestAuthorityZN7LlamaCrossFormatAliases/gptneox (0.03s)
+=== RUN   TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive
+=== RUN   TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive/Q4_K
+=== RUN   TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive/IQ3_S
+=== RUN   TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive/IQ3_S-strict
+=== RUN   TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive/IQ4_XS
+--- PASS: TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive (24.38s)
+    --- PASS: TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive/Q4_K (3.13s)
+    --- PASS: TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive/IQ3_S (12.27s)
+    --- PASS: TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive/IQ3_S-strict (6.01s)
+    --- PASS: TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive/IQ4_XS (2.97s)
+=== RUN   TestDF7CompactNumericSlots
+--- PASS: TestDF7CompactNumericSlots (0.00s)
+=== RUN   TestDF7CompactedNumericRetainsImportanceMatrix
+--- PASS: TestDF7CompactedNumericRetainsImportanceMatrix (1.70s)
+=== RUN   TestRepZ4ModelLabWireFidelity
+=== RUN   TestRepZ4ModelLabWireFidelity/model-hop1
+=== RUN   TestRepZ4ModelLabWireFidelity/model-hop2
+=== RUN   TestRepZ4ModelLabWireFidelity/model-hop3
+--- PASS: TestRepZ4ModelLabWireFidelity (0.01s)
+    --- PASS: TestRepZ4ModelLabWireFidelity/model-hop1 (0.00s)
+    --- PASS: TestRepZ4ModelLabWireFidelity/model-hop2 (0.00s)
+    --- PASS: TestRepZ4ModelLabWireFidelity/model-hop3 (0.00s)
+=== RUN   TestRepZ4ModelStreamingModelLifecycle
+    zeros3_model_port_test.go:131: revision0 tensor hops1
+    zeros3_model_port_test.go:131: revision1 tensor hops2
+    zeros3_model_port_test.go:131: revision2 tensor hops3
+    zeros3_model_port_test.go:131: revision3 tensor hops3
+    zeros3_model_port_test.go:131: revision4 tensor hops3
+--- PASS: TestRepZ4ModelStreamingModelLifecycle (0.30s)
+=== RUN   TestRepZ4ModelGGUFAndUnsupportedModel
+2026/12/05 14:17:11 zeros3: optional representation for manifest 01a247a3-91e3-7b0c-95a8-e0d09be823d1 skipped: ggufz3: unsupported version or tensor type: GGUF version 99
+--- PASS: TestRepZ4ModelGGUFAndUnsupportedModel (0.01s)
+=== RUN   TestModelRangeWorkChargesWindowNotWholeTensor
+--- PASS: TestModelRangeWorkChargesWindowNotWholeTensor (0.13s)
+=== RUN   TestZN7EncoderStoresNonportableWindowsAsBytes
+=== RUN   TestZN7EncoderStoresNonportableWindowsAsBytes/ordinary
+=== RUN   TestZN7EncoderStoresNonportableWindowsAsBytes/nonfinite_values
+=== RUN   TestZN7EncoderStoresNonportableWindowsAsBytes/nonfinite_imatrix
+=== RUN   TestZN7EncoderStoresNonportableWindowsAsBytes/nonfinite_derived_scale
+--- PASS: TestZN7EncoderStoresNonportableWindowsAsBytes (0.00s)
+    --- PASS: TestZN7EncoderStoresNonportableWindowsAsBytes/ordinary (0.00s)
+    --- PASS: TestZN7EncoderStoresNonportableWindowsAsBytes/nonfinite_values (0.00s)
+    --- PASS: TestZN7EncoderStoresNonportableWindowsAsBytes/nonfinite_imatrix (0.00s)
+    --- PASS: TestZN7EncoderStoresNonportableWindowsAsBytes/nonfinite_derived_scale (0.00s)
+PASS
+ok  	zeros3	29.984s

@@ -1,0 +1,17 @@
+receipt	variant	benchmark	n	median_ns	min_ns	max_ns	median_B	median_allocs
+orth-paired.txt	fastfit	BenchmarkMA77Fit/structured/rank/BF16-2	3	17486773.0	16606779.0	17488290.0	2654304.0	161.0
+orth-paired.txt	fastfit	BenchmarkMA77Fit/structured/rank/F32-2	3	16048001.0	15956273.0	16742312.0	4031267.0	161.0
+orth-paired.txt	fastfit	BenchmarkMA77Fit/structured/scale/BF16-2	3	5819207.0	5238012.0	5968527.0	725461.0	15.0
+orth-paired.txt	fastfit	BenchmarkMA77Fit/structured/scale/F32-2	3	6481708.0	5042725.0	7041539.0	1315280.0	15.0
+orth-paired.txt	orthcols	BenchmarkMA77Fit/structured/rank/BF16-2	3	22304856.0	19862635.0	22521554.0	3649648.0	175.0
+orth-paired.txt	orthcols	BenchmarkMA77Fit/structured/rank/F32-2	3	19852113.0	19027963.0	72698677.0	5025929.0	175.0
+orth-paired.txt	orthcols	BenchmarkMA77Fit/structured/scale/BF16-2	3	6316570.0	6214797.0	7988266.0	725465.0	15.0
+orth-paired.txt	orthcols	BenchmarkMA77Fit/structured/scale/F32-2	3	6309134.0	6128828.0	6501431.0	1315286.0	15.0
+orth-paired.txt	stock	BenchmarkMA77Fit/structured/rank/BF16-2	3	19771212.0	19269845.0	21822362.0	3567728.0	172.0
+orth-paired.txt	stock	BenchmarkMA77Fit/structured/rank/F32-2	3	20843550.0	18612489.0	21606578.0	4944022.0	172.0
+orth-paired.txt	stock	BenchmarkMA77Fit/structured/scale/BF16-2	3	6725863.0	6671801.0	6796907.0	725465.0	15.0
+orth-paired.txt	stock	BenchmarkMA77Fit/structured/scale/F32-2	3	5783964.0	5758224.0	5861562.0	1315512.0	15.0
+orth-paired.txt	unroll	BenchmarkMA77Fit/structured/rank/BF16-2	3	19864413.0	19347048.0	28688082.0	3567734.0	172.0
+orth-paired.txt	unroll	BenchmarkMA77Fit/structured/rank/F32-2	3	19723242.0	17494498.0	22110425.0	4944009.0	172.0
+orth-paired.txt	unroll	BenchmarkMA77Fit/structured/scale/BF16-2	3	7121027.0	6278137.0	43466549.0	725466.0	15.0
+orth-paired.txt	unroll	BenchmarkMA77Fit/structured/scale/F32-2	3	6389780.0	6086616.0	10571585.0	1315533.0	15.0

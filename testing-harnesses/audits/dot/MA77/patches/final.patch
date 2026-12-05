@@ -1,0 +1,421 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -108637,11 +108637,21 @@
+ 		try(ncNumcoreFitAffineRobust(t.DT, shape, ncNumcoreGTensor, 0, 4, b, tw))
+ 	}
+ 	if lowOK {
++		var delta []float32
+ 		for _, r := range []int{1, 2, 4, 8, 16} {
+ 			if r >= rows || r >= cols {
+ 				break
+ 			}
+-			try(ncNumcoreLowRankFit(t.DT, shape, r, 4, b, tw, 2, 1))
++			// A rank-r predictor includes both factor arrays. Even
++			// zero residual bits cannot beat their monotone byte floor.
++			minBytes := (float64(rows) + float64(cols)) * float64(4*r)
++			if minBytes >= best*0.97 {
++				break
++			}
++			if delta == nil {
++				delta = ncNumcore_fitDelta(t.DT, b, tw)
++			}
++			try(ncNumcore_lowRankDelta(delta, cols, r, 4, 2, 1))
+ 		}
+ 	}
+ 	if bestP != nil {
+@@ -109440,10 +109450,14 @@
+ // LowRankFit returns a rank-r approximation D ~ U V^T of the float delta (target - base) using
+ // randomized subspace iteration; factors are rounded to prec. rows*cols must fit memory.
+ func ncNumcoreLowRankFit(tdt ncNumcoreDType, shape []int64, r int, prec uint8, base ncNumcoreBase, target []byte, iters int, seed int64) *ncNumcoreParams {
++	cols := int(shape[len(shape)-1])
++	return ncNumcore_lowRankDelta(ncNumcore_fitDelta(tdt, base, target), cols, r, prec, iters, seed)
++}
++
++// Build once when the structured planner tries several independent ranks.
++func ncNumcore_fitDelta(tdt ncNumcoreDType, base ncNumcoreBase, target []byte) []float32 {
+ 	w := tdt.Width()
+ 	n := len(target) / w
+-	cols := int(shape[len(shape)-1])
+-	rows := n / cols
+ 	D := make([]float32, n)
+ 	for i := 0; i < n; i++ {
+ 		b, t := base.at(i), ncNumcoreToF64(tdt, ncNumcoreLE(target, w, i))
+@@ -109453,6 +109467,11 @@
+ 		}
+ 		D[i] = float32(d)
+ 	}
++	return D
++}
++
++func ncNumcore_lowRankDelta(D []float32, cols, r int, prec uint8, iters int, seed int64) *ncNumcoreParams {
++	rows := len(D) / cols
+ 	if r > rows {
+ 		r = rows
+ 	}
+@@ -109526,7 +109545,8 @@
+ 	}
+ 	mulD(om, k, Q)
+ 	ncNumcore_orth(Q, rows, k)
+-	W := make([]float64, cols*k)
++	// Omega is dead. The power and final transpose products clear their destination.
++	W := om
+ 	for it := 0; it < iters; it++ {
+ 		mulDT(Q, k, W)
+ 		ncNumcore_orth(W, cols, k)
+@@ -109534,7 +109554,7 @@
+ 		ncNumcore_orth(Q, rows, k)
+ 	}
+ 	// B = Q^T D  (k x cols) = (D^T Q)^T ; Z = D^T Q (cols x k)
+-	Z := make([]float64, cols*k)
++	Z := W
+ 	mulDT(Q, k, Z)
+ 	// small SVD of B via eigen-decomposition of Z^T Z (k x k): B B^T = Z^T Z
+ 	G := make([]float64, k*k)
+@@ -109689,6 +109709,61 @@
+ 	return cost
+ }
+ 
++type ncNumcore_affChoice struct{ a, c float32 }
++
++// Share sample unpacking but preserve each candidate's native expression,
++// finite fallback and first-on-tie ordering.
++func ncNumcore_affCosts(d ncNumcoreDType, base ncNumcoreBase, target []byte, lo, hi, stride int, cands [4]ncNumcore_affChoice) (scores [4]int) {
++	w := d.Width()
++	mask := ncNumcoreMask(w)
++	var same [4]int
++	for j, c := range cands {
++		same[j] = j
++		for k := 0; k < j; k++ {
++			p := cands[k]
++			if math.Float32bits(c.a) == math.Float32bits(p.a) && math.Float32bits(c.c) == math.Float32bits(p.c) {
++				same[j] = k
++				break
++			}
++		}
++	}
++	for i := lo; i < hi; i += stride {
++		b := base.at(i)
++		tk := ncNumcoreKey(ncNumcoreLE(target, w, i), w)
++		finite := ncNumcoreFinite(b)
++		var fallback uint32
++		var have bool
++		for j, c := range cands {
++			if same[j] != j {
++				continue
++			}
++			var pv uint32
++			ok := false
++			if finite {
++				y := float64(float64(c.a)*b) + float64(c.c)
++				if ncNumcoreFinite(y) {
++					pv = ncNumcoreFromF64(d, y)
++					ok = true
++				}
++			}
++			if !ok {
++				if !have {
++					fallback = ncNumcore_idPred(d, base, i)
++					have = true
++				}
++				pv = fallback
++			}
++			scores[j] += ncNumcoreBitlen(ncNumcoreZigzag((tk-ncNumcoreKey(pv, w))&mask, w))
++		}
++	}
++	for j, k := range same {
++		if j != k {
++			scores[j] = scores[k]
++		}
++	}
++	return scores
++}
++
+ // FitAffineRobust chooses per group among identity, least-squares, scale-only and offset-only
+ // coefficients by the residual bit-length proxy instead of squared error (squared error is
+ // dominated by the few large movers and loses to identity on the typical element).
+@@ -109717,17 +109792,18 @@
+ 		for i := lo; i < hi; i += stride {
+ 			s.add(base.at(i), ncNumcoreToF64(tdt, ncNumcoreLE(target, w, i)))
+ 		}
+-		type cand struct{ a, c float32 }
+ 		a0, c0 := s.solve(0)
+ 		as, _ := s.solve(1)
+ 		_, co := s.solve(2)
+-		cands := []cand{{1, 0}, {ncNumcore_roundCoef(a0, prec), ncNumcore_roundCoef(c0, prec)}, {ncNumcore_roundCoef(as, prec), 0}, {1, ncNumcore_roundCoef(co, prec)}}
+-		best, bc := cands[0], ncNumcore_groupCost(tdt, base, target, lo, hi, stride, 1, 0)
+-		for _, c := range cands[1:] {
+-			if cc := ncNumcore_groupCost(tdt, base, target, lo, hi, stride, c.a, c.c); cc < bc {
+-				best, bc = c, cc
++		cands := [4]ncNumcore_affChoice{{1, 0}, {ncNumcore_roundCoef(a0, prec), ncNumcore_roundCoef(c0, prec)}, {ncNumcore_roundCoef(as, prec), 0}, {1, ncNumcore_roundCoef(co, prec)}}
++		scores := ncNumcore_affCosts(tdt, base, target, lo, hi, stride, cands)
++		pick := 0
++		for j := 1; j < len(scores); j++ {
++			if scores[j] < scores[pick] {
++				pick = j
+ 			}
+ 		}
++		best := cands[pick]
+ 		p.Coef[2*k], p.Coef[2*k+1] = best.a, best.c
+ 	}
+ 	return p
+@@ -109753,31 +109829,48 @@
+ 	w := d.Width()
+ 	n := len(words) / w
+ 	cnt := make([]uint32, 1<<eb)
+-	syms := make([]uint8, n)
+ 	rawN := uint(8*w) - eb
+-	raw := make([]byte, 0, n*int(rawN)/8+8)
+-	var acc uint64
+-	var nacc uint
+-	lowMask := uint32(1)<<sh - 1
+-	for i := 0; i < n; i++ {
+-		v := ncNumcoreLE(words, w, i)
+-		e := (v >> sh) & (1<<eb - 1)
+-		syms[i] = uint8(e)
+-		cnt[e]++
+-		r := v&lowMask | (v>>(sh+eb))<<sh
+-		acc |= uint64(r) << nacc
+-		nacc += rawN
+-		for nacc >= 8 {
++	var raw []byte
++	switch d {
++	case ncNumcoreDBF16:
++		raw = make([]byte, n)
++		for i := range raw {
++			v := binary.LittleEndian.Uint16(words[2*i:])
++			cnt[(v>>7)&255]++
++			raw[i] = byte(v&127 | v>>8&128)
++		}
++	case ncNumcoreDF32:
++		raw = make([]byte, n*3)
++		for i := 0; i < n; i++ {
++			v := binary.LittleEndian.Uint32(words[4*i:])
++			cnt[(v>>23)&255]++
++			j := 3 * i
++			r := raw[j : j+3]
++			r[0], r[1], r[2] = byte(v), byte(v>>8), byte(v>>16&127|v>>24&128)
++		}
++	default:
++		raw = make([]byte, 0, n*int(rawN)/8+8)
++		var acc uint64
++		var nacc uint
++		lowMask := uint32(1)<<sh - 1
++		for i := 0; i < n; i++ {
++			v := ncNumcoreLE(words, w, i)
++			cnt[(v>>sh)&(1<<eb-1)]++
++			r := v&lowMask | (v>>(sh+eb))<<sh
++			acc |= uint64(r) << nacc
++			nacc += rawN
++			for nacc >= 8 {
++				raw = append(raw, byte(acc))
++				acc >>= 8
++				nacc -= 8
++			}
++		}
++		if nacc > 0 {
+ 			raw = append(raw, byte(acc))
+-			acc >>= 8
+-			nacc -= 8
+ 		}
+ 	}
+-	if nacc > 0 {
+-		raw = append(raw, byte(acc))
+-	}
+ 	f := ncNumcore_normFreqs(cnt)
+-	tab, err := ncNumcore_newTab(f)
++	tab, err := ncNumcore_newEncodeTab(f)
+ 	if err != nil {
+ 		return nil, false
+ 	}
+@@ -109785,7 +109878,7 @@
+ 	out = binary.AppendUvarint(out, uint64(len(raw)))
+ 	enc := ncNumcore_newRansEnc()
+ 	for i := n - 1; i >= 0; i-- {
+-		s := int(syms[i])
++		s := int((ncNumcoreLE(words, w, i) >> sh) & (1<<eb - 1))
+ 		enc.put(i&1, uint32(tab.freq[s]), uint32(tab.start[s]))
+ 	}
+ 	out = append(out, enc.finish()...)
+@@ -109965,14 +110058,69 @@
+ 	return bitsTotal/8 + float64(tab)
+ }
+ 
++// Count each residual length once. The per-context tables also synthesize the
++// one-context tables by integer summation; entropy accumulation keeps native order.
++func ncNumcore_nrcEstimates(w int, resid []byte, er []uint8, n int) [4]float64 {
++	const syms = ncNumcoreNRCSyms
++	var counts [2][4][syms]int
++	var totals [4]int
++	raw := 0
++	for i := 0; i < n; i++ {
++		lenBits := ncNumcoreBitlen(ncNumcoreLE(resid, w, i))
++		x := int(er[i]) >> 4
++		counts[0][x][lenBits+int(er[i])]++
++		counts[1][x][lenBits]++
++		totals[x]++
++		raw += max(0, lenBits-1)
++	}
++	var e [4]float64
++	// Same operands and summation order. Only repeated short bin counts
++	// share Log2 results, independently per context and total.
++	var cached [5][64]float64
++	logp := func(row, v, tot int) float64 {
++		if v >= len(cached[row]) {
++			return math.Log2(float64(v) / float64(tot))
++		}
++		p := cached[row][v]
++		if p == 0 {
++			p = math.Log2(float64(v) / float64(tot))
++			cached[row][v] = p
++		}
++		return p
++	}
++	for kind := 0; kind < 2; kind++ {
++		b0, b4 := float64(raw), float64(raw)
++		t0, t4 := 0, 0
++		for j := 0; j < syms; j++ {
++			v := counts[kind][0][j] + counts[kind][1][j] + counts[kind][2][j] + counts[kind][3][j]
++			if v > 0 {
++				b0 -= float64(v) * logp(4, v, n)
++				t0 += 3
++			}
++		}
++		for x, tot := range totals {
++			for _, v := range counts[kind][x] {
++				if v > 0 {
++					b4 -= float64(v) * logp(x, v, tot)
++					t4 += 3
++				}
++			}
++		}
++		e[kind] = b0/8 + float64(t0)
++		e[kind+2] = b4/8 + float64(t4)
++	}
++	return e
++}
++
+ // NRCEncode codes residual words against prediction exponents with the best configuration.
+ func ncNumcoreNRCEncode(d ncNumcoreDType, resid, pred []byte) []byte {
+ 	w := d.Width()
+ 	n := len(resid) / w
+ 	er, eb := ncNumcoreExps(d, pred)
+ 	best, bestE := ncNumcore_nrcCfg{true, 1}, math.Inf(1)
+-	for _, c := range []ncNumcore_nrcCfg{{true, 1}, {false, 1}, {true, 4}, {false, 4}} {
+-		if e := ncNumcore_nrcEstimate(c, w, resid, er, n); e < bestE {
++	est := ncNumcore_nrcEstimates(w, resid, er, n)
++	for i, c := range []ncNumcore_nrcCfg{{true, 1}, {false, 1}, {true, 4}, {false, 4}} {
++		if e := est[i]; e < bestE {
+ 			best, bestE = c, e
+ 		}
+ 	}
+@@ -109986,14 +110134,12 @@
+ 	}
+ 	var rawBits int
+ 	syms := make([]uint8, n)
+-	ctxAt := make([]uint8, n)
+ 	for i := 0; i < n; i++ {
+ 		r := ncNumcoreLE(resid, w, i)
+ 		s := ncNumcoreBitlen(r)
+ 		sy := ncNumcore_nrcSym(c, s, er[i])
+ 		syms[i] = uint8(sy)
+ 		x := ncNumcore_nrcCtx(c, er[i])
+-		ctxAt[i] = uint8(x)
+ 		cnt[x][sy]++
+ 		if s > 1 {
+ 			rawBits += s - 1
+@@ -110004,7 +110150,7 @@
+ 	for i := range cnt {
+ 		f := ncNumcore_normFreqs(cnt[i])
+ 		hdr = ncNumcore_appendFreqs(hdr, f)
+-		tabs[i], _ = ncNumcore_newTab(f)
++		tabs[i], _ = ncNumcore_newEncodeTab(f)
+ 	}
+ 	raw := make([]byte, 0, (rawBits+7)/8)
+ 	var acc uint64
+@@ -110027,7 +110173,7 @@
+ 	}
+ 	enc := ncNumcore_newRansEnc()
+ 	for i := n - 1; i >= 0; i-- {
+-		t := tabs[ctxAt[i]]
++		t := tabs[ncNumcore_nrcCtx(c, er[i])]
+ 		sy := int(syms[i])
+ 		enc.put(i&1, uint32(t.freq[sy]), uint32(t.start[sy]))
+ 	}
+@@ -110325,6 +110471,27 @@
+ // tensor non-narrowable rather than approximate.
+ func ncNumcoreNarrow(src []byte, to ncNumcoreDType) (dst []byte, ok bool) {
+ 	n := len(src) / 4
++	// A cheap prefix refusal avoids a full destination allocation on
++	// ordinary non-narrowable float windows. Accepted/late cases still
++	// write the full native conversion, including exact NaN payload rules.
++	if n >= 512 {
++		prefix := min(n, 64)
++		if to == ncNumcoreDBF16 {
++			for i := 0; i < prefix; i++ {
++				if binary.LittleEndian.Uint16(src[4*i:]) != 0 {
++					return nil, false
++				}
++			}
++		} else {
++			for i := 0; i < prefix; i++ {
++				b := binary.LittleEndian.Uint32(src[4*i:])
++				h := ncNumcoreF64ToF16(float64(math.Float32frombits(b)))
++				if math.Float32bits(float32(ncNumcoreF16ToF64(h))) != b {
++					return nil, false
++				}
++			}
++		}
++	}
+ 	dst = make([]byte, 2*n)
+ 	for i := 0; i < n; i++ {
+ 		b := binary.LittleEndian.Uint32(src[4*i:])
+@@ -110806,6 +110973,11 @@
+ 	last := 0
+ 	for b := 0; b*by < len(want); b++ {
+ 		if !bytes.Equal(want[b*by:(b+1)*by], got[b*by:(b+1)*by]) {
++			if p == nil {
++				// Reserve a maximum-length count before the first patch,
++				// then prefix from the tail of that reservation.
++				p = make([]byte, binary.MaxVarintLen64, 2*binary.MaxVarintLen64+by)
++			}
+ 			p = binary.AppendUvarint(p, uint64(b-last))
+ 			p = append(p, want[b*by:(b+1)*by]...)
+ 			last = b
+@@ -110815,7 +110987,11 @@
+ 	if n == 0 {
+ 		return nil, ncNumcoreCStore, 0
+ 	}
+-	p = append(binary.AppendUvarint(nil, uint64(n)), p...)
++	var header [binary.MaxVarintLen64]byte
++	k := binary.PutUvarint(header[:], uint64(n))
++	start := binary.MaxVarintLen64 - k
++	copy(p[start:], header[:k])
++	p = p[start:]
+ 	if z := ncNumcore_deflateBytes(p); len(z)+4 < len(p) {
+ 		return append(binary.AppendUvarint(nil, uint64(len(p))), z...), ncNumcoreCFlate, n
+ 	}
+@@ -110972,6 +111148,24 @@
+ 	return t, nil
+ }
+ 
++// The encoder needs only frequencies and interval starts, not a decoded-slot table.
++func ncNumcore_newEncodeTab(freq []uint16) (*ncNumcore_ransTab, error) {
++	t := &ncNumcore_ransTab{freq: freq, start: make([]uint16, len(freq)+1)}
++	n := 0
++	for i, f := range freq {
++		t.start[i] = uint16(n)
++		n += int(f)
++		if n > ncNumcore_ransM {
++			return nil, ncNumcoreErrCorrupt
++		}
++	}
++	if n != 0 && n != ncNumcore_ransM {
++		return nil, ncNumcoreErrCorrupt
++	}
++	t.start[len(freq)] = uint16(n)
++	return t, nil
++}
++
+ func ncNumcore_appendFreqs(b []byte, f []uint16) []byte {
+ 	nz := 0
+ 	for _, v := range f {

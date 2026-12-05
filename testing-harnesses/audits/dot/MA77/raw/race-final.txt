@@ -1,0 +1,472 @@
+=== RUN   TestMA77DirectScores
+--- PASS: TestMA77DirectScores (2.89s)
+=== RUN   TestMA77SparseProbeParity
+probe m=40 n=49 case=rank chunk_el=128 low=false affine=false full_bytes=11760 probe_bytes=11760 calls=32
+probe m=40 n=49 case=rank chunk_el=1024 low=false affine=false full_bytes=11760 probe_bytes=11760 calls=4
+probe m=40 n=49 case=rank chunk_el=4096 low=false affine=false full_bytes=11760 probe_bytes=11760 calls=2
+probe m=40 n=49 case=scale chunk_el=128 low=false affine=true full_bytes=11760 probe_bytes=11760 calls=32
+probe m=40 n=49 case=scale chunk_el=1024 low=false affine=true full_bytes=11760 probe_bytes=11760 calls=4
+probe m=40 n=49 case=scale chunk_el=4096 low=false affine=true full_bytes=11760 probe_bytes=11760 calls=2
+probe m=40 n=49 case=noise chunk_el=128 low=false affine=false full_bytes=11760 probe_bytes=11760 calls=32
+probe m=40 n=49 case=noise chunk_el=1024 low=false affine=false full_bytes=11760 probe_bytes=11760 calls=4
+probe m=40 n=49 case=noise chunk_el=4096 low=false affine=false full_bytes=11760 probe_bytes=11760 calls=2
+probe m=128 n=256 case=rank chunk_el=128 low=true affine=false full_bytes=196608 probe_bytes=196608 calls=512
+probe m=128 n=256 case=rank chunk_el=1024 low=true affine=false full_bytes=196608 probe_bytes=196608 calls=64
+probe m=128 n=256 case=rank chunk_el=4096 low=true affine=false full_bytes=196608 probe_bytes=196608 calls=16
+probe m=128 n=256 case=scale chunk_el=128 low=false affine=true full_bytes=196608 probe_bytes=196608 calls=512
+probe m=128 n=256 case=scale chunk_el=1024 low=false affine=true full_bytes=196608 probe_bytes=196608 calls=64
+probe m=128 n=256 case=scale chunk_el=4096 low=false affine=true full_bytes=196608 probe_bytes=196608 calls=16
+probe m=128 n=256 case=noise chunk_el=128 low=false affine=false full_bytes=196608 probe_bytes=196608 calls=512
+probe m=128 n=256 case=noise chunk_el=1024 low=false affine=false full_bytes=196608 probe_bytes=196608 calls=64
+probe m=128 n=256 case=noise chunk_el=4096 low=false affine=false full_bytes=196608 probe_bytes=196608 calls=16
+probe m=511 n=257 case=rank chunk_el=128 low=true affine=false full_bytes=787962 probe_bytes=430074 calls=1120
+probe m=511 n=257 case=rank chunk_el=1024 low=true affine=false full_bytes=787962 probe_bytes=787962 calls=258
+probe m=511 n=257 case=rank chunk_el=4096 low=true affine=false full_bytes=787962 probe_bytes=787962 calls=66
+probe m=511 n=257 case=scale chunk_el=128 low=false affine=true full_bytes=787962 probe_bytes=430074 calls=1120
+probe m=511 n=257 case=scale chunk_el=1024 low=false affine=true full_bytes=787962 probe_bytes=787962 calls=258
+probe m=511 n=257 case=scale chunk_el=4096 low=false affine=true full_bytes=787962 probe_bytes=787962 calls=66
+probe m=511 n=257 case=noise chunk_el=128 low=false affine=false full_bytes=787962 probe_bytes=430074 calls=1120
+probe m=511 n=257 case=noise chunk_el=1024 low=false affine=false full_bytes=787962 probe_bytes=787962 calls=258
+probe m=511 n=257 case=noise chunk_el=4096 low=false affine=false full_bytes=787962 probe_bytes=787962 calls=66
+probe m=512 n=2048 case=rank chunk_el=128 low=true affine=false full_bytes=6291456 probe_bytes=946176 calls=2464
+probe m=512 n=2048 case=rank chunk_el=1024 low=true affine=false full_bytes=6291456 probe_bytes=3440640 calls=1120
+probe m=512 n=2048 case=rank chunk_el=4096 low=true affine=false full_bytes=6291456 probe_bytes=6291456 calls=512
+probe m=512 n=2048 case=scale chunk_el=128 low=false affine=true full_bytes=6291456 probe_bytes=946176 calls=2464
+probe m=512 n=2048 case=scale chunk_el=1024 low=false affine=true full_bytes=6291456 probe_bytes=3440640 calls=1120
+probe m=512 n=2048 case=scale chunk_el=4096 low=false affine=true full_bytes=6291456 probe_bytes=6291456 calls=512
+probe m=512 n=2048 case=noise chunk_el=128 low=false affine=false full_bytes=6291456 probe_bytes=946176 calls=2464
+probe m=512 n=2048 case=noise chunk_el=1024 low=false affine=false full_bytes=6291456 probe_bytes=3440640 calls=1120
+probe m=512 n=2048 case=noise chunk_el=4096 low=false affine=false full_bytes=6291456 probe_bytes=6291456 calls=512
+probe m=1024 n=2048 case=rank chunk_el=128 low=true affine=false full_bytes=12582912 probe_bytes=963840 calls=2510
+probe m=1024 n=2048 case=rank chunk_el=1024 low=true affine=false full_bytes=12582912 probe_bytes=3581952 calls=1166
+probe m=1024 n=2048 case=rank chunk_el=4096 low=true affine=false full_bytes=12582912 probe_bytes=12582912 calls=1024
+probe m=1024 n=2048 case=scale chunk_el=128 low=false affine=true full_bytes=12582912 probe_bytes=963840 calls=2510
+probe m=1024 n=2048 case=scale chunk_el=1024 low=false affine=true full_bytes=12582912 probe_bytes=3581952 calls=1166
+probe m=1024 n=2048 case=scale chunk_el=4096 low=false affine=true full_bytes=12582912 probe_bytes=12582912 calls=1024
+probe m=1024 n=2048 case=noise chunk_el=128 low=false affine=false full_bytes=12582912 probe_bytes=963840 calls=2510
+probe m=1024 n=2048 case=noise chunk_el=1024 low=false affine=false full_bytes=12582912 probe_bytes=3581952 calls=1166
+probe m=1024 n=2048 case=noise chunk_el=4096 low=false affine=false full_bytes=12582912 probe_bytes=12582912 calls=1024
+--- PASS: TestMA77SparseProbeParity (4.99s)
+=== RUN   TestMA77SparseAuthentic
+probe-authentic p2=>p3 shape=1024x128 low=false affine=false full_bytes=524288 probe_bytes=273920 calls=1070
+probe-authentic p2=>p3 shape=1024x128 low=false affine=false full_bytes=524288 probe_bytes=524288 calls=256
+probe-authentic p2=>p3 shape=1024x128 low=false affine=false full_bytes=524288 probe_bytes=524288 calls=64
+probe-authentic smb=>smi shape=227x576 low=false affine=false full_bytes=523008 probe_bytes=325376 calls=1272
+probe-authentic smb=>smi shape=227x576 low=false affine=false full_bytes=523008 probe_bytes=523008 calls=256
+probe-authentic smb=>smi shape=227x576 low=false affine=false full_bytes=523008 probe_bytes=523008 calls=64
+--- PASS: TestMA77SparseAuthentic (0.28s)
+=== RUN   TestMA77NativeFits
+ma77-exact affine dtype=F16 style=affine gran=0 prec=2 bytes=12 hash=172bef684639d0e81fb9eeab9a95bb1195f4edd0cec6265f82d35b1444498d11
+ma77-exact affine dtype=F16 style=affine gran=0 prec=4 bytes=16 hash=b8cfef4f01aad45a887de275a86d21de0ab1ae5dbabd71559973f76c2590b488
+ma77-exact affine dtype=F16 style=affine gran=2 prec=2 bytes=301 hash=1d0e5d73a47080c8b681827761fcec4580b7174f4cf313017ea49976032ae9e2
+ma77-exact affine dtype=F16 style=affine gran=2 prec=4 bytes=593 hash=065fc251837c6909d583bc3ee8588cf101c2bb57a737626d720440ceca0f9120
+ma77-exact affine dtype=F16 style=affine gran=1 prec=2 bytes=1205 hash=2bbf34176abdba60ef92454ab144f8afa3410efa2cc1a9923c50461adefa7129
+ma77-exact affine dtype=F16 style=affine gran=1 prec=4 bytes=2401 hash=d677af52398be085ab0f80c04ddccc8e9da7926c443a10921ce1b6e611d5ec99
+ma77-exact affine dtype=F16 style=scale gran=0 prec=2 bytes=12 hash=9fe775e916e3c74e46942768211362b8d186edaf170cc7b5f75cb81a49695e05
+ma77-exact affine dtype=F16 style=scale gran=0 prec=4 bytes=16 hash=35fc391df5e31344f045d369525c377348f1366b861845dced07bf34cae7fe18
+ma77-exact affine dtype=F16 style=scale gran=2 prec=2 bytes=301 hash=9bd1ee3e3910af47b3a8be88b533268932d06bcecea20184b37cf5b6df4b79cc
+ma77-exact affine dtype=F16 style=scale gran=2 prec=4 bytes=593 hash=91cbc811d569d6b00964e3b6ed8aa8ccb19baceb25fd766fe9c5df1d70d9b2c7
+ma77-exact affine dtype=F16 style=scale gran=1 prec=2 bytes=1205 hash=be455698db016415fd7f3729170fd956a1b39d8075f2289c0972bd7addfa944b
+ma77-exact affine dtype=F16 style=scale gran=1 prec=4 bytes=2401 hash=4d73dfc41621e6d05d8ec39c6b290a3d1e3746b117b04118dc2057bcb1d941f1
+ma77-exact lowrank dtype=F16 style=scale rank=1 bytes=857 hash=8f8457dcdd2c5ca8b6d66479952506c0009ce86536995b56a7cf693874dbce8c
+ma77-exact lowrank dtype=F16 style=scale rank=5 bytes=4249 hash=551c6f42db99abbdb5fc57d119031b6a04f6f90c94661d785dd1ae7bc5258f96
+ma77-exact lowrank dtype=F16 style=scale rank=16 bytes=13577 hash=081a9172037731318e47c6ebf93ac79d101889d106ac0a10a289e7535a98d43b
+ma77-exact affine dtype=F16 style=rank gran=0 prec=2 bytes=12 hash=e45225f2a42ffc6c416182a94c86c457c931f4ce2dce9bbe808d978d785f1a2d
+ma77-exact affine dtype=F16 style=rank gran=0 prec=4 bytes=16 hash=61fc5c6031cce985a4875573d6cd9fd7be5579999fbd71ab7607098d0a4b1a00
+ma77-exact affine dtype=F16 style=rank gran=2 prec=2 bytes=301 hash=e30aff7c6350a862f6b3151bfac3c95a09b70dea0ed542dff03df03d5820492c
+ma77-exact affine dtype=F16 style=rank gran=2 prec=4 bytes=593 hash=3bfc7ae8d1406b5f6520dd3c0f0f49733fe63909fa2fb988620eea70b64c841b
+ma77-exact affine dtype=F16 style=rank gran=1 prec=2 bytes=1205 hash=10955ff7618b0bd74bd34755df761a3bfa9fb7d1e0429b71b814f97fda585a93
+ma77-exact affine dtype=F16 style=rank gran=1 prec=4 bytes=2401 hash=3061caaf14603ea7e96655013cd0e8b476bd996a55af5c0e6a70ac0c95b53d16
+ma77-exact lowrank dtype=F16 style=rank rank=1 bytes=857 hash=70e230bad435667f6b8ca7e4ac259bdd08ee561c279c6baa0c4c46f157b37a26
+ma77-exact lowrank dtype=F16 style=rank rank=5 bytes=4249 hash=5cf904c941e844365ab7b9d459a95a5e831f262fc1bcefcd19ed10f3c30a405c
+ma77-exact lowrank dtype=F16 style=rank rank=16 bytes=13577 hash=6a24ab5aac2ad5928cbf5ef6cff9e052a1571f0d5806eefd008a70c6017f3924
+ma77-exact affine dtype=F16 style=sparse gran=0 prec=2 bytes=12 hash=e45225f2a42ffc6c416182a94c86c457c931f4ce2dce9bbe808d978d785f1a2d
+ma77-exact affine dtype=F16 style=sparse gran=0 prec=4 bytes=16 hash=61fc5c6031cce985a4875573d6cd9fd7be5579999fbd71ab7607098d0a4b1a00
+ma77-exact affine dtype=F16 style=sparse gran=2 prec=2 bytes=301 hash=e30aff7c6350a862f6b3151bfac3c95a09b70dea0ed542dff03df03d5820492c
+ma77-exact affine dtype=F16 style=sparse gran=2 prec=4 bytes=593 hash=ba6265fb911656878137d9c9f45c4453d112854a903b0e9233a78236ecde5053
+ma77-exact affine dtype=F16 style=sparse gran=1 prec=2 bytes=1205 hash=bd68c03357f4721383ae48c154727826845c656246ef92ece0adf522f7224d05
+ma77-exact affine dtype=F16 style=sparse gran=1 prec=4 bytes=2401 hash=6dc25281a6b6e6bfa4fd2c783fc859c398c40ca20fe5dec505dee9c77acfff73
+ma77-exact lowrank dtype=F16 style=sparse rank=1 bytes=857 hash=8350cebe859a51bae22418a74a963603a53ced36fed4607392df163fbfe551a7
+ma77-exact lowrank dtype=F16 style=sparse rank=5 bytes=4249 hash=c2047211086a7db320a1ced67fa3f312b6d6d40006b24912718751c91371b0c4
+ma77-exact lowrank dtype=F16 style=sparse rank=16 bytes=13577 hash=50010a1941c07a6e3dcb8d9960435d139250b8f9ddcf3ffc3a6a66229d5efab3
+ma77-exact affine dtype=F16 style=edges gran=0 prec=2 bytes=12 hash=e45225f2a42ffc6c416182a94c86c457c931f4ce2dce9bbe808d978d785f1a2d
+ma77-exact affine dtype=F16 style=edges gran=0 prec=4 bytes=16 hash=61fc5c6031cce985a4875573d6cd9fd7be5579999fbd71ab7607098d0a4b1a00
+ma77-exact affine dtype=F16 style=edges gran=2 prec=2 bytes=301 hash=d9188cf538513a3b164bba015f3aa2161a391f78ad0479c9d2d06a72ad366cc7
+ma77-exact affine dtype=F16 style=edges gran=2 prec=4 bytes=593 hash=7e961df6e7b7419b28973c5caa6a482228870915fffbb75a5fc339a42532ff2b
+ma77-exact affine dtype=F16 style=edges gran=1 prec=2 bytes=1205 hash=89c8f4b1835524fd847577ccf337636c861523308a13879dd1dd33384f6ae622
+ma77-exact affine dtype=F16 style=edges gran=1 prec=4 bytes=2401 hash=1a666520f6eecc4eab6a731ba2e9dc41f3d61884f5d7a372b5238dc71da0b921
+ma77-exact affine dtype=F16 style=identical gran=0 prec=2 bytes=12 hash=e45225f2a42ffc6c416182a94c86c457c931f4ce2dce9bbe808d978d785f1a2d
+ma77-exact affine dtype=F16 style=identical gran=0 prec=4 bytes=16 hash=61fc5c6031cce985a4875573d6cd9fd7be5579999fbd71ab7607098d0a4b1a00
+ma77-exact affine dtype=F16 style=identical gran=2 prec=2 bytes=301 hash=e30aff7c6350a862f6b3151bfac3c95a09b70dea0ed542dff03df03d5820492c
+ma77-exact affine dtype=F16 style=identical gran=2 prec=4 bytes=593 hash=ba6265fb911656878137d9c9f45c4453d112854a903b0e9233a78236ecde5053
+ma77-exact affine dtype=F16 style=identical gran=1 prec=2 bytes=1205 hash=bd68c03357f4721383ae48c154727826845c656246ef92ece0adf522f7224d05
+ma77-exact affine dtype=F16 style=identical gran=1 prec=4 bytes=2401 hash=6dc25281a6b6e6bfa4fd2c783fc859c398c40ca20fe5dec505dee9c77acfff73
+ma77-exact lowrank dtype=F16 style=identical rank=1 bytes=857 hash=bba9dae3802bdb730d129e71b69b3274cc8014c69d3c825a79af2533df6fdb4d
+ma77-exact lowrank dtype=F16 style=identical rank=5 bytes=4249 hash=3a2e0270a7ec6478c0735d9c7c78f71e2e9e478d354b4504b673d6d8ffffb7c3
+ma77-exact lowrank dtype=F16 style=identical rank=16 bytes=13577 hash=f3e0ca28237480b6bb17a014583d16cf116ccee88c732d22f82301873930eadc
+ma77-exact affine dtype=BF16 style=affine gran=0 prec=2 bytes=12 hash=4c465fa24f32129f528f2e76232b120aeb3b54f4fb4bfcc464c850392f1fc3e1
+ma77-exact affine dtype=BF16 style=affine gran=0 prec=4 bytes=16 hash=456326c8181673ce39ed1555930872af9e59dbcba3d950f49991fa719396c71e
+ma77-exact affine dtype=BF16 style=affine gran=2 prec=2 bytes=301 hash=90f09eb3be70a6c2ed0ba9941449d5fbce7f8e60dbdc695de038d95f14352238
+ma77-exact affine dtype=BF16 style=affine gran=2 prec=4 bytes=593 hash=d7114cbd92f2f558297a961ddc8853d807a038c66775dc19f7eb92031ef365b4
+ma77-exact affine dtype=BF16 style=affine gran=1 prec=2 bytes=1205 hash=2a00e3f0dd7e76da88a5dd82c72e3fc5e58848d06659167580d62ce242979bbd
+ma77-exact affine dtype=BF16 style=affine gran=1 prec=4 bytes=2401 hash=9215e04f126e8f4540ae4e256836e7b18fb7e59242eb2506793e9f21507a690f
+ma77-exact affine dtype=BF16 style=scale gran=0 prec=2 bytes=12 hash=9fe775e916e3c74e46942768211362b8d186edaf170cc7b5f75cb81a49695e05
+ma77-exact affine dtype=BF16 style=scale gran=0 prec=4 bytes=16 hash=60f58203a3be710ca04420ea3da02aa80e14c172d3e9b9dbf901fa0132070f39
+ma77-exact affine dtype=BF16 style=scale gran=2 prec=2 bytes=301 hash=9bd1ee3e3910af47b3a8be88b533268932d06bcecea20184b37cf5b6df4b79cc
+ma77-exact affine dtype=BF16 style=scale gran=2 prec=4 bytes=593 hash=9502b8c49c358e6878fb9e5458b1c829f39be42ed6e83309719474e2e4444107
+ma77-exact affine dtype=BF16 style=scale gran=1 prec=2 bytes=1205 hash=1f36fd41345be30552da2f0372922fc6ec27f97d69e6cf173102968b01835150
+ma77-exact affine dtype=BF16 style=scale gran=1 prec=4 bytes=2401 hash=e9ea07eb9e8867dfc6aa18a1fbf419a12612751e944b78f03ff7416a4c130a5e
+ma77-exact lowrank dtype=BF16 style=scale rank=1 bytes=857 hash=d87d4b7149c856875afca540ae26f3c1cde1773b3eeba10a68af16664048c31f
+ma77-exact lowrank dtype=BF16 style=scale rank=5 bytes=4249 hash=8a1c32a2f148cef6e35bcab3314f08bcec7084bae2010656794c2517a5ddc98b
+ma77-exact lowrank dtype=BF16 style=scale rank=16 bytes=13577 hash=39b2363a6270364924ec41381f12d4bf8ac0ba5b9dec3aeafb62fa73fe0084f4
+ma77-exact affine dtype=BF16 style=rank gran=0 prec=2 bytes=12 hash=e45225f2a42ffc6c416182a94c86c457c931f4ce2dce9bbe808d978d785f1a2d
+ma77-exact affine dtype=BF16 style=rank gran=0 prec=4 bytes=16 hash=61fc5c6031cce985a4875573d6cd9fd7be5579999fbd71ab7607098d0a4b1a00
+ma77-exact affine dtype=BF16 style=rank gran=2 prec=2 bytes=301 hash=0a06177fca1c3536e72831bae65ab6a937bd2ccbea0d88c884c276ea77cca453
+ma77-exact affine dtype=BF16 style=rank gran=2 prec=4 bytes=593 hash=5ed7b04b48be107c2df772d072871bb08a06d3e52ea546cb2f574431b01ae648
+ma77-exact affine dtype=BF16 style=rank gran=1 prec=2 bytes=1205 hash=bddcb508c1a0649777bd4539976ae098afd44e503d3cf0830439cbeb26742409
+ma77-exact affine dtype=BF16 style=rank gran=1 prec=4 bytes=2401 hash=6debfb7e9cb1afe7597a81a95a0e4dea895d8579f719c8bc6d68117832832f0f
+ma77-exact lowrank dtype=BF16 style=rank rank=1 bytes=857 hash=2a4988baebeae08b62813da26afb6c6046c8ddfe00c03408c9e39a8c4b19f561
+ma77-exact lowrank dtype=BF16 style=rank rank=5 bytes=4249 hash=a7d332eb02c3df27f279c7ce0a1fb58e0051f4484fbf9d387b751e6c1c4677f8
+ma77-exact lowrank dtype=BF16 style=rank rank=16 bytes=13577 hash=5ca78e225f43852edd2d2cb744a9c55123ab710d20ba7022e46cf78c7ef1476a
+ma77-exact affine dtype=BF16 style=sparse gran=0 prec=2 bytes=12 hash=e45225f2a42ffc6c416182a94c86c457c931f4ce2dce9bbe808d978d785f1a2d
+ma77-exact affine dtype=BF16 style=sparse gran=0 prec=4 bytes=16 hash=61fc5c6031cce985a4875573d6cd9fd7be5579999fbd71ab7607098d0a4b1a00
+ma77-exact affine dtype=BF16 style=sparse gran=2 prec=2 bytes=301 hash=e30aff7c6350a862f6b3151bfac3c95a09b70dea0ed542dff03df03d5820492c
+ma77-exact affine dtype=BF16 style=sparse gran=2 prec=4 bytes=593 hash=ba6265fb911656878137d9c9f45c4453d112854a903b0e9233a78236ecde5053
+ma77-exact affine dtype=BF16 style=sparse gran=1 prec=2 bytes=1205 hash=bd68c03357f4721383ae48c154727826845c656246ef92ece0adf522f7224d05
+ma77-exact affine dtype=BF16 style=sparse gran=1 prec=4 bytes=2401 hash=6dc25281a6b6e6bfa4fd2c783fc859c398c40ca20fe5dec505dee9c77acfff73
+ma77-exact lowrank dtype=BF16 style=sparse rank=1 bytes=857 hash=664472c413db09cfc3f385a4c0709807555afb40b6418058e5fb9398bbceded8
+ma77-exact lowrank dtype=BF16 style=sparse rank=5 bytes=4249 hash=ebf1777d29c22a5376479f641d02cd7d7aeda26ef410950a9ce0071b14fb028a
+ma77-exact lowrank dtype=BF16 style=sparse rank=16 bytes=13577 hash=f3b6ccdcdbfe0d27b45d83b9705f82ceb6b4264a4fc06e2c18f3f9762d14ddd0
+ma77-exact affine dtype=BF16 style=edges gran=0 prec=2 bytes=12 hash=e45225f2a42ffc6c416182a94c86c457c931f4ce2dce9bbe808d978d785f1a2d
+ma77-exact affine dtype=BF16 style=edges gran=0 prec=4 bytes=16 hash=61fc5c6031cce985a4875573d6cd9fd7be5579999fbd71ab7607098d0a4b1a00
+ma77-exact affine dtype=BF16 style=edges gran=2 prec=2 bytes=301 hash=4dbbe002f907063f03e38f7630679368d233a9c444d08ec999f9ba88db8ce28c
+ma77-exact affine dtype=BF16 style=edges gran=2 prec=4 bytes=593 hash=495f29d39e90adee775696411e92b5c165e67c16e8b1a613014a80b090de612b
+ma77-exact affine dtype=BF16 style=edges gran=1 prec=2 bytes=1205 hash=d2d9025fcd69e0a3e922b80cddc5ec0ddeade882f67ce93b3652aba550ca81b8
+ma77-exact affine dtype=BF16 style=edges gran=1 prec=4 bytes=2401 hash=5d307912bb9d28dac13001dcd1935b0e7de27c31b9b8a4bca4fede7598eaaca3
+ma77-exact affine dtype=BF16 style=identical gran=0 prec=2 bytes=12 hash=e45225f2a42ffc6c416182a94c86c457c931f4ce2dce9bbe808d978d785f1a2d
+ma77-exact affine dtype=BF16 style=identical gran=0 prec=4 bytes=16 hash=61fc5c6031cce985a4875573d6cd9fd7be5579999fbd71ab7607098d0a4b1a00
+ma77-exact affine dtype=BF16 style=identical gran=2 prec=2 bytes=301 hash=e30aff7c6350a862f6b3151bfac3c95a09b70dea0ed542dff03df03d5820492c
+ma77-exact affine dtype=BF16 style=identical gran=2 prec=4 bytes=593 hash=ba6265fb911656878137d9c9f45c4453d112854a903b0e9233a78236ecde5053
+ma77-exact affine dtype=BF16 style=identical gran=1 prec=2 bytes=1205 hash=bd68c03357f4721383ae48c154727826845c656246ef92ece0adf522f7224d05
+ma77-exact affine dtype=BF16 style=identical gran=1 prec=4 bytes=2401 hash=6dc25281a6b6e6bfa4fd2c783fc859c398c40ca20fe5dec505dee9c77acfff73
+ma77-exact lowrank dtype=BF16 style=identical rank=1 bytes=857 hash=bba9dae3802bdb730d129e71b69b3274cc8014c69d3c825a79af2533df6fdb4d
+ma77-exact lowrank dtype=BF16 style=identical rank=5 bytes=4249 hash=3a2e0270a7ec6478c0735d9c7c78f71e2e9e478d354b4504b673d6d8ffffb7c3
+ma77-exact lowrank dtype=BF16 style=identical rank=16 bytes=13577 hash=f3e0ca28237480b6bb17a014583d16cf116ccee88c732d22f82301873930eadc
+ma77-exact affine dtype=F32 style=affine gran=0 prec=2 bytes=12 hash=172bef684639d0e81fb9eeab9a95bb1195f4edd0cec6265f82d35b1444498d11
+ma77-exact affine dtype=F32 style=affine gran=0 prec=4 bytes=16 hash=8a85308970ffdbdd06592c91cd25827253e1063a66ce60b275b4ecb90eeae8a4
+ma77-exact affine dtype=F32 style=affine gran=2 prec=2 bytes=301 hash=d15fc65d1037b3ef4255ba7efb78c002a262cf58475e48d43aaceef6d576c162
+ma77-exact affine dtype=F32 style=affine gran=2 prec=4 bytes=593 hash=9d481375fa4f4dcb7d06a08b486576bb60be5ea4bd4343fe4df3b7200f66dd1f
+ma77-exact affine dtype=F32 style=affine gran=1 prec=2 bytes=1205 hash=4d9662c7ee0d96e01165a73098655f3648824bcd8ce9842ca2b04cbffc9ab632
+ma77-exact affine dtype=F32 style=affine gran=1 prec=4 bytes=2401 hash=14b54855a8d4497d604966751f48f17cd925de8593aa750e5339b6f508b26790
+ma77-exact affine dtype=F32 style=scale gran=0 prec=2 bytes=12 hash=2c7094254c88e710422c5f9ffabd9904879301f5666dfeff682fb5f3e1adae27
+ma77-exact affine dtype=F32 style=scale gran=0 prec=4 bytes=16 hash=064d7d2482dd825ecbeca21af0bbbcd077916ff6e08983109734c15f12fa81f3
+ma77-exact affine dtype=F32 style=scale gran=2 prec=2 bytes=301 hash=415d469331443a7e00dc21a4093bb6e40363117306f78fbfad331dc101b4eee5
+ma77-exact affine dtype=F32 style=scale gran=2 prec=4 bytes=593 hash=7e27cef9cb801044a648d1c722b66d70053ee634ae1caba2052f1d602f023563
+ma77-exact affine dtype=F32 style=scale gran=1 prec=2 bytes=1205 hash=5a10e2db524902702e54473b7cfa5d00f5562f2b6fe41acc63bc851d30ef9ee2
+ma77-exact affine dtype=F32 style=scale gran=1 prec=4 bytes=2401 hash=fbce7a7e42d218f6904125b2088cf3cf19ee99e15c477a1186d04b7645a12fcd
+ma77-exact lowrank dtype=F32 style=scale rank=1 bytes=857 hash=9848b338d0e5e0728d094502a5f1f436399706ab8f153d3399fc9c8ba7e707e0
+ma77-exact lowrank dtype=F32 style=scale rank=5 bytes=4249 hash=c7c0e9bc391de261f97062403f9bc371a3d71b4fe0394382c8419b0af2fd63b6
+ma77-exact lowrank dtype=F32 style=scale rank=16 bytes=13577 hash=559506d0fb54bd90ec6fe2687b13740467b8410f1ccd5551513a320e475e128f
+ma77-exact affine dtype=F32 style=rank gran=0 prec=2 bytes=12 hash=e45225f2a42ffc6c416182a94c86c457c931f4ce2dce9bbe808d978d785f1a2d
+ma77-exact affine dtype=F32 style=rank gran=0 prec=4 bytes=16 hash=61fc5c6031cce985a4875573d6cd9fd7be5579999fbd71ab7607098d0a4b1a00
+ma77-exact affine dtype=F32 style=rank gran=2 prec=2 bytes=301 hash=e30aff7c6350a862f6b3151bfac3c95a09b70dea0ed542dff03df03d5820492c
+ma77-exact affine dtype=F32 style=rank gran=2 prec=4 bytes=593 hash=ba6265fb911656878137d9c9f45c4453d112854a903b0e9233a78236ecde5053
+ma77-exact affine dtype=F32 style=rank gran=1 prec=2 bytes=1205 hash=eb82ac43546c1d1407731c11bc364570f1e69732fcd1a2afbb916554b9c50d83
+ma77-exact affine dtype=F32 style=rank gran=1 prec=4 bytes=2401 hash=2ece608e0c612c0937b2b3d71a13e2db5baaf1016ca608fa3d4e360d6b9170e4
+ma77-exact lowrank dtype=F32 style=rank rank=1 bytes=857 hash=9daf8778c59d79aff04cf611b46cccab35647a03c7ec49c8672419b83b493d88
+ma77-exact lowrank dtype=F32 style=rank rank=5 bytes=4249 hash=a06f372e980c02167b5e17eadaa1faf7892a71503f06f46f3ede1d58082e931d
+ma77-exact lowrank dtype=F32 style=rank rank=16 bytes=13577 hash=0cffeeea5e69872df50d48b99458a5764e9b7b54612c4e4d26f3dc44f134e0eb
+ma77-exact affine dtype=F32 style=sparse gran=0 prec=2 bytes=12 hash=e45225f2a42ffc6c416182a94c86c457c931f4ce2dce9bbe808d978d785f1a2d
+ma77-exact affine dtype=F32 style=sparse gran=0 prec=4 bytes=16 hash=61fc5c6031cce985a4875573d6cd9fd7be5579999fbd71ab7607098d0a4b1a00
+ma77-exact affine dtype=F32 style=sparse gran=2 prec=2 bytes=301 hash=e30aff7c6350a862f6b3151bfac3c95a09b70dea0ed542dff03df03d5820492c
+ma77-exact affine dtype=F32 style=sparse gran=2 prec=4 bytes=593 hash=ba6265fb911656878137d9c9f45c4453d112854a903b0e9233a78236ecde5053
+ma77-exact affine dtype=F32 style=sparse gran=1 prec=2 bytes=1205 hash=bd68c03357f4721383ae48c154727826845c656246ef92ece0adf522f7224d05
+ma77-exact affine dtype=F32 style=sparse gran=1 prec=4 bytes=2401 hash=6dc25281a6b6e6bfa4fd2c783fc859c398c40ca20fe5dec505dee9c77acfff73
+ma77-exact lowrank dtype=F32 style=sparse rank=1 bytes=857 hash=daacff035b395aa99bda065293bfd304fffae1383370f41b79e96ae40eea1c1e
+ma77-exact lowrank dtype=F32 style=sparse rank=5 bytes=4249 hash=27f9f1c5938da1169fcd4a0531ec0aab572c2051f19509005c3ca90c7c2df3cb
+ma77-exact lowrank dtype=F32 style=sparse rank=16 bytes=13577 hash=7e40cea77f2425df9be0087d3e7525793e368cd1ee209e63b02507a90dad3809
+ma77-exact affine dtype=F32 style=edges gran=0 prec=2 bytes=12 hash=e45225f2a42ffc6c416182a94c86c457c931f4ce2dce9bbe808d978d785f1a2d
+ma77-exact affine dtype=F32 style=edges gran=0 prec=4 bytes=16 hash=61fc5c6031cce985a4875573d6cd9fd7be5579999fbd71ab7607098d0a4b1a00
+ma77-exact affine dtype=F32 style=edges gran=2 prec=2 bytes=301 hash=f799a03ecd5125d5fa866a69eaf48b7ccb9c1103f151dff24a980fddf588e4d9
+ma77-exact affine dtype=F32 style=edges gran=2 prec=4 bytes=593 hash=95b03e57c13a9e563f5bf30f098d521b7ee3e2b4517e4efb1a3b0eab2ad63094
+ma77-exact affine dtype=F32 style=edges gran=1 prec=2 bytes=1205 hash=5d3265624e3e3c9ecc4501fbf7b37bf751536536756e47f18fe0657f55518df1
+ma77-exact affine dtype=F32 style=edges gran=1 prec=4 bytes=2401 hash=f651365fe7e0abdd0574071402db65a2b164045f2def0b492cba277bdd22462d
+ma77-exact affine dtype=F32 style=identical gran=0 prec=2 bytes=12 hash=e45225f2a42ffc6c416182a94c86c457c931f4ce2dce9bbe808d978d785f1a2d
+ma77-exact affine dtype=F32 style=identical gran=0 prec=4 bytes=16 hash=61fc5c6031cce985a4875573d6cd9fd7be5579999fbd71ab7607098d0a4b1a00
+ma77-exact affine dtype=F32 style=identical gran=2 prec=2 bytes=301 hash=e30aff7c6350a862f6b3151bfac3c95a09b70dea0ed542dff03df03d5820492c
+ma77-exact affine dtype=F32 style=identical gran=2 prec=4 bytes=593 hash=ba6265fb911656878137d9c9f45c4453d112854a903b0e9233a78236ecde5053
+ma77-exact affine dtype=F32 style=identical gran=1 prec=2 bytes=1205 hash=bd68c03357f4721383ae48c154727826845c656246ef92ece0adf522f7224d05
+ma77-exact affine dtype=F32 style=identical gran=1 prec=4 bytes=2401 hash=6dc25281a6b6e6bfa4fd2c783fc859c398c40ca20fe5dec505dee9c77acfff73
+ma77-exact lowrank dtype=F32 style=identical rank=1 bytes=857 hash=bba9dae3802bdb730d129e71b69b3274cc8014c69d3c825a79af2533df6fdb4d
+ma77-exact lowrank dtype=F32 style=identical rank=5 bytes=4249 hash=3a2e0270a7ec6478c0735d9c7c78f71e2e9e478d354b4504b673d6d8ffffb7c3
+ma77-exact lowrank dtype=F32 style=identical rank=16 bytes=13577 hash=f3e0ca28237480b6bb17a014583d16cf116ccee88c732d22f82301873930eadc
+ma77-exact svd shape=[4 13 2] iters=0 hash=235204e5a2444fd8372facc8791f2deb208dba62eb1af4b5b7df205a8c1f10b7
+ma77-exact svd shape=[4 13 2] iters=1 hash=08ac2f57e7ff5e492c12e5d8f604bf52e3945a17499f05c8ac87866f45d06f91
+ma77-exact svd shape=[4 13 2] iters=2 hash=aa16bb38a63c6549e8561af038b990a4e71e1392884cfe04f75a700459eb1a38
+ma77-exact svd shape=[4 13 2] iters=3 hash=b4ed4755afbca0a3ef751b2de9c5fab47915f98b13f36ba9ac6178678b3bef55
+ma77-exact svd shape=[32 257 8] iters=0 hash=f40f8a514750b7aaf25605f0a928390e6aaf46054276d9449132f6cdd1f5a6f0
+ma77-exact svd shape=[32 257 8] iters=1 hash=7b9e7ce7c0356a6b077342cc476a16fc221e0b4a11aae3e1c708eeeb683b9821
+ma77-exact svd shape=[32 257 8] iters=2 hash=d2e4e91f72d45dab477433fa45ceed1dbd582aaa34965ff39dcafec1cbb3fbec
+ma77-exact svd shape=[32 257 8] iters=3 hash=26a18f0bec264bf2712626d46fbff4b912cd2a7176161c8a941f2b1b459df29f
+ma77-exact svd shape=[263 31 16] iters=0 hash=6673a103a17d0ddd0fbc8c5b73aa156dde33e508e70755f143a8542d64b8df30
+ma77-exact svd shape=[263 31 16] iters=1 hash=b6eb60365672b53833cbfdbc2396feceb27d0750dee23e0664acd150fd895954
+ma77-exact svd shape=[263 31 16] iters=2 hash=a68a246118df00b99ba816ea2ffc3c247235983196e4941e0d22f32561e2dc85
+ma77-exact svd shape=[263 31 16] iters=3 hash=a8424a88eb5349a93e1f1f7a37bf1cda2bb2b98488c050fbedb6d191d95f435b
+ma77-exact svd shape=[112 517 2] iters=0 hash=e1cd3585ff08d10d9cbb9d08271da3b071fb4e89a677035bb7600d214af6a416
+ma77-exact svd shape=[112 517 2] iters=1 hash=e84a20fc174374cb4298dba04369c8946645f329016dc15c4b983ab6ac0010f7
+ma77-exact svd shape=[112 517 2] iters=2 hash=ffd0d9f89984af8226ba4dd5ac7876894f10208cf663a4a8add591fc1aa59a69
+ma77-exact svd shape=[112 517 2] iters=3 hash=7702b10e014bd99ac96fe0cf273dc21d740a2e7e3af95a214403563208de4d42
+ma77-exact svd shape=[131 97 17] iters=0 hash=f23989bb2dffee33ad79ce45de078ed346f033c8a3b4c461c133f9c1b20ce483
+ma77-exact svd shape=[131 97 17] iters=1 hash=4fe7113c06da6203bba6a3c0fc04c29c0c38e71652ae763385e71252bda48166
+ma77-exact svd shape=[131 97 17] iters=2 hash=b55b010fe5f6eef04713e872d4b35fb9f680784323e989487fe7217601859fc5
+ma77-exact svd shape=[131 97 17] iters=3 hash=b888c9e1f44c1e1e0da0dced6e6a88b9e8b394393ca87193670966e39c48d635
+--- PASS: TestMA77NativeFits (2.16s)
+=== RUN   TestMA77Codecs
+ma77-exact codec cohort=smb dt=BF16 n=0 fpe=12,2da80684c1c721eb8451e4294332f0b5e80f12ad1346f78f84cd5025436d4fb5 nrc=14,75ee4e47f80e62c0525ca5621a2d0ad9f4390faa2cc3dc4f6d12eccef45217bf
+ma77-exact codec cohort=smb dt=BF16 n=1 fpe=16,0c2d9d93bbb3ce89792f33e4e2c53ab6731475e4e314f58f28a8710ab0e1a458 nrc=18,16c2ab59518213613435a4afc7467e9ede19b1eb3763f9a5fc3af18e0b88ac5e
+ma77-exact codec cohort=smb dt=BF16 n=13 fpe=49,11d590b5235fb1192804656a935217b875076d65d4384188faef46dce248170d nrc=21,c33d9c7ee21a37d6af0d269b19c64968b95c765459407b9183098810cd446015
+ma77-exact codec cohort=smb dt=BF16 n=64 fpe=118,e6e35ca77688aa4618679807cc373790104fbf94034584eb002f653766942254 nrc=23,8e5e9ba1127b0d00c8f1436293c979a87dfb941bad3f093ba90f7c3dc5915b75
+ma77-exact codec cohort=smb dt=BF16 n=2048 fpe=2798,be5813d2c321dcb96632fa6a269ae8eda1f848788c2e941cab4df7643dd72b2b nrc=124,8b9d0540ea23bd84e5c353202c2611e34097a37aee4364a46d6e40d8fbc07374
+ma77-exact codec cohort=smb dt=BF16 n=8192 fpe=11040,fc5b0f7c8a173ad23950dc638fd917d5e8acaf228f8504a5371328f9053328c3 nrc=420,80003f23532ade92186ff143fb66c75dce77466cbe6271b3328432a10a9c3d87
+ma77-exact codec cohort=smb dt=BF16 n=32768 fpe=44001,c1756e243216148f6c2316b31b81ab6d1d47d51095616e1d9f5b8ccd1953ec0e nrc=1607,c7067c1c9c141c3792039d6f12c0b6eb957df9f61cc364cc746cea0f637fa980
+ma77-exact codec cohort=smb dt=F32 n=0 fpe=12,2da80684c1c721eb8451e4294332f0b5e80f12ad1346f78f84cd5025436d4fb5 nrc=14,75ee4e47f80e62c0525ca5621a2d0ad9f4390faa2cc3dc4f6d12eccef45217bf
+ma77-exact codec cohort=smb dt=F32 n=1 fpe=18,f55ab30f262b76cce7afec99d0d22f13855c9be7eb05fa99fe10877e5f202b89 nrc=18,c5eda38ce315c4520fc1ccefe09b3c93355533bcf018d33ba788979e4744d3ce
+ma77-exact codec cohort=smb dt=F32 n=13 fpe=75,0710ce0cfac2a86a8f0f468636708b9cd49ba572aa6f17f064913e616b973bce nrc=21,e7da33e50b1637778c53f77b3e026e102c8ab6ef4d148bae2605a55e65c03c53
+ma77-exact codec cohort=smb dt=F32 n=64 fpe=247,622ee1cdfab3a38770c748aa48d428a44171e15759a2b265a4d64809819b3469 nrc=36,4569a22d08b644dd26201a2f0356ded042eea5019f9af2349e7a445b8f7de19d
+ma77-exact codec cohort=smb dt=F32 n=2048 fpe=6892,839c5a27402fd59ee184fe51e5d4d8c5028d8756003c7a20509d02c8e5a84d58 nrc=328,5e5445bfbe51f91afa40b1d2c28929cfe9fdec792dff7dd1a2bda9bb9c1b0ddf
+ma77-exact codec cohort=smb dt=F32 n=8192 fpe=27425,62e7f8da55e781990af6e1816fc49c08f33b8f1fc90c1c93c9560621df50a675 nrc=1225,b9fcf2db536feb0d1480d60b288f96b6ab0663109e5a63361537b211517bbb0b
+ma77-exact codec cohort=smb dt=F32 n=32768 fpe=109537,371eac37c6c73965435fae7b655121769d66e678622c3c8bc470662548a364bc nrc=4794,15ab2b2448f0cee39dcd93ef021dfac6ec69fcce3029f1c81539dd6d2d76c548
+ma77-exact codec cohort=p2 dt=F16 n=0 fpe=12,2da80684c1c721eb8451e4294332f0b5e80f12ad1346f78f84cd5025436d4fb5 nrc=14,75ee4e47f80e62c0525ca5621a2d0ad9f4390faa2cc3dc4f6d12eccef45217bf
+ma77-exact codec cohort=p2 dt=F16 n=1 fpe=17,340a82ebf8cd36442d9468c5867f595e2bbcd737081f924fe2450d70e94c9040 nrc=18,84dc37b9879edb881e7ce7b7ea3297f8b931f2d9e832ffccb9915c06ecca9c78
+ma77-exact codec cohort=p2 dt=F16 n=13 fpe=44,5e8c8c184e8fd4c6a2267fac975335a36b632197ece448bb501feb26976e5111 nrc=21,c41570ebb84457055e2384c1fae45d3268bc3fceb9eb3be0f07076da754c636f
+ma77-exact codec cohort=p2 dt=F16 n=64 fpe=146,0c8ae2bdbd1b1bd225206b064b9f55e17748c81ba1620c981f2a87d5f4d20c34 nrc=23,86c329bd737f76959243cb9cdd972edbc191f773ef1e07c7f8839abd164fff6d
+ma77-exact codec cohort=p2 dt=F16 n=2048 fpe=3519,c3b5578e76a3d7789a390a35a4b274ac65e469475d5fe009c85bcf93da91d4b8 nrc=124,e0a6735e47d74fdfe65870fee757b87ac446e3e5fe7e0800fed102bc56403e68
+ma77-exact codec cohort=p2 dt=F16 n=8192 fpe=13918,0ec4a71517c16f0b3129b1acf0b23faf51f3a4ed834584bbb218774cb3fa2e2c nrc=422,7731198652c27d2b375dc0db0cf3719d43b56aacf02123eb1af9bd09efd07abe
+ma77-exact codec cohort=p2 dt=F16 n=32768 fpe=55533,bd8c9bbb71f2e3e1a739401634f435d7847cffd60e30ecae5678f25c0e3a7948 nrc=1609,de8f99b61feb945f29e3d070541bf9228d9092e8cefbe9914401bd69e0860427
+ma77-exact codec cohort=p2 dt=F32 n=0 fpe=12,2da80684c1c721eb8451e4294332f0b5e80f12ad1346f78f84cd5025436d4fb5 nrc=14,75ee4e47f80e62c0525ca5621a2d0ad9f4390faa2cc3dc4f6d12eccef45217bf
+ma77-exact codec cohort=p2 dt=F32 n=1 fpe=18,28d1111e3de012ee89f6aca5b358c5128d3719abb816df67697cfa01d9d28dad nrc=18,50845c4ceac367efaa01775d0e4446f1d8ab2a1ed59e62920355afdc4ed53065
+ma77-exact codec cohort=p2 dt=F32 n=13 fpe=65,58ed04ff61d2ee158571d7b84dcacca17c81fd357393eb5281fd2ed0cf87eb37 nrc=21,13994f1a590d015387a676a3b9bbfe5fbc4cb891f12ba04a4c15d2bda33a783c
+ma77-exact codec cohort=p2 dt=F32 n=64 fpe=253,9f26b22b47dd0d8c9f3f2d4fc33bcc32a185b8a7369d83f1e4d2e71478efd49e nrc=36,fd07971c4e081961cc9dbdcafc8356531061d4d2ee7b7490b77ba7223b809bbd
+ma77-exact codec cohort=p2 dt=F32 n=2048 fpe=6864,ede5213cf0ae3507139ce064867545329f482ef090f7cd681fb5f4450319a2e2 nrc=328,04990e30f8fdc4e6e751307113506db0fe5df225519c0e7c0910a4b41b20bb01
+ma77-exact codec cohort=p2 dt=F32 n=8192 fpe=27319,3feaa212c8d7f8b4276b3d5ec43cdbd845a52d3b62f8300547d76cdd50dde7e1 nrc=1224,a8eb2626c9af9352f4a2d3602bfbc1b2b7015b7ebdf176dc4f586bd6141dd97e
+ma77-exact codec cohort=p2 dt=F32 n=32768 fpe=109113,a2ef0f72e502a0ea6fc8a54d064ca1a79eb83de34aa41e4a73cae8c96bc44351 nrc=4800,a14cda13d2e69c23b119865748bc5030b5d2da7069d372cbe2eff6433dc803de
+ma77-exact entropy dt=F16 n=7 fpe=41,0df6b6edbd9e1c49f8cb8e58217fd76e9c74e00ad539f181af6a02217566d446 nrc=38,baaf69bb1829791d590644eef3bdb508da0cc4eb9888132f87f3fb16afde8d7c
+ma77-exact entropy dt=F16 n=63 fpe=207,f3b895dafa812cb8822c5f0212f2c1b41f8fc8db5a03390e8f3e4e5179fc574f nrc=156,3bb6bd0e5bc74856de7ac3c96abbfcc0974e959a9d145cb8c66a22c6cc14fbb8
+ma77-exact entropy dt=F16 n=163 fpe=413,9022c0bfd70ee4924df87815d5c4682f2c2b1b73ad720d55189e8925dc97039b nrc=360,49102fd2509e23d8a7a7d0ff35cc9ada749d45d23d9764a16e192176af18acdb
+ma77-exact entropy dt=F16 n=997 fpe=2081,f2bff970f3af1fcab636d97611b8e9b2a4355bc0c85a98b0eec487542793f782 nrc=2030,a7fb45b8bf9d7516c8554709dcfde8d5e257b5d07de6fbcf76cca1e193e0a3f1
+ma77-exact entropy dt=F16 n=65536 fpe=131167,a36c6ed7c1c4c73eec4ddfdc7907a9cedba3c6e48908f8daded84c1c304c7773 nrc=131135,d3a09457af37b369779dfb7e3d275d21741e4eacaf4a6dbab059d7523fdebdd9
+ma77-exact entropy dt=BF16 n=7 fpe=38,d7e2ced55a05a0a73962b4c30365ba4a93571fd6c0b376fc47856ff3db74aea5 nrc=35,df5e918f16d2ba4beff08fef90ed8b2096c0521e3d416eb63793a4c87c6986d5
+ma77-exact entropy dt=BF16 n=63 fpe=239,5f7876792e31bbdbbda711a89eda515715456554896b827bb77cb99a48081d02 nrc=157,40a47c76a9be14adcb304a1f7644b6c9ff82064183e2ebbf38122c9f35c62b98
+ma77-exact entropy dt=BF16 n=163 fpe=558,3e79f6d9406a963148b846d122d58b9039a3f4dfb58d19b69ccb7ddfbd910ea4 nrc=354,96bd2348682ae95c8295a7d2f6c98492d8bf5a39138855727f5c97009a69f4a8
+ma77-exact entropy dt=BF16 n=997 fpe=2474,dc4f3a62e6acbbe0b0e57c2216a8df989908516855605e559531e17af4bc955a nrc=2031,0daf6c845d34b4e5b49770127b1209546f735cf84180b2ce050fb23383d7307a
+ma77-exact entropy dt=BF16 n=65536 fpe=131828,ed9e5bf262c0cb5d018aa310dae3e07b0696a158db988d0c433753ffa878697c nrc=131133,202b033682888606398d1d62c7e01f58fd1eab2e6908397b859b3f84131a6492
+ma77-exact entropy dt=F32 n=7 fpe=57,b58453c36d2b7cdca0f8a9099e1252f9ef1f255d588e6fd2e6f62451ea2ef207 nrc=47,bda013cbb106e9f80bb1ba35ba8677eef8e4c1274ae63ded9a40724003352bbc
+ma77-exact entropy dt=F32 n=63 fpe=364,6f4ed83c20601ead22c8a9a7a92151e89c08298a46614cc698e2ce95de381dfb nrc=285,fb2e03181bc471120954331a0cd0750ebd11d39c0710499edda8ec9f5ccd564e
+ma77-exact entropy dt=F32 n=163 fpe=879,7dddf981a4003ddd6e1d19aca426579d663fe6efc2abee186bcfbd7eab42aa25 nrc=688,cdc2fbe1cd8c94fad788dddfb1218a0ea1052731496f37dfb86ace91a003492a
+ma77-exact entropy dt=F32 n=997 fpe=4486,e5d700a3dee5defde9c61f08554c0a75b9a7a919e5bb9f6cec6615a1f7fa5584 nrc=4025,066eb05dae5a31d2bc17916bbfcd72e01bf69635541541a149056c8991129f71
+ma77-exact entropy dt=F32 n=65536 fpe=262879,bc6765a11a0454a708995c25ab93ac3fc782935ce3866341c8d4d2dc632c7ada nrc=262202,b5fb21097bc52500318928a7b78978fbd2a7cc40d8acc33b32d4988c229e6356
+--- PASS: TestMA77Codecs (0.48s)
+=== RUN   TestMA77StructuredArchive
+ma77-exact archive dtype=F16 style=rank sha=ced3b5ec1417b2b1df80ffe812754fcb1d483ba20e24c1297d2e4356f2889270 size=3128 picks=[0] structured=1 modes=[0 0 3 0 0]
+ma77-exact archive dtype=F16 style=scale sha=ca6e006a310e53173c10efc4e2a6238d6eb50a63f3fd0e5304d0f90dbc218499 size=983 picks=[0] structured=1 modes=[0 0 3 0 0]
+ma77-exact archive dtype=F16 style=dense sha=1fb392ccc710191ee6f0fa2f2c71b8ec24be656e6ed8f564bd3a849ce09de797 size=24979 picks=[0] structured=0 modes=[0 0 3 0 0]
+ma77-exact archive dtype=F32 style=rank sha=f0d8153266d686f4b8e93d0db96c27e82bd1dd5c6ad10f22d80605b9f30b266f size=4067 picks=[0] structured=1 modes=[0 0 3 0 0]
+ma77-exact archive dtype=F32 style=scale sha=aa1cd18dedd5aab5ddd3e0851f6587f68c494a4d23ce0f5dbc26673c66723c3e size=207 picks=[0] structured=1 modes=[0 0 0 3 0]
+ma77-exact archive dtype=F32 style=dense sha=b63c64ea9b6a47e82058182fc9a048f5967c5b7f479b0e8a258945e7a1a923c4 size=54195 picks=[0] structured=0 modes=[0 0 3 0 0]
+ma77-exact archive dtype=BF16 style=rank sha=f5d2098f766c00d06ece7377af98bee6a9bbd9f4a1e2452e592bda33e36ac4f5 size=3156 picks=[0] structured=1 modes=[0 0 3 0 0]
+ma77-exact archive dtype=BF16 style=scale sha=7504c497e4783419423ea2116169df397fa695137c75e84f0e4f74788274992e size=1173 picks=[0] structured=1 modes=[0 0 3 0 0]
+ma77-exact archive dtype=BF16 style=dense sha=41ff54b7658a79efd862237bdbf3458db4e00b2fad5396263d69604528934178 size=18946 picks=[0] structured=0 modes=[0 0 3 0 0]
+--- PASS: TestMA77StructuredArchive (1.52s)
+=== RUN   TestMA77NarrowAndPatchWire
+ma77-exact narrow dt=F16 n=0 perturb=-1 accepted=true hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=0 perturb=-1 accepted=true hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=1 perturb=-1 accepted=true hash=96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7
+ma77-exact narrow dt=F16 n=1 perturb=0 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=1 perturb=0 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=31 perturb=-1 accepted=true hash=ac092a8280be0999d198dcbd58867665402a9841d146ec5a19b4627b8d79229a
+ma77-exact narrow dt=F16 n=31 perturb=0 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=31 perturb=30 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=63 perturb=-1 accepted=true hash=e74afd49a54d62647baf19f4ddb5dd992b13f235366ed23d7918a38856041937
+ma77-exact narrow dt=F16 n=63 perturb=0 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=63 perturb=32 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=63 perturb=62 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=64 perturb=-1 accepted=true hash=d9f3c8064105485f0821fb42ba0846faef768a4d1987c65cdb7dfdba1e4a5656
+ma77-exact narrow dt=F16 n=64 perturb=0 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=64 perturb=32 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=64 perturb=63 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=64 perturb=63 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=65 perturb=-1 accepted=true hash=9932f057d02a71615ec1164557259f2f3f2bf386e926a1341995b09f090d2a20
+ma77-exact narrow dt=F16 n=65 perturb=0 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=65 perturb=32 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=65 perturb=63 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=65 perturb=64 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=65 perturb=64 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=127 perturb=-1 accepted=true hash=5a2fff29c27a7f4251489ed31bf09f03bbe69810ad247ec19ebd5eea6906f3ca
+ma77-exact narrow dt=F16 n=127 perturb=0 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=127 perturb=32 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=127 perturb=63 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=127 perturb=64 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=127 perturb=126 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=128 perturb=-1 accepted=true hash=56476e7a86257d32049cfb6792cec9ad5deffb59386b156b986810223e24f769
+ma77-exact narrow dt=F16 n=128 perturb=0 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=128 perturb=32 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=128 perturb=63 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=128 perturb=64 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=128 perturb=127 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=512 perturb=-1 accepted=true hash=407715b8ded48be4426df98401cecd0e7ad61b9ad742649eb844de452d1c5f91
+ma77-exact narrow dt=F16 n=512 perturb=0 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=512 perturb=32 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=512 perturb=63 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=512 perturb=64 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=512 perturb=511 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=65536 perturb=-1 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=65536 perturb=0 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=65536 perturb=32 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=65536 perturb=63 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=65536 perturb=64 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=F16 n=65536 perturb=65535 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=0 perturb=-1 accepted=true hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=0 perturb=-1 accepted=true hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=1 perturb=-1 accepted=true hash=96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7
+ma77-exact narrow dt=BF16 n=1 perturb=0 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=1 perturb=0 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=31 perturb=-1 accepted=true hash=ac092a8280be0999d198dcbd58867665402a9841d146ec5a19b4627b8d79229a
+ma77-exact narrow dt=BF16 n=31 perturb=0 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=31 perturb=30 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=63 perturb=-1 accepted=true hash=e74afd49a54d62647baf19f4ddb5dd992b13f235366ed23d7918a38856041937
+ma77-exact narrow dt=BF16 n=63 perturb=0 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=63 perturb=32 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=63 perturb=62 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=64 perturb=-1 accepted=true hash=d9f3c8064105485f0821fb42ba0846faef768a4d1987c65cdb7dfdba1e4a5656
+ma77-exact narrow dt=BF16 n=64 perturb=0 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=64 perturb=32 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=64 perturb=63 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=64 perturb=63 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=65 perturb=-1 accepted=true hash=9932f057d02a71615ec1164557259f2f3f2bf386e926a1341995b09f090d2a20
+ma77-exact narrow dt=BF16 n=65 perturb=0 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=65 perturb=32 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=65 perturb=63 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=65 perturb=64 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=65 perturb=64 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=127 perturb=-1 accepted=true hash=5a2fff29c27a7f4251489ed31bf09f03bbe69810ad247ec19ebd5eea6906f3ca
+ma77-exact narrow dt=BF16 n=127 perturb=0 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=127 perturb=32 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=127 perturb=63 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=127 perturb=64 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=127 perturb=126 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=128 perturb=-1 accepted=true hash=56476e7a86257d32049cfb6792cec9ad5deffb59386b156b986810223e24f769
+ma77-exact narrow dt=BF16 n=128 perturb=0 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=128 perturb=32 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=128 perturb=63 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=128 perturb=64 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=128 perturb=127 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=512 perturb=-1 accepted=true hash=407715b8ded48be4426df98401cecd0e7ad61b9ad742649eb844de452d1c5f91
+ma77-exact narrow dt=BF16 n=512 perturb=0 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=512 perturb=32 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=512 perturb=63 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=512 perturb=64 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=512 perturb=511 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=65536 perturb=-1 accepted=true hash=68e419472d25e0b85e9917ccf692fd58245c5e95e9a46f07d1df81d2e9da246b
+ma77-exact narrow dt=BF16 n=65536 perturb=0 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=65536 perturb=32 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=65536 perturb=63 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=65536 perturb=64 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact narrow dt=BF16 n=65536 perturb=65535 accepted=false hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact qpatch by=18 n=0 stride=0 coder=0 patches=0 payload=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact qpatch by=18 n=0 stride=1 coder=0 patches=0 payload=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact qpatch by=18 n=0 stride=3 coder=0 patches=0 payload=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact qpatch by=18 n=0 stride=29 coder=0 patches=0 payload=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact qpatch by=18 n=1 stride=0 coder=0 patches=0 payload=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact qpatch by=18 n=1 stride=1 coder=0 patches=1 payload=21fc3f955c14305ed66b2f6064de082e8447f29048da3ab7c5c01090c1b722ab
+ma77-exact qpatch by=18 n=1 stride=3 coder=0 patches=1 payload=4e3025977f3302806dc5fecc7e1b6d2f4d4c5ad88f70376d08a248b14347720e
+ma77-exact qpatch by=18 n=1 stride=29 coder=0 patches=1 payload=4e3025977f3302806dc5fecc7e1b6d2f4d4c5ad88f70376d08a248b14347720e
+ma77-exact qpatch by=18 n=97 stride=0 coder=0 patches=0 payload=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact qpatch by=18 n=97 stride=1 coder=1 patches=97 payload=5c2a45a21a851e74429fbfb2c0a10c8752a80803b4d895622eff120d3b907e79
+ma77-exact qpatch by=18 n=97 stride=3 coder=0 patches=33 payload=845901dadf3e61b48d02fdb5402b565f41cff8f263fca4ae41705a25d208b666
+ma77-exact qpatch by=18 n=97 stride=29 coder=0 patches=4 payload=f5c487a42553346d17da1d5d0d6eab457857332152d3c3f32bc1453ceb9665f4
+ma77-exact qpatch by=18 n=128 stride=0 coder=0 patches=0 payload=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact qpatch by=18 n=128 stride=1 coder=1 patches=128 payload=a402f95de7bf11c2ebcfeb7778298c950fa498fc2f0cf0683cc25303da8593a1
+ma77-exact qpatch by=18 n=128 stride=3 coder=0 patches=43 payload=44917b94793b5bb63ba60f6b29047245b75e2c7f4e3d425586854fe504e98d79
+ma77-exact qpatch by=18 n=128 stride=29 coder=0 patches=5 payload=278937fc12634ef9f839b61b33c9a0a44cdff3d5c369adf28e191da2411f7507
+ma77-exact qpatch by=18 n=257 stride=0 coder=0 patches=0 payload=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact qpatch by=18 n=257 stride=1 coder=1 patches=257 payload=7d196220e2532f5b6c09a9db8f7e6d627472ffe78723d7ac3d8815e749b2af0c
+ma77-exact qpatch by=18 n=257 stride=3 coder=0 patches=86 payload=f9c8fbc7c7678562fd6317dbea37c60ac0b2647e1fe92a6636028b42303483d7
+ma77-exact qpatch by=18 n=257 stride=29 coder=0 patches=9 payload=a2077ed3105b700bded312afbb9cfa56c502a6961a15c176dc3e8c0675bc9b7d
+ma77-exact qpatch by=18 n=2048 stride=0 coder=0 patches=0 payload=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact qpatch by=18 n=2048 stride=1 coder=1 patches=2048 payload=cf1e974ae1d3753e2a58956d85b0d126867fd7a8fd41aad2ae024a38569b8702
+ma77-exact qpatch by=18 n=2048 stride=3 coder=0 patches=683 payload=f99d038e929a512e88589a12a34fc88110fc33296607cbc7ec9cc426d1d399c2
+ma77-exact qpatch by=18 n=2048 stride=29 coder=0 patches=71 payload=a4e9fc56d5c989f6150b7fd1a68095e3013c7847288ea8ca8a50192a43e1335c
+ma77-exact qpatch by=34 n=0 stride=0 coder=0 patches=0 payload=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact qpatch by=34 n=0 stride=1 coder=0 patches=0 payload=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact qpatch by=34 n=0 stride=3 coder=0 patches=0 payload=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact qpatch by=34 n=0 stride=29 coder=0 patches=0 payload=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact qpatch by=34 n=1 stride=0 coder=0 patches=0 payload=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact qpatch by=34 n=1 stride=1 coder=0 patches=1 payload=11bc115c0226329c9a35a7fee1d29c1f5248e0f7841d57829b50278263149113
+ma77-exact qpatch by=34 n=1 stride=3 coder=0 patches=1 payload=a6de23bc5507157265fab2bf3e475468229f200a0328a21e72f4bfa8b6324269
+ma77-exact qpatch by=34 n=1 stride=29 coder=0 patches=1 payload=a6de23bc5507157265fab2bf3e475468229f200a0328a21e72f4bfa8b6324269
+ma77-exact qpatch by=34 n=97 stride=0 coder=0 patches=0 payload=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact qpatch by=34 n=97 stride=1 coder=1 patches=97 payload=4c02ad0224640794a0a73716a96e768fe18151ea90b6247565f79e31e26d5b92
+ma77-exact qpatch by=34 n=97 stride=3 coder=0 patches=33 payload=48e99edf0fa91851bf3d325514913427a76ec9b3f3d21dda5d5e432ba493fe81
+ma77-exact qpatch by=34 n=97 stride=29 coder=0 patches=4 payload=90fa25fa2eb807e766e54010e2f0b6576a1d709626192765dab37fdcc02d28d9
+ma77-exact qpatch by=34 n=128 stride=0 coder=0 patches=0 payload=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact qpatch by=34 n=128 stride=1 coder=1 patches=128 payload=6fb99b7160b98c000bdc10239c7295c723602bce15f474aecbca7d68d1de67be
+ma77-exact qpatch by=34 n=128 stride=3 coder=0 patches=43 payload=7b31574cd4a5acb412961d6770fe1db988228df3a64e033ebbdbfd70ebb0208f
+ma77-exact qpatch by=34 n=128 stride=29 coder=0 patches=5 payload=0faac70cb0a879ef7c35a51efed7d1f0bca4fe3f526113cf899af53b10cfa02a
+ma77-exact qpatch by=34 n=257 stride=0 coder=0 patches=0 payload=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact qpatch by=34 n=257 stride=1 coder=1 patches=257 payload=2e7def1dc5c6ed23681b47044b36ef98266927d407260a5e6026c4ae570950c0
+ma77-exact qpatch by=34 n=257 stride=3 coder=0 patches=86 payload=c534c4d95dff42951f6dbd2e30d4c21c4d4fcf0d6dbd917d466581095824f4fa
+ma77-exact qpatch by=34 n=257 stride=29 coder=0 patches=9 payload=8150338dc81c3227d833b8c78661cb0872e25821dadd6d35034e760f857d0d04
+ma77-exact qpatch by=34 n=2048 stride=0 coder=0 patches=0 payload=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact qpatch by=34 n=2048 stride=1 coder=1 patches=2048 payload=9bd5b340a8a421efdb4fa2f20e938dc1be666cd5b7abe47c7041806538ed4f4c
+ma77-exact qpatch by=34 n=2048 stride=3 coder=0 patches=683 payload=e3a7efb9971ea0e63f6c248e97867c77280775adbe018e9ed39b846ee555ac85
+ma77-exact qpatch by=34 n=2048 stride=29 coder=0 patches=71 payload=044436c9bc90e9e5263c233de8a53e885b46319f8f9f1e2eac63940ab5976e5c
+ma77-exact qpatch by=120 n=0 stride=0 coder=0 patches=0 payload=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact qpatch by=120 n=0 stride=1 coder=0 patches=0 payload=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact qpatch by=120 n=0 stride=3 coder=0 patches=0 payload=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact qpatch by=120 n=0 stride=29 coder=0 patches=0 payload=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact qpatch by=120 n=1 stride=0 coder=0 patches=0 payload=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact qpatch by=120 n=1 stride=1 coder=1 patches=1 payload=e17c44300a19fb9e3891eb4d30031a0f0b1438a7abd609554b362abfc4e36d5f
+ma77-exact qpatch by=120 n=1 stride=3 coder=0 patches=1 payload=4d59f3fb43d08b9733cc6ca0d37fdeb194705d70aba7e99cf1600f921b07c3ed
+ma77-exact qpatch by=120 n=1 stride=29 coder=0 patches=1 payload=4d59f3fb43d08b9733cc6ca0d37fdeb194705d70aba7e99cf1600f921b07c3ed
+ma77-exact qpatch by=120 n=97 stride=0 coder=0 patches=0 payload=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact qpatch by=120 n=97 stride=1 coder=1 patches=97 payload=b5fa335692cd62aa7f2fecc01a5415066c811d4cc5fb0b1bd903c6a0ff3dd53f
+ma77-exact qpatch by=120 n=97 stride=3 coder=0 patches=33 payload=97ec7b38a5a8010a2c5ed07f0c29a7d6a1d3fe3f306381f6dc25f4efefd90cdf
+ma77-exact qpatch by=120 n=97 stride=29 coder=0 patches=4 payload=c77f7cf571c3ffa53be6630ab537350d23aa2fa98bd96a563d3ecf7a87e648ea
+ma77-exact qpatch by=120 n=128 stride=0 coder=0 patches=0 payload=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact qpatch by=120 n=128 stride=1 coder=1 patches=128 payload=b1984807e5705c812bc8dd83f141a560bde9462a6024bd60a32cdac1c40a7d9e
+ma77-exact qpatch by=120 n=128 stride=3 coder=0 patches=43 payload=fe4ddb28faf665cc1bdd1a08de3293a89bb39f7793b86077d3a7f53b87815d6a
+ma77-exact qpatch by=120 n=128 stride=29 coder=0 patches=5 payload=5dbabe61fd01f1b25b270d9d4ecf0ab3848e5cb65d30bdf8d3b73f51ab06a1ac
+ma77-exact qpatch by=120 n=257 stride=0 coder=0 patches=0 payload=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact qpatch by=120 n=257 stride=1 coder=1 patches=257 payload=fc32b90dceb2dc71a5225e58cbc75c584ad3e1cc0a36136f4c1e37e3fad7fdb0
+ma77-exact qpatch by=120 n=257 stride=3 coder=0 patches=86 payload=3bb6b2b4d2eb6d42213b992df4210e4873a9ea81faba0746cb879ae2f2f49b00
+ma77-exact qpatch by=120 n=257 stride=29 coder=0 patches=9 payload=f4fb658027e8abf34edbc0bdfa16387840c2404c6facb9799f295b168ae00da7
+ma77-exact qpatch by=120 n=2048 stride=0 coder=0 patches=0 payload=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact qpatch by=120 n=2048 stride=1 coder=1 patches=2048 payload=226fe6cfca69149bb6690f3ff25ecb7818f6f658a09de92675cb3ed2d6b94cbc
+ma77-exact qpatch by=120 n=2048 stride=3 coder=0 patches=683 payload=8b147ed0c881fe1b3f6baa54ac6440804afacdcdebb6193de9e07e468f0f5254
+ma77-exact qpatch by=120 n=2048 stride=29 coder=0 patches=71 payload=33a43254a31794f6f07a334c7f5614eb573bb94ad5974b2ed029e3d1281d6bd8
+ma77-exact qpatch by=144 n=0 stride=0 coder=0 patches=0 payload=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact qpatch by=144 n=0 stride=1 coder=0 patches=0 payload=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact qpatch by=144 n=0 stride=3 coder=0 patches=0 payload=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact qpatch by=144 n=0 stride=29 coder=0 patches=0 payload=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact qpatch by=144 n=1 stride=0 coder=0 patches=0 payload=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact qpatch by=144 n=1 stride=1 coder=1 patches=1 payload=d2e45a55cdeed0d3db4c165c91aafa893bb429ef47eb9fc033abf911d86a7a92
+ma77-exact qpatch by=144 n=1 stride=3 coder=0 patches=1 payload=c9c7a57f1e253fd38d563f985c8a2b70f216c3172d08bbb5062564fec7c38a58
+ma77-exact qpatch by=144 n=1 stride=29 coder=0 patches=1 payload=c9c7a57f1e253fd38d563f985c8a2b70f216c3172d08bbb5062564fec7c38a58
+ma77-exact qpatch by=144 n=97 stride=0 coder=0 patches=0 payload=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact qpatch by=144 n=97 stride=1 coder=1 patches=97 payload=73fe0a66e941444839f0ec7394ad2588be56373f4d3c37ff7c79c95dff6cddd0
+ma77-exact qpatch by=144 n=97 stride=3 coder=0 patches=33 payload=ed2d33dd2d31e5f04ba1fa1cf7fb88d8d2c119e84aae3040781db0346d835d47
+ma77-exact qpatch by=144 n=97 stride=29 coder=0 patches=4 payload=5def0c2bae5b6bb85787c1ad542f8abe0f4dd37720d0e2ce52e4222ef22e6294
+ma77-exact qpatch by=144 n=128 stride=0 coder=0 patches=0 payload=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact qpatch by=144 n=128 stride=1 coder=1 patches=128 payload=81a4d6ceed93667f490938af0a8e05369ac5f0ee22dac3daac2caee3e026da43
+ma77-exact qpatch by=144 n=128 stride=3 coder=0 patches=43 payload=bd4c1bd43a77bc20e3b213c324eb998287915dfacb404e9ece90a85b173d0808
+ma77-exact qpatch by=144 n=128 stride=29 coder=0 patches=5 payload=79d9dbc6ff0a6b95702185d5c4e1c072c4f55e9d48504ee6530ee535b229ddc2
+ma77-exact qpatch by=144 n=257 stride=0 coder=0 patches=0 payload=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact qpatch by=144 n=257 stride=1 coder=1 patches=257 payload=c0ee948a28123ef9cdee29c2c283bf3038f5a89470bc7c33b5ec619d245e5e26
+ma77-exact qpatch by=144 n=257 stride=3 coder=0 patches=86 payload=a4c70e489a2289f2f2b676cc6abf099ccc0eb3eb1be45e7e5930a78c0aa5d4b6
+ma77-exact qpatch by=144 n=257 stride=29 coder=0 patches=9 payload=46a3095bc90a8027f7afdf7ebc48fc57c6e60063ea1844ecdf00a0a50f60c2f0
+ma77-exact qpatch by=144 n=2048 stride=0 coder=0 patches=0 payload=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ma77-exact qpatch by=144 n=2048 stride=1 coder=1 patches=2048 payload=4423cfba016e230a0ab290fb7175630a433cf2800a13b7222ad69deeab56c03d
+ma77-exact qpatch by=144 n=2048 stride=3 coder=0 patches=683 payload=a949f15827703a86d425cf39c675ea84f3ac8ab56639b124561226f9451a91b5
+ma77-exact qpatch by=144 n=2048 stride=29 coder=0 patches=71 payload=eacab49f0811147c5f5c251a723918255bb741cc04d0a1a860a3124752f8efa4
+--- PASS: TestMA77NarrowAndPatchWire (0.71s)
+PASS

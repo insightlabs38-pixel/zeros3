@@ -1,0 +1,243 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -108637,11 +108637,12 @@
+ 		try(ncNumcoreFitAffineRobust(t.DT, shape, ncNumcoreGTensor, 0, 4, b, tw))
+ 	}
+ 	if lowOK {
++		delta := ncNumcore_fitDelta(t.DT, b, tw)
+ 		for _, r := range []int{1, 2, 4, 8, 16} {
+ 			if r >= rows || r >= cols {
+ 				break
+ 			}
+-			try(ncNumcoreLowRankFit(t.DT, shape, r, 4, b, tw, 2, 1))
++			try(ncNumcore_lowRankDelta(delta, cols, r, 4, 2, 1))
+ 		}
+ 	}
+ 	if bestP != nil {
+@@ -109440,10 +109441,14 @@
+ // LowRankFit returns a rank-r approximation D ~ U V^T of the float delta (target - base) using
+ // randomized subspace iteration; factors are rounded to prec. rows*cols must fit memory.
+ func ncNumcoreLowRankFit(tdt ncNumcoreDType, shape []int64, r int, prec uint8, base ncNumcoreBase, target []byte, iters int, seed int64) *ncNumcoreParams {
++	cols := int(shape[len(shape)-1])
++	return ncNumcore_lowRankDelta(ncNumcore_fitDelta(tdt, base, target), cols, r, prec, iters, seed)
++}
++
++// Build once when the structured planner tries several independent ranks.
++func ncNumcore_fitDelta(tdt ncNumcoreDType, base ncNumcoreBase, target []byte) []float32 {
+ 	w := tdt.Width()
+ 	n := len(target) / w
+-	cols := int(shape[len(shape)-1])
+-	rows := n / cols
+ 	D := make([]float32, n)
+ 	for i := 0; i < n; i++ {
+ 		b, t := base.at(i), ncNumcoreToF64(tdt, ncNumcoreLE(target, w, i))
+@@ -109453,6 +109458,11 @@
+ 		}
+ 		D[i] = float32(d)
+ 	}
++	return D
++}
++
++func ncNumcore_lowRankDelta(D []float32, cols, r int, prec uint8, iters int, seed int64) *ncNumcoreParams {
++	rows := len(D) / cols
+ 	if r > rows {
+ 		r = rows
+ 	}
+@@ -109499,7 +109509,14 @@
+ 				}
+ 				d := float64(dv)
+ 				x := Xc[j*kk : (j+1)*kk]
+-				for c := 0; c < kk; c++ {
++				c := 0
++				for ; c+3 < kk; c += 4 {
++					o[c] += d * x[c]
++					o[c+1] += d * x[c+1]
++					o[c+2] += d * x[c+2]
++					o[c+3] += d * x[c+3]
++				}
++				for ; c < kk; c++ {
+ 					o[c] += d * x[c]
+ 				}
+ 			}
+@@ -109518,23 +109535,35 @@
+ 				}
+ 				d := float64(dv)
+ 				o := out[j*kk : (j+1)*kk]
+-				for c := 0; c < kk; c++ {
++				c := 0
++				for ; c+3 < kk; c += 4 {
++					o[c] += d * x[c]
++					o[c+1] += d * x[c+1]
++					o[c+2] += d * x[c+2]
++					o[c+3] += d * x[c+3]
++				}
++				for ; c < kk; c++ {
+ 					o[c] += d * x[c]
+ 				}
+ 			}
+ 		}
+ 	}
++	var orthScratch []float64
++	if k >= 8 && max(rows, cols) >= 128 {
++		orthScratch = make([]float64, max(rows, cols)*k)
++	}
+ 	mulD(om, k, Q)
+-	ncNumcore_orth(Q, rows, k)
+-	W := make([]float64, cols*k)
++	ncNumcore_orthCols(Q, rows, k, orthScratch)
++	// Omega is dead. The power and final transpose products clear their destination.
++	W := om
+ 	for it := 0; it < iters; it++ {
+ 		mulDT(Q, k, W)
+-		ncNumcore_orth(W, cols, k)
++		ncNumcore_orthCols(W, cols, k, orthScratch)
+ 		mulD(W, k, Q)
+-		ncNumcore_orth(Q, rows, k)
++		ncNumcore_orthCols(Q, rows, k, orthScratch)
+ 	}
+ 	// B = Q^T D  (k x cols) = (D^T Q)^T ; Z = D^T Q (cols x k)
+-	Z := make([]float64, cols*k)
++	Z := W
+ 	mulDT(Q, k, Z)
+ 	// small SVD of B via eigen-decomposition of Z^T Z (k x k): B B^T = Z^T Z
+ 	G := make([]float64, k*k)
+@@ -109615,6 +109644,52 @@
+ 	}
+ }
+ 
++// Compute the same modified Gram-Schmidt reductions in order, but make
++// the strided column passes contiguous using one caller-owned scratch matrix.
++func ncNumcore_orthCols(X []float64, m, k int, S []float64) {
++	if len(S) < m*k || m < 128 {
++		ncNumcore_orth(X, m, k)
++		return
++	}
++	for row := 0; row < m; row++ {
++		x := X[row*k : (row+1)*k]
++		for c, v := range x {
++			S[c*m+row] = v
++		}
++	}
++	for c := 0; c < k; c++ {
++		x := S[c*m : (c+1)*m]
++		for p := 0; p < c; p++ {
++			y := S[p*m : (p+1)*m]
++			var d float64
++			for i, v := range x {
++				d += v * y[i]
++			}
++			for i := range x {
++				x[i] -= d * y[i]
++			}
++		}
++		var nn float64
++		for _, v := range x {
++			nn += v * v
++		}
++		nn = math.Sqrt(nn)
++		if nn < 1e-30 {
++			clear(x)
++			continue
++		}
++		for i := range x {
++			x[i] /= nn
++		}
++	}
++	for row := 0; row < m; row++ {
++		x := X[row*k : (row+1)*k]
++		for c := range x {
++			x[c] = S[c*m+row]
++		}
++	}
++}
++
+ // jacobiEig diagonalizes the symmetric k x k matrix A; returns eigenvalues and column eigenvectors.
+ func ncNumcore_jacobiEig(A []float64, k int) ([]float64, []float64) {
+ 	a := append([]float64(nil), A...)
+@@ -109689,6 +109764,61 @@
+ 	return cost
+ }
+ 
++type ncNumcore_affChoice struct{ a, c float32 }
++
++// Share sample unpacking but preserve each candidate's native expression,
++// finite fallback and first-on-tie ordering.
++func ncNumcore_affCosts(d ncNumcoreDType, base ncNumcoreBase, target []byte, lo, hi, stride int, cands [4]ncNumcore_affChoice) (scores [4]int) {
++	w := d.Width()
++	mask := ncNumcoreMask(w)
++	var same [4]int
++	for j, c := range cands {
++		same[j] = j
++		for k := 0; k < j; k++ {
++			p := cands[k]
++			if math.Float32bits(c.a) == math.Float32bits(p.a) && math.Float32bits(c.c) == math.Float32bits(p.c) {
++				same[j] = k
++				break
++			}
++		}
++	}
++	for i := lo; i < hi; i += stride {
++		b := base.at(i)
++		tk := ncNumcoreKey(ncNumcoreLE(target, w, i), w)
++		finite := ncNumcoreFinite(b)
++		var fallback uint32
++		var have bool
++		for j, c := range cands {
++			if same[j] != j {
++				continue
++			}
++			var pv uint32
++			ok := false
++			if finite {
++				y := float64(float64(c.a)*b) + float64(c.c)
++				if ncNumcoreFinite(y) {
++					pv = ncNumcoreFromF64(d, y)
++					ok = true
++				}
++			}
++			if !ok {
++				if !have {
++					fallback = ncNumcore_idPred(d, base, i)
++					have = true
++				}
++				pv = fallback
++			}
++			scores[j] += ncNumcoreBitlen(ncNumcoreZigzag((tk-ncNumcoreKey(pv, w))&mask, w))
++		}
++	}
++	for j, k := range same {
++		if j != k {
++			scores[j] = scores[k]
++		}
++	}
++	return scores
++}
++
+ // FitAffineRobust chooses per group among identity, least-squares, scale-only and offset-only
+ // coefficients by the residual bit-length proxy instead of squared error (squared error is
+ // dominated by the few large movers and loses to identity on the typical element).
+@@ -109717,17 +109847,18 @@
+ 		for i := lo; i < hi; i += stride {
+ 			s.add(base.at(i), ncNumcoreToF64(tdt, ncNumcoreLE(target, w, i)))
+ 		}
+-		type cand struct{ a, c float32 }
+ 		a0, c0 := s.solve(0)
+ 		as, _ := s.solve(1)
+ 		_, co := s.solve(2)
+-		cands := []cand{{1, 0}, {ncNumcore_roundCoef(a0, prec), ncNumcore_roundCoef(c0, prec)}, {ncNumcore_roundCoef(as, prec), 0}, {1, ncNumcore_roundCoef(co, prec)}}
+-		best, bc := cands[0], ncNumcore_groupCost(tdt, base, target, lo, hi, stride, 1, 0)
+-		for _, c := range cands[1:] {
+-			if cc := ncNumcore_groupCost(tdt, base, target, lo, hi, stride, c.a, c.c); cc < bc {
+-				best, bc = c, cc
++		cands := [4]ncNumcore_affChoice{{1, 0}, {ncNumcore_roundCoef(a0, prec), ncNumcore_roundCoef(c0, prec)}, {ncNumcore_roundCoef(as, prec), 0}, {1, ncNumcore_roundCoef(co, prec)}}
++		scores := ncNumcore_affCosts(tdt, base, target, lo, hi, stride, cands)
++		pick := 0
++		for j := 1; j < len(scores); j++ {
++			if scores[j] < scores[pick] {
++				pick = j
+ 			}
+ 		}
++		best := cands[pick]
+ 		p.Coef[2*k], p.Coef[2*k+1] = best.a, best.c
+ 	}
+ 	return p

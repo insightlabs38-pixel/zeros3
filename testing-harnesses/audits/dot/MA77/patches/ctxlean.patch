@@ -1,0 +1,26 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -109986,14 +109986,12 @@
+ 	}
+ 	var rawBits int
+ 	syms := make([]uint8, n)
+-	ctxAt := make([]uint8, n)
+ 	for i := 0; i < n; i++ {
+ 		r := ncNumcoreLE(resid, w, i)
+ 		s := ncNumcoreBitlen(r)
+ 		sy := ncNumcore_nrcSym(c, s, er[i])
+ 		syms[i] = uint8(sy)
+ 		x := ncNumcore_nrcCtx(c, er[i])
+-		ctxAt[i] = uint8(x)
+ 		cnt[x][sy]++
+ 		if s > 1 {
+ 			rawBits += s - 1
+@@ -110027,7 +110025,7 @@
+ 	}
+ 	enc := ncNumcore_newRansEnc()
+ 	for i := n - 1; i >= 0; i-- {
+-		t := tabs[ctxAt[i]]
++		t := tabs[ncNumcore_nrcCtx(c, er[i])]
+ 		sy := int(syms[i])
+ 		enc.put(i&1, uint32(t.freq[sy]), uint32(t.start[sy]))
+ 	}

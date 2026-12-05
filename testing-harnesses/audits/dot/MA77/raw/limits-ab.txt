@@ -1,0 +1,243 @@
+variant=stock run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA77Fit/structured/scale/F32-2         	      18	   6224312 ns/op	 1315287 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/scale/BF16-2        	      18	   6369546 ns/op	  725462 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/rank/F32-2          	       6	  19147446 ns/op	 4944013 B/op	     172 allocs/op
+BenchmarkMA77Fit/structured/rank/BF16-2         	       5	  20732552 ns/op	 3567724 B/op	     172 allocs/op
+BenchmarkMA77Fit/structured/dense/F32-2         	       5	  21525621 ns/op	 4944012 B/op	     172 allocs/op
+BenchmarkMA77Fit/structured/dense/BF16-2        	       5	  20693779 ns/op	 3567728 B/op	     172 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA77NarrowAndPatch/narrow/F16/f-1-2         	     170	    691312 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/F16/f0-2          	    9171	     12627 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/F16/f63-2         	    8146	     13200 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/F16/f32767-2      	     164	    733079 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/BF16/f-1-2        	     957	    300466 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/BF16/f0-2         	    1180	    122037 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/BF16/f63-2        	    6604	     19146 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/BF16/f32767-2     	    1338	     81633 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/patch/0-2                	   12529	      9525 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA77NarrowAndPatch/patch/1-2                	     108	   1081424 ns/op	 1507477 B/op	      38 allocs/op
+BenchmarkMA77NarrowAndPatch/patch/3-2                	     292	    415343 ns/op	 1237141 B/op	      35 allocs/op
+BenchmarkMA77NarrowAndPatch/patch/29-2               	     352	    310674 ns/op	 1088401 B/op	      27 allocs/op
+PASS
+variant=first run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA77Fit/structured/scale/F32-2         	      25	   4967317 ns/op	 1315512 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/scale/BF16-2        	      19	   5689664 ns/op	  725472 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/rank/F32-2          	       7	  15416582 ns/op	 3948646 B/op	     158 allocs/op
+BenchmarkMA77Fit/structured/rank/BF16-2         	       7	  15905073 ns/op	 2572384 B/op	     158 allocs/op
+BenchmarkMA77Fit/structured/dense/F32-2         	       6	  17786613 ns/op	 3948645 B/op	     158 allocs/op
+BenchmarkMA77Fit/structured/dense/BF16-2        	       7	  16228771 ns/op	 2572384 B/op	     158 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA77NarrowAndPatch/narrow/F16/f-1-2         	     163	    718984 ns/op	   65664 B/op	       2 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/F16/f0-2          	 1000000	       114.6 ns/op	     128 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/F16/f63-2         	   87679	      1274 ns/op	     128 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/F16/f32767-2      	     169	    707879 ns/op	   65664 B/op	       2 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/BF16/f-1-2        	    1340	     83244 ns/op	   65664 B/op	       2 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/BF16/f0-2         	 1000000	       283.6 ns/op	     128 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/BF16/f63-2        	  333547	       327.9 ns/op	     128 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/BF16/f32767-2     	    1362	     87490 ns/op	   65664 B/op	       2 allocs/op
+BenchmarkMA77NarrowAndPatch/patch/0-2                	   12123	      9897 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA77NarrowAndPatch/patch/1-2                	     100	   1046797 ns/op	 1433920 B/op	      35 allocs/op
+BenchmarkMA77NarrowAndPatch/patch/3-2                	     350	    354382 ns/op	 1212736 B/op	      32 allocs/op
+BenchmarkMA77NarrowAndPatch/patch/29-2               	     439	    262195 ns/op	 1085888 B/op	      24 allocs/op
+PASS
+variant=final run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA77Fit/structured/scale/F32-2         	      25	   5154685 ns/op	 1315289 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/scale/BF16-2        	      24	   6123033 ns/op	  725458 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/rank/F32-2          	       7	  14432758 ns/op	 3176859 B/op	     123 allocs/op
+BenchmarkMA77Fit/structured/rank/BF16-2         	       8	  12692586 ns/op	 1997168 B/op	     123 allocs/op
+BenchmarkMA77Fit/structured/dense/F32-2         	       6	  17325183 ns/op	 3948640 B/op	     158 allocs/op
+BenchmarkMA77Fit/structured/dense/BF16-2        	       6	  16677246 ns/op	 2572384 B/op	     158 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA77NarrowAndPatch/narrow/F16/f-1-2         	     176	    669791 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/F16/f0-2          	 5016991	        21.45 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/F16/f63-2         	  115084	      1029 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/F16/f32767-2      	     180	    661558 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/BF16/f-1-2        	    1995	     67066 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/BF16/f0-2         	28830164	         7.533 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/BF16/f63-2        	 5622229	        21.61 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/BF16/f32767-2     	    1570	     70847 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/patch/0-2                	   12370	      9738 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA77NarrowAndPatch/patch/1-2                	     145	    721763 ns/op	 1433920 B/op	      35 allocs/op
+BenchmarkMA77NarrowAndPatch/patch/3-2                	     417	    328411 ns/op	 1212736 B/op	      32 allocs/op
+BenchmarkMA77NarrowAndPatch/patch/29-2               	     267	    409575 ns/op	 1085888 B/op	      24 allocs/op
+PASS
+variant=final run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA77Fit/structured/scale/F32-2         	      25	   4905683 ns/op	 1315280 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/scale/BF16-2        	      19	   5366058 ns/op	  725461 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/rank/F32-2          	      10	  10776029 ns/op	 3176888 B/op	     123 allocs/op
+BenchmarkMA77Fit/structured/rank/BF16-2         	      10	  11957637 ns/op	 1997169 B/op	     123 allocs/op
+BenchmarkMA77Fit/structured/dense/F32-2         	       6	  17385277 ns/op	 3948645 B/op	     158 allocs/op
+BenchmarkMA77Fit/structured/dense/BF16-2        	       7	  16612017 ns/op	 2572381 B/op	     158 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA77NarrowAndPatch/narrow/F16/f-1-2         	     166	    711329 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/F16/f0-2          	 5557026	        22.72 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/F16/f63-2         	  108548	      1099 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/F16/f32767-2      	     151	    767638 ns/op	   65537 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/BF16/f-1-2        	    1869	    117018 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/BF16/f0-2         	25710096	         5.362 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/BF16/f63-2        	 5355964	        24.07 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/BF16/f32767-2     	    1812	     66031 ns/op	   65539 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/patch/0-2                	   12093	      9724 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA77NarrowAndPatch/patch/1-2                	     114	    962347 ns/op	 1433920 B/op	      35 allocs/op
+BenchmarkMA77NarrowAndPatch/patch/3-2                	     345	    359579 ns/op	 1212737 B/op	      32 allocs/op
+BenchmarkMA77NarrowAndPatch/patch/29-2               	     423	    275811 ns/op	 1085888 B/op	      24 allocs/op
+PASS
+variant=first run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA77Fit/structured/scale/F32-2         	      22	   5358216 ns/op	 1315282 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/scale/BF16-2        	      19	   6878713 ns/op	  725459 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/rank/F32-2          	       7	  16171401 ns/op	 3948694 B/op	     158 allocs/op
+BenchmarkMA77Fit/structured/rank/BF16-2         	       6	  20783715 ns/op	 2572384 B/op	     158 allocs/op
+BenchmarkMA77Fit/structured/dense/F32-2         	       5	  21165529 ns/op	 3948646 B/op	     158 allocs/op
+BenchmarkMA77Fit/structured/dense/BF16-2        	       4	  25207710 ns/op	 2572380 B/op	     158 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA77NarrowAndPatch/narrow/F16/f-1-2         	     144	    839294 ns/op	   65664 B/op	       2 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/F16/f0-2          	 1000000	       132.7 ns/op	     128 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/F16/f63-2         	   89085	      1248 ns/op	     128 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/F16/f32767-2      	     122	   1110782 ns/op	   65664 B/op	       2 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/BF16/f-1-2        	    1432	     83391 ns/op	   65664 B/op	       2 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/BF16/f0-2         	 2317986	        60.97 ns/op	     128 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/BF16/f63-2        	  543285	       229.3 ns/op	     128 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/BF16/f32767-2     	     954	    116225 ns/op	   65664 B/op	       2 allocs/op
+BenchmarkMA77NarrowAndPatch/patch/0-2                	   12332	      9661 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA77NarrowAndPatch/patch/1-2                	     181	    579264 ns/op	 1433920 B/op	      35 allocs/op
+BenchmarkMA77NarrowAndPatch/patch/3-2                	     426	    380422 ns/op	 1212736 B/op	      32 allocs/op
+BenchmarkMA77NarrowAndPatch/patch/29-2               	     436	    253215 ns/op	 1085888 B/op	      24 allocs/op
+PASS
+variant=stock run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA77Fit/structured/scale/F32-2         	      20	   5836337 ns/op	 1315566 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/scale/BF16-2        	      20	   7166893 ns/op	  725460 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/rank/F32-2          	       5	  23310033 ns/op	 4944041 B/op	     172 allocs/op
+BenchmarkMA77Fit/structured/rank/BF16-2         	       6	  19678271 ns/op	 3567725 B/op	     172 allocs/op
+BenchmarkMA77Fit/structured/dense/F32-2         	       5	  23373591 ns/op	 4943996 B/op	     172 allocs/op
+BenchmarkMA77Fit/structured/dense/BF16-2        	       5	  22050837 ns/op	 3567750 B/op	     172 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA77NarrowAndPatch/narrow/F16/f-1-2         	     169	    705993 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/F16/f0-2          	    8901	     16028 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/F16/f63-2         	    6697	     23017 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/F16/f32767-2      	     100	   1027509 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/BF16/f-1-2        	    1292	     96491 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/BF16/f0-2         	    5482	     27993 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/BF16/f63-2        	    7423	     19772 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/BF16/f32767-2     	    1441	     84392 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/patch/0-2                	    9946	     12588 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA77NarrowAndPatch/patch/1-2                	     100	   1148371 ns/op	 1507484 B/op	      38 allocs/op
+BenchmarkMA77NarrowAndPatch/patch/3-2                	     166	    649723 ns/op	 1237141 B/op	      35 allocs/op
+BenchmarkMA77NarrowAndPatch/patch/29-2               	     246	    446522 ns/op	 1088400 B/op	      27 allocs/op
+PASS
+variant=stock run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA77Fit/structured/scale/F32-2         	      20	   5785160 ns/op	 1315558 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/scale/BF16-2        	      20	   6174607 ns/op	  725460 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/rank/F32-2          	       6	  21106540 ns/op	 4944069 B/op	     172 allocs/op
+BenchmarkMA77Fit/structured/rank/BF16-2         	       5	  20811352 ns/op	 3567747 B/op	     172 allocs/op
+BenchmarkMA77Fit/structured/dense/F32-2         	       5	  21300709 ns/op	 4943993 B/op	     172 allocs/op
+BenchmarkMA77Fit/structured/dense/BF16-2        	       6	  23901817 ns/op	 3567728 B/op	     172 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA77NarrowAndPatch/narrow/F16/f-1-2         	     168	    715166 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/F16/f0-2          	   10000	     12323 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/F16/f63-2         	    6277	     19542 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/F16/f32767-2      	     150	    822737 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/BF16/f-1-2        	    1309	     98908 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/BF16/f0-2         	    8310	     14431 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/BF16/f63-2        	    9355	     12925 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/BF16/f32767-2     	    1597	     73538 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/patch/0-2                	   12206	      9862 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA77NarrowAndPatch/patch/1-2                	     130	    959680 ns/op	 1507476 B/op	      38 allocs/op
+BenchmarkMA77NarrowAndPatch/patch/3-2                	     288	    389378 ns/op	 1237136 B/op	      35 allocs/op
+BenchmarkMA77NarrowAndPatch/patch/29-2               	     358	    317121 ns/op	 1088400 B/op	      27 allocs/op
+PASS
+variant=first run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA77Fit/structured/scale/F32-2         	      21	   5649189 ns/op	 1315280 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/scale/BF16-2        	      24	   6240284 ns/op	  725461 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/rank/F32-2          	       7	  18009072 ns/op	 3948660 B/op	     158 allocs/op
+BenchmarkMA77Fit/structured/rank/BF16-2         	       5	  20788763 ns/op	 2572432 B/op	     158 allocs/op
+BenchmarkMA77Fit/structured/dense/F32-2         	       4	  25319386 ns/op	 3948652 B/op	     158 allocs/op
+BenchmarkMA77Fit/structured/dense/BF16-2        	       5	  24181196 ns/op	 2572384 B/op	     158 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA77NarrowAndPatch/narrow/F16/f-1-2         	     151	    820354 ns/op	   65664 B/op	       2 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/F16/f0-2          	 1000000	       100.9 ns/op	     128 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/F16/f63-2         	   81247	      1287 ns/op	     128 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/F16/f32767-2      	     128	    885335 ns/op	   65664 B/op	       2 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/BF16/f-1-2        	     963	    117822 ns/op	   65664 B/op	       2 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/BF16/f0-2         	 1720408	        70.09 ns/op	     128 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/BF16/f63-2        	  423085	       283.3 ns/op	     128 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/BF16/f32767-2     	     903	    128161 ns/op	   65664 B/op	       2 allocs/op
+BenchmarkMA77NarrowAndPatch/patch/0-2                	    6380	     18506 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA77NarrowAndPatch/patch/1-2                	     146	    801583 ns/op	 1433920 B/op	      35 allocs/op
+BenchmarkMA77NarrowAndPatch/patch/3-2                	     310	    346675 ns/op	 1212736 B/op	      32 allocs/op
+BenchmarkMA77NarrowAndPatch/patch/29-2               	     465	    240761 ns/op	 1085888 B/op	      24 allocs/op
+PASS
+variant=final run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA77Fit/structured/scale/F32-2         	      24	   5724532 ns/op	 1315280 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/scale/BF16-2        	      21	   6834982 ns/op	  725465 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/rank/F32-2          	       7	  16007617 ns/op	 3176834 B/op	     123 allocs/op
+BenchmarkMA77Fit/structured/rank/BF16-2         	       8	  17403454 ns/op	 1997168 B/op	     123 allocs/op
+BenchmarkMA77Fit/structured/dense/F32-2         	       5	  22548359 ns/op	 3948662 B/op	     158 allocs/op
+BenchmarkMA77Fit/structured/dense/BF16-2        	       6	  22018528 ns/op	 2572378 B/op	     158 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA77NarrowAndPatch/narrow/F16/f-1-2         	     133	    902844 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/F16/f0-2          	 4995307	        25.04 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/F16/f63-2         	   63283	      1902 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/F16/f32767-2      	     136	    936874 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/BF16/f-1-2        	    1369	     87277 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/BF16/f0-2         	27433362	         4.223 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/BF16/f63-2        	 5519991	        21.29 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA77NarrowAndPatch/narrow/BF16/f32767-2     	    1444	     91698 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA77NarrowAndPatch/patch/0-2                	    6512	     17765 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA77NarrowAndPatch/patch/1-2                	     190	    673239 ns/op	 1433920 B/op	      35 allocs/op
+BenchmarkMA77NarrowAndPatch/patch/3-2                	     289	    390351 ns/op	 1212736 B/op	      32 allocs/op
+BenchmarkMA77NarrowAndPatch/patch/29-2               	     393	    540334 ns/op	 1085888 B/op	      24 allocs/op
+PASS

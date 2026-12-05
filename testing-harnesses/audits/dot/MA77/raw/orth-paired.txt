@@ -1,0 +1,108 @@
+variant=stock run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA77Fit/structured/scale/F32-2         	      24	   5861562 ns/op	 1315513 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/scale/BF16-2        	      24	   6796907 ns/op	  725461 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/rank/F32-2          	       7	  21606578 ns/op	 4944022 B/op	     172 allocs/op
+BenchmarkMA77Fit/structured/rank/BF16-2         	       6	  21822362 ns/op	 3567725 B/op	     172 allocs/op
+PASS
+variant=orthcols run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA77Fit/structured/scale/F32-2         	      24	   6501431 ns/op	 1315512 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/scale/BF16-2        	      24	   6214797 ns/op	  725478 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/rank/F32-2          	       7	  19852113 ns/op	 5025929 B/op	     175 allocs/op
+BenchmarkMA77Fit/structured/rank/BF16-2         	       7	  19862635 ns/op	 3649645 B/op	     175 allocs/op
+PASS
+variant=unroll run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA77Fit/structured/scale/F32-2         	      22	   6389780 ns/op	 1315534 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/scale/BF16-2        	      19	   7121027 ns/op	  725466 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/rank/F32-2          	       7	  19723242 ns/op	 4943995 B/op	     172 allocs/op
+BenchmarkMA77Fit/structured/rank/BF16-2         	       7	  28688082 ns/op	 3567734 B/op	     172 allocs/op
+PASS
+variant=fastfit run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA77Fit/structured/scale/F32-2         	      20	   7041539 ns/op	 1315286 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/scale/BF16-2        	      28	   5968527 ns/op	  725472 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/rank/F32-2          	       8	  15956273 ns/op	 4031267 B/op	     161 allocs/op
+BenchmarkMA77Fit/structured/rank/BF16-2         	       8	  17486773 ns/op	 2654304 B/op	     161 allocs/op
+PASS
+variant=fastfit run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA77Fit/structured/scale/F32-2         	      26	   6481708 ns/op	 1315280 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/scale/BF16-2        	      26	   5819207 ns/op	  725461 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/rank/F32-2          	       8	  16742312 ns/op	 4030570 B/op	     161 allocs/op
+BenchmarkMA77Fit/structured/rank/BF16-2         	       8	  17488290 ns/op	 2654302 B/op	     161 allocs/op
+PASS
+variant=unroll run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA77Fit/structured/scale/F32-2         	      22	   6086616 ns/op	 1315533 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/scale/BF16-2        	      21	   6278137 ns/op	  725472 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/rank/F32-2          	       7	  17494498 ns/op	 4944009 B/op	     172 allocs/op
+BenchmarkMA77Fit/structured/rank/BF16-2         	       7	  19347048 ns/op	 3567723 B/op	     172 allocs/op
+PASS
+variant=orthcols run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA77Fit/structured/scale/F32-2         	      20	   6128828 ns/op	 1315280 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/scale/BF16-2        	      22	   7988266 ns/op	  725465 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/rank/F32-2          	       2	  72698677 ns/op	 5025920 B/op	     175 allocs/op
+BenchmarkMA77Fit/structured/rank/BF16-2         	       6	  22304856 ns/op	 3649648 B/op	     175 allocs/op
+PASS
+variant=stock run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA77Fit/structured/scale/F32-2         	      24	   5783964 ns/op	 1315512 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/scale/BF16-2        	      20	   6725863 ns/op	  725465 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/rank/F32-2          	       7	  18612489 ns/op	 4944022 B/op	     172 allocs/op
+BenchmarkMA77Fit/structured/rank/BF16-2         	       7	  19269845 ns/op	 3567728 B/op	     172 allocs/op
+PASS
+variant=stock run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA77Fit/structured/scale/F32-2         	      25	   5758224 ns/op	 1315280 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/scale/BF16-2        	      24	   6671801 ns/op	  725465 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/rank/F32-2          	       7	  20843550 ns/op	 4944027 B/op	     172 allocs/op
+BenchmarkMA77Fit/structured/rank/BF16-2         	       7	  19771212 ns/op	 3567744 B/op	     172 allocs/op
+PASS
+variant=orthcols run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA77Fit/structured/scale/F32-2         	      20	   6309134 ns/op	 1315286 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/scale/BF16-2        	      21	   6316570 ns/op	  725461 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/rank/F32-2          	       7	  19027963 ns/op	 5025931 B/op	     175 allocs/op
+BenchmarkMA77Fit/structured/rank/BF16-2         	       6	  22521554 ns/op	 3649664 B/op	     175 allocs/op
+PASS
+variant=unroll run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA77Fit/structured/scale/F32-2         	      16	  10571585 ns/op	 1315296 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/scale/BF16-2        	       3	  43466549 ns/op	  725456 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/rank/F32-2          	       6	  22110425 ns/op	 4944010 B/op	     172 allocs/op
+BenchmarkMA77Fit/structured/rank/BF16-2         	       7	  19864413 ns/op	 3568522 B/op	     173 allocs/op
+PASS
+variant=fastfit run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA77Fit/structured/scale/F32-2         	      26	   5042725 ns/op	 1315280 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/scale/BF16-2        	      28	   5238012 ns/op	  725460 B/op	      15 allocs/op
+BenchmarkMA77Fit/structured/rank/F32-2          	       8	  16048001 ns/op	 4031269 B/op	     161 allocs/op
+BenchmarkMA77Fit/structured/rank/BF16-2         	       8	  16606779 ns/op	 2654318 B/op	     161 allocs/op
+PASS

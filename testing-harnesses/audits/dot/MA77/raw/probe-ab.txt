@@ -1,0 +1,28 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA77SparseGate/128x256/page0-2         	      60	   2130964 ns/op	  299394 B/op	       5 allocs/op
+BenchmarkMA77SparseGate/128x256/page0-2         	      57	   2063559 ns/op	  299392 B/op	       5 allocs/op
+BenchmarkMA77SparseGate/128x256/page0-2         	      57	   2103620 ns/op	  299392 B/op	       5 allocs/op
+BenchmarkMA77SparseGate/128x256/page128-2       	      55	   2171892 ns/op	  322434 B/op	       9 allocs/op
+BenchmarkMA77SparseGate/128x256/page128-2       	      56	   2114130 ns/op	  322432 B/op	       9 allocs/op
+BenchmarkMA77SparseGate/128x256/page128-2       	      55	   2158451 ns/op	  322432 B/op	       9 allocs/op
+BenchmarkMA77SparseGate/128x256/page1024-2      	      56	   2141389 ns/op	  322432 B/op	       9 allocs/op
+BenchmarkMA77SparseGate/128x256/page1024-2      	      58	   2348767 ns/op	  322432 B/op	       9 allocs/op
+BenchmarkMA77SparseGate/128x256/page1024-2      	      44	   2559306 ns/op	  322432 B/op	       9 allocs/op
+BenchmarkMA77SparseGate/128x256/page4096-2      	      43	   2404978 ns/op	  322432 B/op	       9 allocs/op
+BenchmarkMA77SparseGate/128x256/page4096-2      	      36	   3591715 ns/op	  322432 B/op	       9 allocs/op
+BenchmarkMA77SparseGate/128x256/page4096-2      	      33	   3240878 ns/op	  322432 B/op	       9 allocs/op
+BenchmarkMA77SparseGate/512x2048/page0-2        	       1	 178392943 ns/op	 8425856 B/op	       5 allocs/op
+BenchmarkMA77SparseGate/512x2048/page0-2        	       1	 180894780 ns/op	 8425856 B/op	       5 allocs/op
+BenchmarkMA77SparseGate/512x2048/page0-2        	      25	   4532398 ns/op	 8425860 B/op	       5 allocs/op
+BenchmarkMA77SparseGate/512x2048/page128-2      	      46	   3134400 ns/op	 1321856 B/op	       9 allocs/op
+BenchmarkMA77SparseGate/512x2048/page128-2      	      50	   2767960 ns/op	 1321856 B/op	       9 allocs/op
+BenchmarkMA77SparseGate/512x2048/page128-2      	      43	   3051262 ns/op	 1321856 B/op	       9 allocs/op
+BenchmarkMA77SparseGate/512x2048/page1024-2     	      28	   4311481 ns/op	 4647808 B/op	       9 allocs/op
+BenchmarkMA77SparseGate/512x2048/page1024-2     	      26	   4401843 ns/op	 4647808 B/op	       9 allocs/op
+BenchmarkMA77SparseGate/512x2048/page1024-2     	      32	   3535180 ns/op	 4647808 B/op	       9 allocs/op
+BenchmarkMA77SparseGate/512x2048/page4096-2     	      33	   3851847 ns/op	 8448896 B/op	       9 allocs/op
+BenchmarkMA77SparseGate/512x2048/page4096-2     	      27	   4128069 ns/op	 8448896 B/op	       9 allocs/op
+BenchmarkMA77SparseGate/512x2048/page4096-2     	      27	   5474021 ns/op	 8448896 B/op	       9 allocs/op
+PASS

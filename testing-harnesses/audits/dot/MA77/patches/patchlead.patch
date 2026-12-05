@@ -1,0 +1,27 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -110806,6 +110806,11 @@
+ 	last := 0
+ 	for b := 0; b*by < len(want); b++ {
+ 		if !bytes.Equal(want[b*by:(b+1)*by], got[b*by:(b+1)*by]) {
++			if p == nil {
++				// Reserve a maximum-length count before the first patch,
++				// then prefix from the tail of that reservation.
++				p = make([]byte, binary.MaxVarintLen64, 2*binary.MaxVarintLen64+by)
++			}
+ 			p = binary.AppendUvarint(p, uint64(b-last))
+ 			p = append(p, want[b*by:(b+1)*by]...)
+ 			last = b
+@@ -110815,7 +110820,11 @@
+ 	if n == 0 {
+ 		return nil, ncNumcoreCStore, 0
+ 	}
+-	p = append(binary.AppendUvarint(nil, uint64(n)), p...)
++	var header [binary.MaxVarintLen64]byte
++	k := binary.PutUvarint(header[:], uint64(n))
++	start := binary.MaxVarintLen64 - k
++	copy(p[start:], header[:k])
++	p = p[start:]
+ 	if z := ncNumcore_deflateBytes(p); len(z)+4 < len(p) {
+ 		return append(binary.AppendUvarint(nil, uint64(len(p))), z...), ncNumcoreCFlate, n
+ 	}

@@ -1,0 +1,54 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -108637,11 +108637,21 @@
+ 		try(ncNumcoreFitAffineRobust(t.DT, shape, ncNumcoreGTensor, 0, 4, b, tw))
+ 	}
+ 	if lowOK {
++		var delta []float32
+ 		for _, r := range []int{1, 2, 4, 8, 16} {
+ 			if r >= rows || r >= cols {
+ 				break
+ 			}
+-			try(ncNumcoreLowRankFit(t.DT, shape, r, 4, b, tw, 2, 1))
++			// A rank-r predictor includes both factor arrays. Even
++			// zero residual bits cannot beat their monotone byte floor.
++			minBytes := (float64(rows) + float64(cols)) * float64(4*r)
++			if minBytes >= best*0.97 {
++				break
++			}
++			if delta == nil {
++				delta = ncNumcore_fitDelta(t.DT, b, tw)
++			}
++			try(ncNumcore_lowRankDelta(delta, cols, r, 4, 2, 1))
+ 		}
+ 	}
+ 	if bestP != nil {
+@@ -109440,10 +109450,14 @@
+ // LowRankFit returns a rank-r approximation D ~ U V^T of the float delta (target - base) using
+ // randomized subspace iteration; factors are rounded to prec. rows*cols must fit memory.
+ func ncNumcoreLowRankFit(tdt ncNumcoreDType, shape []int64, r int, prec uint8, base ncNumcoreBase, target []byte, iters int, seed int64) *ncNumcoreParams {
++	cols := int(shape[len(shape)-1])
++	return ncNumcore_lowRankDelta(ncNumcore_fitDelta(tdt, base, target), cols, r, prec, iters, seed)
++}
++
++// Build once when the structured planner tries several independent ranks.
++func ncNumcore_fitDelta(tdt ncNumcoreDType, base ncNumcoreBase, target []byte) []float32 {
+ 	w := tdt.Width()
+ 	n := len(target) / w
+-	cols := int(shape[len(shape)-1])
+-	rows := n / cols
+ 	D := make([]float32, n)
+ 	for i := 0; i < n; i++ {
+ 		b, t := base.at(i), ncNumcoreToF64(tdt, ncNumcoreLE(target, w, i))
+@@ -109453,6 +109467,11 @@
+ 		}
+ 		D[i] = float32(d)
+ 	}
++	return D
++}
++
++func ncNumcore_lowRankDelta(D []float32, cols, r int, prec uint8, iters int, seed int64) *ncNumcoreParams {
++	rows := len(D) / cols
+ 	if r > rows {
+ 		r = rows
+ 	}

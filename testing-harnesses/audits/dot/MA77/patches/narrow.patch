@@ -1,0 +1,33 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -110325,7 +110325,10 @@
+ // tensor non-narrowable rather than approximate.
+ func ncNumcoreNarrow(src []byte, to ncNumcoreDType) (dst []byte, ok bool) {
+ 	n := len(src) / 4
+-	dst = make([]byte, 2*n)
++	// Most ordinary F32 windows fail the exact narrowing test early.
++	// Start on the stack rather than allocate the complete destination.
++	var small [128]byte
++	out := small[:2*min(n, 64)]
+ 	for i := 0; i < n; i++ {
+ 		b := binary.LittleEndian.Uint32(src[4*i:])
+ 		var h uint32
+@@ -110341,9 +110344,16 @@
+ 				return nil, false
+ 			}
+ 		}
+-		binary.LittleEndian.PutUint16(dst[2*i:], uint16(h))
++		if i == 64 {
++			out = make([]byte, 2*n)
++			copy(out, small[:])
++		}
++		binary.LittleEndian.PutUint16(out[2*i:], uint16(h))
++	}
++	if n <= 64 {
++		return bytes.Clone(out), true
+ 	}
+-	return dst, true
++	return out, true
+ }
+ 
+ // Widen is the exact inverse of Narrow.

@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- MA77 ACTIVE, owner 8762cee0d989e5142963e449e7e1ac, heartbeat 2026-12-05T19:12:20Z, lease through 2026-12-05T19:57:20Z. Source DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43 contiguous 109394–111105.
-- 216 wire/factor results match; saved independent sample, SVD workspace and native encode candidates. Working on fit locality attribution, second codec A/B, gated sparse negative/positive and ordinary tests.
-- Prior closed MA76 ff6c8681e3fd8f98d5b37918aa226923e1c6acbf. Planned LR47 after this for structured update/gate research, then contiguous MA78 begins at 111106 if upstream source pin is unchanged.
+- MA77 closed EFFECTIVE, 2026-12-05T19:17:12Z, contiguous closed DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43 lines 109394–111105. Exact numeric fit workspace/rank guard, sub-kilobyte refusal, numeric entropy encoder and quant-patch prefix improvements. 406 exact transcript checks, seven scoped race and eleven native checks; experimental sparse gate not proposed.
+- Latest examined development head 608b9ee59a42e222e485d2ea405351fa45222d69 still marked DF40 active, Duet F21 closed. Source pin read-only.
+- Next LR47 research: exact structured update geometry and costed admission, with recent primary sources and an honest raw/authenticated I/O comparison. Next contiguous MA78 111106, remap only if upstream closes. No lease claimed.

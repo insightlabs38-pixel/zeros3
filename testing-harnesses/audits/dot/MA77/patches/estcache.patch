@@ -1,0 +1,74 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -109965,14 +109965,69 @@
+ 	return bitsTotal/8 + float64(tab)
+ }
+ 
++// Count each residual length once. The per-context tables also synthesize the
++// one-context tables by integer summation; entropy accumulation keeps native order.
++func ncNumcore_nrcEstimates(w int, resid []byte, er []uint8, n int) [4]float64 {
++	const syms = ncNumcoreNRCSyms
++	var counts [2][4][syms]int
++	var totals [4]int
++	raw := 0
++	for i := 0; i < n; i++ {
++		lenBits := ncNumcoreBitlen(ncNumcoreLE(resid, w, i))
++		x := int(er[i]) >> 4
++		counts[0][x][lenBits+int(er[i])]++
++		counts[1][x][lenBits]++
++		totals[x]++
++		raw += max(0, lenBits-1)
++	}
++	var e [4]float64
++	// Same operands and summation order. Only repeated short bin counts
++	// share Log2 results, independently per context and total.
++	var cached [5][64]float64
++	logp := func(row, v, tot int) float64 {
++		if v >= len(cached[row]) {
++			return math.Log2(float64(v) / float64(tot))
++		}
++		p := cached[row][v]
++		if p == 0 {
++			p = math.Log2(float64(v) / float64(tot))
++			cached[row][v] = p
++		}
++		return p
++	}
++	for kind := 0; kind < 2; kind++ {
++		b0, b4 := float64(raw), float64(raw)
++		t0, t4 := 0, 0
++		for j := 0; j < syms; j++ {
++			v := counts[kind][0][j] + counts[kind][1][j] + counts[kind][2][j] + counts[kind][3][j]
++			if v > 0 {
++				b0 -= float64(v) * logp(4, v, n)
++				t0 += 3
++			}
++		}
++		for x, tot := range totals {
++			for _, v := range counts[kind][x] {
++				if v > 0 {
++					b4 -= float64(v) * logp(x, v, tot)
++					t4 += 3
++				}
++			}
++		}
++		e[kind] = b0/8 + float64(t0)
++		e[kind+2] = b4/8 + float64(t4)
++	}
++	return e
++}
++
+ // NRCEncode codes residual words against prediction exponents with the best configuration.
+ func ncNumcoreNRCEncode(d ncNumcoreDType, resid, pred []byte) []byte {
+ 	w := d.Width()
+ 	n := len(resid) / w
+ 	er, eb := ncNumcoreExps(d, pred)
+ 	best, bestE := ncNumcore_nrcCfg{true, 1}, math.Inf(1)
+-	for _, c := range []ncNumcore_nrcCfg{{true, 1}, {false, 1}, {true, 4}, {false, 4}} {
+-		if e := ncNumcore_nrcEstimate(c, w, resid, er, n); e < bestE {
++	est := ncNumcore_nrcEstimates(w, resid, er, n)
++	for i, c := range []ncNumcore_nrcCfg{{true, 1}, {false, 1}, {true, 4}, {false, 4}} {
++		if e := est[i]; e < bestE {
+ 			best, bestE = c, e
+ 		}
+ 	}

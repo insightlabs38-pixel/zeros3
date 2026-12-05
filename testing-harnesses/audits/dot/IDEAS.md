@@ -469,3 +469,11 @@ Try exact small spectral/scale witnesses and a measured read budget on
 authenticated windows, not a simplistic count of uncoalesced offsets.
 Sampling a raw base and a compressed authenticated base can have opposite
 I/O outcomes; validate no missed structured admissions and bounded RSS.
+
+### MA77-IDEA-01: Physically priced exact sparse fit screening
+A compact copy of existing probe coordinates preserves both decisions.
+Largest controlled tiny-block case saved logical input but requested
+thousands of reads; at larger geometry neither authentic slice saved.
+Before rollout, compare exact per-reader union of authenticated windows,
+reuse on a subsequent accepted full fit, and placement sensitivity on
+broader held-out model histories. Do not treat visual rank as exactness.

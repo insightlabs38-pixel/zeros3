@@ -1,0 +1,34 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -109499,7 +109499,14 @@
+ 				}
+ 				d := float64(dv)
+ 				x := Xc[j*kk : (j+1)*kk]
+-				for c := 0; c < kk; c++ {
++				c := 0
++				for ; c+3 < kk; c += 4 {
++					o[c] += d * x[c]
++					o[c+1] += d * x[c+1]
++					o[c+2] += d * x[c+2]
++					o[c+3] += d * x[c+3]
++				}
++				for ; c < kk; c++ {
+ 					o[c] += d * x[c]
+ 				}
+ 			}
+@@ -109518,7 +109525,14 @@
+ 				}
+ 				d := float64(dv)
+ 				o := out[j*kk : (j+1)*kk]
+-				for c := 0; c < kk; c++ {
++				c := 0
++				for ; c+3 < kk; c += 4 {
++					o[c] += d * x[c]
++					o[c+1] += d * x[c+1]
++					o[c+2] += d * x[c+2]
++					o[c+3] += d * x[c+3]
++				}
++				for ; c < kk; c++ {
+ 					o[c] += d * x[c]
+ 				}
+ 			}
