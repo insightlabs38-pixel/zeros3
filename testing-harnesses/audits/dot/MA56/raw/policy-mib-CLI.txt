@@ -1,0 +1,18 @@
+=== RUN   TestMA56SoftLimitCLI
+=== RUN   TestMA56SoftLimitCLI/largest
+    ma56_policy_test.go:87: MA56CLI case=largest output=2026/12/05 05:52:22 zeros3: authority index-status: stat <scratch>/TestMA56SoftLimitCLIlargest3330136379/001/FORMAT.json: no such file or directory
+=== RUN   TestMA56SoftLimitCLI/overflow
+    ma56_policy_test.go:87: MA56CLI case=overflow output=2026/12/05 05:52:22 zeros3: authority: max-memory-mib is too large
+=== RUN   TestMA56SoftLimitCLI/wrap-to-zero
+    ma56_policy_test.go:87: MA56CLI case=wrap-to-zero output=2026/12/05 05:52:22 zeros3: authority: max-memory-mib is too large
+=== RUN   TestMA56SoftLimitCLI/explicit-env-wins
+    ma56_policy_test.go:87: MA56CLI case=explicit-env-wins output=2026/12/05 05:52:22 zeros3: authority index-status: stat <scratch>/TestMA56SoftLimitCLIexplicit-env-wins2214555840/001/FORMAT.json: no such file or directory
+=== RUN   TestMA56SoftLimitCLI/disabled
+    ma56_policy_test.go:87: MA56CLI case=disabled output=2026/12/05 05:52:22 zeros3: authority index-status: stat <scratch>/TestMA56SoftLimitCLIdisabled3618382240/001/FORMAT.json: no such file or directory
+--- PASS: TestMA56SoftLimitCLI (0.04s)
+    --- PASS: TestMA56SoftLimitCLI/largest (0.01s)
+    --- PASS: TestMA56SoftLimitCLI/overflow (0.01s)
+    --- PASS: TestMA56SoftLimitCLI/wrap-to-zero (0.01s)
+    --- PASS: TestMA56SoftLimitCLI/explicit-env-wins (0.01s)
+    --- PASS: TestMA56SoftLimitCLI/disabled (0.01s)
+PASS

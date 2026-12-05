@@ -1,0 +1,12 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -88807,6 +88807,9 @@
+ 		os.Setenv("ZEROS3_CHUNK_CACHE_MIB", "0")
+ 	}
+ 	if os.Getenv("GOMEMLIMIT") == "" && *memMiB > 0 {
++		if *memMiB > math.MaxInt64>>20 {
++			log.Fatal("zeros3: authority: max-memory-mib is too large")
++		}
+ 		debug.SetMemoryLimit(*memMiB << 20)
+ 		go followSoftLimit(*memMiB << 20)
+ 	}

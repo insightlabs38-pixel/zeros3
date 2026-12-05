@@ -1,0 +1,20 @@
+=== RUN   TestMA56SoftLimitCLI
+=== RUN   TestMA56SoftLimitCLI/largest
+    ma56_policy_test.go:87: MA56CLI case=largest output=2026/12/05 05:51:13 zeros3: authority index-status: stat <scratch>/TestMA56SoftLimitCLIlargest4232155908/001/FORMAT.json: no such file or directory
+=== RUN   TestMA56SoftLimitCLI/overflow
+    ma56_policy_test.go:87: MA56CLI case=overflow output=2026/12/05 05:51:13 zeros3: authority index-status: stat <scratch>/TestMA56SoftLimitCLIoverflow1867434201/001/FORMAT.json: no such file or directory
+    ma56_policy_test.go:89: expected refusal "max-memory-mib is too large", got error=exit status 1 output="2026/12/05 05:51:13 zeros3: authority index-status: stat <scratch>/TestMA56SoftLimitCLIoverflow1867434201/001/FORMAT.json: no such file or directory\n"
+=== RUN   TestMA56SoftLimitCLI/wrap-to-zero
+    ma56_policy_test.go:87: MA56CLI case=wrap-to-zero output=2026/12/05 05:51:13 zeros3: authority index-status: stat <scratch>/TestMA56SoftLimitCLIwrap-to-zero3414211989/001/FORMAT.json: no such file or directory
+    ma56_policy_test.go:89: expected refusal "max-memory-mib is too large", got error=exit status 1 output="2026/12/05 05:51:13 zeros3: authority index-status: stat <scratch>/TestMA56SoftLimitCLIwrap-to-zero3414211989/001/FORMAT.json: no such file or directory\n"
+=== RUN   TestMA56SoftLimitCLI/explicit-env-wins
+    ma56_policy_test.go:87: MA56CLI case=explicit-env-wins output=2026/12/05 05:51:13 zeros3: authority index-status: stat <scratch>/TestMA56SoftLimitCLIexplicit-env-wins1979656821/001/FORMAT.json: no such file or directory
+=== RUN   TestMA56SoftLimitCLI/disabled
+    ma56_policy_test.go:87: MA56CLI case=disabled output=2026/12/05 05:51:13 zeros3: authority index-status: stat <scratch>/TestMA56SoftLimitCLIdisabled2296413845/001/FORMAT.json: no such file or directory
+--- FAIL: TestMA56SoftLimitCLI (0.09s)
+    --- PASS: TestMA56SoftLimitCLI/largest (0.03s)
+    --- FAIL: TestMA56SoftLimitCLI/overflow (0.01s)
+    --- FAIL: TestMA56SoftLimitCLI/wrap-to-zero (0.01s)
+    --- PASS: TestMA56SoftLimitCLI/explicit-env-wins (0.02s)
+    --- PASS: TestMA56SoftLimitCLI/disabled (0.01s)
+FAIL

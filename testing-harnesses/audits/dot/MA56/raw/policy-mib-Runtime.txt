@@ -1,0 +1,33 @@
+=== RUN   TestMA56SoftLimitRuntime
+=== RUN   TestMA56SoftLimitRuntime/off
+    ma56_policy_test.go:58: 
+        === RUN   TestMA56SoftLimitRuntimeChild
+        MA56POLICY setting=off input=18446744073709551615 signed=-1 initial_live=388184 bound=33554432 effective=9223372036854775807 automatic_gc=0 peak_rss=114792 kB
+            ma56_policy_test.go:48: expected the retained floor while live heap fits: got=9223372036854775807 want=33554432
+        --- FAIL: TestMA56SoftLimitRuntimeChild (0.38s)
+        FAIL
+    ma56_policy_test.go:60: exit status 1
+=== RUN   TestMA56SoftLimitRuntime/0
+    ma56_policy_test.go:58: 
+        === RUN   TestMA56SoftLimitRuntimeChild
+        MA56POLICY setting=0 input=0 signed=0 initial_live=388376 bound=33554432 effective=33554432 automatic_gc=95 peak_rss=18260 kB
+        --- PASS: TestMA56SoftLimitRuntimeChild (0.39s)
+        PASS
+=== RUN   TestMA56SoftLimitRuntime/25
+    ma56_policy_test.go:58: 
+        === RUN   TestMA56SoftLimitRuntimeChild
+        MA56POLICY setting=25 input=25 signed=25 initial_live=388056 bound=33554432 effective=33554432 automatic_gc=95 peak_rss=18268 kB
+        --- PASS: TestMA56SoftLimitRuntimeChild (0.39s)
+        PASS
+=== RUN   TestMA56SoftLimitRuntime/100
+    ma56_policy_test.go:58: 
+        === RUN   TestMA56SoftLimitRuntimeChild
+        MA56POLICY setting=100 input=100 signed=100 initial_live=388024 bound=33554432 effective=33554432 automatic_gc=23 peak_rss=21264 kB
+        --- PASS: TestMA56SoftLimitRuntimeChild (0.37s)
+        PASS
+--- FAIL: TestMA56SoftLimitRuntime (1.57s)
+    --- FAIL: TestMA56SoftLimitRuntime/off (0.39s)
+    --- PASS: TestMA56SoftLimitRuntime/0 (0.40s)
+    --- PASS: TestMA56SoftLimitRuntime/25 (0.41s)
+    --- PASS: TestMA56SoftLimitRuntime/100 (0.37s)
+FAIL

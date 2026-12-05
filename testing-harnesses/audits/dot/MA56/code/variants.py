@@ -7,12 +7,31 @@ def rep(a,b):
     assert s.count(a)==1,(a,s.count(a))
     s=s.replace(a,b)
 m=set(sys.argv[3:])
+if 'gogc' in m:
+    rep(
+        '\t\twant := authSoftLimit(bound, int64(min(s[0].Value.Uint64(), math.MaxInt64)), int64(min(s[1].Value.Uint64(), math.MaxInt64)))',
+        '\t\t// The runtime metric carries the signed GC percent in a uint64.\n'
+        '\t\t// Preserve negative values (GOGC=off) as no growth headroom.\n'
+        '\t\twant := authSoftLimit(bound, int64(min(s[0].Value.Uint64(), math.MaxInt64)), int64(s[1].Value.Uint64()))',
+    )
+if 'mib' in m:
+    rep(
+        '\tif os.Getenv("GOMEMLIMIT") == "" && *memMiB > 0 {',
+        '\tif os.Getenv("GOMEMLIMIT") == "" && *memMiB > 0 {\n'
+        '\t\tif *memMiB > math.MaxInt64>>20 {\n'
+        '\t\t\tlog.Fatal("zeros3: authority: max-memory-mib is too large")\n'
+        '\t\t}',
+    )
 a=s.index('func (g *rgGraph) readTab(')
 b=s.index('// saveReadTab keeps',a)
 z=s[a:b]
 if 'scratch' in m:
     assert z.count('w := rgPW{}')==1
     z=z.replace('w := rgPW{}','var local [256]byte\n\tw := rgPW{b:local[:0]}')
+if 'stack' in m:
+    assert 'scratch' not in m
+    z=z.replace('w := rgPW{}','var w rgReadKeyBytes')
+    z=z.replace('sha256.Sum256(w.b)','w.sum()')
 if 'seen' in m:
     old='''	seen := map[int32]int{} // depth-first ordinal: the closure's shape (shared bases, revisits)
 	var walk func(x int32) bool
@@ -59,6 +78,10 @@ if 'value' in m:
     z=z.replace('return c, &k, true','return c,k,true,true')
     z=z.replace('return rgReadCosts{}, &k, false','return rgReadCosts{},k,true,false')
 s=s[:a]+z+s[b:]
+if 'stack' in m:
+    body=Path(__file__).with_name('stack-body.txt').read_text()
+    where=s.index("// readTab looks up")
+    s=s[:where]+body+"\n"+s[where:]
 if 'value' in m:
     rep("// readTab looks up v's closure; it returns the persistent key for storing a miss (nil: not keyable).","// readTab looks up v's closure and reports the exact persistent key and whether it can be stored.")
     rep('c, pk, ok := e.g.readTab(e, v, whole)','c, pk, keyable, ok := e.g.readTab(e, v, whole)')
@@ -86,6 +109,38 @@ if 'split' in m:
 	less:=func(a,b [16]byte)int{return bytes.Compare(a[:],b[:])}
 	slices.SortFunc(keys[:used],less)
 	if used<rgReadTabMax {slices.SortFunc(keys[used:],less)}
+'''
+    assert z.count(old)==1
+    z=z.replace(old,new)
+if 'prefix' in m:
+    assert 'split' in m
+    old='''	slices.SortFunc(keys[:used],less)
+	if used<rgReadTabMax {slices.SortFunc(keys[used:],less)}
+'''
+    new='''	// Pick the needed lexicographic prefix before sorting very large
+	// priority groups. All keys sharing the boundary byte stay in
+	// the sorted prefilter, so the final exact prefix is unchanged.
+	sortPrefix:=func(group [][16]byte,need int) {
+		if need>=len(group) || len(group)-need<8192 {
+			slices.SortFunc(group,less)
+			return
+		}
+		var hist [256]int
+		for _,k:=range group{hist[k[0]]++}
+		pivot,total:=0,hist[0]
+		for total<need {pivot++;total+=hist[pivot]}
+		if len(group)-total<8192 {
+			slices.SortFunc(group,less)
+			return
+		}
+		j:=0
+		for i,k:=range group {
+			if int(k[0])<=pivot{group[i],group[j]=group[j],group[i];j++}
+		}
+		slices.SortFunc(group[:j],less)
+	}
+	sortPrefix(keys[:used],rgReadTabMax)
+	if used<rgReadTabMax {sortPrefix(keys[used:],rgReadTabMax-used)}
 '''
     assert z.count(old)==1
     z=z.replace(old,new)

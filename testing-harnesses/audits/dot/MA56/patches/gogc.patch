@@ -1,0 +1,13 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -88674,7 +88674,9 @@
+ 		if s[0].Value.Kind() != metrics.KindUint64 || s[1].Value.Kind() != metrics.KindUint64 {
+ 			return
+ 		}
+-		want := authSoftLimit(bound, int64(min(s[0].Value.Uint64(), math.MaxInt64)), int64(min(s[1].Value.Uint64(), math.MaxInt64)))
++		// The runtime metric carries the signed GC percent in a uint64.
++		// Preserve negative values (GOGC=off) as no growth headroom.
++		want := authSoftLimit(bound, int64(min(s[0].Value.Uint64(), math.MaxInt64)), int64(s[1].Value.Uint64()))
+ 		if cur := debug.SetMemoryLimit(-1); want > cur || want < cur-cur/4 {
+ 			debug.SetMemoryLimit(want)
+ 		}

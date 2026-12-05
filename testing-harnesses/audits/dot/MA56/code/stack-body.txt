@@ -1,0 +1,33 @@
+// rgReadKeyBytes keeps bounded closures private to the lookup frame. The spill
+// owns a separate allocation; neither append nor the result can retain local.
+type rgReadKeyBytes struct {
+ local [256]byte
+ n int
+ spill []byte
+}
+func (w *rgReadKeyBytes) room(n int)bool{
+ if w.spill!=nil {return false}
+ if n<=len(w.local)-w.n{return true}
+ w.spill=make([]byte,w.n,2*len(w.local))
+ copy(w.spill,w.local[:w.n])
+ return false
+}
+func (w *rgReadKeyBytes) u(v uint64){
+ if w.room(binary.MaxVarintLen64){
+  w.n+=binary.PutUvarint(w.local[w.n:],v)
+ }else{w.spill=binary.AppendUvarint(w.spill,v)}
+}
+func (w *rgReadKeyBytes) i(v int64){
+ if w.room(binary.MaxVarintLen64){
+  w.n+=binary.PutVarint(w.local[w.n:],v)
+ }else{w.spill=binary.AppendVarint(w.spill,v)}
+}
+func (w *rgReadKeyBytes) sha(s [32]byte) {
+ if w.room(len(s)){
+  copy(w.local[w.n:],s[:]);w.n+=len(s)
+ }else{w.spill=append(w.spill,s[:]...)}
+}
+func (w *rgReadKeyBytes) sum()[32]byte{
+ if w.spill!=nil {return sha256.Sum256(w.spill)}
+ return sha256.Sum256(w.local[:w.n])
+}
