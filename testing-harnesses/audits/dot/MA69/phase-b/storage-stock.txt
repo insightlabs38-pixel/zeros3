@@ -1,0 +1,23 @@
+=== RUN   TestMA69DeltaEconomics
+=== RUN   TestMA69DeltaEconomics/linux-amd64-v1-linked
+    ma69_storage_test.go:40: version=1 image_B=1814346 unit_table_B=18270 skeleton_B=129 canonical=50a58f600905d13768ceebb35bac62ea89dae6147d14332e92621d70455adaf7
+    ma69_storage_test.go:40: version=2 image_B=1818442 unit_table_B=18270 skeleton_B=130 canonical=fdd6db93e23306eba6b3a3be61e873aecbf29e36565be74945349d26a96d6761
+    ma69_storage_test.go:53: delta_envelope raw=103915 canonical=78338 raw_digest=355c4e4b71f52787608e482a428238e79c715e2072597b549527d73ca774d4a2 canonical_digest=d678a2790c696de47545f6427e0c38b178194d4b5bf7cfd890b4e56053adedef
+=== RUN   TestMA69DeltaEconomics/linux-amd64-v1-stripped
+    ma69_storage_test.go:40: version=1 image_B=1654908 unit_table_B=14500 skeleton_B=121 canonical=4659bda027f6b5834dc2cfaf6349c92359743754c281f256c4491f7a7cdd917c
+    ma69_storage_test.go:40: version=2 image_B=1659004 unit_table_B=14500 skeleton_B=122 canonical=176d7eac353fe22f7c382c211e8b9d48b834d2288995d7ec0146598eeb744658
+    ma69_storage_test.go:53: delta_envelope raw=96543 canonical=96773 raw_digest=241c522b80d320bbf4d393ec68f452866fefde730fe33b4bc58e809c9c41bfcc canonical_digest=34832895da7a69c1bdf16c6f5abf685fb5dca28a83f5eaa7aec04031f351ef90
+=== RUN   TestMA69DeltaEconomics/windows-amd64-v1-linked
+    ma69_storage_test.go:40: version=1 image_B=1944576 unit_table_B=18920 skeleton_B=108 canonical=4b19a76b4421aa18c3a48ac973e702a70d9b7649cae29947ceae31ec4dbedd9c
+    ma69_storage_test.go:40: version=2 image_B=1948160 unit_table_B=18920 skeleton_B=108 canonical=a080198e65289cfdd13ba6ca4176606d88c50e42d34007810eaf1001215a436e
+    ma69_storage_test.go:53: delta_envelope raw=130255 canonical=107686 raw_digest=6d96f90b34987e14ebd00c4a9f8c8f6984667ca23dfbd7cc5bc51182f086d8ab canonical_digest=e36b1b3ecef59c058fb9e2aa431a576432e53e78a2c24595567d63fa547d4d0c
+=== RUN   TestMA69DeltaEconomics/windows-amd64-v1-stripped
+    ma69_storage_test.go:40: version=1 image_B=1799168 unit_table_B=14967 skeleton_B=100 canonical=dfdc38da51af2e1a5ce50f5145891c39741d31e85c26c4fbdf37c01ca9b895f9
+    ma69_storage_test.go:40: version=2 image_B=1802752 unit_table_B=14967 skeleton_B=100 canonical=0bfdd865b25ecb51f812f61fb95d9786426173f7ac7b246a1a412b1e359c880c
+    ma69_storage_test.go:53: delta_envelope raw=124477 canonical=124314 raw_digest=6e41d2a9d1beaa384a9b90c3e6019a6a783c6f0e686bd4cf7dee0058d2e8a3d7 canonical_digest=0e08b1918b90020d274a344d7aac88c777a6008372d2012721bf51d810360359
+--- PASS: TestMA69DeltaEconomics (1.15s)
+    --- PASS: TestMA69DeltaEconomics/linux-amd64-v1-linked (0.74s)
+    --- PASS: TestMA69DeltaEconomics/linux-amd64-v1-stripped (0.11s)
+    --- PASS: TestMA69DeltaEconomics/windows-amd64-v1-linked (0.17s)
+    --- PASS: TestMA69DeltaEconomics/windows-amd64-v1-stripped (0.13s)
+PASS

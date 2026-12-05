@@ -1,0 +1,139 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -98809,20 +98809,20 @@
+ 	us = slices.Compact(us)
+ 	at := map[uint32]uint64{}
+ 	bad := map[uint32]bool{}
+-	byVA := map[uint64]bool{}
+ 	for _, u := range us {
+ 		if v, ok := at[u.hash]; ok && v != u.va {
+ 			bad[u.hash] = true
+ 		}
+ 		at[u.hash] = u.va
+ 	}
+-	return slices.DeleteFunc(us, func(u exeUnit) bool {
+-		if bad[u.hash] || byVA[u.va] {
+-			return true // a second name at one address keeps the first only
++	out := us[:0]
++	for _, u := range us {
++		if bad[u.hash] || len(out) > 0 && out[len(out)-1].va == u.va {
++			continue
+ 		}
+-		byVA[u.va] = true
+-		return false
+-	})
++		out = append(out, u)
++	}
++	return out
+ }
+ 
+ // exePclntab finds and reads a Go 1.18+ function table (pcHeader magic 0xfffffff0/1, x86, 8-byte pointers)
+@@ -99024,20 +99024,39 @@
+ 			}
+ 			continue
+ 		}
+-		reg := slices.Clone(b[r.off : r.off+r.size]) // candidates are tested on original bytes, as the decoder sees them
+ 		out := b[r.off : r.off+r.size]
+-		var spans [][2]int64 // rewritten instructions, region indexes [candidate, slot end)
++		last := int64(-exeLookBack - 4)
++		var old [4]byte
++		var halo [exeLookBack + 2]byte
++		rs := exeRestartRuns{out: make([]uint16, (r.size+exeBlock-1)/exeBlock)}
+ 		for i := int64(0); i < r.size; {
+-			slot, bias, ok := exeCandidate(reg, 0, i, r.size)
++			var slot int64
++			var bias uint8
++			var ok bool
++			if i-exeLookBack < last+4 {
++				// Candidate recognition looks behind at most five bytes, and
++				// each rewrite advances at least five. Only the last replaced
++				// slot can overlap the original bytes needed by this candidate.
++				a, b := max(0, i-exeLookBack), min(r.size, i+2)
++				copy(halo[:], out[a:b])
++				if p, q := max(a, last), min(b, last+4); p < q {
++					copy(halo[p-a:q-a], old[p-last:q-last])
++				}
++				slot, bias, ok = exeCandidate(halo[:b-a], a, i, r.size)
++			} else {
++				slot, bias, ok = exeCandidate(out, 0, i, r.size)
++			}
+ 			if !ok {
+ 				i++
+ 				continue
+ 			}
+-			raw := binary.LittleEndian.Uint32(reg[slot:])
++			raw := binary.LittleEndian.Uint32(out[slot:])
+ 			target := r.va + uint64(slot) + 4 + uint64(bias) + uint64(int64(int32(raw)))
+ 			if h, ok := byVA[target]; ok {
++				binary.LittleEndian.PutUint32(old[:], raw)
++				last = slot
+ 				binary.LittleEndian.PutUint32(out[slot:], h)
+-				spans = append(spans, [2]int64{i, slot + 4})
++				rs.add(i, slot+4)
+ 				i = slot + 4
+ 				continue
+ 			}
+@@ -99049,7 +99068,8 @@
+ 			}
+ 			i++
+ 		}
+-		t.restart = append(t.restart, exeRestarts(spans, r.size))
++		rs.flush()
++		t.restart = append(t.restart, rs.out)
+ 	}
+ 	return t, nil
+ }
+@@ -99063,11 +99083,13 @@
+ 			binary.LittleEndian.PutUint64(reg[o:], exeTag|uint64(h))
+ 			continue
+ 		}
+-		if _, clash := t.units[uint32(w)]; clash && w&^0xffffffff == exeTag {
+-			if len(t.except) >= exeMaxExceptions {
+-				return fmt.Errorf("%w: too many exceptions", errExe)
++		if w&^0xffffffff == exeTag {
++			if _, clash := t.units[uint32(w)]; clash {
++				if len(t.except) >= exeMaxExceptions {
++					return fmt.Errorf("%w: too many exceptions", errExe)
++				}
++				t.except[r.off+int64(o)] = true
+ 			}
+-			t.except[r.off+int64(o)] = true
+ 		}
+ 	}
+ 	return nil
+@@ -99090,6 +99112,35 @@
+ 	}
+ }
+ 
++// exeRestartRuns merges the integer intervals that cannot serve as restarts.
++type exeRestartRuns struct {
++	out         []uint16
++	from, until int64
++}
++
++func (q *exeRestartRuns) add(start, end int64) {
++	a, b := start+1, end+exeLookBack
++	if a > q.until {
++		q.flush()
++		q.from, q.until = a, b
++	} else {
++		q.until = max(q.until, b)
++	}
++}
++
++func (q *exeRestartRuns) flush() {
++	if q.until == 0 {
++		return
++	}
++	// The original cursor consumes a disallowed run while finding its
++	// first block's restart. Later boundaries within that run do not
++	// rewind the span cursor, even when the first delta was saturated.
++	k := (q.from + exeBlock - 1) / exeBlock
++	if k < int64(len(q.out)) && k*exeBlock < q.until {
++		q.out[k] = uint16(min(q.until-k*exeBlock, 0xffff))
++	}
++}
++
+ // exeRestarts picks, per block, the first index at or after the block start where a decode may begin: no
+ // rewritten instruction ends within exeLookBack bytes before it or straddles it.
+ func exeRestarts(spans [][2]int64, size int64) []uint16 {
