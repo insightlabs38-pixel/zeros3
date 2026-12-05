@@ -1107,6 +1107,7 @@ func TestDF40SealWriteFault(t *testing.T) {
 // segment file into a pack when it opens a store: pre-existing, content-preserving,
 // and the same for stores without binary manifests.)
 func TestDF40PrefeatureBinaryManifests(t *testing.T) {
+	g1CDCSpecific(t, "storelevel") // DF40: asserts the manifestbin refusal; body records raise the format level above the old build
 	if testing.Short() {
 		t.Skip("builds a historical binary")
 	}

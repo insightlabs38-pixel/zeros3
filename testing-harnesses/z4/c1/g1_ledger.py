@@ -68,6 +68,8 @@ RULES = [
  (r"^(B5FeatureGate|DF23NativeFeatureGate|DF33BigDictPublicationKill|FB09LegacyCopy)$", ["format-level-moves-with-records", "format-stable-under-maintenance"]),
  (r"^(B4OnlineReclaimsDeadData|FB03_MaintModel)$", ["gc-counts-components", "maintenance-crash-converges"]),
  (r"^DF38", ["remote-collect-protects-live", "gc-counts-components"]),
+ # DF40: an old build refuses the binary-manifest fence; under the hook the format level refuses first
+ (r"^DF40PrefeatureBinaryManifests$", ["format-level-moves-with-records", "format-stable-under-maintenance"]),
 ]
 # the classes of the g1CDCSpecific labels, for the report
 # cdcbaseline (DF39): the test's premise is a CDC-authoritative store that the optimizer or migration admits from.

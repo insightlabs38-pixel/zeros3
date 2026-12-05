@@ -1,0 +1,46 @@
+== authority: running (log /tmp/zeros3-validate/authority.log)
+== authority: FAIL rc=1 (1474s) -- last lines of /tmp/zeros3-validate/authority.log:
+[101/120]
+PASS    2.41s TestAuthorityConcurrentRangedReadsSharedCaches
+[102/120]
+PASS   37.81s TestAuthorityCrashMatrix
+[103/120]
+PASS    1.99s TestAuthorityInjectedIOFailuresKeepLastValidState
+[104/120]
+PASS    1.76s TestAuthorityDeltaLifecycleAndReclaim
+[105/120]
+PASS    1.54s TestAuthorityWindowedDelta
+[106/120]
+PASS    1.16s TestAuthorityNativeClosureTransferAndInterruption
+[107/120]
+PASS    1.23s TestAuthorityMultiBasePortfolioEconomics
+[108/120]
+PASS    1.10s TestAuthorityRecoverPeerWithExactCDCFallback
+[109/120]
+PASS    0.51s TestAuthorityRepairPaths
+[110/120]
+PASS    1.03s TestAuthorityReplicationToNewAndOldDestinations
+[111/120]
+PASS    0.50s TestAuthorityScopedMigration
+[112/120]
+PASS    0.88s TestAuthorityOptInCodecReplay
+[113/120]
+PASS    0.76s TestAuthorityThinImportNamespaceCrashCuts
+[114/120]
+PASS    0.81s TestAuthorityBundleExportToOldBinary
+[115/120]
+PASS    0.91s TestAuthorityClosureSyncImportRejectsBadPayload
+[116/120]
+PASS    0.90s TestAuthorityRecoverPeerClosure
+[117/120]
+PASS    0.86s TestAuthorityRevertAllLowersFloorAndOldBinaryReopens
+[118/120]
+PASS   45.93s TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive
+[119/120]
+PASS   49.68s TestAuthorityPersistenceLossModel
+[120/120]
+t1run normal (subset, strict): 120 selected of 2230, 120 fresh, 0 reused: 109 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.1s wall 50.4s (test wall 401s, cpu 178s = 88% of 4 jobs, idle slots 0s, peak rss 1186 MiB, scratch 182 MiB) bin=1f5f3add1a3f id=f28bb82c run=20261205T092150Z-9654ffa28dc2
+== summary
+  FAIL  1474s  authority
+== FAILED stages: authority
+rc=1
