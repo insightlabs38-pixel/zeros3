@@ -1,0 +1,125 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -64030,9 +64030,10 @@
+ 	descs        map[[32]byte]*repDesc
+ 	written      map[[32]byte]struct{}
+ 	budget       repBudget
+-	depth        int  // analysis nesting; default 3, decode hard limit remains 4
+-	seek         bool // a top-level gzip or zstd container records a seek index (authority representations)
+-	zstdExplicit bool // projection research can admit an explicit seekable decision stream
++	depth        int                         // analysis nesting; default 3, decode hard limit remains 4
++	seek         bool                        // a top-level gzip or zstd container records a seek index (authority representations)
++	zstdExplicit bool                        // projection research can admit an explicit seekable decision stream
++	zstdChoose   func(frame, block int) bool // nil leaves the ordinary constructor unchanged
+ 	src          *storeRepSource
+ 	env          *repEnv
+ 	cat          *repCatalog
+@@ -64910,7 +64911,11 @@
+ 	sink := &repCodecSink{b: b, plain: plain, max: min(int64(MaxZstdPlain), size*MaxZstdRatio+1<<20), digest: sha256.New()}
+ 	unitWriter := repCodecTempWriter{b.s, units, b.reserve}
+ 	explicit := b.depth == 1 && b.zstdExplicit
+-	result, err := repZSParse(io.NewSectionReader(src, 0, size), sink, unitWriter, repZSOptions{repZSLimits: repZstdLimits(), NoSeqModel: explicit})
++	var choose func(int, int) bool
++	if b.depth == 1 {
++		choose = b.zstdChoose
++	}
++	result, err := repZSParse(io.NewSectionReader(src, 0, size), sink, unitWriter, repZSOptions{repZSLimits: repZstdLimits(), NoSeqModel: explicit, chooseExplicit: choose})
+ 	if err != nil {
+ 		return nil, fmt.Errorf("%w: zstd analysis: %w", errRepUnsupported, err)
+ 	}
+@@ -64929,11 +64934,11 @@
+ 		if err := sink.Unit(i, data); err != nil {
+ 			return nil, err
+ 		}
+-		if explicit && len(data) >= zsUnitInline {
++		if (explicit || choose != nil) && len(data) >= zsUnitInline {
+ 			packedUnits += packPriceLen(data) + packRecordBytes
+ 		}
+ 	}
+-	if explicit {
++	if explicit || choose != nil {
+ 		metadata := int64(len(result.Raw) + len(sink.meta) + 20)
+ 		if metadata > maxZsTable || packedUnits+metadata > size+64<<10 {
+ 			return nil, fmt.Errorf("%w: explicit zstd side data exceeds the projection budget", errRepUnsupported)
+@@ -65672,6 +65677,11 @@
+ }
+ 
+ func (s *Store) repConstructOpt(man manifestV1, src io.ReaderAt, live func() bool, reserve uint64, seek bool, mem map[[32]byte][]byte, canon *repCanon, zstdExplicit bool) (*repRoot, int, error) {
++	return s.repConstructOptZstd(man, src, live, reserve, seek, mem, canon, zstdExplicit, nil)
++}
++
++// repConstructOptZstd is an experiment entry point; no wire or default policy change.
++func (s *Store) repConstructOptZstd(man manifestV1, src io.ReaderAt, live func() bool, reserve uint64, seek bool, mem map[[32]byte][]byte, canon *repCanon, zstdExplicit bool, choose func(frame, block int) bool) (*repRoot, int, error) {
+ 	if man.TotalLength < 1 {
+ 		return nil, 0, errRepUnsupported
+ 	}
+@@ -65700,7 +65710,7 @@
+ 	t0 := time.Now()
+ 	b := s.newRepBuilder(man.TotalLength, s.repDescLookup, nil)
+ 	b.reserve, b.seek, b.canon = reserve, seek, canon
+-	b.zstdExplicit = zstdExplicit
++	b.zstdExplicit, b.zstdChoose = zstdExplicit, choose
+ 	if mem != nil {
+ 		b.sink.Abort()
+ 		b.src.mem = mem
+@@ -73686,6 +73696,7 @@
+ // Port source: zeros3-z3/zstdz3/parse.go
+ // Options configure Parse.
+ type repZSOptions struct {
++	chooseExplicit func(frame, block int) bool // replace an accepted model unit, never its underlying stream
+ 	repZSLimits
+ 	// NoSeqModel keeps every block's sequences as explicit varints instead of the
+ 	// plaintext-derived match model (model.go).
+@@ -73718,7 +73729,7 @@
+ 	if plain == nil {
+ 		plain = io.Discard
+ 	}
+-	p := &repZSparser{br: bufio.NewReaderSize(r, 1<<20), plain: plain, units: units, lim: lim, noModel: opt.NoSeqModel, ckEvery: opt.CheckpointEvery}
++	p := &repZSparser{br: bufio.NewReaderSize(r, 1<<20), plain: plain, units: units, lim: lim, noModel: opt.NoSeqModel, chooseExplicit: opt.chooseExplicit, ckEvery: opt.CheckpointEvery}
+ 	if err := p.run(); err != nil {
+ 		return nil, err
+ 	}
+@@ -73745,18 +73756,19 @@
+ 
+ // Port source: zeros3-z3/zstdz3/parse.go
+ type repZSparser struct {
+-	br      *bufio.Reader
+-	plain   io.Writer
+-	units   io.Writer
+-	usizes  []uint32
+-	noModel bool
+-	ckEvery int
+-	cps     []repZSCheckpoint
+-	model   *repZSmatchModel // created on the first block that can use it
+-	window  int64
+-	lim     repZSLimits
+-	skel    repZSSkeleton
+-	st      repZSStats
++	br             *bufio.Reader
++	plain          io.Writer
++	units          io.Writer
++	usizes         []uint32
++	noModel        bool
++	chooseExplicit func(frame, block int) bool
++	ckEvery        int
++	cps            []repZSCheckpoint
++	model          *repZSmatchModel // created on the first block that can use it
++	window         int64
++	lim            repZSLimits
++	skel           repZSSkeleton
++	st             repZSStats
+ 
+ 	blocks    int
+ 	decoded   int64
+@@ -73950,6 +73962,11 @@
+ 		if rec.HasUnit() {
+ 			if rec.Type == repZSBlockCompressed {
+ 				unit = p.encodeUnit(&rec, trip, start, blockTotal)
++				// Advance the encoder's model in ordinary order, even if
++				// this block stores explicit triples in the existing format.
++				if rec.Model && p.chooseExplicit != nil && p.chooseExplicit(fidx, len(f.Blocks)) {
++					unit, rec.Model = repZSencodeTriples(trip), false
++				}
+ 			}
+ 			if err := p.emit(rec, unit); err != nil {
+ 				return err
