@@ -1,0 +1,7 @@
+=== RUN   TestLR43FitTailAndConcurrent
+    lr43_sync_test.go:109: mode=shared-clip tail=133 exact_readers=8 body_B=128 calls=1 window_misses=0 joins=7
+--- PASS: TestLR43FitTailAndConcurrent (1.03s)
+=== RUN   TestLR43ExactSliceFlight
+--- PASS: TestLR43ExactSliceFlight (0.00s)
+PASS
+ok  	command-line-arguments	2.057s

@@ -1,0 +1,27 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -99541,7 +99541,7 @@
+ const winGhost = 4096 // remembered first touches per shard
+ 
+ // WinStats counts cache work: hits and joins avoided a decode; decodeNS is the decode time of misses;
+-// Bypass counts first touches served without decoding a window.
++// Bypass counts windows served directly without a fill (first touches or no fit).
+ type WinStats struct {
+ 	Hits, Misses, Joins, Evictions, Bypass, Corrupt int64
+ 	Bytes, Budget                                   int64
+@@ -99733,7 +99733,14 @@
+ 		}
+ 		for k := off / winSize; k*winSize < end; k++ {
+ 			lo, hi := k*winSize, min(size, (k+1)*winSize)
+-			if !c.want(winKey{call.ID, k}) {
++			key := winKey{call.ID, k}
++			// insert cannot retain a window larger than half its shard budget.
++			// Serve that exact requested slice without manufacturing a full window.
++			canFit := hi-lo <= (c.budget/winShards)/2
++			if !canFit {
++				c.st.bypass.Add(1)
++			}
++			if !canFit || !c.want(key) {
+ 				if direct < 0 {
+ 					direct = max(off, lo)
+ 				}

@@ -1,0 +1,20 @@
+=== RUN   TestLR43FitTailAndConcurrent
+    lr43_sync_test.go:109: mode=stock tail=133 exact_readers=8 body_B=3113000 calls=1 window_misses=1 joins=7
+--- PASS: TestLR43FitTailAndConcurrent (0.68s)
+PASS
+ok  	command-line-arguments	1.704s
+=== RUN   TestLR43FitTailAndConcurrent
+    lr43_sync_test.go:109: mode=fit tail=133 exact_readers=8 body_B=24902976 calls=8 window_misses=0 joins=0
+--- PASS: TestLR43FitTailAndConcurrent (1.13s)
+PASS
+ok  	command-line-arguments	2.150s
+=== RUN   TestLR43FitTailAndConcurrent
+    lr43_sync_test.go:109: mode=stock-clip tail=133 exact_readers=8 body_B=16384 calls=1 window_misses=1 joins=7
+--- PASS: TestLR43FitTailAndConcurrent (1.01s)
+PASS
+ok  	command-line-arguments	2.031s
+=== RUN   TestLR43FitTailAndConcurrent
+    lr43_sync_test.go:109: mode=fit-clip tail=133 exact_readers=8 body_B=1024 calls=8 window_misses=0 joins=0
+--- PASS: TestLR43FitTailAndConcurrent (0.48s)
+PASS
+ok  	command-line-arguments	1.688s

@@ -1,0 +1,81 @@
+variant=stock-clip run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR43Oversized/zip-stored/128-2     	   19808	      9350 ns/op	     16383 bodyB/op	         1.000 readAt/op	     16383 windowB/op	   33102 B/op	       8 allocs/op
+BenchmarkLR43Oversized/zip-stored/8192-2    	   23043	      9209 ns/op	     16384 bodyB/op	         1.000 readAt/op	     16383 windowB/op	   33102 B/op	       8 allocs/op
+BenchmarkLR43Oversized/exe/128-2            	     991	    188781 ns/op	     45048 bodyB/op	         1.000 readAt/op	     16367 windowB/op	   65743 B/op	       5 allocs/op
+BenchmarkLR43Oversized/exe/8192-2           	     716	    259516 ns/op	     45053 bodyB/op	         1.000 readAt/op	     16361 windowB/op	   65742 B/op	       5 allocs/op
+PASS
+variant=fit-clip run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR43Oversized/zip-stored/128-2     	  326059	       553.8 ns/op	       128.0 bodyB/op	         1.000 readAt/op	         0 windowB/op	     256 B/op	       4 allocs/op
+BenchmarkLR43Oversized/zip-stored/8192-2    	   54873	      2888 ns/op	      8192 bodyB/op	         1.000 readAt/op	         0 windowB/op	    8320 B/op	       4 allocs/op
+BenchmarkLR43Oversized/exe/128-2            	    1738	    102619 ns/op	     28936 bodyB/op	         1.000 readAt/op	         0 windowB/op	   32800 B/op	       2 allocs/op
+BenchmarkLR43Oversized/exe/8192-2           	    1381	    276035 ns/op	     37000 bodyB/op	         1.000 readAt/op	         0 windowB/op	   40992 B/op	       2 allocs/op
+PASS
+variant=shared-clip run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR43Oversized/zip-stored/128-2     	  207453	       790.5 ns/op	       128.0 bodyB/op	         1.000 readAt/op	         0 windowB/op	     592 B/op	       8 allocs/op
+BenchmarkLR43Oversized/zip-stored/8192-2    	   49615	      3839 ns/op	      8192 bodyB/op	         1.000 readAt/op	         0 windowB/op	    8320 B/op	       4 allocs/op
+BenchmarkLR43Oversized/exe/128-2            	     969	    155022 ns/op	     28936 bodyB/op	         1.000 readAt/op	         0 windowB/op	   33136 B/op	       6 allocs/op
+BenchmarkLR43Oversized/exe/8192-2           	    1330	    143291 ns/op	     37000 bodyB/op	         1.000 readAt/op	         0 windowB/op	   40992 B/op	       2 allocs/op
+PASS
+variant=stock-clip run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR43Oversized/zip-stored/128-2     	   28316	      7528 ns/op	     16383 bodyB/op	         1.000 readAt/op	     16383 windowB/op	   33102 B/op	       8 allocs/op
+BenchmarkLR43Oversized/zip-stored/8192-2    	   15255	     10792 ns/op	     16383 bodyB/op	         1.000 readAt/op	     16383 windowB/op	   33102 B/op	       7 allocs/op
+BenchmarkLR43Oversized/exe/128-2            	    1034	    181696 ns/op	     45048 bodyB/op	         1.000 readAt/op	     16368 windowB/op	   65745 B/op	       6 allocs/op
+BenchmarkLR43Oversized/exe/8192-2           	     996	    203262 ns/op	     45056 bodyB/op	         1.000 readAt/op	     16368 windowB/op	   65752 B/op	       5 allocs/op
+PASS
+variant=fit-clip run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR43Oversized/zip-stored/128-2     	  322273	       550.8 ns/op	       128.0 bodyB/op	         1.000 readAt/op	         0 windowB/op	     256 B/op	       4 allocs/op
+BenchmarkLR43Oversized/zip-stored/8192-2    	   52965	      4131 ns/op	      8192 bodyB/op	         1.000 readAt/op	         0 windowB/op	    8320 B/op	       4 allocs/op
+BenchmarkLR43Oversized/exe/128-2            	    1450	    157141 ns/op	     28936 bodyB/op	         1.000 readAt/op	         0 windowB/op	   32800 B/op	       2 allocs/op
+BenchmarkLR43Oversized/exe/8192-2           	     928	    177646 ns/op	     37000 bodyB/op	         1.000 readAt/op	         0 windowB/op	   40992 B/op	       2 allocs/op
+PASS
+variant=shared-clip run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR43Oversized/zip-stored/128-2     	  156170	      1158 ns/op	       128.0 bodyB/op	         1.000 readAt/op	         0 windowB/op	     592 B/op	       8 allocs/op
+BenchmarkLR43Oversized/zip-stored/8192-2    	   47566	      3179 ns/op	      8192 bodyB/op	         1.000 readAt/op	         0 windowB/op	    8320 B/op	       4 allocs/op
+BenchmarkLR43Oversized/exe/128-2            	    1664	    114182 ns/op	     28936 bodyB/op	         1.000 readAt/op	         0 windowB/op	   33136 B/op	       6 allocs/op
+BenchmarkLR43Oversized/exe/8192-2           	    1230	    148609 ns/op	     37000 bodyB/op	         1.000 readAt/op	         0 windowB/op	   40992 B/op	       2 allocs/op
+PASS
+variant=stock-clip run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR43Oversized/zip-stored/128-2     	   20763	      7999 ns/op	     16383 bodyB/op	         1.000 readAt/op	     16383 windowB/op	   33102 B/op	       7 allocs/op
+BenchmarkLR43Oversized/zip-stored/8192-2    	   17779	      9844 ns/op	     16384 bodyB/op	         1.000 readAt/op	     16383 windowB/op	   33102 B/op	       8 allocs/op
+BenchmarkLR43Oversized/exe/128-2            	    1042	    175078 ns/op	     45049 bodyB/op	         1.000 readAt/op	     16368 windowB/op	   65745 B/op	       5 allocs/op
+BenchmarkLR43Oversized/exe/8192-2           	    1000	    259388 ns/op	     45056 bodyB/op	         1.000 readAt/op	     16368 windowB/op	   65752 B/op	       5 allocs/op
+PASS
+variant=fit-clip run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR43Oversized/zip-stored/128-2     	  273601	       589.2 ns/op	       128.0 bodyB/op	         1.000 readAt/op	         0 windowB/op	     256 B/op	       4 allocs/op
+BenchmarkLR43Oversized/zip-stored/8192-2    	   49448	      3304 ns/op	      8192 bodyB/op	         1.000 readAt/op	         0 windowB/op	    8320 B/op	       4 allocs/op
+BenchmarkLR43Oversized/exe/128-2            	    1028	    159966 ns/op	     28936 bodyB/op	         1.000 readAt/op	         0 windowB/op	   32800 B/op	       2 allocs/op
+BenchmarkLR43Oversized/exe/8192-2           	    1066	    182082 ns/op	     37000 bodyB/op	         1.000 readAt/op	         0 windowB/op	   40992 B/op	       2 allocs/op
+PASS
+variant=shared-clip run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR43Oversized/zip-stored/128-2     	  206479	       847.9 ns/op	       128.0 bodyB/op	         1.000 readAt/op	         0 windowB/op	     592 B/op	       8 allocs/op
+BenchmarkLR43Oversized/zip-stored/8192-2    	   53612	      3367 ns/op	      8192 bodyB/op	         1.000 readAt/op	         0 windowB/op	    8320 B/op	       4 allocs/op
+BenchmarkLR43Oversized/exe/128-2            	    1581	    102698 ns/op	     28936 bodyB/op	         1.000 readAt/op	         0 windowB/op	   33136 B/op	       6 allocs/op
+BenchmarkLR43Oversized/exe/8192-2           	    1284	    140045 ns/op	     37000 bodyB/op	         1.000 readAt/op	         0 windowB/op	   40992 B/op	       2 allocs/op
+PASS

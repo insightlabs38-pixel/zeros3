@@ -1,0 +1,85 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -99534,14 +99534,14 @@
+ 	prob, prot  list.List
+ 	pbytes, tot int64
+ 	flights     map[winKey]*winFlight
+-	ghost       map[winKey]struct{} // keys touched once, not decoded whole (bounded, FIFO)
++	ghost       map[winKey]uint8 // direct touches up to the admission threshold (bounded, FIFO)
+ 	ghostQ      []winKey
+ }
+ 
+ const winGhost = 4096 // remembered first touches per shard
+ 
+ // WinStats counts cache work: hits and joins avoided a decode; decodeNS is the decode time of misses;
+-// Bypass counts first touches served without decoding a window.
++// Bypass counts windows served directly without a fill (first touches or no fit).
+ type WinStats struct {
+ 	Hits, Misses, Joins, Evictions, Bypass, Corrupt int64
+ 	Bytes, Budget                                   int64
+@@ -99557,7 +99557,7 @@
+ func newWinCache(budget int64) *winCache {
+ 	c := &winCache{budget: budget}
+ 	for i := range c.sh {
+-		c.sh[i].ents, c.sh[i].flights, c.sh[i].ghost = map[winKey]*list.Element{}, map[winKey]*winFlight{}, map[winKey]struct{}{}
++		c.sh[i].ents, c.sh[i].flights, c.sh[i].ghost = map[winKey]*list.Element{}, map[winKey]*winFlight{}, map[winKey]uint8{}
+ 	}
+ 	return c
+ }
+@@ -99591,7 +99591,9 @@
+ }
+ 
+ // want reports whether window k is cached, being decoded or was touched before; otherwise it remembers k.
+-func (c *winCache) want(k winKey) bool {
++func (c *winCache) want(k winKey) bool { return c.wantAfter(k, 2) }
++
++func (c *winCache) wantAfter(k winKey, touches uint8) bool {
+ 	sh := c.shard(k)
+ 	sh.mu.Lock()
+ 	defer sh.mu.Unlock()
+@@ -99601,14 +99603,19 @@
+ 	if _, ok := sh.flights[k]; ok {
+ 		return true
+ 	}
+-	if _, ok := sh.ghost[k]; ok {
+-		return true
++	if seen, ok := sh.ghost[k]; ok {
++		if seen >= touches-1 {
++			return true
++		}
++		sh.ghost[k] = seen + 1
++		c.st.bypass.Add(1)
++		return false
+ 	}
+ 	if len(sh.ghostQ) >= winGhost {
+ 		delete(sh.ghost, sh.ghostQ[0])
+ 		sh.ghostQ = sh.ghostQ[1:]
+ 	}
+-	sh.ghost[k] = struct{}{}
++	sh.ghost[k] = 1
+ 	sh.ghostQ = append(sh.ghostQ, k)
+ 	c.st.bypass.Add(1)
+ 	return false
+@@ -99733,7 +99740,21 @@
+ 		}
+ 		for k := off / winSize; k*winSize < end; k++ {
+ 			lo, hi := k*winSize, min(size, (k+1)*winSize)
+-			if !c.want(winKey{call.ID, k}) {
++			key := winKey{call.ID, k}
++			// insert cannot retain a window larger than half its shard budget.
++			// Serve that exact requested slice without manufacturing a full window.
++			canFit := hi-lo <= (c.budget/winShards)/2
++			if !canFit {
++				c.st.bypass.Add(1)
++			}
++			// Candidate policy: only tiny executable requests in the
++			// first part of a restart are likely to be cheaper than a fill.
++			touches := uint8(2)
++			if call.Rep.Kind == repKindExe && min(end, hi)-max(off, lo) <= 1024 &&
++				max(off, lo)%exeBlock < exeBlock/4 {
++				touches = 4
++			}
++			if !canFit || !c.wantAfter(key, touches) {
+ 				if direct < 0 {
+ 					direct = max(off, lo)
+ 				}

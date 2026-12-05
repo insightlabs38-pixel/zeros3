@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- LR43 ACTIVE, owner 40d443589db8107a2781351bde9ec5aa, lease through 2026-12-05T17:43:00Z.
-- Default source DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43; protected refs reconciled.
-- Phase A verified oversized fill waste and a native exact fallback; eleven full texts available. Next: fit-tail/concurrency controls, apparent pressure reversals and explicit fill-cost reference. Resume contiguous source audit at MA70.
+- LR43 CLOSED: PROMISING_NEEDS_VALIDATION; fit-only default rejected on concurrent legacy ranges; exact transient sharing and geometry prototypes retained.
+- DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43; research/next DF40 remains active, main and Duet untouched.
+- Latest contiguous scope MA69 through DF39 line 99,475. Next claim MA70: decoded-window cache and adjacent implementation, using LR43 native prototypes and negative controls. Then continue in sequence.

@@ -1,0 +1,12 @@
+=== RUN   TestLR43NativePressure
+=== RUN   TestLR43NativePressure/exe
+    lr43_test.go:38: {"body_B":1034012,"calls":36,"evictions":26,"hits":12,"kind":"exe","misses":28,"n":48,"ns":5682879,"resident_B":32768,"slot":[6,17,36,55,63,74],"type":"pressure"}
+=== RUN   TestLR43NativePressure/zip-stored
+    lr43_test.go:38: {"body_B":233216,"calls":44,"evictions":12,"hits":4,"kind":"zip-stored","misses":14,"n":48,"ns":217690,"resident_B":32768,"slot":[5,13,24,35,54,65],"type":"pressure"}
+=== RUN   TestLR43NativePressure/gzip
+    lr43_test.go:38: {"body_B":10223616,"calls":39,"evictions":22,"hits":20,"kind":"gzip","misses":24,"n":48,"ns":279434839,"resident_B":32768,"slot":[23,24,33,41],"type":"pressure"}
+--- PASS: TestLR43NativePressure (1.00s)
+    --- PASS: TestLR43NativePressure/exe (0.05s)
+    --- PASS: TestLR43NativePressure/zip-stored (0.04s)
+    --- PASS: TestLR43NativePressure/gzip (0.92s)
+PASS
