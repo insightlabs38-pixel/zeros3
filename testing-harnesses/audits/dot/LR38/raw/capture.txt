@@ -1,0 +1,46 @@
+=== RUN   TestLR38Capture
+=== RUN   TestLR38Capture/text-wide/region
+    lr38_cache_trace_test.go:99: LR38TRACE tag=text-wide-region-p1-1 generation_ns=6344064435 encodes=6591 work=463510220 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+    lr38_cache_trace_test.go:99: LR38TRACE tag=text-wide-region-p1-2 generation_ns=6134772850 encodes=6591 work=463510220 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+=== RUN   TestLR38Capture/binary-wide/region
+    lr38_cache_trace_test.go:99: LR38TRACE tag=binary-wide-region-p1-1 generation_ns=4553437971 encodes=7548 work=515177472 sig=c65501c9aafc9ccf4dec95b34e358b2f2412f25c613b675a5c34a6e66f1ef4f4
+    lr38_cache_trace_test.go:99: LR38TRACE tag=binary-wide-region-p1-2 generation_ns=3768628178 encodes=7548 work=515177472 sig=c65501c9aafc9ccf4dec95b34e358b2f2412f25c613b675a5c34a6e66f1ef4f4
+=== RUN   TestLR38Capture/ladder-wide/region
+    lr38_cache_trace_test.go:99: LR38TRACE tag=ladder-wide-region-p1-1 generation_ns=8753937451 encodes=8718 work=614574081 sig=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+    lr38_cache_trace_test.go:99: LR38TRACE tag=ladder-wide-region-p1-2 generation_ns=8988037429 encodes=8718 work=614574081 sig=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+=== RUN   TestLR38Capture/text-wide/sketch
+    lr38_cache_trace_test.go:99: LR38TRACE tag=text-wide-sketch-p1-1 generation_ns=4678755188 encodes=6062 work=305159256 sig=cbcb02f8927aa0897c23dd2b7122512806e7f03097c0741e5509af6969f9aba3
+    lr38_cache_trace_test.go:99: LR38TRACE tag=text-wide-sketch-p1-2 generation_ns=4783815898 encodes=6062 work=305159256 sig=cbcb02f8927aa0897c23dd2b7122512806e7f03097c0741e5509af6969f9aba3
+=== RUN   TestLR38Capture/ladder-wide/sketch
+    lr38_cache_trace_test.go:99: LR38TRACE tag=ladder-wide-sketch-p1-1 generation_ns=7359930524 encodes=8062 work=413320126 sig=4ea337b8713fb590cdf1222be9b264082e16f55c1b2b0ca5bce093df4178fd68
+    lr38_cache_trace_test.go:99: LR38TRACE tag=ladder-wide-sketch-p1-2 generation_ns=6692076082 encodes=8062 work=413320126 sig=4ea337b8713fb590cdf1222be9b264082e16f55c1b2b0ca5bce093df4178fd68
+--- PASS: TestLR38Capture (65.44s)
+    --- PASS: TestLR38Capture/text-wide/region (13.21s)
+    --- PASS: TestLR38Capture/binary-wide/region (8.78s)
+    --- PASS: TestLR38Capture/ladder-wide/region (18.55s)
+    --- PASS: TestLR38Capture/text-wide/sketch (10.01s)
+    --- PASS: TestLR38Capture/ladder-wide/sketch (14.89s)
+PASS
+=== RUN   TestLR38Capture
+=== RUN   TestLR38Capture/text-wide/region
+    lr38_cache_trace_test.go:99: LR38TRACE tag=text-wide-region-p4-1 generation_ns=4564583349 encodes=6591 work=463510220 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+    lr38_cache_trace_test.go:99: LR38TRACE tag=text-wide-region-p4-2 generation_ns=3709558269 encodes=6591 work=463510220 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+=== RUN   TestLR38Capture/binary-wide/region
+    lr38_cache_trace_test.go:99: LR38TRACE tag=binary-wide-region-p4-1 generation_ns=2849607307 encodes=7548 work=515177472 sig=c65501c9aafc9ccf4dec95b34e358b2f2412f25c613b675a5c34a6e66f1ef4f4
+    lr38_cache_trace_test.go:99: LR38TRACE tag=binary-wide-region-p4-2 generation_ns=2923345521 encodes=7548 work=515177472 sig=c65501c9aafc9ccf4dec95b34e358b2f2412f25c613b675a5c34a6e66f1ef4f4
+=== RUN   TestLR38Capture/ladder-wide/region
+    lr38_cache_trace_test.go:99: LR38TRACE tag=ladder-wide-region-p4-1 generation_ns=7310788233 encodes=8718 work=614574081 sig=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+    lr38_cache_trace_test.go:99: LR38TRACE tag=ladder-wide-region-p4-2 generation_ns=6544223106 encodes=8718 work=614574081 sig=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+=== RUN   TestLR38Capture/text-wide/sketch
+    lr38_cache_trace_test.go:99: LR38TRACE tag=text-wide-sketch-p4-1 generation_ns=4198226480 encodes=6062 work=305159256 sig=cbcb02f8927aa0897c23dd2b7122512806e7f03097c0741e5509af6969f9aba3
+    lr38_cache_trace_test.go:99: LR38TRACE tag=text-wide-sketch-p4-2 generation_ns=4876893936 encodes=6062 work=305159256 sig=cbcb02f8927aa0897c23dd2b7122512806e7f03097c0741e5509af6969f9aba3
+=== RUN   TestLR38Capture/ladder-wide/sketch
+    lr38_cache_trace_test.go:99: LR38TRACE tag=ladder-wide-sketch-p4-1 generation_ns=7811156151 encodes=8062 work=413320126 sig=4ea337b8713fb590cdf1222be9b264082e16f55c1b2b0ca5bce093df4178fd68
+    lr38_cache_trace_test.go:99: LR38TRACE tag=ladder-wide-sketch-p4-2 generation_ns=7153812786 encodes=8062 work=413320126 sig=4ea337b8713fb590cdf1222be9b264082e16f55c1b2b0ca5bce093df4178fd68
+--- PASS: TestLR38Capture (55.47s)
+    --- PASS: TestLR38Capture/text-wide/region (8.97s)
+    --- PASS: TestLR38Capture/binary-wide/region (6.18s)
+    --- PASS: TestLR38Capture/ladder-wide/region (14.62s)
+    --- PASS: TestLR38Capture/text-wide/sketch (9.63s)
+    --- PASS: TestLR38Capture/ladder-wide/sketch (16.06s)
+PASS
