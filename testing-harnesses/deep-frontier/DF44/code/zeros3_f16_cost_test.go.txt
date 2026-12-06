@@ -451,6 +451,32 @@ func TestF16Cost(t *testing.T) {
 		rec["after_maint"] = map[string]any{"classes": cls, "records": recs}
 		measure("read_after_maint")
 	}
+	if os.Getenv("F16_COLD") == "1" { // DF44: production cold path after maintenance
+		if _, err := tierInit(dir, tierCold); err != nil {
+			t.Fatal(err)
+		}
+		for _, sc := range []string{"current", "history"} {
+			if _, err := tierPolicySet(dir, tierPolicyRule{Scope: sc, Tier: "cold"}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if pp := os.Getenv("F16_COLDPROF"); pp != "" {
+			pf, _ := os.Create(pp)
+			pprof.StartCPUProfile(pf)
+			defer pf.Close()
+		}
+		w0, c0, t0 := f16ProcIO("write_bytes"), f16CPU(), time.Now()
+		if _, err := tierRebalance(dir, rebalanceOptions{Apply: true, TargetBytes: defaultPackTargetBytes, Compress: true}); err != nil {
+			t.Fatal(err)
+		}
+		if os.Getenv("F16_COLDPROF") != "" {
+			pprof.StopCPUProfile()
+		}
+		rec["cold_wall_s"], rec["cold_cpu_s"], rec["cold_write_bytes"] = time.Since(t0).Seconds(), f16CPU()-c0, f16ProcIO("write_bytes")-w0
+		cls, recs := f16Breakdown(t, dir, man)
+		rec["after_cold"] = map[string]any{"classes": cls, "records": recs}
+		measure("read_after_cold")
+	}
 	j, _ := json.Marshal(rec)
 	f, err := os.OpenFile(out, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
 	if err != nil {

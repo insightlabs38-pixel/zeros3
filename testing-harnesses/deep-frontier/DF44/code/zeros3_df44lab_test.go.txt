@@ -1,0 +1,64 @@
+//go:build df44lab
+
+package main
+
+import (
+	"bytes"
+	"compress/flate"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+// Decode cost of native vs compress/flate level-6 streams for the same records (DF44 lab).
+func TestDF44LabDecodeCost(t *testing.T) {
+	var recs [][]byte
+	filepath.Walk(os.Getenv("DF44_ROOT"), func(p string, fi os.FileInfo, err error) error {
+		if err == nil && !fi.IsDir() && fi.Size() > 64 && fi.Size() <= 4096 && len(recs) < 3000 {
+			b, _ := os.ReadFile(p)
+			recs = append(recs, b)
+		}
+		return nil
+	})
+	var dict []byte
+	for i := 0; len(dict) < 16<<10; i += 13 {
+		dict = append(dict, recs[i%len(recs)]...)
+	}
+	dict = dict[:16<<10]
+	ctx := newPDContext(dict)
+	e := &pdEncoder{}
+	for _, d := range [][]byte{nil, dict} {
+		var nat, std [][]byte
+		fw, _ := flate.NewWriterDict(nil, 6, d)
+		for _, r := range recs {
+			var c *pdContext
+			if d != nil {
+				c = ctx
+			}
+			o, _ := e.Encode(nil, c, r, 1<<20)
+			nat = append(nat, o)
+			var b bytes.Buffer
+			fw.Reset(&b)
+			fw.Write(r)
+			fw.Close()
+			std = append(std, b.Bytes())
+		}
+		dst := make([]byte, 4096)
+		run := func(z [][]byte) time.Duration {
+			best := time.Hour
+			for rep := 0; rep < 7; rep++ {
+				t0 := time.Now()
+				for i, r := range recs {
+					if err := inflateExact(dst[:len(r)], z[i], d); err != nil {
+						t.Fatal(err)
+					}
+				}
+				best = min(best, time.Since(t0))
+			}
+			return best
+		}
+		tn, ts := run(nat), run(std)
+		t.Logf("dict=%v recs=%d native %v std %v ratio %.3f", d != nil, len(recs), tn, ts, float64(tn)/float64(ts))
+	}
+}
