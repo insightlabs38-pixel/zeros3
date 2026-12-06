@@ -1,0 +1,9 @@
+# MA101: bounded managed-spool and reference encoding scratch
+Read current protected refs and latest explicit upstream close before beginning. MA100's released 7.86 MB Loop DEX local encode profile attributed 7.50M + 4.16M of 14.81M sampled objects to temporary linear spool read/write headers across the profiled process. Three smaller loops, two CLR assemblies and the five DF41 historical fixtures remain held-out. Measure the isolated scratch changes on pristine DF41, then stack on the measured MA100 managed lookup patch to rule out overlap.
+ 
+1. Linear spool read/write: replace per-call temporary header escapes with instance-owned fixed scratch. Preserve buffer sizes, exact on-disk ephemeral bytes, checked byte limit, monotonic append, record order, EOF/rewind semantics, ownership and fault propagation. Do not return a view of the scratch header.
+2. Sorted spool: consider separate run flush loop scratch and per-cursor scratch, then typed stable-equivalent ordering. Exercise multiple runs and ties on input order. Compare ephemeral run bytes and destination append order, not just recovered output. Reject prefetch shortcuts that conceal later faults.
+3. Per-reference byte arrays: bounded caller-owned scratch only where the encoded ref is consumed in a synchronous spool append. Keep ordinal-state transitions, wire prefix, error return and retained payload lifetimes identical. Check which backing buffers actually stop escaping.
+4. Profile after each change on the released Android DEX and native CLR. Measure direct allocations/timings and scratch disk high-water; qualify exact original bytes, metadata, component membership/order and existing root/lifecycle and race tests. Avoid fixture duplication; use capacities already available.
+ 
+Continue sequentially into LR59 after qualification if the evidence suggests a literature-backed opportunity. Outside the immediate edits continue line coverage from DF41 132584 at a declared source checkpoint.
