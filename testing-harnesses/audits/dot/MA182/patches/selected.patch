@@ -1,0 +1,40 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -2530,6 +2530,7 @@
+ 
+ type ingestPipe struct {
+ 	free     chan *pipeBatch
++	owned    [pipeBuffers]*[]byte
+ 	objCh    chan *pipeBatch
+ 	md5Ch    chan *pipeBatch
+ 	sumCh    chan *pipeBatch
+@@ -2548,8 +2549,9 @@
+ 		sumCh:   make(chan *pipeBatch, pipeBuffers),
+ 		consume: 2,
+ 	}
+-	for range pipeBuffers {
++	for i := range pipeBuffers {
+ 		pb := pipeBufPool.Get().(*[]byte)
++		p.owned[i] = pb
+ 		p.free <- &pipeBatch{pb: pb, buf: *pb, ready: make(chan struct{}, 1)}
+ 	}
+ 	p.hashers.Add(1)
+@@ -2633,8 +2635,17 @@
+ 	p.finish()
+ 	close(p.sumCh)
+ 	p.wg.Wait()
++	// All workers have joined. On a failed read the producer may still own
++	// its buffer; on a failed write the writer may still own queued buffers.
++	// The availability queue is therefore not a complete ownership ledger.
++	for i, pb := range p.owned {
++		if pb != nil {
++			pipeBufPool.Put(pb)
++			p.owned[i] = nil
++		}
++	}
+ 	for len(p.free) > 0 {
+-		pipeBufPool.Put((<-p.free).pb)
++		<-p.free
+ 	}
+ 	if r := p.failed.Load(); r != nil {
+ 		panic(*r)

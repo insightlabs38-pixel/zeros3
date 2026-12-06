@@ -1,0 +1,26 @@
+=== RUN   TestMA182IngestAbortAndRecovery
+=== RUN   TestMA182IngestAbortAndRecovery/initial-read
+=== RUN   TestMA182IngestAbortAndRecovery/late-read
+=== RUN   TestMA182IngestAbortAndRecovery/sink-put
+=== RUN   TestMA182IngestAbortAndRecovery/sink-flush
+--- PASS: TestMA182IngestAbortAndRecovery (0.13s)
+    --- PASS: TestMA182IngestAbortAndRecovery/initial-read (0.00s)
+    --- PASS: TestMA182IngestAbortAndRecovery/late-read (0.02s)
+    --- PASS: TestMA182IngestAbortAndRecovery/sink-put (0.02s)
+    --- PASS: TestMA182IngestAbortAndRecovery/sink-flush (0.06s)
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA182AbortBuffers
+BenchmarkMA182AbortBuffers/initial-read
+BenchmarkMA182AbortBuffers/initial-read-2         	   26668	      5904 ns/op	    4747 B/op	      33 allocs/op
+BenchmarkMA182AbortBuffers/late-read
+BenchmarkMA182AbortBuffers/late-read-2            	      63	   2017528 ns/op	    7639 B/op	      88 allocs/op
+BenchmarkMA182AbortBuffers/sink-put
+BenchmarkMA182AbortBuffers/sink-put-2             	      88	   1611152 ns/op	   14223 B/op	      50 allocs/op
+BenchmarkMA182AbortBuffers/sink-flush
+BenchmarkMA182AbortBuffers/sink-flush-2           	      28	   4958760 ns/op	   12286 B/op	     170 allocs/op
+BenchmarkMA182AbortBuffers/success
+BenchmarkMA182AbortBuffers/success-2              	      26	   5474845 ns/op	   12191 B/op	     168 allocs/op
+PASS

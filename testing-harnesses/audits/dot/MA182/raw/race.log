@@ -1,0 +1,20 @@
+=== RUN   TestMA182IngestAbortAndRecovery
+=== RUN   TestMA182IngestAbortAndRecovery/initial-read
+=== RUN   TestMA182IngestAbortAndRecovery/late-read
+=== RUN   TestMA182IngestAbortAndRecovery/sink-put
+=== RUN   TestMA182IngestAbortAndRecovery/sink-flush
+--- PASS: TestMA182IngestAbortAndRecovery (1.83s)
+    --- PASS: TestMA182IngestAbortAndRecovery/initial-read (0.07s)
+    --- PASS: TestMA182IngestAbortAndRecovery/late-read (0.83s)
+    --- PASS: TestMA182IngestAbortAndRecovery/sink-put (0.21s)
+    --- PASS: TestMA182IngestAbortAndRecovery/sink-flush (0.53s)
+=== RUN   TestP1A_PipelinedIngestReadErrorAndCleanup
+--- PASS: TestP1A_PipelinedIngestReadErrorAndCleanup (1.16s)
+=== RUN   TestP1A_PipelinedSinkFailureStopsEverything
+--- PASS: TestP1A_PipelinedSinkFailureStopsEverything (1.11s)
+=== RUN   TestP1A_PipelinedCancellationMidChunk
+--- PASS: TestP1A_PipelinedCancellationMidChunk (0.31s)
+=== RUN   TestP1A_ConcurrentPipelinedPutsRoundTrip
+--- PASS: TestP1A_ConcurrentPipelinedPutsRoundTrip (3.90s)
+PASS
+ok  	zeros3	9.376s

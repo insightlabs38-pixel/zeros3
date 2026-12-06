@@ -1,0 +1,75 @@
+=== RUN   TestMA182IngestAbortAndRecovery
+=== RUN   TestMA182IngestAbortAndRecovery/initial-read
+=== RUN   TestMA182IngestAbortAndRecovery/late-read
+=== RUN   TestMA182IngestAbortAndRecovery/sink-put
+=== RUN   TestMA182IngestAbortAndRecovery/sink-flush
+--- PASS: TestMA182IngestAbortAndRecovery (0.14s)
+    --- PASS: TestMA182IngestAbortAndRecovery/initial-read (0.00s)
+    --- PASS: TestMA182IngestAbortAndRecovery/late-read (0.04s)
+    --- PASS: TestMA182IngestAbortAndRecovery/sink-put (0.02s)
+    --- PASS: TestMA182IngestAbortAndRecovery/sink-flush (0.06s)
+=== RUN   TestC17FusedIngestKeepsFailedPacksPrivate
+=== RUN   TestC17FusedIngestKeepsFailedPacksPrivate/1
+=== RUN   TestC17FusedIngestKeepsFailedPacksPrivate/2
+--- PASS: TestC17FusedIngestKeepsFailedPacksPrivate (0.06s)
+    --- PASS: TestC17FusedIngestKeepsFailedPacksPrivate/1 (0.03s)
+    --- PASS: TestC17FusedIngestKeepsFailedPacksPrivate/2 (0.02s)
+=== RUN   TestP1A_CDCBoundaryMatchesReference
+    zeros3_p1a_test.go:89: random eof=false: 635 identical cuts
+    zeros3_p1a_test.go:89: random eof=true: 635 identical cuts
+    zeros3_p1a_test.go:89: zeros eof=false: 12 identical cuts
+    zeros3_p1a_test.go:89: zeros eof=true: 12 identical cuts
+    zeros3_p1a_test.go:89: ones eof=false: 12 identical cuts
+    zeros3_p1a_test.go:89: ones eof=true: 12 identical cuts
+    zeros3_p1a_test.go:89: periodic eof=false: 16 identical cuts
+    zeros3_p1a_test.go:89: periodic eof=true: 16 identical cuts
+    zeros3_p1a_test.go:89: text eof=false: 11 identical cuts
+    zeros3_p1a_test.go:89: text eof=true: 11 identical cuts
+    zeros3_p1a_test.go:89: lowentropy eof=false: 68 identical cuts
+    zeros3_p1a_test.go:89: lowentropy eof=true: 68 identical cuts
+--- PASS: TestP1A_CDCBoundaryMatchesReference (0.66s)
+=== RUN   TestP1A_PipelinedIngestMatchesSerial
+--- PASS: TestP1A_PipelinedIngestMatchesSerial (1.35s)
+=== RUN   TestP1A_PipelinedIngestReadErrorAndCleanup
+--- PASS: TestP1A_PipelinedIngestReadErrorAndCleanup (0.06s)
+=== RUN   TestP1A_VerifyPackExactEquivalentToFull
+    zeros3_p1a_test.go:321: 2768 single-bit corruptions rejected by both verifiers
+--- PASS: TestP1A_VerifyPackExactEquivalentToFull (4.16s)
+=== RUN   TestP1A_VerifyPackExactRejectsOtherValidPack
+--- PASS: TestP1A_VerifyPackExactRejectsOtherValidPack (0.00s)
+=== RUN   TestP1A_PackWriterMatchesReferenceAndReportsErrors
+--- PASS: TestP1A_PackWriterMatchesReferenceAndReportsErrors (1.15s)
+=== RUN   TestP1A_PipelinedSinkFailureStopsEverything
+--- PASS: TestP1A_PipelinedSinkFailureStopsEverything (0.06s)
+=== RUN   TestP1A_PipelinedPrematureEOFAndSlowReaders
+--- PASS: TestP1A_PipelinedPrematureEOFAndSlowReaders (0.09s)
+=== RUN   TestP1A_PipelinedCancellationMidChunk
+--- PASS: TestP1A_PipelinedCancellationMidChunk (0.07s)
+=== RUN   TestP1A_PackPublishFailureFailsRequestAndCleansUp
+--- PASS: TestP1A_PackPublishFailureFailsRequestAndCleansUp (0.03s)
+=== RUN   TestP1A_StagedPackCorruptionIsCaughtByBackgroundVerify
+--- PASS: TestP1A_StagedPackCorruptionIsCaughtByBackgroundVerify (0.05s)
+=== RUN   TestP1A_BackgroundJobCrashPropagatesToRequest
+--- PASS: TestP1A_BackgroundJobCrashPropagatesToRequest (0.10s)
+=== RUN   TestP1A_RepeatedChunksAcrossInFlightPacksWrittenOnce
+--- PASS: TestP1A_RepeatedChunksAcrossInFlightPacksWrittenOnce (0.12s)
+=== RUN   TestP1A_ConcurrentPipelinedPutsRoundTrip
+--- PASS: TestP1A_ConcurrentPipelinedPutsRoundTrip (0.56s)
+=== RUN   TestP1A_PackWriterEarlySyncErrorIsSticky
+    zeros3_p1a_test.go:667: single CPU: no early fsync
+--- SKIP: TestP1A_PackWriterEarlySyncErrorIsSticky (0.00s)
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing/loose
+2026/12/06 13:06:16 zeros3: GET /b/k aborted mid-stream: chunk read failed: cas: chunk 1e5c54a897b7d066608c79477f1028c7d2e375c780c4302d1c8ff3fdf8db884c is corrupt (content hash mismatch)
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing/segments-and-packs
+2026/12/06 13:06:16 zeros3: GET /b/k aborted mid-stream: chunk read failed: pack: chunk 1e5c54a897b7d066608c79477f1028c7d2e375c780c4302d1c8ff3fdf8db884c is corrupt (content hash mismatch)
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing/sealed
+2026/12/06 13:06:16 zeros3: GET /b/k aborted mid-stream: chunk read failed: pack: chunk 1e5c54a897b7d066608c79477f1028c7d2e375c780c4302d1c8ff3fdf8db884c is corrupt (content hash mismatch)
+--- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing (0.47s)
+    --- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing/loose (0.16s)
+    --- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing/segments-and-packs (0.15s)
+    --- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing/sealed (0.15s)
+=== RUN   TestDirectPackLife_BodyReadFailureCleansStagingKeepsPublishedPacks
+--- PASS: TestDirectPackLife_BodyReadFailureCleansStagingKeepsPublishedPacks (0.03s)
+PASS
+ok  	zeros3	9.184s

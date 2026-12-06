@@ -1,0 +1,12 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA182AbortBuffers
+BenchmarkMA182AbortBuffers/initial-read
+BenchmarkMA182AbortBuffers/initial-read-4         	   46806	      7839 ns/op	    4769 B/op	      33 allocs/op
+BenchmarkMA182AbortBuffers/sink-put
+BenchmarkMA182AbortBuffers/sink-put-4             	     228	   2303071 ns/op	    8702 B/op	      50 allocs/op
+BenchmarkMA182AbortBuffers/success
+BenchmarkMA182AbortBuffers/success-4              	      56	   5566170 ns/op	   26234 B/op	     168 allocs/op
+PASS

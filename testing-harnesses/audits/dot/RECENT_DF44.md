@@ -70,3 +70,5 @@ The audit branch root is historical. Work in a detached checkout of closed DF44 
 - **MA177** request-owned verified page parsing and exact leaf encoding for signed paged snapshot summaries. Apply MA177/patches/selected.patch after MA176. Cumulative SHA-256: b1abc170cc85399d581c1c1fcfc0cf30cdafc334e3437341098ecb355115222d.
 
 - **MA178** exact portable proof without an unused second frame, and owned comparison scratch for paged creation. Apply MA178/patches/selected.patch after MA177. Cumulative SHA-256: dc1f33205c6e06a131db5864e2fcd7146f48178f834c95ae71aa62b27acca06d.
+
+- **MA182** return all owned upload pipeline buffers after worker shutdown, including aborts. Apply MA182/patches/selected.patch after MA178. Cumulative SHA-256: 1d69b3bed7ce42821874f2556f6b66f2b06baf9f9a701285d4e2010e0c648b7b. MA179–MA181 are independent previews/artifacts.
