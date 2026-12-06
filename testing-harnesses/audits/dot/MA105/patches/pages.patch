@@ -1,0 +1,72 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -133813,16 +133813,21 @@
+ 		return nil, err
+ 	}
+ 	f.Lim.MaxSlots = 4 << 20
++	// Walking appends to fixed 8 KiB slabs; both phase order and global
++	// Prev ordinals are unchanged. Avoid reserving a full flattened copy.
++	const shift = 9
++	const slab = 1 << shift
++	var slots [][]repDXrestoreSlot
+ 	slotCount := 0
+-	w, err := repDXwalkSourceVisit(f, repDXownedWalkSource(buf), repDXWalkOpts{Masked: true, Offsets: true, Debug: true}, func(repDXSlot) error { slotCount++; return nil }, true)
+-	if err != nil {
+-		return nil, err
+-	}
+-	slots := make([]repDXrestoreSlot, 0, slotCount)
+-	if _, err := repDXwalkSourceVisit(f, repDXownedWalkSource(buf), repDXWalkOpts{Masked: true, Offsets: true, Debug: true}, func(s repDXSlot) error {
+-		slots = append(slots, repDXrestoreSlot{uint32(s.Off), s.Prev, s.Val, s.Len, s.Enc, s.Space, s.Kind})
++	w, err := repDXwalkSourceVisit(f, repDXownedWalkSource(buf), repDXWalkOpts{Masked: true, Offsets: true, Debug: true}, func(s repDXSlot) error {
++		if slotCount&(slab-1) == 0 {
++			slots = append(slots, make([]repDXrestoreSlot, slab))
++		}
++		slots[slotCount>>shift][slotCount&(slab-1)] = repDXrestoreSlot{uint32(s.Off), s.Prev, s.Val, s.Len, s.Enc, s.Space, s.Kind}
++		slotCount++
+ 		return nil
+-	}, false); err != nil {
++	}, true)
++	if err != nil {
+ 		return nil, err
+ 	}
+ 	// Offset identities are computed before restoration, over the immutable masked view.
+@@ -133831,8 +133836,8 @@
+ 		return nil, err
+ 	}
+ 	osr := streams[repDXstreamOff]
+-	for i := range slots {
+-		s := &slots[i]
++	for i := 0; i < slotCount; i++ {
++		s := &slots[i>>shift][i&(slab-1)]
+ 		if s.Space != repDXSpOffset {
+ 			continue
+ 		}
+@@ -133857,8 +133862,8 @@
+ 	resolve := func(sp repDXSpace) error {
+ 		pi[sp] = repIXNewPrefixIndex(tb.ID[sp], repDXspaceK0(k0, auto, len(tb.ID[sp])))
+ 		b := sr[repDXspaceOf(sp)]
+-		for i := range slots {
+-			s := &slots[i]
++		for i := 0; i < slotCount; i++ {
++			s := &slots[i>>shift][i&(slab-1)]
+ 			if s.Space != sp {
+ 				continue
+ 			}
+@@ -133910,14 +133915,14 @@
+ 		return nil, err
+ 	}
+ 	// 3. delta-coded members
+-	for i := range slots {
+-		s := &slots[i]
++	for i := 0; i < slotCount; i++ {
++		s := &slots[i>>shift][i&(slab-1)]
+ 		if s.Enc != repDXEncDelta {
+ 			continue
+ 		}
+ 		var prev uint32
+ 		if s.Prev >= 0 {
+-			prev = slots[s.Prev].Val
++			prev = slots[s.Prev>>shift][s.Prev&(slab-1)].Val
+ 			if s.Val <= prev {
+ 				return nil, repDXbad("class_data members not increasing")
+ 			}

@@ -1,0 +1,191 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -133182,6 +133182,9 @@
+ // never allocates a slice of identity slices, nor bypasses the aggregate budget.
+ func repDXidentProtosAt(data *repDXwalkSource, f *repDXFile, T []repDXIdentity) ([]repDXIdentity, error) {
+ 	params := &repDXwalkSource{r: data.r, size: data.size, lo: -1}
++	if data.r == nil {
++		params = repDXownedWalkSource(data.buf)
++	}
+ 	off, n := repDXidEntries(f, repDXTypeProtoID, 12)
+ 	out := make([]repDXIdentity, n)
+ 	for i := int64(0); i < n; i++ {
+@@ -133688,6 +133691,18 @@
+ 
+ // Port source: zeros3-z3/dexz3/rep.go
+ // DecodeFrom consumes groups without retaining a complete input-component set.
++// Replay only: the checked output is at most 32 MiB and the checked slot
++// count is at most 4 Mi. Attribution (Cls) is not used during restoration.
++type repDXrestoreSlot struct {
++	Off   uint32
++	Prev  int32
++	Val   uint32
++	Len   uint8
++	Enc   repDXEnc
++	Space repDXSpace
++	Kind  repDXOffKind
++}
++
+ func repDXDecodeFrom(meta []byte, count int, get func(int) ([]byte, error)) ([]byte, error) {
+ 	if len(meta) > 16<<20 || count < 0 || count > 1<<16 || get == nil {
+ 		return nil, fmt.Errorf("%w: representation metadata/groups", repDXErrLimit)
+@@ -133799,23 +133814,25 @@
+ 	}
+ 	f.Lim.MaxSlots = 4 << 20
+ 	slotCount := 0
+-	w, err := repDXWalkAtVisit(f, bytes.NewReader(buf), repDXWalkOpts{Masked: true, Offsets: true, Debug: true}, func(repDXSlot) error { slotCount++; return nil })
++	w, err := repDXwalkSourceVisit(f, repDXownedWalkSource(buf), repDXWalkOpts{Masked: true, Offsets: true, Debug: true}, func(repDXSlot) error { slotCount++; return nil }, true)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	slots := make([]repDXSlot, 0, slotCount)
+-	if _, err := repDXwalkAtVisit(f, bytes.NewReader(buf), repDXWalkOpts{Masked: true, Offsets: true, Debug: true}, func(s repDXSlot) error { slots = append(slots, s); return nil }, false); err != nil {
++	slots := make([]repDXrestoreSlot, 0, slotCount)
++	if _, err := repDXwalkSourceVisit(f, repDXownedWalkSource(buf), repDXWalkOpts{Masked: true, Offsets: true, Debug: true}, func(s repDXSlot) error {
++		slots = append(slots, repDXrestoreSlot{uint32(s.Off), s.Prev, s.Val, s.Len, s.Enc, s.Space, s.Kind})
++		return nil
++	}, false); err != nil {
+ 		return nil, err
+ 	}
+-	w.Slots = slots
+ 	// Offset identities are computed before restoration, over the immutable masked view.
+ 	oc, err := repDXnewOffCoderAt(f, w, bytes.NewReader(buf), k0)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	osr := streams[repDXstreamOff]
+-	for i := range w.Slots {
+-		s := &w.Slots[i]
++	for i := range slots {
++		s := &slots[i]
+ 		if s.Space != repDXSpOffset {
+ 			continue
+ 		}
+@@ -133825,7 +133842,7 @@
+ 			return nil, err
+ 		}
+ 		s.Val = uint32(pos)
+-		if err := repDXputSlot(buf, s, s.Val); err != nil {
++		if err := repDXputSlotValue(buf, int64(s.Off), s.Len, s.Enc, s.Val); err != nil {
+ 			return nil, err
+ 		}
+ 	}
+@@ -133840,8 +133857,8 @@
+ 	resolve := func(sp repDXSpace) error {
+ 		pi[sp] = repIXNewPrefixIndex(tb.ID[sp], repDXspaceK0(k0, auto, len(tb.ID[sp])))
+ 		b := sr[repDXspaceOf(sp)]
+-		for i := range w.Slots {
+-			s := &w.Slots[i]
++		for i := range slots {
++			s := &slots[i]
+ 			if s.Space != sp {
+ 				continue
+ 			}
+@@ -133852,7 +133869,7 @@
+ 			b = rest
+ 			s.Val = v
+ 			if s.Enc != repDXEncDelta {
+-				if err := repDXputSlot(buf, s, v); err != nil {
++				if err := repDXputSlotValue(buf, int64(s.Off), s.Len, s.Enc, v); err != nil {
+ 					return err
+ 				}
+ 			}
+@@ -133862,28 +133879,28 @@
+ 		}
+ 		return nil
+ 	}
+-	if tb.ID[repDXSpString], err = repDXidentStringsAt(&repDXwalkSource{r: bytes.NewReader(buf), size: size, lo: -1}, f, w); err != nil {
++	if tb.ID[repDXSpString], err = repDXidentStringsAt(repDXownedWalkSource(buf), f, w); err != nil {
+ 		return nil, err
+ 	}
+ 	if err := resolve(repDXSpString); err != nil {
+ 		return nil, err
+ 	}
+-	if tb.ID[repDXSpType], err = repDXidentTypesAt(&repDXwalkSource{r: bytes.NewReader(buf), size: size, lo: -1}, f, tb.ID[repDXSpString]); err != nil {
++	if tb.ID[repDXSpType], err = repDXidentTypesAt(repDXownedWalkSource(buf), f, tb.ID[repDXSpString]); err != nil {
+ 		return nil, err
+ 	}
+ 	if err := resolve(repDXSpType); err != nil {
+ 		return nil, err
+ 	}
+-	if tb.ID[repDXSpProto], err = repDXidentProtosAt(&repDXwalkSource{r: bytes.NewReader(buf), size: size, lo: -1}, f, tb.ID[repDXSpType]); err != nil {
++	if tb.ID[repDXSpProto], err = repDXidentProtosAt(repDXownedWalkSource(buf), f, tb.ID[repDXSpType]); err != nil {
+ 		return nil, err
+ 	}
+ 	if err := resolve(repDXSpProto); err != nil {
+ 		return nil, err
+ 	}
+-	if tb.ID[repDXSpField], err = repDXidentFieldsAt(&repDXwalkSource{r: bytes.NewReader(buf), size: size, lo: -1}, f, tb.ID[repDXSpType], tb.ID[repDXSpString]); err != nil {
++	if tb.ID[repDXSpField], err = repDXidentFieldsAt(repDXownedWalkSource(buf), f, tb.ID[repDXSpType], tb.ID[repDXSpString]); err != nil {
+ 		return nil, err
+ 	}
+-	if tb.ID[repDXSpMethod], err = repDXidentMethodsAt(&repDXwalkSource{r: bytes.NewReader(buf), size: size, lo: -1}, f, tb.ID[repDXSpType], tb.ID[repDXSpProto], tb.ID[repDXSpString]); err != nil {
++	if tb.ID[repDXSpMethod], err = repDXidentMethodsAt(repDXownedWalkSource(buf), f, tb.ID[repDXSpType], tb.ID[repDXSpProto], tb.ID[repDXSpString]); err != nil {
+ 		return nil, err
+ 	}
+ 	if err := resolve(repDXSpField); err != nil {
+@@ -133893,19 +133910,19 @@
+ 		return nil, err
+ 	}
+ 	// 3. delta-coded members
+-	for i := range w.Slots {
+-		s := &w.Slots[i]
++	for i := range slots {
++		s := &slots[i]
+ 		if s.Enc != repDXEncDelta {
+ 			continue
+ 		}
+ 		var prev uint32
+ 		if s.Prev >= 0 {
+-			prev = w.Slots[s.Prev].Val
++			prev = slots[s.Prev].Val
+ 			if s.Val <= prev {
+ 				return nil, repDXbad("class_data members not increasing")
+ 			}
+ 		}
+-		if err := repDXputSlot(buf, s, s.Val-prev); err != nil {
++		if err := repDXputSlotValue(buf, int64(s.Off), s.Len, s.Enc, s.Val-prev); err != nil {
+ 			return nil, err
+ 		}
+ 	}
+@@ -133918,8 +133935,11 @@
+ // Port source: zeros3-z3/dexz3/rep.go
+ // putSlot writes value v into the slot's bytes using the slot's own length.
+ func repDXputSlot(b []byte, s *repDXSlot, v uint32) error {
+-	p := b[s.Off : s.Off+int64(s.Len)]
+-	switch s.Enc {
++	return repDXputSlotValue(b, s.Off, s.Len, s.Enc, v)
++}
++func repDXputSlotValue(b []byte, off int64, nBytes uint8, enc repDXEnc, v uint32) error {
++	p := b[off : off+int64(nBytes)]
++	switch enc {
+ 	case repDXEncU16:
+ 		if v > 0xFFFF {
+ 			return repDXbad("value %d does not fit 16 bits", v)
+@@ -133935,7 +133955,7 @@
+ 			p[i] = byte(v >> (8 * uint(i)))
+ 		}
+ 	case repDXEncP1, repDXEncULEB, repDXEncDelta:
+-		if s.Enc == repDXEncP1 {
++		if enc == repDXEncP1 {
+ 			if v == repDXNoIndex {
+ 				return repDXbad("index overflow")
+ 			}
+@@ -134696,7 +134716,16 @@
+ 
+ // Port source: zeros3-z3/dexz3/walk.go
+ func repDXwalkAtVisit(f *repDXFile, r io.ReaderAt, o repDXWalkOpts, visit func(repDXSlot) error, metadata bool) (*repDXWalked, error) {
+-	source := &repDXwalkSource{r: r, size: f.Size, lo: -1}
++	return repDXwalkSourceVisit(f, &repDXwalkSource{r: r, size: f.Size, lo: -1}, o, visit, metadata)
++}
++
++// A replay owns the complete reconstructed buffer. Readers outside replay still
++// use the ordinary bounded ReaderAt window and retain their exact read contract.
++func repDXownedWalkSource(buf []byte) *repDXwalkSource {
++	return &repDXwalkSource{size: int64(len(buf)), lo: 0, buf: buf}
++}
++
++func repDXwalkSourceVisit(f *repDXFile, source *repDXwalkSource, o repDXWalkOpts, visit func(repDXSlot) error, metadata bool) (*repDXWalked, error) {
+ 	k := &repDXwalker{data: source, f: f, o: o, w: &repDXWalked{}, visit: visit, metadata: metadata}
+ 	k.cnt = [repDXnumSpaces]uint32{0, f.Hdr.StringIDs, f.Hdr.TypeIDs, f.Hdr.ProtoIDs, f.Hdr.FieldIDs, f.Hdr.MethodIDs, 0}
+ 	for _, s := range f.Spans {

@@ -1,0 +1,91 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -133688,6 +133688,31 @@
+ 
+ // Port source: zeros3-z3/dexz3/rep.go
+ // DecodeFrom consumes groups without retaining a complete input-component set.
++// repDXrestoreScan visits the original ordinals in increasing order. An empty
++// mask uses the original scan; a bitmap only indexes already-validated slots.
++type repDXrestoreScan struct {
++	mask []uint32
++	pos  int
++	bits uint32
++}
++
++func (s *repDXrestoreScan) next(limit int) int {
++	if s.mask == nil {
++		i := s.pos
++		s.pos++
++		return i
++	}
++	for s.bits == 0 {
++		if s.pos == len(s.mask) {
++			return limit
++		}
++		s.bits = s.mask[s.pos]
++		s.pos++
++	}
++	i := 32*(s.pos-1) + bits.TrailingZeros32(s.bits)
++	s.bits &= s.bits - 1
++	return i
++}
+ func repDXDecodeFrom(meta []byte, count int, get func(int) ([]byte, error)) ([]byte, error) {
+ 	if len(meta) > 16<<20 || count < 0 || count > 1<<16 || get == nil {
+ 		return nil, fmt.Errorf("%w: representation metadata/groups", repDXErrLimit)
+@@ -133804,7 +133829,23 @@
+ 		return nil, err
+ 	}
+ 	slots := make([]repDXSlot, 0, slotCount)
+-	if _, err := repDXwalkAtVisit(f, bytes.NewReader(buf), repDXWalkOpts{Masked: true, Offsets: true, Debug: true}, func(s repDXSlot) error { slots = append(slots, s); return nil }, false); err != nil {
++	var masks [repDXnumSpaces][]uint32
++	if slotCount >= 4096 {
++		stride := (slotCount + 31) / 32
++		all := make([]uint32, stride*(int(repDXnumSpaces)-1))
++		for sp := repDXSpString; sp < repDXnumSpaces; sp++ {
++			i := (int(sp) - 1) * stride
++			masks[sp] = all[i : i+stride : i+stride]
++		}
++	}
++	if _, err := repDXwalkAtVisit(f, bytes.NewReader(buf), repDXWalkOpts{Masked: true, Offsets: true, Debug: true}, func(s repDXSlot) error {
++		i := len(slots)
++		if m := masks[s.Space]; m != nil {
++			m[i/32] |= uint32(1) << (i % 32)
++		}
++		slots = append(slots, s)
++		return nil
++	}, false); err != nil {
+ 		return nil, err
+ 	}
+ 	w.Slots = slots
+@@ -133814,9 +133855,13 @@
+ 		return nil, err
+ 	}
+ 	osr := streams[repDXstreamOff]
+-	for i := range w.Slots {
++	for scan := (repDXrestoreScan{mask: masks[repDXSpOffset]}); ; {
++		i := scan.next(len(w.Slots))
++		if i == len(w.Slots) {
++			break
++		}
+ 		s := &w.Slots[i]
+-		if s.Space != repDXSpOffset {
++		if scan.mask == nil && s.Space != repDXSpOffset {
+ 			continue
+ 		}
+ 		var pos int64
+@@ -133840,9 +133885,13 @@
+ 	resolve := func(sp repDXSpace) error {
+ 		pi[sp] = repIXNewPrefixIndex(tb.ID[sp], repDXspaceK0(k0, auto, len(tb.ID[sp])))
+ 		b := sr[repDXspaceOf(sp)]
+-		for i := range w.Slots {
++		for scan := (repDXrestoreScan{mask: masks[sp]}); ; {
++			i := scan.next(len(w.Slots))
++			if i == len(w.Slots) {
++				break
++			}
+ 			s := &w.Slots[i]
+-			if s.Space != sp {
++			if scan.mask == nil && s.Space != sp {
+ 				continue
+ 			}
+ 			v, rest, err := pi[sp].Get(b)

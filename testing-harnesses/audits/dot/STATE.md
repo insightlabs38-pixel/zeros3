@@ -1,7 +1,6 @@
 # ZeroS3 Dot research state
 
-- MA105 ACTIVE. Owner token: 8d4dd02525e21be4c1eeff33b1283604. Heartbeat: 2026-12-06T01:24:57Z. Lease: 45 minutes.
-- Continue through exact managed DEX restoration at closed DF41 0b19341d42fc7d41d35b5f1b88e9794040a7d427 plus the qualified MA100–MA104 candidate stack. Observed research/next DF42 confirmation activity, not a close.
-- MA104 closed as EFFECTIVE. Publish only audit/dot.
-
-- Exact replay and callback checkpoint: MA105/CHECKPOINT.md. Continue with interleaved price comparison and historical qualification, then LR61.
+- MA105 CLOSED EFFECTIVE for local decode allocations; not a throughput promotion. Tested exact owned-buffer and compact per-slot patch preserved. Larger one-walk slabs have measured benefit only for Loop in this run.
+- DF41 0b19341d42fc7d41d35b5f1b88e9794040a7d427 remains the latest closed upstream pin. DF42 was active at c484b4acf8e815e9914fd02a21ea9bca4726b48c, not a close.
+- Next LR61: current full-text literature on exact immutable prefix lookup and useful locality; evaluate directory and cache controls on real known token streams, including repeated adjacent release.
+- Publish only audit/dot.

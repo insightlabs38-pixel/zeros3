@@ -1,0 +1,79 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -133182,6 +133182,9 @@
+ // never allocates a slice of identity slices, nor bypasses the aggregate budget.
+ func repDXidentProtosAt(data *repDXwalkSource, f *repDXFile, T []repDXIdentity) ([]repDXIdentity, error) {
+ 	params := &repDXwalkSource{r: data.r, size: data.size, lo: -1}
++	if data.r == nil {
++		params = repDXownedWalkSource(data.buf)
++	}
+ 	off, n := repDXidEntries(f, repDXTypeProtoID, 12)
+ 	out := make([]repDXIdentity, n)
+ 	for i := int64(0); i < n; i++ {
+@@ -133799,12 +133802,12 @@
+ 	}
+ 	f.Lim.MaxSlots = 4 << 20
+ 	slotCount := 0
+-	w, err := repDXWalkAtVisit(f, bytes.NewReader(buf), repDXWalkOpts{Masked: true, Offsets: true, Debug: true}, func(repDXSlot) error { slotCount++; return nil })
++	w, err := repDXwalkSourceVisit(f, repDXownedWalkSource(buf), repDXWalkOpts{Masked: true, Offsets: true, Debug: true}, func(repDXSlot) error { slotCount++; return nil }, true)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	slots := make([]repDXSlot, 0, slotCount)
+-	if _, err := repDXwalkAtVisit(f, bytes.NewReader(buf), repDXWalkOpts{Masked: true, Offsets: true, Debug: true}, func(s repDXSlot) error { slots = append(slots, s); return nil }, false); err != nil {
++	if _, err := repDXwalkSourceVisit(f, repDXownedWalkSource(buf), repDXWalkOpts{Masked: true, Offsets: true, Debug: true}, func(s repDXSlot) error { slots = append(slots, s); return nil }, false); err != nil {
+ 		return nil, err
+ 	}
+ 	w.Slots = slots
+@@ -133862,28 +133865,28 @@
+ 		}
+ 		return nil
+ 	}
+-	if tb.ID[repDXSpString], err = repDXidentStringsAt(&repDXwalkSource{r: bytes.NewReader(buf), size: size, lo: -1}, f, w); err != nil {
++	if tb.ID[repDXSpString], err = repDXidentStringsAt(repDXownedWalkSource(buf), f, w); err != nil {
+ 		return nil, err
+ 	}
+ 	if err := resolve(repDXSpString); err != nil {
+ 		return nil, err
+ 	}
+-	if tb.ID[repDXSpType], err = repDXidentTypesAt(&repDXwalkSource{r: bytes.NewReader(buf), size: size, lo: -1}, f, tb.ID[repDXSpString]); err != nil {
++	if tb.ID[repDXSpType], err = repDXidentTypesAt(repDXownedWalkSource(buf), f, tb.ID[repDXSpString]); err != nil {
+ 		return nil, err
+ 	}
+ 	if err := resolve(repDXSpType); err != nil {
+ 		return nil, err
+ 	}
+-	if tb.ID[repDXSpProto], err = repDXidentProtosAt(&repDXwalkSource{r: bytes.NewReader(buf), size: size, lo: -1}, f, tb.ID[repDXSpType]); err != nil {
++	if tb.ID[repDXSpProto], err = repDXidentProtosAt(repDXownedWalkSource(buf), f, tb.ID[repDXSpType]); err != nil {
+ 		return nil, err
+ 	}
+ 	if err := resolve(repDXSpProto); err != nil {
+ 		return nil, err
+ 	}
+-	if tb.ID[repDXSpField], err = repDXidentFieldsAt(&repDXwalkSource{r: bytes.NewReader(buf), size: size, lo: -1}, f, tb.ID[repDXSpType], tb.ID[repDXSpString]); err != nil {
++	if tb.ID[repDXSpField], err = repDXidentFieldsAt(repDXownedWalkSource(buf), f, tb.ID[repDXSpType], tb.ID[repDXSpString]); err != nil {
+ 		return nil, err
+ 	}
+-	if tb.ID[repDXSpMethod], err = repDXidentMethodsAt(&repDXwalkSource{r: bytes.NewReader(buf), size: size, lo: -1}, f, tb.ID[repDXSpType], tb.ID[repDXSpProto], tb.ID[repDXSpString]); err != nil {
++	if tb.ID[repDXSpMethod], err = repDXidentMethodsAt(repDXownedWalkSource(buf), f, tb.ID[repDXSpType], tb.ID[repDXSpProto], tb.ID[repDXSpString]); err != nil {
+ 		return nil, err
+ 	}
+ 	if err := resolve(repDXSpField); err != nil {
+@@ -134696,7 +134699,16 @@
+ 
+ // Port source: zeros3-z3/dexz3/walk.go
+ func repDXwalkAtVisit(f *repDXFile, r io.ReaderAt, o repDXWalkOpts, visit func(repDXSlot) error, metadata bool) (*repDXWalked, error) {
+-	source := &repDXwalkSource{r: r, size: f.Size, lo: -1}
++	return repDXwalkSourceVisit(f, &repDXwalkSource{r: r, size: f.Size, lo: -1}, o, visit, metadata)
++}
++
++// A replay owns the complete reconstructed buffer. Readers outside replay still
++// use the ordinary bounded ReaderAt window and retain their exact read contract.
++func repDXownedWalkSource(buf []byte) *repDXwalkSource {
++	return &repDXwalkSource{size: int64(len(buf)), lo: 0, buf: buf}
++}
++
++func repDXwalkSourceVisit(f *repDXFile, source *repDXwalkSource, o repDXWalkOpts, visit func(repDXSlot) error, metadata bool) (*repDXWalked, error) {
+ 	k := &repDXwalker{data: source, f: f, o: o, w: &repDXWalked{}, visit: visit, metadata: metadata}
+ 	k.cnt = [repDXnumSpaces]uint32{0, f.Hdr.StringIDs, f.Hdr.TypeIDs, f.Hdr.ProtoIDs, f.Hdr.FieldIDs, f.Hdr.MethodIDs, 0}
+ 	for _, s := range f.Spans {

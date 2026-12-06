@@ -1,0 +1,8 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA100NativeManaged/decode/loop-classes.dex         	       2	 356282034 ns/op	62351592 B/op	     308 allocs/op
+BenchmarkMA100NativeManaged/decode/calendar24-classes.dex   	       2	 170253040 ns/op	34956344 B/op	     277 allocs/op
+BenchmarkMA100NativeManaged/decode/kiss229-classes.dex      	       2	  54827842 ns/op	 9842256 B/op	     268 allocs/op
+BenchmarkMA100NativeManaged/decode/kiss229-classes2.dex     	       2	   9817578 ns/op	 2581176 B/op	     263 allocs/op
+PASS

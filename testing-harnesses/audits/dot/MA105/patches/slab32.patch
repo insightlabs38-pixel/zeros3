@@ -1,0 +1,14 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -133813,9 +133813,9 @@
+ 		return nil, err
+ 	}
+ 	f.Lim.MaxSlots = 4 << 20
+-	// Walking appends to fixed 8 KiB slabs; both phase order and global
++	// Walking appends to fixed 32 KiB slabs; both phase order and global
+ 	// Prev ordinals are unchanged. Avoid reserving a full flattened copy.
+-	const shift = 9
++	const shift = 11
+ 	const slab = 1 << shift
+ 	var slots [][]repDXrestoreSlot
+ 	slotCount := 0

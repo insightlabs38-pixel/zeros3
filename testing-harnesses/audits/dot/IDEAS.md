@@ -648,3 +648,5 @@ LR60's blind four-target split bundle saved 7.73% over stock heldout pricing but
 
 ## DOT-I-107: scope locality structures to measured offset distributions
 Native Loop emitted 193,665 offset positions but only 4,762 immediate per-kind repeats (~2.46%), so do not add a last-position cache just from intuition. Exact presizing cut offset-table allocation by 8.53 MB and a bounded band directory plus dense unique ordinal path lowered direct token emission time by about a third. If another codec has materially more locality or much larger tables, measure decomposed predictor hit rate, allocation and lower-bound order before sharing the design.
+
+- **MA105:** Try coarse independently traversed replay slabs only on demonstrated long sequential images. Count added object churn and minimum memory on short images; the initial multi-corpus speed results are not enough to switch the exact compact layout. Re-examine 128–512 KiB slabs only if traces identify the extra walk as a dominant cost.

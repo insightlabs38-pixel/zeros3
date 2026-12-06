@@ -1,0 +1,124 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -133688,6 +133688,18 @@
+ 
+ // Port source: zeros3-z3/dexz3/rep.go
+ // DecodeFrom consumes groups without retaining a complete input-component set.
++// Replay only: the checked output is at most 32 MiB and the checked slot
++// count is at most 4 Mi. Attribution (Cls) is not used during restoration.
++type repDXrestoreSlot struct {
++	Off   uint32
++	Prev  int32
++	Val   uint32
++	Len   uint8
++	Enc   repDXEnc
++	Space repDXSpace
++	Kind  repDXOffKind
++}
++
+ func repDXDecodeFrom(meta []byte, count int, get func(int) ([]byte, error)) ([]byte, error) {
+ 	if len(meta) > 16<<20 || count < 0 || count > 1<<16 || get == nil {
+ 		return nil, fmt.Errorf("%w: representation metadata/groups", repDXErrLimit)
+@@ -133803,19 +133815,21 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	slots := make([]repDXSlot, 0, slotCount)
+-	if _, err := repDXwalkAtVisit(f, bytes.NewReader(buf), repDXWalkOpts{Masked: true, Offsets: true, Debug: true}, func(s repDXSlot) error { slots = append(slots, s); return nil }, false); err != nil {
++	slots := make([]repDXrestoreSlot, 0, slotCount)
++	if _, err := repDXwalkAtVisit(f, bytes.NewReader(buf), repDXWalkOpts{Masked: true, Offsets: true, Debug: true}, func(s repDXSlot) error {
++		slots = append(slots, repDXrestoreSlot{uint32(s.Off), s.Prev, s.Val, s.Len, s.Enc, s.Space, s.Kind})
++		return nil
++	}, false); err != nil {
+ 		return nil, err
+ 	}
+-	w.Slots = slots
+ 	// Offset identities are computed before restoration, over the immutable masked view.
+ 	oc, err := repDXnewOffCoderAt(f, w, bytes.NewReader(buf), k0)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	osr := streams[repDXstreamOff]
+-	for i := range w.Slots {
+-		s := &w.Slots[i]
++	for i := range slots {
++		s := &slots[i]
+ 		if s.Space != repDXSpOffset {
+ 			continue
+ 		}
+@@ -133825,7 +133839,7 @@
+ 			return nil, err
+ 		}
+ 		s.Val = uint32(pos)
+-		if err := repDXputSlot(buf, s, s.Val); err != nil {
++		if err := repDXputSlotValue(buf, int64(s.Off), s.Len, s.Enc, s.Val); err != nil {
+ 			return nil, err
+ 		}
+ 	}
+@@ -133840,8 +133854,8 @@
+ 	resolve := func(sp repDXSpace) error {
+ 		pi[sp] = repIXNewPrefixIndex(tb.ID[sp], repDXspaceK0(k0, auto, len(tb.ID[sp])))
+ 		b := sr[repDXspaceOf(sp)]
+-		for i := range w.Slots {
+-			s := &w.Slots[i]
++		for i := range slots {
++			s := &slots[i]
+ 			if s.Space != sp {
+ 				continue
+ 			}
+@@ -133852,7 +133866,7 @@
+ 			b = rest
+ 			s.Val = v
+ 			if s.Enc != repDXEncDelta {
+-				if err := repDXputSlot(buf, s, v); err != nil {
++				if err := repDXputSlotValue(buf, int64(s.Off), s.Len, s.Enc, v); err != nil {
+ 					return err
+ 				}
+ 			}
+@@ -133893,19 +133907,19 @@
+ 		return nil, err
+ 	}
+ 	// 3. delta-coded members
+-	for i := range w.Slots {
+-		s := &w.Slots[i]
++	for i := range slots {
++		s := &slots[i]
+ 		if s.Enc != repDXEncDelta {
+ 			continue
+ 		}
+ 		var prev uint32
+ 		if s.Prev >= 0 {
+-			prev = w.Slots[s.Prev].Val
++			prev = slots[s.Prev].Val
+ 			if s.Val <= prev {
+ 				return nil, repDXbad("class_data members not increasing")
+ 			}
+ 		}
+-		if err := repDXputSlot(buf, s, s.Val-prev); err != nil {
++		if err := repDXputSlotValue(buf, int64(s.Off), s.Len, s.Enc, s.Val-prev); err != nil {
+ 			return nil, err
+ 		}
+ 	}
+@@ -133918,8 +133932,11 @@
+ // Port source: zeros3-z3/dexz3/rep.go
+ // putSlot writes value v into the slot's bytes using the slot's own length.
+ func repDXputSlot(b []byte, s *repDXSlot, v uint32) error {
+-	p := b[s.Off : s.Off+int64(s.Len)]
+-	switch s.Enc {
++	return repDXputSlotValue(b, s.Off, s.Len, s.Enc, v)
++}
++func repDXputSlotValue(b []byte, off int64, nBytes uint8, enc repDXEnc, v uint32) error {
++	p := b[off : off+int64(nBytes)]
++	switch enc {
+ 	case repDXEncU16:
+ 		if v > 0xFFFF {
+ 			return repDXbad("value %d does not fit 16 bits", v)
+@@ -133935,7 +133952,7 @@
+ 			p[i] = byte(v >> (8 * uint(i)))
+ 		}
+ 	case repDXEncP1, repDXEncULEB, repDXEncDelta:
+-		if s.Enc == repDXEncP1 {
++		if enc == repDXEncP1 {
+ 			if v == repDXNoIndex {
+ 				return repDXbad("index overflow")
+ 			}
