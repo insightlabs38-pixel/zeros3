@@ -1,0 +1,2 @@
+# MA191: local segment seal retry and tail memory
+Inspect how an unsuccessful seal leaves a readable retired segment. Test ordinary local write failure, short write and sync failure, then require the same in-process segment to publish successfully with exact native reads. Qualify hashing on a copied SHA-256 state, and allocate index/footer together to avoid copying the index into a larger buffer. Verify physical file identity and exact serialized proof on 128, 4,096 and 32,768 rows. Keep untouched barriers and check native reader/rotation regression tests under race.
