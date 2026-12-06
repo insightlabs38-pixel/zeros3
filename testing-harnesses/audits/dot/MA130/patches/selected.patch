@@ -1,0 +1,22 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -41181,6 +41181,7 @@
+ 	}
+ 	hdr := map[string]string{"Range": fmt.Sprintf("bytes=%d-%d", off, off+n-1)}
+ 	published := 0
++	var retryScratch []byte
+ 	r.link.begin()
+ 	var got int64
+ 	defer func() { r.link.end(got) }()
+@@ -41206,7 +41207,10 @@
+ 		for i, d := range dst {
+ 			into := d
+ 			if i < published {
+-				into = make([]byte, len(d))
++				if cap(retryScratch) < len(d) {
++					retryScratch = make([]byte, len(d))
++				}
++				into = retryScratch[:len(d)]
+ 			}
+ 			k, err := io.ReadFull(resp.Body, into)
+ 			got += int64(k)
