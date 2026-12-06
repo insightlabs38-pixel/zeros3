@@ -1,0 +1,42 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA125/deflate-3         	      20	  10365973 ns/op	1858.73 MB/s	 1977899 B/op	      68 allocs/op
+BenchmarkMA125/raw-3             	      20	   2999360 ns/op	3059.00 MB/s	  670646 B/op	     166 allocs/op
+BenchmarkMA125/loose-3           	      20	   1434794 ns/op	1141.91 MB/s	 1964886 B/op	    1525 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA125/deflate-3         	      20	  10626387 ns/op	1813.18 MB/s	 1977956 B/op	      69 allocs/op
+BenchmarkMA125/raw-3             	      20	   3071080 ns/op	2987.56 MB/s	  670551 B/op	     166 allocs/op
+BenchmarkMA125/loose-3           	      20	   1890126 ns/op	 866.82 MB/s	 1965540 B/op	    1524 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA125/deflate-3         	      20	  28280892 ns/op	 681.29 MB/s	 1977900 B/op	      69 allocs/op
+BenchmarkMA125/raw-3             	      20	   2946111 ns/op	3114.29 MB/s	  670328 B/op	     166 allocs/op
+BenchmarkMA125/loose-3           	      20	   1984731 ns/op	 825.50 MB/s	 1965439 B/op	    1525 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA125/deflate-3         	      20	  24409233 ns/op	 789.36 MB/s	 1974599 B/op	      68 allocs/op
+BenchmarkMA125/raw-3             	      20	   3024867 ns/op	3033.20 MB/s	  670690 B/op	     167 allocs/op
+BenchmarkMA125/loose-3           	      20	   1666929 ns/op	 982.89 MB/s	 1964577 B/op	    1522 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA125/deflate-3         	      20	  11236251 ns/op	1714.77 MB/s	 1974576 B/op	      68 allocs/op
+BenchmarkMA125/raw-3             	      20	   3167758 ns/op	2896.38 MB/s	  670698 B/op	     166 allocs/op
+BenchmarkMA125/loose-3           	      20	   1856464 ns/op	 882.54 MB/s	 1964786 B/op	    1523 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA125/deflate-3         	      20	   9976486 ns/op	1931.30 MB/s	 1492920 B/op	      69 allocs/op
+BenchmarkMA125/raw-3             	      20	   3032200 ns/op	3025.87 MB/s	  670955 B/op	     167 allocs/op
+BenchmarkMA125/loose-3           	      20	   2120168 ns/op	 772.77 MB/s	 1965248 B/op	    1523 allocs/op
+PASS

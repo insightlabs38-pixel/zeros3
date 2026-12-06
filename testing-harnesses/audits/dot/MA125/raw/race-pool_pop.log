@@ -1,0 +1,26 @@
+=== RUN   TestMA125Pipeline
+=== RUN   TestMA125Pipeline/deflate
+PIPE125	deflate	0	19267583	16121856	true	0	3	3	707399
+PIPE125	deflate	63	19267373	16121856	true	0	3	3	707399
+PIPE125	deflate	19	76939	131072	false	0	1	1	4811
+=== RUN   TestMA125Pipeline/raw
+PIPE125	raw	0	9175039	8519680	true	0	11	11	9178120
+PIPE125	raw	63	9174829	8519680	true	0	11	11	9178120
+PIPE125	raw	19	76939	131072	false	0	1	1	131116
+=== RUN   TestMA125Pipeline/loose
+PIPE125	loose	0	1638399	262144	true	0	0	0	0
+PIPE125	loose	63	1638189	262144	true	0	0	0	0
+PIPE125	loose	19	76939	81920	true	0	0	0	0
+--- PASS: TestMA125Pipeline (1.88s)
+    --- PASS: TestMA125Pipeline/deflate (1.53s)
+    --- PASS: TestMA125Pipeline/raw (0.29s)
+    --- PASS: TestMA125Pipeline/loose (0.06s)
+=== RUN   TestMA125BudgetSmallAndCancel
+SHORT125	7733248	59
+SHORT125	7733248	59
+--- PASS: TestMA125BudgetSmallAndCancel (1.71s)
+=== RUN   TestMA125Capacity
+ARENA125	4	8912896	524288	10485760
+--- PASS: TestMA125Capacity (0.64s)
+PASS
+ok  	command-line-arguments	5.259s
