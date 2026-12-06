@@ -100,3 +100,5 @@ The audit branch root is historical. Work in a detached checkout of closed DF44 
 - **MA198** stream CRC-checked locator run metadata through one bounded reader buffer and validate bounds before indexing, preserving the native format. Apply MA198/patches/selected.patch after MA197. Cumulative SHA-256: dc8c10b98662ac508a887e0967930973cae16e809bf22e0083fc7d4bbe535633.
 
 - **MA199** borrow sequential locator row bytes from each run cursor's reader, avoiding a per-digest heap scratch allocation without changing row validation. Apply MA199/patches/selected.patch after MA198. Cumulative SHA-256: 62858b23bca32342d6e7b24491f6ebffd1b74854e52d67d8e1dd86d8fac9259e.
+
+- **MA200** reserve remote speculative bytes only for pages newly owned under the cache lock, and skip unaffordable ranges without suppressing later affordable work. Apply MA200/patches/selected.patch after MA199. Cumulative SHA-256: 87cfc4b7e320b9fe9fda9292f9e96610e7c51c1040ab08e008920fd673d13eee.
