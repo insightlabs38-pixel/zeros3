@@ -49,3 +49,9 @@
   corrupt, verify -deep clean; DF44 binary (9216c844) optimizes -apply and deep-verifies the DF45 store, and DF45
   again after it.
 - Final engine candidate for qualification: zeros3.go 788574f6794ea583
+
+## Qualification (engine 788574f6, test binary 2f49619b, production binary edce28cf)
+- fast PASS (92 s; `raw/fast`). Root-qualify (strict, full) PASS 20:02-20:13Z: 2265 = 2017 pass + 248 policy
+  skip; +7 DF45 tests, none removed, no PASS->SKIP (`raw/qual/added-removed.txt`); costs-normal(.meta).json and
+  baseline-normal.tsv refreshed from this run. TestDF28PlanCacheUpgrade premise changed (any new executable ->
+  a toolchain identity change); invariant kept, TestDF45UpgradeKeepsProducerKinds covers the new premise.

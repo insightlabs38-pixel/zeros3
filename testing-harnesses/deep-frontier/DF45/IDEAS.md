@@ -10,3 +10,20 @@
 | D45-I6 | Value admission with per-entry regeneration cost (GreedyDual-Size, F20-I009) instead of kind rank | OPEN | Kind rank needs no frame change; GDS needs the cost in the frame | Only if the rank rule loses on a workload whose kinds' values invert |
 | D45-I7 | Deletion-boundary purge (F20-I014) | OPEN | Entries of deleted content still live until the next complete pass (unchanged by DF45); kind-prefixed names do not yet carry content identity | Needs a content -> entry index |
 | D45-I8 | Policy normalization beyond zero values | DONE (zero fields, default switches) | F20-I022: the two key-changing X1 upgrades appended default-false switches | - |
+
+## Successor handoff
+- DF46 (compression analysis, cold packing): reuse the DF45 convention. Cache results under a producer digest
+  generated from the closure of the code that computes them (`df45ProducerSums`, declared boundaries,
+  reviewed escapes) plus `rgBuildIdent`, and budget them through the kind-ranked plan cache. A new encoder
+  version is a new closure: never share results with its predecessor by assertion.
+- DF47 (repack): content/codec-stable vs location-dependent. P (envelopes, pieces, layouts by content) and
+  D/E (shortlists) are content-keyed and survive relocation. Component prices inside P and the store state that
+  `deltaShell`/`comp` re-read are location-dependent: they are recomputed on every use (re-read) or bound by P's
+  closure (pricer). F entries carry chunk prices that a repack invalidates (F20-005; read-time check).
+- DF48 (reusable facts, purge, pressure): nothing derived from deleted content is retained beyond the next
+  complete pass (unchanged); under pressure the space gate trims the cache before refusing payloads (DF28),
+  and value admission decides what is kept within the budget. What cannot survive a generation change:
+  any kind whose closure the change touches, every F/K/L/N entry on a new executable, and prices on a
+  pricer change.
+- Unanswered from F20/F21: per-entry regeneration cost (I009), rollback window (I004), deletion-boundary purge
+  (I014), multi-line base reservoir (F21, negative).
