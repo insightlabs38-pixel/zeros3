@@ -1,0 +1,9 @@
+# MA105: DEX replay slot traversal and managed component lifecycle
+Continue contiguous scope after offset coding into managed native decode and restoration. MA100 handled fixed stream split allocation; LR59 handled exact offset hashing; MA103 handled the explicit encoder mask pass. No changes to proof authority or component verification.
+ 
+- Instrument decoded slot-space distribution, dependency order, and reading twice: component exact preflight and actual output reconstruction must retain the existing semantics unless independently proven stronger. Keep generic callback order, sizes and errors intact.
+- Experiment with an exact stable per-space index over already validated slots, paying compact index counts and allocations. Restore in the same per-space order, keep original slot positions and delta-chain links; compare native whole replay and allocation before advocating it. Consider independently staging only the independently resolvable last two spaces or selecting by native cardinality. Do not adopt an extra index if runtime or retained heap loses.
+- Test the first checked metadata traversal plus separate exact slot capture existing path against safe same-buffer alternatives, including sparse/no-op shapes and warm data. Do not repeat the MA103 rejected encoder-memory tradeoff silently.
+- Corpus: same genuine DEX/CLR and adjacent-release controls; exact output and component/fetch traces, historical managed tests, race and standalone build, and an explicit negative report if misses. Recheck newest closed upstream. Publish strictly to audit/dot.
+
+Independent lane: replay already owns a complete reconstructed byte buffer. Compare direct checked spans against a refill of 64 KiB source scratch, including nested prototype-list reads. Generic ReaderAt must retain its current read order, lengths, and fault behavior. Record slice-consumer and buffer lifetime proof separately.
