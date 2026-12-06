@@ -1,2 +1,2 @@
 # Audit checkpoint
-MA199 active: exact persisted run cursor and writer staging. Experiment and native correctness harness saved.
+MA199 complete: borrowed sequential cursor bytes selected; exact native merge file bytes preserved. LR132 moves to remote range request policy.

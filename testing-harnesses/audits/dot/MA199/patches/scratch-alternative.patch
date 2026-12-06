@@ -1,0 +1,40 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -6348,12 +6348,13 @@
+ // runCursor streams a run level's bound rows in digest order for a merge or
+ // a primaries scan; rows of one digest come out in preference order.
+ type runCursor struct {
+-	lv   *locRunLevel
+-	br   *bufio.Reader
+-	next uint32 // rows consumed from the file
+-	head []locRec
+-	pend locRec // the first row of the next digest, read ahead
+-	have bool
++	scratch [locRunRow]byte
++	lv      *locRunLevel
++	br      *bufio.Reader
++	next    uint32 // rows consumed from the file
++	head    []locRec
++	pend    locRec // the first row of the next digest, read ahead
++	have    bool
+ 	// last is the digest of the previous group, once started.
+ 	last    [32]byte
+ 	started bool
+@@ -6367,15 +6368,14 @@
+ }
+ 
+ func (c *runCursor) read() bool {
+-	var row [locRunRow]byte
+ 	for c.next < uint32(c.lv.run.count) {
+ 		i := c.next
+ 		c.next++
+-		if _, err := io.ReadFull(c.br, row[:]); err != nil {
++		if _, err := io.ReadFull(c.br, c.scratch[:]); err != nil {
+ 			c.err = err
+ 			return false
+ 		}
+-		if err := getLocRunRow(row[:], &c.pend); err != nil {
++		if err := getLocRunRow(c.scratch[:], &c.pend); err != nil {
+ 			c.err = err
+ 			return false
+ 		}

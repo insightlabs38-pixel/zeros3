@@ -98,3 +98,5 @@ The audit branch root is historical. Work in a detached checkout of closed DF44 
 - **MA197** use a branchless exact lower-bound count within short persisted fingerprint buckets, falling back to binary search at 13 entries. Apply MA197/patches/selected.patch after MA194. Cumulative SHA-256: 3fe29d8818ff62e40729603e8a0e4f486bd196931c6b78bf7d55e108f23bf934.
 
 - **MA198** stream CRC-checked locator run metadata through one bounded reader buffer and validate bounds before indexing, preserving the native format. Apply MA198/patches/selected.patch after MA197. Cumulative SHA-256: dc8c10b98662ac508a887e0967930973cae16e809bf22e0083fc7d4bbe535633.
+
+- **MA199** borrow sequential locator row bytes from each run cursor's reader, avoiding a per-digest heap scratch allocation without changing row validation. Apply MA199/patches/selected.patch after MA198. Cumulative SHA-256: 62858b23bca32342d6e7b24491f6ebffd1b74854e52d67d8e1dd86d8fac9259e.
