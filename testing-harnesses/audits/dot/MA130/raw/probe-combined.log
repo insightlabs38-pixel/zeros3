@@ -1,0 +1,11 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA130Cache/1/cold         	       1	    111759 ns/op	   30960 B/op	     158 allocs/op
+BenchmarkMA130Cache/8/cold         	       1	    104888 ns/op	  139296 B/op	     130 allocs/op
+BenchmarkMA130Cache/32/cold        	       1	    418000 ns/op	  543112 B/op	     212 allocs/op
+BenchmarkMA130Cache/128/cold       	       1	   1399651 ns/op	 2155864 B/op	     515 allocs/op
+BenchmarkMA130Cache/32/warm        	       1	     13570 ns/op	     256 B/op	       1 allocs/op
+BenchmarkMA130Cache/32/retry       	       1	  33939119 ns/op	  565704 B/op	     317 allocs/op
+PASS

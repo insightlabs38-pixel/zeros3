@@ -1,0 +1,63 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -41181,6 +41181,7 @@
+ 	}
+ 	hdr := map[string]string{"Range": fmt.Sprintf("bytes=%d-%d", off, off+n-1)}
+ 	published := 0
++	var retryScratch []byte
+ 	r.link.begin()
+ 	var got int64
+ 	defer func() { r.link.end(got) }()
+@@ -41206,7 +41207,10 @@
+ 		for i, d := range dst {
+ 			into := d
+ 			if i < published {
+-				into = make([]byte, len(d))
++				if cap(retryScratch) < len(d) {
++					retryScratch = make([]byte, len(d))
++				}
++				into = retryScratch[:len(d)]
+ 			}
+ 			k, err := io.ReadFull(resp.Body, into)
+ 			got += int64(k)
+@@ -41224,7 +41228,8 @@
+ 				published++
+ 			}
+ 		}
+-		if extra, _ := io.Copy(io.Discard, io.LimitReader(resp.Body, 1)); extra != 0 {
++		var extra [1]byte
++		if n, _ := io.ReadFull(resp.Body, extra[:]); n != 0 {
+ 			return errors.New("body is longer than the requested range")
+ 		}
+ 		return nil
+@@ -41462,17 +41467,22 @@
+ 		for hi < len(owned) && owned[hi] == owned[hi-1]+1 && int64(hi-lo) < maxPages {
+ 			hi++
+ 		}
+-		run := make([]*remotePage, 0, hi-lo)
+-		dst := make([][]byte, 0, hi-lo)
+-		for _, idx := range owned[lo:hi] {
+-			p := pages[idx-first]
+-			start := idx * remotePageBytes
+-			p.data = make([]byte, min(remotePageBytes, size-start))
+-			run, dst = append(run, p), append(dst, p.data)
+-		}
++		run := pages[owned[lo]-first : owned[hi-1]-first+1]
+ 		wg.Add(1)
+ 		go func() {
+ 			defer wg.Done()
++			var inline [8][]byte
++			var dst [][]byte
++			if len(run) <= len(inline) {
++				dst = inline[:len(run)]
++			} else {
++				dst = make([][]byte, len(run))
++			}
++			for i, p := range run {
++				start := p.k.idx * remotePageBytes
++				p.data = make([]byte, min(remotePageBytes, size-start))
++				dst[i] = p.data
++			}
+ 			done := 0 // pages are published as they arrive, so a reader need not wait for the whole GET
+ 			err := r.getInto(context.Background(), key, size, run[0].k.idx*remotePageBytes, dst, func(i int) {
+ 				if name != "" {

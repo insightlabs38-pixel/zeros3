@@ -1,0 +1,10 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA130Cache/1/cold         	       1	     98058 ns/op	   39392 B/op	     164 allocs/op
+BenchmarkMA130Cache/8/cold         	       1	    325972 ns/op	  139736 B/op	     134 allocs/op
+BenchmarkMA130Cache/32/cold        	       1	    465362 ns/op	  543552 B/op	     215 allocs/op
+BenchmarkMA130Cache/128/cold       	       1	   1835989 ns/op	 2165416 B/op	     520 allocs/op
+BenchmarkMA130Cache/32/warm        	       1	     13441 ns/op	     256 B/op	       1 allocs/op
+BenchmarkMA130Cache/32/retry       	       1	  29788074 ns/op	 1065872 B/op	     352 allocs/op
+PASS
