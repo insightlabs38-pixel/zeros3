@@ -213,6 +213,24 @@ func TestDF44PackCompressorPreparedContext(t *testing.T) {
 	}
 }
 
+// Records whose only distance code is 0, 1 or a far code still get a complete distance code.
+func TestDF44SingleDistanceCode(t *testing.T) {
+	e := &pdEncoder{}
+	for _, rec := range [][]byte{
+		bytes.Repeat([]byte("a"), 300),  // distance 1 (code 0)
+		bytes.Repeat([]byte("ab"), 150), // distance 2 (code 1)
+		append(append(df44Text(rand.New(rand.NewPCG(9, 9)), 200), make([]byte, 9000)...), []byte("package func return error")...),
+	} {
+		out, ok := e.Encode(nil, nil, rec, 1<<20)
+		if !ok {
+			t.Fatal("encode failed")
+		}
+		if got := df44Inflate(t, out, nil, len(rec)); !bytes.Equal(got, rec) {
+			t.Fatal("roundtrip mismatch")
+		}
+	}
+}
+
 func FuzzDF44PreparedDeflate(f *testing.F) {
 	f.Add([]byte("abcabcabc"), []byte("abcabcabcxyz"))
 	f.Add([]byte{}, bytes.Repeat([]byte{0}, 300))

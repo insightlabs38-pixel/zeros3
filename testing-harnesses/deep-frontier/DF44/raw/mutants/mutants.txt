@@ -1,2 +1,15 @@
 KILLED	record-chain distance limit removed	FAIL
 KILLED	context-chain distance limit removed	FAIL
+KILLED	fixed code built over 286 symbols	FAIL
+KILLED	Kraft completion skipped	FAIL
+SURVIVED	output limit off by one	ok  	zeros3	2.151s
+KILLED	context prepared per call	FAIL
+KILLED	price ignores the 1/16 rule	FAIL
+SURVIVED	single distance code left incomplete	ok  	zeros3	2.067s
+6/8 killed
+# Survivors analyzed (equivalent mutants):
+# - output limit off by one: the exact bit-count pre-check `(best+7)/8 > limit` decides first; the final check is
+#   a defensive duplicate.
+# - single distance code left incomplete: pdHuffLens already pairs a single used symbol, so the branch runs only
+#   for records with no match; one length-1 distance code is valid RFC 1951 for both inflaters.
+#   TestDF44SingleDistanceCode added (distance codes 0, 1, far); mutants-rerun.txt.
