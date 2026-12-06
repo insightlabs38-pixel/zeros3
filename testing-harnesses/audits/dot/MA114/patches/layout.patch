@@ -1,0 +1,56 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -137758,6 +137758,7 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	f.Secs = make([]repPESection, 0, nsec)
+ 	for i := 0; i < nsec; i++ {
+ 		b := sh[40*i:]
+ 		name := string(b[:8])
+@@ -137815,9 +137816,8 @@
+ 	if err := f.parseTables(ra, lim); err != nil {
+ 		return nil, err
+ 	}
+-	f.Excised = []repCLRegion{{0, f.SizeOfHeaders}, {f.CLIOff, 72}}
+ 	rootEnd := f.MetaOff + f.rootLen()
+-	f.Excised = append(f.Excised, repCLRegion{f.MetaOff, rootEnd - f.MetaOff}, repCLRegion{f.Tab.Off, f.TabData - f.Tab.Off})
++	f.Excised = []repCLRegion{{0, f.SizeOfHeaders}, {f.CLIOff, 72}, {f.MetaOff, rootEnd - f.MetaOff}, {f.Tab.Off, f.TabData - f.Tab.Off}}
+ 	// the excised areas must be disjoint and ascending once sorted
+ 	repCLsortRegions(f.Excised)
+ 	for i := 1; i < len(f.Excised); i++ {
+@@ -137879,6 +137879,9 @@
+ 	if ns > lim.MaxStreams {
+ 		return repCLlimit("%d metadata streams", ns)
+ 	}
++	if ns > 0 {
++		f.Streams = make([]repCLStream, 0, ns)
++	}
+ 	pos := f.MetaOff + 16 + vlen + 4
+ 	for i := 0; i < ns; i++ {
+ 		h, err := repCLreadAt(ra, f.Size, pos, 8)
+@@ -138009,12 +138012,22 @@
+ 	}
+ 	pos := t.Off + hdrLen
+ 	f.TabData = pos
++	var ncol int
++	for _, defs := range repCLschema {
++		ncol += len(defs)
++	}
++	cols := make([]repCLColLayout, ncol)
+ 	for i := 0; i < repCLNumTables; i++ {
+ 		tb := &f.Tables[i]
++		schema := repCLschema[i]
++		if len(schema) > 0 {
++			tb.Cols = cols[:len(schema):len(schema)]
++			cols = cols[len(schema):]
++		}
+ 		o := 0
+-		for _, c := range repCLschema[i] {
++		for j, c := range schema {
+ 			w := f.colWidth(c)
+-			tb.Cols = append(tb.Cols, repCLColLayout{o, w})
++			tb.Cols[j] = repCLColLayout{o, w}
+ 			o += w
+ 		}
+ 		tb.RowSize, tb.Off = o, pos

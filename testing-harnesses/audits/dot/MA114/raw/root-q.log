@@ -1,0 +1,131 @@
+=== RUN   TestMA114CollectAblation
+    integrated114_stages_test.go:60: collector114	288 original/alias/order and budget comparisons
+--- PASS: TestMA114CollectAblation (1.33s)
+=== RUN   TestMA114MarksAblation
+    integrated114_stages_test.go:102: marks114	72 stock/packed/scratch exact comparisons
+--- PASS: TestMA114MarksAblation (0.10s)
+=== RUN   TestMA114Parser
+    parser114_test.go:122: parser114	18 images	342 ordered ordinary reads	684 fault or short-read comparisons
+--- PASS: TestMA114Parser (0.03s)
+=== RUN   TestMA114Bodies
+    parser114_test.go:185: body114	Microsoft.Extensions.DependencyInjection-10.0.3	470	470	0	true
+    parser114_test.go:185: body114	Microsoft.Extensions.DependencyInjection-10.0.4	470	470	0	true
+    parser114_test.go:185: body114	Microsoft.Extensions.DependencyInjection-9.0.4	439	439	0	true
+    parser114_test.go:185: body114	Newtonsoft.Json-13.0.2	4064	4064	0	true
+    parser114_test.go:185: body114	Newtonsoft.Json-13.0.3	4064	4064	0	true
+    parser114_test.go:185: body114	Newtonsoft.Json-13.0.4	4101	4101	0	true
+    parser114_test.go:185: body114	System.Collections.Immutable-10.0.3	2122	2122	0	true
+    parser114_test.go:185: body114	System.Collections.Immutable-10.0.4	2122	2122	0	true
+    parser114_test.go:185: body114	System.Collections.Immutable-9.0.3	2137	2137	0	true
+    parser114_test.go:185: body114	System.Collections.Immutable-9.0.4	2137	2137	0	true
+    parser114_test.go:185: body114	System.Text.Json-10.0.3	4467	4467	0	true
+    parser114_test.go:185: body114	System.Text.Json-10.0.4	4467	4467	0	true
+    parser114_test.go:185: body114	System.Text.Json-9.0.4	4125	4125	0	true
+    parser114_test.go:185: body114	newtonsoft.json-Newtonsoft.Json	4064	4064	0	true
+    parser114_test.go:185: body114	system.collections.immutable-System.Collections.Immutable	2045	2045	0	true
+    parser114_test.go:185: body114	fixture-body	60	60	0	true
+    parser114_test.go:185: body114	fixture-earlytype	63	63	0	true
+    parser114_test.go:185: body114	fixture-r0	60	60	0	true
+    parser114_test.go:191: body114-real-ordered	18
+--- PASS: TestMA114Bodies (0.16s)
+=== RUN   TestMA114BodyGeometry
+    parser114_test.go:220: body114 synthetic order and alias controls: 3600
+--- PASS: TestMA114BodyGeometry (0.45s)
+=== RUN   TestMA114TokenSets
+    tokens114_test.go:29: tokens114	793600 direct/coded/token/null and unsupported membership controls
+--- PASS: TestMA114TokenSets (0.01s)
+=== RUN   TestDF42CompileMatchesDecoder
+    zeros3_df42_test.go:135: 13 frames checked (0 residual ops, modes 0x1)
+--- PASS: TestDF42CompileMatchesDecoder (0.24s)
+=== RUN   TestDF42Admission
+--- PASS: TestDF42Admission (0.00s)
+=== RUN   TestDF42Flight
+--- PASS: TestDF42Flight (0.00s)
+=== RUN   TestDF42WindowedShared
+--- PASS: TestDF42WindowedShared (5.75s)
+=== RUN   TestRepZ4ManagedLabWireFidelity
+=== RUN   TestRepZ4ManagedLabWireFidelity/fixture-api24.dex
+=== RUN   TestRepZ4ManagedLabWireFidelity/fixture-api28.dex
+=== RUN   TestRepZ4ManagedLabWireFidelity/fixture-r0.dll
+=== RUN   TestRepZ4ManagedLabWireFidelity/fixture-earlytype.dll
+=== RUN   TestRepZ4ManagedLabWireFidelity/fixture-body.dll
+--- PASS: TestRepZ4ManagedLabWireFidelity (0.01s)
+    --- PASS: TestRepZ4ManagedLabWireFidelity/fixture-api24.dex (0.00s)
+    --- PASS: TestRepZ4ManagedLabWireFidelity/fixture-api28.dex (0.00s)
+    --- PASS: TestRepZ4ManagedLabWireFidelity/fixture-r0.dll (0.00s)
+    --- PASS: TestRepZ4ManagedLabWireFidelity/fixture-earlytype.dll (0.00s)
+    --- PASS: TestRepZ4ManagedLabWireFidelity/fixture-body.dll (0.00s)
+=== RUN   TestRepZ4ManagedEncoderFidelity
+=== RUN   TestRepZ4ManagedEncoderFidelity/fixture-api24.dex
+=== RUN   TestRepZ4ManagedEncoderFidelity/fixture-api28.dex
+=== RUN   TestRepZ4ManagedEncoderFidelity/fixture-r0.dll
+=== RUN   TestRepZ4ManagedEncoderFidelity/fixture-earlytype.dll
+=== RUN   TestRepZ4ManagedEncoderFidelity/fixture-body.dll
+--- PASS: TestRepZ4ManagedEncoderFidelity (0.02s)
+    --- PASS: TestRepZ4ManagedEncoderFidelity/fixture-api24.dex (0.00s)
+    --- PASS: TestRepZ4ManagedEncoderFidelity/fixture-api28.dex (0.00s)
+    --- PASS: TestRepZ4ManagedEncoderFidelity/fixture-r0.dll (0.00s)
+    --- PASS: TestRepZ4ManagedEncoderFidelity/fixture-earlytype.dll (0.00s)
+    --- PASS: TestRepZ4ManagedEncoderFidelity/fixture-body.dll (0.00s)
+=== RUN   TestRepZ4ManagedLifecycleAndCapability
+--- PASS: TestRepZ4ManagedLifecycleAndCapability (0.12s)
+=== RUN   TestRepZ4ManagedDefaultAndMalformedFallback
+--- PASS: TestRepZ4ManagedDefaultAndMalformedFallback (0.01s)
+=== RUN   TestRepManagedOrdinaryPutCrashFloor
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind11/rep-root-before-format
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind11/rep-root-after-format
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind11/rep-root-before-rename
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind11/rep-root-after-rename
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind11/rep-before-namespace-commit
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind12/rep-root-before-format
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind12/rep-root-after-format
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind12/rep-root-before-rename
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind12/rep-root-after-rename
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind12/rep-before-namespace-commit
+--- PASS: TestRepManagedOrdinaryPutCrashFloor (0.22s)
+    --- PASS: TestRepManagedOrdinaryPutCrashFloor/kind11/rep-root-before-format (0.02s)
+    --- PASS: TestRepManagedOrdinaryPutCrashFloor/kind11/rep-root-after-format (0.02s)
+    --- PASS: TestRepManagedOrdinaryPutCrashFloor/kind11/rep-root-before-rename (0.02s)
+    --- PASS: TestRepManagedOrdinaryPutCrashFloor/kind11/rep-root-after-rename (0.02s)
+    --- PASS: TestRepManagedOrdinaryPutCrashFloor/kind11/rep-before-namespace-commit (0.02s)
+    --- PASS: TestRepManagedOrdinaryPutCrashFloor/kind12/rep-root-before-format (0.02s)
+    --- PASS: TestRepManagedOrdinaryPutCrashFloor/kind12/rep-root-after-format (0.02s)
+    --- PASS: TestRepManagedOrdinaryPutCrashFloor/kind12/rep-root-before-rename (0.02s)
+    --- PASS: TestRepManagedOrdinaryPutCrashFloor/kind12/rep-root-after-rename (0.02s)
+    --- PASS: TestRepManagedOrdinaryPutCrashFloor/kind12/rep-before-namespace-commit (0.02s)
+=== RUN   TestRepManagedDependencyAndWriterFailures
+=== RUN   TestRepManagedDependencyAndWriterFailures/fixture-api24.dex
+=== RUN   TestRepManagedDependencyAndWriterFailures/fixture-api28.dex
+=== RUN   TestRepManagedDependencyAndWriterFailures/fixture-r0.dll
+=== RUN   TestRepManagedDependencyAndWriterFailures/fixture-earlytype.dll
+=== RUN   TestRepManagedDependencyAndWriterFailures/fixture-body.dll
+--- PASS: TestRepManagedDependencyAndWriterFailures (0.01s)
+    --- PASS: TestRepManagedDependencyAndWriterFailures/fixture-api24.dex (0.00s)
+    --- PASS: TestRepManagedDependencyAndWriterFailures/fixture-api28.dex (0.00s)
+    --- PASS: TestRepManagedDependencyAndWriterFailures/fixture-r0.dll (0.00s)
+    --- PASS: TestRepManagedDependencyAndWriterFailures/fixture-earlytype.dll (0.00s)
+    --- PASS: TestRepManagedDependencyAndWriterFailures/fixture-body.dll (0.00s)
+=== RUN   TestRepManagedCumulativeCompatibility
+--- PASS: TestRepManagedCumulativeCompatibility (0.12s)
+=== RUN   TestRepManagedNestedPublicationFloor
+=== RUN   TestRepManagedNestedPublicationFloor/fixture-api24.dex
+=== RUN   TestRepManagedNestedPublicationFloor/fixture-api28.dex
+=== RUN   TestRepManagedNestedPublicationFloor/fixture-r0.dll
+=== RUN   TestRepManagedNestedPublicationFloor/fixture-earlytype.dll
+=== RUN   TestRepManagedNestedPublicationFloor/fixture-body.dll
+--- PASS: TestRepManagedNestedPublicationFloor (0.06s)
+    --- PASS: TestRepManagedNestedPublicationFloor/fixture-api24.dex (0.01s)
+    --- PASS: TestRepManagedNestedPublicationFloor/fixture-api28.dex (0.01s)
+    --- PASS: TestRepManagedNestedPublicationFloor/fixture-r0.dll (0.01s)
+    --- PASS: TestRepManagedNestedPublicationFloor/fixture-earlytype.dll (0.01s)
+    --- PASS: TestRepManagedNestedPublicationFloor/fixture-body.dll (0.01s)
+=== RUN   TestRepManagedComponentLengthOverflow
+--- PASS: TestRepManagedComponentLengthOverflow (0.00s)
+=== RUN   TestRepManagedNestedGroupWorkBudget
+=== RUN   TestRepManagedNestedGroupWorkBudget/11
+=== RUN   TestRepManagedNestedGroupWorkBudget/12
+--- PASS: TestRepManagedNestedGroupWorkBudget (0.70s)
+    --- PASS: TestRepManagedNestedGroupWorkBudget/11 (0.35s)
+    --- PASS: TestRepManagedNestedGroupWorkBudget/12 (0.35s)
+PASS
+ok  	zeros3	9.452s

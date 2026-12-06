@@ -1,0 +1,30 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -138326,11 +138326,13 @@
+ 			}
+ 		}
+ 	}
++	// Each call's embedded reference coordinates are consumed immediately.
++	var sigScratch [24]repCLSigSlot
+ 	for i, e := range h.Blobs {
+ 		if marks[i] == repCLBlobOpaque {
+ 			continue
+ 		}
+-		sl, ok := repCLParseSig(marks[i], h.Blob[e.DataOff:e.DataOff+e.Len], true)
++		sl, _, ok := repCLparseSigInto(marks[i], h.Blob[e.DataOff:e.DataOff+e.Len], true, false, sigScratch[:0])
+ 		if ok {
+ 			for _, s := range sl {
+ 				t, r, ok2 := repCLRowOf(repCLSetEmbType, s.Val)
+@@ -140152,7 +140154,11 @@
+ 	return n, ok
+ }
+ func repCLparseSigMode(kind byte, b []byte, strict, countOnly bool) ([]repCLSigSlot, int, bool) {
+-	s := &repCLsigp{b: b, strict: strict, countOnly: countOnly}
++	return repCLparseSigInto(kind, b, strict, countOnly, nil)
++}
++
++func repCLparseSigInto(kind byte, b []byte, strict, countOnly bool, slots []repCLSigSlot) ([]repCLSigSlot, int, bool) {
++	s := &repCLsigp{b: b, strict: strict, countOnly: countOnly, slots: slots}
+ 	switch kind {
+ 	case repCLBlobMethod:
+ 		s.method()

@@ -1,0 +1,26 @@
+File: rowonly.test
+Build ID: 6bacbeb15ab4556850fbc97e3fa2e6898840e29a
+Type: alloc_objects
+Time: 2026-12-05 22:36:28 EST
+Showing nodes accounting for 8354, 95.63% of 8736 total
+Dropped 186 nodes (cum <= 43)
+Showing top 18 nodes out of 29
+      flat  flat%   sum%        cum   cum%
+      5760 65.93% 65.93%       5880 67.31%  command-line-arguments.repCLvalidatePhysicalBodies
+      1678 19.21% 85.14%       1719 19.68%  command-line-arguments.(*repCLBody).walkCode
+       305  3.49% 88.63%       2024 23.17%  command-line-arguments.repCLParseBodyArena
+       193  2.21% 90.84%        193  2.21%  runtime/pprof.allFrames
+       120  1.37% 92.22%        120  1.37%  internal/reflectlite.Swapper
+       112  1.28% 93.50%        114  1.30%  command-line-arguments.(*repCLFile).parseTables
+        94  1.08% 94.57%        113  1.29%  runtime/pprof.(*profileBuilder).emitLocation
+        47  0.54% 95.11%       2073 23.73%  command-line-arguments.repCLcompactFindBodiesAt
+         9   0.1% 95.22%        146  1.67%  command-line-arguments.repCLParse
+         9   0.1% 95.32%         94  1.08%  testing.newMatcher
+         6 0.069% 95.39%         46  0.53%  runtime/pprof.newProfileBuilder
+         5 0.057% 95.44%        315  3.61%  runtime/pprof.(*profileBuilder).appendLocsForStack
+         4 0.046% 95.49%         89  1.02%  testing.runBenchmarks
+         3 0.034% 95.52%       2291 26.22%  command-line-arguments.BenchmarkMA114Bodies
+         3 0.034% 95.56%         71  0.81%  regexp.compile
+         3 0.034% 95.59%        152  1.74%  testing.(*M).Run
+         2 0.023% 95.62%       8200 93.86%  testing.(*B).runN
+         1 0.011% 95.63%       5881 67.32%  command-line-arguments.BenchmarkMA114Bodies.func1

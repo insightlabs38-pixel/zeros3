@@ -1,0 +1,11 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -138263,7 +138263,7 @@
+ 			order = append(order, i)
+ 		}
+ 	}
+-	sort.SliceStable(order, func(a, b int) bool { return bodies[order[a]].Body.Off < bodies[order[b]].Body.Off })
++	slices.SortStableFunc(order, func(a, b int) int { return cmp.Compare(bodies[a].Body.Off, bodies[b].Body.Off) })
+ 	end, off := int64(0), int64(-1)
+ 	for _, i := range order {
+ 		b := &bodies[i]

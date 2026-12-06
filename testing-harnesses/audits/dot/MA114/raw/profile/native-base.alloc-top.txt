@@ -1,0 +1,14 @@
+File: native-base.test
+Build ID: ff371e37b5dff35334138bedb48fefb61678d865
+Type: alloc_objects
+Time: 2026-12-05 22:36:15 EST
+Showing nodes accounting for 3863051, 99.87% of 3868178 total
+Dropped 213 nodes (cum <= 19340)
+      flat  flat%   sum%        cum   cum%
+   3857288 99.72% 99.72%    3857288 99.72%  command-line-arguments.repCLSetTables
+      5760  0.15% 99.87%    3863168 99.87%  command-line-arguments.repCLvalidatePhysicalBodies
+         2 5.2e-05% 99.87%    3865489 99.93%  testing.(*B).runN
+         1 2.6e-05% 99.87%    3863169 99.87%  command-line-arguments.BenchmarkMA114Bodies.func1
+         0     0% 99.87%    3857288 99.72%  command-line-arguments.repCLRowOf
+         0     0% 99.87%    3857288 99.72%  command-line-arguments.repCLvalidatePhysicalBodies.func1
+         0     0% 99.87%    3865473 99.93%  testing.(*B).run1.func1

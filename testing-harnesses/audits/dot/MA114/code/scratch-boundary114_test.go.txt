@@ -1,0 +1,47 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"reflect"
+	"testing"
+)
+
+// This contract test is compiled only with the scratch-backed variants.
+func TestMA114ReadScratchBoundary(t *testing.T) {
+	data := make([]byte, 8192)
+	for i := range data {
+		data[i] = byte(1 + i%251)
+	}
+	var scratch [260]byte
+	cells := 0
+	for _, n := range []int{0, 1, 7, 24, 36, 64, 72, 259, 260, 261, 384, 1024, 3840} {
+		for _, mode := range []string{"ordinary", "short-after-ordinary", "failure", "short", "ordinary-again"} {
+			for i := range scratch {
+				scratch[i] = byte(255 - i%127)
+			}
+			r1 := &rdr114{data: data, fail: -1, short: -1, want: err114}
+			r2 := &rdr114{data: data, fail: -1, short: -1, want: err114}
+			if mode == "short-after-ordinary" {
+				_, e1 := read114Reference(r1, int64(len(data)), 17, n)
+				_, e2 := repCLreadAt(r2, int64(len(data)), 17, n, scratch[:])
+				if e1 != nil || e2 != nil {
+					t.Fatal(e1, e2)
+				}
+			}
+			if mode == "short" || mode == "short-after-ordinary" {
+				r1.short, r2.short = len(r1.calls), len(r2.calls)
+			}
+			if mode == "failure" {
+				r1.fail, r2.fail = 0, 0
+			}
+			a, ea := read114Reference(r1, int64(len(data)), 513, n)
+			b, eb := repCLreadAt(r2, int64(len(data)), 513, n, scratch[:])
+			if !bytes.Equal(a, b) || fmt.Sprint(ea) != fmt.Sprint(eb) || !reflect.DeepEqual(r1.calls, r2.calls) {
+				t.Fatal(n, mode, ea, eb, r1.calls, r2.calls)
+			}
+			cells++
+		}
+	}
+	t.Logf("read-scratch114\t%d ordinary/fault/oversized scratch boundary checks", cells)
+}

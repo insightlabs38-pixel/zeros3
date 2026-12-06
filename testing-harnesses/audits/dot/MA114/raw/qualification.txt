@@ -1,0 +1,5 @@
+Preferred: all 174 exact ordered native cells in normal mode and under race; rowonly: all 174 independently in normal mode.
+Historical managed/DF42 source-overlay integration: 20 top-level tests passed. Optional MA113 layout experiment omitted, because its helper is not in the preferred MA113 stack.
+Standalone go vet (engine and chosen tests): PASS. Standard-library single-file CGO_ENABLED=0 go build: PASS.
+be5bc3348a244af7a367c63c309ace6e19fd270a5cdea94154be3088852bf9c1
+No full root test suite, full-root race, or signed GET performance claimed.

@@ -1,0 +1,20 @@
+=== RUN   TestMA114CollectAblation
+    integrated114_stages_test.go:60: collector114	288 original/alias/order and budget comparisons
+--- PASS: TestMA114CollectAblation (12.17s)
+=== RUN   TestMA114MarksAblation
+--- PASS: TestMA114MarksAblation (1.02s)
+=== RUN   TestMA100NativeManaged
+--- PASS: TestMA100NativeManaged (246.13s)
+=== RUN   TestMA114Parser
+    parser114_test.go:122: parser114	18 images	342 ordered ordinary reads	684 fault or short-read comparisons
+--- PASS: TestMA114Parser (0.20s)
+=== RUN   TestMA114Bodies
+--- PASS: TestMA114Bodies (1.07s)
+=== RUN   TestMA114BodyGeometry
+    parser114_test.go:220: body114 synthetic order and alias controls: 3600
+--- PASS: TestMA114BodyGeometry (3.34s)
+=== RUN   TestMA114TokenSets
+    tokens114_test.go:29: tokens114	793600 direct/coded/token/null and unsupported membership controls
+--- PASS: TestMA114TokenSets (0.03s)
+PASS
+ok  	command-line-arguments	264.973s

@@ -1,0 +1,12 @@
+=== RUN   TestMA114Parser
+    parser114_test.go:122: parser114	5 images	95 ordered ordinary reads	190 fault or short-read comparisons
+--- PASS: TestMA114Parser (0.02s)
+=== RUN   TestMA114Bodies
+    parser114_test.go:185: body114	newtonsoft.json-Newtonsoft.Json	4064	4064	0	true
+    parser114_test.go:185: body114	system.collections.immutable-System.Collections.Immutable	2045	2045	0	true
+    parser114_test.go:185: body114	fixture-body	60	60	0	true
+    parser114_test.go:185: body114	fixture-earlytype	63	63	0	true
+    parser114_test.go:185: body114	fixture-r0	60	60	0	true
+    parser114_test.go:191: body114-real-ordered	5
+--- PASS: TestMA114Bodies (0.03s)
+PASS

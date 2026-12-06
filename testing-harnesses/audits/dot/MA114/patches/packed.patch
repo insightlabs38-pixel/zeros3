@@ -1,0 +1,45 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -138302,7 +138302,7 @@
+ func repCLderiveMarksAt(c *repCLCtx) []byte {
+ 	f, h := c.F, c.HV
+ 	marks := make([]byte, len(h.Blobs))
+-	conflict := make([]bool, len(h.Blobs))
++	const conflict = byte(0x80) // not used by any signature kind
+ 	for t := 0; t < repCLNumTables; t++ {
+ 		for ci, cd := range repCLschema[t] {
+ 			if cd.K != repCLKBlob || cd.Sig == repCLSigNone {
+@@ -138319,10 +138319,12 @@
+ 				if k == repCLBlobOpaque {
+ 					continue
+ 				}
+-				if marks[i] != repCLBlobOpaque && marks[i] != k {
+-					conflict[i] = true
++				old := marks[i] &^ conflict
++				flag := marks[i] & conflict
++				if old != repCLBlobOpaque && old != k {
++					flag = conflict
+ 				}
+-				marks[i] = k
++				marks[i] = k | flag
+ 			}
+ 		}
+ 	}
+@@ -138330,7 +138332,7 @@
+ 		if marks[i] == repCLBlobOpaque {
+ 			continue
+ 		}
+-		sl, ok := repCLParseSig(marks[i], h.Blob[e.DataOff:e.DataOff+e.Len], true)
++		sl, ok := repCLParseSig(marks[i]&^conflict, h.Blob[e.DataOff:e.DataOff+e.Len], true)
+ 		if ok {
+ 			for _, s := range sl {
+ 				t, r, ok2 := repCLRowOf(repCLSetEmbType, s.Val)
+@@ -138340,7 +138342,7 @@
+ 				}
+ 			}
+ 		}
+-		if !ok || conflict[i] {
++		if !ok || marks[i]&conflict != 0 {
+ 			marks[i] = repCLBlobOpaque
+ 		}
+ 	}

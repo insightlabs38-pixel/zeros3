@@ -1,0 +1,63 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -138517,7 +138517,19 @@
+ 		}
+ 	}
+ 	out := make([]repCLBodyInfo, 0, count)
+-	cached := make(map[int64]int)
++	// On the monotone lane every earlier mapped positive offset is retained in
++	// Body.Off, including parsed-but-opaque bodies. Unmapped rows keep zero.
++	var cached map[int64]int
++	if f.Size != d.size || f.Size != int64(int(f.Size)) {
++		cached = make(map[int64]int)
++	}
++	for _, sec := range f.Secs {
++		if sec.RawSize != 0 && sec.RawOff == 0 && cached == nil {
++			cached = make(map[int64]int)
++		}
++	}
++	var lastOff int64
++	last := -1
+ 	for r := uint32(1); r <= f.Rows(repCLTMethodDef); r++ {
+ 		rva := d.col(f, repCLTMethodDef, r, 0)
+ 		if d.err != nil {
+@@ -138529,7 +138541,26 @@
+ 		bi := repCLBodyInfo{Row: r}
+ 		off, _, ok := f.RVAToOff(rva)
+ 		if ok {
+-			if j, found := cached[int64(off)]; found {
++			o := int64(off)
++			if cached == nil && last >= 0 && o < lastOff {
++				cached = make(map[int64]int, len(out))
++				for i := range out {
++					if p := out[i].Body.Off; p > 0 {
++						if _, seen := cached[p]; !seen {
++							cached[p] = i
++						}
++					}
++				}
++			}
++			j := -1
++			if cached == nil {
++				if o == lastOff {
++					j = last
++				}
++			} else if ix, found := cached[o]; found {
++				j = ix
++			}
++			if j >= 0 {
+ 				bi.Body = out[j].Body
+ 				ok = !out[j].Opaque
+ 			} else {
+@@ -138538,7 +138569,10 @@
+ 				if err != nil {
+ 					return nil, err
+ 				}
+-				cached[int64(off)] = len(out)
++				if cached != nil {
++					cached[o] = len(out)
++				}
++				lastOff, last = o, len(out)
+ 			}
+ 		}
+ 		bi.Opaque = !ok

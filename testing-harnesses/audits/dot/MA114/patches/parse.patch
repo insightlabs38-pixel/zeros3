@@ -1,0 +1,202 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -137697,11 +137697,18 @@
+ func repCLle32(b []byte) uint32 { return binary.LittleEndian.Uint32(b) }
+ 
+ // Port source: zeros3-z3/clrz3/file.go
+-func repCLreadAt(ra io.ReaderAt, size, off int64, n int) ([]byte, error) {
++func repCLreadAt(ra io.ReaderAt, size, off int64, n int, scratch []byte) ([]byte, error) {
+ 	if off < 0 || n < 0 || off > size || int64(n) > size-off {
+ 		return nil, repCLbad("read of %d bytes at %d outside the %d-byte file", n, off, size)
+ 	}
+-	b := make([]byte, n)
++	// ReaderAt does not retain p. Keep fresh-buffer behavior on short reads.
++	b := scratch
++	if n > cap(b) {
++		b = make([]byte, n)
++	} else {
++		b = b[:n:n]
++		clear(b)
++	}
+ 	if _, err := ra.ReadAt(b, off); err != nil && !(err == io.EOF && n == len(b)) {
+ 		return nil, err
+ 	}
+@@ -137713,12 +137720,13 @@
+ func repCLParse(ra io.ReaderAt, size int64, lim repCLLimits) (*repCLFile, error) {
+ 	lim.fill()
+ 	f := &repCLFile{Size: size}
+-	dos, err := repCLreadAt(ra, size, 0, 0x40)
++	var scratch [260]byte
++	dos, err := repCLreadAt(ra, size, 0, 0x40, scratch[:])
+ 	if err != nil || dos[0] != 'M' || dos[1] != 'Z' {
+ 		return nil, repCLbad("no DOS header")
+ 	}
+ 	pe := int64(repCLle32(dos[0x3c:]))
+-	hdr, err := repCLreadAt(ra, size, pe, 24)
++	hdr, err := repCLreadAt(ra, size, pe, 24, scratch[:])
+ 	if err != nil || string(hdr[:4]) != "PE\x00\x00" {
+ 		return nil, repCLbad("no PE signature")
+ 	}
+@@ -137731,7 +137739,7 @@
+ 	if optSize < 96 || optSize > 1024 {
+ 		return nil, repCLbad("optional header of %d bytes", optSize)
+ 	}
+-	opt, err := repCLreadAt(ra, size, pe+24, int(optSize))
++	opt, err := repCLreadAt(ra, size, pe+24, int(optSize), scratch[:])
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -137754,19 +137762,18 @@
+ 		f.Dirs[i] = [2]uint32{repCLle32(opt[dirOff+8*i:]), repCLle32(opt[dirOff+8*i+4:])}
+ 	}
+ 	secOff := pe + 24 + optSize
+-	sh, err := repCLreadAt(ra, size, secOff, 40*nsec)
++	sh, err := repCLreadAt(ra, size, secOff, 40*nsec, scratch[:])
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	f.Secs = make([]repPESection, 0, nsec)
+ 	for i := 0; i < nsec; i++ {
+ 		b := sh[40*i:]
+-		name := string(b[:8])
+-		for j := 0; j < 8; j++ {
+-			if b[j] == 0 {
+-				name = string(b[:j])
+-				break
+-			}
++		nameEnd := bytes.IndexByte(b[:8], 0)
++		if nameEnd < 0 {
++			nameEnd = 8
+ 		}
++		name := string(b[:nameEnd])
+ 		s := repPESection{Name: name, VSize: repCLle32(b[8:]), RVA: repCLle32(b[12:]), RawSize: repCLle32(b[16:]), RawOff: repCLle32(b[20:]), Chr: repCLle32(b[36:])}
+ 		if s.RawSize > 0 && (int64(s.RawOff) > size || int64(s.RawSize) > size-int64(s.RawOff)) {
+ 			return nil, repCLbad("section %q outside the file", name)
+@@ -137794,7 +137801,7 @@
+ 		return nil, repCLbad("CLI header RVA %#x unmapped", cliRVA)
+ 	}
+ 	f.CLIOff = int64(off)
+-	cb, err := repCLreadAt(ra, size, f.CLIOff, 72)
++	cb, err := repCLreadAt(ra, size, f.CLIOff, 72, scratch[:])
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -137809,15 +137816,14 @@
+ 		return nil, repCLbad("metadata RVA %#x size %d unmapped", f.CLI.MetaRVA, f.CLI.MetaSize)
+ 	}
+ 	f.MetaOff = int64(moff)
+-	if err := f.parseRoot(ra, lim); err != nil {
++	if err := f.parseRoot(ra, lim, scratch[:]); err != nil {
+ 		return nil, err
+ 	}
+-	if err := f.parseTables(ra, lim); err != nil {
++	if err := f.parseTables(ra, lim, scratch[:]); err != nil {
+ 		return nil, err
+ 	}
+-	f.Excised = []repCLRegion{{0, f.SizeOfHeaders}, {f.CLIOff, 72}}
+ 	rootEnd := f.MetaOff + f.rootLen()
+-	f.Excised = append(f.Excised, repCLRegion{f.MetaOff, rootEnd - f.MetaOff}, repCLRegion{f.Tab.Off, f.TabData - f.Tab.Off})
++	f.Excised = []repCLRegion{{0, f.SizeOfHeaders}, {f.CLIOff, 72}, {f.MetaOff, rootEnd - f.MetaOff}, {f.Tab.Off, f.TabData - f.Tab.Off}}
+ 	// the excised areas must be disjoint and ascending once sorted
+ 	repCLsortRegions(f.Excised)
+ 	for i := 1; i < len(f.Excised); i++ {
+@@ -137852,8 +137858,8 @@
+ }
+ 
+ // Port source: zeros3-z3/clrz3/file.go
+-func (f *repCLFile) parseRoot(ra io.ReaderAt, lim repCLLimits) error {
+-	b, err := repCLreadAt(ra, f.Size, f.MetaOff, 16)
++func (f *repCLFile) parseRoot(ra io.ReaderAt, lim repCLLimits, scratch []byte) error {
++	b, err := repCLreadAt(ra, f.Size, f.MetaOff, 16, scratch)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -137864,29 +137870,30 @@
+ 	if vlen > 256 || vlen%4 != 0 {
+ 		return repCLbad("metadata version length %d", vlen)
+ 	}
+-	vb, err := repCLreadAt(ra, f.Size, f.MetaOff+16, int(vlen)+4)
++	vb, err := repCLreadAt(ra, f.Size, f.MetaOff+16, int(vlen)+4, scratch)
+ 	if err != nil {
+ 		return err
+ 	}
+-	f.MetaVer = string(vb[:vlen])
+-	for i := 0; i < int(vlen); i++ {
+-		if vb[i] == 0 {
+-			f.MetaVer = string(vb[:i])
+-			break
+-		}
++	verEnd := bytes.IndexByte(vb[:vlen], 0)
++	if verEnd < 0 {
++		verEnd = int(vlen)
+ 	}
++	f.MetaVer = string(vb[:verEnd])
+ 	ns := int(repCLle16(vb[vlen+2:]))
+ 	if ns > lim.MaxStreams {
+ 		return repCLlimit("%d metadata streams", ns)
+ 	}
++	if ns > 0 {
++		f.Streams = make([]repCLStream, 0, ns)
++	}
+ 	pos := f.MetaOff + 16 + vlen + 4
+ 	for i := 0; i < ns; i++ {
+-		h, err := repCLreadAt(ra, f.Size, pos, 8)
++		h, err := repCLreadAt(ra, f.Size, pos, 8, scratch)
+ 		if err != nil {
+ 			return err
+ 		}
+ 		off, sz := int64(repCLle32(h)), int64(repCLle32(h[4:]))
+-		nb, err := repCLreadAt(ra, f.Size, pos+8, int(min(36, f.Size-pos-8)))
++		nb, err := repCLreadAt(ra, f.Size, pos+8, int(min(36, f.Size-pos-8)), scratch)
+ 		if err != nil {
+ 			return err
+ 		}
+@@ -137938,12 +137945,12 @@
+ }
+ 
+ // Port source: zeros3-z3/clrz3/file.go
+-func (f *repCLFile) parseTables(ra io.ReaderAt, lim repCLLimits) error {
++func (f *repCLFile) parseTables(ra io.ReaderAt, lim repCLLimits, scratch []byte) error {
+ 	t := f.Tab
+ 	if t.Size < 24 {
+ 		return repCLbad("table stream of %d bytes", t.Size)
+ 	}
+-	h, err := repCLreadAt(ra, f.Size, t.Off, 24)
++	h, err := repCLreadAt(ra, f.Size, t.Off, 24, scratch)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -137960,7 +137967,7 @@
+ 	if hdrLen > t.Size {
+ 		return repCLbad("table row counts outside the stream")
+ 	}
+-	rb, err := repCLreadAt(ra, f.Size, t.Off+24, 4*nv)
++	rb, err := repCLreadAt(ra, f.Size, t.Off+24, 4*nv, scratch)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -138009,12 +138016,22 @@
+ 	}
+ 	pos := t.Off + hdrLen
+ 	f.TabData = pos
++	var ncol int
++	for _, defs := range repCLschema {
++		ncol += len(defs)
++	}
++	cols := make([]repCLColLayout, ncol)
+ 	for i := 0; i < repCLNumTables; i++ {
+ 		tb := &f.Tables[i]
++		schema := repCLschema[i]
++		if len(schema) > 0 {
++			tb.Cols = cols[:len(schema):len(schema)]
++			cols = cols[len(schema):]
++		}
+ 		o := 0
+-		for _, c := range repCLschema[i] {
++		for j, c := range schema {
+ 			w := f.colWidth(c)
+-			tb.Cols = append(tb.Cols, repCLColLayout{o, w})
++			tb.Cols[j] = repCLColLayout{o, w}
+ 			o += w
+ 		}
+ 		tb.RowSize, tb.Off = o, pos

@@ -1,0 +1,88 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -138217,13 +138217,37 @@
+ 		t, r, ok := repCLRowOf(set, v)
+ 		return ok && (t < 0 || r <= f.Rows(t))
+ 	}
+-	checked := make(map[int64]bool)
++	monotone := true
++	var prev int64
++	var seen bool
+ 	for i := range bodies {
+ 		b := &bodies[i]
+ 		if b.Opaque {
+ 			continue
+ 		}
+-		if good, ok := checked[b.Body.Off]; ok {
++		if seen && b.Body.Off < prev {
++			monotone = false
++			break
++		}
++		prev, seen = b.Body.Off, true
++	}
++	var checked map[int64]bool
++	if !monotone {
++		checked = make(map[int64]bool)
++	}
++	var lastOff int64
++	var lastSeen, lastGood bool
++	for i := range bodies {
++		b := &bodies[i]
++		if b.Opaque {
++			continue
++		}
++		if monotone {
++			if lastSeen && b.Body.Off == lastOff {
++				b.Opaque = !lastGood
++				continue
++			}
++		} else if good, ok := checked[b.Body.Off]; ok {
+ 			b.Opaque = !good
+ 			continue
+ 		}
+@@ -138252,21 +138276,37 @@
+ 				good = good && okTok(repCLSetTokType, cl.TokVal, false)
+ 			}
+ 		}
+-		checked[b.Body.Off] = good
++		if monotone {
++			lastOff, lastSeen, lastGood = b.Body.Off, true, good
++		} else {
++			checked[b.Body.Off] = good
++		}
+ 		b.Opaque = !good
+ 	}
+ 	// a body must not lie inside a header region or partly overlap another body; methods that
+ 	// share one body (same offset) are fine
+-	order := make([]int, 0, len(bodies))
+-	for i := range bodies {
+-		if !bodies[i].Opaque {
+-			order = append(order, i)
++	var order []int
++	n := len(bodies)
++	if !monotone {
++		order = make([]int, 0, n)
++		for i := range bodies {
++			if !bodies[i].Opaque {
++				order = append(order, i)
++			}
+ 		}
++		slices.SortStableFunc(order, func(a, b int) int { return cmp.Compare(bodies[a].Body.Off, bodies[b].Body.Off) })
++		n = len(order)
+ 	}
+-	sort.SliceStable(order, func(a, b int) bool { return bodies[order[a]].Body.Off < bodies[order[b]].Body.Off })
+ 	end, off := int64(0), int64(-1)
+-	for _, i := range order {
+-		b := &bodies[i]
++	for i := 0; i < n; i++ {
++		j := i
++		if !monotone {
++			j = order[i]
++		}
++		b := &bodies[j]
++		if b.Opaque {
++			continue
++		}
+ 		bad := false
+ 		for _, r := range f.Excised {
+ 			if b.Body.Off < r.End() && r.Off < b.Body.End {

@@ -1,0 +1,38 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -137760,13 +137760,11 @@
+ 	}
+ 	for i := 0; i < nsec; i++ {
+ 		b := sh[40*i:]
+-		name := string(b[:8])
+-		for j := 0; j < 8; j++ {
+-			if b[j] == 0 {
+-				name = string(b[:j])
+-				break
+-			}
++		nameEnd := bytes.IndexByte(b[:8], 0)
++		if nameEnd < 0 {
++			nameEnd = 8
+ 		}
++		name := string(b[:nameEnd])
+ 		s := repPESection{Name: name, VSize: repCLle32(b[8:]), RVA: repCLle32(b[12:]), RawSize: repCLle32(b[16:]), RawOff: repCLle32(b[20:]), Chr: repCLle32(b[36:])}
+ 		if s.RawSize > 0 && (int64(s.RawOff) > size || int64(s.RawSize) > size-int64(s.RawOff)) {
+ 			return nil, repCLbad("section %q outside the file", name)
+@@ -137868,13 +137866,11 @@
+ 	if err != nil {
+ 		return err
+ 	}
+-	f.MetaVer = string(vb[:vlen])
+-	for i := 0; i < int(vlen); i++ {
+-		if vb[i] == 0 {
+-			f.MetaVer = string(vb[:i])
+-			break
+-		}
++	verEnd := bytes.IndexByte(vb[:vlen], 0)
++	if verEnd < 0 {
++		verEnd = int(vlen)
+ 	}
++	f.MetaVer = string(vb[:verEnd])
+ 	ns := int(repCLle16(vb[vlen+2:]))
+ 	if ns > lim.MaxStreams {
+ 		return repCLlimit("%d metadata streams", ns)
