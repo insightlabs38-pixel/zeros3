@@ -1,0 +1,328 @@
+--- zeros3.go
++++ zeros3.go
+@@ -18791,9 +18791,10 @@
+ 	// Damage isolation and the dirty gate (section 13d3): copies maintenance
+ 	// keeps in place, events outside the journal that can make garbage, and the
+ 	// mark of the last pass that found nothing to do.
+-	quar        packQuarantine
+-	maintEvents atomic.Uint64
+-	maintIdleAt atomic.Pointer[maintIdleKey]
++	quar             packQuarantine
++	maintEvents      atomic.Uint64
++	maintIdleAt      atomic.Pointer[maintIdleKey]
++	writePartRefs168 bool
+ }
+ 
+ // OpenStore opens the store rooted at root, initializing it (writing
+@@ -24560,7 +24561,7 @@
+ 		}
+ 	case recordTypeUploadPart:
+ 		var p journalUploadPartPayload
+-		if err := json.Unmarshal(rec.payload, &p); err != nil {
++		if err := s.decodeUploadPart168(rec.payload, &p); err != nil {
+ 			return fmt.Errorf("seq %d: %w", rec.seq, err)
+ 		}
+ 		up, ok := s.uploads[p.UploadID]
+@@ -30216,6 +30217,246 @@
+ 
+ // encodeUploadPartPayload encodes an UploadPart journal record, refusing one
+ // the journal could not append or replay (payload above maxJournalPayload).
++
++const partRefsFeature168 = "multipartrefbin1"
++const partRefsMagic168 = "ZPR1"
++
++type partRef168 struct {
++	digest [32]byte
++	length uint32
++}
++
++func appendPartRef168(out []byte, v partRef168) []byte {
++	out = append(out, v.digest[:]...)
++	return binary.AppendUvarint(out, uint64(v.length))
++}
++
++// partEncoding168 is an explicit scratch writer opt-in. The reader checks
++// the separately-recorded fence before recognizing a compact payload.
++func partVarLen168(v uint64) int { return max(1, (bits.Len64(v)+6)/7) }
++func partDigits168(v uint32) int {
++	n := 1
++	for v >= 10 {
++		v /= 10
++		n++
++	}
++	return n
++}
++
++// The two tiny bitsets only rule out a table when repetition is impossible.
++// A collision can trigger an unnecessary exact comparison, never hide reuse.
++func partMayRepeat168(refs []partRef168) bool {
++	var a, b [256]uint64
++	for _, r := range refs {
++		x := binary.LittleEndian.Uint16(r.digest[:2]) & 16383
++		y := binary.LittleEndian.Uint16(r.digest[16:18]) & 16383
++		m, n := uint64(1)<<(x&63), uint64(1)<<(y&63)
++		if a[x>>6]&m != 0 && b[y>>6]&n != 0 {
++			return true
++		}
++		a[x>>6] |= m
++		b[y>>6] |= n
++	}
++	return false
++}
++func encodePart168(p journalUploadPartPayload, allowTable bool) ([]byte, byte, bool) {
++	if p.Pages != "" || len(p.Chunks) == 0 || len(p.Chunks) > journalPartMaxRefs || p.Size < 0 {
++		return nil, 0, false
++	}
++	// The legacy JSON bound is still enforced. The header uses the old
++	// marshaler; canonical lower-hex rows need no escaping or extra fields.
++	n := len(p.Chunks)
++	header := p
++	header.Chunks = nil
++	head, e := json.Marshal(header)
++	if e != nil || len(head) > maxJournalPayload {
++		return nil, 0, false
++	}
++	legacy := len(head) - len("null") + 2 + n - 1
++	var local [256]partRef168
++	refs := local[:0]
++	if n > len(local) {
++		refs = make([]partRef168, 0, n)
++	}
++	var total int64
++	denseSize := 0
++	for _, c := range p.Chunks {
++		if len(c.SHA256) != 64 || c.Length < 1 || c.Length > cdcMaxChunkSize {
++			return nil, 0, false
++		}
++		r := partRef168{length: uint32(c.Length)}
++		for i := range r.digest {
++			hi, lo := servedHexVal[c.SHA256[2*i]], servedHexVal[c.SHA256[2*i+1]]
++			if hi > 15 || lo > 15 {
++				return nil, 0, false
++			}
++			r.digest[i] = hi<<4 | lo
++		}
++		refs = append(refs, r)
++		total += c.Length
++		denseSize += sha256.Size + partVarLen168(uint64(r.length))
++		legacy += len(`{"sha256":"`) + 64 + len(`","length":`) + partDigits168(r.length) + 1
++	}
++	if total != p.Size || legacy > maxJournalPayload {
++		return nil, 0, false
++	}
++	kind := byte(0)
++	size := denseSize
++	var unique []partRef168
++	var ord []uint32
++	if allowTable && n <= 8192 && partMayRepeat168(refs) {
++		ids := make(map[partRef168]uint32, n)
++		ord = make([]uint32, n)
++		tableSize := 0
++		for i, r := range refs {
++			v, ok := ids[r]
++			if !ok {
++				v = uint32(len(unique))
++				ids[r] = v
++				unique = append(unique, r)
++				tableSize += sha256.Size + partVarLen168(uint64(r.length))
++			}
++			ord[i] = v
++			tableSize += partVarLen168(uint64(v))
++		}
++		tableSize += partVarLen168(uint64(len(unique)))
++		if tableSize < denseSize {
++			kind, size = 1, tableSize
++		}
++	}
++	want := len(partRefsMagic168) + 1 + partVarLen168(uint64(len(head))) + len(head) + partVarLen168(uint64(n)) + size
++	if want >= legacy || want > maxJournalPayload {
++		return nil, 0, false
++	}
++	out := make([]byte, 0, want)
++	out = append(out, partRefsMagic168...)
++	out = append(out, kind)
++	out = binary.AppendUvarint(out, uint64(len(head)))
++	out = append(out, head...)
++	out = binary.AppendUvarint(out, uint64(n))
++	if kind == 0 {
++		for _, r := range refs {
++			out = appendPartRef168(out, r)
++		}
++	} else {
++		out = binary.AppendUvarint(out, uint64(len(unique)))
++		for _, r := range unique {
++			out = appendPartRef168(out, r)
++		}
++		for _, i := range ord {
++			out = binary.AppendUvarint(out, uint64(i))
++		}
++	}
++	return out, kind, true
++}
++func decodePart168(b []byte) (journalUploadPartPayload, error) {
++	var p journalUploadPartPayload
++	errBad := errors.New("multipart binary: invalid bounded recipe")
++	if len(b) < 7 || len(b) > maxJournalPayload || !bytes.HasPrefix(b, []byte(partRefsMagic168)) || b[4] > 1 {
++		return p, errBad
++	}
++	kind := b[4]
++	b = b[5:]
++	take := func(maxValue uint64) (uint64, bool) {
++		v, n := binary.Uvarint(b)
++		if n <= 0 || v > maxValue || n != max(1, (bits.Len64(v)+6)/7) {
++			return 0, false
++		}
++		b = b[n:]
++		return v, true
++	}
++	h, ok := take(uint64(len(b)))
++	if !ok || h > uint64(len(b)) {
++		return p, errBad
++	}
++	if e := json.Unmarshal(b[:int(h)], &p); e != nil {
++		return p, e
++	}
++	if p.Size < 0 || p.Pages != "" || p.Chunks != nil {
++		return p, errBad
++	}
++	b = b[int(h):]
++	n, ok := take(journalPartMaxRefs)
++	if !ok || n == 0 {
++		return p, errBad
++	}
++	row := func() (chunkRef, bool) {
++		if len(b) < sha256.Size+1 {
++			return chunkRef{}, false
++		}
++		d := b[:sha256.Size]
++		b = b[sha256.Size:]
++		size, ok := take(cdcMaxChunkSize)
++		if !ok || size == 0 {
++			return chunkRef{}, false
++		}
++		return chunkRef{SHA256: hex.EncodeToString(d), Length: int64(size)}, true
++	}
++	var total int64
++	if kind == 0 {
++		if n > uint64(len(b)/(sha256.Size+1)) {
++			return p, errBad
++		}
++		p.Chunks = make([]chunkRef, int(n))
++		for i := range p.Chunks {
++			v, ok := row()
++			if !ok {
++				return p, errBad
++			}
++			p.Chunks[i] = v
++			total += v.Length
++		}
++	} else {
++		entries, ok := take(n)
++		if !ok || entries == 0 || n > 8192 || n+entries*(sha256.Size+1) > uint64(len(b)) {
++			return p, errBad
++		}
++		table := make([]chunkRef, int(entries))
++		for i := range table {
++			v, ok := row()
++			if !ok {
++				return p, errBad
++			}
++			table[i] = v
++		}
++		p.Chunks = make([]chunkRef, int(n))
++		for i := range p.Chunks {
++			v, ok := take(entries - 1)
++			if !ok {
++				return p, errBad
++			}
++			p.Chunks[i] = table[int(v)]
++			total += p.Chunks[i].Length
++		}
++	}
++	if len(b) != 0 || total != p.Size {
++		return p, errBad
++	}
++	return p, nil
++}
++func (s *Store) decodeUploadPart168(b []byte, p *journalUploadPartPayload) error {
++	if !bytes.HasPrefix(b, []byte(partRefsMagic168)) {
++		return json.Unmarshal(b, p)
++	}
++	format := s.formatSnapshot()
++	if !slices.Contains(format.Features, partRefsFeature168) || !slices.Contains(format.Features, journalGroupFeature) {
++		return errors.New("multipart binary recipe lacks its J2 format fence")
++	}
++	x, e := decodePart168(b)
++	if e == nil {
++		*p = x
++	}
++	return e
++}
++func (s *Store) enablePartRefs168() error {
++	if s.journal == nil || s.journal.group == nil {
++		return errors.New("multipart binary recipe requires J2")
++	}
++	// No format marker is written until a smaller recipe is actually emitted.
++	s.writePartRefs168 = true
++	return nil
++}
++
+ func encodeUploadPartPayload(p journalUploadPartPayload) ([]byte, error) {
+ 	payload, err := json.Marshal(p)
+ 	if err != nil {
+@@ -30688,9 +30929,21 @@
+ 		}
+ 		record.Chunks = nil
+ 	}
+-	payload, err := encodeUploadPartPayload(record)
+-	if err != nil {
+-		return "", err
++	var payload []byte
++	var err error
++	if s.writePartRefs168 {
++		if enc, _, ok := encodePart168(record, true); ok {
++			if e := s.ensureFeature(partRefsFeature168); e != nil {
++				return "", e
++			}
++			payload = enc
++		}
++	}
++	if payload == nil {
++		payload, err = encodeUploadPartPayload(record)
++		if err != nil {
++			return "", err
++		}
+ 	}
+ 
+ 	err = s.submitSerialMutation(func() error {
+@@ -37752,6 +38005,12 @@
+ 				return fmt.Errorf("journal frame %d: %w", rec.seq, err)
+ 			}
+ 			r = journalRoot{Bucket: p.Bucket, Key: p.Key, ManifestUUID: p.ManifestUUID, ManifestSHA256: hex.EncodeToString(sum[:])}
++		} else if rec.recType == recordTypeUploadPart && bytes.HasPrefix(rec.payload, []byte(partRefsMagic168)) {
++			var p journalUploadPartPayload
++			if err := s.decodeUploadPart168(rec.payload, &p); err != nil {
++				return fmt.Errorf("journal frame %d: %w", rec.seq, err)
++			}
++			r = journalRoot{UploadID: p.UploadID, PartNumber: p.PartNumber, Size: p.Size, Pages: p.Pages, Chunks: p.Chunks}
+ 		} else if err := json.Unmarshal(rec.payload, &r); err != nil {
+ 			return fmt.Errorf("journal frame %d: %w", rec.seq, err)
+ 		}
+@@ -90088,7 +90347,7 @@
+ 	// revert never rewrites: they stay too.
+ 	keep := slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool {
+ 		return x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature &&
+-			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature
++			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature && x != partRefsFeature168
+ 	})
+ 	f.StoreFormatVersion, f.RequiredLevel, f.Features = max(f.RequiredLevel, storeFormatVersion), 0, keep
+ 	data, err := json.MarshalIndent(f, "", "  ")
+@@ -118320,7 +118579,7 @@
+ // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
+ func (f storeFormat) unknownFeature() string {
+ 	for _, x := range f.Features {
+-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature {
++		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalPartPagesFeature && x != partRefsFeature168 && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature {
+ 			return x
+ 		}
+ 	}

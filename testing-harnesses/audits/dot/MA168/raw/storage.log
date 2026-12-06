@@ -1,0 +1,21 @@
+=== RUN   TestMA168NativeBytesAndReplay
+=== RUN   TestMA168NativeBytesAndReplay/random-false
+MA168DISK random false 1625225 1626112 4284030 8371044 0 0
+=== RUN   TestMA168NativeBytesAndReplay/random-true
+MA168DISK random true 628426 626688 10474246 2809397 80 0
+=== RUN   TestMA168NativeBytesAndReplay/repeated-false
+MA168DISK repeated false 1293151 1290240 3763285 12792842 0 0
+=== RUN   TestMA168NativeBytesAndReplay/repeated-true
+MA168DISK repeated true 52633 53248 16278318 1870070 0 80
+=== RUN   TestMA168NativeBytesAndReplay/periodic-false
+MA168DISK periodic false 423415 425984 1628486 3431616 0 0
+=== RUN   TestMA168NativeBytesAndReplay/periodic-true
+MA168DISK periodic true 36887 36864 1933076 515688 0 80
+--- PASS: TestMA168NativeBytesAndReplay (1.81s)
+    --- PASS: TestMA168NativeBytesAndReplay/random-false (0.30s)
+    --- PASS: TestMA168NativeBytesAndReplay/random-true (0.31s)
+    --- PASS: TestMA168NativeBytesAndReplay/repeated-false (0.22s)
+    --- PASS: TestMA168NativeBytesAndReplay/repeated-true (0.56s)
+    --- PASS: TestMA168NativeBytesAndReplay/periodic-false (0.23s)
+    --- PASS: TestMA168NativeBytesAndReplay/periodic-true (0.19s)
+PASS

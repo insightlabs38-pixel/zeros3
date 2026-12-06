@@ -1,0 +1,45 @@
+=== RUN   TestMA168ScreenIsByteExact
+--- PASS: TestMA168ScreenIsByteExact (0.59s)
+=== RUN   TestMA168SignedMixedFence
+    signed_test.go:38: old executable refused multipartrefbin1
+--- PASS: TestMA168SignedMixedFence (4.00s)
+=== RUN   TestMA168RecordRoundtripBounds
+--- PASS: TestMA168RecordRoundtripBounds (0.18s)
+=== RUN   TestMA168NativeBytesAndReplay
+=== RUN   TestMA168NativeBytesAndReplay/random-false
+MA168DISK random false 1625237 1626112 66419219 161832668 0 0
+=== RUN   TestMA168NativeBytesAndReplay/random-true
+MA168DISK random true 628432 626688 25790201 34821174 80 0
+=== RUN   TestMA168NativeBytesAndReplay/repeated-false
+MA168DISK repeated false 1293147 1290240 68985247 145073468 0 0
+=== RUN   TestMA168NativeBytesAndReplay/repeated-true
+MA168DISK repeated true 52627 53248 11307186 16407019 0 80
+=== RUN   TestMA168NativeBytesAndReplay/periodic-false
+MA168DISK periodic false 423415 425984 18586290 44936213 0 0
+=== RUN   TestMA168NativeBytesAndReplay/periodic-true
+MA168DISK periodic true 36893 36864 6691177 5524949 0 80
+--- PASS: TestMA168NativeBytesAndReplay (10.34s)
+    --- PASS: TestMA168NativeBytesAndReplay/random-false (2.37s)
+    --- PASS: TestMA168NativeBytesAndReplay/random-true (2.59s)
+    --- PASS: TestMA168NativeBytesAndReplay/repeated-false (2.04s)
+    --- PASS: TestMA168NativeBytesAndReplay/repeated-true (1.18s)
+    --- PASS: TestMA168NativeBytesAndReplay/periodic-false (1.24s)
+    --- PASS: TestMA168NativeBytesAndReplay/periodic-true (0.91s)
+=== RUN   TestFB10MultipartVerifiedManifestGolden
+--- PASS: TestFB10MultipartVerifiedManifestGolden (0.00s)
+=== RUN   TestFBJ2GroupedReplay
+=== RUN   TestFBJ2GroupedReplay/complete
+=== RUN   TestFBJ2GroupedReplay/footer-cut
+=== RUN   TestFBJ2GroupedReplay/reordered
+--- PASS: TestFBJ2GroupedReplay (0.06s)
+    --- PASS: TestFBJ2GroupedReplay/complete (0.02s)
+    --- PASS: TestFBJ2GroupedReplay/footer-cut (0.01s)
+    --- PASS: TestFBJ2GroupedReplay/reordered (0.01s)
+=== RUN   TestFBJ2GroupedDamageRefuses
+--- PASS: TestFBJ2GroupedDamageRefuses (0.01s)
+=== RUN   TestFBJ2GroupedGolden
+--- PASS: TestFBJ2GroupedGolden (0.00s)
+=== RUN   TestListParts_Pagination_RestartThenPaginate
+--- PASS: TestListParts_Pagination_RestartThenPaginate (0.01s)
+PASS
+ok  	zeros3	16.270s

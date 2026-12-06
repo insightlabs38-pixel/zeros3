@@ -1,0 +1,7 @@
+hypothesis	disposition	evidence
+Independent dense native refs	preview retained	J2 random 1626112 to 626688 allocated B in 80 updates
+Exact per-record adaptive table	preview retained	Repeated 1290240 to 53248 B; periodic 425984 to 36864 B
+Exhaustive table for all shaped recipes	alternative preview	Random steady 0.744x and 1.96 MB allocation, same bytes as screen
+Two-screen bitsets plus exact decision	preferred preview	Random 0.409x and 471 KB per 48-update sample; no change to encoded choice
+Serialize JSON before trying binary	rejected	First version spent extra CPU; replaced with exact prior-size accounting for canonical refs
+Switch default writer or combine durability groups	not done	Fenced scratch opt-in only, no new default or journal grouping change
