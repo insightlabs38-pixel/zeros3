@@ -1,0 +1,3 @@
+id	symbols	mechanism	evidence	confidence	status
+MA138-001	packWriter.takeBuffer;packWriter.release	Bound shared resident extras and leave private progress span	18.93 to 7.39 MB live-owner heap, normal pack paths exact; mixed timing	high for scoped memory; low for tail timings	qualified alternative; do not promote
+MA138-002	packWriter.Flush;packWriter.close	Amortize budget acquisition over writer ring lifetime	18.93 to 7.52 MB live-owner heap, but held-out one-stream paired wall median 1.11x and delayed-small waits uncertain	high memory; low timing	qualified alternate; no engine selection

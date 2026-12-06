@@ -1,0 +1,113 @@
+=== RUN   TestMA136HeaderBoundary
+--- PASS: TestMA136HeaderBoundary (0.01s)
+=== RUN   TestMA136ClosedFileError
+--- PASS: TestMA136ClosedFileError (0.00s)
+=== RUN   TestMA138PrivateProgress
+=== RUN   TestMA138PrivateProgress/credit-drain
+=== RUN   TestMA138PrivateProgress/credit-break
+=== RUN   TestMA138PrivateProgress/lease-drain
+=== RUN   TestMA138PrivateProgress/lease-break
+--- PASS: TestMA138PrivateProgress (0.04s)
+    --- PASS: TestMA138PrivateProgress/credit-drain (0.01s)
+    --- PASS: TestMA138PrivateProgress/credit-break (0.01s)
+    --- PASS: TestMA138PrivateProgress/lease-drain (0.01s)
+    --- PASS: TestMA138PrivateProgress/lease-break (0.01s)
+=== RUN   TestMA137Backpressure
+--- PASS: TestMA137Backpressure (0.01s)
+=== RUN   TestMA136ManyPartialFlushes
+--- PASS: TestMA136ManyPartialFlushes (0.03s)
+=== RUN   TestMA136ReopenBytes
+PACK136	tiny	3280	3612c77a6f51f42727b6394b45e97761f113ce9170bb6676d28628ca319d9f09	37e62fcf8c9b6df4a22bd3faedb549af31b788949a243224d2a2bfd16c945c2d
+PACK136	small	16448	e8daf9c720c3618d175dfc281a24eed7971094693499aade3b3f367b2678affd	539c2a6680c67459d7806138afcd82af53bd5465d25b8ddd5ab11886c4f360b6
+PACK136	around-buffer	247280	0b85b015ec126fd74593585a738245638a0cd38e1ddfea61c576e76638cc5882	062d4e30bfedece81e027e4298ea10ab4c5cee37ffbfac944b692232a8e957e4
+PACK136	over-buffer	329680	c97bf2b25d1a68f42df8cdf15b38b9ff92640d9b5aa035d5dc1cd974e3240456	91149842349637feb35c9b2a3c597da9b2d829c9c3ce6f7435f8a2b413b4842b
+PACK136	codec	24327	cc07caf43447380a9d5c5309dd3d8ea2dbd60db47d08f0b6c87de81c902e1bc4	0a0af4c0a795101d3e25573e629fe97251fd6def9a60d1ed8e3bb6c7fd5a89d7
+--- PASS: TestMA136ReopenBytes (0.15s)
+=== RUN   TestMA136FlushPhases
+--- PASS: TestMA136FlushPhases (0.05s)
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/first_record_appended
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/inside_the_second_window
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/before_fsync
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/validated
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/before_rename
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/after_rename
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/first_replacement_published
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/second_replacement_mid-write
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/before_obsolete_removal
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/between_removals
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/removed,_before_dir_fsync
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/completed
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/first_record_appended
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/inside_the_second_window
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/before_fsync
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/validated
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/before_rename
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/after_rename
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/first_replacement_published
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/second_replacement_mid-write
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/before_obsolete_removal
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/between_removals
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/removed,_before_dir_fsync
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/completed
+--- PASS: TestP3_RepackCrashPointsWithPipelinedStaging (4.33s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/first_record_appended (0.69s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/inside_the_second_window (0.18s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/before_fsync (0.18s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/validated (0.24s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/before_rename (0.15s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/after_rename (0.15s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/first_replacement_published (0.15s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/second_replacement_mid-write (0.14s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/before_obsolete_removal (0.15s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/between_removals (0.15s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/removed,_before_dir_fsync (0.13s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/completed (0.13s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/first_record_appended (0.14s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/inside_the_second_window (0.16s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/before_fsync (0.21s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/validated (0.20s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/before_rename (0.15s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/after_rename (0.14s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/first_replacement_published (0.15s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/second_replacement_mid-write (0.14s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/before_obsolete_removal (0.13s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/between_removals (0.15s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/removed,_before_dir_fsync (0.12s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/completed (0.13s)
+=== RUN   TestDirectPack_BuilderEmitsSpecPackBytes
+--- PASS: TestDirectPack_BuilderEmitsSpecPackBytes (0.00s)
+=== RUN   TestDirectPack_ConcurrentPutsAndIdenticalDuplicates
+    zeros3_test.go:43634: redundant physical copies from the identical-content race: 0
+--- PASS: TestDirectPack_ConcurrentPutsAndIdenticalDuplicates (0.37s)
+=== RUN   TestDirectPackLife_CrashMatrixConverges
+=== RUN   TestDirectPackLife_CrashMatrixConverges/streaming_record_write
+=== RUN   TestDirectPackLife_CrashMatrixConverges/before_pack_fsync
+=== RUN   TestDirectPackLife_CrashMatrixConverges/after_pack_fsync
+=== RUN   TestDirectPackLife_CrashMatrixConverges/after_pack_validation
+=== RUN   TestDirectPackLife_CrashMatrixConverges/before_rename
+=== RUN   TestDirectPackLife_CrashMatrixConverges/after_rename,_before_dir_fsync
+=== RUN   TestDirectPackLife_CrashMatrixConverges/after_dir_fsync,_before_addPack
+=== RUN   TestDirectPackLife_CrashMatrixConverges/after_addPack
+=== RUN   TestDirectPackLife_CrashMatrixConverges/second_pack_staging_after_first_published
+=== RUN   TestDirectPackLife_CrashMatrixConverges/all_payload_durable,_before_manifest
+=== RUN   TestDirectPackLife_CrashMatrixConverges/manifest_published,_before_root_commit
+=== RUN   TestDirectPackLife_CrashMatrixConverges/tail_being_stored_loose
+=== RUN   TestDirectPackLife_CrashMatrixConverges/tail_flush_complete
+--- PASS: TestDirectPackLife_CrashMatrixConverges (1.29s)
+    --- PASS: TestDirectPackLife_CrashMatrixConverges/streaming_record_write (0.07s)
+    --- PASS: TestDirectPackLife_CrashMatrixConverges/before_pack_fsync (0.10s)
+    --- PASS: TestDirectPackLife_CrashMatrixConverges/after_pack_fsync (0.08s)
+    --- PASS: TestDirectPackLife_CrashMatrixConverges/after_pack_validation (0.08s)
+    --- PASS: TestDirectPackLife_CrashMatrixConverges/before_rename (0.35s)
+    --- PASS: TestDirectPackLife_CrashMatrixConverges/after_rename,_before_dir_fsync (0.09s)
+    --- PASS: TestDirectPackLife_CrashMatrixConverges/after_dir_fsync,_before_addPack (0.08s)
+    --- PASS: TestDirectPackLife_CrashMatrixConverges/after_addPack (0.08s)
+    --- PASS: TestDirectPackLife_CrashMatrixConverges/second_pack_staging_after_first_published (0.08s)
+    --- PASS: TestDirectPackLife_CrashMatrixConverges/all_payload_durable,_before_manifest (0.07s)
+    --- PASS: TestDirectPackLife_CrashMatrixConverges/manifest_published,_before_root_commit (0.08s)
+    --- PASS: TestDirectPackLife_CrashMatrixConverges/tail_being_stored_loose (0.06s)
+    --- PASS: TestDirectPackLife_CrashMatrixConverges/tail_flush_complete (0.07s)
+=== RUN   TestDirectPackLife_BodyReadFailureCleansStagingKeepsPublishedPacks
+--- PASS: TestDirectPackLife_BodyReadFailureCleansStagingKeepsPublishedPacks (0.03s)
+PASS

@@ -1,0 +1,86 @@
+=== RUN   TestMA136ClosedFileError
+--- PASS: TestMA136ClosedFileError (0.01s)
+=== RUN   TestMA138PrivateProgress
+=== RUN   TestMA138PrivateProgress/credit-drain
+=== RUN   TestMA138PrivateProgress/credit-break
+=== RUN   TestMA138PrivateProgress/lease-drain
+=== RUN   TestMA138PrivateProgress/lease-break
+--- PASS: TestMA138PrivateProgress (0.52s)
+    --- PASS: TestMA138PrivateProgress/credit-drain (0.16s)
+    --- PASS: TestMA138PrivateProgress/credit-break (0.28s)
+    --- PASS: TestMA138PrivateProgress/lease-drain (0.04s)
+    --- PASS: TestMA138PrivateProgress/lease-break (0.02s)
+=== RUN   TestMA136ManyPartialFlushes
+--- PASS: TestMA136ManyPartialFlushes (0.06s)
+=== RUN   TestDirectPack_ConcurrentPutsAndIdenticalDuplicates
+    zeros3_test.go:43634: redundant physical copies from the identical-content race: 30
+--- PASS: TestDirectPack_ConcurrentPutsAndIdenticalDuplicates (2.26s)
+=== RUN   TestMA136ClosedFileError
+--- PASS: TestMA136ClosedFileError (0.02s)
+=== RUN   TestMA138PrivateProgress
+=== RUN   TestMA138PrivateProgress/credit-drain
+=== RUN   TestMA138PrivateProgress/credit-break
+=== RUN   TestMA138PrivateProgress/lease-drain
+=== RUN   TestMA138PrivateProgress/lease-break
+--- PASS: TestMA138PrivateProgress (0.13s)
+    --- PASS: TestMA138PrivateProgress/credit-drain (0.05s)
+    --- PASS: TestMA138PrivateProgress/credit-break (0.03s)
+    --- PASS: TestMA138PrivateProgress/lease-drain (0.03s)
+    --- PASS: TestMA138PrivateProgress/lease-break (0.02s)
+=== RUN   TestMA136ManyPartialFlushes
+--- PASS: TestMA136ManyPartialFlushes (0.06s)
+=== RUN   TestDirectPack_ConcurrentPutsAndIdenticalDuplicates
+    zeros3_test.go:43634: redundant physical copies from the identical-content race: 36
+--- PASS: TestDirectPack_ConcurrentPutsAndIdenticalDuplicates (2.50s)
+=== RUN   TestMA136ClosedFileError
+--- PASS: TestMA136ClosedFileError (0.01s)
+=== RUN   TestMA138PrivateProgress
+=== RUN   TestMA138PrivateProgress/credit-drain
+=== RUN   TestMA138PrivateProgress/credit-break
+=== RUN   TestMA138PrivateProgress/lease-drain
+=== RUN   TestMA138PrivateProgress/lease-break
+--- PASS: TestMA138PrivateProgress (0.11s)
+    --- PASS: TestMA138PrivateProgress/credit-drain (0.03s)
+    --- PASS: TestMA138PrivateProgress/credit-break (0.02s)
+    --- PASS: TestMA138PrivateProgress/lease-drain (0.03s)
+    --- PASS: TestMA138PrivateProgress/lease-break (0.03s)
+=== RUN   TestMA136ManyPartialFlushes
+--- PASS: TestMA136ManyPartialFlushes (0.05s)
+=== RUN   TestDirectPack_ConcurrentPutsAndIdenticalDuplicates
+    zeros3_test.go:43634: redundant physical copies from the identical-content race: 8
+--- PASS: TestDirectPack_ConcurrentPutsAndIdenticalDuplicates (1.95s)
+=== RUN   TestMA136ClosedFileError
+--- PASS: TestMA136ClosedFileError (0.01s)
+=== RUN   TestMA138PrivateProgress
+=== RUN   TestMA138PrivateProgress/credit-drain
+=== RUN   TestMA138PrivateProgress/credit-break
+=== RUN   TestMA138PrivateProgress/lease-drain
+=== RUN   TestMA138PrivateProgress/lease-break
+--- PASS: TestMA138PrivateProgress (0.09s)
+    --- PASS: TestMA138PrivateProgress/credit-drain (0.03s)
+    --- PASS: TestMA138PrivateProgress/credit-break (0.02s)
+    --- PASS: TestMA138PrivateProgress/lease-drain (0.02s)
+    --- PASS: TestMA138PrivateProgress/lease-break (0.02s)
+=== RUN   TestMA136ManyPartialFlushes
+--- PASS: TestMA136ManyPartialFlushes (0.06s)
+=== RUN   TestDirectPack_ConcurrentPutsAndIdenticalDuplicates
+    zeros3_test.go:43634: redundant physical copies from the identical-content race: 8
+--- PASS: TestDirectPack_ConcurrentPutsAndIdenticalDuplicates (2.06s)
+=== RUN   TestMA136ClosedFileError
+--- PASS: TestMA136ClosedFileError (0.01s)
+=== RUN   TestMA138PrivateProgress
+=== RUN   TestMA138PrivateProgress/credit-drain
+=== RUN   TestMA138PrivateProgress/credit-break
+=== RUN   TestMA138PrivateProgress/lease-drain
+=== RUN   TestMA138PrivateProgress/lease-break
+--- PASS: TestMA138PrivateProgress (0.11s)
+    --- PASS: TestMA138PrivateProgress/credit-drain (0.03s)
+    --- PASS: TestMA138PrivateProgress/credit-break (0.02s)
+    --- PASS: TestMA138PrivateProgress/lease-drain (0.02s)
+    --- PASS: TestMA138PrivateProgress/lease-break (0.03s)
+=== RUN   TestMA136ManyPartialFlushes
+--- PASS: TestMA136ManyPartialFlushes (0.06s)
+=== RUN   TestDirectPack_ConcurrentPutsAndIdenticalDuplicates
+    zeros3_test.go:43634: redundant physical copies from the identical-content race: 16
+--- PASS: TestDirectPack_ConcurrentPutsAndIdenticalDuplicates (2.39s)
+PASS

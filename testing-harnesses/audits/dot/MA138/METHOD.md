@@ -1,0 +1,9 @@
+# Reproduction
+
+1. Reconstruct the MA137 preferred source from RECENT_DF44.md and compare the SHA-256 in README. Copy that source and the pinned root's Go module/tests to a disposable directory.
+2. Apply MA138/patches/credit-and-lease.patch (credited mode default in the experiment). Add compare138_test.go, qualify138_test.go and confirm138_test.go in the same package. Do not also add resident138_test.go, which is for the first screen patch only. Run `go test -c -vet=off -o ma138.test`, then set GOMAXPROCS=2. The production file still builds on its own without any of these test sources. Credit capacities in TestMA138ResidentMatrix are test-controlled; it uses fresh processes.
+3. `bash harness/run138.sh /absolute/path/to/ma138.test /path/to/yellow-2024-02.parquet`. The ReopenBytes corpus tests reuse MA128 and MA136 fixtures. CPU placement in recorded receipts: 0–1 for synthetic burst; 6–7 for held-out, with concurrent builds on separate cores, which can still share host and cache resources. The fsync-disabled burst lane omits only final fsync on test files; the production candidate does not change any sync. The sequential alternation makes telemetry pairing auditable without suppressing any tail samples.
+4. `python3 harness/stats138.py raw/matrix.log` and `python3 harness/hold_stats138.py raw/heldout.log`. Held-out Parquet payloads contain a repeated, exact byte stream to 24 MiB (not separate organic objects). After timed sections, actual files are read back and hashed, outside the measured phases.
+5. The three-credit real pipe intervention separately validates a late writer when all extras are occupied, then closes or restores the stalled stream. Input and write failure are local and no real store is touched by the fault injection.
+
+No claims on output of user workloads, real cloud latency, memory mapped remote cache, or multi-machine results.
