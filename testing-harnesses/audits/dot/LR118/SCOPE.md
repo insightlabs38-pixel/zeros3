@@ -1,0 +1,2 @@
+# LR118: compress verified native metadata pages within an artifact
+Use pinned real release histories and collect freshly emitted metadata pages. Compare raw, independent codec levels, and older-page dictionaries with their retained bytes charged. Validate exact decode, finite output bounds and current page digest. Compare grouping and read amplification independently if the codec produces material savings. Do not change engine format.
