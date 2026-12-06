@@ -1,0 +1,28 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -13440,17 +13440,21 @@
+ 		if ok {
+ 			l = uint32(len(out) - start)
+ 		} else {
++			if len(blk) > limit-start {
++				c.bbuf = out[:start]
++				return nil, false
++			}
+ 			out = append(out[:start], blk...)
+ 			l = uint32(len(blk)) | packBlockRaw
+ 		}
+-		e := out[packBlockHeader+i*packBlockEntry:]
+-		binary.LittleEndian.PutUint32(e, l)
+-		sum := sha256.Sum256(blk)
+-		copy(e[4:36], sum[:])
+ 		if len(out) > limit {
+ 			c.bbuf = out
+ 			return nil, false
+ 		}
++		e := out[packBlockHeader+i*packBlockEntry:]
++		binary.LittleEndian.PutUint32(e, l)
++		sum := sha256.Sum256(blk)
++		copy(e[4:36], sum[:])
+ 	}
+ 	c.bbuf = out
+ 	return out, true

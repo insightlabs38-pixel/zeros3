@@ -1,0 +1,58 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -13406,25 +13406,20 @@
+ 	if len(data) == 0 || n > 0xffff {
+ 		return nil, false
+ 	}
+-	if c.lz == nil {
+-		c.lz = newLZRCEncoder()
+-	}
+-	var dsha [32]byte
+-	if d := c.blk; d != nil && d.model != nil {
+-		dsha = d.sha
+-		if !c.lzSet || c.lzFor != d {
+-			c.lz.setDict(d.data, d.model)
+-			c.lzFor, c.lzSet = d, true
+-		}
+-	} else if !c.lzSet || c.lzFor != nil {
+-		c.lz.setDict(nil, nil)
+-		c.lzFor, c.lzSet = nil, true
+-	}
+ 	limit := len(data) - max(1, len(data)/16)
+ 	tbl := packBlockHeader + n*packBlockEntry
+ 	if tbl >= limit {
+ 		return nil, false
+ 	}
++	d := c.blk
++	if d != nil && d.model == nil {
++		d = nil
++	}
++	var dsha [32]byte
++	if d != nil {
++		dsha = d.sha
++	}
++	ready := false
+ 	out := slices.Grow(c.bbuf[:0], tbl+len(data))[:tbl]
+ 	out[0], out[1] = c.blockLog, packCoderLZRC
+ 	binary.LittleEndian.PutUint16(out[2:4], uint16(n))
+@@ -13435,6 +13430,20 @@
+ 		var l uint32
+ 		ok := false
+ 		if lzrcWorthTrying(blk) {
++			if !ready {
++				if c.lz == nil {
++					c.lz = newLZRCEncoder()
++				}
++				if !c.lzSet || c.lzFor != d {
++					if d == nil {
++						c.lz.setDict(nil, nil)
++					} else {
++						c.lz.setDict(d.data, d.model)
++					}
++					c.lzFor, c.lzSet = d, true
++				}
++				ready = true
++			}
+ 			out, ok = c.lz.encodeBlock(out, blk, len(blk)-1)
+ 		}
+ 		if ok {

@@ -1,0 +1,26 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -13406,6 +13406,11 @@
+ 	if len(data) == 0 || n > 0xffff {
+ 		return nil, false
+ 	}
++	limit := len(data) - max(1, len(data)/16)
++	tbl := packBlockHeader + n*packBlockEntry
++	if tbl >= limit {
++		return nil, false
++	}
+ 	if c.lz == nil {
+ 		c.lz = newLZRCEncoder()
+ 	}
+@@ -13420,11 +13425,6 @@
+ 		c.lz.setDict(nil, nil)
+ 		c.lzFor, c.lzSet = nil, true
+ 	}
+-	limit := len(data) - max(1, len(data)/16)
+-	tbl := packBlockHeader + n*packBlockEntry
+-	if tbl >= limit {
+-		return nil, false
+-	}
+ 	out := slices.Grow(c.bbuf[:0], tbl+len(data))[:tbl]
+ 	out[0], out[1] = c.blockLog, packCoderLZRC
+ 	binary.LittleEndian.PutUint16(out[2:4], uint16(n))
