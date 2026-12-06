@@ -1,0 +1,2 @@
+# LR124: test where packed GETs repeatedly verify the same chunk
+Measure native CDC and exact digest repeats in pinned releases, a compiler, and a sparse constructed object containing real bytes. Compare bounded request-local cache opportunity to adjacent repeats only. Test proof reuse without changing chunk boundaries, output, original chunk verification, remote or authority semantics. Guard all-distinct reads and do not claim applicability for ordinary objects if repeats are rare.
