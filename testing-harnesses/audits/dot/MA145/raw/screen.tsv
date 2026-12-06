@@ -1,0 +1,16 @@
+stage	lane	variant	n	median_B	median_allocs	median_us	min_us	max_us	us_vs_base
+chunk-pass	cold	base	24	28499840.0	2728.0	33604.5	24504	390039	1.0
+chunk-pass	cold	packed	24	336120.0	2352.0	10979.0	9750	105750	0.327
+chunk-pass	cold	stream	24	336120.0	2352.0	10959.5	9732	37526	0.326
+chunk-pass	loose	base	24	28814776.0	5006.0	32705.5	23941	260463	1.0
+chunk-pass	loose	packed	24	28814520.0	5005.5	28808.0	21966	366787	0.881
+chunk-pass	loose	stream	24	488888.0	4239.0	11222.0	9997	27326	0.343
+chunk-pass	warm	base	24	28500120.0	2729.5	35420.5	25852	322225	1.0
+chunk-pass	warm	packed	24	336120.0	2352.0	10553.5	9939	12523	0.298
+chunk-pass	warm	stream	24	336120.0	2352.0	10622.0	9955	20290	0.3
+verify	many-packed	base	24	33833360.0	4805.0	48956.0	35228	59465	1.0
+verify	many-packed	packed	24	21068896.0	4616.0	39305.5	28431	62913	0.803
+verify	many-packed	stream	24	21067952.0	4610.5	37673.5	31425	58973	0.77
+verify	small-loose	base	24	4527536.0	1847.0	6735.5	3964	313768	1.0
+verify	small-loose	packed	24	2642616.0	1801.5	4527.5	3456	13086	0.672
+verify	small-loose	stream	24	2642616.0	1803.0	3953.5	3413	10722	0.587
