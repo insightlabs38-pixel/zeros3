@@ -1,0 +1,12 @@
+# LR142 source receipts, 2026-12-06
+
+Public full text accessed. No external implementation copied.
+
+- Ruipeng Wan, Xinyu Zeng, Yiming Qiao, Huanchen Zhang, [WaRP: Workload-Aware Request Planning for Vector Retrieval on Object Storage](https://arxiv.org/html/2610.29689v1), arXiv:2610.29689v1 (October 2026). Full HTML also opened in the cloud browser. §§2–4 and Algorithms 1–2 optimize within fixed known intervals: weighted serial work and max-transfer bounds under modeled fanout, with a GET budget. §§6.2–7.3 report end-to-end and matched microbenchmarks, including a cross-region request-cost tradeoff. Transfer the *model comparison*, not ANN clustering/reordering or their live-cloud scaling numbers. ZeroS3 prefetch is speculative, page-granular, and admission-limited; their offline fully known demand differs.
+- Taejun Yoon, Taesung Lee, Joo Yeon Lee, Ki Hong Kim, Byungchul Tak, Wook-Shin Han, [Cache Replacement in Direct-Access Cloud OLAP](https://borowiecki.dev/pdf/2611.33977), SIGMOD 2026, [DOI](https://doi.org/10.1145/3856320). Full PDF. §4 separates per-request overhead and bytes; §5 compares replay and live S3; Figs. 4–6 split replacement-policy behavior and zero reuse. Carry GET and byte counters separately. Most of ZeroS3's memory cache entries are fixed-size pages, so file-level size normalization is unlikely to transfer as-is.
+- Xi Pang and Jianguo Wang, [Reducing Tail Latency in Storage-Disaggregated Database Systems](https://cs.purdue.edu/homes/csjgwang/pubs/SIGMOD26_RaaS.pdf), SIGMOD 2026. Full PDF; §§3 and 5–7 provide foreground/background resource contention and selective work transfer. Here the analogy is prefetch monopolizing foreground's bounded network slots, not replaying or tiering transaction logs.
+- Dominik Durner, Viktor Leis, Thomas Neumann, [Exploiting Cloud Object Storage for High-Performance Analytics](https://www.durner.dev/app/media/papers/anyblob-vldb23.pdf), PVLDB 2023, [DOI](https://doi.org/10.14778/3611479.3611486). Full PDF; §§2.7–2.8 and §§3–4 treat request size, request-level throughput and saturation. Bulk choices cannot be transplanted to narrow demand; retain ZeroS3 validation and page publication. Use it as older context for the concurrency controls.
+
+Search families: recent adaptive range coalescing; prefetch and fanout tails;
+variable-size cloud-cache request economics. Literature claims are separate
+from local simulation. No real cloud credits or endpoint used.

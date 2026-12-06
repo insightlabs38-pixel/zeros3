@@ -1,0 +1,181 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"io"
+	"math/rand"
+	"net/http"
+	"os"
+	"slices"
+	"strconv"
+	"sync"
+	"testing"
+	"time"
+)
+
+type lr142Transport struct {
+	data  []byte
+	delay time.Duration
+	mbps  int64
+}
+
+func (rt lr142Transport) RoundTrip(req *http.Request) (*http.Response, error) {
+	var lo, hi int
+	if n, e := fmt.Sscanf(req.Header.Get("Range"), "bytes=%d-%d", &lo, &hi); n != 2 || e != nil || lo < 0 || hi >= len(rt.data) || hi < lo {
+		return nil, fmt.Errorf("bad fixture range %q", req.Header.Get("Range"))
+	}
+	time.Sleep(rt.delay)
+	h := make(http.Header)
+	h.Set("Content-Range", fmt.Sprintf("bytes %d-%d/%d", lo, hi, len(rt.data)))
+	return &http.Response{StatusCode: 206, Header: h, ContentLength: int64(hi - lo + 1), Body: &lr142Body{r: bytes.NewReader(rt.data[lo : hi+1]), mbps: rt.mbps}, Request: req}, nil
+}
+
+type lr142Body struct {
+	r     *bytes.Reader
+	mbps  int64
+	bytes int64
+	began time.Time
+}
+
+func (b *lr142Body) Close() error { return nil }
+func (b *lr142Body) Read(p []byte) (int, error) {
+	if b.began.IsZero() {
+		b.began = time.Now()
+	}
+	n, e := b.r.Read(p)
+	b.bytes += int64(n)
+	if pause := time.Duration(b.bytes*int64(time.Second)/(b.mbps*1e6)) - time.Since(b.began); pause > 0 {
+		time.Sleep(pause)
+	}
+	return n, e
+}
+
+var _ io.ReadCloser = (*lr142Body)(nil)
+
+func TestLR142NativePrefetch(t *testing.T) {
+	const width = int64(4096)
+	in := os.Getenv("LR142_INPUT")
+	if in == "" {
+		t.Skip("set LR142_INPUT to pinned Go source")
+	}
+	src, e := os.ReadFile(in)
+	if e != nil {
+		t.Fatal(e)
+	}
+	data := make([]byte, 12<<20)
+	for i := 0; i < len(data); {
+		i += copy(data[i:], src)
+	}
+	oldCache, oldAdaptive := remoteCacheBytes, remoteAdaptive
+	defer func() { remoteCacheBytes, remoteAdaptive = oldCache, oldAdaptive }()
+	type lane struct {
+		name             string
+		n, step, workers int
+		warm             bool
+	}
+	lanes := []lane{
+		{"adjacent", 32, 1, 1, false}, {"dense", 24, 2, 1, false},
+		{"dense-fanout", 24, 2, 8, false}, {"chain", 48, 14, 8, false},
+		{"chain-warm", 48, 14, 8, true}, {"scatter", 32, 21, 8, false},
+		{"overlap", 24, 2, 8, true}, {"uneven", 24, 5, 8, false},
+	}
+	if which := os.Getenv("LR142_LANE"); which != "" {
+		lanes = slices.DeleteFunc(lanes, func(x lane) bool { return x.name != which })
+		if len(lanes) == 0 {
+			t.Fatal(which)
+		}
+	}
+	reps := 3
+	if s := os.Getenv("LR142_REPS"); s != "" {
+		reps, e = strconv.Atoi(s)
+		if e != nil || reps < 1 {
+			t.Fatal(s)
+		}
+	}
+	for _, budget := range []int64{2 << 20, 64 << 20} {
+		remoteCacheBytes = budget
+		for _, link := range []struct {
+			delay time.Duration
+			mb    int64
+		}{{4 * time.Millisecond, 250}, {12 * time.Millisecond, 12}} {
+			for _, l := range lanes {
+				for rep := range reps {
+					rr := rand.New(rand.NewSource(int64(6234 + rep)))
+					var ranges [][2]int64
+					var page int64
+					for i := range l.n {
+						off := page*remotePageBytes + int64(rr.Intn(7000))
+						ranges = append(ranges, [2]int64{off, off + width})
+						step := l.step
+						if l.name == "uneven" && i%4 == 0 {
+							step = 14
+						}
+						page += int64(step)
+					}
+					order := rr.Perm(len(ranges))
+					for arm := range 3 {
+						lr142Policy = (rep + arm) % 3
+						remoteAdaptive = true
+						r := newRemoteStore(remoteConfig{Endpoint: "http://fixture.invalid", Bucket: "bench", StoreID: "lr142", Region: "us-east-1"})
+						r.creds = Credentials{AccessKeyID: "fixture", SecretAccessKey: "local-only"}
+						r.http = &http.Client{Transport: lr142Transport{data: data, delay: link.delay, mbps: link.mb}}
+						r.link.rtt = link.delay.Seconds()
+						r.link.bw = float64(link.mb * 1000000)
+						if l.warm {
+							for j, x := range ranges {
+								if j%3 == 1 {
+									if e := r.readAt("pack", int64(len(data)), make([]byte, width), x[0], true); e != nil {
+										t.Fatal(e)
+									}
+								}
+							}
+						}
+						before := r.snapshot()
+						t0 := time.Now()
+						r.prefetch("pack", int64(len(data)), slices.Clone(ranges))
+						prefetch := r.ahead.Load()
+						durations := make([]time.Duration, len(ranges))
+						errs := make([]error, len(ranges))
+						var wg sync.WaitGroup
+						for worker := range l.workers {
+							wg.Go(func() {
+								buf := make([]byte, width)
+								for j := worker; j < len(order); j += l.workers {
+									i := order[j]
+									x := ranges[i]
+									began := time.Now()
+									e := r.readAt("pack", int64(len(data)), buf, x[0], true)
+									durations[i] = time.Since(began)
+									if e != nil {
+										errs[i] = e
+									} else if !bytes.Equal(buf, data[x[0]:x[1]]) {
+										errs[i] = fmt.Errorf("wrong bytes at %d", x[0])
+									}
+								}
+							})
+						}
+						wg.Wait()
+						elapsed := time.Since(t0)
+						until := time.Now().Add(6 * time.Second)
+						for r.ahead.Load() != 0 && time.Now().Before(until) {
+							time.Sleep(time.Millisecond)
+						}
+						if r.ahead.Load() != 0 {
+							t.Fatal("prefetch did not settle")
+						}
+						after := r.snapshot()
+						r.close()
+						for _, e := range errs {
+							if e != nil {
+								t.Fatal(e)
+							}
+						}
+						slices.Sort(durations)
+						fmt.Printf("LR142 lane=%s budget=%d rttms=%d mbps=%d policy=%d rep=%d reads=%d gets=%d bytes=%d prefetch=%d prefpages=%d evictions=%d elapsed=%d p95=%d\n", l.name, budget, link.delay.Milliseconds(), link.mb, lr142Policy, rep, len(ranges), after.Gets-before.Gets, after.GetBytes-before.GetBytes, prefetch, after.PrefetchPages-before.PrefetchPages, after.Evictions-before.Evictions, elapsed.Nanoseconds(), durations[(95*len(durations)+99)/100-1].Nanoseconds())
+					}
+				}
+			}
+		}
+	}
+}

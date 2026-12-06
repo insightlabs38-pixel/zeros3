@@ -1,0 +1,15 @@
+=== RUN   TestLR142NativePrefetch
+LR142 lane=chain budget=2097152 rttms=2 mbps=125 policy=0 rep=0 reads=48 gets=48 bytes=786432 prefetch=786432 prefpages=48 evictions=0 elapsed=19656457 p95=16092212
+LR142 lane=chain budget=2097152 rttms=2 mbps=125 policy=1 rep=0 reads=48 gets=48 bytes=786432 prefetch=786432 prefpages=48 evictions=0 elapsed=20175921 p95=16534589
+LR142 lane=chain budget=2097152 rttms=2 mbps=125 policy=2 rep=0 reads=48 gets=48 bytes=786432 prefetch=786432 prefpages=48 evictions=0 elapsed=20276734 p95=13547695
+LR142 lane=chain budget=2097152 rttms=12 mbps=12 policy=0 rep=0 reads=48 gets=48 bytes=786432 prefetch=786432 prefpages=48 evictions=0 elapsed=86852676 p95=72188873
+LR142 lane=chain budget=2097152 rttms=12 mbps=12 policy=1 rep=0 reads=48 gets=48 bytes=786432 prefetch=786432 prefpages=48 evictions=0 elapsed=87073959 p95=72408194
+LR142 lane=chain budget=2097152 rttms=12 mbps=12 policy=2 rep=0 reads=48 gets=48 bytes=786432 prefetch=786432 prefpages=48 evictions=0 elapsed=87242449 p95=72567028
+LR142 lane=chain budget=67108864 rttms=2 mbps=125 policy=0 rep=0 reads=48 gets=48 bytes=786432 prefetch=786432 prefpages=48 evictions=0 elapsed=20504908 p95=13685733
+LR142 lane=chain budget=67108864 rttms=2 mbps=125 policy=1 rep=0 reads=48 gets=48 bytes=786432 prefetch=786432 prefpages=48 evictions=0 elapsed=20860693 p95=17423700
+LR142 lane=chain budget=67108864 rttms=2 mbps=125 policy=2 rep=0 reads=48 gets=48 bytes=786432 prefetch=786432 prefpages=48 evictions=0 elapsed=20564988 p95=16919220
+LR142 lane=chain budget=67108864 rttms=12 mbps=12 policy=0 rep=0 reads=48 gets=48 bytes=786432 prefetch=786432 prefpages=48 evictions=0 elapsed=86740166 p95=72144482
+LR142 lane=chain budget=67108864 rttms=12 mbps=12 policy=1 rep=0 reads=48 gets=48 bytes=786432 prefetch=786432 prefpages=48 evictions=0 elapsed=86935676 p95=72476086
+LR142 lane=chain budget=67108864 rttms=12 mbps=12 policy=2 rep=0 reads=48 gets=48 bytes=786432 prefetch=786432 prefpages=48 evictions=0 elapsed=87004264 p95=72349379
+--- PASS: TestLR142NativePrefetch (0.66s)
+PASS
