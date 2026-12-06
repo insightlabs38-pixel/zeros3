@@ -1,0 +1,92 @@
+variant	tag	workload	fields
+base	WINDOW123	retained	330	8	3136360	12	4704540	0
+base	WINDOW123	same	2	2	262144	0	0
+base	WINDOW123	covered	2	2	266136	0	0
+base	WINDOW123	different-file	2	2	262144	0	0
+base	WINDOW123	distinct	2	2	262144	0	0
+base	WINDOW123	same	8	8	1048576	0	0
+base	WINDOW123	covered	8	8	1052568	0	0
+base	WINDOW123	different-file	8	8	1048576	0	0
+base	WINDOW123	distinct	8	8	1048576	0	0
+base	WINDOW123	same	32	32	4194304	0	0
+base	WINDOW123	covered	32	32	4198296	0	0
+base	WINDOW123	different-file	32	32	4194304	0	0
+base	WINDOW123	distinct	32	32	4194304	0	0
+retain	WINDOW123	retained	330	2	784090	12	4704540	0
+retain	WINDOW123	same	2	2	262144	0	0
+retain	WINDOW123	covered	2	2	266136	0	0
+retain	WINDOW123	different-file	2	2	262144	0	0
+retain	WINDOW123	distinct	2	2	262144	0	0
+retain	WINDOW123	same	8	8	1048576	0	0
+retain	WINDOW123	covered	8	8	1052568	0	0
+retain	WINDOW123	different-file	8	8	1048576	0	0
+retain	WINDOW123	distinct	8	8	1048576	0	0
+retain	WINDOW123	same	32	32	4194304	0	0
+retain	WINDOW123	covered	32	32	4198296	0	0
+retain	WINDOW123	different-file	32	32	4194304	0	0
+retain	WINDOW123	distinct	32	32	4194304	0	0
+exact	WINDOW123	retained	330	8	3136360	12	4704540	0
+exact	WINDOW123	same	2	1	131072	1	1
+exact	WINDOW123	covered	2	2	266136	0	0
+exact	WINDOW123	different-file	2	2	262144	0	0
+exact	WINDOW123	distinct	2	2	262144	0	0
+exact	WINDOW123	same	8	1	131072	7	7
+exact	WINDOW123	covered	8	2	266136	6	6
+exact	WINDOW123	different-file	8	2	262144	6	6
+exact	WINDOW123	distinct	8	8	1048576	0	0
+exact	WINDOW123	same	32	1	131072	31	31
+exact	WINDOW123	covered	32	2	266136	30	30
+exact	WINDOW123	different-file	32	2	262144	30	30
+exact	WINDOW123	distinct	32	32	4194304	0	0
+cover	WINDOW123	retained	330	8	3136360	12	4704540	0
+cover	WINDOW123	same	2	1	131072	1	1
+cover	WINDOW123	covered	2	2	266136	0	0
+cover	WINDOW123	different-file	2	2	262144	0	0
+cover	WINDOW123	distinct	2	2	262144	0	0
+cover	WINDOW123	same	8	1	131072	7	7
+cover	WINDOW123	covered	8	2	266136	6	6
+cover	WINDOW123	different-file	8	2	262144	6	6
+cover	WINDOW123	distinct	8	8	1048576	0	0
+cover	WINDOW123	same	32	1	131072	31	31
+cover	WINDOW123	covered	32	2	266136	30	30
+cover	WINDOW123	different-file	32	2	262144	30	30
+cover	WINDOW123	distinct	32	32	4194304	0	0
+exact_retain	WINDOW123	retained	330	2	784090	12	4704540	0
+exact_retain	WINDOW123	same	2	1	131072	1	1
+exact_retain	WINDOW123	covered	2	2	266136	0	0
+exact_retain	WINDOW123	different-file	2	2	262144	0	0
+exact_retain	WINDOW123	distinct	2	2	262144	0	0
+exact_retain	WINDOW123	same	8	1	131072	7	7
+exact_retain	WINDOW123	covered	8	2	266136	6	6
+exact_retain	WINDOW123	different-file	8	2	262144	6	6
+exact_retain	WINDOW123	distinct	8	8	1048576	0	0
+exact_retain	WINDOW123	same	32	1	131072	31	31
+exact_retain	WINDOW123	covered	32	2	266136	30	30
+exact_retain	WINDOW123	different-file	32	2	262144	30	30
+exact_retain	WINDOW123	distinct	32	32	4194304	0	0
+cover_retain	WINDOW123	retained	330	2	784090	12	4704540	0
+cover_retain	WINDOW123	same	2	1	131072	1	1
+cover_retain	WINDOW123	covered	2	2	266136	0	0
+cover_retain	WINDOW123	different-file	2	2	262144	0	0
+cover_retain	WINDOW123	distinct	2	2	262144	0	0
+cover_retain	WINDOW123	same	8	1	131072	7	7
+cover_retain	WINDOW123	covered	8	2	266136	6	6
+cover_retain	WINDOW123	different-file	8	2	262144	6	6
+cover_retain	WINDOW123	distinct	8	8	1048576	0	0
+cover_retain	WINDOW123	same	32	1	131072	31	31
+cover_retain	WINDOW123	covered	32	2	266136	30	30
+cover_retain	WINDOW123	different-file	32	2	262144	30	30
+cover_retain	WINDOW123	distinct	32	32	4194304	0	0
+cover_retain_bypass	WINDOW123	retained	330	0	0	12	3145728	0
+cover_retain_bypass	WINDOW123	same	2	1	131072	1	1
+cover_retain_bypass	WINDOW123	covered	2	2	266072	0	0
+cover_retain_bypass	WINDOW123	different-file	2	2	262144	0	0
+cover_retain_bypass	WINDOW123	distinct	2	2	262144	0	0
+cover_retain_bypass	WINDOW123	same	8	1	131072	7	7
+cover_retain_bypass	WINDOW123	covered	8	2	266072	6	6
+cover_retain_bypass	WINDOW123	different-file	8	2	262144	6	6
+cover_retain_bypass	WINDOW123	distinct	8	8	1048576	0	0
+cover_retain_bypass	WINDOW123	same	32	1	131072	31	31
+cover_retain_bypass	WINDOW123	covered	32	2	266072	30	30
+cover_retain_bypass	WINDOW123	different-file	32	2	262144	30	30
+cover_retain_bypass	WINDOW123	distinct	32	32	4194304	0	0

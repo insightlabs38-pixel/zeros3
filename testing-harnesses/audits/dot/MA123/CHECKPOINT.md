@@ -1,0 +1,5 @@
+# MA123 active: enforce real residency and share concurrent aligned reads
+
+Stock retained capacity for eight aligned-extended windows was 3,136,360 B (not 1 MiB). The exact byte-accounting lane retains two windows and 784,090 B on that fixture. It charges backing capacity, not just EOF-truncated slice length, removes fully dominated windows, and clears discarded entries; it does not recycle buffers still owned by callers.
+
+Controlled same-window concurrent misses at 32 readers used 32 underlying reads / 4,194,304 bytes in stock and 1 read / 131,072 bytes with exact or covered in-flight sharing. Distinct windows stayed distinct; different paths never shared a flight. The failed-leader/short-follower fixture preserved both results. The imposed delay makes overlapping misses reproducible; this is not a claim that 32 independently signed requests share state. In automatic strength reduction, rejecting wide-cache retention saves more memory but may throw away repeated useful bytes; keep it as a separate mode. Additional bounded covered flights and real physically packed/signed tests are in progress.
