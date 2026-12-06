@@ -14856,6 +14856,7 @@ func (c *manifestCache) get(sha [32]byte, id string, load func() (*servedManifes
 func (s *Store) purgeReadCaches() {
 	s.mcache.purge()
 	s.ccache.purge()
+	s.xdprogs.purge()
 	s.fds.purge()
 	s.replayCacheEpoch.Add(1)
 }
@@ -17347,6 +17348,8 @@ type Store struct {
 	replayCacheEpoch atomic.Uint64
 	// ccache holds recently re-read, digest-verified chunks (section 14a).
 	ccache *chunkCache
+	// xdprogs is the served reads' compiled XD frame cache (DF42); nil when disabled.
+	xdprogs *xdProgCache
 	// pipeStreams counts the large responses (pipelined or not) currently streaming (section 14b).
 	pipeStreams atomic.Int64
 
@@ -17594,6 +17597,7 @@ func openStoreLocked(root string, ownSegments, useCheckpoint, locatorCache, loca
 		uploads: map[string]*multipartUpload{},
 		mcache:  newManifestCache(manifestCacheBytes()),
 		ccache:  newChunkCache(chunkCacheBytes()),
+		xdprogs: newXDProgCache(xdProgCacheBytes()),
 	}
 	s.space.floor = -1
 	s.ns.init()
@@ -82305,6 +82309,8 @@ type authCtx struct {
 	// ranged lets windowed bodies serve part of a frame by executing its program over authenticated inputs
 	// instead of reconstructing and digest-checking the whole frame. Proofs and verification leave it off.
 	ranged bool
+	// pc, set only for served reads, is the store's compiled XD frame cache (a serving cache, never proof).
+	pc *xdProgCache
 	// topRec is the record a served read already loaded for its own content: record returns it instead of
 	// loading and parsing it a second time. It is not an overlay: a B10 reload may still replace it.
 	topRec *authRecord
@@ -82950,6 +82956,11 @@ type authDeltaBody struct {
 	order  []int
 	held   int64 // bytes the cached frames hold (xdFrameBytes)
 	x      authExecState
+	// served reads (c.pc set): compiled frames from the store's program cache, and the request's scratch of
+	// materialized operations
+	cprogs map[int]*xdProg
+	pkey   [32]byte
+	pkeyOK bool
 }
 
 // authServedFrameBytes bounds the decoded frames a served read keeps per delta body beyond 16 frames
@@ -82961,6 +82972,395 @@ const authServedFrameBytes = 8 << 20
 // payload's size (the program they point into is at least that).
 func xdFrameBytes(f xdFrame, ops []xdOp) int64 {
 	return int64(len(ops))*80 + f.plen
+}
+
+// ---- shared compiled XD frame programs (DF42) ----------------------------------
+//
+// A served range read of an XD delta used to decode the frames it touched in every request (DF36: 55-75% of a
+// warm 4 KiB read). xdProgCache keeps decoded frames store-wide in a compact compiled form: per operation its
+// start (relative to the frame), base, base offset and the offset of its literal or residual bytes in one packed
+// array. A request materializes only the operations its range covers into its own scratch.
+//
+// Identity: a frame's program is a pure function of the envelope blob (the record's content-addressed pieces,
+// each verified when read) and, for a primed frame, of its bases' content (named by digest in that blob). The
+// key is a digest of the record's content digest, size, decoder version and piece list, plus the frame index,
+// never a path, UUID or mtime. It is a serving cache: only the served reader of authOpenReader uses it. Proofs,
+// verification, pricing, planning and repair contexts never set authCtx.pc and decode from storage.
+// Entries are immutable after compile; materialized operations alias the packed bytes read-only (exec only
+// reads lit and res). Admission is on second sighting (a one-shot scan does not fill it); in-flight decodes are
+// coalesced, a failed or canceled leader leaves its waiters to decode for themselves and caches nothing.
+
+// xdProgVersion names the decoder semantics behind a compiled program; bump it when decoding changes.
+const xdProgVersion = 1
+
+type xdProg struct {
+	tpos, span int64
+	rel        []uint32 // operation start relative to tpos, ascending; rel[0] == 0
+	off        []int64  // base offset (COPY)
+	dat        []uint32 // offset in data of the literal (ADD) or residual (COPY with res), or xdNoData
+	base       []int8   // -1: ADD
+	data       []byte   // literal and residual bytes in operation order
+}
+
+const xdNoData = ^uint32(0)
+
+// xdCompile converts the decoded operations of frame f; nil when the frame does not fit the compact form.
+func xdCompile(f xdFrame, ops []xdOp) *xdProg {
+	if len(ops) == 0 || f.span <= 0 || f.span >= 1<<32-1 || ops[0].tpos != f.tpos {
+		return nil
+	}
+	var dn int
+	for _, o := range ops {
+		dn += len(o.lit) + len(o.res)
+	}
+	if dn >= 1<<32-1 {
+		return nil
+	}
+	p := &xdProg{tpos: f.tpos, span: f.span, rel: make([]uint32, len(ops)), off: make([]int64, len(ops)),
+		dat: make([]uint32, len(ops)), base: make([]int8, len(ops)), data: make([]byte, 0, dn)}
+	at := f.tpos
+	for i, o := range ops {
+		if o.tpos != at || o.n <= 0 || o.base >= xdMaxBases || o.base < -1 {
+			return nil
+		}
+		p.rel[i], p.off[i], p.base[i], p.dat[i] = uint32(o.tpos-f.tpos), o.off, int8(o.base), xdNoData
+		switch {
+		case o.base < 0:
+			if int64(len(o.lit)) != o.n {
+				return nil
+			}
+			p.dat[i] = uint32(len(p.data))
+			p.data = append(p.data, o.lit...)
+		case o.res != nil:
+			if int64(len(o.res)) != o.n {
+				return nil
+			}
+			p.dat[i] = uint32(len(p.data))
+			p.data = append(p.data, o.res...)
+		}
+		at += o.n
+	}
+	if at != f.tpos+f.span {
+		return nil
+	}
+	return p
+}
+
+// size is the memory the program holds.
+func (p *xdProg) size() int64 { return int64(len(p.rel))*17 + int64(cap(p.data)) + 160 }
+
+// ops appends to dst at most max operations covering target bytes [off, end) of the frame, from the one
+// holding off; they alias p.data read-only.
+func (p *xdProg) ops(dst []xdOp, off, end int64, max int) []xdOp {
+	lo := uint32(off - p.tpos)
+	i := sort.Search(len(p.rel), func(i int) bool { return p.rel[i] > lo }) - 1
+	for ; i < len(p.rel) && p.tpos+int64(p.rel[i]) < end && max > 0; i, max = i+1, max-1 {
+		n := p.span - int64(p.rel[i])
+		if i+1 < len(p.rel) {
+			n = int64(p.rel[i+1] - p.rel[i])
+		}
+		o := xdOp{tpos: p.tpos + int64(p.rel[i]), n: n, base: int(p.base[i]), off: p.off[i]}
+		if d := p.dat[i]; d != xdNoData {
+			b := p.data[d : int64(d)+n : int64(d)+n]
+			if o.base < 0 {
+				o.lit = b
+			} else {
+				o.res = b
+			}
+		}
+		dst = append(dst, o)
+	}
+	return dst
+}
+
+type xdProgKey struct {
+	prog  [32]byte
+	frame int32
+}
+
+type xdProgEnt struct {
+	k          xdProgKey
+	p          *xdProg
+	prev, next *xdProgEnt
+}
+
+type xdProgFlight struct {
+	done chan struct{}
+	p    *xdProg
+}
+
+// xdProgCache is a byte-bounded LRU of compiled frames shared by the served reads of one store.
+type xdProgCache struct {
+	mu         sync.Mutex
+	budget     int64
+	bytes      int64
+	m          map[xdProgKey]*xdProgEnt
+	head, tail *xdProgEnt // most recently used first
+	flight     map[xdProgKey]*xdProgFlight
+	ghost      map[xdProgKey]struct{} // keys decoded once and not admitted (bounded FIFO)
+	gq         []xdProgKey
+	gi         int
+	st         struct{ hits, first, misses, admits, evictions, waits atomic.Int64 }
+}
+
+// xdProgCacheDefaultBytes is the default budget. ZEROS3_XD_PROG_CACHE_MIB (0 disables) overrides it: a
+// benchmarking and test switch, not a supported tuning interface.
+var xdProgCacheDefaultBytes int64 = 16 << 20
+
+const xdProgGhostKeys = 4096
+
+func xdProgCacheBytes() int64 {
+	if v := os.Getenv("ZEROS3_XD_PROG_CACHE_MIB"); v != "" {
+		if n, err := strconv.ParseInt(v, 10, 64); err == nil && n >= 0 && n <= 1<<20 {
+			return n << 20
+		}
+	}
+	return xdProgCacheDefaultBytes
+}
+
+func newXDProgCache(budget int64) *xdProgCache {
+	if budget <= 0 {
+		return nil
+	}
+	return &xdProgCache{budget: budget, m: map[xdProgKey]*xdProgEnt{}, flight: map[xdProgKey]*xdProgFlight{},
+		ghost: map[xdProgKey]struct{}{}, gq: make([]xdProgKey, xdProgGhostKeys)}
+}
+
+func (c *xdProgCache) unlink(e *xdProgEnt) {
+	if e.prev != nil {
+		e.prev.next = e.next
+	} else {
+		c.head = e.next
+	}
+	if e.next != nil {
+		e.next.prev = e.prev
+	} else {
+		c.tail = e.prev
+	}
+	e.prev, e.next = nil, nil
+}
+
+func (c *xdProgCache) pushFront(e *xdProgEnt) {
+	e.next = c.head
+	if c.head != nil {
+		c.head.prev = e
+	}
+	c.head = e
+	if c.tail == nil {
+		c.tail = e
+	}
+}
+
+// has reports whether k is cached (without marking it used).
+func (c *xdProgCache) has(k xdProgKey) bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.m[k] != nil
+}
+
+// purge drops every entry and the admission history (in-flight decodes finish but are not admitted twice).
+func (c *xdProgCache) purge() {
+	if c == nil {
+		return
+	}
+	c.mu.Lock()
+	c.m, c.head, c.tail, c.bytes = map[xdProgKey]*xdProgEnt{}, nil, nil, 0
+	c.ghost, c.gi = map[xdProgKey]struct{}{}, 0
+	clear(c.gq)
+	c.mu.Unlock()
+}
+
+// load returns the compiled frame k, from the cache or from decode (coalesced with a concurrent decode of
+// the same key). decode returns nil, nil when the frame does not compile; callers then use the plain path.
+func (c *xdProgCache) load(k xdProgKey, decode func() (*xdProg, error)) (*xdProg, error) {
+	for {
+		c.mu.Lock()
+		if e := c.m[k]; e != nil {
+			if c.head != e {
+				c.unlink(e)
+				c.pushFront(e)
+			}
+			c.mu.Unlock()
+			c.st.hits.Add(1)
+			return e.p, nil
+		}
+		fl := c.flight[k]
+		if fl == nil {
+			if _, seen := c.ghost[k]; !seen {
+				c.remember(k) // first sighting: the caller decodes for itself and nothing is compiled
+				c.mu.Unlock()
+				c.st.first.Add(1)
+				return nil, nil
+			}
+			break
+		}
+		c.mu.Unlock()
+		c.st.waits.Add(1)
+		<-fl.done
+		if fl.p != nil {
+			return fl.p, nil
+		}
+		// the leader failed (or was canceled): decode for ourselves rather than share its error
+		p, err := decode()
+		return p, err
+	}
+	fl := &xdProgFlight{done: make(chan struct{})}
+	c.flight[k] = fl
+	c.mu.Unlock()
+	c.st.misses.Add(1)
+	p, err := decode()
+	if err != nil {
+		p = nil
+	}
+	c.mu.Lock()
+	delete(c.flight, k)
+	if p != nil {
+		c.admit(k, p)
+	}
+	fl.p = p
+	c.mu.Unlock()
+	close(fl.done)
+	return p, err
+}
+
+// remember notes a first sighting of k (bounded FIFO). Called with mu held.
+func (c *xdProgCache) remember(k xdProgKey) {
+	if old := c.gq[c.gi]; old != (xdProgKey{}) {
+		delete(c.ghost, old)
+	}
+	c.gq[c.gi], c.gi = k, (c.gi+1)%len(c.gq)
+	c.ghost[k] = struct{}{}
+}
+
+// admit keeps p (a key sighted before) if it fits. Called with mu held.
+func (c *xdProgCache) admit(k xdProgKey, p *xdProg) {
+	delete(c.ghost, k) // its FIFO slot may still name it; overwriting that slot later deletes nothing
+	n := p.size()
+	if n > c.budget/8 || c.m[k] != nil {
+		return
+	}
+	for c.tail != nil && c.bytes+n > c.budget {
+		e := c.tail
+		c.unlink(e)
+		delete(c.m, e.k)
+		c.bytes -= e.p.size()
+		c.st.evictions.Add(1)
+	}
+	e := &xdProgEnt{k: k, p: p}
+	c.m[k] = e
+	c.pushFront(e)
+	c.bytes += n
+	c.st.admits.Add(1)
+}
+
+// xdProgCacheStats is a snapshot for tests and diagnostics.
+type xdProgCacheStats struct {
+	Entries                                       int
+	Bytes, Budget                                 int64
+	Hits, First, Misses, Admits, Evictions, Waits int64
+}
+
+func (c *xdProgCache) stats() xdProgCacheStats {
+	if c == nil {
+		return xdProgCacheStats{}
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return xdProgCacheStats{Entries: len(c.m), Bytes: c.bytes, Budget: c.budget, Hits: c.st.hits.Load(), First: c.st.first.Load(), Misses: c.st.misses.Load(),
+		Admits: c.st.admits.Load(), Evictions: c.st.evictions.Load(), Waits: c.st.waits.Load()}
+}
+
+// progKey is the content identity of this body's envelope program (see xdProgCache).
+func (d *authDeltaBody) progKey() [32]byte {
+	if !d.pkeyOK {
+		h := sha256.New()
+		var b [binary.MaxVarintLen64]byte
+		h.Write([]byte("zeros3/xdprog\x00"))
+		h.Write(binary.AppendUvarint(b[:0], xdProgVersion))
+		h.Write(d.rec.SHA[:])
+		h.Write(binary.AppendUvarint(b[:0], uint64(d.rec.Size)))
+		h.Write(binary.AppendUvarint(b[:0], uint64(len(d.rec.Pieces))))
+		for _, p := range d.rec.Pieces {
+			h.Write(p.SHA[:])
+			h.Write(binary.AppendUvarint(b[:0], uint64(p.Len)))
+		}
+		h.Sum(d.pkey[:0])
+		d.pkeyOK = true
+	}
+	return d.pkey
+}
+
+// decodeFrame reads and decodes frame i from the envelope (no caching).
+func (d *authDeltaBody) decodeFrame(i int) ([]xdOp, error) {
+	f := d.hdr.frames[i]
+	buf := make([]byte, f.plen)
+	if _, err := d.blob.ReadAt(buf, f.poff); err != nil && !(err == io.EOF && int64(len(buf)) == f.plen) {
+		return nil, err
+	}
+	return xdDecodeFrameWith(&d.hdr, i, buf, d.dict)
+}
+
+// xdOpScratch recycles the operation slices served reads materialize (cleared before reuse: they alias
+// cached programs).
+var xdOpScratch = sync.Pool{New: func() any { b := make([]xdOp, 0, xdMatOps); return &b }}
+
+const xdMatOps = 256 // operations materialized per exec call
+
+// execShared writes q = target[off:off+len(q)) (within one frame) from the compiled frame pr, a bounded
+// batch of operations at a time.
+func (d *authDeltaBody) execShared(pr *xdProg, q []byte, off int64) (int, error) {
+	sc := xdOpScratch.Get().(*[]xdOp)
+	defer xdOpScratch.Put(sc)
+	n := 0
+	for n < len(q) {
+		ops := pr.ops((*sc)[:0], off, off+int64(len(q)-n), xdMatOps)
+		k, err := d.x.exec(ops, d.bases, q[n:], off)
+		clear(ops)
+		*sc = ops[:0]
+		n += k
+		off += int64(k)
+		if err != nil {
+			return n, err
+		}
+		if k == 0 {
+			return n, errDelta
+		}
+	}
+	return n, nil
+}
+
+// sharedFrame is frame i compiled, from this request's own frames or the store's program cache; nil when
+// the frame does not compile (the caller uses loadFrame).
+func (d *authDeltaBody) sharedFrame(i int) (*xdProg, error) {
+	if p, ok := d.cprogs[i]; ok {
+		return p, nil // nil: this request serves the frame from its own decode (first sighting, or no compile)
+	}
+	p, err := d.c.pc.load(xdProgKey{d.progKey(), int32(i)}, func() (*xdProg, error) {
+		ops, ok := d.frames[i]
+		if !ok {
+			var err error
+			if ops, err = d.decodeFrame(i); err != nil {
+				return nil, err
+			}
+			d.noteFrame(i)
+		}
+		pr := xdCompile(d.hdr.frames[i], ops)
+		if pr == nil && !ok {
+			d.retainFrame(i, ops) // loadFrame serves it without decoding it again
+		}
+		return pr, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	if d.cprogs == nil {
+		d.cprogs = map[int]*xdProg{}
+	}
+	if len(d.cprogs) >= 64 {
+		clear(d.cprogs)
+	}
+	d.cprogs[i] = p
+	return p, nil
 }
 
 func (c *authCtx) newDelta(rec *authRecord, depth int) (authBody, error) {
@@ -83040,12 +83440,23 @@ func (d *authDeltaBody) loadFrame(i int) ([]xdOp, error) {
 
 // keepFrame counts a decoded frame and caches its operations.
 func (d *authDeltaBody) keepFrame(i int, ops []xdOp) {
+	d.noteFrame(i)
+	d.retainFrame(i, ops)
+}
+
+// noteFrame counts a decoded frame.
+func (d *authDeltaBody) noteFrame(i int) {
 	f := d.hdr.frames[i]
 	d.c.st.progs.Add(1)
 	d.c.st.progBytes.Add(f.plen)
 	if d.c.trace != nil {
 		d.c.trace('p', d.rec.SHA, f.tpos, f.plen)
 	}
+}
+
+// retainFrame caches a decoded frame's operations in the body.
+func (d *authDeltaBody) retainFrame(i int, ops []xdOp) {
+	f := d.hdr.frames[i]
 	// A proof or planning reader keeps frameCap frames; a served read keeps 16, and more while they hold
 	// at most authServedFrameBytes.
 	n := xdFrameBytes(f, ops)
@@ -83076,7 +83487,7 @@ func (d *authDeltaBody) prefetchFrames(lo, hi int) {
 	var jobs []job
 	for i := lo; i <= hi && len(jobs) < 8; i++ {
 		f := d.hdr.frames[i]
-		if _, ok := d.frames[i]; ok || f.mode&xdModeLZRC == 0 || f.mode&xdModeDict != 0 {
+		if _, ok := d.frames[i]; ok || f.mode&xdModeLZRC == 0 || f.mode&xdModeDict != 0 || d.c.pc != nil && (d.cprogs[i] != nil || d.c.pc.has(xdProgKey{d.progKey(), int32(i)})) {
 			continue
 		}
 		buf := make([]byte, f.plen)
@@ -83136,17 +83547,33 @@ func (d *authDeltaBody) ReadAt(p []byte, off int64) (int, error) {
 	n := 0
 	for n < len(p) && off < d.hdr.size {
 		fi := sort.Search(len(d.hdr.frames), func(i int) bool { return d.hdr.frames[i].tpos > off }) - 1
-		if _, ok := d.frames[fi]; !ok {
+		f := d.hdr.frames[fi]
+		q := p[n : n+int(min(int64(len(p)-n), f.tpos+f.span-off))]
+		if _, ok := d.frames[fi]; !ok && d.cprogs[fi] == nil {
 			end := off + int64(len(p)-n)
 			last := sort.Search(len(d.hdr.frames), func(i int) bool { return d.hdr.frames[i].tpos >= end }) - 1
 			d.prefetchFrames(fi, last)
+		}
+		if d.c.pc != nil {
+			pr, err := d.sharedFrame(fi)
+			if err != nil {
+				return n, err
+			}
+			if pr != nil {
+				k, err := d.execShared(pr, q, off)
+				n += k
+				off += int64(k)
+				if err != nil {
+					return n, err
+				}
+				continue
+			}
 		}
 		ops, err := d.loadFrame(fi)
 		if err != nil {
 			return n, err
 		}
-		f := d.hdr.frames[fi]
-		k, err := d.x.exec(ops, d.bases, p[n:n+int(min(int64(len(p)-n), f.tpos+f.span-off))], off)
+		k, err := d.x.exec(ops, d.bases, q, off)
 		n += k
 		off += int64(k)
 		if err != nil {
@@ -83911,6 +84338,7 @@ func (s *Store) authOpenReader(man manifestV1, rng byteRange) (objectReader, err
 		ctx.release = func() { s.auth.active.Add(-1) }
 	}
 	ctx.topRec = rec
+	ctx.pc = s.xdprogs
 	if ctx.sparse = rng.end-rng.start+1 <= authSpanReadMax; ctx.sparse && authPackWindows {
 		ctx.win = &packWindows{tr: s.packTrace}
 	}
