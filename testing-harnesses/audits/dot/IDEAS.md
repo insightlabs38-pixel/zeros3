@@ -656,3 +656,5 @@ Native Loop emitted 193,665 offset positions but only 4,762 immediate per-kind r
 - **MA106:** Revisit a private masked-window lookup cursor only if masked FNV phase timing isolates a physical-read-preserving gain. Separately profile native cut geometry before considering an implicit fixed-width item adapter; custom cutter interfaces need original visible arrays.
 
 - **MA107:** For integer-only fast paths, test admission to the already-owned decode buffer separately, since full encode did not consistently benefit. Keep wider bit extraction and hot-source split out of the cached-string patch.
+
+- **LR62:** Counted four-column blocks worked and reduced scratch a further 15.6%, but twice-replay was 51% slower on Loop versus the typed record. Preserve block proof/code; revisit on genuinely storage-bound workloads or with a measured fused block consumer, not as the default.
