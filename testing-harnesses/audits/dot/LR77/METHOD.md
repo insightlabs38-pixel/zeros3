@@ -1,0 +1,7 @@
+# LR77 active: retain coalesced file reads and parallelize independent decode work
+
+Preferred MA125 d51fabc313b21d7883d7b5166abeb5ae63cd5533b611f74fa1e8ce7a1151772f on closed DF43 1d9128d56b31f1c3a7feb1a2d0c6530579cbaf34. Use audit/dot only. The hard-cap and fair-splitting alternatives show a genuine tension: hard-fit stalled overlap while equal-sharing grew the read count. Investigate splitting CPU work after one coalesced read, instead of splitting file I/O.
+
+Compare serial after coalesced read, CPU helpers with a static contiguous partition, dynamically claimed chunks, and the existing whole-run scheduling and capped split. Bound helper work process-wide and account for DF29's nested native block decoder. No throughput claim from raw-only synthetic compression; vary DEFLATE, native and raw, uniform and mixed geometry, real input families, client counts, short/wide competing streams, shaped read I/O, and actual byte equality. Report helper grants, charged loop work, exact file ops/bytes, active backing, allocation, and time/latency separately. Where beneficial preserve safe code; no new format or blind global enable without competitive held-out and mixed results.
+
+Workers may read authenticated per-record metadata but may only write disjoint results and arena spans; any error or incomplete file read remains aligned to the same chunk. Await all helpers before returning any data or releasing buffers. Default serial read-yield semantics must not be silently replaced.
