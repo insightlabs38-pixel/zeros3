@@ -1,6 +1,5 @@
 # Campaign state
 
-MA170 completed as an independent follower notification preview; no default change.
-Preferred engine remains MA167 92c9f45b630c678add6e57e3969e13e957c1bd0afa95066a192e8763c8c5deba.
-Next LR108: native portable full/thin snapshot bundle inventory footprint, immutable manifested payload proof, and exact-format optimization.
+LR108 active after MA170. Preferred engine remains MA167 92c9f45b630c678add6e57e3969e13e957c1bd0afa95066a192e8763c8c5deba.
+New lane: native portable full/thin snapshot bundles and exact planning.
 Publication audit/dot only.
