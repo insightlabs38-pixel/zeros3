@@ -30,3 +30,9 @@ DF46 coverage, findings, patches and research shards.
   below 8,192 entries. Apply [selected.patch](MA227/patches/selected.patch)
   after MA226. Exact cumulative SHA-256:
   `e942567b869dd8c1da4c660593841f67be33feb3a0b88d6d5473fb0382b7c4b8`.
+
+- **MA229** borrows request-owned raw scratch on all authenticated
+  page reads in the snapshot summary, without changing cache
+  admission. Apply [selected.patch](MA229/patches/selected.patch)
+  after MA227. Exact cumulative source SHA-256:
+  `174668e88d9638b893886ef5ab714ee67d204c279d5d0c57a273498ea493cadf`.

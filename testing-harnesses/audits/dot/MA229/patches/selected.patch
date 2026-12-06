@@ -1,0 +1,17 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -59391,10 +59391,10 @@
+ 	n, _, e := walkMetadataTreeHooks177(i.root, func(sha [32]byte) ([]byte, error) {
+ 
+ 		path := filepath.Join(dir, hex.EncodeToString(sha[:]))
+-		if _, ok := c.pages[sha]; ok {
+-			return readSnapshotOwned113(path, metaPageLimit, &c.pageWork)
+-		}
+-		return readBoundedFile(path, metaPageLimit)
++		// Tree decoding owns keys, strings and row fields before it
++		// visits a child. The next read may reuse the raw page scratch.
++		// The walker still verifies each complete page before parsing.
++		return readSnapshotOwned113(path, metaPageLimit, &c.pageWork)
+ 	}, func(_ []byte, row *objectEntry) error {
+ 		if uint64(sum.ObjectCount) >= i.rows || !validSnapshotUUID(row.manifestUUID) || row.seq != 0 {
+ 			return errors.New("invalid snapshot page row")
