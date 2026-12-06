@@ -1,0 +1,7 @@
+# LR66 first actual signed-read screen
+
+This is an actual local ZeroS3 serving cache, not a cache simulator. Native envelopes were proven with committed raw bases before publication into a fresh local test store, then retrieved using loopback signed GETs. Target data and exact range/status are checked per request. Content identity deduplicates two experiments naming the same Immutable target. Covers 15 independent target digests, 875 frames, 34,784,349 B charged by stock if all frames were compiled and admitted.
+
+Across 8,192 proof requests the signed answers and ordered raw basis receipts agree among stock, packed, flat-packed and pressure-guarded on both 4 and 16 MiB quotas. This proof stage does not itself force budget pressure. Across the paired 960-request timing controls, at 4 MiB (all fixtures combined) flat-packed improved frame hits from 448 to 464 and reduced eviction events from 80 to 34. But compile elapsed time rose 3.25×, and the late p95 was 1.22× stock (A/A 1.15×). The packed-only variant paid no extra compilation in that cell and reduced evictions less. The short all-fixture 16 MiB controls had zero evictions across modes; A/A diverged materially on latency.
+
+Next: use repeated signed admissions over unique frames to reach actual default-quota eviction pressure, rotate timing and compare directly constructing narrow metadata without paying to first build its dense representation. No production default recommended yet.

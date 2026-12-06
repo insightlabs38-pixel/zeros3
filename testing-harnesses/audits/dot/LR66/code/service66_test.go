@@ -13,7 +13,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -87,7 +87,14 @@ func TestLR66Prepare(t *testing.T) {
 		t.Fatal(e)
 	}
 	var out []item66
+	seenTarget := map[[32]byte]bool{}
 	for i, in := range items {
+		target := sha256.Sum256(in.x)
+		if seenTarget[target] {
+			t.Log("same authenticated target, using its first envelope:", in.name)
+			continue
+		}
+		seenTarget[target] = true
 		key := fmt.Sprintf("v%03d", i)
 		z := in.z
 		if len(z) == 0 {
@@ -254,6 +261,13 @@ func TestLR66Serve(t *testing.T) {
 	if lr66BasisOn {
 		qn = min(qn, 256)
 	}
+	if phase == "cold" {
+		nframes := 0
+		for _, item := range items {
+			nframes += len(item.Starts)
+		}
+		qn = min(qn, nframes)
+	}
 	digest0 := sha256.Sum256(nil)
 	hexEmpty := hex.EncodeToString(digest0[:])
 	reqs := requests66(items, phase, qn, 660042)
@@ -293,14 +307,16 @@ func TestLR66Serve(t *testing.T) {
 			chargedPeak = max(chargedPeak, c.stats().Bytes)
 		}
 	}
-	sort.Slice(clock, func(i, j int) bool { return clock[i] < clock[j] })
+	late := append([]int64(nil), clock[len(clock)/2:]...)
+	slices.Sort(late)
+	slices.Sort(clock)
 	pct := func(p int) int64 { return clock[(len(clock)-1)*p/100] }
 	st := c.stats()
 	if st.Budget > 0 && st.Hits+st.First+st.Misses == 0 {
 		t.Fatal("signed requests did not use the XD serving cache")
 	}
 	key := []string{lr66Policy, g, phase}
-	for _, v := range []int64{st.Budget, int64(len(reqs)), full, max(chargedPeak, st.Bytes), st.Bytes, int64(st.Entries), st.Hits, st.First, st.Misses, st.Admits, st.Evictions, lr66CompileN.Load(), lr66CompileNS.Load(), lr66DecodeN.Load(), lr66DecodeNS.Load(), lr66AltN.Load(), pct(50), pct(95), pct(99)} {
+	for _, v := range []int64{st.Budget, int64(len(reqs)), full, max(chargedPeak, st.Bytes), st.Bytes, int64(st.Entries), st.Hits, st.First, st.Misses, st.Admits, st.Evictions, lr66CompileN.Load(), lr66CompileNS.Load(), lr66DecodeN.Load(), lr66DecodeNS.Load(), lr66AltN.Load(), pct(50), pct(95), pct(99), late[(len(late)-1)*95/100]} {
 		key = append(key, strconv.FormatInt(v, 10))
 	}
 	key = append(key, hex.EncodeToString(h.Sum(nil)))
