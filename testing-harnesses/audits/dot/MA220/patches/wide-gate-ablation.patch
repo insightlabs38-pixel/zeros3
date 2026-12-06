@@ -1,0 +1,33 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -62859,9 +62859,10 @@
+ // returns the chunk occurrences they require. Shared by full and delta
+ // bundles, whose manifest sections are identical.
+ var ma220ReadFold bool
++var ma220HintGate bool
+ 
+-func readBundleManifests(hr io.Reader, refs []bundleManifestRef, emit func(uuid string, data []byte) error) (bundleInventory171, error) {
+-	inventory := bundleInventory171{tried: !ma220ReadFold}
++func readBundleManifests(hr io.Reader, refs []bundleManifestRef, emit func(uuid string, data []byte) error, foldHint bool) (bundleInventory171, error) {
++	inventory := bundleInventory171{tried: !ma220ReadFold || ma220HintGate && !foldHint}
+ 	rec := make([]byte, bundleManifestHdr)
+ 	for i, ref := range refs {
+ 		if err := bundleReadFull(hr, rec, "manifest record"); err != nil {
+@@ -62943,7 +62944,7 @@
+ 	}
+ 	st := bundleDescriptorStats(d, len(refs))
+ 
+-	inventory, err := readBundleManifests(hr, refs, sink.manifest)
++	inventory, err := readBundleManifests(hr, refs, sink.manifest, hdr.chunks <= bundleFoldLimit171)
+ 	if err != nil {
+ 		return BundleStats{}, err
+ 	}
+@@ -64150,7 +64151,7 @@
+ 	}
+ 	st.BaseSnapshotID, st.BaseDescriptorSHA256 = hdr.baseID, hex.EncodeToString(hdr.baseSHA[:])
+ 
+-	inventory, err := readBundleManifests(hr, transferred, sink.manifest)
++	inventory, err := readBundleManifests(hr, transferred, sink.manifest, hdr.chunks <= bundleFoldLimit171)
+ 	if err != nil {
+ 		return BundleStats{}, err
+ 	}

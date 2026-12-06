@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"runtime"
 	"slices"
@@ -14,6 +15,7 @@ func TestMA220NativeHighCardinality(t *testing.T) {
 	for _, shape := range []string{"all-unique", "early-repeat", "late-repeat", "near-half"} {
 		tb := &testBundle{magic: bundleMagic, version: bundleFormatVersion}
 		var group [][]byte
+		var sizes []int64
 		seen := map[int][]byte{}
 		const count = 16384
 		for i := range count {
@@ -41,10 +43,25 @@ func TestMA220NativeHighCardinality(t *testing.T) {
 			group = append(group, ch)
 			if len(group) == 256 {
 				tb.manifests = append(tb.manifests, tbManifestOf(t, fmt.Sprintf("00000000-0000-7000-8000-%012d", i/256+1), group))
+				var size int64
+				for _, b := range group {
+					size += int64(len(b))
+				}
+				sizes = append(sizes, size)
 				group = group[:0]
 			}
 		}
 		slices.SortFunc(tb.chunks, func(a, b tbChunk) int { return bytes.Compare(a.sha[:], b.sha[:]) })
+		d := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: "00000000-0000-7000-8000-0000000000aa", CreatedAt: time.Unix(15, 0).UTC(), SourceBucket: "src", SourcePrefix: "p"}
+		for i, m := range tb.manifests {
+			sum := sha256.Sum256(m.data)
+			d.Entries = append(d.Entries, snapshotEntryV1{Key: fmt.Sprintf("obj-%06d", i), ManifestUUID: m.uuid, ManifestSHA256: hex.EncodeToString(sum[:]), Size: sizes[i]})
+		}
+		var e error
+		tb.frameOverride, e = encodeSnapshotDescriptor(d)
+		if e != nil {
+			t.Fatal(e)
+		}
 		stream := tb.bytes(t)
 		digest := sha256.Sum256(stream)
 		for rep := range 6 {

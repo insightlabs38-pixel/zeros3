@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -62944,7 +62944,7 @@
+ 	}
+ 	st := bundleDescriptorStats(d, len(refs))
+ 
+-	inventory, err := readBundleManifests(hr, refs, sink.manifest, hdr.chunks <= bundleFoldLimit171)
++	inventory, err := readBundleManifests(hr, refs, sink.manifest, hdr.chunks <= bundleFoldProbe171/2)
+ 	if err != nil {
+ 		return BundleStats{}, err
+ 	}
+@@ -64151,7 +64151,7 @@
+ 	}
+ 	st.BaseSnapshotID, st.BaseDescriptorSHA256 = hdr.baseID, hex.EncodeToString(hdr.baseSHA[:])
+ 
+-	inventory, err := readBundleManifests(hr, transferred, sink.manifest, hdr.chunks <= bundleFoldLimit171)
++	inventory, err := readBundleManifests(hr, transferred, sink.manifest, hdr.chunks <= bundleFoldProbe171/2)
+ 	if err != nil {
+ 		return BundleStats{}, err
+ 	}

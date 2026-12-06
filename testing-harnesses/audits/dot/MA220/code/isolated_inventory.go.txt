@@ -1,0 +1,99 @@
+package proof
+
+import (
+	"bytes"
+	"errors"
+	"fmt"
+	"slices"
+)
+
+type bundleChunkDesc struct {
+	sha    [32]byte
+	length uint32
+}
+
+func bundleErr(format string, a ...any) error {
+	return fmt.Errorf("%w: %s", errBundleCorrupt, fmt.Sprintf(format, a...))
+}
+
+func planBundleChunks(descs []bundleChunkDesc) ([]bundleChunkDesc, error) {
+	slices.SortFunc(descs, func(a, b bundleChunkDesc) int { return bytes.Compare(a.sha[:], b.sha[:]) })
+	out := descs[:0]
+	for _, d := range descs {
+		if n := len(out); n > 0 && out[n-1].sha == d.sha {
+			if out[n-1].length != d.length {
+				return nil, bundleErr("chunk %x recorded with contradictory lengths %d and %d", d.sha, out[n-1].length, d.length)
+			}
+			continue
+		}
+		out = append(out, d)
+	}
+	return out, nil
+}
+
+type bundleInventory171 struct {
+	rows        []bundleChunkDesc
+	distinct    map[[32]byte]uint32
+	occurrences int
+	tried       bool
+	conflict    error
+}
+
+func (p *bundleInventory171) accept(d bundleChunkDesc) {
+	if p.distinct != nil {
+		if old, ok := p.distinct[d.sha]; ok {
+			if old != d.length && p.conflict == nil {
+				p.conflict = bundleErr("chunk %x recorded with contradictory lengths %d and %d", d.sha, old, d.length)
+			}
+			return
+		}
+		if len(p.distinct) < bundleFoldLimit171 {
+			p.distinct[d.sha] = d.length
+			return
+		}
+		p.copyDistinct()
+	}
+	p.rows = append(p.rows, d)
+	if p.tried || len(p.rows) < bundleFoldProbe171 {
+		return
+	}
+	p.tried = true
+	seen := make(map[[32]byte]uint32, 256)
+	for _, r := range p.rows {
+		if n, ok := seen[r.sha]; ok && n != r.length && p.conflict == nil {
+			p.conflict = bundleErr("chunk %x recorded with contradictory lengths %d and %d", r.sha, n, r.length)
+		}
+		seen[r.sha] = r.length
+		// Only switch if the observed exact prefix justifies map entry overhead.
+		if len(seen) > bundleFoldProbe171/2 {
+			return
+		}
+	}
+	p.rows = nil
+	p.distinct = seen
+	return
+}
+
+func (p *bundleInventory171) copyDistinct() {
+	if p.distinct == nil {
+		return
+	}
+	p.rows = make([]bundleChunkDesc, 0, len(p.distinct))
+	for d, n := range p.distinct {
+		p.rows = append(p.rows, bundleChunkDesc{sha: d, length: n})
+	}
+	p.distinct = nil
+}
+
+func (p *bundleInventory171) finish() ([]bundleChunkDesc, error) {
+	if p.conflict != nil {
+		return nil, p.conflict
+	}
+	p.copyDistinct()
+	return planBundleChunks(p.rows)
+}
+
+var errBundleCorrupt = errors.New("bundle is invalid")
+
+const bundleFoldProbe171 = 4096
+const bundleFoldLimit171 = 8192
