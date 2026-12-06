@@ -1,0 +1,19 @@
+=== RUN   TestMA170OrderedNotification
+=== RUN   TestMA170OrderedNotification/mode0-compoundfalse-panicfalse
+MA170FENCE mode=0 early=false compound=false later_panic=false reopened_rows=4
+=== RUN   TestMA170OrderedNotification/mode1-compoundfalse-panicfalse
+MA170FENCE mode=1 early=true compound=false later_panic=false reopened_rows=4
+=== RUN   TestMA170OrderedNotification/mode2-compoundfalse-panicfalse
+MA170FENCE mode=2 early=true compound=false later_panic=false reopened_rows=4
+=== RUN   TestMA170OrderedNotification/mode2-compoundtrue-panicfalse
+MA170FENCE mode=2 early=false compound=true later_panic=false reopened_rows=5
+=== RUN   TestMA170OrderedNotification/mode2-compoundfalse-panictrue
+MA170FENCE mode=2 early=true compound=false later_panic=true reopened_rows=3
+--- PASS: TestMA170OrderedNotification (0.03s)
+    --- PASS: TestMA170OrderedNotification/mode0-compoundfalse-panicfalse (0.02s)
+    --- PASS: TestMA170OrderedNotification/mode1-compoundfalse-panicfalse (0.00s)
+    --- PASS: TestMA170OrderedNotification/mode2-compoundfalse-panicfalse (0.00s)
+    --- PASS: TestMA170OrderedNotification/mode2-compoundtrue-panicfalse (0.00s)
+    --- PASS: TestMA170OrderedNotification/mode2-compoundfalse-panictrue (0.00s)
+PASS
+ok  	zeros3	0.030s

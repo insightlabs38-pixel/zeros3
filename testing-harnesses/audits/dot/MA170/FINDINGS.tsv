@@ -1,0 +1,7 @@
+lane	baseline	part_only	both	disposition
+closed_shaped_mixed_50_p2_elapsed_ms	92.34	44.90	53.44	throughput and tail can diverge
+closed_shaped_mixed_50_p4_elapsed_ms	81.42	42.77	90.56	replicated only part-only throughput
+closed_shaped_mixed_75_p2_p4_elapsed_ms	68.97/69.73	35.05/38.43	77.24/70.09	keep parts-only alternative
+offered_shaped_mixed_pulse8_p2_p4_p95_ms	50.23/39.69	46.79/38.03	32.20/24.51	replicated both-class tail benefit
+offered_shaped_mixed_pulse24_p2_p4_p95_ms	91.38/79.79	94.08/90.33	77.68/80.38	no robust all-load policy
+native_pending_panic	old full drain	already acknowledged result stable	same	poison and fail unresolved; replay verified

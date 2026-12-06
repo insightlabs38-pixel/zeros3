@@ -1,0 +1,110 @@
+=== RUN   TestMA170RegressMA169PartBoundaryOrder
+=== RUN   TestMA170RegressMA169PartBoundaryOrder/0
+MA169BARRIER 0 45 7 6 1
+=== RUN   TestMA170RegressMA169PartBoundaryOrder/1
+MA169BARRIER 1 52 10 7 1
+=== RUN   TestMA170RegressMA169PartBoundaryOrder/2
+MA169BARRIER 2 75 52 10 1
+=== RUN   TestMA170RegressMA169PartBoundaryOrder/3
+MA169BARRIER 3 26 4 4 1
+=== RUN   TestMA170RegressMA169PartBoundaryOrder/4
+MA169BARRIER 4 56 14 7 1
+=== RUN   TestMA170RegressMA169PartBoundaryOrder/5
+MA169BARRIER 5 94 81 12 1
+--- PASS: TestMA170RegressMA169PartBoundaryOrder (2.69s)
+    --- PASS: TestMA170RegressMA169PartBoundaryOrder/0 (0.31s)
+    --- PASS: TestMA170RegressMA169PartBoundaryOrder/1 (0.33s)
+    --- PASS: TestMA170RegressMA169PartBoundaryOrder/2 (0.36s)
+    --- PASS: TestMA170RegressMA169PartBoundaryOrder/3 (0.90s)
+    --- PASS: TestMA170RegressMA169PartBoundaryOrder/4 (0.37s)
+    --- PASS: TestMA170RegressMA169PartBoundaryOrder/5 (0.43s)
+=== RUN   TestMA170OrderedNotification
+=== RUN   TestMA170OrderedNotification/mode0-compoundfalse-panicfalse
+MA170FENCE mode=0 early=false compound=false later_panic=false reopened_rows=4
+=== RUN   TestMA170OrderedNotification/mode1-compoundfalse-panicfalse
+MA170FENCE mode=1 early=true compound=false later_panic=false reopened_rows=4
+=== RUN   TestMA170OrderedNotification/mode2-compoundfalse-panicfalse
+MA170FENCE mode=2 early=true compound=false later_panic=false reopened_rows=4
+=== RUN   TestMA170OrderedNotification/mode2-compoundtrue-panicfalse
+MA170FENCE mode=2 early=false compound=true later_panic=false reopened_rows=5
+=== RUN   TestMA170OrderedNotification/mode2-compoundfalse-panictrue
+MA170FENCE mode=2 early=true compound=false later_panic=true reopened_rows=3
+--- PASS: TestMA170OrderedNotification (0.03s)
+    --- PASS: TestMA170OrderedNotification/mode0-compoundfalse-panicfalse (0.01s)
+    --- PASS: TestMA170OrderedNotification/mode1-compoundfalse-panicfalse (0.01s)
+    --- PASS: TestMA170OrderedNotification/mode2-compoundfalse-panicfalse (0.00s)
+    --- PASS: TestMA170OrderedNotification/mode2-compoundtrue-panicfalse (0.01s)
+    --- PASS: TestMA170OrderedNotification/mode2-compoundfalse-panictrue (0.00s)
+=== RUN   TestMA170RegressMA169QueuedAtomicReplay
+=== RUN   TestMA170RegressMA169QueuedAtomicReplay/success
+=== RUN   TestMA170RegressMA169QueuedAtomicReplay/sync-failure
+--- PASS: TestMA170RegressMA169QueuedAtomicReplay (0.01s)
+    --- PASS: TestMA170RegressMA169QueuedAtomicReplay/success (0.00s)
+    --- PASS: TestMA170RegressMA169QueuedAtomicReplay/sync-failure (0.00s)
+=== RUN   TestMA170RegressMA169SignedComplete
+--- PASS: TestMA170RegressMA169SignedComplete (2.35s)
+=== RUN   TestMA170RegressMA169DispatcherBoundsAndSerialFence
+--- PASS: TestMA170RegressMA169DispatcherBoundsAndSerialFence (0.08s)
+=== RUN   TestFBJ2GroupedReplay
+=== RUN   TestFBJ2GroupedReplay/complete
+=== RUN   TestFBJ2GroupedReplay/footer-cut
+=== RUN   TestFBJ2GroupedReplay/reordered
+--- PASS: TestFBJ2GroupedReplay (0.05s)
+    --- PASS: TestFBJ2GroupedReplay/complete (0.02s)
+    --- PASS: TestFBJ2GroupedReplay/footer-cut (0.01s)
+    --- PASS: TestFBJ2GroupedReplay/reordered (0.01s)
+=== RUN   TestFBJ2GroupedDamageRefuses
+--- PASS: TestFBJ2GroupedDamageRefuses (0.00s)
+=== RUN   TestFBJ2GroupedSyncFailure
+--- PASS: TestFBJ2GroupedSyncFailure (0.00s)
+=== RUN   TestFBJ2GroupedGolden
+--- PASS: TestFBJ2GroupedGolden (0.00s)
+=== RUN   TestMultipart_HappyPath_TwoParts_GetHeadRangeCopy
+--- PASS: TestMultipart_HappyPath_TwoParts_GetHeadRangeCopy (1.48s)
+=== RUN   TestDeleteObjects_Table
+=== RUN   TestDeleteObjects_Table/one
+    zeros3_test.go:36503: DeleteObjects of 1 keys took 1.042588ms
+=== RUN   TestDeleteObjects_Table/many
+    zeros3_test.go:36503: DeleteObjects of 10 keys took 1.628396ms
+=== RUN   TestDeleteObjects_Table/max1000
+    zeros3_test.go:36503: DeleteObjects of 1000 keys took 52.132845ms
+=== RUN   TestDeleteObjects_Table/1001_rejected
+    zeros3_test.go:36503: DeleteObjects of 1001 keys took 15.193104ms
+=== RUN   TestDeleteObjects_Table/zero_rejected
+    zeros3_test.go:36503: DeleteObjects of 0 keys took 1.403056ms
+=== RUN   TestDeleteObjects_Table/missing_keys_succeed
+    zeros3_test.go:36503: DeleteObjects of 2 keys took 1.607505ms
+=== RUN   TestDeleteObjects_Table/duplicates
+    zeros3_test.go:36503: DeleteObjects of 2 keys took 1.03437ms
+=== RUN   TestDeleteObjects_Table/quiet
+    zeros3_test.go:36503: DeleteObjects of 3 keys took 820.006µs
+=== RUN   TestDeleteObjects_Table/malformed_xml
+    zeros3_test.go:36503: DeleteObjects of 1 keys took 630.471µs
+=== RUN   TestDeleteObjects_Table/wrong_root
+    zeros3_test.go:36503: DeleteObjects of 0 keys took 785.806µs
+=== RUN   TestDeleteObjects_Table/missing_Key
+    zeros3_test.go:36503: DeleteObjects of 1 keys took 1.636177ms
+=== RUN   TestDeleteObjects_Table/empty_Key
+    zeros3_test.go:36503: DeleteObjects of 1 keys took 1.508095ms
+=== RUN   TestDeleteObjects_Table/bad_Quiet
+    zeros3_test.go:36503: DeleteObjects of 1 keys took 996.243µs
+--- PASS: TestDeleteObjects_Table (0.65s)
+    --- PASS: TestDeleteObjects_Table/one (0.01s)
+    --- PASS: TestDeleteObjects_Table/many (0.01s)
+    --- PASS: TestDeleteObjects_Table/max1000 (0.31s)
+    --- PASS: TestDeleteObjects_Table/1001_rejected (0.29s)
+    --- PASS: TestDeleteObjects_Table/zero_rejected (0.00s)
+    --- PASS: TestDeleteObjects_Table/missing_keys_succeed (0.00s)
+    --- PASS: TestDeleteObjects_Table/duplicates (0.00s)
+    --- PASS: TestDeleteObjects_Table/quiet (0.00s)
+    --- PASS: TestDeleteObjects_Table/malformed_xml (0.00s)
+    --- PASS: TestDeleteObjects_Table/wrong_root (0.00s)
+    --- PASS: TestDeleteObjects_Table/missing_Key (0.00s)
+    --- PASS: TestDeleteObjects_Table/empty_Key (0.00s)
+    --- PASS: TestDeleteObjects_Table/bad_Quiet (0.00s)
+=== RUN   TestDeleteObjects_BucketVersionAndBounds
+--- PASS: TestDeleteObjects_BucketVersionAndBounds (0.13s)
+=== RUN   TestDeleteObjects_HistoryPruneGC
+--- PASS: TestDeleteObjects_HistoryPruneGC (0.05s)
+PASS
+ok  	zeros3	8.839s

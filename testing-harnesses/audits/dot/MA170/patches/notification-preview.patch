@@ -1,0 +1,95 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -18791,10 +18791,11 @@
+ 	// Damage isolation and the dirty gate (section 13d3): copies maintenance
+ 	// keeps in place, events outside the journal that can make garbage, and the
+ 	// mark of the last pass that found nothing to do.
+-	quar         packQuarantine
+-	maintEvents  atomic.Uint64
+-	maintIdleAt  atomic.Pointer[maintIdleKey]
+-	partBatch169 bool
++	quar            packQuarantine
++	maintEvents     atomic.Uint64
++	maintIdleAt     atomic.Pointer[maintIdleKey]
++	partBatch169    bool
++	releaseSlice170 uint8
+ }
+ 
+ // OpenStore opens the store rooted at root, initializing it (writing
+@@ -25207,6 +25208,8 @@
+ 	done                 chan struct{}
+ 	lead                 chan struct{}
+ 	part169              *partCommit169
++	mayNotify170         bool
++	notified170          bool
+ }
+ 
+ // commitQueue is the combining queue behind the visibility journal (group
+@@ -25240,6 +25243,12 @@
+ 	}
+ 	q := &s.commits
+ 	r := reqs[0]
++	mode170 := s.releaseSlice170
++	// Compound requests depend on all their rows being done together.
++	// Serial operations, including terminal transitions, remain conservative.
++	if mode170 != 0 && len(reqs) == 1 && r.serial == nil && (mode170 == 2 || r.part169 != nil) {
++		r.mayNotify170 = true
++	}
+ 	for _, req := range reqs {
+ 		req.done = make(chan struct{})
+ 	}
+@@ -25269,11 +25278,15 @@
+ 			err := fmt.Errorf("commit interrupted by panic: %v", p)
+ 			s.journal.poison(err)
+ 			for _, req := range batch {
+-				req.err = err
++				if !req.notified170 {
++					req.err = err
++				}
+ 			}
+ 		}
+ 		for _, req := range batch {
+-			close(req.done)
++			if !req.notified170 {
++				close(req.done)
++			}
+ 		}
+ 		q.mu.Lock()
+ 		if len(q.q) > 0 {
+@@ -25286,6 +25299,16 @@
+ 			panic(p)
+ 		}
+ 	}()
++	// The attached caller still owns dispatch and returns at the end.
++	notify170 := func(slice []*rootCommitReq) {
++		for _, req := range slice {
++			if req == r || !req.mayNotify170 || req.err != nil {
++				continue
++			}
++			req.notified170 = true
++			close(req.done)
++		}
++	}
+ 	for start := 0; start < len(batch); {
+ 		if first := batch[start].part169; first != nil {
+ 			end := start + 1
+@@ -25299,6 +25322,9 @@
+ 				end++
+ 			}
+ 			s.runPartBatch169(batch[start:end])
++			if mode170 != 0 && end < len(batch) {
++				notify170(batch[start:end])
++			}
+ 			start = end
+ 			continue
+ 		}
+@@ -25312,6 +25338,9 @@
+ 			end++
+ 		}
+ 		s.runRootCommits(batch[start:end])
++		if mode170 == 2 && end < len(batch) {
++			notify170(batch[start:end])
++		}
+ 		start = end
+ 	}
+ }
