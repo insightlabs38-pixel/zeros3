@@ -1,5 +1,5 @@
 # Campaign state
 
-MA162 active. Base is the selected MA161 source 086c09c5649e16dca380d9fd71ec85b79707d8f4965c589f8efe3aa063f30bea.
-Initial exact LIST output panel confirms binary chunk validation without materialization and request-local packed handles are promising; threshold, layout holdout and signed qualification remain.
-Only audit/dot carries this work. LR99 has no selected engine change.
+MA162 complete. Preferred source SHA-256 50b33eff9e8f3cd2efc050165d8e3273af909b6ea644c125c4ec125b56aa3b2d.
+Verified binary timestamp projection, bounded request-local pack handle and exact XML sizing. Same response and unchanged format.
+Next LR100: compare metadata locality and queue width. Publication audit/dot only.

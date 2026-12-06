@@ -1,0 +1,15 @@
+--- zeros3.go
++++ zeros3.go
+@@ -29549,6 +29549,12 @@
+ 	if page.truncated {
+ 		result.NextContinuationToken = encodeContinuationToken(page.lastConsumedKey)
+ 	}
++	if len(page.contents) > 0 {
++		result.Contents = make([]xmlContent, 0, len(page.contents))
++	}
++	if len(page.commonPrefixes) > 0 {
++		result.CommonPrefixes = make([]xmlCommonPrefix, 0, len(page.commonPrefixes))
++	}
+ 	for _, obj := range page.contents {
+ 		createdAt, merr := srv.store.manifestCreatedAt(obj.entry)
+ 		if merr != nil {

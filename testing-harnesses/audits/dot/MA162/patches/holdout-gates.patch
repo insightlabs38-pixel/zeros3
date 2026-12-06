@@ -1,0 +1,12 @@
+--- zeros3.go
++++ zeros3.go
+@@ -29614,7 +29614,8 @@
+ 	defer h162.close()
+ 	for _, obj := range page.contents {
+ 		var h *packHandles
+-		if mode162.Load()&8 != 0 {
++		v := mode162.Load()
++		if v&8 != 0 || v&16 != 0 && len(page.contents) >= 16 || v&32 != 0 && len(page.contents) >= 4 {
+ 			h = &h162
+ 		}
+ 		createdAt, merr := srv.store.manifestCreatedAtHandle162(obj.entry, h)

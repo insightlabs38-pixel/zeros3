@@ -1,0 +1,90 @@
+--- zeros3.go
++++ zeros3.go
+@@ -15440,6 +15440,11 @@
+ }
+ 
+ func decodeBinaryManifest(data []byte) (manifestV1, error) {
++	return decodeBinaryManifestFields162(data, true)
++}
++
++// LIST needs the timestamp, but it must still validate the entire binary record.
++func decodeBinaryManifestFields162(data []byte, materializeChunks bool) (manifestV1, error) {
+ 	m := manifestV1{ManifestFormatVersion: manifestFormatVersion, CDCFormatVersion: cdcFormatVersion, HashAlgorithm: "sha256"}
+ 	if len(data) < manifestBinHeader || len(data) > maxManifestBin || string(data[:4]) != manifestBinMagic ||
+ 		data[4]&^15 != 0 || !allZero(data[5:8]) || binary.LittleEndian.Uint64(data[8:]) > math.MaxInt64 {
+@@ -15480,17 +15485,19 @@
+ 	if len(r.rest) != 0 || !bytes.Equal(clid[:], claimed) || flags&1 != 0 && n != 0 || flags&2 != 0 && nm != 0 {
+ 		return m, errors.New("manifest binary: chunk-list identity, flags, or length mismatch")
+ 	}
+-	if flags&1 == 0 {
++	if materializeChunks && flags&1 == 0 {
+ 		m.Chunks = make([]chunkRef, n)
+ 	}
+ 	var total int64
+-	for i := range m.Chunks {
++	for i := 0; i < n; i++ {
+ 		row := rows[i*manifestBinChunk:]
+ 		length := int64(binary.LittleEndian.Uint32(row[32:]))
+ 		if length == 0 || length > cdcMaxChunkSize {
+ 			return m, errors.New("manifest binary: invalid chunk length")
+ 		}
+-		m.Chunks[i] = chunkRef{SHA256: hex.EncodeToString(row[:32]), Length: length}
++		if materializeChunks {
++			m.Chunks[i] = chunkRef{SHA256: hex.EncodeToString(row[:32]), Length: length}
++		}
+ 		total += length
+ 	}
+ 	if total != m.TotalLength {
+@@ -25513,12 +25520,27 @@
+ // manifestCreatedAt is an object's creation time, which only its manifest
+ // records. A listing visits many manifests once, so it uses a cached entry when
+ // there is one but never inserts: a scan must not evict the working set.
+-func (s *Store) manifestCreatedAt(obj *objectEntry) (time.Time, error) {
++func (s *Store) manifestCreatedAt(obj *objectEntry, h *packHandles) (time.Time, error) {
+ 	if sm := s.mcache.peek(obj.manifestSHA256, obj.manifestUUID); sm != nil {
+ 		return sm.man.CreatedAt, nil
+ 	}
+-	man, err := s.readVerifiedManifest(obj.manifestUUID, obj.manifestSHA256)
+-	return man.CreatedAt, err
++	data, err := s.loadManifestBytesH(obj.manifestUUID, obj.manifestSHA256, h)
++	if err != nil {
++		return time.Time{}, fmt.Errorf("%w: %v", errManifestUnavailable, err)
++	}
++	var man manifestV1
++	if bytes.HasPrefix(data, []byte(manifestBinMagic)) {
++		man, err = decodeBinaryManifestFields162(data, false)
++	} else {
++		err = unmarshalManifest(data, &man)
++	}
++	if err != nil {
++		return time.Time{}, fmt.Errorf("%w: manifest %s is corrupt: %v", errManifestUnavailable, obj.manifestUUID, err)
++	}
++	if sha256.Sum256(data) != obj.manifestSHA256 {
++		return time.Time{}, fmt.Errorf("%w: manifest %s hash mismatch", errManifestUnavailable, obj.manifestUUID)
++	}
++	return man.CreatedAt, nil
+ }
+ 
+ // HeadObject resolves bucket/key and returns its cached namespace entry
+@@ -29549,8 +29571,20 @@
+ 	if page.truncated {
+ 		result.NextContinuationToken = encodeContinuationToken(page.lastConsumedKey)
+ 	}
++	if len(page.contents) > 0 {
++		result.Contents = make([]xmlContent, 0, len(page.contents))
++	}
++	if len(page.commonPrefixes) > 0 {
++		result.CommonPrefixes = make([]xmlCommonPrefix, 0, len(page.commonPrefixes))
++	}
++	var handle packHandles
++	var h *packHandles
++	if len(page.contents) >= 16 {
++		h = &handle
++		defer handle.close()
++	}
+ 	for _, obj := range page.contents {
+-		createdAt, merr := srv.store.manifestCreatedAt(obj.entry)
++		createdAt, merr := srv.store.manifestCreatedAt(obj.entry, h)
+ 		if merr != nil {
+ 			writeS3Error(w, "InternalError", merr.Error(), "/"+bucket)
+ 			return

@@ -1,0 +1,54 @@
+=== RUN   TestMA162TimestampProjection
+--- PASS: TestMA162TimestampProjection (0.00s)
+=== RUN   TestFB09BinaryManifestGolden
+    zeros3_fb09_test.go:146: binary manifest golden is 273 bytes with two 36-byte refs and an independent chunk-list ID
+--- PASS: TestFB09BinaryManifestGolden (0.00s)
+=== RUN   TestFB09MixedManifestsAndBundle
+    zeros3_fb09_test.go:221: mixed JSON and binary manifests survived current reads, a range, exact mark, and verified bundle import
+--- PASS: TestFB09MixedManifestsAndBundle (0.09s)
+=== RUN   TestP1C_LargeManifestStaysAFile
+--- PASS: TestP1C_LargeManifestStaysAFile (0.01s)
+=== RUN   TestP2_DamagedOrMissingManifestBeforeFirstLoad
+=== RUN   TestP2_DamagedOrMissingManifestBeforeFirstLoad/corrupt
+=== RUN   TestP2_DamagedOrMissingManifestBeforeFirstLoad/missing
+--- PASS: TestP2_DamagedOrMissingManifestBeforeFirstLoad (0.02s)
+    --- PASS: TestP2_DamagedOrMissingManifestBeforeFirstLoad/corrupt (0.01s)
+    --- PASS: TestP2_DamagedOrMissingManifestBeforeFirstLoad/missing (0.01s)
+=== RUN   TestP2_CachedManifestSurvivesSegmentSealAndRepack
+--- PASS: TestP2_CachedManifestSurvivesSegmentSealAndRepack (0.05s)
+=== RUN   TestP2_ListingUsesCachedManifestsWithoutFillingTheCache
+--- PASS: TestP2_ListingUsesCachedManifestsWithoutFillingTheCache (0.00s)
+=== RUN   TestManifest_RoundTrip
+--- PASS: TestManifest_RoundTrip (0.00s)
+=== RUN   TestManifest_ByteSHA256MatchesJournalReference
+--- PASS: TestManifest_ByteSHA256MatchesJournalReference (0.00s)
+=== RUN   TestManifest_CorruptOrMissingDetected
+--- PASS: TestManifest_CorruptOrMissingDetected (0.00s)
+=== RUN   TestListObjectsV2_Empty
+--- PASS: TestListObjectsV2_Empty (0.00s)
+=== RUN   TestListObjectsV2_LexicalOrderingAndUnicode
+--- PASS: TestListObjectsV2_LexicalOrderingAndUnicode (0.00s)
+=== RUN   TestListObjectsV2_XMLEscaping
+--- PASS: TestListObjectsV2_XMLEscaping (0.00s)
+=== RUN   TestListObjectsV2_EncodingTypeURL
+--- PASS: TestListObjectsV2_EncodingTypeURL (0.01s)
+=== RUN   TestListObjectsV2_PrefixDelimiterCommonPrefixes
+--- PASS: TestListObjectsV2_PrefixDelimiterCommonPrefixes (0.00s)
+=== RUN   TestListObjectsV2_MaxKeysZero
+--- PASS: TestListObjectsV2_MaxKeysZero (0.00s)
+=== RUN   TestListObjectsV2_MaxKeysOnePagination
+--- PASS: TestListObjectsV2_MaxKeysOnePagination (0.00s)
+=== RUN   TestListObjectsV2_DefaultAndLargeMaxKeysClamped
+--- PASS: TestListObjectsV2_DefaultAndLargeMaxKeysClamped (0.00s)
+=== RUN   TestListObjectsV2_InvalidContinuationToken
+--- PASS: TestListObjectsV2_InvalidContinuationToken (0.00s)
+=== RUN   TestListObjectsV2_PaginationNoDuplicateOrSkipWithDelimiter
+--- PASS: TestListObjectsV2_PaginationNoDuplicateOrSkipWithDelimiter (0.00s)
+=== RUN   TestCopyObject_DestinationGetsNewManifestIdentityAndTimestamp
+=== RUN   TestCopyObject_DestinationGetsNewManifestIdentityAndTimestamp/directive=0
+=== RUN   TestCopyObject_DestinationGetsNewManifestIdentityAndTimestamp/directive=1
+--- PASS: TestCopyObject_DestinationGetsNewManifestIdentityAndTimestamp (0.01s)
+    --- PASS: TestCopyObject_DestinationGetsNewManifestIdentityAndTimestamp/directive=0 (0.00s)
+    --- PASS: TestCopyObject_DestinationGetsNewManifestIdentityAndTimestamp/directive=1 (0.00s)
+PASS
+ok  	zeros3	0.225s

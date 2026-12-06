@@ -1,0 +1,66 @@
+--- zeros3.go
++++ zeros3.go
+@@ -26109,6 +26109,8 @@
+ 	}
+ 
+ 	var lastGroup, last []byte
++	var lastOwned, lastGroupOwned string
++	const useReuse162 = true
+ 	haveGroup, folded := false, 0
+ 	for view.next() {
+ 		ck := view.key
+@@ -26122,7 +26124,7 @@
+ 		if delimiter != "" {
+ 			if idx := bytes.Index(key[len(prefix):], []byte(delimiter)); idx >= 0 {
+ 				cp := key[:len(prefix)+idx+len(delimiter)]
+-				if haveGroup && bytes.Equal(cp, lastGroup) {
++				if haveGroup && ((useReuse162 && string(cp) == lastGroupOwned) || (!useReuse162 && bytes.Equal(cp, lastGroup))) {
+ 					// Another key folding into the group already emitted: it adds no
+ 					// result unit. Past a few, seek over the rest of the group.
+ 					if folded++; folded == 8 {
+@@ -26138,10 +26140,19 @@
+ 					page.truncated = true
+ 					break
+ 				}
+-				page.commonPrefixes = append(page.commonPrefixes, string(cp))
+-				lastGroup = append(lastGroup[:0], cp...)
++				cpOwned := string(cp)
++				page.commonPrefixes = append(page.commonPrefixes, cpOwned)
++				if useReuse162 {
++					lastGroupOwned = cpOwned
++				} else {
++					lastGroup = append(lastGroup[:0], cp...)
++				}
+ 				haveGroup, folded = true, 0
+-				last = append(last[:0], cp...)
++				if useReuse162 {
++					lastOwned = cpOwned
++				} else {
++					last = append(last[:0], cp...)
++				}
+ 				continue
+ 			}
+ 		}
+@@ -26155,12 +26166,20 @@
+ 		}
+ 		k := string(key)
+ 		page.contents = append(page.contents, listedObject{key: k, entry: entry})
+-		last = append(last[:0], key...)
++		if useReuse162 {
++			lastOwned = k
++		} else {
++			last = append(last[:0], key...)
++		}
+ 	}
+ 	if err := s.nsFailed(view.err); err != nil {
+ 		return listObjectsV2Page{}, err
+ 	}
+-	page.lastConsumedKey = string(last)
++	if useReuse162 {
++		page.lastConsumedKey = lastOwned
++	} else {
++		page.lastConsumedKey = string(last)
++	}
+ 	return page, nil
+ }
+ 

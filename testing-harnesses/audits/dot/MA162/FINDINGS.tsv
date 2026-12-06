@@ -1,0 +1,7 @@
+hypothesis	disposition	evidence
+Verify binary chunks without materializing references	selected	Sealed chunked LIST 3668240 to 930320 B and 0.464x for projection alone
+Reuse one handle over wide pages	selected	1000 sealed small objects 0.660x from handle reuse alone; none retained beyond request
+Preallocate exact XML slice sizes	selected	First panel sealed 1000-result XML arm saved 100480 B; little standalone elapsed gain
+Reuse owned cursor and group strings	not selected	First panel only about 96 B and two allocations for large short-key response
+Open handles for every request	not selected	Three-object time mixed and one JSON fixture can allocate more; use 16-object gate
+Change JSON decode or integrity rules	not attempted	Chunked JSON held-out 0.988x and same complete decode

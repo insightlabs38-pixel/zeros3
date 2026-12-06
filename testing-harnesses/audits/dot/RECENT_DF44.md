@@ -48,3 +48,5 @@ The audit branch root is historical. Work in a detached checkout of closed DF44 
 - **MA160** bound journal witness scratch to actual uncovered bytes. Apply MA160/patches/selected.patch after MA159. Cumulative SHA-256: 359bf85514f352f9c7dd0b88ac2e4b682864f59a15f86f7ed4596ada8287dffb.
 
 - **MA161** aggregate exact bucket runs within each validated page. Apply MA161/patches/selected.patch after MA160. Cumulative SHA-256: 086c09c5649e16dca380d9fd71ec85b79707d8f4965c589f8efe3aa063f30bea.
+
+- **MA162** exact timestamp projection, bounded LIST pack handle reuse and XML preallocation. Apply MA162/patches/selected.patch after MA161. Cumulative SHA-256: 50b33eff9e8f3cd2efc050165d8e3273af909b6ea644c125c4ec125b56aa3b2d.
