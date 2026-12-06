@@ -15,7 +15,7 @@ func TestLR96PeriodicExact(t *testing.T) {
 		}
 		d := 1 + r.Intn(prefix+p)
 		if i%2 == 0 {
-			d = min(d, []int{1, 2, 4, 8}[i%4])
+			d = min(d, []int{1, 2, 4, 8}[i/2%4])
 		}
 		n := 1 + r.Intn(273)
 		first, out := make([]byte, prefix), make([]byte, p+n)
