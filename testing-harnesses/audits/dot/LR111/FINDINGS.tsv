@@ -1,0 +1,6 @@
+lane	dense_or_native	experimental	disposition
+offset_only_hybrid_lz4_tar	81.9 ms	99.6 ms at 25 percent gate	reject broad hybrid
+jq_tar_p2_anchors	99.46 ms; 82.13 MB; 124966 B	27.76 ms; 11.02 MB; 125434 B	1-in-8 native followup
+lz4_tar_p2_anchors	67.81 ms; 61.73 MB; 168330 B	24.02 ms; 10.65 MB; 165814 B	1-in-8 native followup
+lz4_tree_p2_anchors	105260 B	112532 B at 1-in-32	more aggressive risk
+fixed_density_table_reuse	dense envelope	exact same encoded bytes	independent candidate
