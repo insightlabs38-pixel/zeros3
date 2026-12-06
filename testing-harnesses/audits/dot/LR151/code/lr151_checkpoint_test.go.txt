@@ -1,0 +1,236 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"hash/crc32"
+	"io"
+	"os"
+	"path/filepath"
+	"slices"
+	"testing"
+	"time"
+)
+
+type lr151CP struct {
+	loc           string
+	cursor        ma232Cursor
+	digest        [32]byte
+	lifetimeBytes uint64
+}
+
+func lr151LoadFlat(b []byte) (ma231Reg, error) {
+	r := ma231Reg{entries: make(map[lr150Key]ma231Loc)}
+	if len(b) < ma231Head || string(b[:8]) != "ZREG231A" {
+		return r, fmt.Errorf("invalid checkpoint header")
+	}
+	n := int(binary.BigEndian.Uint32(b[16:20]))
+	if n > 24576 || len(b) != ma231Head+n*ma231Rec {
+		return r, fmt.Errorf("invalid checkpoint length")
+	}
+	crc := crc32.Update(crc32.Checksum(b[:20], castagnoliTable), castagnoliTable, b[ma231Head:])
+	if crc != binary.BigEndian.Uint32(b[20:24]) {
+		return r, fmt.Errorf("checkpoint CRC differs")
+	}
+	r.version = binary.BigEndian.Uint64(b[8:16])
+	r.entries = make(map[lr150Key]ma231Loc, n)
+	var prior lr150Key
+	for i := range n {
+		q := b[ma231Head+i*ma231Rec:]
+		var k lr150Key
+		copy(k[:], q)
+		v := ma231Loc{segment: binary.BigEndian.Uint32(q[32:36]), off: int(binary.BigEndian.Uint32(q[36:40])), n: int(binary.BigEndian.Uint32(q[40:44]))}
+		if i > 0 && bytes.Compare(prior[:], k[:]) >= 0 || v.n <= 0 || v.n > metaPageLimit || v.off < lr150Header {
+			return r, fmt.Errorf("invalid checkpoint mapping")
+		}
+		r.entries[k] = v
+		prior = k
+	}
+	return r, nil
+}
+
+func lr151Reopen(s ma231Store, cp lr151CP) (ma231Reg, uint64, int, error) {
+	var r ma231Reg
+	data, e := readBoundedFile(cp.loc, ma231Head+24576*ma231Rec)
+	if e != nil {
+		return r, 0, 0, e
+	}
+	if sha256.Sum256(data) != cp.digest {
+		return r, 0, 0, fmt.Errorf("incorrect checkpoint body binding")
+	}
+	r, e = lr151LoadFlat(data)
+	if e != nil || r.version != cp.cursor.gen {
+		return r, 0, 0, fmt.Errorf("incorrect checkpoint generation: %v", e)
+	}
+	current, e := ma232CursorRead(s)
+	if e != nil || current.offset < cp.cursor.offset || current.gen < r.version {
+		return r, 0, 0, fmt.Errorf("incorrect log bound: %v", e)
+	}
+	f, e := os.Open(filepath.Join(s.meta, "delta"))
+	if e != nil {
+		return r, 0, 0, e
+	}
+	defer f.Close()
+	left := current.offset - cp.cursor.offset
+	in := io.NewSectionReader(f, int64(cp.cursor.offset), int64(left))
+	prev := cp.cursor.latest
+	var prefix [4]byte
+	chunks := 0
+	consumed := uint64(0)
+	for consumed < left {
+		if _, e = io.ReadFull(in, prefix[:]); e != nil {
+			return r, consumed, chunks, e
+		}
+		n := int(binary.BigEndian.Uint32(prefix[:]))
+		if n < ma232DeltaHead+4 || n > ma232DeltaHead+4096*ma232DeltaRec+4 || uint64(n)+4 > left-consumed {
+			return r, consumed, chunks, fmt.Errorf("invalid suffix span")
+		}
+		b := make([]byte, n)
+		if _, e = io.ReadFull(in, b); e != nil {
+			return r, consumed, chunks, e
+		}
+		if e = ma232Apply(b, &r, prev); e != nil {
+			return r, consumed, chunks, e
+		}
+		prev = sha256.Sum256(b)
+		consumed += uint64(n) + 4
+		chunks++
+	}
+	if r.version != current.gen || prev != current.latest {
+		return r, consumed, chunks, fmt.Errorf("suffix does not reach current")
+	}
+	return r, uint64(len(data)) + consumed, chunks, nil
+}
+
+func TestLR151BoundedRegistryReplay(t *testing.T) {
+	for _, shape := range []struct {
+		name             string
+		residents, total int
+		churn            bool
+	}{
+		{"append", 0, 187, false}, {"steady-small", 2048, 389, true}, {"steady-large", 8192, 523, true},
+	} {
+		s := ma231Store{meta: t.TempDir()}
+		r := ma231Reg{entries: map[lr150Key]ma231Loc{}}
+		var c ma232Cursor
+		var logData []byte
+		keys := make([]lr150Key, 24576)
+		for i := range keys {
+			keys[i] = sha256.Sum256([]byte(fmt.Sprintf("%s locator %05d", shape.name, i)))
+		}
+		cps := map[int]lr151CP{}
+		intervals := []int{8, 32, 128}
+		loc := func(i, g int) ma231Loc {
+			return ma231Loc{segment: uint32(1 + g), off: 4096 + 4097*(i%44), n: 4096 + i%101}
+		}
+		commit := func(ch []ma232Change) {
+			slices.SortFunc(ch, func(a, b ma232Change) int { return bytes.Compare(a.key[:], b.key[:]) })
+			b := ma232Encode(c, ch)
+			if e := ma232Apply(b, &r, c.latest); e != nil {
+				t.Fatal(shape.name, c.gen, e)
+			}
+			logData = binary.BigEndian.AppendUint32(logData, uint32(len(b)))
+			logData = append(logData, b...)
+			c = ma232Cursor{offset: uint64(len(logData)), gen: c.gen + 1, latest: sha256.Sum256(b)}
+			for _, k := range intervals {
+				if int(c.gen)%k == 0 {
+					d := ma231Encode(r)
+					x := cps[k]
+					x.lifetimeBytes += uint64(len(d))
+					p := filepath.Join(s.meta, fmt.Sprintf("cp-%d-%d", k, c.gen))
+					if e := lr150Sync(p, d); e != nil {
+						t.Fatal(e)
+					}
+					x.loc, x.cursor, x.digest = p, c, sha256.Sum256(d)
+					cps[k] = x
+				}
+			}
+		}
+		for i := 0; i < shape.residents; i += 44 {
+			var v []ma232Change
+			for j := i; j < min(i+44, shape.residents); j++ {
+				v = append(v, ma232Change{key: keys[j], loc: loc(j, -1)})
+			}
+			commit(v)
+		}
+		for i := range shape.total {
+			var v []ma232Change
+			for j := 0; j < 44; j++ {
+				if shape.churn {
+					slot := (i*44 + j) % shape.residents
+					k0, k1 := keys[slot], keys[slot+shape.residents]
+					if _, ok := r.entries[k0]; !ok {
+						k0, k1 = k1, k0
+					}
+					v = append(v, ma232Change{key: k0, forget: true}, ma232Change{key: k1, loc: loc(slot, i)})
+				} else {
+					slot := i*44 + j
+					v = append(v, ma232Change{key: keys[slot], loc: loc(slot, i)})
+				}
+			}
+			commit(v)
+		}
+		if e := lr150Sync(filepath.Join(s.meta, "delta"), logData); e != nil {
+			t.Fatal(e)
+		}
+		if e := lr150Sync(filepath.Join(s.meta, "tail"), ma232Pointer(c)); e != nil {
+			t.Fatal(e)
+		}
+		flat := ma231Encode(r)
+		if e := lr150Sync(filepath.Join(s.meta, "current"), flat); e != nil {
+			t.Fatal(e)
+		}
+		for rep := range 7 {
+			for arm := range 6 {
+				mode := (rep + arm) % 6
+				var got ma231Reg
+				var e error
+				var n uint64
+				var chunks int
+				begin := time.Now()
+				switch mode {
+				case 0, 5:
+					got, e = ma231Open(s)
+					n = uint64(len(flat))
+				case 1:
+					got, _, e = ma232Reopen(s)
+					n = c.offset
+					chunks = int(c.gen)
+				default:
+					got, n, chunks, e = lr151Reopen(s, cps[intervals[mode-2]])
+				}
+				elapsed := time.Since(begin)
+				if e != nil || len(got.entries) != len(r.entries) || got.version != r.version {
+					t.Fatal(shape.name, mode, len(got.entries), e)
+				}
+				for k, v := range r.entries {
+					if got.entries[k] != v {
+						t.Fatal(shape.name, mode, k)
+					}
+				}
+				extra := uint64(0)
+				if mode >= 2 && mode <= 4 {
+					extra = cps[intervals[mode-2]].lifetimeBytes
+				}
+				fmt.Printf("LR151 shape=%s rep=%d mode=%d keys=%d records=%d read=%d extra_write=%d ns=%d\n", shape.name, rep, mode, len(got.entries), chunks, n, extra, elapsed.Nanoseconds())
+			}
+		}
+		bad := cps[32]
+		bad.digest[0] ^= 1
+		if _, _, _, e := lr151Reopen(s, bad); e == nil {
+			t.Fatal("unbound checkpoint accepted")
+		}
+		bad = cps[32]
+		bad.cursor.latest[0] ^= 1
+		if _, _, _, e := lr151Reopen(s, bad); e == nil {
+			t.Fatal("invalid chain checkpoint accepted")
+		}
+		bad = cps[32]
+		bad.cursor.offset++
+		if _, _, _, e := lr151Reopen(s, bad); e == nil {
+			t.Fatal("misplaced checkpoint accepted")
+		}
+	}
+}
