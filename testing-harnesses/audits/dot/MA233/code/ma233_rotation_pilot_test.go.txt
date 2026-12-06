@@ -1,0 +1,296 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"errors"
+	"fmt"
+	"hash/crc32"
+	"io"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"slices"
+	"testing"
+)
+
+const ma233AuthoritySize = 140
+
+type ma233Authority struct {
+	epoch, baseGen   uint64
+	baseDigest, seed [32]byte
+	tail             ma232Cursor
+}
+
+func ma233Path(dir, kind string, epoch uint64) string {
+	return filepath.Join(dir, fmt.Sprintf("%s-%016x", kind, epoch))
+}
+func ma233Encode(c ma233Authority) []byte {
+	b := make([]byte, ma233AuthoritySize)
+	copy(b, "ZACT233A")
+	binary.BigEndian.PutUint64(b[8:16], c.epoch)
+	binary.BigEndian.PutUint64(b[16:24], c.baseGen)
+	copy(b[24:56], c.baseDigest[:])
+	copy(b[56:88], c.seed[:])
+	binary.BigEndian.PutUint64(b[88:96], c.tail.offset)
+	binary.BigEndian.PutUint64(b[96:104], c.tail.gen)
+	copy(b[104:136], c.tail.latest[:])
+	binary.BigEndian.PutUint32(b[136:], crc32.Checksum(b[:136], castagnoliTable))
+	return b
+}
+func ma233Load(dir string) (ma233Authority, error) {
+	var c ma233Authority
+	b, e := readBoundedFile(filepath.Join(dir, "active"), ma233AuthoritySize)
+	if e != nil {
+		return c, e
+	}
+	if len(b) != ma233AuthoritySize || string(b[:8]) != "ZACT233A" || crc32.Checksum(b[:136], castagnoliTable) != binary.BigEndian.Uint32(b[136:]) {
+		return c, fmt.Errorf("bad authority")
+	}
+	c.epoch = binary.BigEndian.Uint64(b[8:16])
+	c.baseGen = binary.BigEndian.Uint64(b[16:24])
+	copy(c.baseDigest[:], b[24:56])
+	copy(c.seed[:], b[56:88])
+	c.tail.offset = binary.BigEndian.Uint64(b[88:96])
+	c.tail.gen = binary.BigEndian.Uint64(b[96:104])
+	copy(c.tail.latest[:], b[104:136])
+	if c.tail.gen < c.baseGen || c.tail.offset > 64<<20 {
+		return c, fmt.Errorf("bad authority bounds")
+	}
+	return c, nil
+}
+func ma233Read(dir string) (ma231Reg, ma233Authority, error) {
+	var r ma231Reg
+	c, e := ma233Load(dir)
+	if e != nil {
+		return r, c, e
+	}
+	base, e := readBoundedFile(ma233Path(dir, "base", c.epoch), ma231Head+24576*ma231Rec)
+	if e != nil || sha256.Sum256(base) != c.baseDigest {
+		return r, c, fmt.Errorf("required immutable base mismatch: %v", e)
+	}
+	r, e = lr151LoadFlat(base)
+	if e != nil || r.version != c.baseGen {
+		return r, c, fmt.Errorf("checkpoint generation mismatch")
+	}
+	f, e := os.Open(ma233Path(dir, "log", c.epoch))
+	if e != nil {
+		return r, c, e
+	}
+	defer f.Close()
+	in := io.LimitReader(f, int64(c.tail.offset))
+	prev := c.seed
+	used := uint64(0)
+	var head [4]byte
+	for used < c.tail.offset {
+		if _, e = io.ReadFull(in, head[:]); e != nil {
+			return r, c, e
+		}
+		n := int(binary.BigEndian.Uint32(head[:]))
+		if n < ma232DeltaHead+4 || n > ma232DeltaHead+4096*ma232DeltaRec+4 || uint64(n)+4 > c.tail.offset-used {
+			return r, c, fmt.Errorf("bad delta extent")
+		}
+		raw := make([]byte, n)
+		if _, e = io.ReadFull(in, raw); e != nil {
+			return r, c, e
+		}
+		if e = ma232Apply(raw, &r, prev); e != nil {
+			return r, c, e
+		}
+		prev = sha256.Sum256(raw)
+		used += uint64(n) + 4
+	}
+	if r.version != c.tail.gen || prev != c.tail.latest {
+		return r, c, fmt.Errorf("tail proof mismatch")
+	}
+	return r, c, nil
+}
+func ma233Install(dir string, c ma233Authority, stop func(string)) error {
+	stage := filepath.Join(dir, "staged")
+	if e := os.Remove(stage); e != nil && !os.IsNotExist(e) {
+		return e
+	}
+	if e := lr150Sync(stage, ma233Encode(c)); e != nil {
+		return e
+	}
+	stop("pointer-staged")
+	if e := os.Rename(stage, filepath.Join(dir, "active")); e != nil {
+		return e
+	}
+	stop("pointer-renamed")
+	if e := syncDir(dir); e != nil {
+		return e
+	}
+	stop("pointer-synced")
+	return nil
+}
+func ma233Init(dir string) error {
+	b := ma231Encode(ma231Reg{entries: make(map[lr150Key]ma231Loc)})
+	if e := lr150Sync(ma233Path(dir, "base", 0), b); e != nil {
+		return e
+	}
+	if e := lr150Sync(ma233Path(dir, "log", 0), nil); e != nil {
+		return e
+	}
+	if e := syncDir(dir); e != nil {
+		return e
+	}
+	return ma233Install(dir, ma233Authority{baseDigest: sha256.Sum256(b)}, func(string) {})
+}
+func ma233Append(dir string, ch []ma232Change) error {
+	r, c, e := ma233Read(dir)
+	if e != nil {
+		return e
+	}
+	slices.SortFunc(ch, func(x, y ma232Change) int { return bytes.Compare(x.key[:], y.key[:]) })
+	raw := ma232Encode(c.tail, ch)
+	if e = ma232Apply(raw, &r, c.tail.latest); e != nil {
+		return e
+	}
+	f, e := os.OpenFile(ma233Path(dir, "log", c.epoch), os.O_RDWR, 0600)
+	if e != nil {
+		return e
+	}
+	defer f.Close()
+	stat, e := f.Stat()
+	if e != nil {
+		return e
+	}
+	if stat.Size() < int64(c.tail.offset) {
+		return fmt.Errorf("short committed log")
+	}
+	if stat.Size() > int64(c.tail.offset) {
+		if e = f.Truncate(int64(c.tail.offset)); e != nil {
+			return e
+		}
+	}
+	framed := binary.BigEndian.AppendUint32(nil, uint32(len(raw)))
+	framed = append(framed, raw...)
+	if _, e = f.WriteAt(framed, int64(c.tail.offset)); e != nil {
+		return e
+	}
+	if e = f.Sync(); e != nil {
+		return e
+	}
+	c.tail = ma232Cursor{c.tail.offset + uint64(len(framed)), r.version, sha256.Sum256(raw)}
+	return ma233Install(dir, c, func(string) {})
+}
+func ma233Rotate(dir string, stop func(string)) error {
+	r, old, e := ma233Read(dir)
+	if e != nil {
+		return e
+	}
+	next := old.epoch + 1
+	b := ma231Encode(r)
+	if e = lr150Sync(ma233Path(dir, "base", next), b); e != nil {
+		return e
+	}
+	stop("checkpoint-written")
+	if e = lr150Sync(ma233Path(dir, "log", next), nil); e != nil {
+		return e
+	}
+	if e = syncDir(dir); e != nil {
+		return e
+	}
+	stop("new-log-synced")
+	c := ma233Authority{epoch: next, baseGen: r.version, baseDigest: sha256.Sum256(b), seed: old.tail.latest, tail: ma232Cursor{0, r.version, old.tail.latest}}
+	if e = ma233Install(dir, c, stop); e != nil {
+		return e
+	}
+	if e = os.Remove(ma233Path(dir, "log", old.epoch)); e != nil {
+		return e
+	}
+	stop("old-log-removed")
+	if e = os.Remove(ma233Path(dir, "base", old.epoch)); e != nil {
+		return e
+	}
+	return syncDir(dir)
+}
+func TestMA233RotationChild(t *testing.T) {
+	dir := os.Getenv("MA233_CHILD_DIR")
+	if dir == "" {
+		t.Skip("child only")
+	}
+	stop := os.Getenv("MA233_CHILD_STOP")
+	if e := ma233Rotate(dir, func(at string) {
+		if stop == at {
+			os.Exit(73)
+		}
+	}); e != nil {
+		t.Fatal(e)
+	}
+}
+func TestMA233BoundedPrefixRotation(t *testing.T) {
+	exe, e := os.Executable()
+	if e != nil {
+		t.Fatal(e)
+	}
+	for _, stop := range []string{"checkpoint-written", "new-log-synced", "pointer-staged", "pointer-renamed", "pointer-synced", "old-log-removed", "completed"} {
+		dir := t.TempDir()
+		if e = ma233Init(dir); e != nil {
+			t.Fatal(e)
+		}
+		values := map[lr150Key]ma231Loc{}
+		var dismissed lr150Key
+		for i := range 9 {
+			var ch []ma232Change
+			for j := range 31 {
+				k := sha256.Sum256([]byte(fmt.Sprintf("ma233 locator %d/%d", i, j)))
+				v := ma231Loc{segment: uint32(i + 10), off: 4096 + j*4545, n: 4096 + j}
+				ch = append(ch, ma232Change{key: k, loc: v})
+				values[k] = v
+				if i == 0 && j == 0 {
+					dismissed = k
+				}
+			}
+			if e = ma233Append(dir, ch); e != nil {
+				t.Fatal(e)
+			}
+		}
+		cmd := exec.Command(exe, "-test.run", "^TestMA233RotationChild$")
+		cmd.Env = append(os.Environ(), "MA233_CHILD_DIR="+dir, "MA233_CHILD_STOP="+stop)
+		out, e := cmd.CombinedOutput()
+		var ee *exec.ExitError
+		if stop != "completed" && (!errors.As(e, &ee) || ee.ExitCode() != 73) || stop == "completed" && e != nil {
+			t.Fatalf("stop=%s: %v %s", stop, e, out)
+		}
+		got, c, e := ma233Read(dir)
+		wantEpoch := uint64(1)
+		if stop == "checkpoint-written" || stop == "new-log-synced" || stop == "pointer-staged" {
+			wantEpoch = 0
+		}
+		if e != nil || c.epoch != wantEpoch || len(got.entries) != len(values) {
+			t.Fatal(stop, c.epoch, wantEpoch, e)
+		}
+		check := func(g ma231Reg) {
+			for k, v := range values {
+				if g.entries[k] != v {
+					t.Fatal(stop, k)
+				}
+			}
+		}
+		check(got)
+		if e = ma233Append(dir, []ma232Change{{key: dismissed, forget: true}}); e != nil {
+			t.Fatal(e)
+		}
+		newLoc := ma231Loc{segment: 99, off: 4096, n: 4119}
+		values[dismissed] = newLoc
+		if e = ma233Append(dir, []ma232Change{{key: dismissed, loc: newLoc}}); e != nil {
+			t.Fatal(e)
+		}
+		got, c, e = ma233Read(dir)
+		if e != nil || c.tail.gen != 11 {
+			t.Fatal(stop, c.tail.gen, e)
+		}
+		check(got)
+		// This lab closes the old descriptor generation before deletion.
+		// A production caller also needs the MA231 offline reader lock.
+		if c.epoch == 1 && stop == "completed" {
+			if _, e = os.Stat(ma233Path(dir, "log", 0)); !os.IsNotExist(e) {
+				t.Fatal("old committed prefix still allocated", e)
+			}
+		}
+		fmt.Printf("MA233 stop=%s epoch=%d checkpoint_gen=%d active_gen=%d log_bytes=%d map=%d\n", stop, c.epoch, c.baseGen, c.tail.gen, c.tail.offset, len(got.entries))
+	}
+}

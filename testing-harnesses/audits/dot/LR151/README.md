@@ -29,7 +29,7 @@ appear faster than flat reopen. Median timings are not service SLAs.
 The burst-small history shows the real tradeoff: a bound can reduce
 worst replay while almost doubling checkpoint bytes. Compare latency
 budget and metadata write cost; do not tune from the last sample.
-Keyed digest, first record and final pointer checks remain exact.
+Checkpoint digest, first record and final pointer checks remain exact.
 
 Next MA233: install a fresh immutable base and new log together,
 reopen after interruptions, and make old-prefix retirement a separate
