@@ -1,0 +1,7 @@
+# LR78 active: prove a DEFLATE tree unnecessary before building it
+
+Use closed DF44 and MA126 selected source a277087c0358fc3839d0298ec1e34f891bd32f59d5bf18cf8a970acb0802f190. Only publish the separate audit artifacts under audit/dot. Start with RFC 1951 and recent work on analytical codec sizing, fixed dispatch overhead, and block metadata. The ZeroS3 question is stronger than estimating: can parsing stay unchanged while a conservative bit bound makes the exact dynamic tree unneeded?
+
+A dynamic block starts with at least 29 structural bits. Bound its literal/length and distance cost by a prefix-tree depth argument, plus mandatory extra bits and minimum code-length stream work. If that lower bound is at least the exact fixed count, stock takes fixed (including ties). Separately, for Huffman alphabets using 2, 3, or 4 symbols, derive the exact lengths under the existing stable frequency/symbol tie-break without building the generic two-queue tree. Keep the generic length-limited path for other shapes and inadequate limits.
+
+Verify byte strings, exact price, rejected budgets, dictionary contexts and ties against the frozen stock; test exhaustive low-alphabet arrangements; trace skipped trees and method cost on synthetic, Go, SQLite and independent Parquet data. Run warm independent throughput groups. Do not select a gate from hit rate alone or extrapolate a faster control to full maintenance.
