@@ -33,7 +33,16 @@ def stock(a, size, gap, cap):
             z[-1]=(z[-1][0],max(z[-1][1],h))
         else:
             z.append((l,h))
-    return split(norm(z,size),cap)
+    # Cold cache: the first group owns any rounded overlap. Separate
+    # submissions that merely touch do not share the same range GET.
+    groups=[]
+    end=0
+    for l,h in z:
+        for a,b in norm([(l,h)],size):
+            a=max(a,end)
+            if a<b:groups.append((a,b))
+            end=max(end,b)
+    return split(groups,cap)
 
 def score(a, penalty, concurrency):
     cs = [penalty+r-l for l,r in a]
