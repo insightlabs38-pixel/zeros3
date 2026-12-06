@@ -1,0 +1,4 @@
+# MA132 active: disk page cache workspace
+Preferred source through MA131 SHA-256 20139671f81d99bf69179f3dadf2b871f674111436aab7787b9b7aea086e6d83 on closed DF44 f59a37a6a703ecfe893fb522540d822336de658b. The disk page cache is disposable, but accepted pages must retain the existing cache identity and record checksum behavior; application digests stay unchanged.
+
+Compare four mechanisms: reusing ordinary write scratch while keeping one WriteAt; building the exact cache-name preimage without generic formatting; separating returned payload and trailer reads to test the allocation-vs-I/O trade; and composing the first two. Use real scratch cache files with full and partial pages, fixed file-layout checks through reopen, name-byte parity, paired hot/cold/miss probes, concurrency/race and existing native persistent-cache tests. No file format or actual remote-store mutation is authorized.
