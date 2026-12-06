@@ -1,0 +1,13 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -18346,7 +18346,9 @@
+ // validate, describing it in Damage. err is only for I/O failures. Reads never
+ // allocate more than the range holds.
+ func scanJournalRange(f io.ReaderAt, start, end int64, previous uint64, keep bool, apply func(journalRecord) error) (sc journalScan, applyErr, err error) {
+-	r := bufio.NewReaderSize(io.NewSectionReader(f, start, end-start), journalReadBuffer)
++	remaining := end - start
++	buffer := int(min(int64(journalReadBuffer), max(int64(journalHeaderSize), remaining)))
++	r := bufio.NewReaderSize(io.NewSectionReader(f, start, remaining), buffer)
+ 	offset, lastSeq := start, previous
+ 	sc.Size = end
+ 	var hdr [journalHeaderSize]byte

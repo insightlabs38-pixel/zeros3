@@ -1,0 +1,93 @@
+package main
+
+import (
+	"bytes"
+	"encoding/binary"
+	"fmt"
+	"os"
+	"runtime"
+	"strconv"
+	"testing"
+	"time"
+)
+
+func ma208Body(i int) []byte {
+	b := make([]byte, 128)
+	binary.LittleEndian.PutUint64(b, uint64(i))
+	for j := 8; j < len(b); j++ {
+		b[j] = byte(j*27 ^ i + j/13)
+	}
+	return b
+}
+func TestMA208LegacyOpen(t *testing.T) {
+	root := os.Getenv("MA208_STORE")
+	if root == "" {
+		t.Skip("set ext4 store")
+	}
+	n, _ := strconv.Atoi(os.Getenv("MA208_N"))
+	tail, _ := strconv.Atoi(os.Getenv("MA208_TAIL"))
+	if n < 1 || tail < 0 {
+		t.Fatal("invalid case")
+	}
+	t.Setenv("ZEROS3_JOURNAL_FORMAT", "")
+	t.Setenv("ZEROS3_NAMESPACE_CHECKPOINT", "on")
+	if os.Getenv("MA208_BUILD") == "1" {
+		s, e := OpenStore(root)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if e = s.CreateBucket("bench"); e != nil {
+			t.Fatal(e)
+		}
+		for i := 0; i < n+tail; i++ {
+			if i == n {
+				if e = s.nsConsolidate(true); e != nil {
+					t.Fatal(e)
+				}
+			}
+			if _, e = s.PutObject("bench", fmt.Sprintf("row-%05d", i), ma208Body(i), "", nil); e != nil {
+				t.Fatal(e)
+			}
+		}
+		if e = s.Close(); e != nil {
+			t.Fatal(e)
+		}
+		return
+	}
+	for rep := range 12 {
+		runtime.GC()
+		var a, b runtime.MemStats
+		runtime.ReadMemStats(&a)
+		now := time.Now()
+		s, e := OpenStoreShared(root)
+		dt := time.Since(now)
+		runtime.ReadMemStats(&b)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if s.journal.group != nil || s.JournalTail() != nil || (s.ns.gen != nil) != (tail > 0) {
+			t.Fatal("wrong clean legacy fixture")
+		}
+		remaining := s.journal.writeOffset
+		if tail > 0 {
+			if s.ns.gen.meta.Sequence != uint64(n+1) {
+				t.Fatal("wrong checkpoint cut")
+			}
+			remaining -= s.ns.gen.meta.Offset
+		}
+		for k := range 57 {
+			i := (k*97 + 7) % (n + tail)
+			if tail > 0 && k < 12 {
+				i = n + k*(tail-1)/11
+			}
+			_, got, e := s.GetObject("bench", fmt.Sprintf("row-%05d", i))
+			if e != nil || !bytes.Equal(got, ma208Body(i)) {
+				t.Fatalf("row=%d err=%v", i, e)
+			}
+		}
+		if e = s.Close(); e != nil {
+			t.Fatal(e)
+		}
+		fmt.Printf("MA208N mode=%s n=%d tail=%d remaining=%d rep=%d ns=%d heap=%d alloc=%d\n", os.Getenv("MA208_MODE"), n, tail, remaining, rep, dt.Nanoseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs)
+	}
+}

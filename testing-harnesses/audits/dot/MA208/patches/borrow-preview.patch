@@ -1,0 +1,55 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -18346,7 +18346,9 @@
+ // validate, describing it in Damage. err is only for I/O failures. Reads never
+ // allocate more than the range holds.
+ func scanJournalRange(f io.ReaderAt, start, end int64, previous uint64, keep bool, apply func(journalRecord) error) (sc journalScan, applyErr, err error) {
+-	r := bufio.NewReaderSize(io.NewSectionReader(f, start, end-start), journalReadBuffer)
++	remaining := end - start
++	buffer := int(min(int64(journalReadBuffer), max(int64(journalHeaderSize), remaining)))
++	r := bufio.NewReaderSize(io.NewSectionReader(f, start, remaining), buffer)
+ 	offset, lastSeq := start, previous
+ 	sc.Size = end
+ 	var hdr [journalHeaderSize]byte
+@@ -18395,7 +18397,17 @@
+ 			return stop(journalCauseShortFrame, true, fmt.Sprintf("journal: incomplete frame at offset %d: declared length %d needs %d bytes, %d present", offset, plen, frameEnd-offset, end-offset))
+ 		}
+ 		var rest []byte
+-		if keep {
++		borrow := !keep && int(plen)+4 <= r.Size()
++		if borrow {
++			var rerr error
++			rest, rerr = r.Peek(int(plen) + 4)
++			if rerr != nil {
++				if rerr == io.EOF && len(rest) != 0 {
++					rerr = io.ErrUnexpectedEOF
++				}
++				return sc, nil, fmt.Errorf("journal: read failed at offset %d: %w", offset+journalHeaderSize, rerr)
++			}
++		} else if keep {
+ 			rest = make([]byte, int(plen)+4)
+ 		} else {
+ 			if cap(scratch) < int(plen)+4 {
+@@ -18403,8 +18415,10 @@
+ 			}
+ 			rest = scratch[:int(plen)+4]
+ 		}
+-		if _, rerr := io.ReadFull(r, rest); rerr != nil {
+-			return sc, nil, fmt.Errorf("journal: read failed at offset %d: %w", offset+journalHeaderSize, rerr)
++		if !borrow {
++			if _, rerr := io.ReadFull(r, rest); rerr != nil {
++				return sc, nil, fmt.Errorf("journal: read failed at offset %d: %w", offset+journalHeaderSize, rerr)
++			}
+ 		}
+ 		payload := rest[:plen]
+ 		crc := crc32.Update(crc32.Checksum(hdr[:], castagnoliTable), castagnoliTable, payload)
+@@ -18417,6 +18431,9 @@
+ 		if apply != nil && applyErr == nil {
+ 			applyErr = apply(journalRecord{seq: seq, recType: recType, payload: payload})
+ 		}
++		if borrow {
++			r.Discard(len(rest))
++		}
+ 		n++
+ 		lastSeq = seq
+ 		sc.LastStart = offset
