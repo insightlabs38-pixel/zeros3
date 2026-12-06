@@ -1,0 +1,30 @@
+=== RUN   TestMA154EncodedParity
+PARITY154	73	6	8
+--- PASS: TestMA154EncodedParity (6.64s)
+=== RUN   TestMA154RetainedAfterReject
+LIVE154	tiny	base	8	8	12845824
+LIVE154	tiny	limits	8	0	176424
+LIVE154	tiny	single	8	0	176424
+LIVE154	tiny	proof	8	8	12977560
+LIVE154	tiny	lazy	8	0	176440
+LIVE154	tiny	all	8	0	176424
+LIVE154	tiny	front	8	0	176424
+LIVE154	tiny	front-proof	8	0	176424
+LIVE154	one	base	8	8	21999048
+LIVE154	one	limits	8	8	21999096
+LIVE154	one	single	8	0	8608232
+LIVE154	one	proof	8	8	21999096
+LIVE154	one	lazy	8	0	9198056
+LIVE154	one	all	8	0	8608216
+LIVE154	one	front	8	0	8608232
+LIVE154	one	front-proof	8	0	8608232
+LIVE154	multi	base	8	8	25472392
+LIVE154	multi	limits	8	8	25472424
+LIVE154	multi	single	8	8	25472392
+LIVE154	multi	proof	8	8	25472392
+LIVE154	multi	lazy	8	0	12671368
+LIVE154	multi	all	8	0	12671400
+LIVE154	multi	front	8	0	10508712
+LIVE154	multi	front-proof	8	0	10508680
+--- PASS: TestMA154RetainedAfterReject (0.16s)
+PASS

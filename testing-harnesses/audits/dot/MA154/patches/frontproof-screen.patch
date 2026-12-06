@@ -1,0 +1,75 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -13406,6 +13406,27 @@
+ 	if len(data) == 0 || n > 0xffff {
+ 		return nil, false
+ 	}
++	limit := len(data) - max(1, len(data)/16)
++	tbl := packBlockHeader + n*packBlockEntry
++	if tbl >= limit {
++		return nil, false
++	}
++	// Before the first admitted block every earlier byte can only
++	// be stored raw. An all-refused or already over-limit prefix
++	// needs neither a matcher, a native buffer nor block hashes.
++	first := 0
++	for ; first < n; first++ {
++		hi := min(len(data), (first+1)*bs)
++		if lzrcWorthTrying(data[first*bs : hi]) {
++			break
++		}
++		if hi > limit-tbl {
++			return nil, false
++		}
++	}
++	if first == n {
++		return nil, false
++	}
+ 	if c.lz == nil {
+ 		c.lz = newLZRCEncoder()
+ 	}
+@@ -13420,11 +13441,6 @@
+ 		c.lz.setDict(nil, nil)
+ 		c.lzFor, c.lzSet = nil, true
+ 	}
+-	limit := len(data) - max(1, len(data)/16)
+-	tbl := packBlockHeader + n*packBlockEntry
+-	if tbl >= limit {
+-		return nil, false
+-	}
+ 	out := slices.Grow(c.bbuf[:0], tbl+len(data))[:tbl]
+ 	out[0], out[1] = c.blockLog, packCoderLZRC
+ 	binary.LittleEndian.PutUint16(out[2:4], uint16(n))
+@@ -13434,23 +13450,27 @@
+ 		start := len(out)
+ 		var l uint32
+ 		ok := false
+-		if lzrcWorthTrying(blk) {
++		if i == first || i > first && lzrcWorthTrying(blk) {
+ 			out, ok = c.lz.encodeBlock(out, blk, len(blk)-1)
+ 		}
+ 		if ok {
+ 			l = uint32(len(out) - start)
+ 		} else {
++			if len(blk) > limit-start {
++				c.bbuf = out[:start]
++				return nil, false
++			}
+ 			out = append(out[:start], blk...)
+ 			l = uint32(len(blk)) | packBlockRaw
+ 		}
+-		e := out[packBlockHeader+i*packBlockEntry:]
+-		binary.LittleEndian.PutUint32(e, l)
+-		sum := sha256.Sum256(blk)
+-		copy(e[4:36], sum[:])
+ 		if len(out) > limit {
+ 			c.bbuf = out
+ 			return nil, false
+ 		}
++		e := out[packBlockHeader+i*packBlockEntry:]
++		binary.LittleEndian.PutUint32(e, l)
++		sum := sha256.Sum256(blk)
++		copy(e[4:36], sum[:])
+ 	}
+ 	c.bbuf = out
+ 	return out, true
