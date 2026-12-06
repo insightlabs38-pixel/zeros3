@@ -1,0 +1,97 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -3762,8 +3762,11 @@
+ 
+ // verifyPackExactIndex may borrow the writer's immutable encoded index.
+ // It still compares every byte read back, in a fixed-size scratch window.
+-func verifyPackExactIndex(path string, entries []packEntry, bodySHA [32]byte, index []byte) (packInfo, error) {
+-	info, got, err := statPackFile(path)
++func checkOpenedRawPackLedgerSlow(path string, f *packFile, entries []packEntry, bodySHA [32]byte) (packInfo, error) {
++	var info packInfo
++	var got []packEntry
++	var err error
++	info, got, err = statOpenedPack(path, f)
+ 	if err != nil {
+ 		return info, err
+ 	}
+@@ -3775,11 +3778,79 @@
+ 			return info, errors.New("pack: staged index disagrees with the records written")
+ 		}
+ 	}
++	return info, nil
++}
++
++var errRawPackLedgerFallback = errors.New("pack: compare unexpected raw ledger with the general validator")
++
++// checkOpenedRawPackLedger validates the same index through the same descriptor.
++// No row is borrowed from the writer until it compared equal.
++func checkOpenedRawPackLedger(path string, f *packFile, entries []packEntry, expected [32]byte) (packInfo, error) {
++	if len(entries) > 1<<19 {
++		return checkOpenedRawPackLedgerSlow(path, f, entries, expected)
++	}
++	st, e := f.Stat()
++	if e != nil {
++		return packInfo{}, e
++	}
++	info := packInfo{path: path, size: st.Size()}
++	var countMatches bool
++	var slots []uint32
++	body, e := scanPackLayout(f, st.Size(), nil, func(n uint64) {
++		countMatches = n == uint64(len(entries))
++		if !countMatches {
++			return
++		}
++		info.records = int(n)
++		slots = make([]uint32, 1<<bits.Len(uint(2*n)))
++	}, func(i uint64, e *packEntry) error {
++		if !countMatches || i >= uint64(len(entries)) || *e != entries[i] || e.codec != packCodecRaw {
++			return errRawPackLedgerFallback
++		}
++		mask := uint64(len(slots) - 1)
++		key := binary.BigEndian.Uint64(e.sha[:8])
++		k := ((key * 0x9e3779b97f4a7c15) >> 1) & mask
++		// Every occupied slot points to an earlier writer row already
++		// matched against disk. Limit the work of unusual prefix clusters;
++		// the general validator is the exact fallback, not an acceptance rule.
++		for probes := 0; ; probes, k = probes+1, (k+1)&mask {
++			if probes == 16 {
++				return errRawPackLedgerFallback
++			}
++			if slots[k] == 0 {
++				slots[k] = uint32(i) + 1
++				break
++			}
++			if entries[slots[k]-1].sha == e.sha {
++				return fmt.Errorf("pack: index entry %d repeats chunk %x", i, e.sha)
++			}
++		}
++		info.count(e)
++		return nil
++	})
++	if e == errRawPackLedgerFallback {
++		return checkOpenedRawPackLedgerSlow(path, f, entries, expected)
++	}
++	if e != nil {
++		return packInfo{}, e
++	}
++	info.id = hex.EncodeToString(body[:])
++	if body != expected || !countMatches {
++		return info, errors.New("pack: staged index disagrees with the records written")
++	}
++	return info, nil
++}
++
++func verifyPackExactIndex(path string, entries []packEntry, bodySHA [32]byte, index []byte) (packInfo, error) {
+ 	f, err := openPackScan(path)
+ 	if err != nil {
+-		return info, err
++		return packInfo{}, err
+ 	}
+ 	defer f.Close()
++	info, err := checkOpenedRawPackLedger(path, f, entries, bodySHA)
++	if err != nil {
++		return info, err
++	}
+ 
+ 	// Fixed regions.
+ 	indexOff := uint64(packHeaderSize)

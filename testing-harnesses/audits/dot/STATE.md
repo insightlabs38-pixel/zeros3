@@ -1,2 +1,2 @@
 # Audit checkpoint
-MA192 complete: bounded exact pack metadata read-back selected after recovering and qualifying the exact frozen base. MA193 next compares one opened descriptor and streaming canonical ledger validation without another full row array.
+MA193 active: stream canonical ledger validation and compare to the writer's exact entries on one handle. Production preview and four measured ablations are durable; native qualification is still running. MA192 remains the selected engine tip.
