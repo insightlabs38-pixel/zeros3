@@ -1,0 +1,12 @@
+=== RUN   TestMA99Adapters
+    sst99_test.go:154: sst rocksdb_lz4_small.sst form=0 blocks=74 members=75 metadata=1193 wire=6055e886f266336aabc23e11b1a66be567841ea3493f61c93b350ba751312f56 reads=41 stat=82 exact=21d81faa772c5f5f76464f3b035c6f4e3c4aa52c7af6dcd2145bc14de03e83ae
+    sst99_test.go:154: sst rocksdb_lz4_small.sst form=1 blocks=74 members=17 metadata=1740 wire=f8d08e9808b25a5275990215df4db679f0d416502e554e285885f462f415ec68 reads=13 stat=26 exact=ff9651bed2a5287e1ac157881eee6c8701e7f3e857cae357d59835442345efaa
+    sst99_test.go:154: sst rocksdb_lz4_small.sst form=2 blocks=74 members=17 metadata=1136 wire=1b6ca6db11057c1a6bfb58304f8a4a5674da1d64bc8e6bc808b2603f2052c32e reads=13 stat=26 exact=6723801671e915ecd7c17ae36cc073c57af06000ce4ba91059274fb6c61a81cd
+    sst99_test.go:154: sst rocksdb_lz4hc_small.sst form=0 blocks=75 members=76 metadata=1209 wire=1ad640b750f90157277e1c328cde80040b21dff5e371fa35d059e217411026c3 reads=42 stat=84 exact=e9351b261c33324c446fadcad8f98f2a3d2b1150b1b99d9db533da8ffa71467b
+    sst99_test.go:154: sst rocksdb_lz4hc_small.sst form=1 blocks=75 members=17 metadata=1755 wire=d184fdefc020d047e0e8d5e100874bbb1d5c2a9f76342ffbf64605cd28990e9f reads=15 stat=30 exact=6123d746ae96148c07a9d4281674d167e1a434a20d4c5415cf9bf574c9275f95
+    sst99_test.go:154: sst rocksdb_lz4hc_small.sst form=2 blocks=75 members=17 metadata=1151 wire=933c98c7e15ed06ae482a89aa21b9af18b23c454b64532ff6b02c56800347143 reads=15 stat=30 exact=f209dcdaca61c65f277aa71195b086cae9edfa33bc76212dfd20ea06662503ba
+    sst99_test.go:154: sst rocksdb-zstd.sst form=0 blocks=3 members=4 metadata=1684 wire=952c0fade081c3fc94e58cc6e76dd3ccc36d36ff2f20dd2070f71f5939349916 reads=20 stat=40 exact=9cec1c1f13e462c9dd74f4192416d7a8b2a6ef702851d53f46bfd5ca3c784dd1
+    sst99_test.go:154: sst rocksdb-zstd.sst form=1 blocks=3 members=6 metadata=1722 wire=f1e666dd46ef75caad0d3a55629090c5ce17d50634d7e7813b8c8cf8b83ebbd7 reads=30 stat=60 exact=a269d902f4fa1acadecb5d1fa980e0be5218eabfaf6929f1c38530f33aed9614
+    sst99_test.go:154: sst rocksdb-zstd.sst form=2 blocks=3 members=6 metadata=1687 wire=5cbc409734e4b057f21ea4dcbe53b60b5072a340d825eff06ebbd225e0d55cac reads=30 stat=60 exact=22d3f656cdfc4501b2f90fe0f686b3e7dd28885277377ae71e54377d1525b827
+--- PASS: TestMA99Adapters (0.08s)
+PASS

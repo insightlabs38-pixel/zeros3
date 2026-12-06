@@ -1,0 +1,11 @@
+Both patch apply and exact-source checks PASS.
+7b464621801bde48a875cbedd8e56d2fe360dfdb2b0c08487fbe05968cc70187  base/zeros3.go
+bd0bbd065aa93f21ac9cf642932e62bb53fa48c887a623b9908bbf0008f6afc1  borrow/zeros3.go
+ec96ca4a9eae64ab4d5a00b2a797f926d753c6146e4c7ea6af34a44fe247bcad  hash/zeros3.go
+d9eebeb16cc1108109e777b2e44fd51fdc7bbf5d875723d68e5614f7b5c077a0  borrow.full.test
+2403e21e0718fb2c561df9e5390e35e37853a9f539cde8f2e7c7862c6aa7fe8d  qualified
+34e380c1ba0e067a4ee976af36cb261b900bff66d20ffec70da6aa59a5585d7a  patches/qualified-df41.patch
+16803f61dda3793a151b2ca8f79fa331cd06aae33a964d310eda400afd10d12c  patches/verified-component-hash-only.patch
+go version go1.27.0 linux/amd64
+model name	: AMD EPYC 9V74 80-Core Processor
+Vet, standalone build, focused race, signed reopen and fuzz PASS. Fuzz executions: 236703

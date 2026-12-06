@@ -1,0 +1,22 @@
+File: base.full.test
+Build ID: 3e796e012ca9f4e43852f46e09f18540cb41523a
+Type: alloc_space
+Time: 2026-12-05 19:14:59 EST
+Showing nodes accounting for 2392.39MB, 98.35% of 2432.43MB total
+Dropped 50 nodes (cum <= 12.16MB)
+Showing top 14 nodes out of 20
+      flat  flat%   sum%        cum   cum%
+ 1382.52MB 56.84% 56.84%  1831.90MB 75.31%  command-line-arguments.repSSParseRecipe
+  449.38MB 18.47% 75.31%   449.38MB 18.47%  command-line-arguments.repSSreadTrailers
+  282.44MB 11.61% 86.92%  1187.93MB 48.84%  command-line-arguments.repSCsstRecipe
+  118.13MB  4.86% 91.78%   118.13MB  4.86%  command-line-arguments.repSNParse
+   70.71MB  2.91% 94.69%    73.72MB  3.03%  command-line-arguments.(*repCall).get
+   45.21MB  1.86% 96.55%  1050.68MB 43.19%  command-line-arguments.repSSDecodeRange
+   17.01MB   0.7% 97.24%    17.01MB   0.7%  command-line-arguments.repSNEncodeRef
+   14.01MB  0.58% 97.82%    14.01MB  0.58%  command-line-arguments.repSSReadBlock
+   12.37MB  0.51% 98.33%   183.12MB  7.53%  command-line-arguments.repSSEncode
+    0.61MB 0.025% 98.35%   184.24MB  7.57%  command-line-arguments.ma99SS
+         0     0% 98.35%    73.72MB  3.03%  command-line-arguments.(*repCall).structuredGet
+         0     0% 98.35%    73.72MB  3.03%  command-line-arguments.(*repSScursor).load
+         0     0% 98.35%   189.78MB  7.80%  command-line-arguments.BenchmarkMA99Ranges
+         0     0% 98.35%  2238.61MB 92.03%  command-line-arguments.BenchmarkMA99Ranges.func1

@@ -1,0 +1,25 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -65813,7 +65813,12 @@
+ // putBlob stores one logical component: nothing for an empty one, one ordinary
+ // chunk up to repDirectMax, otherwise production CDC chunks plus a descriptor.
+ func (b *repBuilder) putBlob(data []byte) ([32]byte, error) {
+-	sum := sha256.Sum256(data)
++	return b.putBlobVerified(data, sha256.Sum256(data))
++}
++
++// putBlobVerified requires a SHA already checked against this synchronous
++// byte slice. The caller must not mutate data while storing it.
++func (b *repBuilder) putBlobVerified(data []byte, sum [32]byte) ([32]byte, error) {
+ 	if len(data) == 0 {
+ 		return sum, nil
+ 	}
+@@ -131456,7 +131461,7 @@
+ 		if sha256.Sum256(data) != id {
+ 			return errRepCorrupt
+ 		}
+-		got, err := b.putBlob(data)
++		got, err := b.putBlobVerified(data, id)
+ 		if err != nil {
+ 			return err
+ 		}

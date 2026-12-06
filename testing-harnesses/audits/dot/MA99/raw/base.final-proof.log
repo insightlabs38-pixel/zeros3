@@ -1,0 +1,18 @@
+=== RUN   TestMA99SignedReopen
+    extra99_test.go:91: signed root go-snappy-1.sst digest=d5ead432c3841087a2aa75abda7cad4f4171ec2c1f900a3d5f6fac32e0faa284 recipe=0a29254b19cce33f551ac1b8f3e71b61987feb612675a8a051bfa26d35773289
+    extra99_test.go:91: signed root tiny-snappy.sst digest=76cc2724ece95f3c7789ebee18bbdff23f425288ce69fb437aa92dca8c277241 recipe=65ae4d5040b9ca132afd1a43151436d82966e5a7e31f03bf2193e9cd96245a1c
+    extra99_test.go:131: signed go-snappy-1.sst 0-678465 hash=114bf6a2ab229bcc11a2265174a35dafdc34d1ba6b6f1e8be54a73c16780f7fd
+    extra99_test.go:131: signed go-snappy-1.sst 0-4096 hash=b4230cbb46f731214609c7e52da5592e8bb9699c1e2ef1e58e0fd6788b7a0a99
+    extra99_test.go:131: signed go-snappy-1.sst 339232-343328 hash=2847cbb99e2dcdeacc7a3b032faf9f1a032379e010632168db8c0dba52c0e015
+    extra99_test.go:131: signed go-snappy-1.sst 678433-678465 hash=03d346071d4c7fa47a02e9e2d97bab326fbfda02a4da77c79823a0c265ac079e
+    extra99_test.go:131: signed tiny-snappy.sst 0-5814148 hash=22bde40870443406a283ca6ef96abb2fdf9ba8917e350c393d82cd3e82023c40
+    extra99_test.go:131: signed tiny-snappy.sst 0-4096 hash=ef4d441192a60350b49ead1e0f576cb78a89b2a15af5ffa38d68a4aad39f9a2a
+    extra99_test.go:131: signed tiny-snappy.sst 2907074-2911170 hash=a3395443d4e51aaf433f68c32ce6303407defe3e03f35ae0e0f84c1cdf46b6e3
+    extra99_test.go:131: signed tiny-snappy.sst 5814116-5814148 hash=03d346071d4c7fa47a02e9e2d97bab326fbfda02a4da77c79823a0c265ac079e
+--- PASS: TestMA99SignedReopen (0.70s)
+=== RUN   TestMA99StoreProof
+    sst99_test.go:216: store go-snappy-1.sst root=d5ead432c3841087a2aa75abda7cad4f4171ec2c1f900a3d5f6fac32e0faa284 recipe=0a29254b19cce33f551ac1b8f3e71b61987feb612675a8a051bfa26d35773289 members=464 chunks=465
+    sst99_test.go:216: store tiny-snappy.sst root=76cc2724ece95f3c7789ebee18bbdff23f425288ce69fb437aa92dca8c277241 recipe=65ae4d5040b9ca132afd1a43151436d82966e5a7e31f03bf2193e9cd96245a1c members=2216 chunks=2217
+    sst99_test.go:216: store s2-best-v1-262144.parquet root=aeb6419d0f12e4b552409c753836652213c64a73270d6560947736f022e303ad recipe=7f8140ceda48d896834847caf0ba707cd647d3e7e213b4196a8ee6a2192ebe5c members=18 chunks=355
+--- PASS: TestMA99StoreProof (0.45s)
+PASS

@@ -1,0 +1,21 @@
+=== RUN   TestMA99SignedReopen
+    extra99_test.go:91: signed root go-snappy-1.sst digest=d5ead432c3841087a2aa75abda7cad4f4171ec2c1f900a3d5f6fac32e0faa284 recipe=0a29254b19cce33f551ac1b8f3e71b61987feb612675a8a051bfa26d35773289
+    extra99_test.go:131: signed go-snappy-1.sst 0-678465 hash=114bf6a2ab229bcc11a2265174a35dafdc34d1ba6b6f1e8be54a73c16780f7fd
+    extra99_test.go:131: signed go-snappy-1.sst 0-4096 hash=b4230cbb46f731214609c7e52da5592e8bb9699c1e2ef1e58e0fd6788b7a0a99
+    extra99_test.go:131: signed go-snappy-1.sst 339232-343328 hash=2847cbb99e2dcdeacc7a3b032faf9f1a032379e010632168db8c0dba52c0e015
+    extra99_test.go:131: signed go-snappy-1.sst 678433-678465 hash=03d346071d4c7fa47a02e9e2d97bab326fbfda02a4da77c79823a0c265ac079e
+--- PASS: TestMA99SignedReopen (0.60s)
+=== RUN   TestMA99Adapters
+    sst99_test.go:154: sst go-snappy-1.sst form=0 blocks=455 members=456 metadata=4561 wire=7bb1e4b7d72cfd955c531d948621cfab8042891cfa46a5471323565613743f3f reads=19 stat=38 exact=694bbd6d86d6af55df147d14b3d6bffa24d65e52dbeef8e3b3544559e057f4a6
+    sst99_test.go:154: sst go-snappy-1.sst form=1 blocks=455 members=464 metadata=10976 wire=19a58de6398b11f0ce7d5f03524eb6aa993c5aacc2317de60d03937a84039cde reads=22 stat=44 exact=3180220462c86e53589acbc6ae5826d277788c60e193de81e511ae81fbb62760
+    sst99_test.go:154: sst go-snappy-1.sst form=2 blocks=455 members=464 metadata=4572 wire=dea9e3f53a988c9f1e0221a793854d9cc8fa07ff136c9fdf7116e7faca3df46d reads=22 stat=44 exact=8f4c8c4bbec0cc74fe7221c6f07d2c4100fe31ae2a156821874ba4baa8449b6b
+    sst99_test.go:154: sst go-plain-1.sst form=0 blocks=455 members=456 metadata=4106 wire=62d5ea4cb15639eaadb227a5d4a141efb06a6047909bf7f71169fa684e0caf8d reads=12 stat=24 exact=c45ee2fce22d49103283c904433340a5bee8949276ede64f42da7c31f4b6237f
+    sst99_test.go:154: sst go-plain-1.sst form=1 blocks=455 members=464 metadata=10521 wire=c52712232014c3808ef94ad037a97ac6611ce000a1264e5e9b8b384b6f8555b9 reads=15 stat=30 exact=bf10b29ce35d1a0a852bff73406e6adad50d7a36a19dbaba5b57f6040699c6cc
+    sst99_test.go:154: sst go-plain-1.sst form=2 blocks=455 members=464 metadata=4117 wire=3f7cce50d3c6d41725b2290f9ae125a717a8ef506f49ae783775fce1de9799db reads=15 stat=30 exact=008e07b35aed2888f80622881461680cd9204cb425ebb023af18c6d71811f0e8
+--- PASS: TestMA99Adapters (1.39s)
+=== RUN   TestMA99StoreProof
+    sst99_test.go:216: store go-snappy-1.sst root=d5ead432c3841087a2aa75abda7cad4f4171ec2c1f900a3d5f6fac32e0faa284 recipe=0a29254b19cce33f551ac1b8f3e71b61987feb612675a8a051bfa26d35773289 members=464 chunks=465
+    sst99_test.go:216: store s2-best-v1-262144.parquet root=aeb6419d0f12e4b552409c753836652213c64a73270d6560947736f022e303ad recipe=7f8140ceda48d896834847caf0ba707cd647d3e7e213b4196a8ee6a2192ebe5c members=18 chunks=355
+--- PASS: TestMA99StoreProof (1.70s)
+PASS
+ok  	command-line-arguments	4.711s

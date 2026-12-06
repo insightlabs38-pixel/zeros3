@@ -1,0 +1,221 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -65813,7 +65813,12 @@
+ // putBlob stores one logical component: nothing for an empty one, one ordinary
+ // chunk up to repDirectMax, otherwise production CDC chunks plus a descriptor.
+ func (b *repBuilder) putBlob(data []byte) ([32]byte, error) {
+-	sum := sha256.Sum256(data)
++	return b.putBlobVerified(data, sha256.Sum256(data))
++}
++
++// putBlobVerified requires a SHA already checked against this synchronous
++// byte slice. The caller must not mutate data while storing it.
++func (b *repBuilder) putBlobVerified(data []byte, sum [32]byte) ([32]byte, error) {
+ 	if len(data) == 0 {
+ 		return sum, nil
+ 	}
+@@ -123716,7 +123721,7 @@
+ 		return repSSrecipeErr("records beyond the last group")
+ 	}
+ 	for s := 0; s < c.S; s++ {
+-		b, err := c.get(c.rec.Digests[g*c.S+s])
++		b, err := c.get(c.rec.digestAt(g*c.S + s))
+ 		if err != nil {
+ 			return err
+ 		}
+@@ -123831,6 +123836,10 @@
+ 	if err != nil {
+ 		return st, err
+ 	}
++	return repSSDecodeParsedRange(w, rec, get, off, n, lim)
++}
++func repSSDecodeParsedRange(w io.Writer, rec *repSSRecipe, get repSSGetter, off, n int64, lim repSSLimits) (repSSRangeStats, error) {
++	var st repSSRangeStats
+ 	if off < 0 || off > rec.Size {
+ 		return st, repSSErrLimit
+ 	}
+@@ -123842,21 +123851,25 @@
+ 	}
+ 	end := off + n
+ 	dataEnd := rec.Size - rec.TailLen
+-	// physical offsets of the blocks
+-	starts := make([]int64, len(rec.Blocks)+1)
+-	for i := range rec.Blocks {
+-		starts[i+1] = starts[i] + int64(rec.Blocks[i].CSize) + repSStrailerLen
++	// A representation is decoded once per range. Locate the first
++	// overlapping physical block and record ordinal in one bounded pass.
++	var first int
++	var pos, r0 int64
++	for first < len(rec.Blocks) {
++		b := &rec.Blocks[first]
++		next := pos + int64(b.CSize) + repSStrailerLen
++		if next > off {
++			break
++		}
++		pos = next
++		r0 += int64(b.Entries)
++		first++
+ 	}
+-	first := sort.Search(len(rec.Blocks), func(i int) bool { return starts[i+1] > off })
+ 	cur := &repSScursor{rec: rec, get: get, lim: lim, S: rec.Form.streams(), st: &st}
+ 	var bw repSSBlockWriter
+ 	var key []byte
+ 	var payload bytes.Buffer
+ 	if rec.Form != repSSFormBlocks && first < len(rec.Blocks) && off < dataEnd && n > 0 {
+-		var r0 int64
+-		for i := 0; i < first; i++ {
+-			r0 += int64(rec.Blocks[i].Entries)
+-		}
+ 		// locate the group of record r0 and skip to it
+ 		var acc int64
+ 		g := 0
+@@ -123877,13 +123890,12 @@
+ 		}
+ 	}
+ 	var written int64
+-	pos := starts[first]
+ 	lastBlock := -1
+ 	for bi := first; bi < len(rec.Blocks) && pos < end && pos < dataEnd; bi++ {
+ 		bl := &rec.Blocks[bi]
+ 		var raw []byte
+ 		if rec.Form == repSSFormBlocks {
+-			b, err := get(rec.Digests[bi])
++			b, err := get(rec.digestAt(bi))
+ 			if err != nil {
+ 				return st, err
+ 			}
+@@ -123985,7 +123997,7 @@
+ 		}
+ 	}
+ 	if end > dataEnd && n > 0 {
+-		t, err := get(rec.Digests[len(rec.Digests)-1])
++		t, err := get(rec.digestAt(rec.digestCount() - 1))
+ 		if err != nil {
+ 			return st, err
+ 		}
+@@ -124783,7 +124795,21 @@
+ 	Groups          []uint32 // records per group
+ 	Trailers        []uint64 // one per record when trailersInRecipe
+ 	TailLen         int64
+-	Digests         []repSSID // groups x streams..., then the tail
++	Digests         []repSSID   // groups x streams..., then the tail
++	membersRef      []repMember // immutable for the lifetime of this decoded invocation
++}
++
++func (r *repSSRecipe) digestCount() int {
++	if r.membersRef != nil {
++		return len(r.membersRef)
++	}
++	return len(r.Digests)
++}
++func (r *repSSRecipe) digestAt(i int) repSSID {
++	if r.membersRef != nil {
++		return r.membersRef[i].SHA
++	}
++	return r.Digests[i]
+ }
+ 
+ // Port source: zeros3-z3/sstz3/recipe.go
+@@ -124882,10 +124908,11 @@
+ 	n0 := len(b)
+ 	b = repSSappendUv(b, uint64(r.TailLen))
+ 	s.Framing += int64(len(b) - n0)
+-	for _, d := range r.Digests {
+-		b = append(b, d[:]...)
++	for i := 0; i < r.digestCount(); i++ {
++		id := r.digestAt(i)
++		b = append(b, id[:]...)
+ 	}
+-	s.Digests = int64(len(r.Digests) * 32)
++	s.Digests = int64(r.digestCount() * 32)
+ 	return b, s
+ }
+ 
+@@ -124973,8 +125000,15 @@
+ // ParseRecipe parses and bounds-checks a serialized recipe (head and digests). It
+ // allocates nothing from a declared count beyond what the remaining bytes could hold.
+ func repSSParseRecipe(b []byte, lim repSSLimits) (*repSSRecipe, error) {
++	return repSSParseRecipeParts(b, nil, false, lim)
++}
++func repSSParseRecipeParts(b []byte, members []repMember, split bool, lim repSSLimits) (*repSSRecipe, error) {
+ 	lim = lim.norm()
+-	if int64(len(b)) > lim.MaxRecipe {
++	size := int64(len(b))
++	if split {
++		size += 32 * int64(len(members))
++	}
++	if size > lim.MaxRecipe {
+ 		return nil, repSSErrLimit
+ 	}
+ 	if len(b) < 2 || b[0] != repSSrecipeVersion && b[0] != repSSrecipeVersionHard {
+@@ -125081,6 +125115,13 @@
+ 		return nil, repSSrecipeErr("blocks (%d) and tail (%d) do not add up to the size %d", totalSize, rec.TailLen, rec.Size)
+ 	}
+ 	n := rec.members()
++	if split {
++		if r.pos != len(b) || len(members) != n {
++			return nil, repSSrecipeErr("invalid split SST digest table")
++		}
++		rec.membersRef = members
++		return rec, nil
++	}
+ 	if uint64(len(b)-r.pos) != 32*uint64(n) {
+ 		return nil, repSSrecipeErr("%d digest bytes, expected %d", len(b)-r.pos, 32*n)
+ 	}
+@@ -131361,25 +131402,23 @@
+ type repSCsstDecoder struct{}
+ 
+ // Port source: zeros3-z3/repz3/kinds/sst.go
+-func repSCsstRecipe(c *repCall) ([]byte, error) {
++func repSCsstRecipe(c *repCall) (*repSSRecipe, error) {
+ 	if len(c.Rep.Members) > 1<<18 || len(c.Rep.Recipe) > 16<<20 {
+ 		return nil, errRepLimit
+ 	}
+-	rec := append([]byte(nil), c.Rep.Recipe...)
+ 	for i := range c.Rep.Members {
+ 		if c.Rep.Members[i].Role != repStored {
+ 			return nil, fmt.Errorf("%w: SST member %d is not a stored component", errRepCorrupt, i)
+ 		}
+-		rec = append(rec, c.Rep.Members[i].SHA[:]...)
+ 	}
+-	parsed, err := repSSParseRecipe(rec, repStructuredSSTLimits())
++	parsed, err := repSSParseRecipeParts(c.Rep.Recipe, c.Rep.Members, true, repStructuredSSTLimits())
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	if parsed.Size != c.Rep.Size {
+ 		return nil, errRepCorrupt
+ 	}
+-	return rec, nil
++	return parsed, nil
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/sst.go
+@@ -131388,7 +131427,8 @@
+ 	if err != nil {
+ 		return err
+ 	}
+-	return repSSDecode(c.W, rec, func(id repSSID) ([]byte, error) { return c.structuredGet(id) }, repStructuredSSTLimits())
++	_, err = repSSDecodeParsedRange(c.W, rec, func(id repSSID) ([]byte, error) { return c.structuredGet(id) }, 0, -1, repStructuredSSTLimits().norm())
++	return err
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/sst.go
+@@ -131413,7 +131453,7 @@
+ 		return nil, repSSRangeStats{}, err
+ 	}
+ 	var out bytes.Buffer
+-	st, err := repSSDecodeRange(&out, rec, func(id repSSID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredSSTLimits())
++	st, err := repSSDecodeParsedRange(&out, rec, func(id repSSID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredSSTLimits().norm())
+ 	return out.Bytes(), st, err
+ }
+ 
+@@ -131456,7 +131496,7 @@
+ 		if sha256.Sum256(data) != id {
+ 			return errRepCorrupt
+ 		}
+-		got, err := b.putBlob(data)
++		got, err := b.putBlobVerified(data, id)
+ 		if err != nil {
+ 			return err
+ 		}

@@ -1,0 +1,26 @@
+File: base.full.test
+Build ID: 3e796e012ca9f4e43852f46e09f18540cb41523a
+Type: cpu
+Time: 2026-12-05 19:14:57 EST
+Duration: 1.66s, Total samples = 1650ms (99.28%)
+Showing nodes accounting for 1430ms, 86.67% of 1650ms total
+Showing top 18 nodes out of 140
+      flat  flat%   sum%        cum   cum%
+     280ms 16.97% 16.97%      530ms 32.12%  command-line-arguments.repSSreadTrailers
+     200ms 12.12% 29.09%      350ms 21.21%  command-line-arguments.(*repSSrd).uv
+     190ms 11.52% 40.61%     1280ms 77.58%  command-line-arguments.repSSParseRecipe
+     130ms  7.88% 48.48%      130ms  7.88%  encoding/binary.Uvarint (inline)
+     120ms  7.27% 55.76%      120ms  7.27%  runtime.memmove
+     100ms  6.06% 61.82%      100ms  6.06%  runtime.memclrNoHeapPointers
+      80ms  4.85% 66.67%       80ms  4.85%  command-line-arguments.(*repSSrd).take
+      60ms  3.64% 70.30%      140ms  8.48%  runtime.bulkBarrierPreWrite
+      60ms  3.64% 73.94%       70ms  4.24%  runtime.typePointers.next
+      40ms  2.42% 76.36%       40ms  2.42%  crypto/internal/fips140/sha256.blockSHANI
+      30ms  1.82% 78.18%       90ms  5.45%  command-line-arguments.repSNParse
+      20ms  1.21% 79.39%      750ms 45.45%  command-line-arguments.repSCsstRecipe
+      20ms  1.21% 80.61%       20ms  1.21%  command-line-arguments.repSNencodeBlock
+      20ms  1.21% 81.82%       20ms  1.21%  encoding/binary.PutUvarint (inline)
+      20ms  1.21% 83.03%       30ms  1.82%  runtime.(*wbBuf).get2 (inline)
+      20ms  1.21% 84.24%       20ms  1.21%  runtime.asyncPreempt
+      20ms  1.21% 85.45%       20ms  1.21%  runtime.findObject
+      20ms  1.21% 86.67%       40ms  2.42%  runtime.sweepone

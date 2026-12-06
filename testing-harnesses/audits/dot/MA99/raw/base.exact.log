@@ -1,0 +1,23 @@
+=== RUN   TestMA99Adapters
+    sst99_test.go:154: sst go-snappy-1.sst form=0 blocks=455 members=456 metadata=4561 wire=7bb1e4b7d72cfd955c531d948621cfab8042891cfa46a5471323565613743f3f reads=19 stat=38 exact=694bbd6d86d6af55df147d14b3d6bffa24d65e52dbeef8e3b3544559e057f4a6
+    sst99_test.go:154: sst go-snappy-1.sst form=1 blocks=455 members=464 metadata=10976 wire=19a58de6398b11f0ce7d5f03524eb6aa993c5aacc2317de60d03937a84039cde reads=22 stat=44 exact=3180220462c86e53589acbc6ae5826d277788c60e193de81e511ae81fbb62760
+    sst99_test.go:154: sst go-snappy-1.sst form=2 blocks=455 members=464 metadata=4572 wire=dea9e3f53a988c9f1e0221a793854d9cc8fa07ff136c9fdf7116e7faca3df46d reads=22 stat=44 exact=8f4c8c4bbec0cc74fe7221c6f07d2c4100fe31ae2a156821874ba4baa8449b6b
+    sst99_test.go:154: sst go-plain-1.sst form=0 blocks=455 members=456 metadata=4106 wire=62d5ea4cb15639eaadb227a5d4a141efb06a6047909bf7f71169fa684e0caf8d reads=12 stat=24 exact=c45ee2fce22d49103283c904433340a5bee8949276ede64f42da7c31f4b6237f
+    sst99_test.go:154: sst go-plain-1.sst form=1 blocks=455 members=464 metadata=10521 wire=c52712232014c3808ef94ad037a97ac6611ce000a1264e5e9b8b384b6f8555b9 reads=15 stat=30 exact=bf10b29ce35d1a0a852bff73406e6adad50d7a36a19dbaba5b57f6040699c6cc
+    sst99_test.go:154: sst go-plain-1.sst form=2 blocks=455 members=464 metadata=4117 wire=3f7cce50d3c6d41725b2290f9ae125a717a8ef506f49ae783775fce1de9799db reads=15 stat=30 exact=008e07b35aed2888f80622881461680cd9204cb425ebb023af18c6d71811f0e8
+    sst99_test.go:154: sst sqlite-zstd-1.sst form=0 blocks=456 members=457 metadata=317784 wire=fc4eb42c745ae128f0b57147d113c74823fe14c4f156c51a353bf9c0909092e0 reads=19 stat=38 exact=93365aa9e2276f24ac269d1ec8ad6cc603946f8c6bb268a506c80118568e1f9c
+    sst99_test.go:154: sst sqlite-zstd-1.sst form=1 blocks=456 members=531 metadata=324264 wire=e3ee6ad7b2f44c5ac1f1d14b5bd34ee04ee1cad93351eda34637af4798097c0e reads=26 stat=52 exact=87288b1409d41fdf19472b88e7715dee842a9aeffeff89d9dfd93e0973b38483
+    sst99_test.go:154: sst sqlite-zstd-1.sst form=2 blocks=456 members=531 metadata=317860 wire=02ed22a81a6e6a3302f28e8e57a2b9a9c25dcde54f0a09ea0525e5f0478f4412 reads=26 stat=52 exact=69058ebe96d0f17347d21e2de3646315a813c15bb33a196982525c271ffb8a56
+    sst99_test.go:154: sst tiny-snappy.sst form=0 blocks=15817 members=15818 metadata=158182 wire=db69bd48b78cd167df9c10378fc67b960e604166e4c6c04b625867eb1ce455d3 reads=65 stat=130 exact=e2d4863451bb6bf48286738df4b8636ad6809b70032531d4db1457568ab863d1
+    sst99_test.go:154: sst tiny-snappy.sst form=1 blocks=15817 members=2216 metadata=214632 wire=239e06d0e1c6cc144f943f95633922468d0a1c3aab62c869ab5f43e7f0168e9f reads=15 stat=30 exact=0f0bafdcb87a4ee8c6a229813ae3c50d290daa248d8a4c72ab8a4ca008ba6e64
+    sst99_test.go:154: sst tiny-snappy.sst form=2 blocks=15817 members=2216 metadata=144626 wire=36773d91b032823c7a2def0695648a4564e4accb6d0043248cf0699ccfab856b reads=15 stat=30 exact=6d2e9281ad80dd23d6b6a157c1ec757e6aaa8470dd5c5b6a77a3e56d5d3972f6
+    sst99_test.go:154: sst wide-none.sst form=0 blocks=8187 members=8188 metadata=73695 wire=fcb4629d98f5a5b9587600767d43bba8977da9af0cb16945a95c1b6c15839ba1 reads=27 stat=54 exact=c3fa487264d019cf40231353ccd214ed032b867c87cbef0ccd85899ff5c49d1d
+    sst99_test.go:154: sst wide-none.sst form=1 blocks=8187 members=2216 metadata=137775 wire=b02ddc4ed2058d6622923499c7ba7b4bddcccfa1e14fd3a5e1eff632756a22a2 reads=11 stat=22 exact=8b3301617f0651711f06b853907403d6fa45704e3e634bef2e6ac42134a6ec34
+    sst99_test.go:154: sst wide-none.sst form=2 blocks=8187 members=2216 metadata=67769 wire=edfd97fc383fbfb59f2da9b14f9c841d563c4a2bc5cf7dbdd7e66baaecca64d0 reads=11 stat=22 exact=aeb6af8bcdf1899e46d18f9f2b4e0cda9651c1a00643838e2656a9f2847356a1
+--- PASS: TestMA99Adapters (19.17s)
+=== RUN   TestMA99StoreProof
+    sst99_test.go:216: store go-snappy-1.sst root=d5ead432c3841087a2aa75abda7cad4f4171ec2c1f900a3d5f6fac32e0faa284 recipe=0a29254b19cce33f551ac1b8f3e71b61987feb612675a8a051bfa26d35773289 members=464 chunks=465
+    sst99_test.go:216: store tiny-snappy.sst root=76cc2724ece95f3c7789ebee18bbdff23f425288ce69fb437aa92dca8c277241 recipe=65ae4d5040b9ca132afd1a43151436d82966e5a7e31f03bf2193e9cd96245a1c members=2216 chunks=2217
+    sst99_test.go:216: store s2-best-v1-262144.parquet root=aeb6419d0f12e4b552409c753836652213c64a73270d6560947736f022e303ad recipe=7f8140ceda48d896834847caf0ba707cd647d3e7e213b4196a8ee6a2192ebe5c members=18 chunks=355
+--- PASS: TestMA99StoreProof (0.43s)
+PASS

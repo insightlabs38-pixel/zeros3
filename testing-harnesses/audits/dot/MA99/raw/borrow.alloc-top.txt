@@ -1,0 +1,22 @@
+File: borrow.full.test
+Build ID: 5e2e581dc6a40667d427df6dab778fea25648b4a
+Type: alloc_space
+Time: 2026-12-05 19:15:03 EST
+Showing nodes accounting for 2712.65MB, 98.18% of 2762.89MB total
+Dropped 48 nodes (cum <= 13.81MB)
+Showing top 14 nodes out of 20
+      flat  flat%   sum%        cum   cum%
+ 1782.98MB 64.53% 64.53%  2361.42MB 85.47%  command-line-arguments.repSSParseRecipeParts
+  578.44MB 20.94% 85.47%   578.44MB 20.94%  command-line-arguments.repSSreadTrailers
+  189.62MB  6.86% 92.33%   194.13MB  7.03%  command-line-arguments.(*repCall).get
+  113.12MB  4.09% 96.43%   113.12MB  4.09%  command-line-arguments.repSNParse
+   21.01MB  0.76% 97.19%    21.01MB  0.76%  command-line-arguments.repSNEncodeRef
+   16.51MB   0.6% 97.78%    16.51MB   0.6%  command-line-arguments.repSSReadBlock
+    9.90MB  0.36% 98.14%   176.47MB  6.39%  command-line-arguments.repSSEncode
+    1.07MB 0.039% 98.18%   179.94MB  6.51%  command-line-arguments.ma99SS
+         0     0% 98.18%   194.13MB  7.03%  command-line-arguments.(*repCall).structuredGet
+         0     0% 98.18%   194.13MB  7.03%  command-line-arguments.(*repSScursor).load
+         0     0% 98.18%   185.49MB  6.71%  command-line-arguments.BenchmarkMA99Ranges
+         0     0% 98.18%  2574.03MB 93.16%  command-line-arguments.BenchmarkMA99Ranges.func1
+         0     0% 98.18%  2574.03MB 93.16%  command-line-arguments.repSCReadSSTRange
+         0     0% 98.18%   194.13MB  7.03%  command-line-arguments.repSCReadSSTRange.func1

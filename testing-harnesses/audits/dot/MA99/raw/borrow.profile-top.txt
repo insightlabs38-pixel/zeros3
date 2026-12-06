@@ -1,0 +1,26 @@
+File: borrow.full.test
+Build ID: 5e2e581dc6a40667d427df6dab778fea25648b4a
+Type: cpu
+Time: 2026-12-05 19:15:02 EST
+Duration: 1.60s, Total samples = 1.58s (98.93%)
+Showing nodes accounting for 1.31s, 82.91% of 1.58s total
+Showing top 18 nodes out of 145
+      flat  flat%   sum%        cum   cum%
+     0.23s 14.56% 14.56%      1.26s 79.75%  command-line-arguments.repSSParseRecipeParts
+     0.21s 13.29% 27.85%      0.21s 13.29%  encoding/binary.Uvarint (inline)
+     0.20s 12.66% 40.51%      0.50s 31.65%  command-line-arguments.repSSreadTrailers
+     0.16s 10.13% 50.63%      0.42s 26.58%  command-line-arguments.(*repSSrd).uv
+     0.10s  6.33% 56.96%      0.10s  6.33%  runtime.memclrNoHeapPointers
+     0.06s  3.80% 60.76%      0.09s  5.70%  command-line-arguments.repSNParse
+     0.05s  3.16% 63.92%      0.12s  7.59%  runtime.bulkBarrierPreWrite
+     0.05s  3.16% 67.09%      0.05s  3.16%  runtime.memmove
+     0.04s  2.53% 69.62%      0.04s  2.53%  encoding/binary.PutUvarint (inline)
+     0.03s  1.90% 71.52%      0.03s  1.90%  runtime.pageIndexOf (inline)
+     0.03s  1.90% 73.42%      0.06s  3.80%  runtime.sweepone
+     0.03s  1.90% 75.32%      0.03s  1.90%  runtime.typePointers.next
+     0.03s  1.90% 77.22%      0.03s  1.90%  runtime.wbBufFlush1
+     0.02s  1.27% 78.48%      0.03s  1.90%  command-line-arguments.repSNencodeBlock
+     0.02s  1.27% 79.75%      0.02s  1.27%  runtime.(*spanSet).push
+     0.02s  1.27% 81.01%      0.04s  2.53%  runtime.mapassign
+     0.02s  1.27% 82.28%      0.03s  1.90%  runtime.tryDeferToSpanScan
+     0.01s  0.63% 82.91%      0.06s  3.80%  command-line-arguments.(*repCall).get
