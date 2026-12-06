@@ -1,0 +1,88 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -3525,7 +3525,16 @@
+ 
+ // The open file used for the bounded index reads is also the body source.
+ // Those index reads are positional and do not advance the stream cursor.
++type packVerifyWorkspace151 struct {
++	reader         *bufio.Reader
++	decoded, proof []byte
++}
++
+ func verifyPackFileGate(path string, gate func(packInfo, []packEntry) bool, accept func(packEntry, []byte, []byte) bool, damaged func(string, int, packEntry, error)) (packInfo, []packEntry, error) {
++	return verifyPackFileGate151(path, gate, accept, damaged, nil)
++}
++
++func verifyPackFileGate151(path string, gate func(packInfo, []packEntry) bool, accept func(packEntry, []byte, []byte) bool, damaged func(string, int, packEntry, error), ws *packVerifyWorkspace151) (packInfo, []packEntry, error) {
+ 	f, err := openPackScan(path)
+ 	if err != nil {
+ 		if damaged != nil {
+@@ -3547,7 +3556,20 @@
+ 	body := sha256.New()
+ 	dicts := fileDictFunc(f, entries)
+ 	bodyBytes := info.size - packFooterSize
+-	r := bufio.NewReaderSize(io.TeeReader(io.LimitReader(f, bodyBytes), body), int(min(1<<20, bodyBytes)))
++	var r *bufio.Reader
++	reader := io.TeeReader(io.LimitReader(f, bodyBytes), body)
++	width := int(min(1<<20, bodyBytes))
++	if ws == nil {
++		r = bufio.NewReaderSize(reader, width)
++	} else {
++		if ws.reader == nil || ws.reader.Size() < width {
++			ws.reader = bufio.NewReaderSize(reader, width)
++		} else {
++			ws.reader.Reset(reader)
++		}
++		r = ws.reader
++		defer r.Reset(nil)
++	}
+ 	if _, err := io.CopyN(io.Discard, r, packHeaderSize); err != nil {
+ 		if damaged != nil {
+ 			damaged("pack-read", -1, packEntry{}, err)
+@@ -3556,6 +3578,9 @@
+ 	}
+ 	var want, got [packRecordHeaderSize]byte
+ 	var decoded []byte
++	if ws != nil {
++		decoded = ws.decoded
++	}
+ 	var firstDamage error
+ 	for i, e := range entries {
+ 		putPackRecordHeader(want[:], e)
+@@ -3582,8 +3607,19 @@
+ 			}
+ 			return info, nil, fmt.Errorf("pack: record %d payload truncated: %w", i, err)
+ 		}
++		// Only the recall-owned path may discard a block at a time.
++		// Retrying a failed bounded proof through the ordinary decoder
++		// restores the original diagnostics and error handling.
++		if ws != nil && accept == nil && damaged == nil && e.codec == packCodecBlocked &&
++			e.logical > 128<<10 && proveBlockedPayload147(buf, e.logical, e.sha, &ws.proof, dicts) == nil {
++			_, _ = r.Discard(len(buf))
++			continue
++		}
+ 		if n := int(e.logical); e.codec != packCodecRaw && len(decoded) < n {
+ 			decoded = make([]byte, 1<<bits.Len32(uint32(n-1)))
++			if ws != nil {
++				ws.decoded = decoded
++			}
+ 		}
+ 		logical, err := decodePackPayloadD(e.codec, buf, e.logical, e.sha, decoded, dicts, true)
+ 		if err != nil {
+@@ -44007,6 +44043,7 @@
+ // retires the sidecar.
+ func (s *Store) remoteRecall(ids []string, apply bool) (RemoteRecallReport, error) {
+ 	rep := RemoteRecallReport{DryRun: !apply}
++	var verifyWS packVerifyWorkspace151
+ 	for _, p := range s.packSnap().packs {
+ 		b := remoteBodyAt(p.path)
+ 		if b == nil || len(ids) > 0 && !slices.Contains(ids, p.id) {
+@@ -44037,7 +44074,7 @@
+ 		in.Close()
+ 		if err == nil {
+ 			var info packInfo
+-			if info, _, err = verifyPackFile(out.Name()); err == nil && info.id != p.id {
++			if info, _, err = verifyPackFileGate151(out.Name(), nil, nil, nil, &verifyWS); err == nil && info.id != p.id {
+ 				err = fmt.Errorf("recalled pack names %s", info.id)
+ 			}
+ 		}
