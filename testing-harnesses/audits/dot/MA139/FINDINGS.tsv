@@ -1,0 +1,3 @@
+id	symbol	mechanism	evidence	status
+MA139-001	stageRecordsParallel	Keep length separately; release redundant logical source bytes	7.642 to 3.447 MB live heap in SQLite phase; raw neutral; byte exact	Selected
+MA139-002	stageRecordsParallel	Reuse alternating metadata arrays and one mailbox	Small raw allocation p50 1.269 to 1.158 MB; mixed timing and added lifecycle complexity	Experimental alternate

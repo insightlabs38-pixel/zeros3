@@ -1,0 +1,49 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -34028,9 +34028,10 @@
+ 
+ // stagedRecord is one record a worker has read, verified and encoded.
+ type stagedRecord struct {
+-	data, payload []byte
+-	codec         byte
+-	err           error
++	payload []byte
++	logical int
++	codec   byte
++	err     error
+ }
+ 
+ // stageRecordsParallel fills b with the records of batch in batch order, as the
+@@ -34067,11 +34068,12 @@
+ 			}
+ 		}, func(comp *packCompressor, k int) {
+ 			r := &out[k]
+-			r.data, r.err = read(batch[lo+k].sum)
++			data, err := read(batch[lo+k].sum)
++			r.logical, r.err = len(data), err
+ 			if r.err != nil {
+ 				return
+ 			}
+-			payload, codec := comp.encode(r.data)
++			payload, codec := comp.encode(data)
+ 			if codec != packCodecRaw {
+ 				payload = bytes.Clone(payload) // the encoder reuses its buffer
+ 			}
+@@ -34099,7 +34101,7 @@
+ 		if pause != nil {
+ 			var workBytes int64
+ 			for _, record := range w.recs {
+-				workBytes += int64(len(record.data))
++				workBytes += int64(record.logical)
+ 			}
+ 			if err := pause(workBytes); err != nil {
+ 				return err
+@@ -34119,7 +34121,7 @@
+ 				}
+ 				continue
+ 			}
+-			b.addEncoded(c.sum, len(r.data), r.payload, r.codec)
++			b.addEncoded(c.sum, r.logical, r.payload, r.codec)
+ 			if b.limitHit {
+ 				if pending != nil {
+ 					<-pending

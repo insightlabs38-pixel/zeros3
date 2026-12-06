@@ -13,5 +13,8 @@ The audit branch root is historical. Work in a detached checkout of closed DF44 
 | MA135 | [exact persistent cache invalidation](MA135/patches/selected.patch) | bed3aae4d06ef828a7e61e188dd21eb0a0d3c030eb4f622ec994eb67fa402ed9 |
 | MA136 | [lazy asynchronous pack writer](MA136/patches/selected.patch) | 5e10c31a32900fd9a606ccc280bf65ab4dfb9cf6f810b68c09324b82cf03657d |
 | MA137 | [elastic bounded pack writer buffers](MA137/patches/selected.patch) | 9bca9fdc6a23cc945863bee0b6d84d4251ff7c7c4483487ff489ac3cad505927 |
+| MA139 | [release logical source bytes after stage encoding](MA139/patches/selected.patch) | 8bb5f6ce63dfe293ef13cd05474c2cf1597a2c2ebc1a0658856372c10b4bef1f |
 
 [LR77](LR77/README.md), [LR78](LR78/README.md), [LR79](LR79/README.md), [LR80](LR80/README.md), and [LR81](LR81/README.md) preserve prototypes and negative cases. They do not change this selected chain. MA129's integrated keep gate and MA130's combined cache-fill variant are intentionally not selected. Use each batch's test receipt and scope; this chain has not been qualified as an upstream merge.
+
+[LR82](LR82/README.md), [LR83](LR83/README.md), and [LR84](LR84/README.md) extend the forward research record; none changes the preferred chain. [MA138](MA138/README.md) is a qualified resident-credit alternative, not an additional patch in this chain. [MA139](MA139/README.md) selects only the logical-lifetime patch; no metadata-array/mailbox variant is replayed in the preferred series.
