@@ -1,0 +1,52 @@
+=== RUN   TestLR96MatchProfiles
+LR96PROFILE none/log4 4096 367 {literals:200 literalPrefix:0 shortcuts:12 shortPrefix:0 matches:85 matchBytes:3884 external:0 externalBytes:0 cross:0 overlap:6 overlapBytes:839 word40:0 word40Bytes:0}
+LR96PROFILE none/text16 16384 2358 {literals:1923 literalPrefix:0 shortcuts:234 shortPrefix:0 matches:384 matchBytes:14227 external:0 externalBytes:0 cross:0 overlap:3 overlapBytes:9 word40:0 word40Bytes:0}
+LR96PROFILE none/text64 65536 6183 {literals:5263 literalPrefix:0 shortcuts:561 shortPrefix:0 matches:1230 matchBytes:59712 external:0 externalBytes:0 cross:0 overlap:2 overlapBytes:11 word40:0 word40Bytes:0}
+LR96PROFILE none/elf64 65536 24521 {literals:12036 literalPrefix:0 shortcuts:487 shortPrefix:0 matches:7530 matchBytes:53013 external:0 externalBytes:0 cross:0 overlap:20 overlapBytes:417 word40:0 word40Bytes:0}
+LR96PROFILE none/sql64 65536 5140 {literals:2996 literalPrefix:0 shortcuts:565 shortPrefix:0 matches:1742 matchBytes:61975 external:0 externalBytes:0 cross:0 overlap:13 overlapBytes:167 word40:1 word40Bytes:56}
+LR96PROFILE none/noise64 65536 66466 {literals:65336 literalPrefix:0 shortcuts:165 shortPrefix:0 matches:16 matchBytes:35 external:0 externalBytes:0 cross:0 overlap:0 overlapBytes:0 word40:0 word40Bytes:0}
+LR96PROFILE none/repeat64 65536 84 {literals:5 literalPrefix:0 shortcuts:3 shortPrefix:0 matches:241 matchBytes:65528 external:0 externalBytes:0 cross:0 overlap:240 overlapBytes:65520 word40:240 word40Bytes:65520}
+LR96PROFILE none/short 5 8 {literals:3 literalPrefix:0 shortcuts:2 shortPrefix:0 matches:0 matchBytes:0 external:0 externalBytes:0 cross:0 overlap:0 overlapBytes:0 word40:0 word40Bytes:0}
+LR96PROFILE log32/log4 4096 333 {literals:188 literalPrefix:7 shortcuts:16 shortPrefix:0 matches:86 matchBytes:3892 external:8 externalBytes:27 cross:0 overlap:6 overlapBytes:839 word40:0 word40Bytes:0}
+LR96PROFILE log32/text16 16384 1197 {literals:1051 literalPrefix:240 shortcuts:265 shortPrefix:208 matches:190 matchBytes:15068 external:125 externalBytes:10164 cross:0 overlap:0 overlapBytes:0 word40:0 word40Bytes:0}
+LR96PROFILE log32/text64 65536 4735 {literals:4338 literalPrefix:562 shortcuts:1078 shortPrefix:462 matches:715 matchBytes:60120 external:276 externalBytes:23069 cross:0 overlap:0 overlapBytes:0 word40:0 word40Bytes:0}
+LR96PROFILE log32/elf64 65536 24539 {literals:12102 literalPrefix:0 shortcuts:1081 shortPrefix:0 matches:7265 matchBytes:52353 external:0 externalBytes:0 cross:0 overlap:21 overlapBytes:410 word40:0 word40Bytes:0}
+LR96PROFILE log32/sql64 65536 5086 {literals:2965 literalPrefix:8 shortcuts:595 shortPrefix:1 matches:1741 matchBytes:61976 external:13 externalBytes:50 cross:0 overlap:14 overlapBytes:163 word40:1 word40Bytes:56}
+LR96PROFILE log32/noise64 65536 66471 {literals:65262 literalPrefix:0 shortcuts:260 shortPrefix:0 matches:7 matchBytes:14 external:0 externalBytes:0 cross:0 overlap:0 overlapBytes:0 word40:0 word40Bytes:0}
+LR96PROFILE log32/repeat64 65536 89 {literals:8 literalPrefix:0 shortcuts:0 shortPrefix:0 matches:241 matchBytes:65528 external:0 externalBytes:0 cross:0 overlap:240 overlapBytes:65520 word40:240 word40Bytes:65520}
+LR96PROFILE log32/short 5 7 {literals:5 literalPrefix:0 shortcuts:0 shortPrefix:0 matches:0 matchBytes:0 external:0 externalBytes:0 cross:0 overlap:0 overlapBytes:0 word40:0 word40Bytes:0}
+LR96PROFILE log128/log4 4096 341 {literals:187 literalPrefix:11 shortcuts:17 shortPrefix:3 matches:86 matchBytes:3892 external:9 externalBytes:29 cross:0 overlap:6 overlapBytes:839 word40:0 word40Bytes:0}
+LR96PROFILE log128/text16 16384 62 {literals:0 literalPrefix:0 shortcuts:0 shortPrefix:0 matches:61 matchBytes:16384 external:61 externalBytes:16384 cross:0 overlap:0 overlapBytes:0 word40:0 word40Bytes:0}
+LR96PROFILE log128/text64 65536 91 {literals:0 literalPrefix:0 shortcuts:0 shortPrefix:0 matches:241 matchBytes:65536 external:241 externalBytes:65536 cross:0 overlap:0 overlapBytes:0 word40:0 word40Bytes:0}
+LR96PROFILE log128/elf64 65536 24590 {literals:12210 literalPrefix:2 shortcuts:472 shortPrefix:0 matches:7542 matchBytes:52854 external:1 externalBytes:2 cross:0 overlap:22 overlapBytes:421 word40:0 word40Bytes:0}
+LR96PROFILE log128/sql64 65536 5102 {literals:2990 literalPrefix:8 shortcuts:571 shortPrefix:1 matches:1769 matchBytes:61975 external:14 externalBytes:52 cross:0 overlap:14 overlapBytes:163 word40:1 word40Bytes:56}
+LR96PROFILE log128/noise64 65536 66483 {literals:65276 literalPrefix:2 shortcuts:240 shortPrefix:1 matches:10 matchBytes:20 external:0 externalBytes:0 cross:0 overlap:0 overlapBytes:0 word40:0 word40Bytes:0}
+LR96PROFILE log128/repeat64 65536 93 {literals:7 literalPrefix:2 shortcuts:1 shortPrefix:1 matches:241 matchBytes:65528 external:0 externalBytes:0 cross:0 overlap:240 overlapBytes:65520 word40:240 word40Bytes:65520}
+LR96PROFILE log128/short 5 8 {literals:5 literalPrefix:1 shortcuts:0 shortPrefix:0 matches:0 matchBytes:0 external:0 externalBytes:0 cross:0 overlap:0 overlapBytes:0 word40:0 word40Bytes:0}
+LR96PROFILE elf64/log4 4096 355 {literals:199 literalPrefix:1 shortcuts:8 shortPrefix:0 matches:89 matchBytes:3889 external:0 externalBytes:0 cross:0 overlap:6 overlapBytes:839 word40:0 word40Bytes:0}
+LR96PROFILE elf64/text16 16384 2366 {literals:1836 literalPrefix:2 shortcuts:114 shortPrefix:0 matches:469 matchBytes:14434 external:1 externalBytes:4 cross:0 overlap:2 overlapBytes:6 word40:0 word40Bytes:0}
+LR96PROFILE elf64/text64 65536 6205 {literals:5230 literalPrefix:2 shortcuts:556 shortPrefix:0 matches:1228 matchBytes:59750 external:1 externalBytes:4 cross:0 overlap:2 overlapBytes:10 word40:0 word40Bytes:0}
+LR96PROFILE elf64/elf64 65536 6491 {literals:2870 literalPrefix:25 shortcuts:130 shortPrefix:7 matches:2250 matchBytes:62536 external:193 externalBytes:45296 cross:0 overlap:5 overlapBytes:89 word40:0 word40Bytes:0}
+LR96PROFILE elf64/sql64 65536 5052 {literals:2958 literalPrefix:2 shortcuts:570 shortPrefix:1 matches:1768 matchBytes:62008 external:2 externalBytes:8 cross:0 overlap:11 overlapBytes:157 word40:1 word40Bytes:56}
+LR96PROFILE elf64/noise64 65536 66610 {literals:65369 literalPrefix:8 shortcuts:9 shortPrefix:3 matches:63 matchBytes:158 external:4 externalBytes:12 cross:0 overlap:0 overlapBytes:0 word40:0 word40Bytes:0}
+LR96PROFILE elf64/repeat64 65536 106 {literals:8 literalPrefix:1 shortcuts:0 shortPrefix:0 matches:241 matchBytes:65528 external:0 externalBytes:0 cross:0 overlap:240 overlapBytes:65520 word40:240 word40Bytes:65520}
+LR96PROFILE elf64/short 5 9 {literals:5 literalPrefix:1 shortcuts:0 shortPrefix:0 matches:0 matchBytes:0 external:0 externalBytes:0 cross:0 overlap:0 overlapBytes:0 word40:0 word40Bytes:0}
+LR96PROFILE db64/log4 4096 177 {literals:19 literalPrefix:0 shortcuts:0 shortPrefix:0 matches:70 matchBytes:4077 external:26 externalBytes:1701 cross:0 overlap:8 overlapBytes:1117 word40:0 word40Bytes:0}
+LR96PROFILE db64/text16 16384 2301 {literals:1929 literalPrefix:20 shortcuts:190 shortPrefix:6 matches:370 matchBytes:14265 external:23 externalBytes:120 cross:0 overlap:1 overlapBytes:4 word40:0 word40Bytes:0}
+LR96PROFILE db64/text64 65536 6122 {literals:5462 literalPrefix:17 shortcuts:811 shortPrefix:4 matches:991 matchBytes:59263 external:22 externalBytes:116 cross:0 overlap:2 overlapBytes:11 word40:0 word40Bytes:0}
+LR96PROFILE db64/elf64 65536 24527 {literals:12080 literalPrefix:3 shortcuts:553 shortPrefix:0 matches:7508 matchBytes:52903 external:2 externalBytes:5 cross:0 overlap:23 overlapBytes:421 word40:0 word40Bytes:0}
+LR96PROFILE db64/sql64 65536 2291 {literals:1326 literalPrefix:34 shortcuts:345 shortPrefix:27 matches:923 matchBytes:63865 external:151 externalBytes:36065 cross:0 overlap:5 overlapBytes:56 word40:0 word40Bytes:0}
+LR96PROFILE db64/noise64 65536 66492 {literals:65272 literalPrefix:1 shortcuts:250 shortPrefix:0 matches:7 matchBytes:14 external:0 externalBytes:0 cross:0 overlap:0 overlapBytes:0 word40:0 word40Bytes:0}
+LR96PROFILE db64/repeat64 65536 80 {literals:8 literalPrefix:1 shortcuts:0 shortPrefix:0 matches:241 matchBytes:65528 external:0 externalBytes:0 cross:0 overlap:240 overlapBytes:65520 word40:240 word40Bytes:65520}
+LR96PROFILE db64/short 5 8 {literals:5 literalPrefix:1 shortcuts:0 shortPrefix:0 matches:0 matchBytes:0 external:0 externalBytes:0 cross:0 overlap:0 overlapBytes:0 word40:0 word40Bytes:0}
+LR96PROFILE repeat/log4 4096 372 {literals:199 literalPrefix:1 shortcuts:15 shortPrefix:0 matches:84 matchBytes:3882 external:0 externalBytes:0 cross:0 overlap:6 overlapBytes:839 word40:0 word40Bytes:0}
+LR96PROFILE repeat/text16 16384 2375 {literals:1935 literalPrefix:1 shortcuts:227 shortPrefix:0 matches:380 matchBytes:14222 external:0 externalBytes:0 cross:0 overlap:3 overlapBytes:9 word40:0 word40Bytes:0}
+LR96PROFILE repeat/text64 65536 6220 {literals:5382 literalPrefix:2 shortcuts:888 shortPrefix:0 matches:1004 matchBytes:59266 external:1 externalBytes:2 cross:0 overlap:2 overlapBytes:11 word40:0 word40Bytes:0}
+LR96PROFILE repeat/elf64 65536 24574 {literals:12009 literalPrefix:1 shortcuts:722 shortPrefix:0 matches:7391 matchBytes:52805 external:0 externalBytes:0 cross:0 overlap:21 overlapBytes:420 word40:0 word40Bytes:0}
+LR96PROFILE repeat/sql64 65536 5165 {literals:2989 literalPrefix:1 shortcuts:572 shortPrefix:0 matches:1733 matchBytes:61975 external:0 externalBytes:0 cross:0 overlap:14 overlapBytes:163 word40:1 word40Bytes:56}
+LR96PROFILE repeat/noise64 65536 66461 {literals:65326 literalPrefix:2 shortcuts:179 shortPrefix:1 matches:14 matchBytes:31 external:0 externalBytes:0 cross:0 overlap:0 overlapBytes:0 word40:0 word40Bytes:0}
+LR96PROFILE repeat/repeat64 65536 16 {literals:0 literalPrefix:0 shortcuts:0 shortPrefix:0 matches:241 matchBytes:65536 external:1 externalBytes:8 cross:1 overlap:241 overlapBytes:65528 word40:240 word40Bytes:65512}
+LR96PROFILE repeat/short 5 6 {literals:1 literalPrefix:1 shortcuts:0 shortPrefix:0 matches:1 matchBytes:4 external:1 externalBytes:4 cross:0 overlap:0 overlapBytes:0 word40:0 word40Bytes:0}
+--- PASS: TestLR96MatchProfiles (0.36s)
+PASS
+ok  	zeros3	0.368s
