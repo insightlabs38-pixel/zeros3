@@ -1,4 +1,4 @@
 # ZeroS3 Dot research state
 
-- MA144 ACTIVE; heartbeat 2026-12-06T11:35:07Z. Paired evidence confirms the main benefit arises from both stored and decoded proof scratch. Variant and harnesses published under MA144.
-- Preferred engine remains MA143 until the smaller header-aware refinement passes bounded memory, authenticated offload/readback and focused race / standalone qualification. Only audit/dot.
+- MA144 ACTIVE; heartbeat 2026-12-06T11:37:48Z. 128 KiB header-aware candidate reproduced the medium-record gain. Large blocked cases get an explicit stock-path guard; the exact alternate and comparison data are preserved.
+- MA143 remains preferred until MA144 guarded qualification closes. Publish only audit/dot.

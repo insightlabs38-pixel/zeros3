@@ -1,0 +1,67 @@
+=== RUN   TestMA144ProofParity
+--- PASS: TestMA144ProofParity (0.02s)
+=== RUN   TestMA144RemoteProof
+REMOTE144	8	135
+--- PASS: TestMA144RemoteProof (0.30s)
+=== RUN   TestMA144ScratchBound
+BOUND144	raw	4096	4140	0
+BOUND144	raw	65536	65580	0
+BOUND144	raw	262144	65580	0
+BOUND144	deflate	4096	65580	4096
+BOUND144	deflate	65536	65580	65536
+BOUND144	deflate	262144	65580	65536
+BOUND144	blocked	8192	65580	65536
+BOUND144	blocked	65536	65580	65536
+BOUND144	blocked	262144	65580	65536
+--- PASS: TestMA144ScratchBound (0.02s)
+=== RUN   TestDF23NativeColdRoundTrip
+--- PASS: TestDF23NativeColdRoundTrip (2.69s)
+=== RUN   TestDF23RebalanceRecodeOffload
+    zeros3_df23_test.go:340: recoded 3 packs, wrote 1561222 bytes for 4608000 misplaced logical; offloaded 1 packs in 1 objects
+--- PASS: TestDF23RebalanceRecodeOffload (3.32s)
+=== RUN   TestFB07SealedRawCarry
+=== RUN   TestFB07SealedRawCarry/two-hashes
+    zeros3_fb07_test.go:307: two-hashes writer_SHA=8192 sealed_SHA=8192 fallback=false
+=== RUN   TestFB07SealedRawCarry/altered-after-proof
+    zeros3_fb07_test.go:307: altered-after-proof writer_SHA=0 sealed_SHA=0 fallback=false
+=== RUN   TestFB07SealedRawCarry/compressed-source-fallback
+    zeros3_fb07_test.go:307: compressed-source-fallback writer_SHA=0 sealed_SHA=0 fallback=true
+--- PASS: TestFB07SealedRawCarry (0.02s)
+    --- PASS: TestFB07SealedRawCarry/two-hashes (0.00s)
+    --- PASS: TestFB07SealedRawCarry/altered-after-proof (0.01s)
+    --- PASS: TestFB07SealedRawCarry/compressed-source-fallback (0.01s)
+=== RUN   TestTierRebalance_MixedPacksAreRewritten
+--- PASS: TestTierRebalance_MixedPacksAreRewritten (0.08s)
+=== RUN   TestTierRebalance_DriftAndDuplicatesConverge
+--- PASS: TestTierRebalance_DriftAndDuplicatesConverge (0.09s)
+=== RUN   TestTierRebalance_CrashPointsConverge
+=== RUN   TestTierRebalance_CrashPointsConverge/rebalance-before-stage#1_loose=false
+=== RUN   TestTierRebalance_CrashPointsConverge/pack-record-written#3_loose=false
+=== RUN   TestTierRebalance_CrashPointsConverge/pack-after-sync#1_loose=false
+=== RUN   TestTierRebalance_CrashPointsConverge/pack-validated#1_loose=false
+=== RUN   TestTierRebalance_CrashPointsConverge/pack-published#1_loose=false
+=== RUN   TestTierRebalance_CrashPointsConverge/rebalance-published#1_loose=false
+=== RUN   TestTierRebalance_CrashPointsConverge/before-pack-delete#1_loose=false
+=== RUN   TestTierRebalance_CrashPointsConverge/pack-deleted#1_loose=false
+=== RUN   TestTierRebalance_CrashPointsConverge/rebalance-done#1_loose=false
+=== RUN   TestTierRebalance_CrashPointsConverge/pack-record-written#2_loose=true
+=== RUN   TestTierRebalance_CrashPointsConverge/pack-validated#1_loose=true
+=== RUN   TestTierRebalance_CrashPointsConverge/pack-published#1_loose=true
+=== RUN   TestTierRebalance_CrashPointsConverge/before-loose-delete#1_loose=true
+=== RUN   TestTierRebalance_CrashPointsConverge/before-loose-delete#5_loose=true
+--- PASS: TestTierRebalance_CrashPointsConverge (1.96s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/rebalance-before-stage#1_loose=false (0.12s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/pack-record-written#3_loose=false (0.10s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/pack-after-sync#1_loose=false (0.11s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/pack-validated#1_loose=false (0.10s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/pack-published#1_loose=false (0.12s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/rebalance-published#1_loose=false (0.12s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/before-pack-delete#1_loose=false (0.10s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/pack-deleted#1_loose=false (0.11s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/rebalance-done#1_loose=false (0.15s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/pack-record-written#2_loose=true (0.09s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/pack-validated#1_loose=true (0.09s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/pack-published#1_loose=true (0.10s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/before-loose-delete#1_loose=true (0.15s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/before-loose-delete#5_loose=true (0.49s)
+PASS

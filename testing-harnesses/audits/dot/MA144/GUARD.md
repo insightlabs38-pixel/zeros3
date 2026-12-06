@@ -1,0 +1,3 @@
+# Large-record control
+
+The 128 KiB header-aware experiment passed ordinary parity, bounded scratch, authenticated loopback (eight packs, 135 chunks), actual native cold codecs and rebalance/carry/crash fixtures. At 256 KiB, blocked records still allocated full decoded output and an average of 1.11–1.12× median wall was observed in short, highly variable samples. Guard the *whole* scratch change by logical width instead of partially reusing the stored buffer for these records. Records beyond the cap now take the original allocation/verification path even when the worker already holds scratch. The guard records that no scratch is created on a maximum-width blocked first record; exact guarded timing and race qualification are pending.
