@@ -1,0 +1,54 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -33298,6 +33298,7 @@
+ // Flush, exactly as bufio.Writer did. With one CPU, or when ablated, it
+ // degrades to inline writes with the same bytes and the same hash.
+ type packWriter struct {
++	borrowed       int // producer-owned buffers acquired for this writer
+ 	f              *os.File
+ 	body           hash.Hash
+ 	cur            *packWBuf
+@@ -33319,7 +33320,7 @@
+ 
+ const (
+ 	packWriteBufBytes = 256 << 10
+-	packWriteBufs     = 8
++	packWriteBufs     = 4
+ 	// packEarlySyncBytes starts an fsync of the staging file in the background
+ 	// each time this many bytes have been written, so the one Finish must wait
+ 	// for has little left to flush. An early fsync error is kept and fails the
+@@ -33345,9 +33346,7 @@
+ 	w.free = make(chan *packWBuf, packWriteBufs)
+ 	w.wch = make(chan *packWBuf, packWriteBufs)
+ 	w.hch = make(chan *packWBuf, packWriteBufs)
+-	for range packWriteBufs - 1 {
+-		w.free <- packWBufPool.Get().(*packWBuf)
+-	}
++	w.borrowed = 1 // cur was acquired before any pipeline work
+ 	w.syncCh = make(chan struct{}, 1)
+ 	w.wg.Add(2)
+ 	w.syncExit.Add(1)
+@@ -33433,7 +33432,22 @@
+ 	w.pend.Add(1)
+ 	w.wch <- b
+ 	w.hch <- b
+-	w.cur = <-w.free
++	w.cur = w.takeBuffer()
++}
++
++// takeBuffer prefers a recycled span, then grows the ring up to the
++// existing hard cap. Only the producer updates the acquisition count.
++func (w *packWriter) takeBuffer() *packWBuf {
++	select {
++	case b := <-w.free:
++		return b
++	default:
++	}
++	if w.borrowed < packWriteBufs {
++		w.borrowed++
++		return packWBufPool.Get().(*packWBuf)
++	}
++	return <-w.free
+ }
+ 
+ func (w *packWriter) Write(p []byte) (int, error) {

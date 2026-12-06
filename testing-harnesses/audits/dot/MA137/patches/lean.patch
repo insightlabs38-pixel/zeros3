@@ -1,0 +1,11 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -33319,7 +33319,7 @@
+ 
+ const (
+ 	packWriteBufBytes = 256 << 10
+-	packWriteBufs     = 8
++	packWriteBufs     = 4
+ 	// packEarlySyncBytes starts an fsync of the staging file in the background
+ 	// each time this many bytes have been written, so the one Finish must wait
+ 	// for has little left to flush. An early fsync error is kept and fails the

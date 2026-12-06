@@ -1,0 +1,13 @@
+lane	fixture	n	median_ns	B/op	allocs/op	paired_time_ratio
+base	medium-2	6	508429.5	1740.5	19.0	1.0
+base	small-2	6	10118.5	709.5	9.0	1.0
+base	wide-2	6	13475110.0	146348.0	20.0	1.0
+elastic	medium-2	6	551821.5	1390.0	19.0	1.1228
+elastic	small-2	6	9167.0	716.0	9.0	0.9204
+elastic	wide-2	6	14217804.0	141287.0	20.0	0.9555
+elastic-lean	medium-2	6	554698.5	1747.0	19.0	1.0659
+elastic-lean	small-2	6	9800.5	711.5	9.0	1.0295
+elastic-lean	wide-2	6	13974291.5	76228.0	20.0	1.017
+lean	medium-2	6	509240.0	1982.0	19.0	0.9908
+lean	small-2	6	8408.0	718.5	9.0	0.8817
+lean	wide-2	6	12562378.5	73723.5	19.5	1.0214
