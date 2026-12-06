@@ -1,2 +1,2 @@
 # Audit checkpoint
-MA183 active: qualify verified local recut pipeline; MA182 selected.
+MA183 complete: selected exact local multipart recut reuse; LR120 checks demand-leased pipeline memory.

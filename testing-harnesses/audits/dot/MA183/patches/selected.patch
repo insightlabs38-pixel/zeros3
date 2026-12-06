@@ -1,0 +1,87 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -2519,13 +2519,14 @@
+ var pipeBufPool = sync.Pool{New: func() any { b := make([]byte, pipeBufBytes); return &b }}
+ 
+ type pipeBatch struct {
+-	pb    *[]byte
+-	buf   []byte
+-	end   int // buf[:end] is covered by whole chunks
+-	cuts  []int
+-	sums  [][32]byte
+-	refs  atomic.Int32
+-	ready chan struct{} // receives once sums are filled
++	pb       *[]byte
++	buf      []byte
++	end      int // buf[:end] is covered by whole chunks
++	cuts     []int
++	sums     [][32]byte
++	verified []bool
++	refs     atomic.Int32
++	ready    chan struct{} // receives once sums are filled
+ }
+ 
+ type ingestPipe struct {
+@@ -2607,9 +2608,18 @@
+ 				return
+ 			}
+ 			start := 0
+-			for i, c := range b.cuts {
+-				b.sums[i] = sha256.Sum256(b.buf[start:c])
+-				start = c
++			if len(b.verified) == 0 {
++				for i, c := range b.cuts {
++					b.sums[i] = sha256.Sum256(b.buf[start:c])
++					start = c
++				}
++			} else {
++				for i, c := range b.cuts {
++					if !b.verified[i] {
++						b.sums[i] = sha256.Sum256(b.buf[start:c])
++					}
++					start = c
++				}
+ 			}
+ 		})
+ 		b.ready <- struct{}{}
+@@ -2689,8 +2699,10 @@
+ 			start = c
+ 			fireTestHook(hookBeforeChunkWrite)
+ 			sum := b.sums[i]
+-			if err := sink.Put(sum, chunk); err != nil {
+-				return fmt.Errorf("cas write failed: %w", err)
++			if len(b.verified) == 0 || !b.verified[i] || !s.knownPresent(sum, len(chunk)) {
++				if err := sink.Put(sum, chunk); err != nil {
++					return fmt.Errorf("cas write failed: %w", err)
++				}
+ 			}
+ 			res.chunks = append(res.chunks, chunkRef{SHA256: hex.EncodeToString(sum[:]), Length: int64(len(chunk))})
+ 			res.size += int64(len(chunk))
+@@ -2699,6 +2711,7 @@
+ 		return nil
+ 	}
+ 
++	var dispatched int64
+ 	var tail []byte // uncut bytes after the previous batch's last cut
+ 	eof := false
+ 	for !eof || len(tail) > 0 {
+@@ -2726,6 +2739,19 @@
+ 			continue
+ 		}
+ 		b.sums = slices.Grow(b.sums[:0], len(b.cuts))[:len(b.cuts)]
++		b.verified = b.verified[:0]
++		if opt.known != nil {
++			// The internal part reader already verified these bytes. Resolve the
++			// stateful cursor in producer order, before concurrent hash dispatch.
++			b.verified = slices.Grow(b.verified, len(b.cuts))[:len(b.cuts)]
++			start := 0
++			for i, c := range b.cuts {
++				b.sums[i], b.verified[i] = opt.known(dispatched+int64(start), int64(c-start))
++				start = c
++			}
++		}
++		dispatched += int64(b.end)
++
+ 		b.refs.Store(p.consume)
+ 		p.objCh <- b
+ 		if p.md5Ch != nil {

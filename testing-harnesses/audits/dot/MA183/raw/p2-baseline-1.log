@@ -1,0 +1,24 @@
+=== RUN   TestMA183SignedMultipartPanel
+=== RUN   TestMA183SignedMultipartPanel/real-aligned
+MA183SIGNED real-aligned 0 853 70268057
+MA183SIGNED real-aligned 1 853 72618539
+MA183SIGNED real-aligned 2 853 75225267
+MA183SIGNED real-aligned 3 853 92549372
+MA183SIGNED real-aligned 4 853 69680248
+=== RUN   TestMA183SignedMultipartPanel/real-shift
+MA183SIGNED real-shift 0 853 136915755
+MA183SIGNED real-shift 1 853 78219055
+MA183SIGNED real-shift 2 853 71547368
+MA183SIGNED real-shift 3 853 70854072
+MA183SIGNED real-shift 4 853 70096979
+=== RUN   TestMA183SignedMultipartPanel/zero-shift
+MA183SIGNED zero-shift 0 192 86062100
+MA183SIGNED zero-shift 1 192 69105819
+MA183SIGNED zero-shift 2 192 68617211
+MA183SIGNED zero-shift 3 192 76557936
+MA183SIGNED zero-shift 4 192 87257213
+--- PASS: TestMA183SignedMultipartPanel (7.22s)
+    --- PASS: TestMA183SignedMultipartPanel/real-aligned (2.44s)
+    --- PASS: TestMA183SignedMultipartPanel/real-shift (2.58s)
+    --- PASS: TestMA183SignedMultipartPanel/zero-shift (2.19s)
+PASS

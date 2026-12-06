@@ -72,3 +72,5 @@ The audit branch root is historical. Work in a detached checkout of closed DF44 
 - **MA178** exact portable proof without an unused second frame, and owned comparison scratch for paged creation. Apply MA178/patches/selected.patch after MA177. Cumulative SHA-256: dc1f33205c6e06a131db5864e2fcd7146f48178f834c95ae71aa62b27acca06d.
 
 - **MA182** return all owned upload pipeline buffers after worker shutdown, including aborts. Apply MA182/patches/selected.patch after MA178. Cumulative SHA-256: 1d69b3bed7ce42821874f2556f6b66f2b06baf9f9a701285d4e2010e0c648b7b. MA179–MA181 are independent previews/artifacts.
+
+- **MA183** retain already verified local multipart span proof during pipelined recuts, with exact storage presence fallback. Apply MA183/patches/selected.patch after MA182. Cumulative SHA-256: 1c255adc5b7d98f1a2290678d95ac9ff77aefb68b24d231d2507ff4bcbc5fe99.

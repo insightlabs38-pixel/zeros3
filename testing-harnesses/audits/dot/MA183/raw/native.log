@@ -1,0 +1,62 @@
+=== RUN   TestMA183KnownSpansActualPinnedAndMissingStorage
+=== RUN   TestMA183KnownSpansActualPinnedAndMissingStorage/true
+=== RUN   TestMA183KnownSpansActualPinnedAndMissingStorage/false
+--- PASS: TestMA183KnownSpansActualPinnedAndMissingStorage (0.13s)
+    --- PASS: TestMA183KnownSpansActualPinnedAndMissingStorage/true (0.04s)
+    --- PASS: TestMA183KnownSpansActualPinnedAndMissingStorage/false (0.06s)
+=== RUN   TestMA183NormalProbeWithBothHashes
+--- PASS: TestMA183NormalProbeWithBothHashes (0.01s)
+=== RUN   TestMA183CandidateKeepsBoundaryAndSHAWithoutKnownHints
+--- PASS: TestMA183CandidateKeepsBoundaryAndSHAWithoutKnownHints (0.00s)
+=== RUN   TestDF20MultipartPartReuse
+--- PASS: TestDF20MultipartPartReuse (1.91s)
+=== RUN   TestDF20MultipartSpans
+--- PASS: TestDF20MultipartSpans (0.00s)
+=== RUN   TestP1A_CDCBoundaryMatchesReference
+    zeros3_p1a_test.go:89: zeros eof=false: 12 identical cuts
+    zeros3_p1a_test.go:89: zeros eof=true: 12 identical cuts
+    zeros3_p1a_test.go:89: ones eof=false: 12 identical cuts
+    zeros3_p1a_test.go:89: ones eof=true: 12 identical cuts
+    zeros3_p1a_test.go:89: periodic eof=false: 16 identical cuts
+    zeros3_p1a_test.go:89: periodic eof=true: 16 identical cuts
+    zeros3_p1a_test.go:89: text eof=false: 11 identical cuts
+    zeros3_p1a_test.go:89: text eof=true: 11 identical cuts
+    zeros3_p1a_test.go:89: lowentropy eof=false: 68 identical cuts
+    zeros3_p1a_test.go:89: lowentropy eof=true: 68 identical cuts
+    zeros3_p1a_test.go:89: random eof=false: 635 identical cuts
+    zeros3_p1a_test.go:89: random eof=true: 635 identical cuts
+--- PASS: TestP1A_CDCBoundaryMatchesReference (0.55s)
+=== RUN   TestP1A_PipelinedIngestMatchesSerial
+--- PASS: TestP1A_PipelinedIngestMatchesSerial (1.10s)
+=== RUN   TestP1A_PipelinedIngestReadErrorAndCleanup
+--- PASS: TestP1A_PipelinedIngestReadErrorAndCleanup (0.08s)
+=== RUN   TestP1A_VerifyPackExactEquivalentToFull
+    zeros3_p1a_test.go:321: 2768 single-bit corruptions rejected by both verifiers
+--- PASS: TestP1A_VerifyPackExactEquivalentToFull (6.07s)
+=== RUN   TestP1A_VerifyPackExactRejectsOtherValidPack
+--- PASS: TestP1A_VerifyPackExactRejectsOtherValidPack (0.00s)
+=== RUN   TestP1A_PackWriterMatchesReferenceAndReportsErrors
+--- PASS: TestP1A_PackWriterMatchesReferenceAndReportsErrors (1.50s)
+=== RUN   TestP1A_PipelinedSinkFailureStopsEverything
+--- PASS: TestP1A_PipelinedSinkFailureStopsEverything (0.10s)
+=== RUN   TestP1A_PipelinedPrematureEOFAndSlowReaders
+--- PASS: TestP1A_PipelinedPrematureEOFAndSlowReaders (0.15s)
+=== RUN   TestP1A_PipelinedCancellationMidChunk
+--- PASS: TestP1A_PipelinedCancellationMidChunk (0.09s)
+=== RUN   TestP1A_PackPublishFailureFailsRequestAndCleansUp
+--- PASS: TestP1A_PackPublishFailureFailsRequestAndCleansUp (0.06s)
+=== RUN   TestP1A_StagedPackCorruptionIsCaughtByBackgroundVerify
+--- PASS: TestP1A_StagedPackCorruptionIsCaughtByBackgroundVerify (0.12s)
+=== RUN   TestP1A_BackgroundJobCrashPropagatesToRequest
+--- PASS: TestP1A_BackgroundJobCrashPropagatesToRequest (0.20s)
+=== RUN   TestP1A_RepeatedChunksAcrossInFlightPacksWrittenOnce
+--- PASS: TestP1A_RepeatedChunksAcrossInFlightPacksWrittenOnce (0.11s)
+=== RUN   TestP1A_ConcurrentPipelinedPutsRoundTrip
+--- PASS: TestP1A_ConcurrentPipelinedPutsRoundTrip (1.12s)
+=== RUN   TestP1A_PackWriterEarlySyncErrorIsSticky
+    zeros3_p1a_test.go:667: single CPU: no early fsync
+--- SKIP: TestP1A_PackWriterEarlySyncErrorIsSticky (0.00s)
+=== RUN   TestDirectPack_MultipartPartsAndCompleteAreCanonical
+--- PASS: TestDirectPack_MultipartPartsAndCompleteAreCanonical (0.31s)
+PASS
+ok  	zeros3	13.652s
