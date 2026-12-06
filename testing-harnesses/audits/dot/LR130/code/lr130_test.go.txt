@@ -1,0 +1,144 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"runtime"
+	"strconv"
+	"testing"
+	"time"
+)
+
+func lr130Budget(n [3]int, mode string) (cells [3]int) {
+	for k, m := range n {
+		cells[k] = locFilterBlocks(m)
+	}
+	total := cells[0] + cells[1] + cells[2]
+	if mode == "uniform" {
+		return
+	}
+	var b [2]int
+	switch mode {
+	case "front-light":
+		b = [2]int{18, 13}
+	case "front-heavy":
+		b = [2]int{24, 18}
+	case "protect-large":
+		b = [2]int{7, 7}
+	}
+	for j, x := range b {
+		cells[j] = max(1, (x*n[j]+255)/256)
+	}
+	cells[2] = total - cells[0] - cells[1]
+	if cells[2] < 1 {
+		panic("bad budget")
+	}
+	return
+}
+func lr130Filter(rows []locRec, count int) *locFilter {
+	f := &locFilter{blocks: make([][8]uint32, count)}
+	for i := range rows {
+		f.add(&rows[i].sum)
+	}
+	return f
+}
+
+type lr130Mix struct {
+	name    string
+	present int
+	recent  bool
+}
+
+func TestLR130Budget(t *testing.T) {
+	base, _ := strconv.Atoi(os.Getenv("LR130_N"))
+	if base < 1024 {
+		t.Skip("set LR130_N at least 1024")
+	}
+	seed, e := strconv.ParseUint(os.Getenv("LR130_SEED"), 10, 64)
+	if e != nil {
+		t.Fatal(e)
+	}
+	n := [3]int{base / 64, base / 8, base}
+	st := &packState{}
+	for j, num := range n {
+		r := make([]locRec, num)
+		for i := range r {
+			r[i].sum = ma195Hash(i, seed+uint64(j))
+			r[i].lc = 512
+		}
+		st.levels = append(st.levels, buildLocIndexF(r, nil, false))
+	}
+	q := make([][32]byte, 1<<18)
+	target := make([]int, len(q))
+	candidates := []string{"uniform", "front-light", "front-heavy", "protect-large"}
+	for _, m := range []lr130Mix{{"absent", 0, false}, {"ingest", 1, false}, {"recent", 20, true}, {"cold", 20, false}, {"dedup", 80, false}} {
+		want := 0
+		for i := range q {
+			target[i] = -1
+			q[i] = ma195Hash(i, seed+917329)
+			if i*73%100 < m.present {
+				j := 2
+				if m.recent {
+					j = 0
+				}
+				if i%5 == 0 {
+					j = 1
+				}
+				row := &st.levels[j].recs[(i*1393+8021)%len(st.levels[j].recs)]
+				q[i] = row.sum
+				target[i] = j
+				want++
+			}
+		}
+		for rep := 0; rep < 7; rep++ {
+			for j := range candidates {
+				mode := candidates[(j+rep)%len(candidates)]
+				cells := lr130Budget(n, mode)
+				runtime.GC()
+				start := time.Now()
+				for k, ix := range st.levels {
+					ix.filter = lr130Filter(ix.recs, cells[k])
+				}
+				build := time.Since(start)
+				hit := 0
+				start = time.Now()
+				var out [128]*locRec
+				for at := 0; at < len(q); at += len(out) {
+					end := min(at+len(out), len(q))
+					st.bestMany(q[at:end], out[:end-at])
+					for k, r := range out[:end-at] {
+						if r != nil {
+							if r.sum != q[at+k] {
+								t.Fatal("non-exact membership")
+							}
+							hit++
+						}
+					}
+				}
+				dt := time.Since(start)
+				if hit != want {
+					t.Fatalf("%s %s lost key: %d / %d", mode, m.name, hit, want)
+				}
+				var fp, visited [3]int64
+				for k := range q {
+					for l, ix := range st.levels {
+						visited[l]++
+						pass := ix.filter.has(&q[k])
+						if l == target[k] {
+							if !pass {
+								t.Fatal("filter false negative")
+							}
+							break
+						}
+						if pass {
+							fp[l]++
+						}
+					}
+				}
+				fmt.Printf("LR130 mode=%s mix=%s n=%d seed=%d rep=%d q=%d ns=%d buildns=%d bytes=%d blockA=%d blockB=%d blockC=%d fpA=%d fpB=%d fpC=%d visitA=%d visitB=%d visitC=%d exact=%d\n",
+					mode, m.name, base, seed, rep, len(q), dt.Nanoseconds(), build.Nanoseconds(), 32*(cells[0]+cells[1]+cells[2]), cells[0], cells[1], cells[2],
+					fp[0], fp[1], fp[2], visited[0], visited[1], visited[2], hit)
+			}
+		}
+	}
+}
