@@ -1,0 +1,208 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -19078,7 +19078,8 @@
+ 	// so there is no in-memory snapshot state for OpenStore to rebuild at
+ 	// replay time, and this field is the only new thing OpenStore adds
+ 	// for M8E.
+-	snapshotMu sync.RWMutex
++	snapshotMu          sync.RWMutex
++	snapshotPageRead234 func([32]byte) ([]byte, bool, error)
+ 
+ 	// packSt is the pack locator snapshot (section 4b). It is an
+ 	// acceleration structure rebuilt from the immutable packs at open and
+@@ -19327,6 +19328,17 @@
+ 	} else {
+ 		s.readerLock = lock
+ 	}
++	if slices.Contains(s.formatSnapshot().Features, snapshotSlabsFeature235) {
++		if !slices.Contains(s.formatSnapshot().Features, snapshotPagesFeature) {
++			s.Close()
++			return nil, errors.New("store: snapshot slabs require paged snapshot support")
++		}
++		s.snapshotPageRead234, err = openSnapshotSlabs235(root)
++		if err != nil {
++			s.Close()
++			return nil, fmt.Errorf("store: packed snapshot page directory: %w", err)
++		}
++	}
+ 	if activateJournal && s.journal.group == nil {
+ 		s.Close()
+ 		return nil, errors.New("store: journal feature activation requires the opt-in J2 writer")
+@@ -58949,7 +58961,18 @@
+ 	var compare bytes.Buffer
+ 	b := newMetadataTree(key, func(sum [32]byte, body []byte) error {
+ 		path := filepath.Join(dir, hex.EncodeToString(sum[:]))
+-		prior, err := readSnapshotOwned113(path, metaPageLimit, &compare)
++		var prior []byte
++		var err error
++		var packed bool
++		if s.snapshotPageRead234 != nil {
++			prior, packed, err = s.snapshotPageRead234(sum)
++			if err != nil {
++				return err
++			}
++		}
++		if !packed {
++			prior, err = readSnapshotOwned113(path, metaPageLimit, &compare)
++		}
+ 		if err == nil {
+ 			if !bytes.Equal(prior, body) {
+ 				return fmt.Errorf("%w: existing shared snapshot page differs", errSnapshotCorrupt)
+@@ -59006,6 +59029,11 @@
+ 		if notePage != nil {
+ 			notePage(sum)
+ 		}
++		if s.snapshotPageRead234 != nil {
++			if b, ok, e := s.snapshotPageRead234(sum); ok || e != nil {
++				return b, e
++			}
++		}
+ 		return readBoundedFile(filepath.Join(dir, hex.EncodeToString(sum[:])), metaPageLimit)
+ 	}, func(key []byte, entry *objectEntry) error {
+ 		if uint64(len(d.Entries)) >= i.rows || !validSnapshotUUID(entry.manifestUUID) || entry.seq != 0 {
+@@ -59390,6 +59418,11 @@
+ 	var spans [][]byte
+ 	n, _, e := walkMetadataTreeHooks177(i.root, func(sha [32]byte) ([]byte, error) {
+ 
++		if s.snapshotPageRead234 != nil {
++			if b, ok, e := s.snapshotPageRead234(sha); ok || e != nil {
++				return b, e
++			}
++		}
+ 		path := filepath.Join(dir, hex.EncodeToString(sha[:]))
+ 		// Tree decoding owns keys, strings and row fields before it
+ 		// visits a child. The next read may reuse the raw page scratch.
+@@ -120102,7 +120135,7 @@
+ // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
+ func (f storeFormat) unknownFeature() string {
+ 	for _, x := range f.Features {
+-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature {
++		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != snapshotSlabsFeature235 && x != remotePackFeature && x != remoteManagedFeature {
+ 			return x
+ 		}
+ 	}
+@@ -146925,3 +146958,124 @@
+ 	}
+ 	return (snapshotPortable178{payload: p}).sum(), nil
+ }
++
++const snapshotSlabsFeature235 = "snapshot-page-slabs-lab-1"
++
++type snapshotSlabSpan235 struct{ off, n int }
++type snapshotSlabLoc235 struct {
++	path string
++	span snapshotSlabSpan235
++}
++
++func snapshotSlabIndex235(path string) (map[[32]byte]snapshotSlabSpan235, error) {
++	f, e := os.Open(path)
++	if e != nil {
++		return nil, e
++	}
++	defer f.Close()
++	st, e := f.Stat()
++	if e != nil {
++		return nil, e
++	}
++	var h [16]byte
++	if _, e = io.ReadFull(f, h[:]); e != nil {
++		return nil, e
++	}
++	n := int(binary.BigEndian.Uint32(h[8:12]))
++	if string(h[:8]) != "ZPLAB150" || n < 1 || n > 2048 || 16+int64(n)*40 > st.Size() {
++		return nil, errors.New("invalid slab directory")
++	}
++	raw := make([]byte, n*40)
++	if _, e = io.ReadFull(f, raw); e != nil {
++		return nil, e
++	}
++	if crc32.Checksum(raw, castagnoliTable) != binary.BigEndian.Uint32(h[12:16]) {
++		return nil, errors.New("slab directory CRC differs")
++	}
++	out := make(map[[32]byte]snapshotSlabSpan235, n)
++	spans := make([]snapshotSlabSpan235, 0, n)
++	var prior [32]byte
++	for i := range n {
++		q := raw[i*40:]
++		var k [32]byte
++		copy(k[:], q)
++		v := snapshotSlabSpan235{int(binary.BigEndian.Uint32(q[32:36])), int(binary.BigEndian.Uint32(q[36:40]))}
++		if (i != 0 && bytes.Compare(prior[:], k[:]) >= 0) || v.off < 16+n*40 || v.n < 1 || v.n > metaPageLimit || int64(v.off)+int64(v.n) > st.Size() {
++			return nil, errors.New("invalid slab span")
++		}
++		out[k] = v
++		spans = append(spans, v)
++		prior = k
++	}
++	slices.SortFunc(spans, func(a, b snapshotSlabSpan235) int { return a.off - b.off })
++	pos := 16 + n*40
++	for _, v := range spans {
++		if v.off != pos {
++			return nil, errors.New("invalid overlap or gap in slab")
++		}
++		pos += v.n
++	}
++	if int64(pos) != st.Size() {
++		return nil, errors.New("incorrect slab body extent")
++	}
++	return out, nil
++}
++
++func openSnapshotSlabs235(root string) (func([32]byte) ([]byte, bool, error), error) {
++	const header, record, maxRecord = 24, 44, 16384
++	file := filepath.Join(root, "lab-registry", "current")
++	b, e := readBoundedFile(file, header+record*maxRecord)
++	if e != nil {
++		return nil, e
++	}
++	if len(b) < header || string(b[:8]) != "ZREG231A" {
++		return nil, errors.New("invalid snapshot slab registry")
++	}
++	n := int(binary.BigEndian.Uint32(b[16:20]))
++	if n < 0 || n > maxRecord || len(b) != header+n*record || crc32.Update(crc32.Checksum(b[:20], castagnoliTable), castagnoliTable, b[header:]) != binary.BigEndian.Uint32(b[20:24]) {
++		return nil, errors.New("invalid snapshot slab registry checksum or length")
++	}
++	locs := make(map[[32]byte]snapshotSlabLoc235, n)
++	opened := make(map[uint32]map[[32]byte]snapshotSlabSpan235)
++	var prior [32]byte
++	for i := range n {
++		q := b[header+i*record:]
++		var k [32]byte
++		copy(k[:], q)
++		if i > 0 && bytes.Compare(prior[:], k[:]) >= 0 {
++			return nil, errors.New("invalid registry digest order")
++		}
++		seg := binary.BigEndian.Uint32(q[32:36])
++		path := filepath.Join(root, "lab-slabs", fmt.Sprintf("slab-%08x", seg))
++		index, ok := opened[seg]
++		if !ok {
++			index, e = snapshotSlabIndex235(path)
++			if e != nil {
++				return nil, e
++			}
++			opened[seg] = index
++		}
++		v, ok := index[k]
++		if !ok || v.off != int(binary.BigEndian.Uint32(q[36:40])) || v.n != int(binary.BigEndian.Uint32(q[40:44])) {
++			return nil, errors.New("registry disagrees with slab directory")
++		}
++		locs[k] = snapshotSlabLoc235{path, v}
++		prior = k
++	}
++	return func(k [32]byte) ([]byte, bool, error) {
++		l, ok := locs[k]
++		if !ok {
++			return nil, false, nil
++		}
++		f, e := os.Open(l.path)
++		if e != nil {
++			return nil, true, e
++		}
++		defer f.Close()
++		data := make([]byte, l.span.n)
++		if _, e = f.ReadAt(data, int64(l.span.off)); e != nil {
++			return nil, true, e
++		}
++		return data, true, nil
++	}, nil
++}

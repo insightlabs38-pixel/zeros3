@@ -1,0 +1,26 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"strings"
+	"testing"
+)
+
+func TestMA235OldRefusal(t *testing.T) {
+	root := os.Getenv("MA235_ROOT")
+	if root == "" {
+		t.Fatal("need MA235_ROOT")
+	}
+	for _, f := range []func(string) (*Store, error){OpenStore, OpenStoreShared} {
+		s, e := f(root)
+		if e == nil {
+			s.Close()
+			t.Fatal("unmodified binary opened a store requiring slabs")
+		}
+		if !strings.Contains(e.Error(), "snapshot-page-slabs-lab-1") {
+			t.Fatal("wrong refusal", e)
+		}
+	}
+	fmt.Println("MA235_OLD blocked read and write")
+}
