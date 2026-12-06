@@ -1,0 +1,37 @@
+//go:build df45retro
+
+package main
+
+// DF45 Phase A retrospective (research): the producer sums the guard test would give each release's zeros3.go.
+// DF45_RETRO="label=path ..." ; go test -tags df45retro -run TestDF45Retro -v .
+
+import (
+	"fmt"
+	"os"
+	"strings"
+	"testing"
+)
+
+func TestDF45Retro(t *testing.T) {
+	for _, lp := range strings.Fields(os.Getenv("DF45_RETRO")) {
+		label, path, _ := strings.Cut(lp, "=")
+		src, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		sums, res, err := df45ProducerSums(src)
+		if err != nil {
+			t.Logf("%s: %v", label, err)
+			continue
+		}
+		for _, k := range "CDEFKLNOPRS" {
+			if c := res[byte(k)]; c != nil {
+				s := sums[byte(k)]
+				if len(s) > 16 {
+					s = s[:16]
+				}
+				fmt.Printf("RETRO\t%s\t%c\t%d\t%d\t%s\n", label, k, len(c.Decls), len(c.Escaped), s)
+			}
+		}
+	}
+}
