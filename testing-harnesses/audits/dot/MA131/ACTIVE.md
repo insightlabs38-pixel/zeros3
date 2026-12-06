@@ -1,0 +1,4 @@
+# MA131 active: exact wire range text fast paths
+MA130 preferred SHA-256 2b435dfb42096cc6ab52ac9bcc04f91fa0d14d7ff2f6b0b816cfd33d8fad8975 on closed DF44 f59a37a6a703ecfe893fb522540d822336de658b. The ordinary 206 response spells the exact offset, end and size the caller already knows. Test matching that canonical text directly and retain the existing parser unchanged for every mismatch and diagnostic. Separately test constructing the outbound Range string using decimal appends. No signing, retry, digest, allowed status or accepted range policy changes.
+
+Standalone lanes: incumbent, inbound shortcut, outbound formatting, both. Check exact actions and unchanged diagnostic text on 32,768 rows per lane. Measure the checker in isolation, small actual read paths with a local RoundTripper, and existing native offload and signed endpoint qualification. Do not use a parser-only claim as a throughput claim.
