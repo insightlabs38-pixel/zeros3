@@ -1,0 +1,7 @@
+lane	baseline	selected	disposition
+p4_loose_verify	13.89 ms; 14.83 MB	10.75 ms; 3.38 MB	selected
+p4_raw_verify	14.47 ms; 15.08 MB	10.66 ms; 3.63 MB	selected
+p4_deflate_verify	17.22 ms; 15.77 MB	11.85 ms; 4.13 MB	selected
+p4_blocked_verify	23.97 ms; 17.75 MB	23.55 ms; 4.20 MB	large allocation win
+p4_p2_blocked_import_elapsed	22.33/28.03 ms	24.72/26.68 ms	unstable elapsed
+virtual_retired_eight	existing materialization	identical verified result and wrong-length errors	preserved

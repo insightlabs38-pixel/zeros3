@@ -1,5 +1,6 @@
 # Campaign state
 
-MA172 active after LR109. Preferred engine remains MA171 0d844c04e43c2636914e085300e951b233a49d41d573d19c198261f1a09522c8.
-Actual thin archive verification/import reusing bounded private CAS read scratch is in qualification.
+MA172 selected audit patch: bounded private CAS read workspace for thin bundle verify and import.
+Preferred engine 68d8f48863d16f59c81ccce6ee55fadc6a66c4c8819e4ff66c0c3db582649fcb.
+Next LR110: real release pairs, base-only residual pricing in portable thin archives, with independent compression controls.
 Publication audit/dot only.

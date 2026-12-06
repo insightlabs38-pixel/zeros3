@@ -62,3 +62,5 @@ The audit branch root is historical. Work in a detached checkout of closed DF44 
 - **MA167** bounded verified recipe decode and scratch in J2 replay. Apply MA167/patches/selected.patch after MA166. Cumulative SHA-256: 92c9f45b630c678add6e57e3969e13e957c1bd0afa95066a192e8763c8c5deba.
 
 - **MA171** one verified bundle source decode and bounded exact repetition folding. Apply MA171/patches/selected.patch after MA167. Cumulative SHA-256: 0d844c04e43c2636914e085300e951b233a49d41d573d19c198261f1a09522c8. MA168, MA169 and MA170 remain independent previews.
+
+- **MA172** private bounded returned-byte workspace for exact thin bundle base proofs. Apply MA172/patches/selected.patch after MA171. Cumulative SHA-256: 68d8f48863d16f59c81ccce6ee55fadc6a66c4c8819e4ff66c0c3db582649fcb.

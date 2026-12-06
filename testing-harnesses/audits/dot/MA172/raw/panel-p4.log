@@ -1,0 +1,144 @@
+=== RUN   TestMA172ActualPaths
+=== RUN   TestMA172ActualPaths/loose
+MA172SHAPE loose refs=80 logical=11260868 wire=196330 loose=80 raw=0 compressed=0 blocked=0
+MA172PATH loose verify-file 0 0 15945614 14839024 2289
+MA172PATH loose import-idempotent 0 0 20017129 15056936 2417
+MA172PATH loose verify-file 0 1 11440800 3378968 2113
+MA172PATH loose import-idempotent 0 1 10648625 3600672 2211
+MA172PATH loose verify-file 1 1 11599112 3378944 2113
+MA172PATH loose import-idempotent 1 1 10580122 3612840 2260
+MA172PATH loose verify-file 1 0 13260170 14823296 2272
+MA172PATH loose import-idempotent 1 0 13948306 15052088 2414
+MA172PATH loose verify-file 2 0 14369586 14823296 2272
+MA172PATH loose import-idempotent 2 0 14942090 15050464 2383
+MA172PATH loose verify-file 2 1 10546120 3384224 2121
+MA172PATH loose import-idempotent 2 1 11491772 3607608 2254
+MA172PATH loose verify-file 3 1 10498088 3384224 2121
+MA172PATH loose import-idempotent 3 1 11426664 3612936 2262
+MA172PATH loose verify-file 3 0 13914470 14828576 2280
+MA172PATH loose import-idempotent 3 0 14282130 15051960 2413
+MA172PATH loose verify-file 4 0 13226503 14833920 2287
+MA172PATH loose import-idempotent 4 0 12774551 15057320 2420
+MA172PATH loose verify-file 4 1 10961081 3378944 2113
+MA172PATH loose import-idempotent 4 1 10450697 3600672 2211
+MA172PATH loose verify-file 5 1 10443932 3384224 2121
+MA172PATH loose import-idempotent 5 1 10050889 3600672 2211
+MA172PATH loose verify-file 5 0 15661200 14823296 2272
+MA172PATH loose import-idempotent 5 0 15370226 15045024 2370
+MA172PATH loose verify-file 6 0 12998059 14828576 2280
+MA172PATH loose import-idempotent 6 0 14876802 15050256 2376
+MA172PATH loose verify-file 6 1 10967657 3379008 2114
+MA172PATH loose import-idempotent 6 1 10533261 3600688 2211
+MA172PATH loose verify-file 7 1 10402403 3379056 2114
+MA172PATH loose import-idempotent 7 1 10644283 3605904 2217
+MA172PATH loose verify-file 7 0 13856829 14823312 2272
+MA172PATH loose import-idempotent 7 0 15000544 15045184 2372
+=== RUN   TestMA172ActualPaths/sealed-raw
+MA172SHAPE sealed-raw refs=80 logical=11260868 wire=196330 loose=0 raw=80 compressed=0 blocked=0
+MA172PATH sealed-raw verify-file 0 0 16250253 15071600 2199
+MA172PATH sealed-raw import-idempotent 0 0 14827342 15300416 2359
+MA172PATH sealed-raw verify-file 0 1 10289739 3632096 1877
+MA172PATH sealed-raw import-idempotent 0 1 9900808 3860552 2034
+MA172PATH sealed-raw verify-file 1 1 11444185 3637304 1883
+MA172PATH sealed-raw import-idempotent 1 1 11233923 3860664 2035
+MA172PATH sealed-raw verify-file 1 0 13629882 15079432 2253
+MA172PATH sealed-raw import-idempotent 1 0 14445677 15305792 2366
+MA172PATH sealed-raw verify-file 2 0 14485396 15084696 2260
+MA172PATH sealed-raw import-idempotent 2 0 14710631 15300560 2360
+MA172PATH sealed-raw verify-file 2 1 11135110 3637336 1884
+MA172PATH sealed-raw import-idempotent 2 1 11455658 3853312 1985
+MA172PATH sealed-raw verify-file 3 1 10642360 3632208 1878
+MA172PATH sealed-raw import-idempotent 3 1 11602339 3860576 2034
+MA172PATH sealed-raw verify-file 3 0 13991943 15079320 2252
+MA172PATH sealed-raw import-idempotent 3 0 19869436 15313032 2415
+MA172PATH sealed-raw verify-file 4 0 13056521 15079320 2252
+MA172PATH sealed-raw import-idempotent 4 0 15710613 15307800 2409
+MA172PATH sealed-raw verify-file 4 1 11170748 3632072 1877
+MA172PATH sealed-raw import-idempotent 4 1 13807495 3860552 2034
+MA172PATH sealed-raw verify-file 5 1 10671920 3632072 1877
+MA172PATH sealed-raw import-idempotent 5 1 11101533 3853312 1985
+MA172PATH sealed-raw verify-file 5 0 26212042 15084552 2258
+MA172PATH sealed-raw import-idempotent 5 0 16063952 15300560 2360
+MA172PATH sealed-raw verify-file 6 0 15606396 15079320 2252
+MA172PATH sealed-raw import-idempotent 6 0 15721561 15300560 2360
+MA172PATH sealed-raw verify-file 6 1 10428177 3637304 1883
+MA172PATH sealed-raw import-idempotent 6 1 11306523 3853312 1985
+MA172PATH sealed-raw verify-file 7 1 9902735 3632096 1877
+MA172PATH sealed-raw import-idempotent 7 1 10265772 3860552 2034
+MA172PATH sealed-raw verify-file 7 0 14456303 15084584 2259
+MA172PATH sealed-raw import-idempotent 7 0 14679939 15308248 2418
+=== RUN   TestMA172ActualPaths/sealed-deflate
+MA172SHAPE sealed-deflate refs=80 logical=11260868 wire=196330 loose=0 raw=44 compressed=36 blocked=0
+MA172PATH sealed-deflate verify-file 0 0 15520809 15707120 2746
+MA172PATH sealed-deflate import-idempotent 0 0 20927842 15994816 2858
+MA172PATH sealed-deflate verify-file 0 1 12639153 4159872 2322
+MA172PATH sealed-deflate import-idempotent 0 1 11806736 4381608 2433
+MA172PATH sealed-deflate verify-file 1 1 12070790 4099072 2327
+MA172PATH sealed-deflate import-idempotent 1 1 13180298 4328928 2497
+MA172PATH sealed-deflate verify-file 1 0 16134534 15767568 2741
+MA172PATH sealed-deflate import-idempotent 1 0 17440733 15995640 2870
+MA172PATH sealed-deflate verify-file 2 0 17105658 15701400 2737
+MA172PATH sealed-deflate import-idempotent 2 0 35295682 16067760 2917
+MA172PATH sealed-deflate verify-file 2 1 11881103 4099232 2329
+MA172PATH sealed-deflate import-idempotent 2 1 13902277 4321304 2438
+MA172PATH sealed-deflate verify-file 3 1 11542989 4098960 2326
+MA172PATH sealed-deflate import-idempotent 3 1 11702189 4381608 2433
+MA172PATH sealed-deflate verify-file 3 0 17096841 15767456 2740
+MA172PATH sealed-deflate import-idempotent 3 0 17878313 15923272 2849
+MA172PATH sealed-deflate verify-file 4 0 19548823 15766912 2738
+MA172PATH sealed-deflate import-idempotent 4 0 20059498 15932272 2911
+MA172PATH sealed-deflate verify-file 4 1 11814829 4098960 2326
+MA172PATH sealed-deflate import-idempotent 4 1 11813932 4323392 2483
+MA172PATH sealed-deflate verify-file 5 1 15727210 4164448 2325
+MA172PATH sealed-deflate import-idempotent 5 1 16530250 4447688 2436
+MA172PATH sealed-deflate verify-file 5 0 17336847 15640840 2743
+MA172PATH sealed-deflate import-idempotent 5 0 17515588 15932128 2906
+MA172PATH sealed-deflate verify-file 6 0 82432282 15767456 2740
+MA172PATH sealed-deflate import-idempotent 6 0 29362123 16061224 2864
+MA172PATH sealed-deflate verify-file 6 1 11644628 4159232 2319
+MA172PATH sealed-deflate import-idempotent 6 1 13069181 4321416 2439
+MA172PATH sealed-deflate verify-file 7 1 11768264 4230144 2329
+MA172PATH sealed-deflate import-idempotent 7 1 18205533 4321304 2438
+MA172PATH sealed-deflate verify-file 7 0 27485819 15773208 2748
+MA172PATH sealed-deflate import-idempotent 7 0 24402228 15799664 2863
+=== RUN   TestMA172ActualPaths/sealed-blocked
+MA172SHAPE sealed-blocked refs=80 logical=12582912 wire=196330 loose=0 raw=44 compressed=0 blocked=36
+MA172PATH sealed-blocked verify-file 0 0 25878253 17756616 2794
+MA172PATH sealed-blocked import-idempotent 0 0 24088203 17960024 2857
+MA172PATH sealed-blocked verify-file 0 1 23680249 4131592 2313
+MA172PATH sealed-blocked import-idempotent 0 1 25883578 4421176 2427
+MA172PATH sealed-blocked verify-file 1 1 25473473 4197664 2317
+MA172PATH sealed-blocked import-idempotent 1 1 24528809 4355688 2431
+MA172PATH sealed-blocked verify-file 1 0 23262829 17731168 2738
+MA172PATH sealed-blocked import-idempotent 1 0 22767814 18093032 2906
+MA172PATH sealed-blocked verify-file 2 0 23663733 17736200 2742
+MA172PATH sealed-blocked import-idempotent 2 0 24108930 17824496 2853
+MA172PATH sealed-blocked verify-file 2 1 23980513 4202944 2325
+MA172PATH sealed-blocked import-idempotent 2 1 23658431 4360920 2437
+MA172PATH sealed-blocked verify-file 3 1 22007947 4137408 2324
+MA172PATH sealed-blocked import-idempotent 3 1 25354050 4363120 2484
+MA172PATH sealed-blocked verify-file 3 0 22356408 17803592 2753
+MA172PATH sealed-blocked import-idempotent 3 0 21743558 17759616 2855
+MA172PATH sealed-blocked verify-file 4 0 21358643 17535944 2739
+MA172PATH sealed-blocked import-idempotent 4 0 20165073 17766392 2905
+MA172PATH sealed-blocked verify-file 4 1 22004696 4203120 2327
+MA172PATH sealed-blocked import-idempotent 4 1 21820003 4491800 2441
+MA172PATH sealed-blocked verify-file 5 1 22290473 4202896 2323
+MA172PATH sealed-blocked import-idempotent 5 1 22836437 4420680 2430
+MA172PATH sealed-blocked verify-file 5 0 29379926 17736200 2742
+MA172PATH sealed-blocked import-idempotent 5 0 21772427 18027496 2905
+MA172PATH sealed-blocked verify-file 6 0 24332489 17928640 2743
+MA172PATH sealed-blocked import-idempotent 6 0 21895387 17766392 2905
+MA172PATH sealed-blocked verify-file 6 1 23411599 4202528 2323
+MA172PATH sealed-blocked import-idempotent 6 1 24920580 4486856 2433
+MA172PATH sealed-blocked verify-file 7 1 25411565 4202352 2321
+MA172PATH sealed-blocked import-idempotent 7 1 25701413 4360376 2435
+MA172PATH sealed-blocked verify-file 7 0 24267429 17862584 2740
+MA172PATH sealed-blocked import-idempotent 7 0 25502742 17895264 2860
+--- PASS: TestMA172ActualPaths (2.90s)
+    --- PASS: TestMA172ActualPaths/loose (0.51s)
+    --- PASS: TestMA172ActualPaths/sealed-raw (0.57s)
+    --- PASS: TestMA172ActualPaths/sealed-deflate (0.79s)
+    --- PASS: TestMA172ActualPaths/sealed-blocked (1.03s)
+PASS
+ok  	zeros3	2.912s

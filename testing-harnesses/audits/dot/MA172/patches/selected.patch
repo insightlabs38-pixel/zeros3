@@ -1,0 +1,70 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -63034,7 +63034,16 @@
+ // verifies the digest of whichever copy it serves, so a locator entry whose
+ // every physical copy is missing or corrupt fails here.
+ func (s *Store) checkBaseRef(sum [32]byte, length uint32) error {
+-	data, _, err := s.casReadOrVirtual(sum)
++	return s.checkBaseRefH172(sum, length, nil)
++}
++
++// The operation-scoped handle may return private scratch. Do not retain data
++// across callbacks; we only need the length of the same fully verified bytes.
++func (s *Store) checkBaseRefH172(sum [32]byte, length uint32, h *packHandles) error {
++	if h != nil {
++		h.expected103 = int64(length)
++	}
++	data, _, err := s.casReadOrVirtualH172(sum, h)
+ 	if err != nil {
+ 		return fmt.Errorf("base chunk %x is declared by the base snapshot but unreadable (a delta carries no payload to repair it): %w", sum, err)
+ 	}
+@@ -63519,7 +63528,14 @@
+ 		return BundleStats{}, err
+ 	}
+ 	defer store.Close()
+-	return readDeltaBundleWithBase(f, store.resolveDeltaBase, deltaSink{baseRef: store.checkBaseRef, baseManifest: store.readBundleManifest})
++	var scratch packDataScratch165
++	scratch.limit = cdcMaxChunkSize
++	handles := packHandles{data165: &scratch}
++	defer handles.close()
++	return readDeltaBundleWithBase(f, store.resolveDeltaBase, deltaSink{
++		baseRef:      func(sum [32]byte, n uint32) error { return store.checkBaseRefH172(sum, n, &handles) },
++		baseManifest: store.readBundleManifest,
++	})
+ }
+ 
+ // ---- import -------------------------------------------------------------------
+@@ -63530,6 +63546,11 @@
+ func (s *Store) importDeltaBundle(r io.Reader) (BundleImportResult, error) {
+ 	im := s.newBundleImporter()
+ 	defer im.close()
++	var scratch packDataScratch165
++	scratch.limit = cdcMaxChunkSize
++	handles := packHandles{data165: &scratch}
++	defer handles.close()
++
+ 	resolve := func(h deltaHeader) (bundleSnapshotPlan, error) {
+ 		im.res.BaseSnapshotID = h.baseID
+ 		return s.resolveDeltaBase(h)
+@@ -63540,7 +63561,7 @@
+ 		chunk:        im.chunk,
+ 		baseManifest: s.readBundleManifest,
+ 		baseRef: func(sum [32]byte, n uint32) error {
+-			if err := s.checkBaseRef(sum, n); err != nil {
++			if err := s.checkBaseRefH172(sum, n, &handles); err != nil {
+ 				return err
+ 			}
+ 			im.res.BaseRefChunks++
+@@ -92061,7 +92082,11 @@
+ // casReadOrVirtual is casRead that falls back to slicing the chunk out of the
+ // authoritative body of a live object that lists it. virtual reports the fallback.
+ func (s *Store) casReadOrVirtual(sum [32]byte) (data []byte, virtual bool, err error) {
+-	data, err = s.casRead(sum)
++	return s.casReadOrVirtualH172(sum, nil)
++}
++
++func (s *Store) casReadOrVirtualH172(sum [32]byte, h *packHandles) (data []byte, virtual bool, err error) {
++	data, err = s.casReadH(sum, nil, h)
+ 	if err == nil || !s.authMay() {
+ 		return data, false, err
+ 	}
