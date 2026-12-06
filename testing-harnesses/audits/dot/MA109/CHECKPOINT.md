@@ -1,0 +1,3 @@
+# MA109 checkpoint
+
+Across eleven authentic DEXs, 349,732 of 434,080 observed debug operations had no operand; 187,628 appeared in contiguous runs of at least eight. The corpus also had 240,751 native annotation values. Scalar and word-parallel resident scans, exact short annotation index reads, and their combination matched 77 full ordinary physical source/slot trace controls, a 2,450-case generated budget/fault digest, and 135,168 separate exact byte/position controls (each lane). Nevertheless none improved the whole walker consistently. Price the actual debug, annotation and opaque fixed-width sections separately. A safe arithmetic-only opaque traversal candidate remains an independent hypothesis, not a claimed runtime improvement.
