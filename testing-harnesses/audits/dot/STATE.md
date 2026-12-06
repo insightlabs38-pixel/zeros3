@@ -1,2 +1,2 @@
 # Audit checkpoint
-MA179 complete: tested adaptive cold-write preview; MA178 remains selected. LR117 measures compact physical metadata page placement.
+LR117 active: quantify packed metadata, read proof and retention; MA179 is a separate tested preview.

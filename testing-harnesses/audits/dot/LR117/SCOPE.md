@@ -1,0 +1,2 @@
+# LR117: pack immutable snapshot metadata pages without weakening proofs
+Use the selected MA178 engine and measure real ext4 allocated file and directory blocks. Compare verified request-local reads from loose files and an indexed immutable extent. Retain exact page SHA, range geometry, current portable identity, and fresh I/O. Model remnant storage under pruning by cap and immutable placement; do not apply real compaction or GC to the engine.
