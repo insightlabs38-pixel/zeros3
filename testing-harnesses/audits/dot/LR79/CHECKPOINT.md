@@ -1,0 +1,3 @@
+# LR79 active: first real-file projection
+
+All 48 geometry/corpus/layout fixtures passed. The 512-record, 64-byte source-code cohort measured 80,131 B full versus 63,747 B thin (exactly 16,384 B saved). Paying the 4-byte/record rank and four page digests gives 65,923 B. Cached identity/locator reads used 64 calls in all three lanes. Cold index+record comparison demanded 1,710,662 B full versus 438,854 B paged, but took 128 versus 192 calls. Thin recovery decoded and hashed every logical byte; the full header baseline can reconstruct structural identities without that decode. No default format claim. Next: vary authenticated page size, split warm-root and cold-root I/O, add actual filesystem allocation and compare against a finished stock pack.
