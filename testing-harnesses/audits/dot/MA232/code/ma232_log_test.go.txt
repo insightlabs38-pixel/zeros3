@@ -1,0 +1,321 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"hash/crc32"
+	"io"
+	"os"
+	"path/filepath"
+	"slices"
+	"testing"
+	"time"
+)
+
+const ma232PointerLen = 60
+const ma232DeltaHead = 44
+const ma232DeltaRec = 45
+
+type ma232Cursor struct {
+	offset, gen uint64
+	latest      [32]byte
+}
+type ma232Change struct {
+	key    lr150Key
+	loc    ma231Loc
+	forget bool
+}
+
+func ma232Pointer(c ma232Cursor) []byte {
+	out := make([]byte, ma232PointerLen)
+	copy(out, "ZTAIL232")
+	binary.BigEndian.PutUint64(out[8:16], c.offset)
+	binary.BigEndian.PutUint64(out[16:24], c.gen)
+	copy(out[24:56], c.latest[:])
+	binary.BigEndian.PutUint32(out[56:60], crc32.Checksum(out[:56], castagnoliTable))
+	return out
+}
+func ma232CursorRead(s ma231Store) (ma232Cursor, error) {
+	p, e := readBoundedFile(filepath.Join(s.meta, "tail"), ma232PointerLen)
+	if os.IsNotExist(e) {
+		return ma232Cursor{}, nil
+	}
+	if e != nil {
+		return ma232Cursor{}, e
+	}
+	if len(p) != ma232PointerLen || string(p[:8]) != "ZTAIL232" || crc32.Checksum(p[:56], castagnoliTable) != binary.BigEndian.Uint32(p[56:60]) {
+		return ma232Cursor{}, fmt.Errorf("invalid commit cursor")
+	}
+	c := ma232Cursor{offset: binary.BigEndian.Uint64(p[8:16]), gen: binary.BigEndian.Uint64(p[16:24])}
+	copy(c.latest[:], p[24:56])
+	if c.offset > 64<<20 || c.gen > 65536 {
+		return ma232Cursor{}, fmt.Errorf("commit cursor beyond lab bounds")
+	}
+	return c, nil
+}
+func ma232Encode(c ma232Cursor, ch []ma232Change) []byte {
+	f := make([]byte, ma232DeltaHead+len(ch)*ma232DeltaRec+4)
+	binary.BigEndian.PutUint64(f[:8], c.gen+1)
+	copy(f[8:40], c.latest[:])
+	binary.BigEndian.PutUint32(f[40:44], uint32(len(ch)))
+	for i, x := range ch {
+		q := f[ma232DeltaHead+i*ma232DeltaRec:]
+		if x.forget {
+			q[0] = 1
+		}
+		copy(q[1:33], x.key[:])
+		binary.BigEndian.PutUint32(q[33:37], x.loc.segment)
+		binary.BigEndian.PutUint32(q[37:41], uint32(x.loc.off))
+		binary.BigEndian.PutUint32(q[41:45], uint32(x.loc.n))
+	}
+	binary.BigEndian.PutUint32(f[len(f)-4:], crc32.Checksum(f[:len(f)-4], castagnoliTable))
+	return f
+}
+func ma232Apply(f []byte, r *ma231Reg, prior [32]byte) error {
+	if len(f) < ma232DeltaHead+4 || binary.BigEndian.Uint64(f[:8]) != r.version+1 || !bytes.Equal(f[8:40], prior[:]) {
+		return fmt.Errorf("invalid previous registry generation")
+	}
+	n := int(binary.BigEndian.Uint32(f[40:44]))
+	if n < 1 || n > 4096 || len(f) != ma232DeltaHead+n*ma232DeltaRec+4 || crc32.Checksum(f[:len(f)-4], castagnoliTable) != binary.BigEndian.Uint32(f[len(f)-4:]) {
+		return fmt.Errorf("invalid registry delta")
+	}
+	var p lr150Key
+	for i := range n {
+		z := f[ma232DeltaHead+i*ma232DeltaRec:]
+		var k lr150Key
+		copy(k[:], z[1:33])
+		v := ma231Loc{binary.BigEndian.Uint32(z[33:37]), int(binary.BigEndian.Uint32(z[37:41])), int(binary.BigEndian.Uint32(z[41:45]))}
+		if i > 0 && bytes.Compare(p[:], k[:]) >= 0 {
+			return fmt.Errorf("unordered or duplicate delta key")
+		}
+		p = k
+		_, exists := r.entries[k]
+		switch z[0] {
+		case 0:
+			if exists || v.n < 1 || v.n > metaPageLimit || v.off < lr150Header {
+				return fmt.Errorf("invalid live mapping")
+			}
+			r.entries[k] = v
+		case 1:
+			if !exists || v != (ma231Loc{}) {
+				return fmt.Errorf("invalid retirement delta")
+			}
+			delete(r.entries, k)
+		default:
+			return fmt.Errorf("unknown mapping operation")
+		}
+	}
+	r.version++
+	return nil
+}
+func ma232Reopen(s ma231Store) (ma231Reg, ma232Cursor, error) {
+	r := ma231Reg{entries: map[lr150Key]ma231Loc{}}
+	c, e := ma232CursorRead(s)
+	if e != nil {
+		return r, c, e
+	}
+	if c.offset == 0 {
+		if c.gen != 0 || c.latest != ([32]byte{}) {
+			return r, c, fmt.Errorf("invalid empty cursor")
+		}
+		return r, c, nil
+	}
+	f, e := os.Open(filepath.Join(s.meta, "delta"))
+	if e != nil {
+		return r, c, e
+	}
+	defer f.Close()
+	rr := io.LimitReader(f, int64(c.offset))
+	var prior [32]byte
+	var consumed uint64
+	var h [4]byte
+	for consumed < c.offset {
+		if _, e = io.ReadFull(rr, h[:]); e != nil {
+			return r, c, e
+		}
+		n := int(binary.BigEndian.Uint32(h[:]))
+		if n < ma232DeltaHead+4 || n > ma232DeltaHead+4096*ma232DeltaRec+4 || uint64(n)+4 > c.offset-consumed {
+			return r, c, fmt.Errorf("record beyond committed prefix")
+		}
+		body := make([]byte, n)
+		if _, e = io.ReadFull(rr, body); e != nil {
+			return r, c, e
+		}
+		if e = ma232Apply(body, &r, prior); e != nil {
+			return r, c, e
+		}
+		prior = sha256.Sum256(body)
+		consumed += uint64(n) + 4
+	}
+	if r.version != c.gen || prior != c.latest {
+		return r, c, fmt.Errorf("committed registry chain differs")
+	}
+	return r, c, nil
+}
+func ma232Commit(s ma231Store, ch []ma232Change) (int, error) {
+	r, prior, e := ma232Reopen(s)
+	if e != nil {
+		return 0, e
+	}
+	slices.SortFunc(ch, func(x, y ma232Change) int { return bytes.Compare(x.key[:], y.key[:]) })
+	body := ma232Encode(prior, ch)
+	if e = ma232Apply(body, &r, prior.latest); e != nil {
+		return 0, e
+	}
+	f, e := os.OpenFile(filepath.Join(s.meta, "delta"), os.O_CREATE|os.O_RDWR, 0600)
+	if e != nil {
+		return 0, e
+	}
+	defer f.Close()
+	st, e := f.Stat()
+	if e != nil {
+		return 0, e
+	}
+	if st.Size() < int64(prior.offset) {
+		return 0, fmt.Errorf("missing committed bytes")
+	}
+	if st.Size() > int64(prior.offset) {
+		if e = f.Truncate(int64(prior.offset)); e != nil {
+			return 0, e
+		}
+	}
+	frame := binary.BigEndian.AppendUint32(nil, uint32(len(body)))
+	frame = append(frame, body...)
+	if _, e = f.WriteAt(frame, int64(prior.offset)); e != nil {
+		return 0, e
+	}
+	if e = f.Sync(); e != nil {
+		return 0, e
+	}
+	if e = syncDir(s.meta); e != nil {
+		return 0, e
+	}
+	c := ma232Cursor{prior.offset + uint64(len(frame)), prior.gen + 1, sha256.Sum256(body)}
+	stage := filepath.Join(s.meta, "tail.stage")
+	if e = os.Remove(stage); e != nil && !os.IsNotExist(e) {
+		return 0, e
+	}
+	if e = lr150Sync(stage, ma232Pointer(c)); e != nil {
+		return 0, e
+	}
+	if e = os.Rename(stage, filepath.Join(s.meta, "tail")); e != nil {
+		return 0, e
+	}
+	if e = syncDir(s.meta); e != nil {
+		return 0, e
+	}
+	return len(frame) + ma232PointerLen, nil
+}
+func TestMA232RegistryLifecycle(t *testing.T) {
+	s := ma231Store{meta: t.TempDir()}
+	var a, b lr150Key
+	a[0] = 2
+	b[0] = 1
+	l := ma231Loc{segment: 1, off: 96, n: 8}
+	if _, e := ma232Commit(s, []ma232Change{{key: a, loc: l}}); e != nil {
+		t.Fatal(e)
+	}
+	_, first, e := ma232Reopen(s)
+	if e != nil {
+		t.Fatal(e)
+	}
+	f, e := os.OpenFile(filepath.Join(s.meta, "delta"), os.O_WRONLY|os.O_APPEND, 0600)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if _, e = f.Write([]byte{0, 0, 0}); e != nil {
+		t.Fatal(e)
+	}
+	f.Close()
+	r, prev, e := ma232Reopen(s)
+	if e != nil || prev != first || r.entries[a] != l {
+		t.Fatal("unpublished tail changed view", e)
+	}
+	if _, e = ma232Commit(s, []ma232Change{{key: a, forget: true}, {key: b, loc: l}}); e != nil {
+		t.Fatal(e)
+	}
+	r, prev, e = ma232Reopen(s)
+	if e != nil || prev.gen != 2 || len(r.entries) != 1 || r.entries[b] != l {
+		t.Fatal("retire + add results differ", e)
+	}
+	l.segment = 2
+	if _, e = ma232Commit(s, []ma232Change{{key: a, loc: l}}); e != nil {
+		t.Fatal(e)
+	}
+	r, prev, e = ma232Reopen(s)
+	if e != nil || r.entries[a] != l || prev.gen != 3 {
+		t.Fatal("resurrection failed", e)
+	}
+	if _, e = ma232Commit(s, []ma232Change{{key: a, loc: l}}); e == nil {
+		t.Fatal("duplicate add accepted")
+	}
+	f, e = os.OpenFile(filepath.Join(s.meta, "delta"), os.O_RDWR, 0600)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = f.Truncate(int64(prev.offset) - 1); e != nil {
+		t.Fatal(e)
+	}
+	f.Close()
+	if _, _, e = ma232Reopen(s); e == nil {
+		t.Fatal("committed truncation accepted")
+	}
+	fmt.Printf("MA232 lifecycle delta_bytes=%d records=%d exact_rollback=true resurrection=true\n", prev.offset, prev.gen)
+}
+
+func TestMA232LogWriteWork(t *testing.T) {
+	for _, n := range []int{109, 718, 8192} {
+		s := ma231Store{meta: t.TempDir()}
+		oldLoc := make(map[lr150Key]ma231Loc)
+		var flatWork, newWork int
+		for i := 0; i < n; i += 44 {
+			var ch []ma232Change
+			for j := i; j < min(i+44, n); j++ {
+				k := sha256.Sum256([]byte(fmt.Sprintf("page/%d", j)))
+				v := ma231Loc{segment: uint32(i / 44), off: 4096 + j%44*4137, n: 4000 + j%203}
+				ch = append(ch, ma232Change{key: k, loc: v})
+				oldLoc[k] = v
+			}
+			old := ma231Encode(ma231Reg{version: uint64(i/44 + 1), entries: oldLoc})
+			flatWork += len(old)
+			w, e := ma232Commit(s, ch)
+			if e != nil {
+				t.Fatal(n, i, e)
+			}
+			newWork += w
+		}
+		r, cur, e := ma232Reopen(s)
+		if e != nil || len(r.entries) != n {
+			t.Fatal(n, r.version, e)
+		}
+		for k, o := range oldLoc {
+			if r.entries[k] != o {
+				t.Fatal("reopen locator mismatch")
+			}
+		}
+		flat := ma231Encode(r)
+		if e := lr150Sync(filepath.Join(s.meta, "current"), flat); e != nil {
+			t.Fatal(e)
+		}
+		for rep := range 6 {
+			for arm := range 3 {
+				mode := (rep + arm) % 3
+				begin := time.Now()
+				var x ma231Reg
+				if mode == 1 {
+					x, _, e = ma232Reopen(s)
+				} else {
+					x, e = ma231Open(s)
+				}
+				dt := time.Since(begin)
+				if e != nil || len(x.entries) != n {
+					t.Fatal(e)
+				}
+				fmt.Printf("MA232O n=%d rep=%d mode=%d ns=%d\n", n, rep, mode, dt.Nanoseconds())
+			}
+		}
+		fmt.Printf("MA232W n=%d groups=%d flat_write=%d log_write=%d flat_current=%d log_current=%d\n", n, cur.gen, flatWork, newWork, len(flat), cur.offset+ma232PointerLen)
+	}
+}

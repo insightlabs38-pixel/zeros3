@@ -1,0 +1,79 @@
+package main
+
+import (
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+func TestMA232SyncedRegistry(t *testing.T) {
+	for _, n := range []int{109, 718, 8192} {
+		input := make([]ma232Change, n)
+		for j := range input {
+			k := sha256.Sum256([]byte(fmt.Sprintf("active metadata page %d", j)))
+			input[j] = ma232Change{key: k, loc: ma231Loc{segment: uint32(j / 44), off: 4096 + j%44*4803, n: 4096 + j%100}}
+		}
+		for rep := range 4 {
+			for arm := range 3 {
+				mode := (rep + arm) % 3
+				s := ma231Store{meta: t.TempDir()}
+				var work int
+				start := time.Now()
+				for lo := 0; lo < n; lo += 44 {
+					group := input[lo:min(lo+44, n)]
+					if mode == 1 {
+						// Sort is only local; prevent changes to other modes' input.
+						v := append([]ma232Change(nil), group...)
+						d, e := ma232Commit(s, v)
+						if e != nil {
+							t.Fatal(e)
+						}
+						work += d
+					} else {
+						r, e := ma231Open(s)
+						if e != nil {
+							t.Fatal(e)
+						}
+						for _, ch := range group {
+							r.entries[ch.key] = ch.loc
+						}
+						r.version++
+						raw := ma231Encode(r)
+						work += len(raw)
+						stage := filepath.Join(s.meta, "stage")
+						if e = lr150Sync(stage, raw); e != nil {
+							t.Fatal(e)
+						}
+						if e = os.Rename(stage, filepath.Join(s.meta, "current")); e != nil {
+							t.Fatal(e)
+						}
+						if e = syncDir(s.meta); e != nil {
+							t.Fatal(e)
+						}
+					}
+				}
+				elapsed := time.Since(start)
+				p, files := lr150Physical(t, s.meta)
+				var r ma231Reg
+				var e error
+				if mode == 1 {
+					r, _, e = ma232Reopen(s)
+				} else {
+					r, e = ma231Open(s)
+				}
+				if e != nil || len(r.entries) != n {
+					t.Fatal(e)
+				}
+				for _, x := range input {
+					if r.entries[x.key] != x.loc {
+						t.Fatal(n, mode, x.key)
+					}
+				}
+				fmt.Printf("MA232S n=%d rep=%d mode=%d time_ns=%d write=%d phys=%d files=%d\n", n, rep, mode, elapsed.Nanoseconds(), work, p, files)
+			}
+		}
+	}
+}
