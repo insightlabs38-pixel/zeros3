@@ -1,0 +1,13 @@
+panic: runtime error: index out of range [0] with length 0 [recovered, repanicked]
+
+goroutine 21 [running]:
+testing.tRunner.func1.2({0x24f7bb0, 0xb4106948018})
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2123 +0x232
+testing.tRunner.func1()
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2126 +0x329
+panic({0x24f7bb0?, 0xb4106948018?})
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/panic.go:859 +0x125
+zeros3.(*rgGraph).warmVerify(0xb410693e008, 0xb4106b0a2c8, {0xb4106bc6980, 0x1c, 0x1c?}, 0xb4106b57bd8)
+	/home/user/zeros3/zeros3.go:98600 +0x12ab
+zeros3.(*rgGraph).generate(0xb410693e008, {0x255b408, 0xb4106bba0e0})
+	/home/user/zeros3/zeros3.go:93775 +0x325a

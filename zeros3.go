@@ -134,15 +134,15 @@ import (
 //    80155    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
 //    91460    Global representation-graph optimization: closure cost, search, transitions (B6)
 //    97957    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//    98879    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   100011    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   101187    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   102131    Verified decoded-window cache (B9)
-//   104417    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   105707    Windowed and estimated similarity deltas (extracted dcore)
-//   107788    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   115898    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   122170    CLI dispatch, HTTP server/startup, and main
+//    98882    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   100014    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   101190    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   102134    Verified decoded-window cache (B9)
+//   104420    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   105710    Windowed and estimated similarity deltas (extracted dcore)
+//   107791    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   115901    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   122173    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -98594,6 +98594,9 @@ func (g *rgGraph) warmVerify(m *authMigrator, block []int32, byKey map[string][]
 			if ok[i] != nil && ok[i][k] {
 				g.preEst[[2]int32{v, u}] = res[i][k]
 			}
+		}
+		if tri[i] == nil {
+			continue // the base was not read or the pass was canceled: its targets match their trials themselves
 		}
 		for k, v := range trial[u] {
 			for l, loc := range locs {
