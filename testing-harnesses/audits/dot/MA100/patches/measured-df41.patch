@@ -1,0 +1,265 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -131583,6 +131583,9 @@
+ 		return nil, errRepLimit
+ 	}
+ 	out := &repObject{Kind: k, Size: size, Recipe: rec[:head:head]}
++	if len(ids) != 0 {
++		out.Members = make([]repMember, 0, len(ids))
++	}
+ 	for _, id := range ids {
+ 		n, ok := sizes[id]
+ 		if !ok {
+@@ -131714,6 +131717,7 @@
+ 	k0         int
+ 	ids        []repIXIdentity
+ 	order      []uint32 // lexicographic identity order; no collision buckets or copied candidate lists
++	bucket     []uint32 // optional first-byte boundaries for large tables
+ 	widths     []uint8  // minimal unique prefix, 33 denotes an ambiguous full identity
+ 	collisions int
+ }
+@@ -131721,11 +131725,28 @@
+ // Port source: zeros3-z3/idxref/idxref.go
+ // NewPrefixIndex builds the coder over ids (K0 in 1..4).
+ func repIXNewPrefixIndex(ids []repIXIdentity, k0 int) *repIXPrefixIndex {
+-	p := &repIXPrefixIndex{k0: k0, ids: ids, order: make([]uint32, len(ids)), widths: make([]uint8, len(ids))}
+-	for i := range p.order {
+-		p.order[i] = uint32(i)
++	order := make([]uint32, len(ids))
++	for i := range order {
++		order[i] = uint32(i)
++	}
++	slices.SortFunc(order, func(a, b uint32) int { return bytes.Compare(ids[a][:], ids[b][:]) })
++	return repIXPrefixFromOrder(ids, k0, order)
++}
++
++// repIXPrefixFromOrder takes ownership of an already identity-sorted order.
++func repIXPrefixFromOrder(ids []repIXIdentity, k0 int, order []uint32) *repIXPrefixIndex {
++	p := &repIXPrefixIndex{k0: k0, ids: ids, order: order, widths: make([]uint8, len(ids))}
++	if len(ids) >= 512 {
++		p.bucket = make([]uint32, 257)
++		j := 0
++		for k := 0; k < 256; k++ {
++			p.bucket[k] = uint32(j)
++			for j < len(p.order) && int(ids[p.order[j]][0]) == k {
++				j++
++			}
++		}
++		p.bucket[256] = uint32(j)
+ 	}
+-	slices.SortFunc(p.order, func(a, b uint32) int { return bytes.Compare(ids[a][:], ids[b][:]) })
+ 	common := func(a, b uint32) int {
+ 		n := 0
+ 		for n < 32 && ids[a][n] == ids[b][n] {
+@@ -131733,16 +131754,14 @@
+ 		}
+ 		return n
+ 	}
++	prev := 0
+ 	for pos, i := range p.order {
+-		n := 0
+-		if pos > 0 {
+-			n = common(i, p.order[pos-1]) + 1
+-		}
++		next := 0
+ 		if pos+1 < len(p.order) {
+-			if m := common(i, p.order[pos+1]) + 1; m > n {
+-				n = m
+-			}
++			next = common(i, p.order[pos+1]) + 1
+ 		}
++		n := max(prev, next)
++		prev = next
+ 		if n < k0 {
+ 			n = k0
+ 		}
+@@ -131777,6 +131796,37 @@
+ // Port source: zeros3-z3/idxref/idxref.go
+ // Get narrows a sorted interval without allocating or scanning a collision class.
+ func (p *repIXPrefixIndex) Get(b []byte) (uint32, []byte, error) {
++	// A valid unique encoded prefix can only match the full-key lower bound
++	// or its immediate predecessor. The original narrowing path still reports
++	// the exact distinction between unknown, ambiguous and truncated inputs.
++	if p.k0 > 0 && len(b) >= p.k0 {
++		lo, hi := 0, len(p.order)
++		if len(p.bucket) != 0 {
++			k := int(b[0])
++			lo, hi = int(p.bucket[k]), int(p.bucket[k+1])
++		}
++		k := b[:min(len(b), 32)]
++		l, h := lo, hi
++		for l < h {
++			m := int(uint(l+h) >> 1)
++			if bytes.Compare(p.ids[p.order[m]][:], k) < 0 {
++				l = m + 1
++			} else {
++				h = m
++			}
++		}
++		for j := max(lo, l-1); j <= l && j < hi; j++ {
++			i := p.order[j]
++			n := int(p.widths[i])
++			if n <= 32 && n <= len(b) && bytes.Equal(p.ids[i][:n], b[:n]) {
++				return i, b[n:], nil
++			}
++		}
++	}
++	return p.getNarrow(b)
++}
++
++func (p *repIXPrefixIndex) getNarrow(b []byte) (uint32, []byte, error) {
+ 	if len(b) < p.k0 {
+ 		return 0, nil, repIXbad("reference stream truncated")
+ 	}
+@@ -131838,7 +131888,11 @@
+ // Port source: zeros3-z3/idxref/idxref.go
+ // PackComp builds one component: uvarint(len payload), uvarint(len stream i)..., payload, streams.
+ func repIXPackComp(payload []byte, streams [][]byte) []byte {
+-	c := binary.AppendUvarint(nil, uint64(len(payload)))
++	total := len(payload) + repSSuvLen(uint64(len(payload)))
++	for _, s := range streams {
++		total += len(s) + repSSuvLen(uint64(len(s)))
++	}
++	c := binary.AppendUvarint(make([]byte, 0, total), uint64(len(payload)))
+ 	for _, s := range streams {
+ 		c = binary.AppendUvarint(c, uint64(len(s)))
+ 	}
+@@ -131851,41 +131905,55 @@
+ 
+ // Port source: zeros3-z3/idxref/idxref.go
+ // SplitComp is the inverse of PackComp for n streams; the component must be consumed exactly.
+-func repIXSplitComp(c []byte, n int) (payload []byte, streams [][]byte, err error) {
++func repIXSplitComp(c []byte, n int) ([]byte, [][]byte, error) {
++	out := make([][]byte, n)
++	payload, err := repIXSplitCompInto(c, out)
++	if err != nil {
++		return nil, nil, err
++	}
++	return payload, out, nil
++}
++
++// repIXSplitCompInto borrows verified slices from the component. It commits
++// them to the caller only after the complete length/header checks pass.
++func repIXSplitCompInto(c []byte, streams [][]byte) ([]byte, error) {
+ 	pl, k := binary.Uvarint(c)
+ 	if k <= 0 {
+-		return nil, nil, repIXbad("component header")
++		return nil, repIXbad("component header")
+ 	}
+ 	c = c[k:]
+-	ls := make([]uint64, n)
++	var small [32]uint64
++	ls := small[:min(len(streams), len(small))]
++	if len(streams) > len(small) {
++		ls = make([]uint64, len(streams))
++	}
+ 	for i := range ls {
+ 		if ls[i], k = binary.Uvarint(c); k <= 0 {
+-			return nil, nil, repIXbad("component header")
++			return nil, repIXbad("component header")
+ 		}
+ 		c = c[k:]
+ 	}
+ 	if pl > uint64(len(c)) {
+-		return nil, nil, repIXbad("component payload length")
++		return nil, repIXbad("component payload length")
+ 	}
+ 	tot := pl
+ 	for _, l := range ls {
+ 		if l > uint64(len(c))-tot {
+-			return nil, nil, repIXbad("component stream length")
++			return nil, repIXbad("component stream length")
+ 		}
+ 		tot += l
+ 		if tot > uint64(len(c)) {
+-			return nil, nil, repIXbad("component length")
++			return nil, repIXbad("component length")
+ 		}
+ 	}
+ 	if tot != uint64(len(c)) {
+-		return nil, nil, repIXbad("component has %d trailing bytes", uint64(len(c))-tot)
++		return nil, repIXbad("component has %d trailing bytes", uint64(len(c))-tot)
+ 	}
+-	payload, c = c[:pl], c[pl:]
+-	streams = make([][]byte, n)
++	payload, c := c[:pl], c[pl:]
+ 	for i, l := range ls {
+ 		streams[i], c = c[:l], c[l:]
+ 	}
+-	return payload, streams, nil
++	return payload, nil
+ }
+ 
+ // Port source: zeros3-z3/idxref/idxref.go
+@@ -131945,28 +132013,26 @@
+ 	// The common one-identity/one-handle case needs no CSR boundaries or
+ 	// 16-byte lookup records. Keep only handles plus a sorted permutation.
+ 	if unique == len(ids) {
+-		slices.SortFunc(order, func(a, b uint32) int { return cmp.Compare(handles[a], handles[b]) })
++		hOrder := make([]uint32, len(order))
++		for i := range hOrder {
++			hOrder[i] = uint32(i)
++		}
++		slices.SortFunc(hOrder, func(a, b uint32) int { return cmp.Compare(handles[a], handles[b]) })
+ 		distinct := true
+-		for i := 1; i < len(order); i++ {
+-			if handles[order[i-1]] == handles[order[i]] {
++		for i := 1; i < len(hOrder); i++ {
++			if handles[hOrder[i-1]] == handles[hOrder[i]] {
+ 				distinct = false
+ 				break
+ 			}
+ 		}
+ 		if distinct {
+ 			c.unique = true
+-			c.handleOrder = order
++			c.handleOrder = hOrder
+ 			c.members = append([]int(nil), handles[:len(ids)]...)
+-			c.pi = repIXNewPrefixIndex(append([]repIXIdentity(nil), ids...), k0)
++			c.pi = repIXPrefixFromOrder(append([]repIXIdentity(nil), ids...), k0, order)
+ 			return c
+ 		}
+-		// Repeated handles retain the general legacy last-class/first-occurrence rule.
+-		slices.SortFunc(order, func(a, b uint32) int {
+-			if n := bytes.Compare(ids[a][:], ids[b][:]); n != 0 {
+-				return n
+-			}
+-			return cmp.Compare(a, b)
+-		})
++		// Repeated handles still use the original identity/ordinal order.
+ 	}
+ 	groups := make([]group, 0, unique)
+ 	for lo := 0; lo < len(order); {
+@@ -133496,11 +133562,10 @@
+ // Port source: zeros3-z3/dexz3/rep.go
+ // SplitComp splits one component into its payload and reference streams.
+ func repDXSplitComp(c []byte) (payload []byte, streams [repDXnumStream][]byte, err error) {
+-	p, ss, err := repIXSplitComp(c, repDXnumStream)
++	p, err := repIXSplitCompInto(c, streams[:])
+ 	if err != nil {
+ 		return nil, streams, repDXidxErr(err)
+ 	}
+-	copy(streams[:], ss)
+ 	return p, streams, nil
+ }
+ 
+@@ -135910,7 +135975,8 @@
+ 			return nil, repCLlimit("component bytes")
+ 		}
+ 		checkedBytes += int64(len(component))
+-		payload, streams, err := repIXSplitComp(component, repCLNumStreams)
++		var streams [repCLNumStreams][]byte
++		payload, err := repIXSplitCompInto(component, streams[:])
+ 		if err != nil {
+ 			return nil, repCLidxErr(err)
+ 		}
+@@ -135938,7 +136004,8 @@
+ 			return nil, repCLlimit("component bytes")
+ 		}
+ 		totalComp += int64(len(component))
+-		part, streams, err := repIXSplitComp(component, repCLNumStreams)
++		var streams [repCLNumStreams][]byte
++		part, err := repIXSplitCompInto(component, streams[:])
+ 		if err != nil {
+ 			return nil, repCLidxErr(err)
+ 		}
