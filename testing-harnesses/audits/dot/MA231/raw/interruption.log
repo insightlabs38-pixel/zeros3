@@ -1,0 +1,10 @@
+=== RUN   TestMA231InterruptedActivation
+MA231_INTERRUPT stop=pack-sync generation=1 entries=2 exact_rows=768
+MA231_INTERRUPT stop=stage-sync generation=1 entries=2 exact_rows=768
+MA231_INTERRUPT stop=commit-rename generation=2 entries=12 exact_rows=768
+MA231_INTERRUPT stop=commit-sync generation=2 entries=12 exact_rows=768
+MA231_INTERRUPT stop=first-unlink generation=2 entries=12 exact_rows=768
+MA231_INTERRUPT stop=all-unlink generation=2 entries=12 exact_rows=768
+--- PASS: TestMA231InterruptedActivation (0.10s)
+PASS
+ok  	command-line-arguments	0.109s

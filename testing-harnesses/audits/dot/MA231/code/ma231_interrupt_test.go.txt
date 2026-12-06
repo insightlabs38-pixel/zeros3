@@ -1,0 +1,211 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"syscall"
+	"testing"
+)
+
+func ma231Dirs(root string) ma231Store {
+	return ma231Store{filepath.Join(root, "loose"), filepath.Join(root, "pack"), filepath.Join(root, "meta")}
+}
+func ma231Lock(s ma231Store, flags int) (*os.File, error) {
+	f, e := os.OpenFile(filepath.Join(s.meta, "reader-writer.lock"), os.O_CREATE|os.O_RDWR, 0600)
+	if e != nil {
+		return nil, e
+	}
+	if e = syscall.Flock(int(f.Fd()), flags); e != nil {
+		f.Close()
+		return nil, e
+	}
+	return f, nil
+}
+func ma231ChildGroup(t *testing.T, s ma231Store, keys []lr150Key, slot uint32, stop string) {
+	t.Helper()
+	check := func(at string) {
+		if stop == at {
+			os.Exit(73)
+		}
+	}
+	lock, e := ma231Lock(s, syscall.LOCK_EX)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer lock.Close()
+	r, e := ma231Open(s)
+	if e != nil {
+		t.Fatal(e)
+	}
+	body := make(map[lr150Key][]byte)
+	for _, k := range keys {
+		v, e := readBoundedFile(ma231Loose(s, k), metaPageLimit)
+		if e != nil || sha256.Sum256(v) != k {
+			t.Fatal("bad loose page", e)
+		}
+		body[k] = v
+	}
+	path := ma231Slab(s, slot)
+	if e = lr150Seal(path, keys, body); e != nil {
+		t.Fatal(e)
+	}
+	if e = syncDir(s.pack); e != nil {
+		t.Fatal(e)
+	}
+	check("pack-sync")
+	pack, e := lr150Open(path)
+	if e != nil {
+		t.Fatal(e)
+	}
+	for _, v := range pack.refs {
+		b, e := lr150Get(path, v)
+		if e != nil || sha256.Sum256(b) != v.key {
+			t.Fatal("bad packed page", e)
+		}
+		if _, ok := r.entries[v.key]; ok {
+			t.Fatal("duplicate registry key")
+		}
+		r.entries[v.key] = ma231Loc{slot, v.off, v.n}
+	}
+	r.version++
+	stage := filepath.Join(s.meta, "stage")
+	if e = lr150Sync(stage, ma231Encode(r)); e != nil {
+		t.Fatal(e)
+	}
+	check("stage-sync")
+	if e = os.Rename(stage, filepath.Join(s.meta, "current")); e != nil {
+		t.Fatal(e)
+	}
+	check("commit-rename")
+	if e = syncDir(s.meta); e != nil {
+		t.Fatal(e)
+	}
+	check("commit-sync")
+	for i, k := range keys {
+		if e = os.Remove(ma231Loose(s, k)); e != nil {
+			t.Fatal(e)
+		}
+		if i == 0 {
+			check("first-unlink")
+		}
+	}
+	check("all-unlink")
+	if e = syncDir(s.loose); e != nil {
+		t.Fatal(e)
+	}
+}
+
+func TestMA231InterruptChild(t *testing.T) {
+	root := os.Getenv("MA231_CHILD_ROOT")
+	if root == "" {
+		t.Skip("subprocess fixture only")
+	}
+	var keys []lr150Key
+	for _, text := range strings.Fields(os.Getenv("MA231_CHILD_KEYS")) {
+		var k lr150Key
+		n, e := hex.Decode(k[:], []byte(text))
+		if e != nil || n != len(k) {
+			t.Fatal(e)
+		}
+		keys = append(keys, k)
+	}
+	if len(keys) < 2 {
+		t.Fatal("need at least two staged pages")
+	}
+	ma231ChildGroup(t, ma231Dirs(root), keys, 1, os.Getenv("MA231_CHILD_STOP"))
+}
+
+func TestMA231InterruptedActivation(t *testing.T) {
+	rows := lr149Synth(768, 0, "stable")
+	var root lr150Root
+	root.rows = rows
+	source := map[lr150Key][]byte{}
+	salt := sha256.Sum256([]byte("MA231 bounded activation interruption fixture"))
+	b := newMetadataTree(salt, func(k lr150Key, raw []byte) error {
+		source[k] = bytes.Clone(raw)
+		root.keys = append(root.keys, k)
+		return nil
+	})
+	for _, x := range rows {
+		if e := b.add([]byte(x.key), &x.value); e != nil {
+			t.Fatal(e)
+		}
+	}
+	g, e := b.finish()
+	if e != nil {
+		t.Fatal(e)
+	}
+	root.sum = g.sum
+	if len(root.keys) < 4 {
+		t.Fatal("fixture needs several physical pages")
+	}
+	first, second := root.keys[:2], root.keys[2:]
+	exe, e := os.Executable()
+	if e != nil {
+		t.Fatal(e)
+	}
+	for _, at := range []string{"pack-sync", "stage-sync", "commit-rename", "commit-sync", "first-unlink", "all-unlink"} {
+		dir := t.TempDir()
+		s := ma231Dirs(dir)
+		for _, d := range []string{s.loose, s.pack, s.meta} {
+			if e = os.MkdirAll(d, 0700); e != nil {
+				t.Fatal(e)
+			}
+		}
+		for k, x := range source {
+			if e = lr150Sync(ma231Loose(s, k), x); e != nil {
+				t.Fatal(e)
+			}
+		}
+		ma231ChildGroup(t, s, first, 0, "")
+		stale, e := ma231Open(s)
+		if e != nil {
+			t.Fatal(e)
+		}
+		shared, e := ma231Lock(s, syscall.LOCK_SH)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if attempt, e := ma231Lock(s, syscall.LOCK_EX|syscall.LOCK_NB); !errors.Is(e, syscall.EWOULDBLOCK) {
+			if attempt != nil {
+				attempt.Close()
+			}
+			t.Fatalf("exclusive activation bypassed a reader: %v", e)
+		}
+		if e = shared.Close(); e != nil {
+			t.Fatal(e)
+		}
+		kargs := make([]string, 0, len(second))
+		for _, k := range second {
+			kargs = append(kargs, fmt.Sprintf("%x", k))
+		}
+		child := exec.Command(exe, "-test.run", "^TestMA231InterruptChild$")
+		child.Env = append(os.Environ(), "MA231_CHILD_ROOT="+dir, "MA231_CHILD_KEYS="+strings.Join(kargs, " "), "MA231_CHILD_STOP="+at)
+		out, e := child.CombinedOutput()
+		var ee *exec.ExitError
+		if !errors.As(e, &ee) || ee.ExitCode() != 73 {
+			t.Fatalf("child did not stop at %s: %v %s", at, e, out)
+		}
+		g, entries := ma231Verify(t, s, []lr150Root{root}, at)
+		want := uint64(2)
+		if at == "pack-sync" || at == "stage-sync" {
+			want = 1
+		}
+		if g != want {
+			t.Fatalf("generation at %s = %d want %d", at, g, want)
+		}
+		if at == "first-unlink" || at == "all-unlink" {
+			if _, e := ma231Read(s, stale, second[0]); !os.IsNotExist(e) {
+				t.Fatalf("expected stale-reader control to need lock: %v", e)
+			}
+		}
+		fmt.Printf("MA231_INTERRUPT stop=%s generation=%d entries=%d exact_rows=%d\n", at, g, entries, len(rows))
+	}
+}

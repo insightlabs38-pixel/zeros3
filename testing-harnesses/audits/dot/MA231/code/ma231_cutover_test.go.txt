@@ -1,0 +1,315 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"errors"
+	"fmt"
+	"hash/crc32"
+	"os"
+	"path/filepath"
+	"slices"
+	"testing"
+)
+
+const ma231Head = 24
+const ma231Rec = 44
+
+type ma231Loc struct {
+	segment uint32
+	off, n  int
+}
+type ma231Reg struct {
+	version uint64
+	entries map[lr150Key]ma231Loc
+}
+type ma231Store struct{ loose, pack, meta string }
+
+func ma231Slab(s ma231Store, id uint32) string {
+	return filepath.Join(s.pack, fmt.Sprintf("slab-%08x", id))
+}
+func ma231Loose(s ma231Store, k lr150Key) string {
+	return filepath.Join(s.loose, fmt.Sprintf("%x", k))
+}
+func ma231Encode(r ma231Reg) []byte {
+	m := make([]lr150Key, 0, len(r.entries))
+	for k := range r.entries {
+		m = append(m, k)
+	}
+	slices.SortFunc(m, func(a, b lr150Key) int { return bytes.Compare(a[:], b[:]) })
+	out := make([]byte, ma231Head+ma231Rec*len(m))
+	copy(out, "ZREG231A")
+	binary.BigEndian.PutUint64(out[8:16], r.version)
+	binary.BigEndian.PutUint32(out[16:20], uint32(len(m)))
+	for i, k := range m {
+		q := out[ma231Head+i*ma231Rec:]
+		v := r.entries[k]
+		copy(q, k[:])
+		binary.BigEndian.PutUint32(q[32:36], v.segment)
+		binary.BigEndian.PutUint32(q[36:40], uint32(v.off))
+		binary.BigEndian.PutUint32(q[40:44], uint32(v.n))
+	}
+	crc := crc32.Update(crc32.Checksum(out[:20], castagnoliTable), castagnoliTable, out[ma231Head:])
+	binary.BigEndian.PutUint32(out[20:24], crc)
+	return out
+}
+
+func ma231Open(s ma231Store) (ma231Reg, error) {
+	r := ma231Reg{entries: map[lr150Key]ma231Loc{}}
+	raw, e := readBoundedFile(filepath.Join(s.meta, "current"), ma231Head+16384*ma231Rec)
+	if os.IsNotExist(e) {
+		return r, nil
+	}
+	if e != nil {
+		return r, e
+	}
+	if len(raw) < ma231Head || string(raw[:8]) != "ZREG231A" {
+		return r, fmt.Errorf("invalid registry header")
+	}
+	n := int(binary.BigEndian.Uint32(raw[16:20]))
+	if n > 16384 || len(raw) != ma231Head+n*ma231Rec {
+		return r, fmt.Errorf("invalid registry length")
+	}
+	crc := crc32.Update(crc32.Checksum(raw[:20], castagnoliTable), castagnoliTable, raw[ma231Head:])
+	if crc != binary.BigEndian.Uint32(raw[20:24]) {
+		return r, fmt.Errorf("invalid registry checksum")
+	}
+	r.version = binary.BigEndian.Uint64(raw[8:16])
+	var prior lr150Key
+	for i := range n {
+		p := raw[ma231Head+i*ma231Rec:]
+		var k lr150Key
+		copy(k[:], p)
+		v := ma231Loc{binary.BigEndian.Uint32(p[32:36]), int(binary.BigEndian.Uint32(p[36:40])), int(binary.BigEndian.Uint32(p[40:44]))}
+		if i > 0 && bytes.Compare(prior[:], k[:]) >= 0 || v.n <= 0 || v.n > metaPageLimit || v.off < lr150Header {
+			return r, fmt.Errorf("invalid registry mapping")
+		}
+		r.entries[k] = v
+		prior = k
+	}
+	return r, nil
+}
+
+func ma231Read(s ma231Store, r ma231Reg, k lr150Key) ([]byte, error) {
+	var raw []byte
+	var e error
+	if v, ok := r.entries[k]; ok {
+		raw, e = lr150Get(ma231Slab(s, v.segment), lr150Ref{k, v.off, v.n})
+	} else {
+		raw, e = readBoundedFile(ma231Loose(s, k), metaPageLimit)
+	}
+	if e != nil {
+		return nil, e
+	}
+	if sha256.Sum256(raw) != k {
+		return nil, fmt.Errorf("page digest differs")
+	}
+	return raw, nil
+}
+
+func ma231Phys(t *testing.T, s ma231Store) int64 {
+	t.Helper()
+	a, _ := lr150Physical(t, s.loose)
+	b, _ := lr150Physical(t, s.pack)
+	c, _ := lr150Physical(t, s.meta)
+	return a + b + c
+}
+
+func ma231Verify(t *testing.T, s ma231Store, roots []lr150Root, where string) (uint64, int) {
+	t.Helper()
+	r, e := ma231Open(s)
+	if e != nil {
+		t.Fatal(where, e)
+	}
+	for _, root := range roots {
+		row := 0
+		count, _, e := walkMetadataTree(root.sum, func(k lr150Key) ([]byte, error) { return ma231Read(s, r, k) }, func(k []byte, v *objectEntry) error {
+			if row >= len(root.rows) || string(k) != root.rows[row].key || *v != root.rows[row].value {
+				return fmt.Errorf("row %d differs", row)
+			}
+			row++
+			return nil
+		})
+		if count != uint64(len(root.rows)) || e != nil {
+			t.Fatal(where, count, e)
+		}
+	}
+	return r.version, len(r.entries)
+}
+
+func TestMA231BatchCutover(t *testing.T) {
+	git := lr149Git(os.Getenv("MA231_GIT_TREES"), t)
+	for _, shape := range []string{"git", "wide", "stable"} {
+		n := 6
+		if shape == "git" {
+			n = len(git)
+		}
+		var roots []lr150Root
+		var groups [][]lr150Key
+		seen := map[lr150Key]bool{}
+		values := map[lr150Key][]byte{}
+		for ep := range n {
+			var rows []lr149Row
+			if shape == "git" {
+				rows = git[ep]
+			} else {
+				name := shape
+				if shape == "wide" {
+					name = "holdout-wide"
+				}
+				rows = lr149Synth(8192, ep, name)
+			}
+			var fresh []lr150Key
+			root := lr150Root{rows: rows}
+			salt := sha256.Sum256([]byte("MA230 deterministic page-boundary key/" + shape))
+			gen := newMetadataTree(salt, func(k lr150Key, raw []byte) error {
+				if sha256.Sum256(raw) != k {
+					return fmt.Errorf("bad fixture page")
+				}
+				if !seen[k] {
+					seen[k] = true
+					fresh = append(fresh, k)
+					values[k] = bytes.Clone(raw)
+				}
+				root.keys = append(root.keys, k)
+				return nil
+			})
+			for _, v := range rows {
+				if e := gen.add([]byte(v.key), &v.value); e != nil {
+					t.Fatal(e)
+				}
+			}
+			node, e := gen.finish()
+			if e != nil {
+				t.Fatal(e)
+			}
+			root.sum = node.sum
+			roots = append(roots, root)
+			i, used := 0, lr150Header
+			for j, k := range fresh {
+				cost := len(values[k]) + lr150Rec
+				if used+cost > 256<<10 && j > i {
+					groups = append(groups, fresh[i:j])
+					i, used = j, lr150Header
+				}
+				used += cost
+			}
+			if i < len(fresh) {
+				groups = append(groups, fresh[i:])
+			}
+		}
+		base := t.TempDir()
+		s := ma231Store{filepath.Join(base, "loose"), filepath.Join(base, "pack"), filepath.Join(base, "meta")}
+		for _, path := range []string{s.loose, s.pack, s.meta} {
+			if e := os.MkdirAll(path, 0700); e != nil {
+				t.Fatal(e)
+			}
+		}
+		for k, v := range values {
+			if e := lr150Sync(ma231Loose(s, k), v); e != nil {
+				t.Fatal(e)
+			}
+		}
+		if e := syncDir(s.loose); e != nil {
+			t.Fatal(e)
+		}
+		before := ma231Phys(t, s)
+		peak := before
+		emit := func(batch int, stage string) {
+			phys := ma231Phys(t, s)
+			if phys > peak {
+				peak = phys
+			}
+			g, n := ma231Verify(t, s, roots, stage)
+			fmt.Printf("MA231 shape=%s batch=%d stage=%s phys=%d entries=%d generation=%d\n", shape, batch, stage, phys, n, g)
+		}
+		emit(-1, "loose")
+		writeDir := int64(0)
+		for id, group := range groups {
+			staged := map[lr150Key][]byte{}
+			for _, k := range group {
+				body, e := readBoundedFile(ma231Loose(s, k), metaPageLimit)
+				if e != nil || sha256.Sum256(body) != k {
+					t.Fatal("source failed validation", e)
+				}
+				staged[k] = body
+			}
+			path := ma231Slab(s, uint32(id))
+			if e := lr150Seal(path, group, staged); e != nil {
+				t.Fatal(e)
+			}
+			if e := syncDir(s.pack); e != nil {
+				t.Fatal(e)
+			}
+			emit(id, "verified-old-registry")
+			p, e := lr150Open(path)
+			if e != nil {
+				t.Fatal(e)
+			}
+			r, e := ma231Open(s)
+			if e != nil {
+				t.Fatal(e)
+			}
+			for _, v := range p.refs {
+				body, e := lr150Get(path, v)
+				if e != nil || sha256.Sum256(body) != v.key {
+					t.Fatal("new pack readback failed", e)
+				}
+				if _, ok := r.entries[v.key]; ok {
+					t.Fatal("unexpected duplicate registry key")
+				}
+				r.entries[v.key] = ma231Loc{uint32(id), v.off, v.n}
+			}
+			r.version++
+			st := filepath.Join(s.meta, "stage")
+			data := ma231Encode(r)
+			writeDir += int64(len(data))
+			if e = lr150Sync(st, data); e != nil {
+				t.Fatal(e)
+			}
+			emit(id, "staged-registry")
+			if e = os.Rename(st, filepath.Join(s.meta, "current")); e != nil {
+				t.Fatal(e)
+			}
+			if e = syncDir(s.meta); e != nil {
+				t.Fatal(e)
+			}
+			emit(id, "new-registry-before-retire")
+			for j, k := range group {
+				if e = os.Remove(ma231Loose(s, k)); e != nil {
+					t.Fatal(e)
+				}
+				if j == 0 {
+					emit(id, "one-loose-retired")
+				}
+			}
+			if e = syncDir(s.loose); e != nil {
+				t.Fatal(e)
+			}
+			emit(id, "all-loose-retired")
+		}
+		reg, e := ma231Open(s)
+		if e != nil {
+			t.Fatal(e)
+		}
+		last := ma231Phys(t, s)
+		fmt.Printf("MA231_CLOSE shape=%s before=%d peak=%d final=%d dir_bytes_written=%d groups=%d pages=%d\n", shape, before, peak, last, writeDir, len(groups), len(reg.entries))
+		// With a committed mapping, no fallback may silently use the
+		// matching loose copy if the authoritative slab has disappeared.
+		for k, v := range reg.entries {
+			if e = lr150Sync(ma231Loose(s, k), values[k]); e != nil {
+				t.Fatal(e)
+			}
+			path := ma231Slab(s, v.segment)
+			if e = os.Rename(path, path+".unavailable"); e != nil {
+				t.Fatal(e)
+			}
+			_, e = ma231Read(s, reg, k)
+			if !errors.Is(e, os.ErrNotExist) {
+				t.Fatalf("bad committed slab accepted fallback: %v", e)
+			}
+			break
+		}
+	}
+}
