@@ -1,0 +1,76 @@
+package main
+
+import (
+	"bytes"
+	"encoding/binary"
+	"fmt"
+	"os"
+	"runtime"
+	"slices"
+	"strconv"
+	"testing"
+	"time"
+)
+
+func ma207Body(i int) []byte {
+	b := make([]byte, 128)
+	binary.LittleEndian.PutUint64(b[:8], uint64(i))
+	for j := 8; j < len(b); j++ {
+		b[j] = byte(j*41 ^ i + j/16)
+	}
+	return b
+}
+func TestMA207NativeOpen(t *testing.T) {
+	root := os.Getenv("MA207_STORE")
+	if root == "" {
+		t.Skip("set fixture store")
+	}
+	n, _ := strconv.Atoi(os.Getenv("MA207_N"))
+	if n < 128 {
+		t.Fatal(n)
+	}
+	if os.Getenv("MA207_BUILD") == "1" {
+		s, e := OpenStore(root)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if e = s.CreateBucket("bench"); e != nil {
+			t.Fatal(e)
+		}
+		for i := 0; i < n; i++ {
+			if _, e = s.PutObject("bench", fmt.Sprintf("row-%05d", i), ma207Body(i), "", nil); e != nil {
+				t.Fatal(e)
+			}
+		}
+		if e = s.Close(); e != nil {
+			t.Fatal(e)
+		}
+		return
+	}
+	for rep := 0; rep < 10; rep++ {
+		runtime.GC()
+		var a, b runtime.MemStats
+		runtime.ReadMemStats(&a)
+		now := time.Now()
+		s, e := OpenStoreShared(root)
+		dt := time.Since(now)
+		runtime.ReadMemStats(&b)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if !slices.Contains(s.formatSnapshot().Features, journalGroupFeature) || s.JournalTail() != nil || s.ns.gen != nil {
+			t.Fatal("fixture did not replay a clean grouped journal without checkpoint")
+		}
+		for j := 0; j < 51; j++ {
+			i := (j*137 + 117) % n
+			_, got, e := s.GetObject("bench", fmt.Sprintf("row-%05d", i))
+			if e != nil || !bytes.Equal(got, ma207Body(i)) {
+				t.Fatalf("wrong replayed object %d: %v", i, e)
+			}
+		}
+		if e = s.Close(); e != nil {
+			t.Fatal(e)
+		}
+		fmt.Printf("MA207N mode=%s n=%d rep=%d ns=%d bytes=%d mallocs=%d\n", os.Getenv("MA207_VARIANT"), n, rep, dt.Nanoseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs)
+	}
+}

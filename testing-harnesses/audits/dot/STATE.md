@@ -1,2 +1,2 @@
 # Audit checkpoint
-MA206 complete, tested preview only: cache inventory gains are local. MA205 selected chain retained. Next MA207: grouped journal replay copy and validation controls.
+MA207 active: grouped journal copy/extent controls and exact native group replay preserved. Whole native open check under way.

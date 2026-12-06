@@ -1,0 +1,55 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -17419,7 +17419,7 @@
+ 		return sc, pos, nil, cmp.Or(err, errors.New("journal: grouped range ends before its start"))
+ 	}
+ 	var applyErr error
+-	var group []byte
++	var scratch []byte
+ 	r := bufio.NewReaderSize(io.NewSectionReader(f, pos.end, end-pos.end), journalReadBuffer)
+ 	for pos.end < end {
+ 		h, err := r.Peek(journalGroupBegin)
+@@ -17433,12 +17433,27 @@
+ 		if !ok || int64(size) > end-pos.end {
+ 			break
+ 		}
+-		if cap(group) < size {
+-			group = make([]byte, 0, size)
+-		}
+-		group = group[:size]
+-		if _, err := io.ReadFull(r, group); err != nil {
+-			return sc, pos, applyErr, err
++		// A small group already in the read buffer may be verified and
++		// consumed there. Applications that retain records still clone.
++		var group []byte
++		borrow := size <= r.Size()
++		if borrow {
++			var err error
++			group, err = r.Peek(size)
++			if err != nil {
++				if err == io.EOF && len(group) > 0 {
++					err = io.ErrUnexpectedEOF
++				}
++				return sc, pos, applyErr, err
++			}
++		} else {
++			if cap(scratch) < size {
++				scratch = make([]byte, size)
++			}
++			group = scratch[:size]
++			if _, err := io.ReadFull(r, group); err != nil {
++				return sc, pos, applyErr, err
++			}
+ 		}
+ 		next, ok := journalCheckGroup(group, pos, count)
+ 		if !ok {
+@@ -17454,6 +17469,9 @@
+ 				}
+ 			})
+ 		}
++		if borrow {
++			r.Discard(size)
++		}
+ 		sc.Frames += count
+ 		sc.LastStart = pos.end
+ 		pos = next

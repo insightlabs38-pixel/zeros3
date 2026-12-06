@@ -1,0 +1,156 @@
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/binary"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strconv"
+	"testing"
+	"time"
+)
+
+func ma207Fixture(t *testing.T, group, groups, width int) (*os.File, int64) {
+	t.Helper()
+	root := os.Getenv("MA207_ROOT")
+	if root == "" {
+		t.Skip("set ext4 fixture root")
+	}
+	temp, e := os.MkdirTemp(root, "journal-proof-")
+	if e != nil {
+		t.Fatal(e)
+	}
+	t.Cleanup(func() { os.RemoveAll(temp) })
+	path := filepath.Join(temp, "objects.log")
+	if e = os.WriteFile(path, journalGroupFileHeader("2b8d4bc7-686a-4fe3-9d49-057aec58dbed"), 0600); e != nil {
+		t.Fatal(e)
+	}
+	j, a, e := openJournalOpts(path, journalOpenOpts{grouped: true, storeID: "2b8d4bc7-686a-4fe3-9d49-057aec58dbed"})
+	if e != nil || a != nil {
+		t.Fatal(e, a)
+	}
+	recs := make([]journalFrameIn, group)
+	for i := range recs {
+		recs[i].recType = recordTypePutObjectRootV2
+		recs[i].payload = make([]byte, width)
+		for k := range recs[i].payload {
+			recs[i].payload[k] = byte(k*191 + i/13)
+		}
+	}
+	for g := range groups {
+		for i := range recs {
+			binary.LittleEndian.PutUint64(recs[i].payload[:8], uint64(g*group+i+1))
+			if (g+i)%7 == 5 {
+				recs[i].recType = recordTypePruneHistory
+			} else {
+				recs[i].recType = recordTypePutObjectRootV2
+			}
+		}
+		first, e := j.appendFrames(recs)
+		if e != nil || int(first) != g*group+1 {
+			t.Fatal("write", first, e)
+		}
+	}
+	if e = j.close(); e != nil {
+		t.Fatal(e)
+	}
+	f, e := os.Open(path)
+	if e != nil {
+		t.Fatal(e)
+	}
+	t.Cleanup(func() { f.Close() })
+	stat, e := f.Stat()
+	if e != nil {
+		t.Fatal(e)
+	}
+	return f, stat.Size()
+}
+func ma207Exact(t *testing.T, f *os.File, size int64, n int, keep bool) ([32]byte, journalGroupPos) {
+	t.Helper()
+	h := sha256.New()
+	var x [9]byte
+	var retained [][]byte
+	callbacks := 0
+	sc, pos, a, e := scanJournalGroups(f, 0, size, 0, keep, func(r journalRecord) error {
+		callbacks++
+		if int(r.seq) != callbacks || binary.LittleEndian.Uint64(r.payload[:8]) != r.seq {
+			t.Fatal("record ordering", r.seq, callbacks)
+		}
+		x[0] = r.recType
+		binary.LittleEndian.PutUint64(x[1:], r.seq)
+		h.Write(x[:])
+		h.Write(r.payload)
+		if keep && callbacks <= 32 {
+			retained = append(retained, r.payload)
+		}
+		return nil
+	})
+	if sc.Damage != nil || sc.Frames != n || callbacks != n || e != nil || a != nil || pos.end != size {
+		t.Fatal(sc, pos, a, e, callbacks)
+	}
+	for i, b := range retained {
+		if binary.LittleEndian.Uint64(b[:8]) != uint64(i+1) {
+			t.Fatal("retained views changed", i)
+		}
+	}
+	var out [32]byte
+	h.Sum(out[:0])
+	return out, pos
+}
+func TestMA207GroupScan(t *testing.T) {
+	group, _ := strconv.Atoi(os.Getenv("MA207_GROUP"))
+	if group == 0 {
+		t.Skip("set journal fixture")
+	}
+	groups, _ := strconv.Atoi(os.Getenv("MA207_GROUPS"))
+	width, _ := strconv.Atoi(os.Getenv("MA207_WIDTH"))
+	f, size := ma207Fixture(t, group, groups, width)
+	n := group * groups
+	want, reference := ma207Exact(t, f, size, n, false)
+	forced := errors.New("ordinary apply callback stopped")
+	for m := range 4 {
+		ma207Mode = m
+		got, pos := ma207Exact(t, f, size, n, false)
+		if got != want || pos != reference {
+			t.Fatal("different scanner", m)
+		}
+		if size < 7<<20 {
+			kept, kp := ma207Exact(t, f, size, n, true)
+			if kept != want || kp != reference {
+				t.Fatal("different retained output", m)
+			}
+		}
+		seen := 0
+		sc, pos, ap, e := scanJournalGroups(f, 0, size, 0, false, func(r journalRecord) error {
+			seen++
+			if seen == 17 {
+				return forced
+			}
+			return nil
+		})
+		if n >= 17 && (sc.Frames != n || pos != reference || seen != 17 || !errors.Is(ap, forced) || e != nil) {
+			t.Fatalf("apply error semantics: %d %v %v %v", seen, sc, ap, e)
+		}
+	}
+	for rep := range 7 {
+		for j := range 4 {
+			m := (rep + j) % 4
+			ma207Mode = m
+			runtime.GC()
+			var a, b runtime.MemStats
+			runtime.ReadMemStats(&a)
+			var z uint64
+			t0 := time.Now()
+			sc, pos, ap, e := scanJournalGroups(f, 0, size, 0, false, func(r journalRecord) error { z = z*31 + r.seq + uint64(r.payload[7]) + uint64(r.recType); return nil })
+			dt := time.Since(t0)
+			runtime.ReadMemStats(&b)
+			if sc.Damage != nil || sc.Frames != n || pos != reference || e != nil || ap != nil {
+				t.Fatal(sc, pos, ap, e)
+			}
+			fmt.Printf("MA207 mode=%d group=%d groups=%d width=%d rep=%d frames=%d ns=%d bytes=%d mallocs=%d check=%x proof=%x\n", m, group, groups, width, rep, n, dt.Nanoseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs, z, want)
+		}
+	}
+}
