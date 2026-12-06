@@ -1,0 +1,4 @@
+# MA134 active: local cache segments with separate reclaim units
+MA132 preferred source SHA-256 8459bc02528baaf685b3d30ad24b2ff6a925c27ad7f03beabe55cfa3cb69dd12 on frozen closed DF44 f59a37a6a703ecfe893fb522540d822336de658b. MA133 is an independent qualified option, not in this composition. LR82 supports a real segmented-cache prototype but does not predict actual GET or write amplification.
+
+The lab splits cache files by immutable object identity and region width/index; remote bundles, page checksum inputs and live object reads are unmodified. Compare 0, 64 and 256 pages per file at 4 and 12 MiB with authenticated real-content ranges. Test migration and reopen, dropping one region, forgetting the entire object without touching its neighbor, descriptor pressure and reclaim across regions of a single object. Do not promote a variant that only trades lower remote bytes for unacceptable extra cache writes or that depends on universal size assumptions.
