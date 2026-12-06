@@ -1,0 +1,135 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -134420,13 +134420,13 @@
+ 		return nil, fmt.Errorf("%w: noncanonical automatic-prefix parameters", repDXErrUnsupported)
+ 	}
+ 	slotCount := 0
+-	w, err := repDXWalkAtVisit(f, r, repDXWalkOpts{Offsets: true, Debug: true}, func(repDXSlot) error {
++	w, err := repDXwalkSourceVisitReserved(f, &repDXwalkSource{r: r, size: f.Size, lo: -1}, repDXWalkOpts{Offsets: true, Debug: true}, func(repDXSlot) error {
+ 		slotCount++
+ 		if slotCount > 4<<20 {
+ 			return fmt.Errorf("%w: patch count", repDXErrLimit)
+ 		}
+ 		return nil
+-	})
++	}, true, true)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -134936,15 +134936,16 @@
+ 
+ // Port source: zeros3-z3/dexz3/walk.go
+ type repDXwalker struct {
+-	visit     func(repDXSlot) error
+-	slotCount int
+-	metadata  bool
+-	data      *repDXwalkSource
+-	f         *repDXFile
+-	o         repDXWalkOpts
+-	w         *repDXWalked
+-	cnt       [repDXnumSpaces]uint32
+-	err       error
++	itemReserve int
++	visit       func(repDXSlot) error
++	slotCount   int
++	metadata    bool
++	data        *repDXwalkSource
++	f           *repDXFile
++	o           repDXWalkOpts
++	w           *repDXWalked
++	cnt         [repDXnumSpaces]uint32
++	err         error
+ }
+ 
+ // Port source: zeros3-z3/dexz3/walk.go
+@@ -135028,7 +135029,14 @@
+ }
+ 
+ func repDXwalkSourceVisit(f *repDXFile, source *repDXwalkSource, o repDXWalkOpts, visit func(repDXSlot) error, metadata bool) (*repDXWalked, error) {
++	return repDXwalkSourceVisitReserved(f, source, o, visit, metadata, false)
++}
++
++func repDXwalkSourceVisitReserved(f *repDXFile, source *repDXwalkSource, o repDXWalkOpts, visit func(repDXSlot) error, metadata, reserveItems bool) (*repDXWalked, error) {
+ 	k := &repDXwalker{data: source, f: f, o: o, w: &repDXWalked{}, visit: visit, metadata: metadata}
++	if metadata && reserveItems {
++		k.itemReserve = repDXitemHint(f, 1<<17)
++	}
+ 	k.cnt = [repDXnumSpaces]uint32{0, f.Hdr.StringIDs, f.Hdr.TypeIDs, f.Hdr.ProtoIDs, f.Hdr.FieldIDs, f.Hdr.MethodIDs, 0}
+ 	for _, s := range f.Spans {
+ 		var err error
+@@ -135108,6 +135116,39 @@
+ 	return k.w, nil
+ }
+ 
++// Limit speculative backing space independently of input record counts.
++// Defer larger allocations until 128 structural items have succeeded.
++func repDXitemHint(f *repDXFile, capEntries int) int {
++	if f.Size <= 0 || f.Size > 32<<20 || capEntries <= 0 {
++		return 0
++	}
++	depth := min(uint64(capEntries), uint64(f.Size/24))
++	if depth == 0 {
++		return 0
++	}
++	n := uint64(0)
++	for _, span := range f.Spans {
++		switch span.Type {
++		case repDXTypeTypeList, repDXTypeClassData, repDXTypeCode, repDXTypeDebugInfo,
++			repDXTypeAnnotation, repDXTypeEncodedArray, repDXTypeAnnoSet, repDXTypeAnnoSetRef, repDXTypeAnnoDir:
++			n += uint64(span.Count)
++			if n >= depth {
++				return int(depth)
++			}
++		}
++	}
++	return int(n)
++}
++func (k *repDXwalker) addItem(v repDXItem) {
++	if n := k.itemReserve; n > 0 && (n <= 4096 || len(k.w.Items) >= 128) {
++		prior := k.w.Items
++		k.w.Items = make([]repDXItem, len(prior), n)
++		copy(k.w.Items, prior)
++		k.itemReserve = 0
++	}
++	k.w.Items = append(k.w.Items, v)
++}
++
+ // Port source: zeros3-z3/dexz3/walk.go
+ func (k *repDXwalker) idTable(s repDXSpan, w int64, one func(off int64) error) error {
+ 	for i := int64(0); i < int64(s.Count); i++ {
+@@ -135141,7 +135182,7 @@
+ 			c.p += 2
+ 		}
+ 		if k.metadata {
+-			k.w.Items = append(k.w.Items, repDXItem{repDXTypeTypeList, start, c.p - start})
++			k.addItem(repDXItem{repDXTypeTypeList, start, c.p - start})
+ 		}
+ 	}
+ 	return c.err
+@@ -135259,7 +135300,7 @@
+ 			return c.err
+ 		}
+ 		if k.metadata {
+-			k.w.Items = append(k.w.Items, repDXItem{repDXTypeClassData, start, c.p - start})
++			k.addItem(repDXItem{repDXTypeClassData, start, c.p - start})
+ 		}
+ 	}
+ 	return c.err
+@@ -135359,7 +135400,7 @@
+ 			return c.err
+ 		}
+ 		if k.metadata {
+-			k.w.Items = append(k.w.Items, repDXItem{repDXTypeCode, start, c.p - start})
++			k.addItem(repDXItem{repDXTypeCode, start, c.p - start})
+ 		}
+ 	}
+ 	return c.err
+@@ -135450,7 +135491,7 @@
+ 			return c.err
+ 		}
+ 		if k.metadata {
+-			k.w.Items = append(k.w.Items, repDXItem{s.Type, start, c.p - start})
++			k.addItem(repDXItem{s.Type, start, c.p - start})
+ 		}
+ 	}
+ 	return c.err

@@ -1,0 +1,25 @@
+Duration: 3.71s, Total samples = 3.67s (99.05%)
+Active filters:
+   focus=repDXDecodeFrom
+Showing nodes accounting for 0.91s, 24.80% of 3.67s total
+Dropped 24 nodes (cum <= 0.02s)
+Showing top 18 nodes out of 94
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%         3s 81.74%  command-line-arguments.BenchmarkMA100NativeManaged.func1
+         0     0%     0%         3s 81.74%  command-line-arguments.ma100Decode
+         0     0%     0%         3s 81.74%  command-line-arguments.repDXDecode
+     0.05s  1.36%  1.36%         3s 81.74%  command-line-arguments.repDXDecodeFrom
+         0     0%  1.36%         3s 81.74%  testing.(*B).runN
+         0     0%  1.36%      2.74s 74.66%  testing.(*B).launch
+     0.04s  1.09%  2.45%      0.95s 25.89%  command-line-arguments.repDXnewOffCoderAt
+     0.01s  0.27%  2.72%      0.92s 25.07%  command-line-arguments.repDXwalkSourceVisit
+         0     0%  2.72%      0.73s 19.89%  slices.SortFunc[go.shape.[]uint32,go.shape.uint32] (inline)
+     0.01s  0.27%  3.00%      0.73s 19.89%  slices.pdqsortCmpFunc[go.shape.uint32]
+     0.02s  0.54%  3.54%      0.64s 17.44%  command-line-arguments.repIXNewClassIndex
+     0.11s  3.00%  6.54%      0.51s 13.90%  command-line-arguments.repDXDecodeFrom.func3
+     0.10s  2.72%  9.26%      0.50s 13.62%  slices.partitionCmpFunc[go.shape.uint32]
+     0.03s  0.82% 10.08%      0.37s 10.08%  bytes.Compare (inline)
+     0.34s  9.26% 19.35%      0.34s  9.26%  cmpbody
+     0.13s  3.54% 22.89%      0.34s  9.26%  command-line-arguments.repIXNewClassIndex.func1
+     0.02s  0.54% 23.43%      0.33s  8.99%  crypto/internal/fips140/sha256.(*Digest).Sum
+     0.05s  1.36% 24.80%      0.33s  8.99%  crypto/internal/fips140/sha256.(*Digest).Write

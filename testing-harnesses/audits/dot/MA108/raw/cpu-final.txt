@@ -1,0 +1,25 @@
+Duration: 3.23s, Total samples = 3.17s (98.13%)
+Active filters:
+   focus=repDXDecodeFrom
+Showing nodes accounting for 0.56s, 17.67% of 3.17s total
+Dropped 36 nodes (cum <= 0.02s)
+Showing top 18 nodes out of 95
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      2.71s 85.49%  command-line-arguments.BenchmarkMA100NativeManaged.func1
+         0     0%     0%      2.71s 85.49%  command-line-arguments.ma100Decode
+         0     0%     0%      2.71s 85.49%  command-line-arguments.repDXDecode
+     0.05s  1.58%  1.58%      2.71s 85.49%  command-line-arguments.repDXDecodeFrom
+         0     0%  1.58%      2.71s 85.49%  testing.(*B).runN
+         0     0%  1.58%      2.50s 78.86%  testing.(*B).launch
+     0.01s  0.32%  1.89%      0.84s 26.50%  command-line-arguments.repDXnewOffCoderAt
+         0     0%  1.89%      0.78s 24.61%  command-line-arguments.repDXwalkSourceVisit
+     0.01s  0.32%  2.21%      0.50s 15.77%  command-line-arguments.repIXNewClassIndex
+         0     0%  2.21%      0.48s 15.14%  slices.SortFunc[go.shape.[]uint32,go.shape.uint32] (inline)
+         0     0%  2.21%      0.48s 15.14%  slices.pdqsortCmpFunc[go.shape.uint32]
+     0.11s  3.47%  5.68%      0.46s 14.51%  command-line-arguments.repDXDecodeFrom.func3
+     0.17s  5.36% 11.04%      0.36s 11.36%  slices.partitionCmpFunc[go.shape.uint32]
+     0.05s  1.58% 12.62%      0.35s 11.04%  crypto/internal/fips140/sha256.(*Digest).Sum
+     0.04s  1.26% 13.88%      0.33s 10.41%  crypto/internal/fips140/sha256.(*Digest).Write
+     0.11s  3.47% 17.35%      0.29s  9.15%  crypto/internal/fips140/sha256.(*Digest).checkSum
+     0.01s  0.32% 17.67%      0.28s  8.83%  command-line-arguments.repDXhash (inline)
+         0     0% 17.67%      0.27s  8.52%  command-line-arguments.(*repDXwalker).codeItems
