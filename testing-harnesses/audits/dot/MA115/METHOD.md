@@ -1,0 +1,7 @@
+# MA115: physical section assembly and CLR context
+
+Resume canonical contiguous CLR source at repCLbuildSecsAt (DF42 anchor 137841; relocate symbols if a newer explicit upstream close is adopted). Continue through physical parts, body predictors, the CLR parse/context record and stable row/blob/string identity helpers. Do not repeat MA114 parser/body-validation or MA112 heap-index representation without new evidence. Maintain exact section coordinates, ROI cut contracts, row/blob/identity ordering, raw bytes and default behavior.
+
+1. Attribute physical part construction/type-cuts, layout section allocation and predictor lookups independently. Compare exact reservation, receiving slices carrying the same capacity/ownership, monotone geometric lookup and the existing generic branch. Preserve stable same-coordinate precedence and caller-defined cut physical order.
+2. Attribute identities by collection, string/ref keys and batched versus scalar work. Test useful packed or shared scratch in a separately measured lane, with explicit source lifetime and per-row identity collision/ambiguity handling. Preserve opaque/fallback errors and authenticated input choice.
+3. Compare held-out CLR histories, official fixtures and the wider 174-cell DEX/CLR native format matrix. Price whole encode/decode allocations and elapsed time against stock A/A, with reproducible experiments. Keep isolated improvements separate if a combined patch does not improve real operation work.
