@@ -1,0 +1,123 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -138418,16 +138418,15 @@
+ 			f.tabW[i] = 4
+ 		}
+ 	}
+-	for c := 0; c < repCLNumCoded; c++ {
+-		var mx uint32
+-		for _, tb := range repCLcoded[c].tabs {
+-			if tb >= 0 && f.Tables[tb].Rows > mx {
+-				mx = f.Tables[tb].Rows
+-			}
+-		}
++	for c := range repCLcoded {
++		g := &repCLcoded[c]
++		floor := uint32(1) << uint(16-g.bits)
+ 		f.codedW[c] = 2
+-		if uint64(mx) >= 1<<uint(16-repCLcoded[c].bits) {
+-			f.codedW[c] = 4
++		for _, i := range g.tabs {
++			if i >= 0 && f.Tables[i].Rows >= floor {
++				f.codedW[c] = 4
++				break
++			}
+ 		}
+ 	}
+ 	pos := t.Off + hdrLen
+@@ -138548,17 +138547,34 @@
+ 
+ // Port source: zeros3-z3/clrz3/file.go
+ // EncodeCoded is the inverse of DecodeCoded.
+-func repCLEncodeCoded(c, table int, row uint32) (uint32, bool) {
+-	d := &repCLcoded[c]
+-	for tag, t := range d.tabs {
+-		if t == table {
+-			if uint64(row)<<uint(d.bits) > 0xffffffff {
+-				return 0, false
++var repCLReverseTagEncoding = func() [repCLNumCoded][repCLNumTables + 1]uint8 {
++	var out [repCLNumCoded][repCLNumTables + 1]uint8
++	for i, c := range repCLcoded {
++		for k, t := range c.tabs {
++			j := t + 1
++			if out[i][j] == 0 {
++				out[i][j] = uint8(c.bits)<<5 | uint8(k+1)
+ 			}
+-			return row<<uint(d.bits) | uint32(tag), true
+ 		}
+ 	}
+-	return 0, false
++	return out
++}()
++
++func repCLEncodeCoded(c, table int, v uint32) (uint32, bool) {
++	r := &repCLReverseTagEncoding[c]
++	k := table + 1
++	if uint(k) >= uint(len(r)) {
++		return 0, false
++	}
++	q := r[k]
++	if q == 0 {
++		return 0, false
++	}
++	shift := q >> 5
++	if v > math.MaxUint32>>shift {
++		return 0, false
++	}
++	return v<<shift | uint32((q&31)-1), true
+ }
+ 
+ // Port source: zeros3-z3/clrz3/file.go
+@@ -139761,10 +139777,11 @@
+ 	if ix, ok := c.rowIdx[key]; ok {
+ 		return ix, nil
+ 	}
+-	tables := repCLSetTables(set)
++	tables := repCLPackedRoute(set)
+ 	candidates, seen := 1, 0
+ 	var sig uint64
+-	for _, t := range tables {
++	for _, table := range tables {
++		t := int(table)
+ 		if t == excl {
+ 			continue
+ 		}
+@@ -139791,7 +139808,8 @@
+ 	handles := make([]int, 1, candidates)
+ 	ids := make([]repIXIdentity, 1, candidates)
+ 	ids[0] = repCLnullID
+-	for _, t := range tables {
++	for _, table := range tables {
++		t := int(table)
+ 		if t == excl {
+ 			continue
+ 		}
+@@ -141138,6 +141156,28 @@
+ 
+ // Port source: zeros3-z3/clrz3/slots.go
+ // SetTables lists the tables a reference set can name.
++type repCLFlatRoutes struct {
++	begins [257]uint16
++	data   []uint8
++}
++
++var repCLFlatTableSets = func() repCLFlatRoutes {
++	p := repCLFlatRoutes{data: make([]uint8, 0, 192)}
++	for i := 0; i < 256; i++ {
++		p.begins[i] = uint16(len(p.data))
++		for _, v := range repCLSetTables(uint8(i)) {
++			p.data = append(p.data, uint8(v))
++		}
++	}
++	p.begins[256] = uint16(len(p.data))
++	return p
++}()
++
++func repCLPackedRoute(i uint8) []uint8 {
++	a, b := repCLFlatTableSets.begins[int(i)], repCLFlatTableSets.begins[int(i)+1]
++	return repCLFlatTableSets.data[a:b:b]
++}
++
+ func repCLSetTables(s uint8) []int {
+ 	switch {
+ 	case s < repCLNumTables:

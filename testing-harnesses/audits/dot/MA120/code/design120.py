@@ -2,7 +2,7 @@
 from pathlib import Path
 import re,sys
 src,lab,out=map(Path,sys.argv[1:4]);opts=set(sys.argv[4].split("+"))
-if opts-{"encode","decode","sets","width","layout","flat","narrow"}:raise ValueError(opts)
+if opts-{"encode","decode","sets","width","layout","flat","narrow","packed"}:raise ValueError(opts)
 s=src.read_text();tested=lab.read_text();extra=(lab.parent/"extra120_test.go").read_text()
 def fn(code,k):
     start=re.search(r"^func "+re.escape(k)+r"\(",code,re.M).start()
@@ -23,6 +23,13 @@ if opts & {"encode","decode"}:
     if "encode" in opts:replace("repCLEncodeCoded","directEncode120")
     if "decode" in opts:replace("repCLDecodeCoded","directDecode120")
     s=s.replace("d := &plan120[c]","d := &repCLRoutePlan[c]")
+if "packed" in opts:
+    a=extra.index("var denseReverse120")
+    b=extra.index("func packedEncode120",a)
+    inject("func repCLEncodeCoded(",extra[a:b].replace("denseReverse120","repCLReverseTagEncoding"))
+    u,v=fn(s,"repCLEncodeCoded");a,b=fn(extra,"packedEncode120")
+    new=extra[a:b].replace("func packedEncode120(","func repCLEncodeCoded(").replace("denseReverse120","repCLReverseTagEncoding").replace("q&31-1","(q & 31)-1")
+    s=s[:u]+new+s[v:]
 if "sets" in opts or "flat" in opts:
     i=tested.index("type sets120 struct")
     j=tested.index("func widthCount120(",i)
