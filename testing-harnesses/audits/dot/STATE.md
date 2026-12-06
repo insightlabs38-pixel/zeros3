@@ -1,2 +1,2 @@
 # Audit checkpoint
-LR123 active: compare logical and actual backing read reservations; MA186 remains selected.
+LR123 complete: do not change default read admission; next audit repeated immutable chunks in large reads.

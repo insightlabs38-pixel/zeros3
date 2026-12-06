@@ -1,0 +1,4 @@
+# Literature and experimental transfer
+- [HARE, FAST 2026](https://www.usenix.org/system/files/fast26-ye.pdf): memory/resource demands are correlated, and reducing memory can raise demand on I/O or CPU. Measure backing and throughput jointly, rather than treating an 8 MiB setting as independent of overlap.
+- [HATS, FAST 2026](https://www.usenix.org/system/files/fast26-ren.pdf): overlapping foreground/background work changes read tails; scheduling should not assume each admitted operation has an equal cost. Our exercise is per-request packed GET rather than distributed LSM task scheduling.
+- [Grouped I/O, FAST 2026](https://www.usenix.org/conference/fast26/presentation/hao): grouping makes overhead and data locality visible. Splitting physically contiguous profitable runs to satisfy availability conservatively changes the number of requests; count actual ReadAt calls instead of interpreting a smaller reserve as automatically better.
