@@ -172,6 +172,7 @@ func clear116(c *repCLCtx, kind string) {
 		clear(c.blobDone)
 	case "row":
 		clear(c.rowIdx)
+		clear(c.rowByTables)
 	}
 	c.workUsed = 0
 }
@@ -194,6 +195,7 @@ func TestMA116Directory(t *testing.T) {
 				t.Fatal(f.name, kind, c.err)
 			}
 			var capBytes, entries, dup, col int
+			live := map[*repIXClassIndex]bool{}
 			h := sha256.New()
 			for _, ix := range out {
 				k := receipt116(t, ix)
@@ -201,7 +203,10 @@ func TestMA116Directory(t *testing.T) {
 				entries += len(ix.members)
 				dup += ix.Duplicates()
 				col += ix.Collisions()
-				capBytes += live116(ix)
+				if !live[ix] {
+					capBytes += live116(ix)
+					live[ix] = true
+				}
 			}
 			t.Logf("ix116\t%s\t%s\t%d\t%d\t%d\t%d\t%d\t%x\t%d\t%d\t%d",
 				f.name, kind, entries, dup, col, c.workUsed, len(c.rowIdx), h.Sum(nil), capBytes,

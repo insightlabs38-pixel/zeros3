@@ -1,0 +1,13 @@
+variant	case	samples	median_ns	median_B	median_objects	ns_ratio	B_ratio	object_ratio
+base-native	BenchmarkMA100NativeManaged/decode/Microsoft.CodeAnalysis.Common-4.14.0.dll	8	495252739.5	105835792.0	121167.0	1.0000	1.0000	1.0000
+base-native	BenchmarkMA100NativeManaged/decode/Newtonsoft.Json-13.0.4.dll	8	58861703.0	20535120.0	25601.0	1.0000	1.0000	1.0000
+base-native	BenchmarkMA100NativeManaged/decode/System.Text.Json-10.0.4.dll	8	59520796.5	20896848.0	26459.0	1.0000	1.0000	1.0000
+base-native	BenchmarkMA100NativeManaged/encode/Microsoft.CodeAnalysis.Common-4.14.0.dll	8	553696486.5	143001888.0	187422.0	1.0000	1.0000	1.0000
+base-native	BenchmarkMA100NativeManaged/encode/Newtonsoft.Json-13.0.4.dll	8	109999120.0	28490944.0	39260.0	1.0000	1.0000	1.0000
+base-native	BenchmarkMA100NativeManaged/encode/System.Text.Json-10.0.4.dll	8	107645805.5	28912472.0	41555.0	1.0000	1.0000	1.0000
+final-qual	BenchmarkMA100NativeManaged/decode/Microsoft.CodeAnalysis.Common-4.14.0.dll	4	442727273.5	80157064.0	74159.0	0.8939	0.7574	0.6120
+final-qual	BenchmarkMA100NativeManaged/decode/Newtonsoft.Json-13.0.4.dll	4	57140129.5	15546176.0	15411.0	0.9708	0.7571	0.6020
+final-qual	BenchmarkMA100NativeManaged/decode/System.Text.Json-10.0.4.dll	4	57267140.5	16001792.0	14403.0	0.9621	0.7658	0.5444
+final-qual	BenchmarkMA100NativeManaged/encode/Microsoft.CodeAnalysis.Common-4.14.0.dll	4	608372548.5	113652096.0	93529.0	1.0987	0.7948	0.4990
+final-qual	BenchmarkMA100NativeManaged/encode/Newtonsoft.Json-13.0.4.dll	4	104524158.0	22453768.0	18976.0	0.9502	0.7881	0.4833
+final-qual	BenchmarkMA100NativeManaged/encode/System.Text.Json-10.0.4.dll	4	101363290.5	23354896.0	17548.0	0.9416	0.8078	0.4223

@@ -1,5 +1,3 @@
-# MA116 second checkpoint (active)
+# MA116 closed
 
-- Across 24 real CLR DLLs, 168 exact directory wire/identity/work receipts per variant passed for seven isolated mechanisms and two compositions. Hashing and planned capacities shrink temporary heap work; transferring CLR-only local arrays avoids duplicate copies; retaining sorted handles directly eliminates unnecessary permutations in unique cases. A second row cache aliases *only* identical ordered handle/identity tables after checking readiness.
-- The composed alias variant has median stage allocation 56% of prior String, 61% of prior full Blob and 49% of prior cold Row; its separately priced row arrays use about 86% of prior bytes. Warm row lookups do not pay the new alias work. Proof now includes 9,216 independently built synthetic row/candidate directories including empty rows, ordered multi-table cases, readiness and warm hits, besides earlier ownership and String anchor tests.
-- All 174 ordinary native encoder/decoder cells are exact against MA115. Nine additional held-out real DLLs, root/vet/standalone, focused race and rotated timings remain in qualification.
+Release branch state is research patches only. Preferred source comes from applying patches/preferred.patch to the MA115 preferred source; digest is recorded in raw/source-sha256.tsv. Reproduced structural proofs are next pass's baseline. Resume LR68 before MA117, without reopening the measured ownership-local pack question from LR67.
