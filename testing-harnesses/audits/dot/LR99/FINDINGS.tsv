@@ -1,0 +1,5 @@
+hypothesis	disposition	evidence
+Compare old suffix before overwriting the key	preview only	P2 long-key page 0.780x, whole proof 0.911x, 12000-key warm open 0.984x
+Carry separator only inside retained prefix	preview only	P2 short page 1.406x and P4 opaque page 1.165x, warm opens at parity
+New format or stronger compression	deferred	No repeatable startup benefit even without changing checkpoint bytes
+Exact predecessor comparison	qualified	80000 seeded decisions plus matching writer-derived page counts

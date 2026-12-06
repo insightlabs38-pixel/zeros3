@@ -1,0 +1,94 @@
+--- zeros3.go
++++ zeros3.go
+@@ -21601,6 +21601,33 @@
+ // checkPageRows159 shares the two row walks but keeps page structure
+ // precedence. An early payload error is recorded; the rest of the page
+ // is still checked structurally, with immutable bounded views.
++func rowOrdered99(p nsPage, pos int, key []byte, restart, compare bool) (next int, k, payload []byte, prefix int, err error) {
++	if pos < 0 || pos >= len(p.rows) {
++		return 0, nil, nil, 0, errNSCorrupt
++	}
++	b := p.rows[pos:]
++	shared, n1 := binary.Uvarint(b)
++	if n1 < 1 || (restart && shared != 0) {
++		return 0, nil, nil, 0, errNSCorrupt
++	}
++	unshared, n2 := binary.Uvarint(b[n1:])
++	if n2 < 1 {
++		return 0, nil, nil, 0, errNSCorrupt
++	}
++	plen, n3 := binary.Uvarint(b[n1+n2:])
++	hdr := n1 + n2 + n3
++	if n3 < 1 || shared > uint64(len(key)) || unshared > uint64(len(b)-hdr) || plen > uint64(len(b)-hdr)-unshared {
++		return 0, nil, nil, 0, errNSCorrupt
++	}
++	suffix := b[hdr : hdr+int(unshared)]
++	if compare && bytes.Compare(key[shared:], suffix) >= 0 {
++		return 0, nil, nil, 0, errNSCorrupt
++	}
++	k = append(key[:shared], suffix...)
++	end := hdr + int(unshared) + int(plen)
++	return pos + end, k, b[hdr+int(unshared) : end], int(shared), nil
++}
++
+ func checkPageRows159(b, first, next []byte, hist bool, strs []string,
+ 	s *pageScratch159, buckets map[string]int) (int, error) {
+ 	p, e := nsParsePage(b)
+@@ -21609,31 +21636,36 @@
+ 	}
+ 	want := uint64(binary.LittleEndian.Uint32(b[len(b)-8:]))
+ 	nr := len(p.restarts) / 4
+-	key, prev := s.key[:0], s.prev[:0]
++	key := s.key[:0]
+ 	var payloadErr error
+ 	rows, failed := 0, 0
++	sep := -1
+ 	var recent string
+ 	have := false
+ 	var count int
+ 	for pos := 0; pos < len(p.rows); rows++ {
+-		if rows%nsRestartEvery == 0 {
++		restart := rows%nsRestartEvery == 0
++		if restart {
+ 			if r := rows / nsRestartEvery; r >= nr || p.restart(r) != pos {
+ 				return 0, errNSCorrupt
+ 			}
+-			if shared, n := binary.Uvarint(p.rows[pos:]); n < 1 || shared != 0 {
+-				return 0, errNSCorrupt
+-			}
+-			key = key[:0]
+ 		}
+ 		var value []byte
+-		if pos, key, value, e = p.row(pos, key); e != nil {
++		var shared int
++		pos, key, value, shared, e = rowOrdered99(p, pos, key, restart, rows > 0)
++		if e != nil {
+ 			return 0, e
+ 		}
+-		sep := bytes.IndexByte(key, 0)
+-		if sep < 0 || (rows == 0 && !bytes.Equal(key, first)) || (rows > 0 && bytes.Compare(prev, key) >= 0) {
++		if sep < 0 || shared <= sep {
++			if suffixSep := bytes.IndexByte(key[shared:], 0); suffixSep >= 0 {
++				sep = shared + suffixSep
++			} else {
++				sep = -1
++			}
++		}
++		if sep < 0 || (rows == 0 && !bytes.Equal(key, first)) {
+ 			return 0, errNSCorrupt
+ 		}
+-		prev = append(prev[:0], key...)
+ 		if payloadErr != nil {
+ 			continue
+ 		}
+@@ -21655,8 +21687,8 @@
+ 			failed = rows
+ 		}
+ 	}
+-	s.key, s.prev = key, prev
+-	if rows == 0 || uint64(rows) != want || nr != (rows+nsRestartEvery-1)/nsRestartEvery || (next != nil && bytes.Compare(prev, next) >= 0) {
++	s.key = key
++	if rows == 0 || uint64(rows) != want || nr != (rows+nsRestartEvery-1)/nsRestartEvery || (next != nil && bytes.Compare(key, next) >= 0) {
+ 		return 0, errNSCorrupt
+ 	}
+ 	if payloadErr != nil {

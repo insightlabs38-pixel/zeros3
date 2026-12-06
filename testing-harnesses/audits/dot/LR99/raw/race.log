@@ -1,0 +1,17 @@
+=== RUN   TestLR99SuffixComparison
+--- PASS: TestLR99SuffixComparison (0.32s)
+=== RUN   TestNamespaceGenerationAgainstModel
+--- PASS: TestNamespaceGenerationAgainstModel (0.35s)
+=== RUN   TestNamespaceGenerationDamage
+2026/12/06 10:17:04 zeros3: namespace generation damaged; stop the server, run `zeros3 journal inspect` and, to rebuild from the journal, `zeros3 journal salvage` (it keeps the original): namespace generation: corrupt page
+2026/12/06 10:17:04 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 171084, frame seq 1501, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+2026/12/06 10:17:04 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 171084, frame seq 1501, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+--- PASS: TestNamespaceGenerationDamage (0.79s)
+=== RUN   TestNamespaceGenerationHashChain
+--- PASS: TestNamespaceGenerationHashChain (0.03s)
+=== RUN   TestOrdinaryOpenUsesNamespaceCheckpoint
+--- PASS: TestOrdinaryOpenUsesNamespaceCheckpoint (0.17s)
+=== RUN   TestNamespaceCheckpointMatchesHistoryMultipartAndTail
+--- PASS: TestNamespaceCheckpointMatchesHistoryMultipartAndTail (0.03s)
+PASS
+ok  	zeros3	2.731s
