@@ -1,0 +1,19 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -133427,6 +133427,7 @@
+ // Mechanically adapted offset identities; one scratch window replaces masked whole bytes.
+ func repDXnewOffCoderAt(f *repDXFile, w *repDXWalked, masked io.ReaderAt, k0 int) (*repDXstreamOffCoder, error) {
+ 	scratch := make([]byte, 64<<10)
++	h := sha256.New()
+ 	oc := &repDXstreamOffCoder{}
+ 	type tab struct {
+ 		list []int64
+@@ -133459,7 +133460,7 @@
+ 			for i, o := range tb.list {
+ 
+ 				hs[i] = i
+-				h := sha256.New()
++				h.Reset()
+ 				h.Write([]byte{'O', byte(t), byte(t >> 8)})
+ 				if _, err := io.CopyBuffer(h, io.NewSectionReader(masked, o, end[i]-o), scratch); err != nil {
+ 					return nil, err

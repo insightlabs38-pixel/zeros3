@@ -1,0 +1,51 @@
+=== RUN   TestLR59GroupingIsNotGenericReplacement
+    batch59_test.go:34: grouped read is not interchangeable with original mutable/faulting ReaderAt
+--- PASS: TestLR59GroupingIsNotGenericReplacement (0.00s)
+=== RUN   TestLR59NativeReadTrace
+    fault59_test.go:44: trace	fixture-api24.dex	0	616	7e629d3a31ebec97f5a31bbfe3e064a6f3048c825609bb1dafed5b6b265198eb	<nil>
+    fault59_test.go:44: trace	fixture-api24.dex	1	1	a0112fc8136c59be6ab1d0805fae5acdb551a9f44f6b5a20841cb026c800e250	file already closed
+    fault59_test.go:44: trace	fixture-api24.dex	2	2	38c1fa28d519f1de98815d70da3b9b815b0a0ddfe550b702a4f0a7e46ffb8b2b	file already closed
+    fault59_test.go:44: trace	fixture-api24.dex	5	5	8bb0bb0c40bee99ffe716a502249a31d0a25756ae73f74c9969e47b8c05f3951	file already closed
+    fault59_test.go:44: trace	fixture-api24.dex	16	16	8e757930b4acd39c5099f5c859086ec42ab93a2e84dca532ee0a16f4b6c2d900	file already closed
+    fault59_test.go:44: trace	fixture-api24.dex	128	128	62cabb1297fd1099b25858ed8ab8286325df6dd175fbf7d6608f63333a771953	file already closed
+    fault59_test.go:44: trace	fixture-api24.dex	616	616	7e629d3a31ebec97f5a31bbfe3e064a6f3048c825609bb1dafed5b6b265198eb	file already closed
+    fault59_test.go:44: trace	fixture-api28.dex	0	614	ad6133f8886aba6ae9f6d30b4bdb75a84bb397c1dcb8e7226b6f47a043d1cf2c	<nil>
+    fault59_test.go:44: trace	fixture-api28.dex	1	1	3f540afc641649d1b3a82be60f1de338fd1554de8c151715bcbc16113b2e64eb	file already closed
+    fault59_test.go:44: trace	fixture-api28.dex	2	2	fe31aaffbcf46e18f1aff8378cfb79aa4077db64ef33a5d8615d1e4c80354f48	file already closed
+    fault59_test.go:44: trace	fixture-api28.dex	5	5	1ea0a9c9d4c7dad69c33217b55436f9d223690cd73ce0080a5f2bff2d2f05039	file already closed
+    fault59_test.go:44: trace	fixture-api28.dex	16	16	8c7f337e4dcdcd1b77658745cf628d8460ae5cfc834400bf899beca358e638ca	file already closed
+    fault59_test.go:44: trace	fixture-api28.dex	128	128	ec7fd29ab3de32097d4ea78b8d4c72ed793cafef88f0948629d2565be5369bac	file already closed
+    fault59_test.go:44: trace	fixture-api28.dex	614	614	ad6133f8886aba6ae9f6d30b4bdb75a84bb397c1dcb8e7226b6f47a043d1cf2c	file already closed
+    fault59_test.go:44: trace	loop-classes.dex	0	159259	a95c086ddcaca1bdda3b562352bf693db1af5021317d14498f341145440ad43d	<nil>
+    fault59_test.go:44: trace	loop-classes.dex	1	1	de379161da9d278d770e925ec3deb88589b67b55f8ae805e3710949b07357e29	file already closed
+    fault59_test.go:44: trace	loop-classes.dex	2	2	4769d8a33d5f12b85528c27c6083899285e9d73d6075e59fe2c632d4e17c9ef6	file already closed
+    fault59_test.go:44: trace	loop-classes.dex	5	5	ee18690682845ca68a0ab072ea8beff0a1edb80839538abb0c89e50240b19c05	file already closed
+    fault59_test.go:44: trace	loop-classes.dex	16	16	d182d489b35768e05851b50d68cb1eb0584630d4c8c2e7796fcc65c4893988fb	file already closed
+    fault59_test.go:44: trace	loop-classes.dex	128	128	85401294c59d781ed51171cc71972846db26a43344155f41be0dfd6576647792	file already closed
+    fault59_test.go:44: trace	loop-classes.dex	4096	4096	dd5aff949efc74cbfaf8e90fcd59ce428a7d3fc8a123273d79bdab6f9f56bcbc	file already closed
+    fault59_test.go:44: trace	calendar24-classes.dex	0	65615	226d66452efeb95b49df2202275316c727b02bf332d9b08d914ba2f62eead346	<nil>
+    fault59_test.go:44: trace	calendar24-classes.dex	1	1	a92e54ec407a8ccc53ebe2a20acc315914c09b2a14caa5a3099c79b5e5c2ccda	file already closed
+    fault59_test.go:44: trace	calendar24-classes.dex	2	2	2e44c502f8a532f2d3acd65d6e0d2e3a1efc60adaf4a8a441efa9e252729a4e4	file already closed
+    fault59_test.go:44: trace	calendar24-classes.dex	5	5	e0b98574057cd52329719fdcdd62046e8db87df082adad19843d3456e7617398	file already closed
+    fault59_test.go:44: trace	calendar24-classes.dex	16	16	c365b671fde3fadcfc6b151bb720c98babfb79e5f723c50f595e628a2bf52556	file already closed
+    fault59_test.go:44: trace	calendar24-classes.dex	128	128	05af1166164ebb058dccb2edf2a616ce707c3649fce9661b663b4daa7cb43e95	file already closed
+    fault59_test.go:44: trace	calendar24-classes.dex	4096	4096	bbf5e15c1bcce57e69b9f493b9a0b2ccf0c7a01130a690d9d26a7afa3003b370	file already closed
+    fault59_test.go:44: trace	kiss229-classes.dex	0	22530	ef91fa5feb1005e70c87f7d3294db91c5b5f5e5266d12262e818293ffaeb9e11	<nil>
+    fault59_test.go:44: trace	kiss229-classes.dex	1	1	453c565c88a5aa8fecdc4cdc0e3e8955a9bd8a0ee0ebacc0244a8acfd4337dab	file already closed
+    fault59_test.go:44: trace	kiss229-classes.dex	2	2	e2f693b413b38a19cc4b56c0f0b38f312e9b7154041c693bda63cbb9b56e0518	file already closed
+    fault59_test.go:44: trace	kiss229-classes.dex	5	5	ec4f01e5303b0686a16eff31174609474444a83e4b90770c0029317dccc57ea1	file already closed
+    fault59_test.go:44: trace	kiss229-classes.dex	16	16	ca9aed0fdeb816fac6acfa0ac6f52d95ac54384810d7de4a0e8b29d7315b116e	file already closed
+    fault59_test.go:44: trace	kiss229-classes.dex	128	128	0c7739a974f9ac582407b3e08b7d7fbde400791a7ef27a91e93ad3ee38fb9495	file already closed
+    fault59_test.go:44: trace	kiss229-classes.dex	4096	4096	2b9ac8156a1d5487a8c640a538d058de12f9165ba45e51b5fac276a8797a5a5c	file already closed
+    fault59_test.go:44: trace	kiss229-classes2.dex	0	5730	76b3f3f44743eea7442cd045221df0ddc65170ee2209f141249a902e301931dc	<nil>
+    fault59_test.go:44: trace	kiss229-classes2.dex	1	1	8793448d92f807df2c3bec09e62e6204b486ce497823a4a81e419a8faf7dd718	file already closed
+    fault59_test.go:44: trace	kiss229-classes2.dex	2	2	1f5f99d3ad9535b4f338eef1d2e75ba7a62b46e24a369348517b3ecf871ef5f8	file already closed
+    fault59_test.go:44: trace	kiss229-classes2.dex	5	5	9a4c4bb47401ef9eb2da70194873c93b94d4fd7763f212e671c2f738e7aeef87	file already closed
+    fault59_test.go:44: trace	kiss229-classes2.dex	16	16	739fa23ccde0febd44460c530feec3194ed27812eb7096479ea4952fc52247f9	file already closed
+    fault59_test.go:44: trace	kiss229-classes2.dex	128	128	a97f9fb4ae1ce81347198e2c8ada0f7f0138593cf24b97d7c1953a9d185a3a6d	file already closed
+    fault59_test.go:44: trace	kiss229-classes2.dex	4096	4096	cdba61671ba9602255eeb1f6b6d34e00118569c0b69865ba9a1c0adb6b77efab	file already closed
+--- PASS: TestLR59NativeReadTrace (3.05s)
+=== RUN   TestLR59IdenticalReaderBoundaries
+--- PASS: TestLR59IdenticalReaderBoundaries (0.01s)
+PASS
+ok  	command-line-arguments	4.130s
