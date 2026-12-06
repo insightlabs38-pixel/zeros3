@@ -1,0 +1,7 @@
+# MA104 method
+Pinned DF41 plus measured MA100/MA101, LR59, MA102 and MA103 code in disposable copies. Review the existing DEX offset construction and `put` path independently. No default or downstream branch writes.
+ 
+- Exact preallocation: inventory counts are derived from existing validated native item records, not raw untrusted lengths. Same type occurrence order, same string list and ends, unchanged field/range limits. Record each contiguous run; if a type recurs non-contiguously, scan exactly the old full inventory for that type. Preserve per-type hashes and all original underlying source reads and ordinary failures.
+- Coarse position bands: only build for offset lists with at least 512 entries. One compact selector per shared type bounds an unchanged exact binary search, and preserves the first ordinal in duplicate-valued test controls. Verify successful token identity, miss classification, known range extremes and small-list fallback. Sequence and delta state are original.
+- A unique offset class is only reached with dense original handles i=0..N-1; an isolated lane can encode that known identity ordinal directly once membership is established. Repeated identities retain the original class occurrence logic.
+- Actual DEX range inventory and encode lookup timing are separate. Replay fixtures include 90 same-input native settings, ten authentic DEX range inventories and five CLR reference controls. Measure local Go allocations and pinned-process time, not steady-state RSS or network latency.

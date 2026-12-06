@@ -1,0 +1,51 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -133460,6 +133460,28 @@
+ 		list []int64
+ 		cls  *repIXClassIndex
+ 	}
++	type inv struct {
++		first, last, count int
++		split              bool
++	}
++	index := make(map[uint16]inv, repDXnumOffKinds)
++	for i := 0; i < len(w.Items); {
++		t := w.Items[i].Type
++		j := i + 1
++		for j < len(w.Items) && w.Items[j].Type == t {
++			j++
++		}
++		v := index[t]
++		if v.count == 0 {
++			v.first = i
++		} else {
++			v.split = true
++		}
++		v.last = j
++		v.count += j - i
++		index[t] = v
++		i = j
++	}
+ 	byType := map[uint16]*tab{}
+ 	for k := repDXOffKind(1); k < repDXnumOffKinds; k++ {
+ 		t := repDXOffTarget[k]
+@@ -133467,7 +133489,18 @@
+ 		if tb == nil {
+ 			tb = &tab{}
+ 			var end []int64
+-			for _, it := range w.Items {
++			v := index[t]
++			count := v.count
++			if t == repDXTypeStringData {
++				count += len(w.StrOff)
++			}
++			if count > 0 {
++				tb.list = make([]int64, 0, count)
++				end = make([]int64, 0, count)
++			}
++			items := w.Items
++
++			for _, it := range items {
+ 				if it.Type == t {
+ 					tb.list = append(tb.list, it.Off)
+ 					end = append(end, it.Off+it.Len)

@@ -46,6 +46,10 @@ if 'bucket' in m:
 	}
 	o, ok := slices.BinarySearch(list,pos)
 	o += first''')
-else:
+elif 'keepstock' not in m:
  edit(old,'	o, ok := slices.BinarySearch(ko.list,pos)')
+if 'std' in m:
+ edit('o, ok := slices.BinarySearch(list,pos)\n\to += first','o := sort.Search(len(list), func(i int) bool { return list[i] >= pos })\n\tok := o < len(list) && list[o] == pos\n\to += first')
+if 'ordinal' in m:
+ edit('return ko.cls.Put(binary.AppendUvarint(dst, 1), o)','dst = binary.AppendUvarint(dst, 1)\n\t// Dense ordinal handles are constructed in native input order.\n\tif ko.cls.unique { return ko.cls.pi.Put(dst,uint32(o)) }\n\treturn ko.cls.Put(dst,o)')
 Path(dst).write_text(s)

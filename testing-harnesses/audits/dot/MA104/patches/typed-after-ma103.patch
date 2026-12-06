@@ -1,0 +1,12 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -133506,8 +133506,7 @@
+ // Port source: zeros3-z3/dexz3/offset_at.go
+ func (oc *repDXstreamOffCoder) put(dst []byte, kind repDXOffKind, pos int64) ([]byte, error) {
+ 	ko := oc.kinds[kind]
+-	o := sort.Search(len(ko.list), func(i int) bool { return ko.list[i] >= pos })
+-	ok := o < len(ko.list) && ko.list[o] == pos
++	o, ok := slices.BinarySearch(ko.list, pos)
+ 	if !ok {
+ 		return dst, repDXbad("offset %d is not the start of a %#x item", pos, repDXOffTarget[kind])
+ 	}
