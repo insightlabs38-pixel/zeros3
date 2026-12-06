@@ -1,0 +1,22 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -34040,10 +34040,18 @@
+ // previous window is appended. The appended bytes (and so the pack's digest)
+ // are identical to the serial result; at most two windows are in flight, each
+ // bounded by stageWindowRecords / stageWindowBytes.
++// Research harness switch; never set by production configuration.
++var stageLR85Mode string
++
+ func (s *Store) stageRecordsParallel(b *packBuilder, batch []compactCandidate, read func([32]byte) ([]byte, error), skip func(compactCandidate, error) error, tmpl *packCompressor, workers int, pause func(int64) error) error {
+ 	windowEnd := func(lo int) int {
+ 		hi, bytes := lo, int64(0)
+-		for hi < len(batch) && hi-lo < stageWindowRecords && (hi == lo || bytes+batch[hi].size <= stageWindowBytes) {
++		recordLimit := stageWindowRecords
++		if pause != nil && (stageLR85Mode == "fixed16" ||
++			stageLR85Mode == "pressure16" && s.fg.n.Load() > 0) {
++			recordLimit = 16
++		}
++		for hi < len(batch) && hi-lo < recordLimit && (hi == lo || bytes+batch[hi].size <= stageWindowBytes) {
+ 			bytes += batch[hi].size
+ 			hi++
+ 		}
