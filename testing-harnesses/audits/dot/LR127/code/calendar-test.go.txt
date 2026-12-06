@@ -1,0 +1,353 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"testing"
+)
+
+type lr127Queue struct {
+	ids     []int
+	since   int
+	key     int
+	written int   // count of durable stage records, including any that later expired
+	phys    int64 // bytes previously written to the current stage file
+	wire    int64 // eventual sealed bytes before any unreachable-row pruning
+}
+type lr127Ledger struct {
+	ingress, stageWrites, rewrites, read, byteEpoch, packEpoch, openEpoch, peak, peakStage, rootFan, roots, seals, stagedDropped int64
+	tailMaxAge                                                                                                                   int
+}
+type lr127Variant struct {
+	kind     string
+	delay    int
+	calendar int
+}
+
+func lr127Sim(t *testing.T, env *lr126Trace, v lr127Variant, target int64, deadPct int) lr127Ledger {
+	tr := env.lr7Trace
+	var s lr127Ledger
+	var q [4]lr127Queue
+	var pack []lr7Pack
+	known := make([]int, len(tr.life))
+	size := func(id int) int64 {
+		r := tr.life[id].record
+		if v.kind == "raw" {
+			return int64(r.logical) + packRecordBytes
+		}
+		return r.size()
+	}
+	rawStage := func(id int) int64 {
+		r := tr.life[id].record
+		if v.kind == "ideal" {
+			return int64(len(r.payload)) + packRecordHeaderSize
+		}
+		return int64(r.logical) + packRecordHeaderSize
+	}
+	for tick := range lr7Ticks {
+		for _, r := range env.notice[tick] {
+			for _, id := range r.ref {
+				known[id] = max(known[id], r.expiry)
+			}
+		}
+		for j, r := range tr.roots[tick] {
+			for _, id := range r.ref {
+				known[id] = max(known[id], env.declared[tick][j])
+			}
+		}
+		cls := func(id int) int {
+			k := 0
+			for _, th := range []int{3, 8, 16} {
+				if known[id]-tick > th {
+					k++
+				}
+			}
+			return k
+		}
+		footprint := func() (sealed, staged int64) {
+			for _, p := range pack {
+				sealed += lr7Charge(p.wire)
+			}
+			for _, x := range q {
+				if x.phys > 0 {
+					staged += lr7Charge(x.phys)
+				}
+			}
+			return
+		}
+		peak := func(extra int64) {
+			a, b := footprint()
+			s.peak = max(s.peak, a+b+extra)
+			s.peakStage = max(s.peakStage, b)
+		}
+		seal := func(k int) {
+			x := &q[k]
+			if len(x.ids) == 0 {
+				return
+			}
+			out := lr7Pack{wire: lr7Over}
+			anyLive := false
+			for _, id := range x.ids {
+				alive := known[id] > tick
+				anyLive = anyLive || alive
+				if v.kind == "recode" && !alive {
+					s.stagedDropped++
+					continue
+				}
+				out.ids = append(out.ids, id)
+				out.wire += size(id)
+			}
+			if anyLive {
+				if v.kind == "recode" {
+					// Compressed replacement pack coexists with the durable raw stage.
+					// With no prior stage, the current complete lane writes directly.
+					peak(lr7Charge(out.wire))
+					s.ingress += out.wire
+				} else {
+					// In-place link/rename: only unwritten payload and index/footer remain.
+					a, b := footprint()
+					s.peak = max(s.peak, a+b-lr7Charge(x.phys)+lr7Charge(out.wire))
+					s.ingress += out.wire - x.phys
+				}
+				pack = append(pack, out)
+				s.seals++
+			}
+			s.tailMaxAge = max(s.tailMaxAge, tick-x.since)
+			*x = lr127Queue{}
+		}
+		appendLane := func(k, key, id int) {
+			x := &q[k]
+			if x.phys > 0 {
+				for i, old := range x.ids {
+					if known[old] <= tick && tr.life[old].record.hash == tr.life[id].record.hash {
+						// Reuse identical bytes already durable in this file.
+						x.ids[i] = id
+						return
+					}
+				}
+			}
+			if len(x.ids) > 0 && x.wire+size(id) > target {
+				seal(k)
+			}
+			if len(x.ids) == 0 {
+				x.since = tick
+				x.wire = lr7Over
+				x.key = key
+			}
+			x.ids = append(x.ids, id)
+			x.wire += size(id)
+			if x.wire >= target {
+				seal(k)
+			}
+		}
+		endLane := func(k int) {
+			x := &q[k]
+			if len(x.ids) == 0 {
+				return
+			}
+			if tick >= lr7Ingest || tick-x.since >= v.delay {
+				seal(k)
+				return
+			}
+			if x.phys == 0 {
+				x.phys = packHeaderSize
+				s.stageWrites += packHeaderSize
+			}
+			for _, id := range x.ids[x.written:] {
+				n := rawStage(id)
+				x.phys += n
+				s.stageWrites += n
+			}
+			x.written = len(x.ids)
+		}
+		if v.calendar == 0 {
+			var births [4][]int
+			for _, id := range tr.born[tick] {
+				k := cls(id)
+				births[k] = append(births[k], id)
+			}
+			for k := range q {
+				for _, id := range births[k] {
+					appendLane(k, k, id)
+				}
+				endLane(k)
+			}
+		} else {
+			for _, id := range tr.born[tick] {
+				key := (known[id] - 1) / v.calendar
+				found, free, oldest := -1, -1, 0
+				for k, x := range q {
+					if len(x.ids) == 0 {
+						if free < 0 {
+							free = k
+						}
+						continue
+					}
+					if x.key == key {
+						found = k
+						break
+					}
+					if x.since < q[oldest].since {
+						oldest = k
+					}
+				}
+				if found < 0 {
+					found = free
+					if found < 0 {
+						found = oldest
+						seal(found)
+					}
+				}
+				appendLane(found, key, id)
+			}
+			for k := range q {
+				endLane(k)
+			}
+		}
+
+		peak(0)
+		var kept []lr7Pack
+		var move []int
+		var oldBytes int64
+		for _, p := range pack {
+			var dead int64
+			for _, id := range p.ids {
+				if known[id] <= tick {
+					dead += size(id)
+				}
+			}
+			if dead > 0 && (dead == p.wire-lr7Over || deadPct <= 100 && dead*100 >= int64(deadPct)*(p.wire-lr7Over)) {
+				if dead != p.wire-lr7Over {
+					s.read += p.wire
+					for _, id := range p.ids {
+						if known[id] > tick {
+							move = append(move, id)
+						}
+					}
+				}
+				oldBytes += lr7Charge(p.wire)
+			} else {
+				kept = append(kept, p)
+			}
+		}
+		pack = kept
+		// Same hard cohort partition for ordinary GC output as in LR126.
+		var parts [4][]int
+		for _, id := range move {
+			k := cls(id)
+			parts[k] = append(parts[k], id)
+		}
+		for _, ids := range parts {
+			out := lr7Pack{wire: lr7Over}
+			for _, id := range ids {
+				if len(out.ids) > 0 && out.wire+size(id) > target {
+					pack = append(pack, out)
+					s.rewrites += out.wire
+					out = lr7Pack{wire: lr7Over}
+				}
+				out.ids = append(out.ids, id)
+				out.wire += size(id)
+			}
+			if len(out.ids) > 0 {
+				pack = append(pack, out)
+				s.rewrites += out.wire
+			}
+		}
+		peak(oldBytes)
+		a, b := footprint()
+		s.byteEpoch += a + b
+		s.packEpoch += int64(len(pack))
+		live := make(map[int]int)
+		add := func(ids []int, pos int) {
+			for _, id := range ids {
+				if (tr.life[id].end > tick) != (known[id] > tick) {
+					t.Fatal("forecast changed liveness")
+				}
+				if known[id] <= tick {
+					continue
+				}
+				if _, ok := live[id]; ok {
+					t.Fatalf("physical copy collision %d/%d", tick, id)
+				}
+				live[id] = pos
+			}
+		}
+		for i, p := range pack {
+			add(p.ids, i)
+		}
+		for k, x := range q {
+			if len(x.ids) > 0 {
+				s.openEpoch++
+				add(x.ids, len(pack)+k)
+			}
+		}
+		seen := make(map[int]bool)
+		for _, r := range tr.snapshot[tick] {
+			roots := make(map[int]bool)
+			for _, id := range r.ref {
+				k, ok := live[id]
+				if !ok {
+					t.Fatalf("lost visible root %d/%d", tick, id)
+				}
+				roots[k] = true
+				seen[id] = true
+			}
+			if r.start == tick {
+				s.rootFan += int64(len(roots))
+				s.roots++
+			}
+		}
+		if len(seen) != len(live) {
+			t.Fatal("live graph contains unrooted rows")
+		}
+	}
+	if len(pack) != 0 || s.roots != lr7Ingest*12 {
+		t.Fatal("bad tail")
+	}
+	return s
+}
+
+func TestLR127(t *testing.T) {
+	a, b := os.Getenv("LR126_OLD"), os.Getenv("LR126_NEW")
+	if a == "" || b == "" {
+		t.Skip("set verified release pair")
+	}
+	old, fresh := lr126Read(t, a), lr126Read(t, b)
+	fmt.Println("LR127,profile,target,dead,mode,delay,ingress,stage,rewrite,read,byteEpoch,packEpoch,openEpoch,peak,peakStage,fanout,roots,seals,dropped,age,graph")
+	for profile := range 2 {
+		tr := lr126Build(t, old, fresh, profile)
+		for _, target := range []int64{512, 1024} {
+			for _, dead := range []int{50, 75} {
+				// The no-delay compressed case is validated against the older hard lane.
+				hard := lr126Sim(t, tr, "policy", target<<10, dead, 0, false)
+				base := lr127Sim(t, tr, lr127Variant{kind: "ideal", delay: 0}, target<<10, dead)
+				if hard.newWire != base.ingress || hard.copyWire != base.rewrites || hard.packEpoch != base.packEpoch ||
+					hard.byteEpoch != base.byteEpoch || hard.victimRead != base.read || hard.newFanout != base.rootFan {
+					t.Fatalf("hard no-delay drift: profile=%d target=%d dead=%d original %+v new %+v", profile, target, dead, hard, base)
+				}
+				vs := []lr127Variant{}
+				for _, kind := range []string{"ideal", "raw", "recode"} {
+					for _, delay := range []int{0, 1, 2, 4} {
+						vs = append(vs, lr127Variant{kind: kind, delay: delay})
+					}
+				}
+				for _, kind := range []string{"ideal", "raw", "recode"} {
+					for _, w := range []int{1, 2, 4, 8} {
+						for _, delay := range []int{2, 4} {
+							vs = append(vs, lr127Variant{kind: kind, delay: delay, calendar: w})
+						}
+					}
+				}
+				for _, v := range vs {
+					s := lr127Sim(t, tr, v, target<<10, dead)
+					label := v.kind
+					if v.calendar > 0 {
+						label = fmt.Sprintf("%s-cal%d", label, v.calendar)
+					}
+					fmt.Printf("LR127,%d,%d,%d,%s,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%x\n",
+						profile, target, dead, label, v.delay, s.ingress, s.stageWrites, s.rewrites, s.read, s.byteEpoch, s.packEpoch, s.openEpoch, s.peak, s.peakStage, s.rootFan, s.roots, s.seals, s.stagedDropped, s.tailMaxAge, tr.graphSHA)
+				}
+			}
+		}
+	}
+}

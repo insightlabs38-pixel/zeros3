@@ -1,0 +1,68 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"os"
+	"testing"
+)
+
+func TestLR127SealLedger(t *testing.T) {
+	root := t.TempDir()
+	s, e := OpenStore(root)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer s.Close()
+	if e = s.CreateBucket("cohort"); e != nil {
+		t.Fatal(e)
+	}
+	beforeBodies := map[string][]byte{}
+	for i := 0; i < 6; i++ {
+		key := fmt.Sprintf("part-%d", i)
+		body := bytes.Repeat([]byte{byte(i), 7, 9, 3, byte(i + 19)}, 5000+i)
+		beforeBodies[key] = body
+		if _, e = s.PutObject("cohort", key, body, "", nil); e != nil {
+			t.Fatal(e)
+		}
+	}
+	seg := s.segs.active
+	if seg == nil || len(seg.entries) == 0 {
+		t.Fatal("no raw segment")
+	}
+	old, e := os.Stat(seg.path)
+	if e != nil {
+		t.Fatal(e)
+	}
+	n := len(seg.entries)
+	for _, r := range seg.entries {
+		if r.codec != packCodecRaw {
+			t.Fatal("staged bytes weren't raw")
+		}
+	}
+	for k, v := range beforeBodies {
+		_, got, e := s.GetObject("cohort", k)
+		if e != nil || !bytes.Equal(v, got) {
+			t.Fatal("old visibility", k, e)
+		}
+	}
+	s.sealSegments()
+	files, e := listPackInventory(root, 1)
+	if e != nil || len(files) != 1 {
+		t.Fatal("seal result", len(files), e)
+	}
+	new, e := os.Stat(files[0].path)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if !os.SameFile(old, new) || new.Size() != old.Size()+int64(n*packIndexEntrySize+packFooterSize) {
+		t.Fatalf("seal was not tail-only: %d -> %d n=%d", old.Size(), new.Size(), n)
+	}
+	for k, v := range beforeBodies {
+		_, got, e := s.GetObject("cohort", k)
+		if e != nil || !bytes.Equal(v, got) {
+			t.Fatal("new visibility", k, e)
+		}
+	}
+	t.Logf("same inode, raw durable bytes=%d records=%d seal_bytes=%d six exact object bodies in both views", old.Size(), n, new.Size()-old.Size())
+}
