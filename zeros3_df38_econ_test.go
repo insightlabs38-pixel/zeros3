@@ -61,21 +61,20 @@ func TestDF38MetadataScale(t *testing.T) {
 		var ms0, ms1 runtime.MemStats
 		runtime.ReadMemStats(&ms0)
 		t0 := time.Now()
-		p := &remoteProtectedSet{roots: 3}
+		var pb remoteProtectedBuilder // DF43: the collector's builder (validated runs, k-way merge)
 		for _, b := range roots {
 			t1 := time.Now()
-			m, err := decodeRemoteRootManifest(b)
+			_, err := pb.decode(b)
 			dec += time.Since(t1)
 			if err != nil {
 				t.Fatal(err)
 			}
-			p.entries = append(p.entries, m.Entries...)
 		}
-		p.merge()
+		p := pb.finish(3)
 		merge := time.Since(t0)
 		runtime.ReadMemStats(&ms1)
-		if want := n * 2; len(p.entries) != want {
-			t.Fatalf("union %d, want %d", len(p.entries), want)
+		if want := n * 2; p.objects() != want {
+			t.Fatalf("union %d, want %d", p.objects(), want)
 		}
 		const probes = 200_000
 		t2 := time.Now()
@@ -92,7 +91,7 @@ func TestDF38MetadataScale(t *testing.T) {
 			t.Fatal("no lookups hit")
 		}
 		fmt.Printf("%d\t%d\t%.1f\t%.1f\t%.1f\t%d\t%d\t%.1f\n", n, len(roots[0]), float64(enc.Microseconds())/3000, float64(dec.Microseconds())/3000,
-			float64(merge.Microseconds())/1000, len(p.entries), lookup.Nanoseconds(), float64(ms1.TotalAlloc-ms0.TotalAlloc)/(1<<20))
+			float64(merge.Microseconds())/1000, p.objects(), lookup.Nanoseconds(), float64(ms1.TotalAlloc-ms0.TotalAlloc)/(1<<20))
 		runtime.KeepAlive(p)
 	}
 }

@@ -1,0 +1,115 @@
+File: base.test
+Build ID: 5943b54be7dd9d4d45108e43b3d1f61388535a43
+Type: alloc_space
+Time: 2026-12-06 02:57:46 UTC
+Showing nodes accounting for 5714.95MB, 95.58% of 5979.54MB total
+Dropped 461 nodes (cum <= 29.90MB)
+Showing top 25 nodes out of 108
+      flat  flat%   sum%        cum   cum%
+    3734MB 62.45% 62.45%     3734MB 62.45%  zeros3.dwDcoreBuildIndex
+  367.50MB  6.15% 68.59%   402.22MB  6.73%  zeros3.(*packState).readPackedRecord
+  310.53MB  5.19% 73.79%   410.68MB  6.87%  zeros3.(*Store).manifestBytes
+  233.59MB  3.91% 77.69%   254.76MB  4.26%  zeros3.(*Store).readManifestRange
+  149.44MB  2.50% 80.19%   149.44MB  2.50%  compress/flate.(*fastGen).addBlock
+  131.81MB  2.20% 82.40%   242.26MB  4.05%  compress/flate.NewWriter (inline)
+   94.14MB  1.57% 83.97%    94.14MB  1.57%  slices.Clone[go.shape.[]uint8,go.shape.uint8]
+   89.97MB  1.50% 85.47%    89.97MB  1.50%  bytes.growSlice
+   72.64MB  1.21% 86.69%    72.64MB  1.21%  zeros3.verifyPackExact.func2
+   70.49MB  1.18% 87.87%    70.49MB  1.18%  compress/flate.newFastEnc (inline)
+   62.82MB  1.05% 88.92%    62.82MB  1.05%  bytes.Clone (inline)
+   58.07MB  0.97% 89.89%    58.07MB  0.97%  encoding/binary.AppendUvarint (inline)
+   51.09MB  0.85% 90.74%    51.09MB  0.85%  bufio.NewReaderSize
+   49.71MB  0.83% 91.58%    49.71MB  0.83%  zeros3.rsScan
+   43.66MB  0.73% 92.31%    43.66MB  0.73%  zeros3.getRunBuf
+   36.18MB  0.61% 92.91%    36.18MB  0.61%  slices.Grow[go.shape.[]uint8,go.shape.uint8] (inline)
+   34.01MB  0.57% 93.48%   110.45MB  1.85%  compress/flate.(*compressor).init
+   32.15MB  0.54% 94.02%    33.04MB  0.55%  zeros3.decodePackPayloadD
+   26.23MB  0.44% 94.46%   191.31MB  3.20%  zeros3.(*Store).verifyBodiesDeep
+   24.16MB   0.4% 94.86%    49.08MB  0.82%  zeros3.xdEncodeExt
+   20.51MB  0.34% 95.20%   160.68MB  2.69%  zeros3.(*Store).authProveWithOutput
+   11.25MB  0.19% 95.39%    71.94MB  1.20%  zeros3.b5Text
+   10.17MB  0.17% 95.56%   422.70MB  7.07%  zeros3.(*rgPlanCache).put
+    0.52MB 0.0086% 95.57%   861.61MB 14.41%  zeros3.(*rgGraph).generate
+    0.31MB 0.0052% 95.58%   278.59MB  4.66%  zeros3.(*authCtx).readPiece
+File: A.test
+Build ID: 9c2995c5002bde4d72496bd8eb18b2b90794c9ea
+Type: cpu
+Time: 2026-12-06 03:03:03 UTC
+Duration: 8.30s, Total samples = 14.18s (170.94%)
+Showing nodes accounting for 12.78s, 90.13% of 14.18s total
+Dropped 372 nodes (cum <= 0.07s)
+Showing top 25 nodes out of 172
+      flat  flat%   sum%        cum   cum%
+     3.40s 23.98% 23.98%      3.42s 24.12%  zeros3.(*dwDcoreIndex).insertM
+     2.35s 16.57% 40.55%      5.78s 40.76%  zeros3.(*dwDcoreIndex).insertMixed
+     0.94s  6.63% 47.18%      7.85s 55.36%  zeros3.(*dwDcoreIndex).indexBase
+     0.77s  5.43% 52.61%      0.77s  5.43%  crypto/internal/fips140/sha256.blockSHANI
+     0.67s  4.72% 57.33%      0.67s  4.72%  runtime.memclrNoHeapPointers
+     0.61s  4.30% 61.64%      0.61s  4.30%  internal/runtime/syscall/linux.Syscall6
+     0.53s  3.74% 65.37%      0.56s  3.95%  zeros3.dwDcore_commonPrefix (inline)
+     0.41s  2.89% 68.27%      0.41s  2.89%  zeros3.(*dwDcoreIndex).sampled (inline)
+     0.40s  2.82% 71.09%      0.40s  2.82%  zeros3.dwDcore_mix64 (inline)
+     0.37s  2.61% 73.70%      0.37s  2.61%  runtime.memmove
+     0.35s  2.47% 76.16%      0.36s  2.54%  zeros3.dwDcore_rollNext (inline)
+     0.34s  2.40% 78.56%      0.62s  4.37%  compress/flate.(*fastEncL6).encode
+     0.28s  1.97% 80.54%      0.68s  4.80%  zeros3.(*dwDcoreIndex).bestNear
+     0.22s  1.55% 82.09%      0.22s  1.55%  zeros3.xdMix (inline)
+     0.20s  1.41% 83.50%      0.48s  3.39%  zeros3.authFeatures.func1
+     0.15s  1.06% 84.56%      0.15s  1.06%  crypto/md5.block
+     0.12s  0.85% 85.40%      0.12s  0.85%  runtime.madvise
+     0.11s  0.78% 86.18%      0.11s  0.78%  compress/flate.loadLE64[go.shape.int32] (inline)
+     0.11s  0.78% 86.95%      0.13s  0.92%  zeros3.inflateInto
+     0.11s  0.78% 87.73%      0.21s  1.48%  zeros3.rsScan
+     0.09s  0.63% 88.36%      0.09s  0.63%  compress/flate.loadLE32[go.shape.int32] (inline)
+     0.08s  0.56% 88.93%      0.08s  0.56%  zeros3.cdcScan
+     0.07s  0.49% 89.42%      0.10s  0.71%  compress/flate.(*huffmanBitWriter).writeTokens
+     0.05s  0.35% 89.77%      0.94s  6.63%  zeros3.(*dwDcoreIndex).MatchLocal
+     0.05s  0.35% 90.13%      0.25s  1.76%  zeros3.b5Text
+File: base.test
+Build ID: 36b5d58257538a78fbb9920500008dd7dd1b39cd
+Type: inuse_space
+Time: 2026-12-06 03:08:54 UTC
+Showing nodes accounting for 244.75MB, 92.58% of 264.37MB total
+Dropped 125 nodes (cum <= 1.32MB)
+Showing top 40 nodes out of 57
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%   206.61MB 78.15%  testing.tRunner
+    0.06MB 0.024% 0.024%   206.61MB 78.15%  zeros3.TestDF43HeapPeak
+         0     0% 0.024%   206.55MB 78.13%  zeros3.TestDF39IntegratedProfile
+         0     0% 0.024%   206.30MB 78.04%  zeros3.TestDF39IntegratedProfile.func1
+         0     0% 0.024%   167.01MB 63.17%  zeros3.(*Store).AuthorityOptimize
+         0     0% 0.024%   167.01MB 63.17%  zeros3.TestDF39IntegratedProfile.func7
+    0.08MB 0.032% 0.055%   165.73MB 62.69%  zeros3.(*rgGraph).generate
+  125.47MB 47.46% 47.52%   154.65MB 58.50%  zeros3.(*Store).manifestBytes
+         0     0% 47.52%   140.75MB 53.24%  zeros3.(*authMigrator).load
+         0     0% 47.52%   140.75MB 53.24%  zeros3.(*authMigrator).source (inline)
+    0.07MB 0.025% 47.54%   140.75MB 53.24%  zeros3.(*authWinCache).load
+         0     0% 47.54%   140.69MB 53.22%  zeros3.(*authMigrator).load.func1
+         0     0% 47.54%    57.28MB 21.67%  zeros3.rgParallel.func1
+         0     0% 47.54%    53.12MB 20.09%  zeros3.(*rgGraph).encodeBlob
+         0     0% 47.54%    53.12MB 20.09%  zeros3.(*rgGraph).prepareDeltas.func1
+         0     0% 47.54%    39.96MB 15.12%  zeros3.(*manifestReader).chunk
+         0     0% 47.54%    39.96MB 15.12%  zeros3.(*manifestReader).next
+         0     0% 47.54%    32.37MB 12.24%  zeros3.(*chunkCache).offer
+   32.31MB 12.22% 59.76%    32.31MB 12.22%  bytes.Clone (inline)
+         0     0% 59.76%    32.08MB 12.14%  sync.(*Once).Do (inline)
+         0     0% 59.76%    32.08MB 12.14%  sync.(*Once).doSlow
+         0     0% 59.76%       32MB 12.10%  zeros3.(*authIdxCache).get
+         0     0% 59.76%       32MB 12.10%  zeros3.(*authIdxCache).get.func1
+         0     0% 59.76%       32MB 12.10%  zeros3.(*rgGraph).encodeBlob.func1 (inline)
+      32MB 12.10% 71.87%       32MB 12.10%  zeros3.dwDcoreBuildIndex
+         0     0% 71.87%    28.90MB 10.93%  zeros3.TestDF39IntegratedProfile.func4
+         0     0% 71.87%    28.81MB 10.90%  zeros3.b5Mutate
+   24.38MB  9.22% 81.09%    24.38MB  9.22%  slices.Clone[go.shape.[]uint8,go.shape.uint8] (inline)
+         0     0% 81.09%    12.51MB  4.73%  slices.Concat[go.shape.[]zeros3.rsFeat,go.shape.struct { zeros3.h uint64; zeros3.pos uint32; zeros3.lvl uint8 }] (inline)
+   12.51MB  4.73% 85.82%    12.51MB  4.73%  slices.Grow[go.shape.[]zeros3.rsFeat,go.shape.struct { zeros3.h uint64; zeros3.pos uint32; zeros3.lvl uint8 }] (inline)
+         0     0% 85.82%    12.51MB  4.73%  zeros3.rsParams.features
+         0     0% 85.82%    10.39MB  3.93%  zeros3.(*Store).GetObjectRange
+         0     0% 85.82%    10.39MB  3.93%  zeros3.(*Store).readManifestRange
+         0     0% 85.82%    10.39MB  3.93%  zeros3.TestDF39IntegratedProfile.func6
+   10.12MB  3.83% 89.65%    10.12MB  3.83%  zeros3.newRSIndex
+         0     0% 89.65%     7.75MB  2.93%  zeros3.(*manifestReader).fetchRun
+         0     0% 89.65%     7.75MB  2.93%  zeros3.(*packRunReader).read
+    7.75MB  2.93% 92.58%     7.75MB  2.93%  zeros3.getRunBuf
+         0     0% 92.58%     7.15MB  2.70%  zeros3.AuthPolicy.xdPublish
+         0     0% 92.58%     7.15MB  2.70%  zeros3.xdLZRCPayload

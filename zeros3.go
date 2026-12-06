@@ -42585,7 +42585,7 @@ func (s *Store) remoteCollect(grace time.Duration, apply bool) (RemoteCollectRep
 	if err != nil {
 		return rep, fmt.Errorf("remote collect: %w; nothing deleted", err)
 	}
-	rep.ProtectedRoots, rep.ProtectedObjects = prot.roots, len(prot.entries)
+	rep.ProtectedRoots, rep.ProtectedObjects = prot.roots, prot.objects()
 	objects, err := rs.list(context.Background(), "")
 	if err != nil {
 		return rep, fmt.Errorf("remote collect: %w; nothing deleted", err)
@@ -43297,6 +43297,7 @@ func remoteEntryForKey(key string) (remoteRootEntry, bool) {
 
 type remoteRootManifest struct {
 	Repository, Backup, StoreID string
+	Objects                     int64 // entries (also set when Entries are not materialized)
 	Created                     time.Time
 	InventorySHA256             [32]byte
 	InventoryBytes              int64
@@ -43338,6 +43339,19 @@ func (m *remoteRootManifest) encode() ([]byte, error) {
 // count must equal what the length leaves room for, so a corrupt count can
 // neither over-allocate nor truncate.
 func decodeRemoteRootManifest(b []byte) (*remoteRootManifest, error) {
+	var es []remoteRootEntry
+	m, err := parseRemoteRootManifest(b, func(n uint64) { es = make([]remoteRootEntry, 0, n) }, func(e remoteRootEntry) { es = append(es, e) })
+	if err != nil {
+		return nil, err
+	}
+	m.Entries = es
+	return m, nil
+}
+
+// parseRemoteRootManifest validates a manifest completely, as decodeRemoteRootManifest, and hands each entry to
+// each in order (after count, with the validated entry count). The header is returned without Entries, and with
+// Objects set; an error means the manifest is invalid, whatever each has seen.
+func parseRemoteRootManifest(b []byte, count func(n uint64), each func(e remoteRootEntry)) (*remoteRootManifest, error) {
 	bad := func(why string) (*remoteRootManifest, error) {
 		return nil, fmt.Errorf("root manifest: %s", why)
 	}
@@ -43381,10 +43395,12 @@ func decodeRemoteRootManifest(b []byte) (*remoteRootManifest, error) {
 		return bad("entry count does not match the manifest length")
 	}
 	m.InventoryBytes = int64(inv)
-	m.Entries = make([]remoteRootEntry, n)
-	for i := range m.Entries {
+	m.Objects = int64(n)
+	count(n)
+	var prev remoteRootEntry
+	for i := range int(n) {
 		q := p[i*remoteRootEntryBytes:]
-		e := &m.Entries[i]
+		var e remoteRootEntry
 		e.Kind = q[0]
 		copy(e.ID[:], q[1:33])
 		sz := binary.BigEndian.Uint64(q[33:41])
@@ -43393,9 +43409,11 @@ func decodeRemoteRootManifest(b []byte) (*remoteRootManifest, error) {
 			return bad("invalid entry")
 		}
 		e.Size = int64(sz)
-		if i > 0 && m.Entries[i-1].less(*e) >= 0 {
+		if i > 0 && prev.less(e) >= 0 {
 			return bad("entries unsorted or duplicated")
 		}
+		each(e)
+		prev = e
 	}
 	return &m, nil
 }
@@ -43561,23 +43579,49 @@ func commitRegistry(ctx context.Context, root string, rs *remoteStore, m *remote
 }
 
 // remoteProtectedSet is the sorted union of the payload objects that the
-// registry's roots name.
+// registry's roots name. It keeps each kind's object IDs and sizes, not whole entries (DF43: a million-entry root
+// decoded to 80-byte entries, concatenated and sorted, allocated 725 MiB for three roots).
 type remoteProtectedSet struct {
-	entries []remoteRootEntry
-	roots   int
+	ids   [3][]remoteProtID // by entry kind (1 pack, 2 bundle): sorted by ID, distinct
+	roots int
 }
+
+// remoteProtID is one protected object: its ID and the size the first root naming it records.
+type remoteProtID struct {
+	ID   [32]byte
+	Size int64
+}
+
+func cmpProtID(a, b remoteProtID) int { return bytes.Compare(a.ID[:], b.ID[:]) }
 
 func (p *remoteProtectedSet) has(key string) bool {
 	e, ok := remoteEntryForKey(key)
-	if !ok {
+	if !ok || int(e.Kind) >= len(p.ids) {
 		return false
 	}
-	_, found := slices.BinarySearchFunc(p.entries, e, func(a, b remoteRootEntry) int { return a.less(b) })
+	_, found := slices.BinarySearchFunc(p.ids[e.Kind], remoteProtID{ID: e.ID}, cmpProtID)
 	return found
+}
+
+// objects is the number of distinct protected keys; bytes is the sum of their sizes.
+func (p *remoteProtectedSet) objects() int { return len(p.ids[1]) + len(p.ids[2]) }
+
+func (p *remoteProtectedSet) bytes() (n int64) {
+	for _, ids := range p.ids {
+		for _, e := range ids {
+			n += e.Size
+		}
+	}
+	return n
 }
 
 // loadRoot fetches one root manifest and checks it against its registry entry.
 func loadRoot(ctx context.Context, rs *remoteStore, g *remoteRegistry, ref remoteRootRef) (*remoteRootManifest, error) {
+	return loadRootWith(ctx, rs, g, ref, decodeRemoteRootManifest)
+}
+
+// loadRootWith is loadRoot with the manifest decoder (every decoder validates the whole manifest).
+func loadRootWith(ctx context.Context, rs *remoteStore, g *remoteRegistry, ref remoteRootRef, decode func([]byte) (*remoteRootManifest, error)) (*remoteRootManifest, error) {
 	data, _, err := rs.getMeta(ctx, remoteRootPrefix+ref.ID+remoteRootSuffix, ref.ManifestBytes)
 	if err != nil {
 		return nil, fmt.Errorf("root %s: %w", ref.ID, err)
@@ -43586,33 +43630,128 @@ func loadRoot(ctx context.Context, rs *remoteStore, g *remoteRegistry, ref remot
 	if int64(len(data)) != ref.ManifestBytes || hex.EncodeToString(sum[:]) != ref.ManifestSHA256 {
 		return nil, fmt.Errorf("root %s: manifest differs from its registry entry", ref.ID)
 	}
-	m, err := decodeRemoteRootManifest(data)
+	m, err := decode(data)
 	if err != nil {
 		return nil, fmt.Errorf("root %s: %w", ref.ID, err)
 	}
-	if m.Repository != g.Repository || m.Backup != ref.ID || m.StoreID != g.StoreID || hex.EncodeToString(m.InventorySHA256[:]) != ref.InventorySHA256 || int64(len(m.Entries)) != ref.Objects {
+	if m.Repository != g.Repository || m.Backup != ref.ID || m.StoreID != g.StoreID || hex.EncodeToString(m.InventorySHA256[:]) != ref.InventorySHA256 || m.Objects != ref.Objects {
 		return nil, fmt.Errorf("root %s: manifest is bound to another repository, backup or inventory", ref.ID)
 	}
 	return m, nil
 }
 
+// loadProtectedSet reads and validates every root before it returns a set (a later failure returns none, so the
+// caller deletes nothing).
 func loadProtectedSet(ctx context.Context, rs *remoteStore, g *remoteRegistry) (*remoteProtectedSet, error) {
-	p := &remoteProtectedSet{roots: len(g.Roots)}
+	var b remoteProtectedBuilder
 	for _, ref := range g.Roots {
-		m, err := loadRoot(ctx, rs, g, ref)
-		if err != nil {
+		if _, err := loadRootWith(ctx, rs, g, ref, b.decode); err != nil {
 			return nil, err
 		}
-		p.entries = append(p.entries, m.Entries...)
 	}
-	p.merge()
-	return p, nil
+	return b.finish(len(g.Roots)), nil
 }
 
-// merge sorts the concatenated root entries and drops repeats.
-func (p *remoteProtectedSet) merge() {
-	slices.SortFunc(p.entries, func(a, b remoteRootEntry) int { return a.less(b) })
-	p.entries = slices.CompactFunc(p.entries, func(a, b remoteRootEntry) bool { return a.less(b) == 0 })
+// remoteProtectedBuilder collects each validated root's IDs as runs, already sorted by kind and ID because the
+// decoder refuses any other order, and merges the runs (DF43) instead of concatenating and sorting entries.
+type remoteProtectedBuilder struct {
+	runs [3][][]remoteProtID
+}
+
+// decode validates a whole root manifest (parseRemoteRootManifest) and keeps its IDs as runs.
+func (b *remoteProtectedBuilder) decode(data []byte) (*remoteRootManifest, error) {
+	// One array of the validated count: entries are sorted by kind first, so each kind's run is a sub-slice.
+	var all []remoteProtID
+	split := -1 // first bundle (kind 2) entry
+	m, err := parseRemoteRootManifest(data, func(n uint64) { all = make([]remoteProtID, 0, n) }, func(e remoteRootEntry) {
+		if e.Kind == 2 && split < 0 {
+			split = len(all)
+		}
+		all = append(all, remoteProtID{e.ID, e.Size})
+	})
+	if err != nil {
+		return nil, err
+	}
+	if split < 0 {
+		split = len(all)
+	}
+	for k, run := range [][]remoteProtID{1: all[:split:split], 2: all[split:]} {
+		if len(run) > 0 {
+			b.runs[k] = append(b.runs[k], run)
+		}
+	}
+	return m, nil
+}
+
+func (b *remoteProtectedBuilder) finish(roots int) *remoteProtectedSet {
+	p := &remoteProtectedSet{roots: roots}
+	for k := 1; k < len(b.runs); k++ {
+		p.ids[k] = mergeSortedIDs(b.runs[k])
+	}
+	return p
+}
+
+// mergeSortedIDs is the sorted union of runs, each strictly increasing by ID: a k-way merge over a binary heap of
+// run heads (O(n log k)), the output sized once. A repeated ID keeps the earliest run's entry; one run is returned
+// as is.
+func mergeSortedIDs(runs [][]remoteProtID) []remoteProtID {
+	switch len(runs) {
+	case 0:
+		return nil
+	case 1:
+		return runs[0]
+	}
+	total := 0
+	for _, r := range runs {
+		total += len(r)
+	}
+	out := make([]remoteProtID, 0, total)
+	pos := make([]int, len(runs))
+	h := make([]int, 0, len(runs)) // run numbers, a min-heap by (head ID, run)
+	less := func(a, b int) bool {
+		if c := cmpProtID(runs[a][pos[a]], runs[b][pos[b]]); c != 0 {
+			return c < 0
+		}
+		return a < b
+	}
+	down := func(i int) {
+		for {
+			l, m := 2*i+1, i
+			if l < len(h) && less(h[l], h[m]) {
+				m = l
+			}
+			if r := l + 1; r < len(h) && less(h[r], h[m]) {
+				m = r
+			}
+			if m == i {
+				return
+			}
+			h[i], h[m] = h[m], h[i]
+			i = m
+		}
+	}
+	for r := range runs {
+		if len(runs[r]) > 0 {
+			h = append(h, r)
+		}
+	}
+	for i := len(h)/2 - 1; i >= 0; i-- {
+		down(i)
+	}
+	for len(h) > 0 {
+		r := h[0]
+		if e := runs[r][pos[r]]; len(out) == 0 || out[len(out)-1].ID != e.ID {
+			out = append(out, e)
+		}
+		if pos[r]++; pos[r] == len(runs[r]) {
+			h[0] = h[len(h)-1]
+			h = h[:len(h)-1]
+		}
+		if len(h) > 0 {
+			down(0)
+		}
+	}
+	return slices.Clip(out)
 }
 
 // remoteCollectAuthority is the shared gate of every payload deletion (the
@@ -44862,10 +45001,7 @@ func RemoteBackupList(root string) (RemoteBackupListReport, error) {
 		rep.LogicalBytes += r.ObjectBytes
 		rep.ManifestBytes += r.ManifestBytes
 	}
-	rep.PhysicalObjects = int64(len(p.entries))
-	for _, e := range p.entries {
-		rep.PhysicalBytes += e.Size
-	}
+	rep.PhysicalObjects, rep.PhysicalBytes = int64(p.objects()), p.bytes()
 	if objs, err := rs.list(ctx, remoteRootPrefix); err == nil {
 		for _, o := range objs {
 			id := strings.TrimSuffix(strings.TrimPrefix(o.Key, remoteRootPrefix), remoteRootSuffix)
@@ -91585,6 +91721,8 @@ type rgGraph struct {
 	vops        map[int32]map[int32][]dwDcoreOp // plain programs discovery verified (target -> base), reused by the encoder
 	preRank     map[int32][]rsCand              // DF28: shortlists ranked ahead by warmVerify, taken by regionCands
 	preEst      map[[2]int32]rgPreEst           // DF28: (target, base) programs verified ahead, base-major
+	preOps      map[rgPreKey][]dwDcoreOp        // DF43: (target, base, locality) trial programs matched ahead, base-major
+	preTaken    int                             // DF43: trial programs memOptsPar took from preOps (tests)
 	plans       map[[32]byte][]byte             // bounded native envelopes for this optimizer invocation
 	prep        map[*rgOpt]rgPrepared           // DF32: selected in-memory deltas encoded ahead of publication
 	planBytes   int
@@ -93414,11 +93552,29 @@ func (g *rgGraph) rgIndexedCandidates(v int32) ([]int32, error) {
 	return out[:min(len(out), g.pol.Candidates)], nil
 }
 
+// rgPlanSrcCacheMin is the floor of the graph's decoded-source budget (DF43). Since warmVerify matches a block's
+// pairs base-major, a source is re-read mostly within one target's jobs (the target and its <= Candidates bases),
+// and a budget of a few of the largest in-memory objects keeps those; the measured optimize time is the same at
+// 48 and 160 MiB, and the planning pass's peak live heap 110 MiB lower (DF43 LEDGER).
+const rgPlanSrcCacheMin = 48 << 20
+
+// planSourceBudget is the byte budget of the planning pass's decoded sources: four of the largest in-memory live
+// objects, within [rgPlanSrcCacheMin, authPlanWinCacheMax] (the rule authorityMigrate applies to its own pass).
+func (g *rgGraph) planSourceBudget() int64 {
+	var largest int64
+	for _, nd := range g.nodes {
+		if nd.live && nd.size <= authWindowMin {
+			largest = max(largest, nd.size)
+		}
+	}
+	return min(max(4*largest, rgPlanSrcCacheMin), authPlanWinCacheMax)
+}
+
 // generate adds delta (and representation) options for every eligible live node.
 func (g *rgGraph) generate(ctx context.Context) error {
 	s, pol := g.s, g.pol
 	if g.wc == nil {
-		g.wc = newAuthWinCache(authPlanWinCacheMax)
+		g.wc = newAuthWinCache(g.planSourceBudget())
 	}
 	m := &authMigrator{ctx: ctx, s: s, pol: pol.AuthPolicy, wc: g.wc, refs: map[[32]byte]int{}, phys: map[[32]byte]int64{},
 		objs: map[[32]byte]*authObj{}, depth: map[int]int{}, repC: map[int]*authRepCand{}, groups: map[int]*AuthGroup{}, byKey: map[string][]int{}, index: map[uint64][]int{}, sketch: map[int][]uint64{}}
@@ -93613,6 +93769,7 @@ func (g *rgGraph) generate(ctx context.Context) error {
 				}
 				clear(g.preRank)
 				clear(g.preEst)
+				clear(g.preOps)
 				g.warmVerify(m, block, byKey)
 			}
 			var sparse []int32
@@ -94010,7 +94167,8 @@ type rgPairJob struct {
 	gaps  int      // failed reads of this job
 	srcs  []xdSrc
 	x     *dwDcoreIndex
-	tr    []rgTrial // one per locality
+	pre   [][]dwDcoreOp // DF43: trial programs matched ahead, by locality (nil entry: match with x)
+	tr    []rgTrial     // one per locality
 }
 
 type rgTrial struct {
@@ -94128,6 +94286,24 @@ func (g *rgGraph) memOptsPar(ctx context.Context, m *authMigrator, v int32, cs r
 	}
 	prm := dwDcoreDefaultParams()
 	workers := g.planWorkers()
+	// DF43: the programs warmVerify matched ahead for this target, by job and locality (nil: match here).
+	pre := make([][][]dwDcoreOp, len(run))
+	for i, j := range run {
+		if j.sub != 'm' || len(g.preOps) == 0 {
+			continue
+		}
+		for l := range g.pol.Locality {
+			k := rgPreKey{v, j.bases[0], int32(l)}
+			if ops, ok := g.preOps[k]; ok {
+				if pre[i] == nil {
+					pre[i] = make([][]dwDcoreOp, len(g.pol.Locality))
+				}
+				pre[i][l] = ops
+				delete(g.preOps, k)
+				g.preTaken++
+			}
+		}
+	}
 	rgParallel(len(run), workers, func(i int) {
 		j := run[i]
 		var xs [][]byte
@@ -94141,6 +94317,11 @@ func (g *rgGraph) memOptsPar(ctx context.Context, m *authMigrator, v int32, cs r
 			}
 			j.srcs, xs = append(j.srcs, xdSrc{g.nodes[u].sha, b}), append(xs, b)
 		}
+		j.tr = make([]rgTrial, len(g.pol.Locality))
+		if pre[i] != nil && !slices.ContainsFunc(pre[i], func(o []dwDcoreOp) bool { return o == nil }) {
+			j.pre = pre[i]
+			return // every trial was matched ahead: no index
+		}
 		var err error
 		if j.sub == 'm' {
 			j.x, err = m.idx.get(j.srcs[0].sha, xs[0], prm)
@@ -94148,10 +94329,10 @@ func (g *rgGraph) memOptsPar(ctx context.Context, m *authMigrator, v int32, cs r
 			j.x, err = dwDcoreBuildIndex(xs, prm)
 		}
 		if err != nil {
-			j.x = nil
+			j.x, j.tr = nil, nil
 			return
 		}
-		j.tr = make([]rgTrial, len(g.pol.Locality))
+		j.pre = pre[i]
 	})
 	type task struct {
 		j *rgPairJob
@@ -94172,7 +94353,11 @@ func (g *rgGraph) memOptsPar(ctx context.Context, m *authMigrator, v int32, cs r
 		loc := g.pol.Locality[k]
 		ops, ok := g.vops[v][j.bases[0]]
 		if j.sub != 'm' || !ok || loc != 0 {
-			ops = j.x.MatchLocal(target, loc)
+			if j.pre != nil && j.pre[k] != nil {
+				ops = j.pre[k]
+			} else {
+				ops = j.x.MatchLocal(target, loc)
+			}
 		}
 		t0 := time.Now()
 		tr := &j.tr[k]
@@ -98286,12 +98471,29 @@ func (g *rgGraph) warmVerify(m *authMigrator, block []int32, byKey map[string][]
 	if g.preRank == nil {
 		g.preRank, g.preEst = map[int32][]rsCand{}, map[[2]int32]rgPreEst{}
 	}
+	if g.preOps == nil {
+		g.preOps = map[rgPreKey][]dwDcoreOp{}
+	}
 	var bases []int32
 	need := map[int32][]int32{}
+	trial := map[int32][]int32{} // DF43: base -> targets whose memOptsPar trials are matched here
 	for _, v := range block {
 		nd := g.nodes[v]
 		cands := g.regionRank(v, byKey)
 		g.preRank[v] = cands
+		// A target with at most Candidates ranked bases takes every one of them as a single (verifyShortlist
+		// verifies only longer rankings), so its trials are known here; a longer ranking's singles are not.
+		if nd.size <= authWindowMin && len(cands) <= g.pol.Candidates {
+			for _, c := range cands {
+				if g.nodes[c.u].size > xdMaxObject || g.pairCached(v, c.u) {
+					continue
+				}
+				if need[c.u] == nil && trial[c.u] == nil {
+					bases = append(bases, c.u)
+				}
+				trial[c.u] = append(trial[c.u], v)
+			}
+		}
 		if len(cands) <= g.pol.Candidates || g.rs.p.Verify <= 0 || nd.size > authWindowMin {
 			continue
 		}
@@ -98311,16 +98513,25 @@ func (g *rgGraph) warmVerify(m *authMigrator, block []int32, byKey map[string][]
 			if g.nodes[c.u].size > xdMaxObject {
 				continue
 			}
-			if need[c.u] == nil {
+			if need[c.u] == nil && trial[c.u] == nil {
 				bases = append(bases, c.u)
 			}
 			need[c.u] = append(need[c.u], v)
 		}
 	}
 	// DF32: bases are verified concurrently; each result is a function of its pair, and gaps are summed.
+	// DF43: each base's index is built once for the block, privately, and dropped when its targets are matched:
+	// the trials of memOptsPar (every locality of a predicted single) are matched here too, so the pass no longer
+	// rebuilds a base's index for each target that takes it (the shared cache held ~2 of a family's indexes) and
+	// no index outlives its block. A trial program is a function of its target, base and locality; a target whose
+	// singles differ from the prediction matches the rest itself.
 	prm := dwDcoreDefaultParams()
+	locs := g.pol.Locality
+	tables := &dwDcoreTables{keep: g.planWorkers()}
 	res := make([][]rgPreEst, len(bases))
 	ok := make([][]bool, len(bases))
+	tri := make([][][]dwDcoreOp, len(bases))
+	triEst := make([][]int64, len(bases)) // estimates of the locality-0 trials (verifyShortlist's refinement asks for the best)
 	gaps := make([]int, len(bases))
 	rgParallel(len(bases), g.planWorkers(), func(i int) {
 		u := bases[i]
@@ -98331,10 +98542,13 @@ func (g *rgGraph) warmVerify(m *authMigrator, block []int32, byKey map[string][]
 		if err != nil {
 			return
 		}
-		x, err := m.idx.get(g.nodes[u].sha, b, prm)
+		buf := tables.take()
+		x, err := dwDcoreBuildIndexInto([][]byte{b}, prm, &buf)
 		if err != nil {
+			tables.give(buf)
 			return
 		}
+		defer func() { tables.give(x.table) }() // matching is done when this base's targets are: x is dropped
 		res[i], ok[i] = make([]rgPreEst, len(need[u])), make([]bool, len(need[u]))
 		for k, v := range need[u] {
 			target, gap, err := m.load(g.nodes[v].obj.man)
@@ -98347,6 +98561,23 @@ func (g *rgGraph) warmVerify(m *authMigrator, block []int32, byKey map[string][]
 			ops := x.Match(target)
 			res[i][k], ok[i][k] = rgPreEst{dwDcoreEstimateProgram(ops, dwDcoreEstimateOpts{}).Est, ops}, true
 		}
+		tri[i], triEst[i] = make([][]dwDcoreOp, len(trial[u])*len(locs)), make([]int64, len(trial[u]))
+		for k, v := range trial[u] {
+			target, gap, err := m.load(g.nodes[v].obj.man)
+			if gap {
+				gaps[i]++
+			}
+			if err != nil {
+				continue
+			}
+			for l, loc := range locs {
+				ops := x.MatchLocal(target, loc)
+				tri[i][k*len(locs)+l] = ops
+				if loc == 0 {
+					triEst[i][k] = dwDcoreEstimateProgram(ops, dwDcoreEstimateOpts{}).Est
+				}
+			}
+		}
 	})
 	for i, u := range bases {
 		m.gaps += gaps[i]
@@ -98355,7 +98586,65 @@ func (g *rgGraph) warmVerify(m *authMigrator, block []int32, byKey map[string][]
 				g.preEst[[2]int32{v, u}] = res[i][k]
 			}
 		}
+		for k, v := range trial[u] {
+			for l, loc := range locs {
+				ops := tri[i][k*len(locs)+l]
+				if ops == nil {
+					continue
+				}
+				g.preOps[rgPreKey{v, u, int32(l)}] = ops
+				if _, ok := g.preEst[[2]int32{v, u}]; !ok && loc == 0 {
+					g.preEst[[2]int32{v, u}] = rgPreEst{triEst[i][k], ops}
+				}
+			}
+		}
 	}
+}
+
+// dwDcoreTables recycles index tables between the private indexes of one warmVerify block (DF43): a family's bases
+// have similar sizes, so a released table is usually large enough for the next base, and the block allocates about
+// one table per worker instead of one per base. It keeps at most keep tables.
+type dwDcoreTables struct {
+	mu   sync.Mutex
+	keep int
+	free [][]uint64
+}
+
+func (t *dwDcoreTables) take() []uint64 {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if n := len(t.free); n > 0 {
+		b := t.free[n-1]
+		t.free = t.free[:n-1]
+		return b
+	}
+	return nil
+}
+
+func (t *dwDcoreTables) give(b []uint64) {
+	if b == nil {
+		return
+	}
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if len(t.free) < t.keep {
+		t.free = append(t.free, b[:cap(b)])
+	}
+}
+
+// rgPreKey names a trial program matched ahead: target, base and the index of its locality in the policy.
+type rgPreKey struct{ v, u, loc int32 }
+
+// pairCached reports whether the plan cache holds the single-base options of (v, u), as pairBegin would find them
+// (a trial matched ahead for such a pair would never be taken).
+func (g *rgGraph) pairCached(v, u int32) bool {
+	nd := g.nodes[v]
+	if g.pc == nil || nd.canon != nil || nd.deep {
+		return false
+	}
+	k := g.pc.key('P', []byte{'m'}, rgSizeKey(nd.sha, nd.size), rgSizeKey(g.nodes[u].sha, g.nodes[u].size))
+	_, err := os.Stat(g.pc.path(k))
+	return err == nil
 }
 
 // verifyShortlist matches an in-memory target's shortlisted bases exactly and keeps the singles and
@@ -105731,6 +106020,22 @@ func dwDcore_layout(sizes []int64) (starts []int64, total int64, err error) {
 // BuildIndex indexes the bases. Offsets are checked: an input set larger than
 // the 40-bit virtual address space returns ErrTooLarge.
 func dwDcoreBuildIndex(bases [][]byte, p dwDcoreParams) (*dwDcoreIndex, error) {
+	return dwDcoreBuildIndexInto(bases, p, nil)
+}
+
+// tableBits is log2 of the slot count: at least twice the anchors the sampling admits.
+func (x *dwDcoreIndex) tableBits() uint {
+	est := int(x.total>>x.nbits) + len(x.bases) + 64
+	tbits := uint(4)
+	for 1<<tbits < 2*est {
+		tbits++
+	}
+	return tbits
+}
+
+// dwDcoreBuildIndexInto is BuildIndex reusing *recycle (a table no index uses any more) when it is large enough
+// (DF43). The table is cleared first, so the index is the one BuildIndex builds; *recycle is taken (set to nil).
+func dwDcoreBuildIndexInto(bases [][]byte, p dwDcoreParams, recycle *[]uint64) (*dwDcoreIndex, error) {
 	if !p.valid() || len(bases) > dwDcore_maxBases {
 		return nil, dwDcoreErrParams
 	}
@@ -105745,12 +106050,16 @@ func dwDcoreBuildIndex(bases [][]byte, p dwDcoreParams) (*dwDcoreIndex, error) {
 	x := &dwDcoreIndex{p: p, bases: bases, starts: starts, total: total}
 	for x.nbits = uint(p.MinSampleBits); x.total>>x.nbits > int64(p.MaxAnchors); x.nbits++ {
 	}
-	est := int(x.total>>x.nbits) + len(bases) + 64
-	tbits := uint(4)
-	for 1<<tbits < 2*est {
-		tbits++
+	tbits := x.tableBits()
+	if recycle != nil && len(*recycle) >= 1<<tbits {
+		x.table = (*recycle)[:1<<tbits]
+		clear(x.table)
+	} else {
+		x.table = make([]uint64, 1<<tbits)
 	}
-	x.table = make([]uint64, 1<<tbits)
+	if recycle != nil {
+		*recycle = nil // the table belongs to x until the caller hands it back
+	}
 	x.tmask = 1<<tbits - 1
 	x.tshift = 64 - tbits
 	for bi, b := range bases {
