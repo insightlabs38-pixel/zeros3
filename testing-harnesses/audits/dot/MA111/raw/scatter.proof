@@ -1,0 +1,32 @@
+=== RUN   TestMA111Count
+    count111_test.go:49: count111	fixture-body.dll	60	192	0	0	0
+    count111_test.go:49: count111	fixture-earlytype.dll	63	194	0	0	0
+    count111_test.go:49: count111	fixture-r0.dll	60	192	0	0	0
+    count111_test.go:49: count111	newtonsoft.json-Newtonsoft.Json.dll	4064	34089	0	0	0
+    count111_test.go:49: count111	system.collections.immutable-System.Collections.Immutable.dll	2045	9936	0	0	0
+    count111_test.go:49: count111	Newtonsoft.Json-13.0.2.dll	4064	34090	0	0	0
+    count111_test.go:49: count111	Newtonsoft.Json-13.0.3.dll	4064	34089	0	0	0
+    count111_test.go:49: count111	Newtonsoft.Json-13.0.4.dll	4101	34236	0	0	0
+    count111_test.go:49: count111	System.Collections.Immutable-10.0.3.dll	2122	10193	0	0	0
+    count111_test.go:49: count111	System.Collections.Immutable-10.0.4.dll	2122	10193	0	0	0
+    count111_test.go:49: count111	System.Collections.Immutable-9.0.3.dll	2137	10132	0	0	0
+    count111_test.go:49: count111	System.Collections.Immutable-9.0.4.dll	2137	10132	0	0	0
+--- PASS: TestMA111Count (0.04s)
+=== RUN   TestMA111CountControls
+    count111_test.go:99: aliases111	11520	a1437559b16bf26eecf5fba7cac3b245f00d1a3a83a2256693fa811d0e143b3a
+--- PASS: TestMA111CountControls (0.04s)
+=== RUN   TestMA111Slots
+    slot111_test.go:148: slots111	fixture-body.dll	653	21	12244cc9b5243b4ccba3a81694668601e56c91637566bab053a7fc62b753cd6d
+    slot111_test.go:148: slots111	fixture-earlytype.dll	671	21	05f34ceb0580d92ca35e1937b01b6a674c67c084384b148b7dc0a36b2748a6eb
+    slot111_test.go:148: slots111	fixture-r0.dll	653	21	f8165671f50b9faaaafd684e10a344cdff5ffef3a61fb25a608dc01d0c57c123
+    slot111_test.go:148: slots111	newtonsoft.json-Newtonsoft.Json.dll	58508	294	a428481e9cd96443540c0dc4d08006f4f3d727585f679408502ea8605d205c5d
+    slot111_test.go:148: slots111	system.collections.immutable-System.Collections.Immutable.dll	31237	42	de1988ee19e0b05437a41162b333b3030ac962f2baf58c3b22dedd32224bd35c
+    slot111_test.go:148: slots111	Newtonsoft.Json-13.0.2.dll	58505	294	ca45bc3b9e420d54da60be7fe7fb37c8878ba624fbbbc558f14a0a0d1619fa0e
+    slot111_test.go:148: slots111	Newtonsoft.Json-13.0.3.dll	58508	294	a428481e9cd96443540c0dc4d08006f4f3d727585f679408502ea8605d205c5d
+    slot111_test.go:148: slots111	Newtonsoft.Json-13.0.4.dll	60613	294	a455acc7b43a0c9165803d47787eb4f009e1068e0c314c4d2713b803169f4849
+    slot111_test.go:148: slots111	System.Collections.Immutable-10.0.3.dll	30132	42	383b559d406bf8daceca1c1e1d6577b710ce650b941541c91303d9c332d39379
+    slot111_test.go:148: slots111	System.Collections.Immutable-10.0.4.dll	30132	42	ab8c39bafc19b9255e108bb4761dac3a97ef2651ec0e53bc6b5a47703fa3a2be
+    slot111_test.go:148: slots111	System.Collections.Immutable-9.0.3.dll	32417	42	73a7b1bbe1ad6ff526a015f37246cdf005501263870d77e46c41f9533978777e
+    slot111_test.go:148: slots111	System.Collections.Immutable-9.0.4.dll	32417	42	73a7b1bbe1ad6ff526a015f37246cdf005501263870d77e46c41f9533978777e
+--- PASS: TestMA111Slots (1.87s)
+PASS
