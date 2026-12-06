@@ -10,5 +10,6 @@ The audit branch root is historical. Work in a detached checkout of closed DF44 
 | MA130 | [reuse retry comparison scratch](MA130/patches/selected.patch) | 2b435dfb42096cc6ab52ac9bcc04f91fa0d14d7ff2f6b0b816cfd33d8fad8975 |
 | MA131 | [exact range header fast paths](MA131/patches/selected.patch) | 20139671f81d99bf69179f3dadf2b871f674111436aab7787b9b7aea086e6d83 |
 | MA132 | [reuse disk-write scratch and build exact cache names](MA132/patches/selected.patch) | 8459bc02528baaf685b3d30ad24b2ff6a925c27ad7f03beabe55cfa3cb69dd12 |
+| MA135 | [exact persistent cache invalidation](MA135/patches/selected.patch) | bed3aae4d06ef828a7e61e188dd21eb0a0d3c030eb4f622ec994eb67fa402ed9 |
 
 [LR77](LR77/README.md), [LR78](LR78/README.md), [LR79](LR79/README.md), [LR80](LR80/README.md), and [LR81](LR81/README.md) preserve prototypes and negative cases. They do not change this selected chain. MA129's integrated keep gate and MA130's combined cache-fill variant are intentionally not selected. Use each batch's test receipt and scope; this chain has not been qualified as an upstream merge.

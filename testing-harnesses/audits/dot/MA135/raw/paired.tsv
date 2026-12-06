@@ -1,0 +1,10 @@
+lane	fixture	n	median_ns	B/op	allocs/op	paired_time_ratio
+base	1	6	283.2	0.0	0.0	1.0
+base	16	6	4684.0	0.0	0.0	1.0
+base	64	6	16632.5	0.0	0.0	1.0
+length	1	6	372.25	0.0	0.0	1.1797
+length	16	6	4293.0	0.0	0.0	0.9163
+length	64	6	21450.0	0.0	0.0	1.1967
+length-once	1	6	312.05	0.0	0.0	1.1064
+length-once	16	6	5253.5	0.0	0.0	1.0713
+length-once	64	6	16996.0	0.0	0.0	1.0167

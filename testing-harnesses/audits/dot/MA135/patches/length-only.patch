@@ -1,0 +1,69 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -41550,9 +41550,18 @@
+ // invalidate drops the ready cached pages of key covering [off, off+n), so the
+ // next read fetches them again (bytes that failed verification).
+ func (r *remoteStore) invalidate(key string, off, n int64) {
++	r.invalidateSized(key, -1, off, n)
++}
++func (r *remoteStore) invalidateSized(key string, size, off, n int64) {
+ 	if n <= 0 {
+ 		return
+ 	}
++	if size >= 0 {
++		if off < 0 || off >= size {
++			return
++		}
++		n = min(n, size-off)
++	}
+ 	r.mu.Lock()
+ 	defer r.mu.Unlock()
+ 	for i := off / remotePageBytes; i <= (off+n-1)/remotePageBytes; i++ {
+@@ -41564,7 +41573,11 @@
+ 			r.stats.Invalidated.Add(1)
+ 		}
+ 		if name := r.diskName(key); name != "" {
+-			r.disk.drop(name, i)
++			width := remotePageBytes
++			if size >= 0 {
++				width = min(width, size-i*remotePageBytes)
++			}
++			r.disk.dropSized(name, i, width)
+ 		}
+ 	}
+ }
+@@ -41825,7 +41838,7 @@
+ 	}
+ 	if binary.LittleEndian.Uint32(t[4:]) != remoteDiskCRC(idx, buf[:n]) {
+ 		c.stats.DiskCorrupt.Add(1)
+-		c.drop(name, idx)
++		c.dropSized(name, idx, int64(n))
+ 		return nil, false
+ 	}
+ 	c.stats.DiskHits.Add(1)
+@@ -41894,8 +41907,15 @@
+ 
+ // drop clears page idx of name so it reads as a miss.
+ func (c *remoteDiskCache) drop(name string, idx int64) {
++	c.dropSized(name, idx, remotePageBytes)
++}
++func (c *remoteDiskCache) dropSized(name string, idx, width int64) {
++	if width <= 0 || width > remotePageBytes {
++		return
++	}
+ 	if f, fh := c.file(name, false); f != nil {
+-		fh.WriteAt(make([]byte, 8), idx*c.slot()+remotePageBytes)
++		var zero [8]byte
++		fh.WriteAt(zero[:], idx*c.slot()+width)
+ 		c.mu.Lock()
+ 		if f.slots[idx] {
+ 			delete(f.slots, idx)
+@@ -42260,7 +42280,7 @@
+ 		return
+ 	}
+ 	if st, err := remoteStoreFor(f.body.root); err == nil {
+-		st.invalidate(f.body.side.Key, f.body.side.Offset+off, n)
++		st.invalidateSized(f.body.side.Key, f.body.side.ObjectSize, f.body.side.Offset+off, n)
+ 	}
+ }
+ 

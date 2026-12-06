@@ -1,0 +1,5 @@
+Compose the MA132 selected source on DF44, SHA-256 8459bc02528baaf685b3d30ad24b2ff6a925c27ad7f03beabe55cfa3cb69dd12. Apply selected.patch with patch -p1 --fuzz=0 and check source-sha.tsv. length-only.patch is a separate ablation on the same base. Use harness/design135.py to generate the control source, which includes a test-only wrapper; do not apply the wrapper to composed production source.
+
+Compile invalidate135_test.go and edges135_test.go with zeros3.go and MA130/harness/cache130_test.go. Run TestMA135 under race and check that the untouched page, file length and refill count stay exact. BenchmarkMA135Invalidate uses prepopulated scratch slots and a pinned CPU, with six alternated runs. stats135.py consumes bench-LANE-ROUND.log files. The routine invalidation benchmark measures cached filesystem I/O on this host, not network and not an external failure scenario.
+
+On the ordinary root fixture inventory check DF23DiskCache tests, raw/blocked/native remote span tests, F12 handle bound, MA130 retry, and the MA135 focused tests with bounded test timeouts. Standalone vet/build is separate.

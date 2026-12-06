@@ -57,6 +57,12 @@ func BenchmarkMA135Invalidate(b *testing.B) {
 			for i := range pages {
 				c.put(name, int64(i), data)
 			}
+			if r.stats.DiskWrites.Load() != int64(pages) {
+				b.Fatal("setup did not persist every slot")
+			}
+			if got, ok := c.get(name, int64(pages-1), len(data)); !ok || !bytes.Equal(got, data) {
+				b.Fatal("setup tail missing")
+			}
 			b.ReportAllocs()
 			b.ResetTimer()
 			for range b.N {
