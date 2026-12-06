@@ -1,0 +1,92 @@
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"os"
+	"runtime"
+	"slices"
+	"strconv"
+	"testing"
+	"time"
+)
+
+func ma197Digest(i int, key uint64) [32]byte {
+	var data [16]byte
+	binary.LittleEndian.PutUint64(data[:8], uint64(i))
+	binary.LittleEndian.PutUint64(data[8:], key)
+	return sha256.Sum256(data[:])
+}
+func ma197Table(n int, seed uint64) *locRun {
+	nb := locRunBucketBits(n)
+	rows := make([]uint64, n)
+	for i := range rows {
+		h := ma197Digest(i, seed)
+		b, f := locRunSplit(&h, nb)
+		rows[i] = uint64(b)<<16 | uint64(f)
+	}
+	slices.Sort(rows)
+	r := &locRun{nb: nb, tbl: make([]uint32, (1<<nb)+1), fps: make([]uint16, n)}
+	b := 0
+	for i, x := range rows {
+		for b <= int(x>>16) {
+			r.tbl[b] = uint32(i)
+			b++
+		}
+		r.fps[i] = uint16(x)
+	}
+	for b < len(r.tbl) {
+		r.tbl[b] = uint32(n)
+		b++
+	}
+	return r
+}
+func TestMA197Spans(t *testing.T) {
+	n, _ := strconv.Atoi(os.Getenv("MA197_N"))
+	if n < 128 {
+		t.Skip("set MA197_N")
+	}
+	if n > 1<<21 {
+		t.Fatal("first lab format cap")
+	}
+	seed := uint64(905911)
+	if x := os.Getenv("MA197_SEED"); x != "" {
+		seed, _ = strconv.ParseUint(x, 10, 64)
+	}
+	r := ma197Table(n, seed)
+	q := make([][32]byte, 1<<19)
+	want := make([][2]uint32, len(q))
+	for _, pct := range []int{0, 2, 20, 100} {
+		for i := range q {
+			q[i] = ma197Digest(i, seed+1)
+			if i*73%100 < pct {
+				q[i] = ma197Digest((i*19511+64122)%n, seed)
+			}
+		}
+		ma197Mode = 0
+		for j := range q {
+			want[j][0], want[j][1] = r.span(&q[j])
+		}
+		for rep := 0; rep < 10; rep++ {
+			for j := 0; j < 4; j++ {
+				ma197Mode = (j + rep) % 4
+				runtime.GC()
+				var sum uint64
+				start := time.Now()
+				for i := range q {
+					a, b := r.span(&q[i])
+					sum += uint64(a)<<32 | uint64(b)
+				}
+				dt := time.Since(start)
+				for i := range q {
+					a, b := r.span(&q[i])
+					if a != want[i][0] || b != want[i][1] {
+						t.Fatalf("mode %d query %d changed span", ma197Mode, i)
+					}
+				}
+				fmt.Printf("MA197 mode=%d n=%d pct=%d q=%d rep=%d ns=%d check=%x\n", ma197Mode, n, pct, len(q), rep, dt.Nanoseconds(), sum)
+			}
+		}
+	}
+}
