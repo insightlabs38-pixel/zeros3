@@ -1,0 +1,33 @@
+=== RUN   TestMA145ProofParity
+--- PASS: TestMA145ProofParity (0.01s)
+=== RUN   TestMA145WaitsForLoosePublication
+--- PASS: TestMA145WaitsForLoosePublication (0.02s)
+=== RUN   TestMA145RemoteVerify
+REMOTE145	8	135	f460a363d455b16e6d6dff3ef17ba075c81f1dacea46e29b6d6ce467e659e517
+REMOTE145	8	135	f460a363d455b16e6d6dff3ef17ba075c81f1dacea46e29b6d6ce467e659e517
+--- PASS: TestMA145RemoteVerify (2.04s)
+=== RUN   TestVerify_CleanStoreOK
+--- PASS: TestVerify_CleanStoreOK (0.02s)
+=== RUN   TestVerify_DetectsCorruptChunkOnlyUnderDeep
+--- PASS: TestVerify_DetectsCorruptChunkOnlyUnderDeep (0.02s)
+=== RUN   TestConcurrency_VerifyDuringWrites
+--- PASS: TestConcurrency_VerifyDuringWrites (6.23s)
+=== RUN   TestRepack_CorruptPrimaryFallsBackToDuplicate
+--- PASS: TestRepack_CorruptPrimaryFallsBackToDuplicate (0.17s)
+=== RUN   TestMA145ProofParity
+--- PASS: TestMA145ProofParity (0.00s)
+=== RUN   TestMA145WaitsForLoosePublication
+--- PASS: TestMA145WaitsForLoosePublication (0.02s)
+=== RUN   TestMA145RemoteVerify
+REMOTE145	8	135	f460a363d455b16e6d6dff3ef17ba075c81f1dacea46e29b6d6ce467e659e517
+REMOTE145	8	135	f460a363d455b16e6d6dff3ef17ba075c81f1dacea46e29b6d6ce467e659e517
+--- PASS: TestMA145RemoteVerify (2.02s)
+=== RUN   TestVerify_CleanStoreOK
+--- PASS: TestVerify_CleanStoreOK (0.02s)
+=== RUN   TestVerify_DetectsCorruptChunkOnlyUnderDeep
+--- PASS: TestVerify_DetectsCorruptChunkOnlyUnderDeep (0.03s)
+=== RUN   TestConcurrency_VerifyDuringWrites
+--- PASS: TestConcurrency_VerifyDuringWrites (8.22s)
+=== RUN   TestRepack_CorruptPrimaryFallsBackToDuplicate
+--- PASS: TestRepack_CorruptPrimaryFallsBackToDuplicate (0.17s)
+PASS

@@ -1,0 +1,6 @@
+# MA145 reproduction
+Start at guarded MA144 source and verify SHA as in raw/selected-hashes.txt. Apply patches/selected.patch as one diff. Build the other controls on the same base: packed-screen is packed-only; stream-screen is the complete experimental candidate, not a second patch layered on packed. No git branch-root edits.
+
+Set GOMAXPROCS=2 GOGC=73 GOFLAGS='-p=1 -buildvcs=false' and an isolated GOCACHE. Prepare base, packed and stream checkouts with the ordinary tests and MA144 fixture prerequisites at closed DF44. Add verify145_test.go to all three and parity145_test.go to packed and stream. Run harness/run145.sh with the work directory and a two-CPU mask. stats145.py validates report digests and summarizes paired runs. The raw initial small-loose label meant default segmented writes; the separate declared-layout proof corrects the naming.
+
+For final qualification, add layout145_test.go, default145_test.go and remote145_test.go to base and stream. Follow harness/qual145.sh, then check matching report hashes in the declared and remote logs. The default comparison embeds the original returning-reader verbatim in the tested binary; no extra disk cache flush is simulated. Native hooks and authenticated remote traffic are only in-process loopback fixtures.

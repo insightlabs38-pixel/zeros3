@@ -1,0 +1,4 @@
+id	status	evidence	next
+MA145-F01	PATCH_READY	Whole Verify allocations down 36–57% across three fixtures with byte-identical reports.	Retain stream candidate; retest on live development tip.
+MA145-F02	PROMISING_NEEDS_VALIDATION	Default read wall 1.042x loose and 1.012x packed in 12 same-binary pairs, allocation unchanged.	Check steady signed end-to-end tails before production adoption.
+MA145-F03	HYPOTHESIS	The deep chunk checker already sorts valid pack offsets and discards verified bodies; contiguous reads may reduce calls without extra bytes.	Study actual offset runs; retain mounted-store integrity and fallback.
