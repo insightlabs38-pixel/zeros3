@@ -1,0 +1,101 @@
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"math/bits"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"testing"
+)
+
+func ma196Digest(i int) [32]byte {
+	var seed [8]byte
+	binary.LittleEndian.PutUint64(seed[:], uint64(i))
+	return sha256.Sum256(seed[:])
+}
+
+func TestMA196TablesExact(t *testing.T) {
+	for _, n := range []int{1, 16384, (1 << 18) - 1, 1 << 18, 1 << 20} {
+		recs := make([]locRec, n)
+		for i := range recs {
+			recs[i].sum = ma196Digest(i)
+			recs[i].lc = 128
+		}
+		slices.SortFunc(recs, func(a, b locRec) int { return cmpLocRec(&a, &b) })
+		got := finishLocIndex(&locIndex{recs: recs}, true)
+		nb := min(bits.Len(uint(n/4)), 24)
+		table := make([]uint32, 1<<nb+1)
+		j := 0
+		for b := range 1 << nb {
+			table[b] = uint32(j)
+			for j < n && int(binary.BigEndian.Uint32(recs[j].sum[:4])>>uint(32-nb)) == b {
+				j++
+			}
+		}
+		table[1<<nb] = uint32(n)
+		f := locFilterFrom(recs, nil)
+		if !slices.Equal(got.tbl, table) || !slices.Equal(got.filter.blocks, f.blocks) {
+			t.Fatalf("%d table/filter mismatch", n)
+		}
+		cut := n - max(1, n/100)
+		old := &locIndex{recs: recs[:cut], filter: locFilterFrom(recs[:cut], nil)}
+		rest := &locIndex{recs: recs[cut:], filter: locFilterFrom(recs[cut:], nil)}
+		merged := finishLocIndexFrom(&locIndex{recs: recs}, true, []*locIndex{old, rest})
+		if !slices.Equal(merged.tbl, table) || !slices.Equal(merged.filter.blocks, f.blocks) {
+			t.Fatalf("%d table/merge reuse mismatch", n)
+		}
+	}
+}
+
+func TestMA196BuildPacks(t *testing.T) {
+	root := os.Getenv("MA196_ROOT")
+	if root == "" {
+		t.Skip("set fixture path")
+	}
+	n, e := strconv.Atoi(os.Getenv("MA196_PACKS"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	rows, e := strconv.Atoi(os.Getenv("MA196_ROWS"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = os.Mkdir(root, 0700); e != nil {
+		t.Fatal(e)
+	}
+	s, e := OpenStore(root)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer s.Close()
+	if e = os.MkdirAll(tierPackDir(root, tierHot), 0700); e != nil {
+		t.Fatal(e)
+	}
+	for i := 0; i < n; i++ {
+		b, e := s.newPackBuilder(tierHot, nil, rows)
+		if e != nil {
+			t.Fatal(e)
+		}
+		for j := 0; j < rows; j++ {
+			var v [96]byte
+			k := i*rows + j
+			if j == 0 && i%13 == 0 {
+				k = 0
+			}
+			binary.LittleEndian.PutUint64(v[:], uint64(k))
+			b.Add(sha256.Sum256(v[:]), v[:])
+		}
+		temp, _, e := b.Finish()
+		if e != nil {
+			t.Fatal(e)
+		}
+		path := filepath.Join(tierPackDir(root, tierHot), fmt.Sprintf("%x%s", b.sum, packFileSuffix))
+		if e = os.Rename(temp, path); e != nil {
+			t.Fatal(e)
+		}
+	}
+}

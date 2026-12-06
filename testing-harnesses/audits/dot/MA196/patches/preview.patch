@@ -1,0 +1,30 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -4804,6 +4804,27 @@
+ 	nb := min(bits.Len(uint(w/4)), 24)
+ 	ix.shift = uint(32 - nb)
+ 	ix.tbl = make([]uint32, 1<<nb+1)
++	// A large fresh level otherwise walks the complete row array twice.
++	// Keep the reuse/OR path unchanged for a level merged from inputs.
++	if filter && len(inputs) == 0 && w >= 1<<18 {
++		ix.filter = newLocFilter(w)
++		next := 0
++		for i := range ix.recs {
++			r := &ix.recs[i]
++			b := int(binary.BigEndian.Uint32(r.sum[:4]) >> ix.shift)
++			for next <= b {
++				ix.tbl[next] = uint32(i)
++				next++
++			}
++			ix.filter.add(&r.sum)
++		}
++		for next < len(ix.tbl) {
++			ix.tbl[next] = uint32(w)
++			next++
++		}
++		return ix
++	}
++
+ 	j := 0
+ 	for b := range 1 << nb {
+ 		ix.tbl[b] = uint32(j)

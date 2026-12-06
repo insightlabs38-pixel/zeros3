@@ -1,0 +1,50 @@
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"os"
+	"runtime"
+	"slices"
+	"strconv"
+	"testing"
+	"time"
+)
+
+func TestMA196Finish(t *testing.T) {
+	n, _ := strconv.Atoi(os.Getenv("MA196_N"))
+	if n < 32 {
+		t.Skip("set row count")
+	}
+	layout := os.Getenv("MA196_LAYOUT")
+	rows := make([]locRec, n)
+	for i := range rows {
+		var seed [8]byte
+		binary.LittleEndian.PutUint64(seed[:], uint64(i))
+		rows[i].sum = sha256.Sum256(seed[:])
+		rows[i].lc = 512
+		if layout == "prefix-cluster" && i%3 != 0 {
+			rows[i].sum[0] = 0
+			rows[i].sum[1] &= 15
+		}
+	}
+	slices.SortFunc(rows, func(a, b locRec) int { return cmpLocRec(&a, &b) })
+	want := finishLocIndex(&locIndex{recs: rows}, true)
+	for rep := 0; rep < 10; rep++ {
+		for k := range 4 {
+			ma196Mode = (k + rep) % 4
+			runtime.GC()
+			var a, b runtime.MemStats
+			runtime.ReadMemStats(&a)
+			start := time.Now()
+			got := finishLocIndex(&locIndex{recs: rows}, true)
+			dt := time.Since(start)
+			runtime.ReadMemStats(&b)
+			if want.shift != got.shift || !slices.Equal(want.tbl, got.tbl) || !slices.Equal(want.filter.blocks, got.filter.blocks) {
+				t.Fatalf("mode %d changed exact table or membership bits", ma196Mode)
+			}
+			fmt.Printf("MA196 n=%d p=%d layout=%s rep=%d mode=%d ns=%d alloc=%d\n", n, runtime.GOMAXPROCS(0), layout, rep, ma196Mode, dt.Nanoseconds(), b.TotalAlloc-a.TotalAlloc)
+		}
+	}
+}
