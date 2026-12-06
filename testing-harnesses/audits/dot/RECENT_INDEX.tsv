@@ -1,0 +1,51 @@
+unit	scope	report	method	findings	sources	ideas	patches
+MA116	CLR candidate-directory construction	MA116/README.md	MA116/METHOD.md				MA116/patches
+MA117	bounded CLR reference caches and decoder walks	MA117/README.md	MA117/METHOD.md				MA117/patches
+MA118	exact CLR String boundaries and identity work	MA118/README.md	MA118/METHOD.md				MA118/patches
+MA119	One stable sort for native CLR reference collection	MA119/README.md	MA119/METHOD.md				MA119/patches
+MA120	Faster local CLR schema routing, no whole-codec promotion	MA120/README.md	MA120/METHOD.md				MA120/patches
+MA121	CLR signature admission and collection	MA121/README.md	MA121/METHOD.md				MA121/patches
+MA122	pack staging ownership and index emission	MA122/README.md	MA122/METHOD.md				MA122/patches
+MA123	bound pack-window residency and share duplicate reads	MA123/README.md	MA123/METHOD.md				MA123/patches
+MA124	fewer copies on verified block reads	MA124/README.md	MA124/METHOD.md				MA124/patches
+MA125	bound packed-stream arena waste without changing run ordering	MA125/README.md	MA125/METHOD.md				MA125/patches
+MA126	key exact DEFLATE work to what is needed	MA126/README.md	MA126/METHOD.md				MA126/patches
+MA127	allocate pack state only when the path needs it	MA127/README.md	MA127/METHOD.md				MA127/patches
+MA128	bound pack verification workspace	MA128/README.md	MA128/METHOD.md				MA128/patches
+MA129	reuse the opened verification handle	MA129/README.md	MA129/REPRODUCE.md				MA129/patches
+MA130	reuse the buffer used to verify retries	MA130/README.md	MA130/REPRODUCE.md				MA130/patches
+MA131	avoid general-purpose parsing on canonical range replies	MA131/README.md	MA131/REPRODUCE.md				MA131/patches
+MA132	reuse disk-cache write scratch	MA132/README.md	MA132/REPRODUCE.md				MA132/patches
+MA133	file extent can eliminate predictable cache misses	MA133/README.md	MA133/REPRODUCE.md				MA133/patches
+MA134	segmented cache files work, but not at every budget	MA134/README.md	MA134/REPRODUCE.md				MA134/patches
+MA135	invalidate the exact persistent cache slot	MA135/README.md	MA135/REPRODUCE.md				MA135/patches
+MA136	defer startup of the asynchronous pack writer	MA136/README.md	MA136/REPRODUCE.md				MA136/patches
+MA137	let active pack writers borrow buffers as needed	MA137/README.md	MA137/REPRODUCE.md				MA137/patches
+MA138	shared resident pack buffers and writer-private progress	MA138/README.md	MA138/METHOD.md	MA138/FINDINGS.tsv		MA138/IDEAS-APPEND.md	MA138/patches
+MA139	stop retaining decoded bytes after staging compression	MA139/README.md	MA139/METHOD.md	MA139/FINDINGS.tsv			MA139/patches
+MA140	smaller windows for real adaptive online maintenance	MA140/README.md	MA140/METHOD.md	MA140/FINDINGS.tsv		MA140/IDEAS-APPEND.md	MA140/patches
+MA141	remove duplicate candidate arrays from pack planning	MA141/README.md	MA141/METHOD.md	MA141/FINDINGS.tsv			MA141/patches
+MA142	reuse read handles and stream proof-only loose files	MA142/README.md	MA142/METHOD.md	MA142/FINDINGS.tsv		MA142/IDEAS-APPEND.md	MA142/patches
+MA143	reuse source readers without adding default per-record dispatch	MA143/README.md	MA143/METHOD.md	MA143/FINDINGS.tsv		MA143/IDEAS-APPEND.md	MA143/patches
+MA144	bounded scratch for verified packed destination copies	MA144/README.md	MA144/METHOD.md	MA144/FINDINGS.tsv			MA144/patches
+LR67	CLR owner-local durable packing	LR67/README.md	LR67/METHOD.md				
+LR68	exact smaller native reference indexes	LR68/README.md	LR68/METHOD.md				LR68/patches
+LR69	lifetime-aware CLR decoder indexes	LR69/README.md	LR69/METHOD.md				LR69/patches
+LR70	Why CLR String heaps resist further suffix packing	LR70/README.md	LR70/METHOD.md		LR70/LITERATURE.md		
+LR71	A nearly perfect ReadyToRun prediction without a meaningful storage win	LR71/README.md	LR71/METHOD.md		LR71/LITERATURE.md		LR71/patches
+LR72	exact historical boundary reuse	LR72/README.md	LR72/METHOD.md		LR72/LITERATURE.md		
+LR73	charged CLR template and reference compression	LR73/README.md	LR73/METHOD.md		LR73/LITERATURE.md		
+LR74	protect cold reads when screening native compression	LR74/README.md	LR74/METHOD.md		LR74/LITERATURE.md		
+LR75	forward read placement helps, but direction alone does not transfer	LR75/README.md	LR75/METHOD.md		LR75/LITERATURE.md		LR75/patches
+LR76	similarity regrouping loses on read-aware packing	LR76/README.md	LR76/METHOD.md		LR76/LITERATURE.md		
+LR77	CPU helpers preserve I/O but do not protect point latency	LR77/README.md	LR77/METHOD.md		LR77/LITERATURE.md		LR77/patches
+LR78	cheaper Huffman work is shape-dependent	LR78/README.md	LR78/METHOD.md		LR78/LITERATURE.md		LR78/patches
+LR79	removing duplicate pack digests buys space, but spends recovery work	LR79/README.md	LR79/METHOD.md		LR79/LITERATURE.md		
+LR80	normal remote reads did not need a gap planner	LR80/README.md	LR80/REPRODUCE.md		LR80/SOURCES.md		
+LR81	narrower retries require identity or independent byte proof	LR81/README.md	LR81/REPRODUCE.md		LR81/SOURCES.md		
+LR82	the cache reclaim unit matters more than the victim rule	LR82/README.md	LR82/REPRODUCE.md		LR82/SOURCES.md		
+LR83	separate checksum metadata helps sparse layouts, not dense ones	LR83/README.md	LR83/REPRODUCE.md		LR83/SOURCES.md		
+LR84	shared credits for the pack-writer pipeline	LR84/README.md	LR84/METHOD.md		LR84/SOURCES.md		
+LR85	smaller preparation windows reduce foreground interference	LR85/README.md	LR85/METHOD.md		LR85/SOURCES.md	LR85/IDEAS-APPEND.md	LR85/patches
+LR86	packed flags for verified destination-copy probes	LR86/README.md	LR86/METHOD.md		LR86/SOURCES.md	LR86/IDEAS-APPEND.md	LR86/patches
+LR87	bounded pack descriptor caches	LR87/README.md	LR87/REPRODUCE.md	LR87/FINDINGS.tsv	LR87/SOURCES.md		LR87/patches
