@@ -1,0 +1,191 @@
+//go:build linux && amd64
+
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"os"
+	"path/filepath"
+	"reflect"
+	"runtime"
+	"strconv"
+	"strings"
+	"sync/atomic"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func lr125env(key string, def int) int {
+	if x := os.Getenv(key); x != "" {
+		v, err := strconv.Atoi(x)
+		if err != nil {
+			panic(err)
+		}
+		return v
+	}
+	return def
+}
+
+func lr125Data(p, row int) [96]byte {
+	var b [96]byte
+	binary.LittleEndian.PutUint64(b[:8], uint64(p))
+	binary.LittleEndian.PutUint64(b[8:16], uint64(row))
+	return b
+}
+
+func TestLR125Build(t *testing.T) {
+	root := os.Getenv("LR125_ROOT")
+	if root == "" {
+		t.Skip("fixture root")
+	}
+	if err := os.Mkdir(root, 0700); err != nil {
+		t.Fatal(err)
+	}
+	s, err := OpenStore(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	if err := os.MkdirAll(tierPackDir(root, tierHot), 0700); err != nil {
+		t.Fatal(err)
+	}
+	n, rows := lr125env("LR125_N", 128), lr125env("LR125_ROWS", 8)
+	for p := 0; p < n; p++ {
+		b, err := s.newPackBuilder(tierHot, nil, rows)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for k := 0; k < rows; k++ {
+			data := lr125Data(p, k)
+			if rows > 1 && k == 0 && p%13 == 0 {
+				data = lr125Data(0, 0)
+			}
+			b.Add(sha256.Sum256(data[:]), data[:])
+		}
+		staged, _, err := b.Finish()
+		if err != nil {
+			t.Fatal(err)
+		}
+		dest := filepath.Join(tierPackDir(root, tierHot), fmt.Sprintf("%x%s", b.sum, packFileSuffix))
+		if err := os.Rename(staged, dest); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func lr125Verify(t *testing.T, anchor, got *packState, files []packInventoryFile, n, rows int) {
+	t.Helper()
+	if !reflect.DeepEqual(anchor.packs, got.packs) || !reflect.DeepEqual(anchor.clash, got.clash) || fmt.Sprint(anchor.bad) != fmt.Sprint(got.bad) {
+		t.Fatal("pack infos, clash or bad sequence differs")
+	}
+	if len(got.levels) != 1 || anchor.levels[0].size() != got.levels[0].size() {
+		t.Fatal("locator counts")
+	}
+	a, g := anchor.levels[0], got.levels[0]
+	for p := 0; p < n; p++ {
+		for k := 0; k < rows; k++ {
+			data := lr125Data(p, k)
+			if rows > 1 && k == 0 && p%13 == 0 {
+				data = lr125Data(0, 0)
+			}
+			h := sha256.Sum256(data[:])
+			if !reflect.DeepEqual(a.find(&h), g.find(&h)) || !reflect.DeepEqual(a.dupsOf(&h), g.dupsOf(&h)) {
+				t.Fatalf("lookup %d %d differs", p, k)
+			}
+		}
+	}
+}
+
+func lr125Drop(files []packInventoryFile) error {
+	for _, p := range files {
+		f, e := os.Open(p.path)
+		if e != nil {
+			return e
+		}
+		_, _, err := syscall.Syscall6(syscall.SYS_FADVISE64, f.Fd(), 0, 0, 4, 0, 0)
+		f.Close()
+		if err != 0 {
+			return err
+		}
+	}
+	return nil
+}
+
+func lr125PhysReads() uint64 {
+	b, err := os.ReadFile("/proc/self/io")
+	if err != nil {
+		return 0
+	}
+	cols := strings.Fields(string(b))
+	for i := 0; i+1 < len(cols); i++ {
+		if cols[i] == "read_bytes:" {
+			n, _ := strconv.ParseUint(cols[i+1], 10, 64)
+			return n
+		}
+	}
+	return 0
+}
+
+func TestLR125Run(t *testing.T) {
+	root := os.Getenv("LR125_ROOT")
+	if root == "" {
+		t.Skip("fixture root")
+	}
+	n, rows := lr125env("LR125_N", 128), lr125env("LR125_ROWS", 8)
+	files, err := listPackInventory(root, 1)
+	if err != nil || len(files) != n {
+		t.Fatalf("inventory %d %v", len(files), err)
+	}
+	modes := []int{0, -1, 16, 64, 128}
+	if x := os.Getenv("LR125_MODES"); x != "" {
+		modes = nil
+		for _, k := range strings.Split(x, ",") {
+			v, e := strconv.Atoi(k)
+			if e != nil {
+				t.Fatal(e)
+			}
+			modes = append(modes, v)
+		}
+	}
+	lr125Mode = 0
+	anchor, err := loadPackInventory(files)
+	if err != nil || len(anchor.bad) != 0 || len(anchor.packs) != n {
+		t.Fatalf("anchor %v", err)
+	}
+	for rep := 0; rep < lr125env("LR125_REPS", 7); rep++ {
+		for j := range modes {
+			mode := modes[(j+rep)%len(modes)]
+			lr125Mode = mode
+			runtime.GC()
+			if os.Getenv("LR125_DROP") == "1" {
+				if err := lr125Drop(files); err != nil {
+					t.Fatal(err)
+				}
+			}
+			var before, after runtime.MemStats
+			runtime.ReadMemStats(&before)
+			lr125Count = os.Getenv("LR125_COUNT") == "1"
+			for _, k := range []*atomic.Int64{&lr125Open, &lr125Pread, &lr125PreadB, &lr125Seek, &lr125Live, &lr125FDHigh} {
+				k.Store(0)
+			}
+			physical := lr125PhysReads()
+			start := time.Now()
+			got, err := loadPackInventory(files)
+			elapsed := time.Since(start)
+			physical = lr125PhysReads() - physical
+			lr125Count = false
+			if lr125Live.Load() != 0 {
+				t.Fatal("retained pack handles after return")
+			}
+			runtime.ReadMemStats(&after)
+			if err != nil {
+				t.Fatal(err)
+			}
+			lr125Verify(t, anchor, got, files, n, rows)
+			fmt.Printf("LR125 n=%d rows=%d p=%d drop=%s mode=%d rep=%d ns=%d alloc=%d malloc=%d gc=%d phys=%d opens=%d preads=%d preadB=%d seeks=%d fdHigh=%d\n", n, rows, runtime.GOMAXPROCS(0), os.Getenv("LR125_DROP"), mode, rep, elapsed.Nanoseconds(), after.TotalAlloc-before.TotalAlloc, after.Mallocs-before.Mallocs, after.NumGC-before.NumGC, physical, lr125Open.Load(), lr125Pread.Load(), lr125PreadB.Load(), lr125Seek.Load(), lr125FDHigh.Load())
+		}
+	}
+}
