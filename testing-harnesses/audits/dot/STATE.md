@@ -1,2 +1,2 @@
 # Audit checkpoint
-LR121 complete: all-decoded pipelined scratch can be returned early; MA185 native alias qualification next.
+MA185 active: signed and alias qualification for packed encoded-scratch release.
