@@ -481,8 +481,9 @@ func TestDF42ScanAdmission(t *testing.T) {
 }
 
 // df42WindowedLab is DF30's ZW3 history (windows of 256 KiB, segments of 32 KiB, LZRC segments).
+// Callers are exempt from the G1 hook (they call g1CDCSpecific themselves: DF30's fixture publishes and
+// enumerates its own body records).
 func df42WindowedLab(t *testing.T) *authLab {
-	g1CDCSpecific(t, "hook") // DF30's fixture: it publishes and enumerates its own body records
 	old := [3]int64{authWindowMin, authWindowSize, authSegmentSize}
 	t.Cleanup(func() { authWindowMin, authWindowSize, authSegmentSize = old[0], old[1], old[2] })
 	authWindowMin, authWindowSize, authSegmentSize = 1<<20, 256<<10, 32<<10
@@ -524,6 +525,7 @@ func df42WindowedLab(t *testing.T) *authLab {
 // TestDF42WindowedShared: ZW3 segments served through the program cache are exact (random, sequential and
 // concurrent ranges, after purge), survive an in-process revert and re-optimization, reclamation and reopen.
 func TestDF42WindowedShared(t *testing.T) {
+	g1CDCSpecific(t, "hook") // DF30's fixture: it publishes and enumerates its own body records
 	l := df42WindowedLab(t)
 	pc := l.s.xdprogs
 	keys := []string{"v0", "v1", "v2"}
