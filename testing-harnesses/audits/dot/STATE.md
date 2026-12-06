@@ -1,2 +1,2 @@
 # Audit checkpoint
-MA204 complete: DF45 forward audit baseline verified with regenerated C/O/P producer identities; original DF44 ledger unchanged. MA205 investigates plan-cache setup and codec overhead.
+MA205 active: exact DF45 plan-cache seeds and codec allocations. Seed-only, codec-only, and combined prototype code and test harness saved.

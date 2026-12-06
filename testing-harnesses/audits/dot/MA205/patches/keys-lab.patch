@@ -1,0 +1,41 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -100190,14 +100190,32 @@
+ 		c.budget = n << 20
+ 	}
+ 	exeIdent := os.Getenv("ZEROS3_PLAN_CACHE_IDENTITY") == "exe" // A/B control: the DF24-DF44 identity
+-	for k := range c.params {
+-		ident := fmt.Sprintf("exe %x", exe)
+-		if sum := rgProducerSums[byte(k)]; sum != "" && trusted && !exeIdent {
+-			ident = "producer " + sum
+-		}
++	// Kind is still bound by key; many kinds share the same parameter
++	// identity. Hash each distinct identity once.
++	param := func(ident string) [32]byte {
+ 		h := sha256.New()
+ 		fmt.Fprintf(h, "%s\x00%s\x00%s\x00%s\x00%s\x00", rgPlanCacheVersion, ident, build, js, sw)
+-		copy(c.params[k][:], h.Sum(nil))
++		var out [32]byte
++		copy(out[:], h.Sum(nil))
++		return out
++	}
++	fallback := param(fmt.Sprintf("exe %x", exe))
++	for k := range c.params {
++		c.params[k] = fallback
++	}
++	if trusted && !exeIdent {
++		seen := make(map[string][32]byte, len(rgProducerSums))
++		for k, sum := range rgProducerSums {
++			if sum == "" {
++				continue
++			}
++			v, ok := seen[sum]
++			if !ok {
++				v = param("producer " + sum)
++				seen[sum] = v
++			}
++			c.params[k] = v
++		}
+ 	}
+ 	return c
+ }

@@ -1,0 +1,52 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -100242,6 +100242,26 @@
+ 	return 0
+ }
+ 
++var rgPlanCacheInflate = sync.Pool{New: func() any { return flate.NewReader(bytes.NewReader(nil)) }}
++var rgPlanCacheDeflate = sync.Pool{New: func() any {
++	w, _ := flate.NewWriter(io.Discard, flate.BestSpeed)
++	return w
++}}
++
++func rgPlanCacheInflateBytes(src []byte) ([]byte, error) {
++	r := rgPlanCacheInflate.Get().(io.ReadCloser)
++	reset := r.(flate.Resetter)
++	err := reset.Reset(bytes.NewReader(src), nil)
++	var out []byte
++	if err == nil {
++		out, err = io.ReadAll(io.LimitReader(r, rgPlanCacheEntry+1))
++	}
++	r.Close()
++	reset.Reset(bytes.NewReader(nil), nil)
++	rgPlanCacheInflate.Put(r)
++	return out, err
++}
++
+ // get returns an entry's payload, or nil. A file that does not carry its own key and a valid CRC is
+ // removed: the next pass recomputes and rewrites it.
+ func (c *rgPlanCache) get(kind byte, k [32]byte) []byte {
+@@ -100254,7 +100274,7 @@
+ 	f.Close()
+ 	payload, ok := rgPlanCacheOpen(b, kind, k)
+ 	if ok && err == nil {
+-		payload, err = io.ReadAll(io.LimitReader(flate.NewReader(bytes.NewReader(payload)), rgPlanCacheEntry+1))
++		payload, err = rgPlanCacheInflateBytes(payload)
+ 		ok = len(payload) <= rgPlanCacheEntry
+ 	}
+ 	if err != nil || !ok {
+@@ -100287,9 +100307,12 @@
+ 		return
+ 	}
+ 	var z bytes.Buffer
+-	zw, _ := flate.NewWriter(&z, flate.BestSpeed)
++	zw := rgPlanCacheDeflate.Get().(*flate.Writer)
++	zw.Reset(&z)
+ 	zw.Write(raw)
+ 	zw.Close()
++	zw.Reset(io.Discard)
++	rgPlanCacheDeflate.Put(zw)
+ 	payload := z.Bytes()
+ 	if len(payload) > rgPlanCacheEntry-64 || !c.room(kind, int64(len(payload)+45)) {
+ 		return

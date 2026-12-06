@@ -1,0 +1,124 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"os"
+	"runtime"
+	"strconv"
+	"testing"
+	"time"
+)
+
+func ma205Fixed(t *testing.T) {
+	a, b := rgExecSum, rgBuildIdent
+	t.Cleanup(func() { rgExecSum = a; rgBuildIdent = b })
+	rgExecSum = func() ([32]byte, error) { return sha256.Sum256([]byte("fixed test executable identity")), nil }
+	rgBuildIdent = func() (string, bool) { return "fixture toolchain linux/amd64", os.Getenv("MA205_TRUST") != "0" }
+}
+func TestMA205Init(t *testing.T) {
+	ma205Fixed(t)
+	var s Store
+	s.root = t.TempDir()
+	policies := []OptimizePolicy{{}, {Discovery: "sketch"}, {MaxBases: 4, NoReadCost: true}, {SurvivorKeep: 8, MinSaving: 5}}
+	limit := 512
+	ref := sha256.New()
+	p := [32]byte{}
+	for _, pol := range policies {
+		c := s.newPlanCache(pol)
+		for k := 0; k < 256; k++ {
+			ckey := c.key(byte(k), []byte("payload"), nil, []byte{1, 9})
+			ref.Write(ckey[:])
+		}
+	}
+	ref.Sum(p[:0])
+	for rep := 0; rep < 9; rep++ {
+		runtime.GC()
+		var m0, m1 runtime.MemStats
+		runtime.ReadMemStats(&m0)
+		start := time.Now()
+		var sum uint64
+		for i := 0; i < limit; i++ {
+			c := s.newPlanCache(policies[i%len(policies)])
+			v := c.params[i%256]
+			sum += binary.LittleEndian.Uint64(v[:8])
+		}
+		dt := time.Since(start)
+		runtime.ReadMemStats(&m1)
+		fmt.Printf("MA205I mode=%s trust=%s exe=%s rep=%d n=%d ns=%d bytes=%d mallocs=%d check=%x keys=%x\n", os.Getenv("MA205_VARIANT"), os.Getenv("MA205_TRUST"), os.Getenv("ZEROS3_PLAN_CACHE_IDENTITY"), rep, limit, dt.Nanoseconds(), m1.TotalAlloc-m0.TotalAlloc, m1.Mallocs-m0.Mallocs, sum, p)
+	}
+}
+func TestMA205Codec(t *testing.T) {
+	ma205Fixed(t)
+	root := os.Getenv("MA205_ROOT")
+	if root == "" {
+		t.Skip("set ext4 scratch")
+	}
+	n := 192
+	width, e := strconv.Atoi(os.Getenv("MA205_WIDTH"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	for rep := 0; rep < 8; rep++ {
+		dir, e := os.MkdirTemp(root, "pc-")
+		if e != nil {
+			t.Fatal(e)
+		}
+		var s Store
+		s.root = dir
+		c := s.newPlanCache(OptimizePolicy{})
+		keys := make([][32]byte, n)
+		raw := make([][]byte, n)
+		for i := range keys {
+			var code [8]byte
+			binary.LittleEndian.PutUint64(code[:], uint64(i))
+			keys[i] = c.key('P', code[:])
+			raw[i] = make([]byte, width)
+			for j := range raw[i] {
+				raw[i][j] = byte((j * 97) ^ ((j / 17) * i) ^ ((j >> 11) * 31))
+			}
+		}
+		runtime.GC()
+		var m0, m1 runtime.MemStats
+		runtime.ReadMemStats(&m0)
+		start := time.Now()
+		for i := range keys {
+			c.put('P', keys[i], raw[i])
+		}
+		dt := time.Since(start)
+		runtime.ReadMemStats(&m1)
+		if c.st.Written != n {
+			t.Fatal("cache writes", c.st.Written)
+		}
+		h := sha256.New()
+		for _, k := range keys {
+			b, e := os.ReadFile(c.path('P', k))
+			if e != nil {
+				t.Fatal(e)
+			}
+			h.Write(b)
+		}
+		digest := h.Sum(nil)
+		fmt.Printf("MA205P mode=%s width=%d rep=%d n=%d ns=%d bytes=%d mallocs=%d file_bytes=%d digest=%x\n", os.Getenv("MA205_VARIANT"), width, rep, n, dt.Nanoseconds(), m1.TotalAlloc-m0.TotalAlloc, m1.Mallocs-m0.Mallocs, c.st.WrittenBytes, digest)
+		out := make([][]byte, n)
+		runtime.GC()
+		runtime.ReadMemStats(&m0)
+		start = time.Now()
+		for i := range keys {
+			out[i] = c.get('P', keys[i])
+		}
+		dt = time.Since(start)
+		runtime.ReadMemStats(&m1)
+		for i, b := range out {
+			if !bytes.Equal(b, raw[i]) {
+				t.Fatalf("payload %d in rep %d mismatched", i, rep)
+			}
+		}
+		fmt.Printf("MA205G mode=%s width=%d rep=%d n=%d ns=%d bytes=%d mallocs=%d file_bytes=%d digest=%x\n", os.Getenv("MA205_VARIANT"), width, rep, n, dt.Nanoseconds(), m1.TotalAlloc-m0.TotalAlloc, m1.Mallocs-m0.Mallocs, c.st.WrittenBytes, digest)
+		if err := os.RemoveAll(dir); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
