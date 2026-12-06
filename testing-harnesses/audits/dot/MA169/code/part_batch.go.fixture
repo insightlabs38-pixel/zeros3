@@ -1,0 +1,49 @@
+// A part request carries immutable already-published refs. It participates
+// in the existing queue, not a second queue or a new acknowledgment rule.
+type partCommit169 struct {
+ bucket, key, upload string
+ part *multipartPart
+ payload []byte
+}
+const partBatchRows169=16
+const partBatchBytes169=256<<10
+
+func(s *Store) enablePartBatch169()error{
+ if s.journal==nil||s.journal.group==nil{return errors.New("bounded multipart grouping requires J2")}
+ s.partBatch169=true
+ return nil
+}
+func(s *Store) runPartBatch169(batch []*rootCommitReq){
+ if len(batch)==1{
+  rq:=batch[0];p:=rq.part169
+  rq.err=s.commitPartRecord(p.bucket,p.key,p.upload,p.part,p.payload)
+  return
+ }
+ s.commitMu.Lock()
+ defer s.commitMu.Unlock()
+ type item169 struct{rq *rootCommitReq; up *multipartUpload}
+ var good []item169
+ var frames []journalFrameIn
+ func(){
+  s.mu.Lock()
+  defer s.mu.Unlock()
+  for _,r:=range batch{
+   p:=r.part169
+   u,e:=s.lookupUploadLocked(p.bucket,p.key,p.upload)
+   if e!=nil{r.err=e;continue}
+   good=append(good,item169{r,u})
+   frames=append(frames,journalFrameIn{recType:recordTypeUploadPart,payload:p.payload})
+  }
+ }()
+ if len(frames)==0{return}
+ if _,e:=s.journal.appendFrames(frames);e!=nil{
+  for _,x:=range good{x.rq.err=e}
+  return
+ }
+ s.mu.Lock();defer s.mu.Unlock()
+ for _,x:=range good{
+  p:=x.rq.part169.part
+  x.up.parts[p.partNumber]=p
+ }
+}
+

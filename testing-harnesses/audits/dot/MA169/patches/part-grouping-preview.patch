@@ -1,0 +1,149 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -18791,9 +18791,10 @@
+ 	// Damage isolation and the dirty gate (section 13d3): copies maintenance
+ 	// keeps in place, events outside the journal that can make garbage, and the
+ 	// mark of the last pass that found nothing to do.
+-	quar        packQuarantine
+-	maintEvents atomic.Uint64
+-	maintIdleAt atomic.Pointer[maintIdleKey]
++	quar         packQuarantine
++	maintEvents  atomic.Uint64
++	maintIdleAt  atomic.Pointer[maintIdleKey]
++	partBatch169 bool
+ }
+ 
+ // OpenStore opens the store rooted at root, initializing it (writing
+@@ -25205,6 +25206,7 @@
+ 	err                  error
+ 	done                 chan struct{}
+ 	lead                 chan struct{}
++	part169              *partCommit169
+ }
+ 
+ // commitQueue is the combining queue behind the visibility journal (group
+@@ -25285,13 +25287,28 @@
+ 		}
+ 	}()
+ 	for start := 0; start < len(batch); {
++		if first := batch[start].part169; first != nil {
++			end := start + 1
++			bytes := journalGroupBegin + journalGroupFooter + journalHeaderSize + 4 + len(first.payload)
++			for end < len(batch) && end-start < partBatchRows169 {
++				p := batch[end].part169
++				if p == nil || len(p.payload)+journalHeaderSize+4 > partBatchBytes169-bytes {
++					break
++				}
++				bytes += len(p.payload) + journalHeaderSize + 4
++				end++
++			}
++			s.runPartBatch169(batch[start:end])
++			start = end
++			continue
++		}
+ 		if run := batch[start].serial; run != nil {
+ 			batch[start].err = run()
+ 			start++
+ 			continue
+ 		}
+ 		end := start + 1
+-		for end < len(batch) && batch[end].serial == nil {
++		for end < len(batch) && batch[end].serial == nil && batch[end].part169 == nil {
+ 			end++
+ 		}
+ 		s.runRootCommits(batch[start:end])
+@@ -30673,6 +30690,70 @@
+ 
+ // commitPart records an already-ingested part under a re-validated upload
+ // session. Its immutable chunks are already durable when this runs.
++// A part request carries immutable already-published refs. It participates
++// in the existing queue, not a second queue or a new acknowledgment rule.
++type partCommit169 struct {
++	bucket, key, upload string
++	part                *multipartPart
++	payload             []byte
++}
++
++const partBatchRows169 = 16
++const partBatchBytes169 = 256 << 10
++
++func (s *Store) enablePartBatch169() error {
++	if s.journal == nil || s.journal.group == nil {
++		return errors.New("bounded multipart grouping requires J2")
++	}
++	s.partBatch169 = true
++	return nil
++}
++func (s *Store) runPartBatch169(batch []*rootCommitReq) {
++	if len(batch) == 1 {
++		rq := batch[0]
++		p := rq.part169
++		rq.err = s.commitPartRecord(p.bucket, p.key, p.upload, p.part, p.payload)
++		return
++	}
++	s.commitMu.Lock()
++	defer s.commitMu.Unlock()
++	type item169 struct {
++		rq *rootCommitReq
++		up *multipartUpload
++	}
++	var good []item169
++	var frames []journalFrameIn
++	func() {
++		s.mu.Lock()
++		defer s.mu.Unlock()
++		for _, r := range batch {
++			p := r.part169
++			u, e := s.lookupUploadLocked(p.bucket, p.key, p.upload)
++			if e != nil {
++				r.err = e
++				continue
++			}
++			good = append(good, item169{r, u})
++			frames = append(frames, journalFrameIn{recType: recordTypeUploadPart, payload: p.payload})
++		}
++	}()
++	if len(frames) == 0 {
++		return
++	}
++	if _, e := s.journal.appendFrames(frames); e != nil {
++		for _, x := range good {
++			x.rq.err = e
++		}
++		return
++	}
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	for _, x := range good {
++		p := x.rq.part169.part
++		x.up.parts[p.partNumber] = p
++	}
++}
++
+ func (s *Store) commitPart(bucket, key, uploadID string, partNumber int, ing ingestResult) (string, error) {
+ 	etag := hex.EncodeToString(ing.etagMD5[:])
+ 	uploadedAt := multipartNow().UTC()
+@@ -30693,12 +30774,17 @@
+ 		return "", err
+ 	}
+ 
+-	err = s.submitSerialMutation(func() error {
+-		return s.commitPartRecord(bucket, key, uploadID, &multipartPart{
+-			partNumber: partNumber, size: ing.size, etag: etag, chunks: ing.chunks, pages: record.Pages,
+-			proof: ing.partProof, state: ing.partState, uploadedAt: uploadedAt,
+-		}, payload)
+-	})
++	part := &multipartPart{
++		partNumber: partNumber, size: ing.size, etag: etag, chunks: ing.chunks, pages: record.Pages,
++		proof: ing.partProof, state: ing.partState, uploadedAt: uploadedAt,
++	}
++	if s.partBatch169 && s.journal.group != nil && len(payload) <= partBatchBytes169-journalGroupBegin-journalGroupFooter-journalHeaderSize-4 {
++		r := &rootCommitReq{part169: &partCommit169{bucket: bucket, key: key, upload: uploadID, part: part, payload: payload}}
++		s.submitRootCommit(r)
++		err = r.err
++	} else {
++		err = s.submitSerialMutation(func() error { return s.commitPartRecord(bucket, key, uploadID, part, payload) })
++	}
+ 	if err != nil {
+ 		return "", err
+ 	}

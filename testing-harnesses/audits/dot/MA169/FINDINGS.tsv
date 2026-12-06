@@ -1,0 +1,9 @@
+lane	baseline	preview	disposition
+shaped_part_32_five_first	144 syncs; 162.70 ms; p95 43.73 ms	15 syncs; 26.28 ms; p95 7.62 ms	retain preview
+shaped_part_32_five_repeat	144 syncs; 158.67 ms; p95 42.19 ms	18 syncs; 15.60 ms; p95 5.59 ms	replicated
+shaped_part_8_two_panels	144 syncs both; 159.67/158.53 ms	34 syncs both; 37.99/39.75 ms	replicated
+shaped_mixed_five_first	108 syncs; 119.57 ms; p95 34.88 ms	66 syncs; 96.81 ms; p95 39.07 ms	p95 worsened
+shaped_mixed_five_repeat	117 syncs; 125.08 ms; p95 34.91 ms	73 syncs; 71.70 ms; p95 27.38 ms	p95 improved; do not infer stable tail
+ambient_mixed_repeat_parts_p95	1.57 ms	5.53 ms	class instability
+ambient_mixed_repeat_roots_p95	1.61 ms	5.30 ms	class instability
+on_disk_format	existing J2 typed frames	existing J2 typed frames	candidate off by default

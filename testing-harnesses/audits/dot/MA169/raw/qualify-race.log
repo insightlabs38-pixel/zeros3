@@ -1,0 +1,48 @@
+=== RUN   TestMA169PartBoundaryOrder
+=== RUN   TestMA169PartBoundaryOrder/0
+MA169BARRIER 0 50 11 7 1
+=== RUN   TestMA169PartBoundaryOrder/1
+MA169BARRIER 1 51 9 7 1
+=== RUN   TestMA169PartBoundaryOrder/2
+MA169BARRIER 2 73 23 10 1
+=== RUN   TestMA169PartBoundaryOrder/3
+MA169BARRIER 3 87 38 11 1
+=== RUN   TestMA169PartBoundaryOrder/4
+MA169BARRIER 4 47 31 6 1
+=== RUN   TestMA169PartBoundaryOrder/5
+MA169BARRIER 5 51 18 7 1
+--- PASS: TestMA169PartBoundaryOrder (2.84s)
+    --- PASS: TestMA169PartBoundaryOrder/0 (0.32s)
+    --- PASS: TestMA169PartBoundaryOrder/1 (0.30s)
+    --- PASS: TestMA169PartBoundaryOrder/2 (0.42s)
+    --- PASS: TestMA169PartBoundaryOrder/3 (0.45s)
+    --- PASS: TestMA169PartBoundaryOrder/4 (1.00s)
+    --- PASS: TestMA169PartBoundaryOrder/5 (0.36s)
+=== RUN   TestMA169QueuedAtomicReplay
+=== RUN   TestMA169QueuedAtomicReplay/success
+=== RUN   TestMA169QueuedAtomicReplay/sync-failure
+--- PASS: TestMA169QueuedAtomicReplay (0.01s)
+    --- PASS: TestMA169QueuedAtomicReplay/success (0.01s)
+    --- PASS: TestMA169QueuedAtomicReplay/sync-failure (0.01s)
+=== RUN   TestMA169SignedComplete
+--- PASS: TestMA169SignedComplete (2.35s)
+=== RUN   TestMA169DispatcherBoundsAndSerialFence
+--- PASS: TestMA169DispatcherBoundsAndSerialFence (0.10s)
+=== RUN   TestFBJ2GroupedReplay
+=== RUN   TestFBJ2GroupedReplay/complete
+=== RUN   TestFBJ2GroupedReplay/footer-cut
+=== RUN   TestFBJ2GroupedReplay/reordered
+--- PASS: TestFBJ2GroupedReplay (0.07s)
+    --- PASS: TestFBJ2GroupedReplay/complete (0.02s)
+    --- PASS: TestFBJ2GroupedReplay/footer-cut (0.02s)
+    --- PASS: TestFBJ2GroupedReplay/reordered (0.02s)
+=== RUN   TestFBJ2GroupedDamageRefuses
+--- PASS: TestFBJ2GroupedDamageRefuses (0.01s)
+=== RUN   TestFBJ2GroupedSyncFailure
+--- PASS: TestFBJ2GroupedSyncFailure (0.01s)
+=== RUN   TestFBJ2GroupedGolden
+--- PASS: TestFBJ2GroupedGolden (0.00s)
+=== RUN   TestMultipart_HappyPath_TwoParts_GetHeadRangeCopy
+--- PASS: TestMultipart_HappyPath_TwoParts_GetHeadRangeCopy (0.91s)
+PASS
+ok  	zeros3	7.595s
