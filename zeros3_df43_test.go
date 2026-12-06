@@ -307,3 +307,31 @@ func TestDF43ProtectedSetValidatesEveryRoot(t *testing.T) {
 		}
 	}
 }
+
+// TestDF43TableAdmission: the table size estimate is the size BuildIndex allocates, and admission bounds the bytes
+// in use (one table always fits).
+func TestDF43TableAdmission(t *testing.T) {
+	p := dwDcoreDefaultParams()
+	for _, n := range []int{0, 15, 16, 5000, 300 << 10, 1 << 20, 3<<20 + 17} {
+		x, err := dwDcoreBuildIndex([][]byte{genRandomBytes(int64(n), n)}, p)
+		mustOK(t, err)
+		if got := dwDcoreTableBytes(int64(n), p); got != int64(len(x.table))*8 {
+			t.Fatalf("%d bytes: estimate %d, table %d", n, got, len(x.table)*8)
+		}
+	}
+	tb := &dwDcoreTables{budget: 100}
+	tb.admit(500) // over budget alone: admitted
+	done := make(chan struct{})
+	go func() { tb.admit(10); close(done) }()
+	select {
+	case <-done:
+		t.Fatal("admitted past the budget")
+	case <-time.After(50 * time.Millisecond):
+	}
+	tb.release(500)
+	<-done
+	tb.admit(90)
+	if tb.used != 100 {
+		t.Fatalf("used %d", tb.used)
+	}
+}

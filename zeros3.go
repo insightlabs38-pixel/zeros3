@@ -98527,7 +98527,7 @@ func (g *rgGraph) warmVerify(m *authMigrator, block []int32, byKey map[string][]
 	// singles differ from the prediction matches the rest itself.
 	prm := dwDcoreDefaultParams()
 	locs := g.pol.Locality
-	tables := &dwDcoreTables{keep: g.planWorkers()}
+	tables := &dwDcoreTables{keep: g.planWorkers(), budget: rgIndexScratchBytes}
 	res := make([][]rgPreEst, len(bases))
 	ok := make([][]bool, len(bases))
 	tri := make([][][]dwDcoreOp, len(bases))
@@ -98542,6 +98542,12 @@ func (g *rgGraph) warmVerify(m *authMigrator, block []int32, byKey map[string][]
 		if err != nil {
 			return
 		}
+		if m.ctx != nil && m.ctx.Err() != nil {
+			return // generate returns the cancellation
+		}
+		cost := dwDcoreTableBytes(int64(len(b)), prm)
+		tables.admit(cost)
+		defer tables.release(cost)
 		buf := tables.take()
 		x, err := dwDcoreBuildIndexInto([][]byte{b}, prm, &buf)
 		if err != nil {
@@ -98601,13 +98607,50 @@ func (g *rgGraph) warmVerify(m *authMigrator, block []int32, byKey map[string][]
 	}
 }
 
+// rgIndexScratchBytes bounds the tables of the private indexes warmVerify's workers hold at once (DF43): workers
+// wait for table bytes rather than each building one, so the transient index memory of a block does not grow with
+// the core count. One table is always admitted, whatever its size.
+const rgIndexScratchBytes = 64 << 20
+
+// dwDcoreTableBytes is the table size BuildIndex allocates for one base of n bytes.
+func dwDcoreTableBytes(n int64, p dwDcoreParams) int64 {
+	x := dwDcoreIndex{p: p, total: n, bases: make([][]byte, 1)}
+	for x.nbits = uint(p.MinSampleBits); x.total>>x.nbits > int64(p.MaxAnchors); x.nbits++ {
+	}
+	return 8 << x.tableBits()
+}
+
 // dwDcoreTables recycles index tables between the private indexes of one warmVerify block (DF43): a family's bases
 // have similar sizes, so a released table is usually large enough for the next base, and the block allocates about
-// one table per worker instead of one per base. It keeps at most keep tables.
+// one table per worker instead of one per base. It keeps at most keep tables, and admits table bytes up to budget.
 type dwDcoreTables struct {
-	mu   sync.Mutex
-	keep int
-	free [][]uint64
+	mu           sync.Mutex
+	cond         *sync.Cond
+	keep         int
+	free         [][]uint64
+	budget, used int64
+}
+
+// admit waits until n more table bytes fit the budget (or none are in use).
+func (t *dwDcoreTables) admit(n int64) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if t.cond == nil {
+		t.cond = sync.NewCond(&t.mu)
+	}
+	for t.used > 0 && t.used+n > t.budget {
+		t.cond.Wait()
+	}
+	t.used += n
+}
+
+func (t *dwDcoreTables) release(n int64) {
+	t.mu.Lock()
+	t.used -= n
+	if t.cond != nil {
+		t.cond.Broadcast()
+	}
+	t.mu.Unlock()
 }
 
 func (t *dwDcoreTables) take() []uint64 {
