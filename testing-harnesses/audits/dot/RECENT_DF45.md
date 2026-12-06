@@ -23,3 +23,5 @@ and validate the producer guard before testing any later forward merge.
 - **MA209** caps the sealed journal writer's input and staged verifier buffers, preserving complete validation. Apply MA209/patches/selected.patch after MA208. Cumulative SHA-256: 50cb78f5eb00c0c4fbe1261bec7055feff97b6b86f523132594f4696042f376c. Official producer identity unchanged.
 
 - **MA210** sizes per-worker sealed history verification scratch to declared and verified body bounds. Apply MA210/patches/selected.patch after MA209; single-file-open remains a preview. Cumulative SHA-256: ea9c6640c15c231d6469b7a28e35a4bff979d7cec7f51b5d9bea91cbd786ac5c. Official producer identity unchanged.
+
+- **MA211** uses a 64 KiB V4 checkpoint writer, with identical publication bytes and proof. Apply MA211/patches/selected.patch after MA210; lazy/combined previews are not selected. Cumulative SHA-256: ef25b5c7aeda3b2b7ff55a504ab588e6d2a15379cfb78b11a94467108f5368d9. Official producer identity unchanged.
