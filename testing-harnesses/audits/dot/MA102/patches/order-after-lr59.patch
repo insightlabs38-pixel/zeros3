@@ -1,0 +1,44 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -133117,6 +133117,20 @@
+ 	return nil
+ }
+ 
++func repDXcheckedOrder(sp repDXSpace, ids []repDXIdentity) ([]uint32, error) {
++	order := make([]uint32, len(ids))
++	for i := range order {
++		order[i] = uint32(i)
++	}
++	slices.SortFunc(order, func(a, b uint32) int { return bytes.Compare(ids[a][:], ids[b][:]) })
++	for i := 1; i < len(order); i++ {
++		if ids[order[i-1]] == ids[order[i]] {
++			return nil, fmt.Errorf("%w: duplicate %s identity (ambiguous)", repDXErrUnsupported, sp.String())
++		}
++	}
++	return order, nil
++}
++
+ // Port source: zeros3-z3/dexz3/ident.go
+ // idxErr maps a reference-stream error to this package's malformed-input error.
+ func repDXidxErr(err error) error {
+@@ -134040,8 +134054,10 @@
+ 	if tb.ID[repDXSpMethod], err = repDXidentMethodsAt(data, f, tb.ID[repDXSpType], tb.ID[repDXSpProto], tb.ID[repDXSpString]); err != nil {
+ 		return nil, err
+ 	}
++	var orders [repDXnumSpaces][]uint32
+ 	for sp := repDXSpString; sp <= repDXSpMethod; sp++ {
+-		if err := repDXcheckUnique(sp, tb.ID[sp]); err != nil {
++		orders[sp], err = repDXcheckedOrder(sp, tb.ID[sp])
++		if err != nil {
+ 			return nil, err
+ 		}
+ 	}
+@@ -134051,7 +134067,7 @@
+ 	var pi [repDXnumSpaces]*repIXPrefixIndex
+ 	var st repDXStats
+ 	for sp := repDXSpString; sp <= repDXSpMethod; sp++ {
+-		pi[sp] = repIXNewPrefixIndex(tb.ID[sp], repDXspaceK0(k0, cfg.Auto, len(tb.ID[sp])))
++		pi[sp] = repIXPrefixFromOrder(tb.ID[sp], repDXspaceK0(k0, cfg.Auto, len(tb.ID[sp])), orders[sp])
+ 		st.Collisions[sp] = pi[sp].Collisions()
+ 	}
+ 	if cfg.Observe != nil {

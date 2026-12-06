@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -132824,19 +132824,25 @@
+ 	if off >= x.base && off+int64(n) <= x.base+int64(len(x.buf)) {
+ 		return x.buf[off-x.base : off-x.base+int64(n)], nil
+ 	}
+-	if n > repDXwinSize {
++	win := repDXwinSize
++	// Only an already materialized byte image with this exact declared size
++	// can use a smaller read window without a different source I/O contract.
++	if r, ok := x.r.(*bytes.Reader); ok && r.Size() == x.size {
++		win = 256
++	}
++	if n > win {
+ 		b := make([]byte, n)
+ 		if _, err := x.r.ReadAt(b, off); err != nil && !(err == io.EOF) {
+ 			return nil, err
+ 		}
+ 		return b, nil
+ 	}
+-	w := int64(repDXwinSize)
++	w := int64(win)
+ 	if w > x.size-off {
+ 		w = x.size - off
+ 	}
+ 	if cap(x.buf) < int(w) {
+-		x.buf = make([]byte, repDXwinSize)
++		x.buf = make([]byte, win)
+ 	}
+ 	x.buf = x.buf[:w]
+ 	if _, err := x.r.ReadAt(x.buf, off); err != nil && err != io.EOF {

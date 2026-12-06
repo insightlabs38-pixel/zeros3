@@ -1,0 +1,48 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -133082,6 +133082,15 @@
+ // Port source: zeros3-z3/dexz3/ident.go
+ func repDXhash(tag byte, parts ...[]byte) repDXIdentity { return repIXHash(tag, parts...) }
+ 
++func repDXhashThree(tag byte, a, b, c repDXIdentity) repDXIdentity {
++	var raw [97]byte
++	raw[0] = tag
++	copy(raw[1:33], a[:])
++	copy(raw[33:65], b[:])
++	copy(raw[65:], c[:])
++	return sha256.Sum256(raw[:])
++}
++
+ // Port source: zeros3-z3/dexz3/ident.go
+ // Tables holds the identity of every entry of the five index spaces.
+ type repDXTables struct {
+@@ -133148,7 +133157,10 @@
+ 		if uint64(v) >= uint64(len(S)) {
+ 			return nil, repDXbad("type %d descriptor %d out of range", i, v)
+ 		}
+-		out[i] = repDXhash('T', S[v][:])
++		var raw [33]byte
++		raw[0] = 'T'
++		copy(raw[1:], S[v][:])
++		out[i] = sha256.Sum256(raw[:])
+ 	}
+ 	return out, nil
+ }
+@@ -133219,7 +133231,7 @@
+ 		if uint64(c) >= uint64(len(T)) || uint64(ty) >= uint64(len(T)) || uint64(nm) >= uint64(len(S)) {
+ 			return nil, repDXbad("field %d references out of range", i)
+ 		}
+-		out[i] = repDXhash('F', T[c][:], T[ty][:], S[nm][:])
++		out[i] = repDXhashThree('F', T[c], T[ty], S[nm])
+ 	}
+ 	return out, nil
+ }
+@@ -133234,7 +133246,7 @@
+ 		if uint64(c) >= uint64(len(T)) || uint64(pr) >= uint64(len(P)) || uint64(nm) >= uint64(len(S)) {
+ 			return nil, repDXbad("method %d references out of range", i)
+ 		}
+-		out[i] = repDXhash('M', T[c][:], P[pr][:], S[nm][:])
++		out[i] = repDXhashThree('M', T[c], P[pr], S[nm])
+ 	}
+ 	return out, nil
+ }

@@ -1,0 +1,29 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -133014,6 +133014,7 @@
+ 		}
+ 	}
+ 	// exact partition: each mapped section runs to the next one; the last (map) has a known extent
++	f.Spans = make([]repDXSpan, 0, len(f.Map))
+ 	for i, m := range f.Map {
+ 		end := size
+ 		if i+1 < len(f.Map) {
+@@ -133047,7 +133048,7 @@
+ 		f.Spans = append(f.Spans, repDXSpan{Type: m.Type, Off: off, Len: end - off, Count: m.Count})
+ 	}
+ 	// gaps (alignment padding after fixed sections, trailing bytes) become explicit opaque spans
+-	var out []repDXSpan
++	out := make([]repDXSpan, 0, len(f.Spans)+4)
+ 	var pos int64
+ 	for _, s := range f.Spans {
+ 		if s.Off < pos {
+@@ -133063,8 +133064,7 @@
+ 		out = append(out, repDXSpan{Type: repDXTypeGap, Off: pos, Len: size - pos})
+ 	}
+ 	f.Spans = out
+-	// the data section must lie inside the file and contain every data item section
+-	sort.SliceStable(f.Spans, func(i, j int) bool { return f.Spans[i].Off < f.Spans[j].Off })
++	// The validated map order and in-place gap insertion already order spans.
+ 	return f, nil
+ }
+ 

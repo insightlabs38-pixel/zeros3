@@ -636,3 +636,6 @@ MA101 reduced actual large Loop DEX encoder allocations from 4.19M to 0.36M whil
 
 ## DOT-I-103: qualify explicit immutable sources for managed hash grouping
 LR59 preserved all SHA bytes over 254,363 real DEX item paths and projected 159,259→110 Loop source reads at +0.84% bytes. Grouped local file-backed hash work fell 66→22 ms. Standard ReaderAt can still change/fail between calls; group timing is not authority to remove a later observation. If a real encoder uses an already-sealed, exact byte generation with suitable observable I/O semantics, pre-register a typed opt-in experiment with freshness and failure traces, bounded buffers and memory/latency limits. Keep safe reusable context patch independent.
+
+## DOT-I-104: guard a small parser window by exact materialized source authority
+MA102 measured roughly 1 MiB fewer temporary bytes per DEX parse only for an already materialized same-size bytes.Reader, with no format change. Wrapped generic sources keep the original request trace, including large reads. An explicit richer source capability could eventually extend this to other already verified memory views. Do not shrink generic reads solely on current benchmarks. The expected benefit is frequent decode/open workloads with large DEX images, not universal whole-encode latency.
