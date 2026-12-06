@@ -1,0 +1,4 @@
+hypothesis	disposition	native_result
+Per-run owned bucket name	control	Page-only one-bucket .894x; same allocation drop as batch
+Per-run name and count	selected_patch	Page-only .659x; P2 whole 1102992 to 598144 B, .896x
+General startup speedup	not_established	48 warm opens 1.032x paired; exact checkpoint and object

@@ -1,0 +1,138 @@
+=== RUN   TestMA159ProofOrder
+--- PASS: TestMA159ProofOrder (0.04s)
+=== RUN   TestMA159WideHistoryFallback
+--- PASS: TestMA159WideHistoryFallback (0.05s)
+=== RUN   TestMA161CountRuns
+MA161ROWS one-bucket 0 base 9806161 480544 60006 1
+MA161ROWS one-bucket 0 last 12384675 3056 319 1
+MA161ROWS one-bucket 0 batch 8258606 3056 319 1
+MA161ROWS one-bucket 1 last 8728095 3056 319 1
+MA161ROWS one-bucket 1 batch 5610397 3056 319 1
+MA161ROWS one-bucket 1 base 10004189 480544 60006 1
+MA161ROWS one-bucket 2 batch 14902417 3056 319 1
+MA161ROWS one-bucket 2 base 24782989 480544 60006 1
+MA161ROWS one-bucket 2 last 29786897 3056 319 1
+MA161ROWS one-bucket 3 base 22533597 480544 60006 1
+MA161ROWS one-bucket 3 last 6210377 3056 319 1
+MA161ROWS one-bucket 3 batch 9316111 3056 319 1
+MA161ROWS one-bucket 4 last 7366862 3056 319 1
+MA161ROWS one-bucket 4 batch 4638847 3056 319 1
+MA161ROWS one-bucket 4 base 6530700 480544 60006 1
+MA161ROWS one-bucket 5 batch 4593779 3056 319 1
+MA161ROWS one-bucket 5 base 6780396 480544 60006 1
+MA161ROWS one-bucket 5 last 5413265 3056 319 1
+MA161ROWS one-bucket 6 base 6688087 480544 60006 1
+MA161ROWS one-bucket 6 last 7346200 3056 319 1
+MA161ROWS one-bucket 6 batch 4551234 3056 319 1
+MA161ROWS mixed 0 base 10966420 487240 60015 96
+MA161ROWS mixed 0 last 9974034 10568 430 96
+MA161ROWS mixed 0 batch 8975337 10568 430 96
+MA161ROWS mixed 1 last 9778759 10568 430 96
+MA161ROWS mixed 1 batch 9755364 10568 430 96
+MA161ROWS mixed 1 base 10942344 487240 60015 96
+MA161ROWS mixed 2 batch 9408531 10568 430 96
+MA161ROWS mixed 2 base 11050587 487240 60015 96
+MA161ROWS mixed 2 last 17966894 10568 430 96
+MA161ROWS mixed 3 base 10754030 487240 60015 96
+MA161ROWS mixed 3 last 10375699 10568 430 96
+MA161ROWS mixed 3 batch 8687914 10568 430 96
+MA161ROWS mixed 4 last 10447559 10568 430 96
+MA161ROWS mixed 4 batch 10096659 10568 430 96
+MA161ROWS mixed 4 base 10836304 487240 60015 96
+MA161ROWS mixed 5 batch 8957901 10568 430 96
+MA161ROWS mixed 5 base 11166322 487240 60015 96
+MA161ROWS mixed 5 last 10786729 10568 430 96
+MA161ROWS mixed 6 base 11513796 487240 60015 96
+MA161ROWS mixed 6 last 9895074 10568 430 96
+MA161ROWS mixed 6 batch 9032183 10568 430 96
+MA161ROWS many-small 0 base 1625722 945816 9085 9000
+MA161ROWS many-small 0 last 1455185 945816 9085 9000
+MA161ROWS many-small 0 batch 1425140 945816 9085 9000
+MA161ROWS many-small 1 last 1565441 945816 9085 9000
+MA161ROWS many-small 1 batch 1496858 945816 9085 9000
+MA161ROWS many-small 1 base 1675738 945816 9085 9000
+MA161ROWS many-small 2 batch 1989340 945816 9085 9000
+MA161ROWS many-small 2 base 1904242 945816 9085 9000
+MA161ROWS many-small 2 last 1508976 945816 9085 9000
+MA161ROWS many-small 3 base 1457228 945816 9085 9000
+MA161ROWS many-small 3 last 1820246 945816 9085 9000
+MA161ROWS many-small 3 batch 1440863 945816 9085 9000
+MA161ROWS many-small 4 last 1467623 945816 9085 9000
+MA161ROWS many-small 4 batch 1443287 945816 9085 9000
+MA161ROWS many-small 4 base 1625411 945816 9085 9000
+MA161ROWS many-small 5 batch 1337036 945816 9085 9000
+MA161ROWS many-small 5 base 1879825 945816 9085 9000
+MA161ROWS many-small 5 last 1614285 945816 9085 9000
+MA161ROWS many-small 6 base 1759724 945816 9085 9000
+MA161ROWS many-small 6 last 1587765 945816 9085 9000
+MA161ROWS many-small 6 batch 1489547 945816 9085 9000
+MA161ROWS history-heavy 0 base 4265843 97000 12009 12
+MA161ROWS history-heavy 0 last 5177654 1592 83 12
+MA161ROWS history-heavy 0 batch 3827573 1592 83 12
+MA161ROWS history-heavy 1 last 4125773 1592 83 12
+MA161ROWS history-heavy 1 batch 3814684 1592 83 12
+MA161ROWS history-heavy 1 base 3927113 97000 12009 12
+MA161ROWS history-heavy 2 batch 3883467 1592 83 12
+MA161ROWS history-heavy 2 base 4225283 97000 12009 12
+MA161ROWS history-heavy 2 last 4113144 1592 83 12
+MA161ROWS history-heavy 3 base 5471233 97000 12009 12
+MA161ROWS history-heavy 3 last 4133464 1592 83 12
+MA161ROWS history-heavy 3 batch 4930597 1592 83 12
+MA161ROWS history-heavy 4 last 4578415 1592 83 12
+MA161ROWS history-heavy 4 batch 3850858 1592 83 12
+MA161ROWS history-heavy 4 base 4621090 97000 12009 12
+MA161ROWS history-heavy 5 batch 4968804 1592 83 12
+MA161ROWS history-heavy 5 base 4196539 97000 12009 12
+MA161ROWS history-heavy 5 last 4020484 1592 83 12
+MA161ROWS history-heavy 6 base 4670544 97000 12009 12
+MA161ROWS history-heavy 6 last 4012362 1592 83 12
+MA161ROWS history-heavy 6 batch 3763977 1592 83 12
+--- PASS: TestMA161CountRuns (1.35s)
+=== RUN   TestNamespaceGenerationAgainstModel
+--- PASS: TestNamespaceGenerationAgainstModel (0.10s)
+=== RUN   TestNamespaceGenerationDamage
+2026/12/06 10:08:26 zeros3: namespace generation damaged; stop the server, run `zeros3 journal inspect` and, to rebuild from the journal, `zeros3 journal salvage` (it keeps the original): namespace generation: corrupt page
+2026/12/06 10:08:26 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 171084, frame seq 1501, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+2026/12/06 10:08:26 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 171084, frame seq 1501, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+--- PASS: TestNamespaceGenerationDamage (0.07s)
+=== RUN   TestNamespaceGenerationHashChain
+--- PASS: TestNamespaceGenerationHashChain (0.01s)
+=== RUN   TestOrdinaryOpenUsesNamespaceCheckpoint
+2026/12/06 10:08:26 zeros3: namespace consolidation failed: store closed
+--- PASS: TestOrdinaryOpenUsesNamespaceCheckpoint (0.03s)
+=== RUN   TestNamespaceCheckpointMatchesHistoryMultipartAndTail
+--- PASS: TestNamespaceCheckpointMatchesHistoryMultipartAndTail (0.01s)
+=== RUN   TestFB01ConflictingCheckpoint
+2026/12/06 10:08:26 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 2344, frame seq 21, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+    zeros3_fb01_recovery_test.go:319: M-A1-checkpoint | checkpoint body bit flip | shared checkpoint=true: OK readable=30/30 lost=0 journal 3474->3474 preserved=true 
+2026/12/06 10:08:26 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 2344, frame seq 21, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+    zeros3_fb01_recovery_test.go:319: M-A1-checkpoint | checkpoint body bit flip | owner checkpoint=true: OK readable=30/30 lost=0 journal 3474->3474 preserved=true 
+    zeros3_fb01_recovery_test.go:319: M-A1-checkpoint | checkpoint body bit flip | shared checkpoint=false: OK readable=30/30 lost=0 journal 3474->3474 preserved=true 
+    zeros3_fb01_recovery_test.go:319: M-A1-checkpoint | checkpoint body bit flip | owner checkpoint=false: OK readable=30/30 lost=0 journal 3474->3474 preserved=true 
+    zeros3_fb01_recovery_test.go:319: M-A1-checkpoint | checkpoint body bit flip, journal cut below it | shared checkpoint=true: REFUSE readable=0/30 lost=0 journal 1101->1101 preserved=true store: failed to open journal: namespace checkpoint journal/namespace-v4.zck contradicts-journal: refused at offset 2344, frame seq 21, cause checkpoint-contradicts-journal: checkpoint: journal prefix changed; nothing was changed: run `zeros3 journal inspect -store DIR`; only `zeros3 journal salvage` repairs, and it keeps the original
+    zeros3_fb01_recovery_test.go:319: M-A1-checkpoint | checkpoint body bit flip, journal cut below it | owner checkpoint=true: REFUSE readable=0/30 lost=0 journal 1101->1101 preserved=true store: failed to open journal: namespace checkpoint journal/namespace-v4.zck contradicts-journal: refused at offset 2344, frame seq 21, cause checkpoint-contradicts-journal: checkpoint: journal prefix changed; nothing was changed: run `zeros3 journal inspect -store DIR`; only `zeros3 journal salvage` repairs, and it keeps the original
+    zeros3_fb01_recovery_test.go:319: M-A1-checkpoint | checkpoint body bit flip, journal cut below it | shared checkpoint=false: REFUSE readable=0/30 lost=0 journal 1101->1101 preserved=true store: failed to open journal: namespace checkpoint journal/namespace-v4.zck contradicts-journal: refused at offset 2344, frame seq 21, cause checkpoint-contradicts-journal: checkpoint: journal prefix changed: it covers 2344 bytes, the journal validates to 1101; nothing was changed: run `zeros3 journal inspect -store DIR`; only `zeros3 journal salvage` repairs, and it keeps the original
+    zeros3_fb01_recovery_test.go:319: M-A1-checkpoint | checkpoint body bit flip, journal cut below it | owner checkpoint=false: REFUSE readable=0/30 lost=0 journal 1101->1101 preserved=true store: failed to open journal: namespace checkpoint journal/namespace-v4.zck contradicts-journal: refused at offset 2344, frame seq 21, cause checkpoint-contradicts-journal: checkpoint: journal prefix changed: it covers 2344 bytes, the journal validates to 1101; nothing was changed: run `zeros3 journal inspect -store DIR`; only `zeros3 journal salvage` repairs, and it keeps the original
+    zeros3_fb01_recovery_test.go:319: M-A1-checkpoint | checkpoint trailer bit flip | shared checkpoint=true: REFUSE readable=0/30 lost=0 journal 3474->3474 preserved=true store: failed to open journal: namespace checkpoint journal/namespace-v4.zck damaged: refused with the covered offset and frame seq unreadable, cause checkpoint-damaged: namespace generation: trailer checksum mismatch; nothing was changed: run `zeros3 journal inspect -store DIR`; only `zeros3 journal salvage` repairs, and it keeps the original
+    zeros3_fb01_recovery_test.go:319: M-A1-checkpoint | checkpoint trailer bit flip | owner checkpoint=true: REFUSE readable=0/30 lost=0 journal 3474->3474 preserved=true store: failed to open journal: namespace checkpoint journal/namespace-v4.zck damaged: refused with the covered offset and frame seq unreadable, cause checkpoint-damaged: namespace generation: trailer checksum mismatch; nothing was changed: run `zeros3 journal inspect -store DIR`; only `zeros3 journal salvage` repairs, and it keeps the original
+    zeros3_fb01_recovery_test.go:319: M-A1-checkpoint | checkpoint trailer bit flip | shared checkpoint=false: OK readable=30/30 lost=0 journal 3474->3474 preserved=true 
+    zeros3_fb01_recovery_test.go:319: M-A1-checkpoint | checkpoint trailer bit flip | owner checkpoint=false: OK readable=30/30 lost=0 journal 3474->3474 preserved=true 
+    zeros3_fb01_recovery_test.go:319: M-A1-checkpoint | checkpoint truncated | shared checkpoint=true: REFUSE readable=0/30 lost=0 journal 3474->3474 preserved=true store: failed to open journal: namespace checkpoint journal/namespace-v4.zck damaged: refused with the covered offset and frame seq unreadable, cause checkpoint-damaged: namespace generation: unrecognized trailer; nothing was changed: run `zeros3 journal inspect -store DIR`; only `zeros3 journal salvage` repairs, and it keeps the original
+    zeros3_fb01_recovery_test.go:319: M-A1-checkpoint | checkpoint truncated | owner checkpoint=true: REFUSE readable=0/30 lost=0 journal 3474->3474 preserved=true store: failed to open journal: namespace checkpoint journal/namespace-v4.zck damaged: refused with the covered offset and frame seq unreadable, cause checkpoint-damaged: namespace generation: unrecognized trailer; nothing was changed: run `zeros3 journal inspect -store DIR`; only `zeros3 journal salvage` repairs, and it keeps the original
+    zeros3_fb01_recovery_test.go:319: M-A1-checkpoint | checkpoint truncated | shared checkpoint=false: OK readable=30/30 lost=0 journal 3474->3474 preserved=true 
+    zeros3_fb01_recovery_test.go:319: M-A1-checkpoint | checkpoint truncated | owner checkpoint=false: OK readable=30/30 lost=0 journal 3474->3474 preserved=true 
+    zeros3_fb01_recovery_test.go:319: M-A1-checkpoint | foreign checkpoint | shared checkpoint=true: REFUSE readable=0/30 lost=0 journal 3474->3474 preserved=true store: failed to open journal: namespace checkpoint journal/namespace-v4.zck foreign: refused at offset 649, frame seq 6, cause checkpoint-foreign: checkpoint: written for another store; nothing was changed: run `zeros3 journal inspect -store DIR`; only `zeros3 journal salvage` repairs, and it keeps the original
+    zeros3_fb01_recovery_test.go:319: M-A1-checkpoint | foreign checkpoint | owner checkpoint=true: REFUSE readable=0/30 lost=0 journal 3474->3474 preserved=true store: failed to open journal: namespace checkpoint journal/namespace-v4.zck foreign: refused at offset 649, frame seq 6, cause checkpoint-foreign: checkpoint: written for another store; nothing was changed: run `zeros3 journal inspect -store DIR`; only `zeros3 journal salvage` repairs, and it keeps the original
+    zeros3_fb01_recovery_test.go:319: M-A1-checkpoint | foreign checkpoint | shared checkpoint=false: OK readable=30/30 lost=0 journal 3474->3474 preserved=true 
+    zeros3_fb01_recovery_test.go:319: M-A1-checkpoint | foreign checkpoint | owner checkpoint=false: OK readable=30/30 lost=0 journal 3474->3474 preserved=true 
+    zeros3_fb01_recovery_test.go:319: M-A1-checkpoint | journal prefix changed under the checkpoint | shared checkpoint=true: REFUSE readable=0/30 lost=0 journal 3474->3474 preserved=true store: failed to open journal: journal: corrupt at offset 310: crc mismatch (seq=4); refused at offset 310, frame seq 4, cause crc-mismatch (damage: valid frames follow the invalid one; confidence high); valid frame seq 5 follows at offset 423; namespace checkpoint journal/namespace-v4.zck contradicts-journal: refused at offset 2344, frame seq 21, cause checkpoint-contradicts-journal: checkpoint: journal prefix changed; nothing was changed: run `zeros3 journal inspect -store DIR`; only `zeros3 journal salvage` repairs, and it keeps the original
+    zeros3_fb01_recovery_test.go:319: M-A1-checkpoint | journal prefix changed under the checkpoint | owner checkpoint=true: REFUSE readable=0/30 lost=0 journal 3474->3474 preserved=true store: failed to open journal: journal: corrupt at offset 310: crc mismatch (seq=4); refused at offset 310, frame seq 4, cause crc-mismatch (damage: valid frames follow the invalid one; confidence high); valid frame seq 5 follows at offset 423; namespace checkpoint journal/namespace-v4.zck contradicts-journal: refused at offset 2344, frame seq 21, cause checkpoint-contradicts-journal: checkpoint: journal prefix changed; nothing was changed: run `zeros3 journal inspect -store DIR`; only `zeros3 journal salvage` repairs, and it keeps the original
+    zeros3_fb01_recovery_test.go:319: M-A1-checkpoint | journal prefix changed under the checkpoint | shared checkpoint=false: REFUSE readable=0/30 lost=0 journal 3474->3474 preserved=true store: failed to open journal: journal: corrupt at offset 310: crc mismatch (seq=4); refused at offset 310, frame seq 4, cause crc-mismatch (damage: valid frames follow the invalid one; confidence high); valid frame seq 5 follows at offset 423; namespace checkpoint journal/namespace-v4.zck contradicts-journal: refused at offset 2344, frame seq 21, cause checkpoint-contradicts-journal: checkpoint: journal prefix changed: it covers 2344 bytes, the journal validates to 310; nothing was changed: run `zeros3 journal inspect -store DIR`; only `zeros3 journal salvage` repairs, and it keeps the original
+    zeros3_fb01_recovery_test.go:319: M-A1-checkpoint | journal prefix changed under the checkpoint | owner checkpoint=false: REFUSE readable=0/30 lost=0 journal 3474->3474 preserved=true store: failed to open journal: journal: corrupt at offset 310: crc mismatch (seq=4); refused at offset 310, frame seq 4, cause crc-mismatch (damage: valid frames follow the invalid one; confidence high); valid frame seq 5 follows at offset 423; namespace checkpoint journal/namespace-v4.zck contradicts-journal: refused at offset 2344, frame seq 21, cause checkpoint-contradicts-journal: checkpoint: journal prefix changed: it covers 2344 bytes, the journal validates to 310; nothing was changed: run `zeros3 journal inspect -store DIR`; only `zeros3 journal salvage` repairs, and it keeps the original
+    zeros3_fb01_recovery_test.go:319: M-A1-checkpoint | journal cut at a frame boundary below the checkpoint | shared checkpoint=true: REFUSE readable=0/30 lost=0 journal 1101->1101 preserved=true store: failed to open journal: namespace checkpoint journal/namespace-v4.zck contradicts-journal: refused at offset 2344, frame seq 21, cause checkpoint-contradicts-journal: checkpoint: journal prefix changed; nothing was changed: run `zeros3 journal inspect -store DIR`; only `zeros3 journal salvage` repairs, and it keeps the original
+    zeros3_fb01_recovery_test.go:319: M-A1-checkpoint | journal cut at a frame boundary below the checkpoint | owner checkpoint=true: REFUSE readable=0/30 lost=0 journal 1101->1101 preserved=true store: failed to open journal: namespace checkpoint journal/namespace-v4.zck contradicts-journal: refused at offset 2344, frame seq 21, cause checkpoint-contradicts-journal: checkpoint: journal prefix changed; nothing was changed: run `zeros3 journal inspect -store DIR`; only `zeros3 journal salvage` repairs, and it keeps the original
+    zeros3_fb01_recovery_test.go:319: M-A1-checkpoint | journal cut at a frame boundary below the checkpoint | shared checkpoint=false: REFUSE readable=0/30 lost=0 journal 1101->1101 preserved=true store: failed to open journal: namespace checkpoint journal/namespace-v4.zck contradicts-journal: refused at offset 2344, frame seq 21, cause checkpoint-contradicts-journal: checkpoint: journal prefix changed: it covers 2344 bytes, the journal validates to 1101; nothing was changed: run `zeros3 journal inspect -store DIR`; only `zeros3 journal salvage` repairs, and it keeps the original
+    zeros3_fb01_recovery_test.go:319: M-A1-checkpoint | journal cut at a frame boundary below the checkpoint | owner checkpoint=false: REFUSE readable=0/30 lost=0 journal 1101->1101 preserved=true store: failed to open journal: namespace checkpoint journal/namespace-v4.zck contradicts-journal: refused at offset 2344, frame seq 21, cause checkpoint-contradicts-journal: checkpoint: journal prefix changed: it covers 2344 bytes, the journal validates to 1101; nothing was changed: run `zeros3 journal inspect -store DIR`; only `zeros3 journal salvage` repairs, and it keeps the original
+--- PASS: TestFB01ConflictingCheckpoint (0.63s)
+PASS
+ok  	zeros3	2.284s

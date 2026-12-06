@@ -1,0 +1,24 @@
+--- zeros3.go
++++ zeros3.go
+@@ -21612,6 +21612,8 @@
+ 	key, prev := s.key[:0], s.prev[:0]
+ 	var payloadErr error
+ 	rows, failed := 0, 0
++	var recent string
++	have := false
+ 	for pos := 0; pos < len(p.rows); rows++ {
+ 		if rows%nsRestartEvery == 0 {
+ 			if r := rows / nsRestartEvery; r >= nr || p.restart(r) != pos {
+@@ -21638,7 +21640,11 @@
+ 			s.payload, payloadErr = historyRoots(value, s.payload, strs, func([]byte, [32]byte) {})
+ 		} else {
+ 			s.payload, _, payloadErr = objectRoot(value, s.payload[:0], strs)
+-			buckets[string(key[:sep])]++
++			if !have || string(key[:sep]) != recent {
++				recent = string(key[:sep])
++				have = true
++			}
++			buckets[recent]++
+ 		}
+ 		if payloadErr != nil {
+ 			failed = rows
