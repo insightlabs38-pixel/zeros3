@@ -1,0 +1,43 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -1977,9 +1977,9 @@
+ 	// CAS records: called in stream order with a chunk's offset and length, it
+ 	// returns the digest when exactly that span was read and checked against
+ 	// it. Such a chunk is neither hashed again nor staged; its presence is
+-	// confirmed under a maintenance pin. Only the serial path consults it: a
+-	// pipelined ingest hashes every chunk off the request goroutine, which at
+-	// one client finished DF20's 57 MiB completions sooner than skipping work.
++	// confirmed under a maintenance pin. Both serial and pipelined ingest
++	// resolve the cursor in producer order before deciding which chunk hashes
++	// need recomputing. Only local verified bytes supply this callback.
+ 	known func(off, n int64) ([32]byte, bool)
+ }
+ 
+@@ -12578,10 +12578,16 @@
+ 		rerr = io.ErrUnexpectedEOF
+ 	}
+ 	var inflate int
++	releaseStored := r.tight
+ 	for _, l := range locs {
+ 		if l.codec != packCodecRaw {
+ 			inflate += int(l.logical)
+ 		}
++		// Raw records expose views into buf. Only the listed decoders own
++		// independent output; a future codec must opt in to releasing scratch.
++		if !isBlockedCodec(l.codec) && l.codec != packCodecDeflate && l.codec != packCodecPreset && l.codec != packCodecNativeDict {
++			releaseStored = false
++		}
+ 	}
+ 	if cap(r.arena) < inflate {
+ 		if r.tight {
+@@ -12623,6 +12629,10 @@
+ 			r.noYield = time.Since(t) > readYieldMaxWait
+ 		}
+ 	}
++	if releaseStored {
++		pipeReadBuffers.put(r.buf)
++		r.buf = nil
++	}
+ 	return out, errs
+ }
+ 

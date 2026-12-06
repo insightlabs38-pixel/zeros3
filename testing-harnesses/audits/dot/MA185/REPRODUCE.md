@@ -1,0 +1,4 @@
+# Reproduce MA185
+Go 1.27. Apply patches/preview.patch to MA184 SHA-256 29e2aeec3e830c4dbb4bee23c9a28479d935baa651644ba8235188dfc19c73bf, or generate via code/gen.py BASE | gofmt. Result SHA-256 5fde15f4c76344c286b13fb6eb21bcc1bc8b9659c8317996135fe7517bd42b59.
+
+Add code/profile_test.go plus LR121 standalone Put helper in a minimal module for range ownership. Set MA185_SELECTED=1, TMPDIR on ext4, and LR119_CORPUS to the pinned curl releases. Add code/signed_test.go to native root tests and testdata for independently built signed baselines. For paired tests generate from code/generate-paired.py using code/signed_test.go; add a test-only atomic.Bool named ma185BenchmarkDrop and gate the candidate release branch on its Load(), leaving release logic unchanged. Run the signed and paired panels pinned P4 with GOGC=73. Run the affected native and separate ownership/range tests under -race. Logs preserve both noisy original and same-process confirmation.
