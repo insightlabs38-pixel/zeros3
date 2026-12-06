@@ -24,3 +24,9 @@ cite the exact current base and preserve the independent producer guard.
 Additional structured evidence for the DF46 interval lives in
 [indexes/DF46_JOURNAL.tsv](indexes/DF46_JOURNAL.tsv) and the adjoining
 DF46 coverage, findings, patches and research shards.
+
+- **MA227** computes the equivalent portable proof for large paged
+  publications without keeping a second payload buffer. Keeps stock
+  below 8,192 entries. Apply [selected.patch](MA227/patches/selected.patch)
+  after MA226. Exact cumulative SHA-256:
+  `e942567b869dd8c1da4c660593841f67be33feb3a0b88d6d5473fb0382b7c4b8`.
