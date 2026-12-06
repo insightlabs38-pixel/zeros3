@@ -1,0 +1,13 @@
+=== RUN   TestMA151NativeRecall
+RECALL151	15	1830512	65	1826972
+--- PASS: TestMA151NativeRecall (0.20s)
+=== RUN   TestMA151RecallRefusal
+--- PASS: TestMA151RecallRefusal (0.08s)
+=== RUN   TestDF22RemoteOffloadReadRecallCollect
+    zeros3_df22_remote_test.go:156: offload: {DryRun:false KeptMetadata:1 Packs:16 Objects:10 Bundles:4 PackBytes:16925259 ObjectBytes:16926409 VerifyBytes:16926409 StubBytes:131072 PendingPacks:0 PendingBytes:0 Remote:{Gets:26 GetBytes:18080684 Puts:10 PutBytes:16926409 Heads:10 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:0.8665144345164186 LinkMBps:719.9331413525224 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0}}
+--- PASS: TestDF22RemoteOffloadReadRecallCollect (0.75s)
+=== RUN   TestDF23RemoteSpanBlocked
+    zeros3_df23_test.go:212: blocked 4 KiB range: 25600 remote bytes per read
+--- PASS: TestDF23RemoteSpanBlocked (0.79s)
+PASS
+ok  	zeros3	1.828s

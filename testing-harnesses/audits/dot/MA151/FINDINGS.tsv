@@ -1,0 +1,6 @@
+id	area	result	selection
+MA151-A	command-private workspace	loopback cumulative allocation down 52% (24 packs) and 31% (4 packs); exact payload, physical bytes, sidecar retirement	selected
+MA151-B	block-local DEFLATE proof	256 KiB full-record scratch to 64 KiB on isolated valid long DEFLATE; much smaller marginal savings in full recall	not selected; exact arm retained
+MA151-C	overlay copy buffer reuse	copy-only cumulative heap difference under 2% on both full recall lanes; no consistent time gain	not selected
+MA151-D	durability and refusal	real loopback 15 mixed fixtures byte-identical; corrupted download published nothing and left original stub/sidecar intact	same strict gate
+MA151-E	codec holdout	real LZRC pack with two dictionary records recalled exactly and reverified	no change to LZRC path
