@@ -1,0 +1,6 @@
+hypothesis	disposition	evidence
+Existing J2 pages save bytes vs J2 inline	confirmed	Same recipe 1171456 to 45056 B incremental total; rotated unrelated to 176128 B
+J2 pages always beat sealed v1	rejected	Correlated held full totals 188416 vs 114688 B on listed files
+Small recipe dictionaries win universally	rejected	Actual unique-once ref model 76311 dictionary vs 72306 dense
+A longer dictionary can capture rotation	offline only	Rotated recipe 96441 B at 72 records; 361755 B at 16 records
+Combine v1 sealing and J2 page flags	not a supported arm	Reader requires J2 for pages; native sealing requires owned v1 journal

@@ -1,0 +1,18 @@
+=== RUN   TestLR104RecipeModelAndSingleUse
+=== RUN   TestLR104RecipeModelAndSingleUse/repeat-j2-inline
+LR104MODEL repeat 72 json 1147465 130644
+LR104MODEL repeat 72 dense 431064 8901
+LR104MODEL repeat 72 dict4 123336 13758
+LR104MODEL repeat 72 dict16 45492 15698
+LR104MODEL repeat 72 dict72 21540 8140
+LR104FOOT repeat j2-inline 382920254 1171500 1171456 0 0 0 1372160 0 0 0 10276730 13063732 9706399
+=== RUN   TestLR104RecipeModelAndSingleUse/unique-once-v1-inline-seal
+LR104FOOT unique-once v1-inline-seal 7175172 194879 192512 0 0 0 4096 0 176128 392564 22096726 25716917 23129634
+=== RUN   TestLR104RecipeModelAndSingleUse/unique-once-j2-pages
+LR104FOOT unique-once j2-pages 8221813 4965 4096 74916 147456 24 208896 147456 0 0 21716722 17421343 15470881
+--- PASS: TestLR104RecipeModelAndSingleUse (13.56s)
+    --- PASS: TestLR104RecipeModelAndSingleUse/repeat-j2-inline (2.96s)
+    --- PASS: TestLR104RecipeModelAndSingleUse/unique-once-v1-inline-seal (5.04s)
+    --- PASS: TestLR104RecipeModelAndSingleUse/unique-once-j2-pages (5.20s)
+PASS
+ok  	zeros3	14.660s

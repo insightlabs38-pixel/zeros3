@@ -1,0 +1,30 @@
+=== RUN   TestLR104PartPageStorage
+=== RUN   TestLR104PartPageStorage/repeat-v1-inline-seal
+LR104FOOT repeat v1-inline-seal 3113736 1162284 1163264 0 0 0 4096 0 57344 1358808 1748256 1990543 1827256
+=== RUN   TestLR104PartPageStorage/repeat-j2-inline
+LR104FOOT repeat j2-inline 3665278 1171508 1171456 0 0 0 1372160 0 0 0 2919103 2902878 4882344
+=== RUN   TestLR104PartPageStorage/repeat-j2-pages
+LR104FOOT repeat j2-pages 3065273 29802 32768 6204 12288 2 233472 12288 0 0 1094481 1024075 1002562
+=== RUN   TestLR104PartPageStorage/overlap-v1-inline-seal
+LR104FOOT overlap v1-inline-seal 3849045 1174535 1175552 0 0 0 4096 0 94208 1373100 1883255 2236243 1607624
+=== RUN   TestLR104PartPageStorage/overlap-j2-inline
+LR104FOOT overlap j2-inline 3460329 1183755 1183744 0 0 0 1388544 0 0 0 2342032 2642205 3238590
+=== RUN   TestLR104PartPageStorage/overlap-j2-pages
+LR104FOOT overlap j2-pages 4786434 29800 28672 75240 147456 24 233472 147456 0 0 1443908 1362896 2648468
+=== RUN   TestLR104PartPageStorage/distinct-v1-inline-seal
+LR104FOOT distinct v1-inline-seal 4051480 1169282 1167360 0 0 0 4096 0 610304 1366971 4053112 2426690 4781261
+=== RUN   TestLR104PartPageStorage/distinct-j2-inline
+LR104FOOT distinct j2-inline 3528882 1178495 1175552 0 0 0 1380352 0 0 0 2577527 2340008 3443027
+=== RUN   TestLR104PartPageStorage/distinct-j2-pages
+LR104FOOT distinct j2-pages 5145981 29799 28672 74916 147456 24 233472 147456 0 0 1507984 1653594 2268842
+--- PASS: TestLR104PartPageStorage (6.38s)
+    --- PASS: TestLR104PartPageStorage/repeat-v1-inline-seal (0.57s)
+    --- PASS: TestLR104PartPageStorage/repeat-j2-inline (0.53s)
+    --- PASS: TestLR104PartPageStorage/repeat-j2-pages (0.55s)
+    --- PASS: TestLR104PartPageStorage/overlap-v1-inline-seal (0.85s)
+    --- PASS: TestLR104PartPageStorage/overlap-j2-inline (0.65s)
+    --- PASS: TestLR104PartPageStorage/overlap-j2-pages (0.49s)
+    --- PASS: TestLR104PartPageStorage/distinct-v1-inline-seal (1.17s)
+    --- PASS: TestLR104PartPageStorage/distinct-j2-inline (0.82s)
+    --- PASS: TestLR104PartPageStorage/distinct-j2-pages (0.72s)
+PASS

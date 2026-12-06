@@ -1,0 +1,39 @@
+=== RUN   TestLR104FromFirstWrite
+=== RUN   TestLR104FromFirstWrite/repeat-v1-inline-seal
+LR104FULL repeat v1-inline-seal 3878650 1410617 1409024 0 0 0 4096 0 77824 1648523 1616098 4282189 2191305
+=== RUN   TestLR104FromFirstWrite/repeat-j2-inline
+LR104FULL repeat j2-inline 6479492 1419829 1421312 0 0 0 1662976 0 0 0 2498468 3380499 3518547
+=== RUN   TestLR104FromFirstWrite/repeat-j2-pages
+LR104FULL repeat j2-pages 5245021 29794 28672 0 0 0 40960 12288 0 0 739355 1228813 330178
+=== RUN   TestLR104FromFirstWrite/overlap-v1-inline-seal
+LR104FULL overlap v1-inline-seal 3732008 1397824 1396736 0 0 0 4096 0 110592 1633600 1973506 2716737 2050142
+=== RUN   TestLR104FromFirstWrite/overlap-j2-inline
+LR104FULL overlap j2-inline 7220962 1407039 1404928 0 0 0 1646592 0 0 0 2473040 2495363 2762607
+=== RUN   TestLR104FromFirstWrite/overlap-j2-pages
+LR104FULL overlap j2-pages 5666246 29798 28672 0 0 0 40960 147456 0 0 1567824 1327933 2223673
+=== RUN   TestLR104FromFirstWrite/distinct-v1-inline-seal
+LR104FULL distinct v1-inline-seal 3856596 1392303 1392640 0 0 0 4096 0 724992 1627159 3008919 3854142 2658870
+=== RUN   TestLR104FromFirstWrite/distinct-j2-inline
+LR104FULL distinct j2-inline 4324762 1401512 1400832 0 0 0 1642496 0 0 0 3246678 3153677 2676176
+=== RUN   TestLR104FromFirstWrite/distinct-j2-pages
+LR104FULL distinct j2-pages 4137475 29799 28672 0 0 0 40960 147456 0 0 1537133 1486717 2486825
+=== RUN   TestLR104FromFirstWrite/unique-once-v1-inline-seal
+LR104FULL unique-once v1-inline-seal 679485 232050 229376 0 0 0 4096 0 208896 466909 5537913 6230522 7729388
+=== RUN   TestLR104FromFirstWrite/unique-once-j2-inline
+LR104FULL unique-once j2-inline 812586 233586 233472 0 0 0 475136 0 0 0 2662776 2186157 2775646
+=== RUN   TestLR104FromFirstWrite/unique-once-j2-pages
+LR104FULL unique-once j2-pages 797873 4968 4096 0 0 0 16384 147456 0 0 1999476 2385367 2231986
+--- PASS: TestLR104FromFirstWrite (9.58s)
+    --- PASS: TestLR104FromFirstWrite/repeat-v1-inline-seal (0.66s)
+    --- PASS: TestLR104FromFirstWrite/repeat-j2-inline (0.90s)
+    --- PASS: TestLR104FromFirstWrite/repeat-j2-pages (0.56s)
+    --- PASS: TestLR104FromFirstWrite/overlap-v1-inline-seal (0.64s)
+    --- PASS: TestLR104FromFirstWrite/overlap-j2-inline (0.88s)
+    --- PASS: TestLR104FromFirstWrite/overlap-j2-pages (0.57s)
+    --- PASS: TestLR104FromFirstWrite/distinct-v1-inline-seal (0.99s)
+    --- PASS: TestLR104FromFirstWrite/distinct-j2-inline (0.97s)
+    --- PASS: TestLR104FromFirstWrite/distinct-j2-pages (0.80s)
+    --- PASS: TestLR104FromFirstWrite/unique-once-v1-inline-seal (0.85s)
+    --- PASS: TestLR104FromFirstWrite/unique-once-j2-inline (0.93s)
+    --- PASS: TestLR104FromFirstWrite/unique-once-j2-pages (0.81s)
+PASS

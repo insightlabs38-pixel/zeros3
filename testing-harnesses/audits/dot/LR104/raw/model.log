@@ -1,0 +1,53 @@
+=== RUN   TestLR104RecipeModelAndSingleUse
+=== RUN   TestLR104RecipeModelAndSingleUse/repeat-v1-inline-seal
+=== RUN   TestLR104RecipeModelAndSingleUse/repeat-j2-inline
+LR104MODEL repeat 72 json 1147465 130644
+LR104MODEL repeat 72 dense 431064 8901
+LR104MODEL repeat 72 dict4 123336 13758
+LR104MODEL repeat 72 dict16 45492 15698
+LR104MODEL repeat 72 dict72 21540 8140
+LR104FOOT repeat j2-inline 24839162 1171508 1171456 0 0 0 1372160 0 0 0 1625412 1652222 2252457
+=== RUN   TestLR104RecipeModelAndSingleUse/repeat-j2-pages
+=== RUN   TestLR104RecipeModelAndSingleUse/overlap-v1-inline-seal
+=== RUN   TestLR104RecipeModelAndSingleUse/overlap-j2-inline
+LR104MODEL overlap 72 json 1159711 143877
+LR104MODEL overlap 72 dense 435666 67794
+LR104MODEL overlap 72 dict4 141432 35958
+LR104MODEL overlap 72 dict16 62051 18716
+LR104MODEL overlap 72 dict72 25266 11059
+LR104FOOT overlap j2-inline 28849404 1183750 1183744 0 0 0 1388544 0 0 0 1907557 2858992 1822269
+=== RUN   TestLR104RecipeModelAndSingleUse/overlap-j2-pages
+=== RUN   TestLR104RecipeModelAndSingleUse/distinct-v1-inline-seal
+=== RUN   TestLR104RecipeModelAndSingleUse/distinct-j2-inline
+LR104MODEL distinct 72 json 1154455 487269
+LR104MODEL distinct 72 dense 433764 433801
+LR104MODEL distinct 72 dict4 456294 456331
+LR104MODEL distinct 72 dict16 361723 361755
+LR104MODEL distinct 72 dict72 96429 96441
+LR104FOOT distinct j2-inline 41858395 1178496 1175552 0 0 0 1380352 0 0 0 2534392 1995640 2991041
+=== RUN   TestLR104RecipeModelAndSingleUse/distinct-j2-pages
+=== RUN   TestLR104RecipeModelAndSingleUse/unique-once-v1-inline-seal
+LR104FOOT unique-once v1-inline-seal 549839 194880 192512 0 0 0 4096 0 176128 392567 2505043 2181460 3354765
+=== RUN   TestLR104RecipeModelAndSingleUse/unique-once-j2-inline
+LR104MODEL unique-once 12 json 192410 81171
+LR104MODEL unique-once 12 dense 72294 72306
+LR104MODEL unique-once 12 dict4 76049 76061
+LR104MODEL unique-once 12 dict16 76299 76311
+LR104MODEL unique-once 12 dict72 76299 76311
+LR104FOOT unique-once j2-inline 44347794 196416 196608 0 0 0 401408 0 0 0 5165100 2905262 4572416
+=== RUN   TestLR104RecipeModelAndSingleUse/unique-once-j2-pages
+LR104FOOT unique-once j2-pages 1157706 4966 4096 74916 147456 24 208896 147456 0 0 1836090 1882389 1344438
+--- PASS: TestLR104RecipeModelAndSingleUse (4.81s)
+    --- PASS: TestLR104RecipeModelAndSingleUse/repeat-v1-inline-seal (0.00s)
+    --- PASS: TestLR104RecipeModelAndSingleUse/repeat-j2-inline (0.56s)
+    --- PASS: TestLR104RecipeModelAndSingleUse/repeat-j2-pages (0.00s)
+    --- PASS: TestLR104RecipeModelAndSingleUse/overlap-v1-inline-seal (0.00s)
+    --- PASS: TestLR104RecipeModelAndSingleUse/overlap-j2-inline (0.52s)
+    --- PASS: TestLR104RecipeModelAndSingleUse/overlap-j2-pages (0.00s)
+    --- PASS: TestLR104RecipeModelAndSingleUse/distinct-v1-inline-seal (0.00s)
+    --- PASS: TestLR104RecipeModelAndSingleUse/distinct-j2-inline (1.13s)
+    --- PASS: TestLR104RecipeModelAndSingleUse/distinct-j2-pages (0.00s)
+    --- PASS: TestLR104RecipeModelAndSingleUse/unique-once-v1-inline-seal (0.69s)
+    --- PASS: TestLR104RecipeModelAndSingleUse/unique-once-j2-inline (1.05s)
+    --- PASS: TestLR104RecipeModelAndSingleUse/unique-once-j2-pages (0.85s)
+PASS
