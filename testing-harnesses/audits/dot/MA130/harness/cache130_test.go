@@ -76,7 +76,12 @@ func TestMA130Streaming(t *testing.T) {
 	page := int(remotePageBytes)
 	r, m := ma130Fixture(4 * page)
 	m.gate = &ma130Gate{reached: make(chan struct{}), goOn: make(chan struct{}), limit: page}
-	defer close(m.gate.goOn)
+	released := false
+	defer func() {
+		if !released {
+			close(m.gate.goOn)
+		}
+	}()
 	pages, owned := r.acquire("k", 0, 3)
 	finished := make(chan struct{})
 	go func() { r.fill("k", int64(len(m.data)), pages, owned, 0); close(finished) }()
@@ -98,6 +103,18 @@ func TestMA130Streaming(t *testing.T) {
 		t.Fatal("tail completed too early")
 	default:
 	}
+	close(m.gate.goOn)
+	released = true
+	select {
+	case <-finished:
+	case <-time.After(3 * time.Second):
+		t.Fatal("tail did not finish")
+	}
+	for i, pg := range pages {
+		if pg.err != nil || !bytes.Equal(pg.data, m.data[i*page:(i+1)*page]) {
+			t.Fatal("tail page", i, pg.err)
+		}
+	}
 }
 func TestMA130CacheRetry(t *testing.T) {
 	page := int(remotePageBytes)
@@ -115,6 +132,9 @@ func TestMA130CacheRetry(t *testing.T) {
 	}
 }
 func BenchmarkMA130Cache(b *testing.B) {
+	adapt := remoteAdaptive
+	remoteAdaptive = false
+	b.Cleanup(func() { remoteAdaptive = adapt })
 	for _, tc := range []struct {
 		pages int
 		mode  string

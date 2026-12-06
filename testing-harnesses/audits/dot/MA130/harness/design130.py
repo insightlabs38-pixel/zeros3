@@ -8,6 +8,7 @@ if "view" in mode or "inline" in mode:
  v='''\t\trun := pages[owned[lo]-first : owned[hi-1]-first+1]
 \t\twg.Add(1)
 \t\tgo func() {
+\t\t\tdefer wg.Done()
 \t\t\tdst := make([][]byte, len(run))
 '''
  if "inline" in mode:
