@@ -1,0 +1,47 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -21582,7 +21582,13 @@
+ 	if snap.gen != nil {
+ 		baseStrs = snap.gen.strs
+ 	}
+-	dict := newNSDict(baseStrs)
++	var dict *nsDict
++	writeDict := func() *nsDict {
++		if dict == nil {
++			dict = newNSDict(baseStrs)
++		}
++		return dict
++	}
+ 	meta := snap.bind
+ 	meta.Published, meta.StoreID = snap.publish, s.format.StoreID
+ 	meta.Buckets, meta.Uploads = snap.buckets, snap.uploads
+@@ -21608,7 +21614,7 @@
+ 		}
+ 		payload := view.payload
+ 		if view.from >= 0 {
+-			row = dict.appendObject(row[:0], view.val)
++			row = writeDict().appendObject(row[:0], view.val)
+ 			payload = row
+ 		}
+ 		nul := bytes.IndexByte(view.key, 0)
+@@ -21661,7 +21667,7 @@
+ 		}
+ 		payload := hview.payload
+ 		if hview.from >= 0 {
+-			if row, err = dict.appendHistory(row[:0], hview.val); err != nil {
++			if row, err = writeDict().appendHistory(row[:0], hview.val); err != nil {
+ 				return fail(err)
+ 			}
+ 			payload = row
+@@ -21676,7 +21682,10 @@
+ 	if err := hw.flush(); err != nil {
+ 		return fail(err)
+ 	}
+-	meta.Obj, meta.Hist, meta.Strings = ow.dir, hw.dir, dict.strs
++	meta.Obj, meta.Hist, meta.Strings = ow.dir, hw.dir, baseStrs
++	if dict != nil {
++		meta.Strings = dict.strs
++	}
+ 
+ 	var mb bytes.Buffer
+ 	if err := gob.NewEncoder(&mb).Encode(meta); err != nil {

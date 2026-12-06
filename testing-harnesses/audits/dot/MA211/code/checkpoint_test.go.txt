@@ -1,0 +1,72 @@
+package main
+
+import (
+ "bytes"
+ "crypto/sha256"
+ "fmt"
+ "os"
+ "path/filepath"
+ "runtime"
+ "strconv"
+ "testing"
+ "time"
+)
+func TestMA211Checkpoint(t *testing.T) {
+ root:=os.Getenv("MA211_STORE")
+ if root=="" { t.Skip("need ext4 fixture") }
+ n,_:=strconv.Atoi(os.Getenv("MA211_SIZE"))
+ ops,_:=strconv.Atoi(os.Getenv("MA211_OPS"))
+ unique:=os.Getenv("MA211_UNIQUE")=="1"
+ if n<256 { t.Fatal("need size") }
+ s,e:=OpenStore(root)
+ if e!=nil{t.Fatal(e)}
+ if os.Getenv("MA211_PREP")=="1" {
+  if e=s.CreateBucket("bench");e!=nil{t.Fatal(e)}
+  for j:=range n {
+   typ:="application/octet-stream"
+   if unique{typ=fmt.Sprintf("application/test; f=%08d",j)}
+   if _,e=s.PutObject("bench",lr136Key(j),lr136Body(j,0),typ,nil);e!=nil{t.Fatal(e)}
+  }
+  if e=s.nsConsolidate(true);e!=nil{t.Fatal(e)}
+  for j:=range ops {
+   k:=(j*3571+13)%n
+   if _,e=s.PutObject("bench",lr136Key(k),lr136Body(k,j+1),"text/plain",nil);e!=nil{t.Fatal(e)}
+  }
+  if e=s.Close();e!=nil{t.Fatal(e)}
+  return
+ }
+ reps,_:=strconv.Atoi(os.Getenv("MA211_REPS"))
+ if reps<1{reps=1}
+ if ops>0&&reps!=1{t.Fatal("update fixture must be a fresh clone")}
+ for rep:=range reps{
+  beforeSeq:=s.journal.nextSeq
+  runtime.GC()
+  var a,b runtime.MemStats
+  runtime.ReadMemStats(&a)
+  now:=time.Now()
+  e=s.nsConsolidate(true)
+  dt:=time.Since(now)
+  runtime.ReadMemStats(&b)
+  if e!=nil {t.Fatal(e)}
+  g:=s.ns.gen
+  if g==nil||g.meta.Sequence!=beforeSeq-1{t.Fatal("published wrong sequence")}
+  body,e:=os.ReadFile(filepath.Join(root,"journal",nsGenName))
+  if e!=nil{t.Fatal(e)}
+  fmt.Printf("MA211 mode=%s unique=%v size=%d ops=%d rep=%d ns=%d heap=%d alloc=%d dict=%d objpages=%d histpages=%d file=%d sha=%x\n",os.Getenv("MA211_MODE"),unique,n,ops,rep,dt.Nanoseconds(),b.TotalAlloc-a.TotalAlloc,b.Mallocs-a.Mallocs,len(g.meta.Strings),len(g.meta.Obj.Off),len(g.meta.Hist.Off),len(body),sha256.Sum256(body))
+  r,e:=OpenStoreShared(root)
+  if e!=nil{t.Fatal(e)}
+  oracle:=make(map[int]int,ops)
+  for j:=range ops {oracle[(j*3571+13)%n]=j+1}
+  verify:=func(k,rev int) {
+   _,got,e:=r.GetObject("bench",lr136Key(k))
+   if e!=nil||!bytes.Equal(got,lr136Body(k,rev)){t.Fatalf("key %d rev %d: %v",k,rev,e)}
+  }
+  for j:=range 71 {
+   k:=(j*179+13)%n
+   verify(k,oracle[k])
+  }
+  for k,r:=range oracle {verify(k,r)}
+  if e=r.Close();e!=nil{t.Fatal(e)}
+ }
+ if e=s.Close();e!=nil{t.Fatal(e)}
+}

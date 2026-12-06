@@ -11,7 +11,7 @@
   21 pp., SHA-256 e634c69a2dea6c8fb541e00807cf871201985f2e73b98080d485cc22af8cceab.
   §§2–4 count ordering and I/O separately. Packing doesn't authorize
   moving or eliminating any native ordering point.
-- [Zhu et al., Partial Compaction in RocksDB, EDBT 2025](https://cs-people.bu.edu/zczhu/files/edbt25-zhu.pdf),
+- [Wei et al., Partial Compaction in RocksDB, EDBT 2025](https://cs-people.bu.edu/zczhu/files/edbt25-zhu.pdf),
   13 pp., SHA-256 38675b901556f573b47ec4b6fe0cf9077c0ceee766328c4c9441499ac7b3242d.
   Picking granularity changes rewrite cost. Compare contiguous versus
   scattered lifetime overlap before recommending a packed reclaim policy.

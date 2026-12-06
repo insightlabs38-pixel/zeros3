@@ -1,0 +1,11 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -21574,7 +21574,7 @@
+ 		os.Remove(name)
+ 		return nil, "", err
+ 	}
+-	out := &nsFileOut{bw: bufio.NewWriterSize(f, journalReadBuffer), h: sha256.New()}
++	out := &nsFileOut{bw: bufio.NewWriterSize(f, 256<<10), h: sha256.New()}
+ 	if _, err := io.WriteString(out, nsGenMagic); err != nil {
+ 		return fail(err)
+ 	}
