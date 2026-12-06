@@ -1,0 +1,42 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"testing"
+	"time"
+)
+
+func TestMA205NativeGraph(t *testing.T) {
+	l := df24Lab(t)
+	p := OptimizePolicy{}
+	want := df24Sig(df24Graph(t, l.s, df24NoCache(p)))
+	for run := 0; run < 8; run++ {
+		if err := os.RemoveAll(filepath.Join(l.dir, rgPlanCacheDir)); err != nil {
+			t.Fatal(err)
+		}
+		for _, lane := range []string{"cold", "warm"} {
+			runtime.GC()
+			var b, a runtime.MemStats
+			runtime.ReadMemStats(&b)
+			start := time.Now()
+			g := df24Graph(t, l.s, p)
+			wall := time.Since(start)
+			runtime.ReadMemStats(&a)
+			got := df24Sig(g)
+			st := g.pc.st
+			if got != want {
+				t.Fatalf("cache window changes exact options: %x vs %x", got, want)
+			}
+			if lane == "cold" && (st.OptionMisses == 0 || st.OptionHits != 0) {
+				t.Fatal("not cold", st)
+			}
+			if lane == "warm" && (st.OptionHits == 0 || st.OptionMisses != 0) {
+				t.Fatal("not warm", st)
+			}
+			fmt.Printf("MA205N mode=%s lane=%s rep=%d ns=%d bytes=%d mallocs=%d hits=%d misses=%d sig=%x\n", os.Getenv("MA205_VARIANT"), lane, run, wall.Nanoseconds(), a.TotalAlloc-b.TotalAlloc, a.Mallocs-b.Mallocs, st.OptionHits, st.OptionMisses, got)
+		}
+	}
+}
