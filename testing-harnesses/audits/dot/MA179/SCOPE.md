@@ -1,0 +1,2 @@
+# MA179: bounded, adaptive native page write overlap
+Qualify an independent candidate over MA178. The earliest new writes stay serial and only consistently slow file operations trigger four-job batches. Limit global additional concurrency, preserve file and directory fsyncs, return the earliest emission error, and keep publication last. Compare exact old and new bytes, tiny/no/minor-change controls and cold/concurrent workloads. Keep a preview if resource or external durability evidence is limited.
