@@ -1,0 +1,42 @@
+=== RUN   TestMA123Geometry
+WINDOW123	retained	330	2	784090	12	4704540	0
+--- PASS: TestMA123Geometry (0.32s)
+=== RUN   TestMA123Parallel
+=== RUN   TestMA123Parallel/same/2
+WINDOW123	same	2	1	131072	1	1
+=== RUN   TestMA123Parallel/covered/2
+WINDOW123	covered	2	2	266136	0	0
+=== RUN   TestMA123Parallel/different-file/2
+WINDOW123	different-file	2	2	262144	0	0
+=== RUN   TestMA123Parallel/distinct/2
+WINDOW123	distinct	2	2	262144	0	0
+=== RUN   TestMA123Parallel/same/8
+WINDOW123	same	8	1	131072	7	7
+=== RUN   TestMA123Parallel/covered/8
+WINDOW123	covered	8	2	266136	6	6
+=== RUN   TestMA123Parallel/different-file/8
+WINDOW123	different-file	8	2	262144	6	6
+=== RUN   TestMA123Parallel/distinct/8
+WINDOW123	distinct	8	8	1048576	0	0
+=== RUN   TestMA123Parallel/same/32
+WINDOW123	same	32	1	131072	31	31
+=== RUN   TestMA123Parallel/covered/32
+WINDOW123	covered	32	2	266136	30	30
+=== RUN   TestMA123Parallel/different-file/32
+WINDOW123	different-file	32	2	262144	30	30
+=== RUN   TestMA123Parallel/distinct/32
+WINDOW123	distinct	32	32	4194304	0	0
+--- PASS: TestMA123Parallel (3.21s)
+=== RUN   TestMA123FollowerEOF
+--- PASS: TestMA123FollowerEOF (0.02s)
+=== RUN   TestMA123Packed
+WINDOW123	pack-false	126	10	1292178	242
+WINDOW123	pack-true	126	23	3010372	229
+--- PASS: TestMA123Packed (0.91s)
+=== RUN   TestMA123CrossGeometry
+WINDOW123	compat-leader	2	1	180512	1
+--- PASS: TestMA123CrossGeometry (0.04s)
+=== RUN   TestMA123RetentionReuse
+WINDOW123	wide-repeat	12	3	913280	9	913280
+--- PASS: TestMA123RetentionReuse (0.07s)
+PASS

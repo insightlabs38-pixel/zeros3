@@ -1,0 +1,140 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -9736,9 +9736,10 @@
+ // packWindows caches the raw aligned pack windows around one sparse request's record misses (opt-in);
+ // records served from them are still header-checked, decoded and hashed.
+ type packWindows struct {
+-	mu   sync.Mutex
+-	tr   *packTrace
+-	wins []packWin
++	mu       sync.Mutex
++	tr       *packTrace
++	wins     []packWin
++	resident int
+ 	// Reads and Bytes count window reads and the bytes they fetched; Hits counts records served without one.
+ 	Reads, Bytes, Hits int64
+ }
+@@ -9754,19 +9755,9 @@
+ 	packWindowsMax  = 8         // windows one request keeps (1 MiB)
+ )
+ 
+-// get returns n bytes of the pack file at path from off.
+-func (w *packWindows) get(path string, off, n int64) ([]byte, error) {
+-	w.mu.Lock()
+-	for _, x := range w.wins {
+-		if x.path == path && off >= x.off && off+n <= x.off+int64(len(x.data)) {
+-			w.Hits++
+-			w.mu.Unlock()
+-			return x.data[off-x.off : off-x.off+n], nil
+-		}
+-	}
+-	w.mu.Unlock()
+-	start := off &^ (packWindowBytes - 1)
+-	end := max(start+packWindowBytes, off+n)
++// take reads a complete request out of its fetched window, retaining the
++// original short-read behavior at EOF.
++func packWindowLoad(path string, start, end, need int64) ([]byte, error) {
+ 	f, err := openPack(path)
+ 	if err != nil {
+ 		return nil, err
+@@ -9774,26 +9765,91 @@
+ 	defer f.Close()
+ 	buf := make([]byte, end-start)
+ 	k, err := f.ReadAt(buf, start)
+-	if int64(k) < off+n-start {
++	if int64(k) < need-start {
+ 		if err == nil || err == io.EOF {
+ 			err = io.ErrUnexpectedEOF
+ 		}
+ 		return nil, err
+ 	}
+-	buf = buf[:k]
++	return buf[:k], nil
++}
++
++func (w *packWindows) windowHit(path string, off, end int64) []byte {
++	for _, x := range w.wins {
++		if x.path == path && off >= x.off && end <= x.off+int64(len(x.data)) {
++			w.Hits++
++			return x.data[off-x.off : end-x.off]
++		}
++	}
++	return nil
++}
++
++func (w *packWindows) fetched(buf []byte) {
++	// Called with the windows mutex held.
++	w.Reads++
++	w.Bytes += int64(len(buf))
+ 	if w.tr != nil {
+ 		w.tr.WinReads.Add(1)
+-		w.tr.WinBytes.Add(int64(k))
++		w.tr.WinBytes.Add(int64(len(buf)))
+ 	}
++}
++
++// remember caps retained backing capacity and clears every discarded pointer.
++// A caller may still own a matched slice; the buffer is never pooled.
++func (w *packWindows) remember(x packWin) {
++	const maxBytes = packWindowBytes * packWindowsMax
++	if cap(x.data) > maxBytes {
++		return
++	}
++	end := x.off + int64(len(x.data))
++	for _, a := range w.wins {
++		if x.path == a.path && x.off >= a.off && end <= a.off+int64(len(a.data)) {
++			return
++		}
++	}
++	prev := w.wins
++	keep := prev[:0]
++	for _, a := range prev {
++		if x.path == a.path && a.off >= x.off && a.off+int64(len(a.data)) <= end {
++			w.resident -= cap(a.data)
++		} else {
++			keep = append(keep, a)
++		}
++	}
++	clear(prev[len(keep):])
++	trim := 0
++	for trim < len(keep) && (len(keep)-trim >= packWindowsMax || w.resident+cap(x.data) > maxBytes) {
++		w.resident -= cap(keep[trim].data)
++		trim++
++	}
++	left := copy(keep, keep[trim:])
++	clear(keep[left:])
++	w.wins = append(keep[:left], x)
++	w.resident += cap(x.data)
++}
++
++// get returns n bytes of the pack file at path from off.
++func (w *packWindows) get(path string, off, n int64) ([]byte, error) {
++	need := off + n
+ 	w.mu.Lock()
+-	w.Reads++
+-	w.Bytes += int64(k)
+-	if len(w.wins) >= packWindowsMax {
+-		w.wins = w.wins[1:]
++	if b := w.windowHit(path, off, need); b != nil {
++		w.mu.Unlock()
++		return b, nil
+ 	}
+-	w.wins = append(w.wins, packWin{path, start, buf})
++	start := off &^ (packWindowBytes - 1)
++	end := max(start+packWindowBytes, need)
+ 	w.mu.Unlock()
+-	return buf[off-start : off-start+n], nil
++	buf, err := packWindowLoad(path, start, end, need)
++	if err == nil {
++		w.mu.Lock()
++		w.fetched(buf)
++		w.remember(packWin{path, start, buf})
++		w.mu.Unlock()
++	}
++	if err != nil {
++		return nil, err
++	}
++	return buf[off-start : need-start], nil
+ }
+ 
+ // readAt reads n bytes at off of the pack file at path, through w when it is set.

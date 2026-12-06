@@ -1,0 +1,226 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -9736,9 +9736,12 @@
+ // packWindows caches the raw aligned pack windows around one sparse request's record misses (opt-in);
+ // records served from them are still header-checked, decoded and hashed.
+ type packWindows struct {
+-	mu   sync.Mutex
+-	tr   *packTrace
+-	wins []packWin
++	mu       sync.Mutex
++	tr       *packTrace
++	wins     []packWin
++	pending  packWinPending
++	more     []packWinPending
++	resident int
+ 	// Reads and Bytes count window reads and the bytes they fetched; Hits counts records served without one.
+ 	Reads, Bytes, Hits int64
+ }
+@@ -9754,19 +9757,9 @@
+ 	packWindowsMax  = 8         // windows one request keeps (1 MiB)
+ )
+ 
+-// get returns n bytes of the pack file at path from off.
+-func (w *packWindows) get(path string, off, n int64) ([]byte, error) {
+-	w.mu.Lock()
+-	for _, x := range w.wins {
+-		if x.path == path && off >= x.off && off+n <= x.off+int64(len(x.data)) {
+-			w.Hits++
+-			w.mu.Unlock()
+-			return x.data[off-x.off : off-x.off+n], nil
+-		}
+-	}
+-	w.mu.Unlock()
+-	start := off &^ (packWindowBytes - 1)
+-	end := max(start+packWindowBytes, off+n)
++// packWindowLoad reads a complete request out of its fetched window, retaining the
++// original short-read behavior at EOF.
++func packWindowLoad(path string, start, end, need int64) ([]byte, error) {
+ 	f, err := openPack(path)
+ 	if err != nil {
+ 		return nil, err
+@@ -9774,26 +9767,175 @@
+ 	defer f.Close()
+ 	buf := make([]byte, end-start)
+ 	k, err := f.ReadAt(buf, start)
+-	if int64(k) < off+n-start {
++	if int64(k) < need-start {
+ 		if err == nil || err == io.EOF {
+ 			err = io.ErrUnexpectedEOF
+ 		}
+ 		return nil, err
+ 	}
+-	buf = buf[:k]
++	return buf[:k], nil
++}
++
++func (w *packWindows) windowHit(path string, off, end int64) []byte {
++	for _, x := range w.wins {
++		if x.path == path && off >= x.off && end <= x.off+int64(len(x.data)) {
++			w.Hits++
++			return x.data[off-x.off : end-x.off]
++		}
++	}
++	return nil
++}
++
++func (w *packWindows) fetched(buf []byte) {
++	// Called with the windows mutex held.
++	w.Reads++
++	w.Bytes += int64(len(buf))
+ 	if w.tr != nil {
+ 		w.tr.WinReads.Add(1)
+-		w.tr.WinBytes.Add(int64(k))
++		w.tr.WinBytes.Add(int64(len(buf)))
++	}
++}
++
++// remember caps retained backing capacity and clears every discarded pointer.
++// A caller may still own a matched slice; the buffer is never pooled.
++func (w *packWindows) remember(x packWin) {
++	const maxBytes = packWindowBytes * packWindowsMax
++	if cap(x.data) > maxBytes {
++		return
++	}
++	end := x.off + int64(len(x.data))
++	for _, a := range w.wins {
++		if x.path == a.path && x.off >= a.off && end <= a.off+int64(len(a.data)) {
++			return
++		}
++	}
++	prev := w.wins
++	keep := prev[:0]
++	for _, a := range prev {
++		if x.path == a.path && a.off >= x.off && a.off+int64(len(a.data)) <= end {
++			w.resident -= cap(a.data)
++		} else {
++			keep = append(keep, a)
++		}
++	}
++	clear(prev[len(keep):])
++	trim := 0
++	for trim < len(keep) && (len(keep)-trim >= packWindowsMax || w.resident+cap(x.data) > maxBytes) {
++		w.resident -= cap(keep[trim].data)
++		trim++
+ 	}
++	left := copy(keep, keep[trim:])
++	clear(keep[left:])
++	w.wins = append(keep[:left], x)
++	w.resident += cap(x.data)
++}
++
++type packWinFlight struct {
++	start int64
++	done  chan struct{}
++	data  []byte
++}
++
++// A solitary read reserves only the inline geometry. Create a channel and
++// result carrier only when a second reader actually joins.
++type packWinPending struct {
++	path       string
++	start, end int64
++	active     bool
++	wait       *packWinFlight
++}
++
++func (p *packWinPending) join(path string, off, need, width int64) *packWinFlight {
++	if !p.active || p.path != path || p.start > off || p.end < need || p.end-p.start > 2*width {
++		return nil
++	}
++	if p.wait == nil {
++		p.wait = &packWinFlight{start: p.start, done: make(chan struct{})}
++	}
++	return p.wait
++}
++
++func (w *packWindows) awaitWindow(path string, off, need, start, end int64) (*packWinFlight, int) {
++	if f := w.pending.join(path, off, need, end-start); f != nil {
++		return f, 0
++	}
++	free := -1
++	for i := range w.more {
++		p := &w.more[i]
++		if f := p.join(path, off, need, end-start); f != nil {
++			return f, 0
++		}
++		if !p.active && free < 0 {
++			free = i
++		}
++	}
++	p := packWinPending{path: path, start: start, end: end, active: true}
++	if !w.pending.active {
++		w.pending = p
++		return nil, 1
++	}
++	if free >= 0 {
++		w.more[free] = p
++		return nil, free + 2
++	}
++	if len(w.more)+1 >= packWindowsMax {
++		return nil, 0
++	}
++	w.more = append(w.more, p)
++	return nil, len(w.more) + 1
++}
++
++func (w *packWindows) windowDone(slot int, buf []byte) {
++	if slot == 0 {
++		return
++	}
++	p := &w.pending
++	if slot > 1 {
++		p = &w.more[slot-2]
++	}
++	f := p.wait
++	*p = packWinPending{}
++	if f != nil {
++		f.data = buf
++		close(f.done)
++	}
++}
++
++// get returns n bytes of the pack file at path from off.
++func (w *packWindows) get(path string, off, n int64) ([]byte, error) {
++	need := off + n
+ 	w.mu.Lock()
+-	w.Reads++
+-	w.Bytes += int64(k)
+-	if len(w.wins) >= packWindowsMax {
+-		w.wins = w.wins[1:]
++	if b := w.windowHit(path, off, need); b != nil {
++		w.mu.Unlock()
++		return b, nil
++	}
++	start := off &^ (packWindowBytes - 1)
++	end := max(start+packWindowBytes, need)
++	wait, own := w.awaitWindow(path, off, need, start, end)
++	w.mu.Unlock()
++	if wait != nil {
++		<-wait.done
++		if b := wait.data; b != nil && need-wait.start <= int64(len(b)) {
++			w.mu.Lock()
++			w.Hits++
++			w.mu.Unlock()
++			return b[off-wait.start : need-wait.start], nil
++		}
++		// A partial or unsuccessful owner may not speak for our range.
++		// Retry independently with exactly the historic read geometry.
++	}
++	buf, err := packWindowLoad(path, start, end, need)
++	w.mu.Lock()
++	if err == nil {
++		w.fetched(buf)
++		w.remember(packWin{path, start, buf})
+ 	}
+-	w.wins = append(w.wins, packWin{path, start, buf})
++	w.windowDone(own, buf)
+ 	w.mu.Unlock()
+-	return buf[off-start : off-start+n], nil
++	if err != nil {
++		return nil, err
++	}
++	return buf[off-start : need-start], nil
+ }
+ 
+ // readAt reads n bytes at off of the pack file at path, through w when it is set.

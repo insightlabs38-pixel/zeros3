@@ -1,0 +1,12 @@
+mode	pack	cells	median_reads	median_bytes	median_hits
+base	pack-false	5	15	1907200	237
+base	pack-true	5	32	4190020	220
+lazy	pack-false	3	9	1155233	243
+lazy	pack-true	3	24	3141444	228
+mode	bench	cells	median_ns	median_B	median_allocs
+base	BenchmarkMA123ColdWindows-4	5	44694.0	131384.0	7.0
+base	BenchmarkMA123Windows/warm-1-4	5	9.894	0.0	0.0
+base	BenchmarkMA123Windows/warm-16-4	5	34.58	0.0	0.0
+lazy	BenchmarkMA123ColdWindows-4	3	33085.0	131465.0	7.0
+lazy	BenchmarkMA123Windows/warm-1-4	3	6.74	0.0	0.0
+lazy	BenchmarkMA123Windows/warm-16-4	3	30.99	0.0	0.0

@@ -1,0 +1,17 @@
+mode	pack	cells	median_reads	median_bytes	median_hits
+base	pack-false	4	24.0	2988939.5	228.0
+base	pack-true	4	32.0	4190020.0	220.0
+cover_retain	pack-false	2	10.0	1292178.0	242.0
+cover_retain	pack-true	2	27.5	3600196.0	224.5
+cover_retain_ratio	pack-false	4	10.0	1292178.0	242.0
+cover_retain_ratio	pack-true	4	27.0	3553601.0	225.0
+mode	bench	cells	median_ns	median_B	median_allocs
+base	BenchmarkMA123ColdWindows-4	4	32339.0	131385.5	7.0
+base	BenchmarkMA123Windows/warm-1-4	4	8.850999999999999	0.0	0.0
+base	BenchmarkMA123Windows/warm-16-4	4	31.74	0.0	0.0
+cover_retain	BenchmarkMA123ColdWindows-4	2	49814.5	131600.5	10.0
+cover_retain	BenchmarkMA123Windows/warm-1-4	2	7.4585	0.0	0.0
+cover_retain	BenchmarkMA123Windows/warm-16-4	2	28.8	0.0	0.0
+cover_retain_ratio	BenchmarkMA123ColdWindows-4	4	42519.5	131600.0	10.0
+cover_retain_ratio	BenchmarkMA123Windows/warm-1-4	4	6.5895	0.0	0.0
+cover_retain_ratio	BenchmarkMA123Windows/warm-16-4	4	27.395	0.0	0.0
