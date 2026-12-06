@@ -1,0 +1,62 @@
+package proof
+
+import (
+	"bytes"
+	"errors"
+	"fmt"
+	"io"
+	"testing"
+)
+
+type finiteReader struct {
+	remain []byte
+	k      int
+	end    error
+}
+
+func (r *finiteReader) Read(p []byte) (int, error) {
+	if len(r.remain) == 0 {
+		return 0, r.end
+	}
+	n := copy(p[:min(len(p), r.k)], r.remain)
+	r.remain = r.remain[n:]
+	if len(r.remain) == 0 {
+		return n, r.end
+	}
+	return n, nil
+}
+func TestChunkReadErrorParity(t *testing.T) {
+	sum := [32]byte{0, 1, 2, 123, 255}
+	transport := errors.New("confirmation reader ended")
+	accepted := new([528]byte)
+	for i := range accepted {
+		accepted[i] = byte(i * 23)
+	}
+	count := 0
+	for _, end := range []error{io.EOF, io.ErrUnexpectedEOF, transport, fmt.Errorf("nested read: %w", io.EOF)} {
+		for _, stride := range []int{1, 7, 16, 64, 129} {
+			for _, want := range []int{0, 1, 2, 7, 15, 31, 64, 127, 256, 321, 511, 528} {
+				for _, have := range []int{0, max(0, want-1), want, min(want+1, len(accepted))} {
+					a, b := make([]byte, want), make([]byte, want)
+					x := bundleReadFull(&finiteReader{accepted[:have], stride, end}, a, fmt.Sprintf("chunk %x payload", sum))
+					y := bundleReadChunkPayload(&finiteReader{accepted[:have], stride, end}, b, sum)
+					if fmt.Sprint(x) != fmt.Sprint(y) || (x == end) != (y == end) || !bytes.Equal(a, b) {
+						t.Fatalf("have=%d want=%d stride=%d %v / %v", have, want, stride, x, y)
+					}
+					count++
+				}
+			}
+		}
+	}
+	t.Logf("%d exact result bytes and unchanged error category/message pairs", count)
+}
+func TestScratchCapacity(t *testing.T) {
+	var b []byte
+	for _, n := range []int{0, 1, 4095, 4096, 1, 4097, 8191, 8192, 8193, 65536, 4096, 196608, 262144, 19} {
+		old := cap(b)
+		b = bundleChunkScratch(b, n)
+		if len(b) != n || cap(b) < old || cap(b) > cdcMaxChunkSize {
+			t.Fatalf("length %d cap %d for %d", len(b), cap(b), n)
+		}
+	}
+}

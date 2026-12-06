@@ -1,0 +1,79 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"testing"
+	"time"
+)
+
+func TestMA219NativeImport(t *testing.T) {
+	body, e := os.ReadFile(os.Getenv("MA219_INPUT"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	for _, spec := range []struct {
+		name string
+		n, w int
+	}{
+		{"tiny", 3, 129}, {"catalog", 96, 4096}, {"wide", 18, 262144},
+	} {
+		v1, v2 := map[string][]byte{}, map[string][]byte{}
+		for i := range spec.n {
+			key := fmt.Sprintf("item-%05d", i)
+			lo := i * 90257 % (len(body) - spec.w)
+			a := bytes.Clone(body[lo : lo+spec.w])
+			v1[key] = a
+			if i%5 == 1 {
+				x := bytes.Clone(a)
+				copy(x[len(x)/2:], []byte("a reproducible native revision"))
+				v2[key] = x
+			} else {
+				v2[key] = a
+			}
+		}
+		src, snaps := deltaChain(t, v1, v2)
+		before := mustBundle(t, src, snaps[0])
+		fullPath := mustBundle(t, src, snaps[1])
+		changes := filepath.Join(t.TempDir(), "changes.zs3d")
+		if _, e := exportDeltaFileMode(src, snaps[0], snaps[1], changes, true, true); e != nil {
+			t.Fatal(e)
+		}
+		srcFrame, e := os.ReadFile(filepath.Join(src, "snapshots", snaps[1]+".snap"))
+		if e != nil {
+			t.Fatal(e)
+		}
+		for _, fmtPath := range []struct{ name, path string }{{"full", fullPath}, {"changes", changes}} {
+			for rep := range 5 {
+				for arm := range 3 {
+					mode := (rep + arm) % 3
+					ma219LazyDiag, ma219LazyScratch, ma219ReadBuffer = mode != 0, mode == 1, 1<<20
+					ma219PlanScratch = mode == 2
+					dst := t.TempDir()
+					if fmtPath.name == "changes" {
+						bundleImportT(t, dst, before)
+					}
+					var a, b runtime.MemStats
+					runtime.ReadMemStats(&a)
+					t0 := time.Now()
+					res, e := importBundleFile(dst, fmtPath.path)
+					dt := time.Since(t0)
+					runtime.ReadMemStats(&b)
+					if e != nil || res.SnapshotID != snaps[1] {
+						t.Fatalf("%+v, %v", res, e)
+					}
+					got, e := os.ReadFile(filepath.Join(dst, "snapshots", snaps[1]+".snap"))
+					if e != nil || !bytes.Equal(got, srcFrame) {
+						t.Fatal("descriptor did not survive")
+					}
+					bundleRestoreCheck(t, dst, snaps[1], v2)
+					fmt.Printf("MA219I lane=%s fmt=%s rep=%d policy=%d objects=%d nbytes=%d ns=%d heap=%d alloc=%d descriptor=%x\n", spec.name, fmtPath.name, rep, mode, spec.n, res.PayloadBytesRead, dt.Nanoseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs, sha256.Sum256(got))
+				}
+			}
+		}
+	}
+}

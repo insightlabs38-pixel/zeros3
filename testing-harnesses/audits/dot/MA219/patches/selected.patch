@@ -1,0 +1,96 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -62776,6 +62776,17 @@
+ 	return n, err
+ }
+ 
++// bundleReadChunkPayload formats the record identity only after failed reads.
++func bundleReadChunkPayload(r io.Reader, p []byte, sum [32]byte) error {
++	if _, err := io.ReadFull(r, p); err != nil {
++		if err == io.EOF || err == io.ErrUnexpectedEOF {
++			return bundleErr("truncated chunk %x payload", sum)
++		}
++		return err
++	}
++	return nil
++}
++
+ func bundleReadFull(r io.Reader, p []byte, what string) error {
+ 	if _, err := io.ReadFull(r, p); err != nil {
+ 		if err == io.EOF || err == io.ErrUnexpectedEOF {
+@@ -62939,8 +62950,10 @@
+ 		return BundleStats{}, err
+ 	}
+ 	var uniqueBytes int64
++	var maxLogical uint32
+ 	for _, c := range plan {
+ 		uniqueBytes += int64(c.length)
++		maxLogical = max(maxLogical, c.length)
+ 	}
+ 	if uint64(len(plan)) != hdr.chunks {
+ 		return BundleStats{}, bundleErr("header declares %d unique chunks but the manifests require %d", hdr.chunks, len(plan))
+@@ -62951,8 +62964,7 @@
+ 	st.UniqueChunks, st.UniqueLogicalBytes = int64(len(plan)), uniqueBytes
+ 
+ 	crec := make([]byte, bundleChunkHdr)
+-	payload := make([]byte, cdcMaxChunkSize)
+-	decoded := make([]byte, cdcMaxChunkSize)
++	var payload, decoded []byte
+ 	for i, want := range plan {
+ 		if err := bundleReadFull(hr, crec, "chunk record"); err != nil {
+ 			return BundleStats{}, err
+@@ -62976,7 +62988,15 @@
+ 		if err := checkPackLengths(codec, stored, logical); err != nil {
+ 			return BundleStats{}, bundleErr("chunk %x: %v", sum, err)
+ 		}
+-		if err := bundleReadFull(hr, payload[:stored], fmt.Sprintf("chunk %x payload", sum)); err != nil {
++		// The checked manifest plan bounds every stored payload by its logical
++		// length. Allocate each buffer only at first use, without growth copies.
++		if payload == nil {
++			payload = make([]byte, min(int(maxLogical), cdcMaxChunkSize))
++		}
++		if codec != bundleCodecRaw && decoded == nil {
++			decoded = make([]byte, min(int(maxLogical), cdcMaxChunkSize))
++		}
++		if err := bundleReadChunkPayload(hr, payload[:stored], sum); err != nil {
+ 			return BundleStats{}, err
+ 		}
+ 		data, err := decodePackPayload(codec, payload[:stored], logical, sum, decoded)
+@@ -64145,8 +64165,10 @@
+ 		return BundleStats{}, err
+ 	}
+ 	var uniqueBytes int64
++	var maxLogical uint32
+ 	for _, c := range plan {
+ 		uniqueBytes += int64(c.length)
++		maxLogical = max(maxLogical, c.length)
+ 	}
+ 	if uint64(len(plan)) != hdr.chunks {
+ 		return BundleStats{}, bundleErr("header declares %d target chunks but the manifests require %d", hdr.chunks, len(plan))
+@@ -64157,8 +64179,7 @@
+ 	st.UniqueChunks, st.UniqueLogicalBytes = int64(len(plan)), uniqueBytes
+ 
+ 	crec := make([]byte, bundleChunkHdr)
+-	payload := make([]byte, cdcMaxChunkSize)
+-	decoded := make([]byte, cdcMaxChunkSize)
++	var payload, decoded []byte
+ 	base := bp.plan
+ 	reuse := func(sum [32]byte, logical uint32) error {
+ 		st.BaseReusedChunks++
+@@ -64217,7 +64238,15 @@
+ 		if inBase {
+ 			return BundleStats{}, bundleErr("chunk %x is held by the base snapshot but carried as payload", sum)
+ 		}
+-		if err := bundleReadFull(hr, payload[:stored], fmt.Sprintf("chunk %x payload", sum)); err != nil {
++		// The checked manifest plan bounds every stored payload by its logical
++		// length. Allocate each buffer only at first use, without growth copies.
++		if payload == nil {
++			payload = make([]byte, min(int(maxLogical), cdcMaxChunkSize))
++		}
++		if codec != bundleCodecRaw && decoded == nil {
++			decoded = make([]byte, min(int(maxLogical), cdcMaxChunkSize))
++		}
++		if err := bundleReadChunkPayload(hr, payload[:stored], sum); err != nil {
+ 			return BundleStats{}, err
+ 		}
+ 		data, err := decodePackPayload(codec, payload[:stored], logical, sum, decoded)

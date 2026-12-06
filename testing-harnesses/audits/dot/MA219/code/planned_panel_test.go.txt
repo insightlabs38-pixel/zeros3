@@ -1,0 +1,208 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"testing"
+	"time"
+)
+
+type ma219Feed struct {
+	io.Reader
+	width, calls int
+}
+
+func (f *ma219Feed) Read(p []byte) (int, error) {
+	f.calls++
+	if f.width > 0 && len(p) > f.width {
+		p = p[:f.width]
+	}
+	return f.Reader.Read(p)
+}
+
+type ma219Spec struct {
+	name    string
+	n, size int
+	mix     int
+}
+type ma219Fixture struct {
+	full, delta []byte
+	base        []bundleChunkDesc
+	expected    map[[32]byte][]byte
+}
+
+func ma219Build(t *testing.T, sp ma219Spec, corpus []byte) ma219Fixture {
+	out := ma219Fixture{expected: map[[32]byte][]byte{}}
+	tb := &testBundle{magic: bundleMagic, version: bundleFormatVersion}
+	raws := make([][]byte, 0, sp.n)
+	for i := 0; i < sp.n; i++ {
+		width := sp.size
+		if i%13 == 9 {
+			width = min(cdcMaxChunkSize, width+595)
+		}
+		p := make([]byte, width)
+		at := int((int64(i) * 58211) % int64(len(corpus)-len(p)))
+		copy(p, corpus[at:at+len(p)])
+		comp := sp.mix > 0 && i%sp.mix == 0
+		if comp {
+			for j := range p {
+				p[j] = byte(65 + (j+11*(j/131)+i)%19)
+			}
+		}
+		// Distinguish equal excerpts; old and new always share these exact bytes.
+		copy(p[:24], fmt.Sprintf("%024d", i))
+		d := sha256.Sum256(p)
+		out.expected[d] = p
+		ch := tbChunk{sha: d, logical: uint32(len(p)), stored: p, codec: bundleCodecRaw}
+		if comp {
+			b := tbDeflate(t, p)
+			if len(b) < len(p) {
+				ch.stored, ch.codec = b, bundleCodecDeflate
+			}
+		}
+		tb.chunks = append(tb.chunks, ch)
+		raws = append(raws, p)
+	}
+	uuid := func(i int) string { return fmt.Sprintf("00000000-0000-7000-8000-%012d", i+1) }
+	for off := 0; off < len(raws); off += 128 {
+		tb.manifests = append(tb.manifests, tbManifestOf(t, uuid(off/128), raws[off:min(off+128, len(raws))]))
+	}
+	slices.SortFunc(tb.chunks, func(a, b tbChunk) int { return bytes.Compare(a.sha[:], b.sha[:]) })
+	out.full = tb.bytes(t)
+	td := &testDelta{magic: deltaMagic, version: deltaFormatVersion, baseID: testDeltaBaseID, baseSHA: sha256.Sum256([]byte("exact base descriptor fixture")), manifests: tb.manifests}
+	for i, c := range tb.chunks {
+		if i%3 == 0 {
+			out.base = append(out.base, bundleChunkDesc{sha: c.sha, length: c.logical})
+			c.stored, c.codec = nil, deltaCodecBaseRef
+		}
+		td.chunks = append(td.chunks, c)
+	}
+	out.delta = td.bytes(t)
+	return out
+}
+
+func TestMA219BundlePanel(t *testing.T) {
+	raw, e := os.ReadFile(os.Getenv("MA219_INPUT"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	lanes := []ma219Spec{
+		{"tiny", 4, 3072, 0}, {"raw", 1200, 4096, 0}, {"wide", 64, 196608, 0},
+		{"deflate", 192, 8192, 1}, {"mixed", 384, 12288, 3},
+	}
+	quality := os.Getenv("MA219_SHAPE")
+	for _, ln := range lanes {
+		if quality != "" && quality != ln.name {
+			continue
+		}
+		t.Run(ln.name, func(t *testing.T) {
+			fx := ma219Build(t, ln, raw)
+			for _, v := range []struct {
+				name string
+				data []byte
+			}{
+				{"full", fx.full}, {"delta", fx.delta},
+			} {
+				location := filepath.Join(t.TempDir(), "exact.bundle")
+				if e := os.WriteFile(location, v.data, 0600); e != nil {
+					t.Fatal(e)
+				}
+				source, e := os.Open(location)
+				if e != nil {
+					t.Fatal(e)
+				}
+				run := func(rd io.Reader, short string) ([32]byte, error) {
+					got, refs := 0, 0
+					h := sha256.New()
+					verify := func(s [32]byte, b []byte) error {
+						if !bytes.Equal(b, fx.expected[s]) {
+							return fmt.Errorf("different logical chunk %x", s)
+						}
+						h.Write(s[:])
+						got++
+						return nil
+					}
+					var st BundleStats
+					var e error
+					if v.name == "full" {
+						st, e = readBundle(rd, bundleSink{chunk: verify})
+					} else {
+						st, e = readDeltaBundle(rd, func(deltaHeader) ([]bundleChunkDesc, error) { return fx.base, nil }, deltaSink{chunk: verify, baseRef: func(s [32]byte, n uint32) error {
+							if len(fx.expected[s]) != int(n) {
+								return fmt.Errorf("reference %x not present", s)
+							}
+							h.Write(s[:])
+							refs++
+							return nil
+						}})
+					}
+					if e != nil {
+						return [32]byte{}, e
+					}
+					if got+refs != ln.n {
+						return [32]byte{}, fmt.Errorf("%s %d,%d != %d", short, got, refs, ln.n)
+					}
+					report, e := json.Marshal(st)
+					if e != nil {
+						return [32]byte{}, e
+					}
+					h.Write(report)
+					return [32]byte(h.Sum(nil)), nil
+				}
+				ma219LazyDiag, ma219LazyScratch, ma219ReadBuffer = false, false, 1<<20
+				ma219PlanScratch = false
+				want, e := run(bytes.NewReader(v.data), "stock")
+				if e != nil {
+					t.Fatal(e)
+				}
+				arms := []struct {
+					name          string
+					diag, scratch bool
+					cap           int
+				}{
+					{"stock", false, false, 1 << 20}, {"diag", true, false, 1 << 20},
+					{"scratch", false, true, 1 << 20}, {"combined", true, true, 1 << 20},
+					{"planned", true, false, 1 << 20}, {"r32", true, true, 32 << 10}, {"r128", true, true, 128 << 10},
+				}
+				// Fixture remains identical while reader controls exercise native I/O and chunked streams.
+				for _, backend := range []string{"file", "fragment"} {
+					for rep := range 6 {
+						for arm := range len(arms) {
+							a := arms[(rep+arm)%len(arms)]
+							ma219LazyDiag, ma219LazyScratch, ma219ReadBuffer = a.diag, a.scratch, a.cap
+							ma219PlanScratch = a.name == "planned"
+							var br ma219Feed
+							if backend == "file" {
+								if _, e = source.Seek(0, io.SeekStart); e != nil {
+									t.Fatal(e)
+								}
+								br.Reader = source
+							} else {
+								br.Reader = bytes.NewReader(v.data)
+								br.width = 997
+							}
+							var m0, m1 runtime.MemStats
+							runtime.ReadMemStats(&m0)
+							t0 := time.Now()
+							proof, e := run(&br, "panel")
+							dt := time.Since(t0)
+							runtime.ReadMemStats(&m1)
+							if e != nil || proof != want {
+								t.Fatalf("%s %s %s got=%x want=%x error=%v", v.name, backend, a.name, proof, want, e)
+							}
+							fmt.Printf("MA219 lane=%s format=%s source=%s variant=%s rep=%d chunks=%d wire=%d reads=%d ns=%d heap=%d allocs=%d proof=%x\n", ln.name, v.name, backend, a.name, rep, ln.n, len(v.data), br.calls, dt.Nanoseconds(), m1.TotalAlloc-m0.TotalAlloc, m1.Mallocs-m0.Mallocs, proof)
+						}
+					}
+				}
+				source.Close()
+			}
+		})
+	}
+}

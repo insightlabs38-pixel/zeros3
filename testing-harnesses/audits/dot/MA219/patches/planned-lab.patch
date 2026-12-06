@@ -1,0 +1,87 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -62776,7 +62776,7 @@
+ 	return n, err
+ }
+ 
+-var ma219LazyDiag, ma219LazyScratch bool
++var ma219LazyDiag, ma219LazyScratch, ma219PlanScratch bool
+ var ma219ReadBuffer = 1 << 20
+ 
+ func ma219ChunkRead(r io.Reader, p []byte, sum [32]byte) error {
+@@ -62962,8 +62962,12 @@
+ 		return BundleStats{}, err
+ 	}
+ 	var uniqueBytes int64
++	var ceiling uint32
+ 	for _, c := range plan {
+ 		uniqueBytes += int64(c.length)
++		if ma219PlanScratch {
++			ceiling = max(ceiling, c.length)
++		}
+ 	}
+ 	if uint64(len(plan)) != hdr.chunks {
+ 		return BundleStats{}, bundleErr("header declares %d unique chunks but the manifests require %d", hdr.chunks, len(plan))
+@@ -62975,7 +62979,7 @@
+ 
+ 	crec := make([]byte, bundleChunkHdr)
+ 	var payload, decoded []byte
+-	if !ma219LazyScratch {
++	if !ma219LazyScratch && !ma219PlanScratch {
+ 		payload = make([]byte, cdcMaxChunkSize)
+ 		decoded = make([]byte, cdcMaxChunkSize)
+ 	}
+@@ -63002,7 +63006,14 @@
+ 		if err := checkPackLengths(codec, stored, logical); err != nil {
+ 			return BundleStats{}, bundleErr("chunk %x: %v", sum, err)
+ 		}
+-		if ma219LazyScratch {
++		if ma219PlanScratch {
++			if payload == nil {
++				payload = make([]byte, min(int(ceiling), cdcMaxChunkSize))
++			}
++			if codec != bundleCodecRaw && decoded == nil {
++				decoded = make([]byte, min(int(ceiling), cdcMaxChunkSize))
++			}
++		} else if ma219LazyScratch {
+ 			payload = ma219EnsureScratch(payload, int(stored))
+ 			if codec != bundleCodecRaw {
+ 				decoded = ma219EnsureScratch(decoded, int(logical))
+@@ -64177,8 +64188,12 @@
+ 		return BundleStats{}, err
+ 	}
+ 	var uniqueBytes int64
++	var ceiling uint32
+ 	for _, c := range plan {
+ 		uniqueBytes += int64(c.length)
++		if ma219PlanScratch {
++			ceiling = max(ceiling, c.length)
++		}
+ 	}
+ 	if uint64(len(plan)) != hdr.chunks {
+ 		return BundleStats{}, bundleErr("header declares %d target chunks but the manifests require %d", hdr.chunks, len(plan))
+@@ -64190,7 +64205,7 @@
+ 
+ 	crec := make([]byte, bundleChunkHdr)
+ 	var payload, decoded []byte
+-	if !ma219LazyScratch {
++	if !ma219LazyScratch && !ma219PlanScratch {
+ 		payload = make([]byte, cdcMaxChunkSize)
+ 		decoded = make([]byte, cdcMaxChunkSize)
+ 	}
+@@ -64252,7 +64267,14 @@
+ 		if inBase {
+ 			return BundleStats{}, bundleErr("chunk %x is held by the base snapshot but carried as payload", sum)
+ 		}
+-		if ma219LazyScratch {
++		if ma219PlanScratch {
++			if payload == nil {
++				payload = make([]byte, min(int(ceiling), cdcMaxChunkSize))
++			}
++			if codec != bundleCodecRaw && decoded == nil {
++				decoded = make([]byte, min(int(ceiling), cdcMaxChunkSize))
++			}
++		} else if ma219LazyScratch {
+ 			payload = ma219EnsureScratch(payload, int(stored))
+ 			if codec != bundleCodecRaw {
+ 				decoded = ma219EnsureScratch(decoded, int(logical))

@@ -31,3 +31,5 @@ and validate the producer guard before testing any later forward merge.
 - **MA215** emits one continuation token per truncated LIST response, with fixed scratch for short input and exact fallback. Apply MA215/patches/selected.patch after MA214; LIST slab and capacity are previews. Cumulative SHA-256: baee80a9c4f6bc360a6c0b6a7c462ced32d909335ccbd069333956cd09c2fcca. Official producer identity unchanged.
 
 - **MA216** retains one quoted ETag per signed LIST response, reusing only exact adjacent matches. Apply MA216/patches/selected.patch after MA215. Timestamp and eight-slot alternatives remain previews. Cumulative SHA-256: 2d388ba146159f7446f51c367fcb1620de738d8d335bf24228ec22df481d6b93. Official producer identity unchanged.
+
+- **MA219** avoids eager full/delta parser scratch and success-path diagnostic formatting. Apply MA219/patches/selected.patch after MA216. It uses the existing checked inventory limit and keeps original buffering. Cumulative SHA-256: 681c236c08b86ba38937e7ff287a5cbe9f43a83df119622668a62f3e5890fb76. Official producer identity unchanged.
