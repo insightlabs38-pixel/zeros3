@@ -1,0 +1,7 @@
+experiment	variant	benchmark	ns/op	bytes/op	allocs/op	processes
+hybrid-bench	all	BenchmarkLR60StickyGroupReplay/calendar24-classes.dex/shared-aware=false	46220.0	51374	32	3
+hybrid-bench	all	BenchmarkLR60StickyGroupReplay/calendar24-classes.dex/shared-aware=true	152420.0	114970	49	3
+hybrid-bench	all	BenchmarkLR60StickyGroupReplay/kiss229-classes.dex/shared-aware=false	40163.0	49703	30	3
+hybrid-bench	all	BenchmarkLR60StickyGroupReplay/kiss229-classes.dex/shared-aware=true	94216.0	78710	38	3
+hybrid-bench	all	BenchmarkLR60StickyGroupReplay/loop-classes.dex/shared-aware=false	49657.0	54026	30	3
+hybrid-bench	all	BenchmarkLR60StickyGroupReplay/loop-classes.dex/shared-aware=true	51386.0	57488	31	3

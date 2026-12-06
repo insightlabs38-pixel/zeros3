@@ -200,6 +200,9 @@ func lr60Encode(row []byte, lens []int, d lr60Dict) []byte {
 	return out
 }
 func lr60Decode(in []byte, d [][]byte, want int) ([]byte, error) {
+	if want < 0 || want > 16<<20 || (want+63)/64 > len(in) {
+		return nil, fmt.Errorf("row expansion")
+	}
 	r := lr60Reader{b: in}
 	out := make([]byte, 0, want)
 	for len(r.b) > 0 && !r.bad {

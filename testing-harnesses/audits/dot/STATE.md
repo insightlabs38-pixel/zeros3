@@ -1,7 +1,5 @@
 # ZeroS3 Dot research state
-
-- LR60 ACTIVE; owner 8d4dd02525e21be4c1eeff33b1283604; heartbeat 2026-12-06T01:12:13Z; 45-minute renewable lease.
-- DF41 + measured stack through MA103. Six browser papers, 15 real managed binaries, 7,835 components, 3,969,403 exact token events.
-- Split content-defined bundles at 4 cut heldout modeled packs 12,358,519→11,403,099 B. Loop cold group 45.6→176.3 µs and adjacent-version marginal cost 277,137→648,806 B without retaining prior bytes; not a default.
-- Next: final hybrid reuse-aware cohort and bounded artifact qualification.
-- Publish only audit/dot.
+ 
+- LR60 CLOSED PROMISING: exact native dictionary controls, split bundled physical pricing and reuse-aware hybrid, 15 authentic binaries. Candidate code saved, no native format change.
+- Next MA104: resume contiguous DEX semantic offset-band and encoder/decoder control flow around closed DF41 133354 plus common use sites. Avoid repeating LR59 reusable digest setup or MA103 mask ordering; inspect span inventory/order reuse and skip-controlled table shape work.
+- Recheck upstream explicit closure first. Publish only audit/dot.
