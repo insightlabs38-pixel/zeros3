@@ -1,0 +1,150 @@
+// Isolated descriptor merge shape. Actual wire validation is not part
+// of this comparator experiment; product does not use this program.
+package main
+
+import (
+	"crypto/sha256"
+	"fmt"
+	"math/rand"
+	"runtime"
+	"slices"
+	"sort"
+	"time"
+)
+
+type row struct {
+	key, uuid, sum, etag, ver string
+	n                         int64
+}
+type edit struct {
+	key   string
+	value *row
+}
+
+func gather(base []row, edits []edit, mode int) []row {
+	out := make([]row, 0, len(base)+len(edits))
+	for _, e := range edits {
+		if mode == 0 {
+			for len(base) > 0 && base[0].key < e.key {
+				out = append(out, base[0])
+				base = base[1:]
+			}
+		} else {
+			lo := 0
+			if len(base) > 0 && base[0].key < e.key {
+				if mode == 1 {
+					lo = sort.Search(len(base), func(i int) bool { return base[i].key >= e.key })
+				} else {
+					// Keep direct scans when the next edit is near.
+					for lo < min(len(base), 8) && base[lo].key < e.key {
+						lo++
+					}
+					if lo == 8 && lo < len(base) && base[lo].key < e.key {
+						lim := lo + 1
+						for lim < len(base) && base[lim].key < e.key {
+							lo = lim + 1
+							lim = min(len(base), 2*lim+1)
+						}
+						last := min(len(base), lim+1)
+						lo += sort.Search(last-lo, func(i int) bool { return base[lo+i].key >= e.key })
+					}
+				}
+				out = append(out, base[:lo]...)
+				base = base[lo:]
+			}
+		}
+		if len(base) > 0 && base[0].key == e.key {
+			base = base[1:]
+		}
+		if e.value != nil {
+			out = append(out, *e.value)
+		}
+	}
+	return append(out, base...)
+}
+func input(n int, shape string, rep int) ([]row, []edit) {
+	b := make([]row, n)
+	words := []string{"east/a", "east/b", "west/k", "Étage/a", "α/中", "🧭/x"}
+	for i := range n {
+		key := fmt.Sprintf("%s/%07d", words[i%len(words)], i*2)
+		b[i] = row{key, fmt.Sprintf("uuid/%08x", i), fmt.Sprintf("%064x", i), "tag", "v1", int64(4096 + i%200)}
+	}
+	slices.SortFunc(b, func(a, c row) int {
+		if a.key < c.key {
+			return -1
+		}
+		if a.key > c.key {
+			return 1
+		}
+		return 0
+	})
+	r := rand.New(rand.NewSource(int64(1707 + rep)))
+	var e []edit
+	for i, x := range b {
+		admit := false
+		switch shape {
+		case "none":
+			admit = false
+		case "dense":
+			admit = i%2 == 0
+		case "stride16":
+			admit = i%16 == 0
+		case "sparse":
+			admit = i%1024 == 0
+		case "tail":
+			admit = i == len(b)-1
+		case "bursts":
+			admit = i%1024 < 20
+		}
+		if !admit {
+			continue
+		}
+		y := x
+		y.ver = "v2"
+		switch r.Intn(3) {
+		case 0:
+			e = append(e, edit{x.key, nil})
+		case 1:
+			e = append(e, edit{x.key, &y})
+		case 2:
+			y.key = x.key + "/new"
+			e = append(e, edit{y.key, &y})
+		}
+	}
+	return b, e
+}
+func proof(in []row) [32]byte {
+	h := sha256.New()
+	for i, x := range in {
+		if i > 0 && in[i-1].key >= x.key {
+			panic("order violation")
+		}
+		fmt.Fprintf(h, "%s|%s|%s|%s|%s|%d\n", x.key, x.uuid, x.sum, x.etag, x.ver, x.n)
+	}
+	return [32]byte(h.Sum(nil))
+}
+func main() {
+	for _, n := range []int{256, 8192, 32768, 131072} {
+		for _, shape := range []string{"none", "dense", "stride16", "sparse", "tail", "bursts"} {
+			for rep := range 5 {
+				base, edits := input(n, shape, rep)
+				baseProof := proof(base)
+				stock := gather(base, edits, 0)
+				want := proof(stock)
+				for arm := range 3 {
+					mode := (rep + arm) % 3
+					var a, b runtime.MemStats
+					runtime.ReadMemStats(&a)
+					t0 := time.Now()
+					got := gather(base, edits, mode)
+					ns := time.Since(t0)
+					runtime.ReadMemStats(&b)
+					if !slices.Equal(stock, got) || proof(got) != want || proof(base) != baseProof {
+						panic("merge parity")
+					}
+					fmt.Printf("MA223 n=%d shape=%s rep=%d mode=%d edits=%d rows=%d elapsed=%d heap=%d alloc=%d proof=%x\n", n, shape, rep, mode, len(edits), len(got), ns.Nanoseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs, want)
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,37 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -63815,16 +63815,31 @@
+ 	return p, nil
+ }
+ 
++var ma223Bulk bool
++
+ func applySnapshotDelta(p snapshotDelta, base snapshotDescriptorV1) (snapshotDescriptorV1, []byte, error) {
+ 	d := p.Head
+ 	entries := base.Entries
++	bulk := ma223Bulk && len(entries) >= 8192 && len(p.Edits) <= len(entries)/32
+ 	if p.Rows > 0 {
+ 		d.Entries = make([]snapshotEntryV1, 0, min(p.Rows, len(entries)+len(p.Edits)))
+ 	}
+ 	for _, e := range p.Edits {
+-		for len(entries) != 0 && entries[0].Key < e.Key {
+-			d.Entries = append(d.Entries, entries[0])
+-			entries = entries[1:]
++		if bulk {
++			i := 0
++			for i < min(8, len(entries)) && entries[i].Key < e.Key {
++				i++
++			}
++			if i == 8 && i < len(entries) && entries[i].Key < e.Key {
++				i += sort.Search(len(entries)-i, func(j int) bool { return entries[i+j].Key >= e.Key })
++			}
++			d.Entries = append(d.Entries, entries[:i]...)
++			entries = entries[i:]
++		} else {
++			for len(entries) != 0 && entries[0].Key < e.Key {
++				d.Entries = append(d.Entries, entries[0])
++				entries = entries[1:]
++			}
+ 		}
+ 		found := len(entries) != 0 && entries[0].Key == e.Key
+ 		if e.Entry == nil && !found || e.Entry != nil && found && *e.Entry == entries[0] {
