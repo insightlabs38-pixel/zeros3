@@ -1,0 +1,6 @@
+hypothesis	disposition	evidence
+Bounded owned loose read without stat	preview	Real random 18.11 to 1.25 MB; 0.903x one caller and 0.774x six
+Stat then same sized read	control	Single caller modestly slower; six callers 0.768x in the same cohort
+Wrong length hints preserve full-file semantics	qualified	Short/overlong/256 KiB exact files and original missing/directory errors
+Reuse packed scratch in serial mixed source	qualified	Mixed 81 packed + 76 loose returned canonical output and reused read buffer
+Global pool	not attempted	Current per-request ownership remains bounded and simple

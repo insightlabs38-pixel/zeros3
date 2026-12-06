@@ -1,0 +1,62 @@
+--- zeros3.go
++++ zeros3.go
+@@ -1740,7 +1740,11 @@
+ 			if discard {
+ 				observed, err = looseDigest145(s.chunkPath(sum), h)
+ 			} else {
+-				data, err = os.ReadFile(s.chunkPath(sum))
++				if h != nil && h.data165 != nil && h.expected103 > 0 && h.expected103 <= cdcMaxChunkSize {
++					data, err = readLooseScratch103(s.chunkPath(sum), h)
++				} else {
++					data, err = os.ReadFile(s.chunkPath(sum))
++				}
+ 			}
+ 			if err != nil {
+ 				break
+@@ -1821,6 +1825,30 @@
+ 	return nil, looseErr
+ }
+ 
++// readLooseScratch103 uses an owned buffer and an authoritative length hint
++// for capacity only. CAS still checks the digest of every byte returned.
++func readLooseScratch103(path string, h *packHandles) ([]byte, error) {
++	n := h.expected103
++	if n < 1 || n > cdcMaxChunkSize {
++		return os.ReadFile(path)
++	}
++	f, e := os.Open(path)
++	if e != nil {
++		return nil, e
++	}
++	defer f.Close()
++	data := h.data165.buffer(&h.data165.stored, int(n)+1, 1)
++	got, e := io.ReadFull(f, data)
++	if e == io.EOF || e == io.ErrUnexpectedEOF {
++		return data[:got], nil
++	}
++	if e != nil {
++		return nil, e
++	}
++	_ = f.Close()
++	return os.ReadFile(path)
++}
++
+ // looseDigest145 performs the same full read as the serving path, but the
+ // final proof only needs the digest. The caller still applies publication
+ // waits before trusting this result.
+@@ -9205,6 +9233,7 @@
+ 	looseProof  []byte
+ 	ordinary165 bool
+ 	data165     *packDataScratch165
++	expected103 int64
+ }
+ 
+ func (h *packHandles) close() {
+@@ -31054,6 +31083,7 @@
+ 		if err != nil {
+ 			return 0, err
+ 		}
++		m.handles.expected103 = ref.Length
+ 		data, err := m.s.casReadH(sum, nil, &m.handles)
+ 		if err != nil {
+ 			return 0, fmt.Errorf("multipart: reading part %d chunk: %w", part.partNumber, err)
