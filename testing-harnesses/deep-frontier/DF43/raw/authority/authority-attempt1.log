@@ -1,0 +1,46 @@
+== authority: running (log /tmp/zeros3-validate/authority.log)
+== authority: FAIL rc=1 (1174s) -- last lines of /tmp/zeros3-validate/authority.log:
+PASS    3.52s TestAuthorityPlannerRepGroupsExact
+[101/120]
+[102/120]
+PASS    3.13s TestAuthorityNestedRangeExecution
+[103/120]
+PASS   31.91s TestAuthorityCrashMatrix
+[104/120]
+PASS    2.33s TestAuthorityClosureDiscardsStagedTailAfterFlush
+[105/120]
+PASS    3.08s TestAuthorityHardCodecsAdmissionAndExactness
+[106/120]
+PASS    3.19s TestAuthorityEquivCorruptionClasses
+[107/120]
+PASS    2.20s TestAuthorityHardCodecsFeatureLifecycle
+[108/120]
+PASS    3.42s TestAuthorityZN7BaseRetentionRevertAndFeature
+[109/120]
+PASS    2.50s TestAuthorityConcurrentRangedReadsSharedCaches
+[110/120]
+PASS    2.29s TestAuthorityPlannerReusesPlansAndReverts
+[111/120]
+PASS    0.80s TestAuthorityEquivStoreLevel
+[112/120]
+PASS    1.56s TestAuthorityDeltaLifecycleAndReclaim
+[113/120]
+PASS    0.94s TestAuthorityRecoverPeerWithExactCDCFallback
+[114/120]
+PASS    0.92s TestAuthorityOptInCodecReplay
+[115/120]
+PASS    1.05s TestAuthorityRevertAllLowersFloorAndOldBinaryReopens
+[116/120]
+PASS    1.38s TestAuthorityInjectedIOFailuresKeepLastValidState
+[117/120]
+PASS    1.34s TestAuthorityWindowedDelta
+[118/120]
+PASS   39.37s TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive
+[119/120]
+PASS   43.57s TestAuthorityPersistenceLossModel
+[120/120]
+t1run normal (subset, strict): 120 selected of 2252, 120 fresh, 0 reused: 109 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.1s wall 44.4s (test wall 337s, cpu 155s = 87% of 4 jobs, idle slots 0s, peak rss 1081 MiB, scratch 302 MiB) bin=083fc8a5bc6c id=2c2b4a63 run=20261206T051352Z-43a883c1e538
+== summary
+  FAIL  1174s  authority
+== FAILED stages: authority
+exit 1
