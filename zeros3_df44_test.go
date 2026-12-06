@@ -196,6 +196,18 @@ func TestDF44PackCompressorPreparedContext(t *testing.T) {
 			t.Fatalf("pack decode (codec %d): %v", codec, err)
 		}
 	}
+	// Records near the 1/16 rule: the price is the stored length on both sides of it.
+	for range 600 {
+		n := 64 + rng.IntN(packPresetMaxRecord-64)
+		rec := df44Text(rng, n)
+		for i := rng.IntN(n/3 + 1); i < n; i++ {
+			rec[i] = byte(rng.Uint32())
+		}
+		stored, _ := comp.encodeIndependent(rec)
+		if want := packPriceLen(rec); int64(len(stored)) != want {
+			t.Fatalf("near the rule: packPriceLen %d, stored %d of %d", want, len(stored), n)
+		}
+	}
 	if presets < 100 {
 		t.Fatalf("only %d of 400 records used the context", presets)
 	}
