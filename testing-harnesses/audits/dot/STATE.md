@@ -1,4 +1,5 @@
 # Campaign state
 
-MA159 ACTIVE 2026-12-06T14:49:18Z. Preferred source remains MA158 636742b5159f166d0b3490cc98ac2d782c22b992f910b1ea0fa0e60e4ab149d8.
-V4 generation proof can hash once while validating CRC, pages and rows. 60,000-object fixture requests 18.34→9.19 MB; standalone sequential slower on large, bounded pipeline and fused rows tested. Native qualification and whole SharedOpen timings underway.
+MA159 COMPLETE 2026-12-06T14:54:20Z. Preferred source e8f8f0eef940357e6f33e7c1211a0ae694d05f1554e27419eb57c1e444c70b62.
+Exact one-pass V4 file/page proof with bounded workers. Ten ordinary and five race tests, vet and build pass. Native warm shared-open paired 0.898×, same object and generation.
+Next LR97 concurrent proof budgets; publication audit/dot only.

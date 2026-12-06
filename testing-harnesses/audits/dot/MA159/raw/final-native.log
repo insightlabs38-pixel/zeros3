@@ -1,0 +1,34 @@
+=== RUN   TestMA159ProofOrder
+--- PASS: TestMA159ProofOrder (0.04s)
+=== RUN   TestMA159WideHistoryFallback
+--- PASS: TestMA159WideHistoryFallback (0.05s)
+=== RUN   TestNamespaceGenerationAgainstModel
+--- PASS: TestNamespaceGenerationAgainstModel (0.12s)
+=== RUN   TestNamespaceGenerationOpensLazily
+--- PASS: TestNamespaceGenerationOpensLazily (0.05s)
+=== RUN   TestNamespaceGenerationDamage
+--- PASS: TestNamespaceGenerationDamage (0.15s)
+=== RUN   TestNamespaceGenerationHashChain
+--- PASS: TestNamespaceGenerationHashChain (0.24s)
+=== RUN   TestNamespaceCheckpointRejectsInvalidInterior
+=== RUN   TestNamespaceCheckpointRejectsInvalidInterior/dictionary_dropped
+=== RUN   TestNamespaceCheckpointRejectsInvalidInterior/bucket_count
+=== RUN   TestNamespaceCheckpointRejectsInvalidInterior/history_rows
+=== RUN   TestNamespaceCheckpointRejectsInvalidInterior/overlapping_tables
+=== RUN   TestNamespaceCheckpointRejectsInvalidInterior/restart_into_another_row
+=== RUN   TestNamespaceCheckpointRejectsInvalidInterior/row_count
+--- PASS: TestNamespaceCheckpointRejectsInvalidInterior (0.56s)
+    --- PASS: TestNamespaceCheckpointRejectsInvalidInterior/dictionary_dropped (0.01s)
+    --- PASS: TestNamespaceCheckpointRejectsInvalidInterior/bucket_count (0.02s)
+    --- PASS: TestNamespaceCheckpointRejectsInvalidInterior/history_rows (0.01s)
+    --- PASS: TestNamespaceCheckpointRejectsInvalidInterior/overlapping_tables (0.01s)
+    --- PASS: TestNamespaceCheckpointRejectsInvalidInterior/restart_into_another_row (0.01s)
+    --- PASS: TestNamespaceCheckpointRejectsInvalidInterior/row_count (0.01s)
+=== RUN   TestOrdinaryOpenUsesNamespaceCheckpoint
+--- PASS: TestOrdinaryOpenUsesNamespaceCheckpoint (0.03s)
+=== RUN   TestNamespaceCheckpointMatchesHistoryMultipartAndTail
+--- PASS: TestNamespaceCheckpointMatchesHistoryMultipartAndTail (0.01s)
+=== RUN   TestFB01ConflictingCheckpoint
+--- PASS: TestFB01ConflictingCheckpoint (0.09s)
+PASS
+ok  	zeros3	1.378s

@@ -1,0 +1,410 @@
+--- zeros3.go
++++ zeros3.go
+@@ -19436,15 +19436,16 @@
+ 
+ // nsGen is one generation file shared by its object and history tables.
+ type nsGen struct {
+-	f       *os.File
+-	id      uint64
+-	refs    atomic.Int64
+-	cache   *nsPageCache
+-	strs    []string
+-	meta    nsMeta
+-	reads   atomic.Int64 // pages read on demand (the open check is not counted)
+-	hashSt  []byte
+-	private bool
++	fileBody159 int64
++	f           *os.File
++	id          uint64
++	refs        atomic.Int64
++	cache       *nsPageCache
++	strs        []string
++	meta        nsMeta
++	reads       atomic.Int64 // pages read on demand (the open check is not counted)
++	hashSt      []byte
++	private     bool
+ }
+ 
+ var nsGenIDs atomic.Uint64
+@@ -21274,7 +21275,7 @@
+ 	if err != nil {
+ 		return nil, nil, err
+ 	}
+-	g := &nsGen{f: f, id: nsGenIDs.Add(1), cache: cache, meta: *meta}
++	g := &nsGen{f: f, id: nsGenIDs.Add(1), cache: cache, meta: *meta, fileBody159: body}
+ 	g.strs = g.meta.Strings
+ 	// The history pages follow the object pages: the tables cannot overlap.
+ 	lo := int64(len(nsGenMagic))
+@@ -21341,6 +21342,318 @@
+ 	return end, nil
+ }
+ 
++func scanGeneration159(g *nsGen, r io.ReaderAt, body int64, buffer int, fuse bool) error {
++	h := sha256.New()
++	cursor := int64(0)
++	obj, hist := g.tables()
++	var rows [2]int
++	buckets := map[string]int{}
++	var rowWork, pageWork []byte
++	var fused pageScratch159
++	var structure error
++	var stream io.Reader
++	section := io.NewSectionReader(r, 0, body)
++	var br *bufio.Reader
++	if buffer > 0 {
++		br = bufio.NewReaderSize(section, buffer)
++		stream = br
++	} else {
++		stream = section
++	}
++	unread := func() error { return errors.New("namespace generation: unable to read complete body") }
++	var scratch []byte
++	skip := func(n int64) error {
++		if n < 0 {
++			return errNSCorrupt
++		}
++		if n == 0 {
++			return nil
++		}
++		if scratch == nil {
++			scratch = make([]byte, 128<<10)
++		}
++		got, e := io.CopyBuffer(h, io.LimitReader(stream, n), scratch)
++		cursor += got
++		if e != nil || got != n {
++			return unread()
++		}
++		return nil
++	}
++	for _, t := range []*nsTable{obj, hist} {
++		for i := range t.pages() {
++			if structure != nil {
++				break
++			}
++			off, size := int64(t.dir.Off[i]), int(t.dir.Len[i])
++			if err := skip(off - cursor); err != nil {
++				return err
++			}
++			var b []byte
++			if br != nil && size <= br.Size() {
++				var e error
++				b, e = br.Peek(size)
++				if e != nil {
++					return unread()
++				}
++			} else {
++				if cap(pageWork) < size {
++					pageWork = make([]byte, size)
++				}
++				b = pageWork[:size]
++				if n, e := io.ReadFull(stream, b); e != nil || n != size {
++					return unread()
++				}
++			}
++			h.Write(b)
++			if len(b) < 12 || crc32.Checksum(b[:len(b)-4], castagnoliTable) != binary.LittleEndian.Uint32(b[len(b)-4:]) {
++				structure = errNSCorrupt
++			} else {
++				var next []byte
++				if i+1 < t.pages() {
++					next = t.firstKey(i + 1)
++				}
++				if fuse {
++					var n int
++					n, structure = checkPageRows159(b, t.firstKey(i), next, t.hist, g.strs, &fused, buckets)
++					rows[btoi(t.hist)] += n
++				} else if e := nsValidatePage(b, t.firstKey(i), next); e != nil {
++					structure = e
++				} else {
++					var n int
++					n, structure = nsCheckRows(b, t.hist, g.strs, &rowWork, buckets)
++					rows[btoi(t.hist)] += n
++				}
++			}
++			if br != nil && size <= br.Size() {
++				if n, e := br.Discard(size); n != size || e != nil {
++					return unread()
++				}
++			}
++			cursor += int64(size)
++		}
++	}
++	if e := skip(body - cursor); e != nil {
++		return e
++	}
++	var want, got [sha256.Size]byte
++	if _, err := r.ReadAt(want[:], body); err != nil || !bytes.Equal(want[:], h.Sum(got[:0])) {
++		return errors.New("namespace generation: checksum mismatch")
++	}
++	if structure != nil {
++		return structure
++	}
++	if rows[0] != obj.dir.Rows || rows[1] != hist.dir.Rows {
++		return errors.New("namespace generation: row counts disagree with the pages")
++	}
++	for _, b := range g.meta.Buckets {
++		if buckets[b.Name] != b.Count {
++			return fmt.Errorf("namespace generation: bucket %q has %d rows, the trailer says %d", b.Name, buckets[b.Name], b.Count)
++		}
++		delete(buckets, b.Name)
++	}
++	if len(buckets) != 0 {
++		return errors.New("namespace generation: rows for an unknown bucket")
++	}
++	return nil
++}
++
++func scanParallel159(g *nsGen, r io.ReaderAt, body int64, width int, fuse bool) error {
++	h := sha256.New()
++	br := bufio.NewReaderSize(io.NewSectionReader(r, 0, body), width)
++	cursor := int64(0)
++	obj, hist := g.tables()
++	w := min(runtime.GOMAXPROCS(0), 8)
++	type job struct {
++		t *nsTable
++		i int
++		b []byte
++	}
++	work := make(chan job, 2*w)
++	idle := make(chan []byte, 2*w)
++	for range 2 * w {
++		idle <- nil
++	}
++	var wg sync.WaitGroup
++	var bad atomic.Bool
++	errs := make([]error, w)
++	totals := make([][2]int, w)
++	buckets := make([]map[string]int, w)
++	for i := range w {
++		buckets[i] = map[string]int{}
++		wg.Go(func() {
++			var local []byte
++			var fused pageScratch159
++			for j := range work {
++				if !bad.Load() {
++					var e error
++					n := 0
++					if len(j.b) < 12 || crc32.Checksum(j.b[:len(j.b)-4], castagnoliTable) != binary.LittleEndian.Uint32(j.b[len(j.b)-4:]) {
++						e = errNSCorrupt
++					} else {
++						var next []byte
++						if j.i+1 < j.t.pages() {
++							next = j.t.firstKey(j.i + 1)
++						}
++						if fuse {
++							n, e = checkPageRows159(j.b, j.t.firstKey(j.i), next, j.t.hist, g.strs, &fused, buckets[i])
++						} else if e = nsValidatePage(j.b, j.t.firstKey(j.i), next); e == nil {
++							n, e = nsCheckRows(j.b, j.t.hist, g.strs, &local, buckets[i])
++						}
++					}
++					totals[i][btoi(j.t.hist)] += n
++					if e != nil {
++						errs[i] = e
++						bad.Store(true)
++					}
++				}
++				if cap(j.b) > 1<<20 {
++					j.b = nil
++				}
++				idle <- j.b
++			}
++		})
++	}
++	unread := errors.New("namespace generation: unable to read complete body")
++	var scratch []byte
++	digest := func(n int64) error {
++		if n == 0 {
++			return nil
++		}
++		if n < 0 {
++			return errNSCorrupt
++		}
++		if scratch == nil {
++			scratch = make([]byte, 128<<10)
++		}
++		k, e := io.CopyBuffer(h, io.LimitReader(br, n), scratch)
++		cursor += k
++		if e != nil || k != n {
++			return unread
++		}
++		return nil
++	}
++	scope := func() error {
++		for _, t := range []*nsTable{obj, hist} {
++			for i := range t.pages() {
++				if bad.Load() {
++					return digest(body - cursor)
++				}
++				off, n := int64(t.dir.Off[i]), int(t.dir.Len[i])
++				if e := digest(off - cursor); e != nil {
++					return e
++				}
++				b := <-idle
++				if cap(b) < n {
++					b = make([]byte, n)
++				}
++				b = b[:n]
++				if k, e := io.ReadFull(br, b); k != n || e != nil {
++					return unread
++				}
++				cursor += int64(n)
++				h.Write(b)
++				work <- job{t, i, b}
++			}
++		}
++		return digest(body - cursor)
++	}()
++	close(work)
++	wg.Wait()
++	if scope != nil {
++		return scope
++	}
++	var want, got [sha256.Size]byte
++	if _, e := r.ReadAt(want[:], body); e != nil || !bytes.Equal(want[:], h.Sum(got[:0])) {
++		return errors.New("namespace generation: checksum mismatch")
++	}
++	if e := errors.Join(errs...); e != nil {
++		return e
++	}
++	var rows [2]int
++	count := buckets[0]
++	for i := range w {
++		rows[0] += totals[i][0]
++		rows[1] += totals[i][1]
++		if i == 0 {
++			continue
++		}
++		for k, n := range buckets[i] {
++			count[k] += n
++		}
++	}
++	if rows[0] != obj.dir.Rows || rows[1] != hist.dir.Rows {
++		return errors.New("namespace generation: row counts disagree with the pages")
++	}
++	for _, b := range g.meta.Buckets {
++		if count[b.Name] != b.Count {
++			return fmt.Errorf("namespace generation: bucket %q has %d rows, the trailer says %d", b.Name, count[b.Name], b.Count)
++		}
++		delete(count, b.Name)
++	}
++	if len(count) != 0 {
++		return errors.New("namespace generation: rows for an unknown bucket")
++	}
++	return nil
++}
++
++type pageScratch159 struct{ key, prev, payload []byte }
++
++// checkPageRows159 shares the two row walks but keeps page structure
++// precedence. An early payload error is recorded; the rest of the page
++// is still checked structurally, with immutable bounded views.
++func checkPageRows159(b, first, next []byte, hist bool, strs []string,
++	s *pageScratch159, buckets map[string]int) (int, error) {
++	p, e := nsParsePage(b)
++	if e != nil {
++		return 0, e
++	}
++	want := uint64(binary.LittleEndian.Uint32(b[len(b)-8:]))
++	nr := len(p.restarts) / 4
++	key, prev := s.key[:0], s.prev[:0]
++	var payloadErr error
++	rows, failed := 0, 0
++	for pos := 0; pos < len(p.rows); rows++ {
++		if rows%nsRestartEvery == 0 {
++			if r := rows / nsRestartEvery; r >= nr || p.restart(r) != pos {
++				return 0, errNSCorrupt
++			}
++			if shared, n := binary.Uvarint(p.rows[pos:]); n < 1 || shared != 0 {
++				return 0, errNSCorrupt
++			}
++			key = key[:0]
++		}
++		var value []byte
++		if pos, key, value, e = p.row(pos, key); e != nil {
++			return 0, e
++		}
++		sep := bytes.IndexByte(key, 0)
++		if sep < 0 || (rows == 0 && !bytes.Equal(key, first)) || (rows > 0 && bytes.Compare(prev, key) >= 0) {
++			return 0, errNSCorrupt
++		}
++		prev = append(prev[:0], key...)
++		if payloadErr != nil {
++			continue
++		}
++		if hist {
++			s.payload, payloadErr = historyRoots(value, s.payload, strs, func([]byte, [32]byte) {})
++		} else {
++			s.payload, _, payloadErr = objectRoot(value, s.payload[:0], strs)
++			buckets[string(key[:sep])]++
++		}
++		if payloadErr != nil {
++			failed = rows
++		}
++	}
++	s.key, s.prev = key, prev
++	if rows == 0 || uint64(rows) != want || nr != (rows+nsRestartEvery-1)/nsRestartEvery || (next != nil && bytes.Compare(prev, next) >= 0) {
++		return 0, errNSCorrupt
++	}
++	if payloadErr != nil {
++		return failed, payloadErr
++	}
++	return rows, nil
++}
++
+ func (g *nsGen) tables() (obj, hist *nsTable) {
+ 	return &nsTable{g: g, dir: g.meta.Obj}, &nsTable{g: g, hist: true, dir: g.meta.Hist}
+ }
+@@ -23240,9 +23553,23 @@
+ 	if err != nil {
+ 		return 0, 0, err
+ 	}
+-	g, verify, err := openNSGen(f, s.ns.cache)
++	g, _, err := openNSGen(f, s.ns.cache)
+ 	if err == nil {
+-		if err = s.nsAdopt(g, journal, verify); err == nil {
++		if err = s.nsAdoptProof159(g, journal, func() error {
++			parallel := len(g.meta.Obj.Off)+len(g.meta.Hist.Off) >= 8 && runtime.GOMAXPROCS(0) > 1
++			for _, p := range [][]uint32{g.meta.Obj.Len, g.meta.Hist.Len} {
++				for _, n := range p {
++					if n > 1<<20 {
++						parallel = false
++						break
++					}
++				}
++			}
++			if !parallel {
++				return scanGeneration159(g, g.f, g.fileBody159, 64<<10, true)
++			}
++			return scanParallel159(g, g.f, g.fileBody159, 64<<10, true)
++		}); err == nil {
+ 			return g.meta.Offset, g.meta.Sequence, nil
+ 		}
+ 	}
+@@ -23282,6 +23609,16 @@
+ }
+ 
+ func (s *Store) nsAdopt(g *nsGen, journal journalReader, verify func() error) error {
++	return s.nsAdoptProof159(g, journal, func() error {
++		if e := verify(); e != nil {
++			return e
++		}
++		return g.check()
++	})
++}
++
++// nsAdoptProof159 receives a complete file-and-page proof callback.
++func (s *Store) nsAdoptProof159(g *nsGen, journal journalReader, verify func() error) error {
+ 	m := &g.meta
+ 	if m.StoreID != s.format.StoreID {
+ 		return errCheckpointForeign
+@@ -23293,9 +23630,7 @@
+ 	var fileErr error
+ 	var wg sync.WaitGroup
+ 	wg.Go(func() {
+-		if fileErr = verify(); fileErr == nil {
+-			fileErr = g.check()
+-		}
++		fileErr = verify()
+ 	})
+ 	blocks, err := journalBlockHashes(journal, m.Offset, nil, 0)
+ 	crc, crcErr := journalLastCRC(journal, m.Offset)
