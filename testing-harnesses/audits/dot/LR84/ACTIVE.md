@@ -1,0 +1,3 @@
+# LR84 active: shared pack-pipeline buffer credits
+
+Start at MA137 preferred source SHA-256 `9bca9fdc6a23cc945863bee0b6d84d4251ff7c7c4483487ff489ac3cad505927`. The first 150 deterministic simulations and instrumented native stage timings are preserved. The latter writes four authentic assets at two widths and compares reconstructed bytes. Next: calibrate against the measured full-buffer stage distributions, stress delayed short writers under changing worker balance, and rank credit mechanisms by backlog, short latency, and completion time. Track live queued buffers separately from the actual Go heap, current producer buffers, and pool residency. No production storage change or fsync policy change.
