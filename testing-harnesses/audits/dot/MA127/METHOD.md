@@ -1,0 +1,7 @@
+# MA127 active: make memory costs follow the pack path actually used
+
+Closed DF44_PARTIAL f59a37a6a703ecfe893fb522540d822336de658b, composed MA126 selection a277087c0358fc3839d0298ec1e34f891bd32f59d5bf18cf8a970acb0802f190. LR78's bounds and tiny-tree shortcuts stayed lab-only. Use audit/dot exclusively for publication.
+
+Audit compressor ownership and the immutable prepared dictionary in zeros3.go around the pack staging/provider and prepared DEFLATE paths. Independently test (1) delay allocating the stock DEFLATE writer until a worker hits a stdlib independent-record path, and (2) store the bounded dictionary index in unsigned 16-bit elements because absolute tail positions plus the zero sentinel never exceed 32,768. Compare separate arrays with one capped coallocation. Keep record-local head behavior and wire bytes unchanged. A worker that already needed the stdlib writer remains reusable; no global pooling or eviction changes.
+
+Measure fresh workers and warm codec transitions across raw, prepared, preset, blocked DEFLATE, direct native, and existing fallback A/B. Verify stored outputs and finished pack digests, and include real double dictionary records and physical Verify. Separate allocation B/op, collected live heap, and elapsed time. Test limit edges and maximum dictionary, shared context initialization under race, and the native DF44 unit and translation controls before selecting a patch.
