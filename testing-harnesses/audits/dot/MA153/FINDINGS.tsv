@@ -1,0 +1,5 @@
+id	area	result	selection
+MA153-A	lookup vs construction	binary fast isolated hits but slower build and larger retained metadata with shared strings	no change
+MA153-B	native planning ratios	instrumented 1.11–1.26 ordinary and 3.33 physical duplicate probes/key; no reliable setup-inclusive improvement	model controls only
+MA153-C	hex encoder	word-table clear encode gain but exact frozen native source not consistently faster	tested patch retained, not selected
+MA153-D	reproduction	frozen complete native reports byte-identical for 513 and 4096 keys	keep fixture generators, not raw data payloads

@@ -1,0 +1,53 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA153HexControls/stdlib/encode-2         	 3202754	        36.56 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/stdlib/encode-2         	 1820910	        59.60 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/stdlib/encode-2         	 1932525	        58.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/stdlib/encode-2         	 2558478	        51.80 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/stdlib/encode-2         	 3129889	        41.15 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/stdlib/encode-2         	 2374006	        49.87 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/stdlib/lookup-2         	  666745	       165.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/stdlib/lookup-2         	  738610	       145.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/stdlib/lookup-2         	  756991	       139.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/stdlib/lookup-2         	  973792	       122.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/stdlib/lookup-2         	  962656	       132.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/stdlib/lookup-2         	  901402	       130.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/pairs/encode-2          	 5112658	        22.50 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/pairs/encode-2          	 5295523	        23.46 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/pairs/encode-2          	 4572560	        23.94 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/pairs/encode-2          	 3082233	        36.26 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/pairs/encode-2          	 3628515	        37.45 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/pairs/encode-2          	 3254412	        37.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/pairs/lookup-2          	  247792	       436.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/pairs/lookup-2          	 1026888	       117.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/pairs/lookup-2          	  997153	       720.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/pairs/lookup-2          	 1052215	       112.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/pairs/lookup-2          	 1000000	       108.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/pairs/lookup-2          	 1082377	       108.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/table4/encode-2         	 6067454	        19.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/table4/encode-2         	 7534772	        13.83 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/table4/encode-2         	 8150593	        14.04 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/table4/encode-2         	 8939895	        16.29 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/table4/encode-2         	 9234866	        13.34 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/table4/encode-2         	 8998978	        13.29 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/table4/lookup-2         	 1174860	        93.27 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/table4/lookup-2         	 1374406	        86.60 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/table4/lookup-2         	 1283347	        91.59 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/table4/lookup-2         	 1282278	        97.20 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/table4/lookup-2         	 1368212	        89.09 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/table4/lookup-2         	  983024	       139.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/swar/encode-2           	 4045846	        40.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/swar/encode-2           	 4292376	        32.56 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/swar/encode-2           	 5506504	        24.99 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/swar/encode-2           	 4077822	        25.06 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/swar/encode-2           	 5981972	        20.92 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/swar/encode-2           	 5759194	        25.61 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/swar/lookup-2           	  291846	       478.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/swar/lookup-2           	  282369	       368.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/swar/lookup-2           	  909883	       233.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/swar/lookup-2           	 1031654	       120.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/swar/lookup-2           	  819436	       166.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA153HexControls/swar/lookup-2           	  754261	       206.3 ns/op	       0 B/op	       0 allocs/op
+PASS

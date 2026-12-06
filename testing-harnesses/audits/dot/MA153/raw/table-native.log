@@ -1,0 +1,14 @@
+=== RUN   TestMA153TierKeyParity
+--- PASS: TestMA153TierKeyParity (0.12s)
+=== RUN   TestMA153NativeObservations
+NATIVE153	128	121	7	21
+--- PASS: TestMA153NativeObservations (0.12s)
+=== RUN   TestDF37ClassifyOneWalk
+    zeros3_df37_linux_test.go:580: fixture: 3 packs equal
+    zeros3_df37_linux_test.go:584: after one placement pass: 3 packs equal
+--- PASS: TestDF37ClassifyOneWalk (0.15s)
+=== RUN   TestTierRebalance_DryRunThenApplyOnLooseChunks
+--- PASS: TestTierRebalance_DryRunThenApplyOnLooseChunks (0.06s)
+=== RUN   TestTierRebalance_MixedPacksAreRewritten
+--- PASS: TestTierRebalance_MixedPacksAreRewritten (0.08s)
+PASS
