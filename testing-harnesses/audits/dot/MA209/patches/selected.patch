@@ -1,0 +1,22 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -23619,7 +23619,9 @@
+ 	if _, err := tmp.Write(make([]byte, sealSegHeaderSize)); err != nil {
+ 		return m, err
+ 	}
+-	r := bufio.NewReaderSize(io.NewSectionReader(src, start, limit-start), journalReadBuffer)
++	remaining := limit - start
++	buffer := int(min(int64(journalReadBuffer), max(int64(journalHeaderSize), remaining)))
++	r := bufio.NewReaderSize(io.NewSectionReader(src, start, remaining), buffer)
+ 	m = sealSegMeta{Start: start, FirstSeq: prevSeq + 1}
+ 	var idx []sealIndexEntry
+ 	var block bytes.Buffer
+@@ -23708,7 +23710,7 @@
+ 	}
+ 	copy(m.SHA[:], hf.Sum(nil))
+ 	ref := &sealSegRef{meta: m, path: tmp.Name()}
+-	if err := ref.verify(make([]byte, 1<<20)); err != nil {
++	if err := ref.verify(make([]byte, min(1<<20, size))); err != nil {
+ 		return m, err
+ 	}
+ 	got, err := ref.index(store)

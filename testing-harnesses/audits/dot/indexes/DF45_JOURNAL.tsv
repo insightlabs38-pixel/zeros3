@@ -3,3 +3,4 @@ MA207	a395574442d3954b397fd5ece0f5da04362292c63d3b804d31529a5524578ea6	scanJourn
 LR135	b55f3c2c330435fef9bcc17f694819bf5bc835637ad5d4dca7849bb0a34c9e5f	scanJournalGroups;journalGroupStart;openGroupedJournal	4 full papers; native ext4 and framed control	PROMISING	../LR135/REPORT.md	../LR135/patches/window-256k-preview.patch
 MA208	b55f3c2c330435fef9bcc17f694819bf5bc835637ad5d4dca7849bb0a34c9e5f	scanJournalRange;writeSealSegment	legacy replay+seal+race	EFFECTIVE	../MA208/REPORT.md	../MA208/patches/selected.patch
 LR136	f8976ac61baa5a5674842479571ec7b778a34e245c6816d9c68a11a356138b21	nsLimit;nsConsolidateAt;nsKick;nsConsolidate;nsBuild	5 full papers; native schedule ablation	NEGATIVE_WITH_EVIDENCE for default cadence change	../LR136/README.md	-
+MA209	f8976ac61baa5a5674842479571ec7b778a34e245c6816d9c68a11a356138b21	writeSealSegment;sealSegRef.verify;sealJournal	multi-size framed+native incremental+compat+race	EFFECTIVE	../MA209/README.md	../MA209/patches/selected.patch

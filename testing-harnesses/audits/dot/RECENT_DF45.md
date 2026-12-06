@@ -19,3 +19,5 @@ and validate the producer guard before testing any later forward merge.
 - **MA207** bounds grouped replay buffering to the remaining replay extent. Apply MA207/patches/selected.patch after MA205. MA206 was preview only. Cumulative SHA-256: b55f3c2c330435fef9bcc17f694819bf5bc835637ad5d4dca7849bb0a34c9e5f. Official producer identity unchanged.
 
 - **MA208** caps the default legacy replay buffer to its known remaining extent. Apply MA208/patches/selected.patch after MA207; seal and borrowed previews are not in this chain. Cumulative SHA-256: f8976ac61baa5a5674842479571ec7b778a34e245c6816d9c68a11a356138b21. Official producer identity unchanged.
+
+- **MA209** caps the sealed journal writer's input and staged verifier buffers, preserving complete validation. Apply MA209/patches/selected.patch after MA208. Cumulative SHA-256: 50cb78f5eb00c0c4fbe1261bec7055feff97b6b86f523132594f4696042f376c. Official producer identity unchanged.

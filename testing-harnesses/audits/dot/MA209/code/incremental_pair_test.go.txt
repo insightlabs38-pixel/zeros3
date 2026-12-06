@@ -1,0 +1,89 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strconv"
+	"testing"
+	"time"
+)
+
+func TestMA209IncrementalPair(t *testing.T) {
+	root := os.Getenv("MA208_STORE")
+	if root == "" {
+		t.Skip("set clone root")
+	}
+	n, err := strconv.Atoi(os.Getenv("MA208_N"))
+	if err != nil || n < 1 {
+		t.Fatal("set tail count")
+	}
+	s, e := OpenStore(root)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if os.Getenv("MA208_BUILD") == "1" {
+		if e = s.nsConsolidate(true); e != nil {
+			t.Fatal(e)
+		}
+		r, e := s.sealJournal(sealOptions{min: 1})
+		if e != nil || r.NewSegments != 1 {
+			t.Fatal(r, e)
+		}
+		for i := 1024; i < 1024+n; i++ {
+			if _, e = s.PutObject("bench", fmt.Sprintf("row-%05d", i), ma208Body(i), "", nil); e != nil {
+				t.Fatal(e)
+			}
+		}
+		if e = s.nsConsolidate(true); e != nil {
+			t.Fatal(e)
+		}
+		if e = s.Close(); e != nil {
+			t.Fatal(e)
+		}
+		return
+	}
+	pre := s.journal.log.sealedEnd()
+	end := s.journal.writeOffset
+	if pre <= 0 || pre >= end {
+		t.Fatal("invalid sealed starter")
+	}
+	runtime.GC()
+	var a, b runtime.MemStats
+	runtime.ReadMemStats(&a)
+	now := time.Now()
+	r, e := s.sealJournal(sealOptions{min: 1})
+	dt := time.Since(now)
+	runtime.ReadMemStats(&b)
+	if e != nil || r.NewSegments != 1 || r.SealedBefore != pre || r.SealedEnd != end {
+		t.Fatal(e, r)
+	}
+	if e = s.Close(); e != nil {
+		t.Fatal(e)
+	}
+	desc, e := os.ReadFile(filepath.Join(root, "journal", journalSealDesc))
+	if e != nil {
+		t.Fatal(e)
+	}
+	s, e = OpenStoreShared(root)
+	if e != nil {
+		t.Fatal(e)
+	}
+	for i := range 57 {
+		row := (i*137 + 1021) % (1024 + n)
+		if i < 12 {
+			row = 1024 + i*(n-1)/11
+		}
+		_, b, e := s.GetObject("bench", fmt.Sprintf("row-%05d", row))
+		if e != nil || !bytes.Equal(b, ma208Body(row)) {
+			t.Fatal(row, e)
+		}
+	}
+	if e = s.Close(); e != nil {
+		t.Fatal(e)
+	}
+	fmt.Printf("MA209PAIR mode=%s n=%d ns=%d heap=%d alloc=%d tail=%d stored=%d desc=%x\n", os.Getenv("MA208_MODE"), n, dt.Nanoseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs, end-pre, r.NewStored, sha256.Sum256(desc))
+}
