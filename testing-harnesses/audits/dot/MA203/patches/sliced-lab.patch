@@ -1,0 +1,23 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -43342,13 +43342,14 @@
+ 		for hi < len(owned) && owned[hi] == owned[hi-1]+1 && int64(hi-lo) < maxPages {
+ 			hi++
+ 		}
+-		run := make([]*remotePage, 0, hi-lo)
+-		dst := make([][]byte, 0, hi-lo)
+-		for _, idx := range owned[lo:hi] {
+-			p := pages[idx-first]
+-			start := idx * remotePageBytes
++		// owned[lo:hi] is contiguous: its pages are a view, not a new list.
++		startPage := owned[lo] - first
++		run := pages[startPage : startPage+int64(hi-lo)]
++		dst := make([][]byte, len(run))
++		for i, p := range run {
++			start := p.k.idx * remotePageBytes
+ 			p.data = make([]byte, min(remotePageBytes, size-start))
+-			run, dst = append(run, p), append(dst, p.data)
++			dst[i] = p.data
+ 		}
+ 		wg.Add(1)
+ 		go func() {

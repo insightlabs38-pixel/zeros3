@@ -1,0 +1,85 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -43319,7 +43319,6 @@
+ // fill fetches the owned pages of key, one GET per run of consecutive pages
+ // (at most remoteMaxGetBytes), runs concurrently.
+ func (r *remoteStore) fill(key string, size int64, pages []*remotePage, owned []int64, first int64) {
+-	var wg sync.WaitGroup
+ 	maxPages := max(1, r.pieceBytes()/remotePageBytes)
+ 	name := r.diskName(key)
+ 	if name != "" {
+@@ -43337,39 +43336,51 @@
+ 		}
+ 		owned = kept
+ 	}
++	if len(owned) == 0 {
++		return
++	}
++	firstOwned := owned[0]
++	if int64(len(owned)) <= maxPages && owned[len(owned)-1]-firstOwned+1 == int64(len(owned)) {
++		lo := firstOwned - first
++		r.fillRun(key, size, name, pages[lo:lo+int64(len(owned))])
++		return
++	}
++	var wg sync.WaitGroup
+ 	for lo := 0; lo < len(owned); {
+ 		hi := lo + 1
+ 		for hi < len(owned) && owned[hi] == owned[hi-1]+1 && int64(hi-lo) < maxPages {
+ 			hi++
+ 		}
+-		run := make([]*remotePage, 0, hi-lo)
+-		dst := make([][]byte, 0, hi-lo)
+-		for _, idx := range owned[lo:hi] {
+-			p := pages[idx-first]
+-			start := idx * remotePageBytes
+-			p.data = make([]byte, min(remotePageBytes, size-start))
+-			run, dst = append(run, p), append(dst, p.data)
+-		}
+-		wg.Add(1)
+-		go func() {
+-			defer wg.Done()
+-			done := 0 // pages are published as they arrive, so a reader need not wait for the whole GET
+-			err := r.getInto(context.Background(), key, size, run[0].k.idx*remotePageBytes, dst, func(i int) {
+-				if name != "" {
+-					r.disk.put(name, run[i].k.idx, run[i].data)
+-				}
+-				r.settle(run[i:i+1], nil)
+-				done = i + 1
+-			})
+-			if done < len(run) {
+-				r.settle(run[done:], cmp.Or(err, errors.New("remote: range ended early")))
+-			}
+-		}()
++		startPage := owned[lo] - first
++		run := pages[startPage : startPage+int64(hi-lo)]
++		wg.Go(func() { r.fillRun(key, size, name, run) })
+ 		lo = hi
+ 	}
+ 	wg.Wait()
+ }
+ 
++// fillRun publishes the supplied consecutive, owned pages as the ranged
++// response arrives. Multiple runs are still independently scheduled.
++func (r *remoteStore) fillRun(key string, size int64, name string, run []*remotePage) {
++	dst := make([][]byte, len(run))
++	for i, p := range run {
++		start := p.k.idx * remotePageBytes
++		p.data = make([]byte, min(remotePageBytes, size-start))
++		dst[i] = p.data
++	}
++	done := 0
++	err := r.getInto(context.Background(), key, size, run[0].k.idx*remotePageBytes, dst, func(i int) {
++		if name != "" {
++			r.disk.put(name, run[i].k.idx, run[i].data)
++		}
++		r.settle(run[i:i+1], nil)
++		done = i + 1
++	})
++	if done < len(run) {
++		r.settle(run[done:], cmp.Or(err, errors.New("remote: range ended early")))
++	}
++}
++
+ // readAt reads p at off of key (an object of size bytes) through the page
+ // cache, or with direct ranged GETs when cached is false or the cache is off.
+ func (r *remoteStore) readAt(key string, size int64, p []byte, off int64, cached bool) error {

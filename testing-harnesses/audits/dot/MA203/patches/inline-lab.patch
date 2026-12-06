@@ -1,0 +1,29 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -43350,9 +43350,7 @@
+ 			p.data = make([]byte, min(remotePageBytes, size-start))
+ 			run, dst = append(run, p), append(dst, p.data)
+ 		}
+-		wg.Add(1)
+-		go func() {
+-			defer wg.Done()
++		fetch := func() {
+ 			done := 0 // pages are published as they arrive, so a reader need not wait for the whole GET
+ 			err := r.getInto(context.Background(), key, size, run[0].k.idx*remotePageBytes, dst, func(i int) {
+ 				if name != "" {
+@@ -43364,7 +43362,14 @@
+ 			if done < len(run) {
+ 				r.settle(run[done:], cmp.Or(err, errors.New("remote: range ended early")))
+ 			}
+-		}()
++		}
++		// The final request needs no extra goroutine. Earlier disjoint
++		// ranges are already in flight and still overlap this call.
++		if hi == len(owned) {
++			fetch()
++		} else {
++			wg.Go(fetch)
++		}
+ 		lo = hi
+ 	}
+ 	wg.Wait()

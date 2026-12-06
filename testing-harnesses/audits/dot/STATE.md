@@ -1,2 +1,2 @@
 # Audit checkpoint
-MA202 complete: sampled physical cache accounting selected; existing cache format retained. MA203 isolates one-GET fill overhead.
+MA203 active: native remote single-GET dispatch and contiguous page views. Four comparison patches and exact rebased preview are preserved.
