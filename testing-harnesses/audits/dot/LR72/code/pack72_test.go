@@ -183,6 +183,9 @@ func TestLR72Archive(t *testing.T) {
 	for _, name := range keys {
 		history := hs[name]
 		for _, mode := range policyList72() {
+			if wanted := os.Getenv("LR72_MODES"); wanted != "" && !strings.Contains(","+wanted+",", ","+mode.name+",") {
+				continue
+			}
 			var store packSet71
 			var states []state72
 			var prior *before72
@@ -193,7 +196,7 @@ func TestLR72Archive(t *testing.T) {
 			for version, x := range history {
 				nOld = len(store.list)
 				s := state72{native: physical71{a: x}}
-				now := new(before72)
+				now := &before72{source: sha256.Sum256(x.buf)}
 				var μs int64
 				prepare := planner72(t, mode, prior, now, &s.stats)
 				var actualOld int

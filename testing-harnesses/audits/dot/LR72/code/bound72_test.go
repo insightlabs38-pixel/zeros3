@@ -32,6 +32,8 @@ type cutKey72 struct {
 	p, q uint64
 }
 type before72 struct {
+	source     [32]byte
+	cuts       []int
 	raw        []byte
 	frames     []frame72
 	priorStock []frame72
@@ -42,9 +44,11 @@ type anchor72 struct {
 }
 type stats72 struct{ matches, trials, rawChecked, atomReject, reuseN, reuseB, planningMemory int }
 type policy72 struct {
+	locked, capped, floor              bool
 	name                               string
 	typed, weighted, stockAtlas, dense bool
 	fixed, target                      int
+	floorTarget, floorKind             int
 }
 
 func policyList72() []policy72 {
@@ -52,6 +56,15 @@ func policyList72() []policy72 {
 		{name: "typed-4096", target: 4096}, {name: "typed-8192", target: 8192}, {name: "fixed-4096", fixed: 4096},
 		{name: "payload-prior", dense: true}, {name: "typed-prior", typed: true}, {name: "weighted-prior", typed: true, weighted: true},
 		{name: "weighted-stock-atlas", typed: true, weighted: true, stockAtlas: true},
+		{name: "minfill", floor: true},
+		{name: "minfill-1024", floor: true, floorTarget: 1024},
+		{name: "minfill-1536", floor: true, floorTarget: 1536},
+		{name: "minfill-2560", floor: true, floorTarget: 2560},
+		{name: "minfill-3072", floor: true, floorTarget: 3072},
+		{name: "minfill-items", floor: true, floorTarget: 2048, floorKind: 1},
+		{name: "minfill-raw", floor: true, floorTarget: 2048, floorKind: 2},
+		{name: "locked-prior", typed: true, weighted: true, locked: true, capped: true},
+		{name: "locked-with-stock", typed: true, weighted: true, stockAtlas: true, locked: true, capped: true},
 	}
 }
 func snapshot72(secs []repIXSec) []section72 {
@@ -134,7 +147,7 @@ func edges72(b []byte, s section72, points []int, prior *before72, pol policy72,
 	stats.planningMemory = max(stats.planningMemory, len(index)*192)
 	var found []anchor72
 	try := func(a int) {
-		if a < s.lo || a > s.hi-minPrior72 {
+		if a < s.lo || a > s.hi-minPrior72 || (pol.capped && stats.rawChecked >= len(b)*8) {
 			return
 		}
 		k := key72(s.typ, b[a:])
@@ -318,6 +331,23 @@ func planner72(t testing.TB, policy policy72, prior *before72, cur *before72, st
 		cur.priorStock = frames72(stock, all)
 		var cuts []int
 		switch {
+		case policy.locked && prior != nil && cur.source != ([32]byte{}) && cur.source == prior.source:
+			cuts = slices.Clone(prior.cuts)
+			stats.reuseN, stats.reuseB = len(cuts), n
+		case policy.floor:
+			for _, sec := range all {
+				i := sort.SearchInts(stock, sec.lo+1)
+				j := sort.SearchInts(stock, sec.hi+1)
+				if policy.floorKind == 1 && len(sec.offsets) < 2 || policy.floorKind == 2 && len(sec.offsets) >= 2 {
+					cuts = append(cuts, stock[i:j]...)
+					continue
+				}
+				target := policy.floorTarget
+				if target == 0 {
+					target = 2048
+				}
+				cuts = append(cuts, floor72(sec, stock[i:j], target)...)
+			}
 		case policy.fixed > 0:
 			for i := policy.fixed; i < n; i += policy.fixed {
 				cuts = append(cuts, i)
@@ -333,7 +363,11 @@ func planner72(t testing.TB, policy policy72, prior *before72, cur *before72, st
 				j := sort.SearchInts(stock, s.hi+1)
 				old := stock[i:j]
 				a := edges72(data, s, old, prior, policy, stats)
-				cuts = append(cuts, splice72(s, old, choose72(a, s, policy.weighted), stats)...)
+				if policy.locked {
+					cuts = append(cuts, locked72(s, old, a, stats)...)
+				} else {
+					cuts = append(cuts, splice72(s, old, choose72(a, s, policy.weighted), stats)...)
+				}
 			}
 		}
 		if err != nil {
@@ -349,8 +383,66 @@ func planner72(t testing.TB, policy policy72, prior *before72, cur *before72, st
 			}
 			before = c
 		}
+		cur.cuts = slices.Clone(cuts)
 		cur.frames = frames72(cuts, all)
 		stats.planningMemory += len(data) + len(cur.frames)*48
 		return cuts, nil
 	}
+}
+
+// A context-free comparator: remove short adjacent native pieces within
+// a section before attributing any gain to historical boundaries.
+func floor72(s section72, stock []int, target int) []int {
+	var out []int
+	p := s.lo
+	for _, cut := range stock {
+		if cut-p < target && cut != s.hi {
+			continue
+		}
+		out = append(out, cut)
+		p = cut
+	}
+	return out
+}
+func locked72(s section72, stock []int, edges []anchor72, stats *stats72) []int {
+	if len(edges) == 0 {
+		return slices.Clone(stock)
+	}
+	known := make(map[[2]int]bool)
+	for _, e := range edges {
+		known[[2]int{e.a, e.b}] = true
+	}
+	var barriers []anchor72
+	last := s.lo
+	for _, c := range stock {
+		if known[[2]int{last, c}] {
+			barriers = append(barriers, anchor72{last, c, true})
+		}
+		last = c
+	}
+	var out []int
+	p := s.lo
+	fill := func(q int) {
+		if q <= p {
+			return
+		}
+		lst := stock[sort.SearchInts(stock, p+1):sort.SearchInts(stock, q+1)]
+		var available []anchor72
+		for _, o := range edges {
+			if o.a >= p && o.b <= q {
+				available = append(available, o)
+			}
+		}
+		sec := section72{lo: p, hi: q}
+		out = append(out, splice72(sec, lst, choose72(available, sec, true), stats)...)
+	}
+	for _, z := range barriers {
+		fill(z.a)
+		out = append(out, z.b)
+		stats.reuseB += z.b - z.a
+		stats.reuseN++
+		p = z.b
+	}
+	fill(s.hi)
+	return out
 }
