@@ -1,2 +1,2 @@
 # Audit checkpoint
-MA185 complete: preserve decoded-only scratch release preview; MA184 stays selected. LR122 checks mixed-run ownership.
+LR122 active: test mixed read ownership and copy costs; MA185 remains a separate preview.

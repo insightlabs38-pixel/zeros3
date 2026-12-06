@@ -1,0 +1,2 @@
+# LR122: when a small verified raw view holds the whole mixed encoded window
+Compare no copy, copy into unused existing decode-arena capacity, and a narrowly priced independent pool checkout; keep all verified bytes, raw representation, digest, range semantics and ownership. Run raw-only, conventional mixtures, sparse raw, and a constructed release-derived mix. Measure held bytes and actual bytes copied, with quiet throughput controls and race.
