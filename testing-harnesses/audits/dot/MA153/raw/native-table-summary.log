@@ -1,0 +1,23 @@
+shape targets probes probes/key steps packs
+small 91 115 1.26 1 1
+large 513 569 1.11 1 1
+retiering-duplicates 513 1707 3.33 1 3
+shape variant median_setup_ns median_plan_ns paired_t/base allocated_B allocs
+small hex 1177 95238 1.000 25384 45
+small hex-pairs 1713 97262 1.005 29556 48
+small freeze 23981 104758 1.164 38616 53
+small slots 19169 96465 1.055 34516 52
+small hex-lib-hook 1507 100386 1.044 33624 48
+small hex-table4 1322 88463 1.038 33624 48
+large hex 1082 297904 1.000 113844 46
+large hex-pairs 1912 270753 0.924 113908 48
+large freeze 91653 369737 1.203 154956 52
+large slots 88478 341475 1.025 149600 53
+large hex-lib-hook 1897 301039 1.041 117976 48
+large hex-table4 1512 288910 0.974 109760 46
+retiering-duplicates hex 1307 849126 1.000 333200 87
+retiering-duplicates hex-pairs 2243 857804 1.030 333264 89
+retiering-duplicates freeze 95844 839831 1.021 370204 92
+retiering-duplicates slots 92945 919757 1.109 364848 93
+retiering-duplicates hex-lib-hook 1818 833302 1.006 333224 88
+retiering-duplicates hex-table4 1542 791894 0.974 333224 88
