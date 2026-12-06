@@ -1,0 +1,5 @@
+# Cross-checks on durability and I/O concurrency
+- [Oxbow, OSDI 2026](https://www.usenix.org/system/files/osdi26-kim-jongyul.pdf), split journaling: its staged durability and background commit use a host/device contract that ZeroS3 cannot assume. This batch leaves the external publication barrier where it was.
+- [OrchFS, FAST 2025](https://www.usenix.org/system/files/fast25-zhan.pdf), §§2–4: insufficient I/O concurrency can underutilize SSDs. It achieves concurrency with file-system and device mechanisms, so we test overlap only on independent application-level page files and retain a tmpfs control.
+- [CETOFS, FAST 2026](https://www.usenix.org/system/files/fast26-jia.pdf), §§2–4: remote access changes concurrency and atomicity costs; offloaded guarantees rely on the remote server. Local ext4 wins do not establish results on remote or network file systems.
+- [Can Applications Recover from fsync Failures?, ATC 2020](https://www.usenix.org/conference/atc20/presentation/rebello): fsync failures and filesystem behavior differ, so we distinguish the injected error, process death, and untested power loss. A retry without a new correctness proof is not proposed.

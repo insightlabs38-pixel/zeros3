@@ -1,0 +1,4 @@
+# Reproduce
+Use the same exact MA177 engine and minimal module as LR115. Copy LR115 code/writer_test.go and code/put_test.go, generate pages_test.go with LR115 code/gen.py, then add this batch's code/*.go. That includes the LR115 lanes template updated with adaptive mode. Don't include the older LR115 durable_test.go at the same time.
+
+Run `go test -v -run '^TestLR116NativeShapePanel$' -count=2` with Go 1.27, GOGC=73 and pinned P4, then once with pinned P2 to record adaptive decisions. The old mixed logs exclude the adaptive mode; fixed-width comparisons remain as prior receipts. For real ext4 use TMPDIR on scratch and confirm filesystem with findmnt. Re-run `^TestLR116(ContendingColdWriters|ProcessDeathPublicationFence)$` on scratch and under -race. The test child kills only its isolated test process. No production store is touched.
