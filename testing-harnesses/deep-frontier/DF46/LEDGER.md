@@ -41,3 +41,4 @@
   consolidation is on (`TestDF46ConsolidationNotSplit`, fails without the floor).
 - 21:47Z regression subset (Rebalance|Repack|Cold|Tier|DF23|DF33|Carry|Locality|Maint|DF35|DF44|DF37|DF46|
   Offload|Recall|Remote) PASS; DF37ClassifyOneWalk had compared packClass whole, so the lead moved out of it.
+- 21:59Z h46 fetched (sha512-checked, `raw/h46/manifest-h46.tsv`); binaries cand.test e02418bd, base.test e7cd9eac; 3 reps running.
