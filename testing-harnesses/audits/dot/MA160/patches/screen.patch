@@ -1,0 +1,54 @@
+--- zeros3.go
++++ zeros3.go
+@@ -22136,7 +22136,10 @@
+ 			}
+ 		}
+ 	}
+-	todo := make(chan int, len(out))
++	if reuse == len(out) {
++		return out, nil
++	}
++	todo := make(chan int, len(out)-reuse)
+ 	for i := reuse; i < len(out); i++ {
+ 		todo <- i
+ 	}
+@@ -22145,7 +22148,7 @@
+ 	errs := make([]error, 8)
+ 	for w := range min(runtime.GOMAXPROCS(0), 8, max(len(out)-reuse, 1)) {
+ 		wg.Go(func() {
+-			buf := make([]byte, 1<<20)
++			var buf []byte
+ 			for i := range todo {
+ 				off := int64(i) * block
+ 				size := min(block, to-off)
+@@ -22158,9 +22161,15 @@
+ 					size -= tailAt - off
+ 					off = tailAt
+ 				}
+-				if n, err := io.CopyBuffer(h, io.NewSectionReader(f, off, size), buf); err != nil || n != size {
+-					errs[w] = cmp.Or(err, io.ErrUnexpectedEOF)
+-					return
++				if size > 0 {
++					want := int(min(size, 1<<20))
++					if cap(buf) < want {
++						buf = make([]byte, want)
++					}
++					if n, err := io.CopyBuffer(h, io.NewSectionReader(f, off, size), buf[:want]); err != nil || n != size {
++						errs[w] = cmp.Or(err, io.ErrUnexpectedEOF)
++						return
++					}
+ 				}
+ 				h.Sum(out[i][:0])
+ 			}
+@@ -22189,7 +22198,10 @@
+ 		return sum, 0, err
+ 	}
+ 	h := sha256.New()
+-	n, err := io.CopyBuffer(h, io.NewSectionReader(f, 0, end), make([]byte, 1<<20))
++	var n int64
++	if end > 0 {
++		n, err = io.CopyBuffer(h, io.NewSectionReader(f, 0, end), make([]byte, min(end, 1<<20)))
++	}
+ 	if err == nil && n != end {
+ 		err = io.ErrUnexpectedEOF
+ 	}

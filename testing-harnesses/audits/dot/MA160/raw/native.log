@@ -1,0 +1,20 @@
+=== RUN   TestMA160LegacyPrefix
+--- PASS: TestMA160LegacyPrefix (0.01s)
+=== RUN   TestNamespaceGenerationBlockHashes
+--- PASS: TestNamespaceGenerationBlockHashes (0.01s)
+=== RUN   TestNamespaceCheckpointMatchesHistoryMultipartAndTail
+--- PASS: TestNamespaceCheckpointMatchesHistoryMultipartAndTail (0.01s)
+=== RUN   TestDF40SealRoundTrip
+=== RUN   TestDF40SealRoundTrip/checkpoint
+=== RUN   TestDF40SealRoundTrip/checkpointoff
+--- PASS: TestDF40SealRoundTrip (0.12s)
+    --- PASS: TestDF40SealRoundTrip/checkpoint (0.03s)
+    --- PASS: TestDF40SealRoundTrip/checkpointoff (0.02s)
+=== RUN   TestDF40ReopenReadsLittle
+--- PASS: TestDF40ReopenReadsLittle (0.26s)
+=== RUN   TestDF40SealConcurrent
+--- PASS: TestDF40SealConcurrent (0.15s)
+=== RUN   TestFB01ConflictingCheckpoint
+--- PASS: TestFB01ConflictingCheckpoint (0.07s)
+PASS
+ok  	zeros3	0.636s
