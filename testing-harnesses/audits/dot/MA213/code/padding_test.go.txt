@@ -1,0 +1,283 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/gob"
+	"errors"
+	"fmt"
+	"hash/crc32"
+	"io"
+	"os"
+	"path/filepath"
+	"reflect"
+	"runtime"
+	"slices"
+	"strconv"
+	"syscall"
+	"testing"
+	"time"
+)
+
+type ma213Page struct {
+	off, size int64
+	key       [32]byte
+	lane      int
+}
+type ma213Run struct{ off, old, length int64 }
+type ma213Pad struct{ at, count int64 }
+
+func ma213Read(t *testing.T, path string) ([]byte, []ma213Page, nsMeta, int64) {
+	t.Helper()
+	f, e := os.Open(path)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer f.Close()
+	data, e := io.ReadAll(f)
+	if e != nil {
+		t.Fatal(e)
+	}
+	m, cut, e := readNSGenTrailer(f, int64(len(data)-sha256.Size))
+	if e != nil {
+		t.Fatal(e)
+	}
+	if sha256.Sum256(data[:len(data)-sha256.Size]) != [32]byte(data[len(data)-sha256.Size:]) {
+		t.Fatal("wrong source generation SHA")
+	}
+	var pages []ma213Page
+	for which, d := range []*nsDirectory{&m.Obj, &m.Hist} {
+		for i, off := range d.Off {
+			n := int64(d.Len[i])
+			pages = append(pages, ma213Page{int64(off), n, sha256.Sum256(data[int64(off) : int64(off)+n]), which})
+		}
+	}
+	return data, pages, *m, cut
+}
+func ma213Candidates(t *testing.T, old, next []byte, a, b []ma213Page) []ma213Run {
+	t.Helper()
+	type key struct {
+		sha  [32]byte
+		lane int
+	}
+	m := map[key]ma213Page{}
+	for _, p := range a {
+		m[key{p.key, p.lane}] = p
+	}
+	var runs []ma213Run
+	for _, p := range b {
+		prev, ok := m[key{p.key, p.lane}]
+		if !ok {
+			continue
+		}
+		if prev.size != p.size || !bytes.Equal(old[prev.off:prev.off+prev.size], next[p.off:p.off+p.size]) {
+			t.Fatal("digest matched different bytes")
+		}
+		if len(runs) > 0 {
+			r := &runs[len(runs)-1]
+			if r.off+r.length == p.off && r.old+r.length == prev.off {
+				r.length += p.size
+				continue
+			}
+		}
+		runs = append(runs, ma213Run{p.off, prev.off, p.size})
+	}
+	return runs
+}
+func ma213Plan(runs []ma213Run, cap int64) ([]ma213Pad, int64, int64) {
+	const B int64 = 4096
+	var shifts []ma213Pad
+	var padding, aligned int64
+	for _, r := range runs {
+		extra := (r.old - r.off - padding) % B
+		if extra < 0 {
+			extra += B
+		}
+		prefix := (B - r.old%B) % B
+		reuse := max(int64(0), (r.length-prefix)/B*B)
+		if reuse == 0 || reuse <= extra || padding+extra > cap {
+			continue
+		}
+		if extra > 0 {
+			shifts = append(shifts, ma213Pad{r.off, extra})
+			padding += extra
+		}
+		aligned += reuse
+	}
+	return shifts, padding, aligned
+}
+func ma213Publish(t *testing.T, dst string, data []byte, m nsMeta, cut int64, shifts []ma213Pad) int64 {
+	t.Helper()
+	f, e := os.CreateTemp(filepath.Dir(dst), ".ma213-offline-*.tmp")
+	if e != nil {
+		t.Fatal(e)
+	}
+	name := f.Name()
+	defer os.Remove(name)
+	adjust := func(d *nsDirectory) {
+		d.Off = slices.Clone(d.Off)
+		for i, off := range d.Off {
+			for _, s := range shifts {
+				if uint64(s.at) > off {
+					break
+				}
+				d.Off[i] += uint64(s.count)
+			}
+		}
+	}
+	adjust(&m.Obj)
+	adjust(&m.Hist)
+	h := sha256.New()
+	ow := io.MultiWriter(f, h)
+	var at int64
+	var zeros [4096]byte
+	for _, pad := range shifts {
+		if _, e := ow.Write(data[at:pad.at]); e != nil {
+			t.Fatal(e)
+		}
+		if _, e := f.Seek(pad.count, io.SeekCurrent); e != nil {
+			t.Fatal(e)
+		}
+		if _, e := h.Write(zeros[:pad.count]); e != nil {
+			t.Fatal(e)
+		}
+		at = pad.at
+	}
+	if _, e := ow.Write(data[at:cut]); e != nil {
+		t.Fatal(e)
+	}
+	var meta bytes.Buffer
+	if e := gob.NewEncoder(&meta).Encode(m); e != nil {
+		t.Fatal(e)
+	}
+	var tail [16]byte
+	binary.LittleEndian.PutUint32(tail[:4], uint32(meta.Len()))
+	binary.LittleEndian.PutUint32(tail[4:8], crc32.Checksum(meta.Bytes(), castagnoliTable))
+	copy(tail[8:], nsGenFooter)
+	if _, e := ow.Write(meta.Bytes()); e != nil {
+		t.Fatal(e)
+	}
+	if _, e := ow.Write(tail[:]); e != nil {
+		t.Fatal(e)
+	}
+	if _, e := f.Write(h.Sum(nil)); e != nil {
+		t.Fatal(e)
+	}
+	if e := f.Sync(); e != nil {
+		t.Fatal(e)
+	}
+	info, e := f.Stat()
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = f.Close(); e != nil {
+		t.Fatal(e)
+	}
+	if e = os.Rename(name, dst); e != nil {
+		t.Fatal(e)
+	}
+	if e = syncDir(filepath.Dir(dst)); e != nil {
+		t.Fatal(e)
+	}
+	return info.Sys().(*syscall.Stat_t).Blocks * 512
+}
+
+func TestMA213Padding(t *testing.T) {
+	root := os.Getenv("MA213_ROOT")
+	priorPath := os.Getenv("MA213_PRIOR")
+	cap, e := strconv.ParseInt(os.Getenv("MA213_CAP"), 10, 64)
+	if root == "" || priorPath == "" {
+		t.Skip("set scratch clone and verified prior")
+	}
+	if e != nil || cap < 0 || cap > 16<<10 {
+		t.Fatal("invalid padding cap")
+	}
+	dst := filepath.Join(root, "journal", nsGenName)
+	orig, e := os.Stat(dst)
+	if e != nil {
+		t.Fatal(e)
+	}
+	before, e := OpenStoreShared(root)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer before.Close()
+	disk := before.ns.gen
+	if disk == nil {
+		t.Fatal("preimage namespace proof not adopted")
+	}
+	prior, pp, pm, _ := ma213Read(t, priorPath)
+	next, np, nm, cut := ma213Read(t, dst)
+	if pm.StoreID != nm.StoreID || pm.Offset > nm.Offset {
+		t.Fatal("not an earlier generation from the same fixture")
+	}
+	runs := ma213Candidates(t, prior, next, pp, np)
+	var shared int64
+	for _, r := range runs {
+		shared += r.length
+	}
+	shifts, padding, aligned := ma213Plan(runs, cap)
+	blocks := ma213Publish(t, dst, next, nm, cut, shifts)
+	now := time.Now()
+	after, e := OpenStoreShared(root)
+	timing := time.Since(now).Nanoseconds()
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer after.Close()
+	if after.ns.gen == nil || before.ns.gen != disk || after.CheckpointFallback() != nil ||
+		after.ns.gen.meta.Sequence != before.ns.gen.meta.Sequence || after.ns.gen.meta.Offset != before.ns.gen.meta.Offset || !slices.Equal(after.ns.gen.meta.Blocks, before.ns.gen.meta.Blocks) {
+		t.Fatal("wrong generation or journal binding")
+	}
+	newImage, g2, outMeta, _ := ma213Read(t, dst)
+	if len(g2) != len(np) || !reflect.DeepEqual(nm.Strings, outMeta.Strings) {
+		t.Fatal("changed page count or dictionary")
+	}
+	for i, p := range g2 {
+		if p.key != np[i].key || p.size != np[i].size || p.lane != np[i].lane {
+			t.Fatal("page body or ordering changed")
+		}
+	}
+	var exact int
+	for j := range 127 {
+		i := (j*137 + 23) % 16384
+		if j < 64 {
+			i = j
+		}
+		k := lr136Key(i)
+		h0, l0, e0 := before.ListVersions("bench", k)
+		h1, l1, e1 := after.ListVersions("bench", k)
+		if e0 != nil || e1 != nil || !reflect.DeepEqual(l0, l1) || !reflect.DeepEqual(h0, h1) {
+			t.Fatal("namespace/history differs", k, e0, e1)
+		}
+		_, b0, e0 := before.GetObject("bench", k)
+		_, b1, e1 := after.GetObject("bench", k)
+		if (e0 == nil) != (e1 == nil) || !bytes.Equal(b0, b1) ||
+			(e0 != nil && (!errors.Is(e0, errNoSuchKey) || !errors.Is(e1, errNoSuchKey))) {
+			t.Fatal("latest bytes differ", k, e0, e1)
+		}
+		exact++
+		for _, h := range h0 {
+			x, m, e := before.headReplicaVersion("bench", k, h.versionID)
+			if e != nil {
+				t.Fatal(e)
+			}
+			y, n, e := after.headReplicaVersion("bench", k, h.versionID)
+			if e != nil || !reflect.DeepEqual(x, y) {
+				t.Fatal("version body binding differs", k, e)
+			}
+			p, e := before.readManifestRange(m, byteRange{start: 0, end: x.size - 1})
+			if e != nil {
+				t.Fatal(e)
+			}
+			q, e := after.readManifestRange(n, byteRange{start: 0, end: y.size - 1})
+			if e != nil || !bytes.Equal(p, q) {
+				t.Fatal("old version differs", k, e)
+			}
+			exact++
+		}
+	}
+	runtime.KeepAlive(before)
+	fmt.Printf("MA213 cap=%d padding=%d unpadded_aligned=%d aligned=%d logical=%d actual=%d original_blocks=%d blocks=%d exact=%d open_ns=%d shared=%d shifts=%d sha=%x\n", cap, padding, func() int64 { _, _, n := ma213Plan(runs, 0); return n }(), aligned, len(next), len(newImage), orig.Sys().(*syscall.Stat_t).Blocks*512, blocks, exact, timing, shared, len(shifts), sha256.Sum256(newImage))
+}
