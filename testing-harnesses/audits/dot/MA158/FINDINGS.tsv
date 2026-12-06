@@ -1,0 +1,31 @@
+stage	case	width_or_workers	arm	n	paired_elapsed	median_alloc_B	median_base_B
+native	native-db	0	virtual	8	1.048	2631136	2700748
+native	native-db	0	common	8	1.038	2631144	2700748
+native	native-db	4096	virtual	8	1.080	3048464	3048992
+native	native-db	4096	common	8	0.946	3048464	3048992
+native	native-db	65536	virtual	8	1.192	1568096	1699456
+native	native-db	65536	common	8	0.998	1568096	1699456
+native	native-elf	0	virtual	8	0.915	2959952	3061260
+native	native-elf	0	common	8	0.836	2960016	3061260
+native	native-elf	4096	virtual	8	1.247	3411504	3412032
+native	native-elf	4096	common	8	0.979	3411504	3412032
+native	native-elf	65536	virtual	8	1.049	1754704	1754968
+native	native-elf	65536	common	8	0.868	1754704	1754968
+native	native-log	0	virtual	8	1.231	2620648	2620748
+native	native-log	0	common	8	1.059	2621040	2620748
+native	native-log	4096	virtual	8	0.980	3043088	3144588
+native	native-log	4096	common	8	1.038	3043088	3144588
+native	native-log	65536	virtual	8	1.135	1567584	1567848
+native	native-log	65536	common	8	1.130	1567584	1567848
+warm	1 keys	1	lean	10	0.667	0	3840000
+warm	1 keys	1	hot	10	0.431	3840000	3840000
+warm	1 keys	32	lean	10	0.763	0	3840056
+warm	1 keys	32	hot	10	0.162	3840000	3840056
+warm	1 keys	8	lean	10	0.798	0	3840056
+warm	1 keys	8	hot	10	0.175	3840000	3840056
+warm	2 keys	1	lean	10	0.679	0	3840000
+warm	2 keys	1	hot	10	0.950	3840000	3840000
+warm	2 keys	32	lean	10	0.820	56	3840392
+warm	2 keys	32	hot	10	0.950	3840672	3840392
+warm	2 keys	8	lean	10	0.752	0	3840000
+warm	2 keys	8	hot	10	0.960	3840000	3840000

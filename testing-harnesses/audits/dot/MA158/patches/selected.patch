@@ -1,0 +1,159 @@
+--- zeros3.go
++++ zeros3.go
+@@ -9794,81 +9794,89 @@
+ 		if ok {
+ 			return d, nil
+ 		}
+-		flightKey := packDictFlightKey157{k, st}
+-		packDicts.Lock()
+-		// The first unlocked lookup is the common positive-cache path.
+-		if d, ok := packDicts.m[k]; ok {
+-			packDicts.Unlock()
+-			return d, nil
++		return st.loadPackDict158(i, k, sha)
++	}
++}
++
++// loadPackDict158 keeps proof and slow-path work outside the cache-hit
++// closure. In particular the digest need not escape on a positive hit.
++func (st *packState) loadPackDict158(i int32, k packDictKey, sha [32]byte) (packDictValue, error) {
++	var d packDictValue
++
++	flightKey := packDictFlightKey157{k, st}
++	packDicts.Lock()
++	// The first unlocked lookup is the common positive-cache path.
++	if d, ok := packDicts.m[k]; ok {
++		packDicts.Unlock()
++		return d, nil
++	}
++	work := packDicts.work[flightKey]
++	var owner bool
++	if work != nil {
++		packDicts.Unlock()
++		<-work.done
++		if work.value.data != nil {
++			return work.value, nil
++		}
++		// Preserve a fresh proof on failure, without pinning the error.
++	} else if len(packDicts.work) < packDictCacheEntries {
++		work = &packDictFlight157{done: make(chan struct{})}
++		if packDicts.work == nil {
++			packDicts.work = make(map[packDictFlightKey157]*packDictFlight157)
+ 		}
+-		work := packDicts.work[flightKey]
+-		var owner bool
+-		if work != nil {
+-			packDicts.Unlock()
+-			<-work.done
+-			if work.value.data != nil {
+-				return work.value, nil
+-			}
+-			// Preserve a fresh proof on failure, without pinning the error.
+-		} else if len(packDicts.work) < packDictCacheEntries {
+-			work = &packDictFlight157{done: make(chan struct{})}
+-			if packDicts.work == nil {
+-				packDicts.work = make(map[packDictFlightKey157]*packDictFlight157)
+-			}
+-			packDicts.work[flightKey] = work
+-			owner = true
+-			packDicts.Unlock()
+-			defer func() {
+-				packDicts.Lock()
+-				delete(packDicts.work, flightKey)
+-				close(work.done)
+-				packDicts.Unlock()
+-			}()
+-		} else {
++		packDicts.work[flightKey] = work
++		owner = true
++		packDicts.Unlock()
++		defer func() {
++			packDicts.Lock()
++			delete(packDicts.work, flightKey)
++			close(work.done)
+ 			packDicts.Unlock()
+-			work = nil
+-		}
++		}()
++	} else {
++		packDicts.Unlock()
++		work = nil
++	}
+ 
+-		var err error
+-		if st.packs[i].presetDict {
+-			d, err = packDictCopy(st.packs[i].path, sha)
+-		} else {
+-			var locs [4]packLoc
+-			for _, loc := range st.appendLocs(locs[:0], sha) {
+-				if loc.pack != i || loc.codec != packCodecDict && loc.codec != packCodecNativeDict || loc.codec == packCodecDict && loc.logical > packDictMaxBytes || loc.logical > uint32(nativeDictMaxBytes) {
+-					continue
+-				}
+-				if loc.codec == packCodecNativeDict {
+-					d, err = st.readNativeDict(sha, loc)
+-				} else {
+-					d.data, err = st.readPackedT(sha, loc, nil, nil)
+-				}
+-				if err != nil {
+-					d, err = packDictCopy(st.packs[i].path, sha)
+-				}
+-				break
++	var err error
++	if st.packs[i].presetDict {
++		d, err = packDictCopy(st.packs[i].path, sha)
++	} else {
++		var locs [4]packLoc
++		for _, loc := range st.appendLocs(locs[:0], sha) {
++			if loc.pack != i || loc.codec != packCodecDict && loc.codec != packCodecNativeDict || loc.codec == packCodecDict && loc.logical > packDictMaxBytes || loc.logical > uint32(nativeDictMaxBytes) {
++				continue
+ 			}
+-		}
+-		if err != nil {
+-			return packDictValue{}, err
+-		}
+-		if d.data == nil {
+-			return packDictValue{}, fmt.Errorf("pack: dictionary %x is not a record of %s (%w)", sha[:6], st.packs[i].label(), errChunkCorrupt)
+-		}
+-		packDicts.Lock()
+-		if _, ok := packDicts.m[k]; !ok {
+-			if len(packDicts.order) >= packDictCacheEntries {
+-				delete(packDicts.m, packDicts.order[0])
+-				packDicts.order = packDicts.order[1:]
++			if loc.codec == packCodecNativeDict {
++				d, err = st.readNativeDict(sha, loc)
++			} else {
++				d.data, err = st.readPackedT(sha, loc, nil, nil)
+ 			}
+-			packDicts.m[k], packDicts.order = d, append(packDicts.order, k)
++			if err != nil {
++				d, err = packDictCopy(st.packs[i].path, sha)
++			}
++			break
+ 		}
+-		packDicts.Unlock()
+-		if owner {
+-			work.value = d
++	}
++	if err != nil {
++		return packDictValue{}, err
++	}
++	if d.data == nil {
++		return packDictValue{}, fmt.Errorf("pack: dictionary %x is not a record of %s (%w)", sha[:6], st.packs[i].label(), errChunkCorrupt)
++	}
++	packDicts.Lock()
++	if _, ok := packDicts.m[k]; !ok {
++		if len(packDicts.order) >= packDictCacheEntries {
++			delete(packDicts.m, packDicts.order[0])
++			packDicts.order = packDicts.order[1:]
+ 		}
+-		return d, nil
++		packDicts.m[k], packDicts.order = d, append(packDicts.order, k)
++	}
++	packDicts.Unlock()
++	if owner {
++		work.value = d
+ 	}
++	return d, nil
+ }
+ 
+ // readNativeDict reads and decodes the LZRC dictionary record at loc. A remote

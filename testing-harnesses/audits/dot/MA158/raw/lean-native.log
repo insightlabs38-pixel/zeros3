@@ -1,0 +1,14 @@
+=== RUN   TestMA157Selected
+--- PASS: TestMA157Selected (0.10s)
+=== RUN   TestMA158WarmAllocation
+MA158HEAP 0 allocs/op
+--- PASS: TestMA158WarmAllocation (0.03s)
+=== RUN   TestDF23NativeRemoteSpans
+    zeros3_df23_codec_test.go:373: LZRC 4 KiB range: 23040 remote bytes per read
+--- PASS: TestDF23NativeRemoteSpans (3.18s)
+=== RUN   TestDF33BigDictLifecycle
+--- PASS: TestDF33BigDictLifecycle (2.87s)
+=== RUN   TestDF33RemoteIndexCitedDict
+--- PASS: TestDF33RemoteIndexCitedDict (0.69s)
+PASS
+ok  	zeros3	6.893s

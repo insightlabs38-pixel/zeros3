@@ -1,0 +1,113 @@
+--- zeros3.go
++++ zeros3.go
+@@ -9544,14 +9544,8 @@
+ 	case b.lens[i]&packBlockRaw != 0:
+ 		copy(dst, p)
+ 	case b.coder == packCoderLZRC && len(dict.data) != 0 && dict.wins != nil && len(dst) <= 1<<nativeBlockLog:
+-		wp := dict.wins.Get().(*[]byte)
+-		w := (*wp)[:len(dict.data)+len(dst)]
+ 		m := *dict.model
+-		err := lzrcDecode(w, len(dict.data), p, &m)
+-		if err == nil {
+-			copy(dst, w[len(dict.data):])
+-		}
+-		dict.wins.Put(wp)
++		err := lzrcDecodeView158(dst, dict.data, len(dict.data), p, &m)
+ 		if err != nil {
+ 			return fmt.Errorf("block %d: %w", i, err)
+ 		}
+@@ -11098,26 +11092,58 @@
+ // lzrcDecode decodes src into win[start:], whose prefix win[:start] is the
+ // dictionary; m is the starting model and is left in its final state.
+ func lzrcDecode(win []byte, start int, src []byte, m *lzrcModel) error {
++	return lzrcDecodeView158(win, nil, start, src, m)
++}
++
++func lzrcHistory158(d, out []byte, off int) byte {
++	if off < len(d) {
++		return d[off]
++	}
++	return out[off-len(d)]
++}
++func lzrcVirtualCopy158(d, out []byte, pos, dist, n int) {
++	// First consume the section of the match lying in immutable history.
++	// The remaining source is in output and can overlap as it grows.
++	if pos < dist {
++		start := len(d) + pos - dist
++		take := min(n, dist-pos)
++		copy(out[pos:pos+take], d[start:start+take])
++		pos += take
++		n -= take
++	}
++	if n == 0 {
++		return
++	}
++	if dist >= n {
++		copy(out[pos:pos+n], out[pos-dist:])
++		return
++	}
++	for i := range n {
++		out[pos+i] = out[pos-dist+i]
++	}
++}
++func lzrcDecodeView158(dst, dictionary []byte, start int, src []byte, m *lzrcModel) error {
++	offset := len(dictionary)
+ 	var d rcDec
+ 	if !d.init(src) {
+ 		return errLZRC
+ 	}
+ 	p := &m.p
+ 	state, reps := m.state, m.reps
+-	pos, end := start, len(win)
++	pos, end := start, offset+len(dst)
+ 	for pos < end {
+ 		ps := uint32(pos) & (lzrcPosStates - 1)
+ 		if d.bit(&p.isMatch[state<<lzrcPosBits+ps]) == 0 {
+ 			var prev uint32
+ 			if pos > 0 {
+-				prev = uint32(win[pos-1])
++				prev = uint32(lzrcHistory158(dictionary, dst, pos-1))
+ 			}
+ 			probs := p.lit[0x300*(prev>>(8-lzrcLitBits)):][:0x300]
+ 			sym := uint32(1)
+ 			// The literal's eight bits are the hot loop: the range coder runs in locals.
+ 			rng, code, in, ip := d.rng, d.code, d.in, d.pos
+ 			if state >= 7 {
+-				mb := uint32(win[pos-int(reps[0])])
++				mb := uint32(lzrcHistory158(dictionary, dst, pos-int(reps[0])))
+ 				offs := uint32(0x100)
+ 				for sym < 0x100 {
+ 					mb <<= 1
+@@ -11163,7 +11189,7 @@
+ 				}
+ 			}
+ 			d.rng, d.code, d.pos = rng, code, ip
+-			win[pos] = byte(sym)
++			dst[pos-offset] = byte(sym)
+ 			pos++
+ 			state = lzrcLitState(state)
+ 			continue
+@@ -11195,7 +11221,7 @@
+ 					if int(reps[0]) > pos {
+ 						return errLZRC
+ 					}
+-					win[pos] = win[pos-int(reps[0])]
++					dst[pos-offset] = lzrcHistory158(dictionary, dst, pos-int(reps[0]))
+ 					pos++
+ 					state = lzrcShortState(state)
+ 					continue
+@@ -11221,13 +11247,7 @@
+ 		if dist > pos || int(n) > end-pos {
+ 			return errLZRC
+ 		}
+-		if dist >= int(n) {
+-			copy(win[pos:pos+int(n)], win[pos-dist:])
+-		} else {
+-			for i := range int(n) {
+-				win[pos+i] = win[pos-dist+i]
+-			}
+-		}
++		lzrcVirtualCopy158(dictionary, dst, pos-offset, dist, int(n))
+ 		pos += int(n)
+ 	}
+ 	if d.pos != len(d.in) {
