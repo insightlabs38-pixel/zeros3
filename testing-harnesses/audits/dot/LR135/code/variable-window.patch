@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -17412,6 +17412,8 @@
+ 	return damage, nil
+ }
+ 
++var lr135Window = journalReadBuffer // benchmark only
++
+ func scanJournalGroups(f io.ReaderAt, start, end int64, seq uint64, keep bool, apply func(journalRecord) error) (journalScan, journalGroupPos, error, error) {
+ 	pos, err := journalGroupStart(f, start, seq)
+ 	sc := journalScan{Size: end, LastStart: -1}
+@@ -17423,7 +17425,7 @@
+ 	remaining := end - pos.end
+ 	// Preserve a full header window, but a small log cannot use the
+ 	// normal read-ahead capacity.
+-	buffer := int(min(int64(journalReadBuffer), max(int64(journalGroupBegin), remaining)))
++	buffer := int(min(int64(lr135Window), max(int64(journalGroupBegin), remaining)))
+ 	r := bufio.NewReaderSize(io.NewSectionReader(f, pos.end, remaining), buffer)
+ 	for pos.end < end {
+ 		h, err := r.Peek(journalGroupBegin)

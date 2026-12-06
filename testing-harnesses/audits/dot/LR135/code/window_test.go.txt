@@ -1,0 +1,177 @@
+package main
+
+import (
+	"encoding/binary"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strconv"
+	"sync"
+	"syscall"
+	"testing"
+	"time"
+)
+
+type lr135Receipt struct {
+	f                 *os.File
+	calls, bytes, max int64
+}
+
+func (r *lr135Receipt) ReadAt(p []byte, off int64) (int, error) {
+	n, e := r.f.ReadAt(p, off)
+	r.calls++
+	r.bytes += int64(n)
+	r.max = max(r.max, int64(len(p)))
+	return n, e
+}
+func lr135Synthetic(t *testing.T, root string) (string, int64) {
+	t.Helper()
+	path := filepath.Join(root, "synth-healthy")
+	if f, e := os.Stat(path); e == nil {
+		return path, f.Size()
+	}
+	id := "f60f89ab-1ca7-4d01-b8fa-474f77bcb105"
+	if e := os.WriteFile(path, journalGroupFileHeader(id), 0600); e != nil {
+		t.Fatal(e)
+	}
+	j, a, e := openJournalOpts(path, journalOpenOpts{grouped: true, storeID: id})
+	if e != nil || a != nil {
+		t.Fatal(e, a)
+	}
+	for g := 0; g < 240; g++ {
+		num := 32 + (g%21)*9
+		width := 128 + g%11*280
+		if g%32 == 0 {
+			num = 640
+			width = 2048
+		}
+		payload := make([]byte, width)
+		recs := make([]journalFrameIn, num)
+		for k := range recs {
+			binary.LittleEndian.PutUint64(payload[:8], uint64(g*10000+k))
+			recs[k] = journalFrameIn{recType: recordTypePutObjectRootV2, payload: append([]byte(nil), payload...)}
+		}
+		if _, e := j.appendFrames(recs); e != nil {
+			t.Fatal(e)
+		}
+	}
+	if e := j.close(); e != nil {
+		t.Fatal(e)
+	}
+	info, e := os.Stat(path)
+	if e != nil {
+		t.Fatal(e)
+	}
+	return path, info.Size()
+}
+func lr135Cursors(t *testing.T, f *os.File, end int64) []journalGroupPos {
+	t.Helper()
+	_, p, e := journalGroupHeader(f)
+	if e != nil {
+		t.Fatal(e)
+	}
+	out := []journalGroupPos{p}
+	var buf []byte
+	for p.end < end {
+		var h [journalGroupBegin]byte
+		if _, e = f.ReadAt(h[:], p.end); e != nil {
+			t.Fatal(e)
+		}
+		n, k, ok := journalGroupGeometry(h[:], p)
+		if !ok {
+			t.Fatal("invalid group fixture")
+		}
+		if cap(buf) < n {
+			buf = make([]byte, n)
+		}
+		buf = buf[:n]
+		if _, e = f.ReadAt(buf, p.end); e != nil {
+			t.Fatal(e)
+		}
+		next, ok := journalCheckGroup(buf, p, k)
+		if !ok {
+			t.Fatal("fixture proof failed")
+		}
+		p = next
+		out = append(out, p)
+	}
+	return out
+}
+func TestLR135Window(t *testing.T) {
+	root := os.Getenv("LR135_ROOT")
+	if root == "" {
+		t.Skip("set ext4 workspace")
+	}
+	p := os.Getenv("LR135_FILE")
+	if p == "" {
+		p, _ = lr135Synthetic(t, root)
+	}
+	f, e := os.Open(p)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer f.Close()
+	info, e := f.Stat()
+	if e != nil {
+		t.Fatal(e)
+	}
+	end := info.Size()
+	positions := lr135Cursors(t, f, end)
+	workers, _ := strconv.Atoi(os.Getenv("LR135_WORKERS"))
+	if workers < 1 {
+		workers = 1
+	}
+	cold := os.Getenv("LR135_COLD") == "1"
+	w := []int{16 << 10, 64 << 10, 256 << 10, 1 << 20}
+	enter := []int{0, max(0, len(positions)-11), max(0, len(positions)-2)}
+	for profile, k := range enter {
+		for rep := range 8 {
+			for pos := range len(w) {
+				i := (pos + rep) % len(w)
+				lr135Window = w[i]
+				if cold {
+					_, _, e := syscall.Syscall6(syscall.SYS_FADVISE64, f.Fd(), 0, 0, 4, 0, 0)
+					if e != 0 {
+						t.Fatal(e)
+					}
+				}
+				startPos := positions[k]
+				var b, a runtime.MemStats
+				runtime.GC()
+				runtime.ReadMemStats(&b)
+				receipts := make([]lr135Receipt, workers)
+				var wg sync.WaitGroup
+				now := time.Now()
+				for x := range workers {
+					wg.Go(func() {
+						r := &receipts[x]
+						r.f = f
+						count := 0
+						sc, z, ap, e := scanJournalGroups(r, startPos.end, end, startPos.sequence, false, func(rec journalRecord) error {
+							count++
+							if rec.seq != startPos.sequence+uint64(count) {
+								return io.ErrUnexpectedEOF
+							}
+							return nil
+						})
+						if e != nil || ap != nil || sc.Damage != nil || z != positions[len(positions)-1] || uint64(count) != z.sequence-startPos.sequence {
+							t.Errorf("exact replay mismatch at profile %d", profile)
+						}
+					})
+				}
+				wg.Wait()
+				dt := time.Since(now)
+				runtime.ReadMemStats(&a)
+				var calls, bytes, maxRead int64
+				for _, r := range receipts {
+					calls += r.calls
+					bytes += r.bytes
+					maxRead = max(maxRead, r.max)
+				}
+				fmt.Printf("LR135 profile=%d src=%s cold=%v workers=%d buf=%d rep=%d remaining=%d ns=%d heap=%d allocations=%d calls=%d bytes=%d maxread=%d\n", profile, filepath.Base(p), cold, workers, w[i], rep, end-startPos.end, dt.Nanoseconds(), a.TotalAlloc-b.TotalAlloc, a.Mallocs-b.Mallocs, calls, bytes, maxRead)
+			}
+		}
+	}
+}
