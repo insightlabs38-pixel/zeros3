@@ -28,10 +28,13 @@ func pipeFixture125(t testing.TB, mode string) *case125 {
 	var fw *flate.Writer
 	var compressed bytes.Buffer
 	var st packState
-	if mode == "deflate" {
+	if mode == "deflate" || mode == "fragment" {
 		fw, _ = flate.NewWriter(&compressed, flate.BestSpeed)
 	}
 	sizes := []int{59, 64, 24}
+	if mode == "fragment" {
+		sizes = []int{17, 17, 17, 17}
+	}
 	chunkSize := 128 << 10
 	if mode == "loose" {
 		sizes = []int{100}
@@ -69,7 +72,7 @@ func pipeFixture125(t testing.TB, mode string) *case125 {
 				if e := os.WriteFile(path, x, 0600); e != nil {
 					t.Fatal(e)
 				}
-			} else if mode == "deflate" {
+			} else if mode == "deflate" || mode == "fragment" {
 				compressed.Reset()
 				fw.Reset(&compressed)
 				if _, e := fw.Write(x); e != nil {
@@ -165,7 +168,7 @@ func TestMA125Pipeline(t *testing.T) {
 					t.Fatal("wrong first chunk or first queued task", err)
 				}
 				retired := 0
-				tailStillLive := cap(p.queue) > 0 && &p.queue[:cap(p.queue)][0] == &backing[1]
+				tailStillLive := len(backing) > 1 && cap(p.queue) > 0 && &p.queue[:cap(p.queue)][0] == &backing[1]
 				if backing[0] != nil {
 					retired = 1
 				}
@@ -222,4 +225,26 @@ func BenchmarkMA125(b *testing.B) {
 			}
 		})
 	}
+}
+
+func TestMA125Capacity(t *testing.T) {
+	config125(t, 8<<20)
+	f := pipeFixture125(t, "fragment")
+	p := f.reader(t, 0, int64(len(f.body))-1)
+	defer p.close()
+	p.fill()
+	p.wg.Wait()
+	reads, decoded := 0, 0
+	for _, r := range p.queue {
+		if r.pr == nil || len(r.data) == 0 {
+			t.Fatal("missing packed run")
+		}
+		reads += cap(r.pr.buf)
+		decoded += cap(r.pr.arena)
+	}
+	fmt.Printf("ARENA125\t%d\t%d\t%d\t%d\n", len(p.queue), p.inflight, reads, decoded)
+	if os.Getenv("MA125_POOLS") == "1" && decoded > int(p.inflight)+len(p.queue)*(512<<10) {
+		t.Fatal("padded decode arena exceeded its size classes")
+	}
+	take125(t, f, p, 0, int64(len(f.body))-1, true)
 }

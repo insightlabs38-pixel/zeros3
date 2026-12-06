@@ -1,0 +1,69 @@
+=== RUN   TestMA125Pipeline
+=== RUN   TestMA125Pipeline/deflate
+PIPE125	deflate	0	19267583	8388608	false	0	3	3	707399
+PIPE125	deflate	63	19267373	8388608	false	0	3	3	707399
+PIPE125	deflate	19	76939	131072	false	0	1	1	4811
+=== RUN   TestMA125Pipeline/raw
+PIPE125	raw	0	9175039	8257536	true	0	11	11	9178120
+PIPE125	raw	63	9174829	8257536	true	0	11	11	9178120
+PIPE125	raw	19	76939	131072	false	0	1	1	131116
+=== RUN   TestMA125Pipeline/loose
+PIPE125	loose	0	1638399	262144	true	0	0	0	0
+PIPE125	loose	63	1638189	262144	true	0	0	0	0
+PIPE125	loose	19	76939	81920	true	0	0	0	0
+--- PASS: TestMA125Pipeline (0.27s)
+    --- PASS: TestMA125Pipeline/deflate (0.18s)
+    --- PASS: TestMA125Pipeline/raw (0.07s)
+    --- PASS: TestMA125Pipeline/loose (0.02s)
+=== RUN   TestMA125BudgetSmallAndCancel
+SHORT125	131072	1
+SHORT125	131072	1
+--- PASS: TestMA125BudgetSmallAndCancel (0.15s)
+=== RUN   TestMA123Signed
+SIGNED123	false	36	106	12428242
+SIGNED123	true	36	106	12428242
+--- PASS: TestMA123Signed (0.69s)
+=== RUN   TestDF23NativeRemoteSpans
+    zeros3_df23_codec_test.go:373: LZRC 4 KiB range: 23040 remote bytes per read
+--- PASS: TestDF23NativeRemoteSpans (2.71s)
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/loose/serial
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/loose/pipelined
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/loose/nocache
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/segments-and-packs/serial
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/segments-and-packs/pipelined
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/segments-and-packs/nocache
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/sealed/serial
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/sealed/pipelined
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/sealed/nocache
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/compressed-pack/serial
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/compressed-pack/pipelined
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/compressed-pack/nocache
+--- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout (35.71s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/loose/serial (2.03s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/loose/pipelined (3.16s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/loose/nocache (4.06s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/segments-and-packs/serial (2.02s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/segments-and-packs/pipelined (2.71s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/segments-and-packs/nocache (3.07s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/sealed/serial (1.67s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/sealed/pipelined (2.53s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/sealed/nocache (3.36s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/compressed-pack/serial (2.55s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/compressed-pack/pipelined (3.56s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/compressed-pack/nocache (4.98s)
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing/loose
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing/segments-and-packs
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing/sealed
+--- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing (0.69s)
+    --- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing/loose (0.31s)
+    --- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing/segments-and-packs (0.21s)
+    --- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing/sealed (0.17s)
+=== RUN   TestP2_PipeReaderCloseSemantics
+--- PASS: TestP2_PipeReaderCloseSemantics (0.06s)
+=== RUN   TestP2_ReadsDuringWritesSealsAndOverwrites
+--- PASS: TestP2_ReadsDuringWritesSealsAndOverwrites (0.04s)
+=== RUN   TestP2_PipeliningIsAdaptiveToActiveStreams
+--- PASS: TestP2_PipeliningIsAdaptiveToActiveStreams (0.12s)
+PASS

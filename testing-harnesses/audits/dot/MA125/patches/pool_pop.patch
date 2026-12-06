@@ -1,0 +1,133 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -11739,6 +11739,42 @@
+ 	}
+ }
+ 
++// Pipeline tasks each own one run. Unlike a serial reader, their buffers
++// don't grow across runs, so don't round a 2 MiB arena up to the maximum
++// 8 MiB decode size or pin a previously pooled large arena for a small run.
++// Store/read scheduling still prices logical bytes separately from capacity.
++type pipeRunPools [24]sync.Pool
++
++var pipeReadBuffers, pipeDecodeArenas pipeRunPools
++
++func pipeRunClass(size int) (int, int) {
++	if size <= 0 || size > 8<<20 {
++		return size, -1
++	}
++	if size <= 1<<20 {
++		shift := max(12, bits.Len(uint(size-1)))
++		return 1 << shift, shift - 12
++	}
++	n := (size + (512 << 10) - 1) / (512 << 10)
++	return n * (512 << 10), 6 + n // first large class is 9
++}
++
++func (p *pipeRunPools) get(size int) []byte {
++	c, slot := pipeRunClass(size)
++	if slot >= 0 {
++		if b, _ := p[slot].Get().(*[]byte); b != nil {
++			return (*b)[:size]
++		}
++	}
++	return make([]byte, size, c)
++}
++
++func (p *pipeRunPools) put(b []byte) {
++	if _, slot := pipeRunClass(cap(b)); slot >= 0 {
++		p[slot].Put(&b)
++	}
++}
++
+ // ---- the pack descriptor cache (section 4c, F3-FS-01) ---------------------
+ //
+ // packFDCache keeps the pack and segment files the serving path reads open
+@@ -11922,6 +11958,7 @@
+ 	f     *packFile
+ 	fd    *packFD
+ 	fPack int32
++	tight bool // one run; size-classed pipeline buffers
+ 	buf   []byte
+ 	arena []byte
+ 	// decoded counts bytes decoded since this reader last yielded (readYieldBytes);
+@@ -12004,8 +12041,13 @@
+ 		r.f.Close()
+ 		r.f, r.fPack = nil, -1
+ 	}
+-	putRunBuf(&packRunBufs, r.buf)
+-	putRunBuf(&packRunArenas, r.arena)
++	if r.tight {
++		pipeReadBuffers.put(r.buf)
++		pipeDecodeArenas.put(r.arena)
++	} else {
++		putRunBuf(&packRunBufs, r.buf)
++		putRunBuf(&packRunArenas, r.arena)
++	}
+ 	r.buf, r.arena = nil, nil
+ }
+ 
+@@ -12039,8 +12081,13 @@
+ 		return failAll(err)
+ 	}
+ 	if int64(cap(r.buf)) < size {
+-		putRunBuf(&packRunBufs, r.buf)
+-		r.buf = getRunBuf(&packRunBufs, int(size), packRunMaxStored)
++		if r.tight {
++			pipeReadBuffers.put(r.buf)
++			r.buf = pipeReadBuffers.get(int(size))
++		} else {
++			putRunBuf(&packRunBufs, r.buf)
++			r.buf = getRunBuf(&packRunBufs, int(size), packRunMaxStored)
++		}
+ 	}
+ 	buf := r.buf[:size]
+ 	got, rerr := f.ReadAt(buf, start)
+@@ -12060,8 +12107,13 @@
+ 		}
+ 	}
+ 	if cap(r.arena) < inflate {
+-		putRunBuf(&packRunArenas, r.arena)
+-		r.arena = getRunBuf(&packRunArenas, inflate, packRunMaxLogical)
++		if r.tight {
++			pipeDecodeArenas.put(r.arena)
++			r.arena = pipeDecodeArenas.get(inflate)
++		} else {
++			putRunBuf(&packRunArenas, r.arena)
++			r.arena = getRunBuf(&packRunArenas, inflate, packRunMaxLogical)
++		}
+ 	}
+ 	arena := r.arena[:inflate]
+ 	for k, l := range locs {
+@@ -46055,11 +46107,9 @@
+ 		} else {
+ 			t.sums = [][32]byte{p.m.sum(i)}
+ 		}
+-		for k := 0; k < t.n; k++ {
+-			t.bytes += p.m.length(i + k)
+-		}
+ 		pl.idx += t.n
+ 		pl.offset = p.m.start(pl.idx)
++		t.bytes = pl.offset - start
+ 		p.inflight += t.bytes
+ 		p.queue = append(p.queue, t)
+ 		p.wg.Add(1)
+@@ -46087,6 +46137,7 @@
+ 		return
+ 	}
+ 	pr := newPackRunReader(p.plan.pr.st, p.s.packTrace, &p.s.fds)
++	pr.tight = true
+ 	t.pr = pr
+ 	t.data, t.errs = pr.read(t.sums, t.locs)
+ 	if tr := p.s.packTrace; tr != nil {
+@@ -46123,7 +46174,9 @@
+ 				}
+ 				return nil, io.EOF
+ 			}
+-			p.cur, p.queue, p.curK = p.queue[0], p.queue[1:], 0
++			p.cur, p.curK = p.queue[0], 0
++			p.queue[0] = nil // the backing array may outlive this dequeued task
++			p.queue = p.queue[1:]
+ 			<-p.cur.done
+ 		}
+ 		if p.curK >= p.cur.n {

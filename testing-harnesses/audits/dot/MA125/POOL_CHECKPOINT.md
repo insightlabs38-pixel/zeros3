@@ -1,0 +1,5 @@
+# MA125 active: allocation classes and budget tradeoff
+
+The planned-byte cap and the actual backing buffers are different. On four 2.125 MiB packed DEFLATE runs, stock planned 8.5 MiB but the decode arenas owned by the four tasks totaled 32 MiB. Keeping admission identical and using a separate pipeline size-class pool reduced this to 10 MiB, with backing compressed-input capacity 1,048,752→524,288 B. It did not change serial reader classes. Released pool memory and the rest of the request/process are excluded.
+
+The capped-fit candidate uses the same three reads and 707,399 confirmed fetched bytes on the irregular full compressed fixture as stock, but the initial warm controls were around 1.49× local median latency, reflecting lost overlap. Fit alone still reserves 24 MiB in three active decode arenas on the fragmented case. An equal-share planner stayed within the logical limit, but read the irregular case in nine disjoint runs instead of three; fetched bytes were identical. Its latency and tighter-pool composition are under evaluation. Baseline and fit pre-pop v2 provide exact queue-lifetime evidence; the earlier held-array test is superseded.
