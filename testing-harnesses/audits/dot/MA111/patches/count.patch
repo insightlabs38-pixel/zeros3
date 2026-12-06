@@ -1,0 +1,50 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -136223,13 +136223,43 @@
+ 	if budget < 0 {
+ 		return 0, repCLlimit("IL slot metadata")
+ 	}
+-	seen := make(map[int64]bool)
++	// Only allocate an identity set after a backward offset. Equal offsets
++	// inside the monotonic prefix are adjacent and use the same first-owner rule.
++	var seen map[int64]bool
++	var last int64
++	first := true
++	unique := 0
+ 	count := 0
+-	for _, bi := range bodies {
+-		if bi.Opaque || seen[bi.Body.Off] {
++	for i, bi := range bodies {
++		if bi.Opaque {
+ 			continue
+ 		}
+-		seen[bi.Body.Off] = true
++		off := bi.Body.Off
++		if seen == nil {
++			if first || off > last {
++				first = false
++				last = off
++				unique++
++			} else if off == last {
++				continue
++			} else {
++				seen = make(map[int64]bool, unique+1)
++				for _, prior := range bodies[:i] {
++					if !prior.Opaque {
++						seen[prior.Body.Off] = true
++					}
++				}
++				if seen[off] {
++					continue
++				}
++				seen[off] = true
++			}
++		} else {
++			if seen[off] {
++				continue
++			}
++			seen[off] = true
++		}
+ 		n := len(bi.Body.Toks)
+ 		if bi.Body.LocalOff != 0 {
+ 			n++

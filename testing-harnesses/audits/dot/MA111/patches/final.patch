@@ -1,0 +1,327 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -136074,6 +136074,43 @@
+ 	return true
+ }
+ 
++// repCLorderedCompactTables proves that row-major writes retain the stable
++// order of table slots. Leave other internal callers on the existing path.
++func repCLorderedCompactTables(f *repCLFile) bool {
++	var prevEnd int64
++	for t, tb := range f.Tables {
++		if tb.Rows == 0 {
++			continue
++		}
++		last := -1
++		for i, c := range repCLschema[t] {
++			if c.K == repCLKConst {
++				continue
++			}
++			if i >= len(tb.Cols) {
++				return false
++			}
++			l := tb.Cols[i]
++			if l.Off <= last || l.Off < 0 || (l.W != 2 && l.W != 4) || l.Off > tb.RowSize-l.W {
++				return false
++			}
++			last = l.Off
++		}
++		if last < 0 {
++			continue
++		}
++		if tb.RowSize <= 0 || tb.RowSize > 1<<20 {
++			return false
++		}
++		size := int64(tb.RowSize) * int64(tb.Rows)
++		if tb.Off < prevEnd || tb.Off > math.MaxInt64-size {
++			return false
++		}
++		prevEnd = tb.Off + size
++	}
++	return true
++}
++
+ // Port source: zeros3-z3/clrz3/compact.go
+ // Mechanically extracted collectors with checked sizing passes; slot semantics unchanged.
+ func repCLcompactTableSlots(f *repCLFile, d []byte, dst []repCLSlot) ([]repCLSlot, error) {
+@@ -136091,12 +136128,22 @@
+ 	if cap(dst)-len(dst) < count {
+ 		return nil, repCLlimit("slot capacity")
+ 	}
++	fast := len(dst) == 0 && repCLorderedCompactTables(f)
+ 	out := dst
+ 	for t := 0; t < repCLNumTables; t++ {
+ 		tb := &f.Tables[t]
+ 		if tb.Rows == 0 {
+ 			continue
+ 		}
++		pos, stride, ci := len(out), 0, 0
++		if fast {
++			for _, cd := range repCLschema[t] {
++				if cd.K != repCLKConst {
++					stride++
++				}
++			}
++			out = out[:pos+int(tb.Rows)*stride]
++		}
+ 		for c, cd := range repCLschema[t] {
+ 			if cd.K == repCLKConst {
+ 				continue
+@@ -136147,11 +136194,18 @@
+ 				} else {
+ 					x.Val = repCLle32(d[x.Off:])
+ 				}
+-				out = append(out, x)
++				if fast {
++					out[pos+int(r-1)*stride+ci] = x
++				} else {
++					out = append(out, x)
++				}
+ 			}
++			ci++
+ 		}
+ 	}
+-	repCLsortSlots(out)
++	if !fast {
++		repCLsortSlots(out)
++	}
+ 	return out, nil
+ }
+ 
+@@ -136207,8 +136261,8 @@
+ 			if marks[i] == repCLBlobOpaque {
+ 				continue
+ 			}
+-			sl, ok := repCLParseSig(marks[i], h[e.DataOff:e.DataOff+e.Len], false)
+-			if ok && !add(len(sl)) {
++			n, ok := repCLCountSig(marks[i], h[e.DataOff:e.DataOff+e.Len], false)
++			if ok && !add(n) {
+ 				return 0, repCLlimit("signature metadata")
+ 			}
+ 		}
+@@ -136223,13 +136277,43 @@
+ 	if budget < 0 {
+ 		return 0, repCLlimit("IL slot metadata")
+ 	}
+-	seen := make(map[int64]bool)
++	// Only allocate an identity set after a backward offset. Equal offsets
++	// inside the monotonic prefix are adjacent and use the same first-owner rule.
++	var seen map[int64]bool
++	var last int64
++	first := true
++	unique := 0
+ 	count := 0
+-	for _, bi := range bodies {
+-		if bi.Opaque || seen[bi.Body.Off] {
++	for i, bi := range bodies {
++		if bi.Opaque {
+ 			continue
+ 		}
+-		seen[bi.Body.Off] = true
++		off := bi.Body.Off
++		if seen == nil {
++			if first || off > last {
++				first = false
++				last = off
++				unique++
++			} else if off == last {
++				continue
++			} else {
++				seen = make(map[int64]bool, unique+1)
++				for _, prior := range bodies[:i] {
++					if !prior.Opaque {
++						seen[prior.Body.Off] = true
++					}
++				}
++				if seen[off] {
++					continue
++				}
++				seen[off] = true
++			}
++		} else {
++			if seen[off] {
++				continue
++			}
++			seen[off] = true
++		}
+ 		n := len(bi.Body.Toks)
+ 		if bi.Body.LocalOff != 0 {
+ 			n++
+@@ -137659,12 +137743,22 @@
+ 	if cap(dst)-len(dst) < count {
+ 		return nil, repCLlimit("slot capacity")
+ 	}
++	fast := len(dst) == 0 && repCLorderedCompactTables(f)
+ 	out := dst
+ 	for t := 0; t < repCLNumTables; t++ {
+ 		tb := &f.Tables[t]
+ 		if tb.Rows == 0 {
+ 			continue
+ 		}
++		pos, stride, ci := len(out), 0, 0
++		if fast {
++			for _, cd := range repCLschema[t] {
++				if cd.K != repCLKConst {
++					stride++
++				}
++			}
++			out = out[:pos+int(tb.Rows)*stride]
++		}
+ 		for c, cd := range repCLschema[t] {
+ 			if cd.K == repCLKConst {
+ 				continue
+@@ -137715,11 +137809,18 @@
+ 				} else {
+ 					x.Val = d.col(f, t, r, c)
+ 				}
+-				out = append(out, x)
++				if fast {
++					out[pos+int(r-1)*stride+ci] = x
++				} else {
++					out = append(out, x)
++				}
+ 			}
++			ci++
+ 		}
+ 	}
+-	repCLsortSlots(out)
++	if !fast {
++		repCLsortSlots(out)
++	}
+ 	return out, nil
+ }
+ 
+@@ -137871,8 +137972,8 @@
+ 			if marks[i] == repCLBlobOpaque {
+ 				continue
+ 			}
+-			sl, ok := repCLParseSig(marks[i], h[e.DataOff:e.DataOff+e.Len], false)
+-			if ok && !add(len(sl)) {
++			n, ok := repCLCountSig(marks[i], h[e.DataOff:e.DataOff+e.Len], false)
++			if ok && !add(n) {
+ 				return 0, repCLlimit("signature metadata")
+ 			}
+ 		}
+@@ -139194,12 +139295,14 @@
+ 
+ // Port source: zeros3-z3/clrz3/sig.go
+ type repCLsigp struct {
+-	strict bool // check the values of embedded references (a masked blob has zeros there)
+-	b      []byte
+-	p      int
+-	slots  []repCLSigSlot
+-	depth  int
+-	bad    bool
++	countOnly bool
++	countRefs int
++	strict    bool // check the values of embedded references (a masked blob has zeros there)
++	b         []byte
++	p         int
++	slots     []repCLSigSlot
++	depth     int
++	bad       bool
+ }
+ 
+ // Port source: zeros3-z3/clrz3/sig.go
+@@ -139279,6 +139382,14 @@
+ 		s.bad = true
+ 		return
+ 	}
++	if s.countOnly {
++		if s.countRefs >= repCLmaxSigSlots {
++			s.bad = true
++			return
++		}
++		s.countRefs++
++		return
++	}
+ 	if len(s.slots) >= repCLmaxSigSlots {
+ 		s.bad = true
+ 		return
+@@ -139405,20 +139516,28 @@
+ // ParseSig walks a signature blob of the given kind and returns the embedded type references
+ // (strict also checks that each is a plausible TypeDef/TypeRef/TypeSpec coded value).
+ // ok is false when the blob is not exactly one well-formed signature of that kind.
+-func repCLParseSig(kind byte, b []byte, strict bool) (slots []repCLSigSlot, ok bool) {
+-	s := &repCLsigp{b: b, strict: strict}
++func repCLParseSig(kind byte, b []byte, strict bool) ([]repCLSigSlot, bool) {
++	slots, _, ok := repCLparseSigMode(kind, b, strict, false)
++	return slots, ok
++}
++func repCLCountSig(kind byte, b []byte, strict bool) (int, bool) {
++	_, n, ok := repCLparseSigMode(kind, b, strict, true)
++	return n, ok
++}
++func repCLparseSigMode(kind byte, b []byte, strict, countOnly bool) ([]repCLSigSlot, int, bool) {
++	s := &repCLsigp{b: b, strict: strict, countOnly: countOnly}
+ 	switch kind {
+ 	case repCLBlobMethod:
+ 		s.method()
+ 	case repCLBlobField:
+ 		if s.byte() != 0x06 {
+-			return nil, false
++			return nil, 0, false
+ 		}
+ 		s.customMods()
+ 		s.typ()
+ 	case repCLBlobLocal:
+ 		if s.byte() != 0x07 {
+-			return nil, false
++			return nil, 0, false
+ 		}
+ 		for i, n := 0, s.count(); i < n && !s.bad; i++ {
+ 			for !s.bad {
+@@ -139443,7 +139562,7 @@
+ 		}
+ 	case repCLBlobProp:
+ 		if c := s.byte(); c&0x0f != 0x08 {
+-			return nil, false
++			return nil, 0, false
+ 		}
+ 		n := s.count()
+ 		s.param(false)
+@@ -139454,22 +139573,22 @@
+ 		s.typ()
+ 	case repCLBlobInst:
+ 		if s.byte() != 0x0a {
+-			return nil, false
++			return nil, 0, false
+ 		}
+ 		n := s.count()
+ 		if n == 0 {
+-			return nil, false
++			return nil, 0, false
+ 		}
+ 		for i := 0; i < n && !s.bad; i++ {
+ 			s.typ()
+ 		}
+ 	default:
+-		return nil, false
++		return nil, 0, false
+ 	}
+ 	if s.bad || s.p != len(b) {
+-		return nil, false
++		return nil, 0, false
+ 	}
+-	return s.slots, true
++	return s.slots, s.countRefs, true
+ }
+ 
+ // Port source: zeros3-z3/clrz3/sig.go
+@@ -139770,7 +139889,15 @@
+ 
+ // Port source: zeros3-z3/clrz3/slots.go
+ func repCLsortSlots(s []repCLSlot) {
+-	sort.SliceStable(s, func(i, j int) bool { return s[i].Off < s[j].Off })
++	slices.SortStableFunc(s, func(a, b repCLSlot) int {
++		if a.Off < b.Off {
++			return -1
++		}
++		if a.Off > b.Off {
++			return 1
++		}
++		return 0
++	})
+ }
+ 
+ // Port source: zeros3-z3/clrz3/slots.go

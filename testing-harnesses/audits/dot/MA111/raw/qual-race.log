@@ -1,0 +1,33 @@
+=== RUN   TestMA111CountControls
+    count111_test.go:99: aliases111	11520	a1437559b16bf26eecf5fba7cac3b245f00d1a3a83a2256693fa811d0e143b3a
+--- PASS: TestMA111CountControls (0.15s)
+=== RUN   TestMA111SignatureCounts
+    sigcount111_test.go:48: signature111-native	49704
+    sigcount111_test.go:61: signature111-total	81704
+--- PASS: TestMA111SignatureCounts (0.24s)
+=== RUN   TestRepZ4ManagedLabWireFidelity
+=== RUN   TestRepZ4ManagedLabWireFidelity/fixture-api24.dex
+=== RUN   TestRepZ4ManagedLabWireFidelity/fixture-api28.dex
+=== RUN   TestRepZ4ManagedLabWireFidelity/fixture-r0.dll
+=== RUN   TestRepZ4ManagedLabWireFidelity/fixture-earlytype.dll
+=== RUN   TestRepZ4ManagedLabWireFidelity/fixture-body.dll
+--- PASS: TestRepZ4ManagedLabWireFidelity (0.05s)
+    --- PASS: TestRepZ4ManagedLabWireFidelity/fixture-api24.dex (0.01s)
+    --- PASS: TestRepZ4ManagedLabWireFidelity/fixture-api28.dex (0.01s)
+    --- PASS: TestRepZ4ManagedLabWireFidelity/fixture-r0.dll (0.00s)
+    --- PASS: TestRepZ4ManagedLabWireFidelity/fixture-earlytype.dll (0.00s)
+    --- PASS: TestRepZ4ManagedLabWireFidelity/fixture-body.dll (0.00s)
+=== RUN   TestRepZ4ManagedEncoderFidelity
+=== RUN   TestRepZ4ManagedEncoderFidelity/fixture-api24.dex
+=== RUN   TestRepZ4ManagedEncoderFidelity/fixture-api28.dex
+=== RUN   TestRepZ4ManagedEncoderFidelity/fixture-r0.dll
+=== RUN   TestRepZ4ManagedEncoderFidelity/fixture-earlytype.dll
+=== RUN   TestRepZ4ManagedEncoderFidelity/fixture-body.dll
+--- PASS: TestRepZ4ManagedEncoderFidelity (0.12s)
+    --- PASS: TestRepZ4ManagedEncoderFidelity/fixture-api24.dex (0.03s)
+    --- PASS: TestRepZ4ManagedEncoderFidelity/fixture-api28.dex (0.02s)
+    --- PASS: TestRepZ4ManagedEncoderFidelity/fixture-r0.dll (0.01s)
+    --- PASS: TestRepZ4ManagedEncoderFidelity/fixture-earlytype.dll (0.02s)
+    --- PASS: TestRepZ4ManagedEncoderFidelity/fixture-body.dll (0.01s)
+PASS
+ok  	zeros3	1.649s

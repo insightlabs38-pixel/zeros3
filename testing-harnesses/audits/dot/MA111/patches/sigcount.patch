@@ -1,0 +1,130 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -136207,8 +136207,8 @@
+ 			if marks[i] == repCLBlobOpaque {
+ 				continue
+ 			}
+-			sl, ok := repCLParseSig(marks[i], h[e.DataOff:e.DataOff+e.Len], false)
+-			if ok && !add(len(sl)) {
++			n, ok := repCLCountSig(marks[i], h[e.DataOff:e.DataOff+e.Len], false)
++			if ok && !add(n) {
+ 				return 0, repCLlimit("signature metadata")
+ 			}
+ 		}
+@@ -137871,8 +137871,8 @@
+ 			if marks[i] == repCLBlobOpaque {
+ 				continue
+ 			}
+-			sl, ok := repCLParseSig(marks[i], h[e.DataOff:e.DataOff+e.Len], false)
+-			if ok && !add(len(sl)) {
++			n, ok := repCLCountSig(marks[i], h[e.DataOff:e.DataOff+e.Len], false)
++			if ok && !add(n) {
+ 				return 0, repCLlimit("signature metadata")
+ 			}
+ 		}
+@@ -139194,12 +139194,14 @@
+ 
+ // Port source: zeros3-z3/clrz3/sig.go
+ type repCLsigp struct {
+-	strict bool // check the values of embedded references (a masked blob has zeros there)
+-	b      []byte
+-	p      int
+-	slots  []repCLSigSlot
+-	depth  int
+-	bad    bool
++	countOnly bool
++	countRefs int
++	strict    bool // check the values of embedded references (a masked blob has zeros there)
++	b         []byte
++	p         int
++	slots     []repCLSigSlot
++	depth     int
++	bad       bool
+ }
+ 
+ // Port source: zeros3-z3/clrz3/sig.go
+@@ -139279,6 +139281,14 @@
+ 		s.bad = true
+ 		return
+ 	}
++	if s.countOnly {
++		if s.countRefs >= repCLmaxSigSlots {
++			s.bad = true
++			return
++		}
++		s.countRefs++
++		return
++	}
+ 	if len(s.slots) >= repCLmaxSigSlots {
+ 		s.bad = true
+ 		return
+@@ -139405,20 +139415,28 @@
+ // ParseSig walks a signature blob of the given kind and returns the embedded type references
+ // (strict also checks that each is a plausible TypeDef/TypeRef/TypeSpec coded value).
+ // ok is false when the blob is not exactly one well-formed signature of that kind.
+-func repCLParseSig(kind byte, b []byte, strict bool) (slots []repCLSigSlot, ok bool) {
+-	s := &repCLsigp{b: b, strict: strict}
++func repCLParseSig(kind byte, b []byte, strict bool) ([]repCLSigSlot, bool) {
++	slots, _, ok := repCLparseSigMode(kind, b, strict, false)
++	return slots, ok
++}
++func repCLCountSig(kind byte, b []byte, strict bool) (int, bool) {
++	_, n, ok := repCLparseSigMode(kind, b, strict, true)
++	return n, ok
++}
++func repCLparseSigMode(kind byte, b []byte, strict, countOnly bool) ([]repCLSigSlot, int, bool) {
++	s := &repCLsigp{b: b, strict: strict, countOnly: countOnly}
+ 	switch kind {
+ 	case repCLBlobMethod:
+ 		s.method()
+ 	case repCLBlobField:
+ 		if s.byte() != 0x06 {
+-			return nil, false
++			return nil, 0, false
+ 		}
+ 		s.customMods()
+ 		s.typ()
+ 	case repCLBlobLocal:
+ 		if s.byte() != 0x07 {
+-			return nil, false
++			return nil, 0, false
+ 		}
+ 		for i, n := 0, s.count(); i < n && !s.bad; i++ {
+ 			for !s.bad {
+@@ -139443,7 +139461,7 @@
+ 		}
+ 	case repCLBlobProp:
+ 		if c := s.byte(); c&0x0f != 0x08 {
+-			return nil, false
++			return nil, 0, false
+ 		}
+ 		n := s.count()
+ 		s.param(false)
+@@ -139454,22 +139472,22 @@
+ 		s.typ()
+ 	case repCLBlobInst:
+ 		if s.byte() != 0x0a {
+-			return nil, false
++			return nil, 0, false
+ 		}
+ 		n := s.count()
+ 		if n == 0 {
+-			return nil, false
++			return nil, 0, false
+ 		}
+ 		for i := 0; i < n && !s.bad; i++ {
+ 			s.typ()
+ 		}
+ 	default:
+-		return nil, false
++		return nil, 0, false
+ 	}
+ 	if s.bad || s.p != len(b) {
+-		return nil, false
++		return nil, 0, false
+ 	}
+-	return s.slots, true
++	return s.slots, s.countRefs, true
+ }
+ 
+ // Port source: zeros3-z3/clrz3/sig.go

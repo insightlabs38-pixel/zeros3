@@ -1,0 +1,151 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -136074,6 +136074,43 @@
+ 	return true
+ }
+ 
++// repCLorderedCompactTables proves that row-major writes retain the stable
++// order of table slots. Leave other internal callers on the existing path.
++func repCLorderedCompactTables(f *repCLFile) bool {
++	var prevEnd int64
++	for t, tb := range f.Tables {
++		if tb.Rows == 0 {
++			continue
++		}
++		last := -1
++		for i, c := range repCLschema[t] {
++			if c.K == repCLKConst {
++				continue
++			}
++			if i >= len(tb.Cols) {
++				return false
++			}
++			l := tb.Cols[i]
++			if l.Off <= last || l.Off < 0 || (l.W != 2 && l.W != 4) || l.Off > tb.RowSize-l.W {
++				return false
++			}
++			last = l.Off
++		}
++		if last < 0 {
++			continue
++		}
++		if tb.RowSize <= 0 || tb.RowSize > 1<<20 {
++			return false
++		}
++		size := int64(tb.RowSize) * int64(tb.Rows)
++		if tb.Off < prevEnd || tb.Off > math.MaxInt64-size {
++			return false
++		}
++		prevEnd = tb.Off + size
++	}
++	return true
++}
++
+ // Port source: zeros3-z3/clrz3/compact.go
+ // Mechanically extracted collectors with checked sizing passes; slot semantics unchanged.
+ func repCLcompactTableSlots(f *repCLFile, d []byte, dst []repCLSlot) ([]repCLSlot, error) {
+@@ -136091,12 +136128,22 @@
+ 	if cap(dst)-len(dst) < count {
+ 		return nil, repCLlimit("slot capacity")
+ 	}
++	fast := len(dst) == 0 && repCLorderedCompactTables(f)
+ 	out := dst
+ 	for t := 0; t < repCLNumTables; t++ {
+ 		tb := &f.Tables[t]
+ 		if tb.Rows == 0 {
+ 			continue
+ 		}
++		pos, stride, ci := len(out), 0, 0
++		if fast {
++			for _, cd := range repCLschema[t] {
++				if cd.K != repCLKConst {
++					stride++
++				}
++			}
++			out = out[:pos+int(tb.Rows)*stride]
++		}
+ 		for c, cd := range repCLschema[t] {
+ 			if cd.K == repCLKConst {
+ 				continue
+@@ -136147,11 +136194,18 @@
+ 				} else {
+ 					x.Val = repCLle32(d[x.Off:])
+ 				}
+-				out = append(out, x)
++				if fast {
++					out[pos+int(r-1)*stride+ci] = x
++				} else {
++					out = append(out, x)
++				}
+ 			}
++			ci++
+ 		}
+ 	}
+-	repCLsortSlots(out)
++	if !fast {
++		repCLsortSlots(out)
++	}
+ 	return out, nil
+ }
+ 
+@@ -137659,12 +137713,22 @@
+ 	if cap(dst)-len(dst) < count {
+ 		return nil, repCLlimit("slot capacity")
+ 	}
++	fast := len(dst) == 0 && repCLorderedCompactTables(f)
+ 	out := dst
+ 	for t := 0; t < repCLNumTables; t++ {
+ 		tb := &f.Tables[t]
+ 		if tb.Rows == 0 {
+ 			continue
+ 		}
++		pos, stride, ci := len(out), 0, 0
++		if fast {
++			for _, cd := range repCLschema[t] {
++				if cd.K != repCLKConst {
++					stride++
++				}
++			}
++			out = out[:pos+int(tb.Rows)*stride]
++		}
+ 		for c, cd := range repCLschema[t] {
+ 			if cd.K == repCLKConst {
+ 				continue
+@@ -137715,11 +137779,18 @@
+ 				} else {
+ 					x.Val = d.col(f, t, r, c)
+ 				}
+-				out = append(out, x)
++				if fast {
++					out[pos+int(r-1)*stride+ci] = x
++				} else {
++					out = append(out, x)
++				}
+ 			}
++			ci++
+ 		}
+ 	}
+-	repCLsortSlots(out)
++	if !fast {
++		repCLsortSlots(out)
++	}
+ 	return out, nil
+ }
+ 
+@@ -139770,7 +139841,15 @@
+ 
+ // Port source: zeros3-z3/clrz3/slots.go
+ func repCLsortSlots(s []repCLSlot) {
+-	sort.SliceStable(s, func(i, j int) bool { return s[i].Off < s[j].Off })
++	slices.SortStableFunc(s, func(a, b repCLSlot) int {
++		if a.Off < b.Off {
++			return -1
++		}
++		if a.Off > b.Off {
++			return 1
++		}
++		return 0
++	})
+ }
+ 
+ // Port source: zeros3-z3/clrz3/slots.go

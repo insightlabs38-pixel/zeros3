@@ -666,3 +666,5 @@ Native Loop emitted 193,665 offset positions but only 4,762 immediate per-kind r
 - **LR63:** A cold CLR release archive can benefit from pricing an already retained managed basis. Before any format work, profile full native CLR inverse by table/identity/IL phases and show a real retained-basis case. For low-latency access keep raw native frames; smaller compressed programs alone cannot remove whole CLR inverse.
 
 - **MA110:** Audit compact table-slot order next. At collection can preserve original ReaderAt sequence while placing slots directly in row-major output; in-memory decode can emit row-major and avoid repeated reflected stable sorts. Require exact ties and prefix behavior, then measure full decode.
+
+- **MA111:** A cheaper ordinary CLR inverse does not make LR63 suitable for isolated ranges. Investigate a reversible physical-coordinate masked lane plus bounded restoration overlay, keeping actual basis storage and per-range read charge explicit. Existing whole-object cache is a control, not a proposed invention.

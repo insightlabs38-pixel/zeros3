@@ -1,0 +1,70 @@
+
+=== sigcount.0.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA111Signatures/materialize/Newtonsoft.Json-13.0.4.dll         	      32	    492365 ns/op	  312336 B/op	    6490 allocs/op
+BenchmarkMA111Signatures/count/Newtonsoft.Json-13.0.4.dll               	      32	    181296 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Signatures/materialize/System.Collections.Immutable-10.0.4.dll         	      32	    171461 ns/op	   93624 B/op	    2343 allocs/op
+BenchmarkMA111Signatures/count/System.Collections.Immutable-10.0.4.dll               	      32	     97809 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Signatures/materialize/System.Collections.Immutable-9.0.4.dll          	      32	    205600 ns/op	   91080 B/op	    2293 allocs/op
+BenchmarkMA111Signatures/count/System.Collections.Immutable-9.0.4.dll                	      32	    105575 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Signatures/materialize/fixture-body.dll                                	      32	      1640 ns/op	     432 B/op	      17 allocs/op
+BenchmarkMA111Signatures/count/fixture-body.dll                                      	      32	       875.7 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+=== sigcount.1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA111Signatures/materialize/Newtonsoft.Json-13.0.4.dll         	      32	   2603225 ns/op	  312336 B/op	    6490 allocs/op
+BenchmarkMA111Signatures/count/Newtonsoft.Json-13.0.4.dll               	      32	    229301 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Signatures/materialize/System.Collections.Immutable-10.0.4.dll         	      32	    232258 ns/op	   93624 B/op	    2343 allocs/op
+BenchmarkMA111Signatures/count/System.Collections.Immutable-10.0.4.dll               	      32	    100085 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Signatures/materialize/System.Collections.Immutable-9.0.4.dll          	      32	    184362 ns/op	   91080 B/op	    2293 allocs/op
+BenchmarkMA111Signatures/count/System.Collections.Immutable-9.0.4.dll                	      32	     91436 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Signatures/materialize/fixture-body.dll                                	      32	      1474 ns/op	     432 B/op	      17 allocs/op
+BenchmarkMA111Signatures/count/fixture-body.dll                                      	      32	       813.1 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+=== sigcount.2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA111Signatures/materialize/Newtonsoft.Json-13.0.4.dll         	      32	   1514121 ns/op	  312336 B/op	    6490 allocs/op
+BenchmarkMA111Signatures/count/Newtonsoft.Json-13.0.4.dll               	      32	    211890 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Signatures/materialize/System.Collections.Immutable-10.0.4.dll         	      32	    334951 ns/op	   93624 B/op	    2343 allocs/op
+BenchmarkMA111Signatures/count/System.Collections.Immutable-10.0.4.dll               	      32	    116171 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Signatures/materialize/System.Collections.Immutable-9.0.4.dll          	      32	    297378 ns/op	   91080 B/op	    2293 allocs/op
+BenchmarkMA111Signatures/count/System.Collections.Immutable-9.0.4.dll                	      32	     97508 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Signatures/materialize/fixture-body.dll                                	      32	      1292 ns/op	     432 B/op	      17 allocs/op
+BenchmarkMA111Signatures/count/fixture-body.dll                                      	      32	       824.3 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+=== sigcount.3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA111Signatures/materialize/Newtonsoft.Json-13.0.4.dll         	      32	    641707 ns/op	  312336 B/op	    6490 allocs/op
+BenchmarkMA111Signatures/count/Newtonsoft.Json-13.0.4.dll               	      32	    180965 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Signatures/materialize/System.Collections.Immutable-10.0.4.dll         	      32	    164398 ns/op	   93624 B/op	    2343 allocs/op
+BenchmarkMA111Signatures/count/System.Collections.Immutable-10.0.4.dll               	      32	     88838 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Signatures/materialize/System.Collections.Immutable-9.0.4.dll          	      32	    159618 ns/op	   91080 B/op	    2293 allocs/op
+BenchmarkMA111Signatures/count/System.Collections.Immutable-9.0.4.dll                	      32	     81535 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Signatures/materialize/fixture-body.dll                                	      32	      2219 ns/op	     432 B/op	      17 allocs/op
+BenchmarkMA111Signatures/count/fixture-body.dll                                      	      32	       781.2 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+=== sigcount.4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA111Signatures/materialize/Newtonsoft.Json-13.0.4.dll         	      32	    501596 ns/op	  312336 B/op	    6490 allocs/op
+BenchmarkMA111Signatures/count/Newtonsoft.Json-13.0.4.dll               	      32	    176409 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Signatures/materialize/System.Collections.Immutable-10.0.4.dll         	      32	    172752 ns/op	   93624 B/op	    2343 allocs/op
+BenchmarkMA111Signatures/count/System.Collections.Immutable-10.0.4.dll               	      32	     91692 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Signatures/materialize/System.Collections.Immutable-9.0.4.dll          	      32	    162179 ns/op	   91080 B/op	    2293 allocs/op
+BenchmarkMA111Signatures/count/System.Collections.Immutable-9.0.4.dll                	      32	     85471 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Signatures/materialize/fixture-body.dll                                	      32	      1214 ns/op	     432 B/op	      17 allocs/op
+BenchmarkMA111Signatures/count/fixture-body.dll                                      	      32	       801.8 ns/op	       0 B/op	       0 allocs/op
+PASS

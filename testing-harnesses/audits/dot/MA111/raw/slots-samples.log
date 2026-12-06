@@ -1,0 +1,450 @@
+
+=== base.0.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA111Count/Newtonsoft.Json-13.0.4.dll         	      16	    373941 ns/op	  295928 B/op	      46 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-10.0.4.dll         	      16	    165148 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-9.0.4.dll          	      16	    136464 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/fixture-body.dll                                	      16	      4189 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkMA111Slots/direct/Newtonsoft.Json-13.0.4.dll               	      16	   8724687 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/Newtonsoft.Json-13.0.4.dll                   	      16	   8887608 ns/op	   65640 B/op	       4 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-10.0.4.dll  	      16	   3824167 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-10.0.4.dll      	      16	   4052445 ns/op	   65640 B/op	       4 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-9.0.4.dll   	      16	   4358430 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-9.0.4.dll       	      16	   4489303 ns/op	   65640 B/op	       4 allocs/op
+BenchmarkMA111Slots/direct/fixture-body.dll                         	      16	     64368 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/fixture-body.dll                             	      16	     68090 ns/op	    8296 B/op	       4 allocs/op
+PASS
+
+=== base.1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA111Count/Newtonsoft.Json-13.0.4.dll         	      16	    489124 ns/op	  295928 B/op	      46 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-10.0.4.dll         	      16	    142218 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-9.0.4.dll          	      16	    260617 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/fixture-body.dll                                	      16	      3841 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkMA111Slots/direct/Newtonsoft.Json-13.0.4.dll               	      16	  10292766 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/Newtonsoft.Json-13.0.4.dll                   	      16	   9246831 ns/op	   65640 B/op	       4 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-10.0.4.dll  	      16	   4236549 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-10.0.4.dll      	      16	   4344646 ns/op	   65640 B/op	       4 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-9.0.4.dll   	      16	   4486203 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-9.0.4.dll       	      16	   4646938 ns/op	   65640 B/op	       4 allocs/op
+BenchmarkMA111Slots/direct/fixture-body.dll                         	      16	     65720 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/fixture-body.dll                             	      16	     68472 ns/op	    8296 B/op	       4 allocs/op
+PASS
+
+=== base.2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA111Count/Newtonsoft.Json-13.0.4.dll         	      16	    361176 ns/op	  295928 B/op	      46 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-10.0.4.dll         	      16	    186402 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-9.0.4.dll          	      16	    140180 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/fixture-body.dll                                	      16	      5007 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkMA111Slots/direct/Newtonsoft.Json-13.0.4.dll               	      16	   8816438 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/Newtonsoft.Json-13.0.4.dll                   	      16	   8844093 ns/op	   65640 B/op	       4 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-10.0.4.dll  	      16	   4054313 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-10.0.4.dll      	      16	   4341543 ns/op	   65640 B/op	       4 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-9.0.4.dll   	      16	   4560925 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-9.0.4.dll       	      16	   4662943 ns/op	   65640 B/op	       4 allocs/op
+BenchmarkMA111Slots/direct/fixture-body.dll                         	      16	     64169 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/fixture-body.dll                             	      16	     74637 ns/op	    8296 B/op	       4 allocs/op
+PASS
+
+=== base.3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA111Count/Newtonsoft.Json-13.0.4.dll         	      16	   7491696 ns/op	  295929 B/op	      46 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-10.0.4.dll         	      16	    311385 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-9.0.4.dll          	      16	    175472 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/fixture-body.dll                                	      16	      4884 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkMA111Slots/direct/Newtonsoft.Json-13.0.4.dll               	      16	   8520386 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/Newtonsoft.Json-13.0.4.dll                   	      16	   8729936 ns/op	   65640 B/op	       4 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-10.0.4.dll  	      16	   4137526 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-10.0.4.dll      	      16	   4073264 ns/op	   65640 B/op	       4 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-9.0.4.dll   	      16	   4357890 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-9.0.4.dll       	      16	   4477333 ns/op	   65640 B/op	       4 allocs/op
+BenchmarkMA111Slots/direct/fixture-body.dll                         	      16	     71796 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/fixture-body.dll                             	      16	     74120 ns/op	    8296 B/op	       4 allocs/op
+PASS
+
+=== base.4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA111Count/Newtonsoft.Json-13.0.4.dll         	      16	    325411 ns/op	  295928 B/op	      46 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-10.0.4.dll         	      16	    142477 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-9.0.4.dll          	      16	    140566 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/fixture-body.dll                                	      16	      4787 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkMA111Slots/direct/Newtonsoft.Json-13.0.4.dll               	      16	  13143419 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/Newtonsoft.Json-13.0.4.dll                   	      16	  14828403 ns/op	   65640 B/op	       4 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-10.0.4.dll  	      16	   4087401 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-10.0.4.dll      	      16	   4133903 ns/op	   65640 B/op	       4 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-9.0.4.dll   	      16	   4717123 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-9.0.4.dll       	      16	   5080388 ns/op	   65640 B/op	       4 allocs/op
+BenchmarkMA111Slots/direct/fixture-body.dll                         	      16	     69092 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/fixture-body.dll                             	      16	     78888 ns/op	    8296 B/op	       4 allocs/op
+PASS
+
+=== combined.0.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA111Count/Newtonsoft.Json-13.0.4.dll         	      16	    355642 ns/op	  295928 B/op	      46 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-10.0.4.dll         	      16	    145581 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-9.0.4.dll          	      16	    146386 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/fixture-body.dll                                	      16	      4634 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkMA111Slots/direct/Newtonsoft.Json-13.0.4.dll               	      16	    506503 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/Newtonsoft.Json-13.0.4.dll                   	      16	    687480 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-10.0.4.dll  	      16	    241518 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-10.0.4.dll      	      16	    327031 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-9.0.4.dll   	      16	    251043 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-9.0.4.dll       	      16	    355783 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/fixture-body.dll                         	      16	      5885 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/fixture-body.dll                             	      16	      9616 ns/op	    8192 B/op	       1 allocs/op
+PASS
+
+=== combined.1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA111Count/Newtonsoft.Json-13.0.4.dll         	      16	    353952 ns/op	  295928 B/op	      46 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-10.0.4.dll         	      16	    155608 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-9.0.4.dll          	      16	    176758 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/fixture-body.dll                                	      16	      4342 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkMA111Slots/direct/Newtonsoft.Json-13.0.4.dll               	      16	    502828 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/Newtonsoft.Json-13.0.4.dll                   	      16	    676633 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-10.0.4.dll  	      16	    244856 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-10.0.4.dll      	      16	    346622 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-9.0.4.dll   	      16	    258936 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-9.0.4.dll       	      16	    374186 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/fixture-body.dll                         	      16	      5787 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/fixture-body.dll                             	      16	     12679 ns/op	    8192 B/op	       1 allocs/op
+PASS
+
+=== combined.2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA111Count/Newtonsoft.Json-13.0.4.dll         	      16	    544128 ns/op	  295928 B/op	      46 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-10.0.4.dll         	      16	    144319 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-9.0.4.dll          	      16	    138993 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/fixture-body.dll                                	      16	      4226 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkMA111Slots/direct/Newtonsoft.Json-13.0.4.dll               	      16	    481549 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/Newtonsoft.Json-13.0.4.dll                   	      16	    902853 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-10.0.4.dll  	      16	    237744 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-10.0.4.dll      	      16	    352200 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-9.0.4.dll   	      16	    239387 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-9.0.4.dll       	      16	    362414 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/fixture-body.dll                         	      16	      5720 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/fixture-body.dll                             	      16	      9193 ns/op	    8192 B/op	       1 allocs/op
+PASS
+
+=== combined.3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA111Count/Newtonsoft.Json-13.0.4.dll         	      16	    407833 ns/op	  295928 B/op	      46 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-10.0.4.dll         	      16	    163988 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-9.0.4.dll          	      16	    140324 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/fixture-body.dll                                	      16	      3911 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkMA111Slots/direct/Newtonsoft.Json-13.0.4.dll               	      16	    444963 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/Newtonsoft.Json-13.0.4.dll                   	      16	    704959 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-10.0.4.dll  	      16	    287769 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-10.0.4.dll      	      16	    339012 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-9.0.4.dll   	      16	    252150 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-9.0.4.dll       	      16	    374246 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/fixture-body.dll                         	      16	      5722 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/fixture-body.dll                             	      16	      8527 ns/op	    8192 B/op	       1 allocs/op
+PASS
+
+=== combined.4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA111Count/Newtonsoft.Json-13.0.4.dll         	      16	    386245 ns/op	  295928 B/op	      46 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-10.0.4.dll         	      16	    147188 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-9.0.4.dll          	      16	    140418 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/fixture-body.dll                                	      16	      5809 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkMA111Slots/direct/Newtonsoft.Json-13.0.4.dll               	      16	    498589 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/Newtonsoft.Json-13.0.4.dll                   	      16	    663951 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-10.0.4.dll  	      16	    233355 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-10.0.4.dll      	      16	    334754 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-9.0.4.dll   	      16	    258824 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-9.0.4.dll       	      16	    355941 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/fixture-body.dll                         	      16	      5717 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/fixture-body.dll                             	      16	     10563 ns/op	    8192 B/op	       1 allocs/op
+PASS
+
+=== count.0.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA111Count/Newtonsoft.Json-13.0.4.dll         	      16	     24777 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-10.0.4.dll         	      16	     11322 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-9.0.4.dll          	      16	     14981 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Count/fixture-body.dll                                	      16	       323.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/direct/Newtonsoft.Json-13.0.4.dll               	      16	   8645080 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/Newtonsoft.Json-13.0.4.dll                   	      16	  12039384 ns/op	   65640 B/op	       4 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-10.0.4.dll  	      16	   4997448 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-10.0.4.dll      	      16	   7813891 ns/op	   65640 B/op	       4 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-9.0.4.dll   	      16	   4856438 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-9.0.4.dll       	      16	   4621374 ns/op	   65640 B/op	       4 allocs/op
+BenchmarkMA111Slots/direct/fixture-body.dll                         	      16	     77255 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/fixture-body.dll                             	      16	     69034 ns/op	    8296 B/op	       4 allocs/op
+PASS
+
+=== count.1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA111Count/Newtonsoft.Json-13.0.4.dll         	      16	     23311 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-10.0.4.dll         	      16	     15949 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-9.0.4.dll          	      16	     11209 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Count/fixture-body.dll                                	      16	       321.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/direct/Newtonsoft.Json-13.0.4.dll               	      16	   8716007 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/Newtonsoft.Json-13.0.4.dll                   	      16	   9461041 ns/op	   65640 B/op	       4 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-10.0.4.dll  	      16	   4525370 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-10.0.4.dll      	      16	   4467421 ns/op	   65640 B/op	       4 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-9.0.4.dll   	      16	   4474239 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-9.0.4.dll       	      16	   4715949 ns/op	   65640 B/op	       4 allocs/op
+BenchmarkMA111Slots/direct/fixture-body.dll                         	      16	     71442 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/fixture-body.dll                             	      16	    100240 ns/op	    8296 B/op	       4 allocs/op
+PASS
+
+=== count.2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA111Count/Newtonsoft.Json-13.0.4.dll         	      16	     22737 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-10.0.4.dll         	      16	     11212 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-9.0.4.dll          	      16	     11217 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Count/fixture-body.dll                                	      16	       316.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/direct/Newtonsoft.Json-13.0.4.dll               	      16	   8728104 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/Newtonsoft.Json-13.0.4.dll                   	      16	  12233241 ns/op	   65640 B/op	       4 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-10.0.4.dll  	      16	   4080245 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-10.0.4.dll      	      16	   4623708 ns/op	   65640 B/op	       4 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-9.0.4.dll   	      16	   4148521 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-9.0.4.dll       	      16	   4825863 ns/op	   65640 B/op	       4 allocs/op
+BenchmarkMA111Slots/direct/fixture-body.dll                         	      16	     67482 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/fixture-body.dll                             	      16	     72309 ns/op	    8296 B/op	       4 allocs/op
+PASS
+
+=== count.3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA111Count/Newtonsoft.Json-13.0.4.dll         	      16	     29328 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-10.0.4.dll         	      16	     14333 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-9.0.4.dll          	      16	     11184 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Count/fixture-body.dll                                	      16	       330.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/direct/Newtonsoft.Json-13.0.4.dll               	      16	   8602204 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/Newtonsoft.Json-13.0.4.dll                   	      16	   9108976 ns/op	   65640 B/op	       4 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-10.0.4.dll  	      16	   4194066 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-10.0.4.dll      	      16	   4529778 ns/op	   65640 B/op	       4 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-9.0.4.dll   	      16	   4268129 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-9.0.4.dll       	      16	   4922704 ns/op	   65640 B/op	       4 allocs/op
+BenchmarkMA111Slots/direct/fixture-body.dll                         	      16	     68899 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/fixture-body.dll                             	      16	     70802 ns/op	    8296 B/op	       4 allocs/op
+PASS
+
+=== count.4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA111Count/Newtonsoft.Json-13.0.4.dll         	      16	     21713 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-10.0.4.dll         	      16	     11137 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-9.0.4.dll          	      16	     15523 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Count/fixture-body.dll                                	      16	       476.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/direct/Newtonsoft.Json-13.0.4.dll               	      16	   8553304 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/Newtonsoft.Json-13.0.4.dll                   	      16	   8798008 ns/op	   65640 B/op	       4 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-10.0.4.dll  	      16	   3893690 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-10.0.4.dll      	      16	   4082677 ns/op	   65640 B/op	       4 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-9.0.4.dll   	      16	   4255094 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-9.0.4.dll       	      16	   5011813 ns/op	   65640 B/op	       4 allocs/op
+BenchmarkMA111Slots/direct/fixture-body.dll                         	      16	     66769 ns/op	     104 B/op	       3 allocs/op
+BenchmarkMA111Slots/at/fixture-body.dll                             	      16	     68548 ns/op	    8296 B/op	       4 allocs/op
+PASS
+
+=== scatter.0.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA111Count/Newtonsoft.Json-13.0.4.dll         	      16	    436433 ns/op	  295928 B/op	      46 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-10.0.4.dll         	      16	    148767 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-9.0.4.dll          	      16	    165352 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/fixture-body.dll                                	      16	      4981 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkMA111Slots/direct/Newtonsoft.Json-13.0.4.dll               	      16	    587418 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/Newtonsoft.Json-13.0.4.dll                   	      16	    822568 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-10.0.4.dll  	      16	    239680 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-10.0.4.dll      	      16	    324225 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-9.0.4.dll   	      16	    242196 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-9.0.4.dll       	      16	    358069 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/fixture-body.dll                         	      16	      5794 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/fixture-body.dll                             	      16	      8700 ns/op	    8192 B/op	       1 allocs/op
+PASS
+
+=== scatter.1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA111Count/Newtonsoft.Json-13.0.4.dll         	      16	    496970 ns/op	  295928 B/op	      46 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-10.0.4.dll         	      16	    145225 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-9.0.4.dll          	      16	    199465 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/fixture-body.dll                                	      16	      5517 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkMA111Slots/direct/Newtonsoft.Json-13.0.4.dll               	      16	    486269 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/Newtonsoft.Json-13.0.4.dll                   	      16	    758910 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-10.0.4.dll  	      16	    236843 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-10.0.4.dll      	      16	    323887 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-9.0.4.dll   	      16	    264374 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-9.0.4.dll       	      16	    345798 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/fixture-body.dll                         	      16	      5739 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/fixture-body.dll                             	      16	      9005 ns/op	    8192 B/op	       1 allocs/op
+PASS
+
+=== scatter.2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA111Count/Newtonsoft.Json-13.0.4.dll         	      16	    365298 ns/op	  295928 B/op	      46 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-10.0.4.dll         	      16	    153511 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-9.0.4.dll          	      16	    174244 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/fixture-body.dll                                	      16	      4210 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkMA111Slots/direct/Newtonsoft.Json-13.0.4.dll               	      16	    524959 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/Newtonsoft.Json-13.0.4.dll                   	      16	    730081 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-10.0.4.dll  	      16	    269480 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-10.0.4.dll      	      16	    328701 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-9.0.4.dll   	      16	    241969 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-9.0.4.dll       	      16	    365220 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/fixture-body.dll                         	      16	      5946 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/fixture-body.dll                             	      16	     11338 ns/op	    8192 B/op	       1 allocs/op
+PASS
+
+=== scatter.3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA111Count/Newtonsoft.Json-13.0.4.dll         	      16	    403373 ns/op	  295928 B/op	      46 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-10.0.4.dll         	      16	    217166 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-9.0.4.dll          	      16	    195193 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/fixture-body.dll                                	      16	      6144 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkMA111Slots/direct/Newtonsoft.Json-13.0.4.dll               	      16	    536527 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/Newtonsoft.Json-13.0.4.dll                   	      16	    776117 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-10.0.4.dll  	      16	    345161 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-10.0.4.dll      	      16	    509958 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-9.0.4.dll   	      16	    456454 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-9.0.4.dll       	      16	   1014733 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/fixture-body.dll                         	      16	      7976 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/fixture-body.dll                             	      16	     30502 ns/op	    8192 B/op	       1 allocs/op
+PASS
+
+=== scatter.4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA111Count/Newtonsoft.Json-13.0.4.dll         	      16	    457372 ns/op	  295928 B/op	      46 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-10.0.4.dll         	      16	    167153 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-9.0.4.dll          	      16	    162606 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/fixture-body.dll                                	      16	      4258 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkMA111Slots/direct/Newtonsoft.Json-13.0.4.dll               	      16	    492902 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/Newtonsoft.Json-13.0.4.dll                   	      16	    794939 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-10.0.4.dll  	      16	    253229 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-10.0.4.dll      	      16	    351224 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-9.0.4.dll   	      16	    269546 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-9.0.4.dll       	      16	    376914 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/fixture-body.dll                         	      16	      5762 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/fixture-body.dll                             	      16	      9943 ns/op	    8192 B/op	       1 allocs/op
+PASS
+
+=== typed.0.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA111Count/Newtonsoft.Json-13.0.4.dll         	      16	    370285 ns/op	  295928 B/op	      46 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-10.0.4.dll         	      16	    229844 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-9.0.4.dll          	      16	    168959 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/fixture-body.dll                                	      16	      3908 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkMA111Slots/direct/Newtonsoft.Json-13.0.4.dll               	      16	   2709158 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/Newtonsoft.Json-13.0.4.dll                   	      16	   2773181 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-10.0.4.dll  	      16	   1290461 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-10.0.4.dll      	      16	   1360740 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-9.0.4.dll   	      16	   1421491 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-9.0.4.dll       	      16	   1613684 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/fixture-body.dll                         	      16	     27727 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/fixture-body.dll                             	      16	     29846 ns/op	    8192 B/op	       1 allocs/op
+PASS
+
+=== typed.1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA111Count/Newtonsoft.Json-13.0.4.dll         	      16	    405826 ns/op	  295928 B/op	      46 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-10.0.4.dll         	      16	    198214 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-9.0.4.dll          	      16	    180968 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/fixture-body.dll                                	      16	      5964 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkMA111Slots/direct/Newtonsoft.Json-13.0.4.dll               	      16	   2885880 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/Newtonsoft.Json-13.0.4.dll                   	      16	   2859822 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-10.0.4.dll  	      16	   1348722 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-10.0.4.dll      	      16	   1405693 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-9.0.4.dll   	      16	   1516354 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-9.0.4.dll       	      16	   1786364 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/fixture-body.dll                         	      16	     25835 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/fixture-body.dll                             	      16	     31610 ns/op	    8192 B/op	       1 allocs/op
+PASS
+
+=== typed.2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA111Count/Newtonsoft.Json-13.0.4.dll         	      16	    370610 ns/op	  295928 B/op	      46 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-10.0.4.dll         	      16	    152842 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-9.0.4.dll          	      16	    141648 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/fixture-body.dll                                	      16	      4533 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkMA111Slots/direct/Newtonsoft.Json-13.0.4.dll               	      16	   4123768 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/Newtonsoft.Json-13.0.4.dll                   	      16	  11124162 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-10.0.4.dll  	      16	   1651045 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-10.0.4.dll      	      16	   2196094 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-9.0.4.dll   	      16	   1532642 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-9.0.4.dll       	      16	   1697770 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/fixture-body.dll                         	      16	     25865 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/fixture-body.dll                             	      16	     31049 ns/op	    8192 B/op	       1 allocs/op
+PASS
+
+=== typed.3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA111Count/Newtonsoft.Json-13.0.4.dll         	      16	    386046 ns/op	  295928 B/op	      46 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-10.0.4.dll         	      16	    145665 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-9.0.4.dll          	      16	    150523 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/fixture-body.dll                                	      16	      4127 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkMA111Slots/direct/Newtonsoft.Json-13.0.4.dll               	      16	   2859338 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/Newtonsoft.Json-13.0.4.dll                   	      16	   2881904 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-10.0.4.dll  	      16	   1342523 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-10.0.4.dll      	      16	   1423516 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-9.0.4.dll   	      16	   1761310 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-9.0.4.dll       	      16	   1716936 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/fixture-body.dll                         	      16	     29074 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/fixture-body.dll                             	      16	     28725 ns/op	    8192 B/op	       1 allocs/op
+PASS
+
+=== typed.4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA111Count/Newtonsoft.Json-13.0.4.dll         	      16	    365968 ns/op	  295928 B/op	      46 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-10.0.4.dll         	      16	    144873 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/System.Collections.Immutable-9.0.4.dll          	      16	    143400 ns/op	  148152 B/op	      29 allocs/op
+BenchmarkMA111Count/fixture-body.dll                                	      16	      4853 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkMA111Slots/direct/Newtonsoft.Json-13.0.4.dll               	      16	   3008911 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/Newtonsoft.Json-13.0.4.dll                   	      16	   2805128 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-10.0.4.dll  	      16	   1499366 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-10.0.4.dll      	      16	   1371187 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/System.Collections.Immutable-9.0.4.dll   	      16	   1652450 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/System.Collections.Immutable-9.0.4.dll       	      16	   1535924 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA111Slots/direct/fixture-body.dll                         	      16	     32622 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA111Slots/at/fixture-body.dll                             	      16	     31016 ns/op	    8192 B/op	       1 allocs/op
+PASS

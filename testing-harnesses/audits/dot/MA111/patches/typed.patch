@@ -1,0 +1,19 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -139770,7 +139770,15 @@
+ 
+ // Port source: zeros3-z3/clrz3/slots.go
+ func repCLsortSlots(s []repCLSlot) {
+-	sort.SliceStable(s, func(i, j int) bool { return s[i].Off < s[j].Off })
++	slices.SortStableFunc(s, func(a, b repCLSlot) int {
++		if a.Off < b.Off {
++			return -1
++		}
++		if a.Off > b.Off {
++			return 1
++		}
++		return 0
++	})
+ }
+ 
+ // Port source: zeros3-z3/clrz3/slots.go
