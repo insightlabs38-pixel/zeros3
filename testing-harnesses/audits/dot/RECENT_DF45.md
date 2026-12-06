@@ -27,3 +27,5 @@ and validate the producer guard before testing any later forward merge.
 - **MA211** uses a 64 KiB V4 checkpoint writer, with identical publication bytes and proof. Apply MA211/patches/selected.patch after MA210; lazy/combined previews are not selected. Cumulative SHA-256: ef25b5c7aeda3b2b7ff55a504ab588e6d2a15379cfb78b11a94467108f5368d9. Official producer identity unchanged.
 
 - **MA214** reuses the existing V4 table iterator and key scratch on LIST seeks. Apply MA214/patches/selected.patch after MA211; this is the previously unselected MA10 patch now confirmed on native directory pages. Skip budget, page interpretation and wire tokens are unchanged. Cumulative SHA-256: 2736def76229004ec582466bab55b4692d1bcfc82ec14ba0e8411dec83f68de2. Official producer identity unchanged.
+
+- **MA215** emits one continuation token per truncated LIST response, with fixed scratch for short input and exact fallback. Apply MA215/patches/selected.patch after MA214; LIST slab and capacity are previews. Cumulative SHA-256: baee80a9c4f6bc360a6c0b6a7c462ced32d909335ccbd069333956cd09c2fcca. Official producer identity unchanged.

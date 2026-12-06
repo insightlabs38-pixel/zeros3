@@ -1,0 +1,29 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -28169,6 +28169,16 @@
+ // exists, encoded only to keep the token opaque and to leave room for a
+ // version tag.
+ func encodeContinuationToken(lastKey string) string {
++	const shortInput = 128
++	if len(lastKey) <= shortInput-len(continuationTokenVersion) {
++		var source [shortInput]byte
++		var encoded [172]byte
++		raw := append(source[:0], continuationTokenVersion...)
++		raw = append(raw, lastKey...)
++		out := encoded[:base64.RawURLEncoding.EncodedLen(len(raw))]
++		base64.RawURLEncoding.Encode(out, raw)
++		return string(out)
++	}
+ 	return base64.RawURLEncoding.EncodeToString([]byte(continuationTokenVersion + lastKey))
+ }
+ 
+@@ -30178,9 +30188,6 @@
+ 	if len(page.commonPrefixes) > 0 {
+ 		result.CommonPrefixes = make([]xmlCommonPrefix, 0, len(page.commonPrefixes))
+ 	}
+-	if page.truncated {
+-		result.NextContinuationToken = encodeContinuationToken(page.lastConsumedKey)
+-	}
+ 	if e := srv.store.renderListContents163(result.Contents, page.contents, enc); e != nil {
+ 		writeS3Error(w, "InternalError", e.Error(), "/"+bucket)
+ 		return
