@@ -1,0 +1,114 @@
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"math/rand"
+	"slices"
+	"testing"
+	"time"
+)
+
+func TestLR145NativeManifestWidthCuts(t *testing.T) {
+	for _, bin := range []bool{false, true} {
+		encode := func(m manifestV1) ([]byte, error) {
+			if bin {
+				return encodeBinaryManifest(m)
+			}
+			return json.Marshal(m)
+		}
+		for _, mixed := range []bool{false, true} {
+			for seed := range 4 {
+				rng := rand.New(rand.NewSource(int64(733919 + seed)))
+				const n = 3072
+				var initialCuts, expectUpper []int
+				target := int64(1 << 20)
+				for epoch := range 12 {
+					actual := make([]compactCandidate, n)
+					candidate := make([]compactCandidate, n)
+					var exact, charged int64
+					events := 0
+					for i := range actual {
+						id := sha256.Sum256([]byte(fmt.Sprintf("same-logical-record-%d", i)))
+						size := int64(8121 + (i*1167)%12227)
+						if i%3 == 0 {
+							events++
+							z := time.UTC
+							if mixed && i%6 == 0 {
+								z = time.FixedZone("control", 19800)
+							}
+							fractions := []int{0, 100000000, 120000000, 123000000, 123456000, 123456789, 800, 800000}
+							at := time.Date(2026, 12, 4, 12, 15, (i*3)%60, fractions[(i+epoch*(5+i%3)+seed)%len(fractions)], z)
+							sum := hex.EncodeToString(id[:])
+							m := manifestV1{
+								ManifestFormatVersion: manifestFormatVersion, CDCFormatVersion: cdcFormatVersion, HashAlgorithm: "sha256",
+								ManifestUUID: fmt.Sprintf("00000000-0000-7000-8000-%012d", i+1), VersionID: "version-a", ObjectSHA256: sum,
+								ContentType: "application/octet-stream", TotalLength: 4096, Chunks: []chunkRef{{SHA256: sum, Length: 4096}}, CreatedAt: at,
+							}
+							real, e := encode(m)
+							if e != nil {
+								t.Fatal(e)
+							}
+							// Serialize the same manifest with the longest fractional width
+							// instead of editing or transporting any actual stored bytes.
+							m.CreatedAt = time.Date(at.Year(), at.Month(), at.Day(), at.Hour(), at.Minute(), at.Second(), 123456789, z)
+							maxWire, e := encode(m)
+							if e != nil {
+								t.Fatal(e)
+							}
+							if len(real) > len(maxWire) {
+								t.Fatal("timestamp planning envelope was not an upper bound")
+							}
+							var verify manifestV1
+							if e := unmarshalManifest(real, &verify); e != nil || !verify.CreatedAt.Equal(at) || verify.ObjectSHA256 != sum {
+								t.Fatalf("native manifest changed: %v", e)
+							}
+							size = int64(len(real))
+							candidate[i] = compactCandidate{sum: id, size: int64(len(maxWire))}
+						} else {
+							candidate[i] = compactCandidate{sum: id, size: size}
+						}
+						actual[i] = compactCandidate{sum: id, size: size}
+						exact += size
+						charged += candidate[i].size
+					}
+					if epoch == 0 {
+						// Force a genuine next-fit boundary to represent the documented
+						// neighboring-cut failure; ordinary targets are modeled separately.
+						target = 0
+						stop := 128 + rng.Intn(32)
+						for _, row := range actual[:stop] {
+							target += row.size + packRecordHeaderSize
+						}
+					}
+					cuts := func(rows []compactCandidate) []int {
+						batches, tail := planPackBatches(rows, target, target/packMinFraction)
+						var ends []int
+						sum := 0
+						for _, b := range batches {
+							sum += len(b)
+							ends = append(ends, sum)
+						}
+						if len(tail) != 0 {
+							sum += len(tail)
+							ends = append(ends, sum)
+						}
+						if sum != len(rows) {
+							t.Fatal("lost records")
+						}
+						return ends
+					}
+					a, b := cuts(actual), cuts(candidate)
+					if epoch == 0 {
+						initialCuts, expectUpper = a, b
+					} else if !slices.Equal(expectUpper, b) {
+						t.Fatal("normalized planning changed")
+					}
+					fmt.Printf("LR145N binary=%t mixedZone=%t seed=%d epoch=%d changed=%t packs=%d normalized=%d manifests=%d chargedExtra=%d logical=%d\n", bin, mixed, seed, epoch, !slices.Equal(a, initialCuts), len(a), len(b), events, charged-exact, exact)
+				}
+			}
+		}
+	}
+}
