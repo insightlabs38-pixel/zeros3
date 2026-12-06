@@ -1,0 +1,6 @@
+lane	baseline	returned_scratch	disposition
+loose_native_verify_p2_p4	16.64/14.51 ms; 13.50 MB	9.96/9.90 ms; 2.06 MB	qualify simpler path
+raw_native_verify_p2_p4	22.07/12.92 ms; 13.47 MB	10.18/9.24 ms; 2.03 MB	replicated allocation reduction
+deflate_native_verify_p2_p4	16.91/15.32 ms; 14.09 MB	12.71/11.52 ms; ~2.5 MB	replicated
+blocked_native_verify_p2_p4	25.06/20.85 ms; ~16 MB	22.55/22.38 ms; 2.52 MB	unstable elapsed; allocation reduction
+native_virtual	eight retired, reconstructible digests	eight identical proofs; wrong length refused	keep same fallback
