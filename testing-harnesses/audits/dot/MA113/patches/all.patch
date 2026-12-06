@@ -1,0 +1,134 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -137176,8 +137176,17 @@
+ 	}
+ 	buf := make([]byte, size)
+ 	var in [repCLNumStreams][]byte
++	// Both the output and the ephemeral reference lanes are bounded, but
++	// keep their backing storage separate: a cached result must not pin the lanes.
++	totalRefs := 0
++	for _, n := range expectedStreams {
++		totalRefs += n
++	}
++	refScratch := make([]byte, totalRefs)
++	refPos := 0
+ 	for k, n := range expectedStreams {
+-		in[k] = make([]byte, 0, n)
++		in[k] = refScratch[refPos : refPos : refPos+n]
++		refPos += n
+ 	}
+ 	tilePos, region, within := int64(0), 0, 0
+ 	var plen, totalComp int64
+@@ -137287,12 +137296,12 @@
+ 			ls = append(ls, repCLlent{s.Off, 1, i})
+ 		}
+ 	}
++	tableEnd := len(ls)
+ 	for i, e := range c.Blobs {
+ 		ls = append(ls, repCLlent{f.Blob.Off + int64(e.Off), 2, i})
+ 	}
+ 	ls = append(ls, repCLlent{f.Str.Off, 3, 0})
+-	repCLsortLents(ls)
+-	lv := make([]uint64, len(ls))
++	repCLsortLayoutSections(ls, tableEnd)
+ 	lin := in[repCLStL]
+ 	var extra []int
+ 	for i := range ls {
+@@ -137301,7 +137310,6 @@
+ 			return nil, repCLbad("layout stream truncated")
+ 		}
+ 		lin = lin[n:]
+-		lv[i] = v
+ 		if ls[i].kind == 3 { // suffix offsets of #Strings: v of them follow as deltas
+ 			if v > uint64(len(c.str)) {
+ 				return nil, repCLbad("%d string suffix offsets", v)
+@@ -137327,10 +137335,19 @@
+ 	selfDone := map[int64]bool{}
+ 	run := map[[2]uint8]uint32{}
+ 	var prevA, curA, prevFR, prevRes int64
+-	for i, e := range ls {
+-		v := lv[i]
++	// The complete stream was validated before any semantic writes. Read its
++	// values again, retaining only method RVA codes needed after the other fields.
++	replay := in[repCLStL]
++	rvas := make([]uint64, 0, int(f.Tables[repCLTMethodDef].Rows))
++	for _, e := range ls {
++		v, w := binary.Uvarint(replay)
++		replay = replay[w:]
+ 		switch e.kind {
+ 		case 3:
++			for k := uint64(0); k < v; k++ {
++				_, n := binary.Uvarint(replay)
++				replay = replay[n:]
++			}
+ 			continue
+ 		case 2:
+ 			if v >= uint64(repCLnumBlobKinds) {
+@@ -137379,6 +137396,7 @@
+ 				prevRes += repCLunzz(v)
+ 				val = prevRes
+ 			case repCLLRVA:
++				rvas = append(rvas, v)
+ 				continue // restored below, in row order, with the body layout
+ 			}
+ 			if val < 0 || val > 0xffffffff {
+@@ -137400,12 +137418,14 @@
+ 	bodySource := &repCLclrSource{r: bytes.NewReader(buf), size: int64(len(buf)), lo: -1}
+ 	bodyCache := make(map[int64]int)
+ 	prevEnd := f.CLIOff + 72
+-	for i, e := range ls {
++	rvaIndex := 0
++	for _, e := range ls {
+ 		if e.kind != 0 || slots[e.slot].Lay != repCLLRVA {
+ 			continue
+ 		}
+ 		s := &slots[e.slot]
+-		code := lv[i]
++		code := rvas[rvaIndex]
++		rvaIndex++
+ 		opaque, rc := code&1 != 0, code>>1
+ 		var rva uint32
+ 		switch {
+@@ -137551,6 +137571,42 @@
+ }
+ 
+ // Port source: zeros3-z3/clrz3/decode.go
++// repCLsortLayoutSections preserves stable ties while taking the common
++// case where the table and blob runs do not interleave and only the final
++// #Strings marker has to be inserted. Other layouts use the existing sorter.
++func repCLsortLayoutSections(a []repCLlent, tables int) {
++	n := len(a) - 1
++	if n <= 0 {
++		return
++	}
++	left, right := a[:tables], a[tables:n]
++	ordered := func(x []repCLlent) bool {
++		for j := 1; j < len(x); j++ {
++			if x[j].off < x[j-1].off {
++				return false
++			}
++		}
++		return true
++	}
++	if !ordered(left) || !ordered(right) {
++		repCLsortLents(a)
++		return
++	}
++	if len(left) > 0 && len(right) > 0 && left[len(left)-1].off > right[0].off {
++		if right[len(right)-1].off >= left[0].off {
++			repCLsortLents(a)
++			return
++		}
++		slices.Reverse(left)
++		slices.Reverse(right)
++		slices.Reverse(a[:n])
++	}
++	marker := a[n]
++	j := sort.Search(n, func(j int) bool { return a[j].off > marker.off })
++	copy(a[j+1:], a[j:n])
++	a[j] = marker
++}
++
+ func repCLsortLents(a []repCLlent) {
+ 	sort.SliceStable(a, func(i, j int) bool { return a[i].off < a[j].off })
+ }

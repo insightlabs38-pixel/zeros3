@@ -1,0 +1,80 @@
+
+=== preferred.1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113LayoutStages/stable/Newtonsoft.Json-13.0.4.dll         	      20	    150058 ns/op	      96 B/op	       3 allocs/op
+BenchmarkMA113LayoutStages/ordered/Newtonsoft.Json-13.0.4.dll        	      20	     21376 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA113LayoutStages/stable/System.Collections.Immutable-10.0.4.dll         	      20	     72226 ns/op	      96 B/op	       3 allocs/op
+BenchmarkMA113LayoutStages/ordered/System.Collections.Immutable-10.0.4.dll        	      20	      6951 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA113LayoutStages/stable/System.Text.Json-10.0.4.dll                     	      20	    185541 ns/op	      96 B/op	       3 allocs/op
+BenchmarkMA113LayoutStages/ordered/System.Text.Json-10.0.4.dll                    	      20	     16120 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA113LayoutStages/stable/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	      20	     20654 ns/op	      96 B/op	       3 allocs/op
+BenchmarkMA113LayoutStages/ordered/Microsoft.Extensions.DependencyInjection-10.0.4.dll        	      20	      1984 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA113LayoutStages/stable/fixture-body.dll                                            	      20	      2484 ns/op	      96 B/op	       3 allocs/op
+BenchmarkMA113LayoutStages/ordered/fixture-body.dll                                           	      20	       325.4 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+=== preferred.2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113LayoutStages/stable/Newtonsoft.Json-13.0.4.dll         	      20	    195348 ns/op	      96 B/op	       3 allocs/op
+BenchmarkMA113LayoutStages/ordered/Newtonsoft.Json-13.0.4.dll        	      20	     21572 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA113LayoutStages/stable/System.Collections.Immutable-10.0.4.dll         	      20	     85572 ns/op	      96 B/op	       3 allocs/op
+BenchmarkMA113LayoutStages/ordered/System.Collections.Immutable-10.0.4.dll        	      20	      9474 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA113LayoutStages/stable/System.Text.Json-10.0.4.dll                     	      20	    150286 ns/op	      96 B/op	       3 allocs/op
+BenchmarkMA113LayoutStages/ordered/System.Text.Json-10.0.4.dll                    	      20	     16091 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA113LayoutStages/stable/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	      20	     20927 ns/op	      96 B/op	       3 allocs/op
+BenchmarkMA113LayoutStages/ordered/Microsoft.Extensions.DependencyInjection-10.0.4.dll        	      20	      2263 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA113LayoutStages/stable/fixture-body.dll                                            	      20	      2153 ns/op	      96 B/op	       3 allocs/op
+BenchmarkMA113LayoutStages/ordered/fixture-body.dll                                           	      20	       151.8 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+=== preferred.3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113LayoutStages/stable/Newtonsoft.Json-13.0.4.dll         	      20	    144544 ns/op	      96 B/op	       3 allocs/op
+BenchmarkMA113LayoutStages/ordered/Newtonsoft.Json-13.0.4.dll        	      20	     15555 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA113LayoutStages/stable/System.Collections.Immutable-10.0.4.dll         	      20	     58176 ns/op	      96 B/op	       3 allocs/op
+BenchmarkMA113LayoutStages/ordered/System.Collections.Immutable-10.0.4.dll        	      20	      7391 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA113LayoutStages/stable/System.Text.Json-10.0.4.dll                     	      20	    132963 ns/op	      96 B/op	       3 allocs/op
+BenchmarkMA113LayoutStages/ordered/System.Text.Json-10.0.4.dll                    	      20	     16412 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA113LayoutStages/stable/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	      20	     22805 ns/op	      96 B/op	       3 allocs/op
+BenchmarkMA113LayoutStages/ordered/Microsoft.Extensions.DependencyInjection-10.0.4.dll        	      20	      2269 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA113LayoutStages/stable/fixture-body.dll                                            	      20	      1740 ns/op	      96 B/op	       3 allocs/op
+BenchmarkMA113LayoutStages/ordered/fixture-body.dll                                           	      20	       140.2 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+=== preferred.4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113LayoutStages/stable/Newtonsoft.Json-13.0.4.dll         	      20	    169115 ns/op	      96 B/op	       3 allocs/op
+BenchmarkMA113LayoutStages/ordered/Newtonsoft.Json-13.0.4.dll        	      20	     15659 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA113LayoutStages/stable/System.Collections.Immutable-10.0.4.dll         	      20	    140460 ns/op	      96 B/op	       3 allocs/op
+BenchmarkMA113LayoutStages/ordered/System.Collections.Immutable-10.0.4.dll        	      20	      7321 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA113LayoutStages/stable/System.Text.Json-10.0.4.dll                     	      20	    150535 ns/op	      96 B/op	       3 allocs/op
+BenchmarkMA113LayoutStages/ordered/System.Text.Json-10.0.4.dll                    	      20	     16247 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA113LayoutStages/stable/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	      20	     27437 ns/op	      96 B/op	       3 allocs/op
+BenchmarkMA113LayoutStages/ordered/Microsoft.Extensions.DependencyInjection-10.0.4.dll        	      20	      2863 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA113LayoutStages/stable/fixture-body.dll                                            	      20	      1812 ns/op	      96 B/op	       3 allocs/op
+BenchmarkMA113LayoutStages/ordered/fixture-body.dll                                           	      20	       140.2 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+=== preferred.5.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113LayoutStages/stable/Newtonsoft.Json-13.0.4.dll         	      20	    185131 ns/op	      96 B/op	       3 allocs/op
+BenchmarkMA113LayoutStages/ordered/Newtonsoft.Json-13.0.4.dll        	      20	     17700 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA113LayoutStages/stable/System.Collections.Immutable-10.0.4.dll         	      20	     56882 ns/op	      96 B/op	       3 allocs/op
+BenchmarkMA113LayoutStages/ordered/System.Collections.Immutable-10.0.4.dll        	      20	      6097 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA113LayoutStages/stable/System.Text.Json-10.0.4.dll                     	      20	    132631 ns/op	      96 B/op	       3 allocs/op
+BenchmarkMA113LayoutStages/ordered/System.Text.Json-10.0.4.dll                    	      20	     15377 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA113LayoutStages/stable/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	      20	     19459 ns/op	      96 B/op	       3 allocs/op
+BenchmarkMA113LayoutStages/ordered/Microsoft.Extensions.DependencyInjection-10.0.4.dll        	      20	      2276 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA113LayoutStages/stable/fixture-body.dll                                            	      20	      1800 ns/op	      96 B/op	       3 allocs/op
+BenchmarkMA113LayoutStages/ordered/fixture-body.dll                                           	      20	       177.8 ns/op	       0 B/op	       0 allocs/op
+PASS

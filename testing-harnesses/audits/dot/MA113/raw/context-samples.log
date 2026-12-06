@@ -1,0 +1,640 @@
+
+=== all.0.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  60913399 ns/op	23606276 B/op	  102567 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  64765214 ns/op	23606280 B/op	  102567 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  28862696 ns/op	11180499 B/op	   40323 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  91915875 ns/op	11180496 B/op	   40323 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  65706241 ns/op	23917440 B/op	  100241 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	  60166043 ns/op	23917440 B/op	  100241 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   7706631 ns/op	 3058904 B/op	   13802 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   7277402 ns/op	 3058910 B/op	   13802 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    394501 ns/op	  235688 B/op	    1230 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    392408 ns/op	  235688 B/op	    1230 allocs/op
+PASS
+
+=== all.1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	 133623247 ns/op	23606280 B/op	  102567 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  61528545 ns/op	23606280 B/op	  102567 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  26684982 ns/op	11180496 B/op	   40323 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  28729383 ns/op	11180502 B/op	   40323 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  79986087 ns/op	23917440 B/op	  100241 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	  88932884 ns/op	23917446 B/op	  100241 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	  39721883 ns/op	 3058907 B/op	   13802 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   9648688 ns/op	 3058907 B/op	   13802 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    503924 ns/op	  235688 B/op	    1230 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    423330 ns/op	  235688 B/op	    1230 allocs/op
+PASS
+
+=== all.2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  59488591 ns/op	23606280 B/op	  102567 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  66396719 ns/op	23606280 B/op	  102567 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  28080246 ns/op	11180502 B/op	   40323 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  27100053 ns/op	11180492 B/op	   40323 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  83188903 ns/op	23917443 B/op	  100241 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	  60255487 ns/op	23917446 B/op	  100241 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   7618975 ns/op	 3058907 B/op	   13802 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   7960375 ns/op	 3058907 B/op	   13802 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    390275 ns/op	  235688 B/op	    1230 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    370216 ns/op	  235688 B/op	    1230 allocs/op
+PASS
+
+=== all.3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  61123159 ns/op	23606289 B/op	  102567 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  63910731 ns/op	23606280 B/op	  102567 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  26691865 ns/op	11180496 B/op	   40323 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  28715002 ns/op	11180499 B/op	   40323 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  60923796 ns/op	23917443 B/op	  100241 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	  68683735 ns/op	23917446 B/op	  100241 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   7512772 ns/op	 3058907 B/op	   13802 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   7615799 ns/op	 3058907 B/op	   13802 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    421113 ns/op	  235688 B/op	    1230 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    550802 ns/op	  235688 B/op	    1230 allocs/op
+PASS
+
+=== all.4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  58562006 ns/op	23606276 B/op	  102567 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  66115031 ns/op	23606276 B/op	  102567 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  28558284 ns/op	11180489 B/op	   40323 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  26958529 ns/op	11180499 B/op	   40323 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  61807630 ns/op	23917446 B/op	  100241 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	  67555896 ns/op	23917440 B/op	  100241 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   7532380 ns/op	 3058907 B/op	   13802 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   9800090 ns/op	 3058907 B/op	   13802 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    469544 ns/op	  235688 B/op	    1230 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    447711 ns/op	  235688 B/op	    1230 allocs/op
+PASS
+
+=== base.0.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  62010789 ns/op	23694208 B/op	  102577 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  60562653 ns/op	23694208 B/op	  102577 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  26945356 ns/op	11227360 B/op	   40333 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  27790349 ns/op	11227356 B/op	   40333 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  62446843 ns/op	24004278 B/op	  100251 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	  62506206 ns/op	24004278 B/op	  100251 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	  26663371 ns/op	 3073003 B/op	   13812 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	  19768858 ns/op	 3073003 B/op	   13812 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	   1411313 ns/op	  236968 B/op	    1240 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    722095 ns/op	  236968 B/op	    1240 allocs/op
+PASS
+
+=== base.1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  67342659 ns/op	23694208 B/op	  102577 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	 156554824 ns/op	23694208 B/op	  102577 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  28298021 ns/op	11227360 B/op	   40333 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  30380634 ns/op	11227363 B/op	   40333 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  63242641 ns/op	24004278 B/op	  100251 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	  62351346 ns/op	24004272 B/op	  100251 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   8032431 ns/op	 3073000 B/op	   13812 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   7539217 ns/op	 3073003 B/op	   13812 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    493973 ns/op	  236968 B/op	    1240 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    488445 ns/op	  236968 B/op	    1240 allocs/op
+PASS
+
+=== base.2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  61808057 ns/op	23694208 B/op	  102577 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  59016173 ns/op	23694208 B/op	  102577 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  26341139 ns/op	11227360 B/op	   40333 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  26776232 ns/op	11227360 B/op	   40333 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  62862090 ns/op	24004272 B/op	  100251 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	  62096685 ns/op	24004275 B/op	  100251 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   7118468 ns/op	 3073000 B/op	   13812 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   7833536 ns/op	 3073003 B/op	   13812 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    531646 ns/op	  236968 B/op	    1240 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    590412 ns/op	  236968 B/op	    1240 allocs/op
+PASS
+
+=== base.3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  61714579 ns/op	23694208 B/op	  102577 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  57910314 ns/op	23694208 B/op	  102577 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  27699966 ns/op	11227353 B/op	   40333 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  27072415 ns/op	11227360 B/op	   40333 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  64731782 ns/op	24004278 B/op	  100251 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	  71474580 ns/op	24004275 B/op	  100251 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   7226564 ns/op	 3073003 B/op	   13812 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   7507436 ns/op	 3073006 B/op	   13812 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    393231 ns/op	  236968 B/op	    1240 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    384696 ns/op	  236968 B/op	    1240 allocs/op
+PASS
+
+=== base.4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  60071366 ns/op	23694208 B/op	  102577 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  60203743 ns/op	23694204 B/op	  102577 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  26590916 ns/op	11227360 B/op	   40333 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  25721361 ns/op	11227356 B/op	   40333 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  57436885 ns/op	24004275 B/op	  100251 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	  68163161 ns/op	24004275 B/op	  100251 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   7241296 ns/op	 3073003 B/op	   13812 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   6922443 ns/op	 3073000 B/op	   13812 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    390098 ns/op	  236968 B/op	    1240 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    417384 ns/op	  236968 B/op	    1240 allocs/op
+PASS
+
+=== capacity.0.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  61545736 ns/op	22576014 B/op	  102558 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  59951858 ns/op	22576020 B/op	  102558 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  29156788 ns/op	10584315 B/op	   40316 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  28508986 ns/op	10584315 B/op	   40316 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	 189494522 ns/op	22894286 B/op	  100232 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	  63429012 ns/op	22894280 B/op	  100232 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   7229425 ns/op	 2929670 B/op	   13799 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   7257378 ns/op	 2929670 B/op	   13799 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    445657 ns/op	  230080 B/op	    1232 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    401512 ns/op	  230080 B/op	    1232 allocs/op
+PASS
+
+=== capacity.1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  67991688 ns/op	22576024 B/op	  102558 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  63588477 ns/op	22576024 B/op	  102558 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  28894407 ns/op	10584312 B/op	   40316 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  27283838 ns/op	10584315 B/op	   40316 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  63046745 ns/op	22894283 B/op	  100232 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	  99776683 ns/op	22894280 B/op	  100232 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   7365757 ns/op	 2929670 B/op	   13799 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   6896605 ns/op	 2929670 B/op	   13799 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    452905 ns/op	  230080 B/op	    1232 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    386641 ns/op	  230080 B/op	    1232 allocs/op
+PASS
+
+=== capacity.2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  60457200 ns/op	22576024 B/op	  102558 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  60415806 ns/op	22576024 B/op	  102558 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  27372438 ns/op	10584312 B/op	   40316 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  27572109 ns/op	10584315 B/op	   40316 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  61332685 ns/op	22894283 B/op	  100232 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	  60766341 ns/op	22894283 B/op	  100232 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   7659037 ns/op	 2929667 B/op	   13799 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   7143273 ns/op	 2929670 B/op	   13799 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    408422 ns/op	  230080 B/op	    1232 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    392117 ns/op	  230080 B/op	    1232 allocs/op
+PASS
+
+=== capacity.3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  60865090 ns/op	22576024 B/op	  102558 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  63862086 ns/op	22576024 B/op	  102558 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  28353185 ns/op	10584315 B/op	   40316 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  27415591 ns/op	10584312 B/op	   40316 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  64976186 ns/op	22894280 B/op	  100232 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	  75115381 ns/op	22894289 B/op	  100232 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   7245925 ns/op	 2929670 B/op	   13799 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   7192198 ns/op	 2929670 B/op	   13799 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    421227 ns/op	  230080 B/op	    1232 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    403785 ns/op	  230080 B/op	    1232 allocs/op
+PASS
+
+=== capacity.4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  57818520 ns/op	22576024 B/op	  102558 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  61264699 ns/op	22576024 B/op	  102558 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  26979196 ns/op	10584315 B/op	   40316 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  27489910 ns/op	10584318 B/op	   40316 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  63498417 ns/op	22894280 B/op	  100232 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	 108737723 ns/op	22894283 B/op	  100232 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   7418112 ns/op	 2929670 B/op	   13799 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   7149020 ns/op	 2929670 B/op	   13799 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    435977 ns/op	  230080 B/op	    1232 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    385954 ns/op	  230080 B/op	    1232 allocs/op
+PASS
+
+=== full.0.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  61723911 ns/op	22488096 B/op	  102548 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  60277573 ns/op	22488096 B/op	  102548 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  28944339 ns/op	10537451 B/op	   40306 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  56881341 ns/op	10537448 B/op	   40306 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  61042052 ns/op	22807454 B/op	  100222 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	  59168058 ns/op	22807444 B/op	  100222 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   7091399 ns/op	 2915574 B/op	   13789 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   7249115 ns/op	 2915571 B/op	   13789 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    373459 ns/op	  228800 B/op	    1222 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    435889 ns/op	  228800 B/op	    1222 allocs/op
+PASS
+
+=== full.1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  65533380 ns/op	22488096 B/op	  102548 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	 124741263 ns/op	22488099 B/op	  102548 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  27214110 ns/op	10537451 B/op	   40306 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  27468489 ns/op	10537448 B/op	   40306 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  61459705 ns/op	22807451 B/op	  100222 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	  64104167 ns/op	22807448 B/op	  100222 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   8212168 ns/op	 2915574 B/op	   13789 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   7353712 ns/op	 2915571 B/op	   13789 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    386607 ns/op	  228800 B/op	    1222 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    380348 ns/op	  228800 B/op	    1222 allocs/op
+PASS
+
+=== full.2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  61741916 ns/op	22488096 B/op	  102548 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  63099163 ns/op	22488092 B/op	  102548 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  26921808 ns/op	10537451 B/op	   40306 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  26286480 ns/op	10537451 B/op	   40306 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  66173276 ns/op	22807448 B/op	  100222 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	  61914188 ns/op	22807444 B/op	  100222 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   7204689 ns/op	 2915574 B/op	   13789 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   7222363 ns/op	 2915574 B/op	   13789 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    382445 ns/op	  228800 B/op	    1222 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    381495 ns/op	  228800 B/op	    1222 allocs/op
+PASS
+
+=== full.3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  63554456 ns/op	22488092 B/op	  102548 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  60353036 ns/op	22488096 B/op	  102548 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  25207031 ns/op	10537454 B/op	   40306 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  28781535 ns/op	10537451 B/op	   40306 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  64644971 ns/op	22807451 B/op	  100222 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	  71057850 ns/op	22807451 B/op	  100222 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   7184000 ns/op	 2915574 B/op	   13789 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   9343637 ns/op	 2915571 B/op	   13789 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    494992 ns/op	  228800 B/op	    1222 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    472793 ns/op	  228800 B/op	    1222 allocs/op
+PASS
+
+=== full.4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  71025136 ns/op	22488096 B/op	  102548 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  60582454 ns/op	22488096 B/op	  102548 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  26354338 ns/op	10537451 B/op	   40306 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  28580667 ns/op	10537444 B/op	   40306 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  60532994 ns/op	22807451 B/op	  100222 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	  83273301 ns/op	22807454 B/op	  100222 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   7590740 ns/op	 2915571 B/op	   13789 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   7457011 ns/op	 2915574 B/op	   13789 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    405940 ns/op	  228800 B/op	    1222 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    367646 ns/op	  228800 B/op	    1222 allocs/op
+PASS
+
+=== layout.0.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  62110942 ns/op	23694112 B/op	  102574 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  57340852 ns/op	23694112 B/op	  102574 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  25959399 ns/op	11227260 B/op	   40330 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  26205593 ns/op	11227267 B/op	   40330 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  63260747 ns/op	24004182 B/op	  100248 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	 128070308 ns/op	24004179 B/op	  100248 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   8062146 ns/op	 3072907 B/op	   13809 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   7278383 ns/op	 3072907 B/op	   13809 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    459369 ns/op	  236872 B/op	    1237 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    425301 ns/op	  236872 B/op	    1237 allocs/op
+PASS
+
+=== layout.1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  58143662 ns/op	23694108 B/op	  102574 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  60781926 ns/op	23694112 B/op	  102574 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  28002590 ns/op	11227264 B/op	   40330 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  28174107 ns/op	11227267 B/op	   40330 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  61453732 ns/op	24004182 B/op	  100248 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	  59962273 ns/op	24004179 B/op	  100248 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   7235567 ns/op	 3072904 B/op	   13809 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   8061639 ns/op	 3072910 B/op	   13809 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    422565 ns/op	  236872 B/op	    1237 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    377860 ns/op	  236872 B/op	    1237 allocs/op
+PASS
+
+=== layout.2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  61929568 ns/op	23694112 B/op	  102574 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  61643784 ns/op	23694112 B/op	  102574 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  27342596 ns/op	11227260 B/op	   40330 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  28032356 ns/op	11227264 B/op	   40330 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  66422056 ns/op	24004179 B/op	  100248 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	  74097692 ns/op	24004182 B/op	  100248 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   7879075 ns/op	 3072904 B/op	   13809 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   7644690 ns/op	 3072904 B/op	   13809 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    444372 ns/op	  236872 B/op	    1237 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    426557 ns/op	  236872 B/op	    1237 allocs/op
+PASS
+
+=== layout.3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  60220852 ns/op	23694108 B/op	  102574 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  85193536 ns/op	23694105 B/op	  102574 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  27883865 ns/op	11227267 B/op	   40330 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  26914653 ns/op	11227260 B/op	   40330 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  63573086 ns/op	24004182 B/op	  100248 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	  64027847 ns/op	24004179 B/op	  100248 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   7294793 ns/op	 3072904 B/op	   13809 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   7446967 ns/op	 3072907 B/op	   13809 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    613197 ns/op	  236872 B/op	    1237 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    471045 ns/op	  236872 B/op	    1237 allocs/op
+PASS
+
+=== layout.4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  63001922 ns/op	23694112 B/op	  102574 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  58799263 ns/op	23694108 B/op	  102574 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  25727725 ns/op	11227264 B/op	   40330 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  25953806 ns/op	11227264 B/op	   40330 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  60808706 ns/op	24004176 B/op	  100248 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	  70289830 ns/op	24004179 B/op	  100248 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   7392885 ns/op	 3072904 B/op	   13809 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   7314409 ns/op	 3072907 B/op	   13809 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    421560 ns/op	  236872 B/op	    1237 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    372297 ns/op	  236872 B/op	    1237 allocs/op
+PASS
+
+=== streams.0.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  62888391 ns/op	23688296 B/op	  102570 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  62212453 ns/op	23688296 B/op	  102570 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  27921084 ns/op	11227699 B/op	   40326 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  27798329 ns/op	11227696 B/op	   40326 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  63446615 ns/op	23999459 B/op	  100244 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	 149444965 ns/op	23999462 B/op	  100244 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   7962739 ns/op	 3073339 B/op	   13805 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   6997299 ns/op	 3073339 B/op	   13805 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    400382 ns/op	  237096 B/op	    1233 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    442595 ns/op	  237096 B/op	    1233 allocs/op
+PASS
+
+=== streams.1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  59594443 ns/op	23688296 B/op	  102570 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  62666148 ns/op	23688296 B/op	  102570 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  85202378 ns/op	11227699 B/op	   40326 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  27271273 ns/op	11227699 B/op	   40326 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  60899306 ns/op	23999459 B/op	  100244 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	  61735011 ns/op	23999459 B/op	  100244 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   7372099 ns/op	 3073336 B/op	   13805 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   7506225 ns/op	 3073336 B/op	   13805 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    387957 ns/op	  237096 B/op	    1233 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    377770 ns/op	  237096 B/op	    1233 allocs/op
+PASS
+
+=== streams.2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  62571031 ns/op	23688296 B/op	  102570 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  62399230 ns/op	23688296 B/op	  102570 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  48783453 ns/op	11227692 B/op	   40326 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  28721270 ns/op	11227692 B/op	   40326 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  64354044 ns/op	23999459 B/op	  100244 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	  65428312 ns/op	23999462 B/op	  100244 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   7743076 ns/op	 3073339 B/op	   13805 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   7501866 ns/op	 3073339 B/op	   13805 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    627973 ns/op	  237096 B/op	    1233 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    424901 ns/op	  237096 B/op	    1233 allocs/op
+PASS
+
+=== streams.3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  71639763 ns/op	23688292 B/op	  102570 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  61687051 ns/op	23688296 B/op	  102570 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  28353600 ns/op	11227699 B/op	   40326 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  27007470 ns/op	11227699 B/op	   40326 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  60745762 ns/op	23999462 B/op	  100244 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	  65478818 ns/op	23999456 B/op	  100244 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   7369135 ns/op	 3073336 B/op	   13805 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   7509986 ns/op	 3073339 B/op	   13805 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    465919 ns/op	  237096 B/op	    1233 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    380768 ns/op	  237096 B/op	    1233 allocs/op
+PASS
+
+=== streams.4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  57414934 ns/op	23688296 B/op	  102570 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  59870415 ns/op	23688292 B/op	  102570 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  25981543 ns/op	11227696 B/op	   40326 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  26144353 ns/op	11227696 B/op	   40326 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  66072389 ns/op	23999462 B/op	  100244 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	  69682523 ns/op	23999456 B/op	  100244 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   7842218 ns/op	 3073342 B/op	   13805 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   7753698 ns/op	 3073339 B/op	   13805 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    425083 ns/op	  237096 B/op	    1233 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    379821 ns/op	  237096 B/op	    1233 allocs/op
+PASS
+
+=== typed.0.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  58286012 ns/op	23694105 B/op	  102574 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  57598234 ns/op	23694112 B/op	  102574 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  29041375 ns/op	11227267 B/op	   40330 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  29347344 ns/op	11227260 B/op	   40330 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	 105204880 ns/op	24004179 B/op	  100248 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	  62708896 ns/op	24004179 B/op	  100248 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   7334303 ns/op	 3072907 B/op	   13809 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   7120233 ns/op	 3072907 B/op	   13809 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    523101 ns/op	  236872 B/op	    1237 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    386954 ns/op	  236872 B/op	    1237 allocs/op
+PASS
+
+=== typed.1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  63008281 ns/op	23694108 B/op	  102574 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  69976838 ns/op	23694112 B/op	  102574 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  29188517 ns/op	11227264 B/op	   40330 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  29252463 ns/op	11227264 B/op	   40330 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  98293454 ns/op	24004182 B/op	  100248 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	  66462928 ns/op	24004179 B/op	  100248 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   7220544 ns/op	 3072907 B/op	   13809 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   7447700 ns/op	 3072907 B/op	   13809 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    412496 ns/op	  236872 B/op	    1237 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    364888 ns/op	  236872 B/op	    1237 allocs/op
+PASS
+
+=== typed.2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  62523610 ns/op	23694112 B/op	  102574 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  58971161 ns/op	23694112 B/op	  102574 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  26460352 ns/op	11227264 B/op	   40330 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  26209969 ns/op	11227267 B/op	   40330 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  60468980 ns/op	24004179 B/op	  100248 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	  88047901 ns/op	24004182 B/op	  100248 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   7277945 ns/op	 3072907 B/op	   13809 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   7296757 ns/op	 3072907 B/op	   13809 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    440863 ns/op	  236872 B/op	    1237 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    368201 ns/op	  236872 B/op	    1237 allocs/op
+PASS
+
+=== typed.3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  65053537 ns/op	23694108 B/op	  102574 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  61588181 ns/op	23694108 B/op	  102574 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  27119116 ns/op	11227260 B/op	   40330 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  27132436 ns/op	11227257 B/op	   40330 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  62284930 ns/op	24004179 B/op	  100248 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	  72724933 ns/op	24004176 B/op	  100248 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   7716801 ns/op	 3072907 B/op	   13809 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   7507571 ns/op	 3072907 B/op	   13809 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    384834 ns/op	  236872 B/op	    1237 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    416948 ns/op	  236872 B/op	    1237 allocs/op
+PASS
+
+=== typed.4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  69637536 ns/op	23694112 B/op	  102574 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  71178086 ns/op	23694112 B/op	  102574 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  29660710 ns/op	11227264 B/op	   40330 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  29989244 ns/op	11227267 B/op	   40330 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  66160287 ns/op	24004179 B/op	  100248 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	  63990450 ns/op	24004176 B/op	  100248 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   7541508 ns/op	 3072907 B/op	   13809 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   6864894 ns/op	 3072904 B/op	   13809 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    382827 ns/op	  236872 B/op	    1237 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    379857 ns/op	  236872 B/op	    1237 allocs/op
+PASS
+
+=== values.0.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  62334972 ns/op	23612288 B/op	  102577 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  60522990 ns/op	23612284 B/op	  102577 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  26746556 ns/op	11180259 B/op	   40333 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  27586314 ns/op	11180262 B/op	   40333 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  61648698 ns/op	23922355 B/op	  100251 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	 109114848 ns/op	23922352 B/op	  100251 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   6980582 ns/op	 3058664 B/op	   13812 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   6941449 ns/op	 3058667 B/op	   13812 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    424650 ns/op	  235656 B/op	    1240 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    398781 ns/op	  235656 B/op	    1240 allocs/op
+PASS
+
+=== values.1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  63733695 ns/op	23612281 B/op	  102577 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  57226278 ns/op	23612284 B/op	  102577 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  26527716 ns/op	11180262 B/op	   40333 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  25827470 ns/op	11180256 B/op	   40333 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  56934853 ns/op	23922355 B/op	  100251 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	  62268760 ns/op	23922358 B/op	  100251 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   7128155 ns/op	 3058667 B/op	   13812 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   7223459 ns/op	 3058667 B/op	   13812 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    412556 ns/op	  235656 B/op	    1240 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    375224 ns/op	  235656 B/op	    1240 allocs/op
+PASS
+
+=== values.2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  65366407 ns/op	23612288 B/op	  102577 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  66283197 ns/op	23612288 B/op	  102577 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  27755369 ns/op	11180262 B/op	   40333 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  27860398 ns/op	11180256 B/op	   40333 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  82003685 ns/op	23922352 B/op	  100251 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	  97403411 ns/op	23922355 B/op	  100251 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   7814566 ns/op	 3058667 B/op	   13812 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   8119257 ns/op	 3058667 B/op	   13812 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    574851 ns/op	  235656 B/op	    1240 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    424582 ns/op	  235656 B/op	    1240 allocs/op
+PASS
+
+=== values.3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  61266355 ns/op	23612278 B/op	  102577 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  85996566 ns/op	23612288 B/op	  102577 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  26662423 ns/op	11180259 B/op	   40333 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  27570029 ns/op	11180256 B/op	   40333 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  60923325 ns/op	23922352 B/op	  100251 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	  61866657 ns/op	23922361 B/op	  100251 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   7053131 ns/op	 3058664 B/op	   13812 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   7629293 ns/op	 3058667 B/op	   13812 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    436011 ns/op	  235656 B/op	    1240 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    422523 ns/op	  235656 B/op	    1240 allocs/op
+PASS
+
+=== values.4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA113Decode/reuse/Newtonsoft.Json-13.0.4.dll         	       5	  60820090 ns/op	23612288 B/op	  102577 allocs/op
+BenchmarkMA113Decode/resident/Newtonsoft.Json-13.0.4.dll      	       5	  59807056 ns/op	23612288 B/op	  102577 allocs/op
+BenchmarkMA113Decode/reuse/System.Collections.Immutable-10.0.4.dll         	       5	  27292807 ns/op	11180256 B/op	   40333 allocs/op
+BenchmarkMA113Decode/resident/System.Collections.Immutable-10.0.4.dll      	       5	  27714735 ns/op	11180259 B/op	   40333 allocs/op
+BenchmarkMA113Decode/reuse/System.Text.Json-10.0.4.dll                     	       5	  60923828 ns/op	23922361 B/op	  100251 allocs/op
+BenchmarkMA113Decode/resident/System.Text.Json-10.0.4.dll                  	       5	  69432169 ns/op	23922355 B/op	  100251 allocs/op
+BenchmarkMA113Decode/reuse/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       5	   7006454 ns/op	 3058664 B/op	   13812 allocs/op
+BenchmarkMA113Decode/resident/Microsoft.Extensions.DependencyInjection-10.0.4.dll      	       5	   6909354 ns/op	 3058667 B/op	   13812 allocs/op
+BenchmarkMA113Decode/reuse/fixture-body.dll                                            	       5	    411452 ns/op	  235656 B/op	    1240 allocs/op
+BenchmarkMA113Decode/resident/fixture-body.dll                                         	       5	    383120 ns/op	  235656 B/op	    1240 allocs/op
+PASS

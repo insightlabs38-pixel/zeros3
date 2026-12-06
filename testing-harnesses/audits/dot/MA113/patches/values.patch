@@ -1,0 +1,65 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -137292,7 +137292,6 @@
+ 	}
+ 	ls = append(ls, repCLlent{f.Str.Off, 3, 0})
+ 	repCLsortLents(ls)
+-	lv := make([]uint64, len(ls))
+ 	lin := in[repCLStL]
+ 	var extra []int
+ 	for i := range ls {
+@@ -137301,7 +137300,6 @@
+ 			return nil, repCLbad("layout stream truncated")
+ 		}
+ 		lin = lin[n:]
+-		lv[i] = v
+ 		if ls[i].kind == 3 { // suffix offsets of #Strings: v of them follow as deltas
+ 			if v > uint64(len(c.str)) {
+ 				return nil, repCLbad("%d string suffix offsets", v)
+@@ -137327,10 +137325,19 @@
+ 	selfDone := map[int64]bool{}
+ 	run := map[[2]uint8]uint32{}
+ 	var prevA, curA, prevFR, prevRes int64
+-	for i, e := range ls {
+-		v := lv[i]
++	// The complete stream was validated before any semantic writes. Read its
++	// values again, retaining only method RVA codes needed after the other fields.
++	replay := in[repCLStL]
++	rvas := make([]uint64, 0, int(f.Tables[repCLTMethodDef].Rows))
++	for _, e := range ls {
++		v, w := binary.Uvarint(replay)
++		replay = replay[w:]
+ 		switch e.kind {
+ 		case 3:
++			for k := uint64(0); k < v; k++ {
++				_, n := binary.Uvarint(replay)
++				replay = replay[n:]
++			}
+ 			continue
+ 		case 2:
+ 			if v >= uint64(repCLnumBlobKinds) {
+@@ -137379,6 +137386,7 @@
+ 				prevRes += repCLunzz(v)
+ 				val = prevRes
+ 			case repCLLRVA:
++				rvas = append(rvas, v)
+ 				continue // restored below, in row order, with the body layout
+ 			}
+ 			if val < 0 || val > 0xffffffff {
+@@ -137400,12 +137408,14 @@
+ 	bodySource := &repCLclrSource{r: bytes.NewReader(buf), size: int64(len(buf)), lo: -1}
+ 	bodyCache := make(map[int64]int)
+ 	prevEnd := f.CLIOff + 72
+-	for i, e := range ls {
++	rvaIndex := 0
++	for _, e := range ls {
+ 		if e.kind != 0 || slots[e.slot].Lay != repCLLRVA {
+ 			continue
+ 		}
+ 		s := &slots[e.slot]
+-		code := lv[i]
++		code := rvas[rvaIndex]
++		rvaIndex++
+ 		opaque, rc := code&1 != 0, code>>1
+ 		var rva uint32
+ 		switch {

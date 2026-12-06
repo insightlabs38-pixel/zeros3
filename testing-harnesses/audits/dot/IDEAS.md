@@ -672,3 +672,6 @@ Native Loop emitted 193,665 offset positions but only 4,762 immediate per-kind r
 - **LR64:** Native raw-basis residual replay is viable, but whole-frame permission surrenders most compression when locality is strict. Keep 8 KiB tile arbitration as a read/size frontier control, not the costly default. Try deterministic churn- and locality-aware writer admission only where repeated release history supports the cost.
 
 - **MA112:** Profile native CLR inverse stages next. Distinguish two-pass grouped input verification from layout sorting and value storage before changing I/O; verify getters that reuse a buffer and preserve exact physical/error receipts.
+
+- **MA113:** Source-window replay still does complete preflight twice under a deliberate immutable-getter contract. Do not drop a pass without an explicitly owned or authenticated source and a matched memory/I/O measurement. The latest source-profile hot path is no longer the small layout structures.
+- **LR65 candidate:** Price sparse residuals inside the existing DF42 compiled program cache under equal retained bytes. Separate in-memory representation from persistent V3 wire. Use LR64 and independent native histories; test warm ranges and authentic cache admission/eviction before claiming a performance improvement.

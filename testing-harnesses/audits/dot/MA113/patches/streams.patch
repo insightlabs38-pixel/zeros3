@@ -1,0 +1,21 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -137176,8 +137176,17 @@
+ 	}
+ 	buf := make([]byte, size)
+ 	var in [repCLNumStreams][]byte
++	// Both the output and the ephemeral reference lanes are bounded, but
++	// keep their backing storage separate: a cached result must not pin the lanes.
++	totalRefs := 0
++	for _, n := range expectedStreams {
++		totalRefs += n
++	}
++	refScratch := make([]byte, totalRefs)
++	refPos := 0
+ 	for k, n := range expectedStreams {
+-		in[k] = make([]byte, 0, n)
++		in[k] = refScratch[refPos : refPos : refPos+n]
++		refPos += n
+ 	}
+ 	tilePos, region, within := int64(0), 0, 0
+ 	var plen, totalComp int64

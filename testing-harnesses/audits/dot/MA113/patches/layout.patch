@@ -1,0 +1,59 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -137287,11 +137287,12 @@
+ 			ls = append(ls, repCLlent{s.Off, 1, i})
+ 		}
+ 	}
++	tableEnd := len(ls)
+ 	for i, e := range c.Blobs {
+ 		ls = append(ls, repCLlent{f.Blob.Off + int64(e.Off), 2, i})
+ 	}
+ 	ls = append(ls, repCLlent{f.Str.Off, 3, 0})
+-	repCLsortLents(ls)
++	repCLsortLayoutSections(ls, tableEnd)
+ 	lv := make([]uint64, len(ls))
+ 	lin := in[repCLStL]
+ 	var extra []int
+@@ -137551,6 +137552,42 @@
+ }
+ 
+ // Port source: zeros3-z3/clrz3/decode.go
++// repCLsortLayoutSections preserves stable ties while taking the common
++// case where the table and blob runs do not interleave and only the final
++// #Strings marker has to be inserted. Other layouts use the existing sorter.
++func repCLsortLayoutSections(a []repCLlent, tables int) {
++	n := len(a) - 1
++	if n <= 0 {
++		return
++	}
++	left, right := a[:tables], a[tables:n]
++	ordered := func(x []repCLlent) bool {
++		for j := 1; j < len(x); j++ {
++			if x[j].off < x[j-1].off {
++				return false
++			}
++		}
++		return true
++	}
++	if !ordered(left) || !ordered(right) {
++		repCLsortLents(a)
++		return
++	}
++	if len(left) > 0 && len(right) > 0 && left[len(left)-1].off > right[0].off {
++		if right[len(right)-1].off >= left[0].off {
++			repCLsortLents(a)
++			return
++		}
++		slices.Reverse(left)
++		slices.Reverse(right)
++		slices.Reverse(a[:n])
++	}
++	marker := a[n]
++	j := sort.Search(n, func(j int) bool { return a[j].off > marker.off })
++	copy(a[j+1:], a[j:n])
++	a[j] = marker
++}
++
+ func repCLsortLents(a []repCLlent) {
+ 	sort.SliceStable(a, func(i, j int) bool { return a[i].off < a[j].off })
+ }

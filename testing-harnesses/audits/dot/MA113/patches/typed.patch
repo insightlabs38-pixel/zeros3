@@ -1,0 +1,11 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -137552,7 +137552,7 @@
+ 
+ // Port source: zeros3-z3/clrz3/decode.go
+ func repCLsortLents(a []repCLlent) {
+-	sort.SliceStable(a, func(i, j int) bool { return a[i].off < a[j].off })
++	slices.SortStableFunc(a, func(i, j repCLlent) int { return cmp.Compare(i.off, j.off) })
+ }
+ 
+ // Port source: zeros3-z3/clrz3/decode.go

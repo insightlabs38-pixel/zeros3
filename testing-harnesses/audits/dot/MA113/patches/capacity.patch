@@ -1,0 +1,17 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -137278,7 +137278,13 @@
+ 	}
+ 
+ 	// ---- L: layout state ------------------------------------------------------------------
+-	var ls []repCLlent
++	layoutCount := len(c.Blobs) + 1
++	for _, s := range slots {
++		if s.Sp == repCLSpLayout || (s.Self >= 0 && s.Sp == repCLSpRow) {
++			layoutCount++
++		}
++	}
++	ls := make([]repCLlent, 0, layoutCount)
+ 	for i := range slots {
+ 		s := &slots[i]
+ 		if s.Sp == repCLSpLayout {

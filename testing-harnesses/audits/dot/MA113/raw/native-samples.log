@@ -1,0 +1,160 @@
+
+=== base.0.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA100NativeManaged/decode/Newtonsoft.Json-13.0.4.dll         	       3	  61330011 ns/op	23694208 B/op	  102577 allocs/op
+BenchmarkMA100NativeManaged/encode/Newtonsoft.Json-13.0.4.dll         	       3	 111651671 ns/op	33359821 B/op	  155811 allocs/op
+BenchmarkMA100NativeManaged/decode/System.Collections.Immutable-10.0.4.dll         	       3	  26519043 ns/op	11227365 B/op	   40333 allocs/op
+BenchmarkMA100NativeManaged/encode/System.Collections.Immutable-10.0.4.dll         	       3	  46356587 ns/op	14880778 B/op	   57022 allocs/op
+BenchmarkMA100NativeManaged/decode/System.Text.Json-10.0.4.dll                     	       3	  61383301 ns/op	24004277 B/op	  100251 allocs/op
+BenchmarkMA100NativeManaged/encode/System.Text.Json-10.0.4.dll                     	       3	 105117779 ns/op	33653189 B/op	  151661 allocs/op
+BenchmarkMA100NativeManaged/decode/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       3	   6774168 ns/op	 3073005 B/op	   13812 allocs/op
+BenchmarkMA100NativeManaged/encode/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       3	  22404134 ns/op	 5016026 B/op	   20598 allocs/op
+BenchmarkMA100NativeManaged/decode/fixture-body.dll                                            	       3	    401959 ns/op	  236968 B/op	    1240 allocs/op
+BenchmarkMA100NativeManaged/encode/fixture-body.dll                                            	       3	   1012898 ns/op	  735104 B/op	    2057 allocs/op
+PASS
+
+=== base.1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA100NativeManaged/decode/Newtonsoft.Json-13.0.4.dll         	       3	  59441181 ns/op	23694208 B/op	  102577 allocs/op
+BenchmarkMA100NativeManaged/encode/Newtonsoft.Json-13.0.4.dll         	       3	 122181153 ns/op	33357978 B/op	  155809 allocs/op
+BenchmarkMA100NativeManaged/decode/System.Collections.Immutable-10.0.4.dll         	       3	  30432891 ns/op	11227354 B/op	   40333 allocs/op
+BenchmarkMA100NativeManaged/encode/System.Collections.Immutable-10.0.4.dll         	       3	  49420300 ns/op	14880768 B/op	   57022 allocs/op
+BenchmarkMA100NativeManaged/decode/System.Text.Json-10.0.4.dll                     	       3	  61914718 ns/op	24004277 B/op	  100251 allocs/op
+BenchmarkMA100NativeManaged/encode/System.Text.Json-10.0.4.dll                     	       3	 134440110 ns/op	33653168 B/op	  151661 allocs/op
+BenchmarkMA100NativeManaged/decode/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       3	   7118922 ns/op	 3073005 B/op	   13812 allocs/op
+BenchmarkMA100NativeManaged/encode/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       3	  14161234 ns/op	 5016021 B/op	   20598 allocs/op
+BenchmarkMA100NativeManaged/decode/fixture-body.dll                                            	       3	    622262 ns/op	  236968 B/op	    1240 allocs/op
+BenchmarkMA100NativeManaged/encode/fixture-body.dll                                            	       3	   1041404 ns/op	  735093 B/op	    2057 allocs/op
+PASS
+
+=== base.2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA100NativeManaged/decode/Newtonsoft.Json-13.0.4.dll         	       3	  63601334 ns/op	23694208 B/op	  102577 allocs/op
+BenchmarkMA100NativeManaged/encode/Newtonsoft.Json-13.0.4.dll         	       3	 113003356 ns/op	33357962 B/op	  155809 allocs/op
+BenchmarkMA100NativeManaged/decode/System.Collections.Immutable-10.0.4.dll         	       3	  26416030 ns/op	11227354 B/op	   40333 allocs/op
+BenchmarkMA100NativeManaged/encode/System.Collections.Immutable-10.0.4.dll         	       3	  47887111 ns/op	14880773 B/op	   57022 allocs/op
+BenchmarkMA100NativeManaged/decode/System.Text.Json-10.0.4.dll                     	       3	  60878992 ns/op	24004277 B/op	  100251 allocs/op
+BenchmarkMA100NativeManaged/encode/System.Text.Json-10.0.4.dll                     	       3	 108012741 ns/op	33653168 B/op	  151661 allocs/op
+BenchmarkMA100NativeManaged/decode/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       3	  13661291 ns/op	 3073010 B/op	   13812 allocs/op
+BenchmarkMA100NativeManaged/encode/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       3	  13598736 ns/op	 5016021 B/op	   20598 allocs/op
+BenchmarkMA100NativeManaged/decode/fixture-body.dll                                            	       3	    400177 ns/op	  236968 B/op	    1240 allocs/op
+BenchmarkMA100NativeManaged/encode/fixture-body.dll                                            	       3	   1008845 ns/op	  735098 B/op	    2057 allocs/op
+PASS
+
+=== base.3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA100NativeManaged/decode/Newtonsoft.Json-13.0.4.dll         	       3	  64133569 ns/op	23694208 B/op	  102577 allocs/op
+BenchmarkMA100NativeManaged/encode/Newtonsoft.Json-13.0.4.dll         	       3	 113488762 ns/op	33359848 B/op	  155811 allocs/op
+BenchmarkMA100NativeManaged/decode/System.Collections.Immutable-10.0.4.dll         	       3	  28876167 ns/op	11227365 B/op	   40333 allocs/op
+BenchmarkMA100NativeManaged/encode/System.Collections.Immutable-10.0.4.dll         	       3	  49028135 ns/op	14880784 B/op	   57022 allocs/op
+BenchmarkMA100NativeManaged/decode/System.Text.Json-10.0.4.dll                     	       3	  60762456 ns/op	24004272 B/op	  100251 allocs/op
+BenchmarkMA100NativeManaged/encode/System.Text.Json-10.0.4.dll                     	       3	 149294033 ns/op	33653173 B/op	  151661 allocs/op
+BenchmarkMA100NativeManaged/decode/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       3	   7555526 ns/op	 3073005 B/op	   13812 allocs/op
+BenchmarkMA100NativeManaged/encode/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       3	  16603224 ns/op	 5016026 B/op	   20598 allocs/op
+BenchmarkMA100NativeManaged/decode/fixture-body.dll                                            	       3	    620890 ns/op	  236968 B/op	    1240 allocs/op
+BenchmarkMA100NativeManaged/encode/fixture-body.dll                                            	       3	   1147747 ns/op	  735104 B/op	    2057 allocs/op
+PASS
+
+=== base.4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA100NativeManaged/decode/Newtonsoft.Json-13.0.4.dll         	       3	  73941326 ns/op	23694208 B/op	  102577 allocs/op
+BenchmarkMA100NativeManaged/encode/Newtonsoft.Json-13.0.4.dll         	       3	 125407313 ns/op	33357952 B/op	  155809 allocs/op
+BenchmarkMA100NativeManaged/decode/System.Collections.Immutable-10.0.4.dll         	       3	  26383732 ns/op	11227360 B/op	   40333 allocs/op
+BenchmarkMA100NativeManaged/encode/System.Collections.Immutable-10.0.4.dll         	       3	  48811471 ns/op	14880762 B/op	   57022 allocs/op
+BenchmarkMA100NativeManaged/decode/System.Text.Json-10.0.4.dll                     	       3	  61617348 ns/op	24004282 B/op	  100251 allocs/op
+BenchmarkMA100NativeManaged/encode/System.Text.Json-10.0.4.dll                     	       3	 150298544 ns/op	33653184 B/op	  151661 allocs/op
+BenchmarkMA100NativeManaged/decode/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       3	   7191585 ns/op	 3073005 B/op	   13812 allocs/op
+BenchmarkMA100NativeManaged/encode/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       3	  15654683 ns/op	 5016021 B/op	   20598 allocs/op
+BenchmarkMA100NativeManaged/decode/fixture-body.dll                                            	       3	    395637 ns/op	  236968 B/op	    1240 allocs/op
+BenchmarkMA100NativeManaged/encode/fixture-body.dll                                            	       3	   1298962 ns/op	  735098 B/op	    2057 allocs/op
+PASS
+
+=== full.0.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA100NativeManaged/decode/Newtonsoft.Json-13.0.4.dll         	       3	  58961269 ns/op	22488096 B/op	  102548 allocs/op
+BenchmarkMA100NativeManaged/encode/Newtonsoft.Json-13.0.4.dll         	       3	 112188076 ns/op	33357962 B/op	  155809 allocs/op
+BenchmarkMA100NativeManaged/decode/System.Collections.Immutable-10.0.4.dll         	       3	  27349371 ns/op	10537442 B/op	   40306 allocs/op
+BenchmarkMA100NativeManaged/encode/System.Collections.Immutable-10.0.4.dll         	       3	  47606964 ns/op	14880768 B/op	   57022 allocs/op
+BenchmarkMA100NativeManaged/decode/System.Text.Json-10.0.4.dll                     	       3	  62452691 ns/op	22807448 B/op	  100222 allocs/op
+BenchmarkMA100NativeManaged/encode/System.Text.Json-10.0.4.dll                     	       3	 111486496 ns/op	33653162 B/op	  151661 allocs/op
+BenchmarkMA100NativeManaged/decode/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       3	  20727322 ns/op	 2915573 B/op	   13789 allocs/op
+BenchmarkMA100NativeManaged/encode/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       3	  14792453 ns/op	 5016032 B/op	   20598 allocs/op
+BenchmarkMA100NativeManaged/decode/fixture-body.dll                                            	       3	    469511 ns/op	  228800 B/op	    1222 allocs/op
+BenchmarkMA100NativeManaged/encode/fixture-body.dll                                            	       3	   1077759 ns/op	  735104 B/op	    2057 allocs/op
+PASS
+
+=== full.1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA100NativeManaged/decode/Newtonsoft.Json-13.0.4.dll         	       3	  67234186 ns/op	22488101 B/op	  102548 allocs/op
+BenchmarkMA100NativeManaged/encode/Newtonsoft.Json-13.0.4.dll         	       3	 106677417 ns/op	33357968 B/op	  155809 allocs/op
+BenchmarkMA100NativeManaged/decode/System.Collections.Immutable-10.0.4.dll         	       3	  25070882 ns/op	10537453 B/op	   40306 allocs/op
+BenchmarkMA100NativeManaged/encode/System.Collections.Immutable-10.0.4.dll         	       3	  44532920 ns/op	14880773 B/op	   57022 allocs/op
+BenchmarkMA100NativeManaged/decode/System.Text.Json-10.0.4.dll                     	       3	  62275273 ns/op	22807448 B/op	  100222 allocs/op
+BenchmarkMA100NativeManaged/encode/System.Text.Json-10.0.4.dll                     	       3	 114277868 ns/op	33653173 B/op	  151661 allocs/op
+BenchmarkMA100NativeManaged/decode/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       3	   8904948 ns/op	 2915573 B/op	   13789 allocs/op
+BenchmarkMA100NativeManaged/encode/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       3	  14154968 ns/op	 5016021 B/op	   20598 allocs/op
+BenchmarkMA100NativeManaged/decode/fixture-body.dll                                            	       3	    400885 ns/op	  228800 B/op	    1222 allocs/op
+BenchmarkMA100NativeManaged/encode/fixture-body.dll                                            	       3	    980291 ns/op	  735104 B/op	    2057 allocs/op
+PASS
+
+=== full.2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA100NativeManaged/decode/Newtonsoft.Json-13.0.4.dll         	       3	  61846825 ns/op	22488096 B/op	  102548 allocs/op
+BenchmarkMA100NativeManaged/encode/Newtonsoft.Json-13.0.4.dll         	       3	 117045961 ns/op	33357957 B/op	  155809 allocs/op
+BenchmarkMA100NativeManaged/decode/System.Collections.Immutable-10.0.4.dll         	       3	  27505253 ns/op	10537448 B/op	   40306 allocs/op
+BenchmarkMA100NativeManaged/encode/System.Collections.Immutable-10.0.4.dll         	       3	  50556380 ns/op	14880768 B/op	   57022 allocs/op
+BenchmarkMA100NativeManaged/decode/System.Text.Json-10.0.4.dll                     	       3	  58487115 ns/op	22807448 B/op	  100222 allocs/op
+BenchmarkMA100NativeManaged/encode/System.Text.Json-10.0.4.dll                     	       3	 133458234 ns/op	33653178 B/op	  151661 allocs/op
+BenchmarkMA100NativeManaged/decode/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       3	   7456270 ns/op	 2915573 B/op	   13789 allocs/op
+BenchmarkMA100NativeManaged/encode/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       3	  14221953 ns/op	 5016026 B/op	   20598 allocs/op
+BenchmarkMA100NativeManaged/decode/fixture-body.dll                                            	       3	    400975 ns/op	  228800 B/op	    1222 allocs/op
+BenchmarkMA100NativeManaged/encode/fixture-body.dll                                            	       3	   1036617 ns/op	  735104 B/op	    2057 allocs/op
+PASS
+
+=== full.3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA100NativeManaged/decode/Newtonsoft.Json-13.0.4.dll         	       3	  65447120 ns/op	22488096 B/op	  102548 allocs/op
+BenchmarkMA100NativeManaged/encode/Newtonsoft.Json-13.0.4.dll         	       3	 118266902 ns/op	33359832 B/op	  155811 allocs/op
+BenchmarkMA100NativeManaged/decode/System.Collections.Immutable-10.0.4.dll         	       3	  26404627 ns/op	10537448 B/op	   40306 allocs/op
+BenchmarkMA100NativeManaged/encode/System.Collections.Immutable-10.0.4.dll         	       3	  48486563 ns/op	14880773 B/op	   57022 allocs/op
+BenchmarkMA100NativeManaged/decode/System.Text.Json-10.0.4.dll                     	       3	  60526965 ns/op	22807453 B/op	  100222 allocs/op
+BenchmarkMA100NativeManaged/encode/System.Text.Json-10.0.4.dll                     	       3	 112503542 ns/op	33653168 B/op	  151661 allocs/op
+BenchmarkMA100NativeManaged/decode/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       3	   8437305 ns/op	 2915573 B/op	   13789 allocs/op
+BenchmarkMA100NativeManaged/encode/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       3	  15283403 ns/op	 5016021 B/op	   20598 allocs/op
+BenchmarkMA100NativeManaged/decode/fixture-body.dll                                            	       3	    461973 ns/op	  228800 B/op	    1222 allocs/op
+BenchmarkMA100NativeManaged/encode/fixture-body.dll                                            	       3	   1088849 ns/op	  735104 B/op	    2057 allocs/op
+PASS
+
+=== full.4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA100NativeManaged/decode/Newtonsoft.Json-13.0.4.dll         	       3	  73454371 ns/op	22488096 B/op	  102548 allocs/op
+BenchmarkMA100NativeManaged/encode/Newtonsoft.Json-13.0.4.dll         	       3	 116401073 ns/op	33357968 B/op	  155809 allocs/op
+BenchmarkMA100NativeManaged/decode/System.Collections.Immutable-10.0.4.dll         	       3	  30153821 ns/op	10537448 B/op	   40306 allocs/op
+BenchmarkMA100NativeManaged/encode/System.Collections.Immutable-10.0.4.dll         	       3	  53947276 ns/op	14880768 B/op	   57022 allocs/op
+BenchmarkMA100NativeManaged/decode/System.Text.Json-10.0.4.dll                     	       3	  59851196 ns/op	22807448 B/op	  100222 allocs/op
+BenchmarkMA100NativeManaged/encode/System.Text.Json-10.0.4.dll                     	       3	 118116356 ns/op	33653189 B/op	  151661 allocs/op
+BenchmarkMA100NativeManaged/decode/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       3	   7778132 ns/op	 2915573 B/op	   13789 allocs/op
+BenchmarkMA100NativeManaged/encode/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       3	  17547984 ns/op	 5016026 B/op	   20598 allocs/op
+BenchmarkMA100NativeManaged/decode/fixture-body.dll                                            	       3	    405254 ns/op	  228800 B/op	    1222 allocs/op
+BenchmarkMA100NativeManaged/encode/fixture-body.dll                                            	       3	   1197152 ns/op	  735104 B/op	    2057 allocs/op
+PASS
