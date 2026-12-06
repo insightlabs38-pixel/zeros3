@@ -1,0 +1,19 @@
+{
+  "config": [
+    "adaptive",
+    3
+  ],
+  "control_rule": "compare bytes including frame overhead; one frozen config; per-frame guarded fallback",
+  "development_families": [
+    "OpenStack",
+    "Linux",
+    "Hadoop"
+  ],
+  "development_receipts_sha256": "d00f0ebfbb2d7b4e437d655ffaf83065a251a92f06006104158c662ccfc6fa4a",
+  "heldout_families": [
+    "HDFS",
+    "Apache",
+    "OpenSSH"
+  ],
+  "mean_development_ratio": 0.9461330793870794
+}
