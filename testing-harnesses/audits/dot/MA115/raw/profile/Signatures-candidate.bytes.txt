@@ -1,0 +1,23 @@
+File: candidate.test
+Build ID: 8598873d7b0ed338501614c9c8527df6fb9bd3ca
+Type: alloc_space
+Time: 2026-12-05 23:07:21 EST
+Showing nodes accounting for 12.18MB, 98.91% of 12.31MB total
+Dropped 141 nodes (cum <= 0.06MB)
+Showing top 15 nodes out of 38
+      flat  flat%   sum%        cum   cum%
+    7.45MB 60.51% 60.51%     7.45MB 60.51%  command-line-arguments.(*repCLsigp).typeRef
+    0.93MB  7.53% 68.04%     1.24MB 10.06%  command-line-arguments.repCLnewCtxAt
+    0.69MB  5.58% 73.62%     0.69MB  5.58%  os.readFileContents
+    0.60MB  4.89% 78.51%     1.54MB 12.48%  command-line-arguments.repCLcompactFindBodiesAt
+    0.49MB  3.96% 82.47%     4.08MB 33.13%  command-line-arguments.load115
+    0.47MB  3.78% 86.25%     0.79MB  6.38%  command-line-arguments.(*repCLBody).walkCode
+    0.33MB  2.71% 88.95%     0.63MB  5.13%  command-line-arguments.(*repCLCtx).blobCol
+    0.32MB  2.60% 91.56%     0.32MB  2.60%  command-line-arguments.(*repCLTokenArena).start (inline)
+    0.20MB  1.65% 93.21%     0.20MB  1.65%  command-line-arguments.(*repCLclrSource).owned
+    0.19MB  1.57% 94.78%     0.19MB  1.57%  command-line-arguments.repCLlp (inline)
+    0.19MB  1.52% 96.30%     0.19MB  1.52%  command-line-arguments.(*repCLclrSource).span
+    0.12MB  0.99% 97.30%     5.14MB 41.77%  command-line-arguments.BenchmarkMA115Signatures
+    0.11MB   0.9% 98.20%     0.11MB   0.9%  command-line-arguments.(*repCLCtx).refKey
+    0.06MB  0.52% 98.72%     0.06MB  0.52%  command-line-arguments.repCLlimitedHeapEntries
+    0.02MB  0.19% 98.91%     0.81MB  6.57%  command-line-arguments.repCLParseBodyArena

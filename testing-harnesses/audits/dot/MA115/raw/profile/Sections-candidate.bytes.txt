@@ -1,0 +1,23 @@
+File: candidate.test
+Build ID: 8598873d7b0ed338501614c9c8527df6fb9bd3ca
+Type: alloc_space
+Time: 2026-12-05 23:07:20 EST
+Showing nodes accounting for 12970.52kB, 98.53% of 13164.09kB total
+Dropped 154 nodes (cum <= 65.82kB)
+Showing top 15 nodes out of 20
+      flat  flat%   sum%        cum   cum%
+ 8916.39kB 67.73% 67.73%  8916.39kB 67.73%  command-line-arguments.repCLbuildSecsAt.func2
+  948.75kB  7.21% 74.94%  1268.10kB  9.63%  command-line-arguments.repCLnewCtxAt
+     704kB  5.35% 80.29%      704kB  5.35%  os.readFileContents
+     616kB  4.68% 84.97%  1572.52kB 11.95%  command-line-arguments.repCLcompactFindBodiesAt
+  498.59kB  3.79% 88.75%  4175.81kB 31.72%  command-line-arguments.load115
+  476.78kB  3.62% 92.38%   804.78kB  6.11%  command-line-arguments.(*repCLBody).walkCode
+     328kB  2.49% 94.87%      328kB  2.49%  command-line-arguments.(*repCLTokenArena).start (inline)
+  208.02kB  1.58% 96.45%   208.02kB  1.58%  command-line-arguments.(*repCLclrSource).owned
+     192kB  1.46% 97.91%      192kB  1.46%  command-line-arguments.(*repCLclrSource).span
+   47.81kB  0.36% 98.27%  8966.08kB 68.11%  command-line-arguments.repCLbuildSecsAt
+   23.73kB  0.18% 98.45%   828.52kB  6.29%  command-line-arguments.repCLParseBodyArena
+   10.06kB 0.076% 98.53%    76.31kB  0.58%  command-line-arguments.repCLderiveMarksAt
+    0.14kB 0.0011% 98.53%  1393.85kB 10.59%  command-line-arguments.ctx115
+    0.12kB 0.00095% 98.53% 13150.01kB 99.89%  testing.(*B).runN
+    0.11kB 0.00083% 98.53%  4179.18kB 31.75%  command-line-arguments.BenchmarkMA115Sections

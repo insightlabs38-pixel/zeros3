@@ -1,0 +1,23 @@
+File: base.test
+Build ID: 76eda8e4c4c087f36152f594e956ec1bfcb9e9b8
+Type: alloc_objects
+Time: 2026-12-05 23:07:07 EST
+Showing nodes accounting for 10507, 97.04% of 10828 total
+Dropped 152 nodes (cum <= 54)
+Showing top 15 nodes out of 22
+      flat  flat%   sum%        cum   cum%
+      6876 63.50% 63.50%       6876 63.50%  command-line-arguments.repCLbuildSecsAt.func2 (inline)
+      1678 15.50% 79.00%       1719 15.88%  command-line-arguments.(*repCLBody).walkCode
+      1561 14.42% 93.42%       8533 78.80%  command-line-arguments.repCLbuildSecsAt
+       305  2.82% 96.23%       2024 18.69%  command-line-arguments.repCLParseBodyArena
+        48  0.44% 96.68%         72  0.66%  internal/reflectlite.Swapper
+        16  0.15% 96.82%       2093 19.33%  command-line-arguments.load115
+         9 0.083% 96.91%         96  0.89%  testing.newMatcher
+         4 0.037% 96.94%         89  0.82%  testing.runBenchmarks
+         3 0.028% 96.97%         73  0.67%  regexp.compile
+         3 0.028% 97.00%        141  1.30%  testing.(*M).Run
+         2 0.018% 97.02%      10697 98.79%  testing.(*B).runN
+         1 0.0092% 97.03%       2136 19.73%  command-line-arguments.BenchmarkMA115Sections
+         1 0.0092% 97.04%       2027 18.72%  command-line-arguments.repCLcompactFindBodiesAt
+         0     0% 97.04%       8533 78.80%  command-line-arguments.BenchmarkMA115Sections.func1
+         0     0% 97.04%       2025 18.70%  command-line-arguments.repCLparseBodyAt

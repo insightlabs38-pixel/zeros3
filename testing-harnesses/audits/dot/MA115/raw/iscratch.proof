@@ -1,0 +1,32 @@
+=== RUN   TestMA115RealSections
+    audit115_test.go:126: sections115	18 release images	362706 item coordinates
+--- PASS: TestMA115RealSections (0.06s)
+=== RUN   TestMA115SectionGeometry
+    audit115_test.go:182: sections115 synthetic	3600 cases	83114 exact item coordinates
+--- PASS: TestMA115SectionGeometry (0.07s)
+=== RUN   TestMA115Predictor
+    audit115_test.go:248: predict115	41477 native positions	48 ordered reads	185 synthetic edge positions
+--- PASS: TestMA115Predictor (0.04s)
+=== RUN   TestMA115Identities
+    audit115_test.go:284: identity115	Microsoft.Extensions.DependencyInjection-10.0.3	3060	150077	e96edd7e55ab369de7706efb3c4244c3487c512fcdbdf5619e7217d8bfef4c83
+    audit115_test.go:284: identity115	Microsoft.Extensions.DependencyInjection-10.0.4	3060	150077	e96edd7e55ab369de7706efb3c4244c3487c512fcdbdf5619e7217d8bfef4c83
+    audit115_test.go:284: identity115	Microsoft.Extensions.DependencyInjection-9.0.4	2847	144345	8efb2c76579c7f25a9600944f58bf04f828d07b88bbd7e488e5f520e10018ea6
+    audit115_test.go:284: identity115	Newtonsoft.Json-13.0.2	23749	1002952	8a55536b817c3ee3720a490125f5c92d6f07db432a9feb79b8c2a4da7c1f3080
+    audit115_test.go:284: identity115	Newtonsoft.Json-13.0.3	23750	1002978	f9a47bda0f5bab26dc0461d3eeab4d1a3c6db0c771612a5b608620581ab15304
+    audit115_test.go:284: identity115	Newtonsoft.Json-13.0.4	24479	1006015	1e10dd6cbaa2e84a4e22e20d291bfb7db97f4ac876a575f0b75c9551a0fcd249
+    audit115_test.go:284: identity115	System.Collections.Immutable-10.0.3	12141	404518	830b2c807933739649975dee817d86fcfaecaca779383413351bb4e1b2a37d5b
+    audit115_test.go:284: identity115	System.Collections.Immutable-10.0.4	12141	404518	830b2c807933739649975dee817d86fcfaecaca779383413351bb4e1b2a37d5b
+    audit115_test.go:284: identity115	System.Collections.Immutable-9.0.3	12986	398813	bcef45546f1184b2e3f398d5cc7cc33db1f9eea45596f5d84613119317e89979
+    audit115_test.go:284: identity115	System.Collections.Immutable-9.0.4	12986	398813	bcef45546f1184b2e3f398d5cc7cc33db1f9eea45596f5d84613119317e89979
+    audit115_test.go:284: identity115	System.Text.Json-10.0.3	23278	1013708	105bfbd9bf095110bad381b780c5a2774d734d2ec191a89e8d2eb798b2d6148a
+    audit115_test.go:284: identity115	System.Text.Json-10.0.4	23278	1013708	105bfbd9bf095110bad381b780c5a2774d734d2ec191a89e8d2eb798b2d6148a
+    audit115_test.go:284: identity115	System.Text.Json-9.0.4	21556	940184	a88411ff2a40f573bba3dcca1f1036bb619d98fb0eca481cc3bc8f4406f1f660
+    audit115_test.go:284: identity115	newtonsoft.json-Newtonsoft.Json	23750	1002978	f9a47bda0f5bab26dc0461d3eeab4d1a3c6db0c771612a5b608620581ab15304
+    audit115_test.go:284: identity115	system.collections.immutable-System.Collections.Immutable	12522	395829	addb6585eb92a5adda1a73e72608c3c7857d5909847674e6751dee18fb49cafa
+    audit115_test.go:284: identity115	fixture-body	252	3735	be7b8f675e54bc45605cdb578dc6804ae4615edadac492d9ce591d761859b02f
+    audit115_test.go:284: identity115	fixture-earlytype	257	3762	2f439e48e9e39bba120d4cab020bc26043d6462a45e9218a24f37073a86aa47e
+    audit115_test.go:284: identity115	fixture-r0	252	3735	be7b8f675e54bc45605cdb578dc6804ae4615edadac492d9ce591d761859b02f
+--- PASS: TestMA115Identities (0.17s)
+=== RUN   TestMA115Prefix
+--- PASS: TestMA115Prefix (0.00s)
+PASS

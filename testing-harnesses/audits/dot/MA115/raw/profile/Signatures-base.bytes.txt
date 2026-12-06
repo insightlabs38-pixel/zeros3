@@ -1,0 +1,23 @@
+File: base.test
+Build ID: 76eda8e4c4c087f36152f594e956ec1bfcb9e9b8
+Type: alloc_space
+Time: 2026-12-05 23:07:20 EST
+Showing nodes accounting for 26758.89kB, 98.52% of 27162.19kB total
+Dropped 154 nodes (cum <= 135.81kB)
+Showing top 15 nodes out of 32
+      flat  flat%   sum%        cum   cum%
+14486.06kB 53.33% 53.33% 22111.45kB 81.41%  command-line-arguments.(*repCLCtx).entryIdentity
+ 7627.64kB 28.08% 81.41%  7627.64kB 28.08%  command-line-arguments.(*repCLsigp).typeRef
+  948.75kB  3.49% 84.91%  1268.10kB  4.67%  command-line-arguments.repCLnewCtxAt
+     704kB  2.59% 87.50%      704kB  2.59%  os.readFileContents
+     616kB  2.27% 89.77%  1572.52kB  5.79%  command-line-arguments.repCLcompactFindBodiesAt
+  498.59kB  1.84% 91.60%  4175.81kB 15.37%  command-line-arguments.load115
+  476.78kB  1.76% 93.36%   804.78kB  2.96%  command-line-arguments.(*repCLBody).walkCode
+  341.06kB  1.26% 94.61%  1225.02kB  4.51%  command-line-arguments.(*repCLCtx).blobCol
+     328kB  1.21% 95.82%      328kB  1.21%  command-line-arguments.(*repCLTokenArena).start (inline)
+  208.02kB  0.77% 96.59%   208.02kB  0.77%  command-line-arguments.(*repCLclrSource).owned
+     192kB  0.71% 97.29%      192kB  0.71%  command-line-arguments.(*repCLclrSource).span
+  182.72kB  0.67% 97.97%   268.92kB  0.99%  command-line-arguments.repCLlp (inline)
+  125.39kB  0.46% 98.43%  5915.51kB 21.78%  command-line-arguments.BenchmarkMA115Signatures
+   23.73kB 0.087% 98.51%   828.52kB  3.05%  command-line-arguments.repCLParseBodyArena
+    0.14kB 0.00052% 98.52%  1393.85kB  5.13%  command-line-arguments.ctx115

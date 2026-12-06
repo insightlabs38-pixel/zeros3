@@ -1,0 +1,23 @@
+File: candidate.test
+Build ID: 8598873d7b0ed338501614c9c8527df6fb9bd3ca
+Type: alloc_objects
+Time: 2026-12-05 23:07:20 EST
+Showing nodes accounting for 3178, 94.16% of 3375 total
+Dropped 139 nodes (cum <= 16)
+Showing top 15 nodes out of 35
+      flat  flat%   sum%        cum   cum%
+      1678 49.72% 49.72%       1719 50.93%  command-line-arguments.(*repCLBody).walkCode
+       865 25.63% 75.35%        865 25.63%  command-line-arguments.repCLbuildSecsAt.func2
+       305  9.04% 84.39%       2024 59.97%  command-line-arguments.repCLParseBodyArena
+       168  4.98% 89.36%       1081 32.03%  command-line-arguments.repCLbuildSecsAt
+        41  1.21% 90.58%         41  1.21%  command-line-arguments.(*repCLTokenArena).start (inline)
+        24  0.71% 91.29%         48  1.42%  internal/reflectlite.Swapper
+        24  0.71% 92.00%         24  0.71%  internal/reflectlite.unsafe_New
+        24  0.71% 92.71%         24  0.71%  regexp.makeOnePass.func1
+        16  0.47% 93.19%       2093 62.01%  command-line-arguments.load115
+         9  0.27% 93.45%         96  2.84%  testing.newMatcher
+         8  0.24% 93.69%         21  0.62%  command-line-arguments.repCLnewCtxAt
+         6  0.18% 93.87%         42  1.24%  testing.(*B).Run
+         4  0.12% 93.99%         89  2.64%  testing.runBenchmarks
+         3 0.089% 94.07%         73  2.16%  regexp.compile
+         3 0.089% 94.16%        141  4.18%  testing.(*M).Run

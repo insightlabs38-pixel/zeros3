@@ -1,0 +1,23 @@
+File: candidate.test
+Build ID: 8598873d7b0ed338501614c9c8527df6fb9bd3ca
+Type: alloc_objects
+Time: 2026-12-05 23:07:21 EST
+Showing nodes accounting for 188002, 99.84% of 188294 total
+Dropped 152 nodes (cum <= 941)
+Showing top 15 nodes out of 27
+      flat  flat%   sum%        cum   cum%
+    162252 86.17% 86.17%     162252 86.17%  command-line-arguments.(*repCLsigp).typeRef
+     10914  5.80% 91.97%      17404  9.24%  command-line-arguments.(*repCLCtx).blobCol
+      9166  4.87% 96.83%       9166  4.87%  command-line-arguments.repCLlp (inline)
+      3650  1.94% 98.77%       3650  1.94%  command-line-arguments.(*repCLCtx).refKey
+      1678  0.89% 99.66%       1719  0.91%  command-line-arguments.(*repCLBody).walkCode
+       305  0.16% 99.83%       2024  1.07%  command-line-arguments.repCLParseBodyArena
+        18 0.0096% 99.83%      32374 17.19%  command-line-arguments.BenchmarkMA115Signatures
+        16 0.0085% 99.84%       2093  1.11%  command-line-arguments.load115
+         2 0.0011% 99.84%     188162 99.93%  testing.(*B).runN
+         1 0.00053% 99.84%       2027  1.08%  command-line-arguments.repCLcompactFindBodiesAt
+         0     0% 99.84%      30222 16.05%  command-line-arguments.(*repCLCtx).ComputeTable
+         0     0% 99.84%       6490  3.45%  command-line-arguments.(*repCLCtx).blobIdentity
+         0     0% 99.84%       3328  1.77%  command-line-arguments.(*repCLCtx).codedKey
+         0     0% 99.84%     162250 86.17%  command-line-arguments.(*repCLCtx).entryIdentity
+         0     0% 99.84%      30222 16.05%  command-line-arguments.(*repCLCtx).id
