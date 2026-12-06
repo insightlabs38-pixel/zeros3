@@ -1,0 +1,10 @@
+# MA110: CLR method-body traversal and token ownership
+
+**EFFECTIVE for allocation count and bytes; no broad speed claim.** Prefer the bounded owned token slabs for source-window body discovery and native replay. Standalone parsing still takes the normal no-arena path; no persistent-format change.
+
+- Inventory: 27,039 accepted unique body entries across 12 fixtures/releases, 179,434 token operands, 1,801 handlers, 534 typed catches. 18,499 bodies carry at most four operands. Scanner activity was 3.54% of sampled full Newtonsoft decode CPU and 5.03% of sampled allocation.
+- Separate probes: descriptor table and token-class masks improve several isolated medians, not broad native confirmation. Bounded EH preallocation saved 4.9 KB/53 allocations for Newtonsoft body-only, no consistent speed. Four-entry stack batching improved isolated Newtonsoft 1.63→1.40 ms and 12,147→5,922 allocations; full timings variable. Preserve all as non-stacked experiments rather than claim cumulative gains.
+- New bounded arena uses source-local 512-token slabs, clips each returned slice capacity, and lets larger methods own their own growth. No next body can overwrite an earlier view. Method alias cache remains unchanged. 2,400 retained-snapshot tests cover alternating valid/partially rejected bodies, reslicing and oversized spill.
+- Full Newtonsoft decode 25.72→25.17 MB, 119,420→109,297 allocations; encode 35.09→34.54 MB, 172,609→162,488. Immutable 10.0.4 decode 12.08→11.89 MB, 48,253→42,844; encode 15.58→15.40 MB, 64,916→59,507. Small fixture uses about 2.2 KB more on decode with 131 fewer allocations. Whole-operation timing ranges overlap.
+- Exact across 12 native body inventories, 69,632 opcode and truncation cases, 1,008 EH cases, 262,144 token class comparisons, and 138/138 ordered native managed cells across 23 sources. Public wire, source reads and budget charging unchanged. See raw qualification for scoped tests; no full-suite claim.
+- Next: profile-backed table slot collection. Baseline had 12.60% cumulative CPU in the table collector; row-order output preserving original physical read order is a stronger target than more opcode branches.

@@ -12,7 +12,7 @@ def native(f):
   x[-1]=hashlib.sha256(b"".join(h)).hexdigest()
   out.append("\t".join(x))
  return sorted(out)
-a,b=map(native,sys.argv[1:])
+a,b=map(native,sys.argv[1:3])
 assert len(a)==int(sys.argv[3]) and a==b,(len(a),len(b),list(set(a)-set(b))[:1])
 print("fixture\tk0\tauto\tcomponents\tinput_sha256\tmeta_sha256\tordered_component_digests_sha256")
 print("\n".join(a))

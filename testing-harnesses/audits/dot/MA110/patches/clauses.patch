@@ -1,0 +1,14 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -135936,6 +135936,11 @@
+ 					if strict && c.Flags == 0 && !repCLvalidTok(c.TokVal, repCLTkType) {
+ 						return b, false
+ 					}
++					if len(b.Clauses) == 0 && cap(b.Clauses) == 0 {
++						if hint := min(128, int((size-4)/esz)); hint > 1 {
++							b.Clauses = make([]repCLClause, 0, hint)
++						}
++					}
+ 					b.Clauses = append(b.Clauses, c)
+ 				}
+ 			case 2: // optional IL table (obsolete)

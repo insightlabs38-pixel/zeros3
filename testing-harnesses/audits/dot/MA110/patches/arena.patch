@@ -1,0 +1,98 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -135837,10 +135837,34 @@
+ )
+ 
+ // Port source: zeros3-z3/clrz3/cil.go
++// repCLTokenArena gives distinct parsed bodies safe views of bounded slabs.
++type repCLTokenArena struct{ free []repCLTokSlot }
++
++func (a *repCLTokenArena) start() []repCLTokSlot {
++	if cap(a.free) == 0 {
++		a.free = make([]repCLTokSlot, 0, 512)
++	}
++	return a.free
++}
++func (a *repCLTokenArena) finish(v []repCLTokSlot) []repCLTokSlot {
++	if len(v) == 0 {
++		return nil
++	}
++	// If one large method outgrew the slab, it owns its new allocation; the
++	// initial bytes remaining in the slab are safe to reuse for another method.
++	if &v[0] == &a.free[:1][0] {
++		a.free = a.free[len(v):len(v)]
++	}
++	return v[:len(v):len(v)]
++}
++
+ // ParseBody parses the method body at file offset off. A body that does not parse exactly makes
+ // ok false; the caller keeps it opaque. strict also checks the shape of every token operand (a
+ // masked file is parsed non-strictly: its token values are zero).
+-func repCLParseBody(d []byte, off int64, strict bool) (b repCLBody, ok bool) {
++func repCLParseBody(d []byte, off int64, strict bool) (repCLBody, bool) {
++	return repCLParseBodyArena(d, off, strict, nil)
++}
++func repCLParseBodyArena(d []byte, off int64, strict bool, a *repCLTokenArena) (b repCLBody, ok bool) {
+ 	n := int64(len(d))
+ 	if off < 0 || off >= n {
+ 		return b, false
+@@ -135883,7 +135907,7 @@
+ 		return b, false
+ 	}
+ 	b.End = b.CodeOff + int64(b.CodeLen)
+-	if !b.walkCode(d, strict) {
++	if !b.walkCode(d, strict, a) {
+ 		return b, false
+ 	}
+ 	if b.Fat && b.SecOff == -1 {
+@@ -135977,7 +136001,7 @@
+ }
+ 
+ // Port source: zeros3-z3/clrz3/cil.go
+-func (b *repCLBody) walkCode(d []byte, strict bool) bool {
++func (b *repCLBody) walkCode(d []byte, strict bool, a *repCLTokenArena) bool {
+ 	p, end := b.CodeOff, b.CodeOff+int64(b.CodeLen)
+ 	for p < end {
+ 		op := d[p]
+@@ -136040,6 +136064,9 @@
+ 			if strict && !repCLvalidTok(v, cls) {
+ 				return false
+ 			}
++			if a != nil && len(b.Toks) == 0 {
++				b.Toks = a.start()
++			}
+ 			b.Toks = append(b.Toks, repCLTokSlot{p, cls, v})
+ 		}
+ 		p += sz
+@@ -139767,13 +139794,14 @@
+ // 16 MiB. Span views expire on the next source read. Owned metadata heaps use
+ // separate checked buffers, never a sparse full-image allocation.
+ type repCLclrSource struct {
+-	borrow   []byte // decode-only heap aliases into its mutable reconstruction buffer
+-	bodyWork int64
+-	bodyRefs int64
+-	r        io.ReaderAt
+-	size, lo int64
+-	buf      []byte
+-	err      error
++	bodyTokens repCLTokenArena
++	borrow     []byte // decode-only heap aliases into its mutable reconstruction buffer
++	bodyWork   int64
++	bodyRefs   int64
++	r          io.ReaderAt
++	size, lo   int64
++	buf        []byte
++	err        error
+ }
+ 
+ // Port source: zeros3-z3/clrz3/source.go
+@@ -139941,7 +139969,8 @@
+ 	if s.err != nil {
+ 		return repCLBody{}, false, s.err
+ 	}
+-	b, ok := repCLParseBody(raw, 0, strict)
++	b, ok := repCLParseBodyArena(raw, 0, strict, &s.bodyTokens)
++	b.Toks = s.bodyTokens.finish(b.Toks)
+ 	refs := int64(len(b.Toks) + len(b.Clauses))
+ 	if refs > (1<<20)-s.bodyRefs {
+ 		return repCLBody{}, false, repCLlimit("aggregate method references")

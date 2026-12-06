@@ -1,0 +1,37 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -135957,23 +135957,20 @@
+ // Port source: zeros3-z3/clrz3/cil.go
+ // validTok reports whether v is a plausible token of the operand class (table in the class set,
+ // non-zero row, string offsets are checked by the caller against the heap).
++var repCLtokMasks = [7]uint64{
++	repCLTkSig:    1 << 0x11,
++	repCLTkMethod: 1<<repCLTMethodDef | 1<<repCLTMemberRef | 1<<repCLTMethodSpec,
++	repCLTkField:  1<<repCLTField | 1<<repCLTMemberRef,
++	repCLTkType:   1<<repCLTTypeDef | 1<<repCLTTypeRef | 1<<repCLTTypeSpec,
++	repCLTkAny:    1<<repCLTTypeDef | 1<<repCLTTypeRef | 1<<repCLTTypeSpec | 1<<repCLTField | 1<<repCLTMethodDef | 1<<repCLTMemberRef | 1<<repCLTMethodSpec,
++}
++
+ func repCLvalidTok(v uint32, class uint8) bool {
+-	t, r := v>>24, v&0xffffff
+-	switch class {
+-	case repCLTkString:
++	t := v >> 24
++	if class == repCLTkString {
+ 		return t == 0x70
+-	case repCLTkSig:
+-		return t == 0x11 && r != 0
+-	case repCLTkMethod:
+-		return (t == repCLTMethodDef || t == repCLTMemberRef || t == repCLTMethodSpec) && r != 0
+-	case repCLTkField:
+-		return (t == repCLTField || t == repCLTMemberRef) && r != 0
+-	case repCLTkType:
+-		return (t == repCLTTypeDef || t == repCLTTypeRef || t == repCLTTypeSpec) && r != 0
+-	case repCLTkAny:
+-		return (t == repCLTTypeDef || t == repCLTTypeRef || t == repCLTTypeSpec || t == repCLTField || t == repCLTMethodDef || t == repCLTMemberRef || t == repCLTMethodSpec) && r != 0
+ 	}
+-	return false
++	return class < uint8(len(repCLtokMasks)) && v&0xffffff != 0 && (repCLtokMasks[class]>>t)&1 != 0
+ }
+ 
+ // Port source: zeros3-z3/clrz3/cil.go

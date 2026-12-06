@@ -1,0 +1,141 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -135977,70 +135977,90 @@
+ }
+ 
+ // Port source: zeros3-z3/clrz3/cil.go
++type repCLstep struct {
++	n   int8
++	cls uint8
++}
++
++var repCLstep1 [256]repCLstep
++var repCLstep2 [32]repCLstep
++
++func repCLstepOf(o repCLopd) repCLstep {
++	switch o {
++	case repCLoNone:
++		return repCLstep{}
++	case repCLoI1, repCLoU1:
++		return repCLstep{n: 1}
++	case repCLoU2:
++		return repCLstep{n: 2}
++	case repCLoI4, repCLoR4, repCLoBr4:
++		return repCLstep{n: 4}
++	case repCLoI8, repCLoR8:
++		return repCLstep{n: 8}
++	case repCLoSwitch:
++		return repCLstep{n: -2}
++	case repCLoMethod:
++		return repCLstep{4, repCLTkMethod}
++	case repCLoField:
++		return repCLstep{4, repCLTkField}
++	case repCLoType:
++		return repCLstep{4, repCLTkType}
++	case repCLoSig:
++		return repCLstep{4, repCLTkSig}
++	case repCLoString:
++		return repCLstep{4, repCLTkString}
++	case repCLoTok:
++		return repCLstep{4, repCLTkAny}
++	default:
++		return repCLstep{n: -1}
++	}
++}
++
++func init() {
++	for i, o := range repCLopd1 {
++		repCLstep1[i] = repCLstepOf(o)
++	}
++	for i, o := range repCLopd2 {
++		repCLstep2[i] = repCLstepOf(o)
++	}
++}
++
+ func (b *repCLBody) walkCode(d []byte, strict bool) bool {
+-	p, end := b.CodeOff, b.CodeOff+int64(b.CodeLen)
+-	for p < end {
+-		op := d[p]
++	code := d[b.CodeOff : b.CodeOff+int64(b.CodeLen)]
++	for p := 0; p < len(code); {
++		op := code[p]
+ 		p++
+-		var o repCLopd
++		step := repCLstep1[op]
+ 		if op == 0xfe {
+-			if p >= end {
++			if p == len(code) || code[p] >= 32 {
+ 				return false
+ 			}
+-			op2 := d[p]
++			step = repCLstep2[code[p]]
+ 			p++
+-			if int(op2) >= len(repCLopd2) {
+-				return false
+-			}
+-			o = repCLopd2[op2]
+-		} else {
+-			o = repCLopd1[op]
+ 		}
+-		var sz int64
+-		cls := uint8(0)
+-		switch o {
+-		case repCLoBad:
+-			return false
+-		case repCLoNone:
+-		case repCLoI1, repCLoU1:
+-			sz = 1
+-		case repCLoU2:
+-			sz = 2
+-		case repCLoI4, repCLoR4, repCLoBr4:
+-			sz = 4
+-		case repCLoI8, repCLoR8:
+-			sz = 8
+-		case repCLoSwitch:
+-			if p+4 > end {
++		if step.n == 0 {
++			continue
++		}
++		sz := int(step.n)
++		if sz < 0 {
++			if sz != -2 || len(code)-p < 4 {
+ 				return false
+ 			}
+-			n := int64(binary.LittleEndian.Uint32(d[p:]))
+-			if n > (end-p-4)/4 {
++			count := binary.LittleEndian.Uint32(code[p:])
++			if uint64(count) > uint64((len(code)-p-4)/4) {
+ 				return false
+ 			}
+-			sz = 4 + 4*n
+-		case repCLoMethod:
+-			sz, cls = 4, repCLTkMethod
+-		case repCLoField:
+-			sz, cls = 4, repCLTkField
+-		case repCLoType:
+-			sz, cls = 4, repCLTkType
+-		case repCLoSig:
+-			sz, cls = 4, repCLTkSig
+-		case repCLoString:
+-			sz, cls = 4, repCLTkString
+-		case repCLoTok:
+-			sz, cls = 4, repCLTkAny
++			sz = 4 + 4*int(count)
+ 		}
+-		if p+sz > end {
++		if sz > len(code)-p {
+ 			return false
+ 		}
+-		if cls != 0 {
+-			v := binary.LittleEndian.Uint32(d[p:])
+-			if strict && !repCLvalidTok(v, cls) {
++		if step.cls != 0 {
++			v := binary.LittleEndian.Uint32(code[p:])
++			if strict && !repCLvalidTok(v, step.cls) {
+ 				return false
+ 			}
+-			b.Toks = append(b.Toks, repCLTokSlot{p, cls, v})
++			b.Toks = append(b.Toks, repCLTokSlot{b.CodeOff + int64(p), step.cls, v})
+ 		}
+ 		p += sz
+ 	}
