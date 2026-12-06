@@ -1,0 +1,61 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"os"
+	"testing"
+)
+
+func TestMA190NativeProof(t *testing.T) {
+	root := os.Getenv("MA190_NATIVE")
+	if root == "" {
+		t.Skip("set seeded scratch fixture")
+	}
+	s, e := OpenStore(root)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer s.Close()
+	st := s.packSnap()
+	if len(st.levels) != 1 || len(st.packs) != 256 || len(st.bad) != 0 {
+		t.Fatalf("inventory mismatch: %d %d %v", len(st.levels), len(st.packs), st.bad)
+	}
+	n := 0
+	for p := 0; p < 256; p++ {
+		for k := 0; k < 512; k++ {
+			if k%2 == 0 && p%4 != 0 {
+				continue
+			}
+			var data [96]byte
+			binary.LittleEndian.PutUint64(data[:8], uint64(p))
+			binary.LittleEndian.PutUint64(data[8:16], uint64(k))
+			sum := sha256.Sum256(data[:])
+			got, e := s.casRead(sum)
+			if e != nil || !bytes.Equal(got, data[:]) {
+				t.Fatalf("pack %d row %d read: %v", p, k, e)
+			}
+			want := 0
+			if k%2 == 0 {
+				want = 3
+			}
+			d := st.levels[0].dupsOf(&sum)
+			if len(d) != want {
+				t.Fatalf("%d/%d fallback count: %d want %d", p, k, len(d), want)
+			}
+			prev := st.levels[0].find(&sum)
+			for i := range d {
+				if prev == nil || cmpLocRec(prev, &d[i]) >= 0 {
+					t.Fatalf("%d/%d fallback order", p, k)
+				}
+				prev = &d[i]
+			}
+			n++
+		}
+	}
+	if n != 81920 {
+		t.Fatal("unexpected validated unique count", n)
+	}
+	t.Logf("native CAS and fallback checks: %d", n)
+}

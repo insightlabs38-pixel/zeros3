@@ -1,0 +1,116 @@
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"os"
+	"reflect"
+	"runtime"
+	"slices"
+	"strconv"
+	"testing"
+	"time"
+)
+
+func ma190Rows(n, percent int) []locRec {
+	r := make([]locRec, n)
+	var key [8]byte
+	for i := range r {
+		binary.LittleEndian.PutUint64(key[:], uint64(i))
+		h := sha256.Sum256(key[:])
+		lc := uint32(32768 + i%833)
+		if i >= 257 && (i*73)%100 < percent {
+			h, lc = r[i-257].sum, r[i-257].logical()
+			if i%113 == 0 {
+				lc++
+			}
+		}
+		off := uint64(i)*65738 + packHeaderSize
+		r[i] = locRec{sum: h, pack: uint32(i%37) | uint32(i%3)<<packIdxBits, stored: lc, lc: lc, offLo: uint32(off), offHi: uint32(off >> 32)}
+	}
+	return r
+}
+
+func ma190Canonical(r []locRec) (*locIndex, [][2]locRec) {
+	slices.SortFunc(r, func(a, b locRec) int { return cmpLocRec(&a, &b) })
+	g := &locIndex{}
+	var clash [][2]locRec
+	for _, v := range r {
+		k := len(g.recs)
+		if k == 0 || g.recs[k-1].sum != v.sum {
+			g.recs = append(g.recs, v)
+			continue
+		}
+		p := g.recs[k-1]
+		if p.logical() == v.logical() {
+			g.dups = append(g.dups, v)
+		} else {
+			clash = append(clash, [2]locRec{p, v})
+		}
+	}
+	return finishLocIndex(g, true), clash
+}
+
+func ma190Check(t *testing.T, want, got *locIndex, exp, act [][2]locRec) {
+	t.Helper()
+	if !slices.Equal(want.recs, got.recs) || !slices.Equal(want.dups, got.dups) || !slices.Equal(want.tbl, got.tbl) ||
+		!slices.Equal(exp, act) || !reflect.DeepEqual(want.filter, got.filter) {
+		t.Fatal("primary/duplicate/clash/filter mismatch")
+	}
+	for i := 0; i < len(want.recs); i += 113 {
+		g := got.find(&want.recs[i].sum)
+		if g == nil || *g != want.recs[i] {
+			t.Fatal("missing primary")
+		}
+	}
+}
+
+func ma190One(r []locRec) (*locIndex, [][2]locRec) {
+	var clash [][2]locRec
+	g := buildLocIndexF(r, func(a, b *locRec) { clash = append(clash, [2]locRec{*a, *b}) }, true)
+	return g, clash
+}
+
+func TestMA190ExactCensus(t *testing.T) {
+	for _, n := range []int{0, 1, 8191, 8192, 32768} {
+		for _, p := range []int{0, 1, 5, 7, 15, 37, 50, 90} {
+			r := ma190Rows(n, p)
+			want, exp := ma190Canonical(slices.Clone(r))
+			g, clash := ma190One(r)
+			ma190Check(t, want, g, exp, clash)
+		}
+	}
+}
+
+func ma190Env(k string, d int) int {
+	if x := os.Getenv(k); x != "" {
+		v, e := strconv.Atoi(x)
+		if e != nil {
+			panic(e)
+		}
+		return v
+	}
+	return d
+}
+
+func TestMA190Scale(t *testing.T) {
+	if os.Getenv("MA190_SCALE") == "" {
+		t.Skip("set MA190_SCALE")
+	}
+	n, d := ma190Env("MA190_N", 131072), ma190Env("MA190_DENSITY", 37)
+	r := ma190Rows(n, d)
+	want, expected := ma190Canonical(slices.Clone(r))
+	for j := 0; j < ma190Env("MA190_REPS", 4); j++ {
+		in := slices.Clone(r)
+		runtime.GC()
+		var a, b runtime.MemStats
+		runtime.ReadMemStats(&a)
+		now := time.Now()
+		got, clash := ma190One(in)
+		elapsed := time.Since(now)
+		runtime.ReadMemStats(&b)
+		ma190Check(t, want, got, expected, clash)
+		fmt.Printf("MA190 variant=%s n=%d density=%d p=%d rep=%d ns=%d alloc=%d dup=%d dupcap=%d\n", os.Getenv("MA190_VARIANT"), n, d, runtime.GOMAXPROCS(0), j, elapsed.Nanoseconds(), b.TotalAlloc-a.TotalAlloc, len(got.dups), cap(got.dups))
+	}
+}

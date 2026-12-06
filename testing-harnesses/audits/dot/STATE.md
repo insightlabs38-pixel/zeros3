@@ -1,2 +1,2 @@
 # Audit checkpoint
-MA190 active: qualify sampled duplicate pressure and exact row allocations atop MA189, on native duplicate-heavy inventories and controls. Preserve full digest order and all collision handling; no format change.
+MA190 complete: exact duplicate-heavy locator allocation selected. LR127 now measures time-bounded durable stage tails, separating raw in-place sealing, recoding, and an ideal compressed-stage bound.

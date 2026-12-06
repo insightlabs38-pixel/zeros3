@@ -1,0 +1,72 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -4330,6 +4330,22 @@
+ 		gb = min(nb, locGroupBits+2)
+ 	}
+ 	groupLocRecs(recs, gb)
++	// A repeated physical copy is uncommon in normal stores. Sample aligned
++	// neighbors only after sorting, so unique inventories keep the ordinary
++	// in-place compaction. A bad estimate affects work, not precedence.
++	const stride = 64
++	if len(recs) >= 8192 {
++		repeats := 0
++		for i := stride; i < len(recs); i += stride {
++			if recs[i-1].sum == recs[i].sum {
++				repeats++
++			}
++		}
++		if repeats*16 >= (len(recs)-1)/stride {
++			return buildRepeatedLocIndex(recs, onClash, filter)
++		}
++	}
++
+ 	ix := &locIndex{shift: uint(32 - nb)}
+ 	w := 0
+ 	for i := range recs {
+@@ -4352,6 +4368,46 @@
+ 	return finishLocIndex(ix, filter)
+ }
+ 
++// buildRepeatedLocIndex prices both arrays exactly before moving rows. This
++// avoids growing dups through several backing arrays and moving primaries
++// twice when a duplicate-heavy level would trim excess capacity anyway.
++func buildRepeatedLocIndex(recs []locRec, onClash func(prim, rep *locRec), filter bool) *locIndex {
++	keep, copies := 0, 0
++	var first *locRec
++	for i := range recs {
++		r := &recs[i]
++		if first == nil || first.sum != r.sum {
++			keep++
++			first = r
++		} else if first.logical() == r.logical() {
++			copies++
++		}
++	}
++	primaries := recs[:0]
++	if cap(recs)-keep > keep/16+64 {
++		primaries = make([]locRec, 0, keep)
++	}
++	var dups []locRec
++	if copies != 0 {
++		dups = make([]locRec, 0, copies)
++	}
++	for i := range recs {
++		r := &recs[i]
++		n := len(primaries)
++		if n == 0 || primaries[n-1].sum != r.sum {
++			primaries = append(primaries, *r)
++			continue
++		}
++		primary := &primaries[n-1]
++		if primary.logical() == r.logical() {
++			dups = append(dups, *r)
++		} else {
++			onClash(primary, r)
++		}
++	}
++	return finishLocIndex(&locIndex{recs: primaries, dups: dups}, filter)
++}
++
+ // locGroupBits is how many leading digest bits groupLocRecs splits on. Few
+ // enough groups that the permutation streams through cache, so a group is
+ // sorted while still resident.

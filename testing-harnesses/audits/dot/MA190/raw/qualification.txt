@@ -1,0 +1,4 @@
+go test -race -count=1 -timeout 6m -run 'Test(MA190ExactCensus|MA189(SmallBucketOrder|LargeLocatorOrder)|FB03_Loc(OpenEquivalence|OpenAllocs|MergeModel|ForcedCollision)|DF21LocatorRuns(Differential|StalePack|Lifecycle|RowFormat)|DF22RemoteOffloadReadRecallCollect)$' .
+go test -count=1 -v -run '^TestMA190NativeProof$' .
+go build zeros3.go
+go vet zeros3.go
