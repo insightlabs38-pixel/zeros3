@@ -1,4 +1,4 @@
-# t1run t1run-v4 mode=authority scope=subset strict=true run=20261206T072131Z-ff77cb70c6da identity=8394beead2c6922b80b9c118 test_binary=05f2440bb0244468f446525fc5c5997012de52fbc6476b5184050055ddcaaa2b production_binary=de7f99928eadb610abed55fcce56f2ed9a02f53e778425a721651425b611fe19 git=274100d807d662a73367cf63ec67aaadf0229047 selection=225c63c235ffe2f4 exit=1
+# t1run t1run-v4 mode=authority scope=subset strict=true run=20261206T075118Z-dc700f9ee4ee identity=8394beead2c6922b80b9c118 test_binary=05f2440bb0244468f446525fc5c5997012de52fbc6476b5184050055ddcaaa2b production_binary=de7f99928eadb610abed55fcce56f2ed9a02f53e778425a721651425b611fe19 git=fa621e88c612889cf14deb9474385d9579ea45df selection=225c63c235ffe2f4 exit=0
 # status	test	seconds	attempts	run	skip_rule	skip_reason
 pass	FuzzDF10BucketReplay	0.01	1	20261206T072131Z-ff77cb70c6da		
 pass	FuzzDF13Threshold	0.00	1	20261206T072131Z-ff77cb70c6da		
@@ -104,38 +104,38 @@ pass	TestB10SpliceRefusals	1.19	1	20261206T072131Z-ff77cb70c6da
 pass	TestB10SpliceSharedChild	9.49	1	20261206T072131Z-ff77cb70c6da		
 pass	TestB10SpliceTableFuzz	0.48	1	20261206T072131Z-ff77cb70c6da		
 pass	TestB10SpliceWindowCache	13.69	1	20261206T072131Z-ff77cb70c6da		
-skip	TestB2Economics	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:16	research harness: set ZEROS3_B2_CORPUS
-skip	TestB2RepBreakdown	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:17	research harness: set ZEROS3_B2_CORPUS
-skip	TestB3AdmissionProbe	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:18	set ZEROS3_B3_TGZ
-skip	TestB3AppendFixture	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:19	set ZEROS3_B3_APPEND
-skip	TestB3BuildFixture	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:20	set ZEROS3_B3_BUILD
-skip	TestB3Probe	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:21	set ZEROS3_B3_PROBE
-skip	TestB3ReachProbe	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:22	set ZEROS3_B3_ZST
-skip	TestB3RootsProbe	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:23	set ZEROS3_B3_ROOTS
+skip	TestB2Economics	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:16	research harness: set ZEROS3_B2_CORPUS
+skip	TestB2RepBreakdown	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:17	research harness: set ZEROS3_B2_CORPUS
+skip	TestB3AdmissionProbe	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:18	set ZEROS3_B3_TGZ
+skip	TestB3AppendFixture	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:19	set ZEROS3_B3_APPEND
+skip	TestB3BuildFixture	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:20	set ZEROS3_B3_BUILD
+skip	TestB3Probe	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:21	set ZEROS3_B3_PROBE
+skip	TestB3ReachProbe	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:22	set ZEROS3_B3_ZST
+skip	TestB3RootsProbe	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:23	set ZEROS3_B3_ROOTS
 pass	TestB4AuthorityClosuresSurvivePasses	0.96	1	20261206T072131Z-ff77cb70c6da		
 pass	TestB4BadReplacementRemovesNothing	1.52	1	20261206T072131Z-ff77cb70c6da		
 pass	TestB4CancelledPass	3.56	1	20261206T072131Z-ff77cb70c6da		
 pass	TestB4ConcurrentWorkloadDuringPasses	8.37	1	20261206T072131Z-ff77cb70c6da		
 pass	TestB4CrashCutsRecover	28.51	1	20261206T072131Z-ff77cb70c6da		
-pass	TestB4DeadDigestReusedDuringPass	2.32	1	20261206T072131Z-ff77cb70c6da		
-pass	TestB4HelperProcess	0.00	1	20261206T072131Z-ff77cb70c6da		
-fail	TestB4InFlightPutAcrossPass	1.83	1	20261206T072131Z-ff77cb70c6da		
-skip	TestB4LatencyUnderMaintenance	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:24	set ZEROS3_B4_BENCH to the output file
-pass	TestB4OldReadersSurviveRetirement	0.98	1	20261206T072131Z-ff77cb70c6da		
-pass	TestB4OnlineReclaimsDeadData	0.58	1	20261206T072131Z-ff77cb70c6da		
-pass	TestB4OpGateWaitsForEarlierOperations	0.03	1	20261206T072131Z-ff77cb70c6da		
-pass	TestB4PinTableCondemnReviveHold	0.02	1	20261206T072131Z-ff77cb70c6da		
-pass	TestB4ServeMaintenanceWorkflow	0.84	1	20261206T072131Z-ff77cb70c6da		
-pass	TestB4SharedReaderProcessDefersUnlink	1.00	1	20261206T072131Z-ff77cb70c6da		
-pass	TestB4WriterExclusion	0.15	1	20261206T072131Z-ff77cb70c6da		
-pass	TestB5BlockedCorruption	0.90	1	20261206T072131Z-ff77cb70c6da		
-pass	TestB5BlockedRoundTrip	0.61	1	20261206T072131Z-ff77cb70c6da		
+pass	TestB4DeadDigestReusedDuringPass	1.29	1	20261206T075118Z-dc700f9ee4ee		
+pass	TestB4HelperProcess	0.00	1	20261206T075118Z-dc700f9ee4ee		
+pass	TestB4InFlightPutAcrossPass	0.82	1	20261206T075118Z-dc700f9ee4ee		
+skip	TestB4LatencyUnderMaintenance	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:24	set ZEROS3_B4_BENCH to the output file
+pass	TestB4OldReadersSurviveRetirement	0.54	1	20261206T075118Z-dc700f9ee4ee		
+pass	TestB4OnlineReclaimsDeadData	0.31	1	20261206T075118Z-dc700f9ee4ee		
+pass	TestB4OpGateWaitsForEarlierOperations	0.03	1	20261206T075118Z-dc700f9ee4ee		
+pass	TestB4PinTableCondemnReviveHold	0.02	1	20261206T075118Z-dc700f9ee4ee		
+pass	TestB4ServeMaintenanceWorkflow	0.45	1	20261206T075118Z-dc700f9ee4ee		
+pass	TestB4SharedReaderProcessDefersUnlink	0.48	1	20261206T075118Z-dc700f9ee4ee		
+pass	TestB4WriterExclusion	0.05	1	20261206T075118Z-dc700f9ee4ee		
+pass	TestB5BlockedCorruption	0.52	1	20261206T075118Z-dc700f9ee4ee		
+pass	TestB5BlockedRoundTrip	0.41	1	20261206T075118Z-dc700f9ee4ee		
 pass	TestB5CrashCutsRecover	28.84	1	20261206T072131Z-ff77cb70c6da		
-pass	TestB5DamagedStagedPackRefused	0.16	1	20261206T072131Z-ff77cb70c6da		
-pass	TestB5DictionaryCopy	0.36	1	20261206T072131Z-ff77cb70c6da		
-pass	TestB5EncodeBlockedRule	0.01	1	20261206T072131Z-ff77cb70c6da		
-pass	TestB5FeatureGate	0.28	1	20261206T072131Z-ff77cb70c6da		
-pass	TestB5HelperProcess	0.00	1	20261206T072131Z-ff77cb70c6da		
+pass	TestB5DamagedStagedPackRefused	0.09	1	20261206T075118Z-dc700f9ee4ee		
+pass	TestB5DictionaryCopy	0.19	1	20261206T075118Z-dc700f9ee4ee		
+pass	TestB5EncodeBlockedRule	0.01	1	20261206T075118Z-dc700f9ee4ee		
+pass	TestB5FeatureGate	0.15	1	20261206T075118Z-dc700f9ee4ee		
+pass	TestB5HelperProcess	0.00	1	20261206T075118Z-dc700f9ee4ee		
 pass	TestB5OnlineRelayoutUnderLoad	4.19	1	20261206T072131Z-ff77cb70c6da		
 pass	TestB5ReconRelayout	1.77	1	20261206T072131Z-ff77cb70c6da		
 pass	TestB5RecordBlocksFlag	0.00	1	20261206T072131Z-ff77cb70c6da		
@@ -418,142 +418,142 @@ pass	TestCrash_Restart_MultipartOverwritePreviousVersionPreserved	0.90	1	2026120
 pass	TestCrash_SyncFailureRecoveryIsHonest	0.03	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF0Diagnostics	10.38	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF0GenericRepairDiscovery	0.32	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF0Independent	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:25	set ZEROS3_DF0_SPLIT to one registered partition
+skip	TestDF0Independent	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:25	set ZEROS3_DF0_SPLIT to one registered partition
 pass	TestDF0LiveReadCostProbe	0.54	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF0LoadAndProfile	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:26	set ZEROS3_DF0_FIXTURES to the pinned release directory
-skip	TestDF0TailSamples	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:27	set ZEROS3_DF0_FIXTURES to the pinned release directory
-skip	TestDF10ArchiveScheduleProfile	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:28	set ZEROS3_DF10_PROFILES
-skip	TestDF10ArchiveSparseGeometry	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:29	set ZEROS3_DF10_DF0 and ZEROS3_DF10_DF9
-skip	TestDF10ArchiveUnitFailure	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:30	set ZEROS3_DF10_DF0
-skip	TestDF10Confirmation	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:31	set ZEROS3_DF10_CONFIRM
+skip	TestDF0LoadAndProfile	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:26	set ZEROS3_DF0_FIXTURES to the pinned release directory
+skip	TestDF0TailSamples	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:27	set ZEROS3_DF0_FIXTURES to the pinned release directory
+skip	TestDF10ArchiveScheduleProfile	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:28	set ZEROS3_DF10_PROFILES
+skip	TestDF10ArchiveSparseGeometry	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:29	set ZEROS3_DF10_DF0 and ZEROS3_DF10_DF9
+skip	TestDF10ArchiveUnitFailure	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:30	set ZEROS3_DF10_DF0
+skip	TestDF10Confirmation	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:31	set ZEROS3_DF10_CONFIRM
 pass	TestDF10ExactChainDifferential	0.78	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF10ExplicitArchiveHeaders	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:32	set ZEROS3_DF10_DF0 and ZEROS3_DF10_DF9
-skip	TestDF10IncumbentProfile	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:33	set ZEROS3_DF10_PROFILES
-skip	TestDF10LargeStreamingControl	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:34	set ZEROS3_DF10_CONFIRM
-skip	TestDF11Confirmation	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:35	provide verified DF11 files
-skip	TestDF11Development	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:36	set ZEROS3_DF10_DF0 and ZEROS3_DF10_DF9
-skip	TestDF11NativeConfiguration	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:37	set ZEROS3_DF10_DF0
-skip	TestDF12CatalogInventory	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:38	set ZEROS3_DF12_CONFIRM to a verified public fixture checkout
+skip	TestDF10ExplicitArchiveHeaders	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:32	set ZEROS3_DF10_DF0 and ZEROS3_DF10_DF9
+skip	TestDF10IncumbentProfile	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:33	set ZEROS3_DF10_PROFILES
+skip	TestDF10LargeStreamingControl	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:34	set ZEROS3_DF10_CONFIRM
+skip	TestDF11Confirmation	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:35	provide verified DF11 files
+skip	TestDF11Development	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:36	set ZEROS3_DF10_DF0 and ZEROS3_DF10_DF9
+skip	TestDF11NativeConfiguration	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:37	set ZEROS3_DF10_DF0
+skip	TestDF12CatalogInventory	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:38	set ZEROS3_DF12_CONFIRM to a verified public fixture checkout
 pass	TestDF12ClosureOracle	0.00	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF12Confirmation	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:39	set ZEROS3_DF12_CONFIRM to a verified public fixture checkout
-skip	TestDF12Development	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:40	set ZEROS3_DF12_DEVELOPMENT to the extracted Lua source tar pins
+skip	TestDF12Confirmation	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:39	set ZEROS3_DF12_CONFIRM to a verified public fixture checkout
+skip	TestDF12Development	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:40	set ZEROS3_DF12_DEVELOPMENT to the extracted Lua source tar pins
 pass	TestDF12LandmarkNeighborhood	0.00	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF12NativeTreeClosure	1.24	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF12RangePathCost	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:41	set ZEROS3_DF12_DEVELOPMENT to the extracted Lua source tar pins
+skip	TestDF12RangePathCost	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:41	set ZEROS3_DF12_DEVELOPMENT to the extracted Lua source tar pins
 pass	TestDF12TreeRangeDisjointDamage	0.00	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF13Audit	44.05	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF13Cohort	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:42	set ZEROS3_DF13_COHORT to acquired ripgrep fixture directory
-skip	TestDF13Confirmation	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:43	set ZEROS3_DF13_CONFIRM to acquired fixture directory
+skip	TestDF13Cohort	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:42	set ZEROS3_DF13_COHORT to acquired ripgrep fixture directory
+skip	TestDF13Confirmation	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:43	set ZEROS3_DF13_CONFIRM to acquired fixture directory
 pass	TestDF13ContextualSignature	0.00	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF13Development	31.36	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF13DiagnosedQuery	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:44	set ZEROS3_DF13_CONFIRM to acquired fixture directory
+skip	TestDF13DiagnosedQuery	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:44	set ZEROS3_DF13_CONFIRM to acquired fixture directory
 pass	TestDF13NativeSkew	21.32	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF13ResidualCoverage	0.00	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF13RetentionRecovery	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:45	set ZEROS3_DF13_CONFIRM to acquired fixture directory
+skip	TestDF13RetentionRecovery	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:45	set ZEROS3_DF13_CONFIRM to acquired fixture directory
 pass	TestDF13Scale	0.06	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF13ThresholdOracle	0.04	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF14Alternatives	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:46	set DF14 MDN corpus path
-skip	TestDF14Confirmation	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:47	set ZEROS3_DF14_CONFIRM to pinned extracted tar files
-skip	TestDF14Inventory	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:48	set DF14 MDN and DF10 Lua corpus paths
-skip	TestDF14MDNOpportunity	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:49	set DF14 MDN corpus path
+skip	TestDF14Alternatives	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:46	set DF14 MDN corpus path
+skip	TestDF14Confirmation	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:47	set ZEROS3_DF14_CONFIRM to pinned extracted tar files
+skip	TestDF14Inventory	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:48	set DF14 MDN and DF10 Lua corpus paths
+skip	TestDF14MDNOpportunity	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:49	set DF14 MDN corpus path
 pass	TestDF14NamespaceAccounting	0.41	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF14NativeGC	0.38	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF14OrdinalExact	0.16	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF14OrdinalFallbackAndPublication	0.96	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF14OrdinalInterrupted	0.50	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF14OrdinalOldReader	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:50	set ZEROS3_DF14_OLD to the DF13 executable
+skip	TestDF14OrdinalOldReader	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:50	set ZEROS3_DF14_OLD to the DF13 executable
 pass	TestDF14OrdinalPackRowCorruption	0.04	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF14Scale	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:51	set ZEROS3_DF14_SCALE to enable native metadata-scale panels
+skip	TestDF14Scale	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:51	set ZEROS3_DF14_SCALE to enable native metadata-scale panels
 pass	TestDF14UpdateLifecycle	1.04	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF15AlignedDelta	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:52	set ZEROS3_DF15_DIR
-skip	TestDF15Catalog	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:53	set ZEROS3_DF15_DIR and ZEROS3_DF15_OUT
-skip	TestDF15Confirmation	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:54	set ZEROS3_DF15_CONFIRM to a verified fetch.py output
-skip	TestDF15ContextModel	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:55	set ZEROS3_DF15_DIR
-skip	TestDF15Decomposition	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:56	set ZEROS3_DF15_DIR to the fetched DF12 fixtures
-skip	TestDF15FramePlans	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:57	set ZEROS3_DF15_DIR
+skip	TestDF15AlignedDelta	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:52	set ZEROS3_DF15_DIR
+skip	TestDF15Catalog	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:53	set ZEROS3_DF15_DIR and ZEROS3_DF15_OUT
+skip	TestDF15Confirmation	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:54	set ZEROS3_DF15_CONFIRM to a verified fetch.py output
+skip	TestDF15ContextModel	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:55	set ZEROS3_DF15_DIR
+skip	TestDF15Decomposition	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:56	set ZEROS3_DF15_DIR to the fetched DF12 fixtures
+skip	TestDF15FramePlans	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:57	set ZEROS3_DF15_DIR
 pass	TestDF15GearMatchesNative	0.01	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF15MemberBytes	0.00	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF15NativeDevelopment	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:58	set ZEROS3_DF15_DIR
-skip	TestDF15OracleNative	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:59	set ZEROS3_DF15_CATALOGS and ZEROS3_DF15_SOLUTIONS
-skip	TestDF15Replan	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:60	set ZEROS3_DF15_DIR
-skip	TestDF15RetentionGranularity	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:61	set ZEROS3_DF15_DIR
-skip	TestDF15SyntheticCatalog	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:62	set ZEROS3_DF15_OUT
-skip	TestDF16Anatomy	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:63	set ZEROS3_DF16_ROOT
-skip	TestDF16CDCContext	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:64	set ZEROS3_DF16_ROOT
-skip	TestDF16Combined	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:65	set ZEROS3_DF16_ROOT
-skip	TestDF16Confirmation	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:66	set ZEROS3_DF16_CONFIRM
+skip	TestDF15NativeDevelopment	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:58	set ZEROS3_DF15_DIR
+skip	TestDF15OracleNative	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:59	set ZEROS3_DF15_CATALOGS and ZEROS3_DF15_SOLUTIONS
+skip	TestDF15Replan	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:60	set ZEROS3_DF15_DIR
+skip	TestDF15RetentionGranularity	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:61	set ZEROS3_DF15_DIR
+skip	TestDF15SyntheticCatalog	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:62	set ZEROS3_DF15_OUT
+skip	TestDF16Anatomy	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:63	set ZEROS3_DF16_ROOT
+skip	TestDF16CDCContext	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:64	set ZEROS3_DF16_ROOT
+skip	TestDF16Combined	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:65	set ZEROS3_DF16_ROOT
+skip	TestDF16Confirmation	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:66	set ZEROS3_DF16_CONFIRM
 pass	TestDF16DefaultEnvelopeUnchanged	3.59	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF16Dump	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:67	set ZEROS3_DF16_OUT
-skip	TestDF16EncodeCost	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:68	set ZEROS3_DF16_ROOT
+skip	TestDF16Dump	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:67	set ZEROS3_DF16_OUT
+skip	TestDF16EncodeCost	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:68	set ZEROS3_DF16_ROOT
 pass	TestDF16FeatureFence	0.00	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF16FramingEquivalence	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:69	set ZEROS3_DF16_ROOT
-skip	TestDF16NativeDevelopment	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:70	set ZEROS3_DF16_ROOT
+skip	TestDF16FramingEquivalence	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:69	set ZEROS3_DF16_ROOT
+skip	TestDF16NativeDevelopment	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:70	set ZEROS3_DF16_ROOT
 pass	TestDF16NativePrimedLifecycle	453.99	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF16Oracle	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:71	set ZEROS3_DF16_ROOT
-skip	TestDF16PlanProfile	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:72	set ZEROS3_DF16_ROOT
+skip	TestDF16Oracle	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:71	set ZEROS3_DF16_ROOT
+skip	TestDF16PlanProfile	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:72	set ZEROS3_DF16_ROOT
 pass	TestDF16PrimedRejectsCorruption	3.57	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF16PrimedRoundTrip	40.94	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF16Program	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:73	set ZEROS3_DF16_ROOT
-skip	TestDF16Select	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:74	set ZEROS3_DF16_ROOT
-skip	TestDF16Shared	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:75	set ZEROS3_DF16_ROOT
+skip	TestDF16Program	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:73	set ZEROS3_DF16_ROOT
+skip	TestDF16Select	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:74	set ZEROS3_DF16_ROOT
+skip	TestDF16Shared	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:75	set ZEROS3_DF16_ROOT
 pass	TestDF16TransferTierRepair	194.25	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF17DefaultPlanUnchanged	1.63	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF17Frontier	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:76	set ZEROS3_DF17_ROOT or ZEROS3_DF17_CONFIRM
-skip	TestDF17Native	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:77	set ZEROS3_DF17_ROOT or ZEROS3_DF17_CONFIRM
+skip	TestDF17Frontier	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:76	set ZEROS3_DF17_ROOT or ZEROS3_DF17_CONFIRM
+skip	TestDF17Native	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:77	set ZEROS3_DF17_ROOT or ZEROS3_DF17_CONFIRM
 pass	TestDF17ReadMemoExact	0.62	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF17Store	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:78	set ZEROS3_DF17_ROOT or ZEROS3_DF17_CONFIRM
+skip	TestDF17Store	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:78	set ZEROS3_DF17_ROOT or ZEROS3_DF17_CONFIRM
 pass	TestDF17SurvivorFamilies	1.45	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF17SurvivorMaskCoversClosure	0.69	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF17SurvivorShadow	0.61	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF18Admission	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:79	set ZEROS3_DF18_CORPUS to the fetch.py output directory
+skip	TestDF18Admission	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:79	set ZEROS3_DF18_CORPUS to the fetch.py output directory
 pass	TestDF18RunsHostilePrefixes	0.16	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF18RunsIntegrity	0.38	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF18Scale	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:80	set ZEROS3_DF18_DIR (outside Git) and ZEROS3_DF18_RECORDS for the native scale panel
-skip	TestDF19Build	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:81	set ZEROS3_DF19_BUILD and ZEROS3_DF19_ROOT
+skip	TestDF18Scale	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:80	set ZEROS3_DF18_DIR (outside Git) and ZEROS3_DF18_RECORDS for the native scale panel
+skip	TestDF19Build	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:81	set ZEROS3_DF19_BUILD and ZEROS3_DF19_ROOT
 pass	TestDF19InflateCorruptAgrees	10.88	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF19InflateMatchesFlate	1.33	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF19InflateStoreRecords	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:82	set ZEROS3_DF19_PACKS to a store directory
-skip	TestDF19Load	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:83	set ZEROS3_DF19_STORE and ZEROS3_DF19_ROOT
+skip	TestDF19InflateStoreRecords	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:82	set ZEROS3_DF19_PACKS to a store directory
+skip	TestDF19Load	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:83	set ZEROS3_DF19_STORE and ZEROS3_DF19_ROOT
 pass	TestDF19YieldExactConcurrent	462.71	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF1BitWriterEquivalent	0.01	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF1CanonicalVarintNoAllocation	0.00	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF1CanonicalVarints	0.13	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF1HuffmanRefillEquivalent	0.01	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF1PackedTokensEquivalent	0.04	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF1SignedReplay	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:84	set ZEROS3_DF1_FAMILY to run the signed research probe
-skip	TestDF20DiskFull	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:85	set ZEROS3_DF20_FULL and ZEROS3_DF20_ROOT
-skip	TestDF20Ingest	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:86	set ZEROS3_DF20_ROOT
-skip	TestDF20Lifecycle	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:87	set ZEROS3_DF20_ROOT
+skip	TestDF1SignedReplay	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:84	set ZEROS3_DF1_FAMILY to run the signed research probe
+skip	TestDF20DiskFull	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:85	set ZEROS3_DF20_FULL and ZEROS3_DF20_ROOT
+skip	TestDF20Ingest	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:86	set ZEROS3_DF20_ROOT
+skip	TestDF20Lifecycle	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:87	set ZEROS3_DF20_ROOT
 pass	TestDF20MultipartPartReuse	10.60	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF20MultipartSpans	0.00	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF20OnlineCompactionShardReadiness	0.03	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF20RepackMinBenefit	0.19	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF21ConsolidateSmallPacks	0.00	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF21LocatorCorpusDedup	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:88	set ZEROS3_DF21_CORPUS to the DF20 fetch.py output
+skip	TestDF21LocatorCorpusDedup	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:88	set ZEROS3_DF21_CORPUS to the DF20 fetch.py output
 pass	TestDF21LocatorRunRowFormat	0.00	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF21LocatorRunsCrashBeforeRename	0.09	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF21LocatorRunsDifferential	2.20	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF21LocatorRunsHostilePrefixes	0.01	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF21LocatorRunsLifecycle	96.84	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF21LocatorRunsStalePack	0.07	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF21ReadPanel	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:89	the child process of df21TraceReads
-skip	TestDF21Scale	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:90	set ZEROS3_DF21_DIR (outside Git) and ZEROS3_DF18_RECORDS for the native scale panel
-skip	TestDF22BenchOpen	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:91	set ZEROS3_DF22_BENCH=1
-skip	TestDF22BenchRemoteReads	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:92	set ZEROS3_DF22_BENCH=1
-skip	TestDF22BenchReplication	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:93	set ZEROS3_DF22_BENCH=1
-skip	TestDF22BenchSizing	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:94	set ZEROS3_DF22_BENCH=1 and ZEROS3_DF22_CORPUS
+skip	TestDF21ReadPanel	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:89	the child process of df21TraceReads
+skip	TestDF21Scale	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:90	set ZEROS3_DF21_DIR (outside Git) and ZEROS3_DF18_RECORDS for the native scale panel
+skip	TestDF22BenchOpen	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:91	set ZEROS3_DF22_BENCH=1
+skip	TestDF22BenchRemoteReads	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:92	set ZEROS3_DF22_BENCH=1
+skip	TestDF22BenchReplication	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:93	set ZEROS3_DF22_BENCH=1
+skip	TestDF22BenchSizing	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:94	set ZEROS3_DF22_BENCH=1 and ZEROS3_DF22_CORPUS
 pass	TestDF22NativeWindowFallsBackPerObject	0.83	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF22RemoteMultipartAndCredentials	9.61	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF22RemoteOffloadCrashes	37.93	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF22RemoteOffloadReadRecallCollect	28.95	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF22RemoteRangeFaults	5.71	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF22RemoteRetireThroughGC	4.73	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF23BenchCodecs	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:95	set ZEROS3_DF23_BENCH=1
-skip	TestDF23BenchCold	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:96	set ZEROS3_DF23_COLD=1
-skip	TestDF23BenchConcurrent	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:97	set ZEROS3_DF23_CONC=1
-skip	TestDF23BenchDict	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:98	set ZEROS3_DF23_BENCH=1
-skip	TestDF23BenchDiskCache	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:99	set ZEROS3_DF23_DISK=1
-skip	TestDF23BenchEntropy	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:100	set ZEROS3_DF23_BENCH=1
+skip	TestDF23BenchCodecs	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:95	set ZEROS3_DF23_BENCH=1
+skip	TestDF23BenchCold	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:96	set ZEROS3_DF23_COLD=1
+skip	TestDF23BenchConcurrent	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:97	set ZEROS3_DF23_CONC=1
+skip	TestDF23BenchDict	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:98	set ZEROS3_DF23_BENCH=1
+skip	TestDF23BenchDiskCache	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:99	set ZEROS3_DF23_DISK=1
+skip	TestDF23BenchEntropy	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:100	set ZEROS3_DF23_BENCH=1
 pass	TestDF23ColdManifestsSeparate	17.99	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF23DiskCacheCorruption	0.60	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF23DiskCacheEviction	0.65	1	20261206T072131Z-ff77cb70c6da		
@@ -562,7 +562,7 @@ pass	TestDF23DiskCacheTorn	4.59	1	20261206T072131Z-ff77cb70c6da
 pass	TestDF23HelperProcess	0.00	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF23LZRCRefusesDamage	2.98	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF23LZRCRoundTrip	0.30	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF23MakeStore	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:101	set ZS3_DF23_MAKE
+skip	TestDF23MakeStore	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:101	set ZS3_DF23_MAKE
 pass	TestDF23NativeColdRoundTrip	10.80	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF23NativeDamage	26.10	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF23NativeFeatureGate	0.83	1	20261206T072131Z-ff77cb70c6da		
@@ -583,24 +583,24 @@ pass	TestDF24PlanCacheExact	13.17	1	20261206T072131Z-ff77cb70c6da
 pass	TestDF24PlanCacheIncremental	6.32	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF24PlanCacheParams	3.06	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF24PlanCacheRestart	1.68	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF24Scale	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:102	set ZEROS3_DF24_SCALE
+skip	TestDF24Scale	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:102	set ZEROS3_DF24_SCALE
 pass	TestDF24WorkBudget	5.54	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF25FeatureFence	0.00	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF25NativeLifecycle	15.95	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF25ResidualNeverLarger	3.94	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF25ResidualRejectsMalformed	0.09	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF25ResidualRoundTrip	5.65	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF26DiskFullRecovery	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:103	set ZEROS3_DF26_FULL to an empty directory on a small dedicated filesystem
-skip	TestDF26FullChurn	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:104	set ZEROS3_DF26_FULL to an empty directory on a small dedicated filesystem
+skip	TestDF26DiskFullRecovery	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:103	set ZEROS3_DF26_FULL to an empty directory on a small dedicated filesystem
+skip	TestDF26FullChurn	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:104	set ZEROS3_DF26_FULL to an empty directory on a small dedicated filesystem
 pass	TestDF26InsufficientStorage	0.18	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF26MemoryBound	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:105	set ZEROS3_DF26_MEM=1
-skip	TestDF26RemoteLowDisk	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:106	set ZEROS3_DF26_FULL to an empty directory on a small dedicated filesystem
+skip	TestDF26MemoryBound	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:105	set ZEROS3_DF26_MEM=1
+skip	TestDF26RemoteLowDisk	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:106	set ZEROS3_DF26_FULL to an empty directory on a small dedicated filesystem
 pass	TestDF26SlotGate	0.11	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF26SpaceGateAdmission	0.00	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF26SpaceGateConcurrent	0.00	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF27Foreground	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:107	set ZEROS3_DF27_ROOT
+skip	TestDF27Foreground	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:107	set ZEROS3_DF27_ROOT
 pass	TestDF27KeptRecordDepth	27.45	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF27Lifecycle	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:108	set ZEROS3_DF27_ROOT
+skip	TestDF27Lifecycle	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:108	set ZEROS3_DF27_ROOT
 pass	TestDF27OnlineOptimizeChurn	27.63	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF27SchedulerRules	0.00	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF27ShutdownDuringSlice	2.11	1	20261206T072131Z-ff77cb70c6da		
@@ -608,41 +608,41 @@ pass	TestDF27SweepRemoteStaging	0.03	1	20261206T072131Z-ff77cb70c6da
 pass	TestDF28PlanCacheRetention	9.64	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF28PlanCacheScopedKeeps	4.55	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF28PlanCacheUpgrade	26.45	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF28PlanCacheYieldsToPayload	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:109	set ZEROS3_DF26_FULL to an empty small filesystem
+skip	TestDF28PlanCacheYieldsToPayload	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:109	set ZEROS3_DF26_FULL to an empty small filesystem
 pass	TestDF28RSIndexExact	0.03	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF28Scale	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:110	set ZEROS3_DF28_SCALE
+skip	TestDF28Scale	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:110	set ZEROS3_DF28_SCALE
 pass	TestDF28SpaceGateTrimsPlanCache	0.02	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF28WarmVerifyExact	28.79	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF29BlockDecodePanel	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:111	DF29_DIR not set (DF29 block decode panel)
-skip	TestDF29CodecPanel	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:112	DF29_DIR not set (DF29 codec panel)
+skip	TestDF29BlockDecodePanel	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:111	DF29_DIR not set (DF29 block decode panel)
+skip	TestDF29CodecPanel	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:112	DF29_DIR not set (DF29 codec panel)
 pass	TestDF29EncoderBlocksIndependent	0.71	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF29FrameGains	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:113	DF29_FRAMES not set
+skip	TestDF29FrameGains	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:113	DF29_FRAMES not set
 pass	TestDF29LZRCFrameLifecycle	139.74	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF29LZRCFrameRejectsMalformed	0.54	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF29LZRCFrameRoundTrip	7.72	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF29ParallelBlockDecode	0.36	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF29ReplayPanel	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:114	DF29_REPLAY not set
+skip	TestDF29ReplayPanel	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:114	DF29_REPLAY not set
 pass	TestDF2CompactAuthorityEdges	0.34	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF2CompactBasis	0.03	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF2ComposedBasis	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:115	requires the pinned DF0 fixture directory
+skip	TestDF2ComposedBasis	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:115	requires the pinned DF0 fixture directory
 pass	TestDF2Corrections	0.00	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF2ExternalControls	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:116	requires the pinned DF0 fixture directory
+skip	TestDF2ExternalControls	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:116	requires the pinned DF0 fixture directory
 pass	TestDF2LargeLegalFrame	0.62	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF2NativeHistory	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:117	set ZEROS3_DF0_INPUT to the DF0 fixture directory
-skip	TestDF2ProgramPanel	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:118	requires pinned DF0 fixture roots
-skip	TestDF2RelativeAuthorityNegotiation	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:119	requires the pinned curl pair
+skip	TestDF2NativeHistory	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:117	set ZEROS3_DF0_INPUT to the DF0 fixture directory
+skip	TestDF2ProgramPanel	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:118	requires pinned DF0 fixture roots
+skip	TestDF2RelativeAuthorityNegotiation	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:119	requires the pinned curl pair
 pass	TestDF2RelativeDistanceCodes	0.00	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF2RelativeFrames	0.00	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF30ApproxProbe	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:120	DF30_PAIRS not set (lab probe)
+skip	TestDF30ApproxProbe	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:120	DF30_PAIRS not set (lab probe)
 pass	TestDF30CanonCache	30.02	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF30CanonPasses	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:121	DF30_CANON not set (lab)
+skip	TestDF30CanonPasses	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:121	DF30_CANON not set (lab)
 pass	TestDF30CanonRejectCache	2.83	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF30WindowPanel	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:122	DF30_PAIRS not set (lab panel)
+skip	TestDF30WindowPanel	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:122	DF30_PAIRS not set (lab panel)
 pass	TestDF30WindowedAblation	20.74	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF30WindowedLifecycle	24.54	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF30ZW3Malformed	5.94	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF30ZW3RoundTrip	2.46	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF31BenchServiceContinuity	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:123	set ZEROS3_DF31_BENCH=1 (DF31 lanes)
+skip	TestDF31BenchServiceContinuity	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:123	set ZEROS3_DF31_BENCH=1 (DF31 lanes)
 pass	TestDF31OffloadCuts	5.77	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF31OnlinePlacementLifecycle	2.53	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF31RemoteCompaction	2.48	1	20261206T072131Z-ff77cb70c6da		
@@ -651,7 +651,7 @@ pass	TestDF32OnlineSerial	0.00	1	20261206T072131Z-ff77cb70c6da
 pass	TestDF32ParallelApplyExact	25.08	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF32ParallelCancel	2.68	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF32ParallelGenerateExact	61.26	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF32Profile	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:250	set ZEROS3_DF32_PROFILE_STORE to a scratch store
+skip	TestDF32Profile	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:250	set ZEROS3_DF32_PROFILE_STORE to a scratch store
 pass	TestDF32ResidualCopyBound	0.00	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF32SoftLimitPolicy	0.00	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF33BigDictDamage	91.78	1	20261206T072131Z-ff77cb70c6da		
@@ -689,10 +689,10 @@ pass	TestDF38CollectFailsClosed	16.25	1	20261206T072131Z-ff77cb70c6da
 pass	TestDF38CollectLostUnprotectedStub	5.82	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF38CollectRemoteFaults	7.42	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF38CreateCrashTable	10.67	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF38Economics	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:124	set ZEROS3_DF38_ECON=1 (DF38 economics lane)
+skip	TestDF38Economics	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:124	set ZEROS3_DF38_ECON=1 (DF38 economics lane)
 pass	TestDF38LegacyAdoption	1.12	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF38ManagedBackupSurvivesCollect	10.20	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF38MetadataScale	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:125	set ZEROS3_DF38_SCALE=1 (DF38 metadata scale lane)
+skip	TestDF38MetadataScale	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:125	set ZEROS3_DF38_SCALE=1 (DF38 metadata scale lane)
 pass	TestDF38OnlineMaintenanceCollect	1.28	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF38OverlappingRootsRelease	2.02	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF38OwnerRestore	9.82	1	20261206T072131Z-ff77cb70c6da		
@@ -703,25 +703,25 @@ pass	TestDF38RolesAndCopies	7.55	1	20261206T072131Z-ff77cb70c6da
 pass	TestDF38TakeoverCrashes	3.33	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF38UnmanagedRefusesCollect	4.56	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF39BatchedIndexEqualsSerial	0.37	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF39IntegratedProfile	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:251	set ZEROS3_DF39_PROFILE=seed[,scale] for the integrated profile
+skip	TestDF39IntegratedProfile	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:251	set ZEROS3_DF39_PROFILE=seed[,scale] for the integrated profile
 pass	TestDF39OrphanBodyReusedDuringPass	3.41	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF39_G1HookKeepsChunksOfCDCAuthoritativeVersions	0.28	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF39_G1HookOracleSequence	11.70	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF39_NativeWireChooserBudget	0.00	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF39_PublishJoinsOverlappedFlushOnCrash	0.34	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF3AllocationThreshold	0.00	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF3CmarkLoosePlacement	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:126	requires known cmark fixtures
+skip	TestDF3CmarkLoosePlacement	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:126	requires known cmark fixtures
 pass	TestDF3CompiledOptimizer	0.58	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF3FixedBaselines	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:127	requires fixtures
-skip	TestDF3NativePanel	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:128	requires pinned fixtures
-skip	TestDF3PlacementOrder	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:129	requires known curl fixtures
-skip	TestDF3ReadMatchedControls	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:130	requires confirmation fixtures
-skip	TestDF3RetentionSequence	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:131	requires known curl fixtures
-skip	TestDF3Scale	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:132	research panel
-skip	TestDF3ServiceControls	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:133	requires frozen confirmation inputs
+skip	TestDF3FixedBaselines	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:127	requires fixtures
+skip	TestDF3NativePanel	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:128	requires pinned fixtures
+skip	TestDF3PlacementOrder	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:129	requires known curl fixtures
+skip	TestDF3ReadMatchedControls	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:130	requires confirmation fixtures
+skip	TestDF3RetentionSequence	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:131	requires known curl fixtures
+skip	TestDF3Scale	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:132	research panel
+skip	TestDF3ServiceControls	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:133	requires frozen confirmation inputs
 pass	TestDF40CompactFrames	6.85	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF40Compat	21.90	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF40IntegratedProfile	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:252	set DF40_PROFILE to an input for the integrated A/B profile
+skip	TestDF40IntegratedProfile	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:252	set DF40_PROFILE to an input for the integrated A/B profile
 pass	TestDF40ManagedBackupSealed	12.56	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF40PrefeatureBinaryManifests	0.11	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF40ReopenReadsLittle	8.50	1	20261206T072131Z-ff77cb70c6da		
@@ -755,76 +755,76 @@ pass	TestDF44PackCompressorPreparedContext	0.30	1	20261206T072131Z-ff77cb70c6da
 pass	TestDF44PreparedDeflateRoundtrip	10.88	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF44SingleDistanceCode	0.00	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF44TranslationAtNativePrices	0.16	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF4Confirmation	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:134	requires independently fetched DF4 confirmation releases
-skip	TestDF4DeferredFinalization	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:135	requires pinned DF3 libevent development releases
+skip	TestDF4Confirmation	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:134	requires independently fetched DF4 confirmation releases
+skip	TestDF4DeferredFinalization	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:135	requires pinned DF3 libevent development releases
 pass	TestDF4HindsightOracle	0.00	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF4OverlayChargePinnedReader	0.00	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF4RangeReuseTracksSignedRevision	0.28	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF4ShiftPanel	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:136	requires the pinned DF3 libevent development releases
-skip	TestDF4TransitionCosts	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:137	requires pinned DF3 libevent development releases
+skip	TestDF4ShiftPanel	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:136	requires the pinned DF3 libevent development releases
+skip	TestDF4TransitionCosts	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:137	requires pinned DF3 libevent development releases
 pass	TestDF4VerifiedTierLimits	0.00	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF5AuthenticConfirmation	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:138	requires the independently fetched DF5 archives
+skip	TestDF5AuthenticConfirmation	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:138	requires the independently fetched DF5 archives
 pass	TestDF5DiscoveryMatchesBruteClosure	0.43	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF5DiscoveryScale	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:139	set ZEROS3_DF5_SCALE=1 for native metadata scale
+skip	TestDF5DiscoveryScale	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:139	set ZEROS3_DF5_SCALE=1 for native metadata scale
 pass	TestDF5IncumbentCompiledRepair	1.63	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF5MetadataLastControl	1.43	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF5ScopedCompiledRepair	1.67	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF5ScopedMultiBaseSnapshot	0.63	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF5ScopedRepairProcessCuts	2.15	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF5ScopedStreamRefusesInvalidBody	0.59	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF6AnchoredWireCandidates	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:140	requires DF6 development package archives
-skip	TestDF6DevelopmentHistories	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:141	requires pinned DF6 package archives
-skip	TestDF6IndependentHistories	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:142	requires independent DF6 package archives
-skip	TestDF6ModeledUnitChunking	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:143	requires DF6 development package archives
-skip	TestDF6NativeParsePanel	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:144	requires DF6 development package archives
-skip	TestDF6NormalizedDecisionResiduals	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:145	requires DF6 development package archives
-skip	TestDF6ProjectedAuthority	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:146	requires DF6 development package archives
-skip	TestDF6ProjectedEntropyRefusal	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:147	requires a pinned DF6 development archive
-skip	TestDF6ProjectedOldReader	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:148	requires DF6 development files and the before-DF6 reader
-skip	TestDF6ProjectedOptimizerEligibility	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:149	requires DF6 development archive pins
-skip	TestDF6RepackPairFrontier	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:150	requires DF6 development package archives
-skip	TestDF6UnwrappedProjectionControl	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:151	requires DF6 development package archives
+skip	TestDF6AnchoredWireCandidates	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:140	requires DF6 development package archives
+skip	TestDF6DevelopmentHistories	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:141	requires pinned DF6 package archives
+skip	TestDF6IndependentHistories	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:142	requires independent DF6 package archives
+skip	TestDF6ModeledUnitChunking	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:143	requires DF6 development package archives
+skip	TestDF6NativeParsePanel	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:144	requires DF6 development package archives
+skip	TestDF6NormalizedDecisionResiduals	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:145	requires DF6 development package archives
+skip	TestDF6ProjectedAuthority	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:146	requires DF6 development package archives
+skip	TestDF6ProjectedEntropyRefusal	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:147	requires a pinned DF6 development archive
+skip	TestDF6ProjectedOldReader	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:148	requires DF6 development files and the before-DF6 reader
+skip	TestDF6ProjectedOptimizerEligibility	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:149	requires DF6 development archive pins
+skip	TestDF6RepackPairFrontier	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:150	requires DF6 development package archives
+skip	TestDF6UnwrappedProjectionControl	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:151	requires DF6 development package archives
 pass	TestDF6WindowProjectionBounds	0.03	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF7CompactNumericSlots	0.00	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF7CompactedNumericRetainsImportanceMatrix	3.59	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF7CompactedOldReader	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:152	requires DF7 development samples and the previous single-file reader
+skip	TestDF7CompactedOldReader	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:152	requires DF7 development samples and the previous single-file reader
 pass	TestDF7DetachedNumericPublication	0.29	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF7DevelopmentClosure	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:153	requires the pinned DF7 development samples
-skip	TestDF7DevelopmentControls	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:154	requires the pinned DF7 development sample set
-skip	TestDF7DevelopmentNumericLanes	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:155	requires the pinned DF7 development samples
+skip	TestDF7DevelopmentClosure	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:153	requires the pinned DF7 development samples
+skip	TestDF7DevelopmentControls	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:154	requires the pinned DF7 development sample set
+skip	TestDF7DevelopmentNumericLanes	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:155	requires the pinned DF7 development samples
 pass	TestDF7ExactCoarsePlanes	0.48	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF7IndependentHistories	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:156	requires frozen DF7 confirmation samples
+skip	TestDF7IndependentHistories	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:156	requires frozen DF7 confirmation samples
 pass	TestDF8CatalogRejectsMalformedRecords	0.00	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF8CrossBlockSensitivity	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:157	requires pinned DF8 inputs
-skip	TestDF8DetachedTapeDevelopment	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:158	requires pinned DF8 input
-skip	TestDF8DetachedTapeExactTransfer	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:159	requires pinned Lua archives
-skip	TestDF8DevelopmentCatalog	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:160	requires pinned curl and Lua archives
-skip	TestDF8DevelopmentCharacterization	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:161	requires pinned curl and Lua archives
-skip	TestDF8DevelopmentClosureCut	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:162	requires pinned curl and Lua archives
-skip	TestDF8DevelopmentDistanceConditioning	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:163	requires pinned curl and Lua archives
-skip	TestDF8DevelopmentNativeControls	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:164	requires pinned curl and Lua archives
+skip	TestDF8CrossBlockSensitivity	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:157	requires pinned DF8 inputs
+skip	TestDF8DetachedTapeDevelopment	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:158	requires pinned DF8 input
+skip	TestDF8DetachedTapeExactTransfer	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:159	requires pinned Lua archives
+skip	TestDF8DevelopmentCatalog	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:160	requires pinned curl and Lua archives
+skip	TestDF8DevelopmentCharacterization	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:161	requires pinned curl and Lua archives
+skip	TestDF8DevelopmentClosureCut	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:162	requires pinned curl and Lua archives
+skip	TestDF8DevelopmentDistanceConditioning	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:163	requires pinned curl and Lua archives
+skip	TestDF8DevelopmentNativeControls	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:164	requires pinned curl and Lua archives
 pass	TestDF8ExactTokenFactoring	0.00	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF8FixedClosureCut	0.01	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF8FrozenConfirmation	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:165	requires independently pinned DF8 confirmation inputs
-skip	TestDF8NativeDetachedCompilerEquivalence	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:166	requires pinned DF8 development fixtures
-skip	TestDF8NativeDetachedLimits	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:167	requires the pinned M4 boundary control
-skip	TestDF8NativeDetachedReserve	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:168	requires independently pinned DF8 reserve
-skip	TestDF8PriorBytePhrasesConfirmation	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:169	requires pinned DF8 input
-skip	TestDF8PriorBytePhrasesDevelopment	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:170	requires pinned DF8 input
-skip	TestDF8ReserveConfirmation	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:171	requires independently pinned DF8 confirmation inputs
-skip	TestDF9BoundedPublication	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:172	requires pinned tzdata releases
+skip	TestDF8FrozenConfirmation	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:165	requires independently pinned DF8 confirmation inputs
+skip	TestDF8NativeDetachedCompilerEquivalence	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:166	requires pinned DF8 development fixtures
+skip	TestDF8NativeDetachedLimits	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:167	requires the pinned M4 boundary control
+skip	TestDF8NativeDetachedReserve	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:168	requires independently pinned DF8 reserve
+skip	TestDF8PriorBytePhrasesConfirmation	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:169	requires pinned DF8 input
+skip	TestDF8PriorBytePhrasesDevelopment	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:170	requires pinned DF8 input
+skip	TestDF8ReserveConfirmation	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:171	requires independently pinned DF8 confirmation inputs
+skip	TestDF9BoundedPublication	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:172	requires pinned tzdata releases
 pass	TestDF9CatalogPageDiagnostics	0.00	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDF9ClosureExhaustive	0.02	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDF9IsolatedReadHeap	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:173	requires pinned GNU libiconv history
-skip	TestDF9PageAwareConfirmation	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:174	requires pinned DF9 confirmation inputs
-skip	TestDF9PageAwareDevelopment	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:175	requires pinned DF9 development inputs
-skip	TestDF9PerTargetParseFallback	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:176	requires pinned tzdata and M4 bounds fixture
-skip	TestDF9SelectedClosureTransfer	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:177	requires pinned tzdata releases
+skip	TestDF9IsolatedReadHeap	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:173	requires pinned GNU libiconv history
+skip	TestDF9PageAwareConfirmation	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:174	requires pinned DF9 confirmation inputs
+skip	TestDF9PageAwareDevelopment	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:175	requires pinned DF9 development inputs
+skip	TestDF9PerTargetParseFallback	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:176	requires pinned tzdata and M4 bounds fixture
+skip	TestDF9SelectedClosureTransfer	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:177	requires pinned tzdata releases
 pass	TestDF9SharedPageRebate	0.00	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDFSatChannelAdmissionCancellation	0.01	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDFSatFlightCancellationAndCapacity	0.01	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDFSatReplayContextBeforeFetch	0.00	1	20261206T072131Z-ff77cb70c6da		
-skip	TestDFSatSigned	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:178	set ZEROS3_SAT_FAMILY for a saturation experiment
+skip	TestDFSatSigned	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:178	set ZEROS3_SAT_FAMILY for a saturation experiment
 pass	TestDFSatSignedScopeAndCorruption	0.32	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDedup_EditedObjectReuseBeatsFixedSizeChunking	0.69	1	20261206T072131Z-ff77cb70c6da		
 pass	TestDedup_IdenticalObjectReuseAcrossBuckets	0.51	1	20261206T072131Z-ff77cb70c6da		
@@ -942,8 +942,8 @@ pass	TestFB01RInterruptedGroupMatrix	1.67	1	20261206T072131Z-ff77cb70c6da
 pass	TestFB01RKill	5.89	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB01RKillHelper	0.00	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB01RKillWithoutWatermark	0.05	1	20261206T072131Z-ff77cb70c6da		
-skip	TestFB01RMeasure	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:179	set FB01R_MEASURE=1 to measure
-skip	TestFB01RMeasureHelper	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:180	helper process
+skip	TestFB01RMeasure	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:179	set FB01R_MEASURE=1 to measure
+skip	TestFB01RMeasureHelper	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:180	helper process
 pass	TestFB01RTailDiscardInterrupted	0.11	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB01RWatermarkEncoding	0.00	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB01RWatermarkLifecycle	0.12	1	20261206T072131Z-ff77cb70c6da		
@@ -957,7 +957,7 @@ pass	TestFB01SalvageNeedsOfflineStore	0.09	1	20261206T072131Z-ff77cb70c6da
 pass	TestFB01SharedOpenDuringWrites	3.19	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB01WriterRollback	0.57	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB01X14Engine	22.83	1	20261206T072131Z-ff77cb70c6da		
-skip	TestFB02SnapshotProfile	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:181	set FB02_PROFILE='mode=fresh|session n=N case=ok|deleted|corrupt|describe|heap'
+skip	TestFB02SnapshotProfile	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:181	set FB02_PROFILE='mode=fresh|session n=N case=ok|deleted|corrupt|describe|heap'
 pass	TestFB02_AuthorityImportRetryWritesNoManifest	0.82	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB02_BulkRequiresSignedPayload	0.03	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB02_CRC64NVMEMatchesBitwiseReference	0.03	1	20261206T072131Z-ff77cb70c6da		
@@ -989,12 +989,12 @@ pass	TestFB02_SnapshotSessionOldServer	0.33	1	20261206T072131Z-ff77cb70c6da
 pass	TestFB02_SnapshotSessionRestoreDecodesOnce	1.26	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB02_TrailerAWSDocumentationVector	0.10	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB02_TrailerModes	2.29	1	20261206T072131Z-ff77cb70c6da		
-skip	TestFB03Scale_Get	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:182	set FB03_GET
-skip	TestFB03Scale_Growth	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:183	set FB03_GROWTH
-skip	TestFB03Scale_Lookup	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:184	set FB03_LOOKUP to a comma-separated list of record counts
-skip	TestFB03Scale_MergeCost	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:185	set FB03_MERGE
-skip	TestFB03Scale_Open	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:186	set FB03_OPEN_DIR and FB03_N
-skip	TestFB03Scale_Retire	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:187	set FB03_RETIRE
+skip	TestFB03Scale_Get	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:182	set FB03_GET
+skip	TestFB03Scale_Growth	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:183	set FB03_GROWTH
+skip	TestFB03Scale_Lookup	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:184	set FB03_LOOKUP to a comma-separated list of record counts
+skip	TestFB03Scale_MergeCost	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:185	set FB03_MERGE
+skip	TestFB03Scale_Open	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:186	set FB03_OPEN_DIR and FB03_N
+skip	TestFB03Scale_Retire	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:187	set FB03_RETIRE
 pass	TestFB03_CasStatCost	1.73	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB03_ConcurrentSinksLinearizable	3.62	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB03_IdleRecheckHorizon	1.53	1	20261206T072131Z-ff77cb70c6da		
@@ -1019,7 +1019,7 @@ pass	TestFB03_PackFDCacheUnit	0.00	1	20261206T072131Z-ff77cb70c6da
 pass	TestFB03_PresenceWaitsForPublication	0.37	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB03_RetiredPackIsAbsent	0.84	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB03_SegmentDedupAgainstLooseChunks	2.74	1	20261206T072131Z-ff77cb70c6da		
-skip	TestFB04Bench_ReadTailUnderMutations	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:188	set ZEROS3_FB04_BENCH=1
+skip	TestFB04Bench_ReadTailUnderMutations	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:188	set ZEROS3_FB04_BENCH=1
 pass	TestFB04ConcurrentRootLinearizability	0.39	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB04DeleteGroupPublication	0.86	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB04DeleteGroupSyncError	0.03	1	20261206T072131Z-ff77cb70c6da		
@@ -1028,17 +1028,17 @@ pass	TestFB04X_FaultMatrix	4.53	1	20261206T072131Z-ff77cb70c6da
 pass	TestFB04X_LinearizableMixedHistories	0.62	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB04X_NoJournalFsyncUnderStoreMu	0.47	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB04_DeleteObjectsSyncCount	1.01	1	20261206T072131Z-ff77cb70c6da		
-skip	TestFB05MixedCorpusDebt	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:189	set ZEROS3_FB05_MIXED_CORPUS to the C14 corpus directory
+skip	TestFB05MixedCorpusDebt	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:189	set ZEROS3_FB05_MIXED_CORPUS to the C14 corpus directory
 pass	TestFB05MultipartExpiryScopeAndRetry	0.06	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB05RawCompressionAdmission	0.27	1	20261206T072131Z-ff77cb70c6da		
-skip	TestFB05ReplayX9	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:190	set ZEROS3_FB05_X9_CORPUS to the verified X9 versioned series
+skip	TestFB05ReplayX9	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:190	set ZEROS3_FB05_X9_CORPUS to the verified X9 versioned series
 pass	TestFB05RewriteBudgetRetiresDeadSeparately	0.15	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB05StageCheckpointCancelsLargePack	0.03	1	20261206T072131Z-ff77cb70c6da		
-skip	TestFB06DedupIngest	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:191	set ZEROS3_FB06_INGEST=1 for paired native ingest timings
+skip	TestFB06DedupIngest	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:191	set ZEROS3_FB06_INGEST=1 for paired native ingest timings
 pass	TestFB06GenerationCannotResurrectRetiredPacks	0.78	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB06GenerationPublishCut	0.45	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB06GenerationRoundTripAndFallback	0.29	1	20261206T072131Z-ff77cb70c6da		
-skip	TestFB06ScaleOpen	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:192	set ZEROS3_FB06_SCALE to the generated record count
+skip	TestFB06ScaleOpen	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:192	set ZEROS3_FB06_SCALE to the generated record count
 pass	TestFB06TagLevelCollisionAndReadFailure	1.84	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB07PhysicalRepairPublicationCut	0.05	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB07PhysicalRepairRecode	0.05	1	20261206T072131Z-ff77cb70c6da		
@@ -1058,15 +1058,15 @@ pass	TestFB09LegacyCopyRefusesHistory	0.03	1	20261206T072131Z-ff77cb70c6da
 pass	TestFB09MetadataBranchGolden	0.00	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB09MetadataLeafGolden	0.00	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB09MetadataPageCanonicalOrderAndLimit	0.04	1	20261206T072131Z-ff77cb70c6da		
-skip	TestFB09MetadataPageScale	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:193	set ZEROS3_TEST_METADATA_SCALE=1 for generated metadata scaling
+skip	TestFB09MetadataPageScale	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:193	set ZEROS3_TEST_METADATA_SCALE=1 for generated metadata scaling
 pass	TestFB09MetadataPagesMatchCheckpoint	0.13	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB09MixedManifestsAndBundle	0.55	1	20261206T072131Z-ff77cb70c6da		
-skip	TestFB10JournalBinCutWorker	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:194	standalone process-cut worker
+skip	TestFB10JournalBinCutWorker	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:194	standalone process-cut worker
 pass	TestFB10JournalBinGolden	0.00	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB10JournalBinProcessCuts	0.32	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB10JournalBinUpgradeReplay	0.09	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB10JournalCursorAndBenignX14	0.47	1	20261206T072131Z-ff77cb70c6da		
-skip	TestFB10JournalSignedMixed	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:195	set FB10_SIGNED_ARCHIVE to the pinned C19 urllib3 archive
+skip	TestFB10JournalSignedMixed	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:195	set FB10_SIGNED_ARCHIVE to the pinned C19 urllib3 archive
 pass	TestFB10MultipartCopyProvenance	1.62	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB10MultipartFrontierExact	1.31	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB10MultipartReplacedPredecessorUsesReader	0.93	1	20261206T072131Z-ff77cb70c6da		
@@ -1074,7 +1074,7 @@ pass	TestFB10MultipartVerifiedManifestGolden	0.00	1	20261206T072131Z-ff77cb70c6d
 pass	TestFB10PartPageGoldens	0.00	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB10PartPageMultipleLeaves	0.01	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB10PartPageReplayAndReconciliation	2.10	1	20261206T072131Z-ff77cb70c6da		
-skip	TestFB10PartPagesScale	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:196	set ZEROS3_TEST_PARTS_SCALE=1 for the 10,000-part comparison
+skip	TestFB10PartPagesScale	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:196	set ZEROS3_TEST_PARTS_SCALE=1 for the 10,000-part comparison
 pass	TestFB10PublishExactlyOnce	0.13	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB11BundlePreservesBinaryProvenanceMarker	0.05	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB11DeltaChangesOnly	4.26	1	20261206T072131Z-ff77cb70c6da		
@@ -1083,32 +1083,32 @@ pass	TestFB11SnapshotDeltaGolden	0.00	1	20261206T072131Z-ff77cb70c6da
 pass	TestFB11SnapshotPageIndexGolden	0.00	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB11SnapshotPageSweepRandomized	0.58	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB11SnapshotPagesAndPortableCompatibility	1.69	1	20261206T072131Z-ff77cb70c6da		
-skip	TestFB11SnapshotPagesPhysicalScale	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:197	set ZEROS3_TEST_SNAPSHOT_PAGES_SCALE=1 for generated one-million-entry metadata
-skip	TestFB12ExportRecordCorpora	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:198	set ZEROS3_FB12_INPUTS and ZEROS3_FB12_RECORDS to export native record corpora
-skip	TestFB12NativeDeltaMatcherMatrix	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:199	set FB12 delta inputs and program output for the native comparison
+skip	TestFB11SnapshotPagesPhysicalScale	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:197	set ZEROS3_TEST_SNAPSHOT_PAGES_SCALE=1 for generated one-million-entry metadata
+skip	TestFB12ExportRecordCorpora	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:198	set ZEROS3_FB12_INPUTS and ZEROS3_FB12_RECORDS to export native record corpora
+skip	TestFB12NativeDeltaMatcherMatrix	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:199	set FB12 delta inputs and program output for the native comparison
 pass	TestFB12SharedWindowConfiguration	0.00	1	20261206T072131Z-ff77cb70c6da		
-skip	TestFB12StructuralAllocation	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:200	set ZEROS3_FB12_STRUCTURED to the C14 final corpus
+skip	TestFB12StructuralAllocation	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:200	set ZEROS3_FB12_STRUCTURED to the C14 final corpus
 pass	TestFB12WindowedDryAllocationMatchesPublication	0.02	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB13FrozenCDCControl	0.02	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB13LocalizedRebaseRecovery	3.81	1	20261206T072131Z-ff77cb70c6da		
-skip	TestFB13NativeChunkEconomics	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:201	set ZEROS3_FB13_SERIES to the fixture manifest
-skip	TestFB13X9RetentionReplay	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:202	set ZEROS3_FB13_X9 to the eight archived tree revisions
-skip	TestFB14ChunkDeltaDepth	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:203	set ZEROS3_FB14_SERIES to the fixture manifest
-skip	TestFB14ChunkDeltaPanel	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:204	set ZEROS3_FB14_SERIES to the fixture manifest
-skip	TestFB14NativeOptimizedBaselines	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:205	set ZEROS3_FB14_SERIES to the fixture manifest
+skip	TestFB13NativeChunkEconomics	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:201	set ZEROS3_FB13_SERIES to the fixture manifest
+skip	TestFB13X9RetentionReplay	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:202	set ZEROS3_FB13_X9 to the eight archived tree revisions
+skip	TestFB14ChunkDeltaDepth	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:203	set ZEROS3_FB14_SERIES to the fixture manifest
+skip	TestFB14ChunkDeltaPanel	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:204	set ZEROS3_FB14_SERIES to the fixture manifest
+skip	TestFB14NativeOptimizedBaselines	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:205	set ZEROS3_FB14_SERIES to the fixture manifest
 pass	TestFB14PatchBounds	0.03	1	20261206T072131Z-ff77cb70c6da		
-skip	TestFB14WindowedMigrationControl	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:206	set ZEROS3_FB14_SERIES to the fixture manifest
+skip	TestFB14WindowedMigrationControl	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:206	set ZEROS3_FB14_SERIES to the fixture manifest
 pass	TestFB15CheckedJournalSuffix	0.14	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB15ExactCandidateModel	0.08	1	20261206T072131Z-ff77cb70c6da		
-skip	TestFB15GeneratedMarkScale	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:207	set ZEROS3_FB15_SCALE to between 1M and 25M roots
-skip	TestFB15NativeJournalTrace	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:208	set ZEROS3_FB15_X9 to the X9 tree-series directory
-skip	TestFB15ReconstructedX10Trace	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:209	set ZEROS3_FB15_X10 to the F6 corpus and ZEROS3_FB15_TOOLS to regenerated toolchain archives
-skip	TestFB16ActualOlderPeer	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:210	set ZEROS3_TEST_PRE_FB16 to the verified pre-projection binary
+skip	TestFB15GeneratedMarkScale	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:207	set ZEROS3_FB15_SCALE to between 1M and 25M roots
+skip	TestFB15NativeJournalTrace	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:208	set ZEROS3_FB15_X9 to the X9 tree-series directory
+skip	TestFB15ReconstructedX10Trace	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:209	set ZEROS3_FB15_X10 to the F6 corpus and ZEROS3_FB15_TOOLS to regenerated toolchain archives
+skip	TestFB16ActualOlderPeer	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:210	set ZEROS3_TEST_PRE_FB16 to the verified pre-projection binary
 pass	TestFB16IntegratedSignedProjectionScoreboard	88.18	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB16ProjectionRandomized	0.53	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB16ProjectionShortHintCollision	0.00	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFB16ProjectionTransportTamperAndOldPeer	0.06	1	20261206T072131Z-ff77cb70c6da		
-skip	TestFB16ProjectionWireScale	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:211	set ZEROS3_FB16_SCALE=1000000
+skip	TestFB16ProjectionWireScale	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:211	set ZEROS3_FB16_SCALE=1000000
 pass	TestFB16SignedProjectionReplication	0.19	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFBJ2GroupedCheckpointAheadRefuses	0.02	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFBJ2GroupedDamageRefuses	0.04	1	20261206T072131Z-ff77cb70c6da		
@@ -1117,9 +1117,9 @@ pass	TestFBJ2GroupedGolden	0.00	1	20261206T072131Z-ff77cb70c6da
 pass	TestFBJ2GroupedReplay	0.14	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFBJ2GroupedSyncFailure	0.03	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFBJ2IncompleteWatermarkEvidence	0.16	1	20261206T072131Z-ff77cb70c6da		
-skip	TestFBJ2JournalMicro	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:212	opt-in paired microbenchmark
+skip	TestFBJ2JournalMicro	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:212	opt-in paired microbenchmark
 pass	TestFBJ2PrototypeRecovery	0.03	1	20261206T072131Z-ff77cb70c6da		
-skip	TestFBJ2SignedEngine	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:213	set FBJ2_ARCHIVE to a pinned C19 gzip input
+skip	TestFBJ2SignedEngine	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:213	set FBJ2_ARCHIVE to a pinned C19 gzip input
 pass	TestFetchRepairChunk_AuthFailureRejected	0.03	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFetchRepairChunk_MalformedDigestRejected	0.02	1	20261206T072131Z-ff77cb70c6da		
 pass	TestFetchRepairChunk_OversizedResponseRejected	0.00	1	20261206T072131Z-ff77cb70c6da		
@@ -1170,38 +1170,38 @@ pass	TestGC_ExclusivityRefusesWhileStoreInUse	0.01	1	20261206T072131Z-ff77cb70c6
 pass	TestGC_InterruptedSweep_K6	0.13	1	20261206T072131Z-ff77cb70c6da		
 pass	TestGC_MissingLiveChunkKeepsLiveData_K7	0.05	1	20261206T072131Z-ff77cb70c6da		
 pass	TestGC_MultipartSurvivesGC_ThenCompletes	1.64	1	20261206T072131Z-ff77cb70c6da		
-skip	TestGF0NativeBaseline	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:214	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
-skip	TestGF1NativeCatalog	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:215	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
-skip	TestGF1PhysicalCompiledSelection	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:216	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
+skip	TestGF0NativeBaseline	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:214	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
+skip	TestGF1NativeCatalog	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:215	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
+skip	TestGF1PhysicalCompiledSelection	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:216	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
 pass	TestGF1SharedClosureOracle	0.00	1	20261206T072131Z-ff77cb70c6da		
-skip	TestGF2BudgetedOverlay	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:217	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
+skip	TestGF2BudgetedOverlay	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:217	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
 pass	TestGF2FastWitness	0.31	1	20261206T072131Z-ff77cb70c6da		
 pass	TestGF2NativeAuthority	1.34	1	20261206T072131Z-ff77cb70c6da		
-skip	TestGF2NativeAuthorityPanel	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:218	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
+skip	TestGF2NativeAuthorityPanel	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:218	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
 pass	TestGF2NativeCrashBoundaries	1.65	1	20261206T072131Z-ff77cb70c6da		
-skip	TestGF2NativePatchPanel	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:219	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
+skip	TestGF2NativePatchPanel	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:219	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
 pass	TestGF2ShiftedProgram	0.05	1	20261206T072131Z-ff77cb70c6da		
-skip	TestGF2WitnessPanel	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:220	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
+skip	TestGF2WitnessPanel	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:220	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
 pass	TestGF3NativeDiscoveryOracle	13.29	1	20261206T072131Z-ff77cb70c6da		
-skip	TestGF3NativePhrasePanel	4.13	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:221	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
-skip	TestGF3SmallBankSweep	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:222	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
-skip	TestGF4NativePolicyReplay	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:223	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
+skip	TestGF3NativePhrasePanel	1.78	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:221	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
+skip	TestGF3SmallBankSweep	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:222	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
+skip	TestGF4NativePolicyReplay	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:223	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
 pass	TestGF4OfflineOptimality	0.00	1	20261206T072131Z-ff77cb70c6da		
 pass	TestGF4WorkloadReplay	0.02	1	20261206T072131Z-ff77cb70c6da		
-skip	TestGF5CheckpointIncumbent	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:224	set ZEROS3_GF5_FIXTURES to pinned public checkpoints
-skip	TestGF5CheckpointPanel	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:225	set ZEROS3_GF5_FIXTURES to pinned public checkpoints
+skip	TestGF5CheckpointIncumbent	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:224	set ZEROS3_GF5_FIXTURES to pinned public checkpoints
+skip	TestGF5CheckpointPanel	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:225	set ZEROS3_GF5_FIXTURES to pinned public checkpoints
 pass	TestGF5LayoutAndDTypeControls	0.05	1	20261206T072131Z-ff77cb70c6da		
 pass	TestGF5TensorResiduals	0.00	1	20261206T072131Z-ff77cb70c6da		
 pass	TestGF6ShapedSignedNegotiation	12.46	1	20261206T072131Z-ff77cb70c6da		
 pass	TestGF6SignedNegotiation	4.78	1	20261206T072131Z-ff77cb70c6da		
-skip	TestGF7NativeTranslationPanel	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:226	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
+skip	TestGF7NativeTranslationPanel	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:226	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
 pass	TestGF7PublicationCuts	0.96	1	20261206T072131Z-ff77cb70c6da		
-skip	TestGF7SignedAuthorityPanel	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:227	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
+skip	TestGF7SignedAuthorityPanel	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:227	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
 pass	TestGF7TranslatedAuthority	0.27	1	20261206T072131Z-ff77cb70c6da		
 pass	TestGF7TranslatedControl	0.24	1	20261206T072131Z-ff77cb70c6da		
 pass	TestGF8BitPatchBoundaries	0.00	1	20261206T072131Z-ff77cb70c6da		
 pass	TestGF8CompiledSnapshotRepair	1.48	1	20261206T072131Z-ff77cb70c6da		
-skip	TestGF8SignedMixed	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:228	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
+skip	TestGF8SignedMixed	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:228	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
 pass	TestGetBucketLocation	0.06	1	20261206T072131Z-ff77cb70c6da		
 pass	TestGetObject_MetadataAndContentTypeRoundTrip	0.03	1	20261206T072131Z-ff77cb70c6da		
 pass	TestHardBrotliConcurrentEncodersAreIndependent	1.10	1	20261206T072131Z-ff77cb70c6da		
@@ -1303,8 +1303,8 @@ pass	TestListSourceObjects_MultipleDeterministicOrder	0.02	1	20261206T072131Z-ff
 pass	TestListSourceObjects_OneObject	0.02	1	20261206T072131Z-ff77cb70c6da		
 pass	TestListSourceObjects_PrefixFiltering	0.06	1	20261206T072131Z-ff77cb70c6da		
 pass	TestListSourceObjects_WeirdKeys	0.06	1	20261206T072131Z-ff77cb70c6da		
-skip	TestLocalityBench_CompactOverhead	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:229	set ZEROS3_LOCALITY_BENCH=1
-skip	TestLocalityBench_RunWindows	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:230	set ZEROS3_LOCALITY_BENCH=1
+skip	TestLocalityBench_CompactOverhead	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:229	set ZEROS3_LOCALITY_BENCH=1
+skip	TestLocalityBench_RunWindows	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:230	set ZEROS3_LOCALITY_BENCH=1
 pass	TestLocalityScale_Planner	3.92	1	20261206T072131Z-ff77cb70c6da		
 pass	TestLocality_CompactLayoutsEndToEnd	0.71	1	20261206T072131Z-ff77cb70c6da		
 pass	TestLocality_DeterministicAcrossBuildOrder	0.91	1	20261206T072131Z-ff77cb70c6da		
@@ -1315,7 +1315,7 @@ pass	TestLocality_RepackCombinesPacksInPackOrderAndDedups	0.08	1	20261206T072131
 pass	TestLocality_RepackKeepsSurvivorsInSourceOrder	0.13	1	20261206T072131Z-ff77cb70c6da		
 pass	TestLocality_RootObservationOrder	0.11	1	20261206T072131Z-ff77cb70c6da		
 pass	TestLocality_SingleChunkEmptyAndSharedObjects	0.06	1	20261206T072131Z-ff77cb70c6da		
-skip	TestLocatorScale	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:231	set ZEROS3_LOCATOR_SCALE to a comma-separated list of record counts
+skip	TestLocatorScale	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:231	set ZEROS3_LOCATOR_SCALE to a comma-separated list of record counts
 pass	TestLocator_DifferentialAgainstReferenceMap	0.11	1	20261206T072131Z-ff77cb70c6da		
 pass	TestLocator_PackedOnlyChunksDeduplicateAfterRestart	0.45	1	20261206T072131Z-ff77cb70c6da		
 pass	TestLocator_PublishedLevelsStayBounded	0.03	1	20261206T072131Z-ff77cb70c6da		
@@ -1375,7 +1375,7 @@ pass	TestNamespaceCheckpointMatchesHistoryMultipartAndTail	0.07	1	20261206T07213
 pass	TestNamespaceCheckpointPublicationCuts	0.21	1	20261206T072131Z-ff77cb70c6da		
 pass	TestNamespaceCheckpointRejectsInvalidFramesAndPrefix	0.39	1	20261206T072131Z-ff77cb70c6da		
 pass	TestNamespaceCheckpointRejectsInvalidInterior	2.73	1	20261206T072131Z-ff77cb70c6da		
-skip	TestNamespaceCheckpointScaleState	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:232	set ZEROS3_P3_STORE and ZEROS3_P9_OBJECT_MANIFEST for an offline scale fixture
+skip	TestNamespaceCheckpointScaleState	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:232	set ZEROS3_P3_STORE and ZEROS3_P9_OBJECT_MANIFEST for an offline scale fixture
 pass	TestNamespaceCloseDuringConsolidation	0.13	1	20261206T072131Z-ff77cb70c6da		
 pass	TestNamespaceConcurrentConsolidation	0.57	1	20261206T072131Z-ff77cb70c6da		
 pass	TestNamespaceConsolidationFailureKeepsState	0.05	1	20261206T072131Z-ff77cb70c6da		
@@ -1396,7 +1396,7 @@ pass	TestNamespaceGenerationDamage	1.39	1	20261206T072131Z-ff77cb70c6da
 pass	TestNamespaceGenerationHashChain	0.34	1	20261206T072131Z-ff77cb70c6da		
 pass	TestNamespaceGenerationOpensLazily	4.03	1	20261206T072131Z-ff77cb70c6da		
 pass	TestNamespaceOnlinePublicationCuts	1.18	1	20261206T072131Z-ff77cb70c6da		
-skip	TestNamespaceOpenLiveHeap	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:233	set ZEROS3_P3_STORE and ZEROS3_P9_HEAP_PROFILE to profile an offline fixture
+skip	TestNamespaceOpenLiveHeap	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:233	set ZEROS3_P3_STORE and ZEROS3_P9_HEAP_PROFILE to profile an offline fixture
 pass	TestNamespaceReplaySpills	0.27	1	20261206T072131Z-ff77cb70c6da		
 pass	TestNewHardenedHTTPServer_FieldsExact	0.00	1	20261206T072131Z-ff77cb70c6da		
 pass	TestNoInsecureSkipVerifyInSource	0.01	1	20261206T072131Z-ff77cb70c6da		
@@ -1451,7 +1451,7 @@ pass	TestP1B_MediumPack_SameManifestAsLoose	1.57	1	20261206T072131Z-ff77cb70c6da
 pass	TestP1B_MediumPack_ValveFallsBackToLoose	0.37	1	20261206T072131Z-ff77cb70c6da		
 pass	TestP1B_ObserverWaitsForDuplicateWriter	0.13	1	20261206T072131Z-ff77cb70c6da		
 pass	TestP1B_PackLocatorPublishDoesNotCopyAllPacks	4.42	1	20261206T072131Z-ff77cb70c6da		
-skip	TestP1B_PopulatedStoreThroughput	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:234	set ZEROS3_P1B_BENCH=1
+skip	TestP1B_PopulatedStoreThroughput	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:234	set ZEROS3_P1B_BENCH=1
 pass	TestP1B_PubRegistry_ClaimWaitRelease	0.00	1	20261206T072131Z-ff77cb70c6da		
 pass	TestP1B_RealKill_AckedObjectsSurviveConcurrentKill	32.47	1	20261206T072131Z-ff77cb70c6da		
 pass	TestP1B_ShardDirsCreatedOnceUnderConcurrency	0.86	1	20261206T072131Z-ff77cb70c6da		
@@ -1475,12 +1475,12 @@ pass	TestP1C_OldStoreAndPolicyChangesCoexist	0.17	1	20261206T072131Z-ff77cb70c6d
 pass	TestP1C_ReadersNeverSeeMissingOffsetsAcrossSeal	21.43	1	20261206T072131Z-ff77cb70c6da		
 pass	TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords	1.74	1	20261206T072131Z-ff77cb70c6da		
 pass	TestP1C_RecoveryDropsUnusedAndBadSegments	0.13	1	20261206T072131Z-ff77cb70c6da		
-skip	TestP1C_RecoveryLatency	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:235	set ZEROS3_P1C_BENCH=1
+skip	TestP1C_RecoveryLatency	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:235	set ZEROS3_P1C_BENCH=1
 pass	TestP1C_RolloverSealsIntoVerifiablePacks	3.13	1	20261206T072131Z-ff77cb70c6da		
 pass	TestP1C_SharedOpenerNeverDisturbsALiveWriter	0.21	1	20261206T072131Z-ff77cb70c6da		
 pass	TestP1C_SharedReaderSurvivesSealByOwner	0.34	1	20261206T072131Z-ff77cb70c6da		
 pass	TestP1C_SmallPutUsesSegmentAndSurvivesRestart	0.04	1	20261206T072131Z-ff77cb70c6da		
-skip	TestP1C_StoreLayerPutThroughput	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:236	set ZEROS3_P1C_BENCH=1
+skip	TestP1C_StoreLayerPutThroughput	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:236	set ZEROS3_P1C_BENCH=1
 pass	TestP1C_TierMoveAllSealsAndSkipsOpenSegments	0.32	1	20261206T072131Z-ff77cb70c6da		
 pass	TestP1C_TierMoveCarriesInlineManifests	1.77	1	20261206T072131Z-ff77cb70c6da		
 pass	TestP2_CacheClockKeepsReferencedEntries	0.00	1	20261206T072131Z-ff77cb70c6da		
@@ -1508,15 +1508,15 @@ pass	TestP2_PipeliningIsAdaptiveToActiveStreams	0.21	1	20261206T072131Z-ff77cb70
 pass	TestP2_RangeReadsMatchReferenceOnEveryLayout	419.64	1	20261206T072131Z-ff77cb70c6da		
 pass	TestP2_ReadsDuringWritesSealsAndOverwrites	16.05	1	20261206T072131Z-ff77cb70c6da		
 pass	TestP2_ServedManifestRejectsInvalid	0.00	1	20261206T072131Z-ff77cb70c6da		
-skip	TestP3_ChurnFixture	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:237	fixture tool
+skip	TestP3_ChurnFixture	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:237	fixture tool
 pass	TestP3_DeepVerifyFindsCorruptionBetweenPasses	0.61	1	20261206T072131Z-ff77cb70c6da		
 pass	TestP3_DeepVerifyFindsCorruptionInjectedMidScan	3.15	1	20261206T072131Z-ff77cb70c6da		
 pass	TestP3_FastJournalDecodeMatchesJSON	0.19	1	20261206T072131Z-ff77cb70c6da		
 pass	TestP3_GCFailsClosedOnCorruptManifest	6.16	1	20261206T072131Z-ff77cb70c6da		
-skip	TestP3_HistoryFixture	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:238	fixture tool
+skip	TestP3_HistoryFixture	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:238	fixture tool
 pass	TestP3_JournalApplyErrorYieldsToJournalError	0.01	1	20261206T072131Z-ff77cb70c6da		
 pass	TestP3_JournalReplayMatchesReference	32.89	1	20261206T072131Z-ff77cb70c6da		
-skip	TestP3_MaintHelper	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:239	child process of TestP3_RealKillDuringMaintenance
+skip	TestP3_MaintHelper	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:239	child process of TestP3_RealKillDuringMaintenance
 pass	TestP3_ManifestJudgementMatchesReference	0.37	1	20261206T072131Z-ff77cb70c6da		
 pass	TestP3_ReachabilityMatchesReference_Damage	8.89	1	20261206T072131Z-ff77cb70c6da		
 pass	TestP3_ReachabilityMatchesReference_Healthy	3.34	1	20261206T072131Z-ff77cb70c6da		
@@ -1537,17 +1537,17 @@ pass	TestP4DeferredShutdownAbandonsWorkWithoutLeaks	1.29	1	20261206T072131Z-ff77
 pass	TestP4DeferredSkipsManifestsThatLeftTheNamespace	0.22	1	20261206T072131Z-ff77cb70c6da		
 pass	TestP4DeferredYieldsToForegroundThenRuns	1.17	1	20261206T072131Z-ff77cb70c6da		
 pass	TestP4FSEInverseEqualsBinarySearch	0.04	1	20261206T072131Z-ff77cb70c6da		
-skip	TestP4Interference	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:240	ZEROS3_P4_INTERFERE not set
+skip	TestP4Interference	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:240	ZEROS3_P4_INTERFERE not set
 pass	TestP4PrefixIndexMatchesReference	0.02	1	20261206T072131Z-ff77cb70c6da		
-skip	TestP4Probe	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:241	ZEROS3_P4_FILES not set
+skip	TestP4Probe	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:241	ZEROS3_P4_FILES not set
 pass	TestP4ReadCacheServesExactBytesAndStillVerifiesData	1.87	1	20261206T072131Z-ff77cb70c6da		
 pass	TestP4SmallObjectComponentsShareTheSegmentAndSurviveMaintenance	0.61	1	20261206T072131Z-ff77cb70c6da		
 pass	TestP4_PreP4BinaryUnderstandsDeferredStore	3.25	1	20261206T072131Z-ff77cb70c6da		
 pass	TestP4_RealKill_DeferredBuildsNeverHurtAcknowledgedData	61.02	1	20261206T072131Z-ff77cb70c6da		
 pass	TestP8IndexCacheConcurrentEviction	0.07	1	20261206T072131Z-ff77cb70c6da		
-skip	TestP8Matcher	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:242	research harness: set ZEROS3_B2_CORPUS
-skip	TestP8Migration	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:243	research harness: set ZEROS3_B2_CORPUS
-skip	TestP8Rep	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:244	research harness: set ZEROS3_P8_FILES
+skip	TestP8Matcher	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:242	research harness: set ZEROS3_B2_CORPUS
+skip	TestP8Migration	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:243	research harness: set ZEROS3_B2_CORPUS
+skip	TestP8Rep	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:244	research harness: set ZEROS3_P8_FILES
 pass	TestP8SharedMatcherExactAndDeterministic	0.40	1	20261206T072131Z-ff77cb70c6da		
 pass	TestP8SketchSlicedEqualsSequential	0.48	1	20261206T072131Z-ff77cb70c6da		
 pass	TestP8WinCache	0.01	1	20261206T072131Z-ff77cb70c6da		
@@ -1680,9 +1680,9 @@ pass	TestRepChildCausePreserved	0.00	1	20261206T072131Z-ff77cb70c6da
 pass	TestRepCodecAnalysisDepth	0.06	1	20261206T072131Z-ff77cb70c6da		
 pass	TestRepCodecConcurrentFirstUse	0.14	1	20261206T072131Z-ff77cb70c6da		
 pass	TestRepCodecCrashAndOptionalFailure	3.43	1	20261206T072131Z-ff77cb70c6da		
-skip	TestRepCodecEconomics	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:245	set ZEROS3_Z3_I1B_MEASURE=1
+skip	TestRepCodecEconomics	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:245	set ZEROS3_Z3_I1B_MEASURE=1
 pass	TestRepCodecLabWireFidelity	0.12	1	20261206T072131Z-ff77cb70c6da		
-skip	TestRepCodecLargeStreaming	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:246	set ZEROS3_Z3_I1B_MEASURE=1
+skip	TestRepCodecLargeStreaming	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:246	set ZEROS3_Z3_I1B_MEASURE=1
 pass	TestRepCodecMetadataCountsBounded	0.00	1	20261206T072131Z-ff77cb70c6da		
 pass	TestRepCodecMissingChildFailsClosed	0.77	1	20261206T072131Z-ff77cb70c6da		
 pass	TestRepCodecNestedProduction	0.76	1	20261206T072131Z-ff77cb70c6da		
@@ -1702,7 +1702,7 @@ pass	TestRepFailureAfterOutputStartsDoesNotPanic	1.41	1	20261206T072131Z-ff77cb7
 pass	TestRepGitHostileFallback	0.64	1	20261206T072131Z-ff77cb70c6da		
 pass	TestRepGitLabWireAndReaderAt	0.10	1	20261206T072131Z-ff77cb70c6da		
 pass	TestRepGitProductionPackAndIdx	1.31	1	20261206T072131Z-ff77cb70c6da		
-skip	TestRepGitRealReexports	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:247	set ZEROS3_Z3_I1C_REAL_GIT to cached public Git reexports
+skip	TestRepGitRealReexports	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:247	set ZEROS3_Z3_I1C_REAL_GIT to cached public Git reexports
 pass	TestRepGitRecipeBoundaries	0.00	1	20261206T072131Z-ff77cb70c6da		
 pass	TestRepHostileObjectsNeverFailPut	0.93	1	20261206T072131Z-ff77cb70c6da		
 pass	TestRepIRMatchLengthBoundaries	0.00	1	20261206T072131Z-ff77cb70c6da		
@@ -1718,12 +1718,12 @@ pass	TestRepManagedDependencyAndWriterFailures	0.07	1	20261206T072131Z-ff77cb70c
 pass	TestRepManagedNestedGroupWorkBudget	3.49	1	20261206T072131Z-ff77cb70c6da		
 pass	TestRepManagedNestedPublicationFloor	0.71	1	20261206T072131Z-ff77cb70c6da		
 pass	TestRepManagedOrdinaryPutCrashFloor	2.70	1	20261206T072131Z-ff77cb70c6da		
-skip	TestRepMeasure	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:248	set ZEROS3_Z3_I0_MEASURE=1
+skip	TestRepMeasure	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:248	set ZEROS3_Z3_I0_MEASURE=1
 pass	TestRepMerkleRevisionChainSections	10.33	1	20261206T072131Z-ff77cb70c6da		
 pass	TestRepMerkleVirtualSectionReuse	1.93	1	20261206T072131Z-ff77cb70c6da		
 pass	TestRepModesAndFallbackCounters	0.24	1	20261206T072131Z-ff77cb70c6da		
 pass	TestRepNegativeFormatControls	0.13	1	20261206T072131Z-ff77cb70c6da		
-skip	TestRepOCIRealRegistryComposition	0.00	1	20261206T072131Z-ff77cb70c6da	skip-policy.tsv:249	set ZEROS3_Z3_I1C_REAL_OCI to the hash-verified registry cache
+skip	TestRepOCIRealRegistryComposition	0.00	1	20261206T075118Z-dc700f9ee4ee	skip-policy.tsv:249	set ZEROS3_Z3_I1C_REAL_OCI to the hash-verified registry cache
 pass	TestRepONNXInlineTensorLayout	0.00	1	20261206T072131Z-ff77cb70c6da		
 pass	TestRepOffModeMaintenanceKeepsRoots	0.91	1	20261206T072131Z-ff77cb70c6da		
 pass	TestRepOptionalFailureNeverFailsPut	3.81	1	20261206T072131Z-ff77cb70c6da		
