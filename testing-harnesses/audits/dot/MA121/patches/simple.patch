@@ -1,0 +1,39 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -140892,7 +140892,36 @@
+ 	return repCLparseSigInto(kind, b, strict, countOnly, nil)
+ }
+ 
++// repCLsimpleSig recognizes only complete primitive-only signatures. All other
++// forms, including non-minimal compressed counts, retain the general parser.
++func repCLsimpleSig(kind byte, b []byte) bool {
++	primitive := func(e byte) bool {
++		return e >= 0x02 && e <= 0x0e || e == 0x16 || e == 0x18 || e == 0x19 || e == 0x1c
++	}
++	switch kind {
++	case repCLBlobType:
++		return len(b) == 1 && primitive(b[0])
++	case repCLBlobField:
++		return len(b) == 2 && b[0] == 0x06 && primitive(b[1])
++	case repCLBlobMethod:
++		if len(b) < 3 || b[0]&0x0f > 5 || b[0]&0x10 != 0 || b[1] >= 0x80 ||
++			int(b[1]) != len(b)-3 || b[2] != 0x01 && !primitive(b[2]) {
++			return false
++		}
++		for _, e := range b[3:] {
++			if !primitive(e) {
++				return false
++			}
++		}
++		return true
++	}
++	return false
++}
++
+ func repCLparseSigInto(kind byte, b []byte, strict, countOnly bool, slots []repCLSigSlot) ([]repCLSigSlot, int, bool) {
++	if repCLsimpleSig(kind, b) {
++		return slots, 0, true
++	}
+ 	s := &repCLsigp{b: b, strict: strict, countOnly: countOnly, slots: slots}
+ 	switch kind {
+ 	case repCLBlobMethod:

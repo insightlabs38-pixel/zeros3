@@ -1,0 +1,20 @@
+=== RUN   TestMA121Parser
+--- PASS: TestMA121Parser (0.13s)
+=== RUN   FuzzMA121Signature
+fuzz: elapsed: 0s, gathering baseline coverage: 0/12 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 12/12 completed, now fuzzing with 2 workers
+fuzz: elapsed: 3s, execs: 177087 (59021/sec), new interesting: 62 (total: 74)
+fuzz: elapsed: 6s, execs: 423792 (82239/sec), new interesting: 85 (total: 97)
+fuzz: elapsed: 9s, execs: 679450 (85217/sec), new interesting: 112 (total: 124)
+fuzz: elapsed: 12s, execs: 958438 (92984/sec), new interesting: 120 (total: 132)
+fuzz: elapsed: 15s, execs: 1206991 (82849/sec), new interesting: 150 (total: 162)
+fuzz: elapsed: 18s, execs: 1462493 (85176/sec), new interesting: 152 (total: 164)
+fuzz: elapsed: 21s, execs: 1707055 (81518/sec), new interesting: 156 (total: 168)
+fuzz: elapsed: 24s, execs: 1979803 (90927/sec), new interesting: 160 (total: 172)
+fuzz: elapsed: 27s, execs: 2240252 (86801/sec), new interesting: 161 (total: 173)
+fuzz: elapsed: 30s, execs: 2512378 (90722/sec), new interesting: 164 (total: 176)
+fuzz: elapsed: 30s, execs: 2512378 (0/sec), new interesting: 164 (total: 176)
+--- PASS: FuzzMA121Signature (30.10s)
+=== NAME  
+PASS
+ok  	command-line-arguments	30.243s

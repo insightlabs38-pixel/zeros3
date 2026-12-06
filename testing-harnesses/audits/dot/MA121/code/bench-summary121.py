@@ -10,4 +10,4 @@ med={k: tuple(statistics.median(col) for col in zip(*v)) for k,v in rows.items()
 print('mode\tcell\ttrials\tns\tB\tallocs\tns_ratio\tB_delta\talloc_delta')
 for (v,c),(ns,b,a) in sorted(med.items()):
     base=med.get(('base',c))
-    if base: print(f'{v}\t{c}\t{len(rows[v,c])}\t{ns:.1f}\t{b:g}\t{a:g}\t{ns/base[0]:.4f}\t{b-base[1]:g}\t{a-base[2]:g}')
+    if base: print(f'{v}\t{c}\t{len(rows[v,c])}\t{ns:.1f}\t{b:.0f}\t{a:.0f}\t{ns/base[0]:.4f}\t{b-base[1]:.0f}\t{a-base[2]:.0f}')

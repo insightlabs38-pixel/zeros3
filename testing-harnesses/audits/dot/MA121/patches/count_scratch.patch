@@ -1,0 +1,99 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -138773,6 +138773,11 @@
+ // Port source: zeros3-z3/clrz3/helpers_at.go
+ // Mechanically adapted collectors retain canonical token/signature validation.
+ func repCLderiveMarksAt(c *repCLCtx) []byte {
++	marks, _ := repCLderiveMarksCountAt(c)
++	return marks
++}
++
++func repCLderiveMarksCountAt(c *repCLCtx) ([]byte, int) {
+ 	f, h := c.F, c.HV
+ 	marks := make([]byte, len(h.Blobs))
+ 	conflict := make([]bool, len(h.Blobs))
+@@ -138801,6 +138806,7 @@
+ 	}
+ 	// Each call's embedded reference coordinates are consumed immediately.
+ 	var sigScratch [24]repCLSigSlot
++	refs := 0
+ 	for i, e := range h.Blobs {
+ 		if marks[i] == repCLBlobOpaque {
+ 			continue
+@@ -138817,9 +138823,12 @@
+ 		}
+ 		if !ok || conflict[i] {
+ 			marks[i] = repCLBlobOpaque
++		} else if refs <= 2<<20 {
++			// Keep the validated count, saturating above the encoder slot ceiling.
++			refs += len(sl)
+ 		}
+ 	}
+-	return marks
++	return marks, refs
+ }
+ 
+ // Port source: zeros3-z3/clrz3/helpers_at.go
+@@ -139071,11 +139080,13 @@
+ 		return dst
+ 	}
+ 	h := blob
++	var local [24]repCLSigSlot
++	scratch := local[:0]
+ 	for i, e := range es {
+ 		if marks[i] == repCLBlobOpaque {
+ 			continue
+ 		}
+-		sl, ok := repCLParseSig(marks[i], h[e.DataOff:e.DataOff+e.Len], false)
++		sl, _, ok := repCLparseSigInto(marks[i], h[e.DataOff:e.DataOff+e.Len], false, false, scratch[:0])
+ 		if !ok {
+ 			continue
+ 		}
+@@ -139088,7 +139099,7 @@
+ }
+ 
+ // Port source: zeros3-z3/clrz3/helpers_at.go
+-func repCLcountCompactSlotsAt(f *repCLFile, d *repCLclrSource, blob []byte, es []repCLBlobEntry, marks []byte, bodies []repCLBodyInfo) (int, error) {
++func repCLcountCompactSlotsAt(f *repCLFile, signatureRefs int, bodies []repCLBodyInfo) (int, error) {
+ 	count := 0
+ 	add := func(n int) bool {
+ 		if n < 0 || n > (2<<20)-count {
+@@ -139110,18 +139121,10 @@
+ 	}
+ 	count += bodySlots
+ 
+-	if f.HasBlob {
+-		h := blob
+-		for i, e := range es {
+-			if marks[i] == repCLBlobOpaque {
+-				continue
+-			}
+-			n, ok := repCLCountSig(marks[i], h[e.DataOff:e.DataOff+e.Len], false)
+-			if ok && !add(n) {
+-				return 0, repCLlimit("signature metadata")
+-			}
+-		}
++	if !add(signatureRefs) {
++		return 0, repCLlimit("signature metadata")
+ 	}
++
+ 	return count, nil
+ }
+ 
+@@ -141573,13 +141576,14 @@
+ 		cfg.Observe("context")
+ 	}
+ 	c.Auto = cfg.Auto
+-	c.Marks = repCLderiveMarksAt(c)
++	marks, signatureRefs := repCLderiveMarksCountAt(c)
++	c.Marks = marks
+ 	bodies, err := repCLcompactFindBodiesAt(f, data, true)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	repCLvalidateBodiesAt(f, data, c.HV, bodies)
+-	capacity, err := repCLcountCompactSlotsAt(f, data, c.blob, c.Blobs, c.Marks, bodies)
++	capacity, err := repCLcountCompactSlotsAt(f, signatureRefs, bodies)
+ 	if err != nil {
+ 		return nil, err
+ 	}

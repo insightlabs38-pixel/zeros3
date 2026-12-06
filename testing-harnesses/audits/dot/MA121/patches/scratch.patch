@@ -1,0 +1,17 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -139071,11 +139071,13 @@
+ 		return dst
+ 	}
+ 	h := blob
++	var local [24]repCLSigSlot
++	scratch := local[:0]
+ 	for i, e := range es {
+ 		if marks[i] == repCLBlobOpaque {
+ 			continue
+ 		}
+-		sl, ok := repCLParseSig(marks[i], h[e.DataOff:e.DataOff+e.Len], false)
++		sl, _, ok := repCLparseSigInto(marks[i], h[e.DataOff:e.DataOff+e.Len], false, false, scratch[:0])
+ 		if !ok {
+ 			continue
+ 		}

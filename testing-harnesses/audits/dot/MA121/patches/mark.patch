@@ -1,0 +1,45 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -138775,7 +138775,8 @@
+ func repCLderiveMarksAt(c *repCLCtx) []byte {
+ 	f, h := c.F, c.HV
+ 	marks := make([]byte, len(h.Blobs))
+-	conflict := make([]bool, len(h.Blobs))
++	// A conflicting kind can never become marked again in this census.
++	const conflict = 0xff
+ 	for t := 0; t < repCLNumTables; t++ {
+ 		for ci, cd := range repCLschema[t] {
+ 			if cd.K != repCLKBlob || cd.Sig == repCLSigNone {
+@@ -138792,16 +138793,20 @@
+ 				if k == repCLBlobOpaque {
+ 					continue
+ 				}
+-				if marks[i] != repCLBlobOpaque && marks[i] != k {
+-					conflict[i] = true
++				if marks[i] == repCLBlobOpaque {
++					marks[i] = k
++				} else if marks[i] != k {
++					marks[i] = conflict
+ 				}
+-				marks[i] = k
+ 			}
+ 		}
+ 	}
+ 	// Each call's embedded reference coordinates are consumed immediately.
+ 	var sigScratch [24]repCLSigSlot
+ 	for i, e := range h.Blobs {
++		if marks[i] == conflict {
++			marks[i] = repCLBlobOpaque
++		}
+ 		if marks[i] == repCLBlobOpaque {
+ 			continue
+ 		}
+@@ -138815,7 +138820,7 @@
+ 				}
+ 			}
+ 		}
+-		if !ok || conflict[i] {
++		if !ok {
+ 			marks[i] = repCLBlobOpaque
+ 		}
+ 	}

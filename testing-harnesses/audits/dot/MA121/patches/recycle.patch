@@ -1,0 +1,23 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -139071,14 +139071,19 @@
+ 		return dst
+ 	}
+ 	h := blob
++	var local [24]repCLSigSlot
++	scratch := local[:0]
+ 	for i, e := range es {
+ 		if marks[i] == repCLBlobOpaque {
+ 			continue
+ 		}
+-		sl, ok := repCLParseSig(marks[i], h[e.DataOff:e.DataOff+e.Len], false)
++		sl, _, ok := repCLparseSigInto(marks[i], h[e.DataOff:e.DataOff+e.Len], false, false, scratch[:0])
+ 		if !ok {
+ 			continue
+ 		}
++		if cap(sl) <= 128 {
++			scratch = sl[:0]
++		}
+ 		for _, s := range sl {
+ 			out = append(out, repCLSlot{Off: f.Blob.Off + int64(e.DataOff) + int64(s.Off), Len: uint8(s.Width), Enc: repCLEncCompressed, Sp: repCLSpRow,
+ 				Set: repCLSetEmbType, Stream: repCLStE, Table: repCLTabEmb, Self: -1, Val: s.Val})
