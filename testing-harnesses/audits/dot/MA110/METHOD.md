@@ -1,0 +1,3 @@
+# MA110 method
+
+Inventory accepted native body/token geometry before treating a local optimization as a win. Static experimental bundles must be compared against unmodified dispatch, and include explicit controls for every one-byte opcode, every 0xfe extension, short suffixes, malformed examples, typed/untyped EH, both strict modes and partial body outputs. Follow with historical CLR fixtures, all seven LR63 official releases, and wider managed component byte-exact qualification for preferred patches. Require reproducible allocation reduction or meaningful full native speed; preserve a micro-only/noisy winner separately. No wire change.
