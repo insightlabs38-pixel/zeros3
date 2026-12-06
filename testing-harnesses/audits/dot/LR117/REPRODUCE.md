@@ -1,0 +1,4 @@
+# Reproduce LR117
+Go 1.27 on Linux; exact MA178 engine SHA-256 dc1f33205c6e06a131db5864e2fcd7146f48178f834c95ae71aa62b27acca06d. In a scratch module, place code/*.go alongside the engine, generate proof_test.go with `python3 code/gen.py zeros3.go | gofmt > proof_test.go`, and set TMPDIR on ext4. Go native tests need only the preserved standalone put helper and fixture, not the full native suite.
+
+Run TestLR117NativePageFootprint to produce the native ledger, and TestLR117PackedReadPanel plus TestLR117ActualPackedProofFailure at pinned P2/P4 with GOGC=73. Reader modes: loose files, pack with a loaded checked index, pack with index loaded and checked per request. The raw footprint can be recovered via `cat raw/footprint-ext.log.gz.part* | gzip -dc > footprint-ext.log`. Run code/placement.py and code/retention.py on it. No live store is rewritten.

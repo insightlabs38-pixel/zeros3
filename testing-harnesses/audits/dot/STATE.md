@@ -1,2 +1,2 @@
 # Audit checkpoint
-LR117 active: quantify packed metadata, read proof and retention; MA179 is a separate tested preview.
+LR117 complete: independent packed read/size evidence and guarded anchor retention model; MA180 should qualify segmented artifacts on disk.

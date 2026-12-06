@@ -1,0 +1,3 @@
+- MA180: build segments physically in independent scratch, use packed-only latest proof after dropping whole obsolete segments, and measure actual blocks including common directory and bounded handle counts.
+- Treat a generation as a publication unit with exact durable index/data binding. Capture active root set and maintenance semantics before any engine authority transition; a colocated copy with loose pages preserved is not a space saving.
+- Probe page-independent compression only if savings beyond block rounding justify additional decode work. Keep current SHA proof and include no-compress controls.
