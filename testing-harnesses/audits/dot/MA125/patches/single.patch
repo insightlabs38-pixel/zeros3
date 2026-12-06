@@ -1,0 +1,52 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -45977,6 +45977,9 @@
+ 	pr       *packRunReader // owns data's backing buffers until released
+ 	data     [][]byte
+ 	errs     []error
++	one      []byte // single CAS task result, no one-element slices
++	oneErr   error
++	oneReady bool
+ }
+ 
+ type pipeReader struct {
+@@ -46052,8 +46055,6 @@
+ 		if sums, locs, ok := pl.planOnly(i, p.m.sum(i), start); ok {
+ 			pl.prefetchRemote(i)
+ 			t.sums, t.locs, t.n = sums, locs, len(sums)
+-		} else {
+-			t.sums = [][32]byte{p.m.sum(i)}
+ 		}
+ 		for k := 0; k < t.n; k++ {
+ 			t.bytes += p.m.length(i + k)
+@@ -46082,8 +46083,8 @@
+ 	default:
+ 	}
+ 	if t.locs == nil {
+-		data, err := p.s.casRead(t.sums[0])
+-		t.data, t.errs = [][]byte{data}, []error{err}
++		t.one, t.oneErr = p.s.casRead(p.m.sum(t.first))
++		t.oneReady = true
+ 		return
+ 	}
+ 	pr := newPackRunReader(p.plan.pr.st, p.s.packTrace, &p.s.fds)
+@@ -46134,10 +46135,17 @@
+ 		k := p.curK
+ 		p.curK++
+ 		idx := p.cur.first + k
+-		sum := p.cur.sums[k]
++		var sum [32]byte
+ 		var data []byte
+ 		var err error
+-		if k < len(p.cur.data) {
++		if p.cur.locs == nil {
++			sum = p.m.sum(idx)
++		} else {
++			sum = p.cur.sums[k]
++		}
++		if p.cur.oneReady {
++			data, err = p.cur.one, p.cur.oneErr
++		} else if k < len(p.cur.data) {
+ 			data, err = p.cur.data[k], p.cur.errs[k]
+ 		} else {
+ 			err = errors.New("read canceled")

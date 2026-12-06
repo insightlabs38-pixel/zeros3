@@ -1,0 +1,88 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -46033,33 +46033,36 @@
+ 	return &pipeReader{s: s, m: sm, rng: rng, plan: pl, sem: make(chan struct{}, pipeWorkers), cancel: make(chan struct{}), counted: true}
+ }
+ 
+-// planOnly is planRun without the I/O: it returns copies of the digests and
+-// locators of the run that starts at chunk i, or ok=false when chunk i is not
+-// served from a pack.
+-func (m *manifestReader) planOnly(i int, sum [32]byte, chunkStart int64) (sums [][32]byte, locs []packLoc, ok bool) {
+-	if !m.planRun(i, sum, chunkStart) {
+-		return nil, nil, false
+-	}
+-	return append([][32]byte(nil), m.sums...), append([]packLoc(nil), m.locs...), true
+-}
+-
+ // fill plans and launches runs until a bound is reached or the range is covered.
+ func (p *pipeReader) fill() {
+ 	pl := p.plan
+ 	for len(p.queue) < pipeMaxTasks && p.inflight < pipeInflightBytes && pl.idx < p.m.chunkCount() && pl.offset <= p.rng.end {
+ 		i, start := pl.idx, pl.offset
+-		t := &pipeTask{first: i, n: 1, done: make(chan struct{})}
+-		if sums, locs, ok := pl.planOnly(i, p.m.sum(i), start); ok {
++		remaining := pipeInflightBytes - p.inflight
++		if p.inflight != 0 && p.m.length(i) > remaining {
++			break
++		}
++		sum := p.m.sum(i)
++		pl.maxLogical = int(min(int64(packRunMaxLogical), pipeInflightBytes))
++		packed := pl.planRun(i, sum, start)
++		n := 1
++		if packed {
++			n = len(pl.sums)
++		}
++		logical := p.m.start(i+n) - start
++		if p.inflight != 0 && logical > remaining {
++			break // wait rather than changing run boundaries
++		}
++		t := &pipeTask{first: i, n: n, done: make(chan struct{}), bytes: logical}
++		if packed {
+ 			pl.prefetchRemote(i)
+-			t.sums, t.locs, t.n = sums, locs, len(sums)
++			t.sums = append([][32]byte(nil), pl.sums...)
++			t.locs = append([]packLoc(nil), pl.locs...)
+ 		} else {
+-			t.sums = [][32]byte{p.m.sum(i)}
+-		}
+-		for k := 0; k < t.n; k++ {
+-			t.bytes += p.m.length(i + k)
++			t.sums = [][32]byte{sum}
+ 		}
+-		pl.idx += t.n
+-		pl.offset = p.m.start(pl.idx)
++		pl.idx += n
++		pl.offset += logical
+ 		p.inflight += t.bytes
+ 		p.queue = append(p.queue, t)
+ 		p.wg.Add(1)
+@@ -46123,7 +46126,9 @@
+ 				}
+ 				return nil, io.EOF
+ 			}
+-			p.cur, p.queue, p.curK = p.queue[0], p.queue[1:], 0
++			p.cur, p.curK = p.queue[0], 0
++			p.queue[0] = nil // the backing array may outlive this dequeued task
++			p.queue = p.queue[1:]
+ 			<-p.cur.done
+ 		}
+ 		if p.curK >= p.cur.n {
+@@ -46219,7 +46224,8 @@
+ 	bad map[int32]bool // packs whose run had a failing record: no more runs from them
+ 
+ 	// maxStored overrides packRunMaxStored for the runs this reader plans (0: the default).
+-	maxStored int
++	maxStored  int
++	maxLogical int // optional prospective run budget (0: packRunMaxLogical)
+ 
+ 	// q holds the verified (or failed) chunks of the current run, in
+ 	// manifest order; qh is the next to hand out.
+@@ -46459,7 +46465,7 @@
+ 		l, ok := m.primary(sj, m.m.length(j))
+ 		prev := m.locs[len(m.locs)-1]
+ 		if !ok || l.pack != first.pack || int64(l.off)-packRecordHeaderSize != int64(prev.off)+int64(prev.stored) ||
+-			stored+packRecordHeaderSize+int(l.stored) > cmp.Or(m.maxStored, packRunMaxStored) || logical+int(l.logical) > packRunMaxLogical {
++			stored+packRecordHeaderSize+int(l.stored) > cmp.Or(m.maxStored, packRunMaxStored) || logical+int(l.logical) > cmp.Or(m.maxLogical, packRunMaxLogical) {
+ 			break
+ 		}
+ 		m.sums, m.locs = append(m.sums, sj), append(m.locs, l)

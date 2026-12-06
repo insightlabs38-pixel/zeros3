@@ -1,0 +1,15 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -46055,11 +46055,9 @@
+ 		} else {
+ 			t.sums = [][32]byte{p.m.sum(i)}
+ 		}
+-		for k := 0; k < t.n; k++ {
+-			t.bytes += p.m.length(i + k)
+-		}
+ 		pl.idx += t.n
+ 		pl.offset = p.m.start(pl.idx)
++		t.bytes = pl.offset - start
+ 		p.inflight += t.bytes
+ 		p.queue = append(p.queue, t)
+ 		p.wg.Add(1)
