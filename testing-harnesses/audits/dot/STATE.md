@@ -1,5 +1,6 @@
 # ZeroS3 Dot research state
- 
-- MA103 CLOSED EFFECTIVE for scoped same-wire instruction dispatch and mask ordering. Larger immutable-source pass fusion remains an explicit negative control.
-- Next LR60: shift from CPU setup to measured storage pricing of exact native managed reference streams; scan multiple recent primary studies and price the same released producer components.
-- Resume contiguous source coverage afterwards at DF41 133354, recheck latest closed upstream first. Publish only audit/dot.
+
+- LR60 ACTIVE; owner 8d4dd02525e21be4c1eeff33b1283604; heartbeat 2026-12-06T01:04:32Z; 45-minute renewable lease.
+- Immutable DF41 with measured MA100, MA101, LR59, MA102 and MA103 experiment stack.
+- Next: capture exact native managed token boundaries, browse modern full research and price cross-file physical stream records.
+- Publish only audit/dot.
