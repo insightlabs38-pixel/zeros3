@@ -25,6 +25,11 @@ func (g ma201Remote) RoundTrip(req *http.Request) (*http.Response, error) {
 	return &http.Response{StatusCode: 206, Header: h, ContentLength: hi - lo + 1, Body: io.NopCloser(bytes.NewReader(g[lo : hi+1])), Request: req}, nil
 }
 func TestMA201Native(t *testing.T) {
+	if os.Getenv("MA201_FIXED") == "1" {
+		old := remoteAdaptive
+		remoteAdaptive = false
+		defer func() { remoteAdaptive = old }()
+	}
 	root := os.Getenv("MA201_ROOT")
 	if root == "" {
 		t.Skip("set ext4 cache root")

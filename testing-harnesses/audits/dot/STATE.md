@@ -1,2 +1,2 @@
 # Audit checkpoint
-MA201 active: reuse unsuccessful persistent-cache buffers without reusing any retained page. Reproducible scratch and transport experiments saved.
+MA201 complete: copy-free fill-local reuse for persistent cache misses selected. LR133 examines physical ext4 footprint and sparse slot alignment.

@@ -102,3 +102,5 @@ The audit branch root is historical. Work in a detached checkout of closed DF44 
 - **MA199** borrow sequential locator row bytes from each run cursor's reader, avoiding a per-digest heap scratch allocation without changing row validation. Apply MA199/patches/selected.patch after MA198. Cumulative SHA-256: 62858b23bca32342d6e7b24491f6ebffd1b74854e52d67d8e1dd86d8fac9259e.
 
 - **MA200** reserve remote speculative bytes only for pages newly owned under the cache lock, and skip unaffordable ranges without suppressing later affordable work. Apply MA200/patches/selected.patch after MA199. Cumulative SHA-256: 87cfc4b7e320b9fe9fda9292f9e96610e7c51c1040ab08e008920fd673d13eee.
+
+- **MA201** reuse an unsuccessful full-page disk cache read buffer within one fill; successful pages transfer their backing ownership and cannot alias later misses. Apply MA201/patches/selected.patch after MA200. Cumulative SHA-256: a589323b7298452b5dababbda0f4afb4a23e2209d04b1cd56eca797514267f60.
