@@ -1,2 +1,2 @@
 # Audit checkpoint
-MA178 complete: selected exact writer and owned comparison; LR116 studies the cold sync lane separately.
+LR116 active: stress cold write overlap and publication boundaries; MA178 complete.

@@ -1,0 +1,2 @@
+# LR116: cold page durability across workload and filesystem controls
+Compare serial, fixed bounded, and adaptive batch widths across tiny, unchanged, localized, dispersed, and fully new snapshots, on both tmpfs and ext4. Preserve each file sync, exact page indexes, and the final page-directory fence. Verify publication visibility after real process death before and after the index sync. Do not equate process death with power loss.
