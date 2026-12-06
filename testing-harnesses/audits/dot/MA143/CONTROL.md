@@ -1,0 +1,7 @@
+# Source-reader timing and default-path control
+
+The initial combined candidate added a second pointer and a per-record check to the default worker path even though that path has no pack handle. Earlier native small timings were noisy; same-binary controls against the extracted exact predecessor measured about 6% extra normal-GC elapsed time for tiny rows. The refined candidate chooses a worker path once per window and keeps an original single-pointer worker state when no optional reader is supplied. Both use the same encoding helper.
+
+With normal GC on the paired same-fixture refinement test, the tiny and wide nil-reader ratios were 1.000× and 1.026×, respectively. No-GC ratios were 1.086× and 1.160×, so no claim of invariant default timings or a general CPU speedup. Allocation and pack SHA remained equal within small test/runtime noise. The compiled body that writes/validates raw data is still shared.
+
+In the warmed serial dictionary control (same code path as the refined source), the initial wide time increase did not reproduce: paired ratio 1.048× with regular GC and 1.005× with GC disabled. Grouped verified width64K and one-pack raw width4K showed lighter local wall time in that control, but the selection is based on opens, exactness, and bounded handle lifetimes rather than whole-engine latency. Refined trace reruns retained the source-open reductions and exact staged outputs.

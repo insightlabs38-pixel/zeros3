@@ -1,0 +1,178 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -33687,7 +33687,21 @@
+ 	return s.stagePackWithin(t, batch, read, skip, comp, -1, nil, nil)
+ }
+ 
++type stageSourceReader func([32]byte, *packHandles) ([]byte, error)
++
+ func (s *Store) stagePackWithin(t tier, batch []compactCandidate, read func([32]byte) ([]byte, error), skip func(compactCandidate, error) error, comp *packCompressor, stageBytes int64, checkpoint func() error, bodyHash *[32]byte) (string, []packEntry, error) {
++	return s.stagePackWithinH(t, batch, read, nil, skip, comp, stageBytes, checkpoint, bodyHash)
++}
++
++func (s *Store) stagePackWithinH(t tier, batch []compactCandidate, read func([32]byte) ([]byte, error), readWithHandle stageSourceReader, skip func(compactCandidate, error) error, comp *packCompressor, stageBytes int64, checkpoint func() error, bodyHash *[32]byte) (string, []packEntry, error) {
++	// Dictionary selection and serial staging own this reader separately
++	// from any asynchronous preparation workers.
++	var sampleHandles packHandles
++	if readWithHandle != nil {
++		read = func(sum [32]byte) ([]byte, error) { return readWithHandle(sum, &sampleHandles) }
++		defer sampleHandles.close()
++	}
++
+ 	if stageBytes >= 0 && stageBytes < packFixedBytes {
+ 		return "", nil, errMaintStageBudget
+ 	}
+@@ -33738,7 +33752,8 @@
+ 		}
+ 	}
+ 	if workers := maintWorkers(); workers > 1 && len(batch) >= 2*stageWindowRecords {
+-		if err := s.stageRecordsParallel(b, batch, read, skip, comp, workers, pause); err != nil {
++		sampleHandles.close()
++		if err := s.stageRecordsParallelH(b, batch, read, readWithHandle, skip, comp, workers, pause); err != nil {
+ 			b.Abort()
+ 			return "", nil, err
+ 		}
+@@ -33775,7 +33790,7 @@
+ 		saved := comp.noAutoPreset
+ 		comp.noAutoPreset, comp.prefix = true, nil
+ 		defer func(prefix []byte) { comp.noAutoPreset, comp.prefix = saved, prefix }(comp.prefix)
+-		return s.stagePackWithin(t, batch, read, skip, comp, stageBytes, checkpoint, bodyHash)
++		return s.stagePackWithinH(t, batch, read, readWithHandle, skip, comp, stageBytes, checkpoint, bodyHash)
+ 	}
+ 	if comp != nil && comp.blk != nil {
+ 		if b.Records() == 1 {
+@@ -34047,6 +34062,15 @@
+ // are identical to the serial result; at most two windows are in flight, each
+ // bounded by stageWindowRecords / stageWindowBytes.
+ func (s *Store) stageRecordsParallel(b *packBuilder, batch []compactCandidate, read func([32]byte) ([]byte, error), skip func(compactCandidate, error) error, tmpl *packCompressor, workers int, pause func(int64) error) error {
++	return s.stageRecordsParallelH(b, batch, read, nil, skip, tmpl, workers, pause)
++}
++
++func (s *Store) stageRecordsParallelH(b *packBuilder, batch []compactCandidate, read func([32]byte) ([]byte, error), readWithHandle stageSourceReader, skip func(compactCandidate, error) error, tmpl *packCompressor, workers int, pause func(int64) error) error {
++	type worker struct {
++		comp   *packCompressor
++		handle *packHandles
++	}
++
+ 	recordLimit, byteLimit := stageWindowRecords, int64(stageWindowBytes)
+ 	if pause != nil && s.backgroundYield == "adaptive" {
+ 		// Once assembly starts, the foreground gate cannot interrupt a
+@@ -34061,38 +34085,57 @@
+ 		}
+ 		return hi
+ 	}
++	newComp := func() *packCompressor {
++		if tmpl == nil {
++			return nil
++		}
++		c, ok := stageCompressors.Get().(*packCompressor)
++		if !ok {
++			c = newPackCompressor()
++		}
++		c.blockLog, c.blk, c.preset, c.native = tmpl.blockLog, tmpl.blk, tmpl.preset, tmpl.native
++		return c
++	}
++	releaseComp := func(c *packCompressor) {
++		if c != nil {
++			c.blk, c.dfor, c.preset, c.native = nil, nil, false, false
++			stageCompressors.Put(c)
++		}
++	}
+ 	prepare := func(lo, hi int) []stagedRecord {
+ 		out := make([]stagedRecord, hi-lo)
+-		parallelForState(hi-lo, workers, 1, func() *packCompressor {
+-			if tmpl == nil {
+-				return nil
+-			}
+-			c, ok := stageCompressors.Get().(*packCompressor)
+-			if !ok {
+-				c = newPackCompressor()
+-			}
+-			c.blockLog, c.blk, c.preset, c.native = tmpl.blockLog, tmpl.blk, tmpl.preset, tmpl.native
+-			return c
+-		}, func(c *packCompressor) {
+-			if c != nil {
+-				c.blk, c.dfor, c.preset, c.native = nil, nil, false, false
+-				stageCompressors.Put(c)
+-			}
+-		}, func(comp *packCompressor, k int) {
+-			r := &out[k]
+-			data, err := read(batch[lo+k].sum)
++		encode := func(r *stagedRecord, data []byte, err error, c *packCompressor) {
+ 			r.logical, r.err = len(data), err
+-			if r.err != nil {
++			if err != nil {
+ 				return
+ 			}
+-			payload, codec := comp.encode(data)
++			payload, codec := c.encode(data)
+ 			if codec != packCodecRaw {
+-				payload = bytes.Clone(payload) // the encoder reuses its buffer
++				payload = bytes.Clone(payload)
+ 			}
+ 			r.payload, r.codec = payload, codec
+-		})
++		}
++		if readWithHandle == nil {
++			// Preserve the original one-pointer worker state and avoid
++			// checking for a source-pack handle on every loose record.
++			parallelForState(hi-lo, workers, 1, newComp, releaseComp, func(c *packCompressor, k int) {
++				data, e := read(batch[lo+k].sum)
++				encode(&out[k], data, e, c)
++			})
++		} else {
++			parallelForState(hi-lo, workers, 1, func() worker {
++				return worker{comp: newComp(), handle: &packHandles{}}
++			}, func(w worker) {
++				w.handle.close()
++				releaseComp(w.comp)
++			}, func(w worker, k int) {
++				data, e := readWithHandle(batch[lo+k].sum, w.handle)
++				encode(&out[k], data, e, w.comp)
++			})
++		}
+ 		return out
+ 	}
++
+ 	type window struct {
+ 		lo   int
+ 		recs []stagedRecord
+@@ -34881,13 +34924,17 @@
+ var errRawCarryProof = errors.New("sealed raw carry could not prove an exact replacement")
+ 
+ func (s *Store) readRawCarryCandidate(sum [32]byte) ([]byte, error) {
++	return s.readRawCarryCandidateH(sum, nil)
++}
++
++func (s *Store) readRawCarryCandidateH(sum [32]byte, h *packHandles) ([]byte, error) {
+ 	st := s.packSnap()
+ 	var candidates [4]packLoc
+ 	for _, loc := range st.appendLocs(candidates[:0], sum) {
+ 		if loc.codec != packCodecRaw || loc.stored != loc.logical || st.packs[loc.pack].open {
+ 			continue
+ 		}
+-		data, err := st.readPackedRecord(sum, loc, nil, nil, true)
++		data, err := st.readPackedRecord(sum, loc, h, nil, true)
+ 		if err == nil {
+ 			return data, nil
+ 		}
+@@ -35046,8 +35093,10 @@
+ 		plans = append(plans, tierBatches{t, batches})
+ 	}
+ 	read := func(sum [32]byte) ([]byte, error) { return s.casReadExcluding(sum, nil) }
++	readWithHandle := func(sum [32]byte, h *packHandles) ([]byte, error) { return s.casReadH(sum, nil, h) }
+ 	if enc.verifiedRaw {
+ 		read = s.readRawCarryCandidate
++		readWithHandle = s.readRawCarryCandidateH
+ 	}
+ 	abort := func(c compactCandidate, err error) error {
+ 		if bad != nil {
+@@ -35136,7 +35185,7 @@
+ 				continue
+ 			}
+ 			var hash [32]byte
+-			path, entries, err := s.stagePackWithin(pl.t, batch, read, abort, comp, stageRemaining, enc.checkpoint, &hash)
++			path, entries, err := s.stagePackWithinH(pl.t, batch, read, readWithHandle, abort, comp, stageRemaining, enc.checkpoint, &hash)
+ 			if err != nil {
+ 				return nil, err
+ 			}
