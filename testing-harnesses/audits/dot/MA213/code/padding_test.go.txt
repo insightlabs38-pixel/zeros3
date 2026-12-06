@@ -231,6 +231,13 @@ func TestMA213Padding(t *testing.T) {
 		t.Fatal("wrong generation or journal binding")
 	}
 	newImage, g2, outMeta, _ := ma213Read(t, dst)
+	if padding == 0 && !bytes.Equal(newImage, next) {
+		t.Fatal("zero-gap A/A copy changed checkpoint bytes")
+	}
+	physicalGeometry := ma213Candidates(t, prior, newImage, pp, g2)
+	if _, _, actualAligned := ma213Plan(physicalGeometry, 0); actualAligned != aligned {
+		t.Fatalf("projected retained bytes %d, actual aligned bytes %d", aligned, actualAligned)
+	}
 	if len(g2) != len(np) || !reflect.DeepEqual(nm.Strings, outMeta.Strings) {
 		t.Fatal("changed page count or dictionary")
 	}
