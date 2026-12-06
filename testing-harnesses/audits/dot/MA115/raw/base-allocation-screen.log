@@ -1,0 +1,8 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA115Sections/Newtonsoft.Json-13.0.4         	      20	    555883 ns/op	 1563336 B/op	     374 allocs/op
+BenchmarkMA115Context/Newtonsoft.Json-13.0.4          	      20	   8212501 ns/op	 3076995 B/op	   50660 allocs/op
+BenchmarkMA115Signatures/Newtonsoft.Json-13.0.4       	      20	   1925454 ns/op	  905704 B/op	   16911 allocs/op
+BenchmarkMA115Predictor/Newtonsoft.Json-13.0.4        	      20	     36350 ns/op	    3276 B/op	       0 allocs/op
+PASS
