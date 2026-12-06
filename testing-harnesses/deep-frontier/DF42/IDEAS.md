@@ -1,0 +1,12 @@
+# DF42 ideas
+
+| id | idea | evidence / opportunity | limits, risk | next discriminating experiment | owner |
+|---|---|---|---|---|---|
+| D42-I1 | Compiled programs for ZN7 and rep (structured) bodies | not attributed here: no holdout or dev family served by them; DF36 put rep ranges near CDC | separate decoders, own identities | attribute a ZN7 and a canonical-stream family with `zeros3_df42attr_test.go` | DF43/DF44 |
+| D42-I2 | Program-cache budget and residency (16 MiB fixed) | rsp-node whole history reads evict ~14k units per run; hot sets fit | a budget fight with the 32 MiB chunk cache; DF43 owns budgets and heap owners | sweep 8/16/64 MiB on hz-swc whole + hot4k, with peak RSS | DF43 |
+| D42-I3 | Cheaper cold segment decode (LZRC program frames) | after the cache, ZW3 cold/sequential cost is ~30% segment decode + ~25% pack inflate of base chunks | format-exact hot loop; DF44 owns the codec frontier | per-symbol cycle profile of `lzrcDecode` on segment programs | DF44 |
+| D42-I4 | Request-local base-chunk reuse across consecutive range requests | seq64k on ZW3: `readPieceSpan`/pack inflate ~25% even with programs cached | the chunk cache bypasses sparse spans by design (LR4 pollution) | admit spans of continuing requests (the scan signal of D42) into the chunk cache | DF43 |
+| D42-I5 | Whole-read schedule for nested windowed bodies | whole ZW3 history read still 1.4 s / 1.8 GB alloc per 50 MB (was 4.1 s / 6.5 GB) | memory per request; base windows are digest-checked units | decode each base frame once per whole read via a request-scoped window cache sized from the chain | DF43 |
+| D42-I6 | `dwDcore_collectOps` / `xdLZRCDecode` allocation | 20% of whole ZW3 read CPU is growslice/memclr of program and op buffers | allocation pooling must not let pooled slices escape into cached programs | presize from the segment's target length; pool `win` buffers | DF44 |
+| D42-I7 | Persisted compiled programs | not pursued: a format change with fence/recovery cost; the warm gain is already in memory | new durable form | only if cross-process cold starts dominate a measured workload | post-DF44 |
+| D42-I8 | DF24 same-process rot assertion | the encoder reads bases through the serving chunk cache; the proof is independent and fails closed | none found (LEDGER) | if a future proof path reads through a serving cache, `TestDF24PlanCacheCannotHideRot` with `DF24_ROT_SAMEPROCESS=1` and a rotten pin base would show it | — |

@@ -72,6 +72,10 @@ RULES = [
  (r"^DF40PrefeatureBinaryManifests$", ["format-level-moves-with-records", "format-stable-under-maintenance"]),
  # DF41: the released-start test asserts the forms a CDC-authoritative store plans and publishes
  (r"^DF41ReleaseAfterCollection$", ["admission-from-cdc-exact", "optimizer-exact-on-retired-content"]),
+ # DF42: the windowed program-cache test builds DF30's own ZW3 history; the warm-cache verify test damages the
+ # envelope chunk of the delta it migrated itself
+ (r"^DF42WindowedShared$", ["admission-from-cdc-exact", "optimizer-exact-on-retired-content", "rep-lifecycle-exact"]),
+ (r"^DF42VerifyIgnoresProgramCache$", ["verify-deep-finds-corruption", "damage-fails-closed"]),
 ]
 # the classes of the g1CDCSpecific labels, for the report
 # cdcbaseline (DF39): the test's premise is a CDC-authoritative store that the optimizer or migration admits from.

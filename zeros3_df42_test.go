@@ -6,6 +6,7 @@ package main
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"errors"
 	"math/rand/v2"
 	"sync"
@@ -57,6 +58,15 @@ func df42Read(t testing.TB, l *authLab, key string, rng byteRange) []byte {
 	if err != nil || rd == nil {
 		t.Fatalf("%s %v: %v", key, rng, err)
 	}
+	return df42Drain(t, key, rng, rd)
+}
+
+// df42ReadServed reads through the ordinary served path (authority body or CDC fallback).
+func df42ReadServed(t testing.TB, l *authLab, key string, rng byteRange) []byte {
+	return df42Drain(t, key, rng, l.s.openObjectReader(l.man(key), rng))
+}
+
+func df42Drain(t testing.TB, key string, rng byteRange, rd objectReader) []byte {
 	defer rd.close()
 	var out []byte
 	for {
@@ -468,4 +478,207 @@ func TestDF42ScanAdmission(t *testing.T) {
 	if nilc.continues(a, 0, 1) {
 		t.Fatal("a disabled cache reported a scan")
 	}
+}
+
+// df42WindowedLab is DF30's ZW3 history (windows of 256 KiB, segments of 32 KiB, LZRC segments).
+func df42WindowedLab(t *testing.T) *authLab {
+	g1CDCSpecific(t, "hook") // DF30's fixture: it publishes and enumerates its own body records
+	old := [3]int64{authWindowMin, authWindowSize, authSegmentSize}
+	t.Cleanup(func() { authWindowMin, authWindowSize, authSegmentSize = old[0], old[1], old[2] })
+	authWindowMin, authWindowSize, authSegmentSize = 1<<20, 256<<10, 32<<10
+	v0, v1 := df25Reloc(4204, 3<<20)
+	_, v2 := df25Reloc(4204, 3<<20)
+	v2 = slicesClone(v2)
+	for i := 5000; i < len(v2); i += 40013 {
+		v2[i] ^= 0x5a
+	}
+	l := newAuthLab(t)
+	l.put("v0", v0)
+	l.put("v1", v1)
+	l.put("v2", v2)
+	pol := OptimizePolicy{AuthPolicy: AuthPolicy{Apply: true, Order: "oldest", MaxDepth: 2, MaxBases: 2, MinSaving: .05}, Profile: "archive"}
+	if rep := l.optimize(pol); rep.Failed != 0 || rep.Applied == 0 {
+		t.Fatalf("optimize: %+v", rep)
+	}
+	n := 0
+	for _, data := range l.want {
+		rec, err := l.s.authLoad(sha256Sum(data))
+		mustOK(t, err)
+		if rec == nil || rec.Form != authFormDelta {
+			continue
+		}
+		c := l.s.newAuthScanCtx()
+		b, _, err := c.body(rec.SHA, 0, 1)
+		mustOK(t, err)
+		if wb, ok := b.(*authWinBody); ok && wb.wr.segmented {
+			n++
+		}
+		c.close()
+	}
+	if n == 0 {
+		t.Fatal("no segmented windowed body")
+	}
+	return l
+}
+
+// TestDF42WindowedShared: ZW3 segments served through the program cache are exact (random, sequential and
+// concurrent ranges, after purge), survive an in-process revert and re-optimization, reclamation and reopen.
+func TestDF42WindowedShared(t *testing.T) {
+	l := df42WindowedLab(t)
+	pc := l.s.xdprogs
+	keys := []string{"v0", "v1", "v2"}
+	check := func(stage string, rounds int) {
+		r := rand.New(rand.NewPCG(42, uint64(rounds)))
+		for round := range rounds {
+			for range 60 {
+				key := keys[r.IntN(len(keys))]
+				want := l.want[key]
+				n := min(int64([]int{1, 4096, 40000, 300 << 10}[r.IntN(4)]), int64(len(want)))
+				off := r.Int64N(int64(len(want)) - n + 1)
+				if got := df42ReadServed(t, l, key, byteRange{off, off + n - 1}); !bytes.Equal(got, want[off:off+n]) {
+					t.Fatalf("%s round %d: %s [%d,+%d) differs", stage, round, key, off, n)
+				}
+			}
+			if round == 0 {
+				l.s.purgeReadCaches()
+			}
+		}
+		// a sequential scan by consecutive requests
+		want := l.want["v2"]
+		for off := int64(0); off < int64(len(want)); off += 24 << 10 {
+			end := min(off+24<<10, int64(len(want)))
+			if got := df42ReadServed(t, l, "v2", byteRange{off, end - 1}); !bytes.Equal(got, want[off:end]) {
+				t.Fatalf("%s: scan at %d differs", stage, off)
+			}
+		}
+	}
+	check("cold", 3)
+	st := pc.stats()
+	if st.Hits == 0 || st.Admits == 0 {
+		t.Fatalf("windowed units did not use the cache: %+v", st)
+	}
+	seg := false
+	pc.mu.Lock()
+	for k := range pc.m {
+		seg = seg || k.seg > 0
+	}
+	pc.mu.Unlock()
+	if !seg {
+		t.Fatal("no segment program cached")
+	}
+	// concurrent served readers on the same programs
+	var wg sync.WaitGroup
+	errs := make(chan string, 8)
+	for w := range 8 {
+		wg.Go(func() {
+			r := rand.New(rand.NewPCG(uint64(w), 42))
+			for range 40 {
+				key := keys[r.IntN(len(keys))]
+				want := l.want[key]
+				n := min(int64(1+r.IntN(70<<10)), int64(len(want)))
+				off := r.Int64N(int64(len(want)) - n + 1)
+				rd := l.s.openObjectReader(l.man(key), byteRange{off, off + n - 1})
+				var got []byte
+				for {
+					b, err := rd.next()
+					got = append(got, b...)
+					if err != nil {
+						if err.Error() != "EOF" {
+							errs <- err.Error()
+						}
+						break
+					}
+				}
+				rd.close()
+				if !bytes.Equal(got, want[off:off+n]) {
+					errs <- key + " concurrent range differs"
+					return
+				}
+			}
+		})
+	}
+	wg.Wait()
+	close(errs)
+	for e := range errs {
+		t.Fatal(e)
+	}
+	if st := pc.stats(); st.Bytes > st.Budget {
+		t.Fatalf("over budget: %+v", st)
+	}
+	// in-process maintenance: revert every record, re-optimize, read with the same (warm) cache
+	if _, err := l.s.AuthorityRevertAll(); err != nil {
+		t.Fatal(err)
+	}
+	check("reverted", 1)
+	pol := OptimizePolicy{AuthPolicy: AuthPolicy{Apply: true, Order: "oldest", MaxDepth: 2, MaxBases: 2, MinSaving: .05}, Profile: "archive"}
+	if rep := l.optimize(pol); rep.Failed != 0 {
+		t.Fatalf("re-optimize: %+v", rep)
+	}
+	check("re-optimized", 2)
+	l.verifyOK("re-optimized")
+	l.reclaim()
+	check("reclaimed and reopened", 2)
+	l.verifyOK("reopened")
+}
+
+func sha256Sum(b []byte) [32]byte { return sha256.Sum256(b) }
+
+// FuzzDF42Compile: an arbitrary operation list either does not compile or materializes, for any window and
+// batch size, exactly the operations it was compiled from.
+func FuzzDF42Compile(f *testing.F) {
+	f.Add([]byte{3, 0, 1, 5, 1, 2, 7, 2, 9}, int64(0), uint16(3))
+	f.Add([]byte{1, 1, 4, 0, 0, 0, 0, 2, 0, 9}, int64(3), uint16(1))
+	f.Fuzz(func(t *testing.T, b []byte, start int64, lim uint16) {
+		// each op: kind (0 ADD, 1 COPY, 2 residual COPY), length 1..32, then (COPY) base and offset byte
+		var ops []xdOp
+		tpos := int64(1000)
+		for len(b) >= 2 && len(ops) < 64 {
+			kind, n := b[0]%3, int64(b[1]%32)+1
+			b = b[2:]
+			o := xdOp{tpos: tpos, n: n, base: -1}
+			if kind == 0 {
+				o.lit = bytes.Repeat([]byte{byte(n)}, int(n))
+			} else {
+				if len(b) < 2 {
+					break
+				}
+				o.base, o.off = int(b[0]%4), int64(b[1])*7
+				b = b[2:]
+				if kind == 2 {
+					o.res = bytes.Repeat([]byte{byte(n + 1)}, int(n))
+				}
+			}
+			ops = append(ops, o)
+			tpos += n
+		}
+		span := tpos - 1000
+		if len(b) > 0 && b[0]&1 == 1 {
+			span++ // a frame the operations do not cover exactly must not compile
+		}
+		p := xdCompile(xdFrame{tpos: 1000, span: span}, ops)
+		if p == nil {
+			if len(ops) > 0 && span == tpos-1000 {
+				t.Fatalf("an exact cover of %d ops did not compile", len(ops))
+			}
+			return
+		}
+		if span != tpos-1000 {
+			t.Fatal("an inexact cover compiled")
+		}
+		off := 1000 + (start%span+span)%span
+		got := p.ops(nil, off, 1000+span, int(lim%70)+1)
+		j := 0
+		for j < len(ops) && ops[j].tpos+ops[j].n <= off {
+			j++
+		}
+		for k, o := range got {
+			w := ops[j+k]
+			if o.tpos != w.tpos || o.n != w.n || o.base != w.base || w.base >= 0 && o.off != w.off || !bytes.Equal(o.lit, w.lit) || !bytes.Equal(o.res, w.res) {
+				t.Fatalf("op %d: %+v, want %+v", j+k, o, w)
+			}
+		}
+		if want := min(int(lim%70)+1, len(ops)-j); len(got) != want {
+			t.Fatalf("%d ops materialized, want %d", len(got), want)
+		}
+	})
 }
