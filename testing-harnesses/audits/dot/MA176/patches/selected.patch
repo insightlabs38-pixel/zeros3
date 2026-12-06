@@ -1,0 +1,120 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -50695,15 +50695,12 @@
+ // in the catalog fails the whole listing rather than silently omitting
+ // it.
+ func (srv *Server) handleSnapshotList(w http.ResponseWriter) {
+-	descs, err := srv.store.listSnapshots()
++	summaries, err := srv.store.listSnapshotSummaries176()
+ 	if err != nil {
+ 		writeSyncError(w, http.StatusInternalServerError, "SnapshotCorrupt", err.Error())
+ 		return
+ 	}
+-	summaries := make([]snapshotSummary, len(descs))
+-	for i, d := range descs {
+-		summaries[i] = summarizeSnapshot(d)
+-	}
++
+ 	writeSyncJSON(w, http.StatusOK, snapshotListResponse{Snapshots: summaries})
+ }
+ 
+@@ -58001,6 +57998,12 @@
+ }
+ 
+ func (s *Store) scanSnapshotsWithPages(notePage func([32]byte)) (valid []snapshotDescriptorV1, issues []VerifyIssue) {
++	return s.scanSnapshotCatalog176(notePage, nil)
++}
++
++// A visit consumes each verified flat descriptor synchronously.
++func (s *Store) scanSnapshotCatalog176(notePage func([32]byte), visit func(snapshotDescriptorV1)) (valid []snapshotDescriptorV1, issues []VerifyIssue) {
++	var work bytes.Buffer
+ 	dir := filepath.Join(s.root, "snapshots")
+ 	ents, err := os.ReadDir(dir)
+ 	if err != nil {
+@@ -58020,7 +58023,14 @@
+ 			issues = append(issues, VerifyIssue{Kind: "invalid", Subject: "snapshots/" + name, Detail: "unexpected file name in snapshot store"})
+ 			continue
+ 		}
+-		data, rerr := readBoundedFile(filepath.Join(dir, name), maxSnapshotPayload+snapshotHeaderSize+4)
++		path := filepath.Join(dir, name)
++		var data []byte
++		var rerr error
++		if visit != nil {
++			data, rerr = readSnapshotOwned113(path, maxSnapshotPayload+snapshotHeaderSize+4, &work)
++		} else {
++			data, rerr = readBoundedFile(path, maxSnapshotPayload+snapshotHeaderSize+4)
++		}
+ 		if rerr != nil {
+ 			issues = append(issues, VerifyIssue{Kind: "missing", Subject: "snapshot:" + id, Detail: rerr.Error()})
+ 			continue
+@@ -58034,12 +58044,36 @@
+ 			issues = append(issues, VerifyIssue{Kind: "corrupt", Subject: "snapshot:" + id, Detail: "descriptor's snapshot_id does not match its own file name"})
+ 			continue
+ 		}
+-		valid = append(valid, d)
++		if visit == nil {
++			valid = append(valid, d)
++		} else {
++			visit(d)
++		}
+ 	}
+ 	sort.Slice(valid, func(i, j int) bool { return valid[i].SnapshotID < valid[j].SnapshotID })
+ 	return valid, issues
+ }
+ 
++// Bound retained scratch without changing the original over-limit
++// sentinel or any bytes consumed by the native descriptor verifier.
++func readSnapshotOwned113(path string, limit int64, b *bytes.Buffer) ([]byte, error) {
++	f, e := os.Open(path)
++	if e != nil {
++		return nil, e
++	}
++	defer f.Close()
++	b.Reset()
++	_, e = io.CopyN(b, f, limit+1)
++	if e == io.EOF {
++		e = nil
++	}
++	out := b.Bytes()
++	if b.Cap() > 1<<20 {
++		*b = bytes.Buffer{}
++	}
++	return out, e
++}
++
+ type snapshotPagesGCReport struct {
+ 	Live       int   `json:"live_pages"`
+ 	Candidates int   `json:"unreferenced_pages"`
+@@ -58151,6 +58185,32 @@
+ 	return valid, nil
+ }
+ 
++// listSnapshotSummaries176 never exposes a partial catalog.
++func (s *Store) listSnapshotSummaries176() ([]snapshotSummary, error) {
++	// The flat path is qualified independently. Paged stores retain the
++	// original scan until repeated proof work has its own qualification.
++	if slices.Contains(s.formatSnapshot().Features, snapshotPagesFeature) {
++		descs, e := s.listSnapshots()
++		if e != nil {
++			return nil, e
++		}
++		summaries := make([]snapshotSummary, len(descs))
++		for i, d := range descs {
++			summaries[i] = summarizeSnapshot(d)
++		}
++		return summaries, nil
++	}
++	s.snapshotMu.RLock()
++	defer s.snapshotMu.RUnlock()
++	summaries := make([]snapshotSummary, 0)
++	_, issues := s.scanSnapshotCatalog176(nil, func(d snapshotDescriptorV1) { summaries = append(summaries, summarizeSnapshot(d)) })
++	if len(issues) > 0 {
++		iss := issues[0]
++		return nil, fmt.Errorf("%w: %s: %s (and %d more issue(s))", errSnapshotCorrupt, iss.Subject, iss.Detail, len(issues)-1)
++	}
++	return summaries, nil
++}
++
+ // readSnapshot looks up exactly one snapshot by ID, validating the ID
+ // before it is ever turned into a path (see validSnapshotID's own doc
+ // comment) and fully validating the file's content via
