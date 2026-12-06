@@ -1,0 +1,55 @@
+LR88	blocked	two-bursts	1	1	128	64607	8	12862
+LR88	blocked	two-bursts	1	2	128	64607	8	13438
+LR88	blocked	two-bursts	1	0	128	64607	128	13154
+LR88	blocked	two-bursts	2	2	128	64607	8	12476
+LR88	blocked	two-bursts	2	0	128	64607	128	13087
+LR88	blocked	two-bursts	2	1	128	64607	8	14794
+LR88	blocked	two-bursts	3	0	128	64607	128	13336
+LR88	blocked	two-bursts	3	1	128	64607	8	12858
+LR88	blocked	two-bursts	3	2	128	64607	8	13082
+LR88	blocked	one-in-nine-skipped	0	0	340	176706	340	35125
+LR88	blocked	one-in-nine-skipped	0	1	340	176706	44	34520
+LR88	blocked	one-in-nine-skipped	0	2	340	182439	20	36409
+LR88	blocked	one-in-nine-skipped	1	1	340	176706	44	34752
+LR88	blocked	one-in-nine-skipped	1	2	340	182439	20	34896
+LR88	blocked	one-in-nine-skipped	1	0	340	176706	340	37430
+LR88	blocked	one-in-nine-skipped	2	2	340	182439	20	35041
+LR88	blocked	one-in-nine-skipped	2	0	340	176706	340	36551
+LR88	blocked	one-in-nine-skipped	2	1	340	176706	44	35626
+LR88	blocked	one-in-nine-skipped	3	0	340	176706	340	35197
+LR88	blocked	one-in-nine-skipped	3	1	340	176706	44	34626
+LR88	blocked	one-in-nine-skipped	3	2	340	182439	20	34455
+--- PASS: TestLR88Native (2.02s)
+=== RUN   TestLR88OrdinaryReachTrace
+=== RUN   TestLR88OrdinaryReachTrace/false
+TRACE88	false	213	213
+LR88	ordinary	false	0	0	213	13037790	213	9919
+LR88	ordinary	false	0	1	213	13037790	62	9623
+LR88	ordinary	false	0	2	213	13037790	62	10463
+LR88	ordinary	false	1	1	213	13037790	62	10050
+LR88	ordinary	false	1	2	213	13037790	62	9581
+LR88	ordinary	false	1	0	213	13037790	213	10040
+LR88	ordinary	false	2	2	213	13037790	62	10014
+LR88	ordinary	false	2	0	213	13037790	213	9667
+LR88	ordinary	false	2	1	213	13037790	62	9316
+LR88	ordinary	false	3	0	213	13037790	213	8789
+LR88	ordinary	false	3	1	213	13037790	62	9173
+LR88	ordinary	false	3	2	213	13037790	62	9886
+=== RUN   TestLR88OrdinaryReachTrace/true
+TRACE88	true	213	213
+LR88	ordinary	true	0	0	213	13037790	213	362622
+LR88	ordinary	true	0	1	213	13037790	62	15166
+LR88	ordinary	true	0	2	213	13037790	62	13673
+LR88	ordinary	true	1	1	213	13037790	62	9808
+LR88	ordinary	true	1	2	213	13037790	62	10650
+LR88	ordinary	true	1	0	213	13037790	213	10520
+LR88	ordinary	true	2	2	213	13037790	62	10751
+LR88	ordinary	true	2	0	213	13037790	213	9899
+LR88	ordinary	true	2	1	213	13037790	62	11077
+LR88	ordinary	true	3	0	213	13037790	213	8396
+LR88	ordinary	true	3	1	213	13037790	62	8110
+LR88	ordinary	true	3	2	213	13037790	62	8364
+--- PASS: TestLR88OrdinaryReachTrace (1.25s)
+    --- PASS: TestLR88OrdinaryReachTrace/false (0.30s)
+    --- PASS: TestLR88OrdinaryReachTrace/true (0.95s)
+PASS

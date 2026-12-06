@@ -1,0 +1,120 @@
+LR88	ordinary	false	0	2	213	13037790	62	9463
+LR88	ordinary	false	1	1	213	13037790	62	9315
+LR88	ordinary	false	1	2	213	13037790	62	11209
+LR88	ordinary	false	1	0	213	13037790	213	12469
+LR88	ordinary	false	2	2	213	13037790	62	10604
+LR88	ordinary	false	2	0	213	13037790	213	14444
+LR88	ordinary	false	2	1	213	13037790	62	11023
+LR88	ordinary	false	3	0	213	13037790	213	17844
+LR88	ordinary	false	3	1	213	13037790	62	11543
+LR88	ordinary	false	3	2	213	13037790	62	10326
+=== RUN   TestLR88OrdinaryReachTrace/true
+TRACE88	true	213	213
+LR88	ordinary	true	0	0	213	13037790	213	69445
+LR88	ordinary	true	0	1	213	13037790	62	9362
+LR88	ordinary	true	0	2	213	13037790	62	9266
+LR88	ordinary	true	1	1	213	13037790	62	8983
+LR88	ordinary	true	1	2	213	13037790	62	8978
+LR88	ordinary	true	1	0	213	13037790	213	9758
+LR88	ordinary	true	2	2	213	13037790	62	9248
+LR88	ordinary	true	2	0	213	13037790	213	9428
+LR88	ordinary	true	2	1	213	13037790	62	10237
+LR88	ordinary	true	3	0	213	13037790	213	8358
+LR88	ordinary	true	3	1	213	13037790	62	8579
+LR88	ordinary	true	3	2	213	13037790	62	8386
+--- PASS: TestLR88OrdinaryReachTrace (0.93s)
+    --- PASS: TestLR88OrdinaryReachTrace/false (0.42s)
+    --- PASS: TestLR88OrdinaryReachTrace/true (0.52s)
+=== RUN   TestLR88CorpusTrace
+LR88	Go-SQLite-CAR	mixed-corpus	0	0	71	5924519	71	4124
+LR88	Go-SQLite-CAR	mixed-corpus	0	1	71	5924519	29	4226
+LR88	Go-SQLite-CAR	mixed-corpus	0	2	71	5924519	29	3892
+LR88	Go-SQLite-CAR	mixed-corpus	1	1	71	5924519	29	4339
+LR88	Go-SQLite-CAR	mixed-corpus	1	2	71	5924519	29	4711
+LR88	Go-SQLite-CAR	mixed-corpus	1	0	71	5924519	71	4904
+LR88	Go-SQLite-CAR	mixed-corpus	2	2	71	5924519	29	4805
+LR88	Go-SQLite-CAR	mixed-corpus	2	0	71	5924519	71	10714
+LR88	Go-SQLite-CAR	mixed-corpus	2	1	71	5924519	29	3770
+LR88	Go-SQLite-CAR	mixed-corpus	3	0	71	5924519	71	8159
+LR88	Go-SQLite-CAR	mixed-corpus	3	1	71	5924519	29	3909
+LR88	Go-SQLite-CAR	mixed-corpus	3	2	71	5924519	29	4130
+--- PASS: TestLR88CorpusTrace (0.10s)
+=== RUN   TestLR88KeepsIndependentFallback
+FALLBACK88	6	1
+--- PASS: TestLR88KeepsIndependentFallback (0.00s)
+=== RUN   TestLR88Native
+LR88	raw	dense	0	0	384	11551232	384	8201
+LR88	raw	dense	0	1	384	11551232	52	7855
+LR88	raw	dense	0	2	384	11551232	52	7567
+LR88	raw	dense	1	1	384	11551232	52	7595
+LR88	raw	dense	1	2	384	11551232	52	7533
+LR88	raw	dense	1	0	384	11551232	384	7529
+LR88	raw	dense	2	2	384	11551232	52	8563
+LR88	raw	dense	2	0	384	11551232	384	11408
+LR88	raw	dense	2	1	384	11551232	52	22027
+LR88	raw	dense	3	0	384	11551232	384	36327
+LR88	raw	dense	3	1	384	11551232	52	36616
+LR88	raw	dense	3	2	384	11551232	52	32073
+LR88	raw	stride3	0	0	128	3151360	128	9248
+LR88	raw	stride3	0	1	128	3151360	128	4829
+LR88	raw	stride3	0	2	128	3151360	128	5242
+LR88	raw	stride3	1	1	128	3151360	128	5410
+LR88	raw	stride3	1	2	128	3151360	128	5260
+LR88	raw	stride3	1	0	128	3151360	128	30955
+LR88	raw	stride3	2	2	128	3151360	128	12362
+LR88	raw	stride3	2	0	128	3151360	128	5773
+LR88	raw	stride3	2	1	128	3151360	128	20695
+LR88	raw	stride3	3	0	128	3151360	128	15415
+LR88	raw	stride3	3	1	128	3151360	128	4046
+LR88	raw	stride3	3	2	128	3151360	128	3820
+LR88	raw	two-bursts	0	0	128	3806720	128	51721
+LR88	raw	two-bursts	0	1	128	3806720	20	24989
+LR88	raw	two-bursts	0	2	128	3806720	20	21083
+LR88	raw	two-bursts	1	1	128	3806720	20	8611
+LR88	raw	two-bursts	1	2	128	3806720	20	9615
+LR88	raw	two-bursts	1	0	128	3806720	128	5464
+LR88	raw	two-bursts	2	2	128	3806720	20	15525
+LR88	raw	two-bursts	2	0	128	3806720	128	6088
+LR88	raw	two-bursts	2	1	128	3806720	20	50811
+LR88	raw	two-bursts	3	0	128	3806720	128	16431
+LR88	raw	two-bursts	3	1	128	3806720	20	14993
+LR88	raw	two-bursts	3	2	128	3806720	20	12966
+LR88	raw	one-in-nine-skipped	0	0	340	10467952	340	32667
+LR88	raw	one-in-nine-skipped	0	1	340	10467952	64	7911
+LR88	raw	one-in-nine-skipped	0	2	340	10599728	48	11231
+LR88	raw	one-in-nine-skipped	1	1	340	10467952	64	7439
+LR88	raw	one-in-nine-skipped	1	2	340	10599728	48	8420
+LR88	raw	one-in-nine-skipped	1	0	340	10467952	340	7724
+LR88	raw	one-in-nine-skipped	2	2	340	10599728	48	9159
+LR88	raw	one-in-nine-skipped	2	0	340	10467952	340	7622
+LR88	raw	one-in-nine-skipped	2	1	340	10467952	64	7206
+LR88	raw	one-in-nine-skipped	3	0	340	10467952	340	6945
+LR88	raw	one-in-nine-skipped	3	1	340	10467952	64	7491
+LR88	raw	one-in-nine-skipped	3	2	340	10599728	48	6760
+LR88	blocked	dense	0	0	384	195726	384	38980
+LR88	blocked	dense	0	1	384	195726	12	37723
+LR88	blocked	dense	0	2	384	195726	12	39015
+LR88	blocked	dense	1	1	384	195726	12	38223
+LR88	blocked	dense	1	2	384	195726	12	38058
+LR88	blocked	dense	1	0	384	195726	384	38496
+LR88	blocked	dense	2	2	384	195726	12	37939
+LR88	blocked	dense	2	0	384	195726	384	37902
+LR88	blocked	dense	2	1	384	195726	12	38042
+LR88	blocked	dense	3	0	384	195726	384	38768
+LR88	blocked	dense	3	1	384	195726	12	37986
+LR88	blocked	dense	3	2	384	195726	12	37483
+LR88	blocked	stride3	0	0	128	55342	128	10414
+LR88	blocked	stride3	0	1	128	55342	128	10761
+LR88	blocked	stride3	0	2	128	55342	128	10780
+LR88	blocked	stride3	1	1	128	55342	128	10707
+LR88	blocked	stride3	1	2	128	55342	128	10336
+LR88	blocked	stride3	1	0	128	55342	128	11200
+LR88	blocked	stride3	2	2	128	55342	128	10376
+LR88	blocked	stride3	2	0	128	55342	128	10441
+LR88	blocked	stride3	2	1	128	55342	128	10603
+LR88	blocked	stride3	3	0	128	55342	128	10476
+LR88	blocked	stride3	3	1	128	55342	128	10818
+LR88	blocked	stride3	3	2	128	55342	128	10526
+LR88	blocked	two-bursts	0	0	128	64607	128	14415
+LR88	blocked	two-bursts	0	1	128	64607	8	16007
+LR88	blocked	two-bursts	0	2	128	64607	8	15263

@@ -1,0 +1,4 @@
+id	status	evidence	next
+LR88-F01	PROMISING_NEEDS_VALIDATION	Useful physical ReadAt 213 to 62 and 71 to 29; authenticated cached loopback GETs 133 to 42 at equal bytes.	Build a hint for the existing proof rather than copying its logic.
+LR88-F02	NO_BENEFIT	Bounded 32 KiB gap admission did not improve real traces over strict contiguity.	Reject gap complexity for MA146.
+LR88-F03	PROMISING	One bad record in a six-record grouped read retried only its original proof and accepted its valid duplicate.	Keep original failure precedence and newest locator checks in integration.
