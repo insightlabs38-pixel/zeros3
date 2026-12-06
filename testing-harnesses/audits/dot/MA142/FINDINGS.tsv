@@ -1,0 +1,3 @@
+id	symbol	mechanism	evidence	status
+MA142-001	copyAtTierH;carryLivePacksOnce;rebalanceStore	Reuse worker/private sequential proof readers with the existing snapshot lock	96 to 2 and 384 to ~6–8 opens in grouped native probes; remote proof and fail-closed checks match	Selected
+MA142-002	looseProof142	Stream authenticated proof from existing loose path, allocate worker span only for larger file	7.11 MB to 47.4 KB cumulative allocation for 96 x 64 KiB; exact verified results	Selected lazy variant

@@ -1,0 +1,3 @@
+34700:func (s *Store) copyAtTier(sum [32]byte, t tier, skip map[int32]bool) error {
+34894:func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func([32]byte) tier, target int64, enc packEncoding, res *RepackResult, bad *[]carryFailure) (*packCarry, error) {
+40444:func tierRebalance(storeDir string, opt rebalanceOptions) (RebalanceResult, error) {

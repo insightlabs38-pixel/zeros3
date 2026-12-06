@@ -1,0 +1,6 @@
+# Qualification
+
+- The intermediate combined handle variant and the refined lazy combined variant passed targeted native tier qualification. Refined: 17 conventional tests, covering missing/corrupt proof input, ordinary tier moves, both crash sequences, raw duplicate fallback, multipart roots, old layout ordering and concurrent online maintenance. Source order and all existing verification remain unchanged.
+- Remote holdout used eight genuinely offloaded packs on the existing authenticated local test endpoint, reopened as stubs. Four stubs and 32 raw/local-overlay record proofs matched direct verification, and all live object bodies verified afterward. This is not a real cloud provider performance test.
+- Both candidates explicitly held private handles only inside the original serial/probe phases. The proof counter/control tests cover snapshot reload, corruption that can fall back to a good copy, both copies skipped, wrong tier, and hot-loose fallback. Loose size controls included empty, smaller, exact block, nonmultiple and large bodies; wrong digest and absent files never passed.
+- The selected refinement passed 12 targeted race results (two repetitions of six cases), ordinary Go vet and standalone standard-library build. No full root suite was run.

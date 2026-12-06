@@ -1,0 +1,36 @@
+grid: shape width open_count handle_count open_us handle_us paired_ratio
+alternating 4096 384.0 384.0 2246.5 1476.5 0.666
+alternating 64 384.0 384.0 1025.0 1092.0 1.148
+alternating 65536 384.0 384.0 29172.0 25434.0 0.913
+cold-grouped 4096 384.0 7.5 2392.5 1194.0 0.513
+cold-grouped 64 384.0 7.5 866.5 274.0 0.287
+cold-grouped 65536 384.0 7.5 26089.5 33037.5 1.313
+grouped 4096 384.0 8.0 1574.0 1107.5 0.7
+grouped 64 384.0 8.0 948.0 278.0 0.297
+grouped 65536 384.0 6.5 21237.5 54431.0 2.283
+one 4096 96.0 2.0 547.5 519.5 0.952
+one 64 96.0 2.0 319.0 158.0 0.476
+one 65536 96.0 2.0 5654.5 9614.5 1.756
+wide: tier shape gc baseline_us handle_us paired_ratio
+cold alternating no-gc 11888.0 11844.0 0.997
+cold alternating normal 38117.5 36849.5 0.952
+cold grouped no-gc 13302.0 12594.5 0.928
+cold grouped normal 33546.5 35107.5 0.962
+cold one no-gc 3591.5 3410.0 0.942
+cold one normal 12030.0 11310.5 0.945
+warm alternating no-gc 11507.5 11185.5 0.971
+warm alternating normal 35056.0 29335.5 0.844
+warm grouped no-gc 12425.5 11892.5 0.925
+warm grouped normal 36421.5 43641.0 1.023
+warm one no-gc 3692.5 3493.5 0.941
+warm one normal 6176.5 5436.0 0.956
+loose-grid.log width baseline_alloc stream_alloc paired_wall_ratio
+64 83712.0 47360.0 0.716
+4096 501504.0 47360.0 0.795
+65536 7118080.0 47360.0 0.675
+524288 51155548.0 47360.0 0.799
+lazy-grid.log width baseline_alloc stream_alloc paired_wall_ratio
+64 83712.0 14592.0 0.855
+4096 501504.0 14592.0 0.737
+65536 7112632.0 47360.0 0.779
+524288 51158072.0 47360.0 0.831

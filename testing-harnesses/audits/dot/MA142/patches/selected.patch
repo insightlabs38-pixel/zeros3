@@ -1,0 +1,132 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -9051,9 +9051,10 @@
+ // read bytes: every record is still checked against its header and digest, and
+ // the cache drops the handle whenever the pack snapshot or the pack changes.
+ type packHandles struct {
+-	st   *packState
+-	pack int32
+-	f    *packFile
++	st         *packState
++	pack       int32
++	f          *packFile
++	looseProof []byte
+ }
+ 
+ func (h *packHandles) close() {
+@@ -34698,6 +34699,12 @@
+ // copyAtTier proves a verified copy of a chunk exists in tier t outside the
+ // packs in skip; hot also accepts a loose file.
+ func (s *Store) copyAtTier(sum [32]byte, t tier, skip map[int32]bool) error {
++	return s.copyAtTierH(sum, t, skip, nil)
++}
++
++// copyAtTierH uses the worker's existing last-pack reader. Candidate proof,
++// error precedence and hot-loose fallback are identical to copyAtTier.
++func (s *Store) copyAtTierH(sum [32]byte, t tier, skip map[int32]bool, h *packHandles) error {
+ 	st := s.packSnap()
+ 	var locs [4]packLoc
+ 	var first error
+@@ -34705,7 +34712,7 @@
+ 		if loc.tier != t || skip[loc.pack] {
+ 			continue
+ 		}
+-		_, err := st.readPacked(sum, loc)
++		_, err := st.readPackedH(sum, loc, h)
+ 		if err == nil {
+ 			return nil
+ 		}
+@@ -34714,7 +34721,7 @@
+ 		}
+ 	}
+ 	if t == tierHot {
+-		if data, err := os.ReadFile(s.chunkPath(sum)); err == nil && sha256.Sum256(data) == sum {
++		if looseProof142(s.chunkPath(sum), sum, h) {
+ 			return nil
+ 		}
+ 	}
+@@ -34724,6 +34731,44 @@
+ 	return fmt.Errorf("no valid %s copy of chunk %x", t, sum)
+ }
+ 
++// looseProof142 verifies an already-named local copy without materializing
++// its body. The private worker scratch is lazy and reused across hot proofs.
++func looseProof142(path string, sum [32]byte, owner *packHandles) bool {
++	f, err := os.Open(path)
++	if err != nil {
++		return false
++	}
++	defer f.Close()
++	var fixed [4096]byte
++	buf := fixed[:]
++	if owner != nil && owner.looseProof != nil {
++		buf = owner.looseProof
++	}
++	seenFull := false
++	digest := sha256.New()
++	for {
++		n, e := f.Read(buf)
++		if n > 0 {
++			digest.Write(buf[:n])
++		}
++		if e == io.EOF {
++			var observed [32]byte
++			digest.Sum(observed[:0])
++			return observed == sum
++		}
++		if e != nil || n == 0 {
++			return false
++		}
++		if owner != nil && owner.looseProof == nil && n == len(buf) {
++			if seenFull {
++				owner.looseProof = make([]byte, 32<<10)
++				buf = owner.looseProof
++			}
++			seenFull = true
++		}
++	}
++}
++
+ // replacePacksTo is replacePacks with an optional placement: dest names the
+ // tier each live chunk must end up in (nil keeps every record in the tier of
+ // the pack carrying it). A live chunk is carried over unless a verified copy
+@@ -34952,7 +34997,7 @@
+ 				if dest == nil {
+ 					_, err = s.casReadH(req[i].sum, skip, h)
+ 				} else {
+-					err = s.copyAtTier(req[i].sum, t, skip)
++					err = s.copyAtTierH(req[i].sum, t, skip, h)
+ 				}
+ 				haveCopy[i] = err == nil
+ 			})
+@@ -35180,7 +35225,7 @@
+ 			if dest == nil {
+ 				_, needErr[i] = s.casReadH(c.sum, skip, h)
+ 			} else {
+-				needErr[i] = s.copyAtTier(c.sum, c.t, skip)
++				needErr[i] = s.copyAtTierH(c.sum, c.t, skip, h)
+ 			}
+ 		})
+ 	for i, c := range need {
+@@ -40309,17 +40354,20 @@
+ 	res.PacksRecode = 0
+ 	comp := newCompressor(opt.Compress)
+ 	var cres CompactResult
++	var tierProofHandles packHandles
+ 	for _, c := range redundantLoose {
+-		if err := s.copyAtTier(c.sum, c.t, nil); err != nil {
++		if err := s.copyAtTierH(c.sum, c.t, nil, &tierProofHandles); err != nil {
+ 			pack[c.t] = append(pack[c.t], c.compactCandidate)
+ 			continue
+ 		}
+ 		fireTestHook(hookBeforeLooseDelete)
+ 		if err := os.Remove(s.chunkPath(c.sum)); err != nil && !os.IsNotExist(err) {
++			tierProofHandles.close()
+ 			return res, fmt.Errorf("tier rebalance: removing redundant loose chunk: %w", err)
+ 		}
+ 		res.LooseRemoved++
+ 	}
++	tierProofHandles.close()
+ 	for t := tierWarm; t < numTiers; t++ {
+ 		sort.Slice(pack[t], func(i, j int) bool { return bytes.Compare(pack[t][i].sum[:], pack[t][j].sum[:]) < 0 })
+ 		batches, _ := planPackBatches(pack[t], opt.TargetBytes, 0) // min 0: nothing is deferred

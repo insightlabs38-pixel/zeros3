@@ -16,6 +16,7 @@ The audit branch root is historical. Work in a detached checkout of closed DF44 
 | MA139 | [release logical source bytes after stage encoding](MA139/patches/selected.patch) | 8bb5f6ce63dfe293ef13cd05474c2cf1597a2c2ebc1a0658856372c10b4bef1f |
 | MA140 | [smaller windows in existing adaptive maintenance](MA140/patches/selected.patch) | b6ece14806f4285509554761d3cff3afc4bf99eea1cd47c735f3fc01c7440d9e |
 | MA141 | [stable pack planning with explicit array ownership](MA141/patches/selected.patch) | 37215057f621d7331aff03b48d7a0ec342e46033e7670db0d2575c671f8dd4a2 |
+| MA142 | [reuse destination proof handles and bound loose hashing](MA142/patches/selected.patch) | 3e14af0b135f62636a2aa6f15c63a756ad97d4077c8e6586cf8b264510fd9b11 |
 
 [LR77](LR77/README.md), [LR78](LR78/README.md), [LR79](LR79/README.md), [LR80](LR80/README.md), and [LR81](LR81/README.md) preserve prototypes and negative cases. They do not change this selected chain. MA129's integrated keep gate and MA130's combined cache-fill variant are intentionally not selected. Use each batch's test receipt and scope; this chain has not been qualified as an upstream merge.
 
