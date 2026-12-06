@@ -1,2 +1,2 @@
 # Audit checkpoint
-MA197 complete: short persisted-locator search selected after native calibration and exact verification. LR131 compares compact representations of the immutable bucket boundaries.
+LR131 active: compare exact compressed bucket boundaries on synthetic and native persisted locators.

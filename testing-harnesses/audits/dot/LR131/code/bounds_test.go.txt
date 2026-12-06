@@ -1,0 +1,272 @@
+package lr131
+
+import (
+	"fmt"
+	"math/bits"
+	"math/rand/v2"
+	"os"
+	"runtime"
+	"slices"
+	"strconv"
+	"testing"
+	"time"
+)
+
+type g8 struct {
+	base int64
+	off  [16]uint8
+}
+type g16 struct {
+	base uint32
+	off  [32]uint16
+}
+type table struct {
+	a      []uint32
+	c      []g8
+	d      []g16
+	final  uint32
+	wide   []uint32
+	u      []uint64
+	sample []int64
+	slow   []uint32
+}
+
+func makeTable(a []uint32) *table {
+	n := len(a) - 1
+	x := &table{a: a, final: a[n], c: make([]g8, (n+15)/16), d: make([]g16, (n+31)/32)}
+	if len(x.c) > 0 && n%16 != 0 || len(x.d) > 0 && n%32 != 0 {
+		panic("fixture expects power of two")
+	}
+	for i := range x.c {
+		b := i * 16
+		g := &x.c[i]
+		g.base = int64(a[b])
+		if a[b+15]-a[b] > 255 {
+			g.base = ^int64(len(x.wide))
+			x.wide = append(x.wide, a[b:b+16]...)
+			continue
+		}
+		for j := range g.off {
+			g.off[j] = uint8(a[b+j] - a[b])
+		}
+	}
+	for i := range x.d {
+		b := i * 32
+		g := &x.d[i]
+		g.base = a[b]
+		// Dense-block fallback uses the same stock table in this mode.
+		// Benchmark dense cases separately and account for its full cost.
+		if a[b+31]-a[b] >= 65535 {
+			g.off[0] = 65535
+			continue
+		}
+		for j := range g.off {
+			g.off[j] = uint16(a[b+j] - a[b])
+		}
+	}
+	x.u = make([]uint64, (uint64(n)+uint64(x.final)+64)/64)
+	x.sample = make([]int64, (len(a)+15)/16)
+	for b, i := range a {
+		p := uint64(i) + uint64(b)
+		x.u[p>>6] |= 1 << (p & 63)
+	}
+	for k := range x.sample {
+		b := k * 16
+		end := min(b+15, n)
+		s := uint64(a[b]) + uint64(b)
+		e := uint64(a[end]) + uint64(end)
+		x.sample[k] = int64(s)
+		if (e>>6)-(s>>6) > 8 {
+			x.sample[k] = ^int64(len(x.slow))
+			x.slow = append(x.slow, a[b:end+1]...)
+		}
+	}
+	return x
+}
+func (x *table) get8(i int) uint32 {
+	if i == len(x.a)-1 {
+		return x.final
+	}
+	g := &x.c[i>>4]
+	j := i & 15
+	if g.base < 0 {
+		return x.wide[int(^g.base)+j]
+	}
+	return uint32(g.base) + uint32(g.off[j])
+}
+func (x *table) get16(i int) uint32 {
+	if i == len(x.a)-1 {
+		return x.final
+	}
+	g := &x.d[i>>5]
+	if g.off[0] == 65535 {
+		return x.a[i]
+	}
+	return g.base + uint32(g.off[i&31])
+}
+func (x *table) sel(i int) uint32 {
+	s := x.sample[i>>4]
+	j := i & 15
+	if s < 0 {
+		return x.slow[int(^s)+j]
+	}
+	k := int(s >> 6)
+	w := x.u[k] & (^uint64(0) << (s & 63))
+	for {
+		m := bits.OnesCount64(w)
+		if j < m {
+			break
+		}
+		j -= m
+		k++
+		w = x.u[k]
+	}
+	for ; j > 0; j-- {
+		w &= w - 1
+	}
+	return uint32(k*64 + bits.TrailingZeros64(w) - i)
+}
+func (x *table) pair(mode, b int) (uint32, uint32) {
+	switch mode {
+	case 0:
+		return x.a[b], x.a[b+1]
+	case 1:
+		g := &x.c[b>>4]
+		j := b & 15
+		if j == 15 {
+			return x.get8(b), x.get8(b + 1)
+		}
+		if g.base < 0 {
+			i := int(^g.base) + j
+			return x.wide[i], x.wide[i+1]
+		}
+		a := uint32(g.base)
+		return a + uint32(g.off[j]), a + uint32(g.off[j+1])
+	case 2:
+		g := &x.d[b>>5]
+		j := b & 31
+		if j == 31 {
+			return x.get16(b), x.get16(b + 1)
+		}
+		if g.off[0] == 65535 {
+			return x.a[b], x.a[b+1]
+		}
+		return g.base + uint32(g.off[j]), g.base + uint32(g.off[j+1])
+	default:
+		return x.sel(b), x.sel(b + 1)
+	}
+}
+func (x *table) bytes(mode int) int {
+	switch mode {
+	case 0:
+		return 4 * len(x.a)
+	case 1:
+		return 24*len(x.c) + 4*cap(x.wide) + 4
+	case 2:
+		n := 68*len(x.d) + 4
+		for _, g := range x.d {
+			if g.off[0] == 65535 {
+				return n + 4*len(x.a)
+			}
+		}
+		return n
+	default:
+		return 8*(len(x.u)+len(x.sample)) + 4*cap(x.slow)
+	}
+}
+func TestLR131(t *testing.T) {
+	n, _ := strconv.Atoi(os.Getenv("LR131_N"))
+	if n == 0 {
+		t.Skip("set rows")
+	}
+	seed, _ := strconv.ParseUint(os.Getenv("LR131_SEED"), 10, 64)
+	buckets := 1 << bits.Len(uint(n/8))
+	rng := rand.New(rand.NewPCG(seed, 71))
+	cluster := os.Getenv("LR131_DIST")
+	a := make([]uint32, buckets+1)
+	for i := 0; i < n; i++ {
+		k := rng.IntN(buckets)
+		if cluster == "double" && i%16 == 0 {
+			k = rng.IntN(2) + buckets/2
+		}
+		if cluster == "wide" && i%16 == 0 {
+			k = rng.IntN(64) + buckets/2
+		}
+		a[k+1]++
+	}
+	for b := 1; b < len(a); b++ {
+		a[b] += a[b-1]
+	}
+	x := makeTable(a)
+	for m := 0; m < 4; m++ {
+		for b := 0; b < buckets; b++ {
+			l, h := x.pair(m, b)
+			if l != a[b] || h != a[b+1] {
+				t.Fatalf("mode %d bucket %d: [%d,%d) want [%d,%d)", m, b, l, h, a[b], a[b+1])
+			}
+		}
+	}
+	// Unique short signatures and exact contiguous equal spans. Query index
+	// receives the same random numbers under every mode.
+	fps := make([]uint16, n)
+	for b := 0; b < buckets; b++ {
+		r := fps[a[b]:a[b+1]]
+		for i := range r {
+			r[i] = uint16(rng.Uint32())
+		}
+		slices.Sort(r)
+	}
+	q := make([]uint64, 1<<19)
+	for i := range q {
+		q[i] = uint64(rng.IntN(buckets))<<16 | uint64(uint16(rng.Uint32()))
+	}
+	for scenario := 0; scenario < 3; scenario++ {
+		if scenario == 2 {
+			for i, key := range q {
+				if i%5 != 0 {
+					continue
+				}
+				b := int(key >> 16)
+				if a[b+1] > a[b] {
+					q[i] = uint64(b)<<16 | uint64(fps[a[b]])
+				}
+			}
+		}
+		var reference uint64
+		for r := 0; r < 8; r++ {
+			for j := 0; j < 4; j++ {
+				m := (r + j) % 4
+				runtime.GC()
+				var sum uint64
+				t0 := time.Now()
+				for _, key := range q {
+					b := int(key >> 16)
+					lo, hi := x.pair(m, b)
+					if scenario == 0 {
+						sum += uint64(lo)<<32 | uint64(hi)
+						continue
+					}
+					k, _ := slices.BinarySearch(fps[lo:hi], uint16(key))
+					lo += uint32(k)
+					i := lo
+					for i < hi && fps[i] == uint16(key) {
+						i++
+					}
+					sum += uint64(lo)<<32 | uint64(i)
+				}
+				took := time.Since(t0)
+				if r == 0 && j == 0 {
+					reference = sum
+				}
+				if sum != reference {
+					t.Fatalf("timed mismatch mode %d", m)
+				}
+				extra := len(x.wide) / 16
+				if m == 3 {
+					extra = len(x.slow)
+				}
+				fmt.Printf("LR131 n=%d dist=%s seed=%d test=%d mode=%d bytes=%d extra=%d rep=%d q=%d ns=%d check=%x\n", n, cluster, seed, scenario, m, x.bytes(m), extra, r, len(q), took.Nanoseconds(), sum)
+			}
+		}
+	}
+}
