@@ -1,2 +1,2 @@
 # Audit checkpoint
-LR128 active: cumulative seal proofs under mixed local STORE traffic. Verified filesystem scope; report corrections distinguish MA192 tmpfs results from the new ext4 controls. MA193 is the latest selected engine patch.
+LR128 complete: true ext4 seal controls confirm the phase allocation savings, while mixed native traffic does not support a general latency claim. MA194 next qualifies exact sizing and rotation of duplicate-heavy raw segment batches.
