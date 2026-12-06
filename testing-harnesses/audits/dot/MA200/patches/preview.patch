@@ -1,0 +1,74 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -43263,10 +43263,14 @@
+ // acquire returns the pages first..last of key and the indexes of those the
+ // caller must fetch (pending pages it now owns).
+ func (r *remoteStore) acquire(key string, first, last int64) ([]*remotePage, []int64) {
+-	pages := make([]*remotePage, 0, last-first+1)
+-	var owned []int64
+ 	r.mu.Lock()
+ 	defer r.mu.Unlock()
++	return r.acquireLocked(key, first, last)
++}
++
++func (r *remoteStore) acquireLocked(key string, first, last int64) ([]*remotePage, []int64) {
++	pages := make([]*remotePage, 0, last-first+1)
++	var owned []int64
+ 	for i := first; i <= last; i++ {
+ 		k := remotePageKey{key, i}
+ 		if p := r.pages[k]; p != nil {
+@@ -43437,6 +43441,31 @@
+ 	}
+ }
+ 
++// reservePrefetch acquires the missing pages that this batch will actually
++// fill. Existing ready or pending pages do not consume its reservation.
++// Hold the page lock across counting and acquiring so a demand or another
++// prefetch cannot take ownership between those operations.
++func (r *remoteStore) reservePrefetch(key string, first, last int64) ([]*remotePage, []int64, int64) {
++	r.mu.Lock()
++	defer r.mu.Unlock()
++	left := remoteCacheBytes/2 - r.ahead.Load()
++	var need int64
++	for i := first; i <= last; i++ {
++		if r.pages[remotePageKey{key, i}] == nil {
++			need += remotePageBytes
++			if need > left {
++				return nil, nil, 0
++			}
++		}
++	}
++	if need == 0 {
++		return nil, nil, 0
++	}
++	r.ahead.Add(need)
++	pages, owned := r.acquireLocked(key, first, last)
++	return pages, owned, need
++}
++
+ // prefetch starts fetching the given [start, end) ranges of key into the
+ // cache without waiting. Ranges closer than remoteGapBytes are merged, so one
+ // GET carries several records; a store-wide budget of half the cache bounds
+@@ -43461,18 +43490,14 @@
+ 			continue
+ 		}
+ 		first, last := lo/remotePageBytes, (hi-1)/remotePageBytes
+-		bytes := (last - first + 1) * remotePageBytes
+-		if r.ahead.Add(bytes) > remoteCacheBytes/2 {
+-			r.ahead.Add(-bytes)
+-			return
++		pages, owned, bytes := r.reservePrefetch(key, first, last)
++		if bytes == 0 {
++			continue // an unaffordable range does not suppress smaller ranges
+ 		}
+-		pages, owned := r.acquire(key, first, last)
+ 		r.stats.PrefetchPages.Add(int64(len(owned)))
+ 		go func() {
+ 			defer r.ahead.Add(-bytes)
+-			if len(owned) > 0 {
+-				r.fill(key, size, pages, owned, first)
+-			}
++			r.fill(key, size, pages, owned, first)
+ 		}()
+ 	}
+ }

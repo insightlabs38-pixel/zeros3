@@ -1,0 +1,95 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"io"
+	"net/http"
+	"runtime"
+	"sync"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+type ma200Gate struct {
+	data    []byte
+	release chan struct{}
+	count   atomic.Int64
+}
+
+func (g *ma200Gate) RoundTrip(req *http.Request) (*http.Response, error) {
+	var a, b int64
+	if n, e := fmt.Sscanf(req.Header.Get("Range"), "bytes=%d-%d", &a, &b); e != nil || n != 2 || a < 0 || b < a || b >= int64(len(g.data)) {
+		return nil, fmt.Errorf("fixture received unexpected range")
+	}
+	g.count.Add(1)
+	select {
+	case <-g.release:
+	case <-req.Context().Done():
+		return nil, req.Context().Err()
+	}
+	h := http.Header{}
+	h.Set("Content-Range", fmt.Sprintf("bytes %d-%d/%d", a, b, len(g.data)))
+	return &http.Response{StatusCode: 206, Header: h, ContentLength: b - a + 1, Body: io.NopCloser(bytes.NewReader(g.data[a : b+1])), Request: req}, nil
+}
+
+func TestMA200PrefetchOwnership(t *testing.T) {
+	orig := remoteCacheBytes
+	remoteCacheBytes = 16 * remotePageBytes
+	defer func() { remoteCacheBytes = orig }()
+	g := &ma200Gate{data: make([]byte, 128*remotePageBytes), release: make(chan struct{})}
+	for i := range g.data {
+		g.data[i] = byte(i*31 + i/17)
+	}
+	r := newRemoteStore(remoteConfig{Endpoint: "http://fixture.invalid", Bucket: "native"})
+	r.creds = Credentials{AccessKeyID: "synthetic", SecretAccessKey: "synthetic-only"}
+	r.http = &http.Client{Transport: g}
+	key := "bundle"
+	size := int64(len(g.data))
+	prime := func(first, last int64) {
+		pages, _ := r.acquire(key, first, last)
+		for _, p := range pages {
+			off := p.k.idx * remotePageBytes
+			p.data = g.data[off : off+remotePageBytes]
+		}
+		r.settle(pages, nil)
+	}
+	prime(0, 7)
+	hit := func(a, b int64) [2]int64 { return [2]int64{a * remotePageBytes, b * remotePageBytes} }
+	// 0-9 has eight ready pages and two actually missing. A later small
+	// interval must still be admitted after one that cannot fit.
+	ranges := [][2]int64{hit(0, 10), hit(30, 58), hit(80, 83)}
+	r.prefetch(key, size, ranges)
+	if r.ahead.Load() != 5*remotePageBytes || r.stats.PrefetchPages.Load() != 5 {
+		close(g.release)
+		t.Fatalf("unexpected reservation bytes=%d pages=%d", r.ahead.Load(), r.stats.PrefetchPages.Load())
+	}
+	// Overlap cannot create a second owner while a previous fetch is held.
+	var wg sync.WaitGroup
+	for range 24 {
+		wg.Go(func() { r.prefetch(key, size, [][2]int64{hit(8, 10), hit(80, 83)}) })
+	}
+	wg.Wait()
+	if r.ahead.Load() != 5*remotePageBytes || r.stats.PrefetchPages.Load() != 5 {
+		close(g.release)
+		t.Fatal("duplicate ownership")
+	}
+	close(g.release)
+	for _, p := range []int64{8, 9, 80, 81, 82} {
+		out := make([]byte, remotePageBytes)
+		if e := r.readAt(key, size, out, p*remotePageBytes, true); e != nil || !bytes.Equal(out, g.data[p*remotePageBytes:(p+1)*remotePageBytes]) {
+			t.Fatal(e)
+		}
+	}
+	end := time.Now().Add(3 * time.Second)
+	for r.ahead.Load() != 0 {
+		if time.Now().After(end) {
+			t.Fatal("stale reservation")
+		}
+		runtime.Gosched()
+	}
+	if g.count.Load() != 2 {
+		t.Fatal("wanted two exact contiguous GETs", g.count.Load())
+	}
+}
