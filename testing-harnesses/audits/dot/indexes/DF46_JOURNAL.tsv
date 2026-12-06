@@ -1,3 +1,4 @@
 unit	base_engine_sha256	reviewed_symbols	evidence_kind	verdict	readme	patch
 MA224	b957ba9bf65d68e665d04f2eb31f1b56aa8e16756cad7011f366475023adb003	cold carry;stage workers;native dictionaries;rebalance	exact diff3;native P1;race P4;standalone	QUALIFIED FORWARD AUDIT	../MA224/README.md	../MA224/patches/merge-resolution.patch
 LR146	55d839e3c4cb72c6dc1d4f134e5ced84f2516c42672f7eaf0ff1a38807cd9143	encodeSnapshotDescriptor;snapshotPayload178;snapshotFrame178	4 full papers; stock A/A; 90 exact native frames	PROMISING (copy reduction)	../LR146/README.md	-
+MA225	55d839e3c4cb72c6dc1d4f134e5ced84f2516c42672f7eaf0ff1a38807cd9143	encodeSnapshotDescriptor;snapshotFrameWriter;applySnapshotDelta	native A/A; exact wire/limit; race	EFFECTIVE allocation	../MA225/README.md	../MA225/patches/selected.patch

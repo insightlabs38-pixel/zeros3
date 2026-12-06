@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -58605,7 +58605,17 @@
+ // by Key), so two encodes of the same logical content are byte-for-byte
+ // identical -- JSON encoding of a fixed-field-order struct with a
+ // pre-sorted slice is deterministic, no canonicalization pass needed.
++var ma225Mode int
++
+ func encodeSnapshotDescriptor(d snapshotDescriptorV1) ([]byte, error) {
++	if ma225Mode != 1 {
++		payload, err := snapshotPayload178(d)
++		if err != nil {
++			return nil, err
++		}
++		return snapshotFrame178(payload), nil
++	}
++
+ 	var w snapshotFrameWriter
+ 	if err := json.NewEncoder(&w).Encode(d); err != nil {
+ 		return nil, err

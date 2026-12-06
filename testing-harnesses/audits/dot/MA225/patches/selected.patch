@@ -1,0 +1,52 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -58603,14 +58603,45 @@
+ // one-shot immutable file. Entries are marshaled in whatever order the
+ // caller already sorted them into (captureSnapshotEntries always sorts
+ // by Key), so two encodes of the same logical content are byte-for-byte
+-// identical -- json.Marshal of a fixed-field-order struct with a
++// identical -- JSON encoding of a fixed-field-order struct with a
+ // pre-sorted slice is deterministic, no canonicalization pass needed.
+ func encodeSnapshotDescriptor(d snapshotDescriptorV1) ([]byte, error) {
+-	payload, err := snapshotPayload178(d)
+-	if err != nil {
++	var w snapshotFrameWriter
++	if err := json.NewEncoder(&w).Encode(d); err != nil {
+ 		return nil, err
+ 	}
+-	return snapshotFrame178(payload), nil
++	// Encoder.Encode adds exactly one trailing newline, not part of this frame.
++	n := w.n - 1
++	if n > maxSnapshotPayload {
++		return nil, fmt.Errorf("snapshot descriptor payload of %d bytes exceeds max %d", n, maxSnapshotPayload)
++	}
++	if len(w.frame) != snapshotHeaderSize+w.n || w.n == 0 || w.frame[len(w.frame)-1] != '\n' {
++		return nil, errors.New("snapshot descriptor encoder framing invariant")
++	}
++	frame := w.frame[:snapshotHeaderSize+n]
++	h := snapshotHeader178(n)
++	copy(frame, h[:])
++	return binary.BigEndian.AppendUint32(frame, crc32.Checksum(frame, castagnoliTable)), nil
++}
++
++type snapshotFrameWriter struct {
++	frame []byte
++	n     int
++}
++
++func (w *snapshotFrameWriter) Write(p []byte) (int, error) {
++	w.n += len(p)
++	if w.n > maxSnapshotPayload+1 {
++		// Count all bytes for the same limit error as Marshal, but do not
++		// allocate an output buffer for an already oversized descriptor.
++		w.frame = nil
++		return len(p), nil
++	}
++	if w.frame == nil {
++		w.frame = make([]byte, snapshotHeaderSize, snapshotHeaderSize+len(p)+3)
++	}
++	w.frame = append(w.frame, p...)
++	return len(p), nil
+ }
+ 
+ func snapshotPayload178(d snapshotDescriptorV1) ([]byte, error) {

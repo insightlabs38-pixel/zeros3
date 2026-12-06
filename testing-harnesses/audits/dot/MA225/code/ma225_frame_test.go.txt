@@ -1,0 +1,87 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/json"
+	"fmt"
+	"hash/crc32"
+	"runtime"
+	"runtime/debug"
+	"strings"
+	"testing"
+	"time"
+)
+
+func ma225Stock(d snapshotDescriptorV1) ([]byte, error) {
+	payload, err := snapshotPayload178(d)
+	if err != nil {
+		return nil, err
+	}
+	return snapshotFrame178(payload), nil
+}
+
+func TestMA225FrameEquivalence(t *testing.T) {
+	for _, yr := range []int{-1, 0, 1, 2026, 9999, 10000} {
+		for _, zone := range []int{-7 * 3600, 0, 5*3600 + 1800} {
+			d := snapshotDescriptorV1{
+				SnapshotFormatVersion: snapshotFormatVersion,
+				SnapshotID:            "00000000-0000-7000-8000-000000000001",
+				CreatedAt:             time.Date(yr, 12, 6, 1, 23, 45, 123456789, time.FixedZone("offset", zone)),
+				SourceBucket:          "arbitrary", SourcePrefix: "<esc>\n\r\t\\\"é\u2029",
+			}
+			for _, entries := range [][]snapshotEntryV1{nil, {}, {{Key: "é\xff\u2028\x00", ETag: "\"<&>"}}} {
+				d.Entries = entries
+				a, ae := ma225Stock(d)
+				b, be := encodeSnapshotDescriptor(d)
+				if fmt.Sprint(ae) != fmt.Sprint(be) || !bytes.Equal(a, b) {
+					t.Fatalf("year=%d zone=%d entries=%v error parity: %v / %v", yr, zone, entries, ae, be)
+				}
+				if be == nil {
+					n := int(binary.BigEndian.Uint32(b[6:10]))
+					if n != len(b)-snapshotHeaderSize-4 || !json.Valid(b[snapshotHeaderSize:len(b)-4]) ||
+						crc32.Checksum(b[:len(b)-4], castagnoliTable) != binary.BigEndian.Uint32(b[len(b)-4:]) {
+						t.Fatal("header/payload/CRC mismatch")
+					}
+				}
+			}
+		}
+	}
+}
+
+func TestMA225FramePayloadLimit(t *testing.T) {
+	d := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, CreatedAt: time.Unix(1, 0).UTC()}
+	const width = 1 << 20
+	d.Entries = make([]snapshotEntryV1, 256)
+	head, err := json.Marshal(d)
+	if err != nil {
+		t.Fatal(err)
+	}
+	block := strings.Repeat("a", width)
+	for i := range 255 {
+		d.Entries[i].ContentType = block
+	}
+	for _, off := range []int{-1, 0, 1} {
+		left := maxSnapshotPayload + off - len(head) - 255*width
+		if left < 0 || left > len(block) {
+			t.Fatal(left)
+		}
+		d.Entries[255].ContentType = block[:left]
+		emit := func(fn func(snapshotDescriptorV1) ([]byte, error)) (int, [32]byte, string) {
+			runtime.GC()
+			runtime.GC()
+			b, err := fn(d)
+			return len(b), sha256.Sum256(b), fmt.Sprint(err)
+		}
+		oldN, oldDigest, oldErr := emit(ma225Stock)
+		n, digest, msg := emit(encodeSnapshotDescriptor)
+		if oldN != n || oldDigest != digest || oldErr != msg ||
+			off <= 0 && n != maxSnapshotPayload+off+snapshotHeaderSize+4 ||
+			off > 0 && (n != 0 || msg == "<nil>") {
+			t.Fatalf("offset %d: %d %x %q != %d %x %q", off, oldN, oldDigest, oldErr, n, digest, msg)
+		}
+		fmt.Printf("MA225 limit offset=%d output=%d hash=%x error=%q\n", off, n, digest, msg)
+		debug.FreeOSMemory()
+	}
+}

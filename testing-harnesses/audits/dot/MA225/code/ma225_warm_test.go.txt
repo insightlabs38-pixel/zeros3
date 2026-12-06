@@ -1,0 +1,61 @@
+package main
+
+import (
+	"crypto/sha256"
+	"fmt"
+	"runtime"
+	"testing"
+	"time"
+)
+
+func TestMA225WarmFrameBatch(t *testing.T) {
+	for _, n := range []int{0, 1, 128, 8192} {
+		d := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, CreatedAt: time.Unix(1, 0).UTC()}
+		for i := range n {
+			d.Entries = append(d.Entries, snapshotEntryV1{Key: fmt.Sprintf("path/%07d", i), ManifestUUID: "00000000-0000-7000-8000-000000000001", ManifestSHA256: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef", ContentType: "application/octet-stream", Size: 4096})
+		}
+		want, err := ma225Stock(d)
+		if err != nil {
+			t.Fatal(err)
+		}
+		proof := sha256.Sum256(want)
+		m := 2500
+		if n == 128 {
+			m = 250
+		}
+		if n == 8192 {
+			m = 12
+		}
+		for rep := range 9 {
+			for arm := range 3 {
+				mode := (rep + arm) % 3
+				fn := ma225Stock
+				if mode == 1 {
+					fn = encodeSnapshotDescriptor
+				}
+				// Warm both arms, take no measurements from pool-cold calls.
+				for i := 0; i < 3; i++ {
+					if _, e := fn(d); e != nil {
+						t.Fatal(e)
+					}
+				}
+				var a, b runtime.MemStats
+				runtime.ReadMemStats(&a)
+				start := time.Now()
+				var frame []byte
+				for i := 0; i < m; i++ {
+					frame, err = fn(d)
+					if err != nil {
+						t.Fatal(err)
+					}
+				}
+				dt := time.Since(start)
+				runtime.ReadMemStats(&b)
+				if len(frame) != len(want) || sha256.Sum256(frame) != proof {
+					t.Fatal(n, mode)
+				}
+				fmt.Printf("MA225W n=%d rep=%d mode=%d calls=%d ns=%d heap=%d alloc=%d gc=%d\n", n, rep, mode, m, dt.Nanoseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs, b.NumGC-a.NumGC)
+			}
+		}
+	}
+}

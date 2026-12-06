@@ -8,3 +8,9 @@ Exact selected audit SHA-256: `55d839e3c4cb72c6dc1d4f134e5ced84f2516c42672f7eaf0
 
 The DF45 ledger remains immutable for lineage. Future changes should
 cite the exact current base and preserve the independent producer guard.
+
+- **MA225** removes one intermediate JSON copy for portable frames while
+  preserving all bytes and the paged digest-only path. Apply
+  [selected.patch](MA225/patches/selected.patch) after MA224.
+  Exact cumulative source SHA-256:
+  `0341c4d2d7c6e0b806ea8f881cd89aa916db20adf838b869264249cb28c5a7da`.
