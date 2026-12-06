@@ -1,0 +1,5 @@
+# MA118 first checkpoint (active)
+
+- Captured real native String identity lookup order on 24 fully restored CLR release files: 591,210 lookups of 2,350,020 source String heap bytes. Resolved suffix length <16 in 61.6%, <32 in 90.4%, <64 in 98.9%. Work must still be charged on the same successful bytes, and fallback retains stock error behavior.
+- Independent exact lookup/preparation microbench: count+hybrid NUL enumeration was 0.19–0.35× baseline stage time across four representative releases; bounded 32-byte scan plus existing search was 0.21–0.76× on captured traces. 64 bytes did better on Roslyn and worse on several controls, so treat it as a separate candidate. Sparse directories work but add residency; a naive 8-byte scan rarely helped. Word and index-only preparation controls were weaker.
+- Native standalone candidates (count; count+hybrid; short32 and short64; bucket; composition) keep original identity widths. The state oracle compares cap behavior, sentinel/nil, suffix bytes and exact work budget. Full codec effects/qualification are not assumed from the microbenchmark.
