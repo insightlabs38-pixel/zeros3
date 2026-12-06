@@ -17,3 +17,13 @@
   not unconditional whole-bundle merge. LR132 showed parallel short
   GETs can beat one large merged GET under warm/banded workloads.
   Test demand order, per-key budgets and exact immutable identity.
+
+## DOT-JNL-04: price replay debt separately from a full generation rewrite
+LR136 found J2 hot updates grow a 1.63 MB tail with only 64 dirty rows, but
+more frequent full checkpoints write multiple megabytes and don't pay back
+at an ordinary restart cadence. Explore reusing base generation pages when
+unchanged or sealing a bounded immutable tail layer over a verified base.
+First experiment: price page reuse and expected restart cost on the exact
+J1/J2 traces, keeping the prefix/last-frame binding and atomic swap proof.
+Don't reimplement a layout in active upstream DF46/DF48; compare first.
+Confidence high on workload distinction, low on a reusable-page design.
