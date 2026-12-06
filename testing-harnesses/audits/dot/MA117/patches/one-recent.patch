@@ -1,0 +1,62 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -138932,14 +138932,15 @@
+ 	evOwner, propOwner                  []uint32
+ 	evBuilt, propBuilt                  bool
+ 
+-	rowIdx      map[[2]int]*repIXClassIndex
+-	rowByTables map[uint64]*repIXClassIndex
+-	StrExtra    []int
+-	strIdx      *repIXClassIndex
+-	usIdx       *repIXClassIndex
+-	guidIdx     *repIXClassIndex
+-	blobPre     *repIXClassIndex
+-	blobAll     *repIXClassIndex
++	rowIdx          map[[2]int]*repIXClassIndex
++	rowByTables     map[uint64]*repIXClassIndex
++	encodeSingleRow bool
++	StrExtra        []int
++	strIdx          *repIXClassIndex
++	usIdx           *repIXClassIndex
++	guidIdx         *repIXClassIndex
++	blobPre         *repIXClassIndex
++	blobAll         *repIXClassIndex
+ 
+ 	err error
+ }
+@@ -139393,6 +139394,9 @@
+ 			return ix, nil
+ 		}
+ 	}
++	if c.encodeSingleRow {
++		clear(c.rowByTables)
++	}
+ 	handles := make([]int, 1, candidates)
+ 	ids := make([]repIXIdentity, 1, candidates)
+ 	ids[0] = repCLnullID
+@@ -141090,6 +141094,7 @@
+ 		cfg.Observe("context")
+ 	}
+ 	c.Auto = cfg.Auto
++	c.encodeSingleRow = true
+ 	c.Marks = repCLderiveMarksAt(c)
+ 	bodies, err := repCLcompactFindBodiesAt(f, data, true)
+ 	if err != nil {
+@@ -141324,6 +141329,9 @@
+ 		s := &all[i]
+ 		key := refKey(s)
+ 		if key != lastKey {
++			if s.Sp != repCLSpRow {
++				clear(c.rowByTables)
++			}
+ 			clearIndexes()
+ 			lastKey = key
+ 		}
+@@ -141356,6 +141364,7 @@
+ 	st.Dups[1] = c.BlobIndex(true).Duplicates()
+ 	clearIndexes()
+ 	st.Dups[3] = c.USIndex().Duplicates()
++	clear(c.rowByTables)
+ 	clearIndexes()
+ 
+ 	if emitErr != nil {

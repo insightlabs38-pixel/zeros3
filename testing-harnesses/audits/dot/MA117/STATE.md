@@ -1,5 +1,3 @@
-# MA117 active after lifetime and stream-ablation checkpoint
+# MA117 closed
 
-- The simple eviction correction and encoder no-alias control both reduce peak Roslyn row index arrays from 16,024,929 to 4,118,057 bytes and leave zero index arrays after each reset. Reflection.Metadata, Json.NET and System.Text.Json also return to one live row directory with byte-exact output. The decoder's alias cache is unaffected by encoder reset.
-- Typed/direct and linear grouping controls retain exact wire in the scoped encode replay but change scheduling; do not promote them purely because a sorter looks cheaper. Group binding and decoder span/filter controls matched 24 native receipts each.
-- The selected combination under qualification uses the small eviction fix plus decoder table-span and map-lookup scheduling. Scope and static fallback proof preserve original reference ordering. Full ordinary and held-out native qualification and controlled timing remain pending.
+Selected source SHA-256 4216385e645a78692304b98801ee91cbd453b499a8e1f9db1211a6d097176200. Apply preferred.patch to MA116 preferred; audit/dot publishes patch and receipts only. LR68 remains a separately tested opt-in research alternative. The encoder holds no row aliases after resets; the decoder's span fallback retains exact reference order. Resume LR69 as a literature and experimental investigation into native decoder index lifetimes, then MA118 at DF42 identity work/string bounds, line 138643.

@@ -1,0 +1,11 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -137521,7 +137521,7 @@
+ 	take := func(all []repCLSlot, allBlobs bool, keep func(*repCLSlot) bool) error {
+ 		for i := range all {
+ 			s := &all[i]
+-			if s.Sp == repCLSpLayout || selfDone[s.Off] || !keep(s) {
++			if s.Sp == repCLSpLayout || !keep(s) || selfDone[s.Off] {
+ 				continue
+ 			}
+ 			v, rest, err := c.Get(pos[s.Stream], s, allBlobs)

@@ -1,0 +1,97 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -138932,14 +138932,15 @@
+ 	evOwner, propOwner                  []uint32
+ 	evBuilt, propBuilt                  bool
+ 
+-	rowIdx      map[[2]int]*repIXClassIndex
+-	rowByTables map[uint64]*repIXClassIndex
+-	StrExtra    []int
+-	strIdx      *repIXClassIndex
+-	usIdx       *repIXClassIndex
+-	guidIdx     *repIXClassIndex
+-	blobPre     *repIXClassIndex
+-	blobAll     *repIXClassIndex
++	rowIdx       map[[2]int]*repIXClassIndex
++	rowByTables  map[uint64]*repIXClassIndex
++	noRowAliases bool
++	StrExtra     []int
++	strIdx       *repIXClassIndex
++	usIdx        *repIXClassIndex
++	guidIdx      *repIXClassIndex
++	blobPre      *repIXClassIndex
++	blobAll      *repIXClassIndex
+ 
+ 	err error
+ }
+@@ -139387,7 +139388,7 @@
+ 	}
+ 	// Ten six-bit positive table ordinals fit losslessly. More complicated
+ 	// lists use the normal cache, never a lossy key or reordered candidates.
+-	if seen <= 10 {
++	if !c.noRowAliases && seen <= 10 {
+ 		if ix := c.rowByTables[sig]; ix != nil {
+ 			c.rowIdx[key] = ix
+ 			return ix, nil
+@@ -139407,7 +139408,7 @@
+ 	}
+ 	ix := c.classIndex(handles, ids)
+ 	c.rowIdx[key] = ix
+-	if seen <= 10 {
++	if !c.noRowAliases && seen <= 10 {
+ 		if c.rowByTables == nil {
+ 			c.rowByTables = make(map[uint64]*repIXClassIndex)
+ 		}
+@@ -141090,6 +141091,7 @@
+ 		cfg.Observe("context")
+ 	}
+ 	c.Auto = cfg.Auto
++	c.noRowAliases = true
+ 	c.Marks = repCLderiveMarksAt(c)
+ 	bodies, err := repCLcompactFindBodiesAt(f, data, true)
+ 	if err != nil {
+@@ -141311,13 +141313,39 @@
+ 		}
+ 		return uint64(s.Sp)<<24 | uint64(s.Set)<<16 | uint64(uint8(s.Self+1))<<8 | flag
+ 	}
+-	refOrder := make([]uint32, 0, len(all))
+-	for i, s := range all {
+-		if s.Sp != repCLSpLayout && !selfDelta[s.Off] {
+-			refOrder = append(refOrder, uint32(i))
++	counts := make(map[uint64]int, 32)
++	groupKeys := make([]uint64, 0, 32)
++	nRefs := 0
++	for i := range all {
++		s := &all[i]
++		if s.Sp == repCLSpLayout || selfDelta[s.Off] {
++			continue
++		}
++		k := refKey(s)
++		if counts[k] == 0 {
++			groupKeys = append(groupKeys, k)
++		}
++		counts[k]++
++		nRefs++
++	}
++	slices.Sort(groupKeys)
++	off := 0
++	for _, k := range groupKeys {
++		n := counts[k]
++		counts[k] = off
++		off += n
++	}
++	refOrder := make([]uint32, nRefs)
++	for i := range all {
++		s := &all[i]
++		if s.Sp == repCLSpLayout || selfDelta[s.Off] {
++			continue
+ 		}
++		k := refKey(s)
++		pos := counts[k]
++		refOrder[pos] = uint32(i)
++		counts[k] = pos + 1
+ 	}
+-	sort.Slice(refOrder, func(i, j int) bool { return refKey(&all[refOrder[i]]) < refKey(&all[refOrder[j]]) })
+ 	lastKey := ^uint64(0)
+ 	// references
+ 	for _, i := range refOrder {

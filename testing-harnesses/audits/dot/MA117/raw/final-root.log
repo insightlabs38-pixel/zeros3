@@ -1,0 +1,67 @@
+=== RUN   TestMA117SlotVisits
+    visits117_test.go:70: visits117	Microsoft.CodeAnalysis.Common-4.14.0.dll	286887	6598401	194123	121177	true
+    visits117_test.go:75: visits117	Microsoft.CodeAnalysis.Common-4.14.0.dll/interleaved	286887	6598401	6598401	121177	false
+    visits117_test.go:70: visits117	Newtonsoft.Json-13.0.4.dll	60613	1394099	40282	25207	true
+    visits117_test.go:75: visits117	Newtonsoft.Json-13.0.4.dll/interleaved	60613	1394099	1394099	25207	false
+--- PASS: TestMA117SlotVisits (0.08s)
+=== RUN   TestDF42CompileMatchesDecoder
+    zeros3_df42_test.go:135: 13 frames checked (0 residual ops, modes 0x1)
+--- PASS: TestDF42CompileMatchesDecoder (0.22s)
+=== RUN   TestDF42Admission
+--- PASS: TestDF42Admission (0.00s)
+=== RUN   TestDF42Flight
+--- PASS: TestDF42Flight (0.00s)
+=== RUN   TestDF42WindowedShared
+--- PASS: TestDF42WindowedShared (6.81s)
+=== RUN   TestRepZ4ManagedLabWireFidelity
+=== RUN   TestRepZ4ManagedLabWireFidelity/fixture-api24.dex
+=== RUN   TestRepZ4ManagedLabWireFidelity/fixture-api28.dex
+=== RUN   TestRepZ4ManagedLabWireFidelity/fixture-r0.dll
+=== RUN   TestRepZ4ManagedLabWireFidelity/fixture-earlytype.dll
+=== RUN   TestRepZ4ManagedLabWireFidelity/fixture-body.dll
+--- PASS: TestRepZ4ManagedLabWireFidelity (0.00s)
+    --- PASS: TestRepZ4ManagedLabWireFidelity/fixture-api24.dex (0.00s)
+    --- PASS: TestRepZ4ManagedLabWireFidelity/fixture-api28.dex (0.00s)
+    --- PASS: TestRepZ4ManagedLabWireFidelity/fixture-r0.dll (0.00s)
+    --- PASS: TestRepZ4ManagedLabWireFidelity/fixture-earlytype.dll (0.00s)
+    --- PASS: TestRepZ4ManagedLabWireFidelity/fixture-body.dll (0.00s)
+=== RUN   TestRepZ4ManagedEncoderFidelity
+=== RUN   TestRepZ4ManagedEncoderFidelity/fixture-api24.dex
+=== RUN   TestRepZ4ManagedEncoderFidelity/fixture-api28.dex
+=== RUN   TestRepZ4ManagedEncoderFidelity/fixture-r0.dll
+=== RUN   TestRepZ4ManagedEncoderFidelity/fixture-earlytype.dll
+=== RUN   TestRepZ4ManagedEncoderFidelity/fixture-body.dll
+--- PASS: TestRepZ4ManagedEncoderFidelity (0.02s)
+    --- PASS: TestRepZ4ManagedEncoderFidelity/fixture-api24.dex (0.00s)
+    --- PASS: TestRepZ4ManagedEncoderFidelity/fixture-api28.dex (0.00s)
+    --- PASS: TestRepZ4ManagedEncoderFidelity/fixture-r0.dll (0.00s)
+    --- PASS: TestRepZ4ManagedEncoderFidelity/fixture-earlytype.dll (0.01s)
+    --- PASS: TestRepZ4ManagedEncoderFidelity/fixture-body.dll (0.00s)
+=== RUN   TestRepZ4ManagedLifecycleAndCapability
+--- PASS: TestRepZ4ManagedLifecycleAndCapability (0.10s)
+=== RUN   TestRepZ4ManagedDefaultAndMalformedFallback
+--- PASS: TestRepZ4ManagedDefaultAndMalformedFallback (0.01s)
+=== RUN   TestRepManagedOrdinaryPutCrashFloor
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind11/rep-root-before-format
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind11/rep-root-after-format
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind11/rep-root-before-rename
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind11/rep-root-after-rename
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind11/rep-before-namespace-commit
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind12/rep-root-before-format
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind12/rep-root-after-format
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind12/rep-root-before-rename
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind12/rep-root-after-rename
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind12/rep-before-namespace-commit
+--- PASS: TestRepManagedOrdinaryPutCrashFloor (0.65s)
+    --- PASS: TestRepManagedOrdinaryPutCrashFloor/kind11/rep-root-before-format (0.01s)
+    --- PASS: TestRepManagedOrdinaryPutCrashFloor/kind11/rep-root-after-format (0.02s)
+    --- PASS: TestRepManagedOrdinaryPutCrashFloor/kind11/rep-root-before-rename (0.03s)
+    --- PASS: TestRepManagedOrdinaryPutCrashFloor/kind11/rep-root-after-rename (0.08s)
+    --- PASS: TestRepManagedOrdinaryPutCrashFloor/kind11/rep-before-namespace-commit (0.09s)
+    --- PASS: TestRepManagedOrdinaryPutCrashFloor/kind12/rep-root-before-format (0.08s)
+    --- PASS: TestRepManagedOrdinaryPutCrashFloor/kind12/rep-root-after-format (0.09s)
+    --- PASS: TestRepManagedOrdinaryPutCrashFloor/kind12/rep-root-before-rename (0.08s)
+    --- PASS: TestRepManagedOrdinaryPutCrashFloor/kind12/rep-root-after-rename (0.08s)
+    --- PASS: TestRepManagedOrdinaryPutCrashFloor/kind12/rep-before-namespace-commit (0.07s)
+PASS
+ok  	zeros3	7.901s

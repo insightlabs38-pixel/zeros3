@@ -1,0 +1,111 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -139576,30 +139576,62 @@
+ // Port source: zeros3-z3/clrz3/ident.go
+ // Put appends the reference for slot s (encoder side; s.Val is the original number).
+ func (c *repCLCtx) Put(dst []byte, s *repCLSlot, allBlobs bool) ([]byte, error) {
++	return c.putRefGroup(dst, s, allBlobs, nil)
++}
++
++func (c *repCLCtx) putRefGroup(dst []byte, s *repCLSlot, allBlobs bool, group **repIXClassIndex) ([]byte, error) {
+ 	if c.err != nil {
+ 		return dst, c.err
+ 	}
++	var bound *repIXClassIndex
++	if group != nil {
++		bound = *group
++	}
+ 	switch s.Sp {
+ 	case repCLSpStr:
+-		ix := c.StrIndex()
++		ix := bound
++		if ix == nil {
++			ix = c.StrIndex()
++			if group != nil && c.err == nil {
++				*group = ix
++			}
++		}
+ 		if c.err != nil {
+ 			return dst, c.err
+ 		}
+ 		return ix.Put(dst, int(s.Val))
+ 	case repCLSpGuid:
+-		ix := c.GuidIndex()
++		ix := bound
++		if ix == nil {
++			ix = c.GuidIndex()
++			if group != nil && c.err == nil {
++				*group = ix
++			}
++		}
+ 		if c.err != nil {
+ 			return dst, c.err
+ 		}
+ 		return ix.Put(dst, int(s.Val))
+ 	case repCLSpUS:
+-		ix := c.USIndex()
++		ix := bound
++		if ix == nil {
++			ix = c.USIndex()
++			if group != nil && c.err == nil {
++				*group = ix
++			}
++		}
+ 		if c.err != nil {
+ 			return dst, c.err
+ 		}
+ 		return ix.Put(dst, int(s.Val&0xffffff))
+ 	case repCLSpBlob:
+-		ix := c.BlobIndex(allBlobs)
++		ix := bound
++		if ix == nil {
++			ix = c.BlobIndex(allBlobs)
++			if group != nil && c.err == nil {
++				*group = ix
++			}
++		}
+ 		if c.err != nil {
+ 			return dst, c.err
+ 		}
+@@ -139609,9 +139641,16 @@
+ 		if !ok {
+ 			return dst, repCLbad("slot at %d: value %#x is outside set %d", s.Off, s.Val, s.Set)
+ 		}
+-		ix, err := c.rowIndexEx(s.Set, int(s.Self))
+-		if err != nil {
+-			return dst, err
++		ix := bound
++		if ix == nil {
++			var err error
++			ix, err = c.rowIndexEx(s.Set, int(s.Self))
++			if err != nil {
++				return dst, err
++			}
++			if group != nil {
++				*group = ix
++			}
+ 		}
+ 		h := 0
+ 		if t >= 0 {
+@@ -141319,18 +141358,20 @@
+ 	}
+ 	sort.Slice(refOrder, func(i, j int) bool { return refKey(&all[refOrder[i]]) < refKey(&all[refOrder[j]]) })
+ 	lastKey := ^uint64(0)
++	var indexInGroup *repIXClassIndex
+ 	// references
+ 	for _, i := range refOrder {
+ 		s := &all[i]
+ 		key := refKey(s)
+ 		if key != lastKey {
+ 			clearIndexes()
++			indexInGroup = nil
+ 			lastKey = key
+ 		}
+ 		if s.Sp == repCLSpLayout || selfDelta[s.Off] {
+ 			continue
+ 		}
+-		b, err := c.Put(refScratch[:0], s, s.Stream >= repCLStG1)
++		b, err := c.putRefGroup(refScratch[:0], s, s.Stream >= repCLStG1, &indexInGroup)
+ 		if err != nil {
+ 			return nil, fmt.Errorf("%w: %v", repCLErrUnsupported, err)
+ 		}

@@ -1,0 +1,52 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -138932,14 +138932,15 @@
+ 	evOwner, propOwner                  []uint32
+ 	evBuilt, propBuilt                  bool
+ 
+-	rowIdx      map[[2]int]*repIXClassIndex
+-	rowByTables map[uint64]*repIXClassIndex
+-	StrExtra    []int
+-	strIdx      *repIXClassIndex
+-	usIdx       *repIXClassIndex
+-	guidIdx     *repIXClassIndex
+-	blobPre     *repIXClassIndex
+-	blobAll     *repIXClassIndex
++	rowIdx       map[[2]int]*repIXClassIndex
++	rowByTables  map[uint64]*repIXClassIndex
++	noRowAliases bool
++	StrExtra     []int
++	strIdx       *repIXClassIndex
++	usIdx        *repIXClassIndex
++	guidIdx      *repIXClassIndex
++	blobPre      *repIXClassIndex
++	blobAll      *repIXClassIndex
+ 
+ 	err error
+ }
+@@ -139387,7 +139388,7 @@
+ 	}
+ 	// Ten six-bit positive table ordinals fit losslessly. More complicated
+ 	// lists use the normal cache, never a lossy key or reordered candidates.
+-	if seen <= 10 {
++	if !c.noRowAliases && seen <= 10 {
+ 		if ix := c.rowByTables[sig]; ix != nil {
+ 			c.rowIdx[key] = ix
+ 			return ix, nil
+@@ -139407,7 +139408,7 @@
+ 	}
+ 	ix := c.classIndex(handles, ids)
+ 	c.rowIdx[key] = ix
+-	if seen <= 10 {
++	if !c.noRowAliases && seen <= 10 {
+ 		if c.rowByTables == nil {
+ 			c.rowByTables = make(map[uint64]*repIXClassIndex)
+ 		}
+@@ -141090,6 +141091,7 @@
+ 		cfg.Observe("context")
+ 	}
+ 	c.Auto = cfg.Auto
++	c.noRowAliases = true
+ 	c.Marks = repCLderiveMarksAt(c)
+ 	bodies, err := repCLcompactFindBodiesAt(f, data, true)
+ 	if err != nil {

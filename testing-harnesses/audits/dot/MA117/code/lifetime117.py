@@ -16,7 +16,9 @@ for f in map(Path,sys.argv[1:]):
         a=l.split(": life117",1)[1].replace(chr(92)+"t","\t").strip().split("\t")
         assert len(a)==8 and a[0] not in proof
         proof[a[0]]=tuple(a[1:2]+a[-2:])
-        if f.stem != "stock-life":
+        if f.stem == "one-life":
+            assert int(a[2]) <= 1 and int(a[4]) <= 1,(f,a[:6])
+        elif f.stem != "stock-life":
             assert a[4:6]==["0","0"],(f,a[:6])
         w.writerow((f.stem,*a))
     if base is None:

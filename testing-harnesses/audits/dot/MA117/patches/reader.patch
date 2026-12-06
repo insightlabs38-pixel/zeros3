@@ -1,0 +1,57 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -137516,12 +137516,35 @@
+ 	blobSlots := repCLcompactBlobSlots(f, buf, c.Blobs, c.Marks, make([]repCLSlot, 0, capacity-slotCount-ilCount))
+ 
+ 	// ---- reference stages -----------------------------------------------------------------
++	type tableSpan struct{ start, end int }
++	var span [repCLNumTables]tableSpan
++	ordered := true
++	for i := 0; i < len(slots); {
++		t := int(slots[i].Table)
++		if t >= len(span) || span[t].end != 0 {
++			ordered = false
++			break
++		}
++		end := i + 1
++		for end < len(slots) && slots[end].Table == slots[i].Table {
++			end++
++		}
++		span[t] = tableSpan{i, end}
++		i = end
++	}
++	tableSlots := func(t int) []repCLSlot {
++		if !ordered {
++			return slots
++		}
++		a := span[t]
++		return slots[a.start:a.end]
++	}
+ 	pos := [repCLNumStreams][]byte{}
+ 	copy(pos[:], in[:])
+ 	take := func(all []repCLSlot, allBlobs bool, keep func(*repCLSlot) bool) error {
+ 		for i := range all {
+ 			s := &all[i]
+-			if s.Sp == repCLSpLayout || selfDone[s.Off] || !keep(s) {
++			if s.Sp == repCLSpLayout || !keep(s) || selfDone[s.Off] {
+ 				continue
+ 			}
+ 			v, rest, err := c.Get(pos[s.Stream], s, allBlobs)
+@@ -137542,7 +137565,7 @@
+ 	}{{repCLStG0a, repCLstageG0a}, {repCLStG0b, repCLstageG0b}} {
+ 		for _, t := range g.tables {
+ 			tt, st := t, g.st
+-			if err := take(slots, false, func(s *repCLSlot) bool { return s.Stream == st && int(s.Table) == tt }); err != nil {
++			if err := take(tableSlots(t), false, func(s *repCLSlot) bool { return s.Stream == st && int(s.Table) == tt }); err != nil {
+ 				return nil, err
+ 			}
+ 			if err := c.ComputeTable(t); err != nil {
+@@ -137564,7 +137587,7 @@
+ 	}
+ 	for _, t := range repCLstageG2 {
+ 		tt := t
+-		if err := take(slots, true, func(s *repCLSlot) bool { return s.Stream == repCLStG2 && int(s.Table) == tt }); err != nil {
++		if err := take(tableSlots(t), true, func(s *repCLSlot) bool { return s.Stream == repCLStG2 && int(s.Table) == tt }); err != nil {
+ 			return nil, err
+ 		}
+ 		if repCLhasIdentity(t) {
