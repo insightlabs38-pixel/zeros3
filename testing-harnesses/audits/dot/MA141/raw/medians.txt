@@ -1,0 +1,76 @@
+lab.log
+Benchmark141/Plan/4096/copy 213701 712800 62
+Benchmark141/Plan/4096/view 2943 336 3
+Benchmark141/Plan/262144/copy 22349341 46318960 3583
+Benchmark141/Plan/262144/view 192153 15696 8
+Benchmark141/Filter/0/copy 1054937 0 0
+Benchmark141/Filter/0/smart 1333662 0 0
+Benchmark141/Filter/5/copy 1442774 2752464 20
+Benchmark141/Filter/5/smart 1299134 630784 1
+Benchmark141/Filter/50/copy 5853852 32440272 30
+Benchmark141/Filter/50/smart 1937382 6299648 1
+Benchmark141/Filter/80/copy 12244223 51380176 32
+Benchmark141/Filter/80/smart 1477661 0 0
+Benchmark141/Filter/100/copy 12034017 64552912 33
+Benchmark141/Filter/100/smart 1209847 0 0
+Benchmark141/Split/0/copy 17598341 64552912 33
+Benchmark141/Split/0/smart 956275 0 0
+Benchmark141/Split/1/copy 19700078 64946080 47
+Benchmark141/Split/1/smart 6732487 12582912 1
+Benchmark141/Split/50/copy 27313541 64880544 60
+Benchmark141/Split/50/smart 14989348 12582912 1
+Benchmark141/Split/100/copy 56581855 64552912 33
+Benchmark141/Split/100/smart 23281596 0 0
+planner-base.log
+BenchmarkMA141Planner/4096 259197 598016 39
+BenchmarkMA141Planner/262144 7665062 40787750 2099
+planner-all.log
+BenchmarkMA141Planner/4096 2621 144 2
+BenchmarkMA141Planner/262144 198321 7504 7
+cold-native.log
+BenchmarkMA141ColdNative/0/copy 9210714 32440272 30
+BenchmarkMA141ColdNative/0/smart 801068 0 0
+BenchmarkMA141ColdNative/1/copy 9086989 32595872 42
+BenchmarkMA141ColdNative/1/smart 1821481 6291456 1
+BenchmarkMA141ColdNative/50/copy 9705668 32145312 54
+BenchmarkMA141ColdNative/50/smart 2155267 6291456 1
+BenchmarkMA141ColdNative/100/copy 8837820 32440272 30
+BenchmarkMA141ColdNative/100/smart 1686600 0 0
+retention.log
+copy-one 65544
+view-one 12582912
+copy-all 19513360
+view-all 12591112
+filter-retention.log
+copy:5 13107 13994 671728
+smart:5 13107 13107 630752
+copy:50 131072 139946 6717424
+smart:50 131072 131072 6291440
+copy:74 193986 219306 10526688
+smart:74 193986 193986 9314272
+copy:75 196608 219306 10526704
+smart:75 196608 262144 12582896
+copy:100 262144 274432 13172720
+smart:100 262144 262144 12582896
+filter-safe.log
+copy:5 13107 13994 671728
+smart:5 13107 13107 630752
+copy:50 131072 139946 6717408
+smart:50 131072 131072 6291424
+copy:74 193986 219306 10526800
+smart:74 193986 193986 9314272
+copy:75 196608 219306 10526704
+smart:75 196608 196608 9437168
+copy:100 262144 274432 13172720
+smart:100 262144 262144 12582880
+safe-filter-bench.log
+Benchmark141/Filter/0/copy 985462 0 0
+Benchmark141/Filter/0/smart 1206968 0 0
+Benchmark141/Filter/5/copy 1639468 2752464 20
+Benchmark141/Filter/5/smart 1371940 630784 1
+Benchmark141/Filter/50/copy 11690160 32440286 30
+Benchmark141/Filter/50/smart 2041975 6299648 1
+Benchmark141/Filter/80/copy 10451348 51380176 32
+Benchmark141/Filter/80/smart 3504559 10067968 1
+Benchmark141/Filter/100/copy 20342510 64552912 33
+Benchmark141/Filter/100/smart 1168790 0 0

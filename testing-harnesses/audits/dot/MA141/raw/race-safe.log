@@ -1,0 +1,56 @@
+=== RUN   TestMA141ColdSplitNative
+--- PASS: TestMA141ColdSplitNative (0.00s)
+=== RUN   TestMA141PlanEquivalence
+--- PASS: TestMA141PlanEquivalence (8.12s)
+=== RUN   TestB4ConcurrentWorkloadDuringPasses
+    zeros3_b4_test.go:908: 192 writes, 768 reads, 32 passes: 0 packs retired, 6677 bytes reclaimed, 0 late/revived records carried
+    zeros3_b4_test.go:910: the passes reclaimed nothing
+--- FAIL: TestB4ConcurrentWorkloadDuringPasses (4.67s)
+=== RUN   TestRepack_DuplicatePackedLocations
+--- PASS: TestRepack_DuplicatePackedLocations (0.38s)
+=== RUN   TestRepack_LooseCopyCountsAsSurvivingCopy
+--- PASS: TestRepack_LooseCopyCountsAsSurvivingCopy (0.30s)
+=== RUN   TestTierRebalance_MixedPacksAreRewritten
+--- PASS: TestTierRebalance_MixedPacksAreRewritten (0.39s)
+=== RUN   TestMA141ColdSplitNative
+--- PASS: TestMA141ColdSplitNative (0.00s)
+=== RUN   TestMA141PlanEquivalence
+--- PASS: TestMA141PlanEquivalence (8.41s)
+=== RUN   TestB4ConcurrentWorkloadDuringPasses
+    zeros3_b4_test.go:908: 192 writes, 768 reads, 32 passes: 0 packs retired, 6956 bytes reclaimed, 0 late/revived records carried
+    zeros3_b4_test.go:910: the passes reclaimed nothing
+--- FAIL: TestB4ConcurrentWorkloadDuringPasses (3.63s)
+=== RUN   TestRepack_DuplicatePackedLocations
+--- PASS: TestRepack_DuplicatePackedLocations (0.81s)
+=== RUN   TestRepack_LooseCopyCountsAsSurvivingCopy
+--- PASS: TestRepack_LooseCopyCountsAsSurvivingCopy (0.31s)
+=== RUN   TestTierRebalance_MixedPacksAreRewritten
+--- PASS: TestTierRebalance_MixedPacksAreRewritten (0.38s)
+=== RUN   TestMA141ColdSplitNative
+--- PASS: TestMA141ColdSplitNative (0.00s)
+=== RUN   TestMA141PlanEquivalence
+--- PASS: TestMA141PlanEquivalence (7.65s)
+=== RUN   TestB4ConcurrentWorkloadDuringPasses
+    zeros3_b4_test.go:908: 192 writes, 768 reads, 32 passes: 1 packs retired, 992674 bytes reclaimed, 0 late/revived records carried
+--- PASS: TestB4ConcurrentWorkloadDuringPasses (4.41s)
+=== RUN   TestRepack_DuplicatePackedLocations
+--- PASS: TestRepack_DuplicatePackedLocations (0.46s)
+=== RUN   TestRepack_LooseCopyCountsAsSurvivingCopy
+--- PASS: TestRepack_LooseCopyCountsAsSurvivingCopy (0.32s)
+=== RUN   TestTierRebalance_MixedPacksAreRewritten
+--- PASS: TestTierRebalance_MixedPacksAreRewritten (0.43s)
+=== RUN   TestMA141ColdSplitNative
+--- PASS: TestMA141ColdSplitNative (0.00s)
+=== RUN   TestMA141PlanEquivalence
+--- PASS: TestMA141PlanEquivalence (8.00s)
+=== RUN   TestB4ConcurrentWorkloadDuringPasses
+    zeros3_b4_test.go:908: 192 writes, 768 reads, 32 passes: 0 packs retired, 6958 bytes reclaimed, 0 late/revived records carried
+    zeros3_b4_test.go:910: the passes reclaimed nothing
+--- FAIL: TestB4ConcurrentWorkloadDuringPasses (3.18s)
+=== RUN   TestRepack_DuplicatePackedLocations
+--- PASS: TestRepack_DuplicatePackedLocations (0.43s)
+=== RUN   TestRepack_LooseCopyCountsAsSurvivingCopy
+--- PASS: TestRepack_LooseCopyCountsAsSurvivingCopy (0.29s)
+=== RUN   TestTierRebalance_MixedPacksAreRewritten
+--- PASS: TestTierRebalance_MixedPacksAreRewritten (0.47s)
+FAIL

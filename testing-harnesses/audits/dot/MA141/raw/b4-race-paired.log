@@ -1,0 +1,60 @@
+PAIR141 1 base
+=== RUN   TestB4ConcurrentWorkloadDuringPasses
+    zeros3_b4_test.go:908: 192 writes, 768 reads, 32 passes: 19 packs retired, 7592724 bytes reclaimed, 0 late/revived records carried
+--- PASS: TestB4ConcurrentWorkloadDuringPasses (5.69s)
+PASS
+PAIR141 1 safe
+=== RUN   TestB4ConcurrentWorkloadDuringPasses
+    zeros3_b4_test.go:908: 192 writes, 768 reads, 32 passes: 19 packs retired, 8047709 bytes reclaimed, 0 late/revived records carried
+--- PASS: TestB4ConcurrentWorkloadDuringPasses (5.86s)
+PASS
+PAIR141 2 safe
+=== RUN   TestB4ConcurrentWorkloadDuringPasses
+    zeros3_b4_test.go:908: 192 writes, 768 reads, 32 passes: 20 packs retired, 7756655 bytes reclaimed, 1 late/revived records carried
+--- PASS: TestB4ConcurrentWorkloadDuringPasses (5.18s)
+PASS
+PAIR141 2 base
+=== RUN   TestB4ConcurrentWorkloadDuringPasses
+    zeros3_b4_test.go:908: 192 writes, 768 reads, 32 passes: 17 packs retired, 7304338 bytes reclaimed, 0 late/revived records carried
+--- PASS: TestB4ConcurrentWorkloadDuringPasses (5.45s)
+PASS
+PAIR141 3 base
+=== RUN   TestB4ConcurrentWorkloadDuringPasses
+    zeros3_b4_test.go:908: 192 writes, 768 reads, 32 passes: 18 packs retired, 8050306 bytes reclaimed, 0 late/revived records carried
+--- PASS: TestB4ConcurrentWorkloadDuringPasses (5.23s)
+PASS
+PAIR141 3 safe
+=== RUN   TestB4ConcurrentWorkloadDuringPasses
+    zeros3_b4_test.go:908: 192 writes, 768 reads, 32 passes: 19 packs retired, 6809488 bytes reclaimed, 0 late/revived records carried
+--- PASS: TestB4ConcurrentWorkloadDuringPasses (5.66s)
+PASS
+PAIR141 4 safe
+=== RUN   TestB4ConcurrentWorkloadDuringPasses
+    zeros3_b4_test.go:908: 192 writes, 768 reads, 32 passes: 19 packs retired, 7677055 bytes reclaimed, 0 late/revived records carried
+--- PASS: TestB4ConcurrentWorkloadDuringPasses (5.85s)
+PASS
+PAIR141 4 base
+=== RUN   TestB4ConcurrentWorkloadDuringPasses
+    zeros3_b4_test.go:908: 192 writes, 768 reads, 32 passes: 19 packs retired, 7839753 bytes reclaimed, 0 late/revived records carried
+--- PASS: TestB4ConcurrentWorkloadDuringPasses (5.33s)
+PASS
+PAIR141 5 base
+=== RUN   TestB4ConcurrentWorkloadDuringPasses
+    zeros3_b4_test.go:908: 192 writes, 768 reads, 32 passes: 20 packs retired, 7883032 bytes reclaimed, 0 late/revived records carried
+--- PASS: TestB4ConcurrentWorkloadDuringPasses (4.64s)
+PASS
+PAIR141 5 safe
+=== RUN   TestB4ConcurrentWorkloadDuringPasses
+    zeros3_b4_test.go:908: 192 writes, 768 reads, 32 passes: 18 packs retired, 6275144 bytes reclaimed, 0 late/revived records carried
+--- PASS: TestB4ConcurrentWorkloadDuringPasses (4.41s)
+PASS
+PAIR141 6 safe
+=== RUN   TestB4ConcurrentWorkloadDuringPasses
+    zeros3_b4_test.go:908: 192 writes, 768 reads, 32 passes: 18 packs retired, 7881631 bytes reclaimed, 0 late/revived records carried
+--- PASS: TestB4ConcurrentWorkloadDuringPasses (4.25s)
+PASS
+PAIR141 6 base
+=== RUN   TestB4ConcurrentWorkloadDuringPasses
+    zeros3_b4_test.go:908: 192 writes, 768 reads, 32 passes: 18 packs retired, 7512302 bytes reclaimed, 0 late/revived records carried
+--- PASS: TestB4ConcurrentWorkloadDuringPasses (4.60s)
+PASS

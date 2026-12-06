@@ -1,0 +1,4 @@
+id	symbol	mechanism	evidence	status
+MA141-001	planPackBatches	Borrow clipped read-only views on whole plans	40.79 MB to 7.5 KB native alloc; tiny retained view caveat	Selected
+MA141-002	carryLivePacksOnce	Use exact-length allocation for proper subsets; borrow all only	5% 2.75 MB to .63 MB allocation; aggressive 75% threshold pinned extra heap	Selected refined threshold
+MA141-003	splitColdCarry	No homogeneous copies and one mixed stable partition	32.44 MB to zero homogeneous alloc; 32.15 MB to 6.29 MB for mixed native table	Selected

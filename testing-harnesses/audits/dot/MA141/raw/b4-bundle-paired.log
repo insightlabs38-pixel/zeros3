@@ -1,0 +1,40 @@
+BUNDLE141 base
+=== RUN   TestMA141PlanEquivalence
+--- PASS: TestMA141PlanEquivalence (9.39s)
+=== RUN   TestB4ConcurrentWorkloadDuringPasses
+    zeros3_b4_test.go:908: 192 writes, 768 reads, 32 passes: 20 packs retired, 8087995 bytes reclaimed, 0 late/revived records carried
+--- PASS: TestB4ConcurrentWorkloadDuringPasses (5.65s)
+=== RUN   TestRepack_DuplicatePackedLocations
+--- PASS: TestRepack_DuplicatePackedLocations (0.61s)
+=== RUN   TestTierRebalance_MixedPacksAreRewritten
+--- PASS: TestTierRebalance_MixedPacksAreRewritten (0.45s)
+=== RUN   TestMA141PlanEquivalence
+--- PASS: TestMA141PlanEquivalence (7.84s)
+=== RUN   TestB4ConcurrentWorkloadDuringPasses
+    zeros3_b4_test.go:908: 192 writes, 768 reads, 32 passes: 19 packs retired, 6850586 bytes reclaimed, 0 late/revived records carried
+--- PASS: TestB4ConcurrentWorkloadDuringPasses (4.27s)
+=== RUN   TestRepack_DuplicatePackedLocations
+--- PASS: TestRepack_DuplicatePackedLocations (0.52s)
+=== RUN   TestTierRebalance_MixedPacksAreRewritten
+--- PASS: TestTierRebalance_MixedPacksAreRewritten (0.41s)
+PASS
+BUNDLE141 safe
+=== RUN   TestMA141PlanEquivalence
+--- PASS: TestMA141PlanEquivalence (7.91s)
+=== RUN   TestB4ConcurrentWorkloadDuringPasses
+    zeros3_b4_test.go:908: 192 writes, 768 reads, 32 passes: 19 packs retired, 7182151 bytes reclaimed, 0 late/revived records carried
+--- PASS: TestB4ConcurrentWorkloadDuringPasses (4.78s)
+=== RUN   TestRepack_DuplicatePackedLocations
+--- PASS: TestRepack_DuplicatePackedLocations (0.38s)
+=== RUN   TestTierRebalance_MixedPacksAreRewritten
+--- PASS: TestTierRebalance_MixedPacksAreRewritten (0.39s)
+=== RUN   TestMA141PlanEquivalence
+--- PASS: TestMA141PlanEquivalence (7.29s)
+=== RUN   TestB4ConcurrentWorkloadDuringPasses
+    zeros3_b4_test.go:908: 192 writes, 768 reads, 32 passes: 17 packs retired, 7267829 bytes reclaimed, 0 late/revived records carried
+--- PASS: TestB4ConcurrentWorkloadDuringPasses (4.23s)
+=== RUN   TestRepack_DuplicatePackedLocations
+--- PASS: TestRepack_DuplicatePackedLocations (0.40s)
+=== RUN   TestTierRebalance_MixedPacksAreRewritten
+--- PASS: TestTierRebalance_MixedPacksAreRewritten (0.42s)
+PASS

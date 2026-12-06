@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- MA141 ACTIVE; owner token 2c4533bef45f49adabefd4b613f90014; heartbeat 2026-12-06T10:55:02Z.
-- Preferred MA140 source SHA-256 b6ece14806f4285509554761d3cff3afc4bf99eea1cd47c735f3fc01c7440d9e on closed DF44 f59a37a6a703ecfe893fb522540d822336de658b.
-- Refined MA141 keeps entire-plan batch views, avoids cold copies for homogeneous groups, and exact-sizes partial carry rather than borrowing above 75%. All native order/proof tests on the first combined screen passed. Refined native, online proof, race and standalone build running. Publish only audit/dot.
+- MA141 COMPLETE (EFFECTIVE isolated native allocation; select refined safe ownership); owner token 2c4533bef45f49adabefd4b613f90014; heartbeat 2026-12-06T11:01:35Z.
+- Preferred MA141 source SHA-256 37215057f621d7331aff03b48d7a0ec342e46033e7670db0d2575c671f8dd4a2 on closed DF44 f59a37a6a703ecfe893fb522540d822336de658b.
+- Next LR86: exact selection masks in carry probes, 32-row word ownership vs byte flags/selection vectors; test dense, sparse and correlated workloads and preserve worker block boundaries, order and proof. Publish only audit/dot.

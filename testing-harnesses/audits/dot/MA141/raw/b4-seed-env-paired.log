@@ -1,0 +1,54 @@
+SEEDENV141 1 base
+=== RUN   TestB4ConcurrentWorkloadDuringPasses
+    zeros3_b4_test.go:908: 192 writes, 768 reads, 32 passes: 0 packs retired, 6956 bytes reclaimed, 0 late/revived records carried
+    zeros3_b4_test.go:910: the passes reclaimed nothing
+--- FAIL: TestB4ConcurrentWorkloadDuringPasses (3.25s)
+FAIL
+OBSERVED_SEEDENV_FAIL 1 base
+SEEDENV141 1 safe
+=== RUN   TestB4ConcurrentWorkloadDuringPasses
+    zeros3_b4_test.go:908: 192 writes, 768 reads, 32 passes: 0 packs retired, 6676 bytes reclaimed, 0 late/revived records carried
+    zeros3_b4_test.go:910: the passes reclaimed nothing
+--- FAIL: TestB4ConcurrentWorkloadDuringPasses (3.88s)
+FAIL
+OBSERVED_SEEDENV_FAIL 1 safe
+SEEDENV141 2 safe
+=== RUN   TestB4ConcurrentWorkloadDuringPasses
+    zeros3_b4_test.go:908: 192 writes, 768 reads, 32 passes: 0 packs retired, 6673 bytes reclaimed, 0 late/revived records carried
+    zeros3_b4_test.go:910: the passes reclaimed nothing
+--- FAIL: TestB4ConcurrentWorkloadDuringPasses (3.39s)
+FAIL
+OBSERVED_SEEDENV_FAIL 2 safe
+SEEDENV141 2 base
+=== RUN   TestB4ConcurrentWorkloadDuringPasses
+    zeros3_b4_test.go:908: 192 writes, 768 reads, 32 passes: 0 packs retired, 6677 bytes reclaimed, 0 late/revived records carried
+    zeros3_b4_test.go:910: the passes reclaimed nothing
+--- FAIL: TestB4ConcurrentWorkloadDuringPasses (2.83s)
+FAIL
+OBSERVED_SEEDENV_FAIL 2 base
+SEEDENV141 3 base
+=== RUN   TestB4ConcurrentWorkloadDuringPasses
+    zeros3_b4_test.go:908: 192 writes, 768 reads, 32 passes: 0 packs retired, 6678 bytes reclaimed, 0 late/revived records carried
+    zeros3_b4_test.go:910: the passes reclaimed nothing
+--- FAIL: TestB4ConcurrentWorkloadDuringPasses (3.01s)
+FAIL
+OBSERVED_SEEDENV_FAIL 3 base
+SEEDENV141 3 safe
+=== RUN   TestB4ConcurrentWorkloadDuringPasses
+    zeros3_b4_test.go:908: 192 writes, 768 reads, 32 passes: 1 packs retired, 992679 bytes reclaimed, 1 late/revived records carried
+--- PASS: TestB4ConcurrentWorkloadDuringPasses (3.98s)
+PASS
+SEEDENV141 4 safe
+=== RUN   TestB4ConcurrentWorkloadDuringPasses
+    zeros3_b4_test.go:908: 192 writes, 768 reads, 32 passes: 0 packs retired, 6952 bytes reclaimed, 0 late/revived records carried
+    zeros3_b4_test.go:910: the passes reclaimed nothing
+--- FAIL: TestB4ConcurrentWorkloadDuringPasses (3.26s)
+FAIL
+OBSERVED_SEEDENV_FAIL 4 safe
+SEEDENV141 4 base
+=== RUN   TestB4ConcurrentWorkloadDuringPasses
+    zeros3_b4_test.go:908: 192 writes, 768 reads, 32 passes: 0 packs retired, 6677 bytes reclaimed, 0 late/revived records carried
+    zeros3_b4_test.go:910: the passes reclaimed nothing
+--- FAIL: TestB4ConcurrentWorkloadDuringPasses (3.50s)
+FAIL
+OBSERVED_SEEDENV_FAIL 4 base
