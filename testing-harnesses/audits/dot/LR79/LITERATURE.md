@@ -1,0 +1,10 @@
+# LR79 sources: separate point identity from reconstruction work
+
+Six complete sources were verified in browser (raw/browser.tsv). The projection is our own framing calculation; none of the cited designs is a wire-compatible recommendation for ZeroS3.
+
+- [GogetaFS, FAST 2025](https://www.usenix.org/system/files/fast25-pan.pdf) tests merging overlapping deduplication/file-system metadata rather than maintaining it twice. Transfer the resource accounting, not its physical layout. The independently verified read and recovery workload in LR79 is what catches costs hidden by the byte total.
+- [XLL, NSDI 2026](https://www.usenix.org/system/files/nsdi26-shawger.pdf) removes duplicate cross-layer logging through explicit key/value separation and coordinated durability. LR79 borrows only the question of which layer may own a fact once. It does not reproduce consensus or change durability in the engine.
+- [ZipLLM, NSDI 2026](https://www.usenix.org/system/files/nsdi26-wang-zirui.pdf) finds that deduplication unit and metadata granularity matter greatly; model-specific results are not extrapolated to files. LR79 keeps object boundaries unchanged and varies only metadata placement.
+- [Git pack format](https://git-scm.com/docs/pack-format) separates pack-entry encoding from an object-name index, with distinct reverse-index support. Rebuilding identities is different work from loading an existing index. LR79 measures both rather than assuming a free offset-to-row map.
+- [Restic repository design](https://github.com/restic/restic/blob/master/doc/design.rst) separates encrypted packed blobs and the pack header, with documented index reconstruction using the retained header. LR79's independent page anchors and metadata-loss scenario are not Restic's format.
+- [Data Domain, FAST 2008](https://static.usenix.org/event/fast08/tech/full_papers/zhu/zhu_html/) describes caching grouped container descriptors after one read. LR79 transfers exact page-size and cache-state accounting, but adds current SHA verification and a separate worst-case index-rebuild test.
