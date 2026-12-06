@@ -59,7 +59,7 @@ func TestMA144ProofGrid(t *testing.T) {
 		width, n int
 	}{
 		{"raw", 4096, 384}, {"raw", 65536, 192}, {"deflate", 4096, 384}, {"deflate", 65536, 192},
-		{"blocked", 65536, 192}, {"raw", 384 << 10, 24}, {"blocked", 384 << 10, 24},
+		{"blocked", 65536, 192}, {"raw", 256 << 10, 24}, {"blocked", 256 << 10, 24},
 	} {
 		t.Run(fmt.Sprintf("%s-%d", cell.shape, cell.width), func(t *testing.T) {
 			s, e := OpenStore(t.TempDir())

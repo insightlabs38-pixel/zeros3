@@ -1,0 +1,115 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -9050,7 +9050,32 @@
+ // once per record. It belongs to one goroutine. The handle is only a way to
+ // read bytes: every record is still checked against its header and digest, and
+ // the cache drops the handle whenever the pack snapshot or the pack changes.
++type packProofScratch struct {
++	stored  []byte
++	decoded []byte
++}
++
++// Keep at most two 128 KiB scratch bodies (plus the stored header) per proof
++// worker. Larger records still verify through one-shot buffers.
++const packProofScratchLimit = 128 << 10
++
++func packProofBuffer(b *[]byte, size, header int) []byte {
++	payload := size - header
++	if payload > packProofScratchLimit {
++		return make([]byte, size)
++	}
++	if cap(*b) < size {
++		capacity := 4096
++		for capacity < payload {
++			capacity <<= 1
++		}
++		*b = make([]byte, capacity+header)
++	}
++	return (*b)[:size]
++}
++
+ type packHandles struct {
++	proof      *packProofScratch
+ 	st         *packState
+ 	pack       int32
+ 	f          *packFile
+@@ -9084,10 +9109,10 @@
+ 
+ // readPackedT is readPackedH reporting the read to tr.OnRecord (tests and benchmarks).
+ func (st *packState) readPackedT(sum [32]byte, loc packLoc, h *packHandles, tr *packTrace) ([]byte, error) {
+-	return st.readPackedRecord(sum, loc, h, tr, false)
++	return st.readPackedRecord(sum, loc, h, tr, false, nil)
+ }
+ 
+-func (st *packState) readPackedRecord(sum [32]byte, loc packLoc, h *packHandles, tr *packTrace, deferRawHash bool) ([]byte, error) {
++func (st *packState) readPackedRecord(sum [32]byte, loc packLoc, h *packHandles, tr *packTrace, deferRawHash bool, proof *packProofScratch) ([]byte, error) {
+ 	if int(loc.pack) >= len(st.packs) {
+ 		return nil, fmt.Errorf("pack: locator for chunk %x is from a replaced pack set", sum)
+ 	}
+@@ -9105,7 +9130,13 @@
+ 	if tr != nil && tr.OnRecord != nil {
+ 		t0 = time.Now()
+ 	}
+-	buf := make([]byte, packRecordHeaderSize+int(loc.stored))
++	size := packRecordHeaderSize + int(loc.stored)
++	var buf []byte
++	if proof == nil {
++		buf = make([]byte, size)
++	} else {
++		buf = packProofBuffer(&proof.stored, size, packRecordHeaderSize)
++	}
+ 	if _, err := f.ReadAt(buf, int64(loc.off)-packRecordHeaderSize); err != nil {
+ 		h.close()
+ 		return nil, fmt.Errorf("pack: reading chunk %x: %w", sum, err)
+@@ -9127,9 +9158,14 @@
+ 		return buf[packRecordHeaderSize:], nil // only a private pack builder may consume these bytes
+ 	}
+ 	// Maintenance and verification read through handles and also prove a blocked record's table.
+-	data, err := decodePackPayloadD(loc.codec, buf[packRecordHeaderSize:], loc.logical, sum, nil, st.dictFor(loc.pack), h != nil)
++	var work []byte
++	if proof != nil && (isBlockedCodec(loc.codec) || loc.codec == packCodecDeflate || loc.codec == packCodecPreset) &&
++		loc.logical <= packProofScratchLimit && checkPackLengths(loc.codec, loc.stored, loc.logical) == nil {
++		work = packProofBuffer(&proof.decoded, int(loc.logical), 0)
++	}
++	data, err := decodePackPayloadD(loc.codec, buf[packRecordHeaderSize:], loc.logical, sum, work, st.dictFor(loc.pack), h != nil)
+ 	if err != nil && f.refetch(buf, int64(loc.off)-packRecordHeaderSize, func() bool {
+-		data, err = decodePackPayloadD(loc.codec, buf[packRecordHeaderSize:], loc.logical, sum, nil, st.dictFor(loc.pack), h != nil)
++		data, err = decodePackPayloadD(loc.codec, buf[packRecordHeaderSize:], loc.logical, sum, work, st.dictFor(loc.pack), h != nil)
+ 		return err == nil
+ 	}) {
+ 		err = nil
+@@ -9137,6 +9173,9 @@
+ 	if err != nil {
+ 		return nil, fmt.Errorf("pack: %w", err)
+ 	}
++	if proof != nil {
++		return nil, nil
++	}
+ 	return data, nil
+ }
+ 
+@@ -34755,7 +34794,14 @@
+ 		if loc.tier != t || skip[loc.pack] {
+ 			continue
+ 		}
+-		_, err := st.readPackedH(sum, loc, h)
++		var work *packProofScratch
++		if h != nil {
++			if h.proof == nil {
++				h.proof = &packProofScratch{}
++			}
++			work = h.proof
++		}
++		_, err := st.readPackedRecord(sum, loc, h, nil, false, work)
+ 		if err == nil {
+ 			return nil
+ 		}
+@@ -34934,7 +34980,7 @@
+ 		if loc.codec != packCodecRaw || loc.stored != loc.logical || st.packs[loc.pack].open {
+ 			continue
+ 		}
+-		data, err := st.readPackedRecord(sum, loc, h, nil, true)
++		data, err := st.readPackedRecord(sum, loc, h, nil, true, nil)
+ 		if err == nil {
+ 			return data, nil
+ 		}
