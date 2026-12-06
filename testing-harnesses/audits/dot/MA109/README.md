@@ -1,0 +1,8 @@
+# MA109: DEX debug and annotation tails
+
+**PROMISING in isolation, no patch preferred.** Keep MA108 as the stack baseline. Audited contiguous native DEX dispatch/LEBs, debug state, nested annotation/array values and opaque index tables. No production source or wire changes.
+
+- 11 release DEXs contained 434,080 debug operations, including 349,732 operand-free special ops; 187,628 of those appeared in spans of at least eight. The annotation walker processed 240,751 values.
+- Cached scalar/word skips cut the Calendar debug phase from 353.5 to 115.2/104.9 µs and Loop from 2,675.5 to 2,424.5/2,369.7 µs. Cached annotation index reads cut Loop from 3,027.0 to 2,743.8 µs. Opaque-only checked fixed-stride advancement cut Loop 208.3 to 162.1 µs and Calendar 13.7 to 10.5 µs. These isolated gains did not give a reliable full-walker win in the first matrix.
+- The separately compiled static run8 variant had lower median whole-walker and decode times on all four inputs in five-process confirmation, but each min–max band overlaps. Loop decode was 247.8 to 216.1 ms, AntennaPod 210.4 to 200.9 ms, and AntennaPod encode moved from 372.0 to 383.9 ms. Allocations unchanged to within repeat noise; no persistent storage change. Save the variant for independent confirmation rather than stack it.
+- Exact: 77 native reader/callback traces, 2,450 generated budget/fault controls and 135,168 word-scanner cases across tested matrix modes; 55 additional opaque-only traces; static run8 matches 96/96 native representation/sink cells. Historical scoped root tests, fidelity race subset, vet and standalone build passed for run8. No full root qualification claimed.

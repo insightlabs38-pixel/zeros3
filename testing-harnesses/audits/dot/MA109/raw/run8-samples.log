@@ -1,0 +1,180 @@
+
+=== base.test.1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA100NativeManaged/decode/loop-classes.dex         	       3	 276141495 ns/op	63832930 B/op	     315 allocs/op
+BenchmarkMA100NativeManaged/encode/loop-classes.dex         	       3	 367186166 ns/op	68696858 B/op	    3968 allocs/op
+BenchmarkMA100NativeManaged/decode/calendar24-classes.dex   	       3	 203754496 ns/op	35714104 B/op	     284 allocs/op
+BenchmarkMA100NativeManaged/encode/calendar24-classes.dex   	       3	 221634501 ns/op	42000149 B/op	    3255 allocs/op
+BenchmarkMA100NativeManaged/decode/kiss229-classes2.dex     	       3	   7370485 ns/op	 2657464 B/op	     275 allocs/op
+BenchmarkMA100NativeManaged/encode/kiss229-classes2.dex     	       3	  17670636 ns/op	 3515354 B/op	     671 allocs/op
+BenchmarkMA100NativeManaged/decode/antenna313-classes.dex   	       3	 204075150 ns/op	56772877 B/op	     309 allocs/op
+BenchmarkMA100NativeManaged/encode/antenna313-classes.dex   	       3	 344980485 ns/op	65961989 B/op	    3697 allocs/op
+BenchmarkMA109Walk/loop-classes.dex                         	       3	  28522227 ns/op	14586056 B/op	      35 allocs/op
+BenchmarkMA109Walk/calendar24-classes.dex                   	       3	  18056656 ns/op	 5673160 B/op	      31 allocs/op
+BenchmarkMA109Walk/kiss229-classes2.dex                     	       3	    927452 ns/op	  506568 B/op	      22 allocs/op
+BenchmarkMA109Walk/antenna313-classes.dex                   	       3	  24186949 ns/op	 9269448 B/op	      33 allocs/op
+PASS
+
+=== base.test.2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA100NativeManaged/decode/loop-classes.dex         	       3	 190257181 ns/op	63832930 B/op	     315 allocs/op
+BenchmarkMA100NativeManaged/encode/loop-classes.dex         	       3	 420247617 ns/op	68696853 B/op	    3968 allocs/op
+BenchmarkMA100NativeManaged/decode/calendar24-classes.dex   	       3	 109493818 ns/op	35714104 B/op	     284 allocs/op
+BenchmarkMA100NativeManaged/encode/calendar24-classes.dex   	       3	 253536983 ns/op	42000149 B/op	    3255 allocs/op
+BenchmarkMA100NativeManaged/decode/kiss229-classes2.dex     	       3	   7819453 ns/op	 2657464 B/op	     275 allocs/op
+BenchmarkMA100NativeManaged/encode/kiss229-classes2.dex     	       3	  15138448 ns/op	 3515360 B/op	     671 allocs/op
+BenchmarkMA100NativeManaged/decode/antenna313-classes.dex   	       3	 230640313 ns/op	56772877 B/op	     309 allocs/op
+BenchmarkMA100NativeManaged/encode/antenna313-classes.dex   	       3	 372033881 ns/op	65961994 B/op	    3697 allocs/op
+BenchmarkMA109Walk/loop-classes.dex                         	       3	  39451167 ns/op	14586056 B/op	      35 allocs/op
+BenchmarkMA109Walk/calendar24-classes.dex                   	       3	  24119811 ns/op	 5673160 B/op	      31 allocs/op
+BenchmarkMA109Walk/kiss229-classes2.dex                     	       3	   1393879 ns/op	  506568 B/op	      22 allocs/op
+BenchmarkMA109Walk/antenna313-classes.dex                   	       3	  35666539 ns/op	 9269448 B/op	      33 allocs/op
+PASS
+
+=== base.test.3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA100NativeManaged/decode/loop-classes.dex         	       3	 247831556 ns/op	63832930 B/op	     315 allocs/op
+BenchmarkMA100NativeManaged/encode/loop-classes.dex         	       3	 385319787 ns/op	68696858 B/op	    3968 allocs/op
+BenchmarkMA100NativeManaged/decode/calendar24-classes.dex   	       3	 114378643 ns/op	35714104 B/op	     284 allocs/op
+BenchmarkMA100NativeManaged/encode/calendar24-classes.dex   	       3	 230659651 ns/op	42000149 B/op	    3255 allocs/op
+BenchmarkMA100NativeManaged/decode/kiss229-classes2.dex     	       3	   9647082 ns/op	 2657464 B/op	     275 allocs/op
+BenchmarkMA100NativeManaged/encode/kiss229-classes2.dex     	       3	  29342479 ns/op	 3515360 B/op	     671 allocs/op
+BenchmarkMA100NativeManaged/decode/antenna313-classes.dex   	       3	 210355120 ns/op	56772877 B/op	     309 allocs/op
+BenchmarkMA100NativeManaged/encode/antenna313-classes.dex   	       3	 369957698 ns/op	65961989 B/op	    3697 allocs/op
+BenchmarkMA109Walk/loop-classes.dex                         	       3	  26901169 ns/op	14586056 B/op	      35 allocs/op
+BenchmarkMA109Walk/calendar24-classes.dex                   	       3	  16815186 ns/op	 5673160 B/op	      31 allocs/op
+BenchmarkMA109Walk/kiss229-classes2.dex                     	       3	    911912 ns/op	  506568 B/op	      22 allocs/op
+BenchmarkMA109Walk/antenna313-classes.dex                   	       3	  24214710 ns/op	 9269448 B/op	      33 allocs/op
+PASS
+
+=== base.test.4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA100NativeManaged/decode/loop-classes.dex         	       3	 196644053 ns/op	63832930 B/op	     315 allocs/op
+BenchmarkMA100NativeManaged/encode/loop-classes.dex         	       3	 576075821 ns/op	68696853 B/op	    3968 allocs/op
+BenchmarkMA100NativeManaged/decode/calendar24-classes.dex   	       3	 113852813 ns/op	35714104 B/op	     284 allocs/op
+BenchmarkMA100NativeManaged/encode/calendar24-classes.dex   	       3	 335596895 ns/op	42000149 B/op	    3255 allocs/op
+BenchmarkMA100NativeManaged/decode/kiss229-classes2.dex     	       3	  10250364 ns/op	 2657464 B/op	     275 allocs/op
+BenchmarkMA100NativeManaged/encode/kiss229-classes2.dex     	       3	  16747735 ns/op	 3515354 B/op	     671 allocs/op
+BenchmarkMA100NativeManaged/decode/antenna313-classes.dex   	       3	 177034693 ns/op	56772877 B/op	     309 allocs/op
+BenchmarkMA100NativeManaged/encode/antenna313-classes.dex   	       3	 405468456 ns/op	65961989 B/op	    3697 allocs/op
+BenchmarkMA109Walk/loop-classes.dex                         	       3	  27740496 ns/op	14586056 B/op	      35 allocs/op
+BenchmarkMA109Walk/calendar24-classes.dex                   	       3	  18663092 ns/op	 5673160 B/op	      31 allocs/op
+BenchmarkMA109Walk/kiss229-classes2.dex                     	       3	   1552959 ns/op	  506568 B/op	      22 allocs/op
+BenchmarkMA109Walk/antenna313-classes.dex                   	       3	  28269441 ns/op	 9269448 B/op	      33 allocs/op
+PASS
+
+=== base.test.5.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA100NativeManaged/decode/loop-classes.dex         	       3	 430857648 ns/op	63832930 B/op	     315 allocs/op
+BenchmarkMA100NativeManaged/encode/loop-classes.dex         	       3	 409476613 ns/op	68696864 B/op	    3968 allocs/op
+BenchmarkMA100NativeManaged/decode/calendar24-classes.dex   	       3	 121327437 ns/op	35714104 B/op	     284 allocs/op
+BenchmarkMA100NativeManaged/encode/calendar24-classes.dex   	       3	 273197817 ns/op	42000149 B/op	    3255 allocs/op
+BenchmarkMA100NativeManaged/decode/kiss229-classes2.dex     	       3	   8891987 ns/op	 2657464 B/op	     275 allocs/op
+BenchmarkMA100NativeManaged/encode/kiss229-classes2.dex     	       3	  17042288 ns/op	 3515354 B/op	     671 allocs/op
+BenchmarkMA100NativeManaged/decode/antenna313-classes.dex   	       3	 210903245 ns/op	56772877 B/op	     309 allocs/op
+BenchmarkMA100NativeManaged/encode/antenna313-classes.dex   	       3	 502622786 ns/op	65963848 B/op	    3699 allocs/op
+BenchmarkMA109Walk/loop-classes.dex                         	       3	  27365748 ns/op	14586056 B/op	      35 allocs/op
+BenchmarkMA109Walk/calendar24-classes.dex                   	       3	  16328481 ns/op	 5673160 B/op	      31 allocs/op
+BenchmarkMA109Walk/kiss229-classes2.dex                     	       3	    913902 ns/op	  506568 B/op	      22 allocs/op
+BenchmarkMA109Walk/antenna313-classes.dex                   	       3	  25973971 ns/op	 9269448 B/op	      33 allocs/op
+PASS
+
+=== run8.test.1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA100NativeManaged/decode/loop-classes.dex         	       3	 208563505 ns/op	63832930 B/op	     315 allocs/op
+BenchmarkMA100NativeManaged/encode/loop-classes.dex         	       3	 483940175 ns/op	68696858 B/op	    3968 allocs/op
+BenchmarkMA100NativeManaged/decode/calendar24-classes.dex   	       3	 109475267 ns/op	35714104 B/op	     284 allocs/op
+BenchmarkMA100NativeManaged/encode/calendar24-classes.dex   	       3	 255465455 ns/op	42000149 B/op	    3255 allocs/op
+BenchmarkMA100NativeManaged/decode/kiss229-classes2.dex     	       3	   8046725 ns/op	 2657464 B/op	     275 allocs/op
+BenchmarkMA100NativeManaged/encode/kiss229-classes2.dex     	       3	  63008048 ns/op	 3515365 B/op	     671 allocs/op
+BenchmarkMA100NativeManaged/decode/antenna313-classes.dex   	       3	 200862317 ns/op	56772877 B/op	     309 allocs/op
+BenchmarkMA100NativeManaged/encode/antenna313-classes.dex   	       3	 488023305 ns/op	65961994 B/op	    3697 allocs/op
+BenchmarkMA109Walk/loop-classes.dex                         	       3	  31642651 ns/op	14586056 B/op	      35 allocs/op
+BenchmarkMA109Walk/calendar24-classes.dex                   	       3	  21853815 ns/op	 5673160 B/op	      31 allocs/op
+BenchmarkMA109Walk/kiss229-classes2.dex                     	       3	    890857 ns/op	  506568 B/op	      22 allocs/op
+BenchmarkMA109Walk/antenna313-classes.dex                   	       3	  23459590 ns/op	 9269448 B/op	      33 allocs/op
+PASS
+
+=== run8.test.2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA100NativeManaged/decode/loop-classes.dex         	       3	 358920103 ns/op	63832936 B/op	     315 allocs/op
+BenchmarkMA100NativeManaged/encode/loop-classes.dex         	       3	 391661654 ns/op	68696853 B/op	    3968 allocs/op
+BenchmarkMA100NativeManaged/decode/calendar24-classes.dex   	       3	 107527215 ns/op	35714104 B/op	     284 allocs/op
+BenchmarkMA100NativeManaged/encode/calendar24-classes.dex   	       3	 248742510 ns/op	42000149 B/op	    3255 allocs/op
+BenchmarkMA100NativeManaged/decode/kiss229-classes2.dex     	       3	   7566155 ns/op	 2657464 B/op	     275 allocs/op
+BenchmarkMA100NativeManaged/encode/kiss229-classes2.dex     	       3	  15190610 ns/op	 3515360 B/op	     671 allocs/op
+BenchmarkMA100NativeManaged/decode/antenna313-classes.dex   	       3	 199638420 ns/op	56772877 B/op	     309 allocs/op
+BenchmarkMA100NativeManaged/encode/antenna313-classes.dex   	       3	 383851943 ns/op	65961989 B/op	    3697 allocs/op
+BenchmarkMA109Walk/loop-classes.dex                         	       3	  25196173 ns/op	14586056 B/op	      35 allocs/op
+BenchmarkMA109Walk/calendar24-classes.dex                   	       3	  19638591 ns/op	 5673160 B/op	      31 allocs/op
+BenchmarkMA109Walk/kiss229-classes2.dex                     	       3	    913000 ns/op	  506568 B/op	      22 allocs/op
+BenchmarkMA109Walk/antenna313-classes.dex                   	       3	  24744352 ns/op	 9269448 B/op	      33 allocs/op
+PASS
+
+=== run8.test.3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA100NativeManaged/decode/loop-classes.dex         	       3	 221104925 ns/op	63832925 B/op	     315 allocs/op
+BenchmarkMA100NativeManaged/encode/loop-classes.dex         	       3	 368860928 ns/op	68696858 B/op	    3968 allocs/op
+BenchmarkMA100NativeManaged/decode/calendar24-classes.dex   	       3	 104545434 ns/op	35714104 B/op	     284 allocs/op
+BenchmarkMA100NativeManaged/encode/calendar24-classes.dex   	       3	 224740891 ns/op	42000149 B/op	    3255 allocs/op
+BenchmarkMA100NativeManaged/decode/kiss229-classes2.dex     	       3	   8163040 ns/op	 2657464 B/op	     275 allocs/op
+BenchmarkMA100NativeManaged/encode/kiss229-classes2.dex     	       3	  16449827 ns/op	 3515354 B/op	     671 allocs/op
+BenchmarkMA100NativeManaged/decode/antenna313-classes.dex   	       3	 201058953 ns/op	56772877 B/op	     309 allocs/op
+BenchmarkMA100NativeManaged/encode/antenna313-classes.dex   	       3	 358479761 ns/op	65961989 B/op	    3697 allocs/op
+BenchmarkMA109Walk/loop-classes.dex                         	       3	  26351624 ns/op	14586056 B/op	      35 allocs/op
+BenchmarkMA109Walk/calendar24-classes.dex                   	       3	  16826288 ns/op	 5673160 B/op	      31 allocs/op
+BenchmarkMA109Walk/kiss229-classes2.dex                     	       3	    974026 ns/op	  506568 B/op	      22 allocs/op
+BenchmarkMA109Walk/antenna313-classes.dex                   	       3	  27212853 ns/op	 9269448 B/op	      33 allocs/op
+PASS
+
+=== run8.test.4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA100NativeManaged/decode/loop-classes.dex         	       3	 216106565 ns/op	63832925 B/op	     315 allocs/op
+BenchmarkMA100NativeManaged/encode/loop-classes.dex         	       3	 397130823 ns/op	68696858 B/op	    3968 allocs/op
+BenchmarkMA100NativeManaged/decode/calendar24-classes.dex   	       3	 162092398 ns/op	35714104 B/op	     284 allocs/op
+BenchmarkMA100NativeManaged/encode/calendar24-classes.dex   	       3	 259757740 ns/op	42000149 B/op	    3255 allocs/op
+BenchmarkMA100NativeManaged/decode/kiss229-classes2.dex     	       3	   8261474 ns/op	 2657464 B/op	     275 allocs/op
+BenchmarkMA100NativeManaged/encode/kiss229-classes2.dex     	       3	  18059076 ns/op	 3515360 B/op	     671 allocs/op
+BenchmarkMA100NativeManaged/decode/antenna313-classes.dex   	       3	 181371079 ns/op	56772877 B/op	     309 allocs/op
+BenchmarkMA100NativeManaged/encode/antenna313-classes.dex   	       3	 363249688 ns/op	65961989 B/op	    3697 allocs/op
+BenchmarkMA109Walk/loop-classes.dex                         	       3	  23650768 ns/op	14586056 B/op	      35 allocs/op
+BenchmarkMA109Walk/calendar24-classes.dex                   	       3	  15349805 ns/op	 5673160 B/op	      31 allocs/op
+BenchmarkMA109Walk/kiss229-classes2.dex                     	       3	    880762 ns/op	  506568 B/op	      22 allocs/op
+BenchmarkMA109Walk/antenna313-classes.dex                   	       3	  23385618 ns/op	 9269448 B/op	      33 allocs/op
+PASS
+
+=== run8.test.5.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA100NativeManaged/decode/loop-classes.dex         	       3	 187379847 ns/op	63832930 B/op	     315 allocs/op
+BenchmarkMA100NativeManaged/encode/loop-classes.dex         	       3	 422936033 ns/op	68696858 B/op	    3968 allocs/op
+BenchmarkMA100NativeManaged/decode/calendar24-classes.dex   	       3	 232272041 ns/op	35714104 B/op	     284 allocs/op
+BenchmarkMA100NativeManaged/encode/calendar24-classes.dex   	       3	 251944380 ns/op	42000149 B/op	    3255 allocs/op
+BenchmarkMA100NativeManaged/decode/kiss229-classes2.dex     	       3	   8056171 ns/op	 2657464 B/op	     275 allocs/op
+BenchmarkMA100NativeManaged/encode/kiss229-classes2.dex     	       3	  16555997 ns/op	 3515360 B/op	     671 allocs/op
+BenchmarkMA100NativeManaged/decode/antenna313-classes.dex   	       3	 242510092 ns/op	56772877 B/op	     309 allocs/op
+BenchmarkMA100NativeManaged/encode/antenna313-classes.dex   	       3	 454411548 ns/op	65961989 B/op	    3697 allocs/op
+BenchmarkMA109Walk/loop-classes.dex                         	       3	  26048077 ns/op	14586056 B/op	      35 allocs/op
+BenchmarkMA109Walk/calendar24-classes.dex                   	       3	  17781863 ns/op	 5673160 B/op	      31 allocs/op
+BenchmarkMA109Walk/kiss229-classes2.dex                     	       3	   1020759 ns/op	  506568 B/op	      22 allocs/op
+BenchmarkMA109Walk/antenna313-classes.dex                   	       3	  23564847 ns/op	 9269448 B/op	      33 allocs/op
+PASS

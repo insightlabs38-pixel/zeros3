@@ -660,3 +660,5 @@ Native Loop emitted 193,665 offset positions but only 4,762 immediate per-kind r
 - **LR62:** Counted four-column blocks worked and reduced scratch a further 15.6%, but twice-replay was 51% slower on Loop versus the typed record. Preserve block proof/code; revisit on genuinely storage-bound workloads or with a measured fused block consumer, not as the default.
 
 - **MA108:** Reprice broad item reservation only when whole-decode RSS is the constraint. A/A timing varied widely on this shared host. Separate process CPU of the counted walker did not establish a broad regression. Keep encoder-only scope until a deployment profile justifies broadening.
+
+- **MA109:** Retest exact resident run8 on a quiet machine if debug-heavy decode remains material. Isolated annotation and opaque fast paths save little whole-walker time and should not be combined speculatively.

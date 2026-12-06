@@ -1,0 +1,193 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -135435,17 +135435,21 @@
+ 			if int64(n) > (c.end-c.p)/4 {
+ 				c.fail("annotation set size %d", n)
+ 			}
+-			for j := uint32(0); j < n && c.err == nil; j++ {
+-				if slots && k.o.Offsets {
+-					kd := repDXOffSetEntry
+-					if s.Type == repDXTypeAnnoSetRef {
+-						kd = repDXOffRefEntry
+-					}
+-					if err := k.fixed(c.p, repDXEncU32, repDXSpOffset, repDXClAnno, false, kd); err != nil {
+-						return err
++			if ma109Opaque && c.err == nil && (!slots || !k.o.Offsets) {
++				c.p += int64(n) * 4
++			} else {
++				for j := uint32(0); j < n && c.err == nil; j++ {
++					if slots && k.o.Offsets {
++						kd := repDXOffSetEntry
++						if s.Type == repDXTypeAnnoSetRef {
++							kd = repDXOffRefEntry
++						}
++						if err := k.fixed(c.p, repDXEncU32, repDXSpOffset, repDXClAnno, false, kd); err != nil {
++							return err
++						}
+ 					}
++					c.p += 4
+ 				}
+-				c.p += 4
+ 			}
+ 		case repDXTypeAnnoDir:
+ 			if !c.need(16) {
+@@ -135462,29 +135466,33 @@
+ 			if tot > uint64(c.end-c.p)/8 {
+ 				c.fail("annotation directory size")
+ 			}
+-			for j := uint64(0); j < tot && c.err == nil; j++ {
+-				if slots {
+-					sp := repDXSpField
+-					if j >= uint64(nf) {
+-						sp = repDXSpMethod
+-					}
+-					if err := k.fixed(c.p, repDXEncU32, sp, repDXClAnno, false); err != nil {
+-						return err
+-					}
+-					if k.o.Offsets {
+-						kd := repDXOffDirField
++			if ma109Opaque && c.err == nil && !slots {
++				c.p += int64(tot) * 8
++			} else {
++				for j := uint64(0); j < tot && c.err == nil; j++ {
++					if slots {
++						sp := repDXSpField
+ 						if j >= uint64(nf) {
+-							kd = repDXOffDirMethod
++							sp = repDXSpMethod
+ 						}
+-						if j >= uint64(nf)+uint64(nm) {
+-							kd = repDXOffDirParam
+-						}
+-						if err := k.fixed(c.p+4, repDXEncU32, repDXSpOffset, repDXClAnno, false, kd); err != nil {
++						if err := k.fixed(c.p, repDXEncU32, sp, repDXClAnno, false); err != nil {
+ 							return err
+ 						}
++						if k.o.Offsets {
++							kd := repDXOffDirField
++							if j >= uint64(nf) {
++								kd = repDXOffDirMethod
++							}
++							if j >= uint64(nf)+uint64(nm) {
++								kd = repDXOffDirParam
++							}
++							if err := k.fixed(c.p+4, repDXEncU32, repDXSpOffset, repDXClAnno, false, kd); err != nil {
++								return err
++							}
++						}
+ 					}
++					c.p += 8
+ 				}
+-				c.p += 8
+ 			}
+ 		}
+ 		if c.err != nil {
+@@ -135537,6 +135545,51 @@
+ }
+ 
+ // Port source: zeros3-z3/dexz3/walk.go
++// Research matrix switches. Deployable patches keep only measured paths.
++var ma109Run bool
++var ma109Word bool
++var ma109ValueRead bool
++var ma109Opaque bool
++
++// Only skip no-operand opcodes already resident within the checked source.
++// The caller charges the exact number against the existing inclusive budget.
++func (c *repDXcur) repDXcachedDebugRun(room int, wide bool) int {
++	if c.err != nil || c.b.err != nil || room < 0 {
++		return 0
++	}
++	s := c.b
++	p := c.p
++	j := p - s.lo
++	if p < 0 || p >= c.end || p >= s.size || j < 0 || j >= int64(len(s.buf)) || s.buf[j] < 10 {
++		return 0
++	}
++	n := min(c.end-p, s.size-p, int64(len(s.buf))-j)
++	if int64(room) < n-1 {
++		n = int64(room) + 1
++	}
++	return repDXdebugPrefix(s.buf[j:j+n], wide)
++}
++
++func repDXdebugPrefix(b []byte, wide bool) int {
++	i := 0
++	if wide {
++		const hi = uint64(0x8080808080808080)
++		const ten = uint64(0x0a0a0a0a0a0a0a0a)
++		for len(b)-i >= 8 {
++			x := binary.LittleEndian.Uint64(b[i:])
++			// Each byte already has its high bit set before subtracting 10,
++			// so no borrow travels between byte lanes.
++			if bad := ^(((x | hi) - ten) | x) & hi; bad != 0 {
++				return i + bits.TrailingZeros64(bad)/8
++			}
++			i += 8
++		}
++	}
++	for i < len(b) && b[i] >= 10 {
++		i++
++	}
++	return i
++}
+ func (k *repDXwalker) debugInfo(c *repDXcur, slots bool) {
+ 	c.leb()
+ 	np, _ := c.leb()
+@@ -135552,6 +135605,13 @@
+ 			c.fail("debug opcodes")
+ 			return
+ 		}
++		if ma109Run {
++			if n := c.repDXcachedDebugRun(k.f.Lim.MaxDebugOps-ops, ma109Word); n > 0 {
++				c.p += int64(n)
++				ops += n - 1
++				continue
++			}
++		}
+ 		switch op := c.u8(); {
+ 		case c.err != nil:
+ 		case op == 0:
+@@ -135608,6 +135668,25 @@
+ }
+ 
+ // Port source: zeros3-z3/dexz3/walk.go
++// Existing extent/type checks still precede this bounded resident view.
++func repDXcachedAnnotationValue(s *repDXwalkSource, p, n int64) (uint32, bool) {
++	i := p - s.lo
++	if p < 0 || p > s.size-n || i < 0 || i > int64(len(s.buf))-n {
++		return 0, false
++	}
++	b := s.buf[i : i+n]
++	switch n {
++	case 1:
++		return uint32(b[0]), true
++	case 2:
++		return uint32(binary.LittleEndian.Uint16(b)), true
++	case 3:
++		return uint32(b[0]) | uint32(b[1])<<8 | uint32(b[2])<<16, true
++	case 4:
++		return binary.LittleEndian.Uint32(b), true
++	}
++	return 0, false
++}
+ func (k *repDXwalker) encValue(c *repDXcur, depth int, slots bool) {
+ 	hb := c.u8()
+ 	if c.err != nil {
+@@ -135668,8 +135747,14 @@
+ 	if sp != repDXSpNone && slots {
+ 		var v uint32
+ 		if !k.o.Masked {
+-			for i := int64(0); i < size; i++ {
+-				v |= uint32(c.b.span(c.p+i, 1)[0]) << (8 * uint(i))
++			ok := false
++			if ma109ValueRead {
++				v, ok = repDXcachedAnnotationValue(c.b, c.p, size)
++			}
++			if !ok {
++				for i := int64(0); i < size; i++ {
++					v |= uint32(c.b.span(c.p+i, 1)[0]) << (8 * uint(i))
++				}
+ 			}
+ 		}
+ 		if err := k.add(repDXSlot{Off: c.p, Val: v, Prev: -1, Len: uint8(size), Enc: repDXEncVal, Space: sp, Cls: repDXClAnno}); err != nil {
