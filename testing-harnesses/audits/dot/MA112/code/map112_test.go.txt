@@ -1,0 +1,4 @@
+package main
+func ma112Lookup(h *repCLHeapView,q uint32,us bool)(int,bool){
+ if us{i,ok:=h.USAt[q];return i,ok};i,ok:=h.BlobAt[q];return i,ok
+}

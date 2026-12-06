@@ -1,0 +1,27 @@
+=== RUN   TestMA112Contexts
+    heap112_test.go:122: heap112	fixture-body.dll	252	47	16	376	124	502	8f4e0c4c7446410e8db5462fe160b8cba8e8ba2efcc5cf2e59e81813c773c053
+    heap112_test.go:122: heap112	fixture-earlytype.dll	257	47	17	376	136	514	22a8db80a91f90633ee7fe5c8be006f778c903d255512045704feec32cae8b07
+    heap112_test.go:122: heap112	fixture-r0.dll	252	47	16	376	124	502	26a4a46fffd001841dff2691b53db5e38a272d5d73e1a5a04c09423e71eb11bb
+    heap112_test.go:122: heap112	newtonsoft.json-Newtonsoft.Json.dll	23750	4395	781	56956	57068	114026	8149b42e4c85b327d3b9a1539a03dc0efc5a752e05ede5e684408625ad9510e4
+    heap112_test.go:122: heap112	system.collections.immutable-System.Collections.Immutable.dll	12522	1803	88	28164	2192	30358	b8558eeead20c33b0d7370af37dbbb5add74cd85cb0c97847633603a60c6aad2
+    heap112_test.go:122: heap112	Newtonsoft.Json-13.0.2.dll	23749	4395	781	56956	57068	114026	3526caad75aa77ad0bf6dbfa296d67257c7b724143df2922878f188cfa41b964
+    heap112_test.go:122: heap112	Newtonsoft.Json-13.0.3.dll	23750	4395	781	56956	57068	114026	8149b42e4c85b327d3b9a1539a03dc0efc5a752e05ede5e684408625ad9510e4
+    heap112_test.go:122: heap112	Newtonsoft.Json-13.0.4.dll	24479	4445	789	59684	58408	118094	b53de0c27898c0e6a1090b315111cf6b183d7757aea05580a0570894d8b1aa5a
+    heap112_test.go:122: heap112	System.Collections.Immutable-10.0.3.dll	12141	1853	89	28680	2268	30950	203264538bb2897f494d043b13194c22154fc5ceca40ad09dbb5dd70622f56e0
+    heap112_test.go:122: heap112	System.Collections.Immutable-10.0.4.dll	12141	1852	89	28680	2268	30950	8eb9ece5eaa4f0ab6d7f86cdabd801ead50c65a74d826cabb2476563c842dd55
+    heap112_test.go:122: heap112	System.Collections.Immutable-9.0.3.dll	12986	1827	89	28268	2268	30538	6c22e1e3737976c29e2441d0c829b078173e7b882e225a64fa29aa8197306233
+    heap112_test.go:122: heap112	System.Collections.Immutable-9.0.4.dll	12986	1827	89	28268	2268	30538	6c22e1e3737976c29e2441d0c829b078173e7b882e225a64fa29aa8197306233
+    heap112_test.go:122: heap112	Microsoft.Extensions.DependencyInjection-10.0.3.dll	3060	754	107	12128	3860	15990	debcd2c2bee90e7bed63c1946feedfaad4a8c302116b82a00db138e9a0cd194f
+    heap112_test.go:122: heap112	Microsoft.Extensions.DependencyInjection-10.0.4.dll	3060	753	107	12128	3860	15990	07b1c4e8bdcb4ac3390c77a5e70226b300d25aca326d3a82f35dfa35560ee45c
+    heap112_test.go:122: heap112	Microsoft.Extensions.DependencyInjection-9.0.4.dll	2847	708	102	11448	3688	15138	33ac75803166227fe3a7c21b4f6007455a4992a9873cf08b3f7e99fef58fdab7
+    heap112_test.go:122: heap112	System.Text.Json-10.0.3.dll	23278	4473	482	76716	24644	101362	2c18ace425bf9b749118e18a84730e58c733162cd46ec08339666b202a372008
+    heap112_test.go:122: heap112	System.Text.Json-10.0.4.dll	23278	4472	482	76716	24644	101362	1be76ac3cd8fecbb120a224194581e81ce00b0ed84010956e2515e49590fc833
+    heap112_test.go:122: heap112	System.Text.Json-9.0.4.dll	21556	4170	456	71888	23736	95626	f5cd2c7d7412e811c5fd5f234d6b18aff08f272e9dd7f874ea44e774bcbae139
+--- PASS: TestMA112Contexts (0.05s)
+=== RUN   TestMA112HeapControl
+    heap112_test.go:157: control112	45700	3e5896509a3dfb26601d77943163b2e2e7949a266506575c02c2de29b825cd36
+--- PASS: TestMA112HeapControl (0.11s)
+=== RUN   TestMA112IndexShapes
+    idx112_test.go:57: idx112	795672
+--- PASS: TestMA112IndexShapes (0.03s)
+PASS

@@ -1,0 +1,36 @@
+package main
+
+import (
+ "math/rand"
+ "testing"
+)
+func TestMA112IndexShapes(t *testing.T){
+ rng:=rand.New(rand.NewSource(640112));n:=0
+ for kind:=range 8{
+  for size:=range 257{
+   e:=make([]repCLBlobEntry,size);expect:=map[uint32]int{};var off uint32
+   for i:=range e{
+    switch kind{
+    case 0:off++
+    case 1:off+=uint32(1+rng.Intn(128))
+    case 2:off+=uint32(1+rng.Intn(1024))
+    case 3:off+=uint32(1+rng.Intn(20000))
+    case 4:off=uint32(rng.Intn(40))
+    case 5:off= ^uint32(0)-uint32(2*size)+uint32(i)
+    case 6:off=uint32(i/2)
+    case 7:off+=uint32(23+i%7)
+    }
+    e[i]=repCLBlobEntry{Off:off};expect[off]=i
+   }
+   x:=repCLMakeHeapIndex(e)
+   check:=func(q uint32){
+    a,y:=x.get(q);b,z:=expect[q]
+    if y!=z||a!=b{t.Fatal(kind,size,q,a,y,b,z)}
+    n++
+   }
+   check(0);check(^uint32(0));check(65536)
+   for _,v:=range e{check(v.Off);check(v.Off-1);check(v.Off+1)}
+  }
+ }
+ t.Logf("idx112\t%d",n)
+}
