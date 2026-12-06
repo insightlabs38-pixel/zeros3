@@ -1,0 +1,17 @@
+limit	mode	case	samples	median_ns	median_alloc_B	median_allocs	ns_ratio	alloc_B_ratio	allocs_ratio
+900MiB	candidate	BenchmarkMA100NativeManaged/decode/Microsoft.CodeAnalysis.Common-4.14.0.dll	4	340812823.0	84112256.0	74228.0	0.88060	1.04934	1.00093
+900MiB	candidate	BenchmarkMA100NativeManaged/decode/Newtonsoft.Json-13.0.4.dll	4	64291735.5	16261840.0	15462.0	1.04181	1.04603	1.00331
+900MiB	candidate	BenchmarkMA100NativeManaged/encode/Microsoft.CodeAnalysis.Common-4.14.0.dll	4	613986350.5	117971008.0	93607.0	0.74787	1.03800	1.00083
+900MiB	candidate	BenchmarkMA100NativeManaged/encode/Newtonsoft.Json-13.0.4.dll	4	151588297.0	23253848.0	19036.0	1.20647	1.03563	1.00316
+900MiB	stock	BenchmarkMA100NativeManaged/decode/Microsoft.CodeAnalysis.Common-4.14.0.dll	6	387022731.0	80157064.0	74159.0	1.00000	1.00000	1.00000
+900MiB	stock	BenchmarkMA100NativeManaged/decode/Newtonsoft.Json-13.0.4.dll	6	61711424.0	15546176.0	15411.0	1.00000	1.00000	1.00000
+900MiB	stock	BenchmarkMA100NativeManaged/encode/Microsoft.CodeAnalysis.Common-4.14.0.dll	6	820978181.5	113652104.0	93529.0	1.00000	1.00000	1.00000
+900MiB	stock	BenchmarkMA100NativeManaged/encode/Newtonsoft.Json-13.0.4.dll	6	125646064.5	22453768.0	18976.0	1.00000	1.00000	1.00000
+96MiB	candidate	BenchmarkMA100NativeManaged/decode/Microsoft.CodeAnalysis.Common-4.14.0.dll	4	300614537.5	84112256.0	74228.0	0.92389	1.04934	1.00093
+96MiB	candidate	BenchmarkMA100NativeManaged/decode/Newtonsoft.Json-13.0.4.dll	4	64639697.0	16261840.0	15462.0	1.15481	1.04603	1.00331
+96MiB	candidate	BenchmarkMA100NativeManaged/encode/Microsoft.CodeAnalysis.Common-4.14.0.dll	4	539429901.0	117976544.0	93614.0	0.67404	1.03805	1.00091
+96MiB	candidate	BenchmarkMA100NativeManaged/encode/Newtonsoft.Json-13.0.4.dll	4	105939662.0	23253848.0	19036.0	0.97155	1.03563	1.00316
+96MiB	stock	BenchmarkMA100NativeManaged/decode/Microsoft.CodeAnalysis.Common-4.14.0.dll	6	325380357.0	80157064.0	74159.0	1.00000	1.00000	1.00000
+96MiB	stock	BenchmarkMA100NativeManaged/decode/Newtonsoft.Json-13.0.4.dll	6	55974252.0	15546176.0	15411.0	1.00000	1.00000	1.00000
+96MiB	stock	BenchmarkMA100NativeManaged/encode/Microsoft.CodeAnalysis.Common-4.14.0.dll	6	800290464.5	113652096.0	93529.0	1.00000	1.00000	1.00000
+96MiB	stock	BenchmarkMA100NativeManaged/encode/Newtonsoft.Json-13.0.4.dll	6	109042150.5	22453768.0	18976.0	1.00000	1.00000	1.00000
