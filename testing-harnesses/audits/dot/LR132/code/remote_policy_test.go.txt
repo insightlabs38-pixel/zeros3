@@ -1,0 +1,403 @@
+package main
+
+import (
+	"bytes"
+	"cmp"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"os"
+	"slices"
+	"sort"
+	"strconv"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+type lr132Range struct {
+	pack   int
+	lo, hi int64
+}
+type lr132RT struct {
+	body           []byte
+	base           time.Duration
+	rate           float64
+	gets, received atomic.Int64
+}
+
+func (r *lr132RT) RoundTrip(req *http.Request) (*http.Response, error) {
+	var lo, hi int64
+	if _, e := fmt.Sscanf(req.Header.Get("Range"), "bytes=%d-%d", &lo, &hi); e != nil || lo < 0 || hi < lo || hi >= int64(len(r.body)) {
+		return nil, fmt.Errorf("fixture: invalid requested bounds %q", req.Header.Get("Range"))
+	}
+	n := hi - lo + 1
+	stall := r.base + time.Duration(float64(n)/r.rate*float64(time.Second))
+	select {
+	case <-time.After(stall):
+	case <-req.Context().Done():
+		return nil, req.Context().Err()
+	}
+	r.gets.Add(1)
+	r.received.Add(n)
+	head := http.Header{}
+	head.Set("Content-Range", fmt.Sprintf("bytes %d-%d/%d", lo, hi, len(r.body)))
+	return &http.Response{StatusCode: 206, Body: io.NopCloser(bytes.NewReader(r.body[lo : hi+1])), Header: head, ContentLength: n, Request: req}, nil
+}
+func lr132Union(a [][2]int64, gap int64) [][2]int64 {
+	slices.SortFunc(a, func(a, b [2]int64) int { return cmp.Compare(a[0], b[0]) })
+	var u [][2]int64
+	for _, v := range a {
+		if len(u) > 0 && v[0] <= u[len(u)-1][1]+gap {
+			u[len(u)-1][1] = max(u[len(u)-1][1], v[1])
+		} else {
+			u = append(u, v)
+		}
+	}
+	return u
+}
+
+// Search max-request constraints and minimize aggregate modeled work within
+// each. For this lab n is bounded; it is a simple frontier, not WaRP's solver.
+// The score approximates end-of-window latency by W/P plus a residual largest
+// request, and adds a normalized byte penalty for modeled egress.
+func lr132Plan(aligned [][2]int64, bw float64, rtt time.Duration, p int, resident map[int64]bool, egress float64) [][2]int64 {
+	var need [][2]int64
+	for _, s := range aligned {
+		for page := s[0] / remotePageBytes; page < s[1]/remotePageBytes; page++ {
+			if !resident[page] {
+				need = append(need, [2]int64{page * remotePageBytes, (page + 1) * remotePageBytes})
+			}
+		}
+	}
+	a := lr132Union(need, 0)
+	n := len(a)
+	if n < 2 || n > 64 {
+		return a
+	}
+	lens := []int64{0}
+	for i := range a {
+		for j := i; j < n; j++ {
+			size := a[j][1] - a[i][0]
+			if size <= 4<<20 {
+				lens = append(lens, size)
+			}
+		}
+	}
+	slices.Sort(lens)
+	lens = slices.Compact(lens)
+	rt := float64(rtt) / float64(time.Second)
+	best := 1e30
+	var plan [][2]int64
+	w := make([]float64, n+1)
+	cpu := make([]float64, n+1)
+	nb := make([]int64, n+1)
+	via := make([]int, n+1)
+	biggest := make([]float64, n+1)
+	for _, cap := range lens {
+		if cap == 0 {
+			continue
+		}
+		for i := 1; i <= n; i++ {
+			w[i] = 1e30
+			via[i] = -1
+		}
+		for j := 1; j <= n; j++ {
+			for i := j - 1; i >= 0; i-- {
+				l := a[j-1][1] - a[i][0]
+				if l > cap && i != j-1 {
+					break
+				}
+				c := rt + float64(l)/bw
+				d := cpu[i] + c
+				e := nb[i] + l
+				score := d/float64(p) + float64(e)/bw*egress
+				if via[i] == -1 && i != 0 {
+					continue
+				}
+				if score < w[j] {
+					w[j] = score
+					via[j] = i
+					cpu[j] = d
+					nb[j] = e
+					biggest[j] = max(biggest[i], c)
+				}
+			}
+		}
+		score := w[n] + biggest[n]*(float64(p)-1)/float64(p)
+		if score >= best || via[n] < 0 {
+			continue
+		}
+		best = score
+		plan = nil
+		for k := n; k > 0; {
+			j := via[k]
+			plan = append(plan, [2]int64{a[j][0], a[k-1][1]})
+			k = j
+		}
+		slices.Reverse(plan)
+	}
+	return plan
+}
+func lr132OwnerPrefetch(r *remoteStore, key string, size int64, spans [][2]int64) {
+	lr132OwnerPolicy(r, key, size, spans, false)
+}
+
+func lr132OwnerPolicy(r *remoteStore, key string, size int64, spans [][2]int64, partial bool) {
+	for _, v := range spans {
+		lo, hi := max(0, v[0]), min(size, v[1])
+		if lo >= hi {
+			continue
+		}
+		first, last := lo/remotePageBytes, (hi-1)/remotePageBytes
+		r.mu.Lock()
+		missing := int64(0)
+		soft := max(0, (remoteCacheBytes/2-r.ahead.Load())/remotePageBytes)
+		if partial {
+			soft = min(soft, remoteCacheBytes/(8*remotePageBytes))
+		}
+		for i := first; i <= last; i++ {
+			if r.pages[remotePageKey{key, i}] == nil {
+				if partial && missing >= soft {
+					last = i - 1
+					break
+				}
+				missing++
+			}
+		}
+		width := missing * remotePageBytes
+		if missing == 0 || r.ahead.Load()+width > remoteCacheBytes/2 {
+			r.mu.Unlock()
+			continue
+		}
+		r.ahead.Add(width)
+		pages, owned := r.lr132AcquireLocked(key, first, last)
+		r.stats.PrefetchPages.Add(int64(len(owned)))
+		r.mu.Unlock()
+		go func() { defer r.ahead.Add(-width); r.fill(key, size, pages, owned, first) }()
+	}
+}
+
+func lr132RealBundle(t *testing.T, profile string) ([]byte, []lr132Range, map[[2]int64][32]byte, string) {
+	t.Helper()
+	root := os.Getenv("LR132_PACK_ROOT")
+	if root == "" {
+		t.Skip("set native pack root")
+	}
+	files, err := listPackInventory(root, 1)
+	if err != nil || len(files) < 12 {
+		t.Fatal(err, len(files))
+	}
+	var body []byte
+	var out []lr132Range
+	var members []remoteBundleMember
+	digests := map[[2]int64][32]byte{}
+	for i, f := range files[2:14] {
+		info, e, err := loadPackFile(f.path)
+		if err != nil || len(e) < 128 {
+			t.Fatal(err, len(e))
+		}
+		part, err := os.ReadFile(f.path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		off := int64(len(body))
+		members = append(members, remoteBundleMember{ID: info.id, Offset: off, Size: int64(len(part))})
+		body = append(body, part...)
+		slices.SortFunc(e, func(a, b packEntry) int { return cmp.Compare(a.off, b.off) })
+		idx := []int{0, 15, len(e) - 2, len(e) - 1}
+		if profile == "real-mixed" {
+			idx = []int{(i*17 + 49) % len(e), (i*101 + 85) % len(e), (i*83 + 95) % len(e), (i*163 + 131) % len(e)}
+		}
+		for _, j := range idx {
+			r := e[j]
+			if r.codec != packCodecRaw {
+				t.Fatal("held-out digest requires raw packed record")
+			}
+			lo, hi := off+int64(r.off), off+int64(r.off)+int64(r.stored)
+			out = append(out, lr132Range{i, lo, hi})
+			digests[[2]int64{lo, hi}] = r.sha
+		}
+	}
+	tail, _ := json.Marshal(remoteBundleTrailer{Members: members})
+	body = append(body, tail...)
+	body = binary.LittleEndian.AppendUint64(body, uint64(len(tail)))
+	body = append(body, remoteBundleMagic...)
+	h := sha256.Sum256(body)
+	return body, out, digests, fmt.Sprintf("bundles/%x%s", h, remoteBundleSuffix)
+}
+
+func TestLR132Native(t *testing.T) {
+	id := os.Getenv("LR132_CASE")
+	if id == "" {
+		t.Skip("set modeled fixture")
+	}
+	policy, _ := strconv.Atoi(os.Getenv("LR132_MODE"))
+	fan, _ := strconv.Atoi(os.Getenv("LR132_SLOTS"))
+	if fan < 1 {
+		t.Fatal("slots")
+	}
+	slow := os.Getenv("LR132_LINK") == "slow"
+	rtt := 3 * time.Millisecond
+	bw := 180e6
+	if slow {
+		rtt = 17 * time.Millisecond
+		bw = 12e6
+	}
+	body := make([]byte, 16<<20)
+	for i := range body {
+		body[i] = byte(uint64(i)*251 ^ uint64(i/256)*103 ^ uint64(i>>17))
+	}
+	rt := &lr132RT{body: body, base: rtt, rate: bw}
+	r := newRemoteStore(remoteConfig{Endpoint: "http://fixture.invalid", Bucket: "native"})
+	r.creds = Credentials{AccessKeyID: "synthetic", SecretAccessKey: "synthetic-only"}
+	r.http = &http.Client{Transport: rt}
+	r.sem = make(chan struct{}, fan)
+	key := "bundle"
+	var planned []lr132Range
+	var exact map[[2]int64][32]byte
+	add := func(pack int, page, w int64) {
+		planned = append(planned, lr132Range{pack, page * remotePageBytes, (page + w) * remotePageBytes})
+	}
+	switch id {
+	case "real-joins", "real-mixed":
+		body, planned, exact, key = lr132RealBundle(t, id)
+		rt.body = body
+	case "sparse":
+		for i := range 22 {
+			add(i%4, int64((i*149+91)%1010), 1)
+		}
+	case "neighbors":
+		for i := range 16 {
+			p := int64(i * 38)
+			add(i%4, p, 1)
+			add((i+1)%4, p+2, 1)
+		}
+	case "clustered":
+		for i := range 20 {
+			add(i%3, int64((i/4)*167+(i%4)*3), 2)
+		}
+	case "huge-first", "warm-first":
+		if id == "huge-first" {
+			add(0, 1, 410)
+		} else {
+			add(0, 1, 384)
+		}
+		for i := range 10 {
+			add(0, int64(512+i*31), 2)
+		}
+	case "mostly-cached":
+		for i := range 24 {
+			add(i%4, int64(i*31), 3)
+		}
+	default:
+		t.Fatal(id)
+	}
+	orig := remoteCacheBytes
+	remoteCacheBytes = 12 << 20
+	defer func() { remoteCacheBytes = orig }()
+	warm := map[int64]bool{}
+	if id == "warm-first" || id == "mostly-cached" {
+		var ranges [][2]int64
+		if id == "warm-first" {
+			ranges = append(ranges, [2]int64{planned[0].lo, planned[0].hi - remotePageBytes*2})
+		} else {
+			for i, s := range planned {
+				if i%4 != 1 {
+					ranges = append(ranges, [2]int64{s.lo, s.hi})
+				}
+			}
+		}
+		// Populate the real ready-page LRU without making warmup requests.
+		for _, s := range ranges {
+			first, last := s[0]/remotePageBytes, s[1]/remotePageBytes-1
+			pages, _ := r.acquire(key, first, last)
+			for i, pg := range pages {
+				off := (first + int64(i)) * remotePageBytes
+				pg.data = body[off : off+remotePageBytes]
+				warm[first+int64(i)] = true
+			}
+			r.settle(pages, nil)
+		}
+	}
+	// Preserve insertion-order groups for reproducible comparison against
+	// the stock per-sidecar policy; every group uses the same immutable bytes.
+	parts := map[int][][2]int64{}
+	var keys []int
+	all := make([][2]int64, 0, len(planned))
+	for _, s := range planned {
+		v := [2]int64{s.lo, s.hi}
+		if _, ok := parts[s.pack]; !ok {
+			keys = append(keys, s.pack)
+		}
+		parts[s.pack] = append(parts[s.pack], v)
+		all = append(all, v)
+	}
+	sort.Ints(keys)
+	start := time.Now()
+	size := int64(len(body))
+	switch policy {
+	case 0:
+		for _, pk := range keys {
+			r.prefetch(key, size, parts[pk])
+		}
+	case 1:
+		r.prefetch(key, size, slices.Clone(all))
+	case 2:
+		for _, pk := range keys {
+			lr132OwnerPrefetch(r, key, size, lr132Union(parts[pk], r.gapBytes()))
+		}
+	case 3:
+		lr132OwnerPrefetch(r, key, size, lr132Union(slices.Clone(all), r.gapBytes()))
+	case 6:
+		lr132OwnerPolicy(r, key, size, lr132Union(slices.Clone(all), r.gapBytes()), true)
+	case 4, 5:
+		egress := 0.0
+		if policy == 5 {
+			egress = 1.0
+		}
+		aligned := make([][2]int64, 0, len(all))
+		for _, v := range all {
+			aligned = append(aligned, [2]int64{v[0] / remotePageBytes * remotePageBytes, (v[1] + remotePageBytes - 1) / remotePageBytes * remotePageBytes})
+		}
+		lr132OwnerPrefetch(r, key, size, lr132Plan(aligned, bw, rtt, fan, warm, egress))
+	default:
+		t.Fatal(policy)
+	}
+	pref := r.stats.PrefetchPages.Load()
+	setup := time.Since(start)
+	step, _ := strconv.ParseInt(os.Getenv("LR132_DEMAND"), 10, 64)
+	if step < 1 {
+		step = 1
+	}
+	// The request schedule is unchanged across policies; additionally vary
+	// caller granularity instead of assuming every 16KiB page is a request.
+	for _, s := range planned {
+		for lo := s.lo; lo < s.hi; lo += remotePageBytes * step {
+			length := min(remotePageBytes*step, s.hi-lo)
+			data := make([]byte, length)
+			if err := r.readAt(key, size, data, lo, true); err != nil {
+				t.Fatal(err)
+			}
+			if sum, ok := exact[[2]int64{lo, lo + length}]; ok && sha256.Sum256(data) != sum {
+				t.Fatal("native pack record SHA mismatch")
+			}
+			if !bytes.Equal(data, body[lo:lo+length]) {
+				t.Fatal("non-identical native body")
+			}
+		}
+	}
+	done := time.Since(start)
+	deadline := time.Now().Add(10 * time.Second)
+	for r.ahead.Load() != 0 {
+		if time.Now().After(deadline) {
+			t.Fatal("uncleared reservation")
+		}
+		time.Sleep(time.Microsecond * 50)
+	}
+	drained := time.Since(start)
+	fmt.Printf("LR132 mode=%d case=%s slots=%d slow=%t prefetch=%d gets=%d bytes=%d ns=%d drained=%d warm=%d step=%d setup=%d\n", policy, id, fan, slow, pref, rt.gets.Load(), rt.received.Load(), done.Nanoseconds(), drained.Nanoseconds(), len(warm), step, setup.Nanoseconds())
+}

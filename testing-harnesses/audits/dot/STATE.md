@@ -1,2 +1,2 @@
 # Audit checkpoint
-MA199 complete: borrowed sequential cursor bytes selected; exact native merge file bytes preserved. LR132 moves to remote range request policy.
+LR132 active: native exact remote-range policy tests with a local shaped HTTP transport. Primary paper coverage and experimental code saved.
