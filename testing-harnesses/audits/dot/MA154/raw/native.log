@@ -1,0 +1,28 @@
+=== RUN   TestMA154EncodedParity
+PARITY154	73	6	8
+--- PASS: TestMA154EncodedParity (5.78s)
+=== RUN   TestDF23LZRCRoundTrip
+    zeros3_df23_codec_test.go:70: zeros    131072 ->      88
+    zeros3_df23_codec_test.go:70: abab      18000 ->      58
+    zeros3_df23_codec_test.go:70: random    70000 ->   71002
+    zeros3_df23_codec_test.go:70: skew      50000 ->   22030
+    zeros3_df23_codec_test.go:70: sparse    65536 ->    1412
+    zeros3_df23_codec_test.go:70: one           1 ->       5
+    zeros3_df23_codec_test.go:70: two           2 ->       6
+    zeros3_df23_codec_test.go:70: text     100000 ->   34709
+    zeros3_df23_codec_test.go:70: mixed     80000 ->   32637
+--- PASS: TestDF23LZRCRoundTrip (0.31s)
+=== RUN   TestDF23LZRCRefusesDamage
+--- PASS: TestDF23LZRCRefusesDamage (1.36s)
+=== RUN   TestDF23NativeColdRoundTrip
+--- PASS: TestDF23NativeColdRoundTrip (2.60s)
+=== RUN   TestDF23NativeRemoteSpans
+    zeros3_df23_codec_test.go:373: LZRC 4 KiB range: 23040 remote bytes per read
+--- PASS: TestDF23NativeRemoteSpans (2.92s)
+=== RUN   TestDF23NativePricedByDeflate
+--- PASS: TestDF23NativePricedByDeflate (0.07s)
+=== RUN   TestDF23RebalanceRecodeOffload
+    zeros3_df23_test.go:341: recoded 3 packs, wrote 1561222 bytes for 4608000 misplaced logical; offloaded 1 packs in 1 objects
+--- PASS: TestDF23RebalanceRecodeOffload (2.94s)
+PASS
+ok  	zeros3	15.992s

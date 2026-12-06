@@ -1,0 +1,5 @@
+id	area	result	selection
+MA154-A	known-doomed prefix	1.67–1.87 MB less new allocation on one/four rejected blocks; identical output	selected frontier
+MA154-B	limit before copy/hash	no output can survive over-limit path; preserved state parity and fewer copied/digested bytes	selected combined
+MA154-C	real sequence	53 LR92 rejected windows exact with one reused compressor; 3.04→1.36 MB cumulative allocated	confirmed native compressor API
+MA154-D	positive control	unchanged output and allocation; timing mixed across warmed samples	no general speed claim

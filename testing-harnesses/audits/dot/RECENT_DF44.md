@@ -28,6 +28,7 @@ The audit branch root is historical. Work in a detached checkout of closed DF44 
 | MA151 | [private staged-file verification workspace for recall](MA151/patches/selected.patch) | 945e12c9aa2ed32f4769860812965e202c887b49ac232d7c06fdc9a939baec8f |
 | LR91 | [bounded serial 256 KiB recall reads](LR91/patches/selected.patch) | 04d08af02ebf4f717ed990fb7240c1f6e13a5c44f842297822f147bd682646b6 |
 | MA152 | [reuse validated pack directory for cold recode planning](MA152/patches/selected.patch) | 56266bd7406e1395cdff76cc208225b42bfa52cff4cb2b3865ab5769d5f218f |
+| MA154 | [skip provably doomed native codec setup](MA154/patches/selected.patch) | 5ca732d02ed1015542b337981442616199cad55e9367847854547866f0332475 |
 
 [LR77](LR77/README.md), [LR78](LR78/README.md), [LR79](LR79/README.md), [LR80](LR80/README.md), and [LR81](LR81/README.md) preserve prototypes and negative cases. They do not change this selected chain. MA129's integrated keep gate and MA130's combined cache-fill variant are intentionally not selected. Use each batch's test receipt and scope; this chain has not been qualified as an upstream merge.
 
