@@ -1,0 +1,170 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -132243,9 +132243,14 @@
+ 	if e := s.w.Flush(); e != nil {
+ 		return e
+ 	}
+-	sort.Slice(s.index, func(i, j int) bool {
+-		a, b := s.index[i], s.index[j]
+-		return a.pos < b.pos || a.pos == b.pos && (a.fileOff < b.fileOff || a.fileOff == b.fileOff && a.seq < b.seq)
++	slices.SortFunc(s.index, func(a, b repIXsortRef) int {
++		if n := cmp.Compare(a.pos, b.pos); n != 0 {
++			return n
++		}
++		if n := cmp.Compare(a.fileOff, b.fileOff); n != 0 {
++			return n
++		}
++		return cmp.Compare(a.seq, b.seq)
+ 	})
+ 	run, e := os.CreateTemp(filepath.Dir(s.f.Name()), "zeros3-ref-run-*")
+ 	if e != nil {
+@@ -132255,8 +132260,8 @@
+ 	defer run.Close()
+ 	w := bufio.NewWriterSize(run, 64<<10)
+ 	var buf []byte
++	var h [30]byte
+ 	for _, x := range s.index {
+-		var h [30]byte
+ 		binary.LittleEndian.PutUint64(h[:], uint64(x.pos))
+ 		binary.LittleEndian.PutUint64(h[8:], uint64(x.fileOff))
+ 		binary.LittleEndian.PutUint64(h[16:], uint64(x.seq))
+@@ -132301,14 +132306,15 @@
+ 
+ // Port source: zeros3-z3/idxref/sorted_spool.go
+ type repIXrunCursor struct {
+-	f   *os.File
+-	r   *bufio.Reader
+-	ref repIXsortRef
++	header [30]byte
++	f      *os.File
++	r      *bufio.Reader
++	ref    repIXsortRef
+ }
+ 
+ // Port source: zeros3-z3/idxref/sorted_spool.go
+ func (c *repIXrunCursor) next() error {
+-	var h [30]byte
++	h := c.header[:]
+ 	if _, e := io.ReadFull(c.r, h[:]); e != nil {
+ 		return e
+ 	}
+@@ -132409,6 +132415,8 @@
+ // RefSpool stages sorted references on disk. Only one bounded record is retained
+ // per iterator. Call Close on every exit; callers must not publish partial output.
+ type repIXRefSpool struct {
++	// Single-owner spool operations consume this header synchronously.
++	header      [14]byte
+ 	writer      *bufio.Writer
+ 	reader      *bufio.Reader
+ 	reading     bool
+@@ -132455,7 +132463,7 @@
+ 	if s.reading || pos < 0 || pos < s.last || len(b) > 16<<20 || s.size > s.limit || int64(len(b))+14 > s.limit-s.size {
+ 		return repIXbad("reference spool limits/order")
+ 	}
+-	var h [14]byte
++	h := s.header[:]
+ 	binary.LittleEndian.PutUint64(h[:], uint64(pos))
+ 	h[8], h[9] = stream, class
+ 	binary.LittleEndian.PutUint32(h[10:], uint32(len(b)))
+@@ -132491,7 +132499,7 @@
+ 	if !s.reading {
+ 		return repIXSpoolRef{}, repIXbad("reference spool not rewound")
+ 	}
+-	var h [14]byte
++	h := s.header[:]
+ 	if _, e := io.ReadFull(s.reader, h[:]); e != nil {
+ 		if e == io.EOF && s.readCount < s.count {
+ 			e = io.ErrUnexpectedEOF
+@@ -133467,20 +133475,20 @@
+ }
+ 
+ // Port source: zeros3-z3/dexz3/offset_at.go
+-func (oc *repDXstreamOffCoder) put(kind repDXOffKind, pos int64) ([]byte, error) {
++func (oc *repDXstreamOffCoder) put(dst []byte, kind repDXOffKind, pos int64) ([]byte, error) {
+ 	ko := oc.kinds[kind]
+ 	o := sort.Search(len(ko.list), func(i int) bool { return ko.list[i] >= pos })
+ 	ok := o < len(ko.list) && ko.list[o] == pos
+ 	if !ok {
+-		return nil, repDXbad("offset %d is not the start of a %#x item", pos, repDXOffTarget[kind])
++		return dst, repDXbad("offset %d is not the start of a %#x item", pos, repDXOffTarget[kind])
+ 	}
+ 	if ko.seen[o/64]&(1<<uint(o%64)) == 0 {
+ 		ko.seen[o/64] |= 1 << uint(o%64)
+ 		d := o - ko.prevNew
+ 		ko.prevNew = o
+-		return binary.AppendUvarint(nil, repIXZigzag(int64(d))<<1), nil
++		return binary.AppendUvarint(dst, repIXZigzag(int64(d))<<1), nil
+ 	}
+-	return ko.cls.Put(binary.AppendUvarint(nil, 1), o)
++	return ko.cls.Put(binary.AppendUvarint(dst, 1), o)
+ }
+ 
+ // Port source: zeros3-z3/dexz3/offset_at.go
+@@ -134085,6 +134093,8 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	// A reference is consumed by the spool before the next visited slot.
++	var refScratch [32 + 2*binary.MaxVarintLen64]byte
+ 	if _, err := repDXwalkAtVisit(f, r, repDXWalkOpts{Offsets: true, Debug: true}, func(slot repDXSlot) error {
+ 		s := &slot
+ 		pos := int(s.Off) - repDXHeaderSize
+@@ -134098,12 +134108,12 @@
+ 		var stream int
+ 		if s.Space == repDXSpOffset {
+ 			stream = repDXstreamOff
+-			if b, err = oc.put(s.Kind, int64(s.Val)); err != nil {
++			if b, err = oc.put(refScratch[:0], s.Kind, int64(s.Val)); err != nil {
+ 				return err
+ 			}
+ 		} else {
+ 			stream = repDXspaceOf(s.Space)
+-			if b, err = pi[s.Space].Put(nil, s.Val); err != nil {
++			if b, err = pi[s.Space].Put(refScratch[:0], s.Val); err != nil {
+ 				return err
+ 			}
+ 		}
+@@ -139607,6 +139617,8 @@
+ 	}
+ 	defer sorted.Close()
+ 	var emitErr error
++	// Each emitted reference is written to the sorted spool synchronously.
++	var refScratch [32 + binary.MaxVarintLen64]byte
+ 	emit := func(s *repCLSlot, stream uint8, cls int, b []byte) {
+ 		if emitErr != nil {
+ 			return
+@@ -139690,14 +139702,14 @@
+ 				v = code
+ 			}
+ 			st.Slots[repCLClsLayout]++
+-			b := binary.AppendUvarint(nil, v)
++			b := binary.AppendUvarint(refScratch[:0], v)
+ 			emit(s, repCLStL, repCLClsLayout, b)
+ 			continue
+ 		}
+ 		if s.Self >= 0 && s.Sp == repCLSpRow {
+ 			t, r, ok := repCLRowOf(s.Set, s.Val)
+ 			if ok && t == int(s.Self) {
+-				sel := binary.AppendUvarint(nil, 1+repCLzz(int64(s.Row)-int64(r)))
++				sel := binary.AppendUvarint(refScratch[:0], 1+repCLzz(int64(s.Row)-int64(r)))
+ 				selfDelta[s.Off] = true
+ 				st.Slots[repCLClsLayout]++
+ 				emit(s, repCLStL, repCLClsLayout, sel)
+@@ -139724,7 +139736,7 @@
+ 	for i, e := range c.Blobs {
+ 		s := &repCLSlot{Off: f.Blob.Off + int64(e.Off)}
+ 		st.Slots[repCLClsLayout]++
+-		emit(s, repCLStL, repCLClsLayout, binary.AppendUvarint(nil, uint64(c.Marks[i])))
++		emit(s, repCLStL, repCLClsLayout, binary.AppendUvarint(refScratch[:0], uint64(c.Marks[i])))
+ 	}
+ 	if cfg.Observe != nil {
+ 		cfg.Observe("layout")
+@@ -139765,7 +139777,7 @@
+ 		if s.Sp == repCLSpLayout || selfDelta[s.Off] {
+ 			continue
+ 		}
+-		b, err := c.Put(nil, s, s.Stream >= repCLStG1)
++		b, err := c.Put(refScratch[:0], s, s.Stream >= repCLStG1)
+ 		if err != nil {
+ 			return nil, fmt.Errorf("%w: %v", repCLErrUnsupported, err)
+ 		}

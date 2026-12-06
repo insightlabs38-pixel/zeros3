@@ -1,0 +1,50 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -132177,9 +132177,14 @@
+ 	if e := s.w.Flush(); e != nil {
+ 		return e
+ 	}
+-	sort.Slice(s.index, func(i, j int) bool {
+-		a, b := s.index[i], s.index[j]
+-		return a.pos < b.pos || a.pos == b.pos && (a.fileOff < b.fileOff || a.fileOff == b.fileOff && a.seq < b.seq)
++	slices.SortFunc(s.index, func(a, b repIXsortRef) int {
++		if n := cmp.Compare(a.pos, b.pos); n != 0 {
++			return n
++		}
++		if n := cmp.Compare(a.fileOff, b.fileOff); n != 0 {
++			return n
++		}
++		return cmp.Compare(a.seq, b.seq)
+ 	})
+ 	run, e := os.CreateTemp(filepath.Dir(s.f.Name()), "zeros3-ref-run-*")
+ 	if e != nil {
+@@ -132189,8 +132194,8 @@
+ 	defer run.Close()
+ 	w := bufio.NewWriterSize(run, 64<<10)
+ 	var buf []byte
++	var h [30]byte
+ 	for _, x := range s.index {
+-		var h [30]byte
+ 		binary.LittleEndian.PutUint64(h[:], uint64(x.pos))
+ 		binary.LittleEndian.PutUint64(h[8:], uint64(x.fileOff))
+ 		binary.LittleEndian.PutUint64(h[16:], uint64(x.seq))
+@@ -132235,14 +132240,15 @@
+ 
+ // Port source: zeros3-z3/idxref/sorted_spool.go
+ type repIXrunCursor struct {
+-	f   *os.File
+-	r   *bufio.Reader
+-	ref repIXsortRef
++	header [30]byte
++	f      *os.File
++	r      *bufio.Reader
++	ref    repIXsortRef
+ }
+ 
+ // Port source: zeros3-z3/idxref/sorted_spool.go
+ func (c *repIXrunCursor) next() error {
+-	var h [30]byte
++	h := c.header[:]
+ 	if _, e := io.ReadFull(c.r, h[:]); e != nil {
+ 		return e
+ 	}

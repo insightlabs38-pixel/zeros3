@@ -1,0 +1,29 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -132343,6 +132343,8 @@
+ // RefSpool stages sorted references on disk. Only one bounded record is retained
+ // per iterator. Call Close on every exit; callers must not publish partial output.
+ type repIXRefSpool struct {
++	// Single-owner spool operations consume this header synchronously.
++	header      [14]byte
+ 	writer      *bufio.Writer
+ 	reader      *bufio.Reader
+ 	reading     bool
+@@ -132389,7 +132391,7 @@
+ 	if s.reading || pos < 0 || pos < s.last || len(b) > 16<<20 || s.size > s.limit || int64(len(b))+14 > s.limit-s.size {
+ 		return repIXbad("reference spool limits/order")
+ 	}
+-	var h [14]byte
++	h := s.header[:]
+ 	binary.LittleEndian.PutUint64(h[:], uint64(pos))
+ 	h[8], h[9] = stream, class
+ 	binary.LittleEndian.PutUint32(h[10:], uint32(len(b)))
+@@ -132425,7 +132427,7 @@
+ 	if !s.reading {
+ 		return repIXSpoolRef{}, repIXbad("reference spool not rewound")
+ 	}
+-	var h [14]byte
++	h := s.header[:]
+ 	if _, e := io.ReadFull(s.reader, h[:]); e != nil {
+ 		if e == io.EOF && s.readCount < s.count {
+ 			e = io.ErrUnexpectedEOF
