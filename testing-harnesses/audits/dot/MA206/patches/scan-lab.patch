@@ -1,0 +1,18 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -100411,7 +100411,14 @@
+ 		return
+ 	}
+ 	c.scanned, c.old, c.total = true, nil, 0
+-	ents, err := os.ReadDir(c.dir)
++	dir, err := os.Open(c.dir)
++	if err != nil {
++		return
++	}
++	// Recency and basename are sorted together below. Avoid the eager
++	// filename sort of os.ReadDir before reading the file metadata.
++	ents, err := dir.ReadDir(-1)
++	dir.Close()
+ 	if err != nil {
+ 		return
+ 	}

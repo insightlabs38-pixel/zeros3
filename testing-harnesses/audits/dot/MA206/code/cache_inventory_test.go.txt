@@ -1,0 +1,102 @@
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strconv"
+	"testing"
+	"time"
+)
+
+func TestMA206KeyPath(t *testing.T) {
+	c := &rgPlanCache{dir: "relative/v1/cache"}
+	for k := range c.params {
+		c.params[k] = sha256.Sum256([]byte{byte(k), 89})
+	}
+	expected := sha256.New()
+	for k := range 256 {
+		sum := c.key(byte(k), []byte{119, 11}, nil, []byte("ref"), []byte{0})
+		expected.Write(sum[:])
+		expected.Write([]byte(c.path(byte(k), sum)))
+	}
+	n := 1 << 16
+	w := make([][32]byte, n)
+	for j := range w {
+		var b [8]byte
+		binary.LittleEndian.PutUint64(b[:], uint64(j)*9523)
+		w[j] = sha256.Sum256(b[:])
+	}
+	for rep := 0; rep < 12; rep++ {
+		runtime.GC()
+		var b, a runtime.MemStats
+		runtime.ReadMemStats(&b)
+		var k uint64
+		now := time.Now()
+		for i := range w {
+			h := c.key(byte(i), w[i][:], []byte{1, 2, 3})
+			k += binary.LittleEndian.Uint64(h[:8]) + uint64(len(c.path(byte(i), h)))
+		}
+		dt := time.Since(now)
+		runtime.ReadMemStats(&a)
+		fmt.Printf("MA206K mode=%s rep=%d n=%d ns=%d bytes=%d mallocs=%d check=%x digest=%x\n", os.Getenv("MA206_VARIANT"), rep, n, dt.Nanoseconds(), a.TotalAlloc-b.TotalAlloc, a.Mallocs-b.Mallocs, k, expected.Sum(nil))
+	}
+}
+
+func TestMA206Scan(t *testing.T) {
+	root := os.Getenv("MA206_ROOT")
+	if root == "" {
+		t.Skip("set ext4 scratch")
+	}
+	N, _ := strconv.Atoi(os.Getenv("MA206_N"))
+	if N < 128 {
+		t.Fatal("set files")
+	}
+	d, e := os.MkdirTemp(root, "scan-")
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer os.RemoveAll(d)
+	c := &rgPlanCache{dir: d}
+	data := make([]byte, 91)
+	t0 := time.Unix(1755555555, 0)
+	for i := range N {
+		var a [8]byte
+		j := (i*769 + 661) % N
+		binary.LittleEndian.PutUint64(a[:], uint64(j))
+		key := sha256.Sum256(a[:])
+		f := c.path("PDER"[i%4], key)
+		if e := os.WriteFile(f, data, 0600); e != nil {
+			t.Fatal(e)
+		}
+		stamp := t0.Add(time.Duration((i*109)%1000) * time.Millisecond)
+		if e := os.Chtimes(f, stamp, stamp); e != nil {
+			t.Fatal(e)
+		}
+	}
+	if e := os.Mkdir(filepath.Join(d, "other-dir"), 0700); e != nil {
+		t.Fatal(e)
+	}
+	c.scan()
+	if len(c.old) != N {
+		t.Fatal("fixture dropped entries")
+	}
+	for rep := 0; rep < 9; rep++ {
+		c.scanned = false
+		runtime.GC()
+		var b, a runtime.MemStats
+		runtime.ReadMemStats(&b)
+		now := time.Now()
+		c.scan()
+		dt := time.Since(now)
+		runtime.ReadMemStats(&a)
+		h := sha256.New()
+		for _, v := range c.old {
+			fmt.Fprintf(h, "%s:%d:%d\n", v.name, v.size, v.t.UnixNano())
+		}
+		fmt.Printf("MA206S mode=%s rep=%d n=%d ns=%d bytes=%d mallocs=%d allocated=%d digest=%x\n", os.Getenv("MA206_VARIANT"), rep, N, dt.Nanoseconds(), a.TotalAlloc-b.TotalAlloc, a.Mallocs-b.Mallocs, c.total, h.Sum(nil))
+	}
+}

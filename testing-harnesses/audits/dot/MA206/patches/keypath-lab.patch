@@ -1,0 +1,42 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -100231,13 +100231,19 @@
+ 		h.Write(p)
+ 	}
+ 	var k [32]byte
+-	copy(k[:], h.Sum(nil))
++	h.Sum(k[:0])
+ 	return k
+ }
+ 
+ // path names an entry by its kind letter and key, so a scan knows each entry's kind without reading it.
+ func (c *rgPlanCache) path(kind byte, k [32]byte) string {
+-	return filepath.Join(c.dir, string(rune(kind))+hex.EncodeToString(k[:]))
++	if kind >= 128 {
++		return filepath.Join(c.dir, string(rune(kind))+hex.EncodeToString(k[:]))
++	}
++	var base [65]byte
++	base[0] = kind
++	hex.Encode(base[1:], k[:])
++	return filepath.Join(c.dir, string(base[:]))
+ }
+ 
+ // rgPlanCacheRank orders the kinds by the regeneration CPU an entry's bytes save (F20 dev ablations, F20-I008):
+@@ -100372,14 +100378,15 @@
+ 	if cerr := f.Close(); err == nil {
+ 		err = cerr
+ 	}
++	path := c.path(kind, k)
+ 	if err == nil {
+-		err = os.Rename(f.Name(), c.path(kind, k))
++		err = os.Rename(f.Name(), path)
+ 	}
+ 	if err != nil {
+ 		os.Remove(f.Name())
+ 		return
+ 	}
+-	c.use(c.path(kind, k))
++	c.use(path)
+ 	c.st.Written++
+ 	c.st.WrittenBytes += int64(len(b))
+ }

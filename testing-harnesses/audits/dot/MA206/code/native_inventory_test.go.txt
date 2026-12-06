@@ -1,0 +1,93 @@
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strconv"
+	"testing"
+	"time"
+)
+
+func TestMA206WarmInventory(t *testing.T) {
+	l := df24Lab(t)
+	root := filepath.Join(l.dir, rgPlanCacheDir)
+	if e := os.MkdirAll(root, 0700); e != nil {
+		t.Fatal(e)
+	}
+	n, _ := strconv.Atoi(os.Getenv("MA206_N"))
+	if n < 128 {
+		t.Skip("set old file population")
+	}
+	for i := range n {
+		var b [8]byte
+		binary.LittleEndian.PutUint64(b[:], uint64(i)*9049)
+		h := sha256.Sum256(b[:])
+		name := filepath.Join(root, fmt.Sprintf("Q%x", h))
+		if e := os.WriteFile(name, b[:], 0600); e != nil {
+			t.Fatal(e)
+		}
+		stamp := time.Unix(1728340422+int64((i*137)%881), 0)
+		if e := os.Chtimes(name, stamp, stamp); e != nil {
+			t.Fatal(e)
+		}
+	}
+	opt := OptimizePolicy{}
+	want := df24Sig(df24Graph(t, l.s, df24NoCache(opt)))
+	df24Graph(t, l.s, opt) // warm only exact, current records
+	for rep := 0; rep < 12; rep++ {
+		runtime.GC()
+		var m0, m1 runtime.MemStats
+		runtime.ReadMemStats(&m0)
+		start := time.Now()
+		g := df24Graph(t, l.s, opt)
+		g.pc.finish(false)
+		dt := time.Since(start)
+		runtime.ReadMemStats(&m1)
+		got := df24Sig(g)
+		if got != want || g.pc.st.OptionHits == 0 || g.pc.st.OptionMisses != 0 {
+			t.Fatal("warm native graph changed", got, g.pc.st)
+		}
+		fmt.Printf("MA206N mode=%s n=%d rep=%d ns=%d bytes=%d mallocs=%d files=%d sig=%x\n", os.Getenv("MA206_VARIANT"), n, rep, dt.Nanoseconds(), m1.TotalAlloc-m0.TotalAlloc, m1.Mallocs-m0.Mallocs, g.pc.st.Files, got)
+	}
+}
+
+func TestMA206ScanEdges(t *testing.T) {
+	d := t.TempDir()
+	c := &rgPlanCache{dir: d}
+	stamp := time.Now().Add(-2 * time.Hour)
+	for _, n := range []string{"tmp-expired", "tmp-recent", "P1", "P0"} {
+		f := filepath.Join(d, n)
+		if e := os.WriteFile(f, []byte(n), 0600); e != nil {
+			t.Fatal(e)
+		}
+		if n != "tmp-recent" {
+			if e := os.Chtimes(f, stamp, stamp); e != nil {
+				t.Fatal(e)
+			}
+		}
+	}
+	c.scan()
+	if len(c.old) != 2 || c.old[0].name != "P0" || c.old[1].name != "P1" {
+		t.Fatal(c.old)
+	}
+	if _, e := os.Stat(filepath.Join(d, "tmp-expired")); !os.IsNotExist(e) {
+		t.Fatal("stale staging file retained", e)
+	}
+	if _, e := os.Stat(filepath.Join(d, "tmp-recent")); e != nil {
+		t.Fatal("fresh staging clobbered", e)
+	}
+	for _, n := range []string{"P1", "P0"} {
+		if e := os.Remove(filepath.Join(d, n)); e != nil {
+			t.Fatal(e)
+		}
+	}
+	c.scanned = false
+	c.scan()
+	if len(c.old) != 0 || c.total != 0 {
+		t.Fatal("stale state after shrink", len(c.old), c.total)
+	}
+}
