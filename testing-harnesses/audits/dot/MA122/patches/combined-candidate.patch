@@ -1,0 +1,100 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -11968,6 +11968,7 @@
+ 	// noAutoPreset disables the small-record context (DF35) without a prefix.
+ 	noAutoPreset bool
+ 	pbuf         packCompressorBuf
++	blockOut     packCompressorBuf
+ 	dfw          *flate.Writer // primed with dfor's dictionary
+ 	dfor         *packDict
+ 	bbuf         []byte
+@@ -12100,6 +12101,8 @@
+ 	if n < 2 || n > 0xffff {
+ 		return nil, false
+ 	}
++	// Blocked output can share bbuf, never the independent DEFLATE output.
++	defer func() { c.blockOut.b = nil }()
+ 	var dict []byte
+ 	var dsha [32]byte
+ 	if c.blk != nil {
+@@ -12120,18 +12123,18 @@
+ 	for i := range n {
+ 		blk := data[i*bs : min(len(data), (i+1)*bs)]
+ 		start := len(out)
+-		c.out.b, c.out.limit = out, start+len(blk)-1
+-		c.dfw.Reset(&c.out)
++		c.blockOut.b, c.blockOut.limit = out, start+len(blk)-1
++		c.dfw.Reset(&c.blockOut)
+ 		_, err := c.dfw.Write(blk)
+ 		if err == nil {
+ 			err = c.dfw.Close()
+ 		}
+ 		var l uint32
+ 		if err != nil {
+-			out = append(c.out.b[:start], blk...)
++			out = append(c.blockOut.b[:start], blk...)
+ 			l = uint32(len(blk)) | packBlockRaw
+ 		} else {
+-			out = c.out.b
++			out = c.blockOut.b
+ 			l = uint32(len(out) - start)
+ 		}
+ 		e := out[packBlockHeader+i*packBlockEntry:]
+@@ -32491,6 +32494,35 @@
+ 	return n, nil
+ }
+ 
++// writeIndex serializes complete rows into the current unpublished
++// write buffer. At most one entry per buffer needs the ordinary split-copy path.
++func (w *packWriter) writeIndex(rows []packEntry) uint32 {
++	var row [packIndexEntrySize]byte
++	var crc uint32
++	for len(rows) > 0 {
++		cur := w.cur
++		n := min(len(rows), (len(cur.b)-cur.n)/packIndexEntrySize)
++		if n == 0 {
++			putPackIndexEntry(row[:], rows[0])
++			crc = crc32.Update(crc, packCRC, row[:])
++			w.Write(row[:])
++			rows = rows[1:]
++			continue
++		}
++		slab := cur.b[cur.n : cur.n+n*packIndexEntrySize]
++		for i, e := range rows[:n] {
++			putPackIndexEntry(slab[i*packIndexEntrySize:], e)
++		}
++		crc = crc32.Update(crc, packCRC, slab)
++		cur.n += len(slab)
++		if cur.n == len(cur.b) {
++			w.submit()
++		}
++		rows = rows[n:]
++	}
++	return crc
++}
++
+ // Flush returns once every byte written so far is in the file and the hash.
+ func (w *packWriter) Flush() error {
+ 	if w.cur.n > 0 {
+@@ -32612,11 +32644,7 @@
+ 	if b.limitHit {
+ 		return fail(errMaintStageBudget)
+ 	}
+-	index := make([]byte, len(b.entries)*packIndexEntrySize)
+-	for i, e := range b.entries {
+-		putPackIndexEntry(index[i*packIndexEntrySize:], e)
+-	}
+-	b.w.Write(index)
++	indexCRC := b.w.writeIndex(b.entries)
+ 	if err := b.w.Flush(); err != nil {
+ 		return fail(err)
+ 	}
+@@ -32624,7 +32652,7 @@
+ 	b.w.close()
+ 	b.sum = bodySHA
+ 	var ft [packFooterSize]byte
+-	putPackFooter(ft[:], uint64(len(b.entries)), b.off, bodySHA, crc32.Checksum(index, packCRC))
++	putPackFooter(ft[:], uint64(len(b.entries)), b.off, bodySHA, indexCRC)
+ 	if _, err := b.f.Write(ft[:]); err != nil {
+ 		return fail(err)
+ 	}

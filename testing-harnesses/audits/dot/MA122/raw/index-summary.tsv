@@ -1,0 +1,10 @@
+mode	case	trials	ns	allocated_B	allocs	ns_ratio	B_delta
+base	BenchmarkMA122IndexFinish/512	3	63489	27361	3	1.00000	0
+base	BenchmarkMA122IndexFinish/65536	3	6097690	3408104	5	1.00000	0
+base	BenchmarkMA122IndexFinish/8192	3	1808138	426165	3	1.00000	0
+direct	BenchmarkMA122IndexFinish/512	3	56384	161	3	0.88809	-27200
+direct	BenchmarkMA122IndexFinish/65536	3	4189344	228	4	0.68704	-3407876
+direct	BenchmarkMA122IndexFinish/8192	3	608494	180	3	0.33653	-425985
+slab	BenchmarkMA122IndexFinish/512	3	59168	13666	3	0.93194	-13695
+slab	BenchmarkMA122IndexFinish/65536	3	4722088	13732	4	0.77441	-3394372
+slab	BenchmarkMA122IndexFinish/8192	3	1584890	13685	3	0.87653	-412480
