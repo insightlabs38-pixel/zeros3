@@ -1,0 +1,9 @@
+operation	file	variant	samples	median_ns	median_B	median_allocs	ns_ratio	B_ratio	alloc_ratio
+decode	Microsoft.CodeAnalysis.Common-4.14.0.dll	prefix+hybrid+tail	3	244887895	80157048	74159	0.981973	1.000000	1.000000
+decode	Microsoft.CodeAnalysis.Common-4.14.0.dll	rebased	7	249383636	80157064	74159	1.000000	1.000000	1.000000
+decode	Newtonsoft.Json-13.0.4.dll	prefix+hybrid+tail	3	46932735	15546176	15411	1.014157	1.000000	1.000000
+decode	Newtonsoft.Json-13.0.4.dll	rebased	7	46277578	15546176	15411	1.000000	1.000000	1.000000
+encode	Microsoft.CodeAnalysis.Common-4.14.0.dll	prefix+hybrid+tail	3	836886341	115106600	93495	1.484034	0.997884	0.999455
+encode	Microsoft.CodeAnalysis.Common-4.14.0.dll	rebased	7	563926701	115350712	93546	1.000000	1.000000	1.000000
+encode	Newtonsoft.Json-13.0.4.dll	prefix+hybrid+tail	3	110485247	22796120	18972	1.006104	0.998791	0.999263
+encode	Newtonsoft.Json-13.0.4.dll	rebased	7	109814886	22823712	18986	1.000000	1.000000	1.000000

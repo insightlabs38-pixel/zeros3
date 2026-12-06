@@ -1,0 +1,3 @@
+# MA119 closed
+
+Selected source SHA-256 fe03f476df7ebbf69db9ffcba8e399d1832fdcd10800c65db04fea1a44207ca9. The selected rebased DF43 plus MA119 patch is the next preferred audit source. Publish audit code/receipts only. LR70 remains negative for static CLR String packing. Resume LR71 at exact relative prediction of changing CLR method-layout/position metadata across releases; compare against the existing CLR body predictor and generic residuals, charge archive dependencies and point reads. Then MA120 begins at DF43 CLR table schema and field/stage routing definitions immediately after repCLstrExtra.
