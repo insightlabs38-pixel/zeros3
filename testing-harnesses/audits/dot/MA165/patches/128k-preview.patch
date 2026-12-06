@@ -1,0 +1,104 @@
+--- zeros3.go
++++ zeros3.go
+@@ -9175,12 +9175,18 @@
+ 	return (*b)[:size]
+ }
+ 
++// packDataScratch165 is private to a reader that copies each chunk before
++// fetching another. It is never used by callers that retain returned bytes.
++type packDataScratch165 struct{ stored, decoded []byte }
++
+ type packHandles struct {
+-	proof      *packProofScratch
+-	st         *packState
+-	pack       int32
+-	f          *packFile
+-	looseProof []byte
++	proof       *packProofScratch
++	st          *packState
++	pack        int32
++	f           *packFile
++	looseProof  []byte
++	ordinary165 bool
++	data165     *packDataScratch165
+ }
+ 
+ func (h *packHandles) close() {
+@@ -9232,11 +9238,17 @@
+ 		t0 = time.Now()
+ 	}
+ 	size := packRecordHeaderSize + int(loc.stored)
++	var dataScratch *packDataScratch165
++	if proof == nil && h != nil && h.data165 != nil && loc.logical <= cdcMaxChunkSize && size <= 2*cdcMaxChunkSize {
++		dataScratch = h.data165
++	}
+ 	var buf []byte
+-	if proof == nil {
+-		buf = make([]byte, size)
+-	} else {
++	if proof != nil {
+ 		buf = packProofBuffer(&proof.stored, size, packRecordHeaderSize)
++	} else if dataScratch != nil {
++		buf = packProofBuffer(&dataScratch.stored, size, packRecordHeaderSize)
++	} else {
++		buf = make([]byte, size)
+ 	}
+ 	if _, err := f.ReadAt(buf, int64(loc.off)-packRecordHeaderSize); err != nil {
+ 		h.close()
+@@ -9277,9 +9289,15 @@
+ 		loc.logical <= packProofScratchLimit && checkPackLengths(loc.codec, loc.stored, loc.logical) == nil {
+ 		work = packProofBuffer(&proof.decoded, int(loc.logical), 0)
+ 	}
+-	data, err := decodePackPayloadD(loc.codec, buf[packRecordHeaderSize:], loc.logical, sum, work, st.dictFor(loc.pack), h != nil)
++	if dataScratch != nil && (isBlockedCodec(loc.codec) || loc.codec == packCodecDeflate || loc.codec == packCodecPreset) &&
++		checkPackLengths(loc.codec, loc.stored, loc.logical) == nil {
++		work = packProofBuffer(&dataScratch.decoded, int(loc.logical), 0)
++	}
++	// Owning a descriptor does not turn a serving read into a maintenance proof.
++	checkBlocks := h != nil && !h.ordinary165
++	data, err := decodePackPayloadD(loc.codec, buf[packRecordHeaderSize:], loc.logical, sum, work, st.dictFor(loc.pack), checkBlocks)
+ 	if err != nil && f.refetch(buf, int64(loc.off)-packRecordHeaderSize, func() bool {
+-		data, err = decodePackPayloadD(loc.codec, buf[packRecordHeaderSize:], loc.logical, sum, work, st.dictFor(loc.pack), h != nil)
++		data, err = decodePackPayloadD(loc.codec, buf[packRecordHeaderSize:], loc.logical, sum, work, st.dictFor(loc.pack), checkBlocks)
+ 		return err == nil
+ 	}) {
+ 		err = nil
+@@ -30959,6 +30977,7 @@
+ 	partIdx  int
+ 	chunkIdx int
+ 	cur      []byte
++	handles  packHandles
+ }
+ 
+ // knownPresent pins sum and reports whether a record of length n is present.
+@@ -31017,7 +31036,7 @@
+ 		if err != nil {
+ 			return 0, err
+ 		}
+-		data, err := m.s.casRead(sum)
++		data, err := m.s.casReadH(sum, nil, &m.handles)
+ 		if err != nil {
+ 			return 0, fmt.Errorf("multipart: reading part %d chunk: %w", part.partNumber, err)
+ 		}
+@@ -31122,7 +31141,12 @@
+ 		for _, p := range parts {
+ 			total += p.size
+ 		}
+-		var src io.Reader = &multipartReader{s: s, parts: parts}
++		reader := &multipartReader{s: s, parts: parts}
++		reader.handles.ordinary165 = true
++		var scratch packDataScratch165
++		reader.handles.data165 = &scratch
++		defer reader.handles.close()
++		var src io.Reader = reader
+ 		if ck != nil {
+ 			src = io.TeeReader(src, ck)
+ 		}
+@@ -31131,6 +31155,7 @@
+ 			opt.known = (&multipartSpans{parts: parts}).known
+ 		}
+ 		ing, err = s.ingestStream(src, false, opt)
++		reader.handles.close()
+ 		if err != nil {
+ 			return nil, manifestV1{}, fmt.Errorf("multipart: assembling final object failed: %w", err)
+ 		}

@@ -1,0 +1,122 @@
+--- zeros3.go
++++ zeros3.go
+@@ -9175,12 +9175,36 @@
+ 	return (*b)[:size]
+ }
+ 
++// packDataScratch165 is private to a reader that copies each chunk before
++// fetching another. It is never used by callers that retain returned bytes.
++type packDataScratch165 struct {
++	stored, decoded []byte
++	limit           int
++}
++
++func (v *packDataScratch165) buffer(cur *[]byte, size, header int) []byte {
++	payload := size - header
++	if payload > v.limit {
++		return make([]byte, size)
++	}
++	if cap(*cur) < size {
++		capacity := 4096
++		for capacity < payload {
++			capacity <<= 1
++		}
++		*cur = make([]byte, capacity+header)
++	}
++	return (*cur)[:size]
++}
++
+ type packHandles struct {
+-	proof      *packProofScratch
+-	st         *packState
+-	pack       int32
+-	f          *packFile
+-	looseProof []byte
++	proof       *packProofScratch
++	st          *packState
++	pack        int32
++	f           *packFile
++	looseProof  []byte
++	ordinary165 bool
++	data165     *packDataScratch165
+ }
+ 
+ func (h *packHandles) close() {
+@@ -9232,11 +9256,17 @@
+ 		t0 = time.Now()
+ 	}
+ 	size := packRecordHeaderSize + int(loc.stored)
++	var dataScratch *packDataScratch165
++	if proof == nil && h != nil && h.data165 != nil && loc.logical <= cdcMaxChunkSize && size <= 2*cdcMaxChunkSize {
++		dataScratch = h.data165
++	}
+ 	var buf []byte
+-	if proof == nil {
+-		buf = make([]byte, size)
+-	} else {
++	if proof != nil {
+ 		buf = packProofBuffer(&proof.stored, size, packRecordHeaderSize)
++	} else if dataScratch != nil {
++		buf = dataScratch.buffer(&dataScratch.stored, size, packRecordHeaderSize)
++	} else {
++		buf = make([]byte, size)
+ 	}
+ 	if _, err := f.ReadAt(buf, int64(loc.off)-packRecordHeaderSize); err != nil {
+ 		h.close()
+@@ -9277,9 +9307,15 @@
+ 		loc.logical <= packProofScratchLimit && checkPackLengths(loc.codec, loc.stored, loc.logical) == nil {
+ 		work = packProofBuffer(&proof.decoded, int(loc.logical), 0)
+ 	}
+-	data, err := decodePackPayloadD(loc.codec, buf[packRecordHeaderSize:], loc.logical, sum, work, st.dictFor(loc.pack), h != nil)
++	if dataScratch != nil && (isBlockedCodec(loc.codec) || loc.codec == packCodecDeflate || loc.codec == packCodecPreset) &&
++		checkPackLengths(loc.codec, loc.stored, loc.logical) == nil {
++		work = dataScratch.buffer(&dataScratch.decoded, int(loc.logical), 0)
++	}
++	// Owning a descriptor does not turn a serving read into a maintenance proof.
++	checkBlocks := h != nil && !h.ordinary165
++	data, err := decodePackPayloadD(loc.codec, buf[packRecordHeaderSize:], loc.logical, sum, work, st.dictFor(loc.pack), checkBlocks)
+ 	if err != nil && f.refetch(buf, int64(loc.off)-packRecordHeaderSize, func() bool {
+-		data, err = decodePackPayloadD(loc.codec, buf[packRecordHeaderSize:], loc.logical, sum, work, st.dictFor(loc.pack), h != nil)
++		data, err = decodePackPayloadD(loc.codec, buf[packRecordHeaderSize:], loc.logical, sum, work, st.dictFor(loc.pack), checkBlocks)
+ 		return err == nil
+ 	}) {
+ 		err = nil
+@@ -30959,6 +30995,7 @@
+ 	partIdx  int
+ 	chunkIdx int
+ 	cur      []byte
++	handles  packHandles
+ }
+ 
+ // knownPresent pins sum and reports whether a record of length n is present.
+@@ -31017,7 +31054,7 @@
+ 		if err != nil {
+ 			return 0, err
+ 		}
+-		data, err := m.s.casRead(sum)
++		data, err := m.s.casReadH(sum, nil, &m.handles)
+ 		if err != nil {
+ 			return 0, fmt.Errorf("multipart: reading part %d chunk: %w", part.partNumber, err)
+ 		}
+@@ -31122,7 +31159,12 @@
+ 		for _, p := range parts {
+ 			total += p.size
+ 		}
+-		var src io.Reader = &multipartReader{s: s, parts: parts}
++		reader := &multipartReader{s: s, parts: parts}
++		reader.handles.ordinary165 = true
++		scratch := packDataScratch165{limit: cdcMaxChunkSize}
++		reader.handles.data165 = &scratch
++		defer reader.handles.close()
++		var src io.Reader = reader
+ 		if ck != nil {
+ 			src = io.TeeReader(src, ck)
+ 		}
+@@ -31131,6 +31173,7 @@
+ 			opt.known = (&multipartSpans{parts: parts}).known
+ 		}
+ 		ing, err = s.ingestStream(src, false, opt)
++		reader.handles.close()
+ 		if err != nil {
+ 			return nil, manifestV1{}, fmt.Errorf("multipart: assembling final object failed: %w", err)
+ 		}

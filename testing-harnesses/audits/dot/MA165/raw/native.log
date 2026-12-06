@@ -1,0 +1,36 @@
+=== RUN   TestMA165ReadSlicesAreOwned
+--- PASS: TestMA165ReadSlicesAreOwned (0.01s)
+=== RUN   TestMA165UnavailablePackLeavesUpload
+--- PASS: TestMA165UnavailablePackLeavesUpload (0.03s)
+=== RUN   TestB5RecordBlocksFlag
+--- PASS: TestB5RecordBlocksFlag (0.00s)
+=== RUN   TestB5BlockedRoundTrip
+--- PASS: TestB5BlockedRoundTrip (0.32s)
+=== RUN   TestB5BlockedCorruption
+=== RUN   TestB5BlockedCorruption/block
+=== RUN   TestB5BlockedCorruption/table
+=== RUN   TestB5BlockedCorruption/header
+--- PASS: TestB5BlockedCorruption (0.41s)
+    --- PASS: TestB5BlockedCorruption/block (0.13s)
+    --- PASS: TestB5BlockedCorruption/table (0.14s)
+    --- PASS: TestB5BlockedCorruption/header (0.14s)
+=== RUN   TestB5EncodeBlockedRule
+--- PASS: TestB5EncodeBlockedRule (0.01s)
+=== RUN   TestFB02_MultipartOriginEquivalence
+--- PASS: TestFB02_MultipartOriginEquivalence (0.18s)
+=== RUN   TestFB10MultipartVerifiedManifestGolden
+--- PASS: TestFB10MultipartVerifiedManifestGolden (0.00s)
+=== RUN   TestP2_DamagedOrMissingManifestBeforeFirstLoad
+=== RUN   TestP2_DamagedOrMissingManifestBeforeFirstLoad/corrupt
+=== RUN   TestP2_DamagedOrMissingManifestBeforeFirstLoad/missing
+--- PASS: TestP2_DamagedOrMissingManifestBeforeFirstLoad (0.01s)
+    --- PASS: TestP2_DamagedOrMissingManifestBeforeFirstLoad/corrupt (0.00s)
+    --- PASS: TestP2_DamagedOrMissingManifestBeforeFirstLoad/missing (0.00s)
+=== RUN   TestMultipart_ETag_DiffersFromOrdinarySinglePutETag
+--- PASS: TestMultipart_ETag_DiffersFromOrdinarySinglePutETag (0.00s)
+=== RUN   TestMultipart_CompletedObjectDedupsAgainstOrdinaryPutOfSameBytes
+--- PASS: TestMultipart_CompletedObjectDedupsAgainstOrdinaryPutOfSameBytes (0.14s)
+=== RUN   TestDirectPack_MultipartPartsAndCompleteAreCanonical
+--- PASS: TestDirectPack_MultipartPartsAndCompleteAreCanonical (0.24s)
+PASS
+ok  	zeros3	1.370s

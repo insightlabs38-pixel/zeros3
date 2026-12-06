@@ -1,0 +1,7 @@
+hypothesis	disposition	evidence
+Private 256 KiB packed read scratch	selected	Native packed random 17.57 to 0.94 MB; periodic 17.34 to 0.93 MB
+128 KiB and 64 KiB caps	controls	128 KiB periodic remains about 17.33 MB and 64 KiB random remains about 12.09 MB
+Borrow scratch without keeping handle	ablation	Packed random 3.71 MB at 128 KiB vs 3.61 MB with handle, but 240 vs 4 opens
+Descriptor-only	not sufficient	Packed random allocation essentially 17.50 MB vs 17.57 MB
+Borrowed data lifetime and error path	qualified	Reread prior caller-owned slices; failed source does not publish or discard upload
+DEFLATE wall time	mixed	1.136x first, 0.938x independent repeat and 0.844x under soft heap pressure
