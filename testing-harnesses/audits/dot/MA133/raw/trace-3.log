@@ -1,0 +1,8 @@
+=== RUN   TestMA133NativeSkips
+=== RUN   TestMA133NativeSkips/disk
+    zeros3_df22_bench_linux_test.go:153: disk/synthetic/0:0/disk/cold {"CPUms":145,"Cell":"disk/synthetic/0:0/disk/cold","DiskBytes":13621752,"DiskCorrupt":0,"DiskEvictions":0,"DiskHits":0,"DiskReadBytes":0,"DiskWriteBytes":13615104,"DiskWrites":831,"GetBytes":13572737,"Gets":233,"N":203,"Net":"0:0","NetBytesIn":13572737,"P50ms":0.556148,"P95ms":1.863481,"P99ms":5.06552,"PageHits":2795,"PageMisses":831,"Pass":"cold","Revision":"fused-instrumented","Scenario":"disk","Set":"synthetic","Time":"2026-12-06T09:39:35Z","Useful":32079872,"WallMs":163}
+    zeros3_df22_bench_linux_test.go:153: disk/synthetic/0:0/disk/restart {"CPUms":195,"Cell":"disk/synthetic/0:0/disk/restart","DiskBytes":13832192,"DiskCorrupt":0,"DiskEvictions":0,"DiskHits":831,"DiskReadBytes":13615104,"DiskWriteBytes":0,"DiskWrites":0,"GetBytes":0,"Gets":0,"N":203,"Net":"0:0","NetBytesIn":0,"P50ms":0.171469,"P95ms":4.644735,"P99ms":19.371016,"PageHits":2821,"PageMisses":831,"Pass":"restart","Revision":"fused-instrumented","Scenario":"disk","Set":"synthetic","Time":"2026-12-06T09:39:35Z","Useful":32079872,"WallMs":202}
+MA133_NATIVE_EXTENT_SKIPS	136
+--- PASS: TestMA133NativeSkips (3.71s)
+    --- PASS: TestMA133NativeSkips/disk (3.71s)
+PASS

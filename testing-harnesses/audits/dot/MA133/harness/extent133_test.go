@@ -74,7 +74,7 @@ func BenchmarkMA133Extent(b *testing.B) {
 					if mode == "miss-tail" {
 						idx += 128
 					} else {
-						idx++
+						idx = int64(i%63)*2 + 1 // strict interior sparse slots
 					}
 					var ok bool
 					miss133, ok = c.get(name, idx, page)

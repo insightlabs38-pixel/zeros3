@@ -1,0 +1,13 @@
+lane	fixture	n	median_ns	B/op	allocs/op	paired_time_ratio
+base	get	6	3631.5	18440.0	2.0	1.0
+base	miss-hole	6	2576.5	18432.0	1.0	1.0
+base	miss-tail	6	2020.0	18432.0	1.0	1.0
+base	put	6	2909.0	56.0	2.0	1.0
+extent	get	6	3858.5	18440.0	2.0	1.0393
+extent	miss-hole	6	2685.0	18144.0	0.0	1.0787
+extent	miss-tail	6	22.2	0.0	0.0	0.0111
+extent	put	6	3070.5	56.0	2.0	1.025
+fused	get	6	3957.0	18440.0	2.0	1.0896
+fused	miss-hole	6	2879.0	18144.0	0.0	1.0932
+fused	miss-tail	6	22.825	0.0	0.0	0.0115
+fused	put	6	2889.5	56.0	2.0	1.0094
