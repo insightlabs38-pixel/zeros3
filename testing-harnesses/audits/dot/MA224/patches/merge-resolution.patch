@@ -1,0 +1,273 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -14196,17 +14196,11 @@
+ 	}
+ 	// Candidates are built while the baseline and DF23's candidate are trial
+ 	// coded. Each worker owns one element of costs, allocated before any starts.
+-<<<<<<< selected-MA221
+ 	var constructor *lzrcEncoder
+ 	cands := []*packDict{nil, newNativeDictWith(legacyNativeDict(batch, read), batch, &constructor)}
+-||||||| closed-DF45
+-	cands := []*packDict{nil, newNativeDict(legacyNativeDict(batch, read), batch)}
+-=======
+-	cands := []*packDict{nil, newNativeDict(legacyNativeDict(batch, read), batch)}
+ 	if keep != nil {
+ 		cands = []*packDict{nil, keep, cands[1]}
+ 	}
+->>>>>>> closed-DF46
+ 	first := make([]int64, len(cands))
+ 	var wg sync.WaitGroup
+ 	for i, d := range cands {
+@@ -35748,21 +35742,10 @@
+ 
+ // stagedRecord is one record a worker has read, verified and encoded.
+ type stagedRecord struct {
+-<<<<<<< selected-MA221
+ 	payload []byte
+ 	logical int
+ 	codec   byte
+ 	err     error
+-||||||| closed-DF45
+-	data, payload []byte
+-	codec         byte
+-	err           error
+-=======
+-	data, payload []byte
+-	codec         byte
+-	err           error
+-	logical       int // len(data), or of the data a transported payload holds (DF46)
+->>>>>>> closed-DF46
+ }
+ 
+ // stageRecordsParallel fills b with the records of batch in batch order, as the
+@@ -35803,78 +35786,32 @@
+ 		if !ok {
+ 			c = newPackCompressor()
+ 		}
+-		c.blockLog, c.blk, c.preset, c.native = tmpl.blockLog, tmpl.blk, tmpl.preset, tmpl.native
++		c.blockLog, c.blk, c.preset, c.native, c.carry = tmpl.blockLog, tmpl.blk, tmpl.preset, tmpl.native, tmpl.carry
+ 		return c
+ 	}
+ 	releaseComp := func(c *packCompressor) {
+ 		if c != nil {
+-			c.blk, c.dfor, c.preset, c.native = nil, nil, false, false
++			c.blk, c.dfor, c.preset, c.native, c.carry = nil, nil, false, false, nil
+ 			stageCompressors.Put(c)
+ 		}
+ 	}
+ 	prepare := func(lo, hi int) []stagedRecord {
+ 		out := make([]stagedRecord, hi-lo)
+-<<<<<<< selected-MA221
+-		encode := func(r *stagedRecord, data []byte, err error, c *packCompressor) {
+-			r.logical, r.err = len(data), err
+-			if err != nil {
+-||||||| closed-DF45
+-		parallelForState(hi-lo, workers, 1, func() *packCompressor {
+-			if tmpl == nil {
+-				return nil
+-			}
+-			c, ok := stageCompressors.Get().(*packCompressor)
+-			if !ok {
+-				c = newPackCompressor()
+-			}
+-			c.blockLog, c.blk, c.preset, c.native = tmpl.blockLog, tmpl.blk, tmpl.preset, tmpl.native
+-			return c
+-		}, func(c *packCompressor) {
+-			if c != nil {
+-				c.blk, c.dfor, c.preset, c.native = nil, nil, false, false
+-				stageCompressors.Put(c)
+-			}
+-		}, func(comp *packCompressor, k int) {
+-			r := &out[k]
+-			r.data, r.err = read(batch[lo+k].sum)
+-			if r.err != nil {
+-=======
+-		parallelForState(hi-lo, workers, 1, func() *packCompressor {
+-			if tmpl == nil {
+-				return nil
+-			}
+-			c, ok := stageCompressors.Get().(*packCompressor)
+-			if !ok {
+-				c = newPackCompressor()
+-			}
+-			c.blockLog, c.blk, c.preset, c.native, c.carry = tmpl.blockLog, tmpl.blk, tmpl.preset, tmpl.native, tmpl.carry
+-			return c
+-		}, func(c *packCompressor) {
+-			if c != nil {
+-				c.blk, c.dfor, c.preset, c.native, c.carry = nil, nil, false, false, nil
+-				stageCompressors.Put(c)
+-			}
+-		}, func(comp *packCompressor, k int) {
+-			r := &out[k]
+-			if comp != nil && comp.native {
+-				if payload, logical, ok := comp.carry.transport(batch[lo+k].sum, comp.blk, comp.blockLog); ok {
++		transport := func(r *stagedRecord, sum [32]byte, c *packCompressor) bool {
++			if c != nil && c.native {
++				if payload, logical, ok := c.carry.transport(sum, c.blk, c.blockLog); ok {
+ 					r.payload, r.codec, r.logical = payload, packCodecNative, logical
+-					return
++					return true
+ 				}
+ 			}
+-			r.data, r.err = read(batch[lo+k].sum)
+-			if r.err != nil {
+->>>>>>> closed-DF46
++			return false
++		}
++		encode := func(r *stagedRecord, data []byte, err error, c *packCompressor) {
++			r.logical, r.err = len(data), err
++			if err != nil {
+ 				return
+ 			}
+-<<<<<<< selected-MA221
+ 			payload, codec := c.encode(data)
+-||||||| closed-DF45
+-			payload, codec := comp.encode(r.data)
+-=======
+-			r.logical = len(r.data)
+-			payload, codec := comp.encode(r.data)
+->>>>>>> closed-DF46
+ 			if codec != packCodecRaw {
+ 				payload = bytes.Clone(payload)
+ 			}
+@@ -35884,7 +35821,11 @@
+ 			// Preserve the original one-pointer worker state and avoid
+ 			// checking for a source-pack handle on every loose record.
+ 			parallelForState(hi-lo, workers, 1, newComp, releaseComp, func(c *packCompressor, k int) {
+-				data, e := read(batch[lo+k].sum)
++				sum := batch[lo+k].sum
++				if transport(&out[k], sum, c) {
++					return
++				}
++				data, e := read(sum)
+ 				encode(&out[k], data, e, c)
+ 			})
+ 		} else {
+@@ -35894,7 +35835,11 @@
+ 				w.handle.close()
+ 				releaseComp(w.comp)
+ 			}, func(w worker, k int) {
+-				data, e := readWithHandle(batch[lo+k].sum, w.handle)
++				sum := batch[lo+k].sum
++				if transport(&out[k], sum, w.comp) {
++					return
++				}
++				data, e := readWithHandle(sum, w.handle)
+ 				encode(&out[k], data, e, w.comp)
+ 			})
+ 		}
+@@ -36726,7 +36671,6 @@
+ 	return nil, errRawCarryProof
+ }
+ 
+-<<<<<<< selected-MA221
+ // splitColdCarry returns rows unchanged and no second group when every row
+ // has the same kind. A mixed group keeps data first and each kind stable.
+ func splitColdCarry(rows []compactCandidate, live *liveSet) (data, meta []compactCandidate) {
+@@ -36768,8 +36712,6 @@
+ 	return buf[:i:i], buf[j:len(buf):len(buf)]
+ }
+ 
+-||||||| closed-DF45
+-=======
+ // coldCarryEnabled lets a cold carry keep a source pack's dictionary and copy
+ // that pack's LZRC records unchanged (DF46); off only in experiments.
+ var coldCarryEnabled = true
+@@ -37046,7 +36988,6 @@
+ 	return [32]byte{}
+ }
+ 
+->>>>>>> closed-DF46
+ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func([32]byte) tier, target int64, enc packEncoding, res *RepackResult, bad *[]carryFailure) (*packCarry, error) {
+ 	if len(doomed) == 0 {
+ 		return nil, nil
+@@ -42273,10 +42214,11 @@
+ 	if err != nil || info.id != p.id {
+ 		return packClass{}, [32]byte{}, fmt.Errorf("pack %s changed or is unreadable (%v)", p.label(), err)
+ 	}
+-	return s.classifyPackEntries152(st, idx, tg, loose, entries), nil
++	c, lead := s.classifyPackEntries152(st, idx, tg, loose, entries, meta)
++	return c, lead, nil
+ }
+ 
+-func (s *Store) classifyPackEntries152(st *packState, idx int32, tg *tierTargets, loose map[[32]byte]int64, entries []packEntry) packClass {
++func (s *Store) classifyPackEntries152(st *packState, idx int32, tg *tierTargets, loose map[[32]byte]int64, entries []packEntry, meta func([32]byte) bool) (packClass, [32]byte) {
+ 	p := st.packs[idx]
+ 	c := packClass{records: len(entries)}
+ 	lead := packLead(entries, func(sum [32]byte) bool {
+@@ -42321,23 +42263,27 @@
+ 			c.movedLogical += int64(e.logical)
+ 		}
+ 	}
+-<<<<<<< selected-MA221
+-	return c
++	return c, lead
+ }
+ 
+ // classifyRebalancePack152 shares a single opened, validated pack
+ // directory between classification and conditional sampling. No sample
+ // escapes this decision; the apply pass independently reclassifies.
+ func (s *Store) classifyRebalancePack152(st *packState, idx int32, tg *tierTargets, loose map[[32]byte]int64, opt rebalanceOptions) (packClass, string, tier, error) {
++	c, _, action, to, err := s.classifyRebalancePackLead152(st, idx, tg, loose, opt, nil)
++	return c, action, to, err
++}
++
++func (s *Store) classifyRebalancePackLead152(st *packState, idx int32, tg *tierTargets, loose map[[32]byte]int64, opt rebalanceOptions, meta func([32]byte) bool) (packClass, [32]byte, string, tier, error) {
+ 	p := st.packs[idx]
+ 	if !opt.Compress || !nativeColdRecords || p.native != 0 {
+ 		// No metadata sample can be requested on this path.
+-		c, err := s.classifyPack(st, idx, tg, loose)
++		c, lead, err := s.classifyPackLead(st, idx, tg, loose, meta)
+ 		if err != nil {
+-			return packClass{}, "", 0, err
++			return packClass{}, [32]byte{}, "", 0, err
+ 		}
+ 		action, to := s.rebalanceAction(p, c, opt)
+-		return c, action, to, nil
++		return c, lead, action, to, nil
+ 	}
+ 	f, err := openPackScan(p.path)
+ 	var info packInfo
+@@ -42350,22 +42296,17 @@
+ 		}
+ 	}
+ 	if err != nil || info.id != p.id {
+-		return packClass{}, "", 0, fmt.Errorf("pack %s changed or is unreadable (%v)", p.label(), err)
++		return packClass{}, [32]byte{}, "", 0, fmt.Errorf("pack %s changed or is unreadable (%v)", p.label(), err)
+ 	}
+-	c := s.classifyPackEntries152(st, idx, tg, loose, entries)
++	c, lead := s.classifyPackEntries152(st, idx, tg, loose, entries, meta)
+ 	action, to := c.action()
+ 	if c.deferred(action, opt.MinMisplacedPercent) {
+-		return c, "deferred", to, nil
++		return c, lead, "deferred", to, nil
+ 	}
+ 	if action == "move" && to == tierCold && probePackSample152(f, entries) {
+-		return c, "recode", to, nil
++		return c, lead, "recode", to, nil
+ 	}
+-	return c, action, to, nil
+-||||||| closed-DF45
+-	return c, nil
+-=======
+-	return c, lead, nil
+->>>>>>> closed-DF46
++	return c, lead, action, to, nil
+ }
+ 
+ // designated reports whether pack idx holds the first indexed copy of a chunk
+@@ -42511,13 +42452,7 @@
+ 	}
+ 	stepLead := map[string][32]byte{}
+ 	for _, idx := range order {
+-<<<<<<< selected-MA221
+-		c, action, to, err := s.classifyRebalancePack152(st, idx, tg, loose, opt)
+-||||||| closed-DF45
+-		c, err := s.classifyPack(st, idx, tg, loose)
+-=======
+-		c, lead, err := s.classifyPackLead(st, idx, tg, loose, meta)
+->>>>>>> closed-DF46
++		c, lead, action, to, err := s.classifyRebalancePackLead152(st, idx, tg, loose, opt, meta)
+ 		if err != nil {
+ 			return res, fmt.Errorf("tier rebalance: %w", err)
+ 		}
