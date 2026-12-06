@@ -1,0 +1,8 @@
+# Primary sources
+
+- Li, Liu and Xie, [SOS (PVLDB, September 2026)](https://www.vldb.org/pvldb/vol19/p4237-li.pdf), §§3–4. The resident flat lookup and append-only storage make bounded exact work an explicit objective. Neither its physical placement logic nor reported throughput carries to immutable ZeroS3 sidecars.
+- Shavidze, [The Price of Random Access (September 2026 preprint)](https://arxiv.org/html/2609.16731v1), §§II-A/B, V and limitations. Its block table uses cumulative stream positions and counts table bytes. Analogous local test: account for metadata and backing bytes separately. Not a codec result here.
+- Hermann et al., [Deconstructed “Learned” Indexes (ESA 2026)](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ESA.2026.15), §§2, 4, 6. The design-space comparisons motivate simple bounded mechanisms and skew-aware evaluation, not learned routing over the exact sorted wire.
+- Hough and Bhatele, [Elias–Fano Compression for Space-Efficient Rank and Select Structures (SEA 2025)](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.SEA.2025.23), §§3–5, 7. Smaller cumulative-index metadata can increase cache misses. The directory already exists in ZeroS3, so test fixed checkpoint spacing before adding compressed select.
+- Tang et al., [Improving Time Series Data Compression in Apache IoTDB (PVLDB 2025)](https://www.vldb.org/pvldb/vol18/p3406-tang.pdf), §§4.2.2–3. Two-tier offsets support narrow decoding. ZeroS3 tests a read-only analogue with no mutable hint or cross-reader state.
+- Guo et al., [SIndex (ACM TOS 2026)](https://doi.org/10.1145/3789205). Publisher excerpts surfaced its static layout and resident high-level segment mappings; full text not verified this pass. Discovery only.

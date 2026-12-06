@@ -1,0 +1,111 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -42924,12 +42924,21 @@
+ }
+ 
+ type remoteReadIndex struct {
+-	rawLog  uint8
+-	align   int64
++	rawLog uint8
++	align  int64
++	bytes  int64
++
++	// The validated wire buffer is immutable for the lifetime of this index.
++	wire   []byte
++	starts []uint32
++	count  int
++
++	// Retain the original representation when offsets do not fit in uint32.
+ 	entries []remoteReadEntry
+-	bytes   int64
+ }
+ 
++const remoteIndexProjectionStride90 = 1
++
+ // rawGrid returns where the second raw block of a record whose payload is
+ // [o, o+l) starts (the first grid point after o) and the number of blocks.
+ func rawGrid(o, l, align int64, log uint8) (g1 int64, n int64) {
+@@ -42949,12 +42958,48 @@
+ 	return 1 + (a-g1)>>log
+ }
+ 
++func (ri *remoteReadIndex) len90() int { return ri.count }
++
++func (ri *remoteReadIndex) dir90(i int) []byte {
++	at := remoteReadIndexHeader + i*remoteReadIndexEntry
++	return ri.wire[at : at+remoteReadIndexEntry]
++}
++
++func (ri *remoteReadIndex) at90(i int) remoteReadEntry {
++	if ri.wire == nil {
++		return ri.entries[i]
++	}
++	j := i / remoteIndexProjectionStride90
++	at := int(ri.starts[j])
++	for k := j * remoteIndexProjectionStride90; k < i; k++ {
++		at += int(binary.LittleEndian.Uint32(ri.dir90(k)[12:]))
++	}
++	d := ri.dir90(i)
++	end := at + int(binary.LittleEndian.Uint32(d[12:]))
++	return remoteReadEntry{binary.LittleEndian.Uint64(d), d[8], ri.wire[at:end:end]}
++}
++
+ func (ri *remoteReadIndex) find(off uint64) (remoteReadEntry, bool) {
+-	i, ok := slices.BinarySearchFunc(ri.entries, off, func(e remoteReadEntry, off uint64) int { return cmp.Compare(e.off, off) })
+-	if !ok {
+-		return remoteReadEntry{}, false
++	if ri.wire == nil {
++		i, ok := slices.BinarySearchFunc(ri.entries, off, func(e remoteReadEntry, off uint64) int { return cmp.Compare(e.off, off) })
++		if !ok {
++			return remoteReadEntry{}, false
++		}
++		return ri.entries[i], true
+ 	}
+-	return ri.entries[i], true
++	lo, hi := 0, ri.count
++	for lo < hi {
++		mid := lo + (hi-lo)/2
++		key := binary.LittleEndian.Uint64(ri.dir90(mid))
++		if key < off {
++			lo = mid + 1
++		} else if key > off {
++			hi = mid
++		} else {
++			return ri.at90(mid), true
++		}
++	}
++	return remoteReadEntry{}, false
+ }
+ 
+ // isBlockedCodec reports a restartable record layout (block header and table first).
+@@ -43073,14 +43118,26 @@
+ 		return bad("bad entry count")
+ 	}
+ 	at := remoteReadIndexHeader + int(count)*remoteReadIndexEntry
+-	ri.entries = make([]remoteReadEntry, count)
+-	for i := range ri.entries {
++	ri.count = int(count)
++	if uint64(len(b)) <= uint64(^uint32(0)) {
++		ri.wire = b
++		ri.starts = make([]uint32, 1+(ri.count-1)/remoteIndexProjectionStride90)
++	} else {
++		ri.entries = make([]remoteReadEntry, ri.count)
++	}
++	var prev uint64
++	for i := 0; i < ri.count; i++ {
+ 		e := b[remoteReadIndexHeader+i*remoteReadIndexEntry:]
+ 		off, kind, n := binary.LittleEndian.Uint64(e), e[8], int(binary.LittleEndian.Uint32(e[12:16]))
+-		if kind > remoteReadRecord || e[9]|e[10]|e[11] != 0 || i > 0 && off <= ri.entries[i-1].off || n > len(b)-at {
++		if kind > remoteReadRecord || e[9]|e[10]|e[11] != 0 || i > 0 && off <= prev || n > len(b)-at {
+ 			return bad(fmt.Sprintf("bad entry %d", i))
+ 		}
+-		ri.entries[i] = remoteReadEntry{off: off, kind: kind, data: b[at : at+n : at+n]}
++		if ri.wire == nil {
++			ri.entries[i] = remoteReadEntry{off: off, kind: kind, data: b[at : at+n : at+n]}
++		} else if i%remoteIndexProjectionStride90 == 0 {
++			ri.starts[i/remoteIndexProjectionStride90] = uint32(at)
++		}
++		prev = off
+ 		at += n
+ 	}
+ 	if at != len(b) {
