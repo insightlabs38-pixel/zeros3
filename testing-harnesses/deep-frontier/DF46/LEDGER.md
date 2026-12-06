@@ -32,3 +32,12 @@
 - D46-D4 (dev rep 1): merging two dictionary families under one dictionary grew the minority's records 57%
   (341 -> 536 KB) in both engines. Adopted family batching: a family of >= target/8 logical bytes stays a
   batch of its own (M2b). Original plan (keep-dict only) changed before any holdout exists.
+- D46-D5 (screen, `raw/dev/selscreen.txt`, `code/zeros3_df46lab_test.go.txt`): cheaper DF33 trials. Depth-4 trials cut
+  trial time 25-40% on text (6% on binaries) and picked a worse dictionary in 1 of 6 batches (1.7 KB); depth 2:
+  2/6; early stop on sizes: little saving, 1/6 regret. Selection is ~15-20% of first-pass cold CPU, so the
+  ceiling is ~5-8% with a quality risk. Not adopted; first-pass LZRC coding is left unchanged (IDEAS).
+- D46-D6: archive consolidation (opt-in, packs < 1 MiB) would merge small family packs that family batching
+  then splits again on every pass. Families must also reach the consolidation size in stored bytes when
+  consolidation is on (`TestDF46ConsolidationNotSplit`, fails without the floor).
+- 21:47Z regression subset (Rebalance|Repack|Cold|Tier|DF23|DF33|Carry|Locality|Maint|DF35|DF44|DF37|DF46|
+  Offload|Recall|Remote) PASS; DF37ClassifyOneWalk had compared packClass whole, so the lead moved out of it.

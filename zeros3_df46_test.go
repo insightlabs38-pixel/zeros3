@@ -2,12 +2,18 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
+	"strconv"
+	"syscall"
 	"testing"
+	"time"
 )
 
 // DF46: deterministic cold layout (packLead order) and cold carry -- a cold
@@ -285,16 +291,19 @@ func TestDF46Families(t *testing.T) {
 		}
 		g = append(g, compactCandidate{sum: k(i), size: 100})
 	}
-	out := cc.families(g, 1000)
+	out := cc.families(g, 1000, 0)
 	if len(out) != 3 || len(out[0]) != 10 || len(out[1]) != 10 || len(out[2]) != 10 ||
 		out[1][0].sum != k(1) || out[2][0].sum != k(11) || out[0][0].sum != k(21) {
 		t.Fatalf("groups %d: %v", len(out), out)
 	}
-	if out := cc.families(g, 2000); len(out) != 1 || len(out[0]) != 30 || out[0][0].sum != k(1) {
+	if out := cc.families(g, 2000, 0); len(out) != 1 || len(out[0]) != 30 || out[0][0].sum != k(1) {
 		t.Fatalf("no family reaches min: %d groups", len(out))
 	}
+	if out := cc.families(g, 1000, 1); len(out) != 1 { // records with no stored bytes: consolidation's floor merges them
+		t.Fatalf("stored floor: %d groups", len(out))
+	}
 	only := g[:10]
-	if out := cc.families(only, 1); len(out) != 1 || len(out[0]) != 10 {
+	if out := cc.families(only, 1, 0); len(out) != 1 || len(out[0]) != 10 {
 		t.Fatalf("one family: %v", out)
 	}
 }
@@ -374,5 +383,139 @@ func TestDF46ColdLayoutDeterministic(t *testing.T) {
 	a, b := build(), build()
 	if len(a) < 2 || !slices.Equal(a, b) {
 		t.Fatalf("cold packs differ between identical ingests:\n%v\n%v", a, b)
+	}
+}
+
+// TestDF46ColdCarryKill: a real process SIGKILL while a cold repack transports
+// records (mid-staging, before publication, after the rename, before the first
+// source pack is removed) leaves every surviving object exact and verify -deep
+// clean; the next repack still keeps the dictionary and transports.
+func TestDF46ColdCarryKill(t *testing.T) {
+	g1CDCSpecific(t, "layout") // asserts transported cold records
+	opt := repackOptions{Tier: "cold", TargetBytes: defaultPackTargetBytes, MaxLivePercent: 100, Compress: true, Recompress: true}
+	if cut := os.Getenv("ZEROS3_DF46_KILL"); cut != "" {
+		n, _ := strconv.Atoi(os.Getenv("ZEROS3_DF46_KILL_AT"))
+		testHook = func(point string) {
+			if point == cut {
+				if n--; n <= 0 {
+					syscall.Kill(os.Getpid(), syscall.SIGKILL)
+				}
+			}
+		}
+		_, err := repackStore(os.Getenv("ZEROS3_DF46_STORE"), opt)
+		t.Fatalf("missed the requested cut: %v", err)
+	}
+	for _, c := range []struct {
+		cut string
+		at  int
+	}{{hookPackRecordWritten, 60}, {hookPackBeforePublish, 1}, {hookPackAfterRename, 1}, {hookBeforePackDelete, 1}} {
+		t.Run(c.cut, func(t *testing.T) {
+			objs := df33SmallObjects(400)
+			dir := df23Native(t, objs)
+			s, err := OpenStore(dir)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for k := range objs {
+				if k[len(k)-1]%4 == 0 {
+					if err := s.DeleteObject("b", k); err != nil {
+						t.Fatal(err)
+					}
+					delete(objs, k)
+				}
+			}
+			s.maintPruneHistory(0)
+			s.Close()
+			if _, err := gcCollect(dir, true); err != nil {
+				t.Fatal(err)
+			}
+			ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+			defer cancel()
+			child := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestDF46ColdCarryKill$")
+			child.Env = append(os.Environ(), "ZEROS3_DF46_KILL="+c.cut, "ZEROS3_DF46_KILL_AT="+strconv.Itoa(c.at), "ZEROS3_DF46_STORE="+dir)
+			out, err := child.CombinedOutput()
+			var exit *exec.ExitError
+			if ctx.Err() != nil || !errors.As(err, &exit) || exit.Sys().(syscall.WaitStatus).Signal() != syscall.SIGKILL {
+				t.Fatalf("expected a SIGKILL at %s: %v\n%s", c.cut, err, out)
+			}
+			check := func() {
+				df33ResetDicts()
+				s, err := OpenStore(dir)
+				if err != nil {
+					t.Fatal(err)
+				}
+				defer s.Close()
+				b5CheckAll(t, s, objs)
+				if vr, err := s.Verify(true); err != nil || !vr.OK() {
+					t.Fatalf("verify -deep: %v %+v", err, vr.Issues)
+				}
+			}
+			check()
+			res, err := repackStore(dir, opt)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := gcCollect(dir, true); err != nil {
+				t.Fatal(err)
+			}
+			check()
+			if c.cut != hookBeforePackDelete && c.cut != hookPackAfterRename && res.RecordsTransported == 0 {
+				t.Fatalf("the repack after the kill transported nothing: %+v", res)
+			}
+		})
+	}
+}
+
+// TestDF46ConsolidationNotSplit: with consolidation on, small cold packs merge
+// (their families are under its stored-bytes floor) and a second pass finds
+// nothing to do; family batching never splits what consolidation merged.
+func TestDF46ConsolidationNotSplit(t *testing.T) {
+	g1CDCSpecific(t, "layout") // counts physical cold packs
+	objs := df33SmallObjects(600)
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b5PutAll(t, s, objs)
+	s.Close()
+	if _, err := tierMove(dir, tierMoveOptions{From: tierHot, To: tierCold, All: true, Apply: true}); err != nil {
+		t.Fatal(err)
+	}
+	b5Repack(t, dir, repackOptions{Tier: "cold", TargetBytes: 256 << 10})
+	count := func() int {
+		names, _ := filepath.Glob(filepath.Join(tierPackDir(dir, tierCold), "*"+packFileSuffix))
+		return len(names)
+	}
+	before := count()
+	if before < 3 {
+		t.Fatalf("%d cold packs; the fixture needs several", before)
+	}
+	opt := repackOptions{Tier: "cold", TargetBytes: 1 << 20, MaxLivePercent: 100, Compress: true, ConsolidateBelow: 1 << 20, ConsolidateMin: 2}
+	if _, err := repackStore(dir, opt); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := gcCollect(dir, true); err != nil {
+		t.Fatal(err)
+	}
+	after := count()
+	if after >= before {
+		t.Fatalf("consolidation left %d of %d cold packs", after, before)
+	}
+	res, err := repackStore(dir, opt)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.PacksWritten != 0 && count() != after {
+		t.Fatalf("second pass rewrote: %+v", res)
+	}
+	s, err = OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	b5CheckAll(t, s, objs)
+	if vr, err := s.Verify(true); err != nil || !vr.OK() {
+		t.Fatalf("verify -deep: %v %+v", err, vr.Issues)
 	}
 }

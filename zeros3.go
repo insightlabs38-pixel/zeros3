@@ -33430,6 +33430,12 @@ func (s *Store) stagePackWithin(t tier, batch []compactCandidate, read func([32]
 					if b.limitHit {
 						break
 					}
+					if pause != nil {
+						if err := pause(int64(logical)); err != nil {
+							b.Abort()
+							return "", nil, err
+						}
+					}
 					continue
 				}
 			}
@@ -34155,6 +34161,10 @@ type packEncoding struct {
 	// isolate: a live record no copy of which reads back takes the packs holding
 	// it out of the carry (into the quarantine) instead of failing it.
 	isolate bool
+	// familyStored, when consolidation selects packs smaller than it, is the
+	// fewest stored bytes a cold dictionary family needs to stay a batch of its
+	// own, so consolidated packs are not split again (DF46).
+	familyStored int64
 }
 
 type repackOptions struct {
@@ -34191,9 +34201,13 @@ type repackOptions struct {
 }
 
 func (o repackOptions) encoding() packEncoding {
-	return packEncoding{Compress: o.Compress, BlockLog: o.BlockLog, Prefix: o.Prefix,
+	enc := packEncoding{Compress: o.Compress, BlockLog: o.BlockLog, Prefix: o.Prefix,
 		verifiedRaw:   o.VerifiedRaw,
 		keepUnchanged: o.KeepUnchanged && o.Compress && o.Recompress && o.BlockLog == 0 && len(o.Prefix) == 0}
+	if o.ConsolidateBelow > 0 && o.ConsolidateMin > 0 {
+		enc.familyStored = o.ConsolidateBelow
+	}
+	return enc
 }
 
 // RepackResult reports one repack pass. In a dry run the write figures are
@@ -34620,13 +34634,14 @@ func newColdCarry(doomed []packUsage, entries map[int32][]packEntry, paths map[i
 }
 
 // families splits g, in order, by the source dictionary of its records: each
-// source family of at least min logical bytes becomes a group of its own, so
+// source family of at least min logical bytes (and minStored stored bytes:
+// consolidation would merge a smaller pack again) becomes a group of its own, so
 // its replacement can keep that dictionary and copy its records (DF46); the
 // rest -- records of hot or warm packs and of smaller families -- form one
 // group, first. Merging two families under one dictionary re-codes the
 // smaller with a dictionary chosen mostly for the other; on DF46's dev panel
 // that grew the minority's records by 57%.
-func (cc *coldCarry) families(g []compactCandidate, min int64) [][]compactCandidate {
+func (cc *coldCarry) families(g []compactCandidate, min, minStored int64) [][]compactCandidate {
 	type famKey struct {
 		ok   bool
 		dict [32]byte
@@ -34635,7 +34650,7 @@ func (cc *coldCarry) families(g []compactCandidate, min int64) [][]compactCandid
 		r, ok := cc.recs[c.sum]
 		return famKey{ok, r.dict}
 	}
-	size := map[famKey]int64{}
+	size, stored := map[famKey]int64{}, map[famKey]int64{}
 	var order []famKey
 	for _, c := range g {
 		k := keyOf(c)
@@ -34643,6 +34658,7 @@ func (cc *coldCarry) families(g []compactCandidate, min int64) [][]compactCandid
 			order = append(order, k)
 		}
 		size[k] += c.size
+		stored[k] += int64(cc.recs[c.sum].e.stored)
 	}
 	if len(order) < 2 {
 		return [][]compactCandidate{g}
@@ -34650,7 +34666,7 @@ func (cc *coldCarry) families(g []compactCandidate, min int64) [][]compactCandid
 	idx := map[famKey]int{}
 	out := [][]compactCandidate{nil}
 	for _, k := range order {
-		if k.ok && size[k] >= min {
+		if k.ok && size[k] >= min && stored[k] >= minStored {
 			idx[k] = len(out)
 			out = append(out, nil)
 		}
@@ -34909,7 +34925,7 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 		if t == tierCold && cc != nil {
 			var fam [][]compactCandidate
 			for _, g := range groups {
-				fam = append(fam, cc.families(g, target/packMinFraction)...)
+				fam = append(fam, cc.families(g, target/packMinFraction, enc.familyStored)...)
 			}
 			groups = fam
 		}
@@ -39985,7 +40001,6 @@ type packClass struct {
 	movedLogical, keepLogical    int64
 	deadStored                   int64
 	records                      int
-	lead                         [32]byte // packLead over live data records (DF46 step order)
 }
 
 // classifyPack sorts every record of pack idx. A live record is kept when the
@@ -39993,19 +40008,21 @@ type packClass struct {
 // already serves its target tier, and misplaced otherwise. Dead records are
 // those no live root references.
 func (s *Store) classifyPack(st *packState, idx int32, tg *tierTargets, loose map[[32]byte]int64) (packClass, error) {
-	return s.classifyPackMeta(st, idx, tg, loose, nil)
+	c, _, err := s.classifyPackLead(st, idx, tg, loose, nil)
+	return c, err
 }
 
-// classifyPackMeta is classifyPack that also sets c.lead; meta (nil: none)
-// reports the live manifests, which are not data records.
-func (s *Store) classifyPackMeta(st *packState, idx int32, tg *tierTargets, loose map[[32]byte]int64, meta func([32]byte) bool) (packClass, error) {
+// classifyPackLead is classifyPack that also returns the pack's packLead over
+// its live data records; meta (nil: none) reports the live manifests, which are
+// not data records (DF46 step order).
+func (s *Store) classifyPackLead(st *packState, idx int32, tg *tierTargets, loose map[[32]byte]int64, meta func([32]byte) bool) (packClass, [32]byte, error) {
 	p := st.packs[idx]
 	info, entries, err := loadPackFile(p.path)
 	if err != nil || info.id != p.id {
-		return packClass{}, fmt.Errorf("pack %s changed or is unreadable (%v)", p.label(), err)
+		return packClass{}, [32]byte{}, fmt.Errorf("pack %s changed or is unreadable (%v)", p.label(), err)
 	}
 	c := packClass{records: len(entries)}
-	c.lead = packLead(entries, func(sum [32]byte) bool {
+	lead := packLead(entries, func(sum [32]byte) bool {
 		_, live := tg.of(sum)
 		return live && (meta == nil || !meta(sum))
 	})
@@ -40047,7 +40064,7 @@ func (s *Store) classifyPackMeta(st *packState, idx int32, tg *tierTargets, loos
 			c.movedLogical += int64(e.logical)
 		}
 	}
-	return c, nil
+	return c, lead, nil
 }
 
 // designated reports whether pack idx holds the first indexed copy of a chunk
@@ -40193,7 +40210,7 @@ func (s *Store) rebalance(rr reachabilityResult, tg *tierTargets, opt rebalanceO
 	}
 	stepLead := map[string][32]byte{}
 	for _, idx := range order {
-		c, err := s.classifyPackMeta(st, idx, tg, loose, meta)
+		c, lead, err := s.classifyPackLead(st, idx, tg, loose, meta)
 		if err != nil {
 			return res, fmt.Errorf("tier rebalance: %w", err)
 		}
@@ -40203,7 +40220,7 @@ func (s *Store) rebalance(rr reachabilityResult, tg *tierTargets, opt rebalanceO
 			continue
 		}
 		p := st.packs[idx]
-		stepLead[p.tier.String()+"/"+p.id] = c.lead
+		stepLead[p.tier.String()+"/"+p.id] = lead
 		step := RebalanceStep{Pack: p.id, Tier: p.tier.String(), Action: action, Records: c.records, Misplaced: c.moved, Kept: c.keep, Redundant: c.redundant, Dead: c.dead, Size: p.size}
 		res.MisplacedChunks += int64(c.moved)
 		res.MisplacedLogicalBytes += c.movedLogical

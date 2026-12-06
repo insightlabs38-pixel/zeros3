@@ -1,0 +1,184 @@
+//go:build df46lab
+
+package main
+
+// DF46 screen: DF33 cold dictionary selection with full trials (the engine's
+// rule) vs cheaper trials. Records are 1 MiB pieces of a family's files, batches
+// 64 MiB windows in name order. For every batch it prints each candidate's net
+// under full trials and the choice and trial time of each variant.
+//
+//	DF46_CORPUS=dir DF46_FAMILY=fam go test -tags df46lab -run TestDF46LabSelect -v .
+
+import (
+	"bufio"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+)
+
+func df46LabBatches(t *testing.T) ([][]compactCandidate, func([32]byte) ([]byte, error)) {
+	c, fam := os.Getenv("DF46_CORPUS"), os.Getenv("DF46_FAMILY")
+	ms, _ := filepath.Glob(filepath.Join(c, "manifest-*.tsv"))
+	data := map[[32]byte][]byte{}
+	var all []compactCandidate
+	for _, m := range ms {
+		f, _ := os.Open(m)
+		sc := bufio.NewScanner(f)
+		sc.Scan()
+		for sc.Scan() {
+			r := strings.Split(sc.Text(), "\t")
+			if r[0] != fam {
+				continue
+			}
+			b, err := os.ReadFile(filepath.Join(c, r[0], r[3]))
+			if err != nil {
+				t.Fatal(err)
+			}
+			for o := 0; o < len(b); o += 1 << 20 {
+				p := b[o:min(len(b), o+1<<20)]
+				h := sha256Sum(p)
+				if _, dup := data[h]; !dup {
+					data[h] = p
+					all = append(all, compactCandidate{sum: h, size: int64(len(p))})
+				}
+			}
+		}
+		f.Close()
+	}
+	bs, tail := planPackBatches(all, defaultPackTargetBytes, defaultPackTargetBytes/packMinFraction)
+	if len(tail) > 0 {
+		bs = append(bs, tail)
+	}
+	return bs, func(h [32]byte) ([]byte, error) { return data[h], nil }
+}
+
+
+type df46Variant struct {
+	name        string
+	depth, nice int
+	early       bool
+}
+
+func TestDF46LabSelect(t *testing.T) {
+	batches, read := df46LabBatches(t)
+	variants := []df46Variant{{"full", 16, 48, false}, {"d4", 4, 24, false}, {"d2", 2, 16, false}, {"early", 16, 48, true}}
+	for bi, batch := range batches {
+		bs := int64(1) << nativeBlockLog
+		var blocks, total int64
+		for _, c := range batch {
+			blocks += max(1, (c.size+bs-1)/bs)
+			total += c.size
+		}
+		budget := min(nativeDictProbeMax, max(nativeDictProbeMin, int(total/8)))
+		var probe [][]byte
+		pb := 0
+		k := min(nativeDictProbeRecords, len(batch))
+		for i := range k {
+			data, _ := read(batch[(2*i+1)*len(batch)/(2*k)].sum)
+			blk := data[:min(len(data), int(bs), budget-pb)]
+			if len(blk) == 0 {
+				break
+			}
+			if lzrcWorthTrying(blk) {
+				probe = append(probe, blk)
+			}
+			pb += len(blk)
+		}
+		if len(probe) == 0 {
+			t.Logf("batch %d: no probe", bi)
+			continue
+		}
+		top := min(nativeDictMaxBytes, int(max(packDictMaxBytes, total/16)))
+		sample := 4 << 20
+		if top > packDictMaxBytes {
+			sample = min(32<<20, max(4<<20, 64*top))
+		}
+		full := coverPackDict(nativeDictSample(batch, read, sample), top)
+		cands := []*packDict{nil, newNativeDict(legacyNativeDict(batch, read), batch)}
+		last := 0
+		for _, size := range []int{packDictMaxBytes, 64 << 10, 128 << 10, nativeDictMaxBytes} {
+			if size = min(size, len(full)); size >= 1<<10 && size > last {
+				cands, last = append(cands, newNativeDict(full[len(full)-size:], batch)), size
+			}
+		}
+		cost := func(d *packDict, depth, nice int) (int64, time.Duration) {
+			t0 := time.Now()
+			e := newLZRCEncoder()
+			e.Depth, e.Nice = depth, nice
+			if d != nil {
+				e.setDict(d.data, d.model)
+			}
+			var c int64
+			for _, blk := range probe {
+				if out, ok := e.encodeBlock(nil, blk, len(blk)-1); ok {
+					c += int64(len(out))
+				} else {
+					c += int64(len(blk))
+				}
+			}
+			return c, time.Since(t0)
+		}
+		n := int64(len(probe))
+		netOf := func(costs []int64, i int) int64 {
+			if cands[i] == nil {
+				return -1 << 62
+			}
+			return (costs[0]-costs[i])*blocks/n - 2*int64(len(cands[i].stream))
+		}
+		choose := func(costs []int64, ok []bool) int {
+			best, bestNet := -1, int64(0)
+			for i := range cands {
+				if !ok[i] {
+					continue
+				}
+				if nt := netOf(costs, i); nt > bestNet {
+					best, bestNet = i, nt
+				}
+			}
+			return best
+		}
+		var fullCosts []int64
+		var fullChoice int
+		line := fmt.Sprintf("batch %d recs %d logical %d probe %d cands %d", bi, len(batch), total, len(probe), len(cands))
+		for _, v := range variants {
+			costs := make([]int64, len(cands))
+			ok := make([]bool, len(cands))
+			var dur time.Duration
+			for i := range cands {
+				if i > 0 && cands[i] == nil {
+					continue
+				}
+				if v.early && i >= 4 && ok[i-1] && ok[i-2] && netOf(costs, i-1) <= netOf(costs, i-2) {
+					break // COVER sizes grow with i: stop once a larger size stops paying more
+				}
+				c, d := cost(cands[i], v.depth, v.nice)
+				costs[i], ok[i], dur = c, true, dur+d
+			}
+			ch := choose(costs, ok)
+			if v.name == "full" {
+				fullCosts, fullChoice = costs, ch
+				for i := range cands {
+					if ok[i] && i > 0 {
+						line += fmt.Sprintf(" net%d=%d", i, netOf(costs, i))
+					}
+				}
+			}
+			regret := int64(0)
+			if ch != fullChoice {
+				a, b := int64(0), int64(0)
+				if fullChoice > 0 {
+					a = netOf(fullCosts, fullChoice)
+				}
+				if ch > 0 {
+					b = netOf(fullCosts, ch)
+				}
+				regret = a - b
+			}
+			line += fmt.Sprintf(" | %s choice %d regret %d ms %d", v.name, ch, regret, dur.Milliseconds())
+		}
+		t.Log(line)
+	}
+}
