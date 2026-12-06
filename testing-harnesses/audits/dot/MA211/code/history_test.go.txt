@@ -1,0 +1,111 @@
+package main
+
+import (
+	"bytes"
+	"errors"
+	"fmt"
+	"testing"
+)
+
+func TestMA211HistoricalGenerations(t *testing.T) {
+	root := t.TempDir()
+	s, e := OpenStore(root)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer s.Close()
+	if e = s.CreateBucket("b"); e != nil {
+		t.Fatal(e)
+	}
+	for rev := range 3 {
+		for row := range 16 {
+			key := fmt.Sprintf("r-%02d", row)
+			body := []byte(fmt.Sprintf("body/%02d/%d", row, rev))
+			if _, e = s.PutObject("b", key, body, fmt.Sprintf("application/test; rev=%d", rev), nil); e != nil {
+				t.Fatal(e)
+			}
+		}
+	}
+	if e = s.nsConsolidate(true); e != nil {
+		t.Fatal(e)
+	}
+	old, e := OpenStoreShared(root)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer old.Close()
+	base := old.ns.gen
+	if base == nil {
+		t.Fatal("old checkpoint not adopted")
+	}
+	if e = s.nsConsolidate(true); e != nil {
+		t.Fatal(e)
+	} // whole dictionary inherited
+	for row := range 16 {
+		key := fmt.Sprintf("r-%02d", row)
+		if row%2 == 0 {
+			if e = s.DeleteObject("b", key); e != nil {
+				t.Fatal(e)
+			}
+		} else if _, e = s.PutObject("b", key, []byte(fmt.Sprintf("body/%02d/3", row)), "application/test; rev=3", nil); e != nil {
+			t.Fatal(e)
+		}
+	}
+	if e = s.nsConsolidate(true); e != nil {
+		t.Fatal(e)
+	}
+	newer, e := OpenStoreShared(root)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer newer.Close()
+	if old.ns.gen != base || newer.ns.gen == nil || newer.ns.gen.meta.Sequence <= base.meta.Sequence {
+		t.Fatal("wrong generation retention")
+	}
+	for _, c := range []struct {
+		s     *Store
+		older bool
+	}{{old, true}, {newer, false}} {
+		for row := range 16 {
+			key := fmt.Sprintf("r-%02d", row)
+			h, cur, e := c.s.ListVersions("b", key)
+			if e != nil {
+				t.Fatal(e)
+			}
+			wanted := 3
+			if c.older {
+				wanted = 2
+			}
+			if len(h) != wanted {
+				t.Fatalf("%s: wanted %d historical versions got %d", key, wanted, len(h))
+			}
+			for i, v := range h {
+				if i > 0 && v.seq <= h[i-1].seq {
+					t.Fatal("wrong version order")
+				}
+				ent, m, e := c.s.headReplicaVersion("b", key, v.versionID)
+				if e != nil || ent.contentType != fmt.Sprintf("application/test; rev=%d", i) {
+					t.Fatal(e, ent)
+				}
+				b, e := c.s.readManifestRange(m, byteRange{start: 0, end: ent.size - 1})
+				if e != nil || !bytes.Equal(b, []byte(fmt.Sprintf("body/%02d/%d", row, i))) {
+					t.Fatal(key, i, e)
+				}
+			}
+			_, b, e := c.s.GetObject("b", key)
+			if !c.older && row%2 == 0 {
+				if cur != nil || !errors.Is(e, errNoSuchKey) {
+					t.Fatal("deleted row not absent", key, e)
+				}
+			} else {
+				rev := 3
+				if c.older {
+					rev = 2
+				}
+				if e != nil || !bytes.Equal(b, []byte(fmt.Sprintf("body/%02d/%d", row, rev))) {
+					t.Fatal("wrong latest row", key, rev, e)
+				}
+			}
+		}
+	}
+}

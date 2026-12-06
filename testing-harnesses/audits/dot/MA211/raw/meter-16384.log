@@ -1,0 +1,15 @@
+=== RUN   TestMA211Checkpoint
+MA211WRITE KiB=64 writes=19 bytes=1236732
+MA211 mode=64 unique=false size=16384 ops=0 rep=0 ns=6995636 heap=2648920 alloc=876 dict=1 objpages=75 histpages=0 file=1236732 sha=697277d048306ff858700a6cab7c2d3687ddcbbe10c787658edc84317ce7a351
+--- PASS: TestMA211Checkpoint (0.07s)
+PASS
+=== RUN   TestMA211Checkpoint
+MA211WRITE KiB=256 writes=5 bytes=1236732
+MA211 mode=256 unique=false size=16384 ops=0 rep=0 ns=8291179 heap=2846312 alloc=880 dict=1 objpages=75 histpages=0 file=1236732 sha=697277d048306ff858700a6cab7c2d3687ddcbbe10c787658edc84317ce7a351
+--- PASS: TestMA211Checkpoint (0.09s)
+PASS
+=== RUN   TestMA211Checkpoint
+MA211WRITE KiB=1024 writes=2 bytes=1236732
+MA211 mode=1024 unique=false size=16384 ops=0 rep=0 ns=9489134 heap=3632104 alloc=878 dict=1 objpages=75 histpages=0 file=1236732 sha=697277d048306ff858700a6cab7c2d3687ddcbbe10c787658edc84317ce7a351
+--- PASS: TestMA211Checkpoint (0.08s)
+PASS

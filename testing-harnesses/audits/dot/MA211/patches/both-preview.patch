@@ -54,3 +54,12 @@
  
  	var mb bytes.Buffer
  	if err := gob.NewEncoder(&mb).Encode(meta); err != nil {
+@@ -21701,7 +21710,7 @@
+ 	if err := f.Sync(); err != nil {
+ 		return fail(err)
+ 	}
+-	g := &nsGen{f: f, id: nsGenIDs.Add(1), cache: s.ns.cache, strs: dict.strs, meta: meta, private: !snap.publish}
++	g := &nsGen{f: f, id: nsGenIDs.Add(1), cache: s.ns.cache, strs: meta.Strings, meta: meta, private: !snap.publish}
+ 	g.refs.Store(1)
+ 	return g, name, nil
+ }

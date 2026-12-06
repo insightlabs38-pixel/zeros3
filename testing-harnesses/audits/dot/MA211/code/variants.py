@@ -23,6 +23,9 @@ def lazy(f):
     f=f.replace("dict.appendObject(", "writeDict().appendObject(").replace("dict.appendHistory(", "writeDict().appendHistory(")
     end="	meta.Obj, meta.Hist, meta.Strings = ow.dir, hw.dir, dict.strs"
     assert f.count(end)==1
+    old_instance="strs: dict.strs, meta: meta, private: !snap.publish"
+    assert f.count(old_instance)==1
+    f=f.replace(old_instance,"strs: meta.Strings, meta: meta, private: !snap.publish")
     return f.replace(end,"""	meta.Obj, meta.Hist, meta.Strings = ow.dir, hw.dir, baseStrs
 	if dict != nil {
 		meta.Strings = dict.strs
