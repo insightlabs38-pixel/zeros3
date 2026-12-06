@@ -1,0 +1,70 @@
+--- zeros3.go
++++ zeros3.go
+@@ -30959,6 +30959,9 @@
+ 	partIdx  int
+ 	chunkIdx int
+ 	cur      []byte
++	handle   packHandles
++	mode     uint32
++	pending  error
+ }
+ 
+ // knownPresent pins sum and reports whether a record of length n is present.
+@@ -31001,6 +31004,30 @@
+ }
+ 
+ func (m *multipartReader) Read(p []byte) (int, error) {
++	if m.pending != nil {
++		e := m.pending
++		m.pending = nil
++		return 0, e
++	}
++	if m.mode&2 == 0 || len(p) == 0 {
++		return m.readSingle102(p)
++	}
++	n := 0
++	for n < len(p) {
++		got, e := m.readSingle102(p[n:])
++		n += got
++		if e != nil {
++			if n > 0 {
++				m.pending = e
++				return n, nil
++			}
++			return n, e
++		}
++	}
++	return n, nil
++}
++
++func (m *multipartReader) readSingle102(p []byte) (int, error) {
+ 	for len(m.cur) == 0 {
+ 		if m.partIdx >= len(m.parts) {
+ 			return 0, io.EOF
+@@ -31017,7 +31044,12 @@
+ 		if err != nil {
+ 			return 0, err
+ 		}
+-		data, err := m.s.casRead(sum)
++		var data []byte
++		if m.mode&1 != 0 {
++			data, err = m.s.casReadH(sum, nil, &m.handle)
++		} else {
++			data, err = m.s.casRead(sum)
++		}
+ 		if err != nil {
+ 			return 0, fmt.Errorf("multipart: reading part %d chunk: %w", part.partNumber, err)
+ 		}
+@@ -31122,7 +31154,11 @@
+ 		for _, p := range parts {
+ 			total += p.size
+ 		}
+-		var src io.Reader = &multipartReader{s: s, parts: parts}
++		reader := &multipartReader{s: s, parts: parts, mode: 2}
++		if reader.mode&1 != 0 {
++			defer reader.handle.close()
++		}
++		var src io.Reader = reader
+ 		if ck != nil {
+ 			src = io.TeeReader(src, ck)
+ 		}
