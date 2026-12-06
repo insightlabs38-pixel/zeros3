@@ -17,3 +17,36 @@
 - Index cache trace: 380 gets, 250 builds of 104 distinct bases (16 MiB tables, cache held ~2): target-major
   planning rebuilds a family's bases for each target. Belady at 2 entries still 267 misses (no cache fix).
 - Live heap owners at peak: decoded sources (authWinCache, 160 MiB cap) ~140 MB, index cache 48, chunk cache 32.
+
+## Development (dev seeds 1, 2, 7 only; raw/dev, VARIANTS.txt)
+- Constant-only screens: source cap 160 -> 32 MiB cuts RSS 23% at +4% optimize time; index cache 48 -> 24 MiB
+  helps neither. So memory is mostly the source budget, and time is the rebuild pattern.
+- C1 base-major trials: optimize 0.80x, identical outcome, RSS +12% (4 concurrent private tables). C2 added
+  recycled tables and locality-0 estimates (0.75x). C3 added the proportional source budget (RSS 0.80-0.90x).
+  C5 limited prediction to rankings <= Candidates: a warm-cache test found 9 mispredicted programs on an 8-version
+  family; after the change, every program matched ahead is taken. C6 added 64 MiB table admission and a
+  per-base cancellation check.
+- Plan revisions: no replacement policy (Belady still 267/380). Slot-width compaction was left to Dot's held
+  LR38 research. The maintenance mark was measured, not changed (IDEAS D43-I5/I6).
+- Protected-set merge: decode to entries + sort was 2.2 s / 725 MiB at 3x10^6; runs + heap merge 0.43 s / 229 MiB.
+
+## Confirmation
+- Freeze `5bdec2d4` (03:33Z) before any h43 input ran. Candidate `a47959a2`, engine `bbe36af7`. h43 03:33-03:41Z,
+  nothing else running. R1-R8 PASS (`raw/h43-rules.txt`).
+- After holdout (labeled), engine changes: atomic test counters (`preJobs`, `authIdxCache.gets`), and the
+  defect fix below. Neither runs on a successful pass beyond an atomic add (`raw/engine-diff-after-holdout.diff`
+  is the counters diff).
+
+## Defect found by qualification (fixed)
+- Root-qualify run 1 (`raw/qual-run1`, binary 668055823b1e): 2251 selected, 2002 pass, 248 skip,
+  1 fail `TestDF32ParallelCancel`: exit 2, panic in `warmVerify` merge (`df32-cancel-panic-repro.txt`, 4/6 stressed
+  processes). A base worker that returned early (cancellation; also any early return before its trial slice
+  existed) left `tri[i]` nil, and the merge indexed it. This was a DF43 defect, not pre-existing. Fix: skip such
+  bases (their targets match their own trials).
+- Regression `TestDF43BaseMajorUnreadableBase`: cancels at every successive Err check of a pass. With the guard
+  mutated away it FAILs (M6). Stress: 90 + 90 runs of the DF32 test and the regression, 6 concurrent processes,
+  0 failures.
+
+## Mutants (raw/mutants/mutants.txt): 6/6 killed
+M1 no table clear, M2 no dedup, M3 wrong locality, M4 trials not used (killed once the test asserted index-free
+jobs; it survived the first version), M5 no admission, M6 no nil guard.
