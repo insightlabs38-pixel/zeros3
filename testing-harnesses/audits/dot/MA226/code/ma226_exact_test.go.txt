@@ -1,0 +1,38 @@
+package main
+
+import (
+	"bytes"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func TestMA226ExactReadLimitAndReuse(t *testing.T) {
+	dir := t.TempDir()
+	var b [4]bytes.Buffer
+	for _, n := range []int{0, 1, 511, 512, 4095, 4096, 4097, 32768, 65536, 2 << 20, 16384, 8, 256} {
+		raw := make([]byte, n)
+		for i := range raw {
+			raw[i] = byte(i ^ (i >> 11))
+		}
+		path := filepath.Join(dir, "portable")
+		if e := os.WriteFile(path, raw, 0600); e != nil {
+			t.Fatal(e)
+		}
+		for _, limit := range []int64{0, 1, 4095, 4096, 32767, 65535, int64(n), int64(n + 9)} {
+			for mode := range 4 {
+				out, e := readSnapshotOwned226(path, limit, &b[mode], mode%2 == 1)
+				if e != nil || !bytes.Equal(out, raw[:min(n, int(limit+1))]) || b[mode].Cap() > 1<<20 {
+					t.Fatalf("limit n=%d limit=%d mode=%d len=%d cap=%d error=%v", n, limit, mode, len(out), b[mode].Cap(), e)
+				}
+			}
+		}
+	}
+	for mode := range 4 {
+		for _, path := range []string{filepath.Join(dir, "absent"), dir} {
+			if _, e := readSnapshotOwned226(path, 65535, &b[mode], mode%2 == 1); e == nil {
+				t.Fatalf("mode %d accepted %s", mode, path)
+			}
+		}
+	}
+}

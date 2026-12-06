@@ -1,0 +1,50 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -59080,7 +59080,7 @@
+ 		var data []byte
+ 		var rerr error
+ 		if visit != nil || project != nil {
+-			data, rerr = readSnapshotOwned113(path, maxSnapshotPayload+snapshotHeaderSize+4, &work)
++			data, rerr = readSnapshotOwned226(path, maxSnapshotPayload+snapshotHeaderSize+4, &work, true)
+ 		} else {
+ 			data, rerr = readBoundedFile(path, maxSnapshotPayload+snapshotHeaderSize+4)
+ 		}
+@@ -59121,13 +59121,37 @@
+ // Bound retained scratch without changing the original over-limit
+ // sentinel or any bytes consumed by the native descriptor verifier.
+ func readSnapshotOwned113(path string, limit int64, b *bytes.Buffer) ([]byte, error) {
++	return readSnapshotOwned226(path, limit, b, false)
++}
++
++func readSnapshotOwned226(path string, limit int64, b *bytes.Buffer, catalog bool) ([]byte, error) {
+ 	f, e := os.Open(path)
+ 	if e != nil {
+ 		return nil, e
+ 	}
+ 	defer f.Close()
+ 	b.Reset()
+-	_, e = io.CopyN(b, f, limit+1)
++	remaining := limit + 1
++	const probe = 32 << 10
++	if catalog && remaining > probe {
++		var n int64
++		n, e = io.CopyN(b, f, probe)
++		remaining -= n
++		// Only potentially large catalog descriptors pay for fstat. The
++		// same open fd supplies a capped hint, never the read/EOF limit.
++		if e == nil {
++			if st, err := f.Stat(); err == nil && st.Mode().IsRegular() {
++				const maxHint = 32 << 20
++				n := min(st.Size(), limit+1, maxHint)
++				if n > int64(b.Len()) {
++					b.Grow(int(n) - b.Len() + bytes.MinRead)
++				}
++			}
++		}
++	}
++	if e == nil {
++		_, e = io.CopyN(b, f, remaining)
++	}
+ 	if e == io.EOF {
+ 		e = nil
+ 	}

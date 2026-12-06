@@ -1,0 +1,17 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -59080,7 +59080,7 @@
+ 		var data []byte
+ 		var rerr error
+ 		if visit != nil || project != nil {
+-			data, rerr = readSnapshotOwned226(path, maxSnapshotPayload+snapshotHeaderSize+4, &work, true)
++			data, rerr = readSnapshotOwned226(path, maxSnapshotPayload+snapshotHeaderSize+4, &work, ma226ConfirmMode == 1)
+ 		} else {
+ 			data, rerr = readBoundedFile(path, maxSnapshotPayload+snapshotHeaderSize+4)
+ 		}
+@@ -146836,3 +146836,5 @@
+ 	}
+ 	return c.get(id)
+ }
++
++var ma226ConfirmMode int

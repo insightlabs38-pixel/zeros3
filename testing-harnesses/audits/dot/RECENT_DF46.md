@@ -14,3 +14,13 @@ cite the exact current base and preserve the independent producer guard.
   [selected.patch](MA225/patches/selected.patch) after MA224.
   Exact cumulative source SHA-256:
   `0341c4d2d7c6e0b806ea8f881cd89aa916db20adf838b869264249cb28c5a7da`.
+
+- **MA226** bounds transient snapshot catalog frame-buffer growth with a
+  same-fd allocation hint. No authority, EOF or stored bytes change.
+  Apply [selected.patch](MA226/patches/selected.patch) after MA225.
+  Exact cumulative source SHA-256:
+  `88a1744cae3ea49d426101377a77da406b95649d202eec5db54da6d27dbceec0`.
+
+Additional structured evidence for the DF46 interval lives in
+[indexes/DF46_JOURNAL.tsv](indexes/DF46_JOURNAL.tsv) and the adjoining
+DF46 coverage, findings, patches and research shards.

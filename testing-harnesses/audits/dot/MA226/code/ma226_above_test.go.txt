@@ -1,0 +1,47 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"testing"
+)
+
+func TestMA226ExactHintCap(t *testing.T) {
+	const n = 35 << 20
+	path := filepath.Join(t.TempDir(), "portable")
+	f, e := os.Create(path)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = f.Truncate(n); e != nil {
+		t.Fatal(e)
+	}
+	for _, at := range []int64{0, (32 << 10) - 1, 32 << 10, (32 << 20) - 1, 32 << 20, n - 1} {
+		if _, e = f.WriteAt([]byte{byte(1 + at%199)}, at); e != nil {
+			t.Fatal(e)
+		}
+	}
+	if e = f.Close(); e != nil {
+		t.Fatal(e)
+	}
+	for _, limit := range []int64{(32 << 10) - 1, (32 << 20) - 1, (32 << 20) + 7, n + 1} {
+		var checks [2][32]byte
+		for mode := range 2 {
+			runtime.GC()
+			var b bytes.Buffer
+			got, e := readSnapshotOwned226(path, limit, &b, mode == 1)
+			if e != nil || int64(len(got)) != min(n, limit+1) || b.Cap() > 1<<20 {
+				t.Fatal(mode, limit, len(got), b.Cap(), e)
+			}
+			checks[mode] = sha256.Sum256(got)
+		}
+		if checks[0] != checks[1] {
+			t.Fatalf("limit %d: %x", limit, checks)
+		}
+		fmt.Printf("MA226 hintcap limit=%d bytes=%d proof=%x\n", limit, min(n, limit+1), checks[0])
+	}
+}

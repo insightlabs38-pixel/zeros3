@@ -1,0 +1,104 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"runtime/debug"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestMA226ConfirmCatalog(t *testing.T) {
+	oldGC := debug.SetGCPercent(-1)
+	defer debug.SetGCPercent(oldGC)
+	defer func() { ma226ConfirmMode = 0 }()
+	for _, x := range []struct {
+		name   string
+		files  int
+		widths []int
+	}{
+		{"small", 128, []int{0, 2, 31, 48, 62, 92}},
+		{"medium", 24, []int{57, 121, 127, 128, 129, 511, 1025}},
+		{"mixed", 14, []int{0, 11, 151, 789, 3584, 7683}},
+		{"large", 3, []int{1257, 10243, 51521}},
+	} {
+		s := &Store{root: t.TempDir()}
+		if e := os.MkdirAll(filepath.Join(s.root, "snapshots"), 0700); e != nil {
+			t.Fatal(e)
+		}
+		var want []snapshotSummary
+		var fileBytes int
+		for i := range x.files {
+			d := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: fmt.Sprintf("00000000-0000-7000-8000-%012d", i+1), CreatedAt: time.Unix(int64(i+1), 0).UTC(), SourceBucket: "catalog", SourcePrefix: fmt.Sprintf("retain/%03d", i)}
+			for j := range x.widths[i%len(x.widths)] {
+				d.Entries = append(d.Entries, snapshotEntryV1{
+					Key: fmt.Sprintf("%s/k%07d/é<&>", d.SourcePrefix, j), Size: int64(1024 + j*3),
+					ManifestUUID:   "00000000-0000-7000-8000-000000000999",
+					ManifestSHA256: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+					ContentType:    "application/octet-stream", ETag: "v1",
+				})
+			}
+			raw, e := encodeSnapshotDescriptor(d)
+			if e != nil {
+				t.Fatal(e)
+			}
+			if e = os.WriteFile(s.snapshotPath(d.SnapshotID), raw, 0600); e != nil {
+				t.Fatal(e)
+			}
+			fileBytes += len(raw)
+			want = append(want, summarizeSnapshot(d))
+		}
+		out, e := json.Marshal(want)
+		if e != nil {
+			t.Fatal(e)
+		}
+		proof := sha256.Sum256(out)
+		for rep := range 8 {
+			for arm := range 3 {
+				ma226ConfirmMode = (rep + arm) % 3
+				runtime.GC()
+				runtime.GC()
+				var a, b runtime.MemStats
+				runtime.ReadMemStats(&a)
+				start := time.Now()
+				got, e := s.listSnapshotSummaries176()
+				elapsed := time.Since(start)
+				runtime.ReadMemStats(&b)
+				if e != nil || !slices.Equal(got, want) {
+					t.Fatalf("%s mode=%d: %v (got %d want %d)", x.name, ma226ConfirmMode, e, len(got), len(want))
+				}
+				gb, e := json.Marshal(got)
+				if e != nil || !bytes.Equal(gb, out) {
+					t.Fatal(x.name, ma226ConfirmMode, e)
+				}
+				fmt.Printf("MA226H kind=%s rep=%d mode=%d files=%d bytes=%d ns=%d heap=%d alloc=%d proof=%x\n", x.name, rep, ma226ConfirmMode, x.files, fileBytes, elapsed.Nanoseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs, proof)
+			}
+		}
+		// An ordinary truncated on-disk fixture still makes the catalog
+		// fail closed without emitting partial successful summaries.
+		bad := "00000000-0000-7000-8000-999999999999"
+		if e := os.WriteFile(s.snapshotPath(bad), []byte("partial"), 0600); e != nil {
+			t.Fatal(e)
+		}
+		var previous string
+		for ma226ConfirmMode = 0; ma226ConfirmMode < 3; ma226ConfirmMode++ {
+			got, e := s.listSnapshotSummaries176()
+			if len(got) != 0 || !errors.Is(e, errSnapshotCorrupt) || !strings.Contains(e.Error(), bad) {
+				t.Fatal(got, e)
+			}
+			if ma226ConfirmMode == 0 {
+				previous = e.Error()
+			} else if e.Error() != previous {
+				t.Fatalf("error mode %d differs: %s", ma226ConfirmMode, e)
+			}
+		}
+	}
+}
