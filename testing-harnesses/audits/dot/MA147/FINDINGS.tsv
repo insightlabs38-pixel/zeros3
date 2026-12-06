@@ -1,0 +1,4 @@
+id	status	evidence	next
+MA147-F01	PATCH_READY	Large DEFLATE block proof uses one block; native 25.62 MB to 0.22 MB allocation in a 96-record compressible pass.	Select shared-reader variant and rerun live DF tip.
+MA147-F02	NO_BENEFIT_DEFAULT	Full-body pre-reservation reduces steady allocations but can retain 256 KiB per proof worker.	Use one-block and preserve reserved-full comparator.
+MA147-F03	HYPOTHESIS	Native LZRC already parallelizes blocks; serial streaming may cost more than it saves.	Research a bounded ordered ring only if a real LZRC verification profile warrants it.

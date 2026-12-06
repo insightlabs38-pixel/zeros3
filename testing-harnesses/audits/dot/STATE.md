@@ -1,4 +1,5 @@
 # ZeroS3 Dot research state
 
-- MA147 ACTIVE; heartbeat 2026-12-06T12:09:20Z. Independent upper-width blocked-DEFLATE proof preserves exact output/diagnostics and eliminates most per-operation allocation when reusing one block.
-- Native guarded candidate archived, paired pack proofs and remote qualification in progress. MA146 source remains selected. Only audit/dot.
+- MA147 COMPLETE. Preferred source SHA-256 771d719ec59582c33b63ddcb1830da994f8c3a8160f4534075d5cc966cac5353 on closed DF44 f59a37a6a703ecfe893fb522540d822336de658b plus selected predecessors.
+- Selected shared-read upper-tail blocked-DEFLATE proof uses one decoded block, preserves block and full logical hashes, exact fallback and independent caller storage. Ordinary/race/vet/standalone and same-binary controls preserved.
+- Next LR89: fixed-recipe compression benchmark on public log families, with newer compression methods, charged metadata and a frozen held-out panel. Audit/dot only.

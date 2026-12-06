@@ -1,0 +1,92 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -1777,13 +1777,13 @@
+ 				return looseData, nil
+ 			}
+ 			var proof *packProofScratch
+-			if discard && h != nil && loc.logical <= packProofScratchLimit {
++			if discard && h != nil && (loc.logical <= packProofScratchLimit || loc.codec == packCodecBlocked) {
+ 				if h.proof == nil {
+ 					h.proof = &packProofScratch{}
+ 				}
+ 				proof = h.proof
+ 			}
+-			if proof != nil && proof.window != nil && h.f != nil && h.f == proof.window.file &&
++			if proof != nil && loc.logical <= packProofScratchLimit && proof.window != nil && h.f != nil && h.f == proof.window.file &&
+ 				(s.packTrace == nil || s.packTrace.OnRecord == nil) &&
+ 				st.provePackedWindow(sum, loc, proof) {
+ 				return nil, nil
+@@ -9231,6 +9231,19 @@
+ 		return buf[packRecordHeaderSize:], nil // only a private pack builder may consume these bytes
+ 	}
+ 	// Maintenance and verification read through handles and also prove a blocked record's table.
++	if proof != nil && loc.codec == packCodecBlocked && loc.logical > packProofScratchLimit {
++		err := proveBlockedPayload147(buf[packRecordHeaderSize:], loc.logical, sum, &proof.decoded, st.dictFor(loc.pack))
++		if err != nil && f.refetch(buf, int64(loc.off)-packRecordHeaderSize, func() bool {
++			err = proveBlockedPayload147(buf[packRecordHeaderSize:], loc.logical, sum, &proof.decoded, st.dictFor(loc.pack))
++			return err == nil
++		}) {
++			err = nil
++		}
++		if err != nil {
++			return nil, fmt.Errorf("pack: %w", err)
++		}
++		return nil, nil
++	}
+ 	var work []byte
+ 	if proof != nil && (isBlockedCodec(loc.codec) || loc.codec == packCodecDeflate || loc.codec == packCodecPreset) &&
+ 		loc.logical <= packProofScratchLimit && checkPackLengths(loc.codec, loc.stored, loc.logical) == nil {
+@@ -9513,6 +9526,44 @@
+ 	}}
+ }
+ 
++func proveBlockedPayload147(stored []byte, logical uint32, sum [32]byte, dst *[]byte, lookup packDictFunc) error {
++	codec := byte(packCodecBlocked)
++	if e := checkPackLengths(codec, uint32(len(stored)), logical); e != nil {
++		return fmt.Errorf("chunk %x: %w", sum, e)
++	}
++	b, e := parsePackBlocksCodec(codec, stored, len(stored), logical)
++	if e != nil {
++		return fmt.Errorf("chunk %x: %w", sum, e)
++	}
++	d, e := b.dictBytes(lookup)
++	if e != nil {
++		return fmt.Errorf("chunk %x: %w", sum, e)
++	}
++	h := sha256.New()
++	for i := range b.lens {
++		lo, hi := b.blockSpan(i, logical)
++		p := stored[b.offs[i] : b.offs[i]+int(b.lens[i]&^packBlockRaw)]
++		if b.lens[i]&packBlockRaw != 0 {
++			if sha256.Sum256(p) != b.sums[i] {
++				return fmt.Errorf("chunk %x: block %d is corrupt (%w)", sum, i, errChunkCorrupt)
++			}
++			h.Write(p)
++			continue
++		}
++		buf := packProofBuffer(dst, hi-lo, 0)
++		if e := b.decodeBlock(i, p, d, buf, true, nil); e != nil {
++			return fmt.Errorf("chunk %x: %w", sum, e)
++		}
++		h.Write(buf)
++	}
++	var observed [32]byte
++	h.Sum(observed[:0])
++	if observed != sum {
++		return fmt.Errorf("chunk %x is corrupt (%w)", sum, errChunkCorrupt)
++	}
++	return nil
++}
++
+ // decodeBlockedPayload decodes a whole restartable record of codec into dst
+ // (length logical), checking every block digest when checkBlocks is set; the
+ // caller checks the chunk digest.
+@@ -34972,7 +35023,7 @@
+ 			continue
+ 		}
+ 		var work *packProofScratch
+-		if h != nil && loc.logical <= packProofScratchLimit {
++		if h != nil && (loc.logical <= packProofScratchLimit || loc.codec == packCodecBlocked) {
+ 			if h.proof == nil {
+ 				h.proof = &packProofScratch{}
+ 			}

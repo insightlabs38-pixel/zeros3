@@ -1,0 +1,4 @@
+# MA147 qualification
+- Go 1.27.0 linux/amd64, exact selected patch recreated on MA146 and byte-compared. Ten ordinary and 12 focused race passes (six repeated twice); includes actual authenticated isolated remote packs (three offloaded packs, 24 blocked chunks), native duplicate fallback, ordinary concurrent verification/writes, native LZRC decode/rebalance controls, and repack crash convergence. All checked digests and dictionary/damaged-media diagnostics matched.
+- Same-binary 64 KiB proof control with 14 alternating pairs per GC setting: 1.008× normal GC, 0.940× disabled GC, median allocated-byte delta zero in both. The outside-window lanes are unchanged.
+- Go vet and standalone build passed. No full suite and no production S3 endpoint. Phase-1 and integrated measurements are scoped proof-path controls; do not pass their isolated speed directly to whole-store Verify.
