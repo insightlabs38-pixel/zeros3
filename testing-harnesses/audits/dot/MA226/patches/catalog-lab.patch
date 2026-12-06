@@ -1,0 +1,73 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -59080,7 +59080,7 @@
+ 		var data []byte
+ 		var rerr error
+ 		if visit != nil || project != nil {
+-			data, rerr = readSnapshotOwned113(path, maxSnapshotPayload+snapshotHeaderSize+4, &work)
++			data, rerr = ma226Read(path, maxSnapshotPayload+snapshotHeaderSize+4, &work, ma226Mode)
+ 		} else {
+ 			data, rerr = readBoundedFile(path, maxSnapshotPayload+snapshotHeaderSize+4)
+ 		}
+@@ -146812,3 +146812,61 @@
+ 	}
+ 	return c.get(id)
+ }
++
++const ma226HintMax = 32 << 20
++
++var ma226Mode int
++
++// Only regular-file sizes are hints. A stat error, shrink, extension, or
++// nonregular file still uses the actual bounded reads and their errors.
++func ma226Read(path string, limit int64, b *bytes.Buffer, mode int) ([]byte, error) {
++	if mode == 0 || mode == 3 {
++		return readSnapshotOwned113(path, limit, b)
++	}
++	f, e := os.Open(path)
++	if e != nil {
++		return nil, e
++	}
++	defer f.Close()
++	b.Reset()
++	left := limit + 1
++	prefix := int64(0)
++	switch mode {
++	case 2:
++		prefix = 4 << 10
++	case 4:
++		prefix = 32 << 10
++	case 5:
++		prefix = 64 << 10
++	}
++	if prefix != 0 && left > prefix {
++		var got int64
++		got, e = io.CopyN(b, f, prefix)
++		left -= got
++		if e != nil {
++			if e == io.EOF {
++				e = nil
++			}
++			return ma226Out(b), e
++		}
++	}
++	if fi, statErr := f.Stat(); statErr == nil && fi.Mode().IsRegular() {
++		// Do not trust the file's own frame length before validation.
++		if n := min(fi.Size(), limit+1, ma226HintMax); n >= 32<<10 {
++			b.Grow(max(0, int(n)-b.Len()) + bytes.MinRead)
++		}
++	}
++	_, e = io.CopyN(b, f, left)
++	if e == io.EOF {
++		e = nil
++	}
++	return ma226Out(b), e
++}
++
++func ma226Out(b *bytes.Buffer) []byte {
++	out := b.Bytes()
++	if b.Cap() > 1<<20 {
++		*b = bytes.Buffer{}
++	}
++	return out
++}

@@ -1,0 +1,165 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"runtime"
+	"runtime/debug"
+	"testing"
+	"time"
+)
+
+const ma226HintMax = 32 << 20
+const ma226Prefix = 4096
+
+// Only regular-file sizes are hints. A stat error, shrink, extension, or
+// nonregular file still uses the actual bounded reads and their errors.
+func ma226Read(path string, limit int64, b *bytes.Buffer, mode int) ([]byte, error) {
+	if mode == 0 || mode == 3 {
+		return readSnapshotOwned113(path, limit, b)
+	}
+	f, e := os.Open(path)
+	if e != nil {
+		return nil, e
+	}
+	defer f.Close()
+	b.Reset()
+	left := limit + 1
+	if mode == 2 && left > ma226Prefix {
+		var got int64
+		got, e = io.CopyN(b, f, ma226Prefix)
+		left -= got
+		if e != nil {
+			if e == io.EOF {
+				e = nil
+			}
+			return ma226Out(b), e
+		}
+	}
+	if fi, statErr := f.Stat(); statErr == nil && fi.Mode().IsRegular() {
+		// Do not trust the file's own frame length before validation.
+		if n := min(fi.Size(), limit+1, ma226HintMax); n >= 32<<10 {
+			b.Grow(max(0, int(n)-b.Len()) + bytes.MinRead)
+		}
+	}
+	_, e = io.CopyN(b, f, left)
+	if e == io.EOF {
+		e = nil
+	}
+	return ma226Out(b), e
+}
+
+func ma226Out(b *bytes.Buffer) []byte {
+	out := b.Bytes()
+	if b.Cap() > 1<<20 {
+		*b = bytes.Buffer{}
+	}
+	return out
+}
+
+func ma226Descriptor(t *testing.T, n int, prefix string) ([]byte, [32]byte) {
+	t.Helper()
+	d := snapshotDescriptorV1{
+		SnapshotFormatVersion: snapshotFormatVersion,
+		SnapshotID:            "00000000-0000-7000-8000-000000000123",
+		CreatedAt:             time.Unix(1200, 0).UTC(), SourceBucket: "catalog", SourcePrefix: prefix,
+		Entries: make([]snapshotEntryV1, 0, n),
+	}
+	for i := range n {
+		d.Entries = append(d.Entries, snapshotEntryV1{
+			Key:            fmt.Sprintf("%s/obj%08d/é<&>", prefix, i),
+			ManifestUUID:   "00000000-0000-7000-8000-000000000341",
+			ManifestSHA256: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+			ContentType:    "application/octet-stream", ETag: "v2", Size: int64(i*8 + 4096),
+		})
+	}
+	b, e := encodeSnapshotDescriptor(d)
+	if e != nil {
+		t.Fatal(e)
+	}
+	return b, sha256.Sum256(b)
+}
+
+func TestMA226ReadLimitAndReuse(t *testing.T) {
+	dir := t.TempDir()
+	var b [4]bytes.Buffer
+	for _, n := range []int{0, 1, 511, 512, 4095, 4096, 4097, 32768, 65536, 2 << 20, 16384, 8, 256} {
+		raw := make([]byte, n)
+		for i := range raw {
+			raw[i] = byte(i ^ (i >> 11))
+		}
+		path := filepath.Join(dir, "portable")
+		if e := os.WriteFile(path, raw, 0600); e != nil {
+			t.Fatal(e)
+		}
+		for _, limit := range []int64{0, 1, 4095, 4096, 32767, 65535, int64(n), int64(n + 9)} {
+			for mode := range 4 {
+				out, e := ma226Read(path, limit, &b[mode], mode)
+				if e != nil || !bytes.Equal(out, raw[:min(n, int(limit+1))]) || b[mode].Cap() > 1<<20 {
+					t.Fatalf("limit n=%d limit=%d mode=%d len=%d cap=%d error=%v", n, limit, mode, len(out), b[mode].Cap(), e)
+				}
+			}
+		}
+	}
+	for mode := range 4 {
+		for _, path := range []string{filepath.Join(dir, "absent"), dir} {
+			if _, e := ma226Read(path, 65535, &b[mode], mode); e == nil {
+				t.Fatalf("mode %d accepted %s", mode, path)
+			}
+		}
+	}
+}
+
+func TestMA226ReadPanel(t *testing.T) {
+	old := debug.SetGCPercent(-1)
+	defer debug.SetGCPercent(old)
+	dir := t.TempDir()
+	for _, n := range []int{0, 32, 128, 1024, 8192, 65536} {
+		raw, proof := ma226Descriptor(t, n, "assets")
+		path := filepath.Join(dir, "portable")
+		if e := os.WriteFile(path, raw, 0600); e != nil {
+			t.Fatal(e)
+		}
+		for _, whole := range []bool{false, true} {
+			m := 1
+			if n <= 128 {
+				m = 20
+			}
+			for rep := range 7 {
+				for arm := range 4 {
+					mode := (rep + arm) % 4
+					runtime.GC()
+					runtime.GC()
+					var b bytes.Buffer
+					var a, z runtime.MemStats
+					runtime.ReadMemStats(&a)
+					start := time.Now()
+					var got []byte
+					for i := 0; i < m; i++ {
+						var e error
+						got, e = ma226Read(path, maxSnapshotPayload+snapshotHeaderSize+4, &b, mode)
+						if e != nil {
+							t.Fatal(e)
+						}
+						if whole {
+							d, e := decodeSnapshotDescriptor(got)
+							if e != nil || len(d.Entries) != n {
+								t.Fatalf("%d mode=%d row count=%d error=%v", n, mode, len(d.Entries), e)
+							}
+						}
+					}
+					dt := time.Since(start)
+					runtime.ReadMemStats(&z)
+					if sha256.Sum256(got) != proof {
+						t.Fatalf("source differs for %d rows mode=%d", n, mode)
+					}
+					fmt.Printf("MA226 n=%d whole=%t rep=%d mode=%d calls=%d bytes=%d ns=%d heap=%d alloc=%d cap=%d\n", n, whole, rep, mode, m, len(got), dt.Nanoseconds(), z.TotalAlloc-a.TotalAlloc, z.Mallocs-a.Mallocs, b.Cap())
+				}
+			}
+		}
+	}
+}
