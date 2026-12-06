@@ -1,0 +1,5 @@
+# Primary native window screen
+
+135 trials across two authentic maintenance corpora; ordinary signed 4 KiB S3 Range GETs shared the two logical CPUs with the native pack stager. Exact pack ID per corpus and every reopened record were identical across all background policies. A common first-100ms intended-arrival cohort is more comparable than computing percentiles over different overlap lengths.
+
+Fixed 16 clearly lowered p99 in the SQLite steady and burst cohorts, and in the Go executable holdout. Instantaneous active-request pressure almost always left the 64-row window unchanged. Actual yield wait time was much less than stage wall time; changing the pace duty value alone would not explain the smaller-window effect. Verify on a fresh repeat and include fixed32, a recent-request signal and a single worker control before further integration. Target for a practical next unit: paired median foreground tail improvement on both high-load shapes without a large maintenance throughput or idle regression; don't optimize sparse p99 alone.
