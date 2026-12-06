@@ -1,0 +1,13 @@
+lane	fixture	n	median_ns	B/op	allocs/op	paired_time_ratio
+base	near-2	6	166971.5	1543.5	19.0	1.0
+base	small-2	6	16511.0	1429.5	19.0	1.0
+base	stream-2	6	5206288.5	82082.0	19.0	1.0
+header	near-2	6	195744.5	1536.5	19.0	1.1027
+header	small-2	6	17395.5	1419.0	19.0	1.0842
+header	stream-2	6	4373188.5	83752.5	19.5	0.905
+lazy	near-2	6	143295.5	832.0	9.0	0.8399
+lazy	small-2	6	8790.0	725.5	9.0	0.5093
+lazy	stream-2	6	5100269.5	92896.0	20.0	0.9922
+lazy-header	near-2	6	150800.5	680.0	9.0	0.8873
+lazy-header	small-2	6	9568.0	727.5	9.0	0.558
+lazy-header	stream-2	6	5598496.0	89581.0	20.5	1.1264

@@ -1,0 +1,37 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -33557,6 +33557,23 @@
+ 	b.addEncoded(sum, len(data), payload, codec)
+ }
+ 
++// writeRecordHeader avoids a temporary copy when the header fits in the
++// current unpublished output span. The split path preserves every boundary.
++func (w *packWriter) writeRecordHeader(e packEntry) {
++	b := w.cur
++	if len(b.b)-b.n >= packRecordHeaderSize {
++		putPackRecordHeader(b.b[b.n:b.n+packRecordHeaderSize], e)
++		b.n += packRecordHeaderSize
++		if b.n == len(b.b) {
++			w.submit()
++		}
++		return
++	}
++	var rec [packRecordHeaderSize]byte
++	putPackRecordHeader(rec[:], e)
++	w.Write(rec[:])
++}
++
+ // addEncoded appends a record whose payload is already encoded (data of
+ // logical bytes, stored as payload under codec).
+ func (b *packBuilder) addEncoded(sum [32]byte, logical int, payload []byte, codec byte) {
+@@ -33566,9 +33583,7 @@
+ 		return
+ 	}
+ 	e := packEntry{sha: sum, off: b.off + packRecordHeaderSize, stored: uint32(len(payload)), logical: uint32(logical), codec: codec}
+-	var rec [packRecordHeaderSize]byte
+-	putPackRecordHeader(rec[:], e)
+-	b.w.Write(rec[:])
++	b.w.writeRecordHeader(e)
+ 	b.w.Write(payload)
+ 	b.entries = append(b.entries, e)
+ 	b.off = e.off + uint64(e.stored)

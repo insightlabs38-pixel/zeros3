@@ -32,7 +32,8 @@ func (w *packWriter) startAsync(){
  b=s.index('\nfunc (w *packWriter) Write(',a)
  x=s[a:b]
  x=x.replace('\tb := w.cur','''\tb := w.cur
-\tif w.parallelWanted && !w.async && b.n==len(b.b) {w.startAsync()}''')
+\tif w.parallelWanted && !w.async && (b.n==len(b.b) ||
+        !ingestAblate.noEarlySync && w.written+int64(b.n)-w.syncMark>=packEarlySyncBytes) {w.startAsync()}''')
  x=x.replace('''\t\t\t\tw.setErr(err)
 \t\t\t}
 \t\t}
