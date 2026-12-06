@@ -1,0 +1,126 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -34028,9 +34028,10 @@
+ 
+ // stagedRecord is one record a worker has read, verified and encoded.
+ type stagedRecord struct {
+-	data, payload []byte
+-	codec         byte
+-	err           error
++	payload []byte
++	logical int
++	codec   byte
++	err     error
+ }
+ 
+ // stageRecordsParallel fills b with the records of batch in batch order, as the
+@@ -34048,8 +34049,8 @@
+ 		}
+ 		return hi
+ 	}
+-	prepare := func(lo, hi int) []stagedRecord {
+-		out := make([]stagedRecord, hi-lo)
++	prepare := func(lo int, out []stagedRecord) {
++		hi := lo + len(out)
+ 		parallelForState(hi-lo, workers, 1, func() *packCompressor {
+ 			if tmpl == nil {
+ 				return nil
+@@ -34067,66 +34068,76 @@
+ 			}
+ 		}, func(comp *packCompressor, k int) {
+ 			r := &out[k]
+-			r.data, r.err = read(batch[lo+k].sum)
++			data, err := read(batch[lo+k].sum)
++			r.logical, r.err = len(data), err
+ 			if r.err != nil {
+ 				return
+ 			}
+-			payload, codec := comp.encode(r.data)
++			payload, codec := comp.encode(data)
+ 			if codec != packCodecRaw {
+ 				payload = bytes.Clone(payload) // the encoder reuses its buffer
+ 			}
+ 			r.payload, r.codec = payload, codec
+ 		})
+-		return out
+ 	}
+ 	type window struct {
+ 		lo   int
+ 		recs []stagedRecord
+ 	}
+-	start := func(lo int) <-chan window {
+-		ch := make(chan window, 1)
+-		hi := windowEnd(lo)
+-		go func() { ch <- window{lo, prepare(lo, hi)} }()
+-		return ch
++	if len(batch) == 0 {
++		return nil
+ 	}
+-	var pending <-chan window
+-	if len(batch) > 0 {
+-		pending = start(0)
+-	}
+-	for pending != nil {
+-		w := <-pending
+-		pending = nil
++	// Each outstanding window owns one of two row arrays. The consumer
++	// clears its array before it can be reused; payloads never cross windows.
++	var windows [2][stageWindowRecords]stagedRecord
++	ch := make(chan window, 1)
++	start := func(lo, slot int) {
++		hi := windowEnd(lo)
++		out := windows[slot][:hi-lo]
++		go func() {
++			prepare(lo, out)
++			ch <- window{lo, out}
++		}()
++	}
++	pending, slot := true, 0
++	start(0, slot)
++	for pending {
++		w := <-ch
++		pending = false
+ 		if pause != nil {
+ 			var workBytes int64
+ 			for _, record := range w.recs {
+-				workBytes += int64(len(record.data))
++				workBytes += int64(record.logical)
+ 			}
+ 			if err := pause(workBytes); err != nil {
+ 				return err
+ 			}
+ 		}
+ 		if next := w.lo + len(w.recs); next < len(batch) {
+-			pending = start(next)
++			slot ^= 1
++			start(next, slot)
++			pending = true
+ 		}
+ 		for k, r := range w.recs {
+ 			c := batch[w.lo+k]
+ 			if r.err != nil {
+ 				if serr := skip(c, r.err); serr != nil {
+-					if pending != nil {
+-						<-pending // let the prepared window finish before the caller removes the staging file
++					if pending {
++						<-ch // let the prepared window finish before the caller removes the staging file
+ 					}
+ 					return serr
+ 				}
+ 				continue
+ 			}
+-			b.addEncoded(c.sum, len(r.data), r.payload, r.codec)
++			b.addEncoded(c.sum, r.logical, r.payload, r.codec)
+ 			if b.limitHit {
+-				if pending != nil {
+-					<-pending
++				if pending {
++					<-ch
+ 				}
+ 				return errMaintStageBudget
+ 			}
+ 		}
++		clear(w.recs)
+ 	}
+ 	return nil
+ }
