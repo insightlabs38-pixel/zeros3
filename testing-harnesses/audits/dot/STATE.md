@@ -1,2 +1,2 @@
 # Audit checkpoint
-MA202 active: physical disk-cache budget after sparse writes and invalidation. Experimental patch and ext4 verification harness saved; no selection yet.
+MA202 complete: sampled physical cache accounting selected; existing cache format retained. MA203 isolates one-GET fill overhead.

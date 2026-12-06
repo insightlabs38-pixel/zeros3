@@ -1,0 +1,195 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strconv"
+	"sync"
+	"testing"
+	"time"
+)
+
+func ma202Fixture(t *testing.T, limit int64) (string, *remoteDiskCache, *remoteStats) {
+	t.Helper()
+	root := os.Getenv("MA202_ROOT")
+	if root == "" {
+		t.Skip("set throwaway ext4 root")
+	}
+	dir, e := os.MkdirTemp(root, "receipt-")
+	if e != nil {
+		t.Fatal(e)
+	}
+	var st remoteStats
+	c := openRemoteDiskCache(dir, limit, &st)
+	t.Cleanup(func() { c.close(); os.RemoveAll(dir) })
+	return dir, c, &st
+}
+func ma202Physical(t *testing.T, dir string) int64 {
+	t.Helper()
+	files, e := os.ReadDir(dir)
+	if e != nil {
+		t.Fatal(e)
+	}
+	var bytes int64
+	for _, file := range files {
+		f, e := os.OpenFile(filepath.Join(dir, file.Name()), os.O_RDWR, 0)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if e = f.Sync(); e != nil {
+			f.Close()
+			t.Fatal(e)
+		}
+		f.Close()
+		bytes += allocatedBytes(filepath.Join(dir, file.Name()))
+	}
+	return bytes
+}
+
+func TestMA202Budget(t *testing.T) {
+	mode := os.Getenv("MA202_VARIANT")
+	n := int64(512)
+	for _, stride := range []int64{1, 2, 32} {
+		t.Run(fmt.Sprint(stride), func(t *testing.T) {
+			limit := n * (remotePageBytes + 8)
+			dir, c, s := ma202Fixture(t, limit)
+			key := "test.rpc"
+			b := bytes.Repeat([]byte{75}, int(remotePageBytes))
+			for i := int64(0); i < n; i++ {
+				c.put(key, i*stride, b)
+			}
+			pre, cp, w0 := ma202Physical(t, dir), c.bytes(), s.DiskWrites.Load()
+			if w0 < n/2 {
+				t.Fatal("path dropped nearly all useful cache writes", w0)
+			}
+			for i := int64(0); i < n; i++ {
+				c.drop(key, i*stride)
+			}
+			post, drop := ma202Physical(t, dir), c.bytes()
+			for i := n; i < 2*n; i++ {
+				c.put(key, i*stride, b)
+			}
+			after, cf, w1 := ma202Physical(t, dir), c.bytes(), s.DiskWrites.Load()
+			if _, ok := c.get(key, 0, len(b)); ok {
+				t.Fatal("invalidated slot was accepted")
+			}
+			if mode != "base" && (pre > limit || post > limit || after > limit || cp != pre || drop != post || cf != after) {
+				t.Fatal("bad budget", pre, cp, post, drop, after, cf, limit)
+			}
+			fmt.Printf("MA202B mode=%s stride=%d limit=%d first_writes=%d final_writes=%d first=%d charged_first=%d dropped=%d charged_drop=%d final=%d charged_final=%d\n", mode, stride, limit, w0, w1, pre, cp, post, drop, after, cf)
+		})
+	}
+}
+func TestMA202Concurrent(t *testing.T) {
+	limit := int64(400) * (remotePageBytes + 8)
+	dir, c, s := ma202Fixture(t, limit)
+	b := bytes.Repeat([]byte{129}, int(remotePageBytes))
+	var wg sync.WaitGroup
+	for w := range 12 {
+		{
+			wg.Go(func() {
+				key := fmt.Sprintf("obj-%d.rpc", w%5)
+				for i := range 120 {
+					id := int64((w*120 + i) * 3)
+					c.put(key, id, b)
+					if data, ok := c.get(key, id, len(b)); ok && !bytes.Equal(data, b) {
+						t.Error("bad cache bytes")
+					}
+					if (i+w)%13 == 0 {
+						c.drop(key, id)
+					}
+				}
+			})
+		}
+	}
+	wg.Wait()
+	actual, charged := ma202Physical(t, dir), c.bytes()
+	if s.DiskWrites.Load() <= 100 {
+		t.Fatal("no useful cache writes")
+	}
+	fmt.Printf("MA202R mode=%s limit=%d physical=%d charged=%d writes=%d evictions=%d\n", os.Getenv("MA202_VARIANT"), limit, actual, charged, s.DiskWrites.Load(), s.DiskEvictions.Load())
+	if os.Getenv("MA202_VARIANT") != "base" && (actual > limit || actual != charged) {
+		t.Fatal("concurrent quota", actual, charged, limit)
+	}
+}
+
+func TestMA202WritePhase(t *testing.T) {
+	n := int64(2048)
+	stride, _ := strconv.ParseInt(os.Getenv("MA202_STRIDE"), 10, 64)
+	if stride < 1 {
+		t.Skip("set stride")
+	}
+	for rep := 0; rep < 6; rep++ {
+		dir, c, s := ma202Fixture(t, 128<<20)
+		b := bytes.Repeat([]byte{100}, int(remotePageBytes))
+		key := "phase.rpc"
+		runtime.GC()
+		var m0, m1 runtime.MemStats
+		runtime.ReadMemStats(&m0)
+		now := time.Now()
+		for i := int64(0); i < n; i++ {
+			c.put(key, i*stride, b)
+		}
+		wall := time.Since(now)
+		runtime.ReadMemStats(&m1)
+		actual := ma202Physical(t, dir)
+		charged := c.bytes()
+		for i := int64(1); i <= n; i *= 2 {
+			p, ok := c.get(key, (i-1)*stride, len(b))
+			if !ok || !bytes.Equal(b, p) {
+				t.Fatal("positive lost")
+			}
+		}
+		if s.DiskWrites.Load() != n {
+			t.Fatal("fewer writes", s.DiskWrites.Load())
+		}
+		fmt.Printf("MA202W mode=%s stride=%d rep=%d rows=%d ns=%d bytes=%d mallocs=%d physical=%d charged=%d\n", os.Getenv("MA202_VARIANT"), stride, rep, n, wall.Nanoseconds(), m1.TotalAlloc-m0.TotalAlloc, m1.Mallocs-m0.Mallocs, actual, charged)
+		c.close()
+		os.RemoveAll(dir)
+	}
+}
+
+func TestMA202HandleLifecycle(t *testing.T) {
+	old := remoteDiskOpenFiles
+	remoteDiskOpenFiles = 3
+	defer func() { remoteDiskOpenFiles = old }()
+	limit := int64(160) * (remotePageBytes + 8)
+	dir, c, rad := ma202Fixture(t, limit)
+	var wg sync.WaitGroup
+	d := bytes.Repeat([]byte{195}, int(remotePageBytes))
+	for w := range 10 {
+		wg.Go(func() {
+			for i := range 64 {
+				key := fmt.Sprintf("churn-%d.rpc", (i+w)%19)
+				id := int64(i*w + 31*w)
+				c.put(key, id, d)
+				if (i+3*w)%17 == 0 {
+					c.forget(key)
+				}
+				if p, ok := c.get(key, id, len(d)); ok && !bytes.Equal(p, d) {
+					t.Error("non-exact payload during churn")
+				}
+			}
+		})
+	}
+	wg.Wait()
+	phys := ma202Physical(t, dir)
+	now := c.bytes()
+	if rad.DiskWrites.Load() < 100 {
+		t.Fatal("churn made too little cache progress")
+	}
+	if phys != now || phys > limit {
+		t.Fatal("wrong physical/accounted/cap", phys, now, limit)
+	}
+	c.close()
+	var st remoteStats
+	again := openRemoteDiskCache(dir, limit, &st)
+	defer again.close()
+	if phys != again.bytes() {
+		t.Fatal("reopen disagrees", phys, again.bytes())
+	}
+	fmt.Printf("MA202L physical=%d charged=%d limit=%d writes=%d evictions=%d\n", phys, now, limit, rad.DiskWrites.Load(), rad.DiskEvictions.Load())
+}

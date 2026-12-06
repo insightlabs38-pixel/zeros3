@@ -104,3 +104,5 @@ The audit branch root is historical. Work in a detached checkout of closed DF44 
 - **MA200** reserve remote speculative bytes only for pages newly owned under the cache lock, and skip unaffordable ranges without suppressing later affordable work. Apply MA200/patches/selected.patch after MA199. Cumulative SHA-256: 87cfc4b7e320b9fe9fda9292f9e96610e7c51c1040ab08e008920fd673d13eee.
 
 - **MA201** reuse an unsuccessful full-page disk cache read buffer within one fill; successful pages transfer their backing ownership and cannot alias later misses. Apply MA201/patches/selected.patch after MA200. Cumulative SHA-256: a589323b7298452b5dababbda0f4afb4a23e2209d04b1cd56eca797514267f60.
+
+- **MA202** reserve pending persistent-cache writes against current allocated blocks; sample physical receipts and keep invalidated blocks charged until freed. Apply MA202/patches/selected.patch after MA201. Cumulative SHA-256: 3fd6d15c4013885cd3d73dcf3aa50c0c0e6494e9979e7be989ba9e9ea0b0a84f.
