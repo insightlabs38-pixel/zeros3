@@ -1,0 +1,25 @@
+--- a/zeros3_df35_test.go
++++ b/zeros3_df35_test.go
+@@ -11,6 +11,7 @@
+ 	"path/filepath"
+ 	"slices"
+ 	"strings"
++	"sync/atomic"
+ 	"testing"
+ )
+ 
+@@ -194,11 +195,11 @@
+ 			small++
+ 		}
+ 	}
+-	calls := 0
++	var calls atomic.Int64
+ 	failing := func(sum [32]byte) ([]byte, error) {
+-		calls++
++		ordinal := calls.Add(1)
+ 		d, err := read(sum)
+-		if calls > small && len(d) <= packPresetMaxRecord { // every sampling read succeeds
++		if ordinal > int64(small) && len(d) <= packPresetMaxRecord { // every sampling read succeeds
+ 			return nil, errors.New("injected unreadable member")
+ 		}
+ 		return d, err

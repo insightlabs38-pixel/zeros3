@@ -1,0 +1,108 @@
+=== RUN   TestDF35SmallContextFallsBackWithoutMembers
+==================
+WARNING: DATA RACE
+Read at 0x00c00018a558 by goroutine 16:
+  zeros3.TestDF35SmallContextFallsBackWithoutMembers.func1()
+      zeros3_df35_test.go:199 +0x44
+  zeros3.(*Store).stageRecordsParallel.func2.3()
+      zeros3.go:34083 +0x11b
+  zeros3.parallelForState[go.shape.*uint8].func1()
+      zeros3.go:31903 +0x1cb
+
+Previous write at 0x00c00018a558 by goroutine 17:
+  zeros3.TestDF35SmallContextFallsBackWithoutMembers.func1()
+      zeros3_df35_test.go:199 +0x56
+  zeros3.(*Store).stageRecordsParallel.func2.3()
+      zeros3.go:34083 +0x11b
+  zeros3.parallelForState[go.shape.*uint8].func1()
+      zeros3.go:31903 +0x1cb
+
+Goroutine 16 (running) created at:
+  zeros3.parallelForState[go.shape.*uint8]()
+      zeros3.go:31893 +0x125
+  zeros3.(*Store).stageRecordsParallel.func2()
+      zeros3.go:34066 +0x22d
+  zeros3.(*Store).stageRecordsParallel.func3.1()
+      zeros3.go:34103 +0x4f
+
+Goroutine 17 (finished) created at:
+  zeros3.parallelForState[go.shape.*uint8]()
+      zeros3.go:31893 +0x125
+  zeros3.(*Store).stageRecordsParallel.func2()
+      zeros3.go:34066 +0x22d
+  zeros3.(*Store).stageRecordsParallel.func3.1()
+      zeros3.go:34103 +0x4f
+==================
+==================
+WARNING: DATA RACE
+Write at 0x00c00018a558 by goroutine 16:
+  zeros3.TestDF35SmallContextFallsBackWithoutMembers.func1()
+      zeros3_df35_test.go:199 +0x56
+  zeros3.(*Store).stageRecordsParallel.func2.3()
+      zeros3.go:34083 +0x11b
+  zeros3.parallelForState[go.shape.*uint8].func1()
+      zeros3.go:31903 +0x1cb
+
+Previous write at 0x00c00018a558 by goroutine 17:
+  zeros3.TestDF35SmallContextFallsBackWithoutMembers.func1()
+      zeros3_df35_test.go:199 +0x56
+  zeros3.(*Store).stageRecordsParallel.func2.3()
+      zeros3.go:34083 +0x11b
+  zeros3.parallelForState[go.shape.*uint8].func1()
+      zeros3.go:31903 +0x1cb
+
+Goroutine 16 (running) created at:
+  zeros3.parallelForState[go.shape.*uint8]()
+      zeros3.go:31893 +0x125
+  zeros3.(*Store).stageRecordsParallel.func2()
+      zeros3.go:34066 +0x22d
+  zeros3.(*Store).stageRecordsParallel.func3.1()
+      zeros3.go:34103 +0x4f
+
+Goroutine 17 (finished) created at:
+  zeros3.parallelForState[go.shape.*uint8]()
+      zeros3.go:31893 +0x125
+  zeros3.(*Store).stageRecordsParallel.func2()
+      zeros3.go:34066 +0x22d
+  zeros3.(*Store).stageRecordsParallel.func3.1()
+      zeros3.go:34103 +0x4f
+==================
+==================
+WARNING: DATA RACE
+Read at 0x00c00018a558 by goroutine 23:
+  zeros3.TestDF35SmallContextFallsBackWithoutMembers.func1()
+      zeros3_df35_test.go:201 +0xb0
+  zeros3.(*Store).stageRecordsParallel.func2.3()
+      zeros3.go:34083 +0x11b
+  zeros3.parallelForState[go.shape.*uint8].func1()
+      zeros3.go:31903 +0x1cb
+
+Previous write at 0x00c00018a558 by goroutine 22:
+  zeros3.TestDF35SmallContextFallsBackWithoutMembers.func1()
+      zeros3_df35_test.go:199 +0x56
+  zeros3.(*Store).stageRecordsParallel.func2.3()
+      zeros3.go:34083 +0x11b
+  zeros3.parallelForState[go.shape.*uint8].func1()
+      zeros3.go:31903 +0x1cb
+
+Goroutine 23 (running) created at:
+  zeros3.parallelForState[go.shape.*uint8]()
+      zeros3.go:31893 +0x125
+  zeros3.(*Store).stageRecordsParallel.func2()
+      zeros3.go:34066 +0x22d
+  zeros3.(*Store).stageRecordsParallel.func3.1()
+      zeros3.go:34103 +0x4f
+
+Goroutine 22 (running) created at:
+  zeros3.parallelForState[go.shape.*uint8]()
+      zeros3.go:31893 +0x125
+  zeros3.(*Store).stageRecordsParallel.func2()
+      zeros3.go:34066 +0x22d
+  zeros3.(*Store).stageRecordsParallel.func3.1()
+      zeros3.go:34103 +0x4f
+==================
+    testing.go:1865: race detected during execution of test
+--- FAIL: TestDF35SmallContextFallsBackWithoutMembers (0.35s)
+=== RUN   TestDF35SmallContextFallsBackWithoutMembers
+--- PASS: TestDF35SmallContextFallsBackWithoutMembers (0.30s)
+FAIL
