@@ -1,0 +1,117 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func TestLR133EngineBudget(t *testing.T) {
+	root := os.Getenv("LR133_ROOT")
+	if root == "" {
+		t.Skip("set ext4 scratch")
+	}
+	for _, d := range []int64{1, 2, 16, 32} {
+		dir, err := os.MkdirTemp(root, "native-bound-")
+		if err != nil {
+			t.Fatal(err)
+		}
+		var st remoteStats
+		key := "budget.rpc"
+		budget := int64(2048) * (remotePageBytes + 8)
+		cache := openRemoteDiskCache(dir, budget, &st)
+		data := make([]byte, remotePageBytes)
+		for k := range data {
+			data[k] = byte(k*71 ^ k/15)
+		}
+		// The last attempt should be refused by the configured logical limit.
+		for i := int64(0); i <= 2048; i++ {
+			cache.put(key, i*d, data)
+		}
+		logical := cache.bytes()
+		path := filepath.Join(dir, key)
+		fd, err := os.OpenFile(path, os.O_RDWR, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := fd.Sync(); err != nil {
+			t.Fatal(err)
+		}
+		fd.Close()
+		phys := allocatedBytes(path)
+		writes := st.DiskWrites.Load()
+		if writes != 2048 || logical != budget {
+			t.Fatal("limit or fixture changed", writes, logical, budget)
+		}
+		cache.close()
+		cache = openRemoteDiskCache(dir, budget, &st)
+		restarted := cache.bytes()
+		for i := int64(1); i <= 2048; i *= 2 {
+			x, ok := cache.get(key, (i-1)*d, len(data))
+			if !ok || !bytes.Equal(x, data) {
+				t.Fatal("incorrect restarted page", i)
+			}
+		}
+		if _, ok := cache.get(key, 2048*d, len(data)); ok {
+			t.Fatal("logical-limit page unexpectedly written")
+		}
+		cache.close()
+		if err := os.RemoveAll(dir); err != nil {
+			t.Fatal(err)
+		}
+		fmt.Printf("LR133N stride=%d page=%d inserted=%d limit=%d counted=%d physical=%d restart=%d\n", d, remotePageBytes, writes, budget, logical, phys, restarted)
+	}
+}
+
+func TestLR133EngineInvalidationFootprint(t *testing.T) {
+	root := os.Getenv("LR133_ROOT")
+	if root == "" {
+		t.Skip("set ext4 scratch")
+	}
+	dir, err := os.MkdirTemp(root, "native-drop-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer os.RemoveAll(dir)
+	var st remoteStats
+	key := "drop.rpc"
+	path := filepath.Join(dir, key)
+	n := int64(512)
+	budget := n * (remotePageBytes + 8)
+	c := openRemoteDiskCache(dir, budget, &st)
+	defer c.close()
+	syncSize := func() int64 {
+		f, e := os.OpenFile(path, os.O_RDWR, 0)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if e = f.Sync(); e != nil {
+			t.Fatal(e)
+		}
+		f.Close()
+		return allocatedBytes(path)
+	}
+	data := bytes.Repeat([]byte{71}, int(remotePageBytes))
+	for i := int64(0); i < n; i++ {
+		c.put(key, 3*i, data)
+	}
+	before, used := syncSize(), c.bytes()
+	for i := int64(0); i < n; i++ {
+		c.drop(key, 3*i)
+	}
+	after, post := syncSize(), c.bytes()
+	if _, ok := c.get(key, 3*(n-1), len(data)); ok {
+		t.Fatal("invalidated page survived")
+	}
+	for i := n; i < 2*n; i++ {
+		c.put(key, 3*i, data)
+	}
+	phys, again := syncSize(), c.bytes()
+	got, ok := c.get(key, 3*(2*n-1), len(data))
+	if !ok || !bytes.Equal(got, data) {
+		t.Fatal("replacement failed")
+	}
+	fmt.Printf("LR133DROP page=%d count=%d limit=%d before=%d charged_before=%d after=%d charged_after=%d refill=%d charged_refill=%d\n", remotePageBytes, n, budget, before, used, after, post, phys, again)
+}

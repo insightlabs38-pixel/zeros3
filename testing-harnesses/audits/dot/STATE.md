@@ -1,2 +1,2 @@
 # Audit checkpoint
-MA201 complete: copy-free fill-local reuse for persistent cache misses selected. LR133 examines physical ext4 footprint and sparse slot alignment.
+LR133 active: physical cache-slot allocation and alternative checksum placement. Existing native accounting receipts and reproduction harness saved.
