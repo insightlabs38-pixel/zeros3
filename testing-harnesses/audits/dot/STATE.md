@@ -1,2 +1,2 @@
 # Audit checkpoint
-MA189 complete: bounded resident locator sort patch selected. Exact duplicate compaction preserved as a separate preview. LR126 audits what expiry cohort isolation costs in pack count and whether native pack tails can be merged without giving back the rewrite savings.
+LR126 active: test adjacent expiry-class tail merges against LR7 isolation and arrival using shared exact CDC history, four authentic release pairs and causal pin notices. MA189 remains the selected engine chain.
