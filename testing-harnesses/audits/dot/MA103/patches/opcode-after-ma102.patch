@@ -1,0 +1,35 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -133353,9 +133353,9 @@
+ 	}
+ 	u16 := func(i int) uint32 { return repDXle16(code[2*i:]) }
+ 	for i := 0; i < n; {
+-		w := u16(i)
+-		op := int(w & 0xff)
+-		if op == 0 && w != 0 { // pseudo payload
++		op := int(code[2*i])
++		if op == 0 && code[2*i+1] != 0 { // pseudo payload
++			w := u16(i)
+ 			var units uint64
+ 			switch w {
+ 			case repDXpayloadPacked:
+@@ -133393,11 +133393,14 @@
+ 		if i+int(oi.width) > n {
+ 			return repDXbad("instruction overruns")
+ 		}
+-		for k := 0; k < 2; k++ {
+-			if oi.space[k] != repDXSpNone {
+-				if err := fn(i+int(oi.pos[k]), oi.space[k], oi.wide && k == 0); err != nil {
+-					return err
+-				}
++		if oi.space[0] != repDXSpNone {
++			if err := fn(i+int(oi.pos[0]), oi.space[0], oi.wide); err != nil {
++				return err
++			}
++		}
++		if oi.space[1] != repDXSpNone {
++			if err := fn(i+int(oi.pos[1]), oi.space[1], false); err != nil {
++				return err
+ 			}
+ 		}
+ 		i += int(oi.width)

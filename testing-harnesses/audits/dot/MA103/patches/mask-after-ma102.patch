@@ -1,0 +1,14 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -132567,7 +132567,10 @@
+ 		v.spans = append(v.spans, repIXviewSpan{pos, v.size, size - pos})
+ 		v.size += size - pos
+ 	}
+-	sort.SliceStable(v.patches, func(i, j int) bool { return v.patches[i].Off < v.patches[j].Off })
++	compare := func(a, b repIXPatch) int { return cmp.Compare(a.Off, b.Off) }
++	if !slices.IsSortedFunc(v.patches, compare) {
++		slices.SortStableFunc(v.patches, compare)
++	}
+ 	end := int64(0)
+ 	for _, p := range v.patches {
+ 		if p.Len == 0 || p.Len > 5 || p.Off < end || p.Off > size || int64(p.Len) > size-p.Off {
