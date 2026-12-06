@@ -1,0 +1,108 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -62776,6 +62776,29 @@
+ 	return n, err
+ }
+ 
++var ma219LazyDiag, ma219LazyScratch bool
++var ma219ReadBuffer = 1 << 20
++
++func ma219ChunkRead(r io.Reader, p []byte, sum [32]byte) error {
++	if !ma219LazyDiag {
++		return bundleReadFull(r, p, fmt.Sprintf("chunk %x payload", sum))
++	}
++	if _, e := io.ReadFull(r, p); e != nil {
++		if e == io.EOF || e == io.ErrUnexpectedEOF {
++			return bundleErr("truncated chunk %x payload", sum)
++		}
++		return e
++	}
++	return nil
++}
++
++func ma219EnsureScratch(b []byte, n int) []byte {
++	if cap(b) >= n {
++		return b[:n]
++	}
++	return make([]byte, n, min(cdcMaxChunkSize, max(n, max(4096, cap(b)*2))))
++}
++
+ func bundleReadFull(r io.Reader, p []byte, what string) error {
+ 	if _, err := io.ReadFull(r, p); err != nil {
+ 		if err == io.EOF || err == io.ErrUnexpectedEOF {
+@@ -62899,7 +62922,7 @@
+ // exactly the unique chunks those manifests require (in digest order), every
+ // hash, the footer statistics and whole-bundle SHA-256, and exact EOF.
+ func readBundle(r io.Reader, sink bundleSink) (BundleStats, error) {
+-	hr := &bundleHashReader{r: bufio.NewReaderSize(r, 1<<20), h: sha256.New()}
++	hr := &bundleHashReader{r: bufio.NewReaderSize(r, ma219ReadBuffer), h: sha256.New()}
+ 	hdrBytes := make([]byte, bundleHeaderSize)
+ 	if err := bundleReadFull(hr, hdrBytes, "header"); err != nil {
+ 		return BundleStats{}, err
+@@ -62951,8 +62974,11 @@
+ 	st.UniqueChunks, st.UniqueLogicalBytes = int64(len(plan)), uniqueBytes
+ 
+ 	crec := make([]byte, bundleChunkHdr)
+-	payload := make([]byte, cdcMaxChunkSize)
+-	decoded := make([]byte, cdcMaxChunkSize)
++	var payload, decoded []byte
++	if !ma219LazyScratch {
++		payload = make([]byte, cdcMaxChunkSize)
++		decoded = make([]byte, cdcMaxChunkSize)
++	}
+ 	for i, want := range plan {
+ 		if err := bundleReadFull(hr, crec, "chunk record"); err != nil {
+ 			return BundleStats{}, err
+@@ -62976,7 +63002,13 @@
+ 		if err := checkPackLengths(codec, stored, logical); err != nil {
+ 			return BundleStats{}, bundleErr("chunk %x: %v", sum, err)
+ 		}
+-		if err := bundleReadFull(hr, payload[:stored], fmt.Sprintf("chunk %x payload", sum)); err != nil {
++		if ma219LazyScratch {
++			payload = ma219EnsureScratch(payload, int(stored))
++			if codec != bundleCodecRaw {
++				decoded = ma219EnsureScratch(decoded, int(logical))
++			}
++		}
++		if err := ma219ChunkRead(hr, payload[:stored], sum); err != nil {
+ 			return BundleStats{}, err
+ 		}
+ 		data, err := decodePackPayload(codec, payload[:stored], logical, sum, decoded)
+@@ -64064,7 +64096,7 @@
+ }
+ 
+ func readDeltaBundleWithBase(r io.Reader, resolve func(deltaHeader) (bundleSnapshotPlan, error), sink deltaSink) (BundleStats, error) {
+-	hr := &bundleHashReader{r: bufio.NewReaderSize(r, 1<<20), h: sha256.New()}
++	hr := &bundleHashReader{r: bufio.NewReaderSize(r, ma219ReadBuffer), h: sha256.New()}
+ 	hdrBytes := make([]byte, deltaHeaderSize)
+ 	if err := bundleReadFull(hr, hdrBytes, "delta header"); err != nil {
+ 		return BundleStats{}, err
+@@ -64157,8 +64189,11 @@
+ 	st.UniqueChunks, st.UniqueLogicalBytes = int64(len(plan)), uniqueBytes
+ 
+ 	crec := make([]byte, bundleChunkHdr)
+-	payload := make([]byte, cdcMaxChunkSize)
+-	decoded := make([]byte, cdcMaxChunkSize)
++	var payload, decoded []byte
++	if !ma219LazyScratch {
++		payload = make([]byte, cdcMaxChunkSize)
++		decoded = make([]byte, cdcMaxChunkSize)
++	}
+ 	base := bp.plan
+ 	reuse := func(sum [32]byte, logical uint32) error {
+ 		st.BaseReusedChunks++
+@@ -64217,7 +64252,13 @@
+ 		if inBase {
+ 			return BundleStats{}, bundleErr("chunk %x is held by the base snapshot but carried as payload", sum)
+ 		}
+-		if err := bundleReadFull(hr, payload[:stored], fmt.Sprintf("chunk %x payload", sum)); err != nil {
++		if ma219LazyScratch {
++			payload = ma219EnsureScratch(payload, int(stored))
++			if codec != bundleCodecRaw {
++				decoded = ma219EnsureScratch(decoded, int(logical))
++			}
++		}
++		if err := ma219ChunkRead(hr, payload[:stored], sum); err != nil {
+ 			return BundleStats{}, err
+ 		}
+ 		data, err := decodePackPayload(codec, payload[:stored], logical, sum, decoded)
