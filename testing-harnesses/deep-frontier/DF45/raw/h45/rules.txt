@@ -1,0 +1,9 @@
+R1	PASS	lanes 15; epochs with >1 plan digest: []; verify ok: True
+R2	PASS	prod 2.02 / exe 5.32 = 0.380
+R3	PASS	prod 2.09 / exe 2.25 = 0.930
+R4	PASS	prod-r1: e9 P 0/27 e7 miss 0 e12 miss 0; prod-r2: e9 P 0/27 e7 miss 0 e12 miss 0; prod-r3: e9 P 0/27 e7 miss 0 e12 miss 0
+R5	PASS	prod 16.93 / exe 20.02 = 0.846; off 27.34
+R6	PASS	prod 1.97 / exe 2.13 = 0.926
+R7	PASS	val1 19.73 / ref1 28.87 = 0.683; peak 1048576 <= 1048576
+R8	PASS	prod 1429504 / exe 1413120 = 1.012
+ALL PASS

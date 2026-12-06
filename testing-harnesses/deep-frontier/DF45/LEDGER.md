@@ -39,3 +39,6 @@
 - Frozen (FROZEN.md) before the holdout fetch; R3/R6 margins widened from the draft after dev3 showed +-15%
   single-epoch noise (no holdout data existed).
 - Frozen candidate: zeros3.go d5c43ca076e2897e (this commit)
+- h45 holdout (19:43-19:53Z, `raw/h45`, binaries from the frozen candidate d5c43ca0, `variants.sha`): 15 lanes,
+  M = 1 MiB. ALL PASS: R1 exact (15 lanes, every epoch, verify -deep clean); R2 0.380; R3 0.930; R4 (P 0/27 at
+  the producer change, 0 misses at 7 and 12, every rep); R5 0.846 (off 1.62x prod); R6 0.926; R7 0.683; R8 1.012.
