@@ -1,2 +1,2 @@
 # Audit checkpoint
-LR118 active: real-release page codec and proof tradeoffs; MA180 complete.
+LR118 complete: independent page codec wins versus bigger groups and dictionary fees; next MA181 artifact qualification.
