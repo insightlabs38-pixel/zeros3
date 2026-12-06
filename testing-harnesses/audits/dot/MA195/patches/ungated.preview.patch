@@ -1,0 +1,12 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -4777,6 +4777,9 @@
+ 	m &= b[1] >> ((k * locFilterSalt[1]) >> 27)
+ 	m &= b[2] >> ((k * locFilterSalt[2]) >> 27)
+ 	m &= b[3] >> ((k * locFilterSalt[3]) >> 27)
++	if m&1 == 0 {
++		return false
++	}
+ 	m &= b[4] >> ((k * locFilterSalt[4]) >> 27)
+ 	m &= b[5] >> ((k * locFilterSalt[5]) >> 27)
+ 	m &= b[6] >> ((k * locFilterSalt[6]) >> 27)

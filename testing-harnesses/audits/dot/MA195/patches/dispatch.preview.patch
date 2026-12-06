@@ -1,0 +1,50 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -4597,7 +4597,7 @@
+ 	if ix.disk != nil {
+ 		return ix.findTag(sum)
+ 	}
+-	if ix.filter != nil && !ix.filter.has(sum) {
++	if ix.filter != nil && !ix.filter.hasScoped(sum) {
+ 		return nil
+ 	}
+ 	b := binary.BigEndian.Uint32(sum[:4]) >> ix.shift
+@@ -4784,6 +4784,29 @@
+ 	return m&1 != 0
+ }
+ 
++func (f *locFilter) hasEarly(sum *[32]byte) bool {
++	b, k := f.slot(sum)
++	m := b[0] >> ((k * locFilterSalt[0]) >> 27)
++	m &= b[1] >> ((k * locFilterSalt[1]) >> 27)
++	m &= b[2] >> ((k * locFilterSalt[2]) >> 27)
++	m &= b[3] >> ((k * locFilterSalt[3]) >> 27)
++	if m&1 == 0 {
++		return false
++	}
++	m &= b[4] >> ((k * locFilterSalt[4]) >> 27)
++	m &= b[5] >> ((k * locFilterSalt[5]) >> 27)
++	m &= b[6] >> ((k * locFilterSalt[6]) >> 27)
++	m &= b[7] >> ((k * locFilterSalt[7]) >> 27)
++	return m&1 != 0
++}
++
++func (f *locFilter) hasScoped(sum *[32]byte) bool {
++	if len(f.blocks) <= 8192 {
++		return f.hasEarly(sum)
++	}
++	return f.has(sum)
++}
++
+ func (f *locFilter) bytes() int {
+ 	if f == nil {
+ 		return 0
+@@ -5118,7 +5141,7 @@
+ 	n := len(sums)
+ 	for k := 0; k < n; k++ {
+ 		out[k] = nil
+-		if ix.filter != nil && !ix.filter.has(sums[k]) {
++		if ix.filter != nil && !ix.filter.hasScoped(sums[k]) {
+ 			lo[k], hi[k] = 0, 0
+ 			continue
+ 		}

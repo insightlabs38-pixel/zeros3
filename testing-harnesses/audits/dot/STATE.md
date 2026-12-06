@@ -1,2 +1,2 @@
 # Audit checkpoint
-MA195 active: test exact early Bloom rejection in real locator APIs. Small-level preliminary gains do not yet justify a patch; large controls and race qualification are running.
+MA195 complete: native performance evidence did not justify early Bloom rejection as a default. All variants remain previews; MA194 is still the selected source. LR130 evaluates equal-budget per-level filter sizing.

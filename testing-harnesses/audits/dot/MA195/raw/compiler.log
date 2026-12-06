@@ -1,0 +1,27 @@
+./zeros3.go:4759:6: can inline (*locFilter).slot with cost 30 as: method(*locFilter) func(*[32]byte) (*[8]uint32, uint32) { h := binary.littleEndian.Uint32(binary.LittleEndian, sum[8:12]); return &f.blocks[uint64(h) * uint64(len(f.blocks)) >> uint(32)], binary.littleEndian.Uint32(binary.LittleEndian, sum[12:16]) }
+./zeros3.go:4774:6: cannot inline (*locFilter).has: function too complex: cost 160 exceeds budget 80
+./zeros3.go:4765:16: inlining call to (*locFilter).slot
+./zeros3.go:4736:9: inlining call to (*locFilter).slot
+./zeros3.go:4752:10: inlining call to (*locFilter).slot
+./zeros3.go:4775:16: inlining call to (*locFilter).slot
+./zeros3.go:4759:6: can inline (*locFilter).slot with cost 30 as: method(*locFilter) func(*[32]byte) (*[8]uint32, uint32) { h := binary.littleEndian.Uint32(binary.LittleEndian, sum[8:12]); return &f.blocks[uint64(h) * uint64(len(f.blocks)) >> uint(32)], binary.littleEndian.Uint32(binary.LittleEndian, sum[12:16]) }
+./zeros3.go:4774:6: cannot inline (*locFilter).has: function too complex: cost 174 exceeds budget 80
+./zeros3.go:4765:16: inlining call to (*locFilter).slot
+./zeros3.go:4736:9: inlining call to (*locFilter).slot
+./zeros3.go:4752:10: inlining call to (*locFilter).slot
+./zeros3.go:4775:16: inlining call to (*locFilter).slot
+./zeros3.go:4759:6: can inline (*locFilter).slot with cost 30 as: method(*locFilter) func(*[32]byte) (*[8]uint32, uint32) { h := binary.littleEndian.Uint32(binary.LittleEndian, sum[8:12]); return &f.blocks[uint64(h) * uint64(len(f.blocks)) >> uint(32)], binary.littleEndian.Uint32(binary.LittleEndian, sum[12:16]) }
+./zeros3.go:4774:6: cannot inline (*locFilter).has: function too complex: cost 168 exceeds budget 80
+./zeros3.go:4765:16: inlining call to (*locFilter).slot
+./zeros3.go:4736:9: inlining call to (*locFilter).slot
+./zeros3.go:4752:10: inlining call to (*locFilter).slot
+./zeros3.go:4775:16: inlining call to (*locFilter).slot
+./zeros3.go:4759:6: can inline (*locFilter).slot with cost 30 as: method(*locFilter) func(*[32]byte) (*[8]uint32, uint32) { h := binary.littleEndian.Uint32(binary.LittleEndian, sum[8:12]); return &f.blocks[uint64(h) * uint64(len(f.blocks)) >> uint(32)], binary.littleEndian.Uint32(binary.LittleEndian, sum[12:16]) }
+./zeros3.go:4787:6: cannot inline (*locFilter).hasEarly: function too complex: cost 168 exceeds budget 80
+./zeros3.go:4774:6: cannot inline (*locFilter).has: function too complex: cost 160 exceeds budget 80
+./zeros3.go:4803:6: cannot inline (*locFilter).hasScoped: function too complex: cost 128 exceeds budget 80
+./zeros3.go:4765:16: inlining call to (*locFilter).slot
+./zeros3.go:4736:9: inlining call to (*locFilter).slot
+./zeros3.go:4752:10: inlining call to (*locFilter).slot
+./zeros3.go:4788:16: inlining call to (*locFilter).slot
+./zeros3.go:4775:16: inlining call to (*locFilter).slot
