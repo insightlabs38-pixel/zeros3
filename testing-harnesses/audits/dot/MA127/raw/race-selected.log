@@ -1,0 +1,50 @@
+=== RUN   TestMA127Bytes
+=== RUN   TestMA127Bytes/small
+PACK127	small	25033	15737	747f9f0d9dd7954ad24d7bdb48e9d87a292d94fe479f8bc297a5f2a59d6619f4	[11 85 0 0 0 0 0 0]	false
+=== RUN   TestMA127Bytes/preset
+PACK127	preset	23122	13826	d1480ef1fb6ced4f52fa72a07679fb2d80286144ee6df066176c2804d186d7e9	[11 3 0 0 82 0 0 0]	false
+=== RUN   TestMA127Bytes/fallback
+PACK127	fallback	171467	162171	48fea71202af526738aaa86a5b3f845a91a0b476033f8290532a93b3e3b4f942	[12 84 0 0 0 0 0 0]	true
+=== RUN   TestMA127Bytes/blocked
+PACK127	blocked	363550	354254	6d2b71294726593ccde6f1f6397d68047855375a1b354f0d41f74c6ec1cf76b8	[14 54 28 0 0 0 0 0]	true
+=== RUN   TestMA127Bytes/native
+PACK127	native	360275	350979	69c4c2583d2e7438c51c20b82d365412f342a2a579d99edabddfb68d5288e173	[14 82 0 0 0 0 0 0]	true
+=== RUN   TestMA127Bytes/toggle
+PACK127	toggle	25411	16115	2035f7ffa94c96759befab6cb4930274e889bd22621f3244163f1051ef48efac	[24 72 0 0 0 0 0 0]	true
+--- PASS: TestMA127Bytes (1.62s)
+    --- PASS: TestMA127Bytes/small (0.02s)
+    --- PASS: TestMA127Bytes/preset (0.03s)
+    --- PASS: TestMA127Bytes/fallback (0.12s)
+    --- PASS: TestMA127Bytes/blocked (0.34s)
+    --- PASS: TestMA127Bytes/native (1.08s)
+    --- PASS: TestMA127Bytes/toggle (0.03s)
+=== RUN   TestMA127Live
+LIVE127	small	48	0	-321744
+--- PASS: TestMA127Live (0.06s)
+=== RUN   TestMA127SharedContext
+--- PASS: TestMA127SharedContext (0.01s)
+=== RUN   TestMA127Physical
+=== RUN   TestMA127Physical/small
+PACK127	small	25033	15737	747f9f0d9dd7954ad24d7bdb48e9d87a292d94fe479f8bc297a5f2a59d6619f4	[11 85 0 0 0 0 0 0]	false
+=== RUN   TestMA127Physical/preset
+PACK127	preset	54038	13826	37ca9213de958c6bf2e2b91011be39e096b131f0d0f29592945d469df87def27	[11 3 0 0 82 0 0 0]	false
+=== RUN   TestMA127Physical/fallback
+PACK127	fallback	171467	162171	48fea71202af526738aaa86a5b3f845a91a0b476033f8290532a93b3e3b4f942	[12 84 0 0 0 0 0 0]	true
+=== RUN   TestMA127Physical/blocked
+PACK127	blocked	394466	354254	e873849c238a9df8b21ebaf144d6799a61724b4410f69706e28b0df54b645e85	[14 54 28 0 0 0 0 0]	true
+=== RUN   TestMA127Physical/native
+PACK127	native	360275	350979	69c4c2583d2e7438c51c20b82d365412f342a2a579d99edabddfb68d5288e173	[14 82 0 0 0 0 0 0]	true
+=== RUN   TestMA127Physical/native-direct
+PACK127	native-direct	366873	357577	ad915c43d5685cada32a3b98b004e70c9eddb50cff0799eb92d4d432f6b49d18	[14 0 0 0 0 0 82 0]	true
+=== RUN   TestMA127Physical/toggle
+PACK127	toggle	25411	16115	2035f7ffa94c96759befab6cb4930274e889bd22621f3244163f1051ef48efac	[24 72 0 0 0 0 0 0]	true
+--- PASS: TestMA127Physical (3.47s)
+    --- PASS: TestMA127Physical/small (0.12s)
+    --- PASS: TestMA127Physical/preset (0.07s)
+    --- PASS: TestMA127Physical/fallback (0.14s)
+    --- PASS: TestMA127Physical/blocked (0.37s)
+    --- PASS: TestMA127Physical/native (1.27s)
+    --- PASS: TestMA127Physical/native-direct (1.46s)
+    --- PASS: TestMA127Physical/toggle (0.03s)
+PASS
+ok  	command-line-arguments	6.186s
