@@ -1,2 +1,2 @@
 # Audit checkpoint
-LR126 active: test adjacent expiry-class tail merges against LR7 isolation and arrival using shared exact CDC history, four authentic release pairs and causal pin notices. MA189 remains the selected engine chain.
+LR126 complete: short-tail merging did not remove enough pack overhead without losing rewrite savings. Native startup and actual disk validation preserved. Next MA190 qualifies the separate duplicate-heavy locator compaction from MA189; that prototype is not selected.

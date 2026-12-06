@@ -1,0 +1,86 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func lr126Native(t *testing.T, tr *lr7Trace, tick int, packs []lr7Pack, mode string, price int64) {
+	t.Helper()
+	root := t.TempDir()
+	s, e := OpenStore(root)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = os.MkdirAll(tierPackDir(root, tierHot), 0700); e != nil {
+		t.Fatal(e)
+	}
+	var bytesOnDisk int64
+	for _, p := range packs {
+		b, e := s.newPackBuilder(tierHot, nil, len(p.ids))
+		if e != nil {
+			t.Fatal(e)
+		}
+		for _, id := range p.ids {
+			r := tr.life[id].record
+			b.addEncoded(r.hash, r.logical, r.payload, r.codec)
+		}
+		tmp, _, e := b.Finish()
+		if e != nil {
+			t.Fatal(e)
+		}
+		dst := filepath.Join(tierPackDir(root, tierHot), fmt.Sprintf("%x%s", b.sum, packFileSuffix))
+		if _, e := os.Stat(dst); !os.IsNotExist(e) {
+			t.Fatal("duplicate physical pack body", dst, e)
+		}
+		if e = os.Rename(tmp, dst); e != nil {
+			t.Fatal(e)
+		}
+		info, e := os.Stat(dst)
+		if e != nil || info.Size() != p.wire {
+			t.Fatal("wire size", e, info, p.wire)
+		}
+		bytesOnDisk += info.Sys().(*syscall.Stat_t).Blocks * 512
+	}
+	s.Close()
+	for rep := 0; rep < 5; rep++ {
+		runtime.GC()
+		var a, b runtime.MemStats
+		runtime.ReadMemStats(&a)
+		begin := time.Now()
+		s, e = OpenStore(root)
+		delta := time.Since(begin)
+		runtime.ReadMemStats(&b)
+		if e != nil {
+			t.Fatal(e)
+		}
+		st := s.packSnap()
+		if len(st.packs) != len(packs) || len(st.bad) != 0 {
+			t.Fatalf("bad native inventory %d %d %v", len(st.packs), len(packs), st.bad)
+		}
+		roots := tr.snapshot[tick]
+		for _, r := range []lr7Root{roots[rep%len(roots)], roots[len(roots)-1-rep]} {
+			hash := sha256.New()
+			for _, id := range r.ref {
+				v := tr.life[id].record
+				data, e := s.casRead(v.hash)
+				if e != nil || len(data) != v.logical {
+					t.Fatalf("native restore bytes=%d/%d err=%v", len(data), v.logical, e)
+				}
+				hash.Write(data)
+			}
+			if !bytes.Equal(hash.Sum(nil), r.bodySHA[:]) {
+				t.Fatal("native restore SHA differs")
+			}
+		}
+		s.Close()
+		fmt.Printf("LR126-NATIVE mode=%s price=%d tick=%d packs=%d disk=%d rep=%d ns=%d alloc=%d exact_roots=2\n", mode, price, tick, len(packs), bytesOnDisk, rep, delta.Nanoseconds(), b.TotalAlloc-a.TotalAlloc)
+	}
+}

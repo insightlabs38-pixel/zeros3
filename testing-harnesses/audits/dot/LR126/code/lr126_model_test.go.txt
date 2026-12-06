@@ -1,0 +1,167 @@
+package main
+
+import (
+	"compress/gzip"
+	"fmt"
+	"io"
+	"os"
+	"slices"
+	"strconv"
+	"strings"
+	"testing"
+)
+
+func lr126Place(tr *lr7Trace, moves []int, target int64, mode string, score func(int) int, deadPct int, price int64, merges *int64) []lr7Pack {
+	if mode != "tail" && mode != "guard" {
+		return lr7Place(tr, moves, target, mode, score)
+	}
+	forecast := func(p lr7Pack) int64 {
+		if deadPct > 100 {
+			return 0
+		}
+		var ages []int
+		for _, id := range p.ids {
+			ages = append(ages, score(id))
+		}
+		slices.Sort(ages)
+		ages = slices.Compact(ages)
+		var possible int64
+		for _, d := range ages {
+			if d <= 0 {
+				continue
+			}
+			total, dead := int64(0), int64(0)
+			for _, id := range p.ids {
+				n := tr.life[id].record.size()
+				if score(id) <= d {
+					dead += n
+				}
+				total += n
+			}
+			if dead >= total {
+				break
+			}
+			if dead*100 >= int64(deadPct)*total {
+				possible = total - dead + lr7Over
+				break // predict first mixed rewrite only, not repeated rewrites
+			}
+		}
+		return possible
+	}
+	var lanes [4][]int
+	for _, id := range moves {
+		k := 0
+		for _, th := range []int{3, 8, 16} {
+			if score(id) > th {
+				k++
+			}
+		}
+		lanes[k] = append(lanes[k], id)
+	}
+	var out []lr7Pack
+	var tails [4]int
+	for k, ids := range lanes {
+		tails[k] = -1
+		p := lr7Place(tr, ids, target, "arrival", score)
+		out = append(out, p...)
+		if len(p) > 0 && p[len(p)-1].wire < target {
+			tails[k] = len(out) - 1
+		}
+	}
+	for {
+		one, two, best := -1, -1, int64(0)
+		m := func(p lr7Pack) int64 {
+			var n int
+			for _, id := range p.ids {
+				n = max(n, score(id))
+			}
+			return int64(n)
+		}
+		for k := 0; k+1 < len(tails); k++ {
+			i, j := tails[k], tails[k+1]
+			if i < 0 || j < 0 {
+				continue
+			}
+			a, b := out[i], out[j]
+			combined := a.wire + b.wire - lr7Over
+			if combined > target {
+				continue
+			}
+			da, db := m(a), m(b)
+			wasted := (a.wire-lr7Over)*max(0, db-da) + (b.wire-lr7Over)*max(0, da-db)
+			bonus := (price + lr7Charge(a.wire) + lr7Charge(b.wire) - lr7Charge(combined)) * min(da, db)
+			if mode == "guard" {
+				joined := lr7Pack{ids: append(slices.Clone(a.ids), b.ids...), wire: combined}
+				marginal := max(int64(0), forecast(joined)-forecast(a)-forecast(b))
+				// An operator-defined two-epoch byte cost of one predicted copy.
+				bonus -= 2 * marginal
+			}
+			if d := bonus - wasted; d > best {
+				one, two, best = k, k+1, d
+			}
+		}
+		if best <= 0 {
+			break
+		}
+		i, j := tails[one], tails[two]
+		out[i].ids = append(out[i].ids, out[j].ids...)
+		out[i].wire += out[j].wire - lr7Over
+		out[j] = lr7Pack{}
+		tails[one], tails[two] = -1, -1
+		*merges++
+	}
+	kept := out[:0]
+	for _, p := range out {
+		if len(p.ids) > 0 {
+			kept = append(kept, p)
+		}
+	}
+	return kept
+}
+
+func lr126Read(t *testing.T, path string) []byte {
+	t.Helper()
+	f, e := os.Open(path)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer f.Close()
+	z, e := gzip.NewReader(f)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer z.Close()
+	b, e := io.ReadAll(io.LimitReader(z, 64<<20))
+	if e != nil || len(b) == 0 || len(b) == 64<<20 {
+		t.Fatalf("corpus %v bytes %d", e, len(b))
+	}
+	return b
+}
+
+func TestLR126(t *testing.T) {
+	old, fresh := os.Getenv("LR126_OLD"), os.Getenv("LR126_NEW")
+	if old == "" || fresh == "" {
+		t.Skip("set release pair")
+	}
+	a, b := lr126Read(t, old), lr126Read(t, fresh)
+	fmt.Println("LR126,profile,targetKiB,deadPct,mode,price,records,newWire,copyWire,victimRead,byteEpoch,liveEpoch,peak,packEpoch,peakPacks,fanout,roots,merges,checks,graph")
+	for profile := range 2 {
+		tr := lr126Build(t, a, b, profile)
+		var exact int64
+		for _, size := range []int{128, 512, 1024} {
+			for _, dead := range []int{50, 75, 101} {
+				for _, mode := range []string{"arrival", "policy", "tail:4096", "tail:32768", "tail:65536", "tail:262144", "guard:65536", "guard:262144", "oracle-band"} {
+					key, val, _ := strings.Cut(mode, ":")
+					price, _ := strconv.ParseInt(val, 10, 64)
+					check := size == 512 && dead == 50
+					s := lr126Sim(t, tr, key, int64(size)<<10, dead, price, check)
+					if exact != 0 && s.liveEpoch != exact {
+						t.Fatal("retained graphs differ")
+					}
+					exact = s.liveEpoch
+					fmt.Printf("LR126,%d,%d,%d,%s,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%x\n", profile, size, dead, key, price, tr.recordN, s.newWire, s.copyWire, s.victimRead, s.byteEpoch, s.liveEpoch, s.peak, s.packEpoch, s.peakPacks, s.newFanout, s.newRoots, s.merges, s.verify, tr.graphSHA)
+				}
+			}
+		}
+	}
+}
