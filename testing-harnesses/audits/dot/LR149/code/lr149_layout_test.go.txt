@@ -1,0 +1,218 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+type lr149Row struct {
+	key   string
+	value objectEntry
+}
+type lr149File struct{ allocated, logical int64 }
+type lr149Runs map[[32]byte]lr149File
+
+func lr149Synth(n, epoch int, kind string) []lr149Row {
+	var rows []lr149Row
+	for i := range n {
+		prefix := "assets"
+		ver := 0
+		width := 6
+		switch kind {
+		case "tail":
+			if i > n*3/4 {
+				ver = epoch
+			}
+		case "rolling":
+			ver = (epoch + 5 - i*5/n) / 5
+		case "prefix":
+			if i < n/3 {
+				ver = epoch
+			}
+			width = 72 + i%13
+		case "holdout-wide":
+			prefix = strings.Repeat("x", 1+(i/(n/4+1))*50)
+			if i%n/8 < epoch*177 {
+				ver = epoch
+			}
+			width = 1 + (i*331)%161
+		}
+		id := fmt.Sprintf("00000000-0000-7000-8000-%012d", ver*n+i+1)
+		h := sha256.Sum256([]byte(id))
+		tag := strings.Repeat("e", width)
+		if kind == "holdout-wide" {
+			tag += fmt.Sprintf("-%05d", i%1024)
+		}
+		rows = append(rows, lr149Row{fmt.Sprintf("%s/k%08d/é", prefix, i), objectEntry{manifestUUID: id, etag: tag, manifestSHA256: h, contentType: "application/octet-stream", size: int64(n*ver + i + 1)}})
+	}
+	slices.SortFunc(rows, func(a, b lr149Row) int { return strings.Compare(a.key, b.key) })
+	return rows
+}
+
+func lr149Git(dir string, t *testing.T) [][]lr149Row {
+	refs, e := os.ReadFile(filepath.Join(dir, "refs.txt"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	var out [][]lr149Row
+	for _, ref := range strings.Fields(string(refs)) {
+		raw, e := os.ReadFile(filepath.Join(dir, ref+".tree"))
+		if e != nil {
+			t.Fatal(e)
+		}
+		var rows []lr149Row
+		for _, rec := range bytes.Split(raw, []byte{0}) {
+			if len(rec) == 0 {
+				continue
+			}
+			meta, path, ok := bytes.Cut(rec, []byte{'\t'})
+			m := strings.Fields(string(meta))
+			if !ok || len(m) != 3 {
+				t.Fatal("bad git tree row")
+			}
+			h := sha256.Sum256([]byte(m[2]))
+			id := fmt.Sprintf("%x-%x-%x-%x-%x", h[:4], h[4:6], h[6:8], h[8:10], h[10:16])
+			rows = append(rows, lr149Row{string(path), objectEntry{manifestUUID: id, etag: m[0], manifestSHA256: h, contentType: "application/octet-stream", size: int64(binary.BigEndian.Uint32(h[:4])) % 100000}})
+		}
+		slices.SortFunc(rows, func(a, b lr149Row) int { return strings.Compare(a.key, b.key) })
+		out = append(out, rows)
+	}
+	return out
+}
+
+func TestLR149PageCuts(t *testing.T) {
+	defer func() { lr149Mode = 0 }()
+	git := lr149Git(os.Getenv("LR149_GIT_TREES"), t)
+	for _, shape := range []string{"stable", "tail", "rolling", "prefix", "holdout-wide", "holdout-git"} {
+		n := 8192
+		count := 6
+		if shape == "holdout-git" {
+			count = len(git)
+		}
+		type epochSet []lr149Runs
+		perMode := make([]epochSet, 6)
+		for mode := range 6 {
+			lr149Mode = mode
+			dir := t.TempDir()
+			union := make(lr149Runs)
+			var totalPhysical, totalLogical int64
+			for ep := range count {
+				want := lr149Synth(n, ep, shape)
+				if shape == "holdout-git" {
+					want = git[ep]
+				}
+				rootKey := sha256.Sum256([]byte("LR149 page cut/" + shape))
+				scope := make(lr149Runs)
+				var fresh, block1, block2 int
+				var added int64
+				start := time.Now()
+				builder := newMetadataTree(rootKey, func(sum [32]byte, raw []byte) error {
+					file := filepath.Join(dir, fmt.Sprintf("%x", sum))
+					if sha256.Sum256(raw) != sum {
+						t.Fatal("builder digest differs")
+					}
+					m, ok := union[sum]
+					if !ok {
+						f, e := os.OpenFile(file, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+						if e != nil {
+							return e
+						}
+						if _, e = f.Write(raw); e != nil {
+							f.Close()
+							return e
+						}
+						if e = f.Sync(); e != nil {
+							f.Close()
+							return e
+						}
+						stat, e := f.Stat()
+						ce := f.Close()
+						if e != nil {
+							return e
+						}
+						if ce != nil {
+							return ce
+						}
+						st := stat.Sys().(*syscall.Stat_t)
+						m = lr149File{int64(st.Blocks) * 512, int64(len(raw))}
+						if m.allocated < m.logical {
+							t.Fatal("page blocks not materialized")
+						}
+						union[sum] = m
+						totalPhysical += m.allocated
+						totalLogical += m.logical
+						fresh++
+						added += m.allocated
+					} else {
+						h, e := os.ReadFile(file)
+						if e != nil || !bytes.Equal(h, raw) {
+							t.Fatal("same digest but different bytes", e)
+						}
+					}
+					scope[sum] = m
+					if m.allocated == 4096 {
+						block1++
+					}
+					if m.allocated == 8192 {
+						block2++
+					}
+					return nil
+				})
+				for _, q := range want {
+					if e := builder.add([]byte(q.key), &q.value); e != nil {
+						t.Fatal(shape, mode, ep, e)
+					}
+				}
+				root, e := builder.finish()
+				dt := time.Since(start)
+				if e != nil {
+					t.Fatal(shape, mode, ep, e)
+				}
+				nseen := 0
+				visit := func(k []byte, e *objectEntry) error {
+					if nseen >= len(want) || string(k) != want[nseen].key || *e != want[nseen].value {
+						return fmt.Errorf("row %d differs", nseen)
+					}
+					nseen++
+					return nil
+				}
+				got, pages, e := walkMetadataTree(root.sum, func(sum [32]byte) ([]byte, error) { return os.ReadFile(filepath.Join(dir, fmt.Sprintf("%x", sum))) }, visit)
+				if e != nil || got != uint64(len(want)) || pages != len(scope) {
+					t.Fatal(shape, mode, ep, got, pages, e)
+				}
+				var logical int64
+				for _, m := range scope {
+					logical += m.logical
+				}
+				fmt.Printf("LR149P shape=%s mode=%d ep=%d rows=%d pages=%d fresh=%d added=%d read=%d phys=%d logical=%d files=%d block1=%d block2=%d ns=%d root=%x\n", shape, mode, ep, nseen, pages, fresh, added, logical, totalPhysical, totalLogical, len(union), block1, block2, dt.Nanoseconds(), root.sum)
+				perMode[mode] = append(perMode[mode], scope)
+			}
+		}
+		for mode := 1; mode <= 4; mode++ {
+			mix := lr149Runs{}
+			for i := range count {
+				use := 0
+				if i >= count/2 {
+					use = mode
+				}
+				for h, meta := range perMode[use][i] {
+					mix[h] = meta
+				}
+			}
+			var physical int64
+			for _, meta := range mix {
+				physical += meta.allocated
+			}
+			fmt.Printf("LR149M shape=%s mode=%d mixed_phys=%d mixed_files=%d\n", shape, mode, physical, len(mix))
+		}
+	}
+}

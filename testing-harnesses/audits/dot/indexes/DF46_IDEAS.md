@@ -18,3 +18,10 @@
   charge an extra syscall at highly prevalent small-page calls. Do not
   generalize without independently measuring that caller's row and
   size mix. Candidate MA226 does not change such callers.
+
+- **I-DF46-004, LR149:** Block-aware metadata-page cuts lower fresh
+  retained data blocks, but old root reuse pins a conflicting partition.
+  Instead of always repaging, estimate break-even from observed unique
+  page-byte churn under a frozen retention horizon. Actual old/new
+  closure unions and physical peaks must be measured; don't assume
+  read-compatible means free to migrate.

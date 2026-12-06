@@ -1,0 +1,33 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -21038,9 +21038,23 @@
+ }
+ 
+ func (b *metadataTreeBuilder) cut(key []byte, bytes int) bool {
+-	if bytes < metaPageTarget {
++	target, soft := metaPageTarget, 0
++	switch lr149Mode {
++	case 1:
++		target = 3 << 10
++	case 2:
++		target = 7 << 10
++	case 3:
++		target, soft = 3<<10, 3968
++	case 4:
++		target, soft = 6<<10, 8064
++	}
++	if bytes < target {
+ 		return false
+ 	}
++	if soft != 0 && bytes >= soft {
++		return true
++	}
+ 	b.boundary.Reset()
+ 	b.boundary.Write(key)
+ 	var sum [32]byte
+@@ -146925,3 +146939,5 @@
+ 	}
+ 	return (snapshotPortable178{payload: p}).sum(), nil
+ }
++
++var lr149Mode int
