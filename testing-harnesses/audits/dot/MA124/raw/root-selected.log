@@ -1,0 +1,43 @@
+=== RUN   TestMA124ExternalReader
+--- PASS: TestMA124ExternalReader (0.01s)
+=== RUN   TestMA123Signed
+SIGNED123	false	36	106	12428242
+SIGNED123	true	36	106	12428242
+--- PASS: TestMA123Signed (0.51s)
+=== RUN   TestMA124SpanOwnership
+=== RUN   TestMA124SpanOwnership/false-5
+MA124IO	false	5	2	73416
+=== RUN   TestMA124SpanOwnership/false-33
+MA124IO	false	33	2	126654
+=== RUN   TestMA124SpanOwnership/true-5
+MA124IO	true	5	2	72114
+=== RUN   TestMA124SpanOwnership/true-33
+MA124IO	true	33	2	123192
+--- PASS: TestMA124SpanOwnership (0.02s)
+    --- PASS: TestMA124SpanOwnership/false-5 (0.00s)
+    --- PASS: TestMA124SpanOwnership/false-33 (0.00s)
+    --- PASS: TestMA124SpanOwnership/true-5 (0.01s)
+    --- PASS: TestMA124SpanOwnership/true-33 (0.01s)
+=== RUN   TestMA124ParallelSpan
+--- PASS: TestMA124ParallelSpan (0.01s)
+=== RUN   TestB5RepeatedSpanAdmits
+--- PASS: TestB5RepeatedSpanAdmits (0.09s)
+=== RUN   TestB5RepeatedSpanAdmitsAuthority
+--- PASS: TestB5RepeatedSpanAdmitsAuthority (0.35s)
+=== RUN   TestDF23NativeColdRoundTrip
+--- PASS: TestDF23NativeColdRoundTrip (4.35s)
+=== RUN   TestDF23NativeRemoteSpans
+    zeros3_df23_codec_test.go:373: LZRC 4 KiB range: 23040 remote bytes per read
+--- PASS: TestDF23NativeRemoteSpans (3.58s)
+=== RUN   TestDF23RemoteSpanBlocked
+    zeros3_df23_test.go:211: blocked 4 KiB range: 25600 remote bytes per read
+--- PASS: TestDF23RemoteSpanBlocked (0.40s)
+=== RUN   TestDF29EncoderBlocksIndependent
+--- PASS: TestDF29EncoderBlocksIndependent (0.34s)
+=== RUN   TestDF29ParallelBlockDecode
+--- PASS: TestDF29ParallelBlockDecode (0.18s)
+=== RUN   TestDF33BigDictLifecycle
+--- PASS: TestDF33BigDictLifecycle (5.74s)
+=== RUN   TestDF33RemoteIndexCitedDict
+--- PASS: TestDF33RemoteIndexCitedDict (1.08s)
+PASS

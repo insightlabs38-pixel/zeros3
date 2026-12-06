@@ -1,0 +1,224 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA124/DEFLATE/5/4096/warm         	     180	    276667 ns/op	  14.80 MB/s	   35473 B/op	       9 allocs/op
+BenchmarkMA124/DEFLATE/5/4096/cold         	     180	     70480 ns/op	  58.12 MB/s	  166945 B/op	      16 allocs/op
+BenchmarkMA124/DEFLATE/5/4096/no-window    	     180	     53509 ns/op	  76.55 MB/s	   35874 B/op	      17 allocs/op
+BenchmarkMA124/DEFLATE/5/65536/warm        	     180	    278009 ns/op	 235.73 MB/s	  140950 B/op	       9 allocs/op
+BenchmarkMA124/DEFLATE/5/65536/cold        	     180	    292179 ns/op	 224.30 MB/s	  272422 B/op	      16 allocs/op
+BenchmarkMA124/DEFLATE/5/65536/no-window   	     180	    104244 ns/op	 628.68 MB/s	  141351 B/op	      17 allocs/op
+BenchmarkMA124/DEFLATE/33/4096/warm        	     180	     14706 ns/op	 278.53 MB/s	   16600 B/op	       9 allocs/op
+BenchmarkMA124/DEFLATE/33/4096/cold        	     180	     33620 ns/op	 121.83 MB/s	  148072 B/op	      16 allocs/op
+BenchmarkMA124/DEFLATE/33/4096/no-window   	     180	     20101 ns/op	 203.77 MB/s	   17001 B/op	      17 allocs/op
+BenchmarkMA124/DEFLATE/33/65536/warm       	     180	    134383 ns/op	 487.68 MB/s	  117726 B/op	       9 allocs/op
+BenchmarkMA124/DEFLATE/33/65536/cold       	     180	    146316 ns/op	 447.91 MB/s	  249196 B/op	      16 allocs/op
+BenchmarkMA124/DEFLATE/33/65536/no-window  	     180	    136637 ns/op	 479.64 MB/s	  118126 B/op	      17 allocs/op
+BenchmarkMA124/LZRC/5/4096/warm            	     180	     71804 ns/op	  57.04 MB/s	   67984 B/op	      10 allocs/op
+BenchmarkMA124/LZRC/5/4096/cold            	     180	     89505 ns/op	  45.76 MB/s	  199448 B/op	      17 allocs/op
+BenchmarkMA124/LZRC/5/4096/no-window       	     180	     72181 ns/op	  56.75 MB/s	   68384 B/op	      18 allocs/op
+BenchmarkMA124/LZRC/5/65536/warm           	     180	    254614 ns/op	 257.39 MB/s	  206480 B/op	      11 allocs/op
+BenchmarkMA124/LZRC/5/65536/cold           	     180	    278833 ns/op	 235.04 MB/s	  337944 B/op	      18 allocs/op
+BenchmarkMA124/LZRC/5/65536/no-window      	     180	    217082 ns/op	 301.90 MB/s	  206880 B/op	      19 allocs/op
+BenchmarkMA124/LZRC/33/4096/warm           	     180	     45778 ns/op	  89.47 MB/s	   20184 B/op	      10 allocs/op
+BenchmarkMA124/LZRC/33/4096/cold           	     180	     70892 ns/op	  57.78 MB/s	  151648 B/op	      17 allocs/op
+BenchmarkMA124/LZRC/33/4096/no-window      	     180	     51791 ns/op	  79.09 MB/s	   20584 B/op	      18 allocs/op
+BenchmarkMA124/LZRC/33/65536/warm          	     180	    448545 ns/op	 146.11 MB/s	  154584 B/op	      20 allocs/op
+BenchmarkMA124/LZRC/33/65536/cold          	     180	    545530 ns/op	 120.13 MB/s	  286048 B/op	      27 allocs/op
+BenchmarkMA124/LZRC/33/65536/no-window     	     180	    530648 ns/op	 123.50 MB/s	  154984 B/op	      28 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA124/DEFLATE/5/4096/warm         	     180	     48494 ns/op	  84.46 MB/s	   35473 B/op	       9 allocs/op
+BenchmarkMA124/DEFLATE/5/4096/cold         	     180	     71879 ns/op	  56.98 MB/s	  166945 B/op	      16 allocs/op
+BenchmarkMA124/DEFLATE/5/4096/no-window    	     180	     48060 ns/op	  85.23 MB/s	   35874 B/op	      17 allocs/op
+BenchmarkMA124/DEFLATE/5/65536/warm        	     180	    279599 ns/op	 234.39 MB/s	  140950 B/op	       9 allocs/op
+BenchmarkMA124/DEFLATE/5/65536/cold        	     180	    656159 ns/op	  99.88 MB/s	  272421 B/op	      16 allocs/op
+BenchmarkMA124/DEFLATE/5/65536/no-window   	     180	    109554 ns/op	 598.21 MB/s	  141351 B/op	      17 allocs/op
+BenchmarkMA124/DEFLATE/33/4096/warm        	     180	     18623 ns/op	 219.94 MB/s	   16600 B/op	       9 allocs/op
+BenchmarkMA124/DEFLATE/33/4096/cold        	     180	     45903 ns/op	  89.23 MB/s	  148072 B/op	      16 allocs/op
+BenchmarkMA124/DEFLATE/33/4096/no-window   	     180	     26534 ns/op	 154.37 MB/s	   17001 B/op	      17 allocs/op
+BenchmarkMA124/DEFLATE/33/65536/warm       	     180	    128477 ns/op	 510.10 MB/s	  117726 B/op	       9 allocs/op
+BenchmarkMA124/DEFLATE/33/65536/cold       	     180	    189616 ns/op	 345.62 MB/s	  249196 B/op	      16 allocs/op
+BenchmarkMA124/DEFLATE/33/65536/no-window  	     180	    163429 ns/op	 401.01 MB/s	  118126 B/op	      17 allocs/op
+BenchmarkMA124/LZRC/5/4096/warm            	     180	     76205 ns/op	  53.75 MB/s	   67984 B/op	      10 allocs/op
+BenchmarkMA124/LZRC/5/4096/cold            	     180	    102595 ns/op	  39.92 MB/s	  199448 B/op	      17 allocs/op
+BenchmarkMA124/LZRC/5/4096/no-window       	     180	     89574 ns/op	  45.73 MB/s	   68384 B/op	      18 allocs/op
+BenchmarkMA124/LZRC/5/65536/warm           	     180	    185738 ns/op	 352.84 MB/s	  206480 B/op	      11 allocs/op
+BenchmarkMA124/LZRC/5/65536/cold           	     180	    222872 ns/op	 294.05 MB/s	  337944 B/op	      18 allocs/op
+BenchmarkMA124/LZRC/5/65536/no-window      	     180	    211644 ns/op	 309.65 MB/s	  206880 B/op	      19 allocs/op
+BenchmarkMA124/LZRC/33/4096/warm           	     180	     46170 ns/op	  88.72 MB/s	   20184 B/op	      10 allocs/op
+BenchmarkMA124/LZRC/33/4096/cold           	     180	     83732 ns/op	  48.92 MB/s	  151648 B/op	      17 allocs/op
+BenchmarkMA124/LZRC/33/4096/no-window      	     180	     57757 ns/op	  70.92 MB/s	   20584 B/op	      18 allocs/op
+BenchmarkMA124/LZRC/33/65536/warm          	     180	    441473 ns/op	 148.45 MB/s	  154584 B/op	      20 allocs/op
+BenchmarkMA124/LZRC/33/65536/cold          	     180	    486902 ns/op	 134.60 MB/s	  286048 B/op	      27 allocs/op
+BenchmarkMA124/LZRC/33/65536/no-window     	     180	    462134 ns/op	 141.81 MB/s	  154984 B/op	      28 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA124/DEFLATE/5/4096/warm         	     180	     44247 ns/op	  92.57 MB/s	   35473 B/op	       9 allocs/op
+BenchmarkMA124/DEFLATE/5/4096/cold         	     180	     61934 ns/op	  66.13 MB/s	  166945 B/op	      16 allocs/op
+BenchmarkMA124/DEFLATE/5/4096/no-window    	     180	     47737 ns/op	  85.80 MB/s	   35874 B/op	      17 allocs/op
+BenchmarkMA124/DEFLATE/5/65536/warm        	     180	    113302 ns/op	 578.42 MB/s	  140950 B/op	       9 allocs/op
+BenchmarkMA124/DEFLATE/5/65536/cold        	     180	    160354 ns/op	 408.69 MB/s	  272422 B/op	      16 allocs/op
+BenchmarkMA124/DEFLATE/5/65536/no-window   	     180	    136835 ns/op	 478.94 MB/s	  141351 B/op	      17 allocs/op
+BenchmarkMA124/DEFLATE/33/4096/warm        	     180	     18509 ns/op	 221.30 MB/s	   16600 B/op	       9 allocs/op
+BenchmarkMA124/DEFLATE/33/4096/cold        	     180	     53530 ns/op	  76.52 MB/s	  148072 B/op	      16 allocs/op
+BenchmarkMA124/DEFLATE/33/4096/no-window   	     180	     28089 ns/op	 145.82 MB/s	   17001 B/op	      17 allocs/op
+BenchmarkMA124/DEFLATE/33/65536/warm       	     180	    156868 ns/op	 417.78 MB/s	  117726 B/op	       9 allocs/op
+BenchmarkMA124/DEFLATE/33/65536/cold       	     180	    197062 ns/op	 332.57 MB/s	  249196 B/op	      16 allocs/op
+BenchmarkMA124/DEFLATE/33/65536/no-window  	     180	    172090 ns/op	 380.82 MB/s	  118126 B/op	      17 allocs/op
+BenchmarkMA124/LZRC/5/4096/warm            	     180	     78804 ns/op	  51.98 MB/s	   67984 B/op	      10 allocs/op
+BenchmarkMA124/LZRC/5/4096/cold            	     180	    111733 ns/op	  36.66 MB/s	  199448 B/op	      17 allocs/op
+BenchmarkMA124/LZRC/5/4096/no-window       	     180	     85963 ns/op	  47.65 MB/s	   68384 B/op	      18 allocs/op
+BenchmarkMA124/LZRC/5/65536/warm           	     180	    182778 ns/op	 358.55 MB/s	  206480 B/op	      11 allocs/op
+BenchmarkMA124/LZRC/5/65536/cold           	     180	    219477 ns/op	 298.60 MB/s	  337944 B/op	      18 allocs/op
+BenchmarkMA124/LZRC/5/65536/no-window      	     180	    206976 ns/op	 316.64 MB/s	  206880 B/op	      19 allocs/op
+BenchmarkMA124/LZRC/33/4096/warm           	     180	     42754 ns/op	  95.80 MB/s	   20184 B/op	      10 allocs/op
+BenchmarkMA124/LZRC/33/4096/cold           	     180	     77500 ns/op	  52.85 MB/s	  151648 B/op	      17 allocs/op
+BenchmarkMA124/LZRC/33/4096/no-window      	     180	     56381 ns/op	  72.65 MB/s	   20584 B/op	      18 allocs/op
+BenchmarkMA124/LZRC/33/65536/warm          	     180	    436254 ns/op	 150.22 MB/s	  154584 B/op	      20 allocs/op
+BenchmarkMA124/LZRC/33/65536/cold          	     180	    486741 ns/op	 134.64 MB/s	  286048 B/op	      27 allocs/op
+BenchmarkMA124/LZRC/33/65536/no-window     	     180	    436914 ns/op	 150.00 MB/s	  154984 B/op	      28 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA124/DEFLATE/5/4096/warm         	     180	     38631 ns/op	 106.03 MB/s	   35473 B/op	       9 allocs/op
+BenchmarkMA124/DEFLATE/5/4096/cold         	     180	     69700 ns/op	  58.77 MB/s	  166945 B/op	      16 allocs/op
+BenchmarkMA124/DEFLATE/5/4096/no-window    	     180	     46760 ns/op	  87.60 MB/s	   35874 B/op	      17 allocs/op
+BenchmarkMA124/DEFLATE/5/65536/warm        	     180	    106479 ns/op	 615.48 MB/s	  140950 B/op	       9 allocs/op
+BenchmarkMA124/DEFLATE/5/65536/cold        	     180	    128989 ns/op	 508.08 MB/s	  272422 B/op	      16 allocs/op
+BenchmarkMA124/DEFLATE/5/65536/no-window   	     180	    115233 ns/op	 568.72 MB/s	  141351 B/op	      17 allocs/op
+BenchmarkMA124/DEFLATE/33/4096/warm        	     180	     18518 ns/op	 221.19 MB/s	   16600 B/op	       9 allocs/op
+BenchmarkMA124/DEFLATE/33/4096/cold        	     180	     46097 ns/op	  88.86 MB/s	  148072 B/op	      16 allocs/op
+BenchmarkMA124/DEFLATE/33/4096/no-window   	     180	     26620 ns/op	 153.87 MB/s	   17001 B/op	      17 allocs/op
+BenchmarkMA124/DEFLATE/33/65536/warm       	     180	    153535 ns/op	 426.85 MB/s	  117726 B/op	       9 allocs/op
+BenchmarkMA124/DEFLATE/33/65536/cold       	     180	    181821 ns/op	 360.44 MB/s	  249196 B/op	      16 allocs/op
+BenchmarkMA124/DEFLATE/33/65536/no-window  	     180	    159810 ns/op	 410.09 MB/s	  118126 B/op	      17 allocs/op
+BenchmarkMA124/LZRC/5/4096/warm            	     180	     79588 ns/op	  51.47 MB/s	   67984 B/op	      10 allocs/op
+BenchmarkMA124/LZRC/5/4096/cold            	     180	    107203 ns/op	  38.21 MB/s	  199448 B/op	      17 allocs/op
+BenchmarkMA124/LZRC/5/4096/no-window       	     180	     87187 ns/op	  46.98 MB/s	   68384 B/op	      18 allocs/op
+BenchmarkMA124/LZRC/5/65536/warm           	     180	    184656 ns/op	 354.91 MB/s	  206480 B/op	      11 allocs/op
+BenchmarkMA124/LZRC/5/65536/cold           	     180	    216034 ns/op	 303.36 MB/s	  337944 B/op	      18 allocs/op
+BenchmarkMA124/LZRC/5/65536/no-window      	     180	    192784 ns/op	 339.95 MB/s	  206880 B/op	      19 allocs/op
+BenchmarkMA124/LZRC/33/4096/warm           	     180	     47333 ns/op	  86.54 MB/s	   20184 B/op	      10 allocs/op
+BenchmarkMA124/LZRC/33/4096/cold           	     180	     74422 ns/op	  55.04 MB/s	  151648 B/op	      17 allocs/op
+BenchmarkMA124/LZRC/33/4096/no-window      	     180	     55488 ns/op	  73.82 MB/s	   20584 B/op	      18 allocs/op
+BenchmarkMA124/LZRC/33/65536/warm          	     180	    452352 ns/op	 144.88 MB/s	  154584 B/op	      20 allocs/op
+BenchmarkMA124/LZRC/33/65536/cold          	     180	    486098 ns/op	 134.82 MB/s	  286048 B/op	      27 allocs/op
+BenchmarkMA124/LZRC/33/65536/no-window     	     180	    472814 ns/op	 138.61 MB/s	  154984 B/op	      28 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA124/DEFLATE/5/4096/warm         	     180	     48254 ns/op	  84.88 MB/s	   35473 B/op	       9 allocs/op
+BenchmarkMA124/DEFLATE/5/4096/cold         	     180	     71051 ns/op	  57.65 MB/s	  166945 B/op	      16 allocs/op
+BenchmarkMA124/DEFLATE/5/4096/no-window    	     180	     47648 ns/op	  85.96 MB/s	   35874 B/op	      17 allocs/op
+BenchmarkMA124/DEFLATE/5/65536/warm        	     180	    106846 ns/op	 613.37 MB/s	  140950 B/op	       9 allocs/op
+BenchmarkMA124/DEFLATE/5/65536/cold        	     180	    131543 ns/op	 498.21 MB/s	  272422 B/op	      16 allocs/op
+BenchmarkMA124/DEFLATE/5/65536/no-window   	     180	    116716 ns/op	 561.50 MB/s	  141351 B/op	      17 allocs/op
+BenchmarkMA124/DEFLATE/33/4096/warm        	     180	     19200 ns/op	 213.33 MB/s	   16600 B/op	       9 allocs/op
+BenchmarkMA124/DEFLATE/33/4096/cold        	     180	     48001 ns/op	  85.33 MB/s	  148072 B/op	      16 allocs/op
+BenchmarkMA124/DEFLATE/33/4096/no-window   	     180	     27050 ns/op	 151.42 MB/s	   17001 B/op	      17 allocs/op
+BenchmarkMA124/DEFLATE/33/65536/warm       	     180	    156730 ns/op	 418.15 MB/s	  117726 B/op	       9 allocs/op
+BenchmarkMA124/DEFLATE/33/65536/cold       	     180	    190603 ns/op	 343.84 MB/s	  249196 B/op	      16 allocs/op
+BenchmarkMA124/DEFLATE/33/65536/no-window  	     180	    163250 ns/op	 401.45 MB/s	  118126 B/op	      17 allocs/op
+BenchmarkMA124/LZRC/5/4096/warm            	     180	     83041 ns/op	  49.33 MB/s	   67984 B/op	      10 allocs/op
+BenchmarkMA124/LZRC/5/4096/cold            	     180	    125079 ns/op	  32.75 MB/s	  199448 B/op	      17 allocs/op
+BenchmarkMA124/LZRC/5/4096/no-window       	     180	     92955 ns/op	  44.06 MB/s	   68384 B/op	      18 allocs/op
+BenchmarkMA124/LZRC/5/65536/warm           	     180	    192149 ns/op	 341.07 MB/s	  206480 B/op	      11 allocs/op
+BenchmarkMA124/LZRC/5/65536/cold           	     180	    223126 ns/op	 293.72 MB/s	  337944 B/op	      18 allocs/op
+BenchmarkMA124/LZRC/5/65536/no-window      	     180	    197337 ns/op	 332.10 MB/s	  206880 B/op	      19 allocs/op
+BenchmarkMA124/LZRC/33/4096/warm           	     180	     47258 ns/op	  86.67 MB/s	   20184 B/op	      10 allocs/op
+BenchmarkMA124/LZRC/33/4096/cold           	     180	     79108 ns/op	  51.78 MB/s	  151648 B/op	      17 allocs/op
+BenchmarkMA124/LZRC/33/4096/no-window      	     180	     62323 ns/op	  65.72 MB/s	   20584 B/op	      18 allocs/op
+BenchmarkMA124/LZRC/33/65536/warm          	     180	    464250 ns/op	 141.17 MB/s	  154584 B/op	      20 allocs/op
+BenchmarkMA124/LZRC/33/65536/cold          	     180	    493180 ns/op	 132.88 MB/s	  286048 B/op	      27 allocs/op
+BenchmarkMA124/LZRC/33/65536/no-window     	     180	    671916 ns/op	  97.54 MB/s	  154984 B/op	      28 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA124/DEFLATE/5/4096/warm         	     180	     71751 ns/op	  57.09 MB/s	   35473 B/op	       9 allocs/op
+BenchmarkMA124/DEFLATE/5/4096/cold         	     180	     54659 ns/op	  74.94 MB/s	  166945 B/op	      16 allocs/op
+BenchmarkMA124/DEFLATE/5/4096/no-window    	     180	     43818 ns/op	  93.48 MB/s	   35874 B/op	      17 allocs/op
+BenchmarkMA124/DEFLATE/5/65536/warm        	     180	     97413 ns/op	 672.76 MB/s	  140950 B/op	       9 allocs/op
+BenchmarkMA124/DEFLATE/5/65536/cold        	     180	    115220 ns/op	 568.79 MB/s	  272422 B/op	      16 allocs/op
+BenchmarkMA124/DEFLATE/5/65536/no-window   	     180	    132459 ns/op	 494.76 MB/s	  141350 B/op	      17 allocs/op
+BenchmarkMA124/DEFLATE/33/4096/warm        	     180	     15954 ns/op	 256.74 MB/s	   16600 B/op	       9 allocs/op
+BenchmarkMA124/DEFLATE/33/4096/cold        	     180	     37844 ns/op	 108.23 MB/s	  148072 B/op	      16 allocs/op
+BenchmarkMA124/DEFLATE/33/4096/no-window   	     180	     21501 ns/op	 190.50 MB/s	   17001 B/op	      17 allocs/op
+BenchmarkMA124/DEFLATE/33/65536/warm       	     180	    138146 ns/op	 474.40 MB/s	  117726 B/op	       9 allocs/op
+BenchmarkMA124/DEFLATE/33/65536/cold       	     180	    163801 ns/op	 400.09 MB/s	  249196 B/op	      16 allocs/op
+BenchmarkMA124/DEFLATE/33/65536/no-window  	     180	    155463 ns/op	 421.55 MB/s	  118126 B/op	      17 allocs/op
+BenchmarkMA124/LZRC/5/4096/warm            	     180	     69951 ns/op	  58.56 MB/s	   67984 B/op	      10 allocs/op
+BenchmarkMA124/LZRC/5/4096/cold            	     180	     88495 ns/op	  46.29 MB/s	  199448 B/op	      17 allocs/op
+BenchmarkMA124/LZRC/5/4096/no-window       	     180	     73762 ns/op	  55.53 MB/s	   68384 B/op	      18 allocs/op
+BenchmarkMA124/LZRC/5/65536/warm           	     180	    159714 ns/op	 410.33 MB/s	  206480 B/op	      11 allocs/op
+BenchmarkMA124/LZRC/5/65536/cold           	     180	    187287 ns/op	 349.92 MB/s	  337944 B/op	      18 allocs/op
+BenchmarkMA124/LZRC/5/65536/no-window      	     180	    172719 ns/op	 379.44 MB/s	  206880 B/op	      19 allocs/op
+BenchmarkMA124/LZRC/33/4096/warm           	     180	     36500 ns/op	 112.22 MB/s	   20184 B/op	      10 allocs/op
+BenchmarkMA124/LZRC/33/4096/cold           	     180	     57221 ns/op	  71.58 MB/s	  151648 B/op	      17 allocs/op
+BenchmarkMA124/LZRC/33/4096/no-window      	     180	     44428 ns/op	  92.19 MB/s	   20584 B/op	      18 allocs/op
+BenchmarkMA124/LZRC/33/65536/warm          	     180	    380139 ns/op	 172.40 MB/s	  154584 B/op	      20 allocs/op
+BenchmarkMA124/LZRC/33/65536/cold          	     180	    417770 ns/op	 156.87 MB/s	  286048 B/op	      27 allocs/op
+BenchmarkMA124/LZRC/33/65536/no-window     	     180	    373797 ns/op	 175.32 MB/s	  154984 B/op	      28 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA124/DEFLATE/5/4096/warm         	     180	     40008 ns/op	 102.38 MB/s	   35473 B/op	       9 allocs/op
+BenchmarkMA124/DEFLATE/5/4096/cold         	     180	     51487 ns/op	  79.55 MB/s	  166945 B/op	      16 allocs/op
+BenchmarkMA124/DEFLATE/5/4096/no-window    	     180	     39641 ns/op	 103.33 MB/s	   35874 B/op	      17 allocs/op
+BenchmarkMA124/DEFLATE/5/65536/warm        	     180	     92395 ns/op	 709.30 MB/s	  140950 B/op	       9 allocs/op
+BenchmarkMA124/DEFLATE/5/65536/cold        	     180	    107290 ns/op	 610.83 MB/s	  272422 B/op	      16 allocs/op
+BenchmarkMA124/DEFLATE/5/65536/no-window   	     180	     99682 ns/op	 657.45 MB/s	  141351 B/op	      17 allocs/op
+BenchmarkMA124/DEFLATE/33/4096/warm        	     180	     15717 ns/op	 260.61 MB/s	   16600 B/op	       9 allocs/op
+BenchmarkMA124/DEFLATE/33/4096/cold        	     180	     32063 ns/op	 127.75 MB/s	  148072 B/op	      16 allocs/op
+BenchmarkMA124/DEFLATE/33/4096/no-window   	     180	     20479 ns/op	 200.01 MB/s	   17001 B/op	      17 allocs/op
+BenchmarkMA124/DEFLATE/33/65536/warm       	     180	    158870 ns/op	 412.51 MB/s	  117726 B/op	       9 allocs/op
+BenchmarkMA124/DEFLATE/33/65536/cold       	     180	    156391 ns/op	 419.05 MB/s	  249196 B/op	      16 allocs/op
+BenchmarkMA124/DEFLATE/33/65536/no-window  	     180	    127088 ns/op	 515.67 MB/s	  118126 B/op	      17 allocs/op
+BenchmarkMA124/LZRC/5/4096/warm            	     180	     64929 ns/op	  63.08 MB/s	   67984 B/op	      10 allocs/op
+BenchmarkMA124/LZRC/5/4096/cold            	     180	     80496 ns/op	  50.88 MB/s	  199448 B/op	      17 allocs/op
+BenchmarkMA124/LZRC/5/4096/no-window       	     180	     70311 ns/op	  58.26 MB/s	   68384 B/op	      18 allocs/op
+BenchmarkMA124/LZRC/5/65536/warm           	     180	    266961 ns/op	 245.49 MB/s	  206480 B/op	      11 allocs/op
+BenchmarkMA124/LZRC/5/65536/cold           	     180	    280007 ns/op	 234.05 MB/s	  337944 B/op	      18 allocs/op
+BenchmarkMA124/LZRC/5/65536/no-window      	     180	    197002 ns/op	 332.67 MB/s	  206880 B/op	      19 allocs/op
+BenchmarkMA124/LZRC/33/4096/warm           	     180	     46373 ns/op	  88.33 MB/s	   20184 B/op	      10 allocs/op
+BenchmarkMA124/LZRC/33/4096/cold           	     180	     84648 ns/op	  48.39 MB/s	  151648 B/op	      17 allocs/op
+BenchmarkMA124/LZRC/33/4096/no-window      	     180	     61336 ns/op	  66.78 MB/s	   20584 B/op	      18 allocs/op
+BenchmarkMA124/LZRC/33/65536/warm          	     180	    449111 ns/op	 145.92 MB/s	  154584 B/op	      20 allocs/op
+BenchmarkMA124/LZRC/33/65536/cold          	     180	    493395 ns/op	 132.83 MB/s	  286048 B/op	      27 allocs/op
+BenchmarkMA124/LZRC/33/65536/no-window     	     180	    455360 ns/op	 143.92 MB/s	  154984 B/op	      28 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA124/DEFLATE/5/4096/warm         	     180	     48410 ns/op	  84.61 MB/s	   35473 B/op	       9 allocs/op
+BenchmarkMA124/DEFLATE/5/4096/cold         	     180	     55244 ns/op	  74.14 MB/s	  166945 B/op	      16 allocs/op
+BenchmarkMA124/DEFLATE/5/4096/no-window    	     180	     41267 ns/op	  99.26 MB/s	   35874 B/op	      17 allocs/op
+BenchmarkMA124/DEFLATE/5/65536/warm        	     180	    104366 ns/op	 627.95 MB/s	  140950 B/op	       9 allocs/op
+BenchmarkMA124/DEFLATE/5/65536/cold        	     180	    120288 ns/op	 544.83 MB/s	  272422 B/op	      16 allocs/op
+BenchmarkMA124/DEFLATE/5/65536/no-window   	     180	    114473 ns/op	 572.50 MB/s	  141351 B/op	      17 allocs/op
+BenchmarkMA124/DEFLATE/33/4096/warm        	     180	     15445 ns/op	 265.20 MB/s	   16600 B/op	       9 allocs/op
+BenchmarkMA124/DEFLATE/33/4096/cold        	     180	     36605 ns/op	 111.90 MB/s	  148072 B/op	      16 allocs/op
+BenchmarkMA124/DEFLATE/33/4096/no-window   	     180	     20531 ns/op	 199.50 MB/s	   17001 B/op	      17 allocs/op
+BenchmarkMA124/DEFLATE/33/65536/warm       	     180	    121775 ns/op	 538.17 MB/s	  117726 B/op	       9 allocs/op
+BenchmarkMA124/DEFLATE/33/65536/cold       	     180	    150921 ns/op	 434.24 MB/s	  249196 B/op	      16 allocs/op
+BenchmarkMA124/DEFLATE/33/65536/no-window  	     180	    132739 ns/op	 493.72 MB/s	  118126 B/op	      17 allocs/op
+BenchmarkMA124/LZRC/5/4096/warm            	     180	     65268 ns/op	  62.76 MB/s	   67984 B/op	      10 allocs/op
+BenchmarkMA124/LZRC/5/4096/cold            	     180	     90566 ns/op	  45.23 MB/s	  199448 B/op	      17 allocs/op
+BenchmarkMA124/LZRC/5/4096/no-window       	     180	     72111 ns/op	  56.80 MB/s	   68384 B/op	      18 allocs/op
+BenchmarkMA124/LZRC/5/65536/warm           	     180	    155461 ns/op	 421.56 MB/s	  206480 B/op	      11 allocs/op
+BenchmarkMA124/LZRC/5/65536/cold           	     180	    172474 ns/op	 379.98 MB/s	  337944 B/op	      18 allocs/op
+BenchmarkMA124/LZRC/5/65536/no-window      	     180	    167611 ns/op	 391.00 MB/s	  206880 B/op	      19 allocs/op
+BenchmarkMA124/LZRC/33/4096/warm           	     180	     38300 ns/op	 106.94 MB/s	   20184 B/op	      10 allocs/op
+BenchmarkMA124/LZRC/33/4096/cold           	     180	     56953 ns/op	  71.92 MB/s	  151648 B/op	      17 allocs/op
+BenchmarkMA124/LZRC/33/4096/no-window      	     180	     45662 ns/op	  89.70 MB/s	   20584 B/op	      18 allocs/op
+BenchmarkMA124/LZRC/33/65536/warm          	     180	    358210 ns/op	 182.95 MB/s	  154584 B/op	      20 allocs/op
+BenchmarkMA124/LZRC/33/65536/cold          	     180	    383332 ns/op	 170.96 MB/s	  286048 B/op	      27 allocs/op
+BenchmarkMA124/LZRC/33/65536/no-window     	     180	    370658 ns/op	 176.81 MB/s	  154984 B/op	      28 allocs/op
+PASS

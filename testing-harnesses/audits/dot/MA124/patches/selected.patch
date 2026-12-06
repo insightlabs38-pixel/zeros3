@@ -1,0 +1,139 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -9275,7 +9275,7 @@
+ 	switch {
+ 	case b.lens[i]&packBlockRaw != 0:
+ 		copy(dst, p)
+-	case b.coder == packCoderLZRC && dict.wins != nil && len(dst) <= 1<<nativeBlockLog:
++	case b.coder == packCoderLZRC && len(dict.data) != 0 && dict.wins != nil && len(dst) <= 1<<nativeBlockLog:
+ 		wp := dict.wins.Get().(*[]byte)
+ 		w := (*wp)[:len(dict.data)+len(dst)]
+ 		m := *dict.model
+@@ -9288,20 +9288,27 @@
+ 			return fmt.Errorf("block %d: %w", i, err)
+ 		}
+ 	case b.coder == packCoderLZRC:
+-		if len(win) != len(dict.data)+len(dst) {
+-			win = make([]byte, len(dict.data)+len(dst))
++		prefix := len(dict.data)
++		if prefix == 0 {
++			win = dst // without a dictionary, dst is the complete history window
++		} else {
++			if len(win) != prefix+len(dst) {
++				win = make([]byte, prefix+len(dst))
++			}
++			copy(win, dict.data)
+ 		}
+-		copy(win, dict.data)
+ 		var m lzrcModel
+ 		if dict.model != nil {
+ 			m = *dict.model
+ 		} else {
+ 			m.reset()
+ 		}
+-		if err := lzrcDecode(win, len(dict.data), p, &m); err != nil {
++		if err := lzrcDecode(win, prefix, p, &m); err != nil {
+ 			return fmt.Errorf("block %d: %w", i, err)
+ 		}
+-		copy(dst, win[len(dict.data):])
++		if prefix != 0 {
++			copy(dst, win[prefix:])
++		}
+ 	default:
+ 		if err := inflateExact(dst, p, dict.data); err != nil {
+ 			return fmt.Errorf("block %d is malformed or does not end at the block length (%w)", i, errChunkCorrupt)
+@@ -9353,7 +9360,7 @@
+ 	var win []byte
+ 	for i := range b.lens {
+ 		lo, hi := b.blockSpan(i, logical)
+-		if b.coder == packCoderLZRC && b.lens[i]&packBlockRaw == 0 && d.wins == nil {
++		if b.coder == packCoderLZRC && b.lens[i]&packBlockRaw == 0 && d.wins == nil && len(d.data) != 0 {
+ 			win = slices.Grow(win[:0], len(d.data)+hi-lo)[:len(d.data)+hi-lo]
+ 		}
+ 		if err := b.decodeBlock(i, stored[b.offs[i]:b.offs[i]+int(b.lens[i]&^packBlockRaw)], d, dst[lo:hi], checkBlocks, win); err != nil {
+@@ -9389,20 +9396,25 @@
+ 	errs := make([]error, n)
+ 	var next atomic.Int32
+ 	work := func() {
+-		wp, _ := lzrcWindows.Get().(*[]byte)
+-		if wp == nil {
+-			wp = new([]byte)
++		var wp *[]byte
++		if d.wins == nil && len(d.data) != 0 {
++			wp, _ = lzrcWindows.Get().(*[]byte)
++			if wp == nil {
++				wp = new([]byte)
++			}
+ 		}
+ 		for i := int(next.Add(1)) - 1; i < n; i = int(next.Add(1)) - 1 {
+ 			lo, hi := b.blockSpan(i, logical)
+ 			var win []byte
+-			if d.wins == nil { // a pooled dictionary window needs no scratch window
++			if wp != nil {
+ 				win = slices.Grow((*wp)[:0], len(d.data)+hi-lo)[:len(d.data)+hi-lo]
+ 				*wp = win
+ 			}
+ 			errs[i] = b.decodeBlock(i, stored[b.offs[i]:b.offs[i]+int(b.lens[i]&^packBlockRaw)], d, dst[lo:hi], checkBlocks, win)
+ 		}
+-		lzrcWindows.Put(wp)
++		if wp != nil {
++			lzrcWindows.Put(wp)
++		}
+ 	}
+ 	var wg sync.WaitGroup
+ 	for k := 1; k < n && blockDecodeHelper(); k++ {
+@@ -9667,9 +9679,10 @@
+ 		t0 = time.Now()
+ 	}
+ 	// The record header, block header and table come first; the block count follows from the lengths.
+-	head := make([]byte, packRecordHeaderSize+packBlockHeader+packBlockEntry*((int(loc.logical)>>packBlockMinLog)+1))
+-	head = head[:min(len(head), packRecordHeaderSize+int(loc.stored))]
+-	if err := w.readAt(path, head, int64(loc.off)-packRecordHeaderSize); err != nil {
++	headLen := packRecordHeaderSize + packBlockHeader + packBlockEntry*((int(loc.logical)>>packBlockMinLog)+1)
++	headLen = min(headLen, packRecordHeaderSize+int(loc.stored))
++	head, err := w.viewAt(path, int64(loc.off)-packRecordHeaderSize, headLen)
++	if err != nil {
+ 		return nil, 0, fmt.Errorf("pack: reading chunk %x: %w", sum, err)
+ 	}
+ 	var want [packRecordHeaderSize]byte
+@@ -9706,9 +9719,17 @@
+ func (st *packState) decodeSpan(sum [32]byte, loc packLoc, b packBlocks, off, end int64, f io.ReaderAt, t0 time.Time, tr *packTrace) ([]byte, int64, error) {
+ 	first, last := int(off>>b.log), int((end-1)>>b.log)
+ 	p0, p1 := b.offs[first], b.offs[last]+int(b.lens[last]&^packBlockRaw)
+-	payload := make([]byte, p1-p0)
+-	if _, err := f.ReadAt(payload, int64(loc.off)+int64(p0)); err != nil {
+-		return nil, 0, fmt.Errorf("pack: reading chunk %x: %w", sum, err)
++	pos := int64(loc.off) + int64(p0)
++	var payload []byte
++	var readErr error
++	if r, ok := f.(packReader); ok {
++		payload, readErr = r.w.viewAt(r.path, pos, p1-p0)
++	} else {
++		payload = make([]byte, p1-p0)
++		_, readErr = f.ReadAt(payload, pos)
++	}
++	if readErr != nil {
++		return nil, 0, fmt.Errorf("pack: reading chunk %x: %w", sum, readErr)
+ 	}
+ 	var t1 time.Time
+ 	if !t0.IsZero() {
+@@ -9938,6 +9959,19 @@
+ 	return buf[off-start : need-start], nil
+ }
+ 
++// viewAt returns a read-only view of a pack window. Eviction only drops
++// references, so a synchronous decoder may continue to read the view.
++func (w *packWindows) viewAt(path string, off int64, n int) ([]byte, error) {
++	if w != nil {
++		return w.get(path, off, int64(n))
++	}
++	b := make([]byte, n)
++	if err := w.readAt(path, b, off); err != nil {
++		return nil, err
++	}
++	return b, nil
++}
++
+ // readAt reads n bytes at off of the pack file at path, through w when it is set.
+ func (w *packWindows) readAt(path string, p []byte, off int64) error {
+ 	if w != nil {
