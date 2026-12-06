@@ -1,0 +1,36 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -19078,7 +19078,8 @@
+ 	// so there is no in-memory snapshot state for OpenStore to rebuild at
+ 	// replay time, and this field is the only new thing OpenStore adds
+ 	// for M8E.
+-	snapshotMu sync.RWMutex
++	snapshotMu          sync.RWMutex
++	snapshotPageRead234 func([32]byte) ([]byte, bool, error)
+ 
+ 	// packSt is the pack locator snapshot (section 4b). It is an
+ 	// acceleration structure rebuilt from the immutable packs at open and
+@@ -59006,6 +59007,11 @@
+ 		if notePage != nil {
+ 			notePage(sum)
+ 		}
++		if s.snapshotPageRead234 != nil {
++			if b, ok, e := s.snapshotPageRead234(sum); ok || e != nil {
++				return b, e
++			}
++		}
+ 		return readBoundedFile(filepath.Join(dir, hex.EncodeToString(sum[:])), metaPageLimit)
+ 	}, func(key []byte, entry *objectEntry) error {
+ 		if uint64(len(d.Entries)) >= i.rows || !validSnapshotUUID(entry.manifestUUID) || entry.seq != 0 {
+@@ -59390,6 +59396,11 @@
+ 	var spans [][]byte
+ 	n, _, e := walkMetadataTreeHooks177(i.root, func(sha [32]byte) ([]byte, error) {
+ 
++		if s.snapshotPageRead234 != nil {
++			if b, ok, e := s.snapshotPageRead234(sha); ok || e != nil {
++				return b, e
++			}
++		}
+ 		path := filepath.Join(dir, hex.EncodeToString(sha[:]))
+ 		// Tree decoding owns keys, strings and row fields before it
+ 		// visits a child. The next read may reuse the raw page scratch.
