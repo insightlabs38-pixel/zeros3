@@ -1,0 +1,57 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -14859,6 +14859,26 @@
+ 	return nil
+ }
+ 
++// cloneSegmentDigest snapshots the stdlib SHA-256 state without replaying
++// segment data. The marshaled-state fallback also covers SHA backends that
++// support serialization but do not implement the optional Cloner.
++func cloneSegmentDigest(src hash.Hash) (hash.Hash, error) {
++	if c, ok := src.(hash.Cloner); ok {
++		if h, err := c.Clone(); err == nil {
++			return h, nil
++		}
++	}
++	state, err := src.(encoding.BinaryMarshaler).MarshalBinary()
++	if err != nil {
++		return nil, err
++	}
++	h := sha256.New()
++	if err := h.(encoding.BinaryUnmarshaler).UnmarshalBinary(state); err != nil {
++		return nil, err
++	}
++	return h, nil
++}
++
+ // seal turns a segment that nobody appends to into an ordinary pack-v1 file:
+ // append index and footer, fsync, prove the file byte for byte, rename into
+ // packs/, fsync both directories, swap the locator descriptor. A segment with
+@@ -14877,17 +14897,22 @@
+ 		}
+ 		return syncDir(dir)
+ 	}
+-	index := make([]byte, len(seg.entries)*packIndexEntrySize)
++	indexBytes := len(seg.entries) * packIndexEntrySize
++	tail := make([]byte, indexBytes+packFooterSize)
++	index := tail[:indexBytes:indexBytes]
+ 	for i, e := range seg.entries {
+ 		putPackIndexEntry(index[i*packIndexEntrySize:], e)
+ 	}
+-	h := seg.h
++	// The rolling digest covers only the durable record prefix. A failed
++	// seal can retry on this same segment, so hash the index on a copy.
++	h, err := cloneSegmentDigest(seg.h)
++	if err != nil {
++		return fmt.Errorf("segments: preparing seal checksum: %w", err)
++	}
+ 	h.Write(index)
+ 	var bodySHA [32]byte
+ 	h.Sum(bodySHA[:0])
+-	var ft [packFooterSize]byte
+-	putPackFooter(ft[:], uint64(len(seg.entries)), uint64(seg.size), bodySHA, crc32.Checksum(index, packCRC))
+-	tail := append(index, ft[:]...)
++	putPackFooter(tail[indexBytes:], uint64(len(seg.entries)), uint64(seg.size), bodySHA, crc32.Checksum(index, packCRC))
+ 	if _, err := segWriteAt(seg.f, tail, seg.size); err != nil {
+ 		return err
+ 	}

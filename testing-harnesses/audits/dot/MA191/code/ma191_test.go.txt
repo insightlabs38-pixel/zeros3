@@ -1,0 +1,157 @@
+//go:build linux
+
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"runtime"
+	"strconv"
+	"testing"
+	"time"
+)
+
+func ma191Body(i int) []byte {
+	var data [512]byte
+	binary.LittleEndian.PutUint64(data[:], uint64(i))
+	for j := 8; j < len(data); j++ {
+		data[j] = byte(j*13 + i/7)
+	}
+	return data[:]
+}
+func ma191Stage(t *testing.T, n int) (*Store, *segment) {
+	t.Helper()
+	s, e := OpenStore(t.TempDir())
+	if e != nil {
+		t.Fatal(e)
+	}
+	t.Cleanup(func() { _ = s.Close() })
+	for base := 0; base < n; base += 128 {
+		var req segReq
+		for i := base; i < min(n, base+128); i++ {
+			data := ma191Body(i)
+			req.recs = append(req.recs, segRecord{sum: sha256.Sum256(data), data: data})
+		}
+		if e := s.segs.runBatch([]*segReq{&req}); e != nil {
+			t.Fatal(e)
+		}
+	}
+	seg := s.segs.active
+	if seg == nil || len(seg.entries) != n {
+		t.Fatal("segment fixture row count")
+	}
+	s.segs.active = nil // expose a standalone retired segment to the seal code
+	t.Cleanup(func() { seg.f.Close() })
+	return s, seg
+}
+func ma191Check(t *testing.T, s *Store, seg *segment, n int, old os.FileInfo) {
+	t.Helper()
+	files, e := listPackInventory(s.root, 1)
+	if e != nil || len(files) != 1 {
+		t.Fatal("published pack", len(files), e)
+	}
+	now, e := os.Stat(files[0].path)
+	if e != nil || !os.SameFile(old, now) || now.Size() != seg.size+int64(n*packIndexEntrySize+packFooterSize) {
+		t.Fatal("seal inode/size check", e)
+	}
+	// Ordinary reads authenticate each row but do not rehash the whole
+	// pack. Exercise that independent full-body validation too.
+	if _, _, e := verifyPackFile(files[0].path); e != nil {
+		t.Fatalf("sealed pack fails independent body verification: %v", e)
+	}
+
+	for i := 0; i < n; i += max(1, n/37) {
+		want := ma191Body(i)
+		got, e := s.casRead(sha256.Sum256(want))
+		if e != nil || !bytes.Equal(want, got) {
+			t.Fatalf("sealed record %d: %v", i, e)
+		}
+	}
+}
+func TestMA191Retry(t *testing.T) {
+	for _, mode := range []string{"before-write", "short-write", "sync"} {
+		t.Run(mode, func(t *testing.T) {
+			s, seg := ma191Stage(t, 96)
+			before, e := os.Stat(seg.path)
+			if e != nil {
+				t.Fatal(e)
+			}
+			origWrite, origSync := segWriteAt, segSync
+			fault := errors.New("synthetic transient local seal failure")
+			if mode == "sync" {
+				segSync = func(f *os.File) error {
+					if f == seg.f {
+						return fault
+					}
+					return origSync(f)
+				}
+			} else {
+				segWriteAt = func(f *os.File, b []byte, off int64) (int, error) {
+					if f != seg.f || off != seg.size {
+						return origWrite(f, b, off)
+					}
+					if mode == "short-write" {
+						n, e := origWrite(f, b[:len(b)/2], off)
+						if e != nil {
+							return n, e
+						}
+						return n, io.ErrShortWrite
+					}
+					return 0, fault
+				}
+			}
+			e = s.segs.seal(seg)
+			segWriteAt, segSync = origWrite, origSync
+			if !(errors.Is(e, fault) || errors.Is(e, io.ErrShortWrite)) {
+				t.Fatalf("did not see requested local fault: %v", e)
+			}
+			want := ma191Body(17)
+			got, e := s.casRead(sha256.Sum256(want))
+			if e != nil || !bytes.Equal(want, got) {
+				t.Fatal("last durable raw row unavailable", e)
+			}
+			if e := s.segs.seal(seg); e != nil {
+				t.Fatalf("retry after transient local fault: %v", e)
+			}
+			ma191Check(t, s, seg, 96, before)
+		})
+	}
+}
+func TestMA191SealPanel(t *testing.T) {
+	count := os.Getenv("MA191_N")
+	if count == "" {
+		t.Skip("set MA191_N")
+	}
+	n, e := strconv.Atoi(count)
+	if e != nil {
+		t.Fatal(e)
+	}
+	for j := 0; j < 6; j++ {
+		s, seg := ma191Stage(t, n)
+		old, e := os.Stat(seg.path)
+		if e != nil {
+			t.Fatal(e)
+		}
+		runtime.GC()
+		var a, b runtime.MemStats
+		runtime.ReadMemStats(&a)
+		start := time.Now()
+		e = s.segs.seal(seg)
+		dt := time.Since(start)
+		runtime.ReadMemStats(&b)
+		if e != nil {
+			t.Fatal(e)
+		}
+		ma191Check(t, s, seg, n, old)
+		st := s.packSnap()
+		if len(st.packs) != 1 {
+			t.Fatal("pack shape")
+		}
+		fmt.Printf("MA191 variant=%s n=%d p=%d rep=%d ns=%d alloc=%d id=%s append=%d\n", os.Getenv("MA191_VARIANT"), n, runtime.GOMAXPROCS(0), j, dt.Nanoseconds(), b.TotalAlloc-a.TotalAlloc, st.packs[0].id, n*packIndexEntrySize+packFooterSize)
+	}
+}

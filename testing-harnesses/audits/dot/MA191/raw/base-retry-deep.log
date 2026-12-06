@@ -1,0 +1,12 @@
+=== RUN   TestMA191Retry
+=== RUN   TestMA191Retry/before-write
+    ma191_test.go:121: sealed pack fails independent body verification: pack: body checksum mismatch
+=== RUN   TestMA191Retry/short-write
+    ma191_test.go:121: sealed pack fails independent body verification: pack: body checksum mismatch
+=== RUN   TestMA191Retry/sync
+    ma191_test.go:121: sealed pack fails independent body verification: pack: body checksum mismatch
+--- FAIL: TestMA191Retry (0.01s)
+    --- FAIL: TestMA191Retry/before-write (0.00s)
+    --- FAIL: TestMA191Retry/short-write (0.00s)
+    --- FAIL: TestMA191Retry/sync (0.00s)
+FAIL

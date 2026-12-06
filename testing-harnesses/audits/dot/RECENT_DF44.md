@@ -86,3 +86,5 @@ The audit branch root is historical. Work in a detached checkout of closed DF44 
 - **MA189** use short shifts in tiny locator buckets and two extra partition bits only in the measured medium-size window. Apply MA189/patches/bounded-sort.patch after MA188. Cumulative SHA-256: 8c1cea83e1d1353b6cad27ea7dad79ebdcddbfcbf2b4ab6a295dbc36e858882e. Duplicate census stays an independent prototype.
 
 - **MA190** size primary and fallback rows exactly when the immutable sorted locator has many repeated digests. Apply MA190/patches/selected.patch after MA189. Cumulative SHA-256: 2ed205c7cf9f4fa07d79e3d4cf9eb8a0d8b2f083221c936cbe43731febe64d19.
+
+- **MA191** retain the durable prefix digest for local seal retries; assemble the native pack tail in one allocation. Apply MA191/patches/selected.patch after MA190. Cumulative SHA-256: a6294a9f85ec17756de1736c75bf58bd82f6d3bb632feeaa3b44458a9b614c7b.

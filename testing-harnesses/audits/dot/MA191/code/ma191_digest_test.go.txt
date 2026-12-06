@@ -1,0 +1,38 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding"
+	"hash"
+	"testing"
+)
+
+type ma191SerializedDigest struct{ hash.Hash }
+
+func (h ma191SerializedDigest) MarshalBinary() ([]byte, error) {
+	return h.Hash.(encoding.BinaryMarshaler).MarshalBinary()
+}
+
+func TestMA191CopiedDigest(t *testing.T) {
+	prefix := bytes.Repeat([]byte{1, 7, 4, 19}, 99)
+	suffix := []byte("native index")
+	for _, fallback := range []bool{false, true} {
+		p := sha256.New()
+		p.Write(prefix)
+		src := p
+		if fallback {
+			src = ma191SerializedDigest{p}
+		}
+		copy, e := cloneSegmentDigest(src)
+		if e != nil {
+			t.Fatal(e)
+		}
+		copy.Write(suffix)
+		body := append(bytes.Clone(prefix), suffix...)
+		want, unchanged := sha256.Sum256(body), sha256.Sum256(prefix)
+		if !bytes.Equal(copy.Sum(nil), want[:]) || !bytes.Equal(p.Sum(nil), unchanged[:]) {
+			t.Fatal("digest copy did not preserve prefix", fallback)
+		}
+	}
+}
