@@ -1,0 +1,22 @@
+=== RUN   TestLR90ActualRemote
+LR90NATIVE	3	155	37704	47	108	4557616
+--- PASS: TestLR90ActualRemote (5.82s)
+=== RUN   TestMA150HeaderPass
+HDR150	short	0	0	4	4	18844	18844
+HDR150	raw	0	5504	100	100	3529020	3529020
+HDR150	blocked	43	9992	181	138	1615116	1613568
+HDR150	mixed	28	9632	172	144	3511561	3510553
+HDR150	long	43	8444	261	218	4209813	4208265
+HDR150	lzrc-dictionary	75	61242	307	307	3037463	3037463
+--- PASS: TestMA150HeaderPass (40.04s)
+=== RUN   TestDF22RemoteOffloadReadRecallCollect
+    zeros3_df22_remote_test.go:156: offload: {DryRun:false KeptMetadata:1 Packs:16 Objects:10 Bundles:4 PackBytes:16925259 ObjectBytes:16926409 VerifyBytes:16926409 StubBytes:131072 PendingPacks:0 PendingBytes:0 Remote:{Gets:26 GetBytes:18080684 Puts:10 PutBytes:16926409 Heads:10 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:2.078656306695975 LinkMBps:240.7710096054258 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0}}
+--- PASS: TestDF22RemoteOffloadReadRecallCollect (4.43s)
+=== RUN   TestDF23NativeRemoteSpans
+    zeros3_df23_codec_test.go:373: LZRC 4 KiB range: 23040 remote bytes per read
+--- PASS: TestDF23NativeRemoteSpans (31.98s)
+=== RUN   TestDF23RemoteSpanBlocked
+    zeros3_df23_test.go:212: blocked 4 KiB range: 25600 remote bytes per read
+--- PASS: TestDF23RemoteSpanBlocked (7.06s)
+PASS
+ok  	zeros3	90.373s

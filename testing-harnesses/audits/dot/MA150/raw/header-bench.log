@@ -1,0 +1,37 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA150HeaderFiles/short/with-2         	    1023	    133348 ns/op	   88990 B/op	      21 allocs/op
+BenchmarkMA150HeaderFiles/short/with-2         	    1156	    136225 ns/op	   88984 B/op	      21 allocs/op
+BenchmarkMA150HeaderFiles/short/with-2         	    1065	    131408 ns/op	   88984 B/op	      21 allocs/op
+BenchmarkMA150HeaderFiles/short/with-2         	    1104	    135394 ns/op	   88984 B/op	      21 allocs/op
+BenchmarkMA150HeaderFiles/short/skip-2         	    1166	    139153 ns/op	   88984 B/op	      21 allocs/op
+BenchmarkMA150HeaderFiles/short/skip-2         	     907	    151522 ns/op	   88984 B/op	      21 allocs/op
+BenchmarkMA150HeaderFiles/short/skip-2         	     920	    163406 ns/op	   88984 B/op	      21 allocs/op
+BenchmarkMA150HeaderFiles/short/skip-2         	    1045	    144269 ns/op	   88984 B/op	      21 allocs/op
+BenchmarkMA150HeaderFiles/raw/with-2           	       5	  28280910 ns/op	  329048 B/op	      32 allocs/op
+BenchmarkMA150HeaderFiles/raw/with-2           	       5	  29696305 ns/op	  329048 B/op	      32 allocs/op
+BenchmarkMA150HeaderFiles/raw/with-2           	       4	  30441578 ns/op	  329048 B/op	      32 allocs/op
+BenchmarkMA150HeaderFiles/raw/with-2           	       5	  29085933 ns/op	  329048 B/op	      32 allocs/op
+BenchmarkMA150HeaderFiles/raw/skip-2           	       4	  37074406 ns/op	  329048 B/op	      32 allocs/op
+BenchmarkMA150HeaderFiles/raw/skip-2           	       2	  72739892 ns/op	  329048 B/op	      32 allocs/op
+BenchmarkMA150HeaderFiles/raw/skip-2           	       5	  28977519 ns/op	  329048 B/op	      32 allocs/op
+BenchmarkMA150HeaderFiles/raw/skip-2           	       5	  28761500 ns/op	  329048 B/op	      32 allocs/op
+BenchmarkMA150HeaderFiles/blocked/with-2       	      13	   9466219 ns/op	  491064 B/op	     674 allocs/op
+BenchmarkMA150HeaderFiles/blocked/with-2       	      14	   9911978 ns/op	  491064 B/op	     674 allocs/op
+BenchmarkMA150HeaderFiles/blocked/with-2       	      14	   9515291 ns/op	  491064 B/op	     674 allocs/op
+BenchmarkMA150HeaderFiles/blocked/with-2       	      14	   9759058 ns/op	  491072 B/op	     674 allocs/op
+BenchmarkMA150HeaderFiles/blocked/skip-2       	      14	   9708517 ns/op	  475728 B/op	     354 allocs/op
+BenchmarkMA150HeaderFiles/blocked/skip-2       	      13	  10298177 ns/op	  475712 B/op	     354 allocs/op
+BenchmarkMA150HeaderFiles/blocked/skip-2       	      14	  10002555 ns/op	  475704 B/op	     354 allocs/op
+BenchmarkMA150HeaderFiles/blocked/skip-2       	      14	  10197494 ns/op	  475704 B/op	     354 allocs/op
+BenchmarkMA150HeaderFiles/mixed/with-2         	       5	  26156969 ns/op	  464184 B/op	     459 allocs/op
+BenchmarkMA150HeaderFiles/mixed/with-2         	       5	  24756118 ns/op	  464184 B/op	     459 allocs/op
+BenchmarkMA150HeaderFiles/mixed/with-2         	       5	  24579429 ns/op	  464184 B/op	     459 allocs/op
+BenchmarkMA150HeaderFiles/mixed/with-2         	       5	  25426236 ns/op	  464184 B/op	     459 allocs/op
+BenchmarkMA150HeaderFiles/mixed/skip-2         	       5	  24629965 ns/op	  453960 B/op	     246 allocs/op
+BenchmarkMA150HeaderFiles/mixed/skip-2         	       5	  24858332 ns/op	  453960 B/op	     246 allocs/op
+BenchmarkMA150HeaderFiles/mixed/skip-2         	       5	  25605997 ns/op	  453960 B/op	     246 allocs/op
+BenchmarkMA150HeaderFiles/mixed/skip-2         	       5	  25057904 ns/op	  453960 B/op	     246 allocs/op
+PASS

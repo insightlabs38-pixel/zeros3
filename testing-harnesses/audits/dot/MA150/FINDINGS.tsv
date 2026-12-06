@@ -1,0 +1,6 @@
+id	area	result	selection
+MA150-A	private input and validation	reusable input and no construction of unused block arrays; largest allocation-count signal	selected together
+MA150-B	wire assembly	single flat result avoids another append of payload; CPU benefit inconsistent	selected inside combined only
+MA150-C	unused citation reads	43 fewer local reads in 43-record dictionary-free blocked pack; exact existing path with cited LZRC dictionaries	selected
+MA150-D	wall time	mixed variability in single-order screen; 360 paired cells yielded near-neutral file time with stable heaped-byte reductions	no speed claim
+MA150-E	header escape control	one lazy reusable fixed header preserves read path; not compounded into preferred source	separate patch

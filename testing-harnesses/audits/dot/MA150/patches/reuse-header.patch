@@ -1,0 +1,36 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -42978,6 +42978,7 @@
+ 	rawLog := remoteRawBlockLog
+ 	bs := uint32(1) << rawLog
+ 	align := (-objectOffset) & int64(bs-1) // pack offsets on the object's page grid
++	var bh []byte                          // ReaderAt does not retain its immediate scratch.
+ 	head := []byte(remoteReadIndexMagic)
+ 	head = append(head, remoteReadIndexVersion, rawLog, 0, 0, 0, 0, 0, 0)
+ 	head = binary.LittleEndian.AppendUint32(head, uint32(align))
+@@ -42987,8 +42988,10 @@
+ 	cited := map[[32]byte]bool{}
+ 	for _, e := range entries {
+ 		if isBlockedCodec(e.codec) && e.stored >= packBlockHeader {
+-			var bh [packBlockHeader]byte
+-			if _, err := f.ReadAt(bh[:], int64(e.off)); err != nil {
++			if bh == nil {
++				bh = make([]byte, packBlockHeader)
++			}
++			if _, err := f.ReadAt(bh, int64(e.off)); err != nil {
+ 				return nil, err
+ 			}
+ 			cited[[32]byte(bh[4:36])] = true
+@@ -43019,8 +43022,10 @@
+ 			}
+ 			kind = remoteReadRaw
+ 		case isBlockedCodec(e.codec):
+-			var bh [packBlockHeader]byte
+-			if _, err := f.ReadAt(bh[:], int64(e.off)); err != nil {
++			if bh == nil {
++				bh = make([]byte, packBlockHeader)
++			}
++			if _, err := f.ReadAt(bh, int64(e.off)); err != nil {
+ 				return nil, err
+ 			}
+ 			n := int(binary.LittleEndian.Uint16(bh[2:4]))

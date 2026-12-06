@@ -1,0 +1,22 @@
+=== RUN   TestLR90ActualRemote
+LR90NATIVE	3	155	37704	47	108	4557616
+--- PASS: TestLR90ActualRemote (5.84s)
+=== RUN   TestMA150HeaderReuse
+REUSE150	short	standalone	23	23	4
+REUSE150	short	combined	21	21	4
+REUSE150	raw	standalone	46	46	148
+REUSE150	raw	combined	32	32	148
+REUSE150	blocked	standalone	427	300	268
+REUSE150	blocked	combined	98	35	204
+REUSE150	mixed	standalone	300	217	254
+REUSE150	mixed	combined	76	35	212
+REUSE150	long	standalone	426	299	386
+REUSE150	long	combined	98	35	322
+REUSE150	lzrc-dictionary	standalone	487	338	307
+REUSE150	lzrc-dictionary	combined	181	32	307
+--- PASS: TestMA150HeaderReuse (46.46s)
+=== RUN   TestDF23RemoteSpanBlocked
+    zeros3_df23_test.go:212: blocked 4 KiB range: 25600 remote bytes per read
+--- PASS: TestDF23RemoteSpanBlocked (7.23s)
+PASS
+ok  	zeros3	60.575s
