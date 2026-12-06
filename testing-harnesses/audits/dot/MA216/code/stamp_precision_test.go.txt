@@ -1,0 +1,23 @@
+package main
+import (
+ "fmt"
+ "testing"
+ "time"
+)
+func TestStampPrecisionParity(t *testing.T) {
+ seen:=map[[2]int64]string{}
+ for _,year:=range []int{-9000,1,1899,1970,1999,2000,2038,9999,20000}{
+  for _,offset:=range []int{-12*3600,-90*60,0,90*60,14*3600}{
+   for _,day:=range []int{1,28,29,31}{
+    for _,ns:=range []int{0,1,999,999999,1000000,1000001,999000000,999999999}{
+     stamp:=time.Date(year,time.December,day,23,59,59,ns,time.FixedZone("test",offset))
+     key:=[2]int64{stamp.Unix(),int64(stamp.Nanosecond()/1e6)}
+     want:=stamp.UTC().Format("2006-01-02T15:04:05.000Z")
+     if expect,ok:=seen[key];ok && expect!=want{t.Fatal(key,expect,want)}
+     seen[key]=want
+    }
+   }
+  }
+ }
+ fmt.Printf("MA216STAMP count=%d\n",len(seen))
+}

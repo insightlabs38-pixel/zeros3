@@ -1,0 +1,47 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -30035,6 +30035,9 @@
+ 	}
+ 	return packed >= 21 && shifts >= 9
+ }
++
++var ma216Stamp, ma216ETag bool
++
+ func (s *Store) renderListContents163(dst []xmlContent, rows []listedObject, enc func(string) string) error {
+ 	// Bound speculative work even when a whole wide page has scattered keys.
+ 	const width = 256
+@@ -30069,9 +30072,33 @@
+ 		}
+ 	}
+ 	var order []listMetadataLocation163
++	var lastStampText, lastETag, lastQuoted string
++	var lastSeconds int64
++	var lastMillis int
++	var haveStamp, haveETag bool
+ 	render := func(i int, stamp time.Time) {
+ 		obj := rows[i]
+-		dst[i] = xmlContent{Key: enc(obj.key), LastModified: iso8601(stamp), ETag: `"` + obj.entry.etag + `"`, Size: obj.entry.size, StorageClass: "STANDARD"}
++		var stampText, quoted string
++		if ma216Stamp {
++			s, ms := stamp.Unix(), stamp.Nanosecond()/1e6
++			if !haveStamp || s != lastSeconds || ms != lastMillis {
++				lastStampText = iso8601(stamp)
++				lastSeconds, lastMillis, haveStamp = s, ms, true
++			}
++			stampText = lastStampText
++		} else {
++			stampText = iso8601(stamp)
++		}
++		if ma216ETag {
++			if !haveETag || lastETag != obj.entry.etag {
++				lastETag, haveETag = obj.entry.etag, true
++				lastQuoted = `"` + lastETag + `"`
++			}
++			quoted = lastQuoted
++		} else {
++			quoted = `"` + obj.entry.etag + `"`
++		}
++		dst[i] = xmlContent{Key: enc(obj.key), LastModified: stampText, ETag: quoted, Size: obj.entry.size, StorageClass: "STANDARD"}
+ 	}
+ 	if mask == nil {
+ 		for i, obj := range rows {
