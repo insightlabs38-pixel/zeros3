@@ -1,0 +1,34 @@
+=== RUN   TestLR63StorePrice
+    store63_test.go:181: groups	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	251	17	13	58914	12506	9062	26183
+    store63_test.go:205: cross	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	raw	65536	21026	11	84165	84150	44505	2295
+    store63_test.go:205: cross	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	raw	262144	20197	3	286363	284086	40387	2383
+    store63_test.go:205: cross	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	packed	65536	2454	9	188736	188715	27504	71162
+    store63_test.go:205: cross	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	packed	262144	2372	3	359061	359016	27053	71301
+    store63_test.go:218: plain	Newtonsoft.Json-13.0.3	70688
+    store63_test.go:181: groups	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	145	126	70	268955	131085	9159	165677
+    store63_test.go:205: cross	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	raw	65536	147967	10	140642	77187	86440	3160
+    store63_test.go:205: cross	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	raw	262144	149207	3	262866	251959	83645	3114
+    store63_test.go:205: cross	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	packed	65536	40491	14	77917	77493	33962	72130
+    store63_test.go:205: cross	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	packed	262144	39889	4	283167	265074	34696	71987
+    store63_test.go:218: plain	Newtonsoft.Json-13.0.4	79674
+    store63_test.go:181: groups	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	80	6	4	15031	9622	3236	6555
+    store63_test.go:205: cross	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	raw	65536	4266	2	212852	212845	9584	396
+    store63_test.go:205: cross	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	raw	262144	4254	1	259376	255678	7265	352
+    store63_test.go:205: cross	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	packed	65536	4333	4	107085	107068	8522	34868
+    store63_test.go:205: cross	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	packed	262144	4323	2	297531	297504	10379	34019
+    store63_test.go:218: plain	System.Collections.Immutable-9.0.4	34819
+    store63_test.go:181: groups	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	80	7	5	15177	7053	3265	6012
+    store63_test.go:205: cross	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	raw	65536	4026	3	151398	151374	9806	405
+    store63_test.go:205: cross	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	raw	262144	4062	1	253200	250226	8157	396
+    store63_test.go:205: cross	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	packed	65536	3417	4	107733	107699	9766	36180
+    store63_test.go:205: cross	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	packed	262144	3407	2	285721	285677	12301	34176
+    store63_test.go:218: plain	System.Collections.Immutable-10.0.4	33272
+    store63_test.go:181: groups	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	12	75	62	119898	32255	3265	170365
+    store63_test.go:205: cross	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	raw	65536	71323	4	66249	62110	34672	1430
+    store63_test.go:205: cross	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	raw	262144	71799	1	253200	154718	29890	1332
+    store63_test.go:205: cross	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	packed	65536	22708	6	70900	70380	14495	34476
+    store63_test.go:205: cross	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	packed	262144	22534	2	263700	251643	16599	33368
+    store63_test.go:218: plain	System.Collections.Immutable-10.0.4	33074
+--- PASS: TestLR63StorePrice (7.01s)
+PASS
+ok  	command-line-arguments	7.020s

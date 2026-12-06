@@ -1,0 +1,38 @@
+scope	base	target	mode	basis_alone	patch	warm_bytes	new_basis_total	base_sha256
+tune	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	raw	260466	30519	30519	290985	9e7ee62a4aecdb5cacbc648894c36d9d073748a7cd11f6a2d1bce83d368d652f
+tune	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	packed	286674	2315	2315	288989	9e7ee62a4aecdb5cacbc648894c36d9d073748a7cd11f6a2d1bce83d368d652f
+tune	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	vertical	266187	2338	2338	268525	9e7ee62a4aecdb5cacbc648894c36d9d073748a7cd11f6a2d1bce83d368d652f
+heldout	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	raw	260435	159302	159302	419737	8c1dd5c184b4e2e7ead06971ff3ebcb46783be972292d1deb1061744369b4d80
+heldout	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	packed	286676	29892	29892	316568	8c1dd5c184b4e2e7ead06971ff3ebcb46783be972292d1deb1061744369b4d80
+heldout	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	vertical	266215	27487	27487	293702	8c1dd5c184b4e2e7ead06971ff3ebcb46783be972292d1deb1061744369b4d80
+tune	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	raw	104930	4089	4089	109019	1e73799bb918cc13ba0277967ea8f9440856d6a0697c40dbf330053d37834507
+tune	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	packed	119485	4150	4150	123635	1e73799bb918cc13ba0277967ea8f9440856d6a0697c40dbf330053d37834507
+tune	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	vertical	106159	4198	4198	110357	1e73799bb918cc13ba0277967ea8f9440856d6a0697c40dbf330053d37834507
+heldout	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	raw	102838	3927	3927	106765	58af1a311758b721432c3d8098757760242b828f3dd8499f90503252c62029a9
+heldout	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	packed	116030	3220	3220	119250	58af1a311758b721432c3d8098757760242b828f3dd8499f90503252c62029a9
+heldout	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	vertical	103493	3278	3278	106771	58af1a311758b721432c3d8098757760242b828f3dd8499f90503252c62029a9
+larger-change	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	raw	104929	70542	70542	175471	97e10f063f734ca4024c60ae898fa83ee9dd3318d0aa4b2c8932dd6716a4f55b
+larger-change	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	packed	119478	18442	18442	137920	97e10f063f734ca4024c60ae898fa83ee9dd3318d0aa4b2c8932dd6716a4f55b
+larger-change	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	vertical	106155	16784	16784	122939	97e10f063f734ca4024c60ae898fa83ee9dd3318d0aa4b2c8932dd6716a4f55b
+selection	target	base	kind	frame_bytes	pub_posture
+selection	Newtonsoft.Json-13.0.4	Newtonsoft.Json-13.0.3	raw	159302	adjacent
+selection	Newtonsoft.Json-13.0.4	Newtonsoft.Json-13.0.3	packed	29892	adjacent
+selection	Newtonsoft.Json-13.0.4	Newtonsoft.Json-13.0.3	vertical	27487	adjacent
+selection	Newtonsoft.Json-13.0.4	Newtonsoft.Json-13.0.2	raw	159711	older
+selection	Newtonsoft.Json-13.0.4	Newtonsoft.Json-13.0.2	packed	30126	older
+selection	Newtonsoft.Json-13.0.4	Newtonsoft.Json-13.0.2	vertical	27758	older
+selection	Newtonsoft.Json-13.0.4	System.Collections.Immutable-10.0.4	raw	259925	unrelated
+selection	Newtonsoft.Json-13.0.4	System.Collections.Immutable-10.0.4	packed	287441	unrelated
+selection	Newtonsoft.Json-13.0.4	System.Collections.Immutable-10.0.4	vertical	265962	unrelated
+selection	System.Collections.Immutable-10.0.4	System.Collections.Immutable-10.0.3	raw	3927	adjacent
+selection	System.Collections.Immutable-10.0.4	System.Collections.Immutable-10.0.3	packed	3220	adjacent
+selection	System.Collections.Immutable-10.0.4	System.Collections.Immutable-10.0.3	vertical	3278	adjacent
+selection	System.Collections.Immutable-10.0.4	System.Collections.Immutable-9.0.4	raw	70542	older
+selection	System.Collections.Immutable-10.0.4	System.Collections.Immutable-9.0.4	packed	18442	older
+selection	System.Collections.Immutable-10.0.4	System.Collections.Immutable-9.0.4	vertical	16784	older
+selection	System.Collections.Immutable-10.0.4	System.Collections.Immutable-9.0.3	raw	70527	older
+selection	System.Collections.Immutable-10.0.4	System.Collections.Immutable-9.0.3	packed	18404	older
+selection	System.Collections.Immutable-10.0.4	System.Collections.Immutable-9.0.3	vertical	16746	older
+selection	System.Collections.Immutable-10.0.4	Newtonsoft.Json-13.0.3	raw	102853	unrelated
+selection	System.Collections.Immutable-10.0.4	Newtonsoft.Json-13.0.3	packed	110537	unrelated
+selection	System.Collections.Immutable-10.0.4	Newtonsoft.Json-13.0.3	vertical	100243	unrelated

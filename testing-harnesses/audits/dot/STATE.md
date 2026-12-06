@@ -1,7 +1,6 @@
 # ZeroS3 Dot research state
 
-- LR63 ACTIVE. Owner token: bd8b35fdd18a4014a37e5937ce514aa8. Heartbeat: 2026-12-06T02:26:27Z Lease: 45 minutes.
-- Latest closed baseline DF41 0b19341d42fc7d41d35b5f1b88e9794040a7d427 with preferred research patches through MA108. MA109 closed with no stack change. Observed DF42 8dc73d466158b87c3eefcea7778a3328889070b3 remains active final qualification.
-- Question: on authentic CLR release histories, can a bounded structural reuse lane beat same-budget raw/history and native semantic representations after persistent bytes, exact reconstruction and read work are counted?
-- Publication limited to audit/dot; no engine path changes.
-- First matrix captured seven exact official DLLs and eighty priced controls. Whole normalized deltas are substantially smaller for two larger changes; native matched controls and stock group/retention pricing in progress.
+- LR63 CLOSED: PROMISING for separately retained cold CLR release bases; normal-read gate failed. No preferred source change.
+- Measured DF41 0b19341d42fc7d41d35b5f1b88e9794040a7d427 through MA108, source d265557a625d57f1bc51d57725ca66a97b7f1466cb311ede3b8b01c6f6c50c76.
+- Results and reproducible native envelope comparators in LR63. Full CLR inverse, not just delta expansion, dominates warm replay.
+- Next MA110 contiguous CLR operand tables, body headers, IL operand validation and EH traversal, then reassess the rest of CLR semantics.

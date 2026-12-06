@@ -662,3 +662,5 @@ Native Loop emitted 193,665 offset positions but only 4,762 immediate per-kind r
 - **MA108:** Reprice broad item reservation only when whole-decode RSS is the constraint. A/A timing varied widely on this shared host. Separate process CPU of the counted walker did not establish a broad regression. Keep encoder-only scope until a deployment profile justifies broadening.
 
 - **MA109:** Retest exact resident run8 on a quiet machine if debug-heavy decode remains material. Isolated annotation and opaque fast paths save little whole-walker time and should not be combined speculatively.
+
+- **LR63:** A cold CLR release archive can benefit from pricing an already retained managed basis. Before any format work, profile full native CLR inverse by table/identity/IL phases and show a real retained-basis case. For low-latency access keep raw native frames; smaller compressed programs alone cannot remove whole CLR inverse.
