@@ -1,0 +1,13 @@
+operation	file	variant	samples	median_ns	median_B	median_allocs	ns_ratio	B_ratio	alloc_ratio
+decode	Microsoft.CodeAnalysis.Common-4.14.0.dll	rebased	6	297522923.0	80157048.0	74159.0	1.000000	1.000000	1.000000
+decode	Microsoft.CodeAnalysis.Common-4.14.0.dll	selected	4	260249547.5	80156128.0	74133.0	0.874721	0.999989	0.999649
+decode	Newtonsoft.Json-13.0.4.dll	rebased	6	46264748.5	15546176.0	15411.0	1.000000	1.000000	1.000000
+decode	Newtonsoft.Json-13.0.4.dll	selected	4	54332171.5	15545328.0	15390.0	1.174375	0.999945	0.998637
+decode	System.Linq-R2R-10.0.4.dll	rebased	6	16109427.0	5291952.0	4260.0	1.000000	1.000000	1.000000
+decode	System.Linq-R2R-10.0.4.dll	selected	4	16188695.0	5291088.0	4239.0	1.004921	0.999837	0.995070
+encode	Microsoft.CodeAnalysis.Common-4.14.0.dll	rebased	6	567649495.5	115109364.0	93498.0	1.000000	1.000000	1.000000
+encode	Microsoft.CodeAnalysis.Common-4.14.0.dll	selected	4	567121148.5	115108428.0	93472.0	0.999069	0.999992	0.999722
+encode	Newtonsoft.Json-13.0.4.dll	rebased	6	113350534.0	22796136.0	18972.0	1.000000	1.000000	1.000000
+encode	Newtonsoft.Json-13.0.4.dll	selected	4	126481897.0	22795280.0	18951.0	1.115847	0.999962	0.998893
+encode	System.Linq-R2R-10.0.4.dll	rebased	6	37729410.5	9222952.0	6109.0	1.000000	1.000000	1.000000
+encode	System.Linq-R2R-10.0.4.dll	selected	4	39333836.5	9222096.0	6088.0	1.042525	0.999907	0.996562

@@ -1,0 +1,223 @@
+=== RUN   TestDF38MetadataScale
+    zeros3_df38_econ_test.go:25: set ZEROS3_DF38_SCALE=1 (DF38 metadata scale lane)
+--- SKIP: TestDF38MetadataScale (0.00s)
+=== RUN   TestDF38Economics
+    zeros3_df38_econ_test.go:117: set ZEROS3_DF38_ECON=1 (DF38 economics lane)
+--- SKIP: TestDF38Economics (0.00s)
+=== RUN   TestDF38ManagedBackupSurvivesCollect
+--- PASS: TestDF38ManagedBackupSurvivesCollect (0.42s)
+=== RUN   TestDF38UnmanagedRefusesCollect
+--- PASS: TestDF38UnmanagedRefusesCollect (0.21s)
+=== RUN   TestDF38OverlappingRootsRelease
+--- PASS: TestDF38OverlappingRootsRelease (1.14s)
+=== RUN   TestDF38CollectFailsClosed
+=== RUN   TestDF38CollectFailsClosed/registry-missing
+    zeros3_df38_test.go:484: refused: remote collect: remote registry is missing: the repository's protection state is unknown (it is never recreated implicitly); nothing deleted
+=== RUN   TestDF38CollectFailsClosed/registry-corrupt
+    zeros3_df38_test.go:484: refused: remote collect: remote registry is damaged: digest mismatch; nothing deleted
+=== RUN   TestDF38CollectFailsClosed/registry-rolled-back
+    zeros3_df38_test.go:484: refused: remote collect: remote registry generation 1 is behind this owner's 2: it was rolled back; nothing deleted
+=== RUN   TestDF38CollectFailsClosed/registry-emptied-same-generation
+    zeros3_df38_test.go:484: refused: remote collect: remote registry generation 2 differs from the one this owner wrote; nothing deleted
+=== RUN   TestDF38CollectFailsClosed/registry-advanced-by-another-writer
+    zeros3_df38_test.go:484: refused: remote collect: remote registry generation 3 is ahead of this owner's 2: another process wrote it; nothing deleted
+=== RUN   TestDF38CollectFailsClosed/registry-foreign-repository
+    zeros3_df38_test.go:484: refused: remote collect: remote registry is repository b1e1d96477f63b573fbaefa28057f668, this store expects 168654eca4fd3305c14eb57147af8be1; nothing deleted
+=== RUN   TestDF38CollectFailsClosed/owner-epoch-moved
+    zeros3_df38_test.go:484: refused: remote collect: remote registry names owner epoch 2 (66d6791f), this store holds epoch 1 (a0f952c2): ownership moved to another directory; nothing deleted
+=== RUN   TestDF38CollectFailsClosed/manifest-missing
+    zeros3_df38_test.go:484: refused: remote collect: root 20261206-055333-9d0c4dd3c3a07606: remote get meta/roots/20261206-055333-9d0c4dd3c3a07606.zbr: remote object is missing; nothing deleted
+=== RUN   TestDF38CollectFailsClosed/manifest-corrupt
+    zeros3_df38_test.go:484: refused: remote collect: root 20261206-055333-45cf6bc7a60b79ef: manifest differs from its registry entry; nothing deleted
+=== RUN   TestDF38CollectFailsClosed/local-state-damaged
+    zeros3_df38_test.go:484: refused: remote collect refused: remote: REMOTE-MANAGED.json is damaged: digest mismatch
+=== RUN   TestDF38CollectFailsClosed/local-state-missing
+    zeros3_df38_test.go:484: refused: remote collect is disabled: the repository is not managed (run `zeros3 remote manage -init`; see docs/OPERATIONS.md)
+--- PASS: TestDF38CollectFailsClosed (3.61s)
+    --- PASS: TestDF38CollectFailsClosed/registry-missing (0.32s)
+    --- PASS: TestDF38CollectFailsClosed/registry-corrupt (0.31s)
+    --- PASS: TestDF38CollectFailsClosed/registry-rolled-back (0.25s)
+    --- PASS: TestDF38CollectFailsClosed/registry-emptied-same-generation (0.28s)
+    --- PASS: TestDF38CollectFailsClosed/registry-advanced-by-another-writer (0.26s)
+    --- PASS: TestDF38CollectFailsClosed/registry-foreign-repository (0.27s)
+    --- PASS: TestDF38CollectFailsClosed/owner-epoch-moved (0.26s)
+    --- PASS: TestDF38CollectFailsClosed/manifest-missing (0.85s)
+    --- PASS: TestDF38CollectFailsClosed/manifest-corrupt (0.28s)
+    --- PASS: TestDF38CollectFailsClosed/local-state-damaged (0.24s)
+    --- PASS: TestDF38CollectFailsClosed/local-state-missing (0.29s)
+=== RUN   TestDF38CollectRemoteFaults
+=== RUN   TestDF38CollectRemoteFaults/registry-403
+=== RUN   TestDF38CollectRemoteFaults/registry-503
+=== RUN   TestDF38CollectRemoteFaults/manifest-404
+=== RUN   TestDF38CollectRemoteFaults/manifest-500
+=== RUN   TestDF38CollectRemoteFaults/list-403
+--- PASS: TestDF38CollectRemoteFaults (2.90s)
+    --- PASS: TestDF38CollectRemoteFaults/registry-403 (0.23s)
+    --- PASS: TestDF38CollectRemoteFaults/registry-503 (0.78s)
+    --- PASS: TestDF38CollectRemoteFaults/manifest-404 (0.19s)
+    --- PASS: TestDF38CollectRemoteFaults/manifest-500 (1.46s)
+    --- PASS: TestDF38CollectRemoteFaults/list-403 (0.24s)
+=== RUN   TestDF38RolesAndCopies
+--- PASS: TestDF38RolesAndCopies (0.33s)
+=== RUN   TestDF38BundleRetainedWhole
+--- PASS: TestDF38BundleRetainedWhole (0.58s)
+=== RUN   TestDF38OwnerRestore
+--- PASS: TestDF38OwnerRestore (1.39s)
+=== RUN   TestDF38LegacyAdoption
+--- PASS: TestDF38LegacyAdoption (0.33s)
+=== RUN   TestDF38CreateCrashTable
+=== RUN   TestDF38CreateCrashTable/backup-captured
+=== RUN   TestDF38CreateCrashTable/backup-staged
+=== RUN   TestDF38CreateCrashTable/backup-manifest
+=== RUN   TestDF38CreateCrashTable/managed-intent
+=== RUN   TestDF38CreateCrashTable/managed-registry-put
+=== RUN   TestDF38CreateCrashTable/managed-fenced
+=== RUN   TestDF38CreateCrashTable/backup-committed
+--- PASS: TestDF38CreateCrashTable (2.97s)
+    --- PASS: TestDF38CreateCrashTable/backup-captured (0.40s)
+    --- PASS: TestDF38CreateCrashTable/backup-staged (0.33s)
+    --- PASS: TestDF38CreateCrashTable/backup-manifest (0.34s)
+    --- PASS: TestDF38CreateCrashTable/managed-intent (0.33s)
+    --- PASS: TestDF38CreateCrashTable/managed-registry-put (0.39s)
+    --- PASS: TestDF38CreateCrashTable/managed-fenced (0.89s)
+    --- PASS: TestDF38CreateCrashTable/backup-committed (0.29s)
+=== RUN   TestDF38ReleaseAndInitCrashes
+=== RUN   TestDF38ReleaseAndInitCrashes/release/managed-intent
+=== RUN   TestDF38ReleaseAndInitCrashes/release/managed-registry-put
+=== RUN   TestDF38ReleaseAndInitCrashes/release/managed-fenced
+=== RUN   TestDF38ReleaseAndInitCrashes/release/backup-released
+=== RUN   TestDF38ReleaseAndInitCrashes/init/managed-intent
+=== RUN   TestDF38ReleaseAndInitCrashes/init/managed-registry-put
+--- PASS: TestDF38ReleaseAndInitCrashes (1.16s)
+    --- PASS: TestDF38ReleaseAndInitCrashes/release/managed-intent (0.25s)
+    --- PASS: TestDF38ReleaseAndInitCrashes/release/managed-registry-put (0.27s)
+    --- PASS: TestDF38ReleaseAndInitCrashes/release/managed-fenced (0.24s)
+    --- PASS: TestDF38ReleaseAndInitCrashes/release/backup-released (0.25s)
+    --- PASS: TestDF38ReleaseAndInitCrashes/init/managed-intent (0.08s)
+    --- PASS: TestDF38ReleaseAndInitCrashes/init/managed-registry-put (0.07s)
+=== RUN   TestDF38ArtifactTamper
+=== RUN   TestDF38ArtifactTamper/file-content
+=== RUN   TestDF38ArtifactTamper/file-missing
+=== RUN   TestDF38ArtifactTamper/inventory-line
+=== RUN   TestDF38ArtifactTamper/record
+=== RUN   TestDF38ArtifactTamper/root
+=== RUN   TestDF38ArtifactTamper/sidecar-removed
+--- PASS: TestDF38ArtifactTamper (0.18s)
+    --- PASS: TestDF38ArtifactTamper/file-content (0.00s)
+    --- PASS: TestDF38ArtifactTamper/file-missing (0.00s)
+    --- PASS: TestDF38ArtifactTamper/inventory-line (0.00s)
+    --- PASS: TestDF38ArtifactTamper/record (0.00s)
+    --- PASS: TestDF38ArtifactTamper/root (0.01s)
+    --- PASS: TestDF38ArtifactTamper/sidecar-removed (0.01s)
+=== RUN   TestDF38ProbeRefusesUnconditionalEndpoint
+    zeros3_df38_test.go:1017: refused: remote manage: the endpoint does not enforce If-None-Match (<nil>); managed repositories need conditional writes
+--- PASS: TestDF38ProbeRefusesUnconditionalEndpoint (0.05s)
+=== RUN   TestDF38OnlineMaintenanceCollect
+--- PASS: TestDF38OnlineMaintenanceCollect (0.98s)
+=== RUN   TestDF38RegistryValidation
+--- PASS: TestDF38RegistryValidation (0.30s)
+=== RUN   TestDF38CollectLostUnprotectedStub
+    zeros3_g1_test.go:32: G1 covered: remote-collect-protects-live
+--- PASS: TestDF38CollectLostUnprotectedStub (0.23s)
+=== RUN   TestDF38TakeoverCrashes
+=== RUN   TestDF38TakeoverCrashes/managed-intent
+=== RUN   TestDF38TakeoverCrashes/managed-registry-put
+=== RUN   TestDF38TakeoverCrashes/managed-fenced
+--- PASS: TestDF38TakeoverCrashes (0.76s)
+    --- PASS: TestDF38TakeoverCrashes/managed-intent (0.25s)
+    --- PASS: TestDF38TakeoverCrashes/managed-registry-put (0.26s)
+    --- PASS: TestDF38TakeoverCrashes/managed-fenced (0.24s)
+=== RUN   TestDF42CompileMatchesDecoder
+    zeros3_df42_test.go:135: 13 frames checked (0 residual ops, modes 0x1)
+--- PASS: TestDF42CompileMatchesDecoder (0.26s)
+=== RUN   TestDF42ServedReadsExact
+    zeros3_df42_test.go:207: {Entries:13 Bytes:64538 Budget:16777216 Hits:910 First:26 Misses:26 Admits:26 Evictions:0 Waits:0}
+--- PASS: TestDF42ServedReadsExact (0.63s)
+=== RUN   TestDF42Admission
+--- PASS: TestDF42Admission (0.00s)
+=== RUN   TestDF42Flight
+--- PASS: TestDF42Flight (0.01s)
+=== RUN   TestDF42KeyIdentity
+--- PASS: TestDF42KeyIdentity (0.00s)
+=== RUN   TestDF42VerifyIgnoresProgramCache
+--- PASS: TestDF42VerifyIgnoresProgramCache (0.70s)
+=== RUN   TestDF42PrimedAndResidualFrames
+=== RUN   TestDF42PrimedAndResidualFrames/primed
+    zeros3_df42_test.go:135: 10 frames checked (0 residual ops, modes 0xf)
+    zeros3_df42_test.go:207: {Entries:9 Bytes:399159 Budget:16777216 Hits:311 First:19 Misses:18 Admits:18 Evictions:0 Waits:0}
+=== RUN   TestDF42PrimedAndResidualFrames/residual
+    zeros3_df42_test.go:135: 16 frames checked (7240 residual ops, modes 0x3d)
+    zeros3_df42_test.go:207: {Entries:16 Bytes:1227024 Budget:16777216 Hits:625 First:32 Misses:32 Admits:32 Evictions:0 Waits:0}
+--- PASS: TestDF42PrimedAndResidualFrames (5.93s)
+    --- PASS: TestDF42PrimedAndResidualFrames/primed (3.54s)
+    --- PASS: TestDF42PrimedAndResidualFrames/residual (2.38s)
+=== RUN   TestDF42ScanAdmission
+--- PASS: TestDF42ScanAdmission (0.00s)
+=== RUN   TestDF42WindowedShared
+--- PASS: TestDF42WindowedShared (7.22s)
+=== RUN   TestDF43BaseMajorTrialsExact
+--- PASS: TestDF43BaseMajorTrialsExact (3.90s)
+=== RUN   TestDF43OptimizeOutcomeExact
+--- PASS: TestDF43OptimizeOutcomeExact (1.95s)
+=== RUN   TestDF43RecycledIndexEqualsFresh
+--- PASS: TestDF43RecycledIndexEqualsFresh (0.09s)
+=== RUN   TestDF43ProtectedMergeOracle
+--- PASS: TestDF43ProtectedMergeOracle (0.40s)
+=== RUN   TestDF43ProtectedSetValidatesEveryRoot
+--- PASS: TestDF43ProtectedSetValidatesEveryRoot (0.00s)
+=== RUN   TestDF43TableAdmission
+--- PASS: TestDF43TableAdmission (0.15s)
+=== RUN   TestDF43BaseMajorCanceled
+--- PASS: TestDF43BaseMajorCanceled (8.56s)
+=== RUN   TestRepZ4ManagedLabWireFidelity
+=== RUN   TestRepZ4ManagedLabWireFidelity/fixture-api24.dex
+=== RUN   TestRepZ4ManagedLabWireFidelity/fixture-api28.dex
+=== RUN   TestRepZ4ManagedLabWireFidelity/fixture-r0.dll
+=== RUN   TestRepZ4ManagedLabWireFidelity/fixture-earlytype.dll
+=== RUN   TestRepZ4ManagedLabWireFidelity/fixture-body.dll
+--- PASS: TestRepZ4ManagedLabWireFidelity (0.01s)
+    --- PASS: TestRepZ4ManagedLabWireFidelity/fixture-api24.dex (0.00s)
+    --- PASS: TestRepZ4ManagedLabWireFidelity/fixture-api28.dex (0.00s)
+    --- PASS: TestRepZ4ManagedLabWireFidelity/fixture-r0.dll (0.00s)
+    --- PASS: TestRepZ4ManagedLabWireFidelity/fixture-earlytype.dll (0.00s)
+    --- PASS: TestRepZ4ManagedLabWireFidelity/fixture-body.dll (0.00s)
+=== RUN   TestRepZ4ManagedEncoderFidelity
+=== RUN   TestRepZ4ManagedEncoderFidelity/fixture-api24.dex
+=== RUN   TestRepZ4ManagedEncoderFidelity/fixture-api28.dex
+=== RUN   TestRepZ4ManagedEncoderFidelity/fixture-r0.dll
+=== RUN   TestRepZ4ManagedEncoderFidelity/fixture-earlytype.dll
+=== RUN   TestRepZ4ManagedEncoderFidelity/fixture-body.dll
+--- PASS: TestRepZ4ManagedEncoderFidelity (0.02s)
+    --- PASS: TestRepZ4ManagedEncoderFidelity/fixture-api24.dex (0.00s)
+    --- PASS: TestRepZ4ManagedEncoderFidelity/fixture-api28.dex (0.00s)
+    --- PASS: TestRepZ4ManagedEncoderFidelity/fixture-r0.dll (0.00s)
+    --- PASS: TestRepZ4ManagedEncoderFidelity/fixture-earlytype.dll (0.00s)
+    --- PASS: TestRepZ4ManagedEncoderFidelity/fixture-body.dll (0.00s)
+=== RUN   TestRepZ4ManagedLifecycleAndCapability
+--- PASS: TestRepZ4ManagedLifecycleAndCapability (0.09s)
+=== RUN   TestRepZ4ManagedDefaultAndMalformedFallback
+--- PASS: TestRepZ4ManagedDefaultAndMalformedFallback (0.01s)
+=== RUN   TestRepManagedOrdinaryPutCrashFloor
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind11/rep-root-before-format
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind11/rep-root-after-format
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind11/rep-root-before-rename
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind11/rep-root-after-rename
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind11/rep-before-namespace-commit
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind12/rep-root-before-format
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind12/rep-root-after-format
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind12/rep-root-before-rename
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind12/rep-root-after-rename
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind12/rep-before-namespace-commit
+--- PASS: TestRepManagedOrdinaryPutCrashFloor (0.19s)
+    --- PASS: TestRepManagedOrdinaryPutCrashFloor/kind11/rep-root-before-format (0.02s)
+    --- PASS: TestRepManagedOrdinaryPutCrashFloor/kind11/rep-root-after-format (0.02s)
+    --- PASS: TestRepManagedOrdinaryPutCrashFloor/kind11/rep-root-before-rename (0.02s)
+    --- PASS: TestRepManagedOrdinaryPutCrashFloor/kind11/rep-root-after-rename (0.01s)
+    --- PASS: TestRepManagedOrdinaryPutCrashFloor/kind11/rep-before-namespace-commit (0.02s)
+    --- PASS: TestRepManagedOrdinaryPutCrashFloor/kind12/rep-root-before-format (0.02s)
+    --- PASS: TestRepManagedOrdinaryPutCrashFloor/kind12/rep-root-after-format (0.03s)
+    --- PASS: TestRepManagedOrdinaryPutCrashFloor/kind12/rep-root-before-rename (0.02s)
+    --- PASS: TestRepManagedOrdinaryPutCrashFloor/kind12/rep-root-after-rename (0.02s)
+    --- PASS: TestRepManagedOrdinaryPutCrashFloor/kind12/rep-before-namespace-commit (0.01s)
+PASS
+ok  	zeros3	47.714s
