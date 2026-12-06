@@ -33,3 +33,19 @@
 ## Freeze
 - Source map line numbers updated (comments only) before the freeze; `scripts/validate.sh fast` PASS.
 - Frozen identities: `raw/frozen-identities.txt` (candidate `zeros3.go` 018bfc88…).
+
+## Frozen confirmation (h42, `raw/h42/`)
+- Freeze `a74060d2` pushed 01:01Z; h42 first fetched 01:01:27Z (all 7 families, none skipped; `manifest-h42.tsv`).
+- Run `code/h42.sh`: panel inc rep 1 (lanes kept), 4 engine-only reps alternated, panel cand 1, cand 2, inc 2.
+  Deviations: the remote lane of panel inc rep 1 failed on a missing scratch directory (harness setup, before any
+  read) and was rerun after the sequence (`panel-inc-1b-remote.log`); a ~20 s `go vet` overlapped panel inc rep 1
+  at ~01:02:40Z (can only have slowed incumbent rows).
+- Rules (`raw/h42/rules.txt`, `panel-rules.txt`): R1 PASS, R2 PASS (0.388), R3 PASS (0.531), R4 PASS (1.012),
+  R5 **FAIL** (hb-bin 1.079, hc-rnd 1.139 > 1.07; all 0.983 <= 1.03), R6 PASS (maxrss 0.991, worst 1.129),
+  R7 **FAIL** (range4k-warm p50 1.079: that workload reads current objects, pins in 5 of 6 families; remote GETs
+  25 vs 26, bytes equal).
+- Post-holdout, labeled (`raw/h42/posthold-r5.jsonl`, 6 reps, inc / cand / cand with the cache disabled, cdc+pin
+  routes only): hb-bin cand 0.957, cache-off 0.986 (the R5 miss was noise); hc-rnd cand 1.19 mean / 1.20 median,
+  cache-off 1.05 / 0.96 on cells of 3-250 us. hc-rnd has no delta record: its reads run identical source. Part is
+  real but outside served reads: `purge` clears the 147 KB sighting FIFO eagerly (+~5 us per r4k-cold read, which
+  purges every read; production purges only in maintenance). The rest is unresolved (D42-I9).
