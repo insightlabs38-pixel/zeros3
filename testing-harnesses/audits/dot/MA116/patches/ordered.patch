@@ -1,0 +1,67 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -132547,6 +132547,28 @@
+ // NewClassIndex groups by identity with sorted compact arrays. Class numbers retain
+ // first-identity-occurrence order; members retain their original handle order.
+ func repIXNewClassIndex(handles []int, ids []repIXIdentity, k0 int) *repIXClassIndex {
++	return repIXBuildClassIndex(handles, ids, k0, false)
++}
++
++// local is only for disposable CLR candidate arrays transferred to the index.
++func repIXStrictHandles(h []int) bool {
++	for i := 1; i < len(h); i++ {
++		if h[i] <= h[i-1] {
++			return false
++		}
++	}
++	return true
++}
++
++func repIXOwnClassArrays(h []int, ids []repIXIdentity, local bool) ([]int, []repIXIdentity) {
++	// Don't keep large spare capacities from a growing caller buffer.
++	if false && cap(h)-len(h) <= max(8, len(h)/16) && cap(ids)-len(ids) <= max(8, len(ids)/16) {
++		return h, ids
++	}
++	return append([]int(nil), h...), append([]repIXIdentity(nil), ids...)
++}
++
++func repIXBuildClassIndex(handles []int, ids []repIXIdentity, k0 int, local bool) *repIXClassIndex {
+ 	c := &repIXClassIndex{}
+ 	order := make([]uint32, len(ids))
+ 	for i := range order {
+@@ -132568,6 +132590,12 @@
+ 	// The common one-identity/one-handle case needs no CSR boundaries or
+ 	// 16-byte lookup records. Keep only handles plus a sorted permutation.
+ 	if unique == len(ids) {
++		if local && repIXStrictHandles(handles[:len(ids)]) {
++			c.unique = true
++			c.members, ids = repIXOwnClassArrays(handles[:len(ids)], ids, local)
++			c.pi = repIXPrefixFromOrder(ids, k0, order)
++			return c
++		}
+ 		hOrder := make([]uint32, len(order))
+ 		for i := range hOrder {
+ 			hOrder[i] = uint32(i)
+@@ -132650,6 +132678,13 @@
+ // Put resolves a handle in O(log N); duplicate-heavy classes require no scan.
+ func (c *repIXClassIndex) Put(dst []byte, h int) ([]byte, error) {
+ 	if c.unique {
++		if c.handleOrder == nil {
++			j, ok := slices.BinarySearch(c.members, h)
++			if !ok {
++				return dst, repIXbad("handle %d is not in the table", h)
++			}
++			return c.pi.Put(dst, uint32(j))
++		}
+ 		j := sort.Search(len(c.handleOrder), func(i int) bool { return c.members[c.handleOrder[i]] >= h })
+ 		if j == len(c.handleOrder) || c.members[c.handleOrder[j]] != h {
+ 			return dst, repIXbad("handle %d is not in the table", h)
+@@ -139314,7 +139349,7 @@
+ 	if c.Auto > 0 {
+ 		k = repIXAutoK0(len(ids), c.Auto)
+ 	}
+-	return repIXNewClassIndex(handles, ids, k)
++	return repIXBuildClassIndex(handles, ids, k, true)
+ }
+ 
+ // Port source: zeros3-z3/clrz3/ident.go

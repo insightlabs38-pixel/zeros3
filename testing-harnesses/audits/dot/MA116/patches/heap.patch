@@ -1,0 +1,47 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -139368,6 +139368,12 @@
+ 	}
+ 	var handles []int
+ 	var ids []repIXIdentity
++	n, extra := len(c.strEnds)+1, len(c.StrExtra)
++	bound := int64(extra+1)*int64(len(c.str)) + int64(n+extra)
++	if c.strEnds != nil && c.err == nil && (c.workLimit == 0 || bound <= c.workLimit-c.workUsed) {
++		handles = make([]int, 0, n+extra)
++		ids = make([]repIXIdentity, 0, n+extra)
++	}
+ 	start, xi := 0, 0
+ 	for i := 0; i <= len(c.str); i++ {
+ 		if i < len(c.str) && c.str[i] != 0 {
+@@ -139433,8 +139439,9 @@
+ 		return c.guidIdx
+ 	}
+ 	n := len(c.guid) / 16
+-	handles := []int{0}
+-	ids := []repIXIdentity{repCLnullID}
++	handles := make([]int, 1, n+1)
++	ids := make([]repIXIdentity, 1, n+1)
++	ids[0] = repCLnullID
+ 	for i := 0; i < n; i++ {
+ 		handles = append(handles, i+1)
+ 		ids = append(ids, repIXHash(repCLtagGuid, c.guid[16*i:16*i+16]))
+@@ -139453,8 +139460,17 @@
+ 	if all && c.blobAll != nil {
+ 		return c.blobAll
+ 	}
+-	var handles []int
+-	var ids []repIXIdentity
++	n := len(c.Blobs)
++	if !all {
++		n = 0
++		for i := range c.Blobs {
++			if c.Marks[i] == repCLBlobOpaque {
++				n++
++			}
++		}
++	}
++	handles := make([]int, 0, n)
++	ids := make([]repIXIdentity, 0, n)
+ 	for i, e := range c.Blobs {
+ 		if !all && c.Marks[i] != repCLBlobOpaque {
+ 			continue

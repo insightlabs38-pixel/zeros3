@@ -1,0 +1,52 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -139369,27 +139369,43 @@
+ 	var handles []int
+ 	var ids []repIXIdentity
+ 	start, xi := 0, 0
+-	for i := 0; i <= len(c.str); i++ {
+-		if i < len(c.str) && c.str[i] != 0 {
+-			continue
+-		}
++	// The physical heap is immutable in this stage. The final logical
++	// entry at len(str) is separate from its physical NUL positions.
++	add := func(i int) bool {
+ 		entry := c.str[start:i]
+ 		handles = append(handles, start)
+ 		if !c.chargeIdentity(len(entry)) {
+-			return repIXNewClassIndex(nil, nil, c.K0)
++			return false
+ 		}
+ 		ids = append(ids, repIXHash(repCLtagStr, repCLlp(entry), []byte{0}))
+ 		for xi < len(c.StrExtra) && c.StrExtra[xi] <= i {
+ 			if o := c.StrExtra[xi]; o > start {
+ 				handles = append(handles, o)
+ 				if !c.chargeIdentity(len(entry)) {
+-					return repIXNewClassIndex(nil, nil, c.K0)
++					return false
+ 				}
+ 				ids = append(ids, repIXHash(repCLtagStr, repCLlp(entry), binary.AppendUvarint(nil, uint64(o-start))))
+ 			}
+ 			xi++
+ 		}
+ 		start = i + 1
++		return true
++	}
++	if c.strEnds != nil {
++		for _, end := range c.strEnds {
++			if !add(int(end)) {
++				return repIXNewClassIndex(nil, nil, c.K0)
++			}
++		}
++	} else {
++		for i, b := range c.str {
++			if b == 0 && !add(i) {
++				return repIXNewClassIndex(nil, nil, c.K0)
++			}
++		}
++	}
++	if !add(len(c.str)) {
++		return repIXNewClassIndex(nil, nil, c.K0)
+ 	}
+ 	c.strIdx = c.classIndex(handles, ids)
+ 	return c.strIdx

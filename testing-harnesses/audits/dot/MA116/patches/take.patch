@@ -1,0 +1,42 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -132547,6 +132547,19 @@
+ // NewClassIndex groups by identity with sorted compact arrays. Class numbers retain
+ // first-identity-occurrence order; members retain their original handle order.
+ func repIXNewClassIndex(handles []int, ids []repIXIdentity, k0 int) *repIXClassIndex {
++	return repIXBuildClassIndex(handles, ids, k0, false)
++}
++
++// local is only for disposable CLR candidate arrays transferred to the index.
++func repIXOwnClassArrays(h []int, ids []repIXIdentity, local bool) ([]int, []repIXIdentity) {
++	// Don't keep large spare capacities from a growing caller buffer.
++	if local && cap(h)-len(h) <= max(8, len(h)/16) && cap(ids)-len(ids) <= max(8, len(ids)/16) {
++		return h, ids
++	}
++	return append([]int(nil), h...), append([]repIXIdentity(nil), ids...)
++}
++
++func repIXBuildClassIndex(handles []int, ids []repIXIdentity, k0 int, local bool) *repIXClassIndex {
+ 	c := &repIXClassIndex{}
+ 	order := make([]uint32, len(ids))
+ 	for i := range order {
+@@ -132583,8 +132596,8 @@
+ 		if distinct {
+ 			c.unique = true
+ 			c.handleOrder = hOrder
+-			c.members = append([]int(nil), handles[:len(ids)]...)
+-			c.pi = repIXPrefixFromOrder(append([]repIXIdentity(nil), ids...), k0, order)
++			c.members, ids = repIXOwnClassArrays(handles[:len(ids)], ids, local)
++			c.pi = repIXPrefixFromOrder(ids, k0, order)
+ 			return c
+ 		}
+ 		// Repeated handles still use the original identity/ordinal order.
+@@ -139314,7 +139327,7 @@
+ 	if c.Auto > 0 {
+ 		k = repIXAutoK0(len(ids), c.Auto)
+ 	}
+-	return repIXNewClassIndex(handles, ids, k)
++	return repIXBuildClassIndex(handles, ids, k, true)
+ }
+ 
+ // Port source: zeros3-z3/clrz3/ident.go

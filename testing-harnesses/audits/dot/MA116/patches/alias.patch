@@ -1,0 +1,86 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -138897,13 +138897,14 @@
+ 	evOwner, propOwner                  []uint32
+ 	evBuilt, propBuilt                  bool
+ 
+-	rowIdx   map[[2]int]*repIXClassIndex
+-	StrExtra []int
+-	strIdx   *repIXClassIndex
+-	usIdx    *repIXClassIndex
+-	guidIdx  *repIXClassIndex
+-	blobPre  *repIXClassIndex
+-	blobAll  *repIXClassIndex
++	rowIdx      map[[2]int]*repIXClassIndex
++	rowByTables map[uint64]*repIXClassIndex
++	StrExtra    []int
++	strIdx      *repIXClassIndex
++	usIdx       *repIXClassIndex
++	guidIdx     *repIXClassIndex
++	blobPre     *repIXClassIndex
++	blobAll     *repIXClassIndex
+ 
+ 	err error
+ }
+@@ -139330,22 +139331,40 @@
+ 	if ix, ok := c.rowIdx[key]; ok {
+ 		return ix, nil
+ 	}
+-	candidates := 1
+-	for _, t := range repCLSetTables(set) {
+-		if t != excl {
+-			candidates += int(c.F.Tables[t].Rows)
++	tables := repCLSetTables(set)
++	candidates, seen := 1, 0
++	var sig uint64
++	for _, t := range tables {
++		if t == excl {
++			continue
++		}
++		// Preserve the original readiness contract, even for empty tables
++		// or sets that share the resulting ordered candidates.
++		if !c.ready[t] {
++			return nil, repCLunsup("candidate set %d needs table %s", set, repCLTableName(t))
++		}
++		n := int(c.F.Tables[t].Rows)
++		candidates += n
++		if n != 0 {
++			seen++
++			sig = sig<<6 | uint64(t+1)
++		}
++	}
++	// Ten six-bit positive table ordinals fit losslessly. More complicated
++	// lists use the normal cache, never a lossy key or reordered candidates.
++	if seen <= 10 {
++		if ix := c.rowByTables[sig]; ix != nil {
++			c.rowIdx[key] = ix
++			return ix, nil
+ 		}
+ 	}
+ 	handles := make([]int, 1, candidates)
+ 	ids := make([]repIXIdentity, 1, candidates)
+ 	ids[0] = repCLnullID
+-	for _, t := range repCLSetTables(set) {
++	for _, t := range tables {
+ 		if t == excl {
+ 			continue
+ 		}
+-		if !c.ready[t] {
+-			return nil, repCLunsup("candidate set %d needs table %s", set, repCLTableName(t))
+-		}
+ 		for r := uint32(1); r <= c.F.Tables[t].Rows; r++ {
+ 			handles = append(handles, t<<24|int(r))
+ 			ids = append(ids, c.IDs[t][r-1])
+@@ -139353,6 +139372,12 @@
+ 	}
+ 	ix := c.classIndex(handles, ids)
+ 	c.rowIdx[key] = ix
++	if seen <= 10 {
++		if c.rowByTables == nil {
++			c.rowByTables = make(map[uint64]*repIXClassIndex)
++		}
++		c.rowByTables[sig] = ix
++	}
+ 	return ix, nil
+ }
+ 

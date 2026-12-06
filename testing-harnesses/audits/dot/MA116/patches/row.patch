@@ -1,0 +1,21 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -139331,7 +139331,8 @@
+ 		return ix, nil
+ 	}
+ 	candidates := 1
+-	for _, t := range repCLSetTables(set) {
++	tables := repCLSetTables(set)
++	for _, t := range tables {
+ 		if t != excl {
+ 			candidates += int(c.F.Tables[t].Rows)
+ 		}
+@@ -139339,7 +139340,7 @@
+ 	handles := make([]int, 1, candidates)
+ 	ids := make([]repIXIdentity, 1, candidates)
+ 	ids[0] = repCLnullID
+-	for _, t := range repCLSetTables(set) {
++	for _, t := range tables {
+ 		if t == excl {
+ 			continue
+ 		}

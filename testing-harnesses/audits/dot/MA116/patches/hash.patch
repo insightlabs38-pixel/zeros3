@@ -1,0 +1,32 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -139362,6 +139362,12 @@
+ // decoder knows them before it reads a reference). A suffix-shared name is "the tail of this
+ // entry from byte k"; it does not move when unrelated entries are inserted and needs no occurrence
+ // number. The candidate table is therefore the size of the entry list, not of the heap.
++func repCLstrIndexIdentity(entry []byte, off int) repIXIdentity {
++	var prefix, suffix [10]byte
++	return repIXHash(repCLtagStr, binary.AppendUvarint(prefix[:0], uint64(len(entry))),
++		entry, binary.AppendUvarint(suffix[:0], uint64(off)))
++}
++
+ func (c *repCLCtx) StrIndex() *repIXClassIndex {
+ 	if c.strIdx != nil {
+ 		return c.strIdx
+@@ -139378,14 +139384,14 @@
+ 		if !c.chargeIdentity(len(entry)) {
+ 			return repIXNewClassIndex(nil, nil, c.K0)
+ 		}
+-		ids = append(ids, repIXHash(repCLtagStr, repCLlp(entry), []byte{0}))
++		ids = append(ids, repCLstrIndexIdentity(entry, 0))
+ 		for xi < len(c.StrExtra) && c.StrExtra[xi] <= i {
+ 			if o := c.StrExtra[xi]; o > start {
+ 				handles = append(handles, o)
+ 				if !c.chargeIdentity(len(entry)) {
+ 					return repIXNewClassIndex(nil, nil, c.K0)
+ 				}
+-				ids = append(ids, repIXHash(repCLtagStr, repCLlp(entry), binary.AppendUvarint(nil, uint64(o-start))))
++				ids = append(ids, repCLstrIndexIdentity(entry, o-start))
+ 			}
+ 			xi++
+ 		}
