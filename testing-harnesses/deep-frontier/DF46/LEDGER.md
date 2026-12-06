@@ -49,3 +49,16 @@
   (rejected). Retention is family-wide (a family split over two batches looked depleted). Dev (`raw/dev3`):
   ebin round 2 re-selects (bytes 0.997x base); zbin trials keep the dictionary (rounds 0.46x CPU).
 - h46b frozen (FROZEN.md) before its fetch; candidate da564a43ddaee043.
+- h46b (22:19-22:28Z, `raw/h46b/rules.txt`, cand.test 6183fcfa, base.test e7cd9eac): R1 R2 R5 R7 R8 R9 R10 PASS;
+  **R3 FAIL** (geomean 0.626: biome 0.625, cjs 0.999, synth 0.393), **R4 FAIL** (aggregate 1.0037; biome
+  1.0093, synth 1.0022), **R6 FAIL** (cjs 1.0154 = one 4 KiB block outside the cold packs; R2 shows cand cold
+  packs identical in every rep, and base itself spans 266240-270336).
+  Diagnosis (post-holdout, `raw/h46b`): cjs transported nothing. Its 230 KB source dictionary exceeds DF33's bound
+  for the shrunken batch (max(32 KiB, 2.87 MB/16)), so it re-selects. Biome's byte loss is M1's: the m1 arm
+  (carry off) loses the same 0.93%. Lead order kept each version's chunks in their own pack, so the history
+  prune left one pack fully live: one pack rewritten instead of two (life CPU 28.4 vs base 43.4 s), and two
+  dictionaries instead of one merged.
+- D46-D8: no further revision. The biome loss is M1 layout economics, which no M2 change fixes, and further
+  holdout-driven revisions would not be confirmation. Disposition: retain M1+M2 (exactness, determinism and
+  repeat-CPU gains) as a qualified tradeoff -> DF46_PARTIAL. Next: D46-I5/I8 (IDEAS).
+- Final engine for qualification = frozen h46b candidate da564a43.
