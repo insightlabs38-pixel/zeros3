@@ -94,3 +94,5 @@ The audit branch root is historical. Work in a detached checkout of closed DF44 
 - **MA193** validate the exact raw pack ledger on one descriptor using a bounded-probe row table and the full validator on mismatch. Apply MA193/patches/selected.patch after MA192. Cumulative SHA-256: fb8be2309f4e88cbabd8af727b0c756aa8486c9d190a60d841218158c42d9fa8.
 
 - **MA194** size the segment write buffer and hard rotation by exact admitted raw records after the unchanged presence/dedup checks. Apply MA194/patches/selected.patch after MA193. Cumulative SHA-256: cef074bd5793b1fa217806b9106cfe3532fe10c318b5f237e66446a150438cbd.
+
+- **MA197** use a branchless exact lower-bound count within short persisted fingerprint buckets, falling back to binary search at 13 entries. Apply MA197/patches/selected.patch after MA194. Cumulative SHA-256: 3fe29d8818ff62e40729603e8a0e4f486bd196931c6b78bf7d55e108f23bf934.

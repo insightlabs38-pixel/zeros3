@@ -1,0 +1,21 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -6098,7 +6098,17 @@
+ func (r *locRun) span(sum *[32]byte) (uint32, uint32) {
+ 	b, fp := locRunSplit(sum, r.nb)
+ 	lo, end := r.tbl[b], r.tbl[b+1]
+-	at, _ := slices.BinarySearch(r.fps[lo:end], fp)
++	tags := r.fps[lo:end]
++	var at int
++	if len(tags) <= 12 {
++		// A short sorted bucket needs exactly one comparison per tag:
++		// count tags below fp to get the same lower bound as binary search.
++		for _, tag := range tags {
++			at += int((uint32(tag) - uint32(fp)) >> 31)
++		}
++	} else {
++		at, _ = slices.BinarySearch(tags, fp)
++	}
+ 	lo += uint32(at)
+ 	hi := lo
+ 	for hi < end && r.fps[hi] == fp {

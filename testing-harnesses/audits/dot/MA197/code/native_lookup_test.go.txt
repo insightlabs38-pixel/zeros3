@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"runtime"
+	"slices"
 	"strconv"
 	"testing"
 	"time"
@@ -24,7 +25,11 @@ func TestMA197Native(t *testing.T) {
 	if root == "" {
 		t.Skip("set generated fixture")
 	}
-	s, e := OpenStore(root)
+	open := OpenStoreShared
+	if os.Getenv("MA197_PREPARE") == "1" {
+		open = OpenStore
+	}
+	s, e := open(root)
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -32,6 +37,9 @@ func TestMA197Native(t *testing.T) {
 	stats := s.LocatorStats()
 	if stats.Runs < 1 || stats.RunRows < 524288 {
 		t.Fatalf("not on-disk: %+v", stats)
+	}
+	if os.Getenv("MA197_PREPARE") == "1" {
+		return
 	}
 	st := s.packSnap()
 	// Confirm skipped duplicates never become expected positive digests.
@@ -85,6 +93,34 @@ func TestMA197Native(t *testing.T) {
 		if hi.Fallbacks != 0 {
 			t.Fatal(hi)
 		}
-		fmt.Printf("MA197N mode=%s pct=%d batch=%t rep=%d rows=%d q=%d ns=%d alloc=%d read=%d batches=%d\n", os.Getenv("MA197_VARIANT"), pct, batch, r, stats.RunRows, len(q), dt.Nanoseconds(), m1.TotalAlloc-m0.TotalAlloc, hi.RowsRead-lo.RowsRead, hi.RowBatches-lo.RowBatches)
+		fmt.Printf("MA197N mode=%s pct=%d batch=%t rep=%d runs=%d rows=%d q=%d ns=%d alloc=%d read=%d batches=%d\n", os.Getenv("MA197_VARIANT"), pct, batch, r, stats.Runs, stats.RunRows, len(q), dt.Nanoseconds(), m1.TotalAlloc-m0.TotalAlloc, hi.RowsRead-lo.RowsRead, hi.RowBatches-lo.RowBatches)
+	}
+}
+
+func TestMA197BoundaryOracle(t *testing.T) {
+	// Exercise all uint16 query values across empties, duplicate runs,
+	// exact 12/13 dispatch, and extreme endpoints in a single bucket.
+	for _, n := range []int{0, 1, 2, 5, 12, 13, 32, 1024} {
+		tags := make([]uint16, n)
+		for i := range tags {
+			tags[i] = uint16((i / 3) * 65535 / max((n-1)/3, 1))
+		}
+		if n > 1 {
+			tags[n-1] = 65535
+		}
+		r := &locRun{tbl: []uint32{0, uint32(n)}, fps: tags}
+		for i := 0; i <= 65535; i++ {
+			var key [32]byte
+			binary.BigEndian.PutUint16(key[:2], uint16(i))
+			lo, hi := r.span(&key)
+			exp, _ := slices.BinarySearch(tags, uint16(i))
+			end := exp
+			for end < len(tags) && tags[end] == uint16(i) {
+				end++
+			}
+			if int(lo) != exp || int(hi) != end {
+				t.Fatalf("n=%d tag=%d: [%d,%d) want [%d,%d)", n, i, lo, hi, exp, end)
+			}
+		}
 	}
 }
