@@ -1,0 +1,5 @@
+Use Python 3 stdlib on a writable filesystem and keep LR82/harness on PYTHONPATH for its resident snapshot model. Decode the two LR82 page traces and LR83 native-point lookups. Run python slots83.py SCRATCH_PATH BASELINE_NATIVE_TRACE MIXED_NATIVE_TRACE POINT_TRACE. Temporary files use generated test payloads and 8-byte tags, with identical slot IDs and lengths across layouts. After writes the files are fsynced, st_blocks is read, and every retained slot is read and compared. The host block size is recorded separately.
+
+For the point trace, use the exact MA135 selected source, LR82/harness/trace82.py and actual83_test.go alongside the normal root fixture inventory. Supply the same LR80 corpus inputs. Run TestLR83NativePoints with the loopback fixture. Capture engine output plus the exact application range receipts; no provider account is used.
+
+Independent read/write call counters are explicit application-level calls, not kernel/device behavior. The batch control is an offline materialization experiment with a completion flush, not a concurrency-ready native checksum cache.
