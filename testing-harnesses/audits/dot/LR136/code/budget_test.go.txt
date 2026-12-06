@@ -1,0 +1,183 @@
+package main
+
+import (
+	"bytes"
+	"encoding/binary"
+	"fmt"
+	"math/rand/v2"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strconv"
+	"testing"
+	"time"
+)
+
+const lr136Base = 4096
+
+func lr136Body(key, rev int) []byte {
+	b := make([]byte, 128+16*(rev%4))
+	binary.LittleEndian.PutUint64(b, uint64(key))
+	binary.LittleEndian.PutUint64(b[8:], uint64(rev))
+	for j := 16; j < len(b); j++ {
+		b[j] = byte((key*37 + rev*113 + j*7) ^ (j / 11))
+	}
+	return b
+}
+func lr136Key(i int) string { return fmt.Sprintf("row-%05d", i) }
+func lr136Put(t *testing.T, s *Store, k, rev int) {
+	t.Helper()
+	if _, e := s.PutObject("bench", lr136Key(k), lr136Body(k, rev), "", nil); e != nil {
+		t.Fatal(e)
+	}
+}
+func lr136Checkpoint(t *testing.T, s *Store, root string) (ns int64, n int64) {
+	t.Helper()
+	now := time.Now()
+	if e := s.nsConsolidate(true); e != nil {
+		t.Fatal(e)
+	}
+	ns = time.Since(now).Nanoseconds()
+	st, e := os.Stat(filepath.Join(root, "journal", nsGenName))
+	if e != nil {
+		t.Fatal(e)
+	}
+	return ns, st.Size()
+}
+func TestLR136Budget(t *testing.T) {
+	root := os.Getenv("LR136_STORE")
+	if root == "" {
+		t.Skip("set ext4 store")
+	}
+	typ := os.Getenv("LR136_FORMAT")
+	t.Setenv("ZEROS3_JOURNAL_FORMAT", typ)
+	t.Setenv("ZEROS3_NAMESPACE_CHECKPOINT", "on")
+	s, e := OpenStore(root)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer s.Close()
+	if (s.journal.group != nil) != (typ == "j2") {
+		t.Fatal("wrong native format")
+	}
+	if os.Getenv("LR136_BUILD") == "1" {
+		if e = s.CreateBucket("bench"); e != nil {
+			t.Fatal(e)
+		}
+		for i := range lr136Base {
+			lr136Put(t, s, i, 0)
+		}
+		lr136Checkpoint(t, s, root)
+		return
+	}
+	if s.ns.gen == nil || s.ns.gen.meta.Sequence != lr136Base+1 {
+		t.Fatal("wrong published base")
+	}
+	n, e := strconv.Atoi(os.Getenv("LR136_N"))
+	if e != nil || n%256 != 0 || n < 256 {
+		t.Fatal("need positive LR136_N divisible by 256")
+	}
+	workload := os.Getenv("LR136_WORKLOAD")
+	policy := os.Getenv("LR136_POLICY")
+	seed, _ := strconv.Atoi(os.Getenv("LR136_SEED"))
+	rng := rand.New(rand.NewPCG(uint64(seed)*713+41, 954))
+	latest := make([]int, lr136Base+n)
+	total := lr136Base
+	var totalCheckpointNS, totalCheckpointBytes, checkpoints, mutationNS int64
+	for i := 1; i <= n; i++ {
+		k := i - 1
+		switch workload {
+		case "hot":
+			k = rng.IntN(32)
+		case "mixed":
+			if i%5 == 0 {
+				k = lr136Base + (i-1)/5
+				total = max(k+1, total)
+			} else {
+				k = rng.IntN(512)
+			}
+		case "distinct":
+			k = lr136Base + i - 1
+			total = k + 1
+		default:
+			t.Fatal("invalid workload")
+		}
+		now := time.Now()
+		lr136Put(t, s, k, i)
+		mutationNS += time.Since(now).Nanoseconds()
+		latest[k] = i
+		s.mu.Lock()
+		rows := s.ns.overlayLen()
+		covered := s.ns.gen.meta.Offset
+		lim := s.ns.nsLimit()
+		baseRows := s.ns.gen.meta.Obj.Rows
+		s.mu.Unlock()
+		s.journal.mu.Lock()
+		end := s.journal.writeOffset
+		seq := s.journal.nextSeq - 1
+		s.journal.mu.Unlock()
+		span := end - covered
+		due := false
+		switch policy {
+		case "stock":
+		case "64k":
+			due = span >= 64<<10
+		case "256k":
+			due = span >= 256<<10
+		case "recovery-budget":
+			// Demand a material replay tail and a cheap enough rewrite. Derive
+			// byte threshold from the last published checkpoint's live rows.
+			due = span >= max(int64(96<<10), int64(baseRows)*64)
+		default:
+			t.Fatal("invalid policy")
+		}
+		if due {
+			ns, b := lr136Checkpoint(t, s, root)
+			totalCheckpointNS += ns
+			totalCheckpointBytes += b
+			checkpoints++
+			fmt.Printf("LR136CHECK format=%s work=%s policy=%s seed=%d at=%d span=%d rows=%d ns=%d bytes=%d\n", typ, workload, policy, seed, i, span, rows, ns, b)
+		}
+		if i%256 != 0 {
+			continue
+		}
+		var times, heap [3]int64
+		var nextSpan int64
+		for j := range times {
+			runtime.GC()
+			var a, b runtime.MemStats
+			runtime.ReadMemStats(&a)
+			now = time.Now()
+			rr, e := OpenStoreShared(root)
+			times[j] = time.Since(now).Nanoseconds()
+			runtime.ReadMemStats(&b)
+			heap[j] = int64(b.TotalAlloc - a.TotalAlloc)
+			if e != nil {
+				t.Fatal(e)
+			}
+			if rr.ns.gen == nil || rr.JournalTail() != nil || rr.journal.nextSeq-1 != seq {
+				t.Fatal("wrong open image")
+			}
+			nextSpan = rr.journal.writeOffset - rr.ns.gen.meta.Offset
+			for x := range 41 {
+				row := (x*197 + k + i) % total
+				// Include the last updated row and sample untouched baseline rows.
+				if x == 0 {
+					row = k
+				}
+				if x == 1 {
+					row = total - 1
+				}
+				_, got, e := rr.GetObject("bench", lr136Key(row))
+				if e != nil || !bytes.Equal(got, lr136Body(row, latest[row])) {
+					t.Fatalf("row=%d rev=%d err=%v", row, latest[row], e)
+				}
+			}
+			if e = rr.Close(); e != nil {
+				t.Fatal(e)
+			}
+		}
+		fmt.Printf("LR136OPEN format=%s work=%s policy=%s seed=%d at=%d rem=%d pre_rows=%d lim=%d write_ns=%d chk_ns=%d chk_B=%d checkpoints=%d open0=%d open1=%d open2=%d heap0=%d heap1=%d heap2=%d\n",
+			typ, workload, policy, seed, i, nextSpan, rows, lim, mutationNS, totalCheckpointNS, totalCheckpointBytes, checkpoints, times[0], times[1], times[2], heap[0], heap[1], heap[2])
+	}
+}
