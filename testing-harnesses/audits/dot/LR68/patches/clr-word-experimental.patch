@@ -1,0 +1,127 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -132269,6 +132269,7 @@
+ // fewest extra bytes that make the prefix unique among the entries sharing those K0 bytes. The
+ // decoder owns the same table, so the extra length is implied and no escape marker exists.
+ type repIXPrefixIndex struct {
++	clrWords   *repIXCLWords
+ 	k0         int
+ 	ids        []repIXIdentity
+ 	order      []uint32 // lexicographic identity order; no collision buckets or copied candidate lists
+@@ -132328,20 +132329,92 @@
+ 	return p
+ }
+ 
++// repIXCLWords supports a CLR-local immutable prefix set only. Keep
++// the general full-identity path for DEX and for CLR wide/duplicate sets.
++type repIXCLWords struct {
++	keys, inverse []uint32
++}
++
++func (p *repIXPrefixIndex) compactCLR() bool {
++	if len(p.ids) < 512 || p.k0 < 1 || p.k0 > 4 {
++		return false
++	}
++	for _, w := range p.widths {
++		if w < uint8(p.k0) || w > 4 {
++			return false
++		}
++	}
++	x := &repIXCLWords{keys: make([]uint32, len(p.ids)), inverse: make([]uint32, len(p.ids))}
++	for rank, id := range p.order {
++		x.keys[rank] = binary.BigEndian.Uint32(p.ids[id][:4])
++		x.inverse[id] = uint32(rank)
++	}
++	p.clrWords = x
++	p.ids = nil
++	return true
++}
++
++func (p *repIXPrefixIndex) getCLRWord(b []byte) (uint32, []byte, error) {
++	if len(b) < p.k0 {
++		return 0, nil, repIXbad("reference stream truncated")
++	}
++	lo, hi := 0, len(p.order)
++	if len(p.bucket) != 0 {
++		j := int(b[0])
++		lo, hi = int(p.bucket[j]), int(p.bucket[j+1])
++	}
++	var buf [4]byte
++	copy(buf[:], b)
++	word := binary.BigEndian.Uint32(buf[:])
++	keys := p.clrWords.keys
++	i := lo + sort.Search(hi-lo, func(i int) bool { return keys[lo+i] >= word })
++	for j := max(lo, i-1); j <= i && j < hi; j++ {
++		id := p.order[j]
++		n := int(p.widths[id])
++		if len(b) >= n && (keys[j]^word)>>uint(8*(4-n)) == 0 {
++			return id, b[n:], nil
++		}
++	}
++	// A failed word probe still distinguishes a missing key from an
++	// unavailable next byte, exactly as the full-width decoder does.
++	for n := p.k0; n <= 4; n++ {
++		if n > len(b) {
++			return 0, nil, repIXbad("reference stream truncated")
++		}
++		shift := uint(8 * (4 - n))
++		v := word >> shift
++		l := lo + sort.Search(hi-lo, func(i int) bool { return keys[lo+i]>>shift >= v })
++		h := l + sort.Search(hi-l, func(i int) bool { return keys[l+i]>>shift > v })
++		if h-l == 1 {
++			return p.order[l], b[n:], nil
++		}
++		if l == h {
++			break
++		}
++		lo, hi = l, h
++	}
++	return 0, nil, repIXbad("reference to an unknown identity")
++}
++
+ // Port source: zeros3-z3/idxref/idxref.go
+ // Collisions is the number of entries whose K0 prefix is shared with another entry.
+ func (p *repIXPrefixIndex) Collisions() int { return p.collisions }
+ 
+ // Port source: zeros3-z3/idxref/idxref.go
+-func (p *repIXPrefixIndex) Len() int { return len(p.ids) }
++func (p *repIXPrefixIndex) Len() int { return len(p.widths) }
+ 
+ // Port source: zeros3-z3/idxref/idxref.go
+ // Put has constant work per reference, even for adversarial colliding prefixes.
+ func (p *repIXPrefixIndex) Put(dst []byte, i uint32) ([]byte, error) {
+-	if uint64(i) >= uint64(len(p.ids)) {
+-		return dst, repIXbad("reference %d outside table of %d", i, len(p.ids))
++	if uint64(i) >= uint64(len(p.widths)) {
++		return dst, repIXbad("reference %d outside table of %d", i, len(p.widths))
+ 	}
+ 	n := int(p.widths[i])
++	if c := p.clrWords; c != nil {
++		var b [4]byte
++		binary.BigEndian.PutUint32(b[:], c.keys[c.inverse[i]])
++		return append(dst, b[:n]...), nil
++	}
+ 	if n > 32 {
+ 		return append(dst, p.ids[i][:]...), repIXbad("identity not unique")
+ 	}
+@@ -132351,6 +132424,9 @@
+ // Port source: zeros3-z3/idxref/idxref.go
+ // Get narrows a sorted interval without allocating or scanning a collision class.
+ func (p *repIXPrefixIndex) Get(b []byte) (uint32, []byte, error) {
++	if p.clrWords != nil {
++		return p.getCLRWord(b)
++	}
+ 	// A valid unique encoded prefix can only match the full-key lower bound
+ 	// or its immediate predecessor. The original narrowing path still reports
+ 	// the exact distinction between unknown, ambiguous and truncated inputs.
+@@ -139350,7 +139426,9 @@
+ 	if c.Auto > 0 {
+ 		k = repIXAutoK0(len(ids), c.Auto)
+ 	}
+-	return repIXBuildClassIndex(handles, ids, k, true)
++	ix := repIXBuildClassIndex(handles, ids, k, true)
++	ix.pi.compactCLR()
++	return ix
+ }
+ 
+ // Port source: zeros3-z3/clrz3/ident.go
