@@ -1,0 +1,30 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -44036,6 +44036,7 @@
+ func (s *Store) remoteRecall(ids []string, apply bool) (RemoteRecallReport, error) {
+ 	rep := RemoteRecallReport{DryRun: !apply}
+ 	var verifyWS packVerifyWorkspace151
++	var copyBuf []byte
+ 	for _, p := range s.packSnap().packs {
+ 		b := remoteBodyAt(p.path)
+ 		if b == nil || len(ids) > 0 && !slices.Contains(ids, p.id) {
+@@ -44055,7 +44056,18 @@
+ 		}
+ 		out, err := os.CreateTemp(tierTmpDir(s.root, p.tier), "recall-*.tmp")
+ 		if err == nil {
+-			_, err = io.Copy(out, in)
++			// These full-pack scans deliberately bypass the page cache.
++			// The generic copy's 32 KiB buffer otherwise determines
++			// the direct HTTP range size, even for long contiguous bodies.
++			n := int(min(p.size, 512<<10))
++			if n <= 0 {
++				_, err = io.Copy(out, in)
++			} else {
++				if len(copyBuf) < n {
++					copyBuf = make([]byte, n)
++				}
++				_, err = io.CopyBuffer(struct{ io.Writer }{out}, struct{ io.Reader }{in}, copyBuf[:n])
++			}
+ 			if err == nil {
+ 				err = out.Sync()
+ 			}
