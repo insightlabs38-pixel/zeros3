@@ -1,0 +1,2 @@
+# MA178: exact low-allocation paged publication
+Integrate LR115's independent portable envelope proof and owned existing-page comparison, excluding cold sync concurrency. Validate flat and paged byte identities, fallback, same-store concurrent publishers and failure gating. Measure actual Store publication at tiny and larger tree sizes on tmpfs and ext4, with plain Go runtime settings and exact baseline source.

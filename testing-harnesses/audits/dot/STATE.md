@@ -1,2 +1,2 @@
 # Audit checkpoint
-LR115 complete: exact warm publication and bounded cold-write evidence; next MA178 warm integration.
+MA178 active: qualify portable proof and writer scratch; parallel cold writes remain an independent experiment.
