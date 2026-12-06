@@ -1,0 +1,5 @@
+PASS go vet .
+PASS standalone go build -trimpath
+8d83c00e4308808bd0498a47d8b9b2c9d2f4b2c14904ac298f399c18970e9033  isolated.test
+eee61668dcc463a8407e50b895c4ab7103a512ae8a40029155ccd88cb05d863a  isolated-race.test
+06852d81649e5686cba7e2376d46c7a608bd2b89c823f2a0e89662e06c0f522e  isolated-zeros3

@@ -1,0 +1,4 @@
+id	status	evidence	next
+MA148-F01	PATCH_READY	Geometry-only planning eliminates 24.33MB and 2.08MB transient allocation at fixed authenticated DEFLATE/LZRC request counts.	Select isolated patch only, keep decoding unchanged.
+MA148-F02	NO_BENEFIT_DEFAULT	Full-proof borrowed arrays reduce some allocations without reliable decode wall gain and complicate proof ownership.	Retain exact comparator; do not select combined.
+MA148-F03	HYPOTHESIS	An authenticated index cache lookup scans/moves a global recency array when many small packs are cached.	Measure exact eviction-preserving O(1) or MRU alternatives in MA149.

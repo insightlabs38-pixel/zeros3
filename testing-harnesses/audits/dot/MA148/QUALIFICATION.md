@@ -1,0 +1,4 @@
+# MA148 qualification
+Go 1.27.0 linux/amd64. Seven focused ordinary passes and five focused race passes, no race warnings. Two authenticated native codec paths cover real cold stubs; generated equality cases compare 4,096 physical ranges and corrupt/short metadata outcomes; standard blocked, native and raw interval tests plus previous verified proof controls passed. No full suite. Standalone build and vet passed.
+
+Planner endpoint tests issue no object GETs inside the measured loop; sampled range data was read and compared byte-for-byte to a whole verified chunk outside that loop. Scope is authenticated public-format storage semantics on a private loopback fixture, not a real bucket. Exact patch reapplied and owning parser, normal remote read, and complete block-proof functions manually checked unchanged.

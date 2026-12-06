@@ -1,0 +1,81 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -9452,6 +9452,62 @@
+ 	return b, nil
+ }
+ 
++// blockRange148 carries only the requested physical endpoints of a validated
++// blocked-record table. Actual range reads still verify each block digest.
++type blockRange148 struct {
++	lo, hi     int64
++	start, end int
++}
++
++func parseBlockRanges148(codec byte, stored []byte, storedLen int, logical uint32, wanted *blockRange148) (packBlocks, error) {
++	var b packBlocks
++	if len(stored) < packBlockHeader {
++		return b, fmt.Errorf("blocked payload header is truncated (%w)", errChunkCorrupt)
++	}
++	b.log, b.coder, b.dict = stored[0], stored[1], [32]byte(stored[4:36])
++	n := int(binary.LittleEndian.Uint16(stored[2:4]))
++	coder, minBlocks := packCoderDeflate, 2
++	if codec == packCodecNative {
++		coder, minBlocks = packCoderLZRC, 1
++	} else if codec != packCodecBlocked {
++		return b, fmt.Errorf("codec %d is not restartable (%w)", codec, errChunkCorrupt)
++	}
++	if b.log < packBlockMinLog || b.log > packBlockMaxLog || b.coder != coder || n < minBlocks || n != (int(logical)+b.size()-1)>>b.log {
++		return b, fmt.Errorf("blocked payload header is invalid (%w)", errChunkCorrupt)
++	}
++	tbl := packBlockHeader + n*packBlockEntry
++	if len(stored) < tbl {
++		return b, fmt.Errorf("blocked payload table is truncated (%w)", errChunkCorrupt)
++	}
++	first, last := -1, -1
++	if wanted != nil {
++		if wanted.lo < 0 || wanted.hi <= wanted.lo || wanted.hi > int64(logical) {
++			return b, errNoSpan
++		}
++		first, last = int(wanted.lo>>b.log), int((wanted.hi-1)>>b.log)
++	}
++	off := tbl
++	for i := range n {
++		e := stored[packBlockHeader+i*packBlockEntry:]
++		l := binary.LittleEndian.Uint32(e)
++		if i == first {
++			wanted.start = off
++		}
++		if i == last {
++			wanted.end = off + int(l&^packBlockRaw)
++		}
++		lo, hi := b.blockSpan(i, logical)
++		if k := int(l &^ packBlockRaw); l&packBlockRaw != 0 && k != hi-lo || l&packBlockRaw == 0 && (k == 0 || k >= hi-lo) {
++			return b, fmt.Errorf("blocked payload block %d length is invalid (%w)", i, errChunkCorrupt)
++		}
++		off += int(l &^ packBlockRaw)
++	}
++	if off != storedLen {
++		return b, fmt.Errorf("blocked payload blocks do not tile the record (%w)", errChunkCorrupt)
++	}
++	return b, nil
++}
++
+ // decodeBlock decodes block i (payload p, the block's stored bytes) into dst and
+ // checks it against the table when check is set. An LZRC block decodes into win
+ // (the dictionary's length plus the block's, reused across blocks) first.
+@@ -43140,12 +43196,11 @@
+ 		first, last := rawBlock(o+lo, g1, ri.rawLog), rawBlock(o+hi-1, g1, ri.rawLog)
+ 		return start(first), min(o+int64(loc.logical), start(last+1)), true
+ 	case isBlockedCodec(loc.codec) && e.kind == remoteReadTable:
+-		blk, err := parsePackBlocksCodec(loc.codec, e.data, int(loc.stored), loc.logical)
+-		if err != nil {
++		want := blockRange148{lo: lo, hi: hi}
++		if _, err := parseBlockRanges148(loc.codec, e.data, int(loc.stored), loc.logical, &want); err != nil {
+ 			return 0, 0, false
+ 		}
+-		first, last := int(lo>>blk.log), int((hi-1)>>blk.log)
+-		return o + int64(blk.offs[first]), o + int64(blk.offs[last]) + int64(blk.lens[last]&^packBlockRaw), true
++		return o + int64(want.start), o + int64(want.end), true
+ 	}
+ 	return 0, 0, false
+ }

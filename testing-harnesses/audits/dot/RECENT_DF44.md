@@ -22,6 +22,7 @@ The audit branch root is historical. Work in a detached checkout of closed DF44 
 | MA145 | [discard-only general CAS proof](MA145/patches/selected.patch) | 88aedfa39e2d54d1e6ba0446bd34b182e8cebb00860ac4f6502f7b47dc891dbd |
 | MA146 | [isolated cold proof read windows](MA146/patches/selected.patch) | b02f15e95a2988e92c8dd416ec5839b147537d475092ffbe5a11f2ce3c625b50 |
 | MA147 | [shared block-local upper-tail proof](MA147/patches/selected.patch) | 771d719ec59582c33b63ddcb1830da994f8c3a8160f4534075d5cc966cac5353 |
+| MA148 | [allocation-free remote span geometry](MA148/patches/selected.patch) | 9744ba6631059827b48fe4dc5076bd65fe01780f5e7a2ffa0ecd6de63e98736b |
 
 [LR77](LR77/README.md), [LR78](LR78/README.md), [LR79](LR79/README.md), [LR80](LR80/README.md), and [LR81](LR81/README.md) preserve prototypes and negative cases. They do not change this selected chain. MA129's integrated keep gate and MA130's combined cache-fill variant are intentionally not selected. Use each batch's test receipt and scope; this chain has not been qualified as an upstream merge.
 

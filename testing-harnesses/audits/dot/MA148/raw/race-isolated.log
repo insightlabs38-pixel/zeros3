@@ -1,0 +1,34 @@
+=== RUN   TestMA148RangeTableExact
+--- PASS: TestMA148RangeTableExact (0.15s)
+=== RUN   TestMA148RemotePlan
+=== RUN   TestMA148RemotePlan/codec-2
+PLAN148	2	0	8640	0	0	35027683
+PLAN148	2	1	8640	0	0	37007520
+PLAN148	2	2	8640	0	0	40551457
+PLAN148	2	3	8640	0	0	39870839
+PLAN148	2	4	8640	0	0	36932877
+PLAN148	2	5	8640	0	0	38200995
+PLAN148	2	6	8640	0	0	36959943
+PLAN148	2	7	8640	0	0	35983847
+=== RUN   TestMA148RemotePlan/codec-6
+PLAN148	6	0	30960	0	0	51635390
+PLAN148	6	1	30960	0	0	50414390
+PLAN148	6	2	30960	0	0	49593440
+PLAN148	6	3	30960	0	0	50422893
+PLAN148	6	4	30960	0	0	50566009
+PLAN148	6	5	30960	0	0	48814723
+PLAN148	6	6	30960	0	0	51061777
+PLAN148	6	7	30960	0	0	50061036
+--- PASS: TestMA148RemotePlan (39.34s)
+    --- PASS: TestMA148RemotePlan/codec-2 (1.05s)
+    --- PASS: TestMA148RemotePlan/codec-6 (38.29s)
+=== RUN   TestMA147RemoteBlockedProof
+REMOTE147	3	24	65536
+--- PASS: TestMA147RemoteBlockedProof (0.86s)
+=== RUN   TestDF23NativeRemoteSpans
+    zeros3_df23_codec_test.go:373: LZRC 4 KiB range: 23040 remote bytes per read
+--- PASS: TestDF23NativeRemoteSpans (26.81s)
+=== RUN   TestDF23RemoteSpanBlocked
+    zeros3_df23_test.go:211: blocked 4 KiB range: 25600 remote bytes per read
+--- PASS: TestDF23RemoteSpanBlocked (5.82s)
+PASS

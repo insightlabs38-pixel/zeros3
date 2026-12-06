@@ -1,0 +1,19 @@
+=== RUN   TestMA148RangeTableExact
+--- PASS: TestMA148RangeTableExact (0.02s)
+=== RUN   TestMA147RemoteBlockedProof
+REMOTE147	3	24	65536
+--- PASS: TestMA147RemoteBlockedProof (0.14s)
+=== RUN   TestMA147NativeCorruptionFallback
+--- PASS: TestMA147NativeCorruptionFallback (0.03s)
+=== RUN   TestDF23NativeColdRoundTrip
+--- PASS: TestDF23NativeColdRoundTrip (2.38s)
+=== RUN   TestDF23NativeRemoteSpans
+    zeros3_df23_codec_test.go:373: LZRC 4 KiB range: 23040 remote bytes per read
+--- PASS: TestDF23NativeRemoteSpans (2.14s)
+=== RUN   TestDF23RemoteSpanRaw
+    zeros3_df23_test.go:120: 4 KiB range: 28672 remote bytes per read with the read index, 88064 without
+--- PASS: TestDF23RemoteSpanRaw (0.21s)
+=== RUN   TestDF23RemoteSpanBlocked
+    zeros3_df23_test.go:211: blocked 4 KiB range: 25600 remote bytes per read
+--- PASS: TestDF23RemoteSpanBlocked (0.42s)
+PASS
