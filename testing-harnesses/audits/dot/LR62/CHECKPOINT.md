@@ -1,0 +1,3 @@
+# LR62 checkpoint
+
+16 exact native files, 4,991,885 temporary references. Original scratch file total 82,919,227 bytes; body 13,032,837. 4,842,450 records take the common tag. All five standalone layouts matched the complete captured tuple sequence over two native-order rewinds, and passed ordinary ordering/budget/partial-record checks. Delta-only shrinks the file but increases replay CPU. Buffered/coalesced tagged mode preserves that file shrink without the same replay cost in the first matrix. Loop temporary bytes 15,871,891→4,372,213, write 23.68→18.68 ms, twice-traversal 53.04→52.27 ms. Full native pipeline validation and a bounded small-block comparator are next.

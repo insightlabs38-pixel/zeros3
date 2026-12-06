@@ -1,0 +1,14 @@
+# LR62 source reading and transfer
+
+Eight complete PDFs opened and exported in the cloud browser. Seven local full-text copies hash to the entries in raw/full-text.tsv (106 pages); the official ADMS PDF was browser-readable but its independent command-line download received a 403. No bypass was attempted. Nothing here assumes GPU/vector code or a format change.
+
+| Full primary text | Relevant idea | This experiment |
+|---|---|---|
+| [CrocSort, PVLDB 2026](https://www.vldb.org/pvldb/vol19/p2978-otaki.pdf) | Byte-accounted runs, reuse of metadata, offset-value coding in §2/§4 | Charge spill/run metadata and measure actual file bytes, not equivalent logical bytes. Our spool uses monotone numeric positions, not CrocSort lexicographic offset-value cues. |
+| [FastLanes file format, PVLDB 2025](https://ir.cwi.nl/pub/35881/35881.pdf) | Fine-grained vector batches and composition of encodings in §3/§4 | Price small counted blocks and four narrow columns against cheap inline tags, with exact header and padding costs. No SIMD/cascading format imported. |
+| [Delta versus frame of reference, ADMS 2024](https://vldb.org/workshops/2024/proceedings/ADMS/ADMS24_02.pdf) | Differential coding wins when adjacent values align; independent baselines constrain random access | Record actual monotone deltas and charge one restart base on each modeled block. Compare to cheap fixed record encoding on differently sized, genuine files. |
+| [MedFS, FAST 2025](https://www.usenix.org/system/files/fast25-wu.pdf) | Use metadata for small deltas, trade spare pieces against update/I/O overhead, §3–5 | Size a common short record and exact escape separately; scratch data and trust semantics differ from persistent mobile metadata. |
+| [FASTCOMMIT, ATC 2024](https://www.usenix.org/system/files/atc24-shirwadkar.pdf) | Compact updates and batching, §5.2–5.3 | Price bounded small writes and grouped construction independently of byte savings. No durability or journal claims. |
+| [Stream VByte](https://arxiv.org/pdf/1709.08990) | Keep predictable control fields separate from body and price SIMD/control placement | Compare an inline control tag, separate counted bit columns, and common buffered prefix decode. No SIMD claimed without hardware-specific tests. |
+| [Tile-Based Decompression, October 2026](https://arxiv.org/pdf/2610.32695) | Fuse decode/consumption over independent tiles to avoid intermediate materialization | Use the existing reader buffer to decode the common tag and hand off one bounded body; explicitly measure scalar slow path and block setup costs. No GPU transfer. |
+| [GPU Acceleration of SQL Analytics on Compressed Data, 2025](https://arxiv.org/pdf/2506.10092) | Separate narrow fixed-width values and exact outliers; keep decompression close to consuming operators | Compare common exact inline class/length fields with an escape for nonzero class, long length or unusual stream, instead of retaining the full wide format unconditionally. |
