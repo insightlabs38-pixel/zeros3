@@ -1,0 +1,10 @@
+# DF46 forward audit baseline (isolated, not a development merge)
+
+Closed upstream: `1c8e7a66fac81a253369c3d376e054fe6765d228` (DF46_PARTIAL).
+Frozen ancestor: `04e574d75f2e31a0f1464b2a0b60e07f5e52aa6a` (closed DF45).
+First restore selected MA221 as in [RECENT_DF45.md](RECENT_DF45.md).
+Then compose it with the two upstream sources using [MA224](MA224/REPRODUCE.md).
+Exact selected audit SHA-256: `55d839e3c4cb72c6dc1d4f134e5ced84f2516c42672f7eaf0ff1a38807cd9143`.
+
+The DF45 ledger remains immutable for lineage. Future changes should
+cite the exact current base and preserve the independent producer guard.
