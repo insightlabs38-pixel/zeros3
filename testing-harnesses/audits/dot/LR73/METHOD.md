@@ -1,0 +1,9 @@
+# LR73 active: frame-local CLR signature template factoring
+
+Use MA121 preferred 8745dbe8f60930ec66d991fc9c98fda1d523a77ff5881625bd99f39df2dbf4d0, upstream closed DF43 at 1d9128d56b31f1c3a7feb1a2d0c6530579cbaf34. Audit/dot only. Lab wrapper, not a new default or engine format.
+
+Native encoding already masks compressed signature reference values, preserves their widths, and stores identities separately. Measure redundancy that persists in the actual emitted #Blob payload after that step, not the easy wins predicted by unmasked DLL bytes. Exact original byte sign-offs remain mandatory. LR72 tested changing core cut geometry; this pass keeps every stock cut constant.
+
+- Compare stock compressed physical records; exact frame-local dictionary for repeated masked signatures; repeated semantic pattern fragments with explicit byte escapes; and a bounded prior-trained/shared dictionary. Include a dictionary-free byte-lane control. Only complete admitted signatures inside native frames may be factored. Keep opaque data and every existing reference stream exact. Prices include dictionary bytes, maps, record headers, charged allocations and cold dependencies. Test independent newest-only materialization with and without the retired dictionary.
+- Freeze two independent measurement quantities: resident dictionary can save bytes but cannot count as free on first access, and artifact-fit policy cannot be trained on the holdout. Run control equal/shifted/opaque, ordinary CLR, and separately Windows x64/Linux ARM64 R2R holdout. Check 96 normalized 4 KiB windows per physical lane and exact native whole repacking, not HTTP byte or latency claims.
+- Same 3% aggregate retained pack gate as LR72, cold p95 charged bytes at most +5% and no extra p95 fetch, latest-only no regression above 2%. A useful minority of frames or an uncharged ceiling does not advance preferred source.
