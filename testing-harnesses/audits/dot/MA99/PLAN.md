@@ -1,0 +1,7 @@
+# MA99: exact SST structured adapters and component ingestion
+
+Keep closed DF41 0b19341d42fc7d41d35b5f1b88e9794040a7d427 until another explicitly closed head can be mapped. Primary 131364–131604; the adjacent Parquet parse-once adapter near 131294 was already audited in MA93, and is only a control. Ancillary native SST parser and range decomposer, builder CAS write path, and per-source lookup contract.
+
+Separate: parsed SST reuse only within the same operation; reserve/borrow a split digest table only if limits and authenticated roles remain; bounded prefix scan for overlapping blocks and record ordinals; reuse one just-checked component hash rather than computing it again on the same synchronous buffer. Never bypass the original digest, authoritative length, role, writer bounds, budget or fault checks. Explore repeated Size probes only if a trusted stable source contract can preserve late faults, otherwise keep it as a documented negative. Compare each arm independently.
+
+Use actual Pebble Go Snappy and NONE SSTs, compression-variant producer fixtures, large real small-block tables when feasible, and SST/Parquet structured component-store paths. Verify exact recipes, ordered component reads, observable backend faults, emitted sizes and identities, closed/reopened signed ranges, and focused qualification. Include short and large cases, beginning/middle/tail requests and conditional current-head overlap. Follow LR58 only after closing this evidence.
