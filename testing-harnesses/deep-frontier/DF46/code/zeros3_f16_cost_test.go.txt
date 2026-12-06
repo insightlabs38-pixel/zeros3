@@ -479,6 +479,9 @@ func TestF16Cost(t *testing.T) {
 		rec["cold_wall_s"], rec["cold_cpu_s"], rec["cold_write_bytes"] = time.Since(t0).Seconds(), f16CPU()-c0, f16ProcIO("write_bytes")-w0
 		cls, recs := f16Breakdown(t, dir, man)
 		rec["after_cold"] = map[string]any{"classes": cls, "records": recs}
+		if tp := os.Getenv("F16_TRACE"); tp != "" {
+			f16Trace(t, dir, tp+".cold", man)
+		}
 		measure("read_after_cold")
 	}
 	if os.Getenv("F16_LIFE") == "1" { // DF46: cold lifecycle -- deletes, gc, cold repack; then an unchanged rebalance
