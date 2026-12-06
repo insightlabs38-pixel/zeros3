@@ -1,0 +1,378 @@
+package main
+
+import (
+	"bytes"
+	"encoding/hex"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"testing"
+)
+
+// DF46: deterministic cold layout (packLead order) and cold carry -- a cold
+// replacement that keeps a source pack's dictionary copies that pack's LZRC
+// records unchanged, and source dictionary families stay in batches of their own.
+
+// df46ColdRecords maps every LZRC record (codec 6) of the cold packs to its stored
+// payload, and lists the cold packs' dictionary digests.
+func df46ColdRecords(t *testing.T, s *Store) (map[[32]byte][]byte, map[[32]byte]bool) {
+	t.Helper()
+	recs, dicts := map[[32]byte][]byte{}, map[[32]byte]bool{}
+	for _, p := range s.packSnap().packs {
+		if p.tier != tierCold {
+			continue
+		}
+		_, entries, err := loadPackFile(p.path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, err := os.ReadFile(p.path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, e := range entries {
+			switch e.codec {
+			case packCodecNative:
+				recs[e.sha] = slices.Clone(b[e.off : e.off+uint64(e.stored)])
+			case packCodecNativeDict:
+				if int(e.logical) <= nativeDictMaxBytes && !bytes.HasPrefix(b[e.off:], []byte(nativeDictCopyMagic)) {
+					dicts[e.sha] = true
+				}
+			}
+		}
+	}
+	return recs, dicts
+}
+
+// df46Shrink deletes every fourth object, drops history, collects and repacks
+// the cold tier; it returns the repack's result.
+func df46Shrink(t *testing.T, dir string, objs map[string][]byte) RepackResult {
+	t.Helper()
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, k := range slices.Sorted(func(y func(string) bool) {
+		for k := range objs {
+			if !y(k) {
+				return
+			}
+		}
+	}) {
+		if k[len(k)-1]%4 == 0 {
+			if err := s.DeleteObject("b", k); err != nil {
+				t.Fatal(err)
+			}
+			delete(objs, k)
+		}
+	}
+	s.maintPruneHistory(0)
+	s.Close()
+	if _, err := gcCollect(dir, true); err != nil {
+		t.Fatal(err)
+	}
+	return b5Repack(t, dir, repackOptions{Tier: "cold"})
+}
+
+// TestDF46ColdCarryTransports: after deletes, a cold repack keeps the source
+// pack's dictionary and copies every surviving LZRC record byte for byte; reads,
+// verify -deep and a reopen with cold caches are exact; with cold carry off the
+// same content is re-encoded (the M1-only arm) and reads identically.
+func TestDF46ColdCarryTransports(t *testing.T) {
+	g1CDCSpecific(t, "layout") // asserts physical cold records and dictionaries
+	for _, on := range []bool{true, false} {
+		t.Run(fmt.Sprint("carry=", on), func(t *testing.T) {
+			saved := coldCarryEnabled
+			coldCarryEnabled = on
+			defer func() { coldCarryEnabled = saved }()
+			objs := df33SmallObjects(400)
+			dir := df23Native(t, objs)
+			s, err := OpenStore(dir)
+			if err != nil {
+				t.Fatal(err)
+			}
+			before, dicts := df46ColdRecords(t, s)
+			s.Close()
+			if len(before) == 0 || len(dicts) == 0 {
+				t.Fatalf("no cold LZRC records (%d) or dictionary (%d)", len(before), len(dicts))
+			}
+			res := df46Shrink(t, dir, objs)
+			df33ResetDicts()
+			s, err = OpenStore(dir)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer s.Close()
+			after, dictsAfter := df46ColdRecords(t, s)
+			same := 0
+			for sum, p := range after {
+				if q, ok := before[sum]; ok && bytes.Equal(p, q) {
+					same++
+				}
+			}
+			if on {
+				// Data records keep their dictionary; the manifests leave the mixed
+				// source pack for a pack of their own, too small for its dictionary.
+				if res.RecordsTransported == 0 || res.DictsKept == 0 || res.RecordsTransported != same || 2*same < len(after) {
+					t.Fatalf("transported %d, dictionaries kept %d; %d of %d records unchanged", res.RecordsTransported, res.DictsKept, same, len(after))
+				}
+				kept := 0
+				for d := range dictsAfter {
+					if dicts[d] {
+						kept++
+					}
+				}
+				if kept != res.DictsKept {
+					t.Fatalf("%d source dictionaries survive, %d reported kept", kept, res.DictsKept)
+				}
+			} else if res.RecordsTransported != 0 || res.DictsKept != 0 {
+				t.Fatalf("carry off: transported %d, kept %d", res.RecordsTransported, res.DictsKept)
+			}
+			b5CheckAll(t, s, objs)
+			if vr, err := s.Verify(true); err != nil || len(vr.Issues) != 0 {
+				t.Fatalf("verify -deep: %v %v", err, vr.Issues)
+			}
+		})
+	}
+}
+
+// df46Carry builds a coldCarry over the cold packs of the store in dir, whose
+// files are first copied (so a test can damage them) to dir/df46-*.
+func df46Carry(t *testing.T, dir string, damage func(path string, entries []packEntry)) (*coldCarry, map[[32]byte][]byte) {
+	t.Helper()
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	recs, _ := df46ColdRecords(t, s)
+	live := map[string]bool{}
+	for sum := range recs {
+		live[hex.EncodeToString(sum[:])] = true
+	}
+	st := s.packSnap()
+	var doomed []packUsage
+	entries, paths := map[int32][]packEntry{}, map[int32]string{}
+	for i, p := range st.packs {
+		if p.tier != tierCold {
+			continue
+		}
+		_, es, err := loadPackFile(p.path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, _ := os.ReadFile(p.path)
+		cp := filepath.Join(t.TempDir(), fmt.Sprintf("df46-%d", i))
+		if err := os.WriteFile(cp, b, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if damage != nil {
+			damage(cp, es)
+		}
+		doomed = append(doomed, packUsage{idx: int32(i), tier: tierCold, ID: p.id})
+		entries[int32(i)], paths[int32(i)] = es, cp
+	}
+	return newColdCarry(doomed, entries, paths, liveSetFromMap(live), nil), recs
+}
+
+func df46Flip(t *testing.T, path string, off int64) {
+	t.Helper()
+	f, err := os.OpenFile(path, os.O_RDWR, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	var b [1]byte
+	f.ReadAt(b[:], off)
+	b[0] ^= 0x40
+	f.WriteAt(b[:], off)
+}
+
+// TestDF46ColdCarryRefusesDamage: a transported payload is decoded and checked
+// against its digest, and a kept dictionary must decode to its digest: a damaged
+// record or dictionary stream is a miss (the ordinary read and encode path),
+// never a copied payload; intact records of the same pack still transport; a
+// dictionary other than the one keepDict loaded never transports.
+func TestDF46ColdCarryRefusesDamage(t *testing.T) {
+	objs := df33SmallObjects(300)
+	dir := df23Native(t, objs)
+	var victim [32]byte
+	cc, recs := df46Carry(t, dir, func(path string, es []packEntry) {
+		for _, e := range es {
+			if victim != ([32]byte{}) {
+				return // one damaged record in all
+			}
+			if e.codec == packCodecNative && e.stored > packBlockHeader+64 {
+				victim = e.sha
+				df46Flip(t, path, int64(e.off)+int64(e.stored)-8)
+				return
+			}
+		}
+	})
+	defer cc.close()
+	var batch []compactCandidate
+	for sum := range recs {
+		batch = append(batch, compactCandidate{sum: sum, size: int64(cc.recs[sum].e.logical)})
+	}
+	slices.SortFunc(batch, func(a, b compactCandidate) int { return bytes.Compare(a.sum[:], b.sum[:]) })
+	d, ok := cc.keepDict(batch)
+	if !ok || d == nil {
+		t.Fatalf("intact dictionary not kept: %v %v", d, ok)
+	}
+	n := 0
+	for _, c := range batch {
+		p, _, ok := cc.transport(c.sum, d, nativeBlockLog)
+		if c.sum == victim || cc.recs[c.sum].dict != d.sha {
+			if ok {
+				t.Fatalf("record %x (damaged: %v) of another dictionary family transported", c.sum[:6], c.sum == victim)
+			}
+			continue
+		}
+		if !ok || !bytes.Equal(p, recs[c.sum]) {
+			t.Fatalf("intact record %x: ok %v", c.sum[:6], ok)
+		}
+		n++
+	}
+	if n == 0 || victim == ([32]byte{}) || cc.recs[victim].dict != d.sha && cc.recs[victim].dict != ([32]byte{}) && len(cc.dicts) < 2 {
+		t.Fatal("nothing transported or no victim")
+	}
+	other := &packDict{sha: d.sha, data: d.data, stream: d.stream, model: d.model}
+	for _, c := range batch {
+		if _, _, ok := cc.transport(c.sum, other, nativeBlockLog); ok {
+			t.Fatal("transported under a dictionary keepDict did not load")
+		}
+		if _, _, ok := cc.transport(c.sum, d, nativeBlockLog+1); ok {
+			t.Fatal("transported across block sizes")
+		}
+	}
+
+	// A damaged dictionary stream: no dictionary is kept, nothing transports.
+	cc2, _ := df46Carry(t, dir, func(path string, es []packEntry) {
+		for _, e := range es {
+			if e.codec == packCodecNativeDict {
+				df46Flip(t, path, int64(e.off)+int64(e.stored)/2)
+				return
+			}
+		}
+	})
+	defer cc2.close()
+	if d, ok := cc2.keepDict(batch); ok {
+		t.Fatalf("a damaged dictionary was kept: %v", d)
+	}
+}
+
+// TestDF46Families: records of one source dictionary family of at least min
+// logical bytes form their own group, in order; smaller families and records
+// without a cold source share the first group.
+func TestDF46Families(t *testing.T) {
+	k := func(i byte) [32]byte { return [32]byte{i} }
+	cc := &coldCarry{recs: map[[32]byte]coldCarryRec{}}
+	da, db, dc := [32]byte{0xa}, [32]byte{0xb}, [32]byte{0xc}
+	var g []compactCandidate
+	for i := byte(1); i <= 30; i++ {
+		var d [32]byte
+		switch {
+		case i <= 10:
+			d = da
+		case i <= 20:
+			d = db
+		case i <= 22:
+			d = dc
+		}
+		if i <= 22 {
+			cc.recs[k(i)] = coldCarryRec{dict: d}
+		}
+		g = append(g, compactCandidate{sum: k(i), size: 100})
+	}
+	out := cc.families(g, 1000)
+	if len(out) != 3 || len(out[0]) != 10 || len(out[1]) != 10 || len(out[2]) != 10 ||
+		out[1][0].sum != k(1) || out[2][0].sum != k(11) || out[0][0].sum != k(21) {
+		t.Fatalf("groups %d: %v", len(out), out)
+	}
+	if out := cc.families(g, 2000); len(out) != 1 || len(out[0]) != 30 || out[0][0].sum != k(1) {
+		t.Fatalf("no family reaches min: %d groups", len(out))
+	}
+	only := g[:10]
+	if out := cc.families(only, 1); len(out) != 1 || len(out[0]) != 10 {
+		t.Fatalf("one family: %v", out)
+	}
+}
+
+// TestDF46PackLead: the lead is the first live data record in physical order,
+// skipping dictionaries and records data rejects.
+func TestDF46PackLead(t *testing.T) {
+	es := []packEntry{{sha: [32]byte{9}, codec: packCodecNativeDict}, {sha: [32]byte{5}, codec: packCodecNative}, {sha: [32]byte{3}, codec: packCodecRaw}, {sha: [32]byte{1}, codec: packCodecRaw}}
+	if l := packLead(es, func(s [32]byte) bool { return s != [32]byte{5} }); l != ([32]byte{3}) {
+		t.Fatalf("lead %x", l[:1])
+	}
+	if l := packLead(es, func([32]byte) bool { return false }); l != ([32]byte{}) {
+		t.Fatalf("no data: lead %x", l[:1])
+	}
+}
+
+// TestDF46ColdLayoutDeterministic: two stores ingest the same objects (their
+// manifests differ in timestamps, so their pack IDs and ID order differ), and
+// maintenance plus a cold rebalance into small packs gives the same cold packs,
+// byte for byte (DF46 Phase A: the layout used to follow pack-ID order).
+func TestDF46ColdLayoutDeterministic(t *testing.T) {
+	g1CDCSpecific(t, "layout") // compares physical cold packs
+	objs := df33SmallObjects(500)
+	keys := slices.Sorted(func(y func(string) bool) {
+		for k := range objs {
+			if !y(k) {
+				return
+			}
+		}
+	})
+	build := func() []string {
+		dir := t.TempDir()
+		s, err := OpenStore(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := s.CreateBucket("b"); err != nil {
+			t.Fatal(err)
+		}
+		for i, k := range keys {
+			if _, err := s.PutObject("b", k, objs[k], "application/octet-stream", nil); err != nil {
+				t.Fatal(err)
+			}
+			if i%100 == 99 {
+				s.sealSegments()
+			}
+		}
+		s.Close()
+		if _, err := gcCollect(dir, true); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := repackStore(dir, repackOptions{TargetBytes: 128 << 10, MaxLivePercent: 100, Compress: true, Recompress: true}); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := tierInit(dir, tierCold); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := tierPolicySet(dir, tierPolicyRule{Scope: "current", Tier: "cold"}); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := tierRebalance(dir, rebalanceOptions{Apply: true, TargetBytes: 192 << 10, Compress: true}); err != nil {
+			t.Fatal(err)
+		}
+		names, _ := filepath.Glob(filepath.Join(tierPackDir(dir, tierCold), "*"+packFileSuffix))
+		for i := range names {
+			names[i] = filepath.Base(names[i])
+		}
+		slices.Sort(names)
+		s, err = OpenStore(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer s.Close()
+		b5CheckAll(t, s, objs)
+		return names
+	}
+	a, b := build(), build()
+	if len(a) < 2 || !slices.Equal(a, b) {
+		t.Fatalf("cold packs differ between identical ingests:\n%v\n%v", a, b)
+	}
+}
