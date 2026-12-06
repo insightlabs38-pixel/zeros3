@@ -1,0 +1,4 @@
+# MA137 active: make the active writer ring elastic
+Base is MA136 preferred SHA-256 5e10c31a32900fd9a606ccc280bf65ab4dfb9cf6f810b68c09324b82cf03657d on closed DF44 f59a37a6a703ecfe893fb522540d822336de658b.
+
+Compare eager-eight after activation, elastic-eight, eager-four, and elastic-four. A single producer acquires additional spans only if none have been returned; the maximum cap and reader/writer lifetime rules are unchanged in the elastic-eight lane. Each buffer becomes free only after both consumers release it. Measure 12 simultaneous filled writers, small/medium/sustained transport and synthetic slow-consumer hold, pack byte identity, early fsync and error propagation. Any four-buffer variant is a throughput/memory control, not a preset default. Keep the larger ceiling if shrinking it degrades sustained work.
