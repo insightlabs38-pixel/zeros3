@@ -1,0 +1,3 @@
+# LR63: Preregistered comparison
+
+Use published NuGet packages, fixed library TFM within each family, and keep the latest adjacent pair out of tuning. Assemblies are inert data. Measure native raw group and reference lane shape, and compare byte-level history deltas with reversible representation transforms. Freeze at least two families. Count complete target artifact, framing and basis provenance; show full target replay and a read-granularity bound separately. Persistent promotion would require >=5% savings versus strongest matched representation with no >1.25x decode slowdown or extra basis dependency on both held-out families. Report any comparison that is an offline codec artifact rather than engine pack evidence.

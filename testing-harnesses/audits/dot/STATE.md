@@ -1,6 +1,6 @@
 # ZeroS3 Dot research state
 
-- MA109 CLOSED: PROMISING scoped debug result; no preferred source change. MA108 remains preferred.
-- Measured at closed DF41 0b19341d42fc7d41d35b5f1b88e9794040a7d427 plus prior preferred stack. DF42 8dc73d466158b87c3eefcea7778a3328889070b3 is still an active final-qualification heartbeat.
-- See MA109/README.md and REPRODUCE.md for the three isolated paths, ten static timing processes, exact controls and qualification.
-- Next LR63, then resume contiguous audit starting at repCLopd.
+- LR63 ACTIVE. Owner token: bd8b35fdd18a4014a37e5937ce514aa8. Heartbeat: 2026-12-06T02:23:50Z. Lease: 45 minutes.
+- Latest closed baseline DF41 0b19341d42fc7d41d35b5f1b88e9794040a7d427 with preferred research patches through MA108. MA109 closed with no stack change. Observed DF42 8dc73d466158b87c3eefcea7778a3328889070b3 remains active final qualification.
+- Question: on authentic CLR release histories, can a bounded structural reuse lane beat same-budget raw/history and native semantic representations after persistent bytes, exact reconstruction and read work are counted?
+- Publication limited to audit/dot; no engine path changes.
