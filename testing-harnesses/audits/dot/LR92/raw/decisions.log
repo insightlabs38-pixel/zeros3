@@ -1,0 +1,29 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR92Decision/stock-2         	    2748	     45095 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR92Decision/stock-2         	    2749	     52287 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR92Decision/stock-2         	    2433	     66974 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR92Decision/stock-2         	     672	    182362 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR92Decision/stock-2         	    2080	     54536 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR92Decision/stock-2         	    2574	     45174 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR92Decision/match-2         	    2217	     45796 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR92Decision/match-2         	    2780	     43697 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR92Decision/match-2         	    2515	     44458 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR92Decision/match-2         	    2720	     43198 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR92Decision/match-2         	    2745	     44526 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR92Decision/match-2         	    2654	     44269 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR92Decision/half-2          	    2740	     48572 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR92Decision/half-2          	    2228	     46902 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR92Decision/half-2          	    2451	     45812 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR92Decision/half-2          	    2395	     45917 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR92Decision/half-2          	    2647	     45484 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR92Decision/half-2          	    2442	     49542 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR92Decision/oracle-2        	    2872	     42032 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR92Decision/oracle-2        	    2691	     45308 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR92Decision/oracle-2        	    2671	     45810 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR92Decision/oracle-2        	    2628	     76782 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR92Decision/oracle-2        	    1224	     88743 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR92Decision/oracle-2        	    2650	     44402 ns/op	       0 B/op	       0 allocs/op
+PASS

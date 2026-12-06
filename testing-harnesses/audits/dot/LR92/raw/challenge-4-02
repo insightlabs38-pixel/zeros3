@@ -1,0 +1,27 @@
+GATE92	challenge	pdf	euromoney-100euro.pdf-00005	0	stock	65536	65536	0	209906	117107	1	0	0
+GATE92	challenge	pdf	euromoney-100euro.pdf-00007	0	half	65536	65536	0	701568	37997	1	0	0
+GATE92	challenge	pdf	euromoney-100euro.pdf-00007	0	oracle	65536	65536	0	14301531	37737	1	1	1
+GATE92	challenge	pdf	euromoney-100euro.pdf-00007	0	stock	65536	65536	0	121543	36055	1	0	0
+GATE92	challenge	pdf	euromoney-100euro.pdf-00007	0	match	65536	65536	0	139089	35934	1	0	0
+GATE92	challenge	pdf	euromoney-100euro.pdf-00008	0	oracle	65536	65536	0	16478003	37677	1	1	1
+GATE92	challenge	pdf	euromoney-100euro.pdf-00008	0	stock	65536	65536	0	156586	36855	1	0	0
+GATE92	challenge	pdf	euromoney-100euro.pdf-00008	0	match	65536	65536	0	134553	36005	1	0	0
+GATE92	challenge	pdf	euromoney-100euro.pdf-00008	0	half	65536	65536	0	225640	36084	1	0	0
+GATE92	challenge	pdf	euromoney-100euro.pdf-00009	0	stock	65536	65536	0	114352	36024	1	0	0
+GATE92	challenge	pdf	euromoney-100euro.pdf-00009	0	match	65536	65536	0	127683	35934	1	0	0
+GATE92	challenge	pdf	euromoney-100euro.pdf-00009	0	half	65536	65536	0	137127	60401	1	0	0
+GATE92	challenge	pdf	euromoney-100euro.pdf-00009	0	oracle	65536	65536	0	13730239	36866	1	1	1
+GATE92	control	synthetic	periodic	0	match	131072	724	6	10875964	401325	2	2	2
+GATE92	control	synthetic	periodic	0	half	131072	856	1	594857	216707	2	0	0
+GATE92	control	synthetic	periodic	0	oracle	131072	724	6	3836717	615478	2	2	2
+GATE92	control	synthetic	periodic	0	stock	131072	856	1	1697540	599965	2	0	0
+GATE92	control	synthetic	tail	0	half	131072	89741	6	19053779	1637170	2	1	0
+GATE92	control	synthetic	tail	0	oracle	131072	89741	6	48189053	1774086	2	2	1
+GATE92	control	synthetic	tail	0	stock	131072	89741	6	27101767	2185842	2	1	0
+GATE92	control	synthetic	tail	0	match	131072	89741	6	28860870	1783420	2	1	0
+GATE92	control	synthetic	noise	0	oracle	131072	131072	0	41324054	73952	2	2	2
+GATE92	control	synthetic	noise	0	stock	131072	131072	0	235214	71999	2	0	0
+GATE92	control	synthetic	noise	0	match	131072	131072	0	235225	71689	2	0	0
+GATE92	control	synthetic	noise	0	half	131072	131072	0	306562	71728	2	0	0
+--- PASS: TestLR92EncodedEvidence (1.20s)
+PASS

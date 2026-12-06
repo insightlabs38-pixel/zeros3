@@ -1,0 +1,106 @@
+split family method samples logical_B stored_B delta_B improved worse native_tries rescued gate_calls total_encode_ms compare_decode_ms paired_encode_t
+control ALL stock 3 393216 221669 0 0 0 1 0 6 19.27 2.12 1.000
+control ALL match 3 393216 221537 -132 1 0 3 2 6 27.82 2.23 0.975
+control ALL half 3 393216 221669 0 0 0 1 0 6 14.90 4.16 0.882
+control ALL oracle 3 393216 221537 -132 1 0 6 5 6 64.28 7.23 18.247
+control synthetic stock 3 393216 221669 0 0 0 1 0 6 19.27 2.12 1.000
+control synthetic match 3 393216 221537 -132 1 0 3 2 6 27.82 2.23 0.975
+control synthetic half 3 393216 221669 0 0 0 1 0 6 14.90 4.16 0.882
+control synthetic oracle 3 393216 221537 -132 1 0 6 5 6 64.28 7.23 18.247
+dev ALL stock 32 3851589 930263 0 0 0 61 0 62 1043.85 68.51 1.000
+dev ALL match 32 3851589 930263 0 0 0 61 0 62 902.15 60.54 0.975
+dev ALL half 32 3851589 930263 0 0 0 61 0 62 854.76 55.51 0.964
+dev ALL oracle 32 3851589 930263 0 0 0 62 1 62 867.00 59.57 0.958
+dev compressed stock 1 17137 17137 0 0 0 0 0 1 1.33 0.01 1.000
+dev compressed match 1 17137 17137 0 0 0 0 0 1 0.37 0.01 0.277
+dev compressed half 1 17137 17137 0 0 0 0 0 1 0.30 0.01 0.227
+dev compressed oracle 1 17137 17137 0 0 0 1 1 1 4.81 0.01 3.617
+dev database stock 8 925696 99443 0 0 0 15 0 15 322.49 13.78 1.000
+dev database match 8 925696 99443 0 0 0 15 0 15 189.46 10.39 1.032
+dev database half 8 925696 99443 0 0 0 15 0 15 154.33 10.57 0.973
+dev database oracle 8 925696 99443 0 0 0 15 0 15 158.58 8.63 0.979
+dev executable stock 8 1048576 446414 0 0 0 16 0 16 299.94 23.47 1.000
+dev executable match 8 1048576 446414 0 0 0 16 0 16 317.58 22.46 0.983
+dev executable half 8 1048576 446414 0 0 0 16 0 16 320.18 21.91 0.967
+dev executable oracle 8 1048576 446414 0 0 0 16 0 16 302.70 23.99 0.954
+dev log stock 7 811604 71954 0 0 0 14 0 14 142.75 10.31 1.000
+dev log match 7 811604 71954 0 0 0 14 0 14 125.03 11.84 1.079
+dev log half 7 811604 71954 0 0 0 14 0 14 99.34 7.31 0.861
+dev log oracle 7 811604 71954 0 0 0 14 0 14 134.28 10.23 0.955
+dev source stock 8 1048576 295315 0 0 0 16 0 16 277.34 20.94 1.000
+dev source match 8 1048576 295315 0 0 0 16 0 16 269.70 15.85 0.934
+dev source half 8 1048576 295315 0 0 0 16 0 16 280.61 15.71 1.021
+dev source oracle 8 1048576 295315 0 0 0 16 0 16 266.63 16.70 0.990
+held ALL stock 50 5680540 1719563 0 0 0 87 0 91 1376.23 107.31 1.000
+held ALL match 50 5680540 1719563 0 0 0 87 0 91 1431.03 111.32 0.982
+held ALL half 50 5680540 1719563 0 0 0 87 0 91 1454.62 128.80 0.996
+held ALL oracle 50 5680540 1719563 0 0 0 91 4 91 1326.68 97.08 0.988
+held compressed stock 4 127677 127677 0 0 0 0 0 4 1.35 0.08 1.000
+held compressed match 4 127677 127677 0 0 0 0 0 4 1.51 0.07 1.290
+held compressed half 4 127677 127677 0 0 0 0 0 4 1.47 0.07 1.115
+held compressed oracle 4 127677 127677 0 0 0 4 4 4 39.97 0.08 35.735
+held database stock 8 1048576 110337 0 0 0 16 0 16 347.73 18.00 1.000
+held database match 8 1048576 110337 0 0 0 16 0 16 189.11 15.07 0.839
+held database half 8 1048576 110337 0 0 0 16 0 16 276.14 24.12 1.039
+held database oracle 8 1048576 110337 0 0 0 16 0 16 188.56 12.74 0.950
+held executable stock 24 3145728 1313860 0 0 0 48 0 48 848.72 74.14 1.000
+held executable match 24 3145728 1313860 0 0 0 48 0 48 1073.06 81.19 1.006
+held executable half 24 3145728 1313860 0 0 0 48 0 48 1011.76 88.49 1.011
+held executable oracle 24 3145728 1313860 0 0 0 48 0 48 928.77 69.02 0.996
+held images-rgb stock 4 289308 81899 0 0 0 5 0 5 43.06 6.43 1.000
+held images-rgb match 4 289308 81899 0 0 0 5 0 5 41.11 7.06 0.950
+held images-rgb half 4 289308 81899 0 0 0 5 0 5 41.61 6.34 0.980
+held images-rgb oracle 4 289308 81899 0 0 0 5 0 5 42.87 6.48 1.001
+held log stock 10 1069251 85790 0 0 0 18 0 18 135.37 8.66 1.000
+held log match 10 1069251 85790 0 0 0 18 0 18 126.25 7.93 0.967
+held log half 10 1069251 85790 0 0 0 18 0 18 123.64 9.78 0.928
+held log oracle 10 1069251 85790 0 0 0 18 0 18 126.51 8.76 0.931
+outer_admission split family mode samples useful missed_useful missed_useful_B admitted_unhelpful
+dev ALL prefix 32 31 0 0 0
+dev ALL prefix-or-tail 32 31 0 0 0
+dev ALL prefix-or-repeat 32 31 0 0 0
+dev ALL prefix-or-full-repeat 32 31 0 0 0
+dev compressed prefix 1 0 0 0 0
+dev compressed prefix-or-tail 1 0 0 0 0
+dev compressed prefix-or-repeat 1 0 0 0 0
+dev compressed prefix-or-full-repeat 1 0 0 0 0
+dev database prefix 8 8 0 0 0
+dev database prefix-or-tail 8 8 0 0 0
+dev database prefix-or-repeat 8 8 0 0 0
+dev database prefix-or-full-repeat 8 8 0 0 0
+dev executable prefix 8 8 0 0 0
+dev executable prefix-or-tail 8 8 0 0 0
+dev executable prefix-or-repeat 8 8 0 0 0
+dev executable prefix-or-full-repeat 8 8 0 0 0
+dev log prefix 7 7 0 0 0
+dev log prefix-or-tail 7 7 0 0 0
+dev log prefix-or-repeat 7 7 0 0 0
+dev log prefix-or-full-repeat 7 7 0 0 0
+dev source prefix 8 8 0 0 0
+dev source prefix-or-tail 8 8 0 0 0
+dev source prefix-or-repeat 8 8 0 0 0
+dev source prefix-or-full-repeat 8 8 0 0 0
+held ALL prefix 50 46 0 0 0
+held ALL prefix-or-tail 50 46 0 0 0
+held ALL prefix-or-repeat 50 46 0 0 0
+held ALL prefix-or-full-repeat 50 46 0 0 0
+held compressed prefix 4 0 0 0 0
+held compressed prefix-or-tail 4 0 0 0 0
+held compressed prefix-or-repeat 4 0 0 0 0
+held compressed prefix-or-full-repeat 4 0 0 0 0
+held database prefix 8 8 0 0 0
+held database prefix-or-tail 8 8 0 0 0
+held database prefix-or-repeat 8 8 0 0 0
+held database prefix-or-full-repeat 8 8 0 0 0
+held executable prefix 24 24 0 0 0
+held executable prefix-or-tail 24 24 0 0 0
+held executable prefix-or-repeat 24 24 0 0 0
+held executable prefix-or-full-repeat 24 24 0 0 0
+held images-rgb prefix 4 4 0 0 0
+held images-rgb prefix-or-tail 4 4 0 0 0
+held images-rgb prefix-or-repeat 4 4 0 0 0
+held images-rgb prefix-or-full-repeat 4 4 0 0 0
+held log prefix 10 10 0 0 0
+held log prefix-or-tail 10 10 0 0 0
+held log prefix-or-repeat 10 10 0 0 0
+held log prefix-or-full-repeat 10 10 0 0 0

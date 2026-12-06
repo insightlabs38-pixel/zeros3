@@ -1,0 +1,34 @@
+split family method samples logical_B stored_B delta_B improved worse native_tries rescued gate_calls total_encode_ms compare_decode_ms paired_encode_t
+challenge ALL stock 53 3473408 3429845 0 0 0 0 0 53 25.38 6.03 1.000
+challenge ALL match 53 3473408 3429845 0 0 0 0 0 53 25.10 6.11 1.018
+challenge ALL half 53 3473408 3429845 0 0 0 3 3 53 79.42 7.10 1.188
+challenge ALL oracle 53 3473408 3428631 -1214 5 0 53 53 53 720.59 19.39 44.058
+challenge pdf stock 32 2097152 2053589 0 0 0 0 0 32 18.09 5.23 1.000
+challenge pdf match 32 2097152 2053589 0 0 0 0 0 32 17.41 5.33 0.974
+challenge pdf half 32 2097152 2053589 0 0 0 3 3 32 71.50 6.27 1.148
+challenge pdf oracle 32 2097152 2052375 -1214 5 0 32 32 32 460.69 18.55 25.855
+challenge woff2 stock 21 1376256 1376256 0 0 0 0 0 21 7.29 0.80 1.000
+challenge woff2 match 21 1376256 1376256 0 0 0 0 0 21 7.70 0.77 1.052
+challenge woff2 half 21 1376256 1376256 0 0 0 0 0 21 7.93 0.83 1.245
+challenge woff2 oracle 21 1376256 1376256 0 0 0 21 21 21 259.90 0.84 105.216
+control ALL stock 3 393216 221669 0 0 0 1 0 6 21.69 3.14 1.000
+control ALL match 3 393216 221537 -132 1 0 3 2 6 28.31 2.94 0.948
+control ALL half 3 393216 221669 0 0 0 1 0 6 18.77 2.65 0.930
+control ALL oracle 3 393216 221537 -132 1 0 6 5 6 67.81 3.35 4.493
+control synthetic stock 3 393216 221669 0 0 0 1 0 6 21.69 3.14 1.000
+control synthetic match 3 393216 221537 -132 1 0 3 2 6 28.31 2.94 0.948
+control synthetic half 3 393216 221669 0 0 0 1 0 6 18.77 2.65 0.930
+control synthetic oracle 3 393216 221537 -132 1 0 6 5 6 67.81 3.35 4.493
+outer_admission split family mode samples useful missed_useful missed_useful_B admitted_unhelpful
+challenge ALL prefix 53 9 7 31599 2
+challenge ALL prefix-or-tail 53 9 7 31599 4
+challenge ALL prefix-or-repeat 53 9 7 31599 2
+challenge ALL prefix-or-full-repeat 53 9 7 31599 2
+challenge pdf prefix 32 9 7 31599 2
+challenge pdf prefix-or-tail 32 9 7 31599 4
+challenge pdf prefix-or-repeat 32 9 7 31599 2
+challenge pdf prefix-or-full-repeat 32 9 7 31599 2
+challenge woff2 prefix 21 0 0 0 0
+challenge woff2 prefix-or-tail 21 0 0 0 0
+challenge woff2 prefix-or-repeat 21 0 0 0 0
+challenge woff2 prefix-or-full-repeat 21 0 0 0 0
