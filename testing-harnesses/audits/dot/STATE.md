@@ -1,8 +1,6 @@
 # ZeroS3 Dot research state
 
-- Status: ACTIVE LR57. Owner token: `8d4dd02525e21be4c1eeff33b1283604`.
-- Heartbeat: 2026-12-05T23:57:42Z; lease expiry: 2026-12-06T00:42:42Z.
-- Source: DF41 close 0b19341d42fc7d41d35b5f1b88e9794040a7d427; research/next DF42 activity is not the tested baseline.
-- Last completed: eight full browser PDFs; nine native S2 clips and 18 held-out clips; eight whole S2-compatible Parquet files reconstructed through ZeroS3 with 64 exact ranges. Raw inputs and fingerprints in LR57/raw/.
-- Next: finish actual pack prices, grouped read receipts, conditional-distance tests, and exact predictor-correction comparisons. Preserve negative results and source. Continue MA98 on Thrift metadata afterward.
-- Publication only audit/dot.
+- LR57 closed PROMISING. Owner token: `8d4dd02525e21be4c1eeff33b1283604`; heartbeat 2026-12-06T00:01:12Z.
+- Stock strong compression beat most split layouts. Exact corrections priced 17.0% smaller on physical explicit Snappy components, but prototype replay was 1.70–5.23× slower. Do not integrate by default.
+- Next MA98: strict Compact Thrift fields, collections and skip in Parquet metadata. Begin at DF41 130911 unless a newer explicitly closed source is available and remap.
+- Source DF41 0b19341d42fc7d41d35b5f1b88e9794040a7d427. DF42 active observations were not used as the tested source. Exclusive publication on audit/dot.
