@@ -1,2 +1,2 @@
 # Audit checkpoint
-LR122 active: test mixed read ownership and copy costs; MA185 remains a separate preview.
+LR122 complete: existing arena slack is the narrow candidate; MA186 will qualify it independently over MA184.

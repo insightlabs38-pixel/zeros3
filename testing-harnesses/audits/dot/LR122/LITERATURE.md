@@ -1,0 +1,4 @@
+# Sources and experiment mapping
+- [LifeLine, OSDI 2026](https://www.usenix.org/conference/osdi26/presentation/huang-jiacheng): align backing lifetime to live objects; copying small survivors can release surfaces with few remaining references. This is an analogy, not a GC port. Our raw views are verified bytes whose request-local lifetime is explicit.
+- [Go slices and backing arrays](https://go.dev/blog/slices-intro): even a small subslice can keep the original allocation reachable. Limiting a view's capacity does not transfer ownership; keep a real independent copy or retain the original.
+- [zcIO, FAST 2027](https://www.usenix.org/conference/fast27/presentation/yoon): zero-copy depends on precise alignment and safe lifetime/reclamation boundaries. Only the authors' public abstract was used. We test whether a bounded copy, rather than unconditional zero-copy, avoids prolonged ownership within a mixed read.
