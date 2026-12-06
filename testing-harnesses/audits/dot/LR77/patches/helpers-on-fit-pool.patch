@@ -1,0 +1,128 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -12090,6 +12090,9 @@
+ 		}
+ 	}
+ 	buf := r.buf[:size]
++	if lr77Delay != 0 {
++		time.Sleep(lr77Delay)
++	}
+ 	got, rerr := f.ReadAt(buf, start)
+ 	if r.trace != nil {
+ 		r.trace.ReadAts.Add(1)
+@@ -12116,6 +12119,12 @@
+ 		}
+ 	}
+ 	arena := r.arena[:inflate]
++	if lr77Mode != "off" && readYieldBytes == 0 && r.tight &&
++		n >= 4 && n <= 64 && inflate >= lr77Minimum {
++		if r.parallel77(buf, arena, got, rerr, start, sums, locs, out, errs) {
++			return out, errs
++		}
++	}
+ 	for k, l := range locs {
+ 		rec := int(int64(l.off) - packRecordHeaderSize - start)
+ 		end := rec + packRecordHeaderSize + int(l.stored)
+@@ -12149,6 +12158,102 @@
+ 	return out, errs
+ }
+ 
++// Lab-only controls. Off preserves the original scheduler and decode loop.
++var lr77Mode = cmp.Or(os.Getenv("LR77_MODE"), "off")
++var lr77Helpers = 2
++var lr77Minimum = 512 << 10
++var lr77Runs, lr77Grants, lr77Decoded atomic.Int64
++var lr77Delay time.Duration
++
++func init() {
++	if n, e := strconv.Atoi(os.Getenv("LR77_HELPERS")); e == nil && n > 0 && n <= 7 {
++		lr77Helpers = n
++	}
++	if n, e := strconv.Atoi(os.Getenv("LR77_MIN_KIB")); e == nil && n > 0 && n <= 8192 {
++		lr77Minimum = n << 10
++	}
++	if n, e := strconv.Atoi(os.Getenv("LR77_READ_US")); e == nil && n > 0 && n <= 10000 {
++		lr77Delay = time.Duration(n) * time.Microsecond
++	}
++}
++
++// Workers share immutable input. Each owns one output/error slot and
++// its precomputed arena span. The join precedes returning any output.
++func (r *packRunReader) parallel77(buf, arena []byte, got int, rerr error, start int64, sums [][32]byte, locs []packLoc, out [][]byte, errs []error) bool {
++	helpers := 0
++	// Same process-wide semaphore as nested DF29 block decoding.
++	for helpers < min(lr77Helpers, len(locs)/2-1) && blockDecodeHelper() {
++		helpers++
++	}
++	if helpers == 0 {
++		return false
++	}
++	var slots [64]int
++	at := 0
++	for k, l := range locs {
++		slots[k] = at
++		if l.codec != packCodecRaw {
++			at += int(l.logical)
++		}
++	}
++	decode := func(k int) {
++		l := locs[k]
++		rec := int(int64(l.off) - packRecordHeaderSize - start)
++		end := rec + packRecordHeaderSize + int(l.stored)
++		if end > got {
++			errs[k] = fmt.Errorf("pack: reading chunk %x: %w", sums[k], cmp.Or(rerr, io.ErrUnexpectedEOF))
++			return
++		}
++		var want [packRecordHeaderSize]byte
++		putPackRecordHeader(want[:], packEntry{sha: sums[k], stored: l.stored, logical: l.logical, codec: l.codec})
++		if [packRecordHeaderSize]byte(buf[rec:rec+packRecordHeaderSize]) != want {
++			errs[k] = fmt.Errorf("pack: record header for chunk %x disagrees with the index", sums[k])
++			return
++		}
++		var dst []byte
++		if l.codec != packCodecRaw {
++			at := slots[k]
++			dst = arena[at : at+int(l.logical) : at+int(l.logical)]
++		}
++		data, err := decodePackPayloadD(l.codec, buf[rec+packRecordHeaderSize:end], l.logical, sums[k], dst, r.st.dictFor(l.pack), false)
++		if err != nil {
++			errs[k] = fmt.Errorf("pack: %w", err)
++			return
++		}
++		out[k] = data
++	}
++	workers := helpers + 1
++	var next atomic.Int32
++	run := func(i int) {
++		if lr77Mode == "static" {
++			for k := i * len(locs) / workers; k < (i+1)*len(locs)/workers; k++ {
++				decode(k)
++			}
++		} else {
++			for k := int(next.Add(1)) - 1; k < len(locs); k = int(next.Add(1)) - 1 {
++				decode(k)
++			}
++		}
++	}
++	var wg sync.WaitGroup
++	for i := 1; i < workers; i++ {
++		wg.Go(func() { defer func() { <-blockDecodeHelpers }(); run(i) })
++	}
++	run(0)
++	wg.Wait()
++	x := 0
++	for k, l := range locs {
++		if errs[k] == nil {
++			x += int(l.logical)
++		}
++	}
++	r.decoded += x
++	lr77Runs.Add(1)
++	lr77Grants.Add(int64(helpers))
++	lr77Decoded.Add(int64(x))
++	return true
++}
++
+ // nativeColdRecords makes packs staged into the cold tier hold restartable
+ // LZRC records (DF23); nativeBlockLog is their block size unless a caller
+ // asked for one (-record-blocks). Variables so tests and harnesses vary them.

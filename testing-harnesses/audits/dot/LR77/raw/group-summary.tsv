@@ -1,0 +1,13 @@
+lane	delay_us	mode	cells	min_reps	median_wall_ratio	median_p95_ratio	worst_cell_p95_ratio
+base	0	dynamic	12	3	0.9077	0.9093	7.1142
+base	0	static	12	3	1.0321	0.9901	3.2553
+base	500	dynamic	12	3	1.0089	0.8534	3.5745
+base	500	static	12	3	0.9978	0.9123	2.98
+fit	0	dynamic	12	3	1.0227	1.2354	2.8264
+fit	0	static	12	3	1.0305	1.6568	6.5764
+fit	500	dynamic	12	3	1.0271	1.1314	2.7682
+fit	500	static	12	3	1.0172	1.11	1.8457
+holdout	0	dynamic	12	2	0.9961	1.2441	5.9181
+holdout	0	headroom	12	2	1.0506	1.084	9.193
+holdout	500	dynamic	12	2	0.9691	0.9141	5.2449
+holdout	500	headroom	12	2	0.9555	1.0162	2.7933

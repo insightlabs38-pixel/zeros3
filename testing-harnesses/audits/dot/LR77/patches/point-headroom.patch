@@ -1,0 +1,21 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -12159,6 +12159,8 @@
+ }
+ 
+ // Lab-only controls. Off preserves the original scheduler and decode loop.
++var lr77Points, lr77Wide atomic.Int64
++var lr77Headroom = os.Getenv("LR77_HEADROOM") == "1"
+ var lr77Mode = cmp.Or(os.Getenv("LR77_MODE"), "off")
+ var lr77Helpers = 2
+ var lr77Minimum = 512 << 10
+@@ -12180,6 +12182,9 @@
+ // Workers share immutable input. Each owns one output/error slot and
+ // its precomputed arena span. The join precedes returning any output.
+ func (r *packRunReader) parallel77(buf, arena []byte, got int, rerr error, start int64, sums [][32]byte, locs []packLoc, out [][]byte, errs []error) bool {
++	if lr77Headroom && (lr77Points.Load() > 0 || lr77Wide.Load() > 1) {
++		return false
++	}
+ 	helpers := 0
+ 	// Same process-wide semaphore as nested DF29 block decoding.
+ 	for helpers < min(lr77Helpers, len(locs)/2-1) && blockDecodeHelper() {
