@@ -1,0 +1,127 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"math/rand/v2"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strconv"
+	"sync"
+	"testing"
+	"time"
+)
+
+func TestMA201Cache(t *testing.T) {
+	root := os.Getenv("MA201_ROOT")
+	if root == "" {
+		t.Skip("set ext4 cache root")
+	}
+	n := 2048
+	pct, e := strconv.Atoi(os.Getenv("MA201_PCT"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	workers, e := strconv.Atoi(os.Getenv("MA201_WORKERS"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	dir, e := os.MkdirTemp(root, "ma201-native-")
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer os.RemoveAll(dir)
+	var stats remoteStats
+	cache := openRemoteDiskCache(dir, 128<<20, &stats)
+	key := "fixture.rpc"
+	want := make([][]byte, n)
+	for i := range want {
+		if i*73%100 >= pct && i != n-1 {
+			continue
+		}
+		b := make([]byte, remotePageBytes)
+		for j := range b {
+			b[j] = byte(j*173 ^ i*41 ^ j>>4 ^ i>>8)
+		}
+		cache.put(key, int64(i), b)
+		want[i] = b
+	}
+	cache.close()
+	if _, e := os.Stat(filepath.Join(dir, key)); e != nil {
+		t.Fatal(e)
+	}
+	cache = openRemoteDiskCache(dir, 128<<20, &stats)
+	defer cache.close()
+	// The exact hit/miss answer is known independently. No cache mutations
+	// are allowed after reopening the sparse fixture.
+	q := make([]int, 32768)
+	r := rand.New(rand.NewPCG(53, 771))
+	for i := range q {
+		q[i] = r.IntN(n)
+	}
+	run := func(mode int, verify bool) (int, uint64, bool) {
+		var wg sync.WaitGroup
+		type result struct {
+			n   int
+			sum uint64
+			bad bool
+		}
+		results := make([]result, workers)
+		for k := range workers {
+			wg.Go(func() {
+				s := &results[k]
+				var borrow []byte
+				for _, i := range q[k*len(q)/workers : (k+1)*len(q)/workers] {
+					b, ok := cache.ma201Get(key, int64(i), int(remotePageBytes), mode, &borrow)
+					if !ok {
+						if want[i] != nil {
+							s.bad = true
+						}
+						continue
+					}
+					if want[i] == nil || verify && !bytes.Equal(b, want[i]) {
+						s.bad = true
+						continue
+					}
+					s.n++
+					s.sum += uint64(b[733])
+				}
+			})
+		}
+		wg.Wait()
+		var out result
+		for _, s := range results {
+			out.n += s.n
+			out.sum += s.sum
+			out.bad = out.bad || s.bad
+		}
+		return out.n, out.sum, out.bad
+	}
+	exp, dig, bad := run(0, true)
+	if bad {
+		t.Fatal("bad reference")
+	}
+	for mode := 1; mode < 3; mode++ {
+		h, s, b := run(mode, true)
+		if b || h != exp || s != dig {
+			t.Fatal(mode, h, s, b)
+		}
+	}
+	for trial := 0; trial < 7; trial++ {
+		for i := range 3 {
+			m := (trial + i) % 3
+			runtime.GC()
+			var a, b runtime.MemStats
+			runtime.ReadMemStats(&a)
+			start := time.Now()
+			h, s, bad := run(m, false)
+			elapsed := time.Since(start)
+			runtime.ReadMemStats(&b)
+			if bad || h != exp || s != dig {
+				t.Fatal(m, h, s, bad)
+			}
+			fmt.Printf("MA201 mode=%d workers=%d pct=%d rep=%d q=%d hits=%d ns=%d bytes=%d mallocs=%d check=%x\n", m, workers, pct, trial, len(q), h, elapsed.Nanoseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs, s)
+		}
+	}
+}

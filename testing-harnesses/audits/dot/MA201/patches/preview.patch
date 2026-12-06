@@ -1,0 +1,54 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -43325,9 +43325,10 @@
+ 	if name != "" {
+ 		// Pages the disk cache holds intact are published without a request.
+ 		kept := owned[:0]
++		var scratch []byte
+ 		for _, idx := range owned {
+ 			p := pages[idx-first]
+-			if data, ok := r.disk.get(name, idx, int(min(remotePageBytes, size-idx*remotePageBytes))); ok {
++			if data, ok := r.disk.getWithScratch(name, idx, int(min(remotePageBytes, size-idx*remotePageBytes)), &scratch); ok {
+ 				p.data = data
+ 				r.settle([]*remotePage{p}, nil)
+ 				continue
+@@ -43701,12 +43702,28 @@
+ 
+ // get returns page idx (n bytes) of the object cached as name, if intact.
+ func (c *remoteDiskCache) get(name string, idx int64, n int) ([]byte, bool) {
++	var scratch []byte
++	return c.getWithScratch(name, idx, n, &scratch)
++}
++
++// getWithScratch can reuse an unretained full-page read buffer after a miss.
++// An intact page transfers its backing storage to the caller.
++func (c *remoteDiskCache) getWithScratch(name string, idx int64, n int, scratch *[]byte) ([]byte, bool) {
+ 	f, fh := c.file(name, false)
+ 	if f == nil {
+ 		c.stats.DiskMisses.Add(1)
+ 		return nil, false
+ 	}
+-	buf := make([]byte, n+8)
++	var buf []byte
++	full := int64(n) == remotePageBytes
++	if full {
++		if *scratch == nil {
++			*scratch = make([]byte, n+8)
++		}
++		buf = *scratch
++	} else {
++		buf = make([]byte, n+8)
++	}
+ 	if _, err := fh.ReadAt(buf, idx*c.slot()); err != nil {
+ 		c.stats.DiskMisses.Add(1)
+ 		return nil, false
+@@ -43722,6 +43739,9 @@
+ 		return nil, false
+ 	}
+ 	c.stats.DiskHits.Add(1)
++	if full {
++		*scratch = nil
++	}
+ 	return buf[:n:n], true
+ }
+ 
