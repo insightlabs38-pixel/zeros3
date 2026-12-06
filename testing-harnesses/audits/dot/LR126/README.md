@@ -29,7 +29,7 @@ the largest logical pack-count reductions do not establish a latency win.
 independent build with 504 matching common cells. Every live graph checked
 at every tick, 216 native sampled pack checks in the final panel, and
 240 exact CAS-based full-root restores across 24 reconstructed native
-ext4 inventories. The latter are frozen checkpoints, not live repack or
+local inventories. The latter are frozen checkpoints, not live repack or
 a remote workload. Release windows are authentic; update, expiry, and
 later pin notices are generated. See [sources and derivation](SOURCES.md).
 
@@ -38,3 +38,5 @@ case. Avoid a default tail merger. The more interesting follow-up is
 durable staging across short flush windows, with an explicit price for
 staged bytes and queue time; it attacks undersized tails without having
 to mix incompatible lifetimes in the same immutable file.
+
+The model uses 4 KiB rounding; the native temporary filesystem type was not independently recorded.

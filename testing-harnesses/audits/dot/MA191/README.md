@@ -16,7 +16,7 @@ unchanged. This is a local fault test, not a power-loss claim.
 ### Native allocation
 The same patch builds the index and footer in one buffer instead of
 extending an exact-capacity index into a second buffer. Controlled P2
-ext4 seal calls, six repetitions per label, two labels per build:
+local temporary-store seal calls, six repetitions per label, two labels per build:
 
 | Rows | Allocated bytes, base → patch | Seal time, medians ms (two labels) |
 |---|---:|---:|
@@ -31,3 +31,5 @@ per seal; the small timing controls are noisy.
 
 [Reproduce](REPRODUCE.md). A later publication failure after locator
 replacement is a separate recovery state, not addressed by this patch.
+
+The original temporary filesystem type was not independently recorded.

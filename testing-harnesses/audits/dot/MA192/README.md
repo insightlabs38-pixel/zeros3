@@ -6,7 +6,7 @@ sealing borrows the immutable index it has already assembled. Other
 writers regenerate only the current expected window. Header, index,
 footer, raw record headers and every payload digest remain checked.
 
-| 32,768 rows, ext4 | P | Allocated MiB before → after | Elapsed median range, ms |
+| 32,768 rows, tmpfs | P | Allocated MiB before → after | Elapsed median range, ms |
 |---|---:|---:|---:|
 | Seal including proof | 2 | 10.41 → 7.19 | 18.2–21.5 → 15.4–17.8 |
 | Seal including proof | 4 | 11.43 → 8.21 | 14.9–19.4 → 13.5–14.2 |
@@ -19,7 +19,7 @@ all digests match. At 4,096 rows, seals save about 0.375 MiB; elapsed
 times vary more. At 128 rows, the generic proof is essentially flat.
 Input packs are generated raw 512-byte records, not a service workload.
 A large index is compared using more reads, around 53 instead of one
-for 32,768 rows; the post-write ext4 timings do not imply the same
+for 32,768 rows; the post-write tmpfs timings do not imply the same
 result under cold or remote I/O.
 
 The independent verifier recomputes the pack's SHA. The selected verifier

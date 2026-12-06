@@ -1,0 +1,167 @@
+package main
+
+import (
+	"bytes"
+	"encoding/binary"
+	"fmt"
+	"math/rand/v2"
+	"os"
+	"runtime"
+	"slices"
+	"strconv"
+	"sync"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+func lr128Int(k string, d int) int {
+	if x := os.Getenv(k); x != "" {
+		v, e := strconv.Atoi(x)
+		if e != nil {
+			panic(e)
+		}
+		return v
+	}
+	return d
+}
+func lr128Body(i, n int, shape string) []byte {
+	b := make([]byte, n)
+	r := rand.New(rand.NewPCG(uint64(i)+3251, 7919))
+	if shape == "shared" {
+		r = rand.New(rand.NewPCG(uint64(i%8)+3251, 7919))
+	}
+	for j := 0; j+8 <= len(b); j += 8 {
+		binary.LittleEndian.PutUint64(b[j:], r.Uint64())
+	}
+	binary.LittleEndian.PutUint64(b[:8], uint64(i))
+	return b
+}
+func lr128P(x []time.Duration, pct int) int64 {
+	if len(x) == 0 {
+		return 0
+	}
+	slices.Sort(x)
+	return x[(len(x)-1)*pct/100].Nanoseconds()
+}
+func TestLR128LiveSeal(t *testing.T) {
+	if os.Getenv("LR128_VARIANT") == "" {
+		t.Skip("set variant name")
+	}
+	old := segTargetBytes
+	segTargetBytes = int64(lr128Int("LR128_TARGET_MIB", 8)) << 20
+	defer func() { segTargetBytes = old }()
+	n, workers := lr128Int("LR128_N", 768), lr128Int("LR128_WRITERS", 4)
+	readers, body := lr128Int("LR128_READERS", 2), lr128Int("LR128_BYTES", 64<<10)
+	shape := os.Getenv("LR128_SHAPE")
+	for rep := 0; rep < lr128Int("LR128_REPEAT", 3); rep++ {
+		t.Run(fmt.Sprintf("sample-%d", rep), func(t *testing.T) {
+			s, e := OpenStore(t.TempDir())
+			if e != nil {
+				t.Fatal(e)
+			}
+			defer s.Close()
+			if e = s.CreateBucket("mixed"); e != nil {
+				t.Fatal(e)
+			}
+			const anchors = 16
+			warm := make([][]byte, anchors)
+			for j := range warm {
+				warm[j] = lr128Body(100000+j, body, "")
+				if _, e = s.PutObject("mixed", fmt.Sprintf("anchor-%02d", j), warm[j], "", nil); e != nil {
+					t.Fatal(e)
+				}
+			}
+			data := make([][]byte, n)
+			names := make([]string, n)
+			for i := range data {
+				data[i] = lr128Body(i, body, shape)
+				names[i] = fmt.Sprintf("data-%06d", i)
+			}
+			putLatency := make([]time.Duration, n)
+			getLatency := make([][]time.Duration, readers)
+			var goodWrites atomic.Int64
+			readBudget := lr128Int("LR128_READ_N", n/2)
+			readInterval := time.Duration(lr128Int("LR128_READ_US", 250)) * time.Microsecond
+			gate := make(chan struct{})
+			var wgW, wgR sync.WaitGroup
+			errs := make(chan error, n+readers)
+			for j := 0; j < readers; j++ {
+				wgR.Add(1)
+				go func(k int) {
+					defer wgR.Done()
+					<-gate
+					epoch := time.Now()
+					for step := k; step < readBudget; step += readers {
+						if left := time.Until(epoch.Add(time.Duration(step/readers) * readInterval)); left > 0 {
+							time.Sleep(left)
+						}
+						i := (k + step) % anchors
+						now := time.Now()
+						_, b, e := s.GetObject("mixed", fmt.Sprintf("anchor-%02d", i))
+						latency := time.Since(now)
+						if e != nil || !bytes.Equal(b, warm[i]) {
+							errs <- fmt.Errorf("read anchor %d: %v", i, e)
+							return
+						}
+						getLatency[k] = append(getLatency[k], latency)
+					}
+				}(j)
+			}
+			for j := 0; j < workers; j++ {
+				wgW.Add(1)
+				go func(k int) {
+					defer wgW.Done()
+					<-gate
+					for i := k; i < n; i += workers {
+						now := time.Now()
+						_, e := s.PutObject("mixed", names[i], data[i], "", nil)
+						putLatency[i] = time.Since(now)
+						if e != nil {
+							errs <- fmt.Errorf("put %d: %w", i, e)
+							continue
+						}
+						goodWrites.Add(1)
+					}
+				}(j)
+			}
+			runtime.GC()
+			var a, b runtime.MemStats
+			runtime.ReadMemStats(&a)
+			start := time.Now()
+			close(gate)
+			wgW.Wait()
+			elapsed := time.Since(start)
+			wgR.Wait()
+			runtime.ReadMemStats(&b)
+			rolls := s.segs.nRolls.Load()
+			sealed := s.segs.nSeals.Load()
+			close(errs)
+			for e := range errs {
+				t.Error(e)
+			}
+			if t.Failed() || goodWrites.Load() != int64(n) {
+				t.FailNow()
+			}
+			var reads []time.Duration
+			for _, lat := range getLatency {
+				reads = append(reads, lat...)
+			}
+			// Drain after timing. Independently verify every acknowledged body and pack.
+			s.sealSegments()
+			for i := range data {
+				_, plain, e := s.GetObject("mixed", names[i])
+				if e != nil || !bytes.Equal(plain, data[i]) {
+					t.Fatalf("verification %d: %v", i, e)
+				}
+			}
+			proof, e := s.Verify(true)
+			if e != nil || !proof.OK() {
+				t.Fatalf("independent deep verification: %v %+v", e, proof.Issues)
+			}
+			fmt.Printf("LR128 variant=%s target=%d p=%d n=%d writers=%d readers=%d shape=%s rep=%d ns=%d alloc=%d put50=%d put95=%d put99=%d get95=%d get99=%d reads=%d rolls=%d sealed_during=%d packs=%d batches=%d\n",
+				os.Getenv("LR128_VARIANT"), segTargetBytes, runtime.GOMAXPROCS(0), n, workers, readers, shape, rep, elapsed.Nanoseconds(), b.TotalAlloc-a.TotalAlloc,
+				lr128P(putLatency, 50), lr128P(putLatency, 95), lr128P(putLatency, 99), lr128P(reads, 95), lr128P(reads, 99), len(reads), rolls, sealed, len(s.packSnap().packs), s.segs.nBatches.Load())
+		})
+	}
+}
