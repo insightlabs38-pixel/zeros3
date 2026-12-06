@@ -1,5 +1,5 @@
 # Campaign state
 
-MA166 active. Base: MA165 9b6538480da257853a41da2b1d2e23496fb307b82ed96879ada2cf2a91bae540.
-Loose scratch is being qualified on exact signed replay and missing-source control. Small/single-chunk requests are being compared against the packed-only incumbent.
-Publication audit/dot only.
+MA166 complete. Preferred source SHA-256 4153db675288bf65623cd1e8b4cfb459598377afa8ea55c52f2c6ea1ec095a3e.
+Exact owned loose multipart read and one-chunk bypass selected for reuse; immutable fallback and signed behavior retained.
+Next LR104: native physical storage cost of inline versus paged part recipes. Publication audit/dot only.

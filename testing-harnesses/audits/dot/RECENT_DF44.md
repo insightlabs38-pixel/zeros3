@@ -56,3 +56,5 @@ The audit branch root is historical. Work in a detached checkout of closed DF44 
 - **MA164** bounded integer part selection and flat active-upload shortlist. Apply MA164/patches/selected.patch after MA163. Cumulative SHA-256: 8b2561840db6282451d2bac806585c013eb0eabc2d0e02fd4a2a97b805ce767c.
 
 - **MA165** owned packed-record scratch in multipart fallback and explicit validation mode. Apply MA165/patches/selected.patch after MA164. Cumulative SHA-256: 9b6538480da257853a41da2b1d2e23496fb307b82ed96879ada2cf2a91bae540.
+
+- **MA166** bounded owned loose multipart read, bypass scratch for at most one chunk in a single part. Apply MA166/patches/selected.patch after MA165. Cumulative SHA-256: 4153db675288bf65623cd1e8b4cfb459598377afa8ea55c52f2c6ea1ec095a3e.

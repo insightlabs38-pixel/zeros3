@@ -1,0 +1,5 @@
+hypothesis	disposition	evidence
+No-stat bounded loose reads with one-byte lookahead	selected	Held 1.10 MB loose fixture 1201049 to 522645 B and 0.846x
+Always allocate/reuse scratch for a single source chunk	not selected	One read cannot amortize the buffer; packed 13 B control lowered measured allocation with bypass
+Hold one owner across pack/loose fallback	qualified	Signed recovered fixture used both paths and matched ordinary PUT CDC plus multipart ETag
+Global reusable pool or format changes	not needed	Current scratch stays request-local and bounded

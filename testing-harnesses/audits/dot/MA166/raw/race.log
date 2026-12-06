@@ -1,0 +1,29 @@
+=== RUN   TestMA165ReadSlicesAreOwned
+--- PASS: TestMA165ReadSlicesAreOwned (0.06s)
+=== RUN   TestMA165UnavailablePackLeavesUpload
+--- PASS: TestMA165UnavailablePackLeavesUpload (0.41s)
+=== RUN   TestMA166SignedMixedCompletionAfterReplay
+    signed_test.go:41: signed replay spans 84 packed and 74 loose source chunks
+--- PASS: TestMA166SignedMixedCompletionAfterReplay (1.52s)
+=== RUN   TestMA166MissingLooseInputKeepsUpload
+--- PASS: TestMA166MissingLooseInputKeepsUpload (0.32s)
+=== RUN   TestFB02_MultipartOriginEquivalence
+--- PASS: TestFB02_MultipartOriginEquivalence (1.15s)
+=== RUN   TestFB10MultipartVerifiedManifestGolden
+--- PASS: TestFB10MultipartVerifiedManifestGolden (0.00s)
+=== RUN   TestP2_DamagedOrMissingManifestBeforeFirstLoad
+=== RUN   TestP2_DamagedOrMissingManifestBeforeFirstLoad/corrupt
+=== RUN   TestP2_DamagedOrMissingManifestBeforeFirstLoad/missing
+--- PASS: TestP2_DamagedOrMissingManifestBeforeFirstLoad (0.03s)
+    --- PASS: TestP2_DamagedOrMissingManifestBeforeFirstLoad/corrupt (0.02s)
+    --- PASS: TestP2_DamagedOrMissingManifestBeforeFirstLoad/missing (0.02s)
+=== RUN   TestMultipart_SinglePart
+--- PASS: TestMultipart_SinglePart (0.01s)
+=== RUN   TestMultipart_ETag_DiffersFromOrdinarySinglePutETag
+--- PASS: TestMultipart_ETag_DiffersFromOrdinarySinglePutETag (0.01s)
+=== RUN   TestMultipart_CompletedObjectDedupsAgainstOrdinaryPutOfSameBytes
+--- PASS: TestMultipart_CompletedObjectDedupsAgainstOrdinaryPutOfSameBytes (0.87s)
+=== RUN   TestDirectPack_MultipartPartsAndCompleteAreCanonical
+--- PASS: TestDirectPack_MultipartPartsAndCompleteAreCanonical (1.54s)
+PASS
+ok  	zeros3	7.041s
