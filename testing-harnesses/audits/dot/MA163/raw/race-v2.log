@@ -1,0 +1,38 @@
+=== RUN   TestMA163PackedErrorOrderAndWindowBound
+--- PASS: TestMA163PackedErrorOrderAndWindowBound (0.16s)
+=== RUN   TestMA162SignedWidePagination
+--- PASS: TestMA162SignedWidePagination (0.03s)
+=== RUN   TestP1C_LargeManifestStaysAFile
+--- PASS: TestP1C_LargeManifestStaysAFile (0.01s)
+=== RUN   TestP2_DamagedOrMissingManifestBeforeFirstLoad
+=== RUN   TestP2_DamagedOrMissingManifestBeforeFirstLoad/corrupt
+=== RUN   TestP2_DamagedOrMissingManifestBeforeFirstLoad/missing
+--- PASS: TestP2_DamagedOrMissingManifestBeforeFirstLoad (0.04s)
+    --- PASS: TestP2_DamagedOrMissingManifestBeforeFirstLoad/corrupt (0.02s)
+    --- PASS: TestP2_DamagedOrMissingManifestBeforeFirstLoad/missing (0.02s)
+=== RUN   TestP2_CachedManifestSurvivesSegmentSealAndRepack
+--- PASS: TestP2_CachedManifestSurvivesSegmentSealAndRepack (0.15s)
+=== RUN   TestP2_ListingUsesCachedManifestsWithoutFillingTheCache
+--- PASS: TestP2_ListingUsesCachedManifestsWithoutFillingTheCache (0.01s)
+=== RUN   TestListObjectsV2_Empty
+--- PASS: TestListObjectsV2_Empty (0.00s)
+=== RUN   TestListObjectsV2_LexicalOrderingAndUnicode
+--- PASS: TestListObjectsV2_LexicalOrderingAndUnicode (0.01s)
+=== RUN   TestListObjectsV2_XMLEscaping
+--- PASS: TestListObjectsV2_XMLEscaping (0.00s)
+=== RUN   TestListObjectsV2_EncodingTypeURL
+--- PASS: TestListObjectsV2_EncodingTypeURL (0.04s)
+=== RUN   TestListObjectsV2_PrefixDelimiterCommonPrefixes
+--- PASS: TestListObjectsV2_PrefixDelimiterCommonPrefixes (0.01s)
+=== RUN   TestListObjectsV2_MaxKeysZero
+--- PASS: TestListObjectsV2_MaxKeysZero (0.01s)
+=== RUN   TestListObjectsV2_MaxKeysOnePagination
+--- PASS: TestListObjectsV2_MaxKeysOnePagination (0.01s)
+=== RUN   TestListObjectsV2_DefaultAndLargeMaxKeysClamped
+--- PASS: TestListObjectsV2_DefaultAndLargeMaxKeysClamped (0.00s)
+=== RUN   TestListObjectsV2_InvalidContinuationToken
+--- PASS: TestListObjectsV2_InvalidContinuationToken (0.00s)
+=== RUN   TestListObjectsV2_PaginationNoDuplicateOrSkipWithDelimiter
+--- PASS: TestListObjectsV2_PaginationNoDuplicateOrSkipWithDelimiter (0.02s)
+PASS
+ok  	zeros3	1.570s

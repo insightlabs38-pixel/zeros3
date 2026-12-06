@@ -1,0 +1,6 @@
+hypothesis	disposition	evidence
+Full-page prefix-only grouping	preview only	32 opens with full interleave; 736 and 759 unchanged on mixed heads
+64/128 windows	controls	457/252 opens on 32 packs versus 128 for 256 rows
+256 multi-probe plus cheap veto and lazy sort	selected	979 to 128 opens; .765/.754x one caller; .696/.766x 16 callers
+Retain four handles or add worker fan-out	not selected	LR100 locality and concurrency controls did not justify either
+Preserve first logical error and bounded speculative reads	qualified in native test	First unavailable object remains the same and no later window renders

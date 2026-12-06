@@ -1,0 +1,50 @@
+package main
+
+
+func multiGate163(s *Store, rows []listedObject) bool {
+ if len(rows)<64 {return false}
+ st:=s.packSnap()
+ sampled, packed, hot, shifts:=0,0,0,0
+ for _,start:=range []int{0,(len(rows)-8)/2,len(rows)-8}{
+  var prev int32=-1
+  for _,r:=range rows[start:start+8]{
+   sampled++
+   if s.mcache.peek(r.entry.manifestSHA256,r.entry.manifestUUID)!=nil{hot++}
+   if loc,ok:=st.lookup(r.entry.manifestSHA256);ok{
+    packed++
+    if prev!=-1&&prev!=loc.pack{shifts++}
+    prev=loc.pack
+   }
+  }
+ }
+ return sampled==24&&packed>=21&&hot<6&&shifts>=9
+}
+func windowTimes163(s *Store, rows []listedObject, span int, multi bool) ([]timeResult100,error) {
+ out:=make([]timeResult100,len(rows))
+ var handles packHandles;defer handles.close()
+ var grouped packHandles;defer grouped.close()
+ var ordered []location100
+ for from:=0;from<len(rows);from+=span{
+  to:=min(len(rows),from+span)
+  window:=rows[from:to]
+  use:=false
+  if multi {use=multiGate163(s,window)} else {use=wantGrouped100(s,window)}
+  if !use {
+   for i,r:=range window{
+    stamp,err:=s.manifestCreatedAt(r.entry,&handles);if err!=nil{return nil,err}
+    out[from+i]=timeResult100{stamp:stamp}
+   }
+   continue
+  }
+  ordered=fillOrder163(s,window,ordered[:0])
+  for _,v:=range ordered{
+   i:=from+v.i
+   out[i].stamp,out[i].err=s.manifestCreatedAt(rows[i].entry,&grouped)
+  }
+  for i:=from;i<to;i++{if out[i].err!=nil{return nil,out[i].err}}
+ }
+ return out,nil
+}
+func fillOrder163(s *Store,rows []listedObject,dst []location100) []location100 {
+ return manifestOrderReuse163(s,rows,dst)
+}
