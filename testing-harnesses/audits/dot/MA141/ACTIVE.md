@@ -1,0 +1,5 @@
+# MA141 active: audit planning allocations without affecting maintenance proof
+
+The planner copies each candidate into a dedicated batch, despite only read-only, ordered consumption by compact, carry and tier-rebalance callers. Test clipped contiguous views; record the case where a tiny surviving view holds a much larger input array. Carry planning also allocates another ordered list after copy probes; test stable in-place compaction only at ≥75% carry density, with exact small allocations for sparse work. Separately, avoid cold grouping allocations for homogeneous inputs and test one stable mixed allocation. Keep original full source verification, replacement pack checks, damaged-record rules and ordering.
+
+The four scratch diffs are exclusive, and the extracted lab uses the real algorithms and shape-compatible synthetic state. Initial native validations to follow. This scope is per-pass planner ownership, not the coded-representation or across-epoch reuse programs planned for DF47/DF48.

@@ -1,0 +1,141 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -33012,25 +33012,30 @@
+ // planPackBatches splits candidates (already in deterministic order) into
+ // packs of at least target bytes; a short tail joins the previous pack, or
+ // is deferred when it is the only data and under min.
++// planPackBatches returns read-only views of contiguous candidate runs.
++// Callers must not mutate cands until the returned plan has been consumed.
+ func planPackBatches(cands []compactCandidate, target, min int64) (batches [][]compactCandidate, deferred []compactCandidate) {
+-	var cur []compactCandidate
++	var lo int
+ 	var curBytes int64
+-	for _, c := range cands {
+-		cur = append(cur, c)
++	for i, c := range cands {
+ 		curBytes += c.size + packRecordHeaderSize
+ 		if curBytes >= target {
+-			batches = append(batches, cur)
+-			cur, curBytes = nil, 0
++			hi := i + 1
++			batches = append(batches, cands[lo:hi:hi])
++			lo, curBytes = hi, 0
+ 		}
+ 	}
++	end := len(cands)
+ 	switch {
+-	case len(cur) == 0:
++	case lo == end:
+ 	case curBytes >= min:
+-		batches = append(batches, cur)
++		batches = append(batches, cands[lo:end:end])
+ 	case len(batches) > 0:
+-		batches[len(batches)-1] = append(batches[len(batches)-1], cur...)
++		last := len(batches) - 1
++		start := lo - len(batches[last])
++		batches[last] = cands[start:end:end]
+ 	default:
+-		deferred = cur
++		deferred = cands[lo:end:end]
+ 	}
+ 	return batches, deferred
+ }
+@@ -34845,6 +34850,47 @@
+ 	return nil, errRawCarryProof
+ }
+ 
++// splitColdCarry returns rows unchanged and no second group when every row
++// has the same kind. A mixed group keeps data first and each kind stable.
++func splitColdCarry(rows []compactCandidate, live *liveSet) (data, meta []compactCandidate) {
++	if len(rows) < 2 {
++		return rows, nil
++	}
++	firstMeta := live.hasManifest(rows[0].sum)
++	k := 1
++	for k < len(rows) && live.hasManifest(rows[k].sum) == firstMeta {
++		k++
++	}
++	if k == len(rows) {
++		return rows, nil
++	}
++	buf := make([]compactCandidate, len(rows))
++	i, j := 0, len(rows)
++	if firstMeta {
++		for n := 0; n < k; n++ {
++			j--
++			buf[j] = rows[n]
++		}
++		buf[i] = rows[k]
++		i++
++	} else {
++		i = copy(buf, rows[:k])
++		j--
++		buf[j] = rows[k]
++	}
++	for _, c := range rows[k+1:] {
++		if live.hasManifest(c.sum) {
++			j--
++			buf[j] = c
++		} else {
++			buf[i] = c
++			i++
++		}
++	}
++	slices.Reverse(buf[j:])
++	return buf[:i:i], buf[j:len(buf):len(buf)]
++}
++
+ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func([32]byte) tier, target int64, enc packEncoding, res *RepackResult, bad *[]carryFailure) (*packCarry, error) {
+ 	if len(doomed) == 0 {
+ 		return nil, nil
+@@ -34897,7 +34943,6 @@
+ 	var plans []tierBatches
+ 	for t := range numTiers {
+ 		req := required[t]
+-		var tneed []compactCandidate
+ 		// Is there already a verified copy outside the doomed packs? Independent
+ 		// reads, so asked concurrently; the answers are applied in record order.
+ 		haveCopy := make([]bool, len(req))
+@@ -34911,6 +34956,22 @@
+ 				}
+ 				haveCopy[i] = err == nil
+ 			})
++		// Copy probes have all joined. Dense carry can compact the input
++		// in place; sparse carry uses a small independent backing array.
++		missing := 0
++		for _, copied := range haveCopy {
++			if !copied {
++				missing++
++			}
++		}
++		var tneed []compactCandidate
++		if missing > 0 {
++			if missing >= len(req)-len(req)/4 {
++				tneed = req[:0]
++			} else {
++				tneed = make([]compactCandidate, 0, missing)
++			}
++		}
+ 		for i, c := range req {
+ 			if !haveCopy[i] {
+ 				tneed = append(tneed, c)
+@@ -34923,16 +34984,9 @@
+ 		// Cold manifests get packs of their own: a pack holding a live manifest
+ 		// stays local (remote offload), so mixing them in would keep data home.
+ 		groups := [][]compactCandidate{tneed}
+-		if t == tierCold && live.anyManifests() {
+-			var data, meta []compactCandidate
+-			for _, c := range tneed {
+-				if live.hasManifest(c.sum) {
+-					meta = append(meta, c)
+-				} else {
+-					data = append(data, c)
+-				}
+-			}
+-			if len(meta) > 0 && len(data) > 0 {
++		if t == tierCold && live.anyManifests() && len(tneed) > 1 {
++			data, meta := splitColdCarry(tneed, live)
++			if len(meta) > 0 {
+ 				groups = [][]compactCandidate{data, meta}
+ 			}
+ 		}

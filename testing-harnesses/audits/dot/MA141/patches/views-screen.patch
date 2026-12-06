@@ -1,0 +1,42 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -33012,25 +33012,30 @@
+ // planPackBatches splits candidates (already in deterministic order) into
+ // packs of at least target bytes; a short tail joins the previous pack, or
+ // is deferred when it is the only data and under min.
++// planPackBatches returns read-only views of contiguous candidate runs.
++// Callers must not mutate cands until the returned plan has been consumed.
+ func planPackBatches(cands []compactCandidate, target, min int64) (batches [][]compactCandidate, deferred []compactCandidate) {
+-	var cur []compactCandidate
++	var lo int
+ 	var curBytes int64
+-	for _, c := range cands {
+-		cur = append(cur, c)
++	for i, c := range cands {
+ 		curBytes += c.size + packRecordHeaderSize
+ 		if curBytes >= target {
+-			batches = append(batches, cur)
+-			cur, curBytes = nil, 0
++			hi := i + 1
++			batches = append(batches, cands[lo:hi:hi])
++			lo, curBytes = hi, 0
+ 		}
+ 	}
++	end := len(cands)
+ 	switch {
+-	case len(cur) == 0:
++	case lo == end:
+ 	case curBytes >= min:
+-		batches = append(batches, cur)
++		batches = append(batches, cands[lo:end:end])
+ 	case len(batches) > 0:
+-		batches[len(batches)-1] = append(batches[len(batches)-1], cur...)
++		last := len(batches) - 1
++		start := lo - len(batches[last])
++		batches[last] = cands[start:end:end]
+ 	default:
+-		deferred = cur
++		deferred = cands[lo:end:end]
+ 	}
+ 	return batches, deferred
+ }

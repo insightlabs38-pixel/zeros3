@@ -1,0 +1,70 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -34845,6 +34845,47 @@
+ 	return nil, errRawCarryProof
+ }
+ 
++// splitColdCarry returns rows unchanged and no second group when every row
++// has the same kind. A mixed group keeps data first and each kind stable.
++func splitColdCarry(rows []compactCandidate, live *liveSet) (data, meta []compactCandidate) {
++	if len(rows) < 2 {
++		return rows, nil
++	}
++	firstMeta := live.hasManifest(rows[0].sum)
++	k := 1
++	for k < len(rows) && live.hasManifest(rows[k].sum) == firstMeta {
++		k++
++	}
++	if k == len(rows) {
++		return rows, nil
++	}
++	buf := make([]compactCandidate, len(rows))
++	i, j := 0, len(rows)
++	if firstMeta {
++		for n := 0; n < k; n++ {
++			j--
++			buf[j] = rows[n]
++		}
++		buf[i] = rows[k]
++		i++
++	} else {
++		i = copy(buf, rows[:k])
++		j--
++		buf[j] = rows[k]
++	}
++	for _, c := range rows[k+1:] {
++		if live.hasManifest(c.sum) {
++			j--
++			buf[j] = c
++		} else {
++			buf[i] = c
++			i++
++		}
++	}
++	slices.Reverse(buf[j:])
++	return buf[:i:i], buf[j:len(buf):len(buf)]
++}
++
+ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func([32]byte) tier, target int64, enc packEncoding, res *RepackResult, bad *[]carryFailure) (*packCarry, error) {
+ 	if len(doomed) == 0 {
+ 		return nil, nil
+@@ -34923,16 +34964,9 @@
+ 		// Cold manifests get packs of their own: a pack holding a live manifest
+ 		// stays local (remote offload), so mixing them in would keep data home.
+ 		groups := [][]compactCandidate{tneed}
+-		if t == tierCold && live.anyManifests() {
+-			var data, meta []compactCandidate
+-			for _, c := range tneed {
+-				if live.hasManifest(c.sum) {
+-					meta = append(meta, c)
+-				} else {
+-					data = append(data, c)
+-				}
+-			}
+-			if len(meta) > 0 && len(data) > 0 {
++		if t == tierCold && live.anyManifests() && len(tneed) > 1 {
++			data, meta := splitColdCarry(tneed, live)
++			if len(meta) > 0 {
+ 				groups = [][]compactCandidate{data, meta}
+ 			}
+ 		}

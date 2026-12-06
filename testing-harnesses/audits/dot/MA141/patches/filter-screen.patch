@@ -1,0 +1,33 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -34897,7 +34897,6 @@
+ 	var plans []tierBatches
+ 	for t := range numTiers {
+ 		req := required[t]
+-		var tneed []compactCandidate
+ 		// Is there already a verified copy outside the doomed packs? Independent
+ 		// reads, so asked concurrently; the answers are applied in record order.
+ 		haveCopy := make([]bool, len(req))
+@@ -34911,6 +34910,22 @@
+ 				}
+ 				haveCopy[i] = err == nil
+ 			})
++		// Copy probes have all joined. Dense carry can compact the input
++		// in place; sparse carry uses a small independent backing array.
++		missing := 0
++		for _, copied := range haveCopy {
++			if !copied {
++				missing++
++			}
++		}
++		var tneed []compactCandidate
++		if missing > 0 {
++			if missing >= len(req)-len(req)/4 {
++				tneed = req[:0]
++			} else {
++				tneed = make([]compactCandidate, 0, missing)
++			}
++		}
+ 		for i, c := range req {
+ 			if !haveCopy[i] {
+ 				tneed = append(tneed, c)
