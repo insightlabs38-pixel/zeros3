@@ -1,0 +1,8 @@
+# LR67 physical-storage screen (active)
+
+A fixed 32 KiB, at-most-eight-component cap, with real production-compatible v1 pack and an independent exact recipe catalog. Seven release histories plus a seven-family unrelated lane; each has eight policies and exact native replays of every epoch. The 64 cells completed. Cold component fetches are deterministic samples of up to 72 components from the latest image. They are individual frame probes in the external experiment, not signed S3 range requests or uncached-device measurements.
+
+- Ordinary adjacency reduced full-history physical bytes by 8.6–13.4% across all seven families. It beat owner grouping on **all seven**; ownership attribution is not a reason to adopt this layout. At the same cap, owner grouping saved 5.2–9.7%. The unrelated lane lost the same owner-versus-adjacent comparison.
+- In six of seven histories, adjacency grew the latest-only native pack plus catalog by 25.8–62.9% after old references were pruned and untouched live bins restaged. System.Memory is the exception (11.2% better). Owner grouping generally reduces, but does not solve, retained-neighbor cost.
+- Fewer physical record reads do not imply fewer bytes read. Adjacent records required 1.55–3.09× full-replay stored bytes and 2.48–4.20× p95 isolated component fetch bytes across the histories. One recently decoded record is retained per whole decode; this is not a WAN measurement.
+- Next controls: two-dimensional bounded grouping and independently decodable microframes with explicitly charged SHA-256 locators and outer record header reads. The default engine remains unchanged.
