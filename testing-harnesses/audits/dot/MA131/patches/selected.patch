@@ -1,0 +1,37 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -41152,8 +41152,24 @@
+ 	return fmt.Errorf("status %d: %s", resp.StatusCode, bytes.TrimSpace(msg))
+ }
+ 
++// appendRemoteRangeBounds adds the shared decimal spelling used by
++// outbound Range and inbound Content-Range without changing either wire form.
++func appendRemoteRangeBounds(b []byte, off, last int64) []byte {
++	b = strconv.AppendInt(b, off, 10)
++	b = append(b, '-')
++	return strconv.AppendInt(b, last, 10)
++}
++
+ // checkContentRange accepts exactly "bytes off-(off+n-1)/size".
+ func checkContentRange(h string, off, n, size int64) error {
++	// Most replies return the exact bounds we just requested. Keep the
++	// existing parser for classifying all mismatches and diagnostics.
++	var expected [80]byte
++	wire := appendRemoteRangeBounds(append(expected[:0], "bytes "...), off, off+n-1)
++	wire = strconv.AppendInt(append(wire, '/'), size, 10)
++	if h == string(wire) {
++		return nil
++	}
+ 	var a, b, total int64
+ 	if _, err := fmt.Sscanf(h, "bytes %d-%d/%d", &a, &b, &total); err != nil || h != fmt.Sprintf("bytes %d-%d/%d", a, b, total) {
+ 		return fmt.Errorf("malformed Content-Range %q", h)
+@@ -41179,7 +41195,8 @@
+ 	if off < 0 || n <= 0 || off+n > size {
+ 		return fmt.Errorf("remote: range %d+%d outside %s (%d bytes)", off, n, key, size)
+ 	}
+-	hdr := map[string]string{"Range": fmt.Sprintf("bytes=%d-%d", off, off+n-1)}
++	var rangeText [64]byte
++	hdr := map[string]string{"Range": string(appendRemoteRangeBounds(append(rangeText[:0], "bytes="...), off, off+n-1))}
+ 	published := 0
+ 	var retryScratch []byte
+ 	r.link.begin()

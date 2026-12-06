@@ -1,0 +1,9 @@
+lane	fixture	n	median_ns	B/op	allocs/op	paired_time_ratio
+base	1/cold	6	22431.0	22532.0	106.0	1.0
+base	8/cold	6	58185.5	139041.0	127.0	1.0
+expect	1/cold	6	19422.0	22388.0	97.0	0.7683
+expect	8/cold	6	46715.0	138897.0	118.0	0.8135
+expect-send	1/cold	6	17721.5	22380.0	96.0	0.8315
+expect-send	8/cold	6	48832.0	138889.0	117.0	0.8237
+send	1/cold	6	17259.5	22524.0	105.0	0.729
+send	8/cold	6	46779.0	139033.0	126.0	0.9383
