@@ -4,8 +4,8 @@ import re,sys
 src,lab,out = map(Path,sys.argv[1:4])
 mode=sys.argv[4]
 names=set(mode.split("+"))
-known={"prefix","extent","dense","adaptive","map32","guard","tail","rva"}
-if names-known or "prefix" in names and "extent" in names or len(names&{"dense","map32","adaptive"})>1 or len(names&{"guard","tail"})>1:
+known={"prefix","extent","dense","adaptive","map32","hybrid","guard","tail","rva"}
+if names-known or "prefix" in names and "extent" in names or len(names&{"dense","map32","adaptive","hybrid"})>1 or len(names&{"guard","tail"})>1:
     raise ValueError(f"invalid variant {mode}")
 base=src.read_text()
 def one(a,b):
@@ -52,8 +52,9 @@ if "extent" in names:
       right = left + sort.Search(len(all)-left,func(i int)bool{return all[left+i].Off>hiTable})
     }
     extra, err := repCLstrExtra(c, all[left:right])""")
-if "dense" in names:
-    change("repCLstrExtra",lab/"control119_test.go","dense119")
+if "dense" in names or "hybrid" in names:
+    if "dense" in names:change("repCLstrExtra",lab/"control119_test.go","dense119")
+    else:change("repCLstrExtra",lab/"adaptive119_test.go","hybrid119")
     a=re.search(r"^func map119\(",(lab/"control119_test.go").read_text(),re.M).start()
     src1=(lab/"control119_test.go").read_text()[a:]
     b=re.search(r"^}\n",src1,re.M).end()

@@ -67,3 +67,68 @@ func adaptive119(c *repCLCtx, q []repCLSlot) ([]int, error) {
 	}
 	return out, nil
 }
+
+// Keep the first few distinct aliases in a scratch buffer. This makes
+// zero and one alias allocation-free apart from the result itself and
+// avoids a heap-sized bitset on files with very sparse live references.
+func hybrid119(c *repCLCtx, q []repCLSlot) ([]int, error) {
+	if len(c.str) > 1<<20 {
+		return map119(c, q)
+	}
+	var small [8]int
+	var marks []uint64
+	count := 0
+	for i := range q {
+		s := &q[i]
+		if s.Sp != repCLSpStr {
+			continue
+		}
+		v := int(s.Val)
+		if v >= len(c.str) {
+			return nil, repCLunsup("#Strings offset %d outside the heap", v)
+		}
+		if v == 0 || c.str[v-1] == 0 {
+			continue
+		}
+		if marks == nil {
+			already := false
+			for j := 0; j < count; j++ {
+				if small[j] == v {
+					already = true
+					break
+				}
+			}
+			if already {
+				continue
+			}
+			if count < len(small) {
+				small[count] = v
+				count++
+				continue
+			}
+			marks = make([]uint64, (len(c.str)+63)/64)
+			for _, v := range small {
+				marks[v>>6] |= uint64(1) << uint(v&63)
+			}
+		}
+		w, m := v>>6, uint64(1)<<uint(v&63)
+		if marks[w]&m == 0 {
+			marks[w] |= m
+			count++
+		}
+	}
+	if marks == nil {
+		out := make([]int, count)
+		copy(out, small[:count])
+		slices.Sort(out)
+		return out, nil
+	}
+	out := make([]int, 0, count)
+	for i, v := range marks {
+		for v != 0 {
+			out = append(out, i*64+bits.TrailingZeros64(v))
+			v &= v - 1
+		}
+	}
+	return out, nil
+}

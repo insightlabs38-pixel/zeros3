@@ -1,0 +1,17 @@
+operation	file	variant	samples	median_ns	median_B	median_allocs	ns_ratio	B_ratio	alloc_ratio
+decode	Microsoft.CodeAnalysis.Common-4.14.0.dll	prefix	2	418520047.0	80157056.0	74159.0	1.021132	1.000000	1.000000
+decode	Microsoft.CodeAnalysis.Common-4.14.0.dll	prefix+dense+tail	2	865134384.0	80157064.0	74159.0	2.110810	1.000000	1.000000
+decode	Microsoft.CodeAnalysis.Common-4.14.0.dll	prefix+hybrid+tail	4	401011459.5	80157056.0	74159.0	0.978414	1.000000	1.000000
+decode	Microsoft.CodeAnalysis.Common-4.14.0.dll	rebased	6	409858864.0	80157056.0	74159.0	1.000000	1.000000	1.000000
+decode	Newtonsoft.Json-13.0.4.dll	prefix	2	66827356.5	15546176.0	15411.0	0.868397	1.000000	1.000000
+decode	Newtonsoft.Json-13.0.4.dll	prefix+dense+tail	2	128791326.0	15546176.0	15411.0	1.673596	1.000000	1.000000
+decode	Newtonsoft.Json-13.0.4.dll	prefix+hybrid+tail	4	59504179.5	15546176.0	15411.0	0.773235	1.000000	1.000000
+decode	Newtonsoft.Json-13.0.4.dll	rebased	6	76954848.0	15546176.0	15411.0	1.000000	1.000000	1.000000
+encode	Microsoft.CodeAnalysis.Common-4.14.0.dll	prefix	2	1037829249.5	115347964.0	93543.0	1.048302	1.000024	1.000032
+encode	Microsoft.CodeAnalysis.Common-4.14.0.dll	prefix+dense+tail	2	1403872192.5	115109364.0	93497.5	1.418039	0.997956	0.999546
+encode	Microsoft.CodeAnalysis.Common-4.14.0.dll	prefix+hybrid+tail	4	953220155.0	115106584.0	93495.0	0.962839	0.997931	0.999519
+encode	Microsoft.CodeAnalysis.Common-4.14.0.dll	rebased	6	990009706.0	115345176.0	93540.0	1.000000	1.000000	1.000000
+encode	Newtonsoft.Json-13.0.4.dll	prefix	2	172139735.5	22823712.0	18986.0	0.961495	1.000000	1.000000
+encode	Newtonsoft.Json-13.0.4.dll	prefix+dense+tail	2	345250732.0	22796120.0	18972.0	1.928414	0.998791	0.999263
+encode	Newtonsoft.Json-13.0.4.dll	prefix+hybrid+tail	4	127645989.0	22796120.0	18972.0	0.712973	0.998791	0.999263
+encode	Newtonsoft.Json-13.0.4.dll	rebased	6	179033502.0	22823712.0	18986.0	1.000000	1.000000	1.000000

@@ -1,0 +1,194 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -138928,6 +138928,15 @@
+ 
+ // Port source: zeros3-z3/clrz3/helpers_at.go
+ func repCLcompactILSlotsAt(d *repCLclrSource, bodies []repCLBodyInfo, dst []repCLSlot) ([]repCLSlot, error) {
++	out, err := repCLappendCompactILSlotsAt(d, bodies, dst)
++	if err != nil {
++		return nil, err
++	}
++	repCLsortSlots(out)
++	return out, nil
++}
++
++func repCLappendCompactILSlotsAt(d *repCLclrSource, bodies []repCLBodyInfo, dst []repCLSlot) ([]repCLSlot, error) {
+ 	count, err := repCLcompactBodySlotCount(bodies, 2<<20)
+ 	if err != nil {
+ 		return nil, err
+@@ -138970,7 +138979,6 @@
+ 			}
+ 		}
+ 	}
+-	repCLsortSlots(out)
+ 	return out, nil
+ }
+ 
+@@ -140255,9 +140263,10 @@
+ // checkSlots rejects slot sets that overlap one another or a header region (a hostile layout: a
+ // method body inside the metadata root, two bodies sharing bytes).
+ func repCLcheckSlots(f *repCLFile, all []repCLSlot) error {
+-	end := int64(0)
+-	ri := 0
+-	for i := range all {
++	var end int64
++	regs := f.Excised
++	i := 0
++	for ; i < len(all) && len(regs) > 0; i++ {
+ 		s := &all[i]
+ 		if s.Len == 0 {
+ 			continue
+@@ -140266,39 +140275,115 @@
+ 			return repCLunsup("overlapping reference slots at %d", s.Off)
+ 		}
+ 		end = s.Off + int64(s.Len)
+-		for ri < len(f.Excised) && f.Excised[ri].End() <= s.Off {
+-			ri++
++		for len(regs) > 0 && regs[0].End() <= s.Off {
++			regs = regs[1:]
+ 		}
+-		if ri < len(f.Excised) && f.Excised[ri].Off < end {
++		if len(regs) > 0 && regs[0].Off < end {
+ 			return repCLunsup("reference slot at %d inside a header region", s.Off)
+ 		}
+ 	}
++	for ; i < len(all); i++ {
++		s := &all[i]
++		if s.Len == 0 {
++			continue
++		}
++		if s.Off < end {
++			return repCLunsup("overlapping reference slots at %d", s.Off)
++		}
++		end = s.Off + int64(s.Len)
++	}
+ 	return nil
+ }
+ 
+ // Port source: zeros3-z3/clrz3/rep.go
+ // strExtra lists, ascending, the #Strings offsets the table slots reference that are not the start
+ // of a physical entry.
+-func repCLstrExtra(c *repCLCtx, slots []repCLSlot) ([]int, error) {
+-	seen := map[int]bool{}
+-	for i := range slots {
+-		s := &slots[i]
++func repCLstrExtraSparse(c *repCLCtx, q []repCLSlot) ([]int, error) {
++	var out []int
++	seen := map[uint32]struct{}{}
++	for i := range q {
++		s := &q[i]
+ 		if s.Sp != repCLSpStr {
+ 			continue
+ 		}
+-		o := int(s.Val)
+-		if o >= len(c.str) {
+-			return nil, repCLunsup("#Strings offset %d outside the heap", o)
++		v := int(s.Val)
++		if v >= len(c.str) {
++			return nil, repCLunsup("#Strings offset %d outside the heap", v)
++		}
++		if v == 0 || c.str[v-1] == 0 {
++			continue
+ 		}
+-		if o != 0 && c.str[o-1] != 0 {
+-			seen[o] = true
++		if _, ok := seen[s.Val]; !ok {
++			seen[s.Val] = struct{}{}
++			out = append(out, v)
+ 		}
+ 	}
+-	out := make([]int, 0, len(seen))
+-	for o := range seen {
+-		out = append(out, o)
++	if out == nil {
++		out = []int{}
++	}
++	slices.Sort(out)
++	return out, nil
++}
++
++func repCLstrExtra(c *repCLCtx, q []repCLSlot) ([]int, error) {
++	if len(c.str) > 1<<20 {
++		return repCLstrExtraSparse(c, q)
++	}
++	var small [8]int
++	var marks []uint64
++	count := 0
++	for i := range q {
++		s := &q[i]
++		if s.Sp != repCLSpStr {
++			continue
++		}
++		v := int(s.Val)
++		if v >= len(c.str) {
++			return nil, repCLunsup("#Strings offset %d outside the heap", v)
++		}
++		if v == 0 || c.str[v-1] == 0 {
++			continue
++		}
++		if marks == nil {
++			already := false
++			for j := 0; j < count; j++ {
++				if small[j] == v {
++					already = true
++					break
++				}
++			}
++			if already {
++				continue
++			}
++			if count < len(small) {
++				small[count] = v
++				count++
++				continue
++			}
++			marks = make([]uint64, (len(c.str)+63)/64)
++			for _, v := range small {
++				marks[v>>6] |= uint64(1) << uint(v&63)
++			}
++		}
++		w, m := v>>6, uint64(1)<<uint(v&63)
++		if marks[w]&m == 0 {
++			marks[w] |= m
++			count++
++		}
++	}
++	if marks == nil {
++		out := make([]int, count)
++		copy(out, small[:count])
++		slices.Sort(out)
++		return out, nil
++	}
++	out := make([]int, 0, count)
++	for i, v := range marks {
++		for v != 0 {
++			out = append(out, i*64+bits.TrailingZeros64(v))
++			v &= v - 1
++		}
+ 	}
+-	sort.Ints(out)
+ 	return out, nil
+ }
+ 
+@@ -141502,8 +141587,11 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	// Only the table producer emits #Strings references. Keep that ordered prefix
++	// while appending signature and IL slots, then sort once below before emission.
++	tableSlots := len(all)
+ 	all = repCLcompactBlobSlotsAt(f, data, c.blob, c.Blobs, c.Marks, all)
+-	all, err = repCLcompactILSlotsAt(data, bodies, all)
++	all, err = repCLappendCompactILSlotsAt(data, bodies, all)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -141518,7 +141606,7 @@
+ 	if err := c.BuildOwners(); err != nil {
+ 		return nil, err
+ 	}
+-	extra, err := repCLstrExtra(c, all)
++	extra, err := repCLstrExtra(c, all[:tableSlots])
+ 	if err != nil {
+ 		return nil, err
+ 	}
