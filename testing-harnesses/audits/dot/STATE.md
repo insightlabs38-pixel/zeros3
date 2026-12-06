@@ -1,7 +1,7 @@
 # ZeroS3 Dot research state
 
-- LR60 ACTIVE; owner 8d4dd02525e21be4c1eeff33b1283604; heartbeat 2026-12-06T01:08:57Z; 45-minute renewable lease.
-- DF41 plus measured stack through MA103. Six complete browser papers; 11 genuine DEX/CLR files with 4,169 components and 2,063,630 exact token boundaries.
-- Local and shared phrase coding preserve full native output. Initial heldout complete price fell about 0.47% and 0.53% respectively; preset cost did not amortize alone.
-- Next: actual region bundling and restart/read overhead, adjacent release corpus and exact storage retention economics. No engine changes.
+- LR60 ACTIVE; owner 8d4dd02525e21be4c1eeff33b1283604; heartbeat 2026-12-06T01:12:13Z; 45-minute renewable lease.
+- DF41 + measured stack through MA103. Six browser papers, 15 real managed binaries, 7,835 components, 3,969,403 exact token events.
+- Split content-defined bundles at 4 cut heldout modeled packs 12,358,519→11,403,099 B. Loop cold group 45.6→176.3 µs and adjacent-version marginal cost 277,137→648,806 B without retaining prior bytes; not a default.
+- Next: final hybrid reuse-aware cohort and bounded artifact qualification.
 - Publish only audit/dot.
