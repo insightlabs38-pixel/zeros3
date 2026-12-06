@@ -33,3 +33,6 @@ The audit branch root is historical. Work in a detached checkout of closed DF44 
 [LR77](LR77/README.md), [LR78](LR78/README.md), [LR79](LR79/README.md), [LR80](LR80/README.md), and [LR81](LR81/README.md) preserve prototypes and negative cases. They do not change this selected chain. MA129's integrated keep gate and MA130's combined cache-fill variant are intentionally not selected. Use each batch's test receipt and scope; this chain has not been qualified as an upstream merge.
 
 [LR82](LR82/README.md), [LR83](LR83/README.md), and [LR84](LR84/README.md) extend the forward research record; none changes the preferred chain. [MA138](MA138/README.md) is a qualified resident-credit alternative, not an additional patch in this chain. [MA139](MA139/README.md) selects only the logical-lifetime patch; no metadata-array/mailbox variant is replayed in the preferred series.
+
+- **MA155** exact dictionary-trial allocation reuse. Apply MA155/patches/selected.patch
+  after MA154. Cumulative SHA-256: ed7ab304d0b50e18436ce15da5cdfc642f9e9b12fd774cb80dc80949330ef779.

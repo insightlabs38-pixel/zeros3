@@ -1,0 +1,12 @@
+--- zeros3.go
++++ zeros3.go
+@@ -13711,6 +13711,9 @@
+ 	first := make([]int64, len(cands))
+ 	var wg sync.WaitGroup
+ 	for i, d := range cands {
++		if i != 0 && d == nil {
++			continue // only the first slot prices the no-dictionary baseline
++		}
+ 		wg.Go(func() { first[i] = cost(d) })
+ 	}
+ 	top := min(maxDict, int(max(packDictMaxBytes, total/16)))

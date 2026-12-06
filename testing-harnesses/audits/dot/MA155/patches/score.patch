@@ -1,0 +1,30 @@
+--- zeros3.go
++++ zeros3.go
+@@ -13691,10 +13691,26 @@
+ 	if len(probe) == 0 {
+ 		return nil
+ 	}
++	// Initial and COVER trials run in separate waves. Transfer idle
++	// workspaces through this local pool without sharing an active encoder.
++	pool := make(chan *lzrcEncoder, max(2, min(maintWorkers(), 4)))
+ 	cost := func(d *packDict) (c int64) {
+-		e := newLZRCEncoder()
++		var e *lzrcEncoder
++		select {
++		case e = <-pool:
++		default:
++			e = newLZRCEncoder()
++		}
++		defer func() {
++			select {
++			case pool <- e:
++			default:
++			}
++		}()
+ 		if d != nil {
+ 			e.setDict(d.data, d.model)
++		} else {
++			e.setDict(nil, nil)
+ 		}
+ 		for _, blk := range probe {
+ 			if out, ok := e.encodeBlock(nil, blk, len(blk)-1); ok {

@@ -1,0 +1,8 @@
+=== RUN   TestMA155ReadShape
+MA155READ logs calls=60 errors=0 unique_good=24 bytes_good=1474560 duplicate_bytes=884736
+MA155READ legacy-nil calls=60 errors=0 unique_good=20 bytes_good=245760 duplicate_bytes=163840
+MA155READ wide-mixed calls=82 errors=2 unique_good=37 bytes_good=4915200 duplicate_bytes=2641920
+MA155READ no-probes calls=12 errors=0 unique_good=12 bytes_good=98304 duplicate_bytes=0
+--- PASS: TestMA155ReadShape (0.85s)
+PASS
+ok  	zeros3	0.864s

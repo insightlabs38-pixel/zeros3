@@ -1,0 +1,11 @@
+--- zeros3.go
++++ zeros3.go
+@@ -13697,7 +13697,7 @@
+ 			e.setDict(d.data, d.model)
+ 		}
+ 		for _, blk := range probe {
+-			if out, ok := e.encodeBlock(nil, blk, len(blk)-1); ok {
++			if out, ok := e.encodeBlock(e.rc.out[:0], blk, len(blk)-1); ok {
+ 				c += int64(len(out))
+ 			} else {
+ 				c += int64(len(blk))

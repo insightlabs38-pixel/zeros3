@@ -1,0 +1,24 @@
+=== RUN   TestMA155StageArtifact
+=== RUN   TestMA155StageArtifact/logs
+MA155PACK logs 54108 26 2 8e5c2e01173b7f441f4574aa10f965bcce7ad3a82cfb484c43a24146a9ea0df7
+=== RUN   TestMA155StageArtifact/legacy-nil
+MA155PACK legacy-nil 15778 20 0 0505f802c69a69b8a372bf98922bf1caeebbcc2cb0ca8e1e5191c13046e7a105
+=== RUN   TestMA155StageArtifact/wide-mixed
+MA155PACK wide-mixed 410425 40 2 1861841e353e45b41befb60c5d1d9bdc9f884611cf4e218e8562aedf66e0bd35
+--- PASS: TestMA155StageArtifact (2.26s)
+    --- PASS: TestMA155StageArtifact/logs (0.40s)
+    --- PASS: TestMA155StageArtifact/legacy-nil (0.06s)
+    --- PASS: TestMA155StageArtifact/wide-mixed (1.80s)
+=== RUN   TestMA155Transitions
+--- PASS: TestMA155Transitions (0.13s)
+=== RUN   TestDF23RebalanceRecodeOffload
+    zeros3_df23_test.go:341: recoded 3 packs, wrote 1561222 bytes for 4608000 misplaced logical; offloaded 1 packs in 1 objects
+--- PASS: TestDF23RebalanceRecodeOffload (2.95s)
+=== RUN   TestDF33SelectNativeDict
+--- PASS: TestDF33SelectNativeDict (2.24s)
+=== RUN   TestDF33ColdDictSmallObjects
+--- PASS: TestDF33ColdDictSmallObjects (0.53s)
+=== RUN   TestDF33BigDictLifecycle
+--- PASS: TestDF33BigDictLifecycle (2.48s)
+PASS
+ok  	zeros3	10.597s

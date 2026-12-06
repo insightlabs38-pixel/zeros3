@@ -1,0 +1,42 @@
+--- zeros3.go
++++ zeros3.go
+@@ -13707,7 +13707,8 @@
+ 	}
+ 	// Candidates are built while the baseline and DF23's candidate are trial
+ 	// coded. Each worker owns one element of costs, allocated before any starts.
+-	cands := []*packDict{nil, newNativeDict(legacyNativeDict(batch, read), batch)}
++	var constructor *lzrcEncoder
++	cands := []*packDict{nil, newNativeDictWith(legacyNativeDict(batch, read), batch, &constructor)}
+ 	first := make([]int64, len(cands))
+ 	var wg sync.WaitGroup
+ 	for i, d := range cands {
+@@ -13723,7 +13724,7 @@
+ 	last := 0
+ 	for _, size := range []int{packDictMaxBytes, 64 << 10, 128 << 10, nativeDictMaxBytes} {
+ 		if size = min(size, len(full)); size >= 1<<10 && size > last {
+-			more, last = append(more, newNativeDict(full[len(full)-size:], batch)), size
++			more, last = append(more, newNativeDictWith(full[len(full)-size:], batch, &constructor)), size
+ 		}
+ 	}
+ 	wg.Wait()
+@@ -34350,10 +34351,19 @@
+ // newNativeDict codes data as a cold pack dictionary; nil when its stream does
+ // not shrink, its decode differs, or batch already names one of its digests.
+ func newNativeDict(data []byte, batch []compactCandidate) *packDict {
++	var e *lzrcEncoder
++	return newNativeDictWith(data, batch, &e)
++}
++
++func newNativeDictWith(data []byte, batch []compactCandidate, e **lzrcEncoder) *packDict {
+ 	if len(data) < 1<<10 {
+ 		return nil
+ 	}
+-	stream, ok := newLZRCEncoder().encodeBlock(nil, data, len(data)-1)
++	if *e == nil {
++		*e = newLZRCEncoder()
++	}
++	// Nil dst gives each candidate an independent returned stream.
++	stream, ok := (*e).encodeBlock(nil, data, len(data)-1)
+ 	if !ok {
+ 		return nil
+ 	}
