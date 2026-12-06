@@ -1,2 +1,2 @@
 # Audit checkpoint
-MA188 complete: smaller reusable pack-index scan scratch on small indexes. MA189 next audits how resident locator construction moves and compacts index records without changing ordering or fallback semantics.
+MA189 active: test resident locator permutation, bucket sorting and in-place duplicate compaction. MA188 is the last selected patch. Preserve all pack precedence, duplicates, clashes, bloom-filter output, and native pack validation.
