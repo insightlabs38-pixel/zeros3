@@ -1,0 +1,2 @@
+# LR121: attribute stored and decoded ownership across packed range reads
+Measure the first fully planned window before downstream consumption, with verified raw, compressed, and mixed packs, whole/partial ranges and early close. Test releasing encoded scratch immediately only when no returned logical slices can alias it. Preserve length and SHA proof, fallback and raw/mixed behavior. Compare throughput and held bytes, not inferred device or process RSS.
