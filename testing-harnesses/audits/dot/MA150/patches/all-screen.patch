@@ -1,0 +1,78 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -42994,9 +42994,24 @@
+ 			cited[[32]byte(bh[4:36])] = true
+ 		}
+ 	}
+-	var data, buf []byte
++	// The citation pass is complete. Count the exact directory before any
++	// payload grows; the final wire owns both the rows and appended bytes.
+ 	count := 0
+ 	for _, e := range entries {
++		if (e.codec == packCodecRaw && e.logical > bs) || isBlockedCodec(e.codec) ||
++			((e.codec == packCodecDict || e.codec == packCodecNativeDict) && cited[e.sha]) {
++			count++
++		}
++	}
++	if count == 0 {
++		return nil, nil
++	}
++	data := make([]byte, remoteReadIndexHeader+count*remoteReadIndexEntry)
++	copy(data, head)
++	binary.LittleEndian.PutUint32(data[8:12], uint32(count))
++	var buf []byte
++	row := remoteReadIndexHeader
++	for _, e := range entries {
+ 		var kind byte
+ 		start := len(data)
+ 		switch {
+@@ -43024,20 +43039,23 @@
+ 				return nil, err
+ 			}
+ 			n := int(binary.LittleEndian.Uint16(bh[2:4]))
+-			tbl := make([]byte, packBlockHeader+n*packBlockEntry)
+-			if len(tbl) > int(e.stored) {
++			tblLen := packBlockHeader + n*packBlockEntry
++			if tblLen > int(e.stored) {
+ 				return nil, fmt.Errorf("remote: pack %s record %x has a truncated block table", id, e.sha[:6])
+ 			}
++			buf = slices.Grow(buf[:0], tblLen)[:tblLen]
++			tbl := buf
+ 			if _, err := f.ReadAt(tbl, int64(e.off)); err != nil {
+ 				return nil, err
+ 			}
+-			if _, err := parsePackBlocksCodec(e.codec, tbl, int(e.stored), e.logical); err != nil {
++			if _, err := parseBlockRanges148(e.codec, tbl, int(e.stored), e.logical, nil); err != nil {
+ 				return nil, fmt.Errorf("remote: pack %s record %x: %w", id, e.sha[:6], err)
+ 			}
+ 			data = append(data, tbl...)
+ 			kind = remoteReadTable
+ 		case (e.codec == packCodecDict || e.codec == packCodecNativeDict) && cited[e.sha]:
+-			rec := make([]byte, e.stored)
++			buf = slices.Grow(buf[:0], int(e.stored))[:e.stored]
++			rec := buf
+ 			if _, err := f.ReadAt(rec, int64(e.off)); err != nil {
+ 				return nil, err
+ 			}
+@@ -43046,16 +43064,12 @@
+ 		default:
+ 			continue
+ 		}
+-		head = binary.LittleEndian.AppendUint64(head, e.off)
+-		head = append(head, kind, 0, 0, 0)
+-		head = binary.LittleEndian.AppendUint32(head, uint32(len(data)-start))
+-		count++
+-	}
+-	if count == 0 {
+-		return nil, nil
++		binary.LittleEndian.PutUint64(data[row:], e.off)
++		data[row+8] = kind
++		binary.LittleEndian.PutUint32(data[row+12:], uint32(len(data)-start))
++		row += remoteReadIndexEntry
+ 	}
+-	binary.LittleEndian.PutUint32(head[8:12], uint32(count))
+-	return append(head, data...), nil
++	return data, nil
+ }
+ 
+ // parseRemoteReadIndex validates a read index; the entries alias b.

@@ -1,0 +1,27 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -43024,10 +43024,12 @@
+ 				return nil, err
+ 			}
+ 			n := int(binary.LittleEndian.Uint16(bh[2:4]))
+-			tbl := make([]byte, packBlockHeader+n*packBlockEntry)
+-			if len(tbl) > int(e.stored) {
++			tblLen := packBlockHeader + n*packBlockEntry
++			if tblLen > int(e.stored) {
+ 				return nil, fmt.Errorf("remote: pack %s record %x has a truncated block table", id, e.sha[:6])
+ 			}
++			buf = slices.Grow(buf[:0], tblLen)[:tblLen]
++			tbl := buf
+ 			if _, err := f.ReadAt(tbl, int64(e.off)); err != nil {
+ 				return nil, err
+ 			}
+@@ -43037,7 +43039,8 @@
+ 			data = append(data, tbl...)
+ 			kind = remoteReadTable
+ 		case (e.codec == packCodecDict || e.codec == packCodecNativeDict) && cited[e.sha]:
+-			rec := make([]byte, e.stored)
++			buf = slices.Grow(buf[:0], int(e.stored))[:e.stored]
++			rec := buf
+ 			if _, err := f.ReadAt(rec, int64(e.off)); err != nil {
+ 				return nil, err
+ 			}

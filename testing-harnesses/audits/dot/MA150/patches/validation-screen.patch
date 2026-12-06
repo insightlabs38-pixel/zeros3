@@ -1,0 +1,11 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -43031,7 +43031,7 @@
+ 			if _, err := f.ReadAt(tbl, int64(e.off)); err != nil {
+ 				return nil, err
+ 			}
+-			if _, err := parsePackBlocksCodec(e.codec, tbl, int(e.stored), e.logical); err != nil {
++			if _, err := parseBlockRanges148(e.codec, tbl, int(e.stored), e.logical, nil); err != nil {
+ 				return nil, fmt.Errorf("remote: pack %s record %x: %w", id, e.sha[:6], err)
+ 			}
+ 			data = append(data, tbl...)

@@ -1,5 +1,4 @@
 # ZeroS3 Dot research state
 
-- LR90 COMPLETE 2026-12-06T12:51:00Z. Compact immutable projection of already verified sidecar bytes; qualified stride 8 with exact native loopback and separately timed identical-loop ablation. Evidence and code in LR90. Research candidate only; MA149 remains preferred source.
-- Next MA150: separate construction of offload sidecars, looking at reusable staging, avoiding final payload concatenation, and counted I/O with all pack proofs preserved.
-- Only audit/dot published; repository engine unchanged.
+- MA150 ACTIVE 2026-12-06T12:52:42Z. Offload read-index constructor alternatives on MA149 selected source; three independent mechanisms and combined preserved, native pack parity and heap/CPU screening running. No winner. Production wire and body proof remain fixed.
+- LR90 complete, read-side prototype only. Publication audit/dot; no repository engine edit.
