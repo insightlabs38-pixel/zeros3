@@ -1,0 +1,6 @@
+# MA104: DEX offset-class geometry after exact hashing
+Resume the covered source at closed DF41 133354 and follow DEX offset classes, streamed header/config and extraction callsites. LR59 already qualified per-item SHA/SectionReader reuse; MA102 prefix ordering and MA103 mask sorting are controls, not repeated work. Profile emitted stage lengths before proposing code.
+ 
+- Price repeated source-inventory scans over native w.Items, and independently reserve exact retained offset boundaries. If native items for a type are contiguous, test indexed source spans with exact fallback for multiple runs; preserve per-type occurrence order, exact SHA tags and physical read requests/errors. Reuse existing immutable source evidence and add targeted records for each actual offset type.
+- Audit growing parallel offset/end arrays and repeated managed child table lookups for independent space or CPU changes. Compare path-specific costs and whether savings survive a native whole run. Do not widen global budget, alter format, or add authority shortcuts.
+- Use same actual DEX/CLR and release pairs for full reconstruction and exact components, separate standalone-vs-composed timing and retention; preserve negative prototypes. Check newest explicitly closed source before selecting the engine pin. Use audit/dot exclusively.

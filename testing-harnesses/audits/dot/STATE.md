@@ -1,5 +1,6 @@
 # ZeroS3 Dot research state
- 
-- LR60 CLOSED PROMISING: exact native dictionary controls, split bundled physical pricing and reuse-aware hybrid, 15 authentic binaries. Candidate code saved, no native format change.
-- Next MA104: resume contiguous DEX semantic offset-band and encoder/decoder control flow around closed DF41 133354 plus common use sites. Avoid repeating LR59 reusable digest setup or MA103 mask ordering; inspect span inventory/order reuse and skip-controlled table shape work.
-- Recheck upstream explicit closure first. Publish only audit/dot.
+
+- MA104 ACTIVE; owner 8d4dd02525e21be4c1eeff33b1283604; heartbeat 2026-12-06T01:15:14Z; 45-minute renewable lease.
+- DF41 0b19341d42fc7d41d35b5f1b88e9794040a7d427 is latest closed pin, stack through MA103. Active DF42 freeze a74060d26e does not close it.
+- Next: quantify and qualify exact inventory sizes, contiguous spans/fallback, and ordinal memory over native corpus.
+- Publish only audit/dot.
