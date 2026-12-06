@@ -1,0 +1,7 @@
+# MA125 active: streamed GET run admission, lifetime and task layout
+
+Preferred MA124 c5a0dd1edbe89bd166267d8900868720ef57f786328d12aed76e41dc6d887da0 on closed DF43 1d9128d56b31f1c3a7feb1a2d0c6530579cbaf34. Observed research/next 201b800df2cdb39754d2dd45c0a961f0e22cbb7a is a DF44 README draft, not an explicit close. Only publish to audit/dot. LR76 changed no production source.
+
+Audit full and wide-range native stream planning, not the sparse window changes in MA123/124. (1) Prove real planned logical budget overshoot when a packed run is appended after only checking the old watermark. Compare splitting a prospective run to the remaining budget vs deferring a whole run and preserving original run geometry. (2) Quantify consumed task pointers still present in queue backing storage and evaluate clearing exactly on pop. (3) Isolate single-chunk CAS task slice allocations with a no-extra-storage inline representation. If a candidate loses, keep the tested controls instead of selecting it.
+
+Compare compact/highly compressible records, raw and non-packed records, short and wide ranges, a budget smaller than one indivisible chunk, recent overlapping reads, EOF and cancel. Reuse native signed/pipeline tests. Measure peak logical inflight, work actually read and decoded, run count, no-yield allocated bytes and objects, and warm timing separately. Preserve format, digest checking, error ordering, count repayment, worker bounds, and returned byte ownership.
