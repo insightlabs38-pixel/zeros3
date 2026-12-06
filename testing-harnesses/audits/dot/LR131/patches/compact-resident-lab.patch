@@ -1,0 +1,104 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -5837,6 +5837,7 @@
+ 	distinct int // digests: rows less repeats
+ 	nb       uint
+ 	tbl      []uint32 // tbl[b+1] is the end of bucket b
++	compact  *lr131Bounds
+ 	fps      []uint16
+ 	packs    []locRunPack
+ 	bytes    int64 // file size
+@@ -5844,7 +5845,7 @@
+ }
+ 
+ func (r *locRun) residentBytes() int64 {
+-	return int64(len(r.fps))*2 + int64(len(r.tbl))*4 + int64(len(r.packs))*200 // a descriptor, its id string and a binding
++	return int64(len(r.fps))*2 + (int64(len(r.tbl))*4 + r.compact.bytes()) + int64(len(r.packs))*200 // a descriptor, its id string and a binding
+ }
+ 
+ // locRunStats are cumulative counters (stats, tests and the DF21 harness).
+@@ -6091,13 +6092,73 @@
+ 	if uint64(rows) != count+clashed {
+ 		return fail(errors.New("pack table does not account for the rows"))
+ 	}
++	if os.Getenv("LR131_COMPACT") == "1" {
++		if compact := lr131Make(r.tbl); compact != nil {
++			r.compact, r.tbl = compact, nil
++		}
++	}
+ 	return r, nil
+ }
+ 
++// Only this fixture uses compact local table bounds. Bit 31 tags a
++// direct wide-group index; a larger supported stock run stays stock.
++type lr131Group struct {
++	ref   uint32
++	delta [17]uint8
++}
++type lr131Bounds struct {
++	g     []lr131Group
++	extra [][17]uint32
++}
++
++func lr131Make(a []uint32) *lr131Bounds {
++	n := len(a) - 1
++	if n < 16 || n%16 != 0 || a[n] >= 1<<31 {
++		return nil
++	}
++	x := &lr131Bounds{g: make([]lr131Group, n/16)}
++	for i := range x.g {
++		b := i * 16
++		q := a[b : b+17]
++		g := &x.g[i]
++		if q[16]-q[0] > 255 {
++			g.ref = 1<<31 | uint32(len(x.extra))
++			x.extra = append(x.extra, [17]uint32(q))
++			continue
++		}
++		g.ref = q[0]
++		for j, v := range q {
++			g.delta[j] = uint8(v - q[0])
++		}
++	}
++	if x.bytes() >= int64(len(a))*4 {
++		return nil
++	}
++	return x
++}
++func (x *lr131Bounds) bytes() int64 {
++	if x == nil {
++		return 0
++	}
++	return int64(cap(x.g))*24 + int64(cap(x.extra))*68
++}
++func (r *locRun) lr131Pair(b uint32) (uint32, uint32) {
++	if r.compact == nil {
++		return r.tbl[b], r.tbl[b+1]
++	}
++	g := &r.compact.g[b>>4]
++	i := b & 15
++	if g.ref&(1<<31) != 0 {
++		q := &r.compact.extra[g.ref&0x7fffffff]
++		return q[i], q[i+1]
++	}
++	return g.ref + uint32(g.delta[i]), g.ref + uint32(g.delta[i+1])
++}
++
+ // span is the rows of r whose fingerprint matches sum's: [lo, hi).
+ func (r *locRun) span(sum *[32]byte) (uint32, uint32) {
+ 	b, fp := locRunSplit(sum, r.nb)
+-	lo, end := r.tbl[b], r.tbl[b+1]
++	lo, end := r.lr131Pair(b)
+ 	tags := r.fps[lo:end]
+ 	var at int
+ 	if len(tags) <= 12 {
+@@ -6144,7 +6205,8 @@
+ 
+ func (r *locRun) checkRow(i uint32, rec *locRec) error {
+ 	b, fp := locRunSplit(&rec.sum, r.nb)
+-	if i >= uint32(r.count) || r.fps[i] != fp || i < r.tbl[b] || i >= r.tbl[b+1] {
++	lo, hi := r.lr131Pair(b)
++	if i >= uint32(r.count) || r.fps[i] != fp || i < lo || i >= hi {
+ 		return errors.New("locator run: row does not match its position")
+ 	}
+ 	k := rec.packIdx()
