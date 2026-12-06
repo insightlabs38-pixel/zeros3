@@ -1,0 +1,161 @@
+cache	lane	nqueries	ncohorts	gets	bytes	prefetch_pages	page_misses
+64	bounded	360	30	543	20381696	1083	1244
+64	fixed	360	30	344	20381696	1083	1244
+64	stock	360	30	339	20381696	1083	1244
+64	zero	360	30	391	20381696	1083	1244
+2	bounded	360	30	1003	59555840	2529	3635
+2	fixed	360	30	431	58261504	1659	3556
+2	stock	360	30	431	58261504	1659	3556
+2	zero	360	30	500	59703296	2028	3644
+128	bounded-v2	360	30	341	20381696	1083	1244
+128	union	360	30	339	20381696	1083	1244
+2	bounded-v2	360	30	438	58261504	1659	3556
+2	union	360	30	425	58818560	1659	3590
+64	bounded-v2	360	30	341	20381696	1083	1244
+64	stock	360	30	340	20381696	1083	1244
+64	union	360	30	343	20381696	1083	1244
+cohort_cache	lane	object	requested	delta_gets	delta_bytes
+128	bounded-v2	auth/parquet	1048576	1	0
+128	union	auth/parquet	1048576	-1	0
+2	bounded	auth/go	65536	3	0
+2	bounded	auth/go	262144	2	0
+2	bounded	auth/go	1048576	5	0
+2	bounded	auth/parquet	65536	11	0
+2	bounded	auth/parquet	262144	29	0
+2	bounded	auth/parquet	1048576	81	1146880
+2	bounded	auth/parquet	3145728	61	327680
+2	bounded	auth/sqlite	65536	3	0
+2	bounded	auth/sqlite	262144	17	0
+2	bounded	auth/sqlite	1048576	21	0
+2	bounded	auth/sqlite	3145728	2	0
+2	bounded	generated/mixed	4096	1	0
+2	bounded	generated/mixed	65536	4	0
+2	bounded	generated/mixed	262144	20	0
+2	bounded	generated/mixed	1048576	73	0
+2	bounded	generated/mixed	3145728	80	0
+2	bounded	generated/raw	65536	8	0
+2	bounded	generated/raw	262144	24	0
+2	bounded	generated/raw	1048576	54	0
+2	bounded	generated/raw	3145728	60	-180224
+2	bounded	generated/text	4096	1	0
+2	bounded	generated/text	65536	4	0
+2	bounded	generated/text	262144	7	0
+2	bounded	generated/text	1048576	1	0
+2	bounded-v2	auth/parquet	262144	3	0
+2	bounded-v2	auth/parquet	1048576	-2	0
+2	bounded-v2	auth/parquet	3145728	-1	0
+2	bounded-v2	generated/mixed	3145728	-2	0
+2	bounded-v2	generated/raw	1048576	4	0
+2	bounded-v2	generated/raw	3145728	5	0
+2	fixed	auth/parquet	1048576	-1	0
+2	fixed	generated/mixed	3145728	-1	0
+2	fixed	generated/raw	1048576	1	0
+2	fixed	generated/raw	3145728	1	0
+2	union	auth/parquet	262144	3	0
+2	union	auth/parquet	1048576	-1	0
+2	union	auth/parquet	3145728	-4	557056
+2	union	generated/mixed	3145728	-1	0
+2	union	generated/raw	262144	-1	0
+2	union	generated/raw	1048576	1	0
+2	union	generated/raw	3145728	-3	0
+2	zero	auth/go	65536	3	0
+2	zero	auth/go	262144	2	0
+2	zero	auth/parquet	65536	7	0
+2	zero	auth/parquet	262144	6	0
+2	zero	auth/parquet	1048576	5	884736
+2	zero	auth/parquet	3145728	-1	557056
+2	zero	auth/sqlite	65536	3	0
+2	zero	auth/sqlite	262144	6	0
+2	zero	generated/mixed	4096	1	0
+2	zero	generated/mixed	65536	4	0
+2	zero	generated/mixed	262144	2	0
+2	zero	generated/mixed	1048576	4	0
+2	zero	generated/mixed	3145728	4	0
+2	zero	generated/raw	65536	5	0
+2	zero	generated/raw	262144	3	0
+2	zero	generated/raw	1048576	10	0
+2	zero	generated/raw	3145728	-3	0
+2	zero	generated/text	4096	1	0
+2	zero	generated/text	65536	4	0
+2	zero	generated/text	262144	3	0
+64	bounded	auth/go	65536	3	0
+64	bounded	auth/go	262144	2	0
+64	bounded	auth/go	1048576	5	0
+64	bounded	auth/parquet	65536	11	0
+64	bounded	auth/parquet	262144	12	0
+64	bounded	auth/parquet	1048576	38	0
+64	bounded	auth/parquet	3145728	3	0
+64	bounded	auth/sqlite	65536	3	0
+64	bounded	auth/sqlite	262144	17	0
+64	bounded	auth/sqlite	1048576	21	0
+64	bounded	auth/sqlite	3145728	2	0
+64	bounded	generated/mixed	4096	1	0
+64	bounded	generated/mixed	65536	4	0
+64	bounded	generated/mixed	262144	20	0
+64	bounded	generated/mixed	1048576	21	0
+64	bounded	generated/raw	65536	8	0
+64	bounded	generated/raw	262144	15	0
+64	bounded	generated/raw	1048576	4	0
+64	bounded	generated/text	4096	1	0
+64	bounded	generated/text	65536	4	0
+64	bounded	generated/text	262144	7	0
+64	bounded	generated/text	1048576	1	0
+64	bounded-v2	auth/parquet	1048576	2	0
+64	bounded-v2	generated/mixed	1048576	-1	0
+64	fixed	auth/parquet	1048576	4	0
+64	union	auth/parquet	262144	1	0
+64	union	auth/parquet	1048576	3	0
+64	union	generated/mixed	1048576	-1	0
+64	zero	auth/go	65536	3	0
+64	zero	auth/go	262144	2	0
+64	zero	auth/parquet	65536	7	0
+64	zero	auth/parquet	262144	3	0
+64	zero	auth/parquet	1048576	3	0
+64	zero	auth/parquet	3145728	1	0
+64	zero	auth/sqlite	65536	3	0
+64	zero	auth/sqlite	262144	6	0
+64	zero	generated/mixed	4096	1	0
+64	zero	generated/mixed	65536	4	0
+64	zero	generated/mixed	262144	2	0
+64	zero	generated/raw	65536	5	0
+64	zero	generated/raw	262144	3	0
+64	zero	generated/text	4096	1	0
+64	zero	generated/text	65536	4	0
+64	zero	generated/text	262144	3	0
+timing	shape	parallel	lane	nqueries	gets	bytes	logical_checks	ms_median	paired_ms_ratio_vs_fixed
+delayed	clustered	1	fixed	6	6	2637824	60	32.9807	1.0
+delayed	clustered	1	frontier	6	33	1802240	60	96.7974	3.0149
+delayed	clustered	1	zero	6	60	1654784	60	180.6245	5.5254
+delayed	clustered	4	fixed	6	6	2703360	60	33.5958	1.0
+delayed	clustered	4	frontier	6	30	1933312	60	30.7588	0.9065
+delayed	clustered	4	zero	6	60	1753088	60	55.5385	1.7028
+delayed	clustered	8	fixed	6	6	2588672	60	31.9859	1.0
+delayed	clustered	8	frontier	6	30	1867776	60	22.3703	0.6843
+delayed	clustered	8	zero	6	60	1703936	60	37.0555	1.1528
+delayed	strided	1	fixed	6	29	5521408	60	119.4252	1.0
+delayed	strided	1	frontier	6	60	1654784	60	182.7003	1.564
+delayed	strided	1	zero	6	60	1654784	60	182.0397	1.5294
+delayed	strided	4	fixed	6	32	5799936	60	51.5156	1.0
+delayed	strided	4	frontier	6	60	1654784	60	55.1487	1.0802
+delayed	strided	4	zero	6	60	1654784	60	55.0117	1.077
+delayed	strided	8	fixed	6	30	5914624	60	36.9205	1.0
+delayed	strided	8	frontier	6	60	1703936	60	36.6319	1.2801
+delayed	strided	8	zero	6	60	1703936	60	36.4611	1.0364
+near	clustered	1	fixed	6	6	2490368	60	7.1647	1.0
+near	clustered	1	frontier	6	29	1818624	60	13.497	1.7252
+near	clustered	1	zero	6	60	1638400	60	23.2597	3.3507
+near	clustered	4	fixed	6	6	2752512	60	7.9545	1.0
+near	clustered	4	frontier	6	33	1900544	60	5.8968	0.7239
+near	clustered	4	zero	6	60	1769472	60	7.9781	1.0693
+near	clustered	8	fixed	6	6	2555904	60	7.1482	1.0
+near	clustered	8	frontier	6	32	1802240	60	4.474	0.6288
+near	clustered	8	zero	6	60	1671168	60	5.7225	0.8238
+near	strided	1	fixed	6	26	5931008	60	20.2219	1.0
+near	strided	1	frontier	6	60	1703936	60	24.0222	1.1718
+near	strided	1	zero	6	60	1703936	60	23.9322	1.1579
+near	strided	4	fixed	6	27	6504448	60	9.8097	1.0
+near	strided	4	frontier	6	60	1736704	60	8.1442	0.8365
+near	strided	4	zero	6	60	1736704	60	8.088	0.805
+near	strided	8	fixed	6	30	5537792	60	9.0834	1.0
+near	strided	8	frontier	6	60	1687552	60	5.8318	0.662
+near	strided	8	zero	6	60	1687552	60	5.751	0.6835

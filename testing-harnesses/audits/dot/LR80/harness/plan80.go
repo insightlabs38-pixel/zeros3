@@ -20,11 +20,9 @@ func lr80Ranges(ranges [][2]int64, size, gap, piece int64) [][2]int64 {
 			a = append(a, [2]int64{lo, hi})
 		}
 	}
-	if len(a) < 2 {
-		return ranges
-	}
-	if len(a) > 96 {
-		return ranges
+	if gap < 0 || len(a) < 2 || len(a)>96 {
+		for i := range a { a[i][0]*=page; a[i][1]=min(size,a[i][1]*page) }
+		return a
 	}
 	maxPages := max(1, piece/page)
 	penalty := max(1, gap/page)

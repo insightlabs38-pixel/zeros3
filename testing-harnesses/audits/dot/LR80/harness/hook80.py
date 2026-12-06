@@ -10,8 +10,12 @@ s=s[:start]+'''\tgap := r.gapBytes()
     lr80Hook(r, size, gap, piece, ranges)
   }
   var merged [][2]int64
-  if mode == "bounded" {
+  if mode == "union" {
+    merged = lr80Ranges(ranges, size, -1, piece)
+  } else if mode == "bounded-v2" {
     merged = lr80Ranges(ranges, size, gap, piece)
+  } else if mode == "bounded" {
+    merged = lr80RangesV1(ranges, size, gap, piece)
   } else {
     if mode == "zero" { gap = 0 }
     if mode == "fixed" { gap = remoteGapBytes }
