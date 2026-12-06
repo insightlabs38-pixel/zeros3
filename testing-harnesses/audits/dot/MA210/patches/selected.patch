@@ -1,0 +1,18 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -23264,9 +23264,13 @@
+ 	errs := make([]error, 8)
+ 	for w := range min(runtime.GOMAXPROCS(0), 8, len(st.segs)) {
+ 		wg.Go(func() {
+-			buf := make([]byte, 1<<20)
++			var buf []byte
+ 			for s := range todo {
+-				if errs[w] = s.verify(buf); errs[w] != nil {
++				want := int(max(int64(1), min(int64(1<<20), s.meta.Size-sha256.Size)))
++				if cap(buf) < want {
++					buf = make([]byte, min(1<<20, max(want, 2*cap(buf))))
++				}
++				if errs[w] = s.verify(buf[:want]); errs[w] != nil {
+ 					return
+ 				}
+ 				s.mu.Lock()

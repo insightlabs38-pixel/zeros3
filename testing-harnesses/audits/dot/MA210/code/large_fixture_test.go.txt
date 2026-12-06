@@ -1,0 +1,95 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"runtime"
+	"strconv"
+	"testing"
+	"time"
+)
+
+func TestMA210SealOpen(t *testing.T) {
+	root := os.Getenv("MA210_STORE")
+	if root == "" {
+		t.Skip("set ext4 fixture")
+	}
+	profile := os.Getenv("MA210_PROFILE")
+	segments, _ := strconv.Atoi(os.Getenv("MA210_SEGMENTS"))
+	if segments < 1 {
+		t.Fatal("invalid segments")
+	}
+	const covered = 12000
+	if os.Getenv("MA210_BUILD") == "1" {
+		s, e := OpenStore(root)
+		if e != nil {
+			t.Fatal(e)
+		}
+		n := 0
+		for step := range segments {
+			count := 8000
+			if profile == "mixed" && step%5 == 3 {
+				count = 1024
+			}
+			for i := range count {
+				k := covered + n + i
+				if _, e = s.PutObject("bench", fmt.Sprintf("row-%05d", k), ma208Body(k), "", nil); e != nil {
+					t.Fatal(e)
+				}
+			}
+			n += count
+			if e = s.nsConsolidate(true); e != nil {
+				t.Fatal(e)
+			}
+			r, e := s.sealJournal(sealOptions{min: 1})
+			if e != nil || r.NewSegments != 1 {
+				t.Fatal(e, r)
+			}
+		}
+		if e = s.Close(); e != nil {
+			t.Fatal(e)
+		}
+		return
+	}
+	rounds := 10
+	if os.Getenv("MA210_NO_CHECKPOINT") == "1" {
+		t.Setenv("ZEROS3_NAMESPACE_CHECKPOINT", "off")
+	}
+	for rep := range rounds {
+		runtime.GC()
+		var a, b runtime.MemStats
+		before := sealBlocksInflated.Load()
+		runtime.ReadMemStats(&a)
+		now := time.Now()
+		s, e := OpenStoreShared(root)
+		d := time.Since(now)
+		runtime.ReadMemStats(&b)
+		if e != nil {
+			t.Fatal(e)
+		}
+		after := sealBlocksInflated.Load()
+		st := s.journal.log.st.Load()
+		if st == nil || len(st.segs) != segments || s.JournalTail() != nil {
+			t.Fatal("did not reopen intact sealed log")
+		}
+		if os.Getenv("MA210_NO_CHECKPOINT") != "1" && s.ns.gen == nil {
+			t.Fatal("checkpoint not adopted")
+		}
+		desc := sha256.Sum256(st.desc.encode())
+		n := int(s.journal.nextSeq) - 2
+		for j := range 55 {
+			k := (j*137 + 31) % n
+			key := fmt.Sprintf("row-%05d", k)
+			_, got, e := s.GetObject("bench", key)
+			if e != nil || !bytes.Equal(got, ma208Body(k)) {
+				t.Fatal(k, e)
+			}
+		}
+		if err := s.Close(); err != nil {
+			t.Fatal(err)
+		}
+		fmt.Printf("MA210 profile=%s mode=%s workers=%d cp=%v segments=%d rep=%d ns=%d heap=%d alloc=%d inflated=%d desc=%x\n", profile, os.Getenv("MA210_MODE"), runtime.GOMAXPROCS(0), s.ns.gen != nil, segments, rep, d.Nanoseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs, after-before, desc)
+	}
+}
