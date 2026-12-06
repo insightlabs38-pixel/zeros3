@@ -84,18 +84,32 @@ func df42Objects(t *testing.T, s *Store) []df42Obj {
 	}
 	var out []df42Obj
 	for _, o := range page.contents {
-		_, man, err := s.HeadObject("b", o.key)
+		_, cur, err := s.HeadObject("b", o.key)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if man.TotalLength == 0 {
-			continue
+		vs, err := df20Versions(s, o.key)
+		if err != nil {
+			t.Fatal(err)
 		}
-		w := df42ReadAll(t, s, man, 0, man.TotalLength, nil)
-		if sum := sha256.Sum256(w); hex.EncodeToString(sum[:]) != man.ObjectSHA256 {
-			t.Fatalf("%s: whole read digest mismatch", o.key)
+		for _, v := range vs {
+			man, err := s.readVerifiedManifest(v.manifestUUID, v.manifestSHA256)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if man.TotalLength == 0 {
+				continue
+			}
+			w := df42ReadAll(t, s, man, 0, man.TotalLength, nil)
+			if sum := sha256.Sum256(w); hex.EncodeToString(sum[:]) != man.ObjectSHA256 {
+				t.Fatalf("%s: whole read digest mismatch", o.key)
+			}
+			route := df42Route(s, man)
+			if man.ManifestUUID != cur.ManifestUUID {
+				route = "hist-" + route
+			}
+			out = append(out, df42Obj{man: man, route: route, whole: w})
 		}
-		out = append(out, df42Obj{man: man, route: df42Route(s, man), whole: w})
 	}
 	return out
 }

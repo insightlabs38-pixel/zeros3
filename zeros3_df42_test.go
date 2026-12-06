@@ -313,7 +313,9 @@ func TestDF42Flight(t *testing.T) {
 	<-gate2
 	w0 := c.stats().Waits
 	wg2.Go(func() {
-		wp, werr = c.load(k2, func() (*xdProg, error) { return &xdProg{span: 1, rel: []uint32{0}, off: []int64{0}, dat: []uint32{xdNoData}, base: []int8{0}}, nil })
+		wp, werr = c.load(k2, func() (*xdProg, error) {
+			return &xdProg{span: 1, rel: []uint32{0}, off: []int64{0}, dat: []uint32{xdNoData}, base: []int8{0}}, nil
+		})
 	})
 	for c.stats().Waits == w0 {
 	}
