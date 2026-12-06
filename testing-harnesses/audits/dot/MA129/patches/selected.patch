@@ -1,0 +1,49 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -3283,6 +3283,10 @@
+ 		return packInfo{}, nil, err
+ 	}
+ 	defer f.Close()
++	return statOpenedPack(path, f)
++}
++
++func statOpenedPack(path string, f *packFile) (packInfo, []packEntry, error) {
+ 	st, err := f.Stat()
+ 	if err != nil {
+ 		return packInfo{}, nil, err
+@@ -3453,21 +3457,30 @@
+ // and physical scrub. Scrub can continue after damage when the validated index
+ // still establishes the next record boundary.
+ func verifyPackFileReport(path string, accept func(packEntry, []byte, []byte) bool, damaged func(string, int, packEntry, error)) (packInfo, []packEntry, error) {
+-	info, entries, err := statPackFile(path)
++	return verifyPackFileGate(path, nil, accept, damaged)
++}
++
++// The open file used for the bounded index reads is also the body source.
++// Those index reads are positional and do not advance the stream cursor.
++func verifyPackFileGate(path string, gate func(packInfo, []packEntry) bool, accept func(packEntry, []byte, []byte) bool, damaged func(string, int, packEntry, error)) (packInfo, []packEntry, error) {
++	f, err := openPackScan(path)
+ 	if err != nil {
+ 		if damaged != nil {
+ 			damaged("pack-layout", -1, packEntry{}, err)
+ 		}
+-		return info, nil, err
++		return packInfo{}, nil, err
+ 	}
+-	f, err := openPackScan(path)
++	defer f.Close()
++	info, entries, err := statOpenedPack(path, f)
+ 	if err != nil {
+ 		if damaged != nil {
+-			damaged("pack-read", -1, packEntry{}, err)
++			damaged("pack-layout", -1, packEntry{}, err)
+ 		}
+ 		return info, nil, err
+ 	}
+-	defer f.Close()
++	if gate != nil && !gate(info, entries) {
++		return info, nil, errPackNeedsRewrite
++	}
+ 	body := sha256.New()
+ 	dicts := fileDictFunc(f, entries)
+ 	bodyBytes := info.size - packFooterSize

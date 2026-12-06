@@ -1,0 +1,54 @@
+=== RUN   TestMA128DiagnosticContinuation
+DIAGNOSTIC128	[record-payload:4 record-header:11 pack-body:-1]	23
+--- PASS: TestMA128DiagnosticContinuation (0.00s)
+=== RUN   TestMA128Scrub
+=== RUN   TestMA128Scrub/tiny-64
+SCRUB128	tiny-64	24	2957	a03854a15b6db50866c70e46363ed9a644c1a3b39fdcf83e58ec6a74c9f043b9
+=== RUN   TestMA128Scrub/small-768
+SCRUB128	small-768	192	24825	b2d12970a9d69354bec232723d659be9dd32d473fb8d72b4789d9be26a9aed30
+=== RUN   TestMA128Scrub/medium-4k
+SCRUB128	medium-4k	512	79437	9a736566b4eec43eb48d8f8fe6c3f9cce2be91f5826f9d49264d1f55fe25fd2e
+=== RUN   TestMA128Scrub/raw-large
+SCRUB128	raw-large	48	6296144	779f7ccb3dec55aeda32173321641431dd55fc2764ca9737cfe5eb06c88f2d86
+=== RUN   TestMA128Scrub/blocked
+SCRUB128	blocked	24	33650	6198621a5875dbc973acafaf1a179cb700ec623c5d29276ff8222035f6e77572
+=== RUN   TestMA128Scrub/native
+SCRUB128	native	16	6253	c3cac7b3ab498bd656657e8f5ca3e8e27c2a5f75a8ab5bd294f2c9ae34dcf9cd
+--- PASS: TestMA128Scrub (1.22s)
+    --- PASS: TestMA128Scrub/tiny-64 (0.00s)
+    --- PASS: TestMA128Scrub/small-768 (0.03s)
+    --- PASS: TestMA128Scrub/medium-4k (0.27s)
+    --- PASS: TestMA128Scrub/raw-large (0.11s)
+    --- PASS: TestMA128Scrub/blocked (0.27s)
+    --- PASS: TestMA128Scrub/native (0.54s)
+=== RUN   TestPackCompression_RepackMatrix
+=== RUN   TestPackCompression_RepackMatrix/old_raw_plus_new_compressed_packs/compress=true
+    zeros3_test.go:33434: copied=13 raw=2 deflate=11 logical=1200000 stored=506279 written=507927 reclaimed=1594953 (dry-run estimate 1202048)
+=== RUN   TestPackCompression_RepackMatrix/old_raw_plus_new_compressed_packs/compress=false
+    zeros3_test.go:33434: copied=13 raw=13 deflate=0 logical=1200000 stored=1200000 written=1201648 reclaimed=901232 (dry-run estimate 1202048)
+=== RUN   TestPackCompression_RepackMatrix/raw_packs/compress=true
+    zeros3_test.go:33434: copied=13 raw=2 deflate=11 logical=1200000 stored=506279 written=507927 reclaimed=1594953 (dry-run estimate 1202048)
+=== RUN   TestPackCompression_RepackMatrix/raw_packs/compress=false
+    zeros3_test.go:33434: copied=13 raw=13 deflate=0 logical=1200000 stored=1200000 written=1201648 reclaimed=901232 (dry-run estimate 1202048)
+=== RUN   TestPackCompression_RepackMatrix/compressed_packs/compress=true
+    zeros3_test.go:33434: copied=13 raw=2 deflate=11 logical=1200000 stored=506279 written=508007 reclaimed=269587 (dry-run estimate 507847)
+=== RUN   TestPackCompression_RepackMatrix/compressed_packs/compress=false
+    zeros3_test.go:33434: copied=13 raw=13 deflate=0 logical=1200000 stored=1200000 written=1201728 reclaimed=-424134 (dry-run estimate 507847)
+--- PASS: TestPackCompression_RepackMatrix (4.87s)
+    --- PASS: TestPackCompression_RepackMatrix/old_raw_plus_new_compressed_packs/compress=true (0.79s)
+    --- PASS: TestPackCompression_RepackMatrix/old_raw_plus_new_compressed_packs/compress=false (0.39s)
+    --- PASS: TestPackCompression_RepackMatrix/raw_packs/compress=true (0.57s)
+    --- PASS: TestPackCompression_RepackMatrix/raw_packs/compress=false (0.37s)
+    --- PASS: TestPackCompression_RepackMatrix/compressed_packs/compress=true (1.35s)
+    --- PASS: TestPackCompression_RepackMatrix/compressed_packs/compress=false (1.01s)
+=== RUN   TestRepack_KeepUnchangedChecksReplacement
+=== RUN   TestRepack_KeepUnchangedChecksReplacement/identical
+=== RUN   TestRepack_KeepUnchangedChecksReplacement/mixed-unchanged
+=== RUN   TestRepack_KeepUnchangedChecksReplacement/compressible
+=== RUN   TestRepack_KeepUnchangedChecksReplacement/corrupt
+--- PASS: TestRepack_KeepUnchangedChecksReplacement (2.29s)
+    --- PASS: TestRepack_KeepUnchangedChecksReplacement/identical (0.18s)
+    --- PASS: TestRepack_KeepUnchangedChecksReplacement/mixed-unchanged (0.97s)
+    --- PASS: TestRepack_KeepUnchangedChecksReplacement/compressible (0.68s)
+    --- PASS: TestRepack_KeepUnchangedChecksReplacement/corrupt (0.35s)
+PASS
