@@ -1,0 +1,2 @@
+# LR115: paged snapshot writer decomposition
+Pin MA177; compare namespace capture, exact portable identity, page encode/compare, and durable publication phases across small/large and warm/cold workloads. Test compatible alternatives, including direct portable identity without unused full frame, bounded existing-file comparison, and bounded independent page writes with the final directory fence retained. Preserve byte-for-byte descriptor and tree equivalence, fail-closed behavior and flat fallback. Do not claim kernel flush coalescing from elapsed time alone.
