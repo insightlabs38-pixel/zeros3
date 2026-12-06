@@ -1,0 +1,236 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"math/rand/v2"
+	"os"
+	"path/filepath"
+	"strconv"
+	"testing"
+	"time"
+)
+
+type lr137Page [32]byte
+type lr137Set map[lr137Page]int
+type lr137Shape struct {
+	kinds                   map[string]lr137Set
+	v4, archive             int64
+	archiveNS, checkpointNS int64
+}
+
+func lr137Capture(t *testing.T, s *Store, root string) lr137Shape {
+	t.Helper()
+	g := s.ns.gen
+	if g == nil || !g.meta.Published {
+		t.Fatal("need published V4 namespace")
+	}
+	out := lr137Shape{kinds: map[string]lr137Set{}}
+	inf, e := g.f.Stat()
+	if e != nil {
+		t.Fatal(e)
+	}
+	out.v4 = inf.Size()
+	for i, d := range []*nsDirectory{&g.meta.Obj, &g.meta.Hist} {
+		k := []string{"v4-object", "v4-history"}[i]
+		out.kinds[k] = lr137Set{}
+		for j, off := range d.Off {
+			b := make([]byte, d.Len[j])
+			if _, e = g.f.ReadAt(b, int64(off)); e != nil {
+				t.Fatal(e)
+			}
+			sum := sha256.Sum256(b)
+			if _, exists := out.kinds[k][sum]; exists {
+				t.Fatal("duplicate native page")
+			}
+			out.kinds[k][sum] = len(b)
+		}
+	}
+	now := time.Now()
+	if e = s.writeMetadataArchive(g); e != nil {
+		t.Fatal(e)
+	}
+	out.archiveNS = time.Since(now).Nanoseconds()
+	rep, e := s.verifyMetadataPages()
+	if e != nil || rep.Rows != uint64(g.meta.Obj.Rows) {
+		t.Fatal(rep, e)
+	}
+	arc, e := os.ReadFile(filepath.Join(root, "journal", metadataArchiveName))
+	if e != nil {
+		t.Fatal(e)
+	}
+	out.archive = int64(len(arc))
+	out.kinds["anchor-leaf"], out.kinds["anchor-inner"] = lr137Set{}, lr137Set{}
+	stop := len(arc) - metadataArchiveFooter
+	for at := len(metadataArchiveMagic); at < stop; {
+		n := int(binary.LittleEndian.Uint32(arc[at : at+4]))
+		at += 4
+		b := arc[at : at+n]
+		at += n
+		k := "anchor-leaf"
+		if b[4] > 0 {
+			k = "anchor-inner"
+		}
+		sum := sha256.Sum256(b)
+		if _, exists := out.kinds[k][sum]; exists {
+			t.Fatal("duplicate anchor page")
+		}
+		out.kinds[k][sum] = len(b) + 4
+	}
+	if len(out.kinds["anchor-leaf"])+len(out.kinds["anchor-inner"]) != rep.Pages {
+		t.Fatal("parser disagrees with trusted archive walk")
+	}
+	return out
+}
+
+func TestLR137PageStability(t *testing.T) {
+	root := os.Getenv("LR137_STORE")
+	if root == "" {
+		t.Skip("set ext4 store")
+	}
+	n, _ := strconv.Atoi(os.Getenv("LR137_BASE"))
+	if n < 128 {
+		t.Fatal("invalid base")
+	}
+	s, e := OpenStore(root)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if os.Getenv("LR137_BUILD") == "1" {
+		if e = s.CreateBucket("bench"); e != nil {
+			t.Fatal(e)
+		}
+		for i := range n {
+			lr136Put(t, s, i, 0)
+		}
+		if e = s.nsConsolidate(true); e != nil {
+			t.Fatal(e)
+		}
+		if e = s.Close(); e != nil {
+			t.Fatal(e)
+		}
+		return
+	}
+	if s.ns.gen == nil || s.ns.gen.meta.Obj.Rows != n {
+		t.Fatal("bad base checkpoint")
+	}
+	if os.Getenv("LR137_PREP") == "1" {
+		lr137Capture(t, s, root)
+		if e = s.Close(); e != nil {
+			t.Fatal(e)
+		}
+		return
+	}
+	profile := os.Getenv("LR137_PROFILE")
+	seed, _ := strconv.Atoi(os.Getenv("LR137_SEED"))
+	rng := rand.New(rand.NewPCG(uint64(seed)*191, 1637))
+	old := lr137Capture(t, s, root)
+	oracle := map[string][]byte{}
+	absent := map[string]bool{}
+	put := func(key string, id, rev int) {
+		t.Helper()
+		body := lr136Body(id, rev)
+		if _, e := s.PutObject("bench", key, body, "text/plain", nil); e != nil {
+			t.Fatal(e)
+		}
+		oracle[key] = body
+		delete(absent, key)
+	}
+	for stage := range 4 {
+		switch profile {
+		case "noop":
+		case "early-insert":
+			put(fmt.Sprintf("%s-%04d", lr136Key(stage*17+3), stage), n+stage, stage+1)
+		case "hot":
+			for i := range 32 {
+				k := rng.IntN(64)
+				put(lr136Key(k), k, stage*32+i+1)
+			}
+		case "scattered":
+			for i := range 32 {
+				k := rng.IntN(n)
+				put(lr136Key(k), k, stage*32+i+1)
+			}
+		case "boundary-churn":
+			for i := range 32 {
+				k := stage*64 + i*2
+				key := lr136Key(k)
+				if e = s.DeleteObject("bench", key); e != nil {
+					t.Fatal(e)
+				}
+				absent[key] = true
+				delete(oracle, key)
+				if i%3 == 0 {
+					put(fmt.Sprintf("%s-a", lr136Key(k+1)), n+stage*32+i, stage*32+i+1)
+				}
+			}
+		case "append":
+			for i := range 32 {
+				k := n + stage*32 + i
+				put(lr136Key(k), k, stage*32+i+1)
+			}
+		default:
+			t.Fatal("bad profile")
+		}
+		now := time.Now()
+		if e = s.nsConsolidate(true); e != nil {
+			t.Fatal(e)
+		}
+		dt := time.Since(now)
+		next := lr137Capture(t, s, root)
+		next.checkpointNS = dt.Nanoseconds()
+		for _, k := range []string{"v4-object", "v4-history", "anchor-leaf", "anchor-inner"} {
+			bytesAll, reused, reusedBytes := 0, 0, 0
+			for sha, bytes := range next.kinds[k] {
+				bytesAll += bytes
+				if old.kinds[k][sha] == bytes {
+					reused++
+					reusedBytes += bytes
+				}
+			}
+			fmt.Printf("LR137 n=%d profile=%s seed=%d stage=%d kind=%s pages=%d total=%d reused=%d reused_B=%d v4=%d archive=%d checkpoint_ns=%d archive_ns=%d\n", n, profile, seed, stage, k, len(next.kinds[k]), bytesAll, reused, reusedBytes, next.v4, next.archive, next.checkpointNS, next.archiveNS)
+		}
+		old = next
+		rr, e := OpenStoreShared(root)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if rr.ns.gen == nil || rr.journal.nextSeq != s.journal.nextSeq {
+			t.Fatal("publication not adopted")
+		}
+		read := func(key string, want []byte) {
+			t.Helper()
+			_, got, e := rr.GetObject("bench", key)
+			if absent[key] {
+				if e == nil {
+					t.Fatal("deleted present", key)
+				}
+				return
+			}
+			if e != nil || !bytes.Equal(got, want) {
+				t.Fatal("content mismatch", key, e)
+			}
+		}
+		for key, body := range oracle {
+			read(key, body)
+		}
+		for key := range absent {
+			read(key, nil)
+		}
+		for i := range 61 {
+			k := (i*277 + stage*193) % n
+			key := lr136Key(k)
+			if _, ok := oracle[key]; !ok {
+				read(key, lr136Body(k, 0))
+			}
+		}
+		if e = rr.Close(); e != nil {
+			t.Fatal(e)
+		}
+	}
+	if e = s.Close(); e != nil {
+		t.Fatal(e)
+	}
+}
