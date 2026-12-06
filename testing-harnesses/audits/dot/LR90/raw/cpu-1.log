@@ -1,0 +1,152 @@
+PAIR	1	1
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR90/16/short/parse-2         	  692194	       115.3 ns/op	     176 B/op	       2 allocs/op
+BenchmarkLR90/16/short/uniform-2       	 3812232	        21.83 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/16/short/zipf-2          	 3620149	        22.64 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/16/short/miss-2          	 5807149	        14.33 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/16/mixed/parse-2         	  673231	       146.5 ns/op	     176 B/op	       2 allocs/op
+BenchmarkLR90/16/mixed/uniform-2       	 3409724	        23.72 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/16/mixed/zipf-2          	 3714715	        23.58 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/16/mixed/miss-2          	 5244750	        15.16 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/512/short/parse-2        	   38967	      2193 ns/op	    2160 B/op	       2 allocs/op
+BenchmarkLR90/512/short/uniform-2      	 1401692	        57.13 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/512/short/zipf-2         	 2366670	        31.93 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/512/short/miss-2         	 1504966	        55.04 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/512/mixed/parse-2        	   27772	      3080 ns/op	    2160 B/op	       2 allocs/op
+BenchmarkLR90/512/mixed/uniform-2      	 1499736	        55.21 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/512/mixed/zipf-2         	 1869842	        41.87 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/512/mixed/miss-2         	 1615692	        51.46 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/8192/short/parse-2       	    1976	     36475 ns/op	   32880 B/op	       2 allocs/op
+BenchmarkLR90/8192/short/uniform-2     	  845181	        88.23 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/8192/short/zipf-2        	 1899156	        43.78 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/8192/short/miss-2        	  972624	        92.62 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/8192/mixed/parse-2       	    2566	     31401 ns/op	   32880 B/op	       2 allocs/op
+BenchmarkLR90/8192/mixed/uniform-2     	  875796	        85.70 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/8192/mixed/zipf-2        	 1713734	        47.23 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/8192/mixed/miss-2        	  892658	       100.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/65536/short/parse-2      	     292	    280176 ns/op	  262256 B/op	       2 allocs/op
+BenchmarkLR90/65536/short/uniform-2    	  638866	       135.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/65536/short/zipf-2       	 1265469	        66.60 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/65536/short/miss-2       	  547528	       160.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/65536/mixed/parse-2      	     182	    405539 ns/op	  262256 B/op	       2 allocs/op
+BenchmarkLR90/65536/mixed/uniform-2    	  561201	       148.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/65536/mixed/zipf-2       	 1016722	        75.63 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/65536/mixed/miss-2       	  575509	       148.4 ns/op	       0 B/op	       0 allocs/op
+PASS
+PAIR	1	2
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR90/16/short/parse-2         	  642451	       144.6 ns/op	     176 B/op	       2 allocs/op
+BenchmarkLR90/16/short/uniform-2       	 3643684	        24.15 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/16/short/zipf-2          	 3317743	        24.43 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/16/short/miss-2          	 6315664	        13.52 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/16/mixed/parse-2         	  674319	       137.3 ns/op	     176 B/op	       2 allocs/op
+BenchmarkLR90/16/mixed/uniform-2       	 3682338	        22.05 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/16/mixed/zipf-2          	 3497757	        22.08 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/16/mixed/miss-2          	 6478008	        13.10 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/512/short/parse-2        	   37960	      2069 ns/op	    2160 B/op	       2 allocs/op
+BenchmarkLR90/512/short/uniform-2      	 1693012	        48.98 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/512/short/zipf-2         	 3050487	        27.81 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/512/short/miss-2         	 1676907	        49.61 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/512/mixed/parse-2        	   39452	      2347 ns/op	    2160 B/op	       2 allocs/op
+BenchmarkLR90/512/mixed/uniform-2      	 1491481	        56.37 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/512/mixed/zipf-2         	 2299470	        38.05 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/512/mixed/miss-2         	 1549450	        56.24 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/8192/short/parse-2       	    2086	     35494 ns/op	   32880 B/op	       2 allocs/op
+BenchmarkLR90/8192/short/uniform-2     	  932049	        96.75 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/8192/short/zipf-2        	 1343062	        61.38 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/8192/short/miss-2        	  972567	        88.92 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/8192/mixed/parse-2       	    2248	     40299 ns/op	   32880 B/op	       2 allocs/op
+BenchmarkLR90/8192/mixed/uniform-2     	  785962	        96.26 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/8192/mixed/zipf-2        	 1433410	        58.65 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/8192/mixed/miss-2        	  887341	        93.64 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/65536/short/parse-2      	     240	    305958 ns/op	  262256 B/op	       2 allocs/op
+BenchmarkLR90/65536/short/uniform-2    	  609742	       190.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/65536/short/zipf-2       	 1144162	        74.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/65536/short/miss-2       	  514496	       140.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/65536/mixed/parse-2      	      55	   1514962 ns/op	  262256 B/op	       2 allocs/op
+BenchmarkLR90/65536/mixed/uniform-2    	  542202	       151.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/65536/mixed/zipf-2       	 1006222	        80.36 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/65536/mixed/miss-2       	  479936	       147.5 ns/op	       0 B/op	       0 allocs/op
+PASS
+PAIR	1	3
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR90/16/short/parse-2         	  609834	       142.4 ns/op	     176 B/op	       2 allocs/op
+BenchmarkLR90/16/short/uniform-2       	 3713430	        24.72 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/16/short/zipf-2          	 3722122	        22.33 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/16/short/miss-2          	 5829873	        13.94 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/16/mixed/parse-2         	  494556	       151.1 ns/op	     176 B/op	       2 allocs/op
+BenchmarkLR90/16/mixed/uniform-2       	 3971001	        21.88 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/16/mixed/zipf-2          	 3796858	        23.20 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/16/mixed/miss-2          	 6043893	        13.63 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/512/short/parse-2        	   31195	      2324 ns/op	    2160 B/op	       2 allocs/op
+BenchmarkLR90/512/short/uniform-2      	 1737993	        50.12 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/512/short/zipf-2         	 2868770	        29.95 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/512/short/miss-2         	 1698252	        49.24 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/512/mixed/parse-2        	   38312	      2556 ns/op	    2160 B/op	       2 allocs/op
+BenchmarkLR90/512/mixed/uniform-2      	 1420476	        59.04 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/512/mixed/zipf-2         	 1967173	        41.39 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/512/mixed/miss-2         	 1860742	        47.30 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/8192/short/parse-2       	    2582	     35780 ns/op	   32880 B/op	       2 allocs/op
+BenchmarkLR90/8192/short/uniform-2     	  724731	        99.34 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/8192/short/zipf-2        	 1829841	        50.63 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/8192/short/miss-2        	  860546	       103.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/8192/mixed/parse-2       	     208	    407922 ns/op	   32880 B/op	       2 allocs/op
+BenchmarkLR90/8192/mixed/uniform-2     	  620640	       154.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/8192/mixed/zipf-2        	 1167484	        82.35 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/8192/mixed/miss-2        	  714678	       110.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/65536/short/parse-2      	     223	    343410 ns/op	  262256 B/op	       2 allocs/op
+BenchmarkLR90/65536/short/uniform-2    	  617678	       136.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/65536/short/zipf-2       	 1220857	        68.63 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/65536/short/miss-2       	  532460	       132.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/65536/mixed/parse-2      	     204	    387029 ns/op	  262256 B/op	       2 allocs/op
+BenchmarkLR90/65536/mixed/uniform-2    	  511509	       149.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/65536/mixed/zipf-2       	 1086343	        69.41 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/65536/mixed/miss-2       	  660638	       138.6 ns/op	       0 B/op	       0 allocs/op
+PASS
+PAIR	1	4
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR90/16/short/parse-2         	  534576	       147.8 ns/op	     176 B/op	       2 allocs/op
+BenchmarkLR90/16/short/uniform-2       	 3552831	        22.87 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/16/short/zipf-2          	 2638422	        30.51 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/16/short/miss-2          	 5728705	        14.12 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/16/mixed/parse-2         	  590410	       128.6 ns/op	     176 B/op	       2 allocs/op
+BenchmarkLR90/16/mixed/uniform-2       	 3635998	        25.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/16/mixed/zipf-2          	 3750811	        23.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/16/mixed/miss-2          	 5652745	        13.29 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/512/short/parse-2        	   36051	      2350 ns/op	    2160 B/op	       2 allocs/op
+BenchmarkLR90/512/short/uniform-2      	 1371250	        59.49 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/512/short/zipf-2         	 2791056	        30.92 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/512/short/miss-2         	 1484413	        53.47 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/512/mixed/parse-2        	   22942	      3564 ns/op	    2160 B/op	       2 allocs/op
+BenchmarkLR90/512/mixed/uniform-2      	 1551666	        49.66 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/512/mixed/zipf-2         	 3425421	        25.93 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/512/mixed/miss-2         	 1766220	        46.26 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/8192/short/parse-2       	    1987	     41288 ns/op	   32880 B/op	       2 allocs/op
+BenchmarkLR90/8192/short/uniform-2     	  802392	        97.93 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/8192/short/zipf-2        	 1371918	        62.66 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/8192/short/miss-2        	  858750	       120.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/8192/mixed/parse-2       	    2358	     31688 ns/op	   32880 B/op	       2 allocs/op
+BenchmarkLR90/8192/mixed/uniform-2     	  793908	        92.49 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/8192/mixed/zipf-2        	 1459267	        53.37 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/8192/mixed/miss-2        	 1000000	        97.62 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/65536/short/parse-2      	     337	    232317 ns/op	  262256 B/op	       2 allocs/op
+BenchmarkLR90/65536/short/uniform-2    	  581509	       144.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/65536/short/zipf-2       	 1323902	        62.72 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/65536/short/miss-2       	  518575	       139.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/65536/mixed/parse-2      	     270	    293567 ns/op	  262256 B/op	       2 allocs/op
+BenchmarkLR90/65536/mixed/uniform-2    	  644534	       127.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/65536/mixed/zipf-2       	 1423381	        57.75 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/65536/mixed/miss-2       	  706252	       123.9 ns/op	       0 B/op	       0 allocs/op
+PASS

@@ -1,0 +1,72 @@
+PAIR	direct	1
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR90/16/mixed/uniform-2         	12147050	        10.48 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/16/mixed/zipf-2            	11888770	        10.89 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/16/mixed/miss-2            	13863339	        10.08 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/512/mixed/uniform-2        	 2839213	        42.39 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/512/mixed/zipf-2           	 8188903	        16.51 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/512/mixed/miss-2           	 2814319	        46.82 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/8192/mixed/uniform-2       	 1737630	        80.63 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/8192/mixed/zipf-2          	 3271557	        40.05 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/8192/mixed/miss-2          	 1477022	        90.59 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/65536/mixed/uniform-2      	  860712	       136.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/65536/mixed/zipf-2         	 1990894	        59.18 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/65536/mixed/miss-2         	  839955	       132.7 ns/op	       0 B/op	       0 allocs/op
+PASS
+PAIR	direct	2
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR90/16/mixed/uniform-2         	10989590	        11.48 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/16/mixed/zipf-2            	13127397	        11.54 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/16/mixed/miss-2            	16286526	         7.993 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/512/mixed/uniform-2        	 3144096	        38.40 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/512/mixed/zipf-2           	 9087537	        14.28 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/512/mixed/miss-2           	 2866147	        46.28 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/8192/mixed/uniform-2       	 1538458	        81.86 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/8192/mixed/zipf-2          	 3347414	        37.46 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/8192/mixed/miss-2          	 1443184	        90.86 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/65536/mixed/uniform-2      	  999006	       123.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/65536/mixed/zipf-2         	 2583973	        54.45 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/65536/mixed/miss-2         	  837058	       143.7 ns/op	       0 B/op	       0 allocs/op
+PASS
+PAIR	direct	3
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR90/16/mixed/uniform-2         	11709369	        10.24 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/16/mixed/zipf-2            	13173849	        10.58 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/16/mixed/miss-2            	17941596	         7.405 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/512/mixed/uniform-2        	 3119292	        41.71 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/512/mixed/zipf-2           	 9106123	        19.36 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/512/mixed/miss-2           	 2641768	        47.33 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/8192/mixed/uniform-2       	 1747550	        75.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/8192/mixed/zipf-2          	 3817182	        33.67 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/8192/mixed/miss-2          	 1576236	        83.53 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/65536/mixed/uniform-2      	  960882	       139.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/65536/mixed/zipf-2         	 2402467	        53.15 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/65536/mixed/miss-2         	  869341	       235.2 ns/op	       0 B/op	       0 allocs/op
+PASS
+PAIR	direct	4
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR90/16/mixed/uniform-2         	12762159	         9.235 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/16/mixed/zipf-2            	14303644	         9.609 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/16/mixed/miss-2            	16475156	         7.606 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/512/mixed/uniform-2        	 3431908	        36.10 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/512/mixed/zipf-2           	 9210226	        14.89 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/512/mixed/miss-2           	 2388610	        52.22 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/8192/mixed/uniform-2       	 1592185	        86.43 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/8192/mixed/zipf-2          	 2586210	        50.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/8192/mixed/miss-2          	 1307462	        99.11 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/65536/mixed/uniform-2      	  872102	       151.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/65536/mixed/zipf-2         	 2373356	        50.84 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR90/65536/mixed/miss-2         	  932760	       157.6 ns/op	       0 B/op	       0 allocs/op
+PASS

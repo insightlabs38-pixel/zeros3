@@ -1,0 +1,18 @@
+=== RUN   TestLR90ActualRemote
+LR90NATIVE	3	155	37704	47	108	4557616
+--- PASS: TestLR90ActualRemote (0.37s)
+=== RUN   TestMA149ConcurrentAuthenticatedInstall
+--- PASS: TestMA149ConcurrentAuthenticatedInstall (0.00s)
+=== RUN   TestDF23NativeRemoteSpans
+    zeros3_df23_codec_test.go:373: LZRC 4 KiB range: 23040 remote bytes per read
+--- PASS: TestDF23NativeRemoteSpans (3.19s)
+=== RUN   TestDF23RemoteSpanRaw
+    zeros3_df23_test.go:120: 4 KiB range: 28672 remote bytes per read with the read index, 88064 without
+--- PASS: TestDF23RemoteSpanRaw (0.23s)
+=== RUN   TestDF23RemoteSpanBlocked
+    zeros3_df23_test.go:212: blocked 4 KiB range: 25600 remote bytes per read
+--- PASS: TestDF23RemoteSpanBlocked (0.45s)
+=== RUN   TestDF23ReadIndexParse
+--- PASS: TestDF23ReadIndexParse (0.00s)
+PASS
+ok  	zeros3	4.250s

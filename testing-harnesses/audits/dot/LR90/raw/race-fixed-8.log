@@ -1,0 +1,26 @@
+=== RUN   TestLR90ActualRemote
+LR90NATIVE	3	155	37704	47	108	4557616
+--- PASS: TestLR90ActualRemote (4.14s)
+=== RUN   TestMA149ConcurrentAuthenticatedInstall
+--- PASS: TestMA149ConcurrentAuthenticatedInstall (0.08s)
+=== RUN   TestLR90ProjectionParity
+--- PASS: TestLR90ProjectionParity (0.20s)
+=== RUN   TestDF23RemoteSpanBlocked
+    zeros3_df23_test.go:212: blocked 4 KiB range: 25600 remote bytes per read
+--- PASS: TestDF23RemoteSpanBlocked (5.78s)
+=== RUN   TestDF23ReadIndexParse
+--- PASS: TestDF23ReadIndexParse (0.00s)
+=== RUN   TestLR90ActualRemote
+LR90NATIVE	3	155	37704	47	108	4557616
+--- PASS: TestLR90ActualRemote (4.60s)
+=== RUN   TestMA149ConcurrentAuthenticatedInstall
+--- PASS: TestMA149ConcurrentAuthenticatedInstall (0.08s)
+=== RUN   TestLR90ProjectionParity
+--- PASS: TestLR90ProjectionParity (0.19s)
+=== RUN   TestDF23RemoteSpanBlocked
+    zeros3_df23_test.go:212: blocked 4 KiB range: 25600 remote bytes per read
+--- PASS: TestDF23RemoteSpanBlocked (6.95s)
+=== RUN   TestDF23ReadIndexParse
+--- PASS: TestDF23ReadIndexParse (0.00s)
+PASS
+ok  	zeros3	23.070s

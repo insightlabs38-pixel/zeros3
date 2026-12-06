@@ -1,4 +1,5 @@
 # ZeroS3 Dot research state
 
-- LR90 ACTIVE 2026-12-06T12:47:35Z. Exact authenticated directory projections at spacings 1/8/32 off MA149 source a9fccd8339de8f450b4db9b3030016fb419d2888a604ceb97e1c0d64adb9dc15. Parity, isolated heap and first CPU matrix archived. Same-loop ablation and corrected native timed-block coverage in progress; no winner selected.
-- MA149 complete. Publication audit/dot only. No repository engine edit.
+- LR90 COMPLETE 2026-12-06T12:51:00Z. Compact immutable projection of already verified sidecar bytes; qualified stride 8 with exact native loopback and separately timed identical-loop ablation. Evidence and code in LR90. Research candidate only; MA149 remains preferred source.
+- Next MA150: separate construction of offload sidecars, looking at reusable staging, avoiding final payload concatenation, and counted I/O with all pack proofs preserved.
+- Only audit/dot published; repository engine unchanged.

@@ -1,0 +1,26 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -42950,11 +42950,19 @@
+ }
+ 
+ func (ri *remoteReadIndex) find(off uint64) (remoteReadEntry, bool) {
+-	i, ok := slices.BinarySearchFunc(ri.entries, off, func(e remoteReadEntry, off uint64) int { return cmp.Compare(e.off, off) })
+-	if !ok {
+-		return remoteReadEntry{}, false
++	lo, hi := 0, len(ri.entries)
++	for lo < hi {
++		mid := lo + (hi-lo)/2
++		key := ri.entries[mid].off
++		if key < off {
++			lo = mid + 1
++		} else if key > off {
++			hi = mid
++		} else {
++			return ri.entries[mid], true
++		}
+ 	}
+-	return ri.entries[i], true
++	return remoteReadEntry{}, false
+ }
+ 
+ // isBlockedCodec reports a restartable record layout (block header and table first).
