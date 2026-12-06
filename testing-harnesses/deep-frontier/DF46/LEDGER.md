@@ -62,3 +62,13 @@
   holdout-driven revisions would not be confirmation. Disposition: retain M1+M2 (exactness, determinism and
   repeat-CPU gains) as a qualified tradeoff -> DF46_PARTIAL. Next: D46-I5/I8 (IDEAS).
 - Final engine for qualification = frozen h46b candidate da564a43.
+- D46-D9 (qualification, fast lane): TestDF46ColdLayoutDeterministic failed under 4-job load (reproduced 3/12).
+  Cause: a maintenance repack's batch cuts count manifest bytes, and manifest sizes differ by a few bytes with
+  timestamp formatting. A pack boundary moves by one record, the lead changes, and the pack order changes. Ingest
+  membership was identical in every run. Residual: M1 makes layout independent of pack IDs, not of manifest
+  sizes in the cut. The test now asserts the narrower invariant (identical sealed segments -> identical cold
+  packs): 20/20 under load. DF45 also passes this form, so M1's sensitivity evidence is the harness A/A
+  (`raw/phaseA`) and R2 on h46/h46b, not this unit test. Next: D46-I8.
+- Fast attempt 2: TestOrdinaryOpenUsesNamespaceCheckpoint failed once ("6 overlay rows, want 70";
+  `raw/fast/fast-attempt2-nsflake.log`). No reproduction in 100 candidate + 100 DF45 runs under 4-way load, and
+  DF46 changes no namespace code. Fast attempt 3 PASS (same identity).
