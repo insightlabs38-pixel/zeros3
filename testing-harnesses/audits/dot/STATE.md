@@ -1,2 +1,2 @@
 # Audit checkpoint
-MA190 complete: exact duplicate-heavy locator allocation selected. LR127 now measures time-bounded durable stage tails, separating raw in-place sealing, recoding, and an ideal compressed-stage bound.
+LR127 active: time-bounded durable staging for short pack cohorts, testing raw in-place seals, raw-to-compressed replacement and the ideal compressed-stage limit. Calendar expiry lanes bound liveness mixing. MA190 is the latest selected patch.
