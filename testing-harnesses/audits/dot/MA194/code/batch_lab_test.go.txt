@@ -1,0 +1,94 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"os"
+	"runtime"
+	"strconv"
+	"testing"
+	"time"
+)
+
+func ma194Rec(i int) segRecord {
+	a := make([]byte, 64<<10)
+	binary.LittleEndian.PutUint64(a, uint64(i))
+	for j := 8; j < len(a); j++ {
+		a[j] = byte(j*17 + i*5)
+	}
+	return segRecord{sum: sha256.Sum256(a), data: a}
+}
+
+func TestMA194Batch(t *testing.T) {
+	mode, _ := strconv.Atoi(os.Getenv("MA194_MODE"))
+	ma194Mode = mode
+	shape := os.Getenv("MA194_SHAPE")
+	if shape == "" {
+		t.Skip("set shape")
+	}
+	old := segTargetBytes
+	defer func() { segTargetBytes = old }()
+	segTargetBytes = 512 << 10
+	if shape == "novel" {
+		segTargetBytes = 4 << 20
+	}
+	for rep := 0; rep < 9; rep++ {
+		t.Run(fmt.Sprint(rep), func(t *testing.T) {
+			s, e := OpenStore(t.TempDir())
+			if e != nil {
+				t.Fatal(e)
+			}
+			defer s.Close()
+			seed := []segRecord{}
+			for j := 0; j < 5; j++ {
+				seed = append(seed, ma194Rec(j))
+			}
+			if e = s.segs.runBatch([]*segReq{{recs: seed}}); e != nil {
+				t.Fatal(e)
+			}
+			nData, r := 0, []segRecord{}
+			for j := 0; j < 24; j++ {
+				new := shape == "novel" || shape == "mixed" && j%3 == 0 || shape == "one-new" && j == 0
+				if new {
+					r = append(r, ma194Rec(100+j))
+					nData++
+				} else {
+					r = append(r, seed[j%len(seed)])
+				}
+			}
+			beforeRec, beforeRoll := s.segs.nRecords.Load(), s.segs.nRolls.Load()
+			beforeBytes := s.segs.nBytes.Load()
+			runtime.GC()
+			var a, b runtime.MemStats
+			runtime.ReadMemStats(&a)
+			start := time.Now()
+			e = s.segs.runBatch([]*segReq{{recs: r}})
+			dt := time.Since(start)
+			runtime.ReadMemStats(&b)
+			if e != nil {
+				t.Fatal(e)
+			}
+			records, body := s.segs.nRecords.Load()-beforeRec, s.segs.nBytes.Load()-beforeBytes
+			roll := s.segs.nRolls.Load() - beforeRoll
+			if records != int64(nData) || body != int64(nData*(64<<10+packRecordHeaderSize)) {
+				t.Fatalf("record ledger %d/%d or bytes %d", records, nData, body)
+			}
+			s.sealSegments()
+			finalSHA := sha256.New()
+			for _, rec := range append(seed, r...) {
+				data, e := s.casRead(rec.sum)
+				if e != nil || !bytes.Equal(data, rec.data) {
+					t.Fatal("native read differs", e)
+				}
+				finalSHA.Write(data)
+			}
+			p, e := s.Verify(true)
+			if e != nil || !p.OK() {
+				t.Fatal("pack verify", e, p.Issues)
+			}
+			fmt.Printf("MA194 mode=%d shape=%s rep=%d p=%d ns=%d alloc=%d rolls=%d records=%d bytes=%d packs=%d body=%x\n", mode, shape, rep, runtime.GOMAXPROCS(0), dt.Nanoseconds(), b.TotalAlloc-a.TotalAlloc, roll, records, body, len(s.packSnap().packs), finalSHA.Sum(nil))
+		})
+	}
+}

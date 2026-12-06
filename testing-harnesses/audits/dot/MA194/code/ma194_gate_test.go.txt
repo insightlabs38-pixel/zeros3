@@ -1,0 +1,67 @@
+package main
+
+import (
+	"bytes"
+	"testing"
+)
+
+func TestMA194OnlyAcceptedRotates(t *testing.T) {
+	for _, novel := range []int{0, 1, 12} {
+		t.Run(map[int]string{0: "all-known", 1: "one-fresh", 12: "actual-hard-limit"}[novel], func(t *testing.T) {
+			prior := segTargetBytes
+			segTargetBytes = 512 << 10
+			defer func() { segTargetBytes = prior }()
+			s, e := OpenStore(t.TempDir())
+			if e != nil {
+				t.Fatal(e)
+			}
+			defer s.Close()
+			var seed []segRecord
+			for j := 0; j < 5; j++ {
+				seed = append(seed, ma194Rec(j))
+			}
+			if e := s.segs.runBatch([]*segReq{{recs: seed}}); e != nil {
+				t.Fatal(e)
+			}
+			original := s.segs.active
+			initial := s.segs.nRecords.Load()
+			var batch []segRecord
+			for j := 0; j < 24; j++ {
+				if j < novel {
+					batch = append(batch, ma194Rec(40+j))
+				} else {
+					batch = append(batch, seed[j%len(seed)])
+				}
+			}
+			if e := s.segs.runBatch([]*segReq{{recs: batch}}); e != nil {
+				t.Fatal(e)
+			}
+			got := s.segs.nRolls.Load()
+			if novel < 2 && (got != 0 || s.segs.active != original) {
+				t.Fatal("known bytes rotated the active segment", got)
+			}
+			if novel == 12 && got != 2 {
+				t.Fatal("new bytes did not enforce the hard then soft thresholds", got)
+			}
+			if s.segs.nRecords.Load()-initial != int64(novel) {
+				t.Fatal("unexpected appended record count")
+			}
+			s.sealSegments()
+			for _, r := range append(seed, batch...) {
+				b, e := s.casRead(r.sum)
+				if e != nil || !bytes.Equal(b, r.data) {
+					t.Fatal("wrong acknowledged bytes", e)
+				}
+			}
+			for _, p := range s.packSnap().packs {
+				if p.size > segHardMax() {
+					t.Fatal("unexpected oversized sealed pack")
+				}
+			}
+			proof, e := s.Verify(true)
+			if e != nil || !proof.OK() {
+				t.Fatal("deep proof", e, proof.Issues)
+			}
+		})
+	}
+}

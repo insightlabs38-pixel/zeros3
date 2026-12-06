@@ -1,0 +1,96 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -14689,23 +14689,6 @@
+ 	if err != nil {
+ 		return err
+ 	}
+-	est := int64(0)
+-	for _, r := range batch {
+-		for _, rec := range r.recs {
+-			est += packRecordHeaderSize + int64(len(rec.data))
+-		}
+-	}
+-	if seg.size+est > segHardMax() && len(seg.entries) > 0 {
+-		if err := m.roll(seg); err != nil {
+-			return err
+-		}
+-		if seg, err = m.ensureActive(); err != nil {
+-			return err
+-		}
+-	}
+-	buf := m.getBuf(int(est))
+-	defer func() { m.putBuf(buf) }()
+-	var placed []packEntry
+ 	var pend map[[32]byte]struct{}
+ 	if len(batch) > 1 || len(batch[0].recs) > 1 {
+ 		pend = make(map[[32]byte]struct{}, 8)
+@@ -14726,10 +14709,16 @@
+ 		held = heldBuf[:len(sums)]
+ 	}
+ 	m.s.packSnap().bestMany(sums, held)
+-	off := uint64(seg.size)
++	// Size and rotate for records that will actually be appended. A batch
++	// dominated by known content must not reserve the request's full bytes
++	// or seal an otherwise writable segment.
++	var acceptedInline [64]*segRecord
++	accepted := acceptedInline[:0]
++	appendBytes := int64(0)
+ 	i := -1
+ 	for _, r := range batch {
+-		for _, rec := range r.recs {
++		for j := range r.recs {
++			rec := &r.recs[j]
+ 			i++
+ 			if pend != nil {
+ 				if _, dup := pend[rec.sum]; dup {
+@@ -14746,22 +14735,41 @@
+ 			if len(rec.data) > maxPackedChunkBytes {
+ 				return fmt.Errorf("segments: record of %d bytes exceeds the pack record limit", len(rec.data))
+ 			}
+-			e := packEntry{sha: rec.sum, off: off + packRecordHeaderSize, stored: uint32(len(rec.data)), logical: uint32(len(rec.data)), codec: packCodecRaw}
+-			var hdr [packRecordHeaderSize]byte
+-			putPackRecordHeader(hdr[:], e)
+-			buf = append(append(buf, hdr[:]...), rec.data...)
+-			off = e.off + uint64(e.stored)
+-			placed = append(placed, e)
++			accepted = append(accepted, rec)
++			appendBytes += packRecordHeaderSize + int64(len(rec.data))
+ 			if pend != nil {
+ 				pend[rec.sum] = struct{}{}
+ 			}
+ 		}
+ 	}
+-	m.nBatches.Add(1)
+-	m.nMembers.Add(int64(len(batch)))
+-	if len(buf) == 0 {
++	if len(accepted) == 0 {
++		m.nBatches.Add(1)
++		m.nMembers.Add(int64(len(batch)))
+ 		return nil
+ 	}
++	if seg.size+appendBytes > segHardMax() && len(seg.entries) > 0 {
++		if err := m.roll(seg); err != nil {
++			return err
++		}
++		if seg, err = m.ensureActive(); err != nil {
++			return err
++		}
++	}
++	buf := m.getBuf(int(appendBytes))
++	defer func() { m.putBuf(buf) }()
++	placed := make([]packEntry, 0, len(accepted))
++	off := uint64(seg.size)
++	for _, rec := range accepted {
++		e := packEntry{sha: rec.sum, off: off + packRecordHeaderSize, stored: uint32(len(rec.data)), logical: uint32(len(rec.data)), codec: packCodecRaw}
++		var hdr [packRecordHeaderSize]byte
++		putPackRecordHeader(hdr[:], e)
++		buf = append(append(buf, hdr[:]...), rec.data...)
++		off = e.off + uint64(e.stored)
++		placed = append(placed, e)
++	}
++
++	m.nBatches.Add(1)
++	m.nMembers.Add(int64(len(batch)))
+ 	fireTestHook(hookSegBeforeWrite)
+ 	if _, err := segWriteAt(seg.f, buf, seg.size); err != nil {
+ 		return m.failActive(seg, fmt.Errorf("segments: write: %w", err))
