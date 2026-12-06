@@ -13088,6 +13088,13 @@ func nativeDictSample(batch []compactCandidate, read func([32]byte) ([]byte, err
 // its two stored streams, is its net. The best positive net wins; ties keep the
 // earlier candidate (DF23's, then smaller). The result depends only on batch.
 func selectNativeDict(batch []compactCandidate, read func([32]byte) ([]byte, error), maxDict int) *packDict {
+	return selectNativeDictKeep(batch, read, maxDict, nil, 0)
+}
+
+// selectNativeDictKeep is selectNativeDict with keep, a source pack's dictionary
+// (DF46), as one more candidate: trial coded like the others, credited bonus
+// bytes (its records need no coding), and preferred on a tie.
+func selectNativeDictKeep(batch []compactCandidate, read func([32]byte) ([]byte, error), maxDict int, keep *packDict, bonus int64) *packDict {
 	bs := int64(1) << nativeBlockLog
 	var blocks, total int64
 	for _, c := range batch {
@@ -13136,6 +13143,9 @@ func selectNativeDict(batch []compactCandidate, read func([32]byte) ([]byte, err
 	// Candidates are built while the baseline and DF23's candidate are trial
 	// coded. Each worker owns one element of costs, allocated before any starts.
 	cands := []*packDict{nil, newNativeDict(legacyNativeDict(batch, read), batch)}
+	if keep != nil {
+		cands = []*packDict{nil, keep, cands[1]}
+	}
 	first := make([]int64, len(cands))
 	var wg sync.WaitGroup
 	for i, d := range cands {
@@ -13179,6 +13189,9 @@ func selectNativeDict(batch []compactCandidate, read func([32]byte) ([]byte, err
 			continue
 		}
 		net := (costs[0]-costs[i])*blocks/n - 2*int64(len(d.stream))
+		if d == keep {
+			net += bonus
+		}
 		if net > bestNet {
 			best, bestNet = d, net
 		}
@@ -33392,7 +33405,7 @@ func (s *Store) stagePackWithin(t tier, batch []compactCandidate, read func([32]
 		defer func() { comp.native, comp.blockLog = saved, savedLog }()
 		comp.blk, comp.preset = nil, false
 		if comp.native {
-			if d, ok := comp.carry.keepDict(batch); ok {
+			if d, ok := comp.carry.keepDict(batch, read); ok {
 				comp.blk = d
 				if d != nil {
 					b.addEncoded(d.sha, len(d.data), d.stream, packCodecNativeDict)
@@ -34574,7 +34587,11 @@ var coldCarryEnabled = true
 type coldCarry struct {
 	recs  map[[32]byte]coldCarryRec
 	dicts map[[32]byte]*coldCarryDict // by dictionary digest; the zero key: packs without one
-	files []*os.File
+	// srcLogical is the logical bytes of every record (dictionaries aside) of
+	// the source packs of each family: what its dictionary was chosen for.
+	srcLogical  map[[32]byte]int64
+	liveLogical map[[32]byte]int64 // of the family's listed (live) records
+	files       []*os.File
 	// counters (atomic: staging workers)
 	transported, kept atomic.Int64
 }
@@ -34596,7 +34613,7 @@ type coldCarryDict struct {
 // newColdCarry lists the live LZRC records of the cold packs among doomed
 // that stay cold (dest, nil: their own tier).
 func newColdCarry(doomed []packUsage, entries map[int32][]packEntry, paths map[int32]string, live *liveSet, dest func([32]byte) tier) *coldCarry {
-	cc := &coldCarry{recs: map[[32]byte]coldCarryRec{}, dicts: map[[32]byte]*coldCarryDict{}}
+	cc := &coldCarry{recs: map[[32]byte]coldCarryRec{}, dicts: map[[32]byte]*coldCarryDict{}, srcLogical: map[[32]byte]int64{}, liveLogical: map[[32]byte]int64{}}
 	for _, u := range doomed {
 		if u.tier != tierCold {
 			continue
@@ -34628,6 +34645,14 @@ func newColdCarry(doomed []packUsage, entries map[int32][]packEntry, paths map[i
 				}
 			}
 			cc.recs[e.sha] = coldCarryRec{f: f, e: e, dict: key}
+			cc.liveLogical[key] += int64(e.logical)
+		}
+		if f != nil {
+			for _, e := range es {
+				if !isPackDict(e.codec) {
+					cc.srcLogical[key] += int64(e.logical)
+				}
+			}
 		}
 	}
 	return cc
@@ -34709,22 +34734,25 @@ func (d *coldCarryDict) load() (*packDict, bool) {
 	return d.d, d.d != nil
 }
 
-// keepDict decides whether the cold pack about to hold batch keeps a source
-// pack's dictionary (d, which is nil for packs that had none) instead of a
-// fresh DF33 selection: when that pack's records are at least half the batch's
-// logical bytes and its dictionary is within DF33's bound on candidates (32
-// KiB, or 1/16 of the batch). The batch was sized and ordered before, so this decides only
-// the dictionary and which records are copied.
-func (cc *coldCarry) keepDict(batch []compactCandidate) (*packDict, bool) {
+// keepDict decides the dictionary of the cold pack about to hold batch when one
+// source family dominates it: at least half the batch's logical bytes, with a
+// dictionary within DF33's candidate bound (32 KiB, or 1/16 of the batch). It
+// returns that family's source dictionary (nil for packs that had none), or,
+// when the family lost too much of its data, the DF33 selection that had the
+// source dictionary as a candidate. ok false: the caller selects as before.
+// The batch was sized and ordered before, so this decides only the dictionary
+// and which records are copied.
+func (cc *coldCarry) keepDict(batch []compactCandidate, read func([32]byte) ([]byte, error)) (*packDict, bool) {
 	if cc == nil || len(cc.recs) == 0 {
 		return nil, false
 	}
-	cover := map[[32]byte]int64{}
+	cover, stored := map[[32]byte]int64{}, map[[32]byte]int64{}
 	var total int64
 	for _, c := range batch {
 		total += c.size
 		if r, ok := cc.recs[c.sum]; ok {
 			cover[r.dict] += int64(r.e.logical)
+			stored[r.dict] += int64(r.e.stored)
 		}
 	}
 	var best [32]byte
@@ -34743,6 +34771,17 @@ func (cc *coldCarry) keepDict(batch []compactCandidate) (*packDict, bool) {
 	}
 	if d != nil && (int64(len(d.data)) > max(int64(packDictMaxBytes), total/16) || slices.ContainsFunc(batch, func(c compactCandidate) bool { return c.sum == d.sha || c.sum == d.copySHA })) {
 		return nil, false
+	}
+	// A family that kept more than 3/5 of its source packs' data keeps their
+	// dictionary outright. Otherwise the dictionary may be too large for what is
+	// left: the DF33 trials run with it as one more candidate, credited 1/200 of
+	// the family's stored bytes (DF46 h46: a binary history down to half its
+	// source pack kept a dictionary that cost 1.6%; at 2/3 it cost 0.2%).
+	if d != nil && 5*cc.liveLogical[best] <= 3*cc.srcLogical[best] {
+		sel := selectNativeDictKeep(batch, read, nativeDictMaxBytes, d, stored[best]/200)
+		if sel != d {
+			return sel, true // a fresh selection (nil: none); nothing transports
+		}
 	}
 	cc.kept.Add(1)
 	return d, true

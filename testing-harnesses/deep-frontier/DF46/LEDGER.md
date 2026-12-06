@@ -42,3 +42,10 @@
 - 21:47Z regression subset (Rebalance|Repack|Cold|Tier|DF23|DF33|Carry|Locality|Maint|DF35|DF44|DF37|DF46|
   Offload|Recall|Remote) PASS; DF37ClassifyOneWalk had compared packClass whole, so the lead moved out of it.
 - 21:59Z h46 fetched (sha512-checked, `raw/h46/manifest-h46.tsv`); binaries cand.test e02418bd, base.test e7cd9eac; 3 reps running.
+- D46-D7 (post-h46, labeled): h46 R4 FAIL (H46-ebin +1.64% after round 2). Diagnosis: the kept dictionary's two
+  copies were sized for three versions (240 KB vs a fresh 124 KB); records were 2% smaller. Revised keep rule:
+  outright only above 3/5 retention of the family's source packs, else guarded DF33 trials with the kept
+  dictionary credited 1/200 of stored bytes. Tried 9/10 first: tz/synth then ran noisy trials and re-coded
+  (rejected). Retention is family-wide (a family split over two batches looked depleted). Dev (`raw/dev3`):
+  ebin round 2 re-selects (bytes 0.997x base); zbin trials keep the dictionary (rounds 0.46x CPU).
+- h46b frozen (FROZEN.md) before its fetch; candidate da564a43ddaee043.

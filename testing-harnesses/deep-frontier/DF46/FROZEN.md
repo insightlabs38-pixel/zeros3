@@ -24,3 +24,16 @@
   - R10 unchanged rebalance after round 2: cand <= 1.25 x base + 0.05 s per family.
 - Thresholds from the dev panel (`raw/dev/dev-rules.txt`, 3 reps; R2 not measured there: traces were added after).
   Changes after this commit are labeled post-holdout and do not alter these rules.
+
+## h46 outcome and the revised candidate (labeled post-holdout; h46 is now development data)
+- h46 (`raw/h46/rules.txt`): R1-R3, R5-R10 PASS (R3 0.164); **R4 FAIL** (aggregate 1.0027; H46-ebin 1.0164: a
+  binary history down to half its source pack kept a dictionary sized for three versions). Receipts retained.
+- Revision (D46-D7): a family keeps its dictionary outright only when its live logical bytes exceed 3/5 of its
+  source packs' logical bytes; otherwise the DF33 trials run with the source dictionary as a candidate credited
+  1/200 of the family's stored bytes. Dev re-run (`raw/dev3`): H46-ebin bytes 0.997x of base after round 2.
+
+## h46b (frozen before its fetch; rules R1-R10 above unchanged, same harness and runner, 3 reps)
+- Candidate `zeros3.go` da564a43ddaee043. Families: H46b-cjs core-js-compat 3.34.0/3.35.1/3.36.1/3.37.1/3.38.1/3.39.0 (all
+  files: JSON/JS data history), H46b-biome @biomejs/cli-linux-x64 1.9.2/1.9.3/1.9.4 package/biome (binary
+  history, one key), H46b-roboto @fontsource/roboto 5.1.0 (negative control), H46b-rnd random 6 MiB (seed 4647),
+  synth:20000:768:4647. Fetch: `code/fetch_df46.py OUT h46b`.

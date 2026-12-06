@@ -51,9 +51,18 @@ func df46ColdRecords(t *testing.T, s *Store) (map[[32]byte][]byte, map[[32]byte]
 	return recs, dicts
 }
 
-// df46Shrink deletes every fourth object, drops history, collects and repacks
+// df46Gone picks the deleted keys: about 1 in 20 (light: the family keeps its
+// dictionary outright) or 1 in 2 (heavy: the guarded DF33 trials decide).
+func df46Gone(k string, heavy bool) bool {
+	if heavy {
+		return k[len(k)-1]%2 == 0
+	}
+	return k[len(k)-1] == '0' && k[len(k)-2]%2 == 0
+}
+
+// df46Shrink deletes objects (df46Gone), drops history, collects and repacks
 // the cold tier; it returns the repack's result.
-func df46Shrink(t *testing.T, dir string, objs map[string][]byte) RepackResult {
+func df46Shrink(t *testing.T, dir string, objs map[string][]byte, heavy bool) RepackResult {
 	t.Helper()
 	s, err := OpenStore(dir)
 	if err != nil {
@@ -66,7 +75,7 @@ func df46Shrink(t *testing.T, dir string, objs map[string][]byte) RepackResult {
 			}
 		}
 	}) {
-		if k[len(k)-1]%4 == 0 {
+		if df46Gone(k, heavy) {
 			if err := s.DeleteObject("b", k); err != nil {
 				t.Fatal(err)
 			}
@@ -87,8 +96,9 @@ func df46Shrink(t *testing.T, dir string, objs map[string][]byte) RepackResult {
 // same content is re-encoded (the M1-only arm) and reads identically.
 func TestDF46ColdCarryTransports(t *testing.T) {
 	g1CDCSpecific(t, "layout") // asserts physical cold records and dictionaries
-	for _, on := range []bool{true, false} {
-		t.Run(fmt.Sprint("carry=", on), func(t *testing.T) {
+	for _, c := range []struct{ on, heavy bool }{{true, false}, {false, false}, {true, true}} {
+		on, heavy := c.on, c.heavy
+		t.Run(fmt.Sprint("carry=", on, ",heavy=", heavy), func(t *testing.T) {
 			saved := coldCarryEnabled
 			coldCarryEnabled = on
 			defer func() { coldCarryEnabled = saved }()
@@ -103,7 +113,7 @@ func TestDF46ColdCarryTransports(t *testing.T) {
 			if len(before) == 0 || len(dicts) == 0 {
 				t.Fatalf("no cold LZRC records (%d) or dictionary (%d)", len(before), len(dicts))
 			}
-			res := df46Shrink(t, dir, objs)
+			res := df46Shrink(t, dir, objs, heavy)
 			df33ResetDicts()
 			s, err = OpenStore(dir)
 			if err != nil {
@@ -117,7 +127,13 @@ func TestDF46ColdCarryTransports(t *testing.T) {
 					same++
 				}
 			}
-			if on {
+			if on && heavy {
+				// half the records gone: the guarded trials chose a fresh
+				// dictionary here, so nothing was copied (deterministic fixture).
+				if res.DictsKept != 0 || res.RecordsTransported != 0 {
+					t.Fatalf("heavy deletion kept %d dictionaries, transported %d", res.DictsKept, res.RecordsTransported)
+				}
+			} else if on {
 				// Data records keep their dictionary; the manifests leave the mixed
 				// source pack for a pack of their own, too small for its dictionary.
 				if res.RecordsTransported == 0 || res.DictsKept == 0 || res.RecordsTransported != same || 2*same < len(after) {
@@ -222,7 +238,7 @@ func TestDF46ColdCarryRefusesDamage(t *testing.T) {
 		batch = append(batch, compactCandidate{sum: sum, size: int64(cc.recs[sum].e.logical)})
 	}
 	slices.SortFunc(batch, func(a, b compactCandidate) int { return bytes.Compare(a.sum[:], b.sum[:]) })
-	d, ok := cc.keepDict(batch)
+	d, ok := cc.keepDict(batch, func([32]byte) ([]byte, error) { return nil, os.ErrNotExist })
 	if !ok || d == nil {
 		t.Fatalf("intact dictionary not kept: %v %v", d, ok)
 	}
@@ -263,7 +279,7 @@ func TestDF46ColdCarryRefusesDamage(t *testing.T) {
 		}
 	})
 	defer cc2.close()
-	if d, ok := cc2.keepDict(batch); ok {
+	if d, ok := cc2.keepDict(batch, func([32]byte) ([]byte, error) { return nil, os.ErrNotExist }); ok {
 		t.Fatalf("a damaged dictionary was kept: %v", d)
 	}
 }
@@ -417,7 +433,7 @@ func TestDF46ColdCarryKill(t *testing.T) {
 				t.Fatal(err)
 			}
 			for k := range objs {
-				if k[len(k)-1]%4 == 0 {
+				if df46Gone(k, false) {
 					if err := s.DeleteObject("b", k); err != nil {
 						t.Fatal(err)
 					}
@@ -517,5 +533,27 @@ func TestDF46ConsolidationNotSplit(t *testing.T) {
 	b5CheckAll(t, s, objs)
 	if vr, err := s.Verify(true); err != nil || !vr.OK() {
 		t.Fatalf("verify -deep: %v %+v", err, vr.Issues)
+	}
+}
+
+// TestDF46SelectKeep: without a kept dictionary the selection is DF33's; a kept
+// dictionary is trial coded and wins with a large enough credit, and is never
+// chosen when it loses by more than its credit.
+func TestDF46SelectKeep(t *testing.T) {
+	b, read := df33Batch(df33Values(df33BigObjects(600)))
+	base := selectNativeDict(b, read, nativeDictMaxBytes)
+	if d := selectNativeDictKeep(b, read, nativeDictMaxBytes, nil, 0); d == nil || base == nil || d.sha != base.sha {
+		t.Fatalf("no kept dictionary changed the choice: %v %v", d, base)
+	}
+	other, oread := df33Batch(df33Values(df33SmallObjects(300)))
+	keep := selectNativeDict(other, oread, nativeDictMaxBytes) // chosen for other data
+	if keep == nil {
+		t.Fatal("no dictionary for the other batch")
+	}
+	if d := selectNativeDictKeep(b, read, nativeDictMaxBytes, keep, 1<<40); d != keep {
+		t.Fatal("a kept dictionary with an overwhelming credit lost")
+	}
+	if d := selectNativeDictKeep(b, read, nativeDictMaxBytes, keep, 0); d == keep || d == nil || d.sha != base.sha {
+		t.Fatalf("a mismatched kept dictionary without credit was chosen: %v", d)
 	}
 }

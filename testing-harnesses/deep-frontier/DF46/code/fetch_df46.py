@@ -50,6 +50,13 @@ if WHICH == "h46":
     collection("H46-font", "holdout", [("@fontsource/noto-sans", "5.1.0")])
     collection("H46-dfz", "holdout", [("date-fns-tz", "3.2.0")])
     put("H46-rnd", "holdout", "S", "random-6m.bin", random.Random(4646).randbytes(6 << 20))
+if WHICH == "h46b":
+    # DF46 second fresh holdout (after h46 failed R4 and the keep rule was revised): packages no DF, F-audit or
+    # Dot cohort fetched (git grep at freeze time), committed in FROZEN.md before this fetch.
+    collection("H46b-cjs", "holdout", [("core-js-compat", v) for v in ("3.34.0", "3.35.1", "3.36.1", "3.37.1", "3.38.1", "3.39.0")])
+    versioned("H46b-biome", "holdout", "@biomejs/cli-linux-x64", "package/biome", ("1.9.2", "1.9.3", "1.9.4"))
+    collection("H46b-roboto", "holdout", [("@fontsource/roboto", "5.1.0")])
+    put("H46b-rnd", "holdout", "S", "random-6m.bin", random.Random(4647).randbytes(6 << 20))
 with open(OUT / f"manifest-{WHICH}.tsv", "w") as f:
     f.write("family\tsplit\tkind\tname\tsize\tsha256\n")
     for r in rows: f.write("\t".join(map(str, r)) + "\n")

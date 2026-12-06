@@ -1,0 +1,18 @@
+family	cold_cpu(base/m1/cand)	life_cpu(base/m1/cand)	alloc_cold(base/m1/cand)	alloc_life2(base/m1/cand)	coldpacks_life2(base/m1/cand)	get_p50_life2(base/m1/cand)	maint_cpu(base/m1/cand)	rebalance_again(base/m1/cand)	transported(base/m1/cand)
+H46-dfz	0.17/0.1808/0.1772	0.1472/0.1399/0.0553	1.352e+05/1.352e+05/1.352e+05	1.434e+05/1.434e+05/1.434e+05	1/1/1	10.48/10.39/8.779	0.06469/0.07102/0.06101	0.00518/0.006557/0.00547	0/0/68
+H46-ebin	12.87/13.76/12.18	16.82/17.85/1.925	8.716e+06/8.724e+06/8.724e+06	3.24e+06/3.232e+06/3.293e+06	1/1/1	1.081e+05/1.148e+05/8.22e+04	0.7331/0.6798/0.7324	0.004121/0.004286/0.004079	0/0/313
+H46-font	0.3532/0.3512/0.3723	0.3403/0.3288/0.3564	6.685e+06/6.685e+06/6.685e+06	5.415e+06/5.415e+06/5.415e+06	1/1/1	12.01/12.36/13.91	0.2055/0.214/0.2253	0.01344/0.01314/0.01252	0/0/0
+H46-rnd	0.06353/0.06884/0.06206	0.01319/0.01292/0.01376	6.337e+06/6.337e+06/6.337e+06	6.337e+06/6.337e+06/6.337e+06	1/1/1	4.996e+04/3.876e+04/5.568e+04	0.06181/0.0606/0.0614	0.004232/0.002772/0.003184	0/0/0
+H46-tz	2.356/2.198/2.16	2.286/2.021/0.199	5.489e+05/5.489e+05/5.489e+05	4.465e+05/4.465e+05/4.465e+05	1/1/1	154.7/134.8/147.7	0.2244/0.2077/0.2256	0.003803/0.003998/0.00401	0/0/100
+synth:20000:768:4646	9.309/9.416/8.825	8.653/8.837/3.854	1.534e+07/1.534e+07/1.534e+07	1.316e+07/1.316e+07/1.319e+07	1/1/1	24.79/23.87/26.44	3.341/3.227/3.474	0.3164/0.2927/0.3359	0/0/1.6e+04
+R1 exactness	PASS	runs {'base': 18, 'm1': 18, 'cand': 18}, harness failures 0 (every GET by SHA-256, verify -deep at every stage)
+R2 deterministic cold packs (cand, every rep)	PASS	H46-dfz:cold=1 H46-dfz:life2=1 H46-ebin:cold=1 H46-ebin:life2=1 H46-font:cold=1 H46-font:life2=1 H46-rnd:cold=1 H46-rnd:life2=1 H46-tz:cold=1 H46-tz:life2=1 synth:20000:768:4646:cold=1 synth:20000:768:4646:life2=1
+R3 repeat cold maintenance CPU geomean <= 0.50, each <= 0.80	PASS	geomean 0.164 H46-ebin=0.114 H46-tz=0.087 synth:20000:768:4646=0.445
+R4 bytes after repeat maintenance: each <= 1.010, aggregate <= 1.002	FAIL	aggregate 1.0027 H46-dfz=1.0000 H46-ebin=1.0164 H46-font=1.0000 H46-rnd=1.0000 H46-tz=1.0000 synth:20000:768:4646=1.0019
+R5 first cold placement CPU geomean <= 1.05, each <= 1.20	PASS	geomean 0.937 H46-ebin=0.947 H46-tz=0.917 synth:20000:768:4646=0.948
+R6 bytes after first cold: each <= 1.010, aggregate <= 1.005	PASS	aggregate 1.0002 H46-dfz=1.0000 H46-ebin=1.0009 H46-font=1.0000 H46-rnd=1.0000 H46-tz=1.0000 synth:20000:768:4646=1.0000
+R7 GET p50 after repeat maintenance geomean <= 1.10	PASS	geomean 0.971
+R8 cold packs after repeat maintenance <= base + 2	PASS	H46-dfz=1/1 H46-ebin=1/1 H46-font=1/1 H46-rnd=1/1 H46-tz=1/1 synth:20000:768:4646=1/1
+R9 maintenance CPU geomean <= 1.10	PASS	geomean 1.034
+R10 unchanged rebalance CPU <= 1.25 x base + 0.05 s	PASS	H46-dfz=0.005/0.005 H46-ebin=0.004/0.004 H46-font=0.013/0.013 H46-rnd=0.003/0.004 H46-tz=0.004/0.004 synth:20000:768:4646=0.336/0.316
+NOT ALL PASS
