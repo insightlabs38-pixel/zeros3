@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -34041,9 +34041,16 @@
+ // are identical to the serial result; at most two windows are in flight, each
+ // bounded by stageWindowRecords / stageWindowBytes.
+ func (s *Store) stageRecordsParallel(b *packBuilder, batch []compactCandidate, read func([32]byte) ([]byte, error), skip func(compactCandidate, error) error, tmpl *packCompressor, workers int, pause func(int64) error) error {
++	recordLimit, byteLimit := stageWindowRecords, int64(stageWindowBytes)
++	if pause != nil && s.backgroundYield == "adaptive" {
++		// Once assembly starts, the foreground gate cannot interrupt a
++		// prepared window. Limit the work between opportunities to yield.
++		recordLimit = 16
++		byteLimit = 2 << 20
++	}
+ 	windowEnd := func(lo int) int {
+ 		hi, bytes := lo, int64(0)
+-		for hi < len(batch) && hi-lo < stageWindowRecords && (hi == lo || bytes+batch[hi].size <= stageWindowBytes) {
++		for hi < len(batch) && hi-lo < recordLimit && (hi == lo || bytes+batch[hi].size <= byteLimit) {
+ 			bytes += batch[hi].size
+ 			hi++
+ 		}
