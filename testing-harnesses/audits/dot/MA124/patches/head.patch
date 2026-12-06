@@ -1,0 +1,36 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -9667,9 +9667,10 @@
+ 		t0 = time.Now()
+ 	}
+ 	// The record header, block header and table come first; the block count follows from the lengths.
+-	head := make([]byte, packRecordHeaderSize+packBlockHeader+packBlockEntry*((int(loc.logical)>>packBlockMinLog)+1))
+-	head = head[:min(len(head), packRecordHeaderSize+int(loc.stored))]
+-	if err := w.readAt(path, head, int64(loc.off)-packRecordHeaderSize); err != nil {
++	headLen := packRecordHeaderSize + packBlockHeader + packBlockEntry*((int(loc.logical)>>packBlockMinLog)+1)
++	headLen = min(headLen, packRecordHeaderSize+int(loc.stored))
++	head, err := w.viewAt(path, int64(loc.off)-packRecordHeaderSize, headLen)
++	if err != nil {
+ 		return nil, 0, fmt.Errorf("pack: reading chunk %x: %w", sum, err)
+ 	}
+ 	var want [packRecordHeaderSize]byte
+@@ -9938,6 +9939,19 @@
+ 	return buf[off-start : need-start], nil
+ }
+ 
++// viewAt returns a read-only view of a pack window. Eviction only drops
++// references, so a synchronous decoder may continue to read the view.
++func (w *packWindows) viewAt(path string, off int64, n int) ([]byte, error) {
++	if w != nil {
++		return w.get(path, off, int64(n))
++	}
++	b := make([]byte, n)
++	if err := w.readAt(path, b, off); err != nil {
++		return nil, err
++	}
++	return b, nil
++}
++
+ // readAt reads n bytes at off of the pack file at path, through w when it is set.
+ func (w *packWindows) readAt(path string, p []byte, off int64) error {
+ 	if w != nil {

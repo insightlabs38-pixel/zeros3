@@ -1,0 +1,17 @@
+=== RUN   TestMA124SpanOwnership
+=== RUN   TestMA124SpanOwnership/false-5
+MA124IO	false	5	2	73416
+=== RUN   TestMA124SpanOwnership/false-33
+MA124IO	false	33	2	126654
+=== RUN   TestMA124SpanOwnership/true-5
+MA124IO	true	5	2	72114
+=== RUN   TestMA124SpanOwnership/true-33
+MA124IO	true	33	2	123192
+--- PASS: TestMA124SpanOwnership (0.03s)
+    --- PASS: TestMA124SpanOwnership/false-5 (0.00s)
+    --- PASS: TestMA124SpanOwnership/false-33 (0.01s)
+    --- PASS: TestMA124SpanOwnership/true-5 (0.01s)
+    --- PASS: TestMA124SpanOwnership/true-33 (0.01s)
+=== RUN   TestMA124ParallelSpan
+--- PASS: TestMA124ParallelSpan (0.01s)
+PASS

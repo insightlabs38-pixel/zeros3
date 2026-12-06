@@ -1,0 +1,60 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -9275,6 +9275,17 @@
+ 	switch {
+ 	case b.lens[i]&packBlockRaw != 0:
+ 		copy(dst, p)
++	case b.coder == packCoderLZRC && len(dict.data) == 0:
++		// With no prefix, dst is already the complete history window.
++		var m lzrcModel
++		if dict.model != nil {
++			m = *dict.model
++		} else {
++			m.reset()
++		}
++		if err := lzrcDecode(dst, 0, p, &m); err != nil {
++			return fmt.Errorf("block %d: %w", i, err)
++		}
+ 	case b.coder == packCoderLZRC && dict.wins != nil && len(dst) <= 1<<nativeBlockLog:
+ 		wp := dict.wins.Get().(*[]byte)
+ 		w := (*wp)[:len(dict.data)+len(dst)]
+@@ -9353,7 +9364,7 @@
+ 	var win []byte
+ 	for i := range b.lens {
+ 		lo, hi := b.blockSpan(i, logical)
+-		if b.coder == packCoderLZRC && b.lens[i]&packBlockRaw == 0 && d.wins == nil {
++		if b.coder == packCoderLZRC && b.lens[i]&packBlockRaw == 0 && d.wins == nil && len(d.data) != 0 {
+ 			win = slices.Grow(win[:0], len(d.data)+hi-lo)[:len(d.data)+hi-lo]
+ 		}
+ 		if err := b.decodeBlock(i, stored[b.offs[i]:b.offs[i]+int(b.lens[i]&^packBlockRaw)], d, dst[lo:hi], checkBlocks, win); err != nil {
+@@ -9389,20 +9400,25 @@
+ 	errs := make([]error, n)
+ 	var next atomic.Int32
+ 	work := func() {
+-		wp, _ := lzrcWindows.Get().(*[]byte)
+-		if wp == nil {
+-			wp = new([]byte)
++		var wp *[]byte
++		if d.wins == nil && len(d.data) != 0 {
++			wp, _ = lzrcWindows.Get().(*[]byte)
++			if wp == nil {
++				wp = new([]byte)
++			}
+ 		}
+ 		for i := int(next.Add(1)) - 1; i < n; i = int(next.Add(1)) - 1 {
+ 			lo, hi := b.blockSpan(i, logical)
+ 			var win []byte
+-			if d.wins == nil { // a pooled dictionary window needs no scratch window
++			if wp != nil {
+ 				win = slices.Grow((*wp)[:0], len(d.data)+hi-lo)[:len(d.data)+hi-lo]
+ 				*wp = win
+ 			}
+ 			errs[i] = b.decodeBlock(i, stored[b.offs[i]:b.offs[i]+int(b.lens[i]&^packBlockRaw)], d, dst[lo:hi], checkBlocks, win)
+ 		}
+-		lzrcWindows.Put(wp)
++		if wp != nil {
++			lzrcWindows.Put(wp)
++		}
+ 	}
+ 	var wg sync.WaitGroup
+ 	for k := 1; k < n && blockDecodeHelper(); k++ {

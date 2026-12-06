@@ -1,0 +1,43 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -9231,6 +9231,17 @@
+ // codec 2 has coder byte 0 (DEFLATE) and at least two blocks, codec 6 coder
+ // byte 1 (LZRC) and at least one.
+ func parsePackBlocksCodec(codec byte, stored []byte, storedLen int, logical uint32) (packBlocks, error) {
++	return parsePackBlocksScratch(codec, stored, storedLen, logical, nil)
++}
++
++// A common small span table can use caller-owned scratch instead of three heap slices.
++type packSpanTable struct {
++	lens [16]uint32
++	sums [16][32]byte
++	offs [16]int
++}
++
++func parsePackBlocksScratch(codec byte, stored []byte, storedLen int, logical uint32, scratch *packSpanTable) (packBlocks, error) {
+ 	var b packBlocks
+ 	if len(stored) < packBlockHeader {
+ 		return b, fmt.Errorf("blocked payload header is truncated (%w)", errChunkCorrupt)
+@@ -9250,7 +9261,11 @@
+ 	if len(stored) < tbl {
+ 		return b, fmt.Errorf("blocked payload table is truncated (%w)", errChunkCorrupt)
+ 	}
+-	b.lens, b.sums, b.offs = make([]uint32, n), make([][32]byte, n), make([]int, n)
++	if scratch != nil && n <= len(scratch.lens) {
++		b.lens, b.sums, b.offs = scratch.lens[:n], scratch.sums[:n], scratch.offs[:n]
++	} else {
++		b.lens, b.sums, b.offs = make([]uint32, n), make([][32]byte, n), make([]int, n)
++	}
+ 	off := tbl
+ 	for i := range n {
+ 		e := stored[packBlockHeader+i*packBlockEntry:]
+@@ -9677,7 +9692,8 @@
+ 	if [packRecordHeaderSize]byte(head[:packRecordHeaderSize]) != want {
+ 		return nil, 0, fmt.Errorf("pack: record header for chunk %x disagrees with the index", sum)
+ 	}
+-	b, err := parsePackBlocksCodec(loc.codec, head[packRecordHeaderSize:], int(loc.stored), loc.logical)
++	var table packSpanTable
++	b, err := parsePackBlocksScratch(loc.codec, head[packRecordHeaderSize:], int(loc.stored), loc.logical, &table)
+ 	if err != nil {
+ 		return nil, 0, fmt.Errorf("pack: chunk %x: %w", sum, err)
+ 	}

@@ -1,0 +1,5 @@
+# MA124 active checkpoint: allocation mechanisms separated
+
+Head and payload borrowed-view prototypes retain MA123 read placements. The decoder does not mutate either view and always creates result-owned output. For dictionary-free native blocks, decoding directly to the final block removes the temporary history buffer. Small local block tables fit caller-owned 16-entry scratch; larger rows retain the old fallback. All flags have individual patch files. An alternate merged LZRC branch avoids duplicating the model-local source path.
+
+First exact mixed raw/compressed controls passed on both codecs, with five or 33 blocks including a short tail. Native and stock charged operation/byte counts match on all four ownership tests. The composed prototype initially measured 35,472→33,640 B/op on one warm 4 KiB DEFLATE case; for corresponding short native spans 67,984→33,640 B/op. Whole timing is not yet established. No patch is installed pending signed, remote, dictionary, race, and independent corpus tests.
