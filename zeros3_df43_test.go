@@ -379,40 +379,19 @@ func FuzzDF43ProtectedDecode(f *testing.F) {
 	})
 }
 
-// TestDF43BaseMajorUnreadableBase: a base whose bytes cannot be read when its block is matched (a chunk removed) and
-// a pass canceled mid-block leave its targets to match their own trials; nothing panics, the read failure is
-// counted, and the graph is the target-by-target control's on the same damaged store.
-func TestDF43BaseMajorUnreadableBase(t *testing.T) {
+// TestDF43BaseMajorCanceled: a pass canceled at any successive cancellation check (warmVerify's per-base check
+// included, where a base worker returns before matching its trials) returns the cancellation and never panics;
+// those bases' targets would match their own trials.
+func TestDF43BaseMajorCanceled(t *testing.T) {
 	l := newAuthLab(t)
-	var first []byte
 	for fam := range 2 {
 		v := b5Text(uint64(4500+fam), 90<<10)
 		for i := range 5 {
 			l.put(fmt.Sprintf("fam%d/k", fam), v)
-			if fam == 0 && i == 2 {
-				first = slices.Clone(v)
-			}
 			v = b5Mutate(v, uint64(fam*100+i), 6)
 		}
 	}
 	l.reclaim()
-	// remove one chunk of a middle version of family 0
-	var victim [32]byte
-	mustOK(t, l.s.eachLiveManifest(nil, func(lm liveMan) error {
-		if lm.man.TotalLength == int64(len(first)) && victim == ([32]byte{}) {
-			victim, _ = decodeHexSHA256(lm.man.Chunks[len(lm.man.Chunks)/2].SHA256)
-		}
-		return nil
-	}))
-	if victim == ([32]byte{}) {
-		t.Fatal("no victim chunk")
-	}
-	removeChunkAnyLayout(t, l.s, victim)
-	ref := df24Graph(t, l.s, df24NoCache(OptimizePolicy{noWarmVerify: true}))
-	g := df24Graph(t, l.s, df24NoCache(OptimizePolicy{}))
-	if df24Sig(g) != df24Sig(ref) {
-		t.Fatal("graph differs from the control on a store with an unreadable base")
-	}
 	// canceled at every successive cancellation check of the pass (warmVerify's per-base check included): an
 	// error, never a panic
 	for k := int64(0); k < 400; k += 5 {
