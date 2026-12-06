@@ -1,0 +1,55 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -2532,6 +2532,7 @@
+ type ingestPipe struct {
+ 	free     chan *pipeBatch
+ 	owned    [pipeBuffers]*[]byte
++	leased   int
+ 	objCh    chan *pipeBatch
+ 	md5Ch    chan *pipeBatch
+ 	sumCh    chan *pipeBatch
+@@ -2550,11 +2551,6 @@
+ 		sumCh:   make(chan *pipeBatch, pipeBuffers),
+ 		consume: 2,
+ 	}
+-	for i := range pipeBuffers {
+-		pb := pipeBufPool.Get().(*[]byte)
+-		p.owned[i] = pb
+-		p.free <- &pipeBatch{pb: pb, buf: *pb, ready: make(chan struct{}, 1)}
+-	}
+ 	p.hashers.Add(1)
+ 	go p.hashWorker(objSum, p.objCh)
+ 	if etagSum != nil {
+@@ -2570,6 +2566,23 @@
+ 	return p
+ }
+ 
++// Only the producer requests buffers. Reuse a returned buffer first; only
++// grow to the existing cap if all previously leased buffers are still busy.
++func (p *ingestPipe) take() *pipeBatch {
++	select {
++	case b := <-p.free:
++		return b
++	default:
++	}
++	if p.leased == len(p.owned) {
++		return <-p.free
++	}
++	pb := pipeBufPool.Get().(*[]byte)
++	p.owned[p.leased] = pb
++	p.leased++
++	return &pipeBatch{pb: pb, buf: *pb, ready: make(chan struct{}, 1)}
++}
++
+ func (p *ingestPipe) release(b *pipeBatch) {
+ 	if b.refs.Add(-1) == 0 {
+ 		p.free <- b
+@@ -2715,7 +2728,7 @@
+ 	var tail []byte // uncut bytes after the previous batch's last cut
+ 	eof := false
+ 	for !eof || len(tail) > 0 {
+-		b := <-p.free
++		b := p.take()
+ 		filled := copy(b.buf, tail)
+ 		for !eof && filled < len(b.buf) {
+ 			n, err := r.Read(b.buf[filled:])

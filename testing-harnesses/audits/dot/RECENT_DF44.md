@@ -74,3 +74,5 @@ The audit branch root is historical. Work in a detached checkout of closed DF44 
 - **MA182** return all owned upload pipeline buffers after worker shutdown, including aborts. Apply MA182/patches/selected.patch after MA178. Cumulative SHA-256: 1d69b3bed7ce42821874f2556f6b66f2b06baf9f9a701285d4e2010e0c648b7b. MA179–MA181 are independent previews/artifacts.
 
 - **MA183** retain already verified local multipart span proof during pipelined recuts, with exact storage presence fallback. Apply MA183/patches/selected.patch after MA182. Cumulative SHA-256: 1c255adc5b7d98f1a2290678d95ac9ff77aefb68b24d231d2507ff4bcbc5fe99.
+
+- **MA184** lease upload pipeline buffers on demand, preserving the six-buffer hard cap. Apply MA184/patches/selected.patch after MA183. Cumulative SHA-256: 29e2aeec3e830c4dbb4bee23c9a28479d935baa651644ba8235188dfc19c73bf.

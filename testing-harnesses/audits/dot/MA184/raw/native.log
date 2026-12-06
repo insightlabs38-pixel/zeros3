@@ -1,0 +1,28 @@
+=== RUN   TestMA182IngestAbortAndRecovery
+=== RUN   TestMA182IngestAbortAndRecovery/initial-read
+=== RUN   TestMA182IngestAbortAndRecovery/late-read
+=== RUN   TestMA182IngestAbortAndRecovery/sink-put
+=== RUN   TestMA182IngestAbortAndRecovery/sink-flush
+--- PASS: TestMA182IngestAbortAndRecovery (0.44s)
+    --- PASS: TestMA182IngestAbortAndRecovery/initial-read (0.00s)
+    --- PASS: TestMA182IngestAbortAndRecovery/late-read (0.11s)
+    --- PASS: TestMA182IngestAbortAndRecovery/sink-put (0.10s)
+    --- PASS: TestMA182IngestAbortAndRecovery/sink-flush (0.10s)
+=== RUN   TestMA184OnlyLeasesWhenNeededAndNeverExceedsCap
+--- PASS: TestMA184OnlyLeasesWhenNeededAndNeverExceedsCap (0.01s)
+=== RUN   TestDF20MultipartPartReuse
+--- PASS: TestDF20MultipartPartReuse (1.72s)
+=== RUN   TestP1A_PipelinedIngestMatchesSerial
+--- PASS: TestP1A_PipelinedIngestMatchesSerial (1.46s)
+=== RUN   TestP1A_PipelinedIngestReadErrorAndCleanup
+--- PASS: TestP1A_PipelinedIngestReadErrorAndCleanup (0.08s)
+=== RUN   TestP1A_PipelinedSinkFailureStopsEverything
+--- PASS: TestP1A_PipelinedSinkFailureStopsEverything (0.07s)
+=== RUN   TestP1A_PipelinedPrematureEOFAndSlowReaders
+--- PASS: TestP1A_PipelinedPrematureEOFAndSlowReaders (0.11s)
+=== RUN   TestP1A_PipelinedCancellationMidChunk
+--- PASS: TestP1A_PipelinedCancellationMidChunk (0.07s)
+=== RUN   TestDirectPack_MultipartPartsAndCompleteAreCanonical
+--- PASS: TestDirectPack_MultipartPartsAndCompleteAreCanonical (0.25s)
+PASS
+ok  	zeros3	4.271s

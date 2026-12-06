@@ -1,2 +1,2 @@
 # Audit checkpoint
-MA184 active: native signed and cancellation qualification; no reduction in hard cap.
+MA184 complete: selected demand-leased ingest buffers; LR121 measures buffered packed range reads.
