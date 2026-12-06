@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -137576,6 +137576,7 @@
+ 	if err := take(blobSlots, true, func(*repCLSlot) bool { return true }); err != nil {
+ 		return nil, err
+ 	}
++	c.blobPre = nil
+ 	c.SigReady()
+ 	if err := take(slots, true, stream(repCLStG1)); err != nil {
+ 		return nil, err
+@@ -137599,6 +137600,9 @@
+ 	if err := take(slots, true, stream(repCLStR)); err != nil {
+ 		return nil, err
+ 	}
++	// Table and signature stages are finished; IL may still use #US
++	// and token row classes. Keep the row set untouched here.
++	c.strIdx, c.guidIdx, c.blobAll = nil, nil, nil
+ 	ilSlots, err := repCLcompactILSlotsAt(bodySource, bodies, make([]repCLSlot, 0, ilCount))
+ 	if err != nil {
+ 		return nil, err
