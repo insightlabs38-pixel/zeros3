@@ -1,0 +1,5 @@
+unit	report	primary_sources	mechanism_and_result	status
+LR130	../LR130/README.md	Background-sensitive Bloom capacity	Bounded 2% envelope avoids cold-run rebuild churn	Negative for unbounded frequent resize; preview
+LR131	../LR131/REPORT.md	SPIDER; Orzo; SEA26 hybrid bitvectors; ESA26 sample trees	4M native resident bytes 10,596,360 to 9,280,512; exact layouts	Local compact preview; neutral and workload-dependent timing
+LR132	../LR132/REPORT.md	WaRP; LayoutBench; Oasis; ACOS	672 exact local transport cells; ownership safe target, unconditional grouping regressed actual layout holds	MA200 bounded patch; layout controls preview only
+LR133	../LR133/REPORT.md	FAST26 Linux integrity; ATC25 OpenCAS; TOCS26 DMT; CacheLib	300 ext4 cells plus native current and post-sync accounting	MA202 accounting patch; split layouts not selected

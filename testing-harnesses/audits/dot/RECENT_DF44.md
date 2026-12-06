@@ -106,3 +106,5 @@ The audit branch root is historical. Work in a detached checkout of closed DF44 
 - **MA201** reuse an unsuccessful full-page disk cache read buffer within one fill; successful pages transfer their backing ownership and cannot alias later misses. Apply MA201/patches/selected.patch after MA200. Cumulative SHA-256: a589323b7298452b5dababbda0f4afb4a23e2209d04b1cd56eca797514267f60.
 
 - **MA202** reserve pending persistent-cache writes against current allocated blocks; sample physical receipts and keep invalidated blocks charged until freed. Apply MA202/patches/selected.patch after MA201. Cumulative SHA-256: 3fd6d15c4013885cd3d73dcf3aa50c0c0e6494e9979e7be989ba9e9ea0b0a84f.
+
+- **MA203** run a single contiguous native remote GET directly, borrow consecutive page-pointer views, and retain parallel dispatch for multiple GETs. Apply MA203/patches/selected.patch after MA202. Cumulative SHA-256: f8955b492fbe4d7307f752c71b1248751080064a5dfbd9e0d3c3ce89295ce0a7.
