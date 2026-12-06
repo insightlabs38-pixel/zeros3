@@ -1,0 +1,7 @@
+lane	baseline	fast_32k	whole_gzip	disposition
+jq_tree_preview_p4	235898 B approx	167467 B	166113 B	small wire gap, lower encode cost
+lz4_tree_preview_p4	197181 B approx	146570 B	146545 B	near-equivalent size
+cmark_tree_preview_p4	90592 B approx	76353 B	75955 B	bounded metadata may pay
+litestream_tree_preview_p4	2155 B approx	1481 B	1278 B	tiny-case gzip wins
+jq_tree_encode_p4	original n/a	0.77 ms	2.90 ms	test streaming overhead
+jq_tree_decode_p4	original n/a	1.00 ms	0.75 ms	latency tradeoff
