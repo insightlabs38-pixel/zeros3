@@ -1,0 +1,93 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+	"runtime"
+	"runtime/debug"
+	"slices"
+	"testing"
+	"time"
+)
+
+func TestMA223NativeDescriptorMerge(t *testing.T) {
+	oldGC := debug.SetGCPercent(-1)
+	defer debug.SetGCPercent(oldGC)
+	for _, n := range []int{8192, 65536} {
+		base := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: "00000000-0000-7000-8000-0000000000aa", CreatedAt: time.Unix(1234, 0).UTC(), SourceBucket: "catalog"}
+		for i := range n {
+			sum := sha256.Sum256([]byte(fmt.Sprintf("fixture-manifest-%d", i)))
+			base.Entries = append(base.Entries, snapshotEntryV1{Key: fmt.Sprintf("assets/%07d", 2*i), ManifestUUID: fmt.Sprintf("00000000-0000-7000-8000-%012d", i+1), ManifestSHA256: hex.EncodeToString(sum[:]), Size: 32911, ETag: "ok", ContentType: "application/octet-stream"})
+		}
+		oldBase, e := encodeSnapshotDescriptor(base)
+		if e != nil {
+			t.Fatal(e)
+		}
+		for _, spec := range []struct {
+			shape   string
+			include func(i int, n int) bool
+		}{
+			{"dense", func(i, n int) bool { return i%2 == 0 }},
+			{"stride16", func(i, n int) bool { return i%16 == 0 }},
+			{"sparse", func(i, n int) bool { return i%1024 == 0 }},
+			{"tail", func(i, n int) bool { return i == n-1 }},
+			{"bursts", func(i, n int) bool { return i%1024 < 19 }},
+		} {
+			head := base
+			head.Entries = nil
+			head.SnapshotID = "00000000-0000-7000-8000-0000000000bb"
+			want := head
+			p := snapshotDelta{Head: head}
+			for i, entry := range base.Entries {
+				if !spec.include(i, n) {
+					want.Entries = append(want.Entries, entry)
+					continue
+				}
+				switch i % 3 {
+				case 0:
+					p.Edits = append(p.Edits, snapshotEdit{Key: entry.Key})
+				case 1:
+					entry.Size++
+					p.Edits = append(p.Edits, snapshotEdit{Key: entry.Key, Entry: &entry})
+					want.Entries = append(want.Entries, entry)
+				case 2:
+					want.Entries = append(want.Entries, entry)
+					entry.Key += "/sub"
+					p.Edits = append(p.Edits, snapshotEdit{Key: entry.Key, Entry: &entry})
+					want.Entries = append(want.Entries, entry)
+				}
+			}
+			p.Rows = len(want.Entries)
+			expected, e := encodeSnapshotDescriptor(want)
+			if e != nil {
+				t.Fatal(e)
+			}
+			check := sha256.Sum256(expected)
+			p.TargetSHA = hex.EncodeToString(check[:])
+			for rep := range 6 {
+				for arm := range 3 {
+					mode := (rep + arm) % 3
+					ma223Bulk = mode == 1
+					runtime.GC()
+					runtime.GC()
+					var a, b runtime.MemStats
+					runtime.ReadMemStats(&a)
+					t0 := time.Now()
+					got, frame, e := applySnapshotDelta(p, base)
+					ns := time.Since(t0)
+					runtime.ReadMemStats(&b)
+					if e != nil || !bytes.Equal(frame, expected) || !slices.Equal(got.Entries, want.Entries) {
+						t.Fatalf("bad frame %d %s: %v", n, spec.shape, e)
+					}
+					fmt.Printf("MA223N n=%d shape=%s edits=%d rep=%d mode=%d wall=%d heap=%d alloc=%d bytes=%d proof=%x\n", n, spec.shape, len(p.Edits), rep, mode, ns.Nanoseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs, len(frame), check)
+				}
+			}
+		}
+		re, e := encodeSnapshotDescriptor(base)
+		if e != nil || !bytes.Equal(re, oldBase) {
+			t.Fatal("base mutated")
+		}
+	}
+}
