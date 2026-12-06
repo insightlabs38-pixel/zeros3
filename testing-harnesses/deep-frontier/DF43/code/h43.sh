@@ -8,7 +8,7 @@ mkdir -p "$out"; w=$(mktemp -d)
 git worktree add -q --detach "$w/inc" "$inc"
 (cd "$w/inc" && go test -c -o "$w/inc.test" .)
 go test -c -o "$w/cand.test" .
-cp testing-harnesses/deep-frontier/DF43/code/zeros3_df43lab_test.go . && go test -c -o "$w/lab.test" . ; rm -f zeros3_df43lab_test.go
+cp testing-harnesses/deep-frontier/DF43/code/zeros3_df43lab_test.go . && go test -tags df43lab -c -o "$w/lab.test" . ; rm -f zeros3_df43lab_test.go
 sha256sum zeros3.go "$w/inc/zeros3.go" "$w/inc.test" "$w/cand.test" "$w/lab.test" > "$out/identities.txt"
 go version >> "$out/identities.txt"; nproc >> "$out/identities.txt"
 run() { # lane spec rep extra-env...

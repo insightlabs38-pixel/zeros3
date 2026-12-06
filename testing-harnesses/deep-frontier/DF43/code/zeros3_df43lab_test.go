@@ -1,3 +1,5 @@
+//go:build df43lab
+
 package main
 
 // DF43 lab harness (research only; copied into the repository root for a run, never committed there).

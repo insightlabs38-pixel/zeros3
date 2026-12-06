@@ -8,7 +8,7 @@ From the repository root at the DF43 close (Go from go.mod, 4 vCPU, idle machine
     # dev lanes: one run of the integrated workload with CPU/RSS
     go test -c -o /tmp/z.test . && testing-harnesses/deep-frontier/DF43/code/run1.py /tmp/r.json /tmp/z.test 1
     # Phase A lab (heap peak owners, timeline, maintenance scale, merge lab)
-    cp testing-harnesses/deep-frontier/DF43/code/zeros3_df43lab_test.go . && go test -c -o /tmp/lab.test . && rm zeros3_df43lab_test.go
+    cp testing-harnesses/deep-frontier/DF43/code/zeros3_df43lab_test.go . && go test -tags df43lab -c -o /tmp/lab.test . && rm zeros3_df43lab_test.go
     ZEROS3_DF43_HEAPDIR=/tmp ZEROS3_DF39_PROFILE=1 /tmp/lab.test -test.run '^TestDF43(HeapPeak|Timeline)$' -test.v
     ZEROS3_DF43_MAINT=1000,10000,40000 /tmp/lab.test -test.run '^TestDF43MaintScale$'
     ZEROS3_DF43_MERGE=7 /tmp/lab.test -test.run '^TestDF43MergeLab$'

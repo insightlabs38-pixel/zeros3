@@ -50,3 +50,21 @@
 ## Mutants (raw/mutants/mutants.txt): 6/6 killed
 M1 no table clear, M2 no dedup, M3 wrong locality, M4 trials not used (killed once the test asserted index-free
 jobs; it survived the first version), M5 no admission, M6 no nil guard.
+
+## Qualification (final engine 5f0c4694, test binary 083fc8a5)
+- fast PASS (raw/fast/fast-final.log). Root-qualify run 2 (raw/qual-run2) PASS on the previous test binary.
+- Authority run 1 (raw/authority-run1): 3 fail. TestDF43BaseMajorUnreadableBase failed because under the hook its
+  chunk was already retired, so its removal step could not run, and the removal never reached warmVerify anyway.
+  The test became TestDF43BaseMajorCanceled (cancellation sweep only; M6 still killed). FB03 is a known flake;
+  FB10 is a known load-sensitive test (raw/flakes, engine-independent).
+- Root-qualify run 3 (raw/qual) failed only on the rename (REMOVED vs baseline). It was resumed with the `removed`
+  ack (raw/ack-qual.tsv): PASS 2252 = 2004 + 248.
+- Authority (raw/authority): FB03 failed in attempt 1 (authority-attempt1.tsv); the resume reran it, it passed,
+  and the `prior-failure` ack (raw/ack-authority.tsv) applies. PASS 1895 + 237; native 109 + 11; g1_ledger exit 0.
+- Race (raw/race): 52 selected, 47 pass, 5 skip. Static (raw/static.txt). After the static check, the lab file
+  got build tag df43lab so the harness module vets (h43.sh and REPRODUCE build it with -tags df43lab).
+
+## Close
+- Verdict DF43_PARTIAL. Adopted: D43-I1/I2/I3, confirmed by h43 R1-R8. Unresolved: maintenance pass
+  proportionality (I5/I6, measured only), long-ranking trials (I4), encode-phase reuse (I7).
+- Audits at close: audit/dot 042eca27 (LR70 active, no CRITICAL; held), audit/df-f7-f14 b965e7f6. main untouched.

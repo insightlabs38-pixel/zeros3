@@ -1,10 +1,11 @@
 # DF43 · Scale-proportional operation and resource management
 
-**Verdict: (pending qualification).** Two scale paths are now proportional: the optimizer's planning
+**Verdict: DF43_PARTIAL.** Two scale paths are now proportional: the optimizer's planning
 index work, and the collector's protected-set construction. The planner indexes each base once per block, not
 once per target, and its decoded-source budget follows object size. The protected roots are k-way merged.
 Both are exact (identical records and identical protected sets). All eight frozen holdout rules pass. Routine
-maintenance still rescans the whole store on every pass. That is measured here and not changed (D43-I5/I6).
+maintenance still rescans the whole store on every pass. That is measured here and not changed (D43-I5/I6), and it
+is why this is PARTIAL. Engine `zeros3.go` `5f0c4694…`; DF42 `018bfc88…`.
 [Design](DESIGN.md) · [Method](METHOD.md) · [Frozen rules](FROZEN.md) · [Ledger](LEDGER.md) · [Ideas](IDEAS.md) ·
 [Reproduce](REPRODUCE.md)
 
@@ -44,5 +45,36 @@ Examples (median, incumbent -> candidate): seed 4304 (scale 2) optimize 14.5 -> 
 RSS 1055 -> 849 MiB. Under a 400 MiB soft limit, CPU 21.4 -> 14.5 s at equal RSS. Merging 3 x 10^6 roots:
 2.4 s / 725 MiB -> 0.47 s / 229 MiB.
 
-## Correctness and qualification
-(pending)
+## Correctness and qualification (final engine 5f0c4694, test binary 083fc8a5…)
+- **Defect found by qualification, fixed.** Root-qualify run 1 failed `TestDF32ParallelCancel`. A canceled pass
+  panicked in the new warmVerify merge: a base worker that returned early left no trial slice. This was a DF43
+  defect; it is fixed, and regression `TestDF43BaseMajorCanceled` kills its mutant. The holdout candidate
+  differs from the final engine only by this guard and two test-only atomic counters (LEDGER).
+- `fast` PASS. Root-qualify (strict, full) PASS: 2252 = 2004 pass + 248 policy skips. +8 DF43 tests; no
+  PASS->SKIP. One `removed` acknowledgement covers a DF43 test renamed after authority run 1, whose
+  chunk-removal premise cannot hold under the hook. Costs and `baseline-normal.tsv` were refreshed.
+- Authority PASS, both lanes. Retire-all 1895 pass, 237 skip; native 109 pass, 11 skip; G1 ledger PASS
+  (294 exempt, 36 invariants).
+  - One `prior-failure` acknowledgement covers FB03, DF42's acknowledged hook-only flake: 3/12 on DF42 and 4/12
+    on DF43 in isolation. It passed on resume.
+  - FB10 failed once in authority run 1 (`raw/authority-run1`). It is load-sensitive and engine-independent:
+    hook lane under 8-way load, 2/160 on DF42 and 2/160 on DF43 (`raw/flakes`; DF37 listed it).
+- Targeted race (t1run, DF43/DF28/DF32/DF38/DF24 plan cache, batched index, fuzz seeds): 47 pass, 5 skip,
+  0 failing. Fuzz `FuzzDF43ProtectedDecode` (builder vs DF38 decoder): 318k execs, 30 s. Mutants 6/6 killed.
+- Static: gofmt and vet (root and harness) clean, source maps PASS, standard library only, `CGO_ENABLED=0
+  -trimpath` reproducible (`afbd35fd…`). cc44a306..HEAD: all commits by insightlabs38-pixel, no trailers.
+- No persistent format, fence, journal or policy change; compatibility lanes are therefore not applicable.
+- NOT RUN: full race, multi-hour lab, real cloud, real-HTTP collect at 10^6 entries (the merge is unit- and
+  lab-measured; DF38 collect tests exercise it end to end at small scale), process kills (no durable state
+  changed).
+
+## Audits
+Dot is active (LR67/LR70 at `042eca27`) with no CRITICAL finding, and its patches remain held.
+- Overlaps with changed code: MA59-001 (MEDIUM, memOptsPar failed-target caching) is unchanged by DF43. The index
+  cache research (LR35/LR38/LR41/MA59-006) is recorded in IDEAS D43-I9/I10.
+- Duet `audit/df-f7-f14` F21 closed. The F8-001 and F14-001 gate tests pass in root-qualify and authority.
+
+## Next
+Proportional maintenance: a quiet-pass gate first (D43-I5), then an incremental mark (I6). Also base-major trials
+for long rankings (I4) and encode-phase index reuse (I7). DF44: codec scratch and shared CPU/RSS/IO budgets.
+DF43's table admission is a first byte-weighted scratch budget. Successor not launched.
