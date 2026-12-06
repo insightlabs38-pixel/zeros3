@@ -1,0 +1,236 @@
+package main
+
+import (
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"runtime"
+	"slices"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+)
+
+var lr140Profiles = []string{"small", "next", "medium", "deep", "mix"}
+
+func lr140Count(profile string, i int) int {
+	switch profile {
+	case "small":
+		return 3
+	case "next":
+		return 8
+	case "medium":
+		return 16
+	case "deep":
+		return 128
+	case "mix":
+		return []int{1, 3, 7, 17, 50, 112}[i%6]
+	}
+	panic("unknown case")
+}
+func lr140Group(p string, i int) string  { return fmt.Sprintf("%s/g%04d/", p, i) }
+func lr140Key(p string, i, j int) string { return fmt.Sprintf("%sk%04d", lr140Group(p, i), j) }
+func lr140Sig(s *Store, p, delim, from string, n int) (string, string, bool, error) {
+	page, e := s.ListObjectsV2("bench", p+"/", delim, from, n)
+	if e != nil {
+		return "", "", false, e
+	}
+	return lr140PageSig(page), page.lastConsumedKey, page.truncated, nil
+}
+
+func lr140PageSig(page listObjectsV2Page) string {
+	h := sha256.New()
+	for _, k := range page.commonPrefixes {
+		fmt.Fprintf(h, "prefix=%s\n", k)
+	}
+	for _, o := range page.contents {
+		fmt.Fprintf(h, "key=%s seq=%d sha=%x\n", o.key, o.entry.seq, o.entry.manifestSHA256)
+	}
+	fmt.Fprintf(h, "tail=%s trunc=%t\n", page.lastConsumedKey, page.truncated)
+	return fmt.Sprintf("%x", h.Sum(nil))
+}
+func TestLR141Listing(t *testing.T) {
+	root := os.Getenv("LR140_ROOT")
+	if root == "" {
+		t.Skip("set native store location")
+	}
+	const groups = 64
+	if os.Getenv("LR140_APPEND") == "1" {
+		s, e := OpenStore(root)
+		if e != nil {
+			t.Fatal(e)
+		}
+		body := []byte("identical content across independent key names")
+		for _, profile := range lr140Profiles {
+			for i := 0; i < groups; i += 5 {
+				if _, e = s.PutObject("bench", lr140Key(profile, i, 1000), body, "", nil); e != nil {
+					t.Fatal(e)
+				}
+				if e = s.DeleteObject("bench", lr140Key(profile, i, 0)); e != nil {
+					t.Fatal(e)
+				}
+			}
+		}
+		if e = s.Close(); e != nil {
+			t.Fatal(e)
+		}
+		return
+	}
+	if os.Getenv("LR140_BUILD") == "1" {
+		s, e := OpenStore(root)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if e = s.CreateBucket("bench"); e != nil {
+			t.Fatal(e)
+		}
+		body := []byte("identical content across independent key names")
+		for _, profile := range lr140Profiles {
+			for i := range groups {
+				for j := range lr140Count(profile, i) {
+					if _, e = s.PutObject("bench", lr140Key(profile, i, j), body, "", nil); e != nil {
+						t.Fatal(e)
+					}
+				}
+			}
+			for i := range 8 {
+				if _, e = s.PutObject("bench", fmt.Sprintf("%s/z%04d", profile, i), body, "", nil); e != nil {
+					t.Fatal(e)
+				}
+			}
+		}
+		if e = s.nsConsolidate(true); e != nil {
+			t.Fatal(e)
+		}
+		if os.Getenv("LR140_OVERLAY") == "1" {
+			for _, profile := range lr140Profiles {
+				for i := 0; i < groups; i += 5 {
+					if _, e = s.PutObject("bench", lr140Key(profile, i, 1000), body, "", nil); e != nil {
+						t.Fatal(e)
+					}
+					if e = s.DeleteObject("bench", lr140Key(profile, i, 0)); e != nil {
+						t.Fatal(e)
+					}
+				}
+			}
+		}
+		if e = s.Close(); e != nil {
+			t.Fatal(e)
+		}
+		return
+	}
+	s, e := OpenStoreShared(root)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer s.Close()
+	if s.ns.gen == nil || s.JournalTail() != nil {
+		t.Fatal("bad checkpoint fixture")
+	}
+	profile := os.Getenv("LR140_PROFILE")
+	delim := os.Getenv("LR140_DELIMITER")
+	size, _ := strconv.Atoi(os.Getenv("LR140_SIZE"))
+	if size < 1 {
+		size = 16
+	}
+	const reps = 9
+	const calls = 12
+	type mode struct {
+		slots    int
+		adaptive bool
+	}
+	modes := []mode{{0, false}, {32, false}, {32, true}, {64, true}}
+	var cursors, want []string
+	lr141Slots, lr141Adaptive = 0, false
+	from := ""
+	for i := range calls {
+		if i > 0 && from == "" {
+			break
+		}
+		cursors = append(cursors, from)
+		got, last, more, e := lr140Sig(s, profile, delim, from, size)
+		if e != nil {
+			t.Fatal(e)
+		}
+		want = append(want, got)
+		from = last
+		if !more {
+			from = ""
+		}
+	}
+	// Independent lexical oracle over the complete listing, including overlay changes.
+	var expected []string
+	for i := range groups {
+		if delim != "" {
+			expected = append(expected, lr140Group(profile, i))
+			continue
+		}
+		for j := range lr140Count(profile, i) {
+			if os.Getenv("LR140_OVERLAY") == "1" && i%5 == 0 && j == 0 {
+				continue
+			}
+			expected = append(expected, lr140Key(profile, i, j))
+		}
+		if os.Getenv("LR140_OVERLAY") == "1" && i%5 == 0 {
+			expected = append(expected, lr140Key(profile, i, 1000))
+		}
+	}
+	for i := range 8 {
+		expected = append(expected, fmt.Sprintf("%s/z%04d", profile, i))
+	}
+	for _, m := range modes {
+		lr141Slots, lr141Adaptive = m.slots, m.adaptive
+		from := ""
+		var out []string
+		for {
+			page, e := s.ListObjectsV2("bench", profile+"/", delim, from, 23)
+			if e != nil {
+				t.Fatal(e)
+			}
+			x := append([]string(nil), page.commonPrefixes...)
+			for _, entry := range page.contents {
+				x = append(x, entry.key)
+			}
+			slices.Sort(x)
+			out = append(out, x...)
+			if !page.truncated {
+				break
+			}
+			if page.lastConsumedKey <= from {
+				t.Fatal("did not advance")
+			}
+			from = page.lastConsumedKey
+		}
+		if !slices.Equal(out, expected) {
+			t.Fatalf("different complete order mode=%+v got=%d want=%d", m, len(out), len(expected))
+		}
+	}
+	for rep := range reps {
+		for i := range len(modes) {
+			m := modes[(i+rep)%len(modes)]
+			lr141Slots, lr141Adaptive = m.slots, m.adaptive
+			runtime.GC()
+			var a, b runtime.MemStats
+			runtime.ReadMemStats(&a)
+			elapsed := int64(0)
+			var pages [calls]listObjectsV2Page
+			for j, k := range cursors {
+				now := time.Now()
+				page, e := s.ListObjectsV2("bench", profile+"/", delim, k, size)
+				elapsed += time.Since(now).Nanoseconds()
+				if e != nil {
+					t.Fatal(m, j, e)
+				}
+				pages[j] = page
+			}
+			runtime.ReadMemStats(&b)
+			for j := range cursors {
+				if lr140PageSig(pages[j]) != want[j] {
+					t.Fatal(m, j, "exact page mismatch")
+				}
+			}
+			fmt.Printf("LR141 profile=%s overlay=%s delim=%v n=%d slots=%d adaptive=%v rep=%d calls=%d ns=%d heap=%d alloc=%d oracle=%s\n", profile, os.Getenv("LR140_OVERLAY"), strings.TrimSpace(delim) != "", size, m.slots, m.adaptive, rep, len(cursors), elapsed, b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs, want[0])
+		}
+	}
+}

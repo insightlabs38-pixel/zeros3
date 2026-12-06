@@ -1,0 +1,70 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -20606,20 +20606,28 @@
+ }
+ 
+ func (g *nsGen) decodeObject(payload []byte) (*objectEntry, error) {
++	e := new(objectEntry)
++	if err := g.decodeObjectInto(payload, e); err != nil {
++		return nil, err
++	}
++	return e, nil
++}
++
++func (g *nsGen) decodeObjectInto(payload []byte, e *objectEntry) error {
+ 	r := nsReader{b: payload, strs: g.strs}
+-	e := &objectEntry{contentType: r.ref()}
++	e.contentType = r.ref()
+ 	flags := r.take(1)
+ 	if r.err != nil {
+-		return nil, r.err
++		return r.err
+ 	}
+ 	copy(e.manifestSHA256[:], r.take(sha256.Size))
+ 	e.size = int64(r.uv())
+ 	e.seq = r.uv()
+ 	e.manifestUUID, e.etag = r.identity(flags[0])
+ 	if r.err != nil || len(r.b) != 0 || e.size < 0 {
+-		return nil, errNSCorrupt
++		return errNSCorrupt
+ 	}
+-	return e, nil
++	return nil
+ }
+ 
+ func (d *nsDict) appendHistory(b []byte, list []*historyVersionEntry) ([]byte, error) {
+@@ -26600,6 +26608,8 @@
+ 	}
+ 
+ 	var lastGroup, last []byte
++	var slots []objectEntry
++	persisted := 0
+ 	haveGroup, folded := false, 0
+ 	for view.next() {
+ 		ck := view.key
+@@ -26640,7 +26650,24 @@
+ 			page.truncated = true
+ 			break
+ 		}
+-		entry, err := view.value()
++		var entry *objectEntry
++		var err error
++		if view.from < 0 {
++			persisted++
++			if persisted >= 5 && maxKeys >= 64 {
++				if len(slots) == 0 {
++					remaining := maxKeys - len(page.contents) - len(page.commonPrefixes)
++					slots = make([]objectEntry, min(remaining, 32))
++				}
++				entry = &slots[0]
++				slots = slots[1:]
++				err = view.base.t.g.decodeObjectInto(view.payload, entry)
++			} else {
++				entry, err = view.value()
++			}
++		} else {
++			entry, err = view.value()
++		}
+ 		if err != nil {
+ 			return listObjectsV2Page{}, s.nsFailed(err)
+ 		}

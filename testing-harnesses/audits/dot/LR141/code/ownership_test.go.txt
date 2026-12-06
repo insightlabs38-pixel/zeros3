@@ -1,0 +1,58 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"runtime"
+	"sync"
+	"testing"
+)
+
+func TestLR141ResultOwnership(t *testing.T) {
+	root := os.Getenv("LR140_ROOT")
+	if root == "" {
+		t.Skip("set ext4 fixture")
+	}
+	s, e := OpenStoreShared(root)
+	if e != nil {
+		t.Fatal(e)
+	}
+	lr141Slots, lr141Adaptive = 0, false
+	baseline, e := s.ListObjectsV2("bench", "deep/", "", "", 1000)
+	if e != nil || len(baseline.contents) != 1000 || !baseline.truncated {
+		t.Fatal("wrong fixture", e)
+	}
+	expected := lr140PageSig(baseline)
+	lr141Slots, lr141Adaptive = 32, true
+	candidate, e := s.ListObjectsV2("bench", "deep/", "", "", 1000)
+	if e != nil || lr140PageSig(candidate) != expected {
+		t.Fatal("owned results disagree", e)
+	}
+	seen := map[*objectEntry]bool{}
+	for _, row := range candidate.contents {
+		if seen[row.entry] {
+			t.Fatal("two distinct persisted rows share mutable result cell")
+		}
+		seen[row.entry] = true
+	}
+	var wg sync.WaitGroup
+	for w := range 12 {
+		wg.Go(func() {
+			for i := range 20 {
+				n := 16 + (w+i)%4*64
+				p, e := s.ListObjectsV2("bench", "mix/", "", fmt.Sprintf("mix/g%04d/", (w*9+i)%60), n)
+				if e != nil || len(p.contents) > n {
+					t.Error("wrong concurrent listing", e)
+				}
+			}
+		})
+	}
+	wg.Wait()
+	if e = s.Close(); e != nil {
+		t.Fatal(e)
+	}
+	runtime.GC()
+	if lr140PageSig(candidate) != expected || lr140PageSig(baseline) != expected {
+		t.Fatal("results have borrowed mutable state")
+	}
+}
