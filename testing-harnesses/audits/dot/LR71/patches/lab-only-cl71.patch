@@ -1,0 +1,29 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -139267,7 +139267,7 @@
+ 		if d.err != nil {
+ 			return 0, d.err
+ 		}
+-		if b[0] != 0 {
++		if b[0] != 0 && (b[0] != 0xcc || f.CLI.ManagedNativeRVA == 0) {
+ 			break
+ 		}
+ 		p++
+@@ -140108,7 +140108,7 @@
+ }
+ 
+ // Port source: zeros3-z3/clrz3/rep.go
+-const repCLrepMagic = "CLR1"
++const repCLrepMagic = "CL71" // LR71 research-only, not a compatible stored representation
+ 
+ // Port source: zeros3-z3/clrz3/rep.go
+ // Reference classes (analysis).
+@@ -140243,7 +140243,7 @@
+ // zero padding.
+ func repCLbodyPred(f *repCLFile, d []byte, prevEnd int64) uint32 {
+ 	p := prevEnd
+-	for k := 0; k < 4 && p < int64(len(d)) && d[p] == 0; k++ {
++	for k := 0; k < 4 && p < int64(len(d)) && (d[p] == 0 || (d[p] == 0xcc && f.CLI.ManagedNativeRVA != 0)); k++ {
+ 		p++
+ 	}
+ 	return repCLoffToRVA(f, p)
