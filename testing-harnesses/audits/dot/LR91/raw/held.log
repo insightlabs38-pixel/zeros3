@@ -1,0 +1,44 @@
+=== RUN   TestLR91MeasuredRetryCost
+=== RUN   TestLR91MeasuredRetryCost/0
+WASTE91	0	32752	16376	51	1617955
+=== RUN   TestLR91MeasuredRetryCost/131072
+WASTE91	131072	131056	65528	14	1617955
+=== RUN   TestLR91MeasuredRetryCost/262144
+WASTE91	262144	262128	131064	8	1617955
+=== RUN   TestLR91MeasuredRetryCost/524288
+WASTE91	524288	524272	262136	5	1617955
+=== RUN   TestLR91MeasuredRetryCost/1048576
+WASTE91	1048576	1048560	524280	3	1617955
+--- PASS: TestLR91MeasuredRetryCost (0.89s)
+    --- PASS: TestLR91MeasuredRetryCost/0 (0.21s)
+    --- PASS: TestLR91MeasuredRetryCost/131072 (0.18s)
+    --- PASS: TestLR91MeasuredRetryCost/262144 (0.17s)
+    --- PASS: TestLR91MeasuredRetryCost/524288 (0.17s)
+    --- PASS: TestLR91MeasuredRetryCost/1048576 (0.17s)
+=== RUN   TestLR91RawAndNativeHoldouts
+=== RUN   TestLR91RawAndNativeHoldouts/raw/0
+HELD91	raw	0	1	5027408	154	5019840	34019256
+=== RUN   TestLR91RawAndNativeHoldouts/raw/262144
+HELD91	raw	262144	1	5027408	20	5019840	19814272
+=== RUN   TestLR91RawAndNativeHoldouts/raw/524288
+HELD91	raw	524288	1	5027408	10	5019840	16645844
+=== RUN   TestLR91RawAndNativeHoldouts/raw/1048576
+HELD91	raw	1048576	1	5027408	5	5019840	17535636
+=== RUN   TestLR91RawAndNativeHoldouts/lzrc/0
+HELD91	lzrc	0	1	2160131	66	2155371	101531008
+=== RUN   TestLR91RawAndNativeHoldouts/lzrc/262144
+HELD91	lzrc	262144	1	2160131	9	2155371	87793331
+=== RUN   TestLR91RawAndNativeHoldouts/lzrc/524288
+HELD91	lzrc	524288	1	2160131	5	2155371	111154256
+=== RUN   TestLR91RawAndNativeHoldouts/lzrc/1048576
+HELD91	lzrc	1048576	1	2160131	3	2155371	92685420
+--- PASS: TestLR91RawAndNativeHoldouts (12.79s)
+    --- PASS: TestLR91RawAndNativeHoldouts/raw/0 (0.12s)
+    --- PASS: TestLR91RawAndNativeHoldouts/raw/262144 (0.11s)
+    --- PASS: TestLR91RawAndNativeHoldouts/raw/524288 (0.11s)
+    --- PASS: TestLR91RawAndNativeHoldouts/raw/1048576 (0.12s)
+    --- PASS: TestLR91RawAndNativeHoldouts/lzrc/0 (2.75s)
+    --- PASS: TestLR91RawAndNativeHoldouts/lzrc/262144 (3.45s)
+    --- PASS: TestLR91RawAndNativeHoldouts/lzrc/524288 (3.15s)
+    --- PASS: TestLR91RawAndNativeHoldouts/lzrc/1048576 (2.98s)
+PASS

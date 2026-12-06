@@ -1,0 +1,5 @@
+id	area	result	selection
+LR91-A	direct GET quantum	72 to 12/9 GETs at fixed bytes, exact native proof	256 KiB validated candidate
+LR91-B	serial vs staging	multiple requests per pack were mostly tool-induced; 32 KiB control did not remove them	defer more complex staging
+LR91-C	retry work	one transient cut at every size; lost application payload rises with range length	256 KiB balance; wider control preserved
+LR91-D	codec holdouts	native raw heldout 154 to 20 GETs; native LZRC dictionary 66 to 9, exact disk and remote bytes	confirmed
