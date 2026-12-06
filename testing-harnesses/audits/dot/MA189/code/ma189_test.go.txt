@@ -1,0 +1,159 @@
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"os"
+	"reflect"
+	"runtime"
+	"slices"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+)
+
+func ma189Int(k string, d int) int {
+	if s := os.Getenv(k); s != "" {
+		v, e := strconv.Atoi(s)
+		if e != nil {
+			panic(e)
+		}
+		return v
+	}
+	return d
+}
+
+func ma189Rows(n int, shape string) []locRec {
+	a := make([]locRec, n)
+	var seed [16]byte
+	for i := range a {
+		binary.LittleEndian.PutUint64(seed[:8], uint64(i))
+		sum := sha256.Sum256(seed[:])
+		logical := uint32(65536 + i%119)
+		switch shape {
+		case "skew":
+			if i%5 != 0 {
+				sum[0] = 0
+				sum[1] &= 0x0f
+			}
+		case "dup", "dup50", "dup01":
+			rate := 6
+			if shape == "dup50" {
+				rate = 2
+			}
+			if shape == "dup01" {
+				rate = 100
+			}
+			if i >= 257 && i%rate == 0 {
+				sum = a[i-257].sum
+				logical = a[i-257].logical()
+				if i%41 == 0 {
+					logical++
+				}
+			}
+		}
+		span := uint64(i)*66000 + packHeaderSize
+		a[i] = locRec{sum: sum, pack: uint32(i%53) | uint32(i%3)<<packIdxBits, stored: logical, lc: logical, offLo: uint32(span), offHi: uint32(span >> 32)}
+	}
+	return a
+}
+
+func ma189Run(r []locRec, phase string) (*locIndex, [][2]locRec) {
+	var c [][2]locRec
+	if phase == "sort" {
+		b := locGroupBits
+		if ma189Mode == 2 || ma189Mode == 4 || ma189Mode == 6 {
+			b = 14
+		}
+		groupLocRecs(r, b)
+		return &locIndex{recs: r}, nil
+	}
+	ix := buildLocIndexF(r, func(a, b *locRec) { c = append(c, [2]locRec{*a, *b}) }, true)
+	return ix, c
+}
+
+func ma189Parity(t *testing.T, b, g *locIndex, bc, gc [][2]locRec) {
+	t.Helper()
+	if b.shift != g.shift || !slices.Equal(b.recs, g.recs) || !slices.Equal(b.dups, g.dups) ||
+		!slices.Equal(b.tbl, g.tbl) || !slices.Equal(bc, gc) || !reflect.DeepEqual(b.filter, g.filter) {
+		t.Fatal("locator, ordering, duplicate/clash list or filter differs")
+	}
+}
+
+func ma189Modes() []int {
+	modes := []int{0, 1, 2, 3, 5, 6, 7}
+	if s := os.Getenv("MA189_MODES"); s != "" {
+		modes = nil
+		for _, k := range strings.Split(s, ",") {
+			n, e := strconv.Atoi(k)
+			if e != nil {
+				panic(e)
+			}
+			modes = append(modes, n)
+		}
+	}
+	return modes
+}
+
+func TestMA189Locator(t *testing.T) {
+	n := ma189Int("MA189_N", 32768)
+	shape, phase := os.Getenv("MA189_SHAPE"), os.Getenv("MA189_PHASE")
+	original := ma189Rows(n, shape)
+	ma189Mode = 0
+	want, clashes := ma189Run(slices.Clone(original), phase)
+	modes := ma189Modes()
+	for rep := 0; rep < ma189Int("MA189_REPEAT", 8); rep++ {
+		for j := range modes {
+			ma189Mode = modes[(j+rep)%len(modes)]
+			rows := slices.Clone(original)
+			runtime.GC()
+			var a, b runtime.MemStats
+			runtime.ReadMemStats(&a)
+			start := time.Now()
+			got, gc := ma189Run(rows, phase)
+			dt := time.Since(start)
+			runtime.ReadMemStats(&b)
+			ma189Parity(t, want, got, clashes, gc)
+			fmt.Printf("MA189 mode=%d n=%d shape=%s phase=%s rep=%d p=%d ns=%d alloc=%d\n", ma189Mode, n, shape, phase, rep, runtime.GOMAXPROCS(0), dt.Nanoseconds(), b.TotalAlloc-a.TotalAlloc)
+		}
+	}
+}
+
+func TestMA189Inventory(t *testing.T) {
+	root := os.Getenv("MA189_ROOT")
+	if root == "" {
+		t.Skip("fixture root")
+	}
+	files, e := listPackInventory(root, 1)
+	if e != nil {
+		t.Fatal(e)
+	}
+	ma189Mode = 0
+	want, e := loadPackInventory(files)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if len(want.levels) != 1 || len(want.bad) != 0 {
+		t.Fatal("missing native locator")
+	}
+	modes := ma189Modes()
+	for rep := 0; rep < ma189Int("MA189_REPEAT", 8); rep++ {
+		for j := range modes {
+			ma189Mode = modes[(j+rep)%len(modes)]
+			runtime.GC()
+			var a, b runtime.MemStats
+			runtime.ReadMemStats(&a)
+			start := time.Now()
+			got, e := loadPackInventory(files)
+			dt := time.Since(start)
+			runtime.ReadMemStats(&b)
+			if e != nil || !reflect.DeepEqual(want.packs, got.packs) || !reflect.DeepEqual(want.clash, got.clash) || !reflect.DeepEqual(want.bad, got.bad) {
+				t.Fatal("native inventory differs", e)
+			}
+			ma189Parity(t, want.levels[0], got.levels[0], nil, nil)
+			fmt.Printf("MA189 mode=%d packs=%d phase=inventory rep=%d p=%d ns=%d alloc=%d\n", ma189Mode, len(files), rep, runtime.GOMAXPROCS(0), dt.Nanoseconds(), b.TotalAlloc-a.TotalAlloc)
+		}
+	}
+}

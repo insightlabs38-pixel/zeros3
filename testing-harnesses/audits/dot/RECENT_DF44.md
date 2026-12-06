@@ -82,3 +82,5 @@ The audit branch root is historical. Work in a detached checkout of closed DF44 
 - **MA187** coalesce bounded adjacent identical packed range references using one verified CAS chunk. Apply MA187/patches/selected.patch after MA186. Cumulative SHA-256: cc7f7fb3c80591f436d33c6ee750ea7033bc3eaa911d6ae00de4de2ca9470c7f.
 
 - **MA188** allocate 8 KiB pack-index scan scratch for small packs, retaining the original 256 KiB behavior for larger indexes. Apply MA188/patches/selected.patch after MA187. Cumulative SHA-256: 99a599714c65fef386a45d6754e141a3f26bbbafd6e3d52390176a0727e0ddf4.
+
+- **MA189** use short shifts in tiny locator buckets and two extra partition bits only in the measured medium-size window. Apply MA189/patches/bounded-sort.patch after MA188. Cumulative SHA-256: 8c1cea83e1d1353b6cad27ea7dad79ebdcddbfcbf2b4ab6a295dbc36e858882e. Duplicate census stays an independent prototype.

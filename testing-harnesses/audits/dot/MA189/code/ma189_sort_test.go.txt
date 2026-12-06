@@ -1,0 +1,85 @@
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"math/bits"
+	"slices"
+	"testing"
+)
+
+func TestMA189SmallBucketOrder(t *testing.T) {
+	// Dense groups of two through sixteen interleaved with a larger one;
+	// an order-changing tie shows up as the wrong hottest/fallback row.
+	var rows []locRec
+	for g := 0; g <= 16; g++ {
+		for j := g + 1; j >= 0; j-- {
+			key := [12]byte{}
+			binary.LittleEndian.PutUint32(key[:4], uint32(g))
+			binary.LittleEndian.PutUint32(key[4:8], uint32(j%3))
+			h := sha256.Sum256(key[:])
+			h[0] = byte(g)
+			h[1] = 0
+			rows = append(rows, locRec{sum: h, pack: uint32((j%3)<<packIdxBits | j), stored: 64, lc: 64, offLo: uint32(j * 100), offHi: uint32(j % 2)})
+		}
+	}
+	ref := slices.Clone(rows)
+	slices.SortFunc(ref, func(a, b locRec) int { return cmpLocRec(&a, &b) })
+	groupLocRecs(rows, 8)
+	if !slices.Equal(rows, ref) {
+		t.Fatal("bucket and canonical ordering differ")
+	}
+}
+
+func TestMA189LargeLocatorOrder(t *testing.T) {
+	for _, n := range []int{1<<17 - 1, 1 << 17, 1 << 18} {
+		var seed [8]byte
+		r := make([]locRec, n)
+		for i := range r {
+			binary.LittleEndian.PutUint64(seed[:], uint64(i))
+			h := sha256.Sum256(seed[:])
+			k := uint32(i % 127)
+			if i > 1 && i%7 == 0 {
+				h = r[i-1].sum
+			}
+			r[i] = locRec{sum: h, pack: k | uint32(i%3)<<packIdxBits, stored: 128, lc: 128, offLo: uint32(i * 200)}
+			if i > 1 && i%91 == 0 {
+				r[i].stored = 127
+				r[i].lc = 127
+			}
+		}
+		reference := slices.Clone(r)
+		slices.SortFunc(reference, func(a, b locRec) int { return cmpLocRec(&a, &b) })
+		var prim, dups []locRec
+		var clashes [][2]locRec
+		for _, row := range reference {
+			if len(prim) == 0 || prim[len(prim)-1].sum != row.sum {
+				prim = append(prim, row)
+				continue
+			}
+			first := prim[len(prim)-1]
+			if first.logical() == row.logical() {
+				dups = append(dups, row)
+			} else {
+				clashes = append(clashes, [2]locRec{first, row})
+			}
+		}
+		var gotClash [][2]locRec
+		got := buildLocIndexF(r, func(a, b *locRec) { gotClash = append(gotClash, [2]locRec{*a, *b}) }, true)
+		if !slices.Equal(prim, got.recs) || !slices.Equal(dups, got.dups) || !slices.Equal(clashes, gotClash) {
+			t.Fatalf("%d rows diverged from canonical sorter", n)
+		}
+		shift := uint(32 - min(bits.Len(uint(len(prim)/4)), 24))
+		if got.shift != shift {
+			t.Fatal("lookup table width changed")
+		}
+		for j := 0; j < len(prim); j += 97 {
+			g := got.find(&prim[j].sum)
+			if g == nil || *g != prim[j] {
+				t.Fatal("lookup mismatch")
+			}
+		}
+		fmt.Printf("MA189 canonical n=%d prim=%d dup=%d clash=%d\n", n, len(prim), len(dups), len(clashes))
+	}
+}

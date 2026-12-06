@@ -1,0 +1,53 @@
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func TestMA189BuildDuplicatePacks(t *testing.T) {
+	root := os.Getenv("MA189_DUPROOT")
+	if root == "" {
+		t.Skip("set new scratch path")
+	}
+	if err := os.Mkdir(root, 0700); err != nil {
+		t.Fatal(err)
+	}
+	s, e := OpenStore(root)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer s.Close()
+	if e = os.MkdirAll(tierPackDir(root, tierHot), 0700); e != nil {
+		t.Fatal(e)
+	}
+	const packs, rows = 256, 512
+	for p := 0; p < packs; p++ {
+		b, e := s.newPackBuilder(tierHot, nil, rows)
+		if e != nil {
+			t.Fatal(e)
+		}
+		for k := 0; k < rows; k++ {
+			var data [96]byte
+			q := p
+			if k%2 == 0 {
+				q = p &^ 3
+			}
+			binary.LittleEndian.PutUint64(data[:8], uint64(q))
+			binary.LittleEndian.PutUint64(data[8:16], uint64(k))
+			b.Add(sha256.Sum256(data[:]), data[:])
+		}
+		staged, _, e := b.Finish()
+		if e != nil {
+			t.Fatal(e)
+		}
+		path := filepath.Join(tierPackDir(root, tierHot), fmt.Sprintf("%x%s", b.sum, packFileSuffix))
+		if e = os.Rename(staged, path); e != nil {
+			t.Fatal(e)
+		}
+	}
+}

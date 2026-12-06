@@ -1,0 +1,45 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -4323,7 +4323,13 @@
+ // buildLocIndexF is buildLocIndex with a filter when asked (section 4c).
+ func buildLocIndexF(recs []locRec, onClash func(prim, rep *locRec), filter bool) *locIndex {
+ 	nb := min(bits.Len(uint(len(recs)/4)), 24)
+-	groupLocRecs(recs, min(nb, locGroupBits))
++	gb := min(nb, locGroupBits)
++	// Two more bits move mid-size inventories into the short-sort path,
++	// while adding at most 96 KiB of temporary partition counters.
++	if len(recs) >= 1<<17 && len(recs) < 1<<18 {
++		gb = min(nb, locGroupBits+2)
++	}
++	groupLocRecs(recs, gb)
+ 	ix := &locIndex{shift: uint(32 - nb)}
+ 	w := 0
+ 	for i := range recs {
+@@ -4380,9 +4386,25 @@
+ 	// Every bucket now holds exactly its records: order each (a total order, so
+ 	// the result does not depend on which goroutine sorts which bucket).
+ 	sortGroup := func(b int) {
+-		if g := recs[end[b]:end[b+1]]; len(g) > 1 {
+-			slices.SortFunc(g, func(a, b locRec) int { return cmpLocRec(&a, &b) })
++		g := recs[end[b]:end[b+1]]
++		if len(g) <= 1 {
++			return
++		}
++		if len(g) <= 16 {
++			// Shift whole rows once rather than repeatedly swapping them.
++			for i := 1; i < len(g); i++ {
++				if cmpLocRec(&g[i-1], &g[i]) <= 0 {
++					continue
++				}
++				row, j := g[i], i
++				for ; j > 0 && cmpLocRec(&row, &g[j-1]) < 0; j-- {
++					g[j] = g[j-1]
++				}
++				g[j] = row
++			}
++			return
+ 		}
++		slices.SortFunc(g, func(a, b locRec) int { return cmpLocRec(&a, &b) })
+ 	}
+ 	if len(recs) < 1<<16 {
+ 		for b := range 1 << nb {
