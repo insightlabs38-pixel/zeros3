@@ -1,0 +1,68 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -23622,29 +23622,29 @@
+ 	r := bufio.NewReaderSize(io.NewSectionReader(src, start, limit-start), journalReadBuffer)
+ 	m = sealSegMeta{Start: start, FirstSeq: prevSeq + 1}
+ 	var idx []sealIndexEntry
+-	var block bytes.Buffer
++	var block []byte
+ 	comp := &bytes.Buffer{}
+ 	zw, _ := flate.NewWriter(comp, sealFlateLevel)
+ 	at, seq, compAt := start, prevSeq, int64(sealSegHeaderSize)
+ 	flush := func() error {
+-		if block.Len() == 0 {
++		if len(block) == 0 {
+ 			return nil
+ 		}
+ 		comp.Reset()
+ 		zw.Reset(comp)
+-		zw.Write(block.Bytes())
++		zw.Write(block)
+ 		if err := zw.Close(); err != nil {
+ 			return err
+ 		}
+ 		if _, err := tmp.Write(comp.Bytes()); err != nil {
+ 			return err
+ 		}
+-		e := sealIndexEntry{logOff: at - int64(block.Len()), logLen: int64(block.Len()), compOff: compAt,
+-			compLen: int64(comp.Len()), codec: sealCodecFlate, crc: crc32.Checksum(block.Bytes(), castagnoliTable)}
++		e := sealIndexEntry{logOff: at - int64(len(block)), logLen: int64(len(block)), compOff: compAt,
++			compLen: int64(comp.Len()), codec: sealCodecFlate, crc: crc32.Checksum(block, castagnoliTable)}
+ 		idx = append(idx, e)
+-		hs.write(block.Bytes())
++		hs.write(block)
+ 		compAt += e.compLen
+-		block.Reset()
++		block = block[:0]
+ 		return nil
+ 	}
+ 	var hdr [journalHeaderSize]byte
+@@ -23658,17 +23658,22 @@
+ 			binary.BigEndian.Uint64(hdr[8:16]) != seq+1 {
+ 			return m, fmt.Errorf("journal seal: no valid frame with sequence %d at offset %d", seq+1, at)
+ 		}
+-		if int64(block.Len()) > 0 && int64(block.Len())+journalHeaderSize+plen+4 > sealBlockTarget {
++		if int64(len(block)) > 0 && int64(len(block))+journalHeaderSize+plen+4 > sealBlockTarget {
+ 			if err := flush(); err != nil {
+ 				return m, err
+ 			}
+ 		}
+-		frameAt := block.Len()
+-		block.Write(hdr[:])
+-		if _, err := io.CopyN(&block, r, plen+4); err != nil {
+-			return m, fmt.Errorf("journal seal: read at %d: %w", at, err)
++		frameAt := len(block)
++		frameLen := journalHeaderSize + int(plen) + 4
++		block = slices.Grow(block, frameLen)[:frameAt+frameLen]
++		fb := block[frameAt:]
++		copy(fb, hdr[:])
++		if n, err := io.ReadFull(r, fb[journalHeaderSize:]); err != nil || n != int(plen)+4 {
++			if err == io.ErrUnexpectedEOF {
++				err = io.EOF // io.CopyN reports EOF for a short frame
++			}
++			return m, fmt.Errorf("journal seal: read at %d: %w", at, cmp.Or(err, io.EOF))
+ 		}
+-		fb := block.Bytes()[frameAt:]
+ 		if crc32.Checksum(fb[:journalHeaderSize+plen], castagnoliTable) != binary.BigEndian.Uint32(fb[journalHeaderSize+plen:]) {
+ 			return m, fmt.Errorf("journal seal: frame %d at offset %d fails its CRC", seq+1, at)
+ 		}

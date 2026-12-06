@@ -1,0 +1,125 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"math/rand/v2"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strconv"
+	"testing"
+	"time"
+)
+
+func TestMA209FramedSeal(t *testing.T) {
+	base := os.Getenv("MA209_ROOT")
+	if base == "" {
+		t.Skip("set ext4 root")
+	}
+	profile := os.Getenv("MA209_PROFILE")
+	samples, _ := strconv.Atoi(os.Getenv("MA209_SAMPLES"))
+	if samples < 1 {
+		samples = 1
+	}
+	p := filepath.Join(base, "source-"+profile)
+	id := "89bbb109-241b-4b17-af2b-b7adaabc5efb"
+	const n = 4096
+	if os.Getenv("MA209_BUILD") == "1" {
+		j, a, e := openJournal(p, false, nil)
+		if a != nil || e != nil {
+			t.Fatal(a, e)
+		}
+		gen := rand.New(rand.NewPCG(209, 101))
+		corpus := make([][]byte, 64)
+		for i := range corpus {
+			length := 1024 + (i%5)*1024
+			if profile == "large" {
+				length *= 5
+			}
+			if profile == "irregular" && i%17 == 0 {
+				length += 48 << 10
+			}
+			b := make([]byte, length)
+			for j := range b {
+				if (j/64)%3 == 0 {
+					b[j] = byte(gen.IntN(256))
+				} else {
+					b[j] = byte(i*51 + j/31)
+				}
+			}
+			corpus[i] = b
+		}
+		for start := 0; start < n; start += 32 {
+			q := make([]journalFrameIn, 32)
+			for i := range q {
+				payload := append([]byte(nil), corpus[(start+i)%64]...)
+				binary.LittleEndian.PutUint64(payload, uint64(start+i))
+				q[i] = journalFrameIn{recType: recordTypePutObjectRootV2, payload: payload}
+			}
+			if _, e = j.appendFrames(q); e != nil {
+				t.Fatal(e)
+			}
+		}
+		if e = j.close(); e != nil {
+			t.Fatal(e)
+		}
+		return
+	}
+	j, a, e := openJournal(p, true, nil)
+	if a != nil || e != nil {
+		t.Fatal(a, e)
+	}
+	defer j.close()
+	s := &Store{journal: j}
+	end := j.writeOffset
+	if j.nextSeq != n+1 {
+		t.Fatal("wrong native framed fixture")
+	}
+	for rep := range samples {
+		tmp, e := os.MkdirTemp(base, "seal-")
+		if e != nil {
+			t.Fatal(e)
+		}
+		d := &sealDesc{Store: storeTag(id), HashBlock: nsHashBlock, Generation: 1}
+		hs, e := newSealHasher(d)
+		if e != nil {
+			t.Fatal(e)
+		}
+		runtime.GC()
+		var a, b runtime.MemStats
+		runtime.ReadMemStats(&a)
+		now := time.Now()
+		m, e := s.writeSealSegment(tmp, d.Store, 0, 0, end, end, hs)
+		dt := time.Since(now)
+		runtime.ReadMemStats(&b)
+		if e != nil || m.End != end || m.LastSeq != n {
+			t.Fatal(e, m)
+		}
+		raw, e := os.ReadFile(filepath.Join(tmp, m.name()))
+		if e != nil || sha256.Sum256(raw) != m.SHA {
+			t.Fatal("wire hash mismatch", e)
+		}
+		hashes, tail, e := hs.finish()
+		if e != nil {
+			t.Fatal(e)
+		}
+		if rep > 0 && len(hashes) < 1 {
+			t.Fatal("empty native checkpoint hashes")
+		}
+		h := sha256.New()
+		for _, x := range hashes {
+			h.Write(x[:])
+		}
+		h.Write(tail)
+		if e = os.RemoveAll(tmp); e != nil {
+			t.Fatal(e)
+		}
+		if bytes.Equal(m.SHA[:], make([]byte, 32)) {
+			t.Fatal("empty file hash")
+		}
+		fmt.Printf("MA209FRAME profile=%s variant=%s rep=%d end=%d ns=%d heap=%d alloc=%d stored=%d wire=%x prefix=%x\n", profile, os.Getenv("MA209_MODE"), rep, end, dt.Nanoseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs, m.Size, m.SHA, h.Sum(nil))
+	}
+}

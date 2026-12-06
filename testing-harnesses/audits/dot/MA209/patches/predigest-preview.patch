@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -23692,9 +23692,15 @@
+ 	if n, err := io.Copy(h, io.NewSectionReader(tmp, 0, size)); err != nil || n != size {
+ 		return m, cmp.Or(err, io.ErrUnexpectedEOF)
+ 	}
+-	if _, err := tmp.Write(h.Sum(nil)); err != nil {
++	var trailer [sha256.Size]byte
++	h.Sum(trailer[:0])
++	if _, err := tmp.Write(trailer[:]); err != nil {
+ 		return m, err
+ 	}
++	// Derive the whole-file digest from the exact staged body and trailer;
++	// verify that same digest from a separate open after Sync.
++	h.Write(trailer[:])
++	h.Sum(m.SHA[:0])
+ 	if err := tmp.Sync(); err != nil {
+ 		return m, err
+ 	}
+@@ -23702,11 +23708,6 @@
+ 	fireTestHook(hookSealSegmentStaged)
+ 	// Verify the staged file as a reader will see it: digest, structure, and
+ 	// every block decoded and compared with the source bytes.
+-	hf := sha256.New()
+-	if n, err := io.Copy(hf, io.NewSectionReader(tmp, 0, m.Size)); err != nil || n != m.Size {
+-		return m, cmp.Or(err, io.ErrUnexpectedEOF)
+-	}
+-	copy(m.SHA[:], hf.Sum(nil))
+ 	ref := &sealSegRef{meta: m, path: tmp.Name()}
+ 	if err := ref.verify(make([]byte, 1<<20)); err != nil {
+ 		return m, err

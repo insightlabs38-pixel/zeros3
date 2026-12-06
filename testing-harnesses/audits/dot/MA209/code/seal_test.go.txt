@@ -1,0 +1,84 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strconv"
+	"testing"
+	"time"
+)
+
+func TestMA209Seal(t *testing.T) {
+	root := os.Getenv("MA208_STORE")
+	if root == "" {
+		t.Skip("set clone root")
+	}
+	n, _ := strconv.Atoi(os.Getenv("MA208_N"))
+	s, e := OpenStore(root)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = s.nsConsolidate(true); e != nil {
+		t.Fatal(e)
+	}
+	end := s.journal.writeOffset
+	raw := make([]byte, end)
+	if _, e = s.journal.log.ReadAt(raw, 0); e != nil {
+		t.Fatal(e)
+	}
+	sum := sha256.Sum256(raw)
+	runtime.GC()
+	var a, b runtime.MemStats
+	runtime.ReadMemStats(&a)
+	now := time.Now()
+	r, e := s.sealJournal(sealOptions{min: 1})
+	dt := time.Since(now)
+	runtime.ReadMemStats(&b)
+	if e != nil || r.SealedEnd != end || r.NewSegments != 1 {
+		t.Fatalf("seal %v err=%v", r, e)
+	}
+	if _, e = s.journal.log.ReadAt(raw, 0); e != nil || sha256.Sum256(raw) != sum {
+		t.Fatal("sealed logical bytes changed", e)
+	}
+	if e = s.Close(); e != nil {
+		t.Fatal(e)
+	}
+	h := sha256.New()
+	dir := filepath.Join(root, "journal", journalHistoryDir)
+	entries, e := os.ReadDir(dir)
+	if e != nil {
+		t.Fatal(e)
+	}
+	for _, ent := range entries {
+		b, e := os.ReadFile(filepath.Join(dir, ent.Name()))
+		if e != nil {
+			t.Fatal(e)
+		}
+		h.Write(b)
+	}
+	desc, e := os.ReadFile(filepath.Join(root, "journal", journalSealDesc))
+	if e != nil {
+		t.Fatal(e)
+	}
+	h.Write(desc)
+	fmt.Printf("MA209WIRE n=%d segments=%d sha=%x\n", n, len(entries), h.Sum(nil))
+	s, e = OpenStoreShared(root)
+	if e != nil {
+		t.Fatal(e)
+	}
+	for k := range 39 {
+		i := (k*137 + 14) % n
+		_, got, e := s.GetObject("bench", fmt.Sprintf("row-%05d", i))
+		if e != nil || !bytes.Equal(got, ma208Body(i)) {
+			t.Fatalf("row=%d err=%v", i, e)
+		}
+	}
+	if e = s.Close(); e != nil {
+		t.Fatal(e)
+	}
+	fmt.Printf("MA209SEAL mode=%s n=%d end=%d ns=%d heap=%d alloc=%d stored=%d blocks=%d sha=%x\n", os.Getenv("MA208_MODE"), n, end, dt.Nanoseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs, r.NewStored, r.LogAllocAfter, sum)
+}

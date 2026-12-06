@@ -1,0 +1,75 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"testing"
+	"time"
+)
+
+func TestMA209Incremental(t *testing.T) {
+	root := os.Getenv("MA208_STORE")
+	if root == "" {
+		t.Skip("set clone root")
+	}
+	s, e := OpenStore(root)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = s.nsConsolidate(true); e != nil {
+		t.Fatal(e)
+	}
+	first, e := s.sealJournal(sealOptions{min: 1})
+	if e != nil || first.NewSegments != 1 {
+		t.Fatal(e, first)
+	}
+	key := 1024
+	for round, n := range []int{12, 64, 128, 512, 1024, 24} {
+		for i := range n {
+			if _, e = s.PutObject("bench", fmt.Sprintf("row-%05d", key+i), ma208Body(key+i), "", nil); e != nil {
+				t.Fatal(e)
+			}
+		}
+		key += n
+		if e = s.nsConsolidate(true); e != nil {
+			t.Fatal(e)
+		}
+		runtime.GC()
+		var a, b runtime.MemStats
+		runtime.ReadMemStats(&a)
+		now := time.Now()
+		r, e := s.sealJournal(sealOptions{min: 1})
+		dt := time.Since(now)
+		runtime.ReadMemStats(&b)
+		if e != nil || r.NewSegments != 1 || r.SealedBefore != first.SealedEnd || r.SealedEnd != s.journal.writeOffset {
+			t.Fatal(e, r)
+		}
+		desc, e := os.ReadFile(filepath.Join(root, "journal", journalSealDesc))
+		if e != nil {
+			t.Fatal(e)
+		}
+		fmt.Printf("MA209INC mode=%s n=%d round=%d ns=%d heap=%d alloc=%d bytes=%d stored=%d end=%d desc=%x\n", os.Getenv("MA208_MODE"), n, round, dt.Nanoseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs, r.NewLogical, r.NewStored, r.SealedEnd, sha256.Sum256(desc))
+		first = r
+	}
+	if e = s.Close(); e != nil {
+		t.Fatal(e)
+	}
+	s, e = OpenStoreShared(root)
+	if e != nil {
+		t.Fatal(e)
+	}
+	for i := range 83 {
+		row := (i*137 + 1021) % key
+		_, b, e := s.GetObject("bench", fmt.Sprintf("row-%05d", row))
+		if e != nil || !bytes.Equal(b, ma208Body(row)) {
+			t.Fatal(row, e)
+		}
+	}
+	if e = s.Close(); e != nil {
+		t.Fatal(e)
+	}
+}

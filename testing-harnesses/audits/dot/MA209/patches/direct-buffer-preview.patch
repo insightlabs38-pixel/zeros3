@@ -1,0 +1,26 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -23663,12 +23663,18 @@
+ 				return m, err
+ 			}
+ 		}
+-		frameAt := block.Len()
+-		block.Write(hdr[:])
+-		if _, err := io.CopyN(&block, r, plen+4); err != nil {
+-			return m, fmt.Errorf("journal seal: read at %d: %w", at, err)
++		frameLen := journalHeaderSize + int(plen) + 4
++		block.Grow(frameLen)
++		fb := block.AvailableBuffer()[:frameLen]
++		copy(fb, hdr[:])
++		for tail := fb[journalHeaderSize:]; len(tail) > 0; {
++			n, err := r.Read(tail)
++			tail = tail[n:]
++			if len(tail) > 0 && err != nil {
++				return m, fmt.Errorf("journal seal: read at %d: %w", at, err)
++			}
+ 		}
+-		fb := block.Bytes()[frameAt:]
++		block.Write(fb)
+ 		if crc32.Checksum(fb[:journalHeaderSize+plen], castagnoliTable) != binary.BigEndian.Uint32(fb[journalHeaderSize+plen:]) {
+ 			return m, fmt.Errorf("journal seal: frame %d at offset %d fails its CRC", seq+1, at)
+ 		}
