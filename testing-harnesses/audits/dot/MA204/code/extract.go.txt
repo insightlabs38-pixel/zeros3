@@ -1,0 +1,29 @@
+package main
+import (
+ "crypto/sha256"
+ "fmt"
+ "go/ast"
+ "go/parser"
+ "go/token"
+ "os"
+)
+func recv(e ast.Expr)string{
+ switch x:=e.(type) {
+ case *ast.Ident:return x.Name
+ case *ast.StarExpr:return "*"+recv(x.X)
+ case *ast.IndexExpr:return recv(x.X)
+ }
+ return "?"
+}
+func main(){
+ fset:=token.NewFileSet();name:=os.Args[1]
+ src,e:=os.ReadFile(name);if e!=nil{panic(e)}
+ p,e:=parser.ParseFile(fset,name,src,parser.SkipObjectResolution);if e!=nil{panic(e)}
+ for _,d:=range p.Decls{
+  f,ok:=d.(*ast.FuncDecl);if !ok{continue}
+  n:=f.Name.Name
+  if f.Recv!=nil{n=recv(f.Recv.List[0].Type)+"."+n}
+  a,b:=fset.Position(f.Pos()),fset.Position(f.End())
+  fmt.Printf("%s\t%d\t%d\t%x\n",n,a.Line,b.Line,sha256.Sum256(src[a.Offset:b.Offset]))
+ }
+}
