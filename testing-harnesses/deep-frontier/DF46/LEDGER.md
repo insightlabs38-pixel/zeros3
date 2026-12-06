@@ -73,3 +73,4 @@
   `raw/fast/fast-attempt2-nsflake.log`). No reproduction in 100 candidate + 100 DF45 runs under 4-way load, and
   DF46 changes no namespace code. Fast attempt 3 PASS (same identity).
 - Root-qualify (strict, full) PASS 22:39-22:50Z: 2273 = 2025 pass + 248 policy skip; +8 DF46 tests, none removed, no PASS->SKIP (`raw/qual/added-removed.txt`); test binary 76af5e75, production binary 24357084; costs-normal(.meta).json and baseline-normal.tsv refreshed from this run.
+- Authority PASS 22:50-23:10Z: hook 1916 pass + 237 skip, native 109 + 11 (reused under the identical binary); no acknowledgement needed. G1 ledger first exit 1: four new g1CDCSpecific('layout') tests had no rule. Added the DF46 rule (layout-compact-tier-repack-exact; the kill test also maintenance-crash-converges), as DF44 did; re-run on the same evidence: exit 0 (299 tests, 36 invariants). `raw/authority`.

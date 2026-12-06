@@ -78,6 +78,10 @@ RULES = [
  (r"^DF42VerifyIgnoresProgramCache$", ["verify-deep-finds-corruption", "damage-fails-closed"]),
  # DF44: GF7's translated-authority fixture at native small-record prices (no block translates; exact read back)
  (r"^DF44TranslationAtNativePrices$", ["rep-lifecycle-exact", "rep-shared-components", "missing-component-refused"]),
+ # DF46: cold carry and cold layout tests assert physical cold packs, records and dictionaries; the kill test
+ # also cuts a carry at four publication points
+ (r"^DF46(ColdCarryTransports|ColdLayoutDeterministic|ConsolidationNotSplit)$", ["layout-compact-tier-repack-exact"]),
+ (r"^DF46ColdCarryKill$", ["layout-compact-tier-repack-exact", "maintenance-crash-converges"]),
 ]
 # the classes of the g1CDCSpecific labels, for the report
 # cdcbaseline (DF39): the test's premise is a CDC-authoritative store that the optimizer or migration admits from.
