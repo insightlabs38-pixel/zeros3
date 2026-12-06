@@ -1,0 +1,13 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -3506,8 +3506,8 @@
+ 			}
+ 			return info, nil, fmt.Errorf("pack: record %d payload truncated: %w", i, err)
+ 		}
+-		if e.codec != packCodecRaw && decoded == nil {
+-			decoded = make([]byte, maxPackedChunkBytes)
++		if n := int(e.logical); e.codec != packCodecRaw && len(decoded) < n {
++			decoded = make([]byte, 1<<bits.Len32(uint32(n-1)))
+ 		}
+ 		logical, err := decodePackPayloadD(e.codec, buf, e.logical, e.sha, decoded, dicts, true)
+ 		if err != nil {

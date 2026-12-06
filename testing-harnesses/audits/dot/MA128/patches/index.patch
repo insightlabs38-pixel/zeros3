@@ -1,0 +1,11 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -3194,7 +3194,7 @@
+ 	}
+ 	sec := io.NewSectionReader(f, int64(indexOff), int64(indexLen))
+ 	if br == nil {
+-		br = bufio.NewReaderSize(sec, 256<<10)
++		br = bufio.NewReaderSize(sec, int(min(uint64(256<<10), indexLen)))
+ 	} else {
+ 		br.Reset(sec)
+ 	}

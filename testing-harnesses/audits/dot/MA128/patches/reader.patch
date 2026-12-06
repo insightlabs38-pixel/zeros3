@@ -1,0 +1,12 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -3470,7 +3470,8 @@
+ 	defer f.Close()
+ 	body := sha256.New()
+ 	dicts := fileDictFunc(f, entries)
+-	r := bufio.NewReaderSize(io.TeeReader(io.LimitReader(f, info.size-packFooterSize), body), 1<<20)
++	bodyBytes := info.size - packFooterSize
++	r := bufio.NewReaderSize(io.TeeReader(io.LimitReader(f, bodyBytes), body), int(min(1<<20, bodyBytes)))
+ 	if _, err := io.CopyN(io.Discard, r, packHeaderSize); err != nil {
+ 		if damaged != nil {
+ 			damaged("pack-read", -1, packEntry{}, err)

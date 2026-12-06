@@ -1,0 +1,107 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -3194,7 +3194,7 @@
+ 	}
+ 	sec := io.NewSectionReader(f, int64(indexOff), int64(indexLen))
+ 	if br == nil {
+-		br = bufio.NewReaderSize(sec, 256<<10)
++		br = bufio.NewReaderSize(sec, int(min(uint64(256<<10), indexLen)))
+ 	} else {
+ 		br.Reset(sec)
+ 	}
+@@ -3470,7 +3470,8 @@
+ 	defer f.Close()
+ 	body := sha256.New()
+ 	dicts := fileDictFunc(f, entries)
+-	r := bufio.NewReaderSize(io.TeeReader(io.LimitReader(f, info.size-packFooterSize), body), 1<<20)
++	bodyBytes := info.size - packFooterSize
++	r := bufio.NewReaderSize(io.TeeReader(io.LimitReader(f, bodyBytes), body), int(min(1<<20, bodyBytes)))
+ 	if _, err := io.CopyN(io.Discard, r, packHeaderSize); err != nil {
+ 		if damaged != nil {
+ 			damaged("pack-read", -1, packEntry{}, err)
+@@ -3478,8 +3479,7 @@
+ 		return info, nil, fmt.Errorf("pack: reading header: %w", err)
+ 	}
+ 	var want, got [packRecordHeaderSize]byte
+-	payload := make([]byte, maxPackedChunkBytes)
+-	var decoded []byte
++	var decoded, owned []byte
+ 	var firstDamage error
+ 	for i, e := range entries {
+ 		putPackRecordHeader(want[:], e)
+@@ -3499,15 +3499,24 @@
+ 				firstDamage = err
+ 			}
+ 		}
+-		buf := payload[:e.stored]
+-		if _, err := io.ReadFull(r, buf); err != nil {
++		var buf []byte
++		var err error
++		borrowed:=e.stored<=64<<10
++		if borrowed {
++			buf,err=previewPackPayload(r,int(e.stored))
++		}else{
++			if cap(owned)<int(e.stored){owned=make([]byte,maxPackedChunkBytes)}
++			buf=owned[:e.stored]
++			_,err=io.ReadFull(r,buf)
++		}
++		if err != nil {
+ 			if damaged != nil {
+ 				damaged("record-read", i, e, err)
+ 			}
+ 			return info, nil, fmt.Errorf("pack: record %d payload truncated: %w", i, err)
+ 		}
+-		if e.codec != packCodecRaw && decoded == nil {
+-			decoded = make([]byte, maxPackedChunkBytes)
++		if n := int(e.logical); e.codec != packCodecRaw && len(decoded) < n {
++			decoded = make([]byte, 1<<bits.Len32(uint32(n-1)))
+ 		}
+ 		logical, err := decodePackPayloadD(e.codec, buf, e.logical, e.sha, decoded, dicts, true)
+ 		if err != nil {
+@@ -3519,11 +3528,15 @@
+ 			if firstDamage == nil {
+ 				firstDamage = err
+ 			}
++			if borrowed { _,_ = r.Discard(len(buf)) } // Peek established that these bytes are buffered.
+ 			continue
+ 		}
++		// Raw logical output may itself alias buf. The callback consumes both
++		// slices before the next reader operation can invalidate the view.
+ 		if accept != nil && !accept(e, logical, buf) {
+ 			return info, nil, errPackNeedsRewrite
+ 		}
++		if borrowed { _,_ = r.Discard(len(buf)) }
+ 	}
+ 	if _, err := io.Copy(io.Discard, r); err != nil {
+ 		if damaged != nil {
+@@ -3531,7 +3544,10 @@
+ 		}
+ 		return info, nil, err
+ 	}
+-	if hex.EncodeToString(body.Sum(nil)) != info.id {
++	var sum [sha256.Size]byte
++	var id [sha256.Size * 2]byte
++	hex.Encode(id[:], body.Sum(sum[:0]))
++	if string(id[:]) != info.id {
+ 		err := errors.New("pack: body checksum mismatch")
+ 		if damaged != nil {
+ 			damaged("pack-body", -1, packEntry{}, err)
+@@ -3541,11 +3557,14 @@
+ 	return info, entries, firstDamage
+ }
+ 
+-// Lab bridge: the original path keeps its separate payload scratch.
++// previewPackPayload matches ReadFull's valid bytes/error distinction, but the
++// returned bytes are only borrowed until the next Reader operation.
+ func previewPackPayload(r *bufio.Reader, n int) ([]byte, error) {
+-	b := make([]byte, n)
+-	k, e := io.ReadFull(r, b)
+-	return b[:k], e
++	b, err := r.Peek(n)
++	if err == io.EOF && len(b) != 0 {
++		err = io.ErrUnexpectedEOF
++	}
++	return b, err
+ }
+ 
+ // verifyPackExact gates publication of a pack this process has just written

@@ -1,0 +1,14 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -3531,7 +3531,10 @@
+ 		}
+ 		return info, nil, err
+ 	}
+-	if hex.EncodeToString(body.Sum(nil)) != info.id {
++	var sum [sha256.Size]byte
++	var id [sha256.Size * 2]byte
++	hex.Encode(id[:], body.Sum(sum[:0]))
++	if string(id[:]) != info.id {
+ 		err := errors.New("pack: body checksum mismatch")
+ 		if damaged != nil {
+ 			damaged("pack-body", -1, packEntry{}, err)
