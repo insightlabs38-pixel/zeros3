@@ -1,0 +1,7 @@
+# MA100: exact managed references and structured admission overhead
+Scope DF41 zeros3.go 131426–132585. Audit the synchronous admission work/retention guards, exact prefix and class references, stream framing, then ledger/spool and window readers. Earlier MA99 and LR58 covered SST sparse replay, not managed reference lookup. DF42 is active and excluded as an implementation baseline.
+
+- Test bounds/accounting transitions and whether native structured admission can reduce allocation with identical limits, I/O order, components and manifest.
+- Prefix lookup: isolate adjacent comparison reuse, one lower-bound lookup plus exact candidate validation, and a bounded byte directory. Preserve minimal prefix wire, class ordinals, exact decode, missing/truncated/ambiguous distinctions and returned remainder. Include short and collision-rich tables, native DEX/CLR fixture compatibility, and construction/timing/resident costs.
+- Component framing: test exact capacity for serialization and caller-owned slices for fixed stream counts, keeping validation order and immediate refusal unchanged. Count native and microbenchmark allocations separately; disclose any control that does not win.
+- Inspect class construction and disk-spool/window paths independently. Do not change durable sequencing or remove checks based on one benchmark. Keep independently traceable patches for useful changes and a record of rejected options.
