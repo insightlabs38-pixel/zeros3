@@ -11944,6 +11944,19 @@ const packPriceLevel = 6
 // shorter than the LZRC record.
 func packPriceLen(data []byte) int64 {
 	n := len(data)
+	if n <= packPresetMaxRecord {
+		e, _ := pdEncoders.Get().(*pdEncoder)
+		if e == nil {
+			e = &pdEncoder{}
+		}
+		out, ok := e.Encode(e.price[:0], nil, data, n-max(1, n/16))
+		e.price = out[:0]
+		pdEncoders.Put(e)
+		if ok {
+			return int64(len(out))
+		}
+		return int64(n)
+	}
 	if d := xdDeflateLen(data, packPriceLevel); d <= n-max(1, n/16) {
 		return int64(d)
 	}
@@ -11977,6 +11990,7 @@ type packCompressor struct {
 	lz     *lzrcEncoder // primed with lzFor
 	lzFor  *packDict
 	lzSet  bool
+	pd     *pdEncoder // small records (DF44)
 }
 
 // packDict is the dictionary of one pack being staged. It is written twice: as
@@ -11988,6 +12002,15 @@ type packDict struct {
 	// An LZRC dictionary (codec 7) also has its stream and the model its decode leaves.
 	stream []byte
 	model  *lzrcModel
+	// pdOnce prepares pd, the DEFLATE index of data that preset records share (DF44).
+	pdOnce sync.Once
+	pd     *pdContext
+}
+
+// deflateContext returns d's prepared DEFLATE context, built on first use.
+func (d *packDict) deflateContext() *pdContext {
+	d.pdOnce.Do(func() { d.pd = newPDContext(d.data) })
+	return d.pd
 }
 
 const packDictCopyMagic = "ZSPD"
@@ -12056,6 +12079,16 @@ func (c *packCompressor) encodeIndependent(data []byte) ([]byte, byte) {
 // shorter than below bytes (and saves 1/16).
 func (c *packCompressor) encodeIndependentBelow(data []byte, below int) ([]byte, byte) {
 	c.out.b, c.out.limit = c.out.b[:0], min(below-1, len(data)-max(1, len(data)/16))
+	if len(data) <= packPresetMaxRecord {
+		if c.pd == nil {
+			c.pd = &pdEncoder{}
+		}
+		var ok bool
+		if c.out.b, ok = c.pd.Encode(c.out.b, nil, data, c.out.limit); !ok {
+			return data, packCodecRaw
+		}
+		return c.out.b, packCodecDeflate
+	}
 	c.fw.Reset(&c.out)
 	if _, err := c.fw.Write(data); err != nil {
 		return data, packCodecRaw
@@ -12073,20 +12106,14 @@ func (c *packCompressor) encodePreset(data []byte, incumbent int) []byte {
 	if limit <= 0 {
 		return nil
 	}
-	if c.dfw == nil || c.dfor != c.blk {
-		var err error
-		c.dfw, err = flate.NewWriterDict(io.Discard, packDeflateLevel, c.blk.data)
-		if err != nil {
-			return nil
-		}
-		c.dfor = c.blk
-	}
-	c.pbuf.b, c.pbuf.limit = c.pbuf.b[:0], limit
-	c.dfw.Reset(&c.pbuf)
-	if _, err := c.dfw.Write(data); err != nil {
+	if len(data) > packPresetMaxRecord {
 		return nil
 	}
-	if err := c.dfw.Close(); err != nil {
+	if c.pd == nil {
+		c.pd = &pdEncoder{}
+	}
+	var ok bool
+	if c.pbuf.b, ok = c.pd.Encode(c.pbuf.b[:0], c.blk.deflateContext(), data, limit); !ok {
 		return nil
 	}
 	return c.pbuf.b
@@ -12145,6 +12172,623 @@ func (c *packCompressor) encodeBlocked(data []byte) ([]byte, bool) {
 	}
 	c.bbuf = out
 	return out, true
+}
+
+// Prepared-context DEFLATE (DF44). Records of at most packPresetMaxRecord bytes
+// are coded by a native encoder instead of compress/flate. The stdlib writer
+// clears its tables and, for a preset context, re-encodes the whole context on
+// every Reset: DF35's small-record context then spent most maintenance CPU
+// re-priming the same 16 KiB. A pdContext indexes a context once (immutable,
+// shared by every worker of a pack) and a pdEncoder codes one record as a single
+// final RFC 1951 block whose matches may reach into the context, so any inflater
+// primed with the same bytes (the engine's, compress/flate) decodes it. No
+// format, codec or fence changes; packPriceLen prices small records the same way.
+const (
+	pdMinMatch    = 4
+	pdMaxMatch    = 258
+	pdMaxDist     = 32768
+	pdHashBits    = 15
+	pdRecHashBits = 12
+)
+
+type pdContext struct {
+	data []byte  // the dictionary's last pdMaxDist bytes
+	head []int32 // hash -> 1 + latest position
+	prev []int32 // position -> 1 + previous position with the same hash
+}
+
+func pdHash(b []byte, i int) uint32 {
+	return (binary.LittleEndian.Uint32(b[i:]) * 0x9E3779B1) >> (32 - pdHashBits)
+}
+
+func newPDContext(dict []byte) *pdContext {
+	if len(dict) > pdMaxDist {
+		dict = dict[len(dict)-pdMaxDist:]
+	}
+	c := &pdContext{data: dict, head: make([]int32, 1<<pdHashBits), prev: make([]int32, len(dict))}
+	for i := 0; i+pdMinMatch <= len(dict); i++ {
+		h := pdHash(dict, i)
+		c.prev[i] = c.head[h]
+		c.head[h] = int32(i + 1)
+	}
+	return c
+}
+
+type pdParams struct{ chain, dictChain, nice, lazy int }
+
+var pdDefault = pdParams{chain: 16, dictChain: 16, nice: 128, lazy: 32}
+
+// pdEncoders recycles encoders for packPriceLen.
+var pdEncoders sync.Pool
+
+type pdEncoder struct {
+	P     pdParams // zero: pdDefault
+	price []byte   // packPriceLen's output buffer
+	buf   []byte
+	ctx   *pdContext
+	head  [1 << pdRecHashBits]int32
+	prev  []int32
+	toks  []uint32
+	lf    [286]int32
+	df    [30]int32
+	bw    pdBits
+	ll    [286]uint8
+	dl    [30]uint8
+	cl    [19]uint8
+	lc    [286]uint16
+	dc    [30]uint16
+	scr   pdHuffScratch
+}
+
+const pdMatchFlag = 1 << 31
+
+func pdLenCode(l int) (code, extra, ev int) { // l = length - 3, 0..255
+	switch {
+	case l < 8:
+		return l, 0, 0
+	case l == 255:
+		return 28, 0, 0
+	}
+	nb := bits.Len(uint(l)) - 1
+	e := nb - 2
+	idx := 8 + 4*(nb-3) + (l>>e)&3
+	return idx, e, l - ((4 | idx&3) << e)
+}
+
+func pdDistCode(d int) (code, extra, ev int) { // d = distance - 1
+	if d < 4 {
+		return d, 0, 0
+	}
+	nb := bits.Len(uint(d)) - 1
+	c := 2*nb + (d>>(nb-1))&1
+	e := (c >> 1) - 1
+	return c, e, d - ((2 | c&1) << e)
+}
+
+func pdMatchLen(a, b []byte) int {
+	n := 0
+	for len(b)-n >= 8 {
+		x := binary.LittleEndian.Uint64(a[n:]) ^ binary.LittleEndian.Uint64(b[n:])
+		if x != 0 {
+			return n + bits.TrailingZeros64(x)>>3
+		}
+		n += 8
+	}
+	for n < len(b) && a[n] == b[n] {
+		n++
+	}
+	return n
+}
+
+// find returns the longest match at p (buf position of the record), searching the
+// record's chain and then the dictionary's.
+func (e *pdEncoder) find(p, base int, h uint32) (int, int) {
+	buf := e.buf
+	maxLen := min(pdMaxMatch, len(buf)-p)
+	if maxLen < pdMinMatch {
+		return 0, 0
+	}
+	tgt := buf[p : p+maxLen]
+	best, dist := pdMinMatch-1, 0
+	nice := min(e.P.nice, maxLen)
+	for c, n := e.head[h>>(pdHashBits-pdRecHashBits)], e.P.chain; c > 0 && n > 0; n-- {
+		q := int(c - 1)
+		if p-q > pdMaxDist {
+			break
+		}
+		if buf[q+best] == tgt[best] {
+			if l := pdMatchLen(buf[q:], tgt); l > best {
+				best, dist = l, p-q
+				if l >= nice {
+					return best, dist
+				}
+			}
+		}
+		c = e.prev[q-base]
+	}
+	if e.ctx != nil && best < nice {
+		for c, n := e.ctx.head[h], e.P.dictChain; c > 0 && n > 0; n-- {
+			q := int(c - 1)
+			if p-q > pdMaxDist {
+				break
+			}
+			if q+best < len(buf) && buf[q+best] == tgt[best] {
+				if l := pdMatchLen(buf[q:], tgt); l > best {
+					best, dist = l, p-q
+					if l >= nice {
+						break
+					}
+				}
+			}
+			c = e.ctx.prev[q]
+		}
+	}
+	if dist == 0 {
+		return 0, 0
+	}
+	return best, dist
+}
+
+// Encode appends the record's DEFLATE stream to dst; false when it would exceed limit bytes.
+func (e *pdEncoder) Encode(dst []byte, ctx *pdContext, rec []byte, limit int) ([]byte, bool) {
+	var dict []byte
+	if ctx != nil {
+		dict = ctx.data
+	}
+	if e.ctx != ctx || len(e.buf) < len(dict) {
+		e.buf = append(e.buf[:0], dict...)
+	}
+	e.ctx = ctx
+	if e.P == (pdParams{}) {
+		e.P = pdDefault
+	}
+	base := len(dict)
+	e.buf = append(e.buf[:base], rec...)
+	buf := e.buf
+	clear(e.head[:])
+	e.prev = slices.Grow(e.prev[:0], len(rec))[:len(rec)]
+	e.toks = e.toks[:0]
+	clear(e.lf[:])
+	clear(e.df[:])
+	n := len(buf)
+	insert := func(p int, h uint32) {
+		hi := h >> (pdHashBits - pdRecHashBits)
+		e.prev[p-base] = e.head[hi]
+		e.head[hi] = int32(p + 1)
+	}
+	hash := func(p int) uint32 {
+		if p+4 <= n {
+			return pdHash(buf, p)
+		}
+		return 0
+	}
+	lit := func(p int) {
+		e.toks = append(e.toks, uint32(buf[p]))
+		e.lf[buf[p]]++
+	}
+	match := func(l, d int) {
+		lc, _, _ := pdLenCode(l - 3)
+		dc, _, _ := pdDistCode(d - 1)
+		e.lf[257+lc]++
+		e.df[dc]++
+		e.toks = append(e.toks, pdMatchFlag|uint32(l-3)<<16|uint32(d-1))
+	}
+	p := base
+	var hp uint32
+	if p+4 <= n {
+		hp = pdHash(buf, p)
+	}
+	pl, pd := e.find(p, base, hp)
+	for p < n {
+		l, d := pl, pd
+		if p+4 <= n {
+			insert(p, hp)
+		}
+		if l < pdMinMatch {
+			lit(p)
+			p++
+			hp = hash(p)
+			if p+4 <= n {
+				pl, pd = e.find(p, base, hp)
+			} else {
+				pl = 0
+			}
+			continue
+		}
+		if l < e.P.lazy && p+1 < n {
+			h1 := hash(p + 1)
+			l1, d1 := 0, 0
+			if p+5 <= n {
+				l1, d1 = e.find(p+1, base, h1)
+			}
+			if l1 > l {
+				lit(p)
+				p++
+				hp, pl, pd = h1, l1, d1
+				continue
+			}
+		}
+		match(l, d)
+		for q := p + 1; q < p+l && q+4 <= n; q++ {
+			insert(q, pdHash(buf, q))
+		}
+		p += l
+		hp = hash(p)
+		if p+4 <= n {
+			pl, pd = e.find(p, base, hp)
+		} else {
+			pl = 0
+		}
+	}
+	e.lf[256]++
+	return e.write(dst, rec, limit)
+}
+
+var pdFixedLL = func() (l [288]uint8) {
+	for i := range l {
+		switch {
+		case i < 144:
+			l[i] = 8
+		case i < 256:
+			l[i] = 9
+		case i < 280:
+			l[i] = 7
+		default:
+			l[i] = 8
+		}
+	}
+	return
+}()
+
+var pdCLOrder = [19]int{16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15}
+
+func (e *pdEncoder) write(dst, rec []byte, limit int) ([]byte, bool) {
+	// Extra bits are common to both codings.
+	extra := 0
+	for i := 0; i < 29; i++ {
+		if e.lf[257+i] > 0 {
+			_, x, _ := pdLenCode(pdLenBase(i))
+			extra += int(e.lf[257+i]) * x
+		}
+	}
+	for i := 0; i < 30; i++ {
+		if e.df[i] > 0 {
+			x := 0
+			if i >= 4 {
+				x = (i >> 1) - 1
+			}
+			extra += int(e.df[i]) * x
+		}
+	}
+	fixed := 3 + extra
+	for i, f := range e.lf {
+		fixed += int(f) * int(pdFixedLL[i])
+	}
+	for _, f := range e.df {
+		fixed += int(f) * 5
+	}
+	// Dynamic.
+	pdHuffLens(e.lf[:], 15, e.ll[:], &e.scr)
+	pdHuffLens(e.df[:], 15, e.dl[:], &e.scr)
+	nd := 0
+	for _, l := range e.dl {
+		if l > 0 {
+			nd++
+		}
+	}
+	if nd < 2 { // a complete distance code needs two codes
+		used := -1
+		for i, l := range e.dl {
+			if l > 0 {
+				used = i
+			}
+		}
+		clear(e.dl[:])
+		e.dl[0], e.dl[1] = 1, 1
+		if used > 1 {
+			e.dl[used], e.dl[1] = 1, 0
+		}
+	}
+	hlit := 286
+	for hlit > 257 && e.ll[hlit-1] == 0 {
+		hlit--
+	}
+	hdist := 30
+	for hdist > 1 && e.dl[hdist-1] == 0 {
+		hdist--
+	}
+	var seq [286 + 30]uint8
+	all := append(append(seq[:0], e.ll[:hlit]...), e.dl[:hdist]...)
+	var rle [286 + 30]uint16 // symbol | extra<<8
+	rs := rle[:0]
+	var cf [19]int32
+	for i := 0; i < len(all); {
+		v := all[i]
+		r := 1
+		for i+r < len(all) && all[i+r] == v {
+			r++
+		}
+		i += r
+		if v == 0 {
+			for r >= 11 {
+				k := min(r, 138)
+				rs = append(rs, 18|uint16(k-11)<<8)
+				cf[18]++
+				r -= k
+			}
+			if r >= 3 {
+				rs = append(rs, 17|uint16(r-3)<<8)
+				cf[17]++
+				r = 0
+			}
+		} else {
+			rs = append(rs, uint16(v))
+			cf[v]++
+			r--
+			for r >= 3 {
+				k := min(r, 6)
+				rs = append(rs, 16|uint16(k-3)<<8)
+				cf[16]++
+				r -= k
+			}
+		}
+		for ; r > 0; r-- {
+			rs = append(rs, uint16(v))
+			cf[v]++
+		}
+	}
+	pdHuffLens(cf[:], 7, e.cl[:], &e.scr)
+	hclen := 19
+	for hclen > 4 && e.cl[pdCLOrder[hclen-1]] == 0 {
+		hclen--
+	}
+	dyn := 3 + 14 + 3*hclen + extra
+	for _, s := range rs {
+		sym := s & 0xff
+		dyn += int(e.cl[sym])
+		switch sym {
+		case 16:
+			dyn += 2
+		case 17:
+			dyn += 3
+		case 18:
+			dyn += 7
+		}
+	}
+	for i, f := range e.lf {
+		dyn += int(f) * int(e.ll[i])
+	}
+	for i, f := range e.df {
+		dyn += int(f) * int(e.dl[i])
+	}
+	best := min(fixed, dyn)
+	if (best+7)/8 > limit {
+		return dst, false
+	}
+	e.bw.reset(dst)
+	if fixed <= dyn {
+		e.bw.put(1, 1)
+		e.bw.put(1, 2)
+		var fc [288]uint16 // the fixed code counts 286 and 287 (RFC 1951 3.2.6)
+		pdCanon(pdFixedLL[:], fc[:])
+		copy(e.lc[:], fc[:286])
+		var fd [30]uint8
+		for i := range fd {
+			fd[i] = 5
+		}
+		pdCanon(fd[:], e.dc[:])
+		e.ll = [286]uint8(pdFixedLL[:286])
+		e.dl = fd
+	} else {
+		e.bw.put(1, 1)
+		e.bw.put(2, 2)
+		e.bw.put(uint64(hlit-257), 5)
+		e.bw.put(uint64(hdist-1), 5)
+		e.bw.put(uint64(hclen-4), 4)
+		for i := 0; i < hclen; i++ {
+			e.bw.put(uint64(e.cl[pdCLOrder[i]]), 3)
+		}
+		var cc [19]uint16
+		pdCanon(e.cl[:], cc[:])
+		for _, s := range rs {
+			sym := s & 0xff
+			e.bw.put(uint64(cc[sym]), uint(e.cl[sym]))
+			switch sym {
+			case 16:
+				e.bw.put(uint64(s>>8), 2)
+			case 17:
+				e.bw.put(uint64(s>>8), 3)
+			case 18:
+				e.bw.put(uint64(s>>8), 7)
+			}
+		}
+		pdCanon(e.ll[:], e.lc[:])
+		pdCanon(e.dl[:], e.dc[:])
+	}
+	for _, t := range e.toks {
+		if t&pdMatchFlag == 0 {
+			e.bw.put(uint64(e.lc[t]), uint(e.ll[t]))
+			continue
+		}
+		l, d := int(t>>16&0xff), int(t&0xffff)
+		c, x, v := pdLenCode(l)
+		e.bw.put(uint64(e.lc[257+c]), uint(e.ll[257+c]))
+		if x > 0 {
+			e.bw.put(uint64(v), uint(x))
+		}
+		c, x, v = pdDistCode(d)
+		e.bw.put(uint64(e.dc[c]), uint(e.dl[c]))
+		if x > 0 {
+			e.bw.put(uint64(v), uint(x))
+		}
+	}
+	e.bw.put(uint64(e.lc[256]), uint(e.ll[256]))
+	out := e.bw.flush()
+	if len(out)-len(dst) > limit {
+		return out, false
+	}
+	return out, true
+}
+
+func pdLenBase(code int) int { // smallest l (= length-3) of a length code
+	if code < 8 {
+		return code
+	}
+	if code == 28 {
+		return 255
+	}
+	e := (code-8)/4 + 1
+	return (4 | code&3) << e
+}
+
+type pdBits struct {
+	out []byte
+	acc uint64
+	n   uint
+}
+
+func (w *pdBits) reset(dst []byte) { w.out, w.acc, w.n = dst, 0, 0 }
+func (w *pdBits) put(v uint64, n uint) {
+	w.acc |= v << w.n
+	w.n += n
+	for w.n >= 32 {
+		w.out = binary.LittleEndian.AppendUint32(w.out, uint32(w.acc))
+		w.acc >>= 32
+		w.n -= 32
+	}
+}
+func (w *pdBits) flush() []byte {
+	for w.n > 0 {
+		w.out = append(w.out, byte(w.acc))
+		w.acc >>= 8
+		w.n -= min(w.n, 8)
+	}
+	return w.out
+}
+
+// pdCanon assigns canonical codes, bit-reversed for DEFLATE's LSB-first order.
+func pdCanon(lens []uint8, codes []uint16) {
+	var cnt, next [16]uint16
+	for _, l := range lens {
+		cnt[l]++
+	}
+	cnt[0] = 0
+	c := uint16(0)
+	for b := 1; b < 16; b++ {
+		c = (c + cnt[b-1]) << 1
+		next[b] = c
+	}
+	for i, l := range lens {
+		if l > 0 {
+			codes[i] = bits.Reverse16(next[l]) >> (16 - l)
+			next[l]++
+		}
+	}
+}
+
+type pdHuffScratch struct {
+	key  []uint64
+	sym  []int32
+	freq []int64
+	par  []int32
+	dep  []uint8
+}
+
+// pdHuffLens writes complete length-limited Huffman code lengths for freq to lens
+// (zero for unused symbols; a single used symbol is paired with a neighbour).
+func pdHuffLens(freq []int32, limit int, lens []uint8, s *pdHuffScratch) {
+	clear(lens)
+	s.key = s.key[:0]
+	for i, f := range freq {
+		if f > 0 {
+			s.key = append(s.key, uint64(f)<<16|uint64(i))
+		}
+	}
+	n := len(s.key)
+	if n == 0 {
+		return
+	}
+	if n == 1 {
+		o := int(s.key[0] & 0xffff)
+		lens[o] = 1
+		if o == 0 {
+			lens[1] = 1
+		} else {
+			lens[0] = 1
+		}
+		return
+	}
+	slices.Sort(s.key)
+	s.sym = s.sym[:0]
+	for _, k := range s.key {
+		s.sym = append(s.sym, int32(k&0xffff))
+	}
+	// Two-queue Huffman: leaves 0..n-1 (sorted), internal nodes n..2n-2.
+	s.freq = slices.Grow(s.freq[:0], 2*n)[:2*n-1]
+	s.par = slices.Grow(s.par[:0], 2*n)[:2*n-1]
+	for i, sy := range s.sym {
+		s.freq[i] = int64(freq[sy])
+	}
+	li, ii, next := 0, n, n
+	pick := func() int {
+		if li < n && (ii >= next || s.freq[li] <= s.freq[ii]) {
+			li++
+			return li - 1
+		}
+		ii++
+		return ii - 1
+	}
+	for next < 2*n-1 {
+		a, b := pick(), pick()
+		s.freq[next] = s.freq[a] + s.freq[b]
+		s.par[a], s.par[b] = int32(next), int32(next)
+		next++
+	}
+	s.dep = slices.Grow(s.dep[:0], 2*n)[:2*n-1]
+	s.dep[2*n-2] = 0
+	maxd := 0
+	for i := 2*n - 3; i >= 0; i-- {
+		s.dep[i] = s.dep[s.par[i]] + 1
+		if i < n {
+			maxd = max(maxd, int(s.dep[i]))
+		}
+	}
+	if maxd > limit {
+		// Clamp, then restore the Kraft equality in units of 2^-limit: lengthen the
+		// deepest codes below the limit (the rarest), then shorten the deepest ones.
+		total := int64(1) << limit
+		k := int64(0)
+		for i := 0; i < n; i++ {
+			if int(s.dep[i]) > limit {
+				s.dep[i] = uint8(limit)
+			}
+			k += int64(1) << (limit - int(s.dep[i]))
+		}
+		for k > total {
+			bi := -1
+			for i := 0; i < n; i++ { // leaves are by rising frequency: first deepest below limit
+				if int(s.dep[i]) < limit && (bi < 0 || s.dep[i] > s.dep[bi]) {
+					bi = i
+				}
+			}
+			k -= int64(1) << (limit - int(s.dep[bi]) - 1)
+			s.dep[bi]++
+		}
+		for k < total {
+			bi := -1
+			for i := n - 1; i >= 0; i-- { // most frequent first among equals
+				u := int64(1) << (limit - int(s.dep[i]))
+				if s.dep[i] > 1 && u <= total-k && (bi < 0 || s.dep[i] > s.dep[bi]) {
+					bi = i
+				}
+			}
+			k += int64(1) << (limit - int(s.dep[bi]))
+			s.dep[bi]--
+		}
+	}
+	for i := 0; i < n; i++ {
+		lens[s.sym[i]] = s.dep[i]
+	}
 }
 
 // lzrcWorthTrying is LZRC's cheap screen: false when b's order-0 entropy is
