@@ -1,0 +1,63 @@
+=== RUN   TestMA187RepeatedChunksAndCancellation
+--- PASS: TestMA187RepeatedChunksAndCancellation (0.15s)
+=== RUN   TestP2_PipeReaderCloseSemantics
+--- PASS: TestP2_PipeReaderCloseSemantics (0.12s)
+=== RUN   TestPackRun_RangesMatchOrdinaryReads
+=== RUN   TestPackRun_RangesMatchOrdinaryReads/digest/compress=false
+=== RUN   TestPackRun_RangesMatchOrdinaryReads/digest/compress=true
+=== RUN   TestPackRun_RangesMatchOrdinaryReads/locality/compress=false
+=== RUN   TestPackRun_RangesMatchOrdinaryReads/locality/compress=true
+--- PASS: TestPackRun_RangesMatchOrdinaryReads (0.36s)
+    --- PASS: TestPackRun_RangesMatchOrdinaryReads/digest/compress=false (0.09s)
+    --- PASS: TestPackRun_RangesMatchOrdinaryReads/digest/compress=true (0.10s)
+    --- PASS: TestPackRun_RangesMatchOrdinaryReads/locality/compress=false (0.08s)
+    --- PASS: TestPackRun_RangesMatchOrdinaryReads/locality/compress=true (0.09s)
+=== RUN   TestPackRun_LocalityCoalescesDigestDoesNot
+--- PASS: TestPackRun_LocalityCoalescesDigestDoesNot (0.12s)
+=== RUN   TestPackRun_BoundsAndFileReuse
+--- PASS: TestPackRun_BoundsAndFileReuse (0.25s)
+=== RUN   TestPackRun_RangeFetchesOnlyNeededChunks
+--- PASS: TestPackRun_RangeFetchesOnlyNeededChunks (0.05s)
+=== RUN   TestPackRun_TiersAndLooseCopyPreference
+=== RUN   TestPackRun_TiersAndLooseCopyPreference/warm
+=== RUN   TestPackRun_TiersAndLooseCopyPreference/cold
+--- PASS: TestPackRun_TiersAndLooseCopyPreference (0.13s)
+    --- PASS: TestPackRun_TiersAndLooseCopyPreference/warm (0.07s)
+    --- PASS: TestPackRun_TiersAndLooseCopyPreference/cold (0.06s)
+=== RUN   TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes
+=== RUN   TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/header/packed-copy
+=== RUN   TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/header/loose-copy
+=== RUN   TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/header/none
+=== RUN   TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/payload/packed-copy
+=== RUN   TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/payload/loose-copy
+=== RUN   TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/payload/none
+=== RUN   TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/deflate/packed-copy
+=== RUN   TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/deflate/loose-copy
+=== RUN   TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/deflate/none
+=== RUN   TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/truncate/packed-copy
+=== RUN   TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/truncate/loose-copy
+=== RUN   TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/truncate/none
+--- PASS: TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes (1.25s)
+    --- PASS: TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/header/packed-copy (0.08s)
+    --- PASS: TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/header/loose-copy (0.23s)
+    --- PASS: TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/header/none (0.14s)
+    --- PASS: TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/payload/packed-copy (0.10s)
+    --- PASS: TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/payload/loose-copy (0.09s)
+    --- PASS: TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/payload/none (0.08s)
+    --- PASS: TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/deflate/packed-copy (0.09s)
+    --- PASS: TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/deflate/loose-copy (0.08s)
+    --- PASS: TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/deflate/none (0.08s)
+    --- PASS: TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/truncate/packed-copy (0.10s)
+    --- PASS: TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/truncate/loose-copy (0.08s)
+    --- PASS: TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/truncate/none (0.08s)
+=== RUN   TestPackRun_BadPackStopsFurtherRuns
+--- PASS: TestPackRun_BadPackStopsFurtherRuns (0.05s)
+=== RUN   TestPackRun_NoncontiguousAndSingleChunk
+--- PASS: TestPackRun_NoncontiguousAndSingleChunk (0.07s)
+=== RUN   TestPackRun_ConcurrentReadersAndHTTP
+--- PASS: TestPackRun_ConcurrentReadersAndHTTP (0.09s)
+=== RUN   TestPackRun_HTTPCorruptionNeverReachesClient
+2026/12/06 13:40:24 zeros3: GET /b/rand aborted mid-stream: chunk read failed: pack: chunk 33eb8370c1735b4791a473feb4d1392392a9408f28b98ba531c7907c6ab2a364 is corrupt (content hash mismatch)
+--- PASS: TestPackRun_HTTPCorruptionNeverReachesClient (0.05s)
+PASS
+ok  	zeros3	2.689s

@@ -78,3 +78,5 @@ The audit branch root is historical. Work in a detached checkout of closed DF44 
 - **MA184** lease upload pipeline buffers on demand, preserving the six-buffer hard cap. Apply MA184/patches/selected.patch after MA183. Cumulative SHA-256: 29e2aeec3e830c4dbb4bee23c9a28479d935baa651644ba8235188dfc19c73bf.
 
 - **MA186** move small verified raw views into unused decoded capacity in mixed pipelined runs; no extra allocation. Apply MA186/patches/selected.patch directly after MA184. Cumulative SHA-256: 07bd10a14bc9f2b5bc24af76f3bdd672a10a56d3963b7e16c7c5a166b1fc77c5. MA185 stays an independent preview.
+
+- **MA187** coalesce bounded adjacent identical packed range references using one verified CAS chunk. Apply MA187/patches/selected.patch after MA186. Cumulative SHA-256: cc7f7fb3c80591f436d33c6ee750ea7033bc3eaa911d6ae00de4de2ca9470c7f.

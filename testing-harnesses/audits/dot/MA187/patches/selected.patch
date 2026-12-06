@@ -1,0 +1,71 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -48453,10 +48453,11 @@
+ }
+ 
+ type pipeTask struct {
++	repeat   bool
+ 	first, n int        // chunks [first, first+n)
+ 	sums     [][32]byte // run records; nil for a single chunk read through casRead
+ 	locs     []packLoc  // parallel to sums
+-	bytes    int64      // logical bytes
++	bytes    int64      // scheduling charge: one chunk when references share a buffer
+ 	done     chan struct{}
+ 	pr       *packRunReader // owns data's backing buffers until released
+ 	data     [][]byte
+@@ -48533,15 +48534,34 @@
+ 	for len(p.queue) < pipeMaxTasks && p.inflight < pipeInflightBytes && pl.idx < p.m.chunkCount() && pl.offset <= p.rng.end {
+ 		i, start := pl.idx, pl.offset
+ 		t := &pipeTask{first: i, n: 1, done: make(chan struct{})}
+-		if sums, locs, ok := pl.planOnly(i, p.m.sum(i), start); ok {
++		sum := p.m.sum(i)
++		if width := p.m.length(i); width > 0 {
++			// A run of exact adjacent references needs one verified CAS read.
++			// Keep each logical position and charge within the existing budget.
++			limit := max(1, min(int64(64), (pipeInflightBytes-p.inflight)/width))
++			for int64(t.n) < limit && i+t.n < p.m.chunkCount() && p.m.start(i+t.n) <= p.rng.end {
++				k := i + t.n
++				if p.m.length(k) != width || p.m.sum(k) != sum {
++					break
++				}
++				t.n++
++			}
++		}
++		if t.n > 1 {
++			t.repeat = true
++			t.sums = [][32]byte{sum}
++		} else if sums, locs, ok := pl.planOnly(i, sum, start); ok {
+ 			pl.prefetchRemote(i)
+ 			t.sums, t.locs, t.n = sums, locs, len(sums)
+ 		} else {
+-			t.sums = [][32]byte{p.m.sum(i)}
++			t.sums = [][32]byte{sum}
+ 		}
+ 		pl.idx += t.n
+ 		pl.offset = p.m.start(pl.idx)
+ 		t.bytes = pl.offset - start
++		if t.repeat {
++			t.bytes = p.m.length(i)
++		}
+ 		p.inflight += t.bytes
+ 		p.queue = append(p.queue, t)
+ 		p.wg.Add(1)
+@@ -48619,11 +48639,15 @@
+ 		k := p.curK
+ 		p.curK++
+ 		idx := p.cur.first + k
+-		sum := p.cur.sums[k]
++		wireK := k
++		if p.cur.repeat {
++			wireK = 0
++		}
++		sum := p.cur.sums[wireK]
+ 		var data []byte
+ 		var err error
+-		if k < len(p.cur.data) {
+-			data, err = p.cur.data[k], p.cur.errs[k]
++		if wireK < len(p.cur.data) {
++			data, err = p.cur.data[wireK], p.cur.errs[wireK]
+ 		} else {
+ 			err = errors.New("read canceled")
+ 		}
