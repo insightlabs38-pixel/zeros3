@@ -1,0 +1,64 @@
+=== RUN   TestLR86CarryPartialWords
+NATIVE86	402	174	1	1	15086646	dab68e6abbf6129a1f398148354c2f02d5285440f445ad532c4cb2f861683120
+--- PASS: TestLR86CarryPartialWords (0.62s)
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/first_record_appended
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/inside_the_second_window
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/before_fsync
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/validated
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/before_rename
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/after_rename
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/first_replacement_published
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/second_replacement_mid-write
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/before_obsolete_removal
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/between_removals
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/removed,_before_dir_fsync
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/completed
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/first_record_appended
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/inside_the_second_window
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/before_fsync
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/validated
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/before_rename
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/after_rename
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/first_replacement_published
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/second_replacement_mid-write
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/before_obsolete_removal
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/between_removals
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/removed,_before_dir_fsync
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/completed
+--- PASS: TestP3_RepackCrashPointsWithPipelinedStaging (4.03s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/first_record_appended (0.18s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/inside_the_second_window (0.12s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/before_fsync (0.16s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/validated (0.18s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/before_rename (0.15s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/after_rename (0.12s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/first_replacement_published (0.16s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/second_replacement_mid-write (0.13s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/before_obsolete_removal (0.13s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/between_removals (0.12s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/removed,_before_dir_fsync (0.12s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/completed (0.10s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/first_record_appended (0.09s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/inside_the_second_window (0.10s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/before_fsync (0.24s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/validated (0.51s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/before_rename (0.17s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/after_rename (0.14s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/first_replacement_published (0.14s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/second_replacement_mid-write (0.12s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/before_obsolete_removal (0.12s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/between_removals (0.12s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/removed,_before_dir_fsync (0.09s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/completed (0.10s)
+=== RUN   TestRepack_DuplicatePackedLocations
+--- PASS: TestRepack_DuplicatePackedLocations (0.10s)
+=== RUN   TestRepack_CorruptPrimaryFallsBackToDuplicate
+--- PASS: TestRepack_CorruptPrimaryFallsBackToDuplicate (0.03s)
+=== RUN   TestRepack_LooseCopyCountsAsSurvivingCopy
+--- PASS: TestRepack_LooseCopyCountsAsSurvivingCopy (0.06s)
+=== RUN   TestTierRebalance_MixedPacksAreRewritten
+--- PASS: TestTierRebalance_MixedPacksAreRewritten (0.08s)
+=== RUN   TestLocality_RepackKeepsSurvivorsInSourceOrder
+--- PASS: TestLocality_RepackKeepsSurvivorsInSourceOrder (0.00s)
+PASS

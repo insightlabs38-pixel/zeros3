@@ -1,0 +1,9 @@
+# LR86 reproduction and scope
+
+Preferred MA141 base SHA-256 37215057f621d7331aff03b48d7a0ec342e46033e7670db0d2575c671f8dd4a2 on closed DF44. Separate temporary Go module (Go 1.27, two logical CPUs) containing masks86_test.go and fused86_test.go. Run both TestOrdered86 and TestFused86; benchmark Mask86 and Fused86 with -benchmem -benchtime 65ms -count 3 (fused was 75ms). Use summary86.py on the reproduced logs or the concatenated split raw files.
+
+Conversion experiment accepts precomputed flags and includes conversion/iteration, versus cloning byte flags. Fused experiment simulates a flag produced during each probe, records it directly into either byte or word storage, then counts/enumerates exactly the required positions. Callback does deliberately cheap deterministic computation and no filesystem reads. Benchmark outputs are not whole-engine forecasts.
+
+Cases: 257, 32,768, and 262,144 candidate rows; all hit, random sparse misses, clustered misses, half missing, all missing. Run control stores ordinary intervals, not Zombit. Sparse ordinal control uses uint32 indexes. Keep exact baseline ordinal order and any terminal 1–31 slot padding unobservable. Shape-specific cold proof work dominates the small metadata loop in an actual packed/remote workload; no general performance inference without integrated profile.
+
+Native comparison uses the provided packed-probe-screen patch, applied only to preferred MA141 source, and native86_test.go alongside the original Go package tests. The old and new binaries should compare NATIVE86 receipts byte-for-byte. Candidate worker mapping: same original 32 adjacent rows per unit of work, exclusive per-word writer until probes join, then scan bits in ascending word/bit order. Failed reads still mean “requires carry”; inspection and authenticated copy gates are unchanged.
