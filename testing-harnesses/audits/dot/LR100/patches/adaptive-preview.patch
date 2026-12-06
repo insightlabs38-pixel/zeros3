@@ -1,0 +1,103 @@
+--- zeros3.go
++++ zeros3.go
+@@ -29523,6 +29523,74 @@
+ 	return prefix, delimiter, keyMarker, uploadIDMarker, maxUploads, nil
+ }
+ 
++type location100 struct {
++	i    int
++	pack int32
++	off  uint64
++}
++
++func manifestOrder100(s *Store, rows []listedObject) []location100 {
++	st := s.packSnap()
++	out := make([]location100, len(rows))
++	for i, row := range rows {
++		v := location100{i: i, pack: -1}
++		if loc, ok := st.lookup(row.entry.manifestSHA256); ok {
++			v.pack = loc.pack
++			v.off = loc.off
++		}
++		out[i] = v
++	}
++	slices.SortFunc(out, func(a, b location100) int {
++		if d := cmp.Compare(a.pack, b.pack); d != 0 {
++			return d
++		}
++		if d := cmp.Compare(a.off, b.off); d != 0 {
++			return d
++		}
++		return cmp.Compare(a.i, b.i)
++	})
++	return out
++}
++func groupedManifestTimes100(s *Store, rows []listedObject) ([]time.Time, error) {
++	times := make([]time.Time, len(rows))
++	errs := make([]error, len(rows))
++	var h packHandles
++	defer h.close()
++	for _, x := range manifestOrder100(s, rows) {
++		times[x.i], errs[x.i] = s.manifestCreatedAt(rows[x.i].entry, &h)
++	}
++	for _, err := range errs {
++		if err != nil {
++			return nil, err
++		}
++	}
++	return times, nil
++}
++
++// A prefix sample is a hint only. A false positive still verifies every
++// object via the same authority, and wire order is not changed.
++func wantGrouped100(s *Store, rows []listedObject) bool {
++	if len(rows) < 64 {
++		return false
++	}
++	st := s.packSnap()
++	var prior int32 = -1
++	transitions, packed, cached := 0, 0, 0
++	for _, r := range rows[:32] {
++		if s.mcache.peek(r.entry.manifestSHA256, r.entry.manifestUUID) != nil {
++			cached++
++		}
++		if loc, ok := st.lookup(r.entry.manifestSHA256); ok {
++			packed++
++			if prior != -1 && prior != loc.pack {
++				transitions++
++			}
++			prior = loc.pack
++		}
++	}
++	return packed >= 28 && cached < 8 && transitions >= 12
++}
++
+ func (srv *Server) handleListObjectsV2(w http.ResponseWriter, bucket, rawQuery string) {
+ 	listType, prefix, delimiter, continuationToken, encodingType, maxKeys, err := parseListObjectsV2Query(rawQuery)
+ 	if err != nil {
+@@ -29583,8 +29651,23 @@
+ 		h = &handle
+ 		defer handle.close()
+ 	}
+-	for _, obj := range page.contents {
+-		createdAt, merr := srv.store.manifestCreatedAt(obj.entry, h)
++	var grouped []time.Time
++	if wantGrouped100(srv.store, page.contents) {
++		var err error
++		grouped, err = groupedManifestTimes100(srv.store, page.contents)
++		if err != nil {
++			writeS3Error(w, "InternalError", err.Error(), "/"+bucket)
++			return
++		}
++	}
++	for i, obj := range page.contents {
++		var createdAt time.Time
++		var merr error
++		if grouped != nil {
++			createdAt = grouped[i]
++		} else {
++			createdAt, merr = srv.store.manifestCreatedAt(obj.entry, h)
++		}
+ 		if merr != nil {
+ 			writeS3Error(w, "InternalError", merr.Error(), "/"+bucket)
+ 			return

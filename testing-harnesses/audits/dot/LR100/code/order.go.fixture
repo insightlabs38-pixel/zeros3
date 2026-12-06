@@ -1,0 +1,95 @@
+package main
+
+import (
+ "cmp"
+ "slices"
+ "sync"
+ "time"
+)
+type timeResult100 struct { stamp time.Time; err error }
+type location100 struct { i int; pack int32; off uint64 }
+func manifestOrder100(s *Store, rows []listedObject) []location100 {
+ st:=s.packSnap()
+ out:=make([]location100,len(rows))
+ for i,row:=range rows {
+  v:=location100{i:i,pack:-1}
+  if loc,ok:=st.lookup(row.entry.manifestSHA256);ok{v.pack=loc.pack;v.off=loc.off}
+  out[i]=v
+ }
+ slices.SortFunc(out,func(a,b location100)int{
+  if d:=cmp.Compare(a.pack,b.pack);d!=0{return d}
+  if d:=cmp.Compare(a.off,b.off);d!=0{return d}
+  return cmp.Compare(a.i,b.i)
+ })
+ return out
+}
+func manifestTimes100(s *Store, rows []listedObject, mode int)([]timeResult100,error){
+ r:=make([]timeResult100,len(rows))
+ if mode==2 {
+  order:=manifestOrder100(s,rows)
+  var h packHandles; defer h.close()
+  for _,x:=range order {r[x.i].stamp,r[x.i].err=s.manifestCreatedAt(rows[x.i].entry,&h)}
+ } else if mode==3||mode==4 {
+  width:=2
+  if mode==4{width=4}
+  var wg sync.WaitGroup
+  for k:=range width{
+   start,end:=len(rows)*k/width,len(rows)*(k+1)/width
+   wg.Go(func(){
+    var h packHandles; defer h.close()
+    for i:=start;i<end;i++ {r[i].stamp,r[i].err=s.manifestCreatedAt(rows[i].entry,&h)}
+   })
+  }
+  wg.Wait()
+ } else {
+  var h packHandles;defer h.close()
+  if mode==1 {
+   // A bounded request-local file hold. Use the pack index only to pick a
+   // slot; manifestCreatedAt always resolves and verifies actual bytes.
+   var handles [4]packHandles;defer func(){for i:=range handles{handles[i].close()}}()
+   var st *packState
+   var pack [4]int32
+   var valid [4]bool
+   var aged [4]int
+   for i,x:=range rows{
+    now:=s.packSnap()
+    if st!=now{
+     for k:=range handles{handles[k].close()}
+     valid=[4]bool{};st=now
+    }
+    loc,ok:=now.lookup(x.entry.manifestSHA256)
+    which:=0
+    if !ok {r[i].stamp,r[i].err=s.manifestCreatedAt(x.entry,nil);if r[i].err!=nil{return nil,r[i].err};continue}
+    for k:=range handles{
+     if valid[k]&&pack[k]==loc.pack{which=k;break}
+     if !valid[k]||valid[which]&&aged[k]<aged[which]{which=k}
+    }
+    valid[which],pack[which],aged[which]=true,loc.pack,i
+    r[i].stamp,r[i].err=s.manifestCreatedAt(x.entry,&handles[which])
+    if r[i].err!=nil{return nil,r[i].err}
+   }
+  } else {
+   for i,x:=range rows{r[i].stamp,r[i].err=s.manifestCreatedAt(x.entry,&h);if r[i].err!=nil{return nil,r[i].err}}
+  }
+ }
+ for _,x:=range r {if x.err!=nil{return nil,x.err}}
+ return r,nil
+}
+
+// A prefix sample is a hint only. A false positive still verifies every
+// object via the same authority, and wire order is not changed.
+func wantGrouped100(s *Store, rows []listedObject) bool {
+ if len(rows)<64{return false}
+ st:=s.packSnap()
+ var prior int32=-1
+ transitions,packed,cached:=0,0,0
+ for _,r:=range rows[:32]{
+  if s.mcache.peek(r.entry.manifestSHA256,r.entry.manifestUUID)!=nil{cached++}
+  if loc,ok:=st.lookup(r.entry.manifestSHA256);ok{
+   packed++
+   if prior!=-1&&prior!=loc.pack{transitions++}
+   prior=loc.pack
+  }
+ }
+ return packed >= 28 && cached < 8 && transitions>=12
+}
