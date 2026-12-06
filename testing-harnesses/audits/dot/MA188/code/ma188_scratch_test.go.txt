@@ -1,0 +1,54 @@
+package main
+
+import (
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func TestMA188WorkerScratch(t *testing.T) {
+	s, err := OpenStore(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	if err := os.MkdirAll(tierPackDir(s.root, tierHot), 0700); err != nil {
+		t.Fatal(err)
+	}
+	makePack := func(n int) string {
+		b, e := s.newPackBuilder(tierHot, nil, n)
+		if e != nil {
+			t.Fatal(e)
+		}
+		for i := 0; i < n; i++ {
+			p := []byte(fmt.Sprintf("%08d:%08d", n, i))
+			b.Add(sha256.Sum256(p), p)
+		}
+		staged, _, e := b.Finish()
+		if e != nil {
+			t.Fatal(e)
+		}
+		name := filepath.Join(tierPackDir(s.root, tierHot), fmt.Sprintf("%x%s", b.sum, packFileSuffix))
+		if e = os.Rename(staged, name); e != nil {
+			t.Fatal(e)
+		}
+		return name
+	}
+	var w packIndexWorker
+	for _, x := range []struct{ n, want int }{{1, 8 << 10}, {157, 8 << 10}, {158, 256 << 10}, {2, 256 << 10}} {
+		path := makePack(x.n)
+		dst := make([]locRec, x.n)
+		got, lo, hi, e := w.load(path, dst, 0, tierHot)
+		if e != nil || lo != 0 || hi != x.n || got.records != x.n || w.br.Size() != x.want {
+			t.Fatalf("%d rows: recorded %d [%d,%d), buffer %d, err %v", x.n, got.records, lo, hi, w.br.Size(), e)
+		}
+		for i, d := range dst {
+			p := []byte(fmt.Sprintf("%08d:%08d", x.n, i))
+			if d.sum != sha256.Sum256(p) {
+				t.Fatalf("wrong row %d", i)
+			}
+		}
+	}
+}

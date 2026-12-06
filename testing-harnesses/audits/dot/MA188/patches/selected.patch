@@ -1,0 +1,19 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -8862,8 +8862,14 @@
+ 	if err != nil {
+ 		return packInfo{}, 0, 0, err
+ 	}
+-	if w.br == nil {
+-		w.br = bufio.NewReaderSize(nil, 256<<10)
++	// Most small indexes fit in one 8 KiB fill. Only packs whose footer
++	// hint needs more space grow the worker's reusable scan buffer.
++	scanSize := 8 << 10
++	if len(dst) > scanSize/packIndexEntrySize {
++		scanSize = 256 << 10
++	}
++	if w.br == nil || w.br.Size() < scanSize {
++		w.br = bufio.NewReaderSize(nil, scanSize)
+ 	}
+ 	info := packInfo{path: path, size: size, tier: t}
+ 	out := dst

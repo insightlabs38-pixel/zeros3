@@ -1,0 +1,85 @@
+//go:build linux && amd64
+
+package main
+
+import (
+	"fmt"
+	"os"
+	"runtime"
+	"strconv"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func ma188Int(k string, def int) int {
+	if s := os.Getenv(k); s != "" {
+		v, e := strconv.Atoi(s)
+		if e != nil {
+			panic(e)
+		}
+		return v
+	}
+	return def
+}
+
+func TestMA188OpenPanel(t *testing.T) {
+	root := os.Getenv("MA188_ROOT")
+	if root == "" {
+		t.Skip("set generated fixture")
+	}
+	files, e := listPackInventory(root, 1)
+	if e != nil {
+		t.Fatal(e)
+	}
+	n := ma188Int("MA188_N", len(files))
+	if len(files) != n {
+		t.Fatal("fixture count", len(files), n)
+	}
+	which := os.Getenv("MA188_VARIANT")
+	cold := os.Getenv("MA188_COLD") == "1"
+	// Prime code and verify a known baseline shape before timing.
+	check := func(s *Store) {
+		st := s.packSnap()
+		if len(st.packs) != n || len(st.bad) != 0 {
+			t.Fatalf("packs %d bad %v", len(st.packs), st.bad)
+		}
+		if n > 0 && len(st.levels) != 1 {
+			t.Fatalf("locator levels %d", len(st.levels))
+		}
+	}
+	s, e := OpenStore(root)
+	if e != nil {
+		t.Fatal(e)
+	}
+	check(s)
+	s.Close()
+	for i := 0; i < ma188Int("MA188_REPEAT", 5); i++ {
+		runtime.GC()
+		if cold {
+			for _, f := range files {
+				fd, er := os.Open(f.path)
+				if er != nil {
+					t.Fatal(er)
+				}
+				_, _, er2 := syscall.Syscall6(syscall.SYS_FADVISE64, fd.Fd(), 0, 0, 4, 0, 0)
+				fd.Close()
+				if er2 != 0 {
+					t.Fatal(er2)
+				}
+			}
+		}
+		var a, b runtime.MemStats
+		runtime.ReadMemStats(&a)
+		start := time.Now()
+		s, e := OpenStore(root)
+		dt := time.Since(start)
+		runtime.ReadMemStats(&b)
+		if e != nil {
+			t.Fatal(e)
+		}
+		check(s)
+		s.Close()
+		fmt.Printf("MA188 variant=%s packs=%d cold=%t p=%d run=%d ns=%d alloc=%d\n", which, n, cold, runtime.GOMAXPROCS(0), i, dt.Nanoseconds(), b.TotalAlloc-a.TotalAlloc)
+	}
+}
