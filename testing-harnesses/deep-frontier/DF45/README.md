@@ -1,6 +1,6 @@
 # DF45 · Semantic cache longevity and analytical reuse
 
-**Verdict: pending qualification.** The plan cache no longer dies with the executable. Each kind's keys now bind
+**Verdict: DF45_EFFECTIVE.** The plan cache no longer dies with the executable. Each kind's keys now bind
 a generated digest of that kind's producer code. The digest comes from a go/types static closure with declared
 boundaries, and a guard test keeps it current. Under a byte budget, valuable kinds displace cheaper ones.
 On a fresh holdout, compatible upgrades cost 0.38x the incumbent's optimize CPU. A real producer change still
@@ -57,7 +57,13 @@ Dev (`raw/dev`, 3 runs) gave the same picture. Compatible upgrades cost 0.17-0.2
   stays covered.
 - Real SIGKILL check (`raw/crash`): 23 kills in 30 runs, then the oracle plan every time. The DF44 binary reads
   and deep-verifies a DF45 store, and DF45 reads the store again after it.
-- `fast` PASS. Root-qualify, authority, race: see LEDGER.
+- `fast` PASS. Root-qualify (strict) PASS: 2265 = 2017 pass + 248 policy skip, +7 tests, no PASS->SKIP.
+- Authority PASS, both lanes: hook 1908 + 237, native 109 + 11. G1 ledger exit 0 (295 tests, 36 invariants).
+- Targeted race (DF24/DF28/DF45 behavior tests): 21 pass, 3 skip. Static checks clean: gofmt, vet, standard
+  library only; the `-trimpath` build is reproducible (`8c068eb2…`); the new commits are all by
+  insightlabs38-pixel.
+- NOT RUN: fuzz (no new parser or persistent format: entry frames are unchanged), full race, multi-hour lab,
+  real cloud.
 
 ## Not solved (IDEAS.md)
 - Prices sit inside P, so a pricer change invalidates P (D45-I1).

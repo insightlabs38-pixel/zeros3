@@ -55,3 +55,14 @@
   skip; +7 DF45 tests, none removed, no PASS->SKIP (`raw/qual/added-removed.txt`); costs-normal(.meta).json and
   baseline-normal.tsv refreshed from this run. TestDF28PlanCacheUpgrade premise changed (any new executable ->
   a toolchain identity change); invariant kept, TestDF45UpgradeKeepsProducerKinds covers the new premise.
+- Authority PASS 20:14-20:37Z: hook 1908 pass + 237 skip, native 109 + 11 (reused under the identical binary);
+  no acknowledgement needed; g1_ledger exit 0 (295 tests, 36 invariants). `raw/authority`.
+- Race (t1run, 24 selected: DF24, DF28, DF45 behavior tests): 21 pass, 3 skip, 0 fail (`raw/race`).
+- Static (`raw/static.txt`): gofmt/vet clean, std only, reproducible -trimpath 8c068eb2; f59a37a6..HEAD all
+  insightlabs38-pixel, no trailers. Fuzz NOT RUN (no new parser/format).
+
+## Close (20:45Z)
+- Verdict DF45_EFFECTIVE. Adopted: per-kind producer identity (generated closure digests + guard test, build
+  binding, policy normalization) and kind-ranked value admission. h45 frozen rules R1-R8 all PASS.
+- Unresolved (IDEAS): prices inside P (I1), F/K/L/N boundaries (I2), D/E width (I3), rollback window (I4),
+  untested `-buildvcs=false` builds trust the table (I5). main 2ac9caba untouched. Successor not launched.
