@@ -1,0 +1,32 @@
+File: native.test
+Build ID: 3da8accd4d6809d31c372794b891f2a184e70fbc
+Type: cpu
+Time: 2026-12-06 07:21:33 EST
+Duration: 1.81s, Total samples = 1.80s (99.54%)
+Showing nodes accounting for 1.80s, 100% of 1.80s total
+Showing top 24 nodes out of 42
+      flat  flat%   sum%        cum   cum%
+     0.55s 30.56% 30.56%      0.60s 33.33%  command-line-arguments.fill89
+     0.43s 23.89% 54.44%      0.43s 23.89%  crypto/internal/fips140/sha256.blockSHANI
+     0.19s 10.56% 65.00%      0.30s 16.67%  command-line-arguments.inflateInto
+     0.18s 10.00% 75.00%      1.05s 58.33%  command-line-arguments.(*decoder89).decode
+     0.13s  7.22% 82.22%      0.22s 12.22%  command-line-arguments.(*decoder89).decode.func1 (inline)
+     0.10s  5.56% 87.78%      0.10s  5.56%  runtime.memmove
+     0.05s  2.78% 90.56%      0.07s  3.89%  command-line-arguments.(*wire89).uv
+     0.05s  2.78% 93.33%      0.06s  3.33%  command-line-arguments.infBuild
+     0.03s  1.67% 95.00%      0.03s  1.67%  command-line-arguments.infCopy
+     0.02s  1.11% 96.11%      0.02s  1.11%  command-line-arguments.(*wire89).take (inline)
+     0.02s  1.11% 97.22%      0.02s  1.11%  encoding/binary.Uvarint (inline)
+     0.01s  0.56% 97.78%      0.01s  0.56%  encoding/binary.littleEndian.Uint64 (inline)
+     0.01s  0.56% 98.33%      0.01s  0.56%  internal/runtime/atomic.(*UnsafePointer).StoreNoWB
+     0.01s  0.56% 98.89%      0.01s  0.56%  math/bits.Reverse16 (inline)
+     0.01s  0.56% 99.44%      0.01s  0.56%  runtime.casgstatus
+     0.01s  0.56%   100%      0.01s  0.56%  runtime.memclrNoHeapPointers
+         0     0%   100%      1.35s 75.00%  command-line-arguments.(*decoder89).get
+         0     0%   100%      0.02s  1.11%  command-line-arguments.(*wire89).bound (inline)
+         0     0%   100%      0.01s  0.56%  command-line-arguments.(*wire89).byte (inline)
+         0     0%   100%      1.78s 98.89%  command-line-arguments.BenchmarkLR89Native.func1
+         0     0%   100%      0.06s  3.33%  command-line-arguments.infDynamic
+         0     0%   100%      0.30s 16.67%  command-line-arguments.inflateExact
+         0     0%   100%      0.43s 23.89%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0%   100%      0.43s 23.89%  crypto/internal/fips140/sha256.block

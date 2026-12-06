@@ -1,0 +1,40 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR89Native/Apache/false-2         	     619	    164302 ns/op	1042.22 MB/s	     106 B/op	       0 allocs/op
+BenchmarkLR89Native/Apache/false-2         	     630	    168269 ns/op	1017.65 MB/s	     208 B/op	       0 allocs/op
+BenchmarkLR89Native/Apache/false-2         	     456	    227517 ns/op	 752.64 MB/s	     288 B/op	       0 allocs/op
+BenchmarkLR89Native/Apache/false-2         	     608	    170113 ns/op	1006.62 MB/s	     108 B/op	       0 allocs/op
+BenchmarkLR89Native/Apache/false-2         	     604	    170419 ns/op	1004.81 MB/s	     108 B/op	       0 allocs/op
+BenchmarkLR89Native/Apache/false-2         	     620	    167635 ns/op	1021.50 MB/s	     106 B/op	       0 allocs/op
+BenchmarkLR89Native/Apache/true-2          	     338	    309228 ns/op	 553.76 MB/s	     767 B/op	       0 allocs/op
+BenchmarkLR89Native/Apache/true-2          	     314	    317056 ns/op	 540.09 MB/s	     408 B/op	       0 allocs/op
+BenchmarkLR89Native/Apache/true-2          	     332	    313118 ns/op	 546.88 MB/s	     584 B/op	       0 allocs/op
+BenchmarkLR89Native/Apache/true-2          	     324	    354294 ns/op	 483.32 MB/s	     598 B/op	       0 allocs/op
+BenchmarkLR89Native/Apache/true-2          	     294	    334678 ns/op	 511.65 MB/s	     882 B/op	       0 allocs/op
+BenchmarkLR89Native/Apache/true-2          	     301	    330972 ns/op	 517.38 MB/s	     426 B/op	       0 allocs/op
+BenchmarkLR89Native/OpenSSH/false-2        	     450	    235130 ns/op	 957.83 MB/s	     146 B/op	       0 allocs/op
+BenchmarkLR89Native/OpenSSH/false-2        	     430	    255841 ns/op	 880.30 MB/s	     305 B/op	       0 allocs/op
+BenchmarkLR89Native/OpenSSH/false-2        	     382	    227212 ns/op	 991.22 MB/s	     343 B/op	       0 allocs/op
+BenchmarkLR89Native/OpenSSH/false-2        	     446	    228493 ns/op	 985.66 MB/s	     294 B/op	       0 allocs/op
+BenchmarkLR89Native/OpenSSH/false-2        	     465	    225838 ns/op	 997.25 MB/s	     282 B/op	       0 allocs/op
+BenchmarkLR89Native/OpenSSH/false-2        	     451	    228435 ns/op	 985.91 MB/s	     145 B/op	       0 allocs/op
+BenchmarkLR89Native/OpenSSH/true-2         	     236	    437880 ns/op	 514.33 MB/s	     776 B/op	       0 allocs/op
+BenchmarkLR89Native/OpenSSH/true-2         	     234	    418822 ns/op	 537.74 MB/s	     782 B/op	       0 allocs/op
+BenchmarkLR89Native/OpenSSH/true-2         	     235	    415519 ns/op	 542.01 MB/s	     779 B/op	       0 allocs/op
+BenchmarkLR89Native/OpenSSH/true-2         	     235	    413664 ns/op	 544.44 MB/s	     779 B/op	       0 allocs/op
+BenchmarkLR89Native/OpenSSH/true-2         	     246	    423393 ns/op	 531.93 MB/s	     744 B/op	       0 allocs/op
+BenchmarkLR89Native/OpenSSH/true-2         	     240	    433629 ns/op	 519.38 MB/s	     763 B/op	       0 allocs/op
+BenchmarkLR89Native/HDFS/false-2           	     166	    572290 ns/op	 502.98 MB/s	    1185 B/op	       0 allocs/op
+BenchmarkLR89Native/HDFS/false-2           	     160	    573476 ns/op	 501.94 MB/s	     411 B/op	       0 allocs/op
+BenchmarkLR89Native/HDFS/false-2           	     184	    557618 ns/op	 516.21 MB/s	     713 B/op	       0 allocs/op
+BenchmarkLR89Native/HDFS/false-2           	     169	    584266 ns/op	 492.67 MB/s	     389 B/op	       0 allocs/op
+BenchmarkLR89Native/HDFS/false-2           	     151	    841118 ns/op	 342.22 MB/s	     869 B/op	       0 allocs/op
+BenchmarkLR89Native/HDFS/false-2           	     178	    552105 ns/op	 521.36 MB/s	     369 B/op	       0 allocs/op
+BenchmarkLR89Native/HDFS/true-2            	     176	    562740 ns/op	 511.51 MB/s	     746 B/op	       0 allocs/op
+BenchmarkLR89Native/HDFS/true-2            	     187	    539793 ns/op	 533.26 MB/s	     351 B/op	       0 allocs/op
+BenchmarkLR89Native/HDFS/true-2            	     162	    569222 ns/op	 505.69 MB/s	     406 B/op	       0 allocs/op
+BenchmarkLR89Native/HDFS/true-2            	     182	    584757 ns/op	 492.25 MB/s	     721 B/op	       0 allocs/op
+BenchmarkLR89Native/HDFS/true-2            	     157	    568585 ns/op	 506.25 MB/s	     419 B/op	       0 allocs/op
+BenchmarkLR89Native/HDFS/true-2            	     176	    583084 ns/op	 493.66 MB/s	    1118 B/op	       0 allocs/op
+PASS
