@@ -1,0 +1,80 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"os"
+	"runtime"
+	"strconv"
+	"testing"
+	"time"
+)
+
+func TestLR135CheckpointOpen(t *testing.T) {
+	root := os.Getenv("LR135_STORE")
+	if root == "" {
+		t.Skip("set fixture store")
+	}
+	tail, _ := strconv.Atoi(os.Getenv("LR135_TAIL"))
+	w, _ := strconv.Atoi(os.Getenv("LR135_W"))
+	if w >= 16 {
+		lr135Window = w << 10
+	}
+	t.Setenv("ZEROS3_JOURNAL_FORMAT", "j2")
+	t.Setenv("ZEROS3_NAMESPACE_CHECKPOINT", "on")
+	const covered = 2048
+	if os.Getenv("LR135_BUILD") == "1" {
+		s, e := OpenStore(root)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if e = s.CreateBucket("bench"); e != nil {
+			t.Fatal(e)
+		}
+		for i := 0; i < covered+tail; i++ {
+			if i == covered {
+				if e = s.nsConsolidate(true); e != nil {
+					t.Fatal(e)
+				}
+			}
+			if _, e = s.PutObject("bench", fmt.Sprintf("row-%05d", i), ma207Body(i), "", nil); e != nil {
+				t.Fatal(e)
+			}
+		}
+		if e = s.Close(); e != nil {
+			t.Fatal(e)
+		}
+		return
+	}
+	for rep := range 8 {
+		runtime.GC()
+		var a, b runtime.MemStats
+		runtime.ReadMemStats(&a)
+		now := time.Now()
+		s, e := OpenStoreShared(root)
+		dt := time.Since(now)
+		runtime.ReadMemStats(&b)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if s.ns.gen == nil || s.journal.group == nil || s.JournalTail() != nil || s.ns.gen.meta.Sequence != covered+1 ||
+			s.journal.group.sequence != uint64(covered+tail+1) {
+			t.Fatal("unexpected checkpoint cut or grouped replay")
+		}
+		remaining := s.journal.group.end - s.ns.gen.meta.Offset
+		for i := range 67 {
+			row := (i*137 + covered - 5) % (covered + tail)
+			if i < tail && i < 13 {
+				row = covered + i*(tail-1)/12
+			}
+			_, got, e := s.GetObject("bench", fmt.Sprintf("row-%05d", row))
+			if e != nil || !bytes.Equal(got, ma207Body(row)) {
+				t.Fatalf("row=%d err=%v", row, e)
+			}
+		}
+		if e = s.Close(); e != nil {
+			t.Fatal(e)
+		}
+		fmt.Printf("LR135CP w=%d tail=%d remaining=%d rep=%d ns=%d heap=%d alloc=%d\n", w, tail, remaining, rep, dt.Nanoseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs)
+	}
+}

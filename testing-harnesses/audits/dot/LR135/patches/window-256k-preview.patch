@@ -1,0 +1,11 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -17423,7 +17423,7 @@
+ 	remaining := end - pos.end
+ 	// Preserve a full header window, but a small log cannot use the
+ 	// normal read-ahead capacity.
+-	buffer := int(min(int64(journalReadBuffer), max(int64(journalGroupBegin), remaining)))
++	buffer := int(min(int64(256<<10), max(int64(journalGroupBegin), remaining)))
+ 	r := bufio.NewReaderSize(io.NewSectionReader(f, pos.end, remaining), buffer)
+ 	for pos.end < end {
+ 		h, err := r.Peek(journalGroupBegin)

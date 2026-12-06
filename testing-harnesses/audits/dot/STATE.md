@@ -1,2 +1,2 @@
 # Audit checkpoint
-LR135 active: validate fixed journal read windows on ext4 against MA207. MA207 is the selected cap-only base; no literature candidate selected.
+LR135 complete; reduced J2 window preview only; MA207 selected cap unchanged. Next MA208: legacy J1 full and checkpointed replay buffers plus sealed-journal writer staging control.
