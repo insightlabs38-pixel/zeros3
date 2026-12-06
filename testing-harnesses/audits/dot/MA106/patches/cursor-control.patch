@@ -1,0 +1,71 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -132585,7 +132585,20 @@
+ func (v *repIXWindowView) Size() int64 { return v.size }
+ 
+ // Port source: zeros3-z3/idxref/window.go
++// A cursor is used only by one private, ordered encode phase. Shared
++// views remain immutable, and random/backward readers keep the original search.
++type repDXMaskCursor struct {
++	v     *repIXWindowView
++	patch int
++}
++
++func (c *repDXMaskCursor) ReadAt(b []byte, off int64) (int, error) {
++	return c.v.repIXreadAt(b, off, c)
++}
+ func (v *repIXWindowView) ReadAt(b []byte, off int64) (int, error) {
++	return v.repIXreadAt(b, off, nil)
++}
++func (v *repIXWindowView) repIXreadAt(b []byte, off int64, c *repDXMaskCursor) (int, error) {
+ 	if off < 0 {
+ 		return 0, fmt.Errorf("negative payload offset")
+ 	}
+@@ -132612,7 +132625,26 @@
+ 		if got != len(dst) {
+ 			return n + got, io.ErrUnexpectedEOF
+ 		}
+-		j := sort.Search(len(v.patches), func(j int) bool { return v.patches[j].Off+int64(v.patches[j].Len) > file })
++		j := 0
++		found := false
++		if c != nil {
++			j = c.patch
++			if j == 0 || v.patches[j-1].Off+int64(v.patches[j-1].Len) <= file {
++				for k := 0; k < 32; k++ {
++					if j == len(v.patches) || v.patches[j].Off+int64(v.patches[j].Len) > file {
++						found = true
++						break
++					}
++					j++
++				}
++			}
++		}
++		if !found {
++			j = sort.Search(len(v.patches), func(j int) bool { return v.patches[j].Off+int64(v.patches[j].Len) > file })
++		}
++		if c != nil {
++			c.patch = j
++		}
+ 		for ; j < len(v.patches) && v.patches[j].Off < file+take; j++ {
+ 			p := &v.patches[j]
+ 			a, z := p.Off, p.Off+int64(p.Len)
+@@ -134456,6 +134488,10 @@
+ 	presize := mode == "reserve" || mode == "all"
+ 	var streamScratch [repDXnumStream][]byte
+ 	st.Payload = int(payload.Size())
++	var recordReader io.ReaderAt = payload
++	if mode == "cursor" || mode == "all" {
++		recordReader = &repDXMaskCursor{v: payload}
++	}
+ 	secs := f.repDXSectionsReserved(w, true, presize)
+ 	if err := spool.Rewind(); err != nil {
+ 		return nil, err
+@@ -134472,7 +134508,7 @@
+ 			if i+1 < len(sc.Items) {
+ 				end = sc.Items[i+1]
+ 			}
+-			h, err := repIXFNVRange(payload, int64(st), int64(end), scratch)
++			h, err := repIXFNVRange(recordReader, int64(st), int64(end), scratch)
+ 			if err != nil {
+ 				return nil, err
+ 			}

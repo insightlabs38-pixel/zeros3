@@ -1,0 +1,11 @@
+# MA106 scope and validation
+
+Baseline: closed DF41 plus the audited stack through LR61. The source region is the native DEX streaming representation, from configuration and immutable mask to interval-based component emission. No ordinary PUT, remote storage, protection, file format, chunk decisions or managed authority changes. CLR and native small fixtures are independent controls.
+
+The source copy lane builds the same length-framed component with one exact-capacity allocation. The original underlying ReadAt sees the same requested payload size, order, and error. The candidate does not reuse emitted bytes. Sinks may retain all emitted components; the test verifies each digest after traversal. It interrupts first/middle callbacks and first/middle/late physical reads and checks exact trace, phase, return and callback-error receipts. The small direct-envelope oracle also stresses zero/one length and the 127/128 and 16,383/16,384 header transitions.
+
+The scratch lane retains at most 64 KiB per stream beyond the current component (six streams). Accumulators use separate backing storage from the newly allocated emitted component. The advertised bound is on retained scratch capacity between components, not peak heap while a large component is assembled. The reservation lane pre-counts variable section items and sizes fixed records by the existing width/geometry; it does not change leading starts, final interval ends, section/cut order, or masked FNV inputs. Keeping an exact one-cut sequence matters more than saving any of these over-allocations.
+
+The experimental private mask cursor skips search over locally adjacent validated masks, but only while the previous lower bound is safe; large skips and backward inputs fall back to the original search. No coalescing of physical reads, trust change, or shared mutation. Keep this separately priced rather than treating it as necessary for the memory patch.
+
+Fixture timing uses fresh local encoding, wired native cutter and synchronous component ingestion. The benchmark retains emitted bytes by its established copying sink; this is not remote signed HTTP or an SSD throughput estimate. Allocated bytes are not retained RSS. Fresh-process cross-over replicates include actual directory, mask, spool, cutter, and emitted components.

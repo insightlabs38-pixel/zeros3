@@ -1,0 +1,141 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -134133,6 +134133,9 @@
+ // Sections lists the spans of the file with their item boundaries. With payload set, coordinates
+ // are those of the payload (file without header and map list) and those two spans are omitted.
+ func (f *repDXFile) Sections(w *repDXWalked, payload bool) []repDXSec {
++	return f.repDXSectionsReserved(w, payload, false)
++}
++func (f *repDXFile) repDXSectionsReserved(w *repDXWalked, payload bool, reserve bool) []repDXSec {
+ 	mOff, mLen := f.mapSpan()
+ 	conv := func(o int64) int {
+ 		if !payload {
+@@ -134145,6 +134148,18 @@
+ 		return int(o)
+ 	}
+ 	items := map[uint16][]int{}
++	if reserve {
++		counts := make(map[uint16]int, len(f.Spans))
++		for _, it := range w.Items {
++			counts[it.Type]++
++		}
++		counts[repDXTypeStringData] += len(w.StrOff)
++		for typ, n := range counts {
++			if n > 0 {
++				items[typ] = make([]int, 0, n)
++			}
++		}
++	}
+ 	for _, it := range w.Items {
+ 		items[it.Type] = append(items[it.Type], conv(it.Off))
+ 	}
+@@ -134152,6 +134167,9 @@
+ 		items[repDXTypeStringData] = append(items[repDXTypeStringData], conv(int64(o)))
+ 	}
+ 	var out []repDXSec
++	if reserve {
++		out = make([]repDXSec, 0, len(f.Spans))
++	}
+ 	for _, sp := range f.Spans {
+ 		if sp.Len == 0 || payload && (sp.Type == repDXTypeHeader || sp.Type == repDXTypeMapList) {
+ 			continue
+@@ -134159,12 +134177,18 @@
+ 		sc := repDXSec{Type: sp.Type, Off: conv(sp.Off), End: conv(sp.Off+sp.Len-1) + 1, Items: items[sp.Type]}
+ 		if rw := repDXfixedSize(sp.Type); rw > 0 && sp.Type != repDXTypeMapList {
+ 			sc.Items = nil
++			if reserve {
++				sc.Items = make([]int, 0, 1+int((sp.Len-1)/rw))
++			}
+ 			for o := int64(0); o < sp.Len; o += rw {
+ 				sc.Items = append(sc.Items, conv(sp.Off+o))
+ 			}
+ 		}
+ 		out = append(out, sc)
+ 	}
++	if len(out) == 0 {
++		return nil
++	}
+ 	return out
+ }
+ 
+@@ -134252,6 +134276,28 @@
+ // Port source: zeros3-z3/dexz3/stream.go
+ // EncodeAt stages reference bytes on disk and emits bounded components. It does
+ // not retain input bytes, masked copies, reference slices, or output components.
++// repDXPackComponentAt allocates the emitted component once. The
++// underlying payload read still uses the same exact range and capacity.
++func repDXPackComponentAt(payload io.ReaderAt, off int64, n int, streams *[repDXnumStream][]byte) ([]byte, error) {
++	total := n + repSSuvLen(uint64(n))
++	for _, s := range streams {
++		total += len(s) + repSSuvLen(uint64(len(s)))
++	}
++	c := binary.AppendUvarint(make([]byte, 0, total), uint64(n))
++	for _, s := range streams {
++		c = binary.AppendUvarint(c, uint64(len(s)))
++	}
++	start := len(c)
++	c = c[:start+n]
++	if _, err := payload.ReadAt(c[start:start+n:start+n], off); err != nil {
++		return nil, err
++	}
++	for _, s := range streams {
++		c = append(c, s...)
++	}
++	return c, nil
++}
++
+ func repDXEncodeAt(f *repDXFile, r io.ReaderAt, cfg repDXStreamConfig) (*repDXRep, error) {
+ 	if err := repDXmanagedGeometry(f); err != nil {
+ 		return nil, err
+@@ -134404,8 +134450,9 @@
+ 	if cfg.Observe != nil {
+ 		cfg.Observe("references")
+ 	}
++
+ 	st.Payload = int(payload.Size())
+-	secs := f.Sections(w, true)
++	secs := f.repDXSectionsReserved(w, true, true)
+ 	if err := spool.Rewind(); err != nil {
+ 		return nil, err
+ 	}
+@@ -134461,6 +134508,7 @@
+ 		return nil, readErr
+ 	}
+ 	start := 0
++	var streamScratch [repDXnumStream][]byte
+ 	for _, end := range cuts {
+ 		if end < start || end > int(payload.Size()) {
+ 			return nil, fmt.Errorf("dexz3: bad cut %d", end)
+@@ -134469,7 +134517,10 @@
+ 			return nil, repDXbad("component payload limit")
+ 		}
+ 		refBytes := 0
+-		var streams [repDXnumStream][]byte
++		streams := streamScratch
++		for i := range streams {
++			streams[i] = streams[i][:0]
++		}
+ 		for readErr == nil && ref.Pos < int64(end) {
+ 			if len(ref.Bytes) > (16<<20)-(end-start)-refBytes-128 {
+ 				return nil, repDXbad("component references limit")
+@@ -134484,11 +134535,17 @@
+ 		if end-start > 16<<20 {
+ 			return nil, repDXbad("component payload limit")
+ 		}
+-		p := make([]byte, end-start)
+-		if _, err := payload.ReadAt(p, int64(start)); err != nil {
++		component, err := repDXPackComponentAt(payload, int64(start), end-start, &streams)
++		if err != nil {
+ 			return nil, err
+ 		}
+-		component := repIXPackComp(p, streams[:])
++		for i, b := range streams {
++			if cap(b) <= 64<<10 {
++				streamScratch[i] = b[:0]
++			} else {
++				streamScratch[i] = nil
++			}
++		}
+ 		if len(component) > 16<<20 {
+ 			return nil, repDXbad("component limit")
+ 		}

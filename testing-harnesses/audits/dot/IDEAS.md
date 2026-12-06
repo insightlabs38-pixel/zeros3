@@ -652,3 +652,5 @@ Native Loop emitted 193,665 offset positions but only 4,762 immediate per-kind r
 - **MA105:** Try coarse independently traversed replay slabs only on demonstrated long sequential images. Count added object churn and minimum memory on short images; the initial multi-corpus speed results are not enough to switch the exact compact layout. Re-examine 128–512 KiB slabs only if traces identify the extra walk as a dominant cost.
 
 - **LR61:** If whole replay repeatedly constructs large same-domain sort tables, build a collision-only prefix structure where the singleton lane can omit full sorting. Isolate rare fallback initialization, exact error order and allocation/RSS rather than assuming PHastR or approximate retrieval applies.
+
+- **MA106:** Revisit a private masked-window lookup cursor only if masked FNV phase timing isolates a physical-read-preserving gain. Separately profile native cut geometry before considering an implicit fixed-width item adapter; custom cutter interfaces need original visible arrays.
