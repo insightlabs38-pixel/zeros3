@@ -1,7 +1,5 @@
 # ZeroS3 Dot research state
 
-- LR58 ACTIVE; owner 8d4dd02525e21be4c1eeff33b1283604; heartbeat 2026-12-06T00:25:19Z; renewable 45-minute lease.
-- Primary source still the closed DF41 engine with verified MA99 research patch; DF42 checkpoints remain active, not closed.
-- Last completed: full primary PDFs and supplemental browser sources, 24 native layout fingerprints, exact warm replay, authenticated cold metadata projection, exact native shadow pilot with frame-local trailers.
-- Next: compare compact native-shaped shadow descriptors against full and warm metadata on actual 4 KiB replay. Measure bytes, trust bound and memory floor before close.
-- Publication only audit/dot.
+- LR58 CLOSED PROMISING. Six complete primary PDFs plus supplements, authenticated SST shadow and warm-state lane qualified; code and evidence in LR58. No engine change.
+- Next MA100: audit structured synchronous admission, bounded retained representations and successor index-reference helpers. Check active upstream DF42 to avoid duplication; immutable production baseline DF41 until explicit close.
+- Publication only audit/dot. Main, research/next and the Duet branch were not written.
