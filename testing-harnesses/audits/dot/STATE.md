@@ -1,2 +1,2 @@
 # Audit checkpoint
-LR125 complete: preserve one-open, read coalescing, buffer resizing and batched CRC prototypes. No engine change in LR125. MA188 qualifies conservative scan scratch sizing using actual store open and native regression tests.
+MA188 active: use 8 KiB scan scratch on small pack indexes, growing to the unchanged 256 KiB threshold for larger ones. Retain identical pack validation and counting. Qualify against all-resident OpenStore and native locator/remote checks.
