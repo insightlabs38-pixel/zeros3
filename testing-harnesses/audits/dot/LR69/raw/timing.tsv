@@ -1,0 +1,9 @@
+fixture	variant	samples	median_ns	median_B	median_allocs	ns_ratio	B_ratio	allocs_ratio
+BenchmarkMA100NativeManaged/decode/Microsoft.CodeAnalysis.Common-4.14.0.dll	base	4	269688452.0	80157064.0	74159.0	1.0	1.0	1.0
+BenchmarkMA100NativeManaged/decode/Microsoft.CodeAnalysis.Common-4.14.0.dll	boundary	3	273772243.0	80157048	74159	1.015143	1.0	1.0
+BenchmarkMA100NativeManaged/decode/Microsoft.CodeAnalysis.Common-4.14.0.dll	phase	3	278562495.0	80159256	74196	1.032905	1.000027	1.000499
+BenchmarkMA100NativeManaged/decode/Microsoft.CodeAnalysis.Common-4.14.0.dll	schema	3	258832557.0	80159240	74196	0.959747	1.000027	1.000499
+BenchmarkMA100NativeManaged/decode/Newtonsoft.Json-13.0.4.dll	base	4	42780439.5	15546176.0	15411.0	1.0	1.0	1.0
+BenchmarkMA100NativeManaged/decode/Newtonsoft.Json-13.0.4.dll	boundary	3	45620128.0	15546176	15411	1.066378	1.0	1.0
+BenchmarkMA100NativeManaged/decode/Newtonsoft.Json-13.0.4.dll	phase	3	50650160.0	15547960	15440	1.183956	1.000115	1.001882
+BenchmarkMA100NativeManaged/decode/Newtonsoft.Json-13.0.4.dll	schema	3	46008253.0	15547960	15440	1.075451	1.000115	1.001882
