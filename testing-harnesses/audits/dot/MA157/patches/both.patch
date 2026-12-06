@@ -1,0 +1,79 @@
+--- zeros3.go
++++ zeros3.go
+@@ -9758,11 +9758,21 @@
+ // packDicts caches verified pack dictionaries (32 KiB each; cold LZRC ones up to
+ // 256 KiB since DF33, with their model and window pool) by pack file and digest.
+ var packDicts = struct {
+-	sync.Mutex
++	sync.RWMutex
+ 	m     map[packDictKey]packDictValue
+ 	order []packDictKey
++	work map[packDictFlightKey157]*packDictFlight157
+ }{m: map[packDictKey]packDictValue{}}
+ 
++type packDictFlightKey157 struct {
++	key packDictKey
++	state *packState
++}
++type packDictFlight157 struct {
++	done chan struct{}
++	value packDictValue // only a verified success is shared
++}
++
+ type packDictKey struct {
+ 	path string
+ 	sha  [32]byte
+@@ -9778,12 +9788,43 @@
+ 			return packDictValue{}, fmt.Errorf("pack: locator is from a replaced pack set")
+ 		}
+ 		k := packDictKey{st.packs[i].path, sha}
+-		packDicts.Lock()
++		packDicts.RLock()
+ 		d, ok := packDicts.m[k]
+-		packDicts.Unlock()
++		packDicts.RUnlock()
+ 		if ok {
+ 			return d, nil
+ 		}
++		flightKey:=packDictFlightKey157{k,st}
++		packDicts.Lock()
++		// The first unlocked lookup is the common positive-cache path.
++		if d,ok:=packDicts.m[k];ok {
++			packDicts.Unlock()
++			return d,nil
++		}
++		work:=packDicts.work[flightKey]
++		var owner bool
++		if work!=nil {
++			packDicts.Unlock()
++			<-work.done
++			if work.value.data!=nil { return work.value,nil }
++			// Preserve a fresh proof on failure, without pinning the error.
++		} else if len(packDicts.work)<packDictCacheEntries {
++			work=&packDictFlight157{done:make(chan struct{})}
++			if packDicts.work==nil {packDicts.work=make(map[packDictFlightKey157]*packDictFlight157)}
++			packDicts.work[flightKey]=work
++			owner=true
++			packDicts.Unlock()
++			defer func(){
++				packDicts.Lock()
++				delete(packDicts.work,flightKey)
++				close(work.done)
++				packDicts.Unlock()
++			}()
++		} else {
++			packDicts.Unlock()
++			work=nil
++		}
++
+ 		var err error
+ 		if st.packs[i].presetDict {
+ 			d, err = packDictCopy(st.packs[i].path, sha)
+@@ -9819,6 +9860,7 @@
+ 			packDicts.m[k], packDicts.order = d, append(packDicts.order, k)
+ 		}
+ 		packDicts.Unlock()
++		if owner { work.value=d }
+ 		return d, nil
+ 	}
+ }

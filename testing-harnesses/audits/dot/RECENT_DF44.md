@@ -38,3 +38,5 @@ The audit branch root is historical. Work in a detached checkout of closed DF44 
   after MA154. Cumulative SHA-256: ed7ab304d0b50e18436ce15da5cdfc642f9e9b12fd774cb80dc80949330ef779.
 
 - **LR93** exact narrow COVER frequency on wide tables. Apply LR93/patches/selected.patch after MA155. Cumulative SHA-256: 3ce6d5e06301776079b270eb4d535357a46f13f3bf56212ff8867b89f33fcf85.
+
+- **MA157** share verified cold dictionary work within one snapshot. Apply MA157/patches/selected.patch after LR93. Cumulative SHA-256: 180f30ace64e1e4c36b94f4fee6da9fe7ebeb9a81523c0e848aef1ee480f8c90.

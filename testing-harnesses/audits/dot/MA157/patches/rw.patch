@@ -1,0 +1,23 @@
+--- zeros3.go
++++ zeros3.go
+@@ -9758,7 +9758,7 @@
+ // packDicts caches verified pack dictionaries (32 KiB each; cold LZRC ones up to
+ // 256 KiB since DF33, with their model and window pool) by pack file and digest.
+ var packDicts = struct {
+-	sync.Mutex
++	sync.RWMutex
+ 	m     map[packDictKey]packDictValue
+ 	order []packDictKey
+ }{m: map[packDictKey]packDictValue{}}
+@@ -9778,9 +9778,9 @@
+ 			return packDictValue{}, fmt.Errorf("pack: locator is from a replaced pack set")
+ 		}
+ 		k := packDictKey{st.packs[i].path, sha}
+-		packDicts.Lock()
++		packDicts.RLock()
+ 		d, ok := packDicts.m[k]
+-		packDicts.Unlock()
++		packDicts.RUnlock()
+ 		if ok {
+ 			return d, nil
+ 		}

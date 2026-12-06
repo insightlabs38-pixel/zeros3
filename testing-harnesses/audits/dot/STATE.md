@@ -1,4 +1,5 @@
 # Campaign state
 
-MA157 ACTIVE 2026-12-06T14:23:38Z. Selected checkpoint pending native race/vet; baseline remains LR93 3ce6d5e06301776079b270eb4d535357a46f13f3bf56212ff8867b89f33fcf85.
-Same-snapshot verified dictionary coalescing removes redundant decodes; in loopback fallback, 32→1 decodes while GETs stay at one. Native defensive checks passed. No default switch before qualification.
+MA157 COMPLETE 2026-12-06T14:24:12Z. Preferred source 180f30ace64e1e4c36b94f4fee6da9fe7ebeb9a81523c0e848aef1ee480f8c90.
+Exact same-snapshot dictionary miss sharing qualified; loopback fallback 32→1 decodes, same GET. Five native and three race tests, vet and build passed.
+Next LR95: bounded verified-leader tail policies. Publication: audit/dot only.
