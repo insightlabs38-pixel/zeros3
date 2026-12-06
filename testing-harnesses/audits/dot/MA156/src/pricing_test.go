@@ -52,7 +52,7 @@ func fixtureList156(t *testing.T) []fixture156 {
 		{"held-raw-shift", []string{"OpenSSH", "Hadoop", "held-sqlite"}, []int{8 << 10, 16 << 10, 103 << 10}, 40, false},
 		{"held-database-pages", []string{"dev-sqlite", "held-sqlite"}, []int{4096, 20480, 32768, 65536}, 35, false},
 		{"held-pixels-and-log", []string{"benchRGB.png-pixels", "benchNRGBA-opaque.png-pixels", "OpenStack"}, []int{8192, 28672, 46080}, 36, false},
-		{"held-disjoint-logs", []string{"Linux", "Apache", "Hadoop"}, []int{16384, 28672, 45056, 65536}, 30, false},
+		{"held-logs-size-walk", []string{"Linux", "Apache", "Hadoop"}, []int{16384, 28672, 45056, 65536}, 30, false},
 		{"held-elf-tail-shift", []string{"openssl-elf", "go-exec", "git-elf"}, []int{10240, 18432, 73728}, 37, false},
 		{"held-short-noise", []string{"held-sqlite"}, []int{12288, 23552}, 25, false},
 	}
@@ -76,7 +76,7 @@ func fixtureList156(t *testing.T) []fixture156 {
 			var off int
 			if extra {
 				level := (i*3 + i/len(material)) % 4
-				cut := len(b) * (2 + level) / 8
+				cut := min(len(b)-n, len(b)*(2+level)/8)
 				off = cut + r.Intn(len(b)-cut-n+1)
 			} else {
 				off = r.Intn(len(b) - n + 1)

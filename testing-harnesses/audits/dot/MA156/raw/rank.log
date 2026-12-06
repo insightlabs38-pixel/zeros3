@@ -1,0 +1,52 @@
+=== RUN   TestMA156RankControls
+MA156ORACLE dev-short-logs 3 46200 0 553499024
+MA156RANK dev-short-logs order10 4 571 5 161594210
+MA156RANK dev-short-logs size10 3 0 5 79640833
+MA156RANK dev-short-logs size16 3 0 5 147865749
+MA156RANK dev-short-logs size10bytes 3 0 5 74366998
+MA156RANK dev-short-logs size10first 3 0 5 74015997
+MA156RANK dev-short-logs top2size10 3 0 3 45503562
+MA156RANK dev-short-logs top3size10 3 0 4 57792920
+MA156ORACLE held-service-logs 4 59340 0 500949985
+MA156RANK held-service-logs order10 5 331 6 115196734
+MA156RANK held-service-logs size10 5 331 6 124654665
+MA156RANK held-service-logs size16 3 1035 6 163516644
+MA156RANK held-service-logs size10bytes 5 331 6 101345304
+MA156RANK held-service-logs size10first 5 331 6 115880986
+MA156RANK held-service-logs top2size10 5 331 3 209561847
+MA156RANK held-service-logs top3size10 5 331 4 186135123
+MA156ORACLE held-large-logs 7 134647 73 2591878972
+MA156RANK held-large-logs order10 7 0 8 808549342
+MA156RANK held-large-logs size10 6 73 8 574599027
+MA156RANK held-large-logs size16 6 73 8 1474656834
+MA156RANK held-large-logs size10bytes 6 73 8 599207480
+MA156RANK held-large-logs size10first 5 6032 8 389041171
+MA156RANK held-large-logs top2size10 6 73 3 531576056
+MA156RANK held-large-logs top3size10 6 73 4 319910990
+MA156ORACLE dev-exe 3 472331 0 1563895255
+MA156RANK dev-exe order10 5 6152 6 655399385
+MA156RANK dev-exe size10 4 583 6 609972042
+MA156RANK dev-exe size16 3 0 6 1049388340
+MA156RANK dev-exe size10bytes 4 583 6 575773604
+MA156RANK dev-exe size10first 4 583 6 506054428
+MA156RANK dev-exe top2size10 4 583 3 240329804
+MA156RANK dev-exe top3size10 4 583 4 354131406
+MA156ORACLE held-mixed 6 492255 10603 3480255529
+MA156RANK held-mixed order10 5 7264 7 305121268
+MA156RANK held-mixed size10 6 0 7 532104477
+MA156RANK held-mixed size16 6 0 7 883270036
+MA156RANK held-mixed size10bytes 6 0 7 543105670
+MA156RANK held-mixed size10first 6 0 7 504372820
+MA156RANK held-mixed top2size10 4 10603 3 241839402
+MA156RANK held-mixed top3size10 4 10603 4 326643183
+MA156ORACLE held-raw-shift 3 214780 4362 1533556239
+MA156RANK held-raw-shift order10 3 0 7 417172626
+MA156RANK held-raw-shift size10 3 0 7 425371856
+MA156RANK held-raw-shift size16 3 0 7 641105250
+MA156RANK held-raw-shift size10bytes 3 0 7 353707743
+MA156RANK held-raw-shift size10first 3 0 7 258457001
+MA156RANK held-raw-shift top2size10 3 0 3 193505075
+MA156RANK held-raw-shift top3size10 3 0 4 203688860
+--- PASS: TestMA156RankControls (28.09s)
+PASS
+ok  	zeros3	28.092s

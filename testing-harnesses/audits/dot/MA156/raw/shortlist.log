@@ -1,0 +1,39 @@
+=== RUN   TestMA156RankControls
+MA156ORACLE dev-short-logs 3 46200 0 292173691
+MA156RANK dev-short-logs top2pluswide6 4 571 4 49696242
+MA156RANK dev-short-logs top2pluswide10 3 0 4 62821083
+MA156RANK dev-short-logs top2pluswide16 3 0 4 208310710
+MA156RANK dev-short-logs top2pluswideprorate10 3 0 4 63021752
+MA156RANK dev-short-logs top2pluswide10first 3 0 4 60812648
+MA156ORACLE held-service-logs 4 59340 0 697197188
+MA156RANK held-service-logs top2pluswide6 5 331 3 36756450
+MA156RANK held-service-logs top2pluswide10 5 331 3 53009254
+MA156RANK held-service-logs top2pluswide16 4 0 3 88283237
+MA156RANK held-service-logs top2pluswideprorate10 5 331 3 52412264
+MA156RANK held-service-logs top2pluswide10first 5 331 3 52987872
+MA156ORACLE held-large-logs 7 134647 73 1897399642
+MA156RANK held-large-logs top2pluswide6 7 0 3 148486711
+MA156RANK held-large-logs top2pluswide10 6 73 3 225047499
+MA156RANK held-large-logs top2pluswide16 6 73 3 366603919
+MA156RANK held-large-logs top2pluswideprorate10 6 73 3 197305316
+MA156RANK held-large-logs top2pluswide10first 6 73 3 127365892
+MA156ORACLE dev-exe 3 472331 0 1785291312
+MA156RANK dev-exe top2pluswide6 3 0 4 229698055
+MA156RANK dev-exe top2pluswide10 4 583 4 315059480
+MA156RANK dev-exe top2pluswide16 3 0 4 695832862
+MA156RANK dev-exe top2pluswideprorate10 4 583 4 392436511
+MA156RANK dev-exe top2pluswide10first 4 583 4 338516219
+MA156ORACLE held-mixed 6 492255 10603 3128740795
+MA156RANK held-mixed top2pluswide6 6 0 4 122702592
+MA156RANK held-mixed top2pluswide10 6 0 4 360024583
+MA156RANK held-mixed top2pluswide16 6 0 4 567043756
+MA156RANK held-mixed top2pluswideprorate10 6 0 4 375215615
+MA156RANK held-mixed top2pluswide10first 6 0 4 244645698
+MA156ORACLE held-raw-shift 3 214780 4362 1509061201
+MA156RANK held-raw-shift top2pluswide6 3 0 4 78887232
+MA156RANK held-raw-shift top2pluswide10 3 0 4 187554340
+MA156RANK held-raw-shift top2pluswide16 3 0 4 399792043
+MA156RANK held-raw-shift top2pluswideprorate10 3 0 4 207725157
+MA156RANK held-raw-shift top2pluswide10first 3 0 4 152371915
+--- PASS: TestMA156RankControls (17.35s)
+PASS

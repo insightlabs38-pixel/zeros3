@@ -1,0 +1,45 @@
+package main
+
+import (
+	"fmt"
+	"testing"
+)
+
+func TestMA156PreviewParity(t *testing.T) {
+	s, e := OpenStore(t.TempDir())
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer s.Close()
+	for _, x := range fixtureList156(t) {
+		read := func(sum [32]byte) ([]byte, error) { return x.source[sum], nil }
+		orig := instrument156(x.list, read, nativeDictMaxBytes, false)
+		q := instrument156(x.list, read, nativeDictMaxBytes, true)
+		got := selectNativeDict(x.list, read, nativeDictMaxBytes)
+		if len(q.cands) == 0 {
+			if got != nil {
+				t.Fatalf("%s: preview dictionary on no-probe guard", x.name)
+			}
+			continue
+		}
+		var d *packDict
+		if len(orig.cands) > 0 {
+			d = orig.cands[orig.best]
+		}
+		before, after := artifact156(t, s, x, d), artifact156(t, s, x, got)
+		all := seq156(x.list)
+		beforeExact := priceActual156(x, d, all, false) + overhead156(d)
+		afterExact := priceActual156(x, got, all, false) + overhead156(got)
+		if before-after != beforeExact-afterExact {
+			t.Fatalf("%s: price and actual pack disagree", x.name)
+		}
+		dt, at := 0, 0
+		if d != nil {
+			dt = len(d.data)
+		}
+		if got != nil {
+			at = len(got.data)
+		}
+		fmt.Printf("MA156PREVIEW %s %d %d %d %d\n", x.name, dt, at, before, after)
+	}
+}

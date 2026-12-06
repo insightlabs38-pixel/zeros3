@@ -1,0 +1,14 @@
+=== RUN   TestDF23NativeRemoteSpans
+    zeros3_df23_codec_test.go:373: LZRC 4 KiB range: 23040 remote bytes per read
+--- PASS: TestDF23NativeRemoteSpans (3.82s)
+=== RUN   TestDF23RebalanceRecodeOffload
+    zeros3_df23_test.go:341: recoded 3 packs, wrote 1495684 bytes for 4608000 misplaced logical; offloaded 1 packs in 1 objects
+--- PASS: TestDF23RebalanceRecodeOffload (4.39s)
+=== RUN   TestDF33SelectNativeDict
+--- PASS: TestDF33SelectNativeDict (3.23s)
+=== RUN   TestDF33ColdDictSmallObjects
+--- PASS: TestDF33ColdDictSmallObjects (0.44s)
+=== RUN   TestDF33BigDictLifecycle
+--- PASS: TestDF33BigDictLifecycle (3.73s)
+PASS
+ok  	zeros3	15.614s
