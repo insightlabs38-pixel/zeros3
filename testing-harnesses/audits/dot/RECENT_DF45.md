@@ -35,3 +35,5 @@ and validate the producer guard before testing any later forward merge.
 - **MA219** avoids eager full/delta parser scratch and success-path diagnostic formatting. Apply MA219/patches/selected.patch after MA216. It uses the existing checked inventory limit and keeps original buffering. Cumulative SHA-256: 681c236c08b86ba38937e7ff287a5cbe9f43a83df119622668a62f3e5890fb76. Official producer identity unchanged.
 
 - **MA220** extends MA171 inventory folding to verified portable bundle readers. Apply MA220/patches/selected.patch after MA219. The declared unique count only gates the bounded collector; occurrence counts and all validation remain exact. Cumulative SHA-256: 989b2782a7a83541b3048a59e4647fad0b53bdd02da431b7fd315fbc404edb7d. Official producer identity unchanged.
+
+- **MA221** sorts large canonical bundle inventories in guarded exact first-12-bit partitions on the existing comparator order. Apply MA221/patches/selected.patch after MA220. Small, presorted and strongly skewed paths keep the incumbent. Cumulative SHA-256: b957ba9bf65d68e665d04f2eb31f1b56aa8e16756cad7011f366475023adb003. Official producer identity unchanged.

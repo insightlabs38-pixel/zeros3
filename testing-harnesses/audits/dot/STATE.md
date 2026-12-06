@@ -1,5 +1,5 @@
 # Audit checkpoint
-- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-06T23:09:26Z; lease until 2026-12-06T23:54:26Z.
-- Closed upstream DF45: 04e574d75f2e31a0f1464b2a0b60e07f5e52aa6a; selected MA220 raw 989b2782a7a83541b3048a59e4647fad0b53bdd02da431b7fd315fbc404edb7d.
-- LR144 complete: guarded first-12-bit ordering showed 0.35-0.36x processor wall in 262K shuffled standalone rows, not end-to-end; exact code retained.
-- MA221 next: exercise native large full/delta plan and qualify split-stack guarded implementation. DF46 latest check remains active.
+- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-06T23:09:54Z; lease until 2026-12-06T23:54:54Z.
+- Closed upstream DF45: 04e574d75f2e31a0f1464b2a0b60e07f5e52aa6a; selected MA221 raw b957ba9bf65d68e665d04f2eb31f1b56aa8e16756cad7011f366475023adb003.
+- MA221 complete: guarded exact 12-bit sort for large portable bundle inventories, with split stack and native verification.
+- LR145 next: model stable planning charges for timestamp-width changes, independent of active DF46 engine; check for explicit upstream close before forward reconciliation.
