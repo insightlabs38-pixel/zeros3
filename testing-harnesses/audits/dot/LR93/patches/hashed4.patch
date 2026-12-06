@@ -1,0 +1,11 @@
+--- zeros3.go
++++ zeros3.go
+@@ -13545,7 +13545,7 @@
+ 	buf := make([]byte, 0, n)
+ 	for ri, r := range recs {
+ 		for i := 0; i+d <= len(r); i++ {
+-			if h := hash(r[i:]); last[h] != uint16(ri+1) {
++			if h := hash(r[i:]); h&3==0 && last[h] != uint16(ri+1) {
+ 				last[h] = uint16(ri + 1)
+ 				freq[h]++
+ 			}

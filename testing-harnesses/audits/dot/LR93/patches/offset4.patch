@@ -1,0 +1,11 @@
+--- zeros3.go
++++ zeros3.go
+@@ -13544,7 +13544,7 @@
+ 	last := make([]uint16, 1<<hbits) // last record to count it, plus one
+ 	buf := make([]byte, 0, n)
+ 	for ri, r := range recs {
+-		for i := 0; i+d <= len(r); i++ {
++		for i := 0; i+d <= len(r); i+=4 {
+ 			if h := hash(r[i:]); last[h] != uint16(ri+1) {
+ 				last[h] = uint16(ri + 1)
+ 				freq[h]++

@@ -1,0 +1,27 @@
+--- zeros3.go
++++ zeros3.go
+@@ -13522,6 +13522,15 @@
+ // strongest strings sit nearest the data and every suffix is itself a
+ // dictionary of the strongest segments. Deterministic; nil under 1 KiB.
+ func coverPackDict(recs [][]byte, budget int) []byte {
++	// Document frequency is at most the number of sampled records. A
++	// segment can still contain over 255 occurrences of the same d-mer.
++	if budget > packDictMaxBytes && len(recs) <= 255 {
++		return coverPackDictCount193[uint8](recs, budget)
++	}
++	return coverPackDictCount193[uint16](recs, budget)
++}
++
++func coverPackDictCount193[C uint8 | uint16](recs [][]byte, budget int) []byte {
+ 	const k, d = 1024, 8
+ 	hbits := 20
+ 	if budget > packDictMaxBytes {
+@@ -13540,7 +13549,7 @@
+ 	if n < k || budget < 1<<10 {
+ 		return nil
+ 	}
+-	freq := make([]uint16, 1<<hbits) // records holding the d-mer (a record counts once)
++	freq := make([]C, 1<<hbits)      // records holding the d-mer (a record counts once)
+ 	last := make([]uint16, 1<<hbits) // last record to count it, plus one
+ 	buf := make([]byte, 0, n)
+ 	for ri, r := range recs {

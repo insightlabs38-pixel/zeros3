@@ -36,3 +36,5 @@ The audit branch root is historical. Work in a detached checkout of closed DF44 
 
 - **MA155** exact dictionary-trial allocation reuse. Apply MA155/patches/selected.patch
   after MA154. Cumulative SHA-256: ed7ab304d0b50e18436ce15da5cdfc642f9e9b12fd774cb80dc80949330ef779.
+
+- **LR93** exact narrow COVER frequency on wide tables. Apply LR93/patches/selected.patch after MA155. Cumulative SHA-256: 3ce6d5e06301776079b270eb4d535357a46f13f3bf56212ff8867b89f33fcf85.

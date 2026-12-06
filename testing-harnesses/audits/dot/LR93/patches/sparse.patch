@@ -1,0 +1,39 @@
+--- zeros3.go
++++ zeros3.go
+@@ -13540,8 +13540,8 @@
+ 	if n < k || budget < 1<<10 {
+ 		return nil
+ 	}
+-	freq := make([]uint16, 1<<hbits) // records holding the d-mer (a record counts once)
+-	last := make([]uint16, 1<<hbits) // last record to count it, plus one
++	freq := make(map[uint32]uint16) // records holding the d-mer (a record counts once)
++	last := make(map[uint32]uint16) // last record to count it, plus one
+ 	buf := make([]byte, 0, n)
+ 	for ri, r := range recs {
+ 		for i := 0; i+d <= len(r); i++ {
+@@ -13575,7 +13575,7 @@
+ 				if i-lo >= k-d+1 {
+ 					o := hash(buf[i-(k-d+1):])
+ 					if seg[o]--; seg[o] == 0 {
+-						score -= uint64(freq[o])
++						score -= uint64(freq[o]); delete(seg,o)
+ 					}
+ 				}
+ 				if i-lo >= k-d && score > best {
+@@ -13583,14 +13583,14 @@
+ 				}
+ 			}
+ 			for i := max(lo, hi-k); i+d <= hi; i++ {
+-				seg[hash(buf[i:])] = 0
++				delete(seg, hash(buf[i:]))
+ 			}
+ 			if at < 0 {
+ 				continue
+ 			}
+ 			s := buf[at : at+k]
+ 			for i := 0; i+d <= len(s); i++ {
+-				freq[hash(s[i:])] = 0
++				delete(freq, hash(s[i:]))
+ 			}
+ 			m := min(len(s), tail)
+ 			copy(dict[tail-m:tail], s[len(s)-m:])

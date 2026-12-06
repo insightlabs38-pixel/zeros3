@@ -1,0 +1,118 @@
+--- zeros3.go
++++ zeros3.go
+@@ -13533,6 +13533,115 @@
+ 	if len(recs) >= 1<<16 {
+ 		recs = recs[:1<<16-1]
+ 	}
++	if len(recs) > 255 { return coverPackDictWide193(recs,budget) }
++	n := 0
++	for _, r := range recs {
++		n += len(r)
++	}
++	if n < k || budget < 1<<10 {
++		return nil
++	}
++	freq := make([]uint8, 1<<hbits) // records holding the d-mer (a record counts once)
++	last := make([]uint8, 1<<hbits) // last record to count it, plus one
++	buf := make([]byte, 0, n)
++	for ri, r := range recs {
++		for i := 0; i+d <= len(r); i++ {
++			if h := hash(r[i:]); last[h] != uint8(ri+1) {
++				last[h] = uint8(ri + 1)
++				freq[h]++
++			}
++		}
++		buf = append(buf, r...)
++	}
++	seg := last // reused: occurrences of each d-mer in the sliding segment
++	clear(seg)
++	// At most three of the 1,018 d-mer positions, before eviction, can
++	// have counts above 255. Keep those counts exact without a wide table.
++	var excess [3]struct { key uint32; n int }
++	var nExcess int
++	dict := make([]byte, budget)
++	tail := budget
++	epochs := max(1, budget/k)
++	size := max(k, len(buf)/epochs)
++	for pass := 0; pass < 4 && tail > 0; pass++ {
++		for e := 0; e < epochs && tail > 0; e++ {
++			lo, hi := e*size, min(len(buf), (e+1)*size)
++			if hi-lo < k {
++				continue
++			}
++			var score, best uint64
++			at := -1
++			for i := lo; i+d <= hi; i++ {
++				h := hash(buf[i:])
++				if seg[h] == 0 {
++					score += uint64(freq[h])
++				}
++				if seg[h] < 255 {
++					seg[h]++
++				} else {
++					j := 0
++					for j < nExcess && excess[j].key != h { j++ }
++					if j == nExcess {
++						excess[j].key, excess[j].n = h, 0
++						nExcess++
++					}
++					excess[j].n++
++				}
++				if i-lo >= k-d+1 {
++					o := hash(buf[i-(k-d+1):])
++					if seg[o] < 255 {
++						seg[o]--
++					} else {
++						j := 0
++						for j < nExcess && excess[j].key != o { j++ }
++						if j == nExcess {
++							seg[o]--
++						} else if excess[j].n--; excess[j].n == 0 {
++							nExcess--
++							excess[j] = excess[nExcess]
++						}
++					}
++					if seg[o] == 0 {
++						score -= uint64(freq[o])
++					}
++				}
++				if i-lo >= k-d && score > best {
++					best, at = score, i-(k-d)
++				}
++			}
++			for i := max(lo, hi-k); i+d <= hi; i++ {
++				seg[hash(buf[i:])] = 0
++			}
++			nExcess = 0
++			if at < 0 {
++				continue
++			}
++			s := buf[at : at+k]
++			for i := 0; i+d <= len(s); i++ {
++				freq[hash(s[i:])] = 0
++			}
++			m := min(len(s), tail)
++			copy(dict[tail-m:tail], s[len(s)-m:])
++			tail -= m
++		}
++	}
++	if budget-tail < 1<<10 {
++		return nil
++	}
++	return dict[tail:]
++}
++func coverPackDictWide193(recs [][]byte, budget int) []byte {
++	const k, d = 1024, 8
++	hbits := 20
++	if budget > packDictMaxBytes {
++		hbits = 22 // a larger sample needs a larger d-mer table
++	}
++	hash := func(b []byte) uint32 {
++		return uint32(binary.LittleEndian.Uint64(b) * 0x9E3779B97F4A7C15 >> (64 - hbits))
++	}
++	if len(recs) >= 1<<16 {
++		recs = recs[:1<<16-1]
++	}
+ 	n := 0
+ 	for _, r := range recs {
+ 		n += len(r)
