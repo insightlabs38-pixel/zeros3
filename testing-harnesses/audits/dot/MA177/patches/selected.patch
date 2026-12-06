@@ -1,0 +1,294 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -20958,6 +20958,12 @@
+ }
+ 
+ func walkMetadataTree(root [32]byte, read func([32]byte) ([]byte, error), visit func([]byte, *objectEntry) error) (uint64, int, error) {
++	return walkMetadataTreeHooks177(root, read, visit, nil, nil)
++}
++
++func walkMetadataTreeHooks177(root [32]byte, read func([32]byte) ([]byte, error), visit func([]byte, *objectEntry) error,
++	parse func([32]byte, []byte) (uint8, []metadataPageEntry, error), leaf func([32]byte, []metadataPageEntry) error) (uint64, int, error) {
++
+ 	seen := map[[32]byte]bool{}
+ 	var prior []byte
+ 	var walk func([32]byte, int, []byte) (uint64, error)
+@@ -20973,7 +20979,13 @@
+ 		if sha256.Sum256(data) != sum {
+ 			return 0, errors.New("metadata page digest mismatch")
+ 		}
+-		level, rows, err := decodeMetadataPage(data)
++		var level uint8
++		var rows []metadataPageEntry
++		if parse != nil {
++			level, rows, err = parse(sum, data)
++		} else {
++			level, rows, err = decodeMetadataPage(data)
++		}
+ 		if err != nil {
+ 			return 0, err
+ 		}
+@@ -21003,6 +21015,11 @@
+ 			}
+ 			count += n
+ 		}
++		if level == 0 && leaf != nil {
++			if err := leaf(sum, rows); err != nil {
++				return 0, err
++			}
++		}
+ 		return count, nil
+ 	}
+ 	n, err := walk(root, -1, nil)
+@@ -57998,11 +58015,11 @@
+ }
+ 
+ func (s *Store) scanSnapshotsWithPages(notePage func([32]byte)) (valid []snapshotDescriptorV1, issues []VerifyIssue) {
+-	return s.scanSnapshotCatalog176(notePage, nil)
++	return s.scanSnapshotCatalog176(notePage, nil, nil)
+ }
+ 
+ // A visit consumes each verified flat descriptor synchronously.
+-func (s *Store) scanSnapshotCatalog176(notePage func([32]byte), visit func(snapshotDescriptorV1)) (valid []snapshotDescriptorV1, issues []VerifyIssue) {
++func (s *Store) scanSnapshotCatalog176(notePage func([32]byte), visit func(snapshotDescriptorV1), project func([]byte) (string, error)) (valid []snapshotDescriptorV1, issues []VerifyIssue) {
+ 	var work bytes.Buffer
+ 	dir := filepath.Join(s.root, "snapshots")
+ 	ents, err := os.ReadDir(dir)
+@@ -58026,7 +58043,7 @@
+ 		path := filepath.Join(dir, name)
+ 		var data []byte
+ 		var rerr error
+-		if visit != nil {
++		if visit != nil || project != nil {
+ 			data, rerr = readSnapshotOwned113(path, maxSnapshotPayload+snapshotHeaderSize+4, &work)
+ 		} else {
+ 			data, rerr = readBoundedFile(path, maxSnapshotPayload+snapshotHeaderSize+4)
+@@ -58035,15 +58052,26 @@
+ 			issues = append(issues, VerifyIssue{Kind: "missing", Subject: "snapshot:" + id, Detail: rerr.Error()})
+ 			continue
+ 		}
+-		d, _, derr := s.decodeStoredSnapshot(data, notePage)
++		var d snapshotDescriptorV1
++		var derr error
++		var idFound string
++		if project != nil {
++			idFound, derr = project(data)
++		} else {
++			d, _, derr = s.decodeStoredSnapshot(data, notePage)
++			idFound = d.SnapshotID
++		}
+ 		if derr != nil {
+ 			issues = append(issues, VerifyIssue{Kind: "corrupt", Subject: "snapshot:" + id, Detail: derr.Error()})
+ 			continue
+ 		}
+-		if d.SnapshotID != id {
++		if idFound != id {
+ 			issues = append(issues, VerifyIssue{Kind: "corrupt", Subject: "snapshot:" + id, Detail: "descriptor's snapshot_id does not match its own file name"})
+ 			continue
+ 		}
++		if project != nil {
++			continue
++		}
+ 		if visit == nil {
+ 			valid = append(valid, d)
+ 		} else {
+@@ -58187,23 +58215,30 @@
+ 
+ // listSnapshotSummaries176 never exposes a partial catalog.
+ func (s *Store) listSnapshotSummaries176() ([]snapshotSummary, error) {
+-	// The flat path is qualified independently. Paged stores retain the
+-	// original scan until repeated proof work has its own qualification.
+-	if slices.Contains(s.formatSnapshot().Features, snapshotPagesFeature) {
+-		descs, e := s.listSnapshots()
+-		if e != nil {
+-			return nil, e
+-		}
+-		summaries := make([]snapshotSummary, len(descs))
+-		for i, d := range descs {
+-			summaries[i] = summarizeSnapshot(d)
+-		}
+-		return summaries, nil
+-	}
+ 	s.snapshotMu.RLock()
+ 	defer s.snapshotMu.RUnlock()
+ 	summaries := make([]snapshotSummary, 0)
+-	_, issues := s.scanSnapshotCatalog176(nil, func(d snapshotDescriptorV1) { summaries = append(summaries, summarizeSnapshot(d)) })
++	var issues []VerifyIssue
++	if slices.Contains(s.formatSnapshot().Features, snapshotPagesFeature) {
++		var c snapshotPageCache177
++		_, issues = s.scanSnapshotCatalog176(nil, nil, func(data []byte) (string, error) {
++			var summary snapshotSummary
++			var e error
++			if bytes.HasPrefix(data, []byte(snapshotPagesMagic)) {
++				summary, e = snapshotPagedSummary177(s, data, &c)
++			} else {
++				var d snapshotDescriptorV1
++				d, e = decodeSnapshotDescriptor(data)
++				summary = summarizeSnapshot(d)
++			}
++			if e == nil {
++				summaries = append(summaries, summary)
++			}
++			return summary.SnapshotID, e
++		})
++	} else {
++		_, issues = s.scanSnapshotCatalog176(nil, func(d snapshotDescriptorV1) { summaries = append(summaries, summarizeSnapshot(d)) }, nil)
++	}
+ 	if len(issues) > 0 {
+ 		iss := issues[0]
+ 		return nil, fmt.Errorf("%w: %s: %s (and %d more issue(s))", errSnapshotCorrupt, iss.Subject, iss.Detail, len(issues)-1)
+@@ -58211,6 +58246,154 @@
+ 	return summaries, nil
+ }
+ 
++type snapshotCatalogPage177 struct {
++	level uint8
++	rows  []metadataPageEntry
++}
++
++// Request-owned only. Verified rereads, never cache residency, authorize reuse.
++type snapshotPageCache177 struct {
++	pages                   map[[32]byte]snapshotCatalogPage177
++	fragments               map[[32]byte][]byte
++	keptPage, keptFragments int
++	pageWork                bytes.Buffer
++}
++
++func (c *snapshotPageCache177) page(sum [32]byte, b []byte) (uint8, []metadataPageEntry, error) {
++	if p, ok := c.pages[sum]; ok {
++
++		return p.level, p.rows, nil
++	}
++	l, r, e := decodeMetadataPage(b)
++	if e != nil {
++		return l, r, e
++	}
++	// Charge expanded keys and object/row storage separately from encoded strings.
++	bill := 3*len(b) + 224*cap(r)
++	for _, row := range r {
++		bill += cap(row.key)
++	}
++	if len(c.pages) < 64 && c.keptPage+bill <= 2<<20 {
++		if c.pages == nil {
++			c.pages = map[[32]byte]snapshotCatalogPage177{}
++		}
++		c.pages[sum] = snapshotCatalogPage177{l, r}
++		c.keptPage += bill
++	}
++	return l, r, nil
++}
++func snapshotPagedSummary177(s *Store, raw []byte, c *snapshotPageCache177) (snapshotSummary, error) {
++	var empty snapshotSummary
++	if !slices.Contains(s.formatSnapshot().Features, snapshotPagesFeature) {
++		return empty, fmt.Errorf("%w: missing snapshot page format marker", errSnapshotCorrupt)
++	}
++	i, e := decodeSnapshotPageIndex(raw)
++	if e != nil {
++		return empty, e
++	}
++	d, e := decodeSnapshotDescriptor(i.head)
++	if e != nil || len(d.Entries) != 0 {
++		return empty, fmt.Errorf("%w: invalid paged snapshot metadata", errSnapshotCorrupt)
++	}
++	dir := filepath.Join(s.root, snapshotPagesDir)
++	sum := summarizeSnapshot(d)
++	// Leaf JSON is joined with the current head, then hashed with its portable envelope.
++	var spans [][]byte
++	n, _, e := walkMetadataTreeHooks177(i.root, func(sha [32]byte) ([]byte, error) {
++
++		path := filepath.Join(dir, hex.EncodeToString(sha[:]))
++		if _, ok := c.pages[sha]; ok {
++			return readSnapshotOwned113(path, metaPageLimit, &c.pageWork)
++		}
++		return readBoundedFile(path, metaPageLimit)
++	}, func(_ []byte, row *objectEntry) error {
++		if uint64(sum.ObjectCount) >= i.rows || !validSnapshotUUID(row.manifestUUID) || row.seq != 0 {
++			return errors.New("invalid snapshot page row")
++		}
++		sum.LogicalBytes += row.size
++		sum.ObjectCount++
++		return nil
++	}, c.page, func(sha [32]byte, rows []metadataPageEntry) error {
++		if len(rows) == 0 {
++			return nil
++		}
++		if p, ok := c.fragments[sha]; ok {
++
++			spans = append(spans, p)
++			return nil
++		}
++		d := make([]snapshotEntryV1, 0, len(rows))
++		for _, r := range rows {
++			entry := r.object
++			d = append(d, snapshotEntryV1{Key: string(r.key), ManifestUUID: entry.manifestUUID,
++				ManifestSHA256: hex.EncodeToString(entry.manifestSHA256[:]), Size: entry.size, ETag: entry.etag, ContentType: entry.contentType})
++		}
++		b, e := json.Marshal(d)
++		if e != nil {
++			return e
++		}
++		spans = append(spans, b[1:len(b)-1])
++		if len(c.fragments) < 64 && c.keptFragments+cap(b) <= 2<<20 {
++			if c.fragments == nil {
++				c.fragments = map[[32]byte][]byte{}
++			}
++			c.fragments[sha] = b[1 : len(b)-1]
++			c.keptFragments += cap(b)
++		}
++		return nil
++	})
++	if e != nil || n != i.rows {
++		return empty, fmt.Errorf("%w: invalid snapshot page tree: %v", errSnapshotCorrupt, e)
++	}
++	if n > 0 {
++		// Only nonempty rows replace the head's entries field; preserve an empty array on an empty tree.
++		d.Entries = nil
++		head, e := json.Marshal(d)
++		if e != nil || !bytes.HasSuffix(head, []byte(`"entries":null}`)) {
++			return empty, fmt.Errorf("%w: paged snapshot disagrees with its portable identity", errSnapshotCorrupt)
++		}
++		head = head[:len(head)-5]
++		k := len(head) + 3 + len(spans) - 1
++		for _, b := range spans {
++			k += len(b)
++		}
++		if k > maxSnapshotPayload {
++			return empty, fmt.Errorf("%w: paged snapshot disagrees with its portable identity", errSnapshotCorrupt)
++		}
++		var fixed [snapshotHeaderSize]byte
++		copy(fixed[:4], snapshotMagic)
++		binary.BigEndian.PutUint16(fixed[4:6], snapshotFormatVersion)
++		binary.BigEndian.PutUint32(fixed[6:10], uint32(k))
++		hash := sha256.New()
++		hash.Write(fixed[:])
++		crc := crc32.Checksum(fixed[:], castagnoliTable)
++		w := func(b []byte) { hash.Write(b); crc = crc32.Update(crc, castagnoliTable, b) }
++		w(head)
++		w([]byte("["))
++		for j, b := range spans {
++			if j > 0 {
++				w([]byte(","))
++			}
++			w(b)
++		}
++		w([]byte("]}"))
++		var tail [4]byte
++		binary.BigEndian.PutUint32(tail[:], crc)
++		hash.Write(tail[:])
++		var got [32]byte
++		hash.Sum(got[:0])
++		if got != i.legacy {
++			return empty, fmt.Errorf("%w: paged snapshot disagrees with its portable identity", errSnapshotCorrupt)
++		}
++	} else {
++		frame, e := encodeSnapshotDescriptor(d)
++		if e != nil || sha256.Sum256(frame) != i.legacy {
++			return empty, fmt.Errorf("%w: paged snapshot disagrees with its portable identity", errSnapshotCorrupt)
++		}
++	}
++	return sum, nil
++}
++
+ // readSnapshot looks up exactly one snapshot by ID, validating the ID
+ // before it is ever turned into a path (see validSnapshotID's own doc
+ // comment) and fully validating the file's content via

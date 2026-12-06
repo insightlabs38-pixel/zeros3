@@ -1,0 +1,117 @@
+=== RUN   TestMA177RecertifiesPhysicalPages
+--- PASS: TestMA177RecertifiesPhysicalPages (0.02s)
+=== RUN   TestMA177PortableEmptyAndEscapedRows
+--- PASS: TestMA177PortableEmptyAndEscapedRows (0.00s)
+=== RUN   TestMA177PagedCatalogPanel
+=== RUN   TestMA177PagedCatalogPanel/same
+MA177CAT same 32 1024 0 0 76185006 55333936
+MA177CAT same 32 1024 0 1 19912099 1498008
+MA177CAT same 32 1024 1 1 16121972 1502848
+MA177CAT same 32 1024 1 0 79936920 62498896
+MA177CAT same 32 1024 2 0 83489197 57734032
+MA177CAT same 32 1024 2 1 15085402 1529392
+MA177CAT same 32 1024 3 1 17221986 1507776
+MA177CAT same 32 1024 3 0 65621167 54173656
+MA177CAT same 32 1024 4 0 71912025 62486752
+MA177CAT same 32 1024 4 1 15352937 1439120
+=== RUN   TestMA177PagedCatalogPanel/alternating
+MA177CAT alternating 32 1024 0 0 98394398 56908336
+MA177CAT alternating 32 1024 0 1 17811816 1636784
+MA177CAT alternating 32 1024 1 1 18751883 1755680
+MA177CAT alternating 32 1024 1 0 328205405 62896272
+MA177CAT alternating 32 1024 2 0 272302231 60501688
+MA177CAT alternating 32 1024 2 1 16142772 1590432
+MA177CAT alternating 32 1024 3 1 17834490 1584304
+MA177CAT alternating 32 1024 3 0 94868710 54528576
+MA177CAT alternating 32 1024 4 0 108020213 61694072
+MA177CAT alternating 32 1024 4 1 16965435 1706216
+=== RUN   TestMA177PagedCatalogPanel/drift
+MA177CAT drift 32 1024 0 0 89578067 61651296
+MA177CAT drift 32 1024 0 1 28452464 3655008
+MA177CAT drift 32 1024 1 1 21907093 3687664
+MA177CAT drift 32 1024 1 0 88039815 54549000
+MA177CAT drift 32 1024 2 0 88437762 56940752
+MA177CAT drift 32 1024 2 1 23389589 3808528
+MA177CAT drift 32 1024 3 1 20496014 3727768
+MA177CAT drift 32 1024 3 0 93420508 66426096
+MA177CAT drift 32 1024 4 0 97539970 62859120
+MA177CAT drift 32 1024 4 1 26058644 3781536
+=== RUN   TestMA177PagedCatalogPanel/rotate
+MA177CAT rotate 16 384 0 0 18192780 8936432
+MA177CAT rotate 16 384 0 1 18619784 6216008
+MA177CAT rotate 16 384 1 1 16692126 6221624
+MA177CAT rotate 16 384 1 0 18109555 10884088
+MA177CAT rotate 16 384 2 0 14880414 8936512
+MA177CAT rotate 16 384 2 1 13786895 6163280
+MA177CAT rotate 16 384 3 1 16619988 6311960
+MA177CAT rotate 16 384 3 0 17397280 9720480
+MA177CAT rotate 16 384 4 0 15750978 9720640
+MA177CAT rotate 16 384 4 1 12761678 6258720
+--- PASS: TestMA177PagedCatalogPanel (3.32s)
+    --- PASS: TestMA177PagedCatalogPanel/same (0.68s)
+    --- PASS: TestMA177PagedCatalogPanel/alternating (1.26s)
+    --- PASS: TestMA177PagedCatalogPanel/drift (0.82s)
+    --- PASS: TestMA177PagedCatalogPanel/rotate (0.56s)
+=== RUN   TestMA177RegressSignedCatalogIntegrity
+=== RUN   TestMA177RegressSignedCatalogIntegrity/paged-false
+=== RUN   TestMA177RegressSignedCatalogIntegrity/paged-true
+--- PASS: TestMA177RegressSignedCatalogIntegrity (0.20s)
+    --- PASS: TestMA177RegressSignedCatalogIntegrity/paged-false (0.11s)
+    --- PASS: TestMA177RegressSignedCatalogIntegrity/paged-true (0.09s)
+=== RUN   TestMA177RegressOwnedSnapshotReadSentinel
+--- PASS: TestMA177RegressOwnedSnapshotReadSentinel (0.00s)
+=== RUN   TestFB11SnapshotPageIndexGolden
+--- PASS: TestFB11SnapshotPageIndexGolden (0.00s)
+=== RUN   TestFB11SnapshotPagesAndPortableCompatibility
+    zeros3_fb11_test.go:181: reused 5 of 7 original pages and preserved exact portable bytes; corrupted page blocked GC
+--- PASS: TestFB11SnapshotPagesAndPortableCompatibility (0.07s)
+=== RUN   TestFB11SnapshotPagesPhysicalScale
+    zeros3_fb11_test.go:186: set ZEROS3_TEST_SNAPSHOT_PAGES_SCALE=1 for generated one-million-entry metadata
+--- SKIP: TestFB11SnapshotPagesPhysicalScale (0.00s)
+=== RUN   TestFB11SnapshotPageSweepRandomized
+    zeros3_fb11_test.go:340: 12 randomized snapshots, 432 mutations, 1135 exact retained roots; swept 13 orphan pages, kept 27
+--- PASS: TestFB11SnapshotPageSweepRandomized (0.12s)
+=== RUN   TestSnapshotFormat_ValidRoundTrip
+--- PASS: TestSnapshotFormat_ValidRoundTrip (0.00s)
+=== RUN   TestSnapshotFormat_DeterministicEncode
+--- PASS: TestSnapshotFormat_DeterministicEncode (0.00s)
+=== RUN   TestSnapshotFormat_BadMagic
+--- PASS: TestSnapshotFormat_BadMagic (0.00s)
+=== RUN   TestSnapshotFormat_UnsupportedVersion
+--- PASS: TestSnapshotFormat_UnsupportedVersion (0.00s)
+=== RUN   TestSnapshotFormat_Truncated
+--- PASS: TestSnapshotFormat_Truncated (0.00s)
+=== RUN   TestSnapshotFormat_BadCRC
+--- PASS: TestSnapshotFormat_BadCRC (0.00s)
+=== RUN   TestSnapshotFormat_MalformedLength
+--- PASS: TestSnapshotFormat_MalformedLength (0.00s)
+=== RUN   TestSnapshotFormat_OversizedDeclaredLength
+--- PASS: TestSnapshotFormat_OversizedDeclaredLength (0.00s)
+=== RUN   TestSnapshotFormat_InvalidSnapshotID
+--- PASS: TestSnapshotFormat_InvalidSnapshotID (0.00s)
+=== RUN   TestSnapshotFormat_DuplicateEntryKey
+--- PASS: TestSnapshotFormat_DuplicateEntryKey (0.00s)
+=== RUN   TestSnapshotFormat_UnsortedEntries
+--- PASS: TestSnapshotFormat_UnsortedEntries (0.00s)
+=== RUN   TestSnapshotFormat_MalformedManifestSHA256
+--- PASS: TestSnapshotFormat_MalformedManifestSHA256 (0.00s)
+=== RUN   TestSnapshotFormat_MalformedManifestUUID
+--- PASS: TestSnapshotFormat_MalformedManifestUUID (0.00s)
+=== RUN   TestSnapshotFormat_EmptyEntriesValid
+--- PASS: TestSnapshotFormat_EmptyEntriesValid (0.00s)
+=== RUN   TestSnapshotCreate_ConcurrentPutsDuringCaptureYieldsCoherentSnapshot
+--- PASS: TestSnapshotCreate_ConcurrentPutsDuringCaptureYieldsCoherentSnapshot (0.01s)
+=== RUN   TestSnapshotList_MultipleSnapshotsOrderedByID
+--- PASS: TestSnapshotList_MultipleSnapshotsOrderedByID (0.00s)
+=== RUN   TestSnapshotList_EmptyStore
+--- PASS: TestSnapshotList_EmptyStore (0.00s)
+=== RUN   TestSnapshotShow_EntriesOmittedByDefault
+--- PASS: TestSnapshotShow_EntriesOmittedByDefault (0.00s)
+=== RUN   TestSnapshotShow_UnknownID
+--- PASS: TestSnapshotShow_UnknownID (0.00s)
+=== RUN   TestSnapshotShow_InvalidID
+--- PASS: TestSnapshotShow_InvalidID (0.00s)
+=== RUN   TestCLI_Snapshot_CreateListShowDelete
+--- PASS: TestCLI_Snapshot_CreateListShowDelete (16.60s)
+PASS
+ok  	zeros3	20.377s

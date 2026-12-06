@@ -1,0 +1,3 @@
+- Measure writer time separately: namespace capture, canonical portable frame, exact page construction and comparison, new-file durability.
+- Account for digest and CRC cost on long canonical rows before considering a bounded fragment pipeline. Keep the same portable proof and maintain fallback for inputs the existing paged encoder cannot represent.
+- Defer page-pack storage and persistent partial updates unless they outperform unchanged-format paths and preserve crash recovery. Directory sync alone is not a substitute for file sync.

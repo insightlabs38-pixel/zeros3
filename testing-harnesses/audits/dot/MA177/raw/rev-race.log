@@ -1,0 +1,29 @@
+=== RUN   TestMA177RecertifiesPhysicalPages
+--- PASS: TestMA177RecertifiesPhysicalPages (0.32s)
+=== RUN   TestMA177PortableEmptyAndEscapedRows
+--- PASS: TestMA177PortableEmptyAndEscapedRows (0.01s)
+=== RUN   TestMA177RegressSignedCatalogIntegrity
+=== RUN   TestMA177RegressSignedCatalogIntegrity/paged-false
+=== RUN   TestMA177RegressSignedCatalogIntegrity/paged-true
+--- PASS: TestMA177RegressSignedCatalogIntegrity (1.25s)
+    --- PASS: TestMA177RegressSignedCatalogIntegrity/paged-false (0.74s)
+    --- PASS: TestMA177RegressSignedCatalogIntegrity/paged-true (0.51s)
+=== RUN   TestMA177RegressOwnedSnapshotReadSentinel
+--- PASS: TestMA177RegressOwnedSnapshotReadSentinel (0.00s)
+=== RUN   TestFB11SnapshotPagesAndPortableCompatibility
+    zeros3_fb11_test.go:181: reused 5 of 7 original pages and preserved exact portable bytes; corrupted page blocked GC
+--- PASS: TestFB11SnapshotPagesAndPortableCompatibility (0.36s)
+=== RUN   TestSnapshotCreate_ConcurrentPutsDuringCaptureYieldsCoherentSnapshot
+--- PASS: TestSnapshotCreate_ConcurrentPutsDuringCaptureYieldsCoherentSnapshot (0.03s)
+=== RUN   TestSnapshotList_MultipleSnapshotsOrderedByID
+--- PASS: TestSnapshotList_MultipleSnapshotsOrderedByID (0.01s)
+=== RUN   TestSnapshotList_EmptyStore
+--- PASS: TestSnapshotList_EmptyStore (0.00s)
+=== RUN   TestSnapshotShow_EntriesOmittedByDefault
+--- PASS: TestSnapshotShow_EntriesOmittedByDefault (0.00s)
+=== RUN   TestSnapshotShow_UnknownID
+--- PASS: TestSnapshotShow_UnknownID (0.00s)
+=== RUN   TestSnapshotShow_InvalidID
+--- PASS: TestSnapshotShow_InvalidID (0.00s)
+PASS
+ok  	zeros3	3.286s
