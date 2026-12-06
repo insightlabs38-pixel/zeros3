@@ -23,6 +23,9 @@ var policies73 = []policy73{
 	{"exact", exact73, false, 32}, {"exact-forced", exact73, true, 32},
 	{"shape", shape73, false, 32}, {"shape-forced", shape73, true, 32},
 	{"by-kind", lane73, false, 0},
+	{"fragment-prefix", ordFrag73, false, -64}, {"fragment-dp", ordFrag73, false, 64}, {"fragment-dp-forced", ordFrag73, true, 64},
+	{"ord-exact", ordExact73, false, 32}, {"ord-shape", ordShape73, false, 32}, {"ord-prior", ordShared73, false, 64},
+	{"ord-exact-forced", ordExact73, true, 32}, {"ord-shape-forced", ordShape73, true, 32}, {"ord-prior-forced", ordShared73, true, 64},
 	{"prior-shape", shared73, false, 64}, {"prior-shape-forced", shared73, true, 64},
 }
 
@@ -33,6 +36,7 @@ type state73 struct {
 	checked, selected, intended int
 	proposeDelta                int
 	planNS                      int64
+	oracle                      int
 }
 
 func cat73(s state73) []byte {
@@ -85,9 +89,19 @@ func write73(t testing.TB, store *packSet71, n native73, p policy73, shared []st
 			k++
 		}
 		s.checked += k - j
+		if p.mode == raw73 && k > j && !store.seen[sha256.Sum256(b)] {
+			s.oracle += elide73(t, comp, b, n.sig[j:k], last)
+		}
 		if p.mode != raw73 && k > j {
 			start := time.Now()
-			q, refs, e := codePart73(b, n.sig[j:k], last, p.mode, shared, p.limit)
+			var q []byte
+			var refs int
+			var e error
+			if p.mode >= ordExact73 {
+				q, refs, e = ordinal73(b, n.sig[j:k], selectLoc73(n.blobs, last, end), last, p.mode, shared, p.limit)
+			} else {
+				q, refs, e = codePart73(b, n.sig[j:k], last, p.mode, shared, p.limit)
+			}
 			if e != nil {
 				t.Fatal(n.a.name, p.name, e)
 			}
@@ -105,7 +119,7 @@ func write73(t testing.TB, store *packSet71, n native73, p policy73, shared []st
 					}
 					s.selected += refs
 					b = q
-					if p.mode == shared73 && s.dict == ([32]byte{}) {
+					if (p.mode == shared73 || p.mode == ordShared73) && s.dict == ([32]byte{}) {
 						s.dict = store.add(dictionary73(shared))
 					}
 				}
@@ -131,7 +145,7 @@ func inPack73(t testing.TB, p file67, r *replay67, k [32]byte, sz int, dict [32]
 	if len(b) != sz {
 		t.Fatal("template physical width")
 	}
-	if bytes.HasPrefix(b, magic73) && len(b) > len(magic73) && b[len(magic73)] == shared73 && len(*cache) == 0 {
+	if bytes.HasPrefix(b, magic73) && len(b) > len(magic73) && (b[len(magic73)] == shared73 || b[len(magic73)] == ordShared73) && len(*cache) == 0 {
 		if dict == ([32]byte{}) {
 			t.Fatal("missing template dictionary")
 		}
@@ -168,7 +182,7 @@ func restore73(t testing.TB, p file67, x state73) (int64, int64) {
 	}
 	return r.bytes, r.reads
 }
-func price73(t testing.TB, p file67, x state73, n native73, warm bool) (int64, int64, int64, int64) {
+func price73(t testing.TB, p file67, x state73, n native73, warm bool, blobOnly bool) (int64, int64, int64, int64) {
 	t.Helper()
 	_, _, ks, sz, c, dict := names73(t, p, x.head)
 	var have []string
@@ -194,8 +208,13 @@ func price73(t testing.TB, p file67, x state73, n native73, warm bool) (int64, i
 	var reads, charged []int64
 	var peak, fetches int64
 	for i := 0; i < 96; i++ {
-		start := i * max(0, total-4096) / 95
-		end := min(start+4096, total)
+		low, high := 0, total
+		if blobOnly && len(n.blobs) > 0 {
+			low = n.blobs[0].pre
+			high = n.blobs[len(n.blobs)-1].hi
+		}
+		start := low + i*max(0, high-low-4096)/95
+		end := min(start+4096, high)
 		r := &replay67{p: p}
 		mem := have
 		var seen []byte
@@ -236,7 +255,7 @@ func TestLR73Archive(t *testing.T) {
 		ns = append(ns, n)
 	}
 	sort.Strings(ns)
-	fmt.Println("TPL73\tfamily\tpolicy\tversions\tpack_B\tallocated_B\tlatest_B\tlatest_allocated_B\tlatest_retrainfree_B\tframes\tappend\twhole_read_B\twhole_requests\tcold95_B\tcold95_requests\twarm95_B\twarm95_requests\tcold_max_B\tcold_sum_requests\tdict_bytes\tcomplete_signatures\tproposed_signatures\tselected_signatures\tproposal_delta_B\tplanner_ns")
+	fmt.Println("TPL73\tfamily\tpolicy\tversions\tpack_B\tallocated_B\tlatest_B\tlatest_allocated_B\tlatest_retrainfree_B\tframes\tappend\twhole_read_B\twhole_requests\tcold95_B\tcold95_requests\twarm95_B\twarm95_requests\tcold_max_B\tcold_sum_requests\tdict_bytes\tcomplete_signatures\tproposed_signatures\tselected_signatures\tproposal_delta_B\tplanner_ns\toracle_B\tblob_cold95_B\tblob_cold95_requests")
 	cache := map[[32]byte]native73{}
 	for _, f := range ns {
 		history := hs[f]
@@ -259,9 +278,10 @@ func TestLR73Archive(t *testing.T) {
 			n0 := 0
 			var checked, intended, saved, delta, budget int
 			var us int64
+			oracle := 0
 			comp := newPackCompressor()
 			var shared []string
-			if mode.mode == shared73 {
+			if mode.mode == shared73 || mode.mode == ordShared73 {
 				shared = keys73(versions[0].sig, shape73, mode.limit, 3)
 				budget = len(dictionary73(shared))
 			}
@@ -273,6 +293,7 @@ func TestLR73Archive(t *testing.T) {
 				saved += x.selected
 				delta += x.proposeDelta
 				us += x.planNS
+				oracle += x.oracle
 				ss = append(ss, x)
 			}
 			p := openPack67(t, store.list)
@@ -294,9 +315,10 @@ func TestLR73Archive(t *testing.T) {
 				retire = a.size
 				a.close()
 			}
-			cb, cr, cm, ct := price73(t, p, x, n, false)
-			wb, wr, _, _ := price73(t, p, x, n, true)
-			fmt.Printf("TPL73\t%s\t%s\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\n", f, mode.name, len(ss), p.size, stored71(t, p.f), j.size, stored71(t, j.f), retire, len(x.cuts), len(store.list)-n0, b, r, cb, cr, wb, wr, cm, ct, budget, checked, intended, saved, delta, us)
+			cb, cr, cm, ct := price73(t, p, x, n, false, false)
+			wb, wr, _, _ := price73(t, p, x, n, true, false)
+			gb, gr, _, _ := price73(t, p, x, n, false, true)
+			fmt.Printf("TPL73\t%s\t%s\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\n", f, mode.name, len(ss), p.size, stored71(t, p.f), j.size, stored71(t, j.f), retire, len(x.cuts), len(store.list)-n0, b, r, cb, cr, wb, wr, cm, ct, budget, checked, intended, saved, delta, us, oracle, gb, gr)
 			j.close()
 			p.close()
 		}

@@ -330,11 +330,14 @@ func decodePart73(b []byte, shared []string) ([]byte, error) {
 	}
 	r := reader73{b: b[len(magic73):]}
 	q := r.take(1)
-	if len(q) != 1 || q[0] < exact73 || q[0] > shared73 {
+	if len(q) != 1 || q[0] < exact73 || q[0] > ordFrag73 {
 		return nil, fmt.Errorf("signature lane")
 	}
 	mode := q[0]
 	outN := r.num(max73)
+	if mode >= ordExact73 {
+		return decodeOrdinal73(&r, mode, outN, shared)
+	}
 	var keys []string
 	if mode == exact73 || mode == shape73 {
 		keys = make([]string, r.num(512))
@@ -421,12 +424,13 @@ type native73 struct {
 	parts [][]byte
 	meta  []byte
 	sig   []sig73
+	blobs []blobLoc73
 	hash  [32]byte
 }
 
 func nativeAsset73(t testing.TB, a asset116) native73 {
 	t.Helper()
-	n := native73{a: a, sig: signatures73(t, a), hash: sha256.Sum256(a.buf)}
+	n := native73{a: a, sig: signatures73(t, a), blobs: blobs73(t, a), hash: sha256.Sum256(a.buf)}
 	r, e := repCLEncodeAt(a.f, bytes.NewReader(a.buf), repCLStreamConfig{Auto: 12, TempDir: t.TempDir(),
 		Cut:  func(p io.ReaderAt, s []repIXSec) ([]int, error) { return repMCUnitCutAt(p, s, 4096) },
 		Emit: func(b []byte) error { n.parts = append(n.parts, bytes.Clone(b)); return nil },
