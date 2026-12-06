@@ -1,0 +1,5 @@
+id	area	result	selection
+MA152-A	duplicate directory scan	exact fused and guarded decisions; reuse directory of existing verified descriptor	guarded fused patch
+MA152-B	standalone sampling	single descriptor, sparse ordinal projection and lazy input tested separately; not needed at fused callers	controls only
+MA152-C	prefix misses	periodic and tail-rich synthetic fixtures gained actual bytes after recode; tiny uniform false positive	no policy change
+MA152-D	held-out admission	56 useful windows admitted and six gzip negatives rejected, with no benefit from tail-or prefix on this sample	preserve existing policy

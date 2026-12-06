@@ -1,0 +1,40 @@
+=== RUN   TestMA152SamplerParity
+PARITY152	{noise 1}	false	1
+PARITY152	{noise 7}	false	7
+PARITY152	{noise 9}	false	9
+PARITY152	{noise 257}	false	257
+PARITY152	{noise 2051}	false	2051
+PARITY152	{blocked 13}	true	13
+PARITY152	{compressible 93}	true	93
+PARITY152	{rare 47}	false	47
+PARITY152	{tail 15}	false	15
+PARITY152	{periodic 9}	false	9
+PARITY152	remote	false	15
+PARITY152	wrong filename	false	93
+PARITY152	truncated layout	false	93
+--- PASS: TestMA152SamplerParity (2.09s)
+=== RUN   TestMA152PlanParity
+PLAN152	noise	true	move
+PLAN152	noise	false	move
+PLAN152	noise	true	move
+PLAN152	blocked	true	recode
+PLAN152	blocked	false	move
+PLAN152	blocked	true	recode
+PLAN152	rare	true	move
+PLAN152	rare	false	move
+PLAN152	rare	true	move
+PLAN152	periodic	true	move
+PLAN152	periodic	false	move
+PLAN152	periodic	true	move
+--- PASS: TestMA152PlanParity (0.93s)
+=== RUN   TestDF23RebalanceRecodeOffload
+    zeros3_df23_test.go:341: recoded 3 packs, wrote 1561222 bytes for 4608000 misplaced logical; offloaded 1 packs in 1 objects
+--- PASS: TestDF23RebalanceRecodeOffload (36.46s)
+=== RUN   TestDF37ClassifyOneWalk
+    zeros3_df37_linux_test.go:580: fixture: 3 packs equal
+    zeros3_df37_linux_test.go:584: after one placement pass: 3 packs equal
+--- PASS: TestDF37ClassifyOneWalk (0.93s)
+=== RUN   TestTierRebalance_MixedPacksAreRewritten
+--- PASS: TestTierRebalance_MixedPacksAreRewritten (0.43s)
+PASS
+ok  	zeros3	41.881s

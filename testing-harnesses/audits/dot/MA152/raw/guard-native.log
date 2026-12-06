@@ -1,0 +1,93 @@
+=== RUN   TestMA152SamplerParity
+PARITY152	{noise 1}	false	1
+PARITY152	{noise 7}	false	7
+PARITY152	{noise 9}	false	9
+PARITY152	{noise 257}	false	257
+PARITY152	{noise 2051}	false	2051
+PARITY152	{blocked 13}	true	13
+PARITY152	{compressible 93}	true	93
+PARITY152	{rare 47}	false	47
+PARITY152	{tail 15}	false	15
+PARITY152	{periodic 9}	false	9
+PARITY152	remote	false	15
+PARITY152	wrong filename	false	93
+PARITY152	truncated layout	false	93
+--- PASS: TestMA152SamplerParity (0.22s)
+=== RUN   TestMA152PlanParity
+PLAN152	noise	true	move
+PLAN152	noise	false	move
+PLAN152	noise	true	move
+PLAN152	blocked	true	recode
+PLAN152	blocked	false	move
+PLAN152	blocked	true	recode
+PLAN152	rare	true	move
+PLAN152	rare	false	move
+PLAN152	rare	true	move
+PLAN152	periodic	true	move
+PLAN152	periodic	false	move
+PLAN152	periodic	true	move
+--- PASS: TestMA152PlanParity (0.05s)
+=== RUN   TestDF23RebalanceRecodeOffload
+    zeros3_df23_test.go:341: recoded 3 packs, wrote 1561222 bytes for 4608000 misplaced logical; offloaded 1 packs in 1 objects
+--- PASS: TestDF23RebalanceRecodeOffload (3.59s)
+=== RUN   TestDF37ClassifyOneWalk
+    zeros3_df37_linux_test.go:580: fixture: 3 packs equal
+    zeros3_df37_linux_test.go:584: after one placement pass: 3 packs equal
+--- PASS: TestDF37ClassifyOneWalk (0.15s)
+=== RUN   TestTierRebalance_DryRunThenApplyOnLooseChunks
+--- PASS: TestTierRebalance_DryRunThenApplyOnLooseChunks (0.09s)
+=== RUN   TestTierRebalance_WholePackMoveKeepsBytes
+--- PASS: TestTierRebalance_WholePackMoveKeepsBytes (0.03s)
+=== RUN   TestTierRebalance_MixedPacksAreRewritten
+--- PASS: TestTierRebalance_MixedPacksAreRewritten (0.09s)
+=== RUN   TestTierRebalance_MinMisplacedDefersCostlyRewrites
+--- PASS: TestTierRebalance_MinMisplacedDefersCostlyRewrites (0.08s)
+=== RUN   TestTierRebalance_RefusesUnsafeStates
+=== RUN   TestTierRebalance_RefusesUnsafeStates/invalid_live_set_blocks_apply,_dry-run_reports_it
+=== RUN   TestTierRebalance_RefusesUnsafeStates/tier_roots_fail_closed
+=== RUN   TestTierRebalance_RefusesUnsafeStates/corrupt_source_record_keeps_every_source
+--- PASS: TestTierRebalance_RefusesUnsafeStates (0.13s)
+    --- PASS: TestTierRebalance_RefusesUnsafeStates/invalid_live_set_blocks_apply,_dry-run_reports_it (0.05s)
+    --- PASS: TestTierRebalance_RefusesUnsafeStates/tier_roots_fail_closed (0.04s)
+    --- PASS: TestTierRebalance_RefusesUnsafeStates/corrupt_source_record_keeps_every_source (0.04s)
+=== RUN   TestTierRebalance_CrashPointsConverge
+=== RUN   TestTierRebalance_CrashPointsConverge/rebalance-before-stage#1_loose=false
+=== RUN   TestTierRebalance_CrashPointsConverge/pack-record-written#3_loose=false
+=== RUN   TestTierRebalance_CrashPointsConverge/pack-after-sync#1_loose=false
+=== RUN   TestTierRebalance_CrashPointsConverge/pack-validated#1_loose=false
+=== RUN   TestTierRebalance_CrashPointsConverge/pack-published#1_loose=false
+=== RUN   TestTierRebalance_CrashPointsConverge/rebalance-published#1_loose=false
+=== RUN   TestTierRebalance_CrashPointsConverge/before-pack-delete#1_loose=false
+=== RUN   TestTierRebalance_CrashPointsConverge/pack-deleted#1_loose=false
+=== RUN   TestTierRebalance_CrashPointsConverge/rebalance-done#1_loose=false
+=== RUN   TestTierRebalance_CrashPointsConverge/pack-record-written#2_loose=true
+=== RUN   TestTierRebalance_CrashPointsConverge/pack-validated#1_loose=true
+=== RUN   TestTierRebalance_CrashPointsConverge/pack-published#1_loose=true
+=== RUN   TestTierRebalance_CrashPointsConverge/before-loose-delete#1_loose=true
+=== RUN   TestTierRebalance_CrashPointsConverge/before-loose-delete#5_loose=true
+--- PASS: TestTierRebalance_CrashPointsConverge (2.33s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/rebalance-before-stage#1_loose=false (0.17s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/pack-record-written#3_loose=false (0.10s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/pack-after-sync#1_loose=false (0.13s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/pack-validated#1_loose=false (0.15s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/pack-published#1_loose=false (0.12s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/rebalance-published#1_loose=false (0.12s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/before-pack-delete#1_loose=false (0.13s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/pack-deleted#1_loose=false (0.13s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/rebalance-done#1_loose=false (0.13s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/pack-record-written#2_loose=true (0.49s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/pack-validated#1_loose=true (0.36s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/pack-published#1_loose=true (0.11s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/before-loose-delete#1_loose=true (0.09s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/before-loose-delete#5_loose=true (0.11s)
+=== RUN   TestTierRebalance_WholeMoveCrashConverges
+=== RUN   TestTierRebalance_WholeMoveCrashConverges/move-validated
+=== RUN   TestTierRebalance_WholeMoveCrashConverges/move-after-rename
+=== RUN   TestTierRebalance_WholeMoveCrashConverges/move-before-delete
+=== RUN   TestTierRebalance_WholeMoveCrashConverges/move-after-delete
+--- PASS: TestTierRebalance_WholeMoveCrashConverges (0.15s)
+    --- PASS: TestTierRebalance_WholeMoveCrashConverges/move-validated (0.04s)
+    --- PASS: TestTierRebalance_WholeMoveCrashConverges/move-after-rename (0.05s)
+    --- PASS: TestTierRebalance_WholeMoveCrashConverges/move-before-delete (0.03s)
+    --- PASS: TestTierRebalance_WholeMoveCrashConverges/move-after-delete (0.03s)
+PASS
