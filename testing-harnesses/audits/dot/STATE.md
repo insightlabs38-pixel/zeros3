@@ -1,2 +1,2 @@
 # Audit checkpoint
-LR120 active: benchmark bounded demand leasing; MA183 selected.
+LR120 complete: preserve cap and qualify demand acquisition in native MA184.
