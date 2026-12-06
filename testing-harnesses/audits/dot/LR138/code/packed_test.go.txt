@@ -1,0 +1,236 @@
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/gob"
+	"fmt"
+	"io"
+	"math/rand/v2"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strconv"
+	"syscall"
+	"testing"
+	"time"
+)
+
+type lr138Ref struct {
+	Group     int
+	Off, Size int64
+	SHA       [32]byte
+}
+
+func lr138Size(t *testing.T, p string) int64 {
+	t.Helper()
+	f, e := os.Stat(p)
+	if e != nil {
+		t.Fatal(e)
+	}
+	return f.Sys().(*syscall.Stat_t).Blocks * 512
+}
+func lr138Pack(t *testing.T, base string, st *sealState, width int) ([]lr138Ref, int64) {
+	t.Helper()
+	dir := filepath.Join(base, fmt.Sprintf("w-%d", width))
+	if e := os.MkdirAll(dir, 0700); e != nil {
+		t.Fatal(e)
+	}
+	idxPath := filepath.Join(dir, "index")
+	if _, e := os.Stat(idxPath); os.IsNotExist(e) {
+		var refs []lr138Ref
+		for i := 0; i < len(st.segs); i += width {
+			group := i / width
+			f, e := os.OpenFile(filepath.Join(dir, fmt.Sprintf("b-%d", group)), os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+			if e != nil {
+				t.Fatal(e)
+			}
+			var off int64
+			for _, seg := range st.segs[i:min(i+width, len(st.segs))] {
+				src, e := os.Open(seg.path)
+				if e != nil {
+					t.Fatal(e)
+				}
+				h := sha256.New()
+				n, e := io.Copy(io.MultiWriter(f, h), src)
+				src.Close()
+				if e != nil || n != seg.meta.Size || [32]byte(h.Sum(nil)) != seg.meta.SHA {
+					t.Fatal("pack source mismatch", e)
+				}
+				refs = append(refs, lr138Ref{group, off, n, seg.meta.SHA})
+				off += n
+			}
+			if e = f.Sync(); e != nil {
+				t.Fatal(e)
+			}
+			if e = f.Close(); e != nil {
+				t.Fatal(e)
+			}
+		}
+		f, e := os.OpenFile(idxPath, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if e = gob.NewEncoder(f).Encode(refs); e != nil {
+			t.Fatal(e)
+		}
+		if e = f.Sync(); e != nil {
+			t.Fatal(e)
+		}
+		if e = f.Close(); e != nil {
+			t.Fatal(e)
+		}
+	}
+	f, e := os.Open(idxPath)
+	if e != nil {
+		t.Fatal(e)
+	}
+	var refs []lr138Ref
+	if e = gob.NewDecoder(f).Decode(&refs); e != nil {
+		t.Fatal(e)
+	}
+	f.Close()
+	if len(refs) != len(st.segs) {
+		t.Fatal("index count mismatch")
+	}
+	physical := lr138Size(t, idxPath)
+	for i, k := range refs {
+		if k.Size != st.segs[i].meta.Size || k.SHA != st.segs[i].meta.SHA || k.Group != i/width {
+			t.Fatal("index content mismatch")
+		}
+		if i == 0 || k.Group != refs[i-1].Group {
+			if k.Off != 0 {
+				t.Fatal("first offset")
+			}
+			physical += lr138Size(t, filepath.Join(dir, fmt.Sprintf("b-%d", k.Group)))
+		} else if k.Off != refs[i-1].Off+refs[i-1].Size {
+			t.Fatal("continuity")
+		}
+	}
+	return refs, physical
+}
+func TestLR138PackedSeal(t *testing.T) {
+	source := os.Getenv("LR138_SRC")
+	root := os.Getenv("LR138_ROOT")
+	if root == "" || source == "" {
+		t.Skip("set ext4 fixture and scratch")
+	}
+	st, e := loadSealState(filepath.Join(source, "journal"), "")
+	if e != nil || st == nil || len(st.segs) < 2 {
+		t.Fatal("fixture must have native segments", e)
+	}
+	widths := []int{1, 4, 12, 64}
+	index := map[int][]lr138Ref{}
+	var scope int64
+	for i, s := range st.segs {
+		index[1] = append(index[1], lr138Ref{i, 0, s.meta.Size, s.meta.SHA})
+		scope += lr138Size(t, s.path)
+	}
+	counts := map[int]int64{1: scope}
+	for _, w := range widths[1:] {
+		index[w], counts[w] = lr138Pack(t, root, st, w)
+	}
+	for _, w := range widths {
+		refs := index[w]
+		for _, pattern := range []string{"half-contiguous", "quarter-spread"} {
+			hold := map[int]bool{}
+			var live, dead, retained, packedBytes int64
+			for i, r := range refs {
+				keep := (pattern == "half-contiguous" && i >= len(refs)/2) || (pattern == "quarter-spread" && i%4 == 0)
+				if keep {
+					hold[r.Group] = true
+					live += r.Size
+				} else {
+					dead += r.Size
+				}
+				packedBytes += r.Size
+			}
+			for _, r := range refs {
+				if hold[r.Group] {
+					retained += r.Size
+				}
+			}
+			fmt.Printf("LR138EXP w=%d profile=%s live=%d dead=%d retained_body=%d stranded=%d packed_body=%d alloc=%d\n", w, pattern, live, dead, retained, retained-live, packedBytes, counts[w])
+		}
+	}
+	reps, _ := strconv.Atoi(os.Getenv("LR138_REPS"))
+	if reps < 3 {
+		reps = 8
+	}
+	rng := rand.New(rand.NewPCG(138, 9281))
+	for _, sample := range []string{"whole", "scatter"} {
+		choice := make([]int, len(st.segs))
+		for i := range choice {
+			choice[i] = i
+		}
+		if sample == "scatter" {
+			rng.Shuffle(len(choice), func(i, j int) { choice[i], choice[j] = choice[j], choice[i] })
+			choice = choice[:min(12, len(choice))]
+		}
+		for _, cold := range []bool{false, true} {
+			for rep := range reps {
+				for win := range len(widths) {
+					w := widths[(win+rep)%len(widths)]
+					refs := index[w]
+					file := func(g int) string {
+						if w == 1 {
+							return st.segs[g].path
+						}
+						return filepath.Join(root, fmt.Sprintf("w-%d", w), fmt.Sprintf("b-%d", g))
+					}
+					if cold {
+						for i, r := range refs {
+							if i > 0 && r.Group == refs[i-1].Group {
+								continue
+							}
+							f, e := os.Open(file(r.Group))
+							if e != nil {
+								t.Fatal(e)
+							}
+							_, _, x := syscall.Syscall6(syscall.SYS_FADVISE64, f.Fd(), 0, 0, 4, 0, 0)
+							f.Close()
+							if x != 0 {
+								t.Fatal(x)
+							}
+						}
+					}
+					runtime.GC()
+					var a, b runtime.MemStats
+					runtime.ReadMemStats(&a)
+					now := time.Now()
+					fd := map[int]*os.File{}
+					var nread int64
+					scratch := make([]byte, 32<<10)
+					h := sha256.New()
+					for _, i := range choice {
+						r := refs[i]
+						f := fd[r.Group]
+						if f == nil {
+							var e error
+							f, e = os.Open(file(r.Group))
+							if e != nil {
+								t.Fatal(e)
+							}
+							fd[r.Group] = f
+						}
+						h.Reset()
+						n, e := io.CopyBuffer(h, io.NewSectionReader(f, r.Off, r.Size), scratch)
+						var sum [32]byte
+						h.Sum(sum[:0])
+						if e != nil || n != r.Size || sum != r.SHA {
+							t.Fatal("verified digest mismatch", e)
+						}
+						nread += n
+					}
+					for _, f := range fd {
+						if e := f.Close(); e != nil {
+							t.Fatal(e)
+						}
+					}
+					dt := time.Since(now)
+					runtime.ReadMemStats(&b)
+					fmt.Printf("LR138 w=%d sample=%s cold=%v rep=%d ns=%d heap=%d opens=%d n=%d bytes=%d alloc=%d\n", w, sample, cold, rep, dt.Nanoseconds(), b.TotalAlloc-a.TotalAlloc, len(fd), len(choice), nread, counts[w])
+				}
+			}
+		}
+	}
+}

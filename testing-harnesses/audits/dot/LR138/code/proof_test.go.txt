@@ -1,0 +1,144 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"runtime"
+	"sync"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func lr138Proof(f *os.File, r lr138Ref, meta sealSegMeta, id [16]byte, scratch []byte) error {
+	section := io.NewSectionReader(f, r.Off, r.Size)
+	body := r.Size - sha256.Size
+	if body < sealSegHeaderSize {
+		return fmt.Errorf("short segment")
+	}
+	h := sha256.New()
+	n, e := io.CopyBuffer(h, io.NewSectionReader(section, 0, body), scratch)
+	if e != nil || n != body {
+		return fmt.Errorf("incomplete segment read: %v", e)
+	}
+	var inner, trailer, whole [32]byte
+	h.Sum(inner[:0])
+	if _, e = section.ReadAt(trailer[:], body); e != nil {
+		return e
+	}
+	h.Write(trailer[:])
+	h.Sum(whole[:0])
+	if inner != trailer || whole != r.SHA {
+		return fmt.Errorf("segment binding mismatch")
+	}
+	var hdr [sealSegHeaderSize]byte
+	if _, e = section.ReadAt(hdr[:], 0); e != nil {
+		return e
+	}
+	ix := int64(binary.BigEndian.Uint32(hdr[56:60]))
+	if ix < 1 || ix > (body-sealSegHeaderSize)/sealIndexEntrySize {
+		return fmt.Errorf("bad segment index geometry")
+	}
+	raw := make([]byte, ix*sealIndexEntrySize)
+	if _, e = section.ReadAt(raw, body-int64(len(raw))); e != nil {
+		return e
+	}
+	_, e = parseSealSegment(id, meta, hdr[:], raw)
+	return e
+}
+func TestLR138WholeProof(t *testing.T) {
+	source := os.Getenv("LR138_SRC")
+	root := os.Getenv("LR138_ROOT")
+	if source == "" || root == "" {
+		t.Skip("set ext4 fixture path")
+	}
+	st, e := loadSealState(filepath.Join(source, "journal"), "")
+	if e != nil || st == nil || len(st.segs) < 2 {
+		t.Fatal("need native fixture", e)
+	}
+	byW := map[int][]lr138Ref{}
+	for i, s := range st.segs {
+		byW[1] = append(byW[1], lr138Ref{i, 0, s.meta.Size, s.meta.SHA})
+	}
+	for _, w := range []int{4, 12, 64} {
+		byW[w], _ = lr138Pack(t, root, st, w)
+	}
+	for _, cold := range []bool{false, true} {
+		for rep := range 10 {
+			sizes := []int{1, 4, 12, 64}
+			for m := range sizes {
+				w := sizes[(rep+m)%len(sizes)]
+				refs := byW[w]
+				p := func(i int) string {
+					if w == 1 {
+						return st.segs[i].path
+					}
+					return filepath.Join(root, fmt.Sprintf("w-%d", w), fmt.Sprintf("b-%d", i))
+				}
+				if cold {
+					for i, r := range refs {
+						if i != 0 && r.Group == refs[i-1].Group {
+							continue
+						}
+						f, e := os.Open(p(r.Group))
+						if e != nil {
+							t.Fatal(e)
+						}
+						_, _, x := syscall.Syscall6(syscall.SYS_FADVISE64, f.Fd(), 0, 0, 4, 0, 0)
+						f.Close()
+						if x != 0 {
+							t.Fatal(x)
+						}
+					}
+				}
+				runtime.GC()
+				now := time.Now()
+				fd := map[int]*os.File{}
+				for _, r := range refs {
+					if fd[r.Group] != nil {
+						continue
+					}
+					f, e := os.Open(p(r.Group))
+					if e != nil {
+						t.Fatal(e)
+					}
+					fd[r.Group] = f
+				}
+				var wg sync.WaitGroup
+				workers := min(4, runtime.GOMAXPROCS(0))
+				errCh := make(chan error, len(refs))
+				work := make(chan int, len(refs))
+				for i := range refs {
+					work <- i
+				}
+				close(work)
+				for range workers {
+					wg.Go(func() {
+						buf := make([]byte, 32<<10)
+						for i := range work {
+							r := refs[i]
+							if e := lr138Proof(fd[r.Group], r, st.segs[i].meta, st.desc.Store, buf); e != nil {
+								errCh <- e
+							}
+						}
+					})
+				}
+				wg.Wait()
+				close(errCh)
+				for e := range errCh {
+					t.Fatal(e)
+				}
+				for _, f := range fd {
+					f.Close()
+				}
+				dt := time.Since(now)
+				fmt.Printf("LR138PROOF w=%d cold=%v workers=%d rep=%d ns=%d opens=%d n=%d desc=%x\n", w, cold, workers, rep, dt.Nanoseconds(), len(fd), len(refs), sha256.Sum256(bytes.Clone(st.desc.encode())))
+			}
+		}
+	}
+}
