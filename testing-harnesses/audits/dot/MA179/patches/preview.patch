@@ -1,0 +1,128 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -57914,6 +57914,90 @@
+ 	return s.buildSnapshotPages178(d, snapshotPortable178{frame: legacy})
+ }
+ 
++// Each page remains a durable temp-write, individual fsync and rename. Batches
++// contain only independent new pages with owned encoded buffers. All work joins
++// before the existing directory sync; the snapshot is still published last.
++const snapshotPageBatch179 = 4
++
++var snapshotPageCredits179 = make(chan struct{}, 2)
++
++type snapshotPageJob179 struct {
++	path string
++	body []byte
++}
++type snapshotPageWriter179 struct {
++	tmp             string
++	write           func(string, string, []byte) error
++	n, probes, slow int
++	parallel        bool
++	jobs            [snapshotPageBatch179]snapshotPageJob179
++}
++
++func (w *snapshotPageWriter179) add(path string, body []byte) error {
++	if !w.parallel {
++		if w.probes >= 3 {
++			return w.write(w.tmp, path, body)
++		}
++		started := time.Now()
++		e := w.write(w.tmp, path, body)
++		if time.Since(started) >= 250*time.Microsecond {
++			w.slow++
++		}
++		w.probes++
++		w.parallel = w.probes == 3 && w.slow == 3
++		return e
++	}
++	w.jobs[w.n] = snapshotPageJob179{path, body}
++	w.n++
++	if w.n == len(w.jobs) {
++		return w.flush()
++	}
++	return nil
++}
++func (w *snapshotPageWriter179) flush() error {
++	n := w.n
++	if n == 0 {
++		return nil
++	}
++	w.n = 0
++	defer clear(w.jobs[:n])
++	serial := func() error {
++		for _, job := range w.jobs[:n] {
++			if err := w.write(w.tmp, job.path, job.body); err != nil {
++				return err
++			}
++		}
++		return nil
++	}
++	if n == 1 {
++		return serial()
++	}
++	select {
++	case snapshotPageCredits179 <- struct{}{}:
++		defer func() { <-snapshotPageCredits179 }()
++	default:
++		return serial()
++	}
++	var group sync.WaitGroup
++	var errors [snapshotPageBatch179]error
++	for i, job := range w.jobs[:n] {
++		group.Go(func() { errors[i] = w.write(w.tmp, job.path, job.body) })
++	}
++	group.Wait()
++	for _, err := range errors[:n] {
++		if err != nil {
++			return err
++		}
++	}
++	return nil
++}
++func (w *snapshotPageWriter179) preferEarlier(later error) error {
++	if err := w.flush(); err != nil {
++		return err
++	}
++	return later
++}
++
+ func (s *Store) buildSnapshotPages178(d snapshotDescriptorV1, portable snapshotPortable178) ([]byte, error) {
+ 
+ 	entries := d.Entries
+@@ -57941,6 +58025,7 @@
+ 	dir := filepath.Join(s.root, snapshotPagesDir)
+ 	// Existing page bytes are still compared exactly; only scratch is shared.
+ 	var compare bytes.Buffer
++	pending := snapshotPageWriter179{tmp: filepath.Join(s.root, "tmp"), write: writeFileDurable}
+ 	b := newMetadataTree(key, func(sum [32]byte, body []byte) error {
+ 		path := filepath.Join(dir, hex.EncodeToString(sum[:]))
+ 		prior, err := readSnapshotOwned113(path, metaPageLimit, &compare)
+@@ -57953,20 +58038,23 @@
+ 		if !os.IsNotExist(err) {
+ 			return err
+ 		}
+-		return writeFileDurable(filepath.Join(s.root, "tmp"), path, body)
++		return pending.add(path, body)
+ 	})
+ 	for _, e := range entries {
+ 		sum, err := decodeHexSHA256(e.ManifestSHA256)
+ 		if err != nil || !validSnapshotUUID(e.ManifestUUID) || e.Size < 0 {
+-			return nil, fmt.Errorf("%w: invalid page entry %q", errSnapshotCorrupt, e.Key)
++			return nil, pending.preferEarlier(fmt.Errorf("%w: invalid page entry %q", errSnapshotCorrupt, e.Key))
+ 		}
+ 		row := objectEntry{manifestUUID: e.ManifestUUID, manifestSHA256: sum, size: e.Size, etag: e.ETag, contentType: e.ContentType}
+ 		if err := b.add([]byte(e.Key), &row); err != nil {
+-			return nil, err
++			return nil, pending.preferEarlier(err)
+ 		}
+ 	}
+ 	root, err := b.finish()
+ 	if err != nil {
++		return nil, pending.preferEarlier(err)
++	}
++	if err = pending.flush(); err != nil {
+ 		return nil, err
+ 	}
+ 	if err := syncDir(dir); err != nil {

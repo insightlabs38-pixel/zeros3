@@ -1,0 +1,19 @@
+=== RUN   TestMA179JoinsAndReportsInEmissionOrder
+--- PASS: TestMA179JoinsAndReportsInEmissionOrder (0.00s)
+=== RUN   TestMA179CreditExhaustionIsSerial
+--- PASS: TestMA179CreditExhaustionIsSerial (0.00s)
+=== RUN   TestMA179PrefersEarlierWriteOnLaterValidationError
+--- PASS: TestMA179PrefersEarlierWriteOnLaterValidationError (0.00s)
+=== RUN   TestMA179KeepsFastWritesSerialAndOnlyWidensOnSlowPrefix
+--- PASS: TestMA179KeepsFastWritesSerialAndOnlyWidensOnSlowPrefix (0.00s)
+=== RUN   TestMA178PortableGoldenAndFallback
+--- PASS: TestMA178PortableGoldenAndFallback (0.01s)
+=== RUN   TestMA178ConcurrentPublishAndComparisonFailure
+--- PASS: TestMA178ConcurrentPublishAndComparisonFailure (0.17s)
+=== RUN   TestFB11SnapshotPagesAndPortableCompatibility
+    zeros3_fb11_test.go:181: reused 5 of 7 original pages and preserved exact portable bytes; corrupted page blocked GC
+--- PASS: TestFB11SnapshotPagesAndPortableCompatibility (0.40s)
+=== RUN   TestSnapshotCreate_ConcurrentPutsDuringCaptureYieldsCoherentSnapshot
+--- PASS: TestSnapshotCreate_ConcurrentPutsDuringCaptureYieldsCoherentSnapshot (0.02s)
+PASS
+ok  	zeros3	1.645s

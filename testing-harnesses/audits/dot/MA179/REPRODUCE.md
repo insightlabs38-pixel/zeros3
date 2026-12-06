@@ -1,0 +1,4 @@
+# Reproduce
+Go 1.27. Apply patches/preview.patch on MA178 source SHA-256 dc1f33205c6e06a131db5864e2fcd7146f48178f834c95ae71aa62b27acca06d or generate with code/gen.py BASE | gofmt. Preview SHA-256: e4759e475c6d82a4ee3542a7bc3e631c5ac60d81c15375cb25c5543542a25212.
+
+Add panel, fixture, and standalone put helper to separate baseline and candidate modules; compile with go test -c. Run the same TestMA179NativeColdPanel two times each, alternating order, pinned P4, GOGC=73, with TMPDIR on tmpfs or the ext4 scratch disk. The raw lane medians compare independent binaries. For native regressions add fixture and guard tests plus MA178 guard and existing root tests/testdata, without the standalone put helper. Run TestMA179ActualWriterProcessDeath with fixture and put helper in an isolated scratch module on ext4.

@@ -1,2 +1,2 @@
 # Audit checkpoint
-MA179 active: native cold page concurrency qualification; LR116 complete.
+MA179 complete: tested adaptive cold-write preview; MA178 remains selected. LR117 measures compact physical metadata page placement.

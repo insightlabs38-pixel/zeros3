@@ -1,0 +1,2 @@
+- Compare throughput and known percentile costs on a second SSD or the target block device, including busy sync queues. Explicitly retain small-tree and tmpfs controls.
+- More promising than extending overlap: test a compact indexed placement for independent pages, preserving exact digest reads and short directory fences. Measure allocated blocks and post-retention drag, not just raw payload.
