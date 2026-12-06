@@ -1,6 +1,5 @@
-# LR67 active checkpoint
+# LR67 closed
 
-- Native capture verifies full exact restoration before emitting bytes and component SHA-256s. Original set: 18 images and 2,345 components, 786 with one attributed owner accounting for at least half the bytes, 367 at least 80%. Ownership only credits attributable IL/table extents, not all referenced bytes.
-- Nine held-out official release DLLs across Reflection.Metadata, Memory and Roslyn augment the original set. All captured files passed byte-exact reference decode. Acquisition is checksum-pinned in the receipt file; original released input receipts are linked from LR64 and MA100.
-- Archive trial code builds a real native v1 pack and a separately priced authenticated recipe catalog, reads back and verifies each version, and records latest-only survivor repacking and cold component read cost. This is an external experiment, not a supported on-disk format or a signed service path.
-- Next: complete physical pack screen, separate owner benefit from regular adjacency and type grouping, and quantify the distinct reconstructed-bytes and fetched-bytes costs.
+Disposition: no new production or preferred patch. All hypotheses needed to decide owner grouping have measured controls. Code, inputs-by-digest, raw receipts and replay commands are preserved. Further layout invention should be a new LR batch rather than repeating this screen.
+
+Preferred input remains MA115 selected zeros3.go with SHA-256 bf7a8e68343c784afc36d7bd595d296f316c7f866933295a2cb3e7a27e332970. Resume sequential audit at MA116 (repCLCtx.classIndex), anchored on DF42 line 138385 or the equivalent named section of a subsequently closed upstream.

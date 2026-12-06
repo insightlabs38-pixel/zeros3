@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"container/list"
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/json"
@@ -26,10 +27,15 @@ type at67 struct {
 	sha    [32]byte
 	off, n int
 	whole  bool
+	frame  bool
+	stored int
+	codec  byte
+	leaf   [32]byte
 }
 type blob67 struct {
 	key  [32]byte
 	data []byte
+	raw  bool
 }
 type epoch67 struct {
 	obj    cap67
@@ -147,6 +153,11 @@ func recipe67(meta []byte, refs []at67) []byte {
 			break
 		}
 	}
+	for _, x := range refs {
+		if x.frame {
+			return frameRecipe67(b, refs)
+		}
+	}
 	tmp := append(bytes.Clone(b), 0)
 	kind := byte(0)
 	if !solo {
@@ -190,6 +201,41 @@ func recipe67(meta []byte, refs []at67) []byte {
 	h := sha256.Sum256(tmp)
 	return append(tmp, h[:]...)
 }
+
+// Frame recipes authenticate each small independently read payload using the
+// leaf hash in the checksummed recipe. No slice relies on an unchecked
+// byte-range claim against the outer native pack's whole-record hash.
+func frameRecipe67(b []byte, refs []at67) []byte {
+	b = append(b, 3)
+	ord := map[[32]byte]int{}
+	var ids [][32]byte
+	for _, x := range refs {
+		if _, ok := ord[x.sha]; !ok {
+			ord[x.sha] = len(ids)
+			ids = append(ids, x.sha)
+		}
+	}
+	b = uv67(b, len(ids))
+	for _, h := range ids {
+		b = append(b, h[:]...)
+	}
+	for _, x := range refs {
+		v := ord[x.sha] * 2
+		if x.frame {
+			v++
+		}
+		b = uv67(b, v)
+		b = uv67(b, x.n)
+		if x.frame {
+			b = uv67(b, x.off)
+			b = uv67(b, x.stored)
+			b = append(b, x.codec)
+			b = append(b, x.leaf[:]...)
+		}
+	}
+	h := sha256.Sum256(b)
+	return append(b, h[:]...)
+}
 func parseRecipe67(t testing.TB, raw []byte) ([]byte, []at67) {
 	t.Helper()
 	if len(raw) < 6+1+1+32 || string(raw[:6]) != "LR67R1" {
@@ -222,11 +268,11 @@ func parseRecipe67(t testing.TB, raw []byte) ([]byte, []at67) {
 	meta := get(u())
 	count := u()
 	mode, e := r.ReadByte()
-	if e != nil || mode > 2 || count > r.Len() {
+	if e != nil || mode > 3 || count > r.Len() {
 		t.Fatal("archive recipe mode", mode, e)
 	}
 	var ids [][32]byte
-	if mode == 2 {
+	if mode >= 2 {
 		n := u()
 		if n > r.Len()/32 {
 			t.Fatal("archive recipe directory count")
@@ -242,12 +288,27 @@ func parseRecipe67(t testing.TB, raw []byte) ([]byte, []at67) {
 	entries := make([]at67, count)
 	for i := range entries {
 		x := &entries[i]
-		if mode == 2 {
+		if mode >= 2 {
 			v := u()
 			if v/2 >= len(ids) {
 				t.Fatal("archive recipe record ordinal")
 			}
 			x.sha = ids[v/2]
+			if mode == 3 {
+				x.n = u()
+				x.frame = v&1 != 0
+				if x.frame {
+					x.off, x.stored = u(), u()
+					c, err := r.ReadByte()
+					if err != nil || (c != packCodecRaw && c != packCodecDeflate) {
+						t.Fatal("microframe recipe codec", c, err)
+					}
+					x.codec = c
+					b := get(32)
+					copy(x.leaf[:], b)
+				}
+				continue
+			}
 			if v&1 != 0 {
 				x.off = u()
 			}
@@ -270,6 +331,7 @@ func parseRecipe67(t testing.TB, raw []byte) ([]byte, []at67) {
 func arrange67(images []cap67, mode string, lim int) archive67 {
 	a := archive67{prev: map[[32]byte]at67{}}
 	phys := map[[32]byte]bool{}
+	rawGroup := map[[32]byte]bool{}
 	freq := map[[32]byte]int{}
 	if strings.HasSuffix(mode, "-oracle") {
 		for _, x := range images {
@@ -284,27 +346,72 @@ func arrange67(images []cap67, mode string, lim int) archive67 {
 		}
 	}
 	pc := newPackCompressor()
-	add := func(items []member67, guarded bool) {
+	var add func(items []member67, guarded bool)
+	add = func(items []member67, guarded bool) {
 		if len(items) == 0 {
+			return
+		}
+		if len(items) > 1 && strings.HasSuffix(mode, "frame") {
+			var data []byte
+			at := make([]at67, len(items))
+			for i, x := range items {
+				b, c := pc.encodeIndependent(x.b)
+				at[i] = at67{n: len(x.b), off: len(data), stored: len(b), codec: c, leaf: x.key, frame: true}
+				data = append(data, b...)
+			}
+			h := sha256.Sum256(data)
+			if phys[h] && !rawGroup[h] {
+				// The same logical record may already have been encoded
+				// compressed as a standalone component. Don't assume Raw.
+				for _, x := range items {
+					add([]member67{x}, false)
+				}
+				return
+			}
+			if !phys[h] {
+				rawGroup[h] = true
+				phys[h] = true
+				a.bins = append(a.bins, blob67{h, data, true})
+			}
+			for i, x := range items {
+				at[i].sha = h
+				a.prev[x.key] = at[i]
+			}
 			return
 		}
 		indiv := 0
 		var bytes0 []byte
+		var smallStored, smallLogical int
 		for _, x := range items {
 			if guarded {
 				q, _ := pc.encodeIndependent(x.b)
 				indiv += len(q) + packRecordBytes
+				if smallStored == 0 || smallStored > len(q)+packRecordHeaderSize {
+					smallStored = len(q) + packRecordHeaderSize
+				}
+				if smallLogical == 0 || smallLogical > len(x.b) {
+					smallLogical = len(x.b)
+				}
 			}
 			bytes0 = append(bytes0, x.b...)
 		}
 		if guarded && len(items) > 1 {
 			q, _ := pc.encodeIndependent(bytes0)
 			// Conservative local gain before the exact recipe-size measurement.
+			if strings.HasSuffix(mode, "dual") &&
+				(len(q)+packRecordHeaderSize > 2*smallStored || len(bytes0) > 2*smallLogical) {
+				// Split adjacent members until each selected constituent stays
+				// within twice its solo fetched and independently decoded bytes.
+				mid := len(items) / 2
+				add(items[:mid], true)
+				add(items[mid:], true)
+				return
+			}
 			if len(q)+packRecordBytes+3*len(items) >= indiv {
 				for _, x := range items {
 					if !phys[x.key] {
 						phys[x.key] = true
-						a.bins = append(a.bins, blob67{x.key, x.b})
+						a.bins = append(a.bins, blob67{x.key, x.b, false})
 					}
 					a.prev[x.key] = at67{sha: x.key, n: len(x.b), whole: true}
 				}
@@ -314,7 +421,7 @@ func arrange67(images []cap67, mode string, lim int) archive67 {
 		h := sha256.Sum256(bytes0)
 		if !phys[h] {
 			phys[h] = true
-			a.bins = append(a.bins, blob67{h, bytes0})
+			a.bins = append(a.bins, blob67{h, bytes0, false})
 		}
 		pos := 0
 		for _, x := range items {
@@ -338,9 +445,9 @@ func arrange67(images []cap67, mode string, lim int) archive67 {
 		}
 		group := func(x member67) string {
 			switch mode {
-			case "kind":
+			case "kind", "kind-dual", "kind-frame":
 				return strconv.Itoa(x.part.Kind)
-			case "owner", "owner-guard", "owner-oracle", "owner-cap4":
+			case "owner", "owner-guard", "owner-oracle", "owner-cap4", "owner-dual", "owner-frame":
 				if x.part.OwnerBP >= 5000 && x.part.Owner != "" {
 					return "1" + x.part.Owner
 				}
@@ -353,7 +460,7 @@ func arrange67(images []cap67, mode string, lim int) archive67 {
 			}
 			return ""
 		}
-		if groupMode := mode != "solo" && mode != "adjacent"; groupMode {
+		if groupMode := mode != "solo" && !strings.HasPrefix(mode, "adjacent"); groupMode {
 			sort.SliceStable(members, func(i, j int) bool { return group(members[i]) < group(members[j]) })
 		}
 		if mode == "solo" {
@@ -377,7 +484,7 @@ func arrange67(images []cap67, mode string, lim int) archive67 {
 					n += len(members[z].b)
 					z++
 				}
-				add(members[i:z], strings.Contains(mode, "guard"))
+				add(members[i:z], strings.Contains(mode, "guard") || strings.HasSuffix(mode, "dual"))
 				i = z
 			}
 		}
@@ -407,7 +514,11 @@ func openPack67(t testing.TB, bins []blob67) file67 {
 	putPackHeader(h[:])
 	w.w.Write(h[:])
 	for _, bin := range bins {
-		w.Add(bin.key, bin.data)
+		if bin.raw {
+			w.addEncoded(bin.key, len(bin.data), bin.data, packCodecRaw)
+		} else {
+			w.Add(bin.key, bin.data)
+		}
 	}
 	path, es, e := w.Finish()
 	if e != nil {
@@ -489,11 +600,77 @@ type replay67 struct {
 	have                  bool
 	key                   [32]byte
 	last                  []byte
+	frameHdr              [32]byte
+	frameHdrValid         bool
+	cache                 *cache67
 	reads, bytes, logical int64
 }
 
+type cached67 struct {
+	key  [32]byte
+	data []byte
+}
+type cache67 struct {
+	lru               list.List
+	refs              map[[32]byte]*list.Element
+	limit, used, peak int
+}
+
+func (c *cache67) load(k [32]byte) []byte {
+	if c == nil || c.refs[k] == nil {
+		return nil
+	}
+	el := c.refs[k]
+	c.lru.MoveToFront(el)
+	return el.Value.(cached67).data
+}
+func (c *cache67) put(k [32]byte, b []byte) {
+	if c == nil || len(b) > c.limit {
+		return
+	}
+	for c.used > c.limit-len(b) {
+		v := c.lru.Remove(c.lru.Back()).(cached67)
+		delete(c.refs, v.key)
+		c.used -= len(v.data)
+	}
+	c.refs[k] = c.lru.PushFront(cached67{k, b})
+	c.used += len(b)
+	c.peak = max(c.peak, c.used)
+}
 func (r *replay67) get(x at67) ([]byte, error) {
-	if r.have && r.key == x.sha {
+	if x.frame {
+		e, ok := r.p.ix[x.sha]
+		if !ok || e.codec != packCodecRaw || x.off < 0 || x.stored <= 0 || x.n <= 0 ||
+			x.off > int(e.stored)-x.stored {
+			return nil, fmt.Errorf("microframe locator bounds")
+		}
+		if !r.frameHdrValid || r.frameHdr != x.sha {
+			var old, expect [packRecordHeaderSize]byte
+			putPackRecordHeader(expect[:], e)
+			if n, err := r.p.f.ReadAt(old[:], int64(e.off)-packRecordHeaderSize); err != nil || n != len(old) || old != expect {
+				return nil, fmt.Errorf("microframe header")
+			}
+			r.reads++
+			r.bytes += int64(len(old))
+			r.frameHdr, r.frameHdrValid = x.sha, true
+		}
+		raw := make([]byte, x.stored)
+		if n, err := r.p.f.ReadAt(raw, int64(e.off)+int64(x.off)); err != nil || n != len(raw) {
+			return nil, fmt.Errorf("microframe read %d/%d %v", n, len(raw), err)
+		}
+		r.reads++
+		r.bytes += int64(len(raw))
+		out, err := decodePackPayload(x.codec, raw, uint32(x.n), x.leaf, nil)
+		r.logical += int64(len(out))
+		return out, err
+	}
+	if b := r.cache.load(x.sha); b != nil {
+		if x.off < 0 || x.n <= 0 || x.off > len(b)-x.n {
+			return nil, fmt.Errorf("LRU locator bounds")
+		}
+		return b[x.off : x.off+x.n : x.off+x.n], nil
+	}
+	if r.cache == nil && r.have && r.key == x.sha {
 		if x.off < 0 || x.n < 0 || x.off > len(r.last)-x.n {
 			return nil, fmt.Errorf("cached locator bounds")
 		}
@@ -522,7 +699,11 @@ func (r *replay67) get(x at67) ([]byte, error) {
 	r.reads++
 	r.bytes += int64(len(raw))
 	r.logical += int64(len(b))
-	r.key, r.last, r.have = x.sha, b, true
+	if r.cache == nil {
+		r.key, r.last, r.have = x.sha, b, true
+	} else {
+		r.cache.put(x.sha, b)
+	}
 	return b[x.off : x.off+x.n : x.off+x.n], nil
 }
 func needed67(q []epoch67) map[[32]byte]bool {
@@ -572,12 +753,23 @@ func trial67(t testing.TB, name, mode string, lim int, xs []cap67) {
 	writeNS := time.Since(now).Nanoseconds()
 	var decodeNS, reads, packed, logical int64
 	var worst int64
+	var capCache, cachePeak int
+	if v := os.Getenv("LR67_CACHE"); v != "" {
+		var err error
+		capCache, err = strconv.Atoi(v)
+		if err != nil || capCache < 1 || capCache > 1<<20 {
+			t.Fatal(v, err)
+		}
+	}
 	for _, e := range a.epochs {
 		md, r := parseRecipe67(t, got[e.obj.img.Name])
 		if !bytes.Equal(md, e.obj.meta) || len(r) != len(e.obj.img.Parts) {
 			t.Fatal("wrong recipe")
 		}
 		cf := replay67{p: p}
+		if capCache > 0 {
+			cf.cache = &cache67{limit: capCache, refs: map[[32]byte]*list.Element{}}
+		}
 		get := func(j int) ([]byte, error) {
 			b, e2 := cf.get(r[j])
 			if e2 != nil {
@@ -597,6 +789,9 @@ func trial67(t testing.TB, name, mode string, lim int, xs []cap67) {
 		if err != nil || len(b) != e.obj.img.Original || fmt.Sprintf("%x", sha256.Sum256(b)) != e.obj.img.SourceSHA {
 			t.Fatal(name, mode, e.obj.img.Name, err)
 		}
+		if cf.cache != nil {
+			cachePeak = max(cachePeak, cf.cache.peak)
+		}
 		reads += cf.reads
 		packed += cf.bytes
 		logical += cf.logical
@@ -613,7 +808,16 @@ func trial67(t testing.TB, name, mode string, lim int, xs []cap67) {
 	}
 	live := openPack67(t, survivor)
 	survivorCharge := live.size + int64(len(catalog67([]epoch67{last})))
-	live.close()
+	func() {
+		defer live.close()
+		c := replay67{p: live}
+		got, err := repCLDecodeFrom(last.obj.meta, len(last.refs), func(i int) ([]byte, error) {
+			return c.get(last.refs[i])
+		})
+		if err != nil || fmt.Sprintf("%x", sha256.Sum256(got)) != last.obj.img.SourceSHA {
+			t.Fatal("survivor native replay", err)
+		}
+	}()
 	before := a.epochs[:len(a.epochs)-1]
 	beforeLen := price67(p.ix, needed67(before)) + int64(len(catalog67(before)))
 	actualLen := p.size + int64(len(cat))
@@ -632,6 +836,9 @@ func trial67(t testing.TB, name, mode string, lim int, xs []cap67) {
 		}
 		cs = append(cs, cf.bytes)
 		cl = append(cl, cf.logical)
+	}
+	if capCache > 0 {
+		t.Logf("cache67 %s %s %d %d %d", name, mode, lim, capCache, cachePeak)
 	}
 	t.Logf("price67\t%s\t%s\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d",
 		name, mode, lim, len(xs), len(a.bins), p.size, len(cat), actualLen, actualLen-beforeLen, survivorCharge, reads, packed, logical, pct67(cs, 95), pct67(cl, 95), pct67(cn, 95), writeNS, decodeNS, worst)
