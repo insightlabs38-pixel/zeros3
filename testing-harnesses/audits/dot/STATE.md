@@ -1,4 +1,4 @@
 # ZeroS3 Dot research state
 
-- MA146 ACTIVE; heartbeat 2026-12-06T11:59:38Z. Loose-shadow counterexample confirmed: unguarded hint did 43 GETs for completely local proofs, baseline zero. Reject that arm for promotion.
-- Remote-only guarded arm is qualifying; MA145 remains selected. Only audit/dot.
+- MA146 ACTIVE; heartbeat 2026-12-06T12:02:46Z. Guard eliminated redundant bytes and fully shadowed fetches, retained substantial GET savings in complete Verify.
+- Final arm leaves readPackedRecord verbatim and checks the held file before using a discard-only hint. Full paired checks active. MA145 remains selected until closure. Only audit/dot.
