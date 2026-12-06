@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- MA143 ACTIVE; owner token 2c4533bef45f49adabefd4b613f90014; heartbeat 2026-12-06T11:25:41Z.
-- Preferred MA142 source SHA-256 3e14af0b135f62636a2aa6f15c63a756ad97d4077c8e6586cf8b264510fd9b11 on closed DF44 f59a37a6a703ecfe893fb522540d822336de658b.
-- Refined optional-reader worker dispatch restores the one-pointer state in nil-reader windows. Repeated default and warmed controls preserved; scoped opens remain lower. Final focused race with independently fixed DF35 fixture and standalone build pending. Publish only audit/dot.
+- MA143 COMPLETE. Preferred source SHA-256 f9f6ead8d3c447286cf9ff51705f0819ae1751cf6081ffbe8d84d8f645bcbfc3 on closed DF44 f59a37a6a703ecfe893fb522540d822336de658b plus selected predecessors.
+- Selected packed source handle patch, exact-output/corruption controls and focused race receipt are in MA143. No engine changes at branch root. Fixture-only fix is separate.
+- Next LR87: test bounded per-worker handle working sets on interleaved packs; do not infer a default from synthetic locality. Publish only audit/dot.

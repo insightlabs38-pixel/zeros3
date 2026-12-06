@@ -1,0 +1,4 @@
+id	symbol	mechanism	evidence	status
+MA143-001	stageRecordsParallelH;readRawCarryCandidateH	Use stage-window-private handles for verified and raw-deferred packed source reads	384 to ~10–15 grouped opens; alternating near unchanged; exact pack	Selected refined dispatch
+MA143-002	stagePackWithinH	Use separate synchronous handle for serial staging and samples	512 to 8 grouped serial/dictionary opens; unchanged wide warmed serial ratio	Selected
+MA143-003	TestDF35SmallContextFallsBackWithoutMembers	Move old fixture call count to atomic ordinal	Transition raced both predecessor and candidate only in test callback	Separate optional test-only repair

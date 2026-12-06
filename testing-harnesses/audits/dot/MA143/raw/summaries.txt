@@ -1,0 +1,31 @@
+grid: shape path width dictionary-records baseline-opens handle-opens operator-wall allocation
+alternating raw 4096 0 384 383 0.735 0.999
+alternating raw 65536 0 384 382 1.151 1.0
+alternating serial-dict 4096 0 512 512 1.107 1.0
+alternating serial-dict 65536 2 512 512 0.758 1.0
+alternating verified 4096 0 384 380 1.145 1.001
+alternating verified 65536 0 384 382 1.215 1.0
+grouped raw 4096 0 384 10 0.641 1.068
+grouped raw 65536 0 384 12 0.783 0.997
+grouped serial-dict 4096 0 512 8 0.869 1.044
+grouped serial-dict 65536 2 512 8 1.456 1.003
+grouped verified 4096 0 384 13 1.056 0.962
+grouped verified 65536 0 384 15 0.861 0.997
+one raw 4096 0 96 3 0.582 1.453
+one raw 65536 0 96 4 0.867 0.997
+one serial-dict 4096 0 192 1 0.97 0.956
+one serial-dict 65536 2 192 1 1.001 0.997
+one verified 4096 0 96 4 0.989 0.956
+one verified 65536 0 96 4 1.01 0.998
+quiet.log path gc n baseline_us candidate_us wall allocation
+raw no-gc 6 3084.0 2406.0 0.772 0.958
+raw normal 6 1712.0 1187.0 0.606 0.948
+serial-dict no-gc 6 606952.0 604188.5 1.005 0.997
+serial-dict normal 6 739493.0 728903.0 1.048 0.997
+verified no-gc 6 34830.5 26379.5 0.789 0.997
+verified normal 6 58184.5 48871.0 0.899 0.997
+nil-control.log path gc n baseline_us candidate_us wall allocation
+256 no-gc 12 1004.0 1109.5 1.067 1.0
+256 normal 12 1068.5 1149.5 1.061 1.001
+65536 no-gc 12 27516.0 29171.5 1.029 1.0
+65536 normal 12 26579.5 26377.5 0.969 1.0
