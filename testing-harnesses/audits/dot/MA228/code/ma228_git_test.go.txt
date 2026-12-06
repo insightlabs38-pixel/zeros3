@@ -1,0 +1,84 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestMA228GitCatalog(t *testing.T) {
+	dir := os.Getenv("MA228_GIT_TREES")
+	if dir == "" {
+		t.Fatal("MA228_GIT_TREES must name the recorded fixture directory")
+	}
+	roots, e := os.ReadFile(filepath.Join(dir, "refs.txt"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	s := &Store{root: t.TempDir(), writeSnapshotPages: true}
+	s.format.Features = []string{snapshotPagesFeature}
+	for _, sub := range []string{"tmp", "journal", "snapshots", snapshotPagesDir} {
+		if e := os.MkdirAll(filepath.Join(s.root, sub), 0700); e != nil {
+			t.Fatal(e)
+		}
+	}
+	key := sha256.Sum256([]byte("MA228 read-only Git trees"))
+	if e := os.WriteFile(filepath.Join(s.root, "journal", "metadata-page-key"), key[:], 0600); e != nil {
+		t.Fatal(e)
+	}
+	var want []snapshotSummary
+	for i, ref := range strings.Fields(string(roots)) {
+		raw, e := os.ReadFile(filepath.Join(dir, ref+".tree"))
+		if e != nil {
+			t.Fatal(e)
+		}
+		d := snapshotDescriptorV1{SnapshotID: fmt.Sprintf("00000000-0000-7000-8000-%012d", i+1), SnapshotFormatVersion: snapshotFormatVersion, CreatedAt: time.Unix(int64(i+1), 0).UTC(), SourceBucket: "git-tree"}
+		for _, entry := range bytes.Split(raw, []byte{0}) {
+			if len(entry) == 0 {
+				continue
+			}
+			info, path, ok := bytes.Cut(entry, []byte{'\t'})
+			f := strings.Fields(string(info))
+			if !ok || len(f) != 3 {
+				t.Fatal("bad tree record")
+			}
+			h := sha256.Sum256([]byte(f[2]))
+			sz := int64(binary.BigEndian.Uint32(h[:4])) % 100000
+			u := fmt.Sprintf("%x-%x-%x-%x-%x", h[:4], h[4:6], h[6:8], h[8:10], h[10:16])
+			d.Entries = append(d.Entries, snapshotEntryV1{Key: string(path), ManifestUUID: u, ManifestSHA256: hex.EncodeToString(h[:]), Size: sz, ETag: f[0]})
+		}
+		slices.SortFunc(d.Entries, func(a, b snapshotEntryV1) int { return strings.Compare(a.Key, b.Key) })
+		if e = s.publishSnapshot(d); e != nil {
+			t.Fatal(ref, e)
+		}
+		want = append(want, summarizeSnapshot(d))
+		fmt.Printf("MA228G_TREE ref=%s files=%d\n", ref, len(d.Entries))
+	}
+	defer func() { ma228Mode = 0 }()
+	for rep := range 9 {
+		for arm := range 3 {
+			ma228Mode = (rep + arm) % 3
+			runtime.GC()
+			var a, b runtime.MemStats
+			runtime.ReadMemStats(&a)
+			start := time.Now()
+			got, e := s.listSnapshotSummaries176()
+			dt := time.Since(start)
+			runtime.ReadMemStats(&b)
+			if e != nil || !slices.Equal(got, want) {
+				t.Fatal(ma228Mode, got, e)
+			}
+			c := ma228Last
+			fmt.Printf("MA228G rep=%d mode=%d ns=%d heap=%d rows=%d frag=%d phits=%d fhits=%d\n", rep, ma228Mode, dt.Nanoseconds(), b.TotalAlloc-a.TotalAlloc, c.decodeRows, c.fragBytes, c.pageHits, c.fragHits)
+		}
+	}
+}

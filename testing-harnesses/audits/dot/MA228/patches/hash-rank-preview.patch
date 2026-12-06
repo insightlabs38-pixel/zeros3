@@ -1,0 +1,118 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -59296,6 +59296,7 @@
+ 			}
+ 			return summary.SnapshotID, e
+ 		})
++		ma228Last = c.cost228
+ 	} else {
+ 		_, issues = s.scanSnapshotCatalog176(nil, func(d snapshotDescriptorV1) { summaries = append(summaries, summarizeSnapshot(d)) }, nil)
+ 	}
+@@ -59313,27 +59314,34 @@
+ 
+ // Request-owned only. Verified rereads, never cache residency, authorize reuse.
+ type snapshotPageCache177 struct {
+-	pages                   map[[32]byte]snapshotCatalogPage177
+-	fragments               map[[32]byte][]byte
+-	keptPage, keptFragments int
+-	pageWork                bytes.Buffer
++	pages                    map[[32]byte]snapshotCatalogPage177
++	fragments                map[[32]byte][]byte
++	keptPage, keptFragments  int
++	pageWork                 bytes.Buffer
++	pageRank228, fragRank228 ma228Rank
++	cost228                  ma228Cost
+ }
+ 
+ func (c *snapshotPageCache177) page(sum [32]byte, b []byte) (uint8, []metadataPageEntry, error) {
+ 	if p, ok := c.pages[sum]; ok {
+-
++		c.cost228.pageHits++
+ 		return p.level, p.rows, nil
+ 	}
+ 	l, r, e := decodeMetadataPage(b)
+ 	if e != nil {
+ 		return l, r, e
+ 	}
++	c.cost228.decodeRows += len(r)
+ 	// Charge expanded keys and object/row storage separately from encoded strings.
+ 	bill := 3*len(b) + 224*cap(r)
+ 	for _, row := range r {
+ 		bill += cap(row.key)
+ 	}
+-	if len(c.pages) < 64 && c.keptPage+bill <= 2<<20 {
++	keep := len(c.pages) < 64 && c.keptPage+bill <= 2<<20
++	if ma228Mode == 1 {
++		keep = c.pageRank228.admit(sum, bill, &c.keptPage, func(k [32]byte) { delete(c.pages, k) })
++	}
++	if keep {
+ 		if c.pages == nil {
+ 			c.pages = map[[32]byte]snapshotCatalogPage177{}
+ 		}
+@@ -59378,7 +59386,7 @@
+ 			return nil
+ 		}
+ 		if p, ok := c.fragments[sha]; ok {
+-
++			c.cost228.fragHits++
+ 			spans = append(spans, p)
+ 			return nil
+ 		}
+@@ -59393,7 +59401,12 @@
+ 			return e
+ 		}
+ 		spans = append(spans, b[1:len(b)-1])
+-		if len(c.fragments) < 64 && c.keptFragments+cap(b) <= 2<<20 {
++		c.cost228.fragBytes += cap(b)
++		keep := len(c.fragments) < 64 && c.keptFragments+cap(b) <= 2<<20
++		if ma228Mode == 1 {
++			keep = c.fragRank228.admit(sha, cap(b), &c.keptFragments, func(k [32]byte) { delete(c.fragments, k) })
++		}
++		if keep {
+ 			if c.fragments == nil {
+ 				c.fragments = map[[32]byte][]byte{}
+ 			}
+@@ -146836,3 +146849,43 @@
+ 	}
+ 	return c.get(id)
+ }
++
++var ma228Mode int
++var ma228Last ma228Cost
++
++type ma228Cost struct{ pageHits, fragHits, decodeRows, fragBytes int }
++type ma228RankEntry struct {
++	sum  [32]byte
++	bill int
++}
++type ma228Rank struct{ items []ma228RankEntry }
++
++func (r *ma228Rank) admit(sum [32]byte, bill int, used *int, drop func([32]byte)) bool {
++	// Always reserve the entire rank array within the existing byte cap.
++	const budget = (2 << 20) - 64*48
++	if bill > budget {
++		return false
++	}
++	count, freed := 0, 0
++	for len(r.items)-count >= 64 || *used-freed+bill > budget {
++		if count == len(r.items) || bytes.Compare(sum[:], r.items[count].sum[:]) >= 0 {
++			return false
++		}
++		freed += r.items[count].bill
++		count++
++	}
++	for _, v := range r.items[:count] {
++		drop(v.sum)
++	}
++	*used -= freed
++	if r.items == nil {
++		r.items = make([]ma228RankEntry, 0, 64)
++	}
++	n := copy(r.items, r.items[count:])
++	r.items = r.items[:n]
++	i := sort.Search(n, func(i int) bool { return bytes.Compare(r.items[i].sum[:], sum[:]) <= 0 })
++	r.items = append(r.items, ma228RankEntry{})
++	copy(r.items[i+1:], r.items[i:])
++	r.items[i] = ma228RankEntry{sum, bill}
++	return true
++}
