@@ -1,0 +1,151 @@
+=== RUN   TestMA146HintFallbackAndTrace
+--- PASS: TestMA146HintFallbackAndTrace (0.00s)
+=== RUN   TestMA146LocalControl
+LOCAL146	small-segment	73	0	false	96	88904	1564
+LOCAL146	small-segment	73	0	true	96	88472	1437
+LOCAL146	small-segment	73	1	true	96	87992	1429
+LOCAL146	small-segment	73	1	false	96	88056	6495
+LOCAL146	small-segment	73	2	false	96	87944	3575
+LOCAL146	small-segment	73	2	true	96	88488	4765
+LOCAL146	small-segment	73	3	true	96	87992	8059
+LOCAL146	small-segment	73	3	false	96	89160	4036
+LOCAL146	small-segment	73	4	false	96	88424	4785
+LOCAL146	small-segment	73	4	true	96	87992	3920
+LOCAL146	small-segment	73	5	true	96	88472	3231
+LOCAL146	small-segment	73	5	false	96	88536	4609
+LOCAL146	small-segment	73	6	false	96	87944	4887
+LOCAL146	small-segment	73	6	true	96	87992	8491
+LOCAL146	small-segment	73	7	true	96	87992	75406
+LOCAL146	small-segment	73	7	false	96	88424	58209
+LOCAL146	small-segment	73	8	false	96	87944	51918
+LOCAL146	small-segment	73	8	true	96	87992	10547
+LOCAL146	small-segment	73	9	true	96	87992	2609
+LOCAL146	small-segment	73	9	false	96	87944	3131
+LOCAL146	small-segment	73	10	false	96	87944	2110
+LOCAL146	small-segment	73	10	true	96	87992	2184
+LOCAL146	small-segment	73	11	true	96	87992	1956
+LOCAL146	small-segment	73	11	false	96	87944	2549
+LOCAL146	small-segment	73	12	false	96	87944	2050
+LOCAL146	small-segment	73	12	true	96	87992	2388
+LOCAL146	small-segment	73	13	true	96	87992	3718
+LOCAL146	small-segment	73	13	false	96	87944	6930
+LOCAL146	small-segment	-1	0	false	96	87944	2416
+LOCAL146	small-segment	-1	0	true	96	87992	2786
+LOCAL146	small-segment	-1	1	true	96	87992	3001
+LOCAL146	small-segment	-1	1	false	96	87944	1940
+LOCAL146	small-segment	-1	2	false	96	87944	2130
+LOCAL146	small-segment	-1	2	true	96	87992	2492
+LOCAL146	small-segment	-1	3	true	96	87992	2415
+LOCAL146	small-segment	-1	3	false	96	87944	1808
+LOCAL146	small-segment	-1	4	false	96	87944	2156
+LOCAL146	small-segment	-1	4	true	96	87992	2984
+LOCAL146	small-segment	-1	5	true	96	87992	2442
+LOCAL146	small-segment	-1	5	false	96	87944	2315
+LOCAL146	small-segment	-1	6	false	96	88424	2259
+LOCAL146	small-segment	-1	6	true	96	87992	2601
+LOCAL146	small-segment	-1	7	true	96	87992	1969
+LOCAL146	small-segment	-1	7	false	96	88424	2446
+LOCAL146	small-segment	-1	8	false	96	88424	1713
+LOCAL146	small-segment	-1	8	true	96	87992	3158
+LOCAL146	small-segment	-1	9	true	96	87992	2182
+LOCAL146	small-segment	-1	9	false	96	88424	2576
+LOCAL146	small-segment	-1	10	false	96	88536	2333
+LOCAL146	small-segment	-1	10	true	96	88472	2345
+LOCAL146	small-segment	-1	11	true	96	87992	4032
+LOCAL146	small-segment	-1	11	false	96	87944	2528
+LOCAL146	small-segment	-1	12	false	96	87944	2087
+LOCAL146	small-segment	-1	12	true	96	87992	2501
+LOCAL146	small-segment	-1	13	true	96	87992	2244
+LOCAL146	small-segment	-1	13	false	96	87944	52493
+LOCAL146	local-pack	73	0	false	213	1100032	8353
+LOCAL146	local-pack	73	0	true	213	1100344	6920
+LOCAL146	local-pack	73	1	true	213	1101136	5947
+LOCAL146	local-pack	73	1	false	213	1101088	6263
+LOCAL146	local-pack	73	2	false	213	1100560	5956
+LOCAL146	local-pack	73	2	true	213	1100872	6005
+LOCAL146	local-pack	73	3	true	213	1101136	5838
+LOCAL146	local-pack	73	3	false	213	1101088	5675
+LOCAL146	local-pack	73	4	false	213	1100824	5588
+LOCAL146	local-pack	73	4	true	213	1100872	6223
+LOCAL146	local-pack	73	5	true	213	1101352	5726
+LOCAL146	local-pack	73	5	false	213	1100560	5589
+LOCAL146	local-pack	73	6	false	213	1100824	6140
+LOCAL146	local-pack	73	6	true	213	1100872	5597
+LOCAL146	local-pack	73	7	true	213	1101136	5483
+LOCAL146	local-pack	73	7	false	213	1100824	5707
+LOCAL146	local-pack	73	8	false	213	1100824	5415
+LOCAL146	local-pack	73	8	true	213	1100872	5401
+LOCAL146	local-pack	73	9	true	213	1100608	5290
+LOCAL146	local-pack	73	9	false	213	1100560	5424
+LOCAL146	local-pack	73	10	false	213	1100824	5276
+LOCAL146	local-pack	73	10	true	213	1100872	5603
+LOCAL146	local-pack	73	11	true	213	1100872	5678
+LOCAL146	local-pack	73	11	false	213	1100560	6398
+LOCAL146	local-pack	73	12	false	213	1100824	6429
+LOCAL146	local-pack	73	12	true	213	1101616	5722
+LOCAL146	local-pack	73	13	true	213	1101864	6773
+LOCAL146	local-pack	73	13	false	213	1101568	5998
+LOCAL146	local-pack	-1	0	false	213	1101088	6049
+LOCAL146	local-pack	-1	0	true	213	1100608	5993
+LOCAL146	local-pack	-1	1	true	213	1100344	6929
+LOCAL146	local-pack	-1	1	false	213	1101088	6100
+LOCAL146	local-pack	-1	2	false	213	1101568	6097
+LOCAL146	local-pack	-1	2	true	213	1101088	6395
+LOCAL146	local-pack	-1	3	true	213	1101464	6104
+LOCAL146	local-pack	-1	3	false	213	1101088	6190
+LOCAL146	local-pack	-1	4	false	213	1100560	6325
+LOCAL146	local-pack	-1	4	true	213	1101136	5824
+LOCAL146	local-pack	-1	5	true	213	1101136	5850
+LOCAL146	local-pack	-1	5	false	213	1101568	5839
+LOCAL146	local-pack	-1	6	false	213	1101568	5918
+LOCAL146	local-pack	-1	6	true	213	1101616	5960
+LOCAL146	local-pack	-1	7	true	213	1101136	6012
+LOCAL146	local-pack	-1	7	false	213	1100824	5948
+LOCAL146	local-pack	-1	8	false	213	1101680	6018
+LOCAL146	local-pack	-1	8	true	213	1101616	5796
+LOCAL146	local-pack	-1	9	true	213	1101464	6129
+LOCAL146	local-pack	-1	9	false	213	1101088	5751
+LOCAL146	local-pack	-1	10	false	213	1100824	5822
+LOCAL146	local-pack	-1	10	true	213	1101136	5859
+LOCAL146	local-pack	-1	11	true	213	1101136	6035
+LOCAL146	local-pack	-1	11	false	213	1100560	5986
+LOCAL146	local-pack	-1	12	false	213	1100560	6137
+LOCAL146	local-pack	-1	12	true	213	1100872	5809
+LOCAL146	local-pack	-1	13	true	213	1100872	6131
+LOCAL146	local-pack	-1	13	false	213	1101568	5629
+--- PASS: TestMA146LocalControl (1.38s)
+=== RUN   TestMA146ReturnedBytesIgnoreProofWindows
+--- PASS: TestMA146ReturnedBytesIgnoreProofWindows (0.00s)
+=== RUN   TestMA146LooseShadowsColdCopies
+SHADOW146	no-shadow	0	135	49	8699787	20724
+SHADOW146	no-shadow	1	135	49	8699787	19085
+SHADOW146	no-shadow	2	135	49	8699787	10454
+SHADOW146	no-shadow	3	135	49	8699787	10264
+SHADOW146	no-shadow	4	135	49	8699787	13076
+SHADOW146	no-shadow	5	135	49	8699787	10544
+SHADOW146	alternating-shadow	0	135	67	5452118	18680
+SHADOW146	alternating-shadow	1	135	67	5452118	13396
+SHADOW146	alternating-shadow	2	135	67	5452118	9298
+SHADOW146	alternating-shadow	3	135	67	5452118	18313
+SHADOW146	alternating-shadow	4	135	67	5452118	10786
+SHADOW146	alternating-shadow	5	135	67	5452118	17500
+SHADOW146	full-shadow	0	135	0	0	8717
+SHADOW146	full-shadow	1	135	0	0	6584
+SHADOW146	full-shadow	2	135	0	0	5534
+SHADOW146	full-shadow	3	135	0	0	10016
+SHADOW146	full-shadow	4	135	0	0	4647
+SHADOW146	full-shadow	5	135	0	0	4039
+--- PASS: TestMA146LooseShadowsColdCopies (0.49s)
+=== RUN   TestP2_ReadsDuringWritesSealsAndOverwrites
+--- PASS: TestP2_ReadsDuringWritesSealsAndOverwrites (0.03s)
+=== RUN   TestVerify_CleanStoreOK
+--- PASS: TestVerify_CleanStoreOK (0.01s)
+=== RUN   TestVerify_DetectsMissingChunk
+--- PASS: TestVerify_DetectsMissingChunk (0.01s)
+=== RUN   TestVerify_DetectsCorruptChunkOnlyUnderDeep
+--- PASS: TestVerify_DetectsCorruptChunkOnlyUnderDeep (0.00s)
+=== RUN   TestVerify_DeepWholeObjectDigest_MismatchDetected
+--- PASS: TestVerify_DeepWholeObjectDigest_MismatchDetected (0.00s)
+=== RUN   TestRepack_CorruptPrimaryFallsBackToDuplicate
+--- PASS: TestRepack_CorruptPrimaryFallsBackToDuplicate (0.03s)
+PASS

@@ -1,0 +1,4 @@
+id	status	evidence	next
+MA146-F01	PATCH_READY	Full Verify 164 to 80 cached GETs and 315 to 229 uncached, equal transferred bytes and identical verification reports.	Select isolated remote test patch only and rerun against live development.
+MA146-F02	REGRESSION	Unguarded hint issued 43 GETs and 8.60 MB with completely valid local copies.	Do not pick all/remote unguarded alternatives.
+MA146-F03	NO_BENEFIT	All-pack hint does not show a decisive local whole-Verify win.	Keep ordinary local reads outside the selected path.

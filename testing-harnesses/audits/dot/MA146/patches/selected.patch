@@ -1,0 +1,184 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -1783,6 +1783,11 @@
+ 				}
+ 				proof = h.proof
+ 			}
++			if proof != nil && proof.window != nil && h.f != nil && h.f == proof.window.file &&
++				(s.packTrace == nil || s.packTrace.OnRecord == nil) &&
++				st.provePackedWindow(sum, loc, proof) {
++				return nil, nil
++			}
+ 			data, err := st.readPackedRecord(sum, loc, h, s.packTrace, false, proof)
+ 			if err == nil {
+ 				return data, nil
+@@ -9108,8 +9113,18 @@
+ // once per record. It belongs to one goroutine. The handle is only a way to
+ // read bytes: every record is still checked against its header and digest, and
+ // the cache drops the handle whenever the pack snapshot or the pack changes.
++type packProofWindow struct {
++	file     *packFile
++	st       *packState
++	pack     int32
++	start    int64
++	endIndex int
++	data     []byte
++}
++
+ type packProofScratch struct {
+ 	stored  []byte
++	window  *packProofWindow
+ 	decoded []byte
+ }
+ 
+@@ -9237,6 +9252,34 @@
+ 	return data, nil
+ }
+ 
++// provePackedWindow uses a hint only after regular CAS matched the current
++// sealed record. It has no data-returning form. Anything questionable is
++// always retried by the unmodified single-record read.
++func (st *packState) provePackedWindow(sum [32]byte, loc packLoc, proof *packProofScratch) bool {
++	w := proof.window
++	if w.st != st || w.pack != loc.pack {
++		return false
++	}
++	size := packRecordHeaderSize + int(loc.stored)
++	at := int64(loc.off) - packRecordHeaderSize - w.start
++	if at < 0 || at+int64(size) > int64(len(w.data)) {
++		return false
++	}
++	v := w.data[int(at) : int(at)+size : int(at)+size]
++	var header [packRecordHeaderSize]byte
++	putPackRecordHeader(header[:], packEntry{sha: sum, stored: loc.stored, logical: loc.logical, codec: loc.codec})
++	if [packRecordHeaderSize]byte(v[:packRecordHeaderSize]) != header {
++		return false
++	}
++	var work []byte
++	if (isBlockedCodec(loc.codec) || loc.codec == packCodecDeflate || loc.codec == packCodecPreset) &&
++		loc.logical <= packProofScratchLimit && checkPackLengths(loc.codec, loc.stored, loc.logical) == nil {
++		work = packProofBuffer(&proof.decoded, int(loc.logical), 0)
++	}
++	_, err := decodePackPayloadD(loc.codec, v[packRecordHeaderSize:], loc.logical, sum, work, st.dictFor(loc.pack), true)
++	return err == nil
++}
++
+ // decodePackPayload turns one record's stored payload into its verified
+ // logical bytes. The payload and lengths are untrusted: the codec length
+ // rule is enforced first, a deflate stream must decode to exactly the declared
+@@ -31723,19 +31766,28 @@
+ func (s *Store) checkChunksParallel(tbl *digestTable, deep bool) []chunkFailure {
+ 	n := tbl.len()
+ 	order := make([]uint32, n)
++	type pos struct {
++		pack, span uint32
++		off        uint64
++	}
++	var where []pos
++	var initial *packState
+ 	for i := range order {
+ 		order[i] = uint32(i)
+ 	}
+ 	if deep && n > 1 {
+-		type pos struct {
+-			pack uint32
+-			off  uint64
+-		}
+-		where := make([]pos, n)
++		where = make([]pos, n)
+ 		st := s.packSnap()
++		if s.hasRemoteBodies() {
++			initial = st
++		}
+ 		for i := range where {
+ 			if loc, ok := st.lookup(tbl.keys[i]); ok {
+-				where[i] = pos{uint32(loc.pack) + 1, loc.off}
++				p := pos{pack: uint32(loc.pack) + 1, off: loc.off}
++				if initial != nil && loc.logical <= packProofScratchLimit && int64(loc.logical) == tbl.lens[i] && !st.packs[loc.pack].open {
++					p.span = uint32(packRecordHeaderSize) + loc.stored
++				}
++				where[i] = p
+ 			}
+ 		}
+ 		slices.SortFunc(order, func(a, b uint32) int {
+@@ -31750,6 +31802,44 @@
+ 	}
+ 	parallelForState(n, maintWorkers(), block, func() *packHandles { return &packHandles{} }, (*packHandles).close,
+ 		func(h *packHandles, k int) {
++			if initial != nil && (h.proof == nil || h.proof.window == nil || k >= h.proof.window.endIndex) {
++				if h.proof != nil && h.proof.window != nil {
++					h.proof.window.st = nil
++				}
++				first := where[order[k]]
++				if testHook == nil && (s.packTrace == nil || s.packTrace.OnRecord == nil) && s.packSnap() == initial && first.span != 0 && remoteBodyAt(initial.packs[where[order[k]].pack-1].path) != nil {
++					lo := int64(first.off) - packRecordHeaderSize
++					hi := lo + int64(first.span)
++					end := k + 1
++					for limit := min(n, (k/block+1)*block); end < limit; end++ {
++						next := where[order[end]]
++						at := int64(next.off) - packRecordHeaderSize
++						if next.pack != first.pack || next.span == 0 || at != hi || at+int64(next.span)-lo > 256<<10 {
++							break
++						}
++						hi = at + int64(next.span)
++					}
++					if end > k+1 {
++						// Warm/cold CAS consults loose copies first. Never issue
++						// a hint for a record that might already have a local copy.
++						safe := k
++						for ; safe < end; safe++ {
++							key := tbl.keys[order[safe]]
++							if s.chunkRetired(key) {
++								break
++							}
++							if _, err := os.Stat(s.chunkPath(key)); !os.IsNotExist(err) {
++								break
++							}
++						}
++						if safe > k+1 {
++							last := where[order[safe-1]]
++							hi = int64(last.off) - packRecordHeaderSize + int64(last.span)
++							h.proofWindowLoad(initial, int32(first.pack-1), lo, hi, safe)
++						}
++					}
++				}
++			}
+ 			i := order[k]
+ 			if kind, detail := s.checkChunk(tbl.keys[i], tbl.lens[i], deep, h); kind != "" {
+ 				mu.Lock()
+@@ -31761,6 +31851,35 @@
+ 	return bad
+ }
+ 
++func (h *packHandles) proofWindowLoad(st *packState, pack int32, lo, hi int64, end int) {
++	f, e := h.open(st, pack)
++	if e != nil {
++		return
++	}
++	if h.proof == nil {
++		h.proof = &packProofScratch{}
++	}
++	if h.proof.window == nil {
++		h.proof.window = &packProofWindow{}
++	}
++	w := h.proof.window
++	n := int(hi - lo)
++	if cap(w.data) < n {
++		size := 64 << 10
++		for size < n {
++			size <<= 1
++		}
++		w.data = make([]byte, size)
++	}
++	w.data = w.data[:n]
++	w.endIndex = end
++	if _, e = f.ReadAt(w.data, lo); e != nil {
++		h.close()
++		return
++	}
++	w.st, w.pack, w.start, w.file = st, pack, lo, f
++}
++
+ // materializeChunkMaps fills the hex-keyed sets that most consumers use from the
+ // binary table (one string per distinct digest, not one per reference).
+ func (r *reachabilityResult) materializeChunkMaps() {
