@@ -1,0 +1,407 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"hash/crc32"
+	"io"
+	"os"
+	"path/filepath"
+	"slices"
+	"syscall"
+	"testing"
+	"time"
+)
+
+const lr150Header = 16
+const lr150Rec = 40
+const lr150Block = 4096
+
+type lr150Key = [32]byte
+type lr150Ref struct {
+	key    lr150Key
+	off, n int
+}
+type lr150Pack struct {
+	path string
+	refs []lr150Ref
+}
+type lr150Root struct {
+	sum  lr150Key
+	keys []lr150Key
+	rows []lr149Row
+}
+
+func lr150Sync(path string, b []byte) error {
+	f, e := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+	if e != nil {
+		return e
+	}
+	defer f.Close()
+	if _, e = f.Write(b); e != nil {
+		return e
+	}
+	return f.Sync()
+}
+
+func lr150Seal(path string, keys []lr150Key, values map[lr150Key][]byte) error {
+	structure := make([]lr150Ref, 0, len(keys))
+	o := lr150Header + len(keys)*lr150Rec
+	buf := make([]byte, o)
+	for _, k := range keys {
+		v := values[k]
+		if len(v) == 0 || sha256.Sum256(v) != k {
+			return fmt.Errorf("missing or inconsistent page")
+		}
+		structure = append(structure, lr150Ref{k, o, len(v)})
+		buf = append(buf, v...)
+		o += len(v)
+	}
+	slices.SortFunc(structure, func(x, y lr150Ref) int { return bytes.Compare(x.key[:], y.key[:]) })
+	copy(buf, "ZPLAB150")
+	binary.BigEndian.PutUint32(buf[8:12], uint32(len(keys)))
+	for i, it := range structure {
+		q := buf[lr150Header+i*lr150Rec : lr150Header+(i+1)*lr150Rec]
+		copy(q, it.key[:])
+		binary.BigEndian.PutUint32(q[32:36], uint32(it.off))
+		binary.BigEndian.PutUint32(q[36:], uint32(it.n))
+	}
+	c := crc32.Checksum(buf[lr150Header:lr150Header+len(keys)*lr150Rec], castagnoliTable)
+	binary.BigEndian.PutUint32(buf[12:16], c)
+	return lr150Sync(path, buf)
+}
+
+func lr150Open(path string) (lr150Pack, error) {
+	p := lr150Pack{path: path}
+	f, e := os.Open(path)
+	if e != nil {
+		return p, e
+	}
+	defer f.Close()
+	stat, e := f.Stat()
+	if e != nil {
+		return p, e
+	}
+	var h [lr150Header]byte
+	if _, e = io.ReadFull(f, h[:]); e != nil {
+		return p, e
+	}
+	count := int(binary.BigEndian.Uint32(h[8:12]))
+	if string(h[:8]) != "ZPLAB150" || count < 1 || count > 2048 || int64(lr150Header+count*lr150Rec) > stat.Size() {
+		return p, fmt.Errorf("invalid pack directory header")
+	}
+	index := make([]byte, count*lr150Rec)
+	if _, e = io.ReadFull(f, index); e != nil {
+		return p, e
+	}
+	if crc32.Checksum(index, castagnoliTable) != binary.BigEndian.Uint32(h[12:16]) {
+		return p, fmt.Errorf("directory checksum mismatch")
+	}
+	for i := range count {
+		z := index[i*lr150Rec : (i+1)*lr150Rec]
+		v := lr150Ref{off: int(binary.BigEndian.Uint32(z[32:36])), n: int(binary.BigEndian.Uint32(z[36:]))}
+		copy(v.key[:], z)
+		if v.off < lr150Header+len(index) || v.n <= 0 || v.n > metaPageLimit || int64(v.off)+int64(v.n) > stat.Size() ||
+			i > 0 && bytes.Compare(p.refs[i-1].key[:], v.key[:]) >= 0 {
+			return p, fmt.Errorf("invalid directory entry")
+		}
+		p.refs = append(p.refs, v)
+	}
+	byOff := slices.Clone(p.refs)
+	slices.SortFunc(byOff, func(x, y lr150Ref) int { return x.off - y.off })
+	pos := lr150Header + len(index)
+	for _, q := range byOff {
+		if q.off != pos {
+			return p, fmt.Errorf("directory layout disagreement")
+		}
+		pos += q.n
+	}
+	if int64(pos) != stat.Size() {
+		return p, fmt.Errorf("file length mismatch")
+	}
+	return p, nil
+}
+
+func lr150Get(path string, r lr150Ref) ([]byte, error) {
+	f, e := os.Open(path)
+	if e != nil {
+		return nil, e
+	}
+	defer f.Close()
+	b := make([]byte, r.n)
+	if _, e = f.ReadAt(b, int64(r.off)); e != nil {
+		return nil, e
+	}
+	return b, nil
+}
+
+func lr150Physical(t *testing.T, dir string) (int64, int) {
+	t.Helper()
+	es, e := os.ReadDir(dir)
+	if e != nil {
+		t.Fatal(e)
+	}
+	var blocks int64
+	for _, d := range es {
+		st, e := d.Info()
+		if e != nil {
+			t.Fatal(e)
+		}
+		blocks += int64(st.Sys().(*syscall.Stat_t).Blocks) * 512
+	}
+	return blocks, len(es)
+}
+
+func lr150Punch(p lr150Pack, live map[lr150Key]bool) (int, int64, error) {
+	p0 := slices.Clone(p.refs)
+	slices.SortFunc(p0, func(x, y lr150Ref) int { return x.off - y.off })
+	f, e := os.OpenFile(p.path, os.O_RDWR, 0600)
+	if e != nil {
+		return 0, 0, e
+	}
+	defer f.Close()
+	lo, hi, ops, total := -1, 0, 0, int64(0)
+	flush := func() error {
+		if lo < 0 {
+			return nil
+		}
+		a := ((lo + lr150Block - 1) / lr150Block) * lr150Block
+		b := (hi / lr150Block) * lr150Block
+		lo = -1
+		if a >= b {
+			return nil
+		}
+		const mode = 0x01 | 0x02 // KEEP_SIZE|PUNCH_HOLE
+		if err := syscall.Fallocate(int(f.Fd()), mode, int64(a), int64(b-a)); err != nil {
+			return err
+		}
+		ops++
+		total += int64(b - a)
+		return nil
+	}
+	for _, r := range p0 {
+		if live[r.key] {
+			if e = flush(); e != nil {
+				return ops, total, e
+			}
+			continue
+		}
+		if lo < 0 {
+			lo = r.off
+		}
+		hi = r.off + r.n
+	}
+	if e = flush(); e != nil {
+		return ops, total, e
+	}
+	if ops > 0 {
+		e = f.Sync()
+	}
+	return ops, total, e
+}
+
+func TestLR150RetainedPagePacks(t *testing.T) {
+	git := lr149Git(os.Getenv("LR150_GIT_TREES"), t)
+	for _, shape := range []string{"stable", "rolling", "tail", "wide", "git"} {
+		n := 6
+		if shape == "git" {
+			n = len(git)
+		}
+		roots := make([]lr150Root, 0, n)
+		values := make(map[lr150Key][]byte)
+		var cohorts [][]lr150Key
+		for ep := range n {
+			var rows []lr149Row
+			if shape == "git" {
+				rows = git[ep]
+			} else {
+				name := shape
+				if shape == "wide" {
+					name = "holdout-wide"
+				}
+				rows = lr149Synth(8192, ep, name)
+			}
+			r := lr150Root{rows: rows}
+			var fresh []lr150Key
+			k := sha256.Sum256([]byte("MA230 deterministic page-boundary key/" + shape))
+			b := newMetadataTree(k, func(sum [32]byte, data []byte) error {
+				r.keys = append(r.keys, sum)
+				if old, ok := values[sum]; ok {
+					if !bytes.Equal(old, data) {
+						return fmt.Errorf("same digest with different source bytes")
+					}
+				} else {
+					values[sum] = bytes.Clone(data)
+					fresh = append(fresh, sum)
+				}
+				return nil
+			})
+			for _, x := range rows {
+				if e := b.add([]byte(x.key), &x.value); e != nil {
+					t.Fatal(e)
+				}
+			}
+			root, e := b.finish()
+			if e != nil {
+				t.Fatal(e)
+			}
+			r.sum = root.sum
+			roots = append(roots, r)
+			cohorts = append(cohorts, fresh)
+		}
+		for _, bound := range []int{0, 64 << 10, 256 << 10} {
+			for mode := range 3 {
+				if bound == 0 && mode != 0 {
+					continue
+				}
+				dir := t.TempDir()
+				var pathSeq int
+				var packs []lr150Pack
+				addPack := func(keys []lr150Key) {
+					path := filepath.Join(dir, fmt.Sprintf("%08d.pack", pathSeq))
+					pathSeq++
+					if e := lr150Seal(path, keys, values); e != nil {
+						t.Fatal(e)
+					}
+					p, e := lr150Open(path)
+					if e != nil {
+						t.Fatal(e)
+					}
+					packs = append(packs, p)
+				}
+				if bound == 0 {
+					for k, v := range values {
+						if e := lr150Sync(filepath.Join(dir, fmt.Sprintf("%x", k)), v); e != nil {
+							t.Fatal(e)
+						}
+					}
+				} else {
+					for _, kids := range cohorts {
+						start, used := 0, lr150Header
+						for i, k := range kids {
+							cost := len(values[k]) + lr150Rec
+							if used+cost > bound && i > start {
+								addPack(kids[start:i])
+								start, used = i, lr150Header
+							}
+							used += cost
+						}
+						if start < len(kids) {
+							addPack(kids[start:])
+						}
+					}
+				}
+				for step := range len(roots) {
+					live := make(map[lr150Key]bool)
+					for _, root := range roots[step:] {
+						for _, k := range root.keys {
+							live[k] = true
+						}
+					}
+					peak, _ := lr150Physical(t, dir)
+					var rewrites, punched int64
+					var punchOps int
+					if step > 0 && bound == 0 {
+						for k := range values {
+							if !live[k] {
+								_ = os.Remove(filepath.Join(dir, fmt.Sprintf("%x", k)))
+							}
+						}
+					} else if step > 0 {
+						old := packs
+						packs = nil
+						for _, p := range old {
+							var kept []lr150Key
+							var size, keep int
+							for _, v := range p.refs {
+								size += v.n
+								if live[v.key] {
+									kept = append(kept, v.key)
+									keep += v.n
+								}
+							}
+							if len(kept) == 0 {
+								if e := os.Remove(p.path); e != nil {
+									t.Fatal(e)
+								}
+								continue
+							}
+							if mode == 2 && keep*2 < size {
+								addPack(kept)
+								now, _ := lr150Physical(t, dir)
+								if now > peak {
+									peak = now
+								}
+								rewrites += int64(keep + len(kept)*lr150Rec + lr150Header)
+								if e := os.Remove(p.path); e != nil {
+									t.Fatal(e)
+								}
+							} else {
+								if mode == 1 && keep < size {
+									ops, num, e := lr150Punch(p, live)
+									if e != nil {
+										t.Fatal("aligned discard support:", e)
+									}
+									punchOps += ops
+									punched += num
+								}
+								packs = append(packs, p)
+							}
+						}
+					}
+					filesByKey := map[lr150Key]string{}
+					refs := map[lr150Key]lr150Ref{}
+					for _, p := range packs {
+						q, e := lr150Open(p.path)
+						if e != nil {
+							t.Fatal(e)
+						}
+						for _, v := range q.refs {
+							if live[v.key] {
+								if refs[v.key].n != 0 {
+									t.Fatal("duplicate live locator")
+								}
+								refs[v.key] = v
+								filesByKey[v.key] = p.path
+							}
+						}
+					}
+					physical, files := lr150Physical(t, dir)
+					var read, visits int
+					now := time.Now()
+					for _, root := range roots[step:] {
+						row := 0
+						got, _, e := walkMetadataTree(root.sum, func(k lr150Key) ([]byte, error) {
+							visits++
+							var b []byte
+							var e error
+							if bound == 0 {
+								b, e = os.ReadFile(filepath.Join(dir, fmt.Sprintf("%x", k)))
+							} else {
+								v := refs[k]
+								if v.n == 0 {
+									return nil, fmt.Errorf("missing live locator")
+								}
+								b, e = lr150Get(filesByKey[k], v)
+							}
+							read += len(b)
+							return b, e
+						}, func(key []byte, obj *objectEntry) error {
+							if row >= len(root.rows) || string(key) != root.rows[row].key || *obj != root.rows[row].value {
+								return fmt.Errorf("row %d differs", row)
+							}
+							row++
+							return nil
+						})
+						if e != nil || got != uint64(len(root.rows)) {
+							t.Fatal(shape, bound, mode, step, got, e)
+						}
+					}
+					fmt.Printf("LR150 shape=%s bound=%d mode=%d expired=%d phys=%d peak=%d files=%d read=%d visits=%d index_entries=%d rewrite=%d punch_ops=%d punch_asked=%d ns=%d\n", shape, bound, mode, step, physical, peak, files, read, visits, len(refs), rewrites, punchOps, punched, time.Since(now).Nanoseconds())
+				}
+			}
+		}
+	}
+}
