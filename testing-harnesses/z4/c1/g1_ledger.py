@@ -76,6 +76,8 @@ RULES = [
  # envelope chunk of the delta it migrated itself
  (r"^DF42WindowedShared$", ["admission-from-cdc-exact", "optimizer-exact-on-retired-content", "rep-lifecycle-exact"]),
  (r"^DF42VerifyIgnoresProgramCache$", ["verify-deep-finds-corruption", "damage-fails-closed"]),
+ # DF44: GF7's translated-authority fixture at native small-record prices (no block translates; exact read back)
+ (r"^DF44TranslationAtNativePrices$", ["rep-lifecycle-exact", "rep-shared-components", "missing-component-refused"]),
 ]
 # the classes of the g1CDCSpecific labels, for the report
 # cdcbaseline (DF39): the test's premise is a CDC-authoritative store that the optimizer or migration admits from.
