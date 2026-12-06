@@ -1,0 +1,54 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -138994,6 +138994,12 @@
+ 		return nil
+ 	}
+ 	if c.strEnds != nil {
++		if n := bytes.IndexByte(c.str[off:min(int(off)+32, len(c.str))], 0); n >= 0 {
++			if !c.chargeIdentity(n) {
++				return nil
++			}
++			return c.str[off : uint32(n)+off]
++		}
+ 		j := sort.Search(len(c.strEnds), func(i int) bool { return c.strEnds[i] >= off })
+ 		if j == len(c.strEnds) {
+ 			c.fail("unterminated #Strings entry at %d", off)
+@@ -139707,18 +139713,29 @@
+ // Port source: zeros3-z3/clrz3/ident.go
+ func (c *repCLCtx) prepareStringBounds() error {
+ 	count := 0
+-	for _, b := range c.str {
+-		if b == 0 {
+-			count++
+-			if count > 1<<18 {
+-				return repCLlimit("string entry count")
+-			}
++	const block = 16 << 10
++	for at := 0; at < len(c.str); at += block {
++		count += bytes.Count(c.str[at:min(len(c.str), at+block)], []byte{0})
++		if count > 1<<18 {
++			return repCLlimit("string entry count")
+ 		}
+ 	}
+ 	c.strEnds = make([]uint32, 0, count)
+-	for i, b := range c.str {
+-		if b == 0 {
+-			c.strEnds = append(c.strEnds, uint32(i))
++	if count <= len(c.str)/12 {
++		for at := 0; at < len(c.str); {
++			i := bytes.IndexByte(c.str[at:], 0)
++			if i < 0 {
++				break
++			}
++			at += i
++			c.strEnds = append(c.strEnds, uint32(at))
++			at++
++		}
++	} else {
++		for i, b := range c.str {
++			if b == 0 {
++				c.strEnds = append(c.strEnds, uint32(i))
++			}
+ 		}
+ 	}
+ 	return nil

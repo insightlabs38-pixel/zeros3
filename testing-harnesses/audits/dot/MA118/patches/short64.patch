@@ -1,0 +1,15 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -138994,6 +138994,12 @@
+ 		return nil
+ 	}
+ 	if c.strEnds != nil {
++		if n := bytes.IndexByte(c.str[off:min(int(off)+64, len(c.str))], 0); n >= 0 {
++			if !c.chargeIdentity(n) {
++				return nil
++			}
++			return c.str[off : uint32(n)+off]
++		}
+ 		j := sort.Search(len(c.strEnds), func(i int) bool { return c.strEnds[i] >= off })
+ 		if j == len(c.strEnds) {
+ 			c.fail("unterminated #Strings entry at %d", off)

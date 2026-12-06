@@ -1,0 +1,46 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -138925,6 +138925,7 @@
+ // Ctx is the identity context of one file: the bytes (original, or progressively restored by the
+ // decoder), heap views, per-table identity arrays and the candidate indexes.
+ type repCLCtx struct {
++	strEndPage          []uint32
+ 	strEnds             []uint32
+ 	workLimit, workUsed int64
+ 	idDepth             int
+@@ -138994,8 +138995,13 @@
+ 		return nil
+ 	}
+ 	if c.strEnds != nil {
+-		j := sort.Search(len(c.strEnds), func(i int) bool { return c.strEnds[i] >= off })
+-		if j == len(c.strEnds) {
++		lo, hi := 0, len(c.strEnds)
++		if len(c.strEndPage) != 0 {
++			i := off >> 9
++			lo, hi = int(c.strEndPage[i]), min(hi, int(c.strEndPage[i+1])+1)
++		}
++		j := lo + sort.Search(hi-lo, func(i int) bool { return c.strEnds[lo+i] >= off })
++		if j == hi {
+ 			c.fail("unterminated #Strings entry at %d", off)
+ 			return nil
+ 		}
+@@ -139721,6 +139727,19 @@
+ 			c.strEnds = append(c.strEnds, uint32(i))
+ 		}
+ 	}
++	c.strEndPage = nil
++	n := (len(c.str) >> 9) + 2
++	if count >= 512 && n <= count/4 {
++		c.strEndPage = make([]uint32, n)
++		j := 0
++		for i := range c.strEndPage {
++			edge := uint32(i << 9)
++			for j < len(c.strEnds) && c.strEnds[j] < edge {
++				j++
++			}
++			c.strEndPage[i] = uint32(j)
++		}
++	}
+ 	return nil
+ }
+ 
