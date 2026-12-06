@@ -1,0 +1,42 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -34698,6 +34698,12 @@
+ // copyAtTier proves a verified copy of a chunk exists in tier t outside the
+ // packs in skip; hot also accepts a loose file.
+ func (s *Store) copyAtTier(sum [32]byte, t tier, skip map[int32]bool) error {
++	return s.copyAtTierH(sum, t, skip, nil)
++}
++
++// copyAtTierH uses the worker's existing last-pack reader. Candidate proof,
++// error precedence and hot-loose fallback are identical to copyAtTier.
++func (s *Store) copyAtTierH(sum [32]byte, t tier, skip map[int32]bool, h *packHandles) error {
+ 	st := s.packSnap()
+ 	var locs [4]packLoc
+ 	var first error
+@@ -34705,7 +34711,7 @@
+ 		if loc.tier != t || skip[loc.pack] {
+ 			continue
+ 		}
+-		_, err := st.readPacked(sum, loc)
++		_, err := st.readPackedH(sum, loc, h)
+ 		if err == nil {
+ 			return nil
+ 		}
+@@ -34952,7 +34958,7 @@
+ 				if dest == nil {
+ 					_, err = s.casReadH(req[i].sum, skip, h)
+ 				} else {
+-					err = s.copyAtTier(req[i].sum, t, skip)
++					err = s.copyAtTierH(req[i].sum, t, skip, h)
+ 				}
+ 				haveCopy[i] = err == nil
+ 			})
+@@ -35180,7 +35186,7 @@
+ 			if dest == nil {
+ 				_, needErr[i] = s.casReadH(c.sum, skip, h)
+ 			} else {
+-				needErr[i] = s.copyAtTier(c.sum, c.t, skip)
++				needErr[i] = s.copyAtTierH(c.sum, c.t, skip, h)
+ 			}
+ 		})
+ 	for i, c := range need {
