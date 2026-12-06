@@ -1,0 +1,107 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -133353,9 +133353,9 @@
+ 	}
+ 	u16 := func(i int) uint32 { return repDXle16(code[2*i:]) }
+ 	for i := 0; i < n; {
+-		w := u16(i)
+-		op := int(w & 0xff)
+-		if op == 0 && w != 0 { // pseudo payload
++		op := int(code[2*i])
++		if op == 0 && code[2*i+1] != 0 { // pseudo payload
++			w := u16(i)
+ 			var units uint64
+ 			switch w {
+ 			case repDXpayloadPacked:
+@@ -133393,11 +133393,14 @@
+ 		if i+int(oi.width) > n {
+ 			return repDXbad("instruction overruns")
+ 		}
+-		for k := 0; k < 2; k++ {
+-			if oi.space[k] != repDXSpNone {
+-				if err := fn(i+int(oi.pos[k]), oi.space[k], oi.wide && k == 0); err != nil {
+-					return err
+-				}
++		if oi.space[0] != repDXSpNone {
++			if err := fn(i+int(oi.pos[0]), oi.space[0], oi.wide); err != nil {
++				return err
++			}
++		}
++		if oi.space[1] != repDXSpNone {
++			if err := fn(i+int(oi.pos[1]), oi.space[1], false); err != nil {
++				return err
+ 			}
+ 		}
+ 		i += int(oi.width)
+@@ -134030,11 +134033,24 @@
+ 		return nil, fmt.Errorf("%w: noncanonical automatic-prefix parameters", repDXErrUnsupported)
+ 	}
+ 	slotCount := 0
+-	w, err := repDXWalkAtVisit(f, r, repDXWalkOpts{Offsets: true, Debug: true}, func(repDXSlot) error {
++	at, materialized := r.(*bytes.Reader)
++	materialized = materialized && at != nil && at.Size() == f.Size
++	var patches []repIXPatch
++	if materialized {
++		patches = make([]repIXPatch, 0, min(int(f.Size/8), 1<<20))
++	}
++	w, err := repDXWalkAtVisit(f, r, repDXWalkOpts{Offsets: true, Debug: true}, func(slot repDXSlot) error {
+ 		slotCount++
+ 		if slotCount > 4<<20 {
+ 			return fmt.Errorf("%w: patch count", repDXErrLimit)
+ 		}
++		if materialized {
++			var b [5]byte
++			lo := slot
++			lo.Off = 0
++			repDXMaskSlot(b[:slot.Len], &lo)
++			patches = append(patches, repIXPatch{Off: slot.Off, Len: slot.Len, Bytes: b})
++		}
+ 		return nil
+ 	})
+ 	if err != nil {
+@@ -134081,24 +134097,27 @@
+ 	}
+ 	// masked payload and per-slot reference bytes
+ 	mOff, mLen := f.mapSpan()
+-	patches := make([]repIXPatch, slotCount)
+-	patchIndex := 0
+-	if _, err := repDXwalkAtVisit(f, r, repDXWalkOpts{Offsets: true, Debug: true}, func(s repDXSlot) error {
+-		if patchIndex >= len(patches) {
+-			return repDXbad("source changed during analysis")
+-		}
+-		var b [5]byte
+-		local := s
+-		local.Off = 0
+-		repDXMaskSlot(b[:s.Len], &local)
+-		patches[patchIndex] = repIXPatch{Off: s.Off, Len: s.Len, Bytes: b}
+-		patchIndex++
+-		return nil
+-	}, false); err != nil {
+-		return nil, err
+-	}
+-	if patchIndex != len(patches) {
+-		return nil, repDXbad("source changed during analysis")
++	// Generic ReaderAt keeps its separate checked pass, including late errors.
++	if !materialized {
++		patches = make([]repIXPatch, slotCount)
++		patchIndex := 0
++		if _, err := repDXwalkAtVisit(f, r, repDXWalkOpts{Offsets: true, Debug: true}, func(s repDXSlot) error {
++			if patchIndex >= len(patches) {
++				return repDXbad("source changed during analysis")
++			}
++			var b [5]byte
++			local := s
++			local.Off = 0
++			repDXMaskSlot(b[:s.Len], &local)
++			patches[patchIndex] = repIXPatch{Off: s.Off, Len: s.Len, Bytes: b}
++			patchIndex++
++			return nil
++		}, false); err != nil {
++			return nil, err
++		}
++		if patchIndex != len(patches) {
++			return nil, repDXbad("source changed during analysis")
++		}
+ 	}
+ 	masked, err := repIXNewWindowView(r, f.Size, nil, patches)
+ 	if err != nil {
