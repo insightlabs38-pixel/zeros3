@@ -1,0 +1,15 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -43109,8 +43109,10 @@
+ 	c := &remoteReadIndexes
+ 	c.Lock()
+ 	if ri := c.m[k]; ri != nil {
+-		if i := slices.Index(c.order, k); i >= 0 {
+-			c.order = append(slices.Delete(c.order, i, i+1), k)
++		if len(c.order) > 0 && c.order[len(c.order)-1] != k {
++			if i := slices.Index(c.order, k); i >= 0 {
++				c.order = append(slices.Delete(c.order, i, i+1), k)
++			}
+ 		}
+ 		c.Unlock()
+ 		return ri

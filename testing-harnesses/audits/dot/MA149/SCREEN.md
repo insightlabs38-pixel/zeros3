@@ -1,0 +1,4 @@
+# MA149 initial recency screen
+Three implementations: identical flat array, same array with MRU-hit shortcut, ordered linked cache nodes. A 100,000-operation seeded replay across four budgets matched cache hits, duplicate insertion return, byte totals and exact eviction order. The model carries immutable native read-index pointers and the same key shape. No bucket or external traffic.
+
+At 8,192 warmed entries in the synthetic kernel, uniform hits cost 16.84 us stock / 15.90 us tail shortcut / 59 ns linked. MRU hits 28.99 us / 35 ns / 29 ns. At 16 uniform entries, 84 ns stock / 88 ns tail / 43 ns linked. These are medians of five repeated timings and no per-hit allocation. To qualify, compare genuine hashed read-index bodies, shifted digests at a shared path and concurrent duplicate loads; charge the added node residency separately.

@@ -1,0 +1,34 @@
+--- a/zeros3_df23_test.go
++++ b/zeros3_df23_test.go
+@@ -172,7 +172,8 @@
+ 		f.Close()
+ 	}
+ 	remoteReadIndexes.Lock()
+-	remoteReadIndexes.m, remoteReadIndexes.order, remoteReadIndexes.used = map[remoteReadIndexKey]*remoteReadIndex{}, nil, 0
++	remoteReadIndexes.m = map[remoteReadIndexKey]*remoteIndexNode149{}
++	remoteReadIndexes.oldest, remoteReadIndexes.newest, remoteReadIndexes.used = nil, nil, 0
+ 	remoteReadIndexes.Unlock()
+ 	df23Ranges(t, s, bodies, 3, 4096)
+ 	for _, p := range s.packSnap().packs {
+@@ -483,7 +484,8 @@
+ 	packDicts.order = nil
+ 	packDicts.Unlock()
+ 	remoteReadIndexes.Lock()
+-	remoteReadIndexes.m, remoteReadIndexes.order, remoteReadIndexes.used = map[remoteReadIndexKey]*remoteReadIndex{}, nil, 0
++	remoteReadIndexes.m = map[remoteReadIndexKey]*remoteIndexNode149{}
++	remoteReadIndexes.oldest, remoteReadIndexes.newest, remoteReadIndexes.used = nil, nil, 0
+ 	remoteReadIndexes.Unlock()
+ }
+ 
+--- a/zeros3_df23_cold_linux_test.go
++++ b/zeros3_df23_cold_linux_test.go
+@@ -56,7 +56,8 @@
+ 	packDicts.order = nil
+ 	packDicts.Unlock()
+ 	remoteReadIndexes.Lock()
+-	remoteReadIndexes.m, remoteReadIndexes.order, remoteReadIndexes.used = map[remoteReadIndexKey]*remoteReadIndex{}, nil, 0
++	remoteReadIndexes.m = map[remoteReadIndexKey]*remoteIndexNode149{}
++	remoteReadIndexes.oldest, remoteReadIndexes.newest, remoteReadIndexes.used = nil, nil, 0
+ 	remoteReadIndexes.Unlock()
+ }
+ 
