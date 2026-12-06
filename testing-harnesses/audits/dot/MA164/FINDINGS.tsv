@@ -1,0 +1,6 @@
+hypothesis	disposition	evidence
+Transient bitset at 64+ parts	selected	P2 64-part head16 0.469x and allocation 640 to 128 B
+Bounded dense direct probe	conditional selection	5000 dense first 16 avoids full scan, high-cluster and intermediate maps fall back exactly
+Capture active upload cursor under lock	selected	P2 near-end 310696 to 496 B paired with typed sorting
+In-place flat top-k after unlock	selected	P2 first16 0.204x and first1000 0.364x; exact extra item retains cursor
+Top-k for delimiter grouping	not attempted	Keep existing common-prefix stream; marker controls passed with filtering and typed sorting only

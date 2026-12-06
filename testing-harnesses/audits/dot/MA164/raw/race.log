@@ -1,0 +1,220 @@
+=== RUN   TestMA164SignedPartsAfterReplay
+--- PASS: TestMA164SignedPartsAfterReplay (0.57s)
+=== RUN   TestMA164CompatibilitySelection
+--- PASS: TestMA164CompatibilitySelection (0.00s)
+=== RUN   TestMultipart_ListMultipartUploads
+--- PASS: TestMultipart_ListMultipartUploads (0.01s)
+=== RUN   TestMultipart_LifecycleAfterAbortOrComplete
+=== RUN   TestMultipart_LifecycleAfterAbortOrComplete/upload-part-after-abort
+=== RUN   TestMultipart_LifecycleAfterAbortOrComplete/repeat-abort
+=== RUN   TestMultipart_LifecycleAfterAbortOrComplete/upload-part-after-complete
+=== RUN   TestMultipart_LifecycleAfterAbortOrComplete/repeat-complete
+=== RUN   TestMultipart_LifecycleAfterAbortOrComplete/abort-after-complete
+--- PASS: TestMultipart_LifecycleAfterAbortOrComplete (0.04s)
+    --- PASS: TestMultipart_LifecycleAfterAbortOrComplete/upload-part-after-abort (0.01s)
+    --- PASS: TestMultipart_LifecycleAfterAbortOrComplete/repeat-abort (0.01s)
+    --- PASS: TestMultipart_LifecycleAfterAbortOrComplete/upload-part-after-complete (0.01s)
+    --- PASS: TestMultipart_LifecycleAfterAbortOrComplete/repeat-complete (0.01s)
+    --- PASS: TestMultipart_LifecycleAfterAbortOrComplete/abort-after-complete (0.01s)
+=== RUN   TestMultipart_Crash_G1_RestartMidUploadThenResumeAndComplete
+--- PASS: TestMultipart_Crash_G1_RestartMidUploadThenResumeAndComplete (0.73s)
+=== RUN   TestMultipart_Crash_G2_ReplacePartThenRestartThenComplete
+--- PASS: TestMultipart_Crash_G2_ReplacePartThenRestartThenComplete (0.67s)
+=== RUN   TestMultipart_Crash_G3_AbortThenRestartUploadIDStaysInvalid
+--- PASS: TestMultipart_Crash_G3_AbortThenRestartUploadIDStaysInvalid (0.01s)
+=== RUN   TestMultipart_Crash_G4_CompleteThenRestartObjectVisibleSessionGone
+--- PASS: TestMultipart_Crash_G4_CompleteThenRestartObjectVisibleSessionGone (0.01s)
+=== RUN   TestMultipart_Concurrency_CompleteRacingUploadPartIsRaceFree
+--- PASS: TestMultipart_Concurrency_CompleteRacingUploadPartIsRaceFree (0.57s)
+=== RUN   TestMultipart_Concurrency_AbortRacingUploadPartIsRaceFree
+--- PASS: TestMultipart_Concurrency_AbortRacingUploadPartIsRaceFree (0.00s)
+=== RUN   TestMultipart_Concurrency_TwoCompleteCallsOnlyOneWins
+--- PASS: TestMultipart_Concurrency_TwoCompleteCallsOnlyOneWins (0.00s)
+=== RUN   TestMultipart_Concurrency_TwoAbortCallsOnlyOneWins
+--- PASS: TestMultipart_Concurrency_TwoAbortCallsOnlyOneWins (0.00s)
+=== RUN   TestMultipart_CompletedObjectDedupsAgainstOrdinaryPutOfSameBytes
+--- PASS: TestMultipart_CompletedObjectDedupsAgainstOrdinaryPutOfSameBytes (0.85s)
+=== RUN   TestListParts_Pagination
+=== RUN   TestListParts_Pagination/zero-parts
+=== RUN   TestListParts_Pagination/one-part
+=== RUN   TestListParts_Pagination/fewer-than-max
+=== RUN   TestListParts_Pagination/exactly-max
+=== RUN   TestListParts_Pagination/max-plus-one
+=== RUN   TestListParts_Pagination/marker-at-beginning
+=== RUN   TestListParts_Pagination/marker-in-middle
+=== RUN   TestListParts_Pagination/marker-at-end
+=== RUN   TestListParts_Pagination/marker-beyond-highest
+=== RUN   TestListParts_Pagination/default-max-parts
+=== RUN   TestListParts_Pagination/explicit-small-max-parts
+=== RUN   TestListParts_Pagination/max-parts-clamped-to-1000
+=== RUN   TestListParts_Pagination/multiple-pages
+--- PASS: TestListParts_Pagination (0.03s)
+    --- PASS: TestListParts_Pagination/zero-parts (0.00s)
+    --- PASS: TestListParts_Pagination/one-part (0.00s)
+    --- PASS: TestListParts_Pagination/fewer-than-max (0.00s)
+    --- PASS: TestListParts_Pagination/exactly-max (0.00s)
+    --- PASS: TestListParts_Pagination/max-plus-one (0.00s)
+    --- PASS: TestListParts_Pagination/marker-at-beginning (0.00s)
+    --- PASS: TestListParts_Pagination/marker-in-middle (0.00s)
+    --- PASS: TestListParts_Pagination/marker-at-end (0.00s)
+    --- PASS: TestListParts_Pagination/marker-beyond-highest (0.00s)
+    --- PASS: TestListParts_Pagination/default-max-parts (0.00s)
+    --- PASS: TestListParts_Pagination/explicit-small-max-parts (0.00s)
+    --- PASS: TestListParts_Pagination/max-parts-clamped-to-1000 (0.00s)
+    --- PASS: TestListParts_Pagination/multiple-pages (0.00s)
+=== RUN   TestListParts_Pagination_InvalidQueryValues
+=== RUN   TestListParts_Pagination_InvalidQueryValues/part-number-marker=abc
+=== RUN   TestListParts_Pagination_InvalidQueryValues/part-number-marker=-1
+=== RUN   TestListParts_Pagination_InvalidQueryValues/max-parts=abc
+=== RUN   TestListParts_Pagination_InvalidQueryValues/max-parts=-1
+=== RUN   TestListParts_Pagination_InvalidQueryValues/max-parts=0-is-a-valid-empty-page
+--- PASS: TestListParts_Pagination_InvalidQueryValues (0.01s)
+    --- PASS: TestListParts_Pagination_InvalidQueryValues/part-number-marker=abc (0.00s)
+    --- PASS: TestListParts_Pagination_InvalidQueryValues/part-number-marker=-1 (0.00s)
+    --- PASS: TestListParts_Pagination_InvalidQueryValues/max-parts=abc (0.00s)
+    --- PASS: TestListParts_Pagination_InvalidQueryValues/max-parts=-1 (0.00s)
+    --- PASS: TestListParts_Pagination_InvalidQueryValues/max-parts=0-is-a-valid-empty-page (0.00s)
+=== RUN   TestListParts_Pagination_RestartThenPaginate
+--- PASS: TestListParts_Pagination_RestartThenPaginate (0.01s)
+=== RUN   TestListParts_Pagination_OverwrittenPartNoDuplicate
+--- PASS: TestListParts_Pagination_OverwrittenPartNoDuplicate (0.01s)
+=== RUN   TestListMultipartUploads_Pagination_NoUploads
+--- PASS: TestListMultipartUploads_Pagination_NoUploads (0.00s)
+=== RUN   TestListMultipartUploads_Pagination_OneUpload
+--- PASS: TestListMultipartUploads_Pagination_OneUpload (0.00s)
+=== RUN   TestListMultipartUploads_Pagination_Matrix
+=== RUN   TestListMultipartUploads_Pagination_Matrix/fewer-than-max
+=== RUN   TestListMultipartUploads_Pagination_Matrix/exactly-max
+=== RUN   TestListMultipartUploads_Pagination_Matrix/max-plus-one
+=== RUN   TestListMultipartUploads_Pagination_Matrix/default-max-uploads
+=== RUN   TestListMultipartUploads_Pagination_Matrix/max-uploads-clamped-to-1000
+=== RUN   TestListMultipartUploads_Pagination_Matrix/multiple-pages
+=== RUN   TestListMultipartUploads_Pagination_Matrix/resume-between-keys
+=== RUN   TestListMultipartUploads_Pagination_Matrix/resume-within-same-key-multiple-uploads
+=== RUN   TestListMultipartUploads_Pagination_Matrix/marker-at-end
+=== RUN   TestListMultipartUploads_Pagination_Matrix/marker-beyond-existing
+=== RUN   TestListMultipartUploads_Pagination_Matrix/upload-id-marker-ignored-without-key-marker
+=== RUN   TestListMultipartUploads_Pagination_Matrix/invalid-max-uploads
+=== RUN   TestListMultipartUploads_Pagination_Matrix/invalid-max-uploads/abc
+=== RUN   TestListMultipartUploads_Pagination_Matrix/invalid-max-uploads/-1
+=== RUN   TestListMultipartUploads_Pagination_Matrix/max-uploads=0-is-a-valid-empty-page
+--- PASS: TestListMultipartUploads_Pagination_Matrix (0.03s)
+    --- PASS: TestListMultipartUploads_Pagination_Matrix/fewer-than-max (0.00s)
+    --- PASS: TestListMultipartUploads_Pagination_Matrix/exactly-max (0.00s)
+    --- PASS: TestListMultipartUploads_Pagination_Matrix/max-plus-one (0.00s)
+    --- PASS: TestListMultipartUploads_Pagination_Matrix/default-max-uploads (0.00s)
+    --- PASS: TestListMultipartUploads_Pagination_Matrix/max-uploads-clamped-to-1000 (0.00s)
+    --- PASS: TestListMultipartUploads_Pagination_Matrix/multiple-pages (0.00s)
+    --- PASS: TestListMultipartUploads_Pagination_Matrix/resume-between-keys (0.00s)
+    --- PASS: TestListMultipartUploads_Pagination_Matrix/resume-within-same-key-multiple-uploads (0.00s)
+    --- PASS: TestListMultipartUploads_Pagination_Matrix/marker-at-end (0.00s)
+    --- PASS: TestListMultipartUploads_Pagination_Matrix/marker-beyond-existing (0.00s)
+    --- PASS: TestListMultipartUploads_Pagination_Matrix/upload-id-marker-ignored-without-key-marker (0.00s)
+    --- PASS: TestListMultipartUploads_Pagination_Matrix/invalid-max-uploads (0.00s)
+        --- PASS: TestListMultipartUploads_Pagination_Matrix/invalid-max-uploads/abc (0.00s)
+        --- PASS: TestListMultipartUploads_Pagination_Matrix/invalid-max-uploads/-1 (0.00s)
+    --- PASS: TestListMultipartUploads_Pagination_Matrix/max-uploads=0-is-a-valid-empty-page (0.00s)
+=== RUN   TestListMultipartUploads_Pagination_RestartStableOrdering
+--- PASS: TestListMultipartUploads_Pagination_RestartStableOrdering (0.00s)
+=== RUN   TestListMultipartUploads_Pagination_CompletedAndAbortedAreAbsent
+--- PASS: TestListMultipartUploads_Pagination_CompletedAndAbortedAreAbsent (0.01s)
+=== RUN   TestListMultipartUploads_Prefix_Basic
+=== RUN   TestListMultipartUploads_Prefix_Basic/no-prefix-lists-everything
+=== RUN   TestListMultipartUploads_Prefix_Basic/empty-prefix-same-as-no-prefix
+=== RUN   TestListMultipartUploads_Prefix_Basic/prefix-matches-many
+=== RUN   TestListMultipartUploads_Prefix_Basic/prefix-matches-one
+=== RUN   TestListMultipartUploads_Prefix_Basic/prefix-matches-zero
+=== RUN   TestListMultipartUploads_Prefix_Basic/exact-key-as-prefix
+--- PASS: TestListMultipartUploads_Prefix_Basic (0.01s)
+    --- PASS: TestListMultipartUploads_Prefix_Basic/no-prefix-lists-everything (0.00s)
+    --- PASS: TestListMultipartUploads_Prefix_Basic/empty-prefix-same-as-no-prefix (0.00s)
+    --- PASS: TestListMultipartUploads_Prefix_Basic/prefix-matches-many (0.00s)
+    --- PASS: TestListMultipartUploads_Prefix_Basic/prefix-matches-one (0.00s)
+    --- PASS: TestListMultipartUploads_Prefix_Basic/prefix-matches-zero (0.00s)
+    --- PASS: TestListMultipartUploads_Prefix_Basic/exact-key-as-prefix (0.00s)
+=== RUN   TestListMultipartUploads_Prefix_PartialKeyBoundary
+=== RUN   TestListMultipartUploads_Prefix_PartialKeyBoundary/prefix-alpha-matches-all-three
+=== RUN   TestListMultipartUploads_Prefix_PartialKeyBoundary/prefix-alpha-slash-matches-only-nested
+--- PASS: TestListMultipartUploads_Prefix_PartialKeyBoundary (0.01s)
+    --- PASS: TestListMultipartUploads_Prefix_PartialKeyBoundary/prefix-alpha-matches-all-three (0.00s)
+    --- PASS: TestListMultipartUploads_Prefix_PartialKeyBoundary/prefix-alpha-slash-matches-only-nested (0.00s)
+=== RUN   TestListMultipartUploads_Prefix_UnusualCharacters
+=== RUN   TestListMultipartUploads_Prefix_UnusualCharacters/space
+=== RUN   TestListMultipartUploads_Prefix_UnusualCharacters/percent
+=== RUN   TestListMultipartUploads_Prefix_UnusualCharacters/hash
+=== RUN   TestListMultipartUploads_Prefix_UnusualCharacters/question
+=== RUN   TestListMultipartUploads_Prefix_UnusualCharacters/unicode
+=== RUN   TestListMultipartUploads_Prefix_UnusualCharacters/repeated-slashes
+--- PASS: TestListMultipartUploads_Prefix_UnusualCharacters (0.02s)
+    --- PASS: TestListMultipartUploads_Prefix_UnusualCharacters/space (0.00s)
+    --- PASS: TestListMultipartUploads_Prefix_UnusualCharacters/percent (0.00s)
+    --- PASS: TestListMultipartUploads_Prefix_UnusualCharacters/hash (0.00s)
+    --- PASS: TestListMultipartUploads_Prefix_UnusualCharacters/question (0.00s)
+    --- PASS: TestListMultipartUploads_Prefix_UnusualCharacters/unicode (0.00s)
+    --- PASS: TestListMultipartUploads_Prefix_UnusualCharacters/repeated-slashes (0.00s)
+=== RUN   TestListMultipartUploads_Prefix_WithPagination
+--- PASS: TestListMultipartUploads_Prefix_WithPagination (0.01s)
+=== RUN   TestListMultipartUploads_Delimiter_DocumentedFixture
+--- PASS: TestListMultipartUploads_Delimiter_DocumentedFixture (0.01s)
+=== RUN   TestListMultipartUploads_Delimiter_Dedup
+--- PASS: TestListMultipartUploads_Delimiter_Dedup (0.01s)
+=== RUN   TestListMultipartUploads_Delimiter_NestedGrouping
+--- PASS: TestListMultipartUploads_Delimiter_NestedGrouping (0.01s)
+=== RUN   TestListMultipartUploads_Delimiter_NoMatch
+--- PASS: TestListMultipartUploads_Delimiter_NoMatch (0.01s)
+=== RUN   TestListMultipartUploads_Delimiter_EmptyPreservesFlatListing
+=== RUN   TestListMultipartUploads_Delimiter_EmptyPreservesFlatListing/query=
+=== RUN   TestListMultipartUploads_Delimiter_EmptyPreservesFlatListing/query=delimiter=
+--- PASS: TestListMultipartUploads_Delimiter_EmptyPreservesFlatListing (0.01s)
+    --- PASS: TestListMultipartUploads_Delimiter_EmptyPreservesFlatListing/query= (0.00s)
+    --- PASS: TestListMultipartUploads_Delimiter_EmptyPreservesFlatListing/query=delimiter= (0.00s)
+=== RUN   TestListMultipartUploads_Delimiter_MultiCharacter
+--- PASS: TestListMultipartUploads_Delimiter_MultiCharacter (0.01s)
+=== RUN   TestListMultipartUploads_Delimiter_UnicodeAndRepeatedSlashes
+--- PASS: TestListMultipartUploads_Delimiter_UnicodeAndRepeatedSlashes (0.01s)
+=== RUN   TestListMultipartUploads_Delimiter_DeterministicOrdering
+--- PASS: TestListMultipartUploads_Delimiter_DeterministicOrdering (0.01s)
+=== RUN   TestListMultipartUploads_Pagination_PrefixMarkerPositions
+=== RUN   TestListMultipartUploads_Pagination_PrefixMarkerPositions/marker-before-range
+=== RUN   TestListMultipartUploads_Pagination_PrefixMarkerPositions/marker-inside-range
+=== RUN   TestListMultipartUploads_Pagination_PrefixMarkerPositions/marker-after-range
+--- PASS: TestListMultipartUploads_Pagination_PrefixMarkerPositions (0.01s)
+    --- PASS: TestListMultipartUploads_Pagination_PrefixMarkerPositions/marker-before-range (0.00s)
+    --- PASS: TestListMultipartUploads_Pagination_PrefixMarkerPositions/marker-inside-range (0.00s)
+    --- PASS: TestListMultipartUploads_Pagination_PrefixMarkerPositions/marker-after-range (0.00s)
+=== RUN   TestListMultipartUploads_Pagination_CommonPrefixBoundary
+=== RUN   TestListMultipartUploads_Pagination_CommonPrefixBoundary/max-uploads-2-page-1
+=== RUN   TestListMultipartUploads_Pagination_CommonPrefixBoundary/max-uploads-2-page-1/page-2-resumes-at-a-z-only
+=== RUN   TestListMultipartUploads_Pagination_CommonPrefixBoundary/max-uploads-1-three-page-walk
+--- PASS: TestListMultipartUploads_Pagination_CommonPrefixBoundary (0.01s)
+    --- PASS: TestListMultipartUploads_Pagination_CommonPrefixBoundary/max-uploads-2-page-1 (0.00s)
+        --- PASS: TestListMultipartUploads_Pagination_CommonPrefixBoundary/max-uploads-2-page-1/page-2-resumes-at-a-z-only (0.00s)
+    --- PASS: TestListMultipartUploads_Pagination_CommonPrefixBoundary/max-uploads-1-three-page-walk (0.00s)
+=== RUN   TestListMultipartUploads_Pagination_MarkerNearCommonPrefixBoundary
+=== RUN   TestListMultipartUploads_Pagination_MarkerNearCommonPrefixBoundary/marker-just-before-group
+=== RUN   TestListMultipartUploads_Pagination_MarkerNearCommonPrefixBoundary/marker-exactly-equals-group-text
+=== RUN   TestListMultipartUploads_Pagination_MarkerNearCommonPrefixBoundary/marker-exactly-last-group-member
+=== RUN   TestListMultipartUploads_Pagination_MarkerNearCommonPrefixBoundary/marker-just-after-group-text
+--- PASS: TestListMultipartUploads_Pagination_MarkerNearCommonPrefixBoundary (0.01s)
+    --- PASS: TestListMultipartUploads_Pagination_MarkerNearCommonPrefixBoundary/marker-just-before-group (0.00s)
+    --- PASS: TestListMultipartUploads_Pagination_MarkerNearCommonPrefixBoundary/marker-exactly-equals-group-text (0.00s)
+    --- PASS: TestListMultipartUploads_Pagination_MarkerNearCommonPrefixBoundary/marker-exactly-last-group-member (0.00s)
+    --- PASS: TestListMultipartUploads_Pagination_MarkerNearCommonPrefixBoundary/marker-just-after-group-text (0.00s)
+=== RUN   TestListMultipartUploads_Pagination_SameKeyMultipleUploadIDs_PageSplit
+--- PASS: TestListMultipartUploads_Pagination_SameKeyMultipleUploadIDs_PageSplit (0.01s)
+=== RUN   TestListMultipartUploads_Pagination_SameKeyBehindGroup
+--- PASS: TestListMultipartUploads_Pagination_SameKeyBehindGroup (0.00s)
+=== RUN   TestListMultipartUploads_XMLSpecialCharactersAndLongKeys
+--- PASS: TestListMultipartUploads_XMLSpecialCharactersAndLongKeys (0.01s)
+=== RUN   TestListMultipartUploads_ReadOnly_NoStorageMutation
+--- PASS: TestListMultipartUploads_ReadOnly_NoStorageMutation (0.01s)
+=== RUN   TestListMultipartUploads_Scale_1200Traversal
+=== RUN   TestListMultipartUploads_Scale_1200Traversal/default-max-uploads
+=== RUN   TestListMultipartUploads_Scale_1200Traversal/odd-small-page
+=== RUN   TestListMultipartUploads_Scale_1200Traversal/odd-small-page-repeat
+--- PASS: TestListMultipartUploads_Scale_1200Traversal (0.08s)
+    --- PASS: TestListMultipartUploads_Scale_1200Traversal/default-max-uploads (0.00s)
+    --- PASS: TestListMultipartUploads_Scale_1200Traversal/odd-small-page (0.02s)
+    --- PASS: TestListMultipartUploads_Scale_1200Traversal/odd-small-page-repeat (0.02s)
+PASS
+ok  	zeros3	4.889s

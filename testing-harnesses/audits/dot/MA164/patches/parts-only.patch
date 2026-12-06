@@ -1,0 +1,114 @@
+--- zeros3.go
++++ zeros3.go
+@@ -30608,10 +30608,9 @@
+ 
+ // ListPartsPage returns the page of uploadID's parts with part number
+ // strictly greater than partNumberMarker, in ascending part-number order,
+-// capped at maxParts entries. It re-sorts up.parts (a plain map) on every
+-// call rather than maintaining a separate index -- parts-per-upload is
+-// bounded by maxPartNumber (10000) and this mirrors the ordering approach
+-// ListParts and ListMultipartUploads already use, so a page is always
++// capped at maxParts entries. Larger supported maps use transient selection
++// bits and small dense pages may use a bounded direct probe. The authoritative
++// map and lock are unchanged, so a page is always
+ // correct even immediately after a part is replaced (UploadPart overwrites
+ // the map entry in place, so a replaced part number never appears twice).
+ func (s *Store) ListPartsPage(bucket, key, uploadID string, partNumberMarker, maxParts int) (listPartsPage, error) {
+@@ -30624,8 +30623,15 @@
+ 	if maxParts <= 0 {
+ 		return listPartsPage{}, nil
+ 	}
+-	nums := make([]int, 0, len(up.parts))
+-	for n := range up.parts {
++	if len(up.parts) >= 64 {
++		return bitmapPartPage101(up.parts, partNumberMarker, maxParts), nil
++	}
++	return orderedPartPage164(up.parts, partNumberMarker, maxParts), nil
++}
++
++func orderedPartPage164(parts map[int]*multipartPart, partNumberMarker, maxParts int) listPartsPage {
++	nums := make([]int, 0, len(parts))
++	for n := range parts {
+ 		if n > partNumberMarker {
+ 			nums = append(nums, n)
+ 		}
+@@ -30639,12 +30645,77 @@
+ 	}
+ 	page.parts = make([]*multipartPart, len(nums))
+ 	for i, n := range nums {
+-		page.parts[i] = up.parts[n]
++		page.parts[i] = parts[n]
+ 	}
+ 	if page.truncated {
+ 		page.nextPartNumberMarker = nums[len(nums)-1]
+ 	}
+-	return page, nil
++	return page
++}
++
++// A scratch bitmap fits the bounded S3 part-number domain. The map still
++// owns the immutable part records and the store lock still owns the snapshot.
++func bitmapPartPage101(parts map[int]*multipartPart, marker, k int) listPartsPage {
++	var page listPartsPage
++	initialMarker := marker
++	last := 0
++	if marker >= 0 && marker < maxPartNumber && len(parts) >= 1024 && k <= 48 {
++		lo := max(marker+1, 1)
++		for n := lo; n <= maxPartNumber && n-lo < 128; n++ {
++			if part := parts[n]; part != nil {
++				if len(page.parts) == k {
++					page.truncated = true
++					page.nextPartNumberMarker = last
++					return page
++				}
++				if page.parts == nil {
++					page.parts = make([]*multipartPart, 0, k)
++				}
++				page.parts = append(page.parts, part)
++				last = n
++			}
++			marker = n
++		}
++	}
++	var flags [(maxPartNumber + 64) / 64]uint64
++	count := 0
++	for n := range parts {
++		if n > marker {
++			// Preserve the existing slow path for older or directly loaded
++			// states whose part numbers lie outside the public API domain.
++			if n < 1 || n > maxPartNumber {
++				return orderedPartPage164(parts, initialMarker, k)
++			}
++			flags[n>>6] |= uint64(1) << uint(n&63)
++			count++
++		}
++	}
++	room := k - len(page.parts)
++	page.truncated = count > room
++	room = min(room, count)
++	if page.parts == nil {
++		page.parts = make([]*multipartPart, 0, room)
++	}
++	if room > 0 {
++		for i := max(marker+1, 0) >> 6; i < len(flags); i++ {
++			for word := flags[i]; word != 0; word &= word - 1 {
++				n := i*64 + bits.TrailingZeros64(word)
++				page.parts = append(page.parts, parts[n])
++				last = n
++				room--
++				if room == 0 {
++					break
++				}
++			}
++			if room == 0 {
++				break
++			}
++		}
++	}
++	if page.truncated {
++		page.nextPartNumberMarker = last
++	}
++	return page
+ }
+ 
+ // AbortMultipartUpload permanently invalidates uploadID. Its already-

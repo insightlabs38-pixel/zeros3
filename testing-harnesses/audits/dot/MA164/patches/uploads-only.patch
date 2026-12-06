@@ -1,0 +1,97 @@
+--- zeros3.go
++++ zeros3.go
+@@ -30744,42 +30744,78 @@
+ // lexicographically greater than keyMarker, which is exactly the condition
+ // under which some but not all of that group's members already passed the
+ // per-upload keyMarker/uploadIDMarker cursor check below.
++func compareUpload164(a, b *multipartUpload) int {
++	if d := cmp.Compare(a.key, b.key); d != 0 {
++		return d
++	}
++	return cmp.Compare(a.uploadID, b.uploadID)
++}
++
++// firstUploads164 retains the smallest n uploads in an in-place max heap.
++// One additional entry preserves IsTruncated and the last emitted marker.
++func firstUploads164(all []*multipartUpload, n int) []*multipartUpload {
++	h := all[:n]
++	sink := func(i int) {
++		for {
++			left := 2*i + 1
++			if left >= n {
++				break
++			}
++			child := left
++			if right := left + 1; right < n && compareUpload164(h[right], h[left]) > 0 {
++				child = right
++			}
++			if compareUpload164(h[i], h[child]) >= 0 {
++				break
++			}
++			h[i], h[child] = h[child], h[i]
++			i = child
++		}
++	}
++	for i := n/2 - 1; i >= 0; i-- {
++		sink(i)
++	}
++	for _, u := range all[n:] {
++		if compareUpload164(u, h[0]) < 0 {
++			h[0] = u
++			sink(0)
++		}
++	}
++	return h
++}
++
+ func (s *Store) ListMultipartUploads(bucket, prefix, delimiter, keyMarker, uploadIDMarker string, maxUploads int) (listMultipartUploadsPage, error) {
+ 	s.mu.Lock()
+ 	if _, ok := s.buckets[bucket]; !ok {
+ 		s.mu.Unlock()
+ 		return listMultipartUploadsPage{}, errNoSuchBucket
+ 	}
++	if maxUploads <= 0 {
++		s.mu.Unlock()
++		return listMultipartUploadsPage{}, nil
++	}
++	if keyMarker == "" {
++		uploadIDMarker = ""
++	}
+ 	var out []*multipartUpload
+ 	for _, up := range s.uploads {
+-		if up.bucket == bucket && strings.HasPrefix(up.key, prefix) {
++		if up.bucket == bucket && strings.HasPrefix(up.key, prefix) && afterMultipartMarker(up.key, up.uploadID, keyMarker, uploadIDMarker) {
+ 			out = append(out, up)
+ 		}
+ 	}
+ 	s.mu.Unlock()
+-	sort.Slice(out, func(i, j int) bool {
+-		if out[i].key != out[j].key {
+-			return out[i].key < out[j].key
+-		}
+-		return out[i].uploadID < out[j].uploadID
+-	})
+ 
+-	var page listMultipartUploadsPage
+-	if maxUploads <= 0 {
+-		return page, nil
+-	}
+-	if keyMarker == "" {
+-		uploadIDMarker = ""
++	if delimiter == "" && maxUploads < len(out)/4 {
++		out = firstUploads164(out, maxUploads+1)
+ 	}
++	slices.SortFunc(out, compareUpload164)
++	var page listMultipartUploadsPage
+ 
+ 	var lastGroupPrefix string
+ 	haveGroup := false
+ 	var lastKey, lastUploadID string
+ 	haveLast := false
+ 	for _, up := range out {
+-		if !afterMultipartMarker(up.key, up.uploadID, keyMarker, uploadIDMarker) {
+-			continue
+-		}
+ 		remainder := up.key[len(prefix):]
+ 		if delimiter != "" {
+ 			if idx := strings.Index(remainder, delimiter); idx >= 0 {
