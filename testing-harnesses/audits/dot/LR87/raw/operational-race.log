@@ -1,0 +1,111 @@
+=== RUN   TestLR87Lifetime
+--- PASS: TestLR87Lifetime (0.01s)
+=== RUN   TestLR87OrdinaryMaintenance
+=== RUN   TestLR87OrdinaryMaintenance/1-multisource-repack
+ORD87	1	multisource-repack	30	11	79	43993
+=== RUN   TestLR87OrdinaryMaintenance/1-parallel-repack
+=== RUN   TestLR87OrdinaryMaintenance/1-parallel-repack/compression=off
+=== RUN   TestLR87OrdinaryMaintenance/1-parallel-repack/compression=auto
+ORD87	1	parallel-repack	14262	130	2052	4828318
+=== RUN   TestLR87OrdinaryMaintenance/1-warm-and-hot-rebalance
+ORD87	1	warm-and-hot-rebalance	85	54	521	374758
+=== RUN   TestLR87OrdinaryMaintenance/1-remote-stage
+REMOTE143	8	135	3b7cc24ad3bea344c3a3d4a4b6039d6f336356531e477ddfb247ee123773e1bd
+ORD87	1	remote-stage	143	16	420	1970220
+=== RUN   TestLR87OrdinaryMaintenance/2-multisource-repack
+ORD87	2	multisource-repack	30	11	79	46860
+=== RUN   TestLR87OrdinaryMaintenance/2-parallel-repack
+=== RUN   TestLR87OrdinaryMaintenance/2-parallel-repack/compression=off
+=== RUN   TestLR87OrdinaryMaintenance/2-parallel-repack/compression=auto
+ORD87	2	parallel-repack	14296	120	2042	4858574
+=== RUN   TestLR87OrdinaryMaintenance/2-warm-and-hot-rebalance
+ORD87	2	warm-and-hot-rebalance	85	46	513	416200
+=== RUN   TestLR87OrdinaryMaintenance/2-remote-stage
+REMOTE143	8	135	3b7cc24ad3bea344c3a3d4a4b6039d6f336356531e477ddfb247ee123773e1bd
+ORD87	2	remote-stage	143	19	423	2000975
+=== RUN   TestLR87OrdinaryMaintenance/4-multisource-repack
+ORD87	4	multisource-repack	30	11	79	48251
+=== RUN   TestLR87OrdinaryMaintenance/4-parallel-repack
+=== RUN   TestLR87OrdinaryMaintenance/4-parallel-repack/compression=off
+=== RUN   TestLR87OrdinaryMaintenance/4-parallel-repack/compression=auto
+ORD87	4	parallel-repack	14256	124	2046	5298898
+=== RUN   TestLR87OrdinaryMaintenance/4-warm-and-hot-rebalance
+ORD87	4	warm-and-hot-rebalance	85	40	507	468945
+=== RUN   TestLR87OrdinaryMaintenance/4-remote-stage
+REMOTE143	8	135	3b7cc24ad3bea344c3a3d4a4b6039d6f336356531e477ddfb247ee123773e1bd
+ORD87	4	remote-stage	143	18	422	1960346
+--- PASS: TestLR87OrdinaryMaintenance (22.33s)
+    --- PASS: TestLR87OrdinaryMaintenance/1-multisource-repack (0.04s)
+    --- PASS: TestLR87OrdinaryMaintenance/1-parallel-repack (4.83s)
+        --- PASS: TestLR87OrdinaryMaintenance/1-parallel-repack/compression=off (0.93s)
+        --- PASS: TestLR87OrdinaryMaintenance/1-parallel-repack/compression=auto (3.89s)
+    --- PASS: TestLR87OrdinaryMaintenance/1-warm-and-hot-rebalance (0.38s)
+    --- PASS: TestLR87OrdinaryMaintenance/1-remote-stage (1.97s)
+    --- PASS: TestLR87OrdinaryMaintenance/2-multisource-repack (0.05s)
+    --- PASS: TestLR87OrdinaryMaintenance/2-parallel-repack (4.86s)
+        --- PASS: TestLR87OrdinaryMaintenance/2-parallel-repack/compression=off (0.98s)
+        --- PASS: TestLR87OrdinaryMaintenance/2-parallel-repack/compression=auto (3.88s)
+    --- PASS: TestLR87OrdinaryMaintenance/2-warm-and-hot-rebalance (0.42s)
+    --- PASS: TestLR87OrdinaryMaintenance/2-remote-stage (2.00s)
+    --- PASS: TestLR87OrdinaryMaintenance/4-multisource-repack (0.05s)
+    --- PASS: TestLR87OrdinaryMaintenance/4-parallel-repack (5.30s)
+        --- PASS: TestLR87OrdinaryMaintenance/4-parallel-repack/compression=off (1.06s)
+        --- PASS: TestLR87OrdinaryMaintenance/4-parallel-repack/compression=auto (4.24s)
+    --- PASS: TestLR87OrdinaryMaintenance/4-warm-and-hot-rebalance (0.47s)
+    --- PASS: TestLR87OrdinaryMaintenance/4-remote-stage (1.96s)
+=== RUN   TestLR87Lifetime
+--- PASS: TestLR87Lifetime (0.00s)
+=== RUN   TestLR87OrdinaryMaintenance
+=== RUN   TestLR87OrdinaryMaintenance/1-multisource-repack
+ORD87	1	multisource-repack	30	11	79	43264
+=== RUN   TestLR87OrdinaryMaintenance/1-parallel-repack
+=== RUN   TestLR87OrdinaryMaintenance/1-parallel-repack/compression=off
+=== RUN   TestLR87OrdinaryMaintenance/1-parallel-repack/compression=auto
+ORD87	1	parallel-repack	14288	109	2031	4550594
+=== RUN   TestLR87OrdinaryMaintenance/1-warm-and-hot-rebalance
+ORD87	1	warm-and-hot-rebalance	85	54	521	467856
+=== RUN   TestLR87OrdinaryMaintenance/1-remote-stage
+REMOTE143	8	135	3b7cc24ad3bea344c3a3d4a4b6039d6f336356531e477ddfb247ee123773e1bd
+ORD87	1	remote-stage	143	17	421	1738760
+=== RUN   TestLR87OrdinaryMaintenance/2-multisource-repack
+ORD87	2	multisource-repack	30	11	79	43149
+=== RUN   TestLR87OrdinaryMaintenance/2-parallel-repack
+=== RUN   TestLR87OrdinaryMaintenance/2-parallel-repack/compression=off
+=== RUN   TestLR87OrdinaryMaintenance/2-parallel-repack/compression=auto
+ORD87	2	parallel-repack	14268	126	2048	4557275
+=== RUN   TestLR87OrdinaryMaintenance/2-warm-and-hot-rebalance
+ORD87	2	warm-and-hot-rebalance	85	46	513	440844
+=== RUN   TestLR87OrdinaryMaintenance/2-remote-stage
+REMOTE143	8	135	3b7cc24ad3bea344c3a3d4a4b6039d6f336356531e477ddfb247ee123773e1bd
+ORD87	2	remote-stage	143	18	422	1773974
+=== RUN   TestLR87OrdinaryMaintenance/4-multisource-repack
+ORD87	4	multisource-repack	30	11	79	55240
+=== RUN   TestLR87OrdinaryMaintenance/4-parallel-repack
+=== RUN   TestLR87OrdinaryMaintenance/4-parallel-repack/compression=off
+=== RUN   TestLR87OrdinaryMaintenance/4-parallel-repack/compression=auto
+ORD87	4	parallel-repack	14268	122	2044	4562898
+=== RUN   TestLR87OrdinaryMaintenance/4-warm-and-hot-rebalance
+ORD87	4	warm-and-hot-rebalance	85	40	507	397952
+=== RUN   TestLR87OrdinaryMaintenance/4-remote-stage
+REMOTE143	8	135	3b7cc24ad3bea344c3a3d4a4b6039d6f336356531e477ddfb247ee123773e1bd
+ORD87	4	remote-stage	143	18	422	1698130
+--- PASS: TestLR87OrdinaryMaintenance (20.34s)
+    --- PASS: TestLR87OrdinaryMaintenance/1-multisource-repack (0.04s)
+    --- PASS: TestLR87OrdinaryMaintenance/1-parallel-repack (4.55s)
+        --- PASS: TestLR87OrdinaryMaintenance/1-parallel-repack/compression=off (1.15s)
+        --- PASS: TestLR87OrdinaryMaintenance/1-parallel-repack/compression=auto (3.40s)
+    --- PASS: TestLR87OrdinaryMaintenance/1-warm-and-hot-rebalance (0.47s)
+    --- PASS: TestLR87OrdinaryMaintenance/1-remote-stage (1.74s)
+    --- PASS: TestLR87OrdinaryMaintenance/2-multisource-repack (0.04s)
+    --- PASS: TestLR87OrdinaryMaintenance/2-parallel-repack (4.56s)
+        --- PASS: TestLR87OrdinaryMaintenance/2-parallel-repack/compression=off (1.11s)
+        --- PASS: TestLR87OrdinaryMaintenance/2-parallel-repack/compression=auto (3.45s)
+    --- PASS: TestLR87OrdinaryMaintenance/2-warm-and-hot-rebalance (0.44s)
+    --- PASS: TestLR87OrdinaryMaintenance/2-remote-stage (1.78s)
+    --- PASS: TestLR87OrdinaryMaintenance/4-multisource-repack (0.06s)
+    --- PASS: TestLR87OrdinaryMaintenance/4-parallel-repack (4.56s)
+        --- PASS: TestLR87OrdinaryMaintenance/4-parallel-repack/compression=off (1.25s)
+        --- PASS: TestLR87OrdinaryMaintenance/4-parallel-repack/compression=auto (3.31s)
+    --- PASS: TestLR87OrdinaryMaintenance/4-warm-and-hot-rebalance (0.40s)
+    --- PASS: TestLR87OrdinaryMaintenance/4-remote-stage (1.70s)
+PASS

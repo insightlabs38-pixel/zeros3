@@ -1,0 +1,118 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -9050,14 +9050,34 @@
+ // once per record. It belongs to one goroutine. The handle is only a way to
+ // read bytes: every record is still checked against its header and digest, and
+ // the cache drops the handle whenever the pack snapshot or the pack changes.
++type lr87Slot struct {
++	pack  int32
++	f     *packFile
++	stamp uint64
++}
++
+ type packHandles struct {
+-	st         *packState
+-	pack       int32
+-	f          *packFile
+-	looseProof []byte
++	lr87Capacity int
++	lr87FIFO     bool
++	lr87Clock    uint64
++	lr87Slots    [4]lr87Slot
++	st           *packState
++	pack         int32
++	f            *packFile
++	looseProof   []byte
+ }
+ 
+ func (h *packHandles) close() {
++	if h != nil && h.lr87Capacity > 1 {
++		for i := range h.lr87Slots {
++			if h.lr87Slots[i].f != nil {
++				h.lr87Slots[i].f.Close()
++				h.lr87Slots[i] = lr87Slot{}
++			}
++		}
++		h.f, h.st = nil, nil
++		return
++	}
+ 	if h != nil && h.f != nil {
+ 		h.f.Close()
+ 		h.f, h.st = nil, nil
+@@ -9065,6 +9085,10 @@
+ }
+ 
+ func (h *packHandles) open(st *packState, pack int32) (*packFile, error) {
++	if h.lr87Capacity > 1 {
++		return h.lr87Open(st, pack)
++	}
++
+ 	if h.f != nil && h.st == st && h.pack == pack {
+ 		return h.f, nil
+ 	}
+@@ -9077,6 +9101,50 @@
+ 	return f, nil
+ }
+ 
++// lr87Open never holds more than capacity, even during a miss. Snapshot
++// transitions and the caller's read-error hook release every cached descriptor.
++func (h *packHandles) lr87Open(st *packState, pack int32) (*packFile, error) {
++	if h.st != st {
++		h.close()
++		h.st = st
++	}
++	h.lr87Clock++
++	n := min(h.lr87Capacity, len(h.lr87Slots))
++	empty, old := -1, 0
++	for i := 0; i < n; i++ {
++		v := &h.lr87Slots[i]
++		if v.f == nil {
++			if empty < 0 {
++				empty = i
++			}
++			continue
++		}
++		if v.pack == pack {
++			if !h.lr87FIFO {
++				v.stamp = h.lr87Clock
++			}
++			h.f, h.pack = v.f, pack
++			return v.f, nil
++		}
++		if v.stamp < h.lr87Slots[old].stamp {
++			old = i
++		}
++	}
++	if empty < 0 {
++		empty = old
++		h.lr87Slots[empty].f.Close()
++		h.lr87Slots[empty] = lr87Slot{}
++	}
++	f, e := openPack(st.packs[pack].path)
++	if e != nil {
++		h.f = nil
++		return nil, e
++	}
++	h.lr87Slots[empty] = lr87Slot{pack, f, h.lr87Clock}
++	h.f, h.pack = f, pack
++	return f, nil
++}
++
+ // readPackedH is readPacked reading through h (nil: open and close per record).
+ func (st *packState) readPackedH(sum [32]byte, loc packLoc, h *packHandles) ([]byte, error) {
+ 	return st.readPackedT(sum, loc, h, nil)
+@@ -42424,7 +42492,14 @@
+ func openPack(path string) (*packFile, error)     { return openPackMode(path, true) }
+ func openPackScan(path string) (*packFile, error) { return openPackMode(path, false) }
+ 
++var tier142Opens atomic.Int64
++var tier142Tracing atomic.Bool
++
+ func openPackMode(path string, cached bool) (*packFile, error) {
++	if tier142Tracing.Load() {
++		tier142Opens.Add(1)
++	}
++
+ 	f, err := os.Open(path)
+ 	if err != nil {
+ 		return nil, err
