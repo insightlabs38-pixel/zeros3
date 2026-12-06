@@ -1,0 +1,11 @@
+=== RUN   TestMA101Spools
+=== RUN   TestMA101Spools/linear
+    spool101_test.go:128: spool	linear	21003	629955	75c16d2d3993535c5555d8353611d02d76373634b3e5de897afa1e45819100bb	[]
+=== RUN   TestMA101Spools/sorted
+    spool101_test.go:128: spool	sorted	21003	629955	01d1c5ad2218bd8901abfed6267e838af37f09f096f85ad7942ff75cd97a86be	[6cd3d024a33bc3e9463d717a416f7c4444556b3563f32f838d34ceb8e0b8d59c ca5d86224aa7873e1c76b0349885016e50dc2d92c6b1556e27d49749ae80cb2e c11b464abde9d9d01c3ae5d016ce9436c46a754bf6296d0afbd014c18f27a4e7 bf33ef47b1fec8072cb25dfeac83ddb60a2776fd2e5f8f0915d1c7875f8f3bbf 0142679541e43b7b84416361d73aea4649860408dff63985be13251f956102e5 010f1cdfe1f5d5394ecc9db6454f928959592f4c8ff3b24daa97cd45868a81ca]
+--- PASS: TestMA101Spools (0.05s)
+    --- PASS: TestMA101Spools/linear (0.02s)
+    --- PASS: TestMA101Spools/sorted (0.04s)
+=== RUN   TestMA101OrdinaryIOAndLimits
+--- PASS: TestMA101OrdinaryIOAndLimits (0.00s)
+PASS

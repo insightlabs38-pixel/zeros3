@@ -1,0 +1,17 @@
+experiment	variant	benchmark	ns/op	bytes/op	allocs/op	processes
+iso-bench	all	BenchmarkMA101Spools/linear/4096	516145.0	132328	44	3
+iso-bench	all	BenchmarkMA101Spools/linear/64	21147.0	132328	44	3
+iso-bench	all	BenchmarkMA101Spools/linear/65536	4673762.0	132328	44	3
+iso-bench	all	BenchmarkMA101Spools/sorted/65536	36718130.0	1492792	349	3
+iso-bench	base	BenchmarkMA101Spools/linear/4096	505171.0	328921	12332	3
+iso-bench	base	BenchmarkMA101Spools/linear/64	24633.0	135384	236	3
+iso-bench	base	BenchmarkMA101Spools/linear/65536	9147613.0	3278046	196652	3
+iso-bench	base	BenchmarkMA101Spools/sorted/65536	46457740.0	7785664	262541	3
+iso-bench	linear	BenchmarkMA101Spools/linear/4096	366693.0	132328	44	3
+iso-bench	linear	BenchmarkMA101Spools/linear/64	22365.0	132328	44	3
+iso-bench	linear	BenchmarkMA101Spools/linear/65536	5269359.0	132329	44	3
+iso-bench	linear	BenchmarkMA101Spools/sorted/65536	46716144.0	5688520	131469	3
+iso-bench	sort	BenchmarkMA101Spools/linear/4096	519175.0	328921	12332	3
+iso-bench	sort	BenchmarkMA101Spools/linear/64	25609.0	135384	236	3
+iso-bench	sort	BenchmarkMA101Spools/linear/65536	8806625.0	3278043	196652	3
+iso-bench	sort	BenchmarkMA101Spools/sorted/65536	40016007.0	3589944	131421	3
