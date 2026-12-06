@@ -1,0 +1,82 @@
+--- zeros3.go
++++ zeros3.go
+@@ -30624,6 +30624,9 @@
+ 	if maxParts <= 0 {
+ 		return listPartsPage{}, nil
+ 	}
++	if len(up.parts) >= 64 {
++		return bitmapPartPage101(up.parts, partNumberMarker, maxParts), nil
++	}
+ 	nums := make([]int, 0, len(up.parts))
+ 	for n := range up.parts {
+ 		if n > partNumberMarker {
+@@ -30647,6 +30650,69 @@
+ 	return page, nil
+ }
+ 
++// A scratch bitmap fits the bounded S3 part-number domain. The map still
++// owns the immutable part records and the store lock still owns the snapshot.
++func bitmapPartPage101(parts map[int]*multipartPart, marker, k int) listPartsPage {
++	var page listPartsPage
++	if marker >= maxPartNumber {
++		page.parts = make([]*multipartPart, 0)
++		return page
++	}
++	last := 0
++	if len(parts) >= 1024 && k <= 48 {
++		lo := max(marker+1, 1)
++		for n := lo; n <= maxPartNumber && n-lo < 128; n++ {
++			if part := parts[n]; part != nil {
++				if len(page.parts) == k {
++					page.truncated = true
++					page.nextPartNumberMarker = last
++					return page
++				}
++				if page.parts == nil {
++					page.parts = make([]*multipartPart, 0, k)
++				}
++				page.parts = append(page.parts, part)
++				last = n
++			}
++			marker = n
++		}
++	}
++	var flags [(maxPartNumber + 64) / 64]uint64
++	count := 0
++	for n := range parts {
++		if n > marker {
++			flags[n>>6] |= uint64(1) << uint(n&63)
++			count++
++		}
++	}
++	room := k - len(page.parts)
++	page.truncated = count > room
++	room = min(room, count)
++	if page.parts == nil {
++		page.parts = make([]*multipartPart, 0, room)
++	}
++	if room > 0 {
++		for i := max(marker+1, 0) >> 6; i < len(flags); i++ {
++			for word := flags[i]; word != 0; word &= word - 1 {
++				n := i*64 + bits.TrailingZeros64(word)
++				page.parts = append(page.parts, parts[n])
++				last = n
++				room--
++				if room == 0 {
++					break
++				}
++			}
++			if room == 0 {
++				break
++			}
++		}
++	}
++	if page.truncated {
++		page.nextPartNumberMarker = last
++	}
++	return page
++}
++
+ // AbortMultipartUpload permanently invalidates uploadID. Its already-
+ // published part chunks are not deleted -- like a deleted object's former
+ // chunks, they simply become ordinary unreferenced, reclaimable CAS

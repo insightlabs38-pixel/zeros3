@@ -1,0 +1,5 @@
+hypothesis	disposition	evidence
+Transient fixed bitmap reduces sort and allocation	preview	384-part head 0.201x; 10000-part head-page 0.142x and 90112 to 8192 B
+128-position dense probe with bitmap fallback	preview	10000-part head16 0.001x; a high clustered head still 0.138x
+Immutable part pointer sort after unlocking	not selected	1.673x for large dense first 1000; high allocation and unstable mixed tails
+Keep a persistent bitmap	not needed yet	No request bitmap storage or upload write overhead in preview

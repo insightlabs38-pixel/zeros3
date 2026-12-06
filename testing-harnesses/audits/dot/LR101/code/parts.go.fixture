@@ -1,0 +1,68 @@
+package main
+
+import (
+ "math/bits"
+ "slices"
+)
+func(s *Store) partsSnapshot101(bucket,key,id string,marker,k int)(listPartsPage,error){
+ s.mu.Lock()
+ up,e:=s.lookupUploadLocked(bucket,key,id)
+ if e!=nil{s.mu.Unlock();return listPartsPage{},e}
+ if k<=0{s.mu.Unlock();return listPartsPage{},nil}
+ out:=make([]*multipartPart,0,len(up.parts))
+ for n,p:=range up.parts{if n>marker{out=append(out,p)}}
+ s.mu.Unlock()
+ slices.SortFunc(out,func(a,b *multipartPart)int{return a.partNumber-b.partNumber})
+ page:=listPartsPage{parts:out,truncated:len(out)>k}
+ if page.truncated{page.parts=out[:k];page.nextPartNumberMarker=out[k-1].partNumber}
+ return page,nil
+}
+func(s *Store) partsBitmap101(bucket,key,id string,marker,k int,probe bool)(listPartsPage,error){
+ s.mu.Lock()
+ defer s.mu.Unlock()
+ up,e:=s.lookupUploadLocked(bucket,key,id)
+ if e!=nil{return listPartsPage{},e}
+ if k<=0{return listPartsPage{},nil}
+ if marker>=maxPartNumber{return listPartsPage{parts:make([]*multipartPart,0)},nil}
+ var page listPartsPage
+ if probe && len(up.parts)>=1024 && k<=48 {
+  high:=maxPartNumber
+  step:=max(marker+1,1)
+  for n:=step;n<=high&&n-step<128;n++ {
+   if v:=up.parts[n];v!=nil{
+    if len(page.parts)==k{
+     page.truncated=true;page.nextPartNumberMarker=page.parts[k-1].partNumber
+     return page,nil
+    }
+    page.parts=append(page.parts,v)
+   }
+   marker=n
+  }
+ }
+ var flags [(maxPartNumber+64)/64]uint64
+ count:=0
+ for n:=range up.parts{
+  if n>marker {
+   flags[n>>6]|=uint64(1)<<uint(n&63)
+   count++
+  }
+ }
+ room:=k-len(page.parts)
+ more:=count>room
+ if room>count{room=count}
+ if len(page.parts)==0{page.parts=make([]*multipartPart,0,room)}
+ if room>0 {
+  for i:=max(marker+1,0)>>6;i<len(flags);i++{
+   for word:=flags[i];word!=0;word&=word-1{
+    n:=i*64+bits.TrailingZeros64(word)
+    page.parts=append(page.parts,up.parts[n])
+    room--
+    if room==0{break}
+   }
+   if room==0{break}
+  }
+ }
+ page.truncated=more
+ if more{page.nextPartNumberMarker=page.parts[len(page.parts)-1].partNumber}
+ return page,nil
+}
