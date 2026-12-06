@@ -1,0 +1,103 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -38829,12 +38829,11 @@
+ 	ready := map[tier]bool{tierHot: true}
+ 	for _, idx := range order {
+ 		p := st.packs[idx]
+-		c, err := s.classifyPack(st, idx, tg, nil)
++		c, action, _, err := s.classifyRebalancePack152(st, idx, tg, nil, rebalanceOptions{Compress: opt.Compress})
+ 		if err != nil {
+ 			pr.Unreadable++ // left in place; verify reports it
+ 			continue
+ 		}
+-		action, _ := s.rebalanceAction(p, c, rebalanceOptions{Compress: opt.Compress})
+ 		switch {
+ 		case action != "compliant" && action != "deferred":
+ 			pr.MisplacedPacks++
+@@ -40408,6 +40407,10 @@
+ 		return false
+ 	}
+ 	defer f.Close()
++	return probePackSample152(f, entries)
++}
++
++func probePackSample152(f io.ReaderAt, entries []packEntry) bool {
+ 	buf := make([]byte, 16<<10)
+ 	n := min(8, len(entries))
+ 	for i := range n {
+@@ -40520,6 +40523,11 @@
+ 	if err != nil || info.id != p.id {
+ 		return packClass{}, fmt.Errorf("pack %s changed or is unreadable (%v)", p.label(), err)
+ 	}
++	return s.classifyPackEntries152(st, idx, tg, loose, entries), nil
++}
++
++func (s *Store) classifyPackEntries152(st *packState, idx int32, tg *tierTargets, loose map[[32]byte]int64, entries []packEntry) packClass {
++	p := st.packs[idx]
+ 	c := packClass{records: len(entries)}
+ 	var locs [4]packLoc
+ 	for _, e := range entries {
+@@ -40559,7 +40567,36 @@
+ 			c.movedLogical += int64(e.logical)
+ 		}
+ 	}
+-	return c, nil
++	return c
++}
++
++// classifyRebalancePack152 shares a single opened, validated pack
++// directory between classification and conditional sampling. No sample
++// escapes this decision; the apply pass independently reclassifies.
++func (s *Store) classifyRebalancePack152(st *packState, idx int32, tg *tierTargets, loose map[[32]byte]int64, opt rebalanceOptions) (packClass, string, tier, error) {
++	p := st.packs[idx]
++	f, err := openPackScan(p.path)
++	var info packInfo
++	var entries []packEntry
++	if err == nil {
++		defer f.Close()
++		info, entries, err = statOpenedPack(p.path, f)
++		if err == nil && filepath.Base(p.path) != info.id+packFileSuffix {
++			err = fmt.Errorf("pack: file name does not match footer id %s", info.id)
++		}
++	}
++	if err != nil || info.id != p.id {
++		return packClass{}, "", 0, fmt.Errorf("pack %s changed or is unreadable (%v)", p.label(), err)
++	}
++	c := s.classifyPackEntries152(st, idx, tg, loose, entries)
++	action, to := c.action()
++	if c.deferred(action, opt.MinMisplacedPercent) {
++		return c, "deferred", to, nil
++	}
++	if action == "move" && to == tierCold && opt.Compress && nativeColdRecords && p.native == 0 && probePackSample152(f, entries) {
++		return c, "recode", to, nil
++	}
++	return c, action, to, nil
+ }
+ 
+ // designated reports whether pack idx holds the first indexed copy of a chunk
+@@ -40700,11 +40737,10 @@
+ 	res.PacksTotal = len(order)
+ 	var steps []RebalanceStep
+ 	for _, idx := range order {
+-		c, err := s.classifyPack(st, idx, tg, loose)
++		c, action, to, err := s.classifyRebalancePack152(st, idx, tg, loose, opt)
+ 		if err != nil {
+ 			return res, fmt.Errorf("tier rebalance: %w", err)
+ 		}
+-		action, to := s.rebalanceAction(st.packs[idx], c, opt)
+ 		if action == "compliant" {
+ 			res.PacksCompliant++
+ 			continue
+@@ -40835,11 +40871,10 @@
+ 		if idx < 0 {
+ 			continue
+ 		}
+-		c, err := s.classifyPack(cur, int32(idx), tg, loose)
++		c, action, to, err := s.classifyRebalancePack152(cur, int32(idx), tg, loose, opt)
+ 		if err != nil {
+ 			return res, fmt.Errorf("tier rebalance: %w", err)
+ 		}
+-		action, to := s.rebalanceAction(cur.packs[idx], c, opt)
+ 		if action == "deferred" {
+ 			continue
+ 		}

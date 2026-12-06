@@ -1,0 +1,63 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -40399,25 +40399,52 @@
+ // sample's byte histogram leaves room to compress (lzrcWorthTrying). Packs of
+ // media, archives or random bytes are moved, not recoded.
+ func packLooksCompressible(p packInfo) bool {
+-	_, entries, err := loadPackFile(p.path)
+-	if err != nil || len(entries) == 0 {
+-		return false
+-	}
+ 	f, err := openPackScan(p.path)
+ 	if err != nil {
+ 		return false
+ 	}
+ 	defer f.Close()
+-	buf := make([]byte, 16<<10)
+-	n := min(8, len(entries))
+-	for i := range n {
+-		e := entries[i*len(entries)/n]
++	// Keep exactly the old ordinal sample, but still validate every
++	// index entry and reject repeated chunk digests before sampling.
++	var entries [8]packEntry
++	var picks [8]uint64
++	var count, at int
++	var seen map[[32]byte]struct{}
++	st, err := f.Stat()
++	if err != nil {
++		return false
++	}
++	sum, err := scanPackLayout(f, st.Size(), nil, func(n uint64) {
++		count = int(min(8, n))
++		seen = make(map[[32]byte]struct{}, n)
++		for i := range count {
++			picks[i] = uint64(i) * n / uint64(count)
++		}
++	}, func(i uint64, e *packEntry) error {
++		if _, dup := seen[e.sha]; dup {
++			return fmt.Errorf("pack: index entry %d repeats chunk %x", i, e.sha)
++		}
++		seen[e.sha] = struct{}{}
++		if at < count && i == picks[at] {
++			entries[at] = *e
++			at++
++		}
++		return nil
++	})
++	if err != nil || count == 0 || filepath.Base(p.path) != hex.EncodeToString(sum[:])+packFileSuffix {
++		return false
++	}
++	var buf []byte
++	for _, e := range entries[:count] {
+ 		if e.codec != packCodecRaw && e.codec != packCodecDeflate && e.codec != packCodecBlocked {
+ 			continue
+ 		}
+ 		if e.codec != packCodecRaw {
+ 			return true // DEFLATE already found redundancy
+ 		}
++		if buf == nil {
++			buf = make([]byte, 16<<10)
++		}
+ 		b := buf[:min(len(buf), int(e.stored))]
+ 		if _, err := f.ReadAt(b, int64(e.off)); err == nil && lzrcWorthTrying(b) {
+ 			return true

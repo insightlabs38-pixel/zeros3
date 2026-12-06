@@ -1,0 +1,21 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -40408,7 +40408,7 @@
+ 		return false
+ 	}
+ 	defer f.Close()
+-	buf := make([]byte, 16<<10)
++	var buf []byte
+ 	n := min(8, len(entries))
+ 	for i := range n {
+ 		e := entries[i*len(entries)/n]
+@@ -40418,6 +40418,9 @@
+ 		if e.codec != packCodecRaw {
+ 			return true // DEFLATE already found redundancy
+ 		}
++		if buf == nil {
++			buf = make([]byte, 16<<10)
++		}
+ 		b := buf[:min(len(buf), int(e.stored))]
+ 		if _, err := f.ReadAt(b, int64(e.off)); err == nil && lzrcWorthTrying(b) {
+ 			return true

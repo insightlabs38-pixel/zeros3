@@ -1,0 +1,22 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -40399,15 +40399,15 @@
+ // sample's byte histogram leaves room to compress (lzrcWorthTrying). Packs of
+ // media, archives or random bytes are moved, not recoded.
+ func packLooksCompressible(p packInfo) bool {
+-	_, entries, err := loadPackFile(p.path)
+-	if err != nil || len(entries) == 0 {
+-		return false
+-	}
+ 	f, err := openPackScan(p.path)
+ 	if err != nil {
+ 		return false
+ 	}
+ 	defer f.Close()
++	info, entries, err := statOpenedPack(p.path, f)
++	if err != nil || len(entries) == 0 || filepath.Base(p.path) != info.id+packFileSuffix {
++		return false
++	}
+ 	buf := make([]byte, 16<<10)
+ 	n := min(8, len(entries))
+ 	for i := range n {
