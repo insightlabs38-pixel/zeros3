@@ -1,0 +1,31 @@
+=== RUN   TestLR110ReleasePricing
+=== RUN   TestLR110ReleasePricing/cmark-tree
+LR110PRICE cmark tree base=123 target=123 novel=37 eligible=37 total=165976 payload=140397 near=64292 sketch=64326 union=64087 chosen=33 trials=76 extra-base-bytes=456153 acquire-ns=7783677 encode-ns=57275090 verify-decode-ns=2243684
+=== RUN   TestLR110ReleasePricing/cmark-tar
+LR110PRICE cmark tar base=11 target=10 novel=10 eligible=10 total=277969 payload=276080 near=79199 sketch=79199 union=79199 chosen=10 trials=31 extra-base-bytes=1250155 acquire-ns=6724748 encode-ns=169486329 verify-decode-ns=3616628
+=== RUN   TestLR110ReleasePricing/cmark-gzip
+LR110PRICE cmark gzip base=7 target=5 novel=5 eligible=5 total=265672 payload=264170 near=261267 sketch=264170 union=261267 chosen=4 trials=14 extra-base-bytes=134523 acquire-ns=1733809 encode-ns=32675840 verify-decode-ns=167292
+=== RUN   TestLR110ReleasePricing/lz4-tree
+LR110PRICE lz4 tree base=180 target=206 novel=120 eligible=118 total=459423 payload=368706 near=119253 sketch=104927 union=104596 chosen=84 trials=211 extra-base-bytes=1198584 acquire-ns=15445680 encode-ns=565137615 verify-decode-ns=18110140
+=== RUN   TestLR110ReleasePricing/lz4-tar
+LR110PRICE lz4 tar base=17 target=14 novel=14 eligible=14 total=414408 payload=412211 near=381058 sketch=168344 union=168344 chosen=14 trials=69 extra-base-bytes=1595590 acquire-ns=10844395 encode-ns=440154703 verify-decode-ns=5624906
+=== RUN   TestLR110ReleasePricing/lz4-gzip
+LR110PRICE lz4 gzip base=5 target=6 novel=6 eligible=6 total=388692 payload=387114 near=387114 sketch=387114 union=387114 chosen=0 trials=14 extra-base-bytes=0 acquire-ns=1636001 encode-ns=55127533 verify-decode-ns=0
+=== RUN   TestLR110ReleasePricing/jq-tree
+LR110PRICE jq tree base=340 target=394 novel=148 eligible=144 total=812215 payload=689021 near=312804 sketch=111945 union=111592 chosen=88 trials=272 extra-base-bytes=2060199 acquire-ns=33091653 encode-ns=244839387 verify-decode-ns=3579723
+=== RUN   TestLR110ReleasePricing/jq-tar
+LR110PRICE jq tar base=57 target=59 novel=37 eligible=37 total=958874 payload=954078 near=736650 sketch=120977 union=120977 chosen=36 trials=168 extra-base-bytes=3160307 acquire-ns=28711376 encode-ns=1083439956 verify-decode-ns=13742989
+=== RUN   TestLR110ReleasePricing/jq-gzip
+LR110PRICE jq gzip base=22 target=22 novel=22 eligible=22 total=1412543 payload=1409730 near=1406675 sketch=1409730 union=1406675 chosen=4 trials=64 extra-base-bytes=281133 acquire-ns=9129750 encode-ns=201128156 verify-decode-ns=454316
+--- PASS: TestLR110ReleasePricing (3.96s)
+    --- PASS: TestLR110ReleasePricing/cmark-tree (0.13s)
+    --- PASS: TestLR110ReleasePricing/cmark-tar (0.24s)
+    --- PASS: TestLR110ReleasePricing/cmark-gzip (0.05s)
+    --- PASS: TestLR110ReleasePricing/lz4-tree (0.76s)
+    --- PASS: TestLR110ReleasePricing/lz4-tar (0.57s)
+    --- PASS: TestLR110ReleasePricing/lz4-gzip (0.07s)
+    --- PASS: TestLR110ReleasePricing/jq-tree (0.52s)
+    --- PASS: TestLR110ReleasePricing/jq-tar (1.36s)
+    --- PASS: TestLR110ReleasePricing/jq-gzip (0.26s)
+PASS
+ok  	zeros3	3.971s

@@ -1,0 +1,11 @@
+lane	native_wire	best_top1_modeled	qualification
+cmark_tree	165976	90110	pinned release
+cmark_tar	277968	81087	pinned release
+lz4_tree	459423	196057	pinned release
+lz4_tar	414408	170541	pinned release
+jq_tree	812203	235127	pinned release
+jq_tar	958874	129798	pinned release
+litestream_tree	12697	2157	held out
+litestream_tar	91925	3108	held out
+passthrough_gzip	four native baselines	0 to 6.1 percent reduction	skip by default; format layer matters
+base_traffic	existing exact base proofs	3.6 to 6.5 times wire savings additional unique logical bytes	locality gate needed

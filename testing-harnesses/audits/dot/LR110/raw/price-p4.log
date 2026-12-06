@@ -1,0 +1,40 @@
+=== RUN   TestLR110ReleasePricing
+=== RUN   TestLR110ReleasePricing/cmark-tree
+LR110PRICE cmark tree base=123 target=123 novel=37 eligible=37 total=165976 payload=140397 near=64292 sketch=64326 union=64087 top1=64531 already-shared=139081 chosen=33 trials=76 top1-trials=32 top1-encode-ns=14683759 extra-base-bytes=456153 acquire-ns=8946327 encode-ns=57120126 verify-decode-ns=1109696
+=== RUN   TestLR110ReleasePricing/cmark-tar
+LR110PRICE cmark tar base=11 target=10 novel=10 eligible=10 total=277968 payload=276080 near=79199 sketch=79199 union=79199 top1=79199 already-shared=276080 chosen=10 trials=31 top1-trials=10 top1-encode-ns=40952838 extra-base-bytes=1250155 acquire-ns=10728823 encode-ns=194290610 verify-decode-ns=3291854
+=== RUN   TestLR110ReleasePricing/cmark-gzip
+LR110PRICE cmark gzip base=7 target=5 novel=5 eligible=5 total=265672 payload=264170 near=261267 sketch=264170 union=261267 top1=264170 already-shared=264170 chosen=4 trials=14 top1-trials=0 top1-encode-ns=0 extra-base-bytes=134523 acquire-ns=1179439 encode-ns=34928936 verify-decode-ns=228335
+=== RUN   TestLR110ReleasePricing/lz4-tree
+LR110PRICE lz4 tree base=180 target=206 novel=120 eligible=118 total=459423 payload=368706 near=119253 sketch=104927 union=104596 top1=105340 already-shared=358543 chosen=84 trials=211 top1-trials=83 top1-encode-ns=49116534 extra-base-bytes=1198584 acquire-ns=11537114 encode-ns=178767100 verify-decode-ns=3743943
+=== RUN   TestLR110ReleasePricing/lz4-tar
+LR110PRICE lz4 tar base=17 target=14 novel=14 eligible=14 total=414408 payload=412211 near=381058 sketch=168344 union=168344 top1=168344 already-shared=412211 chosen=14 trials=69 top1-trials=14 top1-encode-ns=78384060 extra-base-bytes=1595590 acquire-ns=8923421 encode-ns=513319099 verify-decode-ns=6299010
+=== RUN   TestLR110ReleasePricing/lz4-gzip
+LR110PRICE lz4 gzip base=5 target=6 novel=6 eligible=6 total=388693 payload=387114 near=387114 sketch=387114 union=387114 top1=387114 already-shared=387114 chosen=0 trials=14 top1-trials=0 top1-encode-ns=0 extra-base-bytes=0 acquire-ns=2009221 encode-ns=53015166 verify-decode-ns=0
+=== RUN   TestLR110ReleasePricing/jq-tree
+LR110PRICE jq tree base=340 target=394 novel=148 eligible=144 total=812203 payload=689021 near=312804 sketch=111945 union=111592 top1=111945 already-shared=688798 chosen=88 trials=272 top1-trials=111 top1-encode-ns=80837694 extra-base-bytes=2060199 acquire-ns=25990857 encode-ns=324718388 verify-decode-ns=6377530
+=== RUN   TestLR110ReleasePricing/jq-tar
+LR110PRICE jq tar base=57 target=59 novel=37 eligible=37 total=958874 payload=954078 near=736650 sketch=120977 union=120977 top1=125002 already-shared=954078 chosen=36 trials=168 top1-trials=36 top1-encode-ns=82766556 extra-base-bytes=3160307 acquire-ns=22094639 encode-ns=679126471 verify-decode-ns=5223193
+=== RUN   TestLR110ReleasePricing/jq-gzip
+LR110PRICE jq gzip base=22 target=22 novel=22 eligible=22 total=1412543 payload=1409730 near=1406675 sketch=1409730 union=1406675 top1=1409730 already-shared=1409730 chosen=4 trials=64 top1-trials=0 top1-encode-ns=0 extra-base-bytes=281133 acquire-ns=5953861 encode-ns=200193211 verify-decode-ns=642448
+=== RUN   TestLR110ReleasePricing/litestream-tree
+LR110PRICE litestream tree base=46 target=46 novel=2 eligible=2 total=12697 payload=10820 near=280 sketch=280 union=280 top1=280 already-shared=10820 chosen=2 trials=2 top1-trials=2 top1-encode-ns=1657700 extra-base-bytes=40724 acquire-ns=3782796 encode-ns=1657700 verify-decode-ns=97237
+=== RUN   TestLR110ReleasePricing/litestream-tar
+LR110PRICE litestream tar base=4 target=4 novel=4 eligible=4 total=91925 payload=90500 near=1683 sketch=1683 union=1683 top1=1683 already-shared=90500 chosen=4 trials=11 top1-trials=4 top1-encode-ns=15239508 extra-base-bytes=419840 acquire-ns=3015194 encode-ns=71337248 verify-decode-ns=585713
+=== RUN   TestLR110ReleasePricing/litestream-gzip
+LR110PRICE litestream gzip base=2 target=3 novel=3 eligible=3 total=87959 payload=86613 near=81258 sketch=81258 union=81258 top1=81258 already-shared=86613 chosen=2 trials=5 top1-trials=2 top1-encode-ns=5526621 extra-base-bytes=86582 acquire-ns=612434 encode-ns=11002631 verify-decode-ns=91538
+--- PASS: TestLR110ReleasePricing (3.31s)
+    --- PASS: TestLR110ReleasePricing/cmark-tree (0.13s)
+    --- PASS: TestLR110ReleasePricing/cmark-tar (0.27s)
+    --- PASS: TestLR110ReleasePricing/cmark-gzip (0.05s)
+    --- PASS: TestLR110ReleasePricing/lz4-tree (0.30s)
+    --- PASS: TestLR110ReleasePricing/lz4-tar (0.62s)
+    --- PASS: TestLR110ReleasePricing/lz4-gzip (0.07s)
+    --- PASS: TestLR110ReleasePricing/jq-tree (0.57s)
+    --- PASS: TestLR110ReleasePricing/jq-tar (0.90s)
+    --- PASS: TestLR110ReleasePricing/jq-gzip (0.24s)
+    --- PASS: TestLR110ReleasePricing/litestream-tree (0.03s)
+    --- PASS: TestLR110ReleasePricing/litestream-tar (0.10s)
+    --- PASS: TestLR110ReleasePricing/litestream-gzip (0.02s)
+PASS
+ok  	zeros3	3.312s
