@@ -1,0 +1,60 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -140455,10 +140455,8 @@
+ 	if r == 0 {
+ 		return -1, 0, false
+ 	}
+-	for _, x := range repCLSetTables(set) {
+-		if x == t {
+-			return t, r, true
+-		}
++	if repCLTokenTable(set, t) {
++		return t, r, true
+ 	}
+ 	return -1, 0, false
+ }
+@@ -140482,17 +140480,37 @@
+ 		}
+ 		return repCLEncodeCoded(fam, table, row)
+ 	}
+-	for _, x := range repCLSetTables(set) {
+-		if x == table {
+-			if row > 0xffffff {
+-				return 0, false
+-			}
+-			return uint32(table)<<24 | row, true
+-		}
++	if row <= 0xffffff && repCLTokenTable(set, table) {
++		return uint32(table)<<24 | row, true
+ 	}
+ 	return 0, false
+ }
+ 
++// Token reference membership is a fixed set of CLI table identifiers. Keep
++// ordinary, coded, embedded and null rows in their own unchanged branches.
++func repCLTokenTable(set uint8, table int) bool {
++	const types uint64 = 1<<repCLTTypeDef | 1<<repCLTTypeRef | 1<<repCLTTypeSpec
++	const methods uint64 = 1<<repCLTMethodDef | 1<<repCLTMemberRef | 1<<repCLTMethodSpec
++	const fields uint64 = 1<<repCLTField | 1<<repCLTMemberRef
++	const sig uint64 = 1 << repCLTStandAloneSig
++	var mask uint64
++	switch set {
++	case repCLSetTokMethod:
++		mask = methods
++	case repCLSetTokField:
++		mask = fields
++	case repCLSetTokType:
++		mask = types
++	case repCLSetTokSig:
++		mask = sig
++	case repCLSetTokAny:
++		mask = types | methods | fields
++	default:
++		return false
++	}
++	return uint(table) < 64 && mask&(uint64(1)<<uint(table)) != 0
++}
++
+ // Port source: zeros3-z3/clrz3/slots.go
+ func repCLkeyStream(t int) uint8 {
+ 	switch t {

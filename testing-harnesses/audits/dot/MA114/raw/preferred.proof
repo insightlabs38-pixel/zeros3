@@ -1,0 +1,37 @@
+=== RUN   TestMA114CollectAblation
+    integrated114_stages_test.go:60: collector114	288 original/alias/order and budget comparisons
+--- PASS: TestMA114CollectAblation (1.39s)
+=== RUN   TestMA114MarksAblation
+    integrated114_stages_test.go:102: marks114	72 stock/packed/scratch exact comparisons
+--- PASS: TestMA114MarksAblation (0.09s)
+=== RUN   TestMA114Parser
+    parser114_test.go:122: parser114	18 images	342 ordered ordinary reads	684 fault or short-read comparisons
+--- PASS: TestMA114Parser (0.02s)
+=== RUN   TestMA114Bodies
+    parser114_test.go:185: body114	Microsoft.Extensions.DependencyInjection-10.0.3	470	470	0	true
+    parser114_test.go:185: body114	Microsoft.Extensions.DependencyInjection-10.0.4	470	470	0	true
+    parser114_test.go:185: body114	Microsoft.Extensions.DependencyInjection-9.0.4	439	439	0	true
+    parser114_test.go:185: body114	Newtonsoft.Json-13.0.2	4064	4064	0	true
+    parser114_test.go:185: body114	Newtonsoft.Json-13.0.3	4064	4064	0	true
+    parser114_test.go:185: body114	Newtonsoft.Json-13.0.4	4101	4101	0	true
+    parser114_test.go:185: body114	System.Collections.Immutable-10.0.3	2122	2122	0	true
+    parser114_test.go:185: body114	System.Collections.Immutable-10.0.4	2122	2122	0	true
+    parser114_test.go:185: body114	System.Collections.Immutable-9.0.3	2137	2137	0	true
+    parser114_test.go:185: body114	System.Collections.Immutable-9.0.4	2137	2137	0	true
+    parser114_test.go:185: body114	System.Text.Json-10.0.3	4467	4467	0	true
+    parser114_test.go:185: body114	System.Text.Json-10.0.4	4467	4467	0	true
+    parser114_test.go:185: body114	System.Text.Json-9.0.4	4125	4125	0	true
+    parser114_test.go:185: body114	newtonsoft.json-Newtonsoft.Json	4064	4064	0	true
+    parser114_test.go:185: body114	system.collections.immutable-System.Collections.Immutable	2045	2045	0	true
+    parser114_test.go:185: body114	fixture-body	60	60	0	true
+    parser114_test.go:185: body114	fixture-earlytype	63	63	0	true
+    parser114_test.go:185: body114	fixture-r0	60	60	0	true
+    parser114_test.go:191: body114-real-ordered	18
+--- PASS: TestMA114Bodies (0.16s)
+=== RUN   TestMA114BodyGeometry
+    parser114_test.go:220: body114 synthetic order and alias controls: 3600
+--- PASS: TestMA114BodyGeometry (0.40s)
+=== RUN   TestMA114TokenSets
+    tokens114_test.go:29: tokens114	793600 direct/coded/token/null and unsupported membership controls
+--- PASS: TestMA114TokenSets (0.01s)
+PASS
