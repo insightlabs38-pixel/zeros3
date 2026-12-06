@@ -1,0 +1,67 @@
+package main
+
+import (
+	"crypto/sha256"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"runtime"
+	"strconv"
+	"testing"
+	"time"
+)
+
+func TestMA215SignedCursorWork(t *testing.T) {
+	root := os.Getenv("MA215_ROOT")
+	if root == "" {
+		t.Skip("set actual ext4 fixture")
+	}
+	s, e := OpenStoreShared(root)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer s.Close()
+	srv, signer := newTestServerAndSignerFor(t, s)
+	profile := os.Getenv("MA215_PROFILE")
+	n, e := strconv.Atoi(os.Getenv("MA215_SIZE"))
+	if e != nil || n < 1 || n > 1000 {
+		t.Fatal("invalid page size")
+	}
+	q := fmt.Sprintf("/bench?list-type=2&max-keys=%d&prefix=%s%%2F", n, profile)
+	if os.Getenv("MA215_FOLDED") == "1" {
+		q += "&delimiter=%2F"
+	}
+	req, path, raw := mustAuthTestRequest(http.MethodGet, q, nil)
+	signTestRequest(t, req, signer, path, raw, nil, time.Now(), nil)
+	run := func() (int, [32]byte, int) {
+		w := httptest.NewRecorder()
+		srv.ServeHTTP(w, req.Clone(req.Context()))
+		return w.Code, sha256.Sum256(w.Body.Bytes()), w.Body.Len()
+	}
+	base, sha, size := run()
+	if base != http.StatusOK || size < 100 {
+		t.Fatal("signed native request failed", base, size)
+	}
+	modes := []int{0, 1, 2}
+	const runs = 8
+	for rep := range 12 {
+		for j := range len(modes) {
+			m := modes[(j+rep)%len(modes)]
+			ma215Token = m
+			runtime.GC()
+			var a, b runtime.MemStats
+			runtime.ReadMemStats(&a)
+			now := time.Now()
+			for range runs {
+				code, dig, sz := run()
+				if code != base || dig != sha || sz != size {
+					t.Fatal("changed signed response", m, code, sz)
+				}
+			}
+			dt := time.Since(now)
+			runtime.ReadMemStats(&b)
+			fmt.Printf("MA215 profile=%s n=%d folded=%s token=%d rep=%d calls=%d ns=%d heap=%d alloc=%d reply=%d digest=%x\n", profile, n, os.Getenv("MA215_FOLDED"), m, rep, runs, dt.Nanoseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs, size, sha)
+		}
+	}
+}

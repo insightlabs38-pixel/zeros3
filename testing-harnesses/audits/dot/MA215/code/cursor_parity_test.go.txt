@@ -1,0 +1,37 @@
+package main
+
+import (
+	"encoding/base64"
+	"fmt"
+	"strings"
+	"testing"
+)
+
+func TestMA215TokenParity(t *testing.T) {
+	for _, prefix := range []string{"plain/", "日本語/", "a b+%/", "g/😀/", ""} {
+		for n := range 129 {
+			key := prefix + strings.Repeat("x", n*8)
+			want := base64.RawURLEncoding.EncodeToString([]byte(continuationTokenVersion + key))
+			for _, mode := range []int{0, 1, 2} {
+				ma215Token = mode
+				got := encodeContinuationToken(key)
+				back, e := decodeContinuationToken(got)
+				if got != want || e != nil || back != key {
+					t.Fatal(n, mode, got, e)
+				}
+			}
+		}
+	}
+}
+func TestMA215TokenAlloc(t *testing.T) {
+	for _, n := range []int{3, 22, 100, 128, 400, 1024} {
+		key := strings.Repeat("x", n)
+		for _, m := range []int{0, 2} {
+			ma215Token = m
+			a := testing.AllocsPerRun(200, func() { ma215Result = encodeContinuationToken(key) })
+			fmt.Printf("MA215TOKEN n=%d mode=%d allocations=%.2f\n", n, m, a)
+		}
+	}
+}
+
+var ma215Result string
