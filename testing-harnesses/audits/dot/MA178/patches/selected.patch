@@ -1,0 +1,152 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -57654,6 +57654,14 @@
+ // identical -- json.Marshal of a fixed-field-order struct with a
+ // pre-sorted slice is deterministic, no canonicalization pass needed.
+ func encodeSnapshotDescriptor(d snapshotDescriptorV1) ([]byte, error) {
++	payload, err := snapshotPayload178(d)
++	if err != nil {
++		return nil, err
++	}
++	return snapshotFrame178(payload), nil
++}
++
++func snapshotPayload178(d snapshotDescriptorV1) ([]byte, error) {
+ 	payload, err := json.Marshal(d)
+ 	if err != nil {
+ 		return nil, err
+@@ -57661,15 +57669,49 @@
+ 	if len(payload) > maxSnapshotPayload {
+ 		return nil, fmt.Errorf("snapshot descriptor payload of %d bytes exceeds max %d", len(payload), maxSnapshotPayload)
+ 	}
+-	frame := make([]byte, snapshotHeaderSize, snapshotHeaderSize+len(payload)+4)
+-	copy(frame[0:4], snapshotMagic)
+-	binary.BigEndian.PutUint16(frame[4:6], snapshotFormatVersion)
+-	binary.BigEndian.PutUint32(frame[6:10], uint32(len(payload)))
++	return payload, nil
++}
++
++func snapshotHeader178(n int) (h [snapshotHeaderSize]byte) {
++	copy(h[:4], snapshotMagic)
++	binary.BigEndian.PutUint16(h[4:6], snapshotFormatVersion)
++	binary.BigEndian.PutUint32(h[6:10], uint32(n))
++	return
++}
++
++func snapshotFrame178(payload []byte) []byte {
++	h := snapshotHeader178(len(payload))
++	frame := make([]byte, 0, len(h)+len(payload)+4)
++	frame = append(frame, h[:]...)
+ 	frame = append(frame, payload...)
+-	crc := crc32.Checksum(frame, castagnoliTable)
+-	crcBytes := make([]byte, 4)
+-	binary.BigEndian.PutUint32(crcBytes, crc)
+-	return append(frame, crcBytes...), nil
++	return binary.BigEndian.AppendUint32(frame, crc32.Checksum(frame, castagnoliTable))
++}
++
++// Paged snapshots record the SHA of the complete portable envelope, but don't
++// publish it. Form the same digest without copying the JSON into a second slice.
++type snapshotPortable178 struct{ payload, frame []byte }
++
++func (p snapshotPortable178) flat() []byte {
++	if p.frame != nil {
++		return p.frame
++	}
++	return snapshotFrame178(p.payload)
++}
++
++func (p snapshotPortable178) sum() (sum [32]byte) {
++	if p.frame != nil {
++		return sha256.Sum256(p.frame)
++	}
++	h := snapshotHeader178(len(p.payload))
++	crc := crc32.Update(crc32.Checksum(h[:], castagnoliTable), castagnoliTable, p.payload)
++	var tail [4]byte
++	binary.BigEndian.PutUint32(tail[:], crc)
++	hash := sha256.New()
++	hash.Write(h[:])
++	hash.Write(p.payload)
++	hash.Write(tail[:])
++	hash.Sum(sum[:0])
++	return sum
+ }
+ 
+ // decodeSnapshotDescriptor parses and fully structurally validates one
+@@ -57869,6 +57911,11 @@
+ }
+ 
+ func (s *Store) buildSnapshotPages(d snapshotDescriptorV1, legacy []byte) ([]byte, error) {
++	return s.buildSnapshotPages178(d, snapshotPortable178{frame: legacy})
++}
++
++func (s *Store) buildSnapshotPages178(d snapshotDescriptorV1, portable snapshotPortable178) ([]byte, error) {
++
+ 	entries := d.Entries
+ 	if len(entries) != 0 {
+ 		d.Entries = nil
+@@ -57878,13 +57925,13 @@
+ 		return nil, err
+ 	}
+ 	if len(head) > snapshotPagesMaxHead || len(entries) > maxSnapshotEntries {
+-		return legacy, nil
++		return portable.flat(), nil
+ 	}
+ 	for _, entry := range entries {
+ 		if len(entry.Key) > metaPageKeyMax || len(entry.Key)+len(entry.ContentType)+len(entry.ETag)+256 > metaPageLimit ||
+ 			!utf8.ValidString(entry.Key) || !utf8.ValidString(entry.ETag) || !utf8.ValidString(entry.ContentType) ||
+ 			entry.ManifestSHA256 != strings.ToLower(entry.ManifestSHA256) {
+-			return legacy, nil
++			return portable.flat(), nil
+ 		}
+ 	}
+ 	key, err := s.metadataPageKey()
+@@ -57892,9 +57939,11 @@
+ 		return nil, err
+ 	}
+ 	dir := filepath.Join(s.root, snapshotPagesDir)
++	// Existing page bytes are still compared exactly; only scratch is shared.
++	var compare bytes.Buffer
+ 	b := newMetadataTree(key, func(sum [32]byte, body []byte) error {
+ 		path := filepath.Join(dir, hex.EncodeToString(sum[:]))
+-		prior, err := readBoundedFile(path, metaPageLimit)
++		prior, err := readSnapshotOwned113(path, metaPageLimit, &compare)
+ 		if err == nil {
+ 			if !bytes.Equal(prior, body) {
+ 				return fmt.Errorf("%w: existing shared snapshot page differs", errSnapshotCorrupt)
+@@ -57923,7 +57972,7 @@
+ 	if err := syncDir(dir); err != nil {
+ 		return nil, err
+ 	}
+-	return encodeSnapshotPageIndex(snapshotPageIndex{root: root.sum, legacy: sha256.Sum256(legacy), rows: root.rows, head: head}), nil
++	return encodeSnapshotPageIndex(snapshotPageIndex{root: root.sum, legacy: portable.sum(), rows: root.rows, head: head}), nil
+ }
+ 
+ func (s *Store) decodeStoredSnapshot(data []byte, notePage func([32]byte)) (snapshotDescriptorV1, []byte, error) {
+@@ -57968,15 +58017,19 @@
+ }
+ 
+ func (s *Store) publishSnapshot(d snapshotDescriptorV1) error {
+-	data, err := encodeSnapshotDescriptor(d)
+-	if err != nil {
+-		return err
+-	}
++	var data []byte
++	var err error
+ 	if s.writeSnapshotPages {
+-		data, err = s.buildSnapshotPages(d, data)
+-		if err != nil {
+-			return err
++		var payload []byte
++		payload, err = snapshotPayload178(d)
++		if err == nil {
++			data, err = s.buildSnapshotPages178(d, snapshotPortable178{payload: payload})
+ 		}
++	} else {
++		data, err = encodeSnapshotDescriptor(d)
++	}
++	if err != nil {
++		return err
+ 	}
+ 	s.snapshotMu.Lock()
+ 	defer s.snapshotMu.Unlock()

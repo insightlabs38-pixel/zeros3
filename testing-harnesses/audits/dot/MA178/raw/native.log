@@ -1,0 +1,81 @@
+=== RUN   TestMA178PortableGoldenAndFallback
+--- PASS: TestMA178PortableGoldenAndFallback (0.01s)
+=== RUN   TestMA178ConcurrentPublishAndComparisonFailure
+--- PASS: TestMA178ConcurrentPublishAndComparisonFailure (0.03s)
+=== RUN   TestFB11SnapshotPageIndexGolden
+--- PASS: TestFB11SnapshotPageIndexGolden (0.00s)
+=== RUN   TestFB11SnapshotPagesAndPortableCompatibility
+    zeros3_fb11_test.go:181: reused 5 of 7 original pages and preserved exact portable bytes; corrupted page blocked GC
+--- PASS: TestFB11SnapshotPagesAndPortableCompatibility (0.08s)
+=== RUN   TestFB11SnapshotPagesPhysicalScale
+    zeros3_fb11_test.go:186: set ZEROS3_TEST_SNAPSHOT_PAGES_SCALE=1 for generated one-million-entry metadata
+--- SKIP: TestFB11SnapshotPagesPhysicalScale (0.00s)
+=== RUN   TestFB11SnapshotPageSweepRandomized
+    zeros3_fb11_test.go:340: 12 randomized snapshots, 432 mutations, 1135 exact retained roots; swept 13 orphan pages, kept 27
+--- PASS: TestFB11SnapshotPageSweepRandomized (0.11s)
+=== RUN   TestSnapshotFormat_ValidRoundTrip
+--- PASS: TestSnapshotFormat_ValidRoundTrip (0.00s)
+=== RUN   TestSnapshotFormat_DeterministicEncode
+--- PASS: TestSnapshotFormat_DeterministicEncode (0.00s)
+=== RUN   TestSnapshotFormat_BadMagic
+--- PASS: TestSnapshotFormat_BadMagic (0.00s)
+=== RUN   TestSnapshotFormat_UnsupportedVersion
+--- PASS: TestSnapshotFormat_UnsupportedVersion (0.00s)
+=== RUN   TestSnapshotFormat_Truncated
+--- PASS: TestSnapshotFormat_Truncated (0.00s)
+=== RUN   TestSnapshotFormat_BadCRC
+--- PASS: TestSnapshotFormat_BadCRC (0.00s)
+=== RUN   TestSnapshotFormat_MalformedLength
+--- PASS: TestSnapshotFormat_MalformedLength (0.00s)
+=== RUN   TestSnapshotFormat_OversizedDeclaredLength
+--- PASS: TestSnapshotFormat_OversizedDeclaredLength (0.00s)
+=== RUN   TestSnapshotFormat_InvalidSnapshotID
+--- PASS: TestSnapshotFormat_InvalidSnapshotID (0.00s)
+=== RUN   TestSnapshotFormat_DuplicateEntryKey
+--- PASS: TestSnapshotFormat_DuplicateEntryKey (0.00s)
+=== RUN   TestSnapshotFormat_UnsortedEntries
+--- PASS: TestSnapshotFormat_UnsortedEntries (0.00s)
+=== RUN   TestSnapshotFormat_MalformedManifestSHA256
+--- PASS: TestSnapshotFormat_MalformedManifestSHA256 (0.00s)
+=== RUN   TestSnapshotFormat_MalformedManifestUUID
+--- PASS: TestSnapshotFormat_MalformedManifestUUID (0.00s)
+=== RUN   TestSnapshotFormat_EmptyEntriesValid
+--- PASS: TestSnapshotFormat_EmptyEntriesValid (0.00s)
+=== RUN   TestSnapshotCreate_EmptyPrefix_WholeBucket
+--- PASS: TestSnapshotCreate_EmptyPrefix_WholeBucket (0.01s)
+=== RUN   TestSnapshotCreate_OneObject
+--- PASS: TestSnapshotCreate_OneObject (0.01s)
+=== RUN   TestSnapshotCreate_EmptyBucketZeroObjects
+--- PASS: TestSnapshotCreate_EmptyBucketZeroObjects (0.00s)
+=== RUN   TestSnapshotCreate_ManyObjects
+--- PASS: TestSnapshotCreate_ManyObjects (0.01s)
+=== RUN   TestSnapshotCreate_OverOneThousandObjects
+--- PASS: TestSnapshotCreate_OverOneThousandObjects (0.06s)
+=== RUN   TestSnapshotCreate_WeirdKeys
+--- PASS: TestSnapshotCreate_WeirdKeys (0.00s)
+=== RUN   TestSnapshotCreate_PrefixScoping
+--- PASS: TestSnapshotCreate_PrefixScoping (0.01s)
+=== RUN   TestSnapshotCreate_NoSuchBucket
+--- PASS: TestSnapshotCreate_NoSuchBucket (0.00s)
+=== RUN   TestSnapshotCreate_WritesZeroNewCASPayload
+--- PASS: TestSnapshotCreate_WritesZeroNewCASPayload (0.01s)
+=== RUN   TestSnapshotCreate_CapturedRootsMatchLiveManifest
+--- PASS: TestSnapshotCreate_CapturedRootsMatchLiveManifest (0.00s)
+=== RUN   TestSnapshotCreate_MutationAfterCaptureNotReflected
+--- PASS: TestSnapshotCreate_MutationAfterCaptureNotReflected (0.00s)
+=== RUN   TestSnapshotCreate_ObjectAddedAfterCaptureExcluded
+--- PASS: TestSnapshotCreate_ObjectAddedAfterCaptureExcluded (0.00s)
+=== RUN   TestSnapshotCreate_DeletedAfterCaptureStillListedInSnapshot
+--- PASS: TestSnapshotCreate_DeletedAfterCaptureStillListedInSnapshot (0.00s)
+=== RUN   TestSnapshotCreate_ConcurrentPutsDuringCaptureYieldsCoherentSnapshot
+--- PASS: TestSnapshotCreate_ConcurrentPutsDuringCaptureYieldsCoherentSnapshot (0.00s)
+=== RUN   TestSnapshotList_MultipleSnapshotsOrderedByID
+--- PASS: TestSnapshotList_MultipleSnapshotsOrderedByID (0.01s)
+=== RUN   TestSnapshotList_EmptyStore
+--- PASS: TestSnapshotList_EmptyStore (0.00s)
+=== RUN   TestSnapshotCreate_NoStrayTempFilesLeftInSnapshotsDir
+--- PASS: TestSnapshotCreate_NoStrayTempFilesLeftInSnapshotsDir (0.00s)
+=== RUN   TestSnapshotCreate_IncompleteTempFileNeverObservedAsPublished
+--- PASS: TestSnapshotCreate_IncompleteTempFileNeverObservedAsPublished (0.00s)
+PASS
+ok  	zeros3	0.387s

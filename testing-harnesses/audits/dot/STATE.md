@@ -1,2 +1,2 @@
 # Audit checkpoint
-MA178 active: qualify portable proof and writer scratch; parallel cold writes remain an independent experiment.
+MA178 complete: selected exact writer and owned comparison; LR116 studies the cold sync lane separately.

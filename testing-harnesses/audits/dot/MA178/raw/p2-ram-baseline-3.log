@@ -1,0 +1,22 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA178NativePublication
+BenchmarkMA178NativePublication/r64
+    panel_test.go:59: MA178INDEX 64 9245d8abf29ccdf6e0e2e1f8a21cc2de5f0f9b9f3b571562a9bcf3af288fe891
+    panel_test.go:64: MA178PORTABLE 64 ca977b7d2d320afff920b8ddf313563a77e2a9c52204b2c33733549aeaca3197
+BenchmarkMA178NativePublication/r64-2         	    1708	    164960 ns/op	   83360 B/op	     197 allocs/op
+BenchmarkMA178NativePublication/r512
+    panel_test.go:59: MA178INDEX 512 cdc80cfd6dc40688f6e30b56c755f4901f34c51b288fe459adeceeb7b11bbd2c
+    panel_test.go:64: MA178PORTABLE 512 43274b9eac5232844957793d9b31a564263a4daa61f117f3024edd5cafb33fea
+BenchmarkMA178NativePublication/r512-2        	     181	   1377335 ns/op	  787596 B/op	     947 allocs/op
+BenchmarkMA178NativePublication/r4096
+    panel_test.go:59: MA178INDEX 4096 172d85dec37a22c7615baca25a0543359f85cddbba74d13c642128295c09a1d9
+    panel_test.go:64: MA178PORTABLE 4096 dc64f944a72c0f9f1f5a6ef412aca300b989ab0fd67283ed44d8b2c922dc59a6
+BenchmarkMA178NativePublication/r4096-2       	      26	  11784680 ns/op	 6023640 B/op	    6746 allocs/op
+BenchmarkMA178NativePublication/r16384
+    panel_test.go:59: MA178INDEX 16384 c414f56034fa358e5ecf7efde97bf3a75c3bfc6ae033db8db27df44bbc7e184b
+    panel_test.go:64: MA178PORTABLE 16384 1d83795c7b0c64c8545821977fe1e046de11360f723e74bbfb92fedf77a5ab70
+BenchmarkMA178NativePublication/r16384-2      	       8	  36032680 ns/op	22198820 B/op	   26894 allocs/op
+PASS

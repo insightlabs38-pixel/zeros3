@@ -1,0 +1,2 @@
+- LR116: evaluate batches of cold new-page writes with independent warm, tiny-change, localized, dispersed, and fully cold lanes. Compare tmpfs and ext4, and separate test failures from durable index visibility.
+- Keep readback bounds and portable SHA semantics exact; replace format policy only if future evidence significantly changes storage or compatibility economics.

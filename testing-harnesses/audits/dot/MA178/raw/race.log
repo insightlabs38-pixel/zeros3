@@ -1,0 +1,17 @@
+=== RUN   TestMA178PortableGoldenAndFallback
+--- PASS: TestMA178PortableGoldenAndFallback (0.01s)
+=== RUN   TestMA178ConcurrentPublishAndComparisonFailure
+--- PASS: TestMA178ConcurrentPublishAndComparisonFailure (0.84s)
+=== RUN   TestFB11SnapshotPagesAndPortableCompatibility
+    zeros3_fb11_test.go:181: reused 5 of 7 original pages and preserved exact portable bytes; corrupted page blocked GC
+--- PASS: TestFB11SnapshotPagesAndPortableCompatibility (0.42s)
+=== RUN   TestSnapshotCreate_MutationAfterCaptureNotReflected
+--- PASS: TestSnapshotCreate_MutationAfterCaptureNotReflected (0.01s)
+=== RUN   TestSnapshotCreate_ObjectAddedAfterCaptureExcluded
+--- PASS: TestSnapshotCreate_ObjectAddedAfterCaptureExcluded (0.01s)
+=== RUN   TestSnapshotCreate_DeletedAfterCaptureStillListedInSnapshot
+--- PASS: TestSnapshotCreate_DeletedAfterCaptureStillListedInSnapshot (0.01s)
+=== RUN   TestSnapshotCreate_ConcurrentPutsDuringCaptureYieldsCoherentSnapshot
+--- PASS: TestSnapshotCreate_ConcurrentPutsDuringCaptureYieldsCoherentSnapshot (0.03s)
+PASS
+ok  	zeros3	2.373s

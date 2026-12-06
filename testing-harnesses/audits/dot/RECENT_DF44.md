@@ -68,3 +68,5 @@ The audit branch root is historical. Work in a detached checkout of closed DF44 
 - **MA176** guarded verified signed flat snapshot summaries, no paged or maintenance change. Apply MA176/patches/selected.patch after MA172. Cumulative SHA-256: 6ac792a39350ad267c4da4f31698628e816e6fa304cb5b8ed5a138d9e382a192. MA173–MA175 remain independent bundle previews/labs.
 
 - **MA177** request-owned verified page parsing and exact leaf encoding for signed paged snapshot summaries. Apply MA177/patches/selected.patch after MA176. Cumulative SHA-256: b1abc170cc85399d581c1c1fcfc0cf30cdafc334e3437341098ecb355115222d.
+
+- **MA178** exact portable proof without an unused second frame, and owned comparison scratch for paged creation. Apply MA178/patches/selected.patch after MA177. Cumulative SHA-256: dc1f33205c6e06a131db5864e2fcd7146f48178f834c95ae71aa62b27acca06d.
