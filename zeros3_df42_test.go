@@ -209,7 +209,7 @@ func TestDF42Admission(t *testing.T) {
 	}
 	decodes := 0
 	load := func(k xdProgKey, n int) *xdProg {
-		p, err := c.load(k, func() (*xdProg, error) { decodes++; return prog(n), nil })
+		p, err := c.load(k, false, func() (*xdProg, error) { decodes++; return prog(n), nil })
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -261,7 +261,7 @@ func TestDF42Admission(t *testing.T) {
 func TestDF42Flight(t *testing.T) {
 	c := newXDProgCache(1 << 20)
 	k := xdProgKey{prog: [32]byte{42}}
-	c.load(k, nil) // first sighting
+	c.load(k, false, nil) // first sighting
 	var decodes atomic.Int32
 	gate := make(chan struct{})
 	var wg sync.WaitGroup
@@ -271,7 +271,7 @@ func TestDF42Flight(t *testing.T) {
 			if i > 0 {
 				<-gate
 			}
-			p, err := c.load(k, func() (*xdProg, error) {
+			p, err := c.load(k, false, func() (*xdProg, error) {
 				decodes.Add(1)
 				if i == 0 {
 					close(gate)
@@ -298,14 +298,14 @@ func TestDF42Flight(t *testing.T) {
 	}
 	// failure
 	k2 := xdProgKey{prog: [32]byte{43}}
-	c.load(k2, nil)
+	c.load(k2, false, nil)
 	boom := errors.New("leader canceled")
 	gate2, release := make(chan struct{}), make(chan struct{})
 	var werr error
 	var wp *xdProg
 	var wg2 sync.WaitGroup
 	wg2.Go(func() {
-		_, err := c.load(k2, func() (*xdProg, error) { close(gate2); <-release; return nil, boom })
+		_, err := c.load(k2, false, func() (*xdProg, error) { close(gate2); <-release; return nil, boom })
 		if !errors.Is(err, boom) {
 			t.Errorf("leader error %v", err)
 		}
@@ -313,7 +313,7 @@ func TestDF42Flight(t *testing.T) {
 	<-gate2
 	w0 := c.stats().Waits
 	wg2.Go(func() {
-		wp, werr = c.load(k2, func() (*xdProg, error) {
+		wp, werr = c.load(k2, false, func() (*xdProg, error) {
 			return &xdProg{span: 1, rel: []uint32{0}, off: []int64{0}, dat: []uint32{xdNoData}, base: []int8{0}}, nil
 		})
 	})
@@ -433,4 +433,39 @@ func TestDF42PrimedAndResidualFrames(t *testing.T) {
 		df42CompileCheck(t, l, xdModeResid)
 		df42ServedCheck(t, l, []string{"v0", "v1", "v2"})
 	})
+}
+
+// TestDF42ScanAdmission: a request that starts where the previous served range of the same content ended is a
+// sequential scan and admits on first sighting; anything else (another content, a gap, offset 0) is not.
+func TestDF42ScanAdmission(t *testing.T) {
+	c := newXDProgCache(1 << 20)
+	a, b := [32]byte{1}, [32]byte{2}
+	for i, s := range []struct {
+		sha        [32]byte
+		start, end int64
+		want       bool
+	}{{a, 0, 100, false}, {a, 100, 200, true}, {b, 200, 300, false}, {a, 200, 300, true}, {a, 301, 400, false}, {a, 0, 100, false}, {a, 100, 150, true}} {
+		if got := c.continues(s.sha, s.start, s.end); got != s.want {
+			t.Fatalf("step %d: continues = %v", i, got)
+		}
+	}
+	k := xdProgKey{prog: [32]byte{3}}
+	prog := &xdProg{span: 1, rel: []uint32{0}, off: []int64{0}, dat: []uint32{xdNoData}, base: []int8{0}}
+	if p, _ := c.load(k, true, func() (*xdProg, error) { return prog, nil }); p == nil || !c.has(k) {
+		t.Fatal("a scan did not admit on first sighting")
+	}
+	for i := range 3 * xdProgScanKeys {
+		c.continues([32]byte{9, byte(i), byte(i >> 8)}, 0, 1)
+	}
+	if len(c.next) > xdProgScanKeys {
+		t.Fatalf("%d scan positions kept", len(c.next))
+	}
+	c.purge()
+	if len(c.next) != 0 || c.continues(a, 150, 200) {
+		t.Fatal("purge kept scan positions")
+	}
+	var nilc *xdProgCache
+	if nilc.continues(a, 0, 1) {
+		t.Fatal("a disabled cache reported a scan")
+	}
 }

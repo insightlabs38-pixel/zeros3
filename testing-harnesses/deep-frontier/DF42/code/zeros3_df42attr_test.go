@@ -16,9 +16,13 @@ import (
 	"os"
 	"runtime/pprof"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 )
+
+// df42Stats, set by the candidate-only zeros3_df42stats_test.go, reports the program cache's counters.
+var df42Stats func(*Store) any
 
 type df42Obj struct {
 	man   manifestV1
@@ -120,7 +124,7 @@ func TestDF42Attr(t *testing.T) {
 		t.Skip("DF42_STORE unset")
 	}
 	n, _ := strconv.Atoi(os.Getenv("DF42_N"))
-	n = max(n, 50)
+	n = max(n, 10)
 	s, err := OpenStore(dir)
 	if err != nil {
 		t.Fatal(err)
@@ -146,7 +150,14 @@ func TestDF42Attr(t *testing.T) {
 			name string
 			size int64
 			cold bool
-		}{{"r4k-warm", 4096, false}, {"r64k-warm", 64 << 10, false}, {"r1m-warm", 1 << 20, false}, {"whole-warm", 0, false}, {"r4k-cold", 4096, true}} {
+		}{{"r4k-warm", 4096, false}, {"r64k-warm", 64 << 10, false}, {"r1m-warm", 1 << 20, false}, {"whole-warm", 0, false}, {"r4k-cold", 4096, true},
+			{"hot4k", 4096, false}, {"seq64k", 64 << 10, false}} {
+			if c := os.Getenv("DF42_CELLS"); c != "" && !strings.Contains(","+c+",", ","+cell.name+",") {
+				continue
+			}
+			if rt := os.Getenv("DF42_ROUTES"); rt != "" && !strings.Contains(","+rt+",", ","+route+",") {
+				continue
+			}
 			r := rand.New(rand.NewPCG(42, uint64(len(cell.name))))
 			reads := n
 			if cell.size == 0 || cell.size >= 1<<20 {
@@ -155,6 +166,18 @@ func TestDF42Attr(t *testing.T) {
 			if cell.cold {
 				reads = max(20, n/5)
 			}
+			// hot4k: 4 KiB reads inside 8 fixed 256 KiB regions (repeated overlapping ranges); seq64k: one
+			// object read front to back by consecutive 64 KiB requests (a history scan as signed ranges).
+			type region struct {
+				o   df42Obj
+				off int64
+			}
+			var hot []region
+			for range 8 {
+				o := os_[r.IntN(len(os_))]
+				hot = append(hot, region{o, r.Int64N(max(1, o.man.TotalLength-(256<<10)))})
+			}
+			seqObj, seqOff := os_[r.IntN(len(os_))], int64(0)
 			read := func() {
 				o := os_[r.IntN(len(os_))]
 				sz := cell.size
@@ -162,6 +185,20 @@ func TestDF42Attr(t *testing.T) {
 					sz = o.man.TotalLength
 				}
 				off := r.Int64N(o.man.TotalLength - sz + 1)
+				switch cell.name {
+				case "hot4k":
+					h := hot[r.IntN(len(hot))]
+					o = h.o
+					sz = min(sz, o.man.TotalLength)
+					off = min(h.off+r.Int64N(256<<10), o.man.TotalLength-sz)
+				case "seq64k":
+					if seqOff >= seqObj.man.TotalLength {
+						seqObj, seqOff = os_[r.IntN(len(os_))], 0
+					}
+					o, off = seqObj, seqOff
+					sz = min(sz, o.man.TotalLength-off)
+					seqOff += sz
+				}
 				if cell.cold {
 					df36Purge(s)
 				}
@@ -195,6 +232,9 @@ func TestDF42Attr(t *testing.T) {
 			}
 			row := df36Row(st)
 			row["tag"], row["route"], row["cell"], row["objects"], row["route_bytes"] = os.Getenv("DF42_TAG"), route, cell.name, len(os_), bytesTot
+			if df42Stats != nil {
+				row["pc"] = df42Stats(s)
+			}
 			b, _ := json.Marshal(row)
 			t.Logf("%s", b)
 			if w != nil {
