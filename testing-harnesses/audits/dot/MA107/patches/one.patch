@@ -1,0 +1,40 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -134792,7 +134792,24 @@
+ 
+ // Port source: zeros3-z3/dexz3/walk.go
+ // leb reads a ULEB128 of at most 5 bytes; it returns the value and its byte length.
++// This path only inspects the single checked already-resident byte.
++func (c *repDXcur) repDXcachedByte() (byte, bool) {
++	v := c.b
++	p := c.p
++	j := p - v.lo
++	if c.err == nil && v.err == nil && p >= 0 && p < c.end && p < v.size && uint64(j) < uint64(len(v.buf)) {
++		return v.buf[j], true
++	}
++	return 0, false
++}
++
+ func (c *repDXcur) leb() (v uint32, n int) {
++	if c.lim.MaxLEB == 5 {
++		if b, ok := c.repDXcachedByte(); ok && b&0x80 == 0 {
++			c.p++
++			return uint32(b), 1
++		}
++	}
+ 	var sh uint
+ 	for n < c.lim.MaxLEB {
+ 		if !c.need(1) {
+@@ -134817,6 +134834,12 @@
+ 
+ // Port source: zeros3-z3/dexz3/walk.go
+ func (c *repDXcur) sleb() int32 {
++	if c.lim.MaxLEB == 5 {
++		if b, ok := c.repDXcachedByte(); ok && b&0x80 == 0 {
++			c.p++
++			return int32(int8(b<<1)) >> 1
++		}
++	}
+ 	var v uint32
+ 	var sh uint
+ 	for n := 0; n < c.lim.MaxLEB; n++ {

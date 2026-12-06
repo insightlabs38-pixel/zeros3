@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -134206,7 +134206,17 @@
+ }
+ 
+ // Port source: zeros3-z3/dexz3/source.go
++// Keep already-resident source spans independent of cold refill work.
+ func (s *repDXwalkSource) span(off, n int64) []byte {
++	if n > 0 && n <= 2<<20 && off >= 0 && off <= s.size && n <= s.size-off {
++		p := off - s.lo
++		if p >= 0 && p <= int64(len(s.buf))-n {
++			return s.buf[p : p+n]
++		}
++	}
++	return s.repDXslowSpan(off, n)
++}
++func (s *repDXwalkSource) repDXslowSpan(off, n int64) []byte {
+ 	if n < 0 || n > 2<<20 || off < 0 || off > s.size || n > s.size-off {
+ 		if s.err == nil {
+ 			s.err = fmt.Errorf("%w: source span %d+%d", repDXErrLimit, off, n)

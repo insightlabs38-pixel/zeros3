@@ -654,3 +654,5 @@ Native Loop emitted 193,665 offset positions but only 4,762 immediate per-kind r
 - **LR61:** If whole replay repeatedly constructs large same-domain sort tables, build a collision-only prefix structure where the singleton lane can omit full sorting. Isolate rare fallback initialization, exact error order and allocation/RSS rather than assuming PHastR or approximate retrieval applies.
 
 - **MA106:** Revisit a private masked-window lookup cursor only if masked FNV phase timing isolates a physical-read-preserving gain. Separately profile native cut geometry before considering an implicit fixed-width item adapter; custom cutter interfaces need original visible arrays.
+
+- **MA107:** For integer-only fast paths, test admission to the already-owned decode buffer separately, since full encode did not consistently benefit. Keep wider bit extraction and hot-source split out of the cached-string patch.

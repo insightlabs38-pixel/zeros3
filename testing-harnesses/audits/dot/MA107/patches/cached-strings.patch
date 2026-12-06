@@ -1,0 +1,27 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -135068,6 +135068,24 @@
+ 			if c.p-start > int64(k.f.Lim.MaxStrLen) {
+ 				return fmt.Errorf("%w: string length", repDXErrLimit)
+ 			}
++			// Stay inside already resident source bytes and inspect no further
++			// than the original inclusive string-length cap. The slow step
++			// still owns every refill and its original error order.
++			src := c.b
++			at := c.p - src.lo
++			if c.p < src.size && at >= 0 && at < int64(len(src.buf)) {
++				n := min(c.end-c.p, src.size-c.p, int64(len(src.buf))-at)
++				room := int64(k.f.Lim.MaxStrLen) - (c.p - start)
++				if room < n-1 {
++					n = room + 1
++				}
++				if i := bytes.IndexByte(src.buf[at:at+n], 0); i >= 0 {
++					c.p += int64(i) + 1
++					break
++				}
++				c.p += n
++				continue
++			}
+ 			b := c.b.span(c.p, 1)[0]
+ 			c.p++
+ 			if b == 0 {

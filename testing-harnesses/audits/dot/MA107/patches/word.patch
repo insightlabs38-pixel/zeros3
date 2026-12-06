@@ -1,0 +1,69 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -134792,7 +134792,41 @@
+ 
+ // Port source: zeros3-z3/dexz3/walk.go
+ // leb reads a ULEB128 of at most 5 bytes; it returns the value and its byte length.
++// Only borrow bytes already resident in the valid checked source window.
++func (c *repDXcur) repDXcachedLEB() []byte {
++	if c.err != nil || c.b.err != nil {
++		return nil
++	}
++	p := c.p
++	if p < 0 || p < c.b.lo || p >= c.end || p >= c.b.size {
++		return nil
++	}
++	at := p - c.b.lo
++	if at >= int64(len(c.b.buf)) {
++		return nil
++	}
++	n := min(5, c.end-p, c.b.size-p, int64(len(c.b.buf))-at)
++	return c.b.buf[at : at+n : at+n]
++}
++
+ func (c *repDXcur) leb() (v uint32, n int) {
++	if c.lim.MaxLEB == 5 {
++		if b := c.repDXcachedLEB(); len(b) != 0 {
++			if b[0]&0x80 == 0 {
++				c.p++
++				return uint32(b[0]), 1
++			}
++			if len(b) >= 4 {
++				t := binary.LittleEndian.Uint32(b)
++				if m := (^t) & 0x80808080; m != 0 {
++					n := 1 + bits.TrailingZeros32(m)/8
++					x := (t & 0x7f) | ((t >> 1) & 0x3f80) | ((t >> 2) & 0x1fc000) | ((t >> 3) & 0xfe00000)
++					c.p += int64(n)
++					return x & ((uint32(1) << (7 * n)) - 1), n
++				}
++			}
++		}
++	}
+ 	var sh uint
+ 	for n < c.lim.MaxLEB {
+ 		if !c.need(1) {
+@@ -134817,6 +134851,24 @@
+ 
+ // Port source: zeros3-z3/dexz3/walk.go
+ func (c *repDXcur) sleb() int32 {
++	if c.lim.MaxLEB == 5 {
++		if b := c.repDXcachedLEB(); len(b) != 0 {
++			if b[0]&0x80 == 0 {
++				c.p++
++				return int32(int8(b[0]<<1)) >> 1
++			}
++			if len(b) >= 4 {
++				t := binary.LittleEndian.Uint32(b)
++				if m := (^t) & 0x80808080; m != 0 {
++					n := 1 + bits.TrailingZeros32(m)/8
++					x := (t & 0x7f) | ((t >> 1) & 0x3f80) | ((t >> 2) & 0x1fc000) | ((t >> 3) & 0xfe00000)
++					shift := uint(32 - 7*n)
++					c.p += int64(n)
++					return int32(x<<shift) >> shift
++				}
++			}
++		}
++	}
+ 	var v uint32
+ 	var sh uint
+ 	for n := 0; n < c.lim.MaxLEB; n++ {
