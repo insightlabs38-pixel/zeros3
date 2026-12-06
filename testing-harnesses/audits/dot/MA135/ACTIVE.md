@@ -1,0 +1,4 @@
+# MA135 active: exact slot geometry during persistent invalidation
+MA132 preferred SHA-256 8459bc02528baaf685b3d30ad24b2ff6a925c27ad7f03beabe55cfa3cb69dd12, on frozen DF44 f59a37a6a703ecfe893fb522540d822336de658b. MA134's segmented prototype is not composed.
+
+Keep the existing cache-ownership lock order, then compare bounded invalidation using physical object size, clearing the exact trailer for a short final page, and one cache-name lookup per invalidation. Full-size slots retain their original bytes and request/digest policy. Test a routine discard of a known short slot and its legitimate refill, intact neighbors, unchanged file extent, and focused root recovery and race controls. Benchmark local invalidation overhead independently. No real store or security experiment is part of this batch.
