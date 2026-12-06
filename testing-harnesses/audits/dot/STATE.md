@@ -1,2 +1,2 @@
 # Audit checkpoint
-LR115 active: characterize and qualify paged snapshot creation; MA177 complete.
+LR115 complete: exact warm publication and bounded cold-write evidence; next MA178 warm integration.

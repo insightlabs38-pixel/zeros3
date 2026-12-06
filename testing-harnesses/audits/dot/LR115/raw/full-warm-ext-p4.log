@@ -1,0 +1,42 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR115WarmPublication/r512/m0-4         	      72	   2315976 ns/op	  755988 B/op	     933 allocs/op
+BenchmarkLR115WarmPublication/r512/m0-4         	      74	   2349477 ns/op	  836550 B/op	     971 allocs/op
+BenchmarkLR115WarmPublication/r512/m0-4         	      62	   3317787 ns/op	  775839 B/op	     933 allocs/op
+BenchmarkLR115WarmPublication/r512/m1-4         	      28	   6357971 ns/op	  508295 B/op	     952 allocs/op
+BenchmarkLR115WarmPublication/r512/m1-4         	      69	   2234410 ns/op	  544098 B/op	     933 allocs/op
+BenchmarkLR115WarmPublication/r512/m1-4         	      80	   4778883 ns/op	  514292 B/op	     905 allocs/op
+BenchmarkLR115WarmPublication/r512/m2-4         	      25	   7408436 ns/op	  604065 B/op	     863 allocs/op
+BenchmarkLR115WarmPublication/r512/m2-4         	      31	   5239646 ns/op	  787028 B/op	     880 allocs/op
+BenchmarkLR115WarmPublication/r512/m2-4         	      79	   2743274 ns/op	  625405 B/op	     863 allocs/op
+BenchmarkLR115WarmPublication/r512/m3-4         	      72	   2092160 ns/op	  430080 B/op	     860 allocs/op
+BenchmarkLR115WarmPublication/r512/m3-4         	      88	   2078394 ns/op	  365358 B/op	     839 allocs/op
+BenchmarkLR115WarmPublication/r512/m3-4         	      80	   2039052 ns/op	  348403 B/op	     822 allocs/op
+BenchmarkLR115WarmPublication/r4096/m0-4        	      16	  33634493 ns/op	 8542712 B/op	    6699 allocs/op
+BenchmarkLR115WarmPublication/r4096/m0-4        	      13	  12676972 ns/op	 8057516 B/op	    6838 allocs/op
+BenchmarkLR115WarmPublication/r4096/m0-4        	      14	  12731671 ns/op	 8107928 B/op	    6846 allocs/op
+BenchmarkLR115WarmPublication/r4096/m1-4        	      15	  11043013 ns/op	 5357003 B/op	    6732 allocs/op
+BenchmarkLR115WarmPublication/r4096/m1-4        	      15	  11359910 ns/op	 6062590 B/op	    6703 allocs/op
+BenchmarkLR115WarmPublication/r4096/m1-4        	      13	  12797709 ns/op	 5793899 B/op	    6854 allocs/op
+BenchmarkLR115WarmPublication/r4096/m2-4        	      14	  13640441 ns/op	 5789761 B/op	    6109 allocs/op
+BenchmarkLR115WarmPublication/r4096/m2-4        	      14	  13158178 ns/op	 7312895 B/op	    6284 allocs/op
+BenchmarkLR115WarmPublication/r4096/m2-4        	      14	  31628118 ns/op	 5799643 B/op	    6141 allocs/op
+BenchmarkLR115WarmPublication/r4096/m3-4        	      14	  10970935 ns/op	 3229698 B/op	    6128 allocs/op
+BenchmarkLR115WarmPublication/r4096/m3-4        	      20	   9730000 ns/op	 3833488 B/op	    6198 allocs/op
+BenchmarkLR115WarmPublication/r4096/m3-4        	      19	   9081792 ns/op	 2563088 B/op	    6138 allocs/op
+BenchmarkLR115WarmPublication/r16384/m0-4       	       4	  44487482 ns/op	30161132 B/op	   26831 allocs/op
+BenchmarkLR115WarmPublication/r16384/m0-4       	       4	  46326507 ns/op	30148362 B/op	   26847 allocs/op
+BenchmarkLR115WarmPublication/r16384/m0-4       	       3	  59055891 ns/op	21368152 B/op	   26801 allocs/op
+BenchmarkLR115WarmPublication/r16384/m1-4       	       4	  39255821 ns/op	20669162 B/op	   26907 allocs/op
+BenchmarkLR115WarmPublication/r16384/m1-4       	       4	  39542134 ns/op	31193296 B/op	   26852 allocs/op
+BenchmarkLR115WarmPublication/r16384/m1-4       	       5	  33650920 ns/op	14317809 B/op	   26823 allocs/op
+BenchmarkLR115WarmPublication/r16384/m2-4       	       3	  53974977 ns/op	10942341 B/op	   24381 allocs/op
+BenchmarkLR115WarmPublication/r16384/m2-4       	       4	  38691522 ns/op	26748214 B/op	   24311 allocs/op
+BenchmarkLR115WarmPublication/r16384/m2-4       	       4	  42860652 ns/op	21485464 B/op	   24181 allocs/op
+BenchmarkLR115WarmPublication/r16384/m3-4       	       4	  47010189 ns/op	17256284 B/op	   24388 allocs/op
+BenchmarkLR115WarmPublication/r16384/m3-4       	       5	  33158506 ns/op	15157208 B/op	   24492 allocs/op
+BenchmarkLR115WarmPublication/r16384/m3-4       	       3	  50762338 ns/op	20783077 B/op	   24315 allocs/op
+PASS
+ok  	zeros3	12.905s

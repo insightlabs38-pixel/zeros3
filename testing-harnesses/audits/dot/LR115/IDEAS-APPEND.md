@@ -1,0 +1,3 @@
+- Maintain smallest-tree control and test high escapes, flat fallback, same-index cold and hot, and existing/shared-file errors on the real writer.
+- Cold sync overlap needs mixed/shared/new paths and native failure-boundary tests; a page reference cannot be exposed early.
+- If capture cost dominates at 100k+ rows, test compact typed row ownership and hash direct internal bytes once; do not leave a longer namespace pin or drop portable canonical SHA.

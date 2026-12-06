@@ -1,0 +1,5 @@
+# Reproduce LR115
+Use Go 1.27 and the MA177 cumulative source, SHA-256 b1abc170cc85399d581c1c1fcfc0cf30cdafc334e3437341098ecb355115222d. Put code/*.go beside it in a small module and generate `pages_test.go` with `python3 code/gen.py zeros3.go | gofmt > pages_test.go`.
+- `go test -v -run '^TestLR115' -count=2` at P2 and P4, GOGC=73. These include namespace capture from real copies and cold publication from stable distinct-row fixtures. Page keys vary by temp store; paired cases share the same key.
+- Run the durability and fallback tests with `-race`. For ext4, set TMPDIR on the scratch mount and verify with findmnt; don't use default /tmp. The fault control injects errors in the per-page operation and must return no index.
+- `go test -run '^$' -bench '^BenchmarkLR115WarmPublication' -benchtime=130ms -count=3` on tmpfs P2; ext4 P4 used 150ms and 512/4,096/16,384 rows. Modes: native, exact separated digest, scratch only, combined. Benchmarks time actual publication from pre-captured entries; compare complete index bytes at end. Use code/summarize.py on log files.
