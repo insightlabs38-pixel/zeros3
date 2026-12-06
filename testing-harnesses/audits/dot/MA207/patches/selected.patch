@@ -1,0 +1,15 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -17420,7 +17420,11 @@
+ 	}
+ 	var applyErr error
+ 	var group []byte
+-	r := bufio.NewReaderSize(io.NewSectionReader(f, pos.end, end-pos.end), journalReadBuffer)
++	remaining := end - pos.end
++	// Preserve a full header window, but a small log cannot use the
++	// normal read-ahead capacity.
++	buffer := int(min(int64(journalReadBuffer), max(int64(journalGroupBegin), remaining)))
++	r := bufio.NewReaderSize(io.NewSectionReader(f, pos.end, remaining), buffer)
+ 	for pos.end < end {
+ 		h, err := r.Peek(journalGroupBegin)
+ 		if err != nil && err != io.EOF {
