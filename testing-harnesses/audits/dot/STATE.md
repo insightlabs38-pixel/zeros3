@@ -1,2 +1,2 @@
 # Audit checkpoint
-MA205 complete: exact plan-cache identity deduplication and bounded codec reuse selected on the DF45 forward baseline. LR134 examines plan-cache admission and timestamp costs.
+LR134 active: native plan-cache traces, recent full-paper sources and alternative admission fixtures saved. Whole-optimizer/native confirmation is running.

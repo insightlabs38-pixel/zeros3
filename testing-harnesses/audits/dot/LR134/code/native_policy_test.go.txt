@@ -1,0 +1,67 @@
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+func TestLR134ActualPolicy(t *testing.T) {
+	lr134Mode = os.Getenv("LR134_MODE")
+	if lr134Mode == "" {
+		t.Skip("set variant")
+	}
+	l := newAuthLab(t)
+	root := os.Getenv("LR134_GOROOT")
+	if root == "" {
+		t.Fatal("set corpus")
+	}
+	names := []string{"server", "json", "parser"}
+	paths := []string{"net/http/server.go", "encoding/json/decode.go", "go/parser/parser.go"}
+	data := make([][]byte, len(names))
+	for i, f := range paths {
+		v, e := os.ReadFile(filepath.Join(root, "src", f))
+		if e != nil {
+			t.Fatal(e)
+		}
+		data[i] = v
+		l.put(names[i], v)
+	}
+	l.reclaim()
+	for ep := 0; ep < 14; ep++ {
+		if ep%4 == 2 {
+			k := ep / 4 % len(names)
+			data[k] = b5Mutate(data[k], uint64(ep+13600), 3)
+			l.put(names[k], data[k])
+		}
+		p := df24Policy(OptimizePolicy{})
+		p.Apply = false
+		if ep%5 == 1 {
+			p.Prefix = "server"
+		}
+		if ep%5 == 3 {
+			p.Prefix = "json"
+		}
+		if ep%7 == 5 {
+			p.Discovery = "sketch"
+		}
+		before := lr134Times.Load()
+		start := time.Now()
+		out, e := l.s.AuthorityOptimize(context.Background(), p)
+		dt := time.Since(start)
+		if e != nil || out.Reuse == nil {
+			t.Fatal(e)
+		}
+		sig, _ := json.Marshal(struct {
+			State   OptimizeState
+			Changes []OptimizeChange
+		}{out.Planned, out.Changes})
+		s := out.Reuse
+		fmt.Printf("LR134N mode=%s budget=%s epoch=%d wall=%d moves=%d stamp=%d written=%d P=%d/%d D=%d/%d S=%d sig=%x\n", lr134Mode, os.Getenv("LR134_BUDGET"), ep, dt.Nanoseconds(), len(out.Changes), lr134Times.Load()-before, s.WrittenBytes, s.OptionHits, s.OptionMisses, s.ShortlistHits, s.ShortlistMisses, s.SettledHits, sha256.Sum256(sig))
+	}
+}

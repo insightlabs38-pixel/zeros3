@@ -1,0 +1,53 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"slices"
+	"testing"
+)
+
+func TestLR134NativeTrace(t *testing.T) {
+	profile := os.Getenv("LR134_PROFILE")
+	if profile == "" {
+		t.Skip("set trace profile")
+	}
+	l := df24Lab(t)
+	v := b5Text(583, 185<<10)
+	x := b5Text(911, 245<<10)
+	for ep := 0; ep < 18; ep++ {
+		var po OptimizePolicy
+		if profile == "broad" {
+			if ep >= 1 && ep%3 == 0 {
+				v = b5Mutate(v, uint64(ep+9550), 5)
+				l.put("doc-extra", v)
+			}
+			if ep%6 == 4 {
+				x = b5Mutate(x, uint64(ep+8821), 7)
+				l.put("moved-extra", slices.Clone(x))
+			}
+			if ep%4 == 1 {
+				po.Prefix = "doc"
+			}
+		} else if profile == "scoped" {
+			if ep >= 1 && ep%4 == 1 {
+				x = b5Mutate(x, uint64(ep+6177), 3)
+				l.put(fmt.Sprintf("batch-%d", ep/4), x)
+			}
+			if ep%4 == 1 || ep%4 == 2 {
+				po.Prefix = "batch-"
+			}
+			if ep%6 == 2 {
+				po.Prefix = "left"
+			}
+		} else {
+			t.Fatal("unknown trace profile", profile)
+		}
+		if ep%7 == 4 {
+			po.Discovery = "sketch"
+		}
+		fmt.Printf("L134 epoch %d profile=%s prefix=%s discovery=%s\n", ep, profile, po.Prefix, po.Discovery)
+		g := df24Graph(t, l.s, po)
+		fmt.Printf("L134 end %d sig=%x opts=%d/%d\n", ep, df24Sig(g), g.pc.st.OptionHits, g.pc.st.OptionMisses)
+	}
+}
