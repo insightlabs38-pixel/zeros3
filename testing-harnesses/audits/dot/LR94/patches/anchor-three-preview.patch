@@ -1,0 +1,116 @@
+--- zeros3.go
++++ zeros3.go
+@@ -13669,6 +13669,113 @@
+ // its two stored streams, is its net. The best positive net wins; ties keep the
+ // earlier candidate (DF23's, then smaller). The result depends only on batch.
+ func selectNativeDict(batch []compactCandidate, read func([32]byte) ([]byte, error), maxDict int) *packDict {
++	return selectAnchors194(batch, read, maxDict, 3)
++}
++
++func selectAnchors194(batch []compactCandidate, read func([32]byte) ([]byte, error), maxDict, width int) *packDict {
++	bs := int64(1) << nativeBlockLog
++	var total int64
++	for _, c := range batch {
++		total += c.size
++	}
++	if len(batch) == 0 || total < 4<<10 {
++		return nil
++	}
++	// probe: first blocks of records halfway between evenly spread ones
++	budget := min(nativeDictProbeMax, max(nativeDictProbeMin, int(total/8)))
++	nprobe := 0
++	pb := 0
++	k := min(nativeDictProbeRecords, len(batch))
++	for i := range k {
++		data, err := read(batch[(2*i+1)*len(batch)/(2*k)].sum)
++		if err != nil || len(data) == 0 {
++			continue
++		}
++		blk := data[:min(len(data), int(bs), budget-pb)]
++		if len(blk) == 0 {
++			break
++		}
++		if lzrcWorthTrying(blk) {
++			nprobe++
++		}
++		pb += len(blk)
++	}
++	if nprobe == 0 {
++		return nil
++	}
++	var e *lzrcEncoder
++	cands := []*packDict{nil, newNativeDictWith(legacyNativeDict(batch, read), batch, &e)}
++	top := min(maxDict, int(max(packDictMaxBytes, total/16)))
++	sample := 4 << 20
++	if top > packDictMaxBytes {
++		sample = min(32<<20, max(4<<20, 64*top))
++	}
++	full := coverPackDict(nativeDictSample(batch, read, sample), top)
++	last := 0
++	for _, n := range []int{16 << 10, packDictMaxBytes, len(full)} {
++		n = min(n, len(full))
++		if n < 1<<10 || n <= last {
++			continue
++		}
++		last = n
++		if d := newNativeDictWith(full[len(full)-n:], batch, &e); d != nil {
++			cands = append(cands, d)
++		}
++	}
++	if len(cands) == 2 && cands[1] == nil {
++		return nil
++	}
++	indices := make([]int, len(batch))
++	for i := range indices {
++		indices[i] = i
++	}
++	slices.SortStableFunc(indices, func(i, j int) int { return cmp.Compare(batch[i].size, batch[j].size) })
++	n := min(width, len(batch))
++	if n <= 0 {
++		return nil
++	}
++	type sampleRecord struct {
++		body          []byte
++		floor, weight int
++	}
++	r := make([]sampleRecord, 0, n)
++	ind := newPackCompressor()
++	for i := range n {
++		lo, hi := i*len(batch)/n, (i+1)*len(batch)/n
++		src, err := read(batch[indices[(lo+hi-1)/2]].sum)
++		if err != nil || len(src) == 0 {
++			return selectNativeDictPrior194(batch, read, maxDict)
++		}
++		out, _ := ind.encodeIndependent(src)
++		r = append(r, sampleRecord{src, len(out), hi - lo})
++	}
++	var best *packDict
++	var bestn int64
++	for i, d := range cands {
++		if d == nil && i != 0 {
++			continue
++		}
++		pc := newPackCompressor()
++		pc.native, pc.blockLog, pc.blk = true, nativeBlockLog, d
++		var n int64
++		if d != nil {
++			n = int64(2*len(d.stream) + len(nativeDictCopyMagic) + 2*packRecordBytes)
++		}
++		for _, x := range r {
++			l := x.floor
++			if out, ok := pc.encodeNative(x.body); ok {
++				l = min(l, len(out))
++			}
++			n += int64(l) * int64(x.weight)
++		}
++		if i == 0 || n < bestn {
++			best, bestn = d, n
++		}
++	}
++	return best
++}
++
++func selectNativeDictPrior194(batch []compactCandidate, read func([32]byte) ([]byte, error), maxDict int) *packDict {
+ 	bs := int64(1) << nativeBlockLog
+ 	var blocks, total int64
+ 	for _, c := range batch {

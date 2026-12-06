@@ -1,0 +1,11 @@
+=== RUN   TestDF23RebalanceRecodeOffload
+    zeros3_df23_test.go:341: recoded 3 packs, wrote 1495684 bytes for 4608000 misplaced logical; offloaded 1 packs in 1 objects
+--- PASS: TestDF23RebalanceRecodeOffload (2.70s)
+=== RUN   TestDF33SelectNativeDict
+--- PASS: TestDF33SelectNativeDict (2.30s)
+=== RUN   TestDF33ColdDictSmallObjects
+--- PASS: TestDF33ColdDictSmallObjects (0.82s)
+=== RUN   TestDF33BigDictLifecycle
+--- PASS: TestDF33BigDictLifecycle (2.44s)
+PASS
+ok  	zeros3	8.267s
