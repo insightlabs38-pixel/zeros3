@@ -1,0 +1,12 @@
+experiment	variant	benchmark	ns/op	bytes/op	allocs/op	processes
+bench	all	BenchmarkMA104InventoryLookup/1410932B	10519201.0	2548705	185	3
+bench	all	BenchmarkMA104InventoryLookup/14772B	164437.0	144496	186	3
+bench	all	BenchmarkMA104InventoryLookup/289360B	2672651.0	711432	185	3
+bench	all	BenchmarkMA104InventoryLookup/5116432B	33009742.0	7232456	187	3
+bench	all	BenchmarkMA104InventoryLookup/7857284B	69162020.0	16551288	211	3
+bench	base	BenchmarkMA104InventoryLookup/1410932B	12476310.0	3416312	353	3
+bench	base	BenchmarkMA104InventoryLookup/14772B	177440.0	156313	268	3
+bench	base	BenchmarkMA104InventoryLookup/289360B	2452418.0	916154	329	3
+bench	base	BenchmarkMA104InventoryLookup/5116432B	36577246.0	10979168	421	3
+bench	base	BenchmarkMA104InventoryLookup/7857284B	72467228.0	25079408	533	3
+bench	reserve	BenchmarkMA104InventoryLookup/14772B	172372.0	144496	186	1
