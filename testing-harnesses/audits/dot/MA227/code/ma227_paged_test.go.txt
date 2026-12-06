@@ -1,0 +1,130 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"runtime/debug"
+	"strings"
+	"testing"
+	"time"
+)
+
+func ma227Store(t *testing.T) *Store {
+	t.Helper()
+	s := &Store{root: t.TempDir(), writeSnapshotPages: true}
+	s.format.Features = []string{snapshotPagesFeature}
+	for _, sub := range []string{"tmp", "journal", "snapshots", snapshotPagesDir} {
+		if e := os.MkdirAll(filepath.Join(s.root, sub), 0700); e != nil {
+			t.Fatal(e)
+		}
+	}
+	secret := sha256.Sum256([]byte("MA227 fixed page cut key"))
+	if e := os.WriteFile(filepath.Join(s.root, "journal", "metadata-page-key"), secret[:], 0600); e != nil {
+		t.Fatal(e)
+	}
+	return s
+}
+
+func ma227Fixture(n int, shape string) snapshotDescriptorV1 {
+	d := snapshotDescriptorV1{SnapshotID: "00000000-0000-7000-8000-000000000001", SnapshotFormatVersion: snapshotFormatVersion, CreatedAt: time.Date(2026, 12, 6, 0, 31, 0, 123000, time.UTC), SourceBucket: "retain", SourcePrefix: "assets"}
+	for i := range n {
+		h := sha256.Sum256([]byte(fmt.Sprintf("digest/%d", i%88)))
+		d.Entries = append(d.Entries, snapshotEntryV1{
+			Key:            fmt.Sprintf("assets/k%08d/é<&>", i),
+			ManifestUUID:   fmt.Sprintf("00000000-0000-7000-8000-%012d", i+1),
+			ManifestSHA256: hex.EncodeToString(h[:]),
+			ContentType:    "application/octet-stream", Size: 42 + int64(i), ETag: "v0",
+		})
+	}
+	if shape == "head" {
+		d.SourcePrefix = strings.Repeat("a", snapshotPagesMaxHead+128)
+	}
+	if shape == "tail" {
+		d.Entries[n-1].ETag = "byte\xff"
+	}
+	if shape == "time" {
+		d.CreatedAt = time.Date(10000, 1, 1, 0, 0, 0, 0, time.UTC)
+	}
+	return d
+}
+
+func TestMA227PagedPublication(t *testing.T) {
+	old := debug.SetGCPercent(-1)
+	defer debug.SetGCPercent(old)
+	defer func() { ma227Mode = 0 }()
+	cases := []struct {
+		shape string
+		n     int
+		warm  bool
+	}{
+		{"paged", 0, true}, {"paged", 128, false}, {"paged", 8192, false},
+		{"paged", 8192, true}, {"paged", 65536, true}, {"head", 8192, true},
+		{"tail", 8192, true}, {"time", 128, false},
+	}
+	for _, c := range cases {
+		d := ma227Fixture(c.n, c.shape)
+		s := ma227Store(t)
+		ma227Mode = 0
+		expectedErr := s.publishSnapshot(d)
+		var want []byte
+		if expectedErr == nil {
+			want, _ = os.ReadFile(s.snapshotPath(d.SnapshotID))
+			if len(want) == 0 {
+				t.Fatal("no baseline frame")
+			}
+		}
+		var descProof [32]byte
+		if expectedErr == nil {
+			frame, e := encodeSnapshotDescriptor(d)
+			if e != nil {
+				t.Fatal(e)
+			}
+			descProof = sha256.Sum256(frame)
+		}
+		for rep := range 5 {
+			for arm := range 3 {
+				mode := (rep + arm) % 3
+				ma227Mode = mode
+				root := s
+				if !c.warm {
+					root = ma227Store(t)
+				}
+				runtime.GC()
+				runtime.GC()
+				var a, b runtime.MemStats
+				runtime.ReadMemStats(&a)
+				start := time.Now()
+				e := root.publishSnapshot(d)
+				dt := time.Since(start)
+				runtime.ReadMemStats(&b)
+				if fmt.Sprint(e) != fmt.Sprint(expectedErr) {
+					t.Fatalf("error mode=%d: %v vs %v", mode, e, expectedErr)
+				}
+				var read []byte
+				if e == nil {
+					read, e = os.ReadFile(root.snapshotPath(d.SnapshotID))
+					if e != nil || !bytes.Equal(read, want) {
+						t.Fatalf("physical bytes differ n=%d mode=%d shape=%s %v", c.n, mode, c.shape, e)
+					}
+					_, portable, e := root.decodeStoredSnapshot(read, nil)
+					if e != nil || sha256.Sum256(portable) != descProof {
+						t.Fatalf("portable proof differs n=%d mode=%d shape=%s %v", c.n, mode, c.shape, e)
+					}
+				}
+				files, e := os.ReadDir(filepath.Join(root.root, snapshotPagesDir))
+				if e != nil {
+					t.Fatal(e)
+				}
+				if c.shape != "paged" && len(files) != 0 {
+					t.Fatalf("fallback wrote %d page files", len(files))
+				}
+				fmt.Printf("MA227P shape=%s n=%d warm=%t rep=%d mode=%d ns=%d heap=%d alloc=%d frame=%d files=%d proof=%x\n", c.shape, c.n, c.warm, rep, mode, dt.Nanoseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs, len(read), len(files), descProof)
+			}
+		}
+	}
+}

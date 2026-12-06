@@ -1,0 +1,85 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"runtime"
+	"runtime/debug"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func ma227CPUUS(t *testing.T) int64 {
+	t.Helper()
+	var r syscall.Rusage
+	if e := syscall.Getrusage(syscall.RUSAGE_SELF, &r); e != nil {
+		t.Fatal(e)
+	}
+	return r.Utime.Sec*1000000 + r.Utime.Usec + r.Stime.Sec*1000000 + r.Stime.Usec
+}
+
+func TestMA227WarmHoldout(t *testing.T) {
+	prior := debug.SetGCPercent(73)
+	defer debug.SetGCPercent(prior)
+	defer func() { ma227Mode = 0 }()
+	for _, n := range []int{2048, 16384, 49152, 98304} {
+		s := ma227Store(t)
+		d := ma227Fixture(n, "paged")
+		for i := range d.Entries {
+			ent := &d.Entries[i]
+			ent.ContentType = "application/x-retained"
+			ent.ETag = strings.Repeat("é#", 1+i%27)
+			ent.Size = int64(i + i%1024)
+		}
+		ma227Mode = 0
+		if e := s.publishSnapshot(d); e != nil {
+			t.Fatal(e)
+		}
+		want, e := os.ReadFile(s.snapshotPath(d.SnapshotID))
+		if e != nil {
+			t.Fatal(e)
+		}
+		flat, e := encodeSnapshotDescriptor(d)
+		if e != nil {
+			t.Fatal(e)
+		}
+		wantProof := sha256.Sum256(flat)
+		flat = nil
+		for rep := range 9 {
+			for arm := range 3 {
+				mode := (rep + arm) % 3
+				ma227Mode = mode
+				// Reset only once here and prime the production GC/pool with
+				// one unmeasured publication at the current mode.
+				runtime.GC()
+				if e := s.publishSnapshot(d); e != nil {
+					t.Fatal(e)
+				}
+				var a, b runtime.MemStats
+				runtime.ReadMemStats(&a)
+				before := ma227CPUUS(t)
+				start := time.Now()
+				e := s.publishSnapshot(d)
+				elapsed := time.Since(start)
+				cpu := ma227CPUUS(t) - before
+				runtime.ReadMemStats(&b)
+				if e != nil {
+					t.Fatal(e)
+				}
+				file, e := os.ReadFile(s.snapshotPath(d.SnapshotID))
+				if e != nil || !bytes.Equal(file, want) {
+					t.Fatal(n, mode, e)
+				}
+				_, portable, e := s.decodeStoredSnapshot(file, nil)
+				if e != nil || sha256.Sum256(portable) != wantProof {
+					t.Fatal(n, mode, e)
+				}
+				fmt.Printf("MA227H n=%d rep=%d mode=%d ns=%d cpu_us=%d heap=%d alloc=%d gc=%d proof=%x\n", n, rep, mode, elapsed.Nanoseconds(), cpu, b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs, b.NumGC-a.NumGC, wantProof)
+			}
+		}
+	}
+}

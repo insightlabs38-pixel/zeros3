@@ -1,0 +1,150 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -58672,7 +58672,10 @@
+ 
+ // Paged snapshots record the SHA of the complete portable envelope, but don't
+ // publish it. Form the same digest without copying the JSON into a second slice.
+-type snapshotPortable178 struct{ payload, frame []byte }
++type snapshotPortable178 struct {
++	payload, frame []byte
++	pending        bool
++}
+ 
+ func (p snapshotPortable178) flat() []byte {
+ 	if p.frame != nil {
+@@ -58898,23 +58901,43 @@
+ }
+ 
+ func (s *Store) buildSnapshotPages178(d snapshotDescriptorV1, portable snapshotPortable178) ([]byte, error) {
+-
++	original := d
++	flat := func() ([]byte, error) {
++		if portable.pending {
++			return encodeSnapshotDescriptor(original)
++		}
++		return portable.flat(), nil
++	}
+ 	entries := d.Entries
+ 	if len(entries) != 0 {
+ 		d.Entries = nil
+ 	}
+ 	head, err := encodeSnapshotDescriptor(d)
+ 	if err != nil {
++		// Match the old full-payload error (including its exact length)
++		// on an invalid or oversized header before touching page state.
++		if portable.pending {
++			if _, stockErr := snapshotPayload178(original); stockErr != nil {
++				return nil, stockErr
++			}
++		}
+ 		return nil, err
+ 	}
+ 	if len(head) > snapshotPagesMaxHead || len(entries) > maxSnapshotEntries {
+-		return portable.flat(), nil
++		return flat()
+ 	}
+ 	for _, entry := range entries {
+ 		if len(entry.Key) > metaPageKeyMax || len(entry.Key)+len(entry.ContentType)+len(entry.ETag)+256 > metaPageLimit ||
+ 			!utf8.ValidString(entry.Key) || !utf8.ValidString(entry.ETag) || !utf8.ValidString(entry.ContentType) ||
+ 			entry.ManifestSHA256 != strings.ToLower(entry.ManifestSHA256) {
+-			return portable.flat(), nil
++			return flat()
++		}
++	}
++	var proof [32]byte
++	if portable.pending {
++		proof, err = snapshotProof227(original)
++		if err != nil {
++			return nil, err
+ 		}
+ 	}
+ 	key, err := s.metadataPageKey()
+@@ -58955,7 +58978,10 @@
+ 	if err := syncDir(dir); err != nil {
+ 		return nil, err
+ 	}
+-	return encodeSnapshotPageIndex(snapshotPageIndex{root: root.sum, legacy: portable.sum(), rows: root.rows, head: head}), nil
++	if !portable.pending {
++		proof = portable.sum()
++	}
++	return encodeSnapshotPageIndex(snapshotPageIndex{root: root.sum, legacy: proof, rows: root.rows, head: head}), nil
+ }
+ 
+ func (s *Store) decodeStoredSnapshot(data []byte, notePage func([32]byte)) (snapshotDescriptorV1, []byte, error) {
+@@ -59002,7 +59028,9 @@
+ func (s *Store) publishSnapshot(d snapshotDescriptorV1) error {
+ 	var data []byte
+ 	var err error
+-	if s.writeSnapshotPages {
++	if s.writeSnapshotPages && ma227Mode == 1 {
++		data, err = s.buildSnapshotPages178(d, snapshotPortable178{pending: true})
++	} else if s.writeSnapshotPages {
+ 		var payload []byte
+ 		payload, err = snapshotPayload178(d)
+ 		if err == nil {
+@@ -146836,3 +146864,65 @@
+ 	}
+ 	return c.get(id)
+ }
++
++var ma227Mode int
++
++type snapshotProofWriter227 struct {
++	sum    [32]byte
++	writes int
++	ok     bool
++	n      int
++}
++
++// The Go 1.27 encoder writes one complete framed value today. If it
++// ever uses multiple writes, finish deliberately takes the legacy path.
++func (w *snapshotProofWriter227) Write(p []byte) (int, error) {
++	w.writes++
++	if w.writes != 1 || len(p) == 0 || p[len(p)-1] != '\n' {
++		w.ok = false
++		return len(p), nil
++	}
++	w.n = len(p) - 1
++	w.ok = true
++	if w.n > maxSnapshotPayload {
++		return len(p), nil
++	}
++	payload := p[:w.n]
++	h := snapshotHeader178(w.n)
++	crc := crc32.Update(crc32.Checksum(h[:], castagnoliTable), castagnoliTable, payload)
++	var tail [4]byte
++	binary.BigEndian.PutUint32(tail[:], crc)
++	hash := sha256.New()
++	hash.Write(h[:])
++	hash.Write(payload)
++	hash.Write(tail[:])
++	hash.Sum(w.sum[:0])
++	return len(p), nil
++}
++
++func snapshotProofFinish227(d snapshotDescriptorV1, w snapshotProofWriter227, e error) ([32]byte, error) {
++	if e != nil {
++		return [32]byte{}, e
++	}
++	if w.ok && w.writes == 1 {
++		if w.n > maxSnapshotPayload {
++			return [32]byte{}, fmt.Errorf("snapshot descriptor payload of %d bytes exceeds max %d", w.n, maxSnapshotPayload)
++		}
++		return w.sum, nil
++	}
++	return snapshotProofStock227(d)
++}
++
++func snapshotProof227(d snapshotDescriptorV1) ([32]byte, error) {
++	var w snapshotProofWriter227
++	e := json.NewEncoder(&w).Encode(d)
++	return snapshotProofFinish227(d, w, e)
++}
++
++func snapshotProofStock227(d snapshotDescriptorV1) ([32]byte, error) {
++	p, e := snapshotPayload178(d)
++	if e != nil {
++		return [32]byte{}, e
++	}
++	return (snapshotPortable178{payload: p}).sum(), nil
++}
