@@ -1,0 +1,15 @@
+# DF45 forward audit baseline (isolated, not a development merge)
+
+Closed upstream: `04e574d75f2e31a0f1464b2a0b60e07f5e52aa6a`.
+Frozen ancestor: `f59a37a6a703ecfe893fb522540d822336de658b`.
+First restore selected through MA203 as in [RECENT_DF44.md](RECENT_DF44.md).
+Then use [MA204](MA204/REPORT.md) to compose the closed upstream, frozen
+ancestor and selected audit source. Raw SHA-256:
+`9188ee2cf7dd0e21bdfd241368cd8d8a2a3867d09797e8d1ba24100b974282b7`.
+Apply [MA204 table-only patch](MA204/patches/producer-table.patch).
+Repaired combined SHA-256:
+`2c2b04ccdf991cffcb339bec88a7bfa23f63e5f3b72eb8375c5ae932300b1a76`.
+
+The DF44 ledger is deliberately untouched. A later patch starting on
+this combined DF45 source will identify that chain explicitly. Refresh
+and validate the producer guard before testing any later forward merge.

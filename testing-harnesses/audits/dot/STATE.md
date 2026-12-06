@@ -1,2 +1,2 @@
 # Audit checkpoint
-MA204 active: clean DF45 textual merge masks stale plan-cache producer identity. Exact closed pin, failing guard evidence and reproduction checkpoints preserved.
+MA204 complete: DF45 forward audit baseline verified with regenerated C/O/P producer identities; original DF44 ledger unchanged. MA205 investigates plan-cache setup and codec overhead.

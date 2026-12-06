@@ -1,0 +1,42 @@
+package main
+
+import(
+ "fmt"
+ "os"
+ "testing"
+)
+
+func TestMA204CrossBuildCache(t *testing.T){
+ role:=os.Getenv("MA204_ROLE")
+ root:=os.Getenv("MA204_STORE")
+ if role==""||root=="" {t.Skip("set cross-build fixture")}
+ var s *Store
+ var closeOld func()
+ if role=="seed" {
+  l:=df24Lab(t)
+  s=l.s
+  closeOld=func(){l.close();if err:=os.CopyFS(root,os.DirFS(l.dir));err!=nil{t.Fatal(err)}}
+ } else {
+  var err error
+  s,err=OpenStore(root);if err!=nil{t.Fatal(err)}
+  t.Cleanup(func(){s.Close()})
+ }
+ want:=df24Sig(df24Graph(t,s,df24NoCache(OptimizePolicy{})))
+ g:=df24Graph(t,s,OptimizePolicy{})
+ got:=df24Sig(g)
+ if got!=want{t.Fatalf("role %s responds with a different plan than cache off",role)}
+ st:=g.pc.st
+ switch role {
+ case "seed":
+  if st.OptionMisses==0 {t.Fatal("fixture not seeded")}
+ case "carry":
+  if st.OptionHits!=0||st.OptionMisses==0||st.ShortlistHits==0||st.ShortlistMisses!=0{
+   t.Fatalf("unexpected closed-to-carry cache transition: %+v",st)
+  }
+ case "warm":
+  if st.OptionHits==0||st.OptionMisses!=0||st.ShortlistMisses!=0{t.Fatalf("rebuilt cache is not warm: %+v",st)}
+ default:t.Fatal(role)
+ }
+ fmt.Printf("MA204X role=%s graph=%x options_hit=%d options_miss=%d shortlist_hit=%d shortlist_miss=%d estimate_hit=%d estimate_miss=%d\n",role,got,st.OptionHits,st.OptionMisses,st.ShortlistHits,st.ShortlistMisses,st.EstimateHits,st.EstimateMisses)
+ if closeOld!=nil{closeOld()}
+}

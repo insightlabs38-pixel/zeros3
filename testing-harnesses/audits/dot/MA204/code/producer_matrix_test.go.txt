@@ -1,0 +1,63 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+)
+
+func TestMA204ProducerMatrix(t *testing.T) {
+	dir := os.Getenv("MA204_MATRIX")
+	if dir == "" {
+		t.Skip("set matrix sources")
+	}
+	prev := map[byte]string{}
+	prevD := map[byte]*df45Closure{}
+	units := []string{"DF45", "ma194", "ma197", "ma198", "ma199", "ma200", "ma201", "ma202", "ma203"}
+	for _, u := range units {
+		path := filepath.Join(dir, u+".go")
+		if u == "DF45" {
+			path = "zeros3.go"
+		}
+		src, e := os.ReadFile(path)
+		if e != nil {
+			t.Fatal(e)
+		}
+		vals, details, e := df45ProducerSums(src)
+		if e != nil {
+			t.Fatal(e)
+		}
+		for _, k := range []byte("CDEFKLNOPRS") {
+			now := vals[k]
+			if now == prev[k] && u != "DF45" {
+				continue
+			}
+			var changed []string
+			if old := prevD[k]; old != nil {
+				before := map[string]string{}
+				for _, l := range old.Decls {
+					if a, b, ok := strings.Cut(l, " "); ok {
+						before[a] = b
+					}
+				}
+				for _, l := range details[k].Decls {
+					if a, b, ok := strings.Cut(l, " "); ok {
+						if before[a] != b {
+							changed = append(changed, a)
+						}
+						delete(before, a)
+					}
+				}
+				for d := range before {
+					changed = append(changed, "-"+d)
+				}
+				slices.Sort(changed)
+			}
+			fmt.Printf("MA204 unit=%s kind=%c digest=%s changed_count=%d changed=%s\n", u, k, now, len(changed), strings.Join(changed, ","))
+		}
+		prev, prevD = vals, details
+	}
+}
