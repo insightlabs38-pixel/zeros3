@@ -1,0 +1,231 @@
+package main
+
+import (
+	"fmt"
+	"math"
+	"os"
+	"runtime"
+	"strconv"
+	"testing"
+	"time"
+)
+
+func lr130FPR(keys, blocks int) float64 {
+	lambda := float64(keys) / float64(blocks)
+	p := math.Exp(-lambda)
+	var out float64
+	for k := 1; k <= max(160, int(lambda*3)); k++ {
+		p *= lambda / float64(k)
+		one := 1 - math.Pow(31.0/32, float64(k))
+		out += p * math.Pow(one, 8)
+	}
+	return out
+}
+func lr130Optimized(n [3]int, total int, weighted bool) (best [3]int) {
+	cost := math.Inf(1)
+	memo := [3]map[int]float64{}
+	for i := range memo {
+		memo[i] = map[int]float64{}
+	}
+	weight := func(k, c int) float64 {
+		x, ok := memo[k][c]
+		if !ok {
+			x = lr130FPR(n[k], c)
+			memo[k][c] = x
+		}
+		if weighted && k == 2 {
+			return 3 * x
+		}
+		return x
+	}
+	for a := 5; a <= 30; a++ {
+		x := max(1, (a*n[0]+255)/256)
+		for b := 5; b <= 26; b++ {
+			y := max(1, (b*n[1]+255)/256)
+			z := total - x - y
+			if z < max(1, n[2]*5/256) {
+				continue
+			}
+			if c := weight(0, x) + weight(1, y) + weight(2, z); c < cost {
+				cost = c
+				best = [3]int{x, y, z}
+			}
+		}
+	}
+	return best
+}
+
+func lr130Budget(n [3]int, mode string) (cells [3]int) {
+	for k, m := range n {
+		cells[k] = locFilterBlocks(m)
+	}
+	total := cells[0] + cells[1] + cells[2]
+	if mode == "uniform" {
+		return
+	}
+	if mode == "poisson" || mode == "poisson-large" {
+		return lr130Optimized(n, total, mode == "poisson-large")
+	}
+	var b [2]int
+	switch mode {
+	case "front-light":
+		b = [2]int{18, 13}
+	case "front-heavy":
+		b = [2]int{24, 18}
+	case "protect-large":
+		b = [2]int{7, 7}
+	}
+	for j, x := range b {
+		cells[j] = max(1, (x*n[j]+255)/256)
+	}
+	cells[2] = total - cells[0] - cells[1]
+	if cells[2] < 1 {
+		panic("bad budget")
+	}
+	return
+}
+func lr130Filter(rows []locRec, count int) *locFilter {
+	f := &locFilter{blocks: make([][8]uint32, count)}
+	for i := range rows {
+		f.add(&rows[i].sum)
+	}
+	return f
+}
+
+type lr130Mix struct {
+	name    string
+	present int
+	recent  bool
+}
+
+func TestLR130Budget(t *testing.T) {
+	base, _ := strconv.Atoi(os.Getenv("LR130_N"))
+	if base < 1024 {
+		t.Skip("set LR130_N at least 1024")
+	}
+	seed, e := strconv.ParseUint(os.Getenv("LR130_SEED"), 10, 64)
+	if e != nil {
+		t.Fatal(e)
+	}
+	n := [3]int{base / 64, base / 8, base}
+	if os.Getenv("LR130_SHAPE") == "shallow" {
+		n = [3]int{base / 12, base / 3, base}
+	}
+	st := &packState{}
+	for j, num := range n {
+		r := make([]locRec, num)
+		for i := range r {
+			r[i].sum = ma195Hash(i, seed+uint64(j))
+			r[i].lc = 512
+		}
+		st.levels = append(st.levels, buildLocIndexF(r, nil, false))
+	}
+	q := make([][32]byte, 1<<18)
+	target := make([]int, len(q))
+	candidates := []string{"uniform", "front-light", "front-heavy", "protect-large", "poisson", "poisson-large"}
+	plans := map[string][3]int{}
+	for _, mode := range candidates {
+		start := time.Now()
+		b := lr130Budget(n, mode)
+		elapsed := time.Since(start)
+		plans[mode] = b
+		fmt.Printf("LR130MODEL mode=%s n=%d blockA=%d blockB=%d blockC=%d fitns=%d fprA=%.6f fprB=%.6f fprC=%.6f\n",
+			mode, base, b[0], b[1], b[2], elapsed.Nanoseconds(), lr130FPR(n[0], b[0]), lr130FPR(n[1], b[1]), lr130FPR(n[2], b[2]))
+	}
+	for _, m := range []lr130Mix{{"absent", 0, false}, {"ingest", 1, false}, {"recent", 20, true}, {"cold", 20, false}, {"dedup", 80, false}} {
+		want := 0
+		for i := range q {
+			target[i] = -1
+			q[i] = ma195Hash(i, seed+917329)
+			if i*73%100 < m.present {
+				j := 2
+				if m.recent {
+					j = 0
+				}
+				if i%5 == 0 {
+					j = 1
+				}
+				row := &st.levels[j].recs[(i*1393+8021)%len(st.levels[j].recs)]
+				q[i] = row.sum
+				target[i] = j
+				want++
+			}
+		}
+		for rep := 0; rep < 7; rep++ {
+			for j := range candidates {
+				mode := candidates[(j+rep)%len(candidates)]
+				cells := plans[mode]
+				runtime.GC()
+				start := time.Now()
+				for k, ix := range st.levels {
+					ix.filter = lr130Filter(ix.recs, cells[k])
+				}
+				build := time.Since(start)
+				hit := 0
+				start = time.Now()
+				var out [128]*locRec
+				for at := 0; at < len(q); at += len(out) {
+					end := min(at+len(out), len(q))
+					st.bestMany(q[at:end], out[:end-at])
+					for k, r := range out[:end-at] {
+						if r != nil {
+							if r.sum != q[at+k] {
+								t.Fatal("non-exact membership")
+							}
+							hit++
+						}
+					}
+				}
+				dt := time.Since(start)
+				if hit != want {
+					t.Fatalf("%s %s lost key: %d / %d", mode, m.name, hit, want)
+				}
+				var fp, visited [3]int64
+				for k := range q {
+					for l, ix := range st.levels {
+						visited[l]++
+						pass := ix.filter.has(&q[k])
+						if l == target[k] {
+							if !pass {
+								t.Fatal("filter false negative")
+							}
+							break
+						}
+						if pass {
+							fp[l]++
+						}
+					}
+				}
+				fmt.Printf("LR130 mode=%s mix=%s n=%d seed=%d rep=%d q=%d ns=%d buildns=%d bytes=%d blockA=%d blockB=%d blockC=%d fpA=%d fpB=%d fpC=%d visitA=%d visitB=%d visitC=%d exact=%d\n",
+					mode, m.name, base, seed, rep, len(q), dt.Nanoseconds(), build.Nanoseconds(), 32*(cells[0]+cells[1]+cells[2]), cells[0], cells[1], cells[2],
+					fp[0], fp[1], fp[2], visited[0], visited[1], visited[2], hit)
+			}
+		}
+	}
+}
+
+func TestLR130Geometry(t *testing.T) {
+	for _, base := range []int{131072, 1048576} {
+		for _, kind := range []string{"grow-front", "grow-middle", "grow-large"} {
+			for _, mode := range []string{"uniform", "front-light", "front-heavy", "poisson", "poisson-large"} {
+				n := [3]int{base / 64, base / 8, base}
+				prev := lr130Budget(n, mode)
+				var changes [3]int
+				var records int64
+				j := map[string]int{"grow-front": 0, "grow-middle": 1, "grow-large": 2}[kind]
+				for tick := 0; tick < 40; tick++ {
+					n[j] += max(1, n[j]/100)
+					next := lr130Budget(n, mode)
+					for i := range next {
+						if next[i] != prev[i] {
+							changes[i]++
+							records += int64(n[i])
+						}
+					}
+					prev = next
+				}
+				fmt.Printf("LR130GEOM n=%d growth=%s mode=%s changeA=%d changeB=%d changeC=%d records=%d\n", base, kind, mode, changes[0], changes[1], changes[2], records)
+			}
+		}
+	}
+}

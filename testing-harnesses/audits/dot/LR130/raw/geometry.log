@@ -1,0 +1,33 @@
+=== RUN   TestLR130Geometry
+LR130GEOM n=131072 growth=grow-front mode=uniform changeA=5 changeB=0 changeC=0 records=12333
+LR130GEOM n=131072 growth=grow-front mode=front-light changeA=40 changeB=0 changeC=40 records=5343527
+LR130GEOM n=131072 growth=grow-front mode=front-heavy changeA=40 changeB=0 changeC=40 records=5343527
+LR130GEOM n=131072 growth=grow-front mode=poisson changeA=40 changeB=0 changeC=40 records=5343527
+LR130GEOM n=131072 growth=grow-front mode=poisson-large changeA=40 changeB=0 changeC=40 records=5343527
+LR130GEOM n=131072 growth=grow-middle mode=uniform changeA=0 changeB=5 changeC=0 records=98797
+LR130GEOM n=131072 growth=grow-middle mode=front-light changeA=0 changeB=40 changeC=40 records=6051333
+LR130GEOM n=131072 growth=grow-middle mode=front-heavy changeA=0 changeB=40 changeC=40 records=6051333
+LR130GEOM n=131072 growth=grow-middle mode=poisson changeA=3 changeB=40 changeC=40 records=6057477
+LR130GEOM n=131072 growth=grow-middle mode=poisson-large changeA=0 changeB=40 changeC=40 records=6051333
+LR130GEOM n=131072 growth=grow-large mode=uniform changeA=0 changeB=0 changeC=5 records=790771
+LR130GEOM n=131072 growth=grow-large mode=front-light changeA=0 changeB=0 changeC=5 records=790771
+LR130GEOM n=131072 growth=grow-large mode=front-heavy changeA=0 changeB=0 changeC=5 records=790771
+LR130GEOM n=131072 growth=grow-large mode=poisson changeA=11 changeB=7 changeC=13 records=2202001
+LR130GEOM n=131072 growth=grow-large mode=poisson-large changeA=9 changeB=9 changeC=13 records=2246336
+LR130GEOM n=1048576 growth=grow-front mode=uniform changeA=5 changeB=0 changeC=0 records=98797
+LR130GEOM n=1048576 growth=grow-front mode=front-light changeA=40 changeB=0 changeC=40 records=42751493
+LR130GEOM n=1048576 growth=grow-front mode=front-heavy changeA=40 changeB=0 changeC=40 records=42751493
+LR130GEOM n=1048576 growth=grow-front mode=poisson changeA=40 changeB=0 changeC=40 records=42751493
+LR130GEOM n=1048576 growth=grow-front mode=poisson-large changeA=40 changeB=0 changeC=40 records=42751493
+LR130GEOM n=1048576 growth=grow-middle mode=uniform changeA=0 changeB=5 changeC=0 records=790771
+LR130GEOM n=1048576 growth=grow-middle mode=front-light changeA=0 changeB=40 changeC=40 records=48414262
+LR130GEOM n=1048576 growth=grow-middle mode=front-heavy changeA=0 changeB=40 changeC=40 records=48414262
+LR130GEOM n=1048576 growth=grow-middle mode=poisson changeA=3 changeB=40 changeC=40 records=48463414
+LR130GEOM n=1048576 growth=grow-middle mode=poisson-large changeA=0 changeB=40 changeC=40 records=48414262
+LR130GEOM n=1048576 growth=grow-large mode=uniform changeA=0 changeB=0 changeC=5 records=6326553
+LR130GEOM n=1048576 growth=grow-large mode=front-light changeA=0 changeB=0 changeC=5 records=6326553
+LR130GEOM n=1048576 growth=grow-large mode=front-heavy changeA=0 changeB=0 changeC=5 records=6326553
+LR130GEOM n=1048576 growth=grow-large mode=poisson changeA=11 changeB=7 changeC=13 records=17617040
+LR130GEOM n=1048576 growth=grow-large mode=poisson-large changeA=9 changeB=9 changeC=13 records=17959824
+--- PASS: TestLR130Geometry (1.36s)
+PASS

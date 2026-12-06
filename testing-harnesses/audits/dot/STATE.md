@@ -1,2 +1,2 @@
 # Audit checkpoint
-LR130 active: fixed total filter memory, varied per-level allocation and native query mixes. The selected engine remains MA194. MA195 stays preview-only.
+LR130 complete: equal-budget front weighting helps deep resident indexes; naive strict budgeting churns large filter geometry, while a bounded envelope merits future native merge replay. MA196 next evaluates fused table/filter construction at unchanged geometry.
