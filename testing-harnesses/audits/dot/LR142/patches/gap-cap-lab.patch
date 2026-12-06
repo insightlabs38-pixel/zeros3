@@ -1,0 +1,30 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -43513,15 +43513,26 @@
+ // cache without waiting. Ranges closer than remoteGapBytes are merged, so one
+ // GET carries several records; a store-wide budget of half the cache bounds
+ // the bytes prefetched at once, and ranges past it are left to the reader.
++var lr142Policy int
++
+ func (r *remoteStore) prefetch(key string, size int64, ranges [][2]int64) {
+ 	if remoteCacheBytes <= 0 || len(ranges) == 0 {
+ 		return
+ 	}
+ 	slices.SortFunc(ranges, func(a, b [2]int64) int { return cmp.Compare(a[0], b[0]) })
+ 	gap := r.gapBytes()
++	if lr142Policy == 1 {
++		gap = 0 // only overlapping and adjacent ranges
++	}
+ 	merged := ranges[:1]
++	spanCap := int64(0)
++	if lr142Policy == 2 {
++		spanCap = min(r.pieceBytes(), max(remotePageBytes, remoteCacheBytes/8))
++	}
+ 	for _, x := range ranges[1:] {
+-		if m := &merged[len(merged)-1]; x[0] <= m[1]+gap {
++		m := &merged[len(merged)-1]
++		span := max(m[1], x[1]) - m[0]
++		if x[0] <= m[1]+gap && (lr142Policy != 2 || x[0] <= m[1] || span <= spanCap) {
+ 			m[1] = max(m[1], x[1])
+ 		} else {
+ 			merged = append(merged, x)
