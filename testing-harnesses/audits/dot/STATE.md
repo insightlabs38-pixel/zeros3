@@ -1,2 +1,2 @@
 # Audit checkpoint
-LR124 active: quantify adjacent identical chunks after budget negative; MA186 remains selected.
+LR124 complete: adjacent repeat folding justified for native sparse reads; MA187 qualification next.

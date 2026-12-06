@@ -1,0 +1,20 @@
+=== RUN   TestLR124PackedAdjacentRepeats
+=== RUN   TestLR124PackedAdjacentRepeats/zero
+LR124PACK zero false 0 0 128 128 99407754
+LR124PACK zero false 0 1 128 4 22130451
+LR124PACK zero false 0 2 128 5 22733771
+LR124PACK zero true 0 0 128 128 70927331
+LR124PACK zero true 0 1 128 4 25291951
+LR124PACK zero true 0 2 128 5 24397143
+=== RUN   TestLR124PackedAdjacentRepeats/curl-tar
+LR124PACK curl-tar false 0 0 194 27 46240145
+LR124PACK curl-tar false 0 1 194 27 51973869
+LR124PACK curl-tar false 0 2 194 27 58508420
+LR124PACK curl-tar true 0 0 194 27 36381524
+LR124PACK curl-tar true 0 1 194 27 61814182
+LR124PACK curl-tar true 0 2 194 27 45002820
+--- PASS: TestLR124PackedAdjacentRepeats (4.44s)
+    --- PASS: TestLR124PackedAdjacentRepeats/zero (1.03s)
+    --- PASS: TestLR124PackedAdjacentRepeats/curl-tar (3.41s)
+PASS
+ok  	zeros3	5.465s
