@@ -1,0 +1,5 @@
+# Follow-up ideas
+
+1. Explore dictionary sharing only where a dictionary is already an authenticated resident dependency: e.g. immutable remote cache tied to an open object or an established warm pack namespace. Require byte-capped global residency, price the initial fetch, and ensure each successful request validates identity after eviction/reopen. LR70's warmed p95 is a boundary condition, not an overall service improvement.
+2. Use the CLR compiler's existing suffix order to accelerate exact lookup or range-construction if a table already proves it. Do not infer sorted ordering from the CLR metadata identifier or reject arbitrary producer orders. Confirm frequent interior-lookup geometry across intentionally independent emitters, especially Unicode and hand-generated metadata.
+3. Treat exact recurring small-frame cuts as a version-history mechanism, not a per-object codec. The no-dependency native prior-frame experiment here saved too little to choose it; and content-defined anchoring traded away point locality. A planner could price actual historical reuse and p95 independently, rather than imposing one common target frame size.
