@@ -1,0 +1,124 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -41640,9 +41640,10 @@
+ const remoteDiskMagic = "ZRCP"
+ 
+ type remoteDiskCache struct {
+-	dir   string
+-	limit int64
+-	stats *remoteStats
++	regionPages int64 // nonzero only in the segmented-cache lab
++	dir         string
++	limit       int64
++	stats       *remoteStats
+ 
+ 	mu     sync.Mutex
+ 	files  map[string]*remoteDiskFile
+@@ -41798,6 +41799,14 @@
+ 	return f, fh
+ }
+ 
++// region returns a local cache file and slot, not a remote object key.
++func (c *remoteDiskCache) region(name string, idx int64) (string, int64) {
++	if c.regionPages <= 0 || idx < 0 {
++		return name, idx
++	}
++	region, slot := idx/c.regionPages, idx%c.regionPages
++	return strings.TrimSuffix(name, ".rpc") + "-r" + strconv.FormatInt(c.regionPages, 36) + "-" + strconv.FormatInt(region, 36) + ".rpc", slot
++}
+ func (c *remoteDiskCache) slot() int64 { return remotePageBytes + 8 }
+ 
+ func remoteDiskCRC(idx int64, data []byte) uint32 {
+@@ -41808,13 +41817,14 @@
+ 
+ // get returns page idx (n bytes) of the object cached as name, if intact.
+ func (c *remoteDiskCache) get(name string, idx int64, n int) ([]byte, bool) {
+-	f, fh := c.file(name, false)
++	cacheName, slot := c.region(name, idx)
++	f, fh := c.file(cacheName, false)
+ 	if f == nil {
+ 		c.stats.DiskMisses.Add(1)
+ 		return nil, false
+ 	}
+ 	buf := make([]byte, n+8)
+-	if _, err := fh.ReadAt(buf, idx*c.slot()); err != nil {
++	if _, err := fh.ReadAt(buf, slot*c.slot()); err != nil {
+ 		c.stats.DiskMisses.Add(1)
+ 		return nil, false
+ 	}
+@@ -41837,7 +41847,8 @@
+ 
+ // put stores page idx of the object cached as name (best effort).
+ func (c *remoteDiskCache) put(name string, idx int64, data []byte) {
+-	f, fh := c.file(name, true)
++	cacheName, slot := c.region(name, idx)
++	f, fh := c.file(cacheName, true)
+ 	if f == nil {
+ 		return
+ 	}
+@@ -41845,7 +41856,7 @@
+ 	full := c.used+c.slot() > c.limit
+ 	c.mu.Unlock()
+ 	if full {
+-		c.evict(name)
++		c.evict(cacheName)
+ 		c.mu.Lock()
+ 		full = c.used+c.slot() > c.limit
+ 		c.mu.Unlock()
+@@ -41857,7 +41868,7 @@
+ 		// The filesystem is short of space: give back half of the cache and
+ 		// skip the page unless that made room.
+ 		c.mu.Lock()
+-		c.evictTo(name, c.used/2)
++		c.evictTo(cacheName, c.used/2)
+ 		c.mu.Unlock()
+ 		if !cacheSpare(c.dir, c.slot()) {
+ 			c.stats.DiskSkips.Add(1)
+@@ -41879,7 +41890,7 @@
+ 	copy(buf, data)
+ 	copy(buf[len(data):], remoteDiskMagic)
+ 	binary.LittleEndian.PutUint32(buf[len(data)+4:], remoteDiskCRC(idx, data))
+-	if _, err := fh.WriteAt(buf, idx*c.slot()); err != nil {
++	if _, err := fh.WriteAt(buf, slot*c.slot()); err != nil {
+ 		return
+ 	}
+ 	c.stats.DiskWrites.Add(1)
+@@ -41889,13 +41900,14 @@
+ 		c.used += c.slot()
+ 	}
+ 	c.mu.Unlock()
+-	c.evict(name)
++	c.evict(cacheName)
+ }
+ 
+ // drop clears page idx of name so it reads as a miss.
+ func (c *remoteDiskCache) drop(name string, idx int64) {
+-	if f, fh := c.file(name, false); f != nil {
+-		fh.WriteAt(make([]byte, 8), idx*c.slot()+remotePageBytes)
++	cacheName, slot := c.region(name, idx)
++	if f, fh := c.file(cacheName, false); f != nil {
++		fh.WriteAt(make([]byte, 8), slot*c.slot()+remotePageBytes)
+ 		c.mu.Lock()
+ 		if f.slots[idx] {
+ 			delete(f.slots, idx)
+@@ -41959,6 +41971,20 @@
+ 	}
+ 	c.mu.Lock()
+ 	defer c.mu.Unlock()
++	c.forgetOne(name)
++	if c.regionPages <= 0 {
++		return
++	}
++	prefix := strings.TrimSuffix(name, ".rpc") + "-r"
++	entries, _ := os.ReadDir(c.dir)
++	for _, e := range entries {
++		k := e.Name()
++		if strings.HasPrefix(k, prefix) && strings.HasSuffix(k, ".rpc") {
++			c.forgetOne(k)
++		}
++	}
++}
++func (c *remoteDiskCache) forgetOne(name string) {
+ 	path := filepath.Join(c.dir, name)
+ 	if f := c.files[name]; f != nil {
+ 		c.closeHandle(f)

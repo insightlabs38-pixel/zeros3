@@ -52,4 +52,12 @@ func(c *remoteDiskCache) forgetOne(name string){
 }
 
 '''+s[b:]
+if len(sys.argv)>3 and sys.argv[3]=="append":
+ old='return strings.TrimSuffix(name,".rpc")+"-r"+strconv.FormatInt(c.regionPages,36)+"-"+strconv.FormatInt(region,36)+".rpc",slot'
+ assert s.count(old)==1
+ s=s.replace(old,'''var tmp [72]byte
+   b:=append(tmp[:0],strings.TrimSuffix(name,".rpc")...)
+   b=strconv.AppendInt(append(b,"-r"...),c.regionPages,36)
+   b=strconv.AppendInt(append(b,'-'),region,36)
+   return string(append(b,".rpc"...)),slot''')
 Path(sys.argv[2]).write_text(s)

@@ -1,0 +1,7 @@
+lane	fixture	n	median_ns	B/op	allocs/op	paired_time_ratio
+append	0	6	2.764	0.0	0.0	0.9896
+append	256	6	46.6	48.0	1.0	0.4773
+append	64	6	47.52	48.0	1.0	0.5591
+first	0	6	3.081	0.0	0.0	1.0
+first	256	6	95.61	51.0	2.0	1.0
+first	64	6	97.13	53.0	2.0	1.0
