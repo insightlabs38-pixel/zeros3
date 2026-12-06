@@ -1,0 +1,76 @@
+package main
+
+import (
+	"encoding/hex"
+	"fmt"
+	"os"
+	"runtime"
+	"slices"
+	"strconv"
+	"testing"
+	"time"
+)
+
+func ma192Fixture(t *testing.T, n int) (string, []packEntry, [32]byte) {
+	t.Helper()
+	s, seg := ma191Stage(t, n)
+	if e := s.segs.seal(seg); e != nil {
+		t.Fatal(e)
+	}
+	files, e := listPackInventory(s.root, 1)
+	if e != nil || len(files) != 1 {
+		t.Fatal("pack expected", len(files), e)
+	}
+	path := files[0].path
+	info, _, e := verifyPackFile(path)
+	if e != nil {
+		t.Fatal(e)
+	}
+	var h [32]byte
+	if m, e := hex.Decode(h[:], []byte(info.id)); e != nil || m != len(h) {
+		t.Fatal("body digest", m, e)
+	}
+	return path, seg.entries, h
+}
+func TestMA192RegeneratedProof(t *testing.T) {
+	for _, n := range []int{1, 630, 631, 2048} {
+		path, r, h := ma192Fixture(t, n)
+		if _, e := verifyPackExact(path, r, h); e != nil {
+			t.Fatal(e)
+		}
+		other := slices.Clone(r)
+		other[len(other)-1].logical++
+		if _, e := verifyPackExact(path, other, h); e == nil {
+			t.Fatal("accepted different expected row")
+		}
+		different := h
+		different[0] ^= 1
+		if _, e := verifyPackExact(path, r, different); e == nil {
+			t.Fatal("accepted different expected digest")
+		}
+	}
+}
+func TestMA192RawProofPanel(t *testing.T) {
+	x := os.Getenv("MA192_N")
+	if x == "" {
+		t.Skip("set MA192_N")
+	}
+	n, e := strconv.Atoi(x)
+	if e != nil {
+		t.Fatal(e)
+	}
+	path, r, h := ma192Fixture(t, n)
+	for j := 0; j < 9; j++ {
+		runtime.GC()
+		var a, b runtime.MemStats
+		runtime.ReadMemStats(&a)
+		start := time.Now()
+		proof, e := verifyPackExact(path, r, h)
+		elapsed := time.Since(start)
+		runtime.ReadMemStats(&b)
+		if e != nil || proof.records != len(r) {
+			t.Fatalf("proof err %v records %d", e, proof.records)
+		}
+		fmt.Printf("MA192 variant=%s n=%d p=%d rep=%d ns=%d alloc=%d digest=%x\n", os.Getenv("MA192_VARIANT"), n, runtime.GOMAXPROCS(0), j, elapsed.Nanoseconds(), b.TotalAlloc-a.TotalAlloc, h)
+	}
+}
