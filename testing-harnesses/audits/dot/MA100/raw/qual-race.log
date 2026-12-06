@@ -1,0 +1,72 @@
+=== RUN   TestRepZ4ManagedLabWireFidelity
+=== RUN   TestRepZ4ManagedLabWireFidelity/fixture-api24.dex
+=== RUN   TestRepZ4ManagedLabWireFidelity/fixture-api28.dex
+=== RUN   TestRepZ4ManagedLabWireFidelity/fixture-r0.dll
+=== RUN   TestRepZ4ManagedLabWireFidelity/fixture-earlytype.dll
+=== RUN   TestRepZ4ManagedLabWireFidelity/fixture-body.dll
+--- PASS: TestRepZ4ManagedLabWireFidelity (0.05s)
+    --- PASS: TestRepZ4ManagedLabWireFidelity/fixture-api24.dex (0.01s)
+    --- PASS: TestRepZ4ManagedLabWireFidelity/fixture-api28.dex (0.01s)
+    --- PASS: TestRepZ4ManagedLabWireFidelity/fixture-r0.dll (0.00s)
+    --- PASS: TestRepZ4ManagedLabWireFidelity/fixture-earlytype.dll (0.00s)
+    --- PASS: TestRepZ4ManagedLabWireFidelity/fixture-body.dll (0.00s)
+=== RUN   TestRepZ4ManagedEncoderFidelity
+=== RUN   TestRepZ4ManagedEncoderFidelity/fixture-api24.dex
+=== RUN   TestRepZ4ManagedEncoderFidelity/fixture-api28.dex
+=== RUN   TestRepZ4ManagedEncoderFidelity/fixture-r0.dll
+=== RUN   TestRepZ4ManagedEncoderFidelity/fixture-earlytype.dll
+=== RUN   TestRepZ4ManagedEncoderFidelity/fixture-body.dll
+--- PASS: TestRepZ4ManagedEncoderFidelity (0.15s)
+    --- PASS: TestRepZ4ManagedEncoderFidelity/fixture-api24.dex (0.02s)
+    --- PASS: TestRepZ4ManagedEncoderFidelity/fixture-api28.dex (0.04s)
+    --- PASS: TestRepZ4ManagedEncoderFidelity/fixture-r0.dll (0.02s)
+    --- PASS: TestRepZ4ManagedEncoderFidelity/fixture-earlytype.dll (0.02s)
+    --- PASS: TestRepZ4ManagedEncoderFidelity/fixture-body.dll (0.02s)
+=== RUN   TestRepStructuredLabWireFidelity
+=== RUN   TestRepStructuredLabWireFidelity/rocksdb-zstd.sst
+=== RUN   TestRepStructuredLabWireFidelity/pebble-zstd.sst
+=== RUN   TestRepStructuredLabWireFidelity/dd_none.parquet
+=== RUN   TestRepStructuredLabWireFidelity/dd_snappy.parquet
+=== RUN   TestRepStructuredLabWireFidelity/dd_zstd.parquet
+=== RUN   TestRepStructuredLabWireFidelity/pa_delta.parquet
+=== RUN   TestRepStructuredLabWireFidelity/pa_snappy_v1.parquet
+=== RUN   TestRepStructuredLabWireFidelity/pa_snappy_v2.parquet
+=== RUN   TestRepStructuredLabWireFidelity/pa_zstd_v1.parquet
+--- PASS: TestRepStructuredLabWireFidelity (1.09s)
+    --- PASS: TestRepStructuredLabWireFidelity/rocksdb-zstd.sst (0.02s)
+    --- PASS: TestRepStructuredLabWireFidelity/pebble-zstd.sst (0.13s)
+    --- PASS: TestRepStructuredLabWireFidelity/dd_none.parquet (0.04s)
+    --- PASS: TestRepStructuredLabWireFidelity/dd_snappy.parquet (0.25s)
+    --- PASS: TestRepStructuredLabWireFidelity/dd_zstd.parquet (0.16s)
+    --- PASS: TestRepStructuredLabWireFidelity/pa_delta.parquet (0.00s)
+    --- PASS: TestRepStructuredLabWireFidelity/pa_snappy_v1.parquet (0.04s)
+    --- PASS: TestRepStructuredLabWireFidelity/pa_snappy_v2.parquet (0.03s)
+    --- PASS: TestRepStructuredLabWireFidelity/pa_zstd_v1.parquet (0.07s)
+=== RUN   TestRepStructuredEncoderLabIdentity
+=== RUN   TestRepStructuredEncoderLabIdentity/rocksdb-zstd.sst
+=== RUN   TestRepStructuredEncoderLabIdentity/pebble-zstd.sst
+=== RUN   TestRepStructuredEncoderLabIdentity/dd_none.parquet
+=== RUN   TestRepStructuredEncoderLabIdentity/dd_snappy.parquet
+=== RUN   TestRepStructuredEncoderLabIdentity/dd_zstd.parquet
+=== RUN   TestRepStructuredEncoderLabIdentity/pa_delta.parquet
+=== RUN   TestRepStructuredEncoderLabIdentity/pa_snappy_v1.parquet
+=== RUN   TestRepStructuredEncoderLabIdentity/pa_snappy_v2.parquet
+=== RUN   TestRepStructuredEncoderLabIdentity/pa_zstd_v1.parquet
+--- PASS: TestRepStructuredEncoderLabIdentity (1.61s)
+    --- PASS: TestRepStructuredEncoderLabIdentity/rocksdb-zstd.sst (0.05s)
+    --- PASS: TestRepStructuredEncoderLabIdentity/pebble-zstd.sst (0.18s)
+    --- PASS: TestRepStructuredEncoderLabIdentity/dd_none.parquet (0.04s)
+    --- PASS: TestRepStructuredEncoderLabIdentity/dd_snappy.parquet (0.14s)
+    --- PASS: TestRepStructuredEncoderLabIdentity/dd_zstd.parquet (0.40s)
+    --- PASS: TestRepStructuredEncoderLabIdentity/pa_delta.parquet (0.02s)
+    --- PASS: TestRepStructuredEncoderLabIdentity/pa_snappy_v1.parquet (0.10s)
+    --- PASS: TestRepStructuredEncoderLabIdentity/pa_snappy_v2.parquet (0.09s)
+    --- PASS: TestRepStructuredEncoderLabIdentity/pa_zstd_v1.parquet (0.39s)
+=== RUN   TestRepStructuredZstdAdmissionBounds
+--- PASS: TestRepStructuredZstdAdmissionBounds (0.00s)
+=== RUN   TestRepStructuredRetainedMetadataBudget
+--- PASS: TestRepStructuredRetainedMetadataBudget (1.43s)
+=== RUN   TestRepStructuredLayoutDetachesPageBacking
+--- PASS: TestRepStructuredLayoutDetachesPageBacking (0.00s)
+PASS
+ok  	zeros3	5.370s

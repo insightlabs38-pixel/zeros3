@@ -1,0 +1,37 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -131777,6 +131777,34 @@
+ // Port source: zeros3-z3/idxref/idxref.go
+ // Get narrows a sorted interval without allocating or scanning a collision class.
+ func (p *repIXPrefixIndex) Get(b []byte) (uint32, []byte, error) {
++	// A valid unique encoded prefix can only match the full-key lower bound
++	// or its immediate predecessor. The original narrowing path still reports
++	// the exact distinction between unknown, ambiguous and truncated inputs.
++	if p.k0 > 0 && len(b) >= p.k0 {
++		lo, hi := 0, len(p.order)
++
++		k := b[:min(len(b), 32)]
++		l, h := lo, hi
++		for l < h {
++			m := int(uint(l+h) >> 1)
++			if bytes.Compare(p.ids[p.order[m]][:], k) < 0 {
++				l = m + 1
++			} else {
++				h = m
++			}
++		}
++		for j := max(lo, l-1); j <= l && j < hi; j++ {
++			i := p.order[j]
++			n := int(p.widths[i])
++			if n <= 32 && n <= len(b) && bytes.Equal(p.ids[i][:n], b[:n]) {
++				return i, b[n:], nil
++			}
++		}
++	}
++	return p.getNarrow(b)
++}
++
++func (p *repIXPrefixIndex) getNarrow(b []byte) (uint32, []byte, error) {
+ 	if len(b) < p.k0 {
+ 		return 0, nil, repIXbad("reference stream truncated")
+ 	}

@@ -1,0 +1,24 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -131733,16 +131733,14 @@
+ 		}
+ 		return n
+ 	}
++	prev := 0
+ 	for pos, i := range p.order {
+-		n := 0
+-		if pos > 0 {
+-			n = common(i, p.order[pos-1]) + 1
+-		}
++		next := 0
+ 		if pos+1 < len(p.order) {
+-			if m := common(i, p.order[pos+1]) + 1; m > n {
+-				n = m
+-			}
++			next = common(i, p.order[pos+1]) + 1
+ 		}
++		n := max(prev, next)
++		prev = next
+ 		if n < k0 {
+ 			n = k0
+ 		}

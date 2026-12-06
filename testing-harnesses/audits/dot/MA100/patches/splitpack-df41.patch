@@ -1,0 +1,115 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -131838,7 +131838,11 @@
+ // Port source: zeros3-z3/idxref/idxref.go
+ // PackComp builds one component: uvarint(len payload), uvarint(len stream i)..., payload, streams.
+ func repIXPackComp(payload []byte, streams [][]byte) []byte {
+-	c := binary.AppendUvarint(nil, uint64(len(payload)))
++	total := len(payload) + repSSuvLen(uint64(len(payload)))
++	for _, s := range streams {
++		total += len(s) + repSSuvLen(uint64(len(s)))
++	}
++	c := binary.AppendUvarint(make([]byte, 0, total), uint64(len(payload)))
+ 	for _, s := range streams {
+ 		c = binary.AppendUvarint(c, uint64(len(s)))
+ 	}
+@@ -131851,41 +131855,55 @@
+ 
+ // Port source: zeros3-z3/idxref/idxref.go
+ // SplitComp is the inverse of PackComp for n streams; the component must be consumed exactly.
+-func repIXSplitComp(c []byte, n int) (payload []byte, streams [][]byte, err error) {
++func repIXSplitComp(c []byte, n int) ([]byte, [][]byte, error) {
++	out := make([][]byte, n)
++	payload, err := repIXSplitCompInto(c, out)
++	if err != nil {
++		return nil, nil, err
++	}
++	return payload, out, nil
++}
++
++// repIXSplitCompInto borrows verified slices from the component. It commits
++// them to the caller only after the complete length/header checks pass.
++func repIXSplitCompInto(c []byte, streams [][]byte) ([]byte, error) {
+ 	pl, k := binary.Uvarint(c)
+ 	if k <= 0 {
+-		return nil, nil, repIXbad("component header")
++		return nil, repIXbad("component header")
+ 	}
+ 	c = c[k:]
+-	ls := make([]uint64, n)
++	var small [32]uint64
++	ls := small[:min(len(streams), len(small))]
++	if len(streams) > len(small) {
++		ls = make([]uint64, len(streams))
++	}
+ 	for i := range ls {
+ 		if ls[i], k = binary.Uvarint(c); k <= 0 {
+-			return nil, nil, repIXbad("component header")
++			return nil, repIXbad("component header")
+ 		}
+ 		c = c[k:]
+ 	}
+ 	if pl > uint64(len(c)) {
+-		return nil, nil, repIXbad("component payload length")
++		return nil, repIXbad("component payload length")
+ 	}
+ 	tot := pl
+ 	for _, l := range ls {
+ 		if l > uint64(len(c))-tot {
+-			return nil, nil, repIXbad("component stream length")
++			return nil, repIXbad("component stream length")
+ 		}
+ 		tot += l
+ 		if tot > uint64(len(c)) {
+-			return nil, nil, repIXbad("component length")
++			return nil, repIXbad("component length")
+ 		}
+ 	}
+ 	if tot != uint64(len(c)) {
+-		return nil, nil, repIXbad("component has %d trailing bytes", uint64(len(c))-tot)
++		return nil, repIXbad("component has %d trailing bytes", uint64(len(c))-tot)
+ 	}
+-	payload, c = c[:pl], c[pl:]
+-	streams = make([][]byte, n)
++	payload, c := c[:pl], c[pl:]
+ 	for i, l := range ls {
+ 		streams[i], c = c[:l], c[l:]
+ 	}
+-	return payload, streams, nil
++	return payload, nil
+ }
+ 
+ // Port source: zeros3-z3/idxref/idxref.go
+@@ -133496,11 +133514,10 @@
+ // Port source: zeros3-z3/dexz3/rep.go
+ // SplitComp splits one component into its payload and reference streams.
+ func repDXSplitComp(c []byte) (payload []byte, streams [repDXnumStream][]byte, err error) {
+-	p, ss, err := repIXSplitComp(c, repDXnumStream)
++	p, err := repIXSplitCompInto(c, streams[:])
+ 	if err != nil {
+ 		return nil, streams, repDXidxErr(err)
+ 	}
+-	copy(streams[:], ss)
+ 	return p, streams, nil
+ }
+ 
+@@ -135910,7 +135927,8 @@
+ 			return nil, repCLlimit("component bytes")
+ 		}
+ 		checkedBytes += int64(len(component))
+-		payload, streams, err := repIXSplitComp(component, repCLNumStreams)
++		var streams [repCLNumStreams][]byte
++		payload, err := repIXSplitCompInto(component, streams[:])
+ 		if err != nil {
+ 			return nil, repCLidxErr(err)
+ 		}
+@@ -135938,7 +135956,8 @@
+ 			return nil, repCLlimit("component bytes")
+ 		}
+ 		totalComp += int64(len(component))
+-		part, streams, err := repIXSplitComp(component, repCLNumStreams)
++		var streams [repCLNumStreams][]byte
++		part, err := repIXSplitCompInto(component, streams[:])
+ 		if err != nil {
+ 			return nil, repCLidxErr(err)
+ 		}

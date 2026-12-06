@@ -1,0 +1,12 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -131583,6 +131583,9 @@
+ 		return nil, errRepLimit
+ 	}
+ 	out := &repObject{Kind: k, Size: size, Recipe: rec[:head:head]}
++	if len(ids) != 0 {
++		out.Members = make([]repMember, 0, len(ids))
++	}
+ 	for _, id := range ids {
+ 		n, ok := sizes[id]
+ 		if !ok {

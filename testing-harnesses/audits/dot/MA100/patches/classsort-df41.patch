@@ -1,0 +1,22 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -131991,8 +131991,17 @@
+ 		}
+ 	}
+ 	c.starts[len(groups)] = uint32(len(c.members))
+-	// Stable ordering retains original occurrence order for repeated handles.
+-	sort.SliceStable(c.handles, func(i, j int) bool { return c.handles[i].h < c.handles[j].h })
++	// Class then ordinal is the construction sequence. Spell both out to
++	// preserve repeated-handle order with the typed sorter.
++	slices.SortFunc(c.handles, func(a, b repIXclassHandle) int {
++		if n := cmp.Compare(a.h, b.h); n != 0 {
++			return n
++		}
++		if n := cmp.Compare(a.class, b.class); n != 0 {
++			return n
++		}
++		return cmp.Compare(a.ordinal, b.ordinal)
++	})
+ 	out := c.handles[:0]
+ 	for lo := 0; lo < len(c.handles); {
+ 		hi := lo + 1
