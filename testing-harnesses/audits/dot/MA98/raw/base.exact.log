@@ -1,0 +1,23 @@
+=== RUN   TestMA98Scalars
+    thrift98_test.go:67: scalar cells=90992 exact=5f47bf94d3a03bc1d05fe1175821ed66ae32ac4db7a6b179684912b1a9c0e3a1
+--- PASS: TestMA98Scalars (0.08s)
+=== RUN   TestMA98Producer
+    thrift98_test.go:109: independent thrift producer cells=5418 exact=0a440c818fc7c2fa7090d6ae7e9b2e29722fa27707a47bbe32c304cf535f2b42
+--- PASS: TestMA98Producer (0.14s)
+=== RUN   TestMA98NativeMetadata
+    thrift98_test.go:182: native snap-1.0-131072.parquet footer=1351 pages=43
+    thrift98_test.go:182: native snap-1.0-524288.parquet footer=935 pages=11
+    thrift98_test.go:182: native snap-2.0-131072.parquet footer=1351 pages=43
+    thrift98_test.go:182: native snap-2.0-524288.parquet footer=935 pages=11
+    thrift98_test.go:182: native s2-best-v1-262144.parquet footer=524 pages=8
+    thrift98_test.go:182: native s2-best-v1-65536.parquet footer=529 pages=26
+    thrift98_test.go:182: native s2-best-v2-262144.parquet footer=524 pages=8
+    thrift98_test.go:182: native s2-best-v2-65536.parquet footer=529 pages=26
+    thrift98_test.go:182: native s2-better-v1-262144.parquet footer=524 pages=8
+    thrift98_test.go:182: native s2-better-v1-65536.parquet footer=529 pages=26
+    thrift98_test.go:182: native s2-better-v2-262144.parquet footer=524 pages=8
+    thrift98_test.go:182: native s2-better-v2-65536.parquet footer=529 pages=26
+    thrift98_test.go:182: native arrow-32x4097-64page-snappy.parquet footer=9124 pages=1120
+    thrift98_test.go:184: native metadata exact hash=25ac12cbbe23b6740185433a2647c0f65135a2b0b05595c0bee83494b1549d72
+--- PASS: TestMA98NativeMetadata (0.04s)
+PASS

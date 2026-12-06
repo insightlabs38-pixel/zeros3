@@ -1,0 +1,10 @@
+case	base-*.txt	outline-*.txt
+BenchmarkMA98Indexes	1.000:1170094:0:0:2	0.748:874979:0:0:2
+BenchmarkMA98Native/snap-1.0-131072.parquet/footer	1.000:14904:4512:30:2	0.699:10416:4512:30:2
+BenchmarkMA98Native/snap-1.0-131072.parquet/page-headers	1.000:12526:3440:43:2	1.140:14279:3440:43:2
+BenchmarkMA98Native/snap-2.0-131072.parquet/footer	1.000:8409:4512:30:2	1.083:9109:4512:30:2
+BenchmarkMA98Native/snap-2.0-131072.parquet/page-headers	1.000:24363:3440:43:2	0.619:15082:3440:43:2
+BenchmarkMA98Native/s2-better-v2-262144.parquet/footer	1.000:8827:2888:25:2	0.550:4850:2888:25:2
+BenchmarkMA98Native/s2-better-v2-262144.parquet/page-headers	1.000:5968:640:8:2	0.491:2933:640:8:2
+BenchmarkMA98Native/arrow-32x4097-64page-snappy.parquet/footer	1.000:182603:45936:211:2	0.516:94309:45936:211:2
+BenchmarkMA98Native/arrow-32x4097-64page-snappy.parquet/page-headers	1.000:302194:89600:1120:2	0.770:232757:89600:1120:2

@@ -1,0 +1,17 @@
+=== RUN   TestMA98NativeIndexes
+    indexes98_test.go:34: native indexes=32 bytes=212097 exact=652393f5b49785edda5ccd75b0e87f4d0853a808ef47d033e30f0909a86d4de2
+--- PASS: TestMA98NativeIndexes (0.00s)
+=== RUN   TestMA98NativeMetadata
+    thrift98_test.go:182: native s2-better-v1-2048.parquet footer=535 pages=725
+    thrift98_test.go:182: native s2-better-v1-512.parquet footer=550 pages=2646
+    thrift98_test.go:182: native s2-better-v2-2048.parquet footer=535 pages=725
+    thrift98_test.go:182: native s2-better-v2-512.parquet footer=550 pages=2646
+    thrift98_test.go:184: native metadata exact hash=4549318c751460cd6a83a501d01913639261f601c9f5a681c4a566c4abe0b05d
+--- PASS: TestMA98NativeMetadata (0.03s)
+=== RUN   TestMA98NativeRound
+    thrift98_test.go:225: round s2-better-v1-2048.parquet 74989a419bb11a53c06c84c8528634116eae264f8ed8ab4dc5f0f6f772ee5259 parts=619 ranges=fe708d85904351ae9d902bdc696bc5892dbf1b83828bb4ed05714ab0192696ca
+    thrift98_test.go:225: round s2-better-v1-512.parquet 5efdf9f5eb2a1d47f6d7fd4f55e1025350575c1226fff431e8b7c5cf1caf5bff parts=1692 ranges=cfa54b70b02da28fc38a479c64d957a06a505e7bd756037af7c9b3c2894a0062
+    thrift98_test.go:225: round s2-better-v2-2048.parquet 1794ed363a8e3dcd2b59572381c8ff0bc7ece438c32d42235cd30d34fa3b870e parts=619 ranges=aa0108d37b2f9ef07deda198a45cba118393d3c3f4bf4635f72a5edac0ff6d81
+    thrift98_test.go:225: round s2-better-v2-512.parquet d878d0bef523b71a02d46601a1dabfb8e6710124ab3eb97aa61722ac89780005 parts=1691 ranges=6f9abb4138e5b23c64e792527d8d59353d839227475bfbd29c4fb3c3dfe6e9cb
+--- PASS: TestMA98NativeRound (0.57s)
+PASS

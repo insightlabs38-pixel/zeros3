@@ -1,0 +1,53 @@
+=== RUN   TestMA98NativeIndexes
+    indexes98_test.go:34: native indexes=64 bytes=4960 exact=4613d1fa30f688645cafa127a91b9d1c54efb37a4cbb86e87eb42b0ac5491f88
+--- PASS: TestMA98NativeIndexes (0.03s)
+=== RUN   TestMA98SignedCross
+    signed98_test.go:51: root s2-best-v1-262144.parquet id=aeb6419d0f12e4b552409c753836652213c64a73270d6560947736f022e303ad recipe=7f8140ceda48d896834847caf0ba707cd647d3e7e213b4196a8ee6a2192ebe5c members=18
+    signed98_test.go:51: root s2-better-v2-262144.parquet id=02fffc540b7e1aaabd7d968dc05bd9058fa69fa5fcca8005e8b40fefcb5f8862 recipe=9f62d486b3bf11d3bb326ab9a406defa3e87cd1a4c11e066674e65c7aa884163 members=18
+    signed98_test.go:86: signed s2-best-v1-262144.parquet 0-642451 hash=b2be4df05dae5bb1157a3a32c964cf9e86dc3c8b01f348bfba68ba95c514ef94
+    signed98_test.go:86: signed s2-best-v1-262144.parquet 0-4096 hash=ab2d30e7a2ceabcbd019378e5f13b31a302753e276cd1c06da5110cfaab1efa2
+    signed98_test.go:86: signed s2-best-v1-262144.parquet 321225-325321 hash=48e8e4d81537c2217620f2d69132ee03618fb219a9237ca1d7e155913f1987ad
+    signed98_test.go:86: signed s2-best-v1-262144.parquet 642419-642451 hash=3386329d598fc00d1b8c58e9e1881f86836ed0ada3c35bd5aa92f75590a5d248
+    signed98_test.go:86: signed s2-better-v2-262144.parquet 0-668657 hash=dfb38303905e1f4e1c4b0d486988e58d48c7b81b13243b3b20d1bddae63b2d0f
+    signed98_test.go:86: signed s2-better-v2-262144.parquet 0-4096 hash=2463b0e502ead9980c9c50841484ca62b3842d9e49eb5383e9ea2625e650c9a4
+    signed98_test.go:86: signed s2-better-v2-262144.parquet 334328-338424 hash=bb8f67f8cf964cb89ac3efd178b7cebd7540d42abb4ad40e9693f16d175f8ed2
+    signed98_test.go:86: signed s2-better-v2-262144.parquet 668625-668657 hash=3386329d598fc00d1b8c58e9e1881f86836ed0ada3c35bd5aa92f75590a5d248
+--- PASS: TestMA98SignedCross (0.31s)
+=== RUN   TestMA98Scalars
+    thrift98_test.go:67: scalar cells=90992 exact=5f47bf94d3a03bc1d05fe1175821ed66ae32ac4db7a6b179684912b1a9c0e3a1
+--- PASS: TestMA98Scalars (0.04s)
+=== RUN   TestMA98Producer
+    thrift98_test.go:109: independent thrift producer cells=5418 exact=0a440c818fc7c2fa7090d6ae7e9b2e29722fa27707a47bbe32c304cf535f2b42
+--- PASS: TestMA98Producer (0.10s)
+=== RUN   TestMA98NativeMetadata
+    thrift98_test.go:182: native snap-1.0-131072.parquet footer=1351 pages=43
+    thrift98_test.go:182: native snap-1.0-524288.parquet footer=935 pages=11
+    thrift98_test.go:182: native snap-2.0-131072.parquet footer=1351 pages=43
+    thrift98_test.go:182: native snap-2.0-524288.parquet footer=935 pages=11
+    thrift98_test.go:182: native s2-best-v1-262144.parquet footer=524 pages=8
+    thrift98_test.go:182: native s2-best-v1-65536.parquet footer=529 pages=26
+    thrift98_test.go:182: native s2-best-v2-262144.parquet footer=524 pages=8
+    thrift98_test.go:182: native s2-best-v2-65536.parquet footer=529 pages=26
+    thrift98_test.go:182: native s2-better-v1-262144.parquet footer=524 pages=8
+    thrift98_test.go:182: native s2-better-v1-65536.parquet footer=529 pages=26
+    thrift98_test.go:182: native s2-better-v2-262144.parquet footer=524 pages=8
+    thrift98_test.go:182: native s2-better-v2-65536.parquet footer=529 pages=26
+    thrift98_test.go:182: native arrow-32x4097-64page-snappy.parquet footer=9124 pages=1120
+    thrift98_test.go:184: native metadata exact hash=25ac12cbbe23b6740185433a2647c0f65135a2b0b05595c0bee83494b1549d72
+--- PASS: TestMA98NativeMetadata (0.01s)
+=== RUN   TestMA98NativeRound
+    thrift98_test.go:225: round snap-1.0-131072.parquet 17276c3c66006546af16b88165e266ae32da2d4ecd2b0950b28f3f019a089cf0 parts=472 ranges=8fed9fe7c283078d3a30fe81c88ec965925e8cf63c441258b1a9c3b39e466bd5
+    thrift98_test.go:225: round snap-1.0-524288.parquet 0fae7296ddadd2de0ff5b4e59d0180b6032c2fac0045793c5b64ca45d0aa699c parts=472 ranges=a2e4f82ef00cd3da441aa7622b18a6f56d2df7e90bd393f065270c08f7e29202
+    thrift98_test.go:225: round snap-2.0-131072.parquet ad77842cf26727891523d56cc65c3611ca22fa1829a0ea3343c253684d84a9f1 parts=472 ranges=d3ba9ae4f84be0316fe872974e47ee6fe97ff66bb3fd2ea6ce537bccf9ef2359
+    thrift98_test.go:225: round snap-2.0-524288.parquet 7c62fcb7b0449004f8a58ed3f10854dfceb0d4905e3f95c174b5fd3b1365a204 parts=472 ranges=952100cc5181193dfbec0e65d43f03bf8e40c94a158c37a9cbe9d9a87b0a78e8
+    thrift98_test.go:225: round s2-best-v1-262144.parquet 2bd2ac6c3209484a607e4fdead2d6b670c15a961ffc03f35ebb5d3d4e5e0cf3e parts=182 ranges=af72bf91b3fff4344dfdc9c9809f686fcd2f0405ae37dbee48c2fb7063d90e9e
+    thrift98_test.go:225: round s2-best-v1-65536.parquet f56e44497184df910580e0ec750c345d0e3e25a9511830607b0e2da7d272b5b6 parts=194 ranges=dce4b72c63f15ad89f758e6511c6edc02d29829664be5d27f3e26d414f680416
+    thrift98_test.go:225: round s2-best-v2-262144.parquet 055ab73cca62c33ddb943bdfdb359d8b75d79ea77682a57c20861a625400305b parts=182 ranges=a7caa4caa7486356c3a3481d3a944f04ac24c2ab76dcb7dcd0f1303ade2f6036
+    thrift98_test.go:225: round s2-best-v2-65536.parquet ea504756b78a16f23b70eca1912399967728f5e9d817a2954f3a5751fdaad4e2 parts=194 ranges=4b001f65f6b6092c4cff33e5e039f4690e35efdae8f06d457f3fff096f5d6d68
+    thrift98_test.go:225: round s2-better-v1-262144.parquet f2cf885ac6c441291c8b1e093a3a3a9df7b37c787633e10a25fde6bf61e54ab7 parts=182 ranges=5285b82fab968a4fe3283defe311b8dafb9b2a6e57c4893c5996ec9cd5a2bf57
+    thrift98_test.go:225: round s2-better-v1-65536.parquet 1618dea7dcbfdc47fb91f25275b0829be023332c62b233ec816a86cc7210709a parts=195 ranges=a079165a426aebf9631dbefd3fe89b4362a37c8f82926fa7f5b9bc06447c1281
+    thrift98_test.go:225: round s2-better-v2-262144.parquet ddf3b47b90fe6d368a9a0fbf8053d3de368a48e1ad5193027d1e089d1de0cc60 parts=182 ranges=ccc3c57ba5b7238e06cefdb2b3f34754e8e3498863301bba61f2e51b737a9661
+    thrift98_test.go:225: round s2-better-v2-65536.parquet fbcd6b65d4d1ebd14f086b602588cd56c31fc29dae663f775fe124868aa080ac parts=195 ranges=2762b173daeb460a1d986829c0fed79c591677ec8fe9d5d68e50f59158bd456b
+    thrift98_test.go:225: round arrow-32x4097-64page-snappy.parquet 1f77414de5a67e1b330dd4ae449e021ab29a50f7c0cff6e43f18d4e8cfecb423 parts=176 ranges=10eb792b65f30a88788ad0deb59274bc0f4fbd930d2c1204a980946c27f68f64
+--- PASS: TestMA98NativeRound (1.78s)
+PASS

@@ -1,0 +1,9 @@
+Patch reconstructs tested source exactly; apply/check/compare PASS.
+7b464621801bde48a875cbedd8e56d2fe360dfdb2b0c08487fbe05968cc70187  base/zeros3.go
+cf4b42729b25f1e67c5903e3dbdf6ccfc510c84e93c425d0762bca8300f2a4d7  prefix/zeros3.go
+dca533eef5eee5b725ac223b4a177f3cb3a65c7c5506c4ab0a7529642e662b35  prefix.full.test
+5414a8641b4d237f159c33f28c42dc6e415622cff648c112fdac3d402c763e55  prefix-qualified
+27b17af4bfcc8c28009ef49452cd7d6dcb19b1fe837797e1df074dd0422b26f7  patches/qualified-df41.patch
+go version go1.27.0 linux/amd64
+model name	: AMD EPYC 9V74 80-Core Processor
+vet PASS; native Go build PASS; focused race PASS; differential fuzz 126785 PASS.
