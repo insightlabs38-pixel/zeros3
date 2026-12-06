@@ -1,0 +1,37 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA141ColdNative/0/copy-2         	      21	  12001850 ns/op	32440272 B/op	      30 allocs/op
+BenchmarkMA141ColdNative/0/copy-2         	      20	   9573190 ns/op	32440272 B/op	      30 allocs/op
+BenchmarkMA141ColdNative/0/copy-2         	      31	   8848238 ns/op	32440275 B/op	      30 allocs/op
+BenchmarkMA141ColdNative/0/copy-2         	      18	   8233776 ns/op	32440272 B/op	      30 allocs/op
+BenchmarkMA141ColdNative/0/smart-2        	     198	   2043290 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA141ColdNative/0/smart-2        	     205	    797586 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA141ColdNative/0/smart-2        	     200	    804550 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA141ColdNative/0/smart-2        	     205	    797106 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA141ColdNative/1/copy-2         	      19	   9588083 ns/op	32595872 B/op	      42 allocs/op
+BenchmarkMA141ColdNative/1/copy-2         	      20	   8426362 ns/op	32595872 B/op	      42 allocs/op
+BenchmarkMA141ColdNative/1/copy-2         	      18	   8585896 ns/op	32595878 B/op	      42 allocs/op
+BenchmarkMA141ColdNative/1/copy-2         	      18	   9777748 ns/op	32595872 B/op	      42 allocs/op
+BenchmarkMA141ColdNative/1/smart-2        	      38	  12480949 ns/op	 6291456 B/op	       1 allocs/op
+BenchmarkMA141ColdNative/1/smart-2        	      88	   1794724 ns/op	 6291456 B/op	       1 allocs/op
+BenchmarkMA141ColdNative/1/smart-2        	     100	   1791449 ns/op	 6291456 B/op	       1 allocs/op
+BenchmarkMA141ColdNative/1/smart-2        	      91	   1848239 ns/op	 6291456 B/op	       1 allocs/op
+BenchmarkMA141ColdNative/50/copy-2        	      19	   9420368 ns/op	32145312 B/op	      54 allocs/op
+BenchmarkMA141ColdNative/50/copy-2        	      18	   9990969 ns/op	32145312 B/op	      54 allocs/op
+BenchmarkMA141ColdNative/50/copy-2        	      16	  10565280 ns/op	32145312 B/op	      54 allocs/op
+BenchmarkMA141ColdNative/50/copy-2        	      20	   8560135 ns/op	32145312 B/op	      54 allocs/op
+BenchmarkMA141ColdNative/50/smart-2       	      73	   2156849 ns/op	 6291456 B/op	       1 allocs/op
+BenchmarkMA141ColdNative/50/smart-2       	      97	   6216190 ns/op	 6291456 B/op	       1 allocs/op
+BenchmarkMA141ColdNative/50/smart-2       	      81	   2153686 ns/op	 6291456 B/op	       1 allocs/op
+BenchmarkMA141ColdNative/50/smart-2       	      90	   1945791 ns/op	 6291456 B/op	       1 allocs/op
+BenchmarkMA141ColdNative/100/copy-2       	      16	  12156570 ns/op	32440272 B/op	      30 allocs/op
+BenchmarkMA141ColdNative/100/copy-2       	      18	   8690656 ns/op	32440272 B/op	      30 allocs/op
+BenchmarkMA141ColdNative/100/copy-2       	      19	   7593196 ns/op	32440272 B/op	      30 allocs/op
+BenchmarkMA141ColdNative/100/copy-2       	      19	   8984985 ns/op	32440272 B/op	      30 allocs/op
+BenchmarkMA141ColdNative/100/smart-2      	     102	   1686597 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA141ColdNative/100/smart-2      	      88	   1665792 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA141ColdNative/100/smart-2      	     100	   1686603 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA141ColdNative/100/smart-2      	     100	   4442941 ns/op	       0 B/op	       0 allocs/op
+PASS

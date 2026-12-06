@@ -1,0 +1,35 @@
+goos: linux
+goarch: amd64
+pkg: ma141lab
+cpu: AMD EPYC 9V74 80-Core Processor                
+Benchmark141/Filter/0/copy-2         	      94	    970679 ns/op	       0 B/op	       0 allocs/op
+Benchmark141/Filter/0/copy-2         	      94	    985462 ns/op	       0 B/op	       0 allocs/op
+Benchmark141/Filter/0/copy-2         	      76	   1098949 ns/op	       0 B/op	       0 allocs/op
+Benchmark141/Filter/0/smart-2        	      87	   1397606 ns/op	       0 B/op	       0 allocs/op
+Benchmark141/Filter/0/smart-2        	      69	   1166633 ns/op	       0 B/op	       0 allocs/op
+Benchmark141/Filter/0/smart-2        	      93	   1206968 ns/op	       0 B/op	       0 allocs/op
+Benchmark141/Filter/5/copy-2         	      64	   1493241 ns/op	 2752464 B/op	      20 allocs/op
+Benchmark141/Filter/5/copy-2         	      60	   1639468 ns/op	 2752464 B/op	      20 allocs/op
+Benchmark141/Filter/5/copy-2         	      51	   1714270 ns/op	 2752464 B/op	      20 allocs/op
+Benchmark141/Filter/5/smart-2        	      78	   1185426 ns/op	  630784 B/op	       1 allocs/op
+Benchmark141/Filter/5/smart-2        	      66	   1371940 ns/op	  630784 B/op	       1 allocs/op
+Benchmark141/Filter/5/smart-2        	      75	   1397947 ns/op	  630784 B/op	       1 allocs/op
+Benchmark141/Filter/50/copy-2        	       4	  26942124 ns/op	32440300 B/op	      30 allocs/op
+Benchmark141/Filter/50/copy-2        	      15	   7969860 ns/op	32440286 B/op	      30 allocs/op
+Benchmark141/Filter/50/copy-2        	      19	  11690160 ns/op	32440272 B/op	      30 allocs/op
+Benchmark141/Filter/50/smart-2       	      51	   1859120 ns/op	 6299648 B/op	       1 allocs/op
+Benchmark141/Filter/50/smart-2       	      50	   2097512 ns/op	 6299648 B/op	       1 allocs/op
+Benchmark141/Filter/50/smart-2       	      44	   2041975 ns/op	 6299648 B/op	       1 allocs/op
+Benchmark141/Filter/80/copy-2        	       4	  28116140 ns/op	51380176 B/op	      32 allocs/op
+Benchmark141/Filter/80/copy-2        	      10	  10451348 ns/op	51380176 B/op	      32 allocs/op
+Benchmark141/Filter/80/copy-2        	       8	  10238688 ns/op	51380176 B/op	      32 allocs/op
+Benchmark141/Filter/80/smart-2       	      25	   3504559 ns/op	10067968 B/op	       1 allocs/op
+Benchmark141/Filter/80/smart-2       	      33	   3250022 ns/op	10067968 B/op	       1 allocs/op
+Benchmark141/Filter/80/smart-2       	      26	   3608882 ns/op	10067968 B/op	       1 allocs/op
+Benchmark141/Filter/100/copy-2       	       7	  20342510 ns/op	64552912 B/op	      33 allocs/op
+Benchmark141/Filter/100/copy-2       	       7	  22617263 ns/op	64552912 B/op	      33 allocs/op
+Benchmark141/Filter/100/copy-2       	       9	  11750022 ns/op	64552912 B/op	      33 allocs/op
+Benchmark141/Filter/100/smart-2      	      86	   1168790 ns/op	       0 B/op	       0 allocs/op
+Benchmark141/Filter/100/smart-2      	      73	   1140215 ns/op	       0 B/op	       0 allocs/op
+Benchmark141/Filter/100/smart-2      	      80	   1183245 ns/op	       0 B/op	       0 allocs/op
+PASS

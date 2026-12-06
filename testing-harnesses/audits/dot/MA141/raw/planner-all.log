@@ -1,0 +1,15 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA141Planner/4096-2         	   54374	      2827 ns/op	     144 B/op	       2 allocs/op
+BenchmarkMA141Planner/4096-2         	   59647	      2674 ns/op	     144 B/op	       2 allocs/op
+BenchmarkMA141Planner/4096-2         	   65248	      2528 ns/op	     144 B/op	       2 allocs/op
+BenchmarkMA141Planner/4096-2         	   66854	      2505 ns/op	     144 B/op	       2 allocs/op
+BenchmarkMA141Planner/4096-2         	   65750	      2621 ns/op	     144 B/op	       2 allocs/op
+BenchmarkMA141Planner/262144-2       	     889	    633858 ns/op	    7504 B/op	       7 allocs/op
+BenchmarkMA141Planner/262144-2       	     766	    203698 ns/op	    7504 B/op	       7 allocs/op
+BenchmarkMA141Planner/262144-2       	     836	    198321 ns/op	    7504 B/op	       7 allocs/op
+BenchmarkMA141Planner/262144-2       	     897	    186685 ns/op	    7504 B/op	       7 allocs/op
+BenchmarkMA141Planner/262144-2       	     864	    193517 ns/op	    7504 B/op	       7 allocs/op
+PASS

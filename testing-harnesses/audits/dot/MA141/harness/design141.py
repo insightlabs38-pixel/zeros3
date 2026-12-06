@@ -4,8 +4,8 @@ from pathlib import Path
 import sys
 d=Path(sys.argv[1]).read_text()
 variant=sys.argv[3]
-assert variant in ("views","filter","split","all")
-if variant in ("views","all"):
+assert variant in ("views","filter","split","all","safe")
+if variant in ("views","all","safe"):
     a=d.index("func planPackBatches(")
     b=d.index("\n// compactStore",a)
     d=d[:a]+'''// planPackBatches returns read-only views of contiguous candidate runs.
@@ -43,7 +43,7 @@ def rep(old,new):
     global x
     assert x.count(old)==1,old
     x=x.replace(old,new,1)
-if variant in ("filter","all"):
+if variant in ("filter","all","safe"):
     rep("\n\t\tvar tneed []compactCandidate","")
     rep("\n\t\tfor i, c := range req {\n\t\t\tif !haveCopy[i] {",'''
 		// Copy probes have all joined. Dense carry can compact the input
@@ -62,7 +62,7 @@ if variant in ("filter","all"):
 		}
 		for i, c := range req {
 			if !haveCopy[i] {''')
-if variant in ("split","all"):
+if variant in ("split","all","safe"):
     a0=x.index("		groups := [][]compactCandidate{tneed}")
     b0=x.index("\n\t\tvar batches",a0)
     x=x[:a0]+'''		groups := [][]compactCandidate{tneed}
@@ -97,5 +97,8 @@ func splitColdCarry(rows []compactCandidate, live *liveSet) (data, meta []compac
 }
 
 '''+x
+if variant=="safe":
+    x=x.replace("missing >= len(req)-len(req)/4","missing == len(req)")
+    x=x.replace("Dense carry can compact the input\n", "A full carry can reuse the input\n").replace("in place; sparse carry uses a small independent backing array.","as-is; partial carry uses an exact-sized independent backing array.")
 d=d[:a]+x+d[b:]
 Path(sys.argv[2]).write_text(d)
