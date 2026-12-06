@@ -1,0 +1,5 @@
+# MA138 native screen
+
+The 96-cell delayed-short local burst matrix is complete. Median heap increase with end fsync: legacy 18.93 MB, credit16 7.39 MB, lease16 7.52 MB. Median paired wall ratios .947× and 1.028×, respectively. Credit16 short median improves in aggregate but worsens in some individual paired cells; lease16's median short result is worse. Do not infer universal fairness. Twelve iterations passed per credit/lease pipe drain and broken-pipe subcase; a later writer completed on its private buffer while the first still held all three test credits. This proves progress in that setup, not timing fairness.
+
+Exact package tests, race qualification, separate held-out arrival distributions and isolated one-stream overhead remain in progress. No candidate selected at this checkpoint. The combined experimental patch supports both implementations; production default within that throwaway patch is the per-buffer credit lane. Where comparison tests are used, copy compare138_test.go only, in place of resident138_test.go.
