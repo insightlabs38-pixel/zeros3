@@ -1,0 +1,100 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -3757,6 +3757,12 @@
+ // other codec must use verifyPackFile. Payload runs are checked on several
+ // goroutines. Memory is one read buffer per goroutine.
+ func verifyPackExact(path string, entries []packEntry, bodySHA [32]byte) (packInfo, error) {
++	return verifyPackExactIndex(path, entries, bodySHA, nil)
++}
++
++// verifyPackExactIndex may borrow the writer's immutable encoded index.
++// It still compares every byte read back, in a fixed-size scratch window.
++func verifyPackExactIndex(path string, entries []packEntry, bodySHA [32]byte, index []byte) (packInfo, error) {
+ 	info, got, err := statPackFile(path)
+ 	if err != nil {
+ 		return info, err
+@@ -3780,28 +3786,57 @@
+ 	if n := len(entries); n > 0 {
+ 		indexOff = entries[n-1].off + uint64(entries[n-1].stored)
+ 	}
+-	index := make([]byte, len(entries)*packIndexEntrySize)
+-	for i, e := range entries {
+-		putPackIndexEntry(index[i*packIndexEntrySize:], e)
+-	}
+-	fixed := []struct {
+-		name string
+-		off  int64
+-		want []byte
+-	}{{"header", 0, make([]byte, packHeaderSize)}, {"index", int64(indexOff), index}, {"footer", int64(indexOff) + int64(len(index)), make([]byte, packFooterSize)}}
+-	putPackHeader(fixed[0].want)
+-	putPackFooter(fixed[2].want, uint64(len(entries)), indexOff, bodySHA, crc32.Checksum(index, packCRC))
+-	if info.size != fixed[2].off+packFooterSize {
++	indexBytes := len(entries) * packIndexEntrySize
++	footerOff := int64(indexOff) + int64(indexBytes)
++	if info.size != footerOff+packFooterSize {
+ 		return info, errors.New("pack: staged file length is wrong")
+ 	}
+-	for _, r := range fixed {
+-		have := make([]byte, len(r.want))
+-		if _, err := f.ReadAt(have, r.off); err != nil {
+-			return info, fmt.Errorf("pack: re-reading staged %s: %w", r.name, err)
++	if index != nil && len(index) != indexBytes {
++		return info, errors.New("pack: staged index disagrees with the records written")
++	}
++	const indexRows = (32 << 10) / packIndexEntrySize
++	scratch := make([]byte, max(packFooterSize, min(indexBytes, indexRows*packIndexEntrySize)))
++	checkFixed := func(name string, off int64, want []byte) error {
++		have := scratch[:len(want)]
++		if _, err := f.ReadAt(have, off); err != nil {
++			return fmt.Errorf("pack: re-reading staged %s: %w", name, err)
+ 		}
+-		if !bytes.Equal(have, r.want) {
+-			return info, fmt.Errorf("pack: staged %s differs from what was written", r.name)
++		if !bytes.Equal(have, want) {
++			return fmt.Errorf("pack: staged %s differs from what was written", name)
+ 		}
++		return nil
++	}
++	var header [packHeaderSize]byte
++	putPackHeader(header[:])
++	if err := checkFixed("header", 0, header[:]); err != nil {
++		return info, err
++	}
++	var encoded []byte
++	if index == nil {
++		encoded = make([]byte, min(indexBytes, indexRows*packIndexEntrySize))
++	}
++	var crc uint32
++	for lo := 0; lo < len(entries); lo += indexRows {
++		hi := min(len(entries), lo+indexRows)
++		from, to := lo*packIndexEntrySize, hi*packIndexEntrySize
++		var want []byte
++		if index != nil {
++			want = index[from:to]
++		} else {
++			want = encoded[:to-from]
++			for i := lo; i < hi; i++ {
++				putPackIndexEntry(want[(i-lo)*packIndexEntrySize:], entries[i])
++			}
++		}
++		crc = crc32.Update(crc, packCRC, want)
++		if err := checkFixed("index", int64(indexOff)+int64(from), want); err != nil {
++			return info, err
++		}
++	}
++	var footer [packFooterSize]byte
++	putPackFooter(footer[:], uint64(len(entries)), indexOff, bodySHA, crc)
++	if err := checkFixed("footer", footerOff, footer[:]); err != nil {
++		return info, err
+ 	}
+ 
+ 	// Record runs of about verifyRunBytes, claimed by a few goroutines.
+@@ -14921,7 +14956,7 @@
+ 		return err
+ 	}
+ 	fireTestHook(hookSegSealSynced)
+-	if _, err := verifyPackExact(seg.path, seg.entries, bodySHA); err != nil {
++	if _, err := verifyPackExactIndex(seg.path, seg.entries, bodySHA, index); err != nil {
+ 		return fmt.Errorf("sealed segment failed validation: %w", err)
+ 	}
+ 	packDir, err := s.ensurePackDir()
