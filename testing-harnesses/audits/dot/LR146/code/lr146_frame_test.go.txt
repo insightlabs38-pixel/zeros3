@@ -1,0 +1,96 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"hash/crc32"
+	"runtime"
+	"runtime/debug"
+	"testing"
+	"time"
+)
+
+type lr146FrameWriter struct {
+	frame  []byte
+	writes int
+}
+
+func (w *lr146FrameWriter) Write(p []byte) (int, error) {
+	w.writes++
+	if w.frame == nil {
+		w.frame = make([]byte, snapshotHeaderSize, snapshotHeaderSize+len(p)+4)
+	}
+	w.frame = append(w.frame, p...)
+	return len(p), nil
+}
+func lr146Encode(d snapshotDescriptorV1) ([]byte, int, error) {
+	var w lr146FrameWriter
+	if err := json.NewEncoder(&w).Encode(d); err != nil {
+		return nil, w.writes, err
+	}
+	if len(w.frame) < snapshotHeaderSize+1 || w.frame[len(w.frame)-1] != '\n' {
+		return nil, w.writes, fmt.Errorf("snapshot encoder framing invariant")
+	}
+	p := w.frame[:len(w.frame)-1]
+	n := len(p) - snapshotHeaderSize
+	if n > maxSnapshotPayload {
+		return nil, w.writes, fmt.Errorf("snapshot descriptor payload of %d bytes exceeds max %d", n, maxSnapshotPayload)
+	}
+	h := snapshotHeader178(n)
+	copy(p, h[:])
+	return binary.BigEndian.AppendUint32(p, crc32.Checksum(p, castagnoliTable)), w.writes, nil
+}
+
+func TestLR146NativeFrame(t *testing.T) {
+	prev := debug.SetGCPercent(-1)
+	defer debug.SetGCPercent(prev)
+	for _, n := range []int{0, 1, 128, 8192, 65536} {
+		d := snapshotDescriptorV1{
+			SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: "00000000-0000-7000-8000-000000000001",
+			CreatedAt:    time.Date(2026, 12, 6, 0, 10, 11, 123000000, time.UTC),
+			SourceBucket: "scope", SourcePrefix: "a/été/",
+		}
+		for i := range n {
+			h := sha256.Sum256([]byte(fmt.Sprintf("entry/%d", i)))
+			d.Entries = append(d.Entries, snapshotEntryV1{
+				Key: fmt.Sprintf("branch/k%06d/é<&>\u2028", i), ManifestUUID: fmt.Sprintf("00000000-0000-7000-8000-%012d", i+1),
+				ManifestSHA256: hex.EncodeToString(h[:]), Size: int64(4096 + i), ETag: "tag", ContentType: "application/octet-stream",
+			})
+		}
+		stock, err := encodeSnapshotDescriptor(d)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got, err := decodeSnapshotDescriptor(stock); err != nil || len(got.Entries) != n {
+			t.Fatalf("invalid reference %v", err)
+		}
+		receipt := sha256.Sum256(stock)
+		for rep := range 6 {
+			for arm := range 3 {
+				mode := (arm + rep) % 3
+				runtime.GC()
+				runtime.GC()
+				var a, b runtime.MemStats
+				runtime.ReadMemStats(&a)
+				start := time.Now()
+				var out []byte
+				var writes int
+				if mode == 1 {
+					out, writes, err = lr146Encode(d)
+				} else {
+					out, err = encodeSnapshotDescriptor(d)
+				}
+				took := time.Since(start)
+				runtime.ReadMemStats(&b)
+				if err != nil || !bytes.Equal(out, stock) {
+					t.Fatalf("frame %d mode %d: %v", n, mode, err)
+				}
+				fmt.Printf("LR146 n=%d mode=%d rep=%d bytes=%d writes=%d ns=%d heap=%d malloc=%d proof=%x\n", n, mode, rep, len(out), writes, took.Nanoseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs, receipt)
+			}
+		}
+	}
+}
