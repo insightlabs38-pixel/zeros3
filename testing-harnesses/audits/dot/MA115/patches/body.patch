@@ -1,0 +1,35 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -138799,7 +138799,7 @@
+ // Port source: zeros3-z3/clrz3/helpers_at.go
+ func repCLbodyPredAt(f *repCLFile, d *repCLclrSource, prevEnd int64) (uint32, error) {
+ 	p := prevEnd
+-	for k := 0; k < 4 && p < d.size; k++ {
++	for k := 0; k < 4 && p < d.size; {
+ 		b := d.span(p, 1)
+ 		if d.err != nil {
+ 			return 0, d.err
+@@ -138807,7 +138807,23 @@
+ 		if b[0] != 0 {
+ 			break
+ 		}
++		// Only test bytes already fetched by the original one-byte request.
+ 		p++
++		k++
++		a := p - d.lo
++		limit := min(int64(4-k), d.size-p, int64(len(d.buf))-a)
++		if limit > 0 && a >= 0 {
++			v := d.buf[a : a+limit]
++			j := 0
++			for j < len(v) && v[j] == 0 {
++				j++
++			}
++			p += int64(j)
++			k += j
++			if j < len(v) {
++				break
++			}
++		}
+ 	}
+ 	return repCLoffToRVA(f, p), nil
+ }

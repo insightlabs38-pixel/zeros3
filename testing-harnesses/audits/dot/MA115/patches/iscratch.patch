@@ -1,0 +1,12 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -138982,7 +138982,8 @@
+ 		c.fail("signature identity before the signature references are resolved")
+ 		return repIXIdentity{}
+ 	}
+-	sl, ok := repCLParseSig(m, b, false)
++	var small [24]repCLSigSlot
++	sl, _, ok := repCLparseSigInto(m, b, false, false, small[:0])
+ 	if !ok {
+ 		c.fail("marked blob %d does not parse", i)
+ 		return repIXIdentity{}

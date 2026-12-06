@@ -1,0 +1,18 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -138880,7 +138880,14 @@
+ }
+ 
+ // Port source: zeros3-z3/clrz3/ident.go
+-func repCLlp(b []byte) []byte { return append(binary.AppendUvarint(nil, uint64(len(b))), b...) }
++func repCLlp(b []byte) []byte {
++	var prefix [binary.MaxVarintLen64]byte
++	p := binary.AppendUvarint(prefix[:0], uint64(len(b)))
++	out := make([]byte, len(p)+len(b))
++	copy(out, p)
++	copy(out[len(p):], b)
++	return out
++}
+ 
+ // Port source: zeros3-z3/clrz3/ident.go
+ // strAt returns the NUL-terminated string at heap offset off.

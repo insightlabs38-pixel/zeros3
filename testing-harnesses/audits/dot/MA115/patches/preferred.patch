@@ -1,0 +1,390 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -138706,90 +138706,129 @@
+ 	type cand struct {
+ 		off, end int64
+ 		typ      uint16
+-		items    []int64
++		n        int
+ 	}
+ 	var cs []cand
+ 	for t := 0; t < repCLNumTables; t++ {
+ 		tb := &f.Tables[t]
+-		if tb.Rows == 0 {
+-			continue
+-		}
+-		it := make([]int64, tb.Rows)
+-		for r := range it {
+-			it[r] = tb.Off + int64(r)*int64(tb.RowSize)
++		if tb.Rows > 0 {
++			cs = append(cs, cand{tb.Off, tb.Off + int64(tb.Rows)*int64(tb.RowSize), uint16(0x100 + t), int(tb.Rows)})
+ 		}
+-		cs = append(cs, cand{tb.Off, tb.Off + int64(tb.Rows)*int64(tb.RowSize), uint16(0x100 + t), it})
+ 	}
+ 	if f.HasStr {
+-		var it []int64
+-		str := d
+-		for i := range str {
+-			if i == 0 || str[i-1] == 0 {
+-				it = append(it, f.Str.Off+int64(i))
+-			}
++		n := 0
++		if len(d) > 0 {
++			n = 1 + bytes.Count(d[:len(d)-1], []byte{0})
+ 		}
+-		cs = append(cs, cand{f.Str.Off, f.Str.Off + f.Str.Size, 0x200, it})
++		cs = append(cs, cand{f.Str.Off, f.Str.Off + f.Str.Size, 0x200, n})
+ 	}
+ 	if f.HasBlob {
+-		it := make([]int64, len(hv.Blobs))
+-		for i, e := range hv.Blobs {
+-			it[i] = f.Blob.Off + int64(e.Off)
+-		}
+-		cs = append(cs, cand{f.Blob.Off, f.Blob.Off + f.Blob.Size, 0x201, it})
++		cs = append(cs, cand{f.Blob.Off, f.Blob.Off + f.Blob.Size, 0x201, len(hv.Blobs)})
+ 	}
+ 	if f.HasUS {
+-		it := make([]int64, len(hv.USes))
+-		for i, e := range hv.USes {
+-			it[i] = f.US.Off + int64(e.Off)
+-		}
+-		cs = append(cs, cand{f.US.Off, f.US.Off + f.US.Size, 0x202, it})
++		cs = append(cs, cand{f.US.Off, f.US.Off + f.US.Size, 0x202, len(hv.USes)})
+ 	}
+ 	if f.HasGUID {
+-		var it []int64
+-		for o := int64(0); o < f.GUID.Size; o += 16 {
+-			it = append(it, f.GUID.Off+o)
++		n := 0
++		if f.GUID.Size > 0 {
++			n = int(1 + (f.GUID.Size-1)/16)
+ 		}
+-		cs = append(cs, cand{f.GUID.Off, f.GUID.Off + f.GUID.Size, 0x203, it})
++		cs = append(cs, cand{f.GUID.Off, f.GUID.Off + f.GUID.Size, 0x203, n})
+ 	}
+ 	if len(bodies) > 0 {
+-		var it []int64
++		n := 0
+ 		lo, hi := int64(1<<62), int64(0)
+ 		for _, b := range bodies {
+ 			if b.Opaque && b.End == 0 {
+ 				continue
+ 			}
+-			it = append(it, b.Off)
++			n++
+ 			lo = min(lo, b.Off)
+ 			hi = max(hi, b.End)
+ 		}
+-		repCLsortInt64(it)
+-		if len(it) > 0 {
+-			cs = append(cs, cand{lo, hi, 0x204, it})
++		if n > 0 {
++			cs = append(cs, cand{lo, hi, 0x204, n})
+ 		}
+ 	}
++	// Preserve original insertion order and sort.Slice's equal-offset semantics.
+ 	sort.Slice(cs, func(i, j int) bool { return cs[i].off < cs[j].off })
++	sorted := slices.IsSortedFunc(pm.regs, func(a, b repCLRegion) int { return cmp.Compare(a.End(), b.End()) })
+ 	var out []repIXSec
+ 	cur := int64(0)
+-	add := func(a, b int64, typ uint16, items []int64) {
+-		pa, pb := pm.payload(a), pm.payload(b)
++	add := func(s cand) {
++		pa, pb := pm.payload(s.off), pm.payload(s.end)
+ 		if pb <= pa {
+ 			return
+ 		}
+-		s := repIXSec{Type: typ, Off: pa, End: pb}
+-		for _, x := range items {
+-			s.Items = append(s.Items, pm.payload(x))
++		o := repIXSec{Type: s.typ, Off: pa, End: pb}
++		if s.n > 0 {
++			o.Items = make([]int, s.n)
++			mapOne := pm.payload
++			if sorted {
++				m := 0
++				var dropped, last int64
++				mapOne = func(off int64) int {
++					if off < last {
++						m, dropped = 0, 0
++					}
++					last = off
++					for m < len(pm.regs) && pm.regs[m].End() <= off {
++						dropped += pm.regs[m].Len
++						m++
++					}
++					return int(off - dropped)
++				}
++			}
++			switch {
++			case s.typ < 0x200:
++				w := int64(f.Tables[s.typ-0x100].RowSize)
++				for j := range o.Items {
++					o.Items[j] = mapOne(s.off + int64(j)*w)
++				}
++			case s.typ == 0x200:
++				start := 0
++				for j := range o.Items {
++					o.Items[j] = mapOne(s.off + int64(start))
++					if j+1 < len(o.Items) {
++						start += 1 + bytes.IndexByte(d[start:], 0)
++					}
++				}
++			case s.typ == 0x201:
++				for j, e := range hv.Blobs {
++					o.Items[j] = mapOne(s.off + int64(e.Off))
++				}
++			case s.typ == 0x202:
++				for j, e := range hv.USes {
++					o.Items[j] = mapOne(s.off + int64(e.Off))
++				}
++			case s.typ == 0x203:
++				for j := range o.Items {
++					o.Items[j] = mapOne(s.off + int64(j)*16)
++				}
++			case s.typ == 0x204:
++				offs := make([]int64, 0, s.n)
++				for _, b := range bodies {
++					if !b.Opaque || b.End != 0 {
++						offs = append(offs, b.Off)
++					}
++				}
++				slices.Sort(offs)
++				for j, v := range offs {
++					o.Items[j] = mapOne(v)
++				}
++			}
+ 		}
+-		out = append(out, s)
++		out = append(out, o)
+ 	}
+ 	for _, s := range cs {
+-		if s.off < cur { // overlapping region: keep the earlier section
++		if s.off < cur {
+ 			continue
+ 		}
+-		add(cur, s.off, 0, nil)
+-		add(s.off, s.end, s.typ, s.items)
++		add(cand{off: cur, end: s.off})
++		add(s)
+ 		cur = s.end
+ 	}
+-	add(cur, int64(f.Size), 0, nil)
++	add(cand{off: cur, end: f.Size})
+ 	if len(out) > 0 && out[len(out)-1].End != plen {
+ 		out[len(out)-1].End = plen
+ 	}
+@@ -138930,16 +138969,6 @@
+ }
+ 
+ // Port source: zeros3-z3/clrz3/ident.go
+-func (c *repCLCtx) strCol(t int, r uint32, ci int) []byte { return repCLlp(c.strAt(c.col(t, r, ci))) }
+-
+-// Port source: zeros3-z3/clrz3/ident.go
+-// blobCol returns the identity of the blob entry a column points to.
+-func (c *repCLCtx) blobCol(t int, r uint32, ci int) []byte {
+-	id := c.blobIdentity(c.col(t, r, ci))
+-	return id[:]
+-}
+-
+-// Port source: zeros3-z3/clrz3/ident.go
+ // BlobBytes returns the content of the blob entry at heap offset off.
+ func (c *repCLCtx) BlobBytes(off uint32) ([]byte, bool) {
+ 	i, ok := c.blobAt.get(off)
+@@ -138990,21 +139019,22 @@
+ 	if !c.chargeIdentity(32 * len(sl)) {
+ 		return repIXIdentity{}
+ 	}
+-	var n []byte
++	h := sha256.New()
++	h.Write([]byte{repCLtagSig, m})
+ 	p := 0
+ 	for _, s := range sl {
+-		n = append(n, b[p:s.Off]...)
++		h.Write(b[p:s.Off])
+ 		t, r, ok := repCLRowOf(repCLSetEmbType, s.Val)
+ 		if !ok || t < 0 {
+ 			c.fail("embedded reference %#x", s.Val)
+ 			return repIXIdentity{}
+ 		}
+ 		id := c.id(t, r)
+-		n = append(n, id[:]...)
++		h.Write(id[:])
+ 		p = s.Off + s.Width
+ 	}
+-	n = append(n, b[p:]...)
+-	c.blobID[i] = repIXHash(repCLtagSig, []byte{m}, n)
++	h.Write(b[p:])
++	h.Sum(c.blobID[i][:0])
+ 	c.blobDone[i] = 2
+ 	return c.blobID[i]
+ }
+@@ -139043,95 +139073,128 @@
+ 	return id
+ }
+ 
+-// Port source: zeros3-z3/clrz3/ident.go
+-// refKey is the identity of the row a stored number names (null = the null identity).
+-func (c *repCLCtx) refKey(set uint8, v uint32) []byte {
++type repCLKeyPart struct {
++	data []byte
++	id   repIXIdentity
++	n    uint32
++	kind uint8 // 0 raw, 1 length-prefixed string, 2 identity, 3 little-endian scalar
++}
++
++func repCLRawPart(b []byte) repCLKeyPart       { return repCLKeyPart{data: b} }
++func repCLIDPart(i repIXIdentity) repCLKeyPart { return repCLKeyPart{id: i, kind: 2} }
++func repCLU32Part(n uint32) repCLKeyPart       { return repCLKeyPart{n: n, kind: 3} }
++
++func (c *repCLCtx) strPart(t int, r uint32, ci int) repCLKeyPart {
++	return repCLKeyPart{data: c.strAt(c.col(t, r, ci)), kind: 1}
++}
++func (c *repCLCtx) blobPart(t int, r uint32, ci int) repCLKeyPart {
++	return repCLIDPart(c.blobIdentity(c.col(t, r, ci)))
++}
++func (c *repCLCtx) refPart(set uint8, v uint32) repCLKeyPart {
+ 	t, r, ok := repCLRowOf(set, v)
+ 	if !ok {
+ 		c.fail("reference %#x outside set %d", v, set)
+-		return repCLnullID[:]
++		return repCLIDPart(repCLnullID)
+ 	}
+ 	if t < 0 {
+-		return repCLnullID[:]
++		return repCLIDPart(repCLnullID)
+ 	}
+-	id := c.id(t, r)
+-	return id[:]
++	return repCLIDPart(c.id(t, r))
+ }
+-
+-// Port source: zeros3-z3/clrz3/ident.go
+-func (c *repCLCtx) codedKey(fam int, t int, r uint32, ci int) []byte {
+-	return c.refKey(uint8(repCLSetCoded0+fam), c.col(t, r, ci))
++func (c *repCLCtx) codedPart(fam int, t int, r uint32, ci int) repCLKeyPart {
++	return c.refPart(uint8(repCLSetCoded0+fam), c.col(t, r, ci))
+ }
+-
+-// Port source: zeros3-z3/clrz3/ident.go
+-func (c *repCLCtx) simpleKey(target int, t int, r uint32, ci int) []byte {
+-	return c.refKey(uint8(target), c.col(t, r, ci))
++func (c *repCLCtx) simplePart(target int, t int, r uint32, ci int) repCLKeyPart {
++	return c.refPart(uint8(target), c.col(t, r, ci))
++}
++
++// Hash the original tag and byte stream, without allocating one encoded slice
++// per field. Identity and numeric fields are fixed-width by value.
++func repCLHashKey(tag byte, parts ...repCLKeyPart) repIXIdentity {
++	h := sha256.New()
++	h.Write([]byte{tag})
++	var scratch [binary.MaxVarintLen64]byte
++	for i := range parts {
++		p := &parts[i]
++		switch p.kind {
++		case 0:
++			h.Write(p.data)
++		case 1:
++			h.Write(binary.AppendUvarint(scratch[:0], uint64(len(p.data))))
++			h.Write(p.data)
++		case 2:
++			h.Write(p.id[:])
++		case 3:
++			binary.LittleEndian.PutUint32(scratch[:4], p.n)
++			h.Write(scratch[:4])
++		}
++	}
++	var out repIXIdentity
++	h.Sum(out[:0])
++	return out
+ }
+ 
+ // Port source: zeros3-z3/clrz3/ident.go
+-func repCLu32(v uint32) []byte { return binary.LittleEndian.AppendUint32(nil, v) }
+-
+-// Port source: zeros3-z3/clrz3/ident.go
+ // key is the semantic identity definition of each table.
+ func (c *repCLCtx) key(t int, r uint32) repIXIdentity {
+ 	tag := byte(repCLtagRow + t)
+ 	switch t {
+ 	case repCLTModule:
+-		return repIXHash(tag, c.strCol(t, r, 1))
++		return repCLHashKey(tag, c.strPart(t, r, 1))
+ 	case repCLTModuleRef, repCLTFile:
+ 		ci := 0
+ 		if t == repCLTFile {
+ 			ci = 1
+ 		}
+-		return repIXHash(tag, c.strCol(t, r, ci))
++		return repCLHashKey(tag, c.strPart(t, r, ci))
+ 	case repCLTAssembly:
+-		return repIXHash(tag, c.strCol(t, r, 7), c.strCol(t, r, 8), c.blobCol(t, r, 6))
++		return repCLHashKey(tag, c.strPart(t, r, 7), c.strPart(t, r, 8), c.blobPart(t, r, 6))
+ 	case repCLTAssemblyRef:
+-		return repIXHash(tag, c.strCol(t, r, 6), c.strCol(t, r, 7), c.blobCol(t, r, 5))
++		return repCLHashKey(tag, c.strPart(t, r, 6), c.strPart(t, r, 7), c.blobPart(t, r, 5))
+ 	case repCLTTypeRef:
+-		return repIXHash(tag, c.codedKey(repCLCResolutionScope, t, r, 0), c.strCol(t, r, 2), c.strCol(t, r, 1))
++		return repCLHashKey(tag, c.codedPart(repCLCResolutionScope, t, r, 0), c.strPart(t, r, 2), c.strPart(t, r, 1))
+ 	case repCLTTypeDef:
+-		var enc []byte
++		var enc repCLKeyPart
+ 		if e := c.nested(r); e != 0 {
+ 			id := c.id(repCLTTypeDef, e)
+-			enc = id[:]
++			enc = repCLIDPart(id)
+ 		}
+-		return repIXHash(tag, c.strCol(t, r, 2), c.strCol(t, r, 1), enc)
++		return repCLHashKey(tag, c.strPart(t, r, 2), c.strPart(t, r, 1), enc)
+ 	case repCLTExportedType:
+-		return repIXHash(tag, c.strCol(t, r, 3), c.strCol(t, r, 2), c.codedKey(repCLCImplementation, t, r, 4))
++		return repCLHashKey(tag, c.strPart(t, r, 3), c.strPart(t, r, 2), c.codedPart(repCLCImplementation, t, r, 4))
+ 	case repCLTManifestResource:
+-		return repIXHash(tag, c.strCol(t, r, 2), c.codedKey(repCLCImplementation, t, r, 3))
++		return repCLHashKey(tag, c.strPart(t, r, 2), c.codedPart(repCLCImplementation, t, r, 3))
+ 	case repCLTTypeSpec, repCLTStandAloneSig:
+-		return repIXHash(tag, c.blobCol(t, r, 0))
++		return repCLHashKey(tag, c.blobPart(t, r, 0))
+ 	case repCLTField:
+ 		o := c.id(repCLTTypeDef, c.owner(c.fieldOwner, r))
+-		return repIXHash(tag, o[:], c.strCol(t, r, 1), c.blobCol(t, r, 2))
++		return repCLHashKey(tag, repCLIDPart(o), c.strPart(t, r, 1), c.blobPart(t, r, 2))
+ 	case repCLTMethodDef:
+ 		o := c.id(repCLTTypeDef, c.owner(c.methodOwner, r))
+-		return repIXHash(tag, o[:], c.strCol(t, r, 3), c.blobCol(t, r, 4))
++		return repCLHashKey(tag, repCLIDPart(o), c.strPart(t, r, 3), c.blobPart(t, r, 4))
+ 	case repCLTParam:
+ 		o := c.id(repCLTMethodDef, c.owner(c.paramOwner, r))
+-		return repIXHash(tag, o[:], repCLu32(c.col(t, r, 1)))
++		return repCLHashKey(tag, repCLIDPart(o), repCLU32Part(c.col(t, r, 1)))
+ 	case repCLTInterfaceImpl:
+-		return repIXHash(tag, c.simpleKey(repCLTTypeDef, t, r, 0), c.codedKey(repCLCTypeDefOrRef, t, r, 1))
++		return repCLHashKey(tag, c.simplePart(repCLTTypeDef, t, r, 0), c.codedPart(repCLCTypeDefOrRef, t, r, 1))
+ 	case repCLTMemberRef:
+-		return repIXHash(tag, c.codedKey(repCLCMemberRefParent, t, r, 0), c.strCol(t, r, 1), c.blobCol(t, r, 2))
++		return repCLHashKey(tag, c.codedPart(repCLCMemberRefParent, t, r, 0), c.strPart(t, r, 1), c.blobPart(t, r, 2))
+ 	case repCLTEvent:
+ 		c.buildMap(repCLTEventMap, repCLTEvent, &c.evOwner, &c.evBuilt)
+ 		o := c.id(repCLTTypeDef, c.owner(c.evOwner, r))
+-		return repIXHash(tag, o[:], c.strCol(t, r, 1), c.codedKey(repCLCTypeDefOrRef, t, r, 2))
++		return repCLHashKey(tag, repCLIDPart(o), c.strPart(t, r, 1), c.codedPart(repCLCTypeDefOrRef, t, r, 2))
+ 	case repCLTProperty:
+ 		c.buildMap(repCLTPropertyMap, repCLTProperty, &c.propOwner, &c.propBuilt)
+ 		o := c.id(repCLTTypeDef, c.owner(c.propOwner, r))
+-		return repIXHash(tag, o[:], c.strCol(t, r, 1), c.blobCol(t, r, 2))
++		return repCLHashKey(tag, repCLIDPart(o), c.strPart(t, r, 1), c.blobPart(t, r, 2))
+ 	case repCLTGenericParam:
+-		return repIXHash(tag, c.codedKey(repCLCTypeOrMethodDef, t, r, 2), repCLu32(c.col(t, r, 0)))
++		return repCLHashKey(tag, c.codedPart(repCLCTypeOrMethodDef, t, r, 2), repCLU32Part(c.col(t, r, 0)))
+ 	case repCLTGenericParamConstraint:
+-		return repIXHash(tag, c.simpleKey(repCLTGenericParam, t, r, 0), c.codedKey(repCLCTypeDefOrRef, t, r, 1))
++		return repCLHashKey(tag, c.simplePart(repCLTGenericParam, t, r, 0), c.codedPart(repCLCTypeDefOrRef, t, r, 1))
+ 	case repCLTMethodSpec:
+-		return repIXHash(tag, c.codedKey(repCLCMethodDefOrRef, t, r, 0), c.blobCol(t, r, 1))
++		return repCLHashKey(tag, c.codedPart(repCLCMethodDefOrRef, t, r, 0), c.blobPart(t, r, 1))
+ 	case repCLTDeclSecurity:
+-		return repIXHash(tag, repCLu32(c.col(t, r, 0)), c.codedKey(repCLCHasDeclSecurity, t, r, 1), c.blobCol(t, r, 2))
++		return repCLHashKey(tag, repCLU32Part(c.col(t, r, 0)), c.codedPart(repCLCHasDeclSecurity, t, r, 1), c.blobPart(t, r, 2))
+ 	}
+ 	c.fail("no identity for table %s", repCLTableName(t))
+ 	return repIXIdentity{}

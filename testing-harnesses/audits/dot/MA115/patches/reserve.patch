@@ -1,0 +1,45 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -138723,6 +138723,9 @@
+ 	if f.HasStr {
+ 		var it []int64
+ 		str := d
++		if len(str) > 0 {
++			it = make([]int64, 0, 1+bytes.Count(str[:len(str)-1], []byte{0}))
++		}
+ 		for i := range str {
+ 			if i == 0 || str[i-1] == 0 {
+ 				it = append(it, f.Str.Off+int64(i))
+@@ -138746,6 +138749,9 @@
+ 	}
+ 	if f.HasGUID {
+ 		var it []int64
++		if f.GUID.Size > 0 {
++			it = make([]int64, 0, 1+(f.GUID.Size-1)/16)
++		}
+ 		for o := int64(0); o < f.GUID.Size; o += 16 {
+ 			it = append(it, f.GUID.Off+o)
+ 		}
+@@ -138762,7 +138768,7 @@
+ 			lo = min(lo, b.Off)
+ 			hi = max(hi, b.End)
+ 		}
+-		repCLsortInt64(it)
++		slices.Sort(it)
+ 		if len(it) > 0 {
+ 			cs = append(cs, cand{lo, hi, 0x204, it})
+ 		}
+@@ -138776,8 +138782,11 @@
+ 			return
+ 		}
+ 		s := repIXSec{Type: typ, Off: pa, End: pb}
+-		for _, x := range items {
+-			s.Items = append(s.Items, pm.payload(x))
++		if len(items) > 0 {
++			s.Items = make([]int, len(items))
++			for i, x := range items {
++				s.Items[i] = pm.payload(x)
++			}
+ 		}
+ 		out = append(out, s)
+ 	}

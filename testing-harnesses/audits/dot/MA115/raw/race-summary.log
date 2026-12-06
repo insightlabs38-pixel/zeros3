@@ -1,0 +1,17 @@
+=== RUN   TestMA115RealSections
+    audit115_test.go:126: sections115	18 release images	362706 item coordinates
+--- PASS: TestMA115RealSections (0.44s)
+=== RUN   TestMA115SectionGeometry
+    audit115_test.go:182: sections115 synthetic	3600 cases	83114 exact item coordinates
+--- PASS: TestMA115SectionGeometry (0.47s)
+=== RUN   TestMA115Predictor
+    audit115_test.go:248: predict115	41477 native positions	48 ordered reads	185 synthetic edge positions
+--- PASS: TestMA115Predictor (0.33s)
+=== RUN   TestMA115Identities
+--- PASS: TestMA115Identities (1.35s)
+=== RUN   TestMA115Prefix
+--- PASS: TestMA115Prefix (0.03s)
+=== RUN   TestMA100NativeManaged
+--- PASS: TestMA100NativeManaged (23.22s)
+PASS
+ok  	command-line-arguments	26.869s

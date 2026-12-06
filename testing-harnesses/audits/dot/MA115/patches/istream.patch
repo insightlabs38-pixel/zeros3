@@ -1,0 +1,30 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -138990,21 +138990,22 @@
+ 	if !c.chargeIdentity(32 * len(sl)) {
+ 		return repIXIdentity{}
+ 	}
+-	var n []byte
++	h := sha256.New()
++	h.Write([]byte{repCLtagSig, m})
+ 	p := 0
+ 	for _, s := range sl {
+-		n = append(n, b[p:s.Off]...)
++		h.Write(b[p:s.Off])
+ 		t, r, ok := repCLRowOf(repCLSetEmbType, s.Val)
+ 		if !ok || t < 0 {
+ 			c.fail("embedded reference %#x", s.Val)
+ 			return repIXIdentity{}
+ 		}
+ 		id := c.id(t, r)
+-		n = append(n, id[:]...)
++		h.Write(id[:])
+ 		p = s.Off + s.Width
+ 	}
+-	n = append(n, b[p:]...)
+-	c.blobID[i] = repIXHash(repCLtagSig, []byte{m}, n)
++	h.Write(b[p:])
++	h.Sum(c.blobID[i][:0])
+ 	c.blobDone[i] = 2
+ 	return c.blobID[i]
+ }

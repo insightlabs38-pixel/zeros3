@@ -1,0 +1,15 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -138990,7 +138990,11 @@
+ 	if !c.chargeIdentity(32 * len(sl)) {
+ 		return repIXIdentity{}
+ 	}
+-	var n []byte
++	size := len(b)
++	for _, s := range sl {
++		size += len(repIXIdentity{}) - s.Width
++	}
++	n := make([]byte, 0, size)
+ 	p := 0
+ 	for _, s := range sl {
+ 		n = append(n, b[p:s.Off]...)

@@ -9,6 +9,7 @@ for ((i=0;i<5;i++)); do
   k=$(((i+j)%${#modes[@]}))
   if ((i%2==1)); then k=$(((i+${#modes[@]}-j)%${#modes[@]})); fi
   mode=${modes[k]}; x=$mode; [[ $x != aa ]] || x=base
-  taskset -c "$CPU" "$P/native-$x.test" -test.run '^$' -test.bench '^BenchmarkMA100NativeManaged$' -test.benchtime=3x -test.benchmem > "$P/bench-native/$mode/$((i+1)).log"
+  stem="$P/bench-native/$mode/$((i+1))"
+  { TIMEFORMAT=$'%U\t%S\t%R'; time taskset -c "$CPU" "$P/native-$x.test" -test.run '^$' -test.bench '^BenchmarkMA100NativeManaged$' -test.benchtime=3x -test.benchmem > "$stem.log"; } 2> "$stem.cpu"
  done
 done
