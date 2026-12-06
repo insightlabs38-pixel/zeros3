@@ -1,0 +1,7 @@
+# LR74 active: match coverage, new families, and paid context
+
+Long verified match coverage drops the gzip false attempts to zero (but its scan is not free) and narrows most real changes to a few records. The strongest cheap pilot on the earlier Green Parquet history retained about 1.40% better physical bytes; several local-sketch gates missed it altogether. A fresh tested PDF exposed the worse direction: unconditional LZRC gave 0.56% storage saving but fetched 2.129× as many p95 bytes for matched 4 KiB spans. Bounded cover rescued only a small part of the saving with near unchanged read geometry.
+
+A synthetic cross-dictionary witness illustrates another invisible class: if the only repeated extent is in an already retained dictionary, both a histogram and a within-block sketch formally have no observation of it. An actual native context and both dictionary copies are physically written and charged. Cross-dictionary matching changed 984,080 → 909,178 pack bytes versus stock without context, even after charging 37,704 bytes for the context. Its cold point p95 rose from 4,140 to 125,308 charged bytes, requests 2→4. This is a counterexample, not a production candidate.
+
+A read-aware counterfactual is underway with explicit double-trial accounting and no claimed deployment benefit. All first and second holdout V1 cells restored exactly. Production remains MA122 during this experiment.

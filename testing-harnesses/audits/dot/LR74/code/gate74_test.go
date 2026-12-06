@@ -111,6 +111,12 @@ var gates74 = []gate74{
 	{"sample-only", true, func(b []byte) bool { return sample74(b, false) }},
 	{"sample-rescue", true, func(b []byte) bool { return sample74(b, true) }},
 	{"conditional-rescue", true, conditional74},
+	{"cover8", true, coverGate74(8, 15)},
+	{"cover16", true, coverGate74(16, 15)},
+	{"cover32", true, coverGate74(32, 15)},
+	{"cover16-sparse", true, coverGate74(16, 63)},
+	{"sample-cover", true, sampledCover74},
+	{"sample-predict", true, sampledPredict74},
 }
 
 type cell74 struct {
