@@ -1,0 +1,63 @@
+=== RUN   TestMA144ProofParity
+--- PASS: TestMA144ProofParity (0.11s)
+=== RUN   TestMA144RemoteProof
+REMOTE144	8	135
+--- PASS: TestMA144RemoteProof (2.23s)
+=== RUN   TestMA144ScratchBound
+BOUND144	raw	4096	4140	0
+BOUND144	raw	65536	65580	0
+BOUND144	raw	262144	65580	0
+BOUND144	deflate	4096	65580	4096
+BOUND144	deflate	65536	65580	65536
+BOUND144	deflate	262144	65580	65536
+BOUND144	blocked	8192	65580	65536
+BOUND144	blocked	65536	65580	65536
+BOUND144	blocked	262144	65580	65536
+--- PASS: TestMA144ScratchBound (0.28s)
+=== RUN   TestFB07SealedRawCarry
+=== RUN   TestFB07SealedRawCarry/two-hashes
+    zeros3_fb07_test.go:307: two-hashes writer_SHA=8192 sealed_SHA=8192 fallback=false
+=== RUN   TestFB07SealedRawCarry/altered-after-proof
+    zeros3_fb07_test.go:307: altered-after-proof writer_SHA=0 sealed_SHA=0 fallback=false
+=== RUN   TestFB07SealedRawCarry/compressed-source-fallback
+    zeros3_fb07_test.go:307: compressed-source-fallback writer_SHA=0 sealed_SHA=0 fallback=true
+--- PASS: TestFB07SealedRawCarry (0.05s)
+    --- PASS: TestFB07SealedRawCarry/two-hashes (0.02s)
+    --- PASS: TestFB07SealedRawCarry/altered-after-proof (0.02s)
+    --- PASS: TestFB07SealedRawCarry/compressed-source-fallback (0.01s)
+=== RUN   TestTierRebalance_MixedPacksAreRewritten
+--- PASS: TestTierRebalance_MixedPacksAreRewritten (0.45s)
+=== RUN   TestTierRebalance_DriftAndDuplicatesConverge
+--- PASS: TestTierRebalance_DriftAndDuplicatesConverge (0.92s)
+=== RUN   TestMA144ProofParity
+--- PASS: TestMA144ProofParity (0.11s)
+=== RUN   TestMA144RemoteProof
+REMOTE144	8	135
+--- PASS: TestMA144RemoteProof (1.46s)
+=== RUN   TestMA144ScratchBound
+BOUND144	raw	4096	4140	0
+BOUND144	raw	65536	65580	0
+BOUND144	raw	262144	65580	0
+BOUND144	deflate	4096	65580	4096
+BOUND144	deflate	65536	65580	65536
+BOUND144	deflate	262144	65580	65536
+BOUND144	blocked	8192	65580	65536
+BOUND144	blocked	65536	65580	65536
+BOUND144	blocked	262144	65580	65536
+--- PASS: TestMA144ScratchBound (0.88s)
+=== RUN   TestFB07SealedRawCarry
+=== RUN   TestFB07SealedRawCarry/two-hashes
+    zeros3_fb07_test.go:307: two-hashes writer_SHA=8192 sealed_SHA=8192 fallback=false
+=== RUN   TestFB07SealedRawCarry/altered-after-proof
+    zeros3_fb07_test.go:307: altered-after-proof writer_SHA=0 sealed_SHA=0 fallback=false
+=== RUN   TestFB07SealedRawCarry/compressed-source-fallback
+    zeros3_fb07_test.go:307: compressed-source-fallback writer_SHA=0 sealed_SHA=0 fallback=true
+--- PASS: TestFB07SealedRawCarry (0.28s)
+    --- PASS: TestFB07SealedRawCarry/two-hashes (0.20s)
+    --- PASS: TestFB07SealedRawCarry/altered-after-proof (0.04s)
+    --- PASS: TestFB07SealedRawCarry/compressed-source-fallback (0.03s)
+=== RUN   TestTierRebalance_MixedPacksAreRewritten
+--- PASS: TestTierRebalance_MixedPacksAreRewritten (0.46s)
+=== RUN   TestTierRebalance_DriftAndDuplicatesConverge
+--- PASS: TestTierRebalance_DriftAndDuplicatesConverge (0.47s)
+PASS

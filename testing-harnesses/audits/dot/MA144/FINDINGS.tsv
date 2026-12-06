@@ -1,0 +1,4 @@
+id	status	evidence	next
+MA144-F01	PATCH_READY	Stored and decoded scratch eliminates nearly all medium-width destination proof allocation; exact hashes and native records stay checked.	Select guarded patch only.
+MA144-F02	NO_BENEFIT	Reusing only stored input does not remove decoded output allocation on compressed records.	Keep as attribution control.
+MA144-F03	PROMISING_NEEDS_VALIDATION	Generic discarded CAS results are materialized in deep verify and replacement gates.	Use a separate proof-only wrapper; retain loose/pack precedence and active publication waiting.
