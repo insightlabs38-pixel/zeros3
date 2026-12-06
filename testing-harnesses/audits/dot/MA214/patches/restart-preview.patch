@@ -1,0 +1,33 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -26616,7 +26616,29 @@
+ 				if haveGroup && bytes.Equal(cp, lastGroup) {
+ 					// Another key folding into the group already emitted: it adds no
+ 					// result unit. Past a few, seek over the rest of the group.
+-					if folded++; folded == 8 {
++					folded++
++					jump := folded >= 32
++					if folded == 1 || folded == 8 {
++						it := view.base
++						if it.ok {
++							p := it.page
++							n := len(p.restarts) / 4
++							at := sort.Search(n, func(i int) bool { return p.restart(i) >= it.pos })
++							if at+1 < n {
++								first, err := p.restartKey(at + 1)
++								if err == nil && bytes.HasPrefix(first, []byte(lo)) && bytes.HasPrefix(first[len(bucket)+1:], cp) {
++									jump = true
++								}
++							}
++							if it.t != nil && it.pg+1 < it.t.pages() {
++								first := it.t.firstKey(it.pg + 1)
++								if bytes.HasPrefix(first, []byte(lo)) && bytes.HasPrefix(first[len(bucket)+1:], cp) {
++									jump = true
++								}
++							}
++						}
++					}
++					if jump {
+ 						end := nsPrefixEnd(string(cp))
+ 						if end == "" {
+ 							break

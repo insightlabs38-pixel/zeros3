@@ -25,3 +25,5 @@ and validate the producer guard before testing any later forward merge.
 - **MA210** sizes per-worker sealed history verification scratch to declared and verified body bounds. Apply MA210/patches/selected.patch after MA209; single-file-open remains a preview. Cumulative SHA-256: ea9c6640c15c231d6469b7a28e35a4bff979d7cec7f51b5d9bea91cbd786ac5c. Official producer identity unchanged.
 
 - **MA211** uses a 64 KiB V4 checkpoint writer, with identical publication bytes and proof. Apply MA211/patches/selected.patch after MA210; lazy/combined previews are not selected. Cumulative SHA-256: ef25b5c7aeda3b2b7ff55a504ab588e6d2a15379cfb78b11a94467108f5368d9. Official producer identity unchanged.
+
+- **MA214** reuses the existing V4 table iterator and key scratch on LIST seeks. Apply MA214/patches/selected.patch after MA211; this is the previously unselected MA10 patch now confirmed on native directory pages. Skip budget, page interpretation and wire tokens are unchanged. Cumulative SHA-256: 2736def76229004ec582466bab55b4692d1bcfc82ec14ba0e8411dec83f68de2. Official producer identity unchanged.
