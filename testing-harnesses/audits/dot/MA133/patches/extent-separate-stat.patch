@@ -1,0 +1,60 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -41659,6 +41659,7 @@
+ var remoteDiskOpenFiles = 256
+ 
+ type remoteDiskFile struct {
++	end        atomic.Int64   // monotonic observed end; -1 means unknown
+ 	f          *os.File       // nil while closed to stay under remoteDiskOpenFiles
+ 	slots      map[int64]bool // slots this process wrote or found intact (counted in used)
+ 	base       int64          // bytes found allocated at open, counted in used
+@@ -41666,6 +41667,14 @@
+ 	prev, next *remoteDiskFile // open-handle list
+ }
+ 
++func (f *remoteDiskFile) extend(n int64) {
++	for old := f.end.Load(); n > old; old = f.end.Load() {
++		if f.end.CompareAndSwap(old, n) {
++			return
++		}
++	}
++}
++
+ func openRemoteDiskCache(dir string, limit int64, stats *remoteStats) *remoteDiskCache {
+ 	if err := os.MkdirAll(dir, 0o755); err != nil {
+ 		log.Printf("zeros3: remote disk cache %s: %v; memory cache only", dir, err)
+@@ -41789,6 +41798,10 @@
+ 	}
+ 	if f == nil {
+ 		f = &remoteDiskFile{slots: map[int64]bool{}, base: allocatedBytes(path), last: c.clock}
++		f.end.Store(-1)
++		if info, err := fh.Stat(); err == nil {
++			f.extend(info.Size())
++		}
+ 		c.files[name] = f
+ 	}
+ 	f.f = fh
+@@ -41813,8 +41826,14 @@
+ 		c.stats.DiskMisses.Add(1)
+ 		return nil, false
+ 	}
++	off := idx * c.slot()
++	// A known extent only rejects misses; it never proves a slot valid.
++	if end := f.end.Load(); end >= 0 && off >= 0 && (off >= end || int64(n)+8 > end-off) {
++		c.stats.DiskMisses.Add(1)
++		return nil, false
++	}
+ 	buf := make([]byte, n+8)
+-	if _, err := fh.ReadAt(buf, idx*c.slot()); err != nil {
++	if _, err := fh.ReadAt(buf, off); err != nil {
+ 		c.stats.DiskMisses.Add(1)
+ 		return nil, false
+ 	}
+@@ -41882,6 +41901,7 @@
+ 	if _, err := fh.WriteAt(buf, idx*c.slot()); err != nil {
+ 		return
+ 	}
++	f.extend(idx*c.slot() + int64(len(buf)))
+ 	c.stats.DiskWrites.Add(1)
+ 	c.mu.Lock()
+ 	if !f.slots[idx] {

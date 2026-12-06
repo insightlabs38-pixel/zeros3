@@ -1,0 +1,5 @@
+Base is the MA132 selected source SHA-256 8459bc02528baaf685b3d30ad24b2ff6a925c27ad7f03beabe55cfa3cb69dd12. Both saved candidate patches apply independently with patch -p1 --fuzz=0. Fused candidate output SHA-256 is e56bf286da4b24943d7696c158ed44f822b1f083ad2cd9ac33792cd94b8a44e1. Neither is a subsequent preferred composition.
+
+Use design133.py / extent133_test.go for matched Go 1.27 tests, GOMAXPROCS=1 and a pinned CPU. The confirmation alternates base and fused with 200ms benchmark cells, six rounds. Use stats133.py on the logs. Run TestMA133ExtentGrowth and MA132's concurrent fixture under race. Root qualification includes Test(MA133.*|MA132.*|DF23DiskCache.*|F12RemoteDiskCacheHandleBound|DF23NativeRemoteSpans).
+
+For trace only, add a test-owned atomic counter at the out-of-file guard (increment immediately before DiskMisses) and compile with trace133_test.go. Run TestMA133NativeSkips/disk with a fresh ZEROS3_DF22_OUT receipt for every run. The native test uses local scratch storage and a loopback S3-compatible endpoint. No instrumentation is included in either candidate diff.
