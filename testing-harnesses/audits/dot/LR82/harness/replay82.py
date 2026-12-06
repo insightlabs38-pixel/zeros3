@@ -28,6 +28,9 @@ class Grouped:
         self.misses=0
         self.miss_bytes=0
         self.ghost_peak=0
+        self.streak=0
+        self.newgroups=0
+        self.peakgroups=0
     def trim(self,keep):
         if self.used+1<=self.cap:return
         target=self.cap*9//10
@@ -55,17 +58,23 @@ class Grouped:
             while len(self.ghost)>2*self.cap:self.ghost.popitem(last=False)
             self.ghost_peak=max(self.ghost_peak,len(self.ghost))
             if not exists and ("guard" not in self.mode or self.used>=self.cap*3//4):
-                self.denied+=1
-                return
+                if "escape" not in self.mode or self.streak<self.cap:
+                    self.streak+=1
+                    self.denied+=1
+                    return
         self.trim(file)
         if self.used+1>self.cap:
             self.denied+=1
             return
+        if file not in self.groups:
+            self.newgroups+=1
         g=self.groups.setdefault(file,{})
+        self.peakgroups=max(self.peakgroups,len(self.groups))
         g[i]=n
         self.groups.move_to_end(file)
         self.used+=1
         self.writes+=1
+        self.streak=0
         self.physical_writes+=n+8
         self.trim(file)
         assert self.used<=self.cap
@@ -75,7 +84,7 @@ class PerPage:
         self.cap=cap
         self.pages=collections.OrderedDict()
         self.misses=self.miss_bytes=self.writes=self.physical_writes=0
-        self.evfiles=self.evslots=self.denied=self.ghost_peak=0
+        self.evfiles=self.evslots=self.denied=self.ghost_peak=self.newgroups=self.peakgroups=0
     def touch(self,file,i,n):
         k=file,i
         if k in self.pages:
@@ -135,16 +144,20 @@ def unit():
 if __name__=="__main__":
     unit()
     sources=[(Path(s).stem,load(s)) for s in sys.argv[1:]]
-    sources.extend((k,list(synth(k,92051))) for k in ("scan-once","scan-loop","drift","large-reused"))
-    print("trace\trequests\tgroups\tcap_slots\tpolicy\tmisses\tmiss_bytes\twrite_slots\twrite_bytes\tevicted_groups\tevicted_slots\tdenied\tghost_lower_bound_bytes\tmiss_byte_ratio\twrite_ratio")
+    sources.extend((f"{k}-{seed}",list(synth(k,seed))) for seed in (92051,31802) for k in ("scan-once","scan-loop","drift","large-reused"))
+    print("trace\trequests\tgroups\tcap_slots\tpolicy\tmisses\tmiss_bytes\twrite_slots\twrite_bytes\tevicted_groups\tevicted_slots\tdenied\tghost_lower_bound_bytes\tmiss_byte_ratio\twrite_ratio\tnew_reclaim_units\tpeak_reclaim_units")
     for title,rs in sources:
         for cap in (32,96,256,768):
             baseline=None
-            for mode in ("lru","size","admit","size-admit","admit-guard","size-admit-guard","page-lru"):
+            for mode in ("lru","size","admit","size-admit","admit-guard","size-admit-guard","admit-guard-escape","size-admit-guard-escape","page-lru","seg16","seg64","seg256","seg64-admit-guard"):
                 c=PerPage(cap) if mode=="page-lru" else Grouped(cap,mode)
-                for f,i,n in rs:c.touch(f,i,n)
+                if mode.startswith("seg"):
+                    pages=int(mode.split('-')[0][3:])
+                    for f,i,n in rs:c.touch((f,i//pages),i,n)
+                else:
+                    for f,i,n in rs:c.touch(f,i,n)
                 if baseline is None:baseline=c
                 if hasattr(c,"groups"):assert sum(map(len,c.groups.values()))==c.used
                 print(title,len(rs),len({f for f,_,_ in rs}),cap,mode,c.misses,c.miss_bytes,
                       c.writes,c.physical_writes,c.evfiles,c.evslots,c.denied,16*c.ghost_peak,
-                      round(c.miss_bytes/baseline.miss_bytes,4),round(c.physical_writes/baseline.physical_writes,4),sep="\t")
+                      round(c.miss_bytes/baseline.miss_bytes,4),round(c.physical_writes/baseline.physical_writes,4),c.newgroups,c.peakgroups,sep="\t")
