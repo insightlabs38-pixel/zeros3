@@ -1,0 +1,60 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -12258,13 +12258,7 @@
+ 	return len(p), nil
+ }
+ 
+-func newPackCompressor() *packCompressor {
+-	fw, err := flate.NewWriter(io.Discard, packDeflateLevel)
+-	if err != nil {
+-		panic(err)
+-	}
+-	return &packCompressor{fw: fw}
+-}
++func newPackCompressor() *packCompressor { return &packCompressor{} }
+ 
+ // encode returns the payload and codec to store for data. The result
+ // aliases data or the compressor's buffer and is valid until the next call.
+@@ -12317,6 +12311,13 @@
+ 		}
+ 		return c.out.b, packCodecDeflate
+ 	}
++	if c.fw == nil {
++		fw, err := flate.NewWriter(io.Discard, packDeflateLevel)
++		if err != nil {
++			panic(err)
++		}
++		c.fw = fw
++	}
+ 	c.fw.Reset(&c.out)
+ 	if _, err := c.fw.Write(data); err != nil {
+ 		return data, packCodecRaw
+@@ -12451,9 +12452,9 @@
+ )
+ 
+ type pdContext struct {
+-	data []byte  // the dictionary's last pdMaxDist bytes
+-	head []int32 // hash -> 1 + latest position
+-	prev []int32 // position -> 1 + previous position with the same hash
++	data []byte   // the dictionary's last pdMaxDist bytes
++	head []uint16 // hash -> 1 + latest position
++	prev []uint16 // position -> 1 + previous position with the same hash
+ }
+ 
+ func pdHash(b []byte, i int) uint32 {
+@@ -12464,11 +12465,13 @@
+ 	if len(dict) > pdMaxDist {
+ 		dict = dict[len(dict)-pdMaxDist:]
+ 	}
+-	c := &pdContext{data: dict, head: make([]int32, 1<<pdHashBits), prev: make([]int32, len(dict))}
++	const n = 1 << pdHashBits
++	cells := make([]uint16, n+len(dict))
++	c := &pdContext{data: dict, head: cells[:n:n], prev: cells[n:]}
+ 	for i := 0; i+pdMinMatch <= len(dict); i++ {
+ 		h := pdHash(dict, i)
+ 		c.prev[i] = c.head[h]
+-		c.head[h] = int32(i + 1)
++		c.head[h] = uint16(i + 1)
+ 	}
+ 	return c
+ }

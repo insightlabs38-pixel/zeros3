@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -12451,9 +12451,9 @@
+ )
+ 
+ type pdContext struct {
+-	data []byte  // the dictionary's last pdMaxDist bytes
+-	head []int32 // hash -> 1 + latest position
+-	prev []int32 // position -> 1 + previous position with the same hash
++	data []byte   // the dictionary's last pdMaxDist bytes
++	head []uint16 // hash -> 1 + latest position
++	prev []uint16 // position -> 1 + previous position with the same hash
+ }
+ 
+ func pdHash(b []byte, i int) uint32 {
+@@ -12464,11 +12464,13 @@
+ 	if len(dict) > pdMaxDist {
+ 		dict = dict[len(dict)-pdMaxDist:]
+ 	}
+-	c := &pdContext{data: dict, head: make([]int32, 1<<pdHashBits), prev: make([]int32, len(dict))}
++	const n = 1 << pdHashBits
++	cells := make([]uint16, n+len(dict))
++	c := &pdContext{data: dict, head: cells[:n:n], prev: cells[n:]}
+ 	for i := 0; i+pdMinMatch <= len(dict); i++ {
+ 		h := pdHash(dict, i)
+ 		c.prev[i] = c.head[h]
+-		c.head[h] = int32(i + 1)
++		c.head[h] = uint16(i + 1)
+ 	}
+ 	return c
+ }

@@ -1,0 +1,3 @@
+# MA127 active checkpoint: remove unused writer state, shrink immutable indexes
+
+Five paired rounds show 804,712 to 56,552 allocated bytes per small worker, and 196,688 to 98,384 B per 16-KiB dictionary index. Existing fallback allocated the same 1,199,664 B in both lanes. The 48 live small workers held 37,491,840 B versus 1,579,856 B in the median heap difference after collection. This is a controlled heap delta, not RSS or the application under load. All seven physically indexed, deep-verified pack fixtures match digest, bytes and record distribution, including two dictionary copies and native records. Race, affected root and static qualification are in flight.
