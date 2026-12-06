@@ -133,16 +133,16 @@ import (
 //    61578    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //    80828    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
 //    92133    Global representation-graph optimization: closure cost, search, transitions (B6)
-//    98795    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//    99720    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   100852    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   102028    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   102972    Verified decoded-window cache (B9)
-//   105258    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   106548    Windowed and estimated similarity deltas (extracted dcore)
-//   108629    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   116739    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   123011    CLI dispatch, HTTP server/startup, and main
+//    98798    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//    99723    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   100855    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   102031    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   102975    Verified decoded-window cache (B9)
+//   105261    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   106551    Windowed and estimated similarity deltas (extracted dcore)
+//   108632    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   116742    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   123014    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -97212,24 +97212,25 @@ type rgPlanCache struct {
 //
 // BEGIN rgProducerSums
 var rgProducerSums = map[byte]string{
-	'C': "a8c48b6391a2b2a72d4762d6560d3193ca5de6aad2890f0859484317b6413a04",
-	'D': "b8aa7051aae497e21fcc8fa354b651cff1d3bddd2c5fa67c74f071aa1383b616",
-	'E': "b8aa7051aae497e21fcc8fa354b651cff1d3bddd2c5fa67c74f071aa1383b616",
+	'C': "763d3d6814dc0e8fb71e82677dfd5874fb069e742ed339da05d3131a6ce89683",
+	'D': "37c7573e30d1d6ccf976b9dfc9c5f4a0be71a9364407dde8c3697a08ef35d641",
+	'E': "37c7573e30d1d6ccf976b9dfc9c5f4a0be71a9364407dde8c3697a08ef35d641",
 	'F': "",
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "b97591cb371df39740ec9e9e80ed8ae9ce2f953995aaf734ded2acb6fe7ab5eb",
-	'P': "b97591cb371df39740ec9e9e80ed8ae9ce2f953995aaf734ded2acb6fe7ab5eb",
-	'R': "8a6a8c338256572c5983e739aeb40b884230ce97be421a55242c32d02ee45fb0",
-	'S': "63f3e7e840a3d894568b3f272e68adb3faa968c0ad50af85ae706cc6706ee661",
+	'O': "5ac4a90a9d4d1f01c9be9a3cc8db4766bac1ec12129647373d9cc1135b642408",
+	'P': "5ac4a90a9d4d1f01c9be9a3cc8db4766bac1ec12129647373d9cc1135b642408",
+	'R': "e1e3fe886a655c481f1e7d320f0b5857d38e2cda982769b769218c7ddc192769",
+	'S': "58419287e2a4e59ae5b8a3d70971d827427eeb9447f3d340f4514c5280d65a00",
 }
 
 // END rgProducerSums
 
 // rgBuildIdent is what a producer closure digest does not cover: the toolchain, the target and the build
-// settings (flags, tags, -X values; not -trimpath or -buildmode, which change file paths and linking only). ok is false for a binary built from a modified checkout: its source need
-// not match rgProducerSums, so it keeps the executable identity.
+// settings (flags, tags, -X values; not -trimpath or -buildmode, which change file paths and linking only).
+// ok is false for a binary built from a modified checkout: its source need not match rgProducerSums, so it
+// keeps the executable identity.
 var rgBuildIdent = sync.OnceValues(func() (string, bool) {
 	id := runtime.Version() + " " + runtime.GOOS + "/" + runtime.GOARCH
 	bi, ok := debug.ReadBuildInfo()
@@ -97251,7 +97252,9 @@ var rgBuildIdent = sync.OnceValues(func() (string, bool) {
 // does not change any key (a producer that reads it is in its closure).
 func rgNonZeroJSON(js []byte) []byte {
 	var m map[string]any
-	if json.Unmarshal(js, &m) != nil {
+	d := json.NewDecoder(bytes.NewReader(js))
+	d.UseNumber() // exact: two large integers must not round to one key
+	if d.Decode(&m) != nil {
 		return js
 	}
 	for k, v := range m {
@@ -97262,8 +97265,8 @@ func rgNonZeroJSON(js []byte) []byte {
 			if !x {
 				delete(m, k)
 			}
-		case float64:
-			if x == 0 {
+		case json.Number:
+			if f, err := x.Float64(); err == nil && f == 0 {
 				delete(m, k)
 			}
 		case string:

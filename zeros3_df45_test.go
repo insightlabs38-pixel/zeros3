@@ -969,18 +969,32 @@ func df45Analyze(src []byte, extraRoots map[byte][]string, cut map[string]bool) 
 	return res, len(all), nil
 }
 
-// df45Variant applies edit to zeros3.go's source and returns the producer sums of the result.
-func df45Variant(t *testing.T, src []byte, edit func(string) string) map[byte]string {
+var df45Sem = make(chan struct{}, 3)
+
+// df45Variant applies edit to zeros3.go's source and returns a function that waits for the producer sums of the
+// result (variants are analyzed concurrently).
+func df45Variant(t *testing.T, src []byte, edit func(string) string) func() map[byte]string {
 	t.Helper()
 	out := edit(string(src))
 	if out == string(src) {
 		t.Fatal("variant edit did not apply")
 	}
-	sums, _, err := df45ProducerSums([]byte(out))
-	if err != nil {
-		t.Fatal(err)
+	var sums map[byte]string
+	var err error
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		df45Sem <- struct{}{} // each analysis holds ~300 MB
+		defer func() { <-df45Sem }()
+		sums, _, err = df45ProducerSums([]byte(out))
+	}()
+	return func() map[byte]string {
+		<-done
+		if err != nil {
+			t.Fatal(err)
+		}
+		return sums
 	}
-	return sums
 }
 
 // df45InBody inserts stmt at the start of the body of the function whose declaration line starts with decl.
@@ -1006,50 +1020,52 @@ func TestDF45ProducerMutations(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	base, _, err := df45ProducerSums(src)
-	if err != nil {
-		t.Fatal(err)
-	}
-	same := func(name string, got map[byte]string, moved string) {
-		t.Helper()
-		for k, v := range base {
-			if strings.IndexByte(moved, k) >= 0 {
-				if got[k] == v && v != "" {
-					t.Errorf("%s: kind %c kept its identity", name, k)
-				}
-			} else if got[k] != v {
-				t.Errorf("%s: kind %c moved (%q -> %q)", name, k, v, got[k])
-			}
-		}
-	}
-	same("comment", df45Variant(t, src, df45InBody("func xdEncodeOpsPol(", "\t// DF45 doc-only variant: no token changes")), "")
-	same("unrelated", df45Variant(t, src, df45InBody("func runServe(", "\t_ = \"df45 unrelated\"")), "")
-	same("struct field", df45Variant(t, src, func(s string) string {
-		return strings.Replace(s, "\ntype rgGraph struct {\n", "\ntype rgGraph struct {\n\tdf45Unused int\n", 1)
-	}), "")
-	same("encoder", df45Variant(t, src, df45InBody("func xdEncodeOpsPol(", "\t_ = \"df45 producer\"")), "OP")
-	same("read table", df45Variant(t, src, df45InBody("func (g *rgGraph) readTab(", "\t_ = \"df45 producer\"")), "RS")
-	same("key construction", df45Variant(t, src, df45InBody("func (s *Store) newPlanCache(", "\t_ = \"df45 key\"")), "CDEOPRS")
-	// A function-typed variable the encoder calls: whoever assigns it joins the closure.
+	baseF := df45Variant(t, src, func(s string) string { return s + "\n" }) // a trailing newline: no token change
 	hook := func(s string) string {
 		s = strings.Replace(s, "\nfunc xdEncodeOpsPol(", "\nvar df45Hook func() int\n\nfunc df45Set() { df45Hook = func() int { return 4545 } }\n\nfunc xdEncodeOpsPol(", 1)
 		return df45InBody("func xdEncodeOpsPol(", "\tif df45Hook != nil {\n\t\t_ = df45Hook()\n\t}")(s)
 	}
-	hooked := df45Variant(t, src, hook)
-	same("hook", hooked, "OP")
-	moved := df45Variant(t, src, func(s string) string {
-		return strings.Replace(hook(s), "return 4545 }", "return 4546 }", 1)
-	})
-	if moved['P'] == hooked['P'] || moved['R'] != hooked['R'] {
-		t.Errorf("an edit to a function stored into a producer's hook: P %q -> %q, R %q -> %q", hooked['P'], moved['P'], hooked['R'], moved['R'])
+	checks := []struct {
+		name  string
+		got   func() map[byte]string
+		moved string
+	}{
+		{"comment", df45Variant(t, src, df45InBody("func xdEncodeOpsPol(", "\t// DF45 doc-only variant: no token changes")), ""},
+		{"unrelated", df45Variant(t, src, df45InBody("func runServe(", "\t_ = \"df45 unrelated\"")), ""},
+		{"struct field", df45Variant(t, src, func(s string) string {
+			return strings.Replace(s, "\ntype rgGraph struct {\n", "\ntype rgGraph struct {\n\tdf45Unused int\n", 1)
+		}), ""},
+		{"encoder", df45Variant(t, src, df45InBody("func xdEncodeOpsPol(", "\t_ = \"df45 producer\"")), "OP"},
+		{"read table", df45Variant(t, src, df45InBody("func (g *rgGraph) readTab(", "\t_ = \"df45 producer\"")), "RS"},
+		{"key construction", df45Variant(t, src, df45InBody("func (s *Store) newPlanCache(", "\t_ = \"df45 key\"")), "CDEOPRS"},
+		// a function-typed variable the encoder calls: whoever assigns it joins the closure
+		{"hook", df45Variant(t, src, hook), "OP"},
 	}
-	// An interface value from a package variable is unreviewed: the kind falls back to the executable identity.
+	moved := df45Variant(t, src, func(s string) string { return strings.Replace(hook(s), "return 4545 }", "return 4546 }", 1) })
+	// an interface value from a package variable is unreviewed: the kind falls back to the executable identity
 	esc := df45Variant(t, src, func(s string) string {
 		s = strings.Replace(s, "\nfunc xdEncodeOpsPol(", "\nvar df45W io.Writer\n\nfunc xdEncodeOpsPol(", 1)
 		return df45InBody("func xdEncodeOpsPol(", "\tif df45W != nil {\n\t\tdf45W.Write(nil)\n\t}")(s)
 	})
-	if esc['P'] != "" || esc['O'] != "" || esc['R'] != base['R'] {
-		t.Errorf("unreviewed escape: P %q O %q R %q", esc['P'], esc['O'], esc['R'])
+	base := baseF()
+	for _, c := range checks {
+		got := c.got()
+		for k, v := range base {
+			if strings.IndexByte(c.moved, k) >= 0 {
+				if got[k] == v && v != "" {
+					t.Errorf("%s: kind %c kept its identity", c.name, k)
+				}
+			} else if got[k] != v {
+				t.Errorf("%s: kind %c moved (%q -> %q)", c.name, k, v, got[k])
+			}
+		}
+	}
+	hooked, m := checks[6].got(), moved()
+	if m['P'] == hooked['P'] || m['R'] != hooked['R'] {
+		t.Errorf("an edit to a function stored into a producer's hook: P %q -> %q, R %q -> %q", hooked['P'], m['P'], hooked['R'], m['R'])
+	}
+	if e := esc(); e['P'] != "" || e['O'] != "" || e['R'] != base['R'] {
+		t.Errorf("unreviewed escape: P %q O %q R %q", e['P'], e['O'], e['R'])
 	}
 }
 
@@ -1121,9 +1137,13 @@ func TestDF45ModifiedBuildFallsBack(t *testing.T) {
 
 // TestDF45PolicyDefaults: a policy field at its zero value does not enter a key; a set one does.
 func TestDF45PolicyDefaults(t *testing.T) {
-	a := rgNonZeroJSON([]byte(`{"A":0,"B":false,"C":"","D":null,"E":[],"F":{},"G":1,"H":"x"}`))
+	a := rgNonZeroJSON([]byte(`{"A":0,"B":false,"C":"","D":null,"E":[],"F":{},"G":1,"H":"x","I":0.0}`))
 	if string(a) != `{"G":1,"H":"x"}` {
 		t.Fatalf("normalized %s", a)
+	}
+	// integers beyond float64 precision stay distinct
+	if x, y := rgNonZeroJSON([]byte(`{"A":9007199254740993}`)), rgNonZeroJSON([]byte(`{"A":9007199254740992}`)); bytes.Equal(x, y) {
+		t.Fatalf("large integers collapsed: %s", x)
 	}
 	l := df24Lab(t)
 	k := func(p OptimizePolicy) [32]byte { return l.s.newPlanCache(df24Policy(p).norm()).params['P'] }

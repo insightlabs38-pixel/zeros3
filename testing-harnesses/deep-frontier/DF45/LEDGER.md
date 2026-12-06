@@ -42,3 +42,10 @@
 - h45 holdout (19:43-19:53Z, `raw/h45`, binaries from the frozen candidate d5c43ca0, `variants.sha`): 15 lanes,
   M = 1 MiB. ALL PASS: R1 exact (15 lanes, every epoch, verify -deep clean); R2 0.380; R3 0.930; R4 (P 0/27 at
   the producer change, 0 misses at 7 and 12, every rep); R5 0.846 (off 1.62x prod); R6 0.926; R7 0.683; R8 1.012.
+- Post-holdout (labeled, 19:55-20:05Z): rgNonZeroJSON decodes numbers exactly (UseNumber; two integers above
+  2^53 could share a key); the mutation test analyzes its variants 3 at a time (54 -> 16 s wall, 1.2 GB peak);
+  comment wrap and source-map renumbering. Real-process SIGKILL check (`raw/crash/killtest.json`): 23 kills in 30
+  plan passes (default and 1 MiB budgets, cold and warm), every next pass equals the cache-off oracle plan, 0
+  corrupt, verify -deep clean; DF44 binary (9216c844) optimizes -apply and deep-verifies the DF45 store, and DF45
+  again after it.
+- Final engine candidate for qualification: zeros3.go 788574f6794ea583
