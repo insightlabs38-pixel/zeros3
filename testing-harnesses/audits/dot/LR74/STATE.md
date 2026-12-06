@@ -1,0 +1,1 @@
+LR74 closes PARTIAL. Preferred MA122 SHA 7656862225691384ff6d3b3e65d508b93fb6bc5bb93dee636ecd5b5b99e0b910. Closed base DF43 1d9128d56b31f1c3a7feb1a2d0c6530579cbaf34. DF44 heartbeat 498c31ba1689007c386c1277c0fbd0be14448885 is active, not eligible. Only audit/dot publication. Continue MA123 from preferred with a refreshed closed-base check.
