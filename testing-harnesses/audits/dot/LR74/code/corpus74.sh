@@ -1,0 +1,10 @@
+# Source with campaign scratch root in $d.
+p="$d/lr74/tmp"
+F="$d/lr52/tmp/assets"
+A="$d/lr71/tmp/inputs"
+R="$d/lr71/tmp/arch-inputs"
+G="$d/lr50/tmp/archives"
+C="$d/lr73/tmp/independent"
+export LR74_FIT="$d/ma122/tmp/split_index/zeros3.go:$A/System.Linq-R2R-10.0.4.dll:$F/nyc-yellow-2024-02.parquet:$G/go1.25.0.tar.gz:$A/FSharp.Core-10.0.100.dll:$F/pa_delta.parquet"
+export LR74_HELD="$C/Microsoft.CodeAnalysis.CSharp-4.14.0.dll:$C/Dapper-2.1.66.dll:$R/System.Net.Http-R2Rwin-10.0.4.dll:$A/System.Private.CoreLib-R2R-10.0.4.dll:$F/nyc-green-2025-01.parquet:$F/pa_brotli_q11.parquet:$G/sqlite-3.50.4.tar.gz:$G/libarchive-3.8.1.tar.gz"
+export LR74_FRESH="$p/papers/f3.pdf:$p/papers/lzd.pdf:$F/dd_none.parquet:$F/dd_zstd.parquet:$C/Microsoft.CodeAnalysis.CSharp-4.13.0.dll:/usr/bin/bash:/usr/bin/git"

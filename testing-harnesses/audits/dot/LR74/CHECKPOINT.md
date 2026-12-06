@@ -1,0 +1,5 @@
+# LR74 active: native regret pilot
+
+All first-pass V1 packs verified. A long-period repeated random control really defeats a first-order histogram, but the independent fallback already compresses much of it. A stronger low-transition synthetic control improves materially under native coding; it is not a real-world adoption claim. On eight authentic first-held families, always-try reduced NYC Green archives about 1.40% and the Brotli Parquet about 1.66%, with unchanged per-record point read p95 to first approximation. However always-try performed 16 unnecessary native block attempts on each of two gzipped archives without a single saved byte. Generic six-match rescue still admitted several false positives. Stop conditions must charge native attempts; a match count is not enough.
+
+The next pre-registered family of gates extends exact repeat anchors to verify geometric byte coverage before an expensive trial, with separately frozen new PDF/ELF/Parquet witnesses. V1 storage bodies, codec selection, exact sample windows and elapsed cost remain the comparison, and preferred engine is not modified.
