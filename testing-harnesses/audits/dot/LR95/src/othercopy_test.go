@@ -118,6 +118,11 @@ func TestLR95OtherVerifiedCopy(t *testing.T) {
 			for j := range 3 {
 				k := (j + rep) % 3
 				remoteStores.Delete(dir)
+				rs, err := remoteStoreFor(dir)
+				if err != nil {
+					t.Fatal(err)
+				}
+				remoteBase := rs.snapshot()
 				prev := req.Load()
 				width := 8 * time.Millisecond
 				if k == 0 {
@@ -139,7 +144,7 @@ func TestLR95OtherVerifiedCopy(t *testing.T) {
 					t.Fatalf("incorrect proof %v", e)
 				}
 				n := done()
-				fmt.Printf("LR95COPY %t %d %d %d %d %d %d %d\n", skew, rep, k, ns, time.Since(start).Nanoseconds(), n, req.Load()-prev, first2-last1)
+				fmt.Printf("LR95COPY %t %d %d %d %d %d %d %d %d\n", skew, rep, k, ns, time.Since(start).Nanoseconds(), n, req.Load()-prev, first2-last1, remoteStatsDelta(rs.snapshot(), remoteBase).GetBytes)
 			}
 		}
 	}
