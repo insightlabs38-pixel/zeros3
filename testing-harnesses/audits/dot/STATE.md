@@ -1,5 +1,5 @@
 # Campaign state
 
-MA167 active. Base remains MA166 4153db675288bf65623cd1e8b4cfb459598377afa8ea55c52f2c6ea1ec095a3e.
-Native J2 replay validates every rotated recipe file as before. Bounded reuse of verified decode and scratch sharply reduces temporary allocation on rotated recipes; qualification and capacity controls in progress.
-Publication audit/dot only.
+MA167 complete. Preferred source SHA-256 92c9f45b630c678add6e57e3969e13e957c1bd0afa95066a192e8763c8c5deba.
+J2 recipe replay uses bounded decoded refs and scratch; every formerly verified nonadjacent root/leaf is still reread and authenticated.
+Next LR105: actual native durability groups versus offline recipe dictionary size. Publication audit/dot only.

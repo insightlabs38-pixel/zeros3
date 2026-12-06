@@ -1,0 +1,23 @@
+=== RUN   TestMA167CachedDecodeRechecksCurrentLeaf
+=== RUN   TestMA167CachedDecodeRechecksCurrentLeaf/1
+--- PASS: TestMA167CachedDecodeRechecksCurrentLeaf (0.01s)
+    --- PASS: TestMA167CachedDecodeRechecksCurrentLeaf/1 (0.01s)
+=== RUN   TestMA167BoundedExactDecodeWitness
+--- PASS: TestMA167BoundedExactDecodeWitness (0.03s)
+=== RUN   TestFBJ2GroupedReplay
+=== RUN   TestFBJ2GroupedReplay/complete
+=== RUN   TestFBJ2GroupedReplay/footer-cut
+=== RUN   TestFBJ2GroupedReplay/reordered
+--- PASS: TestFBJ2GroupedReplay (0.03s)
+    --- PASS: TestFBJ2GroupedReplay/complete (0.01s)
+    --- PASS: TestFBJ2GroupedReplay/footer-cut (0.01s)
+    --- PASS: TestFBJ2GroupedReplay/reordered (0.00s)
+=== RUN   TestFBJ2GroupedDamageRefuses
+--- PASS: TestFBJ2GroupedDamageRefuses (0.00s)
+=== RUN   TestFBJ2GroupedGolden
+--- PASS: TestFBJ2GroupedGolden (0.00s)
+=== RUN   TestFBJ2SignedEngine
+    zeros3_fbj2_signed_test.go:169: set FBJ2_ARCHIVE to a pinned C19 gzip input
+--- SKIP: TestFBJ2SignedEngine (0.00s)
+PASS
+ok  	zeros3	0.077s

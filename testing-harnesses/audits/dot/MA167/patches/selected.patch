@@ -1,0 +1,150 @@
+--- zeros3.go
++++ zeros3.go
+@@ -24308,10 +24308,13 @@
+ // strIntern shares the backing array of the few strings a journal repeats in
+ // every frame (bucket, content type, reason); a nil intern just copies.
+ type strIntern struct {
+-	m        map[string]string
+-	partPage string
+-	partSize int64
+-	partRefs []chunkRef
++	m                  map[string]string
++	partPage           string
++	partSize           int64
++	partRefs           []chunkRef
++	partWitness167     []partWitness167
++	partWitnessRefs167 int
++	partFiles167       [2][]byte
+ }
+ 
+ func (in *strIntern) get(v []byte) string {
+@@ -30344,6 +30347,30 @@
+ 	return hex.EncodeToString(sum[:]), nil
+ }
+ 
++type partWitness167 struct {
++	key  string
++	size int64
++	refs []chunkRef
++}
++
++func readRecipeScratch167(path string, storage *[]byte) ([]byte, error) {
++	f, e := os.Open(path)
++	if e != nil {
++		return nil, e
++	}
++	defer f.Close()
++	if *storage == nil {
++		*storage = make([]byte, journalPartPageLimit+1)
++	}
++	n, e := io.ReadFull(f, *storage)
++	if e == nil {
++		return (*storage)[:n], nil
++	}
++	if e != io.EOF && e != io.ErrUnexpectedEOF {
++		return nil, e
++	}
++	return (*storage)[:n], nil
++}
+ func (s *Store) multipartPageRefs(ref string, inline []chunkRef, size int64) ([]chunkRef, error) {
+ 	if ref == "" {
+ 		return inline, nil
+@@ -30355,6 +30382,19 @@
+ 	if in := s.replayIn; in != nil && in.partPage == ref && in.partSize == size {
+ 		return in.partRefs, nil
+ 	}
++
++	in := s.replayIn
++	var witness []chunkRef
++	if in != nil {
++		for k, w := range in.partWitness167 {
++			if w.key == ref && w.size == size {
++				witness = w.refs
++				copy(in.partWitness167[1:k+1], in.partWitness167[:k])
++				in.partWitness167[0] = w
++				break
++			}
++		}
++	}
+ 	root, err := decodeHexSHA256(ref)
+ 	if err != nil {
+ 		return nil, err
+@@ -30362,7 +30402,17 @@
+ 	dir := filepath.Join(s.root, "journal", journalPartPagesDir)
+ 	read := func(sum [32]byte, want string) ([]byte, int, error) {
+ 		path := filepath.Join(dir, hex.EncodeToString(sum[:]))
+-		body, err := readBoundedFile(path, journalPartPageLimit)
++		var body []byte
++		var err error
++		if in != nil {
++			slot := 0
++			if want == journalPartPageLeaf {
++				slot = 1
++			}
++			body, err = readRecipeScratch167(path, &in.partFiles167[slot])
++		} else {
++			body, err = readBoundedFile(path, journalPartPageLimit)
++		}
+ 		if err != nil {
+ 			return nil, 0, err
+ 		}
+@@ -30380,26 +30430,56 @@
+ 		return nil, err
+ 	}
+ 	var total int64
+-	refs := make([]chunkRef, 0, count)
++	var refs []chunkRef
++	if witness == nil {
++		refs = make([]chunkRef, 0, count)
++	}
++	seen := 0
+ 	for child := range slices.Chunk(children, sha256.Size) {
+ 		body, n, err := read([32]byte(child), journalPartPageLeaf)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		if n != min(count-len(refs), journalPartPageRows) {
++		if n != min(count-seen, journalPartPageRows) {
+ 			return nil, errors.New("multipart page leaf disagrees with index count")
+ 		}
++		seen += n
++		if witness != nil {
++			continue
++		}
+ 		for row := range slices.Chunk(body, journalPartPageRow) {
+ 			length := int64(binary.LittleEndian.Uint32(row[sha256.Size:]))
+ 			total += length
+-			refs = append(refs, chunkRef{SHA256: hex.EncodeToString(row[:sha256.Size]), Length: length})
++			digest := hex.EncodeToString(row[:sha256.Size])
++			refs = append(refs, chunkRef{SHA256: digest, Length: length})
+ 		}
+ 	}
++	if witness != nil {
++		// Every root/leaf file above was read and authenticated again.
++		// The cached decode is from these exact bytes at this size.
++		if len(witness) != count || seen != count {
++			return nil, errors.New("multipart page total disagrees with journal part")
++		}
++		refs, total = witness, size
++	}
+ 	if len(refs) != count || total != size {
+ 		return nil, errors.New("multipart page total disagrees with journal part")
+ 	}
+ 	if in := s.replayIn; in != nil {
+ 		in.partPage, in.partSize, in.partRefs = ref, size, refs
++		if witness == nil && len(refs) <= 1024 {
++			const entries, refsBudget = 48, 12288
++			for len(in.partWitness167) >= entries || in.partWitnessRefs167+len(refs) > refsBudget {
++				k := len(in.partWitness167) - 1
++				in.partWitnessRefs167 -= len(in.partWitness167[k].refs)
++				in.partWitness167[k] = partWitness167{}
++				in.partWitness167 = in.partWitness167[:k]
++			}
++			in.partWitnessRefs167 += len(refs)
++			in.partWitness167 = append(in.partWitness167, partWitness167{})
++			copy(in.partWitness167[1:], in.partWitness167)
++			in.partWitness167[0] = partWitness167{ref, size, refs}
++		}
+ 	}
+ 	return refs, nil
+ }

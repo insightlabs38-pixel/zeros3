@@ -1,0 +1,7 @@
+hypothesis	disposition	evidence
+Reread then reuse exact immutable decode	selected	32 rotations 108.39 to 7.13 MB; same 4864 verified reads with scratch
+Private root and leaf read scratch	selected	Scratch alone reduced 32 rotations to about 70.70 MB
+16 entry decode set	not selected as final cap	Cannot cover 32-way rotation; combined variant remained at 70.71 MB
+48 entries plus 12288-ref limit	selected	Exact cap tested; 8 replays 653.83 to 45.53 MB and 0.369x time
+Hex interning only	control	0.699x on 12 overlap, weaker than exact decode reuse
+Bypass rereading nonadjacent cache hits	not used	Missing current leaf still rejects in direct cache-control test
