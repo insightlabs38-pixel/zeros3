@@ -23,12 +23,15 @@ import (
 	"go/token"
 	"go/types"
 	"maps"
+	"math/rand/v2"
 	"os"
+	"path/filepath"
 	"slices"
 	"sort"
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 )
 
 // df45Cut: declarations the producer closures do not enter, each with its contract.
@@ -728,6 +731,11 @@ func df45Analyze(src []byte, extraRoots map[byte][]string, cut map[string]bool) 
 			if sel == nil || sel.Kind() != types.MethodVal || recvName(sel.Obj().(*types.Func)) != "rgPlanCache" {
 				return true
 			}
+			switch s.Sel.Name { // path: an existence probe, which schedules work but neither builds nor reads an entry
+			case "get", "put", "key", "touch":
+			default:
+				return true
+			}
 			if bl, ok := c.Args[0].(*ast.BasicLit); ok && bl.Kind == token.CHAR {
 				ch, _, _, _ := strconv.UnquoteChar(bl.Value[1:len(bl.Value)-1], '\'')
 				if !seen[byte(ch)] {
@@ -1126,5 +1134,69 @@ func TestDF45PolicyDefaults(t *testing.T) {
 	p.noResidual = true
 	if k(OptimizePolicy{}) == k(p) {
 		t.Fatal("an internal switch did not change the key")
+	}
+}
+
+// TestDF45ValueAdmission: with the budget full, a new entry displaces unused entries of a lower rank that were
+// there before the pass (least recently used first), never its own rank or one the pass used; when the lower
+// ranks cannot free enough it is refused and nothing is displaced. ZEROS3_PLAN_CACHE_EVICT=refuse is the DF28
+// rule (control).
+func TestDF45ValueAdmission(t *testing.T) {
+	dir := t.TempDir()
+	open := func() *rgPlanCache {
+		return &rgPlanCache{dir: filepath.Join(dir, rgPlanCacheDir), budget: 64 << 10, start: time.Now(), used: map[string]bool{}}
+	}
+	payload := func(i int) []byte { // incompressible: one 4 KiB-rounded block pair per entry
+		b := make([]byte, 6000)
+		r := rand.New(rand.NewPCG(uint64(i), 45))
+		for k := range b {
+			b[k] = byte(r.Uint32())
+		}
+		return b
+	}
+	key := func(kind byte, i int) [32]byte { return sha256.Sum256(fmt.Append(nil, kind, i)) }
+	c := open()
+	for i := range 8 { // 8 entries x 8 KiB fill the 64 KiB budget
+		c.put('D', key('D', i), payload(i))
+	}
+	c.finish(false)
+	if c.st.Written != 8 || c.st.Skipped != 0 {
+		t.Fatalf("fill: %+v", c.st)
+	}
+	time.Sleep(10 * time.Millisecond)
+	c = open()
+	if c.get('D', key('D', 0)) == nil { // used by this pass: never displaced
+		t.Fatal("entry missing")
+	}
+	for i := range 3 {
+		c.put('P', key('P', i), payload(100+i))
+	}
+	if c.st.Written != 3 || c.st.Evicted != 3 {
+		t.Fatalf("P entries did not displace unused D entries: %+v", c.st)
+	}
+	if c.get('D', key('D', 0)) == nil || c.get('D', key('D', 1)) != nil {
+		t.Fatal("displaced the used entry, or kept the least recently used one")
+	}
+	c.put('D', key('D', 50), payload(50)) // same rank: refused
+	if c.st.Skipped != 1 {
+		t.Fatalf("an equal rank displaced: %+v", c.st)
+	}
+	c.finish(false)
+	// a pass that needs more than the lower ranks hold displaces nothing
+	time.Sleep(10 * time.Millisecond)
+	c = open()
+	big := slices.Concat(payload(300), payload(301), payload(302), payload(303), payload(304), payload(305), payload(306), payload(307), payload(308), payload(309), payload(310), payload(311))
+	c.put('S', key('S', 0), big)
+	if c.st.Written != 0 || c.st.Evicted != 0 {
+		t.Fatalf("an entry that cannot fit displaced others: %+v", c.st)
+	}
+	// control: refuse when full
+	rgPlanCacheRefuse = true
+	t.Cleanup(func() { rgPlanCacheRefuse = false })
+	for i := range 16 {
+		c.put('S', key('S', 1+i), payload(200+i))
+	}
+	if c.st.Skipped < 8 || c.st.Evicted != 0 {
+		t.Fatalf("refuse control displaced: %+v", c.st)
 	}
 }

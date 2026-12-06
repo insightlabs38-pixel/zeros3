@@ -97212,23 +97212,23 @@ type rgPlanCache struct {
 //
 // BEGIN rgProducerSums
 var rgProducerSums = map[byte]string{
-	'C': "d18d7c1f0887907dfa3942a957fad12cd6fe2cb8895ac331d4d5bc78e313827b",
-	'D': "544373e8fe0952f451c67ed330a04816ecdef46fad3c13ec7136a80070ee1f36",
-	'E': "544373e8fe0952f451c67ed330a04816ecdef46fad3c13ec7136a80070ee1f36",
+	'C': "a8c48b6391a2b2a72d4762d6560d3193ca5de6aad2890f0859484317b6413a04",
+	'D': "b8aa7051aae497e21fcc8fa354b651cff1d3bddd2c5fa67c74f071aa1383b616",
+	'E': "b8aa7051aae497e21fcc8fa354b651cff1d3bddd2c5fa67c74f071aa1383b616",
 	'F': "",
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "686d74022d45804ce1bbe6b749459844db7fd40bcd397b74d6f112b4a0e68cd9",
-	'P': "686d74022d45804ce1bbe6b749459844db7fd40bcd397b74d6f112b4a0e68cd9",
-	'R': "24f48be8a2bd52ddab98631146df66d7a47d1dc90c062d32f9aa1f58c9e56a55",
-	'S': "bac9172a9ab0aa5d28affe985cd1ac6bd193ae7d39fa765dd928727d868c387a",
+	'O': "b97591cb371df39740ec9e9e80ed8ae9ce2f953995aaf734ded2acb6fe7ab5eb",
+	'P': "b97591cb371df39740ec9e9e80ed8ae9ce2f953995aaf734ded2acb6fe7ab5eb",
+	'R': "8a6a8c338256572c5983e739aeb40b884230ce97be421a55242c32d02ee45fb0",
+	'S': "63f3e7e840a3d894568b3f272e68adb3faa968c0ad50af85ae706cc6706ee661",
 }
 
 // END rgProducerSums
 
 // rgBuildIdent is what a producer closure digest does not cover: the toolchain, the target and the build
-// settings (flags, tags, -X values). ok is false for a binary built from a modified checkout: its source need
+// settings (flags, tags, -X values; not -trimpath or -buildmode, which change file paths and linking only). ok is false for a binary built from a modified checkout: its source need
 // not match rgProducerSums, so it keeps the executable identity.
 var rgBuildIdent = sync.OnceValues(func() (string, bool) {
 	id := runtime.Version() + " " + runtime.GOOS + "/" + runtime.GOARCH
@@ -97240,7 +97240,7 @@ var rgBuildIdent = sync.OnceValues(func() (string, bool) {
 		if kv.Key == "vcs.modified" && kv.Value == "true" {
 			return id, false
 		}
-		if !strings.HasPrefix(kv.Key, "vcs") {
+		if !strings.HasPrefix(kv.Key, "vcs") && kv.Key != "-trimpath" && kv.Key != "-buildmode" { // paths, linking
 			id += "\x00" + kv.Key + "=" + kv.Value
 		}
 	}
@@ -97372,12 +97372,35 @@ func (c *rgPlanCache) key(kind byte, parts ...[]byte) [32]byte {
 	return k
 }
 
-func (c *rgPlanCache) path(k [32]byte) string { return filepath.Join(c.dir, hex.EncodeToString(k[:])) }
+// path names an entry by its kind letter and key, so a scan knows each entry's kind without reading it.
+func (c *rgPlanCache) path(kind byte, k [32]byte) string {
+	return filepath.Join(c.dir, string(rune(kind))+hex.EncodeToString(k[:]))
+}
+
+// rgPlanCacheRank orders the kinds by the regeneration CPU an entry's bytes save (F20 dev ablations, F20-I008):
+// when the budget is full, an entry may displace unused entries of a lower rank. Unknown names rank lowest.
+func rgPlanCacheRank(kind byte) int {
+	switch kind {
+	case 'S':
+		return 6
+	case 'P':
+		return 5
+	case 'R':
+		return 4
+	case 'L':
+		return 3
+	case 'F':
+		return 2
+	case 'D', 'E', 'N':
+		return 1
+	}
+	return 0
+}
 
 // get returns an entry's payload, or nil. A file that does not carry its own key and a valid CRC is
 // removed: the next pass recomputes and rewrites it.
 func (c *rgPlanCache) get(kind byte, k [32]byte) []byte {
-	p := c.path(k)
+	p := c.path(kind, k)
 	f, err := os.Open(p)
 	if err != nil {
 		return nil
@@ -97423,7 +97446,7 @@ func (c *rgPlanCache) put(kind byte, k [32]byte, raw []byte) {
 	zw.Write(raw)
 	zw.Close()
 	payload := z.Bytes()
-	if len(payload) > rgPlanCacheEntry-64 || !c.room(int64(len(payload)+45)) {
+	if len(payload) > rgPlanCacheEntry-64 || !c.room(kind, int64(len(payload)+45)) {
 		return
 	}
 	b := make([]byte, 0, len(payload)+45)
@@ -97445,20 +97468,20 @@ func (c *rgPlanCache) put(kind byte, k [32]byte, raw []byte) {
 		err = cerr
 	}
 	if err == nil {
-		err = os.Rename(f.Name(), c.path(k))
+		err = os.Rename(f.Name(), c.path(kind, k))
 	}
 	if err != nil {
 		os.Remove(f.Name())
 		return
 	}
-	c.use(c.path(k))
+	c.use(c.path(kind, k))
 	c.st.Written++
 	c.st.WrittenBytes += int64(len(b))
 }
 
 // touch marks an entry this pass did not need to read as still live, if it exists.
-func (c *rgPlanCache) touch(k [32]byte) {
-	p, now := c.path(k), time.Now()
+func (c *rgPlanCache) touch(kind byte, k [32]byte) {
+	p, now := c.path(kind, k), time.Now()
 	if os.Chtimes(p, now, now) == nil {
 		c.use(p)
 	}
@@ -97474,6 +97497,7 @@ type rgPlanEnt struct {
 	name string
 	size int64
 	t    time.Time
+	gone bool // evicted by room during this pass
 }
 
 // scan lists the entries a pass found, least recently used first, and clears staging a crash left.
@@ -97501,17 +97525,47 @@ func (c *rgPlanCache) scan() {
 		if st, ok := info.Sys().(*syscall.Stat_t); ok {
 			n = max(n, st.Blocks*512)
 		}
-		c.old = append(c.old, rgPlanEnt{e.Name(), n, info.ModTime()})
+		c.old = append(c.old, rgPlanEnt{name: e.Name(), size: n, t: info.ModTime()})
 		c.total += n
 	}
 	slices.SortFunc(c.old, func(a, b rgPlanEnt) int { return cmp.Or(a.t.Compare(b.t), strings.Compare(a.name, b.name)) })
 }
 
-// room charges a new entry against the budget. False: the entry is not written. A pass never evicts
-// during its run, when it cannot know which entries it still needs; finish does.
-func (c *rgPlanCache) room(n int64) bool {
+// room charges a new entry of a kind against the budget. False: the entry is not written. When the budget is
+// full, the entry displaces entries of a lower rank (rgPlanCacheRank) that were there before this pass and that
+// it has not used, least recently used first, if they free enough; otherwise it is refused (DF45). A pass
+// never displaces an entry of its own rank or higher, nor one it used, so it cannot churn its own working set.
+func (c *rgPlanCache) room(kind byte, n int64) bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
 	c.scan()
 	n = (n + 4095) &^ 4095 // allocation, not length: small entries hold whole blocks
+	if c.total+n > c.budget && !rgPlanCacheRefuse {
+		var free int64
+		var victims []int
+		for i, e := range c.old {
+			if c.total+n-free <= c.budget {
+				break
+			}
+			ek := byte(0) // a name without a kind letter (before DF45) ranks lowest
+			if len(e.name) == 65 {
+				ek = e.name[0]
+			}
+			if e.gone || c.used[e.name] || !e.t.Before(c.start) || rgPlanCacheRank(ek) >= rgPlanCacheRank(kind) {
+				continue
+			}
+			victims, free = append(victims, i), free+e.size
+		}
+		if c.total+n-free <= c.budget {
+			for _, i := range victims {
+				if os.Remove(filepath.Join(c.dir, c.old[i].name)) == nil || !fileExists(filepath.Join(c.dir, c.old[i].name)) {
+					c.old[i].gone = true
+					c.total -= c.old[i].size
+					c.st.Evicted++
+				}
+			}
+		}
+	}
 	if c.total+n > c.budget || !cacheSpare(filepath.Dir(c.dir), n) {
 		c.st.Skipped++
 		c.skipped += n
@@ -97520,6 +97574,9 @@ func (c *rgPlanCache) room(n int64) bool {
 	c.total += n
 	return true
 }
+
+// rgPlanCacheRefuse (control: ZEROS3_PLAN_CACHE_EVICT=refuse) restores DF28's refuse-when-full rule.
+var rgPlanCacheRefuse = os.Getenv("ZEROS3_PLAN_CACHE_EVICT") == "refuse"
 
 // finish evicts entries this pass did not use, least recently used first. Entries it used are kept even
 // when they fill the budget, and new entries then are not written: a working set larger than the budget
@@ -99219,7 +99276,7 @@ func (g *rgGraph) regionCands(m *authMigrator, v int32, byKey map[string][]int32
 		if cs, ok := g.decodeCandSet(b); ok {
 			g.pc.st.ShortlistHits++
 			// the target's estimates are read only when a shortlist changes; they stay live with it
-			g.pc.touch(g.pc.key('E', rgSizeKey(nd.sha, nd.size)))
+			g.pc.touch('E', g.pc.key('E', rgSizeKey(nd.sha, nd.size)))
 			ds.Singles += len(cs.singles)
 			return cs
 		}
@@ -99283,7 +99340,7 @@ func (g *rgGraph) warmVerify(m *authMigrator, block []int32, byKey map[string][]
 		}
 		var est *rgEstimates
 		if g.pc != nil && nd.canon == nil && !nd.deep {
-			if _, err := os.Stat(g.pc.path(g.shortlistKey(v, cands))); err == nil {
+			if _, err := os.Stat(g.pc.path('D', g.shortlistKey(v, cands))); err == nil {
 				continue // verifyShortlist will not run
 			}
 			est = g.estimates(v)
@@ -99473,7 +99530,7 @@ func (g *rgGraph) pairCached(v, u int32) bool {
 		return false
 	}
 	k := g.pc.key('P', []byte{'m'}, rgSizeKey(nd.sha, nd.size), rgSizeKey(g.nodes[u].sha, g.nodes[u].size))
-	_, err := os.Stat(g.pc.path(k))
+	_, err := os.Stat(g.pc.path('P', k))
 	return err == nil
 }
 
