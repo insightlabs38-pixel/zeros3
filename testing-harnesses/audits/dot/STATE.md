@@ -1,2 +1,2 @@
 # Audit checkpoint
-MA206 active: avoid plan-cache key/path allocation and duplicate directory sorting. Exact native inventory and guard qualification in progress.
+MA206 complete, tested preview only: cache inventory gains are local. MA205 selected chain retained. Next MA207: grouped journal replay copy and validation controls.

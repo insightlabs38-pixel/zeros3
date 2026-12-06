@@ -1,0 +1,97 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -100054,17 +100054,17 @@
+ //
+ // BEGIN rgProducerSums
+ var rgProducerSums = map[byte]string{
+-	'C': "b4f5f22b5e1392273bf8a2a622f0e242d74e14f45e1cb695f4709883262a9ed8",
+-	'D': "cf8fafe37559ac86ff204ac7124e80ac0c9f2539d1769e811d2ad38378599761",
+-	'E': "cf8fafe37559ac86ff204ac7124e80ac0c9f2539d1769e811d2ad38378599761",
++	'C': "417c6b0c15d8acbd1d09f0b0e66ec9560158e14f762a538d374d54520452d524",
++	'D': "29440852b37ecdabf79b2526423b5b9551db62fe942ee8de11391fe8de5a1005",
++	'E': "29440852b37ecdabf79b2526423b5b9551db62fe942ee8de11391fe8de5a1005",
+ 	'F': "",
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "eef039e67b8fe897436b75294b74c2d0c3bf37936039fff570beec8fd233a591",
+-	'P': "eef039e67b8fe897436b75294b74c2d0c3bf37936039fff570beec8fd233a591",
+-	'R': "9dba72bc444a3c578eada4285df32c9d48ac6cdbb63ceefb0dac507f419adadf",
+-	'S': "537f415012315a45f531d7a53315b349ebda176aea61cd64e9b7a815a2b1eb35",
++	'O': "45d789e1a09defbc2640768a4bb0bba8021e4ec39144401ce43049c62448d680",
++	'P': "45d789e1a09defbc2640768a4bb0bba8021e4ec39144401ce43049c62448d680",
++	'R': "a5e451093e5b5ecc3090d636070b70b4b1b7c694a1ee19e137024082cfc732c8",
++	'S': "637684fcb463129492ab7ce46a9cdd25f24b7f784ae1615cf271bda0de40d808",
+ }
+ 
+ // END rgProducerSums
+@@ -100231,13 +100231,19 @@
+ 		h.Write(p)
+ 	}
+ 	var k [32]byte
+-	copy(k[:], h.Sum(nil))
++	h.Sum(k[:0])
+ 	return k
+ }
+ 
+ // path names an entry by its kind letter and key, so a scan knows each entry's kind without reading it.
+ func (c *rgPlanCache) path(kind byte, k [32]byte) string {
+-	return filepath.Join(c.dir, string(rune(kind))+hex.EncodeToString(k[:]))
++	if kind >= 128 {
++		return filepath.Join(c.dir, string(rune(kind))+hex.EncodeToString(k[:]))
++	}
++	var base [65]byte
++	base[0] = kind
++	hex.Encode(base[1:], k[:])
++	return filepath.Join(c.dir, string(base[:]))
+ }
+ 
+ // rgPlanCacheRank orders the kinds by the regeneration CPU an entry's bytes save (F20 dev ablations, F20-I008):
+@@ -100372,14 +100378,15 @@
+ 	if cerr := f.Close(); err == nil {
+ 		err = cerr
+ 	}
++	path := c.path(kind, k)
+ 	if err == nil {
+-		err = os.Rename(f.Name(), c.path(kind, k))
++		err = os.Rename(f.Name(), path)
+ 	}
+ 	if err != nil {
+ 		os.Remove(f.Name())
+ 		return
+ 	}
+-	c.use(c.path(kind, k))
++	c.use(path)
+ 	c.st.Written++
+ 	c.st.WrittenBytes += int64(len(b))
+ }
+@@ -100410,8 +100417,27 @@
+ 	if c.scanned {
+ 		return
+ 	}
+-	c.scanned, c.old, c.total = true, nil, 0
+-	ents, err := os.ReadDir(c.dir)
++	previous := c.old
++	c.scanned, c.old, c.total = true, previous[:0], 0
++	defer func() {
++		// Do not retain stale filenames when a later scan shrinks.
++		if len(c.old) < len(previous) {
++			clear(previous[len(c.old):])
++		}
++		if len(c.old) == 0 {
++			c.old = nil
++		} else if cap(c.old) > 2*len(c.old)+1024 {
++			c.old = slices.Clone(c.old)
++		}
++	}()
++	dir, err := os.Open(c.dir)
++	if err != nil {
++		return
++	}
++	// Recency and basename are sorted together below. Avoid the eager
++	// filename sort of os.ReadDir before reading the file metadata.
++	ents, err := dir.ReadDir(-1)
++	dir.Close()
+ 	if err != nil {
+ 		return
+ 	}
