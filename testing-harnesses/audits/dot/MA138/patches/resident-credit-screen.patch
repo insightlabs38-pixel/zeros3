@@ -1,0 +1,133 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -33298,7 +33298,9 @@
+ // Flush, exactly as bufio.Writer did. With one CPU, or when ablated, it
+ // degrades to inline writes with the same bytes and the same hash.
+ type packWriter struct {
+-	borrowed       int // producer-owned buffers acquired for this writer
++	borrowed       int           // producer-owned buffers acquired for this writer
++	extraCredits   chan struct{} // shared extra buffers this writer may acquire
++	resident       *packResidentCredits
+ 	f              *os.File
+ 	body           hash.Hash
+ 	cur            *packWBuf
+@@ -33329,21 +33331,47 @@
+ )
+ 
+ type packWBuf struct {
+-	b    []byte
+-	n    int
+-	refs atomic.Int32
++	shared bool // held against both the writer and its shared domain
++	b      []byte
++	n      int
++	refs   atomic.Int32
+ }
+ 
++// packResidentCredits bounds actively owned buffers in excess of one
++// private progress buffer per active writer. Pool/GC retention is separate.
++type packResidentCredits struct {
++	slots chan struct{}
++}
++
++func newPackResidentCredits(n int) *packResidentCredits {
++	r := &packResidentCredits{slots: make(chan struct{}, n)}
++	for range n {
++		r.slots <- struct{}{}
++	}
++	return r
++}
++
++var packWriteResidents = newPackResidentCredits(16)
++
+ var packWBufPool = sync.Pool{New: func() any { return &packWBuf{b: make([]byte, packWriteBufBytes)} }}
+ 
+ func newPackWriter(f *os.File) *packWriter {
+ 	w := &packWriter{f: f, body: sha256.New(), parallelWanted: runtime.GOMAXPROCS(0) > 1 && !ingestAblate.syncWrite}
+ 	w.cur = packWBufPool.Get().(*packWBuf)
++	w.resident = packWriteResidents
+ 	return w
+ }
+ func (w *packWriter) startAsync() {
+ 	w.async = true
+-	w.free = make(chan *packWBuf, packWriteBufs)
++	if w.resident == nil {
++		w.free = make(chan *packWBuf, packWriteBufs)
++	} else {
++		w.free = make(chan *packWBuf, 1) // private buffer never needs shared credit
++		w.extraCredits = make(chan struct{}, packWriteBufs-1)
++		for range cap(w.extraCredits) {
++			w.extraCredits <- struct{}{}
++		}
++	}
+ 	w.wch = make(chan *packWBuf, packWriteBufs)
+ 	w.hch = make(chan *packWBuf, packWriteBufs)
+ 	w.borrowed = 1 // cur was acquired before any pipeline work
+@@ -33406,7 +33434,11 @@
+ func (w *packWriter) release(b *packWBuf) {
+ 	if b.refs.Add(-1) == 0 {
+ 		b.n = 0
+-		w.free <- b
++		if b.shared {
++			w.returnExtra(b)
++		} else {
++			w.free <- b
++		}
+ 		w.pend.Done()
+ 	}
+ }
+@@ -33437,7 +33469,41 @@
+ 
+ // takeBuffer prefers a recycled span, then grows the ring up to the
+ // existing hard cap. Only the producer updates the acquisition count.
++func (w *packWriter) returnExtra(b *packWBuf) {
++	b.shared = false
++	packWBufPool.Put(b)
++	w.resident.slots <- struct{}{}
++	w.extraCredits <- struct{}{}
++}
++
++// Borrow only if the private buffer isn't already available. Waiting on
++// either always permits independent progress through the writer's own slot.
++func (w *packWriter) takeResidentBuffer() *packWBuf {
++	select {
++	case b := <-w.free:
++		return b
++	default:
++	}
++	select {
++	case b := <-w.free:
++		return b
++	case <-w.extraCredits:
++	}
++	select {
++	case b := <-w.free:
++		w.extraCredits <- struct{}{}
++		return b
++	case <-w.resident.slots:
++		b := packWBufPool.Get().(*packWBuf)
++		b.shared = true
++		return b
++	}
++}
++
+ func (w *packWriter) takeBuffer() *packWBuf {
++	if w.resident != nil {
++		return w.takeResidentBuffer()
++	}
+ 	select {
+ 	case b := <-w.free:
+ 		return b
+@@ -33530,7 +33596,11 @@
+ 		}
+ 	}
+ 	w.cur.n = 0
+-	packWBufPool.Put(w.cur)
++	if w.cur.shared {
++		w.returnExtra(w.cur)
++	} else {
++		packWBufPool.Put(w.cur)
++	}
+ }
+ 
+ // packBuilder streams one pack-v1 file into a tier's staging directory:
