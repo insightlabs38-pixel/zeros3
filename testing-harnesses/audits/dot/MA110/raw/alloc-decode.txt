@@ -1,0 +1,32 @@
+File: base.test
+Build ID: 3aa721d04b92f57b25a34c30421256b509d282c1
+Type: alloc_space
+Time: 2026-12-05 21:31:39 EST
+Showing nodes accounting for 759.08MB, 96.60% of 785.81MB total
+Dropped 51 nodes (cum <= 3.93MB)
+Showing top 24 nodes out of 43
+      flat  flat%   sum%        cum   cum%
+  247.94MB 31.55% 31.55%   748.05MB 95.19%  command-line-arguments.repCLDecodeFrom
+  152.42MB 19.40% 50.95%   157.97MB 20.10%  command-line-arguments.repIXNewClassIndex
+  103.21MB 13.13% 64.08%   231.98MB 29.52%  command-line-arguments.(*repCLCtx).rowIndexEx
+   39.53MB  5.03% 69.11%    39.53MB  5.03%  command-line-arguments.(*repCLBody).walkCode
+      38MB  4.84% 73.95%    40.58MB  5.16%  command-line-arguments.repCLnewCtxAt
+   30.50MB  3.88% 77.83%    30.50MB  3.88%  command-line-arguments.(*repCLsigp).typeRef
+      24MB  3.05% 80.89%       24MB  3.05%  command-line-arguments.repCLSetTables
+   22.89MB  2.91% 83.80%    22.89MB  2.91%  command-line-arguments.repCLcompactBodySlotCount
+      21MB  2.67% 86.47%    30.01MB  3.82%  command-line-arguments.(*repCLCtx).entryIdentity
+   20.88MB  2.66% 89.13%    36.87MB  4.69%  command-line-arguments.(*repCLCtx).StrIndex
+   18.69MB  2.38% 91.51%    61.86MB  7.87%  command-line-arguments.(*repCLCtx).BlobIndex
+   11.70MB  1.49% 93.00%    17.30MB  2.20%  command-line-arguments.repCLcompactILSlotsAt
+   10.50MB  1.34% 94.33%       11MB  1.40%  command-line-arguments.(*repCLCtx).blobCol
+       7MB  0.89% 95.22%     9.50MB  1.21%  command-line-arguments.repCLlp (inline)
+    5.77MB  0.73% 95.96%    33.55MB  4.27%  command-line-arguments.repCLEncodeAt
+    4.02MB  0.51% 96.47%     4.02MB  0.51%  command-line-arguments.repIXPrefixFromOrder
+    1.03MB  0.13% 96.60%     4.07MB  0.52%  command-line-arguments.(*repCLCtx).USIndex
+         0     0% 96.60%    20.50MB  2.61%  command-line-arguments.(*repCLCtx).ComputeTable
+         0     0% 96.60%   343.86MB 43.76%  command-line-arguments.(*repCLCtx).Get
+         0     0% 96.60%     9.67MB  1.23%  command-line-arguments.(*repCLCtx).Put
+         0     0% 96.60%   157.97MB 20.10%  command-line-arguments.(*repCLCtx).classIndex
+         0     0% 96.60%    20.50MB  2.61%  command-line-arguments.(*repCLCtx).id
+         0     0% 96.60%    20.50MB  2.61%  command-line-arguments.(*repCLCtx).key
+         0     0% 96.60%     6.50MB  0.83%  command-line-arguments.(*repCLCtx).strCol

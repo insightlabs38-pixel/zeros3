@@ -1,0 +1,35 @@
+File: base.test
+Build ID: 3aa721d04b92f57b25a34c30421256b509d282c1
+Type: cpu
+Time: 2026-12-05 21:31:37 EST
+Duration: 2.55s, Total samples = 2.54s (99.47%)
+Showing nodes accounting for 1.77s, 69.69% of 2.54s total
+Dropped 105 nodes (cum <= 0.01s)
+Showing top 26 nodes out of 140
+      flat  flat%   sum%        cum   cum%
+     0.37s 14.57% 14.57%      0.37s 14.57%  cmpbody
+     0.33s 12.99% 27.56%      0.33s 12.99%  runtime.memmove
+     0.14s  5.51% 33.07%      0.29s 11.42%  runtime.mapaccess2_fast64
+     0.11s  4.33% 37.40%      0.40s 15.75%  slices.partitionCmpFunc[go.shape.uint32]
+     0.08s  3.15% 40.55%      0.16s  6.30%  command-line-arguments.(*repIXPrefixIndex).Get
+     0.08s  3.15% 43.70%      0.08s  3.15%  internal/runtime/maps.ctrlGroup.matchH2 (inline)
+     0.06s  2.36% 46.06%      1.49s 58.66%  command-line-arguments.repCLDecodeFrom.func2
+     0.06s  2.36% 48.43%      0.06s  2.36%  crypto/internal/fips140/sha256.blockSHANI
+     0.05s  1.97% 50.39%      0.05s  1.97%  internal/runtime/maps.memHash64AES
+     0.05s  1.97% 52.36%      0.05s  1.97%  runtime.memclrNoHeapPointers
+     0.04s  1.57% 53.94%      0.32s 12.60%  command-line-arguments.repCLcompactTableSlots
+     0.04s  1.57% 55.51%      0.33s 12.99%  command-line-arguments.repIXNewClassIndex.func1
+     0.04s  1.57% 57.09%      0.06s  2.36%  command-line-arguments.repIXNewClassIndex.func2
+     0.04s  1.57% 58.66%      0.20s  7.87%  internal/reflectlite.Swapper.func9
+     0.03s  1.18% 59.84%      0.19s  7.48%  command-line-arguments.(*repCLCtx).id
+     0.03s  1.18% 61.02%      0.15s  5.91%  internal/reflectlite.typedmemmove
+     0.03s  1.18% 62.20%      0.26s 10.24%  sort.rotate_func
+     0.03s  1.18% 63.39%      0.23s  9.06%  sort.swapRange_func (inline)
+     0.02s  0.79% 64.17%      0.02s  0.79%  cmp.Compare[go.shape.int] (inline)
+     0.02s  0.79% 64.96%      0.09s  3.54%  command-line-arguments.(*repCLBody).walkCode
+     0.02s  0.79% 65.75%      1.11s 43.70%  command-line-arguments.(*repCLCtx).Get
+     0.02s  0.79% 66.54%      0.63s 24.80%  command-line-arguments.(*repCLCtx).rowIndexEx
+     0.02s  0.79% 67.32%      0.05s  1.97%  command-line-arguments.(*repCLsigp).typ
+     0.02s  0.79% 68.11%      0.18s  7.09%  command-line-arguments.(*repIXClassIndex).Get
+     0.02s  0.79% 68.90%      0.03s  1.18%  command-line-arguments.repCLcompactILSlotsAt
+     0.02s  0.79% 69.69%      0.02s  0.79%  command-line-arguments.repCLsortSlots.func1
