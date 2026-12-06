@@ -1,0 +1,2 @@
+# MA181: read-verified independent compressed capsule pages
+Qualify per-page, dictionary-free DEFLATE under the same MA180 extent placement, leaving the native format and selected engine unchanged. Compare raw capsules and new/reused decode on stable, dispersed, rotating and real-release cohorts. All modes reread exact on-disk ranges and authenticate original page bytes. Add strict length/trailing/modified-page guard tests and cap request-owned memoization and open handles.
