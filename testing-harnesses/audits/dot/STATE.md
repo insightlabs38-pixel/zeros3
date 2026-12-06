@@ -1,6 +1,5 @@
 # ZeroS3 Dot research state
 
-- LR61 CLOSED EFFECTIVE for exact native replay. Candidate preserves wire; benchmark includes dictionary construction and the new AntennaPod holdout. Findings, proof and patch are under LR61.
-- Latest closed upstream still DF41 0b19341d42fc7d41d35b5f1b88e9794040a7d427; DF42 f4290a00e44b8811e46bb81a021023c932ef3f87 is a receipt checkpoint, not a close.
-- Next MA106: native DEX component emission copies, bounded private accumulator reuse, and exact cutter/hash geometry. Preserve physical read ranges and sink bytes.
-- Publish only audit/dot.
+- MA106 ACTIVE. Owner token: 8d4dd02525e21be4c1eeff33b1283604. Heartbeat: 2026-12-06T01:38:05Z. Lease: 45 minutes.
+- Baseline is closed DF41 0b19341d42fc7d41d35b5f1b88e9794040a7d427 plus the measured candidates through LR61. Most recent observed DF42 f4290a00e44b8811e46bb81a021023c932ef3f87 is a receipt, not a close.
+- MA106/PLAN.md: independent payload envelope, accumulator reuse, section reservation and bounded mask cursor. Keep exact physical read authority. Publish only audit/dot.
