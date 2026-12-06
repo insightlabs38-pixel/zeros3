@@ -191,5 +191,5 @@ func (p *lr65Prog) exec(x *authExecState, bases []authBody, out []byte, off int6
 	for i := a; i < len(p.entries) && p.entries[i].start < off+int64(n); i++ {
 		p.entries[i].apply(out, off)
 	}
-	return n, nil
+	return n, e
 }
