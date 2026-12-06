@@ -1,0 +1,2 @@
+- Use raw capsules when catalogs or restores are read frequently; independent compressed capsules remain plausible only when storage price outweighs decode costs.
+- Preserve runtime placement choices and integrity constraints in future work; don't turn every prototype into a format bit. Pivot to whole-object ingest, separate from the snapshot line.

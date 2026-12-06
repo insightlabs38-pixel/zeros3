@@ -1,0 +1,4 @@
+# Reproduce MA181
+Use MA178 Go source dc1f33205c6e06a131db5864e2fcd7146f48178f834c95ae71aa62b27acca06d in the MA180 test module. Keep its LR117 proofs, packed helpers, generated parsers, fixture, and standalone Put helper. Also add LR118 codec_test.go (rename to release_fixture_test.go) and groups_test.go for importing held-out release histories, then all this batch's code files. Set LR118_CORPUS to the pinned LR118 artifacts and TMPDIR to ext4.
+
+Run TestMA181CompressedCapsules at pinned P2 and P4, GOGC=73. Modes: 0 raw, 1 compressed/fresh codec, 2 compressed/reused codec, 3 request memo on first verified decode, 4 request memo after second observation. The P4 earlier panel predates mode 4. Run TestMA181InflatorFailsClosedOnWrongLengthsAndTrailing, TestMA181MemoStillRereadsAndChecksExtent, and TestMA181RawAndCompressedByteChecks under -race. Outputs include measured ext4 blocks, wire bytes, allocations, and decode/hit counts. No source patch is selected.

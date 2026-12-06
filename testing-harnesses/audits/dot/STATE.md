@@ -1,2 +1,2 @@
 # Audit checkpoint
-MA181 active: benchmark compressed capsule proofs; LR118 complete.
+MA181 complete: compression stored as an archive experiment, not selected. LR119 pivots to whole-object ingest pipeline costs.
