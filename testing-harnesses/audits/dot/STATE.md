@@ -1,2 +1,2 @@
 # Audit checkpoint
-LR129 complete: compare static locator membership filters without any engine changes. MA195 next qualifies a narrow early-reject Bloom lookup on real scalar and interleaved index paths.
+MA195 active: test exact early Bloom rejection in real locator APIs. Small-level preliminary gains do not yet justify a patch; large controls and race qualification are running.

@@ -1,0 +1,96 @@
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"os"
+	"runtime"
+	"strconv"
+	"testing"
+	"time"
+)
+
+func ma195Hash(i int, stream uint64) [32]byte {
+	var b [16]byte
+	binary.LittleEndian.PutUint64(b[:8], uint64(i))
+	binary.LittleEndian.PutUint64(b[8:], stream)
+	return sha256.Sum256(b[:])
+}
+func TestMA195NativeProbes(t *testing.T) {
+	s := os.Getenv("MA195_N")
+	if s == "" {
+		t.Skip("set MA195_N")
+	}
+	n, e := strconv.Atoi(s)
+	if e != nil || n < 128 {
+		t.Fatal("bad count")
+	}
+	levels := []int{n}
+	if os.Getenv("MA195_LEVELS") == "3" {
+		levels = append(levels, n/8, n/64)
+	}
+	st := &packState{}
+	for l, k := range levels {
+		if k == 0 {
+			k = 1
+		}
+		r := make([]locRec, k)
+		for i := range r {
+			r[i].sum = ma195Hash(i, uint64(l+1))
+			r[i].pack = uint32(l) << packIdxBits
+			r[i].lc = 512
+		}
+		st.levels = append(st.levels, buildLocIndexF(r, nil, true))
+	}
+	const qn = 1 << 19
+	q := make([][32]byte, qn)
+	var scratch [128]*locRec
+	for _, pct := range []int{0, 1, 20, 80} {
+		want := 0
+		for i := range q {
+			q[i] = ma195Hash(i, 879841)
+			if (i*73)%100 < pct {
+				l := i % len(st.levels)
+				q[i] = st.levels[l].recs[(i*14797+529)%len(st.levels[l].recs)].sum
+				want++
+			}
+		}
+		for rep := 0; rep < 6; rep++ {
+			runtime.GC()
+			for mode := 0; mode < 2; mode++ {
+				hit := 0
+				start := time.Now()
+				if mode == 0 {
+					for i := range q {
+						if r := st.best(&q[i]); r != nil {
+							if r.sum != q[i] {
+								t.Fatal("non-exact scalar result")
+							}
+							hit++
+						}
+					}
+				} else {
+					for at := 0; at < len(q); at += len(scratch) {
+						k := min(at+len(scratch), len(q))
+						st.bestMany(q[at:k], scratch[:k-at])
+						for j, r := range scratch[:k-at] {
+							if r != nil {
+								if r.sum != q[at+j] {
+									t.Fatal("non-exact batched result")
+								}
+								hit++
+							}
+						}
+					}
+				}
+				elapsed := time.Since(start)
+				if hit != want {
+					t.Fatalf("mode %d: %d / %d hits", mode, hit, want)
+				}
+				fmt.Printf("MA195 variant=%s n=%d levels=%d p=%d mode=%d pct=%d rep=%d q=%d ns=%d exact=%d\n",
+					os.Getenv("MA195_VARIANT"), n, len(levels), runtime.GOMAXPROCS(0), mode, pct, rep, qn, elapsed.Nanoseconds(), hit)
+			}
+		}
+	}
+}

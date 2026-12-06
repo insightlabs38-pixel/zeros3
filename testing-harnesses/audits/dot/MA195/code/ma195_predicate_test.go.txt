@@ -1,0 +1,26 @@
+package main
+
+import "testing"
+
+func TestMA195BloomPredicate(t *testing.T) {
+	for _, n := range []int{128, 16384, 131072, 209715, 262144, 1048576} {
+		f := newLocFilter(n)
+		for i := 0; i < n; i++ {
+			h := ma195Hash(i, 1)
+			f.add(&h)
+		}
+		for i := 0; i < 65536; i++ {
+			for _, seed := range []uint64{1, 96981} {
+				h := ma195Hash(i%n, seed)
+				b, k := f.slot(&h)
+				var want uint32 = 1
+				for j := range b {
+					want &= b[j] >> ((k * locFilterSalt[j]) >> 27)
+				}
+				if f.has(&h) != (want&1 != 0) {
+					t.Fatalf("%d keys query %d presence changed", n, i)
+				}
+			}
+		}
+	}
+}
