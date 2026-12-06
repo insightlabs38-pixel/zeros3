@@ -55,6 +55,9 @@ func TestMA118NativeStringState(t *testing.T) {
 					a.err, b.err = nil, nil
 				}
 				p, q := a.legacy118_strAt(off), b.strAt(off)
+				if len(p) > 0 && len(q) > 0 && &p[0] != &q[0] {
+					t.Fatal(i, off, "borrowed view changed")
+				}
 				nCalls++
 				if !bytes.Equal(p, q) || (p == nil) != (q == nil) || a.workUsed != b.workUsed || fmt.Sprint(a.err) != fmt.Sprint(b.err) {
 					t.Fatalf("case %d limit %d off %d got %v/%v wanted %v/%v", i, limit, off, q, b.err, p, a.err)
