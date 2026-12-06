@@ -1,0 +1,4 @@
+# Reproduce MA186
+Go 1.27. Apply patches/selected.patch to MA184 SHA-256 29e2aeec3e830c4dbb4bee23c9a28479d935baa651644ba8235188dfc19c73bf, or run code/gen.py BASE | gofmt. Result SHA-256 07bd10a14bc9f2b5bc24af76f3bdd672a10a56d3963b7e16c7c5a166b1fc77c5.
+
+Use code/profile_test.go and LR121 standalone Put test helper for the backing measurements in a minimal module. Set MA186_SELECTED=1 only for the new source to require the intended mixed window move. Use code/paired_test.go with the frozen root native tests, code/profile_test.go, and a paired test source generated via code/pairgen.py SELECTED | gofmt. LR119_CORPUS points to the verified LR118 curl inputs, TMPDIR to ext4. Pin P4 and run TestMA186SignedMixedPaired four times. Run native fallback and range guards with -race on actual selected source, not the paired toggle.
