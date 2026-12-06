@@ -1,0 +1,39 @@
+package main
+
+import (
+	"reflect"
+	"slices"
+	"testing"
+)
+
+func TestMA193LedgerParity(t *testing.T) {
+	for _, n := range []int{1, 128, 630, 631, 4096} {
+		path, entries, h := ma192Fixture(t, n)
+		f, e := openPackScan(path)
+		if e != nil {
+			t.Fatal(e)
+		}
+		want, _, e := statOpenedPack(path, f)
+		if e != nil {
+			f.Close()
+			t.Fatal(e)
+		}
+		got, e := checkOpenedRawPackLedger(path, f, entries, h)
+		if e != nil || !reflect.DeepEqual(want, got) {
+			f.Close()
+			t.Fatalf("ledger %d changed: %v", n, e)
+		}
+		for _, wrong := range [][]packEntry{entries[:n-1], slices.Clone(entries)} {
+			if len(wrong) == len(entries) {
+				wrong[len(wrong)-1].logical++
+			}
+			a, ae := checkOpenedRawPackLedgerSlow(path, f, wrong, h)
+			b, be := checkOpenedRawPackLedger(path, f, wrong, h)
+			if ae == nil || be == nil || ae.Error() != be.Error() || !reflect.DeepEqual(a, b) {
+				f.Close()
+				t.Fatalf("fallback mismatch: %v vs %v", ae, be)
+			}
+		}
+		f.Close()
+	}
+}

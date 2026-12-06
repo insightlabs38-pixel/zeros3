@@ -90,3 +90,5 @@ The audit branch root is historical. Work in a detached checkout of closed DF44 
 - **MA191** retain the durable prefix digest for local seal retries; assemble the native pack tail in one allocation. Apply MA191/patches/selected.patch after MA190. Cumulative SHA-256: a6294a9f85ec17756de1736c75bf58bd82f6d3bb632feeaa3b44458a9b614c7b.
 
 - **MA192** compare every raw pack metadata byte with fixed read-back scratch, borrowing the existing seal index or regenerating blocks for other writers. Apply MA192/patches/selected.patch after MA191. Cumulative SHA-256: 7323ad09f4e2377a6e5c9db86a5f2fecff98fb4230a681269d85d1e376338977.
+
+- **MA193** validate the exact raw pack ledger on one descriptor using a bounded-probe row table and the full validator on mismatch. Apply MA193/patches/selected.patch after MA192. Cumulative SHA-256: fb8be2309f4e88cbabd8af727b0c756aa8486c9d190a60d841218158c42d9fa8.
