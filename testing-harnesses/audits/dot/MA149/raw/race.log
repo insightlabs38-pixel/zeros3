@@ -1,0 +1,41 @@
+=== RUN   TestMA149ConcurrentAuthenticatedInstall
+--- PASS: TestMA149ConcurrentAuthenticatedInstall (0.07s)
+=== RUN   TestMA149ExactLRU
+--- PASS: TestMA149ExactLRU (0.67s)
+=== RUN   TestMA147RemoteBlockedProof
+REMOTE147	3	24	65536
+--- PASS: TestMA147RemoteBlockedProof (0.86s)
+=== RUN   TestDF23NativeRemoteSpans
+    zeros3_df23_codec_test.go:373: LZRC 4 KiB range: 23040 remote bytes per read
+--- PASS: TestDF23NativeRemoteSpans (29.76s)
+=== RUN   TestDF23RemoteSpanBlocked
+    zeros3_df23_test.go:212: blocked 4 KiB range: 25600 remote bytes per read
+--- PASS: TestDF23RemoteSpanBlocked (5.96s)
+=== RUN   TestMA149ConcurrentAuthenticatedInstall
+--- PASS: TestMA149ConcurrentAuthenticatedInstall (0.08s)
+=== RUN   TestMA149ExactLRU
+--- PASS: TestMA149ExactLRU (0.43s)
+=== RUN   TestMA147RemoteBlockedProof
+REMOTE147	3	24	65536
+--- PASS: TestMA147RemoteBlockedProof (1.20s)
+=== RUN   TestDF23NativeRemoteSpans
+    zeros3_df23_codec_test.go:373: LZRC 4 KiB range: 23040 remote bytes per read
+--- PASS: TestDF23NativeRemoteSpans (28.35s)
+=== RUN   TestDF23RemoteSpanBlocked
+    zeros3_df23_test.go:212: blocked 4 KiB range: 25600 remote bytes per read
+--- PASS: TestDF23RemoteSpanBlocked (5.64s)
+=== RUN   TestMA149ConcurrentAuthenticatedInstall
+--- PASS: TestMA149ConcurrentAuthenticatedInstall (0.07s)
+=== RUN   TestMA149ExactLRU
+--- PASS: TestMA149ExactLRU (0.65s)
+=== RUN   TestMA147RemoteBlockedProof
+REMOTE147	3	24	65536
+--- PASS: TestMA147RemoteBlockedProof (0.89s)
+=== RUN   TestDF23NativeRemoteSpans
+    zeros3_df23_codec_test.go:373: LZRC 4 KiB range: 23040 remote bytes per read
+--- PASS: TestDF23NativeRemoteSpans (29.06s)
+=== RUN   TestDF23RemoteSpanBlocked
+    zeros3_df23_test.go:212: blocked 4 KiB range: 25600 remote bytes per read
+--- PASS: TestDF23RemoteSpanBlocked (6.79s)
+PASS
+ok  	zeros3	111.571s

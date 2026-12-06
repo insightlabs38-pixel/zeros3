@@ -1,0 +1,14 @@
+stubs access base_ns/hit mru_ns/hit linked_ns/hit paired_linked/base max_alloc_bytes/8192
+16 mru 82.31 31.77 30.95 0.384 5576
+16 zipf 81.17 74.45 38.92 0.506 0
+16 uniform 73.97 73.54 38.80 0.500 5576
+512 mru 1475.17 31.13 34.99 0.022 0
+512 zipf 1234.05 1274.70 44.58 0.036 0
+512 uniform 872.17 933.24 45.85 0.053 0
+8192 mru 29620.93 31.48 34.93 0.001 0
+8192 zipf 27675.10 28127.06 60.97 0.002 0
+8192 uniform 17870.61 18425.31 82.24 0.005 0
+keys stock_metadata_bytes linked_metadata_bytes paired_extra_bytes_per_key
+512 67248.0 81568.0 27.97
+8192 1073416.0 1310968.0 29.00
+32768 4335752.0 5245048.0 27.75

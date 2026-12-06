@@ -1,0 +1,102 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -43090,14 +43090,57 @@
+ }
+ 
+ // remoteReadIndexes caches parsed read indexes by stub path and digest (LRU).
+-var remoteReadIndexes = struct {
++type remoteReadIndexKey struct{ path, sha string }
++
++// Cache links live in private nodes rather than in the returned immutable
++// index; a range read retaining an evicted index cannot retain its neighbors.
++type remoteIndexNode149 struct {
++	key          remoteReadIndexKey
++	index        *remoteReadIndex
++	older, newer *remoteIndexNode149
++}
++type remoteIndexCache149 struct {
+ 	sync.Mutex
+-	m     map[remoteReadIndexKey]*remoteReadIndex
+-	order []remoteReadIndexKey // least recently used first
+-	used  int64
+-}{m: map[remoteReadIndexKey]*remoteReadIndex{}}
++	m              map[remoteReadIndexKey]*remoteIndexNode149
++	oldest, newest *remoteIndexNode149
++	used           int64
++}
+ 
+-type remoteReadIndexKey struct{ path, sha string }
++var remoteReadIndexes = remoteIndexCache149{m: map[remoteReadIndexKey]*remoteIndexNode149{}}
++
++func (c *remoteIndexCache149) unlink(n *remoteIndexNode149) {
++	if n.older == nil {
++		c.oldest = n.newer
++	} else {
++		n.older.newer = n.newer
++	}
++	if n.newer == nil {
++		c.newest = n.older
++	} else {
++		n.newer.older = n.older
++	}
++	n.older, n.newer = nil, nil
++}
++func (c *remoteIndexCache149) recent(n *remoteIndexNode149) {
++	n.older = c.newest
++	if c.newest == nil {
++		c.oldest = n
++	} else {
++		c.newest.newer = n
++	}
++	c.newest = n
++}
++func (c *remoteIndexCache149) getLocked(k remoteReadIndexKey) *remoteReadIndex {
++	n := c.m[k]
++	if n == nil {
++		return nil
++	}
++	if n != c.newest {
++		c.unlink(n)
++		c.recent(n)
++	}
++	return n.index
++}
+ 
+ // readIndex returns the body's verified read index, nil when it has none or
+ // it cannot be read intact (partial reads then fall back to whole records).
+@@ -43108,10 +43151,7 @@
+ 	k := remoteReadIndexKey{path, b.side.ReadIndexSHA256}
+ 	c := &remoteReadIndexes
+ 	c.Lock()
+-	if ri := c.m[k]; ri != nil {
+-		if i := slices.Index(c.order, k); i >= 0 {
+-			c.order = append(slices.Delete(c.order, i, i+1), k)
+-		}
++	if ri := c.getLocked(k); ri != nil {
+ 		c.Unlock()
+ 		return ri
+ 	}
+@@ -43138,14 +43178,16 @@
+ 	c.Lock()
+ 	defer c.Unlock()
+ 	if old := c.m[k]; old != nil {
+-		return old
++		return old.index // a concurrent loser of a load does not promote the winner
+ 	}
+-	c.m[k], c.order, c.used = ri, append(c.order, k), c.used+ri.bytes
+-	for c.used > remoteReadIndexCacheBytes && len(c.order) > 1 {
+-		v := c.order[0]
+-		c.order = c.order[1:]
+-		c.used -= c.m[v].bytes
+-		delete(c.m, v)
++	n := &remoteIndexNode149{key: k, index: ri}
++	c.m[k], c.used = n, c.used+ri.bytes
++	c.recent(n)
++	for c.used > remoteReadIndexCacheBytes && c.oldest != c.newest {
++		victim := c.oldest
++		c.unlink(victim)
++		delete(c.m, victim.key)
++		c.used -= victim.index.bytes
+ 	}
+ 	return ri
+ }

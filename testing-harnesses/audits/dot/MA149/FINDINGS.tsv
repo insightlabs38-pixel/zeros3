@@ -1,0 +1,4 @@
+id	area	result	selection
+MA149-A	warm recency	linear search and shift persists across warm cached hits; linked exact LRU measured up to 218x faster on uniform native fixture	selected
+MA149-B	MRU-only	fast repeat hit but Zipf/uniform unchanged or worse	control only
+MA149-C	resident ownership	27.75–29.00 extra measured bytes per index; published index does not retain recency nodes	watch alongside LR90 projection
