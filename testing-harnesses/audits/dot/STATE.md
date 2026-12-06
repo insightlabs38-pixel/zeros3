@@ -1,2 +1,2 @@
 # Audit checkpoint
-LR117 complete: independent packed read/size evidence and guarded anchor retention model; MA180 should qualify segmented artifacts on disk.
+MA180 active: build, read, and retain measured immutable page extents without changing authority.

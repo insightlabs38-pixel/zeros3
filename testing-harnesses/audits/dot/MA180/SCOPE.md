@@ -1,0 +1,2 @@
+# MA180: physically build and reopen segmented snapshot metadata artifacts
+Carry the LR117 retention policy into a scratch-only reproducible pack artifact. Measure allocated file and directory blocks on ext4, exact catalog projections, an eight-handle request reader and one/three/six snapshot survivors. Preserve all native files and require no runtime format change. Compare 64/256 KiB, birth/anchor layout, and immutable segment failure controls.
