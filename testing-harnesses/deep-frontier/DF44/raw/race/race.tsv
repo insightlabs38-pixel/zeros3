@@ -1,0 +1,67 @@
+# t1run t1run-v4 mode=race scope=subset strict=false run=20261206T075144Z-bc6bcf166135 identity=4f0deb1c6853c1f74e6462cc test_binary=0f662e3c546cd66fcab93a5ca6408ad01ab6bb34705c9fdfb1275f1fa773913f production_binary=de7f99928eadb610abed55fcce56f2ed9a02f53e778425a721651425b611fe19 git=5c2c3d06dae808113a699ec433abb3d7a5438209 selection=83e3405c7e3d73a1 exit=0
+# status	test	seconds	attempts	run	skip_rule	skip_reason
+pass	TestB4InFlightPutAcrossPass	2.39	1	20261206T075144Z-bc6bcf166135		
+pass	TestC13PresetPackAdmissionAndReopen	0.33	1	20261206T075144Z-bc6bcf166135		
+pass	TestC13PresetPackPublication	2.58	1	20261206T075144Z-bc6bcf166135		
+pass	TestC13PresetPackRejectsUnpaidContext	0.09	1	20261206T075144Z-bc6bcf166135		
+skip	TestDF23BenchCodecs	0.00	1	20261206T075144Z-bc6bcf166135		set ZEROS3_DF23_BENCH=1
+skip	TestDF23BenchCold	0.00	1	20261206T075144Z-bc6bcf166135		set ZEROS3_DF23_COLD=1
+skip	TestDF23BenchConcurrent	0.00	1	20261206T075144Z-bc6bcf166135		set ZEROS3_DF23_CONC=1
+skip	TestDF23BenchDict	0.00	1	20261206T075144Z-bc6bcf166135		set ZEROS3_DF23_BENCH=1
+skip	TestDF23BenchDiskCache	0.00	1	20261206T075144Z-bc6bcf166135		set ZEROS3_DF23_DISK=1
+skip	TestDF23BenchEntropy	0.00	1	20261206T075144Z-bc6bcf166135		set ZEROS3_DF23_BENCH=1
+pass	TestDF23ColdManifestsSeparate	100.15	1	20261206T075144Z-bc6bcf166135		
+pass	TestDF23DiskCacheCorruption	2.83	1	20261206T075144Z-bc6bcf166135		
+pass	TestDF23DiskCacheEviction	3.05	1	20261206T075144Z-bc6bcf166135		
+pass	TestDF23DiskCacheRestart	2.51	1	20261206T075144Z-bc6bcf166135		
+pass	TestDF23DiskCacheTorn	2.86	1	20261206T075144Z-bc6bcf166135		
+pass	TestDF23HelperProcess	0.00	1	20261206T075144Z-bc6bcf166135		
+pass	TestDF23LZRCRefusesDamage	25.11	1	20261206T075144Z-bc6bcf166135		
+pass	TestDF23LZRCRoundTrip	7.29	1	20261206T075144Z-bc6bcf166135		
+skip	TestDF23MakeStore	0.00	1	20261206T075144Z-bc6bcf166135		set ZS3_DF23_MAKE
+pass	TestDF23NativeColdRoundTrip	59.96	1	20261206T075144Z-bc6bcf166135		
+pass	TestDF23NativeDamage	174.29	1	20261206T075144Z-bc6bcf166135		
+pass	TestDF23NativeFeatureGate	11.73	1	20261206T075144Z-bc6bcf166135		
+pass	TestDF23NativePricedByDeflate	1.50	1	20261206T075144Z-bc6bcf166135		
+pass	TestDF23NativeRemoteSpans	58.06	1	20261206T075144Z-bc6bcf166135		
+pass	TestDF23ReadIndexParse	0.00	1	20261206T075144Z-bc6bcf166135		
+pass	TestDF23RebalanceRecodeOffload	68.03	1	20261206T075144Z-bc6bcf166135		
+pass	TestDF23RecodeCrashCuts	330.28	1	20261206T075144Z-bc6bcf166135		
+pass	TestDF23RemoteSpanBlocked	14.93	1	20261206T075144Z-bc6bcf166135		
+pass	TestDF23RemoteSpanFaults	2.25	1	20261206T075144Z-bc6bcf166135		
+pass	TestDF23RemoteSpanRaw	2.94	1	20261206T075144Z-bc6bcf166135		
+pass	TestDF2CompactAuthorityEdges	1.43	1	20261206T075144Z-bc6bcf166135		
+pass	TestDF2CompactBasis	0.67	1	20261206T075144Z-bc6bcf166135		
+pass	TestDF33BigDictDamage	255.46	1	20261206T075144Z-bc6bcf166135		
+pass	TestDF33BigDictLifecycle	73.04	1	20261206T075144Z-bc6bcf166135		
+pass	TestDF33BigDictPublicationKill	91.85	1	20261206T075144Z-bc6bcf166135		
+pass	TestDF33ColdDictSmallObjects	7.58	1	20261206T075144Z-bc6bcf166135		
+pass	TestDF33CoverPackDict	1.78	1	20261206T075144Z-bc6bcf166135		
+pass	TestDF33NativeDictLengthRule	0.00	1	20261206T075144Z-bc6bcf166135		
+pass	TestDF33RemoteIndexCitedDict	15.86	1	20261206T075144Z-bc6bcf166135		
+pass	TestDF33SelectNativeDict	48.20	1	20261206T075144Z-bc6bcf166135		
+pass	TestDF35SmallContextFallsBackWithoutMembers	0.66	1	20261206T075144Z-bc6bcf166135		
+pass	TestDF35SmallContextRefusesUnpaid	2.65	1	20261206T075144Z-bc6bcf166135		
+pass	TestDF35SmallContextStagesPaidContext	1.91	1	20261206T075144Z-bc6bcf166135		
+pass	TestDF35SmallContextStoreLifecycle	4.86	1	20261206T075144Z-bc6bcf166135		
+pass	TestDF44HuffmanLengthsComplete	0.28	1	20261206T075144Z-bc6bcf166135		
+pass	TestDF44PackCompressorPreparedContext	3.01	1	20261206T075144Z-bc6bcf166135		
+pass	TestDF44PreparedDeflateRoundtrip	40.21	1	20261206T075144Z-bc6bcf166135		
+pass	TestDF44SingleDistanceCode	0.00	1	20261206T075144Z-bc6bcf166135		
+pass	TestDF44TranslationAtNativePrices	0.38	1	20261206T075144Z-bc6bcf166135		
+pass	TestGF7TranslatedAuthority	0.79	1	20261206T075144Z-bc6bcf166135		
+pass	TestPackCompression_AdaptivePolicyByDataClass	10.38	1	20261206T075144Z-bc6bcf166135		
+pass	TestPackCompression_CLI	0.53	1	20261206T075144Z-bc6bcf166135		
+pass	TestPackCompression_CompactOffWritesRawAndRerunIsStable	0.45	1	20261206T075144Z-bc6bcf166135		
+pass	TestPackCompression_CorruptCompressedRecordsFailSafely	1.00	1	20261206T075144Z-bc6bcf166135		
+pass	TestPackCompression_CrashPoints	36.20	1	20261206T075144Z-bc6bcf166135		
+pass	TestPackCompression_DeepVerifyDetectsCompressedPayloadCorruption	1.33	1	20261206T075144Z-bc6bcf166135		
+pass	TestPackCompression_InvalidRecordLengthsRejectedAtOpen	1.41	1	20261206T075144Z-bc6bcf166135		
+pass	TestPackCompression_MixedObjectReadsAndRanges	2.23	1	20261206T075144Z-bc6bcf166135		
+pass	TestPackCompression_MixedRepresentationsOfOneChunk	0.27	1	20261206T075144Z-bc6bcf166135		
+pass	TestPackCompression_PhysicalAccounting	0.48	1	20261206T075144Z-bc6bcf166135		
+pass	TestPackCompression_RecordIndexCodecDisagreement	0.05	1	20261206T075144Z-bc6bcf166135		
+pass	TestPackCompression_RepackAbortsOnDamagedCompressedData	10.64	1	20261206T075144Z-bc6bcf166135		
+pass	TestPackCompression_RepackMatrix	11.78	1	20261206T075144Z-bc6bcf166135		
+pass	TestPackCompression_RepackSelectionUsesPhysicalBytes	0.66	1	20261206T075144Z-bc6bcf166135		
+pass	TestPackCompression_StoreFormatBoundary	1.89	1	20261206T075144Z-bc6bcf166135		

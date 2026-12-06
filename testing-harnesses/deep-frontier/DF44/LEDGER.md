@@ -33,3 +33,27 @@
   0.328x; allocation -2.04%, -0.27%, -1.10%; verify_deep True in all lanes.
 - Decode cost (lab, 3,000 records): native streams inflate in 0.957x (no context) / 0.962x (context) the time.
 - Checkpoint 0ef486a; frozen h44 at 49e885a (candidate zeros3.go 6f37d7ec).
+
+## Confirmation (h44, frozen at 49e885a; `raw/h44`)
+- R1, R2 (0.341), R3 (0.9865 small aggregate), R5, R7 PASS. R4 and R6 FAIL on H44-units allocation after cold
+  (1.026). Post-holdout (labeled, `raw/posthold`): the incumbent spans 3.95-4.19 MB on that cell; 7-run medians
+  4.084 (DF43) vs 4.059 MB (DF44). Recorded as D44-I7; the rules are not amended.
+
+## Qualification (final engine 37dd5920, test binary 05f2440b)
+- fast run 1: source map stale (renumbered with DF33 tocfix.py). Run 2: 3 fixture failures (GF7/DF2 translation):
+  native small-record prices make raw blocks cheaper than translations (121 B block: 31 B vs 89 B stored), so no
+  block translates. Engine decision correct; fixtures pinned to the stdlib coder via `pdSmallRecords`, new test
+  TestDF44TranslationAtNativePrices (G1 rule added). Run 3 PASS (raw/fast/fast-final.log).
+- Root-qualify PASS 2258 = 2010 + 248, +6 DF44 tests (raw/qual/added-removed.txt); costs/baseline refreshed.
+- Authority attempt 1: hook 1900 + 237 + 1 fail (TestB4InFlightPutAcrossPass, signature b4_test.go:354). Reproduced
+  under the hook at lane load: DF43 15/100, DF44 10/100; 0/75 each with two hogs only (raw/flakes). Resume with the
+  `prior-failure` ack: hook 1901 + 237, native 109 + 11; g1_ledger exit 0 (295 tests, 36 invariants).
+- Race (t1run, 65 selected): 58 pass, 7 skip, 0 fail. Fuzz 254k + 148k execs. Mutants 6/8, 2 equivalent.
+- Static: gofmt/vet clean, std only, reproducible -trimpath 9216c844; DF43 binary deep-verifies a DF44 store.
+
+## Close (08:00Z)
+- Verdict DF44_PARTIAL. Adopted: prepared-context native DEFLATE for pack records <= 4 KiB (D44 mechanism).
+  Unresolved: frozen R4/R6 (H44-units cold, D44-I7); cold LZRC parse and dictionary trials (I2/I3); framing (I1);
+  journal (I4). No second codec mechanism implemented; the cold path was profiled and ranked only.
+- Audits at close: audit/dot c5a8bd27 (842 findings: 1 HIGH, 29 MEDIUM, 0 CRITICAL; held); audit/df-f7-f14
+  b965e7f6. main 2ac9caba untouched. Successor not launched.
