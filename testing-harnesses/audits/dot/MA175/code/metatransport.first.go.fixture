@@ -1,0 +1,117 @@
+// An audit-only transparent envelope. The inner delta's header, records,
+// footer, and hash are byte-for-byte identical. Only its metadata prefix
+// is transported in new blocks; the original body is passed through.
+const metaMagic175 = "ZS3META1"
+const metaBlock175 = 32 << 10
+
+func metaWrite175(w io.Writer,b []byte)error{
+ n,e:=w.Write(b)
+ if e==nil&&n!=len(b){return io.ErrShortWrite}
+ return e
+}
+type metaBlockWriter175 struct {
+ w io.Writer
+ raw []byte
+ compressed bytes.Buffer
+ flateWriter *flate.Writer
+ level int
+}
+func (w *metaBlockWriter175) flush()error{
+ if len(w.raw)==0{return nil}
+ w.compressed.Reset()
+ if w.flateWriter==nil{
+  cw,e:=flate.NewWriter(&w.compressed,w.level);if e!=nil{return e}
+  w.flateWriter=cw
+ }else{w.flateWriter.Reset(&w.compressed)}
+ if _,e:=w.flateWriter.Write(w.raw);e!=nil{return e}
+ if e:=w.flateWriter.Close();e!=nil{return e}
+ payload:=w.raw
+ var h [9]byte
+ binary.BigEndian.PutUint32(h[:4],uint32(len(w.raw)))
+ if w.compressed.Len()<len(w.raw){h[8]=1;payload=w.compressed.Bytes()}
+ binary.BigEndian.PutUint32(h[4:8],uint32(len(payload)))
+ if e:=metaWrite175(w.w,h[:]);e!=nil{return e}
+ if e:=metaWrite175(w.w,payload);e!=nil{return e}
+ w.raw=w.raw[:0]
+ return nil
+}
+func (w *metaBlockWriter175) Write(b []byte)(int,error){
+ total:=0
+ for len(b)>0{
+  n:=min(metaBlock175-len(w.raw),len(b))
+  w.raw=append(w.raw,b[:n]...)
+  total+=n
+  b=b[n:]
+  if len(w.raw)==metaBlock175{
+   if e:=w.flush();e!=nil{return total,e}
+  }
+ }
+ return total,nil
+}
+func wrapMeta175(dst io.Writer,src io.Reader,level int)error{
+ var fixed [deltaHeaderSize]byte
+ if _,e:=io.ReadFull(src,fixed[:]);e!=nil{return e}
+ h,e:=parseDeltaHeader(fixed[:]);if e!=nil{return e}
+ if e=metaWrite175(dst,[]byte(metaMagic175));e!=nil{return e}
+ if e=metaWrite175(dst,fixed[:]);e!=nil{return e}
+ w:=metaBlockWriter175{w:dst,level:level,raw:make([]byte,0,metaBlock175)}
+ if _,e=io.CopyN(&w,src,int64(h.descLen));e!=nil{return e}
+ var mh [bundleManifestHdr]byte
+ for range h.manifests{
+  if _,e=io.ReadFull(src,mh[:]);e!=nil{return e}
+  n:=binary.BigEndian.Uint32(mh[68:])
+  if n==0||n>maxBundleManifest{return bundleErr("metadata transport manifest length out of bounds")}
+  if _,e=w.Write(mh[:]);e!=nil{return e}
+  if _,e=io.CopyN(&w,src,int64(n));e!=nil{return e}
+ }
+ if e=w.flush();e!=nil{return e}
+ var done [9]byte
+ if e=metaWrite175(dst,done[:]);e!=nil{return e}
+ _,e=io.Copy(dst,src)
+ return e
+}
+
+type metaBlockReader175 struct{
+ src io.Reader
+ stored, output []byte
+ current []byte
+ tail bool
+}
+func(r *metaBlockReader175) Read(p []byte)(int,error){
+ if len(p)==0{return 0,nil}
+ if len(r.current)>0{
+  n:=copy(p,r.current);r.current=r.current[n:];return n,nil
+ }
+ if r.tail{return r.src.Read(p)}
+ var h [9]byte
+ if _,e:=io.ReadFull(r.src,h[:]);e!=nil{return 0,bundleErr("metadata transport block header: %v",e)}
+ logical:=binary.BigEndian.Uint32(h[:4]);stored:=binary.BigEndian.Uint32(h[4:8]);method:=h[8]
+ if logical==0&&stored==0&&method==0{r.tail=true;return r.src.Read(p)}
+ if logical<1||logical>metaBlock175||stored<1||stored>metaBlock175||method>1||method==0&&logical!=stored||method==1&&stored>=logical{
+  return 0,bundleErr("invalid metadata transport block geometry")
+ }
+ if cap(r.stored)<int(stored){r.stored=make([]byte,metaBlock175)}
+ b:=r.stored[:stored]
+ if _,e:=io.ReadFull(r.src,b);e!=nil{return 0,bundleErr("metadata transport block: %v",e)}
+ if method==0{r.current=b
+ }else{
+  if cap(r.output)<int(logical)+1{r.output=make([]byte,metaBlock175+1)}
+  encoded:=bytes.NewReader(b)
+  inflate:=flate.NewReader(encoded)
+  out:=r.output[:logical+1]
+  n,e:=io.ReadFull(inflate,out)
+  ce:=inflate.Close()
+  if n!=int(logical)||e!=io.ErrUnexpectedEOF||ce!=nil||encoded.Len()!=0{
+   return 0,bundleErr("metadata transport block does not decode to its exact length")
+  }
+  r.current=out[:logical]
+ }
+ n:=copy(p,r.current);r.current=r.current[n:];return n,nil
+}
+func unwrapMeta175(src io.Reader)(io.Reader,error){
+ var h [len(metaMagic175)+deltaHeaderSize]byte
+ if _,e:=io.ReadFull(src,h[:]);e!=nil{return nil,e}
+ if string(h[:len(metaMagic175)])!=metaMagic175{return nil,bundleErr("bad metadata transport magic")}
+ if _,e:=parseDeltaHeader(h[len(metaMagic175):]);e!=nil{return nil,e}
+ return io.MultiReader(bytes.NewReader(h[len(metaMagic175):]),&metaBlockReader175{src:src}),nil
+}

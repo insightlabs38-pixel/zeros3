@@ -1,0 +1,6 @@
+lane	fast_metadata_transport	whole_gzip	disposition
+cmark_tree_p4	76389 B; 0.54 ms encode	75978 B; 1.83 ms	conditional lower encode cost
+lz4_tree_p4	146596 B; 0.64 ms encode	146136 B; 2.38 ms	conditional lower encode cost
+jq_tree_p4	167435 B; 0.80 ms encode	166115 B; 2.08 ms	conditional lower encode cost
+litestream_tree_p4	1494 B; 0.19 ms encode	1271 B; 0.23 ms	whole gzip remains preferable
+native_footer	proof retained after unwrapping	modified footer refused	verified
