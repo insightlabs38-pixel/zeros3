@@ -1,0 +1,84 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -23099,6 +23099,15 @@
+ 		return nil, sealDamage("segment %s: %v", filepath.Base(s.path), err)
+ 	}
+ 	defer f.Close()
++	out, err := s.indexFile(f, store)
++	if err != nil {
++		return nil, err
++	}
++	s.idx = out
++	return out, nil
++}
++
++func (s *sealSegRef) indexFile(f *os.File, store [16]byte) ([]sealIndexEntry, error) {
+ 	hdr := make([]byte, sealSegHeaderSize)
+ 	if _, err := f.ReadAt(hdr, 0); err != nil {
+ 		return nil, sealDamage("segment %s: %v", filepath.Base(s.path), err)
+@@ -23115,7 +23124,6 @@
+ 	if err != nil {
+ 		return nil, sealDamage("segment %s: %v", filepath.Base(s.path), err)
+ 	}
+-	s.idx = out
+ 	return out, nil
+ }
+ 
+@@ -23264,15 +23272,13 @@
+ 	errs := make([]error, 8)
+ 	for w := range min(runtime.GOMAXPROCS(0), 8, len(st.segs)) {
+ 		wg.Go(func() {
+-			buf := make([]byte, 1<<20)
++			var buf []byte
+ 			for s := range todo {
+-				if errs[w] = s.verify(buf); errs[w] != nil {
+-					return
++				want := int(max(int64(1), min(int64(1<<20), s.meta.Size-sha256.Size)))
++				if cap(buf) < want {
++					buf = make([]byte, min(1<<20, max(want, 2*cap(buf))))
+ 				}
+-				s.mu.Lock()
+-				s.idx = nil // parsed lazily, from the verified file
+-				s.mu.Unlock()
+-				if _, errs[w] = s.index(st.desc.Store); errs[w] != nil {
++				if errs[w] = s.verifyIndex(buf[:want], st.desc.Store); errs[w] != nil {
+ 					return
+ 				}
+ 			}
+@@ -23282,12 +23288,36 @@
+ 	return errors.Join(errs...)
+ }
+ 
++// verifyIndex checks and indexes a new immutable segment through the same file.
++func (s *sealSegRef) verifyIndex(buf []byte, store [16]byte) error {
++	f, err := os.Open(s.path)
++	if err != nil {
++		return sealDamage("segment %s: %v", filepath.Base(s.path), err)
++	}
++	defer f.Close()
++	if err := s.verifyFile(f, buf); err != nil {
++		return err
++	}
++	idx, err := s.indexFile(f, store)
++	if err != nil {
++		return err
++	}
++	s.mu.Lock()
++	s.idx = idx
++	s.mu.Unlock()
++	return nil
++}
++
+ func (s *sealSegRef) verify(buf []byte) error {
+ 	f, err := os.Open(s.path)
+ 	if err != nil {
+ 		return sealDamage("segment %s: %v", filepath.Base(s.path), err)
+ 	}
+ 	defer f.Close()
++	return s.verifyFile(f, buf)
++}
++
++func (s *sealSegRef) verifyFile(f *os.File, buf []byte) error {
+ 	fi, err := f.Stat()
+ 	if err != nil {
+ 		return sealDamage("segment %s: %v", filepath.Base(s.path), err)
