@@ -1,0 +1,3 @@
+# MA113 preparatory plan
+
+Contiguous CLR inverse: header and two-pass commit geometry, evanescent group getters, reconstructed payload and reference streams, stable layout order and values. Preserve both passes, exact error ordering, all byte/source work bounds, and the documented ephemeral getter. Compare shared ephemeral stream lanes (never share with returned output), stable ordered-group layout assembly, and replaying validated layout bytes rather than retaining all interpreted uint64 values. Keep typed stable sort as a simpler independent control. Use exact ordered callbacks, reused-buffer, failure and mutation controls, heap/varint budget cases, plus authentic whole reconstruction. No output allocation lifetime change and no packaging claims.
