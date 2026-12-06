@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- MA140 ACTIVE; owner token 2c4533bef45f49adabefd4b613f90014; heartbeat 2026-12-06T10:38:13Z.
-- Preferred MA139 source SHA-256 8bb5f6ce63dfe293ef13cd05474c2cf1597a2c2ebc1a0658856372c10b4bef1f on closed DF44 f59a37a6a703ecfe893fb522540d822336de658b.
-- Candidates: cap rows at 16 (optional 2 MiB additional byte bound) only in existing adaptive online maintenance. Native signed mixed-work test and fine-window/cancel tests checkpointed. Smoke fixture requires loose seed configuration and nonzero RecompressRaw source-byte budget. No selection, no new config. Publish only audit/dot.
+- MA140 COMPLETE (EFFECTIVE in real adaptive maintenance; row16 only); owner token 2c4533bef45f49adabefd4b613f90014; heartbeat 2026-12-06T10:49:01Z.
+- Preferred MA140 source SHA-256 b6ece14806f4285509554761d3cff3afc4bf99eea1cd47c735f3fc01c7440d9e on closed DF44 f59a37a6a703ecfe893fb522540d822336de658b.
+- Next MA141: candidate ownership in planning: planPackBatches contiguous read-only views, density-aware carry filtering and homogeneous cold group allocation. Preserve exact tier/order/budget/proof; do not duplicate planned DF47 coded reuse or DF48 reachability reuse. Publish audit/dot only.

@@ -1,0 +1,135 @@
+=== RUN   TestB4OnlineReclaimsDeadData
+    zeros3_b4_test.go:215: pass: {JournalSeal:<nil> tg:<nil> ExpiredUploads:0 RecordGroups:0x1d98f385c300 Pass:0 Started:2026-12-06 10:45:18.444476703 +0000 UTC Finished:2026-12-06 10:45:18.460833711 +0000 UTC MarkSeq:60 ReconciledSeq:60 JournalRoots:0 LiveSetOK:true Issues:[] Damage: DamagedChunks:0 HeldPacks:0 Quarantined:[] MarkMicros:74 FreezeMicros:24 SwapMicros:19 WriterWaitMS:0 ReaderWaitMS:0 ScanMS:0 YieldMicros:0 PaceMicros:0 CandidatePacks:1 RewriteSourceBytes:0 DeferredSourceBytes:0 DeadSourceBytes:0 RawCandidateBytes:0 RawProbeBytes:0 RawDeclined:0 PacksDeferred:0 SpaceDeferred:0 PacksWritten:1 RecordsCopied:26 BytesWritten:791352 LateRecords:0 RevivedRecords:0 PacksRetired:1 PackBytesReclaimed:2374158 ChunksDeleted:25 ManifestsDeleted:12 RepRootsDeleted:0 AuthBodiesDeleted:0 TmpFilesDeleted:0 BrokenRevived:0 BytesReclaimed:3432681 NetBytesReclaimed:2641329 RetainedPinned:0 RetainedPinnedBytes:0 DeferredItems:0 DeferredBytes:0 PendingPacks:0 PendingBytes:0 Pins:0 Recon:<nil> Placement:<nil> Deferred: Canceled:false Error:}
+--- PASS: TestB4OnlineReclaimsDeadData (0.21s)
+=== RUN   TestB4DeadDigestReusedDuringPass
+=== RUN   TestB4DeadDigestReusedDuringPass/maint-reconciled
+=== RUN   TestB4DeadDigestReusedDuringPass/maint-condemned
+=== RUN   TestB4DeadDigestReusedDuringPass/maint-swapped
+--- PASS: TestB4DeadDigestReusedDuringPass (0.28s)
+    --- PASS: TestB4DeadDigestReusedDuringPass/maint-reconciled (0.09s)
+    --- PASS: TestB4DeadDigestReusedDuringPass/maint-condemned (0.08s)
+    --- PASS: TestB4DeadDigestReusedDuringPass/maint-swapped (0.10s)
+=== RUN   TestB4InFlightPutAcrossPass
+=== RUN   TestB4InFlightPutAcrossPass/before-mark=false
+=== RUN   TestB4InFlightPutAcrossPass/before-mark=true
+--- PASS: TestB4InFlightPutAcrossPass (0.22s)
+    --- PASS: TestB4InFlightPutAcrossPass/before-mark=false (0.06s)
+    --- PASS: TestB4InFlightPutAcrossPass/before-mark=true (0.17s)
+=== RUN   TestB4OldReadersSurviveRetirement
+--- PASS: TestB4OldReadersSurviveRetirement (0.30s)
+=== RUN   TestB4CrashCutsRecover
+=== RUN   TestB4CrashCutsRecover/maint-marked-1
+    zeros3_b4_test.go:619: 36 acknowledged writes; recovery pass reclaimed 1670300 bytes
+=== RUN   TestB4CrashCutsRecover/maint-reconciled-1
+    zeros3_b4_test.go:619: 101 acknowledged writes; recovery pass reclaimed 1666300 bytes
+=== RUN   TestB4CrashCutsRecover/pack-validated-1
+    zeros3_b4_test.go:619: 144 acknowledged writes; recovery pass reclaimed 1666018 bytes
+=== RUN   TestB4CrashCutsRecover/pack-after-rename-1
+    zeros3_b4_test.go:619: 116 acknowledged writes; recovery pass reclaimed 1666300 bytes
+=== RUN   TestB4CrashCutsRecover/pack-after-dir-sync-1
+    zeros3_b4_test.go:619: 187 acknowledged writes; recovery pass reclaimed 1666301 bytes
+=== RUN   TestB4CrashCutsRecover/maint-carried-1
+    zeros3_b4_test.go:619: 299 acknowledged writes; recovery pass reclaimed 1666301 bytes
+=== RUN   TestB4CrashCutsRecover/maint-condemned-1
+    zeros3_b4_test.go:619: 176 acknowledged writes; recovery pass reclaimed 1666020 bytes
+=== RUN   TestB4CrashCutsRecover/maint-frozen-1
+    zeros3_b4_test.go:619: 184 acknowledged writes; recovery pass reclaimed 1671300 bytes
+=== RUN   TestB4CrashCutsRecover/maint-swapped-1
+    zeros3_b4_test.go:619: 262 acknowledged writes; recovery pass reclaimed 1666019 bytes
+=== RUN   TestB4CrashCutsRecover/maint-drained-1
+    zeros3_b4_test.go:619: 182 acknowledged writes; recovery pass reclaimed 1666301 bytes
+=== RUN   TestB4CrashCutsRecover/maint-before-file-unlink-3
+    zeros3_b4_test.go:619: 160 acknowledged writes; recovery pass reclaimed 1604580 bytes
+=== RUN   TestB4CrashCutsRecover/maint-before-pack-unlink-1
+    zeros3_b4_test.go:619: 131 acknowledged writes; recovery pass reclaimed 1478112 bytes
+=== RUN   TestB4CrashCutsRecover/maint-before-pack-unlink-2
+    zeros3_b4_test.go:619: 123 acknowledged writes; recovery pass reclaimed 1208257 bytes
+=== RUN   TestB4CrashCutsRecover/maint-retired-1
+    zeros3_b4_test.go:619: 141 acknowledged writes; recovery pass reclaimed 0 bytes
+--- PASS: TestB4CrashCutsRecover (2.22s)
+    --- PASS: TestB4CrashCutsRecover/maint-marked-1 (0.16s)
+    --- PASS: TestB4CrashCutsRecover/maint-reconciled-1 (0.13s)
+    --- PASS: TestB4CrashCutsRecover/pack-validated-1 (0.14s)
+    --- PASS: TestB4CrashCutsRecover/pack-after-rename-1 (0.13s)
+    --- PASS: TestB4CrashCutsRecover/pack-after-dir-sync-1 (0.13s)
+    --- PASS: TestB4CrashCutsRecover/maint-carried-1 (0.17s)
+    --- PASS: TestB4CrashCutsRecover/maint-condemned-1 (0.15s)
+    --- PASS: TestB4CrashCutsRecover/maint-frozen-1 (0.13s)
+    --- PASS: TestB4CrashCutsRecover/maint-swapped-1 (0.17s)
+    --- PASS: TestB4CrashCutsRecover/maint-drained-1 (0.20s)
+    --- PASS: TestB4CrashCutsRecover/maint-before-file-unlink-3 (0.18s)
+    --- PASS: TestB4CrashCutsRecover/maint-before-pack-unlink-1 (0.17s)
+    --- PASS: TestB4CrashCutsRecover/maint-before-pack-unlink-2 (0.16s)
+    --- PASS: TestB4CrashCutsRecover/maint-retired-1 (0.20s)
+=== RUN   TestB4BadReplacementRemovesNothing
+=== RUN   TestB4BadReplacementRemovesNothing/unavailable
+=== RUN   TestB4BadReplacementRemovesNothing/corrupt
+--- PASS: TestB4BadReplacementRemovesNothing (0.09s)
+    --- PASS: TestB4BadReplacementRemovesNothing/unavailable (0.04s)
+    --- PASS: TestB4BadReplacementRemovesNothing/corrupt (0.05s)
+=== RUN   TestB4CancelledPass
+=== RUN   TestB4CancelledPass/maint-marked
+=== RUN   TestB4CancelledPass/maint-carried
+=== RUN   TestB4CancelledPass/maint-swapped
+--- PASS: TestB4CancelledPass (0.13s)
+    --- PASS: TestB4CancelledPass/maint-marked (0.04s)
+    --- PASS: TestB4CancelledPass/maint-carried (0.05s)
+    --- PASS: TestB4CancelledPass/maint-swapped (0.04s)
+=== RUN   TestB4ConcurrentWorkloadDuringPasses
+    zeros3_b4_test.go:908: 192 writes, 768 reads, 32 passes: 20 packs retired, 8419588 bytes reclaimed, 0 late/revived records carried
+--- PASS: TestB4ConcurrentWorkloadDuringPasses (0.92s)
+=== RUN   TestB4ServeMaintenanceWorkflow
+--- PASS: TestB4ServeMaintenanceWorkflow (19.10s)
+=== RUN   TestC11BackgroundYield
+--- PASS: TestC11BackgroundYield (0.01s)
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/first_record_appended
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/inside_the_second_window
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/before_fsync
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/validated
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/before_rename
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/after_rename
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/first_replacement_published
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/second_replacement_mid-write
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/before_obsolete_removal
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/between_removals
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/removed,_before_dir_fsync
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/completed
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/first_record_appended
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/inside_the_second_window
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/before_fsync
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/validated
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/before_rename
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/after_rename
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/first_replacement_published
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/second_replacement_mid-write
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/before_obsolete_removal
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/between_removals
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/removed,_before_dir_fsync
+=== RUN   TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/completed
+--- PASS: TestP3_RepackCrashPointsWithPipelinedStaging (4.33s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/first_record_appended (0.12s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/inside_the_second_window (0.14s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/before_fsync (0.11s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/validated (0.16s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/before_rename (0.17s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/after_rename (0.17s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/first_replacement_published (0.70s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/second_replacement_mid-write (0.20s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/before_obsolete_removal (0.16s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/between_removals (0.14s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/removed,_before_dir_fsync (0.09s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=1/completed (0.11s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/first_record_appended (0.10s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/inside_the_second_window (0.11s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/before_fsync (0.11s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/validated (0.13s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/before_rename (0.14s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/after_rename (0.14s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/first_replacement_published (0.14s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/second_replacement_mid-write (0.12s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/before_obsolete_removal (0.13s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/between_removals (0.19s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/removed,_before_dir_fsync (0.55s)
+    --- PASS: TestP3_RepackCrashPointsWithPipelinedStaging/workers=4/completed (0.14s)
+PASS
