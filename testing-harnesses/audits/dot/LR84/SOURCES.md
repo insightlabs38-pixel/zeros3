@@ -1,6 +1,5 @@
-# LR84 primary source shortlist
+# Primary literature and transfer decisions
 
-- [Zhan et al., FAST 2026, Rearchitecting Buffered I/O in the Era of High-Bandwidth SSDs](https://www.usenix.org/system/files/fast26-zhan.pdf): kernel I/O buffering and how staging policy interacts with concurrency.
-- [Kanichai et al., 2026, Py/KVCache full text](https://atlarge-research.com/pdfs/2026-kanichai-py-kvcache.pdf): bounded asynchronous staging as a separate, cross-domain comparison.
-- [SIndex, ACM TOCS 2026](https://doi.org/10.1145/3789205): interference from reads and writes.
-- [FANS, IEEE TCAD 2026](https://doi.org/10.1109/TCAD.2026.3674444): throughput and fairness as competing objectives. 
+- [Zhan et al., FAST 2026, Rearchitecting Buffered I/O in the Era of High-Bandwidth SSDs](https://www.usenix.org/system/files/fast26-zhan.pdf), full text, 18 pages; §§3.4–3.6. Separates partial-write staging from direct paths and protects page-level concurrency. Motivates identifying the buffer population that must be bounded rather than capping all writes globally. Its kernel-managed coherence and block placement mechanisms are not applicable to ZeroS3's portable append-only file writer.
+- [Kanichai et al., Building py-kvcache: A Performance Characterization of External KV Caching for vLLM with NVMe SSDs](https://atlarge-research.com/pdfs/2026-kanichai-py-kvcache.pdf), full preprint, 24 pages; abstract, scheduler/staging design and storage microbenchmarks. Bounded shared staging and request-aware scheduling are useful analogies, but GPU preloading and recomputation thresholds do not transfer to durable file writes. ZeroS3 cannot drop or reconstruct a temporarily blocked write for this optimization.
+- [SIndex, ACM TOCS 2026](https://doi.org/10.1145/3789205) and [FANS, IEEE TCAD 2026](https://doi.org/10.1109/TCAD.2026.3674444) are discovery candidates for beyond this batch, not reproduction sources. Separate read/write interference and SSD fairness should be retested on actual shared devices rather than inferred from the write-only replay.
