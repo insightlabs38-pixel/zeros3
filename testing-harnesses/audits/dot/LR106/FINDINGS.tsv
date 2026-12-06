@@ -1,0 +1,6 @@
+hypothesis	disposition	evidence
+Part journal sync dominates on unshaped cloud files	rejected	0.034 ms summed sync of 5.45 ms wall at 32 callers
+Costly per-group sync amplifies serial part loss	confirmed shape	144 calls and 157.19 ms; root P32 dynamically collected wider groups
+J2 includes same watermark stage as v1	rejected	0 J2 calls, 144 v1 calls on parts
+Compact refs solve flush bottleneck	rejected	2.29 to 0.89 MB but 144 calls; shaped wall effectively unchanged
+Preserve terminal barriers before any batching	required	6 observed abort races and exact terminal replay; projected eligible ranges only
