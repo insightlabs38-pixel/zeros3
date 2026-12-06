@@ -1,0 +1,49 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -32491,6 +32491,24 @@
+ 	return n, nil
+ }
+ 
++// writeIndex serializes bounded slabs and computes the CRC of exactly
++// the bytes handed to the ordinary pack writer.
++func (w *packWriter) writeIndex(rows []packEntry) uint32 {
++	var scratch [256 * packIndexEntrySize]byte
++	var crc uint32
++	for len(rows) != 0 {
++		n := min(len(rows), len(scratch)/packIndexEntrySize)
++		for i, e := range rows[:n] {
++			putPackIndexEntry(scratch[i*packIndexEntrySize:], e)
++		}
++		b := scratch[:n*packIndexEntrySize]
++		crc = crc32.Update(crc, packCRC, b)
++		w.Write(b)
++		rows = rows[n:]
++	}
++	return crc
++}
++
+ // Flush returns once every byte written so far is in the file and the hash.
+ func (w *packWriter) Flush() error {
+ 	if w.cur.n > 0 {
+@@ -32612,11 +32630,7 @@
+ 	if b.limitHit {
+ 		return fail(errMaintStageBudget)
+ 	}
+-	index := make([]byte, len(b.entries)*packIndexEntrySize)
+-	for i, e := range b.entries {
+-		putPackIndexEntry(index[i*packIndexEntrySize:], e)
+-	}
+-	b.w.Write(index)
++	indexCRC := b.w.writeIndex(b.entries)
+ 	if err := b.w.Flush(); err != nil {
+ 		return fail(err)
+ 	}
+@@ -32624,7 +32638,7 @@
+ 	b.w.close()
+ 	b.sum = bodySHA
+ 	var ft [packFooterSize]byte
+-	putPackFooter(ft[:], uint64(len(b.entries)), b.off, bodySHA, crc32.Checksum(index, packCRC))
++	putPackFooter(ft[:], uint64(len(b.entries)), b.off, bodySHA, indexCRC)
+ 	if _, err := b.f.Write(ft[:]); err != nil {
+ 		return fail(err)
+ 	}

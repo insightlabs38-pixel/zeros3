@@ -1,0 +1,103 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -11968,6 +11968,7 @@
+ 	// noAutoPreset disables the small-record context (DF35) without a prefix.
+ 	noAutoPreset bool
+ 	pbuf         packCompressorBuf
++	blockOut     packCompressorBuf
+ 	dfw          *flate.Writer // primed with dfor's dictionary
+ 	dfor         *packDict
+ 	bbuf         []byte
+@@ -12100,6 +12101,13 @@
+ 	if n < 2 || n > 0xffff {
+ 		return nil, false
+ 	}
++	// Blocked output can share bbuf, never the independent DEFLATE output.
++	defer func() { c.blockOut.b = nil }()
++	limit := len(data) - max(1, len(data)/16)
++	tbl := packBlockHeader + n*packBlockEntry
++	if tbl > limit-n {
++		return nil, false
++	}
+ 	var dict []byte
+ 	var dsha [32]byte
+ 	if c.blk != nil {
+@@ -12112,33 +12120,36 @@
+ 		}
+ 		c.dfw, c.dfor = fw, c.blk
+ 	}
+-	limit := len(data) - max(1, len(data)/16)
+-	out := slices.Grow(c.bbuf[:0], packBlockHeader+n*packBlockEntry+len(data))[:packBlockHeader+n*packBlockEntry]
++	out := slices.Grow(c.bbuf[:0], tbl+len(data))[:tbl]
+ 	out[0], out[1] = c.blockLog, 0
+ 	binary.LittleEndian.PutUint16(out[2:4], uint16(n))
+ 	copy(out[4:36], dsha[:])
+ 	for i := range n {
+ 		blk := data[i*bs : min(len(data), (i+1)*bs)]
+ 		start := len(out)
+-		c.out.b, c.out.limit = out, start+len(blk)-1
+-		c.dfw.Reset(&c.out)
++		c.blockOut.b, c.blockOut.limit = out, min(start+len(blk)-1, limit-(n-i-1))
++		c.dfw.Reset(&c.blockOut)
+ 		_, err := c.dfw.Write(blk)
+ 		if err == nil {
+ 			err = c.dfw.Close()
+ 		}
+ 		var l uint32
+ 		if err != nil {
+-			out = append(c.out.b[:start], blk...)
++			if len(blk) > limit-start-(n-i-1) {
++				c.bbuf = out
++				return nil, false
++			}
++			out = append(c.blockOut.b[:start], blk...)
+ 			l = uint32(len(blk)) | packBlockRaw
+ 		} else {
+-			out = c.out.b
++			out = c.blockOut.b
+ 			l = uint32(len(out) - start)
+ 		}
+ 		e := out[packBlockHeader+i*packBlockEntry:]
+ 		binary.LittleEndian.PutUint32(e, l)
+ 		sum := sha256.Sum256(blk)
+ 		copy(e[4:36], sum[:])
+-		if len(out) > limit {
++		if len(out) > limit-(n-i-1) {
+ 			c.bbuf = out
+ 			return nil, false
+ 		}
+@@ -12194,7 +12205,7 @@
+ 	}
+ 	limit := len(data) - max(1, len(data)/16)
+ 	tbl := packBlockHeader + n*packBlockEntry
+-	if tbl >= limit {
++	if tbl > limit-n {
+ 		return nil, false
+ 	}
+ 	out := slices.Grow(c.bbuf[:0], tbl+len(data))[:tbl]
+@@ -12207,11 +12218,15 @@
+ 		var l uint32
+ 		ok := false
+ 		if lzrcWorthTrying(blk) {
+-			out, ok = c.lz.encodeBlock(out, blk, len(blk)-1)
++			out, ok = c.lz.encodeBlock(out, blk, min(len(blk)-1, limit-start-(n-i-1)))
+ 		}
+ 		if ok {
+ 			l = uint32(len(out) - start)
+ 		} else {
++			if len(blk) > limit-start-(n-i-1) {
++				c.bbuf = out
++				return nil, false
++			}
+ 			out = append(out[:start], blk...)
+ 			l = uint32(len(blk)) | packBlockRaw
+ 		}
+@@ -12219,7 +12234,7 @@
+ 		binary.LittleEndian.PutUint32(e, l)
+ 		sum := sha256.Sum256(blk)
+ 		copy(e[4:36], sum[:])
+-		if len(out) > limit {
++		if len(out) > limit-(n-i-1) {
+ 			c.bbuf = out
+ 			return nil, false
+ 		}

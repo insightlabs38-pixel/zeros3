@@ -1,0 +1,60 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -32491,6 +32491,35 @@
+ 	return n, nil
+ }
+ 
++// writeIndex serializes complete rows into the current unpublished
++// write buffer. At most one entry per buffer needs the ordinary split-copy path.
++func (w *packWriter) writeIndex(rows []packEntry) uint32 {
++	var row [packIndexEntrySize]byte
++	var crc uint32
++	for len(rows) > 0 {
++		cur := w.cur
++		n := min(len(rows), (len(cur.b)-cur.n)/packIndexEntrySize)
++		if n == 0 {
++			putPackIndexEntry(row[:], rows[0])
++			crc = crc32.Update(crc, packCRC, row[:])
++			w.Write(row[:])
++			rows = rows[1:]
++			continue
++		}
++		slab := cur.b[cur.n : cur.n+n*packIndexEntrySize]
++		for i, e := range rows[:n] {
++			putPackIndexEntry(slab[i*packIndexEntrySize:], e)
++		}
++		crc = crc32.Update(crc, packCRC, slab)
++		cur.n += len(slab)
++		if cur.n == len(cur.b) {
++			w.submit()
++		}
++		rows = rows[n:]
++	}
++	return crc
++}
++
+ // Flush returns once every byte written so far is in the file and the hash.
+ func (w *packWriter) Flush() error {
+ 	if w.cur.n > 0 {
+@@ -32612,11 +32641,7 @@
+ 	if b.limitHit {
+ 		return fail(errMaintStageBudget)
+ 	}
+-	index := make([]byte, len(b.entries)*packIndexEntrySize)
+-	for i, e := range b.entries {
+-		putPackIndexEntry(index[i*packIndexEntrySize:], e)
+-	}
+-	b.w.Write(index)
++	indexCRC := b.w.writeIndex(b.entries)
+ 	if err := b.w.Flush(); err != nil {
+ 		return fail(err)
+ 	}
+@@ -32624,7 +32649,7 @@
+ 	b.w.close()
+ 	b.sum = bodySHA
+ 	var ft [packFooterSize]byte
+-	putPackFooter(ft[:], uint64(len(b.entries)), b.off, bodySHA, crc32.Checksum(index, packCRC))
++	putPackFooter(ft[:], uint64(len(b.entries)), b.off, bodySHA, indexCRC)
+ 	if _, err := b.f.Write(ft[:]); err != nil {
+ 		return fail(err)
+ 	}

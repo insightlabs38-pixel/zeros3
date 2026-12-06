@@ -1,0 +1,16 @@
+=== RUN   TestMA122IndexGeometry
+=== RUN   TestMA122IndexGeometry/1
+=== RUN   TestMA122IndexGeometry/2
+--- PASS: TestMA122IndexGeometry (1.85s)
+=== RUN   TestMA122Records
+    pack122_test.go:162: exact cases=3384 input-bytes=139535496 blocked=304 native=140 raw=1440 repaired=92
+--- PASS: TestMA122Records (110.27s)
+=== RUN   TestMA122Physical
+ARCH122	0	true	50	584559	fdfcb55f33521a3282de3589949b292e39ed952ec37866613e2a9b9171fcb677
+ARCH122	0	false	50	584559	fdfcb55f33521a3282de3589949b292e39ed952ec37866613e2a9b9171fcb677
+ARCH122	1	true	50	601165	04fc090b6416d88890af725038a1f227fc939c8ac3087b177a6c4070caf846c2
+ARCH122	1	false	50	601165	04fc090b6416d88890af725038a1f227fc939c8ac3087b177a6c4070caf846c2
+ARCH122	2	true	50	576683	7a0660d0b4b22c6325dc6d6c0d2d6596af53d88a744dafde7f268b5dffadc6f2
+ARCH122	2	false	50	576683	7a0660d0b4b22c6325dc6d6c0d2d6596af53d88a744dafde7f268b5dffadc6f2
+--- PASS: TestMA122Physical (3.16s)
+PASS

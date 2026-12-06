@@ -1,0 +1,38 @@
+=== RUN   TestC13PresetPackAdmissionAndReopen
+--- PASS: TestC13PresetPackAdmissionAndReopen (0.01s)
+=== RUN   TestC13PresetPackPublication
+=== RUN   TestC13PresetPackPublication/pack-before-publish
+=== RUN   TestC13PresetPackPublication/pack-after-rename
+--- PASS: TestC13PresetPackPublication (0.15s)
+=== RUN   TestC13PresetPackRejectsUnpaidContext
+--- PASS: TestC13PresetPackRejectsUnpaidContext (0.00s)
+=== RUN   TestDF23LZRCRoundTrip
+--- PASS: TestDF23LZRCRoundTrip (0.19s)
+=== RUN   TestDF23NativeColdRoundTrip
+--- PASS: TestDF23NativeColdRoundTrip (3.07s)
+=== RUN   TestDF23RebalanceRecodeOffload
+--- PASS: TestDF23RebalanceRecodeOffload (3.11s)
+=== RUN   TestDF35SmallContextStagesPaidContext
+--- PASS: TestDF35SmallContextStagesPaidContext (0.09s)
+=== RUN   TestDF35SmallContextRefusesUnpaid
+--- PASS: TestDF35SmallContextRefusesUnpaid (0.08s)
+=== RUN   TestDF35SmallContextFallsBackWithoutMembers
+--- PASS: TestDF35SmallContextFallsBackWithoutMembers (0.03s)
+=== RUN   TestDF35SmallContextStoreLifecycle
+--- PASS: TestDF35SmallContextStoreLifecycle (0.38s)
+=== RUN   TestRepManagedOrdinaryPutCrashFloor
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind11/rep-root-before-format
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind11/rep-root-after-format
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind11/rep-root-before-rename
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind11/rep-root-after-rename
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind11/rep-before-namespace-commit
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind12/rep-root-before-format
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind12/rep-root-after-format
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind12/rep-root-before-rename
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind12/rep-root-after-rename
+=== RUN   TestRepManagedOrdinaryPutCrashFloor/kind12/rep-before-namespace-commit
+--- PASS: TestRepManagedOrdinaryPutCrashFloor (1.11s)
+=== RUN   TestTierRebalance_WholePackMoveKeepsBytes
+--- PASS: TestTierRebalance_WholePackMoveKeepsBytes (0.05s)
+PASS
+ok  	zeros3	8.283s

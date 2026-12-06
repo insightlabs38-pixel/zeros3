@@ -1,0 +1,42 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -11968,6 +11968,7 @@
+ 	// noAutoPreset disables the small-record context (DF35) without a prefix.
+ 	noAutoPreset bool
+ 	pbuf         packCompressorBuf
++	blockOut     packCompressorBuf
+ 	dfw          *flate.Writer // primed with dfor's dictionary
+ 	dfor         *packDict
+ 	bbuf         []byte
+@@ -12100,6 +12101,8 @@
+ 	if n < 2 || n > 0xffff {
+ 		return nil, false
+ 	}
++	// Blocked output can share bbuf, never the independent DEFLATE output.
++	defer func() { c.blockOut.b = nil }()
+ 	var dict []byte
+ 	var dsha [32]byte
+ 	if c.blk != nil {
+@@ -12120,18 +12123,18 @@
+ 	for i := range n {
+ 		blk := data[i*bs : min(len(data), (i+1)*bs)]
+ 		start := len(out)
+-		c.out.b, c.out.limit = out, start+len(blk)-1
+-		c.dfw.Reset(&c.out)
++		c.blockOut.b, c.blockOut.limit = out, start+len(blk)-1
++		c.dfw.Reset(&c.blockOut)
+ 		_, err := c.dfw.Write(blk)
+ 		if err == nil {
+ 			err = c.dfw.Close()
+ 		}
+ 		var l uint32
+ 		if err != nil {
+-			out = append(c.out.b[:start], blk...)
++			out = append(c.blockOut.b[:start], blk...)
+ 			l = uint32(len(blk)) | packBlockRaw
+ 		} else {
+-			out = c.out.b
++			out = c.blockOut.b
+ 			l = uint32(len(out) - start)
+ 		}
+ 		e := out[packBlockHeader+i*packBlockEntry:]
