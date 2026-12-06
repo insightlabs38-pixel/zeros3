@@ -1,4 +1,4 @@
-// Research: per-kind static producer closure (CHA over go/types) of the DF24 plan cache.
+// Research: per-kind static producer closure of the DF24 plan cache over a zeros3.go revision.
 package main
 
 import (
@@ -11,18 +11,10 @@ import (
 )
 
 func main() {
-	cuts := flag.String("cut", "", "comma-separated decl names not followed")
-	verbose := flag.String("v", "", "kind to list")
-	rootFlag := flag.String("root", "", "explicit roots (kind X)")
-	hub := flag.String("hub", "", "kind to rank hubs of")
-	why := flag.String("why", "", "K:decl path")
+	cuts := flag.String("cut", "", "comma-separated declarations not entered (T.* for a receiver type, I.m for an interface method)")
+	verbose := flag.String("v", "", "kinds whose declarations and escapes to list on stderr")
+	roots := flag.String("root", "", "extra roots for every kind")
 	flag.Parse()
-	if *why != "" {
-		WhyKind, Why = (*why)[0], (*why)[2:]
-	}
-	if *hub != "" {
-		HubKind = (*hub)[0]
-	}
 	src, err := os.ReadFile(flag.Arg(0))
 	if err != nil {
 		panic(err)
@@ -34,30 +26,10 @@ func main() {
 		}
 	}
 	extra := map[byte][]string{}
-	if *rootFlag != "" {
-		extra['X'] = strings.Split(*rootFlag, ",")
+	if *roots != "" {
+		extra['*'] = strings.Split(*roots, ",")
 	}
-	if *why != "" {
-		Parent = map[string]string{}
-	}
-	if *verbose != "" {
-		Boundary = map[string]bool{}
-		Escaped = map[string]bool{}
-	}
-	RTAOnly = os.Getenv("RTA") == "1"
-	res, n, err := prodClosures(src, extra, cut)
-	for b := range Escaped {
-		fmt.Fprintln(os.Stderr, "escaped", b)
-	}
-	for b := range Boundary {
-		fmt.Fprintln(os.Stderr, "boundary", b)
-	}
-	if *why != "" {
-		for x, i := Why, 0; x != "" && i < 40; i++ {
-			fmt.Println("why", x)
-			x = Parent[x]
-		}
-	}
+	res, n, err := prodAnalyze(src, extra, cut)
 	if err != nil {
 		panic(err)
 	}
@@ -68,9 +40,17 @@ func main() {
 	sort.Ints(ks)
 	for _, k := range ks {
 		c := res[byte(k)]
-		fmt.Printf("%c\t%d/%d\t%s\t%s\n", k, len(c.Decls), n, hex.EncodeToString(c.Sum[:8]), strings.Join(c.Roots, " "))
-		if *verbose == string(rune(k)) {
-			fmt.Fprintln(os.Stderr, strings.Join(c.Decls, "\n"))
+		fmt.Printf("%c\t%d/%d\t%s\t%d\t%s\n", k, len(c.Decls), n, hex.EncodeToString(c.Sum[:8]), len(c.Escaped), strings.Join(c.Roots, " "))
+		if strings.ContainsRune(*verbose, rune(k)) {
+			for _, d := range c.Decls {
+				fmt.Fprintf(os.Stderr, "%c %s\n", k, d)
+			}
+			for _, e := range c.Cut {
+				fmt.Fprintf(os.Stderr, "%c cut %s\n", k, e)
+			}
+			for _, e := range c.Escaped {
+				fmt.Fprintf(os.Stderr, "%c escaped %s\n", k, e)
+			}
 		}
 	}
 }

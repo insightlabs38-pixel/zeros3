@@ -65,17 +65,20 @@ func df28CacheBytes(t *testing.T, l *authLab) (n int64) {
 	return n
 }
 
-// TestDF28PlanCacheUpgrade (F10-001): after an executable upgrade the old key space is unreachable. A
-// complete pass reclaims it, so the next unchanged pass is fully warm and the cache holds one generation,
-// even when two generations would not fit the budget.
+// TestDF28PlanCacheUpgrade (F10-001): after an upgrade that changes every kind's identity the old key space
+// is unreachable. A complete pass reclaims it, so the next unchanged pass is fully warm and the cache holds
+// one generation, even when two generations would not fit the budget. (DF45: a new executable alone no longer
+// changes the identity of kinds whose producers did not change, so the upgrade here also changes the
+// toolchain identity, which every kind binds; TestDF45UpgradeKeepsProducerKinds covers the executable alone.)
 func TestDF28PlanCacheUpgrade(t *testing.T) {
 	if testing.Short() {
 		t.Skip("several optimizer passes")
 	}
-	orig := rgExecSum
-	t.Cleanup(func() { rgExecSum = orig })
+	orig, origBuild := rgExecSum, rgBuildIdent
+	t.Cleanup(func() { rgExecSum, rgBuildIdent = orig, origBuild })
 	exe := func(k int) {
 		rgExecSum = func() ([32]byte, error) { return sha256.Sum256(fmt.Append(nil, "df28 executable ", k)), nil }
+		rgBuildIdent = func() (string, bool) { return fmt.Sprint("df28 toolchain ", k), true }
 	}
 	exe(0)
 	l := df28Lab(t, 24)
