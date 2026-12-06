@@ -1,2 +1,2 @@
 # Audit checkpoint
-MA198 complete: bounded streaming reopen of persisted locator metadata selected. Checks and stored format unchanged. Next: isolate and qualify merge-cursor and writer overhead.
+MA199 active: exact persisted run cursor and writer staging. Experiment and native correctness harness saved.

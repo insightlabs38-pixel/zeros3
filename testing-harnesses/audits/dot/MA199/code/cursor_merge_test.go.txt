@@ -1,0 +1,152 @@
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"runtime"
+	"testing"
+	"time"
+)
+
+func ma199Setup(t *testing.T) (*Store, *packState, []*locIndex) {
+	t.Helper()
+	root := os.Getenv("MA199_ROOT")
+	if root == "" {
+		t.Skip("set generated native fixture")
+	}
+	s, e := OpenStoreShared(root)
+	if e != nil {
+		t.Fatal(e)
+	}
+	t.Cleanup(func() {
+		if err := s.Close(); err != nil {
+			t.Error(err)
+		}
+	})
+	st := s.packSnap()
+	var runs []*locIndex
+	for _, ix := range st.levels {
+		if ix.run != nil {
+			runs = append(runs, ix)
+		}
+	}
+	if len(runs) < 2 {
+		t.Fatal("need two persisted volumes", len(runs))
+	}
+	return s, st, runs
+}
+func ma199Scan(t *testing.T, runs []*locIndex, exact bool) (int, uint64, [32]byte) {
+	t.Helper()
+	h := sha256.New()
+	var row [locRunRow]byte
+	var out [32]byte
+	rows := 0
+	var score uint64
+	for _, ix := range runs {
+		c := newRunCursor(ix.run)
+		for len(c.head) > 0 && c.err == nil {
+			for _, v := range c.head {
+				rows++
+				score = score*31 + binary.LittleEndian.Uint64(v.sum[:8]) + v.off() + uint64(v.pack)
+				if exact {
+					putLocRunRow(row[:], &v)
+					h.Write(row[:])
+				}
+			}
+			c.advance()
+		}
+		if c.err != nil {
+			t.Fatal(c.err)
+		}
+	}
+	if exact {
+		h.Sum(out[:0])
+	}
+	return rows, score, out
+}
+func TestMA199Cursor(t *testing.T) {
+	_, _, runs := ma199Setup(t)
+	want, check, exact := ma199Scan(t, runs, true)
+	if want < 131072 {
+		t.Fatal(want)
+	}
+	for i := range 5 {
+		ma199Mode = i
+		got, s, h := ma199Scan(t, runs, true)
+		if got != want || s != check || h != exact {
+			t.Fatalf("mode %d changed rows or order", i)
+		}
+	}
+	for rep := 0; rep < 8; rep++ {
+		for k := range 3 {
+			m := (rep + k) % 3
+			ma199Mode = m
+			runtime.GC()
+			var b, a runtime.MemStats
+			runtime.ReadMemStats(&b)
+			start := time.Now()
+			n, v, _ := ma199Scan(t, runs, false)
+			dt := time.Since(start)
+			runtime.ReadMemStats(&a)
+			if n != want || v != check {
+				t.Fatal(n, v)
+			}
+			fmt.Printf("MA199C mode=%d rep=%d runs=%d rows=%d ns=%d bytes=%d mallocs=%d sha=%x\n", m, rep, len(runs), n, dt.Nanoseconds(), a.TotalAlloc-b.TotalAlloc, a.Mallocs-b.Mallocs, exact)
+		}
+	}
+}
+func TestMA199Merge(t *testing.T) {
+	_, st, runs := ma199Setup(t)
+	root := os.Getenv("MA199_SCRATCH")
+	if root == "" {
+		t.Skip("set private merge scratch")
+	}
+	temp, e := os.MkdirTemp(root, "merge-")
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer os.RemoveAll(temp)
+	dst := &Store{locRuns: newLocRunSet(temp, "ma199-lab", true)}
+	defer dst.locRuns.close()
+	var ref [32]byte
+	var rows int
+	for rep := 0; rep < 4; rep++ {
+		for k := range 5 {
+			m := (rep + k) % 5
+			ma199Mode = m
+			runtime.GC()
+			var b, a runtime.MemStats
+			runtime.ReadMemStats(&b)
+			now := time.Now()
+			o, e := dst.writeLocRunOp(st, locRunOp{"merge", 0, len(runs) - 1}, runs)
+			dt := time.Since(now)
+			runtime.ReadMemStats(&a)
+			if e != nil || o == nil || o.run == nil {
+				t.Fatal(e)
+			}
+			h := sha256.New()
+			_, e = io.Copy(h, io.NewSectionReader(o.run.f, 0, o.run.bytes))
+			if e != nil {
+				t.Fatal(e)
+			}
+			var sum [32]byte
+			h.Sum(sum[:0])
+			if rep == 0 && k == 0 {
+				ref, rows = sum, o.run.count
+			}
+			if sum != ref || rows != o.run.count || o.rest != nil {
+				t.Fatalf("mode %d changed derived native bytes", m)
+			}
+			name := o.run.name
+			o.run.f.Close()
+			if e = os.Remove(filepath.Join(dst.locRuns.dir, name)); e != nil {
+				t.Fatal(e)
+			}
+			fmt.Printf("MA199M mode=%d rep=%d runs=%d rows=%d ns=%d bytes=%d mallocs=%d sha=%x\n", m, rep, len(runs), rows, dt.Nanoseconds(), a.TotalAlloc-b.TotalAlloc, a.Mallocs-b.Mallocs, sum)
+		}
+	}
+}
