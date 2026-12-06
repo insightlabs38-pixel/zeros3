@@ -1,0 +1,16 @@
+=== RUN   TestMA160JournalHash
+--- PASS: TestMA160JournalHash (2.57s)
+=== RUN   TestMA160LegacyPrefix
+--- PASS: TestMA160LegacyPrefix (0.01s)
+=== RUN   TestNamespaceGenerationBlockHashes
+--- PASS: TestNamespaceGenerationBlockHashes (0.03s)
+=== RUN   TestDF40SealRoundTrip
+=== RUN   TestDF40SealRoundTrip/checkpoint
+=== RUN   TestDF40SealRoundTrip/checkpointoff
+--- PASS: TestDF40SealRoundTrip (1.15s)
+    --- PASS: TestDF40SealRoundTrip/checkpoint (0.18s)
+    --- PASS: TestDF40SealRoundTrip/checkpointoff (0.13s)
+=== RUN   TestDF40SealConcurrent
+--- PASS: TestDF40SealConcurrent (0.72s)
+PASS
+ok  	zeros3	5.526s
