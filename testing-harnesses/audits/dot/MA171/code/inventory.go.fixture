@@ -1,0 +1,66 @@
+// Build the ordered inventory without materializing long repeated prefixes.
+// The raw occurrence count and format limit are independent of distinct rows.
+type bundleInventory171 struct {
+ rows []bundleChunkDesc
+ distinct map[[32]byte]uint32
+ occurrences int
+ tried bool
+ conflict error
+}
+const bundleFoldProbe171=4096
+const bundleFoldLimit171=8192
+
+func(p *bundleInventory171) accept(d bundleChunkDesc){
+ if p.distinct!=nil{
+  if old,ok:=p.distinct[d.sha];ok{
+   if old!=d.length&&p.conflict==nil{p.conflict=bundleErr("chunk %x recorded with contradictory lengths %d and %d",d.sha,old,d.length)}
+   return
+  }
+  if len(p.distinct)<bundleFoldLimit171{
+   p.distinct[d.sha]=d.length
+   return
+  }
+  p.copyDistinct()
+ }
+ p.rows=append(p.rows,d)
+ if p.tried||len(p.rows)<bundleFoldProbe171 { return }
+ p.tried=true
+ seen:=make(map[[32]byte]uint32,256)
+ for _,r:=range p.rows{
+  if n,ok:=seen[r.sha];ok&&n!=r.length&&p.conflict==nil{p.conflict=bundleErr("chunk %x recorded with contradictory lengths %d and %d",r.sha,n,r.length)}
+  seen[r.sha]=r.length
+  // Only switch if the observed exact prefix justifies map entry overhead.
+  if len(seen)>bundleFoldProbe171/2{return}
+ }
+ p.rows=nil
+ p.distinct=seen
+ return
+}
+
+func(p *bundleInventory171) copyDistinct(){
+ if p.distinct==nil{return}
+ p.rows=make([]bundleChunkDesc,0,len(p.distinct))
+ for d,n:=range p.distinct{p.rows=append(p.rows,bundleChunkDesc{sha:d,length:n})}
+ p.distinct=nil
+}
+
+func(p *bundleInventory171) addManifest(m manifestV1)error{
+ if len(m.Chunks)>maxBundleChunkOccurrences-p.occurrences{return bundleErr("snapshot references more than %d chunk occurrences",maxBundleChunkOccurrences)}
+ p.occurrences+=len(m.Chunks)
+ if p.distinct==nil&&(p.tried||p.occurrences<bundleFoldProbe171){
+  var err error
+  p.rows,err=appendManifestChunks(p.rows,m)
+  return err
+ }
+ for _,c:=range m.Chunks{
+  sum,_:=decodeHexSHA256(c.SHA256)
+  p.accept(bundleChunkDesc{sha:sum,length:uint32(c.Length)})
+ }
+ return nil
+}
+
+func(p *bundleInventory171) finish()([]bundleChunkDesc,error){
+ if p.conflict!=nil{return nil,p.conflict}
+ p.copyDistinct()
+ return planBundleChunks(p.rows)
+}

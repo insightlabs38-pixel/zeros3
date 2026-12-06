@@ -1,0 +1,7 @@
+lane	baseline	selected	disposition
+archive_copy_plan_p4	33.61 ms; 27.74 MB	17.88 ms; 10.50 MB	selected
+archive_copy_thin_export_p4	76.51 ms; 55.84 MB	35.60 ms; 21.37 MB	selected
+archive_copy_thin_verify_p4	85.16 ms; 75.33 MB	59.40 ms; 50.46 MB	base readability remains expensive
+unique_thin_export_p4	1.56 ms; 0.674 MB	1.42 ms; 0.569 MB	no significant protected regression
+wire_full_and_changes_only	baseline digest	matching digest	exact format not modified
+errors_readable_manifest	source read, size, proof, schema	unmodified error strings across fixtures	verified
