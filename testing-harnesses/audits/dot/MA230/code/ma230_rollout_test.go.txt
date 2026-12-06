@@ -1,0 +1,178 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func ma230Desc(i int, rows []lr149Row, name string) snapshotDescriptorV1 {
+	d := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: fmt.Sprintf("00000000-0000-7000-8000-%012d", i+1), CreatedAt: time.Unix(int64(i+1), 12000000).UTC(), SourceBucket: "retained", SourcePrefix: name}
+	for _, r := range rows {
+		v := r.value
+		d.Entries = append(d.Entries, snapshotEntryV1{Key: r.key, ManifestUUID: v.manifestUUID, ManifestSHA256: fmt.Sprintf("%x", v.manifestSHA256), Size: v.size, ETag: v.etag, ContentType: v.contentType})
+	}
+	return d
+}
+
+func ma230Measure(t *testing.T, root string) (phys int64, files int) {
+	t.Helper()
+	dir := filepath.Join(root, snapshotPagesDir)
+	ents, e := os.ReadDir(dir)
+	if e != nil {
+		t.Fatal(e)
+	}
+	for _, ent := range ents {
+		v, e := ent.Info()
+		if e != nil {
+			t.Fatal(e)
+		}
+		st := v.Sys().(*syscall.Stat_t)
+		phys += int64(st.Blocks) * 512
+		files++
+	}
+	return phys, files
+}
+
+func TestMA230NativePageRollout(t *testing.T) {
+	defer func() { ma230Cut = 0 }()
+	dir := os.Getenv("MA230_GIT_TREES")
+	git := lr149Git(dir, t)
+	for _, kind := range []string{"git", "wide", "stable"} {
+		var ds []snapshotDescriptorV1
+		n := 6
+		if kind == "git" {
+			n = len(git)
+		}
+		for i := range n {
+			var rows []lr149Row
+			switch kind {
+			case "git":
+				rows = git[i]
+			case "wide":
+				rows = lr149Synth(8192, i, "holdout-wide")
+			case "stable":
+				rows = lr149Synth(8192, i, "stable")
+			}
+			ds = append(ds, ma230Desc(i, rows, kind))
+		}
+		stockFrames := make([][]byte, len(ds))
+		for i, d := range ds {
+			f, e := encodeSnapshotDescriptor(d)
+			if e != nil {
+				t.Fatal(e)
+			}
+			stockFrames[i] = f
+		}
+		for mode := range 4 {
+			root := t.TempDir()
+			s, e := OpenStore(root)
+			if e != nil {
+				t.Fatal(e)
+			}
+			secret := sha256.Sum256([]byte("MA230 deterministic page-boundary key/" + kind))
+			if e = os.WriteFile(filepath.Join(root, "journal", "metadata-page-key"), secret[:], 0600); e != nil {
+				t.Fatal(e)
+			}
+			if e = s.enableSnapshotPages(); e != nil {
+				t.Fatal(e)
+			}
+			for i, d := range ds {
+				ma230Cut = 0
+				if mode == 1 || mode == 2 && i >= n/2 {
+					ma230Cut = 1
+				}
+				start := time.Now()
+				if e = s.publishSnapshot(d); e != nil {
+					t.Fatal(kind, mode, i, e)
+				}
+				elapsed := time.Since(start).Nanoseconds()
+				check, raw, e := s.readSnapshotFrame(d.SnapshotID)
+				if e != nil || len(check.Entries) != len(d.Entries) || !bytes.Equal(raw, stockFrames[i]) {
+					t.Fatal(kind, mode, i, e)
+				}
+				phys, files := ma230Measure(t, root)
+				fmt.Printf("MA230 shape=%s mode=%d phase=publish index=%d pages=%d phys=%d publish_ns=%d\n", kind, mode, i, files, phys, elapsed)
+			}
+			if mode == 3 {
+				// Republish only on the synthetic scratch store, after
+				// exact portable proof; old page files are still retained.
+				for i, d := range ds {
+					cap, frame, e := s.readSnapshotFrame(d.SnapshotID)
+					if e != nil || !bytes.Equal(frame, stockFrames[i]) {
+						t.Fatal(kind, mode, i, e)
+					}
+					ma230Cut = 1
+					if e = s.publishSnapshot(cap); e != nil {
+						t.Fatal(kind, mode, i, e)
+					}
+					_, frame, e = s.readSnapshotFrame(d.SnapshotID)
+					if e != nil || !bytes.Equal(frame, stockFrames[i]) {
+						t.Fatal(e)
+					}
+					phys, files := ma230Measure(t, root)
+					fmt.Printf("MA230 shape=%s mode=%d phase=repage index=%d pages=%d phys=%d\n", kind, mode, i, files, phys)
+				}
+			}
+			if e = s.Close(); e != nil {
+				t.Fatal(e)
+			}
+			if binary := os.Getenv("MA230_OLD_READER"); binary != "" {
+				command := exec.Command(binary, "-test.v", "-test.run", "^TestMA230LegacyReader$")
+				command.Env = append(os.Environ(), "MA230_STORE_ROOT="+root)
+				out, err := command.CombinedOutput()
+				if err != nil || bytes.Count(out, []byte("MA230LEGACY ")) != n {
+					t.Fatalf("%s %d legacy: %v %s", kind, mode, err, out)
+				}
+				for j, d := range ds {
+					want := fmt.Sprintf("MA230LEGACY id=%s proof=%x rows=%d", d.SnapshotID, sha256.Sum256(stockFrames[j]), len(d.Entries))
+					if !bytes.Contains(out, []byte(want)) {
+						t.Fatalf("legacy missed %s: %s", want, out)
+					}
+				}
+				fmt.Printf("MA230_LEGACY shape=%s mode=%d exact=%d\n", kind, mode, n)
+			}
+			report, e := sweepSnapshotPages(root, true)
+			if e != nil {
+				t.Fatal(kind, mode, "initial sweep", e)
+			}
+			phys, files := ma230Measure(t, root)
+			fmt.Printf("MA230 shape=%s mode=%d phase=sweep index=-1 pages=%d phys=%d removed=%d\n", kind, mode, files, phys, report.Removed)
+			for i := range n - 1 {
+				s, e = OpenStore(root)
+				if e != nil {
+					t.Fatal(e)
+				}
+				if e = s.deleteSnapshot(ds[i].SnapshotID); e != nil {
+					t.Fatal(kind, mode, i, e)
+				}
+				if e = s.Close(); e != nil {
+					t.Fatal(e)
+				}
+				report, e = sweepSnapshotPages(root, true)
+				if e != nil {
+					t.Fatal(kind, mode, i, e)
+				}
+				phys, files = ma230Measure(t, root)
+				fmt.Printf("MA230 shape=%s mode=%d phase=expire index=%d pages=%d phys=%d removed=%d\n", kind, mode, i, files, phys, report.Removed)
+			}
+			s, e = OpenStoreShared(root)
+			if e != nil {
+				t.Fatal(e)
+			}
+			_, raw, e := s.readSnapshotFrame(ds[n-1].SnapshotID)
+			if e != nil || !bytes.Equal(raw, stockFrames[n-1]) {
+				t.Fatal(kind, mode, e)
+			}
+			if e = s.Close(); e != nil {
+				t.Fatal(e)
+			}
+		}
+	}
+}

@@ -1,0 +1,39 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -21024,6 +21024,7 @@
+ }
+ 
+ type metadataTreeBuilder struct {
++	pageTarget230     int
+ 	boundary          hash.Hash
+ 	emit              func([32]byte, []byte) error
+ 	leaf              metadataPageRows
+@@ -21038,7 +21039,11 @@
+ }
+ 
+ func (b *metadataTreeBuilder) cut(key []byte, bytes int) bool {
+-	if bytes < metaPageTarget {
++	target := metaPageTarget
++	if b.pageTarget230 != 0 {
++		target = b.pageTarget230
++	}
++	if bytes < target {
+ 		return false
+ 	}
+ 	b.boundary.Reset()
+@@ -58961,6 +58966,9 @@
+ 		}
+ 		return writeFileDurable(filepath.Join(s.root, "tmp"), path, body)
+ 	})
++	if ma230Cut == 1 {
++		b.pageTarget230 = 7 << 10
++	}
+ 	for _, e := range entries {
+ 		sum, err := decodeHexSHA256(e.ManifestSHA256)
+ 		if err != nil || !validSnapshotUUID(e.ManifestUUID) || e.Size < 0 {
+@@ -146925,3 +146933,5 @@
+ 	}
+ 	return (snapshotPortable178{payload: p}).sum(), nil
+ }
++
++var ma230Cut int
