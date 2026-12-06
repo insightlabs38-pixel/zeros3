@@ -1,0 +1,2 @@
+# LR123: physical backing reservation for packed range windows
+Compare the current logical precheck with a strict logical fit, an encoded-plus-decoded backing reservation, and prefix fitting to a remaining reservation. Never reorder verified output or change on-disk records. Test raw, moderately compressed, mixed, release-derived, whole and unaligned reads; report new I/O runs, reserved and held memory, and read-time cost. Any oversized-single-task allowance must be stated exactly.

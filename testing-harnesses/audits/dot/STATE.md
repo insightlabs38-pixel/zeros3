@@ -1,2 +1,2 @@
 # Audit checkpoint
-MA186 complete: selected mixed arena slack over MA184. LR123 measures admission versus actual read backing capacity.
+LR123 active: compare logical and actual backing read reservations; MA186 remains selected.
