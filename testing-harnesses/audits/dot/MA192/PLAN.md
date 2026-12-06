@@ -1,0 +1,2 @@
+# MA192: raw pack exact-proof allocation
+After MA191, the seal verifier still allocates a reconstructed full index and another equal-length read-back copy. Compare bounded read-back, reuse of the caller's already-encoded immutable seal index, and bounded regeneration for writers with no index slice. Read and compare all bytes; strengthen test evidence with independent full hashing, exact failure categories and native local writer coverage. Hold each change if allocation savings are reproducible and the syscall/latency tradeoff is acceptable.
