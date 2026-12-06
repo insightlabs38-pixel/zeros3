@@ -1,2 +1,2 @@
 # Audit checkpoint
-LR129 active: native negative lookup and immutable approximate-membership filters. The selected engine remains MA194, with no new filter installed.
+LR129 complete: compare static locator membership filters without any engine changes. MA195 next qualifies a narrow early-reject Bloom lookup on real scalar and interleaved index paths.

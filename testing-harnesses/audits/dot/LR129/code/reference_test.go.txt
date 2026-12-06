@@ -1,0 +1,293 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"github.com/FastFilter/xorfilter"
+	"math/bits"
+	"os"
+	"runtime"
+	"runtime/debug"
+	"slices"
+	"strconv"
+	"testing"
+	"time"
+)
+
+type lr129Filter struct {
+	seed         uint64
+	width, slots int
+	segmented    bool
+	bits         []byte
+}
+type lr129Step struct{ id, vertex uint32 }
+
+func lr129Mix(x uint64) uint64 {
+	x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9
+	x = (x ^ (x >> 27)) * 0x94d049bb133111eb
+	return x ^ (x >> 31)
+}
+func (f *lr129Filter) key(x uint64) (a, b, c int, v byte) {
+	h := lr129Mix(x + f.seed)
+	z := func(x uint32, n int) int { return int(uint64(x) * uint64(n) >> 32) }
+	n := f.width
+	s := 0
+	if f.segmented {
+		s = z(uint32(h>>32), f.slots/n-2)
+	}
+	a = s*n + z(uint32(h), n)
+	b = (s+1)*n + z(uint32(h>>19), n)
+	c = (s+2)*n + z(uint32(bits.RotateLeft64(h, 34)), n)
+	v = byte(h ^ (h >> 32))
+	return
+}
+func (f *lr129Filter) has(sum *[32]byte) bool {
+	a, b, c, v := f.key(binary.LittleEndian.Uint64(sum[8:16]))
+	return f.bits[a]^f.bits[b]^f.bits[c] == v
+}
+func lr129Build(keys []locRec, mode string) (*lr129Filter, int) {
+	n := len(keys)
+	segmented := mode != "xor8"
+	width := (n*130 + 299) / 300
+	segments := 3
+	if segmented {
+		pc := 116
+		if mode == "seg-tight" {
+			pc = 110
+		}
+		width = 1 << max(7, bits.Len(uint(n/64))-1)
+		segments = max(3, (n*pc+100*width-1)/(100*width))
+	}
+	f := &lr129Filter{width: width, slots: segments * width, segmented: segmented}
+	degree := make([]uint8, f.slots)
+	edge := make([]uint32, f.slots)
+	queue := make([]uint32, 0, f.slots)
+	history := make([]lr129Step, 0, n)
+	for attempt := 1; attempt <= 8; attempt++ {
+		f.seed = lr129Mix(uint64(attempt) + 328736)
+		clear(degree)
+		clear(edge)
+		queue = queue[:0]
+		history = history[:0]
+		for i := range keys {
+			a, b, c, _ := f.key(binary.LittleEndian.Uint64(keys[i].sum[8:16]))
+			for _, v := range [3]int{a, b, c} {
+				if degree[v] == 255 {
+					return nil, attempt
+				}
+				degree[v]++
+				edge[v] ^= uint32(i)
+			}
+		}
+		for v, d := range degree {
+			if d == 1 {
+				queue = append(queue, uint32(v))
+			}
+		}
+		for len(queue) > 0 {
+			v := queue[len(queue)-1]
+			queue = queue[:len(queue)-1]
+			if degree[v] != 1 {
+				continue
+			}
+			id := edge[v]
+			a, b, c, _ := f.key(binary.LittleEndian.Uint64(keys[id].sum[8:16]))
+			history = append(history, lr129Step{id, v})
+			for _, j := range [3]int{a, b, c} {
+				degree[j]--
+				edge[j] ^= id
+				if degree[j] == 1 {
+					queue = append(queue, uint32(j))
+				}
+			}
+		}
+		if len(history) != n {
+			continue
+		}
+		f.bits = make([]byte, f.slots)
+		for i := n - 1; i >= 0; i-- {
+			e := history[i]
+			a, b, c, v := f.key(binary.LittleEndian.Uint64(keys[e.id].sum[8:16]))
+			f.bits[e.vertex] = f.bits[a] ^ f.bits[b] ^ f.bits[c] ^ v
+		}
+		return f, attempt
+	}
+	return nil, 8
+}
+func lr129Hash(i int, stream uint64) [32]byte {
+	var a [16]byte
+	binary.LittleEndian.PutUint64(a[:8], uint64(i))
+	binary.LittleEndian.PutUint64(a[8:], stream)
+	return sha256.Sum256(a[:])
+}
+func lr129Exact(ix *locIndex, sum *[32]byte) bool {
+	k := binary.BigEndian.Uint32(sum[:4]) >> ix.shift
+	lo, hi := ix.tbl[k], ix.tbl[k+1]
+	for lo < hi {
+		mid := (lo + hi) >> 1
+		c := bytes.Compare(ix.recs[mid].sum[:], sum[:])
+		if c == 0 {
+			return true
+		}
+		if c < 0 {
+			lo = mid + 1
+		} else {
+			hi = mid
+		}
+	}
+	return false
+}
+func lr129Two(sum *[32]byte, n int) (int, int, uint32) {
+	x, y := binary.LittleEndian.Uint32(sum[8:12]), binary.LittleEndian.Uint32(sum[16:20])
+	return int(uint64(x) * uint64(n) >> 32), int(uint64(y) * uint64(n) >> 32), binary.LittleEndian.Uint32(sum[12:16])
+}
+func lr129HasBlock(b *[8]uint32, k uint32, early int) bool {
+	m := b[0] >> ((k * locFilterSalt[0]) >> 27)
+	m &= b[1] >> ((k * locFilterSalt[1]) >> 27)
+	if early == 2 && m&1 == 0 {
+		return false
+	}
+	m &= b[2] >> ((k * locFilterSalt[2]) >> 27)
+	m &= b[3] >> ((k * locFilterSalt[3]) >> 27)
+	if early == 4 && m&1 == 0 {
+		return false
+	}
+	m &= b[4] >> ((k * locFilterSalt[4]) >> 27)
+	m &= b[5] >> ((k * locFilterSalt[5]) >> 27)
+	m &= b[6] >> ((k * locFilterSalt[6]) >> 27)
+	m &= b[7] >> ((k * locFilterSalt[7]) >> 27)
+	return m&1 != 0
+}
+func TestLR129Panel(t *testing.T) {
+	s := os.Getenv("LR129_N")
+	if s == "" {
+		t.Skip("set LR129_N")
+	}
+	n, e := strconv.Atoi(s)
+	if e != nil || n < 128 {
+		t.Fatal("bad key count")
+	}
+	seed := uint64(931415)
+	if x := os.Getenv("LR129_SEED"); x != "" {
+		seed, _ = strconv.ParseUint(x, 10, 64)
+	}
+	rows := make([]locRec, n)
+	for i := range rows {
+		rows[i].sum = lr129Hash(i, seed)
+	}
+	ix := buildLocIndexF(rows, nil, false)
+	const qn = 524288
+	queries := make([][32]byte, qn)
+	modes := []string{"bloom", "early2", "early4", "choices", "ref-fuse8"}
+	for rep := 0; rep < 5; rep++ {
+		for j := range modes {
+			mode := modes[(j+rep)%len(modes)]
+			runtime.GC()
+			var a, b runtime.MemStats
+			runtime.ReadMemStats(&a)
+			st := time.Now()
+			var f func(*[32]byte) bool
+			sz, attempt := 0, 0
+			switch mode {
+			case "bloom", "early2", "early4":
+				b := locFilterFrom(rows, nil)
+				f, sz = b.has, b.bytes()
+				if mode == "early2" {
+					f = func(sum *[32]byte) bool { block, k := b.slot(sum); return lr129HasBlock(block, k, 2) }
+				}
+				if mode == "early4" {
+					f = func(sum *[32]byte) bool { block, k := b.slot(sum); return lr129HasBlock(block, k, 4) }
+				}
+			case "choices":
+				b := newLocFilter(len(rows))
+				load := make([]uint16, len(b.blocks))
+				for i := range rows {
+					x, y, k := lr129Two(&rows[i].sum, len(b.blocks))
+					if load[y] < load[x] {
+						x = y
+					}
+					block := &b.blocks[x]
+					for j := range block {
+						block[j] |= 1 << ((k * locFilterSalt[j]) >> 27)
+					}
+					load[x]++
+				}
+				sz = b.bytes()
+				f = func(sum *[32]byte) bool {
+					x, y, k := lr129Two(sum, len(b.blocks))
+					return lr129HasBlock(&b.blocks[x], k, 2) || lr129HasBlock(&b.blocks[y], k, 2)
+				}
+			case "ref-fuse8":
+				keys := make([]uint64, len(rows))
+				for i := range rows {
+					keys[i] = binary.LittleEndian.Uint64(rows[i].sum[8:16])
+				}
+				x, e := xorfilter.PopulateBinaryFuse8(keys)
+				if e == nil {
+					sz = len(x.Fingerprints)
+					f = func(sum *[32]byte) bool { return x.Contains(binary.LittleEndian.Uint64(sum[8:16])) }
+				}
+			}
+			build := time.Since(st)
+			runtime.ReadMemStats(&b)
+			if f == nil {
+				fmt.Printf("LR129FAIL mode=%s n=%d seed=%d rep=%d tries=%d buildns=%d alloc=%d\n", mode, n, seed, rep, attempt, build.Nanoseconds(), b.TotalAlloc-a.TotalAlloc)
+				continue
+			}
+			for _, r := range rows {
+				if !f(&r.sum) {
+					t.Fatalf("%s false negative", mode)
+				}
+			}
+			fmt.Printf("LR129BUILD mode=%s n=%d seed=%d rep=%d tries=%d retained=%d buildns=%d alloc=%d\n", mode, n, seed, rep, attempt, sz, build.Nanoseconds(), b.TotalAlloc-a.TotalAlloc)
+			for _, pct := range []int{0, 1, 20} {
+				exact := 0
+				for k := range queries {
+					q := lr129Hash(k, seed^0xfa4c1)
+					if (k*73)%100 < pct {
+						q = rows[((k*13421 + 1543) % len(rows))].sum
+						exact++
+					}
+					queries[k] = q
+				}
+				misses, actual := 0, 0
+				restore := debug.SetGCPercent(-1)
+				st = time.Now()
+				for k := range queries {
+					q := &queries[k]
+					if !f(q) {
+						continue
+					}
+					if lr129Exact(ix, q) {
+						actual++
+					} else {
+						misses++
+					}
+				}
+				elapsed := time.Since(st)
+				debug.SetGCPercent(restore)
+				if actual != exact {
+					t.Fatalf("exact lookup %s: %d != %d", mode, actual, exact)
+				}
+				fmt.Printf("LR129Q mode=%s n=%d seed=%d rep=%d pct=%d q=%d exact=%d fp=%d ns=%d\n", mode, n, seed, rep, pct, qn, actual, misses, elapsed.Nanoseconds())
+			}
+		}
+	}
+	// Return an exact OR merge control on the current geometry where feasible.
+	if step := max(1, n/100); step < n && locFilterBlocks(n-step) == locFilterBlocks(n) {
+		left := &locIndex{recs: rows[:n-step], filter: locFilterFrom(rows[:n-step], nil)}
+		right := &locIndex{recs: rows[n-step:]}
+		for k := 0; k < 8; k++ {
+			st := time.Now()
+			m := locFilterFrom(rows, []*locIndex{left, right})
+			elapsed := time.Since(st)
+			ref := locFilterFrom(rows, nil)
+			if !slices.Equal(ref.blocks, m.blocks) {
+				t.Fatal("incumbent merge shape diverged")
+			}
+			fmt.Printf("LR129MERGE n=%d add=%d rep=%d ns=%d\n", n, step, k, elapsed.Nanoseconds())
+		}
+	}
+}
