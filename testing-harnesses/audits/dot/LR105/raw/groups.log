@@ -1,0 +1,34 @@
+=== RUN   TestLR105NativeDurabilityGroups
+=== RUN   TestLR105NativeDurabilityGroups/parts-1
+LR105GROUP parts 1 192 map[1:192] 192 0 1
+LR105DICT parts 1 1 1221888 1221888
+LR105DICT parts 1 8 1221888 945272
+LR105DICT parts 1 32 1221888 284030
+LR105DICT parts 1 96 1221888 137258
+=== RUN   TestLR105NativeDurabilityGroups/parts-8
+LR105GROUP parts 8 192 map[1:192] 192 0 1
+LR105DICT parts 8 1 1221888 1221888
+LR105DICT parts 8 8 1221888 729356
+LR105DICT parts 8 32 1221888 283902
+LR105DICT parts 8 96 1221888 137002
+=== RUN   TestLR105NativeDurabilityGroups/parts-32
+LR105GROUP parts 32 192 map[1:192] 192 0 1
+LR105DICT parts 32 1 1221888 1221888
+LR105DICT parts 32 8 1221888 753015
+LR105DICT parts 32 32 1221888 284158
+LR105DICT parts 32 96 1221888 137002
+=== RUN   TestLR105NativeDurabilityGroups/puts-32
+LR105GROUP puts 32 54 map[1:39 2:2 4:2 5:1 7:1 8:1 10:2 11:1 12:1 14:2 19:1 31:1] 0 0 0
+=== RUN   TestLR105NativeDurabilityGroups/mixed-32
+LR105GROUP mixed 32 145 map[1:129 2:10 3:4 15:1 16:1] 96 0 1
+LR105DICT mixed 32 1 603872 603872
+LR105DICT mixed 32 8 603872 240546
+LR105DICT mixed 32 32 603872 83985
+LR105DICT mixed 32 96 603872 47579
+--- PASS: TestLR105NativeDurabilityGroups (2.17s)
+    --- PASS: TestLR105NativeDurabilityGroups/parts-1 (0.58s)
+    --- PASS: TestLR105NativeDurabilityGroups/parts-8 (0.41s)
+    --- PASS: TestLR105NativeDurabilityGroups/parts-32 (0.43s)
+    --- PASS: TestLR105NativeDurabilityGroups/puts-32 (0.34s)
+    --- PASS: TestLR105NativeDurabilityGroups/mixed-32 (0.41s)
+PASS

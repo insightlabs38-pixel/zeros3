@@ -1,0 +1,6 @@
+hypothesis	disposition	evidence
+A native part group naturally has many recipes	rejected	192 groups for 192 real durable part updates even at 32 writers
+Mixed or regular roots show same group behavior	rejected	32-writer root-only widest group 31; mixed still never more than one part record
+Larger within-log dictionary	offline only	Actual-group 1221888 B versus hypothetical 137002 B across 96
+Dense independent record	preview target	Random 19006 to 7141 B ref payload with exact refs
+Per-record table when repeats are dense	preview target	Repeated 29110 to 492 B; random expands versus dense
