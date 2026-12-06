@@ -1,0 +1,80 @@
+=== RUN   TestMA152HeldoutGate
+INPUT152	Apache	171239	c7efa3eb686e3a96bd2f8f4457b2a7887e9cf2f3649327f1b4e87af841363ce8
+GATE152	Apache	0	true	true	65536	3068	6
+GATE152	Apache	1	true	true	65536	2923	6
+GATE152	Apache	2	true	true	40167	1979	6
+INPUT152	Apache-gzip	9755	aa1b9d09ff04eef288e544eaef91b949752a3731617ac171e994390b07a0e9b2
+GATE152	Apache-gzip	0	false	false	9755	9755	0
+INPUT152	OpenSSH	225216	1e4912727fa88245113d41b16a0cd25ceadba7f931e1c406542885b91254264f
+GATE152	OpenSSH	0	true	true	65536	4628	6
+GATE152	OpenSSH	1	true	true	65536	4051	6
+GATE152	OpenSSH	2	true	true	65536	2805	6
+GATE152	OpenSSH	3	true	true	28608	1854	6
+INPUT152	OpenSSH-gzip	16437	a42548ad943c1c39fd7e28b610fc972e1cd2f7d083a2fc1a571d6ce007463f73
+GATE152	OpenSSH-gzip	0	false	false	16437	16437	0
+INPUT152	HDFS	287848	7c967000980c086ed55fa6544ba4f05fe66d44622795e890c68caf8bbb635035
+GATE152	HDFS	0	true	true	65536	10402	6
+GATE152	HDFS	1	true	true	65536	10396	6
+GATE152	HDFS	2	true	true	65536	10368	6
+GATE152	HDFS	3	true	true	65536	11402	6
+GATE152	HDFS	4	true	true	25704	4446	6
+INPUT152	HDFS-gzip	53985	875cf70b4bbd9a6566baf2f85ed468c3a51edd9a71a7117ffd993ce6b4509990
+GATE152	HDFS-gzip	0	false	false	53985	53985	0
+INPUT152	OpenStack	595119	025a1bc64ff5b2ef4a4bda6c4ad5c5c5f18478b71cd1ad2b0676e01625629f2f
+GATE152	OpenStack	0	true	true	65536	6385	6
+GATE152	OpenStack	1	true	true	65536	6141	6
+GATE152	OpenStack	2	true	true	65536	6569	6
+GATE152	OpenStack	3	true	true	65536	6370	6
+GATE152	OpenStack	4	true	true	65536	6582	6
+GATE152	OpenStack	5	true	true	65536	6380	6
+GATE152	OpenStack	6	true	true	65536	6412	6
+GATE152	OpenStack	7	true	true	65536	6417	6
+GATE152	OpenStack	8	true	true	65536	6185	6
+GATE152	OpenStack	9	true	true	5295	1192	1
+INPUT152	OpenStack-gzip	54083	a5b5497c1cdda9a685f5d8215fb54d1a0c0770d4b1402e88b54d9a1ef84e8dec
+GATE152	OpenStack-gzip	0	false	false	54083	54083	0
+INPUT152	Hadoop	384948	9ecaeb807d50d5fb5a20982ea66f1c8d32545259a51ce7456c1ab78db0509732
+GATE152	Hadoop	0	true	true	65536	4692	6
+GATE152	Hadoop	1	true	true	65536	3541	6
+GATE152	Hadoop	2	true	true	65536	4015	6
+GATE152	Hadoop	3	true	true	65536	2559	6
+GATE152	Hadoop	4	true	true	65536	1502	6
+GATE152	Hadoop	5	true	true	57268	1447	6
+INPUT152	Hadoop-gzip	18729	54c5546ca40f5974fb5ec43146192161c27ad214ba9c2e62965cac65b686faf6
+GATE152	Hadoop-gzip	0	false	false	18729	18729	0
+INPUT152	Linux	216485	b3e20bc1afe732ab1bf3ed1de4bf9c809e4194e02f7dea911d918e5342e8e173
+GATE152	Linux	0	true	true	65536	3750	6
+GATE152	Linux	1	true	true	65536	3374	6
+GATE152	Linux	2	true	true	65536	3359	6
+GATE152	Linux	3	true	true	19877	3030	6
+INPUT152	Linux-gzip	14832	227bceacdd9168037abf6ed9e716f710e423352401bda818c4660b5c76a92695
+GATE152	Linux-gzip	0	false	false	14832	14832	0
+INPUT152	selected-engine	4703462	04d08af02ebf4f717ed990fb7240c1f6e13a5c44f842297822f147bd682646b6
+GATE152	selected-engine	0	true	true	65536	21168	6
+GATE152	selected-engine	1	true	true	65536	21002	6
+GATE152	selected-engine	2	true	true	65536	19413	6
+GATE152	selected-engine	3	true	true	65536	20391	6
+GATE152	selected-engine	4	true	true	65536	20238	6
+GATE152	selected-engine	5	true	true	65536	17906	6
+GATE152	selected-engine	6	true	true	65536	19175	6
+GATE152	selected-engine	7	true	true	65536	19050	6
+GATE152	selected-engine	8	true	true	65536	19259	6
+GATE152	selected-engine	9	true	true	65536	19494	6
+GATE152	selected-engine	10	true	true	65536	18945	6
+GATE152	selected-engine	11	true	true	65536	17476	6
+INPUT152	go-amd64	17142188	1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8
+GATE152	go-amd64	0	true	true	65536	23478	6
+GATE152	go-amd64	1	true	true	65536	26284	6
+GATE152	go-amd64	2	true	true	65536	25312	6
+GATE152	go-amd64	3	true	true	65536	24062	6
+GATE152	go-amd64	4	true	true	65536	25583	6
+GATE152	go-amd64	5	true	true	65536	24996	6
+GATE152	go-amd64	6	true	true	65536	11800	6
+GATE152	go-amd64	7	true	true	65536	41763	6
+GATE152	go-amd64	8	true	true	65536	23015	6
+GATE152	go-amd64	9	true	true	65536	19601	6
+GATE152	go-amd64	10	true	true	65536	15204	6
+GATE152	go-amd64	11	true	true	65536	19883	6
+--- PASS: TestMA152HeldoutGate (1.07s)
+PASS
+ok  	zeros3	1.089s

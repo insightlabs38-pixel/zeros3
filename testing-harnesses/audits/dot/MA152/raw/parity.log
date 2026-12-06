@@ -1,0 +1,37 @@
+=== RUN   TestMA152SamplerParity
+PARITY152	{noise 1}	false	1
+PARITY152	{noise 7}	false	7
+PARITY152	{noise 9}	false	9
+PARITY152	{noise 257}	false	257
+PARITY152	{noise 2051}	false	2051
+PARITY152	{blocked 13}	true	13
+PARITY152	{compressible 93}	true	93
+PARITY152	{rare 47}	false	47
+PARITY152	{tail 15}	false	15
+PARITY152	{periodic 9}	false	9
+PARITY152	remote	false	15
+PARITY152	wrong filename	false	93
+PARITY152	truncated layout	false	93
+--- PASS: TestMA152SamplerParity (0.20s)
+=== RUN   TestMA152PlanParity
+PLAN152	noise	true	move
+PLAN152	noise	false	move
+PLAN152	noise	true	move
+PLAN152	blocked	true	recode
+PLAN152	blocked	false	move
+PLAN152	blocked	true	recode
+PLAN152	rare	true	move
+PLAN152	rare	false	move
+PLAN152	rare	true	move
+PLAN152	periodic	true	move
+PLAN152	periodic	false	move
+PLAN152	periodic	true	move
+--- PASS: TestMA152PlanParity (0.06s)
+=== RUN   TestMA152PolicyWitnesses
+WITNESS152	noise	false	false	65536	65536	0
+WITNESS152	periodic	false	false	65536	583	1
+WITNESS152	tail	false	true	65536	46492	6
+WITNESS152	text	true	true	65536	24144	6
+WITNESS152	tiny-uniform	true	true	384	384	0
+--- PASS: TestMA152PolicyWitnesses (0.04s)
+PASS
