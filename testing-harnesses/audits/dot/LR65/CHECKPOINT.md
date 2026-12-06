@@ -1,0 +1,6 @@
+# LR65: per-operation sparse prototype and data provenance
+
+- Six complete primary works accessed in cloud browser, four actual PDF exports (MICRO 2026 CXL, FAST 2026 PolarStore, tensor snapshots, classic searchable sparse bitmap) plus two full publisher HTML sources. Four separately downloaded/hashes, actual jq ELF releases, Terser bundles and extracted native text from two audited ZeroS3 builds.
+- Real exact replay on 12 histories (five stock CLR, four LR64 native V3 raw-basis, three independent ELF/JS/native), dense and four per-operation layouts; together with 23,600 synthetic sparse/run range controls. Reads match ordered offset/length receipts, not just bytes.
+- Per-operation granularity is often too expensive: stock Newtonsoft 622,964→580,341 compiled B; stock zeroS3 text 2,086,577→2,062,722 B; stock Terser unchanged. LR64's large residuals did better (Newtonsoft 590,467→350,071 B), but we need broader gains on genuine raw native programs.
+- 24,000-request equal-budget model at 4 MiB had 19,094 dense versus 19,648 adaptive hits. At stock 16 MiB the sampled real footprint fits either way, hence no eviction gain in this trace. Next collapse per-operation residual metadata into frame-relative shared indexes, and repeat pinned read timing against stock.
