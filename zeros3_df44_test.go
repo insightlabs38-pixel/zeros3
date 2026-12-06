@@ -231,6 +231,34 @@ func TestDF44SingleDistanceCode(t *testing.T) {
 	}
 }
 
+// df44FlateSmallRecords selects the pre-DF44 small-record coder for one test. Fixtures sized so
+// that a translation or compact basis pays against compress/flate prices keep their premise; the
+// native coder stores those raw blocks more cheaply, and TestDF44TranslationAtNativePrices checks
+// that the engine then keeps them raw.
+func df44FlateSmallRecords(t *testing.T) {
+	pdSmallRecords = false
+	t.Cleanup(func() { pdSmallRecords = true })
+}
+
+// At native small-record prices the GF7 fixture's blocks are cheaper stored raw than translated:
+// the compiler plans no block, and the published representation still reads back exactly.
+func TestDF44TranslationAtNativePrices(t *testing.T) {
+	g1CDCSpecific(t, "cdcref") // as TestGF7TranslatedAuthority: named CDC chunk ids of another object
+	raw := gf2TarFixture(t, false)
+	one := gf2GzipFixture(t, raw, 1, 65<<10, "source.tar")
+	two := gf2GzipFixture(t, raw, 9, 83<<10, "different.tar")
+	l := newAuthLab(t)
+	l.put("base", one)
+	l.put("target", two)
+	mustOK(t, l.s.ensureFeature(agFeature))
+	stats := gf7Publish(t, l, one, two, l.man("base"), l.man("target"))
+	if stats.PlannedBlocks != 0 {
+		t.Fatalf("%d blocks translated although raw blocks price lower", stats.PlannedBlocks)
+	}
+	l.exact("native-priced translation")
+	l.verifyOK("native-priced translation")
+}
+
 func FuzzDF44PreparedDeflate(f *testing.F) {
 	f.Add([]byte("abcabcabc"), []byte("abcabcabcxyz"))
 	f.Add([]byte{}, bytes.Repeat([]byte{0}, 300))

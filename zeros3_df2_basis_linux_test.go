@@ -243,6 +243,7 @@ func df2PublishVariant(t *testing.T, l *authLab, base, target df0Object, family 
 }
 
 func TestDF2CompactBasis(t *testing.T) {
+	df44FlateSmallRecords(t) // DF44: the fixture's blocks translate only at compress/flate's small-record prices
 	base := gf2GzipFixture(t, gf2TarFixture(t, false), 1, 65<<10, "old.tar")
 	target := gf2GzipFixture(t, gf2TarFixture(t, true), 9, 83<<10, "new.tar")
 	packets, _, plan := df2Packets(t, base, target, "distance-corrected")
@@ -263,6 +264,7 @@ func TestDF2CompactBasis(t *testing.T) {
 
 func TestDF2CompactAuthorityEdges(t *testing.T) {
 	g1CDCSpecific(t, "hook") // DF39: the fixture publishes or enumerates its own body records; the hook's record of the same content (or its private base pin) conflicts
+	df44FlateSmallRecords(t) // DF44: the fixture's blocks translate only at compress/flate's small-record prices
 	payload := gf2TarFixture(t, false)
 	baseRaw := gf2GzipFixture(t, payload, 1, 65<<10, "base.tar")
 	buf := gf2GzipFixture(t, payload, 9, 83<<10, "target.tar")

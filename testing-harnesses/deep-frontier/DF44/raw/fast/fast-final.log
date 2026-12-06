@@ -1,0 +1,4 @@
+PASS: Source map in ../zeros3.go -- all 54 entries point at their claimed lines
+PASS: Test map in ../zeros3_test.go -- all 40 entries point at their claimed lines
+t1run: 6 of 1944 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run normal (subset, non-strict): 1944 selected of 2258, 1944 fresh, 0 reused: 1697 pass, 247 skip; 0 unexpected skips, 0 failing; build 40.2s wall 102.3s (test wall 242s, cpu 174s = 70% of 4 jobs, idle slots 1s, peak rss 525 MiB, scratch 83 MiB) bin=05f2440bb024 id=8448d012 run=20261206T070842Z-eef983156d11

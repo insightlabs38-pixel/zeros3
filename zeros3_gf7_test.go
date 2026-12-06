@@ -165,6 +165,7 @@ func gf7Publish(t *testing.T, l *authLab, base, target []byte, baseManifest, tar
 
 func TestGF7TranslatedAuthority(t *testing.T) {
 	g1CDCSpecific(t, "cdcref") // DF39: the fixture builds records or representations whose components are named CDC chunk ids of another object
+	df44FlateSmallRecords(t)   // DF44: the fixture's blocks translate only at compress/flate's small-record prices
 	raw := gf2TarFixture(t, false)
 	one := gf2GzipFixture(t, raw, 1, 65<<10, "source.tar")
 	two := gf2GzipFixture(t, raw, 9, 83<<10, "different.tar")
