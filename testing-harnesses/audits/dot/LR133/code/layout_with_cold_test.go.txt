@@ -1,0 +1,279 @@
+package lr133
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"hash/crc32"
+	"io"
+	"math/rand/v2"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strconv"
+	"sync"
+	"syscall"
+	"testing"
+	"time"
+)
+
+var tab = crc32.MakeTable(crc32.Castagnoli)
+
+const block = 4096
+
+type store struct {
+	data, tags *os.File
+	mode       int
+	page       int64
+}
+
+func openStore(dir string, mode int, page int64) (store, error) {
+	s := store{mode: mode, page: page}
+	var err error
+	s.data, err = os.Create(filepath.Join(dir, "data"))
+	if err != nil {
+		return s, err
+	}
+	if mode == 1 {
+		s.tags, err = os.Create(filepath.Join(dir, "tags"))
+	} else {
+		s.tags = s.data
+	}
+	if err != nil {
+		s.data.Close()
+	}
+	return s, err
+}
+func (s store) offset(i int64) (int64, int64) {
+	switch s.mode {
+	case 0:
+		off := i * (s.page + 8)
+		return off, off + s.page
+	case 1:
+		return i * s.page, i * 8
+	default:
+		// 64 pages share a 4 KiB trailer block in the same sparse file.
+		b := i / 64 * (64*s.page + block)
+		k := i % 64
+		return b + k*s.page, b + 64*s.page + k*8
+	}
+}
+func sum(i int64, p []byte) uint32 {
+	var b [8]byte
+	binary.LittleEndian.PutUint64(b[:], uint64(i))
+	return crc32.Update(crc32.Checksum(b[:], tab), tab, p)
+}
+func (s store) put(i int64, p, scratch []byte) error {
+	lo, tag := s.offset(i)
+	if s.mode == 0 {
+		b := scratch[:len(p)+8]
+		copy(b, p)
+		copy(b[len(p):], "ZRCP")
+		binary.LittleEndian.PutUint32(b[len(p)+4:], sum(i, p))
+		_, e := s.data.WriteAt(b, lo)
+		return e
+	}
+	var t [8]byte
+	copy(t[:], "ZRCP")
+	binary.LittleEndian.PutUint32(t[4:], sum(i, p))
+	if _, e := s.data.WriteAt(p, lo); e != nil {
+		return e
+	}
+	_, e := s.tags.WriteAt(t[:], tag)
+	return e
+}
+func (s store) get(i int64, scratch []byte) ([]byte, bool, error) {
+	lo, tag := s.offset(i)
+	p := scratch[:s.page]
+	trailer := scratch[s.page : s.page+8]
+	if s.mode == 0 {
+		if _, e := s.data.ReadAt(scratch[:s.page+8], lo); e != nil {
+			if e == io.EOF {
+				return nil, false, nil
+			}
+			return nil, false, e
+		}
+	} else {
+		if _, e := s.tags.ReadAt(trailer, tag); e != nil {
+			if e == io.EOF {
+				return nil, false, nil
+			}
+			return nil, false, e
+		}
+		if string(trailer[:4]) != "ZRCP" {
+			return nil, false, nil
+		}
+		if _, e := s.data.ReadAt(p, lo); e != nil {
+			if e == io.EOF {
+				return nil, false, nil
+			}
+			return nil, false, e
+		}
+	}
+	return p, string(trailer[:4]) == "ZRCP" && binary.LittleEndian.Uint32(trailer[4:]) == sum(i, p), nil
+}
+func (s store) close() {
+	s.data.Close()
+	if s.mode == 1 {
+		s.tags.Close()
+	}
+}
+func bytesOnDisk(f *os.File) (int64, int64, error) {
+	i, e := f.Stat()
+	if e != nil {
+		return 0, 0, e
+	}
+	return i.Sys().(*syscall.Stat_t).Blocks * 512, i.Size(), nil
+}
+func TestLR133(t *testing.T) {
+	dir := os.Getenv("LR133_ROOT")
+	if dir == "" {
+		t.Skip("set ext4 scratch")
+	}
+	profile := os.Getenv("LR133_PATTERN")
+	pg, _ := strconv.ParseInt(os.Getenv("LR133_PAGE"), 10, 64)
+	if pg < 4096 {
+		t.Fatal(pg)
+	}
+	seed, _ := strconv.ParseUint(os.Getenv("LR133_SEED"), 10, 64)
+	workers, _ := strconv.Atoi(os.Getenv("LR133_WORKERS"))
+	if workers < 1 {
+		t.Fatal(workers)
+	}
+	r := rand.New(rand.NewPCG(seed, 5913))
+	n := 2048
+	const slots = 65536
+	ids := make([]int64, 0, n)
+	switch profile {
+	case "dense":
+		for i := range n {
+			ids = append(ids, int64(i))
+		}
+	case "stripe-local":
+		for i := range n {
+			ids = append(ids, int64(i/32*1024+i%32))
+		}
+	case "strided":
+		for i := range n {
+			ids = append(ids, int64(i*32))
+		}
+	case "random":
+		for _, i := range r.Perm(slots)[:n] {
+			ids = append(ids, int64(i))
+		}
+	default:
+		t.Fatal(profile)
+	}
+	want := make(map[int64]bool, n)
+	data := make([]byte, pg)
+	for i := range data {
+		data[i] = byte((i * 81) ^ (i >> 7) ^ 11)
+	}
+	expected := sha256.Sum256(data)
+	for _, i := range ids {
+		want[i] = true
+	}
+	q := make([]int64, 16384)
+	for i := range q {
+		q[i] = ids[r.IntN(len(ids))]
+		if i%4 == 0 {
+			q[i] = int64(r.IntN(slots))
+		}
+	}
+	rounds, _ := strconv.Atoi(os.Getenv("LR133_REPS"))
+	if rounds < 1 {
+		rounds = 3
+	}
+	for rep := range rounds {
+		for j := range 3 {
+			m := (rep + j) % 3
+			temp, e := os.MkdirTemp(dir, "alloc-")
+			if e != nil {
+				t.Fatal(e)
+			}
+			s, e := openStore(temp, m, pg)
+			if e != nil {
+				t.Fatal(e)
+			}
+			runtime.GC()
+			writeBuf := make([]byte, pg+8)
+			start := time.Now()
+			for _, i := range ids {
+				if e = s.put(i, data, writeBuf); e != nil {
+					t.Fatal(e)
+				}
+			}
+			write := time.Since(start)
+			st := time.Now()
+			if e = s.data.Sync(); e != nil {
+				t.Fatal(e)
+			}
+			if m == 1 {
+				if e = s.tags.Sync(); e != nil {
+					t.Fatal(e)
+				}
+			}
+			synced := time.Since(st)
+			phys, logical, e := bytesOnDisk(s.data)
+			if e != nil {
+				t.Fatal(e)
+			}
+			if m == 1 {
+				b, l, x := bytesOnDisk(s.tags)
+				if x != nil {
+					t.Fatal(x)
+				}
+				phys += b
+				logical += l
+			}
+			scratch := make([]byte, pg+8)
+			for _, i := range q {
+				got, ok, e := s.get(i, scratch)
+				if e != nil || ok != want[i] || ok && (sha256.Sum256(got) != expected || !bytes.Equal(got, data)) {
+					t.Fatalf("mode %d page %d exact mismatch", m, i)
+				}
+			}
+			if os.Getenv("LR133_COLD") == "1" {
+				for _, fd := range []*os.File{s.data, s.tags} {
+					_, _, e := syscall.Syscall6(syscall.SYS_FADVISE64, fd.Fd(), 0, 0, 4, 0, 0)
+					if e != 0 {
+						t.Fatal(e)
+					}
+					if s.data == s.tags {
+						break
+					}
+				}
+			}
+			var wg sync.WaitGroup
+			hit := make([]int, workers)
+			st = time.Now()
+			for w := range workers {
+				wg.Go(func() {
+					scratch := make([]byte, pg+8)
+					for _, i := range q[w*len(q)/workers : (w+1)*len(q)/workers] {
+						_, ok, e := s.get(i, scratch)
+						if e != nil || ok != want[i] {
+							t.Errorf("mode %d in timed read %d", m, i)
+							return
+						}
+						if ok {
+							hit[w]++
+						}
+					}
+				})
+			}
+			wg.Wait()
+			read := time.Since(st)
+			got := 0
+			for _, h := range hit {
+				got += h
+			}
+			s.close()
+			if e = os.RemoveAll(temp); e != nil {
+				t.Fatal(e)
+			}
+			fmt.Printf("LR133 mode=%d pg=%d pattern=%s seed=%d n=%d workers=%d rep=%d physical=%d logical=%d useful=%d write=%d sync=%d read=%d q=%d hits=%d sha=%x\n", m, pg, profile, seed, n, workers, rep, phys, logical, int64(n)*pg, write.Nanoseconds(), synced.Nanoseconds(), read.Nanoseconds(), len(q), got, expected)
+		}
+	}
+}
