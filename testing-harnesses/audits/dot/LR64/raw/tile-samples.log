@@ -1,0 +1,636 @@
+
+=== 1.log ===
+=== RUN   TestLR64NativeFrames
+    patch64_test.go:574: shape64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	6	503683	26971	22758
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	literal	281169	11	65536	0	0	2	30010	411150
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	literal	707243	0	0	471
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	raw	20960	11	65536	4096	97	2	28173	245290
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	raw	271153	4096	2	8022
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	mask	35024	11	65536	4096	9	2	5971	230738
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	mask	509887	4096	2	2554
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	hybrid	18141	11	65536	4096	50	2	34144	269096
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	hybrid	449542	4096	2	4086
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	diagonal	81419	11	65536	4096	2	2	147405	276757
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	diagonal	707243	4096	2	2363
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	coalesce	35168	11	65536	4096	6	2	119232	184208
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	coalesce	571528	4096	2	4397
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	rich	17410	11	65536	4096	50	2	147405	193983
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	rich	506665	4096	2	3856
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	guard	17410	11	65536	4096	50	2	147405	189165
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	guard	506665	4096	2	4827
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	tile8	17035	11	65536	4096	6	2	147405	149656
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	tile8	431344	4096	2	2284
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	tile16	17258	11	65536	4096	10	2	147405	185951
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	tile16	443956	4096	2	2253
+    patch64_test.go:597: prices64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	stock	21026	11	84165	4096	97	2	23810	266181
+    patch64_test.go:599: warm64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	stock	270999	4096	2	5859
+    patch64_test.go:574: shape64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	8	545121	20764	20645
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	literal	284362	11	65536	0	0	2	25961	329276
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	literal	719683	0	0	391
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	raw	148356	11	65536	4096	113	2	66322	314274
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	raw	623804	4566	5	14071
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	mask	130107	11	65536	4096	52	2	8073	257248
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	mask	601965	4421	9	6540
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	hybrid	115322	11	65536	4096	42	2	74395	3046184
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	hybrid	593788	4400	9	67842
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	diagonal	437109	11	65536	4096	2	2	262145	2474131
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	diagonal	719717	4096	2	2934
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	coalesce	129738	11	65536	4096	52	2	195823	267043
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	coalesce	608377	4421	9	6179
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	rich	114855	11	65536	4096	41	2	262145	248555
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	rich	590467	4400	9	5158
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	guard	142093	11	65536	4096	96	2	262145	330439
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	guard	601404	4546	5	7711
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	tile8	136203	11	65536	4096	64	2	262145	279622
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	tile8	585410	4373	7	5559
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	tile16	139270	11	65536	4096	68	2	262145	222826
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	tile16	588030	4389	7	8372
+    patch64_test.go:597: prices64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	stock	147967	10	140642	4096	113	2	62065	465943
+    patch64_test.go:599: warm64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	stock	622964	4578	5	9744
+    patch64_test.go:574: shape64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	0	65788	7298	7004
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	literal	112741	4	65536	0	0	2	11645	341265
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	literal	260084	0	0	200
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	raw	4326	4	65536	4096	6	2	1100	28163
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	raw	6516	4096	2	861
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	mask	4623	4	65536	4096	12	2	985	155805
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	mask	72331	4096	2	2003
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	hybrid	4326	4	65536	4096	6	2	2085	26420
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	hybrid	6516	4096	2	861
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	diagonal	9333	4	65536	4096	2	2	11746	157247
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	diagonal	129029	4096	2	1953
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	coalesce	4865	4	65536	4096	5	2	10646	161163
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	coalesce	123916	4096	2	2494
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	rich	4312	4	65536	4096	6	2	11746	22705
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	rich	6482	4096	2	841
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	guard	4312	4	65536	4096	6	2	11746	22183
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	guard	6482	4096	2	721
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	tile8	4296	4	65536	4096	7	2	11746	31297
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	tile8	6601	4096	2	841
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	tile16	4297	4	65536	4096	7	2	11746	26170
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	tile16	6533	4096	2	1663
+    patch64_test.go:597: prices64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	stock	4266	2	212852	4096	6	1	1416	24146
+    patch64_test.go:599: warm64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	stock	6111	4096	1	841
+    patch64_test.go:574: shape64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	0	131072	5334	5039
+    patch64_test.go:582: prices64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	literal	110815	4	65536	0	0	2	9894	374635
+    patch64_test.go:584: warm64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	literal	253908	0	0	180
+    patch64_test.go:582: prices64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	raw	4039	4	65536	4096	25	2	2012	90186
+    patch64_test.go:584: warm64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	raw	17984	4096	2	5408
+    patch64_test.go:582: prices64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	mask	4272	4	65536	4096	14	2	1190	138249
+    patch64_test.go:584: warm64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	mask	136471	4097	2	2974
+    patch64_test.go:582: prices64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	hybrid	4039	4	65536	4096	25	2	3202	34492
+    patch64_test.go:584: warm64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	hybrid	17984	4096	2	3815
+    patch64_test.go:582: prices64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	diagonal	5787	4	65536	4096	2	2	16078	161343
+    patch64_test.go:584: warm64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	diagonal	188389	4096	2	1933
+    patch64_test.go:582: prices64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	coalesce	4489	4	65536	4096	4	2	14066	162585
+    patch64_test.go:584: warm64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	coalesce	182193	4097	2	3425
+    patch64_test.go:582: prices64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	rich	3990	4	65536	4096	14	2	16078	152050
+    patch64_test.go:584: warm64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	rich	71010	4096	2	1843
+    patch64_test.go:582: prices64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	guard	3990	4	65536	4096	14	2	16078	150327
+    patch64_test.go:584: warm64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	guard	71010	4096	2	1853
+    patch64_test.go:582: prices64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	tile8	3895	4	65536	4096	14	2	16078	46330
+    patch64_test.go:584: warm64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	tile8	21977	4096	2	1833
+    patch64_test.go:582: prices64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	tile16	3886	4	65536	4096	14	2	16078	30757
+    patch64_test.go:584: warm64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	tile16	21909	4096	2	1812
+    patch64_test.go:597: prices64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	stock	4026	3	151398	4096	25	1	2241	40882
+    patch64_test.go:599: warm64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	stock	17756	4096	1	1823
+    patch64_test.go:574: shape64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	3	203686	4512	4470
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	literal	110815	4	65536	0	0	2	9942	370028
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	literal	253908	0	0	300
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	raw	71358	4	65536	4064	118	2	24508	443399
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	raw	238151	4536	4	11878
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	mask	64526	4	65536	4096	74	2	3236	302606
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	mask	231148	5168	10	8242
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	hybrid	58639	4	65536	4096	37	2	27744	275896
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	hybrid	224735	4887	6	6910
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	diagonal	196844	4	65536	4096	2	2	109348	423058
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	diagonal	253942	4096	2	3636
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	coalesce	64514	4	65536	4096	74	2	84840	322817
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	coalesce	243178	5168	10	16846
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	rich	58549	4	65536	4096	37	2	109348	304039
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	rich	224429	4887	6	5228
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	guard	67960	4	65536	4096	108	2	109348	347604
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	guard	225632	4581	4	10075
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	tile8	67080	4	65536	4096	27	2	109348	302687
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	tile8	220466	4581	3	3856
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	tile16	67107	4	65536	4096	33	2	109348	301545
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	tile16	220621	4491	3	5789
+    patch64_test.go:597: prices64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	stock	71323	4	66249	4064	118	2	23062	451461
+    patch64_test.go:599: warm64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	stock	238100	4536	4	10767
+    patch64_test.go:574: shape64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	0	143713	22710	20034
+    patch64_test.go:582: prices64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	literal	284615	12	65536	0	0	2	30132	362848
+    patch64_test.go:584: warm64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	literal	770388	0	0	861
+    patch64_test.go:582: prices64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	raw	4459	12	65536	4096	5	2	2978	73330
+    patch64_test.go:584: warm64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	raw	26849	4096	2	1842
+    patch64_test.go:582: prices64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	mask	12428	12	65536	4096	4	2	1572	133662
+    patch64_test.go:584: warm64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	mask	151112	4096	2	2113
+    patch64_test.go:582: prices64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	hybrid	4459	12	65536	4096	5	2	4550	31467
+    patch64_test.go:584: warm64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	hybrid	26849	4096	2	992
+    patch64_test.go:582: prices64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	diagonal	9269	12	65536	4096	2	2	29937	214734
+    patch64_test.go:584: warm64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	diagonal	377172	4096	2	2123
+    patch64_test.go:582: prices64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	coalesce	12553	12	65536	4096	4	2	26959	160923
+    patch64_test.go:584: warm64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	coalesce	227303	4096	2	2143
+    patch64_test.go:582: prices64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	rich	4445	12	65536	4096	5	2	29937	30246
+    patch64_test.go:584: warm64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	rich	26815	4096	2	701
+    patch64_test.go:582: prices64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	guard	4445	12	65536	4096	5	2	29937	30045
+    patch64_test.go:584: warm64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	guard	26815	4096	2	671
+    patch64_test.go:582: prices64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	tile8	4298	12	65536	4096	2	2	29937	36115
+    patch64_test.go:584: warm64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	tile8	43712	4096	2	1101
+    patch64_test.go:582: prices64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	tile16	4336	12	65536	4096	2	2	29937	57697
+    patch64_test.go:584: warm64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	tile16	55693	4096	2	1833
+    patch64_test.go:597: prices64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	stock	4257	5	441510	4096	5	1	3417	116636
+    patch64_test.go:599: warm64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	stock	25491	4096	1	731
+    patch64_test.go:574: shape64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	8	532436	23690	28431
+    patch64_test.go:582: prices64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	literal	284615	12	65536	0	0	2	36214	324770
+    patch64_test.go:584: warm64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	literal	770388	0	0	420
+    patch64_test.go:582: prices64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	raw	186856	12	65536	4073	64	2	180515	316027
+    patch64_test.go:584: warm64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	raw	620537	4357	6	6720
+    patch64_test.go:582: prices64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	mask	187371	12	65536	4096	82	2	19165	331180
+    patch64_test.go:584: warm64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	mask	693067	4888	13	17997
+    patch64_test.go:582: prices64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	hybrid	171084	12	65536	4096	79	2	199680	313653
+    patch64_test.go:584: warm64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	hybrid	681876	4888	12	14032
+    patch64_test.go:582: prices64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	diagonal	529046	12	65536	4096	2	2	520196	425411
+    patch64_test.go:584: warm64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	diagonal	770405	4096	2	2494
+    patch64_test.go:582: prices64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	coalesce	186628	12	65536	4096	81	2	339681	312011
+    patch64_test.go:584: warm64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	coalesce	709792	4888	13	9915
+    patch64_test.go:582: prices64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	rich	170343	12	65536	4096	73	2	520196	311199
+    patch64_test.go:584: warm64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	rich	678861	4888	12	11618
+    patch64_test.go:582: prices64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	guard	184077	12	65536	4073	59	2	520196	301124
+    patch64_test.go:584: warm64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	guard	635981	4305	6	5709
+    patch64_test.go:582: prices64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	tile8	182214	12	65536	4089	51	2	520196	328445
+    patch64_test.go:584: warm64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	tile8	637165	4269	6	5519
+    patch64_test.go:582: prices64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	tile16	183136	12	65536	4089	57	2	520196	333473
+    patch64_test.go:584: warm64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	tile16	640245	4358	6	5549
+    patch64_test.go:597: prices64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	stock	185814	11	113128	4073	64	2	73976	402948
+    patch64_test.go:599: warm64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	stock	620748	4365	6	6249
+    patch64_test.go:574: shape64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	1	43360	2270	3097
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	literal	46627	2	65536	0	0	2	5081	242065
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	literal	96370	0	0	170
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	raw	3630	2	65536	4096	48	2	1118	73000
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	raw	9272	4096	2	2123
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	mask	3616	2	65536	4096	17	2	964	106591
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	mask	48355	4096	2	1833
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	hybrid	3616	2	65536	4096	17	2	2082	123086
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	hybrid	48355	4096	2	1853
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	diagonal	5990	2	65536	4096	2	2	8527	245240
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	diagonal	96387	4096	2	2313
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	coalesce	3751	2	65536	4096	4	2	7409	236977
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	coalesce	79060	4096	2	3656
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	rich	3616	2	65536	4096	17	2	8527	124477
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	rich	48355	4096	2	2775
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	guard	3616	2	65536	4096	17	2	8527	104918
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	guard	48355	4096	2	2654
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	tile8	3566	2	65536	4096	17	2	8527	56886
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	tile8	15918	4096	2	1833
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	tile16	3557	2	65536	4096	17	2	8527	49034
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	tile16	15816	4096	2	1813
+    patch64_test.go:597: prices64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	stock	3604	2	72487	4096	48	2	1679	61472
+    patch64_test.go:599: warm64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	stock	9238	4096	2	4506
+    patch64_test.go:574: shape64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	2	49315	1982	2837
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	literal	46627	2	65536	0	0	2	4240	249837
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	literal	96370	0	0	251
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	raw	26665	2	65536	4007	58	2	7831	227403
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	raw	66934	4217	4	4036
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	mask	24402	2	65536	4094	40	2	1797	222656
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	mask	69759	4806	6	4587
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	hybrid	24402	2	65536	4094	40	2	9628	180262
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	hybrid	69759	4806	6	6560
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	diagonal	82626	2	65536	4096	2	2	35413	348255
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	diagonal	96387	4096	2	3155
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	coalesce	24374	2	65536	4094	38	2	27582	197158
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	coalesce	75856	4806	6	4276
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	rich	24328	2	65536	4094	38	2	35413	208484
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	rich	69130	4806	6	4967
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	guard	26362	2	65536	4007	58	2	35413	303718
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	guard	68044	4197	4	6300
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	tile8	25080	2	65536	4028	58	2	35413	224278
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	tile8	68114	4259	4	4086
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	tile16	26069	2	65536	4007	58	2	35413	281685
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	tile16	70010	4217	4	6820
+    patch64_test.go:597: prices64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	stock	26716	2	65597	4007	58	2	8391	252000
+    patch64_test.go:599: warm64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	stock	66900	4217	4	4056
+--- PASS: TestLR64NativeFrames (5.22s)
+PASS
+
+=== 2.log ===
+=== RUN   TestLR64NativeFrames
+    patch64_test.go:574: shape64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	6	503683	25467	22668
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	literal	281169	11	65536	0	0	2	26975	400494
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	literal	707243	0	0	401
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	raw	20960	11	65536	4096	97	2	27469	222646
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	raw	271153	4096	2	7191
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	mask	35024	11	65536	4096	9	2	3467	170718
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	mask	509887	4096	2	2464
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	hybrid	18141	11	65536	4096	50	2	30936	180022
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	hybrid	449542	4096	2	3705
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	diagonal	81419	11	65536	4096	2	2	133895	260614
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	diagonal	707243	4096	2	2254
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	coalesce	35168	11	65536	4096	6	2	106426	167142
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	coalesce	571528	4096	2	2444
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	rich	17410	11	65536	4096	50	2	133895	179892
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	rich	506665	4096	2	4056
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	guard	17410	11	65536	4096	50	2	133895	303348
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	guard	506665	4096	2	164458
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	tile8	17035	11	65536	4096	6	2	133895	1821097
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	tile8	431344	4096	2	4687
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	tile16	17258	11	65536	4096	10	2	133895	739636
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	tile16	443956	4096	2	3075
+    patch64_test.go:597: prices64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	stock	21026	11	84165	4096	97	2	26649	315246
+    patch64_test.go:599: warm64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	stock	270999	4096	2	5939
+    patch64_test.go:574: shape64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	8	545121	24530	11737
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	literal	284362	11	65536	0	0	2	26479	381366
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	literal	719683	0	0	400
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	raw	148356	11	65536	4096	113	2	71449	312652
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	raw	623804	4566	5	10776
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	mask	130107	11	65536	4096	52	2	8405	275115
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	mask	601965	4421	9	9665
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	hybrid	115322	11	65536	4096	42	2	79854	216236
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	hybrid	593788	4400	9	5668
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	diagonal	437109	11	65536	4096	2	2	274175	353694
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	diagonal	719717	4096	2	2404
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	coalesce	129738	11	65536	4096	52	2	202726	216256
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	coalesce	608377	4421	9	9093
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	rich	114855	11	65536	4096	41	2	274175	225010
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	rich	590467	4400	9	8933
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	guard	142093	11	65536	4096	96	2	274175	272842
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	guard	601404	4546	5	7762
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	tile8	136203	11	65536	4096	64	2	274175	245890
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	tile8	585410	4373	7	5599
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	tile16	139270	11	65536	4096	68	2	274175	256457
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	tile16	588030	4389	7	5719
+    patch64_test.go:597: prices64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	stock	147967	10	140642	4096	113	2	67951	450679
+    patch64_test.go:599: warm64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	stock	622964	4578	5	9634
+    patch64_test.go:574: shape64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	0	65788	5184	5076
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	literal	112741	4	65536	0	0	2	10690	383028
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	literal	260084	0	0	261
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	raw	4326	4	65536	4096	6	2	1169	25749
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	raw	6516	4096	2	862
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	mask	4623	4	65536	4096	12	2	1275	215866
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	mask	72331	4096	2	2023
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	hybrid	4326	4	65536	4096	6	2	2444	27221
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	hybrid	6516	4096	2	1642
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	diagonal	9333	4	65536	4096	2	2	12219	238660
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	diagonal	129029	4096	2	1963
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	coalesce	4865	4	65536	4096	5	2	11050	190217
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	coalesce	123916	4096	2	2734
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	rich	4312	4	65536	4096	6	2	12219	30686
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	rich	6482	4096	2	832
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	guard	4312	4	65536	4096	6	2	12219	24187
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	guard	6482	4096	2	761
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	tile8	4296	4	65536	4096	7	2	12219	24146
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	tile8	6601	4096	2	781
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	tile16	4297	4	65536	4096	7	2	12219	25388
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	tile16	6533	4096	2	972
+    patch64_test.go:597: prices64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	stock	4266	2	212852	4096	6	1	3279	22844
+    patch64_test.go:599: warm64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	stock	6111	4096	1	811
+    patch64_test.go:574: shape64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	0	131072	5710	5719
+    patch64_test.go:582: prices64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	literal	110815	4	65536	0	0	2	10551	426363
+    patch64_test.go:584: warm64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	literal	253908	0	0	450
+    patch64_test.go:582: prices64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	raw	4039	4	65536	4096	25	2	1892	67872
+    patch64_test.go:584: warm64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	raw	17984	4096	2	3795
+    patch64_test.go:582: prices64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	mask	4272	4	65536	4096	14	2	983	186652
+    patch64_test.go:584: warm64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	mask	136471	4097	2	4097
+    patch64_test.go:582: prices64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	hybrid	4039	4	65536	4096	25	2	2875	42955
+    patch64_test.go:584: warm64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	hybrid	17984	4096	2	1773
+    patch64_test.go:582: prices64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	diagonal	5787	4	65536	4096	2	2	16227	220613
+    patch64_test.go:584: warm64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	diagonal	188389	4096	2	1943
+    patch64_test.go:582: prices64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	coalesce	4489	4	65536	4096	4	2	14335	210247
+    patch64_test.go:584: warm64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	coalesce	182193	4097	2	1963
+    patch64_test.go:582: prices64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	rich	3990	4	65536	4096	14	2	16227	172640
+    patch64_test.go:584: warm64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	rich	71010	4096	2	1862
+    patch64_test.go:582: prices64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	guard	3990	4	65536	4096	14	2	16227	169496
+    patch64_test.go:584: warm64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	guard	71010	4096	2	1833
+    patch64_test.go:582: prices64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	tile8	3895	4	65536	4096	14	2	16227	41943
+    patch64_test.go:584: warm64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	tile8	21977	4096	2	1823
+    patch64_test.go:582: prices64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	tile16	3886	4	65536	4096	14	2	16227	29064
+    patch64_test.go:584: warm64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	tile16	21909	4096	2	1823
+    patch64_test.go:597: prices64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	stock	4026	3	151398	4096	25	1	2280	43686
+    patch64_test.go:599: warm64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	stock	17756	4096	1	2114
+    patch64_test.go:574: shape64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	3	203686	5946	4241
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	literal	110815	4	65536	0	0	2	10986	351290
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	literal	253908	0	0	260
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	raw	71358	4	65536	4064	118	2	32379	377870
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	raw	238151	4536	4	10676
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	mask	64526	4	65536	4096	74	2	4121	299752
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	mask	231148	5168	10	8102
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	hybrid	58639	4	65536	4096	37	2	36500	319432
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	hybrid	224735	4887	6	5218
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	diagonal	196844	4	65536	4096	2	2	115498	383929
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	diagonal	253942	4096	2	3556
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	coalesce	64514	4	65536	4096	74	2	83119	342216
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	coalesce	243178	5168	10	11347
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	rich	58549	4	65536	4096	37	2	115498	355887
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	rich	224429	4887	6	7521
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	guard	67960	4	65536	4096	108	2	115498	4505375
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	guard	225632	4581	4	11437
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	tile8	67080	4	65536	4096	27	2	115498	3896977
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	tile8	220466	4581	3	5668
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	tile16	67107	4	65536	4096	33	2	115498	479804
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	tile16	220621	4491	3	3545
+    patch64_test.go:597: prices64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	stock	71323	4	66249	4064	118	2	40746	626735
+    patch64_test.go:599: warm64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	stock	238100	4536	4	16014
+    patch64_test.go:574: shape64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	0	143713	50999	25984
+    patch64_test.go:582: prices64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	literal	284615	12	65536	0	0	2	44618	520645
+    patch64_test.go:584: warm64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	literal	770388	0	0	841
+    patch64_test.go:582: prices64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	raw	4459	12	65536	4096	5	2	15928	64267
+    patch64_test.go:584: warm64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	raw	26849	4096	2	2203
+    patch64_test.go:582: prices64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	mask	12428	12	65536	4096	4	2	5802	288665
+    patch64_test.go:584: warm64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	mask	151112	4096	2	2023
+    patch64_test.go:582: prices64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	hybrid	4459	12	65536	4096	5	2	21730	33010
+    patch64_test.go:584: warm64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	hybrid	26849	4096	2	701
+    patch64_test.go:582: prices64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	diagonal	9269	12	65536	4096	2	2	69300	292772
+    patch64_test.go:584: warm64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	diagonal	377172	4096	2	1993
+    patch64_test.go:582: prices64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	coalesce	12553	12	65536	4096	4	2	53372	158339
+    patch64_test.go:584: warm64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	coalesce	227303	4096	2	1943
+    patch64_test.go:582: prices64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	rich	4445	12	65536	4096	5	2	69300	33431
+    patch64_test.go:584: warm64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	rich	26815	4096	2	1713
+    patch64_test.go:582: prices64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	guard	4445	12	65536	4096	5	2	69300	45699
+    patch64_test.go:584: warm64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	guard	26815	4096	2	1573
+    patch64_test.go:582: prices64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	tile8	4298	12	65536	4096	2	2	69300	38998
+    patch64_test.go:584: warm64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	tile8	43712	4096	2	1031
+    patch64_test.go:582: prices64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	tile16	4336	12	65536	4096	2	2	69300	58448
+    patch64_test.go:584: warm64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	tile16	55693	4096	2	1843
+    patch64_test.go:597: prices64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	stock	4257	5	441510	4096	5	1	3493	54893
+    patch64_test.go:599: warm64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	stock	25491	4096	1	681
+    patch64_test.go:574: shape64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	8	532436	25559	16188
+    patch64_test.go:582: prices64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	literal	284615	12	65536	0	0	2	29634	346913
+    patch64_test.go:584: warm64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	literal	770388	0	0	351
+    patch64_test.go:582: prices64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	raw	186856	12	65536	4073	64	2	101033	405802
+    patch64_test.go:584: warm64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	raw	620537	4357	6	6720
+    patch64_test.go:582: prices64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	mask	187371	12	65536	4096	82	2	20784	460184
+    patch64_test.go:584: warm64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	mask	693067	4888	13	12168
+    patch64_test.go:582: prices64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	hybrid	171084	12	65536	4096	79	2	121817	426073
+    patch64_test.go:584: warm64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	hybrid	681876	4888	12	10275
+    patch64_test.go:582: prices64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	diagonal	529046	12	65536	4096	2	2	404236	456769
+    patch64_test.go:584: warm64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	diagonal	770405	4096	2	3836
+    patch64_test.go:582: prices64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	coalesce	186628	12	65536	4096	81	2	303203	386894
+    patch64_test.go:584: warm64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	coalesce	709792	4888	13	9474
+    patch64_test.go:582: prices64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	rich	170343	12	65536	4096	73	2	404236	377710
+    patch64_test.go:584: warm64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	rich	678861	4888	12	13240
+    patch64_test.go:582: prices64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	guard	184077	12	65536	4073	59	2	404236	306052
+    patch64_test.go:584: warm64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	guard	635981	4305	6	5568
+    patch64_test.go:582: prices64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	tile8	182214	12	65536	4089	51	2	404236	284990
+    patch64_test.go:584: warm64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	tile8	637165	4269	6	5248
+    patch64_test.go:582: prices64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	tile16	183136	12	65536	4089	57	2	404236	348936
+    patch64_test.go:584: warm64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	tile16	640245	4358	6	5298
+    patch64_test.go:597: prices64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	stock	185814	11	113128	4073	64	2	67991	390739
+    patch64_test.go:599: warm64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	stock	620748	4365	6	6459
+    patch64_test.go:574: shape64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	1	43360	2227	2798
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	literal	46627	2	65536	0	0	2	4368	245430
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	literal	96370	0	0	170
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	raw	3630	2	65536	4096	48	2	1358	66751
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	raw	9272	4096	2	2504
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	mask	3616	2	65536	4096	17	2	822	154493
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	mask	48355	4096	2	3005
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	hybrid	3616	2	65536	4096	17	2	2180	155124
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	hybrid	48355	4096	2	3635
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	diagonal	5990	2	65536	4096	2	2	7651	295405
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	diagonal	96387	4096	2	3516
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	coalesce	3751	2	65536	4096	4	2	6293	9045152
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	coalesce	79060	4096	2	1853
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	rich	3616	2	65536	4096	17	2	7651	136536
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	rich	48355	4096	2	2865
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	guard	3616	2	65536	4096	17	2	7651	158879
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	guard	48355	4096	2	2594
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	tile8	3566	2	65536	4096	17	2	7651	61363
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	tile8	15918	4096	2	1823
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	tile16	3557	2	65536	4096	17	2	7651	57417
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	tile16	15816	4096	2	1812
+    patch64_test.go:597: prices64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	stock	3604	2	72487	4096	48	2	5673	90176
+    patch64_test.go:599: warm64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	stock	9238	4096	2	5178
+    patch64_test.go:574: shape64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	2	49315	2151	1747
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	literal	46627	2	65536	0	0	2	4401	319011
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	literal	96370	0	0	170
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	raw	26665	2	65536	4007	58	2	9113	297289
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	raw	66934	4217	4	6430
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	mask	24402	2	65536	4094	40	2	1643	203397
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	mask	69759	4806	6	4717
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	hybrid	24402	2	65536	4094	40	2	10756	240072
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	hybrid	69759	4806	6	4727
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	diagonal	82626	2	65536	4096	2	2	40113	370289
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	diagonal	96387	4096	2	1893
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	coalesce	24374	2	65536	4094	38	2	31000	191850
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	coalesce	75856	4806	6	10646
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	rich	24328	2	65536	4094	38	2	40113	214474
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	rich	69130	4806	6	4316
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	guard	26362	2	65536	4007	58	2	40113	268174
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	guard	68044	4197	4	6500
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	tile8	25080	2	65536	4028	58	2	40113	225830
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	tile8	68114	4259	4	4297
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	tile16	26069	2	65536	4007	58	2	40113	278721
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	tile16	70010	4217	4	4126
+    patch64_test.go:597: prices64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	stock	26716	2	65597	4007	58	2	9573	244929
+    patch64_test.go:599: warm64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	stock	66900	4217	4	6289
+--- PASS: TestLR64NativeFrames (6.47s)
+PASS
+
+=== 3.log ===
+=== RUN   TestLR64NativeFrames
+    patch64_test.go:574: shape64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	6	503683	29325	25078
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	literal	281169	11	65536	0	0	2	27984	386823
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	literal	707243	0	0	621
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	raw	20960	11	65536	4096	97	2	28655	252380
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	raw	271153	4096	2	6780
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	mask	35024	11	65536	4096	9	2	4395	174684
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	mask	509887	4096	2	2534
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	hybrid	18141	11	65536	4096	50	2	33050	177728
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	hybrid	449542	4096	2	3825
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	diagonal	81419	11	65536	4096	2	2	137632	226762
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	diagonal	707243	4096	2	2454
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	coalesce	35168	11	65536	4096	6	2	108977	161734
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	coalesce	571528	4096	2	2483
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	rich	17410	11	65536	4096	50	2	137632	174352
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	rich	506665	4096	2	6200
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	guard	17410	11	65536	4096	50	2	137632	192040
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	guard	506665	4096	2	3606
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	tile8	17035	11	65536	4096	6	2	137632	147803
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	tile8	431344	4096	2	3315
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	tile16	17258	11	65536	4096	10	2	137632	149605
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	tile16	443956	4096	2	3345
+    patch64_test.go:597: prices64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	stock	21026	11	84165	4096	97	2	22751	221414
+    patch64_test.go:599: warm64	Newtonsoft.Json-13.0.2	Newtonsoft.Json-13.0.3	65536	stock	270999	4096	2	5338
+    patch64_test.go:574: shape64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	8	545121	21709	13490
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	literal	284362	11	65536	0	0	2	29455	365331
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	literal	719683	0	0	471
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	raw	148356	11	65536	4096	113	2	72841	349758
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	raw	623804	4566	5	10415
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	mask	130107	11	65536	4096	52	2	9470	223287
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	mask	601965	4421	9	6640
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	hybrid	115322	11	65536	4096	42	2	82311	213772
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	hybrid	593788	4400	9	7231
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	diagonal	437109	11	65536	4096	2	2	281816	372802
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	diagonal	719717	4096	2	2213
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	coalesce	129738	11	65536	4096	52	2	208975	215415
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	coalesce	608377	4421	9	6179
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	rich	114855	11	65536	4096	41	2	281816	285842
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	rich	590467	4400	9	10816
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	guard	142093	11	65536	4096	96	2	281816	349978
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	guard	601404	4546	5	8042
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	tile8	136203	11	65536	4096	64	2	281816	277909
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	tile8	585410	4373	7	5689
+    patch64_test.go:582: prices64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	tile16	139270	11	65536	4096	68	2	281816	282726
+    patch64_test.go:584: warm64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	tile16	588030	4389	7	11618
+    patch64_test.go:597: prices64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	stock	147967	10	140642	4096	113	2	309364	537781
+    patch64_test.go:599: warm64	Newtonsoft.Json-13.0.3	Newtonsoft.Json-13.0.4	65536	stock	622964	4578	5	13921
+    patch64_test.go:574: shape64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	0	65788	6448	5939
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	literal	112741	4	65536	0	0	2	11308	355507
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	literal	260084	0	0	310
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	raw	4326	4	65536	4096	6	2	1252	28523
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	raw	6516	4096	2	2254
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	mask	4623	4	65536	4096	12	2	1013	164479
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	mask	72331	4096	2	1853
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	hybrid	4326	4	65536	4096	6	2	2265	26350
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	hybrid	6516	4096	2	1763
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	diagonal	9333	4	65536	4096	2	2	12305	209166
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	diagonal	129029	4096	2	1933
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	coalesce	4865	4	65536	4096	5	2	11053	209946
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	coalesce	123916	4096	2	2884
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	rich	4312	4	65536	4096	6	2	12305	24898
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	rich	6482	4096	2	941
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	guard	4312	4	65536	4096	6	2	12305	33170
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	guard	6482	4096	2	1683
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	tile8	4296	4	65536	4096	7	2	12305	29264
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	tile8	6601	4096	2	1673
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	tile16	4297	4	65536	4096	7	2	12305	23445
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	tile16	6533	4096	2	811
+    patch64_test.go:597: prices64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	stock	4266	2	212852	4096	6	1	2777	22874
+    patch64_test.go:599: warm64	System.Collections.Immutable-9.0.3	System.Collections.Immutable-9.0.4	65536	stock	6111	4096	1	831
+    patch64_test.go:574: shape64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	0	131072	5800	4189
+    patch64_test.go:582: prices64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	literal	110815	4	65536	0	0	2	11718	374304
+    patch64_test.go:584: warm64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	literal	253908	0	0	190
+    patch64_test.go:582: prices64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	raw	4039	4	65536	4096	25	2	1752	48824
+    patch64_test.go:584: warm64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	raw	17984	4096	2	1843
+    patch64_test.go:582: prices64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	mask	4272	4	65536	4096	14	2	1079	162225
+    patch64_test.go:584: warm64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	mask	136471	4097	2	1893
+    patch64_test.go:582: prices64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	hybrid	4039	4	65536	4096	25	2	2831	46821
+    patch64_test.go:584: warm64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	hybrid	17984	4096	2	1843
+    patch64_test.go:582: prices64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	diagonal	5787	4	65536	4096	2	2	14408	195225
+    patch64_test.go:584: warm64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	diagonal	188389	4096	2	2003
+    patch64_test.go:582: prices64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	coalesce	4489	4	65536	4096	4	2	12656	190097
+    patch64_test.go:584: warm64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	coalesce	182193	4097	2	2073
+    patch64_test.go:582: prices64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	rich	3990	4	65536	4096	14	2	14408	155845
+    patch64_test.go:584: warm64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	rich	71010	4096	2	1833
+    patch64_test.go:582: prices64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	guard	3990	4	65536	4096	14	2	14408	156025
+    patch64_test.go:584: warm64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	guard	71010	4096	2	2043
+    patch64_test.go:582: prices64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	tile8	3895	4	65536	4096	14	2	14408	30476
+    patch64_test.go:584: warm64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	tile8	21977	4096	2	1823
+    patch64_test.go:582: prices64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	tile16	3886	4	65536	4096	14	2	14408	41993
+    patch64_test.go:584: warm64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	tile16	21909	4096	2	1813
+    patch64_test.go:597: prices64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	stock	4026	3	151398	4096	25	1	2074	64688
+    patch64_test.go:599: warm64	System.Collections.Immutable-10.0.3	System.Collections.Immutable-10.0.4	65536	stock	17756	4096	1	1853
+    patch64_test.go:574: shape64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	3	203686	6217	5008
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	literal	110815	4	65536	0	0	2	10195	365712
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	literal	253908	0	0	191
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	raw	71358	4	65536	4064	118	2	27625	435888
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	raw	238151	4536	4	18198
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	mask	64526	4	65536	4096	74	2	3515	346623
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	mask	231148	5168	10	8894
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	hybrid	58639	4	65536	4096	37	2	31140	277068
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	hybrid	224735	4887	6	6310
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	diagonal	196844	4	65536	4096	2	2	115584	427855
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	diagonal	253942	4096	2	2053
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	coalesce	64514	4	65536	4096	74	2	87959	316448
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	coalesce	243178	5168	10	8113
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	rich	58549	4	65536	4096	37	2	115584	269226
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	rich	224429	4887	6	5018
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	guard	67960	4	65536	4096	108	2	115584	311179
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	guard	225632	4581	4	9164
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	tile8	67080	4	65536	4096	27	2	115584	274594
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	tile8	220466	4581	3	3305
+    patch64_test.go:582: prices64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	tile16	67107	4	65536	4096	33	2	115584	286652
+    patch64_test.go:584: warm64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	tile16	220621	4491	3	3996
+    patch64_test.go:597: prices64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	stock	71323	4	66249	4064	118	2	26061	459173
+    patch64_test.go:599: warm64	System.Collections.Immutable-9.0.4	System.Collections.Immutable-10.0.4	65536	stock	238100	4536	4	10626
+    patch64_test.go:574: shape64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	0	143713	24874	21478
+    patch64_test.go:582: prices64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	literal	284615	12	65536	0	0	2	28517	336017
+    patch64_test.go:584: warm64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	literal	770388	0	0	320
+    patch64_test.go:582: prices64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	raw	4459	12	65536	4096	5	2	3375	112099
+    patch64_test.go:584: warm64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	raw	26849	4096	2	1793
+    patch64_test.go:582: prices64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	mask	12428	12	65536	4096	4	2	1697	133741
+    patch64_test.go:584: warm64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	mask	151112	4096	2	1883
+    patch64_test.go:582: prices64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	hybrid	4459	12	65536	4096	5	2	5072	29144
+    patch64_test.go:584: warm64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	hybrid	26849	4096	2	681
+    patch64_test.go:582: prices64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	diagonal	9269	12	65536	4096	2	2	30772	191058
+    patch64_test.go:584: warm64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	diagonal	377172	4096	2	1953
+    patch64_test.go:582: prices64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	coalesce	12553	12	65536	4096	4	2	27397	151548
+    patch64_test.go:584: warm64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	coalesce	227303	4096	2	3736
+    patch64_test.go:582: prices64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	rich	4445	12	65536	4096	5	2	30772	47422
+    patch64_test.go:584: warm64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	rich	26815	4096	2	691
+    patch64_test.go:582: prices64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	guard	4445	12	65536	4096	5	2	30772	28422
+    patch64_test.go:584: warm64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	guard	26815	4096	2	651
+    patch64_test.go:582: prices64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	tile8	4298	12	65536	4096	2	2	30772	38047
+    patch64_test.go:584: warm64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	tile8	43712	4096	2	1011
+    patch64_test.go:582: prices64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	tile16	4336	12	65536	4096	2	2	30772	54262
+    patch64_test.go:584: warm64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	tile16	55693	4096	2	1823
+    patch64_test.go:597: prices64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	stock	4257	5	441510	4096	5	1	3180	56565
+    patch64_test.go:599: warm64	System.Text.Json-10.0.3	System.Text.Json-10.0.4	65536	stock	25491	4096	1	711
+    patch64_test.go:574: shape64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	8	532436	14244	16021
+    patch64_test.go:582: prices64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	literal	284615	12	65536	0	0	2	27616	333894
+    patch64_test.go:584: warm64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	literal	770388	0	0	360
+    patch64_test.go:582: prices64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	raw	186856	12	65536	4073	64	2	75165	333373
+    patch64_test.go:584: warm64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	raw	620537	4357	6	6119
+    patch64_test.go:582: prices64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	mask	187371	12	65536	4096	82	2	14058	1466562
+    patch64_test.go:584: warm64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	mask	693067	4888	13	10065
+    patch64_test.go:582: prices64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	hybrid	171084	12	65536	4096	79	2	89223	1675547
+    patch64_test.go:584: warm64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	hybrid	681876	4888	12	9243
+    patch64_test.go:582: prices64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	diagonal	529046	12	65536	4096	2	2	324863	425592
+    patch64_test.go:584: warm64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	diagonal	770405	4096	2	2674
+    patch64_test.go:582: prices64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	coalesce	186628	12	65536	4096	81	2	249698	405212
+    patch64_test.go:584: warm64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	coalesce	709792	4888	13	8453
+    patch64_test.go:582: prices64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	rich	170343	12	65536	4096	73	2	324863	327554
+    patch64_test.go:584: warm64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	rich	678861	4888	12	11727
+    patch64_test.go:582: prices64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	guard	184077	12	65536	4073	59	2	324863	308556
+    patch64_test.go:584: warm64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	guard	635981	4305	6	5569
+    patch64_test.go:582: prices64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	tile8	182214	12	65536	4089	51	2	324863	291489
+    patch64_test.go:584: warm64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	tile8	637165	4269	6	5248
+    patch64_test.go:582: prices64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	tile16	183136	12	65536	4089	57	2	324863	276837
+    patch64_test.go:584: warm64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	tile16	640245	4358	6	5228
+    patch64_test.go:597: prices64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	stock	185814	11	113128	4073	64	2	67713	326543
+    patch64_test.go:599: warm64	System.Text.Json-9.0.4	System.Text.Json-10.0.4	65536	stock	620748	4365	6	6820
+    patch64_test.go:574: shape64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	1	43360	1922	1867
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	literal	46627	2	65536	0	0	2	3788	210107
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	literal	96370	0	0	181
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	raw	3630	2	65536	4096	48	2	856	51377
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	raw	9272	4096	2	2183
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	mask	3616	2	65536	4096	17	2	604	98579
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	mask	48355	4096	2	2744
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	hybrid	3616	2	65536	4096	17	2	1460	80982
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	hybrid	48355	4096	2	1903
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	diagonal	5990	2	65536	4096	2	2	6928	168104
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	diagonal	96387	4096	2	2835
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	coalesce	3751	2	65536	4096	4	2	6072	887229
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	coalesce	79060	4096	2	22835
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	rich	3616	2	65536	4096	17	2	6928	425132
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	rich	48355	4096	2	21662
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	guard	3616	2	65536	4096	17	2	6928	470981
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	guard	48355	4096	2	1843
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	tile8	3566	2	65536	4096	17	2	6928	241725
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	tile8	15918	4096	2	24046
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	tile16	3557	2	65536	4096	17	2	6928	264900
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	tile16	15816	4096	2	19359
+    patch64_test.go:597: prices64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	stock	3604	2	72487	4096	48	2	5211	174523
+    patch64_test.go:599: warm64	Microsoft.Extensions.DependencyInjection-10.0.3	Microsoft.Extensions.DependencyInjection-10.0.4	65536	stock	9238	4096	2	2174
+    patch64_test.go:574: shape64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	2	49315	2616	2302
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	literal	46627	2	65536	0	0	2	4259	338130
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	literal	96370	0	0	401
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	raw	26665	2	65536	4007	58	2	12453	229316
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	raw	66934	4217	4	6509
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	mask	24402	2	65536	4094	40	2	1927	172280
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	mask	69759	4806	6	4477
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	hybrid	24402	2	65536	4094	40	2	14380	199681
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	hybrid	69759	4806	6	4517
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	diagonal	82626	2	65536	4096	2	2	41031	333604
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	diagonal	96387	4096	2	2083
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	coalesce	24374	2	65536	4094	38	2	28578	201785
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	coalesce	75856	4806	6	4336
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	rich	24328	2	65536	4094	38	2	41031	191829
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	rich	69130	4806	6	4337
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	guard	26362	2	65536	4007	58	2	41031	200132
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	guard	68044	4197	4	3906
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	tile8	25080	2	65536	4028	58	2	41031	186952
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	tile8	68114	4259	4	4146
+    patch64_test.go:582: prices64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	tile16	26069	2	65536	4007	58	2	41031	216416
+    patch64_test.go:584: warm64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	tile16	70010	4217	4	6360
+    patch64_test.go:597: prices64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	stock	26716	2	65597	4007	58	2	7853	226152
+    patch64_test.go:599: warm64	Microsoft.Extensions.DependencyInjection-9.0.4	Microsoft.Extensions.DependencyInjection-10.0.4	65536	stock	66900	4217	4	4036
+--- PASS: TestLR64NativeFrames (5.22s)
+PASS

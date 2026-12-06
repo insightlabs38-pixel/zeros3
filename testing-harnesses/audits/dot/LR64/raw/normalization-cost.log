@@ -1,0 +1,17 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA100NativeManaged/encode/Microsoft.Extensions.DependencyInjection-10.0.3.dll         	       3	  14639346 ns/op	 5056000 B/op	   20670 allocs/op
+BenchmarkMA100NativeManaged/encode/Microsoft.Extensions.DependencyInjection-10.0.4.dll         	       3	  14703283 ns/op	 5053568 B/op	   20659 allocs/op
+BenchmarkMA100NativeManaged/encode/Microsoft.Extensions.DependencyInjection-9.0.4.dll          	       3	  12905351 ns/op	 4751752 B/op	   19695 allocs/op
+BenchmarkMA100NativeManaged/encode/System.Text.Json-10.0.3.dll                                 	       3	 112479724 ns/op	33934272 B/op	  151758 allocs/op
+BenchmarkMA100NativeManaged/encode/System.Text.Json-10.0.4.dll                                 	       3	 115038326 ns/op	33933226 B/op	  151748 allocs/op
+BenchmarkMA100NativeManaged/encode/System.Text.Json-9.0.4.dll                                  	       3	 105197187 ns/op	32212488 B/op	  141203 allocs/op
+BenchmarkMA100NativeManaged/encode/Newtonsoft.Json-13.0.2.dll                                  	       3	 143512901 ns/op	32906986 B/op	  154465 allocs/op
+BenchmarkMA100NativeManaged/encode/Newtonsoft.Json-13.0.3.dll                                  	       3	 114456821 ns/op	32919237 B/op	  154449 allocs/op
+BenchmarkMA100NativeManaged/encode/Newtonsoft.Json-13.0.4.dll                                  	       3	 122385603 ns/op	33636952 B/op	  155895 allocs/op
+BenchmarkMA100NativeManaged/encode/System.Collections.Immutable-10.0.3.dll                     	       3	  49820016 ns/op	15009917 B/op	   57091 allocs/op
+BenchmarkMA100NativeManaged/encode/System.Collections.Immutable-10.0.4.dll                     	       3	  53706065 ns/op	15008877 B/op	   57097 allocs/op
+BenchmarkMA100NativeManaged/encode/System.Collections.Immutable-9.0.3.dll                      	       3	  84466979 ns/op	15352600 B/op	   56986 allocs/op
+BenchmarkMA100NativeManaged/encode/System.Collections.Immutable-9.0.4.dll                      	       3	  52629933 ns/op	15354408 B/op	   56980 allocs/op
+PASS

@@ -668,3 +668,5 @@ Native Loop emitted 193,665 offset positions but only 4,762 immediate per-kind r
 - **MA110:** Audit compact table-slot order next. At collection can preserve original ReaderAt sequence while placing slots directly in row-major output; in-memory decode can emit row-major and avoid repeated reflected stable sorts. Require exact ties and prefix behavior, then measure full decode.
 
 - **MA111:** A cheaper ordinary CLR inverse does not make LR63 suitable for isolated ranges. Investigate a reversible physical-coordinate masked lane plus bounded restoration overlay, keeping actual basis storage and per-range read charge explicit. Existing whole-object cache is a control, not a proposed invention.
+
+- **LR64:** Native raw-basis residual replay is viable, but whole-frame permission surrenders most compression when locality is strict. Keep 8 KiB tile arbitration as a read/size frontier control, not the costly default. Try deterministic churn- and locality-aware writer admission only where repeated release history supports the cost.
