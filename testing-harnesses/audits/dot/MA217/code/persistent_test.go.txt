@@ -1,0 +1,159 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"math/rand"
+	"os"
+	"path/filepath"
+	"slices"
+	"sync"
+	"testing"
+	"time"
+)
+
+func TestMA217PersistentAdmission(t *testing.T) {
+	input := os.Getenv("MA217_INPUT")
+	if input == "" {
+		t.Skip("use pinned Go-source or binary fixture")
+	}
+	in, e := os.ReadFile(input)
+	if e != nil {
+		t.Fatal(e)
+	}
+	page := int(remotePageBytes)
+	if len(in) < 2*page {
+		t.Fatal("short input")
+	}
+	for _, cap := range []int64{6 << 20, 16 << 20} {
+		for rep := range 3 {
+			randGen := rand.New(rand.NewSource(int64(29017 + rep)))
+			order := randGen.Perm(8000)[:480]
+			perms := slices.Clone(order)
+			randGen.Shuffle(len(perms), func(i, j int) { perms[i], perms[j] = perms[j], perms[i] })
+			root := t.TempDir()
+			var stats remoteStats
+			name := remoteDiskName("fixture", "same", "abc")
+			cache := openRemoteDiskCache(root, cap, &stats)
+			origin := func(idx, n int) []byte { x := (idx * 33797) % (len(in) - page); return in[x : x+n] }
+			start := time.Now()
+			for _, id := range order {
+				cache.put(name, int64(id), origin(id, page))
+			}
+			const tail = 8191
+			cache.put(name, tail, origin(tail, 399))
+			putTime := time.Since(start)
+			reported := cache.bytes()
+			cache.close()
+			f, e := os.OpenFile(filepath.Join(root, name), os.O_RDWR, 0600)
+			if e != nil {
+				t.Fatal(e)
+			}
+			if e = f.Sync(); e != nil {
+				t.Fatal(e)
+			}
+			st, e := f.Stat()
+			if e != nil {
+				t.Fatal(e)
+			}
+			physical := allocatedBytes(f.Name())
+			if physical > cap {
+				t.Fatalf("admitted beyond disk limit: %d > %d", physical, cap)
+			}
+			cache = openRemoteDiskCache(root, cap, &stats)
+			have := 0
+			start = time.Now()
+			for _, id := range perms {
+				got, ok := cache.get(name, int64(id), page)
+				if ok {
+					have++
+					if !bytes.Equal(got, origin(id, page)) {
+						t.Fatal("verified wrong page")
+					}
+				}
+			}
+			getTime := time.Since(start)
+			if cap >= 16<<20 && have != len(order) {
+				t.Fatalf("got %d of %d at spacious cap", have, len(order))
+			}
+			if tailBody, ok := cache.get(name, tail, 399); cap >= 16<<20 && (!ok || !bytes.Equal(tailBody, origin(tail, 399))) {
+				t.Fatal("tail")
+			}
+			var kept []int
+			for _, id := range perms {
+				if _, ok := cache.get(name, int64(id), page); ok {
+					kept = append(kept, id)
+					if len(kept) == 8 {
+						break
+					}
+				}
+			}
+			if len(kept) != 8 {
+				t.Fatal("too few admitted slots")
+			}
+			x := kept[0]
+			y := kept[1]
+			off, tag := cache.ma217Offsets(int64(x), int64(page))
+			if _, e = f.WriteAt([]byte{origin(x, page)[0] ^ 1}, off); e != nil {
+				t.Fatal(e)
+			}
+			if _, ok := cache.get(name, int64(x), page); ok {
+				t.Fatal("accepted changed data")
+			}
+			// The CRC-driven drop must address the same tag as insertion.
+			hint := [8]byte{}
+			if _, e = f.ReadAt(hint[:], tag); e != nil || hint != [8]byte{} {
+				t.Fatalf("drop did not clear slot %x %v", hint, e)
+			}
+			if got, ok := cache.get(name, int64(y), page); !ok || !bytes.Equal(got, origin(y, page)) {
+				t.Fatal("neighbor harmed")
+			}
+			cache.put(name, int64(x), origin(x, page))
+			if got, ok := cache.get(name, int64(x), page); ok && !bytes.Equal(got, origin(x, page)) {
+				t.Fatal("wrong replacement")
+			}
+			f.Close()
+			cache.close()
+			fmt.Printf("MA217N layout=%s cap=%d rep=%d resident=%d logical=%d physical=%d preclose=%d put_ns=%d get_ns=%d\n", ma217Layout, cap, rep, have, st.Size(), physical, reported, putTime.Nanoseconds(), getTime.Nanoseconds())
+		}
+	}
+}
+
+func TestMA217PersistentImmutableConcurrency(t *testing.T) {
+	root := t.TempDir()
+	var stats remoteStats
+	c := openRemoteDiskCache(root, 12<<20, &stats)
+	defer c.close()
+	name := remoteDiskName("fixture", "same", "hash")
+	bodies := make([][]byte, 32)
+	for i := range bodies {
+		bodies[i] = bytes.Repeat([]byte{byte(3*i + 1), byte(i / 4), byte(i + 7), 255}, int(remotePageBytes/4))
+	}
+	var wg sync.WaitGroup
+	for j := range 4 {
+		wg.Go(func() {
+			for k := range 200 {
+				i := (k*17 + j*5) % len(bodies)
+				switch (k + j) % 3 {
+				case 0:
+					c.put(name, int64(i), bodies[i])
+				case 1:
+					c.drop(name, int64(i))
+				case 2:
+					if got, ok := c.get(name, int64(i), len(bodies[i])); ok && !bytes.Equal(got, bodies[i]) {
+						t.Errorf("wrong page %d", i)
+					}
+				}
+			}
+		})
+	}
+	wg.Wait()
+	for i, body := range bodies {
+		c.put(name, int64(i), body)
+	}
+	for i, body := range bodies {
+		if got, ok := c.get(name, int64(i), len(body)); !ok || !bytes.Equal(got, body) {
+			t.Fatalf("bad quiescent page %d", i)
+		}
+	}
+}

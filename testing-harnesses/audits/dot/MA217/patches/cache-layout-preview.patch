@@ -1,0 +1,114 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -43575,6 +43575,23 @@
+ 
+ const remoteDiskMagic = "ZRCP"
+ 
++// Lab only: default remains byte-identical inline. Select before workers start.
++var ma217Layout = os.Getenv("ZEROS3_MA217_LAYOUT")
++
++func ma217Grouped() bool { return ma217Layout == "grouped" && remotePageBytes%4096 == 0 }
++
++// Each 512-page run starts with one A=4 KiB tag sector, then aligned pages.
++func (c *remoteDiskCache) ma217Offsets(idx, size int64) (int64, int64) {
++	if ma217Grouped() {
++		const tags, group = int64(4096), int64(512)
++		base := idx / group * (tags + group*remotePageBytes)
++		j := idx % group
++		return base + tags + j*remotePageBytes, base + j*8
++	}
++	off := idx * c.slot()
++	return off, off + size
++}
++
+ type remoteDiskCache struct {
+ 	dir   string
+ 	limit int64
+@@ -43672,6 +43689,9 @@
+ 	b = append(b, 0)
+ 	b = append(b, objectSHA...)
+ 	b = strconv.AppendInt(append(b, 0), remotePageBytes, 10)
++	if ma217Grouped() {
++		b = append(b, 0, 'g', '5', '1', '2')
++	}
+ 	h := sha256.Sum256(b)
+ 	var name [36]byte
+ 	hex.Encode(name[:32], h[:16])
+@@ -43765,6 +43785,15 @@
+ 		c.stats.DiskMisses.Add(1)
+ 		return nil, false
+ 	}
++	var head [8]byte
++	separate := ma217Layout == "tag-first" || ma217Grouped()
++	if separate {
++		_, off := c.ma217Offsets(idx, int64(n))
++		if _, err := fh.ReadAt(head[:], off); err != nil || string(head[:4]) != remoteDiskMagic {
++			c.stats.DiskMisses.Add(1)
++			return nil, false
++		}
++	}
+ 	var buf []byte
+ 	full := int64(n) == remotePageBytes
+ 	if full {
+@@ -43775,11 +43804,18 @@
+ 	} else {
+ 		buf = make([]byte, n+8)
+ 	}
+-	if _, err := fh.ReadAt(buf, idx*c.slot()); err != nil {
++	t := buf[n:]
++	body := buf
++	off := idx * c.slot()
++	if separate {
++		off, _ = c.ma217Offsets(idx, int64(n))
++		body = buf[:n]
++		t = head[:]
++	}
++	if _, err := fh.ReadAt(body, off); err != nil {
+ 		c.stats.DiskMisses.Add(1)
+ 		return nil, false
+ 	}
+-	t := buf[n:]
+ 	if string(t[:4]) != remoteDiskMagic {
+ 		c.stats.DiskMisses.Add(1)
+ 		return nil, false
+@@ -43872,6 +43908,10 @@
+ 		return
+ 	}
+ 	reserve := c.writeCharge(idx*c.slot(), int64(len(data)+8))
++	if ma217Grouped() {
++		off, tag := c.ma217Offsets(idx, int64(len(data)))
++		reserve = c.writeCharge(off, int64(len(data))) + c.writeCharge(tag, 8)
++	}
+ 	if !cacheSpare(c.dir, reserve) {
+ 		c.mu.Lock()
+ 		c.evictTo(name, c.used/2)
+@@ -43885,6 +43925,20 @@
+ 		return
+ 	}
+ 	defer c.receipt(name, f, fh, reserve)
++	if ma217Grouped() {
++		off, tag := c.ma217Offsets(idx, int64(len(data)))
++		var word [8]byte
++		copy(word[:4], remoteDiskMagic)
++		binary.LittleEndian.PutUint32(word[4:], remoteDiskCRC(idx, data))
++		if _, e := fh.WriteAt(data, off); e != nil {
++			return
++		}
++		if _, e := fh.WriteAt(word[:], tag); e != nil {
++			return
++		}
++		c.stats.DiskWrites.Add(1)
++		return
++	}
+ 	var buf []byte
+ 	size := len(data) + 8
+ 	if int64(size) <= c.slot() {
+@@ -43916,7 +43970,7 @@
+ 	}
+ 	if f, fh := c.file(name, false); f != nil {
+ 		var word [8]byte
+-		off := idx*c.slot() + width
++		_, off := c.ma217Offsets(idx, width)
+ 		// Do not manufacture a sparse block when invalidating an absent
+ 		// page. This is only a hint: the real reader still checks the bytes.
+ 		if _, err := fh.ReadAt(word[:], off); err != nil || string(word[:4]) != remoteDiskMagic {
