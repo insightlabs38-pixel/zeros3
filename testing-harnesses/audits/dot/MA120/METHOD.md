@@ -1,0 +1,8 @@
+# MA120: CLR schema route descriptors and per-file layout construction
+
+**Active.** Start with MA119 preferred SHA-256 fe03f476df7ebbf69db9ffcba8e399d1832fdcd10800c65db04fea1a44207ca9, over finalized DF43_PARTIAL 1d9128d56b31f1c3a7feb1a2d0c6530579cbaf34. Sequential read-only upstream refresh. Scope is the CLR schema and coded definitions (rebased 140380–140625) and their exact parsing/routing consumers.
+
+- Trace real coded encode/decode calls, tag distribution, skipped table aliases, and each row-set construction/width classification. Reuse the 48 previous DLL inputs plus cross-platform CLR holdouts. Measure original native paths before choosing the hot lane.
+- Compare exact reverse encode from compact read-only table versus the current search, fixed forward tag table versus current bounds, and borrowed internal readonly byte-ordinal routes versus existing allocated slices. Never reorder table candidates, skip readiness checks, or hide reserved tag semantics. In particular, table -1 still maps to the first matching reserved tag where stock allows it; the original low-bit and overflow behavior must match exactly.
+- Compare hot schema widths with per-file early cutoff and transient precompiled column descriptors. A global shared layout cache is a research control only unless its lifetime and mutation boundaries are proven; current private slice semantics may not be discarded for a small allocation gain. Include multiple width/row-count shapes and reject unnecessary table-layout churn.
+- Validate codec outputs, 16- and 32-bit row boundaries, all valid numerical table/flag/shift permutations, reserved/null behavior, race and focused regressions. Report only reproducible stage/engine wins and keep nonpositive or memory-regressing lanes separate.
