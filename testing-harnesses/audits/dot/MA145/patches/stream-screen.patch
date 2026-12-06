@@ -1,0 +1,148 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -1710,6 +1710,16 @@
+ // casReadH is casReadExcluding reading packed copies through h (nil: a fresh
+ // open per record), for maintenance scans that visit records in pack order.
+ func (s *Store) casReadH(sum [32]byte, skip map[int32]bool, h *packHandles) ([]byte, error) {
++	return s.casReadInternal(sum, skip, h, false)
++}
++
++func (s *Store) casProofH(sum [32]byte, skip map[int32]bool, h *packHandles) error {
++	_, err := s.casReadInternal(sum, skip, h, true)
++	return err
++}
++
++func (s *Store) casReadInternal(sum [32]byte, skip map[int32]bool, h *packHandles, discard bool) ([]byte, error) {
++
+ 	if s.chunkRetired(sum) {
+ 		return nil, &fs.PathError{Op: "open", Path: s.chunkPath(sum), Err: fs.ErrNotExist}
+ 	}
+@@ -1724,9 +1734,14 @@
+ 		}
+ 		looseDone = true
+ 		var data []byte
++		var observed [32]byte
+ 		var err error
+ 		for {
+-			data, err = os.ReadFile(s.chunkPath(sum))
++			if discard {
++				observed, err = looseDigest145(s.chunkPath(sum), h)
++			} else {
++				data, err = os.ReadFile(s.chunkPath(sum))
++			}
+ 			if err != nil {
+ 				break
+ 			}
+@@ -1737,7 +1752,10 @@
+ 			<-c.done // not durable yet: wait, then read what was left
+ 		}
+ 		if err == nil {
+-			if got := sha256.Sum256(data); got != sum {
++			if !discard {
++				observed = sha256.Sum256(data)
++			}
++			if observed != sum {
+ 				err = fmt.Errorf("cas: chunk %x is corrupt (%w)", sum, errChunkCorrupt)
+ 			} else {
+ 				looseData = data
+@@ -1758,7 +1776,14 @@
+ 			if loc.tier != tierHot && loose() {
+ 				return looseData, nil
+ 			}
+-			data, err := st.readPackedT(sum, loc, h, s.packTrace)
++			var proof *packProofScratch
++			if discard && h != nil && loc.logical <= packProofScratchLimit {
++				if h.proof == nil {
++					h.proof = &packProofScratch{}
++				}
++				proof = h.proof
++			}
++			data, err := st.readPackedRecord(sum, loc, h, s.packTrace, false, proof)
+ 			if err == nil {
+ 				return data, nil
+ 			}
+@@ -1791,6 +1816,39 @@
+ 	return nil, looseErr
+ }
+ 
++// looseDigest145 performs the same full read as the serving path, but the
++// final proof only needs the digest. The caller still applies publication
++// waits before trusting this result.
++func looseDigest145(path string, h *packHandles) (sum [32]byte, err error) {
++	f, err := os.Open(path)
++	if err != nil {
++		return sum, err
++	}
++	defer f.Close()
++	var fallback [4096]byte
++	buf := fallback[:]
++	if h != nil {
++		if h.looseProof == nil {
++			h.looseProof = make([]byte, 32<<10)
++		}
++		buf = h.looseProof
++	}
++	digest := sha256.New()
++	for {
++		n, e := f.Read(buf)
++		if n > 0 {
++			digest.Write(buf[:n])
++		}
++		if e == io.EOF {
++			digest.Sum(sum[:0])
++			return sum, nil
++		}
++		if e != nil {
++			return sum, e
++		}
++	}
++}
++
+ // casReadSpan returns verified bytes of chunk sum covering [off, off+n) and their offset in it: a
+ // primary copy that spanReadable accepts is read in part, anything else (or a failed block) whole
+ // by casRead.
+@@ -31644,7 +31702,7 @@
+ 		}
+ 	}
+ 	if deep {
+-		if _, rerr := s.casReadH(sum, nil, h); rerr != nil {
++		if rerr := s.casProofH(sum, nil, h); rerr != nil {
+ 			switch {
+ 			case os.IsNotExist(rerr):
+ 				return "missing", rerr.Error()
+@@ -35088,7 +35146,7 @@
+ 			func(h *packHandles, i int) {
+ 				var err error
+ 				if dest == nil {
+-					_, err = s.casReadH(req[i].sum, skip, h)
++					err = s.casProofH(req[i].sum, skip, h)
+ 				} else {
+ 					err = s.copyAtTierH(req[i].sum, t, skip, h)
+ 				}
+@@ -35318,7 +35376,7 @@
+ 				return // the published file is the exact sealed replacement verified above
+ 			}
+ 			if dest == nil {
+-				_, needErr[i] = s.casReadH(c.sum, skip, h)
++				needErr[i] = s.casProofH(c.sum, skip, h)
+ 			} else {
+ 				needErr[i] = s.copyAtTierH(c.sum, c.t, skip, h)
+ 			}
+@@ -37823,7 +37881,7 @@
+ 			continue
+ 		}
+ 		seen[c.sum] = true
+-		if _, err := s.casReadH(c.sum, carry.skip, h); err == nil {
++		if err := s.casProofH(c.sum, carry.skip, h); err == nil {
+ 			continue
+ 		}
+ 		by[c.t] = append(by[c.t], c.compactCandidate)
+@@ -37870,7 +37928,7 @@
+ 		if isBad[c.sum] {
+ 			continue
+ 		}
+-		if _, err := s.casReadH(c.sum, carry.skip, h); err != nil {
++		if err := s.casProofH(c.sum, carry.skip, h); err != nil {
+ 			return n, fmt.Errorf("maintenance: chunk %x is not readable outside the retired packs: %w", c.sum, err)
+ 		}
+ 	}
