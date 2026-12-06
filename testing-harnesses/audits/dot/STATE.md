@@ -1,2 +1,2 @@
 # Audit checkpoint
-LR120 complete: preserve cap and qualify demand acquisition in native MA184.
+MA184 active: native signed and cancellation qualification; no reduction in hard cap.
