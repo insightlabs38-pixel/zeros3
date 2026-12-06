@@ -1,0 +1,54 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -136966,7 +136966,19 @@
+ 
+ // Port source: zeros3-z3/clrz3/context_at.go
+ // Mechanically adapted canonical heap walk with a checked entry budget.
+-func repCLlimitedHeapEntries(h []byte) (es []repCLBlobEntry, err error) {
++func repCLlimitedHeapEntries(h []byte) ([]repCLBlobEntry, error) {
++	n, e := repCLscanHeapEntries(h, nil)
++	if e != nil || n == 0 {
++		return nil, e
++	}
++	es := make([]repCLBlobEntry, n)
++	if _, e = repCLscanHeapEntries(h, es); e != nil {
++		return nil, e
++	}
++	return es, nil
++}
++
++func repCLscanHeapEntries(h []byte, es []repCLBlobEntry) (count int, e error) {
+ 	p := 0
+ 	for p < len(h) {
+ 		c := h[p]
+@@ -136979,18 +136991,24 @@
+ 		case c&0xE0 == 0xC0 && p+4 <= len(h):
+ 			n, w = int(c&0x1f)<<24|int(h[p+1])<<16|int(h[p+2])<<8|int(h[p+3]), 4
+ 		default:
+-			return nil, repCLunsup("heap does not end on an entry boundary")
++			return 0, repCLunsup("heap does not end on an entry boundary")
+ 		}
+ 		if p+w+n > len(h) {
+-			return nil, repCLunsup("heap does not end on an entry boundary")
++			return 0, repCLunsup("heap does not end on an entry boundary")
++		}
++		if count >= 1<<18 {
++			return 0, repCLlimit("heap entry count")
+ 		}
+-		if len(es) >= 1<<18 {
+-			return nil, repCLlimit("heap entry count")
++		if es != nil {
++			if count >= len(es) {
++				return 0, repCLunsup("heap does not end on an entry boundary")
++			}
++			es[count] = repCLBlobEntry{uint32(p), uint32(p + w), uint32(n)}
+ 		}
+-		es = append(es, repCLBlobEntry{uint32(p), uint32(p + w), uint32(n)})
++		count++
+ 		p += w + n
+ 	}
+-	return es, nil
++	return count, nil
+ }
+ 
+ // Port source: zeros3-z3/clrz3/context_at.go

@@ -1,0 +1,209 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -136935,14 +136935,8 @@
+ 	if heapBytes+33*rows+94*int64(len(hv.Blobs))+60*int64(len(hv.USes)) > 64<<20 {
+ 		return nil, repCLlimit("aggregate context metadata")
+ 	}
+-	hv.BlobAt = make(map[uint32]int, len(hv.Blobs))
+-	for i, e := range hv.Blobs {
+-		hv.BlobAt[e.Off] = i
+-	}
+-	hv.USAt = make(map[uint32]int, len(hv.USes))
+-	for i, e := range hv.USes {
+-		hv.USAt[e.Off] = i
+-	}
++	hv.BlobAt = repCLMakeHeapIndex(hv.Blobs)
++	hv.USAt = repCLMakeHeapIndex(hv.USes)
+ 	c.HV, c.blob, c.us, c.Blobs, c.USes, c.blobAt, c.usAt = hv, hv.Blob, hv.US, hv.Blobs, hv.USes, hv.BlobAt, hv.USAt
+ 	if f.HasGUID {
+ 		c.guid, err = s.owned(f.GUID.Off, f.GUID.Size)
+@@ -136953,10 +136947,14 @@
+ 			return nil, repCLunsup("#GUID size %d", len(c.guid))
+ 		}
+ 	}
++	ids := make([]repIXIdentity, int(rows))
++	states := make([]uint8, int(rows))
++	off := 0
+ 	for t := 0; t < repCLNumTables; t++ {
+-		n := int(f.Tables[t].Rows)
+-		c.IDs[t] = make([]repIXIdentity, n)
+-		c.state[t] = make([]uint8, n)
++		end := off + int(f.Tables[t].Rows)
++		c.IDs[t] = ids[off:end:end]
++		c.state[t] = states[off:end:end]
++		off = end
+ 	}
+ 	c.Marks = make([]byte, len(c.Blobs))
+ 	c.blobID = make([]repIXIdentity, len(c.Blobs))
+@@ -136966,7 +136964,19 @@
+ 
+ // Port source: zeros3-z3/clrz3/context_at.go
+ // Mechanically adapted canonical heap walk with a checked entry budget.
+-func repCLlimitedHeapEntries(h []byte) (es []repCLBlobEntry, err error) {
++func repCLlimitedHeapEntries(h []byte) ([]repCLBlobEntry, error) {
++	n, e := repCLscanHeapEntries(h, nil)
++	if e != nil || n == 0 {
++		return nil, e
++	}
++	es := make([]repCLBlobEntry, n)
++	if _, e = repCLscanHeapEntries(h, es); e != nil {
++		return nil, e
++	}
++	return es, nil
++}
++
++func repCLscanHeapEntries(h []byte, es []repCLBlobEntry) (count int, e error) {
+ 	p := 0
+ 	for p < len(h) {
+ 		c := h[p]
+@@ -136979,18 +136989,24 @@
+ 		case c&0xE0 == 0xC0 && p+4 <= len(h):
+ 			n, w = int(c&0x1f)<<24|int(h[p+1])<<16|int(h[p+2])<<8|int(h[p+3]), 4
+ 		default:
+-			return nil, repCLunsup("heap does not end on an entry boundary")
++			return 0, repCLunsup("heap does not end on an entry boundary")
+ 		}
+ 		if p+w+n > len(h) {
+-			return nil, repCLunsup("heap does not end on an entry boundary")
++			return 0, repCLunsup("heap does not end on an entry boundary")
++		}
++		if count >= 1<<18 {
++			return 0, repCLlimit("heap entry count")
+ 		}
+-		if len(es) >= 1<<18 {
+-			return nil, repCLlimit("heap entry count")
++		if es != nil {
++			if count >= len(es) {
++				return 0, repCLunsup("heap does not end on an entry boundary")
++			}
++			es[count] = repCLBlobEntry{uint32(p), uint32(p + w), uint32(n)}
+ 		}
+-		es = append(es, repCLBlobEntry{uint32(p), uint32(p + w), uint32(n)})
++		count++
+ 		p += w + n
+ 	}
+-	return es, nil
++	return count, nil
+ }
+ 
+ // Port source: zeros3-z3/clrz3/context_at.go
+@@ -138125,12 +138141,62 @@
+ 	return int(n)
+ }
+ 
++// repCLHeapIndex uses a bounded membership bitmap with rank for dense
++// immutable heaps. Sparse and noncanonical inputs retain ordinary hashing.
++type repCLHeapIndex struct {
++	bitmap []uint64
++	rank   []uint32
++	legacy map[uint32]int
++}
++
++func repCLMakeHeapIndex(es []repCLBlobEntry) (x repCLHeapIndex) {
++	if len(es) == 0 {
++		return x
++	}
++	words := int(es[len(es)-1].Off>>6) + 1
++	dense := len(es) >= 32 && words <= len(es) // at most 12 bytes per entry
++	for i := 1; dense && i < len(es); i++ {
++		dense = es[i-1].Off < es[i].Off
++	}
++	if !dense {
++		x.legacy = make(map[uint32]int, len(es))
++		for i, e := range es {
++			x.legacy[e.Off] = i
++		}
++		return x
++	}
++	x.bitmap = make([]uint64, words)
++	x.rank = make([]uint32, words)
++	for _, e := range es {
++		x.bitmap[e.Off>>6] |= uint64(1) << (e.Off & 63)
++	}
++	var r uint32
++	for i, w := range x.bitmap {
++		x.rank[i] = r
++		r += uint32(bits.OnesCount64(w))
++	}
++	return x
++}
++
++func (x *repCLHeapIndex) get(q uint32) (int, bool) {
++	if len(x.bitmap) == 0 {
++		i, ok := x.legacy[q]
++		return i, ok
++	}
++	i := int(q >> 6)
++	m := uint64(1) << (q & 63)
++	if i >= len(x.bitmap) || x.bitmap[i]&m == 0 {
++		return 0, false
++	}
++	return int(x.rank[i]) + bits.OnesCount64(x.bitmap[i]&(m-1)), true
++}
++
+ // Port source: zeros3-z3/clrz3/heap.go
+ // HeapView is the entry structure of #Blob and #US.
+ type repCLHeapView struct {
+ 	Blob, US     []byte
+ 	Blobs, USes  []repCLBlobEntry
+-	BlobAt, USAt map[uint32]int
++	BlobAt, USAt repCLHeapIndex
+ }
+ 
+ // Port source: zeros3-z3/clrz3/heap.go
+@@ -138139,7 +138205,7 @@
+ func repCLvalidatePhysicalBodies(f *repCLFile, h *repCLHeapView, bodies []repCLBodyInfo, localToken func(*repCLBodyInfo) uint32) {
+ 	okTok := func(set uint8, v uint32, us bool) bool {
+ 		if us {
+-			_, ok := h.USAt[v&0xffffff]
++			_, ok := h.USAt.get(v & 0xffffff)
+ 			return ok
+ 		}
+ 		t, r, ok := repCLRowOf(set, v)
+@@ -138217,7 +138283,7 @@
+ // Port source: zeros3-z3/clrz3/heap.go
+ // BlobBytes returns the content of the blob entry at heap offset off.
+ func (h *repCLHeapView) BlobBytes(off uint32) ([]byte, bool) {
+-	i, ok := h.BlobAt[off]
++	i, ok := h.BlobAt.get(off)
+ 	if !ok {
+ 		return nil, false
+ 	}
+@@ -138238,7 +138304,7 @@
+ 			}
+ 			for r := uint32(1); r <= f.Rows(t); r++ {
+ 				off := c.col(t, r, ci)
+-				i, ok := h.BlobAt[off]
++				i, ok := h.BlobAt.get(off)
+ 				if !ok {
+ 					continue
+ 				}
+@@ -138677,8 +138743,8 @@
+ 	Blobs               []repCLBlobEntry
+ 	USes                []repCLBlobEntry
+ 	Marks               []byte
+-	blobAt              map[uint32]int
+-	usAt                map[uint32]int
++	blobAt              repCLHeapIndex
++	usAt                repCLHeapIndex
+ 
+ 	IDs       [repCLNumTables][]repIXIdentity
+ 	state     [repCLNumTables][]uint8 // 0 new, 1 computing, 2 done
+@@ -138777,7 +138843,7 @@
+ // Port source: zeros3-z3/clrz3/ident.go
+ // BlobBytes returns the content of the blob entry at heap offset off.
+ func (c *repCLCtx) BlobBytes(off uint32) ([]byte, bool) {
+-	i, ok := c.blobAt[off]
++	i, ok := c.blobAt.get(off)
+ 	if !ok {
+ 		return nil, false
+ 	}
+@@ -138789,7 +138855,7 @@
+ // blobIdentity: an opaque blob is named by its bytes; a marked signature by its bytes with each
+ // embedded type reference replaced by the identity of the type it names.
+ func (c *repCLCtx) blobIdentity(off uint32) repIXIdentity {
+-	i, ok := c.blobAt[off]
++	i, ok := c.blobAt.get(off)
+ 	if !ok {
+ 		c.fail("#Blob offset %d is not an entry", off)
+ 		return repIXIdentity{}

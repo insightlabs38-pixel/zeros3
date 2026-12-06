@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -136953,10 +136953,14 @@
+ 			return nil, repCLunsup("#GUID size %d", len(c.guid))
+ 		}
+ 	}
++	ids := make([]repIXIdentity, int(rows))
++	states := make([]uint8, int(rows))
++	off := 0
+ 	for t := 0; t < repCLNumTables; t++ {
+-		n := int(f.Tables[t].Rows)
+-		c.IDs[t] = make([]repIXIdentity, n)
+-		c.state[t] = make([]uint8, n)
++		end := off + int(f.Tables[t].Rows)
++		c.IDs[t] = ids[off:end:end]
++		c.state[t] = states[off:end:end]
++		off = end
+ 	}
+ 	c.Marks = make([]byte, len(c.Blobs))
+ 	c.blobID = make([]repIXIdentity, len(c.Blobs))

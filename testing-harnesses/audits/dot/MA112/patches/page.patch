@@ -1,0 +1,153 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -136935,14 +136935,8 @@
+ 	if heapBytes+33*rows+94*int64(len(hv.Blobs))+60*int64(len(hv.USes)) > 64<<20 {
+ 		return nil, repCLlimit("aggregate context metadata")
+ 	}
+-	hv.BlobAt = make(map[uint32]int, len(hv.Blobs))
+-	for i, e := range hv.Blobs {
+-		hv.BlobAt[e.Off] = i
+-	}
+-	hv.USAt = make(map[uint32]int, len(hv.USes))
+-	for i, e := range hv.USes {
+-		hv.USAt[e.Off] = i
+-	}
++	hv.BlobAt = repCLMakeHeapIndex(hv.Blobs)
++	hv.USAt = repCLMakeHeapIndex(hv.USes)
+ 	c.HV, c.blob, c.us, c.Blobs, c.USes, c.blobAt, c.usAt = hv, hv.Blob, hv.US, hv.Blobs, hv.USes, hv.BlobAt, hv.USAt
+ 	if f.HasGUID {
+ 		c.guid, err = s.owned(f.GUID.Off, f.GUID.Size)
+@@ -138125,12 +138119,76 @@
+ 	return int(n)
+ }
+ 
++// repCLHeapIndex borrows the checked, immutable heap entry inventory.
++type repCLHeapIndex struct {
++	es     []repCLBlobEntry
++	pages  []uint32
++	bitmap []uint64
++	rank   []uint32
++	legacy map[uint32]int
++}
++
++func repCLMakeHeapIndex(es []repCLBlobEntry) (x repCLHeapIndex) {
++	x.es = es
++	if len(es) == 0 {
++		return x
++	}
++	for i := 1; i < len(es); i++ {
++		if es[i-1].Off >= es[i].Off {
++			x.legacy = make(map[uint32]int, len(es))
++			for j, e := range es {
++				x.legacy[e.Off] = j
++			}
++			return x
++		}
++	}
++
++	last := int(es[len(es)-1].Off >> 10)
++	if len(es) >= 32 && last+2 <= 2*len(es) {
++		x.pages = make([]uint32, last+2)
++		for _, e := range es {
++			x.pages[(e.Off>>10)+1]++
++		}
++		for j := 1; j < len(x.pages); j++ {
++			x.pages[j] += x.pages[j-1]
++		}
++	}
++	return x
++}
++func (x *repCLHeapIndex) get(q uint32) (int, bool) {
++	if x.legacy != nil {
++		i, ok := x.legacy[q]
++		return i, ok
++	}
++	if len(x.bitmap) != 0 {
++		i := int(q >> 6)
++		m := uint64(1) << (q & 63)
++		if i >= len(x.bitmap) || x.bitmap[i]&m == 0 {
++			return 0, false
++		}
++		return int(x.rank[i]) + bits.OnesCount64(x.bitmap[i]&(m-1)), true
++	}
++	lo, hi := 0, len(x.es)
++	if len(x.pages) != 0 {
++		j := int(q >> 10)
++		if j >= len(x.pages)-1 {
++			return 0, false
++		}
++		lo, hi = int(x.pages[j]), int(x.pages[j+1])
++	}
++	i := lo + sort.Search(hi-lo, func(i int) bool { return x.es[lo+i].Off >= q })
++	if i == hi || x.es[i].Off != q {
++		return 0, false
++	}
++	return i, true
++}
++
+ // Port source: zeros3-z3/clrz3/heap.go
+ // HeapView is the entry structure of #Blob and #US.
+ type repCLHeapView struct {
+ 	Blob, US     []byte
+ 	Blobs, USes  []repCLBlobEntry
+-	BlobAt, USAt map[uint32]int
++	BlobAt, USAt repCLHeapIndex
+ }
+ 
+ // Port source: zeros3-z3/clrz3/heap.go
+@@ -138139,7 +138197,7 @@
+ func repCLvalidatePhysicalBodies(f *repCLFile, h *repCLHeapView, bodies []repCLBodyInfo, localToken func(*repCLBodyInfo) uint32) {
+ 	okTok := func(set uint8, v uint32, us bool) bool {
+ 		if us {
+-			_, ok := h.USAt[v&0xffffff]
++			_, ok := h.USAt.get(v & 0xffffff)
+ 			return ok
+ 		}
+ 		t, r, ok := repCLRowOf(set, v)
+@@ -138217,7 +138275,7 @@
+ // Port source: zeros3-z3/clrz3/heap.go
+ // BlobBytes returns the content of the blob entry at heap offset off.
+ func (h *repCLHeapView) BlobBytes(off uint32) ([]byte, bool) {
+-	i, ok := h.BlobAt[off]
++	i, ok := h.BlobAt.get(off)
+ 	if !ok {
+ 		return nil, false
+ 	}
+@@ -138238,7 +138296,7 @@
+ 			}
+ 			for r := uint32(1); r <= f.Rows(t); r++ {
+ 				off := c.col(t, r, ci)
+-				i, ok := h.BlobAt[off]
++				i, ok := h.BlobAt.get(off)
+ 				if !ok {
+ 					continue
+ 				}
+@@ -138677,8 +138735,8 @@
+ 	Blobs               []repCLBlobEntry
+ 	USes                []repCLBlobEntry
+ 	Marks               []byte
+-	blobAt              map[uint32]int
+-	usAt                map[uint32]int
++	blobAt              repCLHeapIndex
++	usAt                repCLHeapIndex
+ 
+ 	IDs       [repCLNumTables][]repIXIdentity
+ 	state     [repCLNumTables][]uint8 // 0 new, 1 computing, 2 done
+@@ -138777,7 +138835,7 @@
+ // Port source: zeros3-z3/clrz3/ident.go
+ // BlobBytes returns the content of the blob entry at heap offset off.
+ func (c *repCLCtx) BlobBytes(off uint32) ([]byte, bool) {
+-	i, ok := c.blobAt[off]
++	i, ok := c.blobAt.get(off)
+ 	if !ok {
+ 		return nil, false
+ 	}
+@@ -138789,7 +138847,7 @@
+ // blobIdentity: an opaque blob is named by its bytes; a marked signature by its bytes with each
+ // embedded type reference replaced by the identity of the type it names.
+ func (c *repCLCtx) blobIdentity(off uint32) repIXIdentity {
+-	i, ok := c.blobAt[off]
++	i, ok := c.blobAt.get(off)
+ 	if !ok {
+ 		c.fail("#Blob offset %d is not an entry", off)
+ 		return repIXIdentity{}

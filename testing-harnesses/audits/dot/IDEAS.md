@@ -670,3 +670,5 @@ Native Loop emitted 193,665 offset positions but only 4,762 immediate per-kind r
 - **MA111:** A cheaper ordinary CLR inverse does not make LR63 suitable for isolated ranges. Investigate a reversible physical-coordinate masked lane plus bounded restoration overlay, keeping actual basis storage and per-range read charge explicit. Existing whole-object cache is a control, not a proposed invention.
 
 - **LR64:** Native raw-basis residual replay is viable, but whole-frame permission surrenders most compression when locality is strict. Keep 8 KiB tile arbitration as a read/size frontier control, not the costly default. Try deterministic churn- and locality-aware writer admission only where repeated release history supports the cost.
+
+- **MA112:** Profile native CLR inverse stages next. Distinguish two-pass grouped input verification from layout sorting and value storage before changing I/O; verify getters that reuse a buffer and preserve exact physical/error receipts.
