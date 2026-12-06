@@ -21,14 +21,14 @@ if mode in ('streams','all','full'):
   in[k]=refScratch[refPos:refPos:refPos+n]
   refPos+=n
  }''')
-if mode in ('capacity','full'):
+if mode in ('capacity','full','preferred'):
  edit('	var ls []repCLlent\n',''' layoutCount:=len(c.Blobs)+1
  for _,s:=range slots {
   if s.Sp==repCLSpLayout || (s.Self>=0&&s.Sp==repCLSpRow){layoutCount++}
  }
  ls:=make([]repCLlent,0,layoutCount)
 ''')
-if mode in ('layout','all','full'):
+if mode in ('layout','all','full','preferred'):
  edit('''	for i, e := range c.Blobs {
 		ls = append(ls, repCLlent{f.Blob.Off + int64(e.Off), 2, i})
 	}
@@ -70,7 +70,7 @@ if mode in ('values','all','full'):
  edit('''		code := lv[i]''','''        code:=rvas[rvaIndex]
         rvaIndex++''')
 s=s[:a]+p+s[z:]
-if mode in ('layout','all','full'):
+if mode in ('layout','all','full','preferred'):
  i=s.index('func repCLsortLents(')
  s=s[:i]+'''// repCLsortLayoutSections preserves stable ties while taking the common
 // case where the table and blob runs do not interleave and only the final
