@@ -13,6 +13,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -285,6 +286,17 @@ func TestLR66Serve(t *testing.T) {
 	clock := make([]int64, 0, len(reqs))
 	h := sha256.New()
 	var chargedPeak int64
+	lr66CompileN.Store(0)
+	lr66CompileNS.Store(0)
+	lr66AltN.Store(0)
+	lr66DecodeN.Store(0)
+	lr66DecodeNS.Store(0)
+	for i := range lr66Extra {
+		lr66Extra[i].n.Store(0)
+		lr66Extra[i].ns.Store(0)
+	}
+	var cpuBegin syscall.Rusage
+	_ = syscall.Getrusage(syscall.RUSAGE_SELF, &cpuBegin)
 	for j, p := range reqs {
 		lo, hi := p.from, p.from+p.n-1
 		key := items[p.ix].Key
@@ -328,15 +340,48 @@ func TestLR66Serve(t *testing.T) {
 	if st.Budget > 0 && st.Hits+st.First+st.Misses == 0 {
 		t.Fatal("signed requests did not use the XD serving cache")
 	}
-	key := []string{lr66Policy, g, phase}
+	mode := lr66Policy
+	if lr66ModeTag != "" {
+		mode = lr66ModeTag
+	}
+	key := []string{mode, g, phase}
 	for _, v := range []int64{st.Budget, int64(len(reqs)), full, max(chargedPeak, st.Bytes), st.Bytes, int64(st.Entries), st.Hits, st.First, st.Misses, st.Admits, st.Evictions, lr66CompileN.Load(), lr66CompileNS.Load(), lr66DecodeN.Load(), lr66DecodeNS.Load(), lr66AltN.Load(), pct(50), pct(95), pct(99), late[(len(late)-1)*95/100]} {
 		key = append(key, strconv.FormatInt(v, 10))
 	}
 	var usage syscall.Rusage
 	_ = syscall.Getrusage(syscall.RUSAGE_SELF, &usage)
-	for _, v := range []int64{lr66Extra[0].n.Load(), lr66Extra[0].ns.Load(), lr66Extra[1].n.Load(), lr66Extra[1].ns.Load(), st.Waits, usage.Maxrss} {
+	use := func(x syscall.Rusage) int64 {
+		return int64(x.Utime.Sec+x.Stime.Sec)*1000000 + int64(x.Utime.Usec+x.Stime.Usec)
+	}
+	for _, v := range []int64{lr66Extra[0].n.Load(), lr66Extra[0].ns.Load(), lr66Extra[1].n.Load(), lr66Extra[1].ns.Load(), st.Waits, usage.Maxrss, use(usage) - use(cpuBegin)} {
 		key = append(key, strconv.FormatInt(v, 10))
 	}
 	key = append(key, hex.EncodeToString(h.Sum(nil)))
 	t.Logf("served66\t%s", strings.Join(key, "\t"))
+}
+
+var lr66ModeTag string
+
+func TestLR66Paired(t *testing.T) {
+	plan := os.Getenv("LR66_PAIRED")
+	if plan == "" {
+		t.Skip("set LR66_PAIRED")
+	}
+	previous := lr66Policy
+	defer func() { lr66Policy, lr66ModeTag = previous, "" }()
+	for _, mode := range strings.Split(plan, ",") {
+		switch mode {
+		case "stock", "aa", "packed", "flat", "pressure", "direct", "direct-lite", "guard-direct":
+		default:
+			t.Fatal("unrecognized paired program policy", mode)
+		}
+		lr66Policy, lr66ModeTag = mode, mode
+		if mode == "aa" {
+			lr66Policy = "stock"
+		}
+		runtime.GC()
+		if !t.Run(mode, TestLR66Serve) {
+			t.FailNow()
+		}
+	}
 }

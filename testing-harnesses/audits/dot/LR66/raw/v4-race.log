@@ -1,0 +1,17 @@
+=== RUN   TestLR66ConcurrentSigned
+    concurrent66_test.go:103: concurrent66	224 signed reads	107 hits	38 misses	75 waits	38 alternate builds
+--- PASS: TestLR66ConcurrentSigned (0.69s)
+=== RUN   TestLR65PartialRead
+--- PASS: TestLR65PartialRead (0.08s)
+=== RUN   TestLR65Synthetic
+    study65_test.go:381: synthetic65	82600
+--- PASS: TestLR65Synthetic (3.23s)
+=== RUN   TestDF42CompileMatchesDecoder
+    zeros3_df42_test.go:135: 13 frames checked (0 residual ops, modes 0x1)
+--- PASS: TestDF42CompileMatchesDecoder (3.58s)
+=== RUN   TestDF42Admission
+--- PASS: TestDF42Admission (0.01s)
+=== RUN   TestDF42Flight
+--- PASS: TestDF42Flight (0.00s)
+PASS
+ok  	zeros3	8.628s
