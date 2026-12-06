@@ -9,6 +9,7 @@ import (
 	"go/scanner"
 	"go/token"
 	"go/types"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -21,8 +22,34 @@ type prodDecl struct {
 	sum  [32]byte
 }
 
+// cutName: a declaration named in cut, or a method of a receiver type cut as "T.*".
+func cutName(cut map[string]bool, n string) bool {
+	if cut[n] {
+		return true
+	}
+	if i := strings.IndexByte(n, '.'); i > 0 {
+		if cut[n[:i]+".*"] {
+			if Boundary != nil {
+				Boundary[n] = true
+			}
+			return true
+		}
+	}
+	return false
+}
+
+var Boundary map[string]bool
+var Escaped map[string]bool
+var RTAOnly bool
+
 var HubKind, WhyKind byte
 var Why string
+var Parent map[string]string
+
+type icall struct {
+	it   *types.Interface
+	name string
+}
 
 type prodClosure struct {
 	Roots []string
@@ -271,11 +298,159 @@ func prodClosures(src []byte, extraRoots map[byte][]string, cut map[string]bool)
 		}
 		return out
 	}
-	refs := map[*prodDecl][]*prodDecl{}
-	edges := func(d *prodDecl) []*prodDecl {
-		if r, ok := refs[d]; ok {
-			return r
+	// Per-declaration facts. Dynamic dispatch (interface method calls) resolves by rapid type analysis:
+	// to the methods of types the closure names, since a value of another type can only enter the closure
+	// through an interface that escapes (a struct field, a package variable or a root's parameter of that
+	// interface type), for which every implementer is included (class-hierarchy analysis).
+	type facts struct {
+		static []*prodDecl
+		types  []*types.TypeName
+		calls  []icall
+		esc    []*types.Interface
+		conv   []*types.TypeName // package types whose values the declaration converts to an interface
+		fcalls []types.Object
+	}
+	ifacesIn := func(t types.Type, out *[]*types.Interface) {
+		seen := map[types.Type]bool{}
+		var walk func(types.Type)
+		walk = func(t types.Type) {
+			if seen[t] {
+				return
+			}
+			seen[t] = true
+			switch x := t.(type) {
+			case *types.Named:
+				if it, ok := x.Underlying().(*types.Interface); ok {
+					*out = append(*out, it)
+				}
+			case *types.Interface:
+				*out = append(*out, x)
+			case *types.Pointer:
+				walk(x.Elem())
+			case *types.Slice:
+				walk(x.Elem())
+			case *types.Array:
+				walk(x.Elem())
+			case *types.Map:
+				walk(x.Key())
+				walk(x.Elem())
+			case *types.Chan:
+				walk(x.Elem())
+			}
 		}
+		walk(t)
+	}
+	// function values: address-taken functions and function literals, by signature
+	fvals := map[string]map[*prodDecl]bool{}
+	sigKey := func(t types.Type) string {
+		return types.TypeString(t.Underlying(), func(*types.Package) string { return "" })
+	}
+	for _, d := range all {
+		called := map[*ast.Ident]bool{}
+		ast.Inspect(d.node, func(n ast.Node) bool {
+			if c, ok := n.(*ast.CallExpr); ok {
+				switch f := c.Fun.(type) {
+				case *ast.Ident:
+					called[f] = true
+				case *ast.SelectorExpr:
+					called[f.Sel] = true
+				}
+			}
+			return true
+		})
+		ast.Inspect(d.node, func(n ast.Node) bool {
+			switch x := n.(type) {
+			case *ast.FuncLit:
+				k := sigKey(info.Types[x].Type)
+				if fvals[k] == nil {
+					fvals[k] = map[*prodDecl]bool{}
+				}
+				fvals[k][d] = true
+			case *ast.Ident:
+				if called[x] {
+					return true
+				}
+				if fn, ok := info.Uses[x].(*types.Func); ok && fn.Pkg() == pkg {
+					k := sigKey(fn.Signature())
+					if fn.Signature().Recv() != nil { // method value: signature without receiver
+						k = sigKey(types.NewSignatureType(nil, nil, nil, fn.Signature().Params(), fn.Signature().Results(), fn.Signature().Variadic()))
+					}
+					if fvals[k] == nil {
+						fvals[k] = map[*prodDecl]bool{}
+					}
+					if t := byObj[fn.Origin()]; t != nil {
+						fvals[k][t] = true
+					}
+				}
+			}
+			return true
+		})
+	}
+	// stores of function values into struct fields (and the callers of each declared function)
+	fstores := map[types.Object][]*prodDecl{}
+	callers := map[types.Object][]*prodDecl{}
+	for _, d := range all {
+		ast.Inspect(d.node, func(n ast.Node) bool {
+			switch x := n.(type) {
+			case *ast.AssignStmt:
+				for _, e := range x.Lhs {
+					if se, ok := e.(*ast.SelectorExpr); ok {
+						if s := info.Selections[se]; s != nil && s.Kind() == types.FieldVal {
+							fstores[s.Obj()] = append(fstores[s.Obj()], d)
+						}
+					}
+				}
+			case *ast.UnaryExpr:
+				if se, ok := x.X.(*ast.SelectorExpr); ok && x.Op == token.AND {
+					if s := info.Selections[se]; s != nil && s.Kind() == types.FieldVal {
+						fstores[s.Obj()] = append(fstores[s.Obj()], d)
+					}
+				}
+			case *ast.CompositeLit:
+				t := info.Types[x].Type
+				if t == nil {
+					break
+				}
+				if st, ok := t.Underlying().(*types.Struct); ok {
+					for i, el := range x.Elts {
+						if kv, ok := el.(*ast.KeyValueExpr); ok {
+							if id, ok := kv.Key.(*ast.Ident); ok {
+								for j := range st.NumFields() {
+									if st.Field(j).Name() == id.Name {
+										fstores[st.Field(j)] = append(fstores[st.Field(j)], d)
+									}
+								}
+							}
+						} else if i < st.NumFields() {
+							fstores[st.Field(i)] = append(fstores[st.Field(i)], d)
+						}
+					}
+				}
+			case *ast.CallExpr:
+				var o types.Object
+				switch fx := x.Fun.(type) {
+				case *ast.Ident:
+					o = info.Uses[fx]
+				case *ast.SelectorExpr:
+					o = info.Uses[fx.Sel]
+				}
+				if fn, ok := o.(*types.Func); ok {
+					callers[fn.Origin()] = append(callers[fn.Origin()], d)
+				}
+			}
+			return true
+		})
+	}
+	// a package variable's mutators are its stores too
+	for o, ds := range mut {
+		fstores[o] = append(fstores[o], ds...)
+	}
+	fcache := map[*prodDecl]*facts{}
+	factsOf := func(d *prodDecl) *facts {
+		if f, ok := fcache[d]; ok {
+			return f
+		}
+		f := &facts{}
 		set := map[*prodDecl]bool{}
 		addObj := func(o types.Object) {
 			if o == nil || o.Pkg() != pkg {
@@ -284,17 +459,16 @@ func prodClosures(src []byte, extraRoots map[byte][]string, cut map[string]bool)
 			if fn, ok := o.(*types.Func); ok {
 				o = fn.Origin()
 			}
+			if tn, ok := o.(*types.TypeName); ok {
+				f.types = append(f.types, tn)
+			}
 			if x := byObj[o]; x != nil {
 				set[x] = true
-				if tn, ok := o.(*types.TypeName); ok {
-					for _, m := range typeMethods(tn) {
-						set[m] = true
-					}
-				}
 				if isPkgVar(o) {
 					for _, m := range mut[o] {
 						set[m] = true
 					}
+					ifacesIn(o.Type(), &f.esc)
 				}
 			}
 		}
@@ -306,81 +480,299 @@ func prodClosures(src []byte, extraRoots map[byte][]string, cut map[string]bool)
 			}
 			addObj(rt.(*types.Named).Obj())
 		}
-		ast.Inspect(d.node, func(n ast.Node) bool {
+		toIface := func(e ast.Expr, target types.Type) {
+			if target == nil || !types.IsInterface(target) {
+				return
+			}
+			t := info.Types[e].Type
+			if t == nil || types.IsInterface(t) {
+				return
+			}
+			if p, ok := t.(*types.Pointer); ok {
+				t = p.Elem()
+			}
+			if nt, ok := t.(*types.Named); ok && nt.Obj().Pkg() == pkg {
+				f.conv = append(f.conv, nt.Origin().Obj())
+			}
+		}
+		var results []*types.Tuple
+		var visit func(n ast.Node) bool
+		visit = func(n ast.Node) bool {
 			switch x := n.(type) {
-			case *ast.Ident:
-				addObj(info.Uses[x])
-			case *ast.SelectorExpr:
-				if s := info.Selections[x]; s != nil && (s.Kind() == types.MethodVal || s.Kind() == types.MethodExpr) {
-					fn := s.Obj().(*types.Func)
-					recv := fn.Signature().Recv().Type()
-					if nt, ok := recv.(*types.Named); ok && cut[nt.Obj().Name()+"."+fn.Name()] {
-						return true
+			case *ast.FuncDecl:
+				if x.Body != nil {
+					results = append(results, info.Defs[x.Name].(*types.Func).Signature().Results())
+					ast.Inspect(x.Body, visit)
+					results = results[:len(results)-1]
+				}
+				return false
+			case *ast.FuncLit:
+				results = append(results, info.Types[x].Type.(*types.Signature).Results())
+				ast.Inspect(x.Body, visit)
+				results = results[:len(results)-1]
+				return false
+			case *ast.ReturnStmt:
+				if len(results) > 0 && results[len(results)-1].Len() == len(x.Results) {
+					for i, e := range x.Results {
+						toIface(e, results[len(results)-1].At(i).Type())
 					}
-					if it, ok := recv.Underlying().(*types.Interface); ok {
-						for _, m := range implementers(it, fn.Name()) {
-							set[m] = true
+				}
+			case *ast.AssignStmt:
+				if len(x.Lhs) == len(x.Rhs) {
+					for i, e := range x.Rhs {
+						toIface(e, info.Types[x.Lhs[i]].Type)
+					}
+				}
+			case *ast.ValueSpec:
+				if x.Type != nil {
+					for _, e := range x.Values {
+						toIface(e, info.Types[x.Type].Type)
+					}
+				}
+			case *ast.SendStmt:
+				if ch, ok := info.Types[x.Chan].Type.Underlying().(*types.Chan); ok {
+					toIface(x.Value, ch.Elem())
+				}
+			case *ast.CompositeLit:
+				t := info.Types[x].Type
+				if t == nil {
+					break
+				}
+				if p, ok := t.Underlying().(*types.Pointer); ok {
+					t = p.Elem()
+				}
+				for i, el := range x.Elts {
+					v, key := el, ast.Expr(nil)
+					if kv, ok := el.(*ast.KeyValueExpr); ok {
+						v, key = kv.Value, kv.Key
+					}
+					switch u := t.Underlying().(type) {
+					case *types.Struct:
+						if key != nil {
+							if id, ok := key.(*ast.Ident); ok {
+								for j := range u.NumFields() {
+									if u.Field(j).Name() == id.Name {
+										toIface(v, u.Field(j).Type())
+									}
+								}
+							}
+						} else if i < u.NumFields() {
+							toIface(v, u.Field(i).Type())
 						}
+					case *types.Slice:
+						toIface(v, u.Elem())
+					case *types.Array:
+						toIface(v, u.Elem())
+					case *types.Map:
+						toIface(v, u.Elem())
+						if key != nil {
+							toIface(key, u.Key())
+						}
+					}
+				}
+			case *ast.CallExpr:
+				tv := info.Types[x.Fun]
+				if tv.IsType() {
+					if len(x.Args) == 1 {
+						toIface(x.Args[0], tv.Type)
+					}
+					break
+				}
+				if sig, ok := tv.Type.(*types.Signature); ok {
+					ps := sig.Params()
+					for i, a := range x.Args {
+						var pt types.Type
+						switch {
+						case sig.Variadic() && i >= ps.Len()-1:
+							pt = ps.At(ps.Len() - 1).Type()
+							if x.Ellipsis == token.NoPos {
+								pt = pt.(*types.Slice).Elem()
+							}
+						case i < ps.Len():
+							pt = ps.At(i).Type()
+						}
+						toIface(a, pt)
 					}
 				}
 			}
 			return true
-		})
-		var out []*prodDecl
-		for x := range set {
-			out = append(out, x)
 		}
-		refs[d] = out
-		return out
+		ast.Inspect(d.node, visit)
+		ast.Inspect(d.node, func(n ast.Node) bool {
+			switch x := n.(type) {
+			case *ast.Ident:
+				addObj(info.Uses[x])
+			case *ast.CallExpr:
+				// a call through a function-typed field or variable (not a declared function or method)
+				var callee types.Object
+				switch fx := x.Fun.(type) {
+				case *ast.Ident:
+					callee = info.Uses[fx]
+				case *ast.SelectorExpr:
+					if s := info.Selections[fx]; s != nil && s.Kind() == types.FieldVal {
+						callee = s.Obj()
+					} else if s == nil {
+						callee = info.Uses[fx.Sel]
+					}
+				}
+				if v, ok := callee.(*types.Var); ok {
+					if _, isSig := v.Type().Underlying().(*types.Signature); isSig && (v.IsField() || v.Parent() == pkg.Scope()) {
+						f.fcalls = append(f.fcalls, v)
+					}
+				}
+			case *ast.SelectorExpr:
+				s := info.Selections[x]
+				if s == nil {
+					return true
+				}
+				if s.Kind() == types.FieldVal {
+					ifacesIn(s.Obj().Type(), &f.esc)
+					return true
+				}
+				fn := s.Obj().(*types.Func)
+				recv := fn.Signature().Recv().Type()
+				if nt, ok := recv.(*types.Named); ok && cut[nt.Obj().Name()+"."+fn.Name()] {
+					return true
+				}
+				if it, ok := recv.Underlying().(*types.Interface); ok {
+					f.calls = append(f.calls, icall{it, fn.Name()})
+				}
+			}
+			return true
+		})
+		for x := range set {
+			f.static = append(f.static, x)
+		}
+		fcache[d] = f
+		return f
+	}
+	implCache := map[icall][]*prodDecl{}
+	impl := func(c icall) []*prodDecl {
+		if r, ok := implCache[c]; ok {
+			return r
+		}
+		r := implementers(c.it, c.name)
+		implCache[c] = r
+		return r
+	}
+	recvOf := func(d *prodDecl) *types.TypeName {
+		fd, ok := d.node.(*ast.FuncDecl)
+		if !ok || fd.Recv == nil {
+			return nil
+		}
+		rt := info.Defs[fd.Name].(*types.Func).Signature().Recv().Type()
+		if p, ok := rt.(*types.Pointer); ok {
+			rt = p.Elem()
+		}
+		return rt.(*types.Named).Obj()
 	}
 	closureOf := func(rs []*prodDecl, cut map[string]bool) map[*prodDecl]bool {
 		in := map[*prodDecl]bool{}
+		named := map[*types.TypeName]bool{}
+		conv := map[*types.TypeName]bool{}
+		var esc []*types.Interface
+		var calls []icall
+		fsigs := map[types.Object]bool{}
 		var q []*prodDecl
+		why := ""
 		push := func(d *prodDecl) {
-			if !in[d] && !cut[d.name] {
+			if !in[d] && !cutName(cut, d.name) {
 				in[d] = true
 				q = append(q, d)
+				if Parent != nil {
+					Parent[d.name] = why
+				}
 			}
 		}
 		for _, r := range rs {
 			push(r)
-		}
-		for len(q) > 0 {
-			d := q[len(q)-1]
-			q = q[:len(q)-1]
-			for _, x := range edges(d) {
-				push(x)
+			if fd, ok := r.node.(*ast.FuncDecl); ok {
+				for p := range info.Defs[fd.Name].(*types.Func).Signature().Params().Variables() {
+					ifacesIn(p.Type(), &esc)
+					if _, ok := p.Type().Underlying().(*types.Signature); ok {
+						why = "caller-of-root"
+						for _, c := range callers[info.Defs[fd.Name]] {
+							push(c)
+						}
+					}
+				}
 			}
 		}
-		return in
-	}
-	if Why != "" {
-		par := map[*prodDecl]*prodDecl{}
-		var q []*prodDecl
-		for _, r := range roots[WhyKind] {
-			par[r] = r
-			q = append(q, r)
-		}
-		for len(q) > 0 {
-			d := q[0]
-			q = q[1:]
-			if d.name == Why {
-				for x := d; ; x = par[x] {
-					fmt.Println("why", x.name)
-					if par[x] == x {
+		for {
+			for len(q) > 0 {
+				d := q[len(q)-1]
+				q = q[:len(q)-1]
+				f := factsOf(d)
+				why = d.name
+				for _, x := range f.static {
+					push(x)
+				}
+				for _, t := range f.types {
+					named[t] = true
+				}
+				for _, t := range f.conv {
+					if !conv[t] {
+						conv[t] = true
+						for _, m := range typeMethods(t) {
+							push(m)
+						}
+					}
+				}
+				esc = append(esc, f.esc...)
+				calls = append(calls, f.calls...)
+				for _, s := range f.fcalls {
+					if !fsigs[s] && Parent != nil {
+						Parent["fcall:"+s.Name()] = d.name
+					}
+					fsigs[s] = true
+				}
+			}
+			// resolve dynamic calls against what the closure now names
+			for _, c := range calls {
+				all := slices.ContainsFunc(esc, func(e *types.Interface) bool { return types.Identical(e, c.it) })
+				if all && RTAOnly {
+					all = false
+					if Escaped != nil {
+						Escaped[types.TypeString(c.it, nil)+"."+c.name] = true
+					}
+				}
+				why = "iface:" + c.name
+				if Parent != nil {
+					Parent[why] = "?"
+				}
+				for _, m := range impl(c) {
+					if all || conv[recvOf(m)] {
+						push(m)
+					}
+				}
+			}
+			for o := range fsigs {
+				why = "fcall:" + o.Name()
+				for _, d := range fstores[o] {
+					push(d)
+				}
+			}
+			if len(q) > 0 {
+				continue
+			}
+			for _, i := range inits { // init functions that mutate a variable in the closure
+				if in[i] {
+					continue
+				}
+				for _, x := range factsOf(i).static {
+					if _, isVar := x.node.(*ast.ValueSpec); isVar && in[x] {
+						push(i)
 						break
 					}
 				}
-				break
 			}
-			for _, x := range edges(d) {
-				if _, ok := par[x]; !ok && !cut[x.name] {
-					par[x] = d
-					q = append(q, x)
-				}
+			if len(q) == 0 {
+				return in
 			}
 		}
 	}
+	edges := func(d *prodDecl) []*prodDecl { return factsOf(d).static }
+	_ = edges
 	if HubKind != 0 {
 		base := closureOf(roots[HubKind], cut)
 		type hub struct {
@@ -389,7 +781,7 @@ func prodClosures(src []byte, extraRoots map[byte][]string, cut map[string]bool)
 		}
 		var hs []hub
 		for d := range base {
-			if _, ok := d.node.(*ast.FuncDecl); !ok || len(edges(d)) < 3 {
+			if _, ok := d.node.(*ast.FuncDecl); !ok || len(factsOf(d).static) < 3 {
 				continue
 			}
 			c2 := map[string]bool{d.name: true}
@@ -405,38 +797,12 @@ func prodClosures(src []byte, extraRoots map[byte][]string, cut map[string]bool)
 	}
 	res := map[byte]*prodClosure{}
 	for k, rs := range roots {
-		in := map[*prodDecl]bool{}
-		var q []*prodDecl
-		push := func(d *prodDecl) {
-			if !in[d] && !cut[d.name] {
-				in[d] = true
-				q = append(q, d)
-			}
+		saved := Parent
+		if k != WhyKind {
+			Parent = nil
 		}
-		for _, r := range rs {
-			push(r)
-		}
-		for len(q) > 0 {
-			d := q[len(q)-1]
-			q = q[:len(q)-1]
-			for _, x := range edges(d) {
-				push(x)
-			}
-			if len(q) == 0 { // init functions that mutate a variable in the closure
-				for _, i := range inits {
-					if !in[i] {
-						for _, x := range edges(i) {
-							if in[x] {
-								if _, isVar := x.node.(*ast.ValueSpec); isVar {
-									push(i)
-									break
-								}
-							}
-						}
-					}
-				}
-			}
-		}
+		in := closureOf(rs, cut)
+		Parent = saved
 		pc := &prodClosure{}
 		for _, r := range rs {
 			pc.Roots = append(pc.Roots, r.name)
@@ -448,7 +814,7 @@ func prodClosures(src []byte, extraRoots map[byte][]string, cut map[string]bool)
 		sort.Slice(ds, func(i, j int) bool { return ds[i].name < ds[j].name })
 		h := sha256.New()
 		for _, d := range ds {
-			pc.Decls = append(pc.Decls, d.name)
+			pc.Decls = append(pc.Decls, d.name+" "+fmt.Sprintf("%x", d.sum[:6]))
 			h.Write([]byte(d.name))
 			h.Write(d.sum[:])
 		}

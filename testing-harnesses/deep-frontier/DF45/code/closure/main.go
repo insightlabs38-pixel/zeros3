@@ -37,7 +37,27 @@ func main() {
 	if *rootFlag != "" {
 		extra['X'] = strings.Split(*rootFlag, ",")
 	}
+	if *why != "" {
+		Parent = map[string]string{}
+	}
+	if *verbose != "" {
+		Boundary = map[string]bool{}
+		Escaped = map[string]bool{}
+	}
+	RTAOnly = os.Getenv("RTA") == "1"
 	res, n, err := prodClosures(src, extra, cut)
+	for b := range Escaped {
+		fmt.Fprintln(os.Stderr, "escaped", b)
+	}
+	for b := range Boundary {
+		fmt.Fprintln(os.Stderr, "boundary", b)
+	}
+	if *why != "" {
+		for x, i := Why, 0; x != "" && i < 40; i++ {
+			fmt.Println("why", x)
+			x = Parent[x]
+		}
+	}
 	if err != nil {
 		panic(err)
 	}
