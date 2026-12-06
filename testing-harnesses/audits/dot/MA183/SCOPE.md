@@ -1,0 +1,2 @@
+# MA183: preserve verified local multipart span reuse in pipelined recuts
+Qualify the native mechanism over MA182. Resolve exact span matches from already verified local part bytes in producer order. Preserve chunk boundaries, whole SHA/ETag and full signed semantics, exact pin/presence fallback and uninterpreted ordinary uploads. Compare real signed multipart complete-only timings on ext4 without including uploads before completion.
