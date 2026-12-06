@@ -1,0 +1,2 @@
+# Reproduce MA180
+Use Go 1.27 on Linux, the MA178 engine hash dc1f33205c6e06a131db5864e2fcd7146f48178f834c95ae71aa62b27acca06d and standalone fixture/put helper from LR117. Include LR117 packed_test.go and index_test.go and generate proof_test.go through its code/gen.py. Generate parser_test.go with MA180 code/gen.py pointed at LR117 code/index_test.go, piped through gofmt. Add MA180 code/*_test.go. Run TestMA180ActualSegmentPlacements at pinned P4, GOGC=73, on ext4 scratch TMPDIR. Run TestMA180GlobalCapsuleRechecksIndexAndData separately with -race.

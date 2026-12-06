@@ -1,0 +1,3 @@
+- A future generation authority transition must cover create, export, restore, sweep/fsck, and old-reader behavior before moving or deleting loose files.
+- Test held-out compression on native page streams. Keep exact page reads and independently bounded decode windows; charge dictionary/index bytes and model retained dead segments.
+- Use a minimum footprint and conservative no-pack choice for tiny stores and uncertain retention. Include a target-filesystem pilot for large disjoint histories.
