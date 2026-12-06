@@ -1,0 +1,22 @@
+--- zeros3.go
++++ zeros3.go
+@@ -23548,6 +23548,8 @@
+ 
+ // loadNamespaceGeneration installs the published generation if it still matches
+ // the journal prefix. Nothing is changed unless every check passes.
++var namespaceProofs197 atomic.Int64
++
+ func (s *Store) loadNamespaceGeneration(journal journalReader) (int64, uint64, error) {
+ 	f, err := os.Open(filepath.Join(s.root, "journal", nsGenName))
+ 	if err != nil {
+@@ -23556,7 +23558,9 @@
+ 	g, _, err := openNSGen(f, s.ns.cache)
+ 	if err == nil {
+ 		if err = s.nsAdoptProof159(g, journal, func() error {
+-			parallel := len(g.meta.Obj.Off)+len(g.meta.Hist.Off) >= 8 && runtime.GOMAXPROCS(0) > 1
++			active := namespaceProofs197.Add(1)
++			defer namespaceProofs197.Add(-1)
++			parallel := len(g.meta.Obj.Off)+len(g.meta.Hist.Off) >= 8 && runtime.GOMAXPROCS(0) > 1 && active <= int64(max(1, runtime.GOMAXPROCS(0)/2))
+ 			for _, p := range [][]uint32{g.meta.Obj.Len, g.meta.Hist.Len} {
+ 				for _, n := range p {
+ 					if n > 1<<20 {
