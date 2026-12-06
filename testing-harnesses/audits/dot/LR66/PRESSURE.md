@@ -1,0 +1,5 @@
+# LR66: controlled default-quota pressure and negative read receipt
+
+The paired-frame signed trace is an intentional cache-pressure test over the same authentic native frame programs, not a production traffic trace. Stock paid 731 evictions in 2,300 default-budget requests. Flat, direct, and direct-lite paid 527; 298→369 frame hits. Their occupancy remained bounded by the same 16 MiB. Neither the cold-scan nor the steady request results are implied by that forced workload.
+
+All response bodies, ranges and statuses matched exactly. At 16 MiB there were 10 ordered basis receipt differences between stock and flat/direct, and 8 at 4 MiB; packed-only changed 1 and 3 respectively. The representation was not approved under the frozen whole-trace parity gate. The next proof records actual compiled-versus-cold route selection to distinguish the cache changing execution paths from a different replay within one path. The source instrumentation for that proof is research-only and awaiting its run. CPU and repeated timing conclusions remain open.
