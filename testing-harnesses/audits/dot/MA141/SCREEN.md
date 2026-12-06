@@ -1,0 +1,5 @@
+# MA141 ownership screen
+
+6,000 generated comparisons preserve every planner item, order, fold/defer boundary and cold-group classification. In the large 262,144-row metadata model, borrowed batch slices lowered cumulative planner allocation from 46.32 MB to 15.7 KB; dense in-place carry avoids a second list, while 5% carry allocates 631 KB versus 2.75 MB. The all-copied control has identical allocation with a small extra count pass. Homogeneous cold grouping avoids 64.55 MB of old intermediate allocation in the large metadata assay; mixed uses one exact-sized allocation, ~12.58 MB. Sizes are metadata scale, not an end-to-end store result.
+
+Ownership counterexample: retaining every batch after GC was about 19.51 MB (copies) versus 12.59 MB (views). Retaining only the first tiny batch was about 65.5 KB (copies) versus 12.58 MB (views). The three actual planner callers assemble and consume the complete list in one operation and do not stash individual batches. Any new caller that retains one batch should explicitly clone it. Prove the caller contract and real pack/recovery paths before selecting.
