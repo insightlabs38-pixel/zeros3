@@ -1,0 +1,36 @@
+File: base.test
+Build ID: 57ae1c82260dbdec8664f25d125fe6209f3dc8c2
+Type: cpu
+Time: 2026-12-05 22:05:29 EST
+Duration: 1.66s, Total samples = 1.64s (98.80%)
+Showing nodes accounting for 1.29s, 78.66% of 1.64s total
+Showing top 28 nodes out of 167
+      flat  flat%   sum%        cum   cum%
+     0.28s 17.07% 17.07%      0.28s 17.07%  cmpbody
+     0.17s 10.37% 27.44%      0.17s 10.37%  runtime.memmove
+     0.11s  6.71% 34.15%      0.32s 19.51%  slices.partitionCmpFunc[go.shape.uint32]
+     0.09s  5.49% 39.63%      0.16s  9.76%  runtime.mapaccess2_fast64
+     0.08s  4.88% 44.51%      0.20s 12.20%  command-line-arguments.(*repIXPrefixIndex).Get
+     0.06s  3.66% 48.17%      0.06s  3.66%  internal/runtime/maps.ctrlGroup.matchH2 (inline)
+     0.04s  2.44% 50.61%      0.05s  3.05%  command-line-arguments.(*repCLBody).walkCode
+     0.04s  2.44% 53.05%      0.22s 13.41%  command-line-arguments.repIXNewClassIndex.func1
+     0.04s  2.44% 55.49%      0.04s  2.44%  crypto/internal/fips140/sha256.blockSHANI
+     0.04s  2.44% 57.93%      0.04s  2.44%  runtime.memclrNoHeapPointers
+     0.03s  1.83% 59.76%      0.98s 59.76%  command-line-arguments.repCLDecodeFrom.func2
+     0.02s  1.22% 60.98%      0.32s 19.51%  bytes.Compare (inline)
+     0.02s  1.22% 62.20%      0.13s  7.93%  command-line-arguments.(*repCLCtx).id
+     0.02s  1.22% 63.41%      0.02s  1.22%  command-line-arguments.(*repCLCtx).prepareStringBounds
+     0.02s  1.22% 64.63%      0.03s  1.83%  command-line-arguments.(*repCLsigp).typeRef
+     0.02s  1.22% 65.85%      0.07s  4.27%  command-line-arguments.repCLParseBodyArena
+     0.02s  1.22% 67.07%      0.02s  1.22%  command-line-arguments.repIXNewClassIndex.func3
+     0.02s  1.22% 68.29%      0.07s  4.27%  crypto/internal/fips140/sha256.(*Digest).checkSum
+     0.02s  1.22% 69.51%      0.02s  1.22%  internal/bytealg.Compare
+     0.02s  1.22% 70.73%      0.02s  1.22%  internal/runtime/maps.h1 (inline)
+     0.02s  1.22% 71.95%      0.02s  1.22%  internal/runtime/syscall/linux.Syscall6
+     0.02s  1.22% 73.17%      0.02s  1.22%  runtime.madvise
+     0.02s  1.22% 74.39%      0.18s 10.98%  runtime.mapaccess1_fast64
+     0.02s  1.22% 75.61%      0.05s  3.05%  slices.insertionSortCmpFunc[go.shape.uint32] (inline)
+     0.02s  1.22% 76.83%      0.02s  1.22%  slices.partitionCmpFunc[go.shape.struct { command-line-arguments.pos int64; command-line-arguments.fileOff int64; command-line-arguments.dataOff int64; command-line-arguments.seq int64; command-line-arguments.n uint32; command-line-arguments.stream uint8; command-line-arguments.class uint8 }]
+     0.01s  0.61% 77.44%      0.01s  0.61%  bufio.(*Writer).Available
+     0.01s  0.61% 78.05%      0.01s  0.61%  cmp.Compare[go.shape.int] (inline)
+     0.01s  0.61% 78.66%      0.01s  0.61%  command-line-arguments.(*repCLCtx).BuildOwners.func1

@@ -1,0 +1,20 @@
+package main
+
+import("math/rand";"slices";"sort";"testing")
+func TestMA113LayoutSections(t *testing.T){
+ rng:=rand.New(rand.NewSource(113));cases:=0
+ for i:=range 12000 {
+  n:=1+rng.Intn(320);cut:=rng.Intn(n);x:=make([]repCLlent,n)
+  for j:=range x{x[j]=repCLlent{int64(rng.Intn(280)-20),j%4,j}}
+  if i%2==0{
+   sort.SliceStable(x[:cut],func(i,j int)bool{return x[i].off<x[j].off})
+   y:=x[cut:n-1];sort.SliceStable(y,func(i,j int)bool{return y[i].off<y[j].off})
+   if i%4==0{for j:=range y{y[j].off+=400}}
+   if i%4==2{for j:=range y{y[j].off-=400}}
+  }
+  want:=slices.Clone(x);repCLsortLents(want)
+  repCLsortLayoutSections(x,cut);if !slices.Equal(x,want){t.Fatal(i,cut)}
+  cases++
+ }
+ t.Logf("layout113\t%d",cases)
+}

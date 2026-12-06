@@ -1,0 +1,467 @@
+Total: 585.87MB
+ROUTINE ======================== command-line-arguments.repCLDecodeFrom in <audit-workspace>/ma113/tmp/base/zeros3.go
+  213.18MB   545.70MB (flat, cum) 93.14% of Total
+         .          . 137098:func repCLDecodeFrom(meta []byte, count int, get func(int) ([]byte, error)) ([]byte, error) {
+         .          . 137099:	if len(meta) > 16<<20 || count < 0 || count > 1<<16 || get == nil {
+         .          . 137100:		return nil, repCLlimit("representation metadata/groups")
+         .          . 137101:	}
+         .          . 137102:	if len(meta) < len(repCLrepMagic)+3 || string(meta[:4]) != repCLrepMagic {
+         .          . 137103:		return nil, repCLbad("representation header")
+         .          . 137104:	}
+         .          . 137105:	k0, auto := int(meta[4]), int(meta[5])
+         .          . 137106:	if k0 < 1 || k0 > 4 || auto > 100 {
+         .          . 137107:		return nil, repCLbad("K0 %d auto %d", k0, auto)
+         .          . 137108:	}
+         .          . 137109:	p := meta[6:]
+         .          . 137110:	rd := func() (uint64, error) {
+         .          . 137111:		v, n := binary.Uvarint(p)
+         .          . 137112:		if n <= 0 {
+         .          . 137113:			return 0, repCLbad("meta header")
+         .          . 137114:		}
+         .          . 137115:		p = p[n:]
+         .          . 137116:		return v, nil
+         .          . 137117:	}
+         .          . 137118:	size, err := rd()
+         .          . 137119:	if err != nil {
+         .          . 137120:		return nil, err
+         .          . 137121:	}
+         .          . 137122:	if size > 32<<20 {
+         .          . 137123:		return nil, repCLlimit("representation output size")
+         .          . 137124:	}
+         .          . 137125:	nreg, err := rd()
+         .          . 137126:	if err != nil {
+         .          . 137127:		return nil, err
+         .          . 137128:	}
+         .          . 137129:	if nreg > 16 || size > 1<<31 {
+         .          . 137130:		return nil, repCLbad("meta header")
+         .          . 137131:	}
+         .          . 137132:	regs := make([]repCLRegion, nreg)
+         .          . 137133:	var exc int64
+         .          . 137134:	for i := range regs {
+         .          . 137135:		o, err := rd()
+         .          . 137136:		if err != nil {
+         .          . 137137:			return nil, err
+         .          . 137138:		}
+         .          . 137139:		l, err := rd()
+         .          . 137140:		if err != nil {
+         .          . 137141:			return nil, err
+         .          . 137142:		}
+         .          . 137143:		if o > size || l > size-o || (i > 0 && int64(o) < regs[i-1].End()) {
+         .          . 137144:			return nil, repCLbad("meta region")
+         .          . 137145:		}
+         .          . 137146:		regs[i] = repCLRegion{int64(o), int64(l)}
+         .          . 137147:		exc += int64(l)
+         .          . 137148:	}
+         .          . 137149:	if int64(len(p)) != exc {
+         .          . 137150:		return nil, repCLbad("meta carries %d region bytes, expected %d", len(p), exc)
+         .          . 137151:	}
+         .          . 137152:	// Preflight payload geometry and exact stream capacity without retaining groups.
+         .          . 137153:	var expectedStreams [repCLNumStreams]int
+         .          . 137154:	var checkedPayload, checkedBytes int64
+         .          . 137155:	for i := 0; i < count; i++ {
+         .          . 137156:		component, err := get(i)
+         .          . 137157:		if err != nil {
+         .          . 137158:			return nil, err
+         .          . 137159:		}
+         .          . 137160:		if len(component) > 16<<20 || int64(len(component)) > (128<<20)-checkedBytes {
+         .          . 137161:			return nil, repCLlimit("component bytes")
+         .          . 137162:		}
+         .          . 137163:		checkedBytes += int64(len(component))
+         .          . 137164:		var streams [repCLNumStreams][]byte
+         .          . 137165:		payload, err := repIXSplitCompInto(component, streams[:])
+         .          . 137166:		if err != nil {
+         .          . 137167:			return nil, repCLidxErr(err)
+         .          . 137168:		}
+         .          . 137169:		checkedPayload += int64(len(payload))
+         .          . 137170:		for k, b := range streams {
+         .          . 137171:			expectedStreams[k] += len(b)
+         .          . 137172:		}
+         .          . 137173:	}
+         .          . 137174:	if checkedPayload != int64(size)-exc {
+         .          . 137175:		return nil, repCLbad("payload is %d bytes, the header describes %d", checkedPayload, int64(size)-exc)
+         .          . 137176:	}
+   18.40MB    18.40MB 137177:	buf := make([]byte, size)
+         .          . 137178:	var in [repCLNumStreams][]byte
+         .          . 137179:	for k, n := range expectedStreams {
+    5.70MB     5.70MB 137180:		in[k] = make([]byte, 0, n)
+         .          . 137181:	}
+         .          . 137182:	tilePos, region, within := int64(0), 0, 0
+         .          . 137183:	var plen, totalComp int64
+         .          . 137184:	for i := 0; i < count; i++ {
+         .          . 137185:		component, err := get(i)
+         .          . 137186:		if err != nil {
+         .          . 137187:			return nil, err
+         .          . 137188:		}
+         .          . 137189:		if len(component) > 16<<20 || int64(len(component)) > (128<<20)-totalComp {
+         .          . 137190:			return nil, repCLlimit("component bytes")
+         .          . 137191:		}
+         .          . 137192:		totalComp += int64(len(component))
+         .          . 137193:		var streams [repCLNumStreams][]byte
+         .          . 137194:		part, err := repIXSplitCompInto(component, streams[:])
+         .          . 137195:		if err != nil {
+         .          . 137196:			return nil, repCLidxErr(err)
+         .          . 137197:		}
+         .          . 137198:		plen += int64(len(part))
+         .          . 137199:		if plen > int64(size)-exc {
+         .          . 137200:			return nil, repCLbad("excess component payload")
+         .          . 137201:		}
+         .          . 137202:		for len(part) > 0 {
+         .          . 137203:			if region < len(regs) && tilePos == regs[region].Off {
+         .          . 137204:				r := regs[region]
+         .          . 137205:				copy(buf[r.Off:r.End()], p[within:within+int(r.Len)])
+         .          . 137206:				within += int(r.Len)
+         .          . 137207:				tilePos = r.End()
+         .          . 137208:				region++
+         .          . 137209:				continue
+         .          . 137210:			}
+         .          . 137211:			end := int64(size)
+         .          . 137212:			if region < len(regs) {
+         .          . 137213:				end = regs[region].Off
+         .          . 137214:			}
+         .          . 137215:			n := int64(len(part))
+         .          . 137216:			if n > end-tilePos {
+         .          . 137217:				n = end - tilePos
+         .          . 137218:			}
+         .          . 137219:			if n <= 0 {
+         .          . 137220:				return nil, repCLbad("payload/header tiling")
+         .          . 137221:			}
+         .          . 137222:			copy(buf[tilePos:tilePos+n], part[:n])
+         .          . 137223:			part = part[n:]
+         .          . 137224:			tilePos += n
+         .          . 137225:		}
+         .          . 137226:		for k := range streams {
+         .          . 137227:			if len(streams[k]) > expectedStreams[k]-len(in[k]) {
+         .          . 137228:				return nil, repCLbad("component streams changed")
+         .          . 137229:			}
+         .          . 137230:			in[k] = append(in[k], streams[k]...)
+         .          . 137231:		}
+         .          . 137232:	}
+         .          . 137233:	if plen != int64(size)-exc {
+         .          . 137234:		return nil, repCLbad("payload is %d bytes, the header describes %d", plen, int64(size)-exc)
+         .          . 137235:	}
+         .          . 137236:	for region < len(regs) && tilePos == regs[region].Off {
+         .          . 137237:		r := regs[region]
+         .          . 137238:		copy(buf[r.Off:r.End()], p[within:within+int(r.Len)])
+         .          . 137239:		within += int(r.Len)
+         .          . 137240:		tilePos = r.End()
+         .          . 137241:		region++
+         .          . 137242:	}
+         .          . 137243:	for k, n := range expectedStreams {
+         .          . 137244:		if len(in[k]) != n {
+         .          . 137245:			return nil, repCLbad("component streams changed")
+         .          . 137246:		}
+         .          . 137247:	}
+         .          . 137248:	if tilePos != int64(size) || region != len(regs) || within != len(p) {
+         .          . 137249:		return nil, repCLbad("payload/header tiling")
+         .          . 137250:	}
+         .   512.02kB 137251:	f, err := repCLParse(bytes.NewReader(buf), int64(size), repCLLimits{})
+         .          . 137252:	if err != nil {
+         .          . 137253:		return nil, err
+         .          . 137254:	}
+         .          . 137255:	if len(f.Excised) != len(regs) {
+         .          . 137256:		return nil, repCLbad("header regions differ")
+         .          . 137257:	}
+         .          . 137258:	for i := range regs {
+         .          . 137259:		if f.Excised[i] != regs[i] {
+         .          . 137260:			return nil, repCLbad("header regions differ")
+         .          . 137261:		}
+         .          . 137262:	}
+         .          . 137263:	if f.TabKind != '~' || f.HasPtr || !f.HasStr || !f.HasBlob {
+         .          . 137264:		return nil, repCLbad("unsupported structure in a representation")
+         .          . 137265:	}
+         .    26.74MB 137266:	c, err := repCLnewCtxDecode(f, buf, k0)
+         .          . 137267:	if err != nil {
+         .          . 137268:		return nil, err
+         .          . 137269:	}
+         .          . 137270:	c.Auto = auto
+         .          . 137271:	slotCount, err := repCLtableSlotCount(f)
+         .          . 137272:	if err != nil {
+         .          . 137273:		return nil, err
+         .          . 137274:	}
+   47.46MB    47.46MB 137275:	slots, err := repCLcompactTableSlots(f, buf, make([]repCLSlot, 0, slotCount))
+         .          . 137276:	if err != nil {
+         .          . 137277:		return nil, err
+         .          . 137278:	}
+         .          . 137279:
+         .          . 137280:	// ---- L: layout state ------------------------------------------------------------------
+         .          . 137281:	var ls []repCLlent
+         .          . 137282:	for i := range slots {
+         .          . 137283:		s := &slots[i]
+         .          . 137284:		if s.Sp == repCLSpLayout {
+   21.66MB    21.66MB 137285:			ls = append(ls, repCLlent{s.Off, 0, i})
+         .          . 137286:		} else if s.Self >= 0 && s.Sp == repCLSpRow {
+  512.19kB   512.19kB 137287:			ls = append(ls, repCLlent{s.Off, 1, i})
+         .          . 137288:		}
+         .          . 137289:	}
+         .          . 137290:	for i, e := range c.Blobs {
+   10.44MB    10.44MB 137291:		ls = append(ls, repCLlent{f.Blob.Off + int64(e.Off), 2, i})
+         .          . 137292:	}
+         .          . 137293:	ls = append(ls, repCLlent{f.Str.Off, 3, 0})
+         .          . 137294:	repCLsortLents(ls)
+    1.68MB     1.68MB 137295:	lv := make([]uint64, len(ls))
+         .          . 137296:	lin := in[repCLStL]
+         .          . 137297:	var extra []int
+         .          . 137298:	for i := range ls {
+         .          . 137299:		v, n := binary.Uvarint(lin)
+         .          . 137300:		if n <= 0 {
+         .          . 137301:			return nil, repCLbad("layout stream truncated")
+         .          . 137302:		}
+         .          . 137303:		lin = lin[n:]
+         .          . 137304:		lv[i] = v
+         .          . 137305:		if ls[i].kind == 3 { // suffix offsets of #Strings: v of them follow as deltas
+         .          . 137306:			if v > uint64(len(c.str)) {
+         .          . 137307:				return nil, repCLbad("%d string suffix offsets", v)
+         .          . 137308:			}
+         .          . 137309:			prev := 0
+         .          . 137310:			for k := uint64(0); k < v; k++ {
+         .          . 137311:				dv, n := binary.Uvarint(lin)
+         .          . 137312:				if n <= 0 || dv > uint64(len(c.str)) {
+         .          . 137313:					return nil, repCLbad("layout stream truncated")
+         .          . 137314:				}
+         .          . 137315:				lin = lin[n:]
+         .          . 137316:				prev += int(dv)
+     513kB      513kB 137317:				extra = append(extra, prev)
+         .          . 137318:			}
+         .          . 137319:		}
+         .          . 137320:	}
+         .          . 137321:	if err := c.SetStrExtra(extra); err != nil {
+         .          . 137322:		return nil, err
+         .          . 137323:	}
+         .          . 137324:	if len(lin) != 0 {
+         .          . 137325:		return nil, repCLbad("trailing layout bytes")
+         .          . 137326:	}
+         .          . 137327:	selfDone := map[int64]bool{}
+         .          . 137328:	run := map[[2]uint8]uint32{}
+         .          . 137329:	var prevA, curA, prevFR, prevRes int64
+         .          . 137330:	for i, e := range ls {
+         .          . 137331:		v := lv[i]
+         .          . 137332:		switch e.kind {
+         .          . 137333:		case 3:
+         .          . 137334:			continue
+         .          . 137335:		case 2:
+         .          . 137336:			if v >= uint64(repCLnumBlobKinds) {
+         .          . 137337:				return nil, repCLbad("blob mark %d", v)
+         .          . 137338:			}
+         .          . 137339:			c.Marks[e.slot] = byte(v)
+         .          . 137340:		case 1:
+         .          . 137341:			if v == 0 {
+         .          . 137342:				continue
+         .          . 137343:			}
+         .          . 137344:			s := &slots[e.slot]
+         .          . 137345:			row := int64(s.Row) - repCLunzz(v-1)
+         .          . 137346:			if row < 1 || row > int64(f.Rows(int(s.Self))) {
+         .          . 137347:				return nil, repCLbad("self reference to row %d", row)
+         .          . 137348:			}
+         .          . 137349:			cv, ok := repCLEncodeCoded(int(s.Set)-repCLSetCoded0, int(s.Self), uint32(row))
+         .          . 137350:			if !ok || repCLwriteSlot(buf, s, cv) != nil {
+         .          . 137351:				return nil, repCLbad("self reference does not fit")
+         .          . 137352:			}
+         .          . 137353:			selfDone[s.Off] = true
+         .          . 137354:		default:
+         .          . 137355:			s := &slots[e.slot]
+         .          . 137356:			var val int64
+         .          . 137357:			switch s.Lay {
+         .          . 137358:			case repCLLList:
+         .          . 137359:				k := [2]uint8{s.Table, s.Col}
+         .          . 137360:				if _, ok := run[k]; !ok {
+         .          . 137361:					run[k] = 1
+         .          . 137362:				}
+         .          . 137363:				val = int64(run[k])
+         .          . 137364:				cd := repCLschema[s.Table][s.Col]
+         .          . 137365:				end := uint64(f.Rows(cd.T)) + 1
+         .          . 137366:				if uint64(run[k]) > end || v > end-uint64(run[k]) {
+         .          . 137367:					return nil, repCLbad("child list count overflow")
+         .          . 137368:				}
+         .          . 137369:				run[k] += uint32(v)
+         .          . 137370:			case repCLLNestedA:
+         .          . 137371:				prevA += repCLunzz(v)
+         .          . 137372:				curA, val = prevA, prevA
+         .          . 137373:			case repCLLNestedB:
+         .          . 137374:				val = curA - repCLunzz(v)
+         .          . 137375:			case repCLLFieldRVA:
+         .          . 137376:				prevFR += repCLunzz(v)
+         .          . 137377:				val = prevFR
+         .          . 137378:			case repCLLResOff:
+         .          . 137379:				prevRes += repCLunzz(v)
+         .          . 137380:				val = prevRes
+         .          . 137381:			case repCLLRVA:
+         .          . 137382:				continue // restored below, in row order, with the body layout
+         .          . 137383:			}
+         .          . 137384:			if val < 0 || val > 0xffffffff {
+         .          . 137385:				return nil, repCLbad("layout value %d", val)
+         .          . 137386:			}
+         .          . 137387:			if err := repCLwriteSlot(buf, s, uint32(val)); err != nil {
+         .          . 137388:				return nil, err
+         .          . 137389:			}
+         .          . 137390:		}
+         .          . 137391:	}
+         .          . 137392:	for k, v := range run {
+         .          . 137393:		cd := repCLschema[k[0]][k[1]]
+         .          . 137394:		if v != f.Rows(cd.T)+1 {
+         .          . 137395:			return nil, repCLbad("child list of %s.%s ends at %d, expected %d", repCLTableName(int(k[0])), cd.Name, v, f.Rows(cd.T)+1)
+         .          . 137396:		}
+         .          . 137397:	}
+         .          . 137398:	// method RVAs and body layout
+         .          . 137399:	var bodies []repCLBodyInfo
+         .          . 137400:	bodySource := &repCLclrSource{r: bytes.NewReader(buf), size: int64(len(buf)), lo: -1}
+         .          . 137401:	bodyCache := make(map[int64]int)
+         .          . 137402:	prevEnd := f.CLIOff + 72
+         .          . 137403:	for i, e := range ls {
+         .          . 137404:		if e.kind != 0 || slots[e.slot].Lay != repCLLRVA {
+         .          . 137405:			continue
+         .          . 137406:		}
+         .          . 137407:		s := &slots[e.slot]
+         .          . 137408:		code := lv[i]
+         .          . 137409:		opaque, rc := code&1 != 0, code>>1
+         .          . 137410:		var rva uint32
+         .          . 137411:		switch {
+         .          . 137412:		case rc == 1:
+         .          . 137413:			rva = 0
+         .          . 137414:		default:
+         .          . 137415:			pred := int64(repCLbodyPred(f, buf, prevEnd))
+         .          . 137416:			if rc >= 2 {
+         .          . 137417:				pred += repCLunzz(rc - 2)
+         .          . 137418:			}
+         .          . 137419:			if pred < 1 || pred > 0xffffffff {
+         .          . 137420:				return nil, repCLbad("method RVA %d", pred)
+         .          . 137421:			}
+         .          . 137422:			rva = uint32(pred)
+         .          . 137423:		}
+         .          . 137424:		if err := repCLwriteSlot(buf, s, rva); err != nil {
+         .          . 137425:			return nil, err
+         .          . 137426:		}
+         .          . 137427:		if rva == 0 {
+         .          . 137428:			continue
+         .          . 137429:		}
+         .          . 137430:		bi := repCLBodyInfo{Row: s.Row, Opaque: opaque}
+         .          . 137431:		if !opaque {
+         .          . 137432:			off, _, ok := f.RVAToOff(rva)
+         .          . 137433:			if !ok {
+         .          . 137434:				return nil, repCLbad("method RVA %#x unmapped", rva)
+         .          . 137435:			}
+         .          . 137436:			if cached, found := bodyCache[int64(off)]; found {
+         .          . 137437:				bi.Body = bodies[cached].Body
+         .          . 137438:			} else {
+         .          . 137439:				bodySource.lo = -1
+         .          . 137440:				bodySource.buf = bodySource.buf[:0]
+         .          . 137441:				var parseErr error
+         .    23.21MB 137442:				bi.Body, ok, parseErr = repCLparseBodyAt(bodySource, int64(off), false)
+         .          . 137443:				if parseErr != nil {
+         .          . 137444:					return nil, parseErr
+         .          . 137445:				}
+         .          . 137446:				if !ok {
+         .          . 137447:					return nil, repCLbad("method body at %#x", rva)
+         .          . 137448:				}
+    4.58MB     4.58MB 137449:				bodyCache[int64(off)] = len(bodies)
+         .          . 137450:			}
+         .          . 137451:
+         .          . 137452:			prevEnd = bi.Body.End
+         .          . 137453:		}
+         .          . 137454:		if len(bodies) >= 1<<18 {
+         .          . 137455:			return nil, repCLlimit("method layout count")
+         .          . 137456:		}
+   66.70MB    66.70MB 137457:		bodies = append(bodies, bi)
+         .          . 137458:	}
+         .   521.05kB 137459:	if err := c.BuildOwners(); err != nil {
+         .          . 137460:		return nil, err
+         .          . 137461:	}
+         .          . 137462:
+         .          . 137463:	// Preallocate the bounded IL slot vector once rather than growing multiple
+         .          . 137464:	// overlapping backing arrays during independent production proof.
+         .          . 137465:	ilCount, err := repCLcompactBodySlotCount(bodies, 2<<20)
+         .          . 137466:	if err != nil {
+         .          . 137467:		return nil, err
+         .          . 137468:	}
+         .          . 137469:	// Apply the same aggregate slot budget as creation before signature-slot
+         .          . 137470:	// allocation. Per-signature bounds alone do not bound the combined heap.
+         .          . 137471:	capacity, err := repCLcountCompactSlots(f, buf, c.Blobs, c.Marks, bodies)
+         .          . 137472:	if err != nil {
+         .          . 137473:		return nil, err
+         .          . 137474:	}
+    8.08MB    14.08MB 137475:	blobSlots := repCLcompactBlobSlots(f, buf, c.Blobs, c.Marks, make([]repCLSlot, 0, capacity-slotCount-ilCount))
+         .          . 137476:
+         .          . 137477:	// ---- reference stages -----------------------------------------------------------------
+         .          . 137478:	pos := [repCLNumStreams][]byte{}
+         .          . 137479:	copy(pos[:], in[:])
+         .          . 137480:	take := func(all []repCLSlot, allBlobs bool, keep func(*repCLSlot) bool) error {
+         .          . 137481:		for i := range all {
+         .          . 137482:			s := &all[i]
+         .          . 137483:			if s.Sp == repCLSpLayout || selfDone[s.Off] || !keep(s) {
+         .          . 137484:				continue
+         .          . 137485:			}
+         .          . 137486:			v, rest, err := c.Get(pos[s.Stream], s, allBlobs)
+         .          . 137487:			if err != nil {
+         .          . 137488:				return repCLidxErr(err)
+         .          . 137489:			}
+         .          . 137490:			pos[s.Stream] = rest
+         .          . 137491:			if err := repCLwriteSlot(buf, s, v); err != nil {
+         .          . 137492:				return err
+         .          . 137493:			}
+         .          . 137494:		}
+         .          . 137495:		return c.err
+         .          . 137496:	}
+         .          . 137497:	stream := func(st uint8) func(*repCLSlot) bool { return func(s *repCLSlot) bool { return s.Stream == st } }
+         .          . 137498:	for _, g := range []struct {
+         .          . 137499:		st     uint8
+         .          . 137500:		tables []int
+         .          . 137501:	}{{repCLStG0a, repCLstageG0a}, {repCLStG0b, repCLstageG0b}} {
+         .          . 137502:		for _, t := range g.tables {
+         .          . 137503:			tt, st := t, g.st
+         .    31.52MB 137504:			if err := take(slots, false, func(s *repCLSlot) bool { return s.Stream == st && int(s.Table) == tt }); err != nil {
+         .          . 137505:				return nil, err
+         .          . 137506:			}
+         .   512.01kB 137507:			if err := c.ComputeTable(t); err != nil {
+         .          . 137508:				return nil, err
+         .          . 137509:			}
+         .          . 137510:		}
+         .          . 137511:	}
+         .     1.03MB 137512:	if err := take(blobSlots, true, func(*repCLSlot) bool { return true }); err != nil {
+         .          . 137513:		return nil, err
+         .          . 137514:	}
+         .          . 137515:	c.SigReady()
+         .    43.50MB 137516:	if err := take(slots, true, stream(repCLStG1)); err != nil {
+         .          . 137517:		return nil, err
+         .          . 137518:	}
+         .          . 137519:	for _, t := range repCLstageG1 {
+         .   512.02kB 137520:		if err := c.ComputeTable(t); err != nil {
+         .          . 137521:			return nil, err
+         .          . 137522:		}
+         .          . 137523:	}
+         .          . 137524:	for _, t := range repCLstageG2 {
+         .          . 137525:		tt := t
+         .    34.38MB 137526:		if err := take(slots, true, func(s *repCLSlot) bool { return s.Stream == repCLStG2 && int(s.Table) == tt }); err != nil {
+         .          . 137527:			return nil, err
+         .          . 137528:		}
+         .          . 137529:		if repCLhasIdentity(t) {
+         .       12MB 137530:			if err := c.ComputeTable(t); err != nil {
+         .          . 137531:				return nil, err
+         .          . 137532:			}
+         .          . 137533:		}
+         .          . 137534:	}
+         .    89.75MB 137535:	if err := take(slots, true, stream(repCLStR)); err != nil {
+         .          . 137536:		return nil, err
+         .          . 137537:	}
+   27.46MB    34.07MB 137538:	ilSlots, err := repCLcompactILSlotsAt(bodySource, bodies, make([]repCLSlot, 0, ilCount))
+         .          . 137539:	if err != nil {
+         .          . 137540:		return nil, err
+         .          . 137541:	}
+         .    55.78MB 137542:	if err := take(ilSlots, true, func(*repCLSlot) bool { return true }); err != nil {
+         .          . 137543:		return nil, err
+         .          . 137544:	}
+         .          . 137545:	for st := range pos {
+         .          . 137546:		if st != repCLStL && len(pos[st]) != 0 {
+         .          . 137547:			return nil, repCLbad("%d unread bytes in stream %s", len(pos[st]), repCLStreamName[st])
+ROUTINE ======================== command-line-arguments.repCLDecodeFrom.func2 in <audit-workspace>/ma113/tmp/base/zeros3.go
+         0   255.96MB (flat, cum) 43.69% of Total
+         .          . 137480:	take := func(all []repCLSlot, allBlobs bool, keep func(*repCLSlot) bool) error {
+         .          . 137481:		for i := range all {
+         .          . 137482:			s := &all[i]
+         .          . 137483:			if s.Sp == repCLSpLayout || selfDone[s.Off] || !keep(s) {
+         .          . 137484:				continue
+         .          . 137485:			}
+         .   255.96MB 137486:			v, rest, err := c.Get(pos[s.Stream], s, allBlobs)
+         .          . 137487:			if err != nil {
+         .          . 137488:				return repCLidxErr(err)
+         .          . 137489:			}
+         .          . 137490:			pos[s.Stream] = rest
+         .          . 137491:			if err := repCLwriteSlot(buf, s, v); err != nil {
