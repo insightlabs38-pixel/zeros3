@@ -1,0 +1,138 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"runtime/debug"
+	"slices"
+	"testing"
+	"time"
+)
+
+func TestMA229NativePageScratch(t *testing.T) {
+	defer func() { ma229Mode = 0 }()
+	for _, spec := range []struct {
+		label    string
+		n, count int
+		held     bool
+	}{
+		{"stable", 8192, 12, false}, {"rolling", 8192, 14, false}, {"interleaved", 8192, 14, false},
+		{"cold-prefix", 8192, 14, false}, {"one-shot", 4096, 9, false},
+		{"holdout-mix", 12288, 16, true}, {"holdout-shift", 15360, 12, true},
+	} {
+		root := t.TempDir()
+		s := &Store{root: root, writeSnapshotPages: true}
+		s.format.Features = []string{snapshotPagesFeature}
+		for _, sub := range []string{"tmp", "journal", "snapshots", snapshotPagesDir} {
+			if e := os.MkdirAll(filepath.Join(root, sub), 0700); e != nil {
+				t.Fatal(e)
+			}
+		}
+		key := sha256.Sum256([]byte("LR148 test boundary key/" + spec.label))
+		if e := os.WriteFile(filepath.Join(root, "journal", "metadata-page-key"), key[:], 0600); e != nil {
+			t.Fatal(e)
+		}
+		var want []snapshotSummary
+		for epoch := range spec.count {
+			d := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: fmt.Sprintf("00000000-0000-7000-8000-%012d", epoch+1), CreatedAt: time.Unix(int64(epoch+1), 0).UTC(), SourceBucket: "retained", SourcePrefix: "corpus"}
+			for i := range spec.n {
+				v := 0
+				switch spec.label {
+				case "rolling":
+					v = (epoch + 7 - (i * 7 / spec.n)) / 7
+				case "interleaved":
+					v = epoch % 2
+				case "cold-prefix":
+					if i*2 < spec.n {
+						v = epoch
+					}
+				case "one-shot":
+					v = epoch
+				case "holdout-mix":
+					if i*3 < spec.n {
+						v = epoch / 3
+					} else if i*3 < spec.n*2 {
+						v = (epoch / 2) % 2
+					}
+				case "holdout-shift":
+					if i*4 < ((epoch%4)+1)*spec.n/2 || i%103 == epoch%103 {
+						v = epoch
+					}
+				}
+				id := v*spec.n + i + 1
+				h := sha256.Sum256([]byte(fmt.Sprintf("%s/%d", spec.label, id)))
+				e := snapshotEntryV1{Key: fmt.Sprintf("corpus/k%08d", i), ManifestUUID: fmt.Sprintf("00000000-0000-7000-8000-%012d", id), ManifestSHA256: hex.EncodeToString(h[:]), Size: int64(id + 42), ContentType: "application/octet-stream", ETag: "v0"}
+				if spec.held {
+					e.ContentType = fmt.Sprintf("application/x-%03d", i%89)
+					e.ETag = fmt.Sprintf("r%04d", id%512)
+				}
+				d.Entries = append(d.Entries, e)
+			}
+			if e := s.publishSnapshot(d); e != nil {
+				t.Fatal(spec.label, epoch, e)
+			}
+
+			want = append(want, summarizeSnapshot(d))
+		}
+		ref, e := json.Marshal(want)
+		if e != nil {
+			t.Fatal(e)
+		}
+		proof := sha256.Sum256(ref)
+		for rep := range 5 {
+			for arm := range 5 {
+				mode := (rep + arm) % 5
+				ma229Mode = mode
+				runtime.GC()
+				runtime.GC()
+				old := debug.SetGCPercent(-1)
+				var a, b runtime.MemStats
+				runtime.ReadMemStats(&a)
+				start := time.Now()
+				got, e := s.listSnapshotSummaries176()
+				elapsed := time.Since(start)
+				runtime.ReadMemStats(&b)
+				debug.SetGCPercent(old)
+				if e != nil || !slices.Equal(got, want) {
+					t.Fatalf("%s mode=%d %v", spec.label, mode, e)
+				}
+				out, e := json.Marshal(got)
+				if e != nil || !bytes.Equal(out, ref) {
+					t.Fatal(e)
+				}
+				fmt.Printf("MA229R shape=%s mode=%d rep=%d ns=%d heap=%d alloc=%d proof=%x\n", spec.label, mode, rep, elapsed.Nanoseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs, proof)
+			}
+		}
+		// Corrupt an ordinary local page fixture. Cache membership must
+		// never replace the original digest verification.
+		entries, e := os.ReadDir(filepath.Join(root, snapshotPagesDir))
+		if e != nil || len(entries) == 0 {
+			t.Fatal(e)
+		}
+		page := filepath.Join(root, snapshotPagesDir, entries[0].Name())
+		if e = os.Truncate(page, 2); e != nil {
+			t.Fatal(e)
+		}
+		var msg string
+		for mode := range 5 {
+			ma229Mode = mode
+			_, e := s.listSnapshotSummaries176()
+			if !errors.Is(e, errSnapshotCorrupt) {
+				t.Fatal(spec.label, mode, e)
+			}
+			if mode == 0 {
+				msg = e.Error()
+			} else if e.Error() != msg {
+				t.Fatal(mode, msg, e)
+			}
+		}
+		ma229Mode = 0
+	}
+}

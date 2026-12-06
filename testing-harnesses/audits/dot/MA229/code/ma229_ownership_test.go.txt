@@ -1,0 +1,75 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"reflect"
+	"strings"
+	"testing"
+)
+
+func TestMA229MetadataPageOwnedRows(t *testing.T) {
+	for _, shape := range []string{"dictionary", "distinct", "shared-long-key", "nonuuid"} {
+		var pages [][]byte
+		key := sha256.Sum256([]byte(shape))
+		b := newMetadataTree(key, func(sum [32]byte, body []byte) error {
+			if sha256.Sum256(body) != sum {
+				t.Fatal("builder proof differs")
+			}
+			pages = append(pages, bytes.Clone(body))
+			return nil
+		})
+		for i := range 4096 {
+			prefix := "dense"
+			if shape == "shared-long-key" {
+				prefix = strings.Repeat("Ω", 92)
+			}
+			id := fmt.Sprintf("00000000-0000-7000-8000-%012d", i+1)
+			if shape == "nonuuid" {
+				id = fmt.Sprintf("opaque-identity-%04d", i)
+			}
+			media, etag := "application/x-shared", "é<escape>"
+			if shape == "distinct" {
+				media = fmt.Sprintf("application/x-%d", i)
+				etag = fmt.Sprintf("tag %d", i)
+			}
+			e := objectEntry{manifestUUID: id, etag: etag, contentType: media, size: int64(i + 9), manifestSHA256: sha256.Sum256([]byte(id))}
+			if err := b.add([]byte(fmt.Sprintf("%s/%08d/é", prefix, i)), &e); err != nil {
+				t.Fatal(shape, i, err)
+			}
+		}
+		root, e := b.finish()
+		if e != nil || root.rows != 4096 {
+			t.Fatal(shape, root.rows, e)
+		}
+		var leaves, branches int
+		for _, original := range pages {
+			wantLvl, want, e := decodeMetadataPage(original)
+			if e != nil {
+				t.Fatal(shape, e)
+			}
+			scratch := bytes.Clone(original)
+			lvl, got, e := decodeMetadataPage(scratch)
+			if e != nil {
+				t.Fatal(shape, e)
+			}
+			if lvl == 0 {
+				leaves++
+			} else {
+				branches++
+			}
+			// Replace the entire mutable input as if a second file reused it.
+			for i := range scratch {
+				scratch[i] = byte(i ^ 0x96)
+			}
+			if lvl != wantLvl || !reflect.DeepEqual(want, got) {
+				t.Fatal(shape, lvl, "borrow survived into returned rows")
+			}
+		}
+		if leaves == 0 || branches == 0 {
+			t.Fatalf("need both shapes: %s %d %d", shape, leaves, branches)
+		}
+		fmt.Printf("MA229 ownership family=%s leaves=%d branches=%d\n", shape, leaves, branches)
+	}
+}

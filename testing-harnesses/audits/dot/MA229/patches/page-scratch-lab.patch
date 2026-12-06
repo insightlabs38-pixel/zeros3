@@ -1,0 +1,26 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -59390,8 +59390,15 @@
+ 	var spans [][]byte
+ 	n, _, e := walkMetadataTreeHooks177(i.root, func(sha [32]byte) ([]byte, error) {
+ 
+-		path := filepath.Join(dir, hex.EncodeToString(sha[:]))
+-		if _, ok := c.pages[sha]; ok {
++		var path string
++		if ma229Mode == 2 || ma229Mode == 3 {
++			var name [sha256.Size * 2]byte
++			hex.Encode(name[:], sha[:])
++			path = dir + string(os.PathSeparator) + string(name[:])
++		} else {
++			path = filepath.Join(dir, hex.EncodeToString(sha[:]))
++		}
++		if _, ok := c.pages[sha]; ok || ma229Mode == 1 || ma229Mode == 3 {
+ 			return readSnapshotOwned113(path, metaPageLimit, &c.pageWork)
+ 		}
+ 		return readBoundedFile(path, metaPageLimit)
+@@ -146925,3 +146932,5 @@
+ 	}
+ 	return (snapshotPortable178{payload: p}).sum(), nil
+ }
++
++var ma229Mode int
