@@ -1,0 +1,24 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -41803,12 +41803,18 @@
+ 		c.stats.DiskMisses.Add(1)
+ 		return nil, false
+ 	}
+-	buf := make([]byte, n+8)
+-	if _, err := fh.ReadAt(buf, idx*c.slot()); err != nil {
++	buf := make([]byte, n)
++	var trailer [8]byte
++	off := idx * c.slot()
++	if _, err := fh.ReadAt(buf, off); err != nil {
+ 		c.stats.DiskMisses.Add(1)
+ 		return nil, false
+ 	}
+-	t := buf[n:]
++	if _, err := fh.ReadAt(trailer[:], off+int64(n)); err != nil {
++		c.stats.DiskMisses.Add(1)
++		return nil, false
++	}
++	t := trailer[:]
+ 	if string(t[:4]) != remoteDiskMagic {
+ 		c.stats.DiskMisses.Add(1)
+ 		return nil, false

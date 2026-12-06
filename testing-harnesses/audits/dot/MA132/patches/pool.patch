@@ -1,0 +1,32 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -41822,6 +41822,9 @@
+ 	return buf[:n:n], true
+ }
+ 
++// Scratch stays private to one page write and is returned after WriteAt.
++var remoteDiskWriteScratch = sync.Pool{New: func() any { b := make([]byte, remotePageBytes+8); return &b }}
++
+ // put stores page idx of the object cached as name (best effort).
+ func (c *remoteDiskCache) put(name string, idx int64, data []byte) {
+ 	f, fh := c.file(name, true)
+@@ -41851,7 +41854,18 @@
+ 			return
+ 		}
+ 	}
+-	buf := make([]byte, len(data)+8)
++	var buf []byte
++	size := len(data) + 8
++	if int64(size) <= c.slot() {
++		owned := remoteDiskWriteScratch.Get().(*[]byte)
++		if cap(*owned) < size {
++			*owned = make([]byte, c.slot())
++		}
++		buf = (*owned)[:size]
++		defer remoteDiskWriteScratch.Put(owned)
++	} else {
++		buf = make([]byte, size)
++	}
+ 	copy(buf, data)
+ 	copy(buf[len(data):], remoteDiskMagic)
+ 	binary.LittleEndian.PutUint32(buf[len(data)+4:], remoteDiskCRC(idx, data))
