@@ -1,0 +1,126 @@
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"os"
+	"runtime"
+	"slices"
+	"strconv"
+	"testing"
+	"time"
+)
+
+func ma197NativeDigest(i int, existing bool) [32]byte {
+	var v [96]byte
+	binary.LittleEndian.PutUint64(v[:], uint64(i))
+	if !existing {
+		v[95] = 23
+	}
+	return sha256.Sum256(v[:])
+}
+func TestMA197Native(t *testing.T) {
+	root := os.Getenv("MA197_ROOT")
+	if root == "" {
+		t.Skip("set generated fixture")
+	}
+	open := OpenStoreShared
+	if os.Getenv("MA197_PREPARE") == "1" {
+		open = OpenStore
+	}
+	s, e := open(root)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer s.Close()
+	stats := s.LocatorStats()
+	if stats.Runs < 1 || stats.RunRows < 524288 {
+		t.Fatalf("not on-disk: %+v", stats)
+	}
+	if os.Getenv("MA197_PREPARE") == "1" {
+		return
+	}
+	st := s.packSnap()
+	// Confirm skipped duplicates never become expected positive digests.
+	q := make([][32]byte, 1<<16)
+	pct, e := strconv.Atoi(os.Getenv("MA197_PCT"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	for i := range q {
+		k := (i*10103 + 345109) % (1 << 20)
+		if k%4096 == 0 {
+			k++
+		}
+		q[i] = ma197NativeDigest(k, i*73%100 < pct)
+	}
+	out := make([]*locRec, len(q))
+	guard := func() {
+		for i, r := range out {
+			if i*73%100 < pct {
+				if r == nil || r.sum != q[i] {
+					t.Fatalf("positive %d not exact", i)
+				}
+			} else if r != nil {
+				t.Fatalf("negative %d non-nil", i)
+			}
+		}
+	}
+	batch := os.Getenv("MA197_BATCH") == "1"
+	run := func() {
+		if batch {
+			st.bestMany(q, out)
+			return
+		}
+		for i := range q {
+			out[i] = st.best(&q[i])
+		}
+	}
+	run()
+	guard()
+	for r := 0; r < 5; r++ {
+		runtime.GC()
+		var m0, m1 runtime.MemStats
+		runtime.ReadMemStats(&m0)
+		lo := s.LocatorStats()
+		now := time.Now()
+		run()
+		dt := time.Since(now)
+		hi := s.LocatorStats()
+		runtime.ReadMemStats(&m1)
+		guard()
+		if hi.Fallbacks != 0 {
+			t.Fatal(hi)
+		}
+		fmt.Printf("MA197N mode=%s pct=%d batch=%t rep=%d runs=%d rows=%d q=%d ns=%d alloc=%d read=%d batches=%d\n", os.Getenv("MA197_VARIANT"), pct, batch, r, stats.Runs, stats.RunRows, len(q), dt.Nanoseconds(), m1.TotalAlloc-m0.TotalAlloc, hi.RowsRead-lo.RowsRead, hi.RowBatches-lo.RowBatches)
+	}
+}
+
+func TestMA197BoundaryOracle(t *testing.T) {
+	// Exercise all uint16 query values across empties, duplicate runs,
+	// exact 12/13 dispatch, and extreme endpoints in a single bucket.
+	for _, n := range []int{0, 1, 2, 5, 12, 13, 32, 1024} {
+		tags := make([]uint16, n)
+		for i := range tags {
+			tags[i] = uint16((i / 3) * 65535 / max((n-1)/3, 1))
+		}
+		if n > 1 {
+			tags[n-1] = 65535
+		}
+		r := &locRun{tbl: []uint32{0, uint32(n)}, fps: tags}
+		for i := 0; i <= 65535; i++ {
+			var key [32]byte
+			binary.BigEndian.PutUint16(key[:2], uint16(i))
+			lo, hi := r.span(&key)
+			exp, _ := slices.BinarySearch(tags, uint16(i))
+			end := exp
+			for end < len(tags) && tags[end] == uint16(i) {
+				end++
+			}
+			if int(lo) != exp || int(hi) != end {
+				t.Fatalf("n=%d tag=%d: [%d,%d) want [%d,%d)", n, i, lo, hi, exp, end)
+			}
+		}
+	}
+}

@@ -1,0 +1,132 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -6047,51 +6047,99 @@
+ 	}
+ 	r := &locRun{id: locRunIDs.Add(1), cache: cache, name: name, f: f, count: int(count), distinct: int(distinct), nb: nb, bytes: size, stats: stats}
+ 	nbk := 1 << nb
+-	br := bufio.NewReaderSize(io.NewSectionReader(f, locRunHeader+int64(count)*locRunRow, size), 1<<20)
+-	raw := make([]byte, int(count)*2+nbk*4)
+-	if _, err := io.ReadFull(br, raw); err != nil {
++	off := locRunHeader + int64(count)*locRunRow
++	br := bufio.NewReaderSize(io.NewSectionReader(f, off, size-off), int(min(size-off, 64<<10)))
++	if err := r.readBounds(br, nbk, binary.LittleEndian.Uint32(hdr[28:])); err != nil {
+ 		return fail(err)
+ 	}
+-	if crc32.Checksum(raw, castagnoliTable) != binary.LittleEndian.Uint32(hdr[28:]) {
+-		return fail(errors.New("fingerprint section checksum mismatch"))
++	rows, err := r.readPacks(br, int(np), binary.LittleEndian.Uint32(hdr[32:]))
++	if err != nil {
++		return fail(err)
+ 	}
+-	r.fps = make([]uint16, r.count)
+-	for i := range r.fps {
+-		r.fps[i] = binary.LittleEndian.Uint16(raw[i*2:])
++	if uint64(rows) != count+clashed {
++		return fail(errors.New("pack table does not account for the rows"))
+ 	}
+-	// The table holds every bucket's end: it must be monotone and end at
+-	// count, or a lookup could index past the fingerprints. Within a bucket
+-	// rows are digest-sorted, so the fingerprints ascend.
++	return r, nil
++}
++
++// readBounds decodes the persistent fingerprint/bucket section using the
++// reader's buffer as its only serialized scratch. Check every boundary
++// before slicing and preserve checksum failure precedence.
++func (r *locRun) readBounds(br *bufio.Reader, nbk int, want uint32) error {
++	r.fps = make([]uint16, r.count)
+ 	r.tbl = make([]uint32, nbk+1)
+-	for b := 1; b <= nbk; b++ {
+-		r.tbl[b] = binary.LittleEndian.Uint32(raw[r.count*2+(b-1)*4:])
+-		if r.tbl[b] < r.tbl[b-1] || !slices.IsSorted(r.fps[r.tbl[b-1]:min(r.tbl[b], uint32(r.count))]) {
+-			return fail(errors.New("bucket table is not monotone"))
++	var crc uint32
++	for start := 0; start < r.count; {
++		n := min(r.count-start, br.Size()/2)
++		p, err := br.Peek(n * 2)
++		if err != nil {
++			return err
+ 		}
++		crc = crc32.Update(crc, castagnoliTable, p)
++		for i := range r.fps[start : start+n] {
++			r.fps[start+i] = binary.LittleEndian.Uint16(p[i*2:])
++		}
++		br.Discard(n * 2)
++		start += n
+ 	}
+-	if r.tbl[nbk] != uint32(r.count) {
+-		return fail(errors.New("bucket table does not cover the rows"))
++	for start := 1; start <= nbk; {
++		n := min(nbk-start+1, br.Size()/4)
++		p, err := br.Peek(n * 4)
++		if err != nil {
++			return err
++		}
++		crc = crc32.Update(crc, castagnoliTable, p)
++		for i := range r.tbl[start : start+n] {
++			r.tbl[start+i] = binary.LittleEndian.Uint32(p[i*4:])
++		}
++		br.Discard(n * 4)
++		start += n
+ 	}
+-	raw = make([]byte, int(np)*locRunPackEntry)
+-	if _, err := io.ReadFull(br, raw); err != nil {
+-		return fail(err)
++	if crc != want {
++		return errors.New("fingerprint section checksum mismatch")
+ 	}
+-	if crc32.Checksum(raw, castagnoliTable) != binary.LittleEndian.Uint32(hdr[32:]) {
+-		return fail(errors.New("pack table checksum mismatch"))
++	for i, lo := range r.tbl[:nbk] {
++		hi := r.tbl[i+1]
++		if hi < lo || hi > uint32(r.count) || !slices.IsSorted(r.fps[lo:hi]) {
++			return errors.New("bucket table has invalid bounds or order")
++		}
++	}
++	if r.tbl[nbk] != uint32(r.count) {
++		return errors.New("bucket table does not cover the rows")
+ 	}
++	return nil
++}
++
++func (r *locRun) readPacks(br *bufio.Reader, count int, want uint32) (int, error) {
++	r.packs = make([]locRunPack, 0, count)
++	var crc uint32
++	var decodeErr error
+ 	rows := 0
+-	for i := range int(np) {
+-		p, err := getLocRunPack(raw[i*locRunPackEntry:])
++	for start := 0; start < count; {
++		n := min(count-start, br.Size()/locRunPackEntry)
++		raw, err := br.Peek(n * locRunPackEntry)
+ 		if err != nil {
+-			return fail(err)
++			return 0, err
++		}
++		crc = crc32.Update(crc, castagnoliTable, raw)
++		if decodeErr == nil {
++			for i := range n {
++				p, err := getLocRunPack(raw[i*locRunPackEntry:])
++				if err != nil {
++					decodeErr = err
++					break
++				}
++				rows += p.rows
++				r.packs = append(r.packs, p)
++			}
+ 		}
+-		rows += p.rows
+-		r.packs = append(r.packs, p)
++		br.Discard(n * locRunPackEntry)
++		start += n
+ 	}
+-	if uint64(rows) != count+clashed {
+-		return fail(errors.New("pack table does not account for the rows"))
++	if crc != want {
++		return 0, errors.New("pack table checksum mismatch")
+ 	}
+-	return r, nil
++	return rows, decodeErr
+ }
+ 
+ // span is the rows of r whose fingerprint matches sum's: [lo, hi).

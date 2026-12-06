@@ -1,0 +1,81 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"testing"
+	"time"
+)
+
+func TestMA198OpenRun(t *testing.T) {
+	dir := os.Getenv("MA198_DIR")
+	if dir == "" {
+		t.Skip("set fixture")
+	}
+	files, e := filepath.Glob(filepath.Join(dir, "*.zlr"))
+	if e != nil || len(files) == 0 {
+		t.Fatal(files, e)
+	}
+	var stats locRunStats
+	n := 0
+	for _, f := range files {
+		r, e := openLocRun(dir, filepath.Base(f), &stats, nil)
+		if e != nil {
+			t.Fatal(e)
+		}
+		n += r.count
+		r.f.Close()
+	}
+	for rep := 0; rep < 9; rep++ {
+		runtime.GC()
+		var m0, m1 runtime.MemStats
+		runtime.ReadMemStats(&m0)
+		now := time.Now()
+		seen := 0
+		var resident int64
+		for _, f := range files {
+			r, e := openLocRun(dir, filepath.Base(f), &stats, nil)
+			if e != nil {
+				t.Fatal(e)
+			}
+			seen += r.count
+			resident += r.residentBytes()
+			r.f.Close()
+		}
+		dt := time.Since(now)
+		runtime.ReadMemStats(&m1)
+		if seen != n {
+			t.Fatal(seen, n)
+		}
+		fmt.Printf("MA198O variant=%s rep=%d runs=%d rows=%d resident=%d ns=%d bytes=%d mallocs=%d\n", os.Getenv("MA198_VARIANT"), rep, len(files), n, resident, dt.Nanoseconds(), m1.TotalAlloc-m0.TotalAlloc, m1.Mallocs-m0.Mallocs)
+	}
+}
+
+func TestMA198OpenStore(t *testing.T) {
+	root := os.Getenv("MA198_ROOT")
+	if root == "" {
+		t.Skip("set fixture")
+	}
+	want := ma197NativeDigest(13505, true)
+	for rep := 0; rep < 8; rep++ {
+		runtime.GC()
+		var b, a runtime.MemStats
+		runtime.ReadMemStats(&b)
+		start := time.Now()
+		s, e := OpenStoreShared(root)
+		dt := time.Since(start)
+		runtime.ReadMemStats(&a)
+		if e != nil {
+			t.Fatal(e)
+		}
+		stats := s.LocatorStats()
+		v := s.packSnap().best(&want)
+		if stats.Runs == 0 || stats.RunRows == 0 || v == nil || v.sum != want {
+			t.Fatal(stats, v)
+		}
+		s.Close()
+		fmt.Printf("MA198S variant=%s rep=%d runs=%d rows=%d resident=%d ns=%d bytes=%d mallocs=%d\n", os.Getenv("MA198_VARIANT"), rep, stats.Runs, stats.RunRows, stats.RunResidentByte, dt.Nanoseconds(), a.TotalAlloc-b.TotalAlloc, a.Mallocs-b.Mallocs)
+	}
+}
