@@ -1,0 +1,11 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -43786,7 +43786,7 @@
+ 		return nil, false
+ 	}
+ 	var head [8]byte
+-	separate := ma217Layout == "tag-first" || ma217Grouped()
++	separate := ma217Layout == "tag-first" || ma217Grouped() || (ma217Layout == "streak1" && *scratch != nil && int64(n) == remotePageBytes)
+ 	if separate {
+ 		_, off := c.ma217Offsets(idx, int64(n))
+ 		if _, err := fh.ReadAt(head[:], off); err != nil || string(head[:4]) != remoteDiskMagic {

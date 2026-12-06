@@ -1,0 +1,77 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"math/rand"
+	"os"
+	"testing"
+	"time"
+)
+
+func TestMA217NativeWindowProbes(t *testing.T) {
+	root := t.TempDir()
+	in, e := os.ReadFile(os.Getenv("MA217_INPUT"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	page := int(remotePageBytes)
+	origin := func(i int) []byte { pos := i * 12917 % (len(in) - page); return in[pos : pos+page] }
+	type lane struct {
+		name     string
+		resident func(int) bool
+	}
+	lanes := []lane{
+		{"all", func(i int) bool { return true }},
+		{"few-miss", func(i int) bool { return i%32 != 3 }},
+		{"alternate", func(i int) bool { return i%2 == 0 }},
+		{"clustered", func(i int) bool { return i%32 < 16 }},
+		{"mostly-hole", func(i int) bool { return i%32 == 0 }},
+		{"all-hole", func(i int) bool { return false }},
+	}
+	for _, l := range lanes {
+		dir, e := os.MkdirTemp(root, "lane-")
+		if e != nil {
+			t.Fatal(e)
+		}
+		var stats remoteStats
+		active := openRemoteDiskCache(dir, 96<<20, &stats)
+		name := remoteDiskName("fixture", l.name, "immutable")
+		for i := range 4096 {
+			if l.resident(i) {
+				active.put(name, int64(i), origin(i))
+			}
+		}
+		// Keep existent file and EOF distinct from a truly missing cache file.
+		active.put(name, 4096, origin(4096))
+		active.close()
+		active = openRemoteDiskCache(dir, 96<<20, &stats)
+		for rep := range 8 {
+			rr := rand.New(rand.NewSource(int64(1910 + rep)))
+			starts := rr.Perm(4032)[:96]
+			t0 := time.Now()
+			checks, seen := 0, 0
+			for _, from := range starts {
+				var scratch []byte
+				for i := from; i < from+64; i++ {
+					got, ok := active.getWithScratch(name, int64(i), page, &scratch)
+					if ok != l.resident(i) {
+						t.Fatalf("%s residency %d = %v", l.name, i, ok)
+					}
+					if ok {
+						seen++
+						if !bytes.Equal(got, origin(i)) {
+							t.Fatalf("bad content %s %d", l.name, i)
+						}
+					}
+					checks++
+				}
+			}
+			fmt.Printf("MA217W layout=%s shape=%s rep=%d checks=%d hits=%d elapsed=%d\n", ma217Layout, l.name, rep, checks, seen, time.Since(t0).Nanoseconds())
+		}
+		active.close()
+		if e = os.RemoveAll(dir); e != nil {
+			t.Fatal(e)
+		}
+	}
+}
