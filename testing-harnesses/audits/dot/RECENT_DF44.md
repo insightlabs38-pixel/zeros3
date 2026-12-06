@@ -1,0 +1,14 @@
+# Reuse the selected DF44 audit patches
+The audit branch root is historical. Work in a detached checkout of closed DF44 f59a37a6a703ecfe893fb522540d822336de658b, reconstruct the earlier base according to [MA126/METHOD.md](MA126/METHOD.md), and apply the selected patches in order. Check each source SHA-256 before applying the next patch. Alternatives in neighboring directories are independent controls, not additions to this chain.
+
+| Order | Selected patch | Resulting zeros3.go SHA-256 |
+|---|---|---|
+| MA126 | [fixed tables and exact size-only price](MA126/patches/selected.patch) | a277087c0358fc3839d0298ec1e34f891bd32f59d5bf18cf8a970acb0802f190 |
+| MA127 | [lazy flate and compact prepared tables](MA127/patches/selected.patch) | 4d2ec55054703f2f58b81ca3a648e476da65b8d60f97cb5a650fa4067563767a |
+| MA128 | [bounded pack verification workspace](MA128/patches/selected.patch) | 25d308c262eef9d2114fb7ce84a6d441d0b5bab667d397fb0838e53a4c144c3f |
+| MA129 | [single opened verification handle](MA129/patches/selected.patch) | 657bec275910942b54ea49148aac449b32fd328610b626f10263adcb4ad03ebe |
+| MA130 | [reuse retry comparison scratch](MA130/patches/selected.patch) | 2b435dfb42096cc6ab52ac9bcc04f91fa0d14d7ff2f6b0b816cfd33d8fad8975 |
+| MA131 | [exact range header fast paths](MA131/patches/selected.patch) | 20139671f81d99bf69179f3dadf2b871f674111436aab7787b9b7aea086e6d83 |
+| MA132 | [reuse disk-write scratch and build exact cache names](MA132/patches/selected.patch) | 8459bc02528baaf685b3d30ad24b2ff6a925c27ad7f03beabe55cfa3cb69dd12 |
+
+[LR77](LR77/README.md), [LR78](LR78/README.md), [LR79](LR79/README.md), [LR80](LR80/README.md), and [LR81](LR81/README.md) preserve prototypes and negative cases. They do not change this selected chain. MA129's integrated keep gate and MA130's combined cache-fill variant are intentionally not selected. Use each batch's test receipt and scope; this chain has not been qualified as an upstream merge.
