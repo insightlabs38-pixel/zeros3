@@ -1,0 +1,80 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -20606,20 +20606,28 @@
+ }
+ 
+ func (g *nsGen) decodeObject(payload []byte) (*objectEntry, error) {
++	e := new(objectEntry)
++	if err := g.decodeObjectInto(payload, e); err != nil {
++		return nil, err
++	}
++	return e, nil
++}
++
++func (g *nsGen) decodeObjectInto(payload []byte, e *objectEntry) error {
+ 	r := nsReader{b: payload, strs: g.strs}
+-	e := &objectEntry{contentType: r.ref()}
++	e.contentType = r.ref()
+ 	flags := r.take(1)
+ 	if r.err != nil {
+-		return nil, r.err
++		return r.err
+ 	}
+ 	copy(e.manifestSHA256[:], r.take(sha256.Size))
+ 	e.size = int64(r.uv())
+ 	e.seq = r.uv()
+ 	e.manifestUUID, e.etag = r.identity(flags[0])
+ 	if r.err != nil || len(r.b) != 0 || e.size < 0 {
+-		return nil, errNSCorrupt
++		return errNSCorrupt
+ 	}
+-	return e, nil
++	return nil
+ }
+ 
+ func (d *nsDict) appendHistory(b []byte, list []*historyVersionEntry) ([]byte, error) {
+@@ -26567,6 +26575,9 @@
+ // (the key decoded from a client-supplied ContinuationToken). Keys are
+ // ordered by plain Go string comparison, which is exactly UTF-8 byte
+ // lexical order since Go strings are byte sequences.
++var lr141Slots int
++var lr141Adaptive bool
++
+ func (s *Store) ListObjectsV2(bucket, prefix, delimiter, startAfterKey string, maxKeys int) (listObjectsV2Page, error) {
+ 	var page listObjectsV2Page
+ 	lo := nsKey(bucket, prefix)
+@@ -26600,6 +26611,8 @@
+ 	}
+ 
+ 	var lastGroup, last []byte
++	var slots []objectEntry
++	persisted := 0
+ 	haveGroup, folded := false, 0
+ 	for view.next() {
+ 		ck := view.key
+@@ -26640,7 +26653,24 @@
+ 			page.truncated = true
+ 			break
+ 		}
+-		entry, err := view.value()
++		var entry *objectEntry
++		var err error
++		if lr141Slots > 0 && view.from < 0 {
++			persisted++
++			if !lr141Adaptive || (persisted >= 5 && maxKeys > 8) {
++				if len(slots) == 0 {
++					remaining := maxKeys - len(page.contents) - len(page.commonPrefixes)
++					slots = make([]objectEntry, min(remaining, lr141Slots))
++				}
++				entry = &slots[0]
++				slots = slots[1:]
++				err = view.base.t.g.decodeObjectInto(view.payload, entry)
++			} else {
++				entry, err = view.value()
++			}
++		} else {
++			entry, err = view.value()
++		}
+ 		if err != nil {
+ 			return listObjectsV2Page{}, s.nsFailed(err)
+ 		}
