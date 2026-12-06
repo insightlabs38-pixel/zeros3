@@ -1,0 +1,33 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -42984,14 +42984,24 @@
+ 	// Readers look a dictionary up in the index only by the digest block headers
+ 	// cite; the second copy is reached through the pack itself (DF33: with larger
+ 	// dictionaries, indexing it too doubled their local cost).
+-	cited := map[[32]byte]bool{}
++	// A citation can only select an actual dictionary record. Without
++	// either dictionary codec, leave header reads to the proof/table loop.
++	var cited map[[32]byte]bool
+ 	for _, e := range entries {
+-		if isBlockedCodec(e.codec) && e.stored >= packBlockHeader {
+-			var bh [packBlockHeader]byte
+-			if _, err := f.ReadAt(bh[:], int64(e.off)); err != nil {
+-				return nil, err
++		if e.codec == packCodecDict || e.codec == packCodecNativeDict {
++			cited = make(map[[32]byte]bool)
++			break
++		}
++	}
++	if cited != nil {
++		for _, e := range entries {
++			if isBlockedCodec(e.codec) && e.stored >= packBlockHeader {
++				var bh [packBlockHeader]byte
++				if _, err := f.ReadAt(bh[:], int64(e.off)); err != nil {
++					return nil, err
++				}
++				cited[[32]byte(bh[4:36])] = true
+ 			}
+-			cited[[32]byte(bh[4:36])] = true
+ 		}
+ 	}
+ 	var data, buf []byte

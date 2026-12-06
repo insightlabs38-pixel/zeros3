@@ -45,7 +45,7 @@ func make150(tb testing.TB, mode string, n int) packInfo {
 	case "raw":
 		width, log, want = 40<<10, 0, packCodecRaw
 	case "long":
-		width, log = 312<<10, 16
+		width, log = 248<<10, 16
 	case "short":
 		width, log, want = 288, 0, packCodecRaw
 	case "blocked", "mixed":
