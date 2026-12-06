@@ -1,0 +1,11 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -9909,7 +9909,7 @@
+ 		w.mu.Unlock()
+ 		return b, nil
+ 	}
+-	start := off &^ (packWindowBytes - 1)
++	start := off
+ 	end := max(start+packWindowBytes, need)
+ 	wait, own := w.awaitWindow(path, off, need, start, end)
+ 	w.mu.Unlock()

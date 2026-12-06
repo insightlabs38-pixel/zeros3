@@ -1,0 +1,29 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -9742,6 +9742,8 @@
+ 	pending  packWinPending
+ 	more     []packWinPending
+ 	resident int
++	lastPath string
++	lastOff  int64
+ 	// Reads and Bytes count window reads and the bytes they fetched; Hits counts records served without one.
+ 	Reads, Bytes, Hits int64
+ }
+@@ -9905,11 +9907,16 @@
+ func (w *packWindows) get(path string, off, n int64) ([]byte, error) {
+ 	need := off + n
+ 	w.mu.Lock()
++	reverse := w.lastPath == path && off+4096 < w.lastOff
++	w.lastPath, w.lastOff = path, off
+ 	if b := w.windowHit(path, off, need); b != nil {
+ 		w.mu.Unlock()
+ 		return b, nil
+ 	}
+-	start := off &^ (packWindowBytes - 1)
++	start := off &^ ((64 << 10) - 1)
++	if reverse {
++		start = max(0, (off&^((16<<10)-1))-(64<<10))
++	}
+ 	end := max(start+packWindowBytes, need)
+ 	wait, own := w.awaitWindow(path, off, need, start, end)
+ 	w.mu.Unlock()
