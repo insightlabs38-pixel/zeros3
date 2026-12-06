@@ -8,3 +8,4 @@ LR137	50cb78f5eb00c0c4fbe1261bec7055feff97b6b86f523132594f4696042f376c	nsTableWr
 MA210	50cb78f5eb00c0c4fbe1261bec7055feff97b6b86f523132594f4696042f376c	verifySegments;sealSegRef.verify;sealSegRef.index	native open/replay+compat+race	EFFECTIVE	../MA210/README.md	../MA210/patches/selected.patch
 LR138	ea9c6640c15c231d6469b7a28e35a4bff979d7cec7f51b5d9bea91cbd786ac5c	loadSealState;verifySegments;parseSealSegment	5 full papers+native segment proof+ext4 retention clone tests	PROMISING cold path; offline only	../LR138/README.md	-
 MA211	ea9c6640c15c231d6469b7a28e35a4bff979d7cec7f51b5d9bea91cbd786ac5c	nsWriteGeneration;nsFileOut;nsDict;nsConsolidate	exact native byte comparisons and history/race	EFFECTIVE	../MA211/README.md	../MA211/patches/selected.patch
+LR139	ef25b5c7aeda3b2b7ff55a504ab588e6d2a15379cfb78b11a94467108f5368d9	nsTableWriter;nsWriteGeneration	4 full papers+native V4 pairs+exact copy probes	NEGATIVE_WITH_EVIDENCE for portable extent reuse	../LR139/README.md	-
