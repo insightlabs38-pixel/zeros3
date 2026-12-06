@@ -17,6 +17,7 @@ import (
 	"runtime/pprof"
 	"strconv"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -241,6 +242,18 @@ func TestDF42Attr(t *testing.T) {
 				w.Write(append(b, '\n'))
 			}
 		}
+	}
+	// process peak RSS (one process per store and variant)
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	row := map[string]any{"tag": os.Getenv("DF42_TAG"), "route": "process", "cell": "maxrss", "maxrss_kb": ru.Maxrss}
+	if df42Stats != nil {
+		row["pc"] = df42Stats(s)
+	}
+	b, _ := json.Marshal(row)
+	t.Logf("%s", b)
+	if w != nil {
+		w.Write(append(b, '\n'))
 	}
 }
 
