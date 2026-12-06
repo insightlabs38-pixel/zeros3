@@ -1,6 +1,6 @@
 # ZeroS3 Dot research state
 
-- LR62 CLOSED EFFECTIVE for private temporary reference-spool length. Typed exact fast mode has native proof and preserved code; slower counted block format archived independently. Logical budgets unchanged.
-- Latest closed upstream pin remains DF41 0b19341d42fc7d41d35b5f1b88e9794040a7d427. DF42 cefd65e1c916474b40cb692446dd63f9031f2067 authority proof activity is not a close.
-- Next MA108: class-data and code-item traversal after MA107, retaining original callback boundaries and testing bounded metadata reservation independently.
+- MA108 ACTIVE. Owner token: 8d4dd02525e21be4c1eeff33b1283604. Heartbeat: 2026-12-06T02:06:36Z. Lease: 45 minutes.
+- Base closed DF41 0b19341d42fc7d41d35b5f1b88e9794040a7d427 plus the measured stack through LR62. DF42 cefd65e1c916474b40cb692446dd63f9031f2067 is continuing authority work, not a close.
+- Eleven authentic DEXs have complete metadata/class shape receipts; loop/audit choices under MA108/PLAN.md. Preserve callback order, raw physical reads and bounded allocation.
 - Publish only audit/dot.
