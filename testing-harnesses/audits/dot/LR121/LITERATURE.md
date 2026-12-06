@@ -1,0 +1,4 @@
+# Literature and applicability
+- [WSBuffer, FAST 2026](https://www.usenix.org/system/files/fast26-zhan.pdf): separate short-lived intermediate storage from necessary resident page data. Its write-side scrap representation is not used here; the transferable check is whether each backing allocation still has a consumer.
+- [CoFS, FAST 2026](https://www.usenix.org/system/files/fast26-wang-li.pdf): avoid carrying bytes outside a read's actual need, using a sparse-file cache for fine-grained image access. Our optimization keeps the physical read and verification exact and only trims the allocation lifetime after decoding.
+- [RubikFS, FAST 2026](https://www.usenix.org/system/files/fast26-huang.pdf): block compression and locality trade space against decode/amplification. An encoded physical buffer and a decoded logical arena are different quantities; measure them separately and hold mixed representation as a control.

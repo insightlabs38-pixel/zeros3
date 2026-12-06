@@ -1,2 +1,2 @@
 # Audit checkpoint
-LR121 active: audit retained memory in verified packed reads; MA184 selected.
+LR121 complete: all-decoded pipelined scratch can be returned early; MA185 native alias qualification next.
