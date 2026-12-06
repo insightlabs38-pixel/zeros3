@@ -1,0 +1,106 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -12482,22 +12482,24 @@
+ var pdEncoders sync.Pool
+ 
+ type pdEncoder struct {
+-	P     pdParams // zero: pdDefault
+-	price []byte   // packPriceLen's output buffer
+-	buf   []byte
+-	ctx   *pdContext
+-	head  [1 << pdRecHashBits]int32
+-	prev  []int32
+-	toks  []uint32
+-	lf    [286]int32
+-	df    [30]int32
+-	bw    pdBits
+-	ll    [286]uint8
+-	dl    [30]uint8
+-	cl    [19]uint8
+-	lc    [286]uint16
+-	dc    [30]uint16
+-	scr   pdHuffScratch
++	P      pdParams // zero: pdDefault
++	price  []byte   // packPriceLen's output buffer
++	buf    []byte
++	ctx    *pdContext
++	head   [1 << pdRecHashBits]int32
++	epoch  uint16
++	tagged bool
++	prev   []int32
++	toks   []uint32
++	lf     [286]int32
++	df     [30]int32
++	bw     pdBits
++	ll     [286]uint8
++	dl     [30]uint8
++	cl     [19]uint8
++	lc     [286]uint16
++	dc     [30]uint16
++	scr    pdHuffScratch
+ }
+ 
+ const pdMatchFlag = 1 << 31
+@@ -12540,6 +12542,18 @@
+ 	return n
+ }
+ 
++func (e *pdEncoder) recordHead(hi uint32) int32 {
++	x := e.head[hi]
++	if !e.tagged {
++		return x
++	}
++	u := uint32(x)
++	if uint16(u>>16) != e.epoch {
++		return 0
++	}
++	return int32(u & 0xffff)
++}
++
+ // find returns the longest match at p (buf position of the record), searching the
+ // record's chain and then the dictionary's.
+ func (e *pdEncoder) find(p, base int, h uint32) (int, int) {
+@@ -12551,7 +12565,7 @@
+ 	tgt := buf[p : p+maxLen]
+ 	best, dist := pdMinMatch-1, 0
+ 	nice := min(e.P.nice, maxLen)
+-	for c, n := e.head[h>>(pdHashBits-pdRecHashBits)], e.P.chain; c > 0 && n > 0; n-- {
++	for c, n := e.recordHead(h>>(pdHashBits-pdRecHashBits)), e.P.chain; c > 0 && n > 0; n-- {
+ 		q := int(c - 1)
+ 		if p-q > pdMaxDist {
+ 			break
+@@ -12605,7 +12619,18 @@
+ 	base := len(dict)
+ 	e.buf = append(e.buf[:base], rec...)
+ 	buf := e.buf
+-	clear(e.head[:])
++	tagged := len(buf) < 1<<16
++	if e.tagged != tagged || !tagged {
++		clear(e.head[:])
++	}
++	e.tagged = tagged
++	if tagged {
++		e.epoch++
++		if e.epoch == 0 {
++			clear(e.head[:])
++			e.epoch = 1
++		}
++	}
+ 	e.prev = slices.Grow(e.prev[:0], len(rec))[:len(rec)]
+ 	e.toks = e.toks[:0]
+ 	clear(e.lf[:])
+@@ -12613,8 +12638,12 @@
+ 	n := len(buf)
+ 	insert := func(p int, h uint32) {
+ 		hi := h >> (pdHashBits - pdRecHashBits)
+-		e.prev[p-base] = e.head[hi]
+-		e.head[hi] = int32(p + 1)
++		e.prev[p-base] = e.recordHead(hi)
++		x := uint32(p + 1)
++		if tagged {
++			x |= uint32(e.epoch) << 16
++		}
++		e.head[hi] = int32(x)
+ 	}
+ 	hash := func(p int) uint32 {
+ 		if p+4 <= n {

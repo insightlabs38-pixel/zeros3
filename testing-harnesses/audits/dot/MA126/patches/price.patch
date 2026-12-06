@@ -1,0 +1,116 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -12177,11 +12177,10 @@
+ 		if e == nil {
+ 			e = &pdEncoder{}
+ 		}
+-		out, ok := e.Encode(e.price[:0], nil, data, n-max(1, n/16))
+-		e.price = out[:0]
++		sz, ok := e.Size(nil, data, n-max(1, n/16))
+ 		pdEncoders.Put(e)
+ 		if ok {
+-			return int64(len(out))
++			return int64(sz)
+ 		}
+ 		return int64(n)
+ 	}
+@@ -12482,22 +12481,21 @@
+ var pdEncoders sync.Pool
+ 
+ type pdEncoder struct {
+-	P     pdParams // zero: pdDefault
+-	price []byte   // packPriceLen's output buffer
+-	buf   []byte
+-	ctx   *pdContext
+-	head  [1 << pdRecHashBits]int32
+-	prev  []int32
+-	toks  []uint32
+-	lf    [286]int32
+-	df    [30]int32
+-	bw    pdBits
+-	ll    [286]uint8
+-	dl    [30]uint8
+-	cl    [19]uint8
+-	lc    [286]uint16
+-	dc    [30]uint16
+-	scr   pdHuffScratch
++	P    pdParams // zero: pdDefault
++	buf  []byte
++	ctx  *pdContext
++	head [1 << pdRecHashBits]int32
++	prev []int32
++	toks []uint32
++	lf   [286]int32
++	df   [30]int32
++	bw   pdBits
++	ll   [286]uint8
++	dl   [30]uint8
++	cl   [19]uint8
++	lc   [286]uint16
++	dc   [30]uint16
++	scr  pdHuffScratch
+ }
+ 
+ const pdMatchFlag = 1 << 31
+@@ -12591,6 +12589,16 @@
+ 
+ // Encode appends the record's DEFLATE stream to dst; false when it would exceed limit bytes.
+ func (e *pdEncoder) Encode(dst []byte, ctx *pdContext, rec []byte, limit int) ([]byte, bool) {
++	out, _, ok := e.encode(dst, ctx, rec, limit, false)
++	return out, ok
++}
++
++func (e *pdEncoder) Size(ctx *pdContext, rec []byte, limit int) (int, bool) {
++	_, n, ok := e.encode(nil, ctx, rec, limit, true)
++	return n, ok
++}
++
++func (e *pdEncoder) encode(dst []byte, ctx *pdContext, rec []byte, limit int, sizeOnly bool) ([]byte, int, bool) {
+ 	var dict []byte
+ 	if ctx != nil {
+ 		dict = ctx.data
+@@ -12681,7 +12689,7 @@
+ 		}
+ 	}
+ 	e.lf[256]++
+-	return e.write(dst, rec, limit)
++	return e.write(dst, rec, limit, sizeOnly)
+ }
+ 
+ var pdFixedLL = func() (l [288]uint8) {
+@@ -12702,7 +12710,7 @@
+ 
+ var pdCLOrder = [19]int{16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15}
+ 
+-func (e *pdEncoder) write(dst, rec []byte, limit int) ([]byte, bool) {
++func (e *pdEncoder) write(dst, rec []byte, limit int, sizeOnly bool) ([]byte, int, bool) {
+ 	// Extra bits are common to both codings.
+ 	extra := 0
+ 	for i := 0; i < 29; i++ {
+@@ -12822,8 +12830,12 @@
+ 		dyn += int(f) * int(e.dl[i])
+ 	}
+ 	best := min(fixed, dyn)
+-	if (best+7)/8 > limit {
+-		return dst, false
++	n := (best + 7) / 8
++	if n > limit {
++		return dst, n, false
++	}
++	if sizeOnly {
++		return dst, n, true
+ 	}
+ 	e.bw.reset(dst)
+ 	if fixed <= dyn {
+@@ -12885,9 +12897,9 @@
+ 	e.bw.put(uint64(e.lc[256]), uint(e.ll[256]))
+ 	out := e.bw.flush()
+ 	if len(out)-len(dst) > limit {
+-		return out, false
++		return out, len(out) - len(dst), false
+ 	}
+-	return out, true
++	return out, len(out) - len(dst), true
+ }
+ 
+ func pdLenBase(code int) int { // smallest l (= length-3) of a length code

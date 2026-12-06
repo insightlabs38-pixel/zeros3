@@ -1,0 +1,69 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -12700,6 +12700,17 @@
+ 	return
+ }()
+ 
++// Cache the immutable RFC 1951 codebook. Symbols 286/287 are counted
++// while calculating canonical codes even though Emit cannot use them.
++var pdFixedLC = func() (c [288]uint16) { pdCanon(pdFixedLL[:], c[:]); return }()
++var pdFixedDL = func() (l [30]uint8) {
++	for i := range l {
++		l[i] = 5
++	}
++	return
++}()
++var pdFixedDC = func() (c [30]uint16) { pdCanon(pdFixedDL[:], c[:]); return }()
++
+ var pdCLOrder = [19]int{16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15}
+ 
+ func (e *pdEncoder) write(dst, rec []byte, limit int) ([]byte, bool) {
+@@ -12826,19 +12837,11 @@
+ 		return dst, false
+ 	}
+ 	e.bw.reset(dst)
++	ll, dl, lc, dc := e.ll[:], e.dl[:], e.lc[:], e.dc[:]
+ 	if fixed <= dyn {
+ 		e.bw.put(1, 1)
+ 		e.bw.put(1, 2)
+-		var fc [288]uint16 // the fixed code counts 286 and 287 (RFC 1951 3.2.6)
+-		pdCanon(pdFixedLL[:], fc[:])
+-		copy(e.lc[:], fc[:286])
+-		var fd [30]uint8
+-		for i := range fd {
+-			fd[i] = 5
+-		}
+-		pdCanon(fd[:], e.dc[:])
+-		e.ll = [286]uint8(pdFixedLL[:286])
+-		e.dl = fd
++		ll, dl, lc, dc = pdFixedLL[:286], pdFixedDL[:], pdFixedLC[:286], pdFixedDC[:]
+ 	} else {
+ 		e.bw.put(1, 1)
+ 		e.bw.put(2, 2)
+@@ -12867,22 +12870,22 @@
+ 	}
+ 	for _, t := range e.toks {
+ 		if t&pdMatchFlag == 0 {
+-			e.bw.put(uint64(e.lc[t]), uint(e.ll[t]))
++			e.bw.put(uint64(lc[t]), uint(ll[t]))
+ 			continue
+ 		}
+ 		l, d := int(t>>16&0xff), int(t&0xffff)
+ 		c, x, v := pdLenCode(l)
+-		e.bw.put(uint64(e.lc[257+c]), uint(e.ll[257+c]))
++		e.bw.put(uint64(lc[257+c]), uint(ll[257+c]))
+ 		if x > 0 {
+ 			e.bw.put(uint64(v), uint(x))
+ 		}
+ 		c, x, v = pdDistCode(d)
+-		e.bw.put(uint64(e.dc[c]), uint(e.dl[c]))
++		e.bw.put(uint64(dc[c]), uint(dl[c]))
+ 		if x > 0 {
+ 			e.bw.put(uint64(v), uint(x))
+ 		}
+ 	}
+-	e.bw.put(uint64(e.lc[256]), uint(e.ll[256]))
++	e.bw.put(uint64(lc[256]), uint(ll[256]))
+ 	out := e.bw.flush()
+ 	if len(out)-len(dst) > limit {
+ 		return out, false

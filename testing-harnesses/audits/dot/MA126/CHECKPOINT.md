@@ -1,0 +1,3 @@
+# MA126 active: exactness checkpoint
+
+Reconstructed the DF44 overlay with no fuzzy hunk and ran five standalone controls. Fixed codebook, generation head, size-only pricing and all three combined each passed 6,120 stock-oracle limit/stream comparisons and 96 cross-inflater restores per lane. Every lane also passed 66,000 reused-encoder calls through epoch rollover. The 255 test records include source, SQLite C amalgamation and toolchain image slices, plus constructed tiny and large controls. Timing, native DF44 integration and race qualification are still pending. No selected engine change yet.

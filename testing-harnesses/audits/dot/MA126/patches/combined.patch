@@ -1,0 +1,233 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -12177,11 +12177,10 @@
+ 		if e == nil {
+ 			e = &pdEncoder{}
+ 		}
+-		out, ok := e.Encode(e.price[:0], nil, data, n-max(1, n/16))
+-		e.price = out[:0]
++		sz, ok := e.Size(nil, data, n-max(1, n/16))
+ 		pdEncoders.Put(e)
+ 		if ok {
+-			return int64(len(out))
++			return int64(sz)
+ 		}
+ 		return int64(n)
+ 	}
+@@ -12482,22 +12481,23 @@
+ var pdEncoders sync.Pool
+ 
+ type pdEncoder struct {
+-	P     pdParams // zero: pdDefault
+-	price []byte   // packPriceLen's output buffer
+-	buf   []byte
+-	ctx   *pdContext
+-	head  [1 << pdRecHashBits]int32
+-	prev  []int32
+-	toks  []uint32
+-	lf    [286]int32
+-	df    [30]int32
+-	bw    pdBits
+-	ll    [286]uint8
+-	dl    [30]uint8
+-	cl    [19]uint8
+-	lc    [286]uint16
+-	dc    [30]uint16
+-	scr   pdHuffScratch
++	P      pdParams // zero: pdDefault
++	buf    []byte
++	ctx    *pdContext
++	head   [1 << pdRecHashBits]int32
++	epoch  uint16
++	tagged bool
++	prev   []int32
++	toks   []uint32
++	lf     [286]int32
++	df     [30]int32
++	bw     pdBits
++	ll     [286]uint8
++	dl     [30]uint8
++	cl     [19]uint8
++	lc     [286]uint16
++	dc     [30]uint16
++	scr    pdHuffScratch
+ }
+ 
+ const pdMatchFlag = 1 << 31
+@@ -12540,6 +12540,18 @@
+ 	return n
+ }
+ 
++func (e *pdEncoder) recordHead(hi uint32) int32 {
++	x := e.head[hi]
++	if !e.tagged {
++		return x
++	}
++	u := uint32(x)
++	if uint16(u>>16) != e.epoch {
++		return 0
++	}
++	return int32(u & 0xffff)
++}
++
+ // find returns the longest match at p (buf position of the record), searching the
+ // record's chain and then the dictionary's.
+ func (e *pdEncoder) find(p, base int, h uint32) (int, int) {
+@@ -12551,7 +12563,7 @@
+ 	tgt := buf[p : p+maxLen]
+ 	best, dist := pdMinMatch-1, 0
+ 	nice := min(e.P.nice, maxLen)
+-	for c, n := e.head[h>>(pdHashBits-pdRecHashBits)], e.P.chain; c > 0 && n > 0; n-- {
++	for c, n := e.recordHead(h>>(pdHashBits-pdRecHashBits)), e.P.chain; c > 0 && n > 0; n-- {
+ 		q := int(c - 1)
+ 		if p-q > pdMaxDist {
+ 			break
+@@ -12591,6 +12603,16 @@
+ 
+ // Encode appends the record's DEFLATE stream to dst; false when it would exceed limit bytes.
+ func (e *pdEncoder) Encode(dst []byte, ctx *pdContext, rec []byte, limit int) ([]byte, bool) {
++	out, _, ok := e.encode(dst, ctx, rec, limit, false)
++	return out, ok
++}
++
++func (e *pdEncoder) Size(ctx *pdContext, rec []byte, limit int) (int, bool) {
++	_, n, ok := e.encode(nil, ctx, rec, limit, true)
++	return n, ok
++}
++
++func (e *pdEncoder) encode(dst []byte, ctx *pdContext, rec []byte, limit int, sizeOnly bool) ([]byte, int, bool) {
+ 	var dict []byte
+ 	if ctx != nil {
+ 		dict = ctx.data
+@@ -12605,7 +12627,18 @@
+ 	base := len(dict)
+ 	e.buf = append(e.buf[:base], rec...)
+ 	buf := e.buf
+-	clear(e.head[:])
++	tagged := len(buf) < 1<<16
++	if e.tagged != tagged || !tagged {
++		clear(e.head[:])
++	}
++	e.tagged = tagged
++	if tagged {
++		e.epoch++
++		if e.epoch == 0 {
++			clear(e.head[:])
++			e.epoch = 1
++		}
++	}
+ 	e.prev = slices.Grow(e.prev[:0], len(rec))[:len(rec)]
+ 	e.toks = e.toks[:0]
+ 	clear(e.lf[:])
+@@ -12613,8 +12646,12 @@
+ 	n := len(buf)
+ 	insert := func(p int, h uint32) {
+ 		hi := h >> (pdHashBits - pdRecHashBits)
+-		e.prev[p-base] = e.head[hi]
+-		e.head[hi] = int32(p + 1)
++		e.prev[p-base] = e.recordHead(hi)
++		x := uint32(p + 1)
++		if tagged {
++			x |= uint32(e.epoch) << 16
++		}
++		e.head[hi] = int32(x)
+ 	}
+ 	hash := func(p int) uint32 {
+ 		if p+4 <= n {
+@@ -12681,7 +12718,7 @@
+ 		}
+ 	}
+ 	e.lf[256]++
+-	return e.write(dst, rec, limit)
++	return e.write(dst, rec, limit, sizeOnly)
+ }
+ 
+ var pdFixedLL = func() (l [288]uint8) {
+@@ -12700,9 +12737,20 @@
+ 	return
+ }()
+ 
++// Cache the immutable RFC 1951 codebook. Symbols 286/287 are counted
++// while calculating canonical codes even though Emit cannot use them.
++var pdFixedLC = func() (c [288]uint16) { pdCanon(pdFixedLL[:], c[:]); return }()
++var pdFixedDL = func() (l [30]uint8) {
++	for i := range l {
++		l[i] = 5
++	}
++	return
++}()
++var pdFixedDC = func() (c [30]uint16) { pdCanon(pdFixedDL[:], c[:]); return }()
++
+ var pdCLOrder = [19]int{16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15}
+ 
+-func (e *pdEncoder) write(dst, rec []byte, limit int) ([]byte, bool) {
++func (e *pdEncoder) write(dst, rec []byte, limit int, sizeOnly bool) ([]byte, int, bool) {
+ 	// Extra bits are common to both codings.
+ 	extra := 0
+ 	for i := 0; i < 29; i++ {
+@@ -12822,23 +12870,19 @@
+ 		dyn += int(f) * int(e.dl[i])
+ 	}
+ 	best := min(fixed, dyn)
+-	if (best+7)/8 > limit {
+-		return dst, false
++	n := (best + 7) / 8
++	if n > limit {
++		return dst, n, false
++	}
++	if sizeOnly {
++		return dst, n, true
+ 	}
+ 	e.bw.reset(dst)
++	ll, dl, lc, dc := e.ll[:], e.dl[:], e.lc[:], e.dc[:]
+ 	if fixed <= dyn {
+ 		e.bw.put(1, 1)
+ 		e.bw.put(1, 2)
+-		var fc [288]uint16 // the fixed code counts 286 and 287 (RFC 1951 3.2.6)
+-		pdCanon(pdFixedLL[:], fc[:])
+-		copy(e.lc[:], fc[:286])
+-		var fd [30]uint8
+-		for i := range fd {
+-			fd[i] = 5
+-		}
+-		pdCanon(fd[:], e.dc[:])
+-		e.ll = [286]uint8(pdFixedLL[:286])
+-		e.dl = fd
++		ll, dl, lc, dc = pdFixedLL[:286], pdFixedDL[:], pdFixedLC[:286], pdFixedDC[:]
+ 	} else {
+ 		e.bw.put(1, 1)
+ 		e.bw.put(2, 2)
+@@ -12867,27 +12911,27 @@
+ 	}
+ 	for _, t := range e.toks {
+ 		if t&pdMatchFlag == 0 {
+-			e.bw.put(uint64(e.lc[t]), uint(e.ll[t]))
++			e.bw.put(uint64(lc[t]), uint(ll[t]))
+ 			continue
+ 		}
+ 		l, d := int(t>>16&0xff), int(t&0xffff)
+ 		c, x, v := pdLenCode(l)
+-		e.bw.put(uint64(e.lc[257+c]), uint(e.ll[257+c]))
++		e.bw.put(uint64(lc[257+c]), uint(ll[257+c]))
+ 		if x > 0 {
+ 			e.bw.put(uint64(v), uint(x))
+ 		}
+ 		c, x, v = pdDistCode(d)
+-		e.bw.put(uint64(e.dc[c]), uint(e.dl[c]))
++		e.bw.put(uint64(dc[c]), uint(dl[c]))
+ 		if x > 0 {
+ 			e.bw.put(uint64(v), uint(x))
+ 		}
+ 	}
+-	e.bw.put(uint64(e.lc[256]), uint(e.ll[256]))
++	e.bw.put(uint64(lc[256]), uint(ll[256]))
+ 	out := e.bw.flush()
+ 	if len(out)-len(dst) > limit {
+-		return out, false
++		return out, len(out) - len(dst), false
+ 	}
+-	return out, true
++	return out, len(out) - len(dst), true
+ }
+ 
+ func pdLenBase(code int) int { // smallest l (= length-3) of a length code
