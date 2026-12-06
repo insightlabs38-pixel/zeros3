@@ -1,0 +1,3 @@
+# MA128 active: reproducible pack scrub controls
+
+The instrumented lab candidates change neither the engine wire format nor what a successful scan verifies. design128.py generates baseline, one-flag lanes (borrow, reader, arena, digest) and the compound borrow-reader-arena-digest lane from the frozen preferred MA127 source. The nonborrow preview helper is a test bridge only. scrub128_test.go builds six valid fixtures; diagnostics128_test.go validates scrub continuation and body-check reporting after ordinary local fixture damage. Benchmark and exact qualification are still in flight. This checkpoint is not a selected patch.
