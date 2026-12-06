@@ -1,2 +1,2 @@
 # Audit checkpoint
-LR133 complete: native budget failed to match allocated ext4 blocks under sparse writes and trailer-only invalidation. Layout prototypes remain unselected; MA202 examines accounting without a format change.
+MA202 active: physical disk-cache budget after sparse writes and invalidation. Experimental patch and ext4 verification harness saved; no selection yet.

@@ -1,0 +1,266 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -43538,13 +43538,15 @@
+ 	limit int64
+ 	stats *remoteStats
+ 
+-	mu     sync.Mutex
+-	files  map[string]*remoteDiskFile
+-	used   int64
+-	clock  int64
+-	closed bool           // no file is opened after close
+-	lru    remoteDiskFile // sentinel of the open-handle list: lru.next is the most recently used
+-	open   int            // handles on that list
++	mu      sync.Mutex
++	files   map[string]*remoteDiskFile
++	used    int64
++	pending int64
++	block   int64
++	clock   int64
++	closed  bool           // no file is opened after close
++	lru     remoteDiskFile // sentinel of the open-handle list: lru.next is the most recently used
++	open    int            // handles on that list
+ }
+ 
+ // remoteDiskOpenFiles bounds the cache files held open at once: one remote
+@@ -43553,9 +43555,9 @@
+ var remoteDiskOpenFiles = 256
+ 
+ type remoteDiskFile struct {
+-	f          *os.File       // nil while closed to stay under remoteDiskOpenFiles
+-	slots      map[int64]bool // slots this process wrote or found intact (counted in used)
+-	base       int64          // bytes found allocated at open, counted in used
++	f          *os.File // nil while closed to stay under remoteDiskOpenFiles
++	allocated  int64    // charged bytes for this file, including invalidated slots
++	inflight   int
+ 	last       int64
+ 	prev, next *remoteDiskFile // open-handle list
+ }
+@@ -43565,7 +43567,12 @@
+ 		log.Printf("zeros3: remote disk cache %s: %v; memory cache only", dir, err)
+ 		return nil
+ 	}
+-	c := &remoteDiskCache{dir: dir, limit: limit, stats: stats, files: map[string]*remoteDiskFile{}}
++	var fs syscall.Statfs_t
++	block := int64(4096)
++	if syscall.Statfs(dir, &fs) == nil && fs.Bsize > 0 {
++		block = fs.Bsize
++	}
++	c := &remoteDiskCache{dir: dir, limit: limit, stats: stats, files: map[string]*remoteDiskFile{}, block: block}
+ 	c.lru.next, c.lru.prev = &c.lru, &c.lru
+ 	ents, _ := os.ReadDir(dir)
+ 	for _, e := range ents {
+@@ -43682,7 +43689,7 @@
+ 		return nil, nil
+ 	}
+ 	if f == nil {
+-		f = &remoteDiskFile{slots: map[int64]bool{}, base: allocatedBytes(path), last: c.clock}
++		f = &remoteDiskFile{allocated: allocatedBytes(path), last: c.clock}
+ 		c.files[name] = f
+ 	}
+ 	f.f = fh
+@@ -43748,35 +43755,79 @@
+ // Scratch stays private to one page write and is returned after WriteAt.
+ var remoteDiskWriteScratch = sync.Pool{New: func() any { b := make([]byte, remotePageBytes+8); return &b }}
+ 
++// writeCharge reserves the touched filesystem blocks, with a spare block
++// for extent growth. A receipt replaces the reservation with actual blocks.
++func (c *remoteDiskCache) writeCharge(off, n int64) int64 {
++	b := c.block
++	return ((off%b+n+b-1)/b + 1) * b
++}
++
++func (c *remoteDiskCache) reserveWrite(name string, f *remoteDiskFile, fh *os.File, n int64) bool {
++	c.mu.Lock()
++	defer c.mu.Unlock()
++	if c.closed || c.files[name] != f || f.f != fh || n > c.limit {
++		return false
++	}
++	if c.used+c.pending > c.limit-n {
++		c.evictTo(name, min(c.limit*9/10, c.limit-n-c.pending))
++	}
++	if c.used+c.pending > c.limit-n {
++		return false
++	}
++	f.inflight++
++	c.pending += n
++	return true
++}
++
++func (c *remoteDiskCache) receipt(name string, f *remoteDiskFile, fh *os.File, reserved int64) {
++	c.mu.Lock()
++	defer c.mu.Unlock()
++	f.inflight--
++	c.pending -= reserved
++	if c.files[name] != f {
++		return
++	}
++	var info os.FileInfo
++	var err error
++	if f.f != nil {
++		info, err = f.f.Stat()
++	} else {
++		info, err = os.Stat(filepath.Join(c.dir, name))
++	}
++	next := f.allocated + reserved // fall back conservatively if no allocated-block receipt
++	if st, ok := func() (*syscall.Stat_t, bool) {
++		if err != nil || info == nil {
++			return nil, false
++		}
++		v, ok := info.Sys().(*syscall.Stat_t)
++		return v, ok
++	}(); ok {
++		next = st.Blocks * 512
++	}
++	c.used += next - f.allocated
++	f.allocated = next
++}
++
+ // put stores page idx of the object cached as name (best effort).
+ func (c *remoteDiskCache) put(name string, idx int64, data []byte) {
+ 	f, fh := c.file(name, true)
+ 	if f == nil {
+ 		return
+ 	}
+-	c.mu.Lock()
+-	full := c.used+c.slot() > c.limit
+-	c.mu.Unlock()
+-	if full {
+-		c.evict(name)
+-		c.mu.Lock()
+-		full = c.used+c.slot() > c.limit
+-		c.mu.Unlock()
+-		if full {
+-			return // nothing else left to evict: the bound wins over this page
+-		}
+-	}
+-	if !cacheSpare(c.dir, c.slot()) {
+-		// The filesystem is short of space: give back half of the cache and
+-		// skip the page unless that made room.
++	reserve := c.writeCharge(idx*c.slot(), int64(len(data)+8))
++	if !cacheSpare(c.dir, reserve) {
+ 		c.mu.Lock()
+ 		c.evictTo(name, c.used/2)
+ 		c.mu.Unlock()
+-		if !cacheSpare(c.dir, c.slot()) {
++		if !cacheSpare(c.dir, reserve) {
+ 			c.stats.DiskSkips.Add(1)
+ 			return
+ 		}
+ 	}
++	if !c.reserveWrite(name, f, fh, reserve) {
++		return
++	}
++	defer c.receipt(name, f, fh, reserve)
+ 	var buf []byte
+ 	size := len(data) + 8
+ 	if int64(size) <= c.slot() {
+@@ -43796,13 +43847,6 @@
+ 		return
+ 	}
+ 	c.stats.DiskWrites.Add(1)
+-	c.mu.Lock()
+-	if !f.slots[idx] {
+-		f.slots[idx] = true
+-		c.used += c.slot()
+-	}
+-	c.mu.Unlock()
+-	c.evict(name)
+ }
+ 
+ // drop clears page idx of name so it reads as a miss.
+@@ -43814,26 +43858,17 @@
+ 		return
+ 	}
+ 	if f, fh := c.file(name, false); f != nil {
+-		var zero [8]byte
+-		fh.WriteAt(zero[:], idx*c.slot()+width)
+-		c.mu.Lock()
+-		if f.slots[idx] {
+-			delete(f.slots, idx)
+-			c.used -= c.slot()
++		var word [8]byte
++		off := idx*c.slot() + width
++		// Do not manufacture a sparse block when invalidating an absent
++		// page. This is only a hint: the real reader still checks the bytes.
++		if _, err := fh.ReadAt(word[:], off); err != nil || string(word[:4]) != remoteDiskMagic {
++			return
+ 		}
+-		c.mu.Unlock()
+-	}
+-}
+-
+-// evict removes least recently used object files (never keep) until the
+-// cache is under nine tenths of its bound.
+-func (c *remoteDiskCache) evict(keep string) {
+-	c.mu.Lock()
+-	defer c.mu.Unlock()
+-	if c.used+c.slot() <= c.limit {
+-		return
++		clear(word[:])
++		fh.WriteAt(word[:], off)
++		// Zeroing the trailer does not free its physical allocation.
+ 	}
+-	c.evictTo(keep, c.limit*9/10)
+ }
+ 
+ // evictTo removes least recently used object files (never keep) until the
+@@ -43842,7 +43877,7 @@
+ 	for c.used > target {
+ 		victim, oldest := "", int64(math.MaxInt64)
+ 		for n, f := range c.files {
+-			if n != keep && f.last < oldest {
++			if n != keep && f.inflight == 0 && f.last < oldest {
+ 				victim, oldest = n, f.last
+ 			}
+ 		}
+@@ -43851,8 +43886,12 @@
+ 			ents, _ := os.ReadDir(c.dir)
+ 			for _, e := range ents {
+ 				if n := e.Name(); n != keep && c.files[n] == nil && strings.HasSuffix(n, ".rpc") {
+-					c.used -= allocatedBytes(filepath.Join(c.dir, n))
+-					os.Remove(filepath.Join(c.dir, n))
++					path := filepath.Join(c.dir, n)
++					charge := allocatedBytes(path)
++					if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
++						continue
++					}
++					c.used -= charge
+ 					c.stats.DiskEvictions.Add(1)
+ 					victim = n
+ 					break
+@@ -43865,8 +43904,10 @@
+ 		}
+ 		f := c.files[victim]
+ 		c.closeHandle(f)
+-		os.Remove(filepath.Join(c.dir, victim))
+-		c.used -= f.base + int64(len(f.slots))*c.slot()
++		if err := os.Remove(filepath.Join(c.dir, victim)); err != nil && !os.IsNotExist(err) {
++			return
++		}
++		c.used -= f.allocated
+ 		delete(c.files, victim)
+ 		c.stats.DiskEvictions.Add(1)
+ 	}
+@@ -43882,12 +43923,18 @@
+ 	path := filepath.Join(c.dir, name)
+ 	if f := c.files[name]; f != nil {
+ 		c.closeHandle(f)
+-		c.used -= f.base + int64(len(f.slots))*c.slot()
++		if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
++			return
++		}
++		c.used -= f.allocated
+ 		delete(c.files, name)
+ 	} else {
+-		c.used -= allocatedBytes(path)
++		charge := allocatedBytes(path)
++		if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
++			return
++		}
++		c.used -= charge
+ 	}
+-	os.Remove(path)
+ }
+ 
+ // ---- remote bodies and the pack overlay --------------------------------------
