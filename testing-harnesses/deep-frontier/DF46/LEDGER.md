@@ -74,3 +74,15 @@
   DF46 changes no namespace code. Fast attempt 3 PASS (same identity).
 - Root-qualify (strict, full) PASS 22:39-22:50Z: 2273 = 2025 pass + 248 policy skip; +8 DF46 tests, none removed, no PASS->SKIP (`raw/qual/added-removed.txt`); test binary 76af5e75, production binary 24357084; costs-normal(.meta).json and baseline-normal.tsv refreshed from this run.
 - Authority PASS 22:50-23:10Z: hook 1916 pass + 237 skip, native 109 + 11 (reused under the identical binary); no acknowledgement needed. G1 ledger first exit 1: four new g1CDCSpecific('layout') tests had no rule. Added the DF46 rule (layout-compact-tier-repack-exact; the kill test also maintenance-crash-converges), as DF44 did; re-run on the same evidence: exit 0 (299 tests, 36 invariants). `raw/authority`.
+- Race (t1run, 23 selected: DF46, DF33 cold dictionary, DF23 native/recode, Repack_KeepUnchanged, TierRebalance
+  whole-pack, Locality): 23 pass (`raw/race`). Old reader both ways (`raw/oldreader.txt`). Static (`raw/static.txt`).
+- Duet audit/df-f7-f14 at close: b965e7f6 (F21 close), unchanged since claim; nothing new applies.
+
+## Close (23:16Z)
+- Verdict DF46_PARTIAL. Adopted: M1 packLead maintenance order; M2 cold carry (dictionary keep + verified record
+  transport + family batching + consolidation floor + guarded keep). Final engine d8929699 (frozen h46b candidate
+  da564a43 + source-map renumbering only).
+- Frozen rules: h46 failed R4 (ebin); h46b failed R3, R4, R6 (cjs re-selects under DF33's bound; biome's byte
+  loss is M1 layout; cjs R6 is one 4 KiB block). Exactness R1 and determinism R2 passed on both. Receipts kept.
+- Unresolved (IDEAS): D46-I1 first-pass parse, I4 multi-dictionary packs, I5 family threshold, I8 manifest-size
+  cuts, I9 kept-dictionary bound. main 2ac9caba untouched. Lease released. Successor not launched.

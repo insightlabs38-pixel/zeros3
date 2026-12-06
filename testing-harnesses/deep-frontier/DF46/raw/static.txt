@@ -1,0 +1,13 @@
+gofmt -l: []
+go vet: clean
+go.mod requires: 0
+non-std imports: 0
+cgo files: 0
+engine zeros3.go d892969988ceacbd, go go1.27.0
+commits 04e574d..HEAD author|committer:
+     12 insightlabs38-pixel <insightlabs38@gmail.com>|insightlabs38-pixel <insightlabs38@gmail.com>
+trailers in range: 0
+CGO_ENABLED=0 go build -trimpath zeros3.go: 38adf399fedf8dd6 (production binary used for the old-reader check)
+
+REPRODUCIBLE: both builds are byte-for-byte identical.
+check_identity.sh 04e574d: identity ok: 12 commits in 04e574d..HEAD by insightlabs38-pixel <insightlabs38@gmail.com>

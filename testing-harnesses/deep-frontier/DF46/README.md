@@ -52,7 +52,14 @@ Why the rules failed, after the fact:
   source delete).
 - Fast PASS (one unrelated namespace-checkpoint failure on attempt 2, not reproducible in 200 runs: LEDGER).
 - Root-qualify (strict) PASS: 2273 = 2025 pass + 248 policy skip, +8 DF46 tests, no PASS->SKIP.
-- Authority: see LEDGER. Race, old reader, static: see LEDGER.
+- Authority PASS, both lanes: hook 1916 + 237, native 109 + 11. G1 ledger exit 0 (299 tests) after a DF46 rule
+  for the four new layout-exempt tests. Targeted race 23/23 (`raw/race`).
+- DF45's binary deep-verifies a DF46 store with transported records. DF46 transports from DF45-written packs
+  (123 records), and both binaries verify the result (`raw/oldreader.txt`).
+- Static: gofmt/vet clean, standard library only, reproducible `-trimpath` build (`38adf399…`), 04e574d..HEAD
+  all insightlabs38-pixel (`raw/static.txt`). Test binary `76af5e75…`, production binary `24357084…` (Q1).
+- NOT RUN: fuzz (no new parser or format), full race, multi-hour lab, remote/WAN lane (no remote code changed;
+  new packs offload through the unchanged path), real cloud.
 - Determinism limit (D46-D9): maintenance cuts count manifest bytes, so a cut can move by one record.
 
 ## Not solved (IDEAS.md)
