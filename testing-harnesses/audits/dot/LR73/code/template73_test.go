@@ -330,10 +330,13 @@ func decodePart73(b []byte, shared []string) ([]byte, error) {
 	}
 	r := reader73{b: b[len(magic73):]}
 	q := r.take(1)
-	if len(q) != 1 || q[0] < exact73 || q[0] > ordFrag73 {
+	if len(q) != 1 || q[0] < exact73 || q[0] > dictRefs73 {
 		return nil, fmt.Errorf("signature lane")
 	}
 	mode := q[0]
+	if mode >= shufRefs73 {
+		return unpackRefs73(&r, mode)
+	}
 	outN := r.num(max73)
 	if mode >= ordExact73 {
 		return decodeOrdinal73(&r, mode, outN, shared)

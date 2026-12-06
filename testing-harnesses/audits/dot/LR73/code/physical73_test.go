@@ -23,6 +23,8 @@ var policies73 = []policy73{
 	{"exact", exact73, false, 32}, {"exact-forced", exact73, true, 32},
 	{"shape", shape73, false, 32}, {"shape-forced", shape73, true, 32},
 	{"by-kind", lane73, false, 0},
+	{"ref-transpose2", shufRefs73, false, 2}, {"ref-transpose3", shufRefs73, false, 3}, {"ref-transpose4", shufRefs73, false, 4},
+	{"ref-atom2", dictRefs73, false, 2}, {"ref-atom3", dictRefs73, false, 3}, {"ref-atom4", dictRefs73, false, 4},
 	{"fragment-prefix", ordFrag73, false, -64}, {"fragment-dp", ordFrag73, false, 64}, {"fragment-dp-forced", ordFrag73, true, 64},
 	{"ord-exact", ordExact73, false, 32}, {"ord-shape", ordShape73, false, 32}, {"ord-prior", ordShared73, false, 64},
 	{"ord-exact-forced", ordExact73, true, 32}, {"ord-shape-forced", ordShape73, true, 32}, {"ord-prior-forced", ordShared73, true, 64},
@@ -92,12 +94,14 @@ func write73(t testing.TB, store *packSet71, n native73, p policy73, shared []st
 		if p.mode == raw73 && k > j && !store.seen[sha256.Sum256(b)] {
 			s.oracle += elide73(t, comp, b, n.sig[j:k], last)
 		}
-		if p.mode != raw73 && k > j {
+		if p.mode != raw73 && (k > j || p.mode >= shufRefs73) {
 			start := time.Now()
 			var q []byte
 			var refs int
 			var e error
-			if p.mode >= ordExact73 {
+			if p.mode >= shufRefs73 {
+				q, refs, e = packRefs73(b, p.mode, p.limit)
+			} else if p.mode >= ordExact73 {
 				q, refs, e = ordinal73(b, n.sig[j:k], selectLoc73(n.blobs, last, end), last, p.mode, shared, p.limit)
 			} else {
 				q, refs, e = codePart73(b, n.sig[j:k], last, p.mode, shared, p.limit)

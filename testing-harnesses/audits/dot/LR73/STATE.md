@@ -1,0 +1,1 @@
+LR73 closes PARTIAL. Preferred MA121 source remains 8745dbe8f60930ec66d991fc9c98fda1d523a77ff5881625bd99f39df2dbf4d0. Closed provenance research/next DF43_PARTIAL 1d9128d56b31f1c3a7feb1a2d0c6530579cbaf34. Production source and all other branches untouched. Continue MA122 once the closed base has been refreshed; do not apply LR73 lab stand-ins.
