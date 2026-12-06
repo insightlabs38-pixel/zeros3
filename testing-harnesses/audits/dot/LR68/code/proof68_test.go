@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-var modes68 = []string{"fixed4", "fixed8", "ragged", "radix4"}
+var modes68 = []string{"fixed4", "fixed8", "ragged", "radix4", "rank4", "rankword4"}
 
 type set68 struct {
 	name string

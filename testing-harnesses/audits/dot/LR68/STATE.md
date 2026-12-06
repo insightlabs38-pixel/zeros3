@@ -1,5 +1,5 @@
-# LR68 active after primary-source and prototype checkpoint
+# LR68 second checkpoint (active)
 
-- Six directly verified full works, five from 2026. Fixed 4/8-byte slots with exact overflow, ragged minimal prefixes, adaptive second-nibble routing, stock geometry, memory accounting and exact Get/Put proof code preserved here.
-- Core invariant: at k0 every key has required prefix storage. At each later narrowing step only a non-singleton interval can persist, so every surviving key has a stored prefix byte at that position. An ambiguous duplicate (width 33) retains all 32 bytes. A hot-path miss still uses exact interval narrowing.
-- Synthetic and actual CLR directory replay are active. Next capture ordered native Put references separately from generated timing inputs; measure large pressure and exact peak/build behavior before deciding preferred selection.
+- Actual encoder trace: six byte-exact native producer/decoder round trips, 121 prefix directories (recorded for n≥128), 799,541 classes and 668,261 globally ordered reference calls. No instrument-capped samples dropped; 2,361 small-dictionary calls were outside the declared lane. Original assets and ordered trace digests are in native-capture.log; capture code is isolated from engine publication.
+- Laboratory exactness: 336 actual CLR candidate directories from 24 assets, 1,076,051 exact ordinal encodings and 377,176 query checks per lane, all six compact lanes. All observed real required widths ≤4 bytes. Four-byte geometry showed a roughly 74% aggregate retained index reduction. Extended 144 synthetic geometries include duplicate full identities, long common prefixes and fixed-layout overflow.
+- New rank-sorted memory controls price the inverse ordinal directory. Next: repeated native-order lookup replays, actual retained heap/RSS and transient allocations at a million keys. No preferred engine change assumed.
