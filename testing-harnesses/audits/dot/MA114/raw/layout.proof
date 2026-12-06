@@ -1,0 +1,23 @@
+=== RUN   TestMA114Parser
+    parser114_test.go:122: parser114	13 images	247 ordered ordinary reads	494 fault or short-read comparisons
+--- PASS: TestMA114Parser (0.02s)
+=== RUN   TestMA114Bodies
+    parser114_test.go:185: body114	Microsoft.Extensions.DependencyInjection-10.0.3	470	470	0	true
+    parser114_test.go:185: body114	Microsoft.Extensions.DependencyInjection-10.0.4	470	470	0	true
+    parser114_test.go:185: body114	Microsoft.Extensions.DependencyInjection-9.0.4	439	439	0	true
+    parser114_test.go:185: body114	Newtonsoft.Json-13.0.2	4064	4064	0	true
+    parser114_test.go:185: body114	Newtonsoft.Json-13.0.3	4064	4064	0	true
+    parser114_test.go:185: body114	Newtonsoft.Json-13.0.4	4101	4101	0	true
+    parser114_test.go:185: body114	System.Collections.Immutable-10.0.3	2122	2122	0	true
+    parser114_test.go:185: body114	System.Collections.Immutable-10.0.4	2122	2122	0	true
+    parser114_test.go:185: body114	System.Collections.Immutable-9.0.3	2137	2137	0	true
+    parser114_test.go:185: body114	System.Collections.Immutable-9.0.4	2137	2137	0	true
+    parser114_test.go:185: body114	System.Text.Json-10.0.3	4467	4467	0	true
+    parser114_test.go:185: body114	System.Text.Json-10.0.4	4467	4467	0	true
+    parser114_test.go:185: body114	System.Text.Json-9.0.4	4125	4125	0	true
+    parser114_test.go:191: body114-real-ordered	13
+--- PASS: TestMA114Bodies (0.17s)
+=== RUN   TestMA114BodyGeometry
+    parser114_test.go:220: body114 synthetic order and alias controls: 3600
+--- PASS: TestMA114BodyGeometry (0.37s)
+PASS

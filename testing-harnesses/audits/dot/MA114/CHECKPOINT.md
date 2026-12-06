@@ -1,0 +1,5 @@
+# MA114: geometry and ReaderAt proof at first checkpoint
+
+Both parser changes (bounded scratch, exact/clipped layouts, single copied names) and monotone body validation match the frozen reference within this checkpoint. Across 13 official CLR release DLLs there were 247 construction reads. At each read position conventional ReaderAt short-read and transient-error controls replayed the same requests and returned the same result/error. The monotone body path is common here (13/13, no actual aliases); randomized aliases and overlaps plus shuffling each real body's method rows cover the general path.
+
+The physical-body collector additionally tests a lazy map that reconstructs positive physical offsets only on the first inversion, leaving read requests and both work budgets unchanged in 104 exact checks. A signature mark scratch ablation matched three variants on 13 release assets. The checkpoint records test-only code and proof, not preference or performance. Proceed to ablation, whole-operation controls and 174 native wire cells.
