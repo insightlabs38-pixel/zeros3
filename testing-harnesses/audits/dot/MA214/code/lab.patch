@@ -1,0 +1,90 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -20257,24 +20257,30 @@
+ 
+ func (t *nsTable) iter(from string) *nsTableIter {
+ 	it := &nsTableIter{t: t}
++	it.seek(from)
++	return it
++}
++
++func (it *nsTableIter) seek(from string) {
++	t := it.t
++	*it = nsTableIter{t: t, key: it.key[:0]}
+ 	if t == nil || t.pages() == 0 {
+-		return it
++		return
+ 	}
+ 	it.pg = t.pageFor(from)
+ 	if !it.load() {
+-		return it
++		return
+ 	}
+ 	if it.pos, it.err = it.page.startFor(from); it.err != nil {
+-		return it
++		return
+ 	}
+ 	it.key = it.key[:0]
+ 	for it.step() {
+ 		if nsCmpBS(it.key, from) >= 0 {
+-			return it
++			return
+ 		}
+ 	}
+ 	it.advancePage()
+-	return it
+ }
+ 
+ func (it *nsTableIter) load() bool {
+@@ -20387,8 +20393,16 @@
+ }
+ 
+ // seek repositions the view at the first live row >= k (k beyond the current row).
++var lr140Reuse bool
++var lr140Threshold = 8
++var ma214Geometry int
++
+ func (v *nsView[V]) seek(k string) {
+-	v.base = v.base.t.iter(k)
++	if lr140Reuse {
++		v.base.seek(k)
++	} else {
++		v.base = v.base.t.iter(k)
++	}
+ 	for _, l := range v.layers {
+ 		l.seek(k)
+ 	}
+@@ -26610,7 +26624,32 @@
+ 				if haveGroup && bytes.Equal(cp, lastGroup) {
+ 					// Another key folding into the group already emitted: it adds no
+ 					// result unit. Past a few, seek over the rest of the group.
+-					if folded++; folded == 8 {
++					folded++
++					jump := folded == lr140Threshold
++					if ma214Geometry != 0 {
++						jump = folded >= 32
++						if folded == 1 || folded == 8 {
++							it := view.base
++							if ma214Geometry == 2 && it.ok {
++								page := it.page
++								restarts := len(page.restarts) / 4
++								at := sort.Search(restarts, func(i int) bool { return page.restart(i) >= it.pos })
++								if at+1 < restarts {
++									first, err := page.restartKey(at + 1)
++									if err == nil && bytes.HasPrefix(first, []byte(lo)) && bytes.HasPrefix(first[len(bucket)+1:], cp) {
++										jump = true
++									}
++								}
++							}
++							if it.ok && it.t != nil && it.pg+1 < it.t.pages() {
++								first := it.t.firstKey(it.pg + 1)
++								if bytes.HasPrefix(first, []byte(lo)) && bytes.HasPrefix(first[len(bucket)+1:], cp) {
++									jump = true
++								}
++							}
++						}
++					}
++					if jump {
+ 						end := nsPrefixEnd(string(cp))
+ 						if end == "" {
+ 							break
