@@ -1,0 +1,21 @@
+=== RUN   TestMA157Selected
+--- PASS: TestMA157Selected (0.08s)
+=== RUN   TestDF23NativeRemoteSpans
+    zeros3_df23_codec_test.go:373: LZRC 4 KiB range: 23040 remote bytes per read
+--- PASS: TestDF23NativeRemoteSpans (2.57s)
+=== RUN   TestDF33BigDictLifecycle
+--- PASS: TestDF33BigDictLifecycle (2.97s)
+=== RUN   TestDF33BigDictDamage
+=== RUN   TestDF33BigDictDamage/dict1
+=== RUN   TestDF33BigDictDamage/dict2
+=== RUN   TestDF33BigDictDamage/block
+=== RUN   TestDF33BigDictDamage/table
+--- PASS: TestDF33BigDictDamage (22.79s)
+    --- PASS: TestDF33BigDictDamage/dict1 (1.23s)
+    --- PASS: TestDF33BigDictDamage/dict2 (19.02s)
+    --- PASS: TestDF33BigDictDamage/block (1.26s)
+    --- PASS: TestDF33BigDictDamage/table (1.06s)
+=== RUN   TestDF33RemoteIndexCitedDict
+--- PASS: TestDF33RemoteIndexCitedDict (0.67s)
+PASS
+ok  	zeros3	29.097s
