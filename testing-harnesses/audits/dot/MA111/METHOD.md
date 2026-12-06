@@ -1,0 +1,5 @@
+# MA111 preflight
+
+Read next contiguous range: closed DF41 lines 135483–135655 (raw compact table/blob slot collection, checked slot counts and method-slot budgets); inspect source-window parallels and current sort only as supporting call sites. Prior profile points to table collection at 12.6% sampled full CLR inverse CPU.
+
+Controls: existing reflected stable sort; same stable comparator on a typed slice; sanitized natural ordered scatter of column-major reads into row-major slots. Forward-only table/column geometry required for scatter or fall back exactly. Check equal-offset prefix/stability, small capacity and prefilled prefixes, overlapping internal synthetic table layouts, row widths, authenticated actual assemblies, and ReaderAt call/short-read/first-error equivalence. A second candidate may reduce unnecessary work in blob/body budget or sorting, but prefer separate valuation. Include whole native read/write receipts on any candidate advanced. Use at least five structured timing samples and avoid treating a collector-only delta as a full service claim.

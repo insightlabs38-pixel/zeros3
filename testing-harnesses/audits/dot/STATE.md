@@ -1,8 +1,6 @@
 # ZeroS3 Dot research state
 
-- MA110 CLOSED: EFFECTIVE allocation-only body-token slabs. Prefer arena-only source; mask/descriptor/stack/handler controls remain experimental.
-- Measured closed DF41 0b19341d42fc7d41d35b5f1b88e9794040a7d427 plus existing audit stack through MA108. DF42 8dc73d466158b87c3eefcea7778a3328889070b3 last observed active qualification.
-- Source and reproducibility under MA110. Full-operation speed not established; all new layouts preserve existing wire.
-- Next MA111 from repCLcompactTableSlots in the audited source, prioritize row-order slot placement and ordering/merge costs before LR64.
-
-- Preferred arena source SHA-256: 15e526b5216b7c3bd485d56f667b7b345929ce230bbc21c5c847936beb088aab.
+- MA111 ACTIVE. Owner token: 4167a01cc52c4fd087c60c2d736e09c6. Heartbeat: 2026-12-06T02:39:08Z. Lease: 45 minutes.
+- Closed DF41 0b19341d42fc7d41d35b5f1b88e9794040a7d427 plus preferred MA110 arena source 15e526b5216b7c3bd485d56f667b7b345929ce230bbc21c5c847936beb088aab. Latest observed DF42 1e44cd317f597902c204b318ec509d616ffac470 is an active final qualification heartbeat, not a close.
+- Contiguous slot collector and budget audit. Test stable sorter, ordered output scatter with original ReaderAt order, and the monotonically increasing first-owner count lane; baseline remains unchanged until exact controls.
+- Only audit/dot publication.
