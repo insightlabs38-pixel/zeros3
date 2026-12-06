@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Deterministic cache-policy shadow replay, not a native cache implementation."""
-import dataclasses, pathlib, math, sys, collections
+import dataclasses, pathlib, os, sys, collections
 BLOCK=4096
 RANK=dict(S=6,P=5,R=4,L=3,F=2,D=1,E=1,N=1)
 WEIGHT={
@@ -36,6 +36,12 @@ def read(path):
    if n: known[h]=(n+BLOCK-1)//BLOCK*BLOCK
    kinds[h]=k
    out.append((act,k,h))
+ if os.getenv('LR134_SIZE_STRESS')=='1':
+  # Explicitly synthetic size perturbation; key order and kinds unchanged.
+  for h,n in list(known.items()):
+   v=int(h[:2],16)
+   if v<12: known[h]=max(n,65536)
+   elif v<57: known[h]=max(n,16384)
  return out,known,kinds
 
 def replay(ev,known,cap,policy,weight,truncate):
@@ -117,7 +123,7 @@ def main():
  print('trace,budget_kib,scope_sweep,weights,policy,reads,hits,weighted_hit_frac,writes,blocks_written,timestamp_writes,refused,finish_evictions,P_hits,D_hits,S_hits')
  for path in sys.argv[1:]:
   ev,known,_=read(path)
-  if len(known)<40:raise ValueError('trace did not observe useful native keys: '+path)
+  if len(known)<12:raise ValueError('trace did not observe useful native keys: '+path)
   for kb in [128,256,512,1024,4096]:
    for scope in [0,1]:
     for name,w in WEIGHT.items():

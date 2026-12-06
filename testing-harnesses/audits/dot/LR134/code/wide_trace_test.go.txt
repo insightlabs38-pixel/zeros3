@@ -1,0 +1,57 @@
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func TestLR134WholeTrace(t *testing.T) {
+	root := os.Getenv("LR134_GOROOT")
+	if root == "" {
+		t.Skip("set GOROOT corpus")
+	}
+	l := newAuthLab(t)
+	names := []string{"server", "json", "parser", "transport", "sql", "heap", "proc", "elf", "value", "x509", "unicode"}
+	paths := []string{"net/http/server.go", "encoding/json/decode.go", "go/parser/parser.go", "net/http/transport.go", "database/sql/sql.go", "runtime/mheap.go", "runtime/proc.go", "debug/elf/elf.go", "reflect/value.go", "crypto/x509/x509.go", "unicode/tables.go"}
+	data := make([][]byte, len(names))
+	for i, path := range paths {
+		b, e := os.ReadFile(filepath.Join(root, "src", path))
+		if e != nil {
+			t.Fatal(e)
+		}
+		data[i] = b
+		fmt.Printf("LR134SRC key=%s bytes=%d sha256=%x\n", names[i], len(b), sha256.Sum256(b))
+		l.put(names[i], b)
+		if i%2 == 0 {
+			l.put(names[i], b5Mutate(b, uint64(50010+i), 4))
+		}
+	}
+	l.reclaim()
+	for ep := 0; ep < 14; ep++ {
+		if ep%4 == 2 {
+			k := ep / 4 % len(names)
+			data[k] = b5Mutate(data[k], uint64(13600+ep), 3)
+			l.put(names[k], data[k])
+		}
+		p := df24Policy(OptimizePolicy{})
+		p.Apply = false
+		if ep%5 == 1 {
+			p.Prefix = "server"
+		}
+		if ep%5 == 3 {
+			p.Prefix = "json"
+		}
+		if ep%7 == 5 {
+			p.Discovery = "sketch"
+		}
+		fmt.Printf("L134 epoch %d profile=whole-wide prefix=%s discovery=%s\n", ep, p.Prefix, p.Discovery)
+		if _, e := l.s.AuthorityOptimize(context.Background(), p); e != nil {
+			t.Fatal(e)
+		}
+		fmt.Printf("L134 end %d\n", ep)
+	}
+}
