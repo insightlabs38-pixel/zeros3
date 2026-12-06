@@ -1,0 +1,193 @@
+package main
+
+import (
+	"bufio"
+	"bytes"
+	"fmt"
+	"hash/crc32"
+	"io"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+)
+
+type ma218Rec struct {
+	key  string
+	idx  int64
+	size int
+}
+
+func ma218Records(t *testing.T, path string) []ma218Rec {
+	f, e := os.Open(path)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer f.Close()
+	var out []ma218Rec
+	scan := bufio.NewScanner(f)
+	for scan.Scan() {
+		a := strings.Split(scan.Text(), "\t")
+		if len(a) != 4 || a[0] != "P82" {
+			t.Fatal(scan.Text())
+		}
+		i, e := strconv.ParseInt(a[2], 10, 64)
+		if e != nil {
+			t.Fatal(e)
+		}
+		n, e := strconv.Atoi(a[3])
+		if e != nil || n < 1 || n > int(remotePageBytes) {
+			t.Fatal(a[3])
+		}
+		out = append(out, ma218Rec{a[1], i, n})
+	}
+	if e = scan.Err(); e != nil {
+		t.Fatal(e)
+	}
+	return out
+}
+
+func TestMA218NativeHistoricTrace(t *testing.T) {
+	path := os.Getenv("MA218_TRACE")
+	if path == "" {
+		t.Skip("set MA218_TRACE to a preserved LR82 capture")
+	}
+	in, e := os.ReadFile(os.Getenv("MA218_PAYLOAD"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	mib, e := strconv.ParseInt(os.Getenv("MA218_CAP_MIB"), 10, 64)
+	if e != nil || mib < 1 {
+		t.Fatal("set MA218_CAP_MIB")
+	}
+	rows := ma218Records(t, path)
+	if len(rows) == 0 {
+		t.Fatal("empty trace")
+	}
+	old := remoteDiskOpenFiles
+	remoteDiskOpenFiles = 4
+	defer func() { remoteDiskOpenFiles = old }()
+	root := t.TempDir()
+	var stats remoteStats
+	disk := openRemoteDiskCache(root, mib<<20, &stats)
+	defer func() { disk.close() }()
+	bytesOf := func(r ma218Rec) []byte {
+		// Reproduce actual access order, not confidential original body bytes;
+		// each source choice is immutable and tied to key/page identity.
+		pos := (uint64(crc32.ChecksumIEEE([]byte(r.key))) + uint64(r.idx)*77509) % uint64(len(in)-int(remotePageBytes))
+		return in[pos : pos+uint64(r.size)]
+	}
+	for phase := range 3 {
+		if phase > 0 {
+			disk.close()
+			disk = openRemoteDiskCache(root, mib<<20, &stats)
+		}
+		begin := time.Now()
+		beforeW, beforeE := stats.DiskWrites.Load(), stats.DiskEvictions.Load()
+		var missed, misses, hit, touched int64
+		for pos := range rows {
+			idx := pos
+			if phase == 2 {
+				idx = len(rows) - pos - 1
+			}
+			r := rows[idx]
+			expected := bytesOf(r)
+			if got, ok := disk.get(r.key, r.idx, r.size); ok {
+				if !bytes.Equal(got, expected) {
+					t.Fatalf("wrong accepted bytes for %s:%d", r.key, r.idx)
+				}
+				hit++
+			} else {
+				miss, ok := int64(r.size), r.size > 0
+				if !ok {
+					t.Fatal("invalid fixture")
+				}
+				missed += miss
+				misses++
+				disk.put(r.key, r.idx, expected)
+			}
+			touched++
+			disk.mu.Lock()
+			opening := disk.open
+			disk.mu.Unlock()
+			if opening > 4 {
+				t.Fatal("descriptor budget exceeded")
+			}
+		}
+		reported := disk.bytes()
+		entries, e := os.ReadDir(root)
+		if e != nil {
+			t.Fatal(e)
+		}
+		var used int64
+		for _, entry := range entries {
+			if !strings.HasSuffix(entry.Name(), ".rpc") {
+				t.Fatal("wrong format name")
+			}
+			file, e := os.Open(filepath.Join(root, entry.Name()))
+			if e != nil {
+				t.Fatal(e)
+			}
+			if e = file.Sync(); e != nil {
+				t.Fatal(e)
+			}
+			if e = file.Close(); e != nil {
+				t.Fatal(e)
+			}
+			used += allocatedBytes(filepath.Join(root, entry.Name()))
+		}
+		if used > mib<<20 {
+			t.Fatalf("extent bytes %d exceed %d MiB", used, mib)
+		}
+		fmt.Printf("MA218T pages=%d cib=%d phase=%d exact=%d hits=%d misses=%d miss_bytes=%d writes=%d evictions=%d files=%d reported=%d physical=%d ns=%d\n", ma218Pages, mib, phase, touched, hit, misses, missed, stats.DiskWrites.Load()-beforeW, stats.DiskEvictions.Load()-beforeE, len(entries), reported, used, time.Since(begin).Nanoseconds())
+	}
+}
+
+func TestMA218TornAndIdentity(t *testing.T) {
+	root := t.TempDir()
+	var stats remoteStats
+	c := openRemoteDiskCache(root, 16<<20, &stats)
+	defer c.close()
+	p := bytes.Repeat([]byte("a"), int(remotePageBytes))
+	q := bytes.Repeat([]byte("b"), int(remotePageBytes))
+	n1 := remoteDiskName("scope", "key", "sha-a")
+	n2 := remoteDiskName("scope", "key", "sha-b")
+	var i int64 = 257
+	if ma218Pages > 0 {
+		i = ma218Pages + 1
+	}
+	c.put(n1, i, p)
+	c.put(n2, i, q)
+	dst := make([]byte, len(q))
+	got, ok := c.get(n2, i, len(q))
+	if !ok || !bytes.Equal(got, q) {
+		t.Fatal("generation alias")
+	}
+	n, slot := ma218DiskSlot(n1, i)
+	f, e := os.OpenFile(filepath.Join(root, n), os.O_RDWR, 0600)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer f.Close()
+	// Keep only part of the disposable slot and require a miss, not a zero-filled hit.
+	if e = f.Truncate(slot*c.slot() + int64(len(p))/2); e != nil {
+		t.Fatal(e)
+	}
+	if _, e = f.ReadAt(dst, slot*c.slot()); e != io.EOF {
+		t.Fatalf("wanted short physical slot, got %v", e)
+	}
+	if _, ok = c.get(n1, i, len(p)); ok {
+		t.Fatal("accepted torn cache slot")
+	}
+	c.put(n1, i, p)
+	got, ok = c.get(n1, i, len(p))
+	if !ok || !bytes.Equal(got, p) {
+		t.Fatal("refill failed")
+	}
+	got, ok = c.get(n2, i, len(q))
+	if !ok || !bytes.Equal(got, q) {
+		t.Fatal("other identity changed")
+	}
+}

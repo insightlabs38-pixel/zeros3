@@ -1,0 +1,87 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -43575,6 +43575,29 @@
+ 
+ const remoteDiskMagic = "ZRCP"
+ 
++// Lab only: use small scoped files as a reclaim unit for large sparse objects.
++var ma218Pages = func() int64 {
++	v, _ := strconv.ParseInt(os.Getenv("ZEROS3_MA218_PAGES"), 10, 64)
++	if v == 64 || v == 256 || v == 512 {
++		return v
++	}
++	return 0
++}()
++
++func ma218DiskSlot(name string, idx int64) (string, int64) {
++	if ma218Pages == 0 {
++		return name, idx
++	}
++	// Preserve original identity prefix and bind to layout width and group id.
++	// Existing .rpc files remain counted and evictable but are not admitted as hits.
++	base := strings.TrimSuffix(name, ".rpc")
++	var key [96]byte
++	b := append(key[:0], base...)
++	b = strconv.AppendInt(append(b, '.', 's'), ma218Pages, 10)
++	b = strconv.AppendInt(append(b, '.'), idx/ma218Pages, 10)
++	return string(append(b, ".rpc"...)), idx % ma218Pages
++}
++
+ type remoteDiskCache struct {
+ 	dir   string
+ 	limit int64
+@@ -43760,7 +43783,8 @@
+ // getWithScratch can reuse an unretained full-page read buffer after a miss.
+ // An intact page transfers its backing storage to the caller.
+ func (c *remoteDiskCache) getWithScratch(name string, idx int64, n int, scratch *[]byte) ([]byte, bool) {
+-	f, fh := c.file(name, false)
++	diskName, slot := ma218DiskSlot(name, idx)
++	f, fh := c.file(diskName, false)
+ 	if f == nil {
+ 		c.stats.DiskMisses.Add(1)
+ 		return nil, false
+@@ -43775,7 +43799,7 @@
+ 	} else {
+ 		buf = make([]byte, n+8)
+ 	}
+-	if _, err := fh.ReadAt(buf, idx*c.slot()); err != nil {
++	if _, err := fh.ReadAt(buf, slot*c.slot()); err != nil {
+ 		c.stats.DiskMisses.Add(1)
+ 		return nil, false
+ 	}
+@@ -43867,11 +43891,12 @@
+ 
+ // put stores page idx of the object cached as name (best effort).
+ func (c *remoteDiskCache) put(name string, idx int64, data []byte) {
++	name, slot := ma218DiskSlot(name, idx)
+ 	f, fh := c.file(name, true)
+ 	if f == nil {
+ 		return
+ 	}
+-	reserve := c.writeCharge(idx*c.slot(), int64(len(data)+8))
++	reserve := c.writeCharge(slot*c.slot(), int64(len(data)+8))
+ 	if !cacheSpare(c.dir, reserve) {
+ 		c.mu.Lock()
+ 		c.evictTo(name, c.used/2)
+@@ -43900,7 +43925,7 @@
+ 	copy(buf, data)
+ 	copy(buf[len(data):], remoteDiskMagic)
+ 	binary.LittleEndian.PutUint32(buf[len(data)+4:], remoteDiskCRC(idx, data))
+-	if _, err := fh.WriteAt(buf, idx*c.slot()); err != nil {
++	if _, err := fh.WriteAt(buf, slot*c.slot()); err != nil {
+ 		return
+ 	}
+ 	c.stats.DiskWrites.Add(1)
+@@ -43914,9 +43939,10 @@
+ 	if width <= 0 || width > remotePageBytes {
+ 		return
+ 	}
+-	if f, fh := c.file(name, false); f != nil {
++	diskName, slot := ma218DiskSlot(name, idx)
++	if f, fh := c.file(diskName, false); f != nil {
+ 		var word [8]byte
+-		off := idx*c.slot() + width
++		off := slot*c.slot() + width
+ 		// Do not manufacture a sparse block when invalidating an absent
+ 		// page. This is only a hint: the real reader still checks the bytes.
+ 		if _, err := fh.ReadAt(word[:], off); err != nil || string(word[:4]) != remoteDiskMagic {
