@@ -1,0 +1,20 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR81HashPages/131072         	    2156	     74080 ns/op	1769.32 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR81HashPages/131072         	    2376	     73951 ns/op	1772.41 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR81HashPages/131072         	    2425	     75224 ns/op	1742.42 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR81HashPages/131072         	    2442	     79217 ns/op	1654.59 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR81HashPages/131072         	    2264	     83110 ns/op	1577.08 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR81HashPages/2097152        	     140	   1672901 ns/op	1253.60 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR81HashPages/2097152        	     127	   1248763 ns/op	1679.38 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR81HashPages/2097152        	     139	   1521582 ns/op	1378.27 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR81HashPages/2097152        	     145	   1264562 ns/op	1658.40 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR81HashPages/2097152        	     120	   1279943 ns/op	1638.47 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR81HashPages/8388608        	      33	   5005734 ns/op	1675.80 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR81HashPages/8388608        	      36	   5412036 ns/op	1549.99 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR81HashPages/8388608        	      34	   5761782 ns/op	1455.91 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR81HashPages/8388608        	      33	   5340521 ns/op	1570.75 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR81HashPages/8388608        	      33	   9666501 ns/op	 867.80 MB/s	       0 B/op	       0 allocs/op
+PASS
+ok  	command-line-arguments	4.133s
