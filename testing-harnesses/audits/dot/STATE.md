@@ -1,2 +1,2 @@
 # Audit checkpoint
-MA198 active: bounded streaming read of unchanged native locator metadata. Phase checks available; exact end-to-end validation continues.
+MA198 complete: bounded streaming reopen of persisted locator metadata selected. Checks and stored format unchanged. Next: isolate and qualify merge-cursor and writer overhead.

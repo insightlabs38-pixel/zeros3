@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -6016,6 +6016,8 @@
+ 
+ // openLocRun reads a run's resident sections and validates them; the rows
+ // are checked as they are read.
++var ma198ReadCap int64 = 64 << 10
++
+ func openLocRun(dir, name string, stats *locRunStats, cache *locRowCache) (*locRun, error) {
+ 	f, err := os.Open(filepath.Join(dir, name))
+ 	if err != nil {
+@@ -6048,7 +6050,7 @@
+ 	r := &locRun{id: locRunIDs.Add(1), cache: cache, name: name, f: f, count: int(count), distinct: int(distinct), nb: nb, bytes: size, stats: stats}
+ 	nbk := 1 << nb
+ 	off := locRunHeader + int64(count)*locRunRow
+-	br := bufio.NewReaderSize(io.NewSectionReader(f, off, size-off), int(min(size-off, 64<<10)))
++	br := bufio.NewReaderSize(io.NewSectionReader(f, off, size-off), int(min(size-off, ma198ReadCap)))
+ 	if err := r.readBounds(br, nbk, binary.LittleEndian.Uint32(hdr[28:])); err != nil {
+ 		return fail(err)
+ 	}
