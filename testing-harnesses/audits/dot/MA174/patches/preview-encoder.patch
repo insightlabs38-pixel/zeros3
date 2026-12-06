@@ -1,0 +1,52 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -63110,7 +63110,7 @@
+ 	return n
+ }
+ 
+-func priceDeltaResidual173(candidates []deltaSketch173, target []byte, incumbent int) []byte {
++func priceDeltaResidual173(candidates []deltaSketch173, target []byte, incumbent int, recycle *[]uint64, sample int) []byte {
+ 	if len(candidates) == 0 || incumbent < 96 {
+ 		return nil
+ 	}
+@@ -63125,7 +63125,18 @@
+ 	if k < 0 {
+ 		return nil
+ 	}
+-	blob, refs, e := xdEncode([]xdSrc{candidates[k].src}, target, 128<<10)
++	src := candidates[k].src
++	p := dwDcoreDefaultParams()
++	p.MinSampleBits = sample
++	idx, e := dwDcoreBuildIndexInto([][]byte{src.data}, p, recycle)
++	if e != nil {
++		return nil
++	}
++	ops := idx.Match(target)
++	if recycle != nil {
++		*recycle = idx.table
++	}
++	blob, refs, e := xdEncodeOps([]xdSrc{src}, xdFromDw(ops), target, 128<<10)
+ 	if e != nil || len(refs) != 1 || len(blob)+16 >= incumbent {
+ 		return nil
+ 	}
+@@ -63218,6 +63229,11 @@
+ 	st.BaseReusedChunks, st.BaseReusedLogicalBytes = cnt.refChunks, cnt.refBytes
+ 	st.PayloadChunks, st.PayloadLogicalBytes = cnt.payloadChunks, cnt.payloadBytes
+ 	var sketch173 []deltaSketch173
++	var recycle174 []uint64
++	sample174 := 0
++	if bp.uniqueBytes >= 512<<10 {
++		sample174 = 3
++	}
+ 	if residual && changesOnly && cnt.payloadChunks > 0 {
+ 		sketch173 = s.deltaBaseSketch173(bp)
+ 	}
+@@ -63283,7 +63299,7 @@
+ 			return bundleErr("chunk %x is %d bytes in the store but %d in its manifest", c.sha, len(data), c.length)
+ 		}
+ 		payload, codec := comp.encode(data)
+-		if b := priceDeltaResidual173(sketch173, data, len(payload)); b != nil {
++		if b := priceDeltaResidual173(sketch173, data, len(payload), &recycle174, sample174); b != nil {
+ 			payload, codec = b, deltaResidualCodec173
+ 		}
+ 		binary.BigEndian.PutUint32(rec[36:], uint32(len(payload)))

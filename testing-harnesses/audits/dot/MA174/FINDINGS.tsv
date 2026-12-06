@@ -1,0 +1,7 @@
+lane	MA173	dense_small_sampled_large	disposition
+jq_tar_p2	196.6 ms; 91.72 MB; 129762 B	111.3 ms; 22.22 MB; 130230 B	preview improvement
+jq_tar_p4	191.6 ms; 97.64 MB	123.9 ms; 23.30 MB	replicated
+lz4_tar_p2	114.1 ms; 65.93 MB; 170527 B	66.2 ms; 18.08 MB; 168011 B	replicated
+litestream_tar_wire	3104 B	3104 B; uniform sampled 3191 B	guard effective
+litestream_tree_p2	8.35 ms	13.21 ms	tiny-case wall regression
+dense_table_reuse_all	original bytes	exact digest equality	reuse independent
