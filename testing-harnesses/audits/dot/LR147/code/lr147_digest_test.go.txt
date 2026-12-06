@@ -1,0 +1,150 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/json"
+	"fmt"
+	"hash/crc32"
+	"runtime"
+	"runtime/debug"
+	"testing"
+	"time"
+)
+
+type lr147ProofWriter struct {
+	sum    [32]byte
+	writes int
+	ok     bool
+	n      int
+}
+
+// The Go 1.27 encoder writes one complete framed value today. If it
+// ever uses multiple writes, finish deliberately takes the legacy path.
+func (w *lr147ProofWriter) Write(p []byte) (int, error) {
+	w.writes++
+	if w.writes != 1 || len(p) == 0 || p[len(p)-1] != '\n' {
+		w.ok = false
+		return len(p), nil
+	}
+	w.n = len(p) - 1
+	w.ok = true
+	if w.n > maxSnapshotPayload {
+		return len(p), nil
+	}
+	payload := p[:w.n]
+	h := snapshotHeader178(w.n)
+	crc := crc32.Update(crc32.Checksum(h[:], castagnoliTable), castagnoliTable, payload)
+	var tail [4]byte
+	binary.BigEndian.PutUint32(tail[:], crc)
+	hash := sha256.New()
+	hash.Write(h[:])
+	hash.Write(payload)
+	hash.Write(tail[:])
+	hash.Sum(w.sum[:0])
+	return len(p), nil
+}
+
+func lr147Finish(d snapshotDescriptorV1, w lr147ProofWriter, e error) ([32]byte, error) {
+	if e != nil {
+		return [32]byte{}, e
+	}
+	if w.ok && w.writes == 1 {
+		if w.n > maxSnapshotPayload {
+			return [32]byte{}, fmt.Errorf("snapshot descriptor payload of %d bytes exceeds max %d", w.n, maxSnapshotPayload)
+		}
+		return w.sum, nil
+	}
+	return lr147Stock(d)
+}
+
+func lr147Direct(d snapshotDescriptorV1) ([32]byte, error) {
+	var w lr147ProofWriter
+	e := json.NewEncoder(&w).Encode(d)
+	return lr147Finish(d, w, e)
+}
+
+func lr147Stock(d snapshotDescriptorV1) ([32]byte, error) {
+	p, e := snapshotPayload178(d)
+	if e != nil {
+		return [32]byte{}, e
+	}
+	return (snapshotPortable178{payload: p}).sum(), nil
+}
+
+func lr147Fixture(n int) snapshotDescriptorV1 {
+	d := snapshotDescriptorV1{SnapshotID: "00000000-0000-7000-8000-000000000001", SnapshotFormatVersion: snapshotFormatVersion, CreatedAt: time.Date(2026, 12, 6, 0, 29, 0, 123000, time.UTC), SourceBucket: "retained", SourcePrefix: "branch/é<&>\u2028"}
+	for i := range n {
+		d.Entries = append(d.Entries, snapshotEntryV1{Key: fmt.Sprintf("assets/%08d/é<&>", i), ManifestUUID: "00000000-0000-7000-8000-000000000123", ManifestSHA256: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef", ContentType: "application/octet-stream", Size: 42, ETag: "v0"})
+	}
+	return d
+}
+
+func TestLR147WriterFallback(t *testing.T) {
+	d := lr147Fixture(12)
+	want, e := lr147Stock(d)
+	if e != nil {
+		t.Fatal(e)
+	}
+	var buf bytes.Buffer
+	if e = json.NewEncoder(&buf).Encode(d); e != nil {
+		t.Fatal(e)
+	}
+	raw := buf.Bytes()
+	for i := range len(raw) + 1 {
+		var w lr147ProofWriter
+		w.Write(raw[:i])
+		w.Write(raw[i:])
+		got, e := lr147Finish(d, w, nil)
+		if e != nil || got != want || w.ok {
+			t.Fatalf("split %d: %x %v ok=%t", i, got, e, w.ok)
+		}
+	}
+	d.CreatedAt = time.Date(10000, 1, 1, 0, 0, 0, 0, time.UTC)
+	_, se := lr147Stock(d)
+	_, de := lr147Direct(d)
+	if se == nil || fmt.Sprint(se) != fmt.Sprint(de) {
+		t.Fatalf("%v %v", se, de)
+	}
+}
+
+func TestLR147DigestOnly(t *testing.T) {
+	old := debug.SetGCPercent(-1)
+	defer debug.SetGCPercent(old)
+	for _, n := range []int{0, 1, 128, 8192, 65536} {
+		d := lr147Fixture(n)
+		frame, e := encodeSnapshotDescriptor(d)
+		if e != nil {
+			t.Fatal(e)
+		}
+		want := sha256.Sum256(frame)
+		for rep := range 7 {
+			for arm := range 4 {
+				mode := (rep + arm) % 4
+				runtime.GC()
+				runtime.GC()
+				var a, b runtime.MemStats
+				runtime.ReadMemStats(&a)
+				start := time.Now()
+				var got [32]byte
+				switch mode {
+				case 0, 2:
+					got, e = lr147Stock(d)
+				case 1:
+					got, e = lr147Direct(d)
+				case 3:
+					var p []byte
+					p, e = encodeSnapshotDescriptor(d)
+					got = sha256.Sum256(p)
+				}
+				elapsed := time.Since(start)
+				runtime.ReadMemStats(&b)
+				if e != nil || got != want {
+					t.Fatalf("%d %d %x %x %v", n, mode, got, want, e)
+				}
+				fmt.Printf("LR147 n=%d rep=%d mode=%d ns=%d heap=%d alloc=%d bytes=%d proof=%x\n", n, rep, mode, elapsed.Nanoseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs, len(frame), got)
+			}
+		}
+	}
+}
