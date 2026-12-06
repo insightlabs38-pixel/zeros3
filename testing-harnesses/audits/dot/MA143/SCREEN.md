@@ -1,0 +1,5 @@
+# MA143 source-side native open count screen
+
+180 real stage trials across raw-deferred, verified, and serial dictionary paths. All matched groups have the same ordered payloads, dictionary counts and pack ID. Grouped raw/verified reads dropped from 384 opens to about 10–15 at two workers. One 96-record pack dropped from 96 to 3–4; deliberately alternating sources stayed near 384. Grouped serial dictionary staging dropped 512 opens to 8, including an actual two-record paid dictionary in the wide case; one source dropped 192 to 1. Alternating serial stayed at 512.
+
+Verified source reads still refuse corrupted payloads. The raw-deferred caller still passes raw bytes only to a private builder, and the corrupted staged output is rejected at the normal full pack proof. Timing and small-case allocation ratios were noisy; the apparently slow 64 KiB grouped dictionary case needs a warmed same-source paired control before making performance claims. Native fail-closed/raw, preset fallback, default nil-handle path, remote overlay, race and build qualification follow.
