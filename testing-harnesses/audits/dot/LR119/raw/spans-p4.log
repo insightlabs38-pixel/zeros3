@@ -1,0 +1,40 @@
+=== RUN   TestLR119VerifiedMultipartSpanReuse
+=== RUN   TestLR119VerifiedMultipartSpanReuse/real-aligned
+LR119SPAN real-aligned 0 0 853 0 0 853 81916651
+LR119SPAN real-aligned 0 1 853 853 853 0 80946058
+LR119SPAN real-aligned 1 1 853 853 853 0 79558691
+LR119SPAN real-aligned 1 0 853 0 0 853 94157102
+LR119SPAN real-aligned 2 0 853 0 0 853 90752455
+LR119SPAN real-aligned 2 1 853 853 853 0 86127313
+LR119SPAN real-aligned 3 1 853 853 853 0 84269252
+LR119SPAN real-aligned 3 0 853 0 0 853 88874114
+LR119SPAN real-aligned 4 0 853 0 0 853 76580331
+LR119SPAN real-aligned 4 1 853 853 853 0 70530562
+=== RUN   TestLR119VerifiedMultipartSpanReuse/real-shift
+LR119SPAN real-shift 0 0 853 0 0 853 93273377
+LR119SPAN real-shift 0 1 853 853 851 2 78769502
+LR119SPAN real-shift 1 1 853 853 851 2 82371011
+LR119SPAN real-shift 1 0 853 0 0 853 73169961
+LR119SPAN real-shift 2 0 853 0 0 853 98734539
+LR119SPAN real-shift 2 1 853 853 851 2 383576102
+LR119SPAN real-shift 3 1 853 853 851 2 72542084
+LR119SPAN real-shift 3 0 853 0 0 853 70684374
+LR119SPAN real-shift 4 0 853 0 0 853 64197105
+LR119SPAN real-shift 4 1 853 853 851 2 68015521
+=== RUN   TestLR119VerifiedMultipartSpanReuse/zero-shift
+LR119SPAN zero-shift 0 0 192 0 0 192 82955587
+LR119SPAN zero-shift 0 1 192 192 64 128 71773516
+LR119SPAN zero-shift 1 1 192 192 64 128 69937203
+LR119SPAN zero-shift 1 0 192 0 0 192 67495317
+LR119SPAN zero-shift 2 0 192 0 0 192 67960237
+LR119SPAN zero-shift 2 1 192 192 64 128 64827395
+LR119SPAN zero-shift 3 1 192 192 64 128 75166380
+LR119SPAN zero-shift 3 0 192 0 0 192 66483506
+LR119SPAN zero-shift 4 0 192 0 0 192 67244463
+LR119SPAN zero-shift 4 1 192 192 64 128 69091383
+--- PASS: TestLR119VerifiedMultipartSpanReuse (3.25s)
+    --- PASS: TestLR119VerifiedMultipartSpanReuse/real-aligned (1.04s)
+    --- PASS: TestLR119VerifiedMultipartSpanReuse/real-shift (1.33s)
+    --- PASS: TestLR119VerifiedMultipartSpanReuse/zero-shift (0.89s)
+PASS
+ok  	zeros3	3.258s

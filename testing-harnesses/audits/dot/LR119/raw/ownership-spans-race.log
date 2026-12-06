@@ -1,0 +1,51 @@
+=== RUN   TestLR119OwnershipAtAbortBoundaries
+=== RUN   TestLR119OwnershipAtAbortBoundaries/partial-read
+LR119POOL partial-read requested=6 available-to-return=5 stranded=1 bytes=786432
+=== RUN   TestLR119OwnershipAtAbortBoundaries/sink-failure
+LR119POOL sink-failure requested=6 available-to-return=5 stranded=1 bytes=786432
+=== RUN   TestLR119OwnershipAtAbortBoundaries/queued-sibling
+LR119POOL queued-sibling requested=6 available-to-return=4 stranded=2 bytes=1572864
+--- PASS: TestLR119OwnershipAtAbortBoundaries (0.00s)
+    --- PASS: TestLR119OwnershipAtAbortBoundaries/partial-read (0.00s)
+    --- PASS: TestLR119OwnershipAtAbortBoundaries/sink-failure (0.00s)
+    --- PASS: TestLR119OwnershipAtAbortBoundaries/queued-sibling (0.00s)
+=== RUN   TestLR119VerifiedMultipartSpanReuse
+=== RUN   TestLR119VerifiedMultipartSpanReuse/real-aligned
+LR119SPAN real-aligned 0 0 853 0 0 853 647984840
+LR119SPAN real-aligned 0 1 853 853 853 0 975432145
+LR119SPAN real-aligned 1 1 853 853 853 0 597969918
+LR119SPAN real-aligned 1 0 853 0 0 853 609981291
+LR119SPAN real-aligned 2 0 853 0 0 853 606763626
+LR119SPAN real-aligned 2 1 853 853 853 0 1119193680
+LR119SPAN real-aligned 3 1 853 853 853 0 606834218
+LR119SPAN real-aligned 3 0 853 0 0 853 673981123
+LR119SPAN real-aligned 4 0 853 0 0 853 1061795417
+LR119SPAN real-aligned 4 1 853 853 853 0 602908866
+=== RUN   TestLR119VerifiedMultipartSpanReuse/real-shift
+LR119SPAN real-shift 0 0 853 0 0 853 636402221
+LR119SPAN real-shift 0 1 853 853 851 2 607034874
+LR119SPAN real-shift 1 1 853 853 851 2 839404756
+LR119SPAN real-shift 1 0 853 0 0 853 597404873
+LR119SPAN real-shift 2 0 853 0 0 853 617957291
+LR119SPAN real-shift 2 1 853 853 851 2 593640607
+LR119SPAN real-shift 3 1 853 853 851 2 1086202468
+LR119SPAN real-shift 3 0 853 0 0 853 969834712
+LR119SPAN real-shift 4 0 853 0 0 853 1158266842
+LR119SPAN real-shift 4 1 853 853 851 2 960415094
+=== RUN   TestLR119VerifiedMultipartSpanReuse/zero-shift
+LR119SPAN zero-shift 0 0 192 0 0 192 724523499
+LR119SPAN zero-shift 0 1 192 192 64 128 697333828
+LR119SPAN zero-shift 1 1 192 192 64 128 664759233
+LR119SPAN zero-shift 1 0 192 0 0 192 623136526
+LR119SPAN zero-shift 2 0 192 0 0 192 663188787
+LR119SPAN zero-shift 2 1 192 192 64 128 695969937
+LR119SPAN zero-shift 3 1 192 192 64 128 699181694
+LR119SPAN zero-shift 3 0 192 0 0 192 711324054
+LR119SPAN zero-shift 4 0 192 0 0 192 732815764
+LR119SPAN zero-shift 4 1 192 192 64 128 675606092
+--- PASS: TestLR119VerifiedMultipartSpanReuse (27.30s)
+    --- PASS: TestLR119VerifiedMultipartSpanReuse/real-aligned (9.19s)
+    --- PASS: TestLR119VerifiedMultipartSpanReuse/real-shift (9.71s)
+    --- PASS: TestLR119VerifiedMultipartSpanReuse/zero-shift (8.39s)
+PASS
+ok  	zeros3	28.326s

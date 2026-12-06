@@ -1,2 +1,2 @@
 # Audit checkpoint
-LR119 active: audit ingest CPU, local verified spans, and ownership; MA181 complete.
+LR119 complete: keep digest topology, prioritize abort buffer ownership in MA182 and verified local recuts next.
