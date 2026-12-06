@@ -1,0 +1,84 @@
+=== RUN   TestMA128Corpus
+CORPUS128	zeros3.go	160	844918	c7302a91b5dc4d1b284fadd56eb0d76b38d1ec18e284e3a2dfb2db2e47b8e6c8
+CORPUS128	sqlite3.c	160	789095	1df7da0108479f559af3e0670eadbd642c345b7c7a365697830d45c1828d8095
+CORPUS128	go	160	1217969	d86e577bc1259e048d3a616121bbe5b602c14369dd6c02f6dbf5d471f5e9a27f
+CORPUS128	yellow-2024-02.parquet	160	2558288	f9f45ba1477092b5ee874b6bb2343e5ecf03f562e678a4197dd35651af42d148
+--- PASS: TestMA128Corpus (0.20s)
+=== RUN   TestMA128DiagnosticContinuation
+DIAGNOSTIC128	[record-payload:4 record-header:11 pack-body:-1]	23
+--- PASS: TestMA128DiagnosticContinuation (0.00s)
+=== RUN   TestMA127Physical
+=== RUN   TestMA127Physical/small
+PACK127	small	25033	15737	747f9f0d9dd7954ad24d7bdb48e9d87a292d94fe479f8bc297a5f2a59d6619f4	[11 85 0 0 0 0 0 0]	false
+=== RUN   TestMA127Physical/preset
+PACK127	preset	54038	13826	37ca9213de958c6bf2e2b91011be39e096b131f0d0f29592945d469df87def27	[11 3 0 0 82 0 0 0]	false
+=== RUN   TestMA127Physical/fallback
+PACK127	fallback	171467	162171	48fea71202af526738aaa86a5b3f845a91a0b476033f8290532a93b3e3b4f942	[12 84 0 0 0 0 0 0]	true
+=== RUN   TestMA127Physical/blocked
+PACK127	blocked	394466	354254	e873849c238a9df8b21ebaf144d6799a61724b4410f69706e28b0df54b645e85	[14 54 28 0 0 0 0 0]	true
+=== RUN   TestMA127Physical/native
+PACK127	native	360275	350979	69c4c2583d2e7438c51c20b82d365412f342a2a579d99edabddfb68d5288e173	[14 82 0 0 0 0 0 0]	true
+=== RUN   TestMA127Physical/native-direct
+PACK127	native-direct	366873	357577	ad915c43d5685cada32a3b98b004e70c9eddb50cff0799eb92d4d432f6b49d18	[14 0 0 0 0 0 82 0]	true
+=== RUN   TestMA127Physical/toggle
+PACK127	toggle	25411	16115	2035f7ffa94c96759befab6cb4930274e889bd22621f3244163f1051ef48efac	[24 72 0 0 0 0 0 0]	true
+--- PASS: TestMA127Physical (0.21s)
+    --- PASS: TestMA127Physical/small (0.00s)
+    --- PASS: TestMA127Physical/preset (0.00s)
+    --- PASS: TestMA127Physical/fallback (0.01s)
+    --- PASS: TestMA127Physical/blocked (0.03s)
+    --- PASS: TestMA127Physical/native (0.08s)
+    --- PASS: TestMA127Physical/native-direct (0.08s)
+    --- PASS: TestMA127Physical/toggle (0.00s)
+=== RUN   TestMA128Scrub
+=== RUN   TestMA128Scrub/tiny-64
+SCRUB128	tiny-64	24	2957	a03854a15b6db50866c70e46363ed9a644c1a3b39fdcf83e58ec6a74c9f043b9
+=== RUN   TestMA128Scrub/small-768
+SCRUB128	small-768	192	24825	b2d12970a9d69354bec232723d659be9dd32d473fb8d72b4789d9be26a9aed30
+=== RUN   TestMA128Scrub/medium-4k
+SCRUB128	medium-4k	512	79437	9a736566b4eec43eb48d8f8fe6c3f9cce2be91f5826f9d49264d1f55fe25fd2e
+=== RUN   TestMA128Scrub/raw-large
+SCRUB128	raw-large	48	6296144	779f7ccb3dec55aeda32173321641431dd55fc2764ca9737cfe5eb06c88f2d86
+=== RUN   TestMA128Scrub/blocked
+SCRUB128	blocked	24	33650	6198621a5875dbc973acafaf1a179cb700ec623c5d29276ff8222035f6e77572
+=== RUN   TestMA128Scrub/native
+SCRUB128	native	16	6253	c3cac7b3ab498bd656657e8f5ca3e8e27c2a5f75a8ab5bd294f2c9ae34dcf9cd
+--- PASS: TestMA128Scrub (0.09s)
+    --- PASS: TestMA128Scrub/tiny-64 (0.00s)
+    --- PASS: TestMA128Scrub/small-768 (0.00s)
+    --- PASS: TestMA128Scrub/medium-4k (0.02s)
+    --- PASS: TestMA128Scrub/raw-large (0.03s)
+    --- PASS: TestMA128Scrub/blocked (0.01s)
+    --- PASS: TestMA128Scrub/native (0.03s)
+=== RUN   TestMA128PreviewParity
+--- PASS: TestMA128PreviewParity (0.00s)
+=== RUN   TestDF23NativeRemoteSpans
+    zeros3_df23_codec_test.go:373: LZRC 4 KiB range: 23040 remote bytes per read
+--- PASS: TestDF23NativeRemoteSpans (2.46s)
+=== RUN   TestDF44PreparedDeflateRoundtrip
+--- PASS: TestDF44PreparedDeflateRoundtrip (2.30s)
+=== RUN   TestDF44HuffmanLengthsComplete
+--- PASS: TestDF44HuffmanLengthsComplete (0.02s)
+=== RUN   TestDF44PackCompressorPreparedContext
+--- PASS: TestDF44PackCompressorPreparedContext (0.11s)
+=== RUN   TestDF44SingleDistanceCode
+--- PASS: TestDF44SingleDistanceCode (0.00s)
+=== RUN   TestDF44TranslationAtNativePrices
+--- PASS: TestDF44TranslationAtNativePrices (0.04s)
+=== RUN   TestPack_CompactPreservesLogicalState
+--- PASS: TestPack_CompactPreservesLogicalState (0.07s)
+=== RUN   TestPack_StatsAndVerifyReportPhysicalLayout
+--- PASS: TestPack_StatsAndVerifyReportPhysicalLayout (0.50s)
+=== RUN   TestPackCompression_PhysicalAccounting
+--- PASS: TestPackCompression_PhysicalAccounting (0.04s)
+=== RUN   TestPackRun_RangesMatchOrdinaryReads
+=== RUN   TestPackRun_RangesMatchOrdinaryReads/digest/compress=false
+=== RUN   TestPackRun_RangesMatchOrdinaryReads/digest/compress=true
+=== RUN   TestPackRun_RangesMatchOrdinaryReads/locality/compress=false
+=== RUN   TestPackRun_RangesMatchOrdinaryReads/locality/compress=true
+--- PASS: TestPackRun_RangesMatchOrdinaryReads (0.22s)
+    --- PASS: TestPackRun_RangesMatchOrdinaryReads/digest/compress=false (0.07s)
+    --- PASS: TestPackRun_RangesMatchOrdinaryReads/digest/compress=true (0.05s)
+    --- PASS: TestPackRun_RangesMatchOrdinaryReads/locality/compress=false (0.05s)
+    --- PASS: TestPackRun_RangesMatchOrdinaryReads/locality/compress=true (0.05s)
+PASS
