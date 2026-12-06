@@ -1,0 +1,114 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -62858,51 +62858,53 @@
+ // verifying each, hands each verified manifest to emit (may be nil) and
+ // returns the chunk occurrences they require. Shared by full and delta
+ // bundles, whose manifest sections are identical.
+-func readBundleManifests(hr io.Reader, refs []bundleManifestRef, emit func(uuid string, data []byte) error) ([]bundleChunkDesc, error) {
+-	var plan []bundleChunkDesc
++var ma220ReadFold bool
++
++func readBundleManifests(hr io.Reader, refs []bundleManifestRef, emit func(uuid string, data []byte) error) (bundleInventory171, error) {
++	inventory := bundleInventory171{tried: !ma220ReadFold}
+ 	rec := make([]byte, bundleManifestHdr)
+ 	for i, ref := range refs {
+ 		if err := bundleReadFull(hr, rec, "manifest record"); err != nil {
+-			return nil, err
++			return bundleInventory171{}, err
+ 		}
+ 		uuid := string(rec[:36])
+ 		if !validSnapshotUUID(uuid) {
+-			return nil, bundleErr("manifest record %d has a malformed UUID", i)
++			return bundleInventory171{}, bundleErr("manifest record %d has a malformed UUID", i)
+ 		}
+ 		if uuid != ref.uuid {
+ 			if i > 0 && uuid == refs[i-1].uuid {
+-				return nil, bundleErr("duplicate manifest record %s", uuid)
++				return bundleInventory171{}, bundleErr("duplicate manifest record %s", uuid)
+ 			}
+ 			if _, ok := slices.BinarySearchFunc(refs, uuid, func(r bundleManifestRef, id string) int { return strings.Compare(r.uuid, id) }); !ok {
+-				return nil, bundleErr("manifest %s is not referenced by the snapshot", uuid)
++				return bundleInventory171{}, bundleErr("manifest %s is not referenced by the snapshot", uuid)
+ 			}
+-			return nil, bundleErr("manifest %s is out of order or %s is missing", uuid, ref.uuid)
++			return bundleInventory171{}, bundleErr("manifest %s is out of order or %s is missing", uuid, ref.uuid)
+ 		}
+ 		if [32]byte(rec[36:68]) != ref.sha {
+-			return nil, bundleErr("manifest %s declares a hash that conflicts with the snapshot", uuid)
++			return bundleInventory171{}, bundleErr("manifest %s declares a hash that conflicts with the snapshot", uuid)
+ 		}
+ 		n := binary.BigEndian.Uint32(rec[68:])
+ 		if n == 0 || n > maxBundleManifest {
+-			return nil, bundleErr("manifest %s length %d is out of bounds", uuid, n)
++			return bundleInventory171{}, bundleErr("manifest %s length %d is out of bounds", uuid, n)
+ 		}
+ 		data, err := bundleReadN(hr, int(n), "manifest "+uuid)
+ 		if err != nil {
+-			return nil, err
++			return bundleInventory171{}, err
+ 		}
+ 		m, err := parseBundleManifest(uuid, data, ref.sha)
+ 		if err != nil {
+-			return nil, err
++			return bundleInventory171{}, err
+ 		}
+-		if plan, err = appendManifestChunks(plan, m); err != nil {
+-			return nil, err
++		if err = inventory.addManifest(m); err != nil {
++			return bundleInventory171{}, err
+ 		}
+ 		if emit != nil {
+ 			if err := emit(uuid, data); err != nil {
+-				return nil, err
++				return bundleInventory171{}, err
+ 			}
+ 		}
+ 	}
+-	return plan, nil
++	return inventory, nil
+ }
+ 
+ // readBundle fully parses and verifies one bundle: header bounds, the
+@@ -62941,12 +62943,13 @@
+ 	}
+ 	st := bundleDescriptorStats(d, len(refs))
+ 
+-	plan, err := readBundleManifests(hr, refs, sink.manifest)
++	inventory, err := readBundleManifests(hr, refs, sink.manifest)
+ 	if err != nil {
+ 		return BundleStats{}, err
+ 	}
+-	st.ChunkOccurrences = int64(len(plan))
+-	if plan, err = planBundleChunks(plan); err != nil {
++	st.ChunkOccurrences = int64(inventory.occurrences)
++	plan, err := inventory.finish()
++	if err != nil {
+ 		return BundleStats{}, err
+ 	}
+ 	var uniqueBytes int64
+@@ -64147,7 +64150,7 @@
+ 	}
+ 	st.BaseSnapshotID, st.BaseDescriptorSHA256 = hdr.baseID, hex.EncodeToString(hdr.baseSHA[:])
+ 
+-	plan, err := readBundleManifests(hr, transferred, sink.manifest)
++	inventory, err := readBundleManifests(hr, transferred, sink.manifest)
+ 	if err != nil {
+ 		return BundleStats{}, err
+ 	}
+@@ -64156,12 +64159,13 @@
+ 		if err != nil {
+ 			return BundleStats{}, err
+ 		}
+-		if plan, err = appendManifestChunks(plan, m); err != nil {
++		if err := inventory.addManifest(m); err != nil {
+ 			return BundleStats{}, err
+ 		}
+ 	}
+-	st.ChunkOccurrences = int64(len(plan))
+-	if plan, err = planBundleChunks(plan); err != nil {
++	st.ChunkOccurrences = int64(inventory.occurrences)
++	plan, err := inventory.finish()
++	if err != nil {
+ 		return BundleStats{}, err
+ 	}
+ 	var uniqueBytes int64

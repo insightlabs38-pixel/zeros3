@@ -1,0 +1,66 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"runtime"
+	"slices"
+	"testing"
+	"time"
+)
+
+func TestMA220NativeHighCardinality(t *testing.T) {
+	for _, shape := range []string{"all-unique", "early-repeat", "late-repeat", "near-half"} {
+		tb := &testBundle{magic: bundleMagic, version: bundleFormatVersion}
+		var group [][]byte
+		seen := map[int][]byte{}
+		const count = 16384
+		for i := range count {
+			id := i
+			switch shape {
+			case "early-repeat":
+				if i < 4608 {
+					id = i % 64
+				}
+			case "late-repeat":
+				if i >= 4096 {
+					id = i % 64
+				}
+			case "near-half":
+				if i < 4096 {
+					id = i % 2048
+				}
+			}
+			ch := seen[id]
+			if ch == nil {
+				ch = ma220Data(int64(281113+id), 96+id%62)
+				seen[id] = ch
+				tb.chunks = append(tb.chunks, tbChunk{sha: sha256.Sum256(ch), codec: bundleCodecRaw, logical: uint32(len(ch)), stored: ch})
+			}
+			group = append(group, ch)
+			if len(group) == 256 {
+				tb.manifests = append(tb.manifests, tbManifestOf(t, fmt.Sprintf("00000000-0000-7000-8000-%012d", i/256+1), group))
+				group = group[:0]
+			}
+		}
+		slices.SortFunc(tb.chunks, func(a, b tbChunk) int { return bytes.Compare(a.sha[:], b.sha[:]) })
+		stream := tb.bytes(t)
+		digest := sha256.Sum256(stream)
+		for rep := range 6 {
+			for k := range 2 {
+				ma220ReadFold = (rep+k)%2 == 1
+				var a, b runtime.MemStats
+				runtime.ReadMemStats(&a)
+				t0 := time.Now()
+				st, e := readBundle(bytes.NewReader(stream), bundleSink{})
+				ns := time.Since(t0)
+				runtime.ReadMemStats(&b)
+				if e != nil || st.ChunkOccurrences != count || st.UniqueChunks != int64(len(seen)) || st.BundleBytes != int64(len(stream)) {
+					t.Fatalf("%s %+v, %v", shape, st, e)
+				}
+				fmt.Printf("MA220C shape=%s rep=%d fold=%t occ=%d unique=%d bytes=%d heap=%d allocs=%d ns=%d digest=%x\n", shape, rep, ma220ReadFold, st.ChunkOccurrences, st.UniqueChunks, st.BundleBytes, b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs, ns.Nanoseconds(), digest)
+			}
+		}
+	}
+}

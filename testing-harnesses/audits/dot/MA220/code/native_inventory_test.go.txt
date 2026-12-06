@@ -1,0 +1,161 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"io"
+	"math/rand"
+	"os"
+	"runtime"
+	"testing"
+	"time"
+)
+
+func ma220Data(seed int64, n int) []byte {
+	b := make([]byte, n)
+	if len(ma220Corpus) > len(b) {
+		off := (int(seed) * 45689) % (len(ma220Corpus) - len(b))
+		copy(b, ma220Corpus[off:off+len(b)])
+		return b
+	}
+	rand.New(rand.NewSource(seed)).Read(b)
+	return b
+}
+
+var ma220Corpus []byte
+
+func TestMA220ReaderInventory(t *testing.T) {
+	var err error
+	if path := os.Getenv("MA220_INPUT"); path != "" {
+		ma220Corpus, err = os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	for _, c := range []struct {
+		name                 string
+		keys, seeds, intSize int
+	}{
+		{"tiny", 16, 2, 768 << 10}, {"copy-rich", 96, 2, 4 << 20}, {"archive-copy", 256, 2, 8 << 20}, {"mixed", 64, 16, 768 << 10}, {"unique", 28, 28, 384 << 10},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			src, e := OpenStore(t.TempDir())
+			if e != nil {
+				t.Fatal(e)
+			}
+			defer src.Close()
+			if e = src.CreateBucket("bundle108"); e != nil {
+				t.Fatal(e)
+			}
+			for i := range c.seeds {
+				if _, e = src.PutObject("bundle108", fmt.Sprintf("seed-%03d", i), ma220Data(1808+int64(i), c.intSize), "application/octet-stream", nil); e != nil {
+					t.Fatal(e)
+				}
+			}
+			for i := c.seeds; i < c.keys; i++ {
+				r := CopyObjectRequest{SrcBucket: "bundle108", SrcKey: fmt.Sprintf("seed-%03d", i%c.seeds), DstBucket: "bundle108", DstKey: fmt.Sprintf("copy-%03d", i)}
+				if _, _, e = src.CopyObject(r); e != nil {
+					t.Fatal(e)
+				}
+			}
+			snap := func(at int64) string {
+				entries, e := src.captureSnapshotEntries("bundle108", "")
+				if e != nil {
+					t.Fatal(e)
+				}
+				id := newUUIDv7()
+				e = src.publishSnapshot(snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: id, CreatedAt: time.Unix(at, 0).UTC(), SourceBucket: "bundle108", Entries: entries})
+				if e != nil {
+					t.Fatal(e)
+				}
+				return id
+			}
+			base := snap(1808170)
+			if _, e = src.PutObject("bundle108", "new-edit", ma220Data(1808999, 280<<10), "application/octet-stream", nil); e != nil {
+				t.Fatal(e)
+			}
+			target := snap(1808171)
+			src.sealSegments()
+			plan, e := src.planBundleSnapshot(target)
+			if e != nil {
+				t.Fatal(e)
+			}
+			if len(plan.d.Entries) != c.keys+1 {
+				t.Fatal(len(plan.d.Entries), c.keys)
+			}
+			fmt.Printf("MA220SHAPE %s %d %d %d %d %d\n", c.name, len(plan.d.Entries), len(plan.refs), plan.occurrences, len(plan.plan), plan.uniqueBytes)
+			var full, thin, old bytes.Buffer
+			fs, e := src.exportBundle(target, &full, false)
+			if e != nil {
+				t.Fatal(e)
+			}
+			ts, e := src.exportDeltaMode(base, target, &thin, false, true)
+			if e != nil {
+				t.Fatal(e)
+			}
+			oldStats, e := src.exportDeltaMode(base, target, &old, false, false)
+			if e != nil {
+				t.Fatal(e)
+			}
+			vf, e := readBundle(bytes.NewReader(full.Bytes()), bundleSink{})
+			if e != nil || vf.UniqueChunks != fs.UniqueChunks {
+				t.Fatal(e, vf.UniqueChunks, fs.UniqueChunks)
+			}
+			vt, e := readDeltaBundleWithBase(bytes.NewReader(thin.Bytes()), src.resolveDeltaBase, deltaSink{baseRef: src.checkBaseRef, baseManifest: src.readBundleManifest})
+			if e != nil || vt.PayloadChunks != ts.PayloadChunks {
+				t.Fatal(e, vt.PayloadChunks, ts.PayloadChunks)
+			}
+			vv, e := readDeltaBundleWithBase(bytes.NewReader(old.Bytes()), src.resolveDeltaBase, deltaSink{baseRef: src.checkBaseRef, baseManifest: src.readBundleManifest})
+			if e != nil || vv.PayloadChunks != oldStats.PayloadChunks {
+				t.Fatal(e, vv.PayloadChunks, oldStats.PayloadChunks)
+			}
+			fullSHA, thinSHA, oldSHA := sha256.Sum256(full.Bytes()), sha256.Sum256(thin.Bytes()), sha256.Sum256(old.Bytes())
+			fmt.Printf("MA220WIRE %s %d %d %d %x %x %x\n", c.name, fs.BundleBytes, oldStats.BundleBytes, ts.BundleBytes, fullSHA, oldSHA, thinSHA)
+			type phase struct {
+				kind string
+				wire []byte
+				want BundleStats
+				read func(io.Reader) (BundleStats, error)
+			}
+			readDelta := func(r io.Reader) (BundleStats, error) {
+				return readDeltaBundleWithBase(r, src.resolveDeltaBase, deltaSink{baseRef: src.checkBaseRef, baseManifest: src.readBundleManifest})
+			}
+			phases := []phase{
+				{"full", full.Bytes(), vf, func(r io.Reader) (BundleStats, error) { return readBundle(r, bundleSink{}) }},
+				{"old", old.Bytes(), vv, readDelta},
+				{"changes", thin.Bytes(), vt, readDelta},
+			}
+			for rep := range 6 {
+				for y := range 2 {
+					mode := (rep + y) % 2
+					ma220ReadFold = mode == 1
+					for j := range len(phases) {
+						ph := phases[(j+rep)%len(phases)]
+						before, e := json.Marshal(ph.want)
+						if e != nil {
+							t.Fatal(e)
+						}
+						var m0, m1 runtime.MemStats
+						runtime.ReadMemStats(&m0)
+						start := time.Now()
+						got, e := ph.read(bytes.NewReader(ph.wire))
+						elapsed := time.Since(start)
+						runtime.ReadMemStats(&m1)
+						if e != nil {
+							t.Fatal(e)
+						}
+						after, e := json.Marshal(got)
+						if e != nil || !bytes.Equal(after, before) {
+							t.Fatalf("changed stats %s: %v", ph.kind, e)
+						}
+						fmt.Printf("MA220 phase=%s shape=%s rep=%d fold=%t occ=%d distinct=%d bytes=%d ns=%d heap=%d alloc=%d proof=%x\n", ph.kind, c.name, rep, ma220ReadFold, got.ChunkOccurrences, got.UniqueChunks, len(ph.wire), elapsed.Nanoseconds(), m1.TotalAlloc-m0.TotalAlloc, m1.Mallocs-m0.Mallocs, sha256.Sum256(after))
+					}
+				}
+			}
+			ma220ReadFold = false
+		})
+	}
+}

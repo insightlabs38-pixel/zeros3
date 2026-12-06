@@ -1,0 +1,75 @@
+package proof
+
+import (
+	"crypto/sha256"
+	"encoding/binary"
+	"errors"
+	"math/rand"
+	"slices"
+	"testing"
+)
+
+func row(i int) bundleChunkDesc {
+	var x [8]byte
+	binary.LittleEndian.PutUint64(x[:], uint64(i))
+	return bundleChunkDesc{sha: sha256.Sum256(x[:]), length: uint32(1 + (i*1307)%262144)}
+}
+func TestInventoryExactOrderAndThresholds(t *testing.T) {
+	cases := 0
+	for _, total := range []int{0, 63, 4095, 4096, 4097, 8192, 8193, 12500, 24000} {
+		for _, unique := range []int{1, 17, 170, 2048, 2049, 8192, 8193, 24000} {
+			for _, shape := range []int{0, 1, 2} {
+				rr := rand.New(rand.NewSource(int64(9071 + total + shape + unique)))
+				input := make([]bundleChunkDesc, 0, total)
+				for i := range total {
+					id := i % unique
+					if shape == 1 {
+						id = rr.Intn(unique)
+					}
+					if shape == 2 {
+						if i < 4096 {
+							id = i % 17
+						} else {
+							id = i
+						}
+					}
+					input = append(input, row(id))
+				}
+				expected, e := planBundleChunks(slices.Clone(input))
+				if e != nil {
+					t.Fatal(e)
+				}
+				for _, mode := range []bool{false, true} {
+					p := bundleInventory171{tried: !mode}
+					for _, r := range input {
+						p.accept(r)
+					}
+					got, e := p.finish()
+					if e != nil || !slices.Equal(expected, got) {
+						t.Fatalf("row mismatch N=%d U=%d shape=%d mode=%v: %v", total, unique, shape, mode, e)
+					}
+					cases++
+				}
+			}
+		}
+	}
+	t.Logf("%d exact ordered plan receipts across probe and fallback boundaries", cases)
+}
+func TestInventoryLengthConflictsStayDeferred(t *testing.T) {
+	for _, event := range []int{3, 4095, 4096, 4600, 12999} {
+		p := bundleInventory171{}
+		input := make([]bundleChunkDesc, 13000)
+		for i := range input {
+			input[i] = row(i % 17)
+			if i == event {
+				input[i].length++
+			}
+			p.accept(input[i])
+		}
+		_, a := planBundleChunks(input)
+		_, b := p.finish()
+		if !errors.Is(a, errBundleCorrupt) || !errors.Is(b, errBundleCorrupt) {
+			t.Fatalf("conflict %d: %v, %v", event, a, b)
+		}
+	}
+}
