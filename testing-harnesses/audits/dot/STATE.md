@@ -1,6 +1,6 @@
 # ZeroS3 Dot research state
 
-- MA107 CLOSED EFFECTIVE for exact native string traversal. Preferred patched source is the string-only lane. Cached integer/fixed, word and other bounds controls remain independent priced alternatives; no production modification.
-- Latest closed upstream pin DF41 0b19341d42fc7d41d35b5f1b88e9794040a7d427. DF42 798bc4632637c6cbf55b87bf3dbad21a64f5a1d5 is active authority work, not a close.
-- Next LR62: recent full-text primary research and exact native temporary spool delta/tag layout experiments. Preserve logical quotas, rewind, wire and original trust boundaries.
+- LR62 ACTIVE. Owner token: 8d4dd02525e21be4c1eeff33b1283604. Heartbeat: 2026-12-06T01:55:23Z. Lease: 45 minutes.
+- Base is latest closed DF41 0b19341d42fc7d41d35b5f1b88e9794040a7d427 plus measured candidates through MA107, string-only preferred. DF42 798bc4632637c6cbf55b87bf3dbad21a64f5a1d5 remains active.
+- Captured 4,991,885 original references across sixteen real native binaries with exact output. Current baseline temporary files total 82,919,227 bytes, including 13,032,837 token-body bytes. See LR62/PLAN.md. Preserve logical work budgets and wire.
 - Publish only audit/dot.
