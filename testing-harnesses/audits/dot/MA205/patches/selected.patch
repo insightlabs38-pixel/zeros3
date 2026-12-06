@@ -1,0 +1,137 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -100054,17 +100054,17 @@
+ //
+ // BEGIN rgProducerSums
+ var rgProducerSums = map[byte]string{
+-	'C': "d1b2f16a5b2aa8c93729dbf232631e189d1e2ec7ef59edd988e33ba745589c02",
+-	'D': "37c7573e30d1d6ccf976b9dfc9c5f4a0be71a9364407dde8c3697a08ef35d641",
+-	'E': "37c7573e30d1d6ccf976b9dfc9c5f4a0be71a9364407dde8c3697a08ef35d641",
++	'C': "b4f5f22b5e1392273bf8a2a622f0e242d74e14f45e1cb695f4709883262a9ed8",
++	'D': "cf8fafe37559ac86ff204ac7124e80ac0c9f2539d1769e811d2ad38378599761",
++	'E': "cf8fafe37559ac86ff204ac7124e80ac0c9f2539d1769e811d2ad38378599761",
+ 	'F': "",
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "81b620f87f99be7cacc16e475e7ec8d0494e2f3472dab2322a463a308b53ec99",
+-	'P': "81b620f87f99be7cacc16e475e7ec8d0494e2f3472dab2322a463a308b53ec99",
+-	'R': "e1e3fe886a655c481f1e7d320f0b5857d38e2cda982769b769218c7ddc192769",
+-	'S': "58419287e2a4e59ae5b8a3d70971d827427eeb9447f3d340f4514c5280d65a00",
++	'O': "eef039e67b8fe897436b75294b74c2d0c3bf37936039fff570beec8fd233a591",
++	'P': "eef039e67b8fe897436b75294b74c2d0c3bf37936039fff570beec8fd233a591",
++	'R': "9dba72bc444a3c578eada4285df32c9d48ac6cdbb63ceefb0dac507f419adadf",
++	'S': "537f415012315a45f531d7a53315b349ebda176aea61cd64e9b7a815a2b1eb35",
+ }
+ 
+ // END rgProducerSums
+@@ -100190,14 +100190,32 @@
+ 		c.budget = n << 20
+ 	}
+ 	exeIdent := os.Getenv("ZEROS3_PLAN_CACHE_IDENTITY") == "exe" // A/B control: the DF24-DF44 identity
+-	for k := range c.params {
+-		ident := fmt.Sprintf("exe %x", exe)
+-		if sum := rgProducerSums[byte(k)]; sum != "" && trusted && !exeIdent {
+-			ident = "producer " + sum
+-		}
++	// Kind is still bound by key; many kinds share the same parameter
++	// identity. Hash each distinct identity once.
++	param := func(ident string) [32]byte {
+ 		h := sha256.New()
+ 		fmt.Fprintf(h, "%s\x00%s\x00%s\x00%s\x00%s\x00", rgPlanCacheVersion, ident, build, js, sw)
+-		copy(c.params[k][:], h.Sum(nil))
++		var out [32]byte
++		copy(out[:], h.Sum(nil))
++		return out
++	}
++	fallback := param(fmt.Sprintf("exe %x", exe))
++	for k := range c.params {
++		c.params[k] = fallback
++	}
++	if trusted && !exeIdent {
++		seen := make(map[string][32]byte, len(rgProducerSums))
++		for k, sum := range rgProducerSums {
++			if sum == "" {
++				continue
++			}
++			v, ok := seen[sum]
++			if !ok {
++				v = param("producer " + sum)
++				seen[sum] = v
++			}
++			c.params[k] = v
++		}
+ 	}
+ 	return c
+ }
+@@ -100242,6 +100260,50 @@
+ 	return 0
+ }
+ 
++// Retained codec state is bounded even if many stores optimize at once.
++// A busy pool never delays a cache read or write.
++var rgPlanCacheInflate = make(chan io.ReadCloser, 8)
++var rgPlanCacheDeflate = make(chan *flate.Writer, 4)
++
++func rgPlanCacheInflateBytes(src []byte) ([]byte, error) {
++	var r io.ReadCloser
++	select {
++	case r = <-rgPlanCacheInflate:
++	default:
++		r = flate.NewReader(bytes.NewReader(nil))
++	}
++	reset := r.(flate.Resetter)
++	err := reset.Reset(bytes.NewReader(src), nil)
++	var out []byte
++	if err == nil {
++		out, err = io.ReadAll(io.LimitReader(r, rgPlanCacheEntry+1))
++	}
++	r.Close()
++	reset.Reset(bytes.NewReader(nil), nil)
++	select {
++	case rgPlanCacheInflate <- r:
++	default:
++	}
++	return out, err
++}
++
++func rgPlanCacheDeflateTo(w io.Writer, v []byte) {
++	var zw *flate.Writer
++	select {
++	case zw = <-rgPlanCacheDeflate:
++		zw.Reset(w)
++	default:
++		zw, _ = flate.NewWriter(w, flate.BestSpeed)
++	}
++	zw.Write(v)
++	zw.Close()
++	zw.Reset(io.Discard)
++	select {
++	case rgPlanCacheDeflate <- zw:
++	default:
++	}
++}
++
+ // get returns an entry's payload, or nil. A file that does not carry its own key and a valid CRC is
+ // removed: the next pass recomputes and rewrites it.
+ func (c *rgPlanCache) get(kind byte, k [32]byte) []byte {
+@@ -100254,7 +100316,7 @@
+ 	f.Close()
+ 	payload, ok := rgPlanCacheOpen(b, kind, k)
+ 	if ok && err == nil {
+-		payload, err = io.ReadAll(io.LimitReader(flate.NewReader(bytes.NewReader(payload)), rgPlanCacheEntry+1))
++		payload, err = rgPlanCacheInflateBytes(payload)
+ 		ok = len(payload) <= rgPlanCacheEntry
+ 	}
+ 	if err != nil || !ok {
+@@ -100287,9 +100349,7 @@
+ 		return
+ 	}
+ 	var z bytes.Buffer
+-	zw, _ := flate.NewWriter(&z, flate.BestSpeed)
+-	zw.Write(raw)
+-	zw.Close()
++	rgPlanCacheDeflateTo(&z, raw)
+ 	payload := z.Bytes()
+ 	if len(payload) > rgPlanCacheEntry-64 || !c.room(kind, int64(len(payload)+45)) {
+ 		return

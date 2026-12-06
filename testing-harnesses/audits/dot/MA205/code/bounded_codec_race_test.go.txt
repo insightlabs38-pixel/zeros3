@@ -1,0 +1,65 @@
+package main
+
+import (
+	"bytes"
+	"compress/flate"
+	"fmt"
+	"os"
+	"path/filepath"
+	"sync"
+	"testing"
+)
+
+func TestMA205BoundedConcurrent(t *testing.T) {
+	root := t.TempDir()
+	var wg sync.WaitGroup
+	ready := make(chan struct{})
+	for worker := range 16 {
+		wg.Go(func() {
+			<-ready
+			var s Store
+			s.root = filepath.Join(root, fmt.Sprint(worker))
+			if e := os.MkdirAll(s.root, 0700); e != nil {
+				t.Error(e)
+				return
+			}
+			c := s.newPlanCache(OptimizePolicy{})
+			for i := range 10 {
+				v := bytes.Repeat([]byte{byte(worker), byte(i), 45}, 768*(1+i))
+				k := c.key('P', []byte{byte(i)})
+				c.put('P', k, v)
+				out := c.get('P', k)
+				if !bytes.Equal(v, out) {
+					t.Errorf("worker %d round %d changed cache payload", worker, i)
+					return
+				}
+			}
+		})
+	}
+	close(ready)
+	wg.Wait()
+	if len(rgPlanCacheDeflate) > 4 || len(rgPlanCacheInflate) > 8 {
+		t.Fatal("idle state exceeded its bound")
+	}
+}
+
+func TestMA205CodecResetAfterShortRead(t *testing.T) {
+	var buf bytes.Buffer
+	in := bytes.Repeat([]byte("copy-free"), 1536)
+	w, e := flate.NewWriter(&buf, flate.BestSpeed)
+	if e != nil {
+		t.Fatal(e)
+	}
+	w.Write(in)
+	w.Close()
+	raw := buf.Bytes()
+	for i := range 16 {
+		if _, e := rgPlanCacheInflateBytes(raw[:len(raw)/2]); e == nil {
+			t.Fatal("incomplete fixture unexpectedly read clean")
+		}
+		out, e := rgPlanCacheInflateBytes(raw)
+		if e != nil || !bytes.Equal(out, in) {
+			t.Fatalf("stale codec state after failure at %d: %v", i, e)
+		}
+	}
+}

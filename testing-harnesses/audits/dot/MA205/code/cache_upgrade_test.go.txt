@@ -1,0 +1,35 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"testing"
+)
+
+func TestMA205CacheUpgrade(t *testing.T) {
+	root := os.Getenv("MA205_UPGRADE_STORE")
+	if root == "" {
+		t.Skip("set copied MA204 fixture")
+	}
+	lane := os.Getenv("MA205_UPGRADE_LANE")
+	s, e := OpenStore(root)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer s.Close()
+	p := OptimizePolicy{}
+	ref := df24Sig(df24Graph(t, s, df24NoCache(p)))
+	g := df24Graph(t, s, p)
+	got := df24Sig(g)
+	st := g.pc.st
+	if got != ref {
+		t.Fatal("upgrade differed from cache-off")
+	}
+	if lane == "upgraded" && (st.OptionMisses == 0 || st.OptionHits != 0 || st.ShortlistHits != 0 || st.ShortlistMisses == 0) {
+		t.Fatalf("wrong upgrade miss/hit contract: %+v", st)
+	}
+	if lane == "warm" && (st.OptionMisses != 0 || st.OptionHits == 0 || st.ShortlistHits == 0) {
+		t.Fatalf("new cache didn't warm: %+v", st)
+	}
+	fmt.Printf("MA205X lane=%s graph=%x P_hit=%d P_miss=%d D_hit=%d D_miss=%d\n", lane, got, st.OptionHits, st.OptionMisses, st.ShortlistHits, st.ShortlistMisses)
+}

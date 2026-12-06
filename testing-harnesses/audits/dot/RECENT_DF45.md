@@ -13,3 +13,5 @@ Repaired combined SHA-256:
 The DF44 ledger is deliberately untouched. A later patch starting on
 this combined DF45 source will identify that chain explicitly. Refresh
 and validate the producer guard before testing any later forward merge.
+
+- **MA205** compute repeated plan-cache identity seeds once and reuse bounded native codec state. Apply MA205/patches/selected.patch after MA204 against the checked DF45 composition. Includes the official producer-table regeneration; do not transplant the table independently into a different source. Cumulative SHA-256: a395574442d3954b397fd5ece0f5da04362292c63d3b804d31529a5524578ea6.
