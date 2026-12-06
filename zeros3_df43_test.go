@@ -61,6 +61,9 @@ func TestDF43BaseMajorTrialsExact(t *testing.T) {
 			if g.preTaken == 0 {
 				t.Fatalf("cache=%v block=%d: no trial program was matched ahead", cache, blk)
 			}
+			if g.preJobs.Load() == 0 || g.xidx.gets.Load() >= ref.xidx.gets.Load() {
+				t.Fatalf("cache=%v block=%d: %d jobs without an index; %d index lookups, control %d", cache, blk, g.preJobs.Load(), g.xidx.gets.Load(), ref.xidx.gets.Load())
+			}
 			if len(g.preOps) != 0 {
 				t.Fatalf("cache=%v block=%d: %d trial programs matched ahead were never taken", cache, blk, len(g.preOps))
 			}
@@ -334,4 +337,41 @@ func TestDF43TableAdmission(t *testing.T) {
 	if tb.used != 100 {
 		t.Fatalf("used %d", tb.used)
 	}
+}
+
+// FuzzDF43ProtectedDecode: the collector's builder accepts exactly what the DF38 decoder accepts, and keeps exactly
+// the accepted entries' IDs and sizes, by kind and in order.
+func FuzzDF43ProtectedDecode(f *testing.F) {
+	good := df38FuzzManifest()
+	f.Add(good)
+	f.Add(good[:len(good)-32])
+	f.Fuzz(func(t *testing.T, b []byte) {
+		sum := sha256.Sum256(b)
+		for _, in := range [][]byte{b, append(append([]byte(nil), b...), sum[:]...)} {
+			m, err := decodeRemoteRootManifest(in)
+			var pb remoteProtectedBuilder
+			h, err2 := pb.decode(in)
+			if (err == nil) != (err2 == nil) {
+				t.Fatalf("decoders disagree: %v / %v", err, err2)
+			}
+			if err != nil {
+				continue
+			}
+			if h.Objects != int64(len(m.Entries)) {
+				t.Fatalf("objects %d, entries %d", h.Objects, len(m.Entries))
+			}
+			p := pb.finish(1)
+			k := [3]int{}
+			for _, e := range m.Entries {
+				g := p.ids[e.Kind][k[e.Kind]]
+				k[e.Kind]++
+				if g.ID != e.ID || g.Size != e.Size {
+					t.Fatal("kept entry differs")
+				}
+			}
+			if k[1]+k[2] != p.objects() {
+				t.Fatal("extra kept entries")
+			}
+		}
+	})
 }

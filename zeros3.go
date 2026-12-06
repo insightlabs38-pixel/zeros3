@@ -85728,6 +85728,7 @@ type authMigrator struct {
 // authIdxCache keeps the single-base anchor indexes of the most recently used bases within a byte budget: a base
 // is a candidate for several later targets and is indexed once, not once per target.
 type authIdxCache struct {
+	gets   atomic.Int64 // DF43: lookups (tests count the planning indexes base-major trials avoid)
 	mu     sync.Mutex
 	budget int64
 	used   int64
@@ -85746,6 +85747,7 @@ const authIdxCacheBytes = 48 << 20
 
 // get shares in-flight builds. Only completed, retained entries join the eviction list.
 func (c *authIdxCache) get(sha [32]byte, b []byte, p dwDcoreParams) (*dwDcoreIndex, error) {
+	c.gets.Add(1)
 	c.mu.Lock()
 	e := c.m[sha]
 	if e == nil {
@@ -91723,6 +91725,7 @@ type rgGraph struct {
 	preEst      map[[2]int32]rgPreEst           // DF28: (target, base) programs verified ahead, base-major
 	preOps      map[rgPreKey][]dwDcoreOp        // DF43: (target, base, locality) trial programs matched ahead, base-major
 	preTaken    int                             // DF43: trial programs memOptsPar took from preOps (tests)
+	preJobs     atomic.Int64                    // DF43: memOptsPar jobs that needed no index (tests)
 	plans       map[[32]byte][]byte             // bounded native envelopes for this optimizer invocation
 	prep        map[*rgOpt]rgPrepared           // DF32: selected in-memory deltas encoded ahead of publication
 	planBytes   int
@@ -94320,6 +94323,7 @@ func (g *rgGraph) memOptsPar(ctx context.Context, m *authMigrator, v int32, cs r
 		j.tr = make([]rgTrial, len(g.pol.Locality))
 		if pre[i] != nil && !slices.ContainsFunc(pre[i], func(o []dwDcoreOp) bool { return o == nil }) {
 			j.pre = pre[i]
+			g.preJobs.Add(1)
 			return // every trial was matched ahead: no index
 		}
 		var err error
