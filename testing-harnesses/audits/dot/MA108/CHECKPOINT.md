@@ -1,0 +1,3 @@
+# MA108 checkpoint
+
+Eleven authentic DEXs match item counts predicted from the existing section table exactly, 394,247 records across scope. Native class-data quartets fit four one-byte integers in 32,665 of 32,748 headers. The cached quartet and group-outside identity branch were priced against metadata reservation separately. Their gains were unconvincing. Bounded exact reserve cut Loop walker allocated bytes 14.59→3.04 MB, AntennaPod 9.27→2.19 MB. The 8K/32K approximate caps were materially weaker on Loop. All seven variants matched 99 ordered source/failure/metadata receipts. Final candidate will additionally delay large allocation until 128 checked records, retain a static cap and file-size bound, and reprice that choice.
