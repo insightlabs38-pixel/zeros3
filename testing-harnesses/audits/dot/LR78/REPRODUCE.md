@@ -1,0 +1,7 @@
+# Reproduce LR78
+
+Use the selected MA126 source hash in METHOD.md. Run code/design78.py BASE OUTPUT lane for base, tiny, gate1, gate3 and tinygate3. The late arm is code/late78.py applied to the instrumented base lane; apply it to tiny for tinylate. The clean patch is the latter without counters. Patches apply independently to MA126. Use Go 1.27.0 linux/amd64.
+
+Use MA126/code/oracle126.py to freeze the MA126 baseline under a renamed prefix and copy MA126/code/pd126_test.go. Build alongside LR78's huff78_test.go; clean needs only TestLR78SmallTieSpace from that file. Set PD126_INPUTS to colon-separated base zeros3.go, SQLite 3.50.4 source, Go 1.27 bin/go and February 2024 NYC Yellow Parquet (the latter three identical to LR77). Treat these files as inert bytes. Run TestPD126Exact and TestLR78. Set LR78_MEASURE=1 for gate counts, keeping it unset for timing. TestLR78OracleCensus measures the stock fixed choice, and per-corpus census runs include the same synthetic fixture; subtract its recorded row counts for a natural-only view.
+
+BenchmarkPD126 uses a pinned single core and -test.benchtime=85ms. The first panel alternated lane order for five rounds. Confirmation used six rounds rotating base, tiny, late and clean. Name benchmark logs bench-LANE-ROUND.log. Run stats126.py on each directory. Counts are actual complete byte strings at every tested budget, but timing is only isolated prepared encoding and pricing; root full suite and a maintenance workload were not run.

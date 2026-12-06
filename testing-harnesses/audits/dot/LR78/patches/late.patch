@@ -1,0 +1,222 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -12721,6 +12721,9 @@
+ 
+ var pdCLOrder = [19]int{16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15}
+ 
++var lr78Choices, lr78Skipped atomic.Int64
++var lr78Measure = os.Getenv("LR78_MEASURE") == "1"
++
+ func (e *pdEncoder) write(dst, rec []byte, limit int, sizeOnly bool) ([]byte, int, bool) {
+ 	// Extra bits are common to both codings.
+ 	extra := 0
+@@ -12746,100 +12749,121 @@
+ 	for _, f := range e.df {
+ 		fixed += int(f) * 5
+ 	}
+-	// Dynamic.
+-	pdHuffLens(e.lf[:], 15, e.ll[:], &e.scr)
+-	pdHuffLens(e.df[:], 15, e.dl[:], &e.scr)
+-	nd := 0
+-	for _, l := range e.dl {
+-		if l > 0 {
+-			nd++
+-		}
+-	}
+-	if nd < 2 { // a complete distance code needs two codes
+-		used := -1
+-		for i, l := range e.dl {
++	var hlit, hdist, hclen int
++	var rle [286 + 30]uint16
++	rs := rle[:0]
++	dyn := fixed
++	if lr78Measure {
++		lr78Choices.Add(1)
++	}
++	{
++		// Dynamic.
++		pdHuffLens(e.lf[:], 15, e.ll[:], &e.scr)
++		pdHuffLens(e.df[:], 15, e.dl[:], &e.scr)
++		nd := 0
++		for _, l := range e.dl {
+ 			if l > 0 {
+-				used = i
++				nd++
+ 			}
+ 		}
+-		clear(e.dl[:])
+-		e.dl[0], e.dl[1] = 1, 1
+-		if used > 1 {
+-			e.dl[used], e.dl[1] = 1, 0
++		if nd < 2 { // a complete distance code needs two codes
++			used := -1
++			for i, l := range e.dl {
++				if l > 0 {
++					used = i
++				}
++			}
++			clear(e.dl[:])
++			e.dl[0], e.dl[1] = 1, 1
++			if used > 1 {
++				e.dl[used], e.dl[1] = 1, 0
++			}
+ 		}
+-	}
+-	hlit := 286
+-	for hlit > 257 && e.ll[hlit-1] == 0 {
+-		hlit--
+-	}
+-	hdist := 30
+-	for hdist > 1 && e.dl[hdist-1] == 0 {
+-		hdist--
+-	}
+-	var seq [286 + 30]uint8
+-	all := append(append(seq[:0], e.ll[:hlit]...), e.dl[:hdist]...)
+-	var rle [286 + 30]uint16 // symbol | extra<<8
+-	rs := rle[:0]
+-	var cf [19]int32
+-	for i := 0; i < len(all); {
+-		v := all[i]
+-		r := 1
+-		for i+r < len(all) && all[i+r] == v {
+-			r++
+-		}
+-		i += r
+-		if v == 0 {
+-			for r >= 11 {
+-				k := min(r, 138)
+-				rs = append(rs, 18|uint16(k-11)<<8)
+-				cf[18]++
+-				r -= k
+-			}
+-			if r >= 3 {
+-				rs = append(rs, 17|uint16(r-3)<<8)
+-				cf[17]++
+-				r = 0
+-			}
+-		} else {
+-			rs = append(rs, uint16(v))
+-			cf[v]++
+-			r--
+-			for r >= 3 {
+-				k := min(r, 6)
+-				rs = append(rs, 16|uint16(k-3)<<8)
+-				cf[16]++
+-				r -= k
+-			}
+-		}
+-		for ; r > 0; r-- {
+-			rs = append(rs, uint16(v))
+-			cf[v]++
+-		}
+-	}
+-	pdHuffLens(cf[:], 7, e.cl[:], &e.scr)
+-	hclen := 19
+-	for hclen > 4 && e.cl[pdCLOrder[hclen-1]] == 0 {
+-		hclen--
+-	}
+-	dyn := 3 + 14 + 3*hclen + extra
+-	for _, s := range rs {
+-		sym := s & 0xff
+-		dyn += int(e.cl[sym])
+-		switch sym {
+-		case 16:
+-			dyn += 2
+-		case 17:
+-			dyn += 3
+-		case 18:
+-			dyn += 7
++		payload := extra
++		for i, f := range e.lf {
++			payload += int(f) * int(e.ll[i])
++		}
++		for i, f := range e.df {
++			payload += int(f) * int(e.dl[i])
++		}
++		if len(rec) <= 128 && fixed <= 29+payload {
++			if lr78Measure {
++				lr78Skipped.Add(1)
++			}
++			goto picked
++		}
++		hlit = 286
++		for hlit > 257 && e.ll[hlit-1] == 0 {
++			hlit--
++		}
++		hdist = 30
++		for hdist > 1 && e.dl[hdist-1] == 0 {
++			hdist--
++		}
++		var seq [286 + 30]uint8
++		all := append(append(seq[:0], e.ll[:hlit]...), e.dl[:hdist]...)
++		var cf [19]int32
++		for i := 0; i < len(all); {
++			v := all[i]
++			r := 1
++			for i+r < len(all) && all[i+r] == v {
++				r++
++			}
++			i += r
++			if v == 0 {
++				for r >= 11 {
++					k := min(r, 138)
++					rs = append(rs, 18|uint16(k-11)<<8)
++					cf[18]++
++					r -= k
++				}
++				if r >= 3 {
++					rs = append(rs, 17|uint16(r-3)<<8)
++					cf[17]++
++					r = 0
++				}
++			} else {
++				rs = append(rs, uint16(v))
++				cf[v]++
++				r--
++				for r >= 3 {
++					k := min(r, 6)
++					rs = append(rs, 16|uint16(k-3)<<8)
++					cf[16]++
++					r -= k
++				}
++			}
++			for ; r > 0; r-- {
++				rs = append(rs, uint16(v))
++				cf[v]++
++			}
++		}
++		if len(rec) <= 128 && fixed <= 29+payload+len(rs)+int(2*cf[16]+3*cf[17]+7*cf[18]) {
++			if lr78Measure {
++				lr78Skipped.Add(1)
++			}
++			goto picked
++		}
++		pdHuffLens(cf[:], 7, e.cl[:], &e.scr)
++		hclen = 19
++		for hclen > 4 && e.cl[pdCLOrder[hclen-1]] == 0 {
++			hclen--
++		}
++		dyn = 3 + 14 + 3*hclen + payload
++		for _, s := range rs {
++			sym := s & 0xff
++			dyn += int(e.cl[sym])
++			switch sym {
++			case 16:
++				dyn += 2
++			case 17:
++				dyn += 3
++			case 18:
++				dyn += 7
++			}
+ 		}
+ 	}
+-	for i, f := range e.lf {
+-		dyn += int(f) * int(e.ll[i])
+-	}
+-	for i, f := range e.df {
+-		dyn += int(f) * int(e.dl[i])
+-	}
++picked:
+ 	best := min(fixed, dyn)
+ 	n := (best + 7) / 8
+ 	if n > limit {
