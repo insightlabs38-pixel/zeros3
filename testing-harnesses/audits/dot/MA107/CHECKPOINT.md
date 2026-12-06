@@ -1,0 +1,3 @@
+# MA107 checkpoint
+
+Four genuine native binaries (Loop, Calendar, KISS secondary and fresh AntennaPod) expose the same width distribution in unmasked, wire-derived masked and owned-buffer walkers: 937,697 ULEB, 16,623 SLEB. One-byte operations are 70.27% and 77.02%, respectively. Only 26 ULEB starts and no SLEB starts were outside the generic source window at entry. Native cached-first, short-loop and four-byte numeric lanes can therefore be priced on the actual walker, not an invented distribution. None may inspect source outside an already validated bounded view. Cross-window, early failure/termination and generic read trace proofs are underway.
