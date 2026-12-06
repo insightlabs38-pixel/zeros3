@@ -29,3 +29,5 @@ and validate the producer guard before testing any later forward merge.
 - **MA214** reuses the existing V4 table iterator and key scratch on LIST seeks. Apply MA214/patches/selected.patch after MA211; this is the previously unselected MA10 patch now confirmed on native directory pages. Skip budget, page interpretation and wire tokens are unchanged. Cumulative SHA-256: 2736def76229004ec582466bab55b4692d1bcfc82ec14ba0e8411dec83f68de2. Official producer identity unchanged.
 
 - **MA215** emits one continuation token per truncated LIST response, with fixed scratch for short input and exact fallback. Apply MA215/patches/selected.patch after MA214; LIST slab and capacity are previews. Cumulative SHA-256: baee80a9c4f6bc360a6c0b6a7c462ced32d909335ccbd069333956cd09c2fcca. Official producer identity unchanged.
+
+- **MA216** retains one quoted ETag per signed LIST response, reusing only exact adjacent matches. Apply MA216/patches/selected.patch after MA215. Timestamp and eight-slot alternatives remain previews. Cumulative SHA-256: 2d388ba146159f7446f51c367fcb1620de738d8d335bf24228ec22df481d6b93. Official producer identity unchanged.

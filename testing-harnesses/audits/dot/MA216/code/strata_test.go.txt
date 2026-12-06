@@ -1,0 +1,120 @@
+package main
+
+import (
+	"crypto/sha256"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"runtime"
+	"strconv"
+	"testing"
+	"time"
+)
+
+func TestMA216SignedListFields(t *testing.T) {
+	root := os.Getenv("MA215_ROOT")
+	if root == "" {
+		t.Skip("set actual ext4 fixture")
+	}
+	if os.Getenv("MA216_BUILD") == "1" {
+		s, e := OpenStore(root)
+		if e != nil {
+			t.Fatal(e)
+		}
+		shape := os.Getenv("MA216_UNIQUE")
+		if e = s.CreateBucket("bench"); e != nil {
+			t.Fatal(e)
+		}
+		for i := range 1536 {
+			body := []byte("one body for ordered objects")
+			switch shape {
+			case "1":
+				body = []byte(fmt.Sprintf("independent payload %08d sample", i))
+			case "run":
+				body = []byte(fmt.Sprintf("short run payload %08d", i/8))
+			case "cycle":
+				body = []byte(fmt.Sprintf("striped payload %08d", i%8))
+			}
+			if _, e = s.PutObject("bench", fmt.Sprintf("mixed/g%03d/k%05d", i/24, i), body, "", nil); e != nil {
+				t.Fatal(e)
+			}
+		}
+		if e = s.nsConsolidate(true); e != nil {
+			t.Fatal(e)
+		}
+		if e = s.Close(); e != nil {
+			t.Fatal(e)
+		}
+		return
+	}
+	s, e := OpenStoreShared(root)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer s.Close()
+	srv, signer := newTestServerAndSignerFor(t, s)
+	shape, err := s.ListObjectsV2("bench", "mixed/", "", "", 1000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var prevStamp time.Time
+	var prevETag string
+	var repeatsTime, repeatsETag int
+	for i, r := range shape.contents {
+		stamp, e := s.manifestCreatedAt(r.entry, nil)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if i > 0 && stamp.Unix() == prevStamp.Unix() && stamp.Nanosecond()/1e6 == prevStamp.Nanosecond()/1e6 {
+			repeatsTime++
+		}
+		if i > 0 && r.entry.etag == prevETag {
+			repeatsETag++
+		}
+		prevStamp, prevETag = stamp, r.entry.etag
+	}
+	fmt.Printf("MA216SHAPE rows=%d repeated_timestamp=%d repeated_etag=%d\n", len(shape.contents), repeatsTime, repeatsETag)
+	profile := os.Getenv("MA215_PROFILE")
+	n, e := strconv.Atoi(os.Getenv("MA215_SIZE"))
+	if e != nil || n < 1 || n > 1000 {
+		t.Fatal("invalid page size")
+	}
+	q := fmt.Sprintf("/bench?list-type=2&max-keys=%d&prefix=%s%%2F", n, profile)
+	if os.Getenv("MA215_FOLDED") == "1" {
+		q += "&delimiter=%2F"
+	}
+	req, path, raw := mustAuthTestRequest(http.MethodGet, q, nil)
+	signTestRequest(t, req, signer, path, raw, nil, time.Now(), nil)
+	run := func() (int, [32]byte, int) {
+		w := httptest.NewRecorder()
+		srv.ServeHTTP(w, req.Clone(req.Context()))
+		return w.Code, sha256.Sum256(w.Body.Bytes()), w.Body.Len()
+	}
+	base, sha, size := run()
+	if base != http.StatusOK || size < 100 {
+		t.Fatal("signed native request failed", base, size)
+	}
+	type mode struct{ etag, slots bool }
+	modes := []mode{{false, false}, {true, false}, {false, true}}
+	const runs = 8
+	for rep := range 12 {
+		for j := range len(modes) {
+			m := modes[(j+rep)%len(modes)]
+			ma216ETag, ma216Slots = m.etag, m.slots
+			runtime.GC()
+			var a, b runtime.MemStats
+			runtime.ReadMemStats(&a)
+			now := time.Now()
+			for range runs {
+				code, dig, sz := run()
+				if code != base || dig != sha || sz != size {
+					t.Fatal("changed signed response", m, code, sz)
+				}
+			}
+			dt := time.Since(now)
+			runtime.ReadMemStats(&b)
+			fmt.Printf("MA216 profile=%s n=%d folded=%s etag=%v slots=%v rep=%d calls=%d ns=%d heap=%d alloc=%d reply=%d digest=%x\n", profile, n, os.Getenv("MA215_FOLDED"), m.etag, m.slots, rep, runs, dt.Nanoseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs, size, sha)
+		}
+	}
+}

@@ -1,0 +1,38 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -30037,6 +30037,7 @@
+ }
+ 
+ var ma216Stamp, ma216ETag bool
++var ma216Slots bool
+ 
+ func (s *Store) renderListContents163(dst []xmlContent, rows []listedObject, enc func(string) string) error {
+ 	// Bound speculative work even when a whole wide page has scattered keys.
+@@ -30076,6 +30077,7 @@
+ 	var lastSeconds int64
+ 	var lastMillis int
+ 	var haveStamp, haveETag bool
++	var literals [8]struct{ raw, quoted string }
+ 	render := func(i int, stamp time.Time) {
+ 		obj := rows[i]
+ 		var stampText, quoted string
+@@ -30089,7 +30091,18 @@
+ 		} else {
+ 			stampText = iso8601(stamp)
+ 		}
+-		if ma216ETag {
++		if ma216Slots {
++			key := obj.entry.etag
++			var idx byte
++			if len(key) > 0 {
++				idx = key[0] ^ key[len(key)-1]
++			}
++			cell := &literals[idx&7]
++			if cell.quoted == "" || cell.raw != key {
++				cell.raw, cell.quoted = key, `"`+key+`"`
++			}
++			quoted = cell.quoted
++		} else if ma216ETag {
+ 			if !haveETag || lastETag != obj.entry.etag {
+ 				lastETag, haveETag = obj.entry.etag, true
+ 				lastQuoted = `"` + lastETag + `"`
