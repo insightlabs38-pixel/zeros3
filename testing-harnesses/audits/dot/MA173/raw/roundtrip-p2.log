@@ -1,0 +1,44 @@
+=== RUN   TestMA173ExactResidualBoundaries
+MA173FENCE exact_target=196608 envelope=132 invalid_dependency_reads=0
+--- PASS: TestMA173ExactResidualBoundaries (0.01s)
+=== RUN   TestMA173ReleaseRoundTrip
+=== RUN   TestMA173ReleaseRoundTrip/cmark-tree
+MA173WIRE cmark tree 165980 90085 140397 64502 12974535 50638898 9548045 15168911 1231438
+=== RUN   TestMA173ReleaseRoundTrip/cmark-tar
+MA173OLD refused_version=3
+MA173WIRE cmark tar 277969 81078 276080 79189 15465314 79814516 6455720 8008828 1341440
+=== RUN   TestMA173ReleaseRoundTrip/cmark-gzip
+MA173WIRE cmark gzip 265672 265672 264170 264170 1792264 5247287 1852695 2144455 264170
+=== RUN   TestMA173ReleaseRoundTrip/lz4-tree
+MA173WIRE lz4 tree 459423 195977 368706 105260 27309208 101852533 13120611 19986916 1644940
+=== RUN   TestMA173ReleaseRoundTrip/lz4-tar
+MA173WIRE lz4 tar 414408 170527 412211 168330 22626388 135689426 11426990 15953135 1863680
+=== RUN   TestMA173ReleaseRoundTrip/lz4-gzip
+MA173WIRE lz4 gzip 388693 388693 387114 387114 3414902 5184446 1411730 2041039 387114
+=== RUN   TestMA173ReleaseRoundTrip/jq-tree
+MA173WIRE jq tree 812206 235046 689021 111861 48685836 138798126 21315020 27463230 4630053
+=== RUN   TestMA173ReleaseRoundTrip/jq-tar
+MA173WIRE jq tar 958874 129762 954078 124966 42127662 166692812 13420569 14758096 4877292
+=== RUN   TestMA173ReleaseRoundTrip/jq-gzip
+MA173WIRE jq gzip 1412543 1412543 1409730 1409730 5639298 18182874 3063487 4681944 1409730
+=== RUN   TestMA173ReleaseRoundTrip/litestream-tree
+MA173WIRE litestream tree 12697 2155 10820 278 1695929 8570421 2097334 2351718 374133
+=== RUN   TestMA173ReleaseRoundTrip/litestream-tar
+MA173WIRE litestream tar 91925 3104 90500 1679 4539769 22965279 2753675 2763980 419840
+=== RUN   TestMA173ReleaseRoundTrip/litestream-gzip
+MA173WIRE litestream gzip 87959 82602 86613 81256 1179760 14809574 1234793 1352090 86613
+--- PASS: TestMA173ReleaseRoundTrip (3.32s)
+    --- PASS: TestMA173ReleaseRoundTrip/cmark-tree (0.23s)
+    --- PASS: TestMA173ReleaseRoundTrip/cmark-tar (0.31s)
+    --- PASS: TestMA173ReleaseRoundTrip/cmark-gzip (0.03s)
+    --- PASS: TestMA173ReleaseRoundTrip/lz4-tree (0.40s)
+    --- PASS: TestMA173ReleaseRoundTrip/lz4-tar (0.75s)
+    --- PASS: TestMA173ReleaseRoundTrip/lz4-gzip (0.05s)
+    --- PASS: TestMA173ReleaseRoundTrip/jq-tree (0.66s)
+    --- PASS: TestMA173ReleaseRoundTrip/jq-tar (0.64s)
+    --- PASS: TestMA173ReleaseRoundTrip/jq-gzip (0.09s)
+    --- PASS: TestMA173ReleaseRoundTrip/litestream-tree (0.05s)
+    --- PASS: TestMA173ReleaseRoundTrip/litestream-tar (0.07s)
+    --- PASS: TestMA173ReleaseRoundTrip/litestream-gzip (0.03s)
+PASS
+ok  	zeros3	3.334s

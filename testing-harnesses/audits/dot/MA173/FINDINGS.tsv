@@ -1,0 +1,9 @@
+lane	default	preview	qualification
+cmark_tar	277969 B	81078 B	native verify + fresh restore
+lz4_tree	459419 B	195973 B	native verify + fresh restore
+jq_tar	958874 B	129762 B	native verify + fresh restore
+litestream_tree	12697 B	2155 B	held out
+jq_tar_export_wall_p4_sample	52.6 ms	241.3 ms	not default
+jq_tar_extra_base_reads	none for residual	36 callbacks; 3.32 MB logical	bytes not device I/O
+existing_reader	v2 accepted	v3 refused	actual unmodified MA172 binary
+default_writer_cross_build	v2 source	output byte-identical	actual unmodified MA172 binary

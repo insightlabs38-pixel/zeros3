@@ -1,0 +1,84 @@
+// Version 3 is an explicit audit preview. The old writer still emits its
+// original format, and a v2 reader fails at the version field before payload.
+const deltaResidualVersion173 = 3
+const deltaResidualCodec173 = 0x20
+const deltaResidualLimit173 = 32 << 20
+const deltaResidualRows173 = 4096
+const deltaResidualFrames173 = 16
+
+type deltaSketch173 struct {
+ src xdSrc
+ features []uint64
+}
+
+func(s *Store) deltaBaseSketch173(bp bundleSnapshotPlan)[]deltaSketch173{
+ if len(bp.plan)>deltaResidualRows173||bp.uniqueBytes>deltaResidualLimit173||s.hasRemoteBodies(){return nil}
+ out:=make([]deltaSketch173,0,len(bp.plan))
+ for _,c:=range bp.plan{
+  if c.length<512{continue}
+  // Missing/retired physical copies are not introduced as new dependencies
+  // by the encoder. The reader may verify the same digest virtually.
+  b,e:=s.casRead(c.sha)
+  if e!=nil||len(b)!=int(c.length){continue}
+  out=append(out,deltaSketch173{xdSrc{c.sha,b},authFeatures(b,12)})
+ }
+ return out
+}
+
+func deltaMatch173(a,b []uint64)int{
+ n,i,j:=0,0,0
+ for i<len(a)&&j<len(b){
+  if a[i]==b[j]{n++;i++;j++}else if a[i]<b[j]{i++}else{j++}
+ }
+ return n
+}
+
+func priceDeltaResidual173(candidates []deltaSketch173,target []byte, incumbent int)[]byte{
+ if len(candidates)==0||incumbent<96{return nil}
+ k,n:=-1,0
+ f:=authFeatures(target,12)
+ // Candidates have the canonical digest order, giving fixed ties.
+ for i,c:=range candidates{
+  if hits:=deltaMatch173(f,c.features);hits>n{k,n=i,hits}
+ }
+ if k<0{return nil}
+ blob,refs,e:=xdEncode([]xdSrc{candidates[k].src},target,128<<10)
+ if e!=nil||len(refs)!=1||len(blob)+16>=incumbent{return nil}
+ // The native span is a close hint: a COPY op can legitimately cross it.
+ h,more,e:=xdParseHeader(blob)
+ if e!=nil||more||len(h.frames)>deltaResidualFrames173{return nil}
+ return blob
+}
+
+func(s *Store) verifyDeltaBaseData173(sum [32]byte,n uint32,h *packHandles)([]byte,error){
+ h.expected103=int64(n)
+ b,_,e:=s.casReadOrVirtualH172(sum,h)
+ if e!=nil{return nil,fmt.Errorf("residual base chunk %x: %w",sum,e)}
+ if len(b)!=int(n){return nil,bundleErr("residual base length disagrees with the declared inventory")}
+ return b,nil
+}
+
+func decodeDeltaResidual173(payload []byte,logical uint32,sum [32]byte,base []bundleChunkDesc,
+ load func([32]byte,uint32)([]byte,error),out []byte)([]byte,error){
+ if load==nil||len(payload)>=int(logical)||int(logical)>len(out){return nil,bundleErr("residual base data unavailable or length invalid")}
+ h,more,e:=xdParseHeader(payload)
+ if e!=nil||more||h.ver!=xdVersion||len(h.bases)!=1||len(h.frames)>deltaResidualFrames173||h.total!=int64(len(payload))||h.sha!=sum||h.size!=int64(logical){
+  return nil,bundleErr("invalid residual envelope")
+ }
+ r:=h.bases[0]
+ i,ok:=slices.BinarySearchFunc(base,r.SHA,func(c bundleChunkDesc,sha [32]byte)int{return bytes.Compare(c.sha[:],sha[:])})
+ if !ok||int64(base[i].length)!=r.Size{return nil,bundleErr("residual dependency is not held by the declared base")}
+ b,e:=load(r.SHA,base[i].length)
+ if e!=nil{return nil,e}
+ if len(b)!=int(r.Size)||sha256.Sum256(b)!=r.SHA{return nil,bundleErr("residual base bytes do not verify")}
+ out=out[:logical]
+ for i,f:=range h.frames{
+  ops,e:=xdDecodeFrame(&h,i,payload[f.poff:f.poff+f.plen]);if e!=nil{return nil,bundleErr("invalid residual program")}
+  for _,op:=range ops{
+   dst:=out[op.tpos:op.tpos+op.n]
+   if op.base<0{copy(dst,op.lit)}else{copy(dst,b[op.off:op.off+op.n])}
+  }
+ }
+ if sha256.Sum256(out)!=sum{return nil,bundleErr("residual target digest differs")}
+ return out,nil
+}

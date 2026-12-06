@@ -1,0 +1,41 @@
+=== RUN   TestMA173ReleaseRoundTrip
+=== RUN   TestMA173ReleaseRoundTrip/cmark-tree
+MA173WIRE cmark tree 165980 90085 140397 64502 13894166 46244726 8532235 11746624 1231438
+=== RUN   TestMA173ReleaseRoundTrip/cmark-tar
+    roundtrip_test.go:181: verify preview bundle is invalid: bundle is invalid: residual frame exceeds preview bound { 0     0 0 0 0 0 0 0 0 0 0 0 0 0    0 0 0 0 0 0 0 0 0 0} {exported 3 01a24c4a-038e-7a65-b219-ead63fd677ad 1970-01-01T03:03:20Z release  1 1 10 10 1341440 1341440 0 0 10 79189 81078 1 16.939726477162232 delta 01a24c4a-0380-7d5e-a5ca-460d60c4398b 05579c9752ec44bccaee9c2d1794f804172169d6fe80d04458e508982a9fed78 1 1 10 1341440 0 0 10 1341440 0 1}
+=== RUN   TestMA173ReleaseRoundTrip/cmark-gzip
+MA173WIRE cmark gzip 265671 265671 264170 264170 1887568 9707469 1507075 1850221 264170
+=== RUN   TestMA173ReleaseRoundTrip/lz4-tree
+MA173WIRE lz4 tree 459427 195981 368706 105260 22323675 102383613 11114006 17117453 1644940
+=== RUN   TestMA173ReleaseRoundTrip/lz4-tar
+    roundtrip_test.go:181: verify preview bundle is invalid: bundle is invalid: residual frame exceeds preview bound { 0     0 0 0 0 0 0 0 0 0 0 0 0 0    0 0 0 0 0 0 0 0 0 0} {exported 3 01a24c4a-0632-7bd9-93cd-86353e029981 1970-01-01T03:03:20Z release  1 1 14 14 1863680 1863680 0 0 14 168330 170527 1 11.071585575952 delta 01a24c4a-0621-78a1-8f37-7f9080257d3b 8e08ac443fd912dcae0c5ed29403325854621c00a9a09a400acb3c59df4c1195 1 1 14 1863680 0 0 14 1863680 0 1}
+=== RUN   TestMA173ReleaseRoundTrip/lz4-gzip
+MA173WIRE lz4 gzip 388693 388693 387114 387114 2487934 6256298 1496768 2004774 387114
+=== RUN   TestMA173ReleaseRoundTrip/jq-tree
+    roundtrip_test.go:181: verify preview bundle is invalid: bundle is invalid: residual frame exceeds preview bound { 0     0 0 0 0 0 0 0 0 0 0 0 0 0    0 0 0 0 0 0 0 0 0 0} {exported 3 01a24c4a-07bf-7093-901a-dff878526c4f 1970-01-01T03:03:20Z release  359 359 398 394 4667285 4630053 37232 2 146 111861 235046 1.0080413766321898 21.82085802916119 delta 01a24c4a-078d-77b7-831d-b947c6522179 aa5b52f8221858abf19987215c1d7cc404d8523b0496b7541c67eee0e509b0ce 171 206 394 4630053 246 2189150 148 2440903 0.4728131621819448 0.5271868378180552}
+=== RUN   TestMA173ReleaseRoundTrip/jq-tar
+    roundtrip_test.go:181: verify preview bundle is invalid: bundle is invalid: residual frame exceeds preview bound { 0     0 0 0 0 0 0 0 0 0 0 0 0 0    0 0 0 0 0 0 0 0 0 0} {exported 3 01a24c4a-0b63-7207-ae82-94c24635566c 1970-01-01T03:03:20Z release  1 1 60 59 4976640 4877292 99348 0 37 124966 129762 1.0203695001242492 27.742209881087657 delta 01a24c4a-0b37-7b06-8aa6-ce3638d803b8 f5bf0d08db71e5620c7b967e4b070617cf5c94d1aa33481899cb3b7a38e81e2c 1 1 59 4877292 22 1410459 37 3466833 0.2891889597752195 0.7108110402247805}
+=== RUN   TestMA173ReleaseRoundTrip/jq-gzip
+MA173WIRE jq gzip 1412543 1412543 1409730 1409730 5182909 22331229 3416614 4624066 1409730
+=== RUN   TestMA173ReleaseRoundTrip/litestream-tree
+MA173WIRE litestream tree 12696 2154 10820 278 2523882 8525397 1747546 10351275 374133
+=== RUN   TestMA173ReleaseRoundTrip/litestream-tar
+    roundtrip_test.go:181: verify preview bundle is invalid: bundle is invalid: residual frame exceeds preview bound { 0     0 0 0 0 0 0 0 0 0 0 0 0 0    0 0 0 0 0 0 0 0 0 0} {exported 3 01a24c4a-0e0a-7920-b436-9b9685af49f4 1970-01-01T03:03:20Z release  1 1 4 4 419840 419840 0 0 4 1679 3104 1 250.05360333531866 delta 01a24c4a-0e04-7fce-82bd-81ffeaf71f97 066d132c44046051cde44f1832b9713681000c941434248fb150a559ec2edb34 1 1 4 419840 0 0 4 419840 0 1}
+=== RUN   TestMA173ReleaseRoundTrip/litestream-gzip
+MA173WIRE litestream gzip 87959 82602 86613 81256 1897773 8060780 1200661 1299270 86613
+--- FAIL: TestMA173ReleaseRoundTrip (3.04s)
+    --- PASS: TestMA173ReleaseRoundTrip/cmark-tree (0.22s)
+    --- FAIL: TestMA173ReleaseRoundTrip/cmark-tar (0.25s)
+    --- PASS: TestMA173ReleaseRoundTrip/cmark-gzip (0.04s)
+    --- PASS: TestMA173ReleaseRoundTrip/lz4-tree (0.39s)
+    --- FAIL: TestMA173ReleaseRoundTrip/lz4-tar (0.30s)
+    --- PASS: TestMA173ReleaseRoundTrip/lz4-gzip (0.04s)
+    --- FAIL: TestMA173ReleaseRoundTrip/jq-tree (0.92s)
+    --- FAIL: TestMA173ReleaseRoundTrip/jq-tar (0.61s)
+    --- PASS: TestMA173ReleaseRoundTrip/jq-gzip (0.09s)
+    --- PASS: TestMA173ReleaseRoundTrip/litestream-tree (0.07s)
+    --- FAIL: TestMA173ReleaseRoundTrip/litestream-tar (0.09s)
+    --- PASS: TestMA173ReleaseRoundTrip/litestream-gzip (0.03s)
+FAIL
+FAIL	zeros3	3.052s
+FAIL

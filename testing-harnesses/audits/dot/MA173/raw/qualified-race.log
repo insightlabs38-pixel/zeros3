@@ -1,0 +1,26 @@
+=== RUN   TestMA173ExactResidualBoundaries
+MA173FENCE exact_target=196608 envelope=132 invalid_dependency_reads=0
+--- PASS: TestMA173ExactResidualBoundaries (0.08s)
+=== RUN   TestMA173LocalAndBudgetScreen
+--- PASS: TestMA173LocalAndBudgetScreen (0.00s)
+=== RUN   TestMA173ReleaseRoundTrip
+=== RUN   TestMA173ReleaseRoundTrip/cmark-tar
+MA173BASE cmark tar 10 1250155 10 1250155
+MA173OLD refused_version=3
+MA173OLD ordinary_writer_bytes_equal=277969
+MA173WIRE cmark tar 277969 81078 276080 79189 326289177 1035594960 41215105 31961763 1341440
+MA173TIME cmark tar 52862273 41215105 61700022 31961763
+=== RUN   TestMA173ReleaseRoundTrip/lz4-gzip
+MA173BASE lz4 gzip 0 0 0 0
+MA173WIRE lz4 gzip 388692 388692 387114 387114 14933976 61280214 11631841 5606365 387114
+MA173TIME lz4 gzip 10320093 11631841 5283807 5606365
+=== RUN   TestMA173ReleaseRoundTrip/jq-tar
+MA173BASE jq tar 36 3322093 33 3160307
+MA173WIRE jq tar 958874 129762 954078 124966 764365698 3020969615 49056484 60788034 4877292
+MA173TIME jq tar 175694222 49056484 183653552 60788034
+--- PASS: TestMA173ReleaseRoundTrip (16.21s)
+    --- PASS: TestMA173ReleaseRoundTrip/cmark-tar (4.69s)
+    --- PASS: TestMA173ReleaseRoundTrip/lz4-gzip (0.27s)
+    --- PASS: TestMA173ReleaseRoundTrip/jq-tar (11.24s)
+PASS
+ok  	zeros3	17.330s
