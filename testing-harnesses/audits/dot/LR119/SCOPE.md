@@ -1,0 +1,2 @@
+# LR119: ordinary ingest pipeline and multipart recut reuse
+Pivot away from snapshot placement. Measure isolated native digest scheduling with exact SHA/MD5/chunk equality, guarded on random, compressible, and real release bytes. Separately determine whether large local multipart recuts retain already-verified spans when the pipeline is selected. Keep canonical cut boundaries, digest algorithms, and publication barriers; never trust unverified client bytes. Inventory buffer ownership after read/sink failure.
