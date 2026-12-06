@@ -3,7 +3,7 @@
 **Verdict: DF42_PARTIAL.** One mechanism is adopted: served reads share immutable compiled delta programs across
 requests. It confirms on a fresh holdout for its principal rule (warm delta reads 0.39x CPU) and for large, cold and
 memory rules, but two frozen rules fail as written (R5 neutral-route CPU on two families; R7, whose signed-range
-cohort turned out to read current pins, not deltas). Correctness gates: see Qualification.
+cohort turned out to read current pins, not deltas). All mandatory correctness gates pass.
 
 ## What repeated (Phase A, DF41 engine; `raw/phaseA/`)
 - Each served request decoded the XD frames or ZW2/ZW3 segments it touched, then discarded them. Warm 4 KiB XD
@@ -37,8 +37,23 @@ cells whose code path is unchanged (D42-I9).
 DF24 rot: no violated proof path (LEDGER). Dot audit active (MA91): no CRITICAL; held LOW findings MA44-005 and
 MA45-002..006 overlap the changed read code (to rebase when Dot completes). Remote prefix redesign: not needed.
 
-## Qualification
-(filled at close)
+## Qualification (engine `zeros3.go` 018bfc88…, test binary 46895a68…; `raw/qual`, `raw/authority`, `raw/race`)
+- `scripts/validate.sh fast` PASS. Root-qualify (strict, full, `T1_TIMEOUT=40m`) PASS: 2244 = 1996 pass + 248
+  policy skips, 0 failing; +10 DF42 tests, none removed, no PASS->SKIP; costs and `baseline-normal.tsv` refreshed.
+- Authority PASS, both lanes. Native 109 pass, 11 skip. Retire-all hook 1887 pass, 237 skip, after one
+  `prior-failure` acknowledgement (`raw/ack-authority.tsv`) of the pre-existing hook-only flake
+  `TestFB03_ConcurrentSinksLinearizable`, reproduced here on both engines (DF41 13/40, DF42 14/40 under the hook;
+  normal 0/40; `raw/flakes/`). G1 ledger PASS: 294 exempt tests, 36 invariants. Two new exemptions get explicit
+  rules. Run 1 (`raw/authority-run1`) passed with no acknowledgement, but the ledger charged a helper's exemption
+  to the wrong test. The call moved into the test, and everything was requalified on the new binary.
+- Targeted race (`TestDF42*`, `TestDF36*`, DF16/DF25/DF30 lifecycles, `TestDF29*`, B8 concurrent reads and online
+  maintenance, `TestDF19*`, `TestDF21*`): 33 pass, 10 env-gated skips, 0 failing. Fuzz `FuzzDF42Compile`: 342k
+  execs, 30 s. Mutants 10/10 killed. Hook mode: all DF42 tests pass.
+- `CGO_ENABLED=0 go build -trimpath zeros3.go` reproducible (`52320fce…`), standard library only. Identity:
+  0b19341..HEAD has 20 commits, all authored and committed by insightlabs38-pixel, no trailers.
+- Compatibility: no persisted state, format or fence. Both arms read the same lane stores in alternation.
+- NOT RUN: full race, multi-hour lab, real cloud, process kills (no durable state), ZN7 and canonical-stream
+  families (none in the dev or holdout cohorts).
 
 ## Next
 DF43: program-cache budget vs chunk cache, heap owners, whole-read schedules for nested windowed bodies (D42-I2,

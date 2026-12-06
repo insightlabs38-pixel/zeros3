@@ -49,3 +49,15 @@
   cache-off 1.05 / 0.96 on cells of 3-250 us. hc-rnd has no delta record: its reads run identical source. Part is
   real but outside served reads: `purge` clears the 147 KB sighting FIFO eagerly (+~5 us per r4k-cold read, which
   purges every read; production purges only in maintenance). The rest is unresolved (D42-I9).
+
+## Qualification
+- root-qualify run 1 (`raw/qual-run1`, test binary 5837a106): PASS 2244 (1996 + 248). Authority run 1
+  (`raw/authority-run1`): PASS with no acknowledgement. The G1 ledger then failed: `TestDF42ScanAdmission` showed as
+  an unexplained exemption. The ledger assigns `g1CDCSpecific` by source position, and the call sat in a helper
+  defined after that test. The call moved into `TestDF42WindowedShared` (same runtime behaviour), giving the new
+  test binary 46895a68.
+- Final: `fast` PASS; race 33/0 fail; root-qualify PASS 2244 (1996 + 248); authority hook lane 1 failure,
+  `TestFB03_ConcurrentSinksLinearizable`, with DF41's signature ("chunk … is not readable outside the retired
+  packs"). Reproduced under the hook on the DF41 engine 13/40 and DF42 14/40, normal 0/40. Acknowledged
+  `prior-failure` with that evidence; the rerun of the same command PASS. G1 ledger PASS (294 tests, 36 invariants).
+- Close: costs-normal and baseline-normal refreshed from `raw/qual`. Lease released by the close commit.
