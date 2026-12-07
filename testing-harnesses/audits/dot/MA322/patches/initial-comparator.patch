@@ -1,0 +1,40 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -54074,15 +54074,23 @@
+ }
+ 
+ func buildSyncPlan(chunks []syncLocalChunk, total int64) syncPlan {
+-	plan := syncPlan{ordered: chunks, offsetBySHA: make(map[string]int64, len(chunks)), logicalBytes: total}
+-	seen := make(map[string]bool, len(chunks))
++	return buildSyncPlanOffsets322(chunks, total, false)
++}
++
++func buildSyncPlanOffsets322(chunks []syncLocalChunk, total int64, keepOffsets bool) syncPlan {
++	plan := syncPlan{ordered: chunks, logicalBytes: total}
++	first := make(map[string]int64, len(chunks))
+ 	for _, c := range chunks {
+-		if seen[c.SHA256] {
++		if _, seen := first[c.SHA256]; seen {
+ 			continue
+ 		}
+-		seen[c.SHA256] = true
+ 		plan.unique = append(plan.unique, syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length})
+-		plan.offsetBySHA[c.SHA256] = c.Offset
++		first[c.SHA256] = c.Offset
++	}
++	// Only a local disk reread uses offsets. Relay and remote restore
++	// consume the descriptors and can drop this construction map.
++	if keepOffsets {
++		plan.offsetBySHA = first
+ 	}
+ 	return plan
+ }
+@@ -54392,7 +54400,7 @@
+ 	if serr != nil {
+ 		return syncStats{}, fmt.Errorf("sync: scanning local file: %w", serr)
+ 	}
+-	plan := buildSyncPlan(chunks, total)
++	plan := buildSyncPlanOffsets322(chunks, total, true)
+ 
+ 	missing, nerr := negotiateSyncMissing(cfg, discovery, plan.unique)
+ 	if nerr != nil {

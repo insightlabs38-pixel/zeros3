@@ -1,0 +1,24 @@
+=== RUN   TestSync_CDCEquivalenceWithOrdinaryPut
+--- PASS: TestSync_CDCEquivalenceWithOrdinaryPut (0.12s)
+=== RUN   TestSync_RepeatedFullSyncOfIdenticalContentUploadsNothing
+--- PASS: TestSync_RepeatedFullSyncOfIdenticalContentUploadsNothing (0.07s)
+=== RUN   TestSync_LocalMutationDuringOperationAborts
+--- PASS: TestSync_LocalMutationDuringOperationAborts (0.01s)
+=== RUN   TestReplicate_EndToEnd_NewDestinationOrdinaryObject
+--- PASS: TestReplicate_EndToEnd_NewDestinationOrdinaryObject (0.48s)
+=== RUN   TestReplicate_Negotiate_MixedPartialReuseExactStats
+--- PASS: TestReplicate_Negotiate_MixedPartialReuseExactStats (0.39s)
+=== RUN   TestReplicate_Stats_DuplicateChunkReferencesNotDoubleCounted
+--- PASS: TestReplicate_Stats_DuplicateChunkReferencesNotDoubleCounted (0.23s)
+=== RUN   TestSnapshotRestore_OneObject
+--- PASS: TestSnapshotRestore_OneObject (0.18s)
+=== RUN   TestSnapshotRestore_SourceMutatedAfterSnapshot_RestoresOldVersion
+--- PASS: TestSnapshotRestore_SourceMutatedAfterSnapshot_RestoresOldVersion (0.10s)
+=== RUN   TestSnapshotRestore_ZeroNewCASPayload
+--- PASS: TestSnapshotRestore_ZeroNewCASPayload (0.22s)
+=== RUN   TestBulkSync_UsesBulkAndMatchesV1Stats
+--- PASS: TestBulkSync_UsesBulkAndMatchesV1Stats (1.31s)
+=== RUN   TestBulkSync_ChunkChangedAfterScanIsNeverSent
+--- PASS: TestBulkSync_ChunkChangedAfterScanIsNeverSent (0.08s)
+PASS
+ok  	zeros3	4.261s

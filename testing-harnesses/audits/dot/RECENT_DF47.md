@@ -34,3 +34,5 @@
 - MA321: borrow and release local sync CDC views, [apply after MA313](MA321/patches/selected.patch); raw fae1544182e34b4fcb186709836271eaf55d7b5843e6eef4a14a2e2821b370bc.
 
 - MA320: exact LZRC scheduled price snapshots, [apply after MA321](MA320/patches/selected.patch); raw 0a5a4d028bfb704398059af1a1c214651f43105a234febd4f405d1b40a0a05a5.
+
+- MA322: single sync plan map with explicit relay offset discard, [apply after MA320](MA322/patches/selected.patch); raw ba010be617a9d7c255a49778053e1af24e1d5fb8e6df27d7b8a498f07d834f3f.
