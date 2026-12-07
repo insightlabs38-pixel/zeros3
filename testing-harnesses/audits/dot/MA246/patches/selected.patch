@@ -1,0 +1,18 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -60452,9 +60452,12 @@
+ 	for i := 0; sameChunks && i < len(a.Chunks); i++ {
+ 		sameChunks = a.Chunks[i] == b.Chunks[i]
+ 	}
+-	idA, idB := descriptorIdentity(a), descriptorIdentity(b)
+-	if idA.known && idB.known {
+-		result.ContentEqual = idA.sha == idB.sha && idA.size == idB.size
++	// Diff compares exact content independently of metadata. Avoid building
++	// the replication identity's sorted, owned metadata lists here.
++	shaA, errA := decodeHexSHA256(a.ObjectSHA256)
++	shaB, errB := decodeHexSHA256(b.ObjectSHA256)
++	if errA == nil && errB == nil {
++		result.ContentEqual = shaA == shaB && a.Size == b.Size
+ 	} else {
+ 		result.ContentEqual = sameChunks
+ 	}

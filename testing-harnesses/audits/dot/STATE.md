@@ -1,5 +1,5 @@
 # Audit checkpoint
-- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T00:24:58Z; lease until 2026-12-07T01:09:58Z.
-- Selected exact MA244 on closed DF46: 6228af222c37b22b30d73f20a76037020af687aec30802a681f93c9e947aad18.
-- MA245 complete: suffix-only ordering is exact but timing did not support promotion.
-- MA246 object diff qualification; follow advisory output into native inspect.
+- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T00:26:12Z; lease until 2026-12-07T01:11:12Z.
+- Selected exact MA246 on closed DF46: 9b90ef14c38658f0992cae9d7f27bb62cdd7c2a3a31b5f0aafac0c3c5b6bfb11.
+- MA246 complete: remove unnecessary identity metadata sorting from diff, exact 19 native and 18 race.
+- MA247: client inspect aggregation. LR156: exact bounded memory descriptor intersections. DF47 remains active at last check.
