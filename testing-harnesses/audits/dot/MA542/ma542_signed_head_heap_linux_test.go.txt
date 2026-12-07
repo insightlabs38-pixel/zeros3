@@ -70,6 +70,8 @@ func TestMA542ActualSignedHeadHeap(t *testing.T) {
 			query := func(k string, expected int, opts map[string]string) q {
 				target := url.URL{Scheme: "http", Host: "audit.invalid", Path: "/" + bucket + "/" + k}
 				r := mustSignedRequest(t, sign, http.MethodHead, target.String(), nil)
+				// Direct dispatch must supply the server-side request target.
+				r.RequestURI = r.URL.RequestURI()
 				for h, v := range opts {
 					r.Header.Set(h, v)
 				}

@@ -7,9 +7,10 @@ for k in base native;do
  test -s "$o/$k/zeros3.go" || cp -al "$before/native/." "$o/$k/"
  cp "$o/code/ma542_signed_head_heap_linux_test.go" "$o/$k/"
 done
+(cd "$before/native"; sha256sum -c "$before/raw/source.sha256")
 cd "$o/native"
+cp "$before/native/zeros3.go" independent.tmp; mv independent.tmp zeros3.go
 sha256sum -c "$before/raw/source.sha256"
-cp zeros3.go independent.tmp; mv independent.tmp zeros3.go
 git apply --no-index --check "$o/code/ma542-caller-owned-head.patch"
 git apply --no-index "$o/code/ma542-caller-owned-head.patch"
 sha256sum zeros3.go >"$o/raw/before-id.sha256"

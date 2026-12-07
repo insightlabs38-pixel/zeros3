@@ -1,0 +1,9 @@
+=== RUN   TestMA542ActualSignedHeadHeap
+=== RUN   TestMA542ActualSignedHeadHeap/nginx-1.28.3.tar.gz
+    ma542_signed_head_heap_linux_test.go:84: status/body parity: 403 != 304, body=125
+=== RUN   TestMA542ActualSignedHeadHeap/curl-8.21.0.tar.gz
+    ma542_signed_head_heap_linux_test.go:84: status/body parity: 403 != 304, body=125
+--- FAIL: TestMA542ActualSignedHeadHeap (0.21s)
+    --- FAIL: TestMA542ActualSignedHeadHeap/nginx-1.28.3.tar.gz (0.04s)
+    --- FAIL: TestMA542ActualSignedHeadHeap/curl-8.21.0.tar.gz (0.17s)
+FAIL
