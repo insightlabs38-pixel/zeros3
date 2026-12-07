@@ -1,0 +1,66 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -21404,15 +21404,42 @@
+ 	return &metadataTreeBuilder{boundary: hmac.New(sha256.New, key[:]), emit: emit, dictionary: newNSDict(nil)}
+ }
+ 
+-func (b *metadataTreeBuilder) cut(key []byte, bytes int) bool {
+-	if bytes < metaPageTarget {
++var lr202Cut int
++
++func (b *metadataTreeBuilder) cut(key []byte, bytes int, leaf bool) bool {
++	target, mask := metaPageTarget, byte(15)
++	switch lr202Cut {
++	case 1:
++		target = 2 << 10
++	case 2:
++		target = 8 << 10
++	case 3:
++		target = 16 << 10
++	case 4:
++		mask = 3
++	case 6:
++		if leaf {
++			target = 2 << 10
++		}
++	case 7:
++		if leaf {
++			target = 3 << 10
++		}
++	case 5:
++		if bytes < metaPageTarget {
++			target, mask = 2<<10, 31
++		} else {
++			mask = 7
++		}
++	}
++	if bytes < target {
+ 		return false
+ 	}
+ 	b.boundary.Reset()
+ 	b.boundary.Write(key)
+ 	var sum [32]byte
+ 	b.boundary.Sum(sum[:0])
+-	return sum[0]&15 == 0
++	return sum[0]&mask == 0
+ }
+ 
+ func (b *metadataTreeBuilder) page(rows *metadataPageRows, level uint8, dictionary []string, entries uint64) (metadataPageNode, error) {
+@@ -21457,7 +21484,7 @@
+ 	}
+ 	b.leaf.append(key, b.scratch)
+ 	b.previous = append(b.previous[:0], key...)
+-	if b.cut(key, len(b.leaf.body)+b.dictBytes) {
++	if b.cut(key, len(b.leaf.body)+b.dictBytes, true) {
+ 		return b.flushLeaf()
+ 	}
+ 	return nil
+@@ -21495,7 +21522,7 @@
+ 			n := binary.PutUvarint(value[sha256.Size:], child.rows)
+ 			rows.append(child.first, value[:sha256.Size+n])
+ 			count += child.rows
+-			if rows.rowCount > 1 && b.cut(child.first, len(rows.body)) {
++			if rows.rowCount > 1 && b.cut(child.first, len(rows.body), false) {
+ 				if err := flush(); err != nil {
+ 					return metadataPageNode{}, err
+ 				}
