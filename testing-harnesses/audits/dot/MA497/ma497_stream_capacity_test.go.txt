@@ -1,0 +1,62 @@
+package main
+
+import (
+	"bytes"
+	"errors"
+	"fmt"
+	"io"
+	"testing"
+)
+
+func TestMA497StreamCapacity(t *testing.T) {
+	terminal := errors.New("terminal producer result")
+	for _, n := range []int{0, 1, 15, 4095, 4096, 4097, repStreamPiece - 1, repStreamPiece, repStreamPiece + 1, 2*repStreamPiece - 3} {
+		data := bytes.Repeat([]byte{0xa7, 0x13}, n/2+1)[:n]
+		for _, hint := range []int{0, 1, 4096, repStreamPiece - 1, repStreamPiece} {
+			for _, errResult := range []error{nil, terminal} {
+				t.Run(fmt.Sprintf("%d/%d/%t", n, hint, errResult != nil), func(t *testing.T) {
+					rd := startRepStreamSized(&storeRepSource{}, func(w io.Writer) error {
+						for off := 0; off < len(data); {
+							k := min(255, len(data)-off)
+							wrote, e := w.Write(data[off : off+k])
+							if e != nil {
+								return e
+							}
+							if wrote != k {
+								return io.ErrShortWrite
+							}
+							off += k
+						}
+						return errResult
+					}, hint)
+					defer rd.close()
+					var out bytes.Buffer
+					want := n
+					wantEnd := io.EOF
+					if errResult != nil {
+						want = n / repStreamPiece * repStreamPiece
+						wantEnd = errResult
+					}
+					pos := 0
+					for {
+						chunk, e := rd.next()
+						if e != nil {
+							if e != wantEnd {
+								t.Fatal(e, wantEnd)
+							}
+							break
+						}
+						if len(chunk) != min(repStreamPiece, want-pos) {
+							t.Fatalf("changed publish boundaries: offset %d len %d", pos, len(chunk))
+						}
+						out.Write(chunk)
+						pos += len(chunk)
+					}
+					if !bytes.Equal(out.Bytes(), data[:want]) {
+						t.Fatalf("unexpected emitted bytes %d expected %d", out.Len(), want)
+					}
+				})
+			}
+		}
+	}
+}

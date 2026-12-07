@@ -1,0 +1,74 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -76788,8 +76788,9 @@
+ // repChanWriter batches the decoder's small writes into pieces of up to
+ // repStreamPiece bytes before handing them to the consumer.
+ type repChanWriter struct {
+-	r   *repStreamReader
+-	buf []byte
++	r        *repStreamReader
++	buf      []byte
++	firstCap int // optional allocation hint, never a publish boundary
+ }
+ 
+ const repStreamPiece = 256 << 10
+@@ -76801,12 +76802,25 @@
+ 	n := len(p)
+ 	for len(p) > 0 {
+ 		if w.buf == nil {
+-			w.buf = make([]byte, 0, repStreamPiece)
++			n := repStreamPiece
++			if w.firstCap > 0 {
++				n = max(w.firstCap, min(len(p), repStreamPiece))
++				w.firstCap = 0
++			}
++			w.buf = make([]byte, 0, n)
++		} else if cap(w.buf) < repStreamPiece && len(p) > cap(w.buf)-len(w.buf) {
++			// Unexpected additional writes still publish at the original
++			// boundary. In particular, filling a short hint must not make
++			// the caller see bytes before a later producer error.
++			n := min(repStreamPiece, max(cap(w.buf)*2, len(w.buf)+min(len(p), repStreamPiece)))
++			buf := make([]byte, len(w.buf), n)
++			copy(buf, w.buf)
++			w.buf = buf
+ 		}
+ 		c := copy(w.buf[len(w.buf):cap(w.buf)], p)
+ 		w.buf = w.buf[:len(w.buf)+c]
+ 		p = p[c:]
+-		if len(w.buf) == cap(w.buf) {
++		if len(w.buf) == repStreamPiece {
+ 			if err := w.flush(); err != nil {
+ 				return 0, err
+ 			}
+@@ -76831,10 +76845,17 @@
+ 
+ // startRepStream runs produce(w) on a goroutine and streams its writes.
+ func startRepStream(src *storeRepSource, produce func(w io.Writer) error) *repStreamReader {
++	return startRepStreamSized(src, produce, 0)
++}
++
++func startRepStreamSized(src *storeRepSource, produce func(w io.Writer) error, firstCap int) *repStreamReader {
++	if firstCap < 0 || firstCap >= repStreamPiece {
++		firstCap = 0
++	}
+ 	r := &repStreamReader{ch: make(chan []byte, 4), done: make(chan struct{}), src: src}
+ 	go func() {
+ 		defer close(r.ch)
+-		w := &repChanWriter{r: r}
++		w := &repChanWriter{r: r, firstCap: firstCap}
+ 		r.err = produce(w)
+ 		if r.err == nil {
+ 			r.err = w.flush()
+@@ -77136,7 +77157,11 @@
+ 	}
+ 	inner := produce
+ 	produce = func(w io.Writer) error { defer done(); return inner(w) }
+-	rd := startRepStream(src, produce)
++	firstCap := 0
++	if !whole {
++		firstCap = int(min(int64(repStreamPiece), rng.end-rng.start+1))
++	}
++	rd := startRepStreamSized(src, produce, firstCap)
+ 	first, err := rd.next()
+ 	if err != nil && err != io.EOF {
+ 		rd.close()

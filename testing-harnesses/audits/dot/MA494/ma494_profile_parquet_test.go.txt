@@ -14,15 +14,21 @@ func BenchmarkMA494PhysicalProfile(b *testing.B) {
 		b.Fatal("name a pinned fixture and body/tail mode")
 	}
 	data, e := os.ReadFile(filepath.Join(os.Getenv("MA492_DATA"), file))
-	mustOK(b, e)
+	if e != nil {
+		b.Fatal(e)
+	}
 	l := newAuthLab(b)
 	l.put(file, data)
 	root, _, e := l.s.repConstructAt(l.man(file), nil, nil, 0, true)
-	mustOK(b, e)
+	if e != nil {
+		b.Fatal(e)
+	}
 	src := l.s.newRepSource(root.Descs, nil)
 	call, e := (&repEnv{Limits: repProdLimits, Src: src}).open(root.Rep)
 	src.close()
-	mustOK(b, e)
+	if e != nil {
+		b.Fatal(e)
+	}
 	if call.Rep.Kind != repKindParquet {
 		b.Fatal("not native Parquet")
 	}
