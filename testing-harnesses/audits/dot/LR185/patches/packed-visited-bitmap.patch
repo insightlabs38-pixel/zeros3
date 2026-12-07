@@ -1,0 +1,77 @@
+--- a/lr185_epochs_test.go
++++ b/lr185_epochs_test.go
+@@ -61,6 +61,21 @@
+ func lr185Partition(k lr185Key, mask int) int { return (int(k[1])<<8 | int(k[0])) & mask }
+ func lr185ShardEpoch(prev lr185Memo, visits []lr185Visit, budget int64) (lr185Memo, int) {
+ 	ed := make([]lr185Edit, len(prev.parts))
++	words := 0
++	for _, part := range prev.parts {
++		if part != nil {
++			words += (len(part.m) + 63) / 64
++		}
++	}
++	seen := make([]uint64, words)
++	at := 0
++	for i, part := range prev.parts {
++		if part != nil {
++			end := at + (len(part.m)+63)/64
++			ed[i].seen = seen[at:end:end]
++			at = end
++		}
++	}
+ 	next := lr185Memo{parts: make([]*lr185Part, len(prev.parts))}
+ 	mask := len(ed) - 1
+ 	for _, x := range visits {
+@@ -87,9 +102,6 @@
+ 		next.used += cost
+ 		next.n++
+ 		if oldEntry.v != nil && *oldEntry.v == *x.v {
+-			if len(e.seen) == 0 {
+-				e.seen = make([]uint64, (len(old.m)+63)/64)
+-			}
+ 			e.seen[word] |= bit
+ 			e.seenN++
+ 		} else {
+@@ -190,7 +202,7 @@
+ 	for _, n := range []int{0, 1, 127, 4096, 20000} {
+ 		for _, mode := range []string{"quiet", "uniform-0.01", "uniform-0.1", "uniform-1", "uniform-10", "clustered", "all", "retired"} {
+ 			first, next := lr185Fixture(n, mode)
+-			for _, shards := range []int{16, 256, 1024} {
++			for _, shards := range []int{16, 256, 1024, 4096} {
+ 				for _, budget := range []int64{0, 2572, 1 << 20, 64 << 20} {
+ 					oldStock, c := lr185Stock(nil, first, budget)
+ 					old, _ := lr185ShardEpoch(lr185Memo{parts: make([]*lr185Part, shards)}, first, budget)
+@@ -243,7 +255,7 @@
+ 			one, next := lr185Fixture(n, mode)
+ 			const budget = 64 << 20
+ 			old, _ := lr185Stock(nil, one, budget)
+-			for _, shards := range []int{0, 64, 256, 1024, -1} {
++			for _, shards := range []int{0, 64, 256, 1024, 4096, -1} {
+ 				var oldPart lr185Memo
+ 				if shards > 0 {
+ 					oldPart, _ = lr185ShardEpoch(lr185Memo{parts: make([]*lr185Part, shards)}, one, budget)
+@@ -267,3 +279,24 @@
+ 		}
+ 	}
+ }
++
++func BenchmarkLR185Cold(b *testing.B) {
++	const budget = 64 << 20
++	rows, _ := lr185Fixture(100000, "quiet")
++	for _, n := range []int{0, 64, 256, 1024, 4096, -1} {
++		var prev lr185Memo
++		if n > 0 {
++			prev.parts = make([]*lr185Part, n)
++		}
++		b.Run(fmt.Sprintf("shards=%d", n), func(b *testing.B) {
++			b.ReportAllocs()
++			for range b.N {
++				if n > 0 {
++					lr185MemoSink, _ = lr185ShardEpoch(prev, rows, budget)
++				} else {
++					lr185StockSink, _ = lr185Stock(nil, rows, budget)
++				}
++			}
++		})
++	}
++}

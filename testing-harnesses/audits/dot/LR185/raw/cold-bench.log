@@ -1,0 +1,29 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR185Cold/shards=0-2         	      10	  13602718 ns/op	12587496 B/op	     532 allocs/op
+BenchmarkLR185Cold/shards=0-2         	       7	  60807319 ns/op	12587512 B/op	     532 allocs/op
+BenchmarkLR185Cold/shards=0-2         	       9	  13670033 ns/op	12587496 B/op	     532 allocs/op
+BenchmarkLR185Cold/shards=0-2         	       9	  13142109 ns/op	12587496 B/op	     532 allocs/op
+BenchmarkLR185Cold/shards=64-2        	       6	  19807140 ns/op	19574912 B/op	    1858 allocs/op
+BenchmarkLR185Cold/shards=64-2        	       7	  18576392 ns/op	19574912 B/op	    1858 allocs/op
+BenchmarkLR185Cold/shards=64-2        	       6	  18518074 ns/op	19574912 B/op	    1858 allocs/op
+BenchmarkLR185Cold/shards=64-2        	       6	  21589900 ns/op	19574912 B/op	    1858 allocs/op
+BenchmarkLR185Cold/shards=256-2       	       6	  18665715 ns/op	18131840 B/op	    5122 allocs/op
+BenchmarkLR185Cold/shards=256-2       	       6	  19947540 ns/op	18131840 B/op	    5122 allocs/op
+BenchmarkLR185Cold/shards=256-2       	       7	  18920491 ns/op	18131840 B/op	    5122 allocs/op
+BenchmarkLR185Cold/shards=256-2       	       6	  19956511 ns/op	18131840 B/op	    5122 allocs/op
+BenchmarkLR185Cold/shards=1024-2      	       4	  61282492 ns/op	19077088 B/op	   16528 allocs/op
+BenchmarkLR185Cold/shards=1024-2      	       6	  22669557 ns/op	19077088 B/op	   16528 allocs/op
+BenchmarkLR185Cold/shards=1024-2      	       6	  23607816 ns/op	19077088 B/op	   16528 allocs/op
+BenchmarkLR185Cold/shards=1024-2      	       6	  18775208 ns/op	19077088 B/op	   16528 allocs/op
+BenchmarkLR185Cold/shards=4096-2      	       5	  24036043 ns/op	21744160 B/op	   50660 allocs/op
+BenchmarkLR185Cold/shards=4096-2      	       4	  32783407 ns/op	21744160 B/op	   50660 allocs/op
+BenchmarkLR185Cold/shards=4096-2      	       5	  30236629 ns/op	21744160 B/op	   50660 allocs/op
+BenchmarkLR185Cold/shards=4096-2      	       5	  27030318 ns/op	21744160 B/op	   50660 allocs/op
+BenchmarkLR185Cold/shards=-1-2        	      10	  12155336 ns/op	12587496 B/op	     532 allocs/op
+BenchmarkLR185Cold/shards=-1-2        	      10	  18544967 ns/op	12587496 B/op	     532 allocs/op
+BenchmarkLR185Cold/shards=-1-2        	       8	  13753628 ns/op	12587496 B/op	     532 allocs/op
+BenchmarkLR185Cold/shards=-1-2        	       9	  13840786 ns/op	12587496 B/op	     532 allocs/op
+PASS
+ok  	command-line-arguments	5.173s
