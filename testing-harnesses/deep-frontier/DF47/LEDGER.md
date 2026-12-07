@@ -81,3 +81,4 @@
   (DF46's deleted-byte keeps removed), bin 0.972, rnd 0.943. Zero deleted-only windows (corrected audit) in all arms.
 - Root harness copies (f16cost-tagged) removed from the tree before qualification; kept in code/.
 - 01:32Z final candidate 470f6612 (= 36a94535 + source-map line renumbering only; fast attempt 1 failed on the map, raw/fast/fast.log). Fast PASS (raw/fast/fast2.log). DF46 binary verify -deep of DF47 stores with plain and cold carries: OK (raw/oldreader.txt). Lease until 2026-12-07T02:17:10Z
+- Heartbeat 01:42Z: lease until 2026-12-07T02:27:38Z; root-qualify running
