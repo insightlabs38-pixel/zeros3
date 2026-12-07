@@ -1,0 +1,245 @@
+package main
+
+import (
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+)
+
+type ma253Pinned struct {
+	id   string
+	f    *os.File
+	info os.FileInfo
+}
+
+var ma253Limit = errors.New("snapshot file capture cap exceeded")
+
+func ma253Names(s *Store) ([]string, error) {
+	dir := filepath.Join(s.root, "snapshots")
+	es, e := os.ReadDir(dir)
+	if os.IsNotExist(e) {
+		return nil, nil
+	}
+	if e != nil {
+		return nil, e
+	}
+	var ids []string
+	for _, v := range es {
+		id := strings.TrimSuffix(v.Name(), ".snap")
+		if !v.IsDir() && v.Name() != id && validSnapshotID(id) {
+			ids = append(ids, id)
+		}
+	}
+	return ids, nil
+}
+func ma253Close(p []ma253Pinned) error {
+	var es error
+	for _, x := range p {
+		es = errors.Join(es, x.f.Close())
+	}
+	return es
+}
+func ma253Capture(s *Store, cap int) (out []ma253Pinned, err error) {
+	s.snapshotMu.RLock()
+	defer s.snapshotMu.RUnlock()
+	ids, e := ma253Names(s)
+	if e != nil {
+		return nil, e
+	}
+	if len(ids) > cap {
+		return nil, ma253Limit
+	}
+	p := make([]ma253Pinned, 0, len(ids))
+	defer func() {
+		if err != nil {
+			_ = ma253Close(p)
+		}
+	}()
+	for _, id := range ids {
+		f, e := os.Open(s.snapshotPath(id))
+		if e != nil {
+			return nil, e
+		}
+		st, e := f.Stat()
+		if e != nil {
+			_ = f.Close()
+			return nil, e
+		}
+		if !st.Mode().IsRegular() {
+			_ = f.Close()
+			return nil, fmt.Errorf("snapshot %s is not regular", id)
+		}
+		p = append(p, ma253Pinned{id, f, st})
+	}
+	return p, nil
+}
+func ma253Revalidate(s *Store, p []ma253Pinned) (bool, error) {
+	s.snapshotMu.RLock()
+	defer s.snapshotMu.RUnlock()
+	ids, e := ma253Names(s)
+	if e != nil {
+		return false, e
+	}
+	if len(ids) != len(p) {
+		return false, nil
+	}
+	for i, id := range ids {
+		x := p[i]
+		if id != x.id {
+			return false, nil
+		}
+		now, e := os.Stat(s.snapshotPath(id))
+		if os.IsNotExist(e) {
+			return false, nil
+		}
+		if e != nil {
+			return false, e
+		}
+		if !os.SameFile(now, x.info) || now.Size() != x.info.Size() || !now.ModTime().Equal(x.info.ModTime()) {
+			return false, nil
+		}
+	}
+	return true, nil
+}
+func ma253Decode(s *Store, p ma253Pinned) (snapshotDescriptorV1, error) {
+	blob, e := io.ReadAll(io.LimitReader(p.f, maxSnapshotPayload+snapshotHeaderSize+5))
+	if e != nil {
+		return snapshotDescriptorV1{}, e
+	}
+	d, _, e := s.decodeStoredSnapshot(blob, nil)
+	if e != nil {
+		return d, e
+	}
+	if d.SnapshotID != p.id {
+		return d, fmt.Errorf("snapshot mismatch")
+	}
+	return d, nil
+}
+func ma253Publish(t *testing.T, s *Store, id, key string) snapshotDescriptorV1 {
+	t.Helper()
+	o, m, e := s.HeadObject("b", key)
+	if e != nil {
+		t.Fatal(e)
+	}
+	d := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: id, SourceBucket: "b", CreatedAt: time.Unix(3, 0).UTC(), Entries: []snapshotEntryV1{{Key: key, Size: m.TotalLength, ManifestUUID: o.manifestUUID, ManifestSHA256: fmt.Sprintf("%x", o.manifestSHA256), ETag: m.ETag, ContentType: m.ContentType}}}
+	if e = s.publishSnapshot(d); e != nil {
+		t.Fatal(e)
+	}
+	return d
+}
+func TestMA253PinnedCatalogEpoch(t *testing.T) {
+	srv, _, closeFn := newInspectTestServer(t)
+	defer closeFn()
+	s := srv.store
+	id := fmt.Sprintf("00000000-0000-7000-8000-%012d", 1)
+	mustPutObject(t, s, "b", "old", genRandomBytes(2531, 17000), "application/octet-stream", nil)
+	mustPutObject(t, s, "b", "new", genRandomBytes(2532, 22000), "application/octet-stream", nil)
+	old := ma253Publish(t, s, id, "old")
+	a, e := ma253Capture(s, 4)
+	if e != nil || len(a) != 1 {
+		t.Fatal(e, len(a))
+	}
+	// Commit a new mutable object while no snapshot lock is held.
+	mustPutObject(t, s, "b", "third", genRandomBytes(2533, 14000), "application/octet-stream", nil)
+	roots, e := s.captureDiagnosticRoots251()
+	if e != nil {
+		t.Fatal(e)
+	}
+	ok, e := ma253Revalidate(s, a)
+	if e != nil || !ok {
+		t.Fatal("stable catalog", ok, e)
+	}
+	current, _, e := s.collectDiagnosticRoots251(roots)
+	if e != nil || len(current) != 3 {
+		t.Fatal("mutable view", len(current), e)
+	}
+	if e = s.deleteSnapshot(id); e != nil {
+		t.Fatal(e)
+	}
+	newer := ma253Publish(t, s, id, "new")
+	ok, e = ma253Revalidate(s, a)
+	if e != nil || ok {
+		t.Fatal("same name must not imply same version", ok, e)
+	}
+	prior, e := ma253Decode(s, a[0])
+	if e != nil || prior.Entries[0].ManifestUUID != old.Entries[0].ManifestUUID {
+		t.Fatal("lost pinned old bytes", e)
+	}
+	f := a[0].f
+	if e = ma253Close(a); e != nil {
+		t.Fatal(e)
+	}
+	if _, e = f.Stat(); !errors.Is(e, os.ErrClosed) {
+		t.Fatal("pinned handle leaked", e)
+	}
+	b, e := ma253Capture(s, 4)
+	if e != nil || len(b) != 1 {
+		t.Fatal(e, len(b))
+	}
+	got, e := ma253Decode(s, b[0])
+	if e != nil || got.Entries[0].ManifestUUID != newer.Entries[0].ManifestUUID {
+		t.Fatal("new namespace did not see replace", e)
+	}
+	_ = ma253Close(b)
+	for i := 2; i <= 5; i++ {
+		_ = ma253Publish(t, s, fmt.Sprintf("00000000-0000-7000-8000-%012d", i), "new")
+	}
+	clipped, e := ma253Capture(s, 4)
+	if !errors.Is(e, ma253Limit) || len(clipped) != 0 {
+		t.Fatal("cap", e, len(clipped))
+	}
+	fmt.Println("MA253 unchanged-catalog=coherent same-name-replacement=refused old-handle=exact cap=refused")
+}
+
+func TestMA253TransientMembershipMiss(t *testing.T) {
+	srv, _, closeFn := newInspectTestServer(t)
+	defer closeFn()
+	s := srv.store
+	kept := "00000000-0000-7000-8000-000000000001"
+	transient := "00000000-0000-7000-8000-000000000002"
+	mustPutObject(t, s, "b", "kept", genRandomBytes(2534, 19000), "application/octet-stream", nil)
+	_ = ma253Publish(t, s, kept, "kept")
+	pinned, e := ma253Capture(s, 4)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer ma253Close(pinned)
+	_ = ma253Publish(t, s, transient, "kept")
+	// This object is current only while the additional snapshot exists.
+	mustPutObject(t, s, "b", "transient", genRandomBytes(2535, 21000), "application/octet-stream", nil)
+	current, e := s.captureDiagnosticRoots251()
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = s.DeleteObject("b", "transient"); e != nil {
+		t.Fatal(e)
+	}
+	if e = s.deleteSnapshot(transient); e != nil {
+		t.Fatal(e)
+	}
+	ok, e := ma253Revalidate(s, pinned)
+	if e != nil || !ok {
+		t.Fatal("endpoint identities should match", ok, e)
+	}
+	objects, _, e := s.collectDiagnosticRoots251(current)
+	if e != nil {
+		t.Fatal(e)
+	}
+	seen := false
+	for _, o := range objects {
+		if o.key == "transient" {
+			seen = true
+		}
+	}
+	if !seen {
+		t.Fatal("mutable view did not track concurrent publication")
+	}
+	// Endpoints have the same catalog, but no instant had just that catalog
+	// and the captured current object. Handles are necessary, not sufficient.
+	fmt.Println("MA253 transient-catalog-membership=undetected endpoint-identities=equal candidate=not-atomic")
+}
