@@ -10,3 +10,4 @@
 - [LR221](LR221/README.md) measured attached-basis pairs on actual native packs. Matched compression settings bring the win; hold the preview until naturally related releases confirm it.
 - [MA444](MA444/README.md) and [MA443](MA443/README.md) are native-qualified, exact replay cache changes. LR222 original-release confirmation remains in progress.
 - [LR222](LR222/README.md) confirmed existing translation savings on genuine Lua/nginx release pairs; compact metadata stays experimental. Continue comparing selective layout and control economics.
+- [LR223](LR223/README.md) confirms native optimizer selection with the existing explicit option; paired pack savings do not imply equal total-store savings.
