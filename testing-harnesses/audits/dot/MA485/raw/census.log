@@ -1,0 +1,46 @@
+=== RUN   TestMA485LayoutCensus
+=== RUN   TestMA485LayoutCensus/pa_snappy_v2.parquet
+    ma485_layout_census_test.go:47: MA485 columns=8 segments=47 pages=45 optional=0 levels=0 width=0 values=0 delta=0 segment_B=304 layout_B=144
+=== RUN   TestMA485LayoutCensus/pa_snappy_v1.parquet
+    ma485_layout_census_test.go:47: MA485 columns=8 segments=47 pages=45 optional=0 levels=0 width=0 values=0 delta=0 segment_B=304 layout_B=144
+=== RUN   TestMA485LayoutCensus/pa_none_plain.parquet
+    ma485_layout_census_test.go:47: MA485 columns=8 segments=26 pages=24 optional=0 levels=0 width=0 values=0 delta=0 segment_B=304 layout_B=144
+=== RUN   TestMA485LayoutCensus/pa_zstd_v1.parquet
+    ma485_layout_census_test.go:47: MA485 columns=8 segments=47 pages=45 optional=0 levels=0 width=0 values=0 delta=0 segment_B=304 layout_B=144
+=== RUN   TestMA485LayoutCensus/pa_lz4_raw.parquet
+    ma485_layout_census_test.go:47: MA485 columns=8 segments=47 pages=45 optional=0 levels=0 width=0 values=0 delta=0 segment_B=304 layout_B=144
+=== RUN   TestMA485LayoutCensus/nullable_plain.parquet
+    ma485_layout_census_test.go:47: MA485 columns=4 segments=6 pages=4 optional=0 levels=0 width=0 values=0 delta=0 segment_B=304 layout_B=144
+=== RUN   TestMA485LayoutCensus/nullable_snappy.parquet
+    ma485_layout_census_test.go:47: MA485 columns=4 segments=10 pages=8 optional=0 levels=0 width=0 values=0 delta=0 segment_B=304 layout_B=144
+=== RUN   TestMA485LayoutCensus/pa_rg500.parquet
+    ma485_layout_census_test.go:47: MA485 columns=8 segments=92 pages=90 optional=0 levels=0 width=0 values=0 delta=0 segment_B=304 layout_B=144
+=== RUN   TestMA485LayoutCensus/dd_none.parquet
+    ma485_layout_census_test.go:47: MA485 columns=8 segments=21 pages=18 optional=6 levels=4 width=0 values=2 delta=0 segment_B=304 layout_B=144
+=== RUN   TestMA485LayoutCensus/dd_snappy.parquet
+    ma485_layout_census_test.go:47: MA485 columns=8 segments=21 pages=18 optional=6 levels=4 width=0 values=2 delta=0 segment_B=304 layout_B=144
+=== RUN   TestMA485LayoutCensus/dd_zstd.parquet
+    ma485_layout_census_test.go:47: MA485 columns=8 segments=21 pages=18 optional=6 levels=4 width=0 values=2 delta=0 segment_B=304 layout_B=144
+=== RUN   TestMA485LayoutCensus/wide-16-i32.parquet
+    ma485_layout_census_test.go:47: MA485 columns=16 segments=18 pages=16 optional=0 levels=0 width=0 values=0 delta=0 segment_B=304 layout_B=144
+=== RUN   TestMA485LayoutCensus/wide-128-i32.parquet
+    ma485_layout_census_test.go:47: MA485 columns=128 segments=130 pages=128 optional=0 levels=0 width=0 values=0 delta=0 segment_B=304 layout_B=144
+=== RUN   TestMA485LayoutCensus/wide-1024-i32.parquet
+    ma485_layout_census_test.go:47: MA485 columns=1024 segments=1026 pages=1024 optional=0 levels=0 width=0 values=0 delta=0 segment_B=304 layout_B=144
+--- PASS: TestMA485LayoutCensus (0.29s)
+    --- PASS: TestMA485LayoutCensus/pa_snappy_v2.parquet (0.02s)
+    --- PASS: TestMA485LayoutCensus/pa_snappy_v1.parquet (0.01s)
+    --- PASS: TestMA485LayoutCensus/pa_none_plain.parquet (0.00s)
+    --- PASS: TestMA485LayoutCensus/pa_zstd_v1.parquet (0.11s)
+    --- PASS: TestMA485LayoutCensus/pa_lz4_raw.parquet (0.02s)
+    --- PASS: TestMA485LayoutCensus/nullable_plain.parquet (0.00s)
+    --- PASS: TestMA485LayoutCensus/nullable_snappy.parquet (0.00s)
+    --- PASS: TestMA485LayoutCensus/pa_rg500.parquet (0.01s)
+    --- PASS: TestMA485LayoutCensus/dd_none.parquet (0.00s)
+    --- PASS: TestMA485LayoutCensus/dd_snappy.parquet (0.01s)
+    --- PASS: TestMA485LayoutCensus/dd_zstd.parquet (0.08s)
+    --- PASS: TestMA485LayoutCensus/wide-16-i32.parquet (0.00s)
+    --- PASS: TestMA485LayoutCensus/wide-128-i32.parquet (0.00s)
+    --- PASS: TestMA485LayoutCensus/wide-1024-i32.parquet (0.01s)
+PASS
+ok  	zeros3	0.302s

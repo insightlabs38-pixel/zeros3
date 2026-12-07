@@ -1,0 +1,276 @@
+Total: 63.54MB
+ROUTINE ======================== zeros3.repPQparseRecipeParts in zeros3.go
+   49.38MB    50.66MB (flat, cum) 79.73% of Total
+         .          . 139640:func repPQparseRecipeParts(b []byte, members []repMember, lim repPQLimits) (*repPQRecipe, error) {
+         .          . 139641:	lim = lim.norm()
+         .          . 139642:	r := &repPQrrd{b: b}
+         .          . 139643:	ver := r.byte()
+         .          . 139644:	if r.err == nil && ver != repPQrecipeVersion && ver != repPQrecipeVersionHard && ver != repPQrecipeVersionStream {
+         .          . 139645:		return nil, repPQrecipeErr("version %d", ver)
+         .          . 139646:	}
+         .          . 139647:	sawHard := false
+    8.97kB     8.97kB 139648:	out := &repPQRecipe{Size: int64(r.uv(1 << 62)), Ver: ver}
+         .          . 139649:	ndig := r.uv(1 << 24)
+         .          . 139650:	ncols := r.uv(uint64(lim.MaxColumns))
+         .          . 139651:	if r.err != nil {
+         .          . 139652:		return nil, r.err
+         .          . 139653:	}
+         .          . 139654:	if members == nil && ndig*32 > uint64(len(b)) || members != nil && ndig != uint64(len(members)) {
+         .          . 139655:		return nil, repPQrecipeErr("%d members do not fit", ndig)
+         .          . 139656:	}
+         .          . 139657:	node := func(has bool, total *uint64) []repPQnodeMember {
+         .          . 139658:		if !has {
+         .          . 139659:			return nil
+         .          . 139660:		}
+         .          . 139661:		n := r.uv(1 << 22)
+         .          . 139662:		if n > uint64(len(b)-r.pos) {
+         .          . 139663:			r.fail("%d stream nodes in %d bytes", n, len(b)-r.pos)
+         .          . 139664:			return nil
+         .          . 139665:		}
+         .          . 139666:		out := make([]repPQnodeMember, 0, n)
+         .          . 139667:		for i := uint64(0); i < n && r.err == nil; i++ {
+         .          . 139668:			m := r.uv(ndig)
+         .          . 139669:			if m >= ndig {
+         .          . 139670:				r.fail("stream node member %d of %d", m, ndig)
+         .          . 139671:			}
+         .          . 139672:			it := r.uv(1 << 60)
+         .          . 139673:			if it > math.MaxUint64-*total {
+         .          . 139674:				r.fail("stream item total overflow")
+         .          . 139675:				return nil
+         .          . 139676:			}
+         .          . 139677:			*total += it
+         .          . 139678:			out = append(out, repPQnodeMember{int(m), it})
+         .          . 139679:		}
+         .          . 139680:		return out
+         .          . 139681:	}
+         .          . 139682:	var vtot, ltot []uint64
+         .          . 139683:	// A column requires at least its physical type, length varint and flags.
+         .          . 139684:	// Keep the small path unchanged and reserve only backed by the wire.
+         .          . 139685:	if ncols > 32 && ncols <= uint64(len(b)-r.pos)/3 {
+   11.53MB    11.53MB 139686:		out.Cols = make([]repPQColRec, 0, ncols)
+     656kB      656kB 139687:		vtot = make([]uint64, 0, ncols)
+     656kB      656kB 139688:		ltot = make([]uint64, 0, ncols)
+         .          . 139689:	}
+         .          . 139690:	for i := uint64(0); i < ncols && r.err == nil; i++ {
+         .          . 139691:		var c repPQColRec
+         .          . 139692:		c.Phys = int(r.byte())
+         .          . 139693:		c.TypeLen = int(r.uv(1 << 20))
+         .          . 139694:		fl := r.byte()
+         .          . 139695:		c.MaxDef, c.HasV, c.HasL = int(fl&0x3f), fl&0x40 != 0, fl&0x80 != 0
+         .          . 139696:		if r.err == nil && (c.Phys > repPQTFixedLen || c.MaxDef > 8 || c.HasL && c.MaxDef == 0 || c.Phys == repPQTFixedLen && c.TypeLen == 0) {
+         .          . 139697:			r.fail("column %d: type %d, max definition level %d", i, c.Phys, c.MaxDef)
+         .          . 139698:		}
+         .          . 139699:		var vt, lt uint64
+         .     1.28MB 139700:		c.Vm = node(c.HasV, &vt)
+         .          . 139701:		c.Lm = node(c.HasL, &lt)
+         .          . 139702:		vtot, ltot = append(vtot, vt), append(ltot, lt)
+         .          . 139703:		out.Cols = append(out.Cols, c)
+         .          . 139704:	}
+         .          . 139705:	nsegs := r.uv(1 << 24)
+         .          . 139706:	if nsegs > uint64(len(b)) {
+         .          . 139707:		r.fail("%d segments in %d bytes", nsegs, len(b))
+         .          . 139708:	}
+   24.98MB    24.98MB 139709:	out.Segs = make([]repPQSeg, 0, min(nsegs, 1<<16))
+     656kB      656kB 139710:	vpos := make([]uint64, len(out.Cols))
+     656kB      656kB 139711:	lpos := make([]uint64, len(out.Cols))
+     656kB      656kB 139712:	lastDict := make([]int, len(out.Cols))
+         .          . 139713:	for i := range lastDict {
+         .          . 139714:		lastDict[i] = -1
+         .          . 139715:	}
+         .          . 139716:	var off int64
+         .          . 139717:	pages := 0
+         .          . 139718:	const pagesPerSlab = 32
+         .          . 139719:	var pageSlab []repPQPage
+         .          . 139720:	for i := uint64(0); i < nsegs && r.err == nil; i++ {
+         .          . 139721:		s := repPQSeg{Kind: r.byte(), DictSeg: -1}
+         .          . 139722:		switch s.Kind {
+         .          . 139723:		case repPQSegFrame:
+         .          . 139724:			s.Frame = r.take(r.uv(uint64(lim.MaxFooter)))
+         .          . 139725:			s.Total = int64(len(s.Frame))
+         .          . 139726:		case repPQSegFrameComp:
+         .          . 139727:			s.Member = int(r.uv(ndig))
+         .          . 139728:			s.Len = int64(r.uv(1 << 40))
+         .          . 139729:			s.Total = s.Len
+         .          . 139730:		case repPQSegOpaque, repPQSegData, repPQSegDict:
+         .          . 139731:			if s.Kind != repPQSegOpaque {
+         .          . 139732:				c := r.uv(uint64(len(out.Cols)))
+         .          . 139733:				if r.err == nil && int(c) >= len(out.Cols) {
+         .          . 139734:					r.fail("segment %d names column %d", i, c)
+         .          . 139735:				}
+         .          . 139736:				s.Col = int(c)
+         .          . 139737:			}
+         .          . 139738:			s.Hdr = r.take(r.uv(uint64(lim.MaxHeader)))
+         .          . 139739:			if r.err != nil {
+         .          . 139740:				break
+         .          . 139741:			}
+         .          . 139742:			var slot *repPQPage
+         .          . 139743:			if ncols > 32 && nsegs >= pagesPerSlab {
+         .          . 139744:				// Allocate only on a real page. Fixed-size slabs keep page
+         .          . 139745:				// addresses stable and avoid large reservations from counts.
+         .          . 139746:				if pages%pagesPerSlab == 0 {
+    5.77MB     5.77MB 139747:					pageSlab = make([]repPQPage, min(pagesPerSlab, nsegs-i))
+         .          . 139748:				}
+         .          . 139749:				slot = &pageSlab[pages%pagesPerSlab]
+         .          . 139750:			}
+         .          . 139751:			pg, err := repPQparsePageHeaderInto(s.Hdr, lim, slot)
+         .          . 139752:			if err != nil || pg.HdrLen != len(s.Hdr) {
+         .          . 139753:				r.fail("segment %d: page header (%v)", i, err)
+         .          . 139754:				break
+         .          . 139755:			}
+         .          . 139756:			s.Page = pg
+         .          . 139757:			s.Total = int64(pg.HdrLen) + int64(pg.Comp)
+         .          . 139758:			if pages++; pages > lim.MaxPages {
+         .          . 139759:				r.fail("more than %d pages", lim.MaxPages)
+         .          . 139760:			}
+         .          . 139761:			if s.Kind == repPQSegOpaque {
+         .          . 139762:				s.Member = int(r.uv(ndig))
+         .          . 139763:				break
+         .          . 139764:			}
+         .          . 139765:			fl := r.byte()
+         .          . 139766:			s.Comp = fl >> 2 & 15
+         .          . 139767:			s.DictExplicit = fl&64 != 0
+         .          . 139768:			s.Lay.LvlExpl, s.Lay.ValExpl, s.Lay.ValWidth = fl&1 != 0, fl&2 != 0, fl&128 != 0
+         .          . 139769:			if r.err == nil && (s.Comp > repPQcompMax || s.Comp >= repPQcompHard && ver < repPQrecipeVersionHard || s.Lay.ValExpl && s.Lay.ValWidth) {
+         .          . 139770:				r.fail("segment %d: flags %02x", i, fl)
+         .          . 139771:			}
+         .          . 139772:			sawHard = sawHard || s.Comp >= repPQcompHard
+         .          . 139773:			if repPQcompNeedsMember(s.Comp) {
+         .          . 139774:				s.CompMember = int(r.uv(ndig))
+         .          . 139775:			}
+         .          . 139776:			col := &out.Cols[s.Col]
+         .          . 139777:			if s.Kind == repPQSegDict {
+         .          . 139778:				if pg.Type != repPQPageDict {
+         .          . 139779:					r.fail("segment %d: a dictionary segment with page type %d", i, pg.Type)
+         .          . 139780:				}
+         .          . 139781:				if s.DictExplicit {
+         .          . 139782:					s.Member = int(r.uv(ndig))
+         .          . 139783:				}
+         .          . 139784:				if !col.HasV {
+         .          . 139785:					r.fail("segment %d: dictionary of a column without values", i)
+         .          . 139786:				}
+         .          . 139787:				s.VPos = vpos[s.Col]
+         .          . 139788:				lastDict[s.Col] = int(i)
+         .          . 139789:				break
+         .          . 139790:			}
+         .          . 139791:			if pg.Type != repPQPageData && pg.Type != repPQPageDataV2 || !col.HasV {
+         .          . 139792:				r.fail("segment %d: a data segment with page type %d", i, pg.Type)
+         .          . 139793:				break
+         .          . 139794:			}
+         .          . 139795:			n := uint64(pg.NumValues)
+         .          . 139796:			s.Present = int(n)
+         .          . 139797:			if col.MaxDef > 0 {
+         .          . 139798:				if !col.HasL {
+         .          . 139799:					r.fail("segment %d: levels of a column without a level stream", i)
+         .          . 139800:					break
+         .          . 139801:				}
+         .          . 139802:				s.Present = int(r.uv(n))
+         .          . 139803:				if s.Lay.LvlExpl {
+         .          . 139804:					s.Lay.LvlHdrs, s.Lay.LvlPad = r.explicit(bits.Len(uint(col.MaxDef)), 1<<22)
+         .          . 139805:				}
+         .          . 139806:			} else if s.Lay.LvlExpl {
+         .          . 139807:				r.fail("segment %d: explicit levels without levels", i)
+         .          . 139808:			}
+         .          . 139809:			if s.Page.Enc == repPQEncDeltaLenBA {
+         .          . 139810:				s.Lay.Delta = r.take(r.uv(uint64(lim.MaxPage)))
+         .          . 139811:			}
+         .          . 139812:			if s.Lay.ValWidth {
+         .          . 139813:				s.Lay.ValBW = int(r.byte())
+         .          . 139814:				if s.Lay.ValBW > 32 {
+         .          . 139815:					r.fail("segment %d: index width %d", i, s.Lay.ValBW)
+         .          . 139816:				}
+         .          . 139817:			}
+         .          . 139818:			if s.Lay.ValExpl {
+         .          . 139819:				s.Lay.ValBW = int(r.byte())
+         .          . 139820:				if s.Lay.ValBW > 32 {
+         .          . 139821:					r.fail("segment %d: index width %d", i, s.Lay.ValBW)
+         .          . 139822:				}
+         .          . 139823:				s.Lay.ValHdrs, s.Lay.ValPad = r.explicit(s.Lay.ValBW, 1<<22)
+         .          . 139824:			}
+         .          . 139825:			s.VPos, s.LPos, s.DictSeg = vpos[s.Col], lpos[s.Col], lastDict[s.Col]
+         .          . 139826:			vpos[s.Col] += uint64(s.Present)
+         .          . 139827:			if col.MaxDef > 0 {
+         .          . 139828:				lpos[s.Col] += n
+         .          . 139829:			}
+         .          . 139830:		default:
+         .          . 139831:			r.fail("segment %d: kind %d", i, s.Kind)
+         .          . 139832:		}
+         .          . 139833:		s.Off = off
+         .          . 139834:		off += s.Total
+         .          . 139835:		if r.err != nil {
+         .          . 139836:			break
+         .          . 139837:		}
+         .          . 139838:		if off > out.Size {
+         .          . 139839:			r.fail("segments run past the declared size %d", out.Size)
+         .          . 139840:		}
+         .          . 139841:		out.Segs = append(out.Segs, s)
+         .          . 139842:	}
+         .          . 139843:	if r.err != nil {
+         .          . 139844:		return nil, r.err
+         .          . 139845:	}
+         .          . 139846:	if off != out.Size {
+         .          . 139847:		return nil, repPQrecipeErr("segments add up to %d bytes, the recipe declares %d", off, out.Size)
+         .          . 139848:	}
+         .          . 139849:	for i := range out.Cols {
+         .          . 139850:		if out.Cols[i].HasV && vpos[i] != vtot[i] {
+         .          . 139851:			return nil, repPQrecipeErr("column %d: pages consume %d values, the stream holds %d", i, vpos[i], vtot[i])
+         .          . 139852:		}
+         .          . 139853:		if out.Cols[i].HasL && lpos[i] != ltot[i] {
+         .          . 139854:			return nil, repPQrecipeErr("column %d: pages consume %d levels, the stream holds %d", i, lpos[i], ltot[i])
+         .          . 139855:		}
+         .          . 139856:		out.Cols[i].V.total, out.Cols[i].L.total = vtot[i], ltot[i]
+         .          . 139857:	}
+         .          . 139858:	rest := b[r.pos:]
+         .          . 139859:	if members != nil {
+         .          . 139860:		if len(rest) != 0 {
+         .          . 139861:			return nil, repPQrecipeErr("split directory shape")
+         .          . 139862:		}
+         .          . 139863:		out.borrowedMembers = members
+         .          . 139864:	} else {
+         .          . 139865:		if uint64(len(rest)) != 32*ndig {
+         .          . 139866:			return nil, repPQrecipeErr("%d bytes after the head, %d members declared", len(rest), ndig)
+         .          . 139867:		}
+      40kB       40kB 139868:		out.Digests = make([]repPQID, ndig)
+         .          . 139869:		for i := range out.Digests {
+         .          . 139870:			copy(out.Digests[i][:], rest[32*i:])
+         .          . 139871:		}
+         .          . 139872:	}
+         .          . 139873:
+         .          . 139874:	check := func(m int, what string) error {
+         .          . 139875:		if m < 0 || uint64(m) >= ndig {
+         .          . 139876:			return repPQrecipeErr("%s member %d", what, m)
+         .          . 139877:		}
+         .          . 139878:		return nil
+         .          . 139879:	}
+         .          . 139880:	for i := range out.Segs {
+         .          . 139881:		s := &out.Segs[i]
+         .          . 139882:		switch s.Kind {
+         .          . 139883:		case repPQSegFrameComp, repPQSegOpaque:
+         .          . 139884:			if err := check(s.Member, "payload"); err != nil {
+         .          . 139885:				return nil, err
+         .          . 139886:			}
+         .          . 139887:		case repPQSegDict:
+         .          . 139888:			if s.DictExplicit {
+         .          . 139889:				if err := check(s.Member, "dictionary"); err != nil {
+         .          . 139890:					return nil, err
+         .          . 139891:				}
+         .          . 139892:			}
+         .          . 139893:		}
+         .          . 139894:		if (s.Kind == repPQSegData || s.Kind == repPQSegDict) && repPQcompNeedsMember(s.Comp) {
+         .          . 139895:			if err := check(s.CompMember, "compression"); err != nil {
+         .          . 139896:				return nil, err
+         .          . 139897:			}
+         .          . 139898:		}
+         .          . 139899:	}
+         .          . 139900:	for i := range out.Cols {
+         .          . 139901:		c := &out.Cols[i]
+         .          . 139902:		for _, st := range []struct {
+         .          . 139903:			m  []repPQnodeMember
+         .          . 139904:			to *repPQstreamRef
+         .          . 139905:		}{{c.Vm, &c.V}, {c.Lm, &c.L}} {
+         .          . 139906:			for _, n := range st.m {
+    3.84MB     3.84MB 139907:				st.to.nodes = append(st.to.nodes, repPQnodeRef{out.digestAt(n.member), n.items})
+         .          . 139908:			}
+         .          . 139909:		}
+         .          . 139910:	}
+         .          . 139911:	if ver >= repPQrecipeVersionHard && !sawHard {
+         .          . 139912:		return nil, repPQrecipeErr("version %d without a Brotli or LZ4 page", ver)

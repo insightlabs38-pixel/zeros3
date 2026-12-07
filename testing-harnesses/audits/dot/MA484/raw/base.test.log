@@ -1,0 +1,80 @@
+=== RUN   TestMA471StoredWide
+=== RUN   TestMA471StoredWide/width-16
+=== RUN   TestMA471StoredWide/width-128
+=== RUN   TestMA471StoredWide/width-1024
+--- PASS: TestMA471StoredWide (0.07s)
+    --- PASS: TestMA471StoredWide/width-16 (0.01s)
+    --- PASS: TestMA471StoredWide/width-128 (0.01s)
+    --- PASS: TestMA471StoredWide/width-1024 (0.05s)
+=== RUN   TestMA484ReaderNodes
+=== RUN   TestMA484ReaderNodes/16
+=== RUN   TestMA484ReaderNodes/128
+=== RUN   TestMA484ReaderNodes/1024
+--- PASS: TestMA484ReaderNodes (0.02s)
+    --- PASS: TestMA484ReaderNodes/16 (0.00s)
+    --- PASS: TestMA484ReaderNodes/128 (0.00s)
+    --- PASS: TestMA484ReaderNodes/1024 (0.02s)
+=== RUN   TestRepParquetParallelReplayIsExact
+--- PASS: TestRepParquetParallelReplayIsExact (0.70s)
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA471WideRecipeCache
+BenchmarkMA471WideRecipeCache/wide-16-i32.parquet
+BenchmarkMA471WideRecipeCache/wide-16-i32.parquet/warm=false
+BenchmarkMA471WideRecipeCache/wide-16-i32.parquet/warm=false         	    2914	     36577 ns/op	   37920 B/op	     243 allocs/op
+BenchmarkMA471WideRecipeCache/wide-16-i32.parquet/warm=true
+BenchmarkMA471WideRecipeCache/wide-16-i32.parquet/warm=true          	    3468	     36859 ns/op	   37920 B/op	     243 allocs/op
+BenchmarkMA471WideRecipeCache/wide-128-i32.parquet
+BenchmarkMA471WideRecipeCache/wide-128-i32.parquet/warm=false
+BenchmarkMA471WideRecipeCache/wide-128-i32.parquet/warm=false        	    1360	    473174 ns/op	  109936 B/op	     608 allocs/op
+BenchmarkMA471WideRecipeCache/wide-128-i32.parquet/warm=true
+BenchmarkMA471WideRecipeCache/wide-128-i32.parquet/warm=true         	    1192	     97002 ns/op	  109936 B/op	     608 allocs/op
+BenchmarkMA471WideRecipeCache/wide-1024-i32.parquet
+BenchmarkMA471WideRecipeCache/wide-1024-i32.parquet/warm=false
+BenchmarkMA471WideRecipeCache/wide-1024-i32.parquet/warm=false       	     266	    441496 ns/op	  678576 B/op	    3270 allocs/op
+BenchmarkMA471WideRecipeCache/wide-1024-i32.parquet/warm=true
+BenchmarkMA471WideRecipeCache/wide-1024-i32.parquet/warm=true        	     273	    431291 ns/op	  678576 B/op	    3270 allocs/op
+PASS
+ok  	zeros3	2.106s
+=== RUN   TestMA471StoredWide
+=== RUN   TestMA471StoredWide/width-16
+=== RUN   TestMA471StoredWide/width-128
+=== RUN   TestMA471StoredWide/width-1024
+--- PASS: TestMA471StoredWide (0.05s)
+    --- PASS: TestMA471StoredWide/width-16 (0.00s)
+    --- PASS: TestMA471StoredWide/width-128 (0.01s)
+    --- PASS: TestMA471StoredWide/width-1024 (0.04s)
+=== RUN   TestMA484ReaderNodes
+=== RUN   TestMA484ReaderNodes/16
+=== RUN   TestMA484ReaderNodes/128
+=== RUN   TestMA484ReaderNodes/1024
+--- PASS: TestMA484ReaderNodes (0.02s)
+    --- PASS: TestMA484ReaderNodes/16 (0.00s)
+    --- PASS: TestMA484ReaderNodes/128 (0.00s)
+    --- PASS: TestMA484ReaderNodes/1024 (0.01s)
+=== RUN   TestRepParquetParallelReplayIsExact
+--- PASS: TestRepParquetParallelReplayIsExact (0.69s)
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA471WideRecipeCache
+BenchmarkMA471WideRecipeCache/wide-16-i32.parquet
+BenchmarkMA471WideRecipeCache/wide-16-i32.parquet/warm=false
+BenchmarkMA471WideRecipeCache/wide-16-i32.parquet/warm=false         	    2902	     36134 ns/op	   37920 B/op	     243 allocs/op
+BenchmarkMA471WideRecipeCache/wide-16-i32.parquet/warm=true
+BenchmarkMA471WideRecipeCache/wide-16-i32.parquet/warm=true          	    3404	     36542 ns/op	   37920 B/op	     243 allocs/op
+BenchmarkMA471WideRecipeCache/wide-128-i32.parquet
+BenchmarkMA471WideRecipeCache/wide-128-i32.parquet/warm=false
+BenchmarkMA471WideRecipeCache/wide-128-i32.parquet/warm=false        	    1260	    430319 ns/op	  109936 B/op	     608 allocs/op
+BenchmarkMA471WideRecipeCache/wide-128-i32.parquet/warm=true
+BenchmarkMA471WideRecipeCache/wide-128-i32.parquet/warm=true         	    1348	     92916 ns/op	  109936 B/op	     608 allocs/op
+BenchmarkMA471WideRecipeCache/wide-1024-i32.parquet
+BenchmarkMA471WideRecipeCache/wide-1024-i32.parquet/warm=false
+BenchmarkMA471WideRecipeCache/wide-1024-i32.parquet/warm=false       	     267	    437979 ns/op	  678576 B/op	    3270 allocs/op
+BenchmarkMA471WideRecipeCache/wide-1024-i32.parquet/warm=true
+BenchmarkMA471WideRecipeCache/wide-1024-i32.parquet/warm=true        	     274	    437386 ns/op	  678576 B/op	    3270 allocs/op
+PASS
+ok  	zeros3	1.972s

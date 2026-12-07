@@ -1,0 +1,7 @@
+# MA485: optional layout is usually absent, but reserved on every segment
+
+All 14 complete original-input replays matched. Across 11 authentic producer files, 18 of 360 retained pages required optional layout (all 18 are in the three DuckDB fixtures). The three synthetic wide files had zero optional layouts across 1,168 pages. The native amd64 struct census is 304 B per recipe segment of which 144 B is inline layout. The separate [line profile](../MA482/raw/native-parse-lines.log) observes 24.98 MB going to segment slices over 80 measured wide read iterations plus setup; the next large slice is columns at 11.53 MB.
+
+This is a better byte-volume target than another allocator-only slab. A prototype [MA486](../MA486/PLAN.md) puts the optional layout out-of-line without changing the exact wire or dropping encoded state. Do not generalize the 18/360 ratio to all Parquet inputs; the explicit controls exist to detect costly or incorrect fallback.
+
+Literature distinction: [Zeng et al., F3 §§4, 7.2](https://doi.org/10.1145/3749163) show benefits from separating selectively accessed column metadata on disk; the [DataFusion point-lookup study](https://datafusion.apache.org/blog/2026/10/24/point-queries/) separates metadata/page work from actual reads. ZeroS3 here must reconstruct exact original bytes and keep the same recipe format. We test avoiding the in-memory cost of absent overrides, not F3-format adoption or query pruning.

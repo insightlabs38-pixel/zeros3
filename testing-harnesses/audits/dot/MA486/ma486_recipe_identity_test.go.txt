@@ -1,0 +1,38 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"path/filepath"
+	"testing"
+)
+
+func TestMA486RecipeIdentity(t *testing.T) {
+	files := append([]string(nil), ma465Files...)
+	for _, w := range []int{16, 128, 1024} {
+		files = append(files, fmt.Sprintf("parquetz3/wide-%d-i32.parquet", w))
+	}
+	files = append(files, "parquetz3/pa_delta.parquet", "parquetz3/pa_bss.parquet", "parquetz3/pa_brotli_q6.parquet")
+	for _, f := range files {
+		t.Run(filepath.Base(f), func(t *testing.T) {
+			want, raw, r, get, lim := ma465Build(t, f)
+			wire, _ := r.Marshal()
+			if !bytes.Equal(wire, raw) {
+				t.Fatal("general parsed recipe is not byte-identical after marshal")
+			}
+			var out bytes.Buffer
+			if e := repPQDecode(&out, raw, get, lim); e != nil || !bytes.Equal(out.Bytes(), want) {
+				t.Fatalf("whole: %v", e)
+			}
+			for _, off := range []int64{0, int64(len(want)) / 2, int64(len(want)) - min(4096, int64(len(want)))} {
+				n := min(4096, int64(len(want))-off)
+				out.Reset()
+				if _, e := repPQDecodeRange(&out, raw, get, off, n, lim); e != nil || !bytes.Equal(out.Bytes(), want[off:off+n]) {
+					t.Fatalf("range: %v", e)
+				}
+			}
+			t.Logf("MA486 recipe=%x producer=%s", sha256.Sum256(raw), filepath.Base(f))
+		})
+	}
+}

@@ -1,0 +1,5 @@
+# MA486: keep recipe segment layout out-of-line only when needed
+
+**Active, no wire change.** MA485 found an especially costly sparse member: a 144 B optional page layout inside every 304 B segment, but 342/360 authentic retained pages have no overrides, plus all 1,168 wide synthetic pages. Store only a nil reference for implicit layout. Retain exact explicit definition/value headers, widths and delta prefix when present. No generic field reinterpretation and no change to header/member checks. A rare explicit layout takes one allocation; measure those inputs too.
+
+Compare emitted recipe hashes across exact base and candidate for the 11 producer cases, synthetic widths, and delta, BSS and Brotli controls. Confirm general parse/marshal roundtrip, exact whole and sparse reconstruction, plus the same bounded process CPU probe as MA483. Track actual bytes allocated, not only object count. Regenerate DF50 producer state before native compared tests. If the optional-heavy cases regress, keep out of the selected chain rather than forcing a format change.
