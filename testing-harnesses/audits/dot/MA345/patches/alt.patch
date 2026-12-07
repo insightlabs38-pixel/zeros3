@@ -1,0 +1,23 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -33962,6 +33962,10 @@
+ // way assignment to the map it replaces did.
+ func (t *digestTable) put(sum [32]byte, length int64) {
+ 	if 2*(len(t.keys)+1) > len(t.slots) {
++		if i := t.find(sum); i >= 0 {
++			t.lens[i] = length
++			return
++		}
+ 		t.grow()
+ 	}
+ 	for h := t.hash(&sum) & t.mask; ; h = (h + 1) & t.mask {
+@@ -33982,6 +33986,9 @@
+ // and whether it was new.
+ func (t *digestTable) add(sum [32]byte, length int64) (int, bool) {
+ 	if 2*(len(t.keys)+1) > len(t.slots) {
++		if i := t.find(sum); i >= 0 {
++			return i, false
++		}
+ 		t.grow()
+ 	}
+ 	for h := t.hash(&sum) & t.mask; ; h = (h + 1) & t.mask {

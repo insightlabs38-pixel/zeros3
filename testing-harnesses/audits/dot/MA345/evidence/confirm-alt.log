@@ -1,0 +1,55 @@
+round=0 arm=alt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA345DigestBoundary/4096/1/duplicates         	     380	    166182 ns/op	  196608 B/op	       3 allocs/op
+BenchmarkMA345DigestBoundary/4096/1/growth             	     176	    369626 ns/op	 1056768 B/op	       9 allocs/op
+BenchmarkMA345DigestBoundary/4096/1/mixed              	     326	    201258 ns/op	  483328 B/op	       6 allocs/op
+BenchmarkMA345DigestBoundary/65536/1/duplicates        	      12	   5003630 ns/op	 3145728 B/op	       3 allocs/op
+BenchmarkMA345DigestBoundary/65536/1/growth            	       5	  11448736 ns/op	21962752 B/op	      11 allocs/op
+BenchmarkMA345DigestBoundary/65536/1/mixed             	      13	   4480095 ns/op	 7487488 B/op	       6 allocs/op
+PASS
+round=1 arm=alt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA345DigestBoundary/4096/1/duplicates         	     387	    169617 ns/op	  196608 B/op	       3 allocs/op
+BenchmarkMA345DigestBoundary/4096/1/growth             	     174	    377508 ns/op	 1056768 B/op	       9 allocs/op
+BenchmarkMA345DigestBoundary/4096/1/mixed              	     282	    238157 ns/op	  483328 B/op	       6 allocs/op
+BenchmarkMA345DigestBoundary/65536/1/duplicates        	      15	   3747188 ns/op	 3145728 B/op	       3 allocs/op
+BenchmarkMA345DigestBoundary/65536/1/growth            	       8	   7433277 ns/op	21962752 B/op	      11 allocs/op
+BenchmarkMA345DigestBoundary/65536/1/mixed             	      15	   3873062 ns/op	 7487488 B/op	       6 allocs/op
+PASS
+round=2 arm=alt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA345DigestBoundary/4096/1/duplicates         	     360	    196005 ns/op	  196608 B/op	       3 allocs/op
+BenchmarkMA345DigestBoundary/4096/1/growth             	     142	    435370 ns/op	 1056768 B/op	       9 allocs/op
+BenchmarkMA345DigestBoundary/4096/1/mixed              	     310	    208409 ns/op	  483328 B/op	       6 allocs/op
+BenchmarkMA345DigestBoundary/65536/1/duplicates        	      15	   3877229 ns/op	 3145728 B/op	       3 allocs/op
+BenchmarkMA345DigestBoundary/65536/1/growth            	       7	   8431301 ns/op	21962752 B/op	      11 allocs/op
+BenchmarkMA345DigestBoundary/65536/1/mixed             	      18	   3522725 ns/op	 7487488 B/op	       6 allocs/op
+PASS
+round=3 arm=alt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA345DigestBoundary/4096/1/duplicates         	     387	    169555 ns/op	  196608 B/op	       3 allocs/op
+BenchmarkMA345DigestBoundary/4096/1/growth             	     124	    545564 ns/op	 1056768 B/op	       9 allocs/op
+BenchmarkMA345DigestBoundary/4096/1/mixed              	     204	   1428848 ns/op	  483328 B/op	       6 allocs/op
+BenchmarkMA345DigestBoundary/65536/1/duplicates        	      18	   3404014 ns/op	 3145728 B/op	       3 allocs/op
+BenchmarkMA345DigestBoundary/65536/1/growth            	       7	   8339219 ns/op	21962752 B/op	      11 allocs/op
+BenchmarkMA345DigestBoundary/65536/1/mixed             	      19	   3268701 ns/op	 7487488 B/op	       6 allocs/op
+PASS
+round=4 arm=alt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA345DigestBoundary/4096/1/duplicates         	     220	    284551 ns/op	  196608 B/op	       3 allocs/op
+BenchmarkMA345DigestBoundary/4096/1/growth             	     168	    636549 ns/op	 1056768 B/op	       9 allocs/op
+BenchmarkMA345DigestBoundary/4096/1/mixed              	     253	    243873 ns/op	  483328 B/op	       6 allocs/op
+BenchmarkMA345DigestBoundary/65536/1/duplicates        	      15	   4280091 ns/op	 3145728 B/op	       3 allocs/op
+BenchmarkMA345DigestBoundary/65536/1/growth            	       5	  12737244 ns/op	21962752 B/op	      11 allocs/op
+BenchmarkMA345DigestBoundary/65536/1/mixed             	      12	   4626067 ns/op	 7487488 B/op	       6 allocs/op
+PASS
