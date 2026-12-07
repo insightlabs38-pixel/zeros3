@@ -1,7 +1,7 @@
 # LR176: Actual eviction-burst geometry and stale restart occupancy
 
 **Measured incumbent; no new policy.** Drove the real remote disk cache through
-33,792 page writes on ext4, across three budgets × four generated object mixes.
+33,792 page-write attempts on ext4, across three budgets × four generated object mixes.
 Logged 997 eviction bursts. Physical blocks and cache accounting matched in
 all 12 final cells, and tested recent survivors read byte-for-byte.
 

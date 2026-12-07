@@ -1,0 +1,16 @@
+=== RUN   TestMA307EvictBoundaries
+--- PASS: TestMA307EvictBoundaries (0.02s)
+=== RUN   TestMA307HandlePhysicalBound
+--- PASS: TestMA307HandlePhysicalBound (0.75s)
+=== RUN   TestDF23DiskCacheRestart
+    zeros3_df23_test.go:508: cold: 5 GETs, 2420790 bytes; warm restart: 149 disk hits, 0 GETs
+--- PASS: TestDF23DiskCacheRestart (0.32s)
+=== RUN   TestDF23DiskCacheCorruption
+    zeros3_df23_test.go:550: 19 CRC failures, 50 pages dropped after a record check, 36 GETs
+--- PASS: TestDF23DiskCacheCorruption (0.41s)
+=== RUN   TestDF23DiskCacheEviction
+--- PASS: TestDF23DiskCacheEviction (0.32s)
+=== RUN   TestDF23DiskCacheTorn
+--- PASS: TestDF23DiskCacheTorn (0.28s)
+PASS
+ok  	zeros3	2.105s

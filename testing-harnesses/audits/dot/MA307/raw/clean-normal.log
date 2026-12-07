@@ -1,0 +1,18 @@
+=== RUN   TestMA307EvictBoundaries
+--- PASS: TestMA307EvictBoundaries (0.02s)
+=== RUN   TestDF23DiskCacheRestart
+    zeros3_df23_test.go:508: cold: 5 GETs, 2420790 bytes; warm restart: 149 disk hits, 0 GETs
+--- PASS: TestDF23DiskCacheRestart (0.82s)
+=== RUN   TestDF23DiskCacheCorruption
+    zeros3_df23_test.go:550: 19 CRC failures, 42 pages dropped after a record check, 30 GETs
+--- PASS: TestDF23DiskCacheCorruption (0.32s)
+=== RUN   TestDF23DiskCacheEviction
+--- PASS: TestDF23DiskCacheEviction (0.32s)
+=== RUN   TestDF23DiskCacheTorn
+--- PASS: TestDF23DiskCacheTorn (0.30s)
+=== RUN   TestF12RemoteDiskCacheHandleBound
+    zeros3_f12_diskcache_linux_test.go:55: cache accounts 40960000 bytes, want 32784000
+--- FAIL: TestF12RemoteDiskCacheHandleBound (0.20s)
+FAIL
+FAIL	zeros3	1.989s
+FAIL

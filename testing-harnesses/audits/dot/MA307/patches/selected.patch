@@ -1,0 +1,53 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -45388,11 +45388,38 @@
+ // evictTo removes least recently used object files (never keep) until the
+ // cache holds at most target bytes or nothing else is left. c.mu is held.
+ func (c *remoteDiskCache) evictTo(keep string, target int64) {
++	const smallBurst = 16
++	type rankedFile struct {
++		name string
++		last int64
++	}
++	var batch []rankedFile
++	batched := false
++	removed := 0
+ 	for c.used > target {
+-		victim, oldest := "", int64(math.MaxInt64)
+-		for n, f := range c.files {
+-			if n != keep && f.inflight == 0 && f.last < oldest {
+-				victim, oldest = n, f.last
++		// The lock freezes ranks and in-flight ownership during this burst.
++		if !batched && removed == smallBurst && len(c.files) >= 256 && c.used-target > smallBurst*c.block {
++			batch = make([]rankedFile, 0, len(c.files))
++			for n, f := range c.files {
++				if n != keep && f.inflight == 0 && f.last < math.MaxInt64 {
++					batch = append(batch, rankedFile{n, f.last})
++				}
++			}
++			slices.SortFunc(batch, func(a, b rankedFile) int { return cmp.Compare(a.last, b.last) })
++			batched = true
++		}
++		victim := ""
++		if batched {
++			if len(batch) != 0 {
++				victim = batch[0].name
++				batch = batch[1:]
++			}
++		} else {
++			oldest := int64(math.MaxInt64)
++			for n, f := range c.files {
++				if n != keep && f.inflight == 0 && f.last < oldest {
++					victim, oldest = n, f.last
++				}
+ 			}
+ 		}
+ 		if victim == "" {
+@@ -45423,6 +45450,7 @@
+ 		}
+ 		c.used -= f.allocated
+ 		delete(c.files, victim)
++		removed++
+ 		c.stats.DiskEvictions.Add(1)
+ 	}
+ }

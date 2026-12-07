@@ -24,3 +24,5 @@
 - MA304: fixed-schema ListObjectsV2 XML with rune-safe escapes; raw patch output 45f1fc204c400b7c0aa796a0c8261c1aba7968424dc144f8b790c9e9986ea612.
 
 - MA306: time-only metadata preflight followed by fixed ListObjectsV2 wire rendering, [apply after MA304](MA306/patches/selected.patch); raw 034819f2c410dbee7e485faf9e515eff47ca91b65ef6fd6ffe0170563cad1a73.
+
+- MA307: ordered candidate snapshot during large registered disk eviction bursts, [apply after MA306](MA307/patches/selected.patch); raw 596442493f41b2bbb5f75cf73bff3b4d679da117a4ad7a9053a656b7cc611b0a.
