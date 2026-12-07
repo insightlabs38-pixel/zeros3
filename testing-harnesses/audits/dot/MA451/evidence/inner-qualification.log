@@ -1,0 +1,29 @@
+=== RUN   TestLR236ZlibAuthorityBasisRangeCost
+=== RUN   TestLR236ZlibAuthorityBasisRangeCost/zlib
+LR236 {"alloc_B":1974272,"amortized_B":2106674,"family":"zlib","name":"process_cache_cold_true","p50_ns":6083070,"p95_ns":8119995,"part":0,"pass":0}
+LR236 {"alloc_B":1978368,"amortized_B":2065057,"family":"zlib","name":"process_cache_cold_true","p50_ns":6542426,"p95_ns":19111505,"part":32768,"pass":0}
+LR236 {"alloc_B":2007040,"amortized_B":2141825,"family":"zlib","name":"process_cache_cold_true","p50_ns":6649791,"p95_ns":8556228,"part":8192,"pass":0}
+LR236 {"alloc_B":1974272,"amortized_B":1649024,"family":"zlib","name":"process_cache_cold_false","p50_ns":4612610,"p95_ns":7220327,"part":0,"pass":0}
+LR236 {"alloc_B":1978368,"amortized_B":1566944,"family":"zlib","name":"process_cache_cold_false","p50_ns":4709894,"p95_ns":9096648,"part":32768,"pass":0}
+LR236 {"alloc_B":2007040,"amortized_B":1484472,"family":"zlib","name":"process_cache_cold_false","p50_ns":4602104,"p95_ns":7002393,"part":8192,"pass":0}
+LR236 {"alloc_B":1978368,"amortized_B":1857350,"family":"zlib","name":"process_cache_cold_true","p50_ns":3734803,"p95_ns":8486404,"part":32768,"pass":1}
+LR236 {"alloc_B":2007040,"amortized_B":1926964,"family":"zlib","name":"process_cache_cold_true","p50_ns":4336983,"p95_ns":9769151,"part":8192,"pass":1}
+LR236 {"alloc_B":1974272,"amortized_B":1936168,"family":"zlib","name":"process_cache_cold_true","p50_ns":3848839,"p95_ns":19276541,"part":0,"pass":1}
+LR236 {"alloc_B":1978368,"amortized_B":1377189,"family":"zlib","name":"process_cache_cold_false","p50_ns":1518199,"p95_ns":6043214,"part":32768,"pass":1}
+LR236 {"alloc_B":2007040,"amortized_B":1273896,"family":"zlib","name":"process_cache_cold_false","p50_ns":1503627,"p95_ns":5822558,"part":8192,"pass":1}
+LR236 {"alloc_B":1974272,"amortized_B":1460099,"family":"zlib","name":"process_cache_cold_false","p50_ns":1644510,"p95_ns":5801366,"part":0,"pass":1}
+LR236 {"alloc_B":2007040,"amortized_B":1802690,"family":"zlib","name":"process_cache_cold_true","p50_ns":4031681,"p95_ns":13122553,"part":8192,"pass":2}
+LR236 {"alloc_B":1974272,"amortized_B":1811831,"family":"zlib","name":"process_cache_cold_true","p50_ns":3555081,"p95_ns":7844421,"part":0,"pass":2}
+LR236 {"alloc_B":1978368,"amortized_B":1738712,"family":"zlib","name":"process_cache_cold_true","p50_ns":3419576,"p95_ns":7519595,"part":32768,"pass":2}
+LR236 {"alloc_B":2007040,"amortized_B":1148568,"family":"zlib","name":"process_cache_cold_false","p50_ns":1470611,"p95_ns":5998639,"part":8192,"pass":2}
+LR236 {"alloc_B":1974272,"amortized_B":1352639,"family":"zlib","name":"process_cache_cold_false","p50_ns":2404806,"p95_ns":16361705,"part":0,"pass":2}
+LR236 {"alloc_B":1978368,"amortized_B":1263402,"family":"zlib","name":"process_cache_cold_false","p50_ns":1553804,"p95_ns":5501482,"part":32768,"pass":2}
+--- PASS: TestLR236ZlibAuthorityBasisRangeCost (13.15s)
+    --- PASS: TestLR236ZlibAuthorityBasisRangeCost/zlib (13.15s)
+=== RUN   TestMA428NativeTranslateSeek
+    ma428_translate_seek_test.go:127: MA428 real_gzip=false frames=7 payload=22 wire=831 whole/random/seam/silent-corruption/cancel exact
+    ma428_translate_seek_test.go:127: MA428 real_gzip=true frames=2049 payload=1332244 wire=90519 whole/random/seam/silent-corruption/cancel exact
+--- PASS: TestMA428NativeTranslateSeek (0.10s)
+=== RUN   TestGF7TranslatedAuthority
+--- PASS: TestGF7TranslatedAuthority (0.05s)
+PASS

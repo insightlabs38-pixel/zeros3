@@ -8,3 +8,7 @@ Official source: closed `a43758fb9a605e0da132f2e5d9fc9589ea12a7dc`, SHA-256 `125
 4. Read `MA449/evidence/` and the SHA manifest before adding newer candidate diffs. [DF48 journal](indexes/DF48_JOURNAL.tsv) still contains all earlier provenance.
 
 Current known boundary: raw DF49's graph remains inactive for authoritative/representation-root stores, and DF50 work is read-only here.
+
+## Selected overlays after MA449
+
+Apply [MA451 inner.patch](MA451/patches/inner.patch) to the MA449 output in the scratch tree. Verify the new SHA-256 `65be1c2999e2aca494b4ae396ad19ea10fe0f4974e4ec3e404e5b0b166e2f249`. The exact sequence is [DF49_CHAIN.tsv](reproduce/DF49_CHAIN.tsv). MA445's existing-policy candidate remains available independently; graph sizing is separately qualified before any port. Do not apply both MA451 alternatives.

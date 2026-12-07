@@ -1,0 +1,85 @@
+=== RUN   TestLR234AuthorityBasisRangeCost
+=== RUN   TestLR234AuthorityBasisRangeCost/lua
+LR234 {"alloc_B":471040,"amortized_B":1156986,"family":"lua","name":"process_cache_cold_true","p50_ns":2415031,"p95_ns":3936552,"part":0,"pass":0}
+LR234 {"alloc_B":475136,"amortized_B":846110,"family":"lua","name":"process_cache_cold_true","p50_ns":2329339,"p95_ns":4215551,"part":32768,"pass":0}
+LR234 {"alloc_B":479232,"amortized_B":822504,"family":"lua","name":"process_cache_cold_true","p50_ns":2352063,"p95_ns":14616697,"part":8192,"pass":0}
+LR234 {"alloc_B":471040,"amortized_B":932737,"family":"lua","name":"process_cache_cold_false","p50_ns":1746265,"p95_ns":4219032,"part":0,"pass":0}
+LR234 {"alloc_B":475136,"amortized_B":714784,"family":"lua","name":"process_cache_cold_false","p50_ns":1584626,"p95_ns":3493392,"part":32768,"pass":0}
+LR234 {"alloc_B":479232,"amortized_B":638008,"family":"lua","name":"process_cache_cold_false","p50_ns":1540902,"p95_ns":2790131,"part":8192,"pass":0}
+LR234 {"alloc_B":475136,"amortized_B":835010,"family":"lua","name":"process_cache_cold_true","p50_ns":2184504,"p95_ns":4234219,"part":32768,"pass":1}
+LR234 {"alloc_B":479232,"amortized_B":806869,"family":"lua","name":"process_cache_cold_true","p50_ns":2390069,"p95_ns":4180870,"part":8192,"pass":1}
+LR234 {"alloc_B":471040,"amortized_B":1150736,"family":"lua","name":"process_cache_cold_true","p50_ns":2273802,"p95_ns":4101413,"part":0,"pass":1}
+LR234 {"alloc_B":475136,"amortized_B":697413,"family":"lua","name":"process_cache_cold_false","p50_ns":1902006,"p95_ns":32300433,"part":32768,"pass":1}
+LR234 {"alloc_B":479232,"amortized_B":621311,"family":"lua","name":"process_cache_cold_false","p50_ns":1669101,"p95_ns":3258024,"part":8192,"pass":1}
+LR234 {"alloc_B":471040,"amortized_B":930232,"family":"lua","name":"process_cache_cold_false","p50_ns":1752585,"p95_ns":3653219,"part":0,"pass":1}
+LR234 {"alloc_B":479232,"amortized_B":805895,"family":"lua","name":"process_cache_cold_true","p50_ns":2324252,"p95_ns":4475862,"part":8192,"pass":2}
+LR234 {"alloc_B":471040,"amortized_B":1128109,"family":"lua","name":"process_cache_cold_true","p50_ns":2507863,"p95_ns":4058765,"part":0,"pass":2}
+LR234 {"alloc_B":475136,"amortized_B":819599,"family":"lua","name":"process_cache_cold_true","p50_ns":2193578,"p95_ns":3310732,"part":32768,"pass":2}
+LR234 {"alloc_B":479232,"amortized_B":622954,"family":"lua","name":"process_cache_cold_false","p50_ns":1880704,"p95_ns":7061585,"part":8192,"pass":2}
+LR234 {"alloc_B":471040,"amortized_B":904538,"family":"lua","name":"process_cache_cold_false","p50_ns":1681489,"p95_ns":2869018,"part":0,"pass":2}
+LR234 {"alloc_B":475136,"amortized_B":684002,"family":"lua","name":"process_cache_cold_false","p50_ns":1586289,"p95_ns":2519165,"part":32768,"pass":2}
+=== RUN   TestLR234AuthorityBasisRangeCost/nginx
+LR234 {"alloc_B":1388544,"amortized_B":1787475,"family":"nginx","name":"process_cache_cold_true","p50_ns":3197499,"p95_ns":9751698,"part":0,"pass":0}
+LR234 {"alloc_B":1392640,"amortized_B":1473341,"family":"nginx","name":"process_cache_cold_true","p50_ns":3170073,"p95_ns":4786998,"part":32768,"pass":0}
+LR234 {"alloc_B":1417216,"amortized_B":1146886,"family":"nginx","name":"process_cache_cold_true","p50_ns":3042194,"p95_ns":4212217,"part":8192,"pass":0}
+LR234 {"alloc_B":1388544,"amortized_B":1023461,"family":"nginx","name":"process_cache_cold_false","p50_ns":1026710,"p95_ns":2142418,"part":0,"pass":0}
+LR234 {"alloc_B":1392640,"amortized_B":680499,"family":"nginx","name":"process_cache_cold_false","p50_ns":896497,"p95_ns":1758544,"part":32768,"pass":0}
+LR234 {"alloc_B":1417216,"amortized_B":528892,"family":"nginx","name":"process_cache_cold_false","p50_ns":754958,"p95_ns":1515864,"part":8192,"pass":0}
+LR234 {"alloc_B":1392640,"amortized_B":1442440,"family":"nginx","name":"process_cache_cold_true","p50_ns":2846004,"p95_ns":3905182,"part":32768,"pass":1}
+LR234 {"alloc_B":1417216,"amortized_B":1132865,"family":"nginx","name":"process_cache_cold_true","p50_ns":3443378,"p95_ns":15883162,"part":8192,"pass":1}
+LR234 {"alloc_B":1388544,"amortized_B":1752471,"family":"nginx","name":"process_cache_cold_true","p50_ns":3658151,"p95_ns":5850873,"part":0,"pass":1}
+LR234 {"alloc_B":1392640,"amortized_B":650796,"family":"nginx","name":"process_cache_cold_false","p50_ns":902205,"p95_ns":1669321,"part":32768,"pass":1}
+LR234 {"alloc_B":1417216,"amortized_B":517584,"family":"nginx","name":"process_cache_cold_false","p50_ns":860915,"p95_ns":2222350,"part":8192,"pass":1}
+LR234 {"alloc_B":1388544,"amortized_B":1000554,"family":"nginx","name":"process_cache_cold_false","p50_ns":1223411,"p95_ns":2972031,"part":0,"pass":1}
+LR234 {"alloc_B":1417216,"amortized_B":1128843,"family":"nginx","name":"process_cache_cold_true","p50_ns":3221910,"p95_ns":4599770,"part":8192,"pass":2}
+LR234 {"alloc_B":1388544,"amortized_B":1704886,"family":"nginx","name":"process_cache_cold_true","p50_ns":3289480,"p95_ns":23755632,"part":0,"pass":2}
+LR234 {"alloc_B":1392640,"amortized_B":1440947,"family":"nginx","name":"process_cache_cold_true","p50_ns":2882438,"p95_ns":4126950,"part":32768,"pass":2}
+LR234 {"alloc_B":1417216,"amortized_B":498776,"family":"nginx","name":"process_cache_cold_false","p50_ns":791762,"p95_ns":1483337,"part":8192,"pass":2}
+LR234 {"alloc_B":1388544,"amortized_B":932435,"family":"nginx","name":"process_cache_cold_false","p50_ns":960973,"p95_ns":1701700,"part":0,"pass":2}
+LR234 {"alloc_B":1392640,"amortized_B":636574,"family":"nginx","name":"process_cache_cold_false","p50_ns":824510,"p95_ns":1478199,"part":32768,"pass":2}
+--- PASS: TestLR234AuthorityBasisRangeCost (14.95s)
+    --- PASS: TestLR234AuthorityBasisRangeCost/lua (7.03s)
+    --- PASS: TestLR234AuthorityBasisRangeCost/nginx (7.91s)
+=== RUN   TestLR236ZlibAuthorityBasisRangeCost
+=== RUN   TestLR236ZlibAuthorityBasisRangeCost/zlib
+LR236 {"alloc_B":1974272,"amortized_B":2111890,"family":"zlib","name":"process_cache_cold_true","p50_ns":6288941,"p95_ns":7896105,"part":0,"pass":0}
+LR236 {"alloc_B":1978368,"amortized_B":2051896,"family":"zlib","name":"process_cache_cold_true","p50_ns":6478496,"p95_ns":8730110,"part":32768,"pass":0}
+LR236 {"alloc_B":2007040,"amortized_B":2134353,"family":"zlib","name":"process_cache_cold_true","p50_ns":7182895,"p95_ns":12949704,"part":8192,"pass":0}
+LR236 {"alloc_B":1974272,"amortized_B":1654783,"family":"zlib","name":"process_cache_cold_false","p50_ns":4615985,"p95_ns":7179084,"part":0,"pass":0}
+LR236 {"alloc_B":1978368,"amortized_B":1580067,"family":"zlib","name":"process_cache_cold_false","p50_ns":4722912,"p95_ns":5829015,"part":32768,"pass":0}
+LR236 {"alloc_B":2007040,"amortized_B":1498183,"family":"zlib","name":"process_cache_cold_false","p50_ns":4595314,"p95_ns":8270105,"part":8192,"pass":0}
+LR236 {"alloc_B":1978368,"amortized_B":1852108,"family":"zlib","name":"process_cache_cold_true","p50_ns":3557967,"p95_ns":7598285,"part":32768,"pass":1}
+LR236 {"alloc_B":2007040,"amortized_B":1929583,"family":"zlib","name":"process_cache_cold_true","p50_ns":3937419,"p95_ns":7897783,"part":8192,"pass":1}
+LR236 {"alloc_B":1974272,"amortized_B":1941882,"family":"zlib","name":"process_cache_cold_true","p50_ns":4104527,"p95_ns":12064710,"part":0,"pass":1}
+LR236 {"alloc_B":1978368,"amortized_B":1382961,"family":"zlib","name":"process_cache_cold_false","p50_ns":1430512,"p95_ns":5369778,"part":32768,"pass":1}
+LR236 {"alloc_B":2007040,"amortized_B":1266521,"family":"zlib","name":"process_cache_cold_false","p50_ns":1558351,"p95_ns":6253152,"part":8192,"pass":1}
+LR236 {"alloc_B":1974272,"amortized_B":1470475,"family":"zlib","name":"process_cache_cold_false","p50_ns":1761902,"p95_ns":5956684,"part":0,"pass":1}
+LR236 {"alloc_B":2007040,"amortized_B":1802060,"family":"zlib","name":"process_cache_cold_true","p50_ns":4046627,"p95_ns":13365019,"part":8192,"pass":2}
+LR236 {"alloc_B":1974272,"amortized_B":1797070,"family":"zlib","name":"process_cache_cold_true","p50_ns":3562022,"p95_ns":7404590,"part":0,"pass":2}
+LR236 {"alloc_B":1978368,"amortized_B":1743498,"family":"zlib","name":"process_cache_cold_true","p50_ns":3442756,"p95_ns":7810442,"part":32768,"pass":2}
+LR236 {"alloc_B":2007040,"amortized_B":1151689,"family":"zlib","name":"process_cache_cold_false","p50_ns":1519434,"p95_ns":5846990,"part":8192,"pass":2}
+LR236 {"alloc_B":1974272,"amortized_B":1350528,"family":"zlib","name":"process_cache_cold_false","p50_ns":2367706,"p95_ns":16896721,"part":0,"pass":2}
+LR236 {"alloc_B":1978368,"amortized_B":1265463,"family":"zlib","name":"process_cache_cold_false","p50_ns":1620252,"p95_ns":5688245,"part":32768,"pass":2}
+--- PASS: TestLR236ZlibAuthorityBasisRangeCost (13.61s)
+    --- PASS: TestLR236ZlibAuthorityBasisRangeCost/zlib (13.61s)
+=== RUN   TestMA428NativeTranslateSeek
+    ma428_translate_seek_test.go:127: MA428 real_gzip=false frames=7 payload=22 wire=831 whole/random/seam/silent-corruption/cancel exact
+    ma428_translate_seek_test.go:127: MA428 real_gzip=true frames=2049 payload=1332244 wire=90519 whole/random/seam/silent-corruption/cancel exact
+--- PASS: TestMA428NativeTranslateSeek (0.09s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:151: D: 153 declarations, digest 46a14a237d863b23, escapes []
+    zeros3_df45_test.go:151: L: 3486 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:151: F: 4008 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:151: O: 535 declarations, digest 2c4e8e454ba73a9a, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:151: R: 69 declarations, digest 56b5639e9255236b, escapes []
+    zeros3_df45_test.go:151: K: 3486 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:151: N: 3510 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:151: P: 536 declarations, digest 2c4e8e454ba73a9a, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:151: S: 155 declarations, digest a59c44f0995639f9, escapes []
+    zeros3_df45_test.go:151: E: 153 declarations, digest 46a14a237d863b23, escapes []
+    zeros3_df45_test.go:151: C: 121 declarations, digest b4f5f22b5e139227, escapes []
+--- PASS: TestDF45ProducerIdentity (3.90s)
+=== RUN   TestGF7TranslatedAuthority
+--- PASS: TestGF7TranslatedAuthority (0.07s)
+PASS
+ok  	zeros3	32.634s
