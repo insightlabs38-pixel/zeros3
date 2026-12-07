@@ -1,2 +1,3 @@
 unit	base_engine_sha256	scope	evidence	verdict	readme	patch
 MA289	19baf36cd93989ae4025d8afaa05af2588d1368ad2dfced52b10ab16b78e6786	remove canonical recompress from physical equality preflight	9 native packs, same-codec false acceptance, paired A/A	NEGATIVE_WITH_EVIDENCE	../MA289/README.md	-
+MA290	19baf36cd93989ae4025d8afaa05af2588d1368ad2dfced52b10ab16b78e6786	keep-unchanged: same descriptor full replacement proof	27 cells, ablation, native keep/rewrite/race; intact full proof	EFFECTIVE_OPT_IN_PATH	../MA290/README.md	../MA290/patches/selected.patch

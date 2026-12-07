@@ -1,0 +1,62 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -37712,6 +37712,20 @@
+ 	return [32]byte{}
+ }
+ 
++// repackKeepIndex290 checks physical plan equality against the same open
++// file whose full decoded and encoded bytes the proof will read.
++func repackKeepIndex290(info packInfo, entries []packEntry, path, id string, batch []compactCandidate) bool {
++	if info.id != id || filepath.Base(path) != id+packFileSuffix || len(entries) != len(batch) {
++		return false
++	}
++	for i, e := range entries {
++		if (e.codec != packCodecRaw && e.codec != packCodecDeflate) || e.sha != batch[i].sum || int64(e.logical) != batch[i].size {
++			return false
++		}
++	}
++	return true
++}
++
+ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func([32]byte) tier, target int64, enc packEncoding, res *RepackResult, bad *[]carryFailure) (*packCarry, error) {
+ 	if len(doomed) == 0 {
+ 		return nil, nil
+@@ -37902,6 +37916,7 @@
+ 	// Only retain a whole pack that matches the planned output in tier,
+ 	// logical sizes and order. A changed batch still follows the existing
+ 	// stage, publication and removal gates.
++	var keepWorkspace packVerifyWorkspace151
+ 	keep := func(t tier, batch []compactCandidate) bool {
+ 		if packByFirst == nil || len(batch) == 0 {
+ 			return false
+@@ -37910,26 +37925,13 @@
+ 			if u.tier != t || u.LiveRecords != len(batch) || !skip[u.idx] {
+ 				continue
+ 			}
+-			_, entries, err := loadPackFile(paths[u.idx])
+-			if err != nil || len(entries) != len(batch) {
+-				continue
+-			}
+-			match := true
+-			for i, e := range entries {
+-				if (e.codec != packCodecRaw && e.codec != packCodecDeflate) ||
+-					e.sha != batch[i].sum || int64(e.logical) != batch[i].size {
+-					match = false
+-					break
+-				}
+-			}
+-			if !match {
+-				continue
+-			}
+-			info, _, err := verifyPackFileWhile(paths[u.idx], func(e packEntry, data, stored []byte) bool {
++			info, _, err := verifyPackFileGate151(paths[u.idx], func(info packInfo, entries []packEntry) bool {
++				return repackKeepIndex290(info, entries, paths[u.idx], u.ID, batch)
++			}, func(e packEntry, data, stored []byte) bool {
+ 				res.PreflightReadBytes += int64(len(data))
+ 				encoded, codec := comp.encode(data)
+ 				return codec == e.codec && bytes.Equal(encoded, stored)
+-			})
++			}, nil, &keepWorkspace)
+ 			if err == nil && info.id == u.ID {
+ 				delete(skip, u.idx)
+ 				res.PacksKeptUnchanged++

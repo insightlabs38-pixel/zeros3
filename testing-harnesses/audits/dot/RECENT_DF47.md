@@ -4,3 +4,5 @@
 - Raw project zeros3.go SHA-256: 470f6612c0fcc1ef38f19cd246567481fe62288344d4965e71a424d1b7947e10.
 - MA288 selected reconciled audit SHA-256: 19baf36cd93989ae4025d8afaa05af2588d1368ad2dfced52b10ab16b78e6786. Start from the raw project engine, then join all nine MA288 patch pieces in natural lexical order, verify the joined digest and apply it. See [MA288](MA288/README.md) and [the DF46 predecessor trail](RECENT_DF46.md).
 - This overlay includes the selected chain through MA286. No LR168 cohort-proof or LR169 sparse-extent prototype is enabled. Trace individual patches in the older journal; do not apply them again on top of the joined patch.
+
+- MA290 extends MA288 with a same-descriptor index and exact output proof for keep-unchanged, plus private reusable scratch. Selected SHA-256: 056eca6048f46eaacbec04efc35e5ae85310d7cea865296cc5414a0e07bdade0. Apply [MA290](MA290/patches/selected.patch) after MA288. No cross-command provenance reuse.

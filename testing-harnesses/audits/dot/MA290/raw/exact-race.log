@@ -1,0 +1,24 @@
+=== RUN   TestMA288ParallelCarryDispatch
+--- PASS: TestMA288ParallelCarryDispatch (5.94s)
+=== RUN   TestMA290SameDescriptorKeepProof
+--- PASS: TestMA290SameDescriptorKeepProof (4.93s)
+=== RUN   TestDF47PlainCarry
+=== RUN   TestDF47PlainCarry/carry
+=== RUN   TestDF47PlainCarry/recompress
+=== RUN   TestDF47PlainCarry/off
+--- PASS: TestDF47PlainCarry (4.33s)
+    --- PASS: TestDF47PlainCarry/carry (1.41s)
+    --- PASS: TestDF47PlainCarry/recompress (1.39s)
+    --- PASS: TestDF47PlainCarry/off (1.54s)
+=== RUN   TestRepack_KeepUnchangedChecksReplacement
+=== RUN   TestRepack_KeepUnchangedChecksReplacement/identical
+=== RUN   TestRepack_KeepUnchangedChecksReplacement/mixed-unchanged
+=== RUN   TestRepack_KeepUnchangedChecksReplacement/compressible
+=== RUN   TestRepack_KeepUnchangedChecksReplacement/corrupt
+--- PASS: TestRepack_KeepUnchangedChecksReplacement (2.11s)
+    --- PASS: TestRepack_KeepUnchangedChecksReplacement/identical (0.19s)
+    --- PASS: TestRepack_KeepUnchangedChecksReplacement/mixed-unchanged (0.99s)
+    --- PASS: TestRepack_KeepUnchangedChecksReplacement/compressible (0.72s)
+    --- PASS: TestRepack_KeepUnchangedChecksReplacement/corrupt (0.14s)
+PASS
+ok  	zeros3	18.355s
