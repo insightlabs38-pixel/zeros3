@@ -1,0 +1,9 @@
+# DF51 ledger
+
+## Pins
+- Source: research/next 75e1846b (DF50 close, DF50_PARTIAL); engine zeros3.go sha256 prefix de677b0e
+- Frozen main 2ac9caba (untouched). Toolchain go1.27.0.
+- Run token: 7e0041b31e748c297dd0f721ade17b94 (claimed 2026-12-07T21:12:55Z, lease 45 min)
+
+## Milestones
+- 2026-12-07T21:12:55Z claim (lease until 2026-12-07T21:57:55Z)
