@@ -1,0 +1,190 @@
+=== RUN   TestMA376NativeOrderedRefs
+    ma376_ordered_manifest_refs_test.go:74: MA376 ascending stock true round 0 rows 8192 elapsed_us 61264 allocated_B 13391232
+    ma376_ordered_manifest_refs_test.go:74: MA376 ascending stock false round 1 rows 8192 elapsed_us 39431 allocated_B 12740128
+    ma376_ordered_manifest_refs_test.go:74: MA376 ascending stock false round 2 rows 8192 elapsed_us 42339 allocated_B 12729616
+    ma376_ordered_manifest_refs_test.go:74: MA376 ascending stock true round 3 rows 8192 elapsed_us 40245 allocated_B 13390864
+    ma376_ordered_manifest_refs_test.go:74: MA376 ascending stock true round 4 rows 8192 elapsed_us 34846 allocated_B 13385600
+    ma376_ordered_manifest_refs_test.go:74: MA376 ascending stock false round 5 rows 8192 elapsed_us 31559 allocated_B 12734880
+    ma376_ordered_manifest_refs_test.go:74: MA376 descending stock true round 0 rows 8192 elapsed_us 39059 allocated_B 13390256
+    ma376_ordered_manifest_refs_test.go:74: MA376 descending stock false round 1 rows 8192 elapsed_us 34184 allocated_B 12734256
+    ma376_ordered_manifest_refs_test.go:74: MA376 descending stock false round 2 rows 8192 elapsed_us 34633 allocated_B 12733424
+    ma376_ordered_manifest_refs_test.go:74: MA376 descending stock true round 3 rows 8192 elapsed_us 34546 allocated_B 13384992
+    ma376_ordered_manifest_refs_test.go:74: MA376 descending stock true round 4 rows 8192 elapsed_us 36412 allocated_B 13390256
+    ma376_ordered_manifest_refs_test.go:74: MA376 descending stock false round 5 rows 8192 elapsed_us 36886 allocated_B 12728080
+    ma376_ordered_manifest_refs_test.go:74: MA376 mixed stock true round 0 rows 8192 elapsed_us 36971 allocated_B 13396224
+    ma376_ordered_manifest_refs_test.go:74: MA376 mixed stock false round 1 rows 8192 elapsed_us 36225 allocated_B 13385184
+    ma376_ordered_manifest_refs_test.go:74: MA376 mixed stock false round 2 rows 8192 elapsed_us 36668 allocated_B 13396224
+    ma376_ordered_manifest_refs_test.go:74: MA376 mixed stock true round 3 rows 8192 elapsed_us 36306 allocated_B 13385376
+    ma376_ordered_manifest_refs_test.go:74: MA376 mixed stock true round 4 rows 8192 elapsed_us 35047 allocated_B 13390640
+    ma376_ordered_manifest_refs_test.go:74: MA376 mixed stock false round 5 rows 8192 elapsed_us 36466 allocated_B 13390640
+    ma376_ordered_manifest_refs_test.go:74: MA376 nearly-sorted stock true round 0 rows 8192 elapsed_us 35499 allocated_B 13390880
+    ma376_ordered_manifest_refs_test.go:74: MA376 nearly-sorted stock false round 1 rows 8192 elapsed_us 36538 allocated_B 13390880
+    ma376_ordered_manifest_refs_test.go:74: MA376 nearly-sorted stock false round 2 rows 8192 elapsed_us 35747 allocated_B 13390880
+    ma376_ordered_manifest_refs_test.go:74: MA376 nearly-sorted stock true round 3 rows 8192 elapsed_us 35652 allocated_B 13390880
+    ma376_ordered_manifest_refs_test.go:74: MA376 nearly-sorted stock true round 4 rows 8192 elapsed_us 34824 allocated_B 13385616
+    ma376_ordered_manifest_refs_test.go:74: MA376 nearly-sorted stock false round 5 rows 8192 elapsed_us 37809 allocated_B 13390880
+--- PASS: TestMA376NativeOrderedRefs (1.53s)
+=== RUN   TestBundle_ParserMutationMatrix
+=== RUN   TestBundle_ParserMutationMatrix/bad_magic
+=== RUN   TestBundle_ParserMutationMatrix/unsupported_version
+=== RUN   TestBundle_ParserMutationMatrix/invalid_flags
+=== RUN   TestBundle_ParserMutationMatrix/truncated_header
+=== RUN   TestBundle_ParserMutationMatrix/oversized_descriptor_length
+=== RUN   TestBundle_ParserMutationMatrix/bad_snapshot_descriptor
+=== RUN   TestBundle_ParserMutationMatrix/impossible_manifest_count
+=== RUN   TestBundle_ParserMutationMatrix/impossible_chunk_count
+=== RUN   TestBundle_ParserMutationMatrix/duplicate_manifest
+=== RUN   TestBundle_ParserMutationMatrix/unknown_manifest
+=== RUN   TestBundle_ParserMutationMatrix/missing_manifest
+=== RUN   TestBundle_ParserMutationMatrix/manifest_sha_mismatch
+=== RUN   TestBundle_ParserMutationMatrix/manifest_malformed
+=== RUN   TestBundle_ParserMutationMatrix/manifest_wrong_version
+=== RUN   TestBundle_ParserMutationMatrix/manifest_uuid_disagrees_with_record
+=== RUN   TestBundle_ParserMutationMatrix/contradictory_chunk_lengths
+=== RUN   TestBundle_ParserMutationMatrix/duplicate_chunk
+=== RUN   TestBundle_ParserMutationMatrix/unknown_chunk
+=== RUN   TestBundle_ParserMutationMatrix/missing_chunk
+=== RUN   TestBundle_ParserMutationMatrix/wrong_logical_length
+=== RUN   TestBundle_ParserMutationMatrix/unknown_codec
+=== RUN   TestBundle_ParserMutationMatrix/truncated_raw_payload
+=== RUN   TestBundle_ParserMutationMatrix/truncated_compressed_payload
+=== RUN   TestBundle_ParserMutationMatrix/deflate_bomb
+=== RUN   TestBundle_ParserMutationMatrix/deflate_trailing_garbage
+=== RUN   TestBundle_ParserMutationMatrix/chunk_digest_mismatch
+=== RUN   TestBundle_ParserMutationMatrix/wrong_record_count
+=== RUN   TestBundle_ParserMutationMatrix/wrong_total_bytes
+=== RUN   TestBundle_ParserMutationMatrix/missing_footer
+=== RUN   TestBundle_ParserMutationMatrix/truncated_footer_hash
+=== RUN   TestBundle_ParserMutationMatrix/footer_hash_mismatch
+=== RUN   TestBundle_ParserMutationMatrix/trailing_garbage
+=== RUN   TestBundle_ParserMutationMatrix/flipped_payload_byte_under_valid_framing
+--- PASS: TestBundle_ParserMutationMatrix (0.04s)
+    --- PASS: TestBundle_ParserMutationMatrix/bad_magic (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/unsupported_version (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/invalid_flags (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/truncated_header (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/oversized_descriptor_length (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/bad_snapshot_descriptor (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/impossible_manifest_count (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/impossible_chunk_count (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/duplicate_manifest (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/unknown_manifest (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/missing_manifest (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/manifest_sha_mismatch (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/manifest_malformed (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/manifest_wrong_version (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/manifest_uuid_disagrees_with_record (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/contradictory_chunk_lengths (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/duplicate_chunk (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/unknown_chunk (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/missing_chunk (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/wrong_logical_length (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/unknown_codec (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/truncated_raw_payload (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/truncated_compressed_payload (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/deflate_bomb (0.01s)
+    --- PASS: TestBundle_ParserMutationMatrix/deflate_trailing_garbage (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/chunk_digest_mismatch (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/wrong_record_count (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/wrong_total_bytes (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/missing_footer (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/truncated_footer_hash (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/footer_hash_mismatch (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/trailing_garbage (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/flipped_payload_byte_under_valid_framing (0.00s)
+=== RUN   TestMA376NativeOrderedRefs
+    ma376_ordered_manifest_refs_test.go:74: MA376 ascending stock true round 0 rows 8192 elapsed_us 37189 allocated_B 13390864
+    ma376_ordered_manifest_refs_test.go:74: MA376 ascending stock false round 1 rows 8192 elapsed_us 35334 allocated_B 12729616
+    ma376_ordered_manifest_refs_test.go:74: MA376 ascending stock false round 2 rows 8192 elapsed_us 37381 allocated_B 12734960
+    ma376_ordered_manifest_refs_test.go:74: MA376 ascending stock true round 3 rows 8192 elapsed_us 39430 allocated_B 13385600
+    ma376_ordered_manifest_refs_test.go:74: MA376 ascending stock true round 4 rows 8192 elapsed_us 35565 allocated_B 13390944
+    ma376_ordered_manifest_refs_test.go:74: MA376 ascending stock false round 5 rows 8192 elapsed_us 35697 allocated_B 12734960
+    ma376_ordered_manifest_refs_test.go:74: MA376 descending stock true round 0 rows 8192 elapsed_us 36263 allocated_B 13390240
+    ma376_ordered_manifest_refs_test.go:74: MA376 descending stock false round 1 rows 8192 elapsed_us 32822 allocated_B 12728080
+    ma376_ordered_manifest_refs_test.go:74: MA376 descending stock false round 2 rows 8192 elapsed_us 31887 allocated_B 12733424
+    ma376_ordered_manifest_refs_test.go:74: MA376 descending stock true round 3 rows 8192 elapsed_us 37254 allocated_B 13384992
+    ma376_ordered_manifest_refs_test.go:74: MA376 descending stock true round 4 rows 8192 elapsed_us 37821 allocated_B 13384080
+    ma376_ordered_manifest_refs_test.go:74: MA376 descending stock false round 5 rows 8192 elapsed_us 33550 allocated_B 12728192
+    ma376_ordered_manifest_refs_test.go:74: MA376 mixed stock true round 0 rows 8192 elapsed_us 37274 allocated_B 13390640
+    ma376_ordered_manifest_refs_test.go:74: MA376 mixed stock false round 1 rows 8192 elapsed_us 37866 allocated_B 13385184
+    ma376_ordered_manifest_refs_test.go:74: MA376 mixed stock false round 2 rows 8192 elapsed_us 35573 allocated_B 13385184
+    ma376_ordered_manifest_refs_test.go:74: MA376 mixed stock true round 3 rows 8192 elapsed_us 34293 allocated_B 13385184
+    ma376_ordered_manifest_refs_test.go:74: MA376 mixed stock true round 4 rows 8192 elapsed_us 36662 allocated_B 13385184
+    ma376_ordered_manifest_refs_test.go:74: MA376 mixed stock false round 5 rows 8192 elapsed_us 36593 allocated_B 13385184
+    ma376_ordered_manifest_refs_test.go:74: MA376 nearly-sorted stock true round 0 rows 8192 elapsed_us 34774 allocated_B 13396224
+    ma376_ordered_manifest_refs_test.go:74: MA376 nearly-sorted stock false round 1 rows 8192 elapsed_us 36866 allocated_B 13390960
+    ma376_ordered_manifest_refs_test.go:74: MA376 nearly-sorted stock false round 2 rows 8192 elapsed_us 56831 allocated_B 13391136
+    ma376_ordered_manifest_refs_test.go:74: MA376 nearly-sorted stock true round 3 rows 8192 elapsed_us 303726 allocated_B 13385616
+    ma376_ordered_manifest_refs_test.go:74: MA376 nearly-sorted stock true round 4 rows 8192 elapsed_us 118930 allocated_B 13385616
+    ma376_ordered_manifest_refs_test.go:74: MA376 nearly-sorted stock false round 5 rows 8192 elapsed_us 41123 allocated_B 13390880
+--- PASS: TestMA376NativeOrderedRefs (1.48s)
+=== RUN   TestBundle_ParserMutationMatrix
+=== RUN   TestBundle_ParserMutationMatrix/bad_magic
+=== RUN   TestBundle_ParserMutationMatrix/unsupported_version
+=== RUN   TestBundle_ParserMutationMatrix/invalid_flags
+=== RUN   TestBundle_ParserMutationMatrix/truncated_header
+=== RUN   TestBundle_ParserMutationMatrix/oversized_descriptor_length
+=== RUN   TestBundle_ParserMutationMatrix/bad_snapshot_descriptor
+=== RUN   TestBundle_ParserMutationMatrix/impossible_manifest_count
+=== RUN   TestBundle_ParserMutationMatrix/impossible_chunk_count
+=== RUN   TestBundle_ParserMutationMatrix/duplicate_manifest
+=== RUN   TestBundle_ParserMutationMatrix/unknown_manifest
+=== RUN   TestBundle_ParserMutationMatrix/missing_manifest
+=== RUN   TestBundle_ParserMutationMatrix/manifest_sha_mismatch
+=== RUN   TestBundle_ParserMutationMatrix/manifest_malformed
+=== RUN   TestBundle_ParserMutationMatrix/manifest_wrong_version
+=== RUN   TestBundle_ParserMutationMatrix/manifest_uuid_disagrees_with_record
+=== RUN   TestBundle_ParserMutationMatrix/contradictory_chunk_lengths
+=== RUN   TestBundle_ParserMutationMatrix/duplicate_chunk
+=== RUN   TestBundle_ParserMutationMatrix/unknown_chunk
+=== RUN   TestBundle_ParserMutationMatrix/missing_chunk
+=== RUN   TestBundle_ParserMutationMatrix/wrong_logical_length
+=== RUN   TestBundle_ParserMutationMatrix/unknown_codec
+=== RUN   TestBundle_ParserMutationMatrix/truncated_raw_payload
+=== RUN   TestBundle_ParserMutationMatrix/truncated_compressed_payload
+=== RUN   TestBundle_ParserMutationMatrix/deflate_bomb
+=== RUN   TestBundle_ParserMutationMatrix/deflate_trailing_garbage
+=== RUN   TestBundle_ParserMutationMatrix/chunk_digest_mismatch
+=== RUN   TestBundle_ParserMutationMatrix/wrong_record_count
+=== RUN   TestBundle_ParserMutationMatrix/wrong_total_bytes
+=== RUN   TestBundle_ParserMutationMatrix/missing_footer
+=== RUN   TestBundle_ParserMutationMatrix/truncated_footer_hash
+=== RUN   TestBundle_ParserMutationMatrix/footer_hash_mismatch
+=== RUN   TestBundle_ParserMutationMatrix/trailing_garbage
+=== RUN   TestBundle_ParserMutationMatrix/flipped_payload_byte_under_valid_framing
+--- PASS: TestBundle_ParserMutationMatrix (0.05s)
+    --- PASS: TestBundle_ParserMutationMatrix/bad_magic (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/unsupported_version (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/invalid_flags (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/truncated_header (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/oversized_descriptor_length (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/bad_snapshot_descriptor (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/impossible_manifest_count (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/impossible_chunk_count (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/duplicate_manifest (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/unknown_manifest (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/missing_manifest (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/manifest_sha_mismatch (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/manifest_malformed (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/manifest_wrong_version (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/manifest_uuid_disagrees_with_record (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/contradictory_chunk_lengths (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/duplicate_chunk (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/unknown_chunk (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/missing_chunk (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/wrong_logical_length (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/unknown_codec (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/truncated_raw_payload (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/truncated_compressed_payload (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/deflate_bomb (0.01s)
+    --- PASS: TestBundle_ParserMutationMatrix/deflate_trailing_garbage (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/chunk_digest_mismatch (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/wrong_record_count (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/wrong_total_bytes (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/missing_footer (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/truncated_footer_hash (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/footer_hash_mismatch (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/trailing_garbage (0.00s)
+    --- PASS: TestBundle_ParserMutationMatrix/flipped_payload_byte_under_valid_framing (0.00s)
+PASS
+ok  	zeros3	3.104s

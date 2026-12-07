@@ -1,0 +1,67 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -65238,6 +65238,11 @@
+ // bundleManifestRefs returns the descriptor's unique manifests in UUID
+ // order, rejecting one UUID claimed with two different hashes.
+ func bundleManifestRefs(d snapshotDescriptorV1) ([]bundleManifestRef, error) {
++	if !ma376Stock && len(d.Entries) >= 4096 {
++		if refs, ok, err := orderedBundleManifestRefs376(d.Entries); ok {
++			return refs, err
++		}
++	}
+ 	seen := make(map[string]string, len(d.Entries))
+ 	for _, e := range d.Entries {
+ 		if prev, ok := seen[e.ManifestUUID]; ok {
+@@ -65260,6 +65265,52 @@
+ 	return refs, nil
+ }
+ 
++var ma376Stock bool
++
++// orderedBundleManifestRefs376 can count and validate contiguous duplicate
++// groups without an allocation. The general path still handles mixed orders.
++func orderedBundleManifestRefs376(es []snapshotEntryV1) ([]bundleManifestRef, bool, error) {
++	if len(es) == 0 {
++		return nil, false, nil
++	}
++	groups, direction := 1, 0
++	lead := es[0]
++	for _, row := range es[1:] {
++		c := strings.Compare(row.ManifestUUID, lead.ManifestUUID)
++		if c == 0 {
++			if row.ManifestSHA256 != lead.ManifestSHA256 {
++				return nil, true, bundleErr("snapshot references manifest %s with two different hashes", row.ManifestUUID)
++			}
++			continue
++		}
++		if direction != 0 && direction != c {
++			return nil, false, nil
++		}
++		direction = c
++		lead = row
++		groups++
++	}
++	refs := make([]bundleManifestRef, groups)
++	i, step := 0, 1
++	if direction < 0 {
++		i, step = len(refs)-1, -1
++	}
++	for j := 0; j < len(es); {
++		lead = es[j]
++		sum, err := decodeHexSHA256(lead.ManifestSHA256)
++		if err != nil {
++			return nil, true, bundleErr("manifest %s: %v", lead.ManifestUUID, err)
++		}
++		refs[i] = bundleManifestRef{uuid: lead.ManifestUUID, sha: sum}
++		i += step
++		j++
++		for j < len(es) && es[j].ManifestUUID == lead.ManifestUUID {
++			j++
++		}
++	}
++	return refs, true, nil
++}
++
+ // parseBundleManifest verifies data against its expected identity and
+ // structure: exact SHA-256, schema, UUID agreeing with its record, valid
+ // chunk references within CDC bounds, lengths summing to the total.
