@@ -64,3 +64,6 @@
   candidate index; a nil candidate past index 0 is no longer coded (its cost was never judged). Engine
   e240c249 (producer table and source map regenerated). Every lane reruns on e240c249.
 - 2026-12-07T23:28:07Z race fix; targeted race rerunning on e240c249. lease until 2026-12-08T00:13:07Z
+- 2026-12-07T23:37:45Z e240c249: targeted race 66 selected: 55 pass + 11 skip, 0 races (raw/race); post-holdout L1 one rep
+  (labeled, not a gate): packs identical to DF50 and to the h51 candidate in 7/7 families; fast PASS (raw/fast).
+  a9881da2 receipts kept as raw/*-a9881da2. root-qualify next. lease until 2026-12-08T00:22:45Z
