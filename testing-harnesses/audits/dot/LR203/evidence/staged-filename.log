@@ -1,0 +1,17 @@
+=== RUN   TestLR203PagePacks
+=== RUN   TestLR203PagePacks/0/0
+    lr203_sealed_metadata_packs_test.go:105: pack: file name does not match footer id 2678fa5b4ace588a3e36cf35ad71ff14059e2d615c90bbbd4ce059cdc4faaa8c
+=== RUN   TestLR203PagePacks/0/7
+    lr203_sealed_metadata_packs_test.go:105: pack: file name does not match footer id fc4c68adc14e21bd2a1989805d6da818f1f73a48249b45dedf81ae8f1cba94fa
+=== RUN   TestLR203PagePacks/1/0
+    lr203_sealed_metadata_packs_test.go:105: pack: file name does not match footer id 7ef94ade04489e7193391660618314be991211b1f402a5df6a62fa4f8afe8fea
+=== RUN   TestLR203PagePacks/1/7
+    lr203_sealed_metadata_packs_test.go:105: pack: file name does not match footer id 2583e1ecd55833ad72a636f294ee72226604cc84cfe71e4a86186e100905e3bf
+--- FAIL: TestLR203PagePacks (0.19s)
+    --- FAIL: TestLR203PagePacks/0/0 (0.06s)
+    --- FAIL: TestLR203PagePacks/0/7 (0.04s)
+    --- FAIL: TestLR203PagePacks/1/0 (0.04s)
+    --- FAIL: TestLR203PagePacks/1/7 (0.05s)
+FAIL
+FAIL	command-line-arguments	0.200s
+FAIL
