@@ -1,0 +1,69 @@
+line	function	symbols	statement
+2906	ingestPipelinedTo	packFormatVersion	packFormatVersion    = uint16(1)
+2909	ingestPipelinedTo	packIndexEntrySize	packIndexEntrySize   = 52
+3227	putPackHeader	packFormatVersion	binary.LittleEndian.PutUint16(b[4:6], packFormatVersion)
+3235	putPackFooter	packFormatVersion	binary.LittleEndian.PutUint16(b[4:6], packFormatVersion)
+3325	readPackIndexIdentity	packFormatVersion	if v := binary.LittleEndian.Uint16(hdr[4:6]); v != packFormatVersion {
+3341	readPackIndexIdentity	packFormatVersion	if v := binary.LittleEndian.Uint16(ft[4:6]); v != packFormatVersion {
+3357	readPackIndexIdentity	packIndexEntrySize,packIndexEntrySize	if indexLen%packIndexEntrySize != 0 || count != indexLen/packIndexEntrySize {
+3383	scanPackLayout	packIndexEntrySize,packIndexEntrySize	batchSize := br.Size() / packIndexEntrySize * packIndexEntrySize
+3397	scanPackLayout	packIndexEntrySize	small = make([]byte, packIndexEntrySize)
+3412	scanPackLayout	packIndexEntrySize	need := int(min(uint64(batchSize), (count-i)*packIndexEntrySize))
+3414	scanPackLayout	packIndexEntrySize,packIndexEntrySize	consumed = len(peek) / packIndexEntrySize * packIndexEntrySize
+3425	scanPackLayout	packIndexEntrySize,packIndexEntrySize	buf, batch = batch[:packIndexEntrySize], batch[packIndexEntrySize:]
+3934	verifyPackExactIndex	packIndexEntrySize	indexBytes := len(entries) * packIndexEntrySize
+3942	verifyPackExactIndex	packIndexEntrySize	const indexRows = (32 << 10) / packIndexEntrySize
+3943	verifyPackExactIndex	packIndexEntrySize	scratch := make([]byte, max(packFooterSize, min(indexBytes, indexRows*packIndexEntrySize)))
+3961	verifyPackExactIndex	packIndexEntrySize	encoded = make([]byte, min(indexBytes, indexRows*packIndexEntrySize))
+3966	verifyPackExactIndex	packIndexEntrySize,packIndexEntrySize	from, to := lo*packIndexEntrySize, hi*packIndexEntrySize
+3973	verifyPackExactIndex	packIndexEntrySize	putPackIndexEntry(want[(i-lo)*packIndexEntrySize:], entries[i])
+5841	getLocRunPack	packRecordBytes	i.records < 0 || int64(i.records) > i.size/packRecordBytes || i.presetDict && i.records < 2 ||
+6288	checkRow	packIndexEntrySize	index := uint64(p.size - packFooterSize - int64(p.records)*packIndexEntrySize)
+7578	packRecordHint	packRecordBytes	return int(min(binary.LittleEndian.Uint64(b[:]), uint64(size)/packRecordBytes))
+7917	loadPackState	packIndexEntrySize	locatorGenerationRow    = packIndexEntrySize + 4
+7986	validRecord	packIndexEntrySize	index := uint64(p.size - packFooterSize - int64(p.records)*packIndexEntrySize)
+8009	findTag	packIndexEntrySize,packIndexEntrySize	crc32.Checksum(row[:packIndexEntrySize], packCRC) != binary.LittleEndian.Uint32(row[packIndexEntrySize:]) {
+8254	writeLocatorGeneration	packIndexEntrySize,packIndexEntrySize	binary.LittleEndian.PutUint32(row[packIndexEntrySize:], crc32.Checksum(row[:packIndexEntrySize], packCRC))
+8482	resolveOrdinal	packIndexEntrySize	index := p.size - packFooterSize - int64(p.records)*packIndexEntrySize
+8487	resolveOrdinal	packIndexEntrySize	var buf [packIndexEntrySize]byte
+8488	resolveOrdinal	packIndexEntrySize	_, err = descriptor.f.ReadAt(buf[:], index+int64(local)*packIndexEntrySize)
+8781	buildOrdinalLocator	packIndexEntrySize	var encoded [packIndexEntrySize]byte
+9200	load	packIndexEntrySize	if len(dst) > scanSize/packIndexEntrySize {
+9398	packTotals	packRecordBytes,packIndexEntrySize	packRecordBytes = packRecordHeaderSize + packIndexEntrySize
+9406	livePhysical	packRecordBytes	return packFixedBytes + u.overhead + u.LiveBytes + int64(u.LiveRecords)*packRecordBytes
+9433	packUsagesForState	packRecordBytes	overhead: p.dictBytes + int64(p.dicts)*packRecordBytes}
+9492	packUsagesForState	packRecordBytes	u.DeadBytes = u.Size - packFixedBytes - int64(u.Records)*packRecordBytes - u.overhead - u.LiveBytes
+9551	summarizePacks	packRecordBytes	sum.PackedStoredBytes += u.Size - packFixedBytes - int64(u.Records)*packRecordBytes - u.LiveManifestLogicalBytes
+15257	seal	packIndexEntrySize	indexBytes := len(seg.entries) * packIndexEntrySize
+15261	seal	packIndexEntrySize	putPackIndexEntry(index[i*packIndexEntrySize:], e)
+35555	smallPackPays	packRecordBytes	wire += n + packRecordBytes
+35822	writeIndex	packIndexEntrySize	var row [packIndexEntrySize]byte
+35826	writeIndex	packIndexEntrySize	n := min(len(rows), (len(cur.b)-cur.n)/packIndexEntrySize)
+35834	writeIndex	packIndexEntrySize	slab := cur.b[cur.n : cur.n+n*packIndexEntrySize]
+35836	writeIndex	packIndexEntrySize	putPackIndexEntry(slab[i*packIndexEntrySize:], e)
+35936	addEncoded	packIndexEntrySize	if b.limitBytes > 0 && int64(b.off)+int64(len(b.entries))*packIndexEntrySize+
+35937	addEncoded	packRecordBytes	int64(len(payload))+packRecordBytes+packFooterSize > b.limitBytes {
+36258	chooseSmallRecordContext	packRecordBytes	cost := int64(len(data) + len(copied) + 2*packRecordBytes)
+36276	choosePackPreset	packRecordBytes	cost := len(data) + len(copied) + 2*packRecordBytes
+38571	carryLivePacksOnce	packIndexEntrySize	stageRemaining -= int64(last.off) + int64(last.stored) + int64(len(entries))*packIndexEntrySize + packFooterSize
+38778	repack	packRecordBytes	res.BytesWritten = liveBytes + int64(liveRecords)*packRecordBytes + packFixedBytes
+41003	maintFitSpace	packRecordBytes	need := staged[u.tier] + u.LiveBytes + u.overhead + int64(u.LiveRecords)*packRecordBytes + packHeaderSize + packFooterSize
+41927	maintSelectPlacement	packRecordBytes	need := c.keepStored + c.movedStored + int64(c.keep+c.moved)*packRecordBytes + packFixedBytes
+43885	rebalance	packRecordBytes	res.BytesWritten += carried + int64(c.keep+c.moved)*packRecordBytes + packFixedBytes
+43901	rebalance	packRecordBytes	res.BytesWritten += c.size + packRecordBytes
+73155	encodeZstd	packRecordBytes	packedUnits += packPriceLen(data) + packRecordBytes
+91673	authStagedChunkPrice	packRecordBytes	return int64(len(data)) + packRecordBytes
+91675	authStagedChunkPrice	packRecordBytes	return packPriceLen(data) + packRecordBytes
+91695	physChunk	packRecordBytes	memo[sum] = n + packRecordBytes
+92980	deltaAddedBytes	packRecordBytes	added += int64(len(data)) + packRecordBytes
+93046	allocatedWindowDelta	packRecordBytes	added += int64(loc.stored) + packRecordBytes
+94093	authorityStorage	packIndexEntrySize	stored += packIndexEntrySize
+94335	authorityRebase	packIndexEntrySize	extent += packIndexEntrySize
+98384	comp	packRecordBytes	raw := phys-packRecordBytes >= logical*15/16
+99404	cdcOpt	packRecordBytes	phys = packPriceLen(data[off:off+p.Len]) + packRecordBytes
+99408	cdcOpt	packRecordBytes	phys = p.Len + packRecordBytes
+99796	deltaOpt	packRecordBytes	return int64(len(data)) + packRecordBytes
+100462	addCompiledOpt	packRecordBytes	component = g.comp(id, n, packPriceLen(data)+packRecordBytes)
+103719	chunkPrices	packRecordBytes	out[k] = packPriceLen(data[off:off+c.Length]) + packRecordBytes
+109373	ownBytes	packRecordBytes	total := packPriceLen(p.record) + packRecordBytes
+109375	ownBytes	packRecordBytes	total += packPriceLen(prog) + packRecordBytes
