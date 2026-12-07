@@ -1,0 +1,21 @@
+=== RUN   TestLR291TypedNativeValueStreams
+=== RUN   TestLR291TypedNativeValueStreams/m4-training-none
+    lr291_typed_native_linux_test.go:93: LR291 name=m4-training-none parquetSHA=361d308e8e907361f886d63021cf372934b44fed1a526530bdc779310bad51bc f64SHA=87e63ffc80480802bbaac851f010e7b0778dd9a1f34deb2dba5d94c3ed9d3d9b root=c4ef8a9efa46a933b56373f81399fb71bbfb931a8c32dfd47f5b08d1d2d17e88 values=283360 cols=1 serializedB=2317038 headB=51855 nodes=3 streamedB=2285449 unique=549 uniqueB=2285449
+=== RUN   TestLR291TypedNativeValueStreams/m4-training-snappy
+    lr291_typed_native_linux_test.go:93: LR291 name=m4-training-snappy parquetSHA=13e5fedf2cb56c409d0cda075b9aa6a568163659b0801b0a2c886b859057e819 f64SHA=87e63ffc80480802bbaac851f010e7b0778dd9a1f34deb2dba5d94c3ed9d3d9b root=2acca7b5a0b0a801af47d4da6162923e91014c3721ce2a93db38c57453f69234 values=283360 cols=1 serializedB=938096 headB=51778 nodes=3 streamedB=2285449 unique=549 uniqueB=2285449
+=== RUN   TestLR291TypedNativeValueStreams/m4-held-out-none
+    lr291_typed_native_linux_test.go:93: LR291 name=m4-held-out-none parquetSHA=a4796a3d4478df4a8a9448cbf77ac4d48b13b356246f0a4ef1f5c337432f5049 f64SHA=046e32e16a721648d23f23f962004ea3d0b374ae8c8299855b0cf49967636a67 root=b65eff3bbb74122e75a373aaaf9c7cbdd8dbc6cb1b7515263f9a2e9ce9fac3bf values=70140 cols=1 serializedB=573791 headB=13108 nodes=1 streamedB=566052 unique=146 uniqueB=566052
+=== RUN   TestLR291TypedNativeValueStreams/m4-held-out-snappy
+    lr291_typed_native_linux_test.go:93: LR291 name=m4-held-out-snappy parquetSHA=fead25a0edec0c86af4c0a51c659f797b728e0f6686692fb7400a0bb78828b71 f64SHA=046e32e16a721648d23f23f962004ea3d0b374ae8c8299855b0cf49967636a67 root=8d0e5f4d72cc621fc2c3994e8167bd16b8389f9abff1398fbe9cda3c767581ae values=70140 cols=1 serializedB=235128 headB=13108 nodes=1 streamedB=566052 unique=146 uniqueB=566052
+=== RUN   TestLR291TypedNativeValueStreams/noaa-mlo-none
+    lr291_typed_native_linux_test.go:93: LR291 name=noaa-mlo-none parquetSHA=298d39d48d14528ceda5714feb0694d6fc06d97c72b2636626aad3251025be9e f64SHA=523a202c1e924e5cc62dd210e3efd6c5d179dc936d5653c46af1abbc86623e5c root=fcac8eb8cbc15cdd56dbc5865303a68f00288b61e9db0959cd5bd084ff71316b values=824 cols=1 serializedB=7130 headB=566 nodes=1 streamedB=6694 unique=4 uniqueB=6694
+=== RUN   TestLR291TypedNativeValueStreams/noaa-mlo-snappy
+    lr291_typed_native_linux_test.go:93: LR291 name=noaa-mlo-snappy parquetSHA=b3ad14fc37df1d3c5b3e5df79e9471c5c6157a53e35546a4404551a79098dde0 f64SHA=523a202c1e924e5cc62dd210e3efd6c5d179dc936d5653c46af1abbc86623e5c root=42e4d67d0f32c676bb0caba5b4d972e2c884e2ef49dc473c3f9a0604a4e6ca2c values=824 cols=1 serializedB=4177 headB=566 nodes=1 streamedB=6694 unique=4 uniqueB=6694
+--- PASS: TestLR291TypedNativeValueStreams (1.02s)
+    --- PASS: TestLR291TypedNativeValueStreams/m4-training-none (0.70s)
+    --- PASS: TestLR291TypedNativeValueStreams/m4-training-snappy (0.20s)
+    --- PASS: TestLR291TypedNativeValueStreams/m4-held-out-none (0.04s)
+    --- PASS: TestLR291TypedNativeValueStreams/m4-held-out-snappy (0.06s)
+    --- PASS: TestLR291TypedNativeValueStreams/noaa-mlo-none (0.00s)
+    --- PASS: TestLR291TypedNativeValueStreams/noaa-mlo-snappy (0.01s)
+PASS
