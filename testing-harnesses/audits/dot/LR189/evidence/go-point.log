@@ -1,0 +1,50 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR189Point/64/fixed-cached-2         	14601736	         4.984 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/64/fixed-cached-2         	15067656	         4.808 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/64/fixed-cached-2         	16070449	         4.835 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/64/fixed-cached-2         	17660077	         4.760 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/64/fixed-cached-2         	17522793	         4.926 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/64/elide-page-2           	  242209	       345.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/64/elide-page-2           	  239374	       345.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/64/elide-page-2           	  240950	       339.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/64/elide-page-2           	  233480	       341.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/64/elide-page-2           	  238562	       359.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/64/sidez-full-page-2      	   16804	      4662 ns/op	   41148 B/op	       9 allocs/op
+BenchmarkLR189Point/64/sidez-full-page-2      	   17439	      4700 ns/op	   41148 B/op	       9 allocs/op
+BenchmarkLR189Point/64/sidez-full-page-2      	   19218	      4428 ns/op	   41148 B/op	       9 allocs/op
+BenchmarkLR189Point/64/sidez-full-page-2      	   18314	      4837 ns/op	   41148 B/op	       9 allocs/op
+BenchmarkLR189Point/64/sidez-full-page-2      	   18648	      4423 ns/op	   41148 B/op	       9 allocs/op
+BenchmarkLR189Point/256/fixed-cached-2        	15151984	         4.984 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/256/fixed-cached-2        	15849172	         4.958 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/256/fixed-cached-2        	16036110	        14.22 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/256/fixed-cached-2        	14112074	         5.640 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/256/fixed-cached-2        	16238284	         4.836 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/256/elide-page-2          	   44973	      1667 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/256/elide-page-2          	   76938	      1145 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/256/elide-page-2          	   72427	      1108 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/256/elide-page-2          	   70436	      1117 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/256/elide-page-2          	   76945	      1109 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/256/sidez-full-page-2     	    2130	     34680 ns/op	   42044 B/op	      11 allocs/op
+BenchmarkLR189Point/256/sidez-full-page-2     	    7936	     10544 ns/op	   42044 B/op	      11 allocs/op
+BenchmarkLR189Point/256/sidez-full-page-2     	    8007	     10774 ns/op	   42044 B/op	      11 allocs/op
+BenchmarkLR189Point/256/sidez-full-page-2     	    8815	      9088 ns/op	   42044 B/op	      11 allocs/op
+BenchmarkLR189Point/256/sidez-full-page-2     	    8552	      9074 ns/op	   42044 B/op	      11 allocs/op
+BenchmarkLR189Point/1024/fixed-cached-2       	17303130	         4.969 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/1024/fixed-cached-2       	15451405	         5.279 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/1024/fixed-cached-2       	15987967	         5.041 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/1024/fixed-cached-2       	16567207	         5.038 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/1024/fixed-cached-2       	16803027	         4.874 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/1024/elide-page-2         	   19268	      4269 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/1024/elide-page-2         	   19851	      4243 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/1024/elide-page-2         	   19670	      4271 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/1024/elide-page-2         	   19989	      4217 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/1024/elide-page-2         	   20046	      4224 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/1024/sidez-full-page-2    	    3043	     26909 ns/op	   45948 B/op	      14 allocs/op
+BenchmarkLR189Point/1024/sidez-full-page-2    	    3621	     24748 ns/op	   45948 B/op	      14 allocs/op
+BenchmarkLR189Point/1024/sidez-full-page-2    	    3945	    129016 ns/op	   45948 B/op	      14 allocs/op
+BenchmarkLR189Point/1024/sidez-full-page-2    	    3316	     23933 ns/op	   45948 B/op	      14 allocs/op
+BenchmarkLR189Point/1024/sidez-full-page-2    	    3573	     22477 ns/op	   45948 B/op	      14 allocs/op
+PASS
+ok  	command-line-arguments	4.466s

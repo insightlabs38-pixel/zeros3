@@ -1,0 +1,185 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR189BlockDecode/LR189_NATIVE/64/fixed-2         	     266	    261900 ns/op	13012.13 MB/s	   3432456 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/64/fixed-2         	     268	    259328 ns/op	13141.16 MB/s	   3432456 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/64/fixed-2         	     280	    254350 ns/op	13398.37 MB/s	   3432456 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/64/fixed-2         	     254	    273208 ns/op	12473.53 MB/s	   3432456 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/64/fixed-2         	     280	    257169 ns/op	13251.51 MB/s	   3432456 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/64/elide-2         	      84	    857232 ns/op	3975.44 MB/s	   2285576 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/64/elide-2         	      84	    872868 ns/op	3904.23 MB/s	   2285576 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/64/elide-2         	      72	    875859 ns/op	3890.89 MB/s	   2285576 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/64/elide-2         	      82	    846003 ns/op	4028.20 MB/s	   2285576 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/64/elide-2         	      82	   1072978 ns/op	3176.09 MB/s	   2285576 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/64/sidez-2         	      12	   5664541 ns/op	 601.61 MB/s	   2151590 stored_B	42135604 B/op	    9216 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/64/sidez-2         	      12	   5407951 ns/op	 630.16 MB/s	   2151590 stored_B	42135582 B/op	    9216 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/64/sidez-2         	      12	   5590222 ns/op	 609.61 MB/s	   2151590 stored_B	42135590 B/op	    9216 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/64/sidez-2         	      13	   5286943 ns/op	 644.58 MB/s	   2151590 stored_B	42135575 B/op	    9216 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/64/sidez-2         	      13	   5558857 ns/op	 613.05 MB/s	   2151590 stored_B	42135582 B/op	    9216 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/64/side-reuse-2    	      49	   1432410 ns/op	2379.12 MB/s	   2151590 stored_B	    4943 B/op	    1024 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/64/side-reuse-2    	      49	   1877645 ns/op	1814.97 MB/s	   2151590 stored_B	    4096 B/op	    1024 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/64/side-reuse-2    	      19	   6814870 ns/op	 500.06 MB/s	   2151590 stored_B	    4096 B/op	    1024 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/64/side-reuse-2    	      12	  11120840 ns/op	 306.44 MB/s	   2151590 stored_B	    4097 B/op	    1024 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/64/side-reuse-2    	      49	   1468237 ns/op	2321.06 MB/s	   2151590 stored_B	    4096 B/op	    1024 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/256/fixed-2        	     337	    211015 ns/op	16149.88 MB/s	   3414024 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/256/fixed-2        	     280	    228773 ns/op	14896.33 MB/s	   3414024 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/256/fixed-2        	     272	    223192 ns/op	15268.77 MB/s	   3414024 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/256/fixed-2        	     331	    212043 ns/op	16071.57 MB/s	   3414024 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/256/fixed-2        	     325	    209658 ns/op	16254.42 MB/s	   3414024 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/256/elide-2        	      92	    768698 ns/op	4433.30 MB/s	   2267144 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/256/elide-2        	      88	    771612 ns/op	4416.56 MB/s	   2267144 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/256/elide-2        	      84	    776635 ns/op	4388.00 MB/s	   2267144 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/256/elide-2        	      82	    772392 ns/op	4412.10 MB/s	   2267144 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/256/elide-2        	      80	    772810 ns/op	4409.72 MB/s	   2267144 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/256/sidez-2        	      32	   2168399 ns/op	1571.61 MB/s	   2119549 stored_B	10763273 B/op	    2816 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/256/sidez-2        	      38	   2110980 ns/op	1614.36 MB/s	   2119549 stored_B	10763269 B/op	    2816 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/256/sidez-2        	      31	   2152111 ns/op	1583.50 MB/s	   2119549 stored_B	10763273 B/op	    2816 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/256/sidez-2        	      39	   2078126 ns/op	1639.88 MB/s	   2119549 stored_B	10763270 B/op	    2816 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/256/sidez-2        	      30	   2209676 ns/op	1542.25 MB/s	   2119549 stored_B	10763270 B/op	    2816 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/256/side-reuse-2   	      54	   1252081 ns/op	2721.77 MB/s	   2119549 stored_B	    1832 B/op	     256 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/256/side-reuse-2   	      54	   1235829 ns/op	2757.56 MB/s	   2119549 stored_B	    1024 B/op	     256 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/256/side-reuse-2   	      60	   1191234 ns/op	2860.79 MB/s	   2119549 stored_B	    1024 B/op	     256 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/256/side-reuse-2   	      58	   1153440 ns/op	2954.53 MB/s	   2119549 stored_B	    1024 B/op	     256 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/256/side-reuse-2   	      52	   1217175 ns/op	2799.82 MB/s	   2119549 stored_B	    1024 B/op	     256 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/1024/fixed-2       	     301	    235761 ns/op	14454.78 MB/s	   3409416 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/1024/fixed-2       	     308	    224986 ns/op	15147.03 MB/s	   3409416 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/1024/fixed-2       	     309	    229434 ns/op	14853.40 MB/s	   3409416 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/1024/fixed-2       	     283	    235803 ns/op	14452.19 MB/s	   3409416 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/1024/fixed-2       	     272	    251016 ns/op	13576.34 MB/s	   3409416 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/1024/elide-2       	      70	   1308880 ns/op	2603.65 MB/s	   2262536 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/1024/elide-2       	      93	    753866 ns/op	4520.53 MB/s	   2262536 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/1024/elide-2       	      86	    770000 ns/op	4425.81 MB/s	   2262536 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/1024/elide-2       	      86	    757460 ns/op	4499.08 MB/s	   2262536 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/1024/elide-2       	      86	    760897 ns/op	4478.76 MB/s	   2262536 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/1024/sidez-2       	      44	   1594781 ns/op	2136.89 MB/s	   2109927 stored_B	 2940673 B/op	     896 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/1024/sidez-2       	      44	   1599386 ns/op	2130.74 MB/s	   2109927 stored_B	 2940673 B/op	     896 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/1024/sidez-2       	      45	   1669576 ns/op	2041.16 MB/s	   2109927 stored_B	 2940678 B/op	     896 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/1024/sidez-2       	      39	   1720618 ns/op	1980.61 MB/s	   2109927 stored_B	 2940672 B/op	     896 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/1024/sidez-2       	      45	   1536210 ns/op	2218.36 MB/s	   2109927 stored_B	 2940675 B/op	     896 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/1024/side-reuse-2  	      61	   1160676 ns/op	2936.11 MB/s	   2109927 stored_B	    1122 B/op	      64 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/1024/side-reuse-2  	      54	   1266255 ns/op	2691.30 MB/s	   2109927 stored_B	     256 B/op	      64 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/1024/side-reuse-2  	      56	   1172079 ns/op	2907.54 MB/s	   2109927 stored_B	     256 B/op	      64 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/1024/side-reuse-2  	      60	   1172344 ns/op	2906.89 MB/s	   2109927 stored_B	     256 B/op	      64 allocs/op
+BenchmarkLR189BlockDecode/LR189_NATIVE/1024/side-reuse-2  	      51	   1177229 ns/op	2894.83 MB/s	   2109927 stored_B	     256 B/op	      64 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/64/fixed-2        	     448	    154680 ns/op	13447.14 MB/s	   2095008 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/64/fixed-2        	     428	    156904 ns/op	13256.49 MB/s	   2095008 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/64/fixed-2        	     423	    164414 ns/op	12650.96 MB/s	   2095008 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/64/fixed-2        	     428	    155599 ns/op	13367.66 MB/s	   2095008 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/64/fixed-2        	     428	    156272 ns/op	13310.10 MB/s	   2095008 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/64/elide-2        	     135	    526924 ns/op	3947.43 MB/s	   1415008 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/64/elide-2        	     135	    526096 ns/op	3953.65 MB/s	   1415008 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/64/elide-2        	     139	    515001 ns/op	4038.83 MB/s	   1415008 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/64/elide-2        	     138	    518631 ns/op	4010.56 MB/s	   1415008 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/64/elide-2        	     138	    524359 ns/op	3966.75 MB/s	   1415008 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/64/sidez-2        	      19	   3708921 ns/op	 560.81 MB/s	   1314306 stored_B	25717522 B/op	    5625 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/64/sidez-2        	      18	   4052271 ns/op	 513.29 MB/s	   1314306 stored_B	25717519 B/op	    5625 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/64/sidez-2        	      21	   8325718 ns/op	 249.83 MB/s	   1314306 stored_B	25717521 B/op	    5625 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/64/sidez-2        	      16	   3854876 ns/op	 539.58 MB/s	   1314306 stored_B	25717523 B/op	    5625 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/64/sidez-2        	      16	   3921556 ns/op	 530.40 MB/s	   1314306 stored_B	25717520 B/op	    5625 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/64/side-reuse-2   	      78	    881679 ns/op	2359.13 MB/s	   1314306 stored_B	    3029 B/op	     625 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/64/side-reuse-2   	      84	    854785 ns/op	2433.36 MB/s	   1314306 stored_B	    2500 B/op	     625 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/64/side-reuse-2   	      76	    854632 ns/op	2433.80 MB/s	   1314306 stored_B	    2500 B/op	     625 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/64/side-reuse-2   	      78	    846448 ns/op	2457.33 MB/s	   1314306 stored_B	    2500 B/op	     625 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/64/side-reuse-2   	      79	    845547 ns/op	2459.95 MB/s	   1314306 stored_B	    2500 B/op	     625 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/256/fixed-2       	     578	    127858 ns/op	16268.08 MB/s	   2083776 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/256/fixed-2       	     555	    138756 ns/op	14990.33 MB/s	   2083776 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/256/fixed-2       	     556	    125720 ns/op	16544.69 MB/s	   2083776 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/256/fixed-2       	     576	    124387 ns/op	16721.98 MB/s	   2083776 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/256/fixed-2       	     522	    136470 ns/op	15241.44 MB/s	   2083776 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/256/elide-2       	     136	    512506 ns/op	4058.49 MB/s	   1403776 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/256/elide-2       	     145	    492187 ns/op	4226.03 MB/s	   1403776 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/256/elide-2       	     145	    493979 ns/op	4210.70 MB/s	   1403776 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/256/elide-2       	     146	    492821 ns/op	4220.60 MB/s	   1403776 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/256/elide-2       	     145	    495762 ns/op	4195.56 MB/s	   1403776 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/256/sidez-2       	      51	   1358205 ns/op	1531.43 MB/s	   1294427 stored_B	 6619985 B/op	    1725 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/256/sidez-2       	      62	   1253524 ns/op	1659.32 MB/s	   1294427 stored_B	 6619986 B/op	    1725 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/256/sidez-2       	      63	   1295867 ns/op	1605.10 MB/s	   1294427 stored_B	 6619985 B/op	    1725 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/256/sidez-2       	      52	   1318304 ns/op	1577.78 MB/s	   1294427 stored_B	 6619984 B/op	    1725 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/256/sidez-2       	      58	   1323770 ns/op	1571.27 MB/s	   1294427 stored_B	 6619987 B/op	    1725 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/256/side-reuse-2  	      94	    757819 ns/op	2744.72 MB/s	   1294427 stored_B	    1092 B/op	     157 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/256/side-reuse-2  	      81	    758993 ns/op	2740.47 MB/s	   1294427 stored_B	     628 B/op	     157 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/256/side-reuse-2  	      97	    736417 ns/op	2824.49 MB/s	   1294427 stored_B	     628 B/op	     157 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/256/side-reuse-2  	      94	    748350 ns/op	2779.45 MB/s	   1294427 stored_B	     628 B/op	     157 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/256/side-reuse-2  	      75	   1349647 ns/op	1541.14 MB/s	   1294427 stored_B	     628 B/op	     157 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/1024/fixed-2      	     474	    138882 ns/op	14976.79 MB/s	   2080968 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/1024/fixed-2      	     490	    137615 ns/op	15114.64 MB/s	   2080968 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/1024/fixed-2      	     494	    137435 ns/op	15134.44 MB/s	   2080968 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/1024/fixed-2      	     518	    134068 ns/op	15514.50 MB/s	   2080968 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/1024/fixed-2      	     512	    136093 ns/op	15283.67 MB/s	   2080968 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/1024/elide-2      	     146	    484748 ns/op	4290.89 MB/s	   1400968 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/1024/elide-2      	     144	    488005 ns/op	4262.25 MB/s	   1400968 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/1024/elide-2      	     150	    478575 ns/op	4346.23 MB/s	   1400968 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/1024/elide-2      	     140	    505074 ns/op	4118.21 MB/s	   1400968 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/1024/elide-2      	     135	    521493 ns/op	3988.55 MB/s	   1400968 stored_B	       0 B/op	       0 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/1024/sidez-2      	      64	   1040050 ns/op	1999.90 MB/s	   1288264 stored_B	 1910497 B/op	     633 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/1024/sidez-2      	      78	    920845 ns/op	2258.79 MB/s	   1288264 stored_B	 1910498 B/op	     633 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/1024/sidez-2      	      80	    954741 ns/op	2178.60 MB/s	   1288264 stored_B	 1910497 B/op	     633 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/1024/sidez-2      	      78	    983452 ns/op	2115.00 MB/s	   1288264 stored_B	 1910497 B/op	     633 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/1024/sidez-2      	      73	    933468 ns/op	2228.25 MB/s	   1288264 stored_B	 1910499 B/op	     633 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/1024/side-reuse-2 	      92	    708037 ns/op	2937.70 MB/s	   1288264 stored_B	     734 B/op	      40 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/1024/side-reuse-2 	      87	    715154 ns/op	2908.47 MB/s	   1288264 stored_B	     160 B/op	      40 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/1024/side-reuse-2 	      99	    710872 ns/op	2925.98 MB/s	   1288264 stored_B	     160 B/op	      40 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/1024/side-reuse-2 	      93	    710421 ns/op	2927.84 MB/s	   1288264 stored_B	     160 B/op	      40 allocs/op
+BenchmarkLR189BlockDecode/LR189_HOLDOUT/1024/side-reuse-2 	      91	    701495 ns/op	2965.10 MB/s	   1288264 stored_B	     160 B/op	      40 allocs/op
+BenchmarkLR189Point/64/fixed-cached-2                     	15464530	         4.644 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/64/fixed-cached-2                     	15627632	         4.595 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/64/fixed-cached-2                     	15548684	         4.622 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/64/fixed-cached-2                     	15578298	         4.642 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/64/fixed-cached-2                     	14593124	         4.799 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/64/elide-page-2                       	  174398	       383.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/64/elide-page-2                       	  153331	       523.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/64/elide-page-2                       	  195627	       361.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/64/elide-page-2                       	  205734	       363.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/64/elide-page-2                       	  179671	       383.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/64/sidez-full-page-2                  	    6462	      9758 ns/op	   41148 B/op	       9 allocs/op
+BenchmarkLR189Point/64/sidez-full-page-2                  	   10000	      6401 ns/op	   41148 B/op	       9 allocs/op
+BenchmarkLR189Point/64/sidez-full-page-2                  	   14577	      4944 ns/op	   41148 B/op	       9 allocs/op
+BenchmarkLR189Point/64/sidez-full-page-2                  	   14354	      5673 ns/op	   41148 B/op	       9 allocs/op
+BenchmarkLR189Point/64/sidez-full-page-2                  	   11904	      5819 ns/op	   41148 B/op	       9 allocs/op
+BenchmarkLR189Point/64/sidez-reuse-page-2                 	   48230	      1498 ns/op	       4 B/op	       1 allocs/op
+BenchmarkLR189Point/64/sidez-reuse-page-2                 	   46317	      1439 ns/op	       4 B/op	       1 allocs/op
+BenchmarkLR189Point/64/sidez-reuse-page-2                 	   47398	      1462 ns/op	       4 B/op	       1 allocs/op
+BenchmarkLR189Point/64/sidez-reuse-page-2                 	   48938	      1427 ns/op	       4 B/op	       1 allocs/op
+BenchmarkLR189Point/64/sidez-reuse-page-2                 	   46256	      1367 ns/op	       4 B/op	       1 allocs/op
+BenchmarkLR189Point/256/fixed-cached-2                    	12433755	         5.041 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/256/fixed-cached-2                    	13878132	         5.621 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/256/fixed-cached-2                    	12592624	         5.448 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/256/fixed-cached-2                    	15847870	         5.030 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/256/fixed-cached-2                    	13305902	         5.640 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/256/elide-page-2                      	   51258	      1231 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/256/elide-page-2                      	   49585	      1226 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/256/elide-page-2                      	   58106	      1669 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/256/elide-page-2                      	   60176	      1358 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/256/elide-page-2                      	   60319	      1234 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/256/sidez-full-page-2                 	    6680	     10607 ns/op	   42044 B/op	      11 allocs/op
+BenchmarkLR189Point/256/sidez-full-page-2                 	   10000	     10251 ns/op	   42044 B/op	      11 allocs/op
+BenchmarkLR189Point/256/sidez-full-page-2                 	   10000	     12762 ns/op	   42044 B/op	      11 allocs/op
+BenchmarkLR189Point/256/sidez-full-page-2                 	    2968	     22099 ns/op	   42044 B/op	      11 allocs/op
+BenchmarkLR189Point/256/sidez-full-page-2                 	    7426	     10612 ns/op	   42044 B/op	      11 allocs/op
+BenchmarkLR189Point/256/sidez-reuse-page-2                	   16040	      4484 ns/op	       6 B/op	       1 allocs/op
+BenchmarkLR189Point/256/sidez-reuse-page-2                	   16384	      4491 ns/op	       6 B/op	       1 allocs/op
+BenchmarkLR189Point/256/sidez-reuse-page-2                	   16137	      4474 ns/op	       6 B/op	       1 allocs/op
+BenchmarkLR189Point/256/sidez-reuse-page-2                	   15727	      4424 ns/op	       6 B/op	       1 allocs/op
+BenchmarkLR189Point/256/sidez-reuse-page-2                	   16442	      4412 ns/op	       6 B/op	       1 allocs/op
+BenchmarkLR189Point/1024/fixed-cached-2                   	14738127	         4.741 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/1024/fixed-cached-2                   	15073150	         4.568 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/1024/fixed-cached-2                   	14450191	         4.607 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/1024/fixed-cached-2                   	14067988	         4.662 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/1024/fixed-cached-2                   	15980680	         4.616 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/1024/elide-page-2                     	   15180	      4654 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/1024/elide-page-2                     	   16412	      4346 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/1024/elide-page-2                     	   16772	      4323 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/1024/elide-page-2                     	   17041	      4214 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/1024/elide-page-2                     	   16636	      4305 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR189Point/1024/sidez-full-page-2                	    2288	     27028 ns/op	   45948 B/op	      14 allocs/op
+BenchmarkLR189Point/1024/sidez-full-page-2                	    3254	     23457 ns/op	   45948 B/op	      14 allocs/op
+BenchmarkLR189Point/1024/sidez-full-page-2                	    3048	     23795 ns/op	   45948 B/op	      14 allocs/op
+BenchmarkLR189Point/1024/sidez-full-page-2                	    2566	     25168 ns/op	   45948 B/op	      14 allocs/op
+BenchmarkLR189Point/1024/sidez-full-page-2                	    2754	     23436 ns/op	   45948 B/op	      14 allocs/op
+BenchmarkLR189Point/1024/sidez-reuse-page-2               	    3997	     17998 ns/op	      17 B/op	       1 allocs/op
+BenchmarkLR189Point/1024/sidez-reuse-page-2               	    3619	     18686 ns/op	      18 B/op	       1 allocs/op
+BenchmarkLR189Point/1024/sidez-reuse-page-2               	    3525	     19493 ns/op	      18 B/op	       1 allocs/op
+BenchmarkLR189Point/1024/sidez-reuse-page-2               	    3424	     22398 ns/op	      19 B/op	       1 allocs/op
+BenchmarkLR189Point/1024/sidez-reuse-page-2               	    3784	     18062 ns/op	      17 B/op	       1 allocs/op
+PASS
+ok  	command-line-arguments	14.006s
