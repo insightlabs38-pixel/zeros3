@@ -1,0 +1,39 @@
+package main
+
+import (
+	"bytes"
+	"encoding/binary"
+	"fmt"
+	"math/rand"
+	"testing"
+)
+
+func TestMA554RowFramingParity(t *testing.T) {
+	r := rand.New(rand.NewSource(554))
+	for i := 0; i < 16384; i++ {
+		prev := make([]byte, r.Intn(130))
+		_, _ = r.Read(prev)
+		suffix := make([]byte, r.Intn(260))
+		_, _ = r.Read(suffix)
+		payload := make([]byte, r.Intn(128))
+		_, _ = r.Read(payload)
+		share := r.Intn(len(prev) + 1)
+		row := binary.AppendUvarint(nil, uint64(share))
+		row = binary.AppendUvarint(row, uint64(len(suffix)))
+		row = binary.AppendUvarint(row, uint64(len(payload)))
+		row = append(row, suffix...)
+		row = append(row, payload...)
+		// Benign incomplete page record control beside the valid record.
+		for _, k := range []int{len(row), r.Intn(len(row))} {
+			p := nsPage{rows: row[:k]}
+			a, key, body, e := p.row(0, bytes.Clone(prev))
+			q, s, tail, pay, ee := p.rowParts(0, len(prev))
+			if fmt.Sprint(e) != fmt.Sprint(ee) || a != q || !bytes.Equal(body, pay) {
+				t.Fatal("proof and materializing framing differ")
+			}
+			if e == nil && !bytes.Equal(key, append(bytes.Clone(prev[:s]), tail...)) {
+				t.Fatal("the inferred prefix/suffix do not reconstruct the exact key")
+			}
+		}
+	}
+}
