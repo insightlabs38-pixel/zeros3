@@ -1,0 +1,88 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+)
+
+type lr149Row struct {
+	key   string
+	value objectEntry
+}
+type lr149File struct{ allocated, logical int64 }
+type lr149Runs map[[32]byte]lr149File
+
+func lr149Synth(n, epoch int, kind string) []lr149Row {
+	var rows []lr149Row
+	for i := range n {
+		prefix := "assets"
+		ver := 0
+		width := 6
+		switch kind {
+		case "tail":
+			if i > n*3/4 {
+				ver = epoch
+			}
+		case "rolling":
+			ver = (epoch + 5 - i*5/n) / 5
+		case "prefix":
+			if i < n/3 {
+				ver = epoch
+			}
+			width = 72 + i%13
+		case "holdout-wide":
+			prefix = strings.Repeat("x", 1+(i/(n/4+1))*50)
+			if i%n/8 < epoch*177 {
+				ver = epoch
+			}
+			width = 1 + (i*331)%161
+		}
+		id := fmt.Sprintf("00000000-0000-7000-8000-%012d", ver*n+i+1)
+		h := sha256.Sum256([]byte(id))
+		tag := strings.Repeat("e", width)
+		if kind == "holdout-wide" {
+			tag += fmt.Sprintf("-%05d", i%1024)
+		}
+		rows = append(rows, lr149Row{fmt.Sprintf("%s/k%08d/é", prefix, i), objectEntry{manifestUUID: id, etag: tag, manifestSHA256: h, contentType: "application/octet-stream", size: int64(n*ver + i + 1)}})
+	}
+	slices.SortFunc(rows, func(a, b lr149Row) int { return strings.Compare(a.key, b.key) })
+	return rows
+}
+
+func lr149Git(dir string, t *testing.T) [][]lr149Row {
+	refs, e := os.ReadFile(filepath.Join(dir, "refs.txt"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	var out [][]lr149Row
+	for _, ref := range strings.Fields(string(refs)) {
+		raw, e := os.ReadFile(filepath.Join(dir, ref+".tree"))
+		if e != nil {
+			t.Fatal(e)
+		}
+		var rows []lr149Row
+		for _, rec := range bytes.Split(raw, []byte{0}) {
+			if len(rec) == 0 {
+				continue
+			}
+			meta, path, ok := bytes.Cut(rec, []byte{'\t'})
+			m := strings.Fields(string(meta))
+			if !ok || len(m) != 3 {
+				t.Fatal("bad git tree row")
+			}
+			h := sha256.Sum256([]byte(m[2]))
+			id := fmt.Sprintf("%x-%x-%x-%x-%x", h[:4], h[4:6], h[6:8], h[8:10], h[10:16])
+			rows = append(rows, lr149Row{string(path), objectEntry{manifestUUID: id, etag: m[0], manifestSHA256: h, contentType: "application/octet-stream", size: int64(binary.BigEndian.Uint32(h[:4])) % 100000}})
+		}
+		slices.SortFunc(rows, func(a, b lr149Row) int { return strings.Compare(a.key, b.key) })
+		out = append(out, rows)
+	}
+	return out
+}

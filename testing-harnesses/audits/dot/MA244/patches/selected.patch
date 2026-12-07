@@ -1,0 +1,16 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -21178,7 +21178,12 @@
+ 		if shared+suffix > metaPageKeyMax || keyBytes > metaPageKeyBudget {
+ 			return 0, nil, errors.New("metadata page key expansion exceeds its limit")
+ 		}
+-		key := append(bytes.Clone(last[:shared]), r.take(suffix)...)
++		// Materialize the entire owned key once. Take the suffix before
++		// checking r.err just as before; no borrowed input escapes.
++		tail := r.take(suffix)
++		key := make([]byte, shared+len(tail))
++		copy(key, last[:shared])
++		copy(key[shared:], tail)
+ 		value := r.take(size)
+ 		if r.err != nil || bytes.Compare(key, last) <= 0 {
+ 			return 0, nil, errors.New("invalid or unordered metadata row")

@@ -1,0 +1,106 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"math/rand"
+	"os"
+	"reflect"
+	"runtime"
+	"testing"
+	"time"
+)
+
+func TestMA244LeafDecodeMatrix(t *testing.T) {
+	git := lr149Git(os.Getenv("MA244_GIT_TREES"), t)
+	for _, shape := range []string{"git", "wide", "stable", "dictionary"} {
+		var input []lr149Row
+		switch shape {
+		case "git":
+			input = git[len(git)-1]
+		case "wide":
+			input = lr149Synth(12288, 7, "holdout-wide")
+		case "stable":
+			input = lr149Synth(16384, 1, "stable")
+		default:
+			input = lr149Synth(8192, 1, "stable")
+			for i := range input {
+				input[i].value.contentType = fmt.Sprintf("application/octet-stream; label=%d", i%129)
+			}
+		}
+		ps := map[[32]byte][]byte{}
+		sk := sha256.Sum256([]byte("MA244 " + shape))
+		gen := newMetadataTree(sk, func(k [32]byte, v []byte) error { ps[k] = bytes.Clone(v); return nil })
+		for _, r := range input {
+			if e := gen.add([]byte(r.key), &r.value); e != nil {
+				t.Fatal(e)
+			}
+		}
+		root, e := gen.finish()
+		if e != nil {
+			t.Fatal(e)
+		}
+		for rep := range 7 {
+			for j := range 5 {
+				mode := (j + rep) % 5
+				runtime.GC()
+				var stats, after runtime.MemStats
+				runtime.ReadMemStats(&stats)
+				start := time.Now()
+				i := 0
+				n, p, e := walkMetadataTreeHooks177(root.sum, func(k [32]byte) ([]byte, error) { return ps[k], nil }, func(k []byte, v *objectEntry) error {
+					if i >= len(input) || string(k) != input[i].key || *v != input[i].value {
+						return fmt.Errorf("row %d mismatch", i)
+					}
+					i++
+					return nil
+				}, func(_ [32]byte, b []byte) (uint8, []metadataPageEntry, error) {
+					return decodeMetadataPageMode244(b, mode)
+				}, nil)
+				ns := time.Since(start).Nanoseconds()
+				runtime.ReadMemStats(&after)
+				if e != nil || int(n) != len(input) || p != len(ps) {
+					t.Fatal(shape, n, p, e)
+				}
+				fmt.Printf("MA244 %s %d %d %d %d %d %d %d\n", shape, rep, mode, n, p, after.TotalAlloc-stats.TotalAlloc, after.Mallocs-stats.Mallocs, ns)
+			}
+		}
+		rng := rand.New(rand.NewSource(244))
+		seen := 0
+		for _, orig := range ps {
+			refA, refB, e := decodeMetadataPage(orig)
+			if e != nil {
+				t.Fatal(e)
+			}
+			for m := 1; m < 4; m++ {
+				raw := bytes.Clone(orig)
+				a, b, e := decodeMetadataPageMode244(raw, m)
+				for i := range raw {
+					raw[i] = 0
+				}
+				if e != nil || refA != a || !reflect.DeepEqual(refB, b) {
+					t.Fatal(shape, m, "ownership", e)
+				}
+			}
+			for i := range 12 {
+				b := bytes.Clone(orig)
+				if i%3 == 0 {
+					b = b[:rng.Intn(len(b))]
+				} else {
+					pos := rng.Intn(len(b))
+					b[pos] ^= byte(1 + rng.Intn(255))
+				}
+				av, bv, ae := decodeMetadataPage(b)
+				for m := range 1 + 3 {
+					ca, cb, ce := decodeMetadataPageMode244(b, m)
+					if av != ca || !reflect.DeepEqual(bv, cb) || fmt.Sprint(ae) != fmt.Sprint(ce) {
+						t.Fatal(shape, m, i, ae, ce)
+					}
+				}
+				seen++
+			}
+		}
+		fmt.Printf("MA244FIXTURE %s rows=%d pages=%d mutations=%d\n", shape, len(input), len(ps), seen)
+	}
+}

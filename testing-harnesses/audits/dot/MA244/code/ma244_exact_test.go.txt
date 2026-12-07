@@ -1,0 +1,110 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"errors"
+	"fmt"
+	"math"
+	"reflect"
+	"strings"
+	"testing"
+)
+
+func decodeMetadataPageBase244(data []byte) (uint8, []metadataPageEntry, error) {
+	if len(data) < metaPageHeader || len(data) > metaPageLimit || string(data[:4]) != metaPageMagic ||
+		data[4] > 32 || !allZero(data[5:8]) {
+		return 0, nil, errors.New("invalid metadata page header")
+	}
+	level := data[4]
+	r := binaryManifestReader{rest: data[metaPageHeader:]}
+	count := r.count(len(r.rest) / (sha256.Size + 4))
+	strings := r.count(len(r.rest))
+	if level != 0 && (strings != 0 || count == 0) {
+		return 0, nil, errors.New("invalid metadata branch")
+	}
+	g := nsGen{strs: make([]string, strings)}
+	for i := range g.strs {
+		g.strs[i] = r.text()
+	}
+	rows := make([]metadataPageEntry, 0, count)
+	var last []byte
+	keyBytes := 0
+	for i := 0; i < count; i++ {
+		shared := r.count(len(last))
+		suffix := r.count(len(r.rest))
+		size := r.count(len(r.rest))
+		keyBytes += shared + suffix
+		if shared+suffix > metaPageKeyMax || keyBytes > metaPageKeyBudget {
+			return 0, nil, errors.New("metadata page key expansion exceeds its limit")
+		}
+		key := append(bytes.Clone(last[:shared]), r.take(suffix)...)
+		value := r.take(size)
+		if r.err != nil || bytes.Compare(key, last) <= 0 {
+			return 0, nil, errors.New("invalid or unordered metadata row")
+		}
+		item := metadataPageEntry{key: key}
+		if level == 0 {
+			e, err := g.decodeObject(value)
+			if err != nil {
+				return 0, nil, err
+			}
+			item.object = e
+		} else {
+			if len(value) <= sha256.Size {
+				return 0, nil, errors.New("truncated metadata child")
+			}
+			copy(item.child[:], value[:sha256.Size])
+			body := binaryManifestReader{rest: value[sha256.Size:]}
+			item.count = uint64(body.count(math.MaxInt))
+			if body.err != nil || item.count == 0 || len(body.rest) != 0 {
+				return 0, nil, errors.New("invalid metadata child row count")
+			}
+		}
+		rows, last = append(rows, item), key
+	}
+	if r.err != nil || len(r.rest) != 0 {
+		return 0, nil, errors.New("trailing or malformed metadata page bytes")
+	}
+	return level, rows, nil
+}
+
+func FuzzMA244ExactMetadataPage(f *testing.F) {
+	f.Add([]byte{})
+	f.Add([]byte("ZMP1\x00\x00\x00\x00\x00\x00"))
+	for _, kind := range []string{"short", "prefix", "wide"} {
+		seed := sha256.Sum256([]byte(kind))
+		b := newMetadataTree(seed, func(_ [32]byte, raw []byte) error {
+			f.Add(bytes.Clone(raw))
+			return nil
+		})
+		for i := range 400 {
+			pre := "dir"
+			if kind == "prefix" {
+				pre = strings.Repeat("é", 294)
+			}
+			if kind == "wide" {
+				pre = fmt.Sprintf("dir/%0190d", i%13)
+			}
+			// Keep lexical order for every seed.
+			k := []byte(fmt.Sprintf("%04d/%s", i, pre))
+			id := fmt.Sprintf("00000000-0000-7000-8000-%012d", i+1)
+			e := objectEntry{manifestUUID: id, etag: strings.Repeat("f", i%71), manifestSHA256: sha256.Sum256([]byte(id)), size: int64(i)}
+			if err := b.add(k, &e); err != nil {
+				f.Fatal(err)
+			}
+		}
+		if _, err := b.finish(); err != nil {
+			f.Fatal(err)
+		}
+	}
+	f.Fuzz(func(t *testing.T, b []byte) {
+		l, rows, e := decodeMetadataPageBase244(b)
+		copyB := bytes.Clone(b)
+		got, out, ee := decodeMetadataPage(copyB)
+		clear(copyB)
+		if l != got || !reflect.DeepEqual(rows, out) || fmt.Sprint(e) != fmt.Sprint(ee) || errors.Is(e, errNSCorrupt) != errors.Is(ee, errNSCorrupt) {
+			t.Fatalf("level %v vs %v; errors %v vs %v", l, got, e, ee)
+		}
+	})
+}
