@@ -30873,7 +30873,9 @@ type markMemoUse struct {
 	reused atomic.Int64
 }
 
-func markMemoCost(v *reachManifest) int64 { return int64(len(v.sums)+8*len(v.ends)+len(v.objSHA)) + 160 }
+func markMemoCost(v *reachManifest) int64 {
+	return int64(len(v.sums)+8*len(v.ends)+len(v.objSHA)) + 160
+}
 
 // reuse returns the previous mark's verdict for sha, or nil when the manifest is to be read.
 func (u *markMemoUse) reuse(sha [32]byte) *reachManifest {

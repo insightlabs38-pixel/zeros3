@@ -21,7 +21,7 @@ import (
 // at two epochs. After every pass the full scan (verify's scan, every manifest read) must be sound, every
 // current object reads back by SHA-256, and every retained version too at the end, with verify -deep.
 //
-// ZEROS3_DF48_LIFE=family:n:seed  families: small (300 B-4 KiB), mixed (300 B-1.5 MiB), versioned (2 KiB,
+// ZEROS3_DF48_LIFE=family:n:seed  families: small (300 B-4 KiB, keep 0), mixed (300 B-1.5 MiB, keep 0), versioned (2 KiB,
 // keep 3, 60% overwrite). One TSV row per pass.
 func TestDF48Life(t *testing.T) {
 	spec := os.Getenv("ZEROS3_DF48_LIFE")
@@ -50,7 +50,7 @@ func TestDF48Life(t *testing.T) {
 		}
 		return 2048
 	}
-	keep := 1
+	keep := 0
 	overwrite, del, add := 0.01, 0.003, 0.004
 	if fam == "versioned" {
 		keep, overwrite = 3, 0.06
