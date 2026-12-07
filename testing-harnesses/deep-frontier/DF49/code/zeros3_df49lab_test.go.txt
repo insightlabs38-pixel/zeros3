@@ -54,8 +54,12 @@ func TestDF49MaintScale(t *testing.T) {
 			_, err := s.PutObject("b", fmt.Sprintf("o%07d", i), genRandomBytes(int64(i)+1, size), "application/octet-stream", nil)
 			mustOK(t, err)
 		}
-		gen := 0
+		gen, seq := 0, 0
 		run := func(name string, changed, deleted int, reuse bool, pf string) {
+			seq++
+			if prof != "" && os.Getenv("ZEROS3_DF49_PROFALL") == "1" {
+				pf = filepath.Join(prof, fmt.Sprintf("p%02d-%d-%v.pprof", seq, n, liveGraphOn))
+			}
 			var stop func()
 			if pf != "" {
 				fh, _ := os.Create(pf)

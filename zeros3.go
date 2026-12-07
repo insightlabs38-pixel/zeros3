@@ -32897,7 +32897,9 @@ func (l *liveSet) hasManifest(sum [32]byte) bool {
 	}
 	return l.g.hasManifest(sum)
 }
-func (l *liveSet) anyManifests() bool { return l.manifests.len() > 0 || l.g != nil && l.g.anyManifests() }
+func (l *liveSet) anyManifests() bool {
+	return l.manifests.len() > 0 || l.g != nil && l.g.anyManifests()
+}
 
 // publish is the set as other goroutines may read it.
 func (l *liveSet) publish() *liveSet {
@@ -38867,8 +38869,8 @@ type MaintReport struct {
 	GraphReads  int    `json:"graph_manifest_reads,omitempty"`
 	GraphChecks int    `json:"graph_chunk_checks,omitempty"`
 	GraphBytes  int64  `json:"graph_bytes,omitempty"`
-	YieldMicros  int64 `json:"yield_us,omitempty"`
-	PaceMicros   int64 `json:"pace_us,omitempty"`
+	YieldMicros int64  `json:"yield_us,omitempty"`
+	PaceMicros  int64  `json:"pace_us,omitempty"`
 
 	CandidatePacks      int   `json:"candidate_packs"`
 	RewriteSourceBytes  int64 `json:"rewrite_source_bytes,omitempty"`
