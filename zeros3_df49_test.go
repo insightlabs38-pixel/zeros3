@@ -1,6 +1,7 @@
 package main
 
 import (
+	"crypto/sha256"
 	"fmt"
 	"maps"
 	"os"
@@ -324,7 +325,7 @@ func TestDF49GraphMatchesFullScan(t *testing.T) {
 			_, err := s.maintainOnline(t.Context(), opt)
 			mustOK(t, err)
 		}, false},
-		{"snapshot-drop", func() { mustOK(t, s.deleteSnapshot(snaps[0])); snaps = snaps[1:] }, true},
+		{"snapshot-drop", func() { mustOK(t, s.deleteSnapshot(snaps[0])); snaps = snaps[1:] }, false},
 		{"reopen", func() {
 			mustOK(t, s.Close())
 			var err error
@@ -343,8 +344,6 @@ func TestDF49GraphMatchesFullScan(t *testing.T) {
 				want := "audit"
 				if st.name == "reopen" {
 					want = "rebuild: explicit"
-				} else if st.rebuild {
-					want = "none: snapshot dropped"
 				}
 				if rep.GraphMark != want || rr.ManifestsReused != 0 {
 					t.Fatalf("%s: explicit mark %q reused %d, want %q", st.name, rep.GraphMark, rr.ManifestsReused, want)
@@ -511,6 +510,103 @@ func TestDF49GraphLooseChunkCheckedEveryMark(t *testing.T) {
 	}
 	if rr.deletionSafe() != true || len(rr.damagedDigests()) != 1 {
 		t.Fatalf("leaf damage expected: %+v", rr.Issues)
+	}
+}
+
+// A deleted snapshot's roots are subtracted when the graph kept them; beyond the root budget it rebuilds.
+func TestDF49GraphSnapshotDelete(t *testing.T) {
+	df49Verify(t)
+	s, _ := df48Store(t)
+	defer s.Close()
+	for i := range 40 {
+		_, err := s.PutObject("b", fmt.Sprintf("d%d/k%02d", i/10, i), b4Body(i, 300+i), "application/octet-stream", nil)
+		mustOK(t, err)
+	}
+	snap := func(n int, prefix string) string {
+		entries, err := s.captureSnapshotEntries("b", prefix)
+		mustOK(t, err)
+		id := fmt.Sprintf("0190a000-0000-7000-8000-%012d", n)
+		mustOK(t, s.publishSnapshot(snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: id,
+			CreatedAt: time.Unix(1810000000, 0).UTC(), SourceBucket: "b", SourcePrefix: prefix, Entries: entries}))
+		return id
+	}
+	defer func(c int) { graphSnapRootCap = c }(graphSnapRootCap)
+	graphSnapRootCap = 15
+	small, big := snap(1, "d0"), snap(2, "")
+	df49Mark(t, s, true)
+	if g := s.graph; !g.snaps[small].kept || g.snaps[big].kept || g.sroots != 10 {
+		t.Fatalf("kept: small %v big %v roots %d", g.snaps[small].kept, g.snaps[big].kept, g.sroots)
+	}
+	for i := range 10 { // the snapshot is the only root of the old versions now
+		_, err := s.PutObject("b", fmt.Sprintf("d0/k%02d", i), b4Body(i+100, 333), "application/octet-stream", nil)
+		mustOK(t, err)
+	}
+	df49Mark(t, s, true)
+	mustOK(t, s.deleteSnapshot(small))
+	rr, rep := df49Mark(t, s, true)
+	if rep.GraphMark != "delta" || s.graph.sroots != 0 {
+		t.Fatalf("kept snapshot deleted: %q, roots %d", rep.GraphMark, s.graph.sroots)
+	}
+	df49Check(t, s, "small deleted", rr)
+	mustOK(t, s.deleteSnapshot(big))
+	rr, rep = df49Mark(t, s, true)
+	if rep.GraphMark != "rebuild: snapshot dropped" {
+		t.Fatalf("unkept snapshot deleted: %q", rep.GraphMark)
+	}
+	df49Check(t, s, "big deleted", rr)
+}
+
+// An explicit mark audits the graph against its full scan: a graph that lost or gained a chunk is dropped and the
+// next scheduled mark rebuilds it.
+func TestDF49ExplicitAuditCatchesDrift(t *testing.T) {
+	s, _ := df48Store(t)
+	defer s.Close()
+	for i := range 30 {
+		_, err := s.PutObject("b", fmt.Sprintf("k%02d", i), b4Body(i, 600+i), "application/octet-stream", nil)
+		mustOK(t, err)
+	}
+	df49Mark(t, s, true)
+	for _, tamper := range []struct {
+		name string
+		do   func(g *liveGraph)
+		want string
+	}{
+		{"lost chunk", func(g *liveGraph) {
+			for i := range g.chunks.keys {
+				if c := g.chunks.cnt[i]; c > 0 {
+					g.chunks.add(i, -int64(c))
+					return
+				}
+			}
+		}, "none: audit: chunk missing"},
+		{"extra chunk", func(g *liveGraph) {
+			p := g.chunks.slot(sha256.Sum256([]byte("df49 extra")))
+			g.chunks.lens[p] = 7
+			g.chunks.add(p, 1)
+		}, "none: audit: extra chunks"},
+		{"extra manifest", func(g *liveGraph) {
+			p := g.mans.slot(sha256.Sum256([]byte("df49 extra manifest")))
+			g.mans.add(p, 1)
+		}, "none: audit: extra manifests"},
+	} {
+		_, err := s.PutObject("b", "k00", b4Body(99, 640), "application/octet-stream", nil)
+		mustOK(t, err)
+		if _, rep := df49Mark(t, s, false); rep.GraphMark != "audit" {
+			t.Fatalf("%s: clean explicit mark %q", tamper.name, rep.GraphMark)
+		}
+		g := s.graph
+		g.mu.Lock()
+		tamper.do(g)
+		g.mu.Unlock()
+		rr, rep := df49Mark(t, s, false)
+		if rep.GraphMark != tamper.want || s.graph != nil || !rr.OK() {
+			t.Fatalf("%s: explicit mark %q, graph kept %v, ok %v", tamper.name, rep.GraphMark, s.graph != nil, rr.OK())
+		}
+		rr, rep = df49Mark(t, s, true)
+		if !strings.HasPrefix(rep.GraphMark, "rebuild") {
+			t.Fatalf("%s: next mark %q", tamper.name, rep.GraphMark)
+		}
+		df49Check(t, s, tamper.name, rr)
 	}
 }
 

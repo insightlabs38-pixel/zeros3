@@ -10,12 +10,15 @@ M = {
  "M4-no-transient": ("	for _, r := range mk.mans {\n		sha, err := decodeHexSHA256(r.ManifestSHA256)\n		if err != nil {\n			return res, \"journal root\"", "	for _, r := range mk.mans[:0] {\n		sha, err := decodeHexSHA256(r.ManifestSHA256)\n		if err != nil {\n			return res, \"journal root\""),
  "M5-no-rotation-audit": ("		if !v.loaded || !v.ok || v.sha != a.sha || len(v.issues) > 0 {\n			g.mu.RUnlock()\n			return res, \"rotation read\"", "		if false {\n			g.mu.RUnlock()\n			return res, \"rotation read\""),
  "M6-no-loose-recheck": ("		for _, sum := range g.loose {\n			if cnt, n := g.chunks.count(sum); cnt > 0 {", "		for _, sum := range g.loose[:0] {\n			if cnt, n := g.chunks.count(sum); cnt > 0 {"),
- "M7-snapshot-drop-ignored": ("	if len(snaps)-len(newSnaps) != len(g.snaps) {", "	if false {"),
+ "M7-snapshot-drop-ignored": ("		for i := range gs.roots {\n			d.root(gs.roots[i].sha, gs.roots[i].id(), -1)", "		for i := range gs.roots[:0] {\n			d.root(gs.roots[i].sha, gs.roots[i].id(), -1)"),
+ "M7b-unkept-snapshot-drop-trusted": ("		if !gs.kept {\n			return res, \"snapshot dropped\"", "		if false {\n			return res, \"snapshot dropped\""),
  "M8-old-from-new-capture": ("		o, err := g.cap.object(ck)", "		o, err := c.object(ck)"),
  "M9-seq-gap-trusted": ("	case c.seq != g.seq+1:", "	case false:"),
  "M10-usage-ignores-new-levels": ("		for i := range ix.recs {\n			redo[ix.recs[i].sum] = struct{}{}", "		for i := range ix.recs[:0] {\n			redo[ix.recs[i].sum] = struct{}{}"),
  "M11-usage-ignores-flips": ("	for sum := range g.flipC {\n		redo[sum] = struct{}{}", "	for sum := range g.flipC {\n		_ = sum"),
  "M12-usage-old-liveness-now": ("		oc := g.chunks.has(sum) != g.flipC[sum]", "		oc := g.chunks.has(sum)"),
+ "M13-explicit-audit-skipped": ("	g.mu.RLock()\n	defer g.mu.RUnlock()\n	inG := 0", "	if true {\n		return \"\"\n	}\n	g.mu.RLock()\n	defer g.mu.RUnlock()\n	inG := 0"),
+ "M14-audit-ignores-extra": ("	if inG != g.chunks.live {", "	if false {"),
 }
 src = open(os.path.join(repo, "zeros3.go")).read()
 os.makedirs(scratch, exist_ok=True)

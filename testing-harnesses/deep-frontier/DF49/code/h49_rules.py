@@ -16,7 +16,7 @@ for p in sorted(glob.glob(os.path.join(out, '*-r*.tsv'))):
         if hdr and len(f) == len(hdr): recs.append(dict(zip(hdr, f)))
     rows[(fam, arm, rep)] = recs
 fams = sorted({k[0] for k in rows}); reps = sorted({k[2] for k in rows})
-work = ['chunks_deleted', 'manifests_deleted', 'packs_retired', 'packs_written', 'bytes_reclaimed', 'live_chunks']
+work = ['chunks_deleted', 'manifests_deleted', 'packs_retired', 'packs_written', 'live_chunks']
 r2 = True
 for f in fams:
     for r in reps:
@@ -29,6 +29,11 @@ for f in fams:
             for w in work:
                 if x[w] != y[w]:
                     print('R2 FAIL', f, r, 'epoch', x['epoch'], w, x[w], y[w]); r2 = False
+            # bytes_reclaimed varies run to run at identical decisions (the incumbent against itself, same seed:
+            # 18 B at 48 MB in dev); exact decisions above, bytes within 0.001% or 4 KiB
+            bx, by = int(x['bytes_reclaimed']), int(y['bytes_reclaimed'])
+            if abs(bx - by) > max(4096, bx // 100000):
+                print('R2 FAIL', f, r, 'epoch', x['epoch'], 'bytes_reclaimed', bx, by); r2 = False
 print('R1 exactness (all runs PASS: full scan sound and graph == oracle after every pass, reads, reopen, verify -deep):', 'PASS' if ok else 'FAIL')
 print('R2 identical work per epoch:', 'PASS' if r2 else 'FAIL')
 low = lambda x: x['class'] == 'low'

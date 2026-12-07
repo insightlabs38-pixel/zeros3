@@ -9202,34 +9202,60 @@ func (st *packState) readPacked(sum [32]byte, loc packLoc) ([]byte, error) {
 	return st.readPackedH(sum, loc, nil)
 }
 
-// packHandles keeps the last pack file a maintenance worker read open, so a
+// packHandles keeps the last few pack files a maintenance worker read open, so a
 // scan that visits records in physical order opens each pack once instead of
-// once per record. It belongs to one goroutine. The handle is only a way to
-// read bytes: every record is still checked against its header and digest, and
-// the cache drops the handle whenever the pack snapshot or the pack changes.
+// once per record, and reads that alternate among a few packs (manifests read in
+// digest order) do not reopen them either. It belongs to one goroutine. A handle
+// is only a way to read bytes: every record is still checked against its header
+// and digest, and the cache drops every handle whenever the pack snapshot changes.
 type packHandles struct {
 	st   *packState
-	pack int32
-	f    *packFile
+	n    int // handles in use
+	next int // the slot replaced next when all are in use
+	ents [packHandleSlots]struct {
+		pack int32
+		f    *packFile
+	}
 }
 
+// packHandleSlots bounds the files one worker keeps open (DF49).
+const packHandleSlots = 8
+
 func (h *packHandles) close() {
-	if h != nil && h.f != nil {
-		h.f.Close()
-		h.f, h.st = nil, nil
+	if h == nil {
+		return
 	}
+	for i := range h.n {
+		h.ents[i].f.Close()
+		h.ents[i].f = nil
+	}
+	h.n, h.next, h.st = 0, 0, nil
 }
 
 func (h *packHandles) open(st *packState, pack int32) (*packFile, error) {
-	if h.f != nil && h.st == st && h.pack == pack {
-		return h.f, nil
+	if h.st == st {
+		for i := range h.n {
+			if h.ents[i].pack == pack {
+				return h.ents[i].f, nil
+			}
+		}
+	} else {
+		h.close()
 	}
-	h.close()
 	f, err := openPack(st.packs[pack].path)
 	if err != nil {
 		return nil, err
 	}
-	h.st, h.pack, h.f = st, pack, f
+	h.st = st
+	i := h.n
+	if i < len(h.ents) {
+		h.n++
+	} else {
+		i = h.next
+		h.next = (h.next + 1) % len(h.ents)
+		h.ents[i].f.Close()
+	}
+	h.ents[i].pack, h.ents[i].f = pack, f
 	return f, nil
 }
 
@@ -31438,7 +31464,8 @@ type liveGraph struct {
 	odd    map[[32]byte]string // manifests whose root UUID is not canonical
 	uuids  map[[16]byte]uint32 // roots naming each manifest UUID
 	oddIDs map[string]uint32
-	snaps  map[string][32]byte // snapshot ID -> fingerprint of its entries
+	snaps  map[string]graphSnap // snapshot ID -> its fingerprint and roots
+	sroots int                  // snapshot roots kept (bounded by graphSnapRootCap)
 	roots  int64
 	cap    *nsCapture
 	seq    uint64
@@ -31451,7 +31478,7 @@ type liveGraph struct {
 
 func newLiveGraph(hint int) *liveGraph {
 	return &liveGraph{chunks: newRCTable(hint, false), mans: newRCTable(hint, true), odd: map[[32]byte]string{},
-		uuids: make(map[[16]byte]uint32, hint), oddIDs: map[string]uint32{}, snaps: map[string][32]byte{}}
+		uuids: make(map[[16]byte]uint32, hint), oddIDs: map[string]uint32{}, snaps: map[string]graphSnap{}}
 }
 
 func (g *liveGraph) has(sum [32]byte) bool {
@@ -31534,7 +31561,7 @@ func (g *liveGraph) manifestID(p int) string {
 // bytes estimates the graph's heap: its tables, maps and the loose list.
 func (g *liveGraph) bytes() int64 {
 	return g.chunks.bytes() + g.mans.bytes() + int64(len(g.uuids))*40 + int64(len(g.oddIDs)+len(g.odd))*96 +
-		int64(len(g.snaps))*96 + int64(cap(g.loose))*32 + int64(len(g.packs))*64
+		int64(len(g.snaps))*96 + int64(g.sroots)*64 + int64(cap(g.loose))*32 + int64(len(g.packs))*64
 }
 
 // release drops the graph's generation reference.
@@ -31556,6 +31583,56 @@ func (s *Store) graphDrop() {
 // mutable records the graph does not follow).
 func (s *Store) graphAdmitted() bool {
 	return liveGraphOn && !s.authMay() && !s.rep.mayHaveRoots.Load()
+}
+
+// graphSnap is a snapshot the graph counts: the fingerprint of its entries and, while the budget allows, its
+// roots, so that deleting it subtracts exactly what it added (without kept roots, deleting it rebuilds the graph).
+type graphSnap struct {
+	fp    [32]byte
+	kept  bool
+	roots []graphSnapRoot
+}
+
+type graphSnapRoot struct {
+	sha  [32]byte
+	uuid [16]byte
+	odd  string // a manifest UUID that is not canonical
+}
+
+func (r *graphSnapRoot) id() string {
+	if r.odd != "" {
+		return r.odd
+	}
+	return string(nsAppendUUID(nil, r.uuid[:]))
+}
+
+// graphSnapRootCap bounds the snapshot roots one graph keeps (about 64 B each).
+var graphSnapRootCap = 1 << 18
+
+// newGraphSnap fingerprints sn and keeps its roots when used+len(entries) stays within the cap.
+func newGraphSnap(sn *snapshotDescriptorV1, used int) graphSnap {
+	gs := graphSnap{fp: graphSnapPrint(sn)}
+	if used+len(sn.Entries) > graphSnapRootCap {
+		return gs
+	}
+	roots := make([]graphSnapRoot, len(sn.Entries))
+	for i, e := range sn.Entries {
+		sum, err := decodeHexSHA256(e.ManifestSHA256)
+		if err != nil {
+			return gs
+		}
+		roots[i].sha = sum
+		if u, ok := nsParseUUID(e.ManifestUUID); ok && string(nsAppendUUID(nil, u[:])) == e.ManifestUUID {
+			roots[i].uuid = u
+		} else {
+			roots[i].odd = strings.Clone(e.ManifestUUID)
+			if roots[i].odd == "" {
+				return gs
+			}
+		}
+	}
+	gs.kept, gs.roots = true, roots
+	return gs
 }
 
 // graphSnapPrint fingerprints a snapshot's roots.
@@ -31717,18 +31794,22 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 	if len(issues) > 0 {
 		return res, "snapshot issue"
 	}
-	newSnaps := map[string][32]byte{}
+	newSnaps := map[string]graphSnap{}
+	seen := map[string]bool{}
+	sroots := g.sroots
 	for i := range snaps {
 		sn := &snaps[i]
 		res.SnapshotRootCount += len(sn.Entries)
-		fp := graphSnapPrint(sn)
+		seen[sn.SnapshotID] = true
 		if old, had := g.snaps[sn.SnapshotID]; had {
-			if old != fp {
+			if old.fp != graphSnapPrint(sn) {
 				return res, "snapshot changed"
 			}
 			continue
 		}
-		newSnaps[sn.SnapshotID] = fp
+		gs := newGraphSnap(sn, sroots)
+		sroots += len(gs.roots)
+		newSnaps[sn.SnapshotID] = gs
 		for _, se := range sn.Entries {
 			sum, err := decodeHexSHA256(se.ManifestSHA256)
 			if err != nil {
@@ -31737,8 +31818,18 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 			d.root(sum, se.ManifestUUID, 1)
 		}
 	}
-	if len(snaps)-len(newSnaps) != len(g.snaps) {
-		return res, "snapshot dropped"
+	var dropped []string
+	for id, gs := range g.snaps {
+		if seen[id] {
+			continue
+		}
+		if !gs.kept {
+			return res, "snapshot dropped"
+		}
+		dropped = append(dropped, id)
+		for i := range gs.roots {
+			d.root(gs.roots[i].sha, gs.roots[i].id(), -1)
+		}
 	}
 
 	// The namespace: every key set since the previous capture, old roots out, new roots in.
@@ -31897,7 +31988,14 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 		g.addUUID(id, net)
 	}
 	g.roots += d.roots
-	maps.Copy(g.snaps, newSnaps)
+	for _, id := range dropped {
+		g.sroots -= len(g.snaps[id].roots)
+		delete(g.snaps, id)
+	}
+	for id, gs := range newSnaps {
+		g.snaps[id] = gs
+		g.sroots += len(gs.roots)
+	}
 	g.cap.release()
 	g.cap, ep.cap = c, nil
 	g.seq = c.seq
@@ -32427,7 +32525,9 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 	}
 	for _, snap := range validSnaps {
 		if o.graph != nil {
-			o.graph.g.snaps[snap.SnapshotID] = graphSnapPrint(&snap)
+			gs := newGraphSnap(&snap, o.graph.g.sroots)
+			o.graph.g.snaps[snap.SnapshotID] = gs
+			o.graph.g.sroots += len(gs.roots)
 		}
 		for _, se := range snap.Entries {
 			res.SnapshotRootCount++

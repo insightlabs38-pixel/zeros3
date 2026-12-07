@@ -8,7 +8,9 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"os"
+	"path/filepath"
 	"runtime"
+	"runtime/pprof"
 	"slices"
 	"strings"
 	"syscall"
@@ -71,6 +73,8 @@ func TestDF49Life(t *testing.T) {
 	}
 	want := map[string][32]byte{}
 	keys := []string{}
+	lifeKey := func(i int) string { return fmt.Sprintf("p%x/k%07d", i%16, i) } // the snapshot (epoch 3) takes p0/
+
 	gen := 0
 	put := func(k string) {
 		b := body(k, gen)
@@ -82,13 +86,19 @@ func TestDF49Life(t *testing.T) {
 		want[k] = sha256.Sum256(b)
 	}
 	for i := range n {
-		put(fmt.Sprintf("k%07d", i))
+		put(lifeKey(i))
 	}
 	newRunner := func() *maintRunner { return &maintRunner{s: s, opt: defaultMaintOptions(), keepLast: keep} }
 	r := newRunner()
 	fmt.Println("family\tn\tseed\tepoch\tkind\tclass\tchanged\tcpu_ms\twall_ms\talloc_mib\theap_mib\tscan_ms\tchunks_deleted\tmanifests_deleted\tpacks_retired\tpacks_written\tbytes_reclaimed\tlive_chunks\tgraph")
 	measure := func(epoch int, kind, class string, changed int, run func()) {
 		runtime.GC()
+		stop := func() {}
+		if dir := os.Getenv("ZEROS3_DF49_LIFEPROF"); dir != "" { // dev only: CPU profile per pass
+			fh, _ := os.Create(filepath.Join(dir, fmt.Sprintf("%s-e%02d.pprof", fam, epoch)))
+			pprof.StartCPUProfile(fh)
+			stop = func() { pprof.StopCPUProfile(); fh.Close() }
+		}
 		var m0, m1 runtime.MemStats
 		runtime.ReadMemStats(&m0)
 		var r0, r1 syscall.Rusage
@@ -98,6 +108,7 @@ func TestDF49Life(t *testing.T) {
 		wall := time.Since(t0)
 		syscall.Getrusage(0, &r1)
 		runtime.ReadMemStats(&m1)
+		stop()
 		cpu := time.Duration(r1.Utime.Nano() + r1.Stime.Nano() - r0.Utime.Nano() - r0.Stime.Nano())
 		rep := r.last
 		if rep == nil || rep.Error != "" {
@@ -161,16 +172,19 @@ func TestDF49Life(t *testing.T) {
 				}
 			}
 			for range int(add * float64(n)) {
-				put(fmt.Sprintf("k%07d", len(keys)))
+				put(lifeKey(len(keys)))
 				changed++
 			}
 		}
 		switch epoch {
 		case 3:
-			entries, err := s.captureSnapshotEntries("b", "k000")
+			entries, err := s.captureSnapshotEntries("b", "p0")
 			mustOK(t, err)
+			if len(entries) < n/32 {
+				t.Fatalf("snapshot of p0/: %d entries", len(entries))
+			}
 			mustOK(t, s.publishSnapshot(snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: snapID,
-				CreatedAt: time.Unix(1810000000, 0).UTC(), SourceBucket: "b", SourcePrefix: "k000", Entries: entries}))
+				CreatedAt: time.Unix(1810000000, 0).UTC(), SourceBucket: "b", SourcePrefix: "p0", Entries: entries}))
 		case 5:
 			upload, err = s.CreateMultipartUpload("b", "mp", "application/octet-stream", nil)
 			mustOK(t, err)
