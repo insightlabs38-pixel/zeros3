@@ -1,0 +1,179 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"io"
+	"os"
+	"path/filepath"
+	"sort"
+	"testing"
+	"unsafe"
+)
+
+type lr260Header struct {
+	off, n int
+	key    string
+}
+
+func lr260HeaderPack(b []byte, spans []lr260Header, minimum int) []byte {
+	count := map[string]int{}
+	ids := map[string]int{}
+	var keys []string
+	var edits []lr260Header
+	for _, s := range spans {
+		count[s.key]++
+	}
+	for _, s := range spans {
+		if count[s.key] < minimum {
+			continue
+		}
+		if _, ok := ids[s.key]; !ok {
+			ids[s.key] = len(keys)
+			keys = append(keys, s.key)
+		}
+		edits = append(edits, s)
+	}
+	out := binary.AppendUvarint(nil, uint64(len(keys)))
+	for _, k := range keys {
+		out = binary.AppendUvarint(out, uint64(len(k)))
+		out = append(out, k...)
+	}
+	out = binary.AppendUvarint(out, uint64(len(edits)))
+	pos := 0
+	for _, s := range edits {
+		out = binary.AppendUvarint(out, uint64(s.off-pos))
+		out = append(out, b[pos:s.off]...)
+		out = binary.AppendUvarint(out, uint64(ids[s.key]))
+		pos = s.off + s.n
+	}
+	return append(out, b[pos:]...)
+}
+
+func lr260HeaderUnpack(t *testing.T, b []byte, bound int) []byte {
+	t.Helper()
+	r := bytes.NewReader(b)
+	number := func(max int) int {
+		n, e := binary.ReadUvarint(r)
+		if e != nil || n > uint64(max) {
+			t.Fatalf("bad experiment directory: %d %v", n, e)
+		}
+		return int(n)
+	}
+	take := func(n int) []byte {
+		if n > r.Len() {
+			t.Fatal("experiment length exceeds bytes")
+		}
+		b := make([]byte, n)
+		_, e := io.ReadFull(r, b)
+		mustOK(t, e)
+		return b
+	}
+	ks := make([][]byte, number(bound))
+	for i := range ks {
+		ks[i] = take(number(bound))
+	}
+	n := number(bound)
+	out := make([]byte, 0, bound)
+	for range n {
+		out = append(out, take(number(bound-len(out)))...)
+		if len(ks) == 0 {
+			t.Fatal("missing packed keys")
+		}
+		idx := number(len(ks) - 1)
+		if len(ks[idx]) > bound-len(out) {
+			t.Fatal("restored header exceeded recipe bound")
+		}
+		out = append(out, ks[idx]...)
+	}
+	if r.Len() > bound-len(out) {
+		t.Fatal("restored suffix exceeded recipe bound")
+	}
+	return append(out, take(r.Len())...)
+}
+
+func TestLR260PhysicalRecipeHeaderEconomics(t *testing.T) {
+	path := os.Getenv("MA492_DATA")
+	if path == "" {
+		t.Skip("require pinned public fixtures")
+	}
+	files, e := filepath.Glob(filepath.Join(path, "*.parquet"))
+	mustOK(t, e)
+	extra, e := filepath.Glob("testing-harnesses/z3/parquetz3/testdata/wide-*-i32.parquet")
+	mustOK(t, e)
+	for _, p := range extra {
+		if filepath.Base(p) != "wide-2048-i32.parquet" {
+			files = append(files, p)
+		}
+	}
+	if len(files) != 9 {
+		t.Fatal("expected six actual and three control fixtures")
+	}
+	for _, file := range files {
+		t.Run(filepath.Base(file), func(t *testing.T) {
+			data, e := os.ReadFile(file)
+			mustOK(t, e)
+			lim := repStructuredParquetLimits()
+			members := map[repPQID][]byte{}
+			comp := newPackCompressor()
+			price := func(p []byte) int {
+				id := sha256.Sum256(p)
+				enc, codec := comp.encodeIndependent(p)
+				orig, e := decodePackPayload(codec, enc, uint32(len(p)), id, nil)
+				if e != nil || !bytes.Equal(orig, p) {
+					t.Fatal("physical compressed bytes differ", e)
+				}
+				return len(enc) + packRecordBytes
+			}
+			all := packFixedBytes
+			w, _, _, e := repPQEncode(bytes.NewReader(data), int64(len(data)), repPQOptions{Limits: lim, Target: 4 << 10}, func(_ string, id repPQID, p []byte) error {
+				if _, ok := members[id]; !ok {
+					members[id] = bytes.Clone(p)
+					all += price(p)
+				}
+				return nil
+			})
+			mustOK(t, e)
+			rec, e := repPQParseRecipe(w, lim)
+			mustOK(t, e)
+			var exact bytes.Buffer
+			mustOK(t, repPQDecode(&exact, w, func(id repPQID) ([]byte, error) { return members[id], nil }, lim))
+			if !bytes.Equal(exact.Bytes(), data) {
+				t.Fatal("source bytes differ")
+			}
+			var spans []lr260Header
+			base := uintptr(unsafe.Pointer(unsafe.SliceData(w)))
+			for _, s := range rec.Segs {
+				if len(s.Hdr) == 0 {
+					continue
+				}
+				at := uintptr(unsafe.Pointer(unsafe.SliceData(s.Hdr)))
+				if at < base || at-base > uintptr(len(w)-len(s.Hdr)) {
+					t.Fatal("expected borrowed exact header slice")
+				}
+				off := int(at - base)
+				if !bytes.Equal(w[off:off+len(s.Hdr)], s.Hdr) {
+					t.Fatal("header offset mismatch")
+				}
+				spans = append(spans, lr260Header{off, len(s.Hdr), string(s.Hdr)})
+			}
+			sort.Slice(spans, func(i, j int) bool { return spans[i].off < spans[j].off })
+			for i := 1; i < len(spans); i++ {
+				if spans[i-1].off+spans[i-1].n > spans[i].off {
+					t.Fatal("overlapping source spans")
+				}
+			}
+			before := price(w)
+			for _, minHits := range []int{2, 4} {
+				grouped := lr260HeaderPack(w, spans, minHits)
+				if !bytes.Equal(lr260HeaderUnpack(t, grouped, len(w)), w) {
+					t.Fatal("original wire differs")
+				}
+				afterward := price(grouped)
+				t.Logf("LR260 file=%s raw_recipe=%d packed=%d group_raw=%d group_packed=%d actual_shape_floor=%d headers=%d minimum=%d",
+					filepath.Base(file), len(w), before, len(grouped), afterward, all+before, len(spans), minHits)
+			}
+		})
+	}
+}
