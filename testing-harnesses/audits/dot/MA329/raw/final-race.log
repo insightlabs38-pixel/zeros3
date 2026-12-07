@@ -1,0 +1,55 @@
+=== RUN   TestMA329SignedOrderedCommit
+--- PASS: TestMA329SignedOrderedCommit (0.04s)
+=== RUN   TestAuthorityClosureSyncReplication
+    zeros3_authority_test.go:1372: native upload 15968 bytes, missing CDC payload 1001856
+--- PASS: TestAuthorityClosureSyncReplication (9.46s)
+=== RUN   TestAuthorityReplicationToNewAndOldDestinations
+--- PASS: TestAuthorityReplicationToNewAndOldDestinations (4.75s)
+=== RUN   TestFB02_SnapshotDescribeAndRestoreEquivalence
+--- PASS: TestFB02_SnapshotDescribeAndRestoreEquivalence (0.96s)
+=== RUN   TestReplicate_DestinationConflict_ConcurrentWriteDuringReplicationRejectedSafely
+--- PASS: TestReplicate_DestinationConflict_ConcurrentWriteDuringReplicationRejectedSafely (1.29s)
+=== RUN   TestReplicate_DestinationConflict_AbsentBecomesPresentDuringReplication
+--- PASS: TestReplicate_DestinationConflict_AbsentBecomesPresentDuringReplication (0.05s)
+=== RUN   TestReplicate_SourceOverwrittenDuringReplicationDoesNotProduceMixedRevision
+--- PASS: TestReplicate_SourceOverwrittenDuringReplicationDoesNotProduceMixedRevision (0.13s)
+=== RUN   TestSnapshotRestore_OneObject
+--- PASS: TestSnapshotRestore_OneObject (0.03s)
+=== RUN   TestSnapshotRestore_MetadataAndContentTypePreserved
+--- PASS: TestSnapshotRestore_MetadataAndContentTypePreserved (0.03s)
+=== RUN   TestSnapshotRestore_ZeroNewCASPayload
+--- PASS: TestSnapshotRestore_ZeroNewCASPayload (0.08s)
+=== RUN   TestSnapshotRestore_ResumeMatchingPriorRestoreIsNoOp
+--- PASS: TestSnapshotRestore_ResumeMatchingPriorRestoreIsNoOp (0.04s)
+=== RUN   TestDryRun_SingleObject_AllChunksMissing
+--- PASS: TestDryRun_SingleObject_AllChunksMissing (0.16s)
+=== RUN   TestDryRun_SingleObject_AllChunksPresent_AlreadyEquivalent
+--- PASS: TestDryRun_SingleObject_AllChunksPresent_AlreadyEquivalent (0.07s)
+=== RUN   TestDryRun_SingleObject_PartialOverlap_ExactAccounting
+--- PASS: TestDryRun_SingleObject_PartialOverlap_ExactAccounting (0.03s)
+=== RUN   TestDryRun_SingleObject_DestinationConflict
+--- PASS: TestDryRun_SingleObject_DestinationConflict (0.04s)
+=== RUN   TestDryRun_SingleObject_EmptyObject
+--- PASS: TestDryRun_SingleObject_EmptyObject (0.03s)
+=== RUN   TestDryRun_SingleObject_DuplicateChunkReferences
+--- PASS: TestDryRun_SingleObject_DuplicateChunkReferences (0.03s)
+=== RUN   TestDryRun_SingleObject_WeirdKeys
+--- PASS: TestDryRun_SingleObject_WeirdKeys (0.04s)
+=== RUN   TestDryRun_Recursive_EmptyPrefix
+--- PASS: TestDryRun_Recursive_EmptyPrefix (0.01s)
+=== RUN   TestDryRun_Recursive_SeveralObjectsAndCrossObjectReuse
+--- PASS: TestDryRun_Recursive_SeveralObjectsAndCrossObjectReuse (0.08s)
+=== RUN   TestDryRun_Recursive_PartialConflicts
+--- PASS: TestDryRun_Recursive_PartialConflicts (0.03s)
+=== RUN   TestDryRun_PredictionMatchesActualExecution
+=== RUN   TestDryRun_PredictionMatchesActualExecution/AllMissing
+=== RUN   TestDryRun_PredictionMatchesActualExecution/AllPresent
+--- PASS: TestDryRun_PredictionMatchesActualExecution (0.74s)
+    --- PASS: TestDryRun_PredictionMatchesActualExecution/AllMissing (0.25s)
+    --- PASS: TestDryRun_PredictionMatchesActualExecution/AllPresent (0.48s)
+=== RUN   TestDryRun_PredictionMatchesActualExecution_Recursive
+--- PASS: TestDryRun_PredictionMatchesActualExecution_Recursive (0.13s)
+=== RUN   TestBulkRestore_UsesBulkAcrossServers
+--- PASS: TestBulkRestore_UsesBulkAcrossServers (0.32s)
+PASS
+ok  	zeros3	19.650s

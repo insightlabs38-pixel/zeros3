@@ -1,0 +1,270 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -54134,31 +54134,32 @@
+ }
+ 
+ func buildSyncPlan(chunks []syncLocalChunk, total int64) syncPlan {
+-	return buildSyncPlanOffsets322(chunks, total, true)
+-}
+-
+-func buildRelaySyncPlan322(chunks []syncLocalChunk, total int64) syncPlan {
+-	return buildSyncPlanOffsets322(chunks, total, false)
+-}
+-
+-func buildSyncPlanOffsets322(chunks []syncLocalChunk, total int64, keepOffsets bool) syncPlan {
+-	plan := syncPlan{ordered: chunks, logicalBytes: total}
+-	first := make(map[string]int64, len(chunks))
++	plan := syncPlan{ordered: chunks, logicalBytes: total, offsetBySHA: make(map[string]int64, len(chunks))}
+ 	for _, c := range chunks {
+-		if _, seen := first[c.SHA256]; seen {
++		if _, seen := plan.offsetBySHA[c.SHA256]; seen {
+ 			continue
+ 		}
+ 		plan.unique = append(plan.unique, syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length})
+-		first[c.SHA256] = c.Offset
+-	}
+-	// Only a local disk reread uses offsets. Relay and remote restore
+-	// consume the descriptors and can drop this construction map.
+-	if keepOffsets {
+-		plan.offsetBySHA = first
++		plan.offsetBySHA[c.SHA256] = c.Offset
+ 	}
+ 	return plan
+ }
+ 
++// Relay descriptors already contain exactly the ordered commit rows;
++// only the first-occurrence list for availability checks is new.
++func uniqueRelayChunks329(chunks []syncChunkDescriptor) []syncChunkDescriptor {
++	var unique []syncChunkDescriptor
++	seen := make(map[string]struct{}, len(chunks))
++	for _, c := range chunks {
++		if _, ok := seen[c.SHA256]; ok {
++			continue
++		}
++		seen[c.SHA256] = struct{}{}
++		unique = append(unique, c)
++	}
++	return unique
++}
++
+ // negotiateSyncMissing runs A4's bounded missing-chunk negotiation: the
+ // unique digest list is split into batches no larger than the server's
+ // declared max_hashes_per_batch (clamped to this build's own
+@@ -54343,6 +54344,14 @@
+ 	for i, c := range plan.ordered {
+ 		chunks[i] = syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length}
+ 	}
++	return commitSyncDescriptors329(cfg, chunks, pre)
++}
++
++func commitSyncDescriptors329(cfg syncClientConfig, chunks []syncChunkDescriptor, pre syncPrecondition) (syncCommitResponse, error) {
++	// The projected local and historical relay requests use [] for empty objects.
++	if chunks == nil {
++		chunks = []syncChunkDescriptor{}
++	}
+ 	contentType := cfg.ContentType
+ 	if contentType == "" {
+ 		contentType = "application/octet-stream"
+@@ -56063,7 +56072,7 @@
+ 	desc          syncObjectDescriptor
+ 	srcDiscovery  syncDiscoveryResponse
+ 	destDiscovery syncDiscoveryResponse
+-	plan          syncPlan
++	unique        []syncChunkDescriptor
+ 	missing       map[string]bool
+ 	pre           syncPrecondition
+ 
+@@ -56075,7 +56084,7 @@
+ 	skip bool
+ 
+ 	// missingOccur/wouldTransferBytes are computed once, here, from the
+-	// exact same plan.ordered/plan.unique/missing values
++	// exact same source descriptor, unique rows and missing values
+ 	// executeReplicationPlan will use for its own accounting -- this is
+ 	// what makes A7's prediction-vs-execution proof exact rather than
+ 	// approximate: on a quiescent store, executeReplicationPlan's
+@@ -56154,41 +56163,37 @@
+ 	}
+ 	skip := cfg.IfUnchanged && exists && equivalent
+ 
+-	chunks := make([]syncLocalChunk, len(desc.Chunks))
+-	for i, c := range desc.Chunks {
+-		chunks[i] = syncLocalChunk{SHA256: c.SHA256, Length: c.Length}
+-	}
+-	plan := buildRelaySyncPlan322(chunks, desc.Size)
++	unique := uniqueRelayChunks329(desc.Chunks)
+ 
+ 	// A skipped object transfers nothing, so there is nothing to negotiate.
+ 	missing := map[string]bool{}
+ 	if !skip {
+-		missing, err = negotiateSyncMissing(cfg.Dest, destDiscovery, plan.unique)
++		missing, err = negotiateSyncMissing(cfg.Dest, destDiscovery, unique)
+ 		if err != nil {
+ 			return replicationPlan{}, fmt.Errorf("replicate: %w", err)
+ 		}
+ 	}
+ 
+-	// wouldTransferBytes sums plan.unique (already de-duplicated to one
+-	// entry per distinct digest by buildSyncPlan) rather than
+-	// plan.ordered, so a digest occurring multiple times in the source
++	// wouldTransferBytes sums unique (already de-duplicated to one
++	// entry per distinct digest by uniqueRelayChunks329) rather than
++	// desc.Chunks, so a digest occurring multiple times in the source
+ 	// manifest is counted exactly once here -- matching the real
+ 	// protocol's own one-PUT-per-unique-digest behavior (A6).
+ 	var wouldTransferBytes int64
+-	for _, d := range plan.unique {
++	for _, d := range unique {
+ 		if missing[d.SHA256] {
+ 			wouldTransferBytes += d.Length
+ 		}
+ 	}
+ 	missingOccur := 0
+-	for _, c := range plan.ordered {
++	for _, c := range desc.Chunks {
+ 		if missing[c.SHA256] {
+ 			missingOccur++
+ 		}
+ 	}
+ 
+ 	return replicationPlan{
+-		cfg: cfg, desc: desc, srcDiscovery: srcDiscovery, destDiscovery: destDiscovery, plan: plan, missing: missing, pre: pre,
++		cfg: cfg, desc: desc, srcDiscovery: srcDiscovery, destDiscovery: destDiscovery, unique: unique, missing: missing, pre: pre,
+ 		destExists: exists, destETag: etag, action: action, skip: skip,
+ 		missingOccur: missingOccur, wouldTransferBytes: wouldTransferBytes,
+ 	}, nil
+@@ -56453,7 +56458,7 @@
+ 		return syncStats{}, fmt.Errorf("replicate: %w", err)
+ 	}
+ 	if p.skip {
+-		stats := syncStats{LogicalBytes: p.desc.Size, TotalChunks: len(p.plan.ordered), ChunksReused: len(p.plan.ordered),
++		stats := syncStats{LogicalBytes: p.desc.Size, TotalChunks: len(p.desc.Chunks), ChunksReused: len(p.desc.Chunks),
+ 			BytesAvoided: p.desc.Size, Unchanged: 1}
+ 		if cfg.Out != nil {
+ 			printSyncStats(cfg.Out, stats)
+@@ -56472,7 +56477,7 @@
+ 	}
+ 
+ 	var want []syncChunkDescriptor
+-	for _, d := range p.plan.unique {
++	for _, d := range p.unique {
+ 		if p.missing[d.SHA256] {
+ 			want = append(want, d)
+ 		}
+@@ -56492,7 +56497,7 @@
+ 	destCommitCfg := cfg.Dest
+ 	destCommitCfg.ContentType = p.desc.ContentType
+ 	destCommitCfg.Metadata = p.desc.Metadata
+-	committed, commitErr := commitSyncObject(destCommitCfg, p.plan, p.pre)
++	committed, commitErr := commitSyncDescriptors329(destCommitCfg, p.desc.Chunks, p.pre)
+ 	// A killed fork client may leave a server-side commit in flight. One
+ 	// equivalent-content recheck closes that resume race, while the retried
+ 	// commit still atomically rejects a later writer. Ordinary sync is unchanged.
+@@ -56503,9 +56508,9 @@
+ 		case descErr != nil:
+ 			commitErr = descErr
+ 		case exists && equivalent:
+-			committed, commitErr = commitSyncObject(destCommitCfg, p.plan, syncPrecondition{expectedETag: etag, ifUnchanged: cfg.IfUnchanged})
++			committed, commitErr = commitSyncDescriptors329(destCommitCfg, p.desc.Chunks, syncPrecondition{expectedETag: etag, ifUnchanged: cfg.IfUnchanged})
+ 		case exists && !known && !p.pre.ifUnchanged:
+-			committed, commitErr = commitSyncObject(destCommitCfg, p.plan, syncPrecondition{expectAbsent: true, ifUnchanged: true})
++			committed, commitErr = commitSyncDescriptors329(destCommitCfg, p.desc.Chunks, syncPrecondition{expectAbsent: true, ifUnchanged: true})
+ 		}
+ 	}
+ 	if commitErr != nil {
+@@ -56514,9 +56519,9 @@
+ 
+ 	stats := syncStats{
+ 		LogicalBytes:         p.desc.Size,
+-		TotalChunks:          len(p.plan.ordered),
++		TotalChunks:          len(p.desc.Chunks),
+ 		MissingChunkOccur:    p.missingOccur,
+-		ChunksReused:         len(p.plan.ordered) - p.missingOccur,
++		ChunksReused:         len(p.desc.Chunks) - p.missingOccur,
+ 		UniqueChunksUploaded: len(p.missing),
+ 		UploadedBytes:        relayedBytes + native.UploadedBytes,
+ 		BytesAvoided:         p.desc.Size - relayedBytes - native.UploadedBytes,
+@@ -56743,8 +56748,8 @@
+ 	fmt.Fprintf(w, "Destination object:   s3://%s/%s\n", p.cfg.Dest.Bucket, p.cfg.Dest.Key)
+ 	fmt.Fprintln(w)
+ 	fmt.Fprintf(w, "Logical bytes:        %s\n", humanBytes(p.desc.Size))
+-	fmt.Fprintf(w, "Source chunks:        %d\n", len(p.plan.ordered))
+-	fmt.Fprintf(w, "Chunks already in CAS:%d\n", len(p.plan.ordered)-p.missingOccur)
++	fmt.Fprintf(w, "Source chunks:        %d\n", len(p.desc.Chunks))
++	fmt.Fprintf(w, "Chunks already in CAS:%d\n", len(p.desc.Chunks)-p.missingOccur)
+ 	fmt.Fprintf(w, "Chunks missing:       %d\n", p.missingOccur)
+ 	fmt.Fprintln(w)
+ 	avoided := p.desc.Size - p.wouldTransferBytes
+@@ -56858,17 +56863,17 @@
+ 			result.WouldPublish++
+ 		}
+ 		result.LogicalBytes += p.desc.Size
+-		result.SourceChunks += len(p.plan.ordered)
++		result.SourceChunks += len(p.desc.Chunks)
+ 
+ 		effectiveMissing := map[string]bool{}
+-		for _, d := range p.plan.unique {
++		for _, d := range p.unique {
+ 			if p.missing[d.SHA256] && !simulatedPresent[d.SHA256] {
+ 				effectiveMissing[d.SHA256] = true
+ 				result.WouldTransferBytes += d.Length
+ 				simulatedPresent[d.SHA256] = true
+ 			}
+ 		}
+-		for _, c := range p.plan.ordered {
++		for _, c := range p.desc.Chunks {
+ 			if effectiveMissing[c.SHA256] {
+ 				result.ChunksMissing++
+ 			}
+@@ -61613,13 +61618,9 @@
+ 		return syncStats{}, fmt.Errorf("restore: destination %s/%s already exists with different content (conflict)", cfg.Dest.Bucket, cfg.Dest.Key)
+ 	}
+ 
+-	chunks := make([]syncLocalChunk, len(desc.Chunks))
+-	for i, c := range desc.Chunks {
+-		chunks[i] = syncLocalChunk{SHA256: c.SHA256, Length: c.Length}
+-	}
+-	plan := buildRelaySyncPlan322(chunks, desc.Size)
++	unique := uniqueRelayChunks329(desc.Chunks)
+ 
+-	missing, err := negotiateSyncMissing(cfg.Dest, destDiscovery, plan.unique)
++	missing, err := negotiateSyncMissing(cfg.Dest, destDiscovery, unique)
+ 	if err != nil {
+ 		return syncStats{}, fmt.Errorf("restore: %w", err)
+ 	}
+@@ -61628,7 +61629,7 @@
+ 	// parallelize snapshot restoration in M8H"): one worker, bulk or not.
+ 	var relayedBytes int64
+ 	var want []syncChunkDescriptor
+-	for _, d := range plan.unique {
++	for _, d := range unique {
+ 		if missing[d.SHA256] {
+ 			want = append(want, d)
+ 			relayedBytes += d.Length
+@@ -61641,22 +61642,22 @@
+ 	destCommitCfg := cfg.Dest
+ 	destCommitCfg.ContentType = desc.ContentType
+ 	destCommitCfg.Metadata = desc.Metadata
+-	committed, err := commitSyncObject(destCommitCfg, plan, pre)
++	committed, err := commitSyncDescriptors329(destCommitCfg, desc.Chunks, pre)
+ 	if err != nil {
+ 		return syncStats{}, fmt.Errorf("restore: %w", err)
+ 	}
+ 
+ 	missingOccur := 0
+-	for _, c := range plan.ordered {
++	for _, c := range desc.Chunks {
+ 		if missing[c.SHA256] {
+ 			missingOccur++
+ 		}
+ 	}
+ 	return syncStats{
+ 		LogicalBytes:         desc.Size,
+-		TotalChunks:          len(plan.ordered),
++		TotalChunks:          len(desc.Chunks),
+ 		MissingChunkOccur:    missingOccur,
+-		ChunksReused:         len(plan.ordered) - missingOccur,
++		ChunksReused:         len(desc.Chunks) - missingOccur,
+ 		UniqueChunksUploaded: len(missing),
+ 		UploadedBytes:        relayedBytes,
+ 		BytesAvoided:         desc.Size - relayedBytes,

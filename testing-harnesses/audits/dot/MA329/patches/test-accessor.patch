@@ -1,0 +1,13 @@
+--- a/zeros3_test.go
++++ b/zeros3_test.go
+@@ -23891,8 +23891,8 @@
+ 	if p.wouldTransferBytes != int64(len(body)) {
+ 		t.Fatalf("wouldTransferBytes = %d, want %d (everything missing)", p.wouldTransferBytes, len(body))
+ 	}
+-	if p.missingOccur != len(p.plan.ordered) {
+-		t.Fatalf("missingOccur = %d, want all %d occurrences missing", p.missingOccur, len(p.plan.ordered))
++	if p.missingOccur != len(p.desc.Chunks) {
++		t.Fatalf("missingOccur = %d, want all %d occurrences missing", p.missingOccur, len(p.desc.Chunks))
+ 	}
+ 	if _, err := dstSrv.store.lookupObject("dst", "obj.bin"); err == nil {
+ 		t.Fatalf("dry-run must not have published the destination object")
