@@ -1,0 +1,204 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"os"
+	"path/filepath"
+	"slices"
+	"sort"
+	"testing"
+)
+
+func lr263Known(rec *repPQRecipe, off, n int64, nodes bool) (out [][32]byte) {
+	add := func(id [32]byte) {
+		if len(out) < 8 && !slices.Contains(out, id) {
+			out = append(out, id)
+		}
+	}
+	node := func(r *repPQstreamRef, pos uint64) {
+		if !nodes {
+			return
+		}
+		for i := 0; i < min(16, len(r.nodes)); i++ {
+			if pos < r.nodes[i].items {
+				add(r.nodes[i].id)
+				return
+			}
+			pos -= r.nodes[i].items
+		}
+	}
+	dict := func(s *repPQSeg) {
+		if s.DictExplicit {
+			add(rec.digestAt(s.Member))
+		} else {
+			node(&rec.Cols[s.Col].V, s.VPos)
+		}
+	}
+	first := sort.Search(len(rec.Segs), func(i int) bool { return rec.Segs[i].Off+rec.Segs[i].Total > off })
+	for i := first; i < min(first+8, len(rec.Segs)) && len(out) < 8; i++ {
+		s := &rec.Segs[i]
+		if s.Off >= off+n {
+			break
+		}
+		if s.Total == 0 {
+			continue
+		}
+		switch s.Kind {
+		case repPQSegFrame:
+		case repPQSegFrameComp, repPQSegOpaque:
+			add(rec.digestAt(s.Member))
+		case repPQSegDict:
+			if repPQcompNeedsMember(s.Comp) {
+				add(rec.digestAt(s.CompMember))
+			}
+			dict(s)
+		case repPQSegData:
+			if repPQcompNeedsMember(s.Comp) {
+				add(rec.digestAt(s.CompMember))
+			}
+			if s.DictSeg >= 0 {
+				dict(&rec.Segs[s.DictSeg])
+			}
+			col := &rec.Cols[s.Col]
+			if s.Present > 0 {
+				node(&col.V, s.VPos)
+			}
+			if col.MaxDef > 0 && s.Page.NumValues > 0 {
+				node(&col.L, s.LPos)
+			}
+		}
+	}
+	return out
+}
+
+func TestLR263BoundedPrefetch(t *testing.T) {
+	useLooseLayout(t, "construct exact packed replay fixture")
+	dir := os.Getenv("MA492_DATA")
+	if dir == "" {
+		t.Skip("require pinned native fixture source")
+	}
+	for _, file := range []string{"har-16-uncompressed.parquet", "har-128-zstd.parquet", "har-561-uncompressed.parquet"} {
+		t.Run(file, func(t *testing.T) {
+			want, e := os.ReadFile(filepath.Join(dir, file))
+			mustOK(t, e)
+			l := newAuthLab(t)
+			l.put(file, want)
+			root, _, e := l.s.repConstructAt(l.man(file), nil, nil, 0, true)
+			mustOK(t, e)
+			mustOK(t, l.s.publishRepRoot(root))
+			l.offline(func() {
+				res, err := compactStore(l.dir, repSmallCompact())
+				mustOK(t, err)
+				if res.PacksWritten == 0 {
+					t.Fatal("no packs")
+				}
+			})
+			st := l.s.packSnap()
+			t.Logf("LR263 file=%s input=%x root=%x packs=%d", file, sha256.Sum256(want), root.Rep, len(st.packs))
+			for _, n := range []int64{1024, 4096} {
+				for _, mode := range []string{"clustered", "scattered"} {
+					for _, c := range []string{"direct", "nodes"} {
+						var rb0, rb1, bytes0, bytes1, hints, used, over, won, regressed, unasked int64
+						for j := 0; j < 64; j++ {
+							off := int64(j*104729) % (int64(len(want)) - n + 1)
+							if mode == "clustered" {
+								off = (int64(len(want))/3 + int64(j*113)) % (int64(len(want)) - n + 1)
+							}
+							var consumed map[[32]byte]bool
+							var pairBase int64
+							for _, fast := range []bool{false, true} {
+								src := l.s.newRepSource(root.Descs, nil)
+								tr := &packTrace{}
+								l.s.packTrace = tr
+								var eager map[[32]byte]bool
+								func() {
+									defer src.close()
+									call, err := (&repEnv{Src: src, Limits: repProdLimits}).open(root.Rep)
+									mustOK(t, err)
+									if call.Rep.Kind != repKindParquet {
+										t.Fatal("not native Parquet")
+									}
+									rec, err := repSCparquetReadRecipe(call)
+									mustOK(t, err)
+									if fast {
+										ids := lr263Known(rec, off, n, c == "nodes")
+										if len(ids) > 1 {
+											var phys [][32]byte
+											var budget int64
+											for _, id := range ids {
+												if !src.DirectVerified(id) {
+													continue
+												}
+												loc, ok := st.lookup(id)
+												if !ok || loc.tier != tierHot {
+													continue
+												}
+												b := int64(loc.stored) + packRecordHeaderSize
+												if b > 32768-budget {
+													continue
+												}
+												budget += b
+												phys = append(phys, id)
+											}
+											if len(phys) > 1 {
+												src.PrefetchSet(phys)
+												eager = make(map[[32]byte]bool, len(src.pre))
+												for id := range src.pre {
+													eager[id] = true
+												}
+												hints += int64(len(eager))
+											}
+										}
+									} else {
+										consumed = make(map[[32]byte]bool)
+									}
+									var out bytes.Buffer
+									_, err = repPQdecodeRange(&out, rec, func(id repPQID) ([]byte, error) {
+										res, e := call.structuredGet(id)
+										if e == nil && !fast {
+											consumed[id] = true
+										}
+										if e == nil && fast && eager[id] {
+											used++
+											delete(eager, id)
+										}
+										return res, e
+									}, off, n, repStructuredParquetLimits())
+									mustOK(t, err)
+									if !bytes.Equal(out.Bytes(), want[off:off+n]) {
+										t.Fatal("physical replay differs")
+									}
+									if fast {
+										for id := range eager {
+											if !consumed[id] {
+												unasked++
+											}
+										}
+										over += int64(len(eager))
+									}
+								}()
+								l.s.packTrace = nil
+								if fast {
+									r, b := tr.ReadAts.Load(), tr.StoredBytes.Load()
+									if r < pairBase {
+										won++
+									} else if r > pairBase {
+										regressed++
+									}
+									rb1 += r
+									bytes1 += b
+								} else {
+									pairBase = tr.ReadAts.Load()
+									rb0 += pairBase
+									bytes0 += tr.StoredBytes.Load()
+								}
+							}
+						}
+						t.Logf("LR263 file=%s n=%d mode=%s policy=%s pairs=64 baselineReads=%d candidateReads=%d baselineB=%d candidateB=%d prefetched=%d hit=%d remaining=%d neverDemanded=%d anyBetter=%d anyWorse=%d", file, n, mode, c, rb0, rb1, bytes0, bytes1, hints, used, over, unasked, won, regressed)
+					}
+				}
+			}
+		})
+	}
+}
