@@ -7,3 +7,4 @@
 
 ## Milestones
 - 2026-12-07T21:12:55Z claim (lease until 2026-12-07T21:57:55Z)
+- 2026-12-07T21:26:08Z checkpoint (Phase A cold profile gnet; literal-price memo, lazy parse init, trial reuse; cold packs byte-identical) lease until 2026-12-07T22:11:08Z

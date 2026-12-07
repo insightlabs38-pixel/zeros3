@@ -11096,6 +11096,13 @@ type lzrcEncoder struct {
 	distPrices              [lzrcLenStates][lzrcFullDist]uint32
 	alignPrices             [1 << lzrcAlignBits]uint32
 
+	// litMemo caches unmatched-literal prices (context, byte) within one parse,
+	// where the model is fixed: an entry is current when its stamp equals
+	// litGen, which every parse advances (DF51; prices are unchanged).
+	litMemo  [(1 << lzrcLitBits) * 256]uint32
+	litStamp [(1 << lzrcLitBits) * 256]uint32
+	litGen   uint32
+
 	Depth, Nice int // match finder chain depth and the length taken at once
 
 	// stats, when set, attributes the coded price of each operation (DF23's
@@ -11469,12 +11476,22 @@ func (e *lzrcEncoder) repLen(i int, r uint32, limit int) int {
 func (e *lzrcEncoder) parse(pos, end int) int {
 	opts := e.opts
 	horizon := min(lzrcSegment, end-pos)
-	for k := 1; k <= horizon; k++ {
-		opts[k].price = lzrcInf
-	}
+	// Node k relaxes only nodes k+1..k+lzrcMaxMatch, so nodes are reset to
+	// unreached just ahead of that frontier (DF51): a segment that a long
+	// match closes early never touches the rest.
+	ready := 0
 	opts[0] = lzrcOpt{state: e.state, reps: e.reps}
+	e.litGen++
+	if e.litGen == 0 {
+		clear(e.litStamp[:])
+		e.litGen = 1
+	}
 	last := horizon
 	for k := 0; k < last; k++ {
+		for top := min(horizon, k+lzrcMaxMatch); ready < top; {
+			ready++
+			opts[ready].price = lzrcInf
+		}
 		o := &opts[k]
 		if k > 0 {
 			// Settle the node: its coder state after the operation that reached it.
@@ -11516,7 +11533,17 @@ func (e *lzrcEncoder) parse(pos, end int) int {
 		if int(o.reps[0]) <= i {
 			mb = e.win[i-int(o.reps[0])]
 		}
-		lp := o.price + rcPrice0(e.p.isMatch[st<<lzrcPosBits+ps]) + e.litPrice(st, prev, e.win[i], mb)
+		var lit uint32
+		if st < 7 {
+			x := uint32(prev)>>(8-lzrcLitBits)<<8 | uint32(e.win[i])
+			if e.litStamp[x] != e.litGen {
+				e.litMemo[x], e.litStamp[x] = e.litPrice(st, prev, e.win[i], mb), e.litGen
+			}
+			lit = e.litMemo[x]
+		} else {
+			lit = e.litPrice(st, prev, e.win[i], mb)
+		}
+		lp := o.price + rcPrice0(e.p.isMatch[st<<lzrcPosBits+ps]) + lit
 		if lp < opts[k+1].price {
 			opts[k+1] = lzrcOpt{price: lp, prev: int32(k), op: lzrcOpLit}
 		}
@@ -12221,6 +12248,14 @@ type packDict struct {
 	// An LZRC dictionary (codec 7) also has its stream and the model its decode leaves.
 	stream []byte
 	model  *lzrcModel
+	// trial holds the block codings selectNativeDict's probe made with this
+	// dictionary when it won (DF51): block digest -> LZRC block (nil: the
+	// block did not shrink). An LZRC block is a pure function of the
+	// dictionary bytes, its model, the block and its limit, so encodeNative
+	// takes a probed record's first block from here instead of coding it
+	// again. Read-only once set; it lives as long as the staged pack's dictionary.
+	trial    map[[32]byte][]byte
+	trialLog uint8
 	// pdOnce prepares pd, the DEFLATE index of data that preset records share (DF44).
 	pdOnce sync.Once
 	pd     *pdContext
@@ -13096,11 +13131,21 @@ func (c *packCompressor) encodeNative(data []byte) ([]byte, bool) {
 	for i := range n {
 		blk := data[i*bs : min(len(data), (i+1)*bs)]
 		start := len(out)
+		sum := sha256.Sum256(blk)
 		var l uint32
 		ok := false
+		if d := c.blk; i == 0 && d != nil && d.trial != nil && d.trialLog == c.blockLog {
+			if t, hit := d.trial[sum]; hit {
+				if ok = t != nil; ok {
+					out = append(out, t...)
+				}
+				goto coded
+			}
+		}
 		if lzrcWorthTrying(blk) {
 			out, ok = c.lz.encodeBlock(out, blk, len(blk)-1)
 		}
+	coded:
 		if ok {
 			l = uint32(len(out) - start)
 		} else {
@@ -13109,7 +13154,6 @@ func (c *packCompressor) encodeNative(data []byte) ([]byte, bool) {
 		}
 		e := out[packBlockHeader+i*packBlockEntry:]
 		binary.LittleEndian.PutUint32(e, l)
-		sum := sha256.Sum256(blk)
 		copy(e[4:36], sum[:])
 		if len(out) > limit {
 			c.bbuf = out
@@ -13323,6 +13367,7 @@ func selectNativeDictKeep(batch []compactCandidate, read func([32]byte) ([]byte,
 	// probe: first blocks of records halfway between evenly spread ones
 	budget := min(nativeDictProbeMax, max(nativeDictProbeMin, int(total/8)))
 	var probe [][]byte
+	var probeWhole []bool
 	pb := 0
 	k := min(nativeDictProbeRecords, len(batch))
 	for i := range k {
@@ -13336,23 +13381,42 @@ func selectNativeDictKeep(batch []compactCandidate, read func([32]byte) ([]byte,
 		}
 		if lzrcWorthTrying(blk) {
 			probe = append(probe, blk)
+			probeWhole = append(probeWhole, len(blk) == min(len(data), int(bs)))
 		}
 		pb += len(blk)
 	}
 	if len(probe) == 0 {
 		return nil
 	}
+	// whole[j] is the digest of probe block j when it is its record's entire
+	// first block (encodeNative's block 0); only those codings are reusable.
+	whole := make([][32]byte, len(probe))
+	isWhole := make([]bool, len(probe))
+	for j, blk := range probe {
+		if probeWhole[j] {
+			whole[j], isWhole[j] = sha256.Sum256(blk), true
+		}
+	}
+	coded := map[*packDict][][]byte{}
+	var codedMu sync.Mutex
 	cost := func(d *packDict) (c int64) {
 		e := newLZRCEncoder()
 		if d != nil {
 			e.setDict(d.data, d.model)
 		}
-		for _, blk := range probe {
+		outs := make([][]byte, len(probe))
+		for j, blk := range probe {
 			if out, ok := e.encodeBlock(nil, blk, len(blk)-1); ok {
 				c += int64(len(out))
+				outs[j] = out
 			} else {
 				c += int64(len(blk))
 			}
+		}
+		if d != nil && d != keep {
+			codedMu.Lock()
+			coded[d] = outs
+			codedMu.Unlock()
 		}
 		return c
 	}
@@ -13410,6 +13474,14 @@ func selectNativeDictKeep(batch []compactCandidate, read func([32]byte) ([]byte,
 		}
 		if net > bestNet {
 			best, bestNet = d, net
+		}
+	}
+	if outs := coded[best]; best != nil && outs != nil {
+		best.trial, best.trialLog = make(map[[32]byte][]byte, len(outs)), nativeBlockLog
+		for j, out := range outs {
+			if isWhole[j] {
+				best.trial[whole[j]] = out
+			}
 		}
 	}
 	return best

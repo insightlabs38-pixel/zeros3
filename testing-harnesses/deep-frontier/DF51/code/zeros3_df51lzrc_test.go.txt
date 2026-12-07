@@ -1,0 +1,182 @@
+//go:build df51lab
+
+package main
+
+// DF51 LZRC first-pass lab (research harness). Codes every 64 KiB block of each
+// input file with a fresh-dictionary and a trained-dictionary encoder, prints
+// CPU, bytes and an output digest so two engines can be compared for byte
+// equality. DF51_IN = comma-separated files; DF51_REPS repetitions.
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"runtime/pprof"
+	"slices"
+	"strconv"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func df51CPU() time.Duration {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
+}
+
+func TestDF51LZRCLab(t *testing.T) {
+	in := os.Getenv("DF51_IN")
+	if in == "" {
+		t.Skip("set DF51_IN")
+	}
+	reps, _ := strconv.Atoi(os.Getenv("DF51_REPS"))
+	reps = max(reps, 1)
+	for _, f := range strings.Split(in, ",") {
+		data, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		bs := 1 << nativeBlockLog
+		var blocks [][]byte
+		for i := 0; i < len(data); i += bs {
+			blocks = append(blocks, data[i:min(len(data), i+bs)])
+		}
+		// dictionary: legacy-style samples (4 x 128 B per 4 KiB stride) of the first blocks
+		var dict []byte
+		for i := 0; i+128 <= len(data) && len(dict) < 64<<10; i += 4096 {
+			dict = append(dict, data[i:i+128]...)
+		}
+		nd := newNativeDict(dict, nil)
+		for _, arm := range []string{"nodict", "dict"} {
+			for r := 0; r < reps; r++ {
+				e := newLZRCEncoder()
+				if arm == "dict" && nd != nil {
+					e.setDict(nd.data, nd.model)
+				}
+				h := sha256.New()
+				var out, raw int
+				c0, w0 := df51CPU(), time.Now()
+				for _, b := range blocks {
+					if !lzrcWorthTrying(b) {
+						raw += len(b)
+						continue
+					}
+					o, ok := e.encodeBlock(nil, b, len(b)-1)
+					if !ok {
+						raw += len(b)
+						h.Write([]byte{0})
+						continue
+					}
+					out += len(o)
+					h.Write(o)
+				}
+				cpu, wall := df51CPU()-c0, time.Since(w0)
+				fmt.Printf("DF51LAB\t%s\t%s\t%d\t%d\t%d\t%d\t%.3f\t%.3f\t%s\n", f[strings.LastIndex(f, "/")+1:], arm, r, len(data), out, raw, cpu.Seconds(), wall.Seconds(), hex.EncodeToString(h.Sum(nil))[:16])
+			}
+		}
+	}
+}
+
+// TestDF51ColdLab stores every file under DF51_COLD (a directory tree) as one
+// object, sends the current scope to cold and times the compressing rebalance
+// (first cold pass); DF51_COLD_PROF writes a CPU profile of that rebalance.
+// It then reads every object back exactly and runs verify -deep.
+func TestDF51ColdLab(t *testing.T) {
+	src := os.Getenv("DF51_COLD")
+	if src == "" {
+		t.Skip("set DF51_COLD")
+	}
+	t.Setenv("ZEROS3_CHUNK_CACHE_MIB", "0")
+	dir := t.TempDir()
+	if d := os.Getenv("DF51_KEEP"); d != "" {
+		dir = d
+	}
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.CreateBucket("b"); err != nil {
+		t.Fatal(err)
+	}
+	want := map[string][32]byte{}
+	var logical int64
+	err = filepath.WalkDir(src, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		b, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		k, _ := filepath.Rel(src, p)
+		want[k] = sha256.Sum256(b)
+		logical += int64(len(b))
+		_, err = s.PutObject("b", k, b, "application/octet-stream", nil)
+		return err
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.Close()
+	if _, err := tierInit(dir, tierCold); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tierPolicySet(dir, tierPolicyRule{Scope: "current", Tier: "cold"}); err != nil {
+		t.Fatal(err)
+	}
+	if p := os.Getenv("DF51_COLD_PROF"); p != "" {
+		f, _ := os.Create(p)
+		pprof.StartCPUProfile(f)
+		defer f.Close()
+	}
+	c0, w0 := df51CPU(), time.Now()
+	rb, err := tierRebalance(dir, rebalanceOptions{Apply: true, TargetBytes: defaultPackTargetBytes, Compress: true})
+	cpu, wall := df51CPU()-c0, time.Since(w0)
+	if os.Getenv("DF51_COLD_PROF") != "" {
+		pprof.StopCPUProfile()
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	var alloc int64
+	h := sha256.New()
+	var names []string
+	filepath.WalkDir(filepath.Join(dir), func(p string, d fs.DirEntry, err error) error {
+		if err == nil && !d.IsDir() && strings.Contains(p, "pack") {
+			var st syscall.Stat_t
+			if syscall.Stat(p, &st) == nil {
+				alloc += st.Blocks * 512
+			}
+			names = append(names, p)
+		}
+		return nil
+	})
+	slices.Sort(names)
+	for _, p := range names {
+		if strings.HasSuffix(p, ".pack") && strings.Contains(p, "cold") {
+			b, _ := os.ReadFile(p)
+			h.Write(b)
+		}
+	}
+	s, err = OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	for k, w := range want {
+		_, b, err := s.GetObject("b", k)
+		if err != nil || sha256.Sum256(b) != w {
+			t.Fatalf("read %s: %v", k, err)
+		}
+	}
+	v, err := s.Verify(true)
+	if err != nil || !v.OK() {
+		t.Fatalf("verify -deep: %v %+v", err, v)
+	}
+	fmt.Printf("DF51COLD\t%s\t%d\t%d\t%d\t%.3f\t%.3f\t%s\t%+v\n", filepath.Base(src), len(want), logical, alloc, cpu.Seconds(), wall.Seconds(), hex.EncodeToString(h.Sum(nil))[:16], rb)
+}
