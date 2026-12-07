@@ -1,0 +1,64 @@
+package main
+
+import (
+	"bytes"
+	"testing"
+)
+
+func TestMA539GroupCutsAndCursorContinuation(t *testing.T) {
+	for _, spec := range []repPQcolSpec{
+		{Phys: repPQTInt32}, {Phys: repPQTInt64}, {Phys: repPQTInt96},
+		{Phys: repPQTFloat}, {Phys: repPQTDouble}, {Phys: repPQTFixedLen, TypeLen: 17},
+	} {
+		width := spec.width()
+		var full []byte
+		parts := map[repPQID][]byte{}
+		get := func(id repPQID) ([]byte, error) { return parts[id], nil }
+		build := repPQstreamWriter{class: "values", emit: func(_ string, id repPQID, data []byte) error {
+			parts[id] = bytes.Clone(data)
+			return nil
+		}}
+		for i, n := range []int{7, 31, 3, 65, 13, 50, 11, 47} {
+			for j := range n * width {
+				build.buf = append(build.buf, byte(i*37+j*19))
+			}
+			full = append(full, build.buf...)
+			build.items = uint64(n)
+			mustOK(t, build.closeGroup())
+			if i%3 == 2 {
+				mustOK(t, build.closeNode())
+			}
+		}
+		mustOK(t, build.finish())
+		ref := repPQstreamRef{nodes: build.nodes, total: uint64(len(full) / width)}
+		for _, p := range []int{0, 3, 7, 29, 40, 82, 155, 190, 211} {
+			for _, count := range []int{16, 17, 32, 61} {
+				forward := [2]*repPQdecoder{{lim: repPQLimits{MaxPage: 65536}, shortFixedValues: true}, {lim: repPQLimits{MaxPage: 65536}, shortFixedValues: true}}
+				v := [2]*repPQcolState{}
+				for i, d := range forward {
+					v[i] = &repPQcolState{spec: spec, v: repPQnewCursor(get, &ref, spec.valueParser(), &d.stats), vnext: uint64(p)}
+					_, e := v[i].v.seek(uint64(p))
+					mustOK(t, e)
+				}
+				a, e := forward[0].readValuesForPage(v[0], count, repPQCompNone)
+				b, f := forward[1].readPlainFixedGroupValues(v[1], count, width)
+				if (e == nil) != (f == nil) || (e != nil && e.Error() != f.Error()) || a.n != b.n || !bytes.Equal(a.buf, b.buf) ||
+					v[0].vnext != v[1].vnext || v[0].v.gp != v[1].v.gp || v[0].v.ei != v[1].v.ei ||
+					v[0].v.ni != v[1].v.ni || forward[0].stats != forward[1].stats {
+					t.Fatalf("range/continuation mismatch width=%d start=%d count=%d: %v %v", width, p, count, e, f)
+				}
+				if e == nil {
+					want := full[p*width : (p+count)*width]
+					if !bytes.Equal(b.buf, want) || cap(b.buf) != len(want) {
+						t.Fatal("exact owned fixed page differed")
+					}
+					ar, an, ae := v[0].v.next()
+					br, bn, be := v[1].v.next()
+					if !bytes.Equal(ar, br) || an != bn || (ae == nil) != (be == nil) {
+						t.Fatal("next record differed")
+					}
+				}
+			}
+		}
+	}
+}
