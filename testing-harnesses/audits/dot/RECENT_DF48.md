@@ -18,3 +18,5 @@
 - MA347 replaces duplicate pack-index key copies with temporary exact ordinals into the already allocated decoded entries. Raw selected SHA-256 b899da7acb337417b36169aab6742d2a77974dda9d7d6cea64c5c34260f837a0. Apply [MA347](MA347/patches/selected.patch) after MA346.
 
 - MA348 verifies full buffered slabs with one serial CRC update while parsing rows in the original order. Raw selected SHA-256 1893773d977f5b3d6c954278a04eaf476b27fe6d330dd5a92f8791af34221c70. Apply [MA348](MA348/patches/selected.patch) after MA347.
+
+- MA350 uses spare ordinal bits as a tag filter; full digest equality is still required. Raw selected SHA-256 815098cc0fd0312950d45ce03ec629c0d39c7a16e58e957495e08af69086a447. Apply [MA350](MA350/patches/selected.patch) after MA348.

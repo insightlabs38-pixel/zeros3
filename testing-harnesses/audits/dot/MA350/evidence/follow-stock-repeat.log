@@ -1,0 +1,84 @@
+round=0 arm=stock-repeat
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA347PackLayout/512/valid-2         	    1482	     47854 ns/op	   60320 B/op	       8 allocs/op
+BenchmarkMA347PackLayout/512/duplicate-last-2         	    1830	     40451 ns/op	   60538 B/op	      13 allocs/op
+BenchmarkMA347PackLayout/4096/valid-2                 	     266	    290767 ns/op	  475424 B/op	       8 allocs/op
+BenchmarkMA347PackLayout/4096/duplicate-last-2        	     192	    303067 ns/op	  475784 B/op	      14 allocs/op
+BenchmarkMA347PackLayout/16384/valid-2                	      76	    920475 ns/op	 1311008 B/op	       8 allocs/op
+BenchmarkMA347PackLayout/16384/duplicate-last-2       	      42	   1441396 ns/op	 1311443 B/op	      15 allocs/op
+BenchmarkMA347PackLayout/65536/valid-2                	      16	   3708604 ns/op	 4456736 B/op	       8 allocs/op
+BenchmarkMA347PackLayout/65536/duplicate-last-2       	      18	   3444834 ns/op	 4457435 B/op	      17 allocs/op
+BenchmarkMA347PackLayout/native/signed-32768-2        	      18	   3582658 ns/op	 4456736 B/op	       8 allocs/op
+PASS
+round=1 arm=stock-repeat
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA347PackLayout/512/valid-2         	    1908	     35458 ns/op	   60320 B/op	       8 allocs/op
+BenchmarkMA347PackLayout/512/duplicate-last-2         	    1915	     36264 ns/op	   60536 B/op	      13 allocs/op
+BenchmarkMA347PackLayout/4096/valid-2                 	     277	    420320 ns/op	  475424 B/op	       8 allocs/op
+BenchmarkMA347PackLayout/4096/duplicate-last-2        	      69	   1362166 ns/op	  475736 B/op	      13 allocs/op
+BenchmarkMA347PackLayout/16384/valid-2                	      33	   1745045 ns/op	 1311008 B/op	       8 allocs/op
+BenchmarkMA347PackLayout/16384/duplicate-last-2       	      78	   1066321 ns/op	 1311485 B/op	      15 allocs/op
+BenchmarkMA347PackLayout/65536/valid-2                	      14	   4874688 ns/op	 4456736 B/op	       8 allocs/op
+BenchmarkMA347PackLayout/65536/duplicate-last-2       	      15	   3854483 ns/op	 4457350 B/op	      16 allocs/op
+BenchmarkMA347PackLayout/native/signed-32768-2        	      12	   5134496 ns/op	 4456736 B/op	       8 allocs/op
+PASS
+round=2 arm=stock-repeat
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA347PackLayout/512/valid-2         	    1515	     40054 ns/op	   60320 B/op	       8 allocs/op
+BenchmarkMA347PackLayout/512/duplicate-last-2         	    1653	     33475 ns/op	   60535 B/op	      13 allocs/op
+BenchmarkMA347PackLayout/4096/valid-2                 	     241	    245292 ns/op	  475424 B/op	       8 allocs/op
+BenchmarkMA347PackLayout/4096/duplicate-last-2        	     186	    343875 ns/op	  475713 B/op	      13 allocs/op
+BenchmarkMA347PackLayout/16384/valid-2                	      62	   1041028 ns/op	 1311009 B/op	       8 allocs/op
+BenchmarkMA347PackLayout/16384/duplicate-last-2       	      74	   1042040 ns/op	 1311504 B/op	      15 allocs/op
+BenchmarkMA347PackLayout/65536/valid-2                	      15	   3896366 ns/op	 4456736 B/op	       8 allocs/op
+BenchmarkMA347PackLayout/65536/duplicate-last-2       	      18	   6848012 ns/op	 4457613 B/op	      18 allocs/op
+BenchmarkMA347PackLayout/native/signed-32768-2        	      12	   4841506 ns/op	 4456754 B/op	       8 allocs/op
+PASS
+round=3 arm=stock-repeat
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA347PackLayout/512/valid-2         	    1588	     48427 ns/op	   60320 B/op	       8 allocs/op
+BenchmarkMA347PackLayout/512/duplicate-last-2         	    1618	     42372 ns/op	   60540 B/op	      13 allocs/op
+BenchmarkMA347PackLayout/4096/valid-2                 	     219	    274378 ns/op	  475424 B/op	       8 allocs/op
+BenchmarkMA347PackLayout/4096/duplicate-last-2        	     261	    246363 ns/op	  475766 B/op	      14 allocs/op
+BenchmarkMA347PackLayout/16384/valid-2                	      58	    949117 ns/op	 1311008 B/op	       8 allocs/op
+BenchmarkMA347PackLayout/16384/duplicate-last-2       	      16	   3650170 ns/op	 1311442 B/op	      14 allocs/op
+BenchmarkMA347PackLayout/65536/valid-2                	       2	  45271340 ns/op	 4456736 B/op	       8 allocs/op
+BenchmarkMA347PackLayout/65536/duplicate-last-2       	      15	   4512169 ns/op	 4457335 B/op	      16 allocs/op
+BenchmarkMA347PackLayout/native/signed-32768-2        	      16	   3686007 ns/op	 4456736 B/op	       8 allocs/op
+PASS
+round=4 arm=stock-repeat
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA347PackLayout/512/valid-2         	    1758	     39076 ns/op	   60320 B/op	       8 allocs/op
+BenchmarkMA347PackLayout/512/duplicate-last-2         	    2179	     42441 ns/op	   60538 B/op	      13 allocs/op
+BenchmarkMA347PackLayout/4096/valid-2                 	     254	    287887 ns/op	  475424 B/op	       8 allocs/op
+BenchmarkMA347PackLayout/4096/duplicate-last-2        	     286	    248098 ns/op	  475753 B/op	      14 allocs/op
+BenchmarkMA347PackLayout/16384/valid-2                	      85	    849747 ns/op	 1311008 B/op	       8 allocs/op
+BenchmarkMA347PackLayout/16384/duplicate-last-2       	      92	    876711 ns/op	 1311433 B/op	      14 allocs/op
+BenchmarkMA347PackLayout/65536/valid-2                	      18	   3656991 ns/op	 4456736 B/op	       8 allocs/op
+BenchmarkMA347PackLayout/65536/duplicate-last-2       	      18	   4646221 ns/op	 4457444 B/op	      17 allocs/op
+BenchmarkMA347PackLayout/native/signed-32768-2        	      16	   4346064 ns/op	 4456736 B/op	       8 allocs/op
+PASS
+round=5 arm=stock-repeat
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA347PackLayout/512/valid-2         	    1581	     39876 ns/op	   60320 B/op	       8 allocs/op
+BenchmarkMA347PackLayout/512/duplicate-last-2         	    1443	     43416 ns/op	   60535 B/op	      13 allocs/op
+BenchmarkMA347PackLayout/4096/valid-2                 	     153	    400505 ns/op	  475424 B/op	       8 allocs/op
+BenchmarkMA347PackLayout/4096/duplicate-last-2        	     157	    396532 ns/op	  475721 B/op	      13 allocs/op
+BenchmarkMA347PackLayout/16384/valid-2                	      61	   1270930 ns/op	 1311009 B/op	       8 allocs/op
+BenchmarkMA347PackLayout/16384/duplicate-last-2       	      78	   1092793 ns/op	 1311488 B/op	      15 allocs/op
+BenchmarkMA347PackLayout/65536/valid-2                	      18	   4006176 ns/op	 4456736 B/op	       8 allocs/op
+BenchmarkMA347PackLayout/65536/duplicate-last-2       	      15	  19225624 ns/op	 4457330 B/op	      16 allocs/op
+BenchmarkMA347PackLayout/native/signed-32768-2        	      12	   5179208 ns/op	 4456736 B/op	       8 allocs/op
+PASS

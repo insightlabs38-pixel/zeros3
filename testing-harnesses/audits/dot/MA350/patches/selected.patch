@@ -1,0 +1,43 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -3259,6 +3259,8 @@
+ 	var seen map[[32]byte]struct{}
+ 	var ordinals []uint32
+ 	var seed maphash.Seed
++	var posMask uint32
++	var posBits int
+ 	bodySHA, err := scanPackLayout(f, size, nil, func(n uint64) {
+ 		entries = make([]packEntry, 0, n)
+ 		if n >= 256 && n <= 1<<25 {
+@@ -3267,19 +3269,26 @@
+ 			// against that entry after hashing.
+ 			ordinals = make([]uint32, 1<<bits.Len64(2*n-1))
+ 			seed = maphash.MakeSeed()
++			posBits = bits.Len64(n) // slot positions are 1..n
++			posMask = (uint32(1) << posBits) - 1
+ 		} else {
+ 			seen = make(map[[32]byte]struct{}, n)
+ 		}
+ 	}, func(i uint64, e *packEntry) error {
+ 		if ordinals != nil {
+ 			mask := uint64(len(ordinals) - 1)
+-			for slot := maphash.Bytes(seed, e.sha[:]) & mask; ; slot = (slot + 1) & mask {
+-				ordinal := ordinals[slot]
+-				if ordinal == 0 {
+-					ordinals[slot] = uint32(i + 1)
++			h := maphash.Bytes(seed, e.sha[:])
++			// A tag avoids following most occupied slots into the retained
++			// records. It never establishes equality: a matching tag must
++			// still match the full digest at the stored ordinal.
++			tag := uint32(h>>32) << posBits
++			for slot := h & mask; ; slot = (slot + 1) & mask {
++				v := ordinals[slot]
++				if v == 0 {
++					ordinals[slot] = tag | uint32(i+1)
+ 					break
+ 				}
+-				if entries[ordinal-1].sha == e.sha {
++				if v & ^posMask == tag && entries[(v&posMask)-1].sha == e.sha {
+ 					return fmt.Errorf("pack: index entry %d repeats chunk %x", i, e.sha)
+ 				}
+ 			}

@@ -1,0 +1,9 @@
+# MA350: Filter ordinal duplicate probes before digest loads
+
+**Selected on MA348.** Use the unused high bits of each uint32 scratch slot for a seeded hash tag; derive the split from the admitted row count rather than lowering the ordinal ceiling. The slot still identifies the decoded row, and every matching tag still compares the complete SHA-256. Buffer size, seed source, probing, index bytes, malformed-input results and fallback boundary are unchanged. The alternate fixed split is not selected.
+
+At 4,096 generated rows the two stock/selected panels were 302/272 and 319/259 µs. The real 1,024-row pack derived from the MA198 generator was 68.57/58.53/74.10 µs stock/selected/stock-repeat (the inherited benchmark label says 32,768); fixed was 73.21 µs. On the 65,536-row real pack the first panel was 3.43/3.50/3.48 ms; the follow-up was 3.67/3.50/4.59 ms. Flat repeated allocation and a smaller digest-comparison CPU profile support the mechanism, not a large-pack or end-to-end speed claim.
+
+The production package's 29 affected tests passed. The original broad race compile was killed by the executor before running tests. A serialized, focused race pass covered the exact pack-layout and short-reader/slab oracles, and standalone vet/build passed. Benchmark and validation logs include the abandoned fixed split and the original compiler interruption.
+
+Apply selected.patch to exact MA348 source SHA-256 1893773d977f5b3d6c954278a04eaf476b27fe6d330dd5a92f8791af34221c70. Result SHA-256 815098cc0fd0312950d45ce03ec629c0d39c7a16e58e957495e08af69086a447. Rebuild both arms with the included layout test, set MA347_NATIVE_PACK to the MA344 or MA198 native pack for the relevant panel, and run the exact tests and BenchmarkMA347PackLayout. Alternate stock, variant, then a stock repeat on the same fixture and Go toolchain.

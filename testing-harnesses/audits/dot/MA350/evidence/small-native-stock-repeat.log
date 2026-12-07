@@ -1,0 +1,48 @@
+round=0 arm=stock-repeat records=1024
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA347PackLayout/native/signed-32768-2         	    1112	     61667 ns/op	  123168 B/op	       8 allocs/op
+PASS
+round=1 arm=stock-repeat records=1024
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA347PackLayout/native/signed-32768-2         	    1035	     86549 ns/op	  123173 B/op	       8 allocs/op
+PASS
+round=2 arm=stock-repeat records=1024
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA347PackLayout/native/signed-32768-2         	    1279	     62012 ns/op	  123168 B/op	       8 allocs/op
+PASS
+round=3 arm=stock-repeat records=1024
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA347PackLayout/native/signed-32768-2         	    1197	     72330 ns/op	  123168 B/op	       8 allocs/op
+PASS
+round=4 arm=stock-repeat records=1024
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA347PackLayout/native/signed-32768-2         	    1408	     60400 ns/op	  123171 B/op	       8 allocs/op
+PASS
+round=5 arm=stock-repeat records=1024
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA347PackLayout/native/signed-32768-2         	     612	    245062 ns/op	  123168 B/op	       8 allocs/op
+PASS
+round=6 arm=stock-repeat records=1024
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA347PackLayout/native/signed-32768-2         	    1111	     75870 ns/op	  123168 B/op	       8 allocs/op
+PASS
+round=7 arm=stock-repeat records=1024
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA347PackLayout/native/signed-32768-2         	     788	     90895 ns/op	  123168 B/op	       8 allocs/op
+PASS

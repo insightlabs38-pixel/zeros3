@@ -1,0 +1,121 @@
+File: both.bin
+Build ID: d0a6b03352ff6e4d9c7d09f32fc79b829282b331
+Type: cpu
+Time: 2026-12-07 00:33:18 EST
+Duration: 2.16s, Total samples = 1.98s (91.83%)
+Showing nodes accounting for 1.98s, 100% of 1.98s total
+      flat  flat%   sum%        cum   cum%
+     0.72s 36.36% 36.36%      1.17s 59.09%  command-line-arguments.readPackLayout.func2
+     0.27s 13.64% 50.00%      0.27s 13.64%  memeqbody
+     0.17s  8.59% 58.59%      1.78s 89.90%  command-line-arguments.scanPackLayout
+     0.17s  8.59% 67.17%      0.17s  8.59%  internal/runtime/syscall/linux.Syscall6
+     0.13s  6.57% 73.74%      0.13s  6.57%  runtime.memclrNoHeapPointers
+     0.11s  5.56% 79.29%      0.11s  5.56%  internal/runtime/maps.memHashAES
+     0.07s  3.54% 82.83%      0.07s  3.54%  hash/crc32.castagnoliSSE42Triple
+     0.03s  1.52% 84.34%      0.03s  1.52%  command-line-arguments.(*packBuilder).addEncoded
+     0.03s  1.52% 85.86%      0.03s  1.52%  command-line-arguments.checkPackLengths
+     0.03s  1.52% 87.37%      0.03s  1.52%  runtime.asyncPreempt
+     0.03s  1.52% 88.89%      0.04s  2.02%  runtime.casgstatus
+     0.02s  1.01% 89.90%      0.13s  6.57%  internal/runtime/maps.MemHash
+     0.02s  1.01% 90.91%      0.02s  1.01%  runtime.lock2
+     0.02s  1.01% 91.92%      0.15s  7.58%  runtime.memhash
+     0.01s  0.51% 92.42%      0.01s  0.51%  command-line-arguments.allZero (inline)
+     0.01s  0.51% 92.93%      0.01s  0.51%  crypto/internal/fips140/sha256.blockSHANI
+     0.01s  0.51% 93.43%      0.01s  0.51%  internal/runtime/atomic.(*Int32).Add (inline)
+     0.01s  0.51% 93.94%      0.01s  0.51%  internal/runtime/atomic.(*UnsafePointer).Load (inline)
+     0.01s  0.51% 94.44%      0.01s  0.51%  runtime.(*mspan).moveInlineMarks
+     0.01s  0.51% 94.95%      0.01s  0.51%  runtime.getempty
+     0.01s  0.51% 95.45%      0.01s  0.51%  runtime.memmove
+     0.01s  0.51% 95.96%      0.01s  0.51%  runtime.nanotime (inline)
+     0.01s  0.51% 96.46%      0.01s  0.51%  runtime.profilealloc
+     0.01s  0.51% 96.97%      0.02s  1.01%  runtime.scanObject
+     0.01s  0.51% 97.47%      0.05s  2.53%  runtime.schedule
+     0.01s  0.51% 97.98%      0.01s  0.51%  runtime.tryDeferToSpanScan
+     0.01s  0.51% 98.48%      0.01s  0.51%  runtime.unlock2
+     0.01s  0.51% 98.99%      0.01s  0.51%  runtime.usleep
+     0.01s  0.51% 99.49%      0.02s  1.01%  runtime.wakep
+     0.01s  0.51%   100%      0.18s  9.09%  syscall.RawSyscall6
+         0     0%   100%      0.13s  6.57%  bufio.(*Reader).Peek
+         0     0%   100%      0.13s  6.57%  bufio.(*Reader).fill
+         0     0%   100%      0.04s  2.02%  command-line-arguments.(*packWriter).startAsync.func2
+         0     0%   100%      0.04s  2.02%  command-line-arguments.BenchmarkMA347PackLayout
+         0     0%   100%      1.78s 89.90%  command-line-arguments.BenchmarkMA347PackLayout.func2
+         0     0%   100%      1.78s 89.90%  command-line-arguments.ma347BenchFile
+         0     0%   100%      0.04s  2.02%  command-line-arguments.ma347Pack
+         0     0%   100%      1.78s 89.90%  command-line-arguments.readPackLayout
+         0     0%   100%      0.19s  9.60%  command-line-arguments.readPackLayout.func1
+         0     0%   100%      0.01s  0.51%  crypto/internal/fips140/sha256.(*Digest).Sum
+         0     0%   100%      0.01s  0.51%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0%   100%      0.01s  0.51%  crypto/internal/fips140/sha256.(*Digest).checkSum
+         0     0%   100%      0.01s  0.51%  crypto/internal/fips140/sha256.block
+         0     0%   100%      0.01s  0.51%  crypto/sha256.Sum256
+         0     0%   100%      0.07s  3.54%  hash/crc32.Update (inline)
+         0     0%   100%      0.07s  3.54%  hash/crc32.archUpdateCastagnoli
+         0     0%   100%      0.07s  3.54%  hash/crc32.update
+         0     0%   100%      0.15s  7.58%  hash/maphash.Bytes
+         0     0%   100%      0.15s  7.58%  hash/maphash.rthash (inline)
+         0     0%   100%      0.13s  6.57%  internal/poll.(*FD).Pread
+         0     0%   100%      0.13s  6.57%  internal/poll.(*FD).Pread.func1 (inline)
+         0     0%   100%      0.04s  2.02%  internal/poll.(*FD).Write
+         0     0%   100%      0.13s  6.57%  internal/poll.ignoringEINTR2[go.shape.int] (inline)
+         0     0%   100%      0.04s  2.02%  internal/poll.ignoringEINTRIO (inline)
+         0     0%   100%      0.01s  0.51%  internal/syscall/unix.Unlinkat
+         0     0%   100%      0.13s  6.57%  io.(*SectionReader).Read
+         0     0%   100%      0.13s  6.57%  os.(*File).ReadAt
+         0     0%   100%      0.04s  2.02%  os.(*File).Write
+         0     0%   100%      0.13s  6.57%  os.(*File).pread (inline)
+         0     0%   100%      0.04s  2.02%  os.(*File).write (inline)
+         0     0%   100%      0.01s  0.51%  os.RemoveAll (inline)
+         0     0%   100%      0.01s  0.51%  os.ignoringEINTR (inline)
+         0     0%   100%      0.01s  0.51%  os.removeAll
+         0     0%   100%      0.01s  0.51%  os.removeAllFrom
+         0     0%   100%      0.01s  0.51%  os.removedirat (inline)
+         0     0%   100%      0.01s  0.51%  os.removedirat.func1 (inline)
+         0     0%   100%      0.01s  0.51%  runtime.(*atomicMSpanPointer).Load (inline)
+         0     0%   100%      0.01s  0.51%  runtime.(*gcWork).init
+         0     0%   100%      0.01s  0.51%  runtime.(*gcWork).tryGetObj
+         0     0%   100%      0.02s  1.01%  runtime.(*mcache).allocLarge
+         0     0%   100%      0.01s  0.51%  runtime.(*mheap).nextSpanForSweep
+         0     0%   100%      0.01s  0.51%  runtime.(*spanSet).pop
+         0     0%   100%      0.01s  0.51%  runtime.(*sweepLocked).sweep
+         0     0%   100%      0.03s  1.52%  runtime.bgsweep
+         0     0%   100%      0.03s  1.52%  runtime.deductAssistCredit
+         0     0%   100%      0.02s  1.01%  runtime.deductSweepCredit
+         0     0%   100%      0.03s  1.52%  runtime.execute
+         0     0%   100%      0.01s  0.51%  runtime.findRunnable
+         0     0%   100%      0.01s  0.51%  runtime.freeDeadSpanSPMCs
+         0     0%   100%      0.01s  0.51%  runtime.freeSomeWbufs
+         0     0%   100%      0.03s  1.52%  runtime.gcAssistAlloc
+         0     0%   100%      0.03s  1.52%  runtime.gcAssistAlloc.func2
+         0     0%   100%      0.03s  1.52%  runtime.gcAssistAlloc1
+         0     0%   100%      0.03s  1.52%  runtime.gcDrainN
+         0     0%   100%      0.07s  3.54%  runtime.goschedImpl
+         0     0%   100%      0.07s  3.54%  runtime.gosched_m
+         0     0%   100%      0.02s  1.01%  runtime.lock (inline)
+         0     0%   100%      0.02s  1.01%  runtime.lockWithRank (inline)
+         0     0%   100%      0.19s  9.60%  runtime.makeslice
+         0     0%   100%      0.19s  9.60%  runtime.mallocgc
+         0     0%   100%      0.16s  8.08%  runtime.mallocgcLarge
+         0     0%   100%      0.08s  4.04%  runtime.mcall
+         0     0%   100%      0.13s  6.57%  runtime.memclrNoHeapPointersChunked
+         0     0%   100%      0.01s  0.51%  runtime.park_m
+         0     0%   100%      0.01s  0.51%  runtime.runqgrab
+         0     0%   100%      0.01s  0.51%  runtime.runqsteal
+         0     0%   100%      0.01s  0.51%  runtime.stealWork
+         0     0%   100%      0.02s  1.01%  runtime.sweepone
+         0     0%   100%      0.03s  1.52%  runtime.systemstack
+         0     0%   100%      0.01s  0.51%  runtime.unlock (inline)
+         0     0%   100%      0.01s  0.51%  runtime.unlockWithRank (inline)
+         0     0%   100%      0.13s  6.57%  syscall.Pread (inline)
+         0     0%   100%      0.05s  2.53%  syscall.Syscall
+         0     0%   100%      0.13s  6.57%  syscall.Syscall6
+         0     0%   100%      0.04s  2.02%  syscall.Write (inline)
+         0     0%   100%      0.13s  6.57%  syscall.pread
+         0     0%   100%      0.04s  2.02%  syscall.write
+         0     0%   100%      1.83s 92.42%  testing.(*B).run1.func1
+         0     0%   100%      1.83s 92.42%  testing.(*B).runN
+         0     0%   100%      0.01s  0.51%  testing.(*B).runN.func1
+         0     0%   100%      0.01s  0.51%  testing.(*common).Cleanup.func1
+         0     0%   100%      0.01s  0.51%  testing.(*common).makeTempDir.func1
+         0     0%   100%      0.01s  0.51%  testing.(*common).runCleanup
+         0     0%   100%      0.01s  0.51%  testing.removeAll
