@@ -1,6 +1,6 @@
 # Audit checkpoint
-- Status: active; owner bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T16:00:45Z; lease until 2026-12-07T16:45:45Z.
+- Status: active; owner bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T16:03:28Z; lease until 2026-12-07T16:48:28Z.
 - Publication: audit/dot only, inside this directory. Protected branches untouched.
-- Native pin: closed DF50 75e1846b45c43710ab76a4e6e11c025f3983cb66 with selected audit source aac824c529afc7386d441e04c79a3de15eec95d1e6908c3682287d2137f58a5d. [Reproduce](RECENT_DF50.md).
-- Selected [MA510](MA510/SELECTED.md) short-only writer over scaled producer and native header memo. [MA512](MA512/RESULT.md) retained the compact lookup without default promotion.
-- Next: [MA511](MA511/PLAN.md) combines the independently verified frame extent atop this precise source; [MA513](MA513/RESULT.md) measured copy opportunity; [MA514](MA514/PLAN.md) tests a scoped owned view. [Journal](indexes/DF49_JOURNAL.tsv).
+- Native pin: closed DF50 with selected source 9def8b200e4ab4d9e3931f47b7bf0e85431cf2d4a47e2d92dfcca665f6526257; [reproduce](RECENT_DF50.md).
+- Selected [MA511](MA511/SELECTED.md) frame-sized Zstd state over MA510. [MA513](MA513/RESULT.md) establishes the prospective copy budget only.
+- Next: qualify [MA514](MA514/PLAN.md) separately, and measure [LR261](LR261/PLAN.md) exact location reuse before considering caching. [Journal](indexes/DF49_JOURNAL.tsv).
