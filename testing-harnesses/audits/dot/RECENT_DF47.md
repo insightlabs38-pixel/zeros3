@@ -8,3 +8,5 @@
 - MA290 extends MA288 with a same-descriptor index and exact output proof for keep-unchanged, plus private reusable scratch. Selected SHA-256: 056eca6048f46eaacbec04efc35e5ae85310d7cea865296cc5414a0e07bdade0. Apply [MA290](MA290/patches/selected.patch) after MA288. No cross-command provenance reuse.
 
 - MA291 extends MA290 by marking repeated exact context words once across ordered proof work rather than once per occurrence. Selected SHA-256: 17d62665c87747549ef25e0625206d1cdc0f159ba59a39c7a4792a4919833744. Apply [MA291](MA291/patches/selected.patch) next. All DF47 live-coverage and context retention rules remain.
+
+- MA293 extends MA291 by replacing per-bucket slices with inline head indexes and a single lazy additional-position array. Selected SHA-256: 5063cfbdbcec9dba437e017824f5cd2326f178df6e334fcb588b80eddfcaeb61. Apply [MA293](MA293/patches/selected.patch) after MA291. Decoder, full-byte string/evidence comparisons and stored formats remain.

@@ -1,0 +1,109 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -37533,10 +37533,12 @@
+ // Anything else -- above all bytes only deleted records held -- refuses the
+ // context (liveCovered). feed is safe for concurrent use.
+ type ctxCover struct {
+-	ctx      []byte
+-	w        int
+-	pow      uint64 // ctxCoverBase^(w-1)
+-	pos      map[uint64][]int32
++	ctx []byte
++	w   int
++	pow uint64 // ctxCoverBase^(w-1)
++	// Bucket heads and next links store position+1; zero marks chain end.
++	pos      map[uint64]int32
++	next     []int32
+ 	repeated map[uint64][]*ctxCoverRepeat291
+ 	filt     []uint64 // 1<<ctxCoverFilterLog bit filter of window hashes
+ 	mu       sync.Mutex
+@@ -37566,7 +37568,7 @@
+ 		return nil
+ 	}
+ 	w := min(ctxCoverWindow, len(ctx))
+-	c := &ctxCover{ctx: ctx, w: w, pos: map[uint64][]int32{}, filt: make([]uint64, 1<<ctxCoverFilterLog/64),
++	c := &ctxCover{ctx: ctx, w: w, pos: make(map[uint64]int32, min(len(ctx)-w+1, 128)), filt: make([]uint64, 1<<ctxCoverFilterLog/64),
+ 		hit: make([]bool, len(ctx)-w+1), left: len(ctx), byte: make([]bool, len(ctx))}
+ 	c.pow = 1
+ 	for range w - 1 {
+@@ -37580,11 +37582,18 @@
+ 		}
+ 		h = h*ctxCoverBase + uint64(b)
+ 		if i >= w-1 {
+-			ps := c.pos[h]
+-			if len(ps) == 1 {
+-				repeated = append(repeated, h)
++			at := int32(i - w + 1)
++			first := c.pos[h]
++			if first != 0 {
++				if c.next == nil {
++					c.next = make([]int32, len(ctx)-w+1)
++				}
++				if c.next[first-1] == 0 {
++					repeated = append(repeated, h)
++				}
++				c.next[at] = first
+ 			}
+-			c.pos[h] = append(ps, int32(i-w+1))
++			c.pos[h] = at + 1
+ 			f := h >> (64 - ctxCoverFilterLog)
+ 			c.filt[f/64] |= 1 << (f % 64)
+ 		}
+@@ -37593,7 +37602,8 @@
+ 		c.repeated = make(map[uint64][]*ctxCoverRepeat291, len(repeated))
+ 		for _, h := range repeated {
+ 			distinct := map[[ctxCoverWindow]byte]*ctxCoverRepeat291{}
+-			for _, p := range c.pos[h] {
++			for ix := c.pos[h]; ix != 0; ix = c.next[ix-1] {
++				p := ix - 1
+ 				var key [ctxCoverWindow]byte
+ 				copy(key[:], ctx[p:int(p)+w])
+ 				g := distinct[key]
+@@ -37656,7 +37666,8 @@
+ 		if c.filt[f/64]&(1<<(f%64)) == 0 {
+ 			continue
+ 		}
+-		for _, p := range c.pos[h] {
++		if ix := c.pos[h]; ix != 0 {
++			p := ix - 1
+ 			if bytes.Equal(c.ctx[p:int(p)+w], data[i-w+1:i+1]) {
+ 				found = append(found, p)
+ 			}
+@@ -37682,8 +37693,8 @@
+ 		if c.filt[f/64]&(1<<(f%64)) == 0 {
+ 			continue
+ 		}
+-		ps := c.pos[h]
+-		if len(ps) > 1 {
++		first := c.pos[h]
++		if first != 0 && c.next[first-1] != 0 {
+ 			for _, g := range c.repeated[h] {
+ 				if !g.claimed.Load() && bytes.Equal(g.key[:w], data[i-w+1:i+1]) &&
+ 					g.claimed.CompareAndSwap(false, true) {
+@@ -37694,7 +37705,8 @@
+ 			}
+ 			continue
+ 		}
+-		for _, p := range ps {
++		for ix := first; ix != 0; ix = c.next[ix-1] {
++			p := ix - 1
+ 			if bytes.Equal(c.ctx[p:int(p)+w], data[i-w+1:i+1]) {
+ 				found = append(found, p)
+ 			}
+@@ -37722,10 +37734,15 @@
+ 		if c.filt[f/64]&(1<<(f%64)) == 0 {
+ 			continue
+ 		}
+-		for _, p := range c.pos[h] {
++		for ix := c.pos[h]; ix != 0; {
++			p := ix - 1
+ 			if bytes.Equal(c.ctx[p:int(p)+w], data[i-w+1:i+1]) {
+ 				return true
+ 			}
++			if c.next == nil {
++				break
++			}
++			ix = c.next[ix-1]
+ 		}
+ 	}
+ 	return false

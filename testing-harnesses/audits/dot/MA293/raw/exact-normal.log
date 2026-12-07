@@ -1,0 +1,30 @@
+=== RUN   TestMA293NativeContextCarry
+MA293NATIVE 0 0 0 24 659112 2547400
+MA293NATIVE 0 0 1 24 490584 2335521
+MA293NATIVE 0 0 2 24 526712 1675386
+MA293NATIVE 1 0 0 0 548656 1249594
+MA293NATIVE 1 0 1 0 471832 1207611
+MA293NATIVE 1 0 2 0 535432 1294803
+--- PASS: TestMA293NativeContextCarry (0.06s)
+=== RUN   TestMA293ProductionParity
+--- PASS: TestMA293ProductionParity (0.13s)
+=== RUN   TestDF46ColdCarryTransports
+=== RUN   TestDF46ColdCarryTransports/carry=true,heavy=false
+=== RUN   TestDF46ColdCarryTransports/carry=false,heavy=false
+=== RUN   TestDF46ColdCarryTransports/carry=true,heavy=true
+--- PASS: TestDF46ColdCarryTransports (4.08s)
+    --- PASS: TestDF46ColdCarryTransports/carry=true,heavy=false (1.34s)
+    --- PASS: TestDF46ColdCarryTransports/carry=false,heavy=false (1.27s)
+    --- PASS: TestDF46ColdCarryTransports/carry=true,heavy=true (1.47s)
+=== RUN   TestDF47PresetKeep
+--- PASS: TestDF47PresetKeep (0.73s)
+=== RUN   TestDF47KeepRefusedForDeletedBytes
+=== RUN   TestDF47KeepRefusedForDeletedBytes/cold=true
+=== RUN   TestDF47KeepRefusedForDeletedBytes/cold=false
+--- PASS: TestDF47KeepRefusedForDeletedBytes (2.52s)
+    --- PASS: TestDF47KeepRefusedForDeletedBytes/cold=true (1.64s)
+    --- PASS: TestDF47KeepRefusedForDeletedBytes/cold=false (0.88s)
+=== RUN   TestDF47CtxCover
+--- PASS: TestDF47CtxCover (0.00s)
+PASS
+ok  	zeros3	7.526s
