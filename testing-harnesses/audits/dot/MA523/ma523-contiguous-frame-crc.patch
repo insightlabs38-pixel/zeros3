@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -19129,6 +19129,28 @@
+ 			sc.ValidEnd, sc.LastSeq, sc.Frames = offset, lastSeq, n
+ 			return sc, applyErr, nil
+ 		}
++		// A complete valid V1 frame already in the reader can be checked
++		// as one byte slice, only when no callback can see the buffer.
++		// Crossings and every questionable frame fall through to the
++		// original scanner and its existing evidence.
++		if !keep && apply == nil && r.Buffered() >= journalHeaderSize+4 {
++			ready, _ := r.Peek(r.Buffered())
++			v := binary.BigEndian.Uint16(ready[4:6])
++			p := binary.BigEndian.Uint32(ready[16:20])
++			q := binary.BigEndian.Uint64(ready[8:16])
++			if v == journalFrameVersion && p <= maxJournalPayload && q == lastSeq+1 &&
++				string(ready[:4]) == journalMagic && journalKnownType(ready[6]) {
++				length := journalHeaderSize + int(p) + 4
++				if length <= len(ready) && int64(length) <= end-offset &&
++					crc32.Checksum(ready[:length-4], castagnoliTable) == binary.BigEndian.Uint32(ready[length-4:length]) {
++					_, _ = r.Discard(length)
++					n++
++					lastSeq, sc.LastStart = q, offset
++					offset += int64(length)
++					continue
++				}
++			}
++		}
+ 		if end-offset < journalHeaderSize {
+ 			if _, rerr := io.ReadFull(r, hdr[:end-offset]); rerr != nil {
+ 				return sc, nil, fmt.Errorf("journal: read failed at offset %d: %w", offset, rerr)

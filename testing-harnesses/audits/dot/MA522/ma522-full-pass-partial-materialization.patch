@@ -1,0 +1,193 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -139722,7 +139722,21 @@
+ func repPQParseRecipe(b []byte, lim repPQLimits) (*repPQRecipe, error) {
+ 	return repPQparseRecipeParts(b, nil, lim)
+ }
++
++type repPQrecipeProjection struct {
++	off, n int64
++}
++
++type repPQprojectedSegment struct {
++	ord int
++	seg repPQSeg
++}
++
+ func repPQparseRecipeParts(b []byte, members []repMember, lim repPQLimits) (*repPQRecipe, error) {
++	return repPQparseRecipePartsRange(b, members, lim, nil)
++}
++
++func repPQparseRecipePartsRange(b []byte, members []repMember, lim repPQLimits, proj *repPQrecipeProjection) (*repPQRecipe, error) {
+ 	lim = lim.norm()
+ 	r := &repPQrrd{b: b}
+ 	ver := r.byte()
+@@ -139791,7 +139805,21 @@
+ 	if nsegs > uint64(len(b)) {
+ 		r.fail("%d segments in %d bytes", nsegs, len(b))
+ 	}
+-	out.Segs = make([]repPQSeg, 0, min(nsegs, 1<<16))
++	// Full validation still walks every segment. Only canonical split
++	// readers and small ranges in wide recipes request a projection.
++	var first, end int64
++	project := proj != nil && members != nil && ncols >= 64 && nsegs >= ncols*2 &&
++		proj.off >= 0 && proj.off <= out.Size && proj.n > 0 && proj.n <= 8<<10 &&
++		proj.n < out.Size && proj.n <= out.Size-proj.off
++	var kept []repPQprojectedSegment
++	var dicts []repPQSeg
++	var deferredMemberErr error
++	if project {
++		first, end = proj.off, proj.off+proj.n
++		kept = make([]repPQprojectedSegment, 0, 8)
++	} else {
++		out.Segs = make([]repPQSeg, 0, min(nsegs, 1<<16))
++	}
+ 	vpos := make([]uint64, len(out.Cols))
+ 	lpos := make([]uint64, len(out.Cols))
+ 	lastDict := make([]int, len(out.Cols))
+@@ -139925,7 +139953,45 @@
+ 		if off > out.Size {
+ 			r.fail("segments run past the declared size %d", out.Size)
+ 		}
+-		out.Segs = append(out.Segs, s)
++		if !project {
++			out.Segs = append(out.Segs, s)
++			continue
++		}
++		// The full parser checks segment references after final extent,
++		// stream totals and directory shape. Keep the first same error
++		// (including in entirely unselected segments) in that position.
++		if deferredMemberErr == nil {
++			deferredMemberErr = repPQcheckSegMembers(&s, ndig)
++		}
++		if s.Kind == repPQSegDict && s.Off < end {
++			if dicts == nil {
++				dicts = make([]repPQSeg, len(out.Cols))
++			}
++			dicts[s.Col] = s
++		}
++		if s.Total == 0 || off <= first || s.Off >= end {
++			continue
++		}
++		if s.DictSeg >= 0 {
++			if dicts == nil {
++				return repPQparseRecipeParts(b, members, lim)
++			}
++			have := false
++			for _, item := range kept {
++				if item.ord == s.DictSeg {
++					have = true
++					break
++				}
++			}
++			if !have {
++				kept = append(kept, repPQprojectedSegment{s.DictSeg, dicts[s.Col]})
++			}
++		}
++		kept = append(kept, repPQprojectedSegment{int(i), s})
++		if len(kept) > 128 {
++			// Highly fragmented requests do not benefit from projection.
++			return repPQparseRecipeParts(b, members, lim)
++		}
+ 	}
+ 	if r.err != nil {
+ 		return nil, r.err
+@@ -139958,28 +140024,26 @@
+ 		}
+ 	}
+ 
+-	check := func(m int, what string) error {
+-		if m < 0 || uint64(m) >= ndig {
+-			return repPQrecipeErr("%s member %d", what, m)
+-		}
+-		return nil
+-	}
+-	for i := range out.Segs {
+-		s := &out.Segs[i]
+-		switch s.Kind {
+-		case repPQSegFrameComp, repPQSegOpaque:
+-			if err := check(s.Member, "payload"); err != nil {
+-				return nil, err
+-			}
+-		case repPQSegDict:
+-			if s.DictExplicit {
+-				if err := check(s.Member, "dictionary"); err != nil {
+-					return nil, err
++	if project {
++		if deferredMemberErr != nil {
++			return nil, deferredMemberErr
++		}
++		slices.SortFunc(kept, func(a, b repPQprojectedSegment) int { return cmp.Compare(a.ord, b.ord) })
++		out.Segs = make([]repPQSeg, 0, len(kept))
++		for _, item := range kept {
++			seg := item.seg
++			if seg.DictSeg >= 0 {
++				old := seg.DictSeg
++				seg.DictSeg = sort.Search(len(kept), func(i int) bool { return kept[i].ord >= old })
++				if seg.DictSeg == len(kept) || kept[seg.DictSeg].ord != old {
++					return repPQparseRecipeParts(b, members, lim)
+ 				}
+ 			}
++			out.Segs = append(out.Segs, seg)
+ 		}
+-		if (s.Kind == repPQSegData || s.Kind == repPQSegDict) && repPQcompNeedsMember(s.Comp) {
+-			if err := check(s.CompMember, "compression"); err != nil {
++	} else {
++		for i := range out.Segs {
++			if err := repPQcheckSegMembers(&out.Segs[i], ndig); err != nil {
+ 				return nil, err
+ 			}
+ 		}
+@@ -140001,6 +140065,19 @@
+ 	return out, nil
+ }
+ 
++func repPQcheckSegMembers(s *repPQSeg, ndig uint64) error {
++	if (s.Kind == repPQSegFrameComp || s.Kind == repPQSegOpaque) && uint64(s.Member) >= ndig {
++		return repPQrecipeErr("payload member %d", s.Member)
++	}
++	if s.Kind == repPQSegDict && s.DictExplicit && uint64(s.Member) >= ndig {
++		return repPQrecipeErr("dictionary member %d", s.Member)
++	}
++	if (s.Kind == repPQSegData || s.Kind == repPQSegDict) && repPQcompNeedsMember(s.Comp) && uint64(s.CompMember) >= ndig {
++		return repPQrecipeErr("compression member %d", s.CompMember)
++	}
++	return nil
++}
++
+ // Port source: zeros3-z3/parquetz3/rle.go
+ func repPQappendUv(b []byte, v uint64) []byte { return binary.AppendUvarint(b, v) }
+ 
+@@ -141828,6 +141905,10 @@
+ 
+ // Port source: zeros3-z3/repz3/kinds/parquet.go
+ func repSCparquetReadRecipe(c *repCall) (*repPQRecipe, error) {
++	return repSCparquetReadRecipeMode(c, nil)
++}
++
++func repSCparquetReadRecipeMode(c *repCall, proj *repPQrecipeProjection) (*repPQRecipe, error) {
+ 	if len(c.Rep.Members) > 1<<18 || len(c.Rep.Recipe) > 16<<20 {
+ 		return nil, errRepLimit
+ 	}
+@@ -141836,7 +141917,7 @@
+ 			return nil, fmt.Errorf("%w: Parquet member %d is not a stored component", errRepCorrupt, i)
+ 		}
+ 	}
+-	r, err := repPQparseRecipeParts(c.Rep.Recipe, c.Rep.Members, repStructuredParquetLimits())
++	r, err := repPQparseRecipePartsRange(c.Rep.Recipe, c.Rep.Members, repStructuredParquetLimits(), proj)
+ 	if err != nil {
+ 		// Noncanonical recipe splits still take the established parser and proof.
+ 		_, r, err = repSCparquetParse(c)
+@@ -141883,7 +141964,11 @@
+ 	if c.Rep.Kind != repKindParquet {
+ 		return repPQRangeStats{}, errors.New("kinds: not a Parquet representation")
+ 	}
+-	rec, err := repSCparquetReadRecipe(c)
++	var proj *repPQrecipeProjection
++	if n > 0 && n <= 8<<10 {
++		proj = &repPQrecipeProjection{off, n}
++	}
++	rec, err := repSCparquetReadRecipeMode(c, proj)
+ 	if err != nil {
+ 		return repPQRangeStats{}, err
+ 	}

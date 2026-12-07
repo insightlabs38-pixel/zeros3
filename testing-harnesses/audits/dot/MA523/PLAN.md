@@ -1,0 +1,5 @@
+# MA523: price one contiguous CRC on already-buffered valid V1 frames
+
+MA517 isolated removal of the payload copy by keeping the previous CRC split. This independent candidate uses a whole already-buffered frame, requires the same magic/version/type/length/checksum/sequence and scanned-end checks, and accepts it only in validation-only mode where the temporary view cannot escape. If any check is uncertain or the frame crosses a buffer, the original path performs its normal reads and reports the exact original evidence. No change to writes, grouped replay, callbacks, frame limits or recovery decisions.
+
+Use identical pinned native compact and JSON journals from MA517. Same-machine mirror eight processes across original, full-frame candidate, the previous copy-only candidate, and the repeated same-binary alias. Keep the same gate, >8% stable process CPU in both physical file validation lanes, exact bytes/counts/call accounting and apply controls; report independent effects, not a new default if only one mode wins.
