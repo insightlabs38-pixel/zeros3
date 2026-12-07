@@ -1,0 +1,125 @@
+package main
+
+import (
+	"context"
+	"os"
+	"path/filepath"
+	"runtime"
+	"runtime/pprof"
+	"testing"
+	"time"
+)
+
+func TestLR276VerifyCPU(t *testing.T) {
+	input, out := os.Getenv("LR273_INPUTS"), os.Getenv("LR276_OUT")
+	if input == "" || out == "" || os.Getenv("TMPDIR") == "" {
+		t.Fatal("require pinned inputs, output and scoped native store")
+	}
+	useLooseLayout(t, "create local sealed maintenance fixture")
+	t.Setenv("ZEROS3_CHUNK_CACHE_MIB", "0")
+	for _, family := range []struct {
+		name string
+		revs []string
+	}{
+		{"curl", []string{"curl-8.20.0", "curl-8.21.0", "curl-8.23.0"}},
+		{"lua", []string{"lua-5.4.6", "lua-5.4.8", "lua-5.4.9"}},
+	} {
+		t.Run(family.name, func(t *testing.T) {
+			l := newAuthLab(t)
+			for _, name := range family.revs {
+				b, e := os.ReadFile(filepath.Join(input, name+".tar.gz"))
+				mustOK(t, e)
+				l.put("release.tar.gz", b)
+			}
+			l.offline(func() {
+				x, e := compactStore(l.dir, repSmallCompact())
+				mustOK(t, e)
+				if x.PacksWritten == 0 {
+					t.Fatal("not a sealed native pack")
+				}
+			})
+			want, e := l.s.Verify(true)
+			mustOK(t, e)
+			if !want.OK() {
+				t.Fatal("priming native deep Verify failed")
+			}
+			l.exact("before")
+			// Disable extent recording in both modes; phase boundaries alone are observed.
+			if lr273Capture != nil {
+				t.Fatal("extent recording would pollute CPU")
+			}
+			for _, profiled := range []bool{false, true} {
+				t.Run(map[bool]string{false: "process-counter", true: "labeled-profile"}[profiled], func(t *testing.T) {
+					ctx := context.Background()
+					labels := map[string]context.Context{}
+					names := []string{"pre", "reachability", "packs", "journal", "whole", "representations", "authority", "inventory"}
+					for _, n := range names {
+						labels[n] = pprof.WithLabels(ctx, pprof.Labels("verify_phase", n))
+					}
+					if profiled {
+						f, e := os.Create(filepath.Join(out, family.name+".cpu.pprof"))
+						mustOK(t, e)
+						defer f.Close()
+						mustOK(t, pprof.StartCPUProfile(f))
+						defer pprof.StopCPUProfile()
+					}
+					defer pprof.SetGoroutineLabels(ctx)
+					p0 := lr266ReadBytes(t)
+					type entry struct{ cpu, wall time.Duration }
+					got := map[string]entry{}
+					calls := map[string]int{}
+					start := ma483CPU(t)
+					trials := 0
+					for ; trials < 512; trials++ {
+						phase := "pre"
+						if profiled {
+							pprof.SetGoroutineLabels(labels[phase])
+						}
+						pc, wall := ma483CPU(t), time.Now()
+						lr273Role = func(next string) {
+							wc := time.Since(wall)
+							c := ma483CPU(t)
+							x := got[phase]
+							x.cpu += c - pc
+							x.wall += wc
+							got[phase] = x
+							calls[phase]++
+							phase = next
+							if profiled {
+								pprof.SetGoroutineLabels(labels[next])
+							}
+							pc, wall = c, time.Now()
+						}
+						v, e := l.s.Verify(true)
+						lr273Role = nil
+						w := time.Since(wall)
+						c := ma483CPU(t)
+						x := got[phase]
+						x.cpu += c - pc
+						x.wall += w
+						got[phase] = x
+						calls[phase]++
+						mustOK(t, e)
+						if !v.OK() || v.ChunksChecked != want.ChunksChecked || v.ManifestsChecked != want.ManifestsChecked || v.AuthorityBodies != want.AuthorityBodies {
+							t.Fatal("exact verification result changed")
+						}
+						if c-start >= 1500*time.Millisecond {
+							trials++
+							break
+						}
+					}
+					p1 := lr266ReadBytes(t)
+					for _, n := range names {
+						if calls[n] != trials {
+							t.Fatalf("%s count %d != %d", n, calls[n], trials)
+						}
+						a := got[n]
+						t.Logf("LR276 family=%s profile=%t phase=%s trials=%d cpuNS=%d wallNS=%d", family.name, profiled, n, trials, a.cpu.Nanoseconds(), a.wall.Nanoseconds())
+					}
+					t.Logf("LR276 family=%s profile=%t proof=%d/%d readBytes=%d maxprocs=%d", family.name, profiled, want.ManifestsChecked, want.ChunksChecked, p1-p0, runtime.GOMAXPROCS(0))
+				})
+			}
+			l.exact("after")
+		})
+	}
+}
