@@ -1,0 +1,13 @@
+=== RUN   TestLR211StoredBlockRange
+=== RUN   TestLR211StoredBlockRange/text
+    lr211_stored_block_probe_test.go:138: LR211 shape text ranges 48 exact_direct 0 exact_fallback 48 index_B 7 entries 1 requested_B 192513 unit_only_plain_B 12047279 projected_plain_B 12047279
+=== RUN   TestLR211StoredBlockRange/mixed
+    lr211_stored_block_probe_test.go:138: LR211 shape mixed ranges 48 exact_direct 25 exact_fallback 23 index_B 75 entries 9 requested_B 192513 unit_only_plain_B 11131559 projected_plain_B 6197708
+=== RUN   TestLR211StoredBlockRange/mostly-stored
+    lr211_stored_block_probe_test.go:138: LR211 shape mostly-stored ranges 48 exact_direct 42 exact_fallback 6 index_B 282 entries 32 requested_B 192513 unit_only_plain_B 31260565 projected_plain_B 5136091
+--- PASS: TestLR211StoredBlockRange (0.66s)
+    --- PASS: TestLR211StoredBlockRange/text (0.32s)
+    --- PASS: TestLR211StoredBlockRange/mixed (0.25s)
+    --- PASS: TestLR211StoredBlockRange/mostly-stored (0.10s)
+PASS
+ok  	zeros3	0.673s

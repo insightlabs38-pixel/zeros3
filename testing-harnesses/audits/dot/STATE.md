@@ -1,5 +1,5 @@
 # Audit checkpoint
-- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T08:44:45Z; lease until 2026-12-07T09:29:45Z.
+- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T08:46:07Z; lease until 2026-12-07T09:31:07Z.
 - MA374 and MA375 map/ordinal planning environments tested; validating monotone branch against native bundles.
 - MA380 native page revision allocation complete; exploring small logical pages over a consolidated physical layout.
 - LR203 and LR204 reproduce native physical packed-page economics and retention.
@@ -34,3 +34,4 @@
 - LR212 bounded 95-commit lifetime placement model shows fewer copies can leave more bytes in open groups; no default.
 - MA417 isolated native canonical temp ownership passes byte-exact read during unrelated teardown and three race runs. Retain candidate outside selected chain.
 - MA413/414 ZIP-only stored-range read and canonical writer selected on MA410. Native, producer, race, static and exact reconstruction passed; source d454604fa6eca20cb7af7357e6faa04b14f12a57355566f2f4da5c90d246c390.
+- LR211 native exact stored-DEFLATE sidecar projection cut mostly-stored simulated read bytes 31.26→5.14MB; unsupported seams retain predictive reader.
