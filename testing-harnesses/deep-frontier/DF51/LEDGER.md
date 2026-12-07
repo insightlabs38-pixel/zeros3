@@ -67,3 +67,4 @@
 - 2026-12-07T23:37:45Z e240c249: targeted race 66 selected: 55 pass + 11 skip, 0 races (raw/race); post-holdout L1 one rep
   (labeled, not a gate): packs identical to DF50 and to the h51 candidate in 7/7 families; fast PASS (raw/fast).
   a9881da2 receipts kept as raw/*-a9881da2. root-qualify next. lease until 2026-12-08T00:22:45Z
+- 2026-12-07T23:47:54Z root-qualify strict PASS on e240c249: 2307 = 2059 + 248, +3 DF51 tests vs DF50, none removed, no status change (raw/qual; test binary b09ae43d); costs and baseline refreshed; authority running. lease until 2026-12-08T00:32:54Z

@@ -21,6 +21,9 @@
   size of the best stage-0 net (no dictionary and a kept dictionary always continue). DF33's rule then picks
   among survivors on all blocks. Choices are deterministic; they can differ from full trials (dev: 0 of 111
   batches by probe net; one DF33 fixture picked a dictionary that stores 3.6% less of the actual batch).
+  Codings are kept per candidate index; a missing candidate (DF23's sample can be nil) is not coded. The
+  first frozen engine a9881da2 keyed them by dictionary pointer, so two nil candidates wrote one slot list
+  concurrently (race lane attempt 1; identical bytes, no output effect); e240c249 is the fix.
 
 ## Rejected (code/lifetime-cover.patch, base fb8e100d)
 - **Lifetime-aware COVER (D47-I1):** dictionary bytes restricted to 16-byte windows that >= h distinct sample
