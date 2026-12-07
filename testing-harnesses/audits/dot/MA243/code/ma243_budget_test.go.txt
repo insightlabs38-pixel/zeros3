@@ -1,0 +1,98 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"testing"
+)
+
+func TestMA243BudgetedPhysical(t *testing.T) {
+	for _, name := range []string{"prefix-window", "oscillating-families", "narrow-tail"} {
+		n := 9
+		if name == "narrow-tail" {
+			n = 12
+		}
+		roots := []ma241Root{}
+		vals := map[lr150Key][]byte{}
+		for ep := range n {
+			rows := lr154Rows(name, ep)
+			seed := sha256.Sum256([]byte("LR154 " + name))
+			b := newMetadataTree(seed, func(k lr150Key, v []byte) error {
+				if sha256.Sum256(v) != k {
+					return fmt.Errorf("bad digest")
+				}
+				vals[k] = bytes.Clone(v)
+				return nil
+			})
+			for _, r := range rows {
+				if e := b.add([]byte(r.key), &r.value); e != nil {
+					t.Fatal(e)
+				}
+			}
+			top, e := b.finish()
+			if e != nil {
+				t.Fatal(e)
+			}
+			out := ma241Root{digest: top.sum, rows: rows}
+			_, _, e = walkMetadataTreeHooks177(top.sum, func(k lr150Key) ([]byte, error) { out.keys = append(out.keys, k); return vals[k], nil }, func([]byte, *objectEntry) error { return nil }, nil, nil)
+			if e != nil {
+				t.Fatal(e)
+			}
+			roots = append(roots, out)
+		}
+		modes := []string{"hash", "soft", "fit", "walk", "hash-copy"}
+		arms := map[string]*ma241Arm{}
+		for _, mode := range modes {
+			m := mode
+			if m == "hash-copy" {
+				m = "hash"
+			}
+			arms[mode] = ma241Create(t, roots, vals, m)
+		}
+		for after := range n + 1 {
+			for _, mode := range modes {
+				x := arms[mode]
+				if after > 0 {
+					x.expire(t, roots[after:])
+				}
+				phys, files := lr150Physical(t, x.dir.pack)
+				var mapped int64
+				regions := 0
+				for j, p := range x.packs {
+					if x.active[j] {
+						_, b, count := ma241Mapped(t, p.path)
+						mapped += b
+						regions += count
+					}
+				}
+				fmt.Printf("MA243ALLOC %s %s %d %d %d %d %d\n", name, mode, after, files, phys, mapped, regions)
+				if mapped > phys || after == n && (phys != 0 || len(x.index.entries) != 0) {
+					t.Fatal("retirement accounting")
+				}
+			}
+			if after == n {
+				continue
+			}
+			checks := 1
+			if after == 0 || after == n-1 {
+				checks = 5
+			}
+			var wantV, wantB int
+			for rep := range checks {
+				for i := range modes {
+					j := (after + i + rep) % len(modes)
+					mode := modes[j]
+					v, b, o, ns := arms[mode].walk(t, roots[after:], 8)
+					if i == 0 && rep == 0 {
+						wantV, wantB = v, b
+					}
+					if wantV != v || wantB != b {
+						t.Fatal(name, mode, after, v, b, wantV, wantB)
+					}
+					fmt.Printf("MA243IO %s %s %d %d %d %d %d %d\n", name, mode, after, rep, v, b, o, ns.Nanoseconds())
+				}
+			}
+		}
+	}
+}

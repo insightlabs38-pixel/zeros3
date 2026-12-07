@@ -1,0 +1,16 @@
+--- a/ma241_placement_test.go
++++ b/ma241_placement_test.go
+@@ -19,6 +19,13 @@
+ type ma241Rank struct{ birth, rank, share int }
+ 
+ func ma241Plan(rs []ma241Root, values map[lr150Key][]byte, mode string) [][]lr150Key {
++	if mode == "fit" {
++		if len(ma241Plan(rs, values, "hash")) <= 8 {
++			mode = "soft"
++		} else {
++			mode = "walk"
++		}
++	}
+ 	ranks := map[lr150Key]ma241Rank{}
+ 	for ep, r := range rs {
+ 		for pos, k := range r.keys {
