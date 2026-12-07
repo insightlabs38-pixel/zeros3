@@ -1,0 +1,38 @@
+=== RUN   TestLR232TracePartition
+=== RUN   TestLR232TracePartition/lua
+LR232 {"alloc":446464,"family":"lua","lane":"uniform8","mean_count":8.4375,"mean_source_B":69080,"p95_B":98304,"p95_count":12,"pieces":46,"workload":"uniform"}
+LR232 {"alloc":446464,"family":"lua","lane":"uniform8","mean_count":7.5,"mean_source_B":61400,"p95_B":81920,"p95_count":10,"pieces":46,"workload":"west"}
+LR232 {"alloc":446464,"family":"lua","lane":"uniform8","mean_count":8.4375,"mean_source_B":68924,"p95_B":81920,"p95_count":10,"pieces":46,"workload":"drift-east"}
+LR232 {"alloc":442368,"family":"lua","lane":"uniform32","mean_count":3.515625,"mean_source_B":112249,"p95_B":131072,"p95_count":4,"pieces":12,"workload":"uniform"}
+LR232 {"alloc":442368,"family":"lua","lane":"uniform32","mean_count":2.90625,"mean_source_B":93756,"p95_B":131072,"p95_count":4,"pieces":12,"workload":"west"}
+LR232 {"alloc":442368,"family":"lua","lane":"uniform32","mean_count":3.671875,"mean_source_B":105271,"p95_B":131072,"p95_count":4,"pieces":12,"workload":"drift-east"}
+LR232 {"alloc":442368,"family":"lua","lane":"trained+0K","mean_count":3.40625,"mean_source_B":100473,"p95_B":163840,"p95_count":5,"pieces":12,"workload":"uniform"}
+LR232 {"alloc":442368,"family":"lua","lane":"trained+0K","mean_count":2.5625,"mean_source_B":67516,"p95_B":106496,"p95_count":4,"pieces":12,"workload":"west"}
+LR232 {"alloc":442368,"family":"lua","lane":"trained+0K","mean_count":2.859375,"mean_source_B":91447,"p95_B":95804,"p95_count":3,"pieces":12,"workload":"drift-east"}
+LR232 {"alloc":442368,"family":"lua","lane":"trained+8K","mean_count":3.40625,"mean_source_B":100473,"p95_B":163840,"p95_count":5,"pieces":12,"workload":"uniform"}
+LR232 {"alloc":442368,"family":"lua","lane":"trained+8K","mean_count":2.5625,"mean_source_B":67516,"p95_B":106496,"p95_count":4,"pieces":12,"workload":"west"}
+LR232 {"alloc":442368,"family":"lua","lane":"trained+8K","mean_count":2.859375,"mean_source_B":91447,"p95_B":95804,"p95_count":3,"pieces":12,"workload":"drift-east"}
+LR232 {"alloc":442368,"family":"lua","lane":"trained+32K","mean_count":3.125,"mean_source_B":118360,"p95_B":212992,"p95_count":5,"pieces":12,"workload":"uniform"}
+LR232 {"alloc":442368,"family":"lua","lane":"trained+32K","mean_count":2.171875,"mean_source_B":76376,"p95_B":106496,"p95_count":3,"pieces":12,"workload":"west"}
+LR232 {"alloc":442368,"family":"lua","lane":"trained+32K","mean_count":2.171875,"mean_source_B":90684,"p95_B":90112,"p95_count":3,"pieces":12,"workload":"drift-east"}
+=== RUN   TestLR232TracePartition/nginx
+LR232 {"alloc":1376256,"family":"nginx","lane":"uniform8","mean_count":7.703125,"mean_source_B":63104,"p95_B":106496,"p95_count":13,"pieces":157,"workload":"uniform"}
+LR232 {"alloc":1376256,"family":"nginx","lane":"uniform8","mean_count":6.828125,"mean_source_B":55936,"p95_B":90112,"p95_count":11,"pieces":157,"workload":"west"}
+LR232 {"alloc":1376256,"family":"nginx","lane":"uniform8","mean_count":6.4375,"mean_source_B":52498,"p95_B":106496,"p95_count":13,"pieces":157,"workload":"drift-east"}
+LR232 {"alloc":1355776,"family":"nginx","lane":"uniform32","mean_count":4.484375,"mean_source_B":146944,"p95_B":294912,"p95_count":9,"pieces":40,"workload":"uniform"}
+LR232 {"alloc":1355776,"family":"nginx","lane":"uniform32","mean_count":3.359375,"mean_source_B":110080,"p95_B":163840,"p95_count":5,"pieces":40,"workload":"west"}
+LR232 {"alloc":1355776,"family":"nginx","lane":"uniform32","mean_count":3.484375,"mean_source_B":112402,"p95_B":229376,"p95_count":7,"pieces":40,"workload":"drift-east"}
+LR232 {"alloc":1355776,"family":"nginx","lane":"trained+0K","mean_count":4.359375,"mean_source_B":152279,"p95_B":327680,"p95_count":8,"pieces":40,"workload":"uniform"}
+LR232 {"alloc":1355776,"family":"nginx","lane":"trained+0K","mean_count":4.171875,"mean_source_B":81280,"p95_B":188416,"p95_count":7,"pieces":40,"workload":"west"}
+LR232 {"alloc":1355776,"family":"nginx","lane":"trained+0K","mean_count":3.46875,"mean_source_B":119784,"p95_B":327680,"p95_count":8,"pieces":40,"workload":"drift-east"}
+LR232 {"alloc":1355776,"family":"nginx","lane":"trained+8K","mean_count":4.40625,"mean_source_B":141399,"p95_B":294912,"p95_count":8,"pieces":40,"workload":"uniform"}
+LR232 {"alloc":1355776,"family":"nginx","lane":"trained+8K","mean_count":3.53125,"mean_source_B":81920,"p95_B":155648,"p95_count":6,"pieces":40,"workload":"west"}
+LR232 {"alloc":1355776,"family":"nginx","lane":"trained+8K","mean_count":3.53125,"mean_source_B":114536,"p95_B":294912,"p95_count":8,"pieces":40,"workload":"drift-east"}
+LR232 {"alloc":1355776,"family":"nginx","lane":"trained+32K","mean_count":4.34375,"mean_source_B":138583,"p95_B":253952,"p95_count":8,"pieces":40,"workload":"uniform"}
+LR232 {"alloc":1355776,"family":"nginx","lane":"trained+32K","mean_count":3.09375,"mean_source_B":96896,"p95_B":163840,"p95_count":6,"pieces":40,"workload":"west"}
+LR232 {"alloc":1355776,"family":"nginx","lane":"trained+32K","mean_count":3.5625,"mean_source_B":115944,"p95_B":262144,"p95_count":8,"pieces":40,"workload":"drift-east"}
+--- PASS: TestLR232TracePartition (5.44s)
+    --- PASS: TestLR232TracePartition/lua (2.35s)
+    --- PASS: TestLR232TracePartition/nginx (3.09s)
+PASS
+ok  	zeros3	5.449s

@@ -1,0 +1,40 @@
+=== RUN   TestLR231SharedReleaseAuthority
+=== RUN   TestLR231SharedReleaseAuthority/lua/0/pin_false
+LR231 {"before_alloc":774144,"family":"lua","fixed_B":0,"manifest_alloc":0,"old_live":5,"old_present":5,"old_total":5,"pack_alloc":442368,"pin":false,"program_bytes":5857,"source_pieces":5,"total_alloc":471040}
+=== RUN   TestLR231SharedReleaseAuthority/lua/0/pin_true
+LR231 {"before_alloc":774144,"family":"lua","fixed_B":0,"manifest_alloc":0,"old_live":5,"old_present":5,"old_total":5,"pack_alloc":442368,"pin":true,"program_bytes":5857,"source_pieces":5,"total_alloc":471040}
+=== RUN   TestLR231SharedReleaseAuthority/lua/32768/pin_false
+LR231 {"before_alloc":774144,"family":"lua","fixed_B":32768,"manifest_alloc":0,"old_live":5,"old_present":5,"old_total":5,"pack_alloc":819200,"pin":false,"program_bytes":6477,"source_pieces":12,"total_alloc":847872}
+=== RUN   TestLR231SharedReleaseAuthority/lua/32768/pin_true
+LR231 {"before_alloc":774144,"family":"lua","fixed_B":32768,"manifest_alloc":0,"old_live":0,"old_present":0,"old_total":5,"pack_alloc":446464,"pin":true,"program_bytes":6477,"source_pieces":12,"total_alloc":475136}
+=== RUN   TestLR231SharedReleaseAuthority/lua/8192/pin_false
+LR231 {"before_alloc":774144,"family":"lua","fixed_B":8192,"manifest_alloc":0,"old_live":5,"old_present":5,"old_total":5,"pack_alloc":823296,"pin":false,"program_bytes":9432,"source_pieces":46,"total_alloc":851968}
+=== RUN   TestLR231SharedReleaseAuthority/lua/8192/pin_true
+LR231 {"before_alloc":774144,"family":"lua","fixed_B":8192,"manifest_alloc":0,"old_live":0,"old_present":0,"old_total":5,"pack_alloc":450560,"pin":true,"program_bytes":9432,"source_pieces":46,"total_alloc":479232}
+=== RUN   TestLR231SharedReleaseAuthority/nginx/0/pin_false
+LR231 {"before_alloc":2605056,"family":"nginx","fixed_B":0,"manifest_alloc":0,"old_live":21,"old_present":21,"old_total":21,"pack_alloc":1359872,"pin":false,"program_bytes":21710,"source_pieces":21,"total_alloc":1388544}
+=== RUN   TestLR231SharedReleaseAuthority/nginx/0/pin_true
+LR231 {"before_alloc":2605056,"family":"nginx","fixed_B":0,"manifest_alloc":0,"old_live":21,"old_present":21,"old_total":21,"pack_alloc":1359872,"pin":true,"program_bytes":21710,"source_pieces":21,"total_alloc":1388544}
+=== RUN   TestLR231SharedReleaseAuthority/nginx/32768/pin_false
+LR231 {"before_alloc":2605056,"family":"nginx","fixed_B":32768,"manifest_alloc":0,"old_live":21,"old_present":21,"old_total":21,"pack_alloc":2650112,"pin":false,"program_bytes":23310,"source_pieces":40,"total_alloc":2678784}
+=== RUN   TestLR231SharedReleaseAuthority/nginx/32768/pin_true
+LR231 {"before_alloc":2605056,"family":"nginx","fixed_B":32768,"manifest_alloc":0,"old_live":0,"old_present":0,"old_total":21,"pack_alloc":1363968,"pin":true,"program_bytes":23310,"source_pieces":40,"total_alloc":1392640}
+=== RUN   TestLR231SharedReleaseAuthority/nginx/8192/pin_false
+LR231 {"before_alloc":2605056,"family":"nginx","fixed_B":8192,"manifest_alloc":0,"old_live":21,"old_present":21,"old_total":21,"pack_alloc":2670592,"pin":false,"program_bytes":33141,"source_pieces":157,"total_alloc":2699264}
+=== RUN   TestLR231SharedReleaseAuthority/nginx/8192/pin_true
+LR231 {"before_alloc":2605056,"family":"nginx","fixed_B":8192,"manifest_alloc":0,"old_live":0,"old_present":0,"old_total":21,"pack_alloc":1384448,"pin":true,"program_bytes":33141,"source_pieces":157,"total_alloc":1417216}
+--- PASS: TestLR231SharedReleaseAuthority (4.98s)
+    --- PASS: TestLR231SharedReleaseAuthority/lua/0/pin_false (0.20s)
+    --- PASS: TestLR231SharedReleaseAuthority/lua/0/pin_true (0.22s)
+    --- PASS: TestLR231SharedReleaseAuthority/lua/32768/pin_false (0.21s)
+    --- PASS: TestLR231SharedReleaseAuthority/lua/32768/pin_true (0.21s)
+    --- PASS: TestLR231SharedReleaseAuthority/lua/8192/pin_false (0.19s)
+    --- PASS: TestLR231SharedReleaseAuthority/lua/8192/pin_true (0.54s)
+    --- PASS: TestLR231SharedReleaseAuthority/nginx/0/pin_false (0.57s)
+    --- PASS: TestLR231SharedReleaseAuthority/nginx/0/pin_true (0.47s)
+    --- PASS: TestLR231SharedReleaseAuthority/nginx/32768/pin_false (0.47s)
+    --- PASS: TestLR231SharedReleaseAuthority/nginx/32768/pin_true (0.78s)
+    --- PASS: TestLR231SharedReleaseAuthority/nginx/8192/pin_false (0.60s)
+    --- PASS: TestLR231SharedReleaseAuthority/nginx/8192/pin_true (0.50s)
+PASS
+ok  	zeros3	4.992s
