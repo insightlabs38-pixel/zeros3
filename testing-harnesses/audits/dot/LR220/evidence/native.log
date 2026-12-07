@@ -1,0 +1,20 @@
+=== RUN   TestLR220PhysicalTranslationRecipeEconomics
+=== RUN   TestLR220PhysicalTranslationRecipeEconomics/flush-random
+    lr220_packed_recipe_economics_test.go:181: LR220 compress=false frames=2049 translated=0 exact_records=1190 recipe_bytes=90519/35402 root_stored=166929/111812 pack=2940604/2885487 allocated=2940928/2887680 target_only_pack=1334912 target_only_allocated=1335296
+    lr220_packed_recipe_economics_test.go:181: LR220 compress=true frames=2049 translated=0 exact_records=1190 recipe_bytes=90519/35402 root_stored=131457/76307 pack=2905132/2849982 allocated=2908160/2850816 target_only_pack=1334912 target_only_allocated=1335296
+=== RUN   TestLR220PhysicalTranslationRecipeEconomics/direct
+    lr220_packed_recipe_economics_test.go:199: LR220 compress=false frames=100 translated=0 exact_records=16 recipe_bytes=2357/866 root_stored=5812/4321 pack=12810/11319 allocated=16384/12288 target_only_pack=4375 target_only_allocated=8192
+    lr220_packed_recipe_economics_test.go:199: LR220 compress=true frames=100 translated=0 exact_records=16 recipe_bytes=2357/866 root_stored=2990/1515 pack=6673/5198 allocated=8192/8192 target_only_pack=1343 target_only_allocated=4096
+=== RUN   TestLR220PhysicalTranslationRecipeEconomics/token-copy
+    lr220_packed_recipe_economics_test.go:199: LR220 compress=false frames=100 translated=8 exact_records=16 recipe_bytes=4294/2307 root_stored=7741/5754 pack=13732/11745 allocated=16384/12288 target_only_pack=4375 target_only_allocated=8192
+    lr220_packed_recipe_economics_test.go:199: LR220 compress=true frames=100 translated=8 exact_records=16 recipe_bytes=4294/2307 root_stored=4895/2867 pack=7762/5734 allocated=8192/8192 target_only_pack=1343 target_only_allocated=4096
+=== RUN   TestLR220PhysicalTranslationRecipeEconomics/relative
+    lr220_packed_recipe_economics_test.go:199: LR220 compress=false frames=100 translated=7 exact_records=16 recipe_bytes=4183/2233 root_stored=7636/5686 pack=14351/12401 allocated=16384/16384 target_only_pack=4375 target_only_allocated=8192
+    lr220_packed_recipe_economics_test.go:199: LR220 compress=true frames=100 translated=7 exact_records=16 recipe_bytes=4183/2233 root_stored=4764/2796 pack=7757/5789 allocated=8192/8192 target_only_pack=1343 target_only_allocated=4096
+--- PASS: TestLR220PhysicalTranslationRecipeEconomics (0.51s)
+    --- PASS: TestLR220PhysicalTranslationRecipeEconomics/flush-random (0.27s)
+    --- PASS: TestLR220PhysicalTranslationRecipeEconomics/direct (0.04s)
+    --- PASS: TestLR220PhysicalTranslationRecipeEconomics/token-copy (0.05s)
+    --- PASS: TestLR220PhysicalTranslationRecipeEconomics/relative (0.07s)
+PASS
+ok  	zeros3	0.514s
