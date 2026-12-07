@@ -1,0 +1,30 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA425ShiftedCopies/bytes16/wordfalse-2         	 2882874	        41.49 ns/op	 385.66 MB/s	      16 B/op	       1 allocs/op
+BenchmarkMA425ShiftedCopies/bytes16/wordfalse-2         	 2891242	        47.85 ns/op	 334.41 MB/s	      16 B/op	       1 allocs/op
+BenchmarkMA425ShiftedCopies/bytes16/wordfalse-2         	 2013771	        52.86 ns/op	 302.71 MB/s	      16 B/op	       1 allocs/op
+BenchmarkMA425ShiftedCopies/bytes16/wordtrue-2          	 3921596	        29.78 ns/op	 537.30 MB/s	      16 B/op	       1 allocs/op
+BenchmarkMA425ShiftedCopies/bytes16/wordtrue-2          	 4158148	        69.72 ns/op	 229.49 MB/s	      16 B/op	       1 allocs/op
+BenchmarkMA425ShiftedCopies/bytes16/wordtrue-2          	  866470	       117.6 ns/op	 136.10 MB/s	      16 B/op	       1 allocs/op
+BenchmarkMA425ShiftedCopies/bytes128/wordfalse-2        	  559297	       234.4 ns/op	 546.06 MB/s	     128 B/op	       1 allocs/op
+BenchmarkMA425ShiftedCopies/bytes128/wordfalse-2        	  746864	       197.2 ns/op	 648.97 MB/s	     128 B/op	       1 allocs/op
+BenchmarkMA425ShiftedCopies/bytes128/wordfalse-2        	  789823	       184.8 ns/op	 692.49 MB/s	     128 B/op	       1 allocs/op
+BenchmarkMA425ShiftedCopies/bytes128/wordtrue-2         	 1000000	       101.5 ns/op	1260.49 MB/s	     128 B/op	       1 allocs/op
+BenchmarkMA425ShiftedCopies/bytes128/wordtrue-2         	 1343535	        87.89 ns/op	1456.37 MB/s	     128 B/op	       1 allocs/op
+BenchmarkMA425ShiftedCopies/bytes128/wordtrue-2         	 1000000	       106.1 ns/op	1206.77 MB/s	     128 B/op	       1 allocs/op
+BenchmarkMA425ShiftedCopies/bytes4096/wordfalse-2       	   22220	      4968 ns/op	 824.55 MB/s	    4096 B/op	       1 allocs/op
+BenchmarkMA425ShiftedCopies/bytes4096/wordfalse-2       	   25581	      5732 ns/op	 714.62 MB/s	    4096 B/op	       1 allocs/op
+BenchmarkMA425ShiftedCopies/bytes4096/wordfalse-2       	   16089	      6772 ns/op	 604.85 MB/s	    4096 B/op	       1 allocs/op
+BenchmarkMA425ShiftedCopies/bytes4096/wordtrue-2        	   42631	      2763 ns/op	1482.33 MB/s	    4096 B/op	       1 allocs/op
+BenchmarkMA425ShiftedCopies/bytes4096/wordtrue-2        	   59890	      2428 ns/op	1686.72 MB/s	    4096 B/op	       1 allocs/op
+BenchmarkMA425ShiftedCopies/bytes4096/wordtrue-2        	   71101	      2193 ns/op	1867.99 MB/s	    4096 B/op	       1 allocs/op
+BenchmarkMA425ShiftedCopies/bytes32768/wordfalse-2      	    2648	     43608 ns/op	 751.41 MB/s	   32768 B/op	       1 allocs/op
+BenchmarkMA425ShiftedCopies/bytes32768/wordfalse-2      	    2952	     61321 ns/op	 534.37 MB/s	   32768 B/op	       1 allocs/op
+BenchmarkMA425ShiftedCopies/bytes32768/wordfalse-2      	    2533	     51490 ns/op	 636.40 MB/s	   32768 B/op	       1 allocs/op
+BenchmarkMA425ShiftedCopies/bytes32768/wordtrue-2       	    6331	     32609 ns/op	1004.86 MB/s	   32768 B/op	       1 allocs/op
+BenchmarkMA425ShiftedCopies/bytes32768/wordtrue-2       	    2061	     53452 ns/op	 613.03 MB/s	   32768 B/op	       1 allocs/op
+BenchmarkMA425ShiftedCopies/bytes32768/wordtrue-2       	    2698	     45580 ns/op	 718.91 MB/s	   32768 B/op	       1 allocs/op
+PASS
+ok  	zeros3	3.333s

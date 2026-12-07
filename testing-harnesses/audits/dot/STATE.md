@@ -1,5 +1,5 @@
 # Audit checkpoint
-- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T08:55:27Z; lease until 2026-12-07T09:40:27Z.
+- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T08:57:09Z; lease until 2026-12-07T09:42:09Z.
 - MA374 and MA375 map/ordinal planning environments tested; validating monotone branch against native bundles.
 - MA380 native page revision allocation complete; exploring small logical pages over a consolidated physical layout.
 - LR203 and LR204 reproduce native physical packed-page economics and retention.
@@ -38,3 +38,5 @@
 - MA415 selected after MA414. Native, concurrent-group race, standalone vet/build and exact reconstruction passed.
 - MA419–MA422 independent executable metadata, restart and read candidates pass native exact parity. Published code checkpoints, cumulative native/race/build pending.
 - MA423 deferred executable slot write and MA424 fixed window ghost FIFO pass isolated native oracles. Both preserved as separate candidates.
+- MA425 bulk unaligned bit-patch COPY proved native exact, 4 KiB ~5.73→2.43µs isolated. Preserve candidate pending real decode share.
+- LR213 ARM64 branch reference ablation: full side table loses all modeled cells; reusing existing ELF symbol tables gains only 0.2–2.1% for full images with cold decode cost. No selection.
