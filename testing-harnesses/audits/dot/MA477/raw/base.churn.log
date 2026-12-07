@@ -1,0 +1,128 @@
+=== RUN   TestMA477RealFeatureChurn
+=== RUN   TestMA477RealFeatureChurn/width-16
+    ma477_real_feature_churn_test.go:108: MA477 cols=16 eligible=0 cache_B=4194304 pattern=scan repeat=0 reads=32 hits=0 ns=8954980 allocated_B=9793752 allocs=9214 resident_B=235520
+    ma477_real_feature_churn_test.go:108: MA477 cols=16 eligible=0 cache_B=4194304 pattern=scan repeat=1 reads=32 hits=0 ns=7822007 allocated_B=9792680 allocs=9212 resident_B=235520
+    ma477_real_feature_churn_test.go:108: MA477 cols=16 eligible=0 cache_B=4194304 pattern=scan repeat=2 reads=32 hits=0 ns=6550055 allocated_B=10062256 allocs=9209 resident_B=235520
+    ma477_real_feature_churn_test.go:108: MA477 cols=16 eligible=0 cache_B=4194304 pattern=adjacent-twice repeat=0 reads=64 hits=0 ns=9653436 allocated_B=19276992 allocs=17958 resident_B=235520
+    ma477_real_feature_churn_test.go:108: MA477 cols=16 eligible=0 cache_B=4194304 pattern=adjacent-twice repeat=1 reads=64 hits=0 ns=8524289 allocated_B=19276544 allocs=17958 resident_B=235520
+    ma477_real_feature_churn_test.go:108: MA477 cols=16 eligible=0 cache_B=4194304 pattern=adjacent-twice repeat=2 reads=64 hits=0 ns=10919376 allocated_B=19547056 allocs=17958 resident_B=235520
+    ma477_real_feature_churn_test.go:108: MA477 cols=16 eligible=0 cache_B=4194304 pattern=hot-plus-scan repeat=0 reads=60 hits=0 ns=7392777 allocated_B=18090416 allocs=16860 resident_B=235520
+    ma477_real_feature_churn_test.go:108: MA477 cols=16 eligible=0 cache_B=4194304 pattern=hot-plus-scan repeat=1 reads=60 hits=0 ns=8626785 allocated_B=18090776 allocs=16863 resident_B=235520
+    ma477_real_feature_churn_test.go:108: MA477 cols=16 eligible=0 cache_B=4194304 pattern=hot-plus-scan repeat=2 reads=60 hits=0 ns=8068204 allocated_B=18361112 allocs=16864 resident_B=235520
+    ma477_real_feature_churn_test.go:108: MA477 cols=16 eligible=0 cache_B=12582912 pattern=scan repeat=0 reads=32 hits=0 ns=4748205 allocated_B=9791920 allocs=9208 resident_B=235520
+    ma477_real_feature_churn_test.go:108: MA477 cols=16 eligible=0 cache_B=12582912 pattern=scan repeat=1 reads=32 hits=0 ns=3811169 allocated_B=9791920 allocs=9208 resident_B=235520
+    ma477_real_feature_churn_test.go:108: MA477 cols=16 eligible=0 cache_B=12582912 pattern=scan repeat=2 reads=32 hits=0 ns=9316363 allocated_B=9792168 allocs=9210 resident_B=235520
+    ma477_real_feature_churn_test.go:108: MA477 cols=16 eligible=0 cache_B=12582912 pattern=adjacent-twice repeat=0 reads=64 hits=0 ns=13060713 allocated_B=19546736 allocs=17958 resident_B=235520
+    ma477_real_feature_churn_test.go:108: MA477 cols=16 eligible=0 cache_B=12582912 pattern=adjacent-twice repeat=1 reads=64 hits=0 ns=7888156 allocated_B=19546568 allocs=17957 resident_B=235520
+    ma477_real_feature_churn_test.go:108: MA477 cols=16 eligible=0 cache_B=12582912 pattern=adjacent-twice repeat=2 reads=64 hits=0 ns=10200791 allocated_B=19276520 allocs=17958 resident_B=235520
+    ma477_real_feature_churn_test.go:108: MA477 cols=16 eligible=0 cache_B=12582912 pattern=hot-plus-scan repeat=0 reads=60 hits=0 ns=7667031 allocated_B=18090648 allocs=16862 resident_B=235520
+    ma477_real_feature_churn_test.go:108: MA477 cols=16 eligible=0 cache_B=12582912 pattern=hot-plus-scan repeat=1 reads=60 hits=0 ns=7472671 allocated_B=18090896 allocs=16864 resident_B=235520
+    ma477_real_feature_churn_test.go:108: MA477 cols=16 eligible=0 cache_B=12582912 pattern=hot-plus-scan repeat=2 reads=60 hits=0 ns=7221181 allocated_B=18090696 allocs=16862 resident_B=235520
+=== RUN   TestMA477RealFeatureChurn/width-128
+    ma477_real_feature_churn_test.go:108: MA477 cols=128 eligible=32 cache_B=4194304 pattern=scan repeat=0 reads=32 hits=0 ns=12784511 allocated_B=16409536 allocs=31640 resident_B=1782144
+    ma477_real_feature_churn_test.go:108: MA477 cols=128 eligible=32 cache_B=4194304 pattern=scan repeat=1 reads=32 hits=0 ns=7829949 allocated_B=16409520 allocs=31640 resident_B=1782144
+    ma477_real_feature_churn_test.go:108: MA477 cols=128 eligible=32 cache_B=4194304 pattern=scan repeat=2 reads=32 hits=0 ns=7192748 allocated_B=16409488 allocs=31640 resident_B=1782144
+    ma477_real_feature_churn_test.go:108: MA477 cols=128 eligible=32 cache_B=4194304 pattern=adjacent-twice repeat=0 reads=64 hits=0 ns=13611964 allocated_B=30369776 allocs=62624 resident_B=1782144
+    ma477_real_feature_churn_test.go:108: MA477 cols=128 eligible=32 cache_B=4194304 pattern=adjacent-twice repeat=1 reads=64 hits=0 ns=14348242 allocated_B=30369760 allocs=62624 resident_B=1782144
+    ma477_real_feature_churn_test.go:108: MA477 cols=128 eligible=32 cache_B=4194304 pattern=adjacent-twice repeat=2 reads=64 hits=0 ns=20691616 allocated_B=30370720 allocs=62626 resident_B=1782144
+    ma477_real_feature_churn_test.go:108: MA477 cols=128 eligible=32 cache_B=4194304 pattern=hot-plus-scan repeat=0 reads=60 hits=0 ns=12356494 allocated_B=28624568 allocs=58750 resident_B=1782144
+    ma477_real_feature_churn_test.go:108: MA477 cols=128 eligible=32 cache_B=4194304 pattern=hot-plus-scan repeat=1 reads=60 hits=0 ns=12521710 allocated_B=28895696 allocs=58754 resident_B=1782144
+    ma477_real_feature_churn_test.go:108: MA477 cols=128 eligible=32 cache_B=4194304 pattern=hot-plus-scan repeat=2 reads=60 hits=0 ns=13569992 allocated_B=28624336 allocs=58748 resident_B=1782144
+    ma477_real_feature_churn_test.go:108: MA477 cols=128 eligible=32 cache_B=12582912 pattern=scan repeat=0 reads=32 hits=0 ns=7682389 allocated_B=16410000 allocs=31641 resident_B=1782144
+    ma477_real_feature_churn_test.go:108: MA477 cols=128 eligible=32 cache_B=12582912 pattern=scan repeat=1 reads=32 hits=0 ns=7616600 allocated_B=16410480 allocs=31642 resident_B=1782144
+    ma477_real_feature_churn_test.go:108: MA477 cols=128 eligible=32 cache_B=12582912 pattern=scan repeat=2 reads=32 hits=0 ns=8002266 allocated_B=16680832 allocs=31643 resident_B=1782144
+    ma477_real_feature_churn_test.go:108: MA477 cols=128 eligible=32 cache_B=12582912 pattern=adjacent-twice repeat=0 reads=64 hits=0 ns=12259358 allocated_B=30369496 allocs=62622 resident_B=1782144
+    ma477_real_feature_churn_test.go:108: MA477 cols=128 eligible=32 cache_B=12582912 pattern=adjacent-twice repeat=1 reads=64 hits=0 ns=12315844 allocated_B=30369792 allocs=62624 resident_B=1782144
+    ma477_real_feature_churn_test.go:108: MA477 cols=128 eligible=32 cache_B=12582912 pattern=adjacent-twice repeat=2 reads=64 hits=0 ns=12810039 allocated_B=30369776 allocs=62624 resident_B=1782144
+    ma477_real_feature_churn_test.go:108: MA477 cols=128 eligible=32 cache_B=12582912 pattern=hot-plus-scan repeat=0 reads=60 hits=0 ns=17382564 allocated_B=28624584 allocs=58750 resident_B=1782144
+    ma477_real_feature_churn_test.go:108: MA477 cols=128 eligible=32 cache_B=12582912 pattern=hot-plus-scan repeat=1 reads=60 hits=0 ns=17475572 allocated_B=28624568 allocs=58750 resident_B=1782144
+    ma477_real_feature_churn_test.go:108: MA477 cols=128 eligible=32 cache_B=12582912 pattern=hot-plus-scan repeat=2 reads=60 hits=0 ns=17397837 allocated_B=28624336 allocs=58748 resident_B=1782144
+=== RUN   TestMA477RealFeatureChurn/width-617
+    ma477_real_feature_churn_test.go:108: MA477 cols=617 eligible=32 cache_B=4194304 pattern=scan repeat=0 reads=32 hits=0 ns=16380540 allocated_B=36143216 allocs=78998 resident_B=4158544
+    ma477_real_feature_churn_test.go:108: MA477 cols=617 eligible=32 cache_B=4194304 pattern=scan repeat=1 reads=32 hits=0 ns=17126793 allocated_B=36142992 allocs=78996 resident_B=4158544
+    ma477_real_feature_churn_test.go:108: MA477 cols=617 eligible=32 cache_B=4194304 pattern=scan repeat=2 reads=32 hits=0 ns=16043959 allocated_B=36139744 allocs=78994 resident_B=4158544
+    ma477_real_feature_churn_test.go:108: MA477 cols=617 eligible=32 cache_B=4194304 pattern=adjacent-twice repeat=0 reads=64 hits=0 ns=26673430 allocated_B=64265480 allocs=157212 resident_B=4158544
+    ma477_real_feature_churn_test.go:108: MA477 cols=617 eligible=32 cache_B=4194304 pattern=adjacent-twice repeat=1 reads=64 hits=0 ns=26695052 allocated_B=64268208 allocs=157210 resident_B=4158544
+    ma477_real_feature_churn_test.go:108: MA477 cols=617 eligible=32 cache_B=4194304 pattern=adjacent-twice repeat=2 reads=64 hits=0 ns=29340534 allocated_B=63727896 allocs=157211 resident_B=4158544
+    ma477_real_feature_churn_test.go:108: MA477 cols=617 eligible=32 cache_B=4194304 pattern=hot-plus-scan repeat=0 reads=60 hits=0 ns=28360708 allocated_B=61618592 allocs=147532 resident_B=4158544
+    ma477_real_feature_churn_test.go:108: MA477 cols=617 eligible=32 cache_B=4194304 pattern=hot-plus-scan repeat=1 reads=60 hits=0 ns=29016476 allocated_B=61348208 allocs=147530 resident_B=4158544
+    ma477_real_feature_churn_test.go:108: MA477 cols=617 eligible=32 cache_B=4194304 pattern=hot-plus-scan repeat=2 reads=60 hits=0 ns=27122818 allocated_B=61348128 allocs=147529 resident_B=4158544
+    ma477_real_feature_churn_test.go:108: MA477 cols=617 eligible=32 cache_B=12582912 pattern=scan repeat=0 reads=32 hits=0 ns=18764273 allocated_B=36142976 allocs=78996 resident_B=5118208
+    ma477_real_feature_churn_test.go:108: MA477 cols=617 eligible=32 cache_B=12582912 pattern=scan repeat=1 reads=32 hits=0 ns=18541100 allocated_B=36142992 allocs=78996 resident_B=5118208
+    ma477_real_feature_churn_test.go:108: MA477 cols=617 eligible=32 cache_B=12582912 pattern=scan repeat=2 reads=32 hits=0 ns=19348944 allocated_B=36143088 allocs=78997 resident_B=5118208
+    ma477_real_feature_churn_test.go:108: MA477 cols=617 eligible=32 cache_B=12582912 pattern=adjacent-twice repeat=0 reads=64 hits=0 ns=27132553 allocated_B=63997984 allocs=157210 resident_B=5118208
+    ma477_real_feature_churn_test.go:108: MA477 cols=617 eligible=32 cache_B=12582912 pattern=adjacent-twice repeat=1 reads=64 hits=0 ns=26433381 allocated_B=65079480 allocs=157215 resident_B=5118208
+    ma477_real_feature_churn_test.go:108: MA477 cols=617 eligible=32 cache_B=12582912 pattern=adjacent-twice repeat=2 reads=64 hits=0 ns=30761211 allocated_B=63997840 allocs=157209 resident_B=5118208
+    ma477_real_feature_churn_test.go:108: MA477 cols=617 eligible=32 cache_B=12582912 pattern=hot-plus-scan repeat=0 reads=60 hits=0 ns=29170040 allocated_B=60279504 allocs=147432 resident_B=5118208
+    ma477_real_feature_churn_test.go:108: MA477 cols=617 eligible=32 cache_B=12582912 pattern=hot-plus-scan repeat=1 reads=60 hits=0 ns=29915891 allocated_B=60820192 allocs=147434 resident_B=5118208
+    ma477_real_feature_churn_test.go:108: MA477 cols=617 eligible=32 cache_B=12582912 pattern=hot-plus-scan repeat=2 reads=60 hits=0 ns=29384269 allocated_B=60549752 allocs=147433 resident_B=5118208
+--- PASS: TestMA477RealFeatureChurn (1.55s)
+    --- PASS: TestMA477RealFeatureChurn/width-16 (0.22s)
+    --- PASS: TestMA477RealFeatureChurn/width-128 (0.38s)
+    --- PASS: TestMA477RealFeatureChurn/width-617 (0.95s)
+PASS
+ok  	zeros3	1.620s
+=== RUN   TestMA477RealFeatureChurn
+=== RUN   TestMA477RealFeatureChurn/width-16
+    ma477_real_feature_churn_test.go:108: MA477 cols=16 eligible=0 cache_B=4194304 pattern=scan repeat=0 reads=32 hits=0 ns=6083817 allocated_B=9793608 allocs=9213 resident_B=235520
+    ma477_real_feature_churn_test.go:108: MA477 cols=16 eligible=0 cache_B=4194304 pattern=scan repeat=1 reads=32 hits=0 ns=6246494 allocated_B=10063752 allocs=9214 resident_B=235520
+    ma477_real_feature_churn_test.go:108: MA477 cols=16 eligible=0 cache_B=4194304 pattern=scan repeat=2 reads=32 hits=0 ns=4787532 allocated_B=9792400 allocs=9209 resident_B=235520
+    ma477_real_feature_churn_test.go:108: MA477 cols=16 eligible=0 cache_B=4194304 pattern=adjacent-twice repeat=0 reads=64 hits=0 ns=11446020 allocated_B=19276008 allocs=17954 resident_B=235520
+    ma477_real_feature_churn_test.go:108: MA477 cols=16 eligible=0 cache_B=4194304 pattern=adjacent-twice repeat=1 reads=64 hits=0 ns=10831787 allocated_B=19276552 allocs=17956 resident_B=235520
+    ma477_real_feature_churn_test.go:108: MA477 cols=16 eligible=0 cache_B=4194304 pattern=adjacent-twice repeat=2 reads=64 hits=0 ns=21979257 allocated_B=19277128 allocs=17960 resident_B=235520
+    ma477_real_feature_churn_test.go:108: MA477 cols=16 eligible=0 cache_B=4194304 pattern=hot-plus-scan repeat=0 reads=60 hits=0 ns=10193992 allocated_B=18361984 allocs=16868 resident_B=235520
+    ma477_real_feature_churn_test.go:108: MA477 cols=16 eligible=0 cache_B=4194304 pattern=hot-plus-scan repeat=1 reads=60 hits=0 ns=7548211 allocated_B=18361128 allocs=16864 resident_B=235520
+    ma477_real_feature_churn_test.go:108: MA477 cols=16 eligible=0 cache_B=4194304 pattern=hot-plus-scan repeat=2 reads=60 hits=0 ns=26161505 allocated_B=18631624 allocs=16867 resident_B=235520
+    ma477_real_feature_churn_test.go:108: MA477 cols=16 eligible=0 cache_B=12582912 pattern=scan repeat=0 reads=32 hits=0 ns=8517513 allocated_B=9792448 allocs=9212 resident_B=235520
+    ma477_real_feature_churn_test.go:108: MA477 cols=16 eligible=0 cache_B=12582912 pattern=scan repeat=1 reads=32 hits=0 ns=5969251 allocated_B=9792184 allocs=9210 resident_B=235520
+    ma477_real_feature_churn_test.go:108: MA477 cols=16 eligible=0 cache_B=12582912 pattern=scan repeat=2 reads=32 hits=0 ns=12426725 allocated_B=10062520 allocs=9211 resident_B=235520
+    ma477_real_feature_churn_test.go:108: MA477 cols=16 eligible=0 cache_B=12582912 pattern=adjacent-twice repeat=0 reads=64 hits=0 ns=9114421 allocated_B=19546608 allocs=17957 resident_B=235520
+    ma477_real_feature_churn_test.go:108: MA477 cols=16 eligible=0 cache_B=12582912 pattern=adjacent-twice repeat=1 reads=64 hits=0 ns=9324254 allocated_B=19276120 allocs=17955 resident_B=235520
+    ma477_real_feature_churn_test.go:108: MA477 cols=16 eligible=0 cache_B=12582912 pattern=adjacent-twice repeat=2 reads=64 hits=0 ns=9141081 allocated_B=19546848 allocs=17959 resident_B=235520
+    ma477_real_feature_churn_test.go:108: MA477 cols=16 eligible=0 cache_B=12582912 pattern=hot-plus-scan repeat=0 reads=60 hits=0 ns=8091544 allocated_B=18091856 allocs=16866 resident_B=235520
+    ma477_real_feature_churn_test.go:108: MA477 cols=16 eligible=0 cache_B=12582912 pattern=hot-plus-scan repeat=1 reads=60 hits=0 ns=7657489 allocated_B=18090616 allocs=16862 resident_B=235520
+    ma477_real_feature_churn_test.go:108: MA477 cols=16 eligible=0 cache_B=12582912 pattern=hot-plus-scan repeat=2 reads=60 hits=0 ns=6861378 allocated_B=18090848 allocs=16864 resident_B=235520
+=== RUN   TestMA477RealFeatureChurn/width-128
+    ma477_real_feature_churn_test.go:108: MA477 cols=128 eligible=32 cache_B=4194304 pattern=scan repeat=0 reads=32 hits=0 ns=10522486 allocated_B=16409256 allocs=31638 resident_B=1782144
+    ma477_real_feature_churn_test.go:108: MA477 cols=128 eligible=32 cache_B=4194304 pattern=scan repeat=1 reads=32 hits=0 ns=11572303 allocated_B=16409800 allocs=31642 resident_B=1782144
+    ma477_real_feature_churn_test.go:108: MA477 cols=128 eligible=32 cache_B=4194304 pattern=scan repeat=2 reads=32 hits=0 ns=11291266 allocated_B=16409520 allocs=31640 resident_B=1782144
+    ma477_real_feature_churn_test.go:108: MA477 cols=128 eligible=32 cache_B=4194304 pattern=adjacent-twice repeat=0 reads=64 hits=0 ns=19226577 allocated_B=30370736 allocs=62626 resident_B=1782144
+    ma477_real_feature_churn_test.go:108: MA477 cols=128 eligible=32 cache_B=4194304 pattern=adjacent-twice repeat=1 reads=64 hits=0 ns=20238037 allocated_B=30640592 allocs=62626 resident_B=1782144
+    ma477_real_feature_churn_test.go:108: MA477 cols=128 eligible=32 cache_B=4194304 pattern=adjacent-twice repeat=2 reads=64 hits=0 ns=15710125 allocated_B=30639864 allocs=62623 resident_B=1782144
+    ma477_real_feature_churn_test.go:108: MA477 cols=128 eligible=32 cache_B=4194304 pattern=hot-plus-scan repeat=0 reads=60 hits=0 ns=16170901 allocated_B=29165536 allocs=58754 resident_B=1782144
+    ma477_real_feature_churn_test.go:108: MA477 cols=128 eligible=32 cache_B=4194304 pattern=hot-plus-scan repeat=1 reads=60 hits=0 ns=15880378 allocated_B=29165256 allocs=58752 resident_B=1782144
+    ma477_real_feature_churn_test.go:108: MA477 cols=128 eligible=32 cache_B=4194304 pattern=hot-plus-scan repeat=2 reads=60 hits=0 ns=20266874 allocated_B=28624864 allocs=58752 resident_B=1782144
+    ma477_real_feature_churn_test.go:108: MA477 cols=128 eligible=32 cache_B=12582912 pattern=scan repeat=0 reads=32 hits=0 ns=10015998 allocated_B=16409504 allocs=31640 resident_B=1782144
+    ma477_real_feature_churn_test.go:108: MA477 cols=128 eligible=32 cache_B=12582912 pattern=scan repeat=1 reads=32 hits=0 ns=8871144 allocated_B=16409240 allocs=31638 resident_B=1782144
+    ma477_real_feature_churn_test.go:108: MA477 cols=128 eligible=32 cache_B=12582912 pattern=scan repeat=2 reads=32 hits=0 ns=10164023 allocated_B=16409504 allocs=31640 resident_B=1782144
+    ma477_real_feature_churn_test.go:108: MA477 cols=128 eligible=32 cache_B=12582912 pattern=adjacent-twice repeat=0 reads=64 hits=0 ns=14891902 allocated_B=30369776 allocs=62624 resident_B=1782144
+    ma477_real_feature_churn_test.go:108: MA477 cols=128 eligible=32 cache_B=12582912 pattern=adjacent-twice repeat=1 reads=64 hits=0 ns=14616568 allocated_B=30640080 allocs=62625 resident_B=1782144
+    ma477_real_feature_churn_test.go:108: MA477 cols=128 eligible=32 cache_B=12582912 pattern=adjacent-twice repeat=2 reads=64 hits=0 ns=14879790 allocated_B=30369776 allocs=62624 resident_B=1782144
+    ma477_real_feature_churn_test.go:108: MA477 cols=128 eligible=32 cache_B=12582912 pattern=hot-plus-scan repeat=0 reads=60 hits=0 ns=16782626 allocated_B=28624568 allocs=58750 resident_B=1782144
+    ma477_real_feature_churn_test.go:108: MA477 cols=128 eligible=32 cache_B=12582912 pattern=hot-plus-scan repeat=1 reads=60 hits=0 ns=16682527 allocated_B=28624992 allocs=58753 resident_B=1782144
+    ma477_real_feature_churn_test.go:108: MA477 cols=128 eligible=32 cache_B=12582912 pattern=hot-plus-scan repeat=2 reads=60 hits=0 ns=16346307 allocated_B=28895112 allocs=58753 resident_B=1782144
+=== RUN   TestMA477RealFeatureChurn/width-617
+    ma477_real_feature_churn_test.go:108: MA477 cols=617 eligible=32 cache_B=4194304 pattern=scan repeat=0 reads=32 hits=0 ns=17079753 allocated_B=36139744 allocs=78994 resident_B=4158544
+    ma477_real_feature_churn_test.go:108: MA477 cols=617 eligible=32 cache_B=4194304 pattern=scan repeat=1 reads=32 hits=0 ns=15514694 allocated_B=36413328 allocs=78997 resident_B=4158544
+    ma477_real_feature_churn_test.go:108: MA477 cols=617 eligible=32 cache_B=4194304 pattern=scan repeat=2 reads=32 hits=0 ns=20364515 allocated_B=36142976 allocs=78996 resident_B=4158544
+    ma477_real_feature_churn_test.go:108: MA477 cols=617 eligible=32 cache_B=4194304 pattern=adjacent-twice repeat=0 reads=64 hits=0 ns=26118736 allocated_B=63727520 allocs=157208 resident_B=4158544
+    ma477_real_feature_churn_test.go:108: MA477 cols=617 eligible=32 cache_B=4194304 pattern=adjacent-twice repeat=1 reads=64 hits=0 ns=26670292 allocated_B=64535560 allocs=157211 resident_B=4158544
+    ma477_real_feature_churn_test.go:108: MA477 cols=617 eligible=32 cache_B=4194304 pattern=adjacent-twice repeat=2 reads=64 hits=0 ns=28217204 allocated_B=64268456 allocs=157212 resident_B=4158544
+    ma477_real_feature_churn_test.go:108: MA477 cols=617 eligible=32 cache_B=4194304 pattern=hot-plus-scan repeat=0 reads=60 hits=0 ns=25059266 allocated_B=61347984 allocs=147528 resident_B=4158544
+    ma477_real_feature_churn_test.go:108: MA477 cols=617 eligible=32 cache_B=4194304 pattern=hot-plus-scan repeat=1 reads=60 hits=0 ns=26118972 allocated_B=61618304 allocs=147529 resident_B=4158544
+    ma477_real_feature_churn_test.go:108: MA477 cols=617 eligible=32 cache_B=4194304 pattern=hot-plus-scan repeat=2 reads=60 hits=0 ns=27170411 allocated_B=61618352 allocs=147529 resident_B=4158544
+    ma477_real_feature_churn_test.go:108: MA477 cols=617 eligible=32 cache_B=12582912 pattern=scan repeat=0 reads=32 hits=0 ns=19287584 allocated_B=36142992 allocs=78996 resident_B=5118208
+    ma477_real_feature_churn_test.go:108: MA477 cols=617 eligible=32 cache_B=12582912 pattern=scan repeat=1 reads=32 hits=0 ns=20044202 allocated_B=36143008 allocs=78996 resident_B=5118208
+    ma477_real_feature_churn_test.go:108: MA477 cols=617 eligible=32 cache_B=12582912 pattern=scan repeat=2 reads=32 hits=0 ns=16542794 allocated_B=36142976 allocs=78996 resident_B=5118208
+    ma477_real_feature_churn_test.go:108: MA477 cols=617 eligible=32 cache_B=12582912 pattern=adjacent-twice repeat=0 reads=64 hits=0 ns=27048174 allocated_B=63727800 allocs=157210 resident_B=5118208
+    ma477_real_feature_churn_test.go:108: MA477 cols=617 eligible=32 cache_B=12582912 pattern=adjacent-twice repeat=1 reads=64 hits=0 ns=28252037 allocated_B=63997856 allocs=157209 resident_B=5118208
+    ma477_real_feature_churn_test.go:108: MA477 cols=617 eligible=32 cache_B=12582912 pattern=adjacent-twice repeat=2 reads=64 hits=0 ns=26950569 allocated_B=64268472 allocs=157212 resident_B=5118208
+    ma477_real_feature_churn_test.go:108: MA477 cols=617 eligible=32 cache_B=12582912 pattern=hot-plus-scan repeat=0 reads=60 hits=0 ns=31336687 allocated_B=60549856 allocs=147433 resident_B=5118208
+    ma477_real_feature_churn_test.go:108: MA477 cols=617 eligible=32 cache_B=12582912 pattern=hot-plus-scan repeat=1 reads=60 hits=0 ns=472487351 allocated_B=61090512 allocs=147435 resident_B=5118208
+    ma477_real_feature_churn_test.go:108: MA477 cols=617 eligible=32 cache_B=12582912 pattern=hot-plus-scan repeat=2 reads=60 hits=0 ns=32511794 allocated_B=60279504 allocs=147432 resident_B=5118208
+--- PASS: TestMA477RealFeatureChurn (2.03s)
+    --- PASS: TestMA477RealFeatureChurn/width-16 (0.21s)
+    --- PASS: TestMA477RealFeatureChurn/width-128 (0.38s)
+    --- PASS: TestMA477RealFeatureChurn/width-617 (1.43s)
+PASS
+ok  	zeros3	2.041s
