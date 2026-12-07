@@ -1,0 +1,13 @@
+# LR180: signed, read-only v1 negotiation waves
+**Verdict: LIMITED_NO_DEFAULT.** Negotiation returns content availability without writing chunks. The v1 client pays one request round trip per increasing batch. Test a bounded wave of unchanged signed v1 requests without changing bulk negotiation, uploads, commits, the wire schema or size limits.
+
+## Literature and translation
+- [Hao et al., FAST 2026, §§3.2, 4](https://www.usenix.org/system/files/fast26-hao.pdf): grouped I/O exposes reuse and permits storage-side planning across consumers. ZeroS3 already deduplicates descriptors within a plan; this experiment tests only the remaining serial request span, not fabric scheduling.
+- [Aizman et al., GetBatch, 2026, §§2–4](https://arxiv.org/pdf/2602.22434): batching combines requests into a streaming operation. ZeroS3's negotiated bulk route is the closer analogue; waves are a compatibility alternative and do not reduce successful request count.
+- [WaRP, Oct. 2026, §§2–4](https://arxiv.org/pdf/2610.29689): bounded per-query concurrency changes the effect of merging storage requests; request count alone does not predict completion time. Range overfetch and monetary cost do not carry over directly to a JSON availability query.
+- [CetoFS, FAST 2026, §§3.2, 4](https://www.usenix.org/system/files/fast26-jia.pdf#page=8): moving serialization away from the client can reduce network wait. Here only side-effect-free availability checks overlap. The experiment provides no basis for parallelizing commit or restore publication.
+
+## Native evidence
+The same signed loopback server checked 1,024 ordered distinct digests with 128 physically seeded. Batch sizes 32 and 128 produced exactly 32 and 8 successful requests respectively, with identical missing maps. Five rotated comparisons per cell; two stock arms (A/A), width 2, width 4. With 2 ms injected per request, width 4 wall was 0.292× and 0.398× stock; with 12 ms it was 0.261× and 0.277×. Width 2 at 12 ms was 0.506× and 0.532×. Stock A/A wall ratios across cells were 0.994–1.074×.
+At zero injected delay width 4 process CPU increased to 1.181–1.243× stock. No noisy near-local speed claim. Failure semantics: the earliest logical injected 503 remained the reported error even if another worker finished earlier. The width-4 first-wave failure issued four requests where stock issued two; no data transfer or commit was attempted. Exact normal and race runs passed.
+Retain reference code, not an engine overlay. Repeat with jitter, throttling, native bulk comparison, concurrent clients and real operation mixes before considering a default. Fixed service delay is not a WAN model and timings include loopback server CPU.
