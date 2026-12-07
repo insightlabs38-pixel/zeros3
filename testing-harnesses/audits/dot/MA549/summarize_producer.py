@@ -6,6 +6,9 @@ from collections import defaultdict
 from pathlib import Path
 from statistics import median
 
+want_cases=int(sys.argv[2]) if len(sys.argv)>2 else 4
+want_iters=int(sys.argv[3]) if len(sys.argv)>3 else 3
+
 def read(f):
     rows=defaultdict(list);ids={};case=None
     for l in f.read_text().splitlines():
@@ -14,12 +17,12 @@ def read(f):
             case=line['f']
             iden=(line['source'],line['wire'],line['members'],line['n'])
             assert ids.setdefault(case,iden)==iden
-        elif re.match(r'^BenchmarkMA503ParquetProducer(?:-\d+)?\s+3\s',l):
+        elif re.match(rf'^BenchmarkMA503ParquetProducer(?:-\d+)?\s+{want_iters}\s',l):
             assert case is not None
             r=l.split()
             rows[case].append({r[i+1]:float(r[i]) for i in range(2,len(r),2)})
             case=None
-    assert len(rows)==4 and all(len(r)==2 for r in rows.values())
+    assert len(rows)==len(ids)==want_cases and all(len(r)==2 for r in rows.values())
     return rows,ids
 p=Path(sys.argv[1])
 base,expected=read(p/'base.producer.log')

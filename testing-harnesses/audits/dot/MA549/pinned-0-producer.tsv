@@ -1,0 +1,17 @@
+variant	case	metric	base_median	var_median	pair1_ratio	pair2_ratio
+native	har-128-zstd.parquet	ns/op	197070395.5	225137428.0	1.514276	0.847887
+native	har-128-zstd.parquet	process-cpu-ns/op	194657125.0	221003625.0	1.467579	0.866504
+native	har-128-zstd.parquet	B/op	686453728.0	686361456.0	0.999866	0.999866
+native	har-128-zstd.parquet	allocs/op	125636.0	125636.0	1.0	1.0
+native	har-16-uncompressed.parquet	ns/op	2372814.0	2476081.0	1.095142	0.993965
+native	har-16-uncompressed.parquet	process-cpu-ns/op	2366875.0	2475000.0	1.095341	0.997822
+native	har-16-uncompressed.parquet	B/op	2070654.0	2073856.0	1.001547	1.001545
+native	har-16-uncompressed.parquet	allocs/op	1642.0	1643.0	1.000609	1.000609
+alias	har-128-zstd.parquet	ns/op	197070395.5	209755600.5	1.317302	0.864028
+alias	har-128-zstd.parquet	process-cpu-ns/op	194657125.0	206962250.0	1.285917	0.883002
+alias	har-128-zstd.parquet	B/op	686453728.0	686453738.0	1.0	1.0
+alias	har-128-zstd.parquet	allocs/op	125636.0	125636.0	1.0	1.0
+alias	har-16-uncompressed.parquet	ns/op	2372814.0	2633388.0	1.111261	1.10843
+alias	har-16-uncompressed.parquet	process-cpu-ns/op	2366875.0	2629000.0	1.111267	1.110247
+alias	har-16-uncompressed.parquet	B/op	2070654.0	2070656.0	1.000002	1.0
+alias	har-16-uncompressed.parquet	allocs/op	1642.0	1642.0	1.0	1.0
