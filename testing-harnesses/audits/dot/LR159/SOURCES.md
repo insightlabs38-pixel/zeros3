@@ -1,0 +1,7 @@
+# LR159 primary full texts
+
+- [PolarStore: High-Performance Data Compression](https://www.usenix.org/system/files/fast26-hu.pdf), FAST 2026, full 18 pages. §§3.3.1–2 separate latency-sensitive bypass from adaptive compression. The disposable cache analogue is a real allocation boundary, not an offloaded device or an in-place database log.
+- [Merlin: An Efficient Adaptive Cache Eviction Algorithm via Fine-Grained Characterization](https://www.usenix.org/system/files/osdi26-li-liujia.pdf), OSDI 2026, full proceedings PDF. Capacity and object access patterns affect interpretation of a cache policy. Our byte gate uses physical ext4 allocation rather than asserting higher cache hit rates.
+- [Oxbow: A Coordinated Architecture for Multi-Component File Systems](https://www.usenix.org/system/files/osdi26-kim-jongyul.pdf), OSDI 2026, full proceedings PDF. Its cost decomposition motivates reporting CPU codec mechanics and storage effects separately; no hardware offload claims.
+- [Learning-Augmented Heuristics: Simple Yet Smart, Robust and Interpretable Cache Eviction](https://www.usenix.org/system/files/osdi26-xia.pdf), OSDI 2026, full proceedings PDF. Common-path cost matters independently of a good selection policy. Here the gate is arithmetic and deliberately does not introduce training.
+- [RFC 1951 §3.2.4](https://www.rfc-editor.org/rfc/rfc1951#section-3.2.4), primary format reference for valid byte-aligned stored DEFLATE blocks. Not counted as a research paper.
