@@ -57,3 +57,4 @@
   change (raw/qual; test binary 0d08056b, production 46298582); costs and baseline refreshed; authority next.
   lease until 2026-12-07T23:35:52Z
 - 2026-12-07T23:01:28Z heartbeat (authority lanes running; reconciliation and decision ledger written) lease until 2026-12-07T23:46:28Z
+- 2026-12-07T23:14:30Z authority PASS without acknowledgement: hook 1950 + 237, native 109 + 11 (109 reused from the same binary identity); G1 ledger exit 0 (314 tests, 36 invariants); targeted race running. lease until 2026-12-07T23:59:30Z
