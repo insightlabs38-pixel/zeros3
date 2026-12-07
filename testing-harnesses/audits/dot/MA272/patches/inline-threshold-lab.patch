@@ -1,0 +1,38 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -14349,7 +14349,7 @@
+ 	segMaxBatchReqs            = 256
+ 	segMaxQueue                = 4096
+ 	segMaxSealing              = 2
+-	segInlineManifestMax       = 64 << 10 // larger manifests stay files
++	segInlineManifestBase272   = 64 << 10 // larger manifests stay files
+ 	segSinkMaxBytes            = 4 << 20  // request-local buffering bound
+ )
+ 
+@@ -16018,6 +16018,8 @@
+ 	return md
+ }
+ 
++var segInlineManifest272 = segInlineManifestBase272 // laboratory only
++
+ // publishManifest durably writes a manifest's canonical JSON encoding and
+ // returns its UUID and the SHA-256 of the exact bytes written, which the
+ // caller must record in the journal so that manifest corruption can be
+@@ -16030,7 +16032,7 @@
+ 	}
+ 	sum = sha256.Sum256(data)
+ 	s.mpinManifest(m.ManifestUUID, sum, m.ObjectSHA256)
+-	if s.segmentsEnabled() && len(data) <= segInlineManifestMax {
++	if s.segmentsEnabled() && len(data) <= segInlineManifest272 {
+ 		if err := s.segs.commit([]segRecord{{sum: sum, data: data}}); err != nil {
+ 			return "", sum, err
+ 		}
+@@ -16060,7 +16062,7 @@
+ 			return "", sum, merr
+ 		}
+ 		sum = sha256.Sum256(data)
+-		if len(data) > segInlineManifestMax {
++		if len(data) > segInlineManifest272 {
+ 			if cerr := ss.Flush(); cerr != nil {
+ 				return "", sum, cerr
+ 			}
