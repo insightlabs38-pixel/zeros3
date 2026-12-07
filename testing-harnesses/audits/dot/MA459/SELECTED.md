@@ -1,0 +1,6 @@
+# Qualified DF49 composition: reverse reader + predefined FSE
+The selected audit overlay applies MA455's value-return reverse reader and MA459's eager predefined FSE setup after the previous qualified DF49 chain. Exact current source SHA-256: `b69f4b28f3f65c24bbdd57bcf3172a4c8eba51524bdcf98271c42257f847a60e`. See [chain](../reproduce/DF49_CHAIN.tsv).
+
+[Focused native qualification](COMBINED_FOCUS.md) covers sequential and parallel compressed-byte ranges, exact restart/seek reach, feature gating, parsing and DF45 producer identity. The additional unabridged race run passed the same eight native restart fixtures (including all three long reach cases), the parallel predefined table checks, and the eight real archive exact replay cells. Total race wall time 524.5 seconds. Vet and a one-file standard-library build passed. Receipts and exact binary hash are in raw/.
+
+No changes to storage semantics, dependency formats, or development/release branches. Inverse tables are now fully initialized before publication only for the three globally shared predefined tables; producer-specific instances still preserve their existing lazy policy. The other native seek and sequence predictor candidates remain separately tracked.

@@ -11,6 +11,8 @@ Current known boundary: raw DF49's graph remains inactive for authoritative/repr
 
 ## Selected overlays after MA449
 
-Apply [MA451 inner.patch](MA451/patches/inner.patch) to the MA449 output in the scratch tree. Verify the new SHA-256 `65be1c2999e2aca494b4ae396ad19ea10fe0f4974e4ec3e404e5b0b166e2f249`. The exact sequence is [DF49_CHAIN.tsv](reproduce/DF49_CHAIN.tsv). MA445's existing-policy candidate remains available independently; graph sizing is separately qualified before any port. Do not apply both MA451 alternatives.
+Apply [MA451 inner.patch](MA451/patches/inner.patch) to the MA449 output in the scratch tree. Verify the new SHA-256 `65be1c2999e2aca494b4ae396ad19ea10fe0f4974e4ec3e404e5b0b166e2f249`. The exact sequence is [DF49_CHAIN.tsv](reproduce/DF49_CHAIN.tsv). MA445's existing-policy candidate remains available independently; the independently qualified graph sizing port is below. Do not apply both MA451 alternatives.
 
-Apply [MA450 v2-forward.patch](MA450/patches/v2-forward.patch) after MA451 to add the guarded graph capacity hint, checking final SHA-256 . [Forward qualification](MA450/FORWARD.md) records the tested layered source; neither clamped v1 nor insert-only growth is included.
+Apply [MA450 v2-forward.patch](MA450/patches/v2-forward.patch) after MA451 to add the guarded graph capacity hint, checking SHA-256 5c28820eead7f5248225849c8c23af1a99b3262227c8e6d57614d5a0252d08ac. [Forward qualification](MA450/FORWARD.md) records the tested layered source; neither clamped v1 nor insert-only growth is included.
+
+Then apply [MA455 value reader](MA455/ma455-value-reader.patch), SHA-256 664de22789df06fefbebcf2bb0eaa4129bbc98666e44ddf3ad4a7a7dd4ce551a, and [MA459 immutable predefined tables](MA459/ma459-immutable-predefined-fse.patch), SHA-256 b69f4b28f3f65c24bbdd57bcf3172a4c8eba51524bdcf98271c42257f847a60e. [Native qualification](MA459/SELECTED.md) binds selection to that exact source. This does not add the buffered Huffman, periodic copy, compact inverse, or other independent candidates.
