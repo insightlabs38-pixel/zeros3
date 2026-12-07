@@ -1,0 +1,9 @@
+finding	unit	scope	class	measured_evidence	status	evidence
+MA300-001	MA300	multipartETag	performance/resource	10000-part scratch 160KB to 48B; local CPU .675x	EFFECTIVE	../MA300/README.md
+MA301-001	MA301	multipartReader and multipartSpans	research	shifted repeated cut reduces exact source spans 60 to 20	MEASURED	../MA301/README.md
+MA302-001	MA302	recent verified digest ring	performance	126 signed paired completions; candidate within control variance	LIMITED	../MA302/README.md
+LR174-001	LR174	upload placement vs exact CDC	streaming/storage	154 native cells; no-span bytes can differ drastically from absent digest bytes	MEASURED	../LR174/README.md
+MA303-001	MA303	fixed ListParts XML	performance/resource	1000 rows .229x wall, 214243 to 4291 B/op; exact wire and race	EFFECTIVE	../MA303/README.md
+MA304-001	MA304	fixed ListObjectsV2 XML	performance/resource	1000 short rows .307x wall, 10246 to 5222 B/op; UTF-8 and race	EFFECTIVE	../MA304/README.md
+MA305-001	MA305	signed ListObjectsV2 endpoint	performance/correctness	1000 warm median paired .653x, purged .725x; late errors unchanged	MEASURED	../MA305/README.md
+LR175-001	LR175	verified fields and first logical preflight error	research	390805 finite schedules; projected incumbent verifier matched	PROMISING	../LR175/README.md
