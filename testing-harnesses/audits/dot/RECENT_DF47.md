@@ -28,3 +28,5 @@
 - MA307: ordered candidate snapshot during large registered disk eviction bursts, [apply after MA306](MA307/patches/selected.patch); raw 596442493f41b2bbb5f75cf73bff3b4d679da117a4ad7a9053a656b7cc611b0a.
 
 - MA308: cursor over one directory snapshot per untracked eviction burst, [apply after MA307](MA308/patches/selected.patch); raw 501348cdf8066cb3670bdea01c2b04a512a22ffc4998aebab77f0535d11b0efb.
+
+- MA313: native LZRC direct-distance state locals (branch retained), [apply after MA308](MA313/patches/selected.patch); raw e8a981fc1e68c6324ddc4e607abb10552a435ec7d039bbc88a99f46e458bc598.

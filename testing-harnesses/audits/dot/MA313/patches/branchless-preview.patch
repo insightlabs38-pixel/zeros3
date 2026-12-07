@@ -1,0 +1,40 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -11449,20 +11449,27 @@
+ }
+ 
+ func (d *rcDec) direct(n uint32) uint32 {
++	rng, code, in, pos := d.rng, d.code, d.in, d.pos
+ 	var v uint32
+ 	for ; n > 0; n-- {
+-		d.rng >>= 1
+-		var b uint32
+-		if d.code >= d.rng {
+-			d.code -= d.rng
+-			b = 1
+-		}
+-		v = v<<1 | b
+-		if d.rng < rcTop {
+-			d.rng <<= 8
+-			d.code = d.code<<8 | d.next()
++		rng >>= 1
++		// Direct bits have no probability model; the encoded distance
++		// usually does not predict which side of the boundary follows.
++		_, borrow := bits.Sub32(code, rng, 0)
++		one := borrow ^ 1
++		code -= rng & (0 - one)
++		v = v<<1 | one
++		if rng < rcTop {
++			rng <<= 8
++			var next uint32
++			if pos < len(in) {
++				next = uint32(in[pos])
++			}
++			pos++
++			code = code<<8 | next
+ 		}
+ 	}
++	d.rng, d.code, d.pos = rng, code, pos
+ 	return v
+ }
+ 

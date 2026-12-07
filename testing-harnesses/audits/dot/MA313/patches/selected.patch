@@ -1,0 +1,40 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -11449,20 +11449,28 @@
+ }
+ 
+ func (d *rcDec) direct(n uint32) uint32 {
++	// Hold the range and refill state in locals across the distance bits.
++	rng, code, in, pos := d.rng, d.code, d.in, d.pos
+ 	var v uint32
+ 	for ; n > 0; n-- {
+-		d.rng >>= 1
+-		var b uint32
+-		if d.code >= d.rng {
+-			d.code -= d.rng
+-			b = 1
++		rng >>= 1
++		var one uint32
++		if code >= rng {
++			code -= rng
++			one = 1
+ 		}
+-		v = v<<1 | b
+-		if d.rng < rcTop {
+-			d.rng <<= 8
+-			d.code = d.code<<8 | d.next()
++		v = v<<1 | one
++		if rng < rcTop {
++			rng <<= 8
++			var next uint32
++			if pos < len(in) {
++				next = uint32(in[pos])
++			}
++			pos++
++			code = code<<8 | next
+ 		}
+ 	}
++	d.rng, d.code, d.pos = rng, code, pos
+ 	return v
+ }
+ 
