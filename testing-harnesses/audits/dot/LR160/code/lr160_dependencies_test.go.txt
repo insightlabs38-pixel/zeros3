@@ -1,0 +1,104 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"runtime"
+	"slices"
+	"strings"
+	"testing"
+)
+
+func lr160Short(s string) string {
+	if len(s) < 8 {
+		return s
+	}
+	return s[:8]
+}
+func lr160Deltas(a, b *df45Closure) (added, changed, removed []string) {
+	before := map[string]string{}
+	for _, d := range a.Decls {
+		k, v, _ := strings.Cut(d, " ")
+		before[k] = v
+	}
+	for _, d := range b.Decls {
+		k, v, _ := strings.Cut(d, " ")
+		prior, ok := before[k]
+		if !ok {
+			added = append(added, k)
+		} else if prior != v {
+			changed = append(changed, k)
+		}
+		delete(before, k)
+	}
+	for k := range before {
+		removed = append(removed, k)
+	}
+	slices.Sort(added)
+	slices.Sort(changed)
+	slices.Sort(removed)
+	return
+}
+func TestLR160ProducerPerturbations(t *testing.T) {
+	raw, e := os.ReadFile("zeros3.go")
+	if e != nil {
+		t.Fatal(e)
+	}
+	s := string(raw)
+	a, orig, e := df45ProducerSums(raw)
+	if e != nil {
+		t.Fatal(e)
+	}
+	transport, e := os.ReadFile(os.Getenv("LR160_TRANSPORT"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	// These never build, run, or rewrite the engine. The production
+	// dependency analyzer classifies each isolated source mutation.
+	replace := func(x, y string) string {
+		if strings.Count(s, x) != 1 {
+			t.Fatal("mutation target", x)
+		}
+		return strings.Replace(s, x, y, 1)
+	}
+	patches := []struct {
+		name, src string
+		expect    string
+	}{
+		{"comment", replace("func (c *rgPlanCache) put(kind", "// Line-only closure control.\nfunc (c *rgPlanCache) put(kind"), ""},
+		{"unrelated-diagnostic", replace("func printInspect(w io.Writer, res inspectResult) {", "func printInspect(w io.Writer, res inspectResult) {\n _ = len(res.Bucket)"), ""},
+		{"transport-only", string(transport), "DEOPRS"},
+		{"typed-value-change", replace("func (w *rgPW) sha(s [32]byte) { w.b = append(w.b, s[:]...) }", "func (w *rgPW) sha(s [32]byte) { w.b = append(w.b, s[:]...);w.b=append(w.b,1) }"), ""},
+		{"key-parameter-change", replace("sw := fmt.Appendf(nil, \"%v\", pol.Region)", "sw := fmt.Appendf(nil, \"%v/test\", pol.Region)"), ""},
+	}
+	for _, p := range patches {
+		b, now, e := df45ProducerSums([]byte(p.src))
+		if e != nil {
+			t.Fatal(p.name, e)
+		}
+		var invalid, unclassified []byte
+		for k, x := range a {
+			if x == "" || b[k] == "" {
+				unclassified = append(unclassified, k)
+				continue
+			}
+			if x != b[k] {
+				invalid = append(invalid, k)
+			}
+		}
+		slices.Sort(invalid)
+		slices.Sort(unclassified)
+		fmt.Printf("LR160 %s named_invalid=%s exe_fallback=%s\n", p.name, invalid, unclassified)
+		if (p.name == "comment" || p.name == "unrelated-diagnostic" || p.name == "transport-only") && string(invalid) != p.expect {
+			t.Fatal(p.name, string(invalid), p.expect)
+		}
+		if p.name == "key-parameter-change" && len(invalid) == 0 {
+			t.Fatal("semantic key change missed")
+		}
+		for _, k := range invalid {
+			add, ch, rm := lr160Deltas(orig[k], now[k])
+			fmt.Printf("LR160DECL %s %c %s:%s add=%v changed=%v remove=%v\n", p.name, k, lr160Short(a[k]), lr160Short(b[k]), add, ch, rm)
+		}
+		runtime.GC()
+	}
+}
