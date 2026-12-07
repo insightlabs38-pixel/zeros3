@@ -1,0 +1,15 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -49289,6 +49289,12 @@
+ 	if k := sh.throttle.Load(); k > 0 && sh.sightings.Add(1)&(1<<k-1) != 0 {
+ 		return // admission is throttled: this repeat sighting is not the one that is copied
+ 	}
++	// Avoid copying a verified chunk that an intervening purge already
++	// made ineligible. The locked check below still closes the later race.
++	if epoch != c.epoch.Load() {
++		sh.stale.Add(1)
++		return
++	}
+ 	cp := bytes.Clone(data)
+ 	sh.mu.Lock()
+ 	if epoch != c.epoch.Load() {

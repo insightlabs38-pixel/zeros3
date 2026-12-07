@@ -71,3 +71,5 @@ MA266 extends MA262 by preventing a post-purge manifest load from joining an old
 MA263 extends MA266 with native wide binary serving indexes using modular 32-bit ends and one 64-bit absolute checkpoint per 128 rows. Selected SHA-256: `b26615e9b7cd5afd684bbc91b75380ed4899ecd8de219912d4124e89460f8779`. Apply [MA263](MA263/patches/selected.patch) after MA266. No JSON, wire, verification, or stored layout change.
 
 MA267 extends MA263 with generation-separated compiled XD serving flights and no stale repopulation after purge. Selected SHA-256: `f5efd7ba87d621e5401277c72bd55460fc57697a038a58dd19cdec32758ee617`. Apply [MA267](MA267/patches/selected.patch) after MA263. No format or admission threshold change.
+
+MA268 extends MA267 by skipping a chunk-cache clone when the reader's epoch is already stale. The original final locked check remains. Selected SHA-256: . Apply [MA268](MA268/patches/selected.patch) after MA267.
