@@ -1,0 +1,89 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"os"
+	"path/filepath"
+	"sort"
+	"testing"
+	"unsafe"
+)
+
+func TestMA550PlainVariableScope(t *testing.T) {
+	dir := os.Getenv("MA550_DATA")
+	if dir == "" {
+		t.Skip("require actual two-writer string catalog fixtures")
+	}
+	for _, name := range []string{"curl-paths-arrow.parquet", "curl-paths-duckdb.parquet", "go-src-paths-arrow.parquet", "go-src-paths-duckdb.parquet"} {
+		t.Run(name, func(t *testing.T) {
+			input, e := os.ReadFile(filepath.Join(dir, name))
+			mustOK(t, e)
+			l := newAuthLab(t)
+			l.put(name, input)
+			root, _, e := l.s.repConstructAt(l.man(name), nil, nil, 0, true)
+			mustOK(t, e)
+			src := l.s.newRepSource(root.Descs, nil)
+			call, e := (&repEnv{Limits: repProdLimits, Src: src}).open(root.Rep)
+			mustOK(t, e)
+			if call.Rep.Kind != repKindParquet {
+				t.Fatal("not actual native Parquet")
+			}
+			r, e := repSCparquetReadRecipe(call)
+			src.close()
+			mustOK(t, e)
+			var possible, other int
+			isCandidate := func(s *repPQSeg) bool {
+				return s.Kind == repPQSegData && s.Comp == repPQCompNone && s.Page.Enc == repPQEncPlain && r.Cols[s.Col].Phys == repPQTByteArr
+			}
+			for i := range r.Segs {
+				s := &r.Segs[i]
+				if isCandidate(s) {
+					possible++
+				} else if s.Kind == repPQSegData {
+					other++
+				}
+			}
+			if possible == 0 {
+				t.Fatal("not a plain variable-width fixture")
+			}
+			for _, n := range []int64{1024, 4096, 8192, 65536} {
+				if int64(len(input)) < n {
+					continue
+				}
+				var counts [96]int64
+				hits := 0
+				end := int64(len(input)) - n
+				for j := range counts {
+					off := int64(j*104729) % (end + 1)
+					switch j {
+					case 0:
+						off = 0
+					case 1:
+						off = end
+					case 2:
+						off = end / 2
+					}
+					got, e := seekRead(t, l.s, root, off, n)
+					mustOK(t, e)
+					if !bytes.Equal(got, input[off:off+n]) {
+						t.Fatal("not an exact native range")
+					}
+					first := sort.Search(len(r.Segs), func(k int) bool { s := r.Segs[k]; return s.Off+s.Total > off })
+					for k := first; k < len(r.Segs) && r.Segs[k].Off < off+n; k++ {
+						if s := &r.Segs[k]; isCandidate(s) && s.Total > 0 {
+							counts[j] += int64(s.Present) * int64(unsafe.Sizeof(int(0)))
+						}
+					}
+					if counts[j] > 0 {
+						hits++
+					}
+				}
+				v := counts[:]
+				sort.Slice(v, func(i, j int) bool { return v[i] < v[j] })
+				t.Logf("MA550 name=%s n=%d exact=%d eligiblePages=%d otherDataPages=%d requestsHit=%d logicalP50EndBytes=%d logicalP95EndBytes=%d input=%x root=%x recipe=%x",
+					name, n, len(counts), possible, other, hits, (v[47]+v[48])/2, v[91], sha256.Sum256(input), root.Rep, sha256.Sum256(call.Rep.Recipe))
+			}
+		})
+	}
+}

@@ -1,0 +1,5 @@
+# MA550: are variable-width PLAIN record-offset arrays big enough to matter?
+
+Current replay retains end offsets for every variable-width record, but PLAIN BYTE_ARRAY output uses the concatenated byte slice, not random record indexing. Before touching decoder dispatch, produce real no-dictionary string catalogs using pinned DuckDB and PyArrow test writers (not engine dependencies). Values come from a pinned public curl release path list and the official Go 1.27 source tree; verify the writers' resulting logical rows and codecs independently. Read the native range results against the exact files.
+
+For 1/4/8 KiB plus 64 KiB controls, count actual eligible uncompressed PLAIN BYTE_ARRAY pages and per-request bytes of end-offset entries, using the true stored count. This counts logical element bytes, not heap classes or runtime improvement. Advance to eliminating only indexes that aren't consumed if at least two distinct catalog families in both writers show ≥8 KiB median opportunity at a realistic short span. Preserve value parsing, caps, order, payload bytes and stream cursor state. No wire change.
