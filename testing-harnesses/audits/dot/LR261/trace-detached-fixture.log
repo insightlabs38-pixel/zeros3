@@ -1,0 +1,14 @@
+=== RUN   TestLR261PackTranslationTrace
+=== RUN   TestLR261PackTranslationTrace/har-16-uncompressed.parquet
+    lr261_pack_translation_trace_test.go:49: no packed control
+=== RUN   TestLR261PackTranslationTrace/har-128-zstd.parquet
+    lr261_pack_translation_trace_test.go:49: no packed control
+=== RUN   TestLR261PackTranslationTrace/har-561-uncompressed.parquet
+    lr261_pack_translation_trace_test.go:49: no packed control
+--- FAIL: TestLR261PackTranslationTrace (0.52s)
+    --- FAIL: TestLR261PackTranslationTrace/har-16-uncompressed.parquet (0.02s)
+    --- FAIL: TestLR261PackTranslationTrace/har-128-zstd.parquet (0.29s)
+    --- FAIL: TestLR261PackTranslationTrace/har-561-uncompressed.parquet (0.21s)
+FAIL
+exit status 1
+FAIL	zeros3	0.535s
