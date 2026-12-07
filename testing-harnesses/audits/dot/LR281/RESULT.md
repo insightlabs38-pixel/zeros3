@@ -1,0 +1,6 @@
+# LR281 complete: reject universal full-hash grouping
+The exact dictionary + uint32 runs saved **33.2%** (3,193,784→2,134,696 bytes) for curl members and **24.8%** for Lua members. It **grew 3.4%** on held-out nginx members and **27.9%** across high-uniqueness whole files; fails the prespecified storage gate. These bytes are the owned native posting plane only, not total planner memory or persisted storage. [Receipts](RESULT.tsv).
+
+**351,910** complete list or same-bucket perturbation checks over both CPU pins; **69.12 million** timed length checks include exact base-alias arms. Against alias, warm member lookup CPU .74–.90×; whole-release 1.12–1.16×, repeating across CPU pins. Last-row test covers only warm membership under measured geometry; no direct compact construction, peak measurement or actual encoding claim.
+
+The accounting explains the failure: ignoring common directory/ID storage, repeat reduction must pay 12 bytes per unique hash rather than 8 bytes per posting. One more exact design could store short run lengths or use raw lists in high-uniqueness buckets with a no-gain bailout; only reconsider with full directory and construction costs, newer release histories, and broad non-slowdown. MA572's transient positions do not take that risk.
