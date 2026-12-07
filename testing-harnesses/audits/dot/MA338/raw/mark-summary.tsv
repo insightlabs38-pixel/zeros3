@@ -1,0 +1,10 @@
+rows	arm	n	ns_op	bytes_op	allocs_op	time_vs_stock
+128	baseline	5	3329.0	208.0	4.0	1.0000
+128	baseline-repeat	5	3283.0	208.0	4.0	0.9862
+128	selected	5	3295.0	208.0	4.0	0.9898
+16384	baseline	5	409361.0	208.0	4.0	1.0000
+16384	baseline-repeat	5	375615.0	208.0	4.0	0.9176
+16384	selected	5	375291.0	208.0	4.0	0.9168
+65536	baseline	5	1477743.0	208.0	4.0	1.0000
+65536	baseline-repeat	5	1508165.0	208.0	4.0	1.0206
+65536	selected	5	1508867.0	208.0	4.0	1.0211

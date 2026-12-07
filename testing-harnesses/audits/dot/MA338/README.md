@@ -1,0 +1,7 @@
+# MA338: reconcile the audit with DF48's closed engine
+**RECONCILED_QUALIFIED.** Six diff3 conflict groups affected two mechanisms: binary manifest decoding and verified manifest bytes. Preserve DF48's mark-memo row/proof paths, while its serving/list callers retain the audit's owned compact buffers and no-scratch proof boundary. Protected project branches were not changed. [Exact merge/provenance](MERGE.md) and [reconstruction](REPRODUCE.md).
+
+- Both reconstruction paths applied cleanly and produced the same raw SHA-256. Exact tests covered full rows, borrowed mark rows, owned relative offsets beyond 4 GiB, and identical length failure even with a recomputed row checksum. Standalone exact normal/race passed.
+- Actual closed DF48 memo rotation, corruption detection, prune forgetting, budget and dirty-gate tests passed on the combined engine. Targeted root 27 normal and 13 race top-level tests passed, including old/native authority, replica/restore and prior audit regressions. Standalone vet/build PASS. This is not a new full-suite claim.
+- Borrowed-row parser against raw DF48: 128, 16,384 and 65,536 rows selected 0.990×, 0.917× and 1.021× stock. Stock A/A 0.986×, 0.918× and 1.021×; 208 B/4 allocs on every arm. No parser speedup or regression outside the A/A envelope.
+- The earlier test-only MA262 comparator still assumed MA262's layout rather than the selected MA263 relative offsets. Reproduced on unmodified MA337; fixture now compares observable values and preserves ownership checks. Production-source hash was not changed to make that test pass.

@@ -1,0 +1,20 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA338DF48MarkRows/128-2         	   54630	      3329 ns/op	1415.79 MB/s	     208 B/op	       4 allocs/op
+BenchmarkMA338DF48MarkRows/128-2         	   54363	      3404 ns/op	1384.37 MB/s	     208 B/op	       4 allocs/op
+BenchmarkMA338DF48MarkRows/128-2         	   55305	      3254 ns/op	1448.58 MB/s	     208 B/op	       4 allocs/op
+BenchmarkMA338DF48MarkRows/128-2         	   54386	      3267 ns/op	1442.53 MB/s	     208 B/op	       4 allocs/op
+BenchmarkMA338DF48MarkRows/128-2         	   53175	      6784 ns/op	 694.68 MB/s	     208 B/op	       4 allocs/op
+BenchmarkMA338DF48MarkRows/16384-2       	     411	    413554 ns/op	1426.49 MB/s	     208 B/op	       4 allocs/op
+BenchmarkMA338DF48MarkRows/16384-2       	     488	    434298 ns/op	1358.35 MB/s	     208 B/op	       4 allocs/op
+BenchmarkMA338DF48MarkRows/16384-2       	     471	    382243 ns/op	1543.34 MB/s	     208 B/op	       4 allocs/op
+BenchmarkMA338DF48MarkRows/16384-2       	     489	    409361 ns/op	1441.10 MB/s	     208 B/op	       4 allocs/op
+BenchmarkMA338DF48MarkRows/16384-2       	     494	    378942 ns/op	1556.78 MB/s	     208 B/op	       4 allocs/op
+BenchmarkMA338DF48MarkRows/65536-2       	     120	   2267479 ns/op	1040.54 MB/s	     208 B/op	       4 allocs/op
+BenchmarkMA338DF48MarkRows/65536-2       	     123	   1477743 ns/op	1596.63 MB/s	     208 B/op	       4 allocs/op
+BenchmarkMA338DF48MarkRows/65536-2       	     121	   1480285 ns/op	1593.88 MB/s	     208 B/op	       4 allocs/op
+BenchmarkMA338DF48MarkRows/65536-2       	     123	   1442563 ns/op	1635.56 MB/s	     208 B/op	       4 allocs/op
+BenchmarkMA338DF48MarkRows/65536-2       	     123	   1435348 ns/op	1643.78 MB/s	     208 B/op	       4 allocs/op
+PASS
+ok  	command-line-arguments	4.671s

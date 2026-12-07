@@ -1,0 +1,44 @@
+--- a/ma262_compact_test.go
++++ b/ma262_compact_test.go
+@@ -12,6 +12,23 @@
+ 
+ var compactSink262 *servedManifest
+ 
++// MA263 changed the large binary serving layout. Compare observable
++// results rather than expecting its relative offsets to equal old ends.
++func sameServedRows338(a, b *servedManifest) bool {
++	if a == nil || b == nil {
++		return a == b
++	}
++	if a.sha != b.sha || !reflect.DeepEqual(a.man, b.man) || a.chunkCount() != b.chunkCount() {
++		return false
++	}
++	for i := 0; i < a.chunkCount(); i++ {
++		if a.sum(i) != b.sum(i) || a.start(i) != b.start(i) || a.length(i) != b.length(i) {
++			return false
++		}
++	}
++	return true
++}
++
+ func TestMA262CompactPanel(t *testing.T) {
+ 	for _, kind := range []string{"json", "binary"} {
+ 		for _, n := range []int{0, 1, 32, 512, 16384} {
+@@ -39,7 +56,7 @@
+ 			sum := sha256.Sum256(data)
+ 			a, e := parseServedManifestReference262(data, m.ManifestUUID, sum)
+ 			b, f := parseServedManifest(data, m.ManifestUUID, sum)
+-			if e != nil || f != nil || !reflect.DeepEqual(a, b) {
++			if e != nil || f != nil || !sameServedRows338(a, b) {
+ 				t.Fatal(kind, n, e, f)
+ 			}
+ 			if kind == "binary" {
+@@ -51,7 +68,7 @@
+ 					}
+ 				}
+ 				copy(data, make([]byte, len(data)))
+-				if !reflect.DeepEqual(a, b) {
++				if !sameServedRows338(a, b) {
+ 					t.Fatal("borrowed compact output", n)
+ 				}
+ 				data, e = marshal(m)

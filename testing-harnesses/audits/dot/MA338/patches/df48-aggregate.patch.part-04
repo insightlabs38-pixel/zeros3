@@ -1,0 +1,1427 @@
+
+ 	if _, err := fmt.Sscanf(h, "bytes %d-%d/%d", &a, &b, &total); err != nil || h != fmt.Sprintf("bytes %d-%d/%d", a, b, total) {
+ 		return fmt.Errorf("malformed Content-Range %q", h)
+@@ -42076,8 +44726,10 @@
+ 	if off < 0 || n <= 0 || off+n > size {
+ 		return fmt.Errorf("remote: range %d+%d outside %s (%d bytes)", off, n, key, size)
+ 	}
+-	hdr := map[string]string{"Range": fmt.Sprintf("bytes=%d-%d", off, off+n-1)}
++	var rangeText [64]byte
++	hdr := map[string]string{"Range": string(appendRemoteRangeBounds(append(rangeText[:0], "bytes="...), off, off+n-1))}
+ 	published := 0
++	var retryScratch []byte
+ 	r.link.begin()
+ 	var got int64
+ 	defer func() { r.link.end(got) }()
+@@ -42103,7 +44755,10 @@
+ 		for i, d := range dst {
+ 			into := d
+ 			if i < published {
+-				into = make([]byte, len(d))
++				if cap(retryScratch) < len(d) {
++					retryScratch = make([]byte, len(d))
++				}
++				into = retryScratch[:len(d)]
+ 			}
+ 			k, err := io.ReadFull(resp.Body, into)
+ 			got += int64(k)
+@@ -42229,41 +44884,93 @@
+ 	LastModified time.Time
+ }
+ 
++// remoteListBody295 remembers the first non-EOF transport error even if
++// the XML decoder stops parsing on an earlier input error.
++type remoteListBody295 struct {
++	r   io.Reader
++	err error
++}
++
++func (r *remoteListBody295) Read(p []byte) (int, error) {
++	if r.err != nil {
++		return 0, r.err
++	}
++	n, err := r.r.Read(p)
++	if err != nil && err != io.EOF {
++		r.err = err
++	}
++	return n, err
++}
++
++func decodeRemoteList295(resp *http.Response, limit int64, out *listBucketResult) error {
++	if resp.ContentLength > limit {
++		return remoteRetryable{fmt.Errorf("%w (%d > %d bytes)", errPeerResponseTooLarge, resp.ContentLength, limit)}
++	}
++	limited := &io.LimitedReader{R: resp.Body, N: limit + 1}
++	r := &remoteListBody295{r: limited}
++	var page listBucketResult
++	parseErr := xml.NewDecoder(r).Decode(&page)
++	// The original buffered path bounded and read the entire response before
++	// interpreting it. Retain read/limit errors ahead of XML parser errors
++	// and retry with an empty page, even after parsing started.
++	_, drainErr := io.Copy(io.Discard, r)
++	if drainErr != nil {
++		return remoteRetryable{drainErr}
++	}
++	if limited.N == 0 {
++		return remoteRetryable{fmt.Errorf("%w (%d bytes)", errPeerResponseTooLarge, limit)}
++	}
++	if parseErr != nil {
++		return parseErr
++	}
++	*out = page
++	return nil
++}
++
+ // list returns every object under the remote prefix + sub, page by page.
+ func (r *remoteStore) list(ctx context.Context, sub string) ([]remoteListing, error) {
+ 	var out []remoteListing
++	if err := r.listEach296(ctx, sub, func(v remoteListing) { out = append(out, v) }); err != nil {
++		return nil, err
++	}
++	return out, nil
++}
++
++// listEach296 delivers rows from each successful page. Visitors may only
++// collect scratch evidence; commits or deletes wait for the entire scan.
++func (r *remoteStore) listEach296(ctx context.Context, sub string, visit func(remoteListing)) error {
++	root := r.keyRoot()
+ 	token := ""
+ 	for {
+-		q := url.Values{"list-type": {"2"}, "prefix": {r.fullKey(sub)}}
++		q := url.Values{"list-type": {"2"}, "prefix": {root + sub}}
+ 		if token != "" {
+ 			q.Set("continuation-token", token)
+ 		}
+ 		var page listBucketResult
+ 		u := strings.TrimRight(r.cfg.Endpoint, "/") + "/" + r.cfg.Bucket + "?" + q.Encode()
+ 		err := r.do(ctx, "list", http.MethodGet, u, nil, nil, func(resp *http.Response) error {
+-			data, err := readPeerBody(resp, 16<<20)
+-			if err != nil {
+-				return remoteRetryable{err}
+-			}
+ 			if resp.StatusCode != http.StatusOK {
++				if _, err := readPeerBody(resp, 16<<20); err != nil {
++					return remoteRetryable{err}
++				}
+ 				return fmt.Errorf("status %d", resp.StatusCode)
+ 			}
+-			return xml.Unmarshal(data, &page)
++			return decodeRemoteList295(resp, 16<<20, &page)
+ 		})
+ 		r.stats.Lists.Add(1)
+ 		if err != nil {
+-			return nil, err
++			return err
+ 		}
+ 		for _, c := range page.Contents {
+-			key, ok := strings.CutPrefix(c.Key, r.keyRoot())
++			key, ok := strings.CutPrefix(c.Key, root)
+ 			t, err := time.Parse(time.RFC3339, c.LastModified)
+ 			if !ok || err != nil {
+ 				continue // not this store's, or of unknown age: never collected
+ 			}
+-			out = append(out, remoteListing{Key: key, Size: c.Size, LastModified: t})
++			visit(remoteListing{Key: key, Size: c.Size, LastModified: t})
+ 		}
+ 		if !page.IsTruncated || page.NextContinuationToken == "" {
+-			return out, nil
++			return nil
+ 		}
+ 		token = page.NextContinuationToken
+ 	}
+@@ -42285,10 +44992,14 @@
+ // acquire returns the pages first..last of key and the indexes of those the
+ // caller must fetch (pending pages it now owns).
+ func (r *remoteStore) acquire(key string, first, last int64) ([]*remotePage, []int64) {
+-	pages := make([]*remotePage, 0, last-first+1)
+-	var owned []int64
+ 	r.mu.Lock()
+ 	defer r.mu.Unlock()
++	return r.acquireLocked(key, first, last)
++}
++
++func (r *remoteStore) acquireLocked(key string, first, last int64) ([]*remotePage, []int64) {
++	pages := make([]*remotePage, 0, last-first+1)
++	var owned []int64
+ 	for i := first; i <= last; i++ {
+ 		k := remotePageKey{key, i}
+ 		if p := r.pages[k]; p != nil {
+@@ -42311,6 +45022,48 @@
+ 	return pages, owned
+ }
+ 
++// claimPageLocked298 is the one-page demand equivalent of acquireLocked.
++// Keep the existing multi-page loop unchanged.
++func (r *remoteStore) claimPageLocked298(key string, idx int64) (*remotePage, bool) {
++	k := remotePageKey{key, idx}
++	if p := r.pages[k]; p != nil {
++		if p.prev != nil {
++			r.lruUnlink(p)
++			r.lruFront(p)
++			r.stats.PageHits.Add(1)
++		} else {
++			r.stats.Waits.Add(1)
++		}
++		return p, false
++	}
++	p := &remotePage{k: k, ready: make(chan struct{})}
++	r.pages[k] = p
++	r.stats.PageMisses.Add(1)
++	return p, true
++}
++
++func (r *remoteStore) readPage298(key string, size, idx int64, dst []byte, off int64) error {
++	r.mu.Lock()
++	p, miss := r.claimPageLocked298(key, idx)
++	r.mu.Unlock()
++	if miss {
++		one := [1]*remotePage{p}
++		ids := [1]int64{idx}
++		r.fill(key, size, one[:], ids[:], idx)
++	}
++	return copyRemotePage298(p, dst, off)
++}
++func copyRemotePage298(pg *remotePage, p []byte, off int64) error {
++	<-pg.ready
++	if pg.err != nil {
++		return pg.err
++	}
++	start := pg.k.idx * remotePageBytes
++	lo, hi := max(off, start), min(off+int64(len(p)), start+int64(len(pg.data)))
++	copy(p[lo-off:hi-off], pg.data[lo-start:hi-start])
++	return nil
++}
++
+ // settle publishes fetched (or failed) pages and evicts down to the bound.
+ func (r *remoteStore) settle(pages []*remotePage, err error) {
+ 	r.mu.Lock()
+@@ -42337,15 +45090,15 @@
+ // fill fetches the owned pages of key, one GET per run of consecutive pages
+ // (at most remoteMaxGetBytes), runs concurrently.
+ func (r *remoteStore) fill(key string, size int64, pages []*remotePage, owned []int64, first int64) {
+-	var wg sync.WaitGroup
+ 	maxPages := max(1, r.pieceBytes()/remotePageBytes)
+ 	name := r.diskName(key)
+ 	if name != "" {
+ 		// Pages the disk cache holds intact are published without a request.
+ 		kept := owned[:0]
++		var scratch []byte
+ 		for _, idx := range owned {
+ 			p := pages[idx-first]
+-			if data, ok := r.disk.get(name, idx, int(min(remotePageBytes, size-idx*remotePageBytes))); ok {
++			if data, ok := r.disk.getWithScratch(name, idx, int(min(remotePageBytes, size-idx*remotePageBytes)), &scratch); ok {
+ 				p.data = data
+ 				r.settle([]*remotePage{p}, nil)
+ 				continue
+@@ -42354,39 +45107,51 @@
+ 		}
+ 		owned = kept
+ 	}
++	if len(owned) == 0 {
++		return
++	}
++	firstOwned := owned[0]
++	if int64(len(owned)) <= maxPages && owned[len(owned)-1]-firstOwned+1 == int64(len(owned)) {
++		lo := firstOwned - first
++		r.fillRun(key, size, name, pages[lo:lo+int64(len(owned))])
++		return
++	}
++	var wg sync.WaitGroup
+ 	for lo := 0; lo < len(owned); {
+ 		hi := lo + 1
+ 		for hi < len(owned) && owned[hi] == owned[hi-1]+1 && int64(hi-lo) < maxPages {
+ 			hi++
+ 		}
+-		run := make([]*remotePage, 0, hi-lo)
+-		dst := make([][]byte, 0, hi-lo)
+-		for _, idx := range owned[lo:hi] {
+-			p := pages[idx-first]
+-			start := idx * remotePageBytes
+-			p.data = make([]byte, min(remotePageBytes, size-start))
+-			run, dst = append(run, p), append(dst, p.data)
+-		}
+-		wg.Add(1)
+-		go func() {
+-			defer wg.Done()
+-			done := 0 // pages are published as they arrive, so a reader need not wait for the whole GET
+-			err := r.getInto(context.Background(), key, size, run[0].k.idx*remotePageBytes, dst, func(i int) {
+-				if name != "" {
+-					r.disk.put(name, run[i].k.idx, run[i].data)
+-				}
+-				r.settle(run[i:i+1], nil)
+-				done = i + 1
+-			})
+-			if done < len(run) {
+-				r.settle(run[done:], cmp.Or(err, errors.New("remote: range ended early")))
+-			}
+-		}()
++		startPage := owned[lo] - first
++		run := pages[startPage : startPage+int64(hi-lo)]
++		wg.Go(func() { r.fillRun(key, size, name, run) })
+ 		lo = hi
+ 	}
+ 	wg.Wait()
+ }
+ 
++// fillRun publishes the supplied consecutive, owned pages as the ranged
++// response arrives. Multiple runs are still independently scheduled.
++func (r *remoteStore) fillRun(key string, size int64, name string, run []*remotePage) {
++	dst := make([][]byte, len(run))
++	for i, p := range run {
++		start := p.k.idx * remotePageBytes
++		p.data = make([]byte, min(remotePageBytes, size-start))
++		dst[i] = p.data
++	}
++	done := 0
++	err := r.getInto(context.Background(), key, size, run[0].k.idx*remotePageBytes, dst, func(i int) {
++		if name != "" {
++			r.disk.put(name, run[i].k.idx, run[i].data)
++		}
++		r.settle(run[i:i+1], nil)
++		done = i + 1
++	})
++	if done < len(run) {
++		r.settle(run[done:], cmp.Or(err, errors.New("remote: range ended early")))
++	}
++}
++
+ // readAt reads p at off of key (an object of size bytes) through the page
+ // cache, or with direct ranged GETs when cached is false or the cache is off.
+ func (r *remoteStore) readAt(key string, size int64, p []byte, off int64, cached bool) error {
+@@ -42407,6 +45172,9 @@
+ 		return nil
+ 	}
+ 	first, last := off/remotePageBytes, (off+int64(len(p))-1)/remotePageBytes
++	if first == last {
++		return r.readPage298(key, size, first, p, off)
++	}
+ 	pages, owned := r.acquire(key, first, last)
+ 	if len(owned) > 0 {
+ 		r.fill(key, size, pages, owned, first)
+@@ -42426,9 +45194,19 @@
+ // invalidate drops the ready cached pages of key covering [off, off+n), so the
+ // next read fetches them again (bytes that failed verification).
+ func (r *remoteStore) invalidate(key string, off, n int64) {
++	r.invalidateSized(key, -1, off, n)
++}
++func (r *remoteStore) invalidateSized(key string, size, off, n int64) {
+ 	if n <= 0 {
+ 		return
+ 	}
++	if size >= 0 {
++		if off < 0 || off >= size {
++			return
++		}
++		n = min(n, size-off)
++	}
++	name := r.diskName(key)
+ 	r.mu.Lock()
+ 	defer r.mu.Unlock()
+ 	for i := off / remotePageBytes; i <= (off+n-1)/remotePageBytes; i++ {
+@@ -42439,10 +45217,39 @@
+ 			r.used -= int64(len(p.data))
+ 			r.stats.Invalidated.Add(1)
+ 		}
+-		if name := r.diskName(key); name != "" {
+-			r.disk.drop(name, i)
++		if name != "" {
++			width := remotePageBytes
++			if size >= 0 {
++				width = min(width, size-i*remotePageBytes)
++			}
++			r.disk.dropSized(name, i, width)
++		}
++	}
++}
++
++// reservePrefetch acquires the missing pages that this batch will actually
++// fill. Existing ready or pending pages do not consume its reservation.
++// Hold the page lock across counting and acquiring so a demand or another
++// prefetch cannot take ownership between those operations.
++func (r *remoteStore) reservePrefetch(key string, first, last int64) ([]*remotePage, []int64, int64) {
++	r.mu.Lock()
++	defer r.mu.Unlock()
++	left := remoteCacheBytes/2 - r.ahead.Load()
++	var need int64
++	for i := first; i <= last; i++ {
++		if r.pages[remotePageKey{key, i}] == nil {
++			need += remotePageBytes
++			if need > left {
++				return nil, nil, 0
++			}
+ 		}
+ 	}
++	if need == 0 {
++		return nil, nil, 0
++	}
++	r.ahead.Add(need)
++	pages, owned := r.acquireLocked(key, first, last)
++	return pages, owned, need
+ }
+ 
+ // prefetch starts fetching the given [start, end) ranges of key into the
+@@ -42469,18 +45276,14 @@
+ 			continue
+ 		}
+ 		first, last := lo/remotePageBytes, (hi-1)/remotePageBytes
+-		bytes := (last - first + 1) * remotePageBytes
+-		if r.ahead.Add(bytes) > remoteCacheBytes/2 {
+-			r.ahead.Add(-bytes)
+-			return
++		pages, owned, bytes := r.reservePrefetch(key, first, last)
++		if bytes == 0 {
++			continue // an unaffordable range does not suppress smaller ranges
+ 		}
+-		pages, owned := r.acquire(key, first, last)
+ 		r.stats.PrefetchPages.Add(int64(len(owned)))
+ 		go func() {
+ 			defer r.ahead.Add(-bytes)
+-			if len(owned) > 0 {
+-				r.fill(key, size, pages, owned, first)
+-			}
++			r.fill(key, size, pages, owned, first)
+ 		}()
+ 	}
+ }
+@@ -42520,13 +45323,15 @@
+ 	limit int64
+ 	stats *remoteStats
+ 
+-	mu     sync.Mutex
+-	files  map[string]*remoteDiskFile
+-	used   int64
+-	clock  int64
+-	closed bool           // no file is opened after close
+-	lru    remoteDiskFile // sentinel of the open-handle list: lru.next is the most recently used
+-	open   int            // handles on that list
++	mu      sync.Mutex
++	files   map[string]*remoteDiskFile
++	used    int64
++	pending int64
++	block   int64
++	clock   int64
++	closed  bool           // no file is opened after close
++	lru     remoteDiskFile // sentinel of the open-handle list: lru.next is the most recently used
++	open    int            // handles on that list
+ }
+ 
+ // remoteDiskOpenFiles bounds the cache files held open at once: one remote
+@@ -42535,9 +45340,10 @@
+ var remoteDiskOpenFiles = 256
+ 
+ type remoteDiskFile struct {
+-	f          *os.File       // nil while closed to stay under remoteDiskOpenFiles
+-	slots      map[int64]bool // slots this process wrote or found intact (counted in used)
+-	base       int64          // bytes found allocated at open, counted in used
++	f          *os.File // nil while closed to stay under remoteDiskOpenFiles
++	allocated  int64    // charged bytes for this file, including invalidated slots
++	inflight   int
++	dirty      int
+ 	last       int64
+ 	prev, next *remoteDiskFile // open-handle list
+ }
+@@ -42547,7 +45353,12 @@
+ 		log.Printf("zeros3: remote disk cache %s: %v; memory cache only", dir, err)
+ 		return nil
+ 	}
+-	c := &remoteDiskCache{dir: dir, limit: limit, stats: stats, files: map[string]*remoteDiskFile{}}
++	var fs syscall.Statfs_t
++	block := int64(4096)
++	if syscall.Statfs(dir, &fs) == nil && fs.Bsize > 0 {
++		block = fs.Bsize
++	}
++	c := &remoteDiskCache{dir: dir, limit: limit, stats: stats, files: map[string]*remoteDiskFile{}, block: block}
+ 	c.lru.next, c.lru.prev = &c.lru, &c.lru
+ 	ents, _ := os.ReadDir(dir)
+ 	for _, e := range ents {
+@@ -42566,6 +45377,7 @@
+ 	}
+ 	c.mu.Lock()
+ 	defer c.mu.Unlock()
++	c.reconcileAll()
+ 	return c.used
+ }
+ 
+@@ -42596,8 +45408,18 @@
+ 
+ // remoteDiskName names an object's cache file (see the section comment).
+ func remoteDiskName(root, key, objectSHA string) string {
+-	h := sha256.Sum256([]byte(fmt.Sprintf("%s\x00%s\x00%s\x00%d", root, key, objectSHA, remotePageBytes)))
+-	return hex.EncodeToString(h[:16]) + ".rpc"
++	var encoded [256]byte
++	b := append(encoded[:0], root...)
++	b = append(b, 0)
++	b = append(b, key...)
++	b = append(b, 0)
++	b = append(b, objectSHA...)
++	b = strconv.AppendInt(append(b, 0), remotePageBytes, 10)
++	h := sha256.Sum256(b)
++	var name [36]byte
++	hex.Encode(name[:32], h[:16])
++	copy(name[32:], ".rpc")
++	return string(name[:])
+ }
+ 
+ // noteObject records the immutable identity of an object a reader is about
+@@ -42654,7 +45476,7 @@
+ 		return nil, nil
+ 	}
+ 	if f == nil {
+-		f = &remoteDiskFile{slots: map[int64]bool{}, base: allocatedBytes(path), last: c.clock}
++		f = &remoteDiskFile{allocated: allocatedBytes(path), last: c.clock}
+ 		c.files[name] = f
+ 	}
+ 	f.f = fh
+@@ -42674,12 +45496,28 @@
+ 
+ // get returns page idx (n bytes) of the object cached as name, if intact.
+ func (c *remoteDiskCache) get(name string, idx int64, n int) ([]byte, bool) {
++	var scratch []byte
++	return c.getWithScratch(name, idx, n, &scratch)
++}
++
++// getWithScratch can reuse an unretained full-page read buffer after a miss.
++// An intact page transfers its backing storage to the caller.
++func (c *remoteDiskCache) getWithScratch(name string, idx int64, n int, scratch *[]byte) ([]byte, bool) {
+ 	f, fh := c.file(name, false)
+ 	if f == nil {
+ 		c.stats.DiskMisses.Add(1)
+ 		return nil, false
+ 	}
+-	buf := make([]byte, n+8)
++	var buf []byte
++	full := int64(n) == remotePageBytes
++	if full {
++		if *scratch == nil {
++			*scratch = make([]byte, n+8)
++		}
++		buf = *scratch
++	} else {
++		buf = make([]byte, n+8)
++	}
+ 	if _, err := fh.ReadAt(buf, idx*c.slot()); err != nil {
+ 		c.stats.DiskMisses.Add(1)
+ 		return nil, false
+@@ -42691,43 +45529,117 @@
+ 	}
+ 	if binary.LittleEndian.Uint32(t[4:]) != remoteDiskCRC(idx, buf[:n]) {
+ 		c.stats.DiskCorrupt.Add(1)
+-		c.drop(name, idx)
++		c.dropSized(name, idx, int64(n))
+ 		return nil, false
+ 	}
+ 	c.stats.DiskHits.Add(1)
++	if full {
++		*scratch = nil
++	}
+ 	return buf[:n:n], true
+ }
+ 
++// Scratch stays private to one page write and is returned after WriteAt.
++var remoteDiskWriteScratch = sync.Pool{New: func() any { b := make([]byte, remotePageBytes+8); return &b }}
++
++// writeCharge reserves the touched filesystem blocks, with spare blocks
++// for extent growth. A receipt replaces the reservation with actual blocks.
++func (c *remoteDiskCache) writeCharge(off, n int64) int64 {
++	b := c.block
++	return ((off%b+n+b-1)/b + 2) * b
++}
++
++func (c *remoteDiskCache) reserveWrite(name string, f *remoteDiskFile, fh *os.File, n int64) bool {
++	c.mu.Lock()
++	defer c.mu.Unlock()
++	if c.closed || c.files[name] != f || f.f != fh || n > c.limit {
++		return false
++	}
++	if c.used+c.pending > c.limit-n {
++		c.reconcileAll()
++	}
++	if c.used+c.pending > c.limit-n {
++		c.evictTo(name, min(c.limit*9/10, c.limit-n-c.pending))
++	}
++	if c.used+c.pending > c.limit-n {
++		return false
++	}
++	f.inflight++
++	c.pending += n
++	return true
++}
++
++func (c *remoteDiskCache) reconcileFile(name string, f *remoteDiskFile) {
++	var info os.FileInfo
++	var err error
++	if f.f != nil {
++		info, err = f.f.Stat()
++	} else {
++		info, err = os.Stat(filepath.Join(c.dir, name))
++	}
++	if err != nil {
++		return
++	}
++	if st, ok := info.Sys().(*syscall.Stat_t); ok {
++		next := st.Blocks * 512
++		c.used += next - f.allocated
++		f.allocated = next
++		f.dirty = 0
++	}
++}
++func (c *remoteDiskCache) reconcileAll() {
++	for name, f := range c.files {
++		c.reconcileFile(name, f)
++	}
++}
++func (c *remoteDiskCache) receipt(name string, f *remoteDiskFile, fh *os.File, reserved int64) {
++	c.mu.Lock()
++	defer c.mu.Unlock()
++	f.inflight--
++	c.pending -= reserved
++	if c.files[name] != f {
++		return
++	}
++	f.allocated += reserved
++	c.used += reserved
++	f.dirty++
++	if f.dirty >= 16 || c.used+c.pending > c.limit*9/10 {
++		c.reconcileFile(name, f)
++	}
++}
++
+ // put stores page idx of the object cached as name (best effort).
+ func (c *remoteDiskCache) put(name string, idx int64, data []byte) {
+ 	f, fh := c.file(name, true)
+ 	if f == nil {
+ 		return
+ 	}
+-	c.mu.Lock()
+-	full := c.used+c.slot() > c.limit
+-	c.mu.Unlock()
+-	if full {
+-		c.evict(name)
+-		c.mu.Lock()
+-		full = c.used+c.slot() > c.limit
+-		c.mu.Unlock()
+-		if full {
+-			return // nothing else left to evict: the bound wins over this page
+-		}
+-	}
+-	if !cacheSpare(c.dir, c.slot()) {
+-		// The filesystem is short of space: give back half of the cache and
+-		// skip the page unless that made room.
++	reserve := c.writeCharge(idx*c.slot(), int64(len(data)+8))
++	if !cacheSpare(c.dir, reserve) {
+ 		c.mu.Lock()
+ 		c.evictTo(name, c.used/2)
+ 		c.mu.Unlock()
+-		if !cacheSpare(c.dir, c.slot()) {
++		if !cacheSpare(c.dir, reserve) {
+ 			c.stats.DiskSkips.Add(1)
+ 			return
+ 		}
+ 	}
+-	buf := make([]byte, len(data)+8)
++	if !c.reserveWrite(name, f, fh, reserve) {
++		return
++	}
++	defer c.receipt(name, f, fh, reserve)
++	var buf []byte
++	size := len(data) + 8
++	if int64(size) <= c.slot() {
++		owned := remoteDiskWriteScratch.Get().(*[]byte)
++		if cap(*owned) < size {
++			*owned = make([]byte, c.slot())
++		}
++		buf = (*owned)[:size]
++		defer remoteDiskWriteScratch.Put(owned)
++	} else {
++		buf = make([]byte, size)
++	}
+ 	copy(buf, data)
+ 	copy(buf[len(data):], remoteDiskMagic)
+ 	binary.LittleEndian.PutUint32(buf[len(data)+4:], remoteDiskCRC(idx, data))
+@@ -42735,56 +45647,95 @@
+ 		return
+ 	}
+ 	c.stats.DiskWrites.Add(1)
+-	c.mu.Lock()
+-	if !f.slots[idx] {
+-		f.slots[idx] = true
+-		c.used += c.slot()
+-	}
+-	c.mu.Unlock()
+-	c.evict(name)
+ }
+ 
+ // drop clears page idx of name so it reads as a miss.
+ func (c *remoteDiskCache) drop(name string, idx int64) {
+-	if f, fh := c.file(name, false); f != nil {
+-		fh.WriteAt(make([]byte, 8), idx*c.slot()+remotePageBytes)
+-		c.mu.Lock()
+-		if f.slots[idx] {
+-			delete(f.slots, idx)
+-			c.used -= c.slot()
+-		}
+-		c.mu.Unlock()
+-	}
++	c.dropSized(name, idx, remotePageBytes)
+ }
+-
+-// evict removes least recently used object files (never keep) until the
+-// cache is under nine tenths of its bound.
+-func (c *remoteDiskCache) evict(keep string) {
+-	c.mu.Lock()
+-	defer c.mu.Unlock()
+-	if c.used+c.slot() <= c.limit {
++func (c *remoteDiskCache) dropSized(name string, idx, width int64) {
++	if width <= 0 || width > remotePageBytes {
+ 		return
+ 	}
+-	c.evictTo(keep, c.limit*9/10)
++	if f, fh := c.file(name, false); f != nil {
++		var word [8]byte
++		off := idx*c.slot() + width
++		// Do not manufacture a sparse block when invalidating an absent
++		// page. This is only a hint: the real reader still checks the bytes.
++		if _, err := fh.ReadAt(word[:], off); err != nil || string(word[:4]) != remoteDiskMagic {
++			return
++		}
++		clear(word[:])
++		fh.WriteAt(word[:], off)
++		// Zeroing the trailer does not free its physical allocation.
++	}
+ }
+ 
+ // evictTo removes least recently used object files (never keep) until the
+ // cache holds at most target bytes or nothing else is left. c.mu is held.
+ func (c *remoteDiskCache) evictTo(keep string, target int64) {
++	const smallBurst = 16
++	type rankedFile struct {
++		name string
++		last int64
++	}
++	var batch []rankedFile
++	batched := false
++	removed := 0
++	// Keep the untracked directory snapshot only for this locked burst.
++	// Directory entries exhausted without a victim get one fresh scan,
++	// preserving retry for paths that appeared or became removable.
++	var untracked []os.DirEntry
+ 	for c.used > target {
+-		victim, oldest := "", int64(math.MaxInt64)
+-		for n, f := range c.files {
+-			if n != keep && f.last < oldest {
+-				victim, oldest = n, f.last
++		// The lock freezes ranks and in-flight ownership during this burst.
++		if !batched && removed == smallBurst && len(c.files) >= 256 && c.used-target > smallBurst*c.block {
++			batch = make([]rankedFile, 0, len(c.files))
++			for n, f := range c.files {
++				if n != keep && f.inflight == 0 && f.last < math.MaxInt64 {
++					batch = append(batch, rankedFile{n, f.last})
++				}
++			}
++			slices.SortFunc(batch, func(a, b rankedFile) int { return cmp.Compare(a.last, b.last) })
++			batched = true
++		}
++		victim := ""
++		if batched {
++			if len(batch) != 0 {
++				victim = batch[0].name
++				batch = batch[1:]
++			}
++		} else {
++			oldest := int64(math.MaxInt64)
++			for n, f := range c.files {
++				if n != keep && f.inflight == 0 && f.last < oldest {
++					victim, oldest = n, f.last
++				}
+ 			}
+ 		}
+ 		if victim == "" {
+ 			// Files from earlier processes are not open: evict those first.
+-			ents, _ := os.ReadDir(c.dir)
+-			for _, e := range ents {
++			fresh := false
++			for victim == "" {
++				if len(untracked) == 0 {
++					if fresh {
++						break
++					}
++					untracked, _ = os.ReadDir(c.dir)
++					fresh = true
++					if len(untracked) == 0 {
++						break
++					}
++				}
++				e := untracked[0]
++				untracked[0] = nil
++				untracked = untracked[1:]
+ 				if n := e.Name(); n != keep && c.files[n] == nil && strings.HasSuffix(n, ".rpc") {
+-					c.used -= allocatedBytes(filepath.Join(c.dir, n))
+-					os.Remove(filepath.Join(c.dir, n))
++					path := filepath.Join(c.dir, n)
++					charge := allocatedBytes(path)
++					if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
++						continue
++					}
++					c.used -= charge
+ 					c.stats.DiskEvictions.Add(1)
+ 					victim = n
+ 					break
+@@ -42797,9 +45748,12 @@
+ 		}
+ 		f := c.files[victim]
+ 		c.closeHandle(f)
+-		os.Remove(filepath.Join(c.dir, victim))
+-		c.used -= f.base + int64(len(f.slots))*c.slot()
++		if err := os.Remove(filepath.Join(c.dir, victim)); err != nil && !os.IsNotExist(err) {
++			return
++		}
++		c.used -= f.allocated
+ 		delete(c.files, victim)
++		removed++
+ 		c.stats.DiskEvictions.Add(1)
+ 	}
+ }
+@@ -42814,12 +45768,18 @@
+ 	path := filepath.Join(c.dir, name)
+ 	if f := c.files[name]; f != nil {
+ 		c.closeHandle(f)
+-		c.used -= f.base + int64(len(f.slots))*c.slot()
++		if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
++			return
++		}
++		c.used -= f.allocated
+ 		delete(c.files, name)
+ 	} else {
+-		c.used -= allocatedBytes(path)
++		charge := allocatedBytes(path)
++		if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
++			return
++		}
++		c.used -= charge
+ 	}
+-	os.Remove(path)
+ }
+ 
+ // ---- remote bodies and the pack overlay --------------------------------------
+@@ -43112,7 +46072,7 @@
+ 		return
+ 	}
+ 	if st, err := remoteStoreFor(f.body.root); err == nil {
+-		st.invalidate(f.body.side.Key, f.body.side.Offset+off, n)
++		st.invalidateSized(f.body.side.Key, f.body.side.ObjectSize, f.body.side.Offset+off, n)
+ 	}
+ }
+ 
+@@ -43306,19 +46266,44 @@
+ 	// Readers look a dictionary up in the index only by the digest block headers
+ 	// cite; the second copy is reached through the pack itself (DF33: with larger
+ 	// dictionaries, indexing it too doubled their local cost).
+-	cited := map[[32]byte]bool{}
++	// A citation can only select an actual dictionary record. Without
++	// either dictionary codec, leave header reads to the proof/table loop.
++	var cited map[[32]byte]bool
+ 	for _, e := range entries {
+-		if isBlockedCodec(e.codec) && e.stored >= packBlockHeader {
+-			var bh [packBlockHeader]byte
+-			if _, err := f.ReadAt(bh[:], int64(e.off)); err != nil {
+-				return nil, err
++		if e.codec == packCodecDict || e.codec == packCodecNativeDict {
++			cited = make(map[[32]byte]bool)
++			break
++		}
++	}
++	if cited != nil {
++		for _, e := range entries {
++			if isBlockedCodec(e.codec) && e.stored >= packBlockHeader {
++				var bh [packBlockHeader]byte
++				if _, err := f.ReadAt(bh[:], int64(e.off)); err != nil {
++					return nil, err
++				}
++				cited[[32]byte(bh[4:36])] = true
+ 			}
+-			cited[[32]byte(bh[4:36])] = true
+ 		}
+ 	}
+-	var data, buf []byte
++	// The citation pass is complete. Count the exact directory before any
++	// payload grows; the final wire owns both the rows and appended bytes.
+ 	count := 0
+ 	for _, e := range entries {
++		if (e.codec == packCodecRaw && e.logical > bs) || isBlockedCodec(e.codec) ||
++			((e.codec == packCodecDict || e.codec == packCodecNativeDict) && cited[e.sha]) {
++			count++
++		}
++	}
++	if count == 0 {
++		return nil, nil
++	}
++	data := make([]byte, remoteReadIndexHeader+count*remoteReadIndexEntry)
++	copy(data, head)
++	binary.LittleEndian.PutUint32(data[8:12], uint32(count))
++	var buf []byte
++	row := remoteReadIndexHeader
++	for _, e := range entries {
+ 		var kind byte
+ 		start := len(data)
+ 		switch {
+@@ -43346,20 +46331,23 @@
+ 				return nil, err
+ 			}
+ 			n := int(binary.LittleEndian.Uint16(bh[2:4]))
+-			tbl := make([]byte, packBlockHeader+n*packBlockEntry)
+-			if len(tbl) > int(e.stored) {
++			tblLen := packBlockHeader + n*packBlockEntry
++			if tblLen > int(e.stored) {
+ 				return nil, fmt.Errorf("remote: pack %s record %x has a truncated block table", id, e.sha[:6])
+ 			}
++			buf = slices.Grow(buf[:0], tblLen)[:tblLen]
++			tbl := buf
+ 			if _, err := f.ReadAt(tbl, int64(e.off)); err != nil {
+ 				return nil, err
+ 			}
+-			if _, err := parsePackBlocksCodec(e.codec, tbl, int(e.stored), e.logical); err != nil {
++			if _, err := parseBlockRanges148(e.codec, tbl, int(e.stored), e.logical, nil); err != nil {
+ 				return nil, fmt.Errorf("remote: pack %s record %x: %w", id, e.sha[:6], err)
+ 			}
+ 			data = append(data, tbl...)
+ 			kind = remoteReadTable
+ 		case (e.codec == packCodecDict || e.codec == packCodecNativeDict) && cited[e.sha]:
+-			rec := make([]byte, e.stored)
++			buf = slices.Grow(buf[:0], int(e.stored))[:e.stored]
++			rec := buf
+ 			if _, err := f.ReadAt(rec, int64(e.off)); err != nil {
+ 				return nil, err
+ 			}
+@@ -43368,16 +46356,12 @@
+ 		default:
+ 			continue
+ 		}
+-		head = binary.LittleEndian.AppendUint64(head, e.off)
+-		head = append(head, kind, 0, 0, 0)
+-		head = binary.LittleEndian.AppendUint32(head, uint32(len(data)-start))
+-		count++
+-	}
+-	if count == 0 {
+-		return nil, nil
++		binary.LittleEndian.PutUint64(data[row:], e.off)
++		data[row+8] = kind
++		binary.LittleEndian.PutUint32(data[row+12:], uint32(len(data)-start))
++		row += remoteReadIndexEntry
+ 	}
+-	binary.LittleEndian.PutUint32(head[8:12], uint32(count))
+-	return append(head, data...), nil
++	return data, nil
+ }
+ 
+ // parseRemoteReadIndex validates a read index; the entries alias b.
+@@ -43412,14 +46396,57 @@
+ }
+ 
+ // remoteReadIndexes caches parsed read indexes by stub path and digest (LRU).
+-var remoteReadIndexes = struct {
++type remoteReadIndexKey struct{ path, sha string }
++
++// Cache links live in private nodes rather than in the returned immutable
++// index; a range read retaining an evicted index cannot retain its neighbors.
++type remoteIndexNode149 struct {
++	key          remoteReadIndexKey
++	index        *remoteReadIndex
++	older, newer *remoteIndexNode149
++}
++type remoteIndexCache149 struct {
+ 	sync.Mutex
+-	m     map[remoteReadIndexKey]*remoteReadIndex
+-	order []remoteReadIndexKey // least recently used first
+-	used  int64
+-}{m: map[remoteReadIndexKey]*remoteReadIndex{}}
++	m              map[remoteReadIndexKey]*remoteIndexNode149
++	oldest, newest *remoteIndexNode149
++	used           int64
++}
+ 
+-type remoteReadIndexKey struct{ path, sha string }
++var remoteReadIndexes = remoteIndexCache149{m: map[remoteReadIndexKey]*remoteIndexNode149{}}
++
++func (c *remoteIndexCache149) unlink(n *remoteIndexNode149) {
++	if n.older == nil {
++		c.oldest = n.newer
++	} else {
++		n.older.newer = n.newer
++	}
++	if n.newer == nil {
++		c.newest = n.older
++	} else {
++		n.newer.older = n.older
++	}
++	n.older, n.newer = nil, nil
++}
++func (c *remoteIndexCache149) recent(n *remoteIndexNode149) {
++	n.older = c.newest
++	if c.newest == nil {
++		c.oldest = n
++	} else {
++		c.newest.newer = n
++	}
++	c.newest = n
++}
++func (c *remoteIndexCache149) getLocked(k remoteReadIndexKey) *remoteReadIndex {
++	n := c.m[k]
++	if n == nil {
++		return nil
++	}
++	if n != c.newest {
++		c.unlink(n)
++		c.recent(n)
++	}
++	return n.index
++}
+ 
+ // readIndex returns the body's verified read index, nil when it has none or
+ // it cannot be read intact (partial reads then fall back to whole records).
+@@ -43430,10 +46457,7 @@
+ 	k := remoteReadIndexKey{path, b.side.ReadIndexSHA256}
+ 	c := &remoteReadIndexes
+ 	c.Lock()
+-	if ri := c.m[k]; ri != nil {
+-		if i := slices.Index(c.order, k); i >= 0 {
+-			c.order = append(slices.Delete(c.order, i, i+1), k)
+-		}
++	if ri := c.getLocked(k); ri != nil {
+ 		c.Unlock()
+ 		return ri
+ 	}
+@@ -43460,14 +46484,16 @@
+ 	c.Lock()
+ 	defer c.Unlock()
+ 	if old := c.m[k]; old != nil {
+-		return old
++		return old.index // a concurrent loser of a load does not promote the winner
+ 	}
+-	c.m[k], c.order, c.used = ri, append(c.order, k), c.used+ri.bytes
+-	for c.used > remoteReadIndexCacheBytes && len(c.order) > 1 {
+-		v := c.order[0]
+-		c.order = c.order[1:]
+-		c.used -= c.m[v].bytes
+-		delete(c.m, v)
++	n := &remoteIndexNode149{key: k, index: ri}
++	c.m[k], c.used = n, c.used+ri.bytes
++	c.recent(n)
++	for c.used > remoteReadIndexCacheBytes && c.oldest != c.newest {
++		victim := c.oldest
++		c.unlink(victim)
++		delete(c.m, victim.key)
++		c.used -= victim.index.bytes
+ 	}
+ 	return ri
+ }
+@@ -43518,12 +46544,11 @@
+ 		first, last := rawBlock(o+lo, g1, ri.rawLog), rawBlock(o+hi-1, g1, ri.rawLog)
+ 		return start(first), min(o+int64(loc.logical), start(last+1)), true
+ 	case isBlockedCodec(loc.codec) && e.kind == remoteReadTable:
+-		blk, err := parsePackBlocksCodec(loc.codec, e.data, int(loc.stored), loc.logical)
+-		if err != nil {
++		want := blockRange148{lo: lo, hi: hi}
++		if _, err := parseBlockRanges148(loc.codec, e.data, int(loc.stored), loc.logical, &want); err != nil {
+ 			return 0, 0, false
+ 		}
+-		first, last := int(lo>>blk.log), int((hi-1)>>blk.log)
+-		return o + int64(blk.offs[first]), o + int64(blk.offs[last]) + int64(blk.lens[last]&^packBlockRaw), true
++		return o + int64(want.start), o + int64(want.end), true
+ 	}
+ 	return 0, 0, false
+ }
+@@ -44264,6 +47289,8 @@
+ // retires the sidecar.
+ func (s *Store) remoteRecall(ids []string, apply bool) (RemoteRecallReport, error) {
+ 	rep := RemoteRecallReport{DryRun: !apply}
++	var verifyWS packVerifyWorkspace151
++	var copyBuf []byte
+ 	for _, p := range s.packSnap().packs {
+ 		b := remoteBodyAt(p.path)
+ 		if b == nil || len(ids) > 0 && !slices.Contains(ids, p.id) {
+@@ -44283,7 +47310,18 @@
+ 		}
+ 		out, err := os.CreateTemp(tierTmpDir(s.root, p.tier), "recall-*.tmp")
+ 		if err == nil {
+-			_, err = io.Copy(out, in)
++			// These full-pack scans deliberately bypass the page cache.
++			// The generic copy's 32 KiB buffer otherwise determines
++			// the direct HTTP range size, even for long contiguous bodies.
++			n := int(min(p.size, 256<<10))
++			if n <= 0 {
++				_, err = io.Copy(out, in)
++			} else {
++				if len(copyBuf) < n {
++					copyBuf = make([]byte, n)
++				}
++				_, err = io.CopyBuffer(struct{ io.Writer }{out}, struct{ io.Reader }{in}, copyBuf[:n])
++			}
+ 			if err == nil {
+ 				err = out.Sync()
+ 			}
+@@ -44294,7 +47332,7 @@
+ 		in.Close()
+ 		if err == nil {
+ 			var info packInfo
+-			if info, _, err = verifyPackFile(out.Name()); err == nil && info.id != p.id {
++			if info, _, err = verifyPackFileGate151(out.Name(), nil, nil, nil, &verifyWS); err == nil && info.id != p.id {
+ 				err = fmt.Errorf("recalled pack names %s", info.id)
+ 			}
+ 		}
+@@ -45651,17 +48689,21 @@
+ // create that stopped between its manifest and its registry write), older
+ // than grace. Runs under the owner lock, after the registry was read.
+ func collectOrphanRoots(ctx context.Context, rs *remoteStore, g *remoteRegistry, grace time.Duration, apply bool) (int, error) {
+-	objs, err := rs.list(ctx, remoteRootPrefix)
+-	if err != nil {
+-		return 0, err
+-	}
+-	n := 0
+-	for _, o := range objs {
++	var candidates []remoteListing
++	if err := rs.listEach296(ctx, remoteRootPrefix, func(o remoteListing) {
+ 		if !remoteMetaKeyOK(o.Key) || !strings.HasPrefix(o.Key, remoteRootPrefix) {
+-			continue
++			return
+ 		}
+ 		id := strings.TrimSuffix(strings.TrimPrefix(o.Key, remoteRootPrefix), remoteRootSuffix)
+-		if _, ok := g.root(id); ok || time.Since(o.LastModified) < grace {
++		if _, ok := g.root(id); !ok {
++			candidates = append(candidates, o)
++		}
++	}); err != nil {
++		return 0, err
++	}
++	n := 0
++	for _, o := range candidates {
++		if time.Since(o.LastModified) < grace {
+ 			continue
+ 		}
+ 		n++
+@@ -45679,22 +48721,26 @@
+ // backupPathOK accepts the store-relative paths an inventory may name: slash
+ // separated, no empty, "." or ".." component, printable ASCII without spaces.
+ func backupPathOK(p string) bool {
+-	if p == "" || len(p) > 4096 || p[0] == '/' {
++	if len(p) == 0 || len(p) > 4096 {
+ 		return false
+ 	}
+-	for _, c := range strings.Split(p, "/") {
+-		if c == "" || c == "." || c == ".." {
+-			return false
+-		}
+-	}
++	start := 0
+ 	for i := 0; i < len(p); i++ {
+-		if p[i] <= ' ' || p[i] > '~' || p[i] == '\\' {
++		c := p[i]
++		if c == '/' {
++			if !backupPathPart285(p[start:i]) {
++				return false
++			}
++			start = i + 1
++		} else if c <= ' ' || c > '~' || c == '\\' {
+ 			return false
+ 		}
+ 	}
+-	return true
++	return backupPathPart285(p[start:])
+ }
+ 
++func backupPathPart285(s string) bool { return s != "" && s != "." && s != ".." }
++
+ // backupPathLess orders paths component by component, the order of a walk
+ // that visits each directory's entries by name.
+ func backupPathCompare(a, b string) int {
+@@ -45734,7 +48780,10 @@
+ // the source's holes as holes, and hashes the logical content (holes as
+ // zeros) into h. Where the filesystem cannot report holes it copies all.
+ func copySparse(dst, src *os.File, size int64, h hash.Hash) error {
+-	buf := make([]byte, 1<<20)
++	return copySparseUsing286(dst, src, size, h, make([]byte, 1<<20))
++}
++
++func copySparseUsing286(dst, src *os.File, size int64, h hash.Hash, buf []byte) error {
+ 	var off int64
+ 	for off < size {
+ 		data, err := src.Seek(off, seekData)
+@@ -45806,6 +48855,7 @@
+ // link or special file refuses the capture.
+ func captureStore(src, dst string, inv io.Writer, managed []byte) (captureStats, error) {
+ 	var st captureStats
++	var copyBuffer []byte
+ 	var walk func(srcDir, rel, dstDir string) error
+ 	walk = func(srcDir, rel, dstDir string) error {
+ 		ents, err := os.ReadDir(srcDir)
+@@ -45865,7 +48915,10 @@
+ 					size = int64(len(managed))
+ 				} else {
+ 					var err error
+-					if size, err = copyFileSparse(sp, dp, h); err != nil {
++					if copyBuffer == nil {
++						copyBuffer = make([]byte, 1<<20)
++					}
++					if size, err = copyFileSparse286(sp, dp, h, copyBuffer); err != nil {
+ 						return fmt.Errorf("backup: copying %s: %w", r, err)
+ 					}
+ 				}
+@@ -45886,6 +48939,10 @@
+ }
+ 
+ func copyFileSparse(src, dst string, h hash.Hash) (int64, error) {
++	return copyFileSparse286(src, dst, h, nil)
++}
++
++func copyFileSparse286(src, dst string, h hash.Hash, buf []byte) (int64, error) {
+ 	in, err := os.Open(src)
+ 	if err != nil {
+ 		return 0, err
+@@ -45899,7 +48956,10 @@
+ 	if err != nil {
+ 		return 0, err
+ 	}
+-	err = copySparse(out, in, fi.Size(), h)
++	if buf == nil {
++		buf = make([]byte, 1<<20)
++	}
++	err = copySparseUsing286(out, in, fi.Size(), h, buf)
+ 	if err == nil {
+ 		err = out.Sync()
+ 	}
+@@ -45916,6 +48976,34 @@
+ 	path string
+ }
+ 
++// readBackupLength285 accepts only canonical nonnegative int64 decimals.
++// Nineteen base-10 digits fit in uint64, then the signed bound is checked.
++func readBackupLength285(s []byte) (int64, bool) {
++	if len(s) == 0 || len(s) > 19 || len(s) > 1 && s[0] == '0' {
++		return 0, false
++	}
++	var n uint64
++	for _, c := range s {
++		if c < '0' || c > '9' {
++			return 0, false
++		}
++		n = n*10 + uint64(c-'0')
++	}
++	return int64(n), n <= uint64(math.MaxInt64)
++}
++
++func isBackupHex285(s []byte) bool {
++	if len(s) != 64 {
++		return false
++	}
++	for _, c := range s {
++		if !(c >= '0' && c <= '9' || c >= 'a' && c <= 'f') {
++			return false
++		}
++	}
++	return true
++}
++
+ // readBackupInventory streams an inventory, checking its form and order,
+ // calling fn for each line. It returns the inventory's SHA-256 and size.
+ func readBackupInventory(name string, fn func(backupInventoryLine) error) ([32]byte, int64, error) {
+@@ -45940,20 +49028,24 @@
+ 		if err != nil {
+ 			return zero, 0, fmt.Errorf("backup inventory: line %d: %v", n+2, err)
+ 		}
+-		s := string(line[:len(line)-1])
+-		a, rest, ok1 := strings.Cut(s, " ")
+-		sz, p, ok2 := strings.Cut(rest, " ")
++		a, rest, ok1 := bytes.Cut(line[:len(line)-1], []byte(" "))
++		sz, pathBytes, ok2 := bytes.Cut(rest, []byte(" "))
+ 		var l backupInventoryLine
+-		size, perr := strconv.ParseInt(sz, 10, 64)
+-		l.dir = a == "dir"
+-		if !ok1 || !ok2 || !l.dir && !isLowerHex(a, 64) || l.dir && sz != "0" || perr != nil || size < 0 || sz != strconv.FormatInt(size, 10) || !backupPathOK(p) {
++		size, sizeOK := readBackupLength285(sz)
++		l.dir = bytes.Equal(a, []byte("dir"))
++		if !ok1 || !ok2 || !l.dir && !isBackupHex285(a) || l.dir && size != 0 || !sizeOK {
++			return zero, 0, fmt.Errorf("backup inventory: line %d is malformed", n+2)
++		}
++		// The callback may retain its path beyond the buffered read.
++		p := string(pathBytes)
++		if !backupPathOK(p) {
+ 			return zero, 0, fmt.Errorf("backup inventory: line %d is malformed", n+2)
+ 		}
+ 		if prev != "" && backupPathCompare(prev, p) >= 0 {
+ 			return zero, 0, fmt.Errorf("backup inventory: line %d is out of order or repeated", n+2)
+ 		}
+ 		if !l.dir {
+-			hex.Decode(l.sum[:], []byte(a))
++			hex.Decode(l.sum[:], a)
+ 		}
+ 		l.size, l.path, prev = size, p, p
+ 		if err := fn(l); err != nil {
+@@ -46057,49 +49149,123 @@
+ 	return total.Load(), errors.Join(errs...)
+ }
+ 
+-type tailWriter struct {
+-	h    hash.Hash
+-	tail []byte
+-	max  int
++// remoteBundleTail283 keeps exactly the final window needed for proof,
++// without copying an extra megabyte each time the window fills.
++type remoteBundleTail283 struct {
++	h            hash.Hash
++	buf          []byte
++	next, filled int
+ }
+ 
+-func (w *tailWriter) Write(p []byte) (int, error) {
+-	w.h.Write(p)
+-	w.tail = append(w.tail, p...)
+-	if len(w.tail) > 2*w.max {
+-		w.tail = append(w.tail[:0], w.tail[len(w.tail)-w.max:]...)
++func (w *remoteBundleTail283) Write(p []byte) (int, error) {
++	n, _ := w.h.Write(p)
++	if len(w.buf) == 0 {
++		return n, nil
+ 	}
+-	return len(p), nil
++	if len(p) >= len(w.buf) {
++		copy(w.buf, p[len(p)-len(w.buf):])
++		w.next, w.filled = 0, len(w.buf)
++		return n, nil
++	}
++	first := copy(w.buf[w.next:], p)
++	copy(w.buf, p[first:])
++	w.next += len(p)
++	if w.next >= len(w.buf) {
++		w.next -= len(w.buf)
++	}
++	w.filled = min(w.filled+len(p), len(w.buf))
++	return n, nil
++}
++
++// suffix is contiguous when possible and copies at most the actual requested
++// trailer, not a full ring. Callers first check n <= filled.
++func (w *remoteBundleTail283) suffix(n int) []byte {
++	if n == 0 {
++		return nil
++	}
++	start := w.next - n
++	if start >= 0 {
++		return w.buf[start:w.next]
++	}
++	start += len(w.buf)
++	if w.next == 0 {
++		return w.buf[start:]
++	}
++	out := make([]byte, n)
++	taken := copy(out, w.buf[start:])
++	copy(out[taken:], w.buf[:w.next])
++	return out
++}
++
++// Current writers emit strictly increasing member offsets. Discover the
++// shape on the already authenticated trailer, not as a new format rule: always
++// fall back to the original comparison if a trailer is unordered or has ties.
++func firstMissingRemoteMember284(have, want []remoteBundleMember) int {
++	if len(have) >= 128 && len(want) >= 12 {
++		ordered := true
++		for i := 1; i < len(have); i++ {
++			if have[i-1].Offset >= have[i].Offset {
++				ordered = false
++				break
++			}
++		}
++		if ordered {
++			for i, x := range want {
++				n, _ := slices.BinarySearchFunc(have, x.Offset, func(m remoteBundleMember, off int64) int { return cmp.Compare(m.Offset, off) })
++				if n == len(have) || have[n] != x {
++					return i
++				}
++			}
++			return -1
++		}
++	}
++	for i, x := range want {
++		if !slices.Contains(have, x) {
++			return i
++		}
++	}
++	return -1
+ }
+ 
+ func verifyRemoteObject(ctx context.Context, rs *remoteStore, key string, o *imageObject) error {
+-	var w *tailWriter
+-	err := rs.stream(ctx, key, o.entry.Size, func() io.Writer { w = &tailWriter{h: sha256.New(), max: 1 << 20}; return w })
++	var h hash.Hash
++	var w *remoteBundleTail283
++	err := rs.stream(ctx, key, o.entry.Size, func() io.Writer {
++		h = sha256.New()
++		if o.entry.Kind != 2 {
++			return h
++		}
++		w = &remoteBundleTail283{h: h, buf: make([]byte, int(max(0, min(o.entry.Size, 1<<20))))}
++		return w
++	})
+ 	if err != nil {
+ 		return fmt.Errorf("remote object %s: %w", key, err)
+ 	}
+-	if !bytes.Equal(w.h.Sum(nil), o.entry.SHA256[:]) {
++	if !bytes.Equal(h.Sum(nil), o.entry.SHA256[:]) {
+ 		return fmt.Errorf("remote object %s has a different SHA-256 than its sidecars record", key)
+ 	}
+ 	if o.entry.Kind != 2 {
+ 		return nil
+ 	}
+-	t := w.tail[max(0, len(w.tail)-w.max):]
+-	if len(t) < 16 || string(t[len(t)-8:]) != remoteBundleMagic {
++	if w.filled < 16 {
++		return fmt.Errorf("remote bundle %s has no trailer", key)
++	}
++	t := w.suffix(16)
++	if string(t[8:]) != remoteBundleMagic {
+ 		return fmt.Errorf("remote bundle %s has no trailer", key)
+ 	}
+-	n := binary.LittleEndian.Uint64(t[len(t)-16 : len(t)-8])
+-	if n > uint64(len(t)-16) {
++	n := binary.LittleEndian.Uint64(t[:8])
++	if n > uint64(w.filled-16) {
+ 		return fmt.Errorf("remote bundle %s: trailer exceeds the bytes read", key)
+ 	}
+ 	var tr remoteBundleTrailer
+-	if err := json.Unmarshal(t[len(t)-16-int(n):len(t)-16], &tr); err != nil {
++	t = w.suffix(16 + int(n))
++	if err := json.Unmarshal(t[:int(n)], &tr); err != nil {
+ 		return fmt.Errorf("remote bundle %s: trailer: %w", key, err)
+ 	}
+-	for _, m := range o.members {
+-		if !slices.Contains(tr.Members, m) {
+-			return fmt.Errorf("remote bundle %s does not hold pack %s at %d+%d", key, m.ID, m.Offset, m.Size)
+-		}
++	if i := firstMissingRemoteMember284(tr.Members, o.members); i >= 0 {
++		m := o.members[i]
++		return fmt.Errorf("remote bundle %s does not hold pack %s at %d+%d", key, m.ID, m.Offset, m.Size)
+ 	}
+ 	return nil
+ }
+@@ -46286,19 +49452,18 @@
+ 	if err != nil {
+ 		return rep, err
+ 	}
+-	objs, err := rs.list(ctx, "")
+-	if err != nil {
+-		return rep, err
+-	}
+-	rep.LiveObjects = len(live)
+-	for _, o := range objs {
++	var payloads, unreferenced int
++	if err := rs.listEach296(ctx, "", func(o remoteListing) {
+ 		if remoteObjectKeyOK(o.Key) {
+-			rep.PayloadObject++
++			payloads++
+ 			if !live[o.Key] {
+-				rep.Unreferenced++
++				unreferenced++
+ 			}
+ 		}
++	}); err != nil {
++		return rep, err
+ 	}
++	rep.LiveObjects, rep.PayloadObject, rep.Unreferenced = l

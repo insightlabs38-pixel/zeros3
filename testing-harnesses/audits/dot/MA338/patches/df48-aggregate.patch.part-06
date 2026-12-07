@@ -1,0 +1,1319 @@
+hunks += len(desc.Chunks)
+-		result.Stats.ChunksReused += len(desc.Chunks)
+-		result.Stats.Unchanged++
+-	}
++	result.Replicated += skipped
++	result.Stats.LogicalBytes += skippedBytes
++	result.Stats.TotalChunks += skippedChunks
++	result.Stats.ChunksReused += skippedChunks
++	result.Stats.Unchanged += skipped
+ 	result.Failed += len(failures)
+ 	result.Failures = append(result.Failures, failures...)
+ 	result.Stats.BytesAvoided = result.Stats.LogicalBytes - result.Stats.UploadedBytes
+@@ -56918,9 +60507,48 @@
+ // one-shot immutable file. Entries are marshaled in whatever order the
+ // caller already sorted them into (captureSnapshotEntries always sorts
+ // by Key), so two encodes of the same logical content are byte-for-byte
+-// identical -- json.Marshal of a fixed-field-order struct with a
++// identical -- JSON encoding of a fixed-field-order struct with a
+ // pre-sorted slice is deterministic, no canonicalization pass needed.
+ func encodeSnapshotDescriptor(d snapshotDescriptorV1) ([]byte, error) {
++	var w snapshotFrameWriter
++	if err := json.NewEncoder(&w).Encode(d); err != nil {
++		return nil, err
++	}
++	// Encoder.Encode adds exactly one trailing newline, not part of this frame.
++	n := w.n - 1
++	if n > maxSnapshotPayload {
++		return nil, fmt.Errorf("snapshot descriptor payload of %d bytes exceeds max %d", n, maxSnapshotPayload)
++	}
++	if len(w.frame) != snapshotHeaderSize+w.n || w.n == 0 || w.frame[len(w.frame)-1] != '\n' {
++		return nil, errors.New("snapshot descriptor encoder framing invariant")
++	}
++	frame := w.frame[:snapshotHeaderSize+n]
++	h := snapshotHeader178(n)
++	copy(frame, h[:])
++	return binary.BigEndian.AppendUint32(frame, crc32.Checksum(frame, castagnoliTable)), nil
++}
++
++type snapshotFrameWriter struct {
++	frame []byte
++	n     int
++}
++
++func (w *snapshotFrameWriter) Write(p []byte) (int, error) {
++	w.n += len(p)
++	if w.n > maxSnapshotPayload+1 {
++		// Count all bytes for the same limit error as Marshal, but do not
++		// allocate an output buffer for an already oversized descriptor.
++		w.frame = nil
++		return len(p), nil
++	}
++	if w.frame == nil {
++		w.frame = make([]byte, snapshotHeaderSize, snapshotHeaderSize+len(p)+3)
++	}
++	w.frame = append(w.frame, p...)
++	return len(p), nil
++}
++
++func snapshotPayload178(d snapshotDescriptorV1) ([]byte, error) {
+ 	payload, err := json.Marshal(d)
+ 	if err != nil {
+ 		return nil, err
+@@ -56928,15 +60556,52 @@
+ 	if len(payload) > maxSnapshotPayload {
+ 		return nil, fmt.Errorf("snapshot descriptor payload of %d bytes exceeds max %d", len(payload), maxSnapshotPayload)
+ 	}
+-	frame := make([]byte, snapshotHeaderSize, snapshotHeaderSize+len(payload)+4)
+-	copy(frame[0:4], snapshotMagic)
+-	binary.BigEndian.PutUint16(frame[4:6], snapshotFormatVersion)
+-	binary.BigEndian.PutUint32(frame[6:10], uint32(len(payload)))
++	return payload, nil
++}
++
++func snapshotHeader178(n int) (h [snapshotHeaderSize]byte) {
++	copy(h[:4], snapshotMagic)
++	binary.BigEndian.PutUint16(h[4:6], snapshotFormatVersion)
++	binary.BigEndian.PutUint32(h[6:10], uint32(n))
++	return
++}
++
++func snapshotFrame178(payload []byte) []byte {
++	h := snapshotHeader178(len(payload))
++	frame := make([]byte, 0, len(h)+len(payload)+4)
++	frame = append(frame, h[:]...)
+ 	frame = append(frame, payload...)
+-	crc := crc32.Checksum(frame, castagnoliTable)
+-	crcBytes := make([]byte, 4)
+-	binary.BigEndian.PutUint32(crcBytes, crc)
+-	return append(frame, crcBytes...), nil
++	return binary.BigEndian.AppendUint32(frame, crc32.Checksum(frame, castagnoliTable))
++}
++
++// Paged snapshots record the SHA of the complete portable envelope, but don't
++// publish it. Form the same digest without copying the JSON into a second slice.
++type snapshotPortable178 struct {
++	payload, frame []byte
++	pending        bool
++}
++
++func (p snapshotPortable178) flat() []byte {
++	if p.frame != nil {
++		return p.frame
++	}
++	return snapshotFrame178(p.payload)
++}
++
++func (p snapshotPortable178) sum() (sum [32]byte) {
++	if p.frame != nil {
++		return sha256.Sum256(p.frame)
++	}
++	h := snapshotHeader178(len(p.payload))
++	crc := crc32.Update(crc32.Checksum(h[:], castagnoliTable), castagnoliTable, p.payload)
++	var tail [4]byte
++	binary.BigEndian.PutUint32(tail[:], crc)
++	hash := sha256.New()
++	hash.Write(h[:])
++	hash.Write(p.payload)
++	hash.Write(tail[:])
++	hash.Sum(sum[:0])
++	return sum
+ }
+ 
+ // decodeSnapshotDescriptor parses and fully structurally validates one
+@@ -57136,22 +60801,47 @@
+ }
+ 
+ func (s *Store) buildSnapshotPages(d snapshotDescriptorV1, legacy []byte) ([]byte, error) {
++	return s.buildSnapshotPages178(d, snapshotPortable178{frame: legacy})
++}
++
++func (s *Store) buildSnapshotPages178(d snapshotDescriptorV1, portable snapshotPortable178) ([]byte, error) {
++	original := d
++	flat := func() ([]byte, error) {
++		if portable.pending {
++			return encodeSnapshotDescriptor(original)
++		}
++		return portable.flat(), nil
++	}
+ 	entries := d.Entries
+ 	if len(entries) != 0 {
+ 		d.Entries = nil
+ 	}
+ 	head, err := encodeSnapshotDescriptor(d)
+ 	if err != nil {
++		// Match the old full-payload error (including its exact length)
++		// on an invalid or oversized header before touching page state.
++		if portable.pending {
++			if _, stockErr := snapshotPayload178(original); stockErr != nil {
++				return nil, stockErr
++			}
++		}
+ 		return nil, err
+ 	}
+ 	if len(head) > snapshotPagesMaxHead || len(entries) > maxSnapshotEntries {
+-		return legacy, nil
++		return flat()
+ 	}
+ 	for _, entry := range entries {
+ 		if len(entry.Key) > metaPageKeyMax || len(entry.Key)+len(entry.ContentType)+len(entry.ETag)+256 > metaPageLimit ||
+ 			!utf8.ValidString(entry.Key) || !utf8.ValidString(entry.ETag) || !utf8.ValidString(entry.ContentType) ||
+ 			entry.ManifestSHA256 != strings.ToLower(entry.ManifestSHA256) {
+-			return legacy, nil
++			return flat()
++		}
++	}
++	var proof [32]byte
++	if portable.pending {
++		proof, err = snapshotProof227(original)
++		if err != nil {
++			return nil, err
+ 		}
+ 	}
+ 	key, err := s.metadataPageKey()
+@@ -57159,9 +60849,11 @@
+ 		return nil, err
+ 	}
+ 	dir := filepath.Join(s.root, snapshotPagesDir)
++	// Existing page bytes are still compared exactly; only scratch is shared.
++	var compare bytes.Buffer
+ 	b := newMetadataTree(key, func(sum [32]byte, body []byte) error {
+ 		path := filepath.Join(dir, hex.EncodeToString(sum[:]))
+-		prior, err := readBoundedFile(path, metaPageLimit)
++		prior, err := readSnapshotOwned113(path, metaPageLimit, &compare)
+ 		if err == nil {
+ 			if !bytes.Equal(prior, body) {
+ 				return fmt.Errorf("%w: existing shared snapshot page differs", errSnapshotCorrupt)
+@@ -57190,7 +60882,10 @@
+ 	if err := syncDir(dir); err != nil {
+ 		return nil, err
+ 	}
+-	return encodeSnapshotPageIndex(snapshotPageIndex{root: root.sum, legacy: sha256.Sum256(legacy), rows: root.rows, head: head}), nil
++	if !portable.pending {
++		proof = portable.sum()
++	}
++	return encodeSnapshotPageIndex(snapshotPageIndex{root: root.sum, legacy: proof, rows: root.rows, head: head}), nil
+ }
+ 
+ func (s *Store) decodeStoredSnapshot(data []byte, notePage func([32]byte)) (snapshotDescriptorV1, []byte, error) {
+@@ -57211,19 +60906,52 @@
+ 		return d, nil, fmt.Errorf("%w: invalid paged snapshot metadata", errSnapshotCorrupt)
+ 	}
+ 	dir := filepath.Join(s.root, snapshotPagesDir)
+-	rows, _, err := walkMetadataTree(i.root, func(sum [32]byte) ([]byte, error) {
++	// Small paged restores keep the simple reader: its temporary slice is
++	// smaller than the buffer/LimitReader setup. This count selects only
++	// scratch ownership; never reserve output based on the header.
++	useOwned := i.rows >= 1024
++	var scratch bytes.Buffer
++	var text string
++	var at int
++	var parse func([32]byte, []byte) (uint8, []metadataPageEntry, error)
++	if useOwned {
++		parse = func(_ [32]byte, raw []byte) (uint8, []metadataPageEntry, error) {
++			level, rs, e := decodeMetadataPage(raw)
++			if e != nil || level != 0 {
++				return level, rs, e
++			}
++			text = snapshotLeafText242(rs)
++			at = 0
++			return level, rs, e
++		}
++	}
++	rows, _, err := walkMetadataTreeHooks177(i.root, func(sum [32]byte) ([]byte, error) {
+ 		if notePage != nil {
+ 			notePage(sum)
+ 		}
+-		return readBoundedFile(filepath.Join(dir, hex.EncodeToString(sum[:])), metaPageLimit)
++		path := filepath.Join(dir, hex.EncodeToString(sum[:]))
++		if useOwned {
++			return readSnapshotOwned113(path, metaPageLimit, &scratch)
++		}
++		return readBoundedFile(path, metaPageLimit)
+ 	}, func(key []byte, entry *objectEntry) error {
+ 		if uint64(len(d.Entries)) >= i.rows || !validSnapshotUUID(entry.manifestUUID) || entry.seq != 0 {
+ 			return errors.New("invalid snapshot page row")
+ 		}
+-		d.Entries = append(d.Entries, snapshotEntryV1{Key: string(key), ManifestUUID: entry.manifestUUID,
+-			ManifestSHA256: hex.EncodeToString(entry.manifestSHA256[:]), Size: entry.size, ETag: entry.etag, ContentType: entry.contentType})
++		var k, h string
++		if useOwned {
++			mid := at + len(key)
++			end := mid + sha256.Size*2
++			k, h = text[at:mid], text[mid:end]
++			at = end
++		} else {
++			k = string(key)
++			h = hex.EncodeToString(entry.manifestSHA256[:])
++		}
++		d.Entries = append(d.Entries, snapshotEntryV1{Key: k, ManifestUUID: entry.manifestUUID,
++			ManifestSHA256: h, Size: entry.size, ETag: entry.etag, ContentType: entry.contentType})
+ 		return nil
+-	})
++	}, parse, nil)
+ 	if err != nil || rows != i.rows {
+ 		return d, nil, fmt.Errorf("%w: invalid snapshot page tree: %v", errSnapshotCorrupt, err)
+ 	}
+@@ -57235,16 +60963,23 @@
+ }
+ 
+ func (s *Store) publishSnapshot(d snapshotDescriptorV1) error {
+-	data, err := encodeSnapshotDescriptor(d)
++	var data []byte
++	var err error
++	// Below this size, short-lived encoder pool churn can cost more than the copy.
++	if s.writeSnapshotPages && len(d.Entries) >= 8192 {
++		data, err = s.buildSnapshotPages178(d, snapshotPortable178{pending: true})
++	} else if s.writeSnapshotPages {
++		var payload []byte
++		payload, err = snapshotPayload178(d)
++		if err == nil {
++			data, err = s.buildSnapshotPages178(d, snapshotPortable178{payload: payload})
++		}
++	} else {
++		data, err = encodeSnapshotDescriptor(d)
++	}
+ 	if err != nil {
+ 		return err
+ 	}
+-	if s.writeSnapshotPages {
+-		data, err = s.buildSnapshotPages(d, data)
+-		if err != nil {
+-			return err
+-		}
+-	}
+ 	s.snapshotMu.Lock()
+ 	defer s.snapshotMu.Unlock()
+ 	return s.publishSnapshotFrame(d.SnapshotID, data)
+@@ -57282,6 +61017,12 @@
+ }
+ 
+ func (s *Store) scanSnapshotsWithPages(notePage func([32]byte)) (valid []snapshotDescriptorV1, issues []VerifyIssue) {
++	return s.scanSnapshotCatalog176(notePage, nil, nil)
++}
++
++// A visit consumes each verified flat descriptor synchronously.
++func (s *Store) scanSnapshotCatalog176(notePage func([32]byte), visit func(snapshotDescriptorV1), project func([]byte) (string, error)) (valid []snapshotDescriptorV1, issues []VerifyIssue) {
++	var work bytes.Buffer
+ 	dir := filepath.Join(s.root, "snapshots")
+ 	ents, err := os.ReadDir(dir)
+ 	if err != nil {
+@@ -57301,26 +61042,92 @@
+ 			issues = append(issues, VerifyIssue{Kind: "invalid", Subject: "snapshots/" + name, Detail: "unexpected file name in snapshot store"})
+ 			continue
+ 		}
+-		data, rerr := readBoundedFile(filepath.Join(dir, name), maxSnapshotPayload+snapshotHeaderSize+4)
++		path := filepath.Join(dir, name)
++		var data []byte
++		var rerr error
++		if visit != nil || project != nil {
++			data, rerr = readSnapshotOwned226(path, maxSnapshotPayload+snapshotHeaderSize+4, &work, true)
++		} else {
++			data, rerr = readBoundedFile(path, maxSnapshotPayload+snapshotHeaderSize+4)
++		}
+ 		if rerr != nil {
+ 			issues = append(issues, VerifyIssue{Kind: "missing", Subject: "snapshot:" + id, Detail: rerr.Error()})
+ 			continue
+ 		}
+-		d, _, derr := s.decodeStoredSnapshot(data, notePage)
++		var d snapshotDescriptorV1
++		var derr error
++		var idFound string
++		if project != nil {
++			idFound, derr = project(data)
++		} else {
++			d, _, derr = s.decodeStoredSnapshot(data, notePage)
++			idFound = d.SnapshotID
++		}
+ 		if derr != nil {
+ 			issues = append(issues, VerifyIssue{Kind: "corrupt", Subject: "snapshot:" + id, Detail: derr.Error()})
+ 			continue
+ 		}
+-		if d.SnapshotID != id {
++		if idFound != id {
+ 			issues = append(issues, VerifyIssue{Kind: "corrupt", Subject: "snapshot:" + id, Detail: "descriptor's snapshot_id does not match its own file name"})
+ 			continue
+ 		}
+-		valid = append(valid, d)
++		if project != nil {
++			continue
++		}
++		if visit == nil {
++			valid = append(valid, d)
++		} else {
++			visit(d)
++		}
+ 	}
+ 	sort.Slice(valid, func(i, j int) bool { return valid[i].SnapshotID < valid[j].SnapshotID })
+ 	return valid, issues
+ }
+ 
++// Bound retained scratch without changing the original over-limit
++// sentinel or any bytes consumed by the native descriptor verifier.
++func readSnapshotOwned113(path string, limit int64, b *bytes.Buffer) ([]byte, error) {
++	return readSnapshotOwned226(path, limit, b, false)
++}
++
++func readSnapshotOwned226(path string, limit int64, b *bytes.Buffer, catalog bool) ([]byte, error) {
++	f, e := os.Open(path)
++	if e != nil {
++		return nil, e
++	}
++	defer f.Close()
++	b.Reset()
++	remaining := limit + 1
++	const probe = 32 << 10
++	if catalog && remaining > probe {
++		var n int64
++		n, e = io.CopyN(b, f, probe)
++		remaining -= n
++		// Only potentially large catalog descriptors pay for fstat. The
++		// same open fd supplies a capped hint, never the read/EOF limit.
++		if e == nil {
++			if st, err := f.Stat(); err == nil && st.Mode().IsRegular() {
++				const maxHint = 32 << 20
++				n := min(st.Size(), limit+1, maxHint)
++				if n > int64(b.Len()) {
++					b.Grow(int(n) - b.Len() + bytes.MinRead)
++				}
++			}
++		}
++	}
++	if e == nil {
++		_, e = io.CopyN(b, f, remaining)
++	}
++	if e == io.EOF {
++		e = nil
++	}
++	out := b.Bytes()
++	if b.Cap() > 1<<20 {
++		*b = bytes.Buffer{}
++	}
++	return out, e
++}
++
+ type snapshotPagesGCReport struct {
+ 	Live       int   `json:"live_pages"`
+ 	Candidates int   `json:"unreferenced_pages"`
+@@ -57331,6 +61138,21 @@
+ // sweepSnapshotPages holds the same offline exclusion used by bundle
+ // import, plus the writer lock. The set is the exact union of checked
+ // descriptors. An invalid root or an unexpected file forbids all removals.
++// The sweeper needs the verified page union, not a retained slice of
++// each decoded descriptor. Shares projection scratch within one scan.
++func (s *Store) scanSnapshotPageClosure237(note func([32]byte)) []VerifyIssue {
++	var cache snapshotPageCache177
++	_, issues := s.scanSnapshotCatalog176(nil, nil, func(data []byte) (string, error) {
++		if bytes.HasPrefix(data, []byte(snapshotPagesMagic)) {
++			sum, err := snapshotPagedSummaryObserved237(s, data, &cache, note)
++			return sum.SnapshotID, err
++		}
++		d, err := decodeSnapshotDescriptor(data)
++		return d.SnapshotID, err
++	})
++	return issues
++}
++
+ func sweepSnapshotPages(root string, apply bool) (snapshotPagesGCReport, error) {
+ 	var report snapshotPagesGCReport
+ 	if _, err := os.Stat(filepath.Join(root, "FORMAT.json")); err != nil {
+@@ -57360,7 +61182,7 @@
+ 		return report, err
+ 	}
+ 	live := map[[32]byte]struct{}{}
+-	_, issues := s.scanSnapshotsWithPages(func(digest [32]byte) { live[digest] = struct{}{} })
++	issues := s.scanSnapshotPageClosure237(func(digest [32]byte) { live[digest] = struct{}{} })
+ 	if len(issues) != 0 {
+ 		return report, fmt.Errorf("%w: %s: %s", errSnapshotCorrupt, issues[0].Subject, issues[0].Detail)
+ 	}
+@@ -57432,6 +61254,223 @@
+ 	return valid, nil
+ }
+ 
++// listSnapshotSummaries176 never exposes a partial catalog.
++func (s *Store) listSnapshotSummaries176() ([]snapshotSummary, error) {
++	s.snapshotMu.RLock()
++	defer s.snapshotMu.RUnlock()
++	summaries := make([]snapshotSummary, 0)
++	var issues []VerifyIssue
++	if slices.Contains(s.formatSnapshot().Features, snapshotPagesFeature) {
++		var c snapshotPageCache177
++		_, issues = s.scanSnapshotCatalog176(nil, nil, func(data []byte) (string, error) {
++			var summary snapshotSummary
++			var e error
++			if bytes.HasPrefix(data, []byte(snapshotPagesMagic)) {
++				summary, e = snapshotPagedSummary177(s, data, &c)
++			} else {
++				var d snapshotDescriptorV1
++				d, e = decodeSnapshotDescriptor(data)
++				summary = summarizeSnapshot(d)
++			}
++			if e == nil {
++				summaries = append(summaries, summary)
++			}
++			return summary.SnapshotID, e
++		})
++	} else {
++		_, issues = s.scanSnapshotCatalog176(nil, func(d snapshotDescriptorV1) { summaries = append(summaries, summarizeSnapshot(d)) }, nil)
++	}
++	if len(issues) > 0 {
++		iss := issues[0]
++		return nil, fmt.Errorf("%w: %s: %s (and %d more issue(s))", errSnapshotCorrupt, iss.Subject, iss.Detail, len(issues)-1)
++	}
++	return summaries, nil
++}
++
++type snapshotCatalogPage177 struct {
++	level uint8
++	rows  []metadataPageEntry
++}
++
++// Request-owned only. Verified rereads, never cache residency, authorize reuse.
++type snapshotPageCache177 struct {
++	pages                   map[[32]byte]snapshotCatalogPage177
++	fragments               map[[32]byte][]byte
++	keptPage, keptFragments int
++	pageWork                bytes.Buffer
++}
++
++func (c *snapshotPageCache177) page(sum [32]byte, b []byte) (uint8, []metadataPageEntry, error) {
++	if p, ok := c.pages[sum]; ok {
++
++		return p.level, p.rows, nil
++	}
++	l, r, e := decodeMetadataPage(b)
++	if e != nil {
++		return l, r, e
++	}
++	// Charge expanded keys and object/row storage separately from encoded strings.
++	bill := 3*len(b) + 224*cap(r)
++	for _, row := range r {
++		bill += cap(row.key)
++	}
++	if len(c.pages) < 64 && c.keptPage+bill <= 2<<20 {
++		if c.pages == nil {
++			c.pages = map[[32]byte]snapshotCatalogPage177{}
++		}
++		c.pages[sum] = snapshotCatalogPage177{l, r}
++		c.keptPage += bill
++	}
++	return l, r, nil
++}
++
++// Own the canonical raw key and hex digest strings for one decoded leaf.
++func snapshotLeafText242(rows []metadataPageEntry) string {
++	size := len(rows) * sha256.Size * 2
++	for _, r := range rows {
++		size += len(r.key)
++	}
++	var owner strings.Builder
++	owner.Grow(size)
++	var raw [sha256.Size * 2]byte
++	for _, r := range rows {
++		owner.Write(r.key)
++		hex.Encode(raw[:], r.object.manifestSHA256[:])
++		owner.Write(raw[:])
++	}
++	return owner.String()
++}
++
++// Make one immutable string owner for the leaf's raw key and hex digest
++// fields. The stdlib still determines every JSON byte, including escaping.
++func snapshotPageFragment239(rows []metadataPageEntry) ([]byte, error) {
++	text := snapshotLeafText242(rows)
++	const digestLen = sha256.Size * 2
++	at := 0
++	d := make([]snapshotEntryV1, len(rows))
++	for i, r := range rows {
++		o := r.object
++		mid := at + len(r.key)
++		end := mid + digestLen
++		d[i] = snapshotEntryV1{Key: text[at:mid], ManifestUUID: o.manifestUUID, ManifestSHA256: text[mid:end],
++			Size: o.size, ETag: o.etag, ContentType: o.contentType}
++		at = end
++	}
++	return json.Marshal(d)
++}
++
++func snapshotPagedSummary177(s *Store, raw []byte, c *snapshotPageCache177) (snapshotSummary, error) {
++	return snapshotPagedSummaryObserved237(s, raw, c, nil)
++}
++func snapshotPagedSummaryObserved237(s *Store, raw []byte, c *snapshotPageCache177, note func([32]byte)) (snapshotSummary, error) {
++	var empty snapshotSummary
++	if !slices.Contains(s.formatSnapshot().Features, snapshotPagesFeature) {
++		return empty, fmt.Errorf("%w: missing snapshot page format marker", errSnapshotCorrupt)
++	}
++	i, e := decodeSnapshotPageIndex(raw)
++	if e != nil {
++		return empty, e
++	}
++	d, e := decodeSnapshotDescriptor(i.head)
++	if e != nil || len(d.Entries) != 0 {
++		return empty, fmt.Errorf("%w: invalid paged snapshot metadata", errSnapshotCorrupt)
++	}
++	dir := filepath.Join(s.root, snapshotPagesDir)
++	sum := summarizeSnapshot(d)
++	// Leaf JSON is joined with the current head, then hashed with its portable envelope.
++	var spans [][]byte
++	n, _, e := walkMetadataTreeHooks177(i.root, func(sha [32]byte) ([]byte, error) {
++
++		if note != nil {
++			note(sha)
++		}
++		path := filepath.Join(dir, hex.EncodeToString(sha[:]))
++		// Tree decoding owns keys, strings and row fields before it
++		// visits a child. The next read may reuse the raw page scratch.
++		// The walker still verifies each complete page before parsing.
++		return readSnapshotOwned113(path, metaPageLimit, &c.pageWork)
++	}, func(_ []byte, row *objectEntry) error {
++		if uint64(sum.ObjectCount) >= i.rows || !validSnapshotUUID(row.manifestUUID) || row.seq != 0 {
++			return errors.New("invalid snapshot page row")
++		}
++		sum.LogicalBytes += row.size
++		sum.ObjectCount++
++		return nil
++	}, c.page, func(sha [32]byte, rows []metadataPageEntry) error {
++		if len(rows) == 0 {
++			return nil
++		}
++		if p, ok := c.fragments[sha]; ok {
++
++			spans = append(spans, p)
++			return nil
++		}
++		b, e := snapshotPageFragment239(rows)
++		if e != nil {
++			return e
++		}
++		spans = append(spans, b[1:len(b)-1])
++		if len(c.fragments) < 64 && c.keptFragments+cap(b) <= 2<<20 {
++			if c.fragments == nil {
++				c.fragments = map[[32]byte][]byte{}
++			}
++			c.fragments[sha] = b[1 : len(b)-1]
++			c.keptFragments += cap(b)
++		}
++		return nil
++	})
++	if e != nil || n != i.rows {
++		return empty, fmt.Errorf("%w: invalid snapshot page tree: %v", errSnapshotCorrupt, e)
++	}
++	if n > 0 {
++		// Only nonempty rows replace the head's entries field; preserve an empty array on an empty tree.
++		d.Entries = nil
++		head, e := json.Marshal(d)
++		if e != nil || !bytes.HasSuffix(head, []byte(`"entries":null}`)) {
++			return empty, fmt.Errorf("%w: paged snapshot disagrees with its portable identity", errSnapshotCorrupt)
++		}
++		head = head[:len(head)-5]
++		k := len(head) + 3 + len(spans) - 1
++		for _, b := range spans {
++			k += len(b)
++		}
++		if k > maxSnapshotPayload {
++			return empty, fmt.Errorf("%w: paged snapshot disagrees with its portable identity", errSnapshotCorrupt)
++		}
++		var fixed [snapshotHeaderSize]byte
++		copy(fixed[:4], snapshotMagic)
++		binary.BigEndian.PutUint16(fixed[4:6], snapshotFormatVersion)
++		binary.BigEndian.PutUint32(fixed[6:10], uint32(k))
++		hash := sha256.New()
++		hash.Write(fixed[:])
++		crc := crc32.Checksum(fixed[:], castagnoliTable)
++		w := func(b []byte) { hash.Write(b); crc = crc32.Update(crc, castagnoliTable, b) }
++		w(head)
++		w([]byte("["))
++		for j, b := range spans {
++			if j > 0 {
++				w([]byte(","))
++			}
++			w(b)
++		}
++		w([]byte("]}"))
++		var tail [4]byte
++		binary.BigEndian.PutUint32(tail[:], crc)
++		hash.Write(tail[:])
++		var got [32]byte
++		hash.Sum(got[:0])
++		if got != i.legacy {
++			return empty, fmt.Errorf("%w: paged snapshot disagrees with its portable identity", errSnapshotCorrupt)
++		}
++	} else {
++		frame, e := encodeSnapshotDescriptor(d)
++		if e != nil || sha256.Sum256(frame) != i.legacy {
++			return empty, fmt.Errorf("%w: paged snapshot disagrees with its portable identity", errSnapshotCorrupt)
++		}
++	}
++	return sum, nil
++}
++
+ // readSnapshot looks up exactly one snapshot by ID, validating the ID
+ // before it is ever turned into a path (see validSnapshotID's own doc
+ // comment) and fully validating the file's content via
+@@ -57987,7 +62026,7 @@
+ 	if err != nil {
+ 		return syncStats{}, fmt.Errorf("restore: %w", err)
+ 	}
+-	equivalent, known := descriptorIdentity(desc).match(destID)
++	equivalent, known := descriptorMatchesDescribed250(desc, destID)
+ 	var pre syncPrecondition
+ 	switch {
+ 	case !exists:
+@@ -58000,13 +62039,9 @@
+ 		return syncStats{}, fmt.Errorf("restore: destination %s/%s already exists with different content (conflict)", cfg.Dest.Bucket, cfg.Dest.Key)
+ 	}
+ 
+-	chunks := make([]syncLocalChunk, len(desc.Chunks))
+-	for i, c := range desc.Chunks {
+-		chunks[i] = syncLocalChunk{SHA256: c.SHA256, Length: c.Length}
+-	}
+-	plan := buildSyncPlan(chunks, desc.Size)
++	unique := uniqueRelayChunks329(desc.Chunks)
+ 
+-	missing, err := negotiateSyncMissing(cfg.Dest, destDiscovery, plan.unique)
++	missing, err := negotiateSyncMissing(cfg.Dest, destDiscovery, unique)
+ 	if err != nil {
+ 		return syncStats{}, fmt.Errorf("restore: %w", err)
+ 	}
+@@ -58015,10 +62050,12 @@
+ 	// parallelize snapshot restoration in M8H"): one worker, bulk or not.
+ 	var relayedBytes int64
+ 	var want []syncChunkDescriptor
+-	for _, d := range plan.unique {
+-		if missing[d.SHA256] {
+-			want = append(want, d)
+-			relayedBytes += d.Length
++	if len(missing) != 0 {
++		for _, d := range unique {
++			if missing[d.SHA256] {
++				want = append(want, d)
++				relayedBytes += d.Length
++			}
+ 		}
+ 	}
+ 	if err := relayMissingChunks(1, cfg.Snapshot, cfg.Dest, srcDiscovery, destDiscovery, want, "restore"); err != nil {
+@@ -58028,22 +62065,24 @@
+ 	destCommitCfg := cfg.Dest
+ 	destCommitCfg.ContentType = desc.ContentType
+ 	destCommitCfg.Metadata = desc.Metadata
+-	committed, err := commitSyncObject(destCommitCfg, plan, pre)
++	committed, err := commitSyncDescriptors329(destCommitCfg, desc.Chunks, pre)
+ 	if err != nil {
+ 		return syncStats{}, fmt.Errorf("restore: %w", err)
+ 	}
+ 
+ 	missingOccur := 0
+-	for _, c := range plan.ordered {
+-		if missing[c.SHA256] {
+-			missingOccur++
++	if len(missing) != 0 {
++		for _, c := range desc.Chunks {
++			if missing[c.SHA256] {
++				missingOccur++
++			}
+ 		}
+ 	}
+ 	return syncStats{
+ 		LogicalBytes:         desc.Size,
+-		TotalChunks:          len(plan.ordered),
++		TotalChunks:          len(desc.Chunks),
+ 		MissingChunkOccur:    missingOccur,
+-		ChunksReused:         len(plan.ordered) - missingOccur,
++		ChunksReused:         len(desc.Chunks) - missingOccur,
+ 		UniqueChunksUploaded: len(missing),
+ 		UploadedBytes:        relayedBytes,
+ 		BytesAvoided:         desc.Size - relayedBytes,
+@@ -58265,13 +62304,19 @@
+ // math (what this section's own tests cross-check independently, per
+ // M8G-B's own "cross-check diff metrics against independently computed
+ // descriptor math" requirement) needs no HTTP server at all to test.
+-func buildObjectDiff(a, b syncObjectDescriptor) objectDiffResult {
+-	uniqueA := make(map[string]int64, len(a.Chunks))
+-	for _, c := range a.Chunks {
++
++type diffReuseTotals248 struct {
++	a, b, shared int
++	ar, br       int64
++}
++
++func diffReuseMap248(a, b []syncChunkDescriptor) diffReuseTotals248 {
++	uniqueA := make(map[string]int64, len(a))
++	for _, c := range a {
+ 		uniqueA[c.SHA256] = c.Length
+ 	}
+-	uniqueB := make(map[string]int64, len(b.Chunks))
+-	for _, c := range b.Chunks {
++	uniqueB := make(map[string]int64, len(b))
++	for _, c := range b {
+ 		uniqueB[c.SHA256] = c.Length
+ 	}
+ 
+@@ -58283,26 +62328,135 @@
+ 	}
+ 
+ 	var aReuse, bReuse int64
+-	for _, c := range a.Chunks {
++	for _, c := range a {
+ 		if _, ok := uniqueB[c.SHA256]; ok {
+ 			aReuse += c.Length
+ 		}
+ 	}
+-	for _, c := range b.Chunks {
++	for _, c := range b {
+ 		if _, ok := uniqueA[c.SHA256]; ok {
+ 			bReuse += c.Length
+ 		}
+ 	}
+ 
++	return diffReuseTotals248{len(uniqueA), len(uniqueB), shared, aReuse, bReuse}
++}
++
++func diffPrefix248(s string) (uint8, bool) {
++	if len(s) < 2 {
++		return 0, false
++	}
++	var q uint8
++	for i := range 2 {
++		c := s[i]
++		if c >= '0' && c <= '9' {
++			q = q<<4 | (c - '0')
++		} else if c >= 'a' && c <= 'f' {
++			q = q<<4 | (c - 'a' + 10)
++		} else {
++			return 0, false
++		}
++	}
++	return q, true
++}
++func diffBucketCounts248(s []syncChunkDescriptor) ([257]int, int) {
++	var pos [257]int
++	for _, c := range s {
++		h, _ := diffPrefix248(c.SHA256)
++		pos[int(h)+1]++
++	}
++	biggest := 0
++	for i := 1; i < len(pos); i++ {
++		biggest = max(biggest, pos[i])
++		pos[i] += pos[i-1]
++	}
++	return pos, biggest
++}
++func diffGroupIndices248(s []syncChunkDescriptor, pos [257]int) []uint32 {
++	idx := make([]uint32, len(s))
++	for i, c := range s {
++		h, _ := diffPrefix248(c.SHA256)
++		at := pos[h]
++		idx[at] = uint32(i)
++		pos[h]++
++	}
++	return idx
++}
++
++type diffGroupEntry248 struct {
++	length int64
++	flags  uint8
++}
++
++// Large, high-entropy sets get indexed in small groups. Keep the exact
++// maps for small requests and highly concentrated prefixes, before
++// allocating positional arrays. Prefixes only select a group.
++func diffReuseBuckets248(a, b []syncChunkDescriptor) (diffReuseTotals248, bool) {
++	total := uint64(len(a)) + uint64(len(b))
++	if total < 32768 || uint64(len(a)) >= 1<<32 || uint64(len(b)) >= 1<<32 {
++		return diffReuseTotals248{}, false
++	}
++	off, big := diffBucketCounts248(a)
++	end, bigR := diffBucketCounts248(b)
++	if uint64(max(big, bigR)) > max(uint64(1000), total/8) {
++		return diffReuseTotals248{}, false
++	}
++	s, v := diffGroupIndices248(a, off), diffGroupIndices248(b, end)
++
++	entries := make(map[string]diffGroupEntry248, min(min(big, 1024)+min(bigR, 1024), 1024))
++	var out diffReuseTotals248
++	for j := range 256 {
++		lo, hi := off[j], off[j+1]
++		l, r := end[j], end[j+1]
++		if lo == hi && l == r {
++			continue
++		}
++		clear(entries)
++		for _, i := range s[lo:hi] {
++			c := a[i]
++			cell := entries[c.SHA256]
++			if cell.flags == 0 {
++				out.a++
++			}
++			cell.flags = 1
++			cell.length += c.Length
++			entries[c.SHA256] = cell
++		}
++		for _, i := range v[l:r] {
++			c := b[i]
++			cell := entries[c.SHA256]
++			if cell.flags&1 != 0 {
++				out.br += c.Length
++			}
++			if cell.flags&2 == 0 {
++				out.b++
++				if cell.flags&1 != 0 {
++					out.shared++
++					out.ar += cell.length
++				}
++				cell.flags |= 2
++				entries[c.SHA256] = cell
++			}
++		}
++	}
++	return out, true
++}
++
++func buildObjectDiff(a, b syncObjectDescriptor) objectDiffResult {
++	counts, ok := diffReuseBuckets248(a.Chunks, b.Chunks)
++	if !ok {
++		counts = diffReuseMap248(a.Chunks, b.Chunks)
++	}
++
+ 	result := objectDiffResult{
+ 		A: a, B: b,
+-		SharedUniqueChunks:    shared,
+-		UniqueChunksA:         len(uniqueA),
+-		UniqueChunksB:         len(uniqueB),
+-		APayloadReusableFromB: aReuse,
+-		AOnlyPayload:          a.Size - aReuse,
+-		BPayloadReusableFromA: bReuse,
+-		BOnlyPayload:          b.Size - bReuse,
++		SharedUniqueChunks:    counts.shared,
++		UniqueChunksA:         counts.a,
++		UniqueChunksB:         counts.b,
++		APayloadReusableFromB: counts.ar,
++		AOnlyPayload:          a.Size - counts.ar,
++		BPayloadReusableFromA: counts.br,
++		BOnlyPayload:          b.Size - counts.br,
+ 	}
+ 	// Content equality is the object SHA-256 and size when both sides
+ 	// carry them, or else the same ordered chunk digests; never the ETag,
+@@ -58312,9 +62466,12 @@
+ 	for i := 0; sameChunks && i < len(a.Chunks); i++ {
+ 		sameChunks = a.Chunks[i] == b.Chunks[i]
+ 	}
+-	idA, idB := descriptorIdentity(a), descriptorIdentity(b)
+-	if idA.known && idB.known {
+-		result.ContentEqual = idA.sha == idB.sha && idA.size == idB.size
++	// Diff compares exact content independently of metadata. Avoid building
++	// the replication identity's sorted, owned metadata lists here.
++	shaA, errA := decodeHexSHA256(a.ObjectSHA256)
++	shaB, errB := decodeHexSHA256(b.ObjectSHA256)
++	if errA == nil && errB == nil {
++		result.ContentEqual = shaA == shaB && a.Size == b.Size
+ 	} else {
+ 		result.ContentEqual = sameChunks
+ 	}
+@@ -58578,11 +62735,18 @@
+ 	}
+ 
+ 	reach, rerr := fetchReachability(cfg)
+-	rootCountBySHA := map[string]int{}
+-	if rerr == nil {
++	var rootCountBySHA map[string]int
++	// Reachability is fetched separately and can name a later object
++	// revision. Do not attach its totals to a different descriptor.
++	if rerr == nil && (desc.VersionID == "" || reach.VersionID == "" || desc.VersionID == reach.VersionID) {
+ 		res.SharingAvailable = true
++		if wantChunks {
++			rootCountBySHA = map[string]int{}
++		}
+ 		for _, c := range reach.Chunks {
+-			rootCountBySHA[c.SHA256] = c.RootCount
++			if wantChunks {
++				rootCountBySHA[c.SHA256] = c.RootCount
++			}
+ 			if c.ReachableElsewhere {
+ 				res.BytesReachableElsewhere += c.Length
+ 			} else {
+@@ -60725,8 +64889,80 @@
+ // planBundleChunks sorts descs by digest and removes repeats in place,
+ // rejecting a digest recorded with two different lengths. The result is the
+ // bundle's chunk record order.
++
++func bundleChunkOrder(a, b bundleChunkDesc) int {
++	return bytes.Compare(a.sha[:], b.sha[:])
++}
++
++// All first-12-bit ranges have their final position after a count and
++// in-place permutation. Comparator ordering within each range is exact.
++func bundleSort1221(rows []bundleChunkDesc) {
++	if len(rows) < 32768 || uint64(len(rows)) > math.MaxUint32 {
++		slices.SortFunc(rows, bundleChunkOrder)
++		return
++	}
++	increasing, decreasing := true, true
++	for i := 1; i < 64; i++ {
++		k := bundleChunkOrder(rows[uint64(i-1)*uint64(len(rows)-1)/63], rows[uint64(i)*uint64(len(rows)-1)/63])
++		increasing, decreasing = increasing && k <= 0, decreasing && k >= 0
++		if !increasing && !decreasing {
++			break
++		}
++	}
++	if increasing || decreasing {
++		slices.SortFunc(rows, bundleChunkOrder)
++		return
++	}
++	if !bundlePartition1221(rows) {
++		slices.SortFunc(rows, bundleChunkOrder)
++	}
++}
++
++func bundlePartition1221(rows []bundleChunkDesc) bool {
++	var next, end [4096]uint32
++	digit := func(r bundleChunkDesc) uint16 { return binary.BigEndian.Uint16(r.sha[:2]) >> 4 }
++	for _, r := range rows {
++		next[digit(r)]++
++	}
++	var n uint32
++	for j, count := range next {
++		if int(count) > len(rows)/3 {
++			return false
++		}
++		next[j] = n
++		n += count
++		end[j] = n
++	}
++	for k := range next {
++		for next[k] < end[k] {
++			i := next[k]
++			j := digit(rows[i])
++			if int(j) == k {
++				next[k]++
++				continue
++			}
++			x := next[j]
++			rows[i], rows[x] = rows[x], rows[i]
++			next[j]++
++		}
++	}
++	begin := uint32(0)
++	for _, stop := range end {
++		if stop-begin > 1 {
++			slices.SortFunc(rows[begin:stop], func(a, b bundleChunkDesc) int {
++				if first := cmp.Compare(binary.BigEndian.Uint64(a.sha[:8]), binary.BigEndian.Uint64(b.sha[:8])); first != 0 {
++					return first
++				}
++				return bytes.Compare(a.sha[8:], b.sha[8:])
++			})
++		}
++		begin = stop
++	}
++	return true
++}
++
+ func planBundleChunks(descs []bundleChunkDesc) ([]bundleChunkDesc, error) {
+-	slices.SortFunc(descs, func(a, b bundleChunkDesc) int { return bytes.Compare(a.sha[:], b.sha[:]) })
++	bundleSort1221(descs)
+ 	out := descs[:0]
+ 	for _, d := range descs {
+ 		if n := len(out); n > 0 && out[n-1].sha == d.sha {
+@@ -60782,26 +65018,30 @@
+ 	if err := unmarshalManifest(data, &m); err != nil {
+ 		return m, bundleErr("manifest %s is malformed: %v", uuid, err)
+ 	}
++	return m, validateBundleManifest171(uuid, m)
++}
++
++func validateBundleManifest171(uuid string, m manifestV1) error {
+ 	if m.ManifestFormatVersion != manifestFormatVersion || m.CDCFormatVersion != cdcFormatVersion || m.HashAlgorithm != "sha256" {
+-		return m, bundleErr("manifest %s declares an unsupported format/CDC/hash version", uuid)
++		return bundleErr("manifest %s declares an unsupported format/CDC/hash version", uuid)
+ 	}
+ 	if m.ManifestUUID != uuid {
+-		return m, bundleErr("manifest record %s contains manifest %s", uuid, m.ManifestUUID)
++		return bundleErr("manifest record %s contains manifest %s", uuid, m.ManifestUUID)
+ 	}
+ 	var sum int64
+ 	for _, c := range m.Chunks {
+ 		if _, err := decodeHexSHA256(c.SHA256); err != nil {
+-			return m, bundleErr("manifest %s: chunk reference %q is malformed", uuid, c.SHA256)
++			return bundleErr("manifest %s: chunk reference %q is malformed", uuid, c.SHA256)
+ 		}
+ 		if c.Length < 1 || c.Length > cdcMaxChunkSize {
+-			return m, bundleErr("manifest %s: chunk length %d is outside CDC bounds", uuid, c.Length)
++			return bundleErr("manifest %s: chunk length %d is outside CDC bounds", uuid, c.Length)
+ 		}
+ 		sum += c.Length
+ 	}
+ 	if sum != m.TotalLength {
+-		return m, bundleErr("manifest %s: chunk lengths sum to %d, want total_length %d", uuid, sum, m.TotalLength)
++		return bundleErr("manifest %s: chunk lengths sum to %d, want total_length %d", uuid, sum, m.TotalLength)
+ 	}
+-	return m, nil
++	return nil
+ }
+ 
+ func appendManifestChunks(plan []bundleChunkDesc, m manifestV1) ([]bundleChunkDesc, error) {
+@@ -60903,7 +65143,10 @@
+ 	if len(data) > maxBundleManifest {
+ 		return nil, m, bundleErr("manifest %s of %d bytes is too large for a bundle", r.uuid, len(data))
+ 	}
+-	if _, err := parseBundleManifest(r.uuid, data, r.sha); err != nil {
++	if sha256.Sum256(data) != r.sha {
++		return nil, m, bundleErr("manifest %s does not match its recorded sha256", r.uuid)
++	}
++	if err := validateBundleManifest171(r.uuid, m); err != nil {
+ 		return nil, m, err
+ 	}
+ 	return data, m, nil
+@@ -60929,6 +65172,90 @@
+ 	return s.planBundleSnapshotFrame(d, frame)
+ }
+ 
++// Build the ordered inventory without materializing long repeated prefixes.
++// The raw occurrence count and format limit are independent of distinct rows.
++type bundleInventory171 struct {
++	rows        []bundleChunkDesc
++	distinct    map[[32]byte]uint32
++	occurrences int
++	tried       bool
++	conflict    error
++}
++
++const bundleFoldProbe171 = 4096
++const bundleFoldLimit171 = 8192
++
++func (p *bundleInventory171) accept(d bundleChunkDesc) {
++	if p.distinct != nil {
++		if old, ok := p.distinct[d.sha]; ok {
++			if old != d.length && p.conflict == nil {
++				p.conflict = bundleErr("chunk %x recorded with contradictory lengths %d and %d", d.sha, old, d.length)
++			}
++			return
++		}
++		if len(p.distinct) < bundleFoldLimit171 {
++			p.distinct[d.sha] = d.length
++			return
++		}
++		p.copyDistinct()
++	}
++	p.rows = append(p.rows, d)
++	if p.tried || len(p.rows) < bundleFoldProbe171 {
++		return
++	}
++	p.tried = true
++	seen := make(map[[32]byte]uint32, 256)
++	for _, r := range p.rows {
++		if n, ok := seen[r.sha]; ok && n != r.length && p.conflict == nil {
++			p.conflict = bundleErr("chunk %x recorded with contradictory lengths %d and %d", r.sha, n, r.length)
++		}
++		seen[r.sha] = r.length
++		// Only switch if the observed exact prefix justifies map entry overhead.
++		if len(seen) > bundleFoldProbe171/2 {
++			return
++		}
++	}
++	p.rows = nil
++	p.distinct = seen
++	return
++}
++
++func (p *bundleInventory171) copyDistinct() {
++	if p.distinct == nil {
++		return
++	}
++	p.rows = make([]bundleChunkDesc, 0, len(p.distinct))
++	for d, n := range p.distinct {
++		p.rows = append(p.rows, bundleChunkDesc{sha: d, length: n})
++	}
++	p.distinct = nil
++}
++
++func (p *bundleInventory171) addManifest(m manifestV1) error {
++	if len(m.Chunks) > maxBundleChunkOccurrences-p.occurrences {
++		return bundleErr("snapshot references more than %d chunk occurrences", maxBundleChunkOccurrences)
++	}
++	p.occurrences += len(m.Chunks)
++	if p.distinct == nil && (p.tried || p.occurrences < bundleFoldProbe171) {
++		var err error
++		p.rows, err = appendManifestChunks(p.rows, m)
++		return err
++	}
++	for _, c := range m.Chunks {
++		sum, _ := decodeHexSHA256(c.SHA256)
++		p.accept(bundleChunkDesc{sha: sum, length: uint32(c.Length)})
++	}
++	return nil
++}
++
++func (p *bundleInventory171) finish() ([]bundleChunkDesc, error) {
++	if p.conflict != nil {
++		return nil, p.conflict
++	}
++	p.copyDistinct()
++	return planBundleChunks(p.rows)
++}
++
+ func (s *Store) planBundleSnapshotFrame(d snapshotDescriptorV1, frame []byte) (bundleSnapshotPlan, error) {
+ 	sp := bundleSnapshotPlan{d: d, frame: frame}
+ 	var err error
+@@ -60938,17 +65265,19 @@
+ 	if sp.refs, err = bundleManifestRefs(sp.d); err != nil {
+ 		return sp, err
+ 	}
++	var inventory bundleInventory171
+ 	for _, r := range sp.refs {
+ 		_, m, err := s.readBundleManifest(r)
+ 		if err != nil {
+ 			return sp, err
+ 		}
+-		if sp.plan, err = appendManifestChunks(sp.plan, m); err != nil {
++		if err := inventory.addManifest(m); err != nil {
+ 			return sp, err
+ 		}
+ 	}
+-	sp.occurrences = int64(len(sp.plan))
+-	if sp.plan, err = planBundleChunks(sp.plan); err != nil {
++	sp.occurrences = int64(inventory.occurrences)
++	sp.plan, err = inventory.finish()
++	if err != nil {
+ 		return sp, err
+ 	}
+ 	for _, c := range sp.plan {
+@@ -61129,6 +65458,17 @@
+ 	return n, err
+ }
+ 
++// bundleReadChunkPayload formats the record identity only after failed reads.
++func bundleReadChunkPayload(r io.Reader, p []byte, sum [32]byte) error {
++	if _, err := io.ReadFull(r, p); err != nil {
++		if err == io.EOF || err == io.ErrUnexpectedEOF {
++			return bundleErr("truncated chunk %x payload", sum)
++		}
++		return err
++	}
++	return nil
++}
++
+ func bundleReadFull(r io.Reader, p []byte, what string) error {
+ 	if _, err := io.ReadFull(r, p); err != nil {
+ 		if err == io.EOF || err == io.ErrUnexpectedEOF {
+@@ -61200,51 +65540,52 @@
+ // verifying each, hands each verified manifest to emit (may be nil) and
+ // returns the chunk occurrences they require. Shared by full and delta
+ // bundles, whose manifest sections are identical.
+-func readBundleManifests(hr io.Reader, refs []bundleManifestRef, emit func(uuid string, data []byte) error) ([]bundleChunkDesc, error) {
+-	var plan []bundleChunkDesc
++
++func readBundleManifests(hr io.Reader, refs []bundleManifestRef, emit func(uuid string, data []byte) error, foldHint bool) (bundleInventory171, error) {
++	inventory := bundleInventory171{tried: !foldHint}
+ 	rec := make([]byte, bundleManifestHdr)
+ 	for i, ref := range refs {
+ 		if err := bundleReadFull(hr, rec, "manifest record"); err != nil {
+-			return nil, err
++			return bundleInventory171{}, err
+ 		}
+ 		uuid := string(rec[:36])
+ 		if !validSnapshotUUID(uuid) {
+-			return nil, bundleErr("manifest record %d has a malformed UUID", i)
++			return bundleInventory171{}, bundleErr("manifest record %d has a malformed UUID", i)
+ 		}
+ 		if uuid != ref.uuid {
+ 			if i > 0 && uuid == refs[i-1].uuid {
+-				return nil, bundleErr("duplicate manifest record %s", uuid)
++				return bundleInventory171{}, bundleErr("duplicate manifest record %s", uuid)
+ 			}
+ 			if _, ok := slices.BinarySearchFunc(refs, uuid, func(r bundleManifestRef, id string) int { return strings.Compare(r.uuid, id) }); !ok {
+-				return nil, bundleErr("manifest %s is not referenced by the snapshot", uuid)
++				return bundleInventory171{}, bundleErr("manifest %s is not referenced by the snapshot", uuid)
+ 			}
+-			return nil, bundleErr("manifest %s is out of order or %s is missing", uuid, ref.uuid)
++			return bundleInventory171{}, bundleErr("manifest %s is out of order or %s is missing", uuid, ref.uuid)
+ 		}
+ 		if [32]byte(rec[36:68]) != ref.sha {
+-			return nil, bundleErr("manifest %s declares a hash that conflicts with the snapshot", uuid)
++			return bundleInventory171{}, bundleErr("manifest %s declares a hash that conflicts with the snapshot", uuid)
+ 		}
+ 		n := binary.BigEndian.Uint32(rec[68:])
+ 		if n == 0 || n > maxBundleManifest {
+-			return nil, bundleErr("manifest %s length %d is out of bounds", uuid, n)
++			return bundleInventory171{}, bundleErr("manifest %s length %d is out of bounds", uuid, n)
+ 		}
+ 		data, err := bundleReadN(hr, int(n), "manifest "+uuid)
+ 		if err != nil {
+-			return nil, err
++			return bundleInventory171{}, err
+ 		}
+ 		m, err := parseBundleManifest(uuid, data, ref.sha)
+ 		if err != nil {
+-			return nil, err
++			return bundleInventory171{}, err
+ 		}
+-		if plan, err = appendManifestChunks(plan, m); err != nil {
+-			return nil, err
++		if err = inventory.addManifest(m); err != nil {
++			return bundleInventory171{}, err
+ 		}
+ 		if emit != nil {
+ 			if err := emit(uuid, data); err != nil {
+-				return nil, err
++				return bundleInventory171{}, err
+ 			}
+ 		}
+ 	}
+-	return plan, nil
++	return inventory, nil
+ }
+ 
+ // readBundle fully parses and verifies one bundle: header bounds, the
+@@ -61283,17 +65624,20 @@
+ 	}
+ 	st := bundleDescriptorStats(d, len(refs))
+ 
+-	plan, err := readBundleManifests(hr, refs, sink.manifest)
++	inventory, err := readBundleManifests(hr, refs, sink.manifest, hdr.chunks <= bundleFoldProbe171/2)
+ 	if err != nil {
+ 		return BundleStats{}, err
+ 	}
+-	st.ChunkOccurrences = int64(len(plan))
+-	if plan, err = planBundleChunks(plan); err != nil {
++	st.ChunkOccurrences = int64(inventory.occurrences)
++	plan, err := inventory.finish()
++	if err != nil {
+ 		return BundleStats{}, err
+ 	}
+ 	var uniqueBytes int64
++	var maxLogical uint32
+ 	for _, c := range plan {
+ 		uniqueBytes += int64(c.length)
++		maxLogical = max(maxLogical, c.length)
+ 	}
+ 	if uint64(len(plan)) != hdr.chunks {
+ 		return BundleStats{}, bundleErr("header declares %d unique chunks but the manifests require %d", hdr.chunks, len(plan))
+@@ -61304,8 +65648,7 @@
+ 	st.UniqueChunks, st.UniqueLogicalBytes = int64(len(plan)), uniqueBytes
+ 
+ 	crec := make([]byte, bundleChunkHdr)
+-	payload := make([]byte, cdcMaxChunkSize)
+-	decoded := make([]byte, cdcMaxChunkSize)
++	var payload, decoded []byte
+ 	for i, want := range plan {
+ 		if err := bundleReadFull(hr, crec, "chunk record"); err != nil {
+ 			return BundleStats{}, err
+@@ -61329,7 +65672,15 @@
+ 		if err := checkPackLengths(codec, stored, logical); err != nil {
+ 			return BundleStats{}, bundleErr("chunk %x: %v", sum, err)
+ 		}
+-		if err := bundleReadFull(hr, payload[:stored], fmt.Sprintf("chunk %x payload", sum)); err != nil {
++		// The checked manifest plan bounds every stored payload by its logical
++		// length. Allocate each buffer only at first use, without growth copies.
++		if payload == nil {
++			payload = make([]byte, min(int(maxLogical), cdcMaxChunkSize))
++		}
++		if codec != bundleCodecRaw && decoded == nil {
++			decoded = make([]byte, min(int(maxLogical), cdcMaxChunkSize))
++		}
++		if err := bundleReadChunkPayload(hr, payload[:stored], sum); err != nil {
+ 			return BundleStats{}, err
+ 		}
+ 		data, err := decodePackPayload(codec, payload[:stored], logical, sum, decoded)
+@@ -62222,7 +66573,16 @@
+ // verifies the digest of whichever copy it serves, so a locator entry whose
+ // every physical copy is missing or corrupt fails here.
+ func (s *Store) checkBaseRef(sum [

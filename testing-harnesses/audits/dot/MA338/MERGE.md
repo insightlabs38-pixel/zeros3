@@ -1,0 +1,8 @@
+# Exact provenance and conflict decisions
+- Closed DF47 parent: 7c4bd2447118b2b93a13da7f05a547a4d17e5515; source SHA-256 470f6612c0fcc1ef38f19cd246567481fe62288344d4965e71a424d1b7947e10.
+- Explicit DF48 close: 3ab035dd3ea4498716bac3b1bdce51359120dfa5; source SHA-256 2c18b77d45148dcc95ff3a7a5575c85df0c8bb224b739b3a9a48f72df64cc87d.
+- MA337 audit starting SHA-256 287fc8f536064721f1ebe63f7a6905558dc2d5a16dbfc05222e2b570d7387a53. Combined SHA-256 bd098fc8efca1c376505d4d3f4f2e80b94747f8a9a19e680fbe4488a0a27347c.
+- Six diff3 conflict groups, in just two functions. The complete binary manifest validator returns verified raw rows for DF48 mark and independently fills the existing owned serving buffers for MA262/263. Retain DF48's raw row and nil/error behavior; no second row materialization for the mark. Compact relative offsets stay owned, including 4 GiB wrap cases.
+- The verified pack byte load has one implementation. DF48 retains its immediate proof behavior for a mark consuming pass-local scratch. MA271's separate serving wrapper certifies the no-scratch case only and returns the same bytes/errors. Loose manifest fallbacks still need independent hashing.
+- All other changes merge from the two exact source inputs. DF48's rotation, budget, prune forgetting and dirty gate are not modified here. Native/v1 audit overlays remain in the combined source. No protected branch or historical publication is changed.
+- Historical MA262 panel forced equality between internal absolute ends and the later MA263 relative representation; it fails at 16,384 rows on the unmodified MA337 control too. Its test-only adaptation compares observable digests, lengths, starts, metadata and SHA instead, and still overwrites the backing wire to detect accidental borrowing.

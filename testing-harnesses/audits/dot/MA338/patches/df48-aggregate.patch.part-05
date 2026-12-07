@@ -1,0 +1,1196 @@
+en(live), payloads, unreferenced
+ 	hold := ""
+ 	if (rep.LiveObjects > 0 || rep.PayloadObject > 0) && !opt.ConfirmNoCopies {
+ 		hold = fmt.Sprintf("legacy repository (%d payload objects before management): adopt unmanaged copies with `remote backup create -from COPY`, or state none exist with `remote manage -release-hold -confirm-no-unmanaged-copies`", rep.PayloadObject)
+@@ -46875,13 +50040,14 @@
+ 		rep.ManifestBytes += r.ManifestBytes
+ 	}
+ 	rep.PhysicalObjects, rep.PhysicalBytes = int64(p.objects()), p.bytes()
+-	if objs, err := rs.list(ctx, remoteRootPrefix); err == nil {
+-		for _, o := range objs {
+-			id := strings.TrimSuffix(strings.TrimPrefix(o.Key, remoteRootPrefix), remoteRootSuffix)
+-			if _, ok := g.root(id); !ok {
+-				rep.OrphanManifests++
+-			}
++	orphans := 0
++	if err := rs.listEach296(ctx, remoteRootPrefix, func(o remoteListing) {
++		id := strings.TrimSuffix(strings.TrimPrefix(o.Key, remoteRootPrefix), remoteRootSuffix)
++		if _, ok := g.root(id); !ok {
++			orphans++
+ 		}
++	}); err == nil {
++		rep.OrphanManifests = orphans
+ 	}
+ 	return rep, nil
+ }
+@@ -47015,6 +50181,7 @@
+ 		}
+ 	}()
+ 	image := filepath.Join(opt.Artifact, backupImageDir)
++	var copyBuffer []byte
+ 	_, _, err = readBackupInventory(filepath.Join(opt.Artifact, backupInventoryName), func(l backupInventoryLine) error {
+ 		to := filepath.Join(tmp, filepath.FromSlash(l.path))
+ 		if l.dir {
+@@ -47024,7 +50191,10 @@
+ 			return err
+ 		}
+ 		h := sha256.New()
+-		n, err := copyFileSparse(filepath.Join(image, filepath.FromSlash(l.path)), to, h)
++		if copyBuffer == nil {
++			copyBuffer = make([]byte, 1<<20)
++		}
++		n, err := copyFileSparse286(filepath.Join(image, filepath.FromSlash(l.path)), to, h, copyBuffer)
+ 		if err != nil {
+ 			return err
+ 		}
+@@ -47493,6 +50663,12 @@
+ 	if k := sh.throttle.Load(); k > 0 && sh.sightings.Add(1)&(1<<k-1) != 0 {
+ 		return // admission is throttled: this repeat sighting is not the one that is copied
+ 	}
++	// Avoid copying a verified chunk that an intervening purge already
++	// made ineligible. The locked check below still closes the later race.
++	if epoch != c.epoch.Load() {
++		sh.stale.Add(1)
++		return
++	}
+ 	cp := bytes.Clone(data)
+ 	sh.mu.Lock()
+ 	if epoch != c.epoch.Load() {
+@@ -47639,10 +50815,11 @@
+ }
+ 
+ type pipeTask struct {
++	repeat   bool
+ 	first, n int        // chunks [first, first+n)
+ 	sums     [][32]byte // run records; nil for a single chunk read through casRead
+ 	locs     []packLoc  // parallel to sums
+-	bytes    int64      // logical bytes
++	bytes    int64      // scheduling charge: one chunk when references share a buffer
+ 	done     chan struct{}
+ 	pr       *packRunReader // owns data's backing buffers until released
+ 	data     [][]byte
+@@ -47719,17 +50896,34 @@
+ 	for len(p.queue) < pipeMaxTasks && p.inflight < pipeInflightBytes && pl.idx < p.m.chunkCount() && pl.offset <= p.rng.end {
+ 		i, start := pl.idx, pl.offset
+ 		t := &pipeTask{first: i, n: 1, done: make(chan struct{})}
+-		if sums, locs, ok := pl.planOnly(i, p.m.sum(i), start); ok {
++		sum := p.m.sum(i)
++		if width := p.m.length(i); width > 0 {
++			// A run of exact adjacent references needs one verified CAS read.
++			// Keep each logical position and charge within the existing budget.
++			limit := max(1, min(int64(64), (pipeInflightBytes-p.inflight)/width))
++			for int64(t.n) < limit && i+t.n < p.m.chunkCount() && p.m.start(i+t.n) <= p.rng.end {
++				k := i + t.n
++				if p.m.length(k) != width || p.m.sum(k) != sum {
++					break
++				}
++				t.n++
++			}
++		}
++		if t.n > 1 {
++			t.repeat = true
++			t.sums = [][32]byte{sum}
++		} else if sums, locs, ok := pl.planOnly(i, sum, start); ok {
+ 			pl.prefetchRemote(i)
+ 			t.sums, t.locs, t.n = sums, locs, len(sums)
+ 		} else {
+-			t.sums = [][32]byte{p.m.sum(i)}
+-		}
+-		for k := 0; k < t.n; k++ {
+-			t.bytes += p.m.length(i + k)
++			t.sums = [][32]byte{sum}
+ 		}
+ 		pl.idx += t.n
+ 		pl.offset = p.m.start(pl.idx)
++		t.bytes = pl.offset - start
++		if t.repeat {
++			t.bytes = p.m.length(i)
++		}
+ 		p.inflight += t.bytes
+ 		p.queue = append(p.queue, t)
+ 		p.wg.Add(1)
+@@ -47757,6 +50951,7 @@
+ 		return
+ 	}
+ 	pr := newPackRunReader(p.plan.pr.st, p.s.packTrace, &p.s.fds)
++	pr.tight = true
+ 	t.pr = pr
+ 	t.data, t.errs = pr.read(t.sums, t.locs)
+ 	if tr := p.s.packTrace; tr != nil {
+@@ -47793,7 +50988,9 @@
+ 				}
+ 				return nil, io.EOF
+ 			}
+-			p.cur, p.queue, p.curK = p.queue[0], p.queue[1:], 0
++			p.cur, p.curK = p.queue[0], 0
++			p.queue[0] = nil // the backing array may outlive this dequeued task
++			p.queue = p.queue[1:]
+ 			<-p.cur.done
+ 		}
+ 		if p.curK >= p.cur.n {
+@@ -47804,11 +51001,15 @@
+ 		k := p.curK
+ 		p.curK++
+ 		idx := p.cur.first + k
+-		sum := p.cur.sums[k]
++		wireK := k
++		if p.cur.repeat {
++			wireK = 0
++		}
++		sum := p.cur.sums[wireK]
+ 		var data []byte
+ 		var err error
+-		if k < len(p.cur.data) {
+-			data, err = p.cur.data[k], p.cur.errs[k]
++		if wireK < len(p.cur.data) {
++			data, err = p.cur.data[wireK], p.cur.errs[wireK]
+ 		} else {
+ 			err = errors.New("read canceled")
+ 		}
+@@ -48450,6 +51651,41 @@
+ 	return newSyncIdentity(d.ObjectSHA256, d.Size, d.ContentType, sortedMetadataKV(d.Metadata))
+ }
+ 
++// Match a descriptor against a canonical owned identity without sorting
++// the descriptor metadata or allocating an intermediate identity.
++func descriptorMatchesDescribed250(d syncObjectDescriptor, other syncIdentity) (bool, bool) {
++	if !other.known {
++		return false, false
++	}
++	sha, e := decodeHexSHA256(d.ObjectSHA256)
++	if e != nil {
++		return false, false
++	}
++	if sha != other.sha || d.Size != other.size || cmp.Or(d.ContentType, "application/octet-stream") != other.contentType || len(d.Metadata) != len(other.metadata) {
++		return false, true
++	}
++	for i, kv := range other.metadata {
++		if i > 0 && other.metadata[i-1].Key >= kv.Key {
++			return false, true
++		}
++		if v, ok := d.Metadata[kv.Key]; !ok || v != kv.Value {
++			return false, true
++		}
++	}
++	return true, true
++}
++func descriptorsMatch250(a, b syncObjectDescriptor) (bool, bool) {
++	x, e := decodeHexSHA256(a.ObjectSHA256)
++	if e != nil {
++		return false, false
++	}
++	y, e := decodeHexSHA256(b.ObjectSHA256)
++	if e != nil {
++		return false, false
++	}
++	return x == y && a.Size == b.Size && cmp.Or(a.ContentType, "application/octet-stream") == cmp.Or(b.ContentType, "application/octet-stream") && maps.Equal(a.Metadata, b.Metadata), true
++}
++
+ // match reports whether both identities are known and whether they are
+ // then equivalent.
+ func (a syncIdentity) match(b syncIdentity) (equivalent, known bool) {
+@@ -48469,6 +51705,10 @@
+ 		w.WriteHeader(http.StatusInternalServerError)
+ 		return
+ 	}
++	if capture, ok := w.(*nativeBatchWriter); ok {
++		capture.writeOwnedJSON334(status, data)
++		return
++	}
+ 	w.Header().Set("Content-Type", "application/json")
+ 	w.WriteHeader(status)
+ 	_, _ = w.Write(data)
+@@ -48503,11 +51743,14 @@
+ 	Bucket          string `json:"bucket"`
+ 	Key             string `json:"key"`
+ 	RetainedVersion string `json:"retained_version,omitempty"`
++	IdentityOnly    bool   `json:"identity_only,omitempty"`
+ }
+ 
+ type nativeBatchItem struct {
+-	Status int             `json:"status"`
+-	Body   json.RawMessage `json:"body"`
++	Status        int             `json:"status"`
++	Body          json.RawMessage `json:"body"`
++	IdentityOnly  bool            `json:"identity_only,omitempty"`
++	canonicalJSON bool            // set only by the internal owned JSON renderer
+ }
+ 
+ type nativeBatchMissing struct {
+@@ -48536,6 +51779,7 @@
+ 
+ func (w *nativeBatchWriter) Write(body []byte) (int, error) {
+ 	w.WriteHeader(http.StatusOK)
++	w.item.canonicalJSON = false
+ 	if len(body) > maxNativeBatchBytes-len(w.item.Body) {
+ 		w.item.Status = http.StatusRequestEntityTooLarge
+ 		w.item.Body = json.RawMessage(`{"code":"BatchTooLarge","message":"one descriptor exceeded the response limit"}`)
+@@ -48545,6 +51789,67 @@
+ 	return len(body), nil
+ }
+ 
++// writeOwnedJSON334 takes ownership only of the freshly marshaled buffer
++// from writeSyncJSON. Ordinary Write must still copy its borrowed input.
++func (w *nativeBatchWriter) writeOwnedJSON334(status int, data []byte) {
++	w.Header().Set("Content-Type", "application/json")
++	w.WriteHeader(status)
++	if len(w.item.Body) == 0 && len(data) <= maxNativeBatchBytes {
++		w.item.Body = data
++		w.item.canonicalJSON = true
++		return
++	}
++	_, _ = w.Write(data)
++}
++
++// marshalNativeCaptured335 joins only compact JSON values produced by
++// writeSyncJSON. Keep the standard encoder for small, unowned, or unexpected
++// replies; its syntax checks and fallback errors then remain authoritative.
++func marshalNativeCaptured335(reply nativeBatchEnvelope[nativeBatchItem]) ([]byte, bool) {
++	if len(reply.Items) == 0 || len(reply.Items) > maxNativeBatchObjects {
++		return nil, false
++	}
++	total := 0
++	for _, item := range reply.Items {
++		if !item.canonicalJSON || len(item.Body) == 0 || len(item.Body) > maxNativeBatchBytes-total {
++			return nil, false
++		}
++		total += len(item.Body)
++	}
++	if total < 64<<10 {
++		return nil, false
++	}
++	out := make([]byte, 0, total+64*len(reply.Items)+48)
++	out = append(out, `{"version":`...)
++	out = strconv.AppendInt(out, int64(reply.Version), 10)
++	out = append(out, `,"items":[`...)
++	for i, item := range reply.Items {
++		if i != 0 {
++			out = append(out, ',')
++		}
++		out = append(out, `{"status":`...)
++		out = strconv.AppendInt(out, int64(item.Status), 10)
++		out = append(out, `,"body":`...)
++		out = append(out, item.Body...)
++		if item.IdentityOnly {
++			out = append(out, `,"identity_only":true`...)
++		}
++		out = append(out, '}')
++	}
++	return append(out, ']', '}'), true
++}
++
++func writeNativeCaptured335(w http.ResponseWriter, reply nativeBatchEnvelope[nativeBatchItem]) {
++	data, done := marshalNativeCaptured335(reply)
++	if !done {
++		writeSyncJSON(w, http.StatusOK, reply)
++		return
++	}
++	w.Header().Set("Content-Type", "application/json")
++	w.WriteHeader(http.StatusOK)
++	_, _ = w.Write(data)
++}
++
+ func decodeNativeBatch[T any](body []byte, limit int) ([]T, error) {
+ 	var envelope nativeBatchEnvelope[T]
+ 	if err := json.Unmarshal(body, &envelope); err != nil {
+@@ -48587,8 +51892,12 @@
+ 				return
+ 			}
+ 			query := url.Values{"bucket": {item.Bucket}, "key": {item.Key}, "retained-version": {item.RetainedVersion}}
++			if item.IdentityOnly {
++				query.Set("identity-only", "1")
++			}
+ 			var captured nativeBatchWriter
+ 			srv.handleSyncDescribeObject(&captured, &http.Request{URL: &url.URL{RawQuery: query.Encode()}})
++			captured.item.IdentityOnly = item.IdentityOnly && captured.item.Status == http.StatusOK
+ 			budget -= len(captured.item.Body)
+ 			if budget < 0 {
+ 				writeSyncError(w, http.StatusRequestEntityTooLarge, "BatchTooLarge", "split this batch to fit the descriptor response limit")
+@@ -48596,7 +51905,7 @@
+ 			}
+ 			reply.Items[i] = captured.item
+ 		}
+-		writeSyncJSON(w, http.StatusOK, reply)
++		writeNativeCaptured335(w, reply)
+ 	case nativeBatchNegotiate:
+ 		items, err := decodeNativeBatch[syncChunkDescriptor](body, maxSyncBatchDescriptors)
+ 		if err != nil {
+@@ -48649,7 +51958,7 @@
+ 			}
+ 			reply.Items[i] = captured.item
+ 		})
+-		writeSyncJSON(w, http.StatusOK, reply)
++		writeNativeCaptured335(w, reply)
+ 	default:
+ 		writeSyncError(w, http.StatusNotFound, "UnknownOperation", "unknown native batch operation")
+ 	}
+@@ -48887,9 +52196,28 @@
+ 	if length <= 0 || length > maxSyncChunkBytes {
+ 		return sum, "", fmt.Errorf("invalid chunk length %d (want 1..%d)", length, maxSyncChunkBytes)
+ 	}
++	if canonicalHexSpelling337(hexDigest) {
++		return sum, hexDigest, nil
++	}
+ 	return sum, hex.EncodeToString(sum[:]), nil
+ }
+ 
++// canonicalHexSpelling337 is called only after the exact hex validator.
++// Among validated ASCII hex digits, bit 0x20 is set for decimal and
++// lowercase letters, and clear for uppercase A–F.
++func canonicalHexSpelling337(s string) bool {
++	if len(s) != 64 {
++		return false
++	}
++	b := []byte(s)
++	paired := binary.LittleEndian.Uint64(b[0:8]) & binary.LittleEndian.Uint64(b[8:16]) &
++		binary.LittleEndian.Uint64(b[16:24]) & binary.LittleEndian.Uint64(b[24:32]) &
++		binary.LittleEndian.Uint64(b[32:40]) & binary.LittleEndian.Uint64(b[40:48]) &
++		binary.LittleEndian.Uint64(b[48:56]) & binary.LittleEndian.Uint64(b[56:64])
++	const lowerMask = uint64(0x2020202020202020)
++	return paired&lowerMask == lowerMask
++}
++
+ // handleZeroS3Sync dispatches every "/_zeros3/..." request. Bucket/key
+ // for negotiate and chunk-upload are irrelevant (CAS is store-wide, not
+ // per-bucket -- section 4); commit carries them in its JSON body.
+@@ -48957,14 +52285,30 @@
+ // doc comment): a multi-GiB object legitimately has far more than 1024
+ // chunks, and that per-batch negotiate limit doesn't apply here.
+ func (srv *Server) handleSyncDescribeObject(w http.ResponseWriter, r *http.Request) {
+-	bucket := r.URL.Query().Get("bucket")
+-	key := r.URL.Query().Get("key")
+-	version := r.URL.Query().Get("retained-version")
++	query := r.URL.Query()
++	bucket := query.Get("bucket")
++	key := query.Get("key")
++	version := query.Get("retained-version")
+ 	if bucket == "" || key == "" {
+ 		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", "bucket and key query parameters are required")
+ 		return
+ 	}
+-	entry, man, err := srv.store.headReplicaVersion(bucket, key, version)
++	wantComponents := query.Get("closure") == "1"
++	var entry *objectEntry
++	var man manifestV1
++	var served *servedManifest
++	var err error
++	if version == "" && !wantComponents {
++		// The current-version replica path already uses this verified
++		// served manifest. Keep its compact chunk representation until
++		// writing a full descriptor, and never expand an identity reply.
++		entry, served, err = srv.store.headServed(bucket, key)
++		if err == nil {
++			man = served.man
++		}
++	} else {
++		entry, man, err = srv.store.headReplicaVersion(bucket, key, version)
++	}
+ 	if err != nil {
+ 		switch {
+ 		case errors.Is(err, errNoSuchBucket):
+@@ -48978,9 +52322,24 @@
+ 		}
+ 		return
+ 	}
+-	chunks := make([]syncChunkDescriptor, len(man.Chunks))
+-	for i, c := range man.Chunks {
+-		chunks[i] = syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length}
++	// Only project the reply, after the exact same verified manifest read.
++	// A closure request always keeps its full descriptor.
++	chunks := []syncChunkDescriptor{}
++	if query.Get("identity-only") != "1" || wantComponents {
++		if served != nil {
++			chunks = make([]syncChunkDescriptor, served.chunkCount())
++			for i := range chunks {
++				chunks[i] = syncChunkDescriptor{
++					SHA256: hex.EncodeToString(served.sums[i*32 : i*32+32]),
++					Length: served.length(i),
++				}
++			}
++		} else {
++			chunks = make([]syncChunkDescriptor, len(man.Chunks))
++			for i, c := range man.Chunks {
++				chunks[i] = syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length}
++			}
++		}
+ 	}
+ 	metadata := make(map[string]string, len(man.Metadata))
+ 	for _, kv := range man.Metadata {
+@@ -48988,7 +52347,6 @@
+ 	}
+ 	var authoritative *authRecord
+ 	components := man.Chunks
+-	wantComponents := r.URL.Query().Get("closure") == "1"
+ 	if srv.store.authMay() {
+ 		if digest, err := decodeHexSHA256(man.ObjectSHA256); err == nil {
+ 			rec, err := srv.store.authLoad(digest)
+@@ -49001,7 +52359,7 @@
+ 		}
+ 	}
+ 	var bases []string
+-	if authoritative != nil && wantComponents && r.URL.Query().Get("closure-bases") == "1" {
++	if authoritative != nil && wantComponents && query.Get("closure-bases") == "1" {
+ 		// The walk starts at this authenticated, named object. The request
+ 		// provides neither an arbitrary digest nor a store-wide query.
+ 		queue := slices.Clone(authoritative.Bases)
+@@ -49073,7 +52431,97 @@
+ // action, and this diagnostic function has no destructive action to gate.
+ // A namespace that cannot be enumerated is an error, though: a partial
+ // membership would understate sharing ("reachable elsewhere: false").
++
++type diagnosticRootViews251 struct {
++	objects   *nsView[*objectEntry]
++	histories *nsView[[]*historyVersionEntry]
++	uploads   []*multipartUpload
++	release   func()
++}
++
++// Pin the three mutable roots maintained under mu at one instant. Snapshot
++// files are scanned separately under their existing contract.
++func (s *Store) captureDiagnosticRoots251() (diagnosticRootViews251, error) {
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	objects, releaseObjects, err := s.nsObjectView("")
++	if err != nil {
++		return diagnosticRootViews251{}, err
++	}
++	history, releaseHistory, err := s.nsHistoryView("")
++	if err != nil {
++		releaseObjects()
++		return diagnosticRootViews251{}, err
++	}
++	return diagnosticRootViews251{objects, history, s.snapshotUploadsLocked(), func() { releaseObjects(); releaseHistory() }}, nil
++}
++func (s *Store) collectDiagnosticRoots251(views diagnosticRootViews251) ([]namespaceObject, []historyNamespaceObject, error) {
++	defer views.release()
++	current, err := s.collectObjects(views.objects)
++	if err != nil {
++		return nil, nil, err
++	}
++	historical, err := s.collectHistory(views.histories)
++	if err != nil {
++		return nil, nil, err
++	}
++	return current, historical, nil
++}
+ func (s *Store) computeChunkRootMembership() (map[string]map[rootRef]bool, error) {
++	views, err := s.captureDiagnosticRoots251()
++	if err != nil {
++		return nil, err
++	}
++	return s.computeCapturedDiagnosticMembership251(views)
++}
++
++// Only successful chunk projections are kept, for a single diagnostic
++// request. Every use still opens, reads and checks the authoritative bytes.
++type diagnosticManifestMemo252 struct {
++	cache map[[32]byte][]chunkRef
++	bytes int
++}
++
++func (c *diagnosticManifestMemo252) read(s *Store, id string, want [32]byte) ([]chunkRef, error) {
++	if c == nil {
++		m, e := s.readVerifiedManifest(id, want)
++		return m.Chunks, e
++	}
++	raw, e := s.loadManifestBytes(id, want)
++	if e != nil {
++		return nil, fmt.Errorf("%w: %v", errManifestUnavailable, e)
++	}
++	got := sha256.Sum256(raw)
++	if chunks, ok := c.cache[want]; ok && want == got {
++		return chunks, nil
++	}
++	var m manifestV1
++	if e := unmarshalManifest(raw, &m); e != nil {
++		return nil, fmt.Errorf("%w: manifest %s is corrupt: %v", errManifestUnavailable, id, e)
++	}
++	if got != want {
++		return nil, fmt.Errorf("%w: manifest %s hash mismatch", errManifestUnavailable, id)
++	}
++	// Conservative upper charge for chunk string backing plus slice cells.
++	charge := 128 + int64(cap(m.Chunks))*96
++	if len(c.cache) < 128 && charge <= int64(2<<20-c.bytes) {
++		// The charge assumes canonical digest widths. A legacy parser
++		// can expose noncanonical strings; return but do not retain them.
++		for _, row := range m.Chunks {
++			if len(row.SHA256) != sha256.Size*2 {
++				return m.Chunks, nil
++			}
++		}
++		if c.cache == nil {
++			c.cache = map[[32]byte][]chunkRef{}
++		}
++		c.cache[want] = m.Chunks
++		c.bytes += int(charge)
++	}
++	return m.Chunks, nil
++}
++
++func (s *Store) computeCapturedDiagnosticMembership251(views diagnosticRootViews251) (map[string]map[rootRef]bool, error) {
+ 	membership := map[string]map[rootRef]bool{}
+ 	add := func(root rootRef, sha string) {
+ 		m, ok := membership[sha]
+@@ -49084,14 +52532,11 @@
+ 		m[root] = true
+ 	}
+ 
+-	curObjs, err := s.snapshotNamespace()
+-	if err != nil {
+-		return nil, err
+-	}
+-	histObjs, err := s.snapshotHistory()
++	curObjs, histObjs, err := s.collectDiagnosticRoots251(views)
+ 	if err != nil {
+ 		return nil, err
+ 	}
++
+ 	for _, o := range curObjs {
+ 		root := rootRef{"current", o.bucket + "/" + o.key}
+ 		man, err := s.readVerifiedManifest(o.entry.manifestUUID, o.entry.manifestSHA256)
+@@ -49112,7 +52557,7 @@
+ 			add(root, c.SHA256)
+ 		}
+ 	}
+-	for _, up := range s.snapshotUploads() {
++	for _, up := range views.uploads {
+ 		for _, p := range up.parts {
+ 			root := rootRef{"multipart", fmt.Sprintf("%s/part%d", up.uploadID, p.partNumber)}
+ 			for _, c := range p.chunks {
+@@ -49121,6 +52566,10 @@
+ 		}
+ 	}
+ 	validSnaps, _ := s.scanSnapshots()
++	var memo *diagnosticManifestMemo252
++	if len(validSnaps) >= 2 {
++		memo = &diagnosticManifestMemo252{}
++	}
+ 	for _, snap := range validSnaps {
+ 		for _, se := range snap.Entries {
+ 			root := rootRef{"snapshot", snap.SnapshotID + ":" + se.Key}
+@@ -49128,11 +52577,11 @@
+ 			if err != nil {
+ 				continue
+ 			}
+-			man, err := s.readVerifiedManifest(se.ManifestUUID, sum)
++			chunks, err := memo.read(s, se.ManifestUUID, sum)
+ 			if err != nil {
+ 				continue
+ 			}
+-			for _, c := range man.Chunks {
++			for _, c := range chunks {
+ 				add(root, c.SHA256)
+ 			}
+ 		}
+@@ -49976,15 +53425,12 @@
+ // in the catalog fails the whole listing rather than silently omitting
+ // it.
+ func (srv *Server) handleSnapshotList(w http.ResponseWriter) {
+-	descs, err := srv.store.listSnapshots()
++	summaries, err := srv.store.listSnapshotSummaries176()
+ 	if err != nil {
+ 		writeSyncError(w, http.StatusInternalServerError, "SnapshotCorrupt", err.Error())
+ 		return
+ 	}
+-	summaries := make([]snapshotSummary, len(descs))
+-	for i, d := range descs {
+-		summaries[i] = summarizeSnapshot(d)
+-	}
++
+ 	writeSyncJSON(w, http.StatusOK, snapshotListResponse{Snapshots: summaries})
+ }
+ 
+@@ -50756,7 +54202,18 @@
+ 
+ // signAndDoLimit is signAndDo with an explicit bound on the response body.
+ func (cfg syncClientConfig) signAndDoLimit(ctx context.Context, method, path string, body []byte, headers map[string]string, limit int64) (*http.Response, []byte, error) {
+-	resp, err := cfg.signAndDoStream(ctx, method, path, body, headers)
++	return cfg.signAndDoLimitHash327(ctx, method, path, body, headers, limit, nil)
++}
++
++func (cfg syncClientConfig) signAndDoLimitHash327(ctx context.Context, method, path string, body []byte, headers map[string]string, limit int64, known *[32]byte) (*http.Response, []byte, error) {
++	return cfg.signAndDoLimitBody328(ctx, method, path, body, headers, limit, known, false)
++}
++
++func (cfg syncClientConfig) signAndDoLimitBody328(ctx context.Context, method, path string, body []byte, headers map[string]string, limit int64, known *[32]byte, mustCloseRequest bool) (*http.Response, []byte, error) {
++	resp, wait, err := cfg.signAndDoBodyHash327(ctx, method, path, body, headers, known)
++	if mustCloseRequest {
++		defer wait()
++	}
+ 	if err != nil {
+ 		return nil, nil, err
+ 	}
+@@ -50809,6 +54266,12 @@
+ // the transport is still reading body; a caller that recycles body must wait
+ // first.
+ func (cfg syncClientConfig) signAndDoBody(ctx context.Context, method, path string, body []byte, headers map[string]string) (*http.Response, func(), error) {
++	return cfg.signAndDoBodyHash327(ctx, method, path, body, headers, nil)
++}
++
++// known is non-nil only for one call site that just verified the very
++// same immutable byte slice against the intended chunk digest.
++func (cfg syncClientConfig) signAndDoBodyHash327(ctx context.Context, method, path string, body []byte, headers map[string]string, known *[32]byte) (*http.Response, func(), error) {
+ 	var wg sync.WaitGroup
+ 	newBody := func() io.ReadCloser {
+ 		wg.Add(1)
+@@ -50829,7 +54292,12 @@
+ 	for k, v := range headers {
+ 		req.Header.Set(k, v)
+ 	}
+-	payloadHash := sha256.Sum256(body)
++	var payloadHash [32]byte
++	if known == nil {
++		payloadHash = sha256.Sum256(body)
++	} else {
++		payloadHash = *known
++	}
+ 	if err := signSigV4Request(req, cfg.Creds, cfg.Region, hex.EncodeToString(payloadHash[:]), time.Now()); err != nil {
+ 		return nil, func() {}, err
+ 	}
+@@ -50903,7 +54371,7 @@
+ // describe a source gets, its object SHA-256, size, content type and
+ // metadata (FB-02 M-A5). It replaces a HEAD, so it costs no extra request.
+ func describeSyncDestination(cfg syncClientConfig) (exists bool, etag string, id syncIdentity, err error) {
+-	d, err := requestSyncDescriptor(cfg, false, false, "")
++	d, err := requestSyncDescriptorProjected331(context.Background(), cfg, false, false, "", true)
+ 	if errors.Is(err, errSyncDescriptorMissing) {
+ 		return false, "", syncIdentity{}, nil
+ 	}
+@@ -50975,9 +54443,11 @@
+ 	}
+ 	defer f.Close()
+ 	c := newCDCChunker(f)
++	defer c.release()
+ 	var offset int64
+ 	for {
+-		chunk, err := c.next()
++		// Only the digest and length escape the iteration.
++		chunk, err := c.nextView()
+ 		if err == io.EOF {
+ 			break
+ 		}
+@@ -50996,6 +54466,10 @@
+ // missing chunks without retaining the whole file in memory" A3
+ // requires.
+ func readSyncFileRange(path string, offset, length int64) ([]byte, error) {
++	return readSyncFileRangeInto328(path, offset, length, nil)
++}
++
++func readSyncFileRangeInto328(path string, offset, length int64, buf []byte) ([]byte, error) {
+ 	f, err := os.Open(path)
+ 	if err != nil {
+ 		return nil, err
+@@ -51004,7 +54478,11 @@
+ 	if _, err := f.Seek(offset, io.SeekStart); err != nil {
+ 		return nil, err
+ 	}
+-	buf := make([]byte, length)
++	if buf == nil || int64(cap(buf)) < length {
++		buf = make([]byte, length)
++	} else {
++		buf = buf[:length]
++	}
+ 	if _, err := io.ReadFull(f, buf); err != nil {
+ 		return nil, err
+ 	}
+@@ -51026,19 +54504,32 @@
+ }
+ 
+ func buildSyncPlan(chunks []syncLocalChunk, total int64) syncPlan {
+-	plan := syncPlan{ordered: chunks, offsetBySHA: make(map[string]int64, len(chunks)), logicalBytes: total}
+-	seen := make(map[string]bool, len(chunks))
++	plan := syncPlan{ordered: chunks, logicalBytes: total, offsetBySHA: make(map[string]int64, len(chunks))}
+ 	for _, c := range chunks {
+-		if seen[c.SHA256] {
++		if _, seen := plan.offsetBySHA[c.SHA256]; seen {
+ 			continue
+ 		}
+-		seen[c.SHA256] = true
+ 		plan.unique = append(plan.unique, syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length})
+ 		plan.offsetBySHA[c.SHA256] = c.Offset
+ 	}
+ 	return plan
+ }
+ 
++// Relay descriptors already contain exactly the ordered commit rows;
++// only the first-occurrence list for availability checks is new.
++func uniqueRelayChunks329(chunks []syncChunkDescriptor) []syncChunkDescriptor {
++	var unique []syncChunkDescriptor
++	seen := make(map[string]struct{}, len(chunks))
++	for _, c := range chunks {
++		if _, ok := seen[c.SHA256]; ok {
++			continue
++		}
++		seen[c.SHA256] = struct{}{}
++		unique = append(unique, c)
++	}
++	return unique
++}
++
+ // negotiateSyncMissing runs A4's bounded missing-chunk negotiation: the
+ // unique digest list is split into batches no larger than the server's
+ // declared max_hashes_per_batch (clamped to this build's own
+@@ -51091,8 +54582,23 @@
+ // replicateObject (section 15d, bytes relayed from a source ZeroS3
+ // server) -- there is exactly one client-side chunk-upload code path,
+ // used by both.
++// putVerifiedSyncChunk327 accepts the hash computed from this exact local
++// read immediately before it is sent. It does not accept a caller's expected
++// digest as proof and does not alter body/response ownership or validation.
++func putVerifiedSyncChunk327(ctx context.Context, cfg syncClientConfig, name string, body []byte, verified [32]byte) error {
++	return putSyncChunkHash327(ctx, cfg, name, body, &verified)
++}
++
+ func putSyncChunk(ctx context.Context, cfg syncClientConfig, hexDigest string, data []byte) error {
+-	resp, body, err := cfg.signAndDo(ctx, http.MethodPut, zeros3SyncChunksPrefix+hexDigest, data, nil)
++	return putSyncChunkHash327(ctx, cfg, hexDigest, data, nil)
++}
++
++func putSyncChunkHash327(ctx context.Context, cfg syncClientConfig, hexDigest string, data []byte, known *[32]byte) error {
++	return putSyncChunkBody328(ctx, cfg, hexDigest, data, known, false)
++}
++
++func putSyncChunkBody328(ctx context.Context, cfg syncClientConfig, hexDigest string, data []byte, known *[32]byte, mustCloseRequest bool) error {
++	resp, body, err := cfg.signAndDoLimitBody328(ctx, http.MethodPut, zeros3SyncChunksPrefix+hexDigest, data, nil, maxPeerResponseBytes, known, mustCloseRequest)
+ 	if err != nil {
+ 		return fmt.Errorf("chunk upload failed: %w", err)
+ 	}
+@@ -51125,22 +54631,42 @@
+ // independent read/hash/verify, so this detection is, if anything,
+ // slightly tighter under concurrency (closer in time to each chunk's own
+ // upload) than it was sequentially.
++// A caller returns this buffer only after the last HTTP request body
++// closes, even when a peer responds early.
++var syncLocalUploadPages328 = sync.Pool{New: func() any {
++	buf := make([]byte, cdcMaxChunkSize)
++	return &buf
++}}
++
+ func uploadMissingSyncChunks(cfg syncClientConfig, plan syncPlan, missing map[string]bool) (uploadedBytes int64, err error) {
+ 	workers, err := resolveTransferWorkers(cfg.Workers)
+ 	if err != nil {
+ 		return 0, err
+ 	}
+ 
+-	items := make([]transferWork, 0, len(plan.unique))
++	if len(missing) == 0 {
++		return 0, nil
++	}
++	items := make([]transferWork, 0, min(len(plan.unique), len(missing)))
++	var plannedBytes int64
++	var poolReads bool
+ 	for _, d := range plan.unique {
+ 		if !missing[d.SHA256] {
+ 			continue
+ 		}
++		plannedBytes += d.Length
+ 		items = append(items, transferWork{
+ 			SHA256: d.SHA256,
+ 			Length: d.Length,
+ 			Do: func(ctx context.Context) error {
+-				data, rerr := readSyncFileRange(cfg.LocalPath, plan.offsetBySHA[d.SHA256], d.Length)
++				var scratch *[]byte
++				var buf []byte
++				if poolReads && d.Length >= 0 && d.Length <= cdcMaxChunkSize {
++					scratch = syncLocalUploadPages328.Get().(*[]byte)
++					buf = *scratch
++					defer syncLocalUploadPages328.Put(scratch)
++				}
++				data, rerr := readSyncFileRangeInto328(cfg.LocalPath, plan.offsetBySHA[d.SHA256], d.Length, buf)
+ 				if rerr != nil {
+ 					return fmt.Errorf("%w: re-reading chunk for upload: %v", errSyncLocalMutation, rerr)
+ 				}
+@@ -51148,11 +54674,14 @@
+ 				if hex.EncodeToString(sum[:]) != d.SHA256 {
+ 					return fmt.Errorf("%w: chunk at offset %d no longer matches its scanned digest", errSyncLocalMutation, plan.offsetBySHA[d.SHA256])
+ 				}
+-				return putSyncChunk(ctx, cfg, d.SHA256, data)
++				return putSyncChunkBody328(ctx, cfg, d.SHA256, data, &sum, scratch != nil)
+ 			},
+ 		})
+ 	}
+ 
++	// The worker pool owns only a few buffers, but for tiny uploads
++	// allocating those size classes can cost more than reading directly.
++	poolReads = plannedBytes >= 2*int64(workers)*cdcMaxChunkSize
+ 	results := runTransferWorkers(context.Background(), workers, items, true)
+ 	if err := firstTransferError(results); err != nil {
+ 		return 0, err
+@@ -51185,6 +54714,14 @@
+ 	for i, c := range plan.ordered {
+ 		chunks[i] = syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length}
+ 	}
++	return commitSyncDescriptors329(cfg, chunks, pre)
++}
++
++func commitSyncDescriptors329(cfg syncClientConfig, chunks []syncChunkDescriptor, pre syncPrecondition) (syncCommitResponse, error) {
++	// The projected local and historical relay requests use [] for empty objects.
++	if chunks == nil {
++		chunks = []syncChunkDescriptor{}
++	}
+ 	contentType := cfg.ContentType
+ 	if contentType == "" {
+ 		contentType = "application/octet-stream"
+@@ -52235,6 +55772,9 @@
+ 	if err != nil {
+ 		return 0, err
+ 	}
++	if len(missing) == 0 {
++		return 0, nil
++	}
+ 	var want []syncChunkDescriptor
+ 	for _, d := range plan.unique {
+ 		if missing[d.SHA256] {
+@@ -52742,7 +56282,16 @@
+ }
+ 
+ func requestSyncDescriptorContext(ctx context.Context, cfg syncClientConfig, components, bases bool, version string) (syncObjectDescriptor, error) {
++	return requestSyncDescriptorProjected331(ctx, cfg, components, bases, version, false)
++}
++
++// Older ZeroS3 peers ignore the additive query option and return normal
++// descriptors, which are decoded and validated in the same way.
++func requestSyncDescriptorProjected331(ctx context.Context, cfg syncClientConfig, components, bases bool, version string, identityOnly bool) (syncObjectDescriptor, error) {
+ 	q := url.Values{"bucket": {cfg.Bucket}, "key": {cfg.Key}}
++	if identityOnly {
++		q.Set("identity-only", "1")
++	}
+ 	if components {
+ 		q.Set("closure", "1")
+ 	}
+@@ -52762,8 +56311,8 @@
+ 	if resp.StatusCode != http.StatusOK {
+ 		return syncObjectDescriptor{}, fmt.Errorf("source object descriptor failed: status %d: %s", resp.StatusCode, body)
+ 	}
+-	var d syncObjectDescriptor
+-	if err := json.Unmarshal(body, &d); err != nil {
++	d, err := decodeSyncDescriptor336(body)
++	if err != nil {
+ 		return syncObjectDescriptor{}, fmt.Errorf("source object descriptor response not understood: %w", err)
+ 	}
+ 	if err := validateSyncProtocolFields(d.Protocol, d.CDC, d.Hash); err != nil {
+@@ -52775,6 +56324,34 @@
+ 	return d, nil
+ }
+ 
++// decodeSyncDescriptor336 reserves only candidate chunk capacity. The
++// complete JSON decoder still owns syntax, typing, and field precedence.
++func decodeSyncDescriptor336(body []byte) (syncObjectDescriptor, error) {
++	var d syncObjectDescriptor
++	if len(body) < 32<<10 {
++		err := json.Unmarshal(body, &d)
++		return d, err
++	}
++	n := min(bytes.Count(body, []byte(`{"sha256":"`)), len(body)/80, 32768)
++	if n < 64 {
++		err := json.Unmarshal(body, &d)
++		return d, err
++	}
++	d.Chunks = make([]syncChunkDescriptor, 0, n)
++	err := json.Unmarshal(body, &d)
++	if err != nil {
++		// Give even unusual partial outputs the exact stock decoder
++		// result, not an allocation-hinted intermediate.
++		d = syncObjectDescriptor{}
++		err = json.Unmarshal(body, &d)
++	} else if len(d.Chunks) == 0 && cap(d.Chunks) > 0 {
++		// A retained reserve means the field was absent. JSON null and an
++		// explicit [] already produce their original nil/empty shapes.
++		d.Chunks = nil
++	}
++	return d, err
++}
++
+ // errReplicateChunkMismatch is fetchSourceChunk's error for a source that
+ // returned bytes not matching the digest the caller asked for -- the
+ // client independently re-hashes every chunk it receives (M8A4's "MUST
+@@ -52902,7 +56479,7 @@
+ 	desc          syncObjectDescriptor
+ 	srcDiscovery  syncDiscoveryResponse
+ 	destDiscovery syncDiscoveryResponse
+-	plan          syncPlan
++	unique        []syncChunkDescriptor
+ 	missing       map[string]bool
+ 	pre           syncPrecondition
+ 
+@@ -52914,7 +56491,7 @@
+ 	skip bool
+ 
+ 	// missingOccur/wouldTransferBytes are computed once, here, from the
+-	// exact same plan.ordered/plan.unique/missing values
++	// exact same source descriptor, unique rows and missing values
+ 	// executeReplicationPlan will use for its own accounting -- this is
+ 	// what makes A7's prediction-vs-execution proof exact rather than
+ 	// approximate: on a quiescent store, executeReplicationPlan's
+@@ -52964,7 +56541,7 @@
+ 	// since I looked" precondition. Without IfUnchanged an ordinary rerun
+ 	// still publishes a new version, and create-only still republishes an
+ 	// equivalent destination, as before (ADR-POL-01 pending).
+-	equivalent, known := descriptorIdentity(desc).match(destID)
++	equivalent, known := descriptorMatchesDescribed250(desc, destID)
+ 	pre := syncPrecondition{expectAbsent: true}
+ 	action := destActionPublish
+ 	if cfg.DestMustBeAbsent {
+@@ -52992,45 +56569,37 @@
+ 		}
+ 	}
+ 	skip := cfg.IfUnchanged && exists && equivalent
+-
+-	chunks := make([]syncLocalChunk, len(desc.Chunks))
+-	for i, c := range desc.Chunks {
+-		chunks[i] = syncLocalChunk{SHA256: c.SHA256, Length: c.Length}
++	p := replicationPlan{
++		cfg: cfg, desc: desc, srcDiscovery: srcDiscovery, destDiscovery: destDiscovery, pre: pre,
++		destExists: exists, destETag: etag, action: action, skip: skip,
+ 	}
+-	plan := buildSyncPlan(chunks, desc.Size)
+-
+-	// A skipped object transfers nothing, so there is nothing to negotiate.
+-	missing := map[string]bool{}
+-	if !skip {
+-		missing, err = negotiateSyncMissing(cfg.Dest, destDiscovery, plan.unique)
+-		if err != nil {
+-			return replicationPlan{}, fmt.Errorf("replicate: %w", err)
+-		}
++	// A positively equivalent destination with IfUnchanged needs no
++	// negotiation. Do not materialize an upload plan that no caller uses.
++	if skip {
++		p.missing = map[string]bool{}
++		return p, nil
+ 	}
+ 
+-	// wouldTransferBytes sums plan.unique (already de-duplicated to one
+-	// entry per distinct digest by buildSyncPlan) rather than
+-	// plan.ordered, so a digest occurring multiple times in the source
+-	// manifest is counted exactly once here -- matching the real
+-	// protocol's own one-PUT-per-unique-digest behavior (A6).
+-	var wouldTransferBytes int64
+-	for _, d := range plan.unique {
+-		if missing[d.SHA256] {
+-			wouldTransferBytes += d.Length
+-		}
++	p.unique = uniqueRelayChunks329(desc.Chunks)
++	p.missing, err = negotiateSyncMissing(cfg.Dest, destDiscovery, p.unique)
++	if err != nil {
++		return replicationPlan{}, fmt.Errorf("replicate: %w", err)
+ 	}
+-	missingOccur := 0
+-	for _, c := range plan.ordered {
+-		if missing[c.SHA256] {
+-			missingOccur++
++	if len(p.missing) != 0 {
++		// Count each distinct digest's transfer bytes once, but preserve
++		// every occurrence for user-visible reuse counts.
++		for _, d := range p.unique {
++			if p.missing[d.SHA256] {
++				p.wouldTransferBytes += d.Length
++			}
++		}
++		for _, c := range desc.Chunks {
++			if p.missing[c.SHA256] {
++				p.missingOccur++
++			}
+ 		}
+ 	}
+-
+-	return replicationPlan{
+-		cfg: cfg, desc: desc, srcDiscovery: srcDiscovery, destDiscovery: destDiscovery, plan: plan, missing: missing, pre: pre,
+-		destExists: exists, destETag: etag, action: action, skip: skip,
+-		missingOccur: missingOccur, wouldTransferBytes: wouldTransferBytes,
+-	}, nil
++	return p, nil
+ }
+ 
+ // executeReplicationPlan finishes what planReplication started: fetch+
+@@ -53088,7 +56657,7 @@
+ 		export.KnownComponents = dst.AuthorityComponents[:min(len(dst.AuthorityComponents), maxAuthAdvertisedComponents)]
+ 		export.KnownBases = dst.AuthorityBases[:min(len(dst.AuthorityBases), maxAuthAdvertisedBases)]
+ 		if dst.Authoritative {
+-			if same, _ := descriptorIdentity(dst).match(descriptorIdentity(p.desc)); same {
++			if same, _ := descriptorsMatch250(dst, p.desc); same {
+ 				return syncStats{LogicalBytes: p.desc.Size, TotalChunks: len(p.desc.Chunks), BytesAvoided: p.desc.Size, Unchanged: 1}, true, nil
+ 			}
+ 			export.KnownBase = dst.ObjectSHA256
+@@ -53292,7 +56861,7 @@
+ 		return syncStats{}, fmt.Errorf("replicate: %w", err)
+ 	}
+ 	if p.skip {
+-		stats := syncStats{LogicalBytes: p.desc.Size, TotalChunks: len(p.plan.ordered), ChunksReused: len(p.plan.ordered),
++		stats := syncStats{LogicalBytes: p.desc.Size, TotalChunks: len(p.desc.Chunks), ChunksReused: len(p.desc.Chunks),
+ 			BytesAvoided: p.desc.Size, Unchanged: 1}
+ 		if cfg.Out != nil {
+ 			printSyncStats(cfg.Out, stats)
+@@ -53311,9 +56880,11 @@
+ 	}
+ 
+ 	var want []syncChunkDescriptor
+-	for _, d := range p.plan.unique {
+-		if p.missing[d.SHA256] {
+-			want = append(want, d)
++	if len(p.missing) != 0 {
++		for _, d := range p.unique {
++			if p.missing[d.SHA256] {
++				want = append(want, d)
++			}
+ 		}
+ 	}
+ 	if err := relayMissingChunks(workers, cfg.Source, cfg.Dest, p.srcDiscovery, p.destDiscovery, want, "replicate"); err != nil {
+@@ -53323,7 +56894,7 @@
+ 	// Every worker succeeded: relayedBytes is exactly the sum of Length
+ 	// over the chunks just transferred, which planReplication already
+ 	// computed once (as wouldTransferBytes, from the identical
+-	// plan.unique/missing inputs) -- reusing it here instead of re-summing
++	// unique/missing inputs) -- reusing it here instead of re-summing
+ 	// per-worker results keeps the total independent of completion order
+ 	// by construction, not merely by careful synchronization (B1.12).
+ 	relayedBytes := p.wouldTransferBytes
+@@ -53331,20 +56902,20 @@
+ 	destCommitCfg := cfg.Dest
+ 	destCommitCfg.ContentType = p.desc.ContentType
+ 	destCommitCfg.Metadata = p.desc.Metadata
+-	committed, commitErr := commitSyncObject(destCommitCfg, p.plan, p.pre)
++	committed, commitErr := commitSyncDescriptors329(destCommitCfg, p.desc.Chunks, p.pre)
+ 	// A killed fork client may leave a server-side commit in flight. One
+ 	// equivalent-content recheck closes that resume race, while the retried
+ 	// commit still atomically rejects a later writer. Ordinary sync is unchanged.
+ 	if errors.Is(commitErr, errSyncRemoteConflict) && cfg.DestMustBeAbsent {
+ 		exists, etag, destID, descErr := describeSyncDestination(cfg.Dest)
+-		equivalent, known := descriptorIdentity(p.desc).match(destID)
++		equivalent, known := descriptorMatchesDescribed250(p.desc, destID)
+ 		switch {
+ 		case descErr != nil:
+ 			commitErr = descErr
+ 		case exists && equivalent:
+-			committed, commitErr = commitSyncObject(destCommitCfg, p.plan, syncPrecondition{expectedETag: etag, ifUnchanged: cfg.IfUnchanged})
++			committed, commitErr = commitSyncDescriptors329(destCommitCfg, p.desc.Chunks, syncPrecondition{expectedETag: etag, ifUnchanged: cfg.IfUnchanged})
+ 		case exists && !known && !p.pre.ifUnchanged:
+-			committed, commitErr = commitSyncObject(destCommitCfg, p.plan, syncPrecondition{expectAbsent: true, ifUnchanged: true})
++			committed, commitErr = commitSyncDescriptors329(destCommitCfg, p.desc.Chunks, syncPrecondition{expectAbsent: true, ifUnchanged: true})
+ 		}
+ 	}
+ 	if commitErr != nil {
+@@ -53353,9 +56924,9 @@
+ 
+ 	stats := syncStats{
+ 		LogicalBytes:         p.desc.Size,
+-		TotalChunks:          len(p.plan.ordered),
++		TotalChunks:          len(p.desc.Chunks),
+ 		MissingChunkOccur:    p.missingOccur,
+-		ChunksReused:         len(p.plan.ordered) - p.missingOccur,
++		ChunksReused:         len(p.desc.Chunks) - p.missingOccur,
+ 		UniqueChunksUploaded: len(p.missing),
+ 		UploadedBytes:        relayedBytes + native.UploadedBytes,
+ 		BytesAvoided:         p.desc.Size - relayedBytes - native.UploadedBytes,
+@@ -53582,8 +57153,8 @@
+ 	fmt.Fprintf(w, "Destination object:   s3://%s/%s\n", p.cfg.Dest.Bucket, p.cfg.Dest.Key)
+ 	fmt.Fprintln(w)
+ 	fmt.Fprintf(w, "Logical bytes:        %s\n", humanBytes(p.desc.Size))
+-	fmt.Fprintf(w, "Source chunks:        %d\n", len(p.plan.ordered))
+-	fmt.Fprintf(w, "Chunks already in CAS:%d\n", len(p.plan.ordered)-p.missingOccur)
++	fmt.Fprintf(w, "Source chunks:        %d\n", len(p.desc.Chunks))
++	fmt.Fprintf(w, "Chunks already in CAS:%d\n", len(p.desc.Chunks)-p.missingOccur)
+ 	fmt.Fprintf(w, "Chunks missing:       %d\n", p.missingOccur)
+ 	fmt.Fprintln(w)
+ 	avoided := p.desc.Size - p.wouldTransferBytes
+@@ -53697,17 +57268,23 @@
+ 			result.WouldPublish++
+ 		}
+ 		result.LogicalBytes += p.desc.Size
+-		result.SourceChunks += len(p.plan.ordered)
++		result.SourceChunks += len(p.desc.Chunks)
+ 
++		if len(p.missing) == 0 {
++			continue
++		}
+ 		effectiveMissing := map[string]bool{}
+-		for _, d := range p.plan.unique {
++		for _, d := range p.unique {
+ 			if p.missing[d.SHA256] && !simulatedPresent[d.SHA256] {
+ 				effectiveMissing[d.SHA256] = true
+ 				result.WouldTransferBytes += d.Length
+ 				simulatedPresent[d.SHA256] = true
+ 			}
+ 		}
+-		for _, c := range p.plan.ordered {
++		if len(effectiveMissing) == 0 {
++			continue
++		}
++		for _, c := range p.desc.Chunks {
+ 			if effectiveMissing[c.SHA256] {
+ 				result.ChunksMissing++
+ 			}
+@@ -56226,11 +59803,11 @@
+ }
+ 
+ func nativeObjectDescription(item nativeBatchItem, requested nativeBatchObject) (syncObjectDescriptor, error) {
+-	var desc syncObjectDescriptor
+ 	if item.Status != http.StatusOK {
+-		return desc, fmt.Errorf("describe status %d: %s", item.Status, item.Body)
++		return syncObjectDescriptor{}, fmt.Errorf("describe status %d: %s", item.Status, item.Body)
+ 	}
+-	if err := json.Unmarshal(item.Body, &desc); err != nil {
++	desc, err := decodeSyncDescriptor336(item.Body)
++	if err != nil {
+ 		return desc, err
+ 	}
+ 	if desc.Bucket != requested.Bucket || desc.Key != requested.Key || desc.RetainedVersion != requested.RetainedVersion {
+@@ -56239,6 +59816,15 @@
+ 	if err := validateSyncProtocolFields(desc.Protocol, desc.CDC, desc.Hash); err != nil {
+ 		return desc, err
+ 	}
++	// The compact response is explicitly acknowledged per item. A legacy
++	// peer has no marker; its full descriptor takes the existing digest
++	// and length validation path. Never accept a projection as source data.
++	if item.IdentityOnly {
++		if !requested.IdentityOnly || len(desc.Chunks) != 0 || desc.Size < 0 {
++			return desc, errors.New("unexpected or invalid native identity projection")
++		}
++		return desc, nil
++	}
+ 	var bytes int64
+ 	for i := range desc.Chunks {
+ 		c := &desc.Chunks[i]
+@@ -56294,7 +59880,7 @@
+ 		if err != nil {
+ 			return err
+ 		}
+-		source[i], dest[i] = nativeBatchObject{Bucket: cfg.Source.Bucket, Key: item.Key}, nativeBatchObject{Bucket: cfg.Dest.Bucket, Key: key}
++		source[i], dest[i] = nativeBatchObject{Bucket: cfg.Source.Bucket, Key: item.Key}, nativeBatchObject{Bucket: cfg.Dest.Bucket, Key: key, IdentityOnly: true}
+ 	}
+ 	from, err := nativeBatchItems(cfg.Source, nativeBatchDescribe, source)
+ 	if err != nil {
+@@ -56308,7 +59894,8 @@
+ 	markFailure := func(i int, err error) {
+ 		failures = append(failures, nsReplicateFailure{Key: source[i].Key, Dest: dest[i].Key, Err: err})
+ 	}
+-	skipped := make([]syncObjectDescriptor, 0)
++	var skipped, skippedChunks int
++	var skippedBytes int64
+ 	var commits []syncCommitRequest
+ 	var commitIndex []int
+ 	var unique []syncChunkDescriptor
+@@ -56330,9 +59917,13 @@
+ 				markFailure(i, err)
+ 				continue
+ 			}
+-			if same, _ := descriptorIdentity(desc).match(descriptorIdentity(previous)); cfg.IfUnchanged && same {
+-				skipped = append(skipped, desc)
+-				continue
++			if cfg.IfUnchanged {
++				if same, _ := descriptorsMatch250(desc, previous); same {
++					skipped++
++					skippedChunks += len(desc.Chunks)
++					skippedBytes += desc.Size
++					continue
++				}
+ 			}
+ 			commit.ExpectedETag = previous.ETag
+ 		}
+@@ -56426,13 +60017,11 @@
+ 			}
+ 		}
+ 	}
+-	for _, desc := range skipped {
+-		result.Replicated++
+-		result.Stats.LogicalBytes += desc.Size
+-		result.Stats.TotalC

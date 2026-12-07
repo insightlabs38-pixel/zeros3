@@ -1,0 +1,1355 @@
+r _, p := range parts {
+-		raw, err := hex.DecodeString(p.etag)
+-		if err != nil || len(raw) != md5.Size {
++		if len(p.etag) != 2*md5.Size {
++			return "", fmt.Errorf("multipart: part %d has a malformed stored etag", p.partNumber)
++		}
++		if _, err := hex.Decode(raw[:], []byte(p.etag)); err != nil {
+ 			return "", fmt.Errorf("multipart: part %d has a malformed stored etag", p.partNumber)
+ 		}
+-		h.Write(raw)
++		h.Write(raw[:])
+ 	}
+-	return hex.EncodeToString(h.Sum(nil)) + "-" + strconv.Itoa(len(parts)), nil
++	var digest [md5.Size]byte
++	var out [2*md5.Size + 1 + 20]byte
++	hex.Encode(out[:2*md5.Size], h.Sum(digest[:0]))
++	out[2*md5.Size] = '-'
++	return string(strconv.AppendInt(out[:2*md5.Size+1], int64(len(parts)), 10)), nil
+ }
+ 
+ // multipartReader presents the logical concatenation of parts' already-
+@@ -29729,6 +31871,7 @@
+ 	partIdx  int
+ 	chunkIdx int
+ 	cur      []byte
++	handles  packHandles
+ }
+ 
+ // knownPresent pins sum and reports whether a record of length n is present.
+@@ -29787,7 +31930,8 @@
+ 		if err != nil {
+ 			return 0, err
+ 		}
+-		data, err := m.s.casRead(sum)
++		m.handles.expected103 = ref.Length
++		data, err := m.s.casReadH(sum, nil, &m.handles)
+ 		if err != nil {
+ 			return 0, fmt.Errorf("multipart: reading part %d chunk: %w", part.partNumber, err)
+ 		}
+@@ -29892,7 +32036,14 @@
+ 		for _, p := range parts {
+ 			total += p.size
+ 		}
+-		var src io.Reader = &multipartReader{s: s, parts: parts}
++		reader := &multipartReader{s: s, parts: parts}
++		reader.handles.ordinary165 = true
++		scratch := packDataScratch165{limit: cdcMaxChunkSize}
++		if len(parts) > 1 || len(parts[0].chunks) > 1 {
++			reader.handles.data165 = &scratch
++		}
++		defer reader.handles.close()
++		var src io.Reader = reader
+ 		if ck != nil {
+ 			src = io.TeeReader(src, ck)
+ 		}
+@@ -29901,6 +32052,7 @@
+ 			opt.known = (&multipartSpans{parts: parts}).known
+ 		}
+ 		ing, err = s.ingestStream(src, false, opt)
++		reader.handles.close()
+ 		if err != nil {
+ 			return nil, manifestV1{}, fmt.Errorf("multipart: assembling final object failed: %w", err)
+ 		}
+@@ -30260,20 +32412,50 @@
+ 		writeMultipartError(w, err, "/"+bucket+"/"+key)
+ 		return
+ 	}
+-	result := listPartsResult{
+-		Bucket: bucket, Key: key, UploadId: uploadID,
+-		PartNumberMarker:     partNumberMarker,
+-		NextPartNumberMarker: page.nextPartNumberMarker,
+-		MaxParts:             maxParts,
+-		IsTruncated:          page.truncated,
+-	}
++	writeListPartsPage(w, bucket, key, uploadID, partNumberMarker, maxParts, page)
++}
++
++// writeListPartsPage renders the fixed ListParts wire schema without
++// allocating a second row slice or strings for each date and quoted ETag.
++func writeListPartsPage(w http.ResponseWriter, bucket, key, uploadID string, marker, limit int, page listPartsPage) {
++	w.Header().Set("Content-Type", "application/xml")
++	w.WriteHeader(http.StatusOK)
++	out := bufio.NewWriter(w)
++	_, _ = out.WriteString(xml.Header + "<ListPartsResult><Bucket>")
++	_ = xml.EscapeText(out, []byte(bucket))
++	_, _ = out.WriteString("</Bucket><Key>")
++	_ = xml.EscapeText(out, []byte(key))
++	_, _ = out.WriteString("</Key><UploadId>")
++	_ = xml.EscapeText(out, []byte(uploadID))
++	_, _ = out.WriteString("</UploadId><PartNumberMarker>")
++	var scratch [64]byte
++	_, _ = out.Write(strconv.AppendInt(scratch[:0], int64(marker), 10))
++	_, _ = out.WriteString("</PartNumberMarker><NextPartNumberMarker>")
++	_, _ = out.Write(strconv.AppendInt(scratch[:0], int64(page.nextPartNumberMarker), 10))
++	_, _ = out.WriteString("</NextPartNumberMarker><MaxParts>")
++	_, _ = out.Write(strconv.AppendInt(scratch[:0], int64(limit), 10))
++	_, _ = out.WriteString("</MaxParts><IsTruncated>")
++	_, _ = out.Write(strconv.AppendBool(scratch[:0], page.truncated))
++	_, _ = out.WriteString("</IsTruncated>")
+ 	for _, p := range page.parts {
+-		result.Part = append(result.Part, partXML{
+-			PartNumber: p.partNumber, LastModified: iso8601(p.uploadedAt),
+-			ETag: `"` + p.etag + `"`, Size: p.size,
+-		})
++		b := append(scratch[:0], "<Part><PartNumber>"...)
++		b = strconv.AppendInt(b, int64(p.partNumber), 10)
++		b = append(b, "</PartNumber><LastModified>"...)
++		_, _ = out.Write(b)
++		_, _ = out.Write(p.uploadedAt.UTC().AppendFormat(scratch[:0], "2006-01-02T15:04:05.000Z"))
++		_, _ = out.WriteString("</LastModified><ETag>&#34;")
++		if len(p.etag) <= len(scratch) {
++			_ = xml.EscapeText(out, append(scratch[:0], p.etag...))
++		} else {
++			_ = xml.EscapeText(out, []byte(p.etag))
++		}
++		_, _ = out.WriteString("&#34;</ETag><Size>")
++		b = strconv.AppendInt(scratch[:0], p.size, 10)
++		b = append(b, "</Size></Part>"...)
++		_, _ = out.Write(b)
+ 	}
+-	writeXML(w, http.StatusOK, result)
++	_, _ = out.WriteString("</ListPartsResult>")
++	_ = out.Flush()
+ }
+ 
+ func (srv *Server) handleAbortMultipartUpload(w http.ResponseWriter, bucket, key, uploadID string) {
+@@ -31531,7 +33713,7 @@
+ 		}
+ 	}
+ 	if deep {
+-		if _, rerr := s.casReadH(sum, nil, h); rerr != nil {
++		if rerr := s.casProofH(sum, nil, h); rerr != nil {
+ 			switch {
+ 			case os.IsNotExist(rerr):
+ 				return "missing", rerr.Error()
+@@ -31552,19 +33734,28 @@
+ func (s *Store) checkChunksParallel(tbl *digestTable, deep bool) []chunkFailure {
+ 	n := tbl.len()
+ 	order := make([]uint32, n)
++	type pos struct {
++		pack, span uint32
++		off        uint64
++	}
++	var where []pos
++	var initial *packState
+ 	for i := range order {
+ 		order[i] = uint32(i)
+ 	}
+ 	if deep && n > 1 {
+-		type pos struct {
+-			pack uint32
+-			off  uint64
+-		}
+-		where := make([]pos, n)
++		where = make([]pos, n)
+ 		st := s.packSnap()
++		if s.hasRemoteBodies() {
++			initial = st
++		}
+ 		for i := range where {
+ 			if loc, ok := st.lookup(tbl.keys[i]); ok {
+-				where[i] = pos{uint32(loc.pack) + 1, loc.off}
++				p := pos{pack: uint32(loc.pack) + 1, off: loc.off}
++				if initial != nil && loc.logical <= packProofScratchLimit && int64(loc.logical) == tbl.lens[i] && !st.packs[loc.pack].open {
++					p.span = uint32(packRecordHeaderSize) + loc.stored
++				}
++				where[i] = p
+ 			}
+ 		}
+ 		slices.SortFunc(order, func(a, b uint32) int {
+@@ -31579,6 +33770,44 @@
+ 	}
+ 	parallelForState(n, maintWorkers(), block, func() *packHandles { return &packHandles{} }, (*packHandles).close,
+ 		func(h *packHandles, k int) {
++			if initial != nil && (h.proof == nil || h.proof.window == nil || k >= h.proof.window.endIndex) {
++				if h.proof != nil && h.proof.window != nil {
++					h.proof.window.st = nil
++				}
++				first := where[order[k]]
++				if testHook == nil && (s.packTrace == nil || s.packTrace.OnRecord == nil) && s.packSnap() == initial && first.span != 0 && remoteBodyAt(initial.packs[where[order[k]].pack-1].path) != nil {
++					lo := int64(first.off) - packRecordHeaderSize
++					hi := lo + int64(first.span)
++					end := k + 1
++					for limit := min(n, (k/block+1)*block); end < limit; end++ {
++						next := where[order[end]]
++						at := int64(next.off) - packRecordHeaderSize
++						if next.pack != first.pack || next.span == 0 || at != hi || at+int64(next.span)-lo > 256<<10 {
++							break
++						}
++						hi = at + int64(next.span)
++					}
++					if end > k+1 {
++						// Warm/cold CAS consults loose copies first. Never issue
++						// a hint for a record that might already have a local copy.
++						safe := k
++						for ; safe < end; safe++ {
++							key := tbl.keys[order[safe]]
++							if s.chunkRetired(key) {
++								break
++							}
++							if _, err := os.Stat(s.chunkPath(key)); !os.IsNotExist(err) {
++								break
++							}
++						}
++						if safe > k+1 {
++							last := where[order[safe-1]]
++							hi = int64(last.off) - packRecordHeaderSize + int64(last.span)
++							h.proofWindowLoad(initial, int32(first.pack-1), lo, hi, safe)
++						}
++					}
++				}
++			}
+ 			i := order[k]
+ 			if kind, detail := s.checkChunk(tbl.keys[i], tbl.lens[i], deep, h); kind != "" {
+ 				mu.Lock()
+@@ -31590,6 +33819,35 @@
+ 	return bad
+ }
+ 
++func (h *packHandles) proofWindowLoad(st *packState, pack int32, lo, hi int64, end int) {
++	f, e := h.open(st, pack)
++	if e != nil {
++		return
++	}
++	if h.proof == nil {
++		h.proof = &packProofScratch{}
++	}
++	if h.proof.window == nil {
++		h.proof.window = &packProofWindow{}
++	}
++	w := h.proof.window
++	n := int(hi - lo)
++	if cap(w.data) < n {
++		size := 64 << 10
++		for size < n {
++			size <<= 1
++		}
++		w.data = make([]byte, size)
++	}
++	w.data = w.data[:n]
++	w.endIndex = end
++	if _, e = f.ReadAt(w.data, lo); e != nil {
++		h.close()
++		return
++	}
++	w.st, w.pack, w.start, w.file = st, pack, lo, f
++}
++
+ // materializeChunkMaps fills the hex-keyed sets that most consumers use from the
+ // binary table (one string per distinct digest, not one per reference).
+ func (r *reachabilityResult) materializeChunkMaps() {
+@@ -32939,25 +35197,30 @@
+ // planPackBatches splits candidates (already in deterministic order) into
+ // packs of at least target bytes; a short tail joins the previous pack, or
+ // is deferred when it is the only data and under min.
++// planPackBatches returns read-only views of contiguous candidate runs.
++// Callers must not mutate cands until the returned plan has been consumed.
+ func planPackBatches(cands []compactCandidate, target, min int64) (batches [][]compactCandidate, deferred []compactCandidate) {
+-	var cur []compactCandidate
++	var lo int
+ 	var curBytes int64
+-	for _, c := range cands {
+-		cur = append(cur, c)
++	for i, c := range cands {
+ 		curBytes += c.size + packRecordHeaderSize
+ 		if curBytes >= target {
+-			batches = append(batches, cur)
+-			cur, curBytes = nil, 0
++			hi := i + 1
++			batches = append(batches, cands[lo:hi:hi])
++			lo, curBytes = hi, 0
+ 		}
+ 	}
++	end := len(cands)
+ 	switch {
+-	case len(cur) == 0:
++	case lo == end:
+ 	case curBytes >= min:
+-		batches = append(batches, cur)
++		batches = append(batches, cands[lo:end:end])
+ 	case len(batches) > 0:
+-		batches[len(batches)-1] = append(batches[len(batches)-1], cur...)
++		last := len(batches) - 1
++		start := lo - len(batches[last])
++		batches[last] = cands[start:end:end]
+ 	default:
+-		deferred = cur
++		deferred = cands[lo:end:end]
+ 	}
+ 	return batches, deferred
+ }
+@@ -33225,22 +35488,24 @@
+ // Flush, exactly as bufio.Writer did. With one CPU, or when ablated, it
+ // degrades to inline writes with the same bytes and the same hash.
+ type packWriter struct {
+-	f        *os.File
+-	body     hash.Hash
+-	cur      *packWBuf
+-	async    bool
+-	free     chan *packWBuf
+-	wch, hch chan *packWBuf
+-	wg       sync.WaitGroup // consumer goroutines
+-	pend     sync.WaitGroup // buffers handed off and not yet done
+-	syncCh   chan struct{}  // early fsync requests (see packEarlySyncBytes)
+-	syncing  sync.WaitGroup // early fsyncs requested and not yet finished
+-	syncExit sync.WaitGroup // the early-fsync goroutine
+-	written  int64          // file bytes written; owned by the file goroutine
+-	syncMark int64          // written at the last early fsync request
+-	errMu    sync.Mutex
+-	err      error
+-	closed   bool
++	borrowed       int // producer-owned buffers acquired for this writer
++	f              *os.File
++	body           hash.Hash
++	cur            *packWBuf
++	async          bool
++	parallelWanted bool
++	free           chan *packWBuf
++	wch, hch       chan *packWBuf
++	wg             sync.WaitGroup // consumer goroutines
++	pend           sync.WaitGroup // buffers handed off and not yet done
++	syncCh         chan struct{}  // early fsync requests (see packEarlySyncBytes)
++	syncing        sync.WaitGroup // early fsyncs requested and not yet finished
++	syncExit       sync.WaitGroup // the early-fsync goroutine
++	written        int64          // file bytes written; owned by the file goroutine
++	syncMark       int64          // written at the last early fsync request
++	errMu          sync.Mutex
++	err            error
++	closed         bool
+ }
+ 
+ const (
+@@ -33262,17 +35527,16 @@
+ var packWBufPool = sync.Pool{New: func() any { return &packWBuf{b: make([]byte, packWriteBufBytes)} }}
+ 
+ func newPackWriter(f *os.File) *packWriter {
+-	w := &packWriter{f: f, body: sha256.New(), async: runtime.GOMAXPROCS(0) > 1 && !ingestAblate.syncWrite}
++	w := &packWriter{f: f, body: sha256.New(), parallelWanted: runtime.GOMAXPROCS(0) > 1 && !ingestAblate.syncWrite}
+ 	w.cur = packWBufPool.Get().(*packWBuf)
+-	if !w.async {
+-		return w
+-	}
++	return w
++}
++func (w *packWriter) startAsync() {
++	w.async = true
+ 	w.free = make(chan *packWBuf, packWriteBufs)
+ 	w.wch = make(chan *packWBuf, packWriteBufs)
+ 	w.hch = make(chan *packWBuf, packWriteBufs)
+-	for range packWriteBufs - 1 {
+-		w.free <- packWBufPool.Get().(*packWBuf)
+-	}
++	w.borrowed = 1 // cur was acquired before any pipeline work
+ 	w.syncCh = make(chan struct{}, 1)
+ 	w.wg.Add(2)
+ 	w.syncExit.Add(1)
+@@ -33313,7 +35577,6 @@
+ 			w.release(b)
+ 		}
+ 	}()
+-	return w
+ }
+ 
+ func (w *packWriter) firstErr() error {
+@@ -33340,11 +35603,16 @@
+ 
+ func (w *packWriter) submit() {
+ 	b := w.cur
++	if w.parallelWanted && !w.async && (b.n == len(b.b) ||
++		!ingestAblate.noEarlySync && w.written+int64(b.n)-w.syncMark >= packEarlySyncBytes) {
++		w.startAsync()
++	}
+ 	if !w.async {
+ 		if w.firstErr() == nil {
+ 			if _, err := w.f.Write(b.b[:b.n]); err != nil {
+ 				w.setErr(err)
+ 			}
++			w.written += int64(b.n)
+ 		}
+ 		w.body.Write(b.b[:b.n])
+ 		b.n = 0
+@@ -33354,7 +35622,22 @@
+ 	w.pend.Add(1)
+ 	w.wch <- b
+ 	w.hch <- b
+-	w.cur = <-w.free
++	w.cur = w.takeBuffer()
++}
++
++// takeBuffer prefers a recycled span, then grows the ring up to the
++// existing hard cap. Only the producer updates the acquisition count.
++func (w *packWriter) takeBuffer() *packWBuf {
++	select {
++	case b := <-w.free:
++		return b
++	default:
++	}
++	if w.borrowed < packWriteBufs {
++		w.borrowed++
++		return packWBufPool.Get().(*packWBuf)
++	}
++	return <-w.free
+ }
+ 
+ func (w *packWriter) Write(p []byte) (int, error) {
+@@ -33370,6 +35653,35 @@
+ 	return n, nil
+ }
+ 
++// writeIndex serializes complete rows into the current unpublished
++// write buffer. At most one entry per buffer needs the ordinary split-copy path.
++func (w *packWriter) writeIndex(rows []packEntry) uint32 {
++	var row [packIndexEntrySize]byte
++	var crc uint32
++	for len(rows) > 0 {
++		cur := w.cur
++		n := min(len(rows), (len(cur.b)-cur.n)/packIndexEntrySize)
++		if n == 0 {
++			putPackIndexEntry(row[:], rows[0])
++			crc = crc32.Update(crc, packCRC, row[:])
++			w.Write(row[:])
++			rows = rows[1:]
++			continue
++		}
++		slab := cur.b[cur.n : cur.n+n*packIndexEntrySize]
++		for i, e := range rows[:n] {
++			putPackIndexEntry(slab[i*packIndexEntrySize:], e)
++		}
++		crc = crc32.Update(crc, packCRC, slab)
++		cur.n += len(slab)
++		if cur.n == len(cur.b) {
++			w.submit()
++		}
++		rows = rows[n:]
++	}
++	return crc
++}
++
+ // Flush returns once every byte written so far is in the file and the hash.
+ func (w *packWriter) Flush() error {
+ 	if w.cur.n > 0 {
+@@ -33491,11 +35803,7 @@
+ 	if b.limitHit {
+ 		return fail(errMaintStageBudget)
+ 	}
+-	index := make([]byte, len(b.entries)*packIndexEntrySize)
+-	for i, e := range b.entries {
+-		putPackIndexEntry(index[i*packIndexEntrySize:], e)
+-	}
+-	b.w.Write(index)
++	indexCRC := b.w.writeIndex(b.entries)
+ 	if err := b.w.Flush(); err != nil {
+ 		return fail(err)
+ 	}
+@@ -33503,7 +35811,7 @@
+ 	b.w.close()
+ 	b.sum = bodySHA
+ 	var ft [packFooterSize]byte
+-	putPackFooter(ft[:], uint64(len(b.entries)), b.off, bodySHA, crc32.Checksum(index, packCRC))
++	putPackFooter(ft[:], uint64(len(b.entries)), b.off, bodySHA, indexCRC)
+ 	if _, err := b.f.Write(ft[:]); err != nil {
+ 		return fail(err)
+ 	}
+@@ -33563,7 +35871,21 @@
+ 	return s.stagePackWithin(t, batch, read, skip, comp, -1, nil, nil)
+ }
+ 
++type stageSourceReader func([32]byte, *packHandles) ([]byte, error)
++
+ func (s *Store) stagePackWithin(t tier, batch []compactCandidate, read func([32]byte) ([]byte, error), skip func(compactCandidate, error) error, comp *packCompressor, stageBytes int64, checkpoint func() error, bodyHash *[32]byte) (string, []packEntry, error) {
++	return s.stagePackWithinH(t, batch, read, nil, skip, comp, stageBytes, checkpoint, bodyHash)
++}
++
++func (s *Store) stagePackWithinH(t tier, batch []compactCandidate, read func([32]byte) ([]byte, error), readWithHandle stageSourceReader, skip func(compactCandidate, error) error, comp *packCompressor, stageBytes int64, checkpoint func() error, bodyHash *[32]byte) (string, []packEntry, error) {
++	// Dictionary selection and serial staging own this reader separately
++	// from any asynchronous preparation workers.
++	var sampleHandles packHandles
++	if readWithHandle != nil {
++		read = func(sum [32]byte) ([]byte, error) { return readWithHandle(sum, &sampleHandles) }
++		defer sampleHandles.close()
++	}
++
+ 	if stageBytes >= 0 && stageBytes < packFixedBytes {
+ 		return "", nil, errMaintStageBudget
+ 	}
+@@ -33623,7 +35945,8 @@
+ 		}
+ 	}
+ 	if workers := maintWorkers(); workers > 1 && len(batch) >= 2*stageWindowRecords {
+-		if err := s.stageRecordsParallel(b, batch, read, skip, comp, workers, pause); err != nil {
++		sampleHandles.close()
++		if err := s.stageRecordsParallelH(b, batch, read, readWithHandle, skip, comp, workers, pause); err != nil {
+ 			b.Abort()
+ 			return "", nil, err
+ 		}
+@@ -33673,7 +35996,7 @@
+ 		saved := comp.noAutoPreset
+ 		comp.noAutoPreset, comp.prefix = true, nil
+ 		defer func(prefix []byte) { comp.noAutoPreset, comp.prefix = saved, prefix }(comp.prefix)
+-		return s.stagePackWithin(t, batch, read, skip, comp, stageBytes, checkpoint, bodyHash)
++		return s.stagePackWithinH(t, batch, read, readWithHandle, skip, comp, stageBytes, checkpoint, bodyHash)
+ 	}
+ 	if comp != nil && comp.blk != nil {
+ 		if b.Records() == 1 {
+@@ -33862,10 +36185,19 @@
+ // newNativeDict codes data as a cold pack dictionary; nil when its stream does
+ // not shrink, its decode differs, or batch already names one of its digests.
+ func newNativeDict(data []byte, batch []compactCandidate) *packDict {
++	var e *lzrcEncoder
++	return newNativeDictWith(data, batch, &e)
++}
++
++func newNativeDictWith(data []byte, batch []compactCandidate, e **lzrcEncoder) *packDict {
+ 	if len(data) < 1<<10 {
+ 		return nil
+ 	}
+-	stream, ok := newLZRCEncoder().encodeBlock(nil, data, len(data)-1)
++	if *e == nil {
++		*e = newLZRCEncoder()
++	}
++	// Nil dst gives each candidate an independent returned stream.
++	stream, ok := (*e).encodeBlock(nil, data, len(data)-1)
+ 	if !ok {
+ 		return nil
+ 	}
+@@ -33932,10 +36264,10 @@
+ 
+ // stagedRecord is one record a worker has read, verified and encoded.
+ type stagedRecord struct {
+-	data, payload []byte
+-	codec         byte
+-	err           error
+-	logical       int // len(data), or of the data a transported payload holds (DF46)
++	payload []byte
++	logical int
++	codec   byte
++	err     error
+ }
+ 
+ // stageRecordsParallel fills b with the records of batch in batch order, as the
+@@ -33945,51 +36277,95 @@
+ // are identical to the serial result; at most two windows are in flight, each
+ // bounded by stageWindowRecords / stageWindowBytes.
+ func (s *Store) stageRecordsParallel(b *packBuilder, batch []compactCandidate, read func([32]byte) ([]byte, error), skip func(compactCandidate, error) error, tmpl *packCompressor, workers int, pause func(int64) error) error {
++	return s.stageRecordsParallelH(b, batch, read, nil, skip, tmpl, workers, pause)
++}
++
++func (s *Store) stageRecordsParallelH(b *packBuilder, batch []compactCandidate, read func([32]byte) ([]byte, error), readWithHandle stageSourceReader, skip func(compactCandidate, error) error, tmpl *packCompressor, workers int, pause func(int64) error) error {
++	type worker struct {
++		comp   *packCompressor
++		handle *packHandles
++	}
++
++	recordLimit, byteLimit := stageWindowRecords, int64(stageWindowBytes)
++	if pause != nil && s.backgroundYield == "adaptive" {
++		// Once assembly starts, the foreground gate cannot interrupt a
++		// prepared window. Limit the work between opportunities to yield.
++		recordLimit = 16
++	}
+ 	windowEnd := func(lo int) int {
+ 		hi, bytes := lo, int64(0)
+-		for hi < len(batch) && hi-lo < stageWindowRecords && (hi == lo || bytes+batch[hi].size <= stageWindowBytes) {
++		for hi < len(batch) && hi-lo < recordLimit && (hi == lo || bytes+batch[hi].size <= byteLimit) {
+ 			bytes += batch[hi].size
+ 			hi++
+ 		}
+ 		return hi
+ 	}
++	newComp := func() *packCompressor {
++		if tmpl == nil {
++			return nil
++		}
++		c, ok := stageCompressors.Get().(*packCompressor)
++		if !ok {
++			c = newPackCompressor()
++		}
++		c.blockLog, c.blk, c.preset, c.native, c.carry = tmpl.blockLog, tmpl.blk, tmpl.preset, tmpl.native, tmpl.carry
++		return c
++	}
++	releaseComp := func(c *packCompressor) {
++		if c != nil {
++			c.blk, c.dfor, c.preset, c.native, c.carry = nil, nil, false, false, nil
++			stageCompressors.Put(c)
++		}
++	}
+ 	prepare := func(lo, hi int) []stagedRecord {
+ 		out := make([]stagedRecord, hi-lo)
+-		parallelForState(hi-lo, workers, 1, func() *packCompressor {
+-			if tmpl == nil {
+-				return nil
+-			}
+-			c, ok := stageCompressors.Get().(*packCompressor)
+-			if !ok {
+-				c = newPackCompressor()
+-			}
+-			c.blockLog, c.blk, c.preset, c.native, c.carry = tmpl.blockLog, tmpl.blk, tmpl.preset, tmpl.native, tmpl.carry
+-			return c
+-		}, func(c *packCompressor) {
+-			if c != nil {
+-				c.blk, c.dfor, c.preset, c.native, c.carry = nil, nil, false, false, nil
+-				stageCompressors.Put(c)
+-			}
+-		}, func(comp *packCompressor, k int) {
+-			r := &out[k]
+-			if payload, logical, codec, ok := comp.carried(batch[lo+k].sum); ok {
++		transport := func(r *stagedRecord, sum [32]byte, c *packCompressor) bool {
++			if payload, logical, codec, ok := c.carried(sum); ok {
+ 				r.payload, r.codec, r.logical = payload, codec, logical
+-				return
++				return true
+ 			}
+-			r.data, r.err = read(batch[lo+k].sum)
+-			if r.err != nil {
++			return false
++		}
++		encode := func(r *stagedRecord, data []byte, err error, c *packCompressor) {
++			r.logical, r.err = len(data), err
++			if err != nil {
+ 				return
+ 			}
+-
+-			r.logical = len(r.data)
+-			payload, codec := comp.encode(r.data)
++			payload, codec := c.encode(data)
+ 			if codec != packCodecRaw {
+-				payload = bytes.Clone(payload) // the encoder reuses its buffer
++				payload = bytes.Clone(payload)
+ 			}
+ 			r.payload, r.codec = payload, codec
+-		})
++		}
++		if readWithHandle == nil {
++			// Preserve the original one-pointer worker state and avoid
++			// checking for a source-pack handle on every loose record.
++			parallelForState(hi-lo, workers, 1, newComp, releaseComp, func(c *packCompressor, k int) {
++				sum := batch[lo+k].sum
++				if transport(&out[k], sum, c) {
++					return
++				}
++				data, e := read(sum)
++				encode(&out[k], data, e, c)
++			})
++		} else {
++			parallelForState(hi-lo, workers, 1, func() worker {
++				return worker{comp: newComp(), handle: &packHandles{}}
++			}, func(w worker) {
++				w.handle.close()
++				releaseComp(w.comp)
++			}, func(w worker, k int) {
++				sum := batch[lo+k].sum
++				if transport(&out[k], sum, w.comp) {
++					return
++				}
++				data, e := readWithHandle(sum, w.handle)
++				encode(&out[k], data, e, w.comp)
++			})
++		}
+ 		return out
+ 	}
++
+ 	type window struct {
+ 		lo   int
+ 		recs []stagedRecord
+@@ -34620,6 +36996,12 @@
+ // copyAtTier proves a verified copy of a chunk exists in tier t outside the
+ // packs in skip; hot also accepts a loose file.
+ func (s *Store) copyAtTier(sum [32]byte, t tier, skip map[int32]bool) error {
++	return s.copyAtTierH(sum, t, skip, nil)
++}
++
++// copyAtTierH uses the worker's existing last-pack reader. Candidate proof,
++// error precedence and hot-loose fallback are identical to copyAtTier.
++func (s *Store) copyAtTierH(sum [32]byte, t tier, skip map[int32]bool, h *packHandles) error {
+ 	st := s.packSnap()
+ 	var locs [4]packLoc
+ 	var first error
+@@ -34627,7 +37009,14 @@
+ 		if loc.tier != t || skip[loc.pack] {
+ 			continue
+ 		}
+-		_, err := st.readPacked(sum, loc)
++		var work *packProofScratch
++		if h != nil && (loc.logical <= packProofScratchLimit || loc.codec == packCodecBlocked) {
++			if h.proof == nil {
++				h.proof = &packProofScratch{}
++			}
++			work = h.proof
++		}
++		_, err := st.readPackedRecord(sum, loc, h, nil, false, work)
+ 		if err == nil {
+ 			return nil
+ 		}
+@@ -34636,7 +37025,7 @@
+ 		}
+ 	}
+ 	if t == tierHot {
+-		if data, err := os.ReadFile(s.chunkPath(sum)); err == nil && sha256.Sum256(data) == sum {
++		if looseProof142(s.chunkPath(sum), sum, h) {
+ 			return nil
+ 		}
+ 	}
+@@ -34646,6 +37035,44 @@
+ 	return fmt.Errorf("no valid %s copy of chunk %x", t, sum)
+ }
+ 
++// looseProof142 verifies an already-named local copy without materializing
++// its body. The private worker scratch is lazy and reused across hot proofs.
++func looseProof142(path string, sum [32]byte, owner *packHandles) bool {
++	f, err := os.Open(path)
++	if err != nil {
++		return false
++	}
++	defer f.Close()
++	var fixed [4096]byte
++	buf := fixed[:]
++	if owner != nil && owner.looseProof != nil {
++		buf = owner.looseProof
++	}
++	seenFull := false
++	digest := sha256.New()
++	for {
++		n, e := f.Read(buf)
++		if n > 0 {
++			digest.Write(buf[:n])
++		}
++		if e == io.EOF {
++			var observed [32]byte
++			digest.Sum(observed[:0])
++			return observed == sum
++		}
++		if e != nil || n == 0 {
++			return false
++		}
++		if owner != nil && owner.looseProof == nil && n == len(buf) {
++			if seenFull {
++				owner.looseProof = make([]byte, 32<<10)
++				buf = owner.looseProof
++			}
++			seenFull = true
++		}
++	}
++}
++
+ // replacePacksTo is replacePacks with an optional placement: dest names the
+ // tier each live chunk must end up in (nil keeps every record in the tier of
+ // the pack carrying it). A live chunk is carried over unless a verified copy
+@@ -34758,13 +37185,17 @@
+ var errRawCarryProof = errors.New("sealed raw carry could not prove an exact replacement")
+ 
+ func (s *Store) readRawCarryCandidate(sum [32]byte) ([]byte, error) {
++	return s.readRawCarryCandidateH(sum, nil)
++}
++
++func (s *Store) readRawCarryCandidateH(sum [32]byte, h *packHandles) ([]byte, error) {
+ 	st := s.packSnap()
+ 	var candidates [4]packLoc
+ 	for _, loc := range st.appendLocs(candidates[:0], sum) {
+ 		if loc.codec != packCodecRaw || loc.stored != loc.logical || st.packs[loc.pack].open {
+ 			continue
+ 		}
+-		data, err := st.readPackedRecord(sum, loc, nil, nil, true)
++		data, err := st.readPackedRecord(sum, loc, h, nil, true, nil)
+ 		if err == nil {
+ 			return data, nil
+ 		}
+@@ -34772,6 +37203,47 @@
+ 	return nil, errRawCarryProof
+ }
+ 
++// splitColdCarry returns rows unchanged and no second group when every row
++// has the same kind. A mixed group keeps data first and each kind stable.
++func splitColdCarry(rows []compactCandidate, live *liveSet) (data, meta []compactCandidate) {
++	if len(rows) < 2 {
++		return rows, nil
++	}
++	firstMeta := live.hasManifest(rows[0].sum)
++	k := 1
++	for k < len(rows) && live.hasManifest(rows[k].sum) == firstMeta {
++		k++
++	}
++	if k == len(rows) {
++		return rows, nil
++	}
++	buf := make([]compactCandidate, len(rows))
++	i, j := 0, len(rows)
++	if firstMeta {
++		for n := 0; n < k; n++ {
++			j--
++			buf[j] = rows[n]
++		}
++		buf[i] = rows[k]
++		i++
++	} else {
++		i = copy(buf, rows[:k])
++		j--
++		buf[j] = rows[k]
++	}
++	for _, c := range rows[k+1:] {
++		if live.hasManifest(c.sum) {
++			j--
++			buf[j] = c
++		} else {
++			buf[i] = c
++			i++
++		}
++	}
++	slices.Reverse(buf[j:])
++	return buf[:i:i], buf[j:len(buf):len(buf)]
++}
++
+ // coldCarryEnabled lets a cold carry keep a source pack's dictionary and copy
+ // that pack's LZRC records unchanged (DF46); off only in experiments.
+ var coldCarryEnabled = true
+@@ -35403,15 +37875,18 @@
+ // Anything else -- above all bytes only deleted records held -- refuses the
+ // context (liveCovered). feed is safe for concurrent use.
+ type ctxCover struct {
+-	ctx  []byte
+-	w    int
+-	pow  uint64 // ctxCoverBase^(w-1)
+-	pos  map[uint64][]int32
+-	filt []uint64 // 1<<ctxCoverFilterLog bit filter of window hashes
+-	mu   sync.Mutex
+-	hit  []bool // window start i is covered
+-	left int    // context bytes not yet covered
+-	byte []bool
++	ctx []byte
++	w   int
++	pow uint64 // ctxCoverBase^(w-1)
++	// Bucket heads and next links store position+1; zero marks chain end.
++	pos      map[uint64]int32
++	next     []int32
++	repeated map[uint64][]*ctxCoverRepeat291
++	filt     []uint64 // 1<<ctxCoverFilterLog bit filter of window hashes
++	mu       sync.Mutex
++	hit      []bool // window start i is covered
++	left     int    // context bytes not yet covered
++	byte     []bool
+ 	// ends holds every fed record's first and last w-1 bytes (record joints).
+ 	heads, tails [][]byte
+ }
+@@ -35422,29 +37897,67 @@
+ 	ctxCoverFilterLog = 20
+ )
+ 
++// ctxCoverRepeat291 keeps all positions of one exact repeated word. Hash
++// bucket membership is only a filter; distinct colliding words stay separate.
++type ctxCoverRepeat291 struct {
++	key       [ctxCoverWindow]byte
++	positions []int32
++	claimed   atomic.Bool
++}
++
+ func newCtxCover(ctx []byte) *ctxCover {
+ 	if len(ctx) == 0 {
+ 		return nil
+ 	}
+ 	w := min(ctxCoverWindow, len(ctx))
+-	c := &ctxCover{ctx: ctx, w: w, pos: map[uint64][]int32{}, filt: make([]uint64, 1<<ctxCoverFilterLog/64),
++	c := &ctxCover{ctx: ctx, w: w, pos: make(map[uint64]int32, min(len(ctx)-w+1, 128)), filt: make([]uint64, 1<<ctxCoverFilterLog/64),
+ 		hit: make([]bool, len(ctx)-w+1), left: len(ctx), byte: make([]bool, len(ctx))}
+ 	c.pow = 1
+ 	for range w - 1 {
+ 		c.pow *= ctxCoverBase
+ 	}
+ 	var h uint64
++	var repeated []uint64
+ 	for i, b := range ctx {
+ 		if i >= w {
+ 			h -= uint64(ctx[i-w]) * c.pow
+ 		}
+ 		h = h*ctxCoverBase + uint64(b)
+ 		if i >= w-1 {
+-			c.pos[h] = append(c.pos[h], int32(i-w+1))
++			at := int32(i - w + 1)
++			first := c.pos[h]
++			if first != 0 {
++				if c.next == nil {
++					c.next = make([]int32, len(ctx)-w+1)
++				}
++				if c.next[first-1] == 0 {
++					repeated = append(repeated, h)
++				}
++				c.next[at] = first
++			}
++			c.pos[h] = at + 1
+ 			f := h >> (64 - ctxCoverFilterLog)
+ 			c.filt[f/64] |= 1 << (f % 64)
+ 		}
+ 	}
++	if len(repeated) > 0 {
++		c.repeated = make(map[uint64][]*ctxCoverRepeat291, len(repeated))
++		for _, h := range repeated {
++			distinct := map[[ctxCoverWindow]byte]*ctxCoverRepeat291{}
++			for ix := c.pos[h]; ix != 0; ix = c.next[ix-1] {
++				p := ix - 1
++				var key [ctxCoverWindow]byte
++				copy(key[:], ctx[p:int(p)+w])
++				g := distinct[key]
++				if g == nil {
++					g = &ctxCoverRepeat291{key: key}
++					distinct[key] = g
++					c.repeated[h] = append(c.repeated[h], g)
++				}
++				g.positions = append(g.positions, p)
++			}
++		}
++	}
+ 	return c
+ }
+ 
+@@ -35456,6 +37969,31 @@
+ 	e := min(len(data), c.w-1)
+ 	head, tail := bytes.Clone(data[:e]), bytes.Clone(data[len(data)-e:])
+ 	var found []int32
++	if c.repeated == nil {
++		found = c.coverFlat291(data)
++	} else {
++		found = c.coverRepeated291(data)
++	}
++	c.mu.Lock()
++	defer c.mu.Unlock()
++	c.heads, c.tails = append(c.heads, head), append(c.tails, tail)
++	for _, p := range found {
++		if c.hit[p] {
++			continue
++		}
++		c.hit[p] = true
++		for j := int(p); j < int(p)+c.w; j++ {
++			if !c.byte[j] {
++				c.byte[j] = true
++				c.left--
++			}
++		}
++	}
++}
++
++// coverFlat291 retains the original loop when no window bucket repeats.
++func (c *ctxCover) coverFlat291(data []byte) []int32 {
++	var found []int32
+ 	var h uint64
+ 	w := c.w
+ 	for i, b := range data {
+@@ -35470,27 +38008,53 @@
+ 		if c.filt[f/64]&(1<<(f%64)) == 0 {
+ 			continue
+ 		}
+-		for _, p := range c.pos[h] {
++		if ix := c.pos[h]; ix != 0 {
++			p := ix - 1
+ 			if bytes.Equal(c.ctx[p:int(p)+w], data[i-w+1:i+1]) {
+ 				found = append(found, p)
+ 			}
+ 		}
+ 	}
+-	c.mu.Lock()
+-	defer c.mu.Unlock()
+-	c.heads, c.tails = append(c.heads, head), append(c.tails, tail)
+-	for _, p := range found {
+-		if c.hit[p] {
++	return found
++}
++
++// coverRepeated291 coordinates exactly one mark for each repeated word.
++func (c *ctxCover) coverRepeated291(data []byte) []int32 {
++	var found []int32
++	var h uint64
++	w := c.w
++	for i, b := range data {
++		if i >= w {
++			h -= uint64(data[i-w]) * c.pow
++		}
++		h = h*ctxCoverBase + uint64(b)
++		if i < w-1 {
+ 			continue
+ 		}
+-		c.hit[p] = true
+-		for j := int(p); j < int(p)+w; j++ {
+-			if !c.byte[j] {
+-				c.byte[j] = true
+-				c.left--
++		f := h >> (64 - ctxCoverFilterLog)
++		if c.filt[f/64]&(1<<(f%64)) == 0 {
++			continue
++		}
++		first := c.pos[h]
++		if first != 0 && c.next[first-1] != 0 {
++			for _, g := range c.repeated[h] {
++				if !g.claimed.Load() && bytes.Equal(g.key[:w], data[i-w+1:i+1]) &&
++					g.claimed.CompareAndSwap(false, true) {
++					// This worker commits every exact position before feed
++					// returns; complete runs only after the joined feeds.
++					found = append(found, g.positions...)
++				}
++			}
++			continue
++		}
++		for ix := first; ix != 0; ix = c.next[ix-1] {
++			p := ix - 1
++			if bytes.Equal(c.ctx[p:int(p)+w], data[i-w+1:i+1]) {
++				found = append(found, p)
+ 			}
+ 		}
+ 	}
++	return found
+ }
+ 
+ // hits reports whether any context window occurs in data.
+@@ -35512,10 +38076,15 @@
+ 		if c.filt[f/64]&(1<<(f%64)) == 0 {
+ 			continue
+ 		}
+-		for _, p := range c.pos[h] {
++		for ix := c.pos[h]; ix != 0; {
++			p := ix - 1
+ 			if bytes.Equal(c.ctx[p:int(p)+w], data[i-w+1:i+1]) {
+ 				return true
+ 			}
++			if c.next == nil {
++				break
++			}
++			ix = c.next[ix-1]
+ 		}
+ 	}
+ 	return false
+@@ -35582,6 +38151,20 @@
+ 	return [32]byte{}
+ }
+ 
++// repackKeepIndex290 checks physical plan equality against the same open
++// file whose full decoded and encoded bytes the proof will read.
++func repackKeepIndex290(info packInfo, entries []packEntry, path, id string, batch []compactCandidate) bool {
++	if info.id != id || filepath.Base(path) != id+packFileSuffix || len(entries) != len(batch) {
++		return false
++	}
++	for i, e := range entries {
++		if (e.codec != packCodecRaw && e.codec != packCodecDeflate) || e.sha != batch[i].sum || int64(e.logical) != batch[i].size {
++			return false
++		}
++	}
++	return true
++}
++
+ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func([32]byte) tier, target int64, enc packEncoding, res *RepackResult, bad *[]carryFailure) (*packCarry, error) {
+ 	if len(doomed) == 0 {
+ 		return nil, nil
+@@ -35657,7 +38240,6 @@
+ 	var plans []tierBatches
+ 	for t := range numTiers {
+ 		req := required[t]
+-		var tneed []compactCandidate
+ 		// Is there already a verified copy outside the doomed packs? Independent
+ 		// reads, so asked concurrently; the answers are applied in record order.
+ 		haveCopy := make([]bool, len(req))
+@@ -35665,12 +38247,28 @@
+ 			func(h *packHandles, i int) {
+ 				var err error
+ 				if dest == nil {
+-					_, err = s.casReadH(req[i].sum, skip, h)
++					err = s.casProofH(req[i].sum, skip, h)
+ 				} else {
+-					err = s.copyAtTier(req[i].sum, t, skip)
++					err = s.copyAtTierH(req[i].sum, t, skip, h)
+ 				}
+ 				haveCopy[i] = err == nil
+ 			})
++		// Copy probes have all joined. A full carry can reuse the input
++		// as-is; partial carry uses an exact-sized independent backing array.
++		missing := 0
++		for _, copied := range haveCopy {
++			if !copied {
++				missing++
++			}
++		}
++		var tneed []compactCandidate
++		if missing > 0 {
++			if missing == len(req) {
++				tneed = req[:0]
++			} else {
++				tneed = make([]compactCandidate, 0, missing)
++			}
++		}
+ 		for i, c := range req {
+ 			if !haveCopy[i] {
+ 				tneed = append(tneed, c)
+@@ -35683,16 +38281,9 @@
+ 		// Cold manifests get packs of their own: a pack holding a live manifest
+ 		// stays local (remote offload), so mixing them in would keep data home.
+ 		groups := [][]compactCandidate{tneed}
+-		if t == tierCold && live.anyManifests() {
+-			var data, meta []compactCandidate
+-			for _, c := range tneed {
+-				if live.hasManifest(c.sum) {
+-					meta = append(meta, c)
+-				} else {
+-					data = append(data, c)
+-				}
+-			}
+-			if len(meta) > 0 && len(data) > 0 {
++		if t == tierCold && live.anyManifests() && len(tneed) > 1 {
++			data, meta := splitColdCarry(tneed, live)
++			if len(meta) > 0 {
+ 				groups = [][]compactCandidate{data, meta}
+ 			}
+ 		}
+@@ -35714,8 +38305,10 @@
+ 		plans = append(plans, tierBatches{t, batches})
+ 	}
+ 	read := func(sum [32]byte) ([]byte, error) { return s.casReadExcluding(sum, nil) }
++	readWithHandle := func(sum [32]byte, h *packHandles) ([]byte, error) { return s.casReadH(sum, nil, h) }
+ 	if enc.verifiedRaw {
+ 		read = s.readRawCarryCandidate
++		readWithHandle = s.readRawCarryCandidateH
+ 	}
+ 	abort := func(c compactCandidate, err error) error {
+ 		if bad != nil {
+@@ -35762,6 +38355,7 @@
+ 	// Only retain a whole pack that matches the planned output in tier,
+ 	// logical sizes and order. A changed batch still follows the existing
+ 	// stage, publication and removal gates.
++	var keepWorkspace packVerifyWorkspace151
+ 	keep := func(t tier, batch []compactCandidate) bool {
+ 		if packByFirst == nil || len(batch) == 0 {
+ 			return false
+@@ -35770,26 +38364,13 @@
+ 			if u.tier != t || u.LiveRecords != len(batch) || !skip[u.idx] {
+ 				continue
+ 			}
+-			_, entries, err := loadPackFile(paths[u.idx])
+-			if err != nil || len(entries) != len(batch) {
+-				continue
+-			}
+-			match := true
+-			for i, e := range entries {
+-				if (e.codec != packCodecRaw && e.codec != packCodecDeflate) ||
+-					e.sha != batch[i].sum || int64(e.logical) != batch[i].size {
+-					match = false
+-					break
+-				}
+-			}
+-			if !match {
+-				continue
+-			}
+-			info, _, err := verifyPackFileWhile(paths[u.idx], func(e packEntry, data, stored []byte) bool {
++			info, _, err := verifyPackFileGate151(paths[u.idx], func(info packInfo, entries []packEntry) bool {
++				return repackKeepIndex290(info, entries, paths[u.idx], u.ID, batch)
++			}, func(e packEntry, data, stored []byte) bool {
+ 				res.PreflightReadBytes += int64(len(data))
+ 				encoded, codec := comp.encode(data)
+ 				return codec == e.codec && bytes.Equal(encoded, stored)
+-			})
++			}, nil, &keepWorkspace)
+ 			if err == nil && info.id == u.ID {
+ 				delete(skip, u.idx)
+ 				res.PacksKeptUnchanged++
+@@ -35815,7 +38396,7 @@
+ 				continue
+ 			}
+ 			var hash [32]byte
+-			path, entries, err := s.stagePackWithin(pl.t, batch, read, abort, comp, stageRemaining, enc.checkpoint, &hash)
++			path, entries, err := s.stagePackWithinH(pl.t, batch, read, readWithHandle, abort, comp, stageRemaining, enc.checkpoint, &hash)
+ 			if err != nil {
+ 				return nil, err
+ 			}
+@@ -35902,9 +38483,9 @@
+ 				return // the published file is the exact sealed replacement verified above
+ 			}
+ 			if dest == nil {
+-				_, needErr[i] = s.casReadH(c.sum, skip, h)
++				needErr[i] = s.casProofH(c.sum, skip, h)
+ 			} else {
+-				needErr[i] = s.copyAtTier(c.sum, c.t, skip)
++				needErr[i] = s.copyAtTierH(c.sum, c.t, skip, h)
+ 			}
+ 		})
+ 	for i, c := range need {
+@@ -38441,7 +41022,7 @@
+ 			continue
+ 		}
+ 		seen[c.sum] = true
+-		if _, err := s.casReadH(c.sum, carry.skip, h); err == nil {
++		if err := s.casProofH(c.sum, carry.skip, h); err == nil {
+ 			continue
+ 		}
+ 		by[c.t] = append(by[c.t], c.compactCandidate)
+@@ -38488,7 +41069,7 @@
+ 		if isBad[c.sum] {
+ 			continue
+ 		}
+-		if _, err := s.casReadH(c.sum, carry.skip, h); err != nil {
++		if err := s.casProofH(c.sum, carry.skip, h); err != nil {
+ 			return n, fmt.Errorf("maintenance: chunk %x is not readable outside the retired packs: %w", c.sum, err)
+ 		}
+ 	}
+@@ -39156,12 +41737,11 @@
+ 	ready := map[tier]bool{tierHot: true}
+ 	for _, idx := range order {
+ 		p := st.packs[idx]
+-		c, err := s.classifyPack(st, idx, tg, nil)
++		c, action, _, err := s.classifyRebalancePack152(st, idx, tg, nil, rebalanceOptions{Compress: opt.Compress})
+ 		if err != nil {
+ 			pr.Unreadable++ // left in place; verify reports it
+ 			continue
+ 		}
+-		action, _ := s.rebalanceAction(p, c, rebalanceOptions{Compress: opt.Compress})
+ 		switch {
+ 		case action != "compliant" && action != "deferred":
+ 			pr.MisplacedPacks++
+@@ -40735,6 +43315,10 @@
+ 		return false
+ 	}
+ 	defer f.Close()
++	return probePackSample152(f, entries)
++}
++
++func probePackSample152(f io.ReaderAt, entries []packEntry) bool {
+ 	buf := make([]byte, 16<<10)
+ 	n := min(8, len(entries))
+ 	for i := range n {
+@@ -40860,6 +43444,12 @@
+ 	if err != nil || info.id != p.id {
+ 		return packClass{}, [32]byte{}, fmt.Errorf("pack %s changed or is unreadable (%v)", p.label(), err)
+ 	}
++	c, lead := s.classifyPackEntries152(st, idx, tg, loose, entries, meta)
++	return c, lead, nil
++}
++
++func (s *Store) classifyPackEntries152(st *packState, idx int32, tg *tierTargets, loose map[[32]byte]int64, entries []packEntry, meta func([32]byte) bool) (packClass, [32]byte) {
++	p := st.packs[idx]
+ 	c := packClass{records: len(entries)}
+ 	lead := packLead(entries, func(sum [32]byte) bool {
+ 		_, live := tg.of(sum)
+@@ -40903,7 +43493,50 @@
+ 			c.movedLogical += int64(e.logical)
+ 		}
+ 	}
+-	return c, lead, nil
++	return c, lead
++}
++
++// classifyRebalancePack152 shares a single opened, validated pack
++// directory between classification and conditional sampling. No sample
++// escapes this decision; the apply pass independently reclassifies.
++func (s *Store) classifyRebalancePack152(st *packState, idx int32, tg *tierTargets, loose map[[32]byte]int64, opt rebalanceOptions) (packClass, string, tier, error) {
++	c, _, action, to, err := s.classifyRebalancePackLead152(st, idx, tg, loose, opt, nil)
++	return c, action, to, err
++}
++
++func (s *Store) classifyRebalancePackLead152(st *packState, idx int32, tg *tierTargets, loose map[[32]byte]int64, opt rebalanceOptions, meta func([32]byte) bool) (packClass, [32]byte, string, tier, error) {
++	p := st.packs[idx]
++	if !opt.Compress || !nativeColdRecords || p.native != 0 {
++		// No metadata sample can be requested on this path.
++		c, lead, err := s.classifyPackLead(st, idx, tg, loose, meta)
++		if err != nil {
++			return packClass{}, [32]byte{}, "", 0, err
++		}
++		action, to := s.rebalanceAction(p, c, opt)
++		return c, lead, action, to, nil
++	}
++	f, err := openPackScan(p.path)
++	var info packInfo
++	var entries []packEntry
++	if err == nil {
++		defer f.Close()
++		info, entries, err = statOpenedPack(p.path, f)
++		if err == nil && filepath.Base(p.path) != info.id+packFileSuffix {
++			err = fmt.Errorf("pack: file name does not match footer id %s", info.id)
++		}
++	}
++	if err != nil || info.id != p.id {
++		return packClass{}, [32]byte{}, "", 0, fmt.Errorf("pack %s changed or is unreadable (%v)", p.label(), err)
++	}
++	c, lead := s.classifyPackEntries152(st, idx, tg, loose, entries, meta)
++	action, to := c.action()
++	if c.deferred(action, opt.MinMisplacedPercent) {
++		return c, lead, "deferred", to, nil
++	}
++	if action == "move" && to == tierCold && probePackSample152(f, entries) {
++		return c, lead, "recode", to, nil
++	}
++	return c, lead, action, to, nil
+ }
+ 
+ // designated reports whether pack idx holds the first indexed copy of a chunk
+@@ -41049,11 +43682,10 @@
+ 	}
+ 	stepLead := map[string][32]byte{}
+ 	for _, idx := range order {
+-		c, lead, err := s.classifyPackLead(st, idx, tg, loose, meta)
++		c, lead, action, to, err := s.classifyRebalancePackLead152(st, idx, tg, loose, opt, meta)
+ 		if err != nil {
+ 			return res, fmt.Errorf("tier rebalance: %w", err)
+ 		}
+-		action, to := s.rebalanceAction(st.packs[idx], c, opt)
+ 		if action == "compliant" {
+ 			res.PacksCompliant++
+ 			continue
+@@ -41119,17 +43751,20 @@
+ 	res.PacksRecode = 0
+ 	comp := newCompressor(opt.Compress)
+ 	var cres CompactResult
++	var tierProofHandles packHandles
+ 	for _, c := range redundantLoose {
+-		if err := s.copyAtTier(c.sum, c.t, nil); err != nil {
++		if err := s.copyAtTierH(c.sum, c.t, nil, &tierProofHandles); err != nil {
+ 			pack[c.t] = append(pack[c.t], c.compactCandidate)
+ 			continue
+ 		}
+ 		fireTestHook(hookBeforeLooseDelete)
+ 		if err := os.Remove(s.chunkPath(c.sum)); err != nil && !os.IsNotExist(err) {
++			tierProofHandles.close()
+ 			return res, fmt.Errorf("tier rebalance: removing redundant loose chunk: %w", err)
+ 		}
+ 		res.LooseRemoved++
+ 	}
++	tierProofHandles.close()
+ 	for t := tierWarm; t < numTiers; t++ {
+ 		sort.Slice(pack[t], func(i, j int) bool { return bytes.Compare(pack[t][i].sum[:], pack[t][j].sum[:]) < 0 })
+ 		batches, _ := planPackBatches(pack[t], opt.TargetBytes, 0) // min 0: nothing is deferred
+@@ -41195,11 +43830,10 @@
+ 		if idx < 0 {
+ 			continue
+ 		}
+-		c, err := s.classifyPack(cur, int32(idx), tg, loose)
++		c, action, to, err := s.classifyRebalancePack152(cur, int32(idx), tg, loose, opt)
+ 		if err != nil {
+ 			return res, fmt.Errorf("tier rebalance: %w", err)
+ 		}
+-		action, to := s.rebalanceAction(cur.packs[idx], c, opt)
+ 		if action == "deferred" {
+ 			continue
+ 		}
+@@ -42049,8 +44683,24 @@
+ 	return fmt.Errorf("status %d: %s", resp.StatusCode, bytes.TrimSpace(msg))
+ }
+ 
++// appendRemoteRangeBounds adds the shared decimal spelling used by
++// outbound Range and inbound Content-Range without changing either wire form.
++func appendRemoteRangeBounds(b []byte, off, last int64) []byte {
++	b = strconv.AppendInt(b, off, 10)
++	b = append(b, '-')
++	return strconv.AppendInt(b, last, 10)
++}
++
+ // checkContentRange accepts exactly "bytes off-(off+n-1)/size".
+ func checkContentRange(h string, off, n, size int64) error {
++	// Most replies return the exact bounds we just requested. Keep the
++	// existing parser for classifying all mismatches and diagnostics.
++	var expected [80]byte
++	wire := appendRemoteRangeBounds(append(expected[:0], "bytes "...), off, off+n-1)
++	wire = strconv.AppendInt(append(wire, '/'), size, 10)
++	if h == string(wire) {
++		return nil
++	}
+ 	var a, b, total int64
