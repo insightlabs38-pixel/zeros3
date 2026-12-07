@@ -1,0 +1,21 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -36465,7 +36465,17 @@
+ 		bad[i] = true
+ 	}
+ 	found := make([][]VerifyIssue, len(uuids))
+-	parallelForState(len(uuids), maintWorkers(), 4, func() *packHandles { return &packHandles{} }, (*packHandles).close,
++	workers := maintWorkers()
++	parallelForState(len(uuids), workers, 4, func() *packHandles {
++		h := &packHandles{}
++		// Each fresh packed record is fully consumed by the chunk and
++		// whole-object digests before the next read. Bound retained scratch
++		// to the ordinary worker geometry; large overrides use the old path.
++		if workers <= 8 {
++			h.data165 = &packDataScratch165{limit: cdcMaxChunkSize}
++		}
++		return h
++	}, (*packHandles).close,
+ 		func(h *packHandles, k int) {
+ 			id := uuids[k]
+ 			m := rr.manifests[id]

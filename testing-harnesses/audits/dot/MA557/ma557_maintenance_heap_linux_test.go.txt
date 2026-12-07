@@ -1,0 +1,106 @@
+package main
+
+import (
+	"bytes"
+	"compress/gzip"
+	"io"
+	"os"
+	"path/filepath"
+	"reflect"
+	"runtime"
+	"testing"
+	"time"
+)
+
+func TestMA557ActualWholeVerifyHeap(t *testing.T) {
+	dir := os.Getenv("LR273_INPUTS")
+	if dir == "" {
+		t.Fatal("require authentic release archive inputs")
+	}
+	useLooseLayout(t, "prepare immutable release histories")
+	t.Setenv("ZEROS3_CHUNK_CACHE_MIB", "0")
+	for _, cell := range []struct {
+		name    string
+		revs    []string
+		layout  string
+		workers string
+	}{
+		{"curl-raw-pack", []string{"curl-8.20.0", "curl-8.21.0", "curl-8.23.0"}, "raw", "1"},
+		{"lua-block-pack", []string{"lua-5.4.6", "lua-5.4.8", "lua-5.4.9"}, "blocked", "1"},
+		{"curl-loose-control", []string{"curl-8.20.0", "curl-8.21.0", "curl-8.23.0"}, "loose", "1"},
+		{"curl-many-worker-control", []string{"curl-8.20.0", "curl-8.21.0", "curl-8.23.0"}, "raw", "12"},
+	} {
+		t.Run(cell.name, func(t *testing.T) {
+			t.Setenv("ZEROS3_MAINT_WORKERS", cell.workers)
+			l := newAuthLab(t)
+			for _, rev := range cell.revs {
+				b, e := os.ReadFile(filepath.Join(dir, rev+".tar.gz"))
+				mustOK(t, e)
+				if cell.layout == "blocked" {
+					z, e := gzip.NewReader(bytes.NewReader(b))
+					mustOK(t, e)
+					b, e = io.ReadAll(z)
+					mustOK(t, e)
+					mustOK(t, z.Close())
+				}
+				l.put("releases", b)
+			}
+			if cell.layout != "loose" {
+				l.offline(func() {
+					o := repSmallCompact()
+					if cell.layout == "raw" {
+						o.Compress = false
+					} else {
+						o.BlockLog = 14
+					}
+					x, e := compactStore(l.dir, o)
+					mustOK(t, e)
+					if x.PacksWritten == 0 {
+						t.Fatal("pack fixture absent")
+					}
+				})
+			}
+			m := l.man("releases")
+			blocked, raw := 0, 0
+			for _, ref := range m.Chunks {
+				sum, e := decodeHexSHA256(ref.SHA256)
+				mustOK(t, e)
+				l, ok := l.s.packLookup(sum)
+				if ok && isBlockedCodec(l.codec) {
+					blocked++
+				}
+				if ok && l.codec == packCodecRaw {
+					raw++
+				}
+			}
+			if cell.layout == "blocked" && blocked == 0 || cell.layout == "raw" && raw == 0 || cell.layout == "loose" && (blocked+raw) != 0 {
+				t.Fatal("requested current-object physical codec not covered")
+			}
+			t.Logf("MA557 cell=%s blocked=%d raw=%d", cell.name, blocked, raw)
+			l.exact("prime current object")
+			want, e := l.s.Verify(true)
+			mustOK(t, e)
+			if !want.OK() || want.ManifestsChecked != 3 || want.ChunksChecked < 3 || ((want.PacksChecked > 0) != (cell.layout != "loose")) {
+				t.Fatalf("wrong exact proof geometry: %#v", want)
+			}
+			const per = 6
+			for cycle := 0; cycle < 6; cycle++ {
+				runtime.GC()
+				var a, b runtime.MemStats
+				runtime.ReadMemStats(&a)
+				c, wall := ma483CPU(t), time.Now()
+				var v VerifyResult
+				for range per {
+					v, e = l.s.Verify(true)
+					mustOK(t, e)
+					if !reflect.DeepEqual(v, want) {
+						t.Fatal("full native proof result changed")
+					}
+				}
+				cpu, w := ma483CPU(t)-c, time.Since(wall)
+				runtime.ReadMemStats(&b)
+				t.Logf("MA557 cell=%s cycle=%d runs=%d cpuNS=%d wallNS=%d allocB=%d allocs=%d manifests=%d chunks=%d packs=%d", cell.name, cycle, per, cpu.Nanoseconds()/per, w.Nanoseconds()/per, (b.TotalAlloc-a.TotalAlloc)/per, (b.Mallocs-a.Mallocs)/per, want.ManifestsChecked, want.ChunksChecked, want.PacksChecked)
+			}
+		})
+	}
+}
