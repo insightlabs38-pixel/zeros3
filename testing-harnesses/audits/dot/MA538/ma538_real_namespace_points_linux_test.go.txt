@@ -1,0 +1,186 @@
+package main
+
+import (
+	"archive/tar"
+	"bytes"
+	"compress/gzip"
+	"crypto/md5"
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"os"
+	"path/filepath"
+	"runtime"
+	"sort"
+	"strings"
+	"testing"
+	"time"
+)
+
+func ma538Keys(t *testing.T, path string) []string {
+	t.Helper()
+	f, err := os.Open(path)
+	mustOK(t, err)
+	defer f.Close()
+	z, err := gzip.NewReader(f)
+	mustOK(t, err)
+	defer z.Close()
+	r := tar.NewReader(z)
+	m := map[string]bool{}
+	for {
+		h, err := r.Next()
+		if err == io.EOF {
+			break
+		}
+		mustOK(t, err)
+		if h.Typeflag == tar.TypeReg {
+			m[h.Name] = true
+		}
+	}
+	keys := make([]string, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	return keys
+}
+func ma538ETag(k string) string {
+	body := md5.Sum([]byte(k))
+	return hex.EncodeToString(body[:])
+}
+func TestMA538RealNamespacePoints(t *testing.T) {
+	input := os.Getenv("MA538_INPUTS")
+	if input == "" {
+		t.Skip("require three pinned upstream filename sets")
+	}
+	for _, name := range []string{"curl-8.21.0.tar.gz", "nginx-1.28.3.tar.gz", "lua-5.4.9.tar.gz"} {
+		t.Run(name, func(t *testing.T) {
+			const b = "bucket"
+			keys := ma538Keys(t, filepath.Join(input, name))
+			if len(keys) < 64 {
+				t.Fatal("missing real key population")
+			}
+			dir := t.TempDir()
+			s := b3Store(t, dir, true)
+			mustOK(t, s.CreateBucket(b))
+			etags := make(map[string]string, len(keys))
+			h := sha256.New()
+			for _, k := range keys {
+				mustPutObject(t, s, b, k, []byte(k), "text/plain", nil)
+				etags[k] = ma538ETag(k)
+				h.Write([]byte(k))
+				h.Write([]byte{0})
+			}
+			mustOK(t, s.nsConsolidate(true))
+			mustOK(t, s.Close())
+			s = b3Store(t, dir, true)
+			if s.ns.gen == nil || s.ns.obj.pages() == 0 || s.ns.objMut.n != 0 {
+				t.Fatal("did not reopen actual immutable namespace")
+			}
+			t.Logf("MA538 fixture=%s keys=%d digest=%x pages=%d", name, len(keys), h.Sum(nil), s.ns.obj.pages())
+			check := func(k, want string) {
+				e, err := s.lookupObject(b, k)
+				if want == "" {
+					if e != nil || !errors.Is(err, errNoSuchKey) {
+						t.Fatalf("miss mismatch %q: %v", k, err)
+					}
+				} else if err != nil || e == nil || e.size != int64(len(k)) || strings.Trim(e.etag, "\"") != want {
+					t.Fatalf("metadata mismatch %q: %v", k, err)
+				}
+			}
+			for _, k := range keys {
+				check(k, etags[k])
+			}
+			cachedReads := s.ns.gen.reads.Load()
+			type point struct{ key, value string }
+			const count = 4096
+			for _, mode := range []string{"hit", "miss", "mixed"} {
+				q := make([]point, count)
+				for i := range q {
+					k := keys[(i*113+17)%len(keys)]
+					if mode == "miss" || (mode == "mixed" && i%4 == 1) {
+						k += "~audit-absent"
+					}
+					q[i] = point{k, etags[k]}
+				}
+				for r := range 4 {
+					runtime.GC()
+					var a, z runtime.MemStats
+					runtime.ReadMemStats(&a)
+					c0, w0 := ma483CPU(t), time.Now()
+					for _, v := range q {
+						check(v.key, v.value)
+					}
+					cpu, wall := ma483CPU(t)-c0, time.Since(w0)
+					runtime.ReadMemStats(&z)
+					if cachedReads != s.ns.gen.reads.Load() {
+						t.Fatal("timed page read was not cache-resident")
+					}
+					t.Logf("MA538 cell=%s mode=%s repeat=%d reads=%d cpuNS=%d wallNS=%d allocB=%d mallocs=%d", name, mode, r, count, cpu.Nanoseconds()/count, wall.Nanoseconds()/count, (z.TotalAlloc-a.TotalAlloc)/count, (z.Mallocs-a.Mallocs)/count)
+				}
+			}
+			var listed []string
+			pages, pivot := 0, ""
+			for {
+				p, err := s.ListObjectsV2(b, "", "", pivot, 113)
+				mustOK(t, err)
+				pages++
+				for _, row := range p.contents {
+					listed = append(listed, row.key)
+				}
+				if !p.truncated {
+					break
+				}
+				if p.lastConsumedKey <= pivot {
+					t.Fatal("listing failed to advance")
+				}
+				pivot = p.lastConsumedKey
+			}
+			if len(listed) != len(keys) {
+				t.Fatal("LIST count differs")
+			}
+			for i, k := range keys {
+				if listed[i] != k {
+					t.Fatal("LIST ordering differs")
+				}
+			}
+			creds := Credentials{AccessKeyID: "audit-fixture-key", SecretAccessKey: "ephemeral-local-test-only"}
+			sign := testSigner{accessKey: creds.AccessKeyID, secretKey: creds.SecretAccessKey, region: defaultRegion}
+			ts := httptest.NewServer(NewServer(s, creds, defaultRegion))
+			defer ts.Close()
+			client := ts.Client()
+			const nRequests = 24
+			for i := range nRequests {
+				k := keys[(i*149+31)%len(keys)]
+				want := http.StatusOK
+				if i%3 == 2 {
+					k += "~audit-absent"
+					want = http.StatusNotFound
+				}
+				target := (&url.URL{Path: "/" + b + "/" + k}).EscapedPath()
+				r := doSignedRequest(t, client, ts.URL, sign, http.MethodHead, target, nil, nil)
+				body, err := io.ReadAll(r.Body)
+				r.Body.Close()
+				mustOK(t, err)
+				if r.StatusCode != want || len(body) != 0 || (want == http.StatusOK && strings.Trim(r.Header.Get("ETag"), "\"") != etags[k]) {
+					t.Fatalf("signed HEAD mismatch: %q status %d want %d", k, r.StatusCode, want)
+				}
+			}
+			out := doListObjectsV2(t, client, ts.URL, sign, b, "")
+			first := min(len(keys), 1000)
+			if len(out.Contents) != first {
+				t.Fatal("signed LIST length differs")
+			}
+			for i, k := range keys[:first] {
+				if !bytes.Equal([]byte(out.Contents[i].Key), []byte(k)) {
+					t.Fatal("signed LIST order differs")
+				}
+			}
+			t.Logf("MA538 verified=%s nativeListKeys=%d listPages=%d signedHead=%d signedList=%d", name, len(listed), pages, nRequests, first)
+		})
+	}
+}

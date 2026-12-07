@@ -15,6 +15,13 @@ import (
 	"testing"
 )
 
+func ma534OK(t testing.TB, e error) {
+	t.Helper()
+	if e != nil {
+		t.Fatal(e)
+	}
+}
+
 func ma534OriginalFind(p nsPage, key string) ([]byte, bool, error) {
 	pos, e := p.startFor(key)
 	if e != nil {
@@ -54,10 +61,10 @@ func ma534Names(t testing.TB, mode string) []string {
 		file = "lua-5.4.9.tar.gz"
 	}
 	f, e := os.Open(filepath.Join(dir, file))
-	mustOK(t, e)
+	ma534OK(t, e)
 	defer f.Close()
 	z, e := gzip.NewReader(f)
-	mustOK(t, e)
+	ma534OK(t, e)
 	defer z.Close()
 	r := tar.NewReader(z)
 	keys := map[string]bool{}
@@ -66,7 +73,7 @@ func ma534Names(t testing.TB, mode string) []string {
 		if e == io.EOF {
 			break
 		}
-		mustOK(t, e)
+		ma534OK(t, e)
 		if h.Typeflag != tar.TypeReg {
 			continue
 		}
@@ -95,10 +102,10 @@ func ma534Build(t testing.TB, mode string) ma534Corpus {
 	w := nsTableWriter{out: &nsFileOut{bw: bw, h: sha256.New()}}
 	for i, k := range c.keys {
 		c.ids[k] = uint64(i + 1)
-		mustOK(t, w.add([]byte(k), binary.LittleEndian.AppendUint64(nil, uint64(i+1))))
+		ma534OK(t, w.add([]byte(k), binary.LittleEndian.AppendUint64(nil, uint64(i+1))))
 	}
-	mustOK(t, w.flush())
-	mustOK(t, bw.Flush())
+	ma534OK(t, w.flush())
+	ma534OK(t, bw.Flush())
 	for i, off := range w.dir.Off {
 		start := uint32(0)
 		if i > 0 {
@@ -110,9 +117,9 @@ func ma534Build(t testing.TB, mode string) ma534Corpus {
 			next = w.dir.Keys[w.dir.Ends[i]:w.dir.Ends[i+1]]
 		}
 		raw := file.Bytes()[off : off+uint64(w.dir.Len[i])]
-		mustOK(t, nsValidatePage(raw, key, next))
+		ma534OK(t, nsValidatePage(raw, key, next))
 		p, e := nsParsePage(raw)
-		mustOK(t, e)
+		ma534OK(t, e)
 		c.pages = append(c.pages, p)
 		c.first = append(c.first, string(key))
 	}
@@ -136,9 +143,9 @@ func TestMA534FrontcodedPoints(t *testing.T) {
 				for _, k := range []string{k0, k0 + "~not-present", k0[:len(k0)/2]} {
 					p := c.page(k)
 					a, x, e := ma534OriginalFind(p, k)
-					mustOK(t, e)
+					ma534OK(t, e)
 					b, y, e := p.find(k)
-					mustOK(t, e)
+					ma534OK(t, e)
 					if x != y || !bytes.Equal(a, b) || x != (c.ids[k] != 0) {
 						t.Fatalf("exact lookup differs for %q", k)
 					}

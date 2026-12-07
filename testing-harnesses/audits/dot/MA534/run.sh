@@ -5,8 +5,8 @@ exec 9>"$d/.small-native-compiler.lock";flock 9
 mkdir -p "$o/native"
 test -s "$o/native/zeros3.go" || cp -al "$d/ma519/native/." "$o/native/"
 cd "$o/native"
-sha256sum -c "$d/ma519/raw/source.sha256"
-cp zeros3.go independent.tmp;mv independent.tmp zeros3.go
+(cd "$d/ma519/native"; sha256sum -c "$d/ma519/raw/source.sha256")
+cp "$d/ma519/native/zeros3.go" independent.tmp;mv independent.tmp zeros3.go
 git apply --no-index --check "$o/code/ma534-prefix-point-lookup.patch"
 git apply --no-index "$o/code/ma534-prefix-point-lookup.patch"
 sha256sum zeros3.go >"$o/raw/before-id.sha256"

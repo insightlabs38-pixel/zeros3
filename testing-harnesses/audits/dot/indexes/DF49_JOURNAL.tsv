@@ -227,3 +227,5 @@ LR266-ACTIVE	47bf7dae164d56ef020d18b1bc479ad840a2aa81bb67c5fde5a4cc30b5748985	tr
 MA531-RESULT	47bf7dae164d56ef020d18b1bc479ad840a2aa81bb67c5fde5a4cc30b5748985	actual raw page overlap geometry	2048 exact; 8250 vs 10674 median unused at 8KiB two real writers	COMPLETE	../MA531/RESULT.md
 MA532-ACTIVE	47bf7dae164d56ef020d18b1bc479ad840a2aa81bb67c5fde5a4cc30b5748985	short raw page owned slice	isolated validated byte write, exact final copy only	ACTIVE	../MA532/PLAN.md
 LR268-RESULT	selected namespace V4 framing accounting	OptFSST-inspired table and DP after native prefix subtraction	20 cells 141522 exact; 0.67% combined at metadata payload; DP 39 bytes	NEGATIVE_WITH_EVIDENCE	../LR268/RESULT.md
+MA534-RESULT	1dd220e0e33ee35e21eb3289e2358c3e1891a3bc21620ffddb24e11cbf7fd2ea	front-coded points without reconstruction	26103 exact; Lua 264 to127ns curl591 to311ns purely in cached pages	APP_QUALIFICATION_PENDING	../MA534/RESULT.md
+MA538-ACTIVE	1dd220e0e33ee35e21eb3289e2358c3e1891a3bc21620ffddb24e11cbf7fd2ea	physical namespace and loopback transfer of MA534	actual reopened generation, signed HEAD/LIST exact, composite timing controls	ACTIVE	../MA538/PLAN.md
