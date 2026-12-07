@@ -1,0 +1,28 @@
+package main
+
+import (
+	"reflect"
+	"testing"
+	"unsafe"
+)
+
+func TestMA537Layouts(t *testing.T) {
+	plain := repPQlayout{}
+	width := repPQlayout{ValWidth: true, ValBW: 7}
+	for _, tc := range []struct {
+		layout   repPQlayout
+		explicit bool
+	}{
+		{plain, false}, {width, false},
+		{repPQlayout{LvlExpl: true, LvlHdrs: []uint64{}, LvlPad: []uint32{}}, true},
+		{repPQlayout{LvlExpl: true, LvlHdrs: []uint64{3, 13}, LvlPad: []uint32{1}, ValExpl: true, ValHdrs: []uint64{7}, ValPad: []uint32{2}, ValBW: 7}, true},
+		{repPQlayout{Delta: []byte{4, 7, 15}}, true},
+	} {
+		s := repPQcompactSegLayout(tc.layout)
+		if (s.extra != nil) != tc.explicit || !reflect.DeepEqual(s.expand(), tc.layout) {
+			t.Fatal("layout parity or residency changed")
+		}
+	}
+	t.Logf("MA537 segment_B=%d hot_layout_B=%d extended_B=%d baseline_layout_B=%d",
+		unsafe.Sizeof(repPQSeg{}), unsafe.Sizeof(repPQsegLayout{}), unsafe.Sizeof(repPQsegLayoutExtra{}), unsafe.Sizeof(repPQlayout{}))
+}

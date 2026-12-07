@@ -1,0 +1,142 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -137242,8 +137242,9 @@
+ 			return nil, err
+ 		}
+ 		var ok1, ok2 bool
+-		levels, ok1 = repPQencodeLevels(pg, cs.spec, pc.defs, s.Lay)
+-		values, ok2 = repPQencodeValues(pg, cs.spec, dd, &pc, s.Lay)
++		lay := s.Lay.expand()
++		levels, ok1 = repPQencodeLevels(pg, cs.spec, pc.defs, lay)
++		values, ok2 = repPQencodeValues(pg, cs.spec, dd, &pc, lay)
+ 		if !ok1 || !ok2 {
+ 			return nil, repPQrecipeErr("page layout does not apply to its values")
+ 		}
+@@ -137897,7 +137898,7 @@
+ 	sk := &repPQsink{
+ 		value: func(rec []byte) error { return e.vs[ci].add(rec, 1) },
+ 		page: func(i int, pi *repPQPageInfo, values []byte, comp repPQCompRec, hdr []byte) error {
+-			s := repPQSeg{Col: ci, Hdr: append([]byte(nil), hdr...), Comp: comp.ID, Lay: pi.Lay.retained(), Present: pi.Present}
++			s := repPQSeg{Col: ci, Hdr: append([]byte(nil), hdr...), Comp: comp.ID, Lay: repPQcompactSegLayout(pi.Lay.retained()), Present: pi.Present}
+ 			s.Stream = comp.ID == repPQCompLZ4Rec && len(comp.LZ4) > 0 && comp.LZ4[0] == repPQbrStreamTag
+ 			var err error
+ 			if repPQcompNeedsMember(comp.ID) {
+@@ -139401,6 +139402,44 @@
+ 	repPQSegDict      uint8 = 5 // a logical dictionary page
+ )
+ 
++// Ordinary, width-only and nondata segments carry no slice backing
++// descriptors. Explicit run headers, padding and DELTA prefixes use an
++// operation-local immutable extra after construction.
++type repPQsegLayout struct {
++	LvlExpl, ValExpl, ValWidth bool
++	ValBW                      int
++	extra                      *repPQsegLayoutExtra
++}
++
++type repPQsegLayoutExtra struct {
++	Delta            []byte
++	LvlHdrs, ValHdrs []uint64
++	LvlPad, ValPad   []uint32
++}
++
++func (l *repPQsegLayout) ensureExtra() *repPQsegLayoutExtra {
++	if l.extra == nil {
++		l.extra = new(repPQsegLayoutExtra)
++	}
++	return l.extra
++}
++
++func repPQcompactSegLayout(l repPQlayout) repPQsegLayout {
++	s := repPQsegLayout{LvlExpl: l.LvlExpl, ValExpl: l.ValExpl, ValWidth: l.ValWidth, ValBW: l.ValBW}
++	if l.Delta != nil || l.LvlHdrs != nil || l.LvlPad != nil || l.ValHdrs != nil || l.ValPad != nil {
++		s.extra = &repPQsegLayoutExtra{l.Delta, l.LvlHdrs, l.ValHdrs, l.LvlPad, l.ValPad}
++	}
++	return s
++}
++
++func (l repPQsegLayout) expand() repPQlayout {
++	p := repPQlayout{LvlExpl: l.LvlExpl, ValExpl: l.ValExpl, ValWidth: l.ValWidth, ValBW: l.ValBW}
++	if e := l.extra; e != nil {
++		p.Delta, p.LvlHdrs, p.ValHdrs, p.LvlPad, p.ValPad = e.Delta, e.LvlHdrs, e.ValHdrs, e.LvlPad, e.ValPad
++	}
++	return p
++}
++
+ // Port source: zeros3-z3/parquetz3/recipe.go
+ // Seg is one segment of the recipe.
+ type repPQSeg struct {
+@@ -139412,7 +139451,7 @@
+ 	Hdr          []byte // raw PageHeader bytes (SegOpaque, SegData, SegDict)
+ 	Comp         uint8  // compression id
+ 	CompMember   int    // member of the explicit compression recipe (CompSnapCmds, CompZstd)
+-	Lay          repPQlayout
++	Lay          repPQsegLayout
+ 	Present      int  // non-null values of a SegData page
+ 	DictExplicit bool // SegDict: the dictionary body is a component
+ 	Stream       bool // the compression member is a streaming-Brotli recipe: the recipe is version 3 (set by the encoder only)
+@@ -139613,23 +139652,24 @@
+ 					b = binary.AppendUvarint(b, uint64(s.Member))
+ 				}
+ 			} else {
++				lay := s.Lay.expand()
+ 				col := &r.Cols[s.Col]
+ 				if col.MaxDef > 0 {
+ 					b = binary.AppendUvarint(b, uint64(s.Present))
+-					if s.Lay.LvlExpl {
+-						b = repPQappendExplicit(b, s.Lay.LvlHdrs, s.Lay.LvlPad, bits.Len(uint(col.MaxDef)))
++					if lay.LvlExpl {
++						b = repPQappendExplicit(b, lay.LvlHdrs, lay.LvlPad, bits.Len(uint(col.MaxDef)))
+ 					}
+ 				}
+-				if len(s.Lay.Delta) > 0 {
+-					b = repPQappendUv(b, uint64(len(s.Lay.Delta)))
+-					b = append(b, s.Lay.Delta...)
++				if len(lay.Delta) > 0 {
++					b = repPQappendUv(b, uint64(len(lay.Delta)))
++					b = append(b, lay.Delta...)
+ 				}
+-				if s.Lay.ValWidth {
+-					b = append(b, byte(s.Lay.ValBW))
++				if lay.ValWidth {
++					b = append(b, byte(lay.ValBW))
+ 				}
+-				if s.Lay.ValExpl {
+-					b = append(b, byte(s.Lay.ValBW))
+-					b = repPQappendExplicit(b, s.Lay.ValHdrs, s.Lay.ValPad, s.Lay.ValBW)
++				if lay.ValExpl {
++					b = append(b, byte(lay.ValBW))
++					b = repPQappendExplicit(b, lay.ValHdrs, lay.ValPad, lay.ValBW)
+ 				}
+ 			}
+ 			sz.Layout += int64(len(b) - m)
+@@ -139897,13 +139937,17 @@
+ 				}
+ 				s.Present = int(r.uv(n))
+ 				if s.Lay.LvlExpl {
+-					s.Lay.LvlHdrs, s.Lay.LvlPad = r.explicit(bits.Len(uint(col.MaxDef)), 1<<22)
++					extra := s.Lay.ensureExtra()
++					extra.LvlHdrs, extra.LvlPad = r.explicit(bits.Len(uint(col.MaxDef)), 1<<22)
+ 				}
+ 			} else if s.Lay.LvlExpl {
+ 				r.fail("segment %d: explicit levels without levels", i)
+ 			}
+ 			if s.Page.Enc == repPQEncDeltaLenBA {
+-				s.Lay.Delta = r.take(r.uv(uint64(lim.MaxPage)))
++				delta := r.take(r.uv(uint64(lim.MaxPage)))
++				if delta != nil {
++					s.Lay.ensureExtra().Delta = delta
++				}
+ 			}
+ 			if s.Lay.ValWidth {
+ 				s.Lay.ValBW = int(r.byte())
+@@ -139916,7 +139960,8 @@
+ 				if s.Lay.ValBW > 32 {
+ 					r.fail("segment %d: index width %d", i, s.Lay.ValBW)
+ 				}
+-				s.Lay.ValHdrs, s.Lay.ValPad = r.explicit(s.Lay.ValBW, 1<<22)
++				extra := s.Lay.ensureExtra()
++				extra.ValHdrs, extra.ValPad = r.explicit(s.Lay.ValBW, 1<<22)
+ 			}
+ 			s.VPos, s.LPos, s.DictSeg = vpos[s.Col], lpos[s.Col], lastDict[s.Col]
+ 			vpos[s.Col] += uint64(s.Present)
