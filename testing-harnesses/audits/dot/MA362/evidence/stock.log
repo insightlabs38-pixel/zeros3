@@ -1,0 +1,21 @@
+=== RUN   TestMA362OffloadedSpanFallback
+    ma362_fallback_test.go:77: eligible fresh partials 4; successful whole target record proofs 8
+--- PASS: TestMA362OffloadedSpanFallback (0.25s)
+=== RUN   TestDF23NativeRemoteSpans
+    zeros3_df23_codec_test.go:373: LZRC 4 KiB range: 25600 remote bytes per read
+--- PASS: TestDF23NativeRemoteSpans (3.50s)
+=== RUN   TestDF23RemoteSpanRaw
+    zeros3_df23_test.go:120: 4 KiB range: 28672 remote bytes per read with the read index, 88064 without
+--- PASS: TestDF23RemoteSpanRaw (0.30s)
+=== RUN   TestDF23RemoteSpanFaults
+2026/12/07 01:33:59 zeros3: read index of offloaded pack 40e0875f4508f8a8c540c35dd30afc6b0155821e74afcadae9e79365d5c90f8d does not match its sidecar; reading records whole
+2026/12/07 01:33:59 zeros3: read index of offloaded pack 02d76378e57b86465b60e6432293f14e8effb385bdf001ca06d9ac5d82fb3090 does not match its sidecar; reading records whole
+2026/12/07 01:33:59 zeros3: read index of offloaded pack 40e0875f4508f8a8c540c35dd30afc6b0155821e74afcadae9e79365d5c90f8d does not match its sidecar; reading records whole
+2026/12/07 01:33:59 zeros3: read index of offloaded pack 52bccff860aff877ae65c4c5f746db5f10fef82381ebd092ba7bfb75bf4e62e9 does not match its sidecar; reading records whole
+2026/12/07 01:33:59 zeros3: read index of offloaded pack bdc7bfb055ec36321fce5171ae91183cc7fccac70017d5f94e8d00a80b76ab1e does not match its sidecar; reading records whole
+--- PASS: TestDF23RemoteSpanFaults (0.21s)
+=== RUN   TestDF23RemoteSpanBlocked
+    zeros3_df23_test.go:212: blocked 4 KiB range: 25600 remote bytes per read
+--- PASS: TestDF23RemoteSpanBlocked (0.42s)
+PASS
+ok  	zeros3	4.681s

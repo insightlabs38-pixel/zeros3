@@ -1,0 +1,42 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -1891,16 +1891,25 @@
+ // primary copy that spanReadable accepts is read in part, anything else (or a failed block) whole
+ // by casRead.
+ func (s *Store) casReadSpan(sum [32]byte, logical, off, n int64, w *packWindows) (data []byte, at int64, whole bool, err error) {
++	if data, at, ok := s.tryCasReadSpan362(sum, logical, off, n, w); ok {
++		return data, at, false, nil
++	}
++	data, err = s.casReadWin(sum, w)
++	return data, 0, true, err
++}
++
++// A caller with its own whole-chunk path should not read and then discard
++// the same fallback. Keep this branch limited to authenticated spans.
++func (s *Store) tryCasReadSpan362(sum [32]byte, logical, off, n int64, w *packWindows) ([]byte, int64, bool) {
+ 	if !s.chunkRetired(sum) {
+ 		st := s.packSnap()
+ 		if loc, ok := packPrimary(s, st, nil, sum, logical); ok && st.spanReadable(loc) {
+ 			if data, at, err := st.readPackedSpan(sum, loc, off, n, s.packTrace, w); err == nil {
+-				return data, at, false, nil
++				return data, at, true
+ 			}
+ 		}
+ 	}
+-	data, err = s.casReadWin(sum, w)
+-	return data, 0, true, err
++	return nil, 0, false
+ }
+ 
+ // casReadWin is casRead whose primary hot packed copy is read through the
+@@ -51493,8 +51502,8 @@
+ 		return nil, false // cached, or read recently: the whole read lets the cache admit it
+ 	}
+ 	m.prefetchRemote(i) // the range's other chunks travel with this one
+-	data, at, whole, err := m.s.casReadSpan(sum, length, lo, hi-lo, nil)
+-	if err != nil || whole || at > lo || at+int64(len(data)) < hi {
++	data, at, partial := m.s.tryCasReadSpan362(sum, length, lo, hi-lo, nil)
++	if !partial || at > lo || at+int64(len(data)) < hi {
+ 		return nil, false // the whole-chunk path decides, and reports any failure
+ 	}
+ 	return data[lo-at : hi-at], true
