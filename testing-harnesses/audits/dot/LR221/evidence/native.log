@@ -1,0 +1,14 @@
+=== RUN   TestLR221ArchivePairedPhysicalRecipe
+=== RUN   TestLR221ArchivePairedPhysicalRecipe/testing-harnesses/deep-frontier/DF20/raw/logs.tar.gz
+    lr221_archive_pair_physical_test.go:76: LR221 authentic archive sha256=df60beadc6f05860ae7eed12aca7f2ba6b7572132005e637db7ddea27daacc72 bytes=135362 inflated=1085440
+    lr221_archive_pair_physical_test.go:165: LR221 matched=false base=135362 target=155593 frames=50 translated=0 directory=5033/3092 pack_bytes=301492/299557 allocated=303104/303104 paired_cdc_pack=291922 paired_cdc_allocated=294912
+    lr221_archive_pair_physical_test.go:165: LR221 matched=true base=155579 target=155593 frames=50 translated=17 directory=9305/6182 pack_bytes=171550/167868 allocated=172032/167936 paired_cdc_pack=312138 paired_cdc_allocated=315392
+=== RUN   TestLR221ArchivePairedPhysicalRecipe/testing-harnesses/deep-frontier/DF21/raw/life/lanes.tar.gz
+    lr221_archive_pair_physical_test.go:76: LR221 authentic archive sha256=3fc3f69d9c8aca1458bb4679b4f4f108b5824709f91953789d876e745307ef93 bytes=275115 inflated=3266560
+    lr221_archive_pair_physical_test.go:165: LR221 matched=false base=275115 target=306983 frames=149 translated=0 directory=11705/6803 pack_bytes=607099/602197 allocated=610304/606208 paired_cdc_pack=583589 paired_cdc_allocated=585728
+    lr221_archive_pair_physical_test.go:165: LR221 matched=true base=306970 target=306983 frames=149 translated=50 directory=23911/15991 pack_bytes=345863/337936 allocated=348160/339968 paired_cdc_pack=555570 paired_cdc_allocated=557056
+--- PASS: TestLR221ArchivePairedPhysicalRecipe (0.66s)
+    --- PASS: TestLR221ArchivePairedPhysicalRecipe/testing-harnesses/deep-frontier/DF20/raw/logs.tar.gz (0.33s)
+    --- PASS: TestLR221ArchivePairedPhysicalRecipe/testing-harnesses/deep-frontier/DF21/raw/life/lanes.tar.gz (0.32s)
+PASS
+ok  	zeros3	0.777s

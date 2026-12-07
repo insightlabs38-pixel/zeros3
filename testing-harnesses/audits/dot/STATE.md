@@ -7,3 +7,4 @@
 - Coordination: DF49 remains active at dbd29fa4925d850dda39c0e5c59b132b87b0b29b, static checks passed, authority replay pending. No port before explicit closure. The Duet work stays independent.
 - Full sequence and artifact links: [DF48 journal](indexes/DF48_JOURNAL.tsv). Prior-state history stays in the branch, not in this checkpoint.
 - [LR220](LR220/README.md) verified physical replay economics in fsynced native packs; confirm against paired archives before selecting any recipe format.
+- [LR221](LR221/README.md) measured attached-basis pairs on actual native packs. Matched compression settings bring the win; hold the preview until naturally related releases confirm it.
