@@ -1,0 +1,106 @@
+=== RUN   TestMA461SeekModel
+    ma461_seek_model_test.go:38: selected raw segment 54, next modeled segment 55
+=== RUN   TestMA461SeekModel/reach=true
+=== RUN   TestMA461SeekModel/reach=true/raw-only
+    ma461_seek_model_test.go:72: MA461 raw-only reach=true output_B=4096 plain_B=262144 unit_B=0 ns=612139 alloc_B=1646454 alloc_n=175
+=== RUN   TestMA461SeekModel/reach=true/through-model
+    ma461_seek_model_test.go:72: MA461 through-model reach=true output_B=123907 plain_B=1184489 unit_B=937 ns=405414664 alloc_B=39224888 alloc_n=543
+=== RUN   TestMA461SeekModel/reach=true/model-only
+    ma461_seek_model_test.go:72: MA461 model-only reach=true output_B=4096 plain_B=1309680 unit_B=9276 ns=22212445 alloc_B=40328888 alloc_n=827
+=== RUN   TestMA461SeekModel/reach=false
+=== RUN   TestMA461SeekModel/reach=false/raw-only
+    ma461_seek_model_test.go:72: MA461 raw-only reach=false output_B=4096 plain_B=262144 unit_B=0 ns=805536 alloc_B=1650080 alloc_n=175
+=== RUN   TestMA461SeekModel/reach=false/through-model
+    ma461_seek_model_test.go:72: MA461 through-model reach=false output_B=123907 plain_B=1187840 unit_B=937 ns=20402592 alloc_B=39671358 alloc_n=544
+=== RUN   TestMA461SeekModel/reach=false/model-only
+    ma461_seek_model_test.go:72: MA461 model-only reach=false output_B=4096 plain_B=1310720 unit_B=9276 ns=19266926 alloc_B=40328888 alloc_n=827
+--- PASS: TestMA461SeekModel (1.33s)
+    --- PASS: TestMA461SeekModel/reach=true (0.73s)
+        --- PASS: TestMA461SeekModel/reach=true/raw-only (0.11s)
+        --- PASS: TestMA461SeekModel/reach=true/through-model (0.43s)
+        --- PASS: TestMA461SeekModel/reach=true/model-only (0.18s)
+    --- PASS: TestMA461SeekModel/reach=false (0.37s)
+        --- PASS: TestMA461SeekModel/reach=false/raw-only (0.12s)
+        --- PASS: TestMA461SeekModel/reach=false/through-model (0.12s)
+        --- PASS: TestMA461SeekModel/reach=false/model-only (0.13s)
+=== RUN   TestMA462RestartTables
+=== RUN   TestMA462RestartTables/lua-3.zst
+    ma462_restart_tables_test.go:103: MA462 lua-3.zst def_sites=11 orig=33 unique=11 timed_ranges=6 ns=86933669 alloc_B=162369304 alloc_n=6553
+=== RUN   TestMA462RestartTables/lua-9.zst
+    ma462_restart_tables_test.go:103: MA462 lua-9.zst def_sites=19 orig=57 unique=32 timed_ranges=7 ns=117428445 alloc_B=189833720 alloc_n=8065
+=== RUN   TestMA462RestartTables/nginx-3.zst
+    ma462_restart_tables_test.go:103: MA462 nginx-3.zst def_sites=29 orig=87 unique=29 timed_ranges=8 ns=217908973 alloc_B=325423408 alloc_n=4246
+=== RUN   TestMA462RestartTables/nginx-9.zst
+    ma462_restart_tables_test.go:103: MA462 nginx-9.zst def_sites=37 orig=111 unique=61 timed_ranges=8 ns=271037336 alloc_B=419679760 alloc_n=4339
+=== RUN   TestMA462RestartTables/zlib-3.zst
+    ma462_restart_tables_test.go:103: MA462 zlib-3.zst def_sites=111 orig=333 unique=111 timed_ranges=9 ns=75494792 alloc_B=228233456 alloc_n=2181
+=== RUN   TestMA462RestartTables/zlib-9.zst
+    ma462_restart_tables_test.go:103: MA462 zlib-9.zst def_sites=61 orig=183 unique=83 timed_ranges=9 ns=185359632 alloc_B=397906088 alloc_n=5418
+=== RUN   TestMA462RestartTables/curl-3.zst
+    ma462_restart_tables_test.go:103: MA462 curl-3.zst def_sites=32 orig=96 unique=32 timed_ranges=8 ns=162948345 alloc_B=324884744 alloc_n=4358
+=== RUN   TestMA462RestartTables/curl-9.zst
+    ma462_restart_tables_test.go:103: MA462 curl-9.zst def_sites=58 orig=174 unique=79 timed_ranges=9 ns=229032569 alloc_B=481236088 alloc_n=5964
+--- PASS: TestMA462RestartTables (6.75s)
+    --- PASS: TestMA462RestartTables/lua-3.zst (0.46s)
+    --- PASS: TestMA462RestartTables/lua-9.zst (0.45s)
+    --- PASS: TestMA462RestartTables/nginx-3.zst (1.28s)
+    --- PASS: TestMA462RestartTables/nginx-9.zst (0.80s)
+    --- PASS: TestMA462RestartTables/zlib-3.zst (0.60s)
+    --- PASS: TestMA462RestartTables/zlib-9.zst (1.30s)
+    --- PASS: TestMA462RestartTables/curl-3.zst (0.68s)
+    --- PASS: TestMA462RestartTables/curl-9.zst (1.17s)
+PASS
+ok  	zeros3	8.101s
+=== RUN   TestMA461SeekModel
+    ma461_seek_model_test.go:38: selected raw segment 54, next modeled segment 55
+=== RUN   TestMA461SeekModel/reach=true
+=== RUN   TestMA461SeekModel/reach=true/raw-only
+    ma461_seek_model_test.go:72: MA461 raw-only reach=true output_B=4096 plain_B=262144 unit_B=0 ns=766330 alloc_B=1646244 alloc_n=175
+=== RUN   TestMA461SeekModel/reach=true/through-model
+    ma461_seek_model_test.go:72: MA461 through-model reach=true output_B=123907 plain_B=1184489 unit_B=937 ns=22211517 alloc_B=39224894 alloc_n=543
+=== RUN   TestMA461SeekModel/reach=true/model-only
+    ma461_seek_model_test.go:72: MA461 model-only reach=true output_B=4096 plain_B=1309680 unit_B=9276 ns=21248696 alloc_B=40328888 alloc_n=827
+=== RUN   TestMA461SeekModel/reach=false
+=== RUN   TestMA461SeekModel/reach=false/raw-only
+    ma461_seek_model_test.go:72: MA461 raw-only reach=false output_B=4096 plain_B=262144 unit_B=0 ns=644350 alloc_B=1647954 alloc_n=175
+=== RUN   TestMA461SeekModel/reach=false/through-model
+    ma461_seek_model_test.go:72: MA461 through-model reach=false output_B=123907 plain_B=1187840 unit_B=937 ns=20258556 alloc_B=39671358 alloc_n=544
+=== RUN   TestMA461SeekModel/reach=false/model-only
+    ma461_seek_model_test.go:72: MA461 model-only reach=false output_B=4096 plain_B=1310720 unit_B=9276 ns=20042478 alloc_B=40328968 alloc_n=827
+--- PASS: TestMA461SeekModel (1.02s)
+    --- PASS: TestMA461SeekModel/reach=true (0.37s)
+        --- PASS: TestMA461SeekModel/reach=true/raw-only (0.11s)
+        --- PASS: TestMA461SeekModel/reach=true/through-model (0.13s)
+        --- PASS: TestMA461SeekModel/reach=true/model-only (0.12s)
+    --- PASS: TestMA461SeekModel/reach=false (0.38s)
+        --- PASS: TestMA461SeekModel/reach=false/raw-only (0.12s)
+        --- PASS: TestMA461SeekModel/reach=false/through-model (0.13s)
+        --- PASS: TestMA461SeekModel/reach=false/model-only (0.14s)
+=== RUN   TestMA462RestartTables
+=== RUN   TestMA462RestartTables/lua-3.zst
+    ma462_restart_tables_test.go:103: MA462 lua-3.zst def_sites=11 orig=33 unique=11 timed_ranges=6 ns=85056071 alloc_B=162369248 alloc_n=6553
+=== RUN   TestMA462RestartTables/lua-9.zst
+    ma462_restart_tables_test.go:103: MA462 lua-9.zst def_sites=19 orig=57 unique=32 timed_ranges=7 ns=100974634 alloc_B=189833984 alloc_n=8067
+=== RUN   TestMA462RestartTables/nginx-3.zst
+    ma462_restart_tables_test.go:103: MA462 nginx-3.zst def_sites=29 orig=87 unique=29 timed_ranges=8 ns=165558327 alloc_B=325153336 alloc_n=4247
+=== RUN   TestMA462RestartTables/nginx-9.zst
+    ma462_restart_tables_test.go:103: MA462 nginx-9.zst def_sites=37 orig=111 unique=61 timed_ranges=8 ns=484231847 alloc_B=419679776 alloc_n=4339
+=== RUN   TestMA462RestartTables/zlib-3.zst
+    ma462_restart_tables_test.go:103: MA462 zlib-3.zst def_sites=111 orig=333 unique=111 timed_ranges=9 ns=84010901 alloc_B=228638968 alloc_n=2182
+=== RUN   TestMA462RestartTables/zlib-9.zst
+    ma462_restart_tables_test.go:103: MA462 zlib-9.zst def_sites=61 orig=183 unique=83 timed_ranges=9 ns=188477204 alloc_B=398176424 alloc_n=5419
+=== RUN   TestMA462RestartTables/curl-3.zst
+    ma462_restart_tables_test.go:103: MA462 curl-3.zst def_sites=32 orig=96 unique=32 timed_ranges=8 ns=187503112 alloc_B=324884744 alloc_n=4358
+=== RUN   TestMA462RestartTables/curl-9.zst
+    ma462_restart_tables_test.go:103: MA462 curl-9.zst def_sites=58 orig=174 unique=79 timed_ranges=9 ns=249972941 alloc_B=481236088 alloc_n=5964
+--- PASS: TestMA462RestartTables (6.08s)
+    --- PASS: TestMA462RestartTables/lua-3.zst (0.82s)
+    --- PASS: TestMA462RestartTables/lua-9.zst (0.36s)
+    --- PASS: TestMA462RestartTables/nginx-3.zst (0.68s)
+    --- PASS: TestMA462RestartTables/nginx-9.zst (0.98s)
+    --- PASS: TestMA462RestartTables/zlib-3.zst (0.63s)
+    --- PASS: TestMA462RestartTables/zlib-9.zst (0.73s)
+    --- PASS: TestMA462RestartTables/curl-3.zst (1.04s)
+    --- PASS: TestMA462RestartTables/curl-9.zst (0.85s)
+PASS
+ok  	zeros3	7.121s
