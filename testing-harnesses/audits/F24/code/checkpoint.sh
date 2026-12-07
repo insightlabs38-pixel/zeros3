@@ -8,6 +8,7 @@ TOK=$(cat /home/user/F24_TOKEN)
 SRC=a43758fb9a605e0da132f2e5d9fc9589ea12a7dc
 SUBJ=${SUBJ:-"F24 active: checkpoint"}
 NOTE=${1:-}
+exec 9>/home/user/f24/ckpt.lock; flock -w 300 9
 cd "$PUB"
 git fetch -q origin audit/df-f7-f14
 REMOTE=$(git rev-parse origin/audit/df-f7-f14)
