@@ -1,0 +1,21 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -91740,6 +91740,8 @@
+ func (b *authRepBody) Size() int64 { return b.rec.Size }
+ 
+ // readSeek reads p at off through the representation's seek index; ok is false when it has none.
++var lr285ShapeObserver func([32]byte, int64, int64)
++
+ func (b *authRepBody) readSeek(p []byte, off int64) (n int, ok bool, err error) {
+ 	if off >= b.rec.Size {
+ 		return 0, true, io.EOF
+@@ -91779,6 +91781,9 @@
+ 		if read == nil {
+ 			return 0, false, nil
+ 		}
++		if call.Rep.Kind == repKindParquet && lr285ShapeObserver != nil {
++			lr285ShapeObserver(call.ID, off, want)
++		}
+ 		if err := read(repAppendWriter{&buf}); err != nil {
+ 			return 0, true, err
+ 		}
