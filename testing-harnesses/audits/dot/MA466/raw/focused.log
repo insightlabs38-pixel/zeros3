@@ -1,0 +1,130 @@
+=== RUN   TestLR245ALPInterop
+=== RUN   TestLR245ALPInterop/alp_extended.zstd.parquet
+    lr245_alp_compat_test.go:76: original_B=218992 logical_recipe_and_component_B=281015 components=50 alp_pages=30 alp_opaque=30 alp_native=0 alp_opaque_payload_B=150620
+=== RUN   TestLR245ALPInterop/byte_stream_split.zstd.parquet
+    lr245_alp_compat_test.go:76: original_B=4104 logical_recipe_and_component_B=5125 components=8 alp_pages=0 alp_opaque=0 alp_native=0 alp_opaque_payload_B=0
+--- PASS: TestLR245ALPInterop (0.09s)
+    --- PASS: TestLR245ALPInterop/alp_extended.zstd.parquet (0.08s)
+    --- PASS: TestLR245ALPInterop/byte_stream_split.zstd.parquet (0.01s)
+=== RUN   TestMA465ParquetFinish
+=== RUN   TestMA465ParquetFinish/pa_snappy_v2.parquet
+    ma465_parquet_finish_test.go:109: pages=45 v2=24 plain_v1_with_levels=0 comp_v1=21
+=== RUN   TestMA465ParquetFinish/pa_snappy_v1.parquet
+    ma465_parquet_finish_test.go:109: pages=45 v2=0 plain_v1_with_levels=0 comp_v1=45
+=== RUN   TestMA465ParquetFinish/pa_none_plain.parquet
+    ma465_parquet_finish_test.go:109: pages=24 v2=0 plain_v1_with_levels=24 comp_v1=0
+=== RUN   TestMA465ParquetFinish/pa_zstd_v1.parquet
+    ma465_parquet_finish_test.go:109: pages=45 v2=0 plain_v1_with_levels=0 comp_v1=45
+=== RUN   TestMA465ParquetFinish/pa_lz4_raw.parquet
+    ma465_parquet_finish_test.go:109: pages=45 v2=0 plain_v1_with_levels=0 comp_v1=45
+=== RUN   TestMA465ParquetFinish/nullable_plain.parquet
+    ma465_parquet_finish_test.go:109: pages=4 v2=0 plain_v1_with_levels=4 comp_v1=0
+=== RUN   TestMA465ParquetFinish/nullable_snappy.parquet
+    ma465_parquet_finish_test.go:109: pages=8 v2=0 plain_v1_with_levels=0 comp_v1=8
+=== RUN   TestMA465ParquetFinish/pa_rg500.parquet
+    ma465_parquet_finish_test.go:109: pages=90 v2=0 plain_v1_with_levels=0 comp_v1=90
+=== RUN   TestMA465ParquetFinish/dd_none.parquet
+    ma465_parquet_finish_test.go:109: pages=18 v2=0 plain_v1_with_levels=16 comp_v1=0
+=== RUN   TestMA465ParquetFinish/dd_snappy.parquet
+    ma465_parquet_finish_test.go:109: pages=18 v2=0 plain_v1_with_levels=0 comp_v1=18
+=== RUN   TestMA465ParquetFinish/dd_zstd.parquet
+    ma465_parquet_finish_test.go:109: pages=18 v2=0 plain_v1_with_levels=0 comp_v1=18
+--- PASS: TestMA465ParquetFinish (0.79s)
+    --- PASS: TestMA465ParquetFinish/pa_snappy_v2.parquet (0.06s)
+    --- PASS: TestMA465ParquetFinish/pa_snappy_v1.parquet (0.06s)
+    --- PASS: TestMA465ParquetFinish/pa_none_plain.parquet (0.02s)
+    --- PASS: TestMA465ParquetFinish/pa_zstd_v1.parquet (0.22s)
+    --- PASS: TestMA465ParquetFinish/pa_lz4_raw.parquet (0.06s)
+    --- PASS: TestMA465ParquetFinish/nullable_plain.parquet (0.00s)
+    --- PASS: TestMA465ParquetFinish/nullable_snappy.parquet (0.01s)
+    --- PASS: TestMA465ParquetFinish/pa_rg500.parquet (0.10s)
+    --- PASS: TestMA465ParquetFinish/dd_none.parquet (0.02s)
+    --- PASS: TestMA465ParquetFinish/dd_snappy.parquet (0.04s)
+    --- PASS: TestMA465ParquetFinish/dd_zstd.parquet (0.19s)
+=== RUN   TestMA466DictIndex
+=== RUN   TestMA466DictIndex/pa_snappy_v2.parquet
+    ma466_dict_index_test.go:45: inferred=21 distinct_keys=16260 bytes=143847
+=== RUN   TestMA466DictIndex/pa_snappy_v1.parquet
+    ma466_dict_index_test.go:45: inferred=21 distinct_keys=16260 bytes=143847
+=== RUN   TestMA466DictIndex/pa_none_plain.parquet
+    ma466_dict_index_test.go:45: inferred=0 distinct_keys=0 bytes=0
+=== RUN   TestMA466DictIndex/pa_zstd_v1.parquet
+    ma466_dict_index_test.go:45: inferred=21 distinct_keys=16260 bytes=143847
+=== RUN   TestMA466DictIndex/pa_lz4_raw.parquet
+    ma466_dict_index_test.go:45: inferred=21 distinct_keys=16260 bytes=143847
+=== RUN   TestMA466DictIndex/nullable_plain.parquet
+    ma466_dict_index_test.go:45: inferred=0 distinct_keys=0 bytes=0
+=== RUN   TestMA466DictIndex/nullable_snappy.parquet
+    ma466_dict_index_test.go:45: inferred=0 distinct_keys=0 bytes=0
+=== RUN   TestMA466DictIndex/pa_rg500.parquet
+    ma466_dict_index_test.go:45: inferred=42 distinct_keys=16785 bytes=146127
+=== RUN   TestMA466DictIndex/dd_none.parquet
+    ma466_dict_index_test.go:45: inferred=2 distinct_keys=40 bytes=280
+=== RUN   TestMA466DictIndex/dd_snappy.parquet
+    ma466_dict_index_test.go:45: inferred=2 distinct_keys=40 bytes=280
+=== RUN   TestMA466DictIndex/dd_zstd.parquet
+    ma466_dict_index_test.go:45: inferred=2 distinct_keys=40 bytes=280
+--- PASS: TestMA466DictIndex (0.85s)
+    --- PASS: TestMA466DictIndex/pa_snappy_v2.parquet (0.02s)
+    --- PASS: TestMA466DictIndex/pa_snappy_v1.parquet (0.02s)
+    --- PASS: TestMA466DictIndex/pa_none_plain.parquet (0.01s)
+    --- PASS: TestMA466DictIndex/pa_zstd_v1.parquet (0.63s)
+    --- PASS: TestMA466DictIndex/pa_lz4_raw.parquet (0.02s)
+    --- PASS: TestMA466DictIndex/nullable_plain.parquet (0.00s)
+    --- PASS: TestMA466DictIndex/nullable_snappy.parquet (0.00s)
+    --- PASS: TestMA466DictIndex/pa_rg500.parquet (0.02s)
+    --- PASS: TestMA466DictIndex/dd_none.parquet (0.01s)
+    --- PASS: TestMA466DictIndex/dd_snappy.parquet (0.01s)
+    --- PASS: TestMA466DictIndex/dd_zstd.parquet (0.10s)
+=== RUN   TestMA466ReplayEffects
+=== RUN   TestMA466ReplayEffects/pa_snappy_v2.parquet
+    ma466_replay_effects_test.go:40: size=140181 inferred=21 dictionary-range-starts=8
+=== RUN   TestMA466ReplayEffects/pa_snappy_v1.parquet
+    ma466_replay_effects_test.go:40: size=140094 inferred=21 dictionary-range-starts=8
+=== RUN   TestMA466ReplayEffects/pa_none_plain.parquet
+    ma466_replay_effects_test.go:40: size=173746 inferred=0 dictionary-range-starts=0
+=== RUN   TestMA466ReplayEffects/pa_zstd_v1.parquet
+    ma466_replay_effects_test.go:40: size=112599 inferred=21 dictionary-range-starts=8
+=== RUN   TestMA466ReplayEffects/pa_lz4_raw.parquet
+    ma466_replay_effects_test.go:40: size=140103 inferred=21 dictionary-range-starts=8
+=== RUN   TestMA466ReplayEffects/nullable_plain.parquet
+    ma466_replay_effects_test.go:40: size=68650 inferred=0 dictionary-range-starts=0
+=== RUN   TestMA466ReplayEffects/nullable_snappy.parquet
+    ma466_replay_effects_test.go:40: size=49669 inferred=0 dictionary-range-starts=0
+=== RUN   TestMA466ReplayEffects/pa_rg500.parquet
+    ma466_replay_effects_test.go:40: size=143400 inferred=42 dictionary-range-starts=8
+=== RUN   TestMA466ReplayEffects/dd_none.parquet
+    ma466_replay_effects_test.go:40: size=165017 inferred=2 dictionary-range-starts=2
+=== RUN   TestMA466ReplayEffects/dd_snappy.parquet
+    ma466_replay_effects_test.go:40: size=124131 inferred=2 dictionary-range-starts=2
+=== RUN   TestMA466ReplayEffects/dd_zstd.parquet
+    ma466_replay_effects_test.go:40: size=89159 inferred=2 dictionary-range-starts=2
+--- PASS: TestMA466ReplayEffects (0.31s)
+    --- PASS: TestMA466ReplayEffects/pa_snappy_v2.parquet (0.02s)
+    --- PASS: TestMA466ReplayEffects/pa_snappy_v1.parquet (0.02s)
+    --- PASS: TestMA466ReplayEffects/pa_none_plain.parquet (0.00s)
+    --- PASS: TestMA466ReplayEffects/pa_zstd_v1.parquet (0.11s)
+    --- PASS: TestMA466ReplayEffects/pa_lz4_raw.parquet (0.02s)
+    --- PASS: TestMA466ReplayEffects/nullable_plain.parquet (0.00s)
+    --- PASS: TestMA466ReplayEffects/nullable_snappy.parquet (0.00s)
+    --- PASS: TestMA466ReplayEffects/pa_rg500.parquet (0.02s)
+    --- PASS: TestMA466ReplayEffects/dd_none.parquet (0.01s)
+    --- PASS: TestMA466ReplayEffects/dd_snappy.parquet (0.02s)
+    --- PASS: TestMA466ReplayEffects/dd_zstd.parquet (0.09s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:151: K: 3487 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:151: P: 536 declarations, digest 2c4e8e454ba73a9a, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:151: D: 153 declarations, digest 46a14a237d863b23, escapes []
+    zeros3_df45_test.go:151: F: 4009 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:151: E: 153 declarations, digest 46a14a237d863b23, escapes []
+    zeros3_df45_test.go:151: R: 69 declarations, digest 56b5639e9255236b, escapes []
+    zeros3_df45_test.go:151: C: 121 declarations, digest b4f5f22b5e139227, escapes []
+    zeros3_df45_test.go:151: O: 535 declarations, digest 2c4e8e454ba73a9a, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:151: S: 155 declarations, digest a59c44f0995639f9, escapes []
+    zeros3_df45_test.go:151: L: 3487 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:151: N: 3511 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+--- PASS: TestDF45ProducerIdentity (3.64s)
+=== RUN   TestRepParquetParallelReplayIsExact
+--- PASS: TestRepParquetParallelReplayIsExact (1.21s)
+PASS
+ok  	zeros3	6.901s

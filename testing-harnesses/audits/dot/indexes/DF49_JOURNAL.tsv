@@ -67,3 +67,4 @@ MA467-WIDE-ONLY	ef61f32a01b25d194571607b36bbfb76636619adf4138aa7273ffee079cd520d
 MA473-ACTIVE	0d69ece0beb2c0d2e8d69f45fa8becda518a4a2629606f4eb250e052e66840c0	run-level wide Parquet decode	keep exact old low-width leaf and independently compare run and file	ACTIVE	../MA473/PLAN.md
 LR247	libzstd-1.5.7	file-aligned prior release pricing	8192 executed exact reads across 32 price cells; offset choice strongly workload-dependent	COMPLETE	../LR247/README.md
 LR248-ACTIVE	libzstd-1.5.7	per-frame cold budget with independent escape	derive affordable cases rather than default anchoring	ACTIVE	../LR248/PLAN.md
+MA466-SELECTED	de3969ade65d8f0078831c3d54578b039af57363a6c0d5c30521f93d4e2e10c8	Parquet inferred dictionary index retention	6 focused and 4 race native test groups, exact heldout/read controls, vet and standalone pass	SELECTED	../MA466/SELECTED.md
