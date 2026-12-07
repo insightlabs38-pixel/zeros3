@@ -1,0 +1,18 @@
+=== RUN   TestLR233ReleasePinLifecycle
+=== RUN   TestLR233ReleasePinLifecycle/maintenance
+LR233 {"alloc":1421312,"basis_auth":"pin","branch":"maintenance","fine_present":157,"fine_total":157,"original_cdc_present":0,"pack":1384448,"stage":"published"}
+LR233 {"alloc":1421312,"basis_auth":"pin","branch":"maintenance","fine_present":157,"fine_total":157,"original_cdc_present":0,"pack":1384448,"stage":"base-deleted-snapshot-kept"}
+LR233 {"alloc":1417216,"basis_auth":"none","branch":"maintenance","fine_present":157,"fine_total":157,"original_cdc_present":0,"pack":1384448,"stage":"base-and-snapshot-expired"}
+LR233 {"alloc":1327104,"basis_auth":"none","branch":"maintenance","fine_present":0,"fine_total":157,"original_cdc_present":0,"pack":1294336,"stage":"translated-target-reverted"}
+=== RUN   TestLR233ReleasePinLifecycle/optimizer-then-maintenance
+LR233 {"alloc":1421312,"basis_auth":"pin","branch":"optimizer-then-maintenance","fine_present":157,"fine_total":157,"original_cdc_present":0,"pack":1384448,"stage":"published"}
+LR233_OPT null
+LR233 {"alloc":1728512,"basis_auth":"pin","branch":"optimizer-then-maintenance","fine_present":157,"fine_total":157,"original_cdc_present":0,"pack":1384448,"stage":"reoptimized"}
+LR233 {"alloc":1728512,"basis_auth":"pin","branch":"optimizer-then-maintenance","fine_present":157,"fine_total":157,"original_cdc_present":0,"pack":1384448,"stage":"base-deleted-snapshot-kept"}
+LR233 {"alloc":1724416,"basis_auth":"none","branch":"optimizer-then-maintenance","fine_present":157,"fine_total":157,"original_cdc_present":0,"pack":1384448,"stage":"base-and-snapshot-expired"}
+LR233 {"alloc":1634304,"basis_auth":"none","branch":"optimizer-then-maintenance","fine_present":0,"fine_total":157,"original_cdc_present":0,"pack":1294336,"stage":"translated-target-reverted"}
+--- PASS: TestLR233ReleasePinLifecycle (7.60s)
+    --- PASS: TestLR233ReleasePinLifecycle/maintenance (0.91s)
+    --- PASS: TestLR233ReleasePinLifecycle/optimizer-then-maintenance (6.68s)
+PASS
+ok  	zeros3	7.619s
