@@ -1,0 +1,11 @@
+#!/usr/bin/env python3
+import pathlib
+import sys
+src = pathlib.Path(sys.argv[1]).read_text()
+begin = src.index("func bundleManifestRefs(")
+end = src.index("\n}\n", begin)+3
+stock = src[begin:end]
+assert stock.count("make(map[string]string, len(d.Entries))") == 1
+variant = stock.replace("bundleManifestRefs(d snapshotDescriptorV1)", "bundleManifestRefsVariant(d snapshotDescriptorV1, mode int)")
+variant = variant.replace("make(map[string]string, len(d.Entries))", "make(map[string]string, MA374Hint(d.Entries, mode))")
+print('package ma374\nimport ("slices";"strings")\n'+stock+'\n'+variant)
