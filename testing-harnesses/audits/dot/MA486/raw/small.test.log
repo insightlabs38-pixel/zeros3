@@ -1,0 +1,168 @@
+=== RUN   TestMA483FixedPhysicalCPU
+=== RUN   TestMA483FixedPhysicalCPU/16
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=16 repeat=0 count=24 cpu_ns=89750 wall_ns=89288 alloc_B=308893 allocs=306
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=16 repeat=1 count=24 cpu_ns=166000 wall_ns=165672 alloc_B=308893 allocs=306
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=16 repeat=2 count=24 cpu_ns=94625 wall_ns=94160 alloc_B=308893 allocs=306
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=16 repeat=3 count=24 cpu_ns=89291 wall_ns=89249 alloc_B=308893 allocs=306
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=16 repeat=4 count=24 cpu_ns=64208 wall_ns=64199 alloc_B=308893 allocs=306
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=16 repeat=5 count=24 cpu_ns=58333 wall_ns=58319 alloc_B=308895 allocs=306
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=16 repeat=6 count=24 cpu_ns=51125 wall_ns=51108 alloc_B=308893 allocs=306
+=== RUN   TestMA483FixedPhysicalCPU/128
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=128 repeat=0 count=24 cpu_ns=107750 wall_ns=107306 alloc_B=377645 allocs=675
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=128 repeat=1 count=24 cpu_ns=169750 wall_ns=169733 alloc_B=377645 allocs=675
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=128 repeat=2 count=24 cpu_ns=119375 wall_ns=119394 alloc_B=377645 allocs=675
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=128 repeat=3 count=24 cpu_ns=104500 wall_ns=103781 alloc_B=377645 allocs=675
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=128 repeat=4 count=24 cpu_ns=112375 wall_ns=112459 alloc_B=377645 allocs=675
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=128 repeat=5 count=24 cpu_ns=245333 wall_ns=244714 alloc_B=377645 allocs=675
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=128 repeat=6 count=24 cpu_ns=787958 wall_ns=784742 alloc_B=377645 allocs=675
+=== RUN   TestMA483FixedPhysicalCPU/1024
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=1024 repeat=0 count=24 cpu_ns=489208 wall_ns=491170 alloc_B=910293 allocs=3335
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=1024 repeat=1 count=24 cpu_ns=463125 wall_ns=461833 alloc_B=910293 allocs=3335
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=1024 repeat=2 count=24 cpu_ns=384125 wall_ns=382891 alloc_B=910293 allocs=3335
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=1024 repeat=3 count=24 cpu_ns=521458 wall_ns=520642 alloc_B=910293 allocs=3335
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=1024 repeat=4 count=24 cpu_ns=431666 wall_ns=430932 alloc_B=910293 allocs=3335
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=1024 repeat=5 count=24 cpu_ns=435416 wall_ns=422416 alloc_B=910293 allocs=3335
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=1024 repeat=6 count=24 cpu_ns=475458 wall_ns=474503 alloc_B=910293 allocs=3335
+--- PASS: TestMA483FixedPhysicalCPU (0.20s)
+    --- PASS: TestMA483FixedPhysicalCPU/16 (0.02s)
+    --- PASS: TestMA483FixedPhysicalCPU/128 (0.05s)
+    --- PASS: TestMA483FixedPhysicalCPU/1024 (0.12s)
+=== RUN   TestMA486RecipeIdentity
+=== RUN   TestMA486RecipeIdentity/pa_snappy_v2.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=6845438dc4ad0a8b56587d87b872af3d773136be44a8f3db88b50691b1a31161 producer=pa_snappy_v2.parquet
+=== RUN   TestMA486RecipeIdentity/pa_snappy_v1.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=29ef781d3b5a7f98af62b1c6609bd38f8cd20a3fa61b46994f211e54b760376e producer=pa_snappy_v1.parquet
+=== RUN   TestMA486RecipeIdentity/pa_none_plain.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=423fbcab0e9fe43990fd99de4bfc6fd465dfe7537619b67bc6c63e43575af37d producer=pa_none_plain.parquet
+=== RUN   TestMA486RecipeIdentity/pa_zstd_v1.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=e59e847dab9dddf9bc39c8cf8fb47975d679100bc9de399c045557e85f623d21 producer=pa_zstd_v1.parquet
+=== RUN   TestMA486RecipeIdentity/pa_lz4_raw.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=2c7f22778b241ac3959b2836ff71c8a0be06e139fb552c62c0f82b51fc6305b6 producer=pa_lz4_raw.parquet
+=== RUN   TestMA486RecipeIdentity/nullable_plain.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=9b14ad5f67019e2b10c712676d76873440f8aaa94280f5fe6af804532522ee48 producer=nullable_plain.parquet
+=== RUN   TestMA486RecipeIdentity/nullable_snappy.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=6910eceb8e502a181a9e7d2a7a91e3769513a697734cddeaad50dc2d0b2deeab producer=nullable_snappy.parquet
+=== RUN   TestMA486RecipeIdentity/pa_rg500.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=84bed5e2ebb648d28452ae4a62420d61bbdd78f42988cdb0e4b4639c249f7e20 producer=pa_rg500.parquet
+=== RUN   TestMA486RecipeIdentity/dd_none.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=846f068e8294ac32551e7416e8e0e11ec69cac17ce6587d5e145f5a92db9e650 producer=dd_none.parquet
+=== RUN   TestMA486RecipeIdentity/dd_snappy.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=f5f733f81e7e4379cc3fcd7b3c658c5d17691fbfd9fc7ca66fde182a2aef19a9 producer=dd_snappy.parquet
+=== RUN   TestMA486RecipeIdentity/dd_zstd.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=4e65c82ffb1166156ad5a61d46b016fe14cfa76b901808a5e0b7054561f34795 producer=dd_zstd.parquet
+=== RUN   TestMA486RecipeIdentity/wide-16-i32.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=8b6c6dd4cdb039d76abd2f720ce286d01f25b4908549a7ac714f3e3237eb8685 producer=wide-16-i32.parquet
+=== RUN   TestMA486RecipeIdentity/wide-128-i32.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=981a0baf2ee9eeb55c1da59e0cd86ba3855a4b56f60c7a0852df6c3006939f19 producer=wide-128-i32.parquet
+=== RUN   TestMA486RecipeIdentity/wide-1024-i32.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=93c425974747bf0242b888d824beac0f5655ddf324640eb58fc923f6c970a48c producer=wide-1024-i32.parquet
+=== RUN   TestMA486RecipeIdentity/pa_delta.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=54e57649caa887a96b52da0892202b66232e654d3763e7bfb2597ee1da6a44f9 producer=pa_delta.parquet
+=== RUN   TestMA486RecipeIdentity/pa_bss.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=fe1f48e02f271d1a6c19509d91db9de19a551a0a4a0f93642dce9d04c0c32a9f producer=pa_bss.parquet
+=== RUN   TestMA486RecipeIdentity/pa_brotli_q6.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=c40a0840f75b11a7a8d5cbc53dc3274ec4089cdc08c56e0ee15e2756fc921487 producer=pa_brotli_q6.parquet
+--- PASS: TestMA486RecipeIdentity (0.82s)
+    --- PASS: TestMA486RecipeIdentity/pa_snappy_v2.parquet (0.01s)
+    --- PASS: TestMA486RecipeIdentity/pa_snappy_v1.parquet (0.02s)
+    --- PASS: TestMA486RecipeIdentity/pa_none_plain.parquet (0.00s)
+    --- PASS: TestMA486RecipeIdentity/pa_zstd_v1.parquet (0.09s)
+    --- PASS: TestMA486RecipeIdentity/pa_lz4_raw.parquet (0.01s)
+    --- PASS: TestMA486RecipeIdentity/nullable_plain.parquet (0.00s)
+    --- PASS: TestMA486RecipeIdentity/nullable_snappy.parquet (0.00s)
+    --- PASS: TestMA486RecipeIdentity/pa_rg500.parquet (0.01s)
+    --- PASS: TestMA486RecipeIdentity/dd_none.parquet (0.00s)
+    --- PASS: TestMA486RecipeIdentity/dd_snappy.parquet (0.01s)
+    --- PASS: TestMA486RecipeIdentity/dd_zstd.parquet (0.07s)
+    --- PASS: TestMA486RecipeIdentity/wide-16-i32.parquet (0.00s)
+    --- PASS: TestMA486RecipeIdentity/wide-128-i32.parquet (0.01s)
+    --- PASS: TestMA486RecipeIdentity/wide-1024-i32.parquet (0.07s)
+    --- PASS: TestMA486RecipeIdentity/pa_delta.parquet (0.02s)
+    --- PASS: TestMA486RecipeIdentity/pa_bss.parquet (0.05s)
+    --- PASS: TestMA486RecipeIdentity/pa_brotli_q6.parquet (0.43s)
+PASS
+ok  	zeros3	1.039s
+=== RUN   TestMA483FixedPhysicalCPU
+=== RUN   TestMA483FixedPhysicalCPU/16
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=16 repeat=0 count=24 cpu_ns=82166 wall_ns=81368 alloc_B=308893 allocs=306
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=16 repeat=1 count=24 cpu_ns=171041 wall_ns=170480 alloc_B=308893 allocs=306
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=16 repeat=2 count=24 cpu_ns=94625 wall_ns=93816 alloc_B=308895 allocs=306
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=16 repeat=3 count=24 cpu_ns=64125 wall_ns=64119 alloc_B=308893 allocs=306
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=16 repeat=4 count=24 cpu_ns=66541 wall_ns=66564 alloc_B=308893 allocs=306
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=16 repeat=5 count=24 cpu_ns=50708 wall_ns=50723 alloc_B=308893 allocs=306
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=16 repeat=6 count=24 cpu_ns=103541 wall_ns=103617 alloc_B=308893 allocs=306
+=== RUN   TestMA483FixedPhysicalCPU/128
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=128 repeat=0 count=24 cpu_ns=126833 wall_ns=125337 alloc_B=377645 allocs=675
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=128 repeat=1 count=24 cpu_ns=264375 wall_ns=264392 alloc_B=377645 allocs=675
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=128 repeat=2 count=24 cpu_ns=131625 wall_ns=130607 alloc_B=377645 allocs=675
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=128 repeat=3 count=24 cpu_ns=102958 wall_ns=104260 alloc_B=377645 allocs=675
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=128 repeat=4 count=24 cpu_ns=109875 wall_ns=109882 alloc_B=377645 allocs=675
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=128 repeat=5 count=24 cpu_ns=103500 wall_ns=102109 alloc_B=377645 allocs=675
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=128 repeat=6 count=24 cpu_ns=97083 wall_ns=97098 alloc_B=377645 allocs=675
+=== RUN   TestMA483FixedPhysicalCPU/1024
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=1024 repeat=0 count=24 cpu_ns=511541 wall_ns=521407 alloc_B=910293 allocs=3335
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=1024 repeat=1 count=24 cpu_ns=854166 wall_ns=850194 alloc_B=910293 allocs=3335
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=1024 repeat=2 count=24 cpu_ns=376125 wall_ns=375083 alloc_B=910293 allocs=3335
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=1024 repeat=3 count=24 cpu_ns=403625 wall_ns=402638 alloc_B=910293 allocs=3335
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=1024 repeat=4 count=24 cpu_ns=371958 wall_ns=371036 alloc_B=910293 allocs=3335
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=1024 repeat=5 count=24 cpu_ns=389666 wall_ns=388823 alloc_B=910293 allocs=3335
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=1024 repeat=6 count=24 cpu_ns=368208 wall_ns=367081 alloc_B=910293 allocs=3335
+--- PASS: TestMA483FixedPhysicalCPU (0.18s)
+    --- PASS: TestMA483FixedPhysicalCPU/16 (0.02s)
+    --- PASS: TestMA483FixedPhysicalCPU/128 (0.03s)
+    --- PASS: TestMA483FixedPhysicalCPU/1024 (0.12s)
+=== RUN   TestMA486RecipeIdentity
+=== RUN   TestMA486RecipeIdentity/pa_snappy_v2.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=6845438dc4ad0a8b56587d87b872af3d773136be44a8f3db88b50691b1a31161 producer=pa_snappy_v2.parquet
+=== RUN   TestMA486RecipeIdentity/pa_snappy_v1.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=29ef781d3b5a7f98af62b1c6609bd38f8cd20a3fa61b46994f211e54b760376e producer=pa_snappy_v1.parquet
+=== RUN   TestMA486RecipeIdentity/pa_none_plain.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=423fbcab0e9fe43990fd99de4bfc6fd465dfe7537619b67bc6c63e43575af37d producer=pa_none_plain.parquet
+=== RUN   TestMA486RecipeIdentity/pa_zstd_v1.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=e59e847dab9dddf9bc39c8cf8fb47975d679100bc9de399c045557e85f623d21 producer=pa_zstd_v1.parquet
+=== RUN   TestMA486RecipeIdentity/pa_lz4_raw.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=2c7f22778b241ac3959b2836ff71c8a0be06e139fb552c62c0f82b51fc6305b6 producer=pa_lz4_raw.parquet
+=== RUN   TestMA486RecipeIdentity/nullable_plain.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=9b14ad5f67019e2b10c712676d76873440f8aaa94280f5fe6af804532522ee48 producer=nullable_plain.parquet
+=== RUN   TestMA486RecipeIdentity/nullable_snappy.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=6910eceb8e502a181a9e7d2a7a91e3769513a697734cddeaad50dc2d0b2deeab producer=nullable_snappy.parquet
+=== RUN   TestMA486RecipeIdentity/pa_rg500.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=84bed5e2ebb648d28452ae4a62420d61bbdd78f42988cdb0e4b4639c249f7e20 producer=pa_rg500.parquet
+=== RUN   TestMA486RecipeIdentity/dd_none.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=846f068e8294ac32551e7416e8e0e11ec69cac17ce6587d5e145f5a92db9e650 producer=dd_none.parquet
+=== RUN   TestMA486RecipeIdentity/dd_snappy.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=f5f733f81e7e4379cc3fcd7b3c658c5d17691fbfd9fc7ca66fde182a2aef19a9 producer=dd_snappy.parquet
+=== RUN   TestMA486RecipeIdentity/dd_zstd.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=4e65c82ffb1166156ad5a61d46b016fe14cfa76b901808a5e0b7054561f34795 producer=dd_zstd.parquet
+=== RUN   TestMA486RecipeIdentity/wide-16-i32.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=8b6c6dd4cdb039d76abd2f720ce286d01f25b4908549a7ac714f3e3237eb8685 producer=wide-16-i32.parquet
+=== RUN   TestMA486RecipeIdentity/wide-128-i32.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=981a0baf2ee9eeb55c1da59e0cd86ba3855a4b56f60c7a0852df6c3006939f19 producer=wide-128-i32.parquet
+=== RUN   TestMA486RecipeIdentity/wide-1024-i32.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=93c425974747bf0242b888d824beac0f5655ddf324640eb58fc923f6c970a48c producer=wide-1024-i32.parquet
+=== RUN   TestMA486RecipeIdentity/pa_delta.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=54e57649caa887a96b52da0892202b66232e654d3763e7bfb2597ee1da6a44f9 producer=pa_delta.parquet
+=== RUN   TestMA486RecipeIdentity/pa_bss.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=fe1f48e02f271d1a6c19509d91db9de19a551a0a4a0f93642dce9d04c0c32a9f producer=pa_bss.parquet
+=== RUN   TestMA486RecipeIdentity/pa_brotli_q6.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=c40a0840f75b11a7a8d5cbc53dc3274ec4089cdc08c56e0ee15e2756fc921487 producer=pa_brotli_q6.parquet
+--- PASS: TestMA486RecipeIdentity (0.88s)
+    --- PASS: TestMA486RecipeIdentity/pa_snappy_v2.parquet (0.01s)
+    --- PASS: TestMA486RecipeIdentity/pa_snappy_v1.parquet (0.01s)
+    --- PASS: TestMA486RecipeIdentity/pa_none_plain.parquet (0.00s)
+    --- PASS: TestMA486RecipeIdentity/pa_zstd_v1.parquet (0.08s)
+    --- PASS: TestMA486RecipeIdentity/pa_lz4_raw.parquet (0.02s)
+    --- PASS: TestMA486RecipeIdentity/nullable_plain.parquet (0.00s)
+    --- PASS: TestMA486RecipeIdentity/nullable_snappy.parquet (0.00s)
+    --- PASS: TestMA486RecipeIdentity/pa_rg500.parquet (0.06s)
+    --- PASS: TestMA486RecipeIdentity/dd_none.parquet (0.04s)
+    --- PASS: TestMA486RecipeIdentity/dd_snappy.parquet (0.31s)
+    --- PASS: TestMA486RecipeIdentity/dd_zstd.parquet (0.13s)
+    --- PASS: TestMA486RecipeIdentity/wide-16-i32.parquet (0.00s)
+    --- PASS: TestMA486RecipeIdentity/wide-128-i32.parquet (0.00s)
+    --- PASS: TestMA486RecipeIdentity/wide-1024-i32.parquet (0.02s)
+    --- PASS: TestMA486RecipeIdentity/pa_delta.parquet (0.00s)
+    --- PASS: TestMA486RecipeIdentity/pa_bss.parquet (0.01s)
+    --- PASS: TestMA486RecipeIdentity/pa_brotli_q6.parquet (0.17s)
+PASS
+ok  	zeros3	1.072s
