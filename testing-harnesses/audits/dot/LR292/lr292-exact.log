@@ -1,0 +1,11 @@
+=== RUN   TestExactFrameBoundaries
+--- PASS: TestExactFrameBoundaries (0.01s)
+=== RUN   TestTypedFrameRate
+    native_float_frames_test.go:95: LR292 family=m4-training width=128 frames=2214 items=283360 baseB=601754 chosenB=489637 selectedDecimal=956
+    native_float_frames_test.go:95: LR292 family=m4-training width=512 frames=554 items=283360 baseB=463921 chosenB=351433 selectedDecimal=238
+    native_float_frames_test.go:95: LR292 family=m4-held-out width=128 frames=548 items=70140 baseB=150828 chosenB=121715 selectedDecimal=241
+    native_float_frames_test.go:95: LR292 family=m4-held-out width=512 frames=137 items=70140 baseB=116896 chosenB=87287 selectedDecimal=60
+    native_float_frames_test.go:95: LR292 family=noaa-mlo width=128 frames=7 items=824 baseB=3399 chosenB=1654 selectedDecimal=7
+    native_float_frames_test.go:95: LR292 family=noaa-mlo width=512 frames=2 items=824 baseB=2591 chosenB=1278 selectedDecimal=2
+--- PASS: TestTypedFrameRate (0.74s)
+PASS

@@ -154,11 +154,11 @@ func (c *Encoder) Encode(raw []byte, mode byte) ([]byte, error) {
 	if err := c.stream.Close(); err != nil {
 		return nil, err
 	}
-	c := z.Bytes()
-	c[0] = mode
-	binary.LittleEndian.PutUint16(c[1:], uint16(n))
-	binary.LittleEndian.PutUint32(c[3:], uint32(len(c)-headerBytes))
-	return binary.LittleEndian.AppendUint32(c, crc32.ChecksumIEEE(raw)), nil
+	frame := z.Bytes()
+	frame[0] = mode
+	binary.LittleEndian.PutUint16(frame[1:], uint16(n))
+	binary.LittleEndian.PutUint32(frame[3:], uint32(len(frame)-headerBytes))
+	return binary.LittleEndian.AppendUint32(frame, crc32.ChecksumIEEE(raw)), nil
 }
 
 type Decoder struct {
