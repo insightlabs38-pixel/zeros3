@@ -1,0 +1,39 @@
+//go:build df50retro
+
+package main
+
+// DF50 retrospective (research): each release's plan-cache producer closures with their declaration hashes, so
+// consecutive releases can be diffed by declaration. DF50_RETRO="label=path ..."
+// go test -tags df50retro -run TestDF50Retro -v .
+
+import (
+	"fmt"
+	"os"
+	"strings"
+	"testing"
+)
+
+func TestDF50Retro(t *testing.T) {
+	for _, lp := range strings.Fields(os.Getenv("DF50_RETRO")) {
+		label, path, _ := strings.Cut(lp, "=")
+		src, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		sums, res, err := df45ProducerSums(src)
+		if err != nil {
+			t.Logf("%s: %v", label, err)
+			continue
+		}
+		for _, k := range "CDEOPRS" {
+			c := res[byte(k)]
+			if c == nil {
+				continue
+			}
+			for _, d := range c.Decls {
+				fmt.Printf("DECL\t%s\t%c\t%s\n", label, k, d)
+			}
+			fmt.Printf("SUM\t%s\t%c\t%.16s\t%d\n", label, k, sums[byte(k)], len(c.Escaped))
+		}
+	}
+}
