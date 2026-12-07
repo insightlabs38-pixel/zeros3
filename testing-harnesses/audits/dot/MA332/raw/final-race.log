@@ -1,0 +1,59 @@
+=== RUN   TestMA331IdentityProjectionRequiresVerifiedManifest
+--- PASS: TestMA331IdentityProjectionRequiresVerifiedManifest (0.11s)
+=== RUN   TestMA331IdentityProjection
+MA331 0 0 0 862061 23440 355
+MA331 0 0 1 728817 32536 355
+MA331 0 0 2 722734 25960 355
+MA331 0 1 1 731316 25944 355
+MA331 0 1 2 719845 31168 355
+MA331 0 1 0 814500 30288 355
+MA331 0 2 2 660615 25736 355
+MA331 0 2 0 1376064 29960 355
+MA331 0 2 1 929381 23432 355
+MA331 0 3 0 1806234 22264 355
+MA331 0 3 1 4658675 26752 355
+MA331 0 3 2 6060232 31392 355
+MA331 0 4 1 1070941 28424 355
+MA331 0 4 2 985560 28592 355
+MA331 0 4 0 1171710 31336 355
+MA331 256 0 0 6219359 212928 23400
+MA331 256 0 1 2379155 27160 361
+MA331 256 0 2 5531036 332320 23400
+MA331 256 1 1 1639906 24592 361
+MA331 256 1 2 7855048 330624 23400
+MA331 256 1 0 5528683 333720 23400
+MA331 256 2 2 4379435 327688 23400
+MA331 256 2 0 8871900 330968 23400
+MA331 256 2 1 2873578 23304 361
+MA331 256 3 0 4296071 334536 23400
+MA331 256 3 1 2518972 33144 361
+MA331 256 3 2 4075274 334296 23400
+MA331 256 4 1 975739 32632 361
+MA331 256 4 2 4469409 334152 23400
+MA331 256 4 0 3995726 329080 23400
+--- PASS: TestMA331IdentityProjection (0.47s)
+=== RUN   TestMA332CompactOrderAndRetained
+--- PASS: TestMA332CompactOrderAndRetained (0.27s)
+=== RUN   TestAuthorityClosureSyncReplication
+    zeros3_authority_test.go:1372: native upload 15968 bytes, missing CDC payload 1001856
+--- PASS: TestAuthorityClosureSyncReplication (12.18s)
+=== RUN   TestAuthorityReplicationToNewAndOldDestinations
+--- PASS: TestAuthorityReplicationToNewAndOldDestinations (2.87s)
+=== RUN   TestReplicate_DestinationConflict_ConcurrentWriteDuringReplicationRejectedSafely
+--- PASS: TestReplicate_DestinationConflict_ConcurrentWriteDuringReplicationRejectedSafely (0.05s)
+=== RUN   TestReplicate_DestinationConflict_AbsentBecomesPresentDuringReplication
+--- PASS: TestReplicate_DestinationConflict_AbsentBecomesPresentDuringReplication (0.04s)
+=== RUN   TestReplicate_SourceOverwrittenDuringReplicationDoesNotProduceMixedRevision
+--- PASS: TestReplicate_SourceOverwrittenDuringReplicationDoesNotProduceMixedRevision (0.16s)
+=== RUN   TestSnapshotRestore_OneObject
+--- PASS: TestSnapshotRestore_OneObject (0.02s)
+=== RUN   TestSnapshotRestore_MetadataAndContentTypePreserved
+--- PASS: TestSnapshotRestore_MetadataAndContentTypePreserved (0.03s)
+=== RUN   TestSnapshotRestore_ZeroNewCASPayload
+--- PASS: TestSnapshotRestore_ZeroNewCASPayload (0.09s)
+=== RUN   TestSnapshotRestore_ResumeMatchingPriorRestoreIsNoOp
+--- PASS: TestSnapshotRestore_ResumeMatchingPriorRestoreIsNoOp (0.03s)
+=== RUN   TestBulkRestore_UsesBulkAcrossServers
+--- PASS: TestBulkRestore_UsesBulkAcrossServers (0.38s)
+PASS
+ok  	zeros3	17.936s

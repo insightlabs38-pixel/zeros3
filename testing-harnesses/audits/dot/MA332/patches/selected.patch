@@ -1,0 +1,54 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -51953,7 +51953,22 @@
+ 		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", "bucket and key query parameters are required")
+ 		return
+ 	}
+-	entry, man, err := srv.store.headReplicaVersion(bucket, key, version)
++	wantComponents := query.Get("closure") == "1"
++	var entry *objectEntry
++	var man manifestV1
++	var served *servedManifest
++	var err error
++	if version == "" && !wantComponents {
++		// The current-version replica path already uses this verified
++		// served manifest. Keep its compact chunk representation until
++		// writing a full descriptor, and never expand an identity reply.
++		entry, served, err = srv.store.headServed(bucket, key)
++		if err == nil {
++			man = served.man
++		}
++	} else {
++		entry, man, err = srv.store.headReplicaVersion(bucket, key, version)
++	}
+ 	if err != nil {
+ 		switch {
+ 		case errors.Is(err, errNoSuchBucket):
+@@ -51967,14 +51982,23 @@
+ 		}
+ 		return
+ 	}
+-	wantComponents := query.Get("closure") == "1"
+ 	// Only project the reply, after the exact same verified manifest read.
+ 	// A closure request always keeps its full descriptor.
+ 	chunks := []syncChunkDescriptor{}
+ 	if query.Get("identity-only") != "1" || wantComponents {
+-		chunks = make([]syncChunkDescriptor, len(man.Chunks))
+-		for i, c := range man.Chunks {
+-			chunks[i] = syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length}
++		if served != nil {
++			chunks = make([]syncChunkDescriptor, served.chunkCount())
++			for i := range chunks {
++				chunks[i] = syncChunkDescriptor{
++					SHA256: hex.EncodeToString(served.sums[i*32 : i*32+32]),
++					Length: served.length(i),
++				}
++			}
++		} else {
++			chunks = make([]syncChunkDescriptor, len(man.Chunks))
++			for i, c := range man.Chunks {
++				chunks[i] = syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length}
++			}
+ 		}
+ 	}
+ 	metadata := make(map[string]string, len(man.Metadata))

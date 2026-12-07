@@ -1,0 +1,195 @@
+=== RUN   TestMA329SignedOrderedCommit
+--- PASS: TestMA329SignedOrderedCommit (0.04s)
+=== RUN   TestMA330EquivalentAndReused
+MA330 256 false 0 1113570 1123000 378384
+MA330 256 false 1 1252658 1414000 326384
+MA330 256 false 2 1162272 1478000 379400
+MA330 256 false 3 1627567 1765000 376656
+MA330 256 false 4 925601 1079000 326384
+MA330 256 true 0 530651 532000 287040
+MA330 256 true 1 675658 694000 188152
+MA330 256 true 2 670329 773000 296456
+MA330 256 true 3 685953 718000 184040
+MA330 256 true 4 513426 525000 300304
+--- PASS: TestMA330EquivalentAndReused (0.50s)
+=== RUN   TestMA331IdentityProjectionRequiresVerifiedManifest
+--- PASS: TestMA331IdentityProjectionRequiresVerifiedManifest (0.03s)
+=== RUN   TestMA331IdentityProjection
+MA331 0 0 0 327079 24688 355
+MA331 0 0 1 1913773 21704 355
+MA331 0 0 2 437241 25808 355
+MA331 0 1 1 238186 21160 355
+MA331 0 1 2 511202 29672 355
+MA331 0 1 0 333546 29296 355
+MA331 0 2 2 219887 30120 355
+MA331 0 2 0 473537 30168 355
+MA331 0 2 1 390643 30808 355
+MA331 0 3 0 351493 24128 355
+MA331 0 3 1 335732 20952 355
+MA331 0 3 2 243683 26304 355
+MA331 0 4 1 309921 25376 355
+MA331 0 4 2 359316 21032 355
+MA331 0 4 0 532473 29424 355
+MA331 256 0 0 568156 277640 23400
+MA331 256 0 1 248712 21064 361
+MA331 256 0 2 447378 162112 23400
+MA331 256 1 1 206187 24552 361
+MA331 256 1 2 399966 268960 23400
+MA331 256 1 0 391213 155360 23400
+MA331 256 2 2 358223 276800 23400
+MA331 256 2 0 311103 155344 23400
+MA331 256 2 1 475278 27720 361
+MA331 256 3 0 660925 155440 23400
+MA331 256 3 1 357824 21064 361
+MA331 256 3 2 808206 271248 23400
+MA331 256 4 1 266979 22264 361
+MA331 256 4 2 591241 271760 23400
+MA331 256 4 0 363051 160896 23400
+--- PASS: TestMA331IdentityProjection (0.22s)
+=== RUN   TestMA332CompactOrderAndRetained
+--- PASS: TestMA332CompactOrderAndRetained (0.12s)
+=== RUN   TestAuthorityClosureSyncReplication
+    zeros3_authority_test.go:1372: native upload 15968 bytes, missing CDC payload 1001856
+--- PASS: TestAuthorityClosureSyncReplication (11.28s)
+=== RUN   TestAuthorityReplicationToNewAndOldDestinations
+--- PASS: TestAuthorityReplicationToNewAndOldDestinations (0.66s)
+=== RUN   TestReplicate_DestinationConflict_ConcurrentWriteDuringReplicationRejectedSafely
+--- PASS: TestReplicate_DestinationConflict_ConcurrentWriteDuringReplicationRejectedSafely (0.05s)
+=== RUN   TestReplicate_DestinationConflict_AbsentBecomesPresentDuringReplication
+--- PASS: TestReplicate_DestinationConflict_AbsentBecomesPresentDuringReplication (0.04s)
+=== RUN   TestReplicate_SourceOverwrittenDuringReplicationDoesNotProduceMixedRevision
+--- PASS: TestReplicate_SourceOverwrittenDuringReplicationDoesNotProduceMixedRevision (0.14s)
+=== RUN   TestReplicateNamespace_WholeBucketAllChunksMissing
+--- PASS: TestReplicateNamespace_WholeBucketAllChunksMissing (0.19s)
+=== RUN   TestReplicateNamespace_PrefixMappingEndToEnd
+--- PASS: TestReplicateNamespace_PrefixMappingEndToEnd (0.05s)
+=== RUN   TestReplicateNamespace_DestinationPrepopulatedCASReuse
+--- PASS: TestReplicateNamespace_DestinationPrepopulatedCASReuse (0.09s)
+=== RUN   TestReplicateNamespace_SharedChunksAcrossObjectsAccountingExact
+--- PASS: TestReplicateNamespace_SharedChunksAcrossObjectsAccountingExact (0.06s)
+=== RUN   TestReplicateNamespace_EmptyObject
+--- PASS: TestReplicateNamespace_EmptyObject (0.03s)
+=== RUN   TestReplicateNamespace_MetadataPreservedPerObject
+--- PASS: TestReplicateNamespace_MetadataPreservedPerObject (0.03s)
+=== RUN   TestReplicateNamespace_DestinationConflictOneObjectFailsOthersSucceed
+--- PASS: TestReplicateNamespace_DestinationConflictOneObjectFailsOthersSucceed (0.05s)
+=== RUN   TestReplicateNamespace_SourceChunkCorruptOneObjectFailsOthersSucceed
+--- PASS: TestReplicateNamespace_SourceChunkCorruptOneObjectFailsOthersSucceed (0.04s)
+=== RUN   TestReplicateNamespace_SourceObjectDisappearsBetweenListingAndFetchReportsFailureContinues
+--- PASS: TestReplicateNamespace_SourceObjectDisappearsBetweenListingAndFetchReportsFailureContinues (0.04s)
+=== RUN   TestReplicateNamespace_DestinationOnlyObjectSurvives
+--- PASS: TestReplicateNamespace_DestinationOnlyObjectSurvives (0.03s)
+=== RUN   TestReplicateNamespace_SourceRemovalAfterReplicationDoesNotRemoveDestination
+--- PASS: TestReplicateNamespace_SourceRemovalAfterReplicationDoesNotRemoveDestination (0.04s)
+=== RUN   TestReplicateNamespace_DestinationRestartThenRerunIsCleanAndDeepVerifies
+--- PASS: TestReplicateNamespace_DestinationRestartThenRerunIsCleanAndDeepVerifies (0.12s)
+=== RUN   TestReplicateNamespace_ResumeAcrossRealProcessInterruption
+    zeros3_test.go:18988: resumed namespace replicate output:
+        Objects discovered:      3
+        Replicated:              3
+        Failed:                  0
+        Signed native upload:    22.94 MiB
+        
+        Logical data:            22.89 MiB
+        Source chunks:           379
+        Already at destination:  0
+        Transferred chunks:      379
+        
+        Payload transferred:     22.89 MiB
+        Transfer avoided:        0 B
+        Reuse:                   0.0%
+--- PASS: TestReplicateNamespace_ResumeAcrossRealProcessInterruption (2.71s)
+=== RUN   TestReplicateNamespace_StatsExactAccounting
+--- PASS: TestReplicateNamespace_StatsExactAccounting (0.07s)
+=== RUN   TestSnapshotRestore_OneObject
+--- PASS: TestSnapshotRestore_OneObject (0.03s)
+=== RUN   TestSnapshotRestore_EmptySnapshot
+--- PASS: TestSnapshotRestore_EmptySnapshot (0.01s)
+=== RUN   TestSnapshotRestore_NestedPrefix
+--- PASS: TestSnapshotRestore_NestedPrefix (0.04s)
+=== RUN   TestSnapshotRestore_OverOneThousandObjects
+    zeros3_test.go:21807: skipping large-scale restore test in -short mode
+--- SKIP: TestSnapshotRestore_OverOneThousandObjects (0.00s)
+=== RUN   TestSnapshotRestore_WeirdKeys
+--- PASS: TestSnapshotRestore_WeirdKeys (0.07s)
+=== RUN   TestSnapshotRestore_MetadataAndContentTypePreserved
+--- PASS: TestSnapshotRestore_MetadataAndContentTypePreserved (0.06s)
+=== RUN   TestSnapshotRestore_SourceMutatedAfterSnapshot_RestoresOldVersion
+--- PASS: TestSnapshotRestore_SourceMutatedAfterSnapshot_RestoresOldVersion (0.05s)
+=== RUN   TestSnapshotRestore_SourceDeletedThenGC_StillRestoresExactly
+--- PASS: TestSnapshotRestore_SourceDeletedThenGC_StillRestoresExactly (0.04s)
+=== RUN   TestSnapshotRestore_ZeroNewCASPayload
+--- PASS: TestSnapshotRestore_ZeroNewCASPayload (0.12s)
+=== RUN   TestSnapshotRestore_PreexistingDifferentDestinationConflict
+--- PASS: TestSnapshotRestore_PreexistingDifferentDestinationConflict (0.05s)
+=== RUN   TestSnapshotRestore_ResumeMatchingPriorRestoreIsNoOp
+--- PASS: TestSnapshotRestore_ResumeMatchingPriorRestoreIsNoOp (0.15s)
+=== RUN   TestSnapshotRestore_LaterObjectsContinueAfterOneConflict
+--- PASS: TestSnapshotRestore_LaterObjectsContinueAfterOneConflict (0.19s)
+=== RUN   TestSnapshotRestore_RestoredMutationDoesNotAffectSnapshot
+--- PASS: TestSnapshotRestore_RestoredMutationDoesNotAffectSnapshot (0.08s)
+=== RUN   TestSnapshotRestore_RestoredDeletionDoesNotAffectSnapshot
+--- PASS: TestSnapshotRestore_RestoredDeletionDoesNotAffectSnapshot (0.04s)
+=== RUN   TestSnapshotRestore_SnapshotDeletionAfterRestoreDoesNotBreakRestoredNamespace
+--- PASS: TestSnapshotRestore_SnapshotDeletionAfterRestoreDoesNotBreakRestoredNamespace (0.04s)
+=== RUN   TestSnapshotRestore_DeleteOriginalNamespaceDoesNotAffectRestoredCopy
+--- PASS: TestSnapshotRestore_DeleteOriginalNamespaceDoesNotAffectRestoredCopy (0.04s)
+=== RUN   TestSnapshotRestore_TwoRestoresFromSameSnapshotToDistinctDestinations
+--- PASS: TestSnapshotRestore_TwoRestoresFromSameSnapshotToDistinctDestinations (0.05s)
+=== RUN   TestSnapshotRestore_DeepVerifyGreenAfterRestore
+--- PASS: TestSnapshotRestore_DeepVerifyGreenAfterRestore (0.26s)
+=== RUN   TestSnapshotRestore_DestinationBucketMissingFailsClearly
+--- PASS: TestSnapshotRestore_DestinationBucketMissingFailsClearly (0.04s)
+=== RUN   TestDryRun_SingleObject_AllChunksMissing
+--- PASS: TestDryRun_SingleObject_AllChunksMissing (0.06s)
+=== RUN   TestDryRun_SingleObject_AllChunksPresent_AlreadyEquivalent
+--- PASS: TestDryRun_SingleObject_AllChunksPresent_AlreadyEquivalent (0.05s)
+=== RUN   TestDryRun_SingleObject_PartialOverlap_ExactAccounting
+--- PASS: TestDryRun_SingleObject_PartialOverlap_ExactAccounting (0.04s)
+=== RUN   TestDryRun_SingleObject_DestinationConflict
+--- PASS: TestDryRun_SingleObject_DestinationConflict (0.03s)
+=== RUN   TestDryRun_SingleObject_EmptyObject
+--- PASS: TestDryRun_SingleObject_EmptyObject (0.03s)
+=== RUN   TestDryRun_SingleObject_DuplicateChunkReferences
+--- PASS: TestDryRun_SingleObject_DuplicateChunkReferences (0.06s)
+=== RUN   TestDryRun_SingleObject_WeirdKeys
+--- PASS: TestDryRun_SingleObject_WeirdKeys (0.04s)
+=== RUN   TestDryRun_Recursive_EmptyPrefix
+--- PASS: TestDryRun_Recursive_EmptyPrefix (0.02s)
+=== RUN   TestDryRun_Recursive_SeveralObjectsAndCrossObjectReuse
+--- PASS: TestDryRun_Recursive_SeveralObjectsAndCrossObjectReuse (0.03s)
+=== RUN   TestDryRun_Recursive_PartialConflicts
+--- PASS: TestDryRun_Recursive_PartialConflicts (0.03s)
+=== RUN   TestDryRun_PredictionMatchesActualExecution
+=== RUN   TestDryRun_PredictionMatchesActualExecution/AllMissing
+=== RUN   TestDryRun_PredictionMatchesActualExecution/AllPresent
+--- PASS: TestDryRun_PredictionMatchesActualExecution (0.22s)
+    --- PASS: TestDryRun_PredictionMatchesActualExecution/AllMissing (0.11s)
+    --- PASS: TestDryRun_PredictionMatchesActualExecution/AllPresent (0.11s)
+=== RUN   TestDryRun_PredictionMatchesActualExecution_Recursive
+--- PASS: TestDryRun_PredictionMatchesActualExecution_Recursive (0.05s)
+=== RUN   TestDryRun_ReadOnly_FullStoreFingerprintUnchanged
+--- PASS: TestDryRun_ReadOnly_FullStoreFingerprintUnchanged (0.04s)
+=== RUN   TestDryRun_CLI_SingleObject_EndToEnd
+DRY RUN -- no data modified
+
+Source object:        s3://src/obj.bin
+Destination object:   s3://dst/obj.bin
+
+Logical bytes:        97.66 KiB
+Source chunks:        4
+Chunks already in CAS:0
+Chunks missing:       4
+
+Would transfer:       97.66 KiB
+Transfer avoided:     0 B
+Reuse potential:      0.0%
+
+Destination action:   would publish object
+
+Plan reflects source/destination state observed during this dry run.
+--- PASS: TestDryRun_CLI_SingleObject_EndToEnd (0.03s)
+=== RUN   TestBulkRestore_UsesBulkAcrossServers
+--- PASS: TestBulkRestore_UsesBulkAcrossServers (0.18s)
+PASS
+ok  	zeros3	18.918s
