@@ -1,0 +1,48 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -35779,12 +35779,18 @@
+ // put records sum with length; a repeated digest takes the latest length, the
+ // way assignment to the map it replaces did.
+ func (t *digestTable) put(sum [32]byte, length int64) {
+-	if 2*(len(t.keys)+1) > len(t.slots) {
+-		t.grow()
+-	}
+-	for h := t.hash(&sum) & t.mask; ; h = (h + 1) & t.mask {
++	hash := t.hash(&sum)
++	for h := hash & t.mask; ; h = (h + 1) & t.mask {
+ 		p := t.slots[h]
+ 		if p == 0 {
++			// A duplicate updates its existing slot even at the cutoff.
++			if 2*(len(t.keys)+1) > len(t.slots) {
++				t.grow()
++				h = hash & t.mask
++				for t.slots[h] != 0 {
++					h = (h + 1) & t.mask
++				}
++			}
+ 			t.keys, t.lens = append(t.keys, sum), append(t.lens, length)
+ 			t.slots[h] = uint32(len(t.keys))
+ 			return
+@@ -35799,12 +35805,18 @@
+ // add records sum with length unless it is present, and returns its position
+ // and whether it was new.
+ func (t *digestTable) add(sum [32]byte, length int64) (int, bool) {
+-	if 2*(len(t.keys)+1) > len(t.slots) {
+-		t.grow()
+-	}
+-	for h := t.hash(&sum) & t.mask; ; h = (h + 1) & t.mask {
++	hash := t.hash(&sum)
++	for h := hash & t.mask; ; h = (h + 1) & t.mask {
+ 		p := t.slots[h]
+ 		if p == 0 {
++			// A duplicate updates its existing slot even at the cutoff.
++			if 2*(len(t.keys)+1) > len(t.slots) {
++				t.grow()
++				h = hash & t.mask
++				for t.slots[h] != 0 {
++					h = (h + 1) & t.mask
++				}
++			}
+ 			t.keys, t.lens = append(t.keys, sum), append(t.lens, length)
+ 			t.slots[h] = uint32(len(t.keys))
+ 			return len(t.keys) - 1, true

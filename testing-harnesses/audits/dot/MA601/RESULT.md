@@ -1,0 +1,5 @@
+# MA601: strong wide result, original narrow dispatch still does not meet default guard
+31,104 byte-exact signed 4 KiB responses from three real current/native writer histories, with matching physical accesses and no authority fallback. Exact candidate 350378824f3492f0d56ff846cb93a2a634380f165c9336f56ed23db5a022e31c above MA596. The four-times-larger narrow panels preserve normal dispatch, wide paths alone enter the optional memo. Direct ownership, bounds, C2 and graph guards passed.
+- At 16 readers the large Gisette writer case used .306–.368× CPU, p95 .266–.361×. This is a repeatable isolated gain.
+- Curl narrow at 4 workers remained 1.111–1.267× CPU (A/A .858–.968); p95 1.078–1.349×. The other narrow family varied rather than repeating broadly adverse directions. The campaign cannot separate ordinary code-layout/host effects from remaining narrow cost well enough for default selection.
+- Keep the tested wide-only evidence and patch, do not select the serving memo or change the thresholds. The independently useful non-serving prepared-reader study and MA600 representation compression have no dependency on it.
