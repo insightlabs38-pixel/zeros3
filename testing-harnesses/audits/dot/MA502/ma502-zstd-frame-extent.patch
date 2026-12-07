@@ -1,0 +1,86 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -83648,6 +83648,10 @@
+ // A seek can expose less history than the frame's formal window. Keep the
+ // original hash geometry and cutoffs, but cover only reachable positions in prev.
+ func repZSnewMatchModelSpan(window, span int64) *repZSmatchModel {
++	return repZSnewMatchModelExtent(window, span, false)
++}
++
++func repZSnewMatchModelExtent(window, span int64, complete bool) *repZSmatchModel {
+ 	if window <= 0 || window > repZSmodelMaxWindow {
+ 		return nil
+ 	}
+@@ -83656,9 +83660,9 @@
+ 		hb++
+ 	}
+ 	slots := min(window, span) + 2*repZSmaxBlock
+-	if span > 0 && span < window {
+-		// A restarted seek sees positions in [lo,end) only. The ring need
+-		// not distinguish positions farther apart than that entire span.
++	if span > 0 && (span < window || complete && span == window) {
++		// Every possible position in a bounded seek or small complete
++		// frame fits in this interval; no two such positions share a slot.
+ 		slots = span
+ 	}
+ 	size := uint32(1)
+@@ -84995,6 +84999,15 @@
+ // repZSReplayObserved is the replay with a hook after every block: the frame and
+ // block index, and the frame offset the block starts at (B3: measuring reach).
+ func repZSReplayObserved(w io.Writer, s *repZSSkeleton, unitStream io.Reader, plain io.Reader, after func(rf *repZSreplayFrame, fi, bi int, start int64) error) (int64, error) {
++	return repZSReplayObservedMemory(w, s, unitStream, plain, after, 0)
++}
++
++const (
++	repZSSmallFrameModel uint8 = 1 << iota
++	repZSSmallFrameHistory
++)
++
++func repZSReplayObservedMemory(w io.Writer, s *repZSSkeleton, unitStream io.Reader, plain io.Reader, after func(rf *repZSreplayFrame, fi, bi int, start int64) error, memory uint8) (int64, error) {
+ 	units := bufio.NewReaderSize(unitStream, 1<<16)
+ 	var n int64
+ 	put := func(b ...[]byte) error {
+@@ -85029,9 +85042,29 @@
+ 			return n, err
+ 		}
+ 		rf := &repZSreplayFrame{bmax: min(fh.blockMax(), repZSmaxBlock), hist: repZShistory{window: fh.window}}
++		var extent int64
++		if memory != 0 {
++			// This path receives an already validated Parquet recipe.
++			// A small complete frame's positions start at zero; its
++			// exact recovered size can bound storage, not the wire model.
++			for _, k := range f.Blocks {
++				extent += int64(k.DecLen)
++				if extent > min(fh.window, repZSmaxBlock) {
++					extent = 0
++					break
++				}
++			}
++		}
+ 		for bi := range f.Blocks {
+ 			if f.Blocks[bi].Model {
+-				rf.model = repZSnewMatchModel(fh.window)
++				if extent > 0 && memory&repZSSmallFrameModel != 0 {
++					rf.model = repZSnewMatchModelExtent(fh.window, extent, true)
++				} else {
++					rf.model = repZSnewMatchModel(fh.window)
++				}
++				if rf.model != nil && extent > 0 && memory&repZSSmallFrameHistory != 0 {
++					rf.hist.buf = make([]byte, 0, int(extent))
++				}
+ 				break
+ 			}
+ 		}
+@@ -136762,7 +136795,11 @@
+ 	}
+ 	skel := rec.Zstd[k : k+int(n)]
+ 	units := rec.Zstd[k+int(n):]
+-	_, err := repZSReplay(w, skel, bytes.NewReader(units), bytes.NewReader(body), c.zstdLimits())
++	s, err := repZSUnmarshal(skel, c.zstdLimits())
++	if err != nil {
++		return err
++	}
++	_, err = repZSReplayObservedMemory(w, s, bytes.NewReader(units), bytes.NewReader(body), nil, repZSSmallFrameModel|repZSSmallFrameHistory)
+ 	return err
+ }
+ 

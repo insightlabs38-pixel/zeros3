@@ -1,0 +1,79 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"io"
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+)
+
+func TestMA503ZstdParseModes(t *testing.T) {
+	paths, e := filepath.Glob("testing-harnesses/z3/zstdz3/testdata/*.zst")
+	mustOK(t, e)
+	if len(paths) < 9 {
+		t.Fatal("missing exact fixture inventory")
+	}
+	for _, path := range paths {
+		t.Run(filepath.Base(path), func(t *testing.T) {
+			input, e := os.ReadFile(path)
+			mustOK(t, e)
+			for _, noModel := range []bool{false, true} {
+				var ap, au, bp, bu bytes.Buffer
+				opt := repZSOptions{NoSeqModel: noModel, CheckpointEvery: 1}
+				a, e := repZSParse(bytes.NewReader(input), &ap, &au, opt)
+				mustOK(t, e)
+				c, e := repZSParse(struct{ io.Reader }{bytes.NewReader(input)}, &bp, &bu, opt)
+				mustOK(t, e)
+				if !bytes.Equal(a.Raw, c.Raw) || !bytes.Equal(ap.Bytes(), bp.Bytes()) || !bytes.Equal(au.Bytes(), bu.Bytes()) ||
+					!reflect.DeepEqual(a.Checkpoints, c.Checkpoints) || !reflect.DeepEqual(a.Stats, c.Stats) || !reflect.DeepEqual(a.UnitSizes, c.UnitSizes) {
+					t.Fatal("memory and generic input Parse results differ")
+				}
+				var out bytes.Buffer
+				_, e = repZSReplay(&out, a.Raw, bytes.NewReader(au.Bytes()), bytes.NewReader(ap.Bytes()), repZSLimits{})
+				mustOK(t, e)
+				if !bytes.Equal(input, out.Bytes()) {
+					t.Fatal("compressed producer roundtrip differs")
+				}
+				t.Logf("MA503 input=%x recipe=%x units=%x checkpoint=%d model=%t", sha256.Sum256(input), sha256.Sum256(a.Raw), sha256.Sum256(au.Bytes()), len(a.Checkpoints), !noModel)
+			}
+		})
+	}
+}
+
+func BenchmarkMA503ParquetProducer(b *testing.B) {
+	fixture := os.Getenv("MA503_FIXTURE")
+	if fixture == "" {
+		b.Fatal("set pinned fixture")
+	}
+	raw, e := os.ReadFile(fixture)
+	if e != nil {
+		b.Fatal(e)
+	}
+	opt := repPQOptions{Limits: repStructuredParquetLimits(), Target: 4 << 10}
+	encode := func() ([]byte, map[repPQID][]byte) {
+		members := map[repPQID][]byte{}
+		p, _, _, e := repPQEncode(bytes.NewReader(raw), int64(len(raw)), opt, func(_ string, id repPQID, data []byte) error { members[id] = bytes.Clone(data); return nil })
+		if e != nil {
+			b.Fatal(e)
+		}
+		return p, members
+	}
+	want, initial := encode()
+	var out bytes.Buffer
+	if e := repPQDecode(&out, want, func(id repPQID) ([]byte, error) { return initial[id], nil }, opt.Limits); e != nil || !bytes.Equal(raw, out.Bytes()) {
+		b.Fatal("original bytes differ", e)
+	}
+	b.Logf("MA503 f=%s source=%x wire=%x members=%d n=%d", filepath.Base(fixture), sha256.Sum256(raw), sha256.Sum256(want), len(initial), len(raw))
+	b.ReportAllocs()
+	b.SetBytes(int64(len(raw)))
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		recipe, mm := encode()
+		if !bytes.Equal(want, recipe) || len(mm) != len(initial) {
+			b.Fatal("producer result differs")
+		}
+	}
+}

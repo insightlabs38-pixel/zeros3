@@ -1,0 +1,19 @@
+=== RUN   TestMA499ParquetZstdGeometry
+=== RUN   TestMA499ParquetZstdGeometry/har-16-zstd.parquet
+    ma499_parquet_zstd_geometry_test.go:81: MA499 file=har-16-zstd.parquet input=920a695a022780cf91288394cf895f65e0977aea0627ba380e5c5151a0e9aa29 raw_recipe=696302c27f89bbaa472b7deee146a1e8dd10b076fa24c48975ff816d052e95cc zstd_pages=32 frames=32 blocks=32 model=12 small_model=12 equal_window=12 max_model_span=8199 units_max=1804 units_sum=15249 units_lt64k=32
+=== RUN   TestMA499ParquetZstdGeometry/har-128-zstd.parquet
+    ma499_parquet_zstd_geometry_test.go:81: MA499 file=har-128-zstd.parquet input=8af19db56ac7d865c310b116e549ba5e59728f93c35fef0bc18fc6856c57822c raw_recipe=a77e722683260634c582be4b3708c3c75703b56453371d6d633000ec651629dd zstd_pages=256 frames=256 blocks=256 model=73 small_model=73 equal_window=73 max_model_span=8199 units_max=1804 units_sum=51109 units_lt64k=256
+=== RUN   TestMA499ParquetZstdGeometry/har-561-zstd.parquet
+    ma499_parquet_zstd_geometry_test.go:81: MA499 file=har-561-zstd.parquet input=142ae12bf1a878ff651638195d9393815a79a865a96b92887bd109492f8fe11e raw_recipe=4e1735533d591807303bd113d1d853755a7a2f538ad2f7a291db7241e408754a zstd_pages=1122 frames=1122 blocks=1122 model=505 small_model=505 equal_window=505 max_model_span=8199 units_max=2520 units_sum=202972 units_lt64k=1122
+=== RUN   TestMA499ParquetZstdGeometry/pa_zstd_v1.parquet
+    ma499_parquet_zstd_geometry_test.go:81: MA499 file=pa_zstd_v1.parquet input=b2707b2318a30396acfc9c132d50c76f14579e7a8e5a19c4a852749c58091758 raw_recipe=e59e847dab9dddf9bc39c8cf8fb47975d679100bc9de399c045557e85f623d21 zstd_pages=45 frames=45 blocks=45 model=9 small_model=9 equal_window=9 max_model_span=22772 units_max=3834 units_sum=18335 units_lt64k=45
+=== RUN   TestMA499ParquetZstdGeometry/dd_zstd.parquet
+    ma499_parquet_zstd_geometry_test.go:81: MA499 file=dd_zstd.parquet input=8bc3e9ceb8e77b62633b12a5530b0dae6de0a1b02c62ac48e18b4e706c089dc0 raw_recipe=4e65c82ffb1166156ad5a61d46b016fe14cfa76b901808a5e0b7054561f34795 zstd_pages=18 frames=18 blocks=18 model=13 small_model=13 equal_window=13 max_model_span=37318 units_max=6127 units_sum=28132 units_lt64k=18
+--- PASS: TestMA499ParquetZstdGeometry (3.59s)
+    --- PASS: TestMA499ParquetZstdGeometry/har-16-zstd.parquet (0.10s)
+    --- PASS: TestMA499ParquetZstdGeometry/har-128-zstd.parquet (0.90s)
+    --- PASS: TestMA499ParquetZstdGeometry/har-561-zstd.parquet (1.93s)
+    --- PASS: TestMA499ParquetZstdGeometry/pa_zstd_v1.parquet (0.50s)
+    --- PASS: TestMA499ParquetZstdGeometry/dd_zstd.parquet (0.14s)
+PASS
+ok  	zeros3	3.599s

@@ -1,0 +1,44 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -84008,7 +84008,12 @@
+ 	if plain == nil {
+ 		plain = io.Discard
+ 	}
+-	p := &repZSparser{br: bufio.NewReaderSize(r, 1<<20), plain: plain, units: units, lim: lim, noModel: opt.NoSeqModel, ckEvery: opt.CheckpointEvery}
++	// Page bytes already reside in memory. Preserve buffering for real
++	// streams, but do not copy an in-memory frame into a second buffer.
++	if _, ok := r.(*bytes.Reader); !ok {
++		r = bufio.NewReaderSize(r, 1<<20)
++	}
++	p := &repZSparser{br: r, plain: plain, units: units, lim: lim, noModel: opt.NoSeqModel, ckEvery: opt.CheckpointEvery}
+ 	if err := p.run(); err != nil {
+ 		return nil, err
+ 	}
+@@ -84035,7 +84040,7 @@
+ 
+ // Port source: zeros3-z3/zstdz3/parse.go
+ type repZSparser struct {
+-	br      *bufio.Reader
++	br      io.Reader
+ 	plain   io.Writer
+ 	units   io.Writer
+ 	usizes  []uint32
+@@ -84136,12 +84141,15 @@
+ 
+ // Port source: zeros3-z3/zstdz3/parse.go
+ func (p *repZSparser) frame() error {
+-	fhd, err := p.br.Peek(1)
+-	if err != nil {
++	var fhd [1]byte
++	if _, err := io.ReadFull(p.br, fhd[:]); err != nil {
+ 		return repZScorrupt("truncated frame header")
+ 	}
++	p.consumed++
++	p.st.TotalBytes++
+ 	raw := make([]byte, repZSfhdLen(fhd[0]))
+-	if err := p.readFull(raw, "frame header"); err != nil {
++	raw[0] = fhd[0]
++	if err := p.readFull(raw[1:], "frame header"); err != nil {
+ 		return err
+ 	}
+ 	fh, err := repZSparseFrameHeader(raw, p.lim)

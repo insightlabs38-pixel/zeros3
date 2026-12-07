@@ -1,0 +1,56 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func TestMA502FrameMemoryParity(t *testing.T) {
+	files, e := filepath.Glob("testing-harnesses/z3/zstdz3/testdata/*.zst")
+	mustOK(t, e)
+	if len(files) < 9 {
+		t.Fatal("missing actual streams")
+	}
+	for _, p := range files {
+		t.Run(filepath.Base(p), func(t *testing.T) {
+			src, e := os.ReadFile(p)
+			mustOK(t, e)
+			var plain, units bytes.Buffer
+			rs, e := repZSParse(bytes.NewReader(src), &plain, &units, repZSOptions{})
+			mustOK(t, e)
+			for _, flag := range []uint8{0, repZSSmallFrameModel, repZSSmallFrameHistory, repZSSmallFrameModel | repZSSmallFrameHistory} {
+				var out bytes.Buffer
+				bounded := 0
+				n, e := repZSReplayObservedMemory(&out, rs.Skeleton, bytes.NewReader(units.Bytes()), bytes.NewReader(plain.Bytes()),
+					func(f *repZSreplayFrame, fi, bi int, _ int64) error {
+						if f.model == nil || bi != 0 {
+							return nil
+						}
+						var extent int64
+						for _, k := range rs.Skeleton.Frames[fi].Blocks {
+							extent += int64(k.DecLen)
+						}
+						if extent <= 0 || extent > min(f.hist.window, repZSmaxBlock) {
+							return nil
+						}
+						bounded++
+						if flag&repZSSmallFrameModel != 0 && (int64(len(f.model.prev)) < extent || int64(len(f.model.prev)) >= 2*extent) {
+							return fmt.Errorf("unexpected complete-frame ring: extent=%d slots=%d", extent, len(f.model.prev))
+						}
+						if flag&repZSSmallFrameHistory != 0 && int64(cap(f.hist.buf)) != extent {
+							return fmt.Errorf("unexpected complete-frame history: extent=%d cap=%d", extent, cap(f.hist.buf))
+						}
+						return nil
+					}, flag)
+				mustOK(t, e)
+				if n != int64(len(src)) || !bytes.Equal(out.Bytes(), src) {
+					t.Fatal("original Zstd stream differs")
+				}
+				t.Logf("MA502 input=%s ablation=%d smallFrames=%d bytes=%d", filepath.Base(p), flag, bounded, n)
+			}
+		})
+	}
+}

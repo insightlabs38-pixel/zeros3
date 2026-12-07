@@ -1,0 +1,2 @@
+# MA497 standalone compatibility passed
+Exact standalone candidate on MA479, source 877a4be3b4d9d5f27d231aa339b2fc1fb43e3715fc2f75b4be1bf2368ca6d6db. Terminal error, batching and cancellation tests passed. Original sequential/parallel Gzip/Zstd ranges (107.75s), authority seekable codec and targeted range-cache race (20.893s), vet and standalone passed. Producer guard and 17 exact wire digests unchanged. [MA498](../MA498/RESULT.md) shows byte gains with mixed CPU, and [MA501](../MA501/PLAN.md) qualifies the stack separately.

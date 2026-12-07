@@ -1,0 +1,13 @@
+File: profile.test
+Build ID: fd281e3ec96ce1c8f776d67f76f20b007328d053
+Type: alloc_space
+Time: 2026-12-07 09:48:32 EST
+Showing nodes accounting for 4245.83MB, 100% of 4245.83MB total
+----------------------------------------------------------+-------------
+      flat  flat%   sum%        cum   cum%   calls calls% + context 	 	 
+----------------------------------------------------------+-------------
+                                         1024.13MB 86.54% |   zeros3.repZSParse (inline)
+                                          159.12MB 13.45% |   zeros3.repZSReplayObserved (inline)
+                                            0.12MB  0.01% |   zeros3.scanPackLayout (inline)
+ 1183.36MB 27.87% 27.87%  1183.36MB 27.87%                | bufio.NewReaderSize
+----------------------------------------------------------+-------------

@@ -1,0 +1,4 @@
+# MA503: producer-side Zstd input buffering, separate from reads
+MA499 attributes a 1 MiB buffer per parser startup. The 128-column body profile includes approximately 1 GiB in setup, not live read work.
+
+Compare selected MA493 against two mutually exclusive patches: memory-length bounded buffer (same Peek) or direct in-memory reader (explicitly consume the first frame descriptor byte once, preserve the streaming buffer and offsets). Check both input modes on genuine Zstd fixtures including NoSeqModel, checkpoint bytes/state, stats, units and complete original replay. Run exact pinned DuckDB 16/128/561 Zstd and 128 plain producer controls, compare wire identity and reconstruct. Report CPU and allocation separately. This cannot relax the ordinary native producer budget, nor claim new admission.
