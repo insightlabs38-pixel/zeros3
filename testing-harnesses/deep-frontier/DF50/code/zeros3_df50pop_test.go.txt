@@ -20,12 +20,14 @@ func TestDF50Populate(t *testing.T) {
 	mustOK(t, err)
 	defer s.Close()
 	_ = s.CreateBucket("b")
+	seed := uint64(5100) // dev; h50 R7 uses DF50_SEED=9400
+	fmt.Sscan(os.Getenv("DF50_SEED"), &seed)
 	for f := range 6 {
-		v := b5Text(uint64(5100+f), 300<<10)
+		v := b5Text(seed+uint64(f), 300<<10)
 		for e := range 5 {
 			_, err := s.PutObject("b", fmt.Sprintf("doc%d", f), v, "text/plain", nil)
 			mustOK(t, err)
-			v = b5Mutate(v, uint64(5200+10*f+e), 30)
+			v = b5Mutate(v, seed+100+uint64(10*f+e), 30)
 		}
 	}
 }

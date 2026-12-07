@@ -1,0 +1,260 @@
+package main
+
+// DF50 frozen confirmation h50 (FROZEN.md). Copied to the repository root as zeros3_df50h_test.go by
+// code/h50.sh; not part of CI.
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"io"
+	"math/rand/v2"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"runtime"
+	"sort"
+	"sync"
+	"syscall"
+	"testing"
+	"time"
+)
+
+type h50Arm struct {
+	name                 string
+	s                    *Store
+	url                  string
+	cl                   *http.Client
+	sg                   testSigner
+	cpu, alloc           float64
+	pcpu                 []float64
+	lat                  []float64
+	loads, misses, progs int64
+}
+
+type h50Fam struct {
+	name  string
+	build func(t *testing.T) (*Store, map[string][]byte)
+	pick  func(r *rand.Rand, c, i int, keys []string, want map[string][]byte) (string, int64, int64) // key, off, n (n=0: whole)
+}
+
+func TestDF50H(t *testing.T) {
+	if os.Getenv("ZEROS3_DF50_H") == "" {
+		t.Skip("set ZEROS3_DF50_H=1")
+	}
+	rep := 0
+	fmt.Sscan(os.Getenv("ZEROS3_DF50_REP"), &rep)
+	cycles, reads := 14, 200
+	fams := []h50Fam{
+		{"H1-cdc-mixed", func(t *testing.T) (*Store, map[string][]byte) {
+			r := rand.New(rand.NewPCG(93001, uint64(rep)))
+			return h50CDC(t, 64, func(i int) int { return 16<<10 + r.IntN(752<<10) }, 93100)
+		}, func(r *rand.Rand, c, i int, keys []string, want map[string][]byte) (string, int64, int64) {
+			k := keys[r.IntN(len(keys))]
+			if r.IntN(10) < 3 {
+				return k, 0, 0
+			}
+			return k, r.Int64N(int64(len(want[k])) - 4096), 4096
+		}},
+		{"H2-xd-text", func(t *testing.T) (*Store, map[string][]byte) { return h50XD(t, 6) },
+			func(r *rand.Rand, c, i int, keys []string, want map[string][]byte) (string, int64, int64) {
+				k := keys[r.IntN(len(keys))]
+				n := int64(4096)
+				if r.IntN(10) < 4 {
+					n = 64 << 10
+				}
+				return k, r.Int64N(int64(len(want[k])) - n), n
+			}},
+		{"H3-scan", func(t *testing.T) (*Store, map[string][]byte) {
+			return h50CDC(t, 400, func(int) int { return 32 << 10 }, 93500)
+		}, func(r *rand.Rand, c, i int, keys []string, want map[string][]byte) (string, int64, int64) {
+			return keys[(c*reads+i)%len(keys)], 0, 0
+		}},
+		{"H4-large", func(t *testing.T) (*Store, map[string][]byte) {
+			return h50CDC(t, 3, func(int) int { return 6 << 20 }, 93700)
+		}, func(r *rand.Rand, c, i int, keys []string, want map[string][]byte) (string, int64, int64) {
+			k := keys[r.IntN(len(keys))]
+			return k, r.Int64N(int64(len(want[k])) - 1<<20), 1 << 20
+		}},
+	}
+	out := map[string]any{}
+	for _, fam := range fams {
+		arms := []*h50Arm{{name: "control"}, {name: "candidate"}}
+		var want map[string][]byte
+		var keys []string
+		for _, a := range arms {
+			a.s, want = fam.build(t)
+			for i := range 40 {
+				_, err := a.s.PutObject("b", fmt.Sprintf("cold%03d", i), genRandomBytes(int64(93900+i), 24<<10), "application/octet-stream", nil)
+				mustOK(t, err)
+			}
+			a.s.purgeReadCaches()
+			srv, sg := newTestServerAndSignerFor(t, a.s)
+			hs := httptest.NewServer(srv)
+			t.Cleanup(hs.Close)
+			a.url, a.cl, a.sg = hs.URL, hs.Client(), sg
+		}
+		keys = keys[:0]
+		for k := range want {
+			keys = append(keys, k)
+		}
+		sortStrings(keys)
+		for c := range cycles {
+			order := arms
+			if (c+rep)%2 == 1 {
+				order = []*h50Arm{arms[1], arms[0]}
+			}
+			for _, a := range order {
+				servingPurgeWholesale = a.name == "control"
+				for i := range 4 {
+					_, err := a.s.PutObject("b", fmt.Sprintf("cold%03d", (c*4+i)%40), genRandomBytes(int64(94000+rep*1000+c*10+i), 24<<10), "application/octet-stream", nil)
+					mustOK(t, err)
+				}
+				c0 := h50CPU()
+				a.s.maintPruneHistory(0)
+				a.pcpu = append(a.pcpu, (h50CPU()-c0)*1e3)
+				servingPurgeWholesale = false
+				ml, cm := a.s.mcache.stats().Loads, a.s.ccache.stats().Misses
+				var pm int64
+				if a.s.xdprogs != nil {
+					pm = a.s.xdprogs.stats().Misses
+				}
+				type req struct {
+					key    string
+					off, n int64
+				}
+				r := rand.New(rand.NewPCG(uint64(94500+rep*100+c), 3))
+				qs := make([]req, reads)
+				for i := range qs {
+					k, off, n := fam.pick(r, c, i, keys, want)
+					qs[i] = req{k, off, n}
+				}
+				var ms0, ms1 runtime.MemStats
+				runtime.ReadMemStats(&ms0)
+				c0 = h50CPU()
+				var mu sync.Mutex
+				var wg sync.WaitGroup
+				for cl := range 2 {
+					wg.Add(1)
+					go func() {
+						defer wg.Done()
+						for i := cl; i < len(qs); i += 2 {
+							q := qs[i]
+							var hdr map[string]string
+							code, exp := http.StatusOK, want[q.key]
+							if q.n > 0 {
+								hdr = map[string]string{"Range": fmt.Sprintf("bytes=%d-%d", q.off, q.off+q.n-1)}
+								code, exp = http.StatusPartialContent, want[q.key][q.off:q.off+q.n]
+							}
+							t0 := time.Now()
+							resp := doSignedRequest(t, a.cl, a.url, a.sg, "GET", "/b/"+q.key, nil, hdr)
+							got, err := io.ReadAll(resp.Body)
+							resp.Body.Close()
+							d := time.Since(t0).Seconds() * 1e6
+							if err != nil || resp.StatusCode != code || !bytes.Equal(got, exp) {
+								t.Errorf("R1: %s %s %d+%d: status %d err %v", a.name, q.key, q.off, q.n, resp.StatusCode, err)
+								return
+							}
+							mu.Lock()
+							a.lat = append(a.lat, d)
+							mu.Unlock()
+						}
+					}()
+				}
+				wg.Wait()
+				a.cpu += h50CPU() - c0
+				runtime.ReadMemStats(&ms1)
+				a.alloc += float64(ms1.TotalAlloc - ms0.TotalAlloc)
+				a.loads += a.s.mcache.stats().Loads - ml
+				a.misses += a.s.ccache.stats().Misses - cm
+				if a.s.xdprogs != nil {
+					a.progs += a.s.xdprogs.stats().Misses - pm
+				}
+			}
+		}
+		res := map[string]any{}
+		for _, a := range arms {
+			df50NoDeadEntries(t, a.s, fam.name+"/"+a.name)
+			vr, err := a.s.Verify(true)
+			mustOK(t, err)
+			if !vr.OK() {
+				t.Errorf("R1: %s/%s verify -deep: %+v", fam.name, a.name, vr.Issues)
+			}
+			mc, cc := a.s.mcache.stats(), a.s.ccache.stats()
+			var pb, pbud int64
+			if a.s.xdprogs != nil {
+				ps := a.s.xdprogs.stats()
+				pb, pbud = ps.Bytes, ps.Budget
+			}
+			res[a.name] = map[string]any{"read_cpu_s": a.cpu, "read_alloc_bytes": a.alloc, "prune_cpu_ms": a.pcpu,
+				"p50_us": h50Pct(a.lat, .5), "p95_us": h50Pct(a.lat, .95), "p99_us": h50Pct(a.lat, .99), "n": len(a.lat),
+				"lat_us": a.lat, "manifest_loads": a.loads, "chunk_misses": a.misses, "prog_misses": a.progs,
+				"cache_bytes": map[string]int64{"manifest": mc.Bytes, "manifest_budget": mc.Budget, "chunk": cc.Bytes,
+					"chunk_budget": cc.Budget, "prog": pb, "prog_budget": pbud},
+				"purge": map[string]int64{"precise": a.s.retired.st.precise.Load(), "wholesale": a.s.retired.st.wholesale.Load(),
+					"retired": a.s.retired.st.retired.Load(), "refused": a.s.retired.st.refused.Load()}}
+			t.Logf("rep %d %s %s: read CPU %.3fs p50 %.0f p99 %.0f us; loads %d chunk misses %d prog misses %d",
+				rep, fam.name, a.name, a.cpu, h50Pct(a.lat, .5), h50Pct(a.lat, .99), a.loads, a.misses, a.progs)
+		}
+		out[fam.name] = res
+	}
+	if p := os.Getenv("ZEROS3_DF50_OUT"); p != "" {
+		b, _ := json.Marshal(out)
+		mustOK(t, os.WriteFile(p, b, 0o644))
+	}
+}
+
+func sortStrings(s []string) {
+	for i := 1; i < len(s); i++ {
+		for j := i; j > 0 && s[j] < s[j-1]; j-- {
+			s[j], s[j-1] = s[j-1], s[j]
+		}
+	}
+}
+
+func h50CDC(t *testing.T, n int, size func(int) int, seed int64) (*Store, map[string][]byte) {
+	s := newTestStore(t)
+	mustOK(t, s.CreateBucket("b"))
+	want := map[string][]byte{}
+	for i := range n {
+		k := fmt.Sprintf("hot%03d", i)
+		want[k] = genRandomBytes(seed+int64(i), size(i))
+		_, err := s.PutObject("b", k, want[k], "application/octet-stream", nil)
+		mustOK(t, err)
+	}
+	return s, want
+}
+
+func h50XD(t *testing.T, n int) (*Store, map[string][]byte) {
+	l := newAuthLab(t)
+	want := map[string][]byte{}
+	for i := range n {
+		base := b5Text(uint64(93300+i), 700<<10)
+		v1 := b5Mutate(base, uint64(93400+i), 40)
+		l.put(fmt.Sprintf("base%d", i), base)
+		l.put(fmt.Sprintf("rev%d", i), v1)
+		want[fmt.Sprintf("rev%d", i)] = v1
+	}
+	l.offline(func() {
+		if _, err := gcCollect(l.dir, true); err != nil {
+			t.Fatal(err)
+		}
+	})
+	l.migrate(AuthPolicy{MaxDepth: 2, MaxBases: 2, MinSaving: 0.10})
+	return l.s, want
+}
+
+func h50CPU() float64 {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return float64(ru.Utime.Sec+ru.Stime.Sec) + float64(ru.Utime.Usec+ru.Stime.Usec)/1e6
+}
+
+func h50Pct(v []float64, p float64) float64 {
+	if len(v) == 0 {
+		return 0
+	}
+	w := append([]float64(nil), v...)
+	sort.Float64s(w)
+	return w[min(len(w)-1, int(p*float64(len(w))))]
+}
