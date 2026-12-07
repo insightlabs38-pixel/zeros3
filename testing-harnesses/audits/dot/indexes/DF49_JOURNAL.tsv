@@ -28,3 +28,4 @@ MA457-HOLDOUT	5c28820eead7f5248225849c8c23af1a99b3262227c8e6d57614d5a0252d08ac	i
 MA458-GATED	5c28820eead7f5248225849c8c23af1a99b3262227c8e6d57614d5a0252d08ac	periodic copy fixed narrow gate	8 exact cells; 5 parses slower both orders; no selection	COMPLETE	../MA458/GATED.md
 MA461	5c28820eead7f5248225849c8c23af1a99b3262227c8e6d57614d5a0252d08ac	native Zstd sparse raw-only seek model gate	4KiB warm alloc 29.8 to 1.64MB reach-on; controls exact reach on/off	PROMISING	../MA461/README.md
 LR243	libzstd-1.5.7	independent frame economics on 6 real inputs	48 cells, 24576 exact reads; 4KiB storage premium 11.5-74pct; fixed dict loses cold	COMPLETE	../LR243/README.md
+MA462-464-ACTIVE	5c28820eead7f5248225849c8c23af1a99b3262227c8e6d57614d5a0252d08ac	denser native Zstd restart audit	three isolated candidate patches and reproducible fixture instructions; qualification pending	ACTIVE	../ZSTD_RESTART_QUEUE.md

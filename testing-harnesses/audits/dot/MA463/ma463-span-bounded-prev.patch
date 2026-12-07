@@ -1,0 +1,53 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -83408,6 +83408,12 @@
+ // newMatchModel returns nil when the window is too large for the model; such frames
+ // keep the explicit coding.
+ func repZSnewMatchModel(window int64) *repZSmatchModel {
++	return repZSnewMatchModelSpan(window, window)
++}
++
++// A seek can expose less history than the frame's formal window. Keep the
++// original hash geometry and cutoffs, but cover only reachable positions in prev.
++func repZSnewMatchModelSpan(window, span int64) *repZSmatchModel {
+ 	if window <= 0 || window > repZSmodelMaxWindow {
+ 		return nil
+ 	}
+@@ -83416,7 +83422,7 @@
+ 		hb++
+ 	}
+ 	size := uint32(1)
+-	for int64(size) < window+2*repZSmaxBlock {
++	for int64(size) < min(window, span)+2*repZSmaxBlock {
+ 		size <<= 1
+ 	}
+ 	return &repZSmatchModel{window: window, hbits: hb, head: make([]uint32, 1<<hb), prev: make([]uint32, size), mask: size - 1, lo: math.MaxInt64}
+@@ -86757,15 +86763,23 @@
+ 			return nil, err
+ 		}
+ 	}
+-	for j := sg.block; j < len(f.Blocks); j++ {
+-		if f.Blocks[j].Model {
+-			rf.model = repZSnewMatchModel(fh.window)
+-			break
++	lo, end := sg.plain, sg.plain
++	model := false
++	for j := at; j < min(last, len(z.segs)) && z.segs[j].frame == sg.frame; j++ {
++		s := z.segs[j]
++		if s.block >= 0 {
++			k := &f.Blocks[s.block]
++			model = model || k.Model
++			end = s.plain + int64(k.DecLen)
+ 		}
+ 	}
++	if model {
++		lo = z.windowStart(f, fh, sg, at, last, fplain)
++		rf.model = repZSnewMatchModelSpan(fh.window, end-lo)
++	}
+ 	rf.hist.total = sg.plain - fplain
+ 	if rf.model != nil && sg.plain > fplain {
+-		wb, err := pw.at(z.windowStart(f, fh, sg, at, last, fplain), sg.plain)
++		wb, err := pw.at(lo, sg.plain)
+ 		if err != nil {
+ 			return nil, err
+ 		}

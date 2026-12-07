@@ -1,0 +1,32 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -86810,14 +86810,22 @@
+ 			}
+ 			st.huff, tree = t, -1
+ 		}
+-		for x, j := range def {
+-			if j >= 0 {
+-				k := &f.Blocks[j]
+-				tabs, used, err := repZSparseSeqTables(k.Modes, k.TabBytes, repZSpredTables)
+-				if err != nil || used != len(k.TabBytes) {
+-					return repCorrupt("zstd block %d tables", j)
++		for x := range def {
++			j := def[x]
++			if j < 0 {
++				continue
++			}
++			k := &f.Blocks[j]
++			tabs, used, err := repZSparseSeqTables(k.Modes, k.TabBytes, repZSpredTables)
++			if err != nil || used != len(k.TabBytes) {
++				return repCorrupt("zstd block %d tables", j)
++			}
++			// The whole entry was decoded. Other fields with this same
++			// defining block use its already-parsed tables as well.
++			for y := x; y < len(def); y++ {
++				if def[y] == j {
++					st.fse[y], def[y] = tabs[y], -1
+ 				}
+-				st.fse[x], def[x] = tabs[x], -1
+ 			}
+ 		}
+ 		return nil

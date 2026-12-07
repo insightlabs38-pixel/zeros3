@@ -1,0 +1,84 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -86587,16 +86587,17 @@
+ 
+ // zsSeek is the parsed restart structure of a zstd representation with a seek index.
+ type zsSeek struct {
+-	nTable int
+-	s      *repZSSkeleton
+-	hdrs   []*repZSframeHdr
+-	units  []zsUnit
+-	segs   []zsSeg
+-	first  []int // per frame: index of its first segment
+-	plain  int64
+-	cost   int64
+-	rs     []int64 // block offsets
+-	reach  []int64 // per segment: bytes a model-coded block reads before it; nil without a reach table
++	nTable   int
++	s        *repZSSkeleton
++	hdrs     []*repZSframeHdr
++	units    []zsUnit
++	segs     []zsSeg
++	first    []int // per frame: index of its first segment
++	plain    int64
++	cost     int64
++	rs       []int64 // block offsets
++	reach    []int64 // per segment: bytes a model-coded block reads before it; nil without a reach table
++	fallback []bool  // per frame: some definitions require replaying authentic fallback bytes
+ }
+ 
+ func (z *zsSeek) restarts() ([]int64, int64) { return z.rs, 512 << 10 }
+@@ -86626,9 +86627,13 @@
+ 	if last := segs[len(segs)-1]; last.unit+boolInt(last.block >= 0 && s.Frames[last.frame].Blocks[last.block].HasUnit()) != len(units) || segs[len(segs)-1].plain+repZSsegPlain(s, last) != z.plain {
+ 		return nil, repCorrupt("zstd units or plaintext disagree with the skeleton")
+ 	}
++	z.fallback = make([]bool, len(s.Frames))
+ 	for _, sg := range segs {
+ 		if sg.block >= 0 {
+ 			z.rs = append(z.rs, sg.off)
++			if s.Frames[sg.frame].Blocks[sg.block].Type == repZSBlockFallback {
++				z.fallback[sg.frame] = true
++			}
+ 		}
+ 	}
+ 	if reach != nil && !zsIgnoreReach {
+@@ -86642,7 +86647,7 @@
+ 			}
+ 		}
+ 	}
+-	z.cost = int64(len(skel))*3 + 56*int64(len(segs)) + 48*int64(len(units)) + 8*int64(len(reach)) + 4096
++	z.cost = int64(len(skel))*3 + 56*int64(len(segs)) + 48*int64(len(units)) + 8*int64(len(reach)) + int64(len(z.fallback)) + 4096
+ 	return z, nil
+ }
+ 
+@@ -86822,6 +86827,30 @@
+ 		}
+ 		return nil
+ 	}
++	if z.fallback != nil && !z.fallback[sg.frame] {
++		// Only the newest binding of each table is applied by forward
++		// replay in a frame without a fallback block.
++		missing := 4
++		for j := sg.block - 1; j >= 0 && missing != 0; j-- {
++			k := &f.Blocks[j]
++			if k.Type != repZSBlockCompressed {
++				continue
++			}
++			if tree < 0 && k.LitMode == repZSlitComp {
++				tree = j
++				missing--
++			}
++			if k.NSeq != 0 {
++				for x := range def {
++					if def[x] < 0 && k.Modes>>uint(6-2*x)&3 != 3 {
++						def[x] = j
++						missing--
++					}
++				}
++			}
++		}
++		return st, apply()
++	}
+ 	for j := 0; j < sg.block; j++ {
+ 		k := &f.Blocks[j]
+ 		switch k.Type {
