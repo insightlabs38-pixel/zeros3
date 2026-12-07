@@ -1,0 +1,434 @@
+{
+  "algorithm": "global",
+  "profile": "mixed",
+  "read_weight": 20,
+  "read_budget": 0,
+  "whole_weight": 1,
+  "whole_budget": 0,
+  "model": {
+    "Fixed": 164,
+    "Node": 209,
+    "Rec": 128,
+    "Byte": 0.0064,
+    "Copy": 0.0004,
+    "RecB": 128,
+    "ByteB": 0.0064,
+    "RawByte": 0.0018,
+    "WRec": 340,
+    "WByte": 0.0018,
+    "WCopy": 0.0064,
+    "Block": 0
+  },
+  "discovery": {
+    "method": "region",
+    "contents": 30,
+    "features": 74678,
+    "index_bytes": 1027962,
+    "extract_seconds": 0.12114437,
+    "rank_seconds": 0.008153427999999999,
+    "verify_seconds": 0.637000232,
+    "verified_matches": 36,
+    "singles": 96,
+    "multi_sets": 18,
+    "multi_estimated_gain": 126612,
+    "windowed_second_cover": 0
+  },
+  "nodes": 30,
+  "live": 30,
+  "partitions": 6,
+  "largest_partition": 5,
+  "options": 269,
+  "components": 552,
+  "encodes": 342,
+  "encode_seconds": 0.489252538,
+  "candidate_seconds": 1.742567494,
+  "search_seconds": 0.031471082,
+  "evals": 17620,
+  "cdc_only": {
+    "name": "cdc",
+    "read_weight": 20,
+    "bytes": 3920319,
+    "component_bytes": 3920319,
+    "meta_bytes": 0,
+    "logical_component_bytes": 9361588,
+    "components": 187,
+    "cold_4k_us": 755.3156266666667,
+    "cold_64k_us": 1309.86048,
+    "sparse_us": 1032.5880533333334,
+    "whole_us": 2943.4726000000005,
+    "records_4k": 1.0833333333333333,
+    "decoded_4k": 70470.4,
+    "max_depth": 0,
+    "mean_depth": 0,
+    "max_fanout": 0,
+    "deltas": 0,
+    "local_deltas": 0,
+    "reps": 0,
+    "pins": 0,
+    "cdc": 30,
+    "required_nodes": 30,
+    "write_bytes": 0,
+    "objective": 4628176.010000001,
+    "survivor_bytes": 861011,
+    "survivors": 6,
+    "survivor_pinned": 0
+  },
+  "current": {
+    "name": "current",
+    "read_weight": 20,
+    "bytes": 3920319,
+    "component_bytes": 3920319,
+    "meta_bytes": 0,
+    "logical_component_bytes": 9361588,
+    "components": 187,
+    "cold_4k_us": 755.3156266666667,
+    "cold_64k_us": 1309.86048,
+    "sparse_us": 1032.5880533333334,
+    "whole_us": 2943.4726000000005,
+    "records_4k": 1.0833333333333333,
+    "decoded_4k": 70470.4,
+    "max_depth": 0,
+    "mean_depth": 0,
+    "max_fanout": 0,
+    "deltas": 0,
+    "local_deltas": 0,
+    "reps": 0,
+    "pins": 0,
+    "cdc": 30,
+    "required_nodes": 30,
+    "write_bytes": 0,
+    "objective": 4628176.010000001,
+    "survivor_bytes": 861011,
+    "survivors": 6,
+    "survivor_pinned": 0
+  },
+  "local": {
+    "name": "local",
+    "read_weight": 20,
+    "bytes": 1232663,
+    "component_bytes": 1109783,
+    "meta_bytes": 122880,
+    "logical_component_bytes": 2195001,
+    "components": 76,
+    "cold_4k_us": 1321.7741658333332,
+    "cold_64k_us": 1922.500665,
+    "sparse_us": 1622.1374154166667,
+    "whole_us": 6436.253126666667,
+    "records_4k": 2.5875,
+    "decoded_4k": 90952.48333333334,
+    "max_depth": 2,
+    "mean_depth": 1.4,
+    "max_fanout": 3,
+    "deltas": 24,
+    "local_deltas": 16,
+    "reps": 0,
+    "pins": 6,
+    "cdc": 0,
+    "required_nodes": 30,
+    "write_bytes": 347076,
+    "objective": 2433740.64305,
+    "survivor_bytes": 861011,
+    "survivors": 6,
+    "survivor_pinned": 0
+  },
+  "planned": {
+    "name": "global",
+    "read_weight": 20,
+    "bytes": 1230087,
+    "component_bytes": 1107207,
+    "meta_bytes": 122880,
+    "logical_component_bytes": 2192425,
+    "components": 76,
+    "cold_4k_us": 1143.083970833333,
+    "cold_64k_us": 1760.983535,
+    "sparse_us": 1452.0337529166666,
+    "whole_us": 5561.646833333333,
+    "records_4k": 2.15,
+    "decoded_4k": 84252.26666666666,
+    "max_depth": 2,
+    "mean_depth": 1,
+    "max_fanout": 3,
+    "deltas": 24,
+    "local_deltas": 20,
+    "reps": 0,
+    "pins": 6,
+    "cdc": 0,
+    "required_nodes": 30,
+    "write_bytes": 344500,
+    "objective": 2302606.656750024,
+    "survivor_bytes": 861011,
+    "survivors": 6,
+    "survivor_pinned": 0
+  },
+  "changes": [
+    {
+      "sha256": "233b18751ccc2e871c3c837dad8ba4486be3bf27962ed5e7d5fcbebd0acdf0ad",
+      "key": "doc0",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "9c4c08f22ef7"
+      ],
+      "depth": 2
+    },
+    {
+      "sha256": "9c4c08f22ef7e3de1f1303ae3c83568110e36bc6f937cb93cbc9adcb30515ed1",
+      "key": "doc0",
+      "from": "cdc",
+      "to": "delta",
+      "bases": [
+        "d354351e60d6"
+      ],
+      "depth": 1
+    },
+    {
+      "sha256": "59f8ea2a06c967608bc1fb3f87b55caa4995fa46408366d57218a24ac65db657",
+      "key": "doc0",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "d354351e60d6"
+      ],
+      "depth": 1
+    },
+    {
+      "sha256": "298f23e8a67f707dc334433e017d9f22ba5fffe32cce6f41ee746e2f6c5cc675",
+      "key": "doc0",
+      "from": "cdc",
+      "to": "delta",
+      "bases": [
+        "d354351e60d6"
+      ],
+      "depth": 1
+    },
+    {
+      "sha256": "51b82a6dcf906f1aa7ab1c8b6f6b9c827b84dce5a5a934bbd0398cafbb4ccc2c",
+      "key": "doc1",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "a664d8bda99e"
+      ],
+      "depth": 2
+    },
+    {
+      "sha256": "a664d8bda99e53d1866a850ecf12696cbb6aa9b3fbf6a020cdc258937539f9fe",
+      "key": "doc1",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "1a7a7a42c395"
+      ],
+      "depth": 1
+    },
+    {
+      "sha256": "9ff207495129b7bcb14ff8261b02ddfe8e85959a33fc5040675798593e8e24d2",
+      "key": "doc1",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "1a7a7a42c395"
+      ],
+      "depth": 1
+    },
+    {
+      "sha256": "0157244cb1bd56ea58164e629e986e3eab4c92c01b1297e255dce42624061e5c",
+      "key": "doc1",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "1a7a7a42c395"
+      ],
+      "depth": 1
+    },
+    {
+      "sha256": "435e268845fbbb26a753c61c60ed026089a8b6e87183006bba864eafc8873d64",
+      "key": "doc2",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "0f35633adb43"
+      ],
+      "depth": 2
+    },
+    {
+      "sha256": "0f35633adb436789f753ea40a36ae4bbeeb59000c390cfeccc965089bcd4cfd6",
+      "key": "doc2",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "e08ce8ff96c8"
+      ],
+      "depth": 1
+    },
+    {
+      "sha256": "6acf0ea98f4620bfdf13da068f0c37f8ba2ac45bdc614d05abed6be51a74ddf0",
+      "key": "doc2",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "e08ce8ff96c8"
+      ],
+      "depth": 1
+    },
+    {
+      "sha256": "6e0781cf157b3a75c9afd2a70c72e3d3216ab18325647c791fed16c8d0d607d5",
+      "key": "doc2",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "e08ce8ff96c8"
+      ],
+      "depth": 1
+    },
+    {
+      "sha256": "9bdf566d6dc87cc5775db13375f64d4e0e162890910b9f034f35a05003bc7074",
+      "key": "doc3",
+      "from": "cdc",
+      "to": "delta",
+      "bases": [
+        "13c4cb30771f"
+      ],
+      "depth": 2
+    },
+    {
+      "sha256": "13c4cb30771f8dde8b1cf974fd4157f0d0f2c19c99329452cc914e3484537132",
+      "key": "doc3",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "76768b0648b2"
+      ],
+      "depth": 1
+    },
+    {
+      "sha256": "c8057e2425df61a875f4aeef1b481f4c721581b945ee0e9e5a6f49fe3783375d",
+      "key": "doc3",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "76768b0648b2"
+      ],
+      "depth": 1
+    },
+    {
+      "sha256": "3ac20066231a293e90cf060703210372fc58e8d2c081d7c2cbe7fea316eea820",
+      "key": "doc3",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "76768b0648b2"
+      ],
+      "depth": 1
+    },
+    {
+      "sha256": "cfe729cb6b9f002dec011270cb71081980d8f5be2191b24c81ef781ef3559138",
+      "key": "doc4",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "2fa1263ed04c"
+      ],
+      "depth": 2
+    },
+    {
+      "sha256": "2fa1263ed04c148407521f2e997db0530b302fdb5feeeee61adcd205d5052c86",
+      "key": "doc4",
+      "from": "cdc",
+      "to": "delta",
+      "bases": [
+        "90d564b10d7d"
+      ],
+      "depth": 1
+    },
+    {
+      "sha256": "d5c8bd03025125ec5e9067235d9386874e630476b53727d8f3603a364babd0a1",
+      "key": "doc4",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "90d564b10d7d"
+      ],
+      "depth": 1
+    },
+    {
+      "sha256": "bd2eb3f8b965cbf58670a4e6d0fe14a5fc031bb27e192b0b4c8a6e426b926693",
+      "key": "doc4",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "90d564b10d7d"
+      ],
+      "depth": 1
+    },
+    {
+      "sha256": "9c5fcad077611e5c340bd16d84dfa767ca91d5b43adcdc610bb9ea56b44006d8",
+      "key": "doc5",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "147d1660c244"
+      ],
+      "depth": 2
+    },
+    {
+      "sha256": "147d1660c244e2387bac3e1158973ace25808328fd36d71c6ece07750b870e62",
+      "key": "doc5",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "8f1240eca4ff"
+      ],
+      "depth": 1
+    },
+    {
+      "sha256": "72dc1e336b54996979e8412f5f7e834ee8e937ba1e0c4079f2cb3b3feb7fa832",
+      "key": "doc5",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "8f1240eca4ff"
+      ],
+      "depth": 1
+    },
+    {
+      "sha256": "b2ed7c9a2727ce87ce5448f240b39cc5fd6ad98657577107c4e0adb3fa7a59d6",
+      "key": "doc5",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "8f1240eca4ff"
+      ],
+      "depth": 1
+    }
+  ],
+  "applied": 0,
+  "bridges": 0,
+  "retired": 0,
+  "failed": 0,
+  "written": 0,
+  "apply_seconds": 0,
+  "heap_mib": 15,
+  "seconds": 1.77885076,
+  "reuse": {
+    "feature_hits": 0,
+    "feature_misses": 30,
+    "shortlist_hits": 0,
+    "shortlist_misses": 24,
+    "estimate_hits": 0,
+    "estimate_misses": 36,
+    "option_hits": 0,
+    "option_misses": 114,
+    "layout_hits": 0,
+    "layout_misses": 0,
+    "settled_partitions": 0,
+    "read_hits": 0,
+    "read_misses": 792,
+    "written": 187,
+    "written_bytes": 1087812,
+    "evicted": 187,
+    "bytes": 1671168,
+    "files": 187
+  },
+  "work_bytes": 115702551
+}

@@ -118,10 +118,16 @@ func TestDF50H(t *testing.T) {
 				}
 				if fam.name == "H5-xd-churn" && c%4 == 3 {
 					v := b5Mutate(b5Text(uint64(95000+h50Off+c), 300<<10), uint64(95100+h50Off+c), 20)
+					if os.Getenv("ZEROS3_DF50_CHURNREAL") != "" { // post-h50b dev: a revision of a hot base, so a delta body publishes
+						v = b5Mutate(b5Text(uint64(93300+h50Off+c%6), 700<<10), uint64(95200+h50Off+c), 30)
+					}
 					_, err := a.s.PutObject("b", "churn", v, "application/octet-stream", nil)
 					mustOK(t, err)
 					_, err = a.s.AuthorityMigrate(AuthPolicy{Apply: true, Order: "oldest", MaxDepth: 2, MaxBases: 2, MinSaving: 0.10, AllowRep: true, AllowDelta: true})
 					mustOK(t, err)
+					if os.Getenv("ZEROS3_DF50_CHURNREAL") != "" {
+						a.s.authInvalidate() // post-h50b dev: h50b's migrations published nothing; move the generation as a publish does
+					}
 				}
 				c0 := h50CPU()
 				a.s.maintPruneHistory(0)
@@ -206,8 +212,8 @@ func TestDF50H(t *testing.T) {
 					"chunk_budget": cc.Budget, "prog": pb, "prog_budget": pbud},
 				"purge": map[string]int64{"precise": a.s.retired.st.precise.Load(), "wholesale": a.s.retired.st.wholesale.Load(),
 					"retired": a.s.retired.st.retired.Load(), "refused": a.s.retired.st.refused.Load()}}
-			t.Logf("rep %d %s %s: read CPU %.3fs p50 %.0f p99 %.0f us; loads %d chunk misses %d prog misses %d",
-				rep, fam.name, a.name, a.cpu, h50Pct(a.lat, .5), h50Pct(a.lat, .99), a.loads, a.misses, a.progs)
+			t.Logf("rep %d %s %s: read CPU %.3fs p50 %.0f p99 %.0f us; loads %d chunk misses %d prog misses %d; authority gen %d",
+				rep, fam.name, a.name, a.cpu, h50Pct(a.lat, .5), h50Pct(a.lat, .99), a.loads, a.misses, a.progs, a.s.auth.gen.Load())
 		}
 		out[fam.name] = res
 	}

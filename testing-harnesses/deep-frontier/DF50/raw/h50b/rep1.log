@@ -1,0 +1,13 @@
+=== RUN   TestDF50H
+    zeros3_df50h_test.go:209: rep 1 H1-cdc-mixed control: read CPU 1.652s p50 325 p99 1878 us; loads 855 chunk misses 2403 prog misses 0
+    zeros3_df50h_test.go:209: rep 1 H1-cdc-mixed candidate: read CPU 1.244s p50 238 p99 1739 us; loads 64 chunk misses 605 prog misses 0
+    zeros3_df50h_test.go:209: rep 1 H2-xd-text control: read CPU 0.940s p50 232 p99 926 us; loads 84 chunk misses 1070 prog misses 428
+    zeros3_df50h_test.go:209: rep 1 H2-xd-text candidate: read CPU 0.784s p50 204 p99 778 us; loads 6 chunk misses 84 prog misses 32
+    zeros3_df50h_test.go:209: rep 1 H3-scan control: read CPU 0.594s p50 165 p99 440 us; loads 2800 chunk misses 2800 prog misses 0
+    zeros3_df50h_test.go:209: rep 1 H3-scan candidate: read CPU 0.577s p50 156 p99 534 us; loads 400 chunk misses 2800 prog misses 0
+    zeros3_df50h_test.go:209: rep 1 H4-large control: read CPU 5.442s p50 1235 p99 3688 us; loads 42 chunk misses 1010 prog misses 0
+    zeros3_df50h_test.go:209: rep 1 H4-large candidate: read CPU 4.615s p50 1067 p99 2997 us; loads 3 chunk misses 100 prog misses 0
+    zeros3_df50h_test.go:209: rep 1 H5-xd-churn control: read CPU 0.982s p50 249 p99 922 us; loads 84 chunk misses 1065 prog misses 428
+    zeros3_df50h_test.go:209: rep 1 H5-xd-churn candidate: read CPU 0.771s p50 208 p99 645 us; loads 6 chunk misses 84 prog misses 32
+--- PASS: TestDF50H (13.40s)
+PASS

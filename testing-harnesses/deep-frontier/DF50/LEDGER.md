@@ -36,3 +36,9 @@
   Mutants dev3: M1 survived (its only killer used an unstored fake chunk, now evicted by presence); test fixed;
   dev4 16/16 killed (raw/mutants-dev4.txt; dev3 output was not kept).
 - 2026-12-07T12:03:41Z freeze h50b (fresh seeds, H5 churn, R8) before any h50b run; engine 30c6e903a0ec6cea
+- h50b (raw/h50b, engine 30c6e903, test binary d7be4bcb): R1-R8 PASS. Hot read CPU geomean 0.794 (H1 0.737,
+  H2 0.821, H4 0.826), p99 0.76-0.89, H3 0.911, purge +0.04-0.06 ms, alloc 0.75-0.98, R7 PASS.
+  R8 is vacuous: H5's AuthorityMigrate published nothing (the authority generation stayed 12; program misses
+  equal H2's). Post-holdout dev (raw/postholdout, labeled, not a gate): the generation moved every 4th cycle
+  (authInvalidate after the migrate): H5 read CPU 0.874 of wholesale, program misses 126 vs 33 (no churn) vs 427.
+- 2026-12-07T12:10:10Z h50b PASS R1-R8 (R8 vacuous, post-holdout churn 0.874); qualification next
