@@ -30,3 +30,5 @@
 - MA308: cursor over one directory snapshot per untracked eviction burst, [apply after MA307](MA308/patches/selected.patch); raw 501348cdf8066cb3670bdea01c2b04a512a22ffc4998aebab77f0535d11b0efb.
 
 - MA313: native LZRC direct-distance state locals (branch retained), [apply after MA308](MA313/patches/selected.patch); raw e8a981fc1e68c6324ddc4e607abb10552a435ec7d039bbc88a99f46e458bc598.
+
+- MA321: borrow and release local sync CDC views, [apply after MA313](MA321/patches/selected.patch); raw fae1544182e34b4fcb186709836271eaf55d7b5843e6eef4a14a2e2821b370bc.

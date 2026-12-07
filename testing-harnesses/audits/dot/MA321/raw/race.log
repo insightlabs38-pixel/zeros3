@@ -1,0 +1,22 @@
+=== RUN   TestSync_CDCEquivalenceWithOrdinaryPut
+--- PASS: TestSync_CDCEquivalenceWithOrdinaryPut (0.11s)
+=== RUN   TestSync_M6ADemonstrationFixture
+    zeros3_test.go:13652: M6A demonstration fixture: logical=7.63 MiB uploaded(v1)=7.63 MiB uploaded(v2)=80.54 KiB reuse(v2)=99.0%
+    zeros3_test.go:13656: second sync's exact printSyncStats output (for README/STATUS):
+        Logical scanned:     7.63 MiB
+        Chunks:              110
+        Chunks reused:       109
+        Uploaded payload:    80.54 KiB (1 unique chunks)
+        Transfer avoided:    7.55 MiB
+        Reuse:               99.0%
+--- PASS: TestSync_M6ADemonstrationFixture (0.76s)
+=== RUN   TestSync_ServerRestartAfterPartialUploadThenResume
+--- PASS: TestSync_ServerRestartAfterPartialUploadThenResume (0.10s)
+=== RUN   TestSync_RepeatedFullSyncOfIdenticalContentUploadsNothing
+--- PASS: TestSync_RepeatedFullSyncOfIdenticalContentUploadsNothing (0.06s)
+=== RUN   TestSync_LocalMutationDuringOperationAborts
+--- PASS: TestSync_LocalMutationDuringOperationAborts (0.02s)
+=== RUN   TestSync_UnmodifiedFileCommitsNormally
+--- PASS: TestSync_UnmodifiedFileCommitsNormally (0.02s)
+PASS
+ok  	zeros3	2.107s
