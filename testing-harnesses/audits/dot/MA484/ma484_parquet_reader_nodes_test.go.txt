@@ -1,0 +1,57 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"os"
+	"reflect"
+	"testing"
+)
+
+func TestMA484ReaderNodes(t *testing.T) {
+	for _, wl := range []int{16, 128, 1024} {
+		t.Run(fmt.Sprint(wl), func(t *testing.T) {
+			m := newRepMem()
+			id, data := ma471Object(t, m, fmt.Sprintf("parquetz3/wide-%d-i32.parquet", wl))
+			env := m.env(repProdLimits)
+			c, e := env.open(id)
+			mustOK(t, e)
+			original, e := repPQparseRecipeParts(c.Rep.Recipe, c.Rep.Members, repStructuredParquetLimits())
+			mustOK(t, e)
+			r, e := repSCparquetReadRecipe(c)
+			mustOK(t, e)
+			if !reflect.DeepEqual(r.Segs, original.Segs) || r.Size != original.Size || r.digestCount() != original.digestCount() {
+				t.Fatal("recipe cuts, page specs or member counts changed")
+			}
+			var oldNodes, newNodes int
+			for i := range r.Cols {
+				a, b := &r.Cols[i], &original.Cols[i]
+				if !reflect.DeepEqual(a.V, b.V) || !reflect.DeepEqual(a.L, b.L) {
+					t.Fatalf("column %d stream digest or item position changed", i)
+				}
+				oldNodes += len(b.Vm) + len(b.Lm)
+				newNodes += len(a.Vm) + len(a.Lm)
+			}
+			if oldNodes < wl {
+				t.Fatal("unexpected node fixture")
+			}
+			want := oldNodes
+			if wl > 32 && os.Getenv("MA484_CANDIDATE") == "1" {
+				want = 0
+			}
+			if newNodes != want {
+				t.Fatalf("ordinal tables: got %d, want %d", newNodes, want)
+			}
+			for _, n := range []int64{0, int64(len(data) / 3), int64(len(data)) - 4096} {
+				got, _, e := repSCReadParquetRange(c, n, 4096)
+				mustOK(t, e)
+				if !bytes.Equal(got, data[n:n+4096]) {
+					t.Fatal("range differs")
+				}
+			}
+			if b, _ := original.Marshal(); len(b) == 0 {
+				t.Fatal("general parse lost ordinal tables")
+			}
+		})
+	}
+}

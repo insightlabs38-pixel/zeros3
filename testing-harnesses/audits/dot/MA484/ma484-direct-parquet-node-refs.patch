@@ -1,0 +1,74 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -139631,6 +139631,12 @@
+ 	return repPQparseRecipeParts(b, nil, lim)
+ }
+ func repPQparseRecipeParts(b []byte, members []repMember, lim repPQLimits) (*repPQRecipe, error) {
++	return repPQparseRecipeMode(b, members, lim, false)
++}
++
++// A parsed recipe used only for replay or discovery does not marshal column
++// member ordinals again. For split wide recipes build node refs directly.
++func repPQparseRecipeMode(b []byte, members []repMember, lim repPQLimits, forRead bool) (*repPQRecipe, error) {
+ 	lim = lim.norm()
+ 	r := &repPQrrd{b: b}
+ 	ver := r.byte()
+@@ -139647,7 +139653,8 @@
+ 	if members == nil && ndig*32 > uint64(len(b)) || members != nil && ndig != uint64(len(members)) {
+ 		return nil, repPQrecipeErr("%d members do not fit", ndig)
+ 	}
+-	node := func(has bool, total *uint64) []repPQnodeMember {
++	thin := forRead && members != nil && ncols > 32
++	node := func(has bool, total *uint64, dst *[]repPQnodeRef) []repPQnodeMember {
+ 		if !has {
+ 			return nil
+ 		}
+@@ -139656,7 +139663,12 @@
+ 			r.fail("%d stream nodes in %d bytes", n, len(b)-r.pos)
+ 			return nil
+ 		}
+-		out := make([]repPQnodeMember, 0, n)
++		var out []repPQnodeMember
++		if thin {
++			*dst = make([]repPQnodeRef, 0, n)
++		} else {
++			out = make([]repPQnodeMember, 0, n)
++		}
+ 		for i := uint64(0); i < n && r.err == nil; i++ {
+ 			m := r.uv(ndig)
+ 			if m >= ndig {
+@@ -139668,7 +139680,13 @@
+ 				return nil
+ 			}
+ 			*total += it
+-			out = append(out, repPQnodeMember{int(m), it})
++			if thin {
++				if r.err == nil {
++					*dst = append(*dst, repPQnodeRef{repPQID(members[m].SHA), it})
++				}
++			} else {
++				out = append(out, repPQnodeMember{int(m), it})
++			}
+ 		}
+ 		return out
+ 	}
+@@ -139690,8 +139708,8 @@
+ 			r.fail("column %d: type %d, max definition level %d", i, c.Phys, c.MaxDef)
+ 		}
+ 		var vt, lt uint64
+-		c.Vm = node(c.HasV, &vt)
+-		c.Lm = node(c.HasL, &lt)
++		c.Vm = node(c.HasV, &vt, &c.V.nodes)
++		c.Lm = node(c.HasL, &lt, &c.L.nodes)
+ 		vtot, ltot = append(vtot, vt), append(ltot, lt)
+ 		out.Cols = append(out.Cols, c)
+ 	}
+@@ -141731,7 +141749,7 @@
+ 			return nil, fmt.Errorf("%w: Parquet member %d is not a stored component", errRepCorrupt, i)
+ 		}
+ 	}
+-	r, err := repPQparseRecipeParts(c.Rep.Recipe, c.Rep.Members, repStructuredParquetLimits())
++	r, err := repPQparseRecipeMode(c.Rep.Recipe, c.Rep.Members, repStructuredParquetLimits(), true)
+ 	if err != nil {
+ 		// Noncanonical recipe splits still take the established parser and proof.
+ 		_, r, err = repSCparquetParse(c)

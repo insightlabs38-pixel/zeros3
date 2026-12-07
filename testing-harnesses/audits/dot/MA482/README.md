@@ -1,0 +1,5 @@
+# MA482: profile remaining cold Parquet allocations
+
+At fixed work (80 timed read-path iterations, with profiler sampling every allocation) all recorded process allocation objects dropped from 302,750 to 221,406 with MA480. This includes one-time producer setup, so use the per-request measurements in MA480 for the actual effect. The individual page parser's heap objects disappear from most replay calls; setup still parses original pages. After the slab, 77.3% of recorded objects still attribute to recipe parsing and its node loop, and the parser accounts cumulatively for 79.7% of allocated bytes. This supports prioritizing MA484's direct node references before attempting a more complicated retained cache.
+
+Reproduce on exact MA480 forward sources with `go test -run '^$' -bench '^BenchmarkMA471WideRecipeCache$/wide-1024-i32.parquet/warm=false$' -cpu=1 -benchtime=80x -memprofilerate=1 -memprofile=run.mem -o run.test`, then `go tool pprof -top -alloc_objects run.test run.mem` and `-alloc_space`. The current data fixture is synthetic wide Parquet, not a system workload profile. Timings under profiling are not compared.

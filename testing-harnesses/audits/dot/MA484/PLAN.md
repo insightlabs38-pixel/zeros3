@@ -1,0 +1,5 @@
+# MA484: build replay node references without round-tripping temporary ordinals
+
+**Active; separate from MA480.** The generic Parquet recipe parser materializes column stream member ordinals, then makes a second array of resolved digest/item entries. Native read/resolve paths do not marshal the ordinal arrays back out. On the authenticated split-member read path only, and only for widths above 32, construct final stream node references while parsing. Keep generic parse/marshal, unsplit inputs, narrow path, all count and digest bounds and fallback semantics. No storage or format changes.
+
+Validate equal complete page arrays, resolved value and level stream digest/item positions, generic roundtrip state and native returned bytes. Compare canonical and candidate on all widths, with the same loader, inputs and bounded cache settings. The DF50 producer guard is regenerated on exact candidate bytes. This should eliminate one allocation per present stream node array; timing and real fixture performance are not claimed before measurement.

@@ -1,0 +1,65 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"runtime/debug"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func ma483CPU(t testing.TB) time.Duration {
+	t.Helper()
+	var r syscall.Rusage
+	if e := syscall.Getrusage(syscall.RUSAGE_SELF, &r); e != nil {
+		t.Fatal(e)
+	}
+	return time.Duration(r.Utime.Nano() + r.Stime.Nano())
+}
+
+func TestMA483FixedPhysicalCPU(t *testing.T) {
+	const n = 24
+	for _, cols := range []int{16, 128, 1024} {
+		t.Run(fmt.Sprint(cols), func(t *testing.T) {
+			l := newAuthLab(t)
+			name := fmt.Sprintf("wide-%d-i32.parquet", cols)
+			data, e := os.ReadFile(filepath.Join("testing-harnesses/z3/parquetz3/testdata", name))
+			mustOK(t, e)
+			l.put(name, data)
+			root, _, e := l.s.repConstructAt(l.man(name), nil, nil, 0, true)
+			mustOK(t, e)
+			pos := int64(len(data)) / 2
+			read := func() {
+				got, e := seekRead(nil, l.s, root, pos, 4096)
+				if e != nil || !bytes.Equal(got, data[pos:pos+4096]) {
+					t.Fatalf("physical bytes: %v", e)
+				}
+			}
+			read()
+			for k := 0; k < 7; k++ {
+				runtime.GC()
+				func() {
+					prev := debug.SetGCPercent(-1)
+					defer debug.SetGCPercent(prev)
+					var a, b runtime.MemStats
+					runtime.ReadMemStats(&a)
+					c0, t0 := ma483CPU(t), time.Now()
+					for i := 0; i < n; i++ {
+						read()
+					}
+					dc, dt := ma483CPU(t)-c0, time.Since(t0)
+					runtime.ReadMemStats(&b)
+					if b.NumGC != a.NumGC {
+						t.Fatal("GC occurred in fixed CPU sample")
+					}
+					t.Logf("MA483 cols=%d repeat=%d count=%d cpu_ns=%d wall_ns=%d alloc_B=%d allocs=%d",
+						cols, k, n, dc.Nanoseconds()/n, dt.Nanoseconds()/n, (b.TotalAlloc-a.TotalAlloc)/n, (b.Mallocs-a.Mallocs)/n)
+				}()
+			}
+		})
+	}
+}

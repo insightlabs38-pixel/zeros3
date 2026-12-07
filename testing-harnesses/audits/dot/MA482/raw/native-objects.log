@@ -1,0 +1,30 @@
+File: native.test
+Build ID: 08f9a1a5fc7d2bcf66f1a7a3c0d4e6118d63edf3
+Type: alloc_objects
+Time: 2026-12-07 08:53:51 EST
+Showing nodes accounting for 211239, 95.41% of 221406 total
+Dropped 196 nodes (cum <= 1107)
+Showing top 22 nodes out of 62
+      flat  flat%   sum%        cum   cum%
+     87249 39.41% 39.41%     171217 77.33%  zeros3.repPQparseRecipeParts
+     83968 37.92% 77.33%      83968 37.92%  zeros3.repPQparseRecipeParts.func1
+      6657  3.01% 80.34%       6657  3.01%  zeros3.(*repPQstreamWriter).add
+      4213  1.90% 82.24%       4213  1.90%  zeros3.(*repPQrecs).add (inline)
+      3072  1.39% 83.63%      12816  5.79%  zeros3.(*repPQAnalyzer).chunkPass.func1
+      2592  1.17% 84.80%       5190  2.34%  zeros3.repReadObjectSized
+      2399  1.08% 85.88%       2399  1.08%  strings.genSplit
+      2322  1.05% 86.93%       2322  1.05%  zeros3.(*repMem).Size
+      2080  0.94% 87.87%       2080  0.94%  zeros3.(*repMem).put
+      2048  0.92% 88.80%      20005  9.04%  zeros3.(*repPQAnalyzer).Chunk
+      2048  0.92% 89.72%      16912  7.64%  zeros3.(*repPQFile).Pages
+      2048  0.92% 90.65%       3624  1.64%  zeros3.(*repPQstreamWriter).closeNode
+      2048  0.92% 91.57%       2048  0.92%  zeros3.repPQReadPayload
+      2048  0.92% 92.50%       2048  0.92%  zeros3.repPQparsePageHeaderInto
+      1303  0.59% 93.08%       1303  0.59%  zeros3.(*repMem).ReadAt
+      1297  0.59% 93.67%       2600  1.17%  zeros3.repReadFull
+      1038  0.47% 94.14%      30772 13.90%  zeros3.repPQEncode
+      1024  0.46% 94.60%       2048  0.92%  zeros3.(*repPQencoder).streams
+      1024  0.46% 95.06%       2066  0.93%  zeros3.(*repPQstreamWriter).closeGroup
+       648  0.29% 95.36%      14107  6.37%  zeros3.(*repPQdecoder).pagePrep
+        81 0.037% 95.39%     184207 83.20%  zeros3.repSCParquetRangeTo
+        32 0.014% 95.41%       2111  0.95%  zeros3.(*repPQencoder).out

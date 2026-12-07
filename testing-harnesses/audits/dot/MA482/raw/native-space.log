@@ -1,0 +1,30 @@
+File: native.test
+Build ID: 08f9a1a5fc7d2bcf66f1a7a3c0d4e6118d63edf3
+Type: alloc_space
+Time: 2026-12-07 08:53:51 EST
+Showing nodes accounting for 61.15MB, 96.25% of 63.54MB total
+Dropped 202 nodes (cum <= 0.32MB)
+Showing top 22 nodes out of 56
+      flat  flat%   sum%        cum   cum%
+   49.38MB 77.71% 77.71%    50.66MB 79.73%  zeros3.repPQparseRecipeParts
+    1.28MB  2.02% 79.73%     1.28MB  2.02%  zeros3.repPQparseRecipeParts.func1
+    1.16MB  1.83% 81.56%     1.16MB  1.83%  zeros3.(*repMem).put
+    1.08MB  1.70% 83.26%     1.08MB  1.70%  zeros3.(*repPQencoder).chunk.func2
+    1.03MB  1.62% 84.88%     4.10MB  6.46%  zeros3.(*repPQAnalyzer).chunkPass.func1
+       1MB  1.57% 86.45%     5.26MB  8.28%  zeros3.(*repPQFile).Pages
+       1MB  1.57% 88.03%        1MB  1.57%  zeros3.repPQReadPayload
+    0.99MB  1.56% 89.59%     0.99MB  1.56%  zeros3.(*repPQstreamWriter).add
+    0.63MB  0.99% 90.58%     0.63MB  0.99%  zeros3.(*repPQrecs).add (inline)
+    0.57MB   0.9% 91.48%     0.57MB   0.9%  os.readFileContents
+    0.48MB  0.76% 92.24%     0.49MB  0.77%  zeros3.(*repPQFile).parseRowGroup.func1
+    0.39MB  0.61% 92.84%     0.47MB  0.73%  zeros3.repReadObjectSized
+    0.37MB  0.59% 93.43%    11.01MB 17.33%  zeros3.ma471Object
+    0.36MB  0.57% 94.01%     0.36MB  0.57%  zeros3.(*repObject).validate
+    0.36MB  0.56% 94.57%     0.36MB  0.56%  zeros3.repPQpageFinish
+    0.31MB  0.49% 95.05%     1.40MB  2.21%  zeros3.(*repPQencoder).out
+    0.18MB  0.28% 95.33%     9.05MB 14.25%  zeros3.repPQEncode
+    0.16MB  0.25% 95.58%     0.34MB  0.53%  zeros3.unmarshalRep
+    0.16MB  0.25% 95.82%     0.65MB  1.03%  zeros3.(*repPQFile).parseMeta.func1
+    0.09MB  0.15% 95.97%     0.55MB  0.87%  zeros3.(*repPQstreamWriter).closeNode
+    0.09MB  0.14% 96.11%     1.49MB  2.34%  zeros3.(*repPQdecoder).pagePrep
+    0.09MB  0.14% 96.25%     5.44MB  8.56%  zeros3.(*repPQAnalyzer).Chunk
