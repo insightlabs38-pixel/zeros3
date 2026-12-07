@@ -15,3 +15,4 @@
 - 2026-12-07T10:55:01Z D45-I5 reproduced: unstamped mutant reuses 114 stale P entries, plan != cache-off
 - 2026-12-07T11:04:13Z checkpoint (D45-I5 source guard: embedded-source token digest; M falls back, plan == cache-off)
 - 2026-12-07T11:07:57Z retro: P invalidations by area over DF24-DF50dev (0 pricing-only)
+- 2026-12-07T11:28:48Z checkpoint (race/concurrency test, guard fallback test, mutants 13/13 killed in dev2)

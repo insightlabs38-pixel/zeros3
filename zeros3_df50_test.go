@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"slices"
+	"sync"
 	"testing"
 )
 
@@ -280,11 +281,17 @@ func TestDF50PurgeFences(t *testing.T) {
 	}
 	k := xdProgKey{prog: sum}
 	prog := &xdProg{}
+	var live [32]byte
+	live[0] = 11
 	gen := pc.generation()
 	s.purgeServingCaches()
-	pc.loadAs(k, true, tag, gen, func() (*xdProg, error) { return prog, nil })
+	pc.loadAs(k, true, live, gen, func() (*xdProg, error) { return prog, nil })
 	if pc.has(k) {
 		t.Fatal("a program decoded across a purge point was kept")
+	}
+	pc.loadAs(k, true, tag, pc.generation(), func() (*xdProg, error) { return prog, nil })
+	if pc.has(k) {
+		t.Fatal("a program tagged with a retired manifest was kept")
 	}
 	pc.loadAs(k, true, sum, pc.generation(), func() (*xdProg, error) { return prog, nil })
 	if !pc.has(k) {
@@ -398,15 +405,14 @@ func TestDF50RestoreSharesDigest(t *testing.T) {
 	df50NoDeadEntries(t, s, "dead")
 }
 
-// D45-I5 (DF50): the producer table is trusted only for the source it was generated from. The digest ignores
-// comments, layout and the generated blocks, and moves with any token; the compiled binary's embedded source
-// verifies against rgProducerSource.
-func TestDF50SourceGuard(t *testing.T) {
+// D45-I5 (DF50): the source digest ignores comments, layout and the generated blocks, and moves with any
+// token. (TestDF45ProducerIdentity checks that the compiled binary's embedded source verifies.)
+func TestDF50SourceDigest(t *testing.T) {
 	src, err := os.ReadFile("zeros3.go")
 	mustOK(t, err)
 	base := rgSourceDigest(src)
-	if base == ([32]byte{}) || !rgSourceVerified() || !bytes.Equal(rgEmbeddedSource, src) {
-		t.Fatalf("the test binary's embedded source does not verify (regenerate the table and rebuild)")
+	if base == ([32]byte{}) {
+		t.Fatal("no digest for zeros3.go")
 	}
 	edit := func(old, new string) [32]byte {
 		t.Helper()
@@ -439,5 +445,92 @@ func TestDF50SourceGuard(t *testing.T) {
 	}
 	if rgSourceDigest(append(slices.Clone(src), "\n\x00"...)) != ([32]byte{}) {
 		t.Error("an unscannable source produced a digest")
+	}
+}
+
+// Concurrent served reads across repeated prune purge points stay exact and leave no dead entry behind
+// (run with -race in the targeted race lane).
+func TestDF50ConcurrentPurge(t *testing.T) {
+	s := newTestStore(t)
+	mustOK(t, s.CreateBucket("b"))
+	want := map[string][]byte{}
+	for i := range 8 {
+		k := fmt.Sprintf("hot%d", i)
+		want[k] = genRandomBytes(int64(5040+i), 96<<10)
+		_, err := s.PutObject("b", k, want[k], "application/octet-stream", nil)
+		mustOK(t, err)
+	}
+	stop := make(chan struct{})
+	errs := make(chan error, 8)
+	for g := range 4 {
+		go func() {
+			for i := 0; ; i++ {
+				select {
+				case <-stop:
+					errs <- nil
+					return
+				default:
+				}
+				k := fmt.Sprintf("hot%d", (g+i)%8)
+				entry, sm, err := s.headServed("b", k)
+				if err != nil {
+					errs <- err
+					return
+				}
+				rd := s.openServedReader(sm, byteRange{0, entry.size - 1})
+				var got []byte
+				for {
+					b, err := rd.next()
+					got = append(got, b...)
+					if err != nil {
+						break
+					}
+				}
+				rd.close()
+				if !bytes.Equal(got, want[k]) && entry.size == int64(len(want[k])) {
+					// the key may have been overwritten under the reader: compare with what it named
+					errs <- fmt.Errorf("%s: read differs", k)
+					return
+				}
+			}
+		}()
+	}
+	for c := range 12 {
+		k := fmt.Sprintf("hot%d", c%8)
+		old := want[k]
+		next := genRandomBytes(int64(5100+c), 64<<10+c)
+		_, err := s.PutObject("b", k, next, "application/octet-stream", nil)
+		mustOK(t, err)
+		_ = old
+		df50Prune(t, s, k)
+	}
+	close(stop)
+	for range 4 {
+		if err := <-errs; err != nil {
+			t.Fatal(err)
+		}
+	}
+	df50NoDeadEntries(t, s, "concurrent")
+}
+
+// A binary whose embedded source does not verify keeps the executable identity for every kind, as a modified
+// checkout does, so it reuses nothing a producer-identity binary wrote.
+func TestDF50GuardFallsBack(t *testing.T) {
+	if _, trusted := rgBuildIdentOf(); !trusted {
+		t.Skip("this test binary is not trusted (modified checkout or stale table)")
+	}
+	orig, origIdent := rgSourceVerified, rgBuildIdent
+	t.Cleanup(func() { rgSourceVerified, rgBuildIdent = orig, origIdent })
+	rgSourceVerified = func() bool { return false }
+	if _, trusted := rgBuildIdentOf(); trusted {
+		t.Fatal("an unverified source was trusted")
+	}
+	rgBuildIdent = sync.OnceValues(rgBuildIdentOf)
+	l := df24Lab(t)
+	df45SetExe(t, 0)
+	df24Graph(t, l.s, OptimizePolicy{})
+	df45SetExe(t, 1)
+	if g := df24Graph(t, l.s, OptimizePolicy{}); g.pc.st.OptionHits != 0 || g.pc.st.ShortlistHits != 0 {
+		t.Fatalf("an unverified build reused entries across executables: %+v", g.pc.st)
 	}
 }

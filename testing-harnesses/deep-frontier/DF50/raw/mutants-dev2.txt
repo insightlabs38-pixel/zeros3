@@ -1,0 +1,13 @@
+M1 chunk purge keeps untagged	KILLED	TestDF50PurgeFences
+M2 prune retires nothing	KILLED	TestDF50ConcurrentPurge TestDF50PrecisePurgeOnPrune TestDF50ProgramsAcrossPrune TestDF50RestoreSharesDigest
+M3 retirement ignores the current root	KILLED	TestDF50RestoreSharesDigest
+M4 chunk insert ignores the ring	KILLED	TestDF50PurgeFences
+M5 manifest purge removes nothing	KILLED	TestDF50ConcurrentPurge TestDF50PrecisePurgeOnPrune TestDF50RestoreSharesDigest
+M6 program purge keeps retired	KILLED	TestDF50ProgramsAcrossPrune TestDF50PurgeFences
+M7 guard always trusted	KILLED	TestDF50GuardFallsBack
+M8 digest ignores literals	KILLED	TestDF50SourceDigest
+M9 chunk purge keeps the epoch	KILLED	TestDF50PurgeFences
+M10 program admission ignores the generation	KILLED	TestDF50PurgeFences
+M11 compaction purges wholesale	KILLED	TestDF50PurgePointsKeepUnrelated
+M12 prune retires kept digests	KILLED	TestDF50RestoreSharesDigest
+M13 program insert ignores the ring	KILLED	TestDF50PurgeFences

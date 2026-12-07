@@ -48943,7 +48943,8 @@ func parseRangeSpec(header string, size int64) (rng byteRange, ok, satisfiable b
 // until the entry is evicted, but it can never put wrong bytes on the wire.
 // Nothing that inspects storage uses this cache: Verify, stats, reachability,
 // GC, repair, bundle export and casRead all read and hash the real records, and
-// Verify, repair, compaction, repack and history pruning purge the cache.
+// Verify and repair purge the cache; history pruning, compaction and repack
+// evict the entries of pruned manifests and untagged entries (DF50 precise purge).
 //
 // Admission. A key is copied in only on its second request within the door's
 // memory, and never for requests longer than chunkCacheAdmitMaxRange, so a
@@ -100102,17 +100103,17 @@ type rgPlanCache struct {
 //
 // BEGIN rgProducerSums
 var rgProducerSums = map[byte]string{
-	'C': "31dd10ff57b7ea608a40a5814ca0f27b2757c0efb9c12876cbf13913815d3aab",
-	'D': "46a3d6fb7a33f823a9f22e55feedea28035b820f05221a0de94ec82e3c0aab68",
-	'E': "46a3d6fb7a33f823a9f22e55feedea28035b820f05221a0de94ec82e3c0aab68",
+	'C': "09059c203c034deea96f7ec3292b37ce4c9bde6bd008ecf344ddb61c520863a4",
+	'D': "e185dc3f72c1c33416b75f8cb2c9a3ce1eb5cdecb0051ca12bc2bedc72a1100f",
+	'E': "e185dc3f72c1c33416b75f8cb2c9a3ce1eb5cdecb0051ca12bc2bedc72a1100f",
 	'F': "",
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "75cb3fbd81808c70015dc750fd155fe20bb750dd85995fbd4c22302285143ffe",
-	'P': "75cb3fbd81808c70015dc750fd155fe20bb750dd85995fbd4c22302285143ffe",
-	'R': "a066da74c95cc1741bf51a3796fc1e028c28a6165642028e4ca46bf99881dec9",
-	'S': "43e6b1b5f9b8ea8f6df6079f7765ad75bcd77c7e1985365085813b6490c42698",
+	'O': "838c21f7af0acddd8da67bf86996b3e1b568fc15eef961c80426e1856c32f435",
+	'P': "838c21f7af0acddd8da67bf86996b3e1b568fc15eef961c80426e1856c32f435",
+	'R': "7bff947689518612d287869fcb2eb2ee042ec5d1e965d5975bbb25a721a9ca47",
+	'S': "27bdab2cdf9d273a30cffff50aea6fda2859842d4c3ccced5f75e9adc7f14cd4",
 }
 
 // END rgProducerSums
@@ -100121,7 +100122,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "c2f656681d8d608ad94cabff829c09bfe3a7947e8b49111973ba04ab5ea960e2"
+const rgProducerSource = "e98df063430e8f1fd72d6aa12325951601c59a20ca9a5c8e89c42537c7a12817"
 
 // END rgProducerSource
 
@@ -100172,7 +100173,8 @@ func rgSourceDigest(src []byte) [32]byte {
 	return out
 }
 
-// rgSourceVerified reports whether the compiled-in source is the one rgProducerSums was generated from.
+// rgSourceVerified reports whether the compiled-in source is the one rgProducerSums was generated from (a
+// var for tests).
 var rgSourceVerified = sync.OnceValue(func() bool {
 	d := rgSourceDigest(rgEmbeddedSource)
 	return rgProducerSource != "" && d != ([32]byte{}) && hex.EncodeToString(d[:]) == rgProducerSource
@@ -100183,7 +100185,9 @@ var rgSourceVerified = sync.OnceValue(func() bool {
 // ok is false for a binary whose compiled source is not the one rgProducerSums was generated from (DF50:
 // the embedded source's digest differs from rgProducerSource) or that was built from a modified checkout:
 // it keeps the executable identity.
-var rgBuildIdent = sync.OnceValues(func() (string, bool) {
+var rgBuildIdent = sync.OnceValues(rgBuildIdentOf)
+
+func rgBuildIdentOf() (string, bool) {
 	id := runtime.Version() + " " + runtime.GOOS + "/" + runtime.GOARCH
 	bi, ok := debug.ReadBuildInfo()
 	if !ok || !rgSourceVerified() {
@@ -100198,7 +100202,7 @@ var rgBuildIdent = sync.OnceValues(func() (string, bool) {
 		}
 	}
 	return id, true
-})
+}
 
 // rgNonZeroJSON drops the zero-valued fields of a marshalled policy: a switch a release adds at its default
 // does not change any key (a producer that reads it is in its closure).
