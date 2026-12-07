@@ -1,0 +1,46 @@
+=== RUN   TestMA599WholeRetirementProof
+=== RUN   TestMA599WholeRetirementProof/128
+    ma599_full_retire_linux_test.go:77: MA599 objects=128 cycle=0 exactChecks=128 graphReads=15 cpuNS=148000 wallNS=147039 allocB=65872 allocs=426
+    ma599_full_retire_linux_test.go:77: MA599 objects=128 cycle=1 exactChecks=128 graphReads=14 cpuNS=134000 wallNS=132889 allocB=63752 allocs=403
+    ma599_full_retire_linux_test.go:77: MA599 objects=128 cycle=2 exactChecks=128 graphReads=21 cpuNS=181000 wallNS=181131 allocB=80592 allocs=565
+    ma599_full_retire_linux_test.go:77: MA599 objects=128 cycle=3 exactChecks=128 graphReads=13 cpuNS=119000 wallNS=118768 allocB=60904 allocs=377
+    ma599_full_retire_linux_test.go:77: MA599 objects=128 cycle=4 exactChecks=128 graphReads=12 cpuNS=144000 wallNS=144145 allocB=58784 allocs=354
+    ma599_full_retire_linux_test.go:77: MA599 objects=128 cycle=5 exactChecks=128 graphReads=17 cpuNS=132000 wallNS=131526 allocB=69352 allocs=469
+    ma599_full_retire_linux_test.go:77: MA599 objects=128 cycle=6 exactChecks=128 graphReads=12 cpuNS=108000 wallNS=108542 allocB=58784 allocs=354
+    ma599_full_retire_linux_test.go:77: MA599 objects=128 cycle=7 exactChecks=128 graphReads=24 cpuNS=161000 wallNS=160780 allocB=86176 allocs=631
+=== RUN   TestMA599WholeRetirementProof/2048
+    ma599_full_retire_linux_test.go:77: MA599 objects=2048 cycle=0 exactChecks=2048 graphReads=245 cpuNS=2419000 wallNS=2418809 allocB=975528 allocs=5732
+    ma599_full_retire_linux_test.go:77: MA599 objects=2048 cycle=1 exactChecks=2048 graphReads=248 cpuNS=2364000 wallNS=2364868 allocB=981856 allocs=5801
+    ma599_full_retire_linux_test.go:77: MA599 objects=2048 cycle=2 exactChecks=2048 graphReads=259 cpuNS=2249000 wallNS=2249045 allocB=1005096 allocs=6054
+    ma599_full_retire_linux_test.go:77: MA599 objects=2048 cycle=3 exactChecks=2048 graphReads=285 cpuNS=2496000 wallNS=2495803 allocB=1060008 allocs=6652
+    ma599_full_retire_linux_test.go:77: MA599 objects=2048 cycle=4 exactChecks=2048 graphReads=228 cpuNS=2206000 wallNS=2206251 allocB=939616 allocs=5341
+    ma599_full_retire_linux_test.go:77: MA599 objects=2048 cycle=5 exactChecks=2048 graphReads=238 cpuNS=2324000 wallNS=2323136 allocB=960736 allocs=5571
+    ma599_full_retire_linux_test.go:77: MA599 objects=2048 cycle=6 exactChecks=2048 graphReads=280 cpuNS=2794000 wallNS=2794328 allocB=1049440 allocs=6537
+    ma599_full_retire_linux_test.go:77: MA599 objects=2048 cycle=7 exactChecks=2048 graphReads=265 cpuNS=2603000 wallNS=2603113 allocB=1017768 allocs=6192
+--- PASS: TestMA599WholeRetirementProof (0.39s)
+    --- PASS: TestMA599WholeRetirementProof/128 (0.03s)
+    --- PASS: TestMA599WholeRetirementProof/2048 (0.36s)
+PASS
+=== RUN   TestMA599WholeRetirementProof
+=== RUN   TestMA599WholeRetirementProof/128
+    ma599_full_retire_linux_test.go:77: MA599 objects=128 cycle=0 exactChecks=128 graphReads=16 cpuNS=154000 wallNS=152727 allocB=67976 allocs=449
+    ma599_full_retire_linux_test.go:77: MA599 objects=128 cycle=1 exactChecks=128 graphReads=13 cpuNS=133000 wallNS=131666 allocB=61648 allocs=380
+    ma599_full_retire_linux_test.go:77: MA599 objects=128 cycle=2 exactChecks=128 graphReads=20 cpuNS=427000 wallNS=427107 allocB=78472 allocs=542
+    ma599_full_retire_linux_test.go:77: MA599 objects=128 cycle=3 exactChecks=128 graphReads=16 cpuNS=145000 wallNS=144416 allocB=67232 allocs=446
+    ma599_full_retire_linux_test.go:77: MA599 objects=128 cycle=4 exactChecks=128 graphReads=17 cpuNS=143000 wallNS=142613 allocB=69352 allocs=469
+    ma599_full_retire_linux_test.go:77: MA599 objects=128 cycle=5 exactChecks=128 graphReads=17 cpuNS=144000 wallNS=143864 allocB=69352 allocs=469
+    ma599_full_retire_linux_test.go:77: MA599 objects=128 cycle=6 exactChecks=128 graphReads=11 cpuNS=125000 wallNS=125337 allocB=56680 allocs=331
+    ma599_full_retire_linux_test.go:77: MA599 objects=128 cycle=7 exactChecks=128 graphReads=18 cpuNS=135000 wallNS=134861 allocB=71456 allocs=492
+=== RUN   TestMA599WholeRetirementProof/2048
+    ma599_full_retire_linux_test.go:77: MA599 objects=2048 cycle=0 exactChecks=2048 graphReads=252 cpuNS=2533000 wallNS=2533057 allocB=990288 allocs=5893
+    ma599_full_retire_linux_test.go:77: MA599 objects=2048 cycle=1 exactChecks=2048 graphReads=288 cpuNS=2676000 wallNS=2675900 allocB=1066320 allocs=6721
+    ma599_full_retire_linux_test.go:77: MA599 objects=2048 cycle=2 exactChecks=2048 graphReads=258 cpuNS=2294000 wallNS=2296004 allocB=1002960 allocs=6031
+    ma599_full_retire_linux_test.go:77: MA599 objects=2048 cycle=3 exactChecks=2048 graphReads=247 cpuNS=2480000 wallNS=2479067 allocB=979736 allocs=5778
+    ma599_full_retire_linux_test.go:77: MA599 objects=2048 cycle=4 exactChecks=2048 graphReads=248 cpuNS=2313000 wallNS=2313340 allocB=981840 allocs=5801
+    ma599_full_retire_linux_test.go:77: MA599 objects=2048 cycle=5 exactChecks=2048 graphReads=265 cpuNS=2533000 wallNS=2532847 allocB=1017752 allocs=6192
+    ma599_full_retire_linux_test.go:77: MA599 objects=2048 cycle=6 exactChecks=2048 graphReads=253 cpuNS=2454000 wallNS=2453679 allocB=992408 allocs=5916
+    ma599_full_retire_linux_test.go:77: MA599 objects=2048 cycle=7 exactChecks=2048 graphReads=237 cpuNS=2041000 wallNS=2041795 allocB=958616 allocs=5548
+--- PASS: TestMA599WholeRetirementProof (0.43s)
+    --- PASS: TestMA599WholeRetirementProof/128 (0.04s)
+    --- PASS: TestMA599WholeRetirementProof/2048 (0.39s)
+PASS
