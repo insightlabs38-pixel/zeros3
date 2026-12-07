@@ -1,0 +1,73 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"testing"
+	"time"
+)
+
+func ma552Inputs(t testing.TB) []string {
+	catalogs, har, gi, dict := os.Getenv("MA550_DATA"), os.Getenv("MA492_DATA"), os.Getenv("MA495_DATA"), os.Getenv("MA522_DATA")
+	if catalogs == "" || har == "" || gi == "" || dict == "" {
+		t.Fatal("require actual native variable and fixed Parquet fixtures")
+	}
+	var files []string
+	for _, fam := range []string{"curl-paths", "go-src-paths"} {
+		for _, writer := range []string{"duckdb", "arrow"} {
+			files = append(files, filepath.Join(catalogs, fam+"-"+writer+".parquet"))
+		}
+	}
+	return append(files, filepath.Join(har, "har-561-uncompressed.parquet"), filepath.Join(har, "har-128-zstd.parquet"), filepath.Join(gi, "gisette-1024-none-v2.parquet"), filepath.Join(dict, "gisette-dict-256-snappy-v1.parquet"), "testing-harnesses/z3/parquetz3/testdata/pa_delta.parquet")
+}
+
+func TestMA552PhysicalProjection(t *testing.T) {
+	for _, path := range ma552Inputs(t) {
+		file := filepath.Base(path)
+		t.Run(file, func(t *testing.T) {
+			data, err := os.ReadFile(path)
+			mustOK(t, err)
+			l := newAuthLab(t)
+			l.put(file, data)
+			root, _, err := l.s.repConstructAt(l.man(file), nil, nil, 0, true)
+			mustOK(t, err)
+			src := l.s.newRepSource(root.Descs, nil)
+			call, err := (&repEnv{Limits: repProdLimits, Src: src}).open(root.Rep)
+			src.close()
+			mustOK(t, err)
+			if call.Rep.Kind != repKindParquet {
+				t.Fatal("native Parquet not selected")
+			}
+			t.Logf("MA552 input=%x rep=%x recipe=%x file=%s", sha256.Sum256(data), root.Rep, sha256.Sum256(call.Rep.Recipe), file)
+			for _, span := range []int64{1024, 4096, 65536} {
+				n := min(span, int64(len(data)))
+				const k = 72
+				var offs [k]int64
+				end := int64(len(data)) - n
+				for i := range offs {
+					offs[i] = int64(i*104729) % (end + 1)
+				}
+				offs[0], offs[1], offs[2] = 0, end, end/2
+				for repeat := 0; repeat < 4; repeat++ {
+					runtime.GC()
+					var a, b runtime.MemStats
+					runtime.ReadMemStats(&a)
+					cpu0, start := ma483CPU(t), time.Now()
+					for _, off := range offs {
+						got, e := seekRead(nil, l.s, root, off, n)
+						if e != nil || !bytes.Equal(got, data[off:off+n]) {
+							t.Fatal(fmt.Errorf("physical %d+%d not exact: %v", off, n, e))
+						}
+					}
+					cpu, wall := ma483CPU(t)-cpu0, time.Since(start)
+					runtime.ReadMemStats(&b)
+					t.Logf("MA552 cell=%s span=%d repeat=%d reads=%d cpu_ns_op=%d wall_ns_op=%d alloc_B_op=%d allocs_op=%d", file, span, repeat, k, cpu.Nanoseconds()/k, wall.Nanoseconds()/k, (b.TotalAlloc-a.TotalAlloc)/k, (b.Mallocs-a.Mallocs)/k)
+				}
+			}
+		})
+	}
+}

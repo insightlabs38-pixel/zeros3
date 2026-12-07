@@ -1,0 +1,42 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"testing"
+)
+
+func TestMA552PlainByteArrayCursorParity(t *testing.T) {
+	tests := []struct {
+		name string
+		b    []byte
+		k    int
+		max  int64
+	}{
+		{"zero", nil, 0, 32},
+		{"emptyValue", []byte{0, 0, 0, 0}, 1, 4},
+		{"secondEmpty", []byte{2, 0, 0, 0, 'a', 'b', 0, 0, 0, 0}, 2, 10},
+		{"threeValues", []byte{2, 0, 0, 0, 'a', 'b', 0, 0, 0, 0, 1, 0, 0, 0, 'c'}, 3, 15},
+		{"earlyEOF", []byte{0, 0, 0, 0}, 2, 32},
+		{"shortLen", []byte{0, 0, 0, 0, 5, 0}, 2, 32},
+		{"shortValue", []byte{0, 0, 0, 0, 5, 0, 0, 0, 'a'}, 2, 32},
+		{"pageLimit", []byte{0, 0, 0, 0, 1, 0, 0, 0, 'x'}, 2, 8},
+		{"badLength", []byte{255, 255, 255, 255, 1}, 1, 32},
+	}
+	for _, c := range tests {
+		t.Run(c.name, func(t *testing.T) {
+			spec := repPQcolSpec{Phys: repPQTByteArr}
+			oldState := repPQcolState{spec: spec, vnext: 83, v: &repPQcursor{parse: spec.valueParser(), grp: c.b, eof: true}}
+			newState := repPQcolState{spec: spec, vnext: 83, v: &repPQcursor{parse: spec.valueParser(), grp: c.b, eof: true}}
+			d := repPQdecoder{lim: repPQLimits{MaxPage: c.max}, shortFixedValues: true}
+			old, e := d.readValuesForPage(&oldState, c.k, repPQCompNone)
+			got, f := d.readPlainByteArray(&newState, c.k)
+			if fmt.Sprint(e) != fmt.Sprint(f) || oldState.vnext != newState.vnext || oldState.v.gp != newState.v.gp {
+				t.Fatalf("cursor or error changed: vnext %d/%d group %d/%d err %v/%v", oldState.vnext, newState.vnext, oldState.v.gp, newState.v.gp, e, f)
+			}
+			if e == nil && !bytes.Equal(old.buf, got) {
+				t.Fatal("PLAIN bytes changed")
+			}
+		})
+	}
+}
