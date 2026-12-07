@@ -24,16 +24,18 @@
  }
  
  // Port source: zeros3-z3/parquetz3/decode.go
-@@ -137072,7 +137073,7 @@
- }
+@@ -137073,6 +137074,10 @@
  
  // Port source: zeros3-z3/parquetz3/decode.go
--func (d *repPQdecoder) readValues(cs *repPQcolState, k int) (repPQrecs, error) {
-+func (d *repPQdecoder) readValues(cs *repPQcolState, k int, comp uint8) (repPQrecs, error) {
+ func (d *repPQdecoder) readValues(cs *repPQcolState, k int) (repPQrecs, error) {
++	return d.readValuesForPage(cs, k, repPQCompNone)
++}
++
++func (d *repPQdecoder) readValuesForPage(cs *repPQcolState, k int, comp uint8) (repPQrecs, error) {
  	r := repPQnewRecs(cs.spec)
  	for i := 0; i < k; i++ {
  		rec, _, err := cs.v.next()
-@@ -137088,6 +137089,12 @@
+@@ -137088,6 +137093,12 @@
  		if int64(len(r.buf))+int64(len(rec)) > d.lim.MaxPage {
  			return r, repPQlimitErr("canonical page bytes")
  		}
@@ -46,16 +48,16 @@
  		r.add(rec)
  	}
  	cs.vnext += uint64(k)
-@@ -137238,7 +137245,7 @@
+@@ -137238,7 +137249,7 @@
  				return nil, repPQrecipeErr("page holds %d non-null values, the recipe says %d", pc.present, s.Present)
  			}
  		}
 -		if pc.vals, err = d.readValues(cs, pc.present); err != nil {
-+		if pc.vals, err = d.readValues(cs, pc.present, s.Comp); err != nil {
++		if pc.vals, err = d.readValuesForPage(cs, pc.present, s.Comp); err != nil {
  			return nil, err
  		}
  		var ok1, ok2 bool
-@@ -137382,6 +137389,7 @@
+@@ -137382,6 +137393,7 @@
  		sparse = (last-lo)*8 < len(rec.Cols)
  	}
  	d := repPQnewDecoder(rec, get, lim, sparse)

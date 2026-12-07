@@ -17,7 +17,7 @@ func TestMA524PlainValueCapacity(t *testing.T) {
 			cursor := &repPQcursor{grp: buf, eof: true, parse: spec.valueParser()}
 			d := repPQdecoder{shortFixedValues: short, lim: repStructuredParquetLimits()}
 			cs := &repPQcolState{spec: spec, v: cursor}
-			return d.readValues(cs, n, comp)
+			return d.readValuesForPage(cs, n, comp)
 		}
 		a, e := read(false, repPQCompNone)
 		mustOK(t, e)
@@ -47,7 +47,7 @@ func TestMA524PlainValueCapacity(t *testing.T) {
 	var spec = repPQcolSpec{Phys: repPQTByteArr}
 	d := repPQdecoder{shortFixedValues: true, lim: repStructuredParquetLimits()}
 	cs := &repPQcolState{spec: spec, v: &repPQcursor{grp: source, eof: true, parse: spec.valueParser()}}
-	f, e := d.readValues(cs, 64, repPQCompNone)
+	f, e := d.readValuesForPage(cs, 64, repPQCompNone)
 	mustOK(t, e)
 	if !bytes.Equal(f.buf, source) || len(f.ends) != 64 {
 		t.Fatal("variable records differ")
