@@ -73,3 +73,5 @@ MA263 extends MA266 with native wide binary serving indexes using modular 32-bit
 MA267 extends MA263 with generation-separated compiled XD serving flights and no stale repopulation after purge. Selected SHA-256: `f5efd7ba87d621e5401277c72bd55460fc57697a038a58dd19cdec32758ee617`. Apply [MA267](MA267/patches/selected.patch) after MA263. No format or admission threshold change.
 
 MA268 extends MA267 by skipping a chunk-cache clone when the reader's epoch is already stale. The original final locked check remains. Selected SHA-256: `44385001bd70d7305311ad7e9cd89aac3e19a88063eaef529d1e061d5110ac5d`. Apply [MA268](MA268/patches/selected.patch) after MA267.
+
+MA269 extends MA268 by bounding legacy JSON chunk-lane allocation from the actual array and charging the retained capacity. Selected SHA-256: `57d03fda79888d8cbfab0207e1f5ef1bfff20d971331a3a34e8087fff993017c`. Apply [MA269](MA269/patches/selected.patch) after MA268. No wire, parsed semantics, or SHA changes.

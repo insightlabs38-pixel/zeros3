@@ -1,0 +1,99 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -16487,6 +16487,96 @@
+ 	}
+ }
+ 
++func scanCanonicalChunks269(data []byte, mode int) (pre, post, sums []byte, ends []int64, ok bool) {
++	if bytes.HasPrefix(data, []byte(manifestBinMagic)) {
++		return
++	}
++	k := bytes.Index(data, servedChunksKey)
++	if k < 0 {
++		return
++	}
++	// A second "chunks" member (any shape) would override this list in encoding/json.
++	if bytes.Count(data, servedChunksName) != 1 {
++		return
++	}
++	pre = data[:k+len(servedChunksKey)-1] // ... "chunks":
++	p := k + len(servedChunksKey)
++	if p >= len(data) {
++		return
++	}
++	// Records are at least ~100 bytes; pre-size from the remaining length.
++	est := (len(data) - p) / 100
++	if mode != 0 {
++		minWidth := 64 + len(servedRecHead) + len(servedRecMid) + 3
++		k := -1
++		if mode == 2 {
++			k = bytes.LastIndex(data[p:], []byte(`],"object_sha256":`))
++		}
++		if k < 0 {
++			k = bytes.IndexByte(data[p:], ']')
++		}
++		if k >= 0 {
++			est = (k + 1) / minWidth
++		}
++	}
++	sums, ends = make([]byte, 0, 32*est), make([]int64, 0, est)
++	var total int64
++	if data[p] == ']' {
++		return pre, data[p+1:], sums, ends, true
++	}
++	for {
++		if !bytes.HasPrefix(data[p:], servedRecHead) {
++			return
++		}
++		p += len(servedRecHead)
++		if p+64 > len(data) {
++			return
++		}
++		var d [32]byte
++		for i := 0; i < 32; i++ {
++			hi, lo := servedHexVal[data[p+2*i]], servedHexVal[data[p+2*i+1]]
++			if hi|lo == 0xff || hi > 15 || lo > 15 {
++				return
++			}
++			d[i] = hi<<4 | lo
++		}
++		p += 64
++		if !bytes.HasPrefix(data[p:], servedRecMid) {
++			return
++		}
++		p += len(servedRecMid)
++		start := p
++		var n int64
++		for p < len(data) && data[p] >= '0' && data[p] <= '9' {
++			if p-start >= 18 {
++				return
++			}
++			n = n*10 + int64(data[p]-'0')
++			p++
++		}
++		if p == start || (data[start] == '0' && p-start > 1) || p >= len(data) || data[p] != '}' {
++			return
++		}
++		p++
++		if total > math.MaxInt64-n {
++			return
++		}
++		total += n
++		sums, ends = append(sums, d[:]...), append(ends, total)
++		if p >= len(data) {
++			return
++		}
++		switch data[p] {
++		case ',':
++			p++
++		case ']':
++			return pre, data[p+1:], sums, ends, true
++		default:
++			return
++		}
++	}
++}
++
+ // parseServedManifest decodes manifest bytes (already matched to sha by the
+ // caller) into their served form, with a streaming fast path for the chunk
+ // list and encoding/json for everything else.

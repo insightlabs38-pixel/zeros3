@@ -1,0 +1,39 @@
+=== RUN   TestFB09BinaryManifestGolden
+    zeros3_fb09_test.go:146: binary manifest golden is 273 bytes with two 36-byte refs and an independent chunk-list ID
+--- PASS: TestFB09BinaryManifestGolden (0.00s)
+=== RUN   TestHeadObject_HeadersNoBody
+--- PASS: TestHeadObject_HeadersNoBody (0.02s)
+=== RUN   TestHeadObject_Missing
+--- PASS: TestHeadObject_Missing (0.01s)
+=== RUN   TestRange_VariousForms
+=== RUN   TestRange_VariousForms/one_byte_at_start
+=== RUN   TestRange_VariousForms/one_byte_in_middle
+=== RUN   TestRange_VariousForms/one_byte_at_end
+=== RUN   TestRange_VariousForms/explicit_start/end
+=== RUN   TestRange_VariousForms/open-ended_start
+=== RUN   TestRange_VariousForms/suffix_range
+=== RUN   TestRange_VariousForms/near_a_chunk_boundary_region
+=== RUN   TestRange_VariousForms/clamp_end_beyond_length
+=== RUN   TestRange_VariousForms/whole_object_as_an_explicit_range
+--- PASS: TestRange_VariousForms (0.03s)
+    --- PASS: TestRange_VariousForms/one_byte_at_start (0.00s)
+    --- PASS: TestRange_VariousForms/one_byte_in_middle (0.00s)
+    --- PASS: TestRange_VariousForms/one_byte_at_end (0.00s)
+    --- PASS: TestRange_VariousForms/explicit_start/end (0.00s)
+    --- PASS: TestRange_VariousForms/open-ended_start (0.00s)
+    --- PASS: TestRange_VariousForms/suffix_range (0.00s)
+    --- PASS: TestRange_VariousForms/near_a_chunk_boundary_region (0.00s)
+    --- PASS: TestRange_VariousForms/clamp_end_beyond_length (0.00s)
+    --- PASS: TestRange_VariousForms/whole_object_as_an_explicit_range (0.00s)
+=== RUN   TestRange_Unsatisfiable
+--- PASS: TestRange_Unsatisfiable (0.01s)
+=== RUN   TestRange_EmptyObjectUnsatisfiable
+--- PASS: TestRange_EmptyObjectUnsatisfiable (0.01s)
+=== RUN   TestRange_MalformedHeaderIgnoredServesFullObject
+--- PASS: TestRange_MalformedHeaderIgnoredServesFullObject (0.01s)
+=== RUN   TestRange_MultiRangeUnsupportedIgnoredServesFullObject
+--- PASS: TestRange_MultiRangeUnsupportedIgnoredServesFullObject (0.01s)
+=== RUN   TestRange_ReadsOnlyOverlappingChunks
+--- PASS: TestRange_ReadsOnlyOverlappingChunks (0.02s)
+PASS
+ok  	zeros3	0.135s

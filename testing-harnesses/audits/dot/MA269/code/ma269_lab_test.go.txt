@@ -1,0 +1,89 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"reflect"
+	"runtime"
+	"strings"
+	"testing"
+	"time"
+)
+
+var sm269 *servedManifest
+
+func parse269(data []byte, id string, h [32]byte, mode int) (*servedManifest, error) {
+	if mode == 0 || mode == 3 {
+		return parseServedManifest(data, id, h)
+	}
+	if pre, post, sum, ends, ok := scanCanonicalChunks269(data, mode); ok {
+		spliced := make([]byte, 0, len(pre)+2+len(post))
+		spliced = append(append(append(spliced, pre...), '[', ']'), post...)
+		var m manifestV1
+		if e := json.Unmarshal(spliced, &m); e != nil {
+			return nil, fmt.Errorf("manifest %s is corrupt: %w", id, e)
+		}
+		if len(m.Chunks) == 0 {
+			m.Chunks = nil
+			z := &servedManifest{man: m, sha: h, sums: sum, ends: ends}
+			return z, z.check()
+		}
+	}
+	return parseServedManifest(data, id, h)
+}
+func TestMA269JSONTailCapacity(t *testing.T) {
+	for _, n := range []int{0, 16, 512, 16384} {
+		for _, width := range []int{100, 64 << 10, 256 << 10} {
+			r := make([]chunkRef, n)
+			for i := range r {
+				r[i] = chunkRef{fmt.Sprintf("%x", sha256.Sum256([]byte(fmt.Sprint(i)))), 1 + int64(i)%16384}
+			}
+			var total int64
+			for _, k := range r {
+				total += k.Length
+			}
+			m := buildManifestV1FromRefs(r, total, sha256.Sum256([]byte("test")), "0123456789abcdef0123456789abcdef", "application/octet-stream", map[string]string{"tail": strings.Repeat("te[]z", width/5)})
+			m.ManifestUUID = "00000000-0000-7000-8000-000000000269"
+			m.VersionID = "00000000-0000-7000-8000-000000000268"
+			b, e := json.Marshal(m)
+			if e != nil {
+				t.Fatal(e)
+			}
+			h := sha256.Sum256(b)
+			orig, e := parseServedManifest(b, m.ManifestUUID, h)
+			if e != nil {
+				t.Fatal(e)
+			}
+			for _, a := range []int{1, 2} {
+				z, e := parse269(b, m.ManifestUUID, h, a)
+				if e != nil || !reflect.DeepEqual(z.man, orig.man) || !bytes.Equal(z.sums, orig.sums) || !reflect.DeepEqual(z.ends, orig.ends) {
+					t.Fatal(n, width, a, e)
+				}
+			}
+			count := 32
+			if n >= 16384 {
+				count = 8
+			}
+			for rep := range 7 {
+				for j := range 4 {
+					a := (rep + j) % 4
+					runtime.GC()
+					var h0, h1 runtime.MemStats
+					runtime.ReadMemStats(&h0)
+					start := time.Now()
+					for range count {
+						sm269, e = parse269(b, m.ManifestUUID, h, a)
+						if e != nil {
+							t.Fatal(e)
+						}
+					}
+					ms := time.Since(start).Nanoseconds()
+					runtime.ReadMemStats(&h1)
+					fmt.Printf("MA269 %d %d %d %d %d %d %d %d\n", n, width, rep, a, count, cap(sm269.sums)+8*cap(sm269.ends), h1.TotalAlloc-h0.TotalAlloc, ms)
+				}
+			}
+		}
+	}
+}

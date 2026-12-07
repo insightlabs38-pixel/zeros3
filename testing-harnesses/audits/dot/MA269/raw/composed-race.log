@@ -1,0 +1,18 @@
+=== RUN   TestMA269CacheChargesArrayCapacity
+--- PASS: TestMA269CacheChargesArrayCapacity (0.00s)
+=== RUN   TestMA269PreservesNativeJSONFallback
+--- PASS: TestMA269PreservesNativeJSONFallback (0.06s)
+=== RUN   TestP2_ManifestCacheIntegrityContract
+=== RUN   TestP2_ManifestCacheIntegrityContract/manifestFile=false
+=== RUN   TestP2_ManifestCacheIntegrityContract/manifestFile=true
+--- PASS: TestP2_ManifestCacheIntegrityContract (0.49s)
+    --- PASS: TestP2_ManifestCacheIntegrityContract/manifestFile=false (0.34s)
+    --- PASS: TestP2_ManifestCacheIntegrityContract/manifestFile=true (0.15s)
+=== RUN   TestP2_ServedManifestRejectsInvalid
+--- PASS: TestP2_ServedManifestRejectsInvalid (0.00s)
+=== RUN   TestP2_CacheIsBoundedAndEvictsWithClock
+--- PASS: TestP2_CacheIsBoundedAndEvictsWithClock (0.06s)
+=== RUN   TestInspect_SnapshotPinnedSharing_SurvivesLiveDeletion
+--- PASS: TestInspect_SnapshotPinnedSharing_SurvivesLiveDeletion (0.03s)
+PASS
+ok  	zeros3	1.725s

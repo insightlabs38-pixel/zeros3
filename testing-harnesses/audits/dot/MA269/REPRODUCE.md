@@ -1,0 +1,5 @@
+# Reproduce MA269
+
+Apply `patches/selected.patch` with zero fuzz to MA268 exact SHA-256 `44385001bd70d7305311ad7e9cd89aac3e19a88063eaef529d1e061d5110ac5d`; result `57d03fda79888d8cbfab0207e1f5ef1bfff20d971331a3a34e8087fff993017c`. Go 1.27, GOMAXPROCS=2, GOGC=73, two pinned CPUs and ext4 TMPDIR. Use closed DF46 root tests plus inherited MA268 and exact MA269 guard/panel tests. Composed logs show normal/race selections. Standalone build and vet used zeros3.go.
+
+For retained heap, copy ma269_heap_test.go and ma269_exact_test.go and run `go test -v -count=1 -run '^TestMA269RetainedBackingHeap$' zeros3.go ma269_exact_test.go ma269_heap_test.go`. Modes 0/2 use the old scanner but report actual capacity under the same new charge, and 1 uses the selected scanner. The old engine did not report that full charge. For earlier mode discovery apply lab-on-ma263.patch to MA263 source and copy only ma269_lab_test.go.txt without .txt: 0/3 old, 1 first close sizing, 2 reverse marker. The exact test requires math for its included old scanner, added after initial compile.

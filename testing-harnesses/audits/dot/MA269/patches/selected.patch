@@ -1,0 +1,32 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -16333,10 +16333,9 @@
+ }
+ 
+ func (m *servedManifest) charge() {
+-	n := int64(m.chunkCount())
+-	c := int64(768) + 40*n
++	c := int64(768) + int64(cap(m.sums)) + 8*int64(cap(m.ends))
+ 	if r := m.rel; r != nil {
+-		c = 768 + 36*n + int64(8*len(r.blockEnd)+64)
++		c += 4*int64(cap(r.low)) + 8*int64(cap(r.blockEnd)) + 64
+ 	}
+ 	c += int64(len(m.man.ManifestUUID) + len(m.man.HashAlgorithm) + len(m.man.ObjectSHA256) + len(m.man.ETag) + len(m.man.ContentType) + len(m.man.VersionID))
+ 	for _, kv := range m.man.Metadata {
+@@ -16427,8 +16426,14 @@
+ 	if p >= len(data) {
+ 		return
+ 	}
+-	// Records are at least ~100 bytes; pre-size from the remaining length.
+-	est := (len(data) - p) / 100
++	// A canonical row cannot contain a closing bracket. Size from the
++	// array itself, not from trailing metadata, which can be much larger.
++	end := bytes.IndexByte(data[p:], ']')
++	if end < 0 {
++		return
++	}
++	minWidth := len(servedRecHead) + 64 + len(servedRecMid) + 3 // digit, brace, comma
++	est := (end + 1) / minWidth
+ 	sums, ends = make([]byte, 0, 32*est), make([]int64, 0, est)
+ 	var total int64
+ 	if data[p] == ']' {
