@@ -1,0 +1,13 @@
+=== RUN   TestMA528Generate
+=== RUN   TestMA528Generate/compact-flat
+    ma528_verify_real_store_linux_test.go:52: MA528 generated=compact-flat bytes=1854414 frames=4097
+=== RUN   TestMA528Generate/json-flat
+    ma528_verify_real_store_linux_test.go:52: MA528 generated=json-flat bytes=2715257 frames=4097
+=== RUN   TestMA528Generate/compact-sealed
+    ma528_verify_real_store_linux_test.go:46: MA528 seal newSegments=1 logical_B=1854414 stored_B=268084
+    ma528_verify_real_store_linux_test.go:52: MA528 generated=compact-sealed bytes=1854414 frames=4097
+--- PASS: TestMA528Generate (22.25s)
+    --- PASS: TestMA528Generate/compact-flat (8.10s)
+    --- PASS: TestMA528Generate/json-flat (5.83s)
+    --- PASS: TestMA528Generate/compact-sealed (8.32s)
+PASS

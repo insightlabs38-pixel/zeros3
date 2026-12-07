@@ -1,0 +1,5 @@
+# MA529: move projection state out of the common parser frame
+
+Saved MA522 Go binaries reveal the common parser reserving 5,792 local stack bytes with projection code in the same function, versus 1,936 in the original. The larger frame is a plausible cause of some unchanged-path CPU cost (e.g., stack growth), not yet a causal claim. Separate the range-only state, large segment copies, dictionary tracking and final sort into a private builder so ordinary requests never construct it. Keep full validation and exact projection bounds/ordering identical. Test on the selected MA519 base, separately from the monolithic MA525 forward.
+
+Record actual compiler frame sizes before measuring. Repeat full actual earlier-dictionary output and root/recipe identity checks, wide 1/4/64 KiB physical panel, and longer narrow alias controls. Gate exactly as MA525. Attribute improved narrow timing to the variant, not automatically to a specific runtime mechanism. If physical and alias gates pass, run race/vet/one-file build before any selection.
