@@ -1,0 +1,53 @@
+=== RUN   TestMA515ResidentPrimaryExact
+--- PASS: TestMA515ResidentPrimaryExact (0.07s)
+=== RUN   TestDF21LocatorRunsDifferential
+DF18_FIXTURE {"cpu_ns":10697000,"inventory":"d3b6e8e00b16d156bfd6f8017d8f5c9533acda985855aecb29d756004fe7a193","spec":{"records":20000,"pack_records":500,"dup_permille":60,"seed":21},"wall_ns":9116131}
+=== RUN   TestDF21LocatorRunsDifferential/build-at-open
+=== RUN   TestDF21LocatorRunsDifferential/reopen-binds-manifest
+=== RUN   TestDF21LocatorRunsDifferential/damaged-row-falls-back-and-is-repaired
+2026/12/07 11:09:57 zeros3: locator run r0000000000000009.zlr is damaged, answering from pack indexes: locator run: row checksum mismatch
+=== RUN   TestDF21LocatorRunsDifferential/damaged-resident-section-is-ignored
+2026/12/07 11:09:57 zeros3: ignoring locator run r000000000000000a.zlr: bad geometry
+=== RUN   TestDF21LocatorRunsDifferential/retire-and-purge
+=== RUN   TestDF21LocatorRunsDifferential/lost-manifest-rebuilds
+2026/12/07 11:09:57 zeros3: ignoring locator runs: invalid manifest
+--- PASS: TestDF21LocatorRunsDifferential (0.60s)
+    --- PASS: TestDF21LocatorRunsDifferential/build-at-open (0.08s)
+    --- PASS: TestDF21LocatorRunsDifferential/reopen-binds-manifest (0.12s)
+    --- PASS: TestDF21LocatorRunsDifferential/damaged-row-falls-back-and-is-repaired (0.20s)
+    --- PASS: TestDF21LocatorRunsDifferential/damaged-resident-section-is-ignored (0.08s)
+    --- PASS: TestDF21LocatorRunsDifferential/retire-and-purge (0.05s)
+    --- PASS: TestDF21LocatorRunsDifferential/lost-manifest-rebuilds (0.08s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: E: 154 declarations, digest 9f77fdf987ee5305, escapes []
+    zeros3_df45_test.go:152: D: 154 declarations, digest 9f77fdf987ee5305, escapes []
+    zeros3_df45_test.go:152: R: 70 declarations, digest d2bdfd5efeb6723c, escapes []
+    zeros3_df45_test.go:152: C: 122 declarations, digest 1ca8784776468328, escapes []
+    zeros3_df45_test.go:152: K: 3500 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: L: 3500 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: N: 3524 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: F: 4022 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: P: 537 declarations, digest 7e5d80b2cbf47ddd, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: O: 536 declarations, digest 7e5d80b2cbf47ddd, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: S: 156 declarations, digest ddfaa284b00a8e62, escapes []
+--- PASS: TestDF45ProducerIdentity (5.15s)
+=== RUN   TestTier_LocatorPreferenceDifferential
+--- PASS: TestTier_LocatorPreferenceDifferential (0.01s)
+=== RUN   TestPackRun_RangesMatchOrdinaryReads
+=== RUN   TestPackRun_RangesMatchOrdinaryReads/digest/compress=false
+=== RUN   TestPackRun_RangesMatchOrdinaryReads/digest/compress=true
+=== RUN   TestPackRun_RangesMatchOrdinaryReads/locality/compress=false
+=== RUN   TestPackRun_RangesMatchOrdinaryReads/locality/compress=true
+--- PASS: TestPackRun_RangesMatchOrdinaryReads (0.37s)
+    --- PASS: TestPackRun_RangesMatchOrdinaryReads/digest/compress=false (0.20s)
+    --- PASS: TestPackRun_RangesMatchOrdinaryReads/digest/compress=true (0.06s)
+    --- PASS: TestPackRun_RangesMatchOrdinaryReads/locality/compress=false (0.05s)
+    --- PASS: TestPackRun_RangesMatchOrdinaryReads/locality/compress=true (0.06s)
+=== RUN   TestPackRun_TiersAndLooseCopyPreference
+=== RUN   TestPackRun_TiersAndLooseCopyPreference/warm
+=== RUN   TestPackRun_TiersAndLooseCopyPreference/cold
+--- PASS: TestPackRun_TiersAndLooseCopyPreference (0.08s)
+    --- PASS: TestPackRun_TiersAndLooseCopyPreference/warm (0.04s)
+    --- PASS: TestPackRun_TiersAndLooseCopyPreference/cold (0.05s)
+PASS
+ok  	zeros3	6.307s

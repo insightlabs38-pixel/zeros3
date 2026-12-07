@@ -1,6 +1,6 @@
 # Audit checkpoint
-- Status: active; owner bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T16:03:28Z; lease until 2026-12-07T16:48:28Z.
-- Publication: audit/dot only, inside this directory. Protected branches untouched.
-- Native pin: closed DF50 with selected source 9def8b200e4ab4d9e3931f47b7bf0e85431cf2d4a47e2d92dfcca665f6526257; [reproduce](RECENT_DF50.md).
-- Selected [MA511](MA511/SELECTED.md) frame-sized Zstd state over MA510. [MA513](MA513/RESULT.md) establishes the prospective copy budget only.
-- Next: qualify [MA514](MA514/PLAN.md) separately, and measure [LR261](LR261/PLAN.md) exact location reuse before considering caching. [Journal](indexes/DF49_JOURNAL.tsv).
+- Status: active; owner bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T16:13:31Z; lease until 2026-12-07T16:58:31Z.
+- Publication: audit/dot only. Official and Duet refs still unchanged on the 16:11 read.
+- Selected native MA511 source 9def8b200e4ab4d9e3931f47b7bf0e85431cf2d4a47e2d92dfcca665f6526257; [reproduce](RECENT_DF50.md).
+- [MA515](MA515/RESULT.md) remains tested but outside the selected overlay. [LR262](LR262/RESULT.md) rejected a new reference layout after retention alone erased its narrow gain.
+- Next [MA514](MA514/PLAN.md) ownership, [LR263](LR263/PLAN.md) actual cofetch cost and [MA516](MA516/PLAN.md) post-selection residual. [Journal](indexes/DF49_JOURNAL.tsv).

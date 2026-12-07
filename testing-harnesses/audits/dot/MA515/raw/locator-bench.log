@@ -1,0 +1,36 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA515Primary/copiesenumerate1         	 4580950	        59.40 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA515Primary/copiesenumerate1         	 6096504	        58.43 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA515Primary/copiesenumerate1         	 5246071	        53.47 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA515Primary/copiesenumerate1         	 6101680	        56.58 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA515Primary/copiesenumerate1         	 5595098	        53.49 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA515Primary/copiesresident1          	 5722976	        56.95 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA515Primary/copiesresident1          	 5937127	        50.84 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA515Primary/copiesresident1          	 6076219	        51.02 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA515Primary/copiesresident1          	 6044356	        51.84 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA515Primary/copiesresident1          	 5927214	        50.91 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA515Primary/copiesenumerate3         	 1341806	       349.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA515Primary/copiesenumerate3         	 1223750	       275.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA515Primary/copiesenumerate3         	  950304	       279.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA515Primary/copiesenumerate3         	 1000000	       281.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA515Primary/copiesenumerate3         	 1114792	       264.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA515Primary/copiesresident3          	 6092241	        55.89 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA515Primary/copiesresident3          	 6267848	        49.97 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA515Primary/copiesresident3          	 5818716	        48.94 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA515Primary/copiesresident3          	 6147594	        47.74 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA515Primary/copiesresident3          	 6235197	        46.91 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA515Primary/copiesenumerate9         	  380569	       682.0 ns/op	     576 B/op	       2 allocs/op
+BenchmarkMA515Primary/copiesenumerate9         	  387535	      1500 ns/op	     576 B/op	       2 allocs/op
+BenchmarkMA515Primary/copiesenumerate9         	  447553	       688.2 ns/op	     576 B/op	       2 allocs/op
+BenchmarkMA515Primary/copiesenumerate9         	  407906	       684.7 ns/op	     576 B/op	       2 allocs/op
+BenchmarkMA515Primary/copiesenumerate9         	  445252	       698.9 ns/op	     576 B/op	       2 allocs/op
+BenchmarkMA515Primary/copiesresident9          	 5514710	        52.37 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA515Primary/copiesresident9          	 6214845	        58.11 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA515Primary/copiesresident9          	 6453194	        48.22 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA515Primary/copiesresident9          	 5997969	        47.74 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA515Primary/copiesresident9          	 5145732	        51.48 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	zeros3	12.581s
