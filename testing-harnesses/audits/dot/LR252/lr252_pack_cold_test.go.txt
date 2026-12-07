@@ -1,0 +1,94 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"sync/atomic"
+	"testing"
+)
+
+func TestLR252PackCold(t *testing.T) {
+	t.Setenv("ZEROS3_CHUNK_CACHE_MIB", "0")
+	where := os.Getenv("LR252_INPUT")
+	for _, family := range []string{"curl", "nginx", "lua", "zlib"} {
+		for _, blockLog := range []uint8{0, 12, 14} {
+			t.Run(fmt.Sprintf("%s/block=%d", family, blockLog), func(t *testing.T) {
+				name := family + ".tar"
+				p, e := os.ReadFile(filepath.Join(where, name))
+				mustOK(t, e)
+				r, e := os.ReadFile(filepath.Join(where, family+".offsets"))
+				mustOK(t, e)
+				l := newAuthLab(t)
+				l.s.writeBinaryManifests = true
+				l.put(name, p)
+				l.offline(func() {
+					result, e := repackStore(l.dir, repackOptions{
+						TargetBytes: 64 << 20, MaxLivePercent: 100, Compress: true,
+						Recompress: true, Layout: layoutLocality, BlockLog: blockLog,
+					})
+					mustOK(t, e)
+					if result.PacksRewritten == 0 {
+						t.Fatal("repack did not replace ingest packs")
+					}
+				})
+				l.verifyOK("native pack exact")
+				st := l.s.packSnap()
+				if len(st.packs) == 0 {
+					t.Fatal("no native pack records")
+				}
+				packBytes := int64(0)
+				for _, pk := range st.packs {
+					info, e := os.Stat(pk.path)
+					mustOK(t, e)
+					packBytes += info.Size()
+				}
+				var singleBytes, partial atomic.Int64
+				tr := &packTrace{OnRecord: func(id *[32]byte, pack int32, off int64, stored, decoded uint32, codec byte, rs, ds int64) {
+					_ = decoded
+					if isBlockedCodec(codec) {
+						lc, ok := st.lookup(*id)
+						if !ok || lc.pack != pack || int64(lc.off) != off {
+							panic("pack attribution changed")
+						}
+						if stored < lc.stored {
+							head := min(packRecordHeaderSize+packBlockHeader+packBlockEntry*((int(lc.logical)>>packBlockMinLog)+1),
+								packRecordHeaderSize+int(lc.stored))
+							singleBytes.Add(int64(head) + int64(stored))
+							partial.Add(1)
+							return
+						}
+					}
+					singleBytes.Add(packRecordHeaderSize + int64(stored))
+				}}
+				l.s.packTrace = tr
+				var sizes []int64
+				for _, b := range strings.Fields(string(r)) {
+					off, e := strconv.ParseInt(b, 10, 64)
+					mustOK(t, e)
+					before := tr.StoredBytes.Load() + singleBytes.Load()
+					x := l.read(name, byteRange{off, off + 4095})
+					if !bytes.Equal(x, p[off:off+4096]) {
+						t.Fatalf("range %d mismatch", off)
+					}
+					after := tr.StoredBytes.Load() + singleBytes.Load()
+					if after <= before {
+						t.Fatal("read did not reach measured packed storage")
+					}
+					sizes = append(sizes, after-before)
+				}
+				l.s.packTrace = nil
+				if len(sizes) != 1024 || tr.Failures.Load() != 0 || tr.WinBytes.Load() != 0 {
+					t.Fatal("invalid pack-only read panel")
+				}
+				slices.Sort(sizes)
+				t.Logf("LR252 family=%s block=%d pack_B=%d reads=%d p50_B=%d p95_B=%d max_B=%d partial=%d",
+					family, blockLog, packBytes, len(sizes), sizes[len(sizes)/2], sizes[(len(sizes)*95+99)/100-1], sizes[len(sizes)-1], partial.Load())
+			})
+		}
+	}
+}

@@ -1,0 +1,40 @@
+=== RUN   TestLR252PackCold
+=== RUN   TestLR252PackCold/curl/block=0
+    lr252_pack_cold_test.go:85: LR252 family=curl block=0 pack_B=26068542 reads=1024 p50_B=189988 p95_B=262188 max_B=465178 partial=0
+=== RUN   TestLR252PackCold/curl/block=12
+    lr252_pack_cold_test.go:85: LR252 family=curl block=12 pack_B=26068542 reads=1024 p50_B=189988 p95_B=262188 max_B=465178 partial=0
+=== RUN   TestLR252PackCold/curl/block=14
+    lr252_pack_cold_test.go:85: LR252 family=curl block=14 pack_B=26068542 reads=1024 p50_B=189988 p95_B=262188 max_B=465178 partial=0
+=== RUN   TestLR252PackCold/nginx/block=0
+    lr252_pack_cold_test.go:85: LR252 family=nginx block=0 pack_B=7972317 reads=1024 p50_B=209238 p95_B=262188 max_B=524376 partial=0
+=== RUN   TestLR252PackCold/nginx/block=12
+    lr252_pack_cold_test.go:85: LR252 family=nginx block=12 pack_B=7972317 reads=1024 p50_B=209238 p95_B=262188 max_B=524376 partial=0
+=== RUN   TestLR252PackCold/nginx/block=14
+    lr252_pack_cold_test.go:85: LR252 family=nginx block=14 pack_B=7972317 reads=1024 p50_B=209238 p95_B=262188 max_B=524376 partial=0
+=== RUN   TestLR252PackCold/lua/block=0
+    lr252_pack_cold_test.go:85: LR252 family=lua block=0 pack_B=1396045 reads=1024 p50_B=87259 p95_B=129217 max_B=233392 partial=0
+=== RUN   TestLR252PackCold/lua/block=12
+    lr252_pack_cold_test.go:85: LR252 family=lua block=12 pack_B=1396045 reads=1024 p50_B=87259 p95_B=129217 max_B=233392 partial=0
+=== RUN   TestLR252PackCold/lua/block=14
+    lr252_pack_cold_test.go:85: LR252 family=lua block=14 pack_B=1396045 reads=1024 p50_B=87259 p95_B=129217 max_B=233392 partial=0
+=== RUN   TestLR252PackCold/zlib/block=0
+    lr252_pack_cold_test.go:85: LR252 family=zlib block=0 pack_B=3846177 reads=1024 p50_B=123426 p95_B=262188 max_B=483417 partial=0
+=== RUN   TestLR252PackCold/zlib/block=12
+    lr252_pack_cold_test.go:85: LR252 family=zlib block=12 pack_B=3846177 reads=1024 p50_B=123426 p95_B=262188 max_B=483417 partial=0
+=== RUN   TestLR252PackCold/zlib/block=14
+    lr252_pack_cold_test.go:85: LR252 family=zlib block=14 pack_B=3846177 reads=1024 p50_B=123426 p95_B=262188 max_B=483417 partial=0
+--- PASS: TestLR252PackCold (2.72s)
+    --- PASS: TestLR252PackCold/curl/block=0 (0.34s)
+    --- PASS: TestLR252PackCold/curl/block=12 (0.34s)
+    --- PASS: TestLR252PackCold/curl/block=14 (0.34s)
+    --- PASS: TestLR252PackCold/nginx/block=0 (0.20s)
+    --- PASS: TestLR252PackCold/nginx/block=12 (0.60s)
+    --- PASS: TestLR252PackCold/nginx/block=14 (0.22s)
+    --- PASS: TestLR252PackCold/lua/block=0 (0.09s)
+    --- PASS: TestLR252PackCold/lua/block=12 (0.08s)
+    --- PASS: TestLR252PackCold/lua/block=14 (0.08s)
+    --- PASS: TestLR252PackCold/zlib/block=0 (0.14s)
+    --- PASS: TestLR252PackCold/zlib/block=12 (0.14s)
+    --- PASS: TestLR252PackCold/zlib/block=14 (0.16s)
+PASS
+ok  	zeros3	2.736s
