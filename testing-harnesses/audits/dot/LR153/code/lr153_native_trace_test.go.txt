@@ -1,0 +1,56 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"testing"
+)
+
+func TestLR153NativePlacementTrace(t *testing.T) {
+	git := lr149Git(os.Getenv("LR153_GIT_TREES"), t)
+	for _, name := range []string{"git-holdout", "wide-holdout"} {
+		count := 7
+		if name == "git-holdout" {
+			count = len(git)
+		}
+		for ep := range count {
+			var expect []lr149Row
+			if name == "git-holdout" {
+				expect = git[ep]
+			} else {
+				expect = lr149Synth(12288, ep, "holdout-wide")
+			}
+			rows := 0
+			source := map[[32]byte][]byte{}
+			seed := sha256.Sum256([]byte("LR153 " + name))
+			build := newMetadataTree(seed, func(k [32]byte, b []byte) error { source[k] = bytes.Clone(b); return nil })
+			for _, r := range expect {
+				if e := build.add([]byte(r.key), &r.value); e != nil {
+					t.Fatal(e)
+				}
+			}
+			root, e := build.finish()
+			if e != nil {
+				t.Fatal(e)
+			}
+			n, _, e := walkMetadataTreeHooks177(root.sum, func(k [32]byte) ([]byte, error) { return source[k], nil }, func(k []byte, v *objectEntry) error {
+				if rows >= len(expect) || string(k) != expect[rows].key || *v != expect[rows].value {
+					return fmt.Errorf("row %d mismatch", rows)
+				}
+				rows++
+				return nil
+			}, func(k [32]byte, b []byte) (uint8, []metadataPageEntry, error) {
+				level, parsed, e := decodeMetadataPage(b)
+				if e == nil {
+					fmt.Printf("LR153P %s %d %x %d %d\n", name, ep, k, level, len(b))
+				}
+				return level, parsed, e
+			}, nil)
+			if e != nil || n != uint64(len(expect)) {
+				t.Fatal(name, ep, n, e)
+			}
+		}
+	}
+}
