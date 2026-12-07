@@ -1,0 +1,30 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA471StoredRange/columns=16         	     668	    147526 ns/op	  311989 B/op	     306 allocs/op
+BenchmarkMA471StoredRange/columns=16         	     488	    175401 ns/op	  311989 B/op	     306 allocs/op
+BenchmarkMA471StoredRange/columns=16         	     712	    146612 ns/op	  311988 B/op	     306 allocs/op
+BenchmarkMA471StoredRange/columns=128        	     643	    136793 ns/op	  310354 B/op	     283 allocs/op
+BenchmarkMA471StoredRange/columns=128        	     716	    132843 ns/op	  310352 B/op	     283 allocs/op
+BenchmarkMA471StoredRange/columns=128        	     637	    134007 ns/op	  310353 B/op	     283 allocs/op
+BenchmarkMA471StoredRange/columns=1024       	     658	    136218 ns/op	  394093 B/op	     255 allocs/op
+BenchmarkMA471StoredRange/columns=1024       	     699	    128155 ns/op	  394092 B/op	     255 allocs/op
+BenchmarkMA471StoredRange/columns=1024       	     798	    121628 ns/op	  394091 B/op	     255 allocs/op
+PASS
+ok  	zeros3	1.003s
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA471StoredRange/columns=16         	     636	    147074 ns/op	  311988 B/op	     306 allocs/op
+BenchmarkMA471StoredRange/columns=16         	     642	    144925 ns/op	  311988 B/op	     306 allocs/op
+BenchmarkMA471StoredRange/columns=16         	     718	    128651 ns/op	  311989 B/op	     306 allocs/op
+BenchmarkMA471StoredRange/columns=128        	     729	    130900 ns/op	  310353 B/op	     283 allocs/op
+BenchmarkMA471StoredRange/columns=128        	     715	    130243 ns/op	  310351 B/op	     283 allocs/op
+BenchmarkMA471StoredRange/columns=128        	     738	    121610 ns/op	  310352 B/op	     283 allocs/op
+BenchmarkMA471StoredRange/columns=1024       	     817	    118615 ns/op	  394093 B/op	     255 allocs/op
+BenchmarkMA471StoredRange/columns=1024       	     834	    113942 ns/op	  394091 B/op	     255 allocs/op
+BenchmarkMA471StoredRange/columns=1024       	     814	    112404 ns/op	  394090 B/op	     255 allocs/op
+PASS
+ok  	zeros3	0.985s
