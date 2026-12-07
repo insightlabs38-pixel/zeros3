@@ -1,0 +1,11 @@
+# LR198: Warm cache lookup counts are also an admission policy
+
+MA365 proved that a covered slice of an already verified cached chunk can be returned after one lookup instead of two, without bypassing its retirement fence or expiry check. But the chunk cache uses counted hits in admission feedback. Removing duplicate hits is not a neutral performance change.
+
+The deterministic model mirrors one equal-sized shard's CLOCK bit, fingerprint door and throttle thresholds. It replays 24 workload cells of 60,000 requests, crossing two working sets, two capacities, three access patterns and two partial fractions. With a second miss only after a repeated partial has to use its whole path, keeping the duplicate hit signal increased physical hits in 15 cells, tied five and reduced them in four. The span was −122 to +1,412 physical hits (−0.20 to +2.35 percentage points) compared with removing duplicate hit accounting. The largest gain also admitted 1,435 extra items. Weighting only the feedback hit ratio, rather than counting two lookups toward the window threshold, matched 23 actual-hit totals and differed by 21 requests in one cell.
+
+Other arms bracket partial misses: if every partial miss is double-counted as well, the effect of weighting is muted to −26 to +23 actual hits across this matrix. This is synthetic and sequential; it omits expiry, concurrent feedback receipts, variable byte sizes, real decode-cost differences and operations that cannot use a span. No throughput or whole-store claim, and no default change.
+
+[Cost-aware TinyLFU](https://doi.org/10.1145/3572778) motivates weighting an explicit avoided cost rather than deriving a weight from accidental extra lookups. [3L-Cache, FAST 2025](https://www.usenix.org/system/files/fast25-zhou-wenbin.pdf) separates sample collection overhead from cache effectiveness; [SIEVE, NSDI 2024](https://www.usenix.org/system/files/nsdi24-zhang-yazhuo.pdf) supplies a relevant contrast where a warm hit need only set a visited bit. None of these policies were imported.
+
+Run python3 code/replay.py to generate the table. The next gate is a native mixed trace with real eligible partials and whole reads, paying attention to admitted bytes and actual object latency, not only hit ratios. Preserve MA365 as experimental until that policy choice is explicit.
