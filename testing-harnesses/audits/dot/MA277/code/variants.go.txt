@@ -1,0 +1,203 @@
+package main
+
+func scanWidth8277(d []byte, i, end int, initial, mask uint64) (int, uint64) {
+	h := initial
+	for ; i+8 <= end; i += 8 {
+		w := d[i : i+8 : i+8]
+		a0 := gearTable[w[0]]
+		a1 := gearTable[w[1]]
+		a2 := gearTable[w[2]]
+		a3 := gearTable[w[3]]
+		a4 := gearTable[w[4]]
+		a5 := gearTable[w[5]]
+		a6 := gearTable[w[6]]
+		a7 := gearTable[w[7]]
+		p0 := (a0 << 1) + a1
+		p1 := (a2 << 1) + a3
+		p2 := (a4 << 1) + a5
+		p3 := (a6 << 1) + a7
+		r0 := (h << 1) + a0
+		r1 := (h << 2) + p0
+		r2 := (r1 << 1) + a2
+		r3 := (h << 4) + (p0 << 2) + p1
+		r4 := (r3 << 1) + a4
+		r5 := (h << 6) + (p0 << 4) + (p1 << 2) + p2
+		r6 := (r5 << 1) + a6
+		r7 := (h << 8) + (p0 << 6) + (p1 << 4) + (p2 << 2) + p3
+		if r0&mask == 0 {
+			return i + 0, r0
+		}
+		if r1&mask == 0 {
+			return i + 1, r1
+		}
+		if r2&mask == 0 {
+			return i + 2, r2
+		}
+		if r3&mask == 0 {
+			return i + 3, r3
+		}
+		if r4&mask == 0 {
+			return i + 4, r4
+		}
+		if r5&mask == 0 {
+			return i + 5, r5
+		}
+		if r6&mask == 0 {
+			return i + 6, r6
+		}
+		if r7&mask == 0 {
+			return i + 7, r7
+		}
+		h = r7
+	}
+	return cdcScan(d, i, end, h, mask)
+}
+func boundary8277(data []byte, eof bool) int {
+	limit := min(len(data), cdcMaxChunkSize)
+	d := data[:limit]
+	// hash = (hash<<1)+gear[b] keeps byte j positions back only in bits >= j,
+	// so the masked low bits (cdcMaskS, cdcMaskL) depend on the last
+	// cdcMaskLookback bytes alone: nothing before min-cdcMaskLookback can
+	// change a cut decision, and no cut is possible below min. Skipping that
+	// prefix and splitting the scan by mask removes per-byte branches while
+	// returning exactly the frozen CDC v1 boundary.
+	i := cdcMinChunkSize - cdcMaskLookback
+	if i >= len(d) {
+		return len(d)
+	}
+	var hash uint64
+	for ; i < cdcMinChunkSize-1 && i < len(d); i++ {
+		hash = (hash << 1) + gearTable[d[i]]
+	}
+	pos, hash := scanWidth8277(d, i, min(cdcTargetChunkSize-1, len(d)), hash, cdcMaskS)
+	if pos >= 0 {
+		return pos + 1
+	}
+	if pos, _ = scanWidth8277(d, -pos-1, len(d), hash, cdcMaskL); pos >= 0 {
+		return pos + 1
+	}
+	return len(d) // forced cut at the max, or the short final chunk.
+}
+
+func scanWidth16277(d []byte, i, end int, initial, mask uint64) (int, uint64) {
+	h := initial
+	for ; i+16 <= end; i += 16 {
+		w := d[i : i+16 : i+16]
+		a0 := gearTable[w[0]]
+		a1 := gearTable[w[1]]
+		a2 := gearTable[w[2]]
+		a3 := gearTable[w[3]]
+		a4 := gearTable[w[4]]
+		a5 := gearTable[w[5]]
+		a6 := gearTable[w[6]]
+		a7 := gearTable[w[7]]
+		a8 := gearTable[w[8]]
+		a9 := gearTable[w[9]]
+		a10 := gearTable[w[10]]
+		a11 := gearTable[w[11]]
+		a12 := gearTable[w[12]]
+		a13 := gearTable[w[13]]
+		a14 := gearTable[w[14]]
+		a15 := gearTable[w[15]]
+		p0 := (a0 << 1) + a1
+		p1 := (a2 << 1) + a3
+		p2 := (a4 << 1) + a5
+		p3 := (a6 << 1) + a7
+		p4 := (a8 << 1) + a9
+		p5 := (a10 << 1) + a11
+		p6 := (a12 << 1) + a13
+		p7 := (a14 << 1) + a15
+		r0 := (h << 1) + a0
+		r1 := (h << 2) + p0
+		r2 := (r1 << 1) + a2
+		r3 := (h << 4) + (p0 << 2) + p1
+		r4 := (r3 << 1) + a4
+		r5 := (h << 6) + (p0 << 4) + (p1 << 2) + p2
+		r6 := (r5 << 1) + a6
+		r7 := (h << 8) + (p0 << 6) + (p1 << 4) + (p2 << 2) + p3
+		r8 := (r7 << 1) + a8
+		r9 := (h << 10) + (p0 << 8) + (p1 << 6) + (p2 << 4) + (p3 << 2) + p4
+		r10 := (r9 << 1) + a10
+		r11 := (h << 12) + (p0 << 10) + (p1 << 8) + (p2 << 6) + (p3 << 4) + (p4 << 2) + p5
+		r12 := (r11 << 1) + a12
+		r13 := (h << 14) + (p0 << 12) + (p1 << 10) + (p2 << 8) + (p3 << 6) + (p4 << 4) + (p5 << 2) + p6
+		r14 := (r13 << 1) + a14
+		r15 := (h << 16) + (p0 << 14) + (p1 << 12) + (p2 << 10) + (p3 << 8) + (p4 << 6) + (p5 << 4) + (p6 << 2) + p7
+		if r0&mask == 0 {
+			return i + 0, r0
+		}
+		if r1&mask == 0 {
+			return i + 1, r1
+		}
+		if r2&mask == 0 {
+			return i + 2, r2
+		}
+		if r3&mask == 0 {
+			return i + 3, r3
+		}
+		if r4&mask == 0 {
+			return i + 4, r4
+		}
+		if r5&mask == 0 {
+			return i + 5, r5
+		}
+		if r6&mask == 0 {
+			return i + 6, r6
+		}
+		if r7&mask == 0 {
+			return i + 7, r7
+		}
+		if r8&mask == 0 {
+			return i + 8, r8
+		}
+		if r9&mask == 0 {
+			return i + 9, r9
+		}
+		if r10&mask == 0 {
+			return i + 10, r10
+		}
+		if r11&mask == 0 {
+			return i + 11, r11
+		}
+		if r12&mask == 0 {
+			return i + 12, r12
+		}
+		if r13&mask == 0 {
+			return i + 13, r13
+		}
+		if r14&mask == 0 {
+			return i + 14, r14
+		}
+		if r15&mask == 0 {
+			return i + 15, r15
+		}
+		h = r15
+	}
+	return cdcScan(d, i, end, h, mask)
+}
+func boundary16277(data []byte, eof bool) int {
+	limit := min(len(data), cdcMaxChunkSize)
+	d := data[:limit]
+	// hash = (hash<<1)+gear[b] keeps byte j positions back only in bits >= j,
+	// so the masked low bits (cdcMaskS, cdcMaskL) depend on the last
+	// cdcMaskLookback bytes alone: nothing before min-cdcMaskLookback can
+	// change a cut decision, and no cut is possible below min. Skipping that
+	// prefix and splitting the scan by mask removes per-byte branches while
+	// returning exactly the frozen CDC v1 boundary.
+	i := cdcMinChunkSize - cdcMaskLookback
+	if i >= len(d) {
+		return len(d)
+	}
+	var hash uint64
+	for ; i < cdcMinChunkSize-1 && i < len(d); i++ {
+		hash = (hash << 1) + gearTable[d[i]]
+	}
+	pos, hash := scanWidth16277(d, i, min(cdcTargetChunkSize-1, len(d)), hash, cdcMaskS)
+	if pos >= 0 {
+		return pos + 1
+	}
+	if pos, _ = scanWidth16277(d, -pos-1, len(d), hash, cdcMaskL); pos >= 0 {
+		return pos + 1
+	}
+	return len(d) // forced cut at the max, or the short final chunk.
+}
