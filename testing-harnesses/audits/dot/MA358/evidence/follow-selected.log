@@ -1,0 +1,24 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA353LocalSpan/65536/12/plain         	    4333	     26284 ns/op	    9413 B/op	       9 allocs/op
+BenchmarkMA353LocalSpan/65536/12/window        	    5341	     21625 ns/op	    8385 B/op	       4 allocs/op
+BenchmarkMA353LocalSpan/65536/14/plain         	    2514	     47996 ns/op	   34148 B/op	       9 allocs/op
+BenchmarkMA353LocalSpan/65536/14/window        	    2634	     43106 ns/op	   32987 B/op	       4 allocs/op
+BenchmarkMA353LocalSpan/262144/12/plain        	    5797	     21178 ns/op	   11379 B/op	       9 allocs/op
+BenchmarkMA353LocalSpan/262144/12/window       	    6706	     17491 ns/op	    8380 B/op	       4 allocs/op
+BenchmarkMA353LocalSpan/262144/14/plain        	    2532	     55353 ns/op	   36131 B/op	       9 allocs/op
+BenchmarkMA353LocalSpan/262144/14/window       	    2224	     51454 ns/op	   32996 B/op	       4 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA353LocalSpan/65536/12/plain         	    5702	     19236 ns/op	    9406 B/op	       9 allocs/op
+BenchmarkMA353LocalSpan/65536/12/window        	    7606	     16242 ns/op	    8377 B/op	       4 allocs/op
+BenchmarkMA353LocalSpan/65536/14/plain         	    2641	     49532 ns/op	   34146 B/op	       9 allocs/op
+BenchmarkMA353LocalSpan/65536/14/window        	    2774	     40809 ns/op	   32985 B/op	       4 allocs/op
+BenchmarkMA353LocalSpan/262144/12/plain        	    5845	     22568 ns/op	   11379 B/op	       9 allocs/op
+BenchmarkMA353LocalSpan/262144/12/window       	    6799	     18363 ns/op	    8379 B/op	       4 allocs/op
+BenchmarkMA353LocalSpan/262144/14/plain        	    2248	     47976 ns/op	   36134 B/op	       9 allocs/op
+BenchmarkMA353LocalSpan/262144/14/window       	    2739	     43579 ns/op	   32985 B/op	       4 allocs/op
+PASS

@@ -1,0 +1,53 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -10538,7 +10538,24 @@
+ 	// The record header, block header and table come first; the block count follows from the lengths.
+ 	headLen := packRecordHeaderSize + packBlockHeader + packBlockEntry*((int(loc.logical)>>packBlockMinLog)+1)
+ 	headLen = min(headLen, packRecordHeaderSize+int(loc.stored))
+-	head, err := w.viewAt(path, int64(loc.off)-packRecordHeaderSize, headLen)
++	headerOff := int64(loc.off) - packRecordHeaderSize
++	var head []byte
++	var err error
++	var src io.ReaderAt
++	if w == nil {
++		var opened *packFile
++		opened, err = openPack(path)
++		if err == nil {
++			owned := &localSpanRead358{opened}
++			defer owned.close()
++			head = make([]byte, headLen)
++			_, err = opened.ReadAt(head, headerOff)
++			src = owned
++		}
++	} else {
++		head, err = w.viewAt(path, headerOff, headLen)
++		src = packReader{w, path}
++	}
+ 	if err != nil {
+ 		return nil, 0, fmt.Errorf("pack: reading chunk %x: %w", sum, err)
+ 	}
+@@ -10561,7 +10578,23 @@
+ 	if wanted == nil {
+ 		return nil, 0, fmt.Errorf("pack: span %d+%d outside chunk %x", off, n, sum)
+ 	}
+-	return st.decodeSpan(sum, loc, b, table, span, packReader{w, path}, t0, tr)
++	return st.decodeSpan(sum, loc, b, table, span, src, t0, tr)
++}
++
++// localSpanRead358 owns exactly one final body read. Release the descriptor
++// before dictionary resolution or decoding, as in the open-twice control.
++type localSpanRead358 struct{ f *packFile }
++
++func (r *localSpanRead358) close() {
++	if r.f != nil {
++		r.f.Close()
++		r.f = nil
++	}
++}
++func (r *localSpanRead358) ReadAt(p []byte, off int64) (int, error) {
++	n, err := r.f.ReadAt(p, off)
++	r.close()
++	return n, err
+ }
+ 
+ // packReader reads a pack file by path, through a request's windows when set.
