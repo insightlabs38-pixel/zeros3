@@ -1,0 +1,11 @@
+# LR195: Oversized merged prefetch groups are not a free retry
+
+The reservation guard refuses a merged group if its missing pages exceed the remaining speculative-byte budget. A cold group may therefore leave every original range to demand even though its prefix fits. Test whether partial prefetch is broadly preferable without changing request order or any authenticated read.
+
+Paired policies replay the same 36 LR194 native-geometry cells: current all-or-nothing groups, retry all original intervals, maximal prefix, whole-transport-piece prefix, and a whole-piece prefix only for contiguous missing pages with no warm or disk holes. The unrestricted retry increased predicted GETs in six cells. Both broad prefix rules increased charged transfer in five cells. The dense-only cut improved one cell with no regressions among the 36: cold contiguous 20-record queries, scarce 1 MiB budget, 256 KiB pieces. Aggregate late pages fell from 69.35 to 14.83 MB with the same 702 requests and 156.66 MB charged bytes. Retrying individual ranges approached the same late-page count but rose to 1,323 GETs.
+
+No patch is selected. Synthetic contention budgets do not show how often the condition occurs under the default 64 MiB page cache and half-cache reservation cap. A narrowly gated implementation warrants instrumentation first: classify refusal by merged density, count demand pages pending behind a later wave, and compare actual tail latency. Prefer LR194's memory-aware merge study for sparse reads; the negative results reject broad prefix/retry rules, not selective prefetch in general.
+
+[WaRP](https://arxiv.org/html/2610.29689v1) models remote cost after planning and distinguishes transfer from request cost; [Transfer-Efficient Data Processing in Disaggregated Systems](https://link.springer.com/article/10.1007/s13222-026-00555-7) motivates evaluating selectivity and warm residency together. This follow-up adds a capacity/transport-piece experiment over LR194, not a new survey or a WAN benchmark.
+
+Run python3 code/model.py with the MA218-generated .remote sidecar and adjacent .pack. The LR194 proof/assumptions apply. Bounded prefix clipping changes only modeled speculation, not demand coverage or object identity.
