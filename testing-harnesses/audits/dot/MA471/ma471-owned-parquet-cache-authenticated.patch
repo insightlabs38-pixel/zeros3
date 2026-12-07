@@ -1,0 +1,62 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -141283,6 +141283,21 @@
+ 	if len(c.Rep.Members) > 1<<18 || len(c.Rep.Recipe) > 16<<20 {
+ 		return nil, errRepLimit
+ 	}
++	if c.env != nil && c.env.Cache != nil && !c.env.noVerify && c.ID != ([32]byte{}) && repSCparquetCacheShape(c.Rep.Recipe) {
++		if ready, ok := c.env.Cache.getDerived(c.ID).(*repPQRecipe); ok && ready.Size == c.Rep.Size {
++			return ready, nil
++		}
++		// The ordinary fast parser borrows the caller's member table. A
++		// memoized object must own its serialized slices and digests.
++		wire, owned, err := repSCparquetParse(c)
++		if err != nil {
++			return nil, err
++		}
++		if cost := repSCparquetCacheCost(owned, len(wire)); cost <= 2<<20 {
++			c.env.Cache.putDerived(c.ID, owned, cost)
++		}
++		return owned, nil
++	}
+ 	for i, m := range c.Rep.Members {
+ 		if m.Role != repStored {
+ 			return nil, fmt.Errorf("%w: Parquet member %d is not a stored component", errRepCorrupt, i)
+@@ -141300,6 +141315,37 @@
+ 	return r, nil
+ }
+ 
++// Only charge cache construction for wide recipes with bounded wire and member counts.
++func repSCparquetCacheShape(wire []byte) bool {
++	if len(wire) < 8<<10 || len(wire) > 128<<10 {
++		return false
++	}
++	r := repPQrrd{b: wire}
++	_ = r.byte()
++	_ = r.uv(1 << 62)
++	members := r.uv(1 << 24)
++	cols := r.uv(1024)
++	return r.err == nil && members <= 4096 && cols > 32
++}
++
++func repSCparquetCacheCost(r *repPQRecipe, wireBytes int) int64 {
++	// Conservative charging for an owned parse. Segments may hold an
++	// additional parsed Page and explicit run metadata.
++	size := 1024 + 2*int64(wireBytes) + 256*int64(cap(r.Segs)+cap(r.Cols)) + 32*int64(cap(r.Digests))
++	for i := range r.Cols {
++		c := &r.Cols[i]
++		size += 24*int64(cap(c.Vm)+cap(c.Lm)) + 48*int64(cap(c.V.nodes)+cap(c.L.nodes))
++	}
++	for i := range r.Segs {
++		s := &r.Segs[i]
++		if s.Page != nil {
++			size += 96
++		}
++		size += 8*int64(cap(s.Lay.LvlHdrs)+cap(s.Lay.ValHdrs)) + 4*int64(cap(s.Lay.LvlPad)+cap(s.Lay.ValPad))
++	}
++	return size
++}
++
+ func (repSCparquetDecoder) Decode(c *repCall) error {
+ 	rec, err := repSCparquetReadRecipe(c)
+ 	if err != nil {

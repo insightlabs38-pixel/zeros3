@@ -1,0 +1,20 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA471DerivedMiss/wide-128-i32.parquet         	    1070	    123020 ns/op	  166282 B/op	     637 allocs/op
+BenchmarkMA471DerivedMiss/wide-128-i32.parquet         	     924	    126307 ns/op	  166282 B/op	     637 allocs/op
+BenchmarkMA471DerivedMiss/wide-1024-i32.parquet        	     181	    655420 ns/op	 1108986 B/op	    3312 allocs/op
+BenchmarkMA471DerivedMiss/wide-1024-i32.parquet        	     100	   3429101 ns/op	 1108994 B/op	    3312 allocs/op
+PASS
+ok  	zeros3	0.763s
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA471DerivedMiss/wide-128-i32.parquet         	    1021	    116151 ns/op	  166282 B/op	     637 allocs/op
+BenchmarkMA471DerivedMiss/wide-128-i32.parquet         	    1035	    113377 ns/op	  166282 B/op	     637 allocs/op
+BenchmarkMA471DerivedMiss/wide-1024-i32.parquet        	     165	    730362 ns/op	 1108986 B/op	    3312 allocs/op
+BenchmarkMA471DerivedMiss/wide-1024-i32.parquet        	     164	    720103 ns/op	 1108986 B/op	    3312 allocs/op
+PASS
+ok  	zeros3	0.520s
