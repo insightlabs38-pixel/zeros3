@@ -47,3 +47,4 @@
 - 2026-12-07T12:27:47Z root-qualify PASS 2304 = 2056 + 248 (test binary 004215cb); costs and baseline refreshed; authority next
 - 2026-12-07T12:28:27Z heartbeat (authority lanes running; static/compat scripts)
 - 2026-12-07T12:47:40Z heartbeat (authority hook lane running)
+- 2026-12-07T12:57:16Z authority PASS (hook 1947+237, native 109+11, no ack), G1 ledger exit 0; targeted race next
