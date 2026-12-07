@@ -8,7 +8,7 @@ M = {
  "M2 reuse ignores the block size": ("d.trial != nil && d.trialLog == c.blockLog {", "d.trial != nil {"),
  "M3 lazy reset one node short": ("for top := min(horizon, k+lzrcMaxMatch); ready < top; {", "for top := min(horizon, k+lzrcMaxMatch-1); ready < top; {"),
  "M4 stage 1 skips no dictionary": ("if i == 0 || alive[i] {", "if alive[i] {"),
- "M5 reuse codings of a dropped candidate": ("delete(coded, d) // its codings can no longer be reused", "_ = d"),
+ "M5 reuse codings of a dropped candidate": ("coded[i] = nil // its codings can no longer be reused", "_ = i"),
  "M6 staging drops the kept dictionary": ("if alive[i] && d != keep && net(i, m0) < top-margin {", "if alive[i] && net(i, m0) < top-margin {"),
 }
 w = scratch / "mut"

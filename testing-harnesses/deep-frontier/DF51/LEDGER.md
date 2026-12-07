@@ -58,3 +58,9 @@
   lease until 2026-12-07T23:35:52Z
 - 2026-12-07T23:01:28Z heartbeat (authority lanes running; reconciliation and decision ledger written) lease until 2026-12-07T23:46:28Z
 - 2026-12-07T23:14:30Z authority PASS without acknowledgement: hook 1950 + 237, native 109 + 11 (109 reused from the same binary identity); G1 ledger exit 0 (314 tests, 36 invariants); targeted race running. lease until 2026-12-07T23:59:30Z
+- Targeted race attempt 1 (raw/race-attempt1, engine a9881da2): 66 selected, 42 pass, 11 skip, 13 fail, all one
+  real data race in D51-D3: when DF23's candidate is nil, two candidates shared coded[nil] and wrote the same
+  slots concurrently (identical bytes, so no output effect; h51 packs were identical). Fix: codings keyed by
+  candidate index; a nil candidate past index 0 is no longer coded (its cost was never judged). Engine
+  e240c249 (producer table and source map regenerated). Every lane reruns on e240c249.
+- 2026-12-07T23:28:07Z race fix; targeted race rerunning on e240c249. lease until 2026-12-08T00:13:07Z
