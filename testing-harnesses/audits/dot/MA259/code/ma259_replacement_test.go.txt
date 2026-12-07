@@ -1,0 +1,63 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"testing"
+	"time"
+)
+
+func TestMA259NormalCacheReplacement(t *testing.T) {
+	kind := byte('P')
+	key := sha256.Sum256([]byte("MA259 disposable fixture"))
+	body := []byte("validated cached plan")
+	for mode := range 2 {
+		path := t.TempDir()
+		reader := &rgPlanCache{dir: path, budget: 1 << 30, start: time.Now(), used: map[string]bool{}}
+		writer := &rgPlanCache{dir: path, budget: 1 << 30, start: time.Now(), used: map[string]bool{}}
+		target := reader.path(kind, key)
+		if e := os.WriteFile(target, []byte("old incomplete cache entry"), 0600); e != nil {
+			t.Fatal(e)
+		}
+		miss := reader.get259(kind, key, mode, func() {
+			writer.put(kind, key, body)
+			if got := writer.get(kind, key); !bytes.Equal(got, body) {
+				t.Fatal("replacement not published", mode)
+			}
+		})
+		if miss != nil || reader.st.Corrupt != 1 {
+			t.Fatal("bad old frame must be a recorded miss", mode)
+		}
+		got := reader.get(kind, key)
+		if mode == 0 && got != nil {
+			t.Fatal("fixture no longer reproduces old removal")
+		}
+		if mode == 1 && !bytes.Equal(got, body) {
+			t.Fatal("new publication lost", mode)
+		}
+		fmt.Printf("MA259 normal-publish-between-read-and-cleanup mode=%d missed=%t new_survives=%t\n", mode, miss == nil, got != nil)
+	}
+}
+
+func TestMA259CorruptSpaceCost(t *testing.T) {
+	a := sha256.Sum256([]byte("occupied disposable cache"))
+	b := sha256.Sum256([]byte("another plan"))
+	kind := byte('P')
+	for mode := range 2 {
+		c := &rgPlanCache{dir: t.TempDir(), budget: 4096, start: time.Now(), used: map[string]bool{}}
+		if e := os.WriteFile(c.path(kind, a), []byte("bad old entry"), 0600); e != nil {
+			t.Fatal(e)
+		}
+		if p := c.get259(kind, a, mode, nil); p != nil {
+			t.Fatal(mode)
+		}
+		c.put(kind, b, []byte("fresh valid plan"))
+		ok := c.get(kind, b) != nil
+		if ok != (mode == 0) {
+			t.Fatal("space control", mode, ok, c.st)
+		}
+		fmt.Printf("MA259 equal-rank-single-block mode=%d fresh_admitted=%t skipped=%d\n", mode, ok, c.st.Skipped)
+	}
+}

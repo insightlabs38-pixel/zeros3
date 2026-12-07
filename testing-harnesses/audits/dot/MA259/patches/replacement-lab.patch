@@ -1,0 +1,39 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -101304,6 +101304,36 @@
+ 	return payload
+ }
+ 
++func (c *rgPlanCache) get259(kind byte, k [32]byte, mode int, fixture func()) []byte {
++	p := c.path(kind, k)
++	f, err := os.Open(p)
++	if err != nil {
++		return nil
++	}
++	b, err := io.ReadAll(io.LimitReader(f, rgPlanCacheEntry+1))
++	f.Close()
++	payload, ok := rgPlanCacheOpen(b, kind, k)
++	if ok && err == nil {
++		payload, err = rgPlanCacheInflateBytes(payload)
++		ok = len(payload) <= rgPlanCacheEntry
++	}
++	if err != nil || !ok {
++		c.st.Corrupt++
++		if fixture != nil {
++			fixture()
++		}
++		if mode == 0 {
++			os.Remove(p)
++		}
++
++		return nil
++	}
++	now := time.Now()
++	_ = os.Chtimes(p, now, now) // recency for eviction
++	c.use(p)
++	return payload
++}
++
+ // rgPlanCacheOpen checks an entry file: magic, kind, key, length, CRC-32C over everything before it.
+ func rgPlanCacheOpen(b []byte, kind byte, k [32]byte) ([]byte, bool) {
+ 	const hdr = 4 + 1 + 32 + 4
