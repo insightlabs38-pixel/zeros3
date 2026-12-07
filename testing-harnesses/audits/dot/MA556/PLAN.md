@@ -1,0 +1,5 @@
+# MA556: qualify short PLAIN string replay above the selected physical layout
+
+Transfer MA552 from MA541 to exact selected MA555 (436cf2f15a1ef8aff88b66d24c16e73e8620d27758aca6206d3ff58d1d304fb8). Keep compact field views, use the same bounded short partial/uncompressed PLAIN BYTE_ARRAY admission. The compact PLAIN encoder returns the canonical byte slice without inspecting value layouts or indices; keep the original level encoding and all unsupported checks. Do not apply the MA552 patch directly or stack both. Recreate recipe/physical byte identities, original producer, namespace and codecs.
+
+Run both independently calibrated process pins with real PyArrow and DuckDB catalogs and five original controls. Require same ≥8KiB material short savings, no repeated CPU adverse result beyond aliases, and exact 64KiB controls. Direct cursor parity and signed local HTTP 4 catalogs must confirm 384 native partial reads, 4 HEAD and 4 whole, no fallback, both across field view and on selected ordinary control signed cases. Focused race, vet and standalone required before selection. If material CPU regression persists, preserve the tested variant only.

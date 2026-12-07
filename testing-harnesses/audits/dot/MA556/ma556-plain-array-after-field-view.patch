@@ -1,0 +1,64 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -137067,7 +137067,7 @@
+ 	sparseCols       map[int]*repPQcolState
+ 	activeCol        int // release old-column dictionaries; reconstruct on demand
+ 	cp               *repPQCompressor
+-	shortFixedValues bool // bounded partial-read page capacity hint
++	shortFixedValues bool // enable bounded partial-read page value shortcuts
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/decode.go
+@@ -137183,6 +137183,27 @@
+ 	return r, nil
+ }
+ 
++// A PLAIN BYTE_ARRAY page emits the canonical record bytes verbatim. Keep
++// the validating cursor and the page bound, but do not gather unused offsets.
++func (d *repPQdecoder) readPlainByteArray(cs *repPQcolState, k int) ([]byte, error) {
++	var buf []byte
++	for range k {
++		rec, _, err := cs.v.next()
++		if errors.Is(err, io.EOF) {
++			return nil, repPQrecipeErr("the value stream ends before the page does")
++		}
++		if err != nil {
++			return nil, err
++		}
++		if int64(len(buf))+int64(len(rec)) > d.lim.MaxPage {
++			return nil, repPQlimitErr("canonical page bytes")
++		}
++		buf = append(buf, rec...)
++	}
++	cs.vnext += uint64(k)
++	return buf, nil
++}
++
+ // Port source: zeros3-z3/parquetz3/decode.go
+ // dictOf returns the dictionary governing a data page (building it on first use).
+ func (d *repPQdecoder) dictOf(si int) (*repPQdict, error) {
+@@ -137327,12 +137348,21 @@
+ 				return nil, repPQrecipeErr("page holds %d non-null values, the recipe says %d", pc.present, s.Present)
+ 			}
+ 		}
+-		if pc.vals, err = d.readValuesForPage(cs, pc.present, s.Comp); err != nil {
++		plainBytes := d.shortFixedValues && s.Comp == repPQCompNone && pg.Enc == repPQEncPlain && cs.spec.Phys == repPQTByteArr
++		if plainBytes {
++			values, err = d.readPlainByteArray(cs, pc.present)
++		} else {
++			pc.vals, err = d.readValuesForPage(cs, pc.present, s.Comp)
++		}
++		if err != nil {
+ 			return nil, err
+ 		}
+-		var ok1, ok2 bool
++		var ok1 bool
+ 		levels, ok1 = s.Lay.encodeLevels(pg, cs.spec, pc.defs)
+-		values, ok2 = s.Lay.encodeValues(pg, cs.spec, dd, &pc)
++		ok2 := true
++		if !plainBytes {
++			values, ok2 = s.Lay.encodeValues(pg, cs.spec, dd, &pc)
++		}
+ 		if !ok1 || !ok2 {
+ 			return nil, repPQrecipeErr("page layout does not apply to its values")
+ 		}

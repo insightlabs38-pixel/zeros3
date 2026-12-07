@@ -1,0 +1,108 @@
+package main
+
+import (
+	"bytes"
+	"crypto/md5"
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync/atomic"
+	"testing"
+)
+
+func TestMA556SignedCatalogRanges(t *testing.T) {
+	catalog := os.Getenv("MA550_DATA")
+	if catalog == "" {
+		t.Fatal("require pinned native catalogs")
+	}
+	for _, f := range []string{"curl-paths-arrow.parquet", "curl-paths-duckdb.parquet", "go-src-paths-arrow.parquet", "go-src-paths-duckdb.parquet"} {
+		path := filepath.Join(catalog, f)
+		t.Run(filepath.Base(path), func(t *testing.T) {
+			data, e := os.ReadFile(path)
+			mustOK(t, e)
+			l := newAuthLab(t)
+			l.put("native", data)
+			root, _, e := l.s.repConstructAt(l.man("native"), nil, nil, 0, true)
+			mustOK(t, e)
+			src := l.s.newRepSource(root.Descs, nil)
+			call, e := (&repEnv{Src: src, Limits: repProdLimits}).open(root.Rep)
+			src.close()
+			mustOK(t, e)
+			if call.Rep.Kind != repKindParquet {
+				t.Fatal("not native Parquet")
+			}
+			mustOK(t, l.s.publishRepRoot(root))
+			l.s.setRepMode(repModePrefer)
+			var exactSources, closedSources atomic.Int64
+			startFallback := l.s.rep.fallbacks.Load()
+			old := repSourceObserver
+			repSourceObserver = func(st repReadStats, _ repCodecTrace) {
+				closedSources.Add(1)
+				if st.Chunks > 0 {
+					exactSources.Add(1)
+				}
+			}
+			defer func() { repSourceObserver = old }()
+			creds := Credentials{AccessKeyID: "audit-fixture-key", SecretAccessKey: "ephemeral-local-test-only"}
+			signer := testSigner{accessKey: creds.AccessKeyID, secretKey: creds.SecretAccessKey, region: defaultRegion}
+			ts := httptest.NewServer(NewServer(l.s, creds, defaultRegion))
+			defer ts.Close()
+			client := ts.Client()
+			run := func(method string, off, n int64) {
+				h := map[string]string{}
+				if n > 0 {
+					h["Range"] = fmt.Sprintf("bytes=%d-%d", off, off+n-1)
+				}
+				r := doSignedRequest(t, client, ts.URL, signer, method, "/b/native", nil, h)
+				got, e := io.ReadAll(r.Body)
+				r.Body.Close()
+				mustOK(t, e)
+				tag := md5.Sum(data)
+				if strings.Trim(r.Header.Get("ETag"), "\"") != hex.EncodeToString(tag[:]) {
+					t.Fatal("ordinary identity header differs")
+				}
+				if method == http.MethodHead {
+					if r.StatusCode != http.StatusOK || len(got) != 0 {
+						t.Fatal("HEAD changed")
+					}
+				} else if n == 0 {
+					if r.StatusCode != http.StatusOK || !bytes.Equal(got, data) {
+						t.Fatal("whole GET differs")
+					}
+				} else if r.StatusCode != http.StatusPartialContent ||
+					r.Header.Get("Content-Range") != fmt.Sprintf("bytes %d-%d/%d", off, off+n-1, len(data)) ||
+					!bytes.Equal(got, data[off:off+n]) {
+					t.Fatalf("exact signed range differs: %d+%d code=%d", off, n, r.StatusCode)
+				}
+			}
+			run(http.MethodHead, 0, 0)
+			for _, n := range []int64{1024, 4096, 65536} {
+				last := int64(len(data)) - n
+				for i := 0; i < 32; i++ {
+					off := int64(i*104729) % (last + 1)
+					if i == 1 {
+						off = last
+					} else if i == 2 {
+						off = last / 2
+					}
+					run(http.MethodGet, off, n)
+				}
+			}
+			run(http.MethodGet, 0, 0)
+			ts.Close() // wait for all native readers to close before inspecting their receipts
+			if l.s.rep.fallbacks.Load() != startFallback || closedSources.Load() < 96 {
+				t.Fatalf("native range path fell back or did not close: reads=%d fallbacks=%d", closedSources.Load(), l.s.rep.fallbacks.Load()-startFallback)
+			}
+			if exactSources.Load() < 16 {
+				t.Fatalf("insufficient actual native replay sources: %d", exactSources.Load())
+			}
+			t.Logf("MA556 input=%x root=%x recipe=%x signedRequests=98 nativeCloses=%d storedChunkSources=%d", sha256.Sum256(data), root.Rep, sha256.Sum256(call.Rep.Recipe), closedSources.Load(), exactSources.Load())
+		})
+	}
+}
