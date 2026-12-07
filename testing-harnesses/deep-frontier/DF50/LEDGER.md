@@ -45,3 +45,4 @@
 - 2026-12-07T12:15:05Z final source (source map renumbered, debug seam removed); fast PASS; root-qualify next
 - 2026-12-07T12:25:09Z heartbeat (root-qualify running 1532/2304; handoff draft)
 - 2026-12-07T12:27:47Z root-qualify PASS 2304 = 2056 + 248 (test binary 004215cb); costs and baseline refreshed; authority next
+- 2026-12-07T12:28:27Z heartbeat (authority lanes running; static/compat scripts)
