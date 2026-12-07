@@ -1,0 +1,72 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -51457,6 +51457,10 @@
+ 		w.WriteHeader(http.StatusInternalServerError)
+ 		return
+ 	}
++	if capture, ok := w.(*nativeBatchWriter); ok {
++		capture.writeOwnedJSON334(status, data)
++		return
++	}
+ 	w.Header().Set("Content-Type", "application/json")
+ 	w.WriteHeader(status)
+ 	_, _ = w.Write(data)
+@@ -51535,6 +51539,18 @@
+ 	return len(body), nil
+ }
+ 
++// writeOwnedJSON334 takes ownership only of the freshly marshaled buffer
++// from writeSyncJSON. Ordinary Write must still copy its borrowed input.
++func (w *nativeBatchWriter) writeOwnedJSON334(status int, data []byte) {
++	w.Header().Set("Content-Type", "application/json")
++	w.WriteHeader(status)
++	if len(w.item.Body) == 0 && len(data) <= maxNativeBatchBytes {
++		w.item.Body = data
++		return
++	}
++	_, _ = w.Write(data)
++}
++
+ func decodeNativeBatch[T any](body []byte, limit int) ([]T, error) {
+ 	var envelope nativeBatchEnvelope[T]
+ 	if err := json.Unmarshal(body, &envelope); err != nil {
+@@ -59532,7 +59548,8 @@
+ 	markFailure := func(i int, err error) {
+ 		failures = append(failures, nsReplicateFailure{Key: source[i].Key, Dest: dest[i].Key, Err: err})
+ 	}
+-	skipped := make([]syncObjectDescriptor, 0)
++	var skipped, skippedChunks int
++	var skippedBytes int64
+ 	var commits []syncCommitRequest
+ 	var commitIndex []int
+ 	var unique []syncChunkDescriptor
+@@ -59556,7 +59573,9 @@
+ 			}
+ 			if cfg.IfUnchanged {
+ 				if same, _ := descriptorsMatch250(desc, previous); same {
+-					skipped = append(skipped, desc)
++					skipped++
++					skippedChunks += len(desc.Chunks)
++					skippedBytes += desc.Size
+ 					continue
+ 				}
+ 			}
+@@ -59652,13 +59671,11 @@
+ 			}
+ 		}
+ 	}
+-	for _, desc := range skipped {
+-		result.Replicated++
+-		result.Stats.LogicalBytes += desc.Size
+-		result.Stats.TotalChunks += len(desc.Chunks)
+-		result.Stats.ChunksReused += len(desc.Chunks)
+-		result.Stats.Unchanged++
+-	}
++	result.Replicated += skipped
++	result.Stats.LogicalBytes += skippedBytes
++	result.Stats.TotalChunks += skippedChunks
++	result.Stats.ChunksReused += skippedChunks
++	result.Stats.Unchanged += skipped
+ 	result.Failed += len(failures)
+ 	result.Failures = append(result.Failures, failures...)
+ 	result.Stats.BytesAvoided = result.Stats.LogicalBytes - result.Stats.UploadedBytes

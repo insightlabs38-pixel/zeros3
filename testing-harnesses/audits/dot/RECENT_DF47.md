@@ -52,3 +52,5 @@
 - MA332 extends MA331 by serving current non-closure descriptors from their existing verified compact manifest. Selected SHA-256: 116c4c1ff7a7f0f45772529a3b515144d28931f7af0eea299346683c6ade8db4. Apply [MA332](MA332/patches/selected.patch) after MA331. Retained versions and closure keep the previous path.
 
 - MA333 extends MA332 with explicitly acknowledged destination-only v3 native batch identity. Selected SHA-256: 0440acc96dae0b662a2cbe6051722797e9ae1506153fc5d40245a2483bc483f7. Apply [MA333](MA333/patches/selected.patch) after MA332. Old unacknowledged replies and all source rows retain full validation.
+
+- MA334 extends MA333 with private owned JSON capture and scalar-only totals for equivalently skipped native descriptors. Selected SHA-256: fb290f0754e38dc97a3ca5cba852b3c20ed1a897d498a858dd08bad3cb9c837a. Apply [MA334](MA334/patches/selected.patch) after MA333. Do not apply the capture-only comparator to the selected chain.

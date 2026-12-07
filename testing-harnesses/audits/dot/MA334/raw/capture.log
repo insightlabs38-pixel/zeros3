@@ -1,0 +1,50 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA334Capture/256/copy-2         	  160438	       768.1 ns/op	    1024 B/op	       7 allocs/op
+BenchmarkMA334Capture/256/copy-2         	  179731	       719.4 ns/op	    1024 B/op	       7 allocs/op
+BenchmarkMA334Capture/256/copy-2         	  211807	      1800 ns/op	    1024 B/op	       7 allocs/op
+BenchmarkMA334Capture/256/copy-2         	  204867	       772.7 ns/op	    1024 B/op	       7 allocs/op
+BenchmarkMA334Capture/256/copy-2         	  161365	      1098 ns/op	    1024 B/op	       7 allocs/op
+BenchmarkMA334Capture/256/owned-2        	  186276	       687.0 ns/op	     736 B/op	       6 allocs/op
+BenchmarkMA334Capture/256/owned-2        	  237549	       592.7 ns/op	     736 B/op	       6 allocs/op
+BenchmarkMA334Capture/256/owned-2        	  230793	       567.7 ns/op	     736 B/op	       6 allocs/op
+BenchmarkMA334Capture/256/owned-2        	  227264	       649.2 ns/op	     736 B/op	       6 allocs/op
+BenchmarkMA334Capture/256/owned-2        	  194677	       646.4 ns/op	     736 B/op	       6 allocs/op
+BenchmarkMA334Capture/256/copy-repeat-2  	  181600	       781.5 ns/op	    1024 B/op	       7 allocs/op
+BenchmarkMA334Capture/256/copy-repeat-2  	  186672	       751.8 ns/op	    1024 B/op	       7 allocs/op
+BenchmarkMA334Capture/256/copy-repeat-2  	  196071	       820.4 ns/op	    1024 B/op	       7 allocs/op
+BenchmarkMA334Capture/256/copy-repeat-2  	  177471	      1271 ns/op	    1024 B/op	       7 allocs/op
+BenchmarkMA334Capture/256/copy-repeat-2  	   41419	      4699 ns/op	    1024 B/op	       7 allocs/op
+BenchmarkMA334Capture/65536/copy-2       	    2052	     71320 ns/op	  148213 B/op	       7 allocs/op
+BenchmarkMA334Capture/65536/copy-2       	    2296	     93411 ns/op	  148763 B/op	       7 allocs/op
+BenchmarkMA334Capture/65536/copy-2       	    1455	    105089 ns/op	  149046 B/op	       7 allocs/op
+BenchmarkMA334Capture/65536/copy-2       	    1867	     79531 ns/op	  148757 B/op	       7 allocs/op
+BenchmarkMA334Capture/65536/copy-2       	    2178	     93561 ns/op	  148299 B/op	       7 allocs/op
+BenchmarkMA334Capture/65536/owned-2      	    1898	     66383 ns/op	   74224 B/op	       6 allocs/op
+BenchmarkMA334Capture/65536/owned-2      	    2134	     60375 ns/op	   74255 B/op	       6 allocs/op
+BenchmarkMA334Capture/65536/owned-2      	    2394	     62300 ns/op	   74185 B/op	       6 allocs/op
+BenchmarkMA334Capture/65536/owned-2      	    2149	     61326 ns/op	   74185 B/op	       6 allocs/op
+BenchmarkMA334Capture/65536/owned-2      	    2164	    124919 ns/op	   74185 B/op	       6 allocs/op
+BenchmarkMA334Capture/65536/copy-repeat-2         	    1464	     92533 ns/op	  148836 B/op	       7 allocs/op
+BenchmarkMA334Capture/65536/copy-repeat-2         	    1423	     99682 ns/op	  148497 B/op	       7 allocs/op
+BenchmarkMA334Capture/65536/copy-repeat-2         	    1543	     99231 ns/op	  149365 B/op	       7 allocs/op
+BenchmarkMA334Capture/65536/copy-repeat-2         	    1816	     89020 ns/op	  148782 B/op	       7 allocs/op
+BenchmarkMA334Capture/65536/copy-repeat-2         	    1996	     83954 ns/op	  148928 B/op	       7 allocs/op
+BenchmarkMA334Capture/1474923/copy-2              	      73	   2585564 ns/op	 3047361 B/op	       8 allocs/op
+BenchmarkMA334Capture/1474923/copy-2              	      64	   2160536 ns/op	 3035631 B/op	       8 allocs/op
+BenchmarkMA334Capture/1474923/copy-2              	      86	   1595214 ns/op	 3121319 B/op	       8 allocs/op
+BenchmarkMA334Capture/1474923/copy-2              	      73	   1812399 ns/op	 3148954 B/op	       8 allocs/op
+BenchmarkMA334Capture/1474923/copy-2              	      28	  15176840 ns/op	 3177991 B/op	       8 allocs/op
+BenchmarkMA334Capture/1474923/owned-2             	      75	   1600333 ns/op	 1483273 B/op	       6 allocs/op
+BenchmarkMA334Capture/1474923/owned-2             	     111	   1153492 ns/op	 1483268 B/op	       6 allocs/op
+BenchmarkMA334Capture/1474923/owned-2             	     120	   1109135 ns/op	 1495627 B/op	       6 allocs/op
+BenchmarkMA334Capture/1474923/owned-2             	     110	   1163236 ns/op	 1483267 B/op	       6 allocs/op
+BenchmarkMA334Capture/1474923/owned-2             	     106	   1513871 ns/op	 1483267 B/op	       6 allocs/op
+BenchmarkMA334Capture/1474923/copy-repeat-2       	      96	   1426145 ns/op	 3058786 B/op	       8 allocs/op
+BenchmarkMA334Capture/1474923/copy-repeat-2       	     102	   1439757 ns/op	 3140593 B/op	       8 allocs/op
+BenchmarkMA334Capture/1474923/copy-repeat-2       	      98	   1396002 ns/op	 2996357 B/op	       8 allocs/op
+BenchmarkMA334Capture/1474923/copy-repeat-2       	     103	   1477866 ns/op	 3052490 B/op	       8 allocs/op
+BenchmarkMA334Capture/1474923/copy-repeat-2       	      91	   4830451 ns/op	 3047580 B/op	       8 allocs/op
+PASS
+ok  	command-line-arguments	10.206s

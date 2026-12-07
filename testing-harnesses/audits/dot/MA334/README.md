@@ -1,0 +1,8 @@
+# MA334: native batch capture and known-equivalent row lifetimes
+Two separate mechanisms. A `json.Marshal` result is an owned buffer; hand it to the private native batch capture instead of copying it. The normal ResponseWriter.Write path still copies borrowed data and retains its exact size-limit/error behavior. For already-equivalent objects, keep only proven object/occurrence/byte totals until the window's success accounting point, not their decoded descriptor lists. No wire fields, checks, writes, or error order changed.
+
+- Capture benchmark at ~1.47 MB input: stock allocated 3.12 MB, repeated stock 3.05 MB, owned 1.48 MB. At 64 KiB: 148.8→74.2 KB; 256 B: 1,024→736 B. 45 matched timing/alloc calibration rows; copied-writer ownership, append fallback and exact cap tests passed.
+- Real signed window, 12 known-equivalent objects ×4,096 occurrences and one new conditional commit with its CAS already present. Combined medians across three launch rounds: stock 88.79–90.72 MB cumulative, selected 83.84–85.77 MB; live heap at the same forced-GC commit barrier approximately 5.78–6.21→1.25–1.26 MB above each run's baseline. Exact stats, zero uploaded bytes, and no wall claim for this instrumented barrier.
+- The two-round capture-only ablation separates the mechanisms: it reproduced lower cumulative alloc (81.90–83.86 MB) but retained ~5.78–5.82 MB live. The combined variant was 1.25–1.72 MB live. A/A was noisy in one live median; all captured trials retained. The benchmark does not measure peak RSS, independent cold stores, or uninstrumented request latency.
+
+Targeted native and ownership race passed; standalone vet/build passed.

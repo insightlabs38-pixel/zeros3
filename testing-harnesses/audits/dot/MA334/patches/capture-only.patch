@@ -1,0 +1,32 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -51457,6 +51457,10 @@
+ 		w.WriteHeader(http.StatusInternalServerError)
+ 		return
+ 	}
++	if capture, ok := w.(*nativeBatchWriter); ok {
++		capture.writeOwnedJSON334(status, data)
++		return
++	}
+ 	w.Header().Set("Content-Type", "application/json")
+ 	w.WriteHeader(status)
+ 	_, _ = w.Write(data)
+@@ -51535,6 +51539,18 @@
+ 	return len(body), nil
+ }
+ 
++// writeOwnedJSON334 takes ownership only of the freshly marshaled buffer
++// from writeSyncJSON. Ordinary Write must still copy its borrowed input.
++func (w *nativeBatchWriter) writeOwnedJSON334(status int, data []byte) {
++	w.Header().Set("Content-Type", "application/json")
++	w.WriteHeader(status)
++	if len(w.item.Body) == 0 && len(data) <= maxNativeBatchBytes {
++		w.item.Body = data
++		return
++	}
++	_, _ = w.Write(data)
++}
++
+ func decodeNativeBatch[T any](body []byte, limit int) ([]T, error) {
+ 	var envelope nativeBatchEnvelope[T]
+ 	if err := json.Unmarshal(body, &envelope); err != nil {
