@@ -1,0 +1,18 @@
+# command-line-arguments
+./base.go:3:6: can inline repPQunpack with cost 74 as: func([]byte, int, int) uint32 { v = <nil>; bit := i * bw; for loop; return uint32(v) }
+./base.go:16:6: cannot inline main: function too complex: cost 82 exceeds budget 80
+./base.go:16:27: inlining call to repPQunpack
+./base.go:3:18: p does not escape
+./base.go:16:32: make([]byte, 16) does not escape
+# command-line-arguments
+./word.go:4:6: cannot inline repPQunpack: function too complex: cost 116 exceeds budget 80
+./word.go:22:6: can inline main with cost 65 as: func() { _ = repPQunpack(make([]byte, 16), 1, 12) }
+./word.go:8:34: inlining call to binary.littleEndian.Uint64
+./word.go:4:18: p does not escape
+./word.go:22:32: make([]byte, 16) does not escape
+# command-line-arguments
+./wide-only.go:4:6: cannot inline repPQunpack: function too complex: cost 120 exceeds budget 80
+./wide-only.go:24:6: can inline main with cost 65 as: func() { _ = repPQunpack(make([]byte, 16), 1, 12) }
+./wide-only.go:9:35: inlining call to binary.littleEndian.Uint64
+./wide-only.go:4:18: p does not escape
+./wide-only.go:24:32: make([]byte, 16) does not escape

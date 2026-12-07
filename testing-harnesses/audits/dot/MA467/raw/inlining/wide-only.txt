@@ -1,0 +1,24 @@
+package main
+import "encoding/binary"
+
+func repPQunpack(p []byte, i, bw int) uint32 {
+	bit := i * bw
+	if bw > 8 {
+		byteAt := bit >> 3
+		if byteAt >= 0 && len(p)-byteAt >= 8 {
+			v := binary.LittleEndian.Uint64(p[byteAt:]) >> uint(bit&7)
+			return uint32(v & (uint64(1)<<uint(bw) - 1))
+		}
+	}
+	var v uint64
+	for j := 0; j < bw; {
+		by := p[(bit+j)>>3]
+		off := (bit + j) & 7
+		take := min(8-off, bw-j)
+		v |= uint64((by>>uint(off))&(1<<uint(take)-1)) << uint(j)
+		j += take
+	}
+	return uint32(v)
+}
+
+func main(){ _=repPQunpack(make([]byte,16),1,12) }

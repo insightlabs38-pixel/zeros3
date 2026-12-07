@@ -1,0 +1,7 @@
+# MA472: native allocation proof on eligible Zstd reads
+
+**Candidate remains open.** Compared the corrected sparse-head candidate (SHA-256 a41f6ac9ae2f58a7b852b5a7d7b9ad5356a00fcde0dad0f7f08333c49328c5e6) against its immediate baseline. The sparse table replaces only the dense hash head for bounded decode spans; retained history ring and match-list semantics do not change. This run asserted the expected geometry and exact match-chain order, including position-tag wraparound. It also replayed checked 4 KiB range output from authentic native Zstd recipes for Lua, nginx, zlib and curl, compressed at levels 3 and 9, in a baseline/candidate/candidate/baseline sequence (31 selected offsets per sweep, 16 measured cells per variant).
+
+Mean allocated bytes on these eligible groups fell 33.6–52.5%; Lua level 3 went 29.90→19.46 MB, zlib level 9 148.07→70.38 MB, and curl level 9 157.50→88.26 MB. Elapsed times were mixed and order-sensitive. These figures do not extrapolate to all reads: MA469 found 67 of 346 sampled modeled starts eligible and estimated 12.3% combined head-table-byte savings. Dense controls, forced sparse-to-dense fallback, race qualification and forward replay on the selected chain are separate gates, not yet represented by these receipts.
+
+The earlier failed setup tested duplicate dense sources and was rejected (SETUP_NOTE.md). The exact initial measurement test source and both actual logs are recorded here; MA469 describes the authentic inputs.
