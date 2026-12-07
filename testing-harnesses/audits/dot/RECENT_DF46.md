@@ -59,3 +59,5 @@ MA248 extends MA247 by using reused exact per-prefix maps for large object diffs
 MA249 extends MA248 by treating sharing totals as unavailable when the signed descriptor and reachability responses both name known but different versions. Selected SHA-256: `69d4b3ac640df493398be7b353c1f67ab52f1fa1114c7f2ce6cf1e48a920016d`. Apply [MA249](MA249/patches/selected.patch) after MA248. It does not imply cross-root snapshot isolation.
 
 MA250 extends MA249 by comparing parsed descriptors without extra temporary metadata sorts. Selected SHA-256: `aacaab9465b046df366caa028af80e958d5c99839c9d92a817691902e8d35ec1`. Apply [MA250](MA250/patches/selected.patch) after MA249. No authority, ETag, destination-precondition, or wire-format change.
+
+MA251 extends MA250 by pinning the current, history, and multipart diagnostic root views together under the existing Store lock. Selected SHA-256: `645dc0e172ad7036c4a85787b947d13dba2b086e8cf7dd43e01129bb42375114`. Apply [MA251](MA251/patches/selected.patch) after MA250. Snapshot-file lifetime and capture remain separate.

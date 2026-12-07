@@ -1,0 +1,225 @@
+package main
+
+import (
+	"fmt"
+	"reflect"
+	"testing"
+	"time"
+)
+
+func ma251Count(t *testing.T, s *Store, d [32]byte, mode int, hook func()) map[rootRef]bool {
+	t.Helper()
+	var m map[string]map[rootRef]bool
+	var e error
+	if mode == 0 {
+		m, e = s.computeChunkRootMembershipBase251(hook)
+	} else if hook == nil {
+		m, e = s.computeChunkRootMembership()
+	} else {
+		views, err := s.captureDiagnosticRoots251()
+		if err != nil {
+			t.Fatal(err)
+		}
+		hook()
+		m, e = s.computeCapturedDiagnosticMembership251(views)
+	}
+	if e != nil {
+		t.Fatal(e)
+	}
+	return m[fmt.Sprintf("%x", d)]
+}
+
+func TestMA251ExactPairedMutableRoots(t *testing.T) {
+	for _, mode := range []int{0, 1} {
+		srv, _, closeFn := newInspectTestServer(t)
+		store := srv.store
+		old := genRandomBytes(2511, 50000)
+		changed := genRandomBytes(2512, 16000)
+		mustPutObject(t, store, "b", "subject", old, "application/octet-stream", nil)
+		mustPutObject(t, store, "b", "neighbor", old, "application/octet-stream", nil)
+		_, man, e := store.HeadObject("b", "subject")
+		if e != nil {
+			t.Fatal(e)
+		}
+		key, e := decodeHexSHA256(man.Chunks[0].SHA256)
+		if e != nil {
+			t.Fatal(e)
+		}
+		own, current := rootRef{"current", "b/subject"}, rootRef{"current", "b/neighbor"}
+		before := ma251Count(t, store, key, 0, nil)
+		if len(before) != 2 || !before[own] || !before[current] {
+			t.Fatal("bad before", before)
+		}
+		stable := ma251Count(t, store, key, 1, nil)
+		if !reflect.DeepEqual(stable, before) {
+			t.Fatal("bad stable", stable)
+		}
+		during := ma251Count(t, store, key, mode, func() {
+			mustPutObject(t, store, "b", "neighbor", changed, "application/octet-stream", nil)
+		})
+		after := ma251Count(t, store, key, 0, nil)
+		if len(after) != 2 || !after[own] || after[current] {
+			t.Fatal("bad after", after)
+		}
+		if mode == 0 && (len(during) != 3 || !during[own] || !during[current]) {
+			t.Fatal("missed ordinary mixed capture", during)
+		}
+		if mode == 1 && !reflect.DeepEqual(during, before) {
+			t.Fatal("paired capture changed during overwrite", during)
+		}
+		fmt.Printf("MA251 mode=%d before=%d intervened=%d after=%d\n", mode, len(before), len(during), len(after))
+		closeFn()
+	}
+}
+
+func TestMA251ExactMultipartToCurrent(t *testing.T) {
+	for _, mode := range []int{0, 1} {
+		srv, _, closeFn := newInspectTestServer(t)
+		store := srv.store
+		body := genRandomBytes(2514, 50000)
+		mustPutObject(t, store, "b", "subject", body, "application/octet-stream", nil)
+		id, e := store.CreateMultipartUpload("b", "neighbor", "application/octet-stream", nil)
+		if e != nil {
+			t.Fatal(e)
+		}
+		etag, e := store.UploadPart("b", "neighbor", id, 1, body)
+		if e != nil {
+			t.Fatal(e)
+		}
+		_, man, e := store.HeadObject("b", "subject")
+		if e != nil {
+			t.Fatal(e)
+		}
+		k, e := decodeHexSHA256(man.Chunks[0].SHA256)
+		if e != nil {
+			t.Fatal(e)
+		}
+		before := ma251Count(t, store, k, 0, nil)
+		if len(before) != 2 {
+			t.Fatal("bad uploaded before", before)
+		}
+		during := ma251Count(t, store, k, mode, func() {
+			_, _, e := store.CompleteMultipartUpload("b", "neighbor", id, []completedPart{{PartNumber: 1, ETag: etag}})
+			if e != nil {
+				t.Fatal(e)
+			}
+		})
+		after := ma251Count(t, store, k, 0, nil)
+		if len(after) != 2 || reflect.DeepEqual(after, before) {
+			t.Fatal("bad completed", after)
+		}
+		if mode == 0 && len(during) != 1 {
+			t.Fatal("stock read missed the transition", during)
+		}
+		if mode == 1 && !reflect.DeepEqual(during, before) {
+			t.Fatal("paired capture lost part", during)
+		}
+		fmt.Printf("MA251MP mode=%d before=%d intervened=%d after=%d\n", mode, len(before), len(during), len(after))
+		closeFn()
+	}
+}
+
+func TestMA251ExactStableScan(t *testing.T) {
+	srv, _, closeFn := newInspectTestServer(t)
+	defer closeFn()
+	s := srv.store
+	for i := range 256 {
+		k := fmt.Sprintf("key-%05d", i)
+		x := genRandomBytes(int64(i%97+1), 4916+i%700)
+		mustPutObject(t, s, "b", k, x, "application/octet-stream", nil)
+		if i%3 == 0 {
+			mustPutObject(t, s, "b", k, genRandomBytes(int64(i+128), 3000), "application/octet-stream", nil)
+		}
+	}
+	want, e := s.computeChunkRootMembership()
+	if e != nil {
+		t.Fatal(e)
+	}
+	for r := range 7 {
+		for j := range 3 {
+			m := (j + r) % 3
+			now := time.Now()
+			var out map[string]map[rootRef]bool
+			if m%2 == 0 {
+				out, e = s.computeChunkRootMembershipBase251(nil)
+			} else {
+				out, e = s.computeChunkRootMembership()
+			}
+			ns := time.Since(now).Nanoseconds()
+			if e != nil || !reflect.DeepEqual(want, out) {
+				t.Fatal(m, len(want), len(out), e)
+			}
+			fmt.Printf("MA251STABLE %d %d %d %d\n", r, m, len(out), ns)
+		}
+	}
+}
+
+func (s *Store) computeChunkRootMembershipBase251(pause func()) (map[string]map[rootRef]bool, error) {
+	membership := map[string]map[rootRef]bool{}
+	add := func(root rootRef, sha string) {
+		m, ok := membership[sha]
+		if !ok {
+			m = map[rootRef]bool{}
+			membership[sha] = m
+		}
+		m[root] = true
+	}
+
+	curObjs, err := s.snapshotNamespace()
+	if err != nil {
+		return nil, err
+	}
+	if pause != nil {
+		pause()
+	}
+	histObjs, err := s.snapshotHistory()
+	if err != nil {
+		return nil, err
+	}
+	for _, o := range curObjs {
+		root := rootRef{"current", o.bucket + "/" + o.key}
+		man, err := s.readVerifiedManifest(o.entry.manifestUUID, o.entry.manifestSHA256)
+		if err != nil {
+			continue
+		}
+		for _, c := range man.Chunks {
+			add(root, c.SHA256)
+		}
+	}
+	for _, o := range histObjs {
+		root := rootRef{"historical", fmt.Sprintf("%s/%s@%s", o.bucket, o.key, o.entry.versionID)}
+		man, err := s.readVerifiedManifest(o.entry.manifestUUID, o.entry.manifestSHA256)
+		if err != nil {
+			continue
+		}
+		for _, c := range man.Chunks {
+			add(root, c.SHA256)
+		}
+	}
+	for _, up := range s.snapshotUploads() {
+		for _, p := range up.parts {
+			root := rootRef{"multipart", fmt.Sprintf("%s/part%d", up.uploadID, p.partNumber)}
+			for _, c := range p.chunks {
+				add(root, c.SHA256)
+			}
+		}
+	}
+	validSnaps, _ := s.scanSnapshots()
+	for _, snap := range validSnaps {
+		for _, se := range snap.Entries {
+			root := rootRef{"snapshot", snap.SnapshotID + ":" + se.Key}
+			sum, err := decodeHexSHA256(se.ManifestSHA256)
+			if err != nil {
+				continue
+			}
+			man, err := s.readVerifiedManifest(se.ManifestUUID, sum)
+			if err != nil {
+				continue
+			}
+			for _, c := range man.Chunks {
+				add(root, c.SHA256)
+			}
+		}
+	}
+	return membership, nil
+}

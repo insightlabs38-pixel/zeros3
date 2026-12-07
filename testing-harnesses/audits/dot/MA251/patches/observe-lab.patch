@@ -1,0 +1,130 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -50833,6 +50833,127 @@
+ 	return membership, nil
+ }
+ 
++// Capture current, historical and multipart views together. Decode them
++// after dropping mu, like the individual snapshot helpers do.
++func (s *Store) collectDiagnosticRoots251(pause func()) ([]namespaceObject, []historyNamespaceObject, []*multipartUpload, error) {
++	s.mu.Lock()
++	ov, releaseObjects, e := s.nsObjectView("")
++	if e != nil {
++		s.mu.Unlock()
++		return nil, nil, nil, e
++	}
++	hv, releaseHistory, historyErr := s.nsHistoryView("")
++	var ups []*multipartUpload
++	if historyErr == nil {
++		ups = s.snapshotUploadsLocked()
++	}
++	s.mu.Unlock()
++	defer releaseObjects()
++	if releaseHistory != nil {
++		defer releaseHistory()
++	}
++	if pause != nil {
++		pause()
++	}
++	objects, e := s.collectObjects(ov)
++	if e != nil {
++		return nil, nil, nil, e
++	}
++	if historyErr != nil {
++		return nil, nil, nil, historyErr
++	}
++	histories, e := s.collectHistory(hv)
++	if e != nil {
++		return nil, nil, nil, e
++	}
++	return objects, histories, ups, nil
++}
++
++func (s *Store) computeChunkRootMembership251(mode int, pause func()) (map[string]map[rootRef]bool, error) {
++	membership := map[string]map[rootRef]bool{}
++	add := func(root rootRef, sha string) {
++		m, ok := membership[sha]
++		if !ok {
++			m = map[rootRef]bool{}
++			membership[sha] = m
++		}
++		m[root] = true
++	}
++
++	var curObjs []namespaceObject
++	var histObjs []historyNamespaceObject
++	var uploads []*multipartUpload
++	var err error
++	if mode == 1 {
++		curObjs, histObjs, uploads, err = s.collectDiagnosticRoots251(pause)
++		if err != nil {
++			return nil, err
++		}
++	} else {
++		curObjs, err = s.snapshotNamespace()
++		if err != nil {
++			return nil, err
++		}
++		if pause != nil {
++			pause()
++		}
++		histObjs, err = s.snapshotHistory()
++		if err != nil {
++			return nil, err
++		}
++	}
++
++	for _, o := range curObjs {
++		root := rootRef{"current", o.bucket + "/" + o.key}
++		man, err := s.readVerifiedManifest(o.entry.manifestUUID, o.entry.manifestSHA256)
++		if err != nil {
++			continue
++		}
++		for _, c := range man.Chunks {
++			add(root, c.SHA256)
++		}
++	}
++	for _, o := range histObjs {
++		root := rootRef{"historical", fmt.Sprintf("%s/%s@%s", o.bucket, o.key, o.entry.versionID)}
++		man, err := s.readVerifiedManifest(o.entry.manifestUUID, o.entry.manifestSHA256)
++		if err != nil {
++			continue
++		}
++		for _, c := range man.Chunks {
++			add(root, c.SHA256)
++		}
++	}
++	if mode != 1 {
++		uploads = s.snapshotUploads()
++	}
++	for _, up := range uploads {
++		for _, p := range up.parts {
++			root := rootRef{"multipart", fmt.Sprintf("%s/part%d", up.uploadID, p.partNumber)}
++			for _, c := range p.chunks {
++				add(root, c.SHA256)
++			}
++		}
++	}
++	validSnaps, _ := s.scanSnapshots()
++	for _, snap := range validSnaps {
++		for _, se := range snap.Entries {
++			root := rootRef{"snapshot", snap.SnapshotID + ":" + se.Key}
++			sum, err := decodeHexSHA256(se.ManifestSHA256)
++			if err != nil {
++				continue
++			}
++			man, err := s.readVerifiedManifest(se.ManifestUUID, sum)
++			if err != nil {
++				continue
++			}
++			for _, c := range man.Chunks {
++				add(root, c.SHA256)
++			}
++		}
++	}
++	return membership, nil
++}
++
+ // chunkReachabilityInfo is one distinct chunk digest's store-wide
+ // sharing verdict: RootCount is the total number of distinct
+ // authoritative roots referencing it (always >=1 for a digest the

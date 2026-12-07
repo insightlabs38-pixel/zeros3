@@ -1,0 +1,137 @@
+package main
+
+import (
+	"fmt"
+	"reflect"
+	"testing"
+	"time"
+)
+
+func ma251Count(t *testing.T, s *Store, d [32]byte, mode int, hook func()) map[rootRef]bool {
+	t.Helper()
+	m, e := s.computeChunkRootMembership251(mode, hook)
+	if e != nil {
+		t.Fatal(e)
+	}
+	return m[fmt.Sprintf("%x", d)]
+}
+
+func TestMA251PairedMutableRootViews(t *testing.T) {
+	for _, mode := range []int{0, 1} {
+		srv, _, closeFn := newInspectTestServer(t)
+		store := srv.store
+		old := genRandomBytes(2511, 50000)
+		changed := genRandomBytes(2512, 16000)
+		mustPutObject(t, store, "b", "subject", old, "application/octet-stream", nil)
+		mustPutObject(t, store, "b", "neighbor", old, "application/octet-stream", nil)
+		_, man, e := store.HeadObject("b", "subject")
+		if e != nil {
+			t.Fatal(e)
+		}
+		key, e := decodeHexSHA256(man.Chunks[0].SHA256)
+		if e != nil {
+			t.Fatal(e)
+		}
+		own, current := rootRef{"current", "b/subject"}, rootRef{"current", "b/neighbor"}
+		before := ma251Count(t, store, key, 0, nil)
+		if len(before) != 2 || !before[own] || !before[current] {
+			t.Fatal("bad before", before)
+		}
+		stable := ma251Count(t, store, key, 1, nil)
+		if !reflect.DeepEqual(stable, before) {
+			t.Fatal("bad stable", stable)
+		}
+		during := ma251Count(t, store, key, mode, func() {
+			mustPutObject(t, store, "b", "neighbor", changed, "application/octet-stream", nil)
+		})
+		after := ma251Count(t, store, key, 0, nil)
+		if len(after) != 2 || !after[own] || after[current] {
+			t.Fatal("bad after", after)
+		}
+		if mode == 0 && (len(during) != 3 || !during[own] || !during[current]) {
+			t.Fatal("missed ordinary mixed capture", during)
+		}
+		if mode == 1 && !reflect.DeepEqual(during, before) {
+			t.Fatal("paired capture changed during overwrite", during)
+		}
+		fmt.Printf("MA251 mode=%d before=%d intervened=%d after=%d\n", mode, len(before), len(during), len(after))
+		closeFn()
+	}
+}
+
+func TestMA251MultipartToCurrent(t *testing.T) {
+	for _, mode := range []int{0, 1} {
+		srv, _, closeFn := newInspectTestServer(t)
+		store := srv.store
+		body := genRandomBytes(2514, 50000)
+		mustPutObject(t, store, "b", "subject", body, "application/octet-stream", nil)
+		id, e := store.CreateMultipartUpload("b", "neighbor", "application/octet-stream", nil)
+		if e != nil {
+			t.Fatal(e)
+		}
+		etag, e := store.UploadPart("b", "neighbor", id, 1, body)
+		if e != nil {
+			t.Fatal(e)
+		}
+		_, man, e := store.HeadObject("b", "subject")
+		if e != nil {
+			t.Fatal(e)
+		}
+		k, e := decodeHexSHA256(man.Chunks[0].SHA256)
+		if e != nil {
+			t.Fatal(e)
+		}
+		before := ma251Count(t, store, k, 0, nil)
+		if len(before) != 2 {
+			t.Fatal("bad uploaded before", before)
+		}
+		during := ma251Count(t, store, k, mode, func() {
+			_, _, e := store.CompleteMultipartUpload("b", "neighbor", id, []completedPart{{PartNumber: 1, ETag: etag}})
+			if e != nil {
+				t.Fatal(e)
+			}
+		})
+		after := ma251Count(t, store, k, 0, nil)
+		if len(after) != 2 || reflect.DeepEqual(after, before) {
+			t.Fatal("bad completed", after)
+		}
+		if mode == 0 && len(during) != 1 {
+			t.Fatal("stock read missed the transition", during)
+		}
+		if mode == 1 && !reflect.DeepEqual(during, before) {
+			t.Fatal("paired capture lost part", during)
+		}
+		fmt.Printf("MA251MP mode=%d before=%d intervened=%d after=%d\n", mode, len(before), len(during), len(after))
+		closeFn()
+	}
+}
+
+func TestMA251StableRootScan(t *testing.T) {
+	srv, _, closeFn := newInspectTestServer(t)
+	defer closeFn()
+	s := srv.store
+	for i := range 256 {
+		k := fmt.Sprintf("key-%05d", i)
+		x := genRandomBytes(int64(i%97+1), 4916+i%700)
+		mustPutObject(t, s, "b", k, x, "application/octet-stream", nil)
+		if i%3 == 0 {
+			mustPutObject(t, s, "b", k, genRandomBytes(int64(i+128), 3000), "application/octet-stream", nil)
+		}
+	}
+	want, e := s.computeChunkRootMembership()
+	if e != nil {
+		t.Fatal(e)
+	}
+	for r := range 7 {
+		for j := range 3 {
+			m := (j + r) % 3
+			now := time.Now()
+			out, e := s.computeChunkRootMembership251(m%2, nil)
+			ns := time.Since(now).Nanoseconds()
+			if e != nil || !reflect.DeepEqual(want, out) {
+				t.Fatal(m, len(want), len(out), e)
+			}
+			fmt.Printf("MA251STABLE %d %d %d %d\n", r, m, len(out), ns)
+		}
+	}
+}

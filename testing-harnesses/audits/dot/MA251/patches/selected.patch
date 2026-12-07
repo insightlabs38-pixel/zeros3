@@ -1,0 +1,79 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -50801,7 +50801,50 @@
+ // action, and this diagnostic function has no destructive action to gate.
+ // A namespace that cannot be enumerated is an error, though: a partial
+ // membership would understate sharing ("reachable elsewhere: false").
++
++type diagnosticRootViews251 struct {
++	objects   *nsView[*objectEntry]
++	histories *nsView[[]*historyVersionEntry]
++	uploads   []*multipartUpload
++	release   func()
++}
++
++// Pin the three mutable roots maintained under mu at one instant. Snapshot
++// files are scanned separately under their existing contract.
++func (s *Store) captureDiagnosticRoots251() (diagnosticRootViews251, error) {
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	objects, releaseObjects, err := s.nsObjectView("")
++	if err != nil {
++		return diagnosticRootViews251{}, err
++	}
++	history, releaseHistory, err := s.nsHistoryView("")
++	if err != nil {
++		releaseObjects()
++		return diagnosticRootViews251{}, err
++	}
++	return diagnosticRootViews251{objects, history, s.snapshotUploadsLocked(), func() { releaseObjects(); releaseHistory() }}, nil
++}
++func (s *Store) collectDiagnosticRoots251(views diagnosticRootViews251) ([]namespaceObject, []historyNamespaceObject, error) {
++	defer views.release()
++	current, err := s.collectObjects(views.objects)
++	if err != nil {
++		return nil, nil, err
++	}
++	historical, err := s.collectHistory(views.histories)
++	if err != nil {
++		return nil, nil, err
++	}
++	return current, historical, nil
++}
+ func (s *Store) computeChunkRootMembership() (map[string]map[rootRef]bool, error) {
++	views, err := s.captureDiagnosticRoots251()
++	if err != nil {
++		return nil, err
++	}
++	return s.computeCapturedDiagnosticMembership251(views)
++}
++func (s *Store) computeCapturedDiagnosticMembership251(views diagnosticRootViews251) (map[string]map[rootRef]bool, error) {
+ 	membership := map[string]map[rootRef]bool{}
+ 	add := func(root rootRef, sha string) {
+ 		m, ok := membership[sha]
+@@ -50812,14 +50855,11 @@
+ 		m[root] = true
+ 	}
+ 
+-	curObjs, err := s.snapshotNamespace()
+-	if err != nil {
+-		return nil, err
+-	}
+-	histObjs, err := s.snapshotHistory()
++	curObjs, histObjs, err := s.collectDiagnosticRoots251(views)
+ 	if err != nil {
+ 		return nil, err
+ 	}
++
+ 	for _, o := range curObjs {
+ 		root := rootRef{"current", o.bucket + "/" + o.key}
+ 		man, err := s.readVerifiedManifest(o.entry.manifestUUID, o.entry.manifestSHA256)
+@@ -50840,7 +50880,7 @@
+ 			add(root, c.SHA256)
+ 		}
+ 	}
+-	for _, up := range s.snapshotUploads() {
++	for _, up := range views.uploads {
+ 		for _, p := range up.parts {
+ 			root := rootRef{"multipart", fmt.Sprintf("%s/part%d", up.uploadID, p.partNumber)}
+ 			for _, c := range p.chunks {
