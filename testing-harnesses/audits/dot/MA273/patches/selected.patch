@@ -1,0 +1,33 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -2313,6 +2313,7 @@
+ 	defer c.release()
+ 	res := ingestResult{chunks: []chunkRef{}}
+ 	objSum := sha256.New()
++	onlyChunkSHA := false
+ 	var etagSum hash.Hash
+ 	if withMD5 {
+ 		etagSum = md5.New() //nolint:gosec // S3-compatible single-part ETag, not a security use of MD5.
+@@ -2357,12 +2358,20 @@
+ 		}
+ 		res.chunks = append(res.chunks, chunkRef{SHA256: hex.EncodeToString(sum[:]), Length: int64(len(chunk))})
+ 		res.size += int64(len(chunk))
+-		objSum.Write(chunk)
++		if len(res.chunks) == 1 && c.eof && c.start == c.end && !verified {
++			// This view consumed all actual bytes in one freshly hashed chunk.
++			res.objSHA256 = sum
++			onlyChunkSHA = true
++		} else {
++			objSum.Write(chunk)
++		}
+ 		if etagSum != nil {
+ 			etagSum.Write(chunk)
+ 		}
+ 	}
+-	objSum.Sum(res.objSHA256[:0])
++	if !onlyChunkSHA {
++		objSum.Sum(res.objSHA256[:0])
++	}
+ 	if opt.expected != nil && (res.size != opt.expected.Size || res.objSHA256 != opt.expected.SHA) {
+ 		return ingestResult{}, errAuthMismatch
+ 	}

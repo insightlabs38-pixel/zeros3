@@ -1,0 +1,696 @@
+=== RUN   TestMA273KnownProofAndExpectedDigestGuards
+--- PASS: TestMA273KnownProofAndExpectedDigestGuards (0.01s)
+=== RUN   TestMA273ExhaustedFirstChunkIngest
+MA273 0 0 0 0 0 36 7176 29204
+MA273 0 0 0 0 1 36 7176 31968
+MA273 0 0 0 0 2 36 7176 26099
+MA273 0 0 0 1 1 36 531488 52199
+MA273 0 0 0 1 2 36 531488 162685
+MA273 0 0 0 1 0 36 7176 23084
+MA273 0 0 0 2 2 36 7176 21212
+MA273 0 0 0 2 0 36 7176 22023
+MA273 0 0 0 2 1 36 531488 20932
+MA273 0 0 0 3 0 36 531488 54563
+MA273 0 0 0 3 1 36 7176 25648
+MA273 0 0 0 3 2 36 531488 198239
+MA273 0 0 0 4 1 36 531488 43325
+MA273 0 0 0 4 2 36 7176 25007
+MA273 0 0 0 4 0 36 531488 64006
+MA273 0 0 0 5 2 36 531488 132330
+MA273 0 0 0 5 0 36 531488 42985
+MA273 0 0 0 5 1 36 531488 31117
+MA273 0 0 0 6 0 36 7176 23856
+MA273 0 0 0 6 1 36 531488 46280
+MA273 0 0 0 6 2 36 7176 24997
+MA273 0 0 0 7 1 36 7176 18218
+MA273 0 0 0 7 2 36 7176 23436
+MA273 0 0 0 7 0 36 7176 22854
+MA273 0 0 0 8 2 36 7176 20391
+MA273 0 0 0 8 0 36 531488 112410
+MA273 0 0 0 8 1 36 7176 24477
+MA273 0 1 0 0 0 36 7176 16384
+MA273 0 1 0 0 1 36 7176 25128
+MA273 0 1 0 0 2 36 531488 130056
+MA273 0 1 0 1 1 36 7176 20110
+MA273 0 1 0 1 2 36 531488 38979
+MA273 0 1 0 1 0 36 7176 25469
+MA273 0 1 0 2 2 36 531488 31928
+MA273 0 1 0 2 0 36 531488 30766
+MA273 0 1 0 2 1 36 531488 48583
+MA273 0 1 0 3 0 36 7176 23205
+MA273 0 1 0 3 1 36 7176 22134
+MA273 0 1 0 3 2 36 531488 113130
+MA273 0 1 0 4 1 36 7176 20992
+MA273 0 1 0 4 2 36 7176 21822
+MA273 0 1 0 4 0 36 7176 27271
+MA273 0 1 0 5 2 36 7176 23556
+MA273 0 1 0 5 0 36 531488 120812
+MA273 0 1 0 5 1 36 7176 26560
+MA273 0 1 0 6 0 36 7176 22133
+MA273 0 1 0 6 1 36 531488 125018
+MA273 0 1 0 6 2 36 7176 24307
+MA273 0 1 0 7 1 36 531488 31257
+MA273 0 1 0 7 2 36 531488 32019
+MA273 0 1 0 7 0 36 7176 23636
+MA273 0 1 0 8 2 36 531488 35022
+MA273 0 1 0 8 0 36 531488 33730
+MA273 0 1 0 8 1 36 531488 28293
+MA273 4096 0 1 0 0 36 13800 373954
+MA273 4096 0 1 0 1 36 13800 291730
+MA273 4096 0 1 0 2 36 538112 484691
+MA273 4096 0 1 1 1 36 13800 290297
+MA273 4096 0 1 1 2 36 13800 390319
+MA273 4096 0 1 1 0 36 13800 384039
+MA273 4096 0 1 2 2 36 538112 536999
+MA273 4096 0 1 2 0 36 13800 471311
+MA273 4096 0 1 2 1 36 13800 314985
+MA273 4096 0 1 3 0 36 538112 486043
+MA273 4096 0 1 3 1 36 13800 290148
+MA273 4096 0 1 3 2 36 538112 485653
+MA273 4096 0 1 4 1 36 13800 301194
+MA273 4096 0 1 4 2 36 13800 407144
+MA273 4096 0 1 4 0 36 13800 388286
+MA273 4096 0 1 5 2 36 13800 384490
+MA273 4096 0 1 5 0 36 13800 388606
+MA273 4096 0 1 5 1 36 13800 287243
+MA273 4096 0 1 6 0 36 13800 452843
+MA273 4096 0 1 6 1 36 538112 390449
+MA273 4096 0 1 6 2 36 538112 412472
+MA273 4096 0 1 7 1 36 13800 320563
+MA273 4096 0 1 7 2 36 538112 2743418
+MA273 4096 0 1 7 0 36 13800 404079
+MA273 4096 0 1 8 2 36 13800 404370
+MA273 4096 0 1 8 0 36 13800 389497
+MA273 4096 0 1 8 1 36 13800 292081
+MA273 4096 1 1 0 0 36 538112 713837
+MA273 4096 1 1 0 1 36 13800 296888
+MA273 4096 1 1 0 2 36 538112 606805
+MA273 4096 1 1 1 1 36 538112 321425
+MA273 4096 1 1 1 2 36 538112 394434
+MA273 4096 1 1 1 0 36 538112 386283
+MA273 4096 1 1 2 2 36 13800 372561
+MA273 4096 1 1 2 0 36 538112 390970
+MA273 4096 1 1 2 1 36 538112 318521
+MA273 4096 1 1 3 0 36 538112 415116
+MA273 4096 1 1 3 1 36 538112 309617
+MA273 4096 1 1 3 2 36 13800 374945
+MA273 4096 1 1 4 1 36 538112 303898
+MA273 4096 1 1 4 2 36 538112 395146
+MA273 4096 1 1 4 0 36 538112 400213
+MA273 4096 1 1 5 2 36 538112 436258
+MA273 4096 1 1 5 0 36 538112 412091
+MA273 4096 1 1 5 1 36 13800 292210
+MA273 4096 1 1 6 0 36 13800 787298
+MA273 4096 1 1 6 1 36 538112 460774
+MA273 4096 1 1 6 2 36 13800 423619
+MA273 4096 1 1 7 1 36 13800 285581
+MA273 4096 1 1 7 2 36 538112 490149
+MA273 4096 1 1 7 0 36 13800 379011
+MA273 4096 1 1 8 2 36 13800 362627
+MA273 4096 1 1 8 0 36 538112 477220
+MA273 4096 1 1 8 1 36 13800 286322
+MA273 16383 0 1 0 0 36 13800 1416116
+MA273 16383 0 1 0 1 36 13800 1107310
+MA273 16383 0 1 0 2 36 13800 1415996
+MA273 16383 0 1 1 1 36 538112 1327813
+MA273 16383 0 1 1 2 36 538112 1498800
+MA273 16383 0 1 1 0 36 13800 1527835
+MA273 16383 0 1 2 2 36 13800 1446982
+MA273 16383 0 1 2 0 36 13800 1499701
+MA273 16383 0 1 2 1 36 538112 1293872
+MA273 16383 0 1 3 0 36 13800 1416026
+MA273 16383 0 1 3 1 36 13800 1431469
+MA273 16383 0 1 3 2 36 13800 1450508
+MA273 16383 0 1 4 1 36 538112 1170516
+MA273 16383 0 1 4 2 36 538112 1513723
+MA273 16383 0 1 4 0 36 13800 1452561
+MA273 16383 0 1 5 2 36 13800 1429826
+MA273 16383 0 1 5 0 36 538112 1773224
+MA273 16383 0 1 5 1 36 13800 1216895
+MA273 16383 0 1 6 0 36 538112 1540594
+MA273 16383 0 1 6 1 36 538112 1137876
+MA273 16383 0 1 6 2 36 13800 1458580
+MA273 16383 0 1 7 1 36 538112 1198057
+MA273 16383 0 1 7 2 36 538112 1505891
+MA273 16383 0 1 7 0 36 538112 1514063
+MA273 16383 0 1 8 2 36 13800 1445881
+MA273 16383 0 1 8 0 36 538112 1748337
+MA273 16383 0 1 8 1 36 538112 1175552
+MA273 16383 1 1 0 0 36 13800 1420002
+MA273 16383 1 1 0 1 36 13800 1085868
+MA273 16383 1 1 0 2 36 13800 1424828
+MA273 16383 1 1 1 1 36 538112 1212448
+MA273 16383 1 1 1 2 36 13800 1482526
+MA273 16383 1 1 1 0 36 13800 1684110
+MA273 16383 1 1 2 2 36 13800 1480012
+MA273 16383 1 1 2 0 36 13800 1503648
+MA273 16383 1 1 2 1 36 538112 1201261
+MA273 16383 1 1 3 0 36 13800 1411349
+MA273 16383 1 1 3 1 36 538112 1188372
+MA273 16383 1 1 3 2 36 13800 1484518
+MA273 16383 1 1 4 1 36 538112 1126278
+MA273 16383 1 1 4 2 36 538112 1531900
+MA273 16383 1 1 4 0 36 538112 1458600
+MA273 16383 1 1 5 2 36 538112 1524219
+MA273 16383 1 1 5 0 36 538112 1453873
+MA273 16383 1 1 5 1 36 13800 1231807
+MA273 16383 1 1 6 0 36 538112 1612162
+MA273 16383 1 1 6 1 36 13800 1167571
+MA273 16383 1 1 6 2 36 538112 1471630
+MA273 16383 1 1 7 1 36 13800 1115322
+MA273 16383 1 1 7 2 36 538112 1653543
+MA273 16383 1 1 7 0 36 538112 1485590
+MA273 16383 1 1 8 2 36 538112 1599452
+MA273 16383 1 1 8 0 36 13800 1756129
+MA273 16383 1 1 8 1 36 13800 1581925
+MA273 33821 0 1 0 0 36 538112 3349231
+MA273 33821 0 1 0 1 36 13800 2640712
+MA273 33821 0 1 0 2 36 13800 3459107
+MA273 33821 0 1 1 1 36 538112 2653442
+MA273 33821 0 1 1 2 36 13800 3370884
+MA273 33821 0 1 1 0 36 13800 3309631
+MA273 33821 0 1 2 2 36 13800 3310002
+MA273 33821 0 1 2 0 36 538112 3858559
+MA273 33821 0 1 2 1 36 13800 2575054
+MA273 33821 0 1 3 0 36 538112 3698868
+MA273 33821 0 1 3 1 36 13800 2638870
+MA273 33821 0 1 3 2 36 13800 3415501
+MA273 33821 0 1 4 1 36 13800 2635956
+MA273 33821 0 1 4 2 36 13800 3326938
+MA273 33821 0 1 4 0 36 13800 3343352
+MA273 33821 0 1 5 2 36 13800 3302811
+MA273 33821 0 1 5 0 36 13800 3286958
+MA273 33821 0 1 5 1 36 13800 2645700
+MA273 33821 0 1 6 0 36 538112 4934442
+MA273 33821 0 1 6 1 36 538112 2621745
+MA273 33821 0 1 6 2 36 538112 3860391
+MA273 33821 0 1 7 1 36 538112 2749467
+MA273 33821 0 1 7 2 36 13800 3329722
+MA273 33821 0 1 7 0 36 13800 3357023
+MA273 33821 0 1 8 2 36 13800 3264223
+MA273 33821 0 1 8 0 36 13800 3287768
+MA273 33821 0 1 8 1 36 538112 2810309
+MA273 33821 1 1 0 0 36 13800 4838386
+MA273 33821 1 1 0 1 36 13800 2970841
+MA273 33821 1 1 0 2 36 538112 3456082
+MA273 33821 1 1 1 1 36 538112 3396993
+MA273 33821 1 1 1 2 36 13800 3830296
+MA273 33821 1 1 1 0 36 13800 3327939
+MA273 33821 1 1 2 2 36 13800 3579508
+MA273 33821 1 1 2 0 36 538112 3583624
+MA273 33821 1 1 2 1 36 13800 2745780
+MA273 33821 1 1 3 0 36 538112 3531215
+MA273 33821 1 1 3 1 36 13800 2680142
+MA273 33821 1 1 3 2 36 13800 3429082
+MA273 33821 1 1 4 1 36 538112 2800413
+MA273 33821 1 1 4 2 36 13800 3356071
+MA273 33821 1 1 4 0 36 13800 3377764
+MA273 33821 1 1 5 2 36 13800 3265245
+MA273 33821 1 1 5 0 36 13800 3534030
+MA273 33821 1 1 5 1 36 13800 2761124
+MA273 33821 1 1 6 0 36 538112 3891529
+MA273 33821 1 1 6 1 36 538112 2796096
+MA273 33821 1 1 6 2 36 538112 3403953
+MA273 33821 1 1 7 1 36 538112 2805481
+MA273 33821 1 1 7 2 36 13800 3456523
+MA273 33821 1 1 7 0 36 13800 3692659
+MA273 33821 1 1 8 2 36 13800 3501270
+MA273 33821 1 1 8 0 36 13800 3345075
+MA273 33821 1 1 8 1 36 13800 3377193
+MA273 65536 0 1 0 0 36 13800 6993678
+MA273 65536 0 1 0 1 36 538112 5561537
+MA273 65536 0 1 0 2 36 13800 7005085
+MA273 65536 0 1 1 1 36 538112 5687718
+MA273 65536 0 1 1 2 36 538112 7203874
+MA273 65536 0 1 1 0 36 13800 6775528
+MA273 65536 0 1 2 2 36 538112 7132767
+MA273 65536 0 1 2 0 36 538112 7518128
+MA273 65536 0 1 2 1 36 13800 6738252
+MA273 65536 0 1 3 0 36 13800 7075000
+MA273 65536 0 1 3 1 36 538112 6304167
+MA273 65536 0 1 3 2 36 538112 6789249
+MA273 65536 0 1 4 1 36 13800 5343229
+MA273 65536 0 1 4 2 36 13800 7081164
+MA273 65536 0 1 4 0 36 13800 6968910
+MA273 65536 0 1 5 2 36 538112 7009141
+MA273 65536 0 1 5 0 36 13800 7237756
+MA273 65536 0 1 5 1 36 538112 5663811
+MA273 65536 0 1 6 0 36 538112 7218587
+MA273 65536 0 1 6 1 36 13800 5637121
+MA273 65536 0 1 6 2 36 13800 7335502
+MA273 65536 0 1 7 1 36 538112 7620193
+MA273 65536 0 1 7 2 36 538112 7139356
+MA273 65536 0 1 7 0 36 13800 6981620
+MA273 65536 0 1 8 2 36 13800 7124194
+MA273 65536 0 1 8 0 36 13800 7893104
+MA273 65536 0 1 8 1 36 538112 5609089
+MA273 65536 1 1 0 0 36 538112 6785574
+MA273 65536 1 1 0 1 36 13800 5549459
+MA273 65536 1 1 0 2 36 538112 7345498
+MA273 65536 1 1 1 1 36 13800 5386754
+MA273 65536 1 1 1 2 36 13800 6667285
+MA273 65536 1 1 1 0 36 13800 7065175
+MA273 65536 1 1 2 2 36 538112 7073528
+MA273 65536 1 1 2 0 36 13800 6935820
+MA273 65536 1 1 2 1 36 13800 5497471
+MA273 65536 1 1 3 0 36 538112 9563403
+MA273 65536 1 1 3 1 36 13800 5337330
+MA273 65536 1 1 3 2 36 13800 6616138
+MA273 65536 1 1 4 1 36 13800 5395217
+MA273 65536 1 1 4 2 36 13800 6671963
+MA273 65536 1 1 4 0 36 538112 7293770
+MA273 65536 1 1 5 2 36 13800 7305598
+MA273 65536 1 1 5 0 36 13800 6878964
+MA273 65536 1 1 5 1 36 538112 5486875
+MA273 65536 1 1 6 0 36 13800 6671541
+MA273 65536 1 1 6 1 36 538112 5751885
+MA273 65536 1 1 6 2 36 13800 7351197
+MA273 65536 1 1 7 1 36 13800 5804134
+MA273 65536 1 1 7 2 36 538112 8102399
+MA273 65536 1 1 7 0 36 13800 8855976
+MA273 65536 1 1 8 2 36 13800 9215348
+MA273 65536 1 1 8 0 36 538112 7777770
+MA273 65536 1 1 8 1 36 13800 5830173
+MA273 131072 0 1 0 0 36 538112 14993703
+MA273 131072 0 1 0 1 36 13800 12315053
+MA273 131072 0 1 0 2 36 13800 16851884
+MA273 131072 0 1 1 1 36 538112 11721057
+MA273 131072 0 1 1 2 36 538112 16126360
+MA273 131072 0 1 1 0 36 538112 15223840
+MA273 131072 0 1 2 2 36 13800 14602843
+MA273 131072 0 1 2 0 36 13800 14504895
+MA273 131072 0 1 2 1 36 13800 11710090
+MA273 131072 0 1 3 0 36 538112 17035893
+MA273 131072 0 1 3 1 36 13800 14960266
+MA273 131072 0 1 3 2 36 13800 13802586
+MA273 131072 0 1 4 1 36 538112 13842086
+MA273 131072 0 1 4 2 36 13800 17838873
+MA273 131072 0 1 4 0 36 13800 13805510
+MA273 131072 0 1 5 2 36 13800 14307157
+MA273 131072 0 1 5 0 36 538112 14748483
+MA273 131072 0 1 5 1 36 13800 11605963
+MA273 131072 0 1 6 0 36 538112 15166944
+MA273 131072 0 1 6 1 36 13800 11286281
+MA273 131072 0 1 6 2 36 538112 13855957
+MA273 131072 0 1 7 1 36 538112 11414585
+MA273 131072 0 1 7 2 36 538112 14280997
+MA273 131072 0 1 7 0 36 13800 13728935
+MA273 131072 0 1 8 2 36 538112 15324030
+MA273 131072 0 1 8 0 36 13800 14904138
+MA273 131072 0 1 8 1 36 538112 11664812
+MA273 131072 1 1 0 0 36 13800 14069348
+MA273 131072 1 1 0 1 36 13800 11042865
+MA273 131072 1 1 0 2 36 538112 13995817
+MA273 131072 1 1 1 1 36 13800 11121133
+MA273 131072 1 1 1 2 36 538112 13770157
+MA273 131072 1 1 1 0 36 13800 13849707
+MA273 131072 1 1 2 2 36 538112 14484810
+MA273 131072 1 1 2 0 36 538112 17449310
+MA273 131072 1 1 2 1 36 13800 11236016
+MA273 131072 1 1 3 0 36 538112 14553419
+MA273 131072 1 1 3 1 36 538112 11274984
+MA273 131072 1 1 3 2 36 13800 14549472
+MA273 131072 1 1 4 1 36 538112 12171867
+MA273 131072 1 1 4 2 36 13800 14870872
+MA273 131072 1 1 4 0 36 13800 14500398
+MA273 131072 1 1 5 2 36 13800 14460288
+MA273 131072 1 1 5 0 36 13800 14387328
+MA273 131072 1 1 5 1 36 13800 11159130
+MA273 131072 1 1 6 0 36 538112 19352262
+MA273 131072 1 1 6 1 36 13800 11295495
+MA273 131072 1 1 6 2 36 13800 20669703
+MA273 131072 1 1 7 1 36 13800 12871772
+MA273 131072 1 1 7 2 36 538112 14464334
+MA273 131072 1 1 7 0 36 538112 15731165
+MA273 131072 1 1 8 2 36 538112 14042788
+MA273 131072 1 1 8 0 36 13800 15273104
+MA273 131072 1 1 8 1 36 13800 11486042
+MA273 262144 0 5 0 0 12 539264 9555952
+MA273 262144 0 5 0 1 12 14952 9361829
+MA273 262144 0 5 0 2 12 14952 9244381
+MA273 262144 0 5 1 1 12 14952 9490052
+MA273 262144 0 5 1 2 12 539264 9431484
+MA273 262144 0 5 1 0 12 14952 9623964
+MA273 262144 0 5 2 2 12 539264 9492766
+MA273 262144 0 5 2 0 12 14952 9336350
+MA273 262144 0 5 2 1 12 14952 9462812
+MA273 262144 0 5 3 0 12 539264 10073672
+MA273 262144 0 5 3 1 12 539264 9283351
+MA273 262144 0 5 3 2 12 14952 9591135
+MA273 262144 0 5 4 1 12 539264 9150180
+MA273 262144 0 5 4 2 12 14952 10621122
+MA273 262144 0 5 4 0 12 14952 9277802
+MA273 262144 0 5 5 2 12 539264 9377803
+MA273 262144 0 5 5 0 12 14952 11193051
+MA273 262144 0 5 5 1 12 14952 9349941
+MA273 262144 0 5 6 0 12 14952 9031250
+MA273 262144 0 5 6 1 12 14952 9357213
+MA273 262144 0 5 6 2 12 539264 9315529
+MA273 262144 0 5 7 1 12 14952 9342539
+MA273 262144 0 5 7 2 12 14952 9737476
+MA273 262144 0 5 7 0 12 14952 12054179
+MA273 262144 0 5 8 2 12 14952 10300915
+MA273 262144 0 5 8 0 12 539264 10948201
+MA273 262144 0 5 8 1 12 539264 19819130
+MA273 262144 1 5 0 0 12 14952 17496267
+MA273 262144 1 5 0 1 12 539264 20923856
+MA273 262144 1 5 0 2 12 539264 14886832
+MA273 262144 1 5 1 1 12 14952 11317428
+MA273 262144 1 5 1 2 12 539264 11633515
+MA273 262144 1 5 1 0 12 539264 19539107
+MA273 262144 1 5 2 2 12 14952 9794221
+MA273 262144 1 5 2 0 12 539264 14393277
+MA273 262144 1 5 2 1 12 539264 21075495
+MA273 262144 1 5 3 0 12 539264 14771538
+MA273 262144 1 5 3 1 12 14952 10702040
+MA273 262144 1 5 3 2 12 539264 10663242
+MA273 262144 1 5 4 1 12 14952 10823934
+MA273 262144 1 5 4 2 12 14952 10604573
+MA273 262144 1 5 4 0 12 539264 12835077
+MA273 262144 1 5 5 2 12 539264 10546556
+MA273 262144 1 5 5 0 12 14952 10607187
+MA273 262144 1 5 5 1 12 14952 10295246
+MA273 262144 1 5 6 0 12 14952 20901372
+MA273 262144 1 5 6 1 12 539264 17810000
+MA273 262144 1 5 6 2 12 14952 19503998
+MA273 262144 1 5 7 1 12 14952 10758204
+MA273 262144 1 5 7 2 12 14952 8746080
+MA273 262144 1 5 7 0 12 14952 9232615
+MA273 262144 1 5 8 2 12 539264 9675302
+MA273 262144 1 5 8 0 12 14952 8995316
+MA273 262144 1 5 8 1 12 14952 9016498
+MA273 700000 0 12 0 0 12 30312 27482056
+MA273 700000 0 12 0 1 12 554624 24906452
+MA273 700000 0 12 0 2 12 554624 25512566
+MA273 700000 0 12 1 1 12 30312 29240258
+MA273 700000 0 12 1 2 12 30312 24978701
+MA273 700000 0 12 1 0 12 554624 25542041
+MA273 700000 0 12 2 2 12 30312 26779557
+MA273 700000 0 12 2 0 12 554624 25582893
+MA273 700000 0 12 2 1 12 554624 26897700
+MA273 700000 0 12 3 0 12 30312 26015245
+MA273 700000 0 12 3 1 12 30312 25305404
+MA273 700000 0 12 3 2 12 30312 25225083
+MA273 700000 0 12 4 1 12 554624 30877647
+MA273 700000 0 12 4 2 12 30312 26132061
+MA273 700000 0 12 4 0 12 30312 25933301
+MA273 700000 0 12 5 2 12 30312 25535491
+MA273 700000 0 12 5 0 12 30312 24389363
+MA273 700000 0 12 5 1 12 554624 24114127
+MA273 700000 0 12 6 0 12 554624 25119053
+MA273 700000 0 12 6 1 12 554624 23714384
+MA273 700000 0 12 6 2 12 30312 23635195
+MA273 700000 0 12 7 1 12 554624 25782863
+MA273 700000 0 12 7 2 12 554624 24469113
+MA273 700000 0 12 7 0 12 30312 24426108
+MA273 700000 0 12 8 2 12 554624 24681313
+MA273 700000 0 12 8 0 12 30312 24849206
+MA273 700000 0 12 8 1 12 554624 23997782
+MA273 700000 1 12 0 0 12 30312 24763056
+MA273 700000 1 12 0 1 12 554624 24522904
+MA273 700000 1 12 0 2 12 554624 25174516
+MA273 700000 1 12 1 1 12 554624 25355069
+MA273 700000 1 12 1 2 12 30312 25851237
+MA273 700000 1 12 1 0 12 554624 24259807
+MA273 700000 1 12 2 2 12 30312 23850060
+MA273 700000 1 12 2 0 12 554624 24788424
+MA273 700000 1 12 2 1 12 554624 25357272
+MA273 700000 1 12 3 0 12 30312 25568681
+MA273 700000 1 12 3 1 12 554624 25083910
+MA273 700000 1 12 3 2 12 30312 23924331
+MA273 700000 1 12 4 1 12 554624 27513204
+MA273 700000 1 12 4 2 12 30312 25056539
+MA273 700000 1 12 4 0 12 30312 24611658
+MA273 700000 1 12 5 2 12 554624 24975246
+MA273 700000 1 12 5 0 12 554624 26500666
+MA273 700000 1 12 5 1 12 30312 24999222
+MA273 700000 1 12 6 0 12 30312 26330510
+MA273 700000 1 12 6 1 12 554624 24242721
+MA273 700000 1 12 6 2 12 30312 24248170
+MA273 700000 1 12 7 1 12 554624 25354088
+MA273 700000 1 12 7 2 12 30312 25333726
+MA273 700000 1 12 7 0 12 30312 25212253
+MA273 700000 1 12 8 2 12 30312 24183712
+MA273 700000 1 12 8 0 12 554624 26914716
+MA273 700000 1 12 8 1 12 30312 24929076
+--- PASS: TestMA273ExhaustedFirstChunkIngest (3.81s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:151: R: 66 declarations, digest 9dba72bc444a3c57, escapes []
+    zeros3_df45_test.go:151: K: 3452 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:151: F: 3968 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:151: P: 531 declarations, digest eef039e67b8fe897, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:151: E: 150 declarations, digest cf8fafe37559ac86, escapes []
+    zeros3_df45_test.go:151: C: 121 declarations, digest b4f5f22b5e139227, escapes []
+    zeros3_df45_test.go:151: S: 152 declarations, digest 537f415012315a45, escapes []
+    zeros3_df45_test.go:151: D: 150 declarations, digest cf8fafe37559ac86, escapes []
+    zeros3_df45_test.go:151: L: 3452 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:151: O: 530 declarations, digest eef039e67b8fe897, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:151: N: 3476 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+--- PASS: TestDF45ProducerIdentity (4.18s)
+=== RUN   TestP1A_PipelinedIngestMatchesSerial
+--- PASS: TestP1A_PipelinedIngestMatchesSerial (1.61s)
+=== RUN   TestP1A_PipelinedIngestReadErrorAndCleanup
+--- PASS: TestP1A_PipelinedIngestReadErrorAndCleanup (0.11s)
+=== RUN   TestP1A_PipelinedPrematureEOFAndSlowReaders
+--- PASS: TestP1A_PipelinedPrematureEOFAndSlowReaders (0.13s)
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing/loose
+2026/12/06 20:38:33 zeros3: GET /b/k aborted mid-stream: chunk read failed: cas: chunk 1e5c54a897b7d066608c79477f1028c7d2e375c780c4302d1c8ff3fdf8db884c is corrupt (content hash mismatch)
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing/segments-and-packs
+2026/12/06 20:38:33 zeros3: GET /b/k aborted mid-stream: chunk read failed: pack: chunk 1e5c54a897b7d066608c79477f1028c7d2e375c780c4302d1c8ff3fdf8db884c is corrupt (content hash mismatch)
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing/sealed
+2026/12/06 20:38:33 zeros3: GET /b/k aborted mid-stream: chunk read failed: pack: chunk 1e5c54a897b7d066608c79477f1028c7d2e375c780c4302d1c8ff3fdf8db884c is corrupt (content hash mismatch)
+--- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing (0.83s)
+    --- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing/loose (0.35s)
+    --- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing/segments-and-packs (0.24s)
+    --- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing/sealed (0.23s)
+=== RUN   TestE2E_FullLifecycle
+--- PASS: TestE2E_FullLifecycle (0.02s)
+=== RUN   TestIngest_Matrix
+=== RUN   TestIngest_Matrix/random/0/whole
+=== RUN   TestIngest_Matrix/random/0/onebyte
+=== RUN   TestIngest_Matrix/random/0/half
+=== RUN   TestIngest_Matrix/random/0/irregular
+=== RUN   TestIngest_Matrix/random/0/dataerr
+=== RUN   TestIngest_Matrix/random/1/whole
+=== RUN   TestIngest_Matrix/random/1/onebyte
+=== RUN   TestIngest_Matrix/random/1/half
+=== RUN   TestIngest_Matrix/random/1/irregular
+=== RUN   TestIngest_Matrix/random/1/dataerr
+=== RUN   TestIngest_Matrix/random/16383/whole
+=== RUN   TestIngest_Matrix/random/16383/onebyte
+=== RUN   TestIngest_Matrix/random/16383/half
+=== RUN   TestIngest_Matrix/random/16383/irregular
+=== RUN   TestIngest_Matrix/random/16383/dataerr
+=== RUN   TestIngest_Matrix/random/16384/whole
+=== RUN   TestIngest_Matrix/random/16384/onebyte
+=== RUN   TestIngest_Matrix/random/16384/half
+=== RUN   TestIngest_Matrix/random/16384/irregular
+=== RUN   TestIngest_Matrix/random/16384/dataerr
+=== RUN   TestIngest_Matrix/random/16385/whole
+=== RUN   TestIngest_Matrix/random/16385/onebyte
+=== RUN   TestIngest_Matrix/random/16385/half
+=== RUN   TestIngest_Matrix/random/16385/irregular
+=== RUN   TestIngest_Matrix/random/16385/dataerr
+=== RUN   TestIngest_Matrix/random/65536/whole
+=== RUN   TestIngest_Matrix/random/65536/onebyte
+=== RUN   TestIngest_Matrix/random/65536/half
+=== RUN   TestIngest_Matrix/random/65536/irregular
+=== RUN   TestIngest_Matrix/random/65536/dataerr
+=== RUN   TestIngest_Matrix/random/262143/whole
+=== RUN   TestIngest_Matrix/random/262143/onebyte
+=== RUN   TestIngest_Matrix/random/262143/half
+=== RUN   TestIngest_Matrix/random/262143/irregular
+=== RUN   TestIngest_Matrix/random/262143/dataerr
+=== RUN   TestIngest_Matrix/random/262144/whole
+=== RUN   TestIngest_Matrix/random/262144/onebyte
+=== RUN   TestIngest_Matrix/random/262144/half
+=== RUN   TestIngest_Matrix/random/262144/irregular
+=== RUN   TestIngest_Matrix/random/262144/dataerr
+=== RUN   TestIngest_Matrix/random/262145/whole
+=== RUN   TestIngest_Matrix/random/262145/onebyte
+=== RUN   TestIngest_Matrix/random/262145/half
+=== RUN   TestIngest_Matrix/random/262145/irregular
+=== RUN   TestIngest_Matrix/random/262145/dataerr
+=== RUN   TestIngest_Matrix/random/524301/whole
+=== RUN   TestIngest_Matrix/random/524301/onebyte
+=== RUN   TestIngest_Matrix/random/524301/half
+=== RUN   TestIngest_Matrix/random/524301/irregular
+=== RUN   TestIngest_Matrix/random/524301/dataerr
+=== RUN   TestIngest_Matrix/random/3158073/whole
+=== RUN   TestIngest_Matrix/random/3158073/onebyte
+=== RUN   TestIngest_Matrix/random/3158073/half
+=== RUN   TestIngest_Matrix/random/3158073/irregular
+=== RUN   TestIngest_Matrix/random/3158073/dataerr
+=== RUN   TestIngest_Matrix/repeat/0/whole
+=== RUN   TestIngest_Matrix/repeat/0/onebyte
+=== RUN   TestIngest_Matrix/repeat/0/half
+=== RUN   TestIngest_Matrix/repeat/0/irregular
+=== RUN   TestIngest_Matrix/repeat/0/dataerr
+=== RUN   TestIngest_Matrix/repeat/1/whole
+=== RUN   TestIngest_Matrix/repeat/1/onebyte
+=== RUN   TestIngest_Matrix/repeat/1/half
+=== RUN   TestIngest_Matrix/repeat/1/irregular
+=== RUN   TestIngest_Matrix/repeat/1/dataerr
+=== RUN   TestIngest_Matrix/repeat/16383/whole
+=== RUN   TestIngest_Matrix/repeat/16383/onebyte
+=== RUN   TestIngest_Matrix/repeat/16383/half
+=== RUN   TestIngest_Matrix/repeat/16383/irregular
+=== RUN   TestIngest_Matrix/repeat/16383/dataerr
+=== RUN   TestIngest_Matrix/repeat/16384/whole
+=== RUN   TestIngest_Matrix/repeat/16384/onebyte
+=== RUN   TestIngest_Matrix/repeat/16384/half
+=== RUN   TestIngest_Matrix/repeat/16384/irregular
+=== RUN   TestIngest_Matrix/repeat/16384/dataerr
+=== RUN   TestIngest_Matrix/repeat/16385/whole
+=== RUN   TestIngest_Matrix/repeat/16385/onebyte
+=== RUN   TestIngest_Matrix/repeat/16385/half
+=== RUN   TestIngest_Matrix/repeat/16385/irregular
+=== RUN   TestIngest_Matrix/repeat/16385/dataerr
+=== RUN   TestIngest_Matrix/repeat/65536/whole
+=== RUN   TestIngest_Matrix/repeat/65536/onebyte
+=== RUN   TestIngest_Matrix/repeat/65536/half
+=== RUN   TestIngest_Matrix/repeat/65536/irregular
+=== RUN   TestIngest_Matrix/repeat/65536/dataerr
+=== RUN   TestIngest_Matrix/repeat/262143/whole
+=== RUN   TestIngest_Matrix/repeat/262143/onebyte
+=== RUN   TestIngest_Matrix/repeat/262143/half
+=== RUN   TestIngest_Matrix/repeat/262143/irregular
+=== RUN   TestIngest_Matrix/repeat/262143/dataerr
+=== RUN   TestIngest_Matrix/repeat/262144/whole
+=== RUN   TestIngest_Matrix/repeat/262144/onebyte
+=== RUN   TestIngest_Matrix/repeat/262144/half
+=== RUN   TestIngest_Matrix/repeat/262144/irregular
+=== RUN   TestIngest_Matrix/repeat/262144/dataerr
+=== RUN   TestIngest_Matrix/repeat/262145/whole
+=== RUN   TestIngest_Matrix/repeat/262145/onebyte
+=== RUN   TestIngest_Matrix/repeat/262145/half
+=== RUN   TestIngest_Matrix/repeat/262145/irregular
+=== RUN   TestIngest_Matrix/repeat/262145/dataerr
+=== RUN   TestIngest_Matrix/repeat/524301/whole
+=== RUN   TestIngest_Matrix/repeat/524301/onebyte
+=== RUN   TestIngest_Matrix/repeat/524301/half
+=== RUN   TestIngest_Matrix/repeat/524301/irregular
+=== RUN   TestIngest_Matrix/repeat/524301/dataerr
+=== RUN   TestIngest_Matrix/repeat/3158073/whole
+=== RUN   TestIngest_Matrix/repeat/3158073/onebyte
+=== RUN   TestIngest_Matrix/repeat/3158073/half
+=== RUN   TestIngest_Matrix/repeat/3158073/irregular
+=== RUN   TestIngest_Matrix/repeat/3158073/dataerr
+--- PASS: TestIngest_Matrix (0.92s)
+    --- PASS: TestIngest_Matrix/random/0/whole (0.01s)
+    --- PASS: TestIngest_Matrix/random/0/onebyte (0.01s)
+    --- PASS: TestIngest_Matrix/random/0/half (0.00s)
+    --- PASS: TestIngest_Matrix/random/0/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/random/0/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/random/1/whole (0.01s)
+    --- PASS: TestIngest_Matrix/random/1/onebyte (0.00s)
+    --- PASS: TestIngest_Matrix/random/1/half (0.00s)
+    --- PASS: TestIngest_Matrix/random/1/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/random/1/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/random/16383/whole (0.00s)
+    --- PASS: TestIngest_Matrix/random/16383/onebyte (0.00s)
+    --- PASS: TestIngest_Matrix/random/16383/half (0.00s)
+    --- PASS: TestIngest_Matrix/random/16383/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/random/16383/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/random/16384/whole (0.00s)
+    --- PASS: TestIngest_Matrix/random/16384/onebyte (0.00s)
+    --- PASS: TestIngest_Matrix/random/16384/half (0.00s)
+    --- PASS: TestIngest_Matrix/random/16384/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/random/16384/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/random/16385/whole (0.00s)
+    --- PASS: TestIngest_Matrix/random/16385/onebyte (0.00s)
+    --- PASS: TestIngest_Matrix/random/16385/half (0.00s)
+    --- PASS: TestIngest_Matrix/random/16385/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/random/16385/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/random/65536/whole (0.01s)
+    --- PASS: TestIngest_Matrix/random/65536/onebyte (0.00s)
+    --- PASS: TestIngest_Matrix/random/65536/half (0.00s)
+    --- PASS: TestIngest_Matrix/random/65536/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/random/65536/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/random/262143/whole (0.01s)
+    --- PASS: TestIngest_Matrix/random/262143/onebyte (0.00s)
+    --- PASS: TestIngest_Matrix/random/262143/half (0.00s)
+    --- PASS: TestIngest_Matrix/random/262143/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/random/262143/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/random/262144/whole (0.01s)
+    --- PASS: TestIngest_Matrix/random/262144/onebyte (0.01s)
+    --- PASS: TestIngest_Matrix/random/262144/half (0.00s)
+    --- PASS: TestIngest_Matrix/random/262144/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/random/262144/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/random/262145/whole (0.01s)
+    --- PASS: TestIngest_Matrix/random/262145/onebyte (0.01s)
+    --- PASS: TestIngest_Matrix/random/262145/half (0.00s)
+    --- PASS: TestIngest_Matrix/random/262145/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/random/262145/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/random/524301/whole (0.02s)
+    --- PASS: TestIngest_Matrix/random/524301/onebyte (0.01s)
+    --- PASS: TestIngest_Matrix/random/524301/half (0.01s)
+    --- PASS: TestIngest_Matrix/random/524301/irregular (0.01s)
+    --- PASS: TestIngest_Matrix/random/524301/dataerr (0.01s)
+    --- PASS: TestIngest_Matrix/random/3158073/whole (0.06s)
+    --- PASS: TestIngest_Matrix/random/3158073/onebyte (0.04s)
+    --- PASS: TestIngest_Matrix/random/3158073/half (0.02s)
+    --- PASS: TestIngest_Matrix/random/3158073/irregular (0.02s)
+    --- PASS: TestIngest_Matrix/random/3158073/dataerr (0.02s)
+    --- PASS: TestIngest_Matrix/repeat/0/whole (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/0/onebyte (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/0/half (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/0/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/0/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/1/whole (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/1/onebyte (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/1/half (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/1/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/1/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/16383/whole (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/16383/onebyte (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/16383/half (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/16383/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/16383/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/16384/whole (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/16384/onebyte (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/16384/half (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/16384/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/16384/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/16385/whole (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/16385/onebyte (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/16385/half (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/16385/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/16385/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/65536/whole (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/65536/onebyte (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/65536/half (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/65536/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/65536/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/262143/whole (0.01s)
+    --- PASS: TestIngest_Matrix/repeat/262143/onebyte (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/262143/half (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/262143/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/262143/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/262144/whole (0.01s)
+    --- PASS: TestIngest_Matrix/repeat/262144/onebyte (0.01s)
+    --- PASS: TestIngest_Matrix/repeat/262144/half (0.01s)
+    --- PASS: TestIngest_Matrix/repeat/262144/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/262144/dataerr (0.04s)
+    --- PASS: TestIngest_Matrix/repeat/262145/whole (0.06s)
+    --- PASS: TestIngest_Matrix/repeat/262145/onebyte (0.01s)
+    --- PASS: TestIngest_Matrix/repeat/262145/half (0.01s)
+    --- PASS: TestIngest_Matrix/repeat/262145/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/262145/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/524301/whole (0.01s)
+    --- PASS: TestIngest_Matrix/repeat/524301/onebyte (0.01s)
+    --- PASS: TestIngest_Matrix/repeat/524301/half (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/524301/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/524301/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/3158073/whole (0.04s)
+    --- PASS: TestIngest_Matrix/repeat/3158073/onebyte (0.04s)
+    --- PASS: TestIngest_Matrix/repeat/3158073/half (0.02s)
+    --- PASS: TestIngest_Matrix/repeat/3158073/irregular (0.02s)
+    --- PASS: TestIngest_Matrix/repeat/3158073/dataerr (0.02s)
+=== RUN   TestIngest_StreamsLazily
+--- PASS: TestIngest_StreamsLazily (0.07s)
+=== RUN   TestCASBatch_IngestIsBoundedAndHandlesTinyObjects
+--- PASS: TestCASBatch_IngestIsBoundedAndHandlesTinyObjects (0.72s)
+PASS
+ok  	zeros3	12.422s

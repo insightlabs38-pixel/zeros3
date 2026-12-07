@@ -77,3 +77,5 @@ MA268 extends MA267 by skipping a chunk-cache clone when the reader's epoch is a
 MA269 extends MA268 by bounding legacy JSON chunk-lane allocation from the actual array and charging the retained capacity. Selected SHA-256: `57d03fda79888d8cbfab0207e1f5ef1bfff20d971331a3a34e8087fff993017c`. Apply [MA269](MA269/patches/selected.patch) after MA268. No wire, parsed semantics, or SHA changes.
 
 MA271 extends MA269 with immediate no-handle CAS proof propagation only on a serving cache miss. Selected SHA-256: `3e3added4bdd1b4ae3d1246e78bb23923b9a53ebc8aef268720c4f9d78a0b576`. Apply [MA271](MA271/patches/selected.patch) after MA269. The separate MA260 diagnostic preview remains unselected; direct fallback still hashes.
+
+MA273 extends MA271 by using the single freshly hashed chunk as the serial whole-object SHA only when actual EOF and an empty read buffer prove it is the full object. Selected SHA-256: `d1a68c6f0fd82ef53566ddc62531ba71a3033e40b1a3b00a15eb94b9cbce0c32`. Apply [MA273](MA273/patches/selected.patch) after MA271; the ingest pipeline and all other SHA paths are unchanged.
