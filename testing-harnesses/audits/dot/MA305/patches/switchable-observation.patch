@@ -1,0 +1,22 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -30397,12 +30397,18 @@
+ 	for _, cp := range page.commonPrefixes {
+ 		result.CommonPrefixes = append(result.CommonPrefixes, xmlCommonPrefix{Prefix: enc(cp)})
+ 	}
+-	writeListObjectsV2XML(w, result)
++	if ma305StockListXML.Load() {
++		writeXML(w, http.StatusOK, result)
++	} else {
++		writeListObjectsV2XML(w, result)
++	}
+ }
+ 
+ // writeListObjectsV2XML keeps the fixed V2 schema and the standard XML
+ // text escaping, without invoking reflection once per rendered field.
+ // Its caller still renders and checks every manifest before writing status.
++var ma305StockListXML atomic.Bool
++
+ func writeListObjectsV2XML(w http.ResponseWriter, page listBucketResult) {
+ 	w.Header().Set("Content-Type", "application/xml")
+ 	w.WriteHeader(http.StatusOK)
