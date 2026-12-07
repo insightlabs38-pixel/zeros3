@@ -1,0 +1,7 @@
+# LR272: native cold packs prefer ordinary readahead for 64 KiB
+
+The underlying descriptors were positively identified as already advised, and every timed group reused the open descriptor. **2,112 exact native reads / 576 batches**; all **288 mirrored cold pairs** passed same work, eviction and cache proof. No engine setting changed and no remote or medium-internal claims.
+
+- Compared with the earlier synthetic 64 KiB staircase result, disabling readahead is **1.26–2.19× slower in every real 64 KiB lane/pair**, even with 5–77% fewer process-accounted bytes. For spaced HAR561, about **1.88 MB → 0.43 MB**, yet wall **1.71–1.94×**. Spaced HAR128 Zstd wall **1.69–1.73×**. Synthetic results did not transfer.
+- Real 4 KiB spaced HAR16 and HAR128 Zstd read about **39% and 59% fewer accounted bytes** and were faster in both mirrors (0.82–0.85×; 0.68–0.94×). HAR561 4 KiB still lost on latency despite a byte decrease. Adjacent 4 KiB varied or regressed. These are related fixtures, not independent coverage for a production selector.
+- **No default or selective policy change.** A worthwhile follow-up would observe actual pack file offsets and page overlap, outside the timer, so logical offset adjacency isn't mistaken for physical locality. Even then require realistic repeatable mixed and sequential controls. Restore stock behavior rather than choose a setting merely to lower reported bytes.

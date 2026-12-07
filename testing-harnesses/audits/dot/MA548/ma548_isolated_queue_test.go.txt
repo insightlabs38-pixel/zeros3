@@ -1,0 +1,22 @@
+package main
+
+import "testing"
+
+func TestMA548IsolatedBarrier(t *testing.T) {
+	other := repPQSeg{Kind: repPQSegData, Comp: repPQCompZstd, Off: 15, Total: 1}
+	hard := repPQSeg{Kind: repPQSegData, Comp: repPQcompHard, Off: 15, Total: 1}
+	for _, c := range []struct {
+		p        []repPQSeg
+		end      int64
+		isolated bool
+	}{
+		{nil, 20, true}, {[]repPQSeg{other, hard}, 20, true},
+		{[]repPQSeg{hard}, 20, false}, {[]repPQSeg{hard}, 15, true},
+		{[]repPQSeg{{Off: 15, Total: 0}, hard}, 20, false},
+		{[]repPQSeg{{Off: 15, Total: 0}}, 20, true},
+	} {
+		if repPQaloneBeforeBarrier(c.p, c.end) != c.isolated {
+			t.Fatal("incorrect native barrier")
+		}
+	}
+}

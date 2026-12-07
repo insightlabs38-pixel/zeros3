@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 	"testing"
 )
 
@@ -16,7 +17,15 @@ func TestMA543HardReplayCensus(t *testing.T) {
 			mustOK(t, err)
 			l := newAuthLab(t)
 			l.put(file, data)
+			enabled := strings.Contains(file, "brotli") || strings.Contains(file, "lz4_raw")
+			if enabled {
+				defer l.s.rep.hardCodecs.Store(l.s.rep.hardCodecs.Swap(true))
+			}
 			root, _, err := l.s.repConstructAt(l.man(file), nil, nil, 0, true)
+			if err != nil && enabled {
+				t.Logf("MA543 unsupported-input=%s optIn=true reason=%v", file, err)
+				return
+			}
 			mustOK(t, err)
 			src := l.s.newRepSource(root.Descs, nil)
 			c, err := (&repEnv{Limits: repProdLimits, Src: src}).open(root.Rep)
@@ -79,8 +88,8 @@ func TestMA543HardReplayCensus(t *testing.T) {
 					}
 					drain()
 				}
-				t.Logf("MA543 name=%s n=%d exact=%d hardJobs=%d runs=%d isolated=%d isolatedPreparedBytes=%d input=%x root=%x recipe=%x",
-					file, length, samples, allHard, allWindows, allIsolated, estimate, sha256.Sum256(data), root.Rep, sha256.Sum256(c.Rep.Recipe))
+				t.Logf("MA543 name=%s optIn=%t n=%d exact=%d hardJobs=%d runs=%d isolated=%d isolatedPreparedBytes=%d input=%x root=%x recipe=%x",
+					file, enabled, length, samples, allHard, allWindows, allIsolated, estimate, sha256.Sum256(data), root.Rep, sha256.Sum256(c.Rep.Recipe))
 			}
 		})
 	}

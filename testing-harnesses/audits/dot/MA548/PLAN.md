@@ -1,0 +1,5 @@
+# MA548: keep one proven-isolated hard 1 KiB replay inline
+
+Base MA524, non-default hard fixture support is deliberately enabled only inside owned test stores as in MA543. For range requests of ≤1 KiB, run a hard page inline only with an empty work queue and proof that the next nonzero overlapping segment is absent or a nonhard drain barrier. Preserve full page preparation, same global semaphore, same fresh compressor, same exact lengths and one ordered write; no borrowed result and no level/value clone when no other in-request worker can overlap it. Any non-singleton hard run remains parallel. No wire or format changes and no new codec configuration.
+
+Five real hard/ordinary fixture controls, 1/4/8/64 KiB, same roots/recipes and exact range reconstruction under mirrored aliases. Record per-cut parity and parallel exactness, and require a measurable 1 KiB allocation/CPU benefit for both Brotli and LZ4 plus no repeated effect in larger or ordinary lanes. Then target race, including existing parallel qualification, and standalone before considering selection. The original 4 KiB opportunity was negative, not retrospectively labeled positive.
