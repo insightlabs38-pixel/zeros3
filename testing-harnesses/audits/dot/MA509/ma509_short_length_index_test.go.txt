@@ -50,4 +50,24 @@ func TestMA509ExactLengthSlots(t *testing.T) {
 	if slots := repPQshortSizeIndex(m); slots != nil {
 		t.Fatal("probe limit not honored")
 	}
+	// An exact miss at the beginning of a long but cheaply constructed
+	// cluster exercises lookup fallback without causing insert fallback.
+	line := make([]repMember, 256)
+	for i := range line {
+		line[i].Role = repStored
+		binary.LittleEndian.PutUint64(line[i].SHA[:8], uint64(i))
+	}
+	index := repPQshortSizeIndex(line)
+	if index == nil {
+		t.Fatal("consecutive starting slots need no construction probes")
+	}
+	miss := line[0].SHA
+	miss[8] = 1
+	c := &repCall{Rep: &repObject{Members: line}}
+	if c.repPQindexedLength(miss, index) != -1 || c.declared == nil {
+		t.Fatal("bounded lookup did not use exact map fallback")
+	}
+	if repPQshortSizeIndex(make([]repMember, 255)) != nil || repPQshortSizeIndex(make([]repMember, 4097)) != nil {
+		t.Fatal("member table eligibility changed")
+	}
 }

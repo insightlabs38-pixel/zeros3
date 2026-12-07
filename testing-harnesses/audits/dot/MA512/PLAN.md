@@ -1,0 +1,4 @@
+# MA512: independently probe compact length table and same-binary drift
+With exact MA493 vs MA509, repeat real PyArrow-written Gisette widths 64/256/1,024 and plain/Snappy controls using the already pinned MA495 recipe/offset harness. Mirror two process triplets around an alias of the actual baseline binary; GOMAXPROCS1, preserve whole inputs and producer receipts. Compare ordinary allocation and CPU, and separately report no-GC. This tests an independent writer with four row groups, not another offset draw on HAR.
+
+Retain only if actual supported wide groups reduce allocation bytes while authoritative validation and no repeated small/control CPU losses remain; if CPU cannot be separated from same-binary drift, preserve evidence rather than claim acceleration. No persistent table or format change.
