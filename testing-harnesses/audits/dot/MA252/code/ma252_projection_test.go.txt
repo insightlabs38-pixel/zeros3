@@ -1,0 +1,121 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"os"
+	"path/filepath"
+	"reflect"
+	"runtime"
+	"testing"
+	"time"
+)
+
+func TestMA252ManifestMemoPanel(t *testing.T) {
+	for _, kind := range []string{"stable-json", "rolling-bin", "wide-bin", "one-shot"} {
+		srv, _, closeFn := newInspectTestServer(t)
+		s := srv.store
+		s.writeBinaryManifests = kind != "stable-json"
+		count, waves := 42, 12
+		if kind == "wide-bin" {
+			count, waves = 15, 6
+		}
+		if kind == "one-shot" {
+			count, waves = 170, 0
+		}
+		for w := range waves + 1 {
+			d := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: fmt.Sprintf("00000000-0000-7000-8000-%012d", w+1), SourceBucket: "b", CreatedAt: time.Unix(int64(w+1), 0).UTC()}
+			for i := range count {
+				key := fmt.Sprintf("key%04d", i)
+				if w == 0 || kind == "rolling-bin" && i%5 == w%5 {
+					n := 30000 + i%17*1111
+					if kind == "wide-bin" {
+						n = 2 << 20
+					}
+					mustPutObject(t, s, "b", key, genRandomBytes(int64(i+w*count+1), n), "application/octet-stream", nil)
+				}
+				o, man, e := s.HeadObject("b", key)
+				if e != nil {
+					t.Fatal(e)
+				}
+				d.Entries = append(d.Entries, snapshotEntryV1{Key: key, ManifestUUID: o.manifestUUID, ManifestSHA256: fmt.Sprintf("%x", o.manifestSHA256), Size: man.TotalLength, ETag: man.ETag, ContentType: man.ContentType})
+			}
+			if waves > 0 {
+				if e := s.publishSnapshot(d); e != nil {
+					t.Fatal(e)
+				}
+			}
+		}
+		want, e := s.computeChunkRootMembership()
+		if e != nil {
+			t.Fatal(e)
+		}
+		for rep := range 7 {
+			for j := range 4 {
+				m := (rep + j) % 4
+				runtime.GC()
+				var x, y runtime.MemStats
+				runtime.ReadMemStats(&x)
+				start := time.Now()
+				views, e := s.captureDiagnosticRoots251()
+				if e != nil {
+					t.Fatal(e)
+				}
+				var c diagnosticManifestMemo252
+				out, e := s.computeDiagnosticMembership252(views, m, &c)
+				ns := time.Since(start).Nanoseconds()
+				runtime.ReadMemStats(&y)
+				if e != nil || !reflect.DeepEqual(want, out) {
+					t.Fatal(kind, m, e)
+				}
+				fmt.Printf("MA252 %s %d %d %d %d %d %d %d %d %d\n", kind, rep, m, len(out), c.reads, c.parses, c.hits, y.TotalAlloc-x.TotalAlloc, y.Mallocs-x.Mallocs, ns)
+			}
+		}
+		o, _, e := s.HeadObject("b", "key0000")
+		if e != nil {
+			t.Fatal(e)
+		}
+		good, e := s.loadManifestBytes(o.manifestUUID, o.manifestSHA256)
+		if e != nil {
+			t.Fatal(e)
+		}
+		loose, e := OpenStore(t.TempDir())
+		if e != nil {
+			t.Fatal(e)
+		}
+		path := filepath.Join(loose.root, "manifests", o.manifestUUID+".json")
+		if e = os.MkdirAll(filepath.Dir(path), 0700); e != nil {
+			t.Fatal(e)
+		}
+		if e = os.WriteFile(path, good, 0600); e != nil {
+			t.Fatal(e)
+		}
+
+		var memo diagnosticManifestMemo252
+		for range 3 {
+			if _, e = memo.chunks(loose, o.manifestUUID, o.manifestSHA256, 1); e != nil {
+				t.Fatal(e)
+			}
+		}
+		if memo.hits != 2 {
+			t.Fatal("memo not exercised", memo.hits)
+		}
+		for _, bad := range [][]byte{[]byte("{"), bytes.Repeat([]byte{0}, len(good))} {
+			if e = os.WriteFile(path, bad, 0600); e != nil {
+				t.Fatal(e)
+			}
+			_, e = loose.readVerifiedManifest(o.manifestUUID, o.manifestSHA256)
+			_, x := memo.chunks(loose, o.manifestUUID, o.manifestSHA256, 1)
+			if e == nil || x == nil || e.Error() != x.Error() {
+				t.Fatal(kind, "stale decoded projection hid changed bytes", e, x)
+			}
+		}
+		if e = os.WriteFile(path, good, 0600); e != nil {
+			t.Fatal(e)
+		}
+		if e = loose.Close(); e != nil {
+			t.Fatal(e)
+		}
+		closeFn()
+	}
+}

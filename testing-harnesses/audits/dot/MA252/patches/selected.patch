@@ -1,0 +1,81 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -50844,6 +50844,53 @@
+ 	}
+ 	return s.computeCapturedDiagnosticMembership251(views)
+ }
++
++// Only successful chunk projections are kept, for a single diagnostic
++// request. Every use still opens, reads and checks the authoritative bytes.
++type diagnosticManifestMemo252 struct {
++	cache map[[32]byte][]chunkRef
++	bytes int
++}
++
++func (c *diagnosticManifestMemo252) read(s *Store, id string, want [32]byte) ([]chunkRef, error) {
++	if c == nil {
++		m, e := s.readVerifiedManifest(id, want)
++		return m.Chunks, e
++	}
++	raw, e := s.loadManifestBytes(id, want)
++	if e != nil {
++		return nil, fmt.Errorf("%w: %v", errManifestUnavailable, e)
++	}
++	got := sha256.Sum256(raw)
++	if chunks, ok := c.cache[want]; ok && want == got {
++		return chunks, nil
++	}
++	var m manifestV1
++	if e := unmarshalManifest(raw, &m); e != nil {
++		return nil, fmt.Errorf("%w: manifest %s is corrupt: %v", errManifestUnavailable, id, e)
++	}
++	if got != want {
++		return nil, fmt.Errorf("%w: manifest %s hash mismatch", errManifestUnavailable, id)
++	}
++	// Conservative upper charge for chunk string backing plus slice cells.
++	charge := 128 + int64(cap(m.Chunks))*96
++	if len(c.cache) < 128 && charge <= int64(2<<20-c.bytes) {
++		// The charge assumes canonical digest widths. A legacy parser
++		// can expose noncanonical strings; return but do not retain them.
++		for _, row := range m.Chunks {
++			if len(row.SHA256) != sha256.Size*2 {
++				return m.Chunks, nil
++			}
++		}
++		if c.cache == nil {
++			c.cache = map[[32]byte][]chunkRef{}
++		}
++		c.cache[want] = m.Chunks
++		c.bytes += int(charge)
++	}
++	return m.Chunks, nil
++}
++
+ func (s *Store) computeCapturedDiagnosticMembership251(views diagnosticRootViews251) (map[string]map[rootRef]bool, error) {
+ 	membership := map[string]map[rootRef]bool{}
+ 	add := func(root rootRef, sha string) {
+@@ -50889,6 +50936,10 @@
+ 		}
+ 	}
+ 	validSnaps, _ := s.scanSnapshots()
++	var memo *diagnosticManifestMemo252
++	if len(validSnaps) >= 2 {
++		memo = &diagnosticManifestMemo252{}
++	}
+ 	for _, snap := range validSnaps {
+ 		for _, se := range snap.Entries {
+ 			root := rootRef{"snapshot", snap.SnapshotID + ":" + se.Key}
+@@ -50896,11 +50947,11 @@
+ 			if err != nil {
+ 				continue
+ 			}
+-			man, err := s.readVerifiedManifest(se.ManifestUUID, sum)
++			chunks, err := memo.read(s, se.ManifestUUID, sum)
+ 			if err != nil {
+ 				continue
+ 			}
+-			for _, c := range man.Chunks {
++			for _, c := range chunks {
+ 				add(root, c.SHA256)
+ 			}
+ 		}

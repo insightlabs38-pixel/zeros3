@@ -1,0 +1,54 @@
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestMA252ForgoesInvalidatedOrOversizedProjection(t *testing.T) {
+	root := t.TempDir()
+	s, e := OpenStore(root)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer s.Close()
+	id := "00000000-0000-7000-8000-000000000099"
+	path := filepath.Join(root, "manifests", id+".json")
+	a := manifestV1{ManifestUUID: id, Chunks: []chunkRef{{SHA256: strings.Repeat("a", 64), Length: 12}}}
+	write := func(m manifestV1) [32]byte {
+		t.Helper()
+		b, e := json.Marshal(m)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if e = os.WriteFile(path, b, 0600); e != nil {
+			t.Fatal(e)
+		}
+		return sha256.Sum256(b)
+	}
+	h := write(a)
+	var c diagnosticManifestMemo252
+	if x, e := c.read(s, id, h); e != nil || len(x) != 1 || len(c.cache) != 1 {
+		t.Fatal("not cached", len(x), e)
+	}
+	a.Chunks[0].Length++
+	_ = write(a) // valid JSON, different authenticated raw image
+	if x, e := c.read(s, id, h); !errors.Is(e, errManifestUnavailable) || len(x) != 0 || !strings.Contains(fmt.Sprint(e), "hash mismatch") {
+		t.Fatal("stale hit", x, e)
+	}
+	a.Chunks = make([]chunkRef, 23000)
+	for i := range a.Chunks {
+		a.Chunks[i] = chunkRef{SHA256: fmt.Sprintf("%064x", i+1), Length: 1}
+	}
+	h = write(a)
+	var d diagnosticManifestMemo252
+	if x, e := d.read(s, id, h); e != nil || len(x) != 23000 || len(d.cache) != 0 || d.bytes != 0 {
+		t.Fatal("budget path", len(x), d.bytes, e)
+	}
+}

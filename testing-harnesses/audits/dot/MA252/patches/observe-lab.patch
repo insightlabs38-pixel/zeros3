@@ -1,0 +1,123 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -50908,6 +50908,120 @@
+ 	return membership, nil
+ }
+ 
++type diagnosticManifestMemo252 struct {
++	cache                     map[[32]byte][]chunkRef
++	seen                      map[[32]byte]bool
++	kept, reads, parses, hits int
++}
++
++func (c *diagnosticManifestMemo252) chunks(s *Store, id string, sha [32]byte, mode int) ([]chunkRef, error) {
++	c.reads++
++	if mode == 0 || mode == 3 {
++		c.parses++
++		m, e := s.readVerifiedManifest(id, sha)
++		return m.Chunks, e
++	}
++	raw, e := s.loadManifestBytes(id, sha)
++	if e != nil {
++		return nil, fmt.Errorf("%w: %v", errManifestUnavailable, e)
++	}
++	// Every use re-reads the authoritative file bytes and hashes them.
++	// Previously verified decoded rows can bypass only repeat parsing.
++	digest := sha256.Sum256(raw)
++	if v, ok := c.cache[sha]; ok && sha == digest {
++		c.hits++
++		return v, nil
++	}
++	c.parses++
++	var m manifestV1
++	if e := unmarshalManifest(raw, &m); e != nil {
++		return nil, fmt.Errorf("%w: manifest %s is corrupt: %v", errManifestUnavailable, id, e)
++	}
++	if digest != sha {
++		return nil, fmt.Errorf("%w: manifest %s hash mismatch", errManifestUnavailable, id)
++	}
++	known := mode == 1 || c.seen[sha]
++	if mode == 2 && len(c.seen) < 128 && !known {
++		if c.seen == nil {
++			c.seen = map[[32]byte]bool{}
++		}
++		c.seen[sha] = true
++	}
++	n := 128 + cap(m.Chunks)*96
++	if known && len(c.cache) < 128 && n <= 2<<20-c.kept {
++		if c.cache == nil {
++			c.cache = map[[32]byte][]chunkRef{}
++		}
++		c.cache[sha] = m.Chunks
++		c.kept += n
++	}
++	return m.Chunks, nil
++}
++
++func (s *Store) computeDiagnosticMembership252(views diagnosticRootViews251, mode int, c *diagnosticManifestMemo252) (map[string]map[rootRef]bool, error) {
++	membership := map[string]map[rootRef]bool{}
++	add := func(root rootRef, sha string) {
++		m, ok := membership[sha]
++		if !ok {
++			m = map[rootRef]bool{}
++			membership[sha] = m
++		}
++		m[root] = true
++	}
++
++	curObjs, histObjs, err := s.collectDiagnosticRoots251(views)
++	if err != nil {
++		return nil, err
++	}
++
++	for _, o := range curObjs {
++		root := rootRef{"current", o.bucket + "/" + o.key}
++		refs, err := c.chunks(s, o.entry.manifestUUID, o.entry.manifestSHA256, mode)
++		if err != nil {
++			continue
++		}
++		for _, c := range refs {
++			add(root, c.SHA256)
++		}
++	}
++	for _, o := range histObjs {
++		root := rootRef{"historical", fmt.Sprintf("%s/%s@%s", o.bucket, o.key, o.entry.versionID)}
++		refs, err := c.chunks(s, o.entry.manifestUUID, o.entry.manifestSHA256, mode)
++		if err != nil {
++			continue
++		}
++		for _, c := range refs {
++			add(root, c.SHA256)
++		}
++	}
++	for _, up := range views.uploads {
++		for _, p := range up.parts {
++			root := rootRef{"multipart", fmt.Sprintf("%s/part%d", up.uploadID, p.partNumber)}
++			for _, c := range p.chunks {
++				add(root, c.SHA256)
++			}
++		}
++	}
++	validSnaps, _ := s.scanSnapshots()
++	for _, snap := range validSnaps {
++		for _, se := range snap.Entries {
++			root := rootRef{"snapshot", snap.SnapshotID + ":" + se.Key}
++			sum, err := decodeHexSHA256(se.ManifestSHA256)
++			if err != nil {
++				continue
++			}
++			refs, err := c.chunks(s, se.ManifestUUID, sum, mode)
++			if err != nil {
++				continue
++			}
++			for _, c := range refs {
++				add(root, c.SHA256)
++			}
++		}
++	}
++	return membership, nil
++}
++
+ // chunkReachabilityInfo is one distinct chunk digest's store-wide
+ // sharing verdict: RootCount is the total number of distinct
+ // authoritative roots referencing it (always >=1 for a digest the
