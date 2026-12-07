@@ -14796,10 +14796,25 @@ func (r *binaryManifestReader) text() string {
 }
 
 func decodeBinaryManifest(data []byte) (manifestV1, error) {
+	m, _, err := decodeBinaryManifestRows(data, true)
+	return m, err
+}
+
+// decodeBinaryManifestRows applies decodeBinaryManifest's rules to data and also returns the validated chunk
+// rows (32-byte digest, 4-byte length). With refs false, m.Chunks stays nil (DF48: the mark reads the rows).
+func decodeBinaryManifestRows(data []byte, refs bool) (manifestV1, []byte, error) {
+	m, rows, err := decodeBinaryManifestCore(data, refs)
+	if err != nil {
+		rows = nil
+	}
+	return m, rows, err
+}
+
+func decodeBinaryManifestCore(data []byte, refs bool) (manifestV1, []byte, error) {
 	m := manifestV1{ManifestFormatVersion: manifestFormatVersion, CDCFormatVersion: cdcFormatVersion, HashAlgorithm: "sha256"}
 	if len(data) < manifestBinHeader || len(data) > maxManifestBin || string(data[:4]) != manifestBinMagic ||
 		data[4]&^15 != 0 || !allZero(data[5:8]) || binary.LittleEndian.Uint64(data[8:]) > math.MaxInt64 {
-		return m, errors.New("manifest binary: invalid header")
+		return m, nil, errors.New("manifest binary: invalid header")
 	}
 	flags := data[4]
 	m.VerifiedIngest = flags&8 != 0
@@ -14808,10 +14823,10 @@ func decodeBinaryManifest(data []byte) (manifestV1, error) {
 	m.ManifestUUID, m.VersionID, m.ContentType, m.ETag = r.text(), r.text(), r.text(), r.text()
 	stamp := r.text()
 	if err := m.CreatedAt.UnmarshalText([]byte(stamp)); err != nil || m.ManifestUUID == "" {
-		return m, errors.New("manifest binary: invalid identity or creation time")
+		return m, nil, errors.New("manifest binary: invalid identity or creation time")
 	}
 	if canonical, _ := m.CreatedAt.MarshalText(); string(canonical) != stamp {
-		return m, errors.New("manifest binary: noncanonical creation time")
+		return m, nil, errors.New("manifest binary: noncanonical creation time")
 	}
 	if flags&4 != 0 {
 		m.ObjectSHA256 = hex.EncodeToString(r.take(sha256.Size))
@@ -14823,36 +14838,38 @@ func decodeBinaryManifest(data []byte) (manifestV1, error) {
 	for i := range m.Metadata {
 		m.Metadata[i] = metadataKV{Key: r.text(), Value: r.text()}
 		if i > 0 && m.Metadata[i-1].Key >= m.Metadata[i].Key {
-			return m, errors.New("manifest binary: unordered metadata")
+			return m, nil, errors.New("manifest binary: unordered metadata")
 		}
 	}
 	n := r.count(len(r.rest) / manifestBinChunk)
 	rows := r.take(n * manifestBinChunk)
 	claimed := r.take(sha256.Size)
 	if r.err != nil {
-		return m, r.err
+		return m, nil, r.err
 	}
 	clid := manifestChunkListID(rows)
 	if len(r.rest) != 0 || !bytes.Equal(clid[:], claimed) || flags&1 != 0 && n != 0 || flags&2 != 0 && nm != 0 {
-		return m, errors.New("manifest binary: chunk-list identity, flags, or length mismatch")
+		return m, nil, errors.New("manifest binary: chunk-list identity, flags, or length mismatch")
 	}
-	if flags&1 == 0 {
+	if refs && flags&1 == 0 { // flags&1: a nil chunk list (n != 0 was refused above)
 		m.Chunks = make([]chunkRef, n)
 	}
 	var total int64
-	for i := range m.Chunks {
+	for i := range n {
 		row := rows[i*manifestBinChunk:]
 		length := int64(binary.LittleEndian.Uint32(row[32:]))
 		if length == 0 || length > cdcMaxChunkSize {
-			return m, errors.New("manifest binary: invalid chunk length")
+			return m, nil, errors.New("manifest binary: invalid chunk length")
 		}
-		m.Chunks[i] = chunkRef{SHA256: hex.EncodeToString(row[:32]), Length: length}
+		if refs {
+			m.Chunks[i] = chunkRef{SHA256: hex.EncodeToString(row[:32]), Length: length}
+		}
 		total += length
 	}
 	if total != m.TotalLength {
-		return m, errors.New("manifest binary: chunk lengths disagree with total")
+		return m, nil, errors.New("manifest binary: chunk lengths disagree with total")
 	}
-	return m, nil
+	return m, rows, nil
 }
 
 func unmarshalManifest(data []byte, dest *manifestV1) error {
@@ -14989,19 +15006,26 @@ func (s *Store) loadManifestBytes(id string, sha [32]byte) ([]byte, error) {
 
 // loadManifestBytesH is loadManifestBytes reading a packed record through h.
 func (s *Store) loadManifestBytesH(id string, sha [32]byte, h *packHandles) ([]byte, error) {
+	data, _, err := s.loadManifestBytesV(id, sha, h)
+	return data, err
+}
+
+// loadManifestBytesV is loadManifestBytesH also reporting that the bytes were proven to hash to sha (a
+// record read through casReadH is; a manifest file is not).
+func (s *Store) loadManifestBytesV(id string, sha [32]byte, h *packHandles) ([]byte, bool, error) {
 	var recErr error
 	if _, ok := s.packLookup(sha); ok {
 		data, err := s.casReadH(sha, nil, h)
 		if err == nil {
-			return data, nil
+			return data, true, nil
 		}
 		recErr = err
 	}
 	data, err := os.ReadFile(filepath.Join(s.root, "manifests", id+".json"))
 	if err != nil && recErr != nil {
-		return nil, recErr
+		return nil, false, recErr
 	}
-	return data, err
+	return data, false, err
 }
 
 // readManifestSHA is readManifest for callers that know the journal-recorded
@@ -18078,6 +18102,9 @@ type Store struct {
 	quar        packQuarantine
 	maintEvents atomic.Uint64
 	maintIdleAt atomic.Pointer[maintIdleKey]
+	// markMemo (DF48) holds the verified closures of the manifests the last online mark found live.
+	markMemo atomic.Pointer[markMemo]
+	markPass uint64 // online marks so far (under maintMu): selects the memo's fresh slice
 }
 
 // OpenStore opens the store rooted at root, initializing it (writing
@@ -24790,6 +24817,7 @@ type historyPruneVersion struct {
 	ArchivedAt time.Time `json:"archived_at"`
 	Reason     string    `json:"reason"`
 	seq        uint64
+	manSHA     [32]byte // DF48: the version's manifest, forgotten by the mark memo once pruned
 }
 
 // HistoryPruneResult is both the plan and, after ApplyHistoryPrune, the
@@ -24873,7 +24901,7 @@ func (s *Store) PlanHistoryPrune(opt historyPruneOptions) (HistoryPruneResult, e
 		for _, e := range selectPruneVersions(entries, opt.KeepLast, cutoff) {
 			res.Versions = append(res.Versions, historyPruneVersion{
 				Bucket: opt.Bucket, Key: key, VersionID: e.versionID, Size: e.size,
-				ArchivedAt: e.archivedAt.UTC(), Reason: e.reason, seq: e.seq,
+				ArchivedAt: e.archivedAt.UTC(), Reason: e.reason, seq: e.seq, manSHA: e.manifestSHA256,
 			})
 			res.SelectedLogicalBytes += e.size
 		}
@@ -24932,6 +24960,13 @@ func (s *Store) ApplyHistoryPrune(res *HistoryPruneResult) error {
 
 func (s *Store) applyHistoryPrune(res *HistoryPruneResult, frameTarget int) error {
 	defer s.purgeReadCaches()
+	defer func() { // whether or not every frame applied: forgetting only makes the next mark read more
+		shas := make([][32]byte, 0, len(res.Versions))
+		for _, v := range res.Versions {
+			shas = append(shas, v.manSHA)
+		}
+		s.markMemoForget(shas)
+	}()
 	if len(res.Versions) == 0 {
 		res.Applied = true
 		return nil
@@ -30616,6 +30651,7 @@ type reachabilityResult struct {
 	JournalRootCount    int // online maintenance: roots of the reconciled journal frames
 
 	ManifestsChecked int
+	ManifestsReused  int // DF48: closures taken from the previous mark without reading the manifest
 	ChunksChecked    int
 
 	// Chunk maps are read-only after the scan; healthy scans share their sets.
@@ -30801,6 +30837,126 @@ type reachManifest struct {
 
 func (m *reachManifest) chunkCount() int { return len(m.ends) }
 
+// ---- the mark memo (DF48) ---------------------------------------------------
+//
+// A manifest's closure (its chunk digests and lengths, object digest and size) is a pure function of its bytes,
+// which the root names by SHA-256. markMemo keeps, from one online mark to the next, the verdicts of the
+// manifests that mark found live and sound: bytes read in that mark and proven to hash to the key, then decoded
+// by analyzeManifest. A scheduled pass (MaintOptions.reuse) takes a closure from it instead of reading the
+// manifest again, so the live set is the one a full read computes. What a reuse gives up is the re-read
+// itself, i.e. noticing that stored manifest bytes were damaged since: every mark still reads the fresh slice
+// (one key in markMemoRotation, rotating per mark), misses, and every manifest of an explicit pass, and any
+// issue in a mark discards the memo, so the next mark reads everything. Authority bodies, representation roots,
+// snapshots, part lists, the journal and every chunk check are read as before.
+//
+// Lifetime: the memo is process memory, rebuilt by every mark from the manifests live at it (a deleted or
+// pruned object's closure leaves with the next mark, or at once by forget), dropped on damage, budgeted
+// (markMemoBytes; beyond it a manifest is simply read each pass) and never persisted.
+
+// markMemoRotation is the number of marks over which a scheduled pass re-reads every memoized manifest.
+var markMemoRotation = 8
+
+// markMemoBytes bounds the memo's estimated size; 0 disables it.
+var markMemoBytes int64 = 64 << 20
+
+type markMemo struct {
+	m     map[[32]byte]*reachManifest
+	bytes int64
+}
+
+// markMemoUse is one mark's use of the memo: prev answers reuse, next collects this mark's sound verdicts.
+type markMemoUse struct {
+	prev   *markMemo
+	next   *markMemo
+	slice  byte // keys with sha[0]%rotation == slice are read fresh
+	rot    int
+	reused atomic.Int64
+}
+
+func markMemoCost(v *reachManifest) int64 { return int64(len(v.sums)+8*len(v.ends)+len(v.objSHA)) + 160 }
+
+// reuse returns the previous mark's verdict for sha, or nil when the manifest is to be read.
+func (u *markMemoUse) reuse(sha [32]byte) *reachManifest {
+	if u == nil || u.prev == nil || int(sha[0])%u.rot == int(u.slice) {
+		return nil
+	}
+	v := u.prev.m[sha]
+	if v != nil {
+		u.reused.Add(1)
+	}
+	return v
+}
+
+// keep records a sound verdict of this mark (the merge calls it for every live root that names one).
+func (u *markMemoUse) keep(sha [32]byte, v *reachManifest, res *reachabilityResult) {
+	if u == nil || !v.loaded || !v.ok || v.sha != sha || len(v.issues) > 0 {
+		return
+	}
+	if _, dup := u.next.m[sha]; dup {
+		return
+	}
+	c := markMemoCost(v)
+	if u.next.bytes+c > markMemoBytes {
+		return
+	}
+	u.next.m[sha] = v
+	u.next.bytes += c
+}
+
+// markMemoFor prepares the memo for one online mark (under maintMu).
+func (s *Store) markMemoFor(opt MaintOptions) *markMemoUse {
+	if markMemoBytes <= 0 {
+		s.markMemo.Store(nil)
+		return nil
+	}
+	s.markPass++
+	rot := max(markMemoRotation, 1)
+	u := &markMemoUse{rot: rot, slice: byte(s.markPass % uint64(rot))}
+	if opt.reuse {
+		u.prev = s.markMemo.Load()
+	}
+	n := 0
+	if u.prev != nil {
+		n = len(u.prev.m)
+	}
+	u.next = &markMemo{m: make(map[[32]byte]*reachManifest, n)}
+	return u
+}
+
+// markMemoDone installs the mark's memo when the mark found no issue, else drops the memo.
+func (s *Store) markMemoDone(u *markMemoUse, rr *reachabilityResult) {
+	if u == nil {
+		return
+	}
+	rr.ManifestsReused = int(u.reused.Load())
+	if rr.OK() {
+		s.markMemo.Store(u.next)
+	} else {
+		s.markMemo.Store(nil)
+	}
+}
+
+// markMemoForget drops the memo's closures of manifests that stopped being roots outside a mark (prune).
+func (s *Store) markMemoForget(shas [][32]byte) {
+	for {
+		cur := s.markMemo.Load()
+		if cur == nil || len(shas) == 0 {
+			return
+		}
+		next := &markMemo{m: make(map[[32]byte]*reachManifest, len(cur.m)), bytes: cur.bytes}
+		maps.Copy(next.m, cur.m)
+		for _, sha := range shas {
+			if v := next.m[sha]; v != nil {
+				next.bytes -= markMemoCost(v)
+				delete(next.m, sha)
+			}
+		}
+		if s.markMemo.CompareAndSwap(cur, next) {
+			return
+		}
+	}
+}
+
 func (m *reachManifest) chunkRefs() []chunkRef {
 	refs := make([]chunkRef, len(m.ends))
 	var prev int64
@@ -30815,7 +30971,7 @@ func (m *reachManifest) chunkRefs() []chunkRef {
 // storage and judges it. The subject of each issue is supplied by the merge.
 func (s *Store) analyzeManifest(uuid string, sha [32]byte, h *packHandles) *reachManifest {
 	m := &reachManifest{}
-	data, rerr := s.loadManifestBytesH(uuid, sha, h)
+	data, verified, rerr := s.loadManifestBytesV(uuid, sha, h)
 	if rerr != nil {
 		kind, detail := "invalid", rerr.Error()
 		if os.IsNotExist(rerr) {
@@ -30827,12 +30983,33 @@ func (s *Store) analyzeManifest(uuid string, sha [32]byte, h *packHandles) *reac
 		return m
 	}
 	m.loaded = true
-	m.sha = sha256.Sum256(data)
+	if verified {
+		m.sha = sha // casReadH hashed these bytes
+	} else {
+		m.sha = sha256.Sum256(data)
+	}
 	bad := func(detail string) { m.issues = append(m.issues, VerifyIssue{Kind: "invalid", Detail: detail}) }
 
 	var man manifestV1
 	fast := false
-	if pre, post, sums, ends, ok := scanCanonicalChunks(data); ok {
+	if bytes.HasPrefix(data, []byte(manifestBinMagic)) {
+		// DF48: the binary rules of decodeBinaryManifest, reading the validated rows directly.
+		bm, rows, err := decodeBinaryManifestRows(data, false)
+		if err != nil {
+			bad("manifest binary does not parse: " + err.Error())
+			return m
+		}
+		n := len(rows) / manifestBinChunk
+		m.sums, m.ends = make([]byte, 32*n), make([]int64, n)
+		var end int64
+		for i := range n {
+			row := rows[i*manifestBinChunk:]
+			copy(m.sums[i*32:], row[:32])
+			end += int64(binary.LittleEndian.Uint32(row[32:]))
+			m.ends[i] = end
+		}
+		man, fast = bm, true
+	} else if pre, post, sums, ends, ok := scanCanonicalChunks(data); ok {
 		// Canonical chunk list (what json.Marshal writes): decode the chunk records
 		// into binary and everything around them with encoding/json.
 		spliced := make([]byte, 0, len(pre)+2+len(post))
@@ -30953,6 +31130,8 @@ type reachOpts struct {
 	// mark, for an online pass, supplies the roots captured at T0 plus the
 	// roots of the reconciled journal frames instead of the current namespace.
 	mark *maintMark
+	// memo (online passes only, DF48) supplies verified closures of the previous mark and collects this one's.
+	memo *markMemoUse
 }
 
 // maintMark is the root set of an online pass (section 13d2).
@@ -31108,12 +31287,18 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 		}
 	}
 	verdicts := make([]*reachManifest, len(uniq))
+	res.ReferencedManifests = make(map[string]bool, len(uniq))
+	res.ManifestSHA = make(map[string][32]byte, len(uniq))
 	analyzeBlock := func(ub, ue int) {
 		// Inline manifests are records of packs: visit them in physical order so a
 		// worker's run of consecutive manifests lives in one pack.
-		visit := make([]int32, ue-ub)
-		for i := range visit {
-			visit[i] = int32(ub + i)
+		visit := make([]int32, 0, ue-ub)
+		for i := ub; i < ue; i++ {
+			if v := o.memo.reuse(steps[uniq[i]].sha); v != nil {
+				verdicts[i] = v // DF48: a verified closure of the previous mark; nothing to read
+				continue
+			}
+			visit = append(visit, int32(i))
 		}
 		if ps := s.packSnap(); len(ps.packs) > 0 {
 			type pos struct {
@@ -31121,11 +31306,11 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 				off  uint64
 			}
 			where := make([]pos, ue-ub)
-			for i := range where {
-				if loc, ok := ps.lookup(steps[uniq[ub+i]].sha); ok {
-					where[i] = pos{loc.pack, loc.off}
+			for _, i := range visit {
+				if loc, ok := ps.lookup(steps[uniq[i]].sha); ok {
+					where[int(i)-ub] = pos{loc.pack, loc.off}
 				} else {
-					where[i] = pos{-1, 0} // a manifest file
+					where[int(i)-ub] = pos{-1, 0} // a manifest file
 				}
 			}
 			slices.SortFunc(visit, func(a, b int32) int {
@@ -31212,7 +31397,6 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 				// A snapshot entry counts as a root where it was enumerated (above).
 				ui := st.aux
 				v := verdicts[ui]
-				subject := st.subject()
 				var cachedSHA [32]byte // a manifest that could not be read has no digest to match
 				why := func() string {
 					if len(v.issues) > 0 {
@@ -31223,7 +31407,7 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 				if !seenManifest[ui] {
 					seenManifest[ui] = true
 					for _, iss := range v.issues {
-						res.addIssue(iss.Kind, subject, iss.Detail)
+						res.addIssue(iss.Kind, st.subject(), iss.Detail)
 					}
 					if !v.loaded {
 						if o.cur != nil && st.scope == scopeCurrent {
@@ -31237,7 +31421,7 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 					cachedSHA = v.sha
 				}
 				if cachedSHA != st.sha {
-					res.addIssue("corrupt", subject, "manifest file sha256 does not match this root's recorded reference")
+					res.addIssue("corrupt", st.subject(), "manifest file sha256 does not match this root's recorded reference")
 					if o.cur != nil && st.scope == scopeCurrent {
 						o.cur(st.bucket, st.key, st.size, nil, "manifest "+st.uuid+" hash mismatch")
 					}
@@ -31249,6 +31433,7 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 					}
 					break
 				}
+				o.memo.keep(st.sha, v, &res)
 				if o.cur != nil && st.scope == scopeCurrent {
 					o.cur(st.bucket, st.key, st.size, v, "")
 				}
@@ -36862,7 +37047,7 @@ func (s *Store) maintBegin() (*maintEpoch, error) {
 	// Events are read before T0: a file an uncounted event wrote is older than T0.
 	events := s.maintEvents.Load()
 	ep := &maintEpoch{t0: time.Now(), packs0: map[[2]string]bool{}}
-	ep.idle = maintIdleKey{events: events, at: ep.t0}
+	ep.idle = maintIdleKey{events: events, at: ep.t0, policy: s.tierPolicyStamp()}
 	s.commitMu.Lock()
 	defer s.commitMu.Unlock()
 	s.mu.Lock()
@@ -37267,10 +37452,34 @@ type maintIdleKey struct {
 	packs  uint64 // order-independent hash of the sealed packs in the locator
 	npacks int
 	at     time.Time
+	// DF48: inputs outside the journal and the event count. policy is the tier policy file's identity (an
+	// edit by another process changes placement); due is when work the pass saw but could not do yet becomes
+	// due (a staging file not old enough to sweep), zero for none.
+	policy policyStamp
+	due    time.Time
+}
+
+// policyStamp identifies the tier policy file as stat sees it (a rewrite renames a new file into place).
+type policyStamp struct {
+	present     bool
+	ino         uint64
+	size, mtime int64
+}
+
+func (s *Store) tierPolicyStamp() policyStamp {
+	fi, err := os.Stat(filepath.Join(s.root, tierPolicyFileName))
+	if err != nil {
+		return policyStamp{present: !os.IsNotExist(err), ino: math.MaxUint64} // unreadable: never equal to a readable stamp
+	}
+	ps := policyStamp{present: true, size: fi.Size(), mtime: fi.ModTime().UnixNano()}
+	if st, ok := fi.Sys().(*syscall.Stat_t); ok {
+		ps.ino = uint64(st.Ino)
+	}
+	return ps
 }
 
 func (k maintIdleKey) same(o maintIdleKey) bool {
-	return k.jSeq == o.jSeq && k.events == o.events && k.packs == o.packs && k.npacks == o.npacks
+	return k.jSeq == o.jSeq && k.events == o.events && k.packs == o.packs && k.npacks == o.npacks && k.policy == o.policy
 }
 
 // maintTouch counts an event outside the journal that can make garbage. Call
@@ -37310,10 +37519,10 @@ func sealedPackHash(st *packState) (uint64, int) {
 // found nothing to do, recently enough, and nothing has changed since its mark.
 func (s *Store) maintIdle() bool {
 	k := s.maintIdleAt.Load()
-	if k == nil || time.Since(k.at) >= maintIdleRecheck {
+	if k == nil || time.Since(k.at) >= maintIdleRecheck || !k.due.IsZero() && !time.Now().Before(k.due) {
 		return false
 	}
-	cur := maintIdleKey{events: s.maintEvents.Load()}
+	cur := maintIdleKey{events: s.maintEvents.Load(), policy: s.tierPolicyStamp()}
 	_, cur.jSeq = s.journalEnd()
 	cur.packs, cur.npacks = sealedPackHash(s.packSnap())
 	return cur.same(*k)
@@ -37366,6 +37575,9 @@ type MaintOptions struct {
 	// packs join the pass's rewrites, then local cold packs are offloaded and
 	// retired remote objects collected when the store has a remote.
 	Placement bool `json:"placement,omitempty"`
+	// reuse lets the mark take verified manifest closures from the previous mark (DF48). The runner sets it
+	// for scheduled passes; an explicit pass reads every manifest.
+	reuse bool
 }
 
 // multipartExpiryRule implements locally configured
@@ -37461,6 +37673,7 @@ type MaintReport struct {
 	WriterWaitMS int64 `json:"writer_wait_ms"`
 	ReaderWaitMS int64 `json:"reader_wait_ms"`
 	ScanMS       int64 `json:"scan_ms"`
+	MarkReused   int   `json:"mark_reused,omitempty"` // manifests whose verified closure came from the previous mark (DF48)
 	YieldMicros  int64 `json:"yield_us,omitempty"`
 	PaceMicros   int64 `json:"pace_us,omitempty"`
 
@@ -37704,10 +37917,14 @@ func (s *Store) maintainPass(ctx context.Context, opt MaintOptions) (rep MaintRe
 		rep.Placement = &PlacementReport{}
 		tg, obs = s.maintPlacementTargets(rep.Placement)
 	}
-	rr, err := s.reachabilityScanOpts(reachOpts{obs: obs, mark: &maintMark{ep: ep, mans: mans, parts: parts, jEnd: jEnd}})
+	memo := s.markMemoFor(opt)
+	rr, err := s.reachabilityScanOpts(reachOpts{obs: obs, mark: &maintMark{ep: ep, mans: mans, parts: parts, jEnd: jEnd}, memo: memo})
 	if err != nil {
+		s.markMemo.Store(nil)
 		return rep, err
 	}
+	s.markMemoDone(memo, &rr)
+	rep.MarkReused = rr.ManifestsReused
 	rep.ScanMS = time.Since(t).Milliseconds()
 	rep.JournalRoots, rep.LiveSetOK, rep.Issues = rr.JournalRootCount, rr.OK(), rr.Issues
 	// Section 13d3: an unresolved root stops all deletion; damaged live chunks
@@ -37873,7 +38090,9 @@ func (s *Store) maintainPass(ctx context.Context, opt MaintOptions) (rep MaintRe
 		return rep, err
 	}
 	if opt.GC {
-		rep.TmpFilesDeleted += s.maintSweepTmp(ep.t0)
+		n, due := s.maintSweepTmp(ep.t0)
+		rep.TmpFilesDeleted += n
+		ep.idle.due = due
 	}
 	fireTestHook(hookMaintRetired)
 	return rep, nil
@@ -38517,8 +38736,11 @@ func (s *Store) maintRetireGrouped(part []doomedFile, keys [][32]byte, rep *Main
 // them). Namespace checkpoint staging belongs to the consolidator.
 var maintStagingPrefixes = []string{"cas-", "zs3-", "pack-", "rep-", "auth-", "scrub-repair-", "recall-", "stub-"} // F8-003: remote recall and offload staging
 
-func (s *Store) maintSweepTmp(t0 time.Time) int {
+// It also returns when the youngest staging file it left becomes old enough to sweep (zero: none left), so
+// the dirty gate runs a pass then (DF48).
+func (s *Store) maintSweepTmp(t0 time.Time) (int, time.Time) {
 	n := 0
+	var due time.Time
 	cut := t0.Add(-10 * time.Minute)
 	if o := s.openedAt.Add(-time.Minute); o.After(cut) && o.Before(t0) {
 		cut = o
@@ -38533,12 +38755,23 @@ func (s *Store) maintSweepTmp(t0 time.Time) int {
 			if e.IsDir() || !strings.HasSuffix(name, ".tmp") || !slices.ContainsFunc(maintStagingPrefixes, func(p string) bool { return strings.HasPrefix(name, p) }) {
 				continue
 			}
-			if fi, err := e.Info(); err == nil && fi.ModTime().Before(cut) && os.Remove(filepath.Join(dir, name)) == nil {
-				n++
+			fi, err := e.Info()
+			if err != nil {
+				continue
+			}
+			if fi.ModTime().Before(cut) {
+				if os.Remove(filepath.Join(dir, name)) == nil {
+					n++
+				}
+				continue
+			}
+			// Left for now: sweepable once ten minutes older than a later pass's T0.
+			if at := fi.ModTime().Add(10*time.Minute + time.Second); due.IsZero() || at.Before(due) {
+				due = at
 			}
 		}
 	}
-	return n
+	return n, due
 }
 
 // ---- background runner ----------------------------------------------------
@@ -38743,20 +38976,27 @@ func (r *maintRunner) loop(ctx context.Context) {
 				continue
 			}
 		case <-r.kick:
+			r.passWith(ctx, false) // an explicit request reads every manifest (DF48)
+			continue
 		}
 		r.pass(ctx)
 	}
 }
 
 // pass runs one maintenance pass (after the configured history prune).
-func (r *maintRunner) pass(ctx context.Context) {
+func (r *maintRunner) pass(ctx context.Context) { r.passWith(ctx, true) }
+
+// passWith: scheduled lets the mark reuse the previous mark's verified closures (MaintOptions.reuse).
+func (r *maintRunner) passWith(ctx context.Context, scheduled bool) {
 	r.mu.Lock()
 	r.running = true
 	r.mu.Unlock()
 	if r.keepLast >= 0 {
 		r.s.maintPruneHistory(r.keepLast)
 	}
-	rep, err := r.s.maintainOnline(ctx, r.opt)
+	opt := r.opt
+	opt.reuse = scheduled
+	rep, err := r.s.maintainOnline(ctx, opt)
 	if q := r.sched; q != nil && err == nil {
 		q.release(func(sha [32]byte) (bool, error) {
 			rec, err := r.s.authLoad(sha)

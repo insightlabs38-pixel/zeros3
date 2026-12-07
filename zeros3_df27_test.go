@@ -458,7 +458,7 @@ func TestDF27SweepRemoteStaging(t *testing.T) {
 		mustOK(t, os.WriteFile(p, []byte("x"), 0o644))
 		mustOK(t, os.Chtimes(p, old, old))
 	}
-	if n := s.maintSweepTmp(time.Now()); n != 2 {
+	if n, _ := s.maintSweepTmp(time.Now()); n != 2 {
 		t.Fatalf("swept %d", n)
 	}
 	if _, err := os.Stat(filepath.Join(dir, "keep-1.tmp")); err != nil {
