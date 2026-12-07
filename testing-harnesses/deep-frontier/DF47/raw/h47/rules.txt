@@ -1,0 +1,64 @@
+R1 exact reads + verify -deep, all runs complete: fails=0 runs/cell=[3] -> PASS
+R2 cand dead-only context windows = 0 in every run: max=908 -> FAIL  (base: {('H47-bin', 'warm'): [0, 0, 0], ('H47-bin', 'cold'): [207, 0, 0], ('H47-crypto', 'warm'): [0, 0, 0], ('H47-crypto', 'cold'): [355, 0, 807], ('H47-rnd', 'warm'): [0, 0, 0], ('H47-rnd', 'cold'): [0, 0, 0], ('H47-small', 'warm'): [530, 0, 0], ('H47-small', 'cold'): [1151, 149, 582], ('synth:8000:640:4711', 'warm'): [0, 0, 0], ('synth:8000:640:4711', 'cold'): [4351, 4031, 5297]})
+  R3 H47-bin warm: cand 0.03 s / base 0.04 s = 0.796 (ok)
+  R3 H47-crypto warm: cand 1.21 s / base 1.39 s = 0.873 (ok)
+  R3 H47-rnd warm: cand 0.13 s / base 0.16 s = 0.776 (ok)
+  R3 H47-small warm: cand 2.41 s / base 2.30 s = 1.049 (ok)
+  R3 synth:8000:640:4711 warm: cand 7.95 s / base 6.90 s = 1.153 (over)
+R3 warm CPU vs base: geomean 0.918 <= 0.92, each <= 1.08 or +0.15 s -> FAIL
+  R4 H47-bin cold: cand 10.12 s / nocarry 14.02 s = 0.722 (ok)
+  R4 H47-crypto cold: cand 25.50 s / nocarry 22.10 s = 1.154 (over)
+  R4 H47-rnd cold: cand 0.69 s / nocarry 0.68 s = 1.016 (ok)
+  R4 H47-small cold: cand 12.66 s / nocarry 11.26 s = 1.125 (over)
+  R4 synth:8000:640:4711 cold: cand 30.44 s / nocarry 30.56 s = 0.996 (ok)
+R4 cold CPU vs nocarry: geomean 0.990 <= 1.03, each <= 1.1 or +0.3 s -> FAIL
+  R4b (disclosed) H47-bin cold: cand/base CPU 0.807
+  R4b (disclosed) H47-crypto cold: cand/base CPU 1.417
+  R4b (disclosed) H47-rnd cold: cand/base CPU 1.070
+  R4b (disclosed) H47-small cold: cand/base CPU 1.276
+  R4b (disclosed) synth:8000:640:4711 cold: cand/base CPU 1.241
+  R5 H47-bin warm: final alloc 1.0000, byte-epochs 1.0000 (ok)
+  R5 H47-bin cold: final alloc 1.0000, byte-epochs 1.0000 (ok)
+  R5 H47-crypto warm: final alloc 1.0000, byte-epochs 1.0004 (ok)
+  R5 H47-crypto cold: final alloc 0.9996, byte-epochs 0.9975 (ok)
+  R5 H47-rnd warm: final alloc 0.9997, byte-epochs 1.0000 (ok)
+  R5 H47-rnd cold: final alloc 1.0000, byte-epochs 1.0000 (ok)
+  R5 H47-small warm: final alloc 0.9993, byte-epochs 0.9978 (ok)
+  R5 H47-small cold: final alloc 0.9955, byte-epochs 0.9989 (ok)
+  R5 synth:8000:640:4711 warm: final alloc 0.9977, byte-epochs 1.0011 (ok)
+  R5 synth:8000:640:4711 cold: final alloc 1.0035, byte-epochs 1.0039 (ok)
+R5 bytes: each final/byte-epochs <= 1.010, aggregate final 0.9998 <= 1.003 -> PASS
+  R6 H47-bin warm: write bytes 1.0000 (ok)
+  R6 H47-bin cold: write bytes 0.9996 (ok)
+  R6 H47-crypto warm: write bytes 1.0039 (ok)
+  R6 H47-crypto cold: write bytes 0.9995 (ok)
+  R6 H47-rnd warm: write bytes 0.9992 (ok)
+  R6 H47-rnd cold: write bytes 0.9991 (ok)
+  R6 H47-small warm: write bytes 0.9993 (ok)
+  R6 H47-small cold: write bytes 0.9968 (ok)
+  R6 synth:8000:640:4711 warm: write bytes 1.0043 (ok)
+  R6 synth:8000:640:4711 cold: write bytes 1.0014 (ok)
+R6 maintenance write bytes each <= 1.03 (or +1 MiB) -> PASS
+  R7 H47-bin warm: GET p99 0.785 (ok)
+  R7 H47-bin cold: GET p99 0.996 (ok)
+  R7 H47-crypto warm: GET p99 1.226 (ok)
+  R7 H47-crypto cold: GET p99 0.979 (ok)
+  R7 H47-rnd warm: GET p99 0.776 (ok)
+  R7 H47-rnd cold: GET p99 1.396 (over)
+  R7 H47-small warm: GET p99 0.836 (ok)
+  R7 H47-small cold: GET p99 1.046 (ok)
+  R7 synth:8000:640:4711 warm: GET p99 0.927 (ok)
+  R7 synth:8000:640:4711 cold: GET p99 0.847 (ok)
+R7 final GET p99 each <= 1.30 -> FAIL
+  R8 H47-bin warm: files 18 vs 18 (ok)
+  R8 H47-bin cold: files 22 vs 22 (ok)
+  R8 H47-crypto warm: files 16 vs 16 (ok)
+  R8 H47-crypto cold: files 14 vs 14 (ok)
+  R8 H47-rnd warm: files 16 vs 16 (ok)
+  R8 H47-rnd cold: files 18 vs 18 (ok)
+  R8 H47-small warm: files 15 vs 15 (ok)
+  R8 H47-small cold: files 13 vs 13 (ok)
+  R8 synth:8000:640:4711 warm: files 17 vs 17 (ok)
+  R8 synth:8000:640:4711 cold: files 15 vs 15 (ok)
+R8 store files each <= 1.05x + 2 -> PASS
+SUMMARY R1=PASS R2=FAIL R3=FAIL R4=FAIL R5=PASS R6=PASS R7=FAIL R8=PASS

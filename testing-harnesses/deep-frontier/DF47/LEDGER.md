@@ -58,3 +58,17 @@
   25.0 MB, rnd 48 obj 9.4 MB); base.test 81307908, cand.test 9d7e1d97 (engine 5a4a523e); run started.
 - Heartbeat 00:24Z: lease until 2026-12-07T01:09:30Z
 - Heartbeat 00:35Z: lease until 2026-12-07T01:20:31Z; h47 42/90 runs
+- h47 (00:22-00:48Z, `raw/h47/rules.txt`): R1 PASS, **R2 FAIL** (cand max 908 dead-only windows), **R3 FAIL**
+  (warm geomean 0.918; synth 1.153 over), **R4 FAIL** (cold vs nocarry geomean 0.990; crypto 1.154, small 1.125),
+  R5 PASS, R6 PASS, **R7 FAIL** (rnd cold GET p99 1.396; 48 objects, noisy tail), R8 PASS. Candidate not adopted
+  as frozen. Diagnosis (post-holdout, `raw/h47/r2-diagnosis.txt`): every cand run with dead-only windows kept no
+  context (all keeps refused, 0 transported); the nocarry arm (no keep at all) shows the same windows
+  (crypto warm 844/496, cold 57/226 identical seeds): contexts in packs not rewritten that epoch, which still hold
+  their dead records under the 95% reclaim threshold -- incumbent behaviour, not a keep. The audit was over-broad.
+  R3/R4: no keep survived churn on h47 (cold 13-15 refusals per run, 0 kept; warm preset 0 kept), so the
+  live-decode precheck was pure waste (synth warm +8.6% vs nocarry, crypto cold +15%).
+- D47-D7 (revision, labeled post-holdout): dead-first screen -- before the live check, decode the family's dead
+  records (still in the doomed source packs, read only to test the context, never reused) and refuse at once if
+  any context window occurs in them; only a family with no such hit pays the live check (still required for a
+  keep, so acceptance stays exact). Audit corrected: count only contexts of packs holding no dead record. New dev
+  evidence and a fresh confirmation (h47b) are required; h47 receipts kept unedited.
