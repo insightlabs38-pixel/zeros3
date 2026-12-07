@@ -1,0 +1,5 @@
+# MA566: retain the sparse traversal, not the slab's discarded neighbors
+
+MA565 measured real warm candidates retaining 3× to 9× the logical bitset backing after normal filtering. Keep exactly the same coverage traversal, shares, eligibility and sorting as MA558, but allocate each candidate's private bitset only at the first match. Candidates filtered out no longer retain extra backing through another candidate. No shared arrays, no count/order/effect on threshold or on-disk data.
+
+Run above exact MA558 variant, with exact MA555 comparator, same existing MA558 whole/real-file pair oracle and two physical logical-process pins. Require complete bit/weight/rank parity. Need consistent meaningful CPU benefit compared with unchanged stock in both member inputs, while removing the measured structural retention penalty. Compare masked full scope separately if useful and keep late low-coverage filtering exact. No knee-jerk whole optimizer claim; compose only after actual applicable planner and current-stack qualification.

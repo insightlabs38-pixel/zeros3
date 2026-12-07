@@ -1,0 +1,28 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -107563,20 +107563,21 @@
+ 
+ // rankCoverageHybrid enumerates the same ordered candidate/feature pairs
+ // through small posting lists rather than independently looking them up.
+-// The caller caps the temporary word slab to 24 KiB.
++// Each retained result owns only its own initialized bitset.
+ func (x *rsIndex) rankCoverageHybrid(short []int32, tf []rsFeat, lt uint8, pl [][]int32, size int64, share []int32) []rsCand {
+ 	stride := (len(tf) + 63) / 64
+-	block := make([]uint64, len(short)*stride)
+ 	var local [48]rsCand
+ 	cs := local[:len(short)]
+ 	for j, u := range short {
+ 		l := max(lt, x.lvl[u])
+-		at := j * stride
+-		cs[j] = rsCand{u: u, lvl: l, w: int64(1) << l, share: share, bits: block[at : at+stride : at+stride]}
++		cs[j] = rsCand{u: u, lvl: l, w: int64(1) << l, share: share}
+ 	}
+ 	mark := func(j, i int) {
+ 		c := &cs[j]
+ 		if tf[i].lvl >= c.lvl {
++			if c.bits == nil {
++				c.bits = make([]uint64, stride)
++			}
+ 			c.bits[i/64] |= 1 << (i % 64)
+ 			c.cov += c.weight(i)
+ 		}

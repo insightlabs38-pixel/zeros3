@@ -1,0 +1,19 @@
+=== RUN   TestMA565RetainedCoverage
+=== RUN   TestMA565RetainedCoverage/curl-members
+    ma565_retained_coverage_linux_test.go:116: MA558 family=curl-members k=1 targets=416 nodes=5306 order=7b6f1be45210fa90bc41159206a8e60fbd1dbbb69dc50101417456f364424590
+    ma565_retained_coverage_linux_test.go:118: MA565 family=curl-members sharing=false targets=208 admitted=134 separateBits=13008 slabBits=39120 retainedExtra=26112 maxTargetExtra=1664
+    ma565_retained_coverage_linux_test.go:118: MA565 family=curl-members sharing=true targets=208 admitted=134 separateBits=4616 slabBits=31256 retainedExtra=26640 maxTargetExtra=1664
+=== RUN   TestMA565RetainedCoverage/lua-members
+    ma565_retained_coverage_linux_test.go:116: MA558 family=lua-members k=1 targets=60 nodes=132 order=b249b844bfb2bc0cdc7f8e13bf76aad094863ec45106cd091b0dc0c246dc7ada
+    ma565_retained_coverage_linux_test.go:118: MA565 family=lua-members sharing=false targets=30 admitted=24 separateBits=2192 slabBits=19144 retainedExtra=16952 maxTargetExtra=1536
+    ma565_retained_coverage_linux_test.go:118: MA565 family=lua-members sharing=true targets=30 admitted=24 separateBits=2112 slabBits=18968 retainedExtra=16856 maxTargetExtra=1536
+=== RUN   TestMA565RetainedCoverage/whole-releases
+    ma565_retained_coverage_linux_test.go:116: MA558 family=whole-releases k=1 targets=12 nodes=6 order=603274e74a06519b4e4322baf5ad1ee08c15fb3cb614b0d862062a077303c9eb
+    ma565_retained_coverage_linux_test.go:118: MA565 family=whole-releases sharing=false targets=6 admitted=0 separateBits=0 slabBits=0 retainedExtra=0 maxTargetExtra=0
+    ma565_retained_coverage_linux_test.go:118: MA565 family=whole-releases sharing=true targets=6 admitted=0 separateBits=0 slabBits=0 retainedExtra=0 maxTargetExtra=0
+--- PASS: TestMA565RetainedCoverage (0.95s)
+    --- PASS: TestMA565RetainedCoverage/curl-members (0.84s)
+    --- PASS: TestMA565RetainedCoverage/lua-members (0.06s)
+    --- PASS: TestMA565RetainedCoverage/whole-releases (0.05s)
+PASS
+ok  	zeros3	0.964s
