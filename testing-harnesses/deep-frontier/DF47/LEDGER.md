@@ -74,3 +74,4 @@
   evidence and a fresh confirmation (h47b) are required; h47 receipts kept unedited.
 - Heartbeat 00:54Z: lease until 2026-12-07T01:39:19Z; D47-D7 dead screen + audit fix implemented; DF46/DF47 fixtures: deleted objects random (never sampled)
 - 01:01Z dev2 (revision, 2 reps): R2 0 dead windows; cold vs nocarry 0.96 geomean; warm gnet 0.92, synth = nocarry. Froze h47b; lease until 2026-12-07T01:46:25Z
+- Heartbeat 01:11Z: lease until 2026-12-07T01:56:44Z; h47b 32/90 (manifest ae3be332, cand.test dbc8fe0e, base.test 81315866)
