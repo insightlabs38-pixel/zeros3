@@ -1,0 +1,7 @@
+# LR157 primary full texts
+
+- [Shuai An et al., Caching with Monotonicity and Consistency](https://doi.org/10.1145/3845609), full ACM text, published November 2026. Its definition of a consistent multi-item read inspires the within-attempt reference-state check. No cache or ML policy transferred.
+- [Read Boundaries in Agent Memory: Consistency, Completeness, and Repair](https://arxiv.org/html/2611.19264v1), author preprint November 2026, full text. Compares unprotected, repeated, locked and optimistic validation paths and distinguishes explicit unavailability from a partially trustworthy answer. Our fixture is object-store reachability, not their recall benchmark.
+- [Yiming Zhang et al., Cheetah: Metadata Aggregation for Fast Object Storage without Distributed Ordering](https://www.cse.ust.hk/~kaichen/papers/cheetah-eurosys25.pdf), full EuroSys 2025 paper. Shows why grouping metadata into an atomic scope is distinct from independently validating each part; does not prove cross-category ZeroS3 atomicity.
+- [Data-Centric Serverless Computing with LambdaStore](https://www.mdpi.com/2674-113X/5/1/5), full 2026 article. Its validation and execution scopes motivate measuring retry and explicit refusal separately, rather than treating optimistic validation as free.
+- [Amazon S3 GetObject reference](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html): explicit version selection binds one object GET, not separate namespace-wide aggregate reads. Official protocol context, not counted among the four papers.
