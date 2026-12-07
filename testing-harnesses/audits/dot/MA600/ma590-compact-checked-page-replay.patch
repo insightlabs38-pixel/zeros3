@@ -1,0 +1,198 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -138847,9 +138847,18 @@
+ // ParsePageHeader parses one PageHeader from b (which may extend past it) and returns
+ // the page and the header length. ErrShort-wrapping errors mean b ended inside it.
+ func repPQParsePageHeader(b []byte, lim repPQLimits) (*repPQPage, error) {
++	p := new(repPQPage)
++	if err := repPQParsePageHeaderInto(b, lim, p); err != nil {
++		return nil, err
++	}
++	return p, nil
++}
++
++// Keep complete header validation independent of how the caller stores the result.
++func repPQParsePageHeaderInto(b []byte, lim repPQLimits, p *repPQPage) error {
+ 	lim = lim.norm()
+ 	r := repTCNewReader(b, lim.Thrift)
+-	p := &repPQPage{IsComp: true}
++	*p = repPQPage{IsComp: true}
+ 	var have [4]bool // type, uncompressed, compressed, one of the page-type structs
+ 	err := r.Struct(func(id int16, t repTCType) error {
+ 		var err error
+@@ -138937,27 +138946,27 @@
+ 		return err
+ 	})
+ 	if err != nil {
+-		return nil, repPQwrapTC(err)
++		return repPQwrapTC(err)
+ 	}
+ 	if !have[0] || !have[1] || !have[2] || !have[3] {
+-		return nil, repPQcorrupt("PageHeader lacks type, sizes or its page-type struct")
++		return repPQcorrupt("PageHeader lacks type, sizes or its page-type struct")
+ 	}
+ 	p.HdrLen = r.Pos()
+ 	if p.Type < repPQPageData || p.Type > repPQPageDataV2 {
+-		return nil, repPQcorrupt("page type %d", p.Type)
++		return repPQcorrupt("page type %d", p.Type)
+ 	}
+ 	if p.Uncomp < 0 || p.Comp < 0 || int64(p.Uncomp) > lim.MaxPage || int64(p.Comp) > lim.MaxPage {
+-		return nil, repPQlimitErr("page of %d/%d bytes", p.Comp, p.Uncomp)
++		return repPQlimitErr("page of %d/%d bytes", p.Comp, p.Uncomp)
+ 	}
+ 	if p.NumValues < 0 {
+-		return nil, repPQcorrupt("page of %d values", p.NumValues)
++		return repPQcorrupt("page of %d values", p.NumValues)
+ 	}
+ 	if p.Type == repPQPageDataV2 {
+ 		if p.DefLen < 0 || p.RepLen < 0 || int64(p.DefLen)+int64(p.RepLen) > int64(p.Uncomp) || int64(p.DefLen)+int64(p.RepLen) > int64(p.Comp) {
+-			return nil, repPQcorrupt("v2 level lengths %d+%d in a page of %d/%d", p.DefLen, p.RepLen, p.Comp, p.Uncomp)
++			return repPQcorrupt("v2 level lengths %d+%d in a page of %d/%d", p.DefLen, p.RepLen, p.Comp, p.Uncomp)
+ 		}
+ 	}
+-	return p, nil
++	return nil
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/meta.go
+@@ -139258,19 +139267,19 @@
+ // encodeLevels returns the definition-level bytes of a page (nil without levels): a v1
+ // page prefixes the hybrid stream with its uint32 length, a v2 page stores it raw.
+ func repPQencodeLevels(pg *repPQPage, c repPQcolSpec, defs []uint8, lay repPQlayout) ([]byte, bool) {
+-	return repPQencodeLevelFields(pg, c, defs, lay.LvlExpl, lay.LvlHdrs, lay.LvlPad)
++	return repPQencodeLevelFields(pg.Type, c, defs, lay.LvlExpl, lay.LvlHdrs, lay.LvlPad)
+ }
+ 
+-func (l repPQsegLayout) encodeLevels(pg *repPQPage, c repPQcolSpec, defs []uint8) ([]byte, bool) {
++func (l repPQsegLayout) encodeLevels(pg *repPQReplayPage, c repPQcolSpec, defs []uint8) ([]byte, bool) {
+ 	var hdr []uint64
+ 	var pad []uint32
+ 	if l.extra != nil {
+ 		hdr, pad = l.extra.LvlHdrs, l.extra.LvlPad
+ 	}
+-	return repPQencodeLevelFields(pg, c, defs, l.LvlExpl, hdr, pad)
++	return repPQencodeLevelFields(pg.Type, c, defs, l.LvlExpl, hdr, pad)
+ }
+ 
+-func repPQencodeLevelFields(pg *repPQPage, c repPQcolSpec, defs []uint8, expl bool, hdr []uint64, pad []uint32) ([]byte, bool) {
++func repPQencodeLevelFields(typ int32, c repPQcolSpec, defs []uint8, expl bool, hdr []uint64, pad []uint32) ([]byte, bool) {
+ 	if c.MaxDef == 0 {
+ 		return nil, true
+ 	}
+@@ -139278,7 +139287,7 @@
+ 	if !ok {
+ 		return nil, false
+ 	}
+-	if pg.Type == repPQPageDataV2 {
++	if typ == repPQPageDataV2 {
+ 		return h, true
+ 	}
+ 	return append(binary.LittleEndian.AppendUint32(make([]byte, 0, 4+len(h)), uint32(len(h))), h...), true
+@@ -139287,26 +139296,26 @@
+ // Port source: zeros3-z3/parquetz3/page.go
+ // encodeValues returns the value section of a data page.
+ func repPQencodeValues(pg *repPQPage, c repPQcolSpec, d *repPQdict, pc *repPQpageContent, lay repPQlayout) ([]byte, bool) {
+-	return repPQencodeValueFields(pg, c, d, pc, lay.ValExpl, lay.ValWidth, lay.ValBW, lay.Delta, lay.ValHdrs, lay.ValPad)
++	return repPQencodeValueFields(pg.Enc, c, d, pc, lay.ValExpl, lay.ValWidth, lay.ValBW, lay.Delta, lay.ValHdrs, lay.ValPad)
+ }
+ 
+-func (l repPQsegLayout) encodeValues(pg *repPQPage, c repPQcolSpec, d *repPQdict, pc *repPQpageContent) ([]byte, bool) {
++func (l repPQsegLayout) encodeValues(pg *repPQReplayPage, c repPQcolSpec, d *repPQdict, pc *repPQpageContent) ([]byte, bool) {
+ 	var delta []byte
+ 	var hdr []uint64
+ 	var pad []uint32
+ 	if l.extra != nil {
+ 		delta, hdr, pad = l.extra.Delta, l.extra.ValHdrs, l.extra.ValPad
+ 	}
+-	return repPQencodeValueFields(pg, c, d, pc, l.ValExpl, l.ValWidth, l.ValBW, delta, hdr, pad)
++	return repPQencodeValueFields(pg.Enc, c, d, pc, l.ValExpl, l.ValWidth, l.ValBW, delta, hdr, pad)
+ }
+ 
+-func repPQencodeValueFields(pg *repPQPage, c repPQcolSpec, d *repPQdict, pc *repPQpageContent, expl, width bool, bits int, delta []byte, hdr []uint64, pad []uint32) ([]byte, bool) {
++func repPQencodeValueFields(enc int32, c repPQcolSpec, d *repPQdict, pc *repPQpageContent, expl, width bool, bits int, delta []byte, hdr []uint64, pad []uint32) ([]byte, bool) {
+ 	switch {
+-	case pg.Enc == repPQEncDeltaLenBA:
++	case enc == repPQEncDeltaLenBA:
+ 		return repPQencodeDeltaLength(&pc.vals, delta)
+-	case pg.Enc == repPQEncPlain:
++	case enc == repPQEncPlain:
+ 		return repPQencodePlain(c, &pc.vals), true
+-	case repPQdictEnc(pg.Enc):
++	case repPQdictEnc(enc):
+ 		if d == nil || d.dup {
+ 			return nil, false
+ 		}
+@@ -139327,14 +139336,14 @@
+ 		}
+ 		h, ok := repPQhybridPart(idx, bw, expl, hdr, pad)
+ 		return append([]byte{byte(bw)}, h...), ok
+-	case pg.Enc == repPQEncRLE && c.Phys == repPQTBoolean:
++	case enc == repPQEncRLE && c.Phys == repPQTBoolean:
+ 		idx := make([]uint32, pc.vals.n)
+ 		for i := range idx {
+ 			idx[i] = uint32(pc.vals.buf[i] & 1)
+ 		}
+ 		h, ok := repPQhybridPart(idx, 1, expl, hdr, pad)
+ 		return append(binary.LittleEndian.AppendUint32(nil, uint32(len(h))), h...), ok
+-	case pg.Enc == repPQEncByteStrSplt:
++	case enc == repPQEncByteStrSplt:
+ 		w := c.width()
+ 		if w == 0 || c.Phys == repPQTBoolean {
+ 			return nil, false
+@@ -139609,6 +139618,12 @@
+ 
+ // Port source: zeros3-z3/parquetz3/recipe.go
+ // Seg is one segment of the recipe.
++// The immutable replay has already validated the complete raw header. Keep
++// just the original-width fields read during replay, without narrowing them.
++type repPQReplayPage struct {
++	Type, Comp, NumValues, Enc int32
++}
++
+ type repPQSeg struct {
+ 	Kind         uint8
+ 	Frame        []byte // SegFrame
+@@ -139624,7 +139639,7 @@
+ 	Stream       bool // the compression member is a streaming-Brotli recipe: the recipe is version 3 (set by the encoder only)
+ 
+ 	// derived by ParseRecipe (never serialized)
+-	Page       *repPQPage
++	Page       *repPQReplayPage
+ 	Off, Total int64
+ 	VPos, LPos uint64
+ 	DictSeg    int
+@@ -140020,7 +140035,7 @@
+ 	// parsed header. One previous equal-size-page header is enough for
+ 	// contiguous uncompressed columns without allocating a lookup map.
+ 	var lastHeader []byte
+-	var lastPage *repPQPage
++	var lastPage *repPQReplayPage
+ 	for i := uint64(0); i < nsegs && r.err == nil; i++ {
+ 		s := repPQSeg{Kind: r.byte(), DictSeg: -1}
+ 		switch s.Kind {
+@@ -140045,19 +140060,20 @@
+ 			}
+ 			pg := lastPage
+ 			if pg == nil || !bytes.Equal(lastHeader, s.Hdr) {
+-				var err error
+-				pg, err = repPQParsePageHeader(s.Hdr, lim)
+-				if err != nil || pg.HdrLen != len(s.Hdr) {
++				var full repPQPage
++				err := repPQParsePageHeaderInto(s.Hdr, lim, &full)
++				if err != nil || full.HdrLen != len(s.Hdr) {
+ 					r.fail("segment %d: page header (%v)", i, err)
+ 					break
+ 				}
++				pg = &repPQReplayPage{full.Type, full.Comp, full.NumValues, full.Enc}
+ 				lastHeader, lastPage = nil, nil
+-				if ncols > 32 && pg.Comp == pg.Uncomp {
++				if ncols > 32 && full.Comp == full.Uncomp {
+ 					lastHeader, lastPage = s.Hdr, pg
+ 				}
+ 			}
+ 			s.Page = pg
+-			s.Total = int64(pg.HdrLen) + int64(pg.Comp)
++			s.Total = int64(len(s.Hdr)) + int64(pg.Comp)
+ 			if pages++; pages > lim.MaxPages {
+ 				r.fail("more than %d pages", lim.MaxPages)
+ 			}

@@ -154,7 +154,7 @@ func TestMA601ConcurrentSignedRecipe(t *testing.T) {
 				tr.CloseIdleConnections()
 				runtime.GC()
 				runtime.ReadMemStats(&ending)
-				if exact.Load() != count {
+				if exact.Load() != int64(count) {
 					t.Fatal("receipt count mismatch")
 				}
 				slices.Sort(latency[:])
