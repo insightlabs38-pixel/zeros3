@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -85063,7 +85063,16 @@
+ )
+ 
+ func repZSReplayObservedMemory(w io.Writer, s *repZSSkeleton, unitStream io.Reader, plain io.Reader, after func(rf *repZSreplayFrame, fi, bi int, start int64) error, memory uint8) (int64, error) {
+-	units := bufio.NewReaderSize(unitStream, 1<<16)
++	buffer := 1 << 16
++	if memory != 0 {
++		// Only the in-memory Parquet caller can bound the remaining unit
++		// stream with Len. Keep the existing concrete reader and EOF
++		// handling; generic replays still use the ordinary buffer size.
++		if v, ok := unitStream.(*bytes.Reader); ok {
++			buffer = min(buffer, v.Len())
++		}
++	}
++	units := bufio.NewReaderSize(unitStream, buffer)
+ 	var n int64
+ 	put := func(b ...[]byte) error {
+ 		for _, p := range b {
