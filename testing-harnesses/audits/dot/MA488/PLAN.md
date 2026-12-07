@@ -1,0 +1,5 @@
+# MA488: avoid passing a 144 B layout value for every reconstructed page
+
+**Active.** MA486 reduces wide allocation volume using optional layout pointers, but small physical range controls have slower process CPU. The reconstruction helpers still copy a 144 B layout value as an argument, including its implicit zero value. Keep MA486's in-memory optional representation and unchanged wire and supply a pointer to a private read-only zero value or the present per-page layout. Existing producer analysis passes its own unchanged layout by address. No mutation, representation or validation change.
+
+Compare canonical, MA486 value argument, and MA488 pointer argument in mirrored process order. Use fixed-work physical byte comparison, 16/128/1,024 columns, and all 17 exact producer recipe hashes. Start from MA486's tested b87a5e00d9d5cc0589811419d67136d9404875112a7380f4f69bf86f94aa3091 source, apply the included differential patch, and regenerate the DF50 source identity. Keep unadopted unless the stored and narrow cases justify it.

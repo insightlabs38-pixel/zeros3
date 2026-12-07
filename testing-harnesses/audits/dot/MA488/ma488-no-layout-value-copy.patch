@@ -1,0 +1,65 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -136364,19 +136364,19 @@
+ 				std = lay
+ 				std.LvlExpl, std.ValExpl = spec.MaxDef > 0, repPQdictEnc(p.Enc) || p.Enc == repPQEncRLE
+ 			}
+-			lb, ok1 := repPQencodeLevels(p, spec, pc.defs, std)
+-			vb, ok2 := repPQencodeValues(p, spec, d, &pc, std)
++			lb, ok1 := repPQencodeLevels(p, spec, pc.defs, &std)
++			vb, ok2 := repPQencodeValues(p, spec, d, &pc, &std)
+ 			if !ok1 || !ok2 || !repPQsameBytes(lb, levels) || !repPQsameBytes(vb, values) {
+ 				ex := lay
+ 				ex.LvlExpl = spec.MaxDef > 0 && (!ok1 || !repPQsameBytes(lb, levels))
+-				lb, ok1 = repPQencodeLevels(p, spec, pc.defs, ex)
++				lb, ok1 = repPQencodeLevels(p, spec, pc.defs, &ex)
+ 				isIdx := repPQdictEnc(p.Enc) || p.Enc == repPQEncRLE
+ 				// values: the standard encoder with the stored width first, the run headers last
+ 				ex.ValExpl, ex.ValWidth = false, isIdx && !a.NoPredict
+-				vb, ok2 = repPQencodeValues(p, spec, d, &pc, ex)
++				vb, ok2 = repPQencodeValues(p, spec, d, &pc, &ex)
+ 				if !ok2 || !repPQsameBytes(vb, values) {
+ 					ex.ValExpl, ex.ValWidth = isIdx, false
+-					vb, ok2 = repPQencodeValues(p, spec, d, &pc, ex)
++					vb, ok2 = repPQencodeValues(p, spec, d, &pc, &ex)
+ 				}
+ 				if !ok1 || !ok2 || !repPQsameBytes(lb, levels) || !repPQsameBytes(vb, values) {
+ 					return repPQopq("page %d layout is not reproducible", pi)
+@@ -139015,7 +139015,7 @@
+ // Port source: zeros3-z3/parquetz3/page.go
+ // encodeLevels returns the definition-level bytes of a page (nil without levels): a v1
+ // page prefixes the hybrid stream with its uint32 length, a v2 page stores it raw.
+-func repPQencodeLevels(pg *repPQPage, c repPQcolSpec, defs []uint8, lay repPQlayout) ([]byte, bool) {
++func repPQencodeLevels(pg *repPQPage, c repPQcolSpec, defs []uint8, lay *repPQlayout) ([]byte, bool) {
+ 	if c.MaxDef == 0 {
+ 		return nil, true
+ 	}
+@@ -139031,7 +139031,7 @@
+ 
+ // Port source: zeros3-z3/parquetz3/page.go
+ // encodeValues returns the value section of a data page.
+-func repPQencodeValues(pg *repPQPage, c repPQcolSpec, d *repPQdict, pc *repPQpageContent, lay repPQlayout) ([]byte, bool) {
++func repPQencodeValues(pg *repPQPage, c repPQcolSpec, d *repPQdict, pc *repPQpageContent, lay *repPQlayout) ([]byte, bool) {
+ 	switch {
+ 	case pg.Enc == repPQEncDeltaLenBA:
+ 		return repPQencodeDeltaLength(&pc.vals, lay.Delta)
+@@ -139323,12 +139323,15 @@
+ 	DictSeg    int
+ }
+ 
+-// layout returns the implicit zero value when this segment has no overrides.
+-func (s *repPQSeg) layout() repPQlayout {
++// implicitPQLayout is immutable. Page encoding only reads the layout flags.
++var implicitPQLayout repPQlayout
++
++// layout returns the shared empty layout when this segment has no overrides.
++func (s *repPQSeg) layout() *repPQlayout {
+ 	if s.Lay == nil {
+-		return repPQlayout{}
++		return &implicitPQLayout
+ 	}
+-	return *s.Lay
++	return s.Lay
+ }
+ 
+ func (l repPQlayout) optional() *repPQlayout {

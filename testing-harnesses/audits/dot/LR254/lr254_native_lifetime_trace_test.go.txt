@@ -1,0 +1,74 @@
+package main
+
+import (
+	"compress/gzip"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"io"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+type lr254Record struct {
+	ID     string `json:"id"`
+	Stored int    `json:"stored"`
+	Plain  int    `json:"plain"`
+}
+
+func TestLR254NativeLifetimeTrace(t *testing.T) {
+	files, e := filepath.Glob(filepath.Join(os.Getenv("LR254_INPUT"), "*.tar.gz"))
+	mustOK(t, e)
+	if len(files) != 8 {
+		t.Fatalf("expected eight publisher artifacts, have %d", len(files))
+	}
+	out, e := os.Create(os.Getenv("LR254_TRACE"))
+	mustOK(t, e)
+	defer out.Close()
+	w := json.NewEncoder(out)
+	const capBytes = 80 << 20
+	for _, p := range files {
+		name := filepath.Base(p)
+		t.Run(name, func(t *testing.T) {
+			f, e := os.Open(p)
+			mustOK(t, e)
+			defer f.Close()
+			z, e := gzip.NewReader(f)
+			mustOK(t, e)
+			defer z.Close()
+			a, b := sha256.New(), sha256.New()
+			q := newCDCChunker(io.TeeReader(io.LimitReader(z, capBytes+1), a))
+			defer q.release()
+			c := newPackCompressor()
+			var rows []lr254Record
+			total := 0
+			for {
+				p, e := q.nextView()
+				if e == io.EOF {
+					break
+				}
+				mustOK(t, e)
+				total += len(p)
+				b.Write(p)
+				sum := sha256.Sum256(p)
+				stored, codec := c.encodeIndependent(p)
+				sz := len(stored)
+				r, e := decodePackPayload(codec, stored, uint32(len(p)), sum, nil)
+				mustOK(t, e)
+				if sha256.Sum256(r) != sum {
+					t.Fatal("native compression did not round trip")
+				}
+				rows = append(rows, lr254Record{hex.EncodeToString(sum[:]), sz, len(p)})
+			}
+			if total == 0 || total > capBytes || hex.EncodeToString(a.Sum(nil)) != hex.EncodeToString(b.Sum(nil)) {
+				t.Fatal("stream and native CDC trace disagree or exceeds resource cap")
+			}
+			family, _, _ := strings.Cut(name, "-")
+			mustOK(t, w.Encode(map[string]any{"family": family, "release": name, "plain": total,
+				"sha256": hex.EncodeToString(a.Sum(nil)), "records": rows, "fixed": packFixedBytes, "perrecord": packRecordBytes}))
+			t.Logf("%s native exact: %d bytes, %d records", name, total, len(rows))
+		})
+	}
+}
