@@ -1,0 +1,47 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -136972,14 +136972,15 @@
+ 
+ // Port source: zeros3-z3/parquetz3/decode.go
+ type repPQdecoder struct {
+-	rec        *repPQRecipe
+-	get        repPQGetter
+-	lim        repPQLimits
+-	stats      repPQRangeStats
+-	cols       []repPQcolState
+-	sparseCols map[int]*repPQcolState
+-	activeCol  int // release old-column dictionaries; reconstruct on demand
+-	cp         *repPQCompressor
++	rec              *repPQRecipe
++	get              repPQGetter
++	lim              repPQLimits
++	stats            repPQRangeStats
++	cols             []repPQcolState
++	sparseCols       map[int]*repPQcolState
++	activeCol        int // release old-column dictionaries; reconstruct on demand
++	cp               *repPQCompressor
++	shortFixedValues bool // bounded partial-read page capacity hint
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/decode.go
+@@ -137079,6 +137080,12 @@
+ 		if int64(len(r.buf))+int64(len(rec)) > d.lim.MaxPage {
+ 			return r, repPQlimitErr("canonical page bytes")
+ 		}
++		// The verified first record supplies the width before allocating.
++		// Fixed small pages know their exact count; do not grow repeatedly.
++		// Keep ordinary dense reads and variable/big values on the old path.
++		if i == 0 && d.shortFixedValues && r.fixed > 0 && len(rec) == r.fixed && k >= 16 && k <= (64<<10)/r.fixed {
++			r.buf = make([]byte, 0, k*r.fixed)
++		}
+ 		r.add(rec)
+ 	}
+ 	cs.vnext += uint64(k)
+@@ -137373,6 +137380,7 @@
+ 		sparse = (last-lo)*8 < len(rec.Cols)
+ 	}
+ 	d := repPQnewDecoder(rec, get, lim, sparse)
++	d.shortFixedValues = n <= 8<<10 && n < rec.Size
+ 	// Pages whose compression needs the exact Brotli or LZ4 replay are expensive and independent of one another:
+ 	// their replays run in a window of at most `workers` pages (the values of a page are still read in order), and
+ 	// the bytes leave in file order. A failing page ends the output exactly where the serial loop would have.

@@ -1,0 +1,26 @@
+File: audit.test
+Build ID: ed40002d30ecbd67fa9f6ff33a2b0cfa209f5c8f
+Type: alloc_objects
+Time: 2026-12-07 11:15:18 EST
+Showing nodes accounting for 1220794, 73.80% of 1654193 total
+Dropped 107 nodes (cum <= 8270)
+Showing top 18 nodes out of 59
+      flat  flat%   sum%        cum   cum%
+      2738  0.17%  0.17%    1624720 98.22%  zeros3.startRepStreamSized.func1
+         0     0%  0.17%    1621982 98.05%  zeros3.(*Store).repOpenEnvReader.func4
+         0     0%  0.17%    1621982 98.05%  zeros3.repRangeReader.func3
+      1537 0.093%  0.26%    1621982 98.05%  zeros3.repSCParquetRangeTo
+    400869 24.23% 24.49%    1202023 72.67%  zeros3.repPQparseRecipeParts
+         0     0% 24.49%    1202023 72.67%  zeros3.repSCparquetReadRecipe
+         0     0% 24.49%     418422 25.29%  zeros3.repPQdecodeRange
+         0     0% 24.49%     418422 25.29%  zeros3.repPQdecodeRangeMode
+         0     0% 24.49%     414940 25.08%  zeros3.(*repPQdecoder).page
+         0     0% 24.49%     414940 25.08%  zeros3.(*repPQdecoder).seg
+    402311 24.32% 48.81%     402311 24.32%  zeros3.repPQparseRecipeParts.func1
+    398843 24.11% 72.92%     398843 24.11%  zeros3.repPQParsePageHeader
+      3038  0.18% 73.11%     276129 16.69%  zeros3.repPQpageFinish
+       684 0.041% 73.15%     273091 16.51%  zeros3.(*repPQCompressor).Replay
+         0     0% 73.15%     272407 16.47%  zeros3.(*repPQCompressor).replayZstd
+      3923  0.24% 73.39%     218745 13.22%  zeros3.repZSReplayObservedMemory
+         0     0% 73.39%     201815 12.20%  zeros3.(*repZSreplayFrame).rebuildBlock
+      6851  0.41% 73.80%     162046  9.80%  zeros3.repZSbuildCompressed

@@ -1,0 +1,49 @@
+package main
+
+import (
+	"bytes"
+	"encoding/binary"
+	"testing"
+)
+
+func TestMA518FixedValueCapacity(t *testing.T) {
+	for _, n := range []int{0, 1, 15, 16, 25, 708, 16384, 16385} {
+		buf := make([]byte, 0, n*4)
+		for i := 0; i < n; i++ {
+			buf = binary.LittleEndian.AppendUint32(buf, uint32(i*31337+17))
+		}
+		read := func(short bool) (repPQrecs, error) {
+			spec := repPQcolSpec{Phys: repPQTInt32}
+			cursor := &repPQcursor{grp: buf, eof: true, parse: spec.valueParser()}
+			d := repPQdecoder{shortFixedValues: short}
+			cs := &repPQcolState{spec: spec, v: cursor}
+			return d.readValues(cs, n)
+		}
+		a, e := read(false)
+		mustOK(t, e)
+		b, e := read(true)
+		mustOK(t, e)
+		if a.n != n || b.n != n || !bytes.Equal(a.buf, buf) || !bytes.Equal(a.buf, b.buf) {
+			t.Fatalf("mismatch with %d fixed records", n)
+		}
+		if n >= 16 && n <= 16384 && cap(b.buf) != 4*n {
+			t.Fatalf("capacity %d for %d exact records", cap(b.buf), n)
+		}
+		if (n < 16 || n > 16384) && cap(b.buf) != cap(a.buf) {
+			t.Fatalf("fallback cap changed at %d", n)
+		}
+	}
+	var source []byte
+	for i := 1; i <= 64; i++ {
+		source = binary.LittleEndian.AppendUint32(source, uint32(i))
+		source = append(source, bytes.Repeat([]byte{byte(i)}, i)...)
+	}
+	var spec = repPQcolSpec{Phys: repPQTByteArr}
+	d := repPQdecoder{shortFixedValues: true}
+	cs := &repPQcolState{spec: spec, v: &repPQcursor{grp: source, eof: true, parse: spec.valueParser()}}
+	f, e := d.readValues(cs, 64)
+	mustOK(t, e)
+	if !bytes.Equal(f.buf, source) || len(f.ends) != 64 {
+		t.Fatal("variable records differ")
+	}
+}

@@ -1,0 +1,26 @@
+File: audit.test
+Build ID: ed40002d30ecbd67fa9f6ff33a2b0cfa209f5c8f
+Type: alloc_objects
+Time: 2026-12-07 11:15:20 EST
+Showing nodes accounting for 1195927, 81.12% of 1474179 total
+Dropped 102 nodes (cum <= 7370)
+Showing top 18 nodes out of 51
+      flat  flat%   sum%        cum   cum%
+      1711  0.12%  0.12%    1442962 97.88%  zeros3.startRepStreamSized.func1
+         0     0%  0.12%    1441251 97.77%  zeros3.(*Store).repOpenEnvReader.func4
+         0     0%  0.12%    1441251 97.77%  zeros3.repRangeReader.func3
+      2050  0.14%  0.26%    1441251 97.77%  zeros3.repSCParquetRangeTo
+    400794 27.19% 27.44%    1186450 80.48%  zeros3.repPQparseRecipeParts
+         0     0% 27.44%    1186450 80.48%  zeros3.repSCparquetReadRecipe
+    393595 26.70% 54.14%     393595 26.70%  zeros3.repPQParsePageHeader
+    392061 26.60% 80.74%     392061 26.60%  zeros3.repPQparseRecipeParts.func1
+         0     0% 80.74%     252751 17.15%  zeros3.repPQdecodeRange
+         0     0% 80.74%     252751 17.15%  zeros3.repPQdecodeRangeMode
+         0     0% 80.74%     247952 16.82%  zeros3.(*repPQdecoder).page
+         0     0% 80.74%     247952 16.82%  zeros3.(*repPQdecoder).seg
+      1319 0.089% 80.83%     137256  9.31%  zeros3.(*repPQdecoder).pagePrep
+      3029  0.21% 81.03%     109145  7.40%  zeros3.repPQpageFinish
+      1368 0.093% 81.12%     106116  7.20%  zeros3.(*repPQCompressor).Replay
+         0     0% 81.12%     104748  7.11%  zeros3.(*repPQCompressor).replayZstd
+         0     0% 81.12%      90767  6.16%  zeros3.(*repCall).structuredGet
+         0     0% 81.12%      90767  6.16%  zeros3.repSCParquetRangeTo.func1

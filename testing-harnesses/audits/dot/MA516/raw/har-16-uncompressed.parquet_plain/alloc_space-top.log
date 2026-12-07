@@ -1,0 +1,26 @@
+File: audit.test
+Build ID: ed40002d30ecbd67fa9f6ff33a2b0cfa209f5c8f
+Type: alloc_space
+Time: 2026-12-07 11:15:17 EST
+Showing nodes accounting for 124.42MB, 57.05% of 218.08MB total
+Dropped 87 nodes (cum <= 1.09MB)
+Showing top 18 nodes out of 38
+      flat  flat%   sum%        cum   cum%
+    0.05MB 0.022% 0.022%   207.01MB 94.92%  zeros3.startRepStreamSized.func1
+         0     0% 0.022%   206.96MB 94.90%  zeros3.(*Store).repOpenEnvReader.func4
+         0     0% 0.022%   206.96MB 94.90%  zeros3.repRangeReader.func3
+         0     0% 0.022%   206.96MB 94.90%  zeros3.repSCParquetRangeTo
+         0     0% 0.022%   176.51MB 80.94%  zeros3.repPQdecodeRange
+         0     0% 0.022%   176.51MB 80.94%  zeros3.repPQdecodeRangeMode
+         0     0% 0.022%   167.90MB 76.99%  zeros3.(*repPQdecoder).page
+         0     0% 0.022%   167.90MB 76.99%  zeros3.(*repPQdecoder).seg
+    0.30MB  0.14%  0.16%   147.16MB 67.48%  zeros3.(*repPQdecoder).pagePrep
+         0     0%  0.16%   120.21MB 55.12%  zeros3.(*repPQdecoder).readValues
+   75.51MB 34.63% 34.78%    75.51MB 34.63%  zeros3.(*repPQrecs).add (inline)
+         0     0% 34.78%    48.71MB 22.33%  zeros3.(*repPQcursor).next
+         0     0% 34.78%    48.28MB 22.14%  zeros3.(*repCall).structuredGet
+         0     0% 34.78%    48.28MB 22.14%  zeros3.(*repPQcursor).fetch
+         0     0% 34.78%    48.28MB 22.14%  zeros3.repSCParquetRangeTo.func1
+   22.24MB 10.20% 44.98%    45.98MB 21.08%  zeros3.repReadObjectSized
+         0     0% 44.98%    43.75MB 20.06%  zeros3.(*repPQcursor).loadGroup
+   26.32MB 12.07% 57.05%    30.44MB 13.96%  zeros3.repPQparseRecipeParts

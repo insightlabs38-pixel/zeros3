@@ -1,0 +1,26 @@
+File: audit.test
+Build ID: ed40002d30ecbd67fa9f6ff33a2b0cfa209f5c8f
+Type: alloc_objects
+Time: 2026-12-07 11:15:17 EST
+Showing nodes accounting for 102214, 30.01% of 340618 total
+Dropped 68 nodes (cum <= 1703)
+Showing top 18 nodes out of 57
+      flat  flat%   sum%        cum   cum%
+      1026   0.3%   0.3%     316349 92.88%  zeros3.startRepStreamSized.func1
+         0     0%   0.3%     315323 92.57%  zeros3.(*Store).repOpenEnvReader.func4
+         0     0%   0.3%     315323 92.57%  zeros3.repRangeReader.func3
+         0     0%   0.3%     315323 92.57%  zeros3.repSCParquetRangeTo
+     69398 20.37% 20.68%     157928 46.37%  zeros3.repPQparseRecipeParts
+         0     0% 20.68%     157928 46.37%  zeros3.repSCparquetReadRecipe
+         0     0% 20.68%     157395 46.21%  zeros3.repPQdecodeRange
+         0     0% 20.68%     157395 46.21%  zeros3.repPQdecodeRangeMode
+         0     0% 20.68%     151594 44.51%  zeros3.(*repPQdecoder).page
+         0     0% 20.68%     151594 44.51%  zeros3.(*repPQdecoder).seg
+      2180  0.64% 21.32%     147825 43.40%  zeros3.(*repPQdecoder).pagePrep
+         0     0% 21.32%      97051 28.49%  zeros3.(*repPQcursor).next
+         0     0% 21.32%      92643 27.20%  zeros3.(*repCall).structuredGet
+         0     0% 21.32%      92643 27.20%  zeros3.(*repPQcursor).fetch
+         0     0% 21.32%      92643 27.20%  zeros3.repSCParquetRangeTo.func1
+     20379  5.98% 27.30%      87193 25.60%  zeros3.repReadObjectSized
+         0     0% 27.30%      81786 24.01%  zeros3.(*repPQdecoder).readValues
+      9231  2.71% 30.01%      66815 19.62%  zeros3.repReadFull

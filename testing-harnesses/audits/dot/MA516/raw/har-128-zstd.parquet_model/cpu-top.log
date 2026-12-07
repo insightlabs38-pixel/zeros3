@@ -1,0 +1,26 @@
+File: audit.test
+Build ID: ed40002d30ecbd67fa9f6ff33a2b0cfa209f5c8f
+Type: cpu
+Time: 2026-12-07 11:15:18 EST
+Duration: 324.10ms, Total samples = 1.21s (373.34%)
+Showing nodes accounting for 0.03s, 2.48% of 1.21s total
+Showing top 18 nodes out of 244
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      1.09s 90.08%  zeros3.(*Store).repOpenEnvReader.func4
+         0     0%     0%      1.09s 90.08%  zeros3.repRangeReader.func3
+         0     0%     0%      1.09s 90.08%  zeros3.repSCParquetRangeTo
+         0     0%     0%      1.09s 90.08%  zeros3.startRepStreamSized.func1
+         0     0%     0%      0.87s 71.90%  zeros3.(*repPQdecoder).page
+         0     0%     0%      0.87s 71.90%  zeros3.(*repPQdecoder).seg
+         0     0%     0%      0.87s 71.90%  zeros3.repPQdecodeRange
+         0     0%     0%      0.87s 71.90%  zeros3.repPQdecodeRangeMode
+         0     0%     0%      0.54s 44.63%  zeros3.repPQpageFinish
+         0     0%     0%      0.51s 42.15%  zeros3.(*repPQCompressor).Replay
+     0.02s  1.65%  1.65%      0.50s 41.32%  runtime.mallocgc
+         0     0%  1.65%      0.50s 41.32%  zeros3.(*repPQCompressor).replayZstd
+         0     0%  1.65%      0.47s 38.84%  zeros3.repZSReplayObservedMemory
+         0     0%  1.65%      0.40s 33.06%  zeros3.(*repZSreplayFrame).rebuildBlock
+         0     0%  1.65%      0.36s 29.75%  runtime.systemstack
+     0.01s  0.83%  2.48%      0.33s 27.27%  zeros3.(*repPQdecoder).pagePrep
+         0     0%  2.48%      0.31s 25.62%  runtime.mallocgcSmallNoscan
+         0     0%  2.48%      0.30s 24.79%  zeros3.repZSbuildCompressed

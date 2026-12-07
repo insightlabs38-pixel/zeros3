@@ -1,0 +1,26 @@
+File: audit.test
+Build ID: ed40002d30ecbd67fa9f6ff33a2b0cfa209f5c8f
+Type: alloc_space
+Time: 2026-12-07 11:15:18 EST
+Showing nodes accounting for 498.84MB, 60.12% of 829.78MB total
+Dropped 105 nodes (cum <= 4.15MB)
+Showing top 18 nodes out of 61
+      flat  flat%   sum%        cum   cum%
+    0.13MB 0.015% 0.015%   817.83MB 98.56%  zeros3.startRepStreamSized.func1
+         0     0% 0.015%   817.70MB 98.54%  zeros3.(*Store).repOpenEnvReader.func4
+         0     0% 0.015%   817.70MB 98.54%  zeros3.repRangeReader.func3
+    0.02MB 0.0028% 0.018%   817.70MB 98.54%  zeros3.repSCParquetRangeTo
+         0     0% 0.018%   607.94MB 73.27%  zeros3.repPQdecodeRange
+         0     0% 0.018%   607.94MB 73.27%  zeros3.repPQdecodeRangeMode
+         0     0% 0.018%   601.50MB 72.49%  zeros3.(*repPQdecoder).page
+         0     0% 0.018%   601.50MB 72.49%  zeros3.(*repPQdecoder).seg
+   23.04MB  2.78%  2.79%   462.58MB 55.75%  zeros3.repPQpageFinish
+    0.03MB 0.0038%  2.80%   439.54MB 52.97%  zeros3.(*repPQCompressor).Replay
+         0     0%  2.80%   439.51MB 52.97%  zeros3.(*repPQCompressor).replayZstd
+   13.94MB  1.68%  4.48%   430.86MB 51.92%  zeros3.repZSReplayObservedMemory
+  173.17MB 20.87% 25.35%   209.73MB 25.28%  zeros3.repPQparseRecipeParts
+         0     0% 25.35%   209.73MB 25.28%  zeros3.repSCparquetReadRecipe
+  192.09MB 23.15% 48.50%   192.09MB 23.15%  zeros3.repZSnewMatchModelExtent
+    0.23MB 0.028% 48.52%   138.68MB 16.71%  zeros3.(*repPQdecoder).pagePrep
+         0     0% 48.52%   105.58MB 12.72%  zeros3.(*repZSreplayFrame).rebuildBlock
+   96.20MB 11.59% 60.12%    96.20MB 11.59%  bufio.NewReaderSize (inline)

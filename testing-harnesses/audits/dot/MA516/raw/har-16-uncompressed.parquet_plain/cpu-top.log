@@ -1,0 +1,26 @@
+File: audit.test
+Build ID: ed40002d30ecbd67fa9f6ff33a2b0cfa209f5c8f
+Type: cpu
+Time: 2026-12-07 11:15:17 EST
+Duration: 225.02us, Total samples = 220ms (97767.78%)
+Showing nodes accounting for 60ms, 27.27% of 220ms total
+Showing top 18 nodes out of 80
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      190ms 86.36%  zeros3.(*Store).repOpenEnvReader.func4
+         0     0%     0%      190ms 86.36%  zeros3.repRangeReader.func3
+         0     0%     0%      190ms 86.36%  zeros3.repSCParquetRangeTo
+         0     0%     0%      190ms 86.36%  zeros3.startRepStreamSized.func1
+         0     0%     0%      180ms 81.82%  zeros3.(*repPQdecoder).page
+      10ms  4.55%  4.55%      180ms 81.82%  zeros3.(*repPQdecoder).pagePrep
+         0     0%  4.55%      180ms 81.82%  zeros3.(*repPQdecoder).seg
+         0     0%  4.55%      180ms 81.82%  zeros3.repPQdecodeRange
+         0     0%  4.55%      180ms 81.82%  zeros3.repPQdecodeRangeMode
+      10ms  4.55%  9.09%      130ms 59.09%  zeros3.(*repPQdecoder).readValues
+         0     0%  9.09%      120ms 54.55%  runtime.systemstack
+         0     0%  9.09%      110ms 50.00%  runtime.mallocgc
+         0     0%  9.09%      100ms 45.45%  runtime.callers
+         0     0%  9.09%      100ms 45.45%  runtime.callers.func1
+         0     0%  9.09%      100ms 45.45%  runtime.mProf_Malloc
+         0     0%  9.09%      100ms 45.45%  runtime.profilealloc
+      10ms  4.55% 13.64%      100ms 45.45%  runtime.tracebackPCs
+      30ms 13.64% 27.27%      100ms 45.45%  zeros3.(*repPQrecs).add (inline)

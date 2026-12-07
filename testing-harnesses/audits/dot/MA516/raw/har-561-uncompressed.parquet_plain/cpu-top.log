@@ -1,0 +1,26 @@
+File: audit.test
+Build ID: ed40002d30ecbd67fa9f6ff33a2b0cfa209f5c8f
+Type: cpu
+Time: 2026-12-07 11:15:22 EST
+Duration: 648.06ms, Total samples = 670ms (103.39%)
+Showing nodes accounting for 140ms, 20.90% of 670ms total
+Showing top 18 nodes out of 140
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      600ms 89.55%  zeros3.startRepStreamSized.func1
+         0     0%     0%      590ms 88.06%  zeros3.(*Store).repOpenEnvReader.func4
+         0     0%     0%      590ms 88.06%  zeros3.repRangeReader.func3
+         0     0%     0%      590ms 88.06%  zeros3.repSCParquetRangeTo
+      80ms 11.94% 11.94%      310ms 46.27%  zeros3.repPQparseRecipeParts
+         0     0% 11.94%      310ms 46.27%  zeros3.repSCparquetReadRecipe
+         0     0% 11.94%      280ms 41.79%  zeros3.(*repPQdecoder).page
+         0     0% 11.94%      280ms 41.79%  zeros3.(*repPQdecoder).seg
+         0     0% 11.94%      280ms 41.79%  zeros3.repPQdecodeRange
+         0     0% 11.94%      280ms 41.79%  zeros3.repPQdecodeRangeMode
+      10ms  1.49% 13.43%      270ms 40.30%  zeros3.(*repPQdecoder).pagePrep
+         0     0% 13.43%      230ms 34.33%  runtime.mallocgc
+         0     0% 13.43%      190ms 28.36%  runtime.systemstack
+         0     0% 13.43%      150ms 22.39%  runtime.mProf_Malloc
+         0     0% 13.43%      150ms 22.39%  runtime.profilealloc
+      30ms  4.48% 17.91%      150ms 22.39%  zeros3.(*repPQcursor).next
+      20ms  2.99% 20.90%      130ms 19.40%  zeros3.(*repPQdecoder).readValues
+         0     0% 20.90%      120ms 17.91%  runtime.callers
