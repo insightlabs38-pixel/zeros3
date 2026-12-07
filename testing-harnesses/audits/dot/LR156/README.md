@@ -2,7 +2,7 @@
 
 **No default.** Encoding a positional index with 32 prefix bits allows numeric sorting, then exact string sorting inside any colliding group. Merge two grouped lists and sum each side's logical occurrence lengths. These are exact string comparisons, never fingerprint-based membership. Even deliberately identical prefixes and irregular synthetic descriptor strings keep every result. Restrict this harness to indexable 32-bit positions; it has no runtime integration or remote protocol.
 
-196 paired observations covering real engine CDC geometry on the preceding closed ZeroS3 source pair plus six shapes. Two stock arms, full lexical index sort, and prefix index sort. Metric is complete local diff arithmetic, not signed HTTP throughput.
+196 paired observations covering real engine CDC geometry on the preceding closed ZeroS3 source pair plus six shapes. Two stock arms, full lexical index sort, and prefix index sort. Stock computes the complete local diff report, while sorted arms compute only its exact set-reuse fields. This is conservative for the negative CPU result; none measures signed HTTP throughput.
 
 | Shape | Stock → prefix cumulative heap | Lexical sort paired time | Prefix sort paired time | A/A |
 |---|---:|---:|---:|---:|

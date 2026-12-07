@@ -51,3 +51,5 @@ MA242 extends the exact MA239 overlay to full paged snapshot reconstruction, com
 MA244 extends MA242 by allocating each decoded ZMP1 page key only once. Selected SHA-256: `6228af222c37b22b30d73f20a76037020af687aec30802a681f93c9e947aad18`. Apply [MA244](MA244/patches/selected.patch) after MA242. MA243 packing and LR155 key formats are independent previews.
 
 MA246 extends MA244 with SHA/size-only identity preparation for descriptor-level object diff. Selected SHA-256: `9b90ef14c38658f0992cae9d7f27bb62cdd7c2a3a31b5f0aafac0c3c5b6bfb11`. Apply [MA246](MA246/patches/selected.patch) after MA244; MA245 is a negative control.
+
+MA247 extends MA246 by removing a verbose-only lookup map from the default inspect summary. Selected SHA-256: `9ca51b414b4a170fda8bd094c8b7bfaca9c7b7af03557b3cac14fc4bc3fccd00`. Apply [MA247](MA247/patches/selected.patch) after MA246. LR156 sorting is an independent, unselected alternative.

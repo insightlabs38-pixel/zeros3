@@ -1,0 +1,89 @@
+package main
+
+import (
+	"crypto/sha256"
+	"errors"
+	"fmt"
+	"reflect"
+	"runtime"
+	"testing"
+	"time"
+)
+
+func TestMA247InspectMatrix(t *testing.T) {
+	for _, shape := range []string{"tiny", "unique", "repeat", "unavailable"} {
+		for _, verbose := range []bool{false, true} {
+			refs, uniq := 16384, 16384
+			if shape == "tiny" {
+				refs, uniq = 7, 4
+			}
+			if shape == "repeat" {
+				refs, uniq = 32768, 128
+			}
+			desc := syncObjectDescriptor{}
+			reach := reachabilityQueryResponse{}
+			for i := range uniq {
+				id := fmt.Sprintf("%x", sha256.Sum256([]byte(fmt.Sprint(i))))
+				reach.Chunks = append(reach.Chunks, chunkReachabilityInfo{SHA256: id, Length: int64(1000 + i), RootCount: i%9 + 1, ReachableElsewhere: i%9 != 0})
+			}
+			for i := range refs {
+				r := reach.Chunks[i%uniq]
+				l := r.Length + int64(i%7)
+				desc.Size += l
+				desc.Chunks = append(desc.Chunks, syncChunkDescriptor{SHA256: r.SHA256, Length: l})
+			}
+			f := func(syncClientConfig) (reachabilityQueryResponse, error) {
+				if shape == "unavailable" {
+					return reachabilityQueryResponse{}, errors.New("unavailable")
+				}
+				return reach, nil
+			}
+			cfg := syncClientConfig{}
+			expect := inspectReports247(desc, f, cfg, verbose, 0)
+			for rep := range 7 {
+				for i := range 5 {
+					mode := (i + rep) % 5
+					runtime.GC()
+					var p, q runtime.MemStats
+					runtime.ReadMemStats(&p)
+					start := time.Now()
+					got := inspectReports247(desc, f, cfg, verbose, mode)
+					elapsed := time.Since(start)
+					runtime.ReadMemStats(&q)
+					if !reflect.DeepEqual(got, expect) {
+						t.Fatal(shape, verbose, mode)
+					}
+					fmt.Printf("MA247 %s %v %d %d %d %d %d\n", shape, verbose, rep, mode, q.TotalAlloc-p.TotalAlloc, q.Mallocs-p.Mallocs, elapsed.Nanoseconds())
+				}
+			}
+		}
+	}
+}
+func TestMA247InspectSigned(t *testing.T) {
+	srv, cfg, closeFn := newInspectTestServer(t)
+	defer closeFn()
+	mustPutObject(t, srv.store, "b", "random", genRandomBytes(247, 12<<20), "application/octet-stream", nil)
+	mustPutObject(t, srv.store, "b", "neighbor", genRandomBytes(248, 1<<20), "application/octet-stream", nil)
+	for _, v := range []bool{false, true} {
+		ref, e := inspectObject(cfg("b", "random"), v)
+		if e != nil {
+			t.Fatal(e)
+		}
+		for rep := range 7 {
+			for j := range 5 {
+				m := (rep + j) % 5
+				runtime.GC()
+				var x, y runtime.MemStats
+				runtime.ReadMemStats(&x)
+				start := time.Now()
+				got, err := inspectObject247(cfg("b", "random"), v, m)
+				ns := time.Since(start).Nanoseconds()
+				runtime.ReadMemStats(&y)
+				if err != nil || !reflect.DeepEqual(got, ref) {
+					t.Fatal(v, m, err)
+				}
+				fmt.Printf("MA247HTTP %v %d %d %d %d %d %d\n", v, rep, m, got.UniqueChunks, y.TotalAlloc-x.TotalAlloc, y.Mallocs-x.Mallocs, ns)
+			}
+		}
+	}
+}

@@ -1,0 +1,85 @@
+package main
+
+import (
+	"fmt"
+	"reflect"
+	"testing"
+)
+
+func inspectObjectBase247(cfg syncClientConfig, wantChunks bool) (inspectResult, error) {
+	desc, err := fetchSourceDescriptor(cfg)
+	if err != nil {
+		return inspectResult{}, fmt.Errorf("inspect: %w", err)
+	}
+
+	res := inspectResult{
+		Bucket: desc.Bucket, Key: desc.Key, ETag: desc.ETag, VersionID: desc.VersionID,
+		Size: desc.Size, ChunkReferences: len(desc.Chunks),
+	}
+
+	uniqueLen := make(map[string]int64, len(desc.Chunks))
+	for _, c := range desc.Chunks {
+		uniqueLen[c.SHA256] = c.Length
+	}
+	res.UniqueChunks = len(uniqueLen)
+	first := true
+	var sum int64
+	for _, l := range uniqueLen {
+		sum += l
+		if first || l < res.MinChunkLength {
+			res.MinChunkLength = l
+		}
+		if l > res.MaxChunkLength {
+			res.MaxChunkLength = l
+		}
+		first = false
+	}
+	res.PhysicalUniqueBytes = sum
+	if res.UniqueChunks > 0 {
+		res.AvgChunkLength = float64(sum) / float64(res.UniqueChunks)
+	}
+
+	reach, rerr := fetchReachability(cfg)
+	rootCountBySHA := map[string]int{}
+	if rerr == nil {
+		res.SharingAvailable = true
+		for _, c := range reach.Chunks {
+			rootCountBySHA[c.SHA256] = c.RootCount
+			if c.ReachableElsewhere {
+				res.BytesReachableElsewhere += c.Length
+			} else {
+				res.BytesSolelyReachable += c.Length
+			}
+		}
+	}
+
+	if wantChunks {
+		var offset int64
+		res.Chunks = make([]inspectChunkRow, 0, len(desc.Chunks))
+		for _, c := range desc.Chunks {
+			res.Chunks = append(res.Chunks, inspectChunkRow{
+				Offset: offset, Length: c.Length, SHA256: c.SHA256, ReachableRootCount: rootCountBySHA[c.SHA256],
+			})
+			offset += c.Length
+		}
+	}
+	return res, nil
+}
+
+func TestMA247SelectedSignedInspect(t *testing.T) {
+	srv, cfg, closeFn := newInspectTestServer(t)
+	defer closeFn()
+	want := genRandomBytes(247, 8<<20)
+	mustPutObject(t, srv.store, "b", "source", want, "application/octet-stream", nil)
+	mustPutObject(t, srv.store, "b", "copy", want, "application/octet-stream", nil)
+	for _, v := range []bool{false, true} {
+		old, e := inspectObjectBase247(cfg("b", "source"), v)
+		if e != nil {
+			t.Fatal(e)
+		}
+		out, e := inspectObject(cfg("b", "source"), v)
+		if e != nil || !reflect.DeepEqual(old, out) || !out.SharingAvailable || out.BytesReachableElsewhere != out.PhysicalUniqueBytes || v != (len(out.Chunks) > 0) {
+			t.Fatal(v, out.UniqueChunks, e)
+		}
+	}
+}

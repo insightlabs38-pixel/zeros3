@@ -1,0 +1,21 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -60721,11 +60721,16 @@
+ 	}
+ 
+ 	reach, rerr := fetchReachability(cfg)
+-	rootCountBySHA := map[string]int{}
++	var rootCountBySHA map[string]int
+ 	if rerr == nil {
+ 		res.SharingAvailable = true
++		if wantChunks {
++			rootCountBySHA = map[string]int{}
++		}
+ 		for _, c := range reach.Chunks {
+-			rootCountBySHA[c.SHA256] = c.RootCount
++			if wantChunks {
++				rootCountBySHA[c.SHA256] = c.RootCount
++			}
+ 			if c.ReachableElsewhere {
+ 				res.BytesReachableElsewhere += c.Length
+ 			} else {
