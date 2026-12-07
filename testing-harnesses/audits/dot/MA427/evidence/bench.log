@@ -1,0 +1,24 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA427BitPatchLayout/sources16/hitfalse-2         	 1379464	        82.73 ns/op	     128 B/op	       1 allocs/op
+BenchmarkMA427BitPatchLayout/sources16/hitfalse-2         	 1255105	        93.77 ns/op	     128 B/op	       1 allocs/op
+BenchmarkMA427BitPatchLayout/sources16/hitfalse-2         	 1687784	        72.62 ns/op	     128 B/op	       1 allocs/op
+BenchmarkMA427BitPatchLayout/sources16/hittrue-2          	 5356434	        22.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA427BitPatchLayout/sources16/hittrue-2          	 4902444	        24.88 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA427BitPatchLayout/sources16/hittrue-2          	 5336250	        22.15 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA427BitPatchLayout/sources256/hitfalse-2        	  136528	       784.6 ns/op	    2048 B/op	       1 allocs/op
+BenchmarkMA427BitPatchLayout/sources256/hitfalse-2        	  179575	       776.9 ns/op	    2048 B/op	       1 allocs/op
+BenchmarkMA427BitPatchLayout/sources256/hitfalse-2        	  176227	       873.5 ns/op	    2048 B/op	       1 allocs/op
+BenchmarkMA427BitPatchLayout/sources256/hittrue-2         	 5290842	        23.32 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA427BitPatchLayout/sources256/hittrue-2         	 5314722	        23.08 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA427BitPatchLayout/sources256/hittrue-2         	 5242152	        23.03 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA427BitPatchLayout/sources4096/hitfalse-2       	   10000	     51229 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA427BitPatchLayout/sources4096/hitfalse-2       	    7066	     14454 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA427BitPatchLayout/sources4096/hitfalse-2       	    8848	     13659 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA427BitPatchLayout/sources4096/hittrue-2        	 4951802	        23.50 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA427BitPatchLayout/sources4096/hittrue-2        	 4533288	        25.18 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA427BitPatchLayout/sources4096/hittrue-2        	 5274141	        22.62 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	zeros3	2.602s

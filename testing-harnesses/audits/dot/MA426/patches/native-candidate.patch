@@ -1,0 +1,55 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -110132,7 +110132,13 @@
+ 	return repDFMatch(token.Sym(), token.LenExtra(), code, uint32(distance-repDFdistBase[code]))
+ }
+ 
++type translateDecoderPair struct{ l, d *repDFdecoder }
++
+ func translateReplayFrameMode(data []byte, f translateFrame, tables []translateSourceBlock, load func(int, int) ([]byte, error), mode byte) ([]byte, error) {
++	return translateReplayFrameCached(data, f, tables, load, mode, nil)
++}
++
++func translateReplayFrameCached(data []byte, f translateFrame, tables []translateSourceBlock, load func(int, int) ([]byte, error), mode byte, cached map[int]translateDecoderPair) ([]byte, error) {
+ 	if f.Start < 0 || f.End <= f.Start || f.End-f.Start > translateMaxFrameBits || len(data) > translateMaxFramePacket {
+ 		return nil, errDeflateTranslate
+ 	}
+@@ -110166,8 +110172,9 @@
+ 	if tokens < 1 || tokens > 1<<20 {
+ 		return nil, errDeflateTranslate
+ 	}
+-	type tablePair struct{ l, d *repDFdecoder }
+-	cached := map[int]tablePair{}
++	if cached == nil {
++		cached = map[int]translateDecoderPair{}
++	}
+ 	emit := func(t repDFToken) error {
+ 		sym := t.Sym()
+ 		if sym == 256 || sym > 285 || sym < 256 && uint32(t) != uint32(sym) {
+@@ -110223,7 +110230,7 @@
+ 			if !litOK || !distOK {
+ 				return nil, errDeflateTranslate
+ 			}
+-			pair = tablePair{l, d}
++			pair = translateDecoderPair{l, d}
+ 			cached[index] = pair
+ 		}
+ 		lo, hi := offset/8, (offset+bits+7)/8
+@@ -110444,6 +110451,8 @@
+ 	offsetBytes(0, m.Header, false)
+ 	offsetBytes(m.HeaderLen+m.DeflateLen, m.Trailer, false)
+ 	cache := map[int][]byte{}
++	// One read uses the same immutable source tables in every frame.
++	decoders := map[int]translateDecoderPair{}
+ 	work := int64(wireSize)
+ 	load := func(off, n int) ([]byte, error) {
+ 		if off < 0 || n < 1 || off > m.BaseSize-baseOffset-8 || n > m.BaseSize-baseOffset-8-off {
+@@ -110505,7 +110514,7 @@
+ 			return nil, work, err
+ 		}
+ 		work += int64(len(program))
+-		output, err := translateReplayFrameMode(program, f, m.SourceTables, load, p.mode)
++		output, err := translateReplayFrameCached(program, f, m.SourceTables, load, p.mode, decoders)
+ 		if err != nil {
+ 			return nil, work, err
+ 		}

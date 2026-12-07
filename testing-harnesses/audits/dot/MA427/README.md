@@ -1,0 +1,4 @@
+# MA427: cache an authenticated bitpatch layout
+The bitpatch layout repeats member size validation and builds the source-end prefix array on each read. This scoped candidate reuses the validated layout by representation digest. It has no effect on the on-disk format, source digest checks or reconstructed frame SHA.
+
+Native metadata controls at 1, 17, 256 and 4,096 sources matched; an invalid unbound object did not use the cache hit. GF2 native authority, GF8 boundary and DF45 producer tests passed. At 4,096 sources the isolated lookup allocated 32 KiB before and zero on cache hit, with median 14.45 µs versus 23.50 ns. This is a parser/cache measurement, not read latency. The candidate is unselected pending the native read-level dense/sparse comparison and qualification of the verification-disabled path.

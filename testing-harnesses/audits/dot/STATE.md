@@ -42,3 +42,4 @@
 - LR213 ARM64 branch reference ablation: full side table loses all modeled cells; reusing existing ELF symbol tables gains only 0.2–2.1% for full images with cold decode cost. No selection.
 - MA418 grouped-to-loose cleanup: 1026→252 directory syncs for 1024 records, includes a parent barrier before unlink. Native compatibility and I/O fault tests pass. Rechecked active DF49 source anchors read-only.
 - MA419–422 selected in the isolated DF48 reconstruction after native ELF/PE, focused race and standalone qualification; dated DF49 remains separately read-only.
+- MA426–427 native replay metadata experiments recorded; both candidates remain isolated.
