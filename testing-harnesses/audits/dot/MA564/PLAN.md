@@ -1,0 +1,3 @@
+# MA564: exact packed Verify workspace composition on selected MA556
+
+Apply only the qualified MA557 fresh-packed-workspace diff to current exact MA556 (d68aedcf01482840313333d4cdc48a7c8bc852578867f8426d93dec7f4160d89) then regenerate and verify the guard. Repeat actual four deep Verify shapes and compare proven allocations and physical geometry to MA557. Run current through-stack Parquet/signed, cursor/framing, exact legacy whole-object/fresh failure and namespace lifecycle tests. Perform relevant combined race, vet and one-file build. Keep native writer/reader and all proofs intact. No full suite, real provider or timing extrapolation claim.

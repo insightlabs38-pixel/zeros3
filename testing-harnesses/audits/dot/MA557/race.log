@@ -1,0 +1,22 @@
+=== RUN   TestP3_DeepVerifyFindsCorruptionInjectedMidScan
+=== RUN   TestP3_DeepVerifyFindsCorruptionInjectedMidScan/loose
+=== RUN   TestP3_DeepVerifyFindsCorruptionInjectedMidScan/production
+--- PASS: TestP3_DeepVerifyFindsCorruptionInjectedMidScan (0.88s)
+    --- PASS: TestP3_DeepVerifyFindsCorruptionInjectedMidScan/loose (0.26s)
+    --- PASS: TestP3_DeepVerifyFindsCorruptionInjectedMidScan/production (0.62s)
+=== RUN   TestP3_DeepVerifyFindsCorruptionBetweenPasses
+=== RUN   TestP3_DeepVerifyFindsCorruptionBetweenPasses/loose
+=== RUN   TestP3_DeepVerifyFindsCorruptionBetweenPasses/production
+--- PASS: TestP3_DeepVerifyFindsCorruptionBetweenPasses (0.49s)
+    --- PASS: TestP3_DeepVerifyFindsCorruptionBetweenPasses/loose (0.24s)
+    --- PASS: TestP3_DeepVerifyFindsCorruptionBetweenPasses/production (0.25s)
+=== RUN   TestVerify_DeepWholeObjectDigest_EmptyObject
+--- PASS: TestVerify_DeepWholeObjectDigest_EmptyObject (0.01s)
+=== RUN   TestVerify_DeepWholeObjectDigest_MultiChunkObject
+--- PASS: TestVerify_DeepWholeObjectDigest_MultiChunkObject (0.06s)
+=== RUN   TestVerify_DeepWholeObjectDigest_MismatchDetected
+--- PASS: TestVerify_DeepWholeObjectDigest_MismatchDetected (0.01s)
+=== RUN   TestVerify_DeepWholeObjectDigest_MalformedReportedInvalid
+--- PASS: TestVerify_DeepWholeObjectDigest_MalformedReportedInvalid (0.00s)
+PASS
+ok  	zeros3	2.477s

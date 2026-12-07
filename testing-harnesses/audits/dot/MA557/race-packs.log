@@ -1,0 +1,22 @@
+=== RUN   TestMA557ActualWholeVerifyHeap
+=== RUN   TestMA557ActualWholeVerifyHeap/curl-raw-pack
+    ma557_maintenance_heap_linux_test.go:79: MA557 cell=curl-raw-pack blocked=0 raw=65
+    ma557_maintenance_heap_linux_test.go:102: MA557 cell=curl-raw-pack cycle=0 runs=6 cpuNS=138668500 wallNS=129345715 allocB=6468632 allocs=1119 manifests=3 chunks=189 packs=12
+    ma557_maintenance_heap_linux_test.go:102: MA557 cell=curl-raw-pack cycle=1 runs=6 cpuNS=64369000 wallNS=57159697 allocB=6469929 allocs=1118 manifests=3 chunks=189 packs=12
+    ma557_maintenance_heap_linux_test.go:102: MA557 cell=curl-raw-pack cycle=2 runs=6 cpuNS=62337000 wallNS=56406782 allocB=6471298 allocs=1119 manifests=3 chunks=189 packs=12
+    ma557_maintenance_heap_linux_test.go:102: MA557 cell=curl-raw-pack cycle=3 runs=6 cpuNS=60046666 wallNS=55099538 allocB=6467190 allocs=1118 manifests=3 chunks=189 packs=12
+    ma557_maintenance_heap_linux_test.go:102: MA557 cell=curl-raw-pack cycle=4 runs=6 cpuNS=67304666 wallNS=60939301 allocB=6469937 allocs=1118 manifests=3 chunks=189 packs=12
+    ma557_maintenance_heap_linux_test.go:102: MA557 cell=curl-raw-pack cycle=5 runs=6 cpuNS=148720000 wallNS=131189121 allocB=6472737 allocs=1120 manifests=3 chunks=189 packs=12
+=== RUN   TestMA557ActualWholeVerifyHeap/lua-block-pack
+    ma557_maintenance_heap_linux_test.go:79: MA557 cell=lua-block-pack blocked=21 raw=0
+    ma557_maintenance_heap_linux_test.go:102: MA557 cell=lua-block-pack cycle=0 runs=6 cpuNS=506707166 wallNS=491575734 allocB=10964350 allocs=1258 manifests=3 chunks=63 packs=4
+    ma557_maintenance_heap_linux_test.go:102: MA557 cell=lua-block-pack cycle=1 runs=6 cpuNS=563845666 wallNS=540850114 allocB=11369990 allocs=1265 manifests=3 chunks=63 packs=4
+    ma557_maintenance_heap_linux_test.go:102: MA557 cell=lua-block-pack cycle=2 runs=6 cpuNS=531267666 wallNS=512448318 allocB=10697922 allocs=1251 manifests=3 chunks=63 packs=4
+    ma557_maintenance_heap_linux_test.go:102: MA557 cell=lua-block-pack cycle=3 runs=6 cpuNS=525284000 wallNS=505320134 allocB=11428548 allocs=1264 manifests=3 chunks=63 packs=4
+    ma557_maintenance_heap_linux_test.go:102: MA557 cell=lua-block-pack cycle=4 runs=6 cpuNS=570130666 wallNS=545350169 allocB=11182848 allocs=1261 manifests=3 chunks=63 packs=4
+    ma557_maintenance_heap_linux_test.go:102: MA557 cell=lua-block-pack cycle=5 runs=6 cpuNS=511044500 wallNS=496252330 allocB=11012145 allocs=1257 manifests=3 chunks=63 packs=4
+--- PASS: TestMA557ActualWholeVerifyHeap (25.26s)
+    --- PASS: TestMA557ActualWholeVerifyHeap/curl-raw-pack (3.46s)
+    --- PASS: TestMA557ActualWholeVerifyHeap/lua-block-pack (21.79s)
+PASS
+ok  	zeros3	26.298s
