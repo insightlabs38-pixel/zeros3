@@ -106,3 +106,4 @@ MA485-ACTIVE	9b347251d1ea277b1550d467ce665f6b9ac52ec7a6ab0e3de49fba6aea02ec47	Pa
 MA484-RESULT	9b347251d1ea277b1550d467ce665f6b9ac52ec7a6ab0e3de49fba6aea02ec47	wide read-only exact node references	1024 3270 to2246 allocations; -2.4pct bytes; timing mixed, physical CPU pending	PROMISING	../MA484/RESULT.md
 MA485	9b347251d1ea277b1550d467ce665f6b9ac52ec7a6ab0e3de49fba6aea02ec47	authentic optional layout census	18 of360 native producer pages require layout; 144 of304 bytes reserved in every segment	COMPLETE	../MA485/RESULT.md
 MA486-ACTIVE	9b347251d1ea277b1550d467ce665f6b9ac52ec7a6ab0e3de49fba6aea02ec47	optional real Parquet layout memory	compare exact recipe hashes and fixed-work CPU before selection	ACTIVE	../MA486/PLAN.md
+MA484-CPU	9b347251d1ea277b1550d467ce665f6b9ac52ec7a6ab0e3de49fba6aea02ec47	physical fixed CPU and bytes	2016 exact, 1024 -1024 allocs but only -1.6pct bytes and +3.9pct CPU, not selected	COMPLETE	../MA484/PHYSICAL.md
