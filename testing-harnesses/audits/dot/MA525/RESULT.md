@@ -1,0 +1,5 @@
+# MA525 complete: wide savings survived the selected stack; hold the monolithic parser
+
+Exact MA519 plus MA522 source d38e15680d5f09a4eb19b8b1233ac4cfa3067ada868d28438cc9b8e7f5d55773. The true native materialized shape, out-of-range dictionary dependencies and producer witnesses match. Focused native and race (126.035 s), vet and standalone build passed. 41,472 matched physical reads again put six wide 4 KiB cases over 100 KiB saved: HAR561 690,915→347,382 B, PyArrow plain1024 1,969,560→717,608 B, dictionary1024 4,073,607→1,902,799 B.
+
+The stronger narrow control covered 241,920 exact ranges (12 processes, fixed repeated work). At 4 KiB, median candidate/alias CPU 1.043×, only one of four above 1.08×; plain bytes exact. But the forwarded 64 KiB PyArrow dictionary1024 CPU was +12.5%/+19.2%, alias −2.0%/−7.0%, despite essentially flat allocation. Treat this as an unresolved dense risk, not a proven regression mechanism. The monolithic patch is preserved and qualified for correctness, but remains outside the selected chain pending the [separated stack state](../MA529/PLAN.md) experiment.
