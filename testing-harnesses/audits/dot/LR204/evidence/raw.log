@@ -1,0 +1,228 @@
+=== RUN   TestLR204NativePageCodec
+    lr204_metadata_pack_codec_test.go:20: LR204 compressed false
+=== RUN   TestLR204NativePageCodec/0/0
+    lr204_metadata_pack_codec_test.go:141: LR204 disk 0 0 0 loose_files 108 packs 1 loose_B 544260 loose_disk 884736 pack_B 554708 pack_disk 557056
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 0 arm 0 repeat 0 opens 108 us 5805
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 0 arm 1 repeat 1 opens 1 us 4263
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 0 arm 2 repeat 2 opens 1 us 4256
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 0 arm 2 repeat 3 opens 1 us 4358
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 0 arm 1 repeat 4 opens 1 us 4219
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 0 arm 0 repeat 5 opens 108 us 4508
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 0 arm 1 repeat 6 opens 1 us 3375
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 0 arm 0 repeat 7 opens 108 us 3967
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 0 arm 2 repeat 8 opens 1 us 3336
+    lr204_metadata_pack_codec_test.go:141: LR204 disk 0 0 1 loose_files 120 packs 2 loose_B 600173 loose_disk 974848 pack_B 611853 pack_disk 614400
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 1 arm 0 repeat 0 opens 108 us 4369
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 1 arm 1 repeat 1 opens 20 us 3618
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 1 arm 2 repeat 2 opens 2 us 4196
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 1 arm 2 repeat 3 opens 2 us 4274
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 1 arm 1 repeat 4 opens 20 us 4083
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 1 arm 0 repeat 5 opens 108 us 4569
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 1 arm 1 repeat 6 opens 20 us 4198
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 1 arm 0 repeat 7 opens 108 us 4519
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 1 arm 2 repeat 8 opens 2 us 3720
+    lr204_metadata_pack_codec_test.go:141: LR204 disk 0 0 2 loose_files 126 packs 3 loose_B 619791 loose_disk 1015808 pack_B 632127 pack_disk 634880
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 2 arm 0 repeat 0 opens 110 us 4048
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 2 arm 1 repeat 1 opens 19 us 3348
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 2 arm 2 repeat 2 opens 3 us 3561
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 2 arm 2 repeat 3 opens 3 us 3750
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 2 arm 1 repeat 4 opens 19 us 3514
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 2 arm 0 repeat 5 opens 110 us 4361
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 2 arm 1 repeat 6 opens 19 us 4481
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 2 arm 0 repeat 7 opens 110 us 4273
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 2 arm 2 repeat 8 opens 3 us 3575
+    lr204_metadata_pack_codec_test.go:141: LR204 disk 0 0 3 loose_files 131 packs 4 loose_B 638279 loose_disk 1052672 pack_B 651175 pack_disk 655360
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 3 arm 0 repeat 0 opens 110 us 4421
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 3 arm 1 repeat 1 opens 20 us 4739
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 3 arm 2 repeat 2 opens 4 us 3809
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 3 arm 2 repeat 3 opens 4 us 3604
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 3 arm 1 repeat 4 opens 20 us 3685
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 3 arm 0 repeat 5 opens 110 us 4558
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 3 arm 1 repeat 6 opens 20 us 3674
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 3 arm 0 repeat 7 opens 110 us 4071
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 3 arm 2 repeat 8 opens 4 us 3477
+    lr204_metadata_pack_codec_test.go:141: LR204 disk 0 0 4 loose_files 180 packs 5 loose_B 895265 loose_disk 1454080 pack_B 912945 pack_disk 917504
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 4 arm 0 repeat 0 opens 110 us 4814
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 4 arm 1 repeat 1 opens 70 us 3752
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 4 arm 2 repeat 2 opens 5 us 3420
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 4 arm 2 repeat 3 opens 5 us 3904
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 4 arm 1 repeat 4 opens 70 us 3835
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 4 arm 0 repeat 5 opens 110 us 4589
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 4 arm 1 repeat 6 opens 70 us 3918
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 4 arm 0 repeat 7 opens 110 us 4019
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 0 4 arm 2 repeat 8 opens 5 us 3644
+    lr204_metadata_pack_codec_test.go:215: LR204 retained 0 0 roots 1 live_pages 110 pinned_disk 917504 live_record_B 564542 dead_record_B 348003 free_whole_packs 0
+    lr204_metadata_pack_codec_test.go:215: LR204 retained 0 0 roots 2 live_pages 159 pinned_disk 917504 live_record_B 825659 dead_record_B 86886 free_whole_packs 0
+    lr204_metadata_pack_codec_test.go:215: LR204 retained 0 0 roots 3 live_pages 164 pinned_disk 917504 live_record_B 843971 dead_record_B 68574 free_whole_packs 0
+    lr204_metadata_pack_codec_test.go:215: LR204 retained 0 0 roots 5 live_pages 180 pinned_disk 917504 live_record_B 912545 dead_record_B 0 free_whole_packs 0
+=== RUN   TestLR204NativePageCodec/0/7
+    lr204_metadata_pack_codec_test.go:141: LR204 disk 0 7 0 loose_files 134 packs 1 loose_B 546986 loose_disk 761856 pack_B 559930 pack_disk 561152
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 0 arm 0 repeat 0 opens 134 us 5099
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 0 arm 1 repeat 1 opens 1 us 3812
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 0 arm 2 repeat 2 opens 1 us 7806
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 0 arm 2 repeat 3 opens 1 us 3995
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 0 arm 1 repeat 4 opens 1 us 3251
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 0 arm 0 repeat 5 opens 134 us 4321
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 0 arm 1 repeat 6 opens 1 us 3756
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 0 arm 0 repeat 7 opens 134 us 4768
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 0 arm 2 repeat 8 opens 1 us 3533
+    lr204_metadata_pack_codec_test.go:141: LR204 disk 0 7 1 loose_files 146 packs 2 loose_B 596102 loose_disk 835584 pack_B 610278 pack_disk 614400
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 1 arm 0 repeat 0 opens 134 us 5281
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 1 arm 1 repeat 1 opens 20 us 4876
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 1 arm 2 repeat 2 opens 2 us 4265
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 1 arm 2 repeat 3 opens 2 us 3730
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 1 arm 1 repeat 4 opens 20 us 3865
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 1 arm 0 repeat 5 opens 134 us 4484
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 1 arm 1 repeat 6 opens 20 us 4502
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 1 arm 0 repeat 7 opens 134 us 4282
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 1 arm 2 repeat 8 opens 2 us 4144
+    lr204_metadata_pack_codec_test.go:141: LR204 disk 0 7 2 loose_files 153 packs 3 loose_B 617903 loose_disk 868352 pack_B 632831 pack_disk 638976
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 2 arm 0 repeat 0 opens 137 us 3996
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 2 arm 1 repeat 1 opens 20 us 4257
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 2 arm 2 repeat 2 opens 3 us 3555
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 2 arm 2 repeat 3 opens 3 us 4188
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 2 arm 1 repeat 4 opens 20 us 4237
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 2 arm 0 repeat 5 opens 137 us 4996
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 2 arm 1 repeat 6 opens 20 us 3877
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 2 arm 0 repeat 7 opens 137 us 3991
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 2 arm 2 repeat 8 opens 3 us 3346
+    lr204_metadata_pack_codec_test.go:141: LR204 disk 0 7 3 loose_files 158 packs 4 loose_B 634164 loose_disk 897024 pack_B 649652 pack_disk 659456
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 3 arm 0 repeat 0 opens 137 us 4054
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 3 arm 1 repeat 1 opens 21 us 3577
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 3 arm 2 repeat 2 opens 4 us 3847
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 3 arm 2 repeat 3 opens 4 us 3684
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 3 arm 1 repeat 4 opens 21 us 3907
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 3 arm 0 repeat 5 opens 137 us 4248
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 3 arm 1 repeat 6 opens 21 us 3382
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 3 arm 0 repeat 7 opens 137 us 3774
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 3 arm 2 repeat 8 opens 4 us 3717
+    lr204_metadata_pack_codec_test.go:141: LR204 disk 0 7 4 loose_files 201 packs 5 loose_B 815726 loose_disk 1155072 pack_B 835422 pack_disk 847872
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 4 arm 0 repeat 0 opens 138 us 5013
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 4 arm 1 repeat 1 opens 81 us 4047
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 4 arm 2 repeat 2 opens 5 us 3629
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 4 arm 2 repeat 3 opens 5 us 3634
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 4 arm 1 repeat 4 opens 81 us 3951
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 4 arm 0 repeat 5 opens 138 us 5107
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 4 arm 1 repeat 6 opens 81 us 4760
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 4 arm 0 repeat 7 opens 138 us 5077
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 0 7 4 arm 2 repeat 8 opens 5 us 4424
+    lr204_metadata_pack_codec_test.go:215: LR204 retained 0 7 roots 1 live_pages 138 pinned_disk 847872 live_record_B 570184 dead_record_B 264838 free_whole_packs 0
+    lr204_metadata_pack_codec_test.go:215: LR204 retained 0 7 roots 2 live_pages 180 pinned_disk 847872 live_record_B 755077 dead_record_B 79945 free_whole_packs 0
+    lr204_metadata_pack_codec_test.go:215: LR204 retained 0 7 roots 3 live_pages 185 pinned_disk 847872 live_record_B 771165 dead_record_B 63857 free_whole_packs 0
+    lr204_metadata_pack_codec_test.go:215: LR204 retained 0 7 roots 5 live_pages 201 pinned_disk 847872 live_record_B 835022 dead_record_B 0 free_whole_packs 0
+=== RUN   TestLR204NativePageCodec/1/0
+    lr204_metadata_pack_codec_test.go:141: LR204 disk 1 0 0 loose_files 161 packs 1 loose_B 974855 loose_disk 1437696 pack_B 990391 pack_disk 991232
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 0 arm 0 repeat 0 opens 161 us 7150
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 0 arm 1 repeat 1 opens 1 us 5374
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 0 arm 2 repeat 2 opens 1 us 5175
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 0 arm 2 repeat 3 opens 1 us 5017
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 0 arm 1 repeat 4 opens 1 us 5086
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 0 arm 0 repeat 5 opens 161 us 5939
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 0 arm 1 repeat 6 opens 1 us 4426
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 0 arm 0 repeat 7 opens 161 us 5433
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 0 arm 2 repeat 8 opens 1 us 4268
+    lr204_metadata_pack_codec_test.go:141: LR204 disk 1 0 1 loose_files 173 packs 2 loose_B 1056738 loose_disk 1552384 pack_B 1073506 pack_disk 1077248
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 1 arm 0 repeat 0 opens 161 us 48352
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 1 arm 1 repeat 1 opens 20 us 20737
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 1 arm 2 repeat 2 opens 2 us 14078
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 1 arm 2 repeat 3 opens 2 us 15702
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 1 arm 1 repeat 4 opens 20 us 6624
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 1 arm 0 repeat 5 opens 161 us 11094
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 1 arm 1 repeat 6 opens 20 us 7350
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 1 arm 0 repeat 7 opens 161 us 5545
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 1 arm 2 repeat 8 opens 2 us 6235
+    lr204_metadata_pack_codec_test.go:141: LR204 disk 1 0 2 loose_files 177 packs 3 loose_B 1078954 loose_disk 1589248 pack_B 1096186 pack_disk 1101824
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 2 arm 0 repeat 0 opens 162 us 6626
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 2 arm 1 repeat 1 opens 20 us 6281
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 2 arm 2 repeat 2 opens 3 us 5478
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 2 arm 2 repeat 3 opens 3 us 5934
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 2 arm 1 repeat 4 opens 20 us 5033
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 2 arm 0 repeat 5 opens 162 us 6211
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 2 arm 1 repeat 6 opens 20 us 5721
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 2 arm 0 repeat 7 opens 162 us 7002
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 2 arm 2 repeat 8 opens 3 us 5652
+    lr204_metadata_pack_codec_test.go:141: LR204 disk 1 0 3 loose_files 183 packs 4 loose_B 1108905 loose_disk 1638400 pack_B 1126793 pack_disk 1134592
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 3 arm 0 repeat 0 opens 162 us 5813
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 3 arm 1 repeat 1 opens 21 us 4959
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 3 arm 2 repeat 2 opens 4 us 7094
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 3 arm 2 repeat 3 opens 4 us 6714
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 3 arm 1 repeat 4 opens 21 us 7970
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 3 arm 0 repeat 5 opens 162 us 7430
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 3 arm 1 repeat 6 opens 21 us 6250
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 3 arm 0 repeat 7 opens 162 us 6581
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 3 arm 2 repeat 8 opens 4 us 4872
+    lr204_metadata_pack_codec_test.go:141: LR204 disk 1 0 4 loose_files 227 packs 5 loose_B 1396272 loose_disk 2048000 pack_B 1418464 pack_disk 1429504
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 4 arm 0 repeat 0 opens 161 us 5487
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 4 arm 1 repeat 1 opens 84 us 4792
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 4 arm 2 repeat 2 opens 5 us 4301
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 4 arm 2 repeat 3 opens 5 us 4245
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 4 arm 1 repeat 4 opens 84 us 4682
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 4 arm 0 repeat 5 opens 161 us 5627
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 4 arm 1 repeat 6 opens 84 us 4776
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 4 arm 0 repeat 7 opens 161 us 5678
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 0 4 arm 2 repeat 8 opens 5 us 5239
+    lr204_metadata_pack_codec_test.go:215: LR204 retained 1 0 roots 1 live_pages 161 pinned_disk 1429504 live_record_B 999636 dead_record_B 418428 free_whole_packs 0
+    lr204_metadata_pack_codec_test.go:215: LR204 retained 1 0 roots 2 live_pages 206 pinned_disk 1429504 live_record_B 1291048 dead_record_B 127016 free_whole_packs 0
+    lr204_metadata_pack_codec_test.go:215: LR204 retained 1 0 roots 3 live_pages 212 pinned_disk 1429504 live_record_B 1320919 dead_record_B 97145 free_whole_packs 0
+    lr204_metadata_pack_codec_test.go:215: LR204 retained 1 0 roots 5 live_pages 227 pinned_disk 1429504 live_record_B 1418064 dead_record_B 0 free_whole_packs 0
+=== RUN   TestLR204NativePageCodec/1/7
+    lr204_metadata_pack_codec_test.go:141: LR204 disk 1 7 0 loose_files 202 packs 1 loose_B 980931 loose_disk 1363968 pack_B 1000403 pack_disk 1003520
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 0 arm 0 repeat 0 opens 202 us 6561
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 0 arm 1 repeat 1 opens 1 us 4651
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 0 arm 2 repeat 2 opens 1 us 4709
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 0 arm 2 repeat 3 opens 1 us 4248
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 0 arm 1 repeat 4 opens 1 us 4745
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 0 arm 0 repeat 5 opens 202 us 5467
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 0 arm 1 repeat 6 opens 1 us 4515
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 0 arm 0 repeat 7 opens 202 us 5510
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 0 arm 2 repeat 8 opens 1 us 4243
+    lr204_metadata_pack_codec_test.go:141: LR204 disk 1 7 1 loose_files 215 packs 2 loose_B 1058549 loose_disk 1478656 pack_B 1079349 pack_disk 1085440
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 1 arm 0 repeat 0 opens 202 us 6787
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 1 arm 1 repeat 1 opens 22 us 4940
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 1 arm 2 repeat 2 opens 2 us 6695
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 1 arm 2 repeat 3 opens 2 us 4444
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 1 arm 1 repeat 4 opens 22 us 6561
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 1 arm 0 repeat 5 opens 202 us 8179
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 1 arm 1 repeat 6 opens 22 us 4511
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 1 arm 0 repeat 7 opens 202 us 9660
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 1 arm 2 repeat 8 opens 2 us 6536
+    lr204_metadata_pack_codec_test.go:141: LR204 disk 1 7 2 loose_files 220 packs 3 loose_B 1076504 loose_disk 1507328 pack_B 1097864 pack_disk 1105920
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 2 arm 0 repeat 0 opens 204 us 8230
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 2 arm 1 repeat 1 opens 22 us 4778
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 2 arm 2 repeat 2 opens 3 us 4544
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 2 arm 2 repeat 3 opens 3 us 4635
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 2 arm 1 repeat 4 opens 22 us 5084
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 2 arm 0 repeat 5 opens 204 us 6762
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 2 arm 1 repeat 6 opens 22 us 5101
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 2 arm 0 repeat 7 opens 204 us 5861
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 2 arm 2 repeat 8 opens 3 us 4515
+    lr204_metadata_pack_codec_test.go:141: LR204 disk 1 7 3 loose_files 226 packs 4 loose_B 1099080 loose_disk 1540096 pack_B 1121096 pack_disk 1130496
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 3 arm 0 repeat 0 opens 204 us 6804
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 3 arm 1 repeat 1 opens 23 us 6227
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 3 arm 2 repeat 2 opens 4 us 5089
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 3 arm 2 repeat 3 opens 4 us 4652
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 3 arm 1 repeat 4 opens 23 us 4714
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 3 arm 0 repeat 5 opens 204 us 6436
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 3 arm 1 repeat 6 opens 23 us 4806
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 3 arm 0 repeat 7 opens 204 us 6558
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 3 arm 2 repeat 8 opens 4 us 5365
+    lr204_metadata_pack_codec_test.go:141: LR204 disk 1 7 4 loose_files 271 packs 5 loose_B 1341833 loose_disk 1871872 pack_B 1368249 pack_disk 1380352
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 4 arm 0 repeat 0 opens 203 us 7148
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 4 arm 1 repeat 1 opens 88 us 5162
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 4 arm 2 repeat 2 opens 5 us 4605
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 4 arm 2 repeat 3 opens 5 us 4671
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 4 arm 1 repeat 4 opens 88 us 4718
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 4 arm 0 repeat 5 opens 203 us 6002
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 4 arm 1 repeat 6 opens 88 us 4986
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 4 arm 0 repeat 7 opens 203 us 5324
+    lr204_metadata_pack_codec_test.go:184: LR204 walk 1 7 4 arm 2 repeat 8 opens 5 us 4678
+    lr204_metadata_pack_codec_test.go:215: LR204 retained 1 7 roots 1 live_pages 203 pinned_disk 1380352 live_record_B 1009862 dead_record_B 357987 free_whole_packs 0
+    lr204_metadata_pack_codec_test.go:215: LR204 retained 1 7 roots 2 live_pages 249 pinned_disk 1380352 live_record_B 1256725 dead_record_B 111124 free_whole_packs 0
+    lr204_metadata_pack_codec_test.go:215: LR204 retained 1 7 roots 3 live_pages 255 pinned_disk 1380352 live_record_B 1279222 dead_record_B 88627 free_whole_packs 0
+    lr204_metadata_pack_codec_test.go:215: LR204 retained 1 7 roots 5 live_pages 271 pinned_disk 1380352 live_record_B 1367849 dead_record_B 0 free_whole_packs 0
+--- PASS: TestLR204NativePageCodec (1.94s)
+    --- PASS: TestLR204NativePageCodec/0/0 (0.38s)
+    --- PASS: TestLR204NativePageCodec/0/7 (0.38s)
+    --- PASS: TestLR204NativePageCodec/1/0 (0.70s)
+    --- PASS: TestLR204NativePageCodec/1/7 (0.47s)
+PASS
