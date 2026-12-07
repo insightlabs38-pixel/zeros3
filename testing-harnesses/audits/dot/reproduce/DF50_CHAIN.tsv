@@ -34,3 +34,5 @@ MA576-PREGEN	MA576/ma576-lazy-verify-subject.patch above MA573	3e1c479b3c8302301
 MA576-SELECTED	full Verify pins;freshness and native optimizer/signed/race/static	cbf55a28e8b77704d3eed462786631d5261a5e1a38adea1b2d239572e04b7a6c
 MA580-PREGEN	MA580/ma580-compact-canonical-snapshot-roots.patch above MA576	d7cade0d63ea534cc6d980d4759df3928cdd64f34a8ce4d05ca4f52d5ee396b2
 MA580-SELECTED	actual snapshot physical capacity and independent graph lifecycle; signed/race/static	87c37c4ed74c41200632212a3a0956494039eeeface73b0ab426d0a0624b5f03
+MA585-PREGEN	MA585/ma578-lazy-snapshot-subject.patch above MA580	302189331458160510c243a0db8bd24b5aec27bb519dec50cbf684d5ab50b9cc
+MA585-SELECTED	actual independent Verify and graph; exact signed/race/static	c9f039a9c0f15f00c16011520f2a70fb7add3d737f86a992cc355665c8810554

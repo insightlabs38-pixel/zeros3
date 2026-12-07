@@ -1,0 +1,37 @@
+=== RUN   TestMA580ActualSnapshotGraph
+=== RUN   TestMA580ActualSnapshotGraph/curl-8.21.0.tar.gz-0
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=curl-8.21.0.tar.gz-0 cycle=0 roots=0 graphBytes=1636888 physicalRootsB=0 cpuNS=58186000 wallNS=49975760 allocB=29893256 allocs=216250
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=curl-8.21.0.tar.gz-0 cycle=1 roots=0 graphBytes=1636888 physicalRootsB=0 cpuNS=51238000 wallNS=43076168 allocB=28754584 allocs=215854
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=curl-8.21.0.tar.gz-0 cycle=2 roots=0 graphBytes=1636888 physicalRootsB=0 cpuNS=51076000 wallNS=42832826 allocB=28754344 allocs=215851
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=curl-8.21.0.tar.gz-0 cycle=3 roots=0 graphBytes=1636888 physicalRootsB=0 cpuNS=67753000 wallNS=55776201 allocB=28754456 allocs=215852
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=curl-8.21.0.tar.gz-0 cycle=4 roots=0 graphBytes=1636888 physicalRootsB=0 cpuNS=69522000 wallNS=58123270 allocB=28754232 allocs=215850
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=curl-8.21.0.tar.gz-0 cycle=5 roots=0 graphBytes=1636888 physicalRootsB=0 cpuNS=66639000 wallNS=55450509 allocB=28754456 allocs=215852
+=== RUN   TestMA580ActualSnapshotGraph/curl-8.21.0.tar.gz-3
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=curl-8.21.0.tar.gz-3 cycle=0 roots=12930 graphBytes=2257816 physicalRootsB=620640 cpuNS=125544000 wallNS=97974880 allocB=53641384 allocs=299062
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=curl-8.21.0.tar.gz-3 cycle=1 roots=12930 graphBytes=2257816 physicalRootsB=620640 cpuNS=92156000 wallNS=77981424 allocB=52910952 allocs=298814
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=curl-8.21.0.tar.gz-3 cycle=2 roots=12930 graphBytes=2257816 physicalRootsB=620640 cpuNS=96313000 wallNS=80505844 allocB=52910832 allocs=298813
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=curl-8.21.0.tar.gz-3 cycle=3 roots=12930 graphBytes=2257816 physicalRootsB=620640 cpuNS=136373000 wallNS=103469246 allocB=52905984 allocs=298809
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=curl-8.21.0.tar.gz-3 cycle=4 roots=12930 graphBytes=2257816 physicalRootsB=620640 cpuNS=116444000 wallNS=91103798 allocB=52905536 allocs=298805
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=curl-8.21.0.tar.gz-3 cycle=5 roots=12930 graphBytes=2257816 physicalRootsB=620640 cpuNS=143976000 wallNS=111091184 allocB=52905984 allocs=298809
+=== RUN   TestMA580ActualSnapshotGraph/nginx-1.28.3.tar.gz-0
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=nginx-1.28.3.tar.gz-0 cycle=0 roots=0 graphBytes=195544 physicalRootsB=0 cpuNS=9304000 wallNS=6310993 allocB=3381248 allocs=25294
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=nginx-1.28.3.tar.gz-0 cycle=1 roots=0 graphBytes=195544 physicalRootsB=0 cpuNS=7609000 wallNS=5860419 allocB=3248616 allocs=25221
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=nginx-1.28.3.tar.gz-0 cycle=2 roots=0 graphBytes=195544 physicalRootsB=0 cpuNS=7160000 wallNS=5397302 allocB=3248616 allocs=25221
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=nginx-1.28.3.tar.gz-0 cycle=3 roots=0 graphBytes=195544 physicalRootsB=0 cpuNS=7704000 wallNS=5624960 allocB=3248632 allocs=25221
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=nginx-1.28.3.tar.gz-0 cycle=4 roots=0 graphBytes=195544 physicalRootsB=0 cpuNS=7294000 wallNS=5450643 allocB=3248616 allocs=25221
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=nginx-1.28.3.tar.gz-0 cycle=5 roots=0 graphBytes=195544 physicalRootsB=0 cpuNS=6952000 wallNS=5294365 allocB=3249032 allocs=25225
+=== RUN   TestMA580ActualSnapshotGraph/nginx-1.28.3.tar.gz-3
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=nginx-1.28.3.tar.gz-3 cycle=0 roots=1500 graphBytes=267832 physicalRootsB=72000 cpuNS=12983000 wallNS=9668514 allocB=6173304 allocs=35644
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=nginx-1.28.3.tar.gz-3 cycle=1 roots=1500 graphBytes=267832 physicalRootsB=72000 cpuNS=11601000 wallNS=9048567 allocB=6091120 allocs=35599
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=nginx-1.28.3.tar.gz-3 cycle=2 roots=1500 graphBytes=267832 physicalRootsB=72000 cpuNS=11454000 wallNS=8911318 allocB=6091208 allocs=35600
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=nginx-1.28.3.tar.gz-3 cycle=3 roots=1500 graphBytes=267832 physicalRootsB=72000 cpuNS=11152000 wallNS=8580863 allocB=6091320 allocs=35601
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=nginx-1.28.3.tar.gz-3 cycle=4 roots=1500 graphBytes=267832 physicalRootsB=72000 cpuNS=11415000 wallNS=8835993 allocB=6091096 allocs=35599
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=nginx-1.28.3.tar.gz-3 cycle=5 roots=1500 graphBytes=267832 physicalRootsB=72000 cpuNS=13137000 wallNS=9704950 allocB=6090848 allocs=35597
+=== NAME  TestMA580ActualSnapshotGraph
+    zeros3_df49_test.go:57: pack usages: 0 incremental, verified against the full walk
+--- PASS: TestMA580ActualSnapshotGraph (3.70s)
+    --- PASS: TestMA580ActualSnapshotGraph/curl-8.21.0.tar.gz-0 (1.34s)
+    --- PASS: TestMA580ActualSnapshotGraph/curl-8.21.0.tar.gz-3 (2.04s)
+    --- PASS: TestMA580ActualSnapshotGraph/nginx-1.28.3.tar.gz-0 (0.13s)
+    --- PASS: TestMA580ActualSnapshotGraph/nginx-1.28.3.tar.gz-3 (0.20s)
+PASS

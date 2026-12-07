@@ -1,0 +1,6 @@
+# MA585: compute a snapshot issue label only when it is used
+Selected audit overlay on exact MA580. The failure branch constructs the same diagnostic string, and the valid branch never consumed it. The SHA decode, capture and root checks stay where they were. No data layout or object format changes.
+- 864 native deep Verify calls including same-binary controls under two mirrored affinities; four cells with/without three frozen snapshots. Exact deep reports and original graph root/index counts. Fixed malformed and restore diagnostics plus independent graph lifecycle checks passed.
+- Curl with snapshots: 1,116,120–1,117,610 fewer allocated bytes and 12,930 fewer allocations per Verify; nginx 142,827–143,219 B and 1,500 fewer allocations. No-snapshot allocated bytes essentially invariant.
+- Curl no-snapshot aggregate candidate vs same-code midpoint .998 and 1.041, compared with considerable mirrored A/A movement. Original isolated MA578's consistently adverse direction did not reproduce after composition. Do not claim throughput improvement.
+- 882 signed compatibility cases, 17 wire witnesses, focused race, vet and one-file build passed. Original signed and graph counters/receipts preserved. This is not a commit to a production branch.
