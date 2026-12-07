@@ -1,0 +1,7 @@
+# MA377: Bound native canonical delta descriptor encoding scratch
+
+Applies LR201 only to big changes-only deltas with sparse edits. Reuse the already verified base frame length as an allocation hint and encode the target in 256-row windows with Go's normal JSON encoder. Preserve the exact portable frame header, JSON bytes including escaping, CRC32C, and target SHA-256 checks. Small or densely edited targets keep the normal encoding path. If the encoder emits a different Write pattern or unexpected header layout, re-run the ordinary encoder. The payload bound and count-based error remain enforced; no persisted grammar or threshold changes.
+
+Six interleaved callback-verifier samples per arm with a native 32,768-row escaped descriptor used the actual base-frame capacity hint. Zero edits: 108.55→56.65 MB cumulative allocation and 128.44→77.80 ms. One edit: 108.55→56.65 MB and 144.77→87.82 ms. The 1,024-window arm produced comparable timing with slightly higher allocations. Legacy archives used the same stock path (95.92 MB), with only clock noise. This is a host-local fixture, not a peak RSS or general archive throughput claim.
+
+The clean candidate verifies and imports freshly, then reads the exact stored target frame back byte-for-byte. The normal parser, identity, corruption-refusal and exact snapshot alias cases passed, as did targeted race and standalone vet/build. Apply after MA372. The ablation is separately retained; neither the modes nor timing counters are in selected.patch.

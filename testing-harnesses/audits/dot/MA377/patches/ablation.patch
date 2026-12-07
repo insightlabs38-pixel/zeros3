@@ -1,0 +1,110 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -60781,6 +60781,67 @@
+ 	return binary.BigEndian.AppendUint32(frame, crc32.Checksum(frame, castagnoliTable)), nil
+ }
+ 
++type snapshotRowWindow377 struct {
++	frame   []byte
++	logical int
++	comma   bool
++}
++
++func (w *snapshotRowWindow377) Write(b []byte) (int, error) {
++	// Retain all encoding semantics from encoding/json, only remove the
++	// exact framing of each Encoder.Encode call for a nonempty row slice.
++	if len(b) < 4 || b[0] != '[' || b[len(b)-2] != ']' || b[len(b)-1] != '\n' {
++		return 0, errors.New("unexpected chunk encoding")
++	}
++	bdy := b[1 : len(b)-2]
++	w.logical += len(bdy)
++	if w.comma {
++		w.logical++
++	}
++	if w.logical+2 > maxSnapshotPayload {
++		w.frame = nil
++	} else if w.frame != nil {
++		if w.comma {
++			w.frame = append(w.frame, ',')
++		}
++		w.frame = append(w.frame, bdy...)
++	}
++	w.comma = true
++	return len(b), nil
++}
++func encodeSnapshotWindows377(d snapshotDescriptorV1, hint, window int) ([]byte, error) {
++	if len(d.Entries) == 0 {
++		return encodeSnapshotDescriptor(d)
++	}
++	head := d
++	head.Entries = nil
++	h, e := json.Marshal(head)
++	if e != nil {
++		return nil, e
++	}
++	pre, ok := bytes.CutSuffix(h, []byte(`"entries":null}`))
++	if !ok {
++		return nil, errors.New("unexpected descriptor field layout")
++	}
++	pre = append(pre, []byte(`"entries":[`)...)
++	w := snapshotRowWindow377{frame: make([]byte, snapshotHeaderSize, max(snapshotHeaderSize+len(pre)+6, hint)), logical: len(pre)}
++	w.frame = append(w.frame, pre...)
++	enc := json.NewEncoder(&w)
++	for i := 0; i < len(d.Entries); i += window {
++		if e := enc.Encode(d.Entries[i:min(i+window, len(d.Entries))]); e != nil {
++			return nil, e
++		}
++	}
++	w.logical += 2
++	if w.logical > maxSnapshotPayload {
++		return nil, fmt.Errorf("snapshot descriptor payload of %d bytes exceeds max %d", w.logical, maxSnapshotPayload)
++	}
++	w.frame = append(w.frame, ']', '}')
++	he := snapshotHeader178(w.logical)
++	copy(w.frame, he[:])
++	return binary.BigEndian.AppendUint32(w.frame, crc32.Checksum(w.frame, castagnoliTable)), nil
++}
++
+ type snapshotFrameWriter struct {
+ 	frame []byte
+ 	n     int
+@@ -66775,6 +66836,12 @@
+ }
+ 
+ func applySnapshotDelta(p snapshotDelta, base snapshotDescriptorV1) (snapshotDescriptorV1, []byte, error) {
++	return applySnapshotDeltaHint377(p, base, 0)
++}
++
++var ma377Width int
++
++func applySnapshotDeltaHint377(p snapshotDelta, base snapshotDescriptorV1, baseBytes int) (snapshotDescriptorV1, []byte, error) {
+ 	d := p.Head
+ 	entries := base.Entries
+ 	if p.Rows > 0 {
+@@ -66803,7 +66870,16 @@
+ 		return d, nil, bundleErr("snapshot edits disagree with the target row count")
+ 	}
+ 	d.Entries = append(d.Entries, entries...)
+-	frame, err := encodeSnapshotDescriptor(d)
++	var frame []byte
++	var err error
++	if ma377Width != 0 && baseBytes >= 1<<20 && len(base.Entries) > 0 &&
++		len(p.Edits) <= len(base.Entries)/8 && p.Rows >= 4096 {
++		// The exact base is a capacity hint, never transferred data or proof.
++		hint := min(maxSnapshotPayload+snapshotHeaderSize+4, baseBytes+min(64<<10, baseBytes/32))
++		frame, err = encodeSnapshotWindows377(d, hint, ma377Width)
++	} else {
++		frame, err = encodeSnapshotDescriptor(d)
++	}
+ 	if err != nil {
+ 		return d, nil, err
+ 	}
+@@ -67143,7 +67219,7 @@
+ 		}
+ 		patch, err = decodeSnapshotDelta(frame)
+ 		if err == nil {
+-			d, frame, err = applySnapshotDelta(patch, bp.d)
++			d, frame, err = applySnapshotDeltaHint377(patch, bp.d, len(bp.frame))
+ 		}
+ 	} else {
+ 		d, err = decodeSnapshotDescriptor(frame)

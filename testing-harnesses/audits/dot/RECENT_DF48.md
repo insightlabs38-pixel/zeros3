@@ -44,3 +44,5 @@
 - MA370 aliases the exact verified base inventory when a changes-only delta has identical manifest refs. Raw selected SHA-256 22c77951995e3f88559e03ef126fb10e21bc9c7f2b7626468f3106b28ba92b3c. Apply [MA370](MA370/patches/selected.patch) after MA367.
 
 - MA372 avoids repeated snapshot frame copies and re-decoding for identical flat bundle retries. Raw selected SHA-256 d04290129efad648e1681e22a8b89e3bde46ed467e6d4aee5c754a783129964f. Apply [MA372](MA372/patches/selected.patch) after MA370.
+
+- MA377 bounds canonical portable descriptor encoding scratch for large sparse changes-only deltas. Raw selected SHA-256 47c43dbdc15b81daa087d5fea9f314416873f639c1c64095faf55f0bd08b841f. Apply [MA377](MA377/patches/selected.patch) after MA372.
