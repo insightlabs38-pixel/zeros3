@@ -1,0 +1,5 @@
+# MA525: forward the exact wide projection and settle the narrow control
+
+MA526 cleared the temporary 64 KiB timing concern but exposed a possible CPU-only change on exact narrow 4 KiB reads. Apply the unchanged MA522 patch over the now selected MA519 source. Re-prove all wide producer and earlier-dictionary cases, same full validation semantics, main generic decoder/codec controls and exact witness. Repeat wide physical evidence plus a dedicated HAR16 control with twelve mirrored processes, ≥1,536 exact reads per short batch and unchanged aliases in each operating regime.
+
+If narrow CPU is >8% worse than its matched alias at the median and a majority of pairs confirm it, hold and do not spend on full QA; if not, require at least two real 4 KiB wide cases still leave ≥100 KiB allocated bytes/read on the table and check the ordinary dense controls. Only then run focused race, vet and one-file build before any select. Guard code, benchmark inputs and reproduced SHA all stay on audit/dot. Do not infer broad latency from allocation volume or override a true narrow case.
