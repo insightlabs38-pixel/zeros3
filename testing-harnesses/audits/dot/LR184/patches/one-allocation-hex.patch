@@ -1,0 +1,13 @@
+--- a/lr184_wire_test.go
++++ b/lr184_wire_test.go
+@@ -137,7 +137,9 @@
+ 		r.bad = true
+ 		return syncChunkDescriptor{}
+ 	}
+-	return syncChunkDescriptor{SHA256: hex.EncodeToString(d), Length: int64(n)}
++	var text [64]byte
++	hex.Encode(text[:], d)
++	return syncChunkDescriptor{SHA256: string(text[:]), Length: int64(n)}
+ }
+ 
+ func lr184DecodeRows(data []byte) ([]syncChunkDescriptor, error) {
