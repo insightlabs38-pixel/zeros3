@@ -1,0 +1,51 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -12093,27 +12093,35 @@
+ func (e *lzrcEncoder) updatePrices() {
+ 	lenPriceTable(&e.lenPrices, &e.p.mlen)
+ 	lenPriceTable(&e.repLenPrices, &e.p.rlen)
++	// Special-distance suffixes do not depend on the length state.
++	var slotFor [lzrcFullDist]uint8
++	var suffix [lzrcFullDist]uint32
++	for d := uint32(0); d < lzrcFullDist; d++ {
++		slot := lzrcSlot(d)
++		slotFor[d] = uint8(slot)
++		if slot >= 4 {
++			fb := slot>>1 - 1
++			base := (2 | slot&1) << fb
++			suffix[d] = rcReversePrice(e.p.special[base-slot:], fb, d-base)
++		}
++	}
++	var nodes [128]uint32
+ 	for ls := range lzrcLenStates {
+-		for slot := uint32(0); slot < 64; slot++ {
+-			s := rcTreePrice(e.p.slot[ls][:], 6, slot)
++		for i, s := range rcTreePrices(nodes[:], e.p.slot[ls][:], 6) {
++			slot := uint32(i)
+ 			if slot >= lzrcEndPosModel {
+ 				s += (slot>>1 - 1 - lzrcAlignBits) << 4
+ 			}
+ 			e.slotPrices[ls][slot] = s
+ 		}
+-		for d := uint32(0); d < lzrcFullDist; d++ {
+-			slot := lzrcSlot(d)
+-			s := e.slotPrices[ls][slot]
+-			if slot >= 4 {
+-				fb := slot>>1 - 1
+-				base := (2 | slot&1) << fb
+-				s += rcReversePrice(e.p.special[base-slot:], fb, d-base)
+-			}
+-			e.distPrices[ls][d] = s
++		for d, slot := range slotFor {
++			e.distPrices[ls][d] = e.slotPrices[ls][slot] + suffix[d]
+ 		}
+ 	}
+-	for a := range uint32(1 << lzrcAlignBits) {
+-		e.alignPrices[a] = rcReversePrice(e.p.align[:], lzrcAlignBits, a)
++	// Reverse coding follows the bit-reversed leaf of the same tree.
++	prices := rcTreePrices(nodes[:], e.p.align[:], lzrcAlignBits)
++	for a := range e.alignPrices {
++		e.alignPrices[a] = prices[bits.Reverse8(uint8(a))>>(8-lzrcAlignBits)]
+ 	}
+ }
+ 
