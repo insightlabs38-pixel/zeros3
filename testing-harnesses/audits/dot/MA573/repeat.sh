@@ -4,7 +4,7 @@ d=${1:?scratch root};o="$d/ma573"
 exec 9>"$d/.small-native-compiler.lock";flock 9
 export GOMAXPROCS=1 LR275_INPUT="$d/lr254/input"
 (cd "$o/raw";sha256sum -c binaries.sha256)
-mapfile -t cpus < <(python3 -c 'import os; a=sorted(os.sched_getaffinity(0)); print(a[0],a[-1])')
+mapfile -t cpus < <(python3 -c 'import os; a=sorted(os.sched_getaffinity(0)); print(a[0]); print(a[-1])')
 for i in 0 1;do
  raw="$o/raw/repeat-pin-${cpus[i]}";mkdir -p "$raw"
  order=(base native alias alias native base native base alias)

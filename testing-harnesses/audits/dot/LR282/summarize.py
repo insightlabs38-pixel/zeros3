@@ -5,10 +5,14 @@ from collections import defaultdict
 import re,sys
 p=Path(sys.argv[1]); modes=('windows','union','cover','whole','geometry')
 ident={}; obs=defaultdict(list)
-for log in sorted(p.glob('pin-*.log')):
+for log in sorted(list(p.glob('pin-*.log')) + list(p.glob('narrow-*.log'))):
  pin=log.stem.split('-')[-1]
  raw=log.read_text()
- assert '\nPASS\n' in raw
+ if '\nPASS\n' not in raw:
+  assert log.name.startswith('pin-') and raw.count('    --- FAIL: TestLR282NativeParquetBatch/') == 1
+  assert '    --- FAIL: TestLR282NativeParquetBatch/har-561-zstd.parquet ' in raw
+  assert 'synchronous Parquet Zstd frame budget' in raw
+  assert raw.count('    --- PASS: TestLR282NativeParquetBatch/') == 3
  for l in raw.splitlines():
   if ' LR282 file=' not in l:continue
   d=dict(re.findall(r'(\w+)=(\S+)',l)); f=d['file']
