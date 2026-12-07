@@ -44,3 +44,4 @@
 - MA419–422 selected in the isolated DF48 reconstruction after native ELF/PE, focused race and standalone qualification; dated DF49 remains separately read-only.
 - MA426–427 native replay metadata experiments recorded; both candidates remain isolated.
 - Exact DF48 selection extends through MA429. Seekable frame validation and member-map reuse pass native and focused race gates; public engine source remains untouched.
+- MA418 uninstrumented recovery candidate qualified separately. LR214 exact compact recipe preview and LR216 retention-aware placement study complete; neither adds a wire format or default.
