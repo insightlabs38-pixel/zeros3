@@ -1,0 +1,3 @@
+# MA563: default regional optimizer and whole-input controls after MA558
+
+Run both pins on the same authentic MA558 fixtures and exact candidate. Then compare the actual region plan on the same retained real curl store fixture and portable runner as MA562: identical selected SHA sequences, planned integer price, targets, encodes and health; no source store mutation. Wait for a valid MA562 baseline before MA563's native run. Show rank fraction and rollout implications without claiming a noisy full optimizer time. Require no repeated loss on the whole fallback and useful active region intersection acceleration. Any selected follow-up must also pass relevant combined race/vet/build and current source reproduction. No default behavior changed by this plan publication.
