@@ -75,3 +75,5 @@ MA267 extends MA263 with generation-separated compiled XD serving flights and no
 MA268 extends MA267 by skipping a chunk-cache clone when the reader's epoch is already stale. The original final locked check remains. Selected SHA-256: `44385001bd70d7305311ad7e9cd89aac3e19a88063eaef529d1e061d5110ac5d`. Apply [MA268](MA268/patches/selected.patch) after MA267.
 
 MA269 extends MA268 by bounding legacy JSON chunk-lane allocation from the actual array and charging the retained capacity. Selected SHA-256: `57d03fda79888d8cbfab0207e1f5ef1bfff20d971331a3a34e8087fff993017c`. Apply [MA269](MA269/patches/selected.patch) after MA268. No wire, parsed semantics, or SHA changes.
+
+MA271 extends MA269 with immediate no-handle CAS proof propagation only on a serving cache miss. Selected SHA-256: `3e3added4bdd1b4ae3d1246e78bb23923b9a53ebc8aef268720c4f9d78a0b576`. Apply [MA271](MA271/patches/selected.patch) after MA269. The separate MA260 diagnostic preview remains unselected; direct fallback still hashes.

@@ -1,0 +1,40 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -16110,10 +16110,22 @@
+ 
+ // loadManifestBytesH is loadManifestBytes reading a packed record through h.
+ func (s *Store) loadManifestBytesH(id string, sha [32]byte, h *packHandles) ([]byte, error) {
++	return s.loadManifestBytesProof271(id, sha, h, nil)
++}
++
++// checked may certify exact data returned from the hash-verified CAS reader
++// only to an immediate consumer without borrowed pack scratch.
++func (s *Store) loadManifestBytesProof271(id string, sha [32]byte, h *packHandles, checked *bool) ([]byte, error) {
++	if checked != nil {
++		*checked = false
++	}
+ 	var recErr error
+ 	if _, ok := s.packLookup(sha); ok {
+ 		data, err := s.casReadH(sha, nil, h)
+ 		if err == nil {
++			if checked != nil && h == nil {
++				*checked = true
++			}
+ 			return data, nil
+ 		}
+ 		recErr = err
+@@ -16532,11 +16544,12 @@
+ // hash to wantSHA (the digest the journal recorded), and decodes it. It never
+ // consults the cache and is what a cache miss runs.
+ func (s *Store) loadServedManifest(id string, wantSHA [32]byte) (*servedManifest, error) {
+-	data, err := s.loadManifestBytes(id, wantSHA)
++	checked := false
++	data, err := s.loadManifestBytesProof271(id, wantSHA, nil, &checked)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("%w: %v", errManifestUnavailable, err)
+ 	}
+-	if sha256.Sum256(data) != wantSHA {
++	if !checked && sha256.Sum256(data) != wantSHA {
+ 		return nil, fmt.Errorf("%w: manifest %s hash mismatch", errManifestUnavailable, id)
+ 	}
+ 	sm, err := parseServedManifest(data, id, wantSHA)
