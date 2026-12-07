@@ -1,0 +1,56 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA349Worker/255/first-pack-2         	     739	    486265 ns/op	  268960 B/op	      13 allocs/op
+BenchmarkMA349Worker/255/first-pack-2         	     700	    108969 ns/op	  268952 B/op	      13 allocs/op
+BenchmarkMA349Worker/255/first-pack-2         	    1101	     76986 ns/op	  268952 B/op	      13 allocs/op
+BenchmarkMA349Worker/255/first-pack-2         	    1000	    120352 ns/op	  268957 B/op	      13 allocs/op
+BenchmarkMA349Worker/255/reused-worker-2      	    6104	     11914 ns/op	     611 B/op	       9 allocs/op
+BenchmarkMA349Worker/255/reused-worker-2      	    5048	     11348 ns/op	     621 B/op	       9 allocs/op
+BenchmarkMA349Worker/255/reused-worker-2      	    5076	     11080 ns/op	     620 B/op	       9 allocs/op
+BenchmarkMA349Worker/255/reused-worker-2      	    6170	     11089 ns/op	     611 B/op	       9 allocs/op
+BenchmarkMA349Worker/256/first-pack-2         	     655	    117299 ns/op	  268952 B/op	      13 allocs/op
+BenchmarkMA349Worker/256/first-pack-2         	     607	    117656 ns/op	  268952 B/op	      13 allocs/op
+BenchmarkMA349Worker/256/first-pack-2         	     658	    100895 ns/op	  268952 B/op	      13 allocs/op
+BenchmarkMA349Worker/256/first-pack-2         	     661	     98287 ns/op	  268952 B/op	      13 allocs/op
+BenchmarkMA349Worker/256/reused-worker-2      	    6158	     10925 ns/op	     611 B/op	       9 allocs/op
+BenchmarkMA349Worker/256/reused-worker-2      	    5778	     11475 ns/op	     614 B/op	       9 allocs/op
+BenchmarkMA349Worker/256/reused-worker-2      	    5554	     11272 ns/op	     616 B/op	       9 allocs/op
+BenchmarkMA349Worker/256/reused-worker-2      	    6230	     10870 ns/op	     611 B/op	       9 allocs/op
+BenchmarkMA349Worker/4096/first-pack-2        	     192	    315611 ns/op	  361112 B/op	      13 allocs/op
+BenchmarkMA349Worker/4096/first-pack-2        	     174	    359235 ns/op	  361112 B/op	      13 allocs/op
+BenchmarkMA349Worker/4096/first-pack-2        	     252	    280278 ns/op	  361113 B/op	      13 allocs/op
+BenchmarkMA349Worker/4096/first-pack-2        	     201	    311140 ns/op	  361112 B/op	      13 allocs/op
+BenchmarkMA349Worker/4096/reused-worker-2     	     500	    128710 ns/op	    1289 B/op	       9 allocs/op
+BenchmarkMA349Worker/4096/reused-worker-2     	     511	    130007 ns/op	    1273 B/op	       9 allocs/op
+BenchmarkMA349Worker/4096/reused-worker-2     	     482	    130950 ns/op	    1316 B/op	       9 allocs/op
+BenchmarkMA349Worker/4096/reused-worker-2     	     520	    127344 ns/op	    1261 B/op	       9 allocs/op
+BenchmarkMA349Worker/4097/first-pack-2        	     184	    345683 ns/op	  459416 B/op	      13 allocs/op
+BenchmarkMA349Worker/4097/first-pack-2        	     169	    334856 ns/op	  459416 B/op	      13 allocs/op
+BenchmarkMA349Worker/4097/first-pack-2        	     238	    328449 ns/op	  459417 B/op	      13 allocs/op
+BenchmarkMA349Worker/4097/first-pack-2        	     187	    418206 ns/op	  459417 B/op	      13 allocs/op
+BenchmarkMA349Worker/4097/reused-worker-2     	     304	    257219 ns/op	    2077 B/op	       9 allocs/op
+BenchmarkMA349Worker/4097/reused-worker-2     	     123	    701873 ns/op	    4298 B/op	       9 allocs/op
+BenchmarkMA349Worker/4097/reused-worker-2     	     361	    167314 ns/op	    1839 B/op	       9 allocs/op
+BenchmarkMA349Worker/4097/reused-worker-2     	     505	    130445 ns/op	    1476 B/op	       9 allocs/op
+BenchmarkMA349Worker/65536/first-pack-2       	      14	   4276521 ns/op	 1835672 B/op	      13 allocs/op
+BenchmarkMA349Worker/65536/first-pack-2       	      24	   3588837 ns/op	 1835672 B/op	      13 allocs/op
+BenchmarkMA349Worker/65536/first-pack-2       	      25	   3537380 ns/op	 1835672 B/op	      13 allocs/op
+BenchmarkMA349Worker/65536/first-pack-2       	      24	   3322982 ns/op	 1835672 B/op	      13 allocs/op
+BenchmarkMA349Worker/65536/reused-worker-2    	      22	   2690596 ns/op	   83981 B/op	       9 allocs/op
+BenchmarkMA349Worker/65536/reused-worker-2    	      24	   2627921 ns/op	   77030 B/op	       9 allocs/op
+BenchmarkMA349Worker/65536/reused-worker-2    	      21	   2982375 ns/op	   87953 B/op	       9 allocs/op
+BenchmarkMA349Worker/65536/reused-worker-2    	      21	   3048526 ns/op	   87953 B/op	       9 allocs/op
+BenchmarkMA349Worker/native/first-pack-2      	      13	   4448963 ns/op	 1835656 B/op	      13 allocs/op
+BenchmarkMA349Worker/native/first-pack-2      	      16	   4306436 ns/op	 1835656 B/op	      13 allocs/op
+BenchmarkMA349Worker/native/first-pack-2      	      16	   4164438 ns/op	 1835656 B/op	      13 allocs/op
+BenchmarkMA349Worker/native/first-pack-2      	      24	   3398118 ns/op	 1835656 B/op	      13 allocs/op
+BenchmarkMA349Worker/native/reused-worker-2   	      24	   2588726 ns/op	   77014 B/op	       9 allocs/op
+BenchmarkMA349Worker/native/reused-worker-2   	      20	   2976218 ns/op	   92307 B/op	       9 allocs/op
+BenchmarkMA349Worker/native/reused-worker-2   	      22	   2510099 ns/op	   83965 B/op	       9 allocs/op
+BenchmarkMA349Worker/native/reused-worker-2   	      25	   2536978 ns/op	   73956 B/op	       9 allocs/op
+BenchmarkMA349NativeOpen-2                    	       2	  40060150 ns/op	23693324 B/op	  262744 allocs/op
+BenchmarkMA349NativeOpen-2                    	       2	  35369126 ns/op	23691160 B/op	  262708 allocs/op
+BenchmarkMA349NativeOpen-2                    	       2	  34254358 ns/op	23693784 B/op	  262712 allocs/op
+BenchmarkMA349NativeOpen-2                    	       2	  34020287 ns/op	23693816 B/op	  262713 allocs/op
+PASS

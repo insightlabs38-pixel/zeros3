@@ -1,0 +1,72 @@
+round=0 arm=ordinal
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA349Worker/native/first-pack-2         	      24	   3234837 ns/op	 1311368 B/op	      12 allocs/op
+BenchmarkMA349Worker/native/reused-worker-2      	      27	   2806008 ns/op	   49100 B/op	       9 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA349NativeOpen-2   	       3	  31862952 ns/op	23174026 B/op	  262769 allocs/op
+PASS
+round=1 arm=ordinal
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA349Worker/native/first-pack-2         	      25	   3056946 ns/op	 1311368 B/op	      12 allocs/op
+BenchmarkMA349Worker/native/reused-worker-2      	      26	   2836853 ns/op	   50968 B/op	       9 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA349NativeOpen-2   	       3	  31186020 ns/op	23175864 B/op	  262769 allocs/op
+PASS
+round=2 arm=ordinal
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA349Worker/native/first-pack-2         	      22	   4275662 ns/op	 1311368 B/op	      12 allocs/op
+BenchmarkMA349Worker/native/reused-worker-2      	      26	   2913855 ns/op	   50968 B/op	       9 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA349NativeOpen-2   	       3	  35780540 ns/op	23172144 B/op	  262764 allocs/op
+PASS
+round=3 arm=ordinal
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA349Worker/native/first-pack-2         	      19	   3865674 ns/op	 1311368 B/op	      12 allocs/op
+BenchmarkMA349Worker/native/reused-worker-2      	      22	   3154764 ns/op	   60134 B/op	       9 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA349NativeOpen-2   	       2	 101019354 ns/op	23172968 B/op	  262793 allocs/op
+PASS
+round=4 arm=ordinal
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA349Worker/native/first-pack-2         	      20	   3407718 ns/op	 1311368 B/op	      12 allocs/op
+BenchmarkMA349Worker/native/reused-worker-2      	      26	   2974996 ns/op	   50968 B/op	       9 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA349NativeOpen-2   	       3	  30501248 ns/op	23175797 B/op	  262770 allocs/op
+PASS
+round=5 arm=ordinal
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA349Worker/native/first-pack-2         	      21	   4344450 ns/op	 1311368 B/op	      12 allocs/op
+BenchmarkMA349Worker/native/reused-worker-2      	      22	   3100381 ns/op	   60134 B/op	       9 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA349NativeOpen-2   	       3	  36154399 ns/op	23173976 B/op	  262768 allocs/op
+PASS

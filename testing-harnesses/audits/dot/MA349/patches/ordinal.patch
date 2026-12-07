@@ -1,0 +1,67 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -9176,7 +9176,6 @@
+ // packIndexWorker parses pack indexes for loadPackState; one per goroutine.
+ type packIndexWorker struct {
+ 	br   *bufio.Reader
+-	keys []uint64 // open-addressing set of digest prefixes, for the repeat check
+ 	vals []uint32 // entry number + 1; 0 marks an empty slot
+ 	tmp  []locRec // a pack whose index outgrows its footer hint (never valid)
+ }
+@@ -9205,6 +9204,7 @@
+ 	}
+ 	info := packInfo{path: path, size: size, tier: t}
+ 	out := dst
++	seed := maphash.MakeSeed()
+ 	bodySHA, err := scanPackLayout(f, size, w.br, func(n uint64) {
+ 		info.records = int(n)
+ 		if n > uint64(len(dst)) {
+@@ -9212,31 +9212,29 @@
+ 			out = nil
+ 		}
+ 		slots := 1 << bits.Len(uint(2*n))
+-		if cap(w.keys) < slots {
+-			w.keys, w.vals = make([]uint64, slots), make([]uint32, slots)
++		if cap(w.vals) < slots {
++			w.vals = make([]uint32, slots)
+ 		}
+-		w.keys, w.vals = w.keys[:slots], w.vals[:slots]
++		w.vals = w.vals[:slots]
+ 		clear(w.vals)
+ 	}, func(i uint64, e *packEntry) error {
+ 		rec := mkLocRec(e, idx, t)
+-		pre := binary.BigEndian.Uint64(e.sha[:8])
+-		mask := uint64(len(w.keys) - 1)
+-		for k := (pre * 0x9e3779b97f4a7c15) >> 1 & mask; ; k = (k + 1) & mask {
+-			if w.vals[k] == 0 {
+-				w.keys[k], w.vals[k] = pre, uint32(i)+1
++		mask := uint64(len(w.vals) - 1)
++		for k := maphash.Bytes(seed, e.sha[:]) & mask; ; k = (k + 1) & mask {
++			v := w.vals[k]
++			if v == 0 {
++				w.vals[k] = uint32(i) + 1
+ 				break
+ 			}
+-			if w.keys[k] == pre {
+-				j := int(w.vals[k] - 1)
+-				var prev *locRec
+-				if out != nil {
+-					prev = &out[j]
+-				} else {
+-					prev = &w.tmp[j]
+-				}
+-				if prev.sum == e.sha {
+-					return fmt.Errorf("pack: index entry %d repeats chunk %x", i, e.sha)
+-				}
++			j := int(v - 1)
++			var prev *locRec
++			if out != nil {
++				prev = &out[j]
++			} else {
++				prev = &w.tmp[j]
++			}
++			if prev.sum == e.sha {
++				return fmt.Errorf("pack: index entry %d repeats chunk %x", i, e.sha)
+ 			}
+ 		}
+ 		if out != nil {

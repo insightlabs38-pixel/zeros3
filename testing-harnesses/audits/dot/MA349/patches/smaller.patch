@@ -1,0 +1,11 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -9211,7 +9211,7 @@
+ 			w.tmp = slices.Grow(w.tmp[:0], int(min(n, 1<<24)))[:0]
+ 			out = nil
+ 		}
+-		slots := 1 << bits.Len(uint(2*n))
++		slots := 1 << bits.Len64(max(1, 2*n)-1)
+ 		if cap(w.keys) < slots {
+ 			w.keys, w.vals = make([]uint64, slots), make([]uint32, slots)
+ 		}
