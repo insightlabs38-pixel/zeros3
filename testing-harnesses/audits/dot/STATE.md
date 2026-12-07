@@ -1,5 +1,5 @@
 # Audit checkpoint
-- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T07:49:23Z; lease until 2026-12-07T08:34:23Z.
+- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T07:56:50Z; lease until 2026-12-07T08:41:50Z.
 - MA374 and MA375 map/ordinal planning environments tested; validating monotone branch against native bundles.
 - MA380 native page revision allocation complete; exploring small logical pages over a consolidated physical layout.
 - LR203 and LR204 reproduce native physical packed-page economics and retention.
@@ -14,3 +14,4 @@
 - MA388 exact static descriptor-sharing native/race evidence recorded; MA389 testing old generation leases.
 - MA389 verified generation leases; MA390 hard cap degrades performance unless the working set fits. Testing stable hot partition separately.
 - MA391 descriptor variants rejected as universal; pivoted to exact optimizer plan-cache scan costs.
+- Optimizer cache and apply transition scope recorded; exact MA392/394 clean candidate in final gates.

@@ -1,0 +1,50 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -103626,22 +103626,41 @@
+ }
+ 
+ // put writes an entry without fsync: a lost or torn entry is a miss.
++var ma393Frame bool
++
+ func (c *rgPlanCache) put(kind byte, k [32]byte, raw []byte) {
+ 	if len(raw) > rgPlanCacheEntry {
+ 		return
+ 	}
++	const header = 41
+ 	var z bytes.Buffer
++	if ma393Frame {
++		var blank [header]byte
++		z.Write(blank[:])
++	}
+ 	rgPlanCacheDeflateTo(&z, raw)
+ 	payload := z.Bytes()
++	var b []byte
++	if ma393Frame {
++		b = payload
++		payload = payload[header:]
++	}
+ 	if len(payload) > rgPlanCacheEntry-64 || !c.room(kind, int64(len(payload)+45)) {
+ 		return
+ 	}
+-	b := make([]byte, 0, len(payload)+45)
+-	b = append(b, rgPlanCacheMagic...)
+-	b = append(b, kind)
+-	b = append(b, k[:]...)
+-	b = binary.LittleEndian.AppendUint32(b, uint32(len(payload)))
+-	b = append(b, payload...)
++	if ma393Frame {
++		copy(b, rgPlanCacheMagic)
++		b[4] = kind
++		copy(b[5:37], k[:])
++		binary.LittleEndian.PutUint32(b[37:header], uint32(len(payload)))
++	} else {
++		b = make([]byte, 0, len(payload)+45)
++		b = append(b, rgPlanCacheMagic...)
++		b = append(b, kind)
++		b = append(b, k[:]...)
++		b = binary.LittleEndian.AppendUint32(b, uint32(len(payload)))
++		b = append(b, payload...)
++	}
+ 	b = binary.LittleEndian.AppendUint32(b, crc32.Checksum(b, castagnoliTable))
+ 	if err := os.MkdirAll(c.dir, 0o755); err != nil {
+ 		return

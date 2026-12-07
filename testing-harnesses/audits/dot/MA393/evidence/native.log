@@ -1,0 +1,42 @@
+=== RUN   TestMA393ExactCacheFrame
+    ma393_cache_frame_copy_test.go:54: MA393 shape short single_frame false i 0 input_B 512 stored_B 564 elapsed_us 344 alloc_B 817576
+    ma393_cache_frame_copy_test.go:54: MA393 shape short single_frame true i 1 input_B 512 stored_B 564 elapsed_us 52 alloc_B 3304
+    ma393_cache_frame_copy_test.go:54: MA393 shape short single_frame true i 2 input_B 512 stored_B 564 elapsed_us 41 alloc_B 3304
+    ma393_cache_frame_copy_test.go:54: MA393 shape short single_frame false i 3 input_B 512 stored_B 564 elapsed_us 145 alloc_B 3880
+    ma393_cache_frame_copy_test.go:54: MA393 shape short single_frame false i 4 input_B 512 stored_B 564 elapsed_us 38 alloc_B 3880
+    ma393_cache_frame_copy_test.go:54: MA393 shape short single_frame true i 5 input_B 512 stored_B 564 elapsed_us 149 alloc_B 3304
+    ma393_cache_frame_copy_test.go:54: MA393 shape mixed single_frame false i 0 input_B 4194304 stored_B 1525004 elapsed_us 25538 alloc_B 5728616
+    ma393_cache_frame_copy_test.go:54: MA393 shape mixed single_frame true i 1 input_B 4194304 stored_B 1525004 elapsed_us 21905 alloc_B 5244040
+    ma393_cache_frame_copy_test.go:54: MA393 shape mixed single_frame true i 2 input_B 4194304 stored_B 1525004 elapsed_us 24641 alloc_B 5244040
+    ma393_cache_frame_copy_test.go:54: MA393 shape mixed single_frame false i 3 input_B 4194304 stored_B 1525004 elapsed_us 22595 alloc_B 5728616
+    ma393_cache_frame_copy_test.go:54: MA393 shape mixed single_frame false i 4 input_B 4194304 stored_B 1525004 elapsed_us 18960 alloc_B 5728616
+    ma393_cache_frame_copy_test.go:54: MA393 shape mixed single_frame true i 5 input_B 4194304 stored_B 1525004 elapsed_us 18555 alloc_B 5244040
+    ma393_cache_frame_copy_test.go:54: MA393 shape random single_frame false i 0 input_B 4194304 stored_B 4194676 elapsed_us 6504 alloc_B 13568680
+    ma393_cache_frame_copy_test.go:54: MA393 shape random single_frame true i 1 input_B 4194304 stored_B 4194676 elapsed_us 3792 alloc_B 9366184
+    ma393_cache_frame_copy_test.go:54: MA393 shape random single_frame true i 2 input_B 4194304 stored_B 4194676 elapsed_us 3526 alloc_B 9366184
+    ma393_cache_frame_copy_test.go:54: MA393 shape random single_frame false i 3 input_B 4194304 stored_B 4194676 elapsed_us 4972 alloc_B 13568680
+    ma393_cache_frame_copy_test.go:54: MA393 shape random single_frame false i 4 input_B 4194304 stored_B 4194676 elapsed_us 4378 alloc_B 13568680
+    ma393_cache_frame_copy_test.go:54: MA393 shape random single_frame true i 5 input_B 4194304 stored_B 4194676 elapsed_us 3565 alloc_B 9366184
+--- PASS: TestMA393ExactCacheFrame (0.36s)
+=== RUN   TestMA393ExactCacheFrame
+    ma393_cache_frame_copy_test.go:54: MA393 shape short single_frame false i 0 input_B 512 stored_B 564 elapsed_us 242 alloc_B 3880
+    ma393_cache_frame_copy_test.go:54: MA393 shape short single_frame true i 1 input_B 512 stored_B 564 elapsed_us 160 alloc_B 3304
+    ma393_cache_frame_copy_test.go:54: MA393 shape short single_frame true i 2 input_B 512 stored_B 564 elapsed_us 301 alloc_B 3304
+    ma393_cache_frame_copy_test.go:54: MA393 shape short single_frame false i 3 input_B 512 stored_B 564 elapsed_us 32 alloc_B 3880
+    ma393_cache_frame_copy_test.go:54: MA393 shape short single_frame false i 4 input_B 512 stored_B 564 elapsed_us 93 alloc_B 3880
+    ma393_cache_frame_copy_test.go:54: MA393 shape short single_frame true i 5 input_B 512 stored_B 564 elapsed_us 81 alloc_B 3304
+    ma393_cache_frame_copy_test.go:54: MA393 shape mixed single_frame false i 0 input_B 4194304 stored_B 1525004 elapsed_us 19652 alloc_B 5728616
+    ma393_cache_frame_copy_test.go:54: MA393 shape mixed single_frame true i 1 input_B 4194304 stored_B 1525004 elapsed_us 23054 alloc_B 5244040
+    ma393_cache_frame_copy_test.go:54: MA393 shape mixed single_frame true i 2 input_B 4194304 stored_B 1525004 elapsed_us 25775 alloc_B 5244040
+    ma393_cache_frame_copy_test.go:54: MA393 shape mixed single_frame false i 3 input_B 4194304 stored_B 1525004 elapsed_us 21141 alloc_B 5728616
+    ma393_cache_frame_copy_test.go:54: MA393 shape mixed single_frame false i 4 input_B 4194304 stored_B 1525004 elapsed_us 17934 alloc_B 5728616
+    ma393_cache_frame_copy_test.go:54: MA393 shape mixed single_frame true i 5 input_B 4194304 stored_B 1525004 elapsed_us 19794 alloc_B 5244040
+    ma393_cache_frame_copy_test.go:54: MA393 shape random single_frame false i 0 input_B 4194304 stored_B 4194676 elapsed_us 7386 alloc_B 13568680
+    ma393_cache_frame_copy_test.go:54: MA393 shape random single_frame true i 1 input_B 4194304 stored_B 4194676 elapsed_us 3698 alloc_B 9366184
+    ma393_cache_frame_copy_test.go:54: MA393 shape random single_frame true i 2 input_B 4194304 stored_B 4194676 elapsed_us 8426 alloc_B 9366184
+    ma393_cache_frame_copy_test.go:54: MA393 shape random single_frame false i 3 input_B 4194304 stored_B 4194676 elapsed_us 4651 alloc_B 13568680
+    ma393_cache_frame_copy_test.go:54: MA393 shape random single_frame false i 4 input_B 4194304 stored_B 4194676 elapsed_us 4070 alloc_B 13568680
+    ma393_cache_frame_copy_test.go:54: MA393 shape random single_frame true i 5 input_B 4194304 stored_B 4194676 elapsed_us 3122 alloc_B 9366184
+--- PASS: TestMA393ExactCacheFrame (0.40s)
+PASS
+ok  	command-line-arguments	0.767s
