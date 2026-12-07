@@ -1,0 +1,91 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -33052,7 +33052,7 @@
+ 	next   *markMemo
+ 	slice  byte // keys with sha[0]%rotation == slice are read fresh
+ 	rot    int
+-	reused atomic.Int64
++	reused int // counted by the serial analysis-block scheduler
+ }
+ 
+ // markMemoCost estimates the heap an entry keeps: its slices and digest string plus the verdict, slice headers,
+@@ -33069,7 +33069,7 @@
+ 	}
+ 	v := u.prev.m[sha]
+ 	if v != nil {
+-		u.reused.Add(1)
++		u.reused++
+ 	}
+ 	return v
+ }
+@@ -33115,7 +33115,7 @@
+ 	if u == nil {
+ 		return
+ 	}
+-	rr.ManifestsReused = int(u.reused.Load())
++	rr.ManifestsReused = u.reused
+ 	if rr.OK() {
+ 		s.markMemo.Store(u.next)
+ 	} else {
+@@ -33130,6 +33130,21 @@
+ 		if cur == nil || len(shas) == 0 {
+ 			return
+ 		}
++		var present bool
++		for _, sha := range shas {
++			if cur.m[sha] != nil {
++				present = true
++				break
++			}
++		}
++		if !present {
++			// Linearize this no-op against the same memo instance;
++			// an intervening publication may have different members.
++			if s.markMemo.Load() == cur {
++				return
++			}
++			continue
++		}
+ 		next := &markMemo{m: make(map[[32]byte]*reachManifest, len(cur.m)), bytes: cur.bytes}
+ 		maps.Copy(next.m, cur.m)
+ 		for _, sha := range shas {
+@@ -33487,22 +33502,30 @@
+ 			}
+ 			visit = append(visit, int32(i))
+ 		}
+-		if ps := s.packSnap(); len(ps.packs) > 0 {
++		if len(visit) == 0 {
++			return
++		}
++		if ps := s.packSnap(); len(ps.packs) > 0 && len(visit) > 1 {
+ 			type pos struct {
+-				pack int32
+-				off  uint64
++				index, pack int32
++				off         uint64
+ 			}
+-			where := make([]pos, ue-ub)
+-			for _, i := range visit {
++			// A reused verdict has no physical work. Keep positions only
++			// for actual reads, in exactly the old traversal order.
++			where := make([]pos, len(visit))
++			for k, i := range visit {
+ 				if loc, ok := ps.lookup(steps[uniq[i]].sha); ok {
+-					where[int(i)-ub] = pos{loc.pack, loc.off}
++					where[k] = pos{i, loc.pack, loc.off}
+ 				} else {
+-					where[int(i)-ub] = pos{-1, 0} // a manifest file
++					where[k] = pos{i, -1, 0}
+ 				}
+ 			}
+-			slices.SortFunc(visit, func(a, b int32) int {
+-				return cmp.Or(cmp.Compare(where[int(a)-ub].pack, where[int(b)-ub].pack), cmp.Compare(where[int(a)-ub].off, where[int(b)-ub].off), cmp.Compare(a, b))
++			slices.SortFunc(where, func(a, b pos) int {
++				return cmp.Or(cmp.Compare(a.pack, b.pack), cmp.Compare(a.off, b.off), cmp.Compare(a.index, b.index))
+ 			})
++			for i, row := range where {
++				visit[i] = row.index
++			}
+ 		}
+ 		parallelForState(len(visit), maintWorkers(), 64, func() *packHandles { return &packHandles{} }, (*packHandles).close,
+ 			func(h *packHandles, k int) {

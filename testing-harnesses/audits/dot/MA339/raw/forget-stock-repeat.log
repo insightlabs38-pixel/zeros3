@@ -1,0 +1,44 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA339Forget/4096/miss1-2         	     412	    333383 ns/op	  393659 B/op	      19 allocs/op
+BenchmarkMA339Forget/4096/miss1-2         	     426	    320015 ns/op	  393643 B/op	      19 allocs/op
+BenchmarkMA339Forget/4096/miss1-2         	     375	    373424 ns/op	  393649 B/op	      19 allocs/op
+BenchmarkMA339Forget/4096/miss1-2         	     454	    301809 ns/op	  393640 B/op	      19 allocs/op
+BenchmarkMA339Forget/4096/miss1-2         	     124	   1116857 ns/op	  393748 B/op	      19 allocs/op
+BenchmarkMA339Forget/4096/miss64-2        	     350	    406519 ns/op	  393654 B/op	      19 allocs/op
+BenchmarkMA339Forget/4096/miss64-2        	     380	    378947 ns/op	  393648 B/op	      19 allocs/op
+BenchmarkMA339Forget/4096/miss64-2        	     390	    360715 ns/op	  393647 B/op	      19 allocs/op
+BenchmarkMA339Forget/4096/miss64-2        	     385	    327248 ns/op	  393648 B/op	      19 allocs/op
+BenchmarkMA339Forget/4096/miss64-2        	     387	    349682 ns/op	  393647 B/op	      19 allocs/op
+BenchmarkMA339Forget/4096/hit1-2          	     399	    309300 ns/op	  393646 B/op	      19 allocs/op
+BenchmarkMA339Forget/4096/hit1-2          	     536	    326232 ns/op	  393634 B/op	      19 allocs/op
+BenchmarkMA339Forget/4096/hit1-2          	     386	    318990 ns/op	  393648 B/op	      19 allocs/op
+BenchmarkMA339Forget/4096/hit1-2          	     379	    339823 ns/op	  393648 B/op	      19 allocs/op
+BenchmarkMA339Forget/4096/hit1-2          	     504	    619111 ns/op	  393636 B/op	      19 allocs/op
+BenchmarkMA339Forget/4096/hit64-2         	     408	    332984 ns/op	  393645 B/op	      19 allocs/op
+BenchmarkMA339Forget/4096/hit64-2         	     421	    319761 ns/op	  393643 B/op	      19 allocs/op
+BenchmarkMA339Forget/4096/hit64-2         	     429	    324071 ns/op	  393642 B/op	      19 allocs/op
+BenchmarkMA339Forget/4096/hit64-2         	     460	    301383 ns/op	  393640 B/op	      19 allocs/op
+BenchmarkMA339Forget/4096/hit64-2         	     434	    345941 ns/op	  393642 B/op	      19 allocs/op
+BenchmarkMA339Forget/100000/miss1-2       	      18	   6403289 ns/op	 6297792 B/op	     259 allocs/op
+BenchmarkMA339Forget/100000/miss1-2       	      24	   6422196 ns/op	 6297536 B/op	     259 allocs/op
+BenchmarkMA339Forget/100000/miss1-2       	      27	   7148612 ns/op	 6297450 B/op	     259 allocs/op
+BenchmarkMA339Forget/100000/miss1-2       	      19	  27256356 ns/op	 6297738 B/op	     259 allocs/op
+BenchmarkMA339Forget/100000/miss1-2       	      19	   8549700 ns/op	 6297738 B/op	     259 allocs/op
+BenchmarkMA339Forget/100000/miss64-2      	      15	   9591435 ns/op	 6297996 B/op	     259 allocs/op
+BenchmarkMA339Forget/100000/miss64-2      	      25	  10760109 ns/op	 6297505 B/op	     259 allocs/op
+BenchmarkMA339Forget/100000/miss64-2      	      16	   9459086 ns/op	 6297920 B/op	     259 allocs/op
+BenchmarkMA339Forget/100000/miss64-2      	      22	   8355201 ns/op	 6297605 B/op	     259 allocs/op
+BenchmarkMA339Forget/100000/miss64-2      	      20	   7553587 ns/op	 6297689 B/op	     259 allocs/op
+BenchmarkMA339Forget/100000/hit1-2        	      21	   6966471 ns/op	 6297645 B/op	     259 allocs/op
+BenchmarkMA339Forget/100000/hit1-2        	      21	   8441910 ns/op	 6297645 B/op	     259 allocs/op
+BenchmarkMA339Forget/100000/hit1-2        	      24	  12709423 ns/op	 6297536 B/op	     259 allocs/op
+BenchmarkMA339Forget/100000/hit1-2        	      20	  29930775 ns/op	 6297689 B/op	     259 allocs/op
+BenchmarkMA339Forget/100000/hit1-2        	      14	   9596100 ns/op	 6298084 B/op	     259 allocs/op
+BenchmarkMA339Forget/100000/hit64-2       	      21	   8326918 ns/op	 6297645 B/op	     259 allocs/op
+BenchmarkMA339Forget/100000/hit64-2       	      15	   8912403 ns/op	 6297996 B/op	     259 allocs/op
+BenchmarkMA339Forget/100000/hit64-2       	      21	   8149848 ns/op	 6297645 B/op	     259 allocs/op
+BenchmarkMA339Forget/100000/hit64-2       	      22	   7170287 ns/op	 6297605 B/op	     259 allocs/op
+BenchmarkMA339Forget/100000/hit64-2       	      22	   7856482 ns/op	 6297605 B/op	     259 allocs/op
+PASS

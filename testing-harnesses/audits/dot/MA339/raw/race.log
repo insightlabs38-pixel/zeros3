@@ -1,0 +1,26 @@
+=== RUN   TestMA338SharedParserExact
+--- PASS: TestMA338SharedParserExact (0.38s)
+=== RUN   TestMA339MemoForgetExact
+--- PASS: TestMA339MemoForgetExact (0.00s)
+=== RUN   TestMA339SignedPackedMark
+MA339 256 0 227 2219363 2221000 290776
+MA339 256 1 222 2073522 2076000 288632
+MA339 256 2 215 2809794 2812000 297496
+MA339 256 3 228 2957638 2893000 281016
+MA339 256 4 225 1885999 1888000 293312
+MA339 256 5 216 2380045 2381000 296184
+MA339 256 6 227 2275898 2278000 282296
+MA339 256 7 232 1778927 1782000 284176
+--- PASS: TestMA339SignedPackedMark (0.56s)
+=== RUN   TestDF48MemoMarkMatchesFullScan
+--- PASS: TestDF48MemoMarkMatchesFullScan (3.87s)
+=== RUN   TestDF48MemoDamageDetectedWithinRotation
+--- PASS: TestDF48MemoDamageDetectedWithinRotation (0.36s)
+=== RUN   TestDF48MemoForgetsPrunedVersions
+--- PASS: TestDF48MemoForgetsPrunedVersions (0.06s)
+=== RUN   TestDF48MemoBudget
+--- PASS: TestDF48MemoBudget (0.09s)
+=== RUN   TestDF48GateOutOfJournalInputs
+--- PASS: TestDF48GateOutOfJournalInputs (0.02s)
+PASS
+ok  	zeros3	6.386s

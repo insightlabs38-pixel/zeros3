@@ -2,3 +2,5 @@
 - [Closed DF48 project commit](https://github.com/insightlabs38-pixel/zeros3/commit/3ab035dd3ea4498716bac3b1bdce51359120dfa5), raw zeros3.go SHA-256 2c18b77d45148dcc95ff3a7a5575c85df0c8bb224b739b3a9a48f72df64cc87d.
 - [MA338](MA338/README.md) selected SHA-256 bd098fc8efca1c376505d4d3f4f2e80b94747f8a9a19e680fbe4488a0a27347c. Apply its joined aggregate patch to raw DF48, or its transition patch to the exact MA337 audit selection from DF47. Do not apply both. See [patch provenance](MA338/MERGE.md).
 - [DF47 predecessor and selected chain](RECENT_DF47.md) · [DF48 audit journal](indexes/DF48_JOURNAL.tsv). No LR184 wire-preview code is enabled anywhere in the engine.
+
+- MA339 extends MA338 with an exact no-op mark-memo forget check, sparse physical read ordering scratch and serial accounting. Raw selected SHA-256 fdd3343cf895fdfdbc84262599bf24793fa29b2517ce6bf9e08ae16c11b92402. Apply [MA339](MA339/patches/selected.patch) after MA338. Revalidation rotation and preexisting cache purge are unchanged.
