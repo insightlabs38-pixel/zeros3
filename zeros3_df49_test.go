@@ -222,6 +222,7 @@ func df49LooseStore(t *testing.T) (*Store, string) {
 // Over a chronological sequence of mutations, every scheduled mark advances the graph by delta and agrees
 // exactly with an independent full scan; explicit marks and graph-breaking events rebuild it.
 func TestDF49GraphMatchesFullScan(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // DF49: the live graph is admitted only without authority bodies; the hook gives every manifest one
 	df49Verify(t)
 	s, dir := df48Store(t)
 	defer func() { s.Close() }()
@@ -388,6 +389,7 @@ func TestDF49GraphMatchesFullScan(t *testing.T) {
 
 // A log that overflowed, a mark in between and an authority body each make the next scheduled mark rebuild.
 func TestDF49GraphRebuildsOnBrokenPremise(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // DF49: the live graph is admitted only without authority bodies; the hook gives every manifest one
 	df49Verify(t)
 	s, _ := df48Store(t)
 	defer s.Close()
@@ -431,6 +433,7 @@ func TestDF49GraphRebuildsOnBrokenPremise(t *testing.T) {
 // Damage of a manifest the graph counts is found by the rotation within one round of slices: until then the
 // graph keeps exactly the intact closure; the mark that reads it falls back to the full scan, which reports it.
 func TestDF49GraphDamageWithinRotation(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // DF49: the live graph is admitted only without authority bodies; the hook gives every manifest one
 	s, dir := df49LooseStore(t)
 	defer s.Close()
 	for i := range 30 {
@@ -488,6 +491,7 @@ func TestDF49GraphDamageWithinRotation(t *testing.T) {
 
 // A live loose chunk that disappears is found by the very next scheduled mark.
 func TestDF49GraphLooseChunkCheckedEveryMark(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // DF49: the live graph is admitted only without authority bodies; the hook gives every manifest one
 	s, dir := df49LooseStore(t)
 	defer s.Close()
 	for i := range 10 {
@@ -516,6 +520,7 @@ func TestDF49GraphLooseChunkCheckedEveryMark(t *testing.T) {
 
 // A deleted snapshot's roots are subtracted when the graph kept them; beyond the root budget it rebuilds.
 func TestDF49GraphSnapshotDelete(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // DF49: the live graph is admitted only without authority bodies; the hook gives every manifest one
 	df49Verify(t)
 	s, _ := df48Store(t)
 	defer s.Close()
@@ -560,6 +565,7 @@ func TestDF49GraphSnapshotDelete(t *testing.T) {
 // Pack usage follows liveness alone: deleted and pruned objects write no pack record (the locator levels are the
 // same before and after), so their dead records are re-counted from the graph's flip sets only.
 func TestDF49UsageFollowsFlips(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // DF49: the live graph is admitted only without authority bodies; the hook gives every manifest one
 	df49Verify(t)
 	s, _ := df48Store(t)
 	defer s.Close()
@@ -624,6 +630,7 @@ func TestDF49UsageFollowsFlips(t *testing.T) {
 // An explicit mark audits the graph against its full scan: a graph that lost or gained a chunk is dropped and the
 // next scheduled mark rebuilds it.
 func TestDF49ExplicitAuditCatchesDrift(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // DF49: the live graph is admitted only without authority bodies; the hook gives every manifest one
 	s, _ := df48Store(t)
 	defer s.Close()
 	for i := range 30 {
@@ -678,6 +685,7 @@ func TestDF49ExplicitAuditCatchesDrift(t *testing.T) {
 // Writes after T0 are the mark's transient roots: the mark's live set includes them; the next mark finds them in
 // the namespace log and counts them persistently.
 func TestDF49GraphTransientRoots(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // DF49: the live graph is admitted only without authority bodies; the hook gives every manifest one
 	df49Verify(t)
 	s, _ := df48Store(t)
 	defer s.Close()
@@ -724,6 +732,7 @@ func TestDF49GraphTransientRoots(t *testing.T) {
 // Writers race scheduled passes (graph marks, GC and repack): every acknowledged object reads back by content,
 // and the graph after the last mark matches the full scan exactly.
 func TestDF49GraphConcurrentWrites(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // DF49: the live graph is admitted only without authority bodies; the hook gives every manifest one
 	df49Verify(t)
 	s, _ := df48Store(t)
 	defer s.Close()

@@ -93,3 +93,17 @@
 - Graph memory (`graph_bytes`): 157 MiB at 1M single-chunk objects, 384 MiB at ~2M live manifests.
 - Loose 8 KiB files (100k): no-op 1155-1248 vs 1246-1418 ms (both stat every live loose chunk each pass;
   D49-I6), after a rewrite 2435 vs 3988 ms.
+
+## Qualification (final engine; the frozen engine differs only by renumbered source-map comments)
+- Fast PASS (`raw/fast/fast.log`; the source map needed renumbering after the engine grew: 50 entries, numbers only).
+- Targeted race (`raw/race*`): 128 selected (DF49, DF48, FB03, B4, DF27, DF41, DF43, verify, reachability, prune).
+  Attempt 1: 124 pass, 3 skip, 1 fail, TestFB03_IdleStoreRunsNoMark ("the failed PUT left no loose chunk"): a
+  scheduled pass started inside the test's fault window, its journal seal took the injected EIO, and it reclaimed
+  the failed PUT's 82,273 B (3 chunks + 1 manifest) before the fixture counted files. Contention runs: DF49 1/90,
+  DF48 0/90. Fixed in the test only: the fixture holds maintMu across the faulted PUT and its count (0/270 after).
+  Attempt 2: 124 pass, 3 skip, 1 fail, TestB4InFlightPutAcrossPass/before-mark=true ("G1 returned while an
+  operation older than the mark was running"), a pre-existing flake (same contention: DF48 11/120, DF49 7/120;
+  the check reads a flag set only after PutObject returns); not changed. Attempt 3: 125 pass, 3 skip, 0 fail (t1run
+  reused 124 results of attempt 2 at identical identity and ran the rest fresh). `raw/flakes/b4-inflight.txt`.
+- Root-qualify strict PASS (`raw/qual`): 2295 = 2047 pass + 248 policy skip; +9 DF49 tests, none removed, no
+  PASS->non-pass. Costs and baseline-normal.tsv refreshed.

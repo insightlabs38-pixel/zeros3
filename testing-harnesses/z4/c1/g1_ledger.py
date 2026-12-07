@@ -87,6 +87,9 @@ RULES = [
  (r"^DF47(PlainCarry|RawCarry|PresetKeep|KeepRefusedForDeletedBytes)$", ["layout-compact-tier-repack-exact"]),
  (r"^DF47PlainCarryRefusesDamage$", ["layout-compact-tier-repack-exact", "damage-fails-closed"]),
  (r"^DF47PlainCarryKill$", ["layout-compact-tier-repack-exact", "maintenance-crash-converges"]),
+ # DF49: the live graph serves only stores without authority bodies or representation roots (under the hook every
+ # manifest has a body, so the graph is never admitted and the full scan marks); its tests run CDC-authoritative
+ (r"^(DF49Graph|DF49UsageFollowsFlips$|DF49ExplicitAuditCatchesDrift$)", ["gc-counts-components", "damage-fails-closed"]),
 ]
 # the classes of the g1CDCSpecific labels, for the report
 # cdcbaseline (DF39): the test's premise is a CDC-authoritative store that the optimizer or migration admits from.
