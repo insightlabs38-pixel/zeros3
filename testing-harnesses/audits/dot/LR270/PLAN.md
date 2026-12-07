@@ -1,0 +1,5 @@
+# LR270: does the synthetic read-ahead effect transfer to real packed replay?
+
+Use canonical MA524 with a measurement-only local cached pack descriptor observer. Same executable in both arms and the same syscall: explicitly set NORMAL versus RANDOM. The callback initializes once per dedicated test binary process and only advises local pack paths under its owned ext4 temp directory. No remote or global settings, no wire/validation changes, and no production policy.
+
+Three pinned real Parquet families, 4/64 KiB, adjacent versus spaced exact logical sequences. Prime engine metadata; independently qualify local eviction before each measured group with mincore and process I/O. Require identical recipe, exact bytes, engine pack work and advisory activity. Two mirrored process comparisons of 12 probes per cell. Advance only if ≥10 of 12 trace-matched cold pairs per cell and ≥25% fewer process-accounted bytes without >5% median latency penalty in multiple real 64 KiB sparse cohorts. Price narrow and adjacent tradeoffs explicitly. A logical interval need not correspond to a physical extent, and negative results are useful.
