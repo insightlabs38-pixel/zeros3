@@ -1,0 +1,61 @@
+work 
+f9d844af0",
+      "size": 4082541,
+      "records": 58,
+      "action": "move"
+    },
+    {
+      "id": "fcddd663c917537f652b2e7f839f20c02d0a9e9482419023aba570ce0de11a31",
+      "size": 5696459,
+      "records": 86,
+      "action": "move"
+    }
+  ],
+  "packs_moved": 40,
+  "bytes_moved": 150899142
+}
+
+ZeroS3 remote init: configured
+
+manage 0 ZeroS3 remote manage
+{
+  "dry_run": false,
+  "action": "init",
+  "role": "owner",
+  "repository_id": "2d4c8cf9c19b84f573a1fa7aef971642",
+  "owner_epoch": 1,
+  "generation": 1,
+  "live_objects": 0,
+  "payload_objects": 0,
+  "unreferenced_objects": 0
+}
+
+offload 0   "retries": 0,
+    "failures": 0,
+    "page_hits": 0,
+    "page_misses": 0,
+    "evictions": 0,
+    "prefetch_pages": 0,
+    "waits": 0,
+    "invalidated_pages": 0,
+    "cache_bytes": 0,
+    "link_rtt_ms": 1.622609703374369,
+    "link_mbps": 351.7210280366808,
+    "disk_hits": 0,
+    "disk_misses": 0,
+    "disk_writes": 0,
+    "disk_corrupt": 0,
+    "disk_evictions": 0,
+    "disk_bytes": 0
+  }
+}
+ 
+== offload: {"trace_rc": 0, "matches": 4339, "socket_writes": 4049, "last_socket_k": 4336, "points": [4337, 4338], "point_syscalls": ["renameat tiers/cold/tmp/stub-2871508284.tmp -> tiers/cold/packs/aeb79313069a96b1de15b657614c244767519b5d6e14318511ecaec535df53eb.pack", "fsync tiers/cold/packs"]}
+== h2-offload: 4375 matching syscalls in an uncut run (rc 0) 
+  h2-offload k=4337 reached=4337	3687	write	socket:[1505903] <== kill rc=137 resume=0 unsafe=[] {"status": {"rc": 0, "remote_objects": 38, "remote_packs": 39, "local_cold_packs": 1, "gen": 2, "epoch": 2}, "collect": {"rc": 0, "deleted": null}, "orphans": null, "uploads": null}
+  h2-offload k=4338 reached=4338	4118	write	tiers/cold/tmp/zs3-4030039149.tmp <== kill rc=137 resume=0 unsafe=[] {"status": {"rc": 0, "remote_objects": 38, "remote_packs": 39, "local_cold_packs": 1, "gen": 2, "epoch": 2}, "collect": {"rc": 0, "deleted": null}, "orphans": null, "uploads": null}
+== bkcreate: {"trace_rc": 0, "matches": 182, "socket_writes": 42, "last_socket_k": 172, "points": [173, 174, 175], "point_syscalls": ["write tmp/zs3-4191493579.tmp", "fsync tmp/zs3-4191493579.tmp", "renameat tmp/zs3-4191493579.tmp -> REMOTE-MANAGED.json"]}
+== h2-bkcreate: 184 matching syscalls in an uncut run (rc 0) 
+  h2-bkcreate k=173 reached=173	4635	write	tmp/zs3-3121097887.tmp <== kill rc=137 resume=0 unsafe=[] {"status": null, "collect": null, "orphans": {"payload_keys": 38, "referenced": 4, "uploads": 0, "orphans": 34}, "uploads": null}
+  h2-bkcreate k=174 reached=174	5036	fsync	tmp/zs3-3565058308.tmp <== kill rc=137 resume=0 unsafe=[] {"status": null, "collect": null, "orphans": {"payload_keys": 38, "referenced": 4, "uploads": 0, "orphans": 34}, "uploads": null}
+  h2-bkcreate k=175 reached=175	5371	write	tmp/zs3-1488992645.tmp <== kill rc=137 resume=0 unsafe=[] {"status": null, "collect": null, "orphans": {"payload_keys": 38, "referenced": 4, "uploads": 0, "orphans": 34}, "uploads": null}

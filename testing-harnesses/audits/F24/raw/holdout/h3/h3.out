@@ -1,0 +1,56 @@
+{"case": "a-2403", "work_s": 11.2, "kicks": {"n": 85, "accepted": 85}, "passes": 78, "pass_failures": [], "open": "ok", "violations": {}, "verify_bad": false, "reader_bad": false, "unsafe": false}
+{"case": "a-2404", "work_s": 8.4, "kicks": {"n": 78, "accepted": 78}, "passes": 74, "pass_failures": [], "open": "ok", "violations": {}, "verify_bad": false, "reader_bad": false, "unsafe": false}
+{"case": "a-2405", "work_s": 8.5, "kicks": {"n": 78, "accepted": 78}, "passes": 72, "pass_failures": [], "open": "ok", "violations": {}, "verify_bad": false, "reader_bad": false, "unsafe": false}
+work 
+f9d844af0",
+      "size": 4082541,
+      "records": 58,
+      "action": "move"
+    },
+    {
+      "id": "fcddd663c917537f652b2e7f839f20c02d0a9e9482419023aba570ce0de11a31",
+      "size": 5696459,
+      "records": 86,
+      "action": "move"
+    }
+  ],
+  "packs_moved": 40,
+  "bytes_moved": 150899152
+}
+
+ZeroS3 remote init: configured
+
+manage 0 ZeroS3 remote manage
+{
+  "dry_run": false,
+  "action": "init",
+  "role": "owner",
+  "repository_id": "d242e8a62c629c910162bb4bc690ac59",
+  "owner_epoch": 1,
+  "generation": 1,
+  "live_objects": 0,
+  "payload_objects": 0,
+  "unreferenced_objects": 0
+}
+
+offload 0  "retries": 0,
+    "failures": 0,
+    "page_hits": 0,
+    "page_misses": 0,
+    "evictions": 0,
+    "prefetch_pages": 0,
+    "waits": 0,
+    "invalidated_pages": 0,
+    "cache_bytes": 0,
+    "link_rtt_ms": 2.093900885377968,
+    "link_mbps": 272.03861345941834,
+    "disk_hits": 0,
+    "disk_misses": 0,
+    "disk_writes": 0,
+    "disk_corrupt": 0,
+    "disk_evictions": 0,
+    "disk_bytes": 0
+  }
+}
+ 
+{"case": "b-remote", "secs": 60, "ops": {"offload:refused": 200, "collect:refused": 199, "put:ok": 19, "create:ok": 19, "release:refused": 65, "collect:ok": 3, "serve:refused": 3, "offload:ok": 2, "release:ok": 1}, "unexplained_refusals": 0, "backups": 19, "released": 1, "final_status": {"rc": 0, "remote_objects": 38, "remote_packs": 39, "local_cold_packs": 1, "gen": 22, "epoch": 2}, "final_orphans": {"payload_keys": 38, "referenced": 38, "uploads": 0, "orphans": 0}, "per_backup": [{"idx": 0, "released": true, "verify_rc": 1, "restore_rc": 0, "restore_out": ",\n  \"bytes\": 151166407,\n  \"objects\": 38,\n  \"verified_bytes\": 0,\n  \"recalled_packs\": 39,\n  \"recalled_bytes\": 127011248\n}\n", "oracle_bad": false, "h3x_exact": true, "unsafe": false}, {"idx": 1, "released": false, "verify_rc": 0, "restore_rc": 0, "restore_out": ",\n  \"bytes\": 151169908,\n  \"objects\": 38,\n  \"verified_bytes\": 0,\n  \"recalled_packs\": 39,\n  \"recalled_bytes\": 127011248\n}\n", "oracle_bad": false, "h3x_exact": true, "unsafe": false}, {"idx": 2, "released": false, "verify_rc": 0, "restore_rc": 0, "restore_out": ",\n  \"bytes\": 151173410,\n  \"objects\": 38,\n  \"verified_bytes\": 0,\n  \"recalled_packs\": 39,\n  \"recalled_bytes\": 127011248\n}\n", "oracle_bad": false, "h3x_exact": true, "unsafe": false}, {"idx": 3, "released": false, "verify_rc": 0, "restore_rc": 0, "restore_out": ",\n  \"bytes\": 151176913,\n  \"objects\": 38,\n  \"verified_bytes\": 0,\n  \"recalled_packs\": 39,\n  \
