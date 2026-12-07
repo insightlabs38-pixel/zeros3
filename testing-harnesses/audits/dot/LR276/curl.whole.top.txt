@@ -1,0 +1,30 @@
+File: lr276.test
+Build ID: 3f64280769552c8ecdf62d9436e0c589792a80e1
+Type: cpu
+Time: 2026-12-07 13:35:26 EST
+Duration: 1.84s, Total samples = 1.83s (99.46%)
+Active filters:
+   tagfocus=verify_phase=whole
+Showing nodes accounting for 1.13s, 61.75% of 1.83s total
+Showing top 20 nodes out of 76
+      flat  flat%   sum%        cum   cum%
+     0.78s 42.62% 42.62%      0.78s 42.62%  crypto/internal/fips140/sha256.blockSHANI
+     0.14s  7.65% 50.27%      0.14s  7.65%  runtime.memclrNoHeapPointers
+     0.06s  3.28% 53.55%      0.06s  3.28%  internal/runtime/syscall/linux.Syscall6
+     0.03s  1.64% 55.19%      0.04s  2.19%  runtime.tryDeferToSpanScan
+     0.02s  1.09% 56.28%      0.04s  2.19%  runtime.scanObject
+     0.01s  0.55% 56.83%      0.01s  0.55%  cmpbody
+     0.01s  0.55% 57.38%      0.79s 43.17%  crypto/internal/fips140/sha256.block
+     0.01s  0.55% 57.92%      0.01s  0.55%  internal/runtime/atomic.(*Uint32).Load
+     0.01s  0.55% 58.47%      0.01s  0.55%  internal/runtime/atomic.(*Uint8).Load (inline)
+     0.01s  0.55% 59.02%      0.01s  0.55%  internal/runtime/atomic.(*UnsafePointer).Load
+     0.01s  0.55% 59.56%      0.02s  1.09%  runtime.(*mheap).alloc.func1
+     0.01s  0.55% 60.11%      0.01s  0.55%  runtime.(*mspan).moveInlineMarks
+     0.01s  0.55% 60.66%      0.01s  0.55%  runtime.arenaIndex (inline)
+     0.01s  0.55% 61.20%      0.01s  0.55%  runtime.mutexSampleContention (inline)
+     0.01s  0.55% 61.75%      0.01s  0.55%  runtime.scanSpan
+         0     0% 61.75%      0.01s  0.55%  bytes.Compare
+         0     0% 61.75%      0.79s 43.17%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0% 61.75%      0.40s 21.86%  crypto/sha256.Sum256
+         0     0% 61.75%      0.07s  3.83%  internal/poll.(*FD).Pread
+         0     0% 61.75%      0.07s  3.83%  internal/poll.(*FD).Pread.func1 (inline)

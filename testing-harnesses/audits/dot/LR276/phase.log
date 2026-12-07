@@ -1,0 +1,51 @@
+=== RUN   TestLR276VerifyCPU
+=== RUN   TestLR276VerifyCPU/curl
+=== RUN   TestLR276VerifyCPU/curl/process-counter
+    lr276_verify_cpu_linux_test.go:117: LR276 family=curl profile=false phase=pre trials=31 cpuNS=836000 wallNS=808641
+    lr276_verify_cpu_linux_test.go:117: LR276 family=curl profile=false phase=reachability trials=31 cpuNS=436707000 wallNS=429425033
+    lr276_verify_cpu_linux_test.go:117: LR276 family=curl profile=false phase=packs trials=31 cpuNS=207617000 wallNS=186161377
+    lr276_verify_cpu_linux_test.go:117: LR276 family=curl profile=false phase=journal trials=31 cpuNS=1163000 wallNS=815062
+    lr276_verify_cpu_linux_test.go:117: LR276 family=curl profile=false phase=whole trials=31 cpuNS=869726000 wallNS=857403527
+    lr276_verify_cpu_linux_test.go:117: LR276 family=curl profile=false phase=representations trials=31 cpuNS=2823000 wallNS=2589604
+    lr276_verify_cpu_linux_test.go:117: LR276 family=curl profile=false phase=authority trials=31 cpuNS=114000 wallNS=85618
+    lr276_verify_cpu_linux_test.go:117: LR276 family=curl profile=false phase=inventory trials=31 cpuNS=8156000 wallNS=7895691
+    lr276_verify_cpu_linux_test.go:119: LR276 family=curl profile=false proof=3/189 readBytes=0 maxprocs=1
+=== RUN   TestLR276VerifyCPU/curl/labeled-profile
+    lr276_verify_cpu_linux_test.go:117: LR276 family=curl profile=true phase=pre trials=47 cpuNS=585000 wallNS=542895
+    lr276_verify_cpu_linux_test.go:117: LR276 family=curl profile=true phase=reachability trials=47 cpuNS=555046000 wallNS=542766305
+    lr276_verify_cpu_linux_test.go:117: LR276 family=curl profile=true phase=packs trials=47 cpuNS=175417000 wallNS=165594861
+    lr276_verify_cpu_linux_test.go:117: LR276 family=curl profile=true phase=journal trials=47 cpuNS=1515000 wallNS=790492
+    lr276_verify_cpu_linux_test.go:117: LR276 family=curl profile=true phase=whole trials=47 cpuNS=1128702000 wallNS=1119663612
+    lr276_verify_cpu_linux_test.go:117: LR276 family=curl profile=true phase=representations trials=47 cpuNS=4409000 wallNS=3221565
+    lr276_verify_cpu_linux_test.go:117: LR276 family=curl profile=true phase=authority trials=47 cpuNS=302000 wallNS=236693
+    lr276_verify_cpu_linux_test.go:117: LR276 family=curl profile=true phase=inventory trials=47 cpuNS=8834000 wallNS=8219647
+    lr276_verify_cpu_linux_test.go:119: LR276 family=curl profile=true proof=3/189 readBytes=0 maxprocs=1
+=== RUN   TestLR276VerifyCPU/lua
+=== RUN   TestLR276VerifyCPU/lua/process-counter
+    lr276_verify_cpu_linux_test.go:117: LR276 family=lua profile=false phase=pre trials=500 cpuNS=3303000 wallNS=2919477
+    lr276_verify_cpu_linux_test.go:117: LR276 family=lua profile=false phase=reachability trials=500 cpuNS=508256000 wallNS=504092041
+    lr276_verify_cpu_linux_test.go:117: LR276 family=lua profile=false phase=packs trials=500 cpuNS=71385000 wallNS=69635354
+    lr276_verify_cpu_linux_test.go:117: LR276 family=lua profile=false phase=journal trials=500 cpuNS=662000 wallNS=165421
+    lr276_verify_cpu_linux_test.go:117: LR276 family=lua profile=false phase=whole trials=500 cpuNS=870985000 wallNS=864555366
+    lr276_verify_cpu_linux_test.go:117: LR276 family=lua profile=false phase=representations trials=500 cpuNS=15663000 wallNS=14710855
+    lr276_verify_cpu_linux_test.go:117: LR276 family=lua profile=false phase=authority trials=500 cpuNS=457000 wallNS=59795
+    lr276_verify_cpu_linux_test.go:117: LR276 family=lua profile=false phase=inventory trials=500 cpuNS=28629000 wallNS=27964283
+    lr276_verify_cpu_linux_test.go:119: LR276 family=lua profile=false proof=3/15 readBytes=0 maxprocs=1
+=== RUN   TestLR276VerifyCPU/lua/labeled-profile
+    lr276_verify_cpu_linux_test.go:117: LR276 family=lua profile=true phase=pre trials=302 cpuNS=6192000 wallNS=5845551
+    lr276_verify_cpu_linux_test.go:117: LR276 family=lua profile=true phase=reachability trials=302 cpuNS=522428000 wallNS=494049986
+    lr276_verify_cpu_linux_test.go:117: LR276 family=lua profile=true phase=packs trials=302 cpuNS=60922000 wallNS=55406458
+    lr276_verify_cpu_linux_test.go:117: LR276 family=lua profile=true phase=journal trials=302 cpuNS=1100000 wallNS=315584
+    lr276_verify_cpu_linux_test.go:117: LR276 family=lua profile=true phase=whole trials=302 cpuNS=770292000 wallNS=745173014
+    lr276_verify_cpu_linux_test.go:117: LR276 family=lua profile=true phase=representations trials=302 cpuNS=39782000 wallNS=30373004
+    lr276_verify_cpu_linux_test.go:117: LR276 family=lua profile=true phase=authority trials=302 cpuNS=993000 wallNS=436537
+    lr276_verify_cpu_linux_test.go:117: LR276 family=lua profile=true phase=inventory trials=302 cpuNS=95951000 wallNS=89241696
+    lr276_verify_cpu_linux_test.go:119: LR276 family=lua profile=true proof=3/15 readBytes=0 maxprocs=1
+--- PASS: TestLR276VerifyCPU (6.82s)
+    --- PASS: TestLR276VerifyCPU/curl (3.79s)
+        --- PASS: TestLR276VerifyCPU/curl/process-counter (1.49s)
+        --- PASS: TestLR276VerifyCPU/curl/labeled-profile (1.86s)
+    --- PASS: TestLR276VerifyCPU/lua (3.04s)
+        --- PASS: TestLR276VerifyCPU/lua/process-counter (1.49s)
+        --- PASS: TestLR276VerifyCPU/lua/labeled-profile (1.46s)
+PASS

@@ -1,0 +1,30 @@
+File: lr276.test
+Build ID: 3f64280769552c8ecdf62d9436e0c589792a80e1
+Type: cpu
+Time: 2026-12-07 13:35:30 EST
+Duration: 1.45s, Total samples = 1.43s (98.43%)
+Active filters:
+   tagfocus=verify_phase=packs
+Showing nodes accounting for 0.07s, 4.90% of 1.43s total
+Showing top 20 nodes out of 47
+      flat  flat%   sum%        cum   cum%
+     0.04s  2.80%  2.80%      0.04s  2.80%  internal/runtime/syscall/linux.Syscall6
+     0.02s  1.40%  4.20%      0.02s  1.40%  runtime.getGCMask (inline)
+     0.01s   0.7%  4.90%      0.01s   0.7%  runtime.memclrNoHeapPointers
+         0     0%  4.90%      0.03s  2.10%  internal/poll.(*FD).Pread
+         0     0%  4.90%      0.03s  2.10%  internal/poll.(*FD).Pread.func1 (inline)
+         0     0%  4.90%      0.03s  2.10%  internal/poll.ignoringEINTR2[go.shape.int] (inline)
+         0     0%  4.90%      0.01s   0.7%  io.NewSectionReader
+         0     0%  4.90%      0.03s  2.10%  os.(*File).ReadAt
+         0     0%  4.90%      0.03s  2.10%  os.(*File).pread (inline)
+         0     0%  4.90%      0.01s   0.7%  os.Open
+         0     0%  4.90%      0.01s   0.7%  os.OpenFile
+         0     0%  4.90%      0.01s   0.7%  os.ignoringEINTR (inline)
+         0     0%  4.90%      0.01s   0.7%  os.open
+         0     0%  4.90%      0.01s   0.7%  os.openFileNolog
+         0     0%  4.90%      0.01s   0.7%  os.openFileNolog.func1 (inline)
+         0     0%  4.90%      0.01s   0.7%  runtime.makeslice
+         0     0%  4.90%      0.01s   0.7%  runtime.mallocgc
+         0     0%  4.90%      0.01s   0.7%  runtime.mallocgcLarge
+         0     0%  4.90%      0.02s  1.40%  runtime.mallocgcSmallScanNoHeaderSC5
+         0     0%  4.90%      0.01s   0.7%  runtime.memclrNoHeapPointersChunked

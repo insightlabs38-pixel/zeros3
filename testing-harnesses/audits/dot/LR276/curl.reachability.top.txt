@@ -1,0 +1,30 @@
+File: lr276.test
+Build ID: 3f64280769552c8ecdf62d9436e0c589792a80e1
+Type: cpu
+Time: 2026-12-07 13:35:26 EST
+Duration: 1.84s, Total samples = 1.83s (99.46%)
+Active filters:
+   tagfocus=verify_phase=reachability
+Showing nodes accounting for 0.52s, 28.42% of 1.83s total
+Showing top 20 nodes out of 62
+      flat  flat%   sum%        cum   cum%
+     0.29s 15.85% 15.85%      0.29s 15.85%  crypto/internal/fips140/sha256.blockSHANI
+     0.13s  7.10% 22.95%      0.13s  7.10%  internal/runtime/syscall/linux.Syscall6
+     0.01s  0.55% 23.50%      0.01s  0.55%  cmp.Or[go.shape.int]
+     0.01s  0.55% 24.04%      0.14s  7.65%  internal/poll.(*FD).Pread
+     0.01s  0.55% 24.59%      0.15s  8.20%  os.(*File).ReadAt
+     0.01s  0.55% 25.14%      0.01s  0.55%  runtime.(*gcBitsArena).tryAlloc (inline)
+     0.01s  0.55% 25.68%      0.01s  0.55%  runtime.cansemacquire (inline)
+     0.01s  0.55% 26.23%      0.01s  0.55%  runtime.heapArenaOf (inline)
+     0.01s  0.55% 26.78%      0.01s  0.55%  runtime.memclrNoHeapPointers
+     0.01s  0.55% 27.32%      0.02s  1.09%  runtime.tryDeferToSpanScan
+     0.01s  0.55% 27.87%      0.50s 27.32%  zeros3.(*Store).checkChunk
+     0.01s  0.55% 28.42%      0.01s  0.55%  zeros3.(*digestTable).put
+         0     0% 28.42%      0.29s 15.85%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0% 28.42%      0.29s 15.85%  crypto/internal/fips140/sha256.block
+         0     0% 28.42%      0.29s 15.85%  crypto/sha256.Sum256
+         0     0% 28.42%      0.13s  7.10%  internal/poll.(*FD).Pread.func1 (inline)
+         0     0% 28.42%      0.13s  7.10%  internal/poll.ignoringEINTR2[go.shape.int] (inline)
+         0     0% 28.42%      0.14s  7.65%  os.(*File).pread (inline)
+         0     0% 28.42%      0.01s  0.55%  runtime.(*mcache).allocLarge
+         0     0% 28.42%      0.01s  0.55%  runtime.(*mheap).alloc

@@ -1,0 +1,30 @@
+File: lr276.test
+Build ID: 3f64280769552c8ecdf62d9436e0c589792a80e1
+Type: cpu
+Time: 2026-12-07 13:35:26 EST
+Duration: 1.84s, Total samples = 1.83s (99.46%)
+Active filters:
+   tagfocus=verify_phase=packs
+Showing nodes accounting for 0.11s, 6.01% of 1.83s total
+Showing top 20 nodes out of 46
+      flat  flat%   sum%        cum   cum%
+     0.05s  2.73%  2.73%      0.05s  2.73%  runtime.memclrNoHeapPointers
+     0.02s  1.09%  3.83%      0.02s  1.09%  internal/runtime/atomic.(*UnsafePointer).StoreNoWB (inline)
+     0.02s  1.09%  4.92%      0.02s  1.09%  internal/runtime/syscall/linux.Syscall6
+     0.02s  1.09%  6.01%      0.02s  1.09%  runtime.getGCMask (inline)
+         0     0%  6.01%      0.02s  1.09%  internal/poll.(*FD).Pread
+         0     0%  6.01%      0.02s  1.09%  internal/poll.(*FD).Pread.func1 (inline)
+         0     0%  6.01%      0.02s  1.09%  internal/poll.ignoringEINTR2[go.shape.int] (inline)
+         0     0%  6.01%      0.02s  1.09%  internal/runtime/atomic.(*Pointer[go.shape.struct { runtime.spanSetBlockHeader2; runtime.spans [512]runtime.atomicMSpanPointer }]).StoreNoWB (inline)
+         0     0%  6.01%      0.02s  1.09%  os.(*File).ReadAt
+         0     0%  6.01%      0.02s  1.09%  os.(*File).pread (inline)
+         0     0%  6.01%      0.02s  1.09%  runtime.(*mcache).allocLarge
+         0     0%  6.01%      0.01s  0.55%  runtime.(*mheap).alloc
+         0     0%  6.01%      0.01s  0.55%  runtime.(*mheap).alloc.func1
+         0     0%  6.01%      0.01s  0.55%  runtime.(*mheap).reclaim
+         0     0%  6.01%      0.01s  0.55%  runtime.(*mheap).reclaimChunk
+         0     0%  6.01%      0.02s  1.09%  runtime.(*spanSet).push
+         0     0%  6.01%      0.02s  1.09%  runtime.(*sweepLocked).sweep
+         0     0%  6.01%      0.01s  0.55%  runtime.deductAssistCredit
+         0     0%  6.01%      0.01s  0.55%  runtime.deductSweepCredit
+         0     0%  6.01%      0.01s  0.55%  runtime.gcAssistAlloc
