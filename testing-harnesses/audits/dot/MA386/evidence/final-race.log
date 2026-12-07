@@ -1,0 +1,30 @@
+=== RUN   TestMA386GenerationFence
+=== RUN   TestMA386GenerationFence/concurrent-publish
+    ma386_generation_compare_test.go:240: MA386 concurrent-publish committed_epoch 101 readable_roots 1
+=== RUN   TestMA386GenerationFence/new-root
+    ma386_generation_compare_test.go:240: MA386 new-root committed_epoch 101 readable_roots 2
+=== RUN   TestMA386GenerationFence/aba
+    ma386_generation_compare_test.go:240: MA386 aba committed_epoch 102 readable_roots 1
+=== RUN   TestMA386GenerationFence/root-identity
+    ma386_generation_compare_test.go:240: MA386 root-identity committed_epoch 100 readable_roots 1
+--- PASS: TestMA386GenerationFence (0.22s)
+    --- PASS: TestMA386GenerationFence/concurrent-publish (0.05s)
+    --- PASS: TestMA386GenerationFence/new-root (0.08s)
+    --- PASS: TestMA386GenerationFence/aba (0.05s)
+    --- PASS: TestMA386GenerationFence/root-identity (0.04s)
+=== RUN   TestMA386GenerationFence
+=== RUN   TestMA386GenerationFence/concurrent-publish
+    ma386_generation_compare_test.go:240: MA386 concurrent-publish committed_epoch 101 readable_roots 1
+=== RUN   TestMA386GenerationFence/new-root
+    ma386_generation_compare_test.go:240: MA386 new-root committed_epoch 101 readable_roots 2
+=== RUN   TestMA386GenerationFence/aba
+    ma386_generation_compare_test.go:240: MA386 aba committed_epoch 102 readable_roots 1
+=== RUN   TestMA386GenerationFence/root-identity
+    ma386_generation_compare_test.go:240: MA386 root-identity committed_epoch 100 readable_roots 1
+--- PASS: TestMA386GenerationFence (0.20s)
+    --- PASS: TestMA386GenerationFence/concurrent-publish (0.03s)
+    --- PASS: TestMA386GenerationFence/new-root (0.08s)
+    --- PASS: TestMA386GenerationFence/aba (0.05s)
+    --- PASS: TestMA386GenerationFence/root-identity (0.04s)
+PASS
+ok  	command-line-arguments	1.442s

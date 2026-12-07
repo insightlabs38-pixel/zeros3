@@ -1,0 +1,52 @@
+=== RUN   TestMA387GroupPageSync
+    ma387_group_sync_pages_test.go:152: MA387 shape 0 changed false workers 0 sample 0 rows 16384 new_pages 213 elapsed_us 13817 alloc_B 1143512
+    ma387_group_sync_pages_test.go:152: MA387 shape 0 changed true workers 0 sample 0 rows 16384 new_pages 68 elapsed_us 8767 alloc_B 1054368
+    ma387_group_sync_pages_test.go:152: MA387 shape 0 changed false workers 4 sample 1 rows 16384 new_pages 213 elapsed_us 11875 alloc_B 1143184
+    ma387_group_sync_pages_test.go:152: MA387 shape 0 changed true workers 4 sample 1 rows 16384 new_pages 68 elapsed_us 9120 alloc_B 1053936
+    ma387_group_sync_pages_test.go:152: MA387 shape 0 changed false workers 2 sample 2 rows 16384 new_pages 213 elapsed_us 9113 alloc_B 1141312
+    ma387_group_sync_pages_test.go:152: MA387 shape 0 changed true workers 2 sample 2 rows 16384 new_pages 68 elapsed_us 8850 alloc_B 1051872
+    ma387_group_sync_pages_test.go:152: MA387 shape 0 changed false workers 8 sample 3 rows 16384 new_pages 213 elapsed_us 12648 alloc_B 1143504
+    ma387_group_sync_pages_test.go:152: MA387 shape 0 changed true workers 8 sample 3 rows 16384 new_pages 68 elapsed_us 7564 alloc_B 1053040
+    ma387_group_sync_pages_test.go:152: MA387 shape 0 changed false workers 8 sample 4 rows 16384 new_pages 213 elapsed_us 9923 alloc_B 1141904
+    ma387_group_sync_pages_test.go:152: MA387 shape 0 changed true workers 8 sample 4 rows 16384 new_pages 68 elapsed_us 6333 alloc_B 1052816
+    ma387_group_sync_pages_test.go:152: MA387 shape 0 changed false workers 2 sample 5 rows 16384 new_pages 213 elapsed_us 7937 alloc_B 1141168
+    ma387_group_sync_pages_test.go:152: MA387 shape 0 changed true workers 2 sample 5 rows 16384 new_pages 68 elapsed_us 6832 alloc_B 1051808
+    ma387_group_sync_pages_test.go:152: MA387 shape 0 changed false workers 0 sample 6 rows 16384 new_pages 213 elapsed_us 9223 alloc_B 1143336
+    ma387_group_sync_pages_test.go:152: MA387 shape 0 changed true workers 0 sample 6 rows 16384 new_pages 68 elapsed_us 7322 alloc_B 1054304
+    ma387_group_sync_pages_test.go:152: MA387 shape 0 changed false workers 4 sample 7 rows 16384 new_pages 213 elapsed_us 8170 alloc_B 1141392
+    ma387_group_sync_pages_test.go:152: MA387 shape 0 changed true workers 4 sample 7 rows 16384 new_pages 68 elapsed_us 6949 alloc_B 1051968
+    ma387_group_sync_pages_test.go:152: MA387 shape 0 changed false workers 2 sample 8 rows 16384 new_pages 213 elapsed_us 7937 alloc_B 1141104
+    ma387_group_sync_pages_test.go:152: MA387 shape 0 changed true workers 2 sample 8 rows 16384 new_pages 68 elapsed_us 6453 alloc_B 1051984
+    ma387_group_sync_pages_test.go:152: MA387 shape 0 changed false workers 4 sample 9 rows 16384 new_pages 213 elapsed_us 8326 alloc_B 1140768
+    ma387_group_sync_pages_test.go:152: MA387 shape 0 changed true workers 4 sample 9 rows 16384 new_pages 68 elapsed_us 6046 alloc_B 1052320
+    ma387_group_sync_pages_test.go:152: MA387 shape 0 changed false workers 8 sample 10 rows 16384 new_pages 213 elapsed_us 10799 alloc_B 1142816
+    ma387_group_sync_pages_test.go:152: MA387 shape 0 changed true workers 8 sample 10 rows 16384 new_pages 68 elapsed_us 9419 alloc_B 1054528
+    ma387_group_sync_pages_test.go:152: MA387 shape 0 changed false workers 0 sample 11 rows 16384 new_pages 213 elapsed_us 16916 alloc_B 1143368
+    ma387_group_sync_pages_test.go:152: MA387 shape 0 changed true workers 0 sample 11 rows 16384 new_pages 68 elapsed_us 7619 alloc_B 1054304
+    ma387_group_sync_pages_test.go:152: MA387 shape 1 changed false workers 0 sample 0 rows 16384 new_pages 336 elapsed_us 11741 alloc_B 2423344
+    ma387_group_sync_pages_test.go:152: MA387 shape 1 changed true workers 0 sample 0 rows 16384 new_pages 71 elapsed_us 14419 alloc_B 2234024
+    ma387_group_sync_pages_test.go:152: MA387 shape 1 changed false workers 4 sample 1 rows 16384 new_pages 336 elapsed_us 12346 alloc_B 2427856
+    ma387_group_sync_pages_test.go:152: MA387 shape 1 changed true workers 4 sample 1 rows 16384 new_pages 71 elapsed_us 8516 alloc_B 2231712
+    ma387_group_sync_pages_test.go:152: MA387 shape 1 changed false workers 2 sample 2 rows 16384 new_pages 336 elapsed_us 12104 alloc_B 2426464
+    ma387_group_sync_pages_test.go:152: MA387 shape 1 changed true workers 2 sample 2 rows 16384 new_pages 71 elapsed_us 8353 alloc_B 2231888
+    ma387_group_sync_pages_test.go:152: MA387 shape 1 changed false workers 8 sample 3 rows 16384 new_pages 336 elapsed_us 11269 alloc_B 2429936
+    ma387_group_sync_pages_test.go:152: MA387 shape 1 changed true workers 8 sample 3 rows 16384 new_pages 71 elapsed_us 8101 alloc_B 2232464
+    ma387_group_sync_pages_test.go:152: MA387 shape 1 changed false workers 8 sample 4 rows 16384 new_pages 336 elapsed_us 13172 alloc_B 2426944
+    ma387_group_sync_pages_test.go:152: MA387 shape 1 changed true workers 8 sample 4 rows 16384 new_pages 71 elapsed_us 8925 alloc_B 2233904
+    ma387_group_sync_pages_test.go:152: MA387 shape 1 changed false workers 2 sample 5 rows 16384 new_pages 336 elapsed_us 11364 alloc_B 2426496
+    ma387_group_sync_pages_test.go:152: MA387 shape 1 changed true workers 2 sample 5 rows 16384 new_pages 71 elapsed_us 8810 alloc_B 2231680
+    ma387_group_sync_pages_test.go:152: MA387 shape 1 changed false workers 0 sample 6 rows 16384 new_pages 336 elapsed_us 12062 alloc_B 2423424
+    ma387_group_sync_pages_test.go:152: MA387 shape 1 changed true workers 0 sample 6 rows 16384 new_pages 71 elapsed_us 9017 alloc_B 2234328
+    ma387_group_sync_pages_test.go:152: MA387 shape 1 changed false workers 4 sample 7 rows 16384 new_pages 336 elapsed_us 12883 alloc_B 2426912
+    ma387_group_sync_pages_test.go:152: MA387 shape 1 changed true workers 4 sample 7 rows 16384 new_pages 71 elapsed_us 8572 alloc_B 2231632
+    ma387_group_sync_pages_test.go:152: MA387 shape 1 changed false workers 2 sample 8 rows 16384 new_pages 336 elapsed_us 11448 alloc_B 2426864
+    ma387_group_sync_pages_test.go:152: MA387 shape 1 changed true workers 2 sample 8 rows 16384 new_pages 71 elapsed_us 9081 alloc_B 2231680
+    ma387_group_sync_pages_test.go:152: MA387 shape 1 changed false workers 4 sample 9 rows 16384 new_pages 336 elapsed_us 11300 alloc_B 2427056
+    ma387_group_sync_pages_test.go:152: MA387 shape 1 changed true workers 4 sample 9 rows 16384 new_pages 71 elapsed_us 9332 alloc_B 2231856
+    ma387_group_sync_pages_test.go:152: MA387 shape 1 changed false workers 8 sample 10 rows 16384 new_pages 336 elapsed_us 13692 alloc_B 2427248
+    ma387_group_sync_pages_test.go:152: MA387 shape 1 changed true workers 8 sample 10 rows 16384 new_pages 71 elapsed_us 8303 alloc_B 2232032
+    ma387_group_sync_pages_test.go:152: MA387 shape 1 changed false workers 0 sample 11 rows 16384 new_pages 336 elapsed_us 11840 alloc_B 2422944
+    ma387_group_sync_pages_test.go:152: MA387 shape 1 changed true workers 0 sample 11 rows 16384 new_pages 71 elapsed_us 9890 alloc_B 2234328
+--- PASS: TestMA387GroupPageSync (1.12s)
+PASS
+ok  	command-line-arguments	1.127s

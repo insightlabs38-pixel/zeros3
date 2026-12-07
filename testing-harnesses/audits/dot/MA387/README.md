@@ -1,0 +1,9 @@
+# MA387: Bound fsync overlap for new immutable snapshot pages
+
+[Oxbow, OSDI 2026](https://www.usenix.org/conference/osdi26/presentation/kim-jongyul) separates staging and commit work while keeping an explicit durability boundary. [Metadata Write-Once, OSDI 2025](https://www.usenix.org/conference/osdi25/presentation/pan) reduces ordering points by grouping each operation's metadata. A [November 2026 XFS patch discussion](https://lists.openwall.net/linux-kernel/2026/11/26/933) also makes clear that actual fsync merging is a filesystem/device property, not portable. Here batching means overlapping individual file fsyncs, not replacing them with one directory fsync or loosening the root-last contract.
+
+The native trial stages page bodies through the selected MA382 borrowed encoder, then fsyncs every staged file with 2/4/8 workers, links names without overwrite, rechecks bytes on an existing-file race, and fences the data directory before handing a root back. The baseline uses the native serial writer with its same global directory fence. Every root and record was verified in both fresh builds and a sparse edit; all temporary paths were removed. The harness does not publish the snapshot descriptor or simulate power failure.
+
+Nine confirmation samples per cell show 2 workers at 7.79 vs 7.76 ms for the initial compact tree, 12.07 vs 14.28 ms for the wider tree, and 6.26 vs 6.69 / 9.07 vs 11.60 ms on the sparse edits. 8 workers did not win consistently. The earlier large compact initial win did not repeat. Allocation is effectively unchanged. Preserve the two-worker experiment, not an engine default, pending another storage environment and root-publication fault injection.
+
+Use MA382 zeros3.go and run go test -v -count=3 -run '^TestMA387GroupPageSync$' zeros3.go lr202_helpers.go ma387_group_sync_pages_test.go.
