@@ -1,0 +1,9 @@
+# LR208: should region discovery reserve a lineage slot?
+
+**Negative with evidence.** [Cross-Backup First, October 2026](https://www.mdpi.com/2079-9292/15/20/4712) reports a benefit from preferring earlier backup generations over candidates in the same backup. Its features, chunk granularity and baseline differ from ZeroS3. [Sonic, September 2026](https://www.mdpi.com/2073-431x/15/9/607) bounds the number of candidates inspected per feature and emphasizes low-similarity alternatives. ZeroS3 already bounds common postings and always admits usable same-key versions to its regional scoring stage; this test asks whether they also need a reserved encoding slot, not whether existing admission can be removed.
+
+Run native region rank with same-key extras. Compare the original top eight against (a) reserving one slot for the latest same-key input, (b) reserving one for the best regional score among same-key inputs, and the corresponding ninth-candidate arms. Every one of 23 candidates per target was encoded with the native delta writer and reconstructed byte-for-byte. Cohorts: straightforward lineage, stale lineage, a cross-key mosaic, and a mostly cheap-to-compress misleading header; four deterministic seeds apiece.
+
+Existing top-eight rank found the best single envelope in all 16 cells. Neither reserved-slot policy improved bytes. The ninth-candidate variants would add four unnecessary trials in stale-lineage cases. Some seed cells have identical encoded length; this is not 16 independent real workloads. The study does not model multi-base plans, retention, or final apply. Only justify a new lineage rule if broader real chronology shows measurable shortlist regret after existing same-key admission and native exact verification. No selection.
+
+Reproduce on MA382, copy the test into the native root and run go test -run '^TestLR208HistoricalSlot$' -count=1 -v.

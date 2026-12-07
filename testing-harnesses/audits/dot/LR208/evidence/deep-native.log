@@ -1,0 +1,52 @@
+=== RUN   TestLR208HistoricalSlot
+=== RUN   TestLR208HistoricalSlot/208/lineage
+    lr208_lineage_probe_test.go:126: LR208 lineage seed 208 candidates 17 oracle_B 18545 base_B 18545 latest_slot_B 18545 latest_plus_B 18545 latest_additional 0 related_slot_B 18545 related_plus_B 18545 related_additional 0
+=== RUN   TestLR208HistoricalSlot/208/stale-lineage
+    lr208_lineage_probe_test.go:126: LR208 stale-lineage seed 208 candidates 19 oracle_B 51294 base_B 51294 latest_slot_B 51294 latest_plus_B 51294 latest_additional 1 related_slot_B 51294 related_plus_B 51294 related_additional 1
+=== RUN   TestLR208HistoricalSlot/208/cross-mosaic
+    lr208_lineage_probe_test.go:126: LR208 cross-mosaic seed 208 candidates 17 oracle_B 8296 base_B 8296 latest_slot_B 8296 latest_plus_B 8296 latest_additional 0 related_slot_B 8296 related_plus_B 8296 related_additional 0
+=== RUN   TestLR208HistoricalSlot/208/entropy-trap
+    lr208_lineage_probe_test.go:126: LR208 entropy-trap seed 208 candidates 8 oracle_B 10554 base_B 10554 latest_slot_B 10554 latest_plus_B 10554 latest_additional 0 related_slot_B 10554 related_plus_B 10554 related_additional 0
+=== RUN   TestLR208HistoricalSlot/2080/lineage
+    lr208_lineage_probe_test.go:126: LR208 lineage seed 2080 candidates 17 oracle_B 18545 base_B 18545 latest_slot_B 18545 latest_plus_B 18545 latest_additional 0 related_slot_B 18545 related_plus_B 18545 related_additional 0
+=== RUN   TestLR208HistoricalSlot/2080/stale-lineage
+    lr208_lineage_probe_test.go:126: LR208 stale-lineage seed 2080 candidates 19 oracle_B 51294 base_B 51294 latest_slot_B 51294 latest_plus_B 51294 latest_additional 1 related_slot_B 51294 related_plus_B 51294 related_additional 1
+=== RUN   TestLR208HistoricalSlot/2080/cross-mosaic
+    lr208_lineage_probe_test.go:126: LR208 cross-mosaic seed 2080 candidates 17 oracle_B 8296 base_B 8296 latest_slot_B 8296 latest_plus_B 8296 latest_additional 0 related_slot_B 8296 related_plus_B 8296 related_additional 0
+=== RUN   TestLR208HistoricalSlot/2080/entropy-trap
+    lr208_lineage_probe_test.go:126: LR208 entropy-trap seed 2080 candidates 8 oracle_B 10554 base_B 10554 latest_slot_B 10554 latest_plus_B 10554 latest_additional 0 related_slot_B 10554 related_plus_B 10554 related_additional 0
+=== RUN   TestLR208HistoricalSlot/9208/lineage
+    lr208_lineage_probe_test.go:126: LR208 lineage seed 9208 candidates 17 oracle_B 18545 base_B 18545 latest_slot_B 18545 latest_plus_B 18545 latest_additional 0 related_slot_B 18545 related_plus_B 18545 related_additional 0
+=== RUN   TestLR208HistoricalSlot/9208/stale-lineage
+    lr208_lineage_probe_test.go:126: LR208 stale-lineage seed 9208 candidates 19 oracle_B 51294 base_B 51294 latest_slot_B 51294 latest_plus_B 51294 latest_additional 1 related_slot_B 51294 related_plus_B 51294 related_additional 1
+=== RUN   TestLR208HistoricalSlot/9208/cross-mosaic
+    lr208_lineage_probe_test.go:126: LR208 cross-mosaic seed 9208 candidates 17 oracle_B 8296 base_B 8296 latest_slot_B 8296 latest_plus_B 8296 latest_additional 0 related_slot_B 8296 related_plus_B 8296 related_additional 0
+=== RUN   TestLR208HistoricalSlot/9208/entropy-trap
+    lr208_lineage_probe_test.go:126: LR208 entropy-trap seed 9208 candidates 8 oracle_B 10554 base_B 10554 latest_slot_B 10554 latest_plus_B 10554 latest_additional 0 related_slot_B 10554 related_plus_B 10554 related_additional 0
+=== RUN   TestLR208HistoricalSlot/90208/lineage
+    lr208_lineage_probe_test.go:126: LR208 lineage seed 90208 candidates 17 oracle_B 18545 base_B 18545 latest_slot_B 18545 latest_plus_B 18545 latest_additional 0 related_slot_B 18545 related_plus_B 18545 related_additional 0
+=== RUN   TestLR208HistoricalSlot/90208/stale-lineage
+    lr208_lineage_probe_test.go:126: LR208 stale-lineage seed 90208 candidates 19 oracle_B 51294 base_B 51294 latest_slot_B 51294 latest_plus_B 51294 latest_additional 1 related_slot_B 51294 related_plus_B 51294 related_additional 1
+=== RUN   TestLR208HistoricalSlot/90208/cross-mosaic
+    lr208_lineage_probe_test.go:126: LR208 cross-mosaic seed 90208 candidates 17 oracle_B 8295 base_B 8295 latest_slot_B 8295 latest_plus_B 8295 latest_additional 0 related_slot_B 8295 related_plus_B 8295 related_additional 0
+=== RUN   TestLR208HistoricalSlot/90208/entropy-trap
+    lr208_lineage_probe_test.go:126: LR208 entropy-trap seed 90208 candidates 8 oracle_B 10554 base_B 10554 latest_slot_B 10554 latest_plus_B 10554 latest_additional 0 related_slot_B 10554 related_plus_B 10554 related_additional 0
+--- PASS: TestLR208HistoricalSlot (1.95s)
+    --- PASS: TestLR208HistoricalSlot/208/lineage (0.09s)
+    --- PASS: TestLR208HistoricalSlot/208/stale-lineage (0.09s)
+    --- PASS: TestLR208HistoricalSlot/208/cross-mosaic (0.09s)
+    --- PASS: TestLR208HistoricalSlot/208/entropy-trap (0.06s)
+    --- PASS: TestLR208HistoricalSlot/2080/lineage (0.11s)
+    --- PASS: TestLR208HistoricalSlot/2080/stale-lineage (0.11s)
+    --- PASS: TestLR208HistoricalSlot/2080/cross-mosaic (0.10s)
+    --- PASS: TestLR208HistoricalSlot/2080/entropy-trap (0.06s)
+    --- PASS: TestLR208HistoricalSlot/9208/lineage (0.10s)
+    --- PASS: TestLR208HistoricalSlot/9208/stale-lineage (0.09s)
+    --- PASS: TestLR208HistoricalSlot/9208/cross-mosaic (0.62s)
+    --- PASS: TestLR208HistoricalSlot/9208/entropy-trap (0.07s)
+    --- PASS: TestLR208HistoricalSlot/90208/lineage (0.09s)
+    --- PASS: TestLR208HistoricalSlot/90208/stale-lineage (0.10s)
+    --- PASS: TestLR208HistoricalSlot/90208/cross-mosaic (0.09s)
+    --- PASS: TestLR208HistoricalSlot/90208/entropy-trap (0.06s)
+PASS
+ok  	zeros3	1.960s
