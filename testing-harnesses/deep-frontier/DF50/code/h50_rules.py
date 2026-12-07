@@ -45,5 +45,8 @@ A = re.search(r"^A-warm\s+P hits/misses (\d+)/(\d+)", s7, re.M)
 a2, m, mr = row("A2"), row("M"), row("MR")
 r7 = bool(A and a2 and m and mr) and m[0] == 0 and m[2] and a2[0] == int(A[2]) and a2[2] and mr[0] == 0 and mr[2]
 rule("R7 source guard", r7, f"A misses {A and A[2]}; A2 {a2}; M {m}; MR {mr}")
+if all("H5-xd-churn" in r for r in reps) and reps:
+    h5 = tot("H5-xd-churn", "candidate", "read_cpu_s") / tot("H5-xd-churn", "control", "read_cpu_s")
+    rule("R8 churn H5 (h50b)", h5 <= 1.05, f"read CPU ratio {h5:.3f}; p99 {pooled('H5-xd-churn','control',.99):.0f}->{pooled('H5-xd-churn','candidate',.99):.0f} us")
 out.append(f"OVERALL\t{'PASS' if ok else 'FAIL'}")
 print("\n".join(out))

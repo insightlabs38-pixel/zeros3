@@ -20,6 +20,8 @@ import (
 	"time"
 )
 
+var h50Off int
+
 type h50Arm struct {
 	name                 string
 	s                    *Store
@@ -44,11 +46,12 @@ func TestDF50H(t *testing.T) {
 	}
 	rep := 0
 	fmt.Sscan(os.Getenv("ZEROS3_DF50_REP"), &rep)
+	fmt.Sscan(os.Getenv("ZEROS3_DF50_SEEDOFF"), &h50Off) // h50b: 3000
 	cycles, reads := 14, 200
 	fams := []h50Fam{
 		{"H1-cdc-mixed", func(t *testing.T) (*Store, map[string][]byte) {
-			r := rand.New(rand.NewPCG(93001, uint64(rep)))
-			return h50CDC(t, 64, func(i int) int { return 16<<10 + r.IntN(752<<10) }, 93100)
+			r := rand.New(rand.NewPCG(uint64(93001+h50Off), uint64(rep)))
+			return h50CDC(t, 64, func(i int) int { return 16<<10 + r.IntN(752<<10) }, int64(93100+h50Off))
 		}, func(r *rand.Rand, c, i int, keys []string, want map[string][]byte) (string, int64, int64) {
 			k := keys[r.IntN(len(keys))]
 			if r.IntN(10) < 3 {
@@ -66,16 +69,19 @@ func TestDF50H(t *testing.T) {
 				return k, r.Int64N(int64(len(want[k])) - n), n
 			}},
 		{"H3-scan", func(t *testing.T) (*Store, map[string][]byte) {
-			return h50CDC(t, 400, func(int) int { return 32 << 10 }, 93500)
+			return h50CDC(t, 400, func(int) int { return 32 << 10 }, int64(93500+h50Off))
 		}, func(r *rand.Rand, c, i int, keys []string, want map[string][]byte) (string, int64, int64) {
 			return keys[(c*reads+i)%len(keys)], 0, 0
 		}},
 		{"H4-large", func(t *testing.T) (*Store, map[string][]byte) {
-			return h50CDC(t, 3, func(int) int { return 6 << 20 }, 93700)
+			return h50CDC(t, 3, func(int) int { return 6 << 20 }, int64(93700+h50Off))
 		}, func(r *rand.Rand, c, i int, keys []string, want map[string][]byte) (string, int64, int64) {
 			k := keys[r.IntN(len(keys))]
 			return k, r.Int64N(int64(len(want[k])) - 1<<20), 1 << 20
 		}},
+	}
+	if os.Getenv("ZEROS3_DF50_H5") != "" { // h50b: authority churn (a body published every 4th cycle)
+		fams = append(fams, h50Fam{"H5-xd-churn", fams[1].build, fams[1].pick})
 	}
 	out := map[string]any{}
 	for _, fam := range fams {
@@ -85,7 +91,7 @@ func TestDF50H(t *testing.T) {
 		for _, a := range arms {
 			a.s, want = fam.build(t)
 			for i := range 40 {
-				_, err := a.s.PutObject("b", fmt.Sprintf("cold%03d", i), genRandomBytes(int64(93900+i), 24<<10), "application/octet-stream", nil)
+				_, err := a.s.PutObject("b", fmt.Sprintf("cold%03d", i), genRandomBytes(int64(93900+h50Off+i), 24<<10), "application/octet-stream", nil)
 				mustOK(t, err)
 			}
 			a.s.purgeReadCaches()
@@ -107,7 +113,14 @@ func TestDF50H(t *testing.T) {
 			for _, a := range order {
 				servingPurgeWholesale = a.name == "control"
 				for i := range 4 {
-					_, err := a.s.PutObject("b", fmt.Sprintf("cold%03d", (c*4+i)%40), genRandomBytes(int64(94000+rep*1000+c*10+i), 24<<10), "application/octet-stream", nil)
+					_, err := a.s.PutObject("b", fmt.Sprintf("cold%03d", (c*4+i)%40), genRandomBytes(int64(94000+h50Off+rep*1000+c*10+i), 24<<10), "application/octet-stream", nil)
+					mustOK(t, err)
+				}
+				if fam.name == "H5-xd-churn" && c%4 == 3 {
+					v := b5Mutate(b5Text(uint64(95000+h50Off+c), 300<<10), uint64(95100+h50Off+c), 20)
+					_, err := a.s.PutObject("b", "churn", v, "application/octet-stream", nil)
+					mustOK(t, err)
+					_, err = a.s.AuthorityMigrate(AuthPolicy{Apply: true, Order: "oldest", MaxDepth: 2, MaxBases: 2, MinSaving: 0.10, AllowRep: true, AllowDelta: true})
 					mustOK(t, err)
 				}
 				c0 := h50CPU()
@@ -123,7 +136,7 @@ func TestDF50H(t *testing.T) {
 					key    string
 					off, n int64
 				}
-				r := rand.New(rand.NewPCG(uint64(94500+rep*100+c), 3))
+				r := rand.New(rand.NewPCG(uint64(94500+h50Off+rep*100+c), 3))
 				qs := make([]req, reads)
 				for i := range qs {
 					k, off, n := fam.pick(r, c, i, keys, want)
@@ -229,8 +242,8 @@ func h50XD(t *testing.T, n int) (*Store, map[string][]byte) {
 	l := newAuthLab(t)
 	want := map[string][]byte{}
 	for i := range n {
-		base := b5Text(uint64(93300+i), 700<<10)
-		v1 := b5Mutate(base, uint64(93400+i), 40)
+		base := b5Text(uint64(93300+h50Off+i), 700<<10)
+		v1 := b5Mutate(base, uint64(93400+h50Off+i), 40)
 		l.put(fmt.Sprintf("base%d", i), base)
 		l.put(fmt.Sprintf("rev%d", i), v1)
 		want[fmt.Sprintf("rev%d", i)] = v1

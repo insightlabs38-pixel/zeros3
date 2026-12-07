@@ -25,3 +25,14 @@
 - 2026-12-07T11:33:21Z h50 attempt 1 harness path defect recorded; harness fixed (rules unchanged), rerun
 - 2026-12-07T11:35:11Z h50 PASS R1-R7 (hot read CPU geomean 0.801, p99 0.73-0.79, guard R7)
 - 2026-12-07T12:02:58Z checkpoint (authority-generation and presence purge rules after hook finding; mutants 16/16)
+- h50 (raw/h50, engine 718cbe01): R1-R7 PASS. Hot read CPU geomean 0.801 (H1 0.696, H2 0.831, H4 0.888),
+  p99 0.73-0.79, H3 0.917, purge +0.0-0.05 ms, R7 guard PASS.
+- Authority lane check after h50: under ZEROS3_G1_RETIRE_ALL, TestDF50ConcurrentPurge found chunk entries of
+  live objects whose CDC records the hook had retired onto bodies (live content, changed representation; the
+  wholesale arm passes). The same path covers a base body rebased away and reclaimed while the reader's
+  manifest stays live (pruned payload). Repair (D50-D1b): entries carry the authority generation their read
+  began under; a purge point evicts chunk/program entries of an older generation and chunks no longer stored
+  (pack locator or loose file). Tests conditioned on the generation; TestDF50AuthorityAndPresence added.
+  Mutants dev3: M1 survived (its only killer used an unstored fake chunk, now evicted by presence); test fixed;
+  dev4 16/16 killed (raw/mutants-dev4.txt; dev3 output was not kept).
+- 2026-12-07T12:03:41Z freeze h50b (fresh seeds, H5 churn, R8) before any h50b run; engine 30c6e903a0ec6cea

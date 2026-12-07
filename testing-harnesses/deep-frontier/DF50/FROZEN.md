@@ -30,3 +30,14 @@ TotalAlloc during reads, prune+purge CPU, cache counters, final cache bytes, pur
   reuses 0 P entries and plans exactly as its cache-off run; the same-source rebuild A2 reuses every P entry A
   wrote and plans exactly as cache-off; the regenerated mutant MR misses P and plans exactly as cache-off.
 A failed rule is reported as failed; no rule changes after the first h50 run.
+
+## h50b (written after h50 and the authority-lane repair, before any h50b run)
+The authority lane (ZEROS3_G1_RETIRE_ALL) showed chunk entries of live objects whose records the hook had
+retired surviving a precise purge point (LEDGER). The engine now also evicts, at a purge point, chunk and
+program entries read under an older authority generation and chunks whose record is no longer stored. h50
+confirmed engine 718cbe01; h50b confirms the repaired engine (zeros3.go 30c6e903a0ec6cea at this freeze) on fresh seeds.
+- Same harness and rules R1-R7 with every seed offset by +3000 (H50_SEEDOFF=3000), R7 on corpus seed 9700.
+- Added family H5-xd-churn: H2's construction; every 4th cycle a new text object is written and
+  AuthorityMigrate publishes bodies (the authority generation moves) before the prune.
+- R8: H5 read CPU candidate/control <= 1.05 (the conservative rule must not cost more than the wholesale
+  purge); H5 is also under R1 (exactness, oracle, verify).
