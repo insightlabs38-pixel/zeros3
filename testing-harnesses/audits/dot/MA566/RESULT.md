@@ -1,0 +1,8 @@
+# MA566: keep sparse posting traversal, drop candidate slab
+**Status: isolated positive; planner composition pending.** Start with exact MA555 versus MA558 plus the predeclared independent, lazy bitset patch. Pinned source after producer refresh is `81a9836d8830246edc0ed34737c1f0f98fb9bf6902d5fc5e9e145c9bd1d7b618`.
+
+Both actual CPU IDs, base/candidate/base-alias with reversed order, six cycles per child. 245,952 timed order/coverage checks including both control arms; the untimed full ordered bitset digest agreed on all targets and configurations. Both ordinary and shared-weight arms use real four-release curl and Lua archive members. Whole release streams are a negative admission control. See [CPU 0](PIN0.tsv), [CPU 8](PIN1.tsv).
+
+Candidate/base CPU ratios across independent blocks: curl members .64–.84, Lua .53–.70. Accounting for measured base-alias drift by block, the member improvement survives (curl .62–.95, Lua .54–.70). Whole releases do not show a repeatable gain or worsening against the base alias. Reported allocated bytes and allocation counts are identical in all three measured families. This is a rank-path result, not an end-to-end optimizer speedup.
+
+MA565 measured excessive retained backing when candidates shared one slab. MA566 removes the shared allocation altogether: each candidate allocates its own backing only on first mark; zero-coverage candidates have none. No format, tie-break, candidate/coverage rule, or admission threshold changes. Next isolate actual whole-planner candidate order, encodes, prices and winners against the current source, and repeat the retained-size census before considering selection.
