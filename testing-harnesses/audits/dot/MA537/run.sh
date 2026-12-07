@@ -43,7 +43,7 @@ git apply --no-index --check "$o/code/ma537-compact-segment-layout.patch"
 git apply --no-index "$o/code/ma537-compact-segment-layout.patch"
 sha256sum zeros3.go >"$o/raw/before-id.sha256"
 cp "$o/code/ma537_segment_layout_test.go" .
-export GOCACHE="$d/cache-resume" GOMAXPROCS=2 GOGC=72 GOMEMLIMIT=2400MiB GOFLAGS="-p=1 -buildvcs=false" GOTOOLCHAIN=local MA492_DATA="$d/ma492/data" MA522_DATA="$q/data" MA504_INPUT="$d/ma504/data"
+export GOCACHE="$d/cache-resume" GOMAXPROCS=2 GOGC=72 GOMEMLIMIT=2400MiB GOFLAGS="-p=1 -buildvcs=false" GOTOOLCHAIN=local MA492_DATA="$d/ma492/data" MA495_DATA="$d/ma495/data" MA522_DATA="$q/data" MA504_INPUT="$d/ma504/data"
 go="$d/toolchain/go/bin/go"
 ZEROS3_PRODUCER_UPDATE=1 "$go" test -run '^TestDF45ProducerIdentity$' -count=1 >"$o/raw/identity-refresh.log" 2>&1
 sha256sum zeros3.go >"$o/raw/source.sha256"
