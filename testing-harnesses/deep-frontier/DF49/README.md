@@ -1,6 +1,9 @@
 # DF49: incremental live graph and bounded maintenance
 
-Verdict: see the close commit (pending qualification).
+Verdict: **DF49_PARTIAL**. The adopted live graph passed every frozen h49 rule and both strict qualification lanes.
+It is not EFFECTIVE because the authority-dependency half of the objective is unresolved: a store with authority
+bodies or representation roots keeps the DF48 memo (D49-I1). The kept DF48 damage bound (1/8 of live manifests
+re-read per mark) is also still O(N) and now dominates a low-change pass (D49-I3, an owner decision).
 
 ## Question
 Can a low-change scheduled maintenance pass cost what changed (D48-I1/I2, D43-I5/I6) instead of what exists,
@@ -34,7 +37,13 @@ without widening the DF48 damage boundary or any DF38-DF48 safety contract?
 - The rotation slice (1/8 of live manifests read, 55-75% of a 200k no-op pass), loose-chunk stats, journal and
   snapshot reads. Changing those is an owner decision on the DF48 damage bound (D49-I3, D49-I6).
 
-## Qualification
-- See LEDGER.md (fast, race, root-qualify, authority, static).
+## Qualification (final engine sha256 125c8761..., test binary 2a9669e0; LEDGER for attempts)
+- Fast PASS. Strict root-qualify 2295 = 2047 pass + 248 policy skip (+9 DF49 tests, none removed); resume after
+  one acknowledged load-sensitive TestP3_RealKillDuringMaintenance calibration (DF48 binary alike, `raw/p3`).
+- Authority: hook 1938 + 237, native 109 + 11, G1 ledger PASS (314 tests, 36 invariants); resume after the
+  acknowledged DF40-DF48 FB03 hook-only flake (DF48 binary 17/40, DF49 16/40, `raw/fb03`). The 9 DF49 tests run
+  CDC-baseline under the hook (the graph is never admitted with authority bodies; ledger rule added).
+- Targeted race 128 selected: 125 pass + 3 skip at the final source. Mutants: `raw/mutants.txt`. Static PASS.
+- No persistent format, no new parser (no fuzz target needed); the graph is in-process and lost on restart.
 
 See LEDGER.md, METHOD.md, FROZEN.md, REPRODUCE.md, IDEAS.md, HANDOFF.md.

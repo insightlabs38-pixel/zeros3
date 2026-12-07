@@ -72,6 +72,8 @@
   delete + prune with unchanged locator levels) now kills M11 and M12. M10 (ignore new in-memory level records)
   still survives: writes dedupe against existing chunks, and carry/tier moves retire packs (full walk), so no
   reachable test case adds a primary without a flip; the level redo is kept as a conservative guard.
+- Final tree (`raw/mutants.txt`, `raw/mutants-detail.txt`): 15 of 16 KILLED (M11/M12 by "5 incremental pack usages
+  differed from the full walk"), M10 SURVIVED as above; unmutated PASS.
 
 ## Confirmation h49 (frozen at 967ae481 before any run; `raw/h49`)
 - R1-R10 PASS (`raw/h49/rules.txt`). Low-change scheduled CPU cand/base: tiny 0.335, history 0.413, media 0.704
@@ -125,3 +127,4 @@
   G1 ledger exit 0: 314 CDC-specific tests, 36 invariants (`raw/authority/g1-ledger.txt`, both lanes' evidence).
 - Static (`raw/static.txt`): gofmt, go vet, stdlib-only imports (0 non-stdlib, no cgo, go.mod 0 requires),
   CGO_ENABLED=0 -trimpath build, reproducible build 22e75c4a, source map 54 entries, identity of the DF49 range.
+- Targeted race at the final source (`raw/race-final`): 128 fresh, 125 pass + 3 skip, 0 fail.
