@@ -1,0 +1,20 @@
+package main
+
+import "encoding/binary"
+
+func ma340Materialize(data []byte, reach *reachManifest) (manifestV1, error) {
+	m, rows, e := decodeBinaryManifestRows(data, false)
+	if e != nil {
+		return m, e
+	}
+	n := len(rows) / manifestBinChunk
+	reach.sums, reach.ends = make([]byte, 32*n), make([]int64, n)
+	var end int64
+	for i := range n {
+		row := rows[i*manifestBinChunk:]
+		copy(reach.sums[i*32:], row[:32])
+		end += int64(binary.LittleEndian.Uint32(row[32:]))
+		reach.ends[i] = end
+	}
+	return m, nil
+}

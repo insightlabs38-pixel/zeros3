@@ -1,0 +1,81 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -15969,7 +15969,7 @@
+ }
+ 
+ func decodeBinaryManifestCore(data []byte, refs bool) (manifestV1, []byte, error) {
+-	return decodeBinaryManifestShared338(data, refs, nil)
++	return decodeBinaryManifestShared338(data, refs, nil, nil)
+ }
+ 
+ // LIST and the serving cache use the same complete binary validation as the
+@@ -15980,11 +15980,11 @@
+ }
+ 
+ func decodeBinaryManifestFields262(data []byte, materializeChunks bool, compact *servedManifest) (manifestV1, error) {
+-	m, _, err := decodeBinaryManifestShared338(data, materializeChunks, compact)
++	m, _, err := decodeBinaryManifestShared338(data, materializeChunks, compact, nil)
+ 	return m, err
+ }
+ 
+-func decodeBinaryManifestShared338(data []byte, refs bool, compact *servedManifest) (manifestV1, []byte, error) {
++func decodeBinaryManifestShared338(data []byte, refs bool, compact *servedManifest, mark *reachManifest) (manifestV1, []byte, error) {
+ 	m := manifestV1{ManifestFormatVersion: manifestFormatVersion, CDCFormatVersion: cdcFormatVersion, HashAlgorithm: "sha256"}
+ 	if len(data) < manifestBinHeader || len(data) > maxManifestBin || string(data[:4]) != manifestBinMagic ||
+ 		data[4]&^15 != 0 || !allZero(data[5:8]) || binary.LittleEndian.Uint64(data[8:]) > math.MaxInt64 {
+@@ -16036,6 +16036,12 @@
+ 			compact.ends = make([]int64, n)
+ 		}
+ 	}
++	var markSums []byte
++	var markEnds []int64
++	if mark != nil {
++		markSums = make([]byte, 32*n)
++		markEnds = make([]int64, n)
++	}
+ 	var total int64
+ 	for i := range n {
+ 		row := rows[i*manifestBinChunk:]
+@@ -16057,11 +16063,17 @@
+ 			} else {
+ 				compact.ends[i] = total
+ 			}
++		} else if mark != nil {
++			copy(markSums[i*32:i*32+32], row[:32])
++			markEnds[i] = total
+ 		}
+ 	}
+ 	if total != m.TotalLength {
+ 		return m, nil, errors.New("manifest binary: chunk lengths disagree with total")
+ 	}
++	if mark != nil {
++		mark.sums, mark.ends = markSums, markEnds
++	}
+ 	return m, rows, nil
+ }
+ 
+@@ -33195,21 +33207,13 @@
+ 	var man manifestV1
+ 	fast := false
+ 	if bytes.HasPrefix(data, []byte(manifestBinMagic)) {
+-		// DF48: the binary rules of decodeBinaryManifest, reading the validated rows directly.
+-		bm, rows, err := decodeBinaryManifestRows(data, false)
++		// The same complete validation builds owned mark arrays while it
++		// checks lengths. Publish the arrays only after the entire row list.
++		bm, _, err := decodeBinaryManifestShared338(data, false, nil, m)
+ 		if err != nil {
+ 			bad("manifest binary does not parse: " + err.Error())
+ 			return m
+ 		}
+-		n := len(rows) / manifestBinChunk
+-		m.sums, m.ends = make([]byte, 32*n), make([]int64, n)
+-		var end int64
+-		for i := range n {
+-			row := rows[i*manifestBinChunk:]
+-			copy(m.sums[i*32:], row[:32])
+-			end += int64(binary.LittleEndian.Uint32(row[32:]))
+-			m.ends[i] = end
+-		}
+ 		man, fast = bm, true
+ 	} else if pre, post, sums, ends, ok := scanCanonicalChunks(data); ok {
+ 		// Canonical chunk list (what json.Marshal writes): decode the chunk records

@@ -1,0 +1,54 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA340Materialize/1/valid-2         	  362829	       473.6 ns/op	     248 B/op	       6 allocs/op
+BenchmarkMA340Materialize/1/valid-2         	  349305	       475.6 ns/op	     248 B/op	       6 allocs/op
+BenchmarkMA340Materialize/1/valid-2         	  354943	       464.8 ns/op	     248 B/op	       6 allocs/op
+BenchmarkMA340Materialize/1/valid-2         	  337921	       468.5 ns/op	     248 B/op	       6 allocs/op
+BenchmarkMA340Materialize/1/valid-2         	  353833	       479.5 ns/op	     248 B/op	       6 allocs/op
+BenchmarkMA340Materialize/1/invalid-tail-2  	  346929	       455.2 ns/op	     224 B/op	       5 allocs/op
+BenchmarkMA340Materialize/1/invalid-tail-2  	  364762	       454.6 ns/op	     224 B/op	       5 allocs/op
+BenchmarkMA340Materialize/1/invalid-tail-2  	  357976	       485.7 ns/op	     224 B/op	       5 allocs/op
+BenchmarkMA340Materialize/1/invalid-tail-2  	  337189	       535.6 ns/op	     224 B/op	       5 allocs/op
+BenchmarkMA340Materialize/1/invalid-tail-2  	  286680	      1124 ns/op	     224 B/op	       5 allocs/op
+BenchmarkMA340Materialize/32/valid-2        	   89665	      1645 ns/op	    1488 B/op	       6 allocs/op
+BenchmarkMA340Materialize/32/valid-2        	   87976	      1739 ns/op	    1488 B/op	       6 allocs/op
+BenchmarkMA340Materialize/32/valid-2        	  100674	      1662 ns/op	    1488 B/op	       6 allocs/op
+BenchmarkMA340Materialize/32/valid-2        	   89706	      1938 ns/op	    1488 B/op	       6 allocs/op
+BenchmarkMA340Materialize/32/valid-2        	  100353	      1763 ns/op	    1488 B/op	       6 allocs/op
+BenchmarkMA340Materialize/32/invalid-tail-2 	  137198	      1234 ns/op	     224 B/op	       5 allocs/op
+BenchmarkMA340Materialize/32/invalid-tail-2 	  147134	      1170 ns/op	     224 B/op	       5 allocs/op
+BenchmarkMA340Materialize/32/invalid-tail-2 	  142994	      1168 ns/op	     224 B/op	       5 allocs/op
+BenchmarkMA340Materialize/32/invalid-tail-2 	  122211	      1150 ns/op	     224 B/op	       5 allocs/op
+BenchmarkMA340Materialize/32/invalid-tail-2 	  141771	      1833 ns/op	     224 B/op	       5 allocs/op
+BenchmarkMA340Materialize/512/valid-2       	    9022	     18419 ns/op	   20688 B/op	       6 allocs/op
+BenchmarkMA340Materialize/512/valid-2       	    9630	     18735 ns/op	   20688 B/op	       6 allocs/op
+BenchmarkMA340Materialize/512/valid-2       	    8754	     17681 ns/op	   20688 B/op	       6 allocs/op
+BenchmarkMA340Materialize/512/valid-2       	    9319	     18230 ns/op	   20688 B/op	       6 allocs/op
+BenchmarkMA340Materialize/512/valid-2       	    8704	     18248 ns/op	   20688 B/op	       6 allocs/op
+BenchmarkMA340Materialize/512/invalid-tail-2         	   13486	     13311 ns/op	     224 B/op	       5 allocs/op
+BenchmarkMA340Materialize/512/invalid-tail-2         	   10000	     14698 ns/op	     224 B/op	       5 allocs/op
+BenchmarkMA340Materialize/512/invalid-tail-2         	   13149	     18228 ns/op	     224 B/op	       5 allocs/op
+BenchmarkMA340Materialize/512/invalid-tail-2         	   13246	     11998 ns/op	     224 B/op	       5 allocs/op
+BenchmarkMA340Materialize/512/invalid-tail-2         	   13740	     12365 ns/op	     224 B/op	       5 allocs/op
+BenchmarkMA340Materialize/16384/valid-2              	     241	    597000 ns/op	  655568 B/op	       6 allocs/op
+BenchmarkMA340Materialize/16384/valid-2              	     260	    562879 ns/op	  655568 B/op	       6 allocs/op
+BenchmarkMA340Materialize/16384/valid-2              	     306	    561646 ns/op	  655568 B/op	       6 allocs/op
+BenchmarkMA340Materialize/16384/valid-2              	     306	    560163 ns/op	  655568 B/op	       6 allocs/op
+BenchmarkMA340Materialize/16384/valid-2              	     310	    565372 ns/op	  655568 B/op	       6 allocs/op
+BenchmarkMA340Materialize/16384/invalid-tail-2       	     327	    503031 ns/op	     224 B/op	       5 allocs/op
+BenchmarkMA340Materialize/16384/invalid-tail-2       	     468	    388437 ns/op	     224 B/op	       5 allocs/op
+BenchmarkMA340Materialize/16384/invalid-tail-2       	     463	    376358 ns/op	     224 B/op	       5 allocs/op
+BenchmarkMA340Materialize/16384/invalid-tail-2       	     458	    425149 ns/op	     224 B/op	       5 allocs/op
+BenchmarkMA340Materialize/16384/invalid-tail-2       	     420	    386880 ns/op	     224 B/op	       5 allocs/op
+BenchmarkMA340Materialize/65536/valid-2              	      56	   2534464 ns/op	 2621648 B/op	       6 allocs/op
+BenchmarkMA340Materialize/65536/valid-2              	      80	   2170096 ns/op	 2621648 B/op	       6 allocs/op
+BenchmarkMA340Materialize/65536/valid-2              	      86	   2049451 ns/op	 2621648 B/op	       6 allocs/op
+BenchmarkMA340Materialize/65536/valid-2              	      88	   2249937 ns/op	 2621648 B/op	       6 allocs/op
+BenchmarkMA340Materialize/65536/valid-2              	      82	   2068560 ns/op	 2621648 B/op	       6 allocs/op
+BenchmarkMA340Materialize/65536/invalid-tail-2       	     100	   1491269 ns/op	     224 B/op	       5 allocs/op
+BenchmarkMA340Materialize/65536/invalid-tail-2       	     100	   2217263 ns/op	     224 B/op	       5 allocs/op
+BenchmarkMA340Materialize/65536/invalid-tail-2       	     100	   1507969 ns/op	     224 B/op	       5 allocs/op
+BenchmarkMA340Materialize/65536/invalid-tail-2       	     100	   1491880 ns/op	     224 B/op	       5 allocs/op
+BenchmarkMA340Materialize/65536/invalid-tail-2       	     100	   1448433 ns/op	     224 B/op	       5 allocs/op
+PASS
