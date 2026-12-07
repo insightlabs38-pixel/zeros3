@@ -1,5 +1,5 @@
 # Audit checkpoint
-- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T02:01:55Z; lease until 2026-12-07T02:46:55Z.
-- Selected MA281 on closed DF46: 83305bb7cc42ff0e1e3d17320d6071176224082ac4e7dd3e8ad949632fa3621b.
-- LR167 complete: exact locality hints help repetition but hurt distinct misses; no default.
-- MA283 active: compare raw-pack digest-only streaming and bundle trailer memory; DF47 close still required.
+- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T02:05:29Z; lease until 2026-12-07T02:50:29Z.
+- Selected MA283 on closed DF46: 56673736bd0ed4baf64d405095270cf62a965b1cc4e71f3f605e57e67609182a.
+- MA283 complete: verified backup body scratch reduced; unchanged whole SHA, retries, member semantics.
+- MA284 measures wide bundle member scans. LR168 investigating explicit multi-artifact proof reuse, not a persistent cache.
