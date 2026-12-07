@@ -1,0 +1,165 @@
+=== RUN   TestMA370DeltaExactAlias
+=== RUN   TestMA370DeltaExactAlias/metadata-only
+    ma370_delta_exact_alias_test.go:118: case metadata-only iter 0 plan_alias false elapsed_us 1153 alloc_B 1216544 duplicated_manifests 2 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case metadata-only iter 1 plan_alias true elapsed_us 789 alloc_B 1212968 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case metadata-only iter 2 plan_alias true elapsed_us 779 alloc_B 1218264 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case metadata-only iter 3 plan_alias false elapsed_us 927 alloc_B 1216544 duplicated_manifests 2 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case metadata-only iter 4 plan_alias false elapsed_us 977 alloc_B 1216544 duplicated_manifests 2 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case metadata-only iter 5 plan_alias true elapsed_us 975 alloc_B 1212968 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case metadata-only iter 6 plan_alias true elapsed_us 1479 alloc_B 1212968 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case metadata-only iter 7 plan_alias false elapsed_us 1432 alloc_B 1213808 duplicated_manifests 2 base_proofs 3
+=== RUN   TestMA370DeltaExactAlias/mixed
+    ma370_delta_exact_alias_test.go:118: case mixed iter 0 plan_alias false elapsed_us 1402 alloc_B 1235784 duplicated_manifests 1 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case mixed iter 1 plan_alias true elapsed_us 1039 alloc_B 1243736 duplicated_manifests 1 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case mixed iter 2 plan_alias true elapsed_us 1476 alloc_B 1243736 duplicated_manifests 1 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case mixed iter 3 plan_alias false elapsed_us 1067 alloc_B 1243736 duplicated_manifests 1 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case mixed iter 4 plan_alias false elapsed_us 1201 alloc_B 1249032 duplicated_manifests 1 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case mixed iter 5 plan_alias true elapsed_us 1100 alloc_B 1243736 duplicated_manifests 1 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case mixed iter 6 plan_alias true elapsed_us 980 alloc_B 1237864 duplicated_manifests 1 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case mixed iter 7 plan_alias false elapsed_us 1068 alloc_B 1243416 duplicated_manifests 1 base_proofs 1
+=== RUN   TestMA370DeltaExactAlias/v1
+    ma370_delta_exact_alias_test.go:118: case v1 iter 0 plan_alias false elapsed_us 678 alloc_B 1206000 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case v1 iter 1 plan_alias true elapsed_us 1779 alloc_B 1211584 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case v1 iter 2 plan_alias true elapsed_us 888 alloc_B 1205952 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case v1 iter 3 plan_alias false elapsed_us 623 alloc_B 1217120 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case v1 iter 4 plan_alias false elapsed_us 739 alloc_B 1211584 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case v1 iter 5 plan_alias true elapsed_us 709 alloc_B 1206000 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case v1 iter 6 plan_alias true elapsed_us 633 alloc_B 1205952 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case v1 iter 7 plan_alias false elapsed_us 843 alloc_B 1211584 duplicated_manifests 0 base_proofs 3
+=== RUN   TestMA370DeltaExactAlias/dense
+    ma370_delta_exact_alias_test.go:118: case dense iter 0 plan_alias false elapsed_us 1742674 alloc_B 27737648 duplicated_manifests 12 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case dense iter 1 plan_alias true elapsed_us 914578 alloc_B 14394664 duplicated_manifests 0 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case dense iter 2 plan_alias true elapsed_us 748515 alloc_B 14405416 duplicated_manifests 0 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case dense iter 3 plan_alias false elapsed_us 1796087 alloc_B 27727040 duplicated_manifests 12 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case dense iter 4 plan_alias false elapsed_us 1505781 alloc_B 27700160 duplicated_manifests 12 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case dense iter 5 plan_alias true elapsed_us 954327 alloc_B 14396216 duplicated_manifests 0 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case dense iter 6 plan_alias true elapsed_us 803401 alloc_B 14405496 duplicated_manifests 0 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case dense iter 7 plan_alias false elapsed_us 1786095 alloc_B 27711160 duplicated_manifests 12 base_proofs 1
+--- PASS: TestMA370DeltaExactAlias (19.48s)
+    --- PASS: TestMA370DeltaExactAlias/metadata-only (0.05s)
+    --- PASS: TestMA370DeltaExactAlias/mixed (0.04s)
+    --- PASS: TestMA370DeltaExactAlias/v1 (0.04s)
+    --- PASS: TestMA370DeltaExactAlias/dense (17.26s)
+=== RUN   TestBundleDelta_ParserMutationMatrix
+=== RUN   TestBundleDelta_ParserMutationMatrix/bad_magic
+=== RUN   TestBundleDelta_ParserMutationMatrix/unsupported_version
+=== RUN   TestBundleDelta_ParserMutationMatrix/invalid_flags
+=== RUN   TestBundleDelta_ParserMutationMatrix/malformed_base_id
+=== RUN   TestBundleDelta_ParserMutationMatrix/truncated_header
+=== RUN   TestBundleDelta_ParserMutationMatrix/oversized_descriptor_length
+=== RUN   TestBundleDelta_ParserMutationMatrix/truncated_target_descriptor
+=== RUN   TestBundleDelta_ParserMutationMatrix/bad_target_descriptor
+=== RUN   TestBundleDelta_ParserMutationMatrix/impossible_manifest_count
+=== RUN   TestBundleDelta_ParserMutationMatrix/impossible_chunk_count
+=== RUN   TestBundleDelta_ParserMutationMatrix/impossible_payload_count
+=== RUN   TestBundleDelta_ParserMutationMatrix/payload_bytes_beyond_target_bytes
+=== RUN   TestBundleDelta_ParserMutationMatrix/duplicate_manifest
+=== RUN   TestBundleDelta_ParserMutationMatrix/unknown_manifest
+=== RUN   TestBundleDelta_ParserMutationMatrix/missing_manifest
+=== RUN   TestBundleDelta_ParserMutationMatrix/manifest_sha_mismatch
+=== RUN   TestBundleDelta_ParserMutationMatrix/manifest_malformed
+=== RUN   TestBundleDelta_ParserMutationMatrix/duplicate_chunk
+=== RUN   TestBundleDelta_ParserMutationMatrix/missing_target_chunk
+=== RUN   TestBundleDelta_ParserMutationMatrix/extra_unknown_chunk
+=== RUN   TestBundleDelta_ParserMutationMatrix/out_of_order_chunks
+=== RUN   TestBundleDelta_ParserMutationMatrix/wrong_logical_length
+=== RUN   TestBundleDelta_ParserMutationMatrix/unknown_codec
+=== RUN   TestBundleDelta_ParserMutationMatrix/raw_payload_with_zero_stored_length
+=== RUN   TestBundleDelta_ParserMutationMatrix/base_reference_with_stored_bytes
+=== RUN   TestBundleDelta_ParserMutationMatrix/base_reference_with_declared_stored_length_only
+=== RUN   TestBundleDelta_ParserMutationMatrix/base_reference_not_held_by_the_base
+=== RUN   TestBundleDelta_ParserMutationMatrix/base_reference_with_the_wrong_base_length
+=== RUN   TestBundleDelta_ParserMutationMatrix/payload_for_a_chunk_the_base_holds
+=== RUN   TestBundleDelta_ParserMutationMatrix/truncated_raw_payload
+=== RUN   TestBundleDelta_ParserMutationMatrix/truncated_compressed_payload
+=== RUN   TestBundleDelta_ParserMutationMatrix/deflate_bomb
+=== RUN   TestBundleDelta_ParserMutationMatrix/deflate_trailing_garbage
+=== RUN   TestBundleDelta_ParserMutationMatrix/payload_digest_mismatch
+=== RUN   TestBundleDelta_ParserMutationMatrix/wrong_payload_chunk_count
+=== RUN   TestBundleDelta_ParserMutationMatrix/wrong_payload_byte_count
+=== RUN   TestBundleDelta_ParserMutationMatrix/wrong_target_chunk_count
+=== RUN   TestBundleDelta_ParserMutationMatrix/wrong_target_byte_count
+=== RUN   TestBundleDelta_ParserMutationMatrix/footer_stored_bytes
+=== RUN   TestBundleDelta_ParserMutationMatrix/footer_raw_records
+=== RUN   TestBundleDelta_ParserMutationMatrix/footer_deflate_records
+=== RUN   TestBundleDelta_ParserMutationMatrix/footer_base-reference_records
+=== RUN   TestBundleDelta_ParserMutationMatrix/missing_footer
+=== RUN   TestBundleDelta_ParserMutationMatrix/truncated_footer_hash
+=== RUN   TestBundleDelta_ParserMutationMatrix/whole-file_hash_mismatch
+=== RUN   TestBundleDelta_ParserMutationMatrix/trailing_garbage
+=== RUN   TestBundleDelta_ParserMutationMatrix/flipped_payload_byte_under_valid_framing
+--- PASS: TestBundleDelta_ParserMutationMatrix (0.42s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/bad_magic (0.01s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/unsupported_version (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/invalid_flags (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/malformed_base_id (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/truncated_header (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/oversized_descriptor_length (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/truncated_target_descriptor (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/bad_target_descriptor (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/impossible_manifest_count (0.01s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/impossible_chunk_count (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/impossible_payload_count (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/payload_bytes_beyond_target_bytes (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/duplicate_manifest (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/unknown_manifest (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/missing_manifest (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/manifest_sha_mismatch (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/manifest_malformed (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/duplicate_chunk (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/missing_target_chunk (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/extra_unknown_chunk (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/out_of_order_chunks (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/wrong_logical_length (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/unknown_codec (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/raw_payload_with_zero_stored_length (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/base_reference_with_stored_bytes (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/base_reference_with_declared_stored_length_only (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/base_reference_not_held_by_the_base (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/base_reference_with_the_wrong_base_length (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/payload_for_a_chunk_the_base_holds (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/truncated_raw_payload (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/truncated_compressed_payload (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/deflate_bomb (0.24s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/deflate_trailing_garbage (0.01s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/payload_digest_mismatch (0.01s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/wrong_payload_chunk_count (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/wrong_payload_byte_count (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/wrong_target_chunk_count (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/wrong_target_byte_count (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/footer_stored_bytes (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/footer_raw_records (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/footer_deflate_records (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/footer_base-reference_records (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/missing_footer (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/truncated_footer_hash (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/whole-file_hash_mismatch (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/trailing_garbage (0.00s)
+    --- PASS: TestBundleDelta_ParserMutationMatrix/flipped_payload_byte_under_valid_framing (0.01s)
+=== RUN   TestBundleDelta_ExportImportRestoresTargetOverBase
+    zeros3_test.go:42172: delta 0.29 MiB vs full 1.05 MiB; payload 0.29 MiB, base-reused 0.76 MiB (72.7%)
+--- PASS: TestBundleDelta_ExportImportRestoresTargetOverBase (0.31s)
+=== RUN   TestBundleDelta_SemanticsMetadataNewObjectsDeletesAndSameSnapshot
+--- PASS: TestBundleDelta_SemanticsMetadataNewObjectsDeletesAndSameSnapshot (0.11s)
+=== RUN   TestBundleDelta_BaseIdentityFailsClosed
+=== RUN   TestBundleDelta_BaseIdentityFailsClosed/missing_base_fails_before_any_payload_is_imported
+=== RUN   TestBundleDelta_BaseIdentityFailsClosed/destination_already_holding_every_target_chunk_cannot_stand_in_for_the_base
+=== RUN   TestBundleDelta_BaseIdentityFailsClosed/same_snapshot_id_with_a_different_descriptor
+=== RUN   TestBundleDelta_BaseIdentityFailsClosed/declared_base_descriptor_hash_is_wrong
+=== RUN   TestBundleDelta_BaseIdentityFailsClosed/declared_base_id_names_another_snapshot
+=== RUN   TestBundleDelta_BaseIdentityFailsClosed/base_manifest_damaged_in_the_destination
+=== RUN   TestBundleDelta_BaseIdentityFailsClosed/verify_names_the_base_requirement
+--- PASS: TestBundleDelta_BaseIdentityFailsClosed (0.29s)
+    --- PASS: TestBundleDelta_BaseIdentityFailsClosed/missing_base_fails_before_any_payload_is_imported (0.00s)
+    --- PASS: TestBundleDelta_BaseIdentityFailsClosed/destination_already_holding_every_target_chunk_cannot_stand_in_for_the_base (0.04s)
+    --- PASS: TestBundleDelta_BaseIdentityFailsClosed/same_snapshot_id_with_a_different_descriptor (0.01s)
+    --- PASS: TestBundleDelta_BaseIdentityFailsClosed/declared_base_descriptor_hash_is_wrong (0.04s)
+    --- PASS: TestBundleDelta_BaseIdentityFailsClosed/declared_base_id_names_another_snapshot (0.07s)
+    --- PASS: TestBundleDelta_BaseIdentityFailsClosed/base_manifest_damaged_in_the_destination (0.03s)
+    --- PASS: TestBundleDelta_BaseIdentityFailsClosed/verify_names_the_base_requirement (0.00s)
+=== RUN   TestBundleDelta_CorruptBaseReferenceFailsThenConverges
+--- PASS: TestBundleDelta_CorruptBaseReferenceFailsThenConverges (0.24s)
+=== RUN   TestBundleDelta_ImportIsIdempotentAndNeverTouchesNamespaceOrFormat
+--- PASS: TestBundleDelta_ImportIsIdempotentAndNeverTouchesNamespaceOrFormat (0.17s)
+PASS
+ok  	zeros3	22.054s

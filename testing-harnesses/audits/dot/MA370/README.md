@@ -1,0 +1,9 @@
+# MA370: Reuse the exact base inventory for metadata-only deltas
+
+Changes-only import and file verification already check the stored base descriptor and scan its complete authenticated manifest list. If the reconstructed target has the same ordered manifest IDs and complete digests, it has the same chunk counts, inventory, and logical byte total. This special case aliases the already-verified plan, rather than reopening and parsing the manifests again. The flag is set only after the native resolver finishes that complete scan and is not set by callers providing an arbitrary lookup inventory. Legacy deltas and all changed manifest sets use the existing path.
+
+All base references still go through the normal proof callback. Target descriptor digest, archive hash, header and footer counters, and EOF remain checked. Shared or exclusive store locking already governs these immutable manifests; this is not a cross-request cache or an assumption that caller-supplied stats are valid.
+
+A native dense fixture uses 12 independent manifests and 72,000 references to one legitimate stored payload. Four paired-arm medians were 27.67→14.37 MB cumulative allocation and 73.08→35.17 ms in the verifier callback harness. Rereads fell from 12 to zero; the payload proof count stayed one. The small metadata-only case removed two rereads without a reliable timing gain; the mixed and v1 controls retain their normal paths. Independent verify, fresh import, and idempotent retry return identical stats and preserve the durable tree. Explicit base-proof failure still propagates; the existing parser and base-identity tests also pass.
+
+Use selected.patch after MA367 and copy the native test into the root MA355-migrated test checkout. The test disables the resolver flag in alternating control arms; no benchmark toggle is added to the engine. See evidence for native, race, and standalone static receipts.

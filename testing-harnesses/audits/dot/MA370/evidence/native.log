@@ -1,0 +1,64 @@
+=== RUN   TestMA370DeltaExactAlias
+=== RUN   TestMA370DeltaExactAlias/metadata-only
+    ma370_delta_exact_alias_test.go:114: case metadata-only iter 0 plan_alias false elapsed_us 240 alloc_B 1208544 duplicated_manifests 2 base_proofs 3
+    ma370_delta_exact_alias_test.go:114: case metadata-only iter 1 plan_alias true elapsed_us 206 alloc_B 1204120 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:114: case metadata-only iter 2 plan_alias true elapsed_us 268 alloc_B 1212008 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:114: case metadata-only iter 3 plan_alias false elapsed_us 285 alloc_B 1207552 duplicated_manifests 2 base_proofs 3
+    ma370_delta_exact_alias_test.go:114: case metadata-only iter 4 plan_alias false elapsed_us 205 alloc_B 1215440 duplicated_manifests 2 base_proofs 3
+    ma370_delta_exact_alias_test.go:114: case metadata-only iter 5 plan_alias true elapsed_us 174 alloc_B 1204120 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:114: case metadata-only iter 6 plan_alias true elapsed_us 172 alloc_B 1212008 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:114: case metadata-only iter 7 plan_alias false elapsed_us 178 alloc_B 1215440 duplicated_manifests 2 base_proofs 3
+=== RUN   TestMA370DeltaExactAlias/mixed
+    ma370_delta_exact_alias_test.go:114: case mixed iter 0 plan_alias false elapsed_us 327 alloc_B 1234744 duplicated_manifests 1 base_proofs 1
+    ma370_delta_exact_alias_test.go:114: case mixed iter 1 plan_alias true elapsed_us 287 alloc_B 1234680 duplicated_manifests 1 base_proofs 1
+    ma370_delta_exact_alias_test.go:114: case mixed iter 2 plan_alias true elapsed_us 342 alloc_B 1242696 duplicated_manifests 1 base_proofs 1
+    ma370_delta_exact_alias_test.go:114: case mixed iter 3 plan_alias false elapsed_us 294 alloc_B 1234680 duplicated_manifests 1 base_proofs 1
+    ma370_delta_exact_alias_test.go:114: case mixed iter 4 plan_alias false elapsed_us 281 alloc_B 1242696 duplicated_manifests 1 base_proofs 1
+    ma370_delta_exact_alias_test.go:114: case mixed iter 5 plan_alias true elapsed_us 261 alloc_B 1234680 duplicated_manifests 1 base_proofs 1
+    ma370_delta_exact_alias_test.go:114: case mixed iter 6 plan_alias true elapsed_us 283 alloc_B 1242696 duplicated_manifests 1 base_proofs 1
+    ma370_delta_exact_alias_test.go:114: case mixed iter 7 plan_alias false elapsed_us 319 alloc_B 1242696 duplicated_manifests 1 base_proofs 1
+=== RUN   TestMA370DeltaExactAlias/v1
+    ma370_delta_exact_alias_test.go:114: case v1 iter 0 plan_alias false elapsed_us 196 alloc_B 1210688 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:114: case v1 iter 1 plan_alias true elapsed_us 187 alloc_B 1205120 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:114: case v1 iter 2 plan_alias true elapsed_us 177 alloc_B 1205120 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:114: case v1 iter 3 plan_alias false elapsed_us 198 alloc_B 1205120 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:114: case v1 iter 4 plan_alias false elapsed_us 186 alloc_B 1210688 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:114: case v1 iter 5 plan_alias true elapsed_us 190 alloc_B 1210688 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:114: case v1 iter 6 plan_alias true elapsed_us 170 alloc_B 1205120 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:114: case v1 iter 7 plan_alias false elapsed_us 203 alloc_B 1205120 duplicated_manifests 0 base_proofs 3
+=== RUN   TestMA370DeltaExactAlias/dense
+    ma370_delta_exact_alias_test.go:114: case dense iter 0 plan_alias false elapsed_us 68375 alloc_B 27650752 duplicated_manifests 12 base_proofs 1
+    ma370_delta_exact_alias_test.go:114: case dense iter 1 plan_alias true elapsed_us 35985 alloc_B 14367440 duplicated_manifests 0 base_proofs 1
+    ma370_delta_exact_alias_test.go:114: case dense iter 2 plan_alias true elapsed_us 34368 alloc_B 14367440 duplicated_manifests 0 base_proofs 1
+    ma370_delta_exact_alias_test.go:114: case dense iter 3 plan_alias false elapsed_us 183772 alloc_B 27666784 duplicated_manifests 12 base_proofs 1
+    ma370_delta_exact_alias_test.go:114: case dense iter 4 plan_alias false elapsed_us 288947 alloc_B 27683696 duplicated_manifests 12 base_proofs 1
+    ma370_delta_exact_alias_test.go:114: case dense iter 5 plan_alias true elapsed_us 42147 alloc_B 14374128 duplicated_manifests 0 base_proofs 1
+    ma370_delta_exact_alias_test.go:114: case dense iter 6 plan_alias true elapsed_us 37813 alloc_B 14379256 duplicated_manifests 0 base_proofs 1
+    ma370_delta_exact_alias_test.go:114: case dense iter 7 plan_alias false elapsed_us 70491 alloc_B 27656624 duplicated_manifests 12 base_proofs 1
+--- PASS: TestMA370DeltaExactAlias (0.97s)
+    --- PASS: TestMA370DeltaExactAlias/metadata-only (0.01s)
+    --- PASS: TestMA370DeltaExactAlias/mixed (0.01s)
+    --- PASS: TestMA370DeltaExactAlias/v1 (0.01s)
+    --- PASS: TestMA370DeltaExactAlias/dense (0.85s)
+=== RUN   TestBundleDelta_SemanticsMetadataNewObjectsDeletesAndSameSnapshot
+--- PASS: TestBundleDelta_SemanticsMetadataNewObjectsDeletesAndSameSnapshot (0.06s)
+=== RUN   TestBundleDelta_BaseIdentityFailsClosed
+=== RUN   TestBundleDelta_BaseIdentityFailsClosed/missing_base_fails_before_any_payload_is_imported
+=== RUN   TestBundleDelta_BaseIdentityFailsClosed/destination_already_holding_every_target_chunk_cannot_stand_in_for_the_base
+=== RUN   TestBundleDelta_BaseIdentityFailsClosed/same_snapshot_id_with_a_different_descriptor
+=== RUN   TestBundleDelta_BaseIdentityFailsClosed/declared_base_descriptor_hash_is_wrong
+=== RUN   TestBundleDelta_BaseIdentityFailsClosed/declared_base_id_names_another_snapshot
+=== RUN   TestBundleDelta_BaseIdentityFailsClosed/base_manifest_damaged_in_the_destination
+=== RUN   TestBundleDelta_BaseIdentityFailsClosed/verify_names_the_base_requirement
+--- PASS: TestBundleDelta_BaseIdentityFailsClosed (0.08s)
+    --- PASS: TestBundleDelta_BaseIdentityFailsClosed/missing_base_fails_before_any_payload_is_imported (0.00s)
+    --- PASS: TestBundleDelta_BaseIdentityFailsClosed/destination_already_holding_every_target_chunk_cannot_stand_in_for_the_base (0.02s)
+    --- PASS: TestBundleDelta_BaseIdentityFailsClosed/same_snapshot_id_with_a_different_descriptor (0.00s)
+    --- PASS: TestBundleDelta_BaseIdentityFailsClosed/declared_base_descriptor_hash_is_wrong (0.01s)
+    --- PASS: TestBundleDelta_BaseIdentityFailsClosed/declared_base_id_names_another_snapshot (0.02s)
+    --- PASS: TestBundleDelta_BaseIdentityFailsClosed/base_manifest_damaged_in_the_destination (0.01s)
+    --- PASS: TestBundleDelta_BaseIdentityFailsClosed/verify_names_the_base_requirement (0.00s)
+=== RUN   TestBundleDelta_CorruptBaseReferenceFailsThenConverges
+--- PASS: TestBundleDelta_CorruptBaseReferenceFailsThenConverges (0.06s)
+PASS
+ok  	zeros3	1.184s

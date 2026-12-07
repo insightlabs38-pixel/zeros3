@@ -40,3 +40,5 @@
 - MA368 reuses bounded scratch for verified manifest frames while reading full and delta bundles. Raw selected SHA-256 80ff4a077382992bacc4a83600ca22c2c30167127591966eb8b92d44b26fd43c. Apply [MA368](MA368/patches/selected.patch) after MA366.
 
 - MA367 verifies reused bundle chunks with the existing proof-only reader rather than allocating discarded decoded data. Raw selected SHA-256 e61faed766880d6eded7fe3a555f9c80032df54a6cecc87c4d1c9857534e0a7f. Apply [MA367](MA367/patches/selected.patch) after MA368.
+
+- MA370 aliases the exact verified base inventory when a changes-only delta has identical manifest refs. Raw selected SHA-256 22c77951995e3f88559e03ef126fb10e21bc9c7f2b7626468f3106b28ba92b3c. Apply [MA370](MA370/patches/selected.patch) after MA367.

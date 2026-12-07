@@ -1,0 +1,109 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -65409,12 +65409,13 @@
+ // exact descriptor frame, unique manifests (UUID order) and the unique
+ // logical chunk set (digest order) its verified manifests require.
+ type bundleSnapshotPlan struct {
+-	d           snapshotDescriptorV1
+-	frame       []byte
+-	refs        []bundleManifestRef
+-	plan        []bundleChunkDesc
+-	occurrences int64
+-	uniqueBytes int64
++	d                     snapshotDescriptorV1
++	frame                 []byte
++	refs                  []bundleManifestRef
++	plan                  []bundleChunkDesc
++	occurrences           int64
++	uniqueBytes           int64
++	baseInventoryVerified bool // set only by the native delta resolver
+ }
+ 
+ func (s *Store) planBundleSnapshot(id string) (bundleSnapshotPlan, error) {
+@@ -66872,6 +66873,7 @@
+ 	if err != nil {
+ 		return bundleSnapshotPlan{}, fmt.Errorf("delta base snapshot %s: %w", h.baseID, err)
+ 	}
++	sp.baseInventoryVerified = true
+ 	return sp, nil
+ }
+ 
+@@ -67114,13 +67116,19 @@
+ 	st := bundleDescriptorStats(d, len(refs))
+ 	transferred := refs
+ 	var shared []bundleManifestRef
++	var aliasPlan bool
+ 	if hdr.version == deltaChangesVersion {
+ 		if len(refs) != patch.Manifests || st.SnapshotLogicalBytes != patch.Bytes {
+ 			return BundleStats{}, bundleErr("snapshot edit summary disagrees with the reconstructed descriptor")
+ 		}
+-		transferred, shared, err = deltaManifestDiff(refs, bp.refs)
+-		if err != nil {
+-			return BundleStats{}, err
++		aliasPlan = bp.baseInventoryVerified && slices.Equal(refs, bp.refs)
++		if aliasPlan {
++			transferred = nil
++		} else {
++			transferred, shared, err = deltaManifestDiff(refs, bp.refs)
++			if err != nil {
++				return BundleStats{}, err
++			}
+ 		}
+ 		st.ChangedKeys, st.TransferredManifests = len(patch.Edits), len(transferred)
+ 	}
+@@ -67137,29 +67145,37 @@
+ 	}
+ 	st.BaseSnapshotID, st.BaseDescriptorSHA256 = hdr.baseID, hex.EncodeToString(hdr.baseSHA[:])
+ 
+-	inventory, err := readBundleManifests(hr, transferred, sink.manifest, hdr.chunks <= bundleFoldProbe171/2)
+-	if err != nil {
+-		return BundleStats{}, err
+-	}
+-	for _, r := range shared {
+-		_, m, err := sink.baseManifest(r)
++	// A changes-only checkpoint with exactly the same authenticated manifest
++	// refs already has a complete target inventory from the stored base scan.
++	// This does not skip a single base chunk proof or relax footer checking.
++	var plan []bundleChunkDesc
++	var uniqueBytes int64
++	var maxLogical uint32
++	if aliasPlan {
++		plan, uniqueBytes, st.ChunkOccurrences = bp.plan, bp.uniqueBytes, bp.occurrences
++	} else {
++		inventory, err := readBundleManifests(hr, transferred, sink.manifest, hdr.chunks <= bundleFoldProbe171/2)
+ 		if err != nil {
+ 			return BundleStats{}, err
+ 		}
+-		if err := inventory.addManifest(m); err != nil {
++		for _, r := range shared {
++			_, m, err := sink.baseManifest(r)
++			if err != nil {
++				return BundleStats{}, err
++			}
++			if err := inventory.addManifest(m); err != nil {
++				return BundleStats{}, err
++			}
++		}
++		st.ChunkOccurrences = int64(inventory.occurrences)
++		plan, err = inventory.finish()
++		if err != nil {
+ 			return BundleStats{}, err
+ 		}
+-	}
+-	st.ChunkOccurrences = int64(inventory.occurrences)
+-	plan, err := inventory.finish()
+-	if err != nil {
+-		return BundleStats{}, err
+-	}
+-	var uniqueBytes int64
+-	var maxLogical uint32
+-	for _, c := range plan {
+-		uniqueBytes += int64(c.length)
+-		maxLogical = max(maxLogical, c.length)
++		for _, c := range plan {
++			uniqueBytes += int64(c.length)
++			maxLogical = max(maxLogical, c.length)
++		}
+ 	}
+ 	if uint64(len(plan)) != hdr.chunks {
+ 		return BundleStats{}, bundleErr("header declares %d target chunks but the manifests require %d", hdr.chunks, len(plan))
