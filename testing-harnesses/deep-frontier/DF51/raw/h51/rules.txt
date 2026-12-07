@@ -1,0 +1,21 @@
+L1	H51-bin	n=5/5	cpu base 18.090 cand 17.237 ratio 0.953	wall 1.019	bytes 1.00000	packs identical
+L1	H51-locale	n=5/5	cpu base 5.812 cand 5.393 ratio 0.928	wall 0.945	bytes 1.00000	packs identical
+L1	H51-ndjson	n=5/5	cpu base 5.756 cand 5.208 ratio 0.905	wall 0.981	bytes 1.00000	packs identical
+L1	H51-perl	n=5/5	cpu base 0.936 cand 0.775 ratio 0.828	wall 0.849	bytes 1.00000	packs identical
+L1	H51-py	n=5/5	cpu base 5.542 cand 4.854 ratio 0.876	wall 0.893	bytes 1.00000	packs identical
+L1	H51-rnd	n=5/5	cpu base 0.062 cand 0.064 ratio 1.032	wall 1.019	bytes 1.00000	packs identical
+L1	H51-runtime	n=5/5	cpu base 3.351 cand 3.170 ratio 0.946	wall 1.026	bytes 1.00000	packs identical
+R2	PASS	geomean 0.905 (<= 0.92), max 0.953 (<= 1.03), rnd 1.032 (<= 1.05)
+R3	PASS	max bytes 1.00000; differing packs: 
+R6	PASS	cand distinct hashes {'H51-bin': 1, 'H51-locale': 1, 'H51-ndjson': 1, 'H51-perl': 1, 'H51-py': 1, 'H51-rnd': 1, 'H51-runtime': 1}
+R7	PASS	wall geomean 0.960
+L2	H51-ndjson	n=2/2	cpu base 18.16 cand 15.83 ratio 0.872	final alloc max 1.0009	byte-time 1.0001
+L2	H51-perl	n=2/2	cpu base 5.70 cand 4.53 ratio 0.795	final alloc max 1.0035	byte-time 1.0013
+L2	H51-py	n=2/2	cpu base 22.75 cand 17.13 ratio 0.753	final alloc max 1.0035	byte-time 1.0005
+L2	H51-rnd	n=2/2	cpu base 0.35 cand 0.34 ratio 0.965	final alloc max 1.0000	byte-time 1.0000
+L2	H51-runtime	n=2/2	cpu base 16.80 cand 13.84 ratio 0.824	final alloc max 1.0009	byte-time 1.0002
+L2	synth:3000:1500:5151	n=2/2	cpu base 17.77 cand 17.62 ratio 0.992	final alloc max 0.9984	byte-time 1.0003
+R4	PASS	geomean 0.862 (<= 0.95), max 0.992 (<= 1.05)
+R5	PASS	max final alloc 1.0035, max byte-time 1.0013, aggregate 1.0003
+ALL PASS (R1 = no FAIL line in the lane logs; checked separately)
+R1 PASS: no FAIL line in l2.log (grep exit 1); every L1 row printed (the test fails before printing on a read or verify -deep error): 70/70

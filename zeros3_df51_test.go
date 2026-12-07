@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"crypto/sha256"
+	"encoding/hex"
 	"slices"
 	"testing"
 )
@@ -125,5 +126,49 @@ func TestDF51StagedTrials(t *testing.T) {
 		if len(a.trial) == 0 {
 			t.Fatalf("fixture %d: reused codings: %d entries", fx, len(a.trial))
 		}
+	}
+}
+
+// df51EncoderDigest codes fixed blocks (text, structured objects, a mixed
+// text/random block, short and long repeats) with no dictionary and with one
+// dictionary, and returns the SHA-256 of every stream in order.
+func df51EncoderDigest() string {
+	var blocks [][]byte
+	for i := range 4 {
+		blocks = append(blocks, b5Text(uint64(5100+i), 64<<10))
+	}
+	var objs []byte
+	for _, o := range df33Values(df33SmallObjects(60)) {
+		objs = append(objs, o...)
+	}
+	blocks = append(blocks, objs[:min(len(objs), 64<<10)])
+	blocks = append(blocks, append(b5Text(5110, 40<<10), genRandomBytes(5111, 24<<10)...))
+	blocks = append(blocks, bytes.Repeat([]byte("abcabcabd"), 7000), b5Text(5112, 900))
+	h := sha256.New()
+	d := newNativeDict(b5Text(5199, 32<<10), nil)
+	for _, dict := range []*packDict{nil, d} {
+		e := newLZRCEncoder()
+		if dict != nil {
+			e.setDict(dict.data, dict.model)
+			h.Write(dict.stream)
+		}
+		for _, b := range blocks {
+			out, ok := e.encodeBlock(nil, b, len(b)-1)
+			h.Write([]byte{byte(len(out)), byte(len(out) >> 8), byte(len(out) >> 16)})
+			if ok {
+				h.Write(out)
+			}
+		}
+	}
+	return hex.EncodeToString(h.Sum(nil))
+}
+
+// TestDF51EncoderGolden: D51-D1 changed how the LZRC encoder computes prices,
+// not what it emits; the streams equal the DF50 encoder's (digest generated with
+// the DF50 engine, zeros3.go de677b0e).
+func TestDF51EncoderGolden(t *testing.T) {
+	const df50 = "6971b35cdc159a8db3f000a1e57c12144c0a7855b77f30f7c16972347d7ce98c"
+	if got := df51EncoderDigest(); got != df50 {
+		t.Fatalf("LZRC streams differ from DF50's: %s", got)
 	}
 }

@@ -22,3 +22,6 @@
 - 2026-12-07T22:11:03Z freeze h51 (FROZEN.md) before any h51 input; cand engine a9881da245d5d051; fast PASS; lease until 2026-12-07T22:56:03Z
 - 2026-12-07T22:15:51Z h51 L1 done (5 reps): first cold CPU geomean 0.905, packs identical in all 7 families; L2 running;
   lease until 2026-12-07T23:00:51Z
+- 2026-12-07T22:31:08Z h51 PASS R1-R7 (raw/h51/rules.txt): first cold CPU geomean 0.905, packs identical (7/7); churn CPU
+  geomean 0.862, final alloc <= 1.0035, byte-time aggregate 1.0003. Golden LZRC digest test added (DF50
+  digest 6971b35c computed on the DF50 engine). Mutants running. lease until 2026-12-07T23:16:08Z
