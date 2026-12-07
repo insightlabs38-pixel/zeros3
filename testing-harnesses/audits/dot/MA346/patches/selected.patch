@@ -1,0 +1,68 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -9372,18 +9372,54 @@
+ 		us[i] = packUsage{idx: int32(i), tier: p.tier, Tier: p.tier.String(), ID: p.id, Size: p.size, Records: p.records - p.dicts, CompressedRecs: p.deflated, LogicalBytes: p.logical - p.dictBytes,
+ 			overhead: p.dictBytes + int64(p.dicts)*packRecordBytes}
+ 	}
+-	hasManifests := live.anyManifests()
+-	for sum, loc := range st.primaries() {
+-		if st.packs[loc.pack].open || loc.codec == packCodecDict || loc.codec == packCodecNativeDict {
+-			continue
++	// With one resident immutable locator level, each lookup names exactly
++	// the same primary as enumeration. A sparse mark can drive the census
++	// without walking irrelevant records. Preserve enumeration for on-disk
++	// levels (which also validate their rows), late retirements, and dense marks.
++	if len(st.levels) == 1 && st.gone == nil && st.levels[0].disk == nil && st.levels[0].run == nil &&
++		live.chunks.len()+live.manifests.len() <= len(st.levels[0].recs)/8 {
++		lookup := func(sum *[32]byte, manifest bool) {
++			r := st.levels[0].find(sum)
++			if r == nil {
++				return
++			}
++			loc := r.loc()
++			if st.packs[loc.pack].open || loc.codec == packCodecDict || loc.codec == packCodecNativeDict {
++				return
++			}
++			u := &us[loc.pack]
++			u.LiveRecords++
++			u.LiveBytes += int64(loc.stored)
++			u.LiveLogicalBytes += int64(loc.logical)
++			if manifest {
++				u.LiveManifestRecords++
++				u.LiveManifestLogicalBytes += int64(loc.logical)
++			}
++		}
++		for i := range live.manifests.keys {
++			lookup(&live.manifests.keys[i], true)
+ 		}
+-		if live.has(*sum) {
+-			us[loc.pack].LiveRecords++
+-			us[loc.pack].LiveBytes += int64(loc.stored)
+-			us[loc.pack].LiveLogicalBytes += int64(loc.logical)
+-			if hasManifests && live.hasManifest(*sum) {
+-				us[loc.pack].LiveManifestRecords++
+-				us[loc.pack].LiveManifestLogicalBytes += int64(loc.logical)
++		for i := range live.chunks.keys {
++			// A digest may be both a payload and an inline manifest. The
++			// manifest classification wins, and the record is counted once.
++			if !live.hasManifest(live.chunks.keys[i]) {
++				lookup(&live.chunks.keys[i], false)
++			}
++		}
++	} else {
++		hasManifests := live.anyManifests()
++		for sum, loc := range st.primaries() {
++			if st.packs[loc.pack].open || loc.codec == packCodecDict || loc.codec == packCodecNativeDict {
++				continue
++			}
++			if live.has(*sum) {
++				us[loc.pack].LiveRecords++
++				us[loc.pack].LiveBytes += int64(loc.stored)
++				us[loc.pack].LiveLogicalBytes += int64(loc.logical)
++				if hasManifests && live.hasManifest(*sum) {
++					us[loc.pack].LiveManifestRecords++
++					us[loc.pack].LiveManifestLogicalBytes += int64(loc.logical)
++				}
+ 			}
+ 		}
+ 	}

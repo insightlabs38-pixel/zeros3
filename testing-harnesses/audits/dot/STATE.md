@@ -1,7 +1,5 @@
 # Audit checkpoint
-- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T05:18:34Z; lease until 2026-12-07T06:03:34Z.
-- Selected engine MA344 on closed DF48: 5912042e68b3c92e91ccd3535fd81c483f7fc8e947170f7343b73dba502f35c4.
-- MA344 shares exact ordinal flags and avoids dense pointer allocation only until first positive closure, saving 260KB per warm mark at 32768 roots without representations.
-- LR187 exact packed accounting intersection reverses the driver for sparse live marks; native after-prune subphase 3.86ms to 49us, engine unchanged.
-- MA345 preserves two exact boundary-growth patches with no default due to narrow resource savings and mixed timing.
-- MA346 verifies candidate/report/rewrite parity on the native pruned store, and tests the on-disk fallback.
+- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T05:20:16Z; lease until 2026-12-07T06:05:16Z.
+- Selected engine MA346 on closed DF48: 9f6c64693ff908ba72097321f39653479ce530b4f651ecdf59186945b723cbf8.
+- MA346 exact sparse pack census selected after matching rewrite, net reclaim, and deep verification of all survivors. Dense/on-disk paths unchanged.
+- MA347 compares exact pack duplicate checks with shared ordinal positions; LR188 broadens carry and compaction evidence.

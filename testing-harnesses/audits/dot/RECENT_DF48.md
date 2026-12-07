@@ -12,3 +12,5 @@
 - MA343 streams retained namespace history directly into final reachability steps when no placement observer is attached. Raw selected SHA-256 5cbf0d9792abcea7b37ac9f0982f2f48b6abf8fb9c62eece3302ee50ba8eacb3. Apply [MA343](MA343/patches/selected.patch) after MA342.
 
 - MA344 keeps exact seen flags together and allocates representation pointers only after a positive closure. Raw selected SHA-256 5912042e68b3c92e91ccd3535fd81c483f7fc8e947170f7343b73dba502f35c4. Apply [MA344](MA344/patches/selected.patch) after MA343.
+
+- MA346 uses a live-driven pack census only for sparse marks against one immutable resident locator level. All dense/on-disk/retired-level scans retain the original walk. Raw selected SHA-256 9f6c64693ff908ba72097321f39653479ce530b4f651ecdf59186945b723cbf8. Apply [MA346](MA346/patches/selected.patch) after MA344.

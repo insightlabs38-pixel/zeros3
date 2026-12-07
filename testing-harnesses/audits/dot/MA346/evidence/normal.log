@@ -1,0 +1,95 @@
+=== RUN   TestLR187PackCensusExact
+--- PASS: TestLR187PackCensusExact (0.16s)
+=== RUN   TestDF21LocatorRunsDifferential
+DF18_FIXTURE {"cpu_ns":11466000,"inventory":"d3b6e8e00b16d156bfd6f8017d8f5c9533acda985855aecb29d756004fe7a193","spec":{"records":20000,"pack_records":500,"dup_permille":60,"seed":21},"wall_ns":42687902}
+=== RUN   TestDF21LocatorRunsDifferential/build-at-open
+=== RUN   TestDF21LocatorRunsDifferential/reopen-binds-manifest
+=== RUN   TestDF21LocatorRunsDifferential/damaged-row-falls-back-and-is-repaired
+2026/12/07 00:18:49 zeros3: locator run r0000000000000009.zlr is damaged, answering from pack indexes: locator run: row checksum mismatch
+=== RUN   TestDF21LocatorRunsDifferential/damaged-resident-section-is-ignored
+2026/12/07 00:18:49 zeros3: ignoring locator run r000000000000000a.zlr: bad geometry
+=== RUN   TestDF21LocatorRunsDifferential/retire-and-purge
+=== RUN   TestDF21LocatorRunsDifferential/lost-manifest-rebuilds
+2026/12/07 00:18:49 zeros3: ignoring locator runs: invalid manifest
+--- PASS: TestDF21LocatorRunsDifferential (0.65s)
+    --- PASS: TestDF21LocatorRunsDifferential/build-at-open (0.08s)
+    --- PASS: TestDF21LocatorRunsDifferential/reopen-binds-manifest (0.11s)
+    --- PASS: TestDF21LocatorRunsDifferential/damaged-row-falls-back-and-is-repaired (0.17s)
+    --- PASS: TestDF21LocatorRunsDifferential/damaged-resident-section-is-ignored (0.08s)
+    --- PASS: TestDF21LocatorRunsDifferential/retire-and-purge (0.06s)
+    --- PASS: TestDF21LocatorRunsDifferential/lost-manifest-rebuilds (0.09s)
+=== RUN   TestDF21LocatorRunsStalePack
+DF18_FIXTURE {"cpu_ns":8892000,"inventory":"1192b6cdbd50005bcfb3ae2a493dbd186955f9dce6a1603e8df83d77022103c0","spec":{"records":8000,"pack_records":400,"dup_permille":80,"seed":7},"wall_ns":24861986}
+--- PASS: TestDF21LocatorRunsStalePack (0.10s)
+=== RUN   TestDF21LocatorRunsLifecycle
+    zeros3_df21_locator_linux_test.go:427: after ingest: {Levels:8 Runs:5 RunRows:1774 ResidentRecords:281 RunFileBytes:104972 RunResidentByte:5848 RowsRead:1292 RowBatches:613 Spills:5 Merges:0 Purges:0 Builds:0 Fallbacks:0 RowsWritten:1774 BytesWritten:104972 MaxWriteNS:22833406 MaxSwapNS:2564} (8146 concurrent reads)
+    zeros3_df21_locator_linux_test.go:453: after maintenance (3 packs retired, 101663527 B reclaimed): {Levels:4 Runs:2 RunRows:537 ResidentRecords:298 RunFileBytes:36266 RunResidentByte:8986 RowsRead:2478 RowBatches:613 Spills:9 Merges:1 Purges:1 Builds:0 Fallbacks:0 RowsWritten:4855 BytesWritten:295990 MaxWriteNS:22833406 MaxSwapNS:3105}
+    zeros3_df21_locator_linux_test.go:463: after reopen: {Levels:4 Runs:4 RunRows:835 ResidentRecords:0 RunFileBytes:54142 RunResidentByte:10262 RowsRead:0 RowBatches:0 Spills:0 Merges:0 Purges:0 Builds:2 Fallbacks:0 RowsWritten:298 BytesWritten:17876 MaxWriteNS:1314666 MaxSwapNS:0}
+--- PASS: TestDF21LocatorRunsLifecycle (4.76s)
+=== RUN   TestDF38OnlineMaintenanceCollect
+--- PASS: TestDF38OnlineMaintenanceCollect (0.50s)
+=== RUN   TestDF48MemoMarkMatchesFullScan
+--- PASS: TestDF48MemoMarkMatchesFullScan (0.49s)
+=== RUN   TestDF48MemoDamageDetectedWithinRotation
+--- PASS: TestDF48MemoDamageDetectedWithinRotation (0.24s)
+=== RUN   TestDF48MemoForgetsPrunedVersions
+--- PASS: TestDF48MemoForgetsPrunedVersions (0.05s)
+=== RUN   TestDF48MemoBudget
+--- PASS: TestDF48MemoBudget (0.08s)
+=== RUN   TestDF48GateOutOfJournalInputs
+--- PASS: TestDF48GateOutOfJournalInputs (0.02s)
+=== RUN   TestFB06TagLevelCollisionAndReadFailure
+    zeros3_fb06_test.go:117: verified 1000 forced equal-tag misses and reconstructed the same pack locations after truncation
+--- PASS: TestFB06TagLevelCollisionAndReadFailure (0.14s)
+=== RUN   TestP3_ReachabilityMatchesReference_Healthy
+=== RUN   TestP3_ReachabilityMatchesReference_Healthy/loose
+=== RUN   TestP3_ReachabilityMatchesReference_Healthy/production
+--- PASS: TestP3_ReachabilityMatchesReference_Healthy (0.94s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Healthy/loose (0.59s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Healthy/production (0.34s)
+=== RUN   TestP3_ReachabilityMatchesReference_Damage
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/missing_chunk
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/missing_chunk/loose
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/missing_chunk/production
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/corrupt_chunk
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/corrupt_chunk/loose
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/corrupt_chunk/production
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/missing_small_chunk
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/missing_small_chunk/loose
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/missing_small_chunk/production
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/deleted_manifest
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/deleted_manifest/loose
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/deleted_manifest/production
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/garbled_manifest
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/garbled_manifest/loose
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/garbled_manifest/production
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/deleted_shared_manifest_of_history
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/deleted_shared_manifest_of_history/loose
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/deleted_shared_manifest_of_history/production
+--- PASS: TestP3_ReachabilityMatchesReference_Damage (2.72s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Damage/missing_chunk (0.39s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/missing_chunk/loose (0.24s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/missing_chunk/production (0.15s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Damage/corrupt_chunk (0.42s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/corrupt_chunk/loose (0.26s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/corrupt_chunk/production (0.16s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Damage/missing_small_chunk (0.39s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/missing_small_chunk/loose (0.24s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/missing_small_chunk/production (0.15s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Damage/deleted_manifest (0.73s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/deleted_manifest/loose (0.25s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/deleted_manifest/production (0.48s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Damage/garbled_manifest (0.36s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/garbled_manifest/loose (0.21s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/garbled_manifest/production (0.15s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Damage/deleted_shared_manifest_of_history (0.43s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/deleted_shared_manifest_of_history/loose (0.24s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/deleted_shared_manifest_of_history/production (0.19s)
+=== RUN   TestGC_DryRunDeletesNothing
+--- PASS: TestGC_DryRunDeletesNothing (0.02s)
+=== RUN   TestPack_StatsAndVerifyReportPhysicalLayout
+--- PASS: TestPack_StatsAndVerifyReportPhysicalLayout (0.10s)
+=== RUN   TestRepack_FullyRedundantPackRemovedByGC
+--- PASS: TestRepack_FullyRedundantPackRemovedByGC (0.11s)
+PASS
+ok  	zeros3	11.088s

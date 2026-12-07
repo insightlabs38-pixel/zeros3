@@ -1,0 +1,36 @@
+=== RUN   TestLR187PackCensusExact
+--- PASS: TestLR187PackCensusExact (1.43s)
+=== RUN   TestDF21LocatorRunsDifferential
+DF18_FIXTURE {"cpu_ns":55338000,"inventory":"d3b6e8e00b16d156bfd6f8017d8f5c9533acda985855aecb29d756004fe7a193","spec":{"records":20000,"pack_records":500,"dup_permille":60,"seed":21},"wall_ns":80065608}
+=== RUN   TestDF21LocatorRunsDifferential/build-at-open
+=== RUN   TestDF21LocatorRunsDifferential/reopen-binds-manifest
+=== RUN   TestDF21LocatorRunsDifferential/damaged-row-falls-back-and-is-repaired
+2026/12/07 00:19:14 zeros3: locator run r0000000000000009.zlr is damaged, answering from pack indexes: locator run: row checksum mismatch
+=== RUN   TestDF21LocatorRunsDifferential/damaged-resident-section-is-ignored
+2026/12/07 00:19:15 zeros3: ignoring locator run r000000000000000a.zlr: bad geometry
+=== RUN   TestDF21LocatorRunsDifferential/retire-and-purge
+=== RUN   TestDF21LocatorRunsDifferential/lost-manifest-rebuilds
+2026/12/07 00:19:17 zeros3: ignoring locator runs: invalid manifest
+--- PASS: TestDF21LocatorRunsDifferential (5.93s)
+    --- PASS: TestDF21LocatorRunsDifferential/build-at-open (0.67s)
+    --- PASS: TestDF21LocatorRunsDifferential/reopen-binds-manifest (1.35s)
+    --- PASS: TestDF21LocatorRunsDifferential/damaged-row-falls-back-and-is-repaired (1.53s)
+    --- PASS: TestDF21LocatorRunsDifferential/damaged-resident-section-is-ignored (1.25s)
+    --- PASS: TestDF21LocatorRunsDifferential/retire-and-purge (0.34s)
+    --- PASS: TestDF21LocatorRunsDifferential/lost-manifest-rebuilds (0.66s)
+=== RUN   TestDF48MemoMarkMatchesFullScan
+--- PASS: TestDF48MemoMarkMatchesFullScan (2.75s)
+=== RUN   TestDF48MemoDamageDetectedWithinRotation
+--- PASS: TestDF48MemoDamageDetectedWithinRotation (0.83s)
+=== RUN   TestDF48MemoForgetsPrunedVersions
+--- PASS: TestDF48MemoForgetsPrunedVersions (0.08s)
+=== RUN   TestDF48MemoBudget
+--- PASS: TestDF48MemoBudget (0.12s)
+=== RUN   TestDF48GateOutOfJournalInputs
+--- PASS: TestDF48GateOutOfJournalInputs (0.02s)
+=== RUN   TestPack_StatsAndVerifyReportPhysicalLayout
+--- PASS: TestPack_StatsAndVerifyReportPhysicalLayout (0.32s)
+=== RUN   TestRepack_FullyRedundantPackRemovedByGC
+--- PASS: TestRepack_FullyRedundantPackRemovedByGC (0.33s)
+PASS
+ok  	zeros3	12.866s
