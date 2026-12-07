@@ -1,0 +1,34 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -12181,6 +12181,9 @@
+ // parse finds the cheapest coding of window positions [pos, pos+n) under the
+ // current prices, n <= lzrcSegment (shorter when a long match closes it), and
+ // returns n; the chosen operations are left in e.opts for emit.
++// MA316 research-only match admission, held fixed per encoded cell.
++var ma316MinFar int
++
+ func (e *lzrcEncoder) parse(pos, end int) int {
+ 	opts := e.opts
+ 	horizon := min(lzrcSegment, end-pos)
+@@ -12272,7 +12275,20 @@
+ 				dp[ls] = matchBase + e.distPrice(ls, m.dist-1)
+ 			}
+ 			hi := min(int(m.len), horizon-k)
+-			for l := lo; l <= hi; l++ {
++			from := lo
++			switch ma316MinFar {
++			case 1:
++				if m.dist >= 2048 {
++					from = max(from, 4)
++				}
++			case 2:
++				if m.dist >= 8192 {
++					from = max(from, 8)
++				} else if m.dist >= 2048 {
++					from = max(from, 5)
++				}
++			}
++			for l := from; l <= hi; l++ {
+ 				p := dp[min(l-lzrcMinMatch, lzrcLenStates-1)] + lens[l]
+ 				if t := &opts[k+l]; p < t.price {
+ 					t.price, t.prev, t.op, t.len, t.dist = p, int32(k), lzrcOpMatch, uint32(l), m.dist
