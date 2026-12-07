@@ -38,3 +38,28 @@ Engine `zeros3.go` `470f6612…` (= frozen h47b candidate `36a94535…` + source
   synth 1.22-1.24, binaries 0.81-0.97. DF46's h46 saving on such families came from keeping deleted bytes.
 
 ## Correctness and qualification
+- Tests `TestDF47*`: plain carry (and the `-recompress` and off arms), damage isolation, raw carry (compressed
+  vs uncompressed packs), preset keep on consolidation, refusal of contexts holding deleted bytes (cold and
+  hot, checked against every deleted object's 16-byte windows), the cover rule, and a real SIGKILL at four cuts.
+  Mutation check: with the guard off, the refusal test fails (cold 4/4, hot 3/4).
+- DF46 tests whose premise was "delete unique bytes, still keep the dictionary" now delete bytes no dictionary
+  samples (`df47Covered`, random objects). The original premise is now asserted to be refused.
+- Fast PASS. Root-qualify (strict) PASS: 2280 = 2032 pass + 248 policy skip; +7 DF47 tests, none removed,
+  no PASS->SKIP; costs and baseline refreshed. Test binary `c9e18856…`, production binary `eecf4947…`.
+- Authority PASS, both lanes: hook 1923 + 237, native 109 + 11; G1 ledger exit 0 (305 tests) with a DF47 rule.
+  `TestFB03_ConcurrentSinksLinearizable` failed twice, with the known DF40-DF43 hook-only flake signature.
+  Under the hook it reproduces on DF46 10/40 and DF47 13/40, and 0/40 in normal mode (`raw/fb03`), so it is
+  acknowledged `prior-failure`.
+- Targeted race (`raw/race`): 63 tests pass. The one race is test-only and pre-existing: an unsynchronized
+  counter in `TestDF35SmallContextFallsBackWithoutMembers`'s read closure, which races identically on DF46
+  (D47-I7).
+- The DF46 binary deep-verifies DF47 stores with plain and cold carries (`raw/oldreader.txt`). Static checks pass:
+  gofmt, vet, standard library only, reproducible `-trimpath` build `38b59300…`, and every commit in
+  1c8e7a6..HEAD is by insightlabs38-pixel (`raw/static.txt`).
+- NOT RUN: fuzz (no new parser or format), full race, multi-hour lab, remote/WAN lane (remote code
+  unchanged; carried packs offload through the unchanged path), real cloud.
+
+## Not solved (IDEAS.md)
+- Under the contract, cold dictionaries do not survive churn: D47-I1 (lifetime-aware selection) is the next
+  experiment. Preset scrubbing (I2) and duplicate framing (I4, a format change) are deferred. Successor not
+  launched.

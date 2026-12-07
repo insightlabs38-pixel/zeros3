@@ -91,3 +91,17 @@
   PASS: hook 1923 + 237, native 109 + 11 (test binary c9e18856, production eecf4947). G1 ledger exit 0 (305 tests,
   36 invariants) with both lanes' evidence (DF47 rule added in z4/c1/g1_ledger.py).
 - Lease until 2026-12-07T02:54:45Z
+- 02:14Z targeted race (raw/race): attempt 1, 64 selected: 62 pass, 1 skip, 1 fail. The failure is
+  TestDF35SmallContextFallsBackWithoutMembers: a data race on its own read-counting closure under parallel
+  staging, identical on the DF46 engine (3/3), test unchanged since DF39. Rerun without it: 59 pass, 1 skip,
+  0 races (D47-I7).
+
+## Disposition
+- Verdict **DF47_PARTIAL**. Adopted: M1 plain/raw carry, confirmed on copying families (h47 crypto 0.873; h47b
+  compile 0.770, rnd 0.852 warm CPU vs DF46). Live-cover contract with dead-record screen: repairs DF46's
+  retention of deleted bytes in kept dictionaries; zero deleted-only windows on h47b. M2 preset keep is adopted
+  but rarely fires under churn. D46-I9 bound adopted.
+- Failed as written: h47 R2 (over-broad audit), R3, R4, R7; h47b R3 (H47b-small 1.064, +0.03 s). Disclosed cost:
+  cold churn CPU 1.22-1.42x DF46, which is the cost of not retaining deleted bytes.
+- Final engine 470f6612 (frozen 36a94535 + source-map renumbering). Successor not launched; DF48 handoff in IDEAS.md.
+- Close 2026-12-07T02:14:29Z: lease released by this commit (run 2c5284a3d0c09c0ffc94ee4cb01f047c).

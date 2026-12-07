@@ -8,6 +8,7 @@
 | D47-I4 | Duplicate framing (D44-I1): record header 44 B and index entry 52 B both carry the 32 B digest | ~22% of small-object allocation is framing (DF44), up to 32 B/record | format change with fence, old-reader refusal, rebuild/repair evidence; does not preserve physical work | measure st_blocks at small-object populations with a header-without-digest prototype | successor (format owner) |
 | D47-I5 | `keepUnchanged` proof re-encodes every record to compare | full re-encode cost on `repack -recompress -keep-unchanged` | proof semantics | prove codec-1/raw records by decode + digest as M1 does | low |
 | D47-I6 | Interior-junction false refusals: DF33 samples the middle 64 KiB of large records, so a sample boundary is an interior position the joint rule cannot explain | not observed to decide a refusal on dev (refusals all had long runs) | conservative (refusal = incumbent) | log refusals whose uncovered runs are all < 16 B | low |
+| D47-I7 | Test race: `TestDF35SmallContextFallsBackWithoutMembers` counts reads in an unsynchronized closure that parallel staging calls | race detector, DF46 and DF47 alike (`raw/race/race-attempt1.log`) | test-only; engine unaffected | make `calls` atomic, rerun race and root-qualify | next batch touching DF35 tests |
 
 Negative / not adopted:
 - Checking cover after staging and restaging on refusal: wasted a full staging pass (dev synth cold 18.0 vs 14.1 s).
