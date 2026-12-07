@@ -1,0 +1,57 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -34362,13 +34362,17 @@
+ 
+ // packsLost reports that a pack present at the last full chunk check left the locator.
+ func (g *liveGraph) packsLost(st *packState) bool {
+-	// Most generations keep existing locator positions, including append
+-	// and index-level-only revisions. Each exact saved identity still has
+-	// to be present and live. A permutation or retirement takes the
+-	// original set-membership fallback; a slot is never a proof by itself.
++	// The saved slot is only a hint. An exact identity elsewhere
++	// is just as live. Price a small number of changed slots by one
++	// sequential pass, not a newly allocated map of the whole locator.
++	var mismatch [4][2]string
++	count := 0
+ 	for k, i := range g.packs {
+-		if int(i) >= len(st.packs) || st.isGone(i) ||
+-			st.packs[i].tier.String() != k[0] || st.packs[i].id != k[1] {
++		if int(i) < len(st.packs) && !st.isGone(i) &&
++			st.packs[i].id == k[1] && st.packs[i].tier.String() == k[0] {
++			continue
++		}
++		if count == len(mismatch) {
+ 			now := graphPackSet(st)
+ 			for key := range g.packs {
+ 				if _, ok := now[key]; !ok {
+@@ -34377,8 +34381,29 @@
+ 			}
+ 			return false
+ 		}
++		mismatch[count] = k
++		count++
++	}
++	if count == 0 {
++		return false
++	}
++	var found uint8
++	want := uint8(1<<count) - 1
++	for i, p := range st.packs {
++		if st.isGone(uint32(i)) {
++			continue
++		}
++		for j := 0; j < count; j++ {
++			k := mismatch[j]
++			if p.id == k[1] && p.tier.String() == k[0] {
++				found |= 1 << j
++			}
++		}
++		if found == want {
++			return false
++		}
+ 	}
+-	return false
++	return true
+ }
+ 
+ // graphInstall makes the builder's graph the store's, bound to the mark's capture, when the scan was clean.
