@@ -1,0 +1,232 @@
+package main
+
+import (
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"reflect"
+	"runtime"
+	"testing"
+	"time"
+)
+
+func buildObjectDiffBase248(a, b syncObjectDescriptor) objectDiffResult {
+	uniqueA := make(map[string]int64, len(a.Chunks))
+	for _, c := range a.Chunks {
+		uniqueA[c.SHA256] = c.Length
+	}
+	uniqueB := make(map[string]int64, len(b.Chunks))
+	for _, c := range b.Chunks {
+		uniqueB[c.SHA256] = c.Length
+	}
+
+	shared := 0
+	for sha := range uniqueA {
+		if _, ok := uniqueB[sha]; ok {
+			shared++
+		}
+	}
+
+	var aReuse, bReuse int64
+	for _, c := range a.Chunks {
+		if _, ok := uniqueB[c.SHA256]; ok {
+			aReuse += c.Length
+		}
+	}
+	for _, c := range b.Chunks {
+		if _, ok := uniqueA[c.SHA256]; ok {
+			bReuse += c.Length
+		}
+	}
+
+	result := objectDiffResult{
+		A: a, B: b,
+		SharedUniqueChunks:    shared,
+		UniqueChunksA:         len(uniqueA),
+		UniqueChunksB:         len(uniqueB),
+		APayloadReusableFromB: aReuse,
+		AOnlyPayload:          a.Size - aReuse,
+		BPayloadReusableFromA: bReuse,
+		BOnlyPayload:          b.Size - bReuse,
+	}
+	// Content equality is the object SHA-256 and size when both sides
+	// carry them, or else the same ordered chunk digests; never the ETag,
+	// which differs between multipart and single-part writes of the same
+	// bytes (FB-02 M-A5, F5-REPL-02).
+	sameChunks := len(a.Chunks) == len(b.Chunks) && a.Size == b.Size
+	for i := 0; sameChunks && i < len(a.Chunks); i++ {
+		sameChunks = a.Chunks[i] == b.Chunks[i]
+	}
+	// Diff compares exact content independently of metadata. Avoid building
+	// the replication identity's sorted, owned metadata lists here.
+	shaA, errA := decodeHexSHA256(a.ObjectSHA256)
+	shaB, errB := decodeHexSHA256(b.ObjectSHA256)
+	if errA == nil && errB == nil {
+		result.ContentEqual = shaA == shaB && a.Size == b.Size
+	} else {
+		result.ContentEqual = sameChunks
+	}
+	result.ExactMatch = result.ContentEqual
+	result.MetadataEqual = a.ContentType == b.ContentType && stringMapsEqual(a.Metadata, b.Metadata)
+
+	n := len(a.Chunks)
+	if len(b.Chunks) < n {
+		n = len(b.Chunks)
+	}
+	var off int64
+	diverged := false
+	for i := 0; i < n; i++ {
+		if a.Chunks[i].SHA256 != b.Chunks[i].SHA256 {
+			diverged = true
+			break
+		}
+		off += a.Chunks[i].Length
+	}
+	if !diverged && len(a.Chunks) != len(b.Chunks) {
+		diverged = true
+	}
+	result.HasDivergence = diverged
+	result.FirstDivergingOffset = off
+	return result
+}
+
+func TestMA248ExactPartitions(t *testing.T) {
+	buf1, e := os.ReadFile(os.Getenv("MA246_BASE"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	buf2, e := os.ReadFile(os.Getenv("MA246_OTHER"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	gitA, gitB := ma246Refs(buf1), ma246Refs(buf2)
+	ids := make([]string, 65539)
+	for i := range ids {
+		ids[i] = fmt.Sprintf("%x", sha256.Sum256([]byte(fmt.Sprint(i))))
+	}
+	mk := func(n, start, span int, collision bool) syncObjectDescriptor {
+		var d syncObjectDescriptor
+		for i := range n {
+			j := start + (i*331)%span
+			k := ids[j]
+			if collision {
+				k = "00000000" + k[8:]
+			}
+			l := int64(46321 + (i*57)%55531)
+			d.Chunks = append(d.Chunks, syncChunkDescriptor{SHA256: k, Length: l})
+			d.Size += l
+		}
+		return d
+	}
+	for _, name := range []string{"git", "sparse", "overlap", "repeat", "skew", "collisions", "mixed-strings"} {
+		var a, b syncObjectDescriptor
+		switch name {
+		case "git":
+			a, b = gitA, gitB
+		case "sparse":
+			a, b = mk(25249, 0, 25249, false), mk(28759, 30000, 28759, false)
+		case "overlap":
+			a, b = mk(25249, 0, 25249, false), mk(28759, 3000, 28759, false)
+		case "repeat":
+			a, b = mk(32768, 13, 21, false), mk(21583, 15, 27, false)
+		case "skew":
+			a, b = mk(32749, 0, 32749, false), mk(671, 8800, 671, false)
+		case "collisions":
+			a, b = mk(16381, 0, 16381, true), mk(16381, 4000, 16381, true)
+		default:
+			a, b = mk(101, 0, 77, false), mk(95, 14, 61, false)
+			for _, k := range []string{"bad", "BAD", "1", "00000000str", "zzzzzzzz", "00000000xx", "01234567x", ""} {
+				a.Chunks = append(a.Chunks, syncChunkDescriptor{SHA256: k, Length: 11})
+				b.Chunks = append(b.Chunks, syncChunkDescriptor{SHA256: k, Length: 19})
+			}
+		}
+		want := buildObjectDiffBase248(a, b)
+		_, opt := diffReuseBuckets248(a.Chunks, b.Chunks)
+		fmt.Printf("MA248PATH %v\n", opt)
+		for rep := range 7 {
+			for i := range 3 {
+				m := []int{0, 4, 3}[(rep+i)%3]
+				runtime.GC()
+				var p, q runtime.MemStats
+				runtime.ReadMemStats(&p)
+				now := time.Now()
+				var got objectDiffResult
+				if m == 4 {
+					got = buildObjectDiff(a, b)
+				} else {
+					got = buildObjectDiffBase248(a, b)
+				}
+				ns := time.Since(now).Nanoseconds()
+				runtime.ReadMemStats(&q)
+				if !reflect.DeepEqual(want, got) {
+					t.Fatal(name, m, want, got)
+				}
+				fmt.Printf("MA248 %s %d %d %d %d %d %d %d\n", name, rep, m, len(a.Chunks), len(b.Chunks), q.TotalAlloc-p.TotalAlloc, q.Mallocs-p.Mallocs, ns)
+			}
+		}
+	}
+}
+
+// Partition by eight observed prefix bits. Non-canonical or short strings
+// share bucket zero; membership always uses exact full strings.
+func TestMA248ExactBoundary(t *testing.T) {
+	for i := range 256 {
+		got, ok := diffPrefix248(fmt.Sprintf("%02xabc", i))
+		if !ok || got != uint8(i) {
+			t.Fatal(i, got, ok)
+		}
+	}
+	ids := make([]string, 65537)
+	for i := range ids {
+		ids[i] = fmt.Sprintf("%x", sha256.Sum256([]byte(fmt.Sprintf("holdout-248-%d", i))))
+	}
+	mk := func(n, seed, distinct int, varied bool) syncObjectDescriptor {
+		var d syncObjectDescriptor
+		for i := range n {
+			id := ids[(7919*i+seed)%distinct+seed/2]
+			if varied && i%11 == 0 {
+				id = "00" + id[2:]
+			}
+			l := int64(4096 + i%78600)
+			d.Size += l
+			d.Chunks = append(d.Chunks, syncChunkDescriptor{SHA256: id, Length: l})
+		}
+		return d
+	}
+	for _, n := range []int{16384, 32767, 32768, 32769, 65536} {
+		for _, profile := range []string{"balanced", "skewed", "reuse"} {
+			left, right, cap := n/2, n-n/2, 32549
+			if profile == "skewed" {
+				left, right = n-n/19, n/19
+			}
+			if profile == "reuse" {
+				cap = 29
+			}
+			a, b := mk(left, 13, cap, true), mk(right, 17, cap, true)
+			want := buildObjectDiffBase248(a, b)
+			_, opt := diffReuseBuckets248(a.Chunks, b.Chunks)
+			fmt.Printf("MA248PATH %v\n", opt)
+			for rep := range 7 {
+				for j := range 3 {
+					m := []int{0, 4, 3}[(rep+j)%3]
+					runtime.GC()
+					var p, q runtime.MemStats
+					runtime.ReadMemStats(&p)
+					start := time.Now()
+					var got objectDiffResult
+					if m == 4 {
+						got = buildObjectDiff(a, b)
+					} else {
+						got = buildObjectDiffBase248(a, b)
+					}
+					ns := time.Since(start).Nanoseconds()
+					runtime.ReadMemStats(&q)
+					if !reflect.DeepEqual(want, got) {
+						t.Fatal(profile, n, m, got, want)
+					}
+					fmt.Printf("MA248EDGE %s %d %d %d %d %d %d\n", profile, n, rep, m, q.TotalAlloc-p.TotalAlloc, q.Mallocs-p.Mallocs, ns)
+				}
+			}
+		}
+	}
+}
