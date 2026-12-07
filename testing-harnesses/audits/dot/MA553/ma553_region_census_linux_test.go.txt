@@ -1,0 +1,138 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"math/bits"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+)
+
+func TestMA553RegionCandidateCensus(t *testing.T) {
+	dir := os.Getenv("LR275_INPUT")
+	if dir == "" {
+		t.Fatal("LR275_INPUT missing")
+	}
+	for _, cfg := range []struct {
+		name  string
+		rev   []string
+		whole bool
+	}{
+		{"curl-members", []string{"curl-8.20.0", "curl-8.21.0", "curl-8.22.0", "curl-8.23.0"}, false},
+		{"lua-members", []string{"lua-5.4.6", "lua-5.4.7", "lua-5.4.8", "lua-5.4.9"}, false},
+		{"whole-releases", []string{"curl-8.20.0", "curl-8.21.0", "curl-8.22.0", "curl-8.23.0", "lua-5.4.6", "lua-5.4.7", "lua-5.4.8", "lua-5.4.9"}, true},
+	} {
+		t.Run(cfg.name, func(t *testing.T) {
+			var files []lr275File
+			seen := map[[32]byte]bool{}
+			for v, rev := range cfg.rev {
+				path := filepath.Join(dir, rev+".tar.gz")
+				if cfg.whole {
+					b, e := os.ReadFile(path)
+					mustOK(t, e)
+					files = append(files, lr275File{name: strings.SplitN(rev, "-", 2)[0], ver: v, data: b, sha: sha256.Sum256(b), sk: authFeatures(b, 16)})
+					continue
+				}
+				for _, f := range lr275Read(t, path, v) {
+					if !seen[f.sha] {
+						seen[f.sha] = true
+						files = append(files, f)
+					}
+				}
+			}
+			pol := rsDefaultParams()
+			feat := make([][]rsFeat, len(files))
+			lvl := make([]uint8, len(files))
+			byKey := map[string][]int32{}
+			g := rgGraph{pol: OptimizePolicy{AuthPolicy: AuthPolicy{Candidates: 8}}}
+			inv := map[uint64][]int32{}
+			for i, x := range files {
+				feat[i], lvl[i] = pol.features(x.data)
+				key := "audit\x00" + x.name
+				byKey[key] = append(byKey[key], int32(i))
+				g.nodes = append(g.nodes, &rgNode{sha: x.sha, sk: x.sk, live: true, size: int64(len(x.data)), obj: &authObj{bucket: "audit", key: x.name}})
+				for _, h := range x.sk {
+					inv[h] = append(inv[h], int32(i))
+				}
+			}
+			index := newRSIndex(pol, feat, lvl)
+			printed := 0
+			for i, x := range files {
+				sm := sha256.Sum256(append(append([]byte(x.name), 0), x.sha[:]...))
+				if !cfg.whole && (x.ver < 2 || (cfg.name == "curl-members" && sm[0] > 31)) {
+					continue
+				}
+				ok := func(u int32) bool { return int(u) != i && files[u].sha != x.sha }
+				cs := index.rank(int32(i), int64(len(x.data)), ok, byKey["audit\x00"+x.name], nil)
+				g.pol.Candidates = 8
+				stock := g.rgCandidates(int32(i), inv, byKey)
+				g.pol.Candidates = len(files)
+				all := g.rgCandidates(int32(i), inv, byKey)
+				if !slices.Equal(stock, all[:min(8, len(all))]) {
+					t.Fatal("sketch shortlist disagrees with full native order")
+				}
+				var ps1, ps2, ps4, ps16, psLong, postings, feats, checks, matches, directWork, mergedWork int
+				feats = len(feat[i])
+				for j, h := range feat[i] {
+					p := index.postings(h.h)
+					postings += len(p)
+					if !slices.IsSorted(p) {
+						t.Fatal("unsorted native postings")
+					}
+					switch {
+					case len(p) <= 1:
+						ps1++
+					case len(p) <= 2:
+						ps2++
+					case len(p) <= 4:
+						ps4++
+					case len(p) <= 16:
+						ps16++
+					default:
+						psLong++
+					}
+					directWork += len(cs) * bits.Len(uint(len(p)+1))
+					mergedWork += min(len(p)+len(cs), len(cs)*bits.Len(uint(len(p)+1)))
+					for _, c := range cs {
+						observed := c.bits[j/64]>>(uint(j)%64)&1 != 0
+						present := false
+						for _, u := range p {
+							if u == c.u && h.lvl >= max(lvl[i], lvl[u]) {
+								present = true
+								break
+							}
+						}
+						if observed != present {
+							t.Fatal("region coverage differs")
+						}
+						checks++
+						if observed {
+							matches++
+						}
+					}
+				}
+				for _, c := range cs {
+					var n int
+					for _, w := range c.bits {
+						n += bits.OnesCount64(w)
+					}
+					if c.cov != min(int64(n)*c.w, int64(len(x.data))) {
+						t.Fatal("region coverage weight differs")
+					}
+				}
+				if !bytes.Equal(x.sha[:], g.nodes[i].sha[:]) {
+					t.Fatal("graph identity changed")
+				}
+				t.Logf("MA553 family=%s sha=%x bytes=%d tf=%d post=%d p1=%d p2=%d p4=%d p16=%d pLong=%d candidates=%d checks=%d matches=%d sketchK=%d sketchAll=%d directWork=%d hybridWork=%d", cfg.name, x.sha, len(x.data), feats, postings, ps1, ps2, ps4, ps16, psLong, len(cs), checks, matches, len(stock), len(all), directWork, mergedWork)
+				printed++
+			}
+			if printed == 0 {
+				t.Fatal("no fixed-window targets from held-out revisions")
+			}
+			t.Logf("MA553 family=%s targets=%d inputNodes=%d indexB=%d", cfg.name, printed, len(files), index.Bytes())
+		})
+	}
+}
