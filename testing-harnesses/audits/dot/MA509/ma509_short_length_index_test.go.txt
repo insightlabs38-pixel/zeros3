@@ -1,0 +1,53 @@
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"testing"
+)
+
+func TestMA509ExactLengthSlots(t *testing.T) {
+	for _, n := range []int{256, 542, 4096} {
+		t.Run(fmt.Sprint(n), func(t *testing.T) {
+			m := make([]repMember, n)
+			for i := range m {
+				h := sha256.Sum256(binary.LittleEndian.AppendUint64(nil, uint64(i)))
+				binary.LittleEndian.PutUint64(h[:8], uint64(i)*3)
+				m[i] = repMember{Role: repStored, SHA: h, Size: int64(i*17 + 3)}
+				if i%13 == 0 {
+					m[i].Role = repDerived
+				}
+				if i > 0 && i%17 == 0 {
+					m[i].SHA = m[i-1].SHA
+				}
+			}
+			slots := repPQshortSizeIndex(m)
+			if slots == nil {
+				t.Fatal("unrepresentative nominal table should fit")
+			}
+			c := &repCall{Rep: &repObject{Members: m}}
+			check := func(id [32]byte) {
+				if got, want := c.repPQindexedLength(id, slots), c.declaredComponentSize(id); got != want {
+					t.Fatalf("different declared length %d/%d", got, want)
+				}
+			}
+			for _, e := range m {
+				check(e.SHA)
+			}
+			for i := n; i < n+2000; i++ {
+				check(sha256.Sum256(binary.LittleEndian.AppendUint64(nil, uint64(i))))
+			}
+		})
+	}
+	// Long clusters cannot make construction unbounded. A deliberately
+	// pessimistic synthetic table must select the original exact map.
+	m := make([]repMember, 256)
+	for i := range m {
+		m[i].Role = repStored
+		binary.LittleEndian.PutUint16(m[i].SHA[8:], uint16(i))
+	}
+	if slots := repPQshortSizeIndex(m); slots != nil {
+		t.Fatal("probe limit not honored")
+	}
+}

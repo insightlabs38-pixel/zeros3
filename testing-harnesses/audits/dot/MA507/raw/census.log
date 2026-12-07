@@ -1,0 +1,29 @@
+=== RUN   TestMA507DeclaredSizeCensus
+=== RUN   TestMA507DeclaredSizeCensus/har-16-uncompressed.parquet
+    ma507_declared_size_census_test.go:93: MA507 file=har-16-uncompressed.parquet span=1024 members=17 ranges=48 asks=309 hits=110 misses=199 bitmap4096_negative=199 reverse_slots=4739 p50_calls=6 p95_calls=12
+    ma507_declared_size_census_test.go:93: MA507 file=har-16-uncompressed.parquet span=4096 members=17 ranges=48 asks=426 hits=154 misses=272 bitmap4096_negative=272 reverse_slots=6506 p50_calls=9 p95_calls=13
+    ma507_declared_size_census_test.go:93: MA507 file=har-16-uncompressed.parquet span=65536 members=17 ranges=48 asks=2945 hits=1070 misses=1875 bitmap4096_negative=1875 reverse_slots=44920 p50_calls=53 p95_calls=82
+=== RUN   TestMA507DeclaredSizeCensus/har-16-zstd.parquet
+    ma507_declared_size_census_test.go:93: MA507 file=har-16-zstd.parquet span=1024 members=49 ranges=48 asks=399 hits=183 misses=216 bitmap4096_negative=216 reverse_slots=14328 p50_calls=7 p95_calls=15
+    ma507_declared_size_census_test.go:93: MA507 file=har-16-zstd.parquet span=4096 members=49 ranges=48 asks=561 hits=258 misses=303 bitmap4096_negative=303 reverse_slots=20012 p50_calls=12 p95_calls=19
+    ma507_declared_size_census_test.go:93: MA507 file=har-16-zstd.parquet span=65536 members=49 ranges=48 asks=4137 hits=1892 misses=2245 bitmap4096_negative=2245 reverse_slots=148584 p50_calls=80 p95_calls=106
+=== RUN   TestMA507DeclaredSizeCensus/har-128-uncompressed.parquet
+    ma507_declared_size_census_test.go:93: MA507 file=har-128-uncompressed.parquet span=1024 members=130 ranges=48 asks=305 hits=112 misses=193 bitmap4096_negative=187 reverse_slots=36140 p50_calls=6 p95_calls=10
+    ma507_declared_size_census_test.go:93: MA507 file=har-128-uncompressed.parquet span=4096 members=130 ranges=48 asks=440 hits=164 misses=276 bitmap4096_negative=267 reverse_slots=51941 p50_calls=10 p95_calls=13
+    ma507_declared_size_census_test.go:93: MA507 file=har-128-uncompressed.parquet span=65536 members=130 ranges=48 asks=2932 hits=1098 misses=1834 bitmap4096_negative=1778 reverse_slots=345492 p50_calls=52 p95_calls=94
+=== RUN   TestMA507DeclaredSizeCensus/har-128-zstd.parquet
+    ma507_declared_size_census_test.go:93: MA507 file=har-128-zstd.parquet span=1024 members=386 ranges=48 asks=363 hits=171 misses=192 bitmap4096_negative=176 reverse_slots=101025 p50_calls=7 p95_calls=14
+    ma507_declared_size_census_test.go:93: MA507 file=har-128-zstd.parquet span=4096 members=386 ranges=48 asks=521 hits=244 misses=277 bitmap4096_negative=253 reverse_slots=144619 p50_calls=12 p95_calls=17
+    ma507_declared_size_census_test.go:93: MA507 file=har-128-zstd.parquet span=65536 members=386 ranges=48 asks=4195 hits=1995 misses=2200 bitmap4096_negative=2031 reverse_slots=1155366 p50_calls=75 p95_calls=139
+=== RUN   TestMA507DeclaredSizeCensus/har-561-uncompressed.parquet
+    ma507_declared_size_census_test.go:93: MA507 file=har-561-uncompressed.parquet span=1024 members=542 ranges=48 asks=306 hits=110 misses=196 bitmap4096_negative=121 reverse_slots=152188 p50_calls=6 p95_calls=11
+    ma507_declared_size_census_test.go:93: MA507 file=har-561-uncompressed.parquet span=4096 members=542 ranges=48 asks=412 hits=148 misses=264 bitmap4096_negative=165 reverse_slots=205541 p50_calls=8 p95_calls=13
+    ma507_declared_size_census_test.go:93: MA507 file=har-561-uncompressed.parquet span=65536 members=542 ranges=48 asks=2728 hits=982 misses=1746 bitmap4096_negative=1082 reverse_slots=1364938 p50_calls=52 p95_calls=94
+--- PASS: TestMA507DeclaredSizeCensus (2.19s)
+    --- PASS: TestMA507DeclaredSizeCensus/har-16-uncompressed.parquet (0.07s)
+    --- PASS: TestMA507DeclaredSizeCensus/har-16-zstd.parquet (0.46s)
+    --- PASS: TestMA507DeclaredSizeCensus/har-128-uncompressed.parquet (0.10s)
+    --- PASS: TestMA507DeclaredSizeCensus/har-128-zstd.parquet (0.76s)
+    --- PASS: TestMA507DeclaredSizeCensus/har-561-uncompressed.parquet (0.81s)
+PASS
+ok  	zeros3	2.209s

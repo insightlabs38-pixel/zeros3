@@ -1,0 +1,80 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -141795,9 +141795,77 @@
+ 	if err != nil {
+ 		return repPQRangeStats{}, err
+ 	}
++	if c.declared == nil && n > 0 && n <= 8<<10 && n < rec.Size {
++		if sizes := repPQshortSizeIndex(c.Rep.Members); sizes != nil {
++			return repPQdecodeRange(w, rec, func(id repPQID) ([]byte, error) {
++				return c.repPQindexedGet(id, sizes)
++			}, off, n, repStructuredParquetLimits())
++		}
++	}
+ 	return repPQdecodeRange(w, rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredParquetLimits())
+ }
+ 
++// The exact identity and length stay in the immutable member table. A short
++// native read can index them by 16-bit ordinals, with capped probing and the
++// existing length map as a fallback for either construction or lookup.
++const repPQsizeProbe = 16
++
++func repPQshortSizeIndex(members []repMember) []uint16 {
++	if len(members) < 256 || len(members) > 4096 {
++		return nil
++	}
++	slots := make([]uint16, 1<<bits.Len(uint(2*len(members)-1)))
++	mask := len(slots) - 1
++	for i := range members {
++		m := &members[i]
++		if m.Role != repStored {
++			continue
++		}
++		at := int(binary.LittleEndian.Uint64(m.SHA[:8]) & uint64(mask))
++		probe := 0
++		for ; probe < repPQsizeProbe; probe++ {
++			e := slots[at]
++			if e == 0 || members[int(e)-1].SHA == m.SHA {
++				slots[at] = uint16(i + 1) // same last stored occurrence as the map
++				break
++			}
++			at = (at + 1) & mask
++		}
++		if probe == repPQsizeProbe {
++			return nil
++		}
++	}
++	return slots
++}
++
++func (c *repCall) repPQindexedLength(id repPQID, slots []uint16) int64 {
++	mask := len(slots) - 1
++	at := int(binary.LittleEndian.Uint64(id[:8]) & uint64(mask))
++	for probe := 0; probe < repPQsizeProbe; probe++ {
++		e := slots[at]
++		if e == 0 {
++			return -1
++		}
++		m := &c.Rep.Members[int(e)-1]
++		if m.SHA == id {
++			return m.Size
++		}
++		at = (at + 1) & mask
++	}
++	return c.declaredComponentSize(id)
++}
++
++func (c *repCall) repPQindexedGet(id repPQID, slots []uint16) ([]byte, error) {
++	n, err := c.env.Src.Size(id)
++	if err != nil {
++		return nil, err
++	}
++	if n < 0 || n > 32<<20 {
++		return nil, errRepLimit
++	}
++	return repReadObjectSized(c.env.Src, id, c.repPQindexedLength(id, slots), c.env.Limits.norm().MaxWhole, n)
++}
++
+ // Port source: zeros3-z3/repz3/kinds/sst.go
+ type repSCsstDecoder struct{}
+ 
