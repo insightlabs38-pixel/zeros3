@@ -1,0 +1,16 @@
+=== RUN   TestMA383SelectiveNativeRepack
+=== RUN   TestMA383SelectiveNativeRepack/0/false
+    ma383_selective_page_repack_test.go:230: MA383 shape 0 scattered false roots 4 live 155 old_active 6 whole_dead 18 eligible 1 before_disk 675840 replacement_disk 4096 reclaimed_disk 16384 rewrote_pages 1 rewrite_us 62
+=== RUN   TestMA383SelectiveNativeRepack/0/true
+    ma383_selective_page_repack_test.go:230: MA383 shape 0 scattered true roots 4 live 437 old_active 8 whole_dead 16 eligible 4 before_disk 3481600 replacement_disk 147456 reclaimed_disk 1626112 rewrote_pages 37 rewrite_us 432
+=== RUN   TestMA383SelectiveNativeRepack/1/false
+    ma383_selective_page_repack_test.go:230: MA383 shape 1 scattered false roots 4 live 228 old_active 6 whole_dead 18 eligible 1 before_disk 1187840 replacement_disk 8192 reclaimed_disk 28672 rewrote_pages 2 rewrite_us 78
+=== RUN   TestMA383SelectiveNativeRepack/1/true
+    ma383_selective_page_repack_test.go:230: MA383 shape 1 scattered true roots 4 live 576 old_active 10 whole_dead 14 eligible 6 before_disk 6512640 replacement_disk 360448 reclaimed_disk 3538944 rewrote_pages 84 rewrite_us 1173
+--- PASS: TestMA383SelectiveNativeRepack (3.08s)
+    --- PASS: TestMA383SelectiveNativeRepack/0/false (0.52s)
+    --- PASS: TestMA383SelectiveNativeRepack/0/true (0.59s)
+    --- PASS: TestMA383SelectiveNativeRepack/1/false (0.96s)
+    --- PASS: TestMA383SelectiveNativeRepack/1/true (1.00s)
+PASS
+ok  	command-line-arguments	3.093s
