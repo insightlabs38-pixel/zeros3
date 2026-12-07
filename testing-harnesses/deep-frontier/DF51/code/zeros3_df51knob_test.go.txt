@@ -1,0 +1,30 @@
+//go:build f16cost
+
+package main
+
+import (
+	"os"
+	"strconv"
+)
+
+// DF51 experiment arms (DF47's plus F16_SHARED=1: lifetime-aware COVER).
+func init() {
+	if os.Getenv("F16_NOPLAIN") == "1" {
+		plainCarryEnabled = false
+	}
+	if os.Getenv("F16_NOCARRY") == "1" {
+		coldCarryEnabled = false
+	}
+	if os.Getenv("F16_NOGUARD") == "1" {
+		liveCoverCheck = false
+	}
+	if os.Getenv("F16_SHARED") == "1" {
+		coverSharedWindows = true
+	}
+	if n, _ := strconv.Atoi(os.Getenv("F16_HOLDERS")); n > 0 {
+		coverMinHolders = n
+	}
+	if os.Getenv("F16_NOSCREEN") == "1" {
+		deadScreen = false
+	}
+}

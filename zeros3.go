@@ -13210,6 +13210,14 @@ func trainPackDict(recs [][]byte) []byte {
 // strongest strings sit nearest the data and every suffix is itself a
 // dictionary of the strongest segments. Deterministic; nil under 1 KiB.
 func coverPackDict(recs [][]byte, budget int) []byte {
+	dict, _ := coverPackDictCuts(recs, budget)
+	return dict
+}
+
+// coverPackDictCuts is coverPackDict that also returns, under
+// coverSharedWindows, the offsets in the dictionary where its shared runs
+// start: a suffix cut anywhere else would split a window (nil otherwise).
+func coverPackDictCuts(recs [][]byte, budget int) ([]byte, []int) {
 	const k, d = 1024, 8
 	hbits := 20
 	if budget > packDictMaxBytes {
@@ -13226,7 +13234,7 @@ func coverPackDict(recs [][]byte, budget int) []byte {
 		n += len(r)
 	}
 	if n < k || budget < 1<<10 {
-		return nil
+		return nil, nil
 	}
 	freq := make([]uint16, 1<<hbits) // records holding the d-mer (a record counts once)
 	last := make([]uint16, 1<<hbits) // last record to count it, plus one
@@ -13239,6 +13247,55 @@ func coverPackDict(recs [][]byte, budget int) []byte {
 			}
 		}
 		buf = append(buf, r...)
+	}
+	// shared, when set (DF51 lifetime-aware selection), marks every byte of buf
+	// that lies in a ctxCoverWindow-byte window two or more sample records hold
+	// (by hash; the keep-time live-cover check stays exact). Only such runs
+	// enter the dictionary, and only d-mers two records hold score.
+	var runs func([]byte) [][]byte
+	var cuts []int
+	if coverSharedWindows {
+		const w = ctxCoverWindow
+		hw := func(b []byte) uint32 {
+			return uint32((binary.LittleEndian.Uint64(b)*0x9E3779B97F4A7C15^binary.LittleEndian.Uint64(b[8:])*0xC2B2AE3D27D4EB4F)>>(64-hbits))
+		}
+		f16 := make([]uint16, 1<<hbits)
+		l16 := make([]uint16, 1<<hbits)
+		for ri, r := range recs {
+			for i := 0; i+w <= len(r); i++ {
+				if h := hw(r[i:]); l16[h] != uint16(ri+1) {
+					l16[h] = uint16(ri + 1)
+					f16[h]++
+				}
+			}
+		}
+		// runs returns the maximal runs of s made of whole windows two records hold
+		runs = func(s []byte) (out [][]byte) {
+			mark := make([]bool, len(s))
+			for i := 0; i+w <= len(s); i++ {
+				if f16[hw(s[i:])] >= uint16(coverMinHolders) {
+					for j := i; j < i+w; j++ {
+						mark[j] = true
+					}
+				}
+			}
+			for i := 0; i < len(s); {
+				j := i
+				for j < len(s) && mark[j] {
+					j++
+				}
+				if j-i >= 2*w {
+					out = append(out, s[i:j])
+				}
+				i = j + 1
+			}
+			return out
+		}
+		for h, f := range freq {
+			if f < uint16(coverMinHolders) {
+				freq[h] = 0
+			}
+		}
 	}
 	seg := last // reused: occurrences of each d-mer in the sliding segment
 	clear(seg)
@@ -13280,15 +13337,99 @@ func coverPackDict(recs [][]byte, budget int) []byte {
 			for i := 0; i+d <= len(s); i++ {
 				freq[hash(s[i:])] = 0
 			}
+			if runs != nil {
+				// whole shared runs only, last first, each copied entire or not at all
+				rs := runs(s)
+				for j := len(rs) - 1; j >= 0; j-- {
+					if r := rs[j]; len(r) <= tail {
+						copy(dict[tail-len(r):tail], r)
+						tail -= len(r)
+						cuts = append(cuts, tail)
+					}
+				}
+				continue
+			}
 			m := min(len(s), tail)
 			copy(dict[tail-m:tail], s[len(s)-m:])
 			tail -= m
 		}
 	}
 	if budget-tail < 1<<10 {
-		return nil
+		return nil, nil
 	}
-	return dict[tail:]
+	for i := range cuts {
+		cuts[i] -= tail
+	}
+	slices.Sort(cuts)
+	if cuts != nil {
+		return refineSharedRuns(dict[tail:], cuts, recs)
+	}
+	return dict[tail:], cuts
+}
+
+// refineSharedRuns keeps only the windows of dict's runs (cuts: run starts)
+// that two or more of recs hold by a 64-bit window hash (DF51): the selection's
+// small table over-counts by collision. Runs are re-cut where a window drops,
+// and runs shorter than two windows are dropped. Still a heuristic: keeping
+// the dictionary later needs liveCovered's exact check.
+func refineSharedRuns(dict []byte, cuts []int, recs [][]byte) ([]byte, []int) {
+	const w = ctxCoverWindow
+	h64 := func(b []byte) uint64 {
+		x := binary.LittleEndian.Uint64(b)*0x9E3779B97F4A7C15 ^ binary.LittleEndian.Uint64(b[8:])*0xC2B2AE3D27D4EB4F
+		return x ^ x>>29
+	}
+	type cnt struct{ n, last int32 }
+	seen := map[uint64]*cnt{}
+	var filt [1 << 16]uint64 // 1<<22-bit filter of dict window hashes
+	ends := append(cuts[1:len(cuts):len(cuts)], len(dict))
+	for r, a := range cuts {
+		for i := a; i+w <= ends[r]; i++ {
+			h := h64(dict[i:])
+			if seen[h] == nil {
+				seen[h] = &cnt{}
+			}
+			filt[h>>42&(1<<16-1)] |= 1 << (h & 63)
+		}
+	}
+	for ri, rec := range recs {
+		for i := 0; i+w <= len(rec); i++ {
+			h := h64(rec[i:])
+			if filt[h>>42&(1<<16-1)]&(1<<(h&63)) == 0 {
+				continue
+			}
+			if c := seen[h]; c != nil && c.last != int32(ri+1) {
+				c.last, c.n = int32(ri+1), c.n+1
+			}
+		}
+	}
+	var out []byte
+	var outCuts []int
+	for r, a := range cuts {
+		run := dict[a:ends[r]]
+		mark := make([]bool, len(run))
+		for i := 0; i+w <= len(run); i++ {
+			if seen[h64(run[i:])].n >= int32(coverMinHolders) {
+				for j := i; j < i+w; j++ {
+					mark[j] = true
+				}
+			}
+		}
+		for i := 0; i < len(run); {
+			j := i
+			for j < len(run) && mark[j] {
+				j++
+			}
+			if j-i >= 2*w {
+				outCuts = append(outCuts, len(out))
+				out = append(out, run[i:j]...)
+			}
+			i = j + 1
+		}
+	}
+	if len(out) < 1<<10 {
+		return nil, nil
+	}
+	return out, outCuts
 }
 
 const (
@@ -13436,11 +13577,20 @@ func selectNativeDictKeep(batch []compactCandidate, read func([32]byte) ([]byte,
 	if top > packDictMaxBytes {
 		sample = min(32<<20, max(4<<20, 64*top))
 	}
-	full := coverPackDict(nativeDictSample(batch, read, sample), top)
+	full, cuts := coverPackDictCuts(nativeDictSample(batch, read, sample), top)
 	var more []*packDict
 	last := 0
 	for _, size := range []int{packDictMaxBytes, 64 << 10, 128 << 10, nativeDictMaxBytes} {
-		if size = min(size, len(full)); size >= 1<<10 && size > last {
+		size = min(size, len(full))
+		if cuts != nil {
+			// the largest suffix no longer than size that starts a shared run
+			i, _ := slices.BinarySearch(cuts, len(full)-size)
+			size = 0
+			if i < len(cuts) {
+				size = len(full) - cuts[i]
+			}
+		}
+		if size >= 1<<10 && size > last {
 			more, last = append(more, newNativeDict(full[len(full)-size:], batch)), size
 		}
 	}
@@ -13475,6 +13625,16 @@ func selectNativeDictKeep(batch []compactCandidate, read func([32]byte) ([]byte,
 		if net > bestNet {
 			best, bestNet = d, net
 		}
+	}
+	if df51Debug {
+		for i, d := range cands {
+			if d != nil {
+				fmt.Fprintf(os.Stderr, "DF51DBG cand %d len=%d cost=%d best=%v total=%d\n", i, len(d.data), costs[i], d == best, total)
+			}
+		}
+	}
+	if df51Debug {
+		fmt.Fprintf(os.Stderr, "DF51DBG nil cost=%d probe=%d\n", costs[0], len(probe))
 	}
 	if outs := coded[best]; best != nil && outs != nil {
 		best.trial, best.trialLog = make(map[[32]byte][]byte, len(outs)), nativeBlockLog
@@ -36759,6 +36919,19 @@ func (cc *coldCarry) decodeCarried(r coldCarryRec, payload []byte, v packDictVal
 // in experiments that measure what DF46's unchecked keep cost.
 var liveCoverCheck = true
 
+// coverSharedWindows selects cold dictionaries from shared content only (DF51
+// lifetime-aware COVER): see coverPackDict.
+var coverSharedWindows = false
+
+// coverMinHolders is how many distinct sample records must hold a window for
+// coverSharedWindows to admit it.
+var coverMinHolders = 2
+
+// deadScreen enables liveCovered's dead-first refusal screen (DF47).
+var deadScreen = true
+
+var df51Debug = os.Getenv("DF51_DEBUG") == "1"
+
 // plainCarryEnabled lets a carry copy self-contained DEFLATE records and keep
 // small-record contexts (DF47); off only in experiments.
 var plainCarryEnabled = true
@@ -36944,7 +37117,7 @@ func (cc *coldCarry) liveCovered(ctx []byte, recs map[[32]byte]coldCarryRec, key
 	// source packs holds is refused at once -- usually the context sampled that
 	// record -- without decoding the live family. A false refusal only costs the
 	// keep; acceptance below still needs the full live check.
-	if dead := cc.dead[key]; len(dead) > 0 {
+	if dead := cc.dead[key]; len(dead) > 0 && deadScreen {
 		var hit atomic.Bool
 		parallelFor(len(dead), maintWorkers(), 8, func(i int) {
 			if hit.Load() {
@@ -36979,6 +37152,9 @@ func (cc *coldCarry) liveCovered(ctx []byte, recs map[[32]byte]coldCarryRec, key
 		sums[i], good[i] = sha256.Sum256(payload), true
 	})
 	if !cov.complete() {
+		if df51Debug {
+			fmt.Fprintf(os.Stderr, "DF51DBG refuse ctx=%d left=%d todo=%d dead=%d\n", len(ctx), cov.left, len(todo), len(cc.dead[key]))
+		}
 		cc.refused.Add(1)
 		return false
 	}
