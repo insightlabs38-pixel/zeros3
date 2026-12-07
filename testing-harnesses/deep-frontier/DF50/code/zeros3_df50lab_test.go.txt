@@ -1,0 +1,199 @@
+package main
+
+// DF50 dev lab (copied to the repository root as zeros3_df50lab_test.go by code/lab.sh; not part of CI).
+// Two identical stores per family; cycles alternate between the arms (wholesale purge vs DF50 precise purge).
+// Each cycle: overwrite a few unrelated cold keys, run the maintenance prune (KeepLast=1, the purge point),
+// then serve a fixed sequence of hot reads. Reports read CPU, per-read latency and cache counters per arm.
+
+import (
+	"encoding/json"
+	"fmt"
+	"math/rand/v2"
+	"os"
+	"slices"
+	"syscall"
+	"testing"
+	"time"
+)
+
+type df50Arm struct {
+	name    string
+	s       *Store
+	cpu     float64 // read CPU seconds
+	pcpu    float64 // prune + purge CPU seconds
+	lat     []float64
+	first   []float64 // latency of the first read of each cycle's sequence after the purge point
+	loads   int64
+	misses  int64
+	pmisses int64
+}
+
+func df50CPU() float64 {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return float64(ru.Utime.Sec+ru.Stime.Sec) + float64(ru.Utime.Usec+ru.Stime.Usec)/1e6
+}
+
+func df50Pct(v []float64, p float64) float64 {
+	if len(v) == 0 {
+		return 0
+	}
+	w := slices.Clone(v)
+	slices.Sort(w)
+	return w[min(len(w)-1, int(p*float64(len(w))))]
+}
+
+type df50Fam struct {
+	name  string
+	build func(t *testing.T) (*Store, []string) // store, hot keys
+	rng   int64                                 // range length (0: whole)
+}
+
+func TestDF50Lab(t *testing.T) {
+	if os.Getenv("ZEROS3_DF50_LAB") == "" {
+		t.Skip("set ZEROS3_DF50_LAB=1")
+	}
+	cycles, reads := 16, 300
+	fams := []df50Fam{
+		{"cdc-4k", func(t *testing.T) (*Store, []string) { return df50LabCDC(t, 48, 256<<10) }, 4 << 10},
+		{"cdc-whole", func(t *testing.T) (*Store, []string) { return df50LabCDC(t, 48, 96<<10) }, 0},
+		{"xd-4k", func(t *testing.T) (*Store, []string) { return df50LabXD(t, 6) }, 4 << 10},
+		{"xd-64k", func(t *testing.T) (*Store, []string) { return df50LabXD(t, 6) }, 64 << 10},
+	}
+	if f := os.Getenv("ZEROS3_DF50_FAMS"); f != "" {
+		fams = slices.DeleteFunc(fams, func(x df50Fam) bool { return !slices.Contains(splitComma(f), x.name) })
+	}
+	out := map[string]any{}
+	for _, fam := range fams {
+		arms := []*df50Arm{{name: "wholesale"}, {name: "precise"}}
+		var hot []string
+		for _, a := range arms {
+			a.s, hot = fam.build(t)
+			for i := range 40 { // every cold key exists: each cycle's overwrites leave history to prune
+				_, err := a.s.PutObject("b", fmt.Sprintf("cold%03d", i), genRandomBytes(int64(70000+i), 24<<10), "application/octet-stream", nil)
+				mustOK(t, err)
+			}
+			a.s.purgeReadCaches() // both arms start cold, without setup (migration) leftovers
+		}
+		for c := range cycles {
+			order := arms
+			if c%2 == 1 {
+				order = []*df50Arm{arms[1], arms[0]}
+			}
+			for _, a := range order {
+				servingPurgeWholesale = a.name == "wholesale"
+				for i := range 4 {
+					_, err := a.s.PutObject("b", fmt.Sprintf("cold%03d", (c*4+i)%40), genRandomBytes(int64(90000+c*10+i), 24<<10), "application/octet-stream", nil)
+					mustOK(t, err)
+				}
+				c0 := df50CPU()
+				a.s.maintPruneHistory(0)
+				a.pcpu += df50CPU() - c0
+				ml, cm := a.s.mcache.stats().Loads, a.s.ccache.stats().Misses
+				var pm int64
+				if a.s.xdprogs != nil {
+					pm = a.s.xdprogs.stats().Misses
+				}
+				r := rand.New(rand.NewPCG(uint64(c), 7))
+				c0 = df50CPU()
+				for i := range reads {
+					key := hot[r.IntN(len(hot))]
+					entry, err := a.s.lookupObject("b", key)
+					mustOK(t, err)
+					rg := byteRange{0, entry.size - 1}
+					if fam.rng > 0 && entry.size > fam.rng {
+						off := r.Int64N(entry.size - fam.rng)
+						rg = byteRange{off, off + fam.rng - 1}
+					}
+					t0 := time.Now()
+					_, sm, err := a.s.headServed("b", key)
+					mustOK(t, err)
+					df42Drain(t, key, rg, a.s.openServedReader(sm, rg))
+					d := time.Since(t0).Seconds() * 1e6
+					a.lat = append(a.lat, d)
+					if i == 0 {
+						a.first = append(a.first, d)
+					}
+				}
+				a.cpu += df50CPU() - c0
+				a.loads += a.s.mcache.stats().Loads - ml
+				a.misses += a.s.ccache.stats().Misses - cm
+				if a.s.xdprogs != nil {
+					a.pmisses += a.s.xdprogs.stats().Misses - pm
+				}
+			}
+		}
+		servingPurgeWholesale = false
+		res := map[string]any{}
+		for _, a := range arms {
+			res[a.name] = map[string]any{"read_cpu_s": a.cpu, "prune_cpu_s": a.pcpu, "p50_us": df50Pct(a.lat, .5),
+				"p95_us": df50Pct(a.lat, .95), "p99_us": df50Pct(a.lat, .99), "n": len(a.lat), "manifest_loads": a.loads,
+				"chunk_misses": a.misses, "prog_misses": a.pmisses, "purge": map[string]int64{"precise": a.s.retired.st.precise.Load(),
+					"wholesale": a.s.retired.st.wholesale.Load(), "retired": a.s.retired.st.retired.Load(), "refused": a.s.retired.st.refused.Load()}}
+			t.Logf("%s %s: read CPU %.3fs prune %.3fs p50 %.0f p99 %.0f us; loads %d chunk misses %d prog misses %d",
+				fam.name, a.name, a.cpu, a.pcpu, df50Pct(a.lat, .5), df50Pct(a.lat, .99), a.loads, a.misses, a.pmisses)
+		}
+		res["cpu_ratio"] = arms[1].cpu / arms[0].cpu
+		out[fam.name] = res
+		for _, a := range arms {
+			df50NoDeadEntries(t, a.s, fam.name+"/"+a.name)
+		}
+	}
+	if p := os.Getenv("ZEROS3_DF50_OUT"); p != "" {
+		b, _ := json.MarshalIndent(out, "", " ")
+		mustOK(t, os.WriteFile(p, b, 0o644))
+	}
+}
+
+func splitComma(s string) (out []string) {
+	for _, f := range bytesSplit(s) {
+		out = append(out, f)
+	}
+	return
+}
+
+func bytesSplit(s string) []string {
+	var out []string
+	cur := ""
+	for _, c := range s {
+		if c == ',' {
+			out = append(out, cur)
+			cur = ""
+			continue
+		}
+		cur += string(c)
+	}
+	return append(out, cur)
+}
+
+func df50LabCDC(t *testing.T, n, size int) (*Store, []string) {
+	s := newTestStore(t)
+	mustOK(t, s.CreateBucket("b"))
+	var hot []string
+	for i := range n {
+		k := fmt.Sprintf("hot%03d", i)
+		_, err := s.PutObject("b", k, genRandomBytes(int64(80000+i), size), "application/octet-stream", nil)
+		mustOK(t, err)
+		hot = append(hot, k)
+	}
+	return s, hot
+}
+
+func df50LabXD(t *testing.T, n int) (*Store, []string) {
+	l := newAuthLab(t)
+	var hot []string
+	for i := range n {
+		base := b5Text(uint64(4300+i), 900<<10)
+		v1 := b5Mutate(base, uint64(4400+i), 40)
+		l.put(fmt.Sprintf("base%d", i), base)
+		l.put(fmt.Sprintf("v%d", i), v1)
+		hot = append(hot, fmt.Sprintf("v%d", i))
+	}
+	l.offline(func() {
+		if _, err := gcCollect(l.dir, true); err != nil {
+			t.Fatal(err)
+		}
+	})
+	l.migrate(AuthPolicy{MaxDepth: 2, MaxBases: 2, MinSaving: 0.10})
+	return l.s, hot
+}

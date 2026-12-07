@@ -11,3 +11,4 @@
 - 2026-12-07T10:34:30Z heartbeat (precise purge draft compiles; tests next)
 - 2026-12-07T10:40:39Z checkpoint (precise serving-cache purge at prune/compact/repack, tests)
 - 2026-12-07T10:45:30Z checkpoint (exact retirement, tombstone ring, restore case)
+- 2026-12-07T10:51:19Z checkpoint (dev lab dev1: precise purge cdc-4k 0.18x, xd-4k 0.44x read CPU)

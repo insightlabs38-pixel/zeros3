@@ -62,15 +62,17 @@ func df50Progs(s *Store) map[xdProgKey][32]byte {
 // df50NoDeadEntries is the retention oracle: every cached chunk and manifest is in a full scan's live set.
 func df50NoDeadEntries(t *testing.T, s *Store, label string) {
 	t.Helper()
-	live := df48Oracle(t, s)
-	rr, err := s.reachabilityScan(false, nil)
+	rr, err := s.computeReachability(false)
 	mustOK(t, err)
+	if !rr.OK() {
+		t.Fatalf("%s: oracle scan has issues: %+v", label, rr.Issues)
+	}
 	liveMans := map[[32]byte]bool{}
 	for _, sha := range rr.ManifestSHA {
 		liveMans[sha] = true
 	}
 	for k := range df50Chunks(s) {
-		if _, ok := live[k]; !ok {
+		if !rr.ReferencedChunks[fmt.Sprintf("%x", k)] {
 			t.Errorf("%s: chunk cache holds %x, which no live root references", label, k[:6])
 		}
 	}
@@ -340,7 +342,6 @@ func TestDF50ProgramsAcrossPrune(t *testing.T) {
 			t.Fatalf("%s differs after prune", key)
 		}
 	}
-	_ = fmt.Sprint()
 }
 
 // A restore re-references a retained row's manifest: pruning that row retires nothing, so the restored
