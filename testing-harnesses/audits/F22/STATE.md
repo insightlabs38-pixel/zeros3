@@ -1,6 +1,6 @@
 # F22 state
 
-Status: ACTIVE (claimed 2026-12-07T07:43:34Z). Run token 3197127458708be5b53b279835460b62. Lease-until 2026-12-07T08:28:34Z (45 min, renewed every 10-15 min).
+Status: ACTIVE (claimed 2026-12-07T07:43:34Z). Run token 3197127458708be5b53b279835460b62. Lease-until 2026-12-07T08:32:45Z (45 min, renewed every 10-15 min).
 Owner: one Duet thread session (F22 only; F23/F24 start in their own sessions after F22 closes).
 Parent: F21 close b965e7f646590664c27cc2aef1ed41eb63d583ab (NEGATIVE_WITH_EVIDENCE, lease released).
 Audit branch audit/df-f7-f14; this directory only. No writes to research/next, main or audit/dot.
@@ -14,5 +14,5 @@ Capacity at claim: 4 vCPU, 15 GiB RAM, ~30 GB disk free; host Go 1.24.7 (repo pi
 unavailable. Reserve for F23 and F24.
 
 Prior progress: none (fresh claim).
-Next step: RECONCILIATION.md (source pin, call paths, cost map, ranked hypotheses), then I/O instrumentation.
+Next step: write the I/O harness (code/iobench), screen workloads, RECONCILIATION.md
 Pending runs: none.
