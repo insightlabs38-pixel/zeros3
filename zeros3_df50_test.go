@@ -217,7 +217,7 @@ func TestDF50PurgePointsKeepUnrelated(t *testing.T) {
 	}
 	df50NoDeadEntries(t, s, "compacted")
 	s.retired.mu.Lock()
-	s.retired.over[0] = true
+	s.retired.over = true
 	s.retired.mu.Unlock()
 	s.purgeServingCaches()
 	if n := len(df50Chunks(s)); n != 0 {
@@ -228,9 +228,9 @@ func TestDF50PurgePointsKeepUnrelated(t *testing.T) {
 	}
 }
 
-// Inserts prepared before a purge point are refused (chunk epoch, manifest and program generations), and a
-// retired digest is evicted at each of the three purge points after its prune, so a read that resolved the
-// root before the prune cannot leave its entry behind.
+// Inserts prepared before a purge point are refused (chunk epoch, program generation), and an insert tagged
+// with a retired digest is refused afterwards, so a read that resolved the root before the prune cannot leave
+// its entry behind.
 func TestDF50PurgeFences(t *testing.T) {
 	s := newTestStore(t)
 	cc := s.ccache
@@ -244,27 +244,32 @@ func TestDF50PurgeFences(t *testing.T) {
 	if _, ok := cc.get(&sum); ok {
 		t.Fatal("an offer from before the purge point was admitted")
 	}
-	// A late insert tagged with a digest pruned before the last purge point is evicted by the next two.
+	// A late insert tagged with a retired digest is refused at every later purge generation, while the ring
+	// remembers it; an untagged one is admitted and evicted at the next purge point.
 	s.retired.note(tag)
 	s.purgeServingCaches()
 	for round := range 3 {
 		ep = cc.epoch.Load()
 		cc.offerAs(&sum, data, ep, tag)
 		cc.offerAs(&sum, data, ep, tag)
-		if _, ok := cc.get(&sum); !ok {
-			t.Fatalf("round %d: setup offer refused", round)
+		if _, ok := cc.get(&sum); ok {
+			t.Fatalf("round %d: a late entry of a retired manifest was admitted", round)
 		}
 		s.purgeServingCaches()
-		_, ok := cc.get(&sum)
-		if round < 2 && ok {
-			t.Fatalf("round %d: a late entry of a retired manifest survived a purge point", round)
-		}
-		if round == 2 && !ok {
-			t.Fatal("the retirement window outlived three purge points")
-		}
 	}
-	// Programs: one admitted under an older generation is served, not kept; a kept one survives one purge
-	// point and not two.
+	var none [32]byte
+	ep = cc.epoch.Load()
+	cc.offerAs(&sum, data, ep, none)
+	cc.offerAs(&sum, data, ep, none)
+	if _, ok := cc.get(&sum); !ok {
+		t.Fatal("setup: untagged offer refused")
+	}
+	s.purgeServingCaches()
+	if _, ok := cc.get(&sum); ok {
+		t.Fatal("an untagged entry survived a purge point")
+	}
+	// Programs: one decoded under an older generation is served, not kept; a kept one survives purge points
+	// until its manifest is retired.
 	pc := s.xdprogs
 	if pc == nil {
 		t.Skip("program cache disabled")
@@ -281,13 +286,16 @@ func TestDF50PurgeFences(t *testing.T) {
 	if !pc.has(k) {
 		t.Fatal("setup: program not admitted")
 	}
-	s.purgeServingCaches()
-	if !pc.has(k) {
-		t.Fatal("a live program did not survive one purge point")
+	for range 3 {
+		s.purgeServingCaches()
+		if !pc.has(k) {
+			t.Fatal("a live program did not survive a purge point")
+		}
 	}
+	s.retired.note(sum)
 	s.purgeServingCaches()
 	if pc.has(k) {
-		t.Fatal("a program survived two purge points")
+		t.Fatal("a program of a retired manifest survived")
 	}
 }
 
@@ -333,4 +341,56 @@ func TestDF50ProgramsAcrossPrune(t *testing.T) {
 		}
 	}
 	_ = fmt.Sprint()
+}
+
+// A restore re-references a retained row's manifest: pruning that row retires nothing, so the restored
+// current object keeps its cache entries and stays cacheable; the retired digest of a truly dead manifest
+// is refused by the manifest cache.
+func TestDF50RestoreSharesDigest(t *testing.T) {
+	s := newTestStore(t)
+	mustOK(t, s.CreateBucket("b"))
+	v1 := genRandomBytes(5031, 300<<10)
+	_, err := s.PutObject("b", "k", v1, "application/octet-stream", nil)
+	mustOK(t, err)
+	_, err = s.PutObject("b", "k", genRandomBytes(5032, 200<<10), "application/octet-stream", nil)
+	mustOK(t, err)
+	vers, _, err := s.ListVersions("b", "k")
+	mustOK(t, err)
+	if len(vers) != 1 {
+		t.Fatalf("%d versions", len(vers))
+	}
+	_, _, err = s.RestoreObjectVersion("b", "k", vers[0].versionID)
+	mustOK(t, err)
+	restored := df50ManSHA(t, s, "k")
+	if restored != vers[0].manifestSHA256 {
+		t.Skip("restore wrote a new manifest: no shared digest to test")
+	}
+	for range 3 {
+		df50Served(t, s, "k")
+	}
+	df50Prune(t, s, "k") // prunes the row the current root shares, and the overwritten one
+	if s.retired.has(restored) {
+		t.Fatal("a digest the current root still names was retired")
+	}
+	if !df50Manifests(s)[restored] {
+		t.Fatal("the restored root's manifest was evicted")
+	}
+	if !bytes.Equal(df50Served(t, s, "k"), v1) {
+		t.Fatal("restored read differs")
+	}
+	df50NoDeadEntries(t, s, "restored")
+	// Overwrite and prune: now the digest is dead, evicted and refused.
+	_, err = s.PutObject("b", "k", genRandomBytes(5033, 100<<10), "application/octet-stream", nil)
+	mustOK(t, err)
+	df50Prune(t, s, "k")
+	if !s.retired.has(restored) || df50Manifests(s)[restored] {
+		t.Fatal("the dead manifest was not retired and evicted")
+	}
+	sm, err := s.mcache.get(restored, vers[0].manifestUUID, func() (*servedManifest, error) {
+		return s.loadServedManifest(vers[0].manifestUUID, restored)
+	})
+	if err == nil && sm != nil && df50Manifests(s)[restored] {
+		t.Fatal("a late load of a retired manifest was cached")
+	}
+	df50NoDeadEntries(t, s, "dead")
 }
