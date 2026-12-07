@@ -1,0 +1,44 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA457MatchModel/parse/lua/3         	       2	  85010394 ns/op	  16.38 MB/s	26362328 B/op	    5419 allocs/op
+BenchmarkMA457MatchModel/parse/lua/3         	       2	  79966894 ns/op	  17.42 MB/s	26362328 B/op	    5419 allocs/op
+BenchmarkMA457MatchModel/parse/lua/9         	       2	  63200264 ns/op	  22.04 MB/s	25880488 B/op	    6931 allocs/op
+BenchmarkMA457MatchModel/parse/lua/9         	       2	  67076992 ns/op	  20.76 MB/s	25880480 B/op	    6931 allocs/op
+BenchmarkMA457MatchModel/parse/nginx/3       	       1	 166819598 ns/op	  18.86 MB/s	40140752 B/op	   13761 allocs/op
+BenchmarkMA457MatchModel/parse/nginx/3       	       1	 135537418 ns/op	  23.21 MB/s	40140752 B/op	   13761 allocs/op
+BenchmarkMA457MatchModel/parse/nginx/9       	       1	 105408920 ns/op	  29.84 MB/s	47302904 B/op	   12204 allocs/op
+BenchmarkMA457MatchModel/parse/nginx/9       	       1	 101832644 ns/op	  30.89 MB/s	47302904 B/op	   12204 allocs/op
+BenchmarkMA457MatchModel/parse/zlib/3        	       1	 130010771 ns/op	  24.20 MB/s	41058448 B/op	   19320 allocs/op
+BenchmarkMA457MatchModel/parse/zlib/3        	       1	 126091574 ns/op	  24.95 MB/s	41058448 B/op	   19320 allocs/op
+BenchmarkMA457MatchModel/parse/zlib/9        	       1	 117645060 ns/op	  26.74 MB/s	50252744 B/op	   20174 allocs/op
+BenchmarkMA457MatchModel/parse/zlib/9        	       1	 118301371 ns/op	  26.59 MB/s	50252744 B/op	   20174 allocs/op
+BenchmarkMA457MatchModel/parse/curl/3        	       1	 115776997 ns/op	  27.17 MB/s	40642640 B/op	   15015 allocs/op
+BenchmarkMA457MatchModel/parse/curl/3        	       1	 114983071 ns/op	  27.36 MB/s	40642640 B/op	   15015 allocs/op
+BenchmarkMA457MatchModel/parse/curl/9        	       1	 359184689 ns/op	   8.76 MB/s	49779072 B/op	   20361 allocs/op
+BenchmarkMA457MatchModel/parse/curl/9        	       1	 116383194 ns/op	  27.03 MB/s	49779072 B/op	   20361 allocs/op
+PASS
+ok  	zeros3	3.627s
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA457MatchModel/parse/lua/3         	       2	  88507932 ns/op	  15.73 MB/s	26362328 B/op	    5419 allocs/op
+BenchmarkMA457MatchModel/parse/lua/3         	       2	  74918221 ns/op	  18.59 MB/s	26362336 B/op	    5419 allocs/op
+BenchmarkMA457MatchModel/parse/lua/9         	       2	  60446442 ns/op	  23.04 MB/s	25880480 B/op	    6931 allocs/op
+BenchmarkMA457MatchModel/parse/lua/9         	       2	  59839034 ns/op	  23.27 MB/s	25880480 B/op	    6931 allocs/op
+BenchmarkMA457MatchModel/parse/nginx/3       	       1	 130310359 ns/op	  24.14 MB/s	40140752 B/op	   13761 allocs/op
+BenchmarkMA457MatchModel/parse/nginx/3       	       1	 134137860 ns/op	  23.45 MB/s	40140752 B/op	   13761 allocs/op
+BenchmarkMA457MatchModel/parse/nginx/9       	       1	 332486838 ns/op	   9.46 MB/s	47302904 B/op	   12204 allocs/op
+BenchmarkMA457MatchModel/parse/nginx/9       	       1	 115299494 ns/op	  27.28 MB/s	47302904 B/op	   12204 allocs/op
+BenchmarkMA457MatchModel/parse/zlib/3        	       1	 118542351 ns/op	  26.54 MB/s	41058448 B/op	   19320 allocs/op
+BenchmarkMA457MatchModel/parse/zlib/3        	       1	 119974180 ns/op	  26.22 MB/s	41058448 B/op	   19320 allocs/op
+BenchmarkMA457MatchModel/parse/zlib/9        	       1	 120316672 ns/op	  26.15 MB/s	50252744 B/op	   20174 allocs/op
+BenchmarkMA457MatchModel/parse/zlib/9        	       1	 135952992 ns/op	  23.14 MB/s	50252744 B/op	   20174 allocs/op
+BenchmarkMA457MatchModel/parse/curl/3        	       1	 114285549 ns/op	  27.53 MB/s	40642640 B/op	   15015 allocs/op
+BenchmarkMA457MatchModel/parse/curl/3        	       1	 111593565 ns/op	  28.19 MB/s	40642640 B/op	   15015 allocs/op
+BenchmarkMA457MatchModel/parse/curl/9        	       1	 154509457 ns/op	  20.36 MB/s	49779072 B/op	   20361 allocs/op
+BenchmarkMA457MatchModel/parse/curl/9        	       1	 117304209 ns/op	  26.82 MB/s	49779072 B/op	   20361 allocs/op
+PASS
+ok  	zeros3	3.269s

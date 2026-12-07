@@ -1,0 +1,54 @@
+=== RUN   TestMA455Entropy
+=== RUN   TestMA455Entropy/lua/3
+    ma455_entropy_test.go:142: parts=48 literals=91639 distinct_fse_tables=36 dense_B=918528 active_rows_B=871424 stats={Frames:1 Skippable:0 Blocks:[0 0 12 0] StreamBytes:[0 0 372384 0] PlainBytes:1392640 TotalBytes:372397 Literals:91639 Sequences:111900 SkeletonBytes:1523 TreeBytes:627 TableBytes:710 RankBytes:36 SkipBytes:0 FrameBytes:150 UnitBytes:479507 FallbackBytes:0 LitModes:[0 0 12 0] LitStreams:[0 0 0 0 12] HuffDirect:0 HuffFSE:12 SeqModes:[[0 0 12 0] [0 0 12 0] [0 0 12 0]] RepeatCodes:[4198 0 0 107702] ZeroLLRepeat:1283 Empty:0}
+=== RUN   TestMA455Entropy/lua/9
+    ma455_entropy_test.go:142: parts=96 literals=91126 distinct_fse_tables=49 dense_B=802560 active_rows_B=744064 stats={Frames:1 Skippable:0 Blocks:[0 0 24 0] StreamBytes:[0 0 332721 0] PlainBytes:1392640 TotalBytes:332734 Literals:91126 Sequences:94932 SkeletonBytes:2282 TreeBytes:1144 TableBytes:789 RankBytes:72 SkipBytes:0 FrameBytes:277 UnitBytes:402622 FallbackBytes:0 LitModes:[0 0 24 0] LitStreams:[0 0 0 0 24] HuffDirect:0 HuffFSE:24 SeqModes:[[0 0 21 3] [0 0 21 3] [0 0 7 17]] RepeatCodes:[3365 0 0 91567] ZeroLLRepeat:1044 Empty:0}
+=== RUN   TestMA455Entropy/nginx/3
+    ma455_entropy_test.go:142: parts=120 literals=80368 distinct_fse_tables=90 dense_B=2226176 active_rows_B=2099968 stats={Frames:1 Skippable:0 Blocks:[0 0 30 0] StreamBytes:[0 0 554087 0] PlainBytes:3145728 TotalBytes:554101 Literals:80368 Sequences:191382 SkeletonBytes:3721 TreeBytes:1454 TableBytes:1833 RankBytes:90 SkipBytes:0 FrameBytes:344 UnitBytes:798922 FallbackBytes:0 LitModes:[0 0 27 3] LitStreams:[0 0 0 0 30] HuffDirect:0 HuffFSE:27 SeqModes:[[0 0 30 0] [0 0 30 0] [0 0 30 0]] RepeatCodes:[16925 0 0 174457] ZeroLLRepeat:8673 Empty:0}
+=== RUN   TestMA455Entropy/nginx/9
+    ma455_entropy_test.go:142: parts=151 literals=86071 distinct_fse_tables=89 dense_B=1461504 active_rows_B=1348352 stats={Frames:1 Skippable:0 Blocks:[0 0 41 0] StreamBytes:[0 0 452856 0] PlainBytes:3145728 TotalBytes:452869 Literals:86086 Sequences:144659 SkeletonBytes:3784 TreeBytes:1739 TableBytes:1471 RankBytes:123 SkipBytes:0 FrameBytes:451 UnitBytes:602156 FallbackBytes:0 LitModes:[1 0 34 6] LitStreams:[0 3 0 0 37] HuffDirect:0 HuffFSE:34 SeqModes:[[0 0 39 2] [0 0 34 7] [1 0 15 25]] RepeatCodes:[11566 0 0 133093] ZeroLLRepeat:4856 Empty:0}
+=== RUN   TestMA455Entropy/zlib/3
+    ma455_entropy_test.go:142: parts=121 literals=155719 distinct_fse_tables=138 dense_B=2201600 active_rows_B=2020352 stats={Frames:1 Skippable:0 Blocks:[30 0 82 0] StreamBytes:[254042 0 1048801 0] PlainBytes:3145728 TotalBytes:1302857 Literals:647921 Sequences:159798 SkeletonBytes:5182 TreeBytes:1636 TableBytes:2442 RankBytes:246 SkipBytes:0 FrameBytes:858 UnitBytes:675689 FallbackBytes:0 LitModes:[51 0 30 1] LitStreams:[0 1 0 0 30] HuffDirect:0 HuffFSE:30 SeqModes:[[41 0 41 0] [29 0 53 0] [41 0 41 0]] RepeatCodes:[8569 0 0 151229] ZeroLLRepeat:3545 Empty:0}
+=== RUN   TestMA455Entropy/zlib/9
+    ma455_entropy_test.go:142: parts=193 literals=124734 distinct_fse_tables=150 dense_B=1990400 active_rows_B=1818560 stats={Frames:1 Skippable:0 Blocks:[1 0 63 0] StreamBytes:[49155 0 1183603 0] PlainBytes:3145728 TotalBytes:1232771 Literals:838478 Sequences:134624 SkeletonBytes:5720 TreeBytes:2327 TableBytes:2520 RankBytes:189 SkipBytes:0 FrameBytes:684 UnitBytes:566000 FallbackBytes:0 LitModes:[11 0 49 3] LitStreams:[0 5 0 0 47] HuffDirect:0 HuffFSE:49 SeqModes:[[6 0 57 0] [1 0 56 6] [9 0 34 20]] RepeatCodes:[6635 0 0 127989] ZeroLLRepeat:2430 Empty:0}
+=== RUN   TestMA455Entropy/curl/3
+    ma455_entropy_test.go:142: parts=129 literals=167141 distinct_fse_tables=99 dense_B=2440064 active_rows_B=2312576 stats={Frames:1 Skippable:0 Blocks:[0 0 33 0] StreamBytes:[0 0 595558 0] PlainBytes:3145728 TotalBytes:595572 Literals:167141 Sequences:176181 SkeletonBytes:4071 TreeBytes:1558 TableBytes:2037 RankBytes:99 SkipBytes:0 FrameBytes:377 UnitBytes:745227 FallbackBytes:0 LitModes:[0 0 31 2] LitStreams:[0 1 0 0 32] HuffDirect:0 HuffFSE:31 SeqModes:[[0 0 33 0] [0 0 33 0] [0 0 33 0]] RepeatCodes:[8392 0 0 167789] ZeroLLRepeat:4414 Empty:0}
+=== RUN   TestMA455Entropy/curl/9
+    ma455_entropy_test.go:142: parts=212 literals=143612 distinct_fse_tables=146 dense_B=2559936 active_rows_B=2358464 stats={Frames:1 Skippable:0 Blocks:[0 0 61 0] StreamBytes:[0 0 520249 0] PlainBytes:3145728 TotalBytes:520262 Literals:143688 Sequences:151251 SkeletonBytes:5957 TreeBytes:2515 TableBytes:2599 RankBytes:183 SkipBytes:0 FrameBytes:660 UnitBytes:639692 FallbackBytes:0 LitModes:[5 0 55 1] LitStreams:[0 4 0 0 52] HuffDirect:0 HuffFSE:55 SeqModes:[[0 0 55 6] [0 0 54 7] [6 0 36 19]] RepeatCodes:[7101 0 0 144150] ZeroLLRepeat:3697 Empty:0}
+--- PASS: TestMA455Entropy (0.51s)
+    --- PASS: TestMA455Entropy/lua/3 (0.05s)
+    --- PASS: TestMA455Entropy/lua/9 (0.04s)
+    --- PASS: TestMA455Entropy/nginx/3 (0.08s)
+    --- PASS: TestMA455Entropy/nginx/9 (0.06s)
+    --- PASS: TestMA455Entropy/zlib/3 (0.07s)
+    --- PASS: TestMA455Entropy/zlib/9 (0.06s)
+    --- PASS: TestMA455Entropy/curl/3 (0.08s)
+    --- PASS: TestMA455Entropy/curl/9 (0.07s)
+=== RUN   TestMA457MatchModel
+=== RUN   TestMA457MatchModel/lua/3
+    ma457_match_model_test.go:35: MA457 lua/3 model=12 checkpoints=4 skeleton=e3b087fcde72ae7ea056011afec62edc2fa16f93c1359a012c4dbdc115174e8b units=0216e9c32e68f74639326f2fc39ab3e3275ccce239afd7ce4e3843421da0bcac
+=== RUN   TestMA457MatchModel/lua/9
+    ma457_match_model_test.go:35: MA457 lua/9 model=24 checkpoints=8 skeleton=305c75a366fe1d2045585bae043c7db0354c6357ad5649a1a0dc96dacce24ae8 units=b19f92f71c23496ecb9737d1337cb1bc2f4833a0d91d5686b580ab6efcef3b3e
+=== RUN   TestMA457MatchModel/nginx/3
+    ma457_match_model_test.go:35: MA457 nginx/3 model=30 checkpoints=10 skeleton=c1bc38c9c7cf8e260fe2c14a17eef13f73f31d1e67526b519272fc2cfec3e3eb units=e53148f4fc91e925298b7340a8d1faaa25c22a9011c6a3b6c4a893fd76f9bfbf
+=== RUN   TestMA457MatchModel/nginx/9
+    ma457_match_model_test.go:35: MA457 nginx/9 model=41 checkpoints=14 skeleton=b8d94a078c888ae15ded072899eb158d5f42db0e11785a8a1a2f33f32dcec446 units=286973800f58010be2f9f5387aec293bf6485c37c2f3685102844e4d82deeb14
+=== RUN   TestMA457MatchModel/zlib/3
+    ma457_match_model_test.go:35: MA457 zlib/3 model=82 checkpoints=38 skeleton=41602b1e80f0a026148896e9ec666e48c46ce241796cd768989ab856ff76ad9e units=7d73331ee877a05651982ae5b9727891ba82f9593c0102be405b1f3c394808e4
+=== RUN   TestMA457MatchModel/zlib/9
+    ma457_match_model_test.go:35: MA457 zlib/9 model=63 checkpoints=22 skeleton=8fc0f74e6e599bbf4b354e28e8e0ab96c3350663bfddcf4f7fa12d1b5d70a997 units=d9d413adf6af481f0a9f59a7e7692603e94665f2aecbad3c367bdcbe4c3d8eb0
+=== RUN   TestMA457MatchModel/curl/3
+    ma457_match_model_test.go:35: MA457 curl/3 model=33 checkpoints=11 skeleton=47be5285c9a7b391bec5ad9801e7c73212fd134a47c95b22fd16abee4287cfcd units=efdf40ae0c567ff46743e5e192fbaf230af7f8f74f7f1034458d12b2c64f0e5d
+=== RUN   TestMA457MatchModel/curl/9
+    ma457_match_model_test.go:35: MA457 curl/9 model=61 checkpoints=21 skeleton=b2cedfc8dcedf191bacf3712b46be35c7dd4e5641c610ef463ec561af201a066 units=0f3bb992364565de320197eb9f125e740af8b13453936e5aeb780f7f0af6acdf
+--- PASS: TestMA457MatchModel (1.88s)
+    --- PASS: TestMA457MatchModel/lua/3 (0.13s)
+    --- PASS: TestMA457MatchModel/lua/9 (0.12s)
+    --- PASS: TestMA457MatchModel/nginx/3 (0.24s)
+    --- PASS: TestMA457MatchModel/nginx/9 (0.50s)
+    --- PASS: TestMA457MatchModel/zlib/3 (0.24s)
+    --- PASS: TestMA457MatchModel/zlib/9 (0.23s)
+    --- PASS: TestMA457MatchModel/curl/3 (0.22s)
+    --- PASS: TestMA457MatchModel/curl/9 (0.20s)
+PASS
+ok  	zeros3	2.402s

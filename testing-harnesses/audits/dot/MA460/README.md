@@ -1,0 +1,6 @@
+# MA460: reuse the parser's per-sequence verification reader
+**Preserve for qualification.** Sequence-model encoding already reads and checks its own emitted record before accepting it. Previously each sequence created a heap-escaping bytes.Reader. Retain the same verification and reset one reader per block. Read-only replay is unchanged. No format/decisions changed.
+
+Across eight authentic fixtures, exact unit and skeleton SHA-256s matched all control cases and replay recovered the exact input. Allocation count fell 87.0–95.4%, and parse temporary bytes fell 11–19%. On curl -3 this removed 176,148 allocations and ~8.45 MB per 3 MiB input. Wall time is noisier: pooled medians improved in six cases and regressed in Lua -3 and nginx -9, with substantial order reversals. Accounting is direct Go allocation, not resident memory. No global latency claim.
+
+Base `5c28820eead7f5248225849c8c23af1a99b3262227c8e6d57614d5a0252d08ac`; candidate `82088e1f8d20b04cef71feaaf29bc5b5955a27b9aa7148f2f8a905e6fe6637aa`. Use MA455 and MA457 tests/fixture preparation. Run `go test -run '^TestMA45(5|7)' -v -count=1` and `go test -run '^$' -bench '^BenchmarkMA457MatchModel/parse' -cpu=1 -benchmem -benchtime=100ms -count=2` in both matched process orders. Reuse MA455's receipt comparer.
