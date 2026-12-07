@@ -1,0 +1,66 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR207/skewfalse/churn0/mergefalse-2         	       3	  37766958 ns/op	30122176 B/op	       6 allocs/op
+BenchmarkLR207/skewfalse/churn0/mergefalse-2         	       4	  29791669 ns/op	30122176 B/op	       6 allocs/op
+BenchmarkLR207/skewfalse/churn0/mergefalse-2         	       4	  30637100 ns/op	30122176 B/op	       6 allocs/op
+BenchmarkLR207/skewfalse/churn0/mergetrue-2          	      15	   7670423 ns/op	13071808 B/op	       5 allocs/op
+BenchmarkLR207/skewfalse/churn0/mergetrue-2          	      15	   7469627 ns/op	13071808 B/op	       5 allocs/op
+BenchmarkLR207/skewfalse/churn0/mergetrue-2          	      16	   7315316 ns/op	13071808 B/op	       5 allocs/op
+BenchmarkLR207/skewfalse/churn5/mergefalse-2         	       4	  32379240 ns/op	30122176 B/op	       6 allocs/op
+BenchmarkLR207/skewfalse/churn5/mergefalse-2         	       4	  29743694 ns/op	30122176 B/op	       6 allocs/op
+BenchmarkLR207/skewfalse/churn5/mergefalse-2         	       4	  31834914 ns/op	30122176 B/op	       6 allocs/op
+BenchmarkLR207/skewfalse/churn5/mergetrue-2          	       8	  13444590 ns/op	13153728 B/op	       6 allocs/op
+BenchmarkLR207/skewfalse/churn5/mergetrue-2          	       8	  13338899 ns/op	13153728 B/op	       6 allocs/op
+BenchmarkLR207/skewfalse/churn5/mergetrue-2          	       8	  13696670 ns/op	13153728 B/op	       6 allocs/op
+BenchmarkLR207/skewfalse/churn50/mergefalse-2        	       4	  30352602 ns/op	30122176 B/op	       6 allocs/op
+BenchmarkLR207/skewfalse/churn50/mergefalse-2        	       4	 129086156 ns/op	30122176 B/op	       6 allocs/op
+BenchmarkLR207/skewfalse/churn50/mergefalse-2        	       3	  38511941 ns/op	30122176 B/op	       6 allocs/op
+BenchmarkLR207/skewfalse/churn50/mergetrue-2         	       5	  21381459 ns/op	13874624 B/op	       6 allocs/op
+BenchmarkLR207/skewfalse/churn50/mergetrue-2         	       5	  24857503 ns/op	13874624 B/op	       6 allocs/op
+BenchmarkLR207/skewfalse/churn50/mergetrue-2         	       5	  24371576 ns/op	13874624 B/op	       6 allocs/op
+BenchmarkLR207/skewfalse/churn200/mergefalse-2       	       3	  39948008 ns/op	30122176 B/op	       6 allocs/op
+BenchmarkLR207/skewfalse/churn200/mergefalse-2       	       4	  29394435 ns/op	30122176 B/op	       6 allocs/op
+BenchmarkLR207/skewfalse/churn200/mergefalse-2       	       4	  31174672 ns/op	30122176 B/op	       6 allocs/op
+BenchmarkLR207/skewfalse/churn200/mergetrue-2        	       3	  49205997 ns/op	16274880 B/op	       6 allocs/op
+BenchmarkLR207/skewfalse/churn200/mergetrue-2        	       2	  51177912 ns/op	16274880 B/op	       6 allocs/op
+BenchmarkLR207/skewfalse/churn200/mergetrue-2        	       2	  53649082 ns/op	16274880 B/op	       6 allocs/op
+BenchmarkLR207/skewfalse/churn800/mergefalse-2       	       3	  36239776 ns/op	30122176 B/op	       6 allocs/op
+BenchmarkLR207/skewfalse/churn800/mergefalse-2       	       3	  34291565 ns/op	30122176 B/op	       6 allocs/op
+BenchmarkLR207/skewfalse/churn800/mergefalse-2       	       4	  30936478 ns/op	30122176 B/op	       6 allocs/op
+BenchmarkLR207/skewfalse/churn800/mergetrue-2        	       1	 160641846 ns/op	25875904 B/op	       6 allocs/op
+BenchmarkLR207/skewfalse/churn800/mergetrue-2        	       1	 167019885 ns/op	25875904 B/op	       6 allocs/op
+BenchmarkLR207/skewfalse/churn800/mergetrue-2        	       1	 407288284 ns/op	25875904 B/op	       6 allocs/op
+BenchmarkLR207/skewtrue/churn0/mergefalse-2          	       2	  67671202 ns/op	30122176 B/op	       6 allocs/op
+BenchmarkLR207/skewtrue/churn0/mergefalse-2          	       2	  56480300 ns/op	30122176 B/op	       6 allocs/op
+BenchmarkLR207/skewtrue/churn0/mergefalse-2          	       2	  56843492 ns/op	30122176 B/op	       6 allocs/op
+BenchmarkLR207/skewtrue/churn0/mergetrue-2           	      15	   7802279 ns/op	13071808 B/op	       5 allocs/op
+BenchmarkLR207/skewtrue/churn0/mergetrue-2           	      15	   7779990 ns/op	13071808 B/op	       5 allocs/op
+BenchmarkLR207/skewtrue/churn0/mergetrue-2           	      18	   8779618 ns/op	13071808 B/op	       5 allocs/op
+BenchmarkLR207/skewtrue/churn5/mergefalse-2          	       2	  58983763 ns/op	30122176 B/op	       6 allocs/op
+BenchmarkLR207/skewtrue/churn5/mergefalse-2          	       2	  56868462 ns/op	30122176 B/op	       6 allocs/op
+BenchmarkLR207/skewtrue/churn5/mergefalse-2          	       2	  56888688 ns/op	30122176 B/op	       6 allocs/op
+BenchmarkLR207/skewtrue/churn5/mergetrue-2           	       8	  14389137 ns/op	13153728 B/op	       6 allocs/op
+BenchmarkLR207/skewtrue/churn5/mergetrue-2           	       8	  13524599 ns/op	13153728 B/op	       6 allocs/op
+BenchmarkLR207/skewtrue/churn5/mergetrue-2           	       8	  14693590 ns/op	13153728 B/op	       6 allocs/op
+BenchmarkLR207/skewtrue/churn50/mergefalse-2         	       2	  69205642 ns/op	30122176 B/op	       6 allocs/op
+BenchmarkLR207/skewtrue/churn50/mergefalse-2         	       1	 189210295 ns/op	30122176 B/op	       6 allocs/op
+BenchmarkLR207/skewtrue/churn50/mergefalse-2         	       1	 235158393 ns/op	30122176 B/op	       6 allocs/op
+BenchmarkLR207/skewtrue/churn50/mergetrue-2          	       5	  23919721 ns/op	13874624 B/op	       6 allocs/op
+BenchmarkLR207/skewtrue/churn50/mergetrue-2          	       5	  22310267 ns/op	13874624 B/op	       6 allocs/op
+BenchmarkLR207/skewtrue/churn50/mergetrue-2          	       5	  22578964 ns/op	13874624 B/op	       6 allocs/op
+BenchmarkLR207/skewtrue/churn200/mergefalse-2        	       2	  57466768 ns/op	30122176 B/op	       6 allocs/op
+BenchmarkLR207/skewtrue/churn200/mergefalse-2        	       2	  57060415 ns/op	30122176 B/op	       6 allocs/op
+BenchmarkLR207/skewtrue/churn200/mergefalse-2        	       2	  59716085 ns/op	30122176 B/op	       6 allocs/op
+BenchmarkLR207/skewtrue/churn200/mergetrue-2         	       3	  46906251 ns/op	16274880 B/op	       6 allocs/op
+BenchmarkLR207/skewtrue/churn200/mergetrue-2         	       3	  46731070 ns/op	16274880 B/op	       6 allocs/op
+BenchmarkLR207/skewtrue/churn200/mergetrue-2         	       3	  47562616 ns/op	16274880 B/op	       6 allocs/op
+BenchmarkLR207/skewtrue/churn800/mergefalse-2        	       2	  70311215 ns/op	30122176 B/op	       6 allocs/op
+BenchmarkLR207/skewtrue/churn800/mergefalse-2        	       2	  58827886 ns/op	30122176 B/op	       6 allocs/op
+BenchmarkLR207/skewtrue/churn800/mergefalse-2        	       2	  62160997 ns/op	30122176 B/op	       6 allocs/op
+BenchmarkLR207/skewtrue/churn800/mergetrue-2         	       1	 156041296 ns/op	25875904 B/op	       6 allocs/op
+BenchmarkLR207/skewtrue/churn800/mergetrue-2         	       1	 446246876 ns/op	25875904 B/op	       6 allocs/op
+BenchmarkLR207/skewtrue/churn800/mergetrue-2         	       1	 215670280 ns/op	25875904 B/op	       6 allocs/op
+PASS
+ok  	zeros3	9.317s
