@@ -7,6 +7,7 @@ p=Path(sys.argv[1]); modes=('windows','union','cover','whole','geometry')
 ident={}; obs=defaultdict(list)
 for log in sorted(list(p.glob('pin-*.log')) + list(p.glob('narrow-*.log'))):
  pin=log.stem.split('-')[-1]
+ if not pin.isdigit():continue
  raw=log.read_text()
  if '\nPASS\n' not in raw:
   assert log.name.startswith('pin-') and raw.count('    --- FAIL: TestLR282NativeParquetBatch/') == 1

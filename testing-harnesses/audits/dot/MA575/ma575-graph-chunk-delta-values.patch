@@ -1,0 +1,30 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -34580,7 +34580,7 @@
+ 		net int64
+ 		n   int64
+ 	}
+-	cd := map[[32]byte]*chunkDelta{}
++	cd := map[[32]byte]chunkDelta{}
+ 	for _, ch := range changes {
+ 		v := ch.v
+ 		if !v.loaded || !v.ok || v.sha != ch.sha || len(v.issues) > 0 {
+@@ -34595,14 +34595,14 @@
+ 			sum := [32]byte(v.sums[i*32 : i*32+32])
+ 			n := v.ends[i] - prev
+ 			prev = v.ends[i]
+-			e := cd[sum]
+-			if e == nil {
+-				e = &chunkDelta{n: n}
+-				cd[sum] = e
++			e, exists := cd[sum]
++			if !exists {
++				e.n = n
+ 			} else if e.n != n {
+ 				return res, "chunk length"
+ 			}
+ 			e.net += sign
++			cd[sum] = e
+ 		}
+ 	}
+ 	for sum, e := range cd {

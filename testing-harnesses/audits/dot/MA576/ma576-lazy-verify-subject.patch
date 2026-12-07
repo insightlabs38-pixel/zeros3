@@ -1,0 +1,13 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -36487,9 +36487,8 @@
+ 	}, (*packHandles).close,
+ 		func(h *packHandles, k int) {
+ 			id, m := manifests[k].uuid, manifests[k].manifest
+-			subject := "manifest " + id
+ 			add := func(kind, detail string) {
+-				found[k] = append(found[k], VerifyIssue{Kind: kind, Subject: subject, Detail: detail})
++				found[k] = append(found[k], VerifyIssue{Kind: kind, Subject: "manifest " + id, Detail: detail})
+ 			}
+ 			if testHook != nil {
+ 				fireTestHook(hookVerifyWholeObj)

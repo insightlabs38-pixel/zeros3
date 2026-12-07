@@ -1,0 +1,4 @@
+# MA574: one avoided Verify allocation per healthy manifest
+On exact MA570, candidate `17df417b13f27a5f381af06ca9961bedbe35c103fc065e066aceb529388e72b0` reduces healthy deep Verify allocation by ~552 KB per curl pass (11,494 distinct manifests) and ~64 KB per nginx pass (1,334), consistently with or without historical snapshot duplication. The allocation decrease is one per distinct manifest, ~48 bytes: consistent with avoiding prepared issue strings, no attributable second whole-digest allocation saving. Two pins and 864 exact Verify runs, 144 packed/blocked/loose/worker-cap checks, complete independent fresh reread, empty/multi/mismatched/malformed digest tests and producer guard passed. CPU mixed, no speed claim. [CPU 0](PIN0.tsv), [CPU 8](PIN8.tsv).
+
+Qualify only the lazy issue subject change above the new canonical MA573; leave fixed digest scratch out rather than select an unproven second change. See [MA576](../MA576/PLAN.md).
