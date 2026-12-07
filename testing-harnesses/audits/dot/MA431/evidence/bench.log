@@ -1,0 +1,66 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA431ConstantRuns/random/candidate0-2         	   40398	      5318 ns/op	2406.32 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/random/candidate0-2         	   40656	      5320 ns/op	2405.83 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/random/candidate0-2         	   40591	      5313 ns/op	2408.64 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/random/candidate0-2         	   39069	      5484 ns/op	2333.84 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/random/candidate0-2         	   40465	      5366 ns/op	2384.87 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/random/candidate1-2         	   36806	      5789 ns/op	2210.92 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/random/candidate1-2         	   39864	      5433 ns/op	2355.79 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/random/candidate1-2         	   39727	      7214 ns/op	1774.14 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/random/candidate1-2         	   39630	      5490 ns/op	2331.19 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/random/candidate1-2         	   38366	      5505 ns/op	2324.87 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/sparse/candidate0-2         	   40316	      5420 ns/op	2361.43 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/sparse/candidate0-2         	   40310	      5423 ns/op	2359.73 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/sparse/candidate0-2         	   37814	      5715 ns/op	2239.48 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/sparse/candidate0-2         	   40260	      5379 ns/op	2379.20 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/sparse/candidate0-2         	   40226	      5357 ns/op	2388.83 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/sparse/candidate1-2         	   97827	      2213 ns/op	5782.67 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/sparse/candidate1-2         	   90489	      2294 ns/op	5577.84 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/sparse/candidate1-2         	   65198	      3218 ns/op	3977.49 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/sparse/candidate1-2         	   93819	      2278 ns/op	5617.95 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/sparse/candidate1-2         	   93618	      2307 ns/op	5548.35 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/zero/candidate0-2           	    1951	    120547 ns/op	2174.62 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/zero/candidate0-2           	    1941	    115298 ns/op	2273.63 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/zero/candidate0-2           	    1908	    115120 ns/op	2277.14 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/zero/candidate0-2           	    1838	    115031 ns/op	2278.90 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/zero/candidate0-2           	    1822	    119485 ns/op	2193.95 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/zero/candidate1-2           	   10000	     20171 ns/op	12996.28 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/zero/candidate1-2           	   10240	     20394 ns/op	12854.25 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/zero/candidate1-2           	   10000	     28818 ns/op	9096.45 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/zero/candidate1-2           	   10000	     19726 ns/op	13289.59 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/zero/candidate1-2           	   10000	     22114 ns/op	11854.16 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/one/candidate0-2            	    1808	    125174 ns/op	2094.23 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/one/candidate0-2            	    1857	    115118 ns/op	2277.17 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/one/candidate0-2            	    1948	    115610 ns/op	2267.48 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/one/candidate0-2            	    1701	    113631 ns/op	2306.98 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/one/candidate0-2            	    1747	    122061 ns/op	2147.65 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/one/candidate1-2            	   10000	     22343 ns/op	11732.74 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/one/candidate1-2            	   10000	     20516 ns/op	12777.70 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/one/candidate1-2            	    9446	     28070 ns/op	9338.86 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/one/candidate1-2            	    9729	     21298 ns/op	12308.19 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431ConstantRuns/one/candidate1-2            	   10000	     20857 ns/op	12568.65 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431RealObjects/ENGINE_SOURCE/ref-2          	     121	   1761682 ns/op	2772.09 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431RealObjects/ENGINE_SOURCE/ref-2          	     122	   1745957 ns/op	2797.06 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431RealObjects/ENGINE_SOURCE/ref-2          	     100	   2158635 ns/op	2262.33 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431RealObjects/ENGINE_SOURCE/ref-2          	     100	   2184201 ns/op	2235.85 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431RealObjects/ENGINE_SOURCE/ref-2          	     120	   1794433 ns/op	2721.49 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431RealObjects/ENGINE_SOURCE/new-2          	     120	   1790330 ns/op	2727.73 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431RealObjects/ENGINE_SOURCE/new-2          	     121	   1788070 ns/op	2731.18 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431RealObjects/ENGINE_SOURCE/new-2          	     100	   4125752 ns/op	1183.67 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431RealObjects/ENGINE_SOURCE/new-2          	     120	   1780735 ns/op	2742.43 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431RealObjects/ENGINE_SOURCE/new-2          	     100	   1806256 ns/op	2703.68 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431RealObjects/GO_TOOL/ref-2                	      33	   6020668 ns/op	2847.22 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431RealObjects/GO_TOOL/ref-2                	      36	   5983770 ns/op	2864.78 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431RealObjects/GO_TOOL/ref-2                	      36	   6121600 ns/op	2800.28 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431RealObjects/GO_TOOL/ref-2                	      33	   5993181 ns/op	2860.28 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431RealObjects/GO_TOOL/ref-2                	      36	   5926135 ns/op	2892.64 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431RealObjects/GO_TOOL/new-2                	      34	   6265743 ns/op	2735.86 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431RealObjects/GO_TOOL/new-2                	      34	  17067688 ns/op	1004.36 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431RealObjects/GO_TOOL/new-2                	      34	   6830378 ns/op	2509.70 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431RealObjects/GO_TOOL/new-2                	      32	   6750316 ns/op	2539.46 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA431RealObjects/GO_TOOL/new-2                	      33	   6302474 ns/op	2719.91 MB/s	       0 B/op	       0 allocs/op
+PASS
+ok  	zeros3	13.950s

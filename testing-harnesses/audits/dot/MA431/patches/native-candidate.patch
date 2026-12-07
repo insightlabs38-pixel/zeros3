@@ -1,0 +1,50 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -662,6 +662,47 @@
+ // the final hash. Four bytes per step keep the rare-hit test off the
+ // dependency chain; a hit inside a step is located byte by byte.
+ func cdcScan(d []byte, i, end int, hash uint64, mask uint64) (int, uint64) {
++	if mask>>cdcMaskLookback != 0 {
++		return cdcScan4(d, i, end, hash, mask)
++	}
++	const probe = 1024
++	const repeatedByte = uint64(0x0101010101010101)
++	for i < end {
++		if end-i >= 64 {
++			word := binary.LittleEndian.Uint64(d[i : i+8])
++			b := d[i]
++			if word == uint64(b)*repeatedByte {
++				// Replay one full low-bit lookback before skipping. A cut inside
++				// this prefix (including a fixed zero state) must still be returned.
++				stop := i + cdcMaskLookback
++				if binary.LittleEndian.Uint64(d[i+8:i+16]) == word {
++					pos, h := cdcScan4(d, i, stop, hash, mask)
++					if pos >= 0 {
++						return pos, h
++					}
++					i, hash = stop, h
++					begin := i
++					for i+8 <= end && binary.LittleEndian.Uint64(d[i:i+8]) == word {
++						i += 8
++					}
++					// Reconstruct even the high bits, which can survive at the next
++					// mask or be observed by an exact scanner comparison.
++					gear := gearTable[b]
++					hash = ((hash + gear) << uint(i-begin)) - gear
++				}
++			}
++		}
++		stop := min(end, i+probe)
++		pos, h := cdcScan4(d, i, stop, hash, mask)
++		if pos >= 0 {
++			return pos, h
++		}
++		i, hash = stop, h
++	}
++	return -(end + 1), hash
++}
++
++func cdcScan4(d []byte, i, end int, hash uint64, mask uint64) (int, uint64) {
+ 	for ; i+4 <= end; i += 4 {
+ 		b := d[i : i+4 : i+4]
+ 		a, b1, c, d1 := gearTable[b[0]], gearTable[b[1]], gearTable[b[2]], gearTable[b[3]]

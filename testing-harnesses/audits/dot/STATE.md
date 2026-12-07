@@ -1,5 +1,5 @@
 # Audit checkpoint
-- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T09:11:08Z; lease until 2026-12-07T09:56:08Z.
+- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T09:19:51Z; lease until 2026-12-07T10:04:51Z.
 - MA374 and MA375 map/ordinal planning environments tested; validating monotone branch against native bundles.
 - MA380 native page revision allocation complete; exploring small logical pages over a consolidated physical layout.
 - LR203 and LR204 reproduce native physical packed-page economics and retention.
@@ -46,3 +46,4 @@
 - Exact DF48 selection extends through MA429. Seekable frame validation and member-map reuse pass native and focused race gates; public engine source remains untouched.
 - MA418 uninstrumented recovery candidate qualified separately. LR214 exact compact recipe preview and LR216 retention-aware placement study complete; neither adds a wire format or default.
 - MA430 bitpatch sparse/dense replay and MA433 translation member ordinals preserve exact verified outputs; both remain scoped at this checkpoint.
+- MA431 exact Gear run shortcut preserves golden cut boundaries but is not selected because the real Go executable control slowed. Testing gated dispatch and separate structured recipe improvements.
