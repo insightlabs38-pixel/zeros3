@@ -1,0 +1,15 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -46819,7 +46819,12 @@
+ 	p.ranges[b] = append(p.ranges[b], [2]int64{b.side.Offset + off, b.side.Offset + end})
+ }
+ 
++var ma357Observe func(map[*remoteBody][][2]int64)
++
+ func (p *remotePlan) flush() {
++	if ma357Observe != nil {
++		ma357Observe(p.ranges)
++	}
+ 	for b, rs := range p.ranges {
+ 		if st, err := remoteStoreFor(b.root); err == nil {
+ 			st.noteObject(b.side)

@@ -1,0 +1,46 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -46802,13 +46802,42 @@
+ }
+ 
+ func (p *remotePlan) flush() {
+-	for b, rs := range p.ranges {
++	type identity struct {
++		root, key, sum string
++		size           int64
++	}
++	type stitched struct {
++		b      *remoteBody
++		ranges [][2]int64
++	}
++	send := func(b *remoteBody, rs [][2]int64) {
+ 		if st, err := remoteStoreFor(b.root); err == nil {
+ 			st.noteObject(b.side)
+ 			st.prefetch(b.side.Key, b.side.ObjectSize, rs)
+ 		}
++	}
++	var groups map[identity]stitched
++	multi := len(p.ranges) > 1
++	for b, rs := range p.ranges {
++		if multi && strings.HasPrefix(b.side.Key, "bundles/") {
++			if groups == nil {
++				groups = make(map[identity]stitched)
++			}
++			k := identity{b.root, b.side.Key, b.side.ObjectSHA256, b.side.ObjectSize}
++			if g, ok := groups[k]; ok {
++				g.ranges = append(g.ranges, rs...)
++				groups[k] = g
++			} else {
++				groups[k] = stitched{b, rs}
++			}
++		} else {
++			send(b, rs)
++		}
+ 		delete(p.ranges, b)
+ 	}
++	for _, g := range groups {
++		send(g.b, g.ranges)
++	}
+ }
+ 
+ // ---- offload, recall and collection ------------------------------------------

@@ -1,0 +1,67 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -46802,13 +46802,63 @@
+ }
+ 
+ func (p *remotePlan) flush() {
+-	for b, rs := range p.ranges {
++	type identity struct {
++		root, key, sum string
++		size           int64
++	}
++	type stitched struct {
++		b      *remoteBody
++		ranges [][2]int64
++	}
++	send := func(b *remoteBody, rs [][2]int64) {
+ 		if st, err := remoteStoreFor(b.root); err == nil {
+ 			st.noteObject(b.side)
+ 			st.prefetch(b.side.Key, b.side.ObjectSize, rs)
+ 		}
++	}
++	var groups map[identity][]stitched
++	multi := len(p.ranges) > 1
++	for b, rs := range p.ranges {
++		if multi && strings.HasPrefix(b.side.Key, "bundles/") {
++			if groups == nil {
++				groups = make(map[identity][]stitched)
++			}
++			k := identity{b.root, b.side.Key, b.side.ObjectSHA256, b.side.ObjectSize}
++			groups[k] = append(groups[k], stitched{b, rs})
++		} else {
++			send(b, rs)
++		}
+ 		delete(p.ranges, b)
+ 	}
++	for _, group := range groups {
++		if len(group) == 1 {
++			send(group[0].b, group[0].ranges)
++			continue
++		}
++		var joined [][2]int64
++		for _, g := range group {
++			joined = append(joined, g.ranges...)
++		}
++		slices.SortFunc(joined, func(a, b [2]int64) int { return cmp.Compare(a[0], b[0]) })
++		// Combining adjacent page coverage cannot introduce a gap page.
++		// If we cannot show that, keep the original per-member plans.
++		dense := true
++		end := joined[0][1]
++		for _, r := range joined[1:] {
++			if r[0]/remotePageBytes > (end-1)/remotePageBytes+1 {
++				dense = false
++				break
++			}
++			end = max(end, r[1])
++		}
++		if dense {
++			send(group[0].b, joined)
++			continue
++		}
++		for _, g := range group {
++			send(g.b, g.ranges)
++		}
++	}
+ }
+ 
+ // ---- offload, recall and collection ------------------------------------------

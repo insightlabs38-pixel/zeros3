@@ -1,0 +1,26 @@
+=== RUN   TestMA357NativeBundleGeometry
+MA357 size=1200000 range=4096 repeat=0 requests=32 nonempty=32 bundle=0 multi=0 dense=0 potentialExtraPages=0 GET=41 cached=9
+MA357 size=1200000 range=4096 repeat=1 requests=32 nonempty=22 bundle=0 multi=0 dense=0 potentialExtraPages=0 GET=38 cached=32
+MA357 size=1200000 range=16384 repeat=0 requests=32 nonempty=32 bundle=0 multi=0 dense=0 potentialExtraPages=0 GET=19 cached=67
+MA357 size=1200000 range=16384 repeat=1 requests=32 nonempty=22 bundle=0 multi=0 dense=0 potentialExtraPages=0 GET=12 cached=115
+MA357 size=1200000 range=65536 repeat=0 requests=32 nonempty=32 bundle=0 multi=0 dense=0 potentialExtraPages=0 GET=16 cached=238
+MA357 size=1200000 range=65536 repeat=1 requests=32 nonempty=26 bundle=0 multi=0 dense=0 potentialExtraPages=0 GET=2 cached=199
+MA357 size=1200000 range=0 repeat=0 requests=8 nonempty=8 bundle=0 multi=0 dense=0 potentialExtraPages=0 GET=4 cached=697
+MA357 size=1200000 range=0 repeat=1 requests=8 nonempty=5 bundle=0 multi=0 dense=0 potentialExtraPages=0 GET=0 cached=35
+MA357HIST size=1200000 range=4096 requests=48 nonempty=46 bundle=36 multi=0 dense=0 potentialExtraPages=0 GET=41 cached=14
+MA357HIST size=1200000 range=65536 requests=48 nonempty=46 bundle=36 multi=0 dense=0 potentialExtraPages=0 GET=53 cached=219
+MA357HIST size=1200000 range=0 requests=48 nonempty=24 bundle=20 multi=0 dense=0 potentialExtraPages=0 GET=53 cached=1438
+MA357 size=2400000 range=4096 repeat=0 requests=32 nonempty=32 bundle=0 multi=0 dense=0 potentialExtraPages=0 GET=39 cached=11
+MA357 size=2400000 range=4096 repeat=1 requests=32 nonempty=22 bundle=0 multi=0 dense=0 potentialExtraPages=0 GET=40 cached=26
+MA357 size=2400000 range=16384 repeat=0 requests=32 nonempty=31 bundle=0 multi=0 dense=0 potentialExtraPages=0 GET=23 cached=74
+MA357 size=2400000 range=16384 repeat=1 requests=32 nonempty=22 bundle=0 multi=0 dense=0 potentialExtraPages=0 GET=28 cached=91
+MA357 size=2400000 range=65536 repeat=0 requests=32 nonempty=32 bundle=0 multi=0 dense=0 potentialExtraPages=0 GET=9 cached=230
+MA357 size=2400000 range=65536 repeat=1 requests=32 nonempty=27 bundle=0 multi=0 dense=0 potentialExtraPages=0 GET=7 cached=241
+MA357 size=2400000 range=0 repeat=0 requests=8 nonempty=8 bundle=0 multi=0 dense=0 potentialExtraPages=0 GET=28 cached=1269
+MA357 size=2400000 range=0 repeat=1 requests=8 nonempty=6 bundle=0 multi=0 dense=0 potentialExtraPages=0 GET=0 cached=490
+MA357HIST size=2400000 range=4096 requests=48 nonempty=48 bundle=0 multi=0 dense=0 potentialExtraPages=0 GET=49 cached=6
+MA357HIST size=2400000 range=65536 requests=48 nonempty=48 bundle=0 multi=0 dense=0 potentialExtraPages=0 GET=62 cached=250
+MA357HIST size=2400000 range=0 requests=48 nonempty=44 bundle=0 multi=0 dense=0 potentialExtraPages=0 GET=57 cached=4604
+--- PASS: TestMA357NativeBundleGeometry (3.14s)
+PASS
+ok  	zeros3	3.157s
