@@ -1,0 +1,8 @@
+=== RUN   TestFB09MetadataPagesMatchCheckpoint
+    zeros3_fb09_pages_test.go:61: exact checkpoint comparison checked 80 then 81 visible rows; rejected damaged and stale sidecars
+--- PASS: TestFB09MetadataPagesMatchCheckpoint (0.04s)
+=== RUN   TestFB09MetadataPageCanonicalOrderAndLimit
+    zeros3_fb09_pages_test.go:120: five insertion orders yielded one root; maximum all-missed-boundary page=65334 bytes (limit=65536)
+--- PASS: TestFB09MetadataPageCanonicalOrderAndLimit (0.13s)
+PASS
+ok  	zeros3	1.190s

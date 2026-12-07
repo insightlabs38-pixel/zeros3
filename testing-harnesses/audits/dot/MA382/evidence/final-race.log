@@ -1,0 +1,55 @@
+=== RUN   TestMA379PagedExactRetry
+=== RUN   TestMA379PagedExactRetry/true
+    ma379_paged_import_test.go:66: MA379 pages true mode 1 round 0 rows 4096 elapsed_us 179415 allocated_B 13976840
+    ma379_paged_import_test.go:66: MA379 pages true mode 1 round 1 rows 4096 elapsed_us 181068 allocated_B 13976312
+    ma379_paged_import_test.go:66: MA379 pages true mode 1 round 2 rows 4096 elapsed_us 178079 allocated_B 13971624
+--- PASS: TestMA379PagedExactRetry (1.29s)
+    --- PASS: TestMA379PagedExactRetry/true (1.12s)
+=== RUN   TestMA382PageScratch
+    ma382_page_encode_scratch_test.go:74: MA382 rows 8192 shape narrow mode 0 i 0 pages 108 elapsed_us 19649 alloc_B 903760
+    ma382_page_encode_scratch_test.go:74: MA382 rows 8192 shape narrow mode 2 i 1 pages 108 elapsed_us 18838 alloc_B 944464
+    ma382_page_encode_scratch_test.go:74: MA382 rows 8192 shape narrow mode 2 i 2 pages 108 elapsed_us 18524 alloc_B 944464
+    ma382_page_encode_scratch_test.go:74: MA382 rows 8192 shape narrow mode 0 i 3 pages 108 elapsed_us 18187 alloc_B 903760
+    ma382_page_encode_scratch_test.go:74: MA382 rows 8192 shape narrow mode 0 i 4 pages 108 elapsed_us 18447 alloc_B 903760
+    ma382_page_encode_scratch_test.go:74: MA382 rows 8192 shape narrow mode 2 i 5 pages 108 elapsed_us 18125 alloc_B 944464
+    ma382_page_encode_scratch_test.go:74: MA382 rows 8192 shape wide-dictionary mode 0 i 0 pages 145 elapsed_us 23893 alloc_B 2811016
+    ma382_page_encode_scratch_test.go:74: MA382 rows 8192 shape wide-dictionary mode 2 i 1 pages 145 elapsed_us 25024 alloc_B 2122984
+    ma382_page_encode_scratch_test.go:74: MA382 rows 8192 shape wide-dictionary mode 2 i 2 pages 145 elapsed_us 24163 alloc_B 2122984
+    ma382_page_encode_scratch_test.go:74: MA382 rows 8192 shape wide-dictionary mode 0 i 3 pages 145 elapsed_us 83716 alloc_B 2811016
+    ma382_page_encode_scratch_test.go:74: MA382 rows 8192 shape wide-dictionary mode 0 i 4 pages 145 elapsed_us 287139 alloc_B 2811016
+    ma382_page_encode_scratch_test.go:74: MA382 rows 8192 shape wide-dictionary mode 2 i 5 pages 145 elapsed_us 27121 alloc_B 2122984
+    ma382_page_encode_scratch_test.go:74: MA382 rows 8192 shape wide-keys mode 0 i 0 pages 168 elapsed_us 25486 alloc_B 1916328
+    ma382_page_encode_scratch_test.go:74: MA382 rows 8192 shape wide-keys mode 2 i 1 pages 168 elapsed_us 37186 alloc_B 1978856
+    ma382_page_encode_scratch_test.go:74: MA382 rows 8192 shape wide-keys mode 2 i 2 pages 168 elapsed_us 27363 alloc_B 1978856
+    ma382_page_encode_scratch_test.go:74: MA382 rows 8192 shape wide-keys mode 0 i 3 pages 168 elapsed_us 26306 alloc_B 1916328
+    ma382_page_encode_scratch_test.go:74: MA382 rows 8192 shape wide-keys mode 0 i 4 pages 168 elapsed_us 24439 alloc_B 1916328
+    ma382_page_encode_scratch_test.go:74: MA382 rows 8192 shape wide-keys mode 2 i 5 pages 168 elapsed_us 24819 alloc_B 1978856
+    ma382_page_encode_scratch_test.go:74: MA382 rows 32768 shape narrow mode 0 i 0 pages 415 elapsed_us 93899 alloc_B 3463432
+    ma382_page_encode_scratch_test.go:74: MA382 rows 32768 shape narrow mode 2 i 1 pages 415 elapsed_us 86037 alloc_B 3516392
+    ma382_page_encode_scratch_test.go:74: MA382 rows 32768 shape narrow mode 2 i 2 pages 415 elapsed_us 74331 alloc_B 3516392
+    ma382_page_encode_scratch_test.go:74: MA382 rows 32768 shape narrow mode 0 i 3 pages 415 elapsed_us 83970 alloc_B 3463432
+    ma382_page_encode_scratch_test.go:74: MA382 rows 32768 shape narrow mode 0 i 4 pages 415 elapsed_us 75195 alloc_B 3463432
+    ma382_page_encode_scratch_test.go:74: MA382 rows 32768 shape narrow mode 2 i 5 pages 415 elapsed_us 76270 alloc_B 3516392
+    ma382_page_encode_scratch_test.go:74: MA382 rows 32768 shape wide-dictionary mode 0 i 0 pages 555 elapsed_us 97343 alloc_B 11024608
+    ma382_page_encode_scratch_test.go:74: MA382 rows 32768 shape wide-dictionary mode 2 i 1 pages 555 elapsed_us 98982 alloc_B 8179120
+    ma382_page_encode_scratch_test.go:74: MA382 rows 32768 shape wide-dictionary mode 2 i 2 pages 555 elapsed_us 100490 alloc_B 8179120
+    ma382_page_encode_scratch_test.go:74: MA382 rows 32768 shape wide-dictionary mode 0 i 3 pages 555 elapsed_us 103764 alloc_B 11024608
+    ma382_page_encode_scratch_test.go:74: MA382 rows 32768 shape wide-dictionary mode 0 i 4 pages 555 elapsed_us 96707 alloc_B 11024608
+    ma382_page_encode_scratch_test.go:74: MA382 rows 32768 shape wide-dictionary mode 2 i 5 pages 555 elapsed_us 97056 alloc_B 8179120
+    ma382_page_encode_scratch_test.go:74: MA382 rows 32768 shape wide-keys mode 0 i 0 pages 659 elapsed_us 117673 alloc_B 7390200
+    ma382_page_encode_scratch_test.go:74: MA382 rows 32768 shape wide-keys mode 2 i 1 pages 659 elapsed_us 100645 alloc_B 7452760
+    ma382_page_encode_scratch_test.go:74: MA382 rows 32768 shape wide-keys mode 2 i 2 pages 659 elapsed_us 98176 alloc_B 7452760
+    ma382_page_encode_scratch_test.go:74: MA382 rows 32768 shape wide-keys mode 0 i 3 pages 659 elapsed_us 98615 alloc_B 7390200
+    ma382_page_encode_scratch_test.go:74: MA382 rows 32768 shape wide-keys mode 0 i 4 pages 659 elapsed_us 103027 alloc_B 7390200
+    ma382_page_encode_scratch_test.go:74: MA382 rows 32768 shape wide-keys mode 2 i 5 pages 659 elapsed_us 103086 alloc_B 7452760
+--- PASS: TestMA382PageScratch (3.95s)
+=== RUN   TestFB11SnapshotPageIndexGolden
+--- PASS: TestFB11SnapshotPageIndexGolden (0.00s)
+=== RUN   TestFB11SnapshotPagesAndPortableCompatibility
+    zeros3_fb11_test.go:181: reused 5 of 7 original pages and preserved exact portable bytes; corrupted page blocked GC
+--- PASS: TestFB11SnapshotPagesAndPortableCompatibility (0.36s)
+=== RUN   TestFB11SnapshotPageSweepRandomized
+    zeros3_fb11_test.go:340: 12 randomized snapshots, 432 mutations, 1135 exact retained roots; swept 13 orphan pages, kept 27
+--- PASS: TestFB11SnapshotPageSweepRandomized (0.28s)
+PASS
+ok  	zeros3	6.934s

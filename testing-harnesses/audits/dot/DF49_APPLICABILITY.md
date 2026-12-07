@@ -14,3 +14,9 @@ When DF49 closes, keep MA346 under an explicit live.g == nil guard. Leave graph-
 - MA347–MA352 and MA354 modify pack-index load/proof and span decode symbols outside the current graph patch. Reapply and requalify independently after closure. No change requested on the three protected branches.
 
 Cross-check the final upstream source: this note is not a replacement for the final pinned audit.
+
+## Active confirmation handoff, Dec 7 07:38Z
+
+DF49's active [confirmation heartbeat](https://github.com/insightlabs38-pixel/zeros3/commit/bc1fc46048933e268f6c91444df7a61a9040fb1c) reports h49 R1–R10 passed; sweeps are still running and the lease remains active. This is not a closed baseline. The native one-versus-eight read-order ablation in [MA369](MA369/README.md) independently supports keeping canonical order: after planning cost, sorting loses to eight handles in the warm case.
+
+The active eight-handle type uses pack state plus an eight-element table, not the audit overlay's single h.f/h.pack fields. When reapplying the audited proof-window fast path, the window must match the actual current file pointer for that exact pack and pack state. Keep proof/work buffers operation-scoped once per handle owner, not multiplied across eight files. Requalify seal/reopen errors, active generation replacement, alternate physical copies, and FD ceilings before selecting. MA378's decoded-only catalog path does not change project/graph-backed scans that don't call it. Neither the bundle/delta selection series nor the metadata packing research should be reported as a DF49 graph speedup.

@@ -1,0 +1,93 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -21375,7 +21375,29 @@
+ }
+ 
+ func (p *metadataPageRows) encode(level uint8, dictionary []string) ([]byte, error) {
+-	out := make([]byte, metaPageHeader, metaPageHeader+len(p.body)+32)
++	return p.encodeScratch382(level, dictionary, nil, false)
++}
++
++func (p *metadataPageRows) encodeScratch382(level uint8, dictionary []string, storage []byte, rightSize bool) ([]byte, error) {
++	var out []byte
++	if rightSize {
++		uvlen := func(v uint64) int { return max(1, (bits.Len64(v)+6)/7) }
++		need := metaPageHeader + len(p.body) + uvlen(uint64(p.rowCount)) + uvlen(uint64(len(dictionary)))
++		for _, text := range dictionary {
++			need += uvlen(uint64(len(text))) + len(text)
++		}
++		if need > metaPageLimit {
++			return nil, errors.New("metadata page exceeds its hard byte limit")
++		}
++		if cap(storage) >= need {
++			out = storage[:metaPageHeader]
++			clear(out)
++		} else {
++			out = make([]byte, metaPageHeader, need)
++		}
++	} else {
++		out = make([]byte, metaPageHeader, metaPageHeader+len(p.body)+32)
++	}
+ 	copy(out, metaPageMagic)
+ 	out[4] = level
+ 	out = binary.AppendUvarint(out, uint64(p.rowCount))
+@@ -21398,12 +21420,22 @@
+ 	dictBytes         int
+ 	previous, scratch []byte
+ 	leaves            []metadataPageNode
++	encoded382        []byte
++	borrowedEmit382   bool
+ }
+ 
+ func newMetadataTree(key [32]byte, emit func([32]byte, []byte) error) *metadataTreeBuilder {
+ 	return &metadataTreeBuilder{boundary: hmac.New(sha256.New, key[:]), emit: emit, dictionary: newNSDict(nil)}
+ }
+ 
++// Use only for synchronous writers that consume or copy emitted bytes before
++// returning. General callbacks may retain the returned page bytes.
++func newMetadataTreeBorrowed382(key [32]byte, emit func([32]byte, []byte) error) *metadataTreeBuilder {
++	b := newMetadataTree(key, emit)
++	b.borrowedEmit382 = true
++	return b
++}
++
+ func (b *metadataTreeBuilder) cut(key []byte, bytes int) bool {
+ 	if bytes < metaPageTarget {
+ 		return false
+@@ -21416,7 +21448,7 @@
+ }
+ 
+ func (b *metadataTreeBuilder) page(rows *metadataPageRows, level uint8, dictionary []string, entries uint64) (metadataPageNode, error) {
+-	data, err := rows.encode(level, dictionary)
++	data, err := rows.encodeScratch382(level, dictionary, b.encoded382, b.borrowedEmit382)
+ 	if err != nil {
+ 		return metadataPageNode{}, err
+ 	}
+@@ -21424,6 +21456,9 @@
+ 	if err := b.emit(sum, data); err != nil {
+ 		return metadataPageNode{}, err
+ 	}
++	if b.borrowedEmit382 {
++		b.encoded382 = data[:0]
++	}
+ 	return metadataPageNode{first: rows.first, sum: sum, rows: entries}, nil
+ }
+ 
+@@ -21660,7 +21695,7 @@
+ 	if _, err := io.WriteString(w, metadataArchiveMagic); err != nil {
+ 		return err
+ 	}
+-	b := newMetadataTree(key, func(_ [32]byte, page []byte) error {
++	b := newMetadataTreeBorrowed382(key, func(_ [32]byte, page []byte) error {
+ 		var head [4]byte
+ 		binary.LittleEndian.PutUint32(head[:], uint32(len(page)))
+ 		if _, err := w.Write(head[:]); err != nil {
+@@ -61169,7 +61204,7 @@
+ 	dir := filepath.Join(s.root, snapshotPagesDir)
+ 	// Existing page bytes are still compared exactly; only scratch is shared.
+ 	var compare bytes.Buffer
+-	b := newMetadataTree(key, func(sum [32]byte, body []byte) error {
++	b := newMetadataTreeBorrowed382(key, func(sum [32]byte, body []byte) error {
+ 		path := filepath.Join(dir, hex.EncodeToString(sum[:]))
+ 		prior, err := readSnapshotOwned113(path, metaPageLimit, &compare)
+ 		if err == nil {

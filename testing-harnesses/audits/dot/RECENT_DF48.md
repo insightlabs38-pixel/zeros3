@@ -50,3 +50,5 @@
 - MA378 validates paged snapshot identity without allocating the unused portable copy for logical readers. Raw selected SHA-256 c696b747272c7f4407ff71660d11f132f21b4ba7621a28b2d89ec878e31eaa9d. Apply [MA378](MA378/patches/selected.patch) after MA377.
 
 - MA379 compares then validates exact portable paged bundle retries without a second materialized frame. Raw selected SHA-256 d6e8e93c57237025bfffd1a8ff2cd44c01084b966e38c88c2f307301ca8f4291. Apply [MA379](MA379/patches/selected.patch) after MA378.
+
+- MA382 bounds encoding scratch in synchronous metadata page writers without changing page bytes. Raw selected SHA-256 bfd298f89f861a4cceae489c3b4c49c9cb70b9a0bde18fda537238f80c38a809. Apply [MA382](MA382/patches/selected.patch) after MA379.

@@ -1,0 +1,63 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -21375,7 +21375,29 @@
+ }
+ 
+ func (p *metadataPageRows) encode(level uint8, dictionary []string) ([]byte, error) {
+-	out := make([]byte, metaPageHeader, metaPageHeader+len(p.body)+32)
++	return p.encodeScratch382(level, dictionary, nil, false)
++}
++
++func (p *metadataPageRows) encodeScratch382(level uint8, dictionary []string, storage []byte, rightSize bool) ([]byte, error) {
++	var out []byte
++	if rightSize {
++		uvlen := func(v uint64) int { return max(1, (bits.Len64(v)+6)/7) }
++		need := metaPageHeader + len(p.body) + uvlen(uint64(p.rowCount)) + uvlen(uint64(len(dictionary)))
++		for _, text := range dictionary {
++			need += uvlen(uint64(len(text))) + len(text)
++		}
++		if need > metaPageLimit {
++			return nil, errors.New("metadata page exceeds its hard byte limit")
++		}
++		if cap(storage) >= need {
++			out = storage[:metaPageHeader]
++			clear(out)
++		} else {
++			out = make([]byte, metaPageHeader, need)
++		}
++	} else {
++		out = make([]byte, metaPageHeader, metaPageHeader+len(p.body)+32)
++	}
+ 	copy(out, metaPageMagic)
+ 	out[4] = level
+ 	out = binary.AppendUvarint(out, uint64(p.rowCount))
+@@ -21398,6 +21420,7 @@
+ 	dictBytes         int
+ 	previous, scratch []byte
+ 	leaves            []metadataPageNode
++	encoded382        []byte
+ }
+ 
+ func newMetadataTree(key [32]byte, emit func([32]byte, []byte) error) *metadataTreeBuilder {
+@@ -21415,8 +21438,10 @@
+ 	return sum[0]&15 == 0
+ }
+ 
++var ma382Mode int
++
+ func (b *metadataTreeBuilder) page(rows *metadataPageRows, level uint8, dictionary []string, entries uint64) (metadataPageNode, error) {
+-	data, err := rows.encode(level, dictionary)
++	data, err := rows.encodeScratch382(level, dictionary, b.encoded382, ma382Mode != 0)
+ 	if err != nil {
+ 		return metadataPageNode{}, err
+ 	}
+@@ -21424,6 +21449,9 @@
+ 	if err := b.emit(sum, data); err != nil {
+ 		return metadataPageNode{}, err
+ 	}
++	if ma382Mode == 2 {
++		b.encoded382 = data[:0]
++	}
+ 	return metadataPageNode{first: rows.first, sum: sum, rows: entries}, nil
+ }
+ 
