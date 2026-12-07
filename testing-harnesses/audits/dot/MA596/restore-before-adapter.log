@@ -1,0 +1,12 @@
+# zeros3 [zeros3.test]
+./zeros3_df23_cold_linux_test.go:59:41: remoteReadIndexes.order undefined (type remoteIndexCache149 has no field or method order)
+./zeros3_df23_cold_linux_test.go:59:73: cannot use map[remoteReadIndexKey]*remoteReadIndex{} (value of type map[remoteReadIndexKey]*remoteReadIndex) as map[remoteReadIndexKey]*remoteIndexNode149 value in multiple assignment
+./zeros3_df23_test.go:175:41: remoteReadIndexes.order undefined (type remoteIndexCache149 has no field or method order)
+./zeros3_df23_test.go:175:73: cannot use map[remoteReadIndexKey]*remoteReadIndex{} (value of type map[remoteReadIndexKey]*remoteReadIndex) as map[remoteReadIndexKey]*remoteIndexNode149 value in multiple assignment
+./zeros3_df23_test.go:234:29: ri.entries undefined (type *remoteReadIndex has no field or method entries)
+./zeros3_df23_test.go:256:43: ri.entries undefined (type *remoteReadIndex has no field or method entries)
+./zeros3_df23_test.go:257:24: ri.entries undefined (type *remoteReadIndex has no field or method entries)
+./zeros3_df23_test.go:259:28: ri.entries undefined (type *remoteReadIndex has no field or method entries)
+./zeros3_df23_test.go:486:41: remoteReadIndexes.order undefined (type remoteIndexCache149 has no field or method order)
+./zeros3_df23_test.go:486:73: cannot use map[remoteReadIndexKey]*remoteReadIndex{} (value of type map[remoteReadIndexKey]*remoteReadIndex) as map[remoteReadIndexKey]*remoteIndexNode149 value in multiple assignment
+./zeros3_df23_test.go:486:41: too many errors
