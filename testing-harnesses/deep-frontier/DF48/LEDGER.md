@@ -42,3 +42,23 @@
   closures depend on mutable records, not only on the manifest digest; maintSelectPacks and dead-file listing are
   O(store) independently. Recorded as D48-I1/I2 with the measured residual.
 - D48-D5 (not pursued): precise purge instead of wholesale purge on prune (D48-I3).
+
+## Milestones
+- h48 (frozen 1b6a71c, candidate 35e458c1; raw/h48/rules.txt): R1-R5, R7 PASS; R6 FAIL (small 169 -> 244 MiB).
+- h48b (frozen 3d1233c5, compact memo 561b3d92; raw/h48b/rules.txt): R4, R5, R6 FAIL; rejected, diff kept in
+  code/h48b-compact-memo.diff. Final engine = h48 candidate + memo cost estimate 264 -> 414 B per single-chunk
+  entry (measured, raw/phaseA/memo-inuse.txt) + source-map renumbering: 2c18b77d.
+- Mutants (raw/mutants.txt): 4/4 killed on 561b3d92 and on the final engine.
+- Fast PASS (raw/fast/fast.log, after source-map renumbering; attempt 1 failed on lab .go files in the harness dir
+  and on the map, fixed by renaming to .go.txt and renumbering).
+- Root-qualify attempt 1 PASS (raw/qual-attempt1, test binary ebc7c4eb). Authority attempt 1 FAIL, 4 hook-lane
+  failures (raw/authority-attempt1; diagnosis in README; raw/flakes). The DF48 damage test was fixed (test only;
+  production binary unchanged 2700ff74).
+- Root-qualify PASS at test binary 133424d3 (raw/qual): 2286 = 2038 + 248, +6 DF48 tests, none removed, no
+  PASS->SKIP; costs and baseline-normal.tsv refreshed. Authority PASS, no acknowledgement (raw/authority): hook
+  1929 + 237, native 109 + 11; G1 ledger exit 0 (raw/authority/g1-ledger.txt).
+- Static (raw/static.txt): reproducible build 8c53f481, standard library only, identities clean, no trailers.
+- Targeted race (raw/race): 68 selected, 65 pass, 3 skip, 0 failing. Fuzz 318k execs / 30 s, no failure.
+- Audit check at closure: audit/df-f7-f14 still b965e7f6 (no Duet successor evidence); audit/dot f92653c2 (read only).
+- Close: DF48_PARTIAL. Adopted: mark memo for scheduled passes, lean exact analysis, gate inputs. Failed rule: h48 R6
+  (resident heap). Principal open question: O(changes) mark (D48-I1). Successor not launched; lease released.

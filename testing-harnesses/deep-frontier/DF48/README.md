@@ -38,7 +38,27 @@ is not built. No format change. Engine `zeros3.go` `2c18b77d…` (h48 candidate 
   what is kept. No h48 cell reaches the budget under either estimate.
 
 ## Correctness and qualification
-QUAL_PLACEHOLDER
+- Tests `TestDF48*`: memo vs fresh vs full scan at every rotation slice over overwrite, snapshot, delete, prune,
+  multipart, duplicate content and maintenance; damage refused at once by explicit passes; scheduled passes keep
+  the intact live set and find the damage within one rotation, then drop the memo; prune forget; budget; gate
+  inputs; lean-decoder fuzz vs the original. Four mutants, each killed on the final engine (`raw/mutants.txt`).
+- Fast PASS. Root-qualify (strict) PASS: 2286 = 2038 pass + 248 policy skip. +6 DF48 tests, none removed, no
+  PASS->SKIP. Costs and baseline refreshed. Test binary `133424d3…`, production binary `2700ff74…`.
+- Authority, attempt 1 (`raw/authority-attempt1`): the hook lane had 4 failures.
+  - The new DF48 damage test assumed manifest CDC chunks are live, but under the hook bodies root the objects. It
+    now compares reuse marks with the intact store's fresh mark.
+  - FB03 and B4InFlightPutAcrossPass are known hook artifacts (DF40-DF47; DF41/DF44 acknowledged B4 with the same
+    signature).
+  - DF46ColdCarryRefusesDamage fails under the hook on DF47 as well: 1/16 there, 2/22 on DF48 (`raw/flakes`).
+  - Attempt 2 (new test binary) PASS with no acknowledgement. Hook lane 1929 pass + 237 skip; native 109 + 11.
+    G1 ledger exit 0 (305 tests, 36 invariants).
+- Static checks (`raw/static.txt`): gofmt and vet pass, standard library only. The `-trimpath` build is
+  reproducible (`8c53f481…`). Every commit in 7c4bd244..HEAD is by insightlabs38-pixel, with no trailers.
+- Targeted race (`raw/race`): 68 selected (DF48, FB03 gate and maintenance, B4, DF27, DF41, DF43, verify,
+  reachability, prune), 65 pass and 3 skip, none failing. Fuzz `FuzzDF48BinaryManifestRows`: 318k execs in 30 s
+  (`raw/fuzz.txt`).
+- Not applicable: compatibility lanes (no persistent format; the memo is never written), SIGKILL lanes (no durable
+  state changed). NOT RUN: full race, multi-hour lab, remote/WAN and real cloud (remote code unchanged).
 
 ## Not solved (IDEAS.md)
 - O(changes) mark (I1/I2): roots are still enumerated, and closures still merged and pack records walked, every
