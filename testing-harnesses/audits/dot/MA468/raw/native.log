@@ -1,0 +1,40 @@
+=== RUN   TestMA468ParseCost
+=== RUN   TestMA468ParseCost/admission-control
+    ma468_parquet_parse_cost_test.go:83: plain store preserves 1183853 bytes; structured column limit 1024
+=== RUN   TestMA468ParseCost/pa_snappy_v2.parquet
+    ma468_parquet_parse_cost_test.go:64: recipe_B=4905 members=11 cols=8 segments=47
+=== RUN   TestMA468ParseCost/pa_snappy_v1.parquet
+    ma468_parquet_parse_cost_test.go:64: recipe_B=4753 members=11 cols=8 segments=47
+=== RUN   TestMA468ParseCost/pa_none_plain.parquet
+    ma468_parquet_parse_cost_test.go:64: recipe_B=4081 members=11 cols=8 segments=26
+=== RUN   TestMA468ParseCost/pa_zstd_v1.parquet
+    ma468_parquet_parse_cost_test.go:64: recipe_B=4796 members=43 cols=8 segments=47
+=== RUN   TestMA468ParseCost/pa_lz4_raw.parquet
+    ma468_parquet_parse_cost_test.go:64: recipe_B=5084 members=11 cols=8 segments=47
+=== RUN   TestMA468ParseCost/nullable_plain.parquet
+    ma468_parquet_parse_cost_test.go:64: recipe_B=1202 members=6 cols=4 segments=6
+=== RUN   TestMA468ParseCost/nullable_snappy.parquet
+    ma468_parquet_parse_cost_test.go:64: recipe_B=1795 members=6 cols=4 segments=10
+=== RUN   TestMA468ParseCost/pa_rg500.parquet
+    ma468_parquet_parse_cost_test.go:64: recipe_B=8518 members=11 cols=8 segments=92
+=== RUN   TestMA468ParseCost/wide-16-i32.parquet
+    ma468_parquet_parse_cost_test.go:64: recipe_B=1271 members=16 cols=16 segments=18
+=== RUN   TestMA468ParseCost/wide-128-i32.parquet
+    ma468_parquet_parse_cost_test.go:64: recipe_B=9902 members=128 cols=128 segments=130
+=== RUN   TestMA468ParseCost/wide-1024-i32.parquet
+    ma468_parquet_parse_cost_test.go:64: recipe_B=33558 members=1025 cols=1024 segments=1026
+--- PASS: TestMA468ParseCost (0.19s)
+    --- PASS: TestMA468ParseCost/admission-control (0.02s)
+    --- PASS: TestMA468ParseCost/pa_snappy_v2.parquet (0.01s)
+    --- PASS: TestMA468ParseCost/pa_snappy_v1.parquet (0.01s)
+    --- PASS: TestMA468ParseCost/pa_none_plain.parquet (0.00s)
+    --- PASS: TestMA468ParseCost/pa_zstd_v1.parquet (0.10s)
+    --- PASS: TestMA468ParseCost/pa_lz4_raw.parquet (0.01s)
+    --- PASS: TestMA468ParseCost/nullable_plain.parquet (0.00s)
+    --- PASS: TestMA468ParseCost/nullable_snappy.parquet (0.00s)
+    --- PASS: TestMA468ParseCost/pa_rg500.parquet (0.01s)
+    --- PASS: TestMA468ParseCost/wide-16-i32.parquet (0.00s)
+    --- PASS: TestMA468ParseCost/wide-128-i32.parquet (0.00s)
+    --- PASS: TestMA468ParseCost/wide-1024-i32.parquet (0.01s)
+PASS
+ok  	zeros3	0.206s
