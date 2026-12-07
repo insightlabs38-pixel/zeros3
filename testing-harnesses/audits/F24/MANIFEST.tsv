@@ -1,0 +1,274 @@
+path	bytes	sha256	purpose
+DECISIONS.md	9599	549118d45fbc329ecd39f38cc04236608c9470ef75f705f0597b07200bbb2aa8	run decisions D01-D20, dispositions, unqualified operations, ranked fixes
+F22_F24_SYNTHESIS.md	6720	9affe928c1e326ac18f00c613c528a76b7c487fb0374b10e13206095dac7ec84	debts, patches and handoffs across F22-F24
+FAILURE_MODEL.md	4463	24ab6b582206efaa1e11b43f3ada1e4ea27de7b7aa5cace9d0a327a3ead096ea	contract, oracle, fault classes, weakest areas
+FAULT_MATRIX.tsv	453680	55c8da52d2a82113fb139690cd4bc15d0d6afd28ad2a7614e63d6e8d2530afe5	every fault row: cut, reached boundary, acknowledged set, outcome, evidence
+FINDINGS.jsonl	16893	08753f0895ec18ce3b8bf2b0f9af08b55e5481afb67c0e78ffaab630c35b8d8b	findings F24-001..014 (JSON lines)
+FINDINGS.tsv	14239	144fc9fc8a6127cc2f73d0d39368b26cb36781014ceca68705c1eba7f0d06906	findings F24-001..014
+HANDOFF.tsv	2623	2dd1314596e5d83ca049f3deee2ae426451640f77c6e762d635cd78acfcd6e2f	handoff rows F24-H01..H09
+HOLDOUT.md	8792	7a2cf546dd0e22e9423b821db888e5edaceba497d82a6d417fe7aa5ca9c78dd8	frozen holdout rules (711cd5fd) and appended results
+IDEAS.md	7359	5622444f250cc0cd37414f78f473cfe7a9bdfee9f7b78616ac9aa5375d288559	ideas F24-I001..I014
+METHOD.md	4387	a96e9cd00bbe0e0c24ca9c35d51be4fc3ab82a7852bf3f87ef7a3dcfafa62b71	method, oracle, fault injection, timing, exclusions
+README.md	3868	597274c6d17c1e311eabaec83e020a378c7892ec170c0e538744aa625abc70c8	verdict, answer, findings, NOT RUN, file map
+RECONCILIATION.md	8569	0f512e02a7810088602ee043ce89726aea3b8e366efc82119bebf48fa246d978	pins, toolchain, DF changes, earlier items and handoff mapping
+RECOVERY_COST.tsv	12265	250df9845d029c3c57bc6cbdff4c168ca954029fad41436d9813f1dbefd67243	open, replay, verify, gc and pass cost at 10^4-10^6 objects
+REPRODUCE.md	4819	d37029e5f8b093f52f0e37e3fb48b9187b77eced953c9af8a2ecee07cd8bef6b	commands for every lane, the holdout, mutants, patch and tables
+TRANSITIONS.tsv	7143	729b9f099059d0dd00413850de307166e8de49849deaa0fe19673c69730cd878	durable transitions T01-T18 with barriers and fallbacks
+code/checkpoint.sh	1865	54fd79df81c50d802e6a47c90af8275f836ebad3e87659e39114441f9980479b	harness script
+code/cmdtrace.sh	1686	93bddaf09015157aa807443149cc42bac2fbfc4a5a78739954c16139c7f8c984	harness script
+code/d1_boot.py	10698	f6a7c9260946e76d5984039ab51bc16ef8e52bfa4f9f0e636ce554642d625a61	harness script
+code/d1_cli.py	3806	2acaa5c90f3787504bf48c16adff1b2549098d12c8df97d37acc7f06680899f2	harness script
+code/d1_compat.py	5103	d1c3526f6e3fa3cbbe60f07554f0e0120344774fd4beff55ef26d6b2f8848a7a	harness script
+code/d1_power.py	10107	6ea948838c6112e7dd83f599b9c30cfd286eda5efebbf45974cfd71be4350d82	harness script
+code/d1_serve.py	7345	23f513653285514464e084726350af0afa5f98ddc4192cfff50286690e16269f	harness script
+code/d2_damage.py	9601	cd1ee5fe49ed85c4dd79740caca9af483cdb20f16310b9c546971b43f2dd2dc6	harness script
+code/d2_maint.py	5407	ff467398cc8cc38cbadfbbbadb0ebc40c17f38533b7b1a6974b67bedf48d957d	harness script
+code/d3_remote.py	32482	92d43356498becb67e70a3acbddbb2f67e931e2feb4cb8594a91e726e55f1002	harness script
+code/d4_limits.py	7587	69b69bba2297f479b9b32c5fb37d06aa9672a13dc13dce237abbd74003233ce2	harness script
+code/d4_space.py	8747	7ec9bf1be4982f33216520cb40fc53c74500af44a97b1f8dff7ecb1023928dfb	harness script
+code/d4_space.sh	451	1f7e2f53074ce4de6efa8e5095f5d2710839bb7c9b42e11e4dc19b2309cac290	harness script
+code/d7_cost.py	7750	f3d82aaac73ee6803742ab080602e446ff7d4c7412d206c0c6b26e697d546728	harness script
+code/d7_deep.py	5120	06305118ef750e8fb3b177c4256a43b7314715ab2d1f18fd6ff45f057723f0d4	harness script
+code/d7_oom.py	1982	44ddf78fdc32b649a4093d5813a9eeaf5514e8f56559e3257e994c882106123f	harness script
+code/f24c/go.mod	21	5a07b208308bc0075541c9aa2cda3252c3b227a5decb77a38ee137c37c908f74	ledger oracle (independent SigV4 client)
+code/f24c/main.go	40123	47560aaf9f925520abe4e5f4fc3f7c02136ff170b9c0705e77a1715678c9636c	ledger oracle (independent SigV4 client)
+code/f24cut/go.mod	23	337bf8690e24df09ce645d8f8352855d1e7458ee1f7680ec2bff25ef3f808bc1	global-order syscall cut tool
+code/f24cut/main.go	7390	a3c2122c52a34e7e9d2adc91b628f316e16f8c18e94b1de46f355b3abdf97f6e	global-order syscall cut tool
+code/f24lib.sh	3950	45c6f66865809bff82c893535d76c677eccf47240197e7f9ca9bac716525c90b	harness script
+code/f24net/go.mod	23	69e1accac43bbe3fd3cff1a3fb91917f0cb53047b43c9c88057a1459a6b640b5	remote fault proxy
+code/f24net/main.go	10730	703401b67a2444fd2957d00dc645b2f0dbb67546acf192bd40098d4d6875117a	remote fault proxy
+code/fault_matrix.py	5923	7d0b494b1bd23cf157e69dc84222ad965e27872d9adcf8e6b3d8186b6f79f266	harness script
+code/findings_table.py	15342	f0ed1087b5f7f260363d71a17a00d020a402c7db0ab2c61a750cea09281d9066	harness script
+code/h1_seq.py	4025	8296eee42be1c38f4fdd9d312ddf248cc51142e2dfbaffee16722da0bf41ae46	harness script
+code/h2_after_remote.py	2429	305b6d2a98e17d5f2467be3bf53b9ebda9d6337e5ba18cae2a21c5e958ade2d8	harness script
+code/h3_concurrent.py	9104	6f9a0c73bbbcbd0fcc35168bc95d995d4e2ab6b9cb01431bbe48d93e929951d5	harness script
+code/h3b_recheck.py	2635	116c354b500a470e6236cf2964624390569455d7d3d53bfc86e77ccb673921e8	harness script
+code/h4.sh	465	b0d1c460eee69115b07a18c966cbd14ce2b8c43792c4e17e8dc7abd5779a5af2	harness script
+code/h4_pressure.py	7116	a402154ce34540d662c5d1a72535a2df94881a6f6b09378f52e66ed7ff0b6721	harness script
+code/h5_old.py	6837	094823af7ecfe4a7700ccd21f772a4b97b844eddcb616b899ff359a3e228e12e	harness script
+code/h5_sealed.py	2889	d8368fb2254c5ce5376845a1725ec699a131c0e622741bac637d693704488c31	harness script
+code/h6_m2_sweep.py	3898	d32bff80009cbc79d6e01c13dfcd6643e0e50e277747285d0846b08e34bbaa74	harness script
+code/h7.sh	873	18e1cdcb2be8044dafb0cb9462223092590ee71d139075009ecb8938c0aea86f	harness script
+code/lanes.py	12894	08b5a2eb489274449d32516db19c15aa799ee3ecca9a7adc1bff5ac0d9389f72	harness script
+code/optrace.sh	2160	ea31f491071c712ed73bb7e2fbf6a19905b23f3e3e0f22110877b3b47cb5ec94	harness script
+code/raw_sync.py	1412	10ac4552082e7e303574c52c75a2d6ad72cee1cd70cebbbb068b9eede601df7f	harness script
+code/recovery_cost.py	4789	4b9afb99593a8961a0711f81504621ab3e89f28342fb150375524232d8ddc893	harness script
+code/renewer.sh	465	a2c3d3a5f3cac38262508c1fd959178b3bcf2def18a59a8837847a00f092e80f	harness script
+code/tracesum.py	1924	b9f37dc5c03bd7aac22e4462ec636a06848b9e989743de6c6efbfe4c9c843c25	harness script
+code/vid24.sh	1837	ffc4e0ef35350a8933eab2c2077fe7f9d8349b7ffa6748c40188e1bd458eefcc	harness script
+code/vid24_prune.sh	1599	6d280beaebc77273fdc7dc7c105ae0a1cf0430c97d8ca0026568f87a47bd39a1	harness script
+patches/F24-001-versionid-refusal.logic-only.patch	3835	ec833ef99f773bbd2d575003929c3edd40d699f8fedf179585529570b81e3f6d	F24-001 patch, map tool or manifest
+patches/F24-001-versionid-refusal.patch	10236	b7e426e21cc2647cc91010a651be85eff4862af6ad7ce1c32e0e6a3b5b3edda5	F24-001 patch, map tool or manifest
+patches/MANIFEST.md	3815	570e9bcfc8de4b8fbc30effdaec76522da6e06edf9f3d5a6bc35d9ac7c84830c	F24-001 patch, map tool or manifest
+patches/mutants/M1.diff	580	bd43deebb36bf591f9c672a2015ad8bce91c31fc642f475d128c4e566ebca509	unsafe counterexample mutant (scratch only)
+patches/mutants/M2.diff	1295	8d94f28224251d2d6e3409b40c65c191a8c88a94ae98ab5cdcc53253a9de1623	unsafe counterexample mutant (scratch only)
+patches/mutants/M3.diff	1282	757c0f47ca85892814b89305e20be299c5ade6dd49e76cb90594aa256fa72a84	unsafe counterexample mutant (scratch only)
+patches/mutants/M4.diff	749	9cc18a3702f9d5388f1b1e93c1d35fd45f3a36da402674eb68ad873c65c25448	unsafe counterexample mutant (scratch only)
+patches/mutants/M5.diff	524	d1146f938560b24d97ab902edaa35433b7b8cd3927d8c8a84a6439e22cc04b20	unsafe counterexample mutant (scratch only)
+patches/tocshift.py	1016	baa04f5d24db5ea499166e4d9feb0783260f39a92a2760b8dce714fda079f377	F24-001 patch, map tool or manifest
+raw/ctrace/l.jsonl	128857	ba30efd74753a45f1e62efa66350d2c4baaa17a64c56c50850a4ddf2244682d0	receipt: ctrace
+raw/ctrace/out/compact.out	240	b80b5211a727b6b5acf466395941390ee7c1b0d9960798b1220ec55a959bdc6a	receipt: ctrace
+raw/ctrace/out/gc.out	599	7605458a0148b7c14b335fa9d2a2fd93852c87674b60c9842351fe9fdf98e29c	receipt: ctrace
+raw/ctrace/out/open_verify.out	372	aeec03154f0f891319f1ac84187d003401a91f4778ee1bb73469737b137cbdf2	receipt: ctrace
+raw/ctrace/out/prune.out	302	8c4162af71056676febe1e6232e3ef745d0a1a945ee4ba72d4f0e442371efe9f	receipt: ctrace
+raw/ctrace/out/repack.out	1029	52757317204879ec43bb21a9e6d32f82e7b2a71d9ec3f011b0130121e203873e	receipt: ctrace
+raw/ctrace/out/seal.out	312	851808cd594db2f02add9b89ccabaaada3d7effe93b0db0e20302b695ffe2f7a	receipt: ctrace
+raw/ctrace/out/seal2.out	148	9c3bcfebb8eb07e077b4dc52562176685d6e1cd5f39c3c09a3020750898c0654	receipt: ctrace
+raw/ctrace/out/snapcreate.out	511	4bcf4970501c7a54f384a0e5e16a0193dda192895332a96318412bd05eef4688	receipt: ctrace
+raw/ctrace/out/unseal.out	230	06fcdbb83ac25d5b7f27d19712bde9aa094461f25b53fcb946129c3ae48ed50c	receipt: ctrace
+raw/ctrace/strace.out	15468	d7089a7a8de4194141fa38c71b72fa5f1c4bd95592ed6254c6b2149b24b3765e	receipt: ctrace
+raw/d1/check.json	270	690dd3306be2b47770e10dafcdc93c94be0b93888a1727d65b1b0a8f4b2c6ae9	receipt: d1
+raw/d1/compact.matrix.jsonl	9311	2d95daf73c7ef35319a50d68e5235016dba3d1e4fbb44aae200c18253d97863f	receipt: d1
+raw/d1/compact.sequence.txt	625	6531fa9e58b23d2c603ed0fab858cb5293ef26fbfd31adda1ce4173e12590689	receipt: d1
+raw/d1/gc.matrix.jsonl	26836	e0df65e0d7e8516827d4309db13d0bb536d2425fa8d134c71ff87c5044ff7f03	receipt: d1
+raw/d1/gc.sequence.txt	2393	95890017f1b886f53931e3abf32ac4e99c52bcc3d96b45009b99c4c5c1e0ca15	receipt: d1
+raw/d1/prune.matrix.jsonl	14174	9408c39649d044d78f89a6c9993790942ade561ef060e337140ac72c86a8c3d3	receipt: d1
+raw/d1/prune.sequence.txt	1010	dc1b76fb2a87e27f55f8b243952c2562def9797fdf1ae781a4ed77c83c49953c	receipt: d1
+raw/d1/repack.matrix.jsonl	11919	0fd850b29caa62d735526f6239940bd9cb21f1ed781d1c1ca604c21e5691ec9b	receipt: d1
+raw/d1/repack.sequence.txt	702	96dd8e71fe8c9457082e1372bad5df92f77c2adb295bc9f5219895a413b87ba3	receipt: d1
+raw/d1/seal.matrix.jsonl	25339	132111dd1972f04f2d13d150ac4497c824b49060d390335348d5a73b98762207	receipt: d1
+raw/d1/seal.sequence.txt	2422	cd9dd5f1b48f356e58a47385964ec99ce4f7bb9f9a59a6529961d42791c8c473	receipt: d1
+raw/d1/seal2.matrix.jsonl	14265	ebc64fe9c00a4d8124241cfaa7275a90b660580cde9e0478074f944ab98e0d69	receipt: d1
+raw/d1/seal2.sequence.txt	1272	b5e9448fbf6c0f19107d4f38cc53428c0eb78ef8ff196a0996605fe8f2909af1	receipt: d1
+raw/d1/unseal.matrix.jsonl	19927	a0e0e6cde13fbac7c5363e1ff4a978c78e560abccc4199cfb92d1f652c2ea43f	receipt: d1
+raw/d1/unseal.sequence.txt	2058	8c9090c8ac8961607c46821fadedcee28691b88e14671ffe073542e0b5d4bd21	receipt: d1
+raw/d1/unseal2.matrix.jsonl	15783	f5899879607f88f47fd3e6f950337df6d87edfdf16cde33b51559ef6e01471a0	receipt: d1
+raw/d1/unseal2.sequence.txt	1559	437900f67b6c24817ee40f82b44a7dae887c08137d32c946c8143dab1adbc217	receipt: d1
+raw/d1b/boot.matrix.jsonl	19187	dfffc1906741080b4028ec656018bb680b0e28e8b5eb386bb1422ce7a59d1c9d	receipt: d1b
+raw/d1b/check.json	271	7855456f9991486ff95b13b877c38075d268324ee804d9420744520f0f40df11	receipt: d1b
+raw/d1c/check.json	265	b7e3363b34331053dd2b5af548d44e29a3a62ef00b21e3a23f4c9855043ad0cf	receipt: d1c
+raw/d1c/compat.matrix.jsonl	3843	73d22ce4cf2a40867293a8a6863f401f4d5e70cc12cd05e83c0b387c4a3bc02f	receipt: d1c
+raw/d1p/check.json	302	e088e15aba61e92960baa5d39d51c84eac512945422b247495604b08c9ec7c33	receipt: d1p
+raw/d1p/power.matrix.jsonl	22244	ad35150fb10ec402fcfcfcaba89f162087dace1ffe87972359c785b245edfcd6	receipt: d1p
+raw/d1s-errno-EIO-all/check.json	342	dd63bdccb360e5f27e7de6c26f922d441ac690b236cff1248634acfb1542a95f	receipt: d1s-errno-EIO-all
+raw/d1s-errno-EIO-all/errno-EIO-all.matrix.jsonl	31946	6e7fa0c4262b99cc70d2327d0c0cc1ac1dfc2b04d1dd2c07753d390ceeb54d9d	receipt: d1s-errno-EIO-all
+raw/d1s-errno-EIO-all/errno-EIO-all.sequence.txt	52793	1cc4b30f1ad7fdd7b1c9064a4ccb7dc60f4e22365ed3a0fa998f8275f1313875	receipt: d1s-errno-EIO-all
+raw/d1s-errno-EIO-fsync/check.json	348	7bcb785058fe346d66d4a2ce6ef4f89a5a231a60766e853e6d792947940128b3	receipt: d1s-errno-EIO-fsync
+raw/d1s-errno-EIO-fsync/errno-EIO-fsync.matrix.jsonl	35155	af66ade47429ab4d15917a5b60e86fb5bd362c16486a80b073470f82450113f1	receipt: d1s-errno-EIO-fsync
+raw/d1s-errno-EIO-fsync/errno-EIO-fsync.sequence.txt	13688	ff0cbfb2ba1b58e9edd71c1aa692fea8e7bc40a4e783175b4f5c1c7bb4762b6a	receipt: d1s-errno-EIO-fsync
+raw/d1s-errno-ENOSPC-all/check.json	351	e48273531e4e00dc9b89d219f3dd2f4b44e21fac25773ef37f1a09fe2eecd20e	receipt: d1s-errno-ENOSPC-all
+raw/d1s-errno-ENOSPC-all/errno-ENOSPC-all.matrix.jsonl	39112	c5ec0e20129732d6eb87bd608348d6e356d7f509f1004e7441bc9f5c72deb67a	receipt: d1s-errno-ENOSPC-all
+raw/d1s-errno-ENOSPC-all/errno-ENOSPC-all.sequence.txt	55653	92b629afadb5e6458eeb3003797e3b07147515ed03da2710a7ae2d4bac7a3b24	receipt: d1s-errno-ENOSPC-all
+raw/d1s-kill-all/check.json	327	6dd3a3bbe567785f29fd12c57f06fd73b1740a26943a6d559bfc4cddb5aea34c	receipt: d1s-kill-all
+raw/d1s-kill-all/kill-all.matrix.jsonl	40343	81ba4d82d9c7387bdbc26eed1d95bdbac6aa6a13d9044d20235cee5c3c282c45	receipt: d1s-kill-all
+raw/d1s-kill-all/kill-all.sequence.txt	48014	6ddb4e68be0f57b63a463da3a003ec356e013acb4e005e6ecb565498fc25ea5b	receipt: d1s-kill-all
+raw/d1s-kill-fresh/check.json	291	3b73df51fe379757c3dc65eaec4cf38d04f3a63bc4289b3ebbc4d0ee8f721f05	receipt: d1s-kill-fresh
+raw/d1s-kill-fresh/kill-fresh.matrix.jsonl	40721	a3ab47d03c7349b0a5bf05fcceb0bc15a90be87a893b1dd4b45ee015c213f63c	receipt: d1s-kill-fresh
+raw/d1s-kill-fresh/kill-fresh.sequence.txt	54074	ed2e44921c1d09ca65635daef6821b3b23e88fc7eea15dd57ba847478d00fb59	receipt: d1s-kill-fresh
+raw/d1s-kill-off-wm/check.json	336	d837057e28c85608dc270561d88e5baf92a928c664313a1939c20eacab48b7b6	receipt: d1s-kill-off-wm
+raw/d1s-kill-off-wm/kill-off-wm.matrix.jsonl	29580	7c370f149d8979bc042fc05b7d5b003b74e56582749444042b06545d1ef90af3	receipt: d1s-kill-off-wm
+raw/d1s-kill-off-wm/kill-off-wm.sequence.txt	45471	cd92bbbe6474af5dd85ea1a437bb7bff682c10b3a43b5dbb4928034bf7549ca3	receipt: d1s-kill-off-wm
+raw/d1s-kill-second/check.json	336	d4b20c3c6a5930dfd346b0f3aff39f8c64dc8f92e456fedde08d4d621aab0b59	receipt: d1s-kill-second
+raw/d1s-kill-second/kill-second.matrix.jsonl	33204	c0330729c1b71151b20fa8fd299df352397902c554412a36dd54c20e926fdd93	receipt: d1s-kill-second
+raw/d1s-kill-second/kill-second.sequence.txt	50118	a4c253e7bae250242a56e1fa114bc1dc3f13a5cd54e8536da07571983dc8fe46	receipt: d1s-kill-second
+raw/d1s-kill-sync-wm/check.json	339	8cf46dfef5289c4a96e949e078ea3d495809ea4db89cdc9d70c0207e15351807	receipt: d1s-kill-sync-wm
+raw/d1s-kill-sync-wm/kill-sync-wm.matrix.jsonl	32351	82f565d0a7fd2d1514e8bfbcb88040e605f4949119020a6cdbbc7f6667770eaa	receipt: d1s-kill-sync-wm
+raw/d1s-kill-sync-wm/kill-sync-wm.sequence.txt	57164	2e80be68903bf10ec953ee8b962fcb425ee96b33556b1ef773818fcb2590ba43	receipt: d1s-kill-sync-wm
+raw/d1st/check.json	272	2692ef7324e55f4907312832ad6f24a88b7fa04c261a5af2ead6124928936977	receipt: d1st
+raw/d1st/kill-all.matrix.jsonl	2870	bc009d9aaa08c8de769e6bc29821fcc1f6ed07e97cbdc2610b148205bc65219c	receipt: d1st
+raw/d1st/kill-all.sequence.txt	40928	4addbfade041cdd60b94fa9507f07047ab71764453286bb1bbffe21feeb8cf6d	receipt: d1st
+raw/d1t/check.json	271	fb1d747e5a2da9a42c2dbbd9c4b6d5eece7452001620c66c04ef2cd8cf25dd95	receipt: d1t
+raw/d1t/seal.matrix.jsonl	3465	c6d4045941a299e2f5b25f00d5fae8bb4f785e38200f6306260d63194a755ce6	receipt: d1t
+raw/d1t/seal.sequence.txt	2428	a2584bcb54d45e60a19317dcf5876ec290c69cb035945a817d1ebb655605e67e	receipt: d1t
+raw/d2/check.json	316	506be24e89d09872ccd93e8df5a117d57938a0a448cf4cec40351f99c3a1e7f2	receipt: d2
+raw/d2b/check.json	318	551bd0a2d4e4a84b690f9ada739e7053d040e356aca74725e342d6ab836fc1f7	receipt: d2b
+raw/d2b/eio.out	3874	1cd02d7c2ddcf62bbf4f9d6e726c95042cb68bfd70c9ee40636f224c80d71455	receipt: d2b
+raw/d2b/enospc.out	3384	2fe8ab522e83745d8acd8e3f6ec24a3624cde00562e0b24aa64e722de61e4d6b	receipt: d2b
+raw/d2b/kill.out	5663	07d915c9591f9522975d86f3d819bd8773131971126117b31f075a344c2c8fb5	receipt: d2b
+raw/d2b/online-errno-EIO.matrix.jsonl	14251	1f8d20a778c01ceed05d70dbe80953887f4be99e922933ec3506b839ae9ccbfe	receipt: d2b
+raw/d2b/online-errno-ENOSPC.matrix.jsonl	11821	a6c1cd499902214477e012177ab39ed0ea81d011f0f97ce5b49bbeb681b43811	receipt: d2b
+raw/d2b/online-kill.matrix.jsonl	20743	3bda119cd3786662b4e88117375c1cd9153e2f8d7787ff5435c08792462f221e	receipt: d2b
+raw/d2d/damage.matrix.jsonl	33703	4da7876c25b82cc3439a2871d61e90fb036239939b99a3be1ee708793df1c3e3	receipt: d2d
+raw/d2d/rest.out	1838	bae6d47b3a34b356194b0dff27d09e6cb5dcf4b389b80167f277217395f40b61	receipt: d2d
+raw/d2d/sched1.out	309	65e1cd1ac205f934d78653eb719f0839ac5e2cb6648fa42d1790dc020a18d0e5	receipt: d2d
+raw/d2d/sched2.out	613	33828d0b9c706115f680e65af85934acb9545001e9939e9eb44681f42dc8e081	receipt: d2d
+raw/d2probe/l.jsonl	5224	cc5ce3b81dedb8fc6672aa3707bd4f60630592b82fca4eb0b028f6ddbe9ac7a5	receipt: d2probe
+raw/d2t/check.json	310	0b3c14a152fa424585f3d8be6934ba221d1949fe67ddf22a659c03d527e6b47a	receipt: d2t
+raw/d2t/online-kill.matrix.jsonl	4389	969e72913efe7e8198ee6f88e8bf782e1ff38b6344fb337d8a8f1685bc359589	receipt: d2t
+raw/d2t2/check.json	312	bd80ada798ec047859d099decaaf98be73ed0b307f2f42dd5b5471d59e15f6d9	receipt: d2t2
+raw/d2t2/online-kill.matrix.jsonl	4249	e8c38f2c8227c5f777a2ec1ea247378230bfa71a316b07c0f5d5c4f6ae641ccb	receipt: d2t2
+raw/d2t3/check.json	312	2ca3de0e73c9e59641c2fbe80c840877374e02b03b441096b42f95bdbd38f120	receipt: d2t3
+raw/d2t3/online-kill.matrix.jsonl	3585	81a8d6b33355c9f8d5a953ab6c0427c35280b9d9adca9422ff1f43bc6a4fbc5a	receipt: d2t3
+raw/d3/bkcreate-barrier.matrix.jsonl	16440	c72d6f2e197182445180b86c17cb9d9878eeac5bbb6b450c2f25058b08fa137b	receipt: d3
+raw/d3/bkcreate-net.matrix.jsonl	15691	723a41f0ce872ed8314d0fbdc28927b3217b2d9a647114eb86a6087cc090489e	receipt: d3
+raw/d3/bkrelease-barrier.matrix.jsonl	11822	05c78be28b2b7cf153927b1aefe7c046b7017db5253010564296b9198775f08e	receipt: d3
+raw/d3/bkrelease-net.matrix.jsonl	7824	16247ba3e51696de56c578327459bfe1effa4a67f1e0e24b5e14cdb50f904cf8	receipt: d3
+raw/d3/check.json	269	172c7b954df33e82e57026ca65afc79940c57f53e5951d5c3fdc93590d4f85dd	receipt: d3
+raw/d3/collect-barrier.matrix.jsonl	9956	432fa3ff4e5492e7edbb398ad5c6685964e8401b818d65eea72a44733566759d	receipt: d3
+raw/d3/collect-net.matrix.jsonl	9533	0d6bdd80dc9dd08d6969950b19de104e6b1ea363acf50b22f1ab57fcc1e7782d	receipt: d3
+raw/d3/lanes.out	30269	b9bac096b33c86dfdc280fe916fc03d80573f863224a27c9e81e9cf48dc50127	receipt: d3
+raw/d3/offload-barrier.matrix.jsonl	14268	067ffd81f9f4b4389c04fa1d37afac98f2a882482beae93d399cab3048f3de5e	receipt: d3
+raw/d3/offload-net.matrix.jsonl	13867	1f56541b858ae578de7ee448829e90f5e23450787546cbcb77eeffda4f7ad625	receipt: d3
+raw/d3/recall-barrier.matrix.jsonl	39320	3b4675511fc5ae450cd77be360e5051711fd330852759e4ae1809bae22a090ce	receipt: d3
+raw/d3/recall-net.matrix.jsonl	39000	52f8931163478d7083b956b60399852e2a02392c6ec29f1969fca19b9ef509fb	receipt: d3
+raw/d3/takeover-barrier.matrix.jsonl	22803	304b0e82bcd026cdfcd1c155a06c642f4fbccd258d67d537d87d1b549d67228f	receipt: d3
+raw/d3/takeover-net.matrix.jsonl	11358	f9bdf217a03c2243c1f90681d5ec07158e77ff0574ba6a7a74532b14bf2982c6	receipt: d3
+raw/d3f/check.json	381	43c4d7236144d4d41501b3a7fef836c798578eaae892b56f860de747a42d218f	receipt: d3f
+raw/d3f/faults.matrix.jsonl	29718	4aa5710a4d27890fd20a232d4bf9298876fe5e393e9975adf8e6bb86b1ae5a08	receipt: d3f
+raw/d3f/faults.out	16847	12bd28b2b2813a5a9d45eb2e23abc6df9d74ac1f44810525c26e12a752a876a7	receipt: d3f
+raw/d3f/mpu2.out	5663	c26c0703e496eb1368889def1878fc27e9fd39a9e25e6e2fdb7162063f719b06	receipt: d3f
+raw/d4/space.matrix.jsonl	17623	47a3a3b1f277037310b1acd8bc943a5f634a1ca7cd326054023d3f2921579a4b	receipt: d4
+raw/d4/space.out	7393	e25218978d48b4911193b09881770d23d0aaf3ae0d6cd248f996e6eb985a799f	receipt: d4
+raw/d4l/check.json	275	100cf980cee1c2400f305e6b3037f230dedd6ec7574e7739660218b38336e5d3	receipt: d4l
+raw/d4l/limits.matrix.jsonl	6721	501cb1fd8e531d1afbc370f2ba2af1e445fbd5fd902882a42b5b35e3bdb05d0d	receipt: d4l
+raw/d4l/limits.out	3956	06ae0cdb824b7f5c0b69654be9830c356d68fa4e01f87203cfe6c3f51dba0fb2	receipt: d4l
+raw/d4l/limits2.out	1973	837ac2e0ecbc86e6a11a6d783e751dd7e192e9a559b9cb94201fc38e561f2d05	receipt: d4l
+raw/d4l/rerun-1342/check.json	288	e5e47000ca538bf7542b4b8e8dc506183075ff8aac63a970471d8a7cd5d14a77	receipt: d4l
+raw/d4l/rerun-1342/limits.matrix.jsonl	927	b1f818760e7d128198beaebbf15a7b34f829c3c47cf71cfc6a1e18eb88ea8d69	receipt: d4l
+raw/d4l/rerun-1342/nofile-24.serve.log	13581	ad69e46f9072c97a8f48b453b8d5aec3e1890957f4b96821c705e3f889e37b20	receipt: d4l
+raw/d4l/rerun-1342/run.out	932	a8e656fe57a0a8e6af6e4e98854d2e86019e46e7946c9d59c99461d5a2357417	receipt: d4l
+raw/d7/cost.jsonl	13121	3e6e770310d3851b2e2d93a09bb920a46b9781e6f9d8cabfafd8519d42aba95e	receipt: d7
+raw/d7/deep.jsonl	12560	956f4fbf6fbe1a9c890452573c7d17e6518f813b17f5f8073b1dc9e477de33f4	receipt: d7
+raw/d7/deep.out	2813	afcd8b498927aef40694dbe65f53fae1791f3de30056adea5b6323382a1bd180	receipt: d7
+raw/d7/run.out	14231	a2dbf7cb901abda2dba8088a40edac52f956906c27fe58dcdf11237a15ae854b	receipt: d7
+raw/d7/run10k.out	4360	2267c3339ea1767005e625a7682f6a8c777129f633cb6953a7c9e95146f0525b	receipt: d7
+raw/holdout/h1/check.json	323	806780b10b42b96fa778613ed4515598a9e6424cc7bf87e78c82b4107351e411	receipt: holdout
+raw/holdout/h1/h1.matrix.jsonl	13315	6ba9c6ba13176cb4fce597001e0e6bbe5acc727567fc59e90939a954c00919fa	receipt: holdout
+raw/holdout/h1/h1.out	3131	a69ef2e774d276bf463fad1d8a93708c1cdc15d88fdb9350af3e63bd8e9c4b1b	receipt: holdout
+raw/holdout/h2/check.json	278	47f75785926bec4c5d84a94c4562f857a095e554eb7558be63ccd97a28350f98	receipt: holdout
+raw/holdout/h2/h2-bkcreate.matrix.jsonl	5367	30dc34a5e180b91ab9befad49958ee17d665f995e87b713a192e04c1dd63a462	receipt: holdout
+raw/holdout/h2/h2-offload.matrix.jsonl	3102	48d186cdd2fea57e300a1be4b854cddd43ee59869741e9ed501f8b7d4c374c50	receipt: holdout
+raw/holdout/h2/h2.out	2957	ed541dc73cdea4fe7a7a42a497af8c4a11d4d60e8d6a2362a5694faa1cb88534	receipt: holdout
+raw/holdout/h2/h2.points.jsonl	569	9a03b54c1de156a652f87c92cb1bd5bc730d3338830208a78443adb82591107f	receipt: holdout
+raw/holdout/h3/check.json	278	a7bcd0773c22bd65d09829e58f6e15088b593fbe442840d37471c36ac1aa029a	receipt: holdout
+raw/holdout/h3/h3.matrix.jsonl	12491	4ea7fefac90d3f09d14d7bcdab2b0a6a0095eba51df2fe169dbe4d590e0d0f8e	receipt: holdout
+raw/holdout/h3/h3.out	3102	a8240ef47b51640e8b6733fbed1fd3b43a4ca9f2cf3ed695b2bb8bf43c169db4	receipt: holdout
+raw/holdout/h4/check.json	278	9be1d168031e720216d388ebe7001251da31ee2dbbaf172adfacc3ec978e4efb	receipt: holdout
+raw/holdout/h4/h4-m256.out	5712	29820d111acff50c87a468aa6b24648cfaeef035d3c82732c4359428107da88e	receipt: holdout
+raw/holdout/h4/h4-m64.out	5759	68e190c334db0034b846d4c89043c801bc36e3b32f745cfc4f61ffc50629a042	receipt: holdout
+raw/holdout/h4/h4-m64d.out	5764	0f95877e0a3f103af481eb88645ad1beeb1b56a10f088754a4848f0354545535	receipt: holdout
+raw/holdout/h4/h4-m64r.out	5764	794ef6aef66619eba988337795cde246613258dcfa7ae813994b31819035dcab	receipt: holdout
+raw/holdout/h4/h4.matrix.jsonl	26335	a033cb443c84d858e8bf20cbd72a02ac9eacfceaf78dc6f05cb5c12ee25f1e39	receipt: holdout
+raw/holdout/h4/h4.v1-superseded.matrix.jsonl	6163	e7f5b2e32dc98f0265f826033b1143c6589a3d9c41a351e9c7893f2727e95cb4	receipt: holdout
+raw/holdout/h5/check.json	278	31885ddf066e23bc13f1aa816c6fa417e1b7ec39c6f0aef08e093f44028162d2	receipt: holdout
+raw/holdout/h5/h5.matrix.jsonl	11481	ad693f79b797b78aa0d412913b2d0f16024de9fe9d1c9d458d24ce453c7184bd	receipt: holdout
+raw/holdout/h5/h5.out	8691	a17c2be6172eb2edf92c99248ad95cf820b852bf70940f8274042e2f5c140445	receipt: holdout
+raw/holdout/h6/m1.txt	175	6e52de51996fa07bcf144f641ed7602f9b4a39cd175a794ed7f90b2fd27984cd	receipt: holdout
+raw/holdout/h6/m2/boot.matrix.jsonl	6594	07bb608854fdd6d970ef6fb345505cb474486e56985377c16cfa5ecd7a718059	receipt: holdout
+raw/holdout/h6/m2/check.json	281	2334cfd310f1c4fe4f6a4b7564ed946a2136d5014b3c825af9781b1ce67fdee9	receipt: holdout
+raw/holdout/h6/m2/m2sweep.matrix.jsonl	143596	fa76edb839df0a978020aa6787071bda6528c7ea19f9af0f8b9970f7fff872ca	receipt: holdout
+raw/holdout/h6/m2/m2sweep.out	75592	4b443d128fd6d7081066491d6d895911e76e40aa2fe070e62e7a9a0d05525fa9	receipt: holdout
+raw/holdout/h6/m2/run.out	5201	c897422e2af19459318d92b26b1240d22203247eaadfeb6035bb609c6cb2d52b	receipt: holdout
+raw/holdout/h6/m3/check.json	322	4ee0a3a8340a4183f8d9bad80ad104a426b0a280c11badc6b88271ab24dc1029	receipt: holdout
+raw/holdout/h6/m3/power.matrix.jsonl	13660	1245f0737a545bcb3ccc4bac36684c88ff9e8488c10fc7971b0c97eb33f9d539	receipt: holdout
+raw/holdout/h6/m3/run.out	12969	427ca561d15dab3a68a76e05e6ef6652643da27f6db2f970cdc5fcdfe67162ae	receipt: holdout
+raw/holdout/h6/m4/check.json	281	a18d14d37d35f3a89fdbb4d97cb009886d9466c3b5db94b13ab086b14d36fcf0	receipt: holdout
+raw/holdout/h6/m4/faults.matrix.jsonl	8631	6d32c70a5bc6395ce37e4163d50f274e529c2672367df8665b305c44fc030c3a	receipt: holdout
+raw/holdout/h6/m4/run.out	4608	3751b183a6d18bdbe242ac77b31803703e088d3ebcebfc09340176c436ded985	receipt: holdout
+raw/holdout/h6/m5/damage.matrix.jsonl	33373	c20d432705455bf7e1b65b3c836cdf04796cd52775236dc7720f20ec2c6e86e7	receipt: holdout
+raw/holdout/h6/m5/run.out	2776	cd3facb7c634ba11ae04587a676559aa0d777065380e87077bca18aa41ff8672	receipt: holdout
+raw/holdout/h7/env.txt	94	e77365dbceb9b53c70f7728c5762ec9428ccf39d111296958c3ddd8d5cddea3e	receipt: holdout
+raw/holdout/h7/fuzz-FuzzDF22Sidecar.txt	1813	31d7391976c812d8a1ec0902e7563a67ee26ba16df0037c76bd4d73dab7e4b6d	receipt: holdout
+raw/holdout/h7/fuzz-FuzzDF38Registry.txt	1746	c6853bca6d6331fe0bc055f7311216bd28625199e1a13e2983ce054edfa9c317	receipt: holdout
+raw/holdout/h7/fuzz-FuzzDF38RootManifest.txt	1811	36911839ef9ff2f90965fe330e6cdd571643804d82caa690ce40386e514a99e0	receipt: holdout
+raw/holdout/h7/fuzz-FuzzDF40SealDesc.txt	1794	5d7fcb28f7540810d0c48a9a73884152fc7a8144827160c78e23357216674987	receipt: holdout
+raw/holdout/h7/fuzz-FuzzFB01CheckpointReaders.txt	1706	97f08330f93c723421a1a1bec9e1c5b81cfd86f49534ab238849eda8e246b0a2	receipt: holdout
+raw/holdout/h7/fuzz-FuzzFB01JournalScan.txt	1759	e5130b24bbc7738a5f2f02e2c364ef8eb6be6f9b03728d31d066014938fc8646	receipt: holdout
+raw/holdout/h7/fuzz-FuzzFB01RDesignBRecover.txt	1806	6fd504d6a269b1659d4cef479adecb1c4a42b6363b61d2ba36d9eb5b5a195b65	receipt: holdout
+raw/holdout/h7/fuzz-FuzzFB01RWatermarkSlot.txt	1724	a050021d1dd3132d1067ff2635c2a2cc7de45ba5bea37f18b21f8f51ce7aaa3f	receipt: holdout
+raw/holdout/h7/race.txt	26	7d34c1ddb977abeeb2ac487355e3c6c84df05455b952fa13ab555259d7d2322c	receipt: holdout
+raw/holdout/h7/vet.txt	5	93ff7811a209e2a8479230bbb9b6bc19f7f311d3af383ec350c1db2a7e7d5494	receipt: holdout
+raw/semt/cnt.txt	1228	163a584d5bade6f26056930757fff173812d27d38c7ecda3cb7bd53ccc1caf3f	receipt: semt
+raw/semt/cnt2.txt	733	7210ad46017d8017f8a5fce2d315facc7dd8b2ac631e10897842c8fa02cdeba4	receipt: semt
+raw/semt/o1.txt	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	receipt: semt
+raw/semt/o2.txt	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	receipt: semt
+raw/semt/o3.txt	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	receipt: semt
+raw/semt/t1.txt	268	9672b5ae9049ce156db4edfa60402a92d40164f0a24af529c10b7ebe364f94d0	receipt: semt
+raw/semt/t2.txt	312	89a12a6b46df5cf8f6139a6588e8a608111695c6ca5147da1009a3764bb51b1c	receipt: semt
+raw/semt/t3.txt	324	d6b7d1a8c7aa8e58acf9d80b985e4e36f75d14418528c2a63038ae6b22161a0f	receipt: semt
+raw/smoke/l1.jsonl	87035	6d05c9d78a2ffa1bf417e5b56f5b7cafb24aa88c915fd349033d37015f9f45bd	receipt: smoke
+raw/superseded/d2-reader-v1/eio.out	3876	62e4e4d61cf128d292bb099f31ab4fe423782949a35e12790206383a3942447e	superseded receipt (kept, not counted)
+raw/superseded/d2-reader-v1/enospc.out	3398	814903f1bb3ff3fd437c7e5c62e138c6d3d9e636f58cfe4b01cc7ec4f27a2127	superseded receipt (kept, not counted)
+raw/superseded/d2-reader-v1/kill.out	5693	03f0d5d8175d0750f4b228a1afa8d35f69bdd62eee80523e9136a6046fc25de8	superseded receipt (kept, not counted)
+raw/superseded/d2-reader-v1/online-errno-EIO.matrix.jsonl	14438	c8b07754e01e4af680c519f0c2e6427abf6f7f6d36dea92d78c3bac5f72f4ca2	superseded receipt (kept, not counted)
+raw/superseded/d2-reader-v1/online-errno-ENOSPC.matrix.jsonl	11761	f65cfa379a868e1e11bb572886c0e41d34cb5f3cc67c0e3b0f199fcd373cdf96	superseded receipt (kept, not counted)
+raw/superseded/d2-reader-v1/online-kill.matrix.jsonl	20612	df46b32471407352b569ebd2295c689d0a3f057baeff5669b99a58e062c7b47b	superseded receipt (kept, not counted)
+raw/superseded/errno-EIO-fsync.v1.matrix.jsonl	4512	429a2577eed7c4194b1686548048637be7f625ec21ea545b72f70c167673b388	superseded receipt (kept, not counted)
+raw/superseded/errno-ENOSPC-all.v1.matrix.jsonl	2153	2c8e77a1bea5d91216fb71ecc47017c89dcf5477c21e6353dc8a9a98f6919584	superseded receipt (kept, not counted)
+raw/superseded/kill-all.v1.matrix.jsonl	45303	c31d0ee4dfe85cd8b13dc466e9f92de5764adb6eac6b51a89ce18ee13a724720	superseded receipt (kept, not counted)
+raw/superseded/kill-fresh.v1.matrix.jsonl	32593	eb039a02daf2f7b948f5f7ab051c9d2b774038ee43cd12163c84a7a373115e34	superseded receipt (kept, not counted)
+raw/tests/authority-v.txt	6800	a2cb165b5e20f5a5a9d6eb7a65d20a435125138c1b09bc2b99ca9eee26eef62c	receipt: tests
+raw/tests/authority.txt	26	5b7a63776f8e83cc3e4e0df2d6f7bf50fc35852bfb6a67c99eeec8e5819be94a	receipt: tests
+raw/tests/df39-48-49-v.txt	2462	ceb4b9f48644c8a1f942e475211336e4362cc4af11c3272abf3775b875014025	receipt: tests
+raw/tests/df39-48-49.txt	24	f1426f528df82a9ed3aa56a362e67dc3af34e85c4d75b376d910dc861c3eaa31	receipt: tests
+raw/tests/df48-49-race.txt	25	bd2ca95ffec45d219e0048e9f878da33885e72ed579418d8193ac50e88d86875	receipt: tests
+raw/tests/p49/apply-check-close.txt	291	1695b4de39be1321f6cce62ed1a815884edec4d1de3e5b46f0f4a3cec3fe2d8c	receipt: tests
+raw/tests/p49/apply-check-df50.txt	286	e01a4f61bc37967d223061742d5dbaa89c99c685b47306406ed75cc3b784dcf4	receipt: tests
+raw/tests/p49/authority.txt	26	fbe48af8b1dccf93acd86409c85638bbf5d2c5a7df381a35979400fcddd6b38c	receipt: tests
+raw/tests/p49/env.txt	149	0bb74ccebc512c5438cb7c36460a9945d05912c5c509d402382ae7e5e7146e47	receipt: tests
+raw/tests/p49/targeted.txt	25	e39244d54309c3e676d27b26b91bd242b3adc3505e69c55ed920e2fce2b63018	receipt: tests
+raw/tests/p49/validate-run1-fail.txt	8111	068f6020175d2a67370556c0b84d30f5c2c711f0ae77e715fcc2aa7fa99f3b93	receipt: tests
+raw/tests/p49/validate-run2-pass.txt	287	f6adf59777d8468f4d540325f4902ede06d560319e8bcad8e395da3f6fe1e827	receipt: tests
+raw/tests/p49/vet.txt	5	93ff7811a209e2a8479230bbb9b6bc19f7f311d3af383ec350c1db2a7e7d5494	receipt: tests
+raw/trace/out/copy.client.txt	231	4060769d7f9eda408800976cdbf4d34a252c1ff3525470e6fef8790876e1b765	receipt: trace
+raw/trace/out/delete.client.txt	45	63f5476c7e6355b8eb0e5cc741eaec8ba64365005a8d5822dd91c23ac4af80d7	receipt: trace
+raw/trace/out/multipart.client.txt	263	07883391613fbbf852ac2b9e984fcc2fa2dc1bca5fdd9c5aac1a451c95d0a14d	receipt: trace
+raw/trace/out/open_close.client.txt	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	receipt: trace
+raw/trace/out/overwrite.client.txt	79	70c9452f2a4a7c22bbd35ebc54f7b0d11a6319c67b3daf4503f260a976f5ce10	receipt: trace
+raw/trace/out/put_large.client.txt	79	70c9452f2a4a7c22bbd35ebc54f7b0d11a6319c67b3daf4503f260a976f5ce10	receipt: trace
+raw/trace/out/put_small.client.txt	79	a21f52ca9f30599bd2ccfdd76da2bf921b74dcb49bfc53afa2dc318996b0811a	receipt: trace
+raw/trace/strace.out	10250	4c1ebd83635ea83e4e99de2e35605c2b81d5d3c2e49faa7a32693701e6fff492	receipt: trace
+raw/vid49.txt	2169	5f3e9e2aa9b91f7468cebc59508936e5535026dd8f9e1ad8550c6fd6b95dfcf5	receipt: vid49.txt
+raw/vidprune/vidprune-df50-75e1846b.txt	1265	4b1000f042951f75d67594f67ea2affb9386a1f68bcd7868a0249615e2ee145a	receipt: vidprune
+raw/vidprune/vidprune-patched.txt	1499	ab671a6b953978b470852e2ed1fdd52e69a5be36cfc92e007245427b9e431578	receipt: vidprune
+raw/vidprune/vidprune.txt	1426	6d1317a65a6f3b04a2927ec93fc546f9e245e27d6de2b0d9d231373d7c9397fc	receipt: vidprune

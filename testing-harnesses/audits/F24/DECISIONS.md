@@ -44,3 +44,30 @@
 Gap to production: every DEEPEN row is unbuilt; F24-001 needs the integrator's milestone and final Q1
 qualification (root and both authority lanes) on the then-current head; no real media, provider or replication
 validation was done.
+
+## Unqualified operations, ranked fixes and remaining validation
+
+While F24-001 is unfixed (it reproduces on research/next 75e1846b), these must not be considered qualified:
+single-object GET, HEAD or DELETE carrying a `versionId` other than empty or `null` through `zeros3 serve`;
+any S3 SDK, CLI or lifecycle script that deletes or reads specific versions; and history pruning
+(keep-versions 0) on stores reachable by such clients. Memory-limited deployments near 10^6 objects are not
+qualified for scheduled maintenance or verify -deep until F24-002 is addressed or the limit is sized to the
+measured peak (RECOVERY_COST.tsv).
+
+Ranked candidate fixes, with integration dependencies:
+1. F24-001 refusal (logic-only patch on heads whose source map moved, then `patches/tocshift.py`); depends on
+   nothing else; conflicts only with other source-map edits such as F23 P4. Needs Q1 root and both authority
+   lanes on the integration head and a real SDK replay (F24-I013).
+2. Non-zero exit when offline gc/repack cannot seal (F24-004) and errno-classified 503 for EMFILE/ENOMEM
+   (F24-I005): independent, small.
+3. Metadata reserve at floor 0 (F24-I008), tmp sweep at open (F24-I011), stale multipart abort (F24-I007),
+   idempotent release result (F24-I010): independent; I007 should land before F23 P3 is turned on by default.
+4. Pass admission against GOMEMLIMIT (F24-I004), then bounded-memory mark (F24-I003): I004 first, because it
+   turns a kill into a refusal without changing the mark.
+5. Recovery architecture (F24-I001, F24-I006, F22-I001): a format change; needs the D1 cut lanes, the power
+   model and fresh mutants before integration.
+
+Uncovered cases and actual limits are listed in METHOD.md (exclusions) and FAILURE_MODEL.md (not modelled).
+Real-media and provider validation would still need: power cuts on real devices with volatile write caches
+(the model here assumes only synced sizes survive), filesystems other than ext4/tmpfs, a real object store's
+consistency and throttling behaviour, TLS, cgroup v2 memory limits, and stores above 10^6 objects.

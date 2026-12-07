@@ -1,6 +1,6 @@
 # F24 state
 
-Status: ACTIVE (claimed 2026-12-07T11:33:01Z). Run token ec8531ae6f8e4b9c1e20eac93e96bb74. Lease until 2026-12-07T14:41:58Z (renew every 10-15 min).
+Status: ACTIVE (claimed 2026-12-07T11:33:01Z). Run token ec8531ae6f8e4b9c1e20eac93e96bb74. Lease until 2026-12-07T14:44:41Z (renew every 10-15 min).
 Audit branch audit/df-f7-f14, directory testing-harnesses/audits/F24 only. No writes to research/next,
 main or other audit directories; no PRs. F24 ends the authorized campaign (no F25, no DF batch).
 Parent: F23 close 9dfe9ab38cafb7c98a4edfe789e0849f6e2fc9e1 (COMPLETE).
@@ -17,5 +17,6 @@ GET/HEAD/DELETE; DELETE ?versionId=<any> removes the current object, permanently
 Candidate patch passes vet, targeted, authority and validate.sh vectors+fast (raw/tests/p49).
 Correction: HOLDOUT.md was frozen in commit 711cd5fd at 13:03:48Z (its text says about 13:15Z); the first
 holdout receipt is 13:09:09Z, so the freeze preceded every holdout run.
-Next step: write the remaining deliverables (RECONCILIATION, METHOD, REPRODUCE, IDEAS, FAILURE_MODEL,
-TRANSITIONS, DECISIONS, HANDOFF, synthesis, README), then close.
+Deliverables written (13:59Z): README, FINDINGS, FAULT_MATRIX, RECOVERY_COST, FAILURE_MODEL, TRANSITIONS,
+HOLDOUT (results appended), DECISIONS, HANDOFF, IDEAS, RECONCILIATION, METHOD, REPRODUCE, F22_F24_SYNTHESIS,
+patches/MANIFEST.md, MANIFEST.tsv. Next step: terminal close commit "F24 close: LIMITED".
