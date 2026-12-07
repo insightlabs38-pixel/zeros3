@@ -1,0 +1,5 @@
+# LR255: file-local positive control for historical carry placement
+
+**Active.** Freeze the LR254 pack and retention model; adapt only the record input from complete tar snapshots to separately stored regular files. On the same eight pinned curl/Lua archives, stream tar headers and member contents without extraction. Run native CDC independently for every nonempty ordinary file. Check exact compressed-chunk hash and file length; also retain the whole input tar hash. Feed the measured independent record sizes and same framing to LR254's model. This is a new workload (a file tree with real releases), not a replacement for the exact full-tar benchmark and not a reconstruction of tar headers from file bodies.
+
+Use LR254_INPUT and LR254_TRACE with the included native test; then run LR254/lifetime_placement.py unchanged. Compare relative effect of placement within each geometry. Count pack layout only: per-file namespace/manifest costs are outside this model and are unchanged across its policies. Whole-tree pack co-access is a proxy, not individual file latency.

@@ -1,0 +1,28 @@
+=== RUN   TestLR254NativeLifetimeTrace
+=== RUN   TestLR254NativeLifetimeTrace/curl-8.20.0.tar.gz
+    lr254_native_lifetime_trace_test.go:71: curl-8.20.0.tar.gz native exact: 24576000 bytes, 194 records
+=== RUN   TestLR254NativeLifetimeTrace/curl-8.21.0.tar.gz
+    lr254_native_lifetime_trace_test.go:71: curl-8.21.0.tar.gz native exact: 25088000 bytes, 198 records
+=== RUN   TestLR254NativeLifetimeTrace/curl-8.22.0.tar.gz
+    lr254_native_lifetime_trace_test.go:71: curl-8.22.0.tar.gz native exact: 25651200 bytes, 202 records
+=== RUN   TestLR254NativeLifetimeTrace/curl-8.23.0.tar.gz
+    lr254_native_lifetime_trace_test.go:71: curl-8.23.0.tar.gz native exact: 26040320 bytes, 210 records
+=== RUN   TestLR254NativeLifetimeTrace/lua-5.4.6.tar.gz
+    lr254_native_lifetime_trace_test.go:71: lua-5.4.6.tar.gz native exact: 1372160 bytes, 22 records
+=== RUN   TestLR254NativeLifetimeTrace/lua-5.4.7.tar.gz
+    lr254_native_lifetime_trace_test.go:71: lua-5.4.7.tar.gz native exact: 1392640 bytes, 22 records
+=== RUN   TestLR254NativeLifetimeTrace/lua-5.4.8.tar.gz
+    lr254_native_lifetime_trace_test.go:71: lua-5.4.8.tar.gz native exact: 1392640 bytes, 22 records
+=== RUN   TestLR254NativeLifetimeTrace/lua-5.4.9.tar.gz
+    lr254_native_lifetime_trace_test.go:71: lua-5.4.9.tar.gz native exact: 1392640 bytes, 22 records
+--- PASS: TestLR254NativeLifetimeTrace (2.16s)
+    --- PASS: TestLR254NativeLifetimeTrace/curl-8.20.0.tar.gz (0.39s)
+    --- PASS: TestLR254NativeLifetimeTrace/curl-8.21.0.tar.gz (0.52s)
+    --- PASS: TestLR254NativeLifetimeTrace/curl-8.22.0.tar.gz (0.66s)
+    --- PASS: TestLR254NativeLifetimeTrace/curl-8.23.0.tar.gz (0.46s)
+    --- PASS: TestLR254NativeLifetimeTrace/lua-5.4.6.tar.gz (0.03s)
+    --- PASS: TestLR254NativeLifetimeTrace/lua-5.4.7.tar.gz (0.03s)
+    --- PASS: TestLR254NativeLifetimeTrace/lua-5.4.8.tar.gz (0.03s)
+    --- PASS: TestLR254NativeLifetimeTrace/lua-5.4.9.tar.gz (0.04s)
+PASS
+ok  	zeros3	2.180s

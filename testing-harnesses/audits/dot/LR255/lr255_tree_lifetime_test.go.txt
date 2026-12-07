@@ -1,0 +1,97 @@
+package main
+
+import (
+	"archive/tar"
+	"compress/gzip"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"io"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+type lr255Record struct {
+	ID     string `json:"id"`
+	Stored int    `json:"stored"`
+	Plain  int    `json:"plain"`
+}
+
+func TestLR255FileLocalTrace(t *testing.T) {
+	files, e := filepath.Glob(filepath.Join(os.Getenv("LR254_INPUT"), "*.tar.gz"))
+	mustOK(t, e)
+	if len(files) != 8 {
+		t.Fatalf("expected eight exact release inputs, got %d", len(files))
+	}
+	out, e := os.Create(os.Getenv("LR254_TRACE"))
+	mustOK(t, e)
+	defer out.Close()
+	jsonOut := json.NewEncoder(out)
+	const maxTar = int64(80 << 20)
+	for _, p := range files {
+		name := filepath.Base(p)
+		t.Run(name, func(t *testing.T) {
+			f, e := os.Open(p)
+			mustOK(t, e)
+			defer f.Close()
+			z, e := gzip.NewReader(f)
+			mustOK(t, e)
+			defer z.Close()
+			full := sha256.New()
+			limited := &io.LimitedReader{R: z, N: maxTar + 1}
+			src := io.TeeReader(limited, full)
+			tr := tar.NewReader(src)
+			comp := newPackCompressor()
+			var rows []lr255Record
+			var files, exact int
+			var total int64
+			for {
+				h, e := tr.Next()
+				if e == io.EOF {
+					break
+				}
+				mustOK(t, e)
+				if h.Typeflag != tar.TypeReg || h.Size < 1 {
+					continue
+				}
+				files++
+				c := newCDCChunker(tr)
+				n := int64(0)
+				for {
+					ch, e := c.nextView()
+					if e == io.EOF {
+						break
+					}
+					mustOK(t, e)
+					n += int64(len(ch))
+					sum := sha256.Sum256(ch)
+					p, codec := comp.encodeIndependent(ch)
+					decoded, e := decodePackPayload(codec, p, uint32(len(ch)), sum, nil)
+					mustOK(t, e)
+					if sha256.Sum256(decoded) != sum {
+						t.Fatal("record identity mismatch")
+					}
+					rows = append(rows, lr255Record{hex.EncodeToString(sum[:]), len(p), len(ch)})
+					exact++
+				}
+				c.release()
+				if n != h.Size {
+					t.Fatal("file manifest length differs")
+				}
+				total += n
+			}
+			_, e = io.Copy(io.Discard, src)
+			mustOK(t, e)
+			if limited.N <= 0 || total == 0 || files == 0 {
+				t.Fatal("tar too large or empty")
+			}
+			family, _, _ := strings.Cut(name, "-")
+			mustOK(t, jsonOut.Encode(map[string]any{"family": family, "release": name, "plain": total,
+				"tar_sha256": hex.EncodeToString(full.Sum(nil)), "files": files, "records": rows,
+				"fixed": packFixedBytes, "perrecord": packRecordBytes}))
+			t.Logf("LR255 %s exact file local: %d files %d records %d logical bytes", name, files, exact, total)
+		})
+	}
+}
