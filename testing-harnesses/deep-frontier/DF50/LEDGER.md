@@ -7,3 +7,4 @@
 
 ## Milestones
 - 2026-12-07T10:25:34Z claim
+- 2026-12-07T10:27:45Z heartbeat (reconciliation: serving-cache inventory, purge sites)
