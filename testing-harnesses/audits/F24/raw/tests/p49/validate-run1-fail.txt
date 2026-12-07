@@ -1,0 +1,50 @@
+== vectors: running (log /home/user/w/val-p49/vectors.log)
+== vectors: PASS (3s)
+== summary
+  PASS  3s  vectors
+== all requested stages passed
+== fast: running (log /home/user/w/val-p49/fast.log)
+== fast: FAIL rc=1 (23s) -- last lines of /home/user/w/val-p49/fast.log:
+  - entry 16 ("CopyObject"): line 28846 is not immediately preceded by a section-header divider ("// ===..."); found "return" instead
+  - entry 17 ("Multipart upload"): line 29148 is not immediately preceded by a section-header divider ("// ===..."); found "if err != nil {" instead
+  - entry 18 ("Stats and reachability scanning"): line 30604 is not immediately preceded by a section-header divider ("// ===..."); found "case errors.Is(err, errPartsNotAscending):" instead
+  - entry 19 ("Verify"): line 33522 is not immediately preceded by a section-header divider ("// ===..."); found "res.RepresentationMetadataFileBytes = rootBytes" instead
+  - entry 20 ("Store locking and safe offline GC"): line 33738 is not immediately preceded by a section-header divider ("// ===..."); found "}" instead
+  - entry 21 ("Offline compaction (`zeros3 compact`)"): line 34066 is not immediately preceded by a section-header divider ("// ===..."); found "var deadPacks []packUsage" instead
+  - entry 22 ("Pack reclamation and repacking (`zeros3 repack`)"): line 35656 is not immediately preceded by a section-header divider ("// ===..."); found "} else {" instead
+  - entry 23 ("Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)"): line 37527 is not immediately preceded by a section-header divider ("// ===..."); found "default:" instead
+  - entry 24 ("Online maintenance: epochs, pins, live GC and repack (B4)"): line 37987 is not immediately preceded by a section-header divider ("// ===..."); found "func (p *reconPlan) order(_ tier, cands []compactCandidate) {" instead
+  - entry 25 ("Optimization scheduling: dirty families, bounded slices (DF27)"): line 40761 is not immediately preceded by a section-header divider ("// ===..."); found "}" instead
+  - entry 26 ("Physical tiers: status and pack movement (`zeros3 tier`)"): line 41257 is not immediately preceded by a section-header divider ("// ===..."); found "case or.Failed > 0:" instead
+  - entry 27 ("Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)"): line 41770 is not immediately preceded by a section-header divider ("// ===..."); found "_ = enc.Encode(res)" instead
+  - entry 28 ("Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)"): line 42981 is not immediately preceded by a section-header divider ("// ===..."); found "}" instead
+  - entry 29 ("Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)"): line 46172 is not immediately preceded by a section-header divider ("// ===..."); found "case \"recall\":" instead
+  - entry 30 ("Streaming object reads (full and ranged GET), verified chunk cache, pipelining"): line 48684 is not immediately preceded by a section-header divider ("// ===..."); found "switch sub {" instead
+  - entry 31 ("Delta sync client, credentials, and parallel transfer"): line 49595 is not immediately preceded by a section-header divider ("// ===..."); found "if t.OnRun != nil {" instead
+  - entry 32 ("Bulk logical-chunk transport (v2)"): line 52847 is not immediately preceded by a section-header divider ("// ===..."); found "// object (key non-empty), while a directory destination's prefix may be" instead
+  - entry 33 ("Recursive directory sync"): line 53759 is not immediately preceded by a section-header divider ("// ===..."); found "if err != nil {" instead
+  - entry 34 ("Remote replication (`zeros3 replicate`)"): line 54064 is not immediately preceded by a section-header divider ("// ===..."); found "" instead
+  - entry 35 ("Peer-assisted corruption repair (`zeros3 repair`)"): line 55175 is not immediately preceded by a section-header divider ("// ===..."); found "fmt.Fprintf(w, \"Would transfer:           %s\\n\", humanBytes(r.WouldTransferBytes))" instead
+  - entry 36 ("Namespace (prefix/bucket) replication"): line 55877 is not immediately preceded by a section-header divider ("// ===..."); found "}" instead
+  - entry 37 ("Copy-on-write namespace fork (`zeros3 fork`)"): line 57907 is not immediately preceded by a section-header divider ("// ===..."); found "}" instead
+  - entry 38 ("Snapshots and restore"): line 58115 is not immediately preceded by a section-header divider ("// ===..."); found "DestMustBeAbsent: true," instead
+  - entry 39 ("Structural diff and inspect (introspection)"): line 59607 is not immediately preceded by a section-header divider ("// ===..."); found "Snapshot:   syncClientConfig{Endpoint: *endpoint, Creds: creds, Region: *region}," instead
+  - entry 40 ("Portable snapshot bundles (`zeros3 bundle`)"): line 62084 is not immediately preceded by a section-header divider ("// ===..."); found "enc := json.NewEncoder(os.Stdout)" instead
+  - entry 41 ("Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)"): line 63325 is not immediately preceded by a section-header divider ("// ===..."); found "return" instead
+  - entry 42 ("Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)"): line 64197 is not immediately preceded by a section-header divider ("// ===..."); found "fmt.Fprintf(w, \"target snapshot %s created %s\\n\", st.SnapshotID, st.CreatedAt)" instead
+  - entry 43 ("Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)"): line 83447 is not immediately preceded by a section-header divider ("// ===..."); found "}" instead
+  - entry 44 ("Global representation-graph optimization: closure cost, search, transitions (B6)"): line 94752 is not immediately preceded by a section-header divider ("// ===..."); found "enc.Encode(rep)" instead
+  - entry 45 ("Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)"): line 101417 is not immediately preceded by a section-header divider ("// ===..."); found "var ps []authPiece" instead
+  - entry 46 ("Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)"): line 102342 is not immediately preceded by a section-header divider ("// ===..."); found "e = dwDcoreEstimateProgram(x.Match(target), dwDcoreEstimateOpts{}).Est" instead
+  - entry 47 ("Grouped authority records: group log, tombs, seal indexes, compaction (B9)"): line 103474 is not immediately preceded by a section-header divider ("// ===..."); found "}(k)" instead
+  - entry 48 ("Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)"): line 104650 is not immediately preceded by a section-header divider ("// ===..."); found "if e.loc.kind != agRecordFrame {" instead
+  - entry 49 ("Verified decoded-window cache (B9)"): line 105594 is not immediately preceded by a section-header divider ("// ===..."); found "return err" instead
+  - entry 50 ("Deep canonical streams: nested containers, page and block splices, kind 16 (B10)"): line 107880 is not immediately preceded by a section-header divider ("// ===..."); found "}" instead
+  - entry 51 ("Windowed and estimated similarity deltas (extracted dcore)"): line 109170 is not immediately preceded by a section-header divider ("// ===..."); found "for _, c := range cl.chunks {" instead
+  - entry 52 ("ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies"): line 111251 is not immediately preceded by a section-header divider ("// ===..."); found "}" instead
+  - entry 53 ("Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs"): line 119361 is not immediately preceded by a section-header divider ("// ===..."); found "f := s.format" instead
+  - entry 54 ("CLI dispatch, HTTP server/startup, and main"): line 125633 is not immediately preceded by a section-header divider ("// ===..."); found "}" instead
+exit status 1
+== summary
+  FAIL  23s  fast
+== FAILED stages: fast

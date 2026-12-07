@@ -1,0 +1,72 @@
+objects	store_bytes	journal_bytes	measurement	wall_s	cpu_s	peak_rss_mib	process_read_bytes	process_write_bytes	outcome	notes	evidence
+10000	16334178	1360086	open	0.021	0.023	22.8	2414070	105	rc=0 listened=True	first open after a clean stop; the namespace checkpoint the server published during the fill is present (ckpt bytes in raw)	raw/d7/cost.jsonl
+10000	16334178	1360086	open-2	0.021	0.022	22.7	2414070	105	rc=0 listened=True	repeat of open (warm page cache)	raw/d7/cost.jsonl
+10000	16334178	1360086	namespace-checkpoint	0.031	0.029	22.7	3774029	754538	rc=0	CLI namespace-checkpoint: writes journal/namespace-v4.zck	raw/d7/cost.jsonl
+10000	16334178	1360086	open-ckpt	0.011	0.017	19.0	3923118	105	rc=0 listened=True	open adopting the namespace checkpoint	raw/d7/cost.jsonl
+10000	16334178	1360086	open-ckpt-2	0.021	0.019	19.2	3923118	105	rc=0 listened=True	repeat of open-ckpt	raw/d7/cost.jsonl
+10000	16334178	1360086	open-replay-forced	0.021	0.02	22.5	2416255	105	rc=0 listened=True	serve -namespace-checkpoint=false: whole-journal replay with a checkpoint present	raw/d7/cost.jsonl
+10000	16334178	1360086	journal-inspect	0.011	0.015	16.8	5602859	437	rc=0	journal inspect -json	raw/d7/cost.jsonl
+10000	16334178	1360086	verify	0.056	0.096	36.6	10324598	377	rc=0	verify (offline)	raw/d7/cost.jsonl
+10000	16334178	1360086	verify--deep	0.105	0.16	42.4	35160374	376	rc=0	verify -deep (offline, rehashes every chunk)	raw/d7/cost.jsonl
+10000	16334178	1360086	gc	0.066	0.081	35.3	9284322	505	rc=0	offline gc dry run	raw/d7/cost.jsonl
+10000	16334178	1360086	open-ckpt-damaged	0.031	0.027	25.3	5895335	535	rc=0 listened=True	one byte flipped mid checkpoint: not adopted, full replay	raw/d7/cost.jsonl
+10000	16334178	1360086	check-after-damaged-ckpt						check={"bad":0,"bad_keys":null,"checked":2000}	ledger sample check after that open	raw/d7/cost.jsonl
+10000	16334178	1360086	open-ckpt-missing	0.032	0.035	22.6	2414070	105	rc=0 listened=True	checkpoint file removed: full replay	raw/d7/cost.jsonl
+10000	16334178	1360086	open-after-kill	0.032	0.031	27.3	5693091	617	rc=0 listened=True	first open after SIGKILL during a 200000-object tail fill (lazy watermark)	raw/d7/cost.jsonl
+10000	16334178	1360086	open-after-kill-2	0.032	0.028	26.0	5693091	105	rc=0 listened=True	second open after the kill	raw/d7/cost.jsonl
+10000	16334178	1360086	sample-check						check={"bad":0,"bad_keys":null,"checked":2000}	expected-map sample read-back after the reopen	raw/d7/cost.jsonl
+10000	16334178	1360086	tail-check						check={"bad":0,"bad_keys":null,"checked":2140} acknowledged tail writes=2140	every acknowledged tail write read back after the kill and reopen	raw/d7/cost.jsonl
+10000	16334178	1360086	verify-final	0.111	0.125	40.6	15316859	377	rc=0	verify (offline) at the end of the size	raw/d7/cost.jsonl
+100000	162920285	13600084	open	0.186	0.28	79.3	28650559	106	rc=0 listened=True	first open after a clean stop; the namespace checkpoint the server published during the fill is present (ckpt bytes in raw)	raw/d7/cost.jsonl
+100000	162920285	13600084	open-2	0.158	0.226	79.7	28650559	106	rc=0 listened=True	repeat of open (warm page cache)	raw/d7/cost.jsonl
+100000	162920285	13600084	namespace-checkpoint	0.266	0.29	77.4	42250492	7622170	rc=0	CLI namespace-checkpoint: writes journal/namespace-v4.zck	raw/d7/cost.jsonl
+100000	162920285	13600084	open-ckpt	0.114	0.12	31.8	43894871	106	rc=0 listened=True	open adopting the namespace checkpoint	raw/d7/cost.jsonl
+100000	162920285	13600084	open-ckpt-2	0.119	0.122	32.0	43894871	106	rc=0 listened=True	repeat of open-ckpt	raw/d7/cost.jsonl
+100000	162920285	13600084	open-replay-forced	0.211	0.203	72.7	28662738	106	rc=0 listened=True	serve -namespace-checkpoint=false: whole-journal replay with a checkpoint present	raw/d7/cost.jsonl
+100000	162920285	13600084	journal-inspect	0.062	0.064	16.8	56058117	446	rc=0	journal inspect -json	raw/d7/cost.jsonl
+100000	162920285	13600084	verify	0.659	0.931	165.6	112630347	381	rc=0	verify (offline)	raw/d7/cost.jsonl
+100000	162920285	13600084	verify--deep	1.023	1.728	194.7	353648086	388	rc=0	verify -deep (offline, rehashes every chunk)	raw/d7/cost.jsonl
+100000	162920285	13600084	gc	0.505	0.854	149.7	103352183	374660	rc=0	offline gc dry run	raw/d7/cost.jsonl
+100000	162920285	13600084	open-ckpt-damaged	0.196	0.278	72.7	58873327	538	rc=0 listened=True	one byte flipped mid checkpoint: not adopted, full replay	raw/d7/cost.jsonl
+100000	162920285	13600084	check-after-damaged-ckpt						check={"bad":0,"bad_keys":null,"checked":2000}	ledger sample check after that open	raw/d7/cost.jsonl
+100000	162920285	13600084	open-ckpt-missing	0.144	0.212	75.9	24014452	106	rc=0 listened=True	checkpoint file removed: full replay	raw/d7/cost.jsonl
+100000	162920285	13600084	open-after-kill	0.116	0.164	31.3	42290963	618	rc=0 listened=True	first open after SIGKILL during a 200000-object tail fill (lazy watermark)	raw/d7/cost.jsonl
+100000	162920285	13600084	open-after-kill-2	0.096	0.12	31.5	42290963	106	rc=0 listened=True	second open after the kill	raw/d7/cost.jsonl
+100000	162920285	13600084	sample-check						check={"bad":0,"bad_keys":null,"checked":2000}	expected-map sample read-back after the reopen	raw/d7/cost.jsonl
+100000	162920285	13600084	tail-check						check={"bad":0,"bad_keys":null,"checked":1966} acknowledged tail writes=1966	every acknowledged tail write read back after the kill and reopen	raw/d7/cost.jsonl
+100000	162920285	13600084	verify-final	0.537	0.843	157.3	110031508	381	rc=0	verify (offline) at the end of the size	raw/d7/cost.jsonl
+1000000	1752176509	136000086	open	0.575	1.074	158.1	310068342	107	rc=0 listened=True	first open after a clean stop; the namespace checkpoint the server published during the fill is present (ckpt bytes in raw)	raw/d7/cost.jsonl
+1000000	1752176509	136000086	open-2	0.57	1.055	156.3	310068342	107	rc=0 listened=True	repeat of open (warm page cache)	raw/d7/cost.jsonl
+1000000	1752176509	136000086	namespace-checkpoint	1.035	1.331	215.8	405368717	76367867	rc=0	CLI namespace-checkpoint: writes journal/namespace-v4.zck	raw/d7/cost.jsonl
+1000000	1752176509	136000086	open-ckpt	0.288	0.673	79.3	342678946	107	rc=0 listened=True	open adopting the namespace checkpoint	raw/d7/cost.jsonl
+1000000	1752176509	136000086	open-ckpt-2	0.335	0.749	78.4	342678946	107	rc=0 listened=True	repeat of open-ckpt	raw/d7/cost.jsonl
+1000000	1752176509	136000086	open-replay-forced	1.317	2.149	561.4	190059455	107	rc=0 listened=True	serve -namespace-checkpoint=false: whole-journal replay with a checkpoint present	raw/d7/cost.jsonl
+1000000	1752176509	136000086	journal-inspect	0.263	0.511	22.6	560749517	455	rc=0	journal inspect -json	raw/d7/cost.jsonl
+1000000	1752176509	136000086	verify	6.385	12.611	1176.5	1043523823	386	rc=0	verify (offline)	raw/d7/cost.jsonl
+1000000	1752176509	136000086	verify--deep	9.119	19.789	1833.5	3532367301	385	rc=0	verify -deep (offline, rehashes every chunk)	raw/d7/cost.jsonl
+1000000	1752176509	136000086	gc	7.396	13.104	1133.0	996192990	512	rc=0	offline gc dry run	raw/d7/cost.jsonl
+1000000	1752176509	136000086	open-ckpt-damaged	1.596	2.823	549.4	538659918	541	rc=0 listened=True	one byte flipped mid checkpoint: not adopted, full replay	raw/d7/cost.jsonl
+1000000	1752176509	136000086	check-after-damaged-ckpt						check={"bad":0,"bad_keys":null,"checked":2000}	ledger sample check after that open	raw/d7/cost.jsonl
+1000000	1752176509	136000086	open-ckpt-missing	1.54	2.445	562.4	189943243	107	rc=0 listened=True	checkpoint file removed: full replay	raw/d7/cost.jsonl
+1000000	1752176509	136000086	open-after-kill	1.315	2.242	566.5	191761781	619	rc=0 listened=True	first open after SIGKILL during a 200000-object tail fill (lazy watermark)	raw/d7/cost.jsonl
+1000000	1752176509	136000086	open-after-kill-2	1.545	2.656	571.5	191761781	107	rc=0 listened=True	second open after the kill	raw/d7/cost.jsonl
+1000000	1752176509	136000086	sample-check						check={"bad":0,"bad_keys":null,"checked":2000}	expected-map sample read-back after the reopen	raw/d7/cost.jsonl
+1000000	1752176509	136000086	tail-check						check={"bad":0,"bad_keys":null,"checked":1182} acknowledged tail writes=1182	every acknowledged tail write read back after the kill and reopen	raw/d7/cost.jsonl
+1000000	1752176509	136000086	verify-final	6.079	11.124	1437.1	818553948	393	rc=0	verify (offline) at the end of the size	raw/d7/cost.jsonl
+1000000	1752176509	136000086	ckpt-damaged-lifecycle	1.674		531.0			fresh checkpoint published 2.632 s after start (76458262 bytes); next open 0.402 s, 81.1 MiB	serve with a damaged or missing namespace checkpoint: time to listen, then self-healing	raw/d7/deep.jsonl:1
+1000000	1752176509	136000086	ckpt-missing-lifecycle	1.551		552.0			fresh checkpoint published 2.457 s after start (76458262 bytes); next open 0.414 s, 81.8 MiB	serve with a damaged or missing namespace checkpoint: time to listen, then self-healing	raw/d7/deep.jsonl:2
+1000000	1752176509	136000086	online-gc-pass-keep-1	0.006		81.1			pass report logged	SUPERSEDED: peak sampled before the background pass ran (POST returns 202 at once); see the next row of the same name	raw/d7/deep.jsonl:3
+1000000	1752176509	136000086	online-gc-pass-keep0	0.006		82.5			pass report logged	SUPERSEDED: peak sampled before the background pass ran (POST returns 202 at once); see the next row of the same name	raw/d7/deep.jsonl:4
+1000000	1752176509	136000086	deep-sample-check						{"bad":0,"bad_keys":null,"checked":2000}	independent fill-map sample after the passes	raw/d7/deep.jsonl:5
+1000000	1752176509	136000086	online-gc-pass-keep-1	11.839		1319.0			pass report logged	online maintenance pass (POST /_zeros3/v1/maintenance, gc) on a serving store: server VmHWM while the pass runs; wall = until the pass report	raw/d7/deep.jsonl:6
+1000000	1752176509	136000086	online-gc-pass-keep0	8.63		1248.5			pass report logged	online maintenance pass (POST /_zeros3/v1/maintenance, gc) on a serving store: server VmHWM while the pass runs; wall = until the pass report	raw/d7/deep.jsonl:7
+1000000	1752176509	136000086	deep-sample-check						{"bad":0,"bad_keys":null,"checked":2000}	independent fill-map sample after the passes	raw/d7/deep.jsonl:8
+100000	162920285	13600084	online-gc-pass-keep-1	0.91		160.3			pass report logged	online maintenance pass (POST /_zeros3/v1/maintenance, gc) on a serving store: server VmHWM while the pass runs; wall = until the pass report	raw/d7/deep.jsonl:9
+100000	162920285	13600084	online-gc-pass-keep0	0.707		165.9			pass report logged	online maintenance pass (POST /_zeros3/v1/maintenance, gc) on a serving store: server VmHWM while the pass runs; wall = until the pass report	raw/d7/deep.jsonl:10
+100000	162920285	13600084	deep-sample-check						{"bad":0,"bad_keys":null,"checked":2000}	independent fill-map sample after the passes	raw/d7/deep.jsonl:11
+10000	16334178	1360086	online-gc-pass-keep-1	0.206		45.1			pass report logged	online maintenance pass (POST /_zeros3/v1/maintenance, gc) on a serving store: server VmHWM while the pass runs; wall = until the pass report	raw/d7/deep.jsonl:12
+10000	16334178	1360086	online-gc-pass-keep0	0.106		46.2			pass report logged	online maintenance pass (POST /_zeros3/v1/maintenance, gc) on a serving store: server VmHWM while the pass runs; wall = until the pass report	raw/d7/deep.jsonl:13
+10000	16334178	1360086	deep-sample-check						{"bad":0,"bad_keys":null,"checked":2000}	independent fill-map sample after the passes	raw/d7/deep.jsonl:14
+1000000	1752176509	136000086	online-gc-pass-as1536						up=False alive_after=None exit=2 fatal=fatal error: out of memory; reopen sample check {"bad":0,"bad_keys":null,"checked":2000}, verify rc 0	same pass with prlimit --as=1536 MiB on the server (address space, not RSS)	raw/d7/deep.jsonl:15
+1000000	1752176509	136000086	online-gc-pass-as2560	1.31					up=True alive_after=False exit=2 fatal=fatal error: out of memory; reopen sample check {"bad":0,"bad_keys":null,"checked":2000}, verify rc 0	same pass with prlimit --as=2560 MiB on the server (address space, not RSS)	raw/d7/deep.jsonl:16
+1000000	1752176509	136000086	online-gc-pass-as4096	8.64					up=True alive_after=True exit=0 fatal=None; reopen sample check {"bad":0,"bad_keys":null,"checked":2000}, verify rc 0	same pass with prlimit --as=4096 MiB on the server (address space, not RSS)	raw/d7/deep.jsonl:17
