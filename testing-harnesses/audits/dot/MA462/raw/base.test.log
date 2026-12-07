@@ -1,0 +1,56 @@
+=== RUN   TestMA462RestartTables
+=== RUN   TestMA462RestartTables/lua-3.zst
+    ma462_restart_tables_test.go:103: MA462 lua-3.zst def_sites=11 orig=33 unique=11 timed_ranges=6 ns=89416511 alloc_B=162099176 alloc_n=6554
+=== RUN   TestMA462RestartTables/lua-9.zst
+    ma462_restart_tables_test.go:103: MA462 lua-9.zst def_sites=19 orig=57 unique=32 timed_ranges=7 ns=90935471 alloc_B=189698676 alloc_n=8065
+=== RUN   TestMA462RestartTables/nginx-3.zst
+    ma462_restart_tables_test.go:103: MA462 nginx-3.zst def_sites=29 orig=87 unique=29 timed_ranges=8 ns=180421189 alloc_B=325423672 alloc_n=4248
+=== RUN   TestMA462RestartTables/nginx-9.zst
+    ma462_restart_tables_test.go:103: MA462 nginx-9.zst def_sites=37 orig=111 unique=61 timed_ranges=8 ns=172243826 alloc_B=419950096 alloc_n=4340
+=== RUN   TestMA462RestartTables/zlib-3.zst
+    ma462_restart_tables_test.go:103: MA462 zlib-3.zst def_sites=111 orig=333 unique=111 timed_ranges=9 ns=225898593 alloc_B=284906480 alloc_n=2197
+=== RUN   TestMA462RestartTables/zlib-9.zst
+    ma462_restart_tables_test.go:103: MA462 zlib-9.zst def_sites=61 orig=183 unique=83 timed_ranges=9 ns=199388731 alloc_B=435180176 alloc_n=5425
+=== RUN   TestMA462RestartTables/curl-3.zst
+    ma462_restart_tables_test.go:103: MA462 curl-3.zst def_sites=32 orig=96 unique=32 timed_ranges=8 ns=168773723 alloc_B=324884712 alloc_n=4358
+=== RUN   TestMA462RestartTables/curl-9.zst
+    ma462_restart_tables_test.go:103: MA462 curl-9.zst def_sites=58 orig=174 unique=79 timed_ranges=9 ns=278005344 alloc_B=481506456 alloc_n=5965
+--- PASS: TestMA462RestartTables (6.39s)
+    --- PASS: TestMA462RestartTables/lua-3.zst (0.50s)
+    --- PASS: TestMA462RestartTables/lua-9.zst (0.46s)
+    --- PASS: TestMA462RestartTables/nginx-3.zst (1.16s)
+    --- PASS: TestMA462RestartTables/nginx-9.zst (0.65s)
+    --- PASS: TestMA462RestartTables/zlib-3.zst (0.90s)
+    --- PASS: TestMA462RestartTables/zlib-9.zst (0.79s)
+    --- PASS: TestMA462RestartTables/curl-3.zst (0.66s)
+    --- PASS: TestMA462RestartTables/curl-9.zst (1.26s)
+PASS
+ok  	zeros3	6.407s
+=== RUN   TestMA462RestartTables
+=== RUN   TestMA462RestartTables/lua-3.zst
+    ma462_restart_tables_test.go:103: MA462 lua-3.zst def_sites=11 orig=33 unique=11 timed_ranges=6 ns=82323835 alloc_B=162234260 alloc_n=6554
+=== RUN   TestMA462RestartTables/lua-9.zst
+    ma462_restart_tables_test.go:103: MA462 lua-9.zst def_sites=19 orig=57 unique=32 timed_ranges=7 ns=103165093 alloc_B=189834108 alloc_n=8068
+=== RUN   TestMA462RestartTables/nginx-3.zst
+    ma462_restart_tables_test.go:103: MA462 nginx-3.zst def_sites=29 orig=87 unique=29 timed_ranges=8 ns=150170821 alloc_B=325152808 alloc_n=4243
+=== RUN   TestMA462RestartTables/nginx-9.zst
+    ma462_restart_tables_test.go:103: MA462 nginx-9.zst def_sites=37 orig=111 unique=61 timed_ranges=8 ns=185068784 alloc_B=419950592 alloc_n=4341
+=== RUN   TestMA462RestartTables/zlib-3.zst
+    ma462_restart_tables_test.go:103: MA462 zlib-3.zst def_sites=111 orig=333 unique=111 timed_ranges=9 ns=110023138 alloc_B=283825104 alloc_n=2193
+=== RUN   TestMA462RestartTables/zlib-9.zst
+    ma462_restart_tables_test.go:103: MA462 zlib-9.zst def_sites=61 orig=183 unique=83 timed_ranges=9 ns=177772058 alloc_B=435180032 alloc_n=5424
+=== RUN   TestMA462RestartTables/curl-3.zst
+    ma462_restart_tables_test.go:103: MA462 curl-3.zst def_sites=32 orig=96 unique=32 timed_ranges=8 ns=146935673 alloc_B=325155096 alloc_n=4359
+=== RUN   TestMA462RestartTables/curl-9.zst
+    ma462_restart_tables_test.go:103: MA462 curl-9.zst def_sites=58 orig=174 unique=79 timed_ranges=9 ns=234388056 alloc_B=480965784 alloc_n=5963
+--- PASS: TestMA462RestartTables (6.10s)
+    --- PASS: TestMA462RestartTables/lua-3.zst (0.46s)
+    --- PASS: TestMA462RestartTables/lua-9.zst (0.79s)
+    --- PASS: TestMA462RestartTables/nginx-3.zst (0.72s)
+    --- PASS: TestMA462RestartTables/nginx-9.zst (0.69s)
+    --- PASS: TestMA462RestartTables/zlib-3.zst (0.84s)
+    --- PASS: TestMA462RestartTables/zlib-9.zst (0.75s)
+    --- PASS: TestMA462RestartTables/curl-3.zst (0.66s)
+    --- PASS: TestMA462RestartTables/curl-9.zst (1.19s)
+PASS
+ok  	zeros3	6.110s

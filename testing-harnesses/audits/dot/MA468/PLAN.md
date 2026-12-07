@@ -1,0 +1,6 @@
+# MA468: measure Parquet recipe parsing before proposing a cache
+**Active; measurement only.** The canonical store adapter already avoids concatenating the recipe and member identifiers. It still validates and parses a new recipe for each range. Before suggesting a cross-read cache, separate that allocation and CPU from producing a 4 KiB file range across the MA465 corpus plus a shorter-row-group fixture.
+
+The pre-parsed benchmark is an upper bound, not a cache implementation. The split parser explicitly borrows the caller's member table for one operation; a retained parser object would need a safe immutable, budgeted ownership model. Do not cache it merely because the benchmark wins. A useful follow-up would require measured retention and eviction/time tradeoffs, plus unchanged current proof and authorization boundaries.
+
+Use isolated selected source f7457e63858b14944bea2dc6f0009405c4c3f916b2a15fd878e0ab8d0acaa620, the MA465 fixture harness, and closed DF49's Parquet fixtures. Run TestMA468ParseCost and BenchmarkMA468ParseCost with -cpu=1 -benchmem. Compare validated canonical split parse-plus-range versus an already parsed recipe. The test's data getter is in memory, so neither mode is an HTTP or disk-latency benchmark.
