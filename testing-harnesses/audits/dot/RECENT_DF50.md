@@ -49,3 +49,5 @@ After MA596, apply only [MA603 unsorted proof positions](MA603/ma603-order-only-
 After MA603, apply only [MA606 shallow exact batch](MA606/ma606-shallow-batch-over-selected.patch). Pre-generation SHA-256 94b3663f9204ffcba579f09b05385861359078454353cb27fb949b70c3a759f7; after normal producer regeneration and verification 998a94e4bd7ce31cdc636c34faebd61f7251ec7de5986b225ffc38acfb978251. [Qualified receipt](MA606/SELECTED.md). Independent MA605 is not part of this stack.
 
 After MA606, apply only [MA607 dense exact graph row borrowing](MA607/code/ma607-dense-rows-over-unsorted-checks.patch). Pre-generation SHA-256 4a669de1b1f41d8b6a0276d18477bac47a4973ccd9b564ed8fa930cb2a5438ce; after normal producer regeneration and verification 4f6eedd2894e25422020523b863e91024182d88e646538e6b590d76ccccb9131. [Qualification](MA607/SELECTED.md). Do not separately apply isolated MA605.
+
+For resumption from the earlier exact MA591 file, the tested [post-MA591 reconstruction helper](reproduce/rebuild.sh) applies and checks the final four selected patches and runs the ordinary producer guard. [Independent scratch reconstruction receipt](reproduce/rebuild.log).
