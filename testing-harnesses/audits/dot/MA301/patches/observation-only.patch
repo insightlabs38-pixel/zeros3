@@ -1,0 +1,66 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -31715,13 +31715,34 @@
+ // object. This is what lets CompleteMultipartUpload re-run a genuine,
+ // continuous CDC pass across part boundaries without ever buffering more
+ // than that.
++type ma301Event struct {
++	source bool
++	off, n int64
++	known  bool
++}
++type ma301Trace struct {
++	mu     sync.Mutex
++	events []ma301Event
++}
++
++var ma301Observe atomic.Pointer[ma301Trace]
++
++func ma301Record(e ma301Event) {
++	if x := ma301Observe.Load(); x != nil {
++		x.mu.Lock()
++		x.events = append(x.events, e)
++		x.mu.Unlock()
++	}
++}
++
+ type multipartReader struct {
+-	s        *Store
+-	parts    []*multipartPart
+-	partIdx  int
+-	chunkIdx int
+-	cur      []byte
+-	handles  packHandles
++	s           *Store
++	parts       []*multipartPart
++	partIdx     int
++	chunkIdx    int
++	cur         []byte
++	handles     packHandles
++	ma301Offset int64
+ }
+ 
+ // knownPresent pins sum and reports whether a record of length n is present.
+@@ -31789,6 +31810,8 @@
+ 			return 0, fmt.Errorf("multipart: part %d chunk length mismatch", part.partNumber)
+ 		}
+ 		fireTestHook(hookMultipartSourcePayload)
++		ma301Record(ma301Event{source: true, off: m.ma301Offset, n: ref.Length, known: true})
++		m.ma301Offset += ref.Length
+ 		m.cur = data
+ 	}
+ 	n := copy(p, m.cur)
+@@ -31899,7 +31922,12 @@
+ 		}
+ 		opt := ingestOptions{size: total}
+ 		if !ingestAblate.noPartReuse {
+-			opt.known = (&multipartSpans{parts: parts}).known
++			begin := (&multipartSpans{parts: parts}).known
++			opt.known = func(off, n int64) ([32]byte, bool) {
++				sum, ok := begin(off, n)
++				ma301Record(ma301Event{source: false, off: off, n: n, known: ok})
++				return sum, ok
++			}
+ 		}
+ 		ing, err = s.ingestStream(src, false, opt)
+ 		reader.handles.close()
