@@ -1,0 +1,74 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -3377,21 +3377,53 @@
+ 	} else {
+ 		br.Reset(sec)
+ 	}
+-	// buf and e escape (the reader and visit see them), so they are made once
+-	// per pack, not once per entry: an open reads every index entry, and a
+-	// per-entry allocation would make the open's peak heap several times the
+-	// locator it builds. visit copies what it keeps.
+-	buf := make([]byte, packIndexEntrySize)
++	// The visitor copies the reused entry when it needs to retain it.
++	// Batch checksum work over already buffered complete rows. A short batch
++	// still validates its full rows before reporting the first unreadable row.
++	batchSize := br.Size() / packIndexEntrySize * packIndexEntrySize
++	var batch []byte
++	var consumed int
++	var pending error
++	var small []byte
+ 	e := new(packEntry)
+ 	crc := uint32(0)
+ 	next := uint64(packHeaderSize)
+ 	presetMembers, presetCopies := 0, 0
+ 	var first, last packEntry
+ 	for i := uint64(0); i < count; i++ {
+-		if _, err := io.ReadFull(br, buf); err != nil {
+-			return bodySHA, fmt.Errorf("pack: reading index entry %d: %w", i, err)
++		var buf []byte
++		if batchSize == 0 {
++			if small == nil {
++				small = make([]byte, packIndexEntrySize)
++			}
++			if _, err := io.ReadFull(br, small); err != nil {
++				return bodySHA, fmt.Errorf("pack: reading index entry %d: %w", i, err)
++			}
++			buf = small
++			crc = crc32.Update(crc, packCRC, buf)
++		} else {
++			if len(batch) == 0 {
++				if consumed > 0 {
++					_, _ = br.Discard(consumed) // fully buffered; never reads
++				}
++				if pending != nil {
++					return bodySHA, fmt.Errorf("pack: reading index entry %d: %w", i, pending)
++				}
++				need := int(min(uint64(batchSize), (count-i)*packIndexEntrySize))
++				peek, err := br.Peek(need)
++				consumed = len(peek) / packIndexEntrySize * packIndexEntrySize
++				if err == io.EOF && consumed != len(peek) {
++					err = io.ErrUnexpectedEOF
++				}
++				if consumed == 0 {
++					return bodySHA, fmt.Errorf("pack: reading index entry %d: %w", i, err)
++				}
++				pending = err
++				batch = peek[:consumed]
++				crc = crc32.Update(crc, packCRC, batch)
++			}
++			buf, batch = batch[:packIndexEntrySize], batch[packIndexEntrySize:]
+ 		}
+-		crc = crc32.Update(crc, packCRC, buf)
+ 		*e = packEntry{}
+ 		copy(e.sha[:], buf[0:32])
+ 		e.off = binary.LittleEndian.Uint64(buf[32:40])
+@@ -3425,6 +3457,9 @@
+ 		}
+ 		last = *e
+ 	}
++	if consumed > 0 {
++		_, _ = br.Discard(consumed)
++	}
+ 	if next != indexOff {
+ 		return bodySHA, errors.New("pack: records do not end at the index")
+ 	}

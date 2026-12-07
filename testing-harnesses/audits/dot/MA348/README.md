@@ -1,0 +1,9 @@
+# MA348: Batch CRC across buffered index rows
+
+**Selected on MA347.** Feed each already buffered full slab to the same CRC, then parse every row in the original order. No extra payload read or parallel worker. If the source runs short, deliver the complete prefix in order, then report EOF, unexpected EOF or the underlying error at the first unreadable row. Small buffers that cannot hold one row retain the row reader. Reuse the same entry object and do not retain borrowed byte slices.
+
+The isolated sparse-allocation-free structural scan on 65,536 synthetic rows measured 1.68 / 1.52 / 1.93 ms and used 64 fewer bytes. The first full-layout run against pre-MA347 was noisy: the native median regressed (10.79 vs 8.58/9.51 ms). A paired six-round confirmation on MA347 had native median 4.55 → 3.91 ms; one candidate outlier was 10.82 ms. The 65,536-row valid synthetic median was 5.64 → 3.77 ms; late duplicate 5.30 → 4.25 ms with identical refusal. No whole-pass speed claim.
+
+Exact oracle spans short buffers, simulated interrupted/partial index reads and output prefixes; native pack/repack, DF21 fallback, DF48, race and standalone vet/build passed. Nine more matched store runs rewrote the same 512 records, reclaimed the same 16,724,490 net bytes and deeply verified all survivors. There is no format or validation downgrade.
+
+Start from MA347 SHA-256 b899da7acb337417b36169aab6742d2a77974dda9d7d6cea64c5c34260f837a0 and apply selected.patch. The standalone comparison uses isolated.patch on MA346 only (result 57833a8e8220e306ef5c164c861feead9a7367ca86de6351702e955ad5414a43). Compile with the MA347/MA348 test files, run all exact cases and BenchmarkMA347PackLayout / BenchmarkMA348ScannedRows; use the original MA344 pack via MA347_NATIVE_PACK. Six paired runs alternate order with GOMAXPROCS=2, GOGC=73, 65 ms. Use the MA346 native copy for actual rewrite qualification. Both aggregates are provided.

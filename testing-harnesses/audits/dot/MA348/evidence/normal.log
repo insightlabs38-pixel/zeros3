@@ -1,0 +1,201 @@
+=== RUN   TestMA347PackLayoutExact
+=== RUN   TestMA347PackLayoutExact/0/-1
+=== RUN   TestMA347PackLayoutExact/0/-1#01
+=== RUN   TestMA347PackLayoutExact/1/-1
+=== RUN   TestMA347PackLayoutExact/255/-1
+=== RUN   TestMA347PackLayoutExact/255/254
+=== RUN   TestMA347PackLayoutExact/256/-1
+=== RUN   TestMA347PackLayoutExact/256/255
+=== RUN   TestMA347PackLayoutExact/257/-1
+=== RUN   TestMA347PackLayoutExact/257/256
+=== RUN   TestMA347PackLayoutExact/512/-1
+=== RUN   TestMA347PackLayoutExact/512/511
+=== RUN   TestMA347PackLayoutExact/4096/-1
+=== RUN   TestMA347PackLayoutExact/4096/4095
+=== RUN   TestMA347PackLayoutExact/65536/-1
+=== RUN   TestMA347PackLayoutExact/65536/65535
+--- PASS: TestMA347PackLayoutExact (0.46s)
+    --- PASS: TestMA347PackLayoutExact/0/-1 (0.02s)
+    --- PASS: TestMA347PackLayoutExact/0/-1#01 (0.01s)
+    --- PASS: TestMA347PackLayoutExact/1/-1 (0.01s)
+    --- PASS: TestMA347PackLayoutExact/255/-1 (0.01s)
+    --- PASS: TestMA347PackLayoutExact/255/254 (0.01s)
+    --- PASS: TestMA347PackLayoutExact/256/-1 (0.01s)
+    --- PASS: TestMA347PackLayoutExact/256/255 (0.01s)
+    --- PASS: TestMA347PackLayoutExact/257/-1 (0.01s)
+    --- PASS: TestMA347PackLayoutExact/257/256 (0.01s)
+    --- PASS: TestMA347PackLayoutExact/512/-1 (0.05s)
+    --- PASS: TestMA347PackLayoutExact/512/511 (0.02s)
+    --- PASS: TestMA347PackLayoutExact/4096/-1 (0.09s)
+    --- PASS: TestMA347PackLayoutExact/4096/4095 (0.03s)
+    --- PASS: TestMA347PackLayoutExact/65536/-1 (0.07s)
+    --- PASS: TestMA347PackLayoutExact/65536/65535 (0.12s)
+=== RUN   TestMA348BatchScanExact
+--- PASS: TestMA348BatchScanExact (0.15s)
+=== RUN   TestDF21LocatorRunsDifferential
+DF18_FIXTURE {"cpu_ns":16427000,"inventory":"d3b6e8e00b16d156bfd6f8017d8f5c9533acda985855aecb29d756004fe7a193","spec":{"records":20000,"pack_records":500,"dup_permille":60,"seed":21},"wall_ns":49676163}
+=== RUN   TestDF21LocatorRunsDifferential/build-at-open
+=== RUN   TestDF21LocatorRunsDifferential/reopen-binds-manifest
+=== RUN   TestDF21LocatorRunsDifferential/damaged-row-falls-back-and-is-repaired
+2026/12/07 00:26:29 zeros3: locator run r0000000000000009.zlr is damaged, answering from pack indexes: locator run: row checksum mismatch
+=== RUN   TestDF21LocatorRunsDifferential/damaged-resident-section-is-ignored
+2026/12/07 00:26:29 zeros3: ignoring locator run r000000000000000a.zlr: bad geometry
+=== RUN   TestDF21LocatorRunsDifferential/retire-and-purge
+=== RUN   TestDF21LocatorRunsDifferential/lost-manifest-rebuilds
+2026/12/07 00:26:29 zeros3: ignoring locator runs: invalid manifest
+--- PASS: TestDF21LocatorRunsDifferential (0.83s)
+    --- PASS: TestDF21LocatorRunsDifferential/build-at-open (0.12s)
+    --- PASS: TestDF21LocatorRunsDifferential/reopen-binds-manifest (0.16s)
+    --- PASS: TestDF21LocatorRunsDifferential/damaged-row-falls-back-and-is-repaired (0.21s)
+    --- PASS: TestDF21LocatorRunsDifferential/damaged-resident-section-is-ignored (0.12s)
+    --- PASS: TestDF21LocatorRunsDifferential/retire-and-purge (0.05s)
+    --- PASS: TestDF21LocatorRunsDifferential/lost-manifest-rebuilds (0.10s)
+=== RUN   TestDF48MemoMarkMatchesFullScan
+--- PASS: TestDF48MemoMarkMatchesFullScan (0.50s)
+=== RUN   TestDF48MemoDamageDetectedWithinRotation
+--- PASS: TestDF48MemoDamageDetectedWithinRotation (0.22s)
+=== RUN   TestDF48MemoForgetsPrunedVersions
+--- PASS: TestDF48MemoForgetsPrunedVersions (0.04s)
+=== RUN   TestDF48MemoBudget
+--- PASS: TestDF48MemoBudget (0.07s)
+=== RUN   TestDF48GateOutOfJournalInputs
+--- PASS: TestDF48GateOutOfJournalInputs (0.02s)
+=== RUN   TestFB06TagLevelCollisionAndReadFailure
+    zeros3_fb06_test.go:117: verified 1000 forced equal-tag misses and reconstructed the same pack locations after truncation
+--- PASS: TestFB06TagLevelCollisionAndReadFailure (0.12s)
+=== RUN   TestPack_PhysicalMatrix
+=== RUN   TestPack_PhysicalMatrix/loose
+=== RUN   TestPack_PhysicalMatrix/packed
+=== RUN   TestPack_PhysicalMatrix/mixed
+--- PASS: TestPack_PhysicalMatrix (0.67s)
+    --- PASS: TestPack_PhysicalMatrix/loose (0.39s)
+    --- PASS: TestPack_PhysicalMatrix/packed (0.15s)
+    --- PASS: TestPack_PhysicalMatrix/mixed (0.14s)
+=== RUN   TestPack_MixedManifestSpansLooseAndPacked
+--- PASS: TestPack_MixedManifestSpansLooseAndPacked (0.09s)
+=== RUN   TestPack_CompactPreservesLogicalState
+--- PASS: TestPack_CompactPreservesLogicalState (0.12s)
+=== RUN   TestPack_PlanBatchesBoundaries
+=== RUN   TestPack_PlanBatchesBoundaries/zero_candidates
+=== RUN   TestPack_PlanBatchesBoundaries/one_chunk_below_min_is_deferred
+=== RUN   TestPack_PlanBatchesBoundaries/one_chunk_at_min_makes_a_small_pack
+=== RUN   TestPack_PlanBatchesBoundaries/exactly_at_target_closes_the_pack
+=== RUN   TestPack_PlanBatchesBoundaries/one_chunk_short_of_target
+=== RUN   TestPack_PlanBatchesBoundaries/one_chunk_past_target_starts_a_second_pack
+=== RUN   TestPack_PlanBatchesBoundaries/undersized_tail_folds_into_previous_pack
+=== RUN   TestPack_PlanBatchesBoundaries/multiple_packs_plus_tail
+=== RUN   TestPack_PlanBatchesBoundaries/multiple_packs,_folded_tail
+--- PASS: TestPack_PlanBatchesBoundaries (0.00s)
+    --- PASS: TestPack_PlanBatchesBoundaries/zero_candidates (0.00s)
+    --- PASS: TestPack_PlanBatchesBoundaries/one_chunk_below_min_is_deferred (0.00s)
+    --- PASS: TestPack_PlanBatchesBoundaries/one_chunk_at_min_makes_a_small_pack (0.00s)
+    --- PASS: TestPack_PlanBatchesBoundaries/exactly_at_target_closes_the_pack (0.00s)
+    --- PASS: TestPack_PlanBatchesBoundaries/one_chunk_short_of_target (0.00s)
+    --- PASS: TestPack_PlanBatchesBoundaries/one_chunk_past_target_starts_a_second_pack (0.00s)
+    --- PASS: TestPack_PlanBatchesBoundaries/undersized_tail_folds_into_previous_pack (0.00s)
+    --- PASS: TestPack_PlanBatchesBoundaries/multiple_packs_plus_tail (0.00s)
+    --- PASS: TestPack_PlanBatchesBoundaries/multiple_packs,_folded_tail (0.00s)
+=== RUN   TestPack_CompactIsDeterministicAndRepeatedHashesPackOnce
+--- PASS: TestPack_CompactIsDeterministicAndRepeatedHashesPackOnce (0.17s)
+=== RUN   TestPack_DryRunAndZeroCandidatesWriteNothing
+--- PASS: TestPack_DryRunAndZeroCandidatesWriteNothing (0.03s)
+=== RUN   TestPack_StoreFormatVersionGate
+--- PASS: TestPack_StoreFormatVersionGate (0.04s)
+=== RUN   TestPack_CompactRefusesWhileStoreInUse
+--- PASS: TestPack_CompactRefusesWhileStoreInUse (0.03s)
+=== RUN   TestPack_MalformedPacksRejectedSafely
+=== RUN   TestPack_MalformedPacksRejectedSafely/bad_magic
+    zeros3_test.go:30796: rejected: pack: bad header magic
+=== RUN   TestPack_MalformedPacksRejectedSafely/bad_version
+    zeros3_test.go:30796: rejected: pack: unsupported format version 9
+=== RUN   TestPack_MalformedPacksRejectedSafely/nonzero_reserved_header
+    zeros3_test.go:30796: rejected: pack: nonzero reserved header bytes
+=== RUN   TestPack_MalformedPacksRejectedSafely/truncated_header
+    zeros3_test.go:30796: rejected: pack: file is 8 bytes, smaller than header+footer
+=== RUN   TestPack_MalformedPacksRejectedSafely/truncated_footer
+    zeros3_test.go:30796: rejected: pack: bad footer magic (truncated or unfinished pack)
+=== RUN   TestPack_MalformedPacksRejectedSafely/truncated_index
+    zeros3_test.go:30796: rejected: pack: record count does not match index length
+=== RUN   TestPack_MalformedPacksRejectedSafely/truncated_payload
+    zeros3_test.go:30796: rejected: pack: record count does not match index length
+=== RUN   TestPack_MalformedPacksRejectedSafely/bad_footer_crc
+    zeros3_test.go:30796: rejected: pack: footer checksum mismatch
+=== RUN   TestPack_MalformedPacksRejectedSafely/absurd_record_count
+    zeros3_test.go:30796: rejected: pack: record count does not match index length
+=== RUN   TestPack_MalformedPacksRejectedSafely/index_offset_out_of_range
+    zeros3_test.go:30796: rejected: pack: index offset out of range
+=== RUN   TestPack_MalformedPacksRejectedSafely/invalid_payload_offset
+    zeros3_test.go:30796: rejected: pack: index entry 0 payload offset 3 is not contiguous
+=== RUN   TestPack_MalformedPacksRejectedSafely/zero_stored_length
+    zeros3_test.go:30796: rejected: pack: index entry 0: invalid lengths for codec 0 (logical 21249, stored 0)
+=== RUN   TestPack_MalformedPacksRejectedSafely/oversized_length
+    zeros3_test.go:30796: rejected: pack: index entry 0: invalid lengths for codec 0 (logical 4294967295, stored 4294967295)
+=== RUN   TestPack_MalformedPacksRejectedSafely/unsupported_codec
+    zeros3_test.go:30796: rejected: pack: index entry 0: invalid lengths for codec 1 (logical 21249, stored 21249)
+=== RUN   TestPack_MalformedPacksRejectedSafely/duplicate_digest_in_one_pack
+    zeros3_test.go:30796: rejected: pack: index entry 1 repeats chunk 0a9489a02354ea9e0503f3224c04dfb7fd88a709fb3c15afacc865ed56350118
+=== RUN   TestPack_MalformedPacksRejectedSafely/index_checksum_mismatch
+    zeros3_test.go:30796: rejected: pack: index checksum mismatch
+--- PASS: TestPack_MalformedPacksRejectedSafely (0.10s)
+    --- PASS: TestPack_MalformedPacksRejectedSafely/bad_magic (0.01s)
+    --- PASS: TestPack_MalformedPacksRejectedSafely/bad_version (0.00s)
+    --- PASS: TestPack_MalformedPacksRejectedSafely/nonzero_reserved_header (0.00s)
+    --- PASS: TestPack_MalformedPacksRejectedSafely/truncated_header (0.00s)
+    --- PASS: TestPack_MalformedPacksRejectedSafely/truncated_footer (0.00s)
+    --- PASS: TestPack_MalformedPacksRejectedSafely/truncated_index (0.00s)
+    --- PASS: TestPack_MalformedPacksRejectedSafely/truncated_payload (0.00s)
+    --- PASS: TestPack_MalformedPacksRejectedSafely/bad_footer_crc (0.00s)
+    --- PASS: TestPack_MalformedPacksRejectedSafely/absurd_record_count (0.01s)
+    --- PASS: TestPack_MalformedPacksRejectedSafely/index_offset_out_of_range (0.01s)
+    --- PASS: TestPack_MalformedPacksRejectedSafely/invalid_payload_offset (0.00s)
+    --- PASS: TestPack_MalformedPacksRejectedSafely/zero_stored_length (0.00s)
+    --- PASS: TestPack_MalformedPacksRejectedSafely/oversized_length (0.00s)
+    --- PASS: TestPack_MalformedPacksRejectedSafely/unsupported_codec (0.00s)
+    --- PASS: TestPack_MalformedPacksRejectedSafely/duplicate_digest_in_one_pack (0.00s)
+    --- PASS: TestPack_MalformedPacksRejectedSafely/index_checksum_mismatch (0.00s)
+=== RUN   TestPack_UnpublishedArtifactsIgnored
+--- PASS: TestPack_UnpublishedArtifactsIgnored (0.02s)
+=== RUN   TestPack_PayloadAndRecordHeaderDamageFailSafely
+=== RUN   TestPack_PayloadAndRecordHeaderDamageFailSafely/payload
+=== RUN   TestPack_PayloadAndRecordHeaderDamageFailSafely/record-header
+--- PASS: TestPack_PayloadAndRecordHeaderDamageFailSafely (0.06s)
+    --- PASS: TestPack_PayloadAndRecordHeaderDamageFailSafely/payload (0.02s)
+    --- PASS: TestPack_PayloadAndRecordHeaderDamageFailSafely/record-header (0.03s)
+=== RUN   TestPack_DuplicateCopiesCorruptionPreference
+--- PASS: TestPack_DuplicateCopiesCorruptionPreference (0.03s)
+=== RUN   TestPack_ParityRestoresExactPackAndRefusesMultipleLoss
+--- PASS: TestPack_ParityRestoresExactPackAndRefusesMultipleLoss (0.38s)
+=== RUN   TestPack_RepairReplacesCorruptPackedChunkFromPeer
+--- PASS: TestPack_RepairReplacesCorruptPackedChunkFromPeer (0.07s)
+=== RUN   TestPack_GCNeverTouchesPacks
+--- PASS: TestPack_GCNeverTouchesPacks (0.10s)
+=== RUN   TestPack_StatsAndVerifyReportPhysicalLayout
+--- PASS: TestPack_StatsAndVerifyReportPhysicalLayout (0.12s)
+=== RUN   TestPack_CompactCrashPoints
+=== RUN   TestPack_CompactCrashPoints/during_pack_creation
+=== RUN   TestPack_CompactCrashPoints/after_data_write,_before_fsync
+=== RUN   TestPack_CompactCrashPoints/after_fsync
+=== RUN   TestPack_CompactCrashPoints/before_publication_rename
+=== RUN   TestPack_CompactCrashPoints/after_rename,_before_dir_fsync
+=== RUN   TestPack_CompactCrashPoints/published,_before_loose_deletion
+=== RUN   TestPack_CompactCrashPoints/partway_through_loose_deletion
+=== RUN   TestPack_CompactCrashPoints/second_pack_mid-creation
+=== RUN   TestPack_CompactCrashPoints/immediately_after_completion
+--- PASS: TestPack_CompactCrashPoints (1.44s)
+    --- PASS: TestPack_CompactCrashPoints/during_pack_creation (0.16s)
+    --- PASS: TestPack_CompactCrashPoints/after_data_write,_before_fsync (0.25s)
+    --- PASS: TestPack_CompactCrashPoints/after_fsync (0.23s)
+    --- PASS: TestPack_CompactCrashPoints/before_publication_rename (0.13s)
+    --- PASS: TestPack_CompactCrashPoints/after_rename,_before_dir_fsync (0.13s)
+    --- PASS: TestPack_CompactCrashPoints/published,_before_loose_deletion (0.15s)
+    --- PASS: TestPack_CompactCrashPoints/partway_through_loose_deletion (0.14s)
+    --- PASS: TestPack_CompactCrashPoints/second_pack_mid-creation (0.12s)
+    --- PASS: TestPack_CompactCrashPoints/immediately_after_completion (0.13s)
+=== RUN   TestPack_LogicalFeaturesOverPackedStore
+--- PASS: TestPack_LogicalFeaturesOverPackedStore (0.10s)
+=== RUN   TestPack_CompactCLI
+--- PASS: TestPack_CompactCLI (18.30s)
+=== RUN   TestRepack_FullyRedundantPackRemovedByGC
+--- PASS: TestRepack_FullyRedundantPackRemovedByGC (0.11s)
+PASS
+ok  	zeros3	24.438s

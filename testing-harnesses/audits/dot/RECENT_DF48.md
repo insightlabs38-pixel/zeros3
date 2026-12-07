@@ -16,3 +16,5 @@
 - MA346 uses a live-driven pack census only for sparse marks against one immutable resident locator level. All dense/on-disk/retired-level scans retain the original walk. Raw selected SHA-256 9f6c64693ff908ba72097321f39653479ce530b4f651ecdf59186945b723cbf8. Apply [MA346](MA346/patches/selected.patch) after MA344.
 
 - MA347 replaces duplicate pack-index key copies with temporary exact ordinals into the already allocated decoded entries. Raw selected SHA-256 b899da7acb337417b36169aab6742d2a77974dda9d7d6cea64c5c34260f837a0. Apply [MA347](MA347/patches/selected.patch) after MA346.
+
+- MA348 verifies full buffered slabs with one serial CRC update while parsing rows in the original order. Raw selected SHA-256 1893773d977f5b3d6c954278a04eaf476b27fe6d330dd5a92f8791af34221c70. Apply [MA348](MA348/patches/selected.patch) after MA347.

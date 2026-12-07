@@ -1,0 +1,84 @@
+round=0 arm=both
+=== RUN   TestMA348BatchScanExact
+--- PASS: TestMA348BatchScanExact (0.11s)
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA347PackLayout
+BenchmarkMA347PackLayout/65536/valid
+BenchmarkMA347PackLayout/65536/valid-2         	      22	   3344074 ns/op	 4456736 B/op	       8 allocs/op
+BenchmarkMA347PackLayout/65536/duplicate-last
+BenchmarkMA347PackLayout/65536/duplicate-last-2         	      24	   3571008 ns/op	 4457475 B/op	      17 allocs/op
+BenchmarkMA347PackLayout/native/signed-32768
+BenchmarkMA347PackLayout/native/signed-32768-2          	      21	   3337348 ns/op	 4456736 B/op	       8 allocs/op
+PASS
+round=1 arm=both
+=== RUN   TestMA348BatchScanExact
+--- PASS: TestMA348BatchScanExact (0.14s)
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA347PackLayout
+BenchmarkMA347PackLayout/65536/valid
+BenchmarkMA347PackLayout/65536/valid-2         	      20	   3451699 ns/op	 4456736 B/op	       8 allocs/op
+BenchmarkMA347PackLayout/65536/duplicate-last
+BenchmarkMA347PackLayout/65536/duplicate-last-2         	      25	   4118668 ns/op	 4457388 B/op	      16 allocs/op
+BenchmarkMA347PackLayout/native/signed-32768
+BenchmarkMA347PackLayout/native/signed-32768-2          	      21	  10820119 ns/op	 4456741 B/op	       8 allocs/op
+PASS
+round=2 arm=both
+=== RUN   TestMA348BatchScanExact
+--- PASS: TestMA348BatchScanExact (0.11s)
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA347PackLayout
+BenchmarkMA347PackLayout/65536/valid
+BenchmarkMA347PackLayout/65536/valid-2         	      19	   3845758 ns/op	 4456736 B/op	       8 allocs/op
+BenchmarkMA347PackLayout/65536/duplicate-last
+BenchmarkMA347PackLayout/65536/duplicate-last-2         	      22	   4379037 ns/op	 4457425 B/op	      17 allocs/op
+BenchmarkMA347PackLayout/native/signed-32768
+BenchmarkMA347PackLayout/native/signed-32768-2          	      21	   3498085 ns/op	 4456736 B/op	       8 allocs/op
+PASS
+round=3 arm=both
+=== RUN   TestMA348BatchScanExact
+--- PASS: TestMA348BatchScanExact (0.12s)
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA347PackLayout
+BenchmarkMA347PackLayout/65536/valid
+BenchmarkMA347PackLayout/65536/valid-2         	      18	   3709635 ns/op	 4456736 B/op	       8 allocs/op
+BenchmarkMA347PackLayout/65536/duplicate-last
+BenchmarkMA347PackLayout/65536/duplicate-last-2         	      18	   3929424 ns/op	 4457436 B/op	      17 allocs/op
+BenchmarkMA347PackLayout/native/signed-32768
+BenchmarkMA347PackLayout/native/signed-32768-2          	      22	   3289687 ns/op	 4456736 B/op	       8 allocs/op
+PASS
+round=4 arm=both
+=== RUN   TestMA348BatchScanExact
+--- PASS: TestMA348BatchScanExact (0.12s)
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA347PackLayout
+BenchmarkMA347PackLayout/65536/valid
+BenchmarkMA347PackLayout/65536/valid-2         	      19	   4309582 ns/op	 4456736 B/op	       8 allocs/op
+BenchmarkMA347PackLayout/65536/duplicate-last
+BenchmarkMA347PackLayout/65536/duplicate-last-2         	      14	   5046370 ns/op	 4457261 B/op	      15 allocs/op
+BenchmarkMA347PackLayout/native/signed-32768
+BenchmarkMA347PackLayout/native/signed-32768-2          	      13	   5255353 ns/op	 4456736 B/op	       8 allocs/op
+PASS
+round=5 arm=both
+=== RUN   TestMA348BatchScanExact
+--- PASS: TestMA348BatchScanExact (0.09s)
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA347PackLayout
+BenchmarkMA347PackLayout/65536/valid
+BenchmarkMA347PackLayout/65536/valid-2         	      19	   3823673 ns/op	 4456736 B/op	       8 allocs/op
+BenchmarkMA347PackLayout/65536/duplicate-last
+BenchmarkMA347PackLayout/65536/duplicate-last-2         	      16	   4523536 ns/op	 4457194 B/op	      15 allocs/op
+BenchmarkMA347PackLayout/native/signed-32768
+BenchmarkMA347PackLayout/native/signed-32768-2          	      18	   4312280 ns/op	 4456736 B/op	       8 allocs/op
+PASS

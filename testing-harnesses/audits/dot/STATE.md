@@ -1,6 +1,5 @@
 # Audit checkpoint
-- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T05:26:24Z; lease until 2026-12-07T06:11:24Z.
-- Selected engine MA347 on closed DF48: b899da7acb337417b36169aab6742d2a77974dda9d7d6cea64c5c34260f837a0.
-- MA347 exact duplicate scanner removes 4.72MB transient allocation reading a native 65536-row pack without weakening validation; same actual prune/rewrite results.
-- LR188 replayed exact ordered CRC32C with serial slabs, spawned lanes and a reused helper; no automatic parallel checksum.
-- MA348 qualifies a serial borrowed-buffer scan, and LR189 models compact persisted pack index blocks.
+- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T05:28:06Z; lease until 2026-12-07T06:13:06Z.
+- Selected engine MA348 on closed DF48: 1893773d977f5b3d6c954278a04eaf476b27fe6d330dd5a92f8791af34221c70.
+- MA348 keeps exact ordered short-reader and parser errors with serial slab CRC, independent of LR188's rejected parallelism.
+- LR189 qualifies smaller model pack indexes against native and mixed shapes. MA349 isolates the lean open worker's duplicate scratch separately.
