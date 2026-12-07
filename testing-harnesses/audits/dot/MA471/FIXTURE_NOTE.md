@@ -1,0 +1,2 @@
+# MA471 fixture setup correction
+The first authenticated in-memory baseline test passed only direct representation member payloads to its source; recursively referenced stream leaves were missing. It correctly refused that test input, before either cache candidate could be evaluated. The revised harness inserts every verified encoder emission and still marshals/opens the actual root by digest. This does not change the production patch. Both the old failure and the corrected complete-source test are preserved as reproducible provenance.

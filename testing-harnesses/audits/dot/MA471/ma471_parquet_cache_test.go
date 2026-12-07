@@ -11,14 +11,36 @@ import (
 
 func ma471Object(t testing.TB, src *repMem, f string) (id [32]byte, data []byte) {
 	t.Helper()
-	data, c, _, get, _ := ma468Setup(t, f)
-	for _, m := range c.Rep.Members {
-		p, e := get(m.SHA)
-		if e != nil || src.put(p) != m.SHA {
-			t.Fatalf("member identity: %v", e)
-		}
+	lib, name := filepath.Split(f)
+	data, err := os.ReadFile(filepath.Join("testing-harnesses/z3", lib, "testdata", name))
+	if err != nil {
+		t.Fatal(err)
 	}
-	return src.putRep(c.Rep), data
+	lim := repStructuredParquetLimits()
+	lim.Hard = true
+	raw, _, _, err := repPQEncode(bytes.NewReader(data), int64(len(data)), repPQOptions{Limits: lim, Target: 32 << 10},
+		func(_ string, id repPQID, data []byte) error {
+			if src.put(data) != id {
+				return fmt.Errorf("emitted component identity mismatch: %x", id)
+			}
+			return nil
+		})
+	if err != nil {
+		t.Fatal(err)
+	}
+	full, err := repPQParseRecipe(raw, lim)
+	if err != nil {
+		t.Fatal(err)
+	}
+	o := &repObject{Kind: repKindParquet, Size: int64(len(data)), Recipe: raw[:len(raw)-len(full.Digests)*32]}
+	for _, id := range full.Digests {
+		n, err := src.Size(id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		o.Members = append(o.Members, repMember{Role: repStored, SHA: id, Size: n})
+	}
+	return src.putRep(o), data
 }
 
 func ma471Check(t testing.TB, e *repEnv, id [32]byte, p []byte) error {
@@ -58,8 +80,27 @@ func TestMA471WideRecipeCache(t *testing.T) {
 			if cached != nil && (cached.borrowedMembers != nil || cached.digestCount() == 0) {
 				t.Fatal("scoped entry does not own member identities")
 			}
+			if cached != nil {
+				env.Cache.mu.Lock()
+				cost := env.Cache.derived[id].cost
+				env.Cache.mu.Unlock()
+				if cost <= 0 || cost > 2<<20 {
+					t.Fatalf("unbounded cached cost %d", cost)
+				}
+				t.Logf("owned recipe charge %d bytes", cost)
+			}
 		})
 	}
+	t.Run("small-cache-bypasses-entry", func(t *testing.T) {
+		e := src.env(repProdLimits)
+		e.Cache = newRepReadCache(128 << 10)
+		if err := ma471Check(t, e, ids[2], inputs[2]); err != nil {
+			t.Fatal(err)
+		}
+		if e.Cache.getDerived(ids[2]) != nil {
+			t.Fatal("oversized derived recipe bypass failed")
+		}
+	})
 	for i := 0; i < 4; i++ {
 		t.Run(fmt.Sprintf("independent-reader-%d", i), func(t *testing.T) {
 			t.Parallel()

@@ -1,0 +1,212 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA465ParquetFinish/pa_snappy_v2.parquet/page-finish         	     100	    716559 ns/op	 1239312 B/op	     288 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v2.parquet/page-finish         	     100	    741513 ns/op	 1239312 B/op	     288 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v2.parquet/native-whole        	      18	   4972464 ns/op	  28.19 MB/s	 4974262 B/op	   34314 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v2.parquet/native-whole        	      19	   5215865 ns/op	  26.88 MB/s	 4974260 B/op	   34314 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v1.parquet/page-finish         	     100	    719753 ns/op	 1244208 B/op	     288 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v1.parquet/page-finish         	     100	    705413 ns/op	 1244208 B/op	     288 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v1.parquet/native-whole        	      20	   4511808 ns/op	  31.05 MB/s	 4966300 B/op	   34316 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v1.parquet/native-whole        	      20	  25024818 ns/op	   5.60 MB/s	 4966293 B/op	   34316 allocs/op
+BenchmarkMA465ParquetFinish/pa_none_plain.parquet/page-finish        	     813	    101664 ns/op	  358336 B/op	      48 allocs/op
+BenchmarkMA465ParquetFinish/pa_none_plain.parquet/page-finish        	     882	    102771 ns/op	  358336 B/op	      48 allocs/op
+BenchmarkMA465ParquetFinish/pa_none_plain.parquet/native-whole       	      87	    868531 ns/op	 200.05 MB/s	 1373781 B/op	     702 allocs/op
+BenchmarkMA465ParquetFinish/pa_none_plain.parquet/native-whole       	     100	    848191 ns/op	 204.84 MB/s	 1373783 B/op	     702 allocs/op
+BenchmarkMA465ParquetFinish/pa_zstd_v1.parquet/page-finish           	      12	   6741810 ns/op	28469505 B/op	    2427 allocs/op
+BenchmarkMA465ParquetFinish/pa_zstd_v1.parquet/page-finish           	      13	   5622006 ns/op	28469505 B/op	    2427 allocs/op
+BenchmarkMA465ParquetFinish/pa_zstd_v1.parquet/native-whole          	       7	  10513830 ns/op	  10.71 MB/s	32194130 B/op	   36500 allocs/op
+BenchmarkMA465ParquetFinish/pa_zstd_v1.parquet/native-whole          	       7	  10481224 ns/op	  10.74 MB/s	32194128 B/op	   36500 allocs/op
+BenchmarkMA465ParquetFinish/pa_lz4_raw.parquet/page-finish           	     100	    804214 ns/op	  914696 B/op	     308 allocs/op
+BenchmarkMA465ParquetFinish/pa_lz4_raw.parquet/page-finish           	     100	    780864 ns/op	  913953 B/op	     308 allocs/op
+BenchmarkMA465ParquetFinish/pa_lz4_raw.parquet/native-whole          	      16	   4863641 ns/op	  28.81 MB/s	 4636544 B/op	   34343 allocs/op
+BenchmarkMA465ParquetFinish/pa_lz4_raw.parquet/native-whole          	      16	   4975509 ns/op	  28.16 MB/s	 4636532 B/op	   34343 allocs/op
+BenchmarkMA465ParquetFinish/nullable_plain.parquet/page-finish       	    2140	     34406 ns/op	  139264 B/op	       8 allocs/op
+BenchmarkMA465ParquetFinish/nullable_plain.parquet/page-finish       	    2631	     34717 ns/op	  139264 B/op	       8 allocs/op
+BenchmarkMA465ParquetFinish/nullable_plain.parquet/native-whole      	     255	    345811 ns/op	 198.52 MB/s	  500585 B/op	     156 allocs/op
+BenchmarkMA465ParquetFinish/nullable_plain.parquet/native-whole      	     226	    344435 ns/op	 199.31 MB/s	  500585 B/op	     156 allocs/op
+BenchmarkMA465ParquetFinish/nullable_snappy.parquet/page-finish      	     266	    312622 ns/op	  510080 B/op	      56 allocs/op
+BenchmarkMA465ParquetFinish/nullable_snappy.parquet/page-finish      	     277	    306117 ns/op	  510080 B/op	      56 allocs/op
+BenchmarkMA465ParquetFinish/nullable_snappy.parquet/native-whole     	     127	    662620 ns/op	  74.96 MB/s	  861298 B/op	     281 allocs/op
+BenchmarkMA465ParquetFinish/nullable_snappy.parquet/native-whole     	     123	    677648 ns/op	  73.30 MB/s	  861298 B/op	     281 allocs/op
+BenchmarkMA467Unpack/w1/n64                                          	  421742	       205.4 ns/op	  38.94 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w1/n64                                          	  422979	       204.9 ns/op	  39.05 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w1/n1024                                        	   20418	      4727 ns/op	  27.08 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w1/n1024                                        	   17596	      4566 ns/op	  28.03 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w1/n16384                                       	    1592	     53335 ns/op	  38.40 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w1/n16384                                       	    1664	     53619 ns/op	  38.20 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w2/n64                                          	  423778	       203.7 ns/op	  78.56 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w2/n64                                          	  406135	       218.6 ns/op	  73.19 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w2/n1024                                        	   25074	      3360 ns/op	  76.18 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w2/n1024                                        	   24436	      3409 ns/op	  75.09 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w2/n16384                                       	    1482	     53313 ns/op	  76.83 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w2/n16384                                       	    1477	     53665 ns/op	  76.33 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w3/n64                                          	  358146	       241.3 ns/op	  99.46 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w3/n64                                          	  349430	       240.6 ns/op	  99.74 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w3/n1024                                        	   20653	      3965 ns/op	  96.84 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w3/n1024                                        	   20342	      5497 ns/op	  69.85 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w3/n16384                                       	    1371	     65112 ns/op	  94.36 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w3/n16384                                       	    1438	     59893 ns/op	 102.58 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w4/n64                                          	  410733	       209.8 ns/op	 152.54 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w4/n64                                          	  409567	       211.3 ns/op	 151.45 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w4/n1024                                        	   25208	      3552 ns/op	 144.13 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w4/n1024                                        	   25141	      3355 ns/op	 152.60 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w4/n16384                                       	    1524	     54371 ns/op	 150.67 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w4/n16384                                       	    1610	     53291 ns/op	 153.72 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w5/n64                                          	  326095	       258.9 ns/op	 154.48 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w5/n64                                          	  329974	       271.2 ns/op	 147.50 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w5/n1024                                        	   16360	      4914 ns/op	 130.25 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w5/n1024                                        	   10070	      7456 ns/op	  85.83 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w5/n16384                                       	     973	     75893 ns/op	 134.93 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w5/n16384                                       	    1095	     73624 ns/op	 139.09 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w7/n64                                          	  277545	       317.6 ns/op	 176.31 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w7/n64                                          	  273124	       316.7 ns/op	 176.80 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w7/n1024                                        	   16778	      4945 ns/op	 181.21 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w7/n1024                                        	   17372	      4864 ns/op	 184.22 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w7/n16384                                       	    1083	     87223 ns/op	 164.36 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w7/n16384                                       	    1068	     79689 ns/op	 179.90 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w8/n64                                          	  372372	       238.8 ns/op	 268.04 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w8/n64                                          	  402547	       219.4 ns/op	 291.72 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w8/n1024                                        	   22582	      3707 ns/op	 276.22 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w8/n1024                                        	   23469	      3506 ns/op	 292.09 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w8/n16384                                       	    1291	     62008 ns/op	 264.22 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w8/n16384                                       	    1551	     57684 ns/op	 284.03 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w12/n64                                         	  547461	       164.8 ns/op	 582.63 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w12/n64                                         	  464577	       163.4 ns/op	 587.47 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w12/n1024                                       	   25724	      2727 ns/op	 563.20 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w12/n1024                                       	   35108	      2479 ns/op	 619.72 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w12/n16384                                      	    2286	     42644 ns/op	 576.30 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w12/n16384                                      	    1821	     48447 ns/op	 507.27 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w16/n64                                         	  474854	       166.0 ns/op	 770.98 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w16/n64                                         	  472899	       165.4 ns/op	 773.80 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w16/n1024                                       	   33334	      2471 ns/op	 828.97 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w16/n1024                                       	   33861	      2708 ns/op	 756.39 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w16/n16384                                      	    1831	     62699 ns/op	 522.62 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w16/n16384                                      	    1934	     57587 ns/op	 569.02 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w24/n64                                         	  543865	       203.2 ns/op	 945.05 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w24/n64                                         	  505780	       179.3 ns/op	1070.91 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w24/n1024                                       	   32050	      2624 ns/op	1170.94 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w24/n1024                                       	   34344	      2531 ns/op	1213.76 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w24/n16384                                      	    2163	     38722 ns/op	1269.37 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w24/n16384                                      	    2126	     40607 ns/op	1210.42 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w31/n64                                         	  522200	       162.2 ns/op	1529.20 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w31/n64                                         	  530457	       168.8 ns/op	1469.50 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w31/n1024                                       	   25574	      3011 ns/op	1317.68 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w31/n1024                                       	   31711	      2574 ns/op	1541.81 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w31/n16384                                      	    1926	     39119 ns/op	1622.95 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w31/n16384                                      	    2271	     38268 ns/op	1659.04 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w32/n64                                         	  562486	       155.0 ns/op	1651.13 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w32/n64                                         	  565929	       153.1 ns/op	1671.91 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w32/n1024                                       	   34779	      2508 ns/op	1633.38 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w32/n1024                                       	   32677	      2541 ns/op	1612.13 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w32/n16384                                      	    2245	     40243 ns/op	1628.49 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w32/n16384                                      	    2317	     38899 ns/op	1684.77 MB/s	       0 B/op	       0 allocs/op
+PASS
+ok  	zeros3	9.553s
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA465ParquetFinish/pa_snappy_v2.parquet/page-finish         	     100	    828359 ns/op	 1239312 B/op	     288 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v2.parquet/page-finish         	     100	    794675 ns/op	 1239312 B/op	     288 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v2.parquet/native-whole        	      20	   4988403 ns/op	  28.10 MB/s	 4974263 B/op	   34314 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v2.parquet/native-whole        	      18	   4849203 ns/op	  28.91 MB/s	 4974264 B/op	   34314 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v1.parquet/page-finish         	     100	    788733 ns/op	 1244208 B/op	     288 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v1.parquet/page-finish         	     100	    777435 ns/op	 1244208 B/op	     288 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v1.parquet/native-whole        	      16	   4807340 ns/op	  29.14 MB/s	 4966297 B/op	   34316 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v1.parquet/native-whole        	      18	   4861222 ns/op	  28.82 MB/s	 4966298 B/op	   34316 allocs/op
+BenchmarkMA465ParquetFinish/pa_none_plain.parquet/page-finish        	     847	    102218 ns/op	  358336 B/op	      48 allocs/op
+BenchmarkMA465ParquetFinish/pa_none_plain.parquet/page-finish        	     906	     99202 ns/op	  358336 B/op	      48 allocs/op
+BenchmarkMA465ParquetFinish/pa_none_plain.parquet/native-whole       	     100	    894298 ns/op	 194.28 MB/s	 1373783 B/op	     702 allocs/op
+BenchmarkMA465ParquetFinish/pa_none_plain.parquet/native-whole       	     100	   4324946 ns/op	  40.17 MB/s	 1373783 B/op	     702 allocs/op
+BenchmarkMA465ParquetFinish/pa_zstd_v1.parquet/page-finish           	      13	   5734629 ns/op	28469505 B/op	    2427 allocs/op
+BenchmarkMA465ParquetFinish/pa_zstd_v1.parquet/page-finish           	      13	   5935043 ns/op	28469505 B/op	    2427 allocs/op
+BenchmarkMA465ParquetFinish/pa_zstd_v1.parquet/native-whole          	       7	  10839010 ns/op	  10.39 MB/s	32194132 B/op	   36500 allocs/op
+BenchmarkMA465ParquetFinish/pa_zstd_v1.parquet/native-whole          	       7	  11171623 ns/op	  10.08 MB/s	32194128 B/op	   36500 allocs/op
+BenchmarkMA465ParquetFinish/pa_lz4_raw.parquet/page-finish           	     100	    773785 ns/op	  914699 B/op	     308 allocs/op
+BenchmarkMA465ParquetFinish/pa_lz4_raw.parquet/page-finish           	     100	    801264 ns/op	  913960 B/op	     308 allocs/op
+BenchmarkMA465ParquetFinish/pa_lz4_raw.parquet/native-whole          	      18	   4899599 ns/op	  28.59 MB/s	 4636536 B/op	   34343 allocs/op
+BenchmarkMA465ParquetFinish/pa_lz4_raw.parquet/native-whole          	      16	   4917237 ns/op	  28.49 MB/s	 4636530 B/op	   34343 allocs/op
+BenchmarkMA465ParquetFinish/nullable_plain.parquet/page-finish       	    2390	     34723 ns/op	  139264 B/op	       8 allocs/op
+BenchmarkMA465ParquetFinish/nullable_plain.parquet/page-finish       	    2696	     33675 ns/op	  139264 B/op	       8 allocs/op
+BenchmarkMA465ParquetFinish/nullable_plain.parquet/native-whole      	     244	    337237 ns/op	 203.57 MB/s	  500585 B/op	     156 allocs/op
+BenchmarkMA465ParquetFinish/nullable_plain.parquet/native-whole      	     247	    367058 ns/op	 187.03 MB/s	  500585 B/op	     156 allocs/op
+BenchmarkMA465ParquetFinish/nullable_snappy.parquet/page-finish      	     240	    363213 ns/op	  510080 B/op	      56 allocs/op
+BenchmarkMA465ParquetFinish/nullable_snappy.parquet/page-finish      	     237	    356627 ns/op	  510080 B/op	      56 allocs/op
+BenchmarkMA465ParquetFinish/nullable_snappy.parquet/native-whole     	     120	    693314 ns/op	  71.64 MB/s	  861298 B/op	     281 allocs/op
+BenchmarkMA465ParquetFinish/nullable_snappy.parquet/native-whole     	     100	    708496 ns/op	  70.10 MB/s	  861298 B/op	     281 allocs/op
+BenchmarkMA467Unpack/w1/n64                                          	  380326	       208.5 ns/op	  38.36 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w1/n64                                          	  363297	       208.5 ns/op	  38.36 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w1/n1024                                        	   25419	      3387 ns/op	  37.80 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w1/n1024                                        	   26136	      3328 ns/op	  38.46 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w1/n16384                                       	    1604	     52583 ns/op	  38.95 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w1/n16384                                       	    1612	     53052 ns/op	  38.60 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w2/n64                                          	  397381	       279.0 ns/op	  57.35 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w2/n64                                          	  358428	       275.8 ns/op	  58.01 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w2/n1024                                        	   23438	      3670 ns/op	  69.75 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w2/n1024                                        	   19699	      3847 ns/op	  66.55 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w2/n16384                                       	    1533	     54644 ns/op	  74.96 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w2/n16384                                       	    1497	     53123 ns/op	  77.10 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w3/n64                                          	  368035	       239.6 ns/op	 100.19 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w3/n64                                          	  369943	       242.5 ns/op	  98.97 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w3/n1024                                        	   21444	      3910 ns/op	  98.22 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w3/n1024                                        	   21888	      3855 ns/op	  99.60 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w3/n16384                                       	    1296	     73247 ns/op	  83.88 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w3/n16384                                       	    1344	     65176 ns/op	  94.27 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w4/n64                                          	  356073	       234.1 ns/op	 136.69 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w4/n64                                          	  389632	       240.4 ns/op	 133.12 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w4/n1024                                        	   25054	      3453 ns/op	 148.26 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w4/n1024                                        	   24790	      3400 ns/op	 150.57 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w4/n16384                                       	    1420	     54835 ns/op	 149.39 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w4/n16384                                       	    1480	     54853 ns/op	 149.34 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w5/n64                                          	  300481	       265.7 ns/op	 150.54 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w5/n64                                          	  318430	       268.3 ns/op	 149.08 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w5/n1024                                        	   20128	      4215 ns/op	 151.84 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w5/n1024                                        	   19644	      4285 ns/op	 149.37 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w5/n16384                                       	    1155	     71715 ns/op	 142.79 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w5/n16384                                       	    1207	     67885 ns/op	 150.84 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w7/n64                                          	  265598	       310.8 ns/op	 180.20 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w7/n64                                          	  223591	       430.8 ns/op	 129.98 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w7/n1024                                        	   12108	      6402 ns/op	 139.95 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w7/n1024                                        	   16995	      5007 ns/op	 178.95 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w7/n16384                                       	    1064	     75425 ns/op	 190.07 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w7/n16384                                       	    1095	     76743 ns/op	 186.81 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w8/n64                                          	  378417	       218.4 ns/op	 293.04 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w8/n64                                          	  380964	       214.2 ns/op	 298.76 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w8/n1024                                        	   23380	      3700 ns/op	 276.77 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w8/n1024                                        	   23025	      3567 ns/op	 287.07 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w8/n16384                                       	    1414	     56285 ns/op	 291.09 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w8/n16384                                       	    1323	     60859 ns/op	 269.21 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w12/n64                                         	  532786	       197.6 ns/op	 485.88 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w12/n64                                         	  400386	       185.6 ns/op	 517.16 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w12/n1024                                       	   35060	      2665 ns/op	 576.34 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w12/n1024                                       	   29715	      2960 ns/op	 518.92 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w12/n16384                                      	    2138	     39020 ns/op	 629.82 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w12/n16384                                      	    2318	     39793 ns/op	 617.60 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w16/n64                                         	  564837	       159.2 ns/op	 804.02 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w16/n64                                         	  547329	       158.2 ns/op	 808.94 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w16/n1024                                       	   34432	      2439 ns/op	 839.59 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w16/n1024                                       	   31941	      2494 ns/op	 821.04 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w16/n16384                                      	    2176	     38029 ns/op	 861.66 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w16/n16384                                      	    2320	     37962 ns/op	 863.17 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w24/n64                                         	  527761	       163.6 ns/op	1173.95 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w24/n64                                         	  543506	       177.9 ns/op	1079.54 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w24/n1024                                       	   26740	      2807 ns/op	1094.54 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w24/n1024                                       	   24145	      2913 ns/op	1054.41 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w24/n16384                                      	    2240	     40389 ns/op	1216.97 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w24/n16384                                      	    2136	     37892 ns/op	1297.18 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w31/n64                                         	  567705	       159.5 ns/op	1555.33 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w31/n64                                         	  566238	       153.1 ns/op	1619.68 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w31/n1024                                       	   34902	      2374 ns/op	1671.45 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w31/n1024                                       	   34258	      2433 ns/op	1631.23 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w31/n16384                                      	    2270	     37832 ns/op	1678.15 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w31/n16384                                      	    2236	     37274 ns/op	1703.29 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w32/n64                                         	  535135	       155.8 ns/op	1642.69 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w32/n64                                         	  564644	       162.3 ns/op	1577.68 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w32/n1024                                       	   34874	      2455 ns/op	1668.70 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w32/n1024                                       	   35656	      2330 ns/op	1758.30 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w32/n16384                                      	    2305	     37366 ns/op	1753.91 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA467Unpack/w32/n16384                                      	    2325	     37046 ns/op	1769.06 MB/s	       0 B/op	       0 allocs/op
+PASS
+ok  	zeros3	9.414s

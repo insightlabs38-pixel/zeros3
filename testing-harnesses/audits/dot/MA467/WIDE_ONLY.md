@@ -1,0 +1,4 @@
+# MA467: a per-element width guard isn't free
+The guard inside the leaf unpacker preserves every test byte and keeps a ~60% pooled microbenchmark median improvement over the 15 cells above 8 bits; all 15 improved in both orders. But the 21 lower-width cells show a pooled per-cell median regression ~38%, and none improved in both orders. Real-file native whole performance remained mixed and allocation counters did not materially change. **Do not select this placement.**
+
+Run the same [MA467 proof](README.md) on base b69f4b28f3f65c24bbdd57bcf3172a4c8eba51524bdcf98271c42257f847a60e and leaf-gated ef61f32a01b25d194571607b36bbfb76636619adf4138aa7273ffee079cd520d. The next [MA473](../MA473/PLAN.md) moves the condition outside the per-value loop. A width census and an extracted Go compiler inlining comparison will help distinguish hot shapes and compiler effects; they are not yet evidence.

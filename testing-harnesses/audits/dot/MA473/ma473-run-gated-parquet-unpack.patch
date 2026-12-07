@@ -1,0 +1,27 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -139508,7 +139508,23 @@
+ 				}
+ 				continue
+ 			}
+-			for i := 0; i < total; i++ {
++			i := 0
++			if bw > 8 && len(p) >= 8 {
++				// Use complete words only, and choose once per run. The
++				// original narrow and tail unpacker keeps its hot loop.
++				fast := int(min(int64(total), (int64(len(p)-7)*8+int64(bw)-1)/int64(bw)))
++				mask := uint64(1)<<uint(bw) - 1
++				for ; i < fast; i++ {
++					bit := i * bw
++					v := uint32(binary.LittleEndian.Uint64(p[bit>>3:]) >> uint(bit&7) & mask)
++					if len(vals) < n {
++						vals = append(vals, v)
++					} else {
++						pad = append(pad, v)
++					}
++				}
++			}
++			for ; i < total; i++ {
+ 				v := repPQunpack(p, i, bw)
+ 				if len(vals) < n {
+ 					vals = append(vals, v)
