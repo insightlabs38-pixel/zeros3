@@ -1,0 +1,63 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -56044,8 +56044,8 @@
+ 	if resp.StatusCode != http.StatusOK {
+ 		return syncObjectDescriptor{}, fmt.Errorf("source object descriptor failed: status %d: %s", resp.StatusCode, body)
+ 	}
+-	var d syncObjectDescriptor
+-	if err := json.Unmarshal(body, &d); err != nil {
++	d, err := decodeSyncDescriptor336(body)
++	if err != nil {
+ 		return syncObjectDescriptor{}, fmt.Errorf("source object descriptor response not understood: %w", err)
+ 	}
+ 	if err := validateSyncProtocolFields(d.Protocol, d.CDC, d.Hash); err != nil {
+@@ -56057,6 +56057,34 @@
+ 	return d, nil
+ }
+ 
++// decodeSyncDescriptor336 reserves only candidate chunk capacity. The
++// complete JSON decoder still owns syntax, typing, and field precedence.
++func decodeSyncDescriptor336(body []byte) (syncObjectDescriptor, error) {
++	var d syncObjectDescriptor
++	if len(body) < 32<<10 {
++		err := json.Unmarshal(body, &d)
++		return d, err
++	}
++	n := min(bytes.Count(body, []byte(`{"sha256":"`)), len(body)/80, 32768)
++	if n < 64 {
++		err := json.Unmarshal(body, &d)
++		return d, err
++	}
++	d.Chunks = make([]syncChunkDescriptor, 0, n)
++	err := json.Unmarshal(body, &d)
++	if err != nil {
++		// Give even unusual partial outputs the exact stock decoder
++		// result, not an allocation-hinted intermediate.
++		d = syncObjectDescriptor{}
++		err = json.Unmarshal(body, &d)
++	} else if len(d.Chunks) == 0 && cap(d.Chunks) > 0 {
++		// A retained reserve means the field was absent. JSON null and an
++		// explicit [] already produce their original nil/empty shapes.
++		d.Chunks = nil
++	}
++	return d, err
++}
++
+ // errReplicateChunkMismatch is fetchSourceChunk's error for a source that
+ // returned bytes not matching the digest the caller asked for -- the
+ // client independently re-hashes every chunk it receives (M8A4's "MUST
+@@ -59508,11 +59536,11 @@
+ }
+ 
+ func nativeObjectDescription(item nativeBatchItem, requested nativeBatchObject) (syncObjectDescriptor, error) {
+-	var desc syncObjectDescriptor
+ 	if item.Status != http.StatusOK {
+-		return desc, fmt.Errorf("describe status %d: %s", item.Status, item.Body)
++		return syncObjectDescriptor{}, fmt.Errorf("describe status %d: %s", item.Status, item.Body)
+ 	}
+-	if err := json.Unmarshal(item.Body, &desc); err != nil {
++	desc, err := decodeSyncDescriptor336(item.Body)
++	if err != nil {
+ 		return desc, err
+ 	}
+ 	if desc.Bucket != requested.Bucket || desc.Key != requested.Key || desc.RetainedVersion != requested.RetainedVersion {

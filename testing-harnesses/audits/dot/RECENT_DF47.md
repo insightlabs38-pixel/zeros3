@@ -56,3 +56,5 @@
 - MA334 extends MA333 with private owned JSON capture and scalar-only totals for equivalently skipped native descriptors. Selected SHA-256: fb290f0754e38dc97a3ca5cba852b3c20ed1a897d498a858dd08bad3cb9c837a. Apply [MA334](MA334/patches/selected.patch) after MA333. Do not apply the capture-only comparator to the selected chain.
 
 - MA335 extends MA334 with bounded native batch envelope assembly for large owned canonical item JSON. Selected SHA-256: 535e16a923dd05215d5ac52866d85b218cf406f1088af64c213c8e5c28a5524f. Apply [MA335](MA335/patches/selected.patch) after MA334. Unowned, small and unexpected bodies use stock JSON.
+
+- MA336 extends MA335 with a bounded allocation hint for large incoming full sync descriptors. Selected SHA-256: 864fb4be1977c7fdc7cf70ac6a5f4bffd134faaa2f547997077b83f0b2fdd849. Apply [MA336](MA336/patches/selected.patch) after MA335. Exact Go JSON decode and all protocol/length checks still run.
