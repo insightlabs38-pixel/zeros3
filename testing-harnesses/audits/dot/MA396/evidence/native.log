@@ -1,0 +1,26 @@
+=== RUN   TestMA396ExactPreparationPositions
+=== RUN   TestMA396ExactPreparationPositions/256/1
+    ma396_preparation_positions_test.go:35: MA396 rows 256 stride 1 scan_us 57 passed_position_us 0
+=== RUN   TestMA396ExactPreparationPositions/256/16
+    ma396_preparation_positions_test.go:35: MA396 rows 256 stride 16 scan_us 2 passed_position_us 0
+=== RUN   TestMA396ExactPreparationPositions/4096/1
+    ma396_preparation_positions_test.go:35: MA396 rows 4096 stride 1 scan_us 5800 passed_position_us 3
+=== RUN   TestMA396ExactPreparationPositions/4096/16
+    ma396_preparation_positions_test.go:35: MA396 rows 4096 stride 16 scan_us 284 passed_position_us 0
+=== RUN   TestMA396ExactPreparationPositions/32768/1
+    ma396_preparation_positions_test.go:35: MA396 rows 32768 stride 1 scan_us 313333 passed_position_us 25
+=== RUN   TestMA396ExactPreparationPositions/32768/16
+    ma396_preparation_positions_test.go:35: MA396 rows 32768 stride 16 scan_us 18986 passed_position_us 1
+--- PASS: TestMA396ExactPreparationPositions (0.34s)
+    --- PASS: TestMA396ExactPreparationPositions/256/1 (0.00s)
+    --- PASS: TestMA396ExactPreparationPositions/256/16 (0.00s)
+    --- PASS: TestMA396ExactPreparationPositions/4096/1 (0.01s)
+    --- PASS: TestMA396ExactPreparationPositions/4096/16 (0.00s)
+    --- PASS: TestMA396ExactPreparationPositions/32768/1 (0.31s)
+    --- PASS: TestMA396ExactPreparationPositions/32768/16 (0.02s)
+=== RUN   TestDF32ParallelApplyExact
+--- PASS: TestDF32ParallelApplyExact (3.25s)
+=== RUN   TestDF32ParallelCancel
+--- PASS: TestDF32ParallelCancel (0.63s)
+PASS
+ok  	zeros3	4.239s

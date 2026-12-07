@@ -1,0 +1,57 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -104491,7 +104491,7 @@
+ 		}
+ 		return -1, true
+ 	}
+-	run := func(v int32) error {
++	run := func(v int32, position int) error {
+ 		nd, o := g.nodes[v], e.opt(v)
+ 		fail := func(why error) error {
+ 			setStatus(v, "failed: "+why.Error())
+@@ -104538,7 +104538,7 @@
+ 			}
+ 			rec = &authRecord{SHA: nd.sha, Size: nd.size, Gen: gen(nd.sha), Form: authFormPin, Pieces: ps}
+ 		case rgDelta:
+-			g.prepareDeltas(ctx, e, changed, v, state)
++			g.prepareDeltas(ctx, e, changed[position:], v, state)
+ 			ps, err := g.encodeFor(ctx, nd, o, rep)
+ 			if err != nil {
+ 				if cerr := ctx.Err(); cerr != nil {
+@@ -104647,7 +104647,7 @@
+ 	for pending := len(changed); pending > 0; {
+ 		progressed := false
+ 		var blocked [][2]int32
+-		for _, v := range changed {
++		for position, v := range changed {
+ 			if state[v] != "" {
+ 				continue
+ 			}
+@@ -104669,7 +104669,7 @@
+ 				blocked = append(blocked, [2]int32{v, u})
+ 				continue
+ 			}
+-			if err := run(v); err != nil {
++			if err := run(v, position); err != nil {
+ 				return err
+ 			}
+ 			pending--
+@@ -104751,7 +104751,7 @@
+ // An envelope is a function of verified logical bytes, checked against the plan's digest when it is built; each
+ // record is still proven against the store before it is published. Research paths (retained plans, fast
+ // re-encoding) and windowed options keep the serial encoder.
+-func (g *rgGraph) prepareDeltas(ctx context.Context, e *rgEval, changed []int32, v int32, state map[int32]string) {
++func (g *rgGraph) prepareDeltas(ctx context.Context, e *rgEval, remaining []int32, v int32, state map[int32]string) {
+ 	if _, ok := g.prep[e.opt(v)]; ok || g.pol.FastReencode || g.pol.RetainDeltaPlans || g.planWorkers() <= 1 {
+ 		return
+ 	}
+@@ -104760,8 +104760,7 @@
+ 	}
+ 	var batch []int32
+ 	var n int64
+-	start := slices.Index(changed, v)
+-	for _, u := range changed[max(start, 0):] {
++	for _, u := range remaining {
+ 		o := e.opt(u)
+ 		if state[u] != "" || o.kind != rgDelta || o.win {
+ 			continue
