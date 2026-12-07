@@ -1,0 +1,34 @@
+=== RUN   TestZstdReachRestartsAreExact
+=== RUN   TestZstdReachRestartsAreExact/fx_repeat_tables.zst
+=== RUN   TestZstdReachRestartsAreExact/reach.l19.zst
+    zeros3_b3_test.go:839: bounded audit race scope; long reach fixtures run in full uninstrumented
+=== RUN   TestZstdReachRestartsAreExact/reach.l3.zst
+    zeros3_b3_test.go:839: bounded audit race scope; long reach fixtures run in full uninstrumented
+=== RUN   TestZstdReachRestartsAreExact/reach.l9w23.zst
+    zeros3_b3_test.go:839: bounded audit race scope; long reach fixtures run in full uninstrumented
+=== RUN   TestZstdReachRestartsAreExact/ref157_json.zst
+=== RUN   TestZstdReachRestartsAreExact/skip_concat.zst
+=== RUN   TestZstdReachRestartsAreExact/text.l19.zst
+=== RUN   TestZstdReachRestartsAreExact/text.l3.zst
+=== NAME  TestZstdReachRestartsAreExact
+    zeros3_b3_test.go:907: 
+        fx_repeat_tables.zst window=2097152 maxreach=49 fetched 1827 of 3474
+        ref157_json.zst window=8388608 maxreach=0 fetched 12000 of 12000
+        skip_concat.zst window=2097152 maxreach=0 fetched 51 of 51
+        text.l19.zst window=393216 maxreach=339501 fetched 5102748 of 5111808
+        text.l3.zst window=393216 maxreach=294859 fetched 15068567 of 15073280
+--- PASS: TestZstdReachRestartsAreExact (11.37s)
+    --- PASS: TestZstdReachRestartsAreExact/fx_repeat_tables.zst (0.10s)
+    --- SKIP: TestZstdReachRestartsAreExact/reach.l19.zst (0.00s)
+    --- SKIP: TestZstdReachRestartsAreExact/reach.l3.zst (0.00s)
+    --- SKIP: TestZstdReachRestartsAreExact/reach.l9w23.zst (0.00s)
+    --- PASS: TestZstdReachRestartsAreExact/ref157_json.zst (0.13s)
+    --- PASS: TestZstdReachRestartsAreExact/skip_concat.zst (0.01s)
+    --- PASS: TestZstdReachRestartsAreExact/text.l19.zst (2.70s)
+    --- PASS: TestZstdReachRestartsAreExact/text.l3.zst (8.37s)
+=== RUN   TestZstdReachTableIsProven
+--- PASS: TestZstdReachTableIsProven (18.29s)
+=== RUN   TestZstdReachIsAStoreFeature
+--- PASS: TestZstdReachIsAStoreFeature (10.47s)
+PASS
+ok  	zeros3	41.191s

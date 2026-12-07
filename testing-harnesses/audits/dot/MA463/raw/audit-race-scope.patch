@@ -1,0 +1,14 @@
+--- a/zeros3_b3_test.go
++++ b/zeros3_b3_test.go
+@@ -833,6 +833,11 @@
+ 		}
+ 	}) {
+ 		t.Run(name, func(t *testing.T) {
++			// The audit's repeated composition runs race-check short native
++			// restart fixtures. The normal qualification runs the whole suite.
++			if testRace && strings.HasPrefix(name, "reach.") {
++				t.Skip("bounded audit race scope; long reach fixtures run in full uninstrumented")
++			}
+ 			l := newAuthLab(t)
+ 			data := files[name]
+ 			l.put(name, data)
