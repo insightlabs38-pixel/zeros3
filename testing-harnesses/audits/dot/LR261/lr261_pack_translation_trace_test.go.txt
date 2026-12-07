@@ -1,0 +1,137 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+type lr261Slot struct {
+	id     [32]byte
+	loc    packLoc
+	filled bool
+}
+type lr261Hint struct {
+	slots        []lr261Slot
+	hits, probes int
+}
+
+func (h *lr261Hint) add(id [32]byte, loc packLoc) {
+	i := int(binary.LittleEndian.Uint32(id[:4])) & (len(h.slots) - 1)
+	h.probes++
+	if h.slots[i].filled && h.slots[i].id == id && h.slots[i].loc == loc {
+		h.hits++
+	}
+	h.slots[i] = lr261Slot{id, loc, true}
+}
+
+func TestLR261PackTranslationTrace(t *testing.T) {
+	dir := os.Getenv("MA492_DATA")
+	if dir == "" {
+		t.Skip("require pinned corpus")
+	}
+	for _, file := range []string{"har-16-uncompressed.parquet", "har-128-zstd.parquet", "har-561-uncompressed.parquet"} {
+		t.Run(file, func(t *testing.T) {
+			data, err := os.ReadFile(filepath.Join(dir, file))
+			mustOK(t, err)
+			l := newAuthLab(t)
+			l.put(file, data)
+			root, _, err := l.s.repConstructAt(l.man(file), nil, nil, 0, true)
+			mustOK(t, err)
+			l.offline(func() {
+				r, e := compactStore(l.dir, repSmallCompact())
+				mustOK(t, e)
+				if r.PacksWritten == 0 {
+					t.Fatal("no packed control")
+				}
+			})
+			st := l.s.packSnap()
+			if len(st.levels) == 0 {
+				t.Fatal("locator did not reopen")
+			}
+			for _, n := range []int64{1024, 4096, 65536} {
+				for _, mode := range []string{"scattered", "clustered"} {
+					var total, packed, hot, fixed, repeatPack, adjacent int
+					hs := make([]lr261Hint, 4)
+					for i, k := range []int{1, 4, 16, 64} {
+						hs[i].slots = make([]lr261Slot, k)
+					}
+					for j := 0; j < 64; j++ {
+						for i := range hs {
+							clear(hs[i].slots)
+						}
+						pos := int64(j*104729) % (int64(len(data)) - n + 1)
+						if mode == "clustered" {
+							pos = (int64(len(data))/3 + int64(j*113)) % (int64(len(data)) - n + 1)
+						}
+						src := l.s.newRepSource(root.Descs, nil)
+						func() {
+							defer src.close()
+							c, e := (&repEnv{Src: src, Limits: repProdLimits}).open(root.Rep)
+							mustOK(t, e)
+							if c.Rep.Kind != repKindParquet {
+								t.Fatal("not native parquet")
+							}
+							rec, e := repSCparquetReadRecipe(c)
+							mustOK(t, e)
+							var exact bytes.Buffer
+							var prev packLoc
+							havePrev := false
+							_, e = repPQdecodeRange(&exact, rec, func(id repPQID) ([]byte, error) {
+								b, e := c.structuredGet(id)
+								if e != nil {
+									return nil, e
+								}
+								total++
+								if sha256.Sum256(b) != id {
+									return nil, fmt.Errorf("component identity differs")
+								}
+								if !src.DirectVerified(id) {
+									havePrev = false
+									return b, nil
+								}
+								loc, ok := st.lookup(id)
+								if !ok {
+									havePrev = false
+									return b, nil
+								}
+								var small [4]packLoc
+								ls := st.appendLocs(small[:0], id)
+								if len(ls) == 0 || ls[0] != loc {
+									return nil, fmt.Errorf("primary tuple differs")
+								}
+								packed++
+								if loc.tier == tierHot {
+									hot++
+								}
+								if st.levels[0].fixed() {
+									fixed++
+								}
+								if havePrev && loc.pack == prev.pack {
+									repeatPack++
+									if loc.off == prev.off+uint64(prev.stored)+packRecordHeaderSize {
+										adjacent++
+									}
+								}
+								havePrev, prev = true, loc
+								for i := range hs {
+									hs[i].add(id, loc)
+								}
+								return b, nil
+							}, pos, n, repStructuredParquetLimits())
+							mustOK(t, e)
+							if !bytes.Equal(exact.Bytes(), data[pos:pos+n]) {
+								t.Fatal("exact range differs")
+							}
+						}()
+					}
+					t.Logf("LR261 file=%s bytes=%d mode=%s reads=64 input=%x root=%x levels=%d packs=%d total=%d packed=%d hot=%d fixed=%d samePack=%d adjacent=%d hint1=%d hint4=%d hint16=%d hint64=%d", file, n, mode, sha256.Sum256(data), root.Rep, len(st.levels), len(st.packs), total, packed, hot, fixed, repeatPack, adjacent, hs[0].hits, hs[1].hits, hs[2].hits, hs[3].hits)
+				}
+			}
+		})
+	}
+}

@@ -1,0 +1,12 @@
+# LR261: will physical translation hints survive real packed Parquet replay?
+
+Recent references and the separate hypotheses they suggest:
+
+- [Predictive Translation, SIGMOD 2026](https://kdd.in.tum.de/~zinsmeister/papers/predictive-translation.pdf), §§2.3–3: hide dependent translation using independent work. ZeroS3 already interleaves batched resident lookups via findN, so do not claim novelty or assume the same benefit for its single-component calls.
+- [Locality and Fast Paths in Buffer Pool Translation, 2026](https://link.springer.com/article/10.1007/s13222-026-00558-4), §§4–5: separate predicted-slot admission from layout, and measure cold/misprediction and payload costs. The paper's largest microbenchmark gain was not an end-to-end gain for large payload access.
+- [Calico, 2026 preprint](https://arxiv.org/html/2604.00423v1), §§3–5: path caching and group prefetch help structured integer hierarchies, not necessarily opaque digests. Separate logical access clustering from actual physical pack adjacency.
+- [Indirection Skipping, PVLDB 2025](https://www.vldb.org/pvldb/vol18/p4104-otaki.pdf), §§2.1, 3: reuse hints only with validation and unchanged fallback. ZeroS3 has stronger requirements than a stable pointer: exact digest, same current locator snapshot, preference/failure behavior and normal per-record verification would all still be necessary.
+
+First run a model, not an optimization. Pin actual selected native implementation, reread three authentic HAR shapes after ordinary compaction, compare exact source bytes and hash every helper component, check primary tuples against complete enumeration, and tabulate direct/pinned coverage, same-pack versus truly adjacent fetches, and request-cold identity hits for 1/4/16/64-slot direct maps. Use paired 1/4/64 KiB sizes, dispersed and clustered physical offsets. Already-cached bytes and OS page cache are separate concerns. A hit is only an upper bound on eligible metadata reuse, not a saved physical I/O.
+
+Advance a metadata cache only if 16 slots hit ≥25% of packed component accesses in at least two genuine short-read families; advance adjacent prefetch only at ≥30% exact adjacency in at least two families and then require an I/O budget and native benchmark. Consider the independent primary-only resident implementation even if both tests fail: it avoids enumeration on each lookup, not by prediction. No wire changes.
