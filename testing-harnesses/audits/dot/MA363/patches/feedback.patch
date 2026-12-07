@@ -1,0 +1,34 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -50762,6 +50762,7 @@
+ 	sightings                       atomic.Uint64
+ 	snapHits, snapAdmits, snapLooks atomic.Int64
+ 	_                               [64]byte
++	adaptBusy                       atomic.Bool // serializes feedback windows, not ordinary lookups
+ }
+ 
+ const (
+@@ -50889,11 +50890,19 @@
+ 
+ // adapt closes one feedback window (see chunkCacheShard.throttle).
+ func (sh *chunkCacheShard) adapt() {
+-	hits, admits, looks := sh.hits.Load(), sh.admits.Load(), sh.hits.Load()+sh.misses.Load()
+-	if !sh.snapLooks.CompareAndSwap(sh.snapLooks.Load(), looks) {
+-		return // another reader is closing this window
++	if !sh.adaptBusy.CompareAndSwap(false, true) {
++		return
+ 	}
+-	dh, da := hits-sh.snapHits.Swap(hits), admits-sh.snapAdmits.Swap(admits)
++	defer sh.adaptBusy.Store(false)
++	hits, admits := sh.hits.Load(), sh.admits.Load()
++	looks := hits + sh.misses.Load()
++	dh, da := hits-sh.snapHits.Load(), admits-sh.snapAdmits.Load()
++	if looks-sh.snapLooks.Load() < chunkAdaptEvery && da < chunkAdaptAdmits {
++		return // another call already consumed the window the caller saw
++	}
++	sh.snapHits.Store(hits)
++	sh.snapAdmits.Store(admits)
++	sh.snapLooks.Store(looks)
+ 	switch k := sh.throttle.Load(); {
+ 	case da >= 16 && dh < 2*da && k < chunkAdaptMax:
+ 		sh.throttle.Store(k + 1)
