@@ -1,0 +1,223 @@
+package main
+
+import (
+	"archive/tar"
+	"bytes"
+	"cmp"
+	"compress/gzip"
+	"crypto/sha256"
+	"io"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+)
+
+type lr275File struct {
+	name, ext string
+	data      []byte
+	sha       [32]byte
+	sk        []uint64
+	ver       int
+}
+
+func lr275Read(t *testing.T, p string, ver int) []lr275File {
+	t.Helper()
+	f, e := os.Open(p)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer f.Close()
+	z, e := gzip.NewReader(f)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer z.Close()
+	r := tar.NewReader(z)
+	var out []lr275File
+	for {
+		h, e := r.Next()
+		if e == io.EOF {
+			break
+		}
+		if e != nil {
+			t.Fatal(e)
+		}
+		if h.Typeflag != tar.TypeReg || h.Size < 1024 || h.Size > 64<<10 {
+			continue
+		}
+		_, name, ok := strings.Cut(h.Name, "/")
+		if !ok || name == "" {
+			continue
+		}
+		b, e := io.ReadAll(r)
+		if e != nil || int64(len(b)) != h.Size {
+			t.Fatalf("entry %s: %d/%d %v", name, len(b), h.Size, e)
+		}
+		out = append(out, lr275File{name: name, ext: filepath.Ext(name), data: b, sha: sha256.Sum256(b), sk: authFeatures(b, 16), ver: ver})
+	}
+	return out
+}
+
+func lr275Cost(t *testing.T, target, base lr275File) int64 {
+	t.Helper()
+	idx, e := dwDcoreBuildIndex([][]byte{base.data}, dwDcoreDefaultParams())
+	if e != nil {
+		t.Fatal(e)
+	}
+	ops := idx.Match(target.data)
+	var b []byte
+	for _, o := range ops {
+		if o.Base < 0 {
+			b = append(b, o.Lit...)
+			continue
+		}
+		if o.Base != 0 || o.Off < 0 || o.N <= 0 || o.Off > int64(len(base.data))-o.N {
+			t.Fatalf("bad COPY %#v", o)
+		}
+		b = append(b, base.data[o.Off:o.Off+o.N]...)
+	}
+	if !bytes.Equal(b, target.data) {
+		t.Fatalf("failed replay %s <- %s", target.name, base.name)
+	}
+	return dwDcoreEnvelopeSize(ops, 128<<10)
+}
+
+func TestLR275HistoryRank(t *testing.T) {
+	dir := os.Getenv("LR275_INPUT")
+	if dir == "" {
+		t.Fatal("LR275_INPUT unset")
+	}
+	for _, fam := range []struct {
+		name string
+		rev  []string
+	}{
+		{"curl", []string{"curl-8.20.0", "curl-8.21.0", "curl-8.22.0", "curl-8.23.0"}},
+		{"lua", []string{"lua-5.4.6", "lua-5.4.7", "lua-5.4.8", "lua-5.4.9"}},
+	} {
+		t.Run(fam.name, func(t *testing.T) {
+			byV := make([][]lr275File, len(fam.rev))
+			var all []lr275File
+			posts := map[uint64][]int{}
+			byName := map[string][]int{}
+			seen := map[[32]byte]bool{}
+			for v, tag := range fam.rev {
+				byV[v] = lr275Read(t, filepath.Join(dir, tag+".tar.gz"), v)
+				for _, f := range byV[v] {
+					i := len(all)
+					all = append(all, f)
+					byName[f.name] = append(byName[f.name], i)
+					for _, k := range f.sk {
+						posts[k] = append(posts[k], i)
+					}
+				}
+			}
+			for v, files := range byV {
+				for _, f := range files {
+					if v < 2 || seen[f.sha] {
+						continue
+					}
+					score := map[int]int{}
+					for _, k := range f.sk {
+						for _, i := range posts[k] {
+							b := all[i]
+							if b.ver <= v && b.sha != f.sha && b.ext == f.ext && len(b.data) >= len(f.data)/2 && len(b.data) <= 2*len(f.data) {
+								score[i] += 2
+							}
+						}
+					}
+					var ranked []int
+					for i, n := range score {
+						if all[i].name == f.name {
+							score[i] = n + 1
+						}
+						ranked = append(ranked, i)
+					}
+					slices.SortFunc(ranked, func(i, j int) int {
+						return cmp.Or(cmp.Compare(score[j], score[i]), bytes.Compare(all[i].sha[:], all[j].sha[:]), cmp.Compare(i, j))
+					})
+					if len(ranked) == 0 {
+						continue
+					}
+					hist := []int{}
+					for _, i := range byName[f.name] {
+						b := all[i]
+						if b.ver < v && b.sha != f.sha && len(b.data) >= len(f.data)/2 && len(b.data) <= 2*len(f.data) {
+							hist = append(hist, i)
+						}
+					}
+					if len(hist) == 0 {
+						continue
+					}
+					// Deduplicate each retrieval list by content and choose at most eight matches.
+					capUnique := func(src []int, n int) []int {
+						var out []int
+						had := map[[32]byte]bool{}
+						for _, i := range src {
+							if had[all[i].sha] {
+								continue
+							}
+							had[all[i].sha] = true
+							out = append(out, i)
+							if len(out) == n {
+								break
+							}
+						}
+						return out
+					}
+					orig := capUnique(ranked, 8)
+					slices.Reverse(hist)
+					candidate := capUnique(append(append([]int{}, hist...), ranked...), 8)
+					one := capUnique(append(append([]int{}, hist[0]), ranked...), 8)
+					oldRank := []int{}
+					for _, i := range ranked {
+						if all[i].ver < v {
+							oldRank = append(oldRank, i)
+						}
+					}
+					historicalOnly := capUnique(append(append([]int{}, oldRank...), ranked...), 8)
+					// Use a fixed sampling rule based on release+path before reading scores or sizes.
+					sm := sha256.Sum256([]byte(fam.rev[v] + "/" + f.name))
+					// Lua is a smaller independent holdout and requires no downsampling.
+					if fam.name == "curl" && sm[0] > 63 {
+						continue
+					}
+					direct := dwDcore_directSize(f.data, 128<<10)
+					costs := map[[32]byte]int64{}
+					best := func(list []int) (int64, int) {
+						n, who := direct, -1
+						for _, i := range list {
+							b := all[i]
+							c, ok := costs[b.sha]
+							if !ok {
+								c = lr275Cost(t, f, b)
+								costs[b.sha] = c
+							}
+							if c < n {
+								n, who = c, i
+							}
+						}
+						return n, who
+					}
+					b, i := best(orig)
+					c, j := best(candidate)
+					o, _ := best(one)
+					p, _ := best(historicalOnly)
+					intra, prior := 0, 0
+					for _, i := range orig {
+						if all[i].ver == v {
+							intra++
+						} else {
+							prior++
+						}
+					}
+					t.Logf("LR275 v=%d path=%q sha=%x size=%d direct=%d stock=%d samePath=%d oneSlot=%d oldFirst=%d rows=%d prior=%d intra=%d exact=%d stockIndex=%d sameIndex=%d", v, f.name, f.sha, len(f.data), direct, b, c, o, p, len(hist), prior, intra, len(costs), i, j)
+				}
+				for _, f := range files {
+					seen[f.sha] = true
+				}
+			}
+		})
+	}
+}
