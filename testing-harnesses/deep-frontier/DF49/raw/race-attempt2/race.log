@@ -1,0 +1,13 @@
+t1run: 76 of 128 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-race.json (refresh: -update-costs on a full run)
+FAIL    0.88s TestB4InFlightPutAcrossPass
+--- FAIL TestB4InFlightPutAcrossPass (0.9s)
+=== RUN   TestB4InFlightPutAcrossPass
+=== RUN   TestB4InFlightPutAcrossPass/before-mark=false
+=== RUN   TestB4InFlightPutAcrossPass/before-mark=true
+    zeros3_b4_test.go:354: G1 returned while an operation older than the mark was running
+--- FAIL: TestB4InFlightPutAcrossPass (0.88s)
+
+t1run race (subset, non-strict): 128 selected of 2295, 128 fresh, 0 reused: 124 pass, 3 skip, 1 fail; 0 unexpected skips, 1 failing; build 2.8s wall 241.6s (test wall 750s, cpu 750s = 78% of 4 jobs, idle slots 0s, peak rss 1797 MiB, scratch 72 MiB) bin=5e137bc729ad id=f3912904 run=20261207T082733Z-e77d20f63df4
+note: ambient credentials withheld from the tests: AWS_SECRET_ACCESS_KEY,AWS_ACCESS_KEY_ID,AWS_CA_BUNDLE
+exit status 1
+exit 1

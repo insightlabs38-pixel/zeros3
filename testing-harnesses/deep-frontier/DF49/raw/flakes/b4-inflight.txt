@@ -1,0 +1,8 @@
+TestB4InFlightPutAcrossPass/before-mark=true under -race, 6 parallel processes x 20 runs, -cpu 2 (same host, same load)
+  DF48 close (3ab035dd) race binary: 11 failures / 120 runs
+  DF49 race binary:                 7 failures / 120 runs
+  signature both: zeros3_b4_test.go:354 "G1 returned while an operation older than the mark was running"
+  (the test reads putDone, stored only after PutObject returns; wops.wait releases when the writer op ends)
+TestFB03_IdleStoreRunsNoMark under -race, 6 x 15 runs, -cpu 2, before the fixture fix:
+  DF49 1 / 90 (a pass inside the fault window reclaimed the failed PUT's 82,273 B: 3 chunks + 1 manifest)
+  DF48 0 / 90; DF49 with the fixture holding maintMu across the faulted PUT: 0 / 270
