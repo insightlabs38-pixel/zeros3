@@ -1,0 +1,39 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -83328,15 +83328,32 @@
+ 		return err
+ 	}
+ 	mb := t.maxBits
++	mask := uint64(1<<uint(mb) - 1)
++	pos, base := r.pos, r.pos
++	var word uint64
+ 	for i := range out {
+-		e := t.dec[r.peek(mb)]
+-		if !r.skip(int(e.nb)) {
++		var idx uint64
++		if pos >= mb {
++			if pos-base < mb {
++				// The byte-aligned 64-bit window includes all lookahead up
++				// to pos, and is retained until the next lookup crosses it.
++				base = max(0, pos-56) &^ 7
++				word = r.load(base >> 3)
++			}
++			idx = word >> uint(pos-base-mb) & mask
++		} else {
++			r.pos = pos
++			idx = uint64(r.peek(mb))
++		}
++		e := t.dec[idx]
++		pos -= int(e.nb)
++		if pos < 0 {
+ 			return repZScorrupt("huffman stream overrun")
+ 		}
+ 		out[i] = e.sym
+ 	}
+-	if r.pos != 0 {
+-		return repZScorrupt("huffman stream has %d unused bits", r.pos)
++	if pos != 0 {
++		return repZScorrupt("huffman stream has %d unused bits", pos)
+ 	}
+ 	return nil
+ }
