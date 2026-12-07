@@ -1,0 +1,13 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -82878,8 +82878,9 @@
+ 			panic("zstdz3: predefined table: " + err.Error())
+ 		}
+ 		// Predefined tables are shared across concurrent parser/replay calls.
+-		// Publish their encoding indexes fully initialized.
++		// Publish all encoding indexes before any caller can share them.
+ 		t.initEnc()
++		t.initInv()
+ 		repZSpredTables[i] = t
+ 	}
+ }

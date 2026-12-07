@@ -1,0 +1,17 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -82598,9 +82598,12 @@
+ 		if int64(off) > h.window || int(off) > len(out) || off == 0 {
+ 			return repZScorrupt("offset %d beyond the %d bytes of history", off, min(int64(len(out)), h.window))
+ 		}
++		// The first offset bytes repeat. Once appended, the earlier history
++		// plus the expanded region provides up to twice as much next round.
++		seed := len(out) - int(off)
+ 		for rem := ml; rem > 0; {
+-			n := min(rem, int(off))
+-			out = append(out, out[len(out)-int(off):len(out)-int(off)+n]...)
++			n := min(rem, len(out)-seed)
++			out = append(out, out[seed:seed+n]...)
+ 			rem -= n
+ 		}
+ 	}

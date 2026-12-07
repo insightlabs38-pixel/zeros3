@@ -20,4 +20,6 @@ MA455-BUFFER	5c28820eead7f5248225849c8c23af1a99b3262227c8e6d57614d5a0252d08ac	ba
 MA456	5c28820eead7f5248225849c8c23af1a99b3262227c8e6d57614d5a0252d08ac	compact FSE predecessor rows	7.30M exact state cells; actual parse alloc -3.2 to -6.6pct; kept independently	PROMISING	../MA456/README.md
 LR242	63ac616e0dfe031fae514ac5173a612a3a8f0f3bf374288ee6c3cc17a9457434	two-symbol native Huffman prototype	13.7-26.8pct lookup elimination, all cases slower when building tables	COMPLETE	../LR242/README.md
 MA457	5c28820eead7f5248225849c8c23af1a99b3262227c8e6d57614d5a0252d08ac	Zstandard matching prefix vs full length	8 exact model cases; prefix pooled medians lower, XOR generally weaker; holdout pending	PROMISING	../MA457/README.md
-MA455-VALUE	5c28820eead7f5248225849c8c23af1a99b3262227c8e6d57614d5a0252d08ac	reverse reader value return	48-212 allocations to zero isolated; 84-354 fewer per native parse	PROMISING	../MA455/VALUE.md
+MA455-VALUE	5c28820eead7f5248225849c8c23af1a99b3262227c8e6d57614d5a0252d08ac	reverse reader value return	48-212 allocations to zero isolated; 84-383 fewer per native parse	PROMISING	../MA455/VALUE.md
+MA458-BROAD	5c28820eead7f5248225849c8c23af1a99b3262227c8e6d57614d5a0252d08ac	Zstd periodic expanding copy	large tiny-offset micro-wins but mixed authentic parses; broad no selection	COMPLETE	../MA458/README.md
+MA459	5c28820eead7f5248225849c8c23af1a99b3262227c8e6d57614d5a0252d08ac	immutable predefined FSE encoder tables	13,248 eager payload bytes; ordinary race and exact replay pass	PROMISING	../MA459/README.md
