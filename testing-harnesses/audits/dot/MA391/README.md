@@ -1,0 +1,7 @@
+# MA391: Price misprediction under the same strict FD limit
+
+Follow up on MA390 by splitting an eight-file shared budget: four fixed immutable local handles and four LRU borrowed slots for other packs. Hits on the fixed subset avoid the per-record lock; shared lifetime is still bounded by the test's enclosing immutable read phase. Test a correctly aligned hot set, a deliberately wrong fixed set, and uniform traffic over ten native packs. Full native record proofs and exact FD accounting still apply.
+
+At 32 readers on the hot-skew traces, correct pinning took 10.07 ms versus 12.84 ms for the single shared pool and 10.15 ms for private FIFO. The hard bound was eight descriptors, versus 16 naturally overlapping private FDs in this specific two-CPU run. Wrong pinning slowed the same trace to 15.08 ms. For the uniform trace, split pools improved the lock-heavy eight-handle path but still lost to the private FIFO (25.40 vs 18.14 ms best median). Six interleaved samples per cell plus the race run were clean; no reliable ordinary-load win is established.
+
+No default change. Limited opportunity for predeclared, stable planned pack sets (e.g. verified maintenance), not guessed general traffic. Incorrect admission reverses the benefit; a blocking cold slot still needs context cancellation and generation leases before production. Use MA388's borrowed-reader ablation and MA388_PACKS fixture list, then go test -v -count=2 -run '^TestMA391HotPartitions$' zeros3.go ma391_hot_descriptor_partition_test.go.
