@@ -62,3 +62,4 @@ LR163	dd0e4aebf8f18ddf910c3594370bedcbeca102439bc361cc3aae3f51a47e3edd	native pu
 MA263	dd0e4aebf8f18ddf910c3594370bedcbeca102439bc361cc3aae3f51a47e3edd	modular binary serving offsets	native exact, composed qualification, signed 4 GiB wrap	EFFECTIVE	../MA263/README.md	../MA263/patches/selected.patch
 MA267	b26615e9b7cd5afd684bbc91b75380ed4899ecd8de219912d4124e89460f8779	compiled XD flights across cache purge	affected DF42, DF45 and race pass	EFFECTIVE	../MA267/README.md	../MA267/patches/selected.patch
 MA268	f5efd7ba87d621e5401277c72bd55460fc57697a038a58dd19cdec32758ee617	skip early stale chunk clone	exact normal/race/build/vet; no policy change	EFFECTIVE	../MA268/README.md	../MA268/patches/selected.patch
+LR164	44385001bd70d7305311ad7e9cd89aac3e19a88063eaef529d1e061d5110ac5d	clock charge and capacity ablation before admission policy	192 replay cells; binary-dominant holdout and weighted proxy	DESIGN_ONLY	../LR164/README.md	../LR164/code/panel.go

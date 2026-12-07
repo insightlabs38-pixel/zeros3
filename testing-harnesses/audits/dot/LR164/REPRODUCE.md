@@ -1,0 +1,3 @@
+# Reproduce LR164
+
+Native extraction base is MA263 exact source SHA-256 `b26615e9b7cd5afd684bbc91b75380ed4899ecd8de219912d4124e89460f8779`. `python3 code/extract.py path/to/zeros3.go clock.go` recreates the native CLOCK implementation in code/clock.go. Run `go run code/clock.go code/panel.go > discovery.csv`, then `go run code/clock.go code/holdout.go > heldout.csv` with Go 1.27. The 3,072/4,096-entry synthetic catalogs are scenarios, not real production users or workloads. Cache expiry is not part of this fast sequential model. Keep allocation estimates tied to measured lane capacities and metadata payload, not filesystem or allocator RSS. The ns column includes instrumentation and is not an admission timing claim.
