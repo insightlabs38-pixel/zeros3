@@ -1,0 +1,37 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -45396,6 +45396,10 @@
+ 	var batch []rankedFile
+ 	batched := false
+ 	removed := 0
++	// Keep the untracked directory snapshot only for this locked burst.
++	// Directory entries exhausted without a victim get one fresh scan,
++	// preserving retry for paths that appeared or became removable.
++	var untracked []os.DirEntry
+ 	for c.used > target {
+ 		// The lock freezes ranks and in-flight ownership during this burst.
+ 		if !batched && removed == smallBurst && len(c.files) >= 256 && c.used-target > smallBurst*c.block {
+@@ -45424,8 +45428,21 @@
+ 		}
+ 		if victim == "" {
+ 			// Files from earlier processes are not open: evict those first.
+-			ents, _ := os.ReadDir(c.dir)
+-			for _, e := range ents {
++			fresh := false
++			for victim == "" {
++				if len(untracked) == 0 {
++					if fresh {
++						break
++					}
++					untracked, _ = os.ReadDir(c.dir)
++					fresh = true
++					if len(untracked) == 0 {
++						break
++					}
++				}
++				e := untracked[0]
++				untracked[0] = nil
++				untracked = untracked[1:]
+ 				if n := e.Name(); n != keep && c.files[n] == nil && strings.HasSuffix(n, ".rpc") {
+ 					path := filepath.Join(c.dir, n)
+ 					charge := allocatedBytes(path)

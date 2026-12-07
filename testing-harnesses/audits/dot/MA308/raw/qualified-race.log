@@ -1,0 +1,16 @@
+=== RUN   TestMA307HandlePhysicalBound
+--- PASS: TestMA307HandlePhysicalBound (0.44s)
+=== RUN   TestMA308FailedUntrackedRetriedOnlyAsNeeded
+--- PASS: TestMA308FailedUntrackedRetriedOnlyAsNeeded (0.00s)
+=== RUN   TestDF23DiskCacheRestart
+    zeros3_df23_test.go:508: cold: 7 GETs, 2420790 bytes; warm restart: 149 disk hits, 0 GETs
+--- PASS: TestDF23DiskCacheRestart (1.45s)
+=== RUN   TestDF23DiskCacheCorruption
+    zeros3_df23_test.go:550: 26 CRC failures, 18 pages dropped after a record check, 31 GETs
+--- PASS: TestDF23DiskCacheCorruption (1.30s)
+=== RUN   TestDF23DiskCacheEviction
+--- PASS: TestDF23DiskCacheEviction (1.67s)
+=== RUN   TestDF23DiskCacheTorn
+--- PASS: TestDF23DiskCacheTorn (1.21s)
+PASS
+ok  	zeros3	7.110s
