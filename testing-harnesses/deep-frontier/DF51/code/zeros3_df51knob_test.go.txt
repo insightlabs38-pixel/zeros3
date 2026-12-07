@@ -2,12 +2,9 @@
 
 package main
 
-import (
-	"os"
-	"strconv"
-)
+import "os"
 
-// DF51 experiment arms (DF47's plus F16_SHARED=1: lifetime-aware COVER).
+// DF51 experiment arms (DF47's; the lifetime-cover knobs live in lifetime-cover.patch).
 func init() {
 	if os.Getenv("F16_NOPLAIN") == "1" {
 		plainCarryEnabled = false
@@ -17,14 +14,5 @@ func init() {
 	}
 	if os.Getenv("F16_NOGUARD") == "1" {
 		liveCoverCheck = false
-	}
-	if n, _ := strconv.Atoi(os.Getenv("F16_HOLDERS")); n >= 0 && os.Getenv("F16_HOLDERS") != "" {
-		coldDictHolders = n
-	}
-	if n, _ := strconv.Atoi(os.Getenv("F16_SLACK")); n > 0 {
-		coldDictSlack = int64(n)
-	}
-	if os.Getenv("F16_NOSCREEN") == "1" {
-		deadScreen = false
 	}
 }

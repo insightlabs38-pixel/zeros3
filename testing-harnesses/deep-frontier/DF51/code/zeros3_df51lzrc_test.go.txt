@@ -10,6 +10,7 @@ package main
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"io/fs"
 	"os"
@@ -179,4 +180,166 @@ func TestDF51ColdLab(t *testing.T) {
 		t.Fatalf("verify -deep: %v %+v", err, v)
 	}
 	fmt.Printf("DF51COLD\t%s\t%d\t%d\t%d\t%.3f\t%.3f\t%s\t%+v\n", filepath.Base(src), len(want), logical, alloc, cpu.Seconds(), wall.Seconds(), hex.EncodeToString(h.Sum(nil))[:16], rb)
+}
+
+// TestDF51TrialRegret compares staged and full dictionary trials on batches of
+// records cut from DF51_REGRET (comma-separated directories; files split into
+// records of at most 1 MiB, in path order), windows of 16, 64 and 256 records.
+// Per batch: selection CPU both ways and, when the winners differ, the actual
+// stored size of the whole batch under each (records coded with the
+// dictionary plus its two stored streams).
+func TestDF51TrialRegret(t *testing.T) {
+	dirs := os.Getenv("DF51_REGRET")
+	if dirs == "" {
+		t.Skip("set DF51_REGRET")
+	}
+	maxB, _ := strconv.Atoi(os.Getenv("DF51_REGRET_MAX"))
+	maxB = max(maxB, 4)
+	defer func(v bool) { nativeDictStaged = v }(nativeDictStaged)
+	stored := func(d *packDict, recs [][]byte) int64 {
+		var n int64
+		for _, r := range recs {
+			if p := df51Encode(t, d, r); p != nil {
+				n += int64(len(p))
+			} else {
+				n += int64(len(r))
+			}
+		}
+		if d != nil {
+			n += 2 * int64(len(d.stream))
+		}
+		return n
+	}
+	for _, dir := range strings.Split(dirs, ",") {
+		var recs [][]byte
+		filepath.WalkDir(dir, func(p string, de fs.DirEntry, err error) error {
+			if err == nil && !de.IsDir() {
+				b, _ := os.ReadFile(p)
+				for len(b) > 0 {
+					n := min(len(b), 1<<20)
+					recs = append(recs, b[:n])
+					b = b[n:]
+				}
+			}
+			return nil
+		})
+		for _, w := range []int{16, 64, 256} {
+			step := max(w, len(recs)/maxB)
+			for at := 0; at+min(w, len(recs)) <= len(recs) && at/step < maxB; at += step {
+				part := recs[at:min(len(recs), at+w)]
+				b, read := df33Batch(part)
+				nativeDictStaged = false
+				c0 := df51CPU()
+				full := selectNativeDict(b, read, nativeDictMaxBytes)
+				c1 := df51CPU()
+				nativeDictStaged = true
+				staged := selectNativeDict(b, read, nativeDictMaxBytes)
+				c2 := df51CPU()
+				same := full == nil && staged == nil || full != nil && staged != nil && full.sha == staged.sha
+				var sf, ss int64
+				if !same {
+					sf, ss = stored(full, part), stored(staged, part)
+				}
+				var total int
+				for _, r := range part {
+					total += len(r)
+				}
+				fmt.Printf("DF51REGRET\t%s\t%d\t%d\t%d\t%v\t%.3f\t%.3f\t%d\t%d\n", filepath.Base(dir), w, at, total, same, (c1 - c0).Seconds(), (c2 - c1).Seconds(), sf, ss)
+			}
+		}
+	}
+}
+
+// TestDF51TrialMatrix replays selectNativeDict's candidates and probe on the
+// DF51_REGRET batches and prints, per batch, the batch block count and each
+// candidate's stream size and coded size per probe block (JSON lines), so
+// staged-trial policies can be simulated offline. Candidates: no dictionary,
+// DF23's, COVER suffixes (as DF33 builds them).
+func TestDF51TrialMatrix(t *testing.T) {
+	dirs := os.Getenv("DF51_REGRET")
+	if dirs == "" {
+		t.Skip("set DF51_REGRET")
+	}
+	maxB, _ := strconv.Atoi(os.Getenv("DF51_REGRET_MAX"))
+	maxB = max(maxB, 4)
+	out, _ := os.Create(os.Getenv("DF51_MATRIX"))
+	defer out.Close()
+	for _, dir := range strings.Split(dirs, ",") {
+		var recs [][]byte
+		filepath.WalkDir(dir, func(p string, de fs.DirEntry, err error) error {
+			if err == nil && !de.IsDir() {
+				b, _ := os.ReadFile(p)
+				for len(b) > 0 {
+					n := min(len(b), 1<<20)
+					recs = append(recs, b[:n])
+					b = b[n:]
+				}
+			}
+			return nil
+		})
+		for _, w := range []int{16, 64, 256} {
+			step := max(w, len(recs)/maxB)
+			for at := 0; at+min(w, len(recs)) <= len(recs) && at/step < maxB; at += step {
+				part := recs[at:min(len(recs), at+w)]
+				batch, read := df33Batch(part)
+				bs := int64(1) << nativeBlockLog
+				var blocks, total int64
+				for _, c := range batch {
+					blocks += max(1, (c.size+bs-1)/bs)
+					total += c.size
+				}
+				budget := min(nativeDictProbeMax, max(nativeDictProbeMin, int(total/8)))
+				var probe [][]byte
+				pb := 0
+				k := min(nativeDictProbeRecords, len(batch))
+				for i := range k {
+					data, _ := read(batch[(2*i+1)*len(batch)/(2*k)].sum)
+					blk := data[:min(len(data), int(bs), budget-pb)]
+					if len(blk) == 0 {
+						break
+					}
+					if lzrcWorthTrying(blk) {
+						probe = append(probe, blk)
+					}
+					pb += len(blk)
+				}
+				cands := []*packDict{nil, newNativeDict(legacyNativeDict(batch, read), batch)}
+				top := min(nativeDictMaxBytes, int(max(packDictMaxBytes, total/16)))
+				sample := 4 << 20
+				if top > packDictMaxBytes {
+					sample = min(32<<20, max(4<<20, 64*top))
+				}
+				full := coverPackDict(nativeDictSample(batch, read, sample), top)
+				last := 0
+				for _, size := range []int{packDictMaxBytes, 64 << 10, 128 << 10, nativeDictMaxBytes} {
+					if size = min(size, len(full)); size >= 1<<10 && size > last {
+						cands, last = append(cands, newNativeDict(full[len(full)-size:], batch)), size
+					}
+				}
+				rows := []map[string]any{}
+				for _, d := range cands {
+					if d == nil && len(rows) > 0 {
+						continue
+					}
+					e := newLZRCEncoder()
+					var sl int
+					if d != nil {
+						e.setDict(d.data, d.model)
+						sl = len(d.stream)
+					}
+					var cs []int
+					for _, blk := range probe {
+						if o, ok := e.encodeBlock(nil, blk, len(blk)-1); ok {
+							cs = append(cs, len(o))
+						} else {
+							cs = append(cs, len(blk))
+						}
+					}
+					rows = append(rows, map[string]any{"stream": sl, "costs": cs})
+				}
+				b, _ := json.Marshal(map[string]any{"fam": filepath.Base(dir), "w": w, "at": at, "blocks": blocks, "total": total, "cands": rows})
+				out.Write(append(b, '\n'))
+			}
+		}
+	}
 }

@@ -13,3 +13,7 @@
   lease until 2026-12-07T22:19:24Z
 - 2026-12-07T21:43:42Z checkpoint (dev3 shared-only h3/h4: gnet CPU 0.64-0.72 at +2-3% bytes, synth +24-28% bytes -> rejected
   as default; bounded-slack lifetime candidate built; dev4 running) lease until 2026-12-07T22:28:42Z
+- 2026-12-07T21:52:22Z checkpoint (dev4/dev5 bounded-slack lifetime candidate negative: gnet 1.03-1.13x, logs 1.58-1.80x CPU,
+  few keeps; profile: trials 55%, exact live-cover feed 20% without the dead screen. Lifetime code moved to
+  code/lifetime-cover.patch. Pivot: staged dictionary trials (D51-D3); regret lab 51/51 same winner)
+  lease until 2026-12-07T22:37:22Z
