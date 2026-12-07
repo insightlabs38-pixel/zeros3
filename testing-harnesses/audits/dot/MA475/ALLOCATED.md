@@ -1,0 +1,5 @@
+# MA475: native allocation effect of the bounded seek ring
+
+In baseline/candidate/candidate/baseline process order, the same 63 eligible authentic ranges were read exactly per sweep, with allocation counters taken only around the calls. All eight groups used fewer allocated bytes (5.3–12.4%), independent of the earlier modeled ring-capacity sum: nginx level 3 176.85→154.94 MB per eight-range batch, zlib level 9 206.29→195.28 MB, curl level 3 173.22→153.68 MB. Every measured native range matched. The original ring/alias/position-wrap oracle passed under the race detector.
+
+These are eligible batched allocated bytes, not the modeled full panel, resident memory or wall latency. Untouched whole constructions still use stock sizing. Forward native tests will verify independent attribution and compatibility with MA472 before either is selected. The fresh allocation helper replaces rather than supplements the earlier MA475 test file. Use MA455_INPUT pinned native fixtures and MA475_CANDIDATE=1 only on the candidate.

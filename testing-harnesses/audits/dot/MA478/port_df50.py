@@ -45,6 +45,15 @@ def run():
     merged,n=p.subn(resolve,m.stdout)
     if n!=6 or re.search(r'^(<<<<<<<|>>>>>>>|=======|\|{7}) ',merged,re.M):
         raise SystemExit('unresolved merge')
+    # The two branches added the same cache-wide generation to different
+    # parts of the struct, so git did not mark it as a textual conflict.
+    start=merged.index('type xdProgCache struct {')
+    end=merged.index('\n}',start)
+    block=merged[start:end]
+    duplicate='\n\tgen        uint64'
+    assert block.count(duplicate)==1 and '\n\tgen  uint64 // DF50' in block
+    merged=merged[:start]+block.replace(duplicate,'')+merged[end:]
+    decisions.append('program cache struct: one cache-wide generation, keep the upstream field and comment')
     out.write_text(merged)
     for x in decisions:print(x)
     print(hashlib.sha256(out.read_bytes()).hexdigest())

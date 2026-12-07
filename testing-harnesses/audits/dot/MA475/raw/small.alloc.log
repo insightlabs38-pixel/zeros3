@@ -1,0 +1,92 @@
+=== RUN   TestMA475RingParity
+=== RUN   TestMA475RingParity/4095
+=== RUN   TestMA475RingParity/4096
+=== RUN   TestMA475RingParity/4097
+=== RUN   TestMA475RingParity/65535
+=== RUN   TestMA475RingParity/65536
+=== RUN   TestMA475RingParity/65537
+=== RUN   TestMA475RingParity/131073
+=== RUN   TestMA475RingParity/262145
+--- PASS: TestMA475RingParity (0.66s)
+    --- PASS: TestMA475RingParity/4095 (0.23s)
+    --- PASS: TestMA475RingParity/4096 (0.30s)
+    --- PASS: TestMA475RingParity/4097 (0.01s)
+    --- PASS: TestMA475RingParity/65535 (0.01s)
+    --- PASS: TestMA475RingParity/65536 (0.01s)
+    --- PASS: TestMA475RingParity/65537 (0.01s)
+    --- PASS: TestMA475RingParity/131073 (0.03s)
+    --- PASS: TestMA475RingParity/262145 (0.03s)
+=== RUN   TestMA475Native
+=== RUN   TestMA475Native/lua-3.zst
+    ma475_seek_prev_ring_test.go:117: MA475 starts=12 exact=7 ring_base_B=67108864 ring_span_B=49807360 allocated_B=130260728 allocs=6521
+=== RUN   TestMA475Native/lua-9.zst
+    ma475_seek_prev_ring_test.go:117: MA475 starts=24 exact=8 ring_base_B=134217728 ring_span_B=102236160 allocated_B=147320048 allocs=8027
+=== RUN   TestMA475Native/zlib-3.zst
+    ma475_seek_prev_ring_test.go:117: MA475 starts=82 exact=8 ring_base_B=432013312 ring_span_B=280887296 allocated_B=143827864 allocs=5522
+=== RUN   TestMA475Native/zlib-9.zst
+    ma475_seek_prev_ring_test.go:117: MA475 starts=63 exact=8 ring_base_B=543162368 ring_span_B=479789056 allocated_B=195279360 allocs=6039
+=== RUN   TestMA475Native/nginx-3.zst
+    ma475_seek_prev_ring_test.go:117: MA475 starts=30 exact=8 ring_base_B=310378496 ring_span_B=196608000 allocated_B=154944560 allocs=4942
+=== RUN   TestMA475Native/nginx-9.zst
+    ma475_seek_prev_ring_test.go:117: MA475 starts=41 exact=8 ring_base_B=457179136 ring_span_B=381157376 allocated_B=229310208 allocs=5127
+=== RUN   TestMA475Native/curl-3.zst
+    ma475_seek_prev_ring_test.go:117: MA475 starts=33 exact=8 ring_base_B=352321536 ring_span_B=211288064 allocated_B=153414056 allocs=5566
+=== RUN   TestMA475Native/curl-9.zst
+    ma475_seek_prev_ring_test.go:117: MA475 starts=61 exact=8 ring_base_B=700448768 ring_span_B=626524160 allocated_B=204272760 allocs=5913
+--- PASS: TestMA475Native (3.24s)
+    --- PASS: TestMA475Native/lua-3.zst (0.25s)
+    --- PASS: TestMA475Native/lua-9.zst (0.24s)
+    --- PASS: TestMA475Native/zlib-3.zst (0.35s)
+    --- PASS: TestMA475Native/zlib-9.zst (0.41s)
+    --- PASS: TestMA475Native/nginx-3.zst (0.33s)
+    --- PASS: TestMA475Native/nginx-9.zst (0.93s)
+    --- PASS: TestMA475Native/curl-3.zst (0.38s)
+    --- PASS: TestMA475Native/curl-9.zst (0.35s)
+PASS
+ok  	zeros3	3.934s
+=== RUN   TestMA475RingParity
+=== RUN   TestMA475RingParity/4095
+=== RUN   TestMA475RingParity/4096
+=== RUN   TestMA475RingParity/4097
+=== RUN   TestMA475RingParity/65535
+=== RUN   TestMA475RingParity/65536
+=== RUN   TestMA475RingParity/65537
+=== RUN   TestMA475RingParity/131073
+=== RUN   TestMA475RingParity/262145
+--- PASS: TestMA475RingParity (0.07s)
+    --- PASS: TestMA475RingParity/4095 (0.01s)
+    --- PASS: TestMA475RingParity/4096 (0.01s)
+    --- PASS: TestMA475RingParity/4097 (0.00s)
+    --- PASS: TestMA475RingParity/65535 (0.01s)
+    --- PASS: TestMA475RingParity/65536 (0.00s)
+    --- PASS: TestMA475RingParity/65537 (0.01s)
+    --- PASS: TestMA475RingParity/131073 (0.01s)
+    --- PASS: TestMA475RingParity/262145 (0.02s)
+=== RUN   TestMA475Native
+=== RUN   TestMA475Native/lua-3.zst
+    ma475_seek_prev_ring_test.go:117: MA475 starts=12 exact=7 ring_base_B=67108864 ring_span_B=49807360 allocated_B=129990704 allocs=6523
+=== RUN   TestMA475Native/lua-9.zst
+    ma475_seek_prev_ring_test.go:117: MA475 starts=24 exact=8 ring_base_B=134217728 ring_span_B=102236160 allocated_B=147590448 allocs=8028
+=== RUN   TestMA475Native/zlib-3.zst
+    ma475_seek_prev_ring_test.go:117: MA475 starts=82 exact=8 ring_base_B=432013312 ring_span_B=280887296 allocated_B=143828128 allocs=5524
+=== RUN   TestMA475Native/zlib-9.zst
+    ma475_seek_prev_ring_test.go:117: MA475 starts=63 exact=8 ring_base_B=543162368 ring_span_B=479789056 allocated_B=195279360 allocs=6039
+=== RUN   TestMA475Native/nginx-3.zst
+    ma475_seek_prev_ring_test.go:117: MA475 starts=30 exact=8 ring_base_B=310378496 ring_span_B=196608000 allocated_B=154944360 allocs=4943
+=== RUN   TestMA475Native/nginx-9.zst
+    ma475_seek_prev_ring_test.go:117: MA475 starts=41 exact=8 ring_base_B=457179136 ring_span_B=381157376 allocated_B=229310736 allocs=5131
+=== RUN   TestMA475Native/curl-3.zst
+    ma475_seek_prev_ring_test.go:117: MA475 starts=33 exact=8 ring_base_B=352321536 ring_span_B=211288064 allocated_B=153954992 allocs=5570
+=== RUN   TestMA475Native/curl-9.zst
+    ma475_seek_prev_ring_test.go:117: MA475 starts=61 exact=8 ring_base_B=700448768 ring_span_B=626524160 allocated_B=205083504 allocs=5914
+--- PASS: TestMA475Native (3.55s)
+    --- PASS: TestMA475Native/lua-3.zst (0.23s)
+    --- PASS: TestMA475Native/lua-9.zst (0.26s)
+    --- PASS: TestMA475Native/zlib-3.zst (0.42s)
+    --- PASS: TestMA475Native/zlib-9.zst (0.42s)
+    --- PASS: TestMA475Native/nginx-3.zst (0.39s)
+    --- PASS: TestMA475Native/nginx-9.zst (1.03s)
+    --- PASS: TestMA475Native/curl-3.zst (0.37s)
+    --- PASS: TestMA475Native/curl-9.zst (0.41s)
+PASS
+ok  	zeros3	3.629s

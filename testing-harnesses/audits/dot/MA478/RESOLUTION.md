@@ -1,0 +1,3 @@
+# MA478: catch structural overlap beyond Git conflict markers
+
+The first merge resolved six textual conflicts. Compilation then found another real overlap: both DF49 audit and DF50 upstream had independently placed the same program-cache-wide generation field at different locations. The new reconciler explicitly keeps one upstream field and its contract. Both caller generation and the flight's birth generation are checked against that one value. The failed compile is kept as a setup receipt, not a proof of the corrected engine. Pending release qualification includes the exact source guard regeneration.
