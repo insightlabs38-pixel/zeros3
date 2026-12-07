@@ -1,0 +1,7 @@
+# MA521: prove the minimum post-parse range view before changing the wide parser
+
+After MA511, current native profiles attribute 74% of wide HAR561 sampled allocated bytes to recipe parse. Earlier array layouts and warm-cache work did not remove first-read segment materialization. First determine whether real short reads can run with just intersecting segments and required earlier dictionaries, preserving per-column value/level offsets, role/index bounds, and exact existing bytes.
+
+Use the actual full parser as a reference. Project its already-verified recipe to its original overlapping segment order plus required dictionary segments, remap only the projected indices, and replay using the same production decoder/getter. Check every byte and all RangeStats against full recipe replay, use 1/4/8/64 KiB across real widths and independent DuckDB and PyArrow; include head, middle, tail and dispersed reads. Price a conservative retained-segment cap with one full previous-dictionary slot per column. This is a feasibility and memory-layout bound, not lower runtime allocation yet.
+
+If at least two real wide cases have ≥100 KiB avoided segment storage even at the conservative 95th-percentile bound for 4 KiB, consider a streaming materializer next. It must still parse and validate the complete recipe, preserve any deferred dictionary/metadata errors, and keep exhaustion/dense cases on the original path. No selective validation or wire change.

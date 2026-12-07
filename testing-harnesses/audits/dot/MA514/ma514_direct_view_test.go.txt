@@ -4,10 +4,13 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"errors"
+	"os"
+	"path/filepath"
 	"testing"
 )
 
 func TestMA514DirectViewLifetime(t *testing.T) {
+	useLooseLayout(t, "distinguish loose from deliberately shared adjacent packed records")
 	for _, lane := range []string{"loose", "packed", "prefetch", "memory"} {
 		t.Run(lane, func(t *testing.T) {
 			l := newAuthLab(t)
@@ -21,16 +24,16 @@ func TestMA514DirectViewLifetime(t *testing.T) {
 			src := l.s.newRepSource(nil, nil)
 			defer src.close()
 			if lane == "packed" || lane == "prefetch" {
-				prim := l.s.packSnap().primaries()
-				if _, ok := prim[aid]; !ok {
+				prim := l.s.packSnap()
+				if _, ok := prim.lookup(aid); !ok {
 					t.Fatal("first component was not packed")
 				}
-				if _, ok := prim[bid]; !ok {
+				if _, ok := prim.lookup(bid); !ok {
 					t.Fatal("second component was not packed")
 				}
 			}
 			if lane == "prefetch" {
-				src.Prefetch([][32]byte{aid, bid})
+				src.PrefetchSet([][32]byte{aid, bid})
 				if src.pre[aid] == nil || src.pre[bid] == nil {
 					t.Fatal("did not exercise owned prefetch cache")
 				}
@@ -78,6 +81,127 @@ func TestMA514DirectViewLifetime(t *testing.T) {
 			_, oldErr := c.structuredGet(aid)
 			if fastErr == nil || oldErr == nil || fastErr.Error() != oldErr.Error() || !errors.Is(fastErr, errRepMismatch) {
 				t.Fatalf("ordinary declaration behavior differs: fast=%v baseline=%v", fastErr, oldErr)
+			}
+		})
+	}
+	t.Run("real-immutable-consumers", func(t *testing.T) { ma514CheckRealReadOnly(t) })
+	t.Run("hard-codecs-explicit-test-mode", ma514CheckHardReadOnly)
+
+}
+
+func ma514CheckRealReadOnly(t *testing.T) {
+	dir := os.Getenv("MA492_DATA")
+	if dir == "" {
+		t.Skip("need pinned real fixtures")
+	}
+	type held struct {
+		id [32]byte
+		b  []byte
+	}
+	for _, path := range []string{
+		filepath.Join(dir, "har-16-uncompressed.parquet"),
+		filepath.Join(dir, "har-128-zstd.parquet"),
+		"testing-harnesses/z3/parquetz3/testdata/pa_snappy_v1.parquet",
+	} {
+		t.Run(filepath.Base(path), func(t *testing.T) {
+			raw, e := os.ReadFile(path)
+			mustOK(t, e)
+			l := newAuthLab(t)
+			l.put("read", raw)
+			root, _, e := l.s.repConstructAt(l.man("read"), nil, nil, 0, true)
+			mustOK(t, e)
+			for _, at := range []int64{0, int64(len(raw)) / 3, int64(len(raw)) - 4096} {
+				src := l.s.newRepSource(root.Descs, nil)
+				c, e := (&repEnv{Src: src, Limits: repProdLimits}).open(root.Rep)
+				mustOK(t, e)
+				if c.Rep.Kind != repKindParquet {
+					t.Fatal("fixture is not native Parquet")
+				}
+				r, e := repSCparquetReadRecipe(c)
+				mustOK(t, e)
+				var retained []held
+				var out bytes.Buffer
+				_, e = repPQdecodeRange(&out, r, func(id repPQID) ([]byte, error) {
+					b, e := c.repPQshortComponentView(id)
+					if e == nil {
+						retained = append(retained, held{id, b})
+					}
+					return b, e
+				}, at, 4096, repStructuredParquetLimits())
+				src.close()
+				mustOK(t, e)
+				if !bytes.Equal(out.Bytes(), raw[at:at+4096]) {
+					t.Fatal("physical source differs")
+				}
+				for _, r := range retained {
+					if sha256.Sum256(r.b) != r.id {
+						t.Fatal("decoder changed verified source bytes")
+					}
+				}
+			}
+		})
+	}
+}
+
+// The ordinary synchronous constructor does not admit the fixture's hard codecs.
+// Only this disposable qualification fixture selects the existing hard encoder.
+func ma514CheckHardReadOnly(t *testing.T) {
+	for _, file := range []string{"pa_lz4_raw.parquet", "pa_brotli_q6.parquet"} {
+		t.Run(file, func(t *testing.T) {
+			raw, e := os.ReadFile(filepath.Join("testdata", "p7", file))
+			mustOK(t, e)
+			l := newAuthLab(t)
+			lim := repStructuredParquetLimits()
+			lim.Hard = true
+			decls := map[[32]byte]int64{}
+			wire, _, _, e := repPQEncode(bytes.NewReader(raw), int64(len(raw)), repPQOptions{Limits: lim, Target: 64 << 10}, func(_ string, id repPQID, b []byte) error {
+				got, e := l.s.casWrite(b)
+				mustOK(t, e)
+				if got != id {
+					t.Fatal("encoder component SHA differs")
+				}
+				decls[id] = int64(len(b))
+				return nil
+			})
+			mustOK(t, e)
+			rec, e := repPQParseRecipe(wire, lim)
+			mustOK(t, e)
+			var starts []int64
+			for _, seg := range rec.Segs {
+				if seg.Comp >= repPQcompHard && seg.Total > 0 && seg.Off+4096 <= int64(len(raw)) {
+					starts = append(starts, seg.Off)
+				}
+				if len(starts) >= 8 {
+					break
+				}
+			}
+			if len(starts) == 0 {
+				t.Fatal("hard replay not exercised")
+			}
+			for _, at := range starts {
+				src := l.s.newRepSource(nil, nil)
+				c := &repCall{Rep: &repObject{}, env: &repEnv{Src: src, Limits: repProdLimits}, declared: decls}
+				var output bytes.Buffer
+				held := map[[32]byte][][]byte{}
+				_, e := repPQdecodeRange(&output, rec, func(id repPQID) ([]byte, error) {
+					b, e := c.repPQshortComponentView(id)
+					if e == nil {
+						held[id] = append(held[id], b)
+					}
+					return b, e
+				}, at, 4096, lim)
+				src.close()
+				mustOK(t, e)
+				if !bytes.Equal(output.Bytes(), raw[at:at+4096]) {
+					t.Fatal("hard replay differs")
+				}
+				for id, vs := range held {
+					for _, b := range vs {
+						if sha256.Sum256(b) != id {
+							t.Fatal("hard decoder modified source bytes")
+						}
+					}
+				}
 			}
 		})
 	}

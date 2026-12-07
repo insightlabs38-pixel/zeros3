@@ -1,0 +1,119 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"os"
+	"path/filepath"
+	"sort"
+	"testing"
+	"unsafe"
+)
+
+// Diagnostic projection only: the real parser still ran on all bytes.
+func ma521Project(rec *repPQRecipe, off, n int64) (repPQRecipe, int, int) {
+	start := sort.Search(len(rec.Segs), func(i int) bool { return rec.Segs[i].Off+rec.Segs[i].Total > off })
+	wanted := map[int]bool{}
+	k := 0
+	for i := start; i < len(rec.Segs) && rec.Segs[i].Off < off+n; i++ {
+		s := &rec.Segs[i]
+		if s.Total == 0 {
+			continue
+		}
+		wanted[i] = true
+		k++
+		if s.DictSeg >= 0 {
+			wanted[s.DictSeg] = true
+		}
+	}
+	keys := make([]int, 0, len(wanted))
+	for i := range wanted {
+		keys = append(keys, i)
+	}
+	sort.Ints(keys)
+	out := *rec
+	out.Segs = make([]repPQSeg, 0, len(keys))
+	reloc := make(map[int]int, len(keys))
+	for _, i := range keys {
+		reloc[i] = len(out.Segs)
+		out.Segs = append(out.Segs, rec.Segs[i])
+	}
+	for i := range out.Segs {
+		x := &out.Segs[i]
+		if x.DictSeg >= 0 {
+			v, ok := reloc[x.DictSeg]
+			if !ok {
+				panic("missed dictionary dependency")
+			}
+			x.DictSeg = v
+		}
+	}
+	return out, k, len(keys) - k
+}
+
+func TestMA521RecipeProjection(t *testing.T) {
+	har, gi := os.Getenv("MA492_DATA"), os.Getenv("MA495_DATA")
+	if har == "" || gi == "" {
+		t.Skip("require pinned DuckDB and PyArrow files")
+	}
+	for _, file := range []string{
+		filepath.Join(har, "har-16-uncompressed.parquet"),
+		filepath.Join(har, "har-128-zstd.parquet"),
+		filepath.Join(har, "har-561-uncompressed.parquet"),
+		filepath.Join(gi, "gisette-256-none-v2.parquet"),
+		filepath.Join(gi, "gisette-1024-none-v2.parquet"),
+		filepath.Join(gi, "gisette-1024-snappy-v2.parquet"),
+	} {
+		t.Run(filepath.Base(file), func(t *testing.T) {
+			raw, e := os.ReadFile(file)
+			mustOK(t, e)
+			l := newAuthLab(t)
+			l.put("projection", raw)
+			root, _, e := l.s.repConstructAt(l.man("projection"), nil, nil, 0, true)
+			mustOK(t, e)
+			s := l.s.newRepSource(root.Descs, nil)
+			defer s.close()
+			c, e := (&repEnv{Src: s, Limits: repProdLimits}).open(root.Rep)
+			mustOK(t, e)
+			if c.Rep.Kind != repKindParquet {
+				t.Fatal("not an actual native Parquet object")
+			}
+			rec, e := repSCparquetReadRecipe(c)
+			mustOK(t, e)
+			sz := int(unsafe.Sizeof(repPQSeg{}))
+			for _, n := range []int64{1024, 4096, 8192, 65536} {
+				type row struct{ out, dictionary int }
+				var rows []row
+				covered := 0
+				for i := 0; i < 48; i++ {
+					end := int64(len(raw)) - n
+					off := int64(i*104729) % (end + 1)
+					if i == 0 {
+						off = 0
+					} else if i == 1 {
+						off = end
+					} else if i == 2 {
+						off = end / 2
+					}
+					project, k, d := ma521Project(rec, off, n)
+					compare := func(p *repPQRecipe) (repPQRangeStats, []byte) {
+						var b bytes.Buffer
+						st, e := repPQdecodeRange(&b, p, c.structuredGet, off, n, repStructuredParquetLimits())
+						mustOK(t, e)
+						return st, b.Bytes()
+					}
+					a, orig := compare(rec)
+					b, got := compare(&project)
+					if a != b || !bytes.Equal(got, orig) || !bytes.Equal(got, raw[off:off+n]) {
+						t.Fatalf("projection differs: %d+%d, ranges %+v / %+v", off, n, a, b)
+					}
+					covered += d
+					rows = append(rows, row{k + d, d})
+				}
+				sort.Slice(rows, func(i, j int) bool { return rows[i].out < rows[j].out })
+				t.Logf("MA521 input=%x root=%x recipe=%x file=%s bytes=%d cases=%d columns=%d allSeg=%d segSize=%d currentSegB=%d p50Seg=%d p95Seg=%d maxSeg=%d extraDict=%d conservativeP95B=%d",
+					sha256.Sum256(raw), root.Rep, sha256.Sum256(c.Rep.Recipe), filepath.Base(file), n, len(rows), len(rec.Cols), len(rec.Segs), sz, cap(rec.Segs)*sz, rows[23].out, rows[45].out, rows[len(rows)-1].out, covered, (rows[45].out+len(rec.Cols))*sz)
+			}
+		})
+	}
+}
