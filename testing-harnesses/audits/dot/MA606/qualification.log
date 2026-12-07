@@ -1,0 +1,71 @@
+=== RUN   TestMA604ChangedSnapshotFallback
+--- PASS: TestMA604ChangedSnapshotFallback (0.01s)
+=== RUN   TestMA603NativeProofOrder
+=== RUN   TestMA603NativeProofOrder/0
+    shallow_native_linux_test.go:61: MA603 packed=0 cycle=0 batch=12 cpuNS=833 wallNS=666 allocB=416 allocs=5
+    shallow_native_linux_test.go:61: MA603 packed=0 cycle=1 batch=12 cpuNS=666 wallNS=602 allocB=416 allocs=5
+    shallow_native_linux_test.go:61: MA603 packed=0 cycle=2 batch=12 cpuNS=1000 wallNS=957 allocB=416 allocs=5
+    shallow_native_linux_test.go:61: MA603 packed=0 cycle=3 batch=12 cpuNS=666 wallNS=444 allocB=416 allocs=5
+    shallow_native_linux_test.go:61: MA603 packed=0 cycle=4 batch=12 cpuNS=1000 wallNS=765 allocB=416 allocs=5
+    shallow_native_linux_test.go:61: MA603 packed=0 cycle=5 batch=12 cpuNS=666 wallNS=429 allocB=416 allocs=5
+=== RUN   TestMA603NativeProofOrder/1
+    shallow_native_linux_test.go:61: MA603 packed=1 cycle=0 batch=12 cpuNS=750 wallNS=597 allocB=416 allocs=5
+    shallow_native_linux_test.go:61: MA603 packed=1 cycle=1 batch=12 cpuNS=750 wallNS=542 allocB=416 allocs=5
+    shallow_native_linux_test.go:61: MA603 packed=1 cycle=2 batch=12 cpuNS=583 wallNS=459 allocB=416 allocs=5
+    shallow_native_linux_test.go:61: MA603 packed=1 cycle=3 batch=12 cpuNS=583 wallNS=399 allocB=416 allocs=5
+    shallow_native_linux_test.go:61: MA603 packed=1 cycle=4 batch=12 cpuNS=500 wallNS=348 allocB=416 allocs=5
+    shallow_native_linux_test.go:61: MA603 packed=1 cycle=5 batch=12 cpuNS=500 wallNS=390 allocB=416 allocs=5
+=== RUN   TestMA603NativeProofOrder/128
+    shallow_native_linux_test.go:61: MA603 packed=128 cycle=0 batch=12 cpuNS=5083 wallNS=4991 allocB=128 allocs=4
+    shallow_native_linux_test.go:61: MA603 packed=128 cycle=1 batch=12 cpuNS=3583 wallNS=3448 allocB=128 allocs=4
+    shallow_native_linux_test.go:61: MA603 packed=128 cycle=2 batch=12 cpuNS=4083 wallNS=3842 allocB=128 allocs=4
+    shallow_native_linux_test.go:61: MA603 packed=128 cycle=3 batch=12 cpuNS=3833 wallNS=3555 allocB=128 allocs=4
+    shallow_native_linux_test.go:61: MA603 packed=128 cycle=4 batch=12 cpuNS=9000 wallNS=8727 allocB=128 allocs=4
+    shallow_native_linux_test.go:61: MA603 packed=128 cycle=5 batch=12 cpuNS=3666 wallNS=3484 allocB=128 allocs=4
+=== RUN   TestMA603NativeProofOrder/4096
+    shallow_native_linux_test.go:61: MA603 packed=4096 cycle=0 batch=12 cpuNS=170166 wallNS=91867 allocB=389 allocs=8
+    shallow_native_linux_test.go:61: MA603 packed=4096 cycle=1 batch=12 cpuNS=164250 wallNS=91145 allocB=872 allocs=8
+    shallow_native_linux_test.go:61: MA603 packed=4096 cycle=2 batch=12 cpuNS=135750 wallNS=72991 allocB=288 allocs=8
+    shallow_native_linux_test.go:61: MA603 packed=4096 cycle=3 batch=12 cpuNS=204250 wallNS=139416 allocB=248 allocs=8
+    shallow_native_linux_test.go:61: MA603 packed=4096 cycle=4 batch=12 cpuNS=212500 wallNS=127830 allocB=248 allocs=8
+    shallow_native_linux_test.go:61: MA603 packed=4096 cycle=5 batch=12 cpuNS=224166 wallNS=120997 allocB=248 allocs=8
+=== RUN   TestMA603NativeProofOrder/65536
+    shallow_native_linux_test.go:61: MA603 packed=65536 cycle=0 batch=12 cpuNS=3609166 wallNS=1877440 allocB=248 allocs=8
+    shallow_native_linux_test.go:61: MA603 packed=65536 cycle=1 batch=12 cpuNS=4877166 wallNS=2483376 allocB=248 allocs=8
+    shallow_native_linux_test.go:61: MA603 packed=65536 cycle=2 batch=12 cpuNS=3775916 wallNS=1900625 allocB=248 allocs=8
+    shallow_native_linux_test.go:61: MA603 packed=65536 cycle=3 batch=12 cpuNS=3316416 wallNS=1669339 allocB=248 allocs=8
+    shallow_native_linux_test.go:61: MA603 packed=65536 cycle=4 batch=12 cpuNS=4610166 wallNS=2314148 allocB=248 allocs=8
+    shallow_native_linux_test.go:61: MA603 packed=65536 cycle=5 batch=12 cpuNS=4096166 wallNS=2099521 allocB=248 allocs=8
+--- PASS: TestMA603NativeProofOrder (0.31s)
+    --- PASS: TestMA603NativeProofOrder/0 (0.01s)
+    --- PASS: TestMA603NativeProofOrder/1 (0.00s)
+    --- PASS: TestMA603NativeProofOrder/128 (0.00s)
+    --- PASS: TestMA603NativeProofOrder/4096 (0.03s)
+    --- PASS: TestMA603NativeProofOrder/65536 (0.26s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: S: 156 declarations, digest ddfaa284b00a8e62, escapes []
+    zeros3_df45_test.go:152: E: 154 declarations, digest c5a5dd253e33a497, escapes []
+    zeros3_df45_test.go:152: C: 122 declarations, digest 1ca8784776468328, escapes []
+    zeros3_df45_test.go:152: K: 3500 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: N: 3524 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: R: 70 declarations, digest d2bdfd5efeb6723c, escapes []
+    zeros3_df45_test.go:152: L: 3500 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: F: 4022 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: D: 154 declarations, digest c5a5dd253e33a497, escapes []
+    zeros3_df45_test.go:152: P: 537 declarations, digest 7e5d80b2cbf47ddd, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: O: 536 declarations, digest 7e5d80b2cbf47ddd, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+--- PASS: TestDF45ProducerIdentity (4.33s)
+=== RUN   TestDF49UsageFollowsFlips
+    zeros3_df49_test.go:627: locator levels 3 -> 4
+    zeros3_df49_test.go:57: pack usages: 5 incremental, verified against the full walk
+--- PASS: TestDF49UsageFollowsFlips (0.02s)
+=== RUN   TestDF49ExplicitAuditCatchesDrift
+2026/12/07 18:13:57 zeros3: live graph: audit: chunk missing against the full scan; dropped
+2026/12/07 18:13:57 zeros3: live graph: audit: extra chunks against the full scan; dropped
+2026/12/07 18:13:57 zeros3: live graph: audit: extra manifests against the full scan; dropped
+--- PASS: TestDF49ExplicitAuditCatchesDrift (0.01s)
+=== RUN   TestE2E_FullLifecycle
+--- PASS: TestE2E_FullLifecycle (0.01s)
+=== RUN   TestSnapshotRestore_DeepVerifyGreenAfterRestore
+--- PASS: TestSnapshotRestore_DeepVerifyGreenAfterRestore (0.02s)
+PASS

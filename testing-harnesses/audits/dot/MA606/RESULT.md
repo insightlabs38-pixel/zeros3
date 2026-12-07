@@ -1,0 +1,4 @@
+# MA606: integrated shallow batching saves CPU with real packed and mixed controls
+Exact source 998a94e4bd7ce31cdc636c34faebd61f7251ec7de5986b225ffc38acfb978251 above MA603. Whole shallow proof path, same underlying pack and exact issue behavior under mirrored single-CPU affinities and unchanged aliases. The exact fresh locator identity is checked immediately before accepting a matching record. The scalar fallback and all deep verification stay intact.
+- 65,536 keys in two actual levels: .746–.754× CPU vs control, and 416→128 bytes allocated. 16K one level .689–.695; 256 keys .613–.684. Two-level 4K profile with 25% genuine loose records 1.002–1.017×, no meaningful adverse CPU. Timings are owned local fixtures, not network throughput.
+- Actual scoped Verify and graph checks passed. Standalone/race/static qualification is separate; no broad engine branch changes or claimed selection in this receipt.

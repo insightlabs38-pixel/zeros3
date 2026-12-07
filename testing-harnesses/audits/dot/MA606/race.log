@@ -1,0 +1,45 @@
+=== RUN   TestMA606NativeProofBatch
+=== RUN   TestMA606NativeProofBatch/256-1-false
+    ma606_production_batch_linux_test.go:102: MA604 shape=256/1/mixed=false locatorLevels=1
+    ma606_production_batch_linux_test.go:118: MA606 n=256 packs=1 mixed=false cycle=0 cpuNS=108562 wallNS=108515 allocB=136 allocs=4
+    ma606_production_batch_linux_test.go:118: MA606 n=256 packs=1 mixed=false cycle=1 cpuNS=132375 wallNS=119822 allocB=136 allocs=4
+    ma606_production_batch_linux_test.go:118: MA606 n=256 packs=1 mixed=false cycle=2 cpuNS=431875 wallNS=432015 allocB=136 allocs=4
+    ma606_production_batch_linux_test.go:118: MA606 n=256 packs=1 mixed=false cycle=3 cpuNS=139750 wallNS=137098 allocB=136 allocs=4
+    ma606_production_batch_linux_test.go:118: MA606 n=256 packs=1 mixed=false cycle=4 cpuNS=152312 wallNS=152365 allocB=136 allocs=4
+    ma606_production_batch_linux_test.go:118: MA606 n=256 packs=1 mixed=false cycle=5 cpuNS=121312 wallNS=121340 allocB=136 allocs=4
+=== RUN   TestMA606NativeProofBatch/16384-1-false
+    ma606_production_batch_linux_test.go:102: MA604 shape=16384/1/mixed=false locatorLevels=1
+    ma606_production_batch_linux_test.go:118: MA606 n=16384 packs=1 mixed=false cycle=0 cpuNS=24487250 wallNS=12863478 allocB=491 allocs=8
+    ma606_production_batch_linux_test.go:118: MA606 n=16384 packs=1 mixed=false cycle=1 cpuNS=16372062 wallNS=8288567 allocB=294 allocs=8
+    ma606_production_batch_linux_test.go:118: MA606 n=16384 packs=1 mixed=false cycle=2 cpuNS=15067812 wallNS=7609791 allocB=414 allocs=8
+    ma606_production_batch_linux_test.go:118: MA606 n=16384 packs=1 mixed=false cycle=3 cpuNS=12959562 wallNS=6574807 allocB=264 allocs=8
+    ma606_production_batch_linux_test.go:118: MA606 n=16384 packs=1 mixed=false cycle=4 cpuNS=14797937 wallNS=7453042 allocB=264 allocs=8
+    ma606_production_batch_linux_test.go:118: MA606 n=16384 packs=1 mixed=false cycle=5 cpuNS=10319187 wallNS=5231974 allocB=354 allocs=8
+=== RUN   TestMA606NativeProofBatch/65536-32-false
+    ma606_production_batch_linux_test.go:102: MA604 shape=65536/32/mixed=false locatorLevels=2
+    ma606_production_batch_linux_test.go:118: MA606 n=65536 packs=32 mixed=false cycle=0 cpuNS=54429437 wallNS=27291453 allocB=264 allocs=8
+    ma606_production_batch_linux_test.go:118: MA606 n=65536 packs=32 mixed=false cycle=1 cpuNS=86866312 wallNS=44316482 allocB=264 allocs=8
+    ma606_production_batch_linux_test.go:118: MA606 n=65536 packs=32 mixed=false cycle=2 cpuNS=48142687 wallNS=24145042 allocB=264 allocs=8
+    ma606_production_batch_linux_test.go:118: MA606 n=65536 packs=32 mixed=false cycle=3 cpuNS=49128500 wallNS=24591813 allocB=264 allocs=8
+    ma606_production_batch_linux_test.go:118: MA606 n=65536 packs=32 mixed=false cycle=4 cpuNS=53578812 wallNS=26844740 allocB=264 allocs=8
+    ma606_production_batch_linux_test.go:118: MA606 n=65536 packs=32 mixed=false cycle=5 cpuNS=99496500 wallNS=49457713 allocB=264 allocs=8
+=== RUN   TestMA606NativeProofBatch/4096-16-true
+    ma606_production_batch_linux_test.go:102: MA604 shape=4096/16/mixed=true locatorLevels=2
+    ma606_production_batch_linux_test.go:118: MA606 n=4096 packs=16 mixed=true cycle=0 cpuNS=18109312 wallNS=9244264 allocB=639240 allocs=5128
+    ma606_production_batch_linux_test.go:118: MA606 n=4096 packs=16 mixed=true cycle=1 cpuNS=14184875 wallNS=7341020 allocB=639240 allocs=5128
+    ma606_production_batch_linux_test.go:118: MA606 n=4096 packs=16 mixed=true cycle=2 cpuNS=13419562 wallNS=7363588 allocB=639240 allocs=5128
+    ma606_production_batch_linux_test.go:118: MA606 n=4096 packs=16 mixed=true cycle=3 cpuNS=12736312 wallNS=6555138 allocB=639360 allocs=5128
+    ma606_production_batch_linux_test.go:118: MA606 n=4096 packs=16 mixed=true cycle=4 cpuNS=12606250 wallNS=6492874 allocB=639360 allocs=5128
+    ma606_production_batch_linux_test.go:118: MA606 n=4096 packs=16 mixed=true cycle=5 cpuNS=12523062 wallNS=6498617 allocB=639390 allocs=5128
+--- PASS: TestMA606NativeProofBatch (6.15s)
+    --- PASS: TestMA606NativeProofBatch/256-1-false (0.03s)
+    --- PASS: TestMA606NativeProofBatch/16384-1-false (1.00s)
+    --- PASS: TestMA606NativeProofBatch/65536-32-false (4.16s)
+    --- PASS: TestMA606NativeProofBatch/4096-16-true (0.94s)
+=== RUN   TestMA604ChangedSnapshotFallback
+--- PASS: TestMA604ChangedSnapshotFallback (0.00s)
+=== RUN   TestDF49GraphConcurrentWrites
+    zeros3_df49_test.go:57: pack usages: 30 incremental, verified against the full walk
+--- PASS: TestDF49GraphConcurrentWrites (0.74s)
+PASS
+ok  	zeros3	7.917s

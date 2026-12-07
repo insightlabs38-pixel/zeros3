@@ -1,0 +1,175 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -34725,55 +34725,66 @@
+ 	st := s.packSnap()
+ 	full := scan == nil && g.packsLost(st) // after a scan, g.packs stays: the next mark checks all if packs left
+ 	g.mu.RLock()
+-	hint := len(fresh) + len(g.loose) + tr.chunks.len()
+-	if full {
+-		// A mandatory recheck iterates the entire live table, not the
+-		// delta. Price only the known distinct live set; transient rows
+-		// may overlap it and will grow the table only when needed.
+-		hint = g.chunks.live
+-	}
+-	check := newDigestTable(hint)
+-	if full {
+-		for i := range g.chunks.keys {
+-			if g.chunks.cnt[i] > 0 {
+-				check.put(g.chunks.keys[i], g.chunks.lens[i])
+-			}
+-		}
++	var check *digestTable
++	var checkKeys [][32]byte
++	var checkLens []int64
++	if full && tr.chunks.len() == 0 && g.chunks.live == len(g.chunks.keys) {
++		// All rows are already distinct and live. markLive holds the
++		// maintenance serialization through both proof and refresh, so
++		// no graph mutation can replace these read-only backing slices.
++		checkKeys, checkLens = g.chunks.keys, g.chunks.lens
+ 	} else {
+-		for _, sum := range fresh {
+-			_, n := g.chunks.count(sum)
+-			check.put(sum, n)
+-		}
+-		for _, sum := range g.loose {
+-			if cnt, n := g.chunks.count(sum); cnt > 0 {
++		hint := len(fresh) + len(g.loose) + tr.chunks.len()
++		if full {
++			// A mandatory recheck iterates the entire live table, not the
++			// delta. Price only the known distinct live set; transient rows
++			// may overlap it and will grow the table only when needed.
++			hint = g.chunks.live
++		}
++		check = newDigestTable(hint)
++		if full {
++			for i := range g.chunks.keys {
++				if g.chunks.cnt[i] > 0 {
++					check.put(g.chunks.keys[i], g.chunks.lens[i])
++				}
++			}
++		} else {
++			for _, sum := range fresh {
++				_, n := g.chunks.count(sum)
+ 				check.put(sum, n)
+ 			}
++			for _, sum := range g.loose {
++				if cnt, n := g.chunks.count(sum); cnt > 0 {
++					check.put(sum, n)
++				}
++			}
+ 		}
+-	}
+-	for i := range tr.chunks.keys {
+-		sum := tr.chunks.keys[i]
+-		if cnt, n := g.chunks.count(sum); cnt > 0 && n != tr.chunks.lens[i] {
+-			g.mu.RUnlock()
+-			return res, "chunk length"
++		for i := range tr.chunks.keys {
++			sum := tr.chunks.keys[i]
++			if cnt, n := g.chunks.count(sum); cnt > 0 && n != tr.chunks.lens[i] {
++				g.mu.RUnlock()
++				return res, "chunk length"
++			}
++			check.put(sum, tr.chunks.lens[i])
+ 		}
+-		check.put(sum, tr.chunks.lens[i])
++		checkKeys, checkLens = check.keys, check.lens
+ 	}
+ 	g.mu.RUnlock()
+ 	if scan == nil {
+-		if bad := s.checkChunksParallel(check, false); len(bad) > 0 {
++		if bad := s.checkChunkRowsParallel(checkKeys, checkLens, false); len(bad) > 0 {
+ 			return res, "chunk check"
+ 		}
+-		res.ChunksChecked = check.len()
+-		rep.GraphChecks = check.len()
++		res.ChunksChecked = len(checkKeys)
++		rep.GraphChecks = len(checkKeys)
+ 	}
+ 	g.mu.Lock()
+ 	if full {
+ 		g.packs = graphPackSet(st)
+ 		g.loose = g.loose[:0]
+-		for i := range check.keys {
+-			if g.chunks.has(check.keys[i]) {
+-				if loc, ok := st.lookup(check.keys[i]); !ok || int64(loc.logical) != check.lens[i] {
+-					g.loose = append(g.loose, check.keys[i])
++		for i := range checkKeys {
++			if g.chunks.has(checkKeys[i]) {
++				if loc, ok := st.lookup(checkKeys[i]); !ok || int64(loc.logical) != checkLens[i] {
++					g.loose = append(g.loose, checkKeys[i])
+ 				}
+ 			}
+ 		}
+@@ -35577,9 +35588,13 @@
+ // digests in physical order (pack, then offset) so each worker streams
+ // through neighbouring records instead of seeking.
+ func (s *Store) checkChunksParallel(tbl *digestTable, deep bool) []chunkFailure {
+-	n := tbl.len()
++	return s.checkChunkRowsParallel(tbl.keys, tbl.lens, deep)
++}
++
++func (s *Store) checkChunkRowsParallel(keys [][32]byte, lengths []int64, deep bool) []chunkFailure {
++	n := len(keys)
+ 	if !deep && n >= 128 && testHook == nil && len(s.packSnap().levels) > 0 {
+-		return s.checkShallowPackedRows(tbl)
++		return s.checkShallowPackedRows(keys, lengths)
+ 	}
+ 	var order []uint32
+ 	type pos struct {
+@@ -35599,9 +35614,9 @@
+ 			initial = st
+ 		}
+ 		for i := range where {
+-			if loc, ok := st.lookup(tbl.keys[i]); ok {
++			if loc, ok := st.lookup(keys[i]); ok {
+ 				p := pos{pack: uint32(loc.pack) + 1, off: loc.off}
+-				if initial != nil && loc.logical <= packProofScratchLimit && int64(loc.logical) == tbl.lens[i] && !st.packs[loc.pack].open {
++				if initial != nil && loc.logical <= packProofScratchLimit && int64(loc.logical) == lengths[i] && !st.packs[loc.pack].open {
+ 					p.span = uint32(packRecordHeaderSize) + loc.stored
+ 				}
+ 				where[i] = p
+@@ -35641,7 +35656,7 @@
+ 						// a hint for a record that might already have a local copy.
+ 						safe := k
+ 						for ; safe < end; safe++ {
+-							key := tbl.keys[order[safe]]
++							key := keys[order[safe]]
+ 							if s.chunkRetired(key) {
+ 								break
+ 							}
+@@ -35661,7 +35676,7 @@
+ 			if order != nil {
+ 				i = order[k]
+ 			}
+-			if kind, detail := s.checkChunk(tbl.keys[i], tbl.lens[i], deep, h); kind != "" {
++			if kind, detail := s.checkChunk(keys[i], lengths[i], deep, h); kind != "" {
+ 				mu.Lock()
+ 				bad = append(bad, chunkFailure{i, kind, detail})
+ 				mu.Unlock()
+@@ -35674,20 +35689,20 @@
+ // checkShallowPackedRows checks the same exact locator membership and length
+ // on immutable batches. A successful slot is used only while its snapshot
+ // is still the current one; everything else takes the original scalar path.
+-func (s *Store) checkShallowPackedRows(tbl *digestTable) []chunkFailure {
+-	n := tbl.len()
++func (s *Store) checkShallowPackedRows(keys [][32]byte, lengths []int64) []chunkFailure {
++	n := len(keys)
+ 	var mu sync.Mutex
+ 	var bad []chunkFailure
+ 	parallelFor((n+locBatch-1)/locBatch, maintWorkers(), 256/locBatch, func(batch int) {
+ 		lo, hi := batch*locBatch, min(n, (batch+1)*locBatch)
+ 		st := s.packSnap()
+ 		var found [locBatch]*locRec
+-		st.bestMany(tbl.keys[lo:hi], found[:hi-lo])
++		st.bestMany(keys[lo:hi], found[:hi-lo])
+ 		for i := lo; i < hi; i++ {
+-			if r := found[i-lo]; r != nil && int64(r.logical()) == tbl.lens[i] && s.packSnap() == st {
++			if r := found[i-lo]; r != nil && int64(r.logical()) == lengths[i] && s.packSnap() == st {
+ 				continue
+ 			}
+-			if kind, detail := s.checkChunk(tbl.keys[i], tbl.lens[i], false, nil); kind != "" {
++			if kind, detail := s.checkChunk(keys[i], lengths[i], false, nil); kind != "" {
+ 				mu.Lock()
+ 				bad = append(bad, chunkFailure{uint32(i), kind, detail})
+ 				mu.Unlock()
