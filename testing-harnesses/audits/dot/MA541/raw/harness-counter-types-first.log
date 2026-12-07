@@ -1,0 +1,6 @@
+# zeros3 [zeros3.test]
+./ma538_real_namespace_points_linux_test.go:126:119: invalid operation: cpu.Nanoseconds() / count (mismatched types int64 and int)
+./ma538_real_namespace_points_linux_test.go:126:144: invalid operation: wall.Nanoseconds() / count (mismatched types int64 and int)
+./ma538_real_namespace_points_linux_test.go:126:170: invalid operation: (z.TotalAlloc - a.TotalAlloc) / count (mismatched types uint64 and int)
+./ma538_real_namespace_points_linux_test.go:126:205: invalid operation: (z.Mallocs - a.Mallocs) / count (mismatched types uint64 and int)
+FAIL	zeros3 [build failed]

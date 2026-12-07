@@ -3,14 +3,20 @@ set -euo pipefail
 d=${1:?scratch root}; o="$d/ma541"
 exec 9>"$d/.small-native-compiler.lock"; flock 9
 mkdir -p "$o/input"
-ln -f "$d/lr254/input/curl-8.21.0.tar.gz" "$d/lr254/input/lua-5.4.9.tar.gz" "$d/lr222/tmp/input/nginx-1.28.3.tar.gz" "$o/input/"
+for file in "$d/lr254/input/curl-8.21.0.tar.gz" "$d/lr254/input/lua-5.4.9.tar.gz" "$d/lr222/tmp/input/nginx-1.28.3.tar.gz"; do
+  dest="$o/input/${file##*/}"
+  if test ! "$file" -ef "$dest"; then ln -f "$file" "$dest"; fi
+done
 export GOCACHE="$d/cache-resume" GOMAXPROCS=2 GOGC=72 GOMEMLIMIT=2400MiB GOFLAGS="-p=1 -buildvcs=false" GOTOOLCHAIN=local MA538_INPUTS="$o/input" MA534_INPUTS="$o/input" MA492_DATA="$d/ma492/data" MA495_DATA="$d/ma495/data" MA522_DATA="$d/ma522/data"
 go="$d/toolchain/go/bin/go"
 (cd "$MA538_INPUTS";sha256sum *.tar.gz)> "$o/raw/input.sha256"
 for k in base native; do
  mkdir -p "$o/$k"
  test -s "$o/$k/zeros3.go" || cp -al "$d/ma524/native/." "$o/$k/"
- cd "$o/$k"; sha256sum -c "$d/ma524/raw/source.sha256"
+ (cd "$d/ma524/native"; sha256sum -c "$d/ma524/raw/source.sha256")
+ cd "$o/$k"
+ if test "$k" = native; then cp "$d/ma524/native/zeros3.go" candidate-pristine.tmp; mv candidate-pristine.tmp zeros3.go; fi
+ sha256sum -c "$d/ma524/raw/source.sha256"
  cp "$o/code/"*.go .
 done
 cd "$o/native"

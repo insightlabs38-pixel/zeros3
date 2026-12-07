@@ -123,7 +123,7 @@ func TestMA538RealNamespacePoints(t *testing.T) {
 					if cachedReads != s.ns.gen.reads.Load() {
 						t.Fatal("timed page read was not cache-resident")
 					}
-					t.Logf("MA538 cell=%s mode=%s repeat=%d reads=%d cpuNS=%d wallNS=%d allocB=%d mallocs=%d", name, mode, r, count, cpu.Nanoseconds()/count, wall.Nanoseconds()/count, (z.TotalAlloc-a.TotalAlloc)/count, (z.Mallocs-a.Mallocs)/count)
+					t.Logf("MA538 cell=%s mode=%s repeat=%d reads=%d cpuNS=%d wallNS=%d allocB=%d mallocs=%d", name, mode, r, count, cpu.Nanoseconds()/int64(count), wall.Nanoseconds()/int64(count), (z.TotalAlloc-a.TotalAlloc)/uint64(count), (z.Mallocs-a.Mallocs)/uint64(count))
 				}
 			}
 			var listed []string

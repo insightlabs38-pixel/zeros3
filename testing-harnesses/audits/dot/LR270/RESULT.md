@@ -1,0 +1,5 @@
+# LR270: exact cold pack replay, but the descriptor admission check mis-specified reuse
+
+Both arms were byte-exact across **2,112 native reads in 576 cold batches**. The same recorded recipe and submitted work were checked; no advice syscall failure was recorded. Every timed group opened **zero new pack descriptors**, because setup and metadata priming populated the engine's serving descriptor cache. Per-file Linux page eviction did not invalidate those descriptors. The predeclared test required a new observed descriptor open within each group, so none qualifies for policy attribution. This is a measurement-lifecycle mismatch, not evidence that the kernel hint had no effect.
+
+Preserve the raw negative qualification without claiming time/bytes gains. [LR272](../LR272/PLAN.md) verifies advisory calls on the exact cached descriptor instances inspected before time starts, and unchanged cached opens during the timed region. Avoid forcing closes, which would change the very engine path under comparison.

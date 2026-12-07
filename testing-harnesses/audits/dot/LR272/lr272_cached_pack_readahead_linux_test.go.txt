@@ -1,0 +1,148 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func TestLR272CachedPackAdvice(t *testing.T) {
+	if runtime.GOARCH != "amd64" {
+		t.Skip("use Linux amd64 measured fadvise64 argument layout")
+	}
+	dir := os.Getenv("MA492_DATA")
+	rootTemp := os.Getenv("TMPDIR")
+	mode := os.Getenv("LR272_ADVICE")
+	if dir == "" || rootTemp == "" || mode == "" {
+		t.Skip("require pinned fixture, owned ext4 temp and exact advice")
+	}
+	var advice uintptr
+	switch mode {
+	case "normal":
+		advice = 0
+	case "random":
+		advice = 1
+	default:
+		t.Fatalf("unexpected mode %q", mode)
+	}
+	var issues, opens atomic.Int64
+	var configured sync.Map
+	// Install once in this dedicated test process. Do not mutate it while store
+	// workers can open files. Restrict all advice to local files under the tmp root.
+	lr270LocalPackOpen = func(f *os.File) {
+		r, e := filepath.Rel(rootTemp, f.Name())
+		if e != nil || r == "." || r == ".." || strings.HasPrefix(r, ".."+string(os.PathSeparator)) || filepath.Ext(r) != ".pack" {
+			return
+		}
+		opens.Add(1)
+		if _, _, e := syscall.Syscall6(syscall.SYS_FADVISE64, f.Fd(), 0, 0, advice, 0, 0); e != 0 {
+			issues.Add(1)
+		} else {
+			configured.Store(f, true)
+		}
+	}
+	useLooseLayout(t, "own native packs under benchmark-local disk temp")
+	for _, name := range []string{"har-16-uncompressed.parquet", "har-128-zstd.parquet", "har-561-uncompressed.parquet"} {
+		t.Run(name, func(t *testing.T) {
+			data, err := os.ReadFile(filepath.Join(dir, name))
+			mustOK(t, err)
+			l := newAuthLab(t)
+			l.put(name, data)
+			root, _, err := l.s.repConstructAt(l.man(name), nil, nil, 0, true)
+			mustOK(t, err)
+			mustOK(t, l.s.publishRepRoot(root))
+			l.offline(func() {
+				out, e := compactStore(l.dir, repSmallCompact())
+				mustOK(t, e)
+				if out.PacksWritten == 0 {
+					t.Fatal("pack build not exercised")
+				}
+			})
+			src := l.s.newRepSource(root.Descs, nil)
+			call, e := (&repEnv{Limits: repProdLimits, Src: src}).open(root.Rep)
+			src.close()
+			mustOK(t, e)
+			if call.Rep.Kind != repKindParquet {
+				t.Fatal("native kind not selected")
+			}
+			t.Logf("LR272 file=%s input=%x root=%x recipe=%x", name, sha256.Sum256(data), root.Rep, sha256.Sum256(call.Rep.Recipe))
+			for _, span := range []int64{4096, 65536} {
+				for _, pattern := range []string{"adjacent", "spaced"} {
+					for i := 0; i < 12; i++ {
+						positions := make([]int64, min(int64(4), int64(len(data))/span))
+						high := int64(len(data)) - span
+						for j := range positions {
+							positions[j] = (int64(i*104729) + int64(j)*537679) % (high + 1)
+							if pattern == "adjacent" {
+								start := int64(i*104729) % (int64(len(data)) - int64(len(positions))*span + 1)
+								positions[j] = start + int64(j)*span
+							}
+						}
+						// Prime identical engine metadata and prove exact outputs
+						// before requesting per-file cache eviction.
+						for _, off := range positions {
+							b, e := seekRead(t, l.s, root, off, span)
+							mustOK(t, e)
+							if !bytes.Equal(b, data[off:off+span]) {
+								t.Fatal("engine warmup not exact")
+							}
+						}
+						p := df0DropPages(t, l.dir)
+						trace := &packTrace{}
+						l.s.packTrace = trace
+						// Verify physical-read descriptors already active in the cache.
+						// This is outside the timed region and does not instrument reads.
+						proved, unknown := 0, 0
+						l.s.fds.mu.Lock()
+						for path, fd := range l.s.fds.m {
+							if filepath.Ext(path) != ".pack" || fd.f.body != nil {
+								continue
+							}
+							if _, ok := configured.Load(fd.f.File); ok {
+								proved++
+							} else {
+								unknown++
+							}
+						}
+						l.s.fds.mu.Unlock()
+						beforeCacheOpens := l.s.fds.opens.Load()
+						before := lr266ReadBytes(t)
+						opened := opens.Load()
+						t0 := time.Now()
+						var out [4][]byte
+						for j, off := range positions {
+							out[j], e = seekRead(t, l.s, root, off, span)
+							mustOK(t, e)
+						}
+						wall := time.Since(t0)
+						physical := lr266ReadBytes(t) - before
+						l.s.packTrace = nil
+						h := sha256.New()
+						for j, off := range positions {
+							if !bytes.Equal(out[j], data[off:off+span]) {
+								t.Fatal("cold exactness mismatch")
+							}
+							h.Write(out[j])
+						}
+						if trace.ReadAts.Load() == 0 || trace.StoredBytes.Load() == 0 {
+							t.Fatal("physical pack not read")
+						}
+						t.Logf("LR272 cell=%s span=%d pattern=%s trial=%d advice=%s requests=%d pages=%d resident=%d eviction=%d physicalB=%d packB=%d packReads=%d opened=%d proved=%d unknown=%d newCacheOpens=%d adviceErrors=%d wallNs=%d digest=%x",
+							name, span, pattern, i, mode, len(positions), p.Pages, p.WarmAfter, p.EvictionErrors, physical, trace.StoredBytes.Load(), trace.ReadAts.Load(), opens.Load()-opened, proved, unknown, l.s.fds.opens.Load()-beforeCacheOpens, issues.Load(), wall.Nanoseconds(), h.Sum(nil))
+					}
+				}
+			}
+		})
+	}
+	if issues.Load() != 0 || opens.Load() == 0 {
+		t.Fatalf("descriptor advice not successfully used: opens=%d error=%d", opens.Load(), issues.Load())
+	}
+}

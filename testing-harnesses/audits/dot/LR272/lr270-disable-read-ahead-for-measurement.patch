@@ -1,0 +1,23 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -47897,12 +47897,19 @@
+ func openPack(path string) (*packFile, error)     { return openPackMode(path, true) }
+ func openPackScan(path string) (*packFile, error) { return openPackMode(path, false) }
+ 
++// Audit-only descriptor observer. Not a production policy.
++var lr270LocalPackOpen func(*os.File)
++
+ func openPackMode(path string, cached bool) (*packFile, error) {
+ 	f, err := os.Open(path)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	return &packFile{File: f, body: remoteBodyAt(path), cached: cached}, nil
++	body := remoteBodyAt(path)
++	if cached && body == nil && lr270LocalPackOpen != nil {
++		lr270LocalPackOpen(f)
++	}
++	return &packFile{File: f, body: body, cached: cached}, nil
+ }
+ 
+ func (f *packFile) ReadAt(p []byte, off int64) (int, error) {
