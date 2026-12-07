@@ -1,0 +1,6 @@
+# Wide metadata sources
+
+- The [2026 Apache Parquet modular-footer proposal](https://github.com/apache/parquet-format/issues/622) and [open design change](https://github.com/apache/parquet-format/pull/623) motivate separating full data geometry from selectively materialized metadata. This campaign does not adopt the proposal or change Parquet's file footer.
+- The [Arrow Rust parser report](https://arrow.apache.org/blog/2025/10/23/rust-parquet-metadata/) distinguishes parser work from constructing fields, without waiting for a new format. Reuse the idea of selective materialization, not bypassing the validation of unselected ZeroS3 recipe records.
+- [Functional Decomposition of Storage Formats, CIDR 2025](https://www.vldb.org/cidrdb/papers/2025/p19-prammer.pdf) separates compression and search partition size. Here the opportunity is verification and retention, not turning exact byte replay into semantic filtering.
+- [Measuring Tabular Data Formats Cold, Nov 2026 preprint](https://arxiv.org/html/2611.10398v1) illustrates multiple real datasets, matched checksums and cache-regime accounting; its query/IPC numbers do not transfer to ZeroS3 range reads. Our request-local estimates are not OS-cold or WAN measurements.

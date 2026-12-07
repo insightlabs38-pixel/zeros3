@@ -1,0 +1,10 @@
+=== RUN   TestMA517BuildJournals
+=== RUN   TestMA517BuildJournals/on
+    ma517_journal_validation_linux_test.go:80: MA517 generated=on seed_B=43364 bytes=5550592 frames=12416
+=== RUN   TestMA517BuildJournals/off
+    ma517_journal_validation_linux_test.go:80: MA517 generated=off seed_B=63444 bytes=8120832 frames=12416
+--- PASS: TestMA517BuildJournals (0.06s)
+    --- PASS: TestMA517BuildJournals/on (0.03s)
+    --- PASS: TestMA517BuildJournals/off (0.03s)
+PASS
+ok  	zeros3	0.068s
