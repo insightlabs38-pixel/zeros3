@@ -1,0 +1,86 @@
+=== RUN   TestMA385MetadataPackFences
+=== RUN   TestMA385MetadataPackFences/pack-sync
+    ma385_metadata_pack_publication_test.go:293: process_exit=pack-sync replacement_visible=false retained_rows=2048
+=== RUN   TestMA385MetadataPackFences/pack-rename
+    ma385_metadata_pack_publication_test.go:293: process_exit=pack-rename replacement_visible=false retained_rows=2048
+=== RUN   TestMA385MetadataPackFences/pack-dir
+    ma385_metadata_pack_publication_test.go:293: process_exit=pack-dir replacement_visible=false retained_rows=2048
+=== RUN   TestMA385MetadataPackFences/pack-source-dir
+    ma385_metadata_pack_publication_test.go:293: process_exit=pack-source-dir replacement_visible=false retained_rows=2048
+=== RUN   TestMA385MetadataPackFences/catalog-write
+    ma385_metadata_pack_publication_test.go:293: process_exit=catalog-write replacement_visible=false retained_rows=2048
+=== RUN   TestMA385MetadataPackFences/catalog-sync
+    ma385_metadata_pack_publication_test.go:293: process_exit=catalog-sync replacement_visible=false retained_rows=2048
+=== RUN   TestMA385MetadataPackFences/catalog-rename
+    ma385_metadata_pack_publication_test.go:293: process_exit=catalog-rename replacement_visible=true retained_rows=2048
+=== RUN   TestMA385MetadataPackFences/catalog-dir
+    ma385_metadata_pack_publication_test.go:293: process_exit=catalog-dir replacement_visible=true retained_rows=2048
+=== RUN   TestMA385MetadataPackFences/catalog-source-dir
+    ma385_metadata_pack_publication_test.go:293: process_exit=catalog-source-dir replacement_visible=true retained_rows=2048
+=== RUN   TestMA385MetadataPackFences/lease
+    ma385_metadata_pack_publication_test.go:293: process_exit=lease replacement_visible=true retained_rows=2048
+=== RUN   TestMA385MetadataPackFences/old-rename
+    ma385_metadata_pack_publication_test.go:293: process_exit=old-rename replacement_visible=true retained_rows=2048
+=== RUN   TestMA385MetadataPackFences/old-dir
+    ma385_metadata_pack_publication_test.go:293: process_exit=old-dir replacement_visible=true retained_rows=2048
+=== RUN   TestMA385MetadataPackFences/legacy-lease
+=== RUN   TestMA385MetadataPackFences/bad-staged
+--- PASS: TestMA385MetadataPackFences (0.33s)
+    --- PASS: TestMA385MetadataPackFences/pack-sync (0.01s)
+    --- PASS: TestMA385MetadataPackFences/pack-rename (0.01s)
+    --- PASS: TestMA385MetadataPackFences/pack-dir (0.01s)
+    --- PASS: TestMA385MetadataPackFences/pack-source-dir (0.01s)
+    --- PASS: TestMA385MetadataPackFences/catalog-write (0.01s)
+    --- PASS: TestMA385MetadataPackFences/catalog-sync (0.01s)
+    --- PASS: TestMA385MetadataPackFences/catalog-rename (0.01s)
+    --- PASS: TestMA385MetadataPackFences/catalog-dir (0.01s)
+    --- PASS: TestMA385MetadataPackFences/catalog-source-dir (0.01s)
+    --- PASS: TestMA385MetadataPackFences/lease (0.01s)
+    --- PASS: TestMA385MetadataPackFences/old-rename (0.02s)
+    --- PASS: TestMA385MetadataPackFences/old-dir (0.03s)
+    --- PASS: TestMA385MetadataPackFences/legacy-lease (0.07s)
+    --- PASS: TestMA385MetadataPackFences/bad-staged (0.11s)
+=== RUN   TestMA385MetadataPackFences
+=== RUN   TestMA385MetadataPackFences/pack-sync
+    ma385_metadata_pack_publication_test.go:293: process_exit=pack-sync replacement_visible=false retained_rows=2048
+=== RUN   TestMA385MetadataPackFences/pack-rename
+    ma385_metadata_pack_publication_test.go:293: process_exit=pack-rename replacement_visible=false retained_rows=2048
+=== RUN   TestMA385MetadataPackFences/pack-dir
+    ma385_metadata_pack_publication_test.go:293: process_exit=pack-dir replacement_visible=false retained_rows=2048
+=== RUN   TestMA385MetadataPackFences/pack-source-dir
+    ma385_metadata_pack_publication_test.go:293: process_exit=pack-source-dir replacement_visible=false retained_rows=2048
+=== RUN   TestMA385MetadataPackFences/catalog-write
+    ma385_metadata_pack_publication_test.go:293: process_exit=catalog-write replacement_visible=false retained_rows=2048
+=== RUN   TestMA385MetadataPackFences/catalog-sync
+    ma385_metadata_pack_publication_test.go:293: process_exit=catalog-sync replacement_visible=false retained_rows=2048
+=== RUN   TestMA385MetadataPackFences/catalog-rename
+    ma385_metadata_pack_publication_test.go:293: process_exit=catalog-rename replacement_visible=true retained_rows=2048
+=== RUN   TestMA385MetadataPackFences/catalog-dir
+    ma385_metadata_pack_publication_test.go:293: process_exit=catalog-dir replacement_visible=true retained_rows=2048
+=== RUN   TestMA385MetadataPackFences/catalog-source-dir
+    ma385_metadata_pack_publication_test.go:293: process_exit=catalog-source-dir replacement_visible=true retained_rows=2048
+=== RUN   TestMA385MetadataPackFences/lease
+    ma385_metadata_pack_publication_test.go:293: process_exit=lease replacement_visible=true retained_rows=2048
+=== RUN   TestMA385MetadataPackFences/old-rename
+    ma385_metadata_pack_publication_test.go:293: process_exit=old-rename replacement_visible=true retained_rows=2048
+=== RUN   TestMA385MetadataPackFences/old-dir
+    ma385_metadata_pack_publication_test.go:293: process_exit=old-dir replacement_visible=true retained_rows=2048
+=== RUN   TestMA385MetadataPackFences/legacy-lease
+=== RUN   TestMA385MetadataPackFences/bad-staged
+--- PASS: TestMA385MetadataPackFences (0.22s)
+    --- PASS: TestMA385MetadataPackFences/pack-sync (0.04s)
+    --- PASS: TestMA385MetadataPackFences/pack-rename (0.02s)
+    --- PASS: TestMA385MetadataPackFences/pack-dir (0.03s)
+    --- PASS: TestMA385MetadataPackFences/pack-source-dir (0.01s)
+    --- PASS: TestMA385MetadataPackFences/catalog-write (0.02s)
+    --- PASS: TestMA385MetadataPackFences/catalog-sync (0.01s)
+    --- PASS: TestMA385MetadataPackFences/catalog-rename (0.01s)
+    --- PASS: TestMA385MetadataPackFences/catalog-dir (0.01s)
+    --- PASS: TestMA385MetadataPackFences/catalog-source-dir (0.01s)
+    --- PASS: TestMA385MetadataPackFences/lease (0.01s)
+    --- PASS: TestMA385MetadataPackFences/old-rename (0.01s)
+    --- PASS: TestMA385MetadataPackFences/old-dir (0.01s)
+    --- PASS: TestMA385MetadataPackFences/legacy-lease (0.01s)
+    --- PASS: TestMA385MetadataPackFences/bad-staged (0.01s)
+PASS
+ok  	command-line-arguments	0.549s

@@ -1,0 +1,15 @@
+guarded {'prefixes': 25, 'crash_outcomes': 58} distinct_failures 0
+replacement_failed_full_proof {'prefixes': 7, 'crash_outcomes': 13} distinct_failures 0
+missing_pack_file_fence {'prefixes': 31, 'crash_outcomes': 76} distinct_failures 1
+   crash exposes bad or missing replacement prefix replace_closed,new_pack_rename,new_pack_dir_sync,verify_complete,write_catalog,catalog_file_sync,catalog_rename receipt (True, True, True, False, True)
+missing_pack_dir_fence {'prefixes': 31, 'crash_outcomes': 76} distinct_failures 1
+   crash exposes bad or missing replacement prefix replace_closed,new_file_sync,new_pack_rename,verify_complete,write_catalog,catalog_file_sync,catalog_rename receipt (False, True, True, True, True)
+missing_catalog_file_fence {'prefixes': 31, 'crash_outcomes': 76} distinct_failures 1
+   crash exposes bad or missing replacement prefix replace_closed,new_file_sync,new_pack_rename,new_pack_dir_sync,verify_complete,write_catalog,catalog_rename receipt (True, True, True, True, False)
+premature_retirement {'prefixes': 27, 'crash_outcomes': 64} distinct_failures 1
+   crash exposes old catalog with retired pack prefix replace_closed,new_file_sync,new_pack_rename,new_pack_dir_sync,verify_complete,write_catalog,catalog_file_sync,catalog_rename,lease_drain,unlink_old receipt (True, False, False, True, True)
+early_retirement_during_read {'prefixes': 27, 'crash_outcomes': 61} distinct_failures 1
+   old reader lost its original generation prefix replace_closed,new_file_sync,new_pack_rename,new_pack_dir_sync,verify_complete,write_catalog,catalog_file_sync,catalog_rename,catalog_dir_sync,unlink_old receipt None
+bad_pack_no_full_verification {'prefixes': 25, 'crash_outcomes': 58} distinct_failures 2
+   crash exposes bad or missing replacement prefix replace_closed,new_file_sync,new_pack_rename,new_pack_dir_sync,verify_complete,write_catalog,catalog_file_sync,catalog_rename receipt (True, True, True, True, True)
+   live reader exposed to unavailable replacement prefix replace_closed,new_file_sync,new_pack_rename,new_pack_dir_sync,verify_complete,write_catalog,catalog_file_sync,catalog_rename receipt None

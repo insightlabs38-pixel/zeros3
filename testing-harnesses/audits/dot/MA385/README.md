@@ -1,0 +1,7 @@
+# MA385: Native process-exit witness for metadata pack publication
+
+Mirror the same 2,048-row tree into two differently ordered native packs. Stage and verify the replacement using ZeroS3's existing pack loader, record proofs and entire metadata tree walker. Sync the native pack and source/destination directories, then publish a separately synced catalog by atomic rename. A reader lease blocks moving the prior native pack until closed. The fixture moves the old pack to a temporary retained directory, not to permanent deletion.
+
+A fresh process exits at each of 12 boundaries and the parent starts a fresh catalog/pack/tree reader: either the old or replacement generation is visible and all 2,048 rows verify. Both full runs passed, along with a separately held cross-process read lease and a truncated staged replacement refusal that left the old catalog intact. Earlier runs with ten boundaries are kept separately. This is process termination with ordinary filesystem caches left alive, not power-loss durability, crash-replay checker coverage or a production migration procedure.
+
+A later implementation needs compare-and-publish against the exact latest root/locator generation, bounded temporary space and an actual power-fault test. The experiment makes no storage edits outside its temporary directory. Reproduce with MA379's exact zeros3.go and go test -v -count=2 -run '^TestMA385MetadataPackFences$' zeros3.go ma385_metadata_pack_publication_test.go.
