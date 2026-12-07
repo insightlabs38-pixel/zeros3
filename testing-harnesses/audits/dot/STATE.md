@@ -2,6 +2,6 @@
 - Status: active; owner bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T11:06:02Z; lease until 2026-12-07T11:51:02Z.
 - Publication: audit/dot only, within this audit directory. Protected branches untouched.
 - Native pin: closed DF49 a43758fb9a605e0da132f2e5d9fc9589ea12a7dc, raw SHA 125c8761766169172da147656111cc47c64c3e6259f72a2c33b3267d2d2d8f5f. Selected combined overlay through MA450 v2: 5c28820eead7f5248225849c8c23af1a99b3262227c8e6d57614d5a0252d08ac. [Reproduce](RECENT_DF49.md).
-- Latest: MA450 v2 selected; [MA454](MA454/README.md) has a tested explicit-budget correction matching the retained frame profile.
-- Next: apply-plan cost and integrity test for MA454, narrow verified clip comparison, and held-out frame CPU calibration.
+- Latest: MA454 passed focused hard-budget checks; [MA453 wide](MA453/WIDE.md) retains allocation savings but not a general latency win.
+- Next: full native hard-budget apply comparison and independent frame CPU calibration.
 - Coordination: no write or overlap with active protected purge work. [DF49 journal](indexes/DF49_JOURNAL.tsv), [DF48 history](indexes/DF48_JOURNAL.tsv).
