@@ -1,0 +1,21 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -34728,7 +34728,8 @@
+ 	var check *digestTable
+ 	var checkKeys [][32]byte
+ 	var checkLens []int64
+-	if full && tr.chunks.len() == 0 && g.chunks.live == len(g.chunks.keys) {
++	denseProof := full && tr.chunks.len() == 0 && g.chunks.live == len(g.chunks.keys)
++	if denseProof {
+ 		// All rows are already distinct and live. markLive holds the
+ 		// maintenance serialization through both proof and refresh, so
+ 		// no graph mutation can replace these read-only backing slices.
+@@ -34782,7 +34783,7 @@
+ 		g.packs = graphPackSet(st)
+ 		g.loose = g.loose[:0]
+ 		for i := range checkKeys {
+-			if g.chunks.has(checkKeys[i]) {
++			if denseProof || g.chunks.has(checkKeys[i]) {
+ 				if loc, ok := st.lookup(checkKeys[i]); !ok || int64(loc.logical) != checkLens[i] {
+ 					g.loose = append(g.loose, checkKeys[i])
+ 				}
