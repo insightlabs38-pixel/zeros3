@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"crypto/sha256"
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -66,15 +67,21 @@ func TestMA611ManifestFreshAndOwned(t *testing.T) {
 	mustOK(t, e)
 	var m manifestV1
 	mustOK(t, unmarshalManifest(raw, &m))
+	m.ContentType = "application/x-zero-owned-manifest-test"
+	j, e := json.Marshal(m)
+	mustOK(t, e)
 	native, e := encodeBinaryManifest(m)
 	mustOK(t, e)
 	next := filepath.Join(dir, "manifest-switch")
-	mustOK(t, os.WriteFile(next, native, 0644))
-	mustOK(t, os.Rename(next, p))
-	refreshed := s.analyzeManifestScan611(first.ManifestUUID, hash(first), &h, &scratch)
-	if !refreshed.ok || refreshed.sha != sha256.Sum256(native) || refreshed.sha == hash(first) ||
-		!bytes.Equal(refreshed.sums, a.sums) || !reflect.DeepEqual(refreshed.ends, a.ends) {
-		t.Fatal("fresh inode or binary decoder differs")
+	for _, contents := range [][]byte{j, native} {
+		mustOK(t, os.WriteFile(next, contents, 0644))
+		mustOK(t, os.Rename(next, p))
+		refreshed := s.analyzeManifestScan611(first.ManifestUUID, hash(first), &h, &scratch)
+		reference := s.analyzeManifest(first.ManifestUUID, hash(first), &h)
+		if !reflect.DeepEqual(refreshed, reference) || !refreshed.ok || refreshed.sha != sha256.Sum256(contents) ||
+			refreshed.sha == hash(first) || !bytes.Equal(refreshed.sums, a.sums) || !reflect.DeepEqual(refreshed.ends, a.ends) {
+			t.Fatalf("fresh inode or decoder differs: binary=%t candidate=%+v reference=%+v equalOld=%t", bytes.HasPrefix(contents, []byte(manifestBinMagic)), refreshed, reference, refreshed.sha == hash(first))
+		}
 	}
 	mustOK(t, os.WriteFile(next, raw, 0644))
 	mustOK(t, os.Rename(next, p))
