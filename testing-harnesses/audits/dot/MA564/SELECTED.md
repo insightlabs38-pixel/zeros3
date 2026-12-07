@@ -1,0 +1,7 @@
+# MA564: selected private workspace for independent fresh packed Verify
+
+Apply only [MA557](../MA557/ma557-reuse-fresh-packed-verify-scratch.patch) above exact MA556, pre-generation 5d1e5ed18cee4d6aa2d402ada5e8be7a6823ce5f899be0ec1d75ecb62e5e79e7. Exact final 16975211e47e68e3a8134c5f6a6ac7d909a0ab2afaf11707f0b2f5c0fc2481d9. Per-worker verified record buffers are selectively reused; no input is memoized, every read and per-record/whole-object validation still occurs, and all copy and error fallback behavior is preserved. Loose backend and high-worker guard unchanged.
+
+144 composed native deep checks matched exact outcomes across the same four real cohorts. Packed curl and blocked Lua again allocate roughly **6.46MB and 1.71MB** per proof, down from the earlier matched stock 19.73MB and 7.21MB. Exact selection scope is the packed Verify allocation reduction; no cross-host or remote speed claim. Loose (~14.43MB) and 12-worker (~19.75MB) controls remained at stock scale.
+
+Existing freshness/error, native Parquet and namespace parity passed on this exact source, including 882 signed requests (864 exact native partial with no fallback), 17 producer receipts, cursor and frame controls; focused race 5.454s, vet and Go1.27 standalone build passed. Full root suite, WAN and very large store residency remain untested. [Combined pack evidence](combined-verify.log), [exact QA](receipts.log.gz.b64) (base64 then gzip), [matched pre-composition panels](../MA557/RESULT.md), [rebuild chain](../RECENT_DF50.md).

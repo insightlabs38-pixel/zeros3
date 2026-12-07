@@ -1,5 +1,5 @@
 # Audit checkpoint
-- Status: active; owner bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T19:02:56Z; lease until 2026-12-07T19:47:56Z.
-- Publication audit/dot only. Canonical selected source d68aedcf01482840313333d4cdc48a7c8bc852578867f8426d93dec7f4160d89. [Reproduce](RECENT_DF50.md).
-- [MA556 selected](MA556/SELECTED.md) after exact 882 signed checks and actual focused controls. [MA557](MA557/INITIAL.md) packed Verify qualification remains active, then compose above this source if supported.
-- [MA562](MA562/PLAN.md), [MA563](MA563/PLAN.md) real planner checks, [MA561](MA561/PLAN.md) full-proof manifest list, [LR277](LR277/PLAN.md) CLR trace. [Journal](indexes/DF49_JOURNAL.tsv).
+- Status: active; owner bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T19:19:05Z; lease until 2026-12-07T20:04:05Z.
+- Publication audit/dot only. Canonical selected source 16975211e47e68e3a8134c5f6a6ac7d909a0ab2afaf11707f0b2f5c0fc2481d9. [Reproduce](RECENT_DF50.md).
+- [MA564 selected](MA564/SELECTED.md) preserves fresh full proof with private buffers. [LR278](LR278/RESULT.md) measured a codec-sensitive batch crossover.
+- [MA561](MA561/INITIAL.md) private manifest vector pins, [MA563](MA563/PLAN.md) native regional planner, [MA565](MA565/PLAN.md) retained ranks, [LR277](LR277/PLAN.md) managed read trace, [LR279](LR279/PLAN.md) grouped ranges. [Journal](indexes/DF49_JOURNAL.tsv).
