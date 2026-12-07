@@ -5,7 +5,7 @@ set -u
 out=$1; base=$2; cand=$3; mkdir -p "$out"
 fams="small:100000 mixed:15000 versioned:20000"
 for rep in 1 2 3; do
-  seed=$((4800+rep))
+  seed=$((${H48_SEED0:-4800}+rep))
   for f in $fams; do
     if [ $((rep%2)) = 1 ]; then arms="base cand"; else arms="cand base"; fi
     for arm in $arms; do

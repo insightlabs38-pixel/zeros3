@@ -1,0 +1,5 @@
+DF48 mutation check (engine 561b3d92 candidate; go test -run TestDF48; each mutant applied alone, then reverted)
+M2-truncated-closure (memo get drops the last chunk): FAIL TestDF48MemoMarkMatchesFullScan, TestDF48MemoBudget
+M3-no-fresh-slice (reuse never re-reads): FAIL TestDF48MemoDamageDetectedWithinRotation
+M4-no-forget (prune does not forget): FAIL TestDF48MemoForgetsPrunedVersions
+M5-keep-on-issue (memo installed after a mark with issues): FAIL TestDF48MemoDamageDetectedWithinRotation

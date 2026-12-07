@@ -26,3 +26,12 @@
   R6 max live heap after a pass cand/base each <= 1.30 or +64 MiB (the memo is resident; disclosed).
   R7 quiet epochs (3/7/11) CPU cand/base geomean <= 0.85.
 - R1/R2 failure rejects the candidate. Any other failure is reported as failed (PARTIAL), never re-tuned on h48.
+
+# h48b (second confirmation, frozen after h48 failed R6 and the memo layout revision, before any h48b run)
+- h48 result stands (raw/h48/rules.txt): R1-R5 and R7 PASS, R6 FAIL (small: max heap 169 -> 244 MiB, +75 MiB;
+  the memo held ~600 B per manifest live and a second map during each mark).
+- Candidate: zeros3.go sha256 561b3d924073a816...: the same mechanism with a compact memo (index entry plus shared digest/end
+  arenas; cost estimate 160 B per manifest + 40 B per chunk against the unchanged 64 MiB budget). Lab binary
+  cand 561b3d92 -> h48b-cand.test 7a20fb9e...; base binary unchanged (0dbce25b...). Harness unchanged.
+- Inputs: the same three family definitions with fresh seeds 4811-4813 (`H48_SEED0=4810 code/h48.sh`), never run.
+- Rules R1-R7 unchanged, evaluated by code/h48_rules.py. Any failure is reported, not re-tuned.
