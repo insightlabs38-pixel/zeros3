@@ -1,0 +1,50 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -107433,6 +107433,13 @@
+ 
+ // postings returns the contents holding fingerprint h, ascending.
+ func (x *rsIndex) postings(h uint64) []int32 {
++	lo, hi := x.postingBounds(h)
++	return x.nodes[lo:hi]
++}
++
++// postingBounds exposes the portable position range of the same fingerprint
++// list. Both endpoints came from the index's exact uint32 directory.
++func (x *rsIndex) postingBounds(h uint64) (int, int) {
+ 	lo, hi := int(x.dir[h>>x.shift]), int(x.dir[h>>x.shift+1])
+ 	i, j := lo, hi // first posting >= h
+ 	for i < j {
+@@ -107450,7 +107457,7 @@
+ 			k = m
+ 		}
+ 	}
+-	return x.nodes[i:k]
++	return i, k
+ }
+ 
+ func rsHolds(ns []int32, u int32) bool {
+@@ -107480,11 +107487,12 @@
+ 		return nil
+ 	}
+ 	lt := x.lvl[v]
+-	pl := make([][]int32, len(tf))
++	pl := make([][2]uint32, len(tf))
+ 	rare, common := map[int32]int64{}, map[int32]int64{}
+ 	for i, f := range tf {
+-		ps := x.postings(f.h)
+-		pl[i] = ps
++		lo, hi := x.postingBounds(f.h)
++		ps := x.nodes[lo:hi]
++		pl[i] = [2]uint32{uint32(lo), uint32(hi)}
+ 		n := 0
+ 		for _, u := range ps {
+ 			if u == v || f.lvl < x.lvl[u] {
+@@ -107553,7 +107561,7 @@
+ 		l := max(lt, x.lvl[u])
+ 		c := rsCand{u: u, bits: make([]uint64, (len(tf)+63)/64), w: int64(1) << l, lvl: l, share: share}
+ 		for i, f := range tf {
+-			if f.lvl >= l && rsHolds(pl[i], u) {
++			if f.lvl >= l && rsHolds(x.nodes[pl[i][0]:pl[i][1]], u) {
+ 				c.bits[i/64] |= 1 << (i % 64)
+ 				c.cov += c.weight(i)
+ 			}

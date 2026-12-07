@@ -1,0 +1,6 @@
+# MA572: pointer-free transient posting positions
+**Active.** Exact parent `16975211e47e68e3a8134c5f6a6ac7d909a0ab2afaf11707f0b2f5c0fc2481d9` (MA564). Pregen patch `814c07595fdde50267fbcfe71a1fda7b6cb3f9add4dd0099a20203b433153114`.
+
+The planner currently keeps one 24-byte slice header per target fingerprint for exact coverage. The index already has one immutable backing list, positioned by a uint32 directory. Store each list's same two uint32 endpoints (eight pointer-free bytes); recreate the same slice view at each existing coverage probe. Keep posting search, coverage math, scoring and order unchanged. Independent of MA566's optional sparse traversal; establishes the value/penalty on the ordinary broad/whole fallback.
+
+Predeclare two physical CPU pins, same release and archive-member fixtures, mirrored independent base alias and six timing cycles. Compare full candidate/weight/level/order and bitsets (not just output count); same per-target count/scoring on timed loops. Also run the actual default native planner differential over paired curl releases; require exact encode candidates, prices, winners. Accept no persistent or wire changes. Seek a repeatable material allocation benefit, no systematic CPU regression versus alias, and stable independent qualification before selection.
