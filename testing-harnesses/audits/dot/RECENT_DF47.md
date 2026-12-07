@@ -16,3 +16,5 @@
 - MA296 extends MA295 with a private scratch-only per-page scan visitor; callers still commit counts or delete only after complete enumeration. Selected SHA-256: 2437f6fe4c4af0fa127c5fdbd07dbffa8f799b6502a2cce57d9e621a34d46b86. Apply [MA296](MA296/patches/selected.patch) next.
 
 - MA298 extends MA296 with the single cached page demand lane; original multi-page read and protocol untouched. Selected SHA-256: 9e6e387ce59352316e68bb33f07026c007cb9489a2459ee88b1413a66c5cc927. Apply [MA298](MA298/patches/selected.patch) after MA296.
+
+- MA300 extends MA298 with one reused binary ETag scratch and one final owned string in multipart assembly. Selected SHA-256: 10dda2d5ddaed502b6ce1455fcefaca7294b739dc6b7636ec9f6e62ec38637d4. Apply [MA300](MA300/patches/selected.patch) after MA298. Wire ETag predicate unchanged.

@@ -1,0 +1,28 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -31692,14 +31692,21 @@
+ // ETag, and single-PUT objects are entirely unaffected by this function.
+ func multipartETag(parts []*multipartPart) (string, error) {
+ 	h := md5.New() //nolint:gosec // S3-compatible multipart ETag construction, not a security use of MD5.
++	var raw [md5.Size]byte
+ 	for _, p := range parts {
+-		raw, err := hex.DecodeString(p.etag)
+-		if err != nil || len(raw) != md5.Size {
++		if len(p.etag) != 2*md5.Size {
+ 			return "", fmt.Errorf("multipart: part %d has a malformed stored etag", p.partNumber)
+ 		}
+-		h.Write(raw)
++		if _, err := hex.Decode(raw[:], []byte(p.etag)); err != nil {
++			return "", fmt.Errorf("multipart: part %d has a malformed stored etag", p.partNumber)
++		}
++		h.Write(raw[:])
+ 	}
+-	return hex.EncodeToString(h.Sum(nil)) + "-" + strconv.Itoa(len(parts)), nil
++	var digest [md5.Size]byte
++	var out [2*md5.Size + 1 + 20]byte
++	hex.Encode(out[:2*md5.Size], h.Sum(digest[:0]))
++	out[2*md5.Size] = '-'
++	return string(strconv.AppendInt(out[:2*md5.Size+1], int64(len(parts)), 10)), nil
+ }
+ 
+ // multipartReader presents the logical concatenation of parts' already-

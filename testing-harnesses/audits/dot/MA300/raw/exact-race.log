@@ -1,0 +1,36 @@
+=== RUN   TestMA300MultipartETagDifferential
+--- PASS: TestMA300MultipartETagDifferential (0.15s)
+=== RUN   TestMultipart_HappyPath_TwoParts_GetHeadRangeCopy
+--- PASS: TestMultipart_HappyPath_TwoParts_GetHeadRangeCopy (1.25s)
+=== RUN   TestMultipart_SinglePart
+--- PASS: TestMultipart_SinglePart (0.02s)
+=== RUN   TestMultipart_ETag_DiffersFromOrdinarySinglePutETag
+--- PASS: TestMultipart_ETag_DiffersFromOrdinarySinglePutETag (0.03s)
+=== RUN   TestMultipart_ReplacedPartUsesLatestUpload
+--- PASS: TestMultipart_ReplacedPartUsesLatestUpload (0.03s)
+=== RUN   TestMultipart_CompletionValidation
+=== RUN   TestMultipart_CompletionValidation/empty-completion-list
+=== RUN   TestMultipart_CompletionValidation/missing-part-never-uploaded
+=== RUN   TestMultipart_CompletionValidation/wrong-etag
+=== RUN   TestMultipart_CompletionValidation/malformed-etag
+=== RUN   TestMultipart_CompletionValidation/duplicate-part-reference
+=== RUN   TestMultipart_CompletionValidation/out-of-order-completion
+=== RUN   TestMultipart_CompletionValidation/malformed-completion-xml
+=== RUN   TestMultipart_CompletionValidation/entity-too-small-non-last-part
+=== RUN   TestMultipart_CompletionValidation/valid-completion-still-succeeds
+--- PASS: TestMultipart_CompletionValidation (2.48s)
+    --- PASS: TestMultipart_CompletionValidation/empty-completion-list (0.24s)
+    --- PASS: TestMultipart_CompletionValidation/missing-part-never-uploaded (0.24s)
+    --- PASS: TestMultipart_CompletionValidation/wrong-etag (0.26s)
+    --- PASS: TestMultipart_CompletionValidation/malformed-etag (0.23s)
+    --- PASS: TestMultipart_CompletionValidation/duplicate-part-reference (0.44s)
+    --- PASS: TestMultipart_CompletionValidation/out-of-order-completion (0.24s)
+    --- PASS: TestMultipart_CompletionValidation/malformed-completion-xml (0.24s)
+    --- PASS: TestMultipart_CompletionValidation/entity-too-small-non-last-part (0.25s)
+    --- PASS: TestMultipart_CompletionValidation/valid-completion-still-succeeds (0.35s)
+=== RUN   TestMultipart_Concurrency_CompleteRacingUploadPartIsRaceFree
+--- PASS: TestMultipart_Concurrency_CompleteRacingUploadPartIsRaceFree (0.57s)
+=== RUN   TestMultipart_DeepVerifyAfterCompletion
+--- PASS: TestMultipart_DeepVerifyAfterCompletion (0.59s)
+PASS
+ok  	zeros3	6.154s

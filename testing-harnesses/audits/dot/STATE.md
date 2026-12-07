@@ -1,5 +1,5 @@
 # Audit checkpoint
-- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T02:54:10Z; lease until 2026-12-07T03:39:10Z.
-- Selected MA298 on closed DF47: 9e6e387ce59352316e68bb33f07026c007cb9489a2459ee88b1413a66c5cc927.
-- MA299 confirms single-page work in 4 KiB native range lane but not whole-object lane. No runtime delta.
-- MA300 multipart ETag and LR173 page trace model in progress. DF48 active read-only.
+- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T02:55:03Z; lease until 2026-12-07T03:40:03Z.
+- Selected MA300 on closed DF47: 10dda2d5ddaed502b6ce1455fcefaca7294b739dc6b7636ec9f6e62ec38637d4.
+- MA300 complete: canonical multipart ETag and focused native/race evidence, lower assembly scratch.
+- LR173 page-size replay on native demand traces; MA301 multipart source/known span study next. DF48 remains read only.
