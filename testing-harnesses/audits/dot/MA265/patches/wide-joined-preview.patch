@@ -1,0 +1,26 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -16016,7 +16016,12 @@
+ 	if err != nil {
+ 		return "", sum, err
+ 	}
+-	sum = sha256.Sum256(data)
++	return s.publishManifestData265(m, data, sha256.Sum256(data))
++}
++
++// Inputs are an owned canonical encoding and its exact digest. Keep storage
++// and durability policy identical whether called from joined ingest or not.
++func (s *Store) publishManifestData265(m manifestV1, data []byte, sum [32]byte) (string, [32]byte, error) {
+ 	s.mpinManifest(m.ManifestUUID, sum, m.ObjectSHA256)
+ 	if s.segmentsEnabled() && len(data) <= segInlineManifestMax {
+ 		if err := s.segs.commit([]segRecord{{sum: sum, data: data}}); err != nil {
+@@ -16052,7 +16057,8 @@
+ 			if cerr := ss.Flush(); cerr != nil {
+ 				return "", sum, cerr
+ 			}
+-			id, sum, err = s.publishManifest(man)
++			defer s.maintTouch()
++			id, sum, err = s.publishManifestData265(man, data, sum)
+ 			if err != nil {
+ 				err = fmt.Errorf("manifest publish failed: %w", err)
+ 			}
