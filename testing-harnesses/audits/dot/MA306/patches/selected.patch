@@ -1,0 +1,143 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -30231,7 +30231,7 @@
+ 	}
+ 	return packed >= 21 && shifts >= 9
+ }
+-func (s *Store) renderListContents163(dst []xmlContent, rows []listedObject, enc func(string) string) error {
++func (s *Store) listCreationTimes306(dst []time.Time, rows []listedObject) error {
+ 	// Bound speculative work even when a whole wide page has scattered keys.
+ 	const width = 256
+ 	var handle packHandles
+@@ -30265,23 +30265,13 @@
+ 		}
+ 	}
+ 	var order []listMetadataLocation163
+-	var lastETag, lastQuoted string
+-	render := func(i int, stamp time.Time) {
+-		obj := rows[i]
+-		// Adjacent keys can have the same ETag. Retain just one quoted value for this response.
+-		if lastQuoted == "" || lastETag != obj.entry.etag {
+-			lastETag = obj.entry.etag
+-			lastQuoted = `"` + lastETag + `"`
+-		}
+-		dst[i] = xmlContent{Key: enc(obj.key), LastModified: iso8601(stamp), ETag: lastQuoted, Size: obj.entry.size, StorageClass: "STANDARD"}
+-	}
+ 	if mask == nil {
+ 		for i, obj := range rows {
+ 			t, e := s.manifestCreatedAt(obj.entry, h)
+ 			if e != nil {
+ 				return e
+ 			}
+-			render(i, t)
++			dst[i] = t
+ 		}
+ 		return nil
+ 	}
+@@ -30294,7 +30284,7 @@
+ 				if e != nil {
+ 					return e
+ 				}
+-				render(from+i, t)
++				dst[from+i] = t
+ 			}
+ 			continue
+ 		}
+@@ -30327,7 +30317,7 @@
+ 				limit, firstErr = p.idx, e
+ 				continue
+ 			}
+-			render(from+p.idx, t)
++			dst[from+p.idx] = t
+ 		}
+ 		if firstErr != nil {
+ 			return firstErr
+@@ -30384,33 +30374,34 @@
+ 	if page.truncated {
+ 		result.NextContinuationToken = encodeContinuationToken(page.lastConsumedKey)
+ 	}
+-	if len(page.contents) > 0 {
+-		result.Contents = make([]xmlContent, len(page.contents))
+-	}
++	stamps := make([]time.Time, len(page.contents))
+ 	if len(page.commonPrefixes) > 0 {
+ 		result.CommonPrefixes = make([]xmlCommonPrefix, 0, len(page.commonPrefixes))
+ 	}
+-	if e := srv.store.renderListContents163(result.Contents, page.contents, enc); e != nil {
++	if e := srv.store.listCreationTimes306(stamps, page.contents); e != nil {
+ 		writeS3Error(w, "InternalError", e.Error(), "/"+bucket)
+ 		return
+ 	}
+ 	for _, cp := range page.commonPrefixes {
+ 		result.CommonPrefixes = append(result.CommonPrefixes, xmlCommonPrefix{Prefix: enc(cp)})
+ 	}
+-	writeListObjectsV2XML(w, result)
++	writeListObjectsV2XMLView(w, result, page.contents, stamps, enc)
+ }
+ 
+ // writeListObjectsV2XML keeps the fixed V2 schema and the standard XML
+ // text escaping, without invoking reflection once per rendered field.
+ // Its caller still renders and checks every manifest before writing status.
+ func writeListObjectsV2XML(w http.ResponseWriter, page listBucketResult) {
++	writeListObjectsV2XMLView(w, page, nil, nil, nil)
++}
++
++func writeListObjectsV2XMLView(w http.ResponseWriter, page listBucketResult, objects []listedObject, stamps []time.Time, encode func(string) string) {
+ 	w.Header().Set("Content-Type", "application/xml")
+ 	w.WriteHeader(http.StatusOK)
+ 	out := bufio.NewWriter(w)
+ 	_, _ = out.WriteString(xml.Header + "<ListBucketResult>")
+ 	var scratch [1024]byte
+-	text := func(open, value, close string) {
+-		_, _ = out.WriteString(open)
++	escape := func(value string) {
+ 		for len(value) > len(scratch) {
+ 			cut := len(scratch)
+ 			// Don't split a valid UTF-8 sequence between escapes. At
+@@ -30423,6 +30414,10 @@
+ 			value = value[cut:]
+ 		}
+ 		_ = xml.EscapeText(out, append(scratch[:0], value...))
++	}
++	text := func(open, value, close string) {
++		_, _ = out.WriteString(open)
++		escape(value)
+ 		_, _ = out.WriteString(close)
+ 	}
+ 	num := func(open string, value int64, close string) {
+@@ -30449,15 +30444,29 @@
+ 	if page.NextContinuationToken != "" {
+ 		text("<NextContinuationToken>", page.NextContinuationToken, "</NextContinuationToken>")
+ 	}
+-	for _, row := range page.Contents {
++	content := func(key, date, etag string, size int64, class string, stamp *time.Time) {
+ 		_, _ = out.WriteString("<Contents>")
+-		text("<Key>", row.Key, "</Key>")
+-		text("<LastModified>", row.LastModified, "</LastModified>")
+-		text("<ETag>", row.ETag, "</ETag>")
+-		num("<Size>", row.Size, "</Size>")
+-		text("<StorageClass>", row.StorageClass, "</StorageClass>")
++		text("<Key>", key, "</Key>")
++		if stamp == nil {
++			text("<LastModified>", date, "</LastModified>")
++			text("<ETag>", etag, "</ETag>")
++		} else {
++			_, _ = out.WriteString("<LastModified>")
++			_, _ = out.Write(stamp.UTC().AppendFormat(scratch[:0], "2006-01-02T15:04:05.000Z"))
++			_, _ = out.WriteString("</LastModified><ETag>&#34;")
++			escape(etag)
++			_, _ = out.WriteString("&#34;</ETag>")
++		}
++		num("<Size>", size, "</Size>")
++		text("<StorageClass>", class, "</StorageClass>")
+ 		_, _ = out.WriteString("</Contents>")
+ 	}
++	for _, row := range page.Contents {
++		content(row.Key, row.LastModified, row.ETag, row.Size, row.StorageClass, nil)
++	}
++	for i, row := range objects {
++		content(encode(row.key), "", row.entry.etag, row.entry.size, "STANDARD", &stamps[i])
++	}
+ 	for _, row := range page.CommonPrefixes {
+ 		text("<CommonPrefixes><Prefix>", row.Prefix, "</Prefix></CommonPrefixes>")
+ 	}

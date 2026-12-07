@@ -22,3 +22,5 @@
 - MA303: fixed ListParts response wire assembly; raw patch output bb50142568fd933920cb4107309293597f35a3d338545d58d2cbb707bead5ad5.
 
 - MA304: fixed-schema ListObjectsV2 XML with rune-safe escapes; raw patch output 45f1fc204c400b7c0aa796a0c8261c1aba7968424dc144f8b790c9e9986ea612.
+
+- MA306: time-only metadata preflight followed by fixed ListObjectsV2 wire rendering, [apply after MA304](MA306/patches/selected.patch); raw 034819f2c410dbee7e485faf9e515eff47ca91b65ef6fd6ffe0170563cad1a73.
