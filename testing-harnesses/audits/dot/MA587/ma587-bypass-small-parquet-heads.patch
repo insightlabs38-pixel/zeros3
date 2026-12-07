@@ -1,0 +1,17 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -91780,6 +91780,14 @@
+ 	if n > 64<<20 {
+ 		return fmt.Errorf("%w: structured range exceeds native limit", errRepLimit)
+ 	}
++
++	// Small canonical heads were cheap to parse and did not justify a
++	// request-local admission path. Size is already known from the open.
++	if len(c.Rep.Recipe) < 32<<10 {
++		_, err := repSCParquetRangeTo(c, w, off, n)
++		return err
++	}
++
+ 	x.pmu.Lock()
+ 	q := x.pqBaseRecipe
+ 	if !x.pqBaseSaw {
