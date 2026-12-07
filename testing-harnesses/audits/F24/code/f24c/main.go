@@ -48,9 +48,13 @@ var (
 
 // ---- SigV4 (independent implementation) ----
 
-func hmacSHA(key []byte, s string) []byte { h := hmac.New(sha256.New, key); h.Write([]byte(s)); return h.Sum(nil) }
-func hexSHA(b []byte) string            { s := sha256.Sum256(b); return hex.EncodeToString(s[:]) }
-func hexMD5(b []byte) string            { s := md5.Sum(b); return hex.EncodeToString(s[:]) }
+func hmacSHA(key []byte, s string) []byte {
+	h := hmac.New(sha256.New, key)
+	h.Write([]byte(s))
+	return h.Sum(nil)
+}
+func hexSHA(b []byte) string { s := sha256.Sum256(b); return hex.EncodeToString(s[:]) }
+func hexMD5(b []byte) string { s := md5.Sum(b); return hex.EncodeToString(s[:]) }
 
 func uriEscape(s string, slash bool) string {
 	var b strings.Builder
@@ -945,6 +949,8 @@ func main() {
 		cmdWork(a[1:])
 	case "read":
 		cmdRead(a[1:])
+	case "abort":
+		cmdAbort(a[1:])
 	case "check":
 		cmdCheck(a[1:])
 	case "mkbucket":
@@ -1041,7 +1047,7 @@ func cmdRead(args []string) {
 	fs.Parse(args)
 	r := rand.New(rand.NewPCG(*seed, 5))
 	end := time.Now().Add(*dur)
-	type tally struct{ OK, Absent, Ranges, Bad, Errors, Other int }
+	type tally struct{ OK, Absent, Ranges, Changed, Bad, Errors, Other int }
 	var t tally
 	var bad []string
 	for time.Now().Before(end) {
@@ -1050,19 +1056,23 @@ func cmdRead(args []string) {
 				break
 			}
 		}
-		var recs []Rec
-		for _, p := range strings.Split(*ledgerPaths, ",") {
-			recs = append(recs, readLedgerLive(p)...)
-		}
-		shas := map[string]map[string]Rec{}
-		for _, x := range recs {
-			if x.Phase == "intent" && x.SHA != "" {
-				if shas[x.Key] == nil {
-					shas[x.Key] = map[string]Rec{}
-				}
-				shas[x.Key][x.SHA] = x
+		load := func() (map[string]map[string]Rec, int) {
+			var recs []Rec
+			for _, p := range strings.Split(*ledgerPaths, ",") {
+				recs = append(recs, readLedgerLive(p)...)
 			}
+			m := map[string]map[string]Rec{}
+			for _, x := range recs {
+				if x.Phase == "intent" && x.SHA != "" {
+					if m[x.Key] == nil {
+						m[x.Key] = map[string]Rec{}
+					}
+					m[x.Key][x.SHA] = x
+				}
+			}
+			return m, len(recs)
 		}
+		shas, nrecs := load()
 		for i := 0; i < 20; i++ {
 			key := fmt.Sprintf("%s%04d", *prefix, r.IntN(*keys))
 			rs := do("GET", "/"+*bucket+"/"+key, nil, nil, nil)
@@ -1075,6 +1085,12 @@ func cmdRead(args []string) {
 				got := hexSHA(rs.Body)
 				x, ok := shas[key][got]
 				if !ok {
+					// the writer may have logged and acknowledged this body after the
+					// ledgers were loaded: reload once before judging it
+					shas, nrecs = load()
+					x, ok = shas[key][got]
+				}
+				if !ok {
 					// copies carry a source's bytes: accept any sha written anywhere
 					found := false
 					for _, m := range shas {
@@ -1085,33 +1101,38 @@ func cmdRead(args []string) {
 					}
 					if !found {
 						t.Bad++
-						bad = append(bad, fmt.Sprintf("%s: sha %s len %d matches no written body", key, got[:12], len(rs.Body)))
+						bad = append(bad, fmt.Sprintf("%s: sha %s len %d matches no written body (%d ledger records, %d bodies for key)", key, got[:12], len(rs.Body), nrecs, len(shas[key])))
 						continue
 					}
 				}
 				t.OK++
-				if ok && x.Size > 2 {
-					body := regen(x)
-					if body != nil {
-						a := r.Int64N(x.Size - 1)
-						b := a + r.Int64N(x.Size-a)
-						rr := do("GET", "/"+*bucket+"/"+key, nil, nil, map[string]string{"Range": fmt.Sprintf("bytes=%d-%d", a, b)})
-						if rr.Err == nil && rr.Status == 206 {
-							t.Ranges++
-							if !bytes.Equal(rr.Body, body[a:b+1]) {
-								// the object may have changed between the two GETs: accept any written body's slice
-								okAny := false
-								for _, y := range shas[key] {
-									if yb := regen(y); yb != nil && int64(len(yb)) > b && bytes.Equal(rr.Body, yb[a:b+1]) {
-										okAny = true
-										break
-									}
-								}
-								if !okAny {
-									t.Bad++
-									bad = append(bad, fmt.Sprintf("%s: range %d-%d matches no written body", key, a, b))
-								}
-							}
+				_ = x
+				// range check pinned to the version just read: If-Match makes the server serve that
+				// version's bytes or refuse with 412 (changed since), so a 206 must equal the slice of
+				// the body already proven above to be one the workload wrote
+				if n := int64(len(rs.Body)); n > 2 {
+					a := r.Int64N(n - 1)
+					b := a + r.Int64N(n-a)
+					hdr := map[string]string{"Range": fmt.Sprintf("bytes=%d-%d", a, b)}
+					if et := rs.Header.Get("ETag"); et != "" {
+						hdr["If-Match"] = et
+					}
+					rr := do("GET", "/"+*bucket+"/"+key, nil, nil, hdr)
+					switch {
+					case rr.Err != nil:
+						t.Errors++
+					case rr.Status == 206:
+						t.Ranges++
+						if !bytes.Equal(rr.Body, rs.Body[a:b+1]) {
+							t.Bad++
+							bad = append(bad, fmt.Sprintf("%s: range %d-%d of etag %s differs from the full body read just before", key, a, b, rs.Header.Get("ETag")))
+						}
+					case rr.Status == 412 || rr.Status == 404:
+						t.Changed++
+					default:
+						t.Other++
+						if len(bad) < 50 {
+							bad = append(bad, fmt.Sprintf("%s: range status %d", key, rr.Status))
 						}
 					}
 				}
@@ -1156,3 +1177,59 @@ func readLedgerLive(path string) []Rec {
 	}
 	return out
 }
+
+// cmdAbort sends signed PUTs (or UploadParts with -upload/-part) that declare the whole body but stop after
+// -after bytes and drop the connection: a client that goes away mid-upload (F24 Domain 4).
+func cmdAbort(args []string) {
+	fs := flag.NewFlagSet("abort", flag.ExitOnError)
+	path := fs.String("p", "/f24/abort", "object path")
+	size := fs.Int64("size", 8<<20, "declared body bytes")
+	after := fs.Int64("after", 1<<20, "bytes sent before the connection is dropped")
+	n := fs.Int("n", 1, "requests (sequential)")
+	query := fs.String("q", "", "raw query (uploadId=..&partNumber=..)")
+	fs.Parse(args)
+	body := gen(99, 1, "rand", 0, *size)
+	q := url.Values{}
+	if *query != "" {
+		for _, p := range strings.Split(*query, "&") {
+			k, v, _ := strings.Cut(p, "=")
+			q.Add(k, v)
+		}
+	}
+	res := map[string]int{}
+	for i := 0; i < *n; i++ {
+		u := strings.TrimRight(*endpoint, "/") + uriEscape(*path, true)
+		if len(q) > 0 {
+			var parts []string
+			for k, vs := range q {
+				for _, v := range vs {
+					parts = append(parts, uriEscape(k, false)+"="+uriEscape(v, false))
+				}
+			}
+			sort.Strings(parts)
+			u += "?" + strings.Join(parts, "&")
+		}
+		req, err := http.NewRequest("PUT", u, io.MultiReader(bytes.NewReader(body[:*after]), errAfter{}))
+		if err != nil {
+			res["build-error"]++
+			continue
+		}
+		req.ContentLength = *size
+		sign(req, hexSHA(body), nil)
+		tr := &http.Transport{DisableKeepAlives: true}
+		r, err := (&http.Client{Transport: tr}).Do(req)
+		if err != nil {
+			res["dropped"]++
+		} else {
+			res[fmt.Sprintf("status-%d", r.StatusCode)]++
+			r.Body.Close()
+		}
+		tr.CloseIdleConnections()
+	}
+	out, _ := json.Marshal(res)
+	fmt.Println(string(out))
+}
+
+type errAfter struct{}
+
+func (errAfter) Read([]byte) (int, error) { return 0, errors.New("f24 client abort") }

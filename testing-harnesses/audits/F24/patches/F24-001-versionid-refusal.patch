@@ -1,0 +1,169 @@
+diff --git a/zeros3.go b/zeros3.go
+index 8848eeca..5b47d4bb 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -103,46 +103,46 @@ import (
+ //    25441    SigV4 authentication (header and presigned-URL)
+ //    26512    Request payload checksums and S3-shaped XML error/response types
+ //    26975    HTTP routing and S3 operation handlers
+-//    27679    Conditional operations (PUT/GET/HEAD preconditions)
+-//    28846    CopyObject
+-//    29148    Multipart upload
+-//    30604    Stats and reachability scanning
+-//    33522    Verify
+-//    33738    Store locking and safe offline GC
+-//    34066    Offline compaction (`zeros3 compact`)
+-//    35656    Pack reclamation and repacking (`zeros3 repack`)
+-//    37527    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    37987    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    40761    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    41257    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    41770    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    42981    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    46172    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    48684    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    49595    Delta sync client, credentials, and parallel transfer
+-//    52847    Bulk logical-chunk transport (v2)
+-//    53759    Recursive directory sync
+-//    54064    Remote replication (`zeros3 replicate`)
+-//    55175    Peer-assisted corruption repair (`zeros3 repair`)
+-//    55877    Namespace (prefix/bucket) replication
+-//    57907    Copy-on-write namespace fork (`zeros3 fork`)
+-//    58115    Snapshots and restore
+-//    59607    Structural diff and inspect (introspection)
+-//    62084    Portable snapshot bundles (`zeros3 bundle`)
+-//    63325    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    64197    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    83447    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//    94752    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   101417    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   102342    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   103474    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   104650    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   105594    Verified decoded-window cache (B9)
+-//   107880    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   109170    Windowed and estimated similarity deltas (extracted dcore)
+-//   111251    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   119361    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   125633    CLI dispatch, HTTP server/startup, and main
++//    27695    Conditional operations (PUT/GET/HEAD preconditions)
++//    28862    CopyObject
++//    29164    Multipart upload
++//    30620    Stats and reachability scanning
++//    33538    Verify
++//    33754    Store locking and safe offline GC
++//    34082    Offline compaction (`zeros3 compact`)
++//    35672    Pack reclamation and repacking (`zeros3 repack`)
++//    37543    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    38003    Online maintenance: epochs, pins, live GC and repack (B4)
++//    40777    Optimization scheduling: dirty families, bounded slices (DF27)
++//    41273    Physical tiers: status and pack movement (`zeros3 tier`)
++//    41786    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    42997    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    46188    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    48700    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    49611    Delta sync client, credentials, and parallel transfer
++//    52863    Bulk logical-chunk transport (v2)
++//    53775    Recursive directory sync
++//    54080    Remote replication (`zeros3 replicate`)
++//    55191    Peer-assisted corruption repair (`zeros3 repair`)
++//    55893    Namespace (prefix/bucket) replication
++//    57923    Copy-on-write namespace fork (`zeros3 fork`)
++//    58131    Snapshots and restore
++//    59623    Structural diff and inspect (introspection)
++//    62100    Portable snapshot bundles (`zeros3 bundle`)
++//    63341    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    64213    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    83463    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//    94768    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   101433    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   102358    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   103490    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   104666    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   105610    Verified decoded-window cache (B9)
++//   107896    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   109186    Windowed and estimated similarity deltas (extracted dcore)
++//   111267    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   119377    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   125649    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -27563,6 +27563,22 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+ 	// dispatch below, exactly the same way handlePutObject already checks
+ 	// for x-amz-copy-source before falling through to an ordinary PUT.
+ 	mpQuery, _ := url.ParseQuery(rawQuery)
++	// ZeroS3 keeps native history but not the S3 Versioning API (section 7c):
++	// a GET, HEAD or DELETE that names a specific object version is refused,
++	// never served from or applied to the current object (F23-013). "null",
++	// the version id of an unversioned object, still names the current object,
++	// exactly as handleDeleteObjects treats it.
++	if vs, named := mpQuery["versionId"]; named && key != "" &&
++		(r.Method == http.MethodGet || r.Method == http.MethodHead || r.Method == http.MethodDelete) {
++		if len(vs) > 1 || (vs[0] != "" && vs[0] != "null") {
++			if r.Method == http.MethodHead {
++				writeS3ErrorStatusOnly(w, "InvalidArgument")
++			} else {
++				writeS3Error(w, "InvalidArgument", "ZeroS3 does not support addressing a specific object version (versionId); history is read with `zeros3 versions` and restored with `zeros3 restore`", rawPath)
++			}
++			return
++		}
++	}
+ 	_, hasUploads := mpQuery["uploads"]
+ 	_, hasLocation := mpQuery["location"]
+ 	_, hasDelete := mpQuery["delete"]
+diff --git a/zeros3_test.go b/zeros3_test.go
+index 5948fdf8..de97fb5b 100644
+--- a/zeros3_test.go
++++ b/zeros3_test.go
+@@ -44404,3 +44404,50 @@ func TestRepack_KeepUnchangedChecksReplacement(t *testing.T) {
+ 		})
+ 	}
+ }
++
++// F23-013: a GET, HEAD or DELETE naming a specific object version must be
++// refused, never served from or applied to the current object. "null" still
++// names the current object of an unversioned key.
++func TestObjectVersionIDQueryRefused(t *testing.T) {
++	store, ts, signer := z209Server(t, "us-east-1")
++	store.CreateBucket("b")
++	if _, err := store.PutObject("b", "k", []byte("first"), "", nil); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := store.PutObject("b", "k", []byte("second"), "", nil); err != nil {
++		t.Fatal(err)
++	}
++	vs, _, err := store.ListVersions("b", "k")
++	if err != nil || len(vs) == 0 {
++		t.Fatalf("history: %v %v", vs, err)
++	}
++	hist := vs[0].versionID
++	for _, id := range []string{hist, "3HL4kqtJlcpXroDTDmJ+rmSpXd3dIbrHY", url.QueryEscape("a&versionId=null")} {
++		for _, m := range []string{http.MethodGet, http.MethodHead, http.MethodDelete} {
++			code, body := z209Do(t, ts, signer, m, "/b/k?versionId="+id, nil)
++			if code != 400 || (m != http.MethodHead && !strings.Contains(body, "InvalidArgument")) {
++				t.Fatalf("%s versionId=%s: %d %q", m, id, code, body)
++			}
++		}
++	}
++	// a repeated parameter is refused even when one copy is "null"
++	if code, _ := z209Do(t, ts, signer, http.MethodDelete, "/b/k?versionId=null&versionId="+hist, nil); code != 400 {
++		t.Fatalf("repeated versionId: %d", code)
++	}
++	if _, data, err := store.GetObject("b", "k"); err != nil || string(data) != "second" {
++		t.Fatalf("current object changed by a refused request: %q %v", data, err)
++	}
++	// "null" and an empty value keep addressing the current object
++	if code, body := z209Do(t, ts, signer, http.MethodGet, "/b/k?versionId=null", nil); code != 200 || body != "second" {
++		t.Fatalf("GET versionId=null: %d %q", code, body)
++	}
++	if code, _ := z209Do(t, ts, signer, http.MethodHead, "/b/k?versionId=", nil); code != 200 {
++		t.Fatalf("HEAD versionId=(empty): %d", code)
++	}
++	if code, _ := z209Do(t, ts, signer, http.MethodDelete, "/b/k?versionId=null", nil); code != 204 {
++		t.Fatalf("DELETE versionId=null: %d", code)
++	}
++	if _, _, err := store.HeadObject("b", "k"); !errors.Is(err, errNoSuchKey) {
++		t.Fatalf("DELETE versionId=null did not delete the current object: %v", err)
++	}
++}

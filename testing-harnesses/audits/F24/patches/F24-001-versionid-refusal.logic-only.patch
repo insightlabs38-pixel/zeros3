@@ -1,0 +1,82 @@
+diff --git a/zeros3.go b/zeros3.go
+index 8848eeca..5b47d4bb 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -27563,6 +27563,22 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+ 	// dispatch below, exactly the same way handlePutObject already checks
+ 	// for x-amz-copy-source before falling through to an ordinary PUT.
+ 	mpQuery, _ := url.ParseQuery(rawQuery)
++	// ZeroS3 keeps native history but not the S3 Versioning API (section 7c):
++	// a GET, HEAD or DELETE that names a specific object version is refused,
++	// never served from or applied to the current object (F23-013). "null",
++	// the version id of an unversioned object, still names the current object,
++	// exactly as handleDeleteObjects treats it.
++	if vs, named := mpQuery["versionId"]; named && key != "" &&
++		(r.Method == http.MethodGet || r.Method == http.MethodHead || r.Method == http.MethodDelete) {
++		if len(vs) > 1 || (vs[0] != "" && vs[0] != "null") {
++			if r.Method == http.MethodHead {
++				writeS3ErrorStatusOnly(w, "InvalidArgument")
++			} else {
++				writeS3Error(w, "InvalidArgument", "ZeroS3 does not support addressing a specific object version (versionId); history is read with `zeros3 versions` and restored with `zeros3 restore`", rawPath)
++			}
++			return
++		}
++	}
+ 	_, hasUploads := mpQuery["uploads"]
+ 	_, hasLocation := mpQuery["location"]
+ 	_, hasDelete := mpQuery["delete"]
+diff --git a/zeros3_test.go b/zeros3_test.go
+index 5948fdf8..de97fb5b 100644
+--- a/zeros3_test.go
++++ b/zeros3_test.go
+@@ -44404,3 +44404,50 @@ func TestRepack_KeepUnchangedChecksReplacement(t *testing.T) {
+ 		})
+ 	}
+ }
++
++// F23-013: a GET, HEAD or DELETE naming a specific object version must be
++// refused, never served from or applied to the current object. "null" still
++// names the current object of an unversioned key.
++func TestObjectVersionIDQueryRefused(t *testing.T) {
++	store, ts, signer := z209Server(t, "us-east-1")
++	store.CreateBucket("b")
++	if _, err := store.PutObject("b", "k", []byte("first"), "", nil); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := store.PutObject("b", "k", []byte("second"), "", nil); err != nil {
++		t.Fatal(err)
++	}
++	vs, _, err := store.ListVersions("b", "k")
++	if err != nil || len(vs) == 0 {
++		t.Fatalf("history: %v %v", vs, err)
++	}
++	hist := vs[0].versionID
++	for _, id := range []string{hist, "3HL4kqtJlcpXroDTDmJ+rmSpXd3dIbrHY", url.QueryEscape("a&versionId=null")} {
++		for _, m := range []string{http.MethodGet, http.MethodHead, http.MethodDelete} {
++			code, body := z209Do(t, ts, signer, m, "/b/k?versionId="+id, nil)
++			if code != 400 || (m != http.MethodHead && !strings.Contains(body, "InvalidArgument")) {
++				t.Fatalf("%s versionId=%s: %d %q", m, id, code, body)
++			}
++		}
++	}
++	// a repeated parameter is refused even when one copy is "null"
++	if code, _ := z209Do(t, ts, signer, http.MethodDelete, "/b/k?versionId=null&versionId="+hist, nil); code != 400 {
++		t.Fatalf("repeated versionId: %d", code)
++	}
++	if _, data, err := store.GetObject("b", "k"); err != nil || string(data) != "second" {
++		t.Fatalf("current object changed by a refused request: %q %v", data, err)
++	}
++	// "null" and an empty value keep addressing the current object
++	if code, body := z209Do(t, ts, signer, http.MethodGet, "/b/k?versionId=null", nil); code != 200 || body != "second" {
++		t.Fatalf("GET versionId=null: %d %q", code, body)
++	}
++	if code, _ := z209Do(t, ts, signer, http.MethodHead, "/b/k?versionId=", nil); code != 200 {
++		t.Fatalf("HEAD versionId=(empty): %d", code)
++	}
++	if code, _ := z209Do(t, ts, signer, http.MethodDelete, "/b/k?versionId=null", nil); code != 204 {
++		t.Fatalf("DELETE versionId=null: %d", code)
++	}
++	if _, _, err := store.HeadObject("b", "k"); !errors.Is(err, errNoSuchKey) {
++		t.Fatalf("DELETE versionId=null did not delete the current object: %v", err)
++	}
++}

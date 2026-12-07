@@ -62,7 +62,12 @@ class Serve:
 
     def __init__(self, zbin, store, W, extra=(), cut=None, env=None, log=None, prefix=()):
         self.ak, self.sk = keys(W)
-        if not portfree():
+        self.cut = cut is not None
+        for _ in range(200):
+            if portfree():
+                break
+            time.sleep(0.05)
+        else:
             raise RuntimeError(f'port {PORT} busy (stray process)')
         args = [zbin, 'serve', '-store', store, '-addr', f'127.0.0.1:{PORT}', '-access-key', self.ak,
                 '-secret-key', self.sk, '-region', 'us-east-1', *extra]
@@ -74,26 +79,64 @@ class Serve:
         if env:
             e.update(env)
         self.p = subprocess.Popen(args, stdout=self.log, stderr=self.log, env=e)
-        self.up = waitport(60)
+        self.up = False
+        end = time.time() + 120
+        while time.time() < end:
+            if not portfree():
+                self.up = True
+                break
+            if self.p.poll() is not None:
+                break
+            time.sleep(0.03)
 
     def alive(self):
         return self.p.poll() is None
 
+    def engine_pid(self):
+        """The engine's PID: our Popen child, or f24cut's traced child."""
+        if not self.cut:
+            return self.p.pid
+        try:
+            for t in os.listdir(f'/proc/{self.p.pid}/task'):
+                c = open(f'/proc/{self.p.pid}/task/{t}/children').read().split()
+                if c and c[0].isdigit():
+                    return int(c[0])
+        except OSError:
+            pass
+        return None
+
+    def _waitfree(self):
+        for _ in range(400):
+            if portfree():
+                return True
+            time.sleep(0.05)
+        return False
+
     def term(self, t=30):
         if self.alive():
-            self.p.send_signal(signal.SIGTERM)
+            ep = self.engine_pid()
+            if ep and ep != self.p.pid:
+                os.kill(ep, signal.SIGTERM)   # the engine itself; f24cut exits with it
+            else:
+                self.p.send_signal(signal.SIGTERM)
             try:
                 self.p.wait(t)
             except subprocess.TimeoutExpired:
                 self.p.kill()
                 self.p.wait()
+                self._waitfree()
                 return 'needed SIGKILL'
+        self._waitfree()
         return self.p.returncode
 
     def kill9(self):
         if self.alive():
+            ep = self.engine_pid()
+            if ep and ep != self.p.pid:
+                os.kill(ep, signal.SIGKILL)
             self.p.kill()
         self.p.wait()
+        self._waitfree()
         return self.p.returncode
 
     def wait(self, t):
@@ -179,7 +222,11 @@ def check_store(zbin, store, W, ledgers, pruned=False, histkeys=1000000, deep=Tr
         res['verify_rc'] = v.returncode
         try:
             vj = json.loads(v.stdout)
-            res['verify'] = {k: vj[k] for k in vj if k in ('ok', 'status', 'problems', 'corrupt', 'missing', 'errors', 'damaged')} or str(v.stdout[:200])
+            res['verify'] = {k: vj.get(k) for k in ('journal_ok', 'missing', 'corrupt', 'invalid', 'unreachable_manifests', 'unreachable_chunks')}
+            if vj.get('issues'):
+                res['verify']['issues'] = [str(i)[:160] for i in vj['issues'][:4]]
+            bad = (not vj.get('journal_ok')) or vj.get('missing') or vj.get('corrupt') or vj.get('invalid')
+            res['verify_bad'] = bool(bad)
         except Exception:
             res['verify'] = (v.stdout + v.stderr)[-300:]
     res['leftovers'] = leftovers(store)
@@ -255,17 +302,22 @@ def cli_sweep(zbin, W, lane, base_store, ledger, cmd, sys_set, path_filter=None,
             _, acted2, fin2 = cutlog_reached(lg2)
             row.update({'cut2': k2, 'reached2': short(acted2, st), 'final2': fin2, 'rc2': r2.returncode,
                         'msg2': (r2.stderr.strip().splitlines() or [''])[-1][-200:]})
-        if rerun:
+        row.update(check_store(zbin, st, W, [ledger], pruned=pruned, histkeys=histkeys))
+        if rerun and row.get('open') == 'ok':
             r3 = run([zbin, *[a.replace('{S}', st) for a in cmd]])
             row['rerun_rc'] = r3.returncode
             row['rerun_msg'] = (r3.stderr.strip().splitlines() or [''])[-1][-200:]
-        row.update(check_store(zbin, st, W, [ledger], pruned=pruned, histkeys=histkeys))
-        matrix_row(out, row)
-        rows.append(row)
-        if row.get('violations') or row.get('open') != 'ok' or row.get('verify_rc', 0) != 0:
-            print('  CUT', k, short(acted, st), 'open', row.get('open'), row.get('violations'), 'verify', row.get('verify_rc'), row.get('open_msg', '')[:160], flush=True)
+            after = check_store(zbin, st, W, [ledger], pruned=pruned, histkeys=histkeys)
+            row['after_rerun'] = {k: after.get(k) for k in ('open', 'open_msg', 'check_rc', 'violations', 'verify_rc', 'verify_bad', 'leftovers')}
+        ar = row.get('after_rerun') or {}
+        bad = row.get('violations') or row.get('open') != 'ok' or row.get('verify_rc', 0) != 0 or row.get('verify_bad') or ar.get('violations') or ar.get('verify_bad') or (ar and ar.get('open') != 'ok')
+        row['bad'] = bool(bad)
+        if bad:
+            print('  CUT', k, short(acted, st), 'open', row.get('open'), row.get('violations'), 'verify', row.get('verify_rc'), row.get('open_msg', '')[:160], 'after', ar, flush=True)
         else:
             shutil.rmtree(st, ignore_errors=True)
+        matrix_row(out, row)
+        rows.append(row)
     return total, count_lines, rows
 
 
