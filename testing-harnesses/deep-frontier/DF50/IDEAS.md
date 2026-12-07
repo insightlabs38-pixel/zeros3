@@ -1,0 +1,12 @@
+# DF50 ideas (stable IDs)
+
+| ID | Idea | Evidence / opportunity | Risk / dependency | Next experiment | Owner |
+|---|---|---|---|---|---|
+| D50-I1 | Logical/physical split of P: cache match programs (bases, COPY spans, literal extents) apart from encoded envelopes and entropy-coded sizes | P changed through physical coders only at DF33 (lzrc find) and DF44 (pack compressor), partly DF29: 2-3 of 14 P invalidations (`raw/phaseA/areas.txt`) | new entry format; options must re-encode and re-prove on demand; encode CPU vs reuse | prototype a 'Q' kind keyed by matcher closure only, re-encoding on hit; replay DF43->DF44 with the retro tool and the DF45 lanes | DF51 |
+| D50-I2 | Cut admission/eviction plumbing (room, scan, use, touch, finish, cacheSpare, statfs) from producer closures | 1 of 14 P transitions (DF26), every kind | soundness argument: existence, never content | add cuts, rerun retro and DF45 mutation suite | DF51 |
+| D50-I3 | Policy structs as key material by value (no whole-struct hash on json conversion in newPlanCache) | DF27, DF34 (+DF28 with plumbing): 2-3 of 14 | an unexported switch read by a producer but not listed in the switch list would share keys (already true today) | analyzer rule + mutant for an unlisted switch | DF51 |
+| D50-I4 | Pricing out of P (D45-I1) | 0 of 14 P transitions, 0 of all kinds, were pricing-only | none needed | closed as unsupported by history; reopen only if a pricer change lands | closed |
+| D50-I5 | Programs revalidated by age (xdprogs) | DF50 keeps programs across purge points as DF42 did between prunes; no time bound on served-read staleness of programs | detection of rot by served reads (verify -deep unaffected) | measure envelope re-read+hash cost vs compile; optional age bound | serving owner |
+| D50-I6 | Tag snapshot/replica reads | untagged entries are evicted at every purge point (as before) | replica history reads (signed versionId) lose warmth at each prune | tag replica-internal reads with the retained row's digest | DF52 |
+| D50-I7 | Deletion-boundary purge of plan-cache (D45-I7) | entries hold digests, sketches and prices of pruned content until a complete optimize pass | needs content->entry index (new disposable format) | count entries of pruned content per pass in the DF45 lanes | DF51 |
+| D50-I8 | Source guard cost | +4.8 MB binary, 70-105 ms per optimizing process | binary size | hash raw bytes (5 ms) and accept regeneration on doc edits, or cache verdict per executable digest | open |

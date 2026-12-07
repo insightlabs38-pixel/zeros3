@@ -1,0 +1,11 @@
+=== RUN   TestDF50H
+    zeros3_df50h_test.go:196: rep 2 H1-cdc-mixed control: read CPU 1.374s p50 270 p99 1946 us; loads 855 chunk misses 2338 prog misses 0
+    zeros3_df50h_test.go:196: rep 2 H1-cdc-mixed candidate: read CPU 0.922s p50 180 p99 1293 us; loads 64 chunk misses 471 prog misses 0
+    zeros3_df50h_test.go:196: rep 2 H2-xd-text control: read CPU 0.959s p50 242 p99 885 us; loads 84 chunk misses 1132 prog misses 424
+    zeros3_df50h_test.go:196: rep 2 H2-xd-text candidate: read CPU 0.792s p50 207 p99 740 us; loads 6 chunk misses 83 prog misses 32
+    zeros3_df50h_test.go:196: rep 2 H3-scan control: read CPU 0.644s p50 173 p99 523 us; loads 2800 chunk misses 2800 prog misses 0
+    zeros3_df50h_test.go:196: rep 2 H3-scan candidate: read CPU 0.590s p50 161 p99 519 us; loads 400 chunk misses 2800 prog misses 0
+    zeros3_df50h_test.go:196: rep 2 H4-large control: read CPU 5.599s p50 1342 p99 3921 us; loads 42 chunk misses 1422 prog misses 0
+    zeros3_df50h_test.go:196: rep 2 H4-large candidate: read CPU 4.981s p50 1124 p99 3295 us; loads 3 chunk misses 892 prog misses 0
+--- PASS: TestDF50H (10.52s)
+PASS
