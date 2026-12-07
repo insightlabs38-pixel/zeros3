@@ -50,3 +50,5 @@
 - MA331 extends MA330 with an additive identity-only projection for v1 single-object destination lookups. Selected SHA-256: a1e38ecbf9b39003a996c9f16028f77d7048b2c53e52d9ba1998bcbc538fd89d. Apply [MA331](MA331/patches/selected.patch) after MA330. Exists/ETag/identity and manifest verification remain unchanged.
 
 - MA332 extends MA331 by serving current non-closure descriptors from their existing verified compact manifest. Selected SHA-256: 116c4c1ff7a7f0f45772529a3b515144d28931f7af0eea299346683c6ade8db4. Apply [MA332](MA332/patches/selected.patch) after MA331. Retained versions and closure keep the previous path.
+
+- MA333 extends MA332 with explicitly acknowledged destination-only v3 native batch identity. Selected SHA-256: 0440acc96dae0b662a2cbe6051722797e9ae1506153fc5d40245a2483bc483f7. Apply [MA333](MA333/patches/selected.patch) after MA332. Old unacknowledged replies and all source rows retain full validation.

@@ -1,0 +1,56 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -51491,11 +51491,13 @@
+ 	Bucket          string `json:"bucket"`
+ 	Key             string `json:"key"`
+ 	RetainedVersion string `json:"retained_version,omitempty"`
++	IdentityOnly    bool   `json:"identity_only,omitempty"`
+ }
+ 
+ type nativeBatchItem struct {
+-	Status int             `json:"status"`
+-	Body   json.RawMessage `json:"body"`
++	Status       int             `json:"status"`
++	Body         json.RawMessage `json:"body"`
++	IdentityOnly bool            `json:"identity_only,omitempty"`
+ }
+ 
+ type nativeBatchMissing struct {
+@@ -51575,8 +51577,12 @@
+ 				return
+ 			}
+ 			query := url.Values{"bucket": {item.Bucket}, "key": {item.Key}, "retained-version": {item.RetainedVersion}}
++			if item.IdentityOnly {
++				query.Set("identity-only", "1")
++			}
+ 			var captured nativeBatchWriter
+ 			srv.handleSyncDescribeObject(&captured, &http.Request{URL: &url.URL{RawQuery: query.Encode()}})
++			captured.item.IdentityOnly = item.IdentityOnly && captured.item.Status == http.StatusOK
+ 			budget -= len(captured.item.Body)
+ 			if budget < 0 {
+ 				writeSyncError(w, http.StatusRequestEntityTooLarge, "BatchTooLarge", "split this batch to fit the descriptor response limit")
+@@ -59448,6 +59454,15 @@
+ 	if err := validateSyncProtocolFields(desc.Protocol, desc.CDC, desc.Hash); err != nil {
+ 		return desc, err
+ 	}
++	// The compact response is explicitly acknowledged per item. A legacy
++	// peer has no marker; its full descriptor takes the existing digest
++	// and length validation path. Never accept a projection as source data.
++	if item.IdentityOnly {
++		if !requested.IdentityOnly || len(desc.Chunks) != 0 || desc.Size < 0 {
++			return desc, errors.New("unexpected or invalid native identity projection")
++		}
++		return desc, nil
++	}
+ 	var bytes int64
+ 	for i := range desc.Chunks {
+ 		c := &desc.Chunks[i]
+@@ -59503,7 +59518,7 @@
+ 		if err != nil {
+ 			return err
+ 		}
+-		source[i], dest[i] = nativeBatchObject{Bucket: cfg.Source.Bucket, Key: item.Key}, nativeBatchObject{Bucket: cfg.Dest.Bucket, Key: key}
++		source[i], dest[i] = nativeBatchObject{Bucket: cfg.Source.Bucket, Key: item.Key}, nativeBatchObject{Bucket: cfg.Dest.Bucket, Key: key, IdentityOnly: true}
+ 	}
+ 	from, err := nativeBatchItems(cfg.Source, nativeBatchDescribe, source)
+ 	if err != nil {

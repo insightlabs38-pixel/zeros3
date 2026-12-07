@@ -1,5 +1,5 @@
 # Audit checkpoint
-- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T04:22:45Z; lease until 2026-12-07T05:07:45Z.
-- Selected MA332 on closed DF47: 116c4c1ff7a7f0f45772529a3b515144d28931f7af0eea299346683c6ade8db4.
-- MA332 complete: verified compact manifest descriptor serving; composed signed relay plan measurement.
-- MA333 native batched identity, MA334 capture/retention tests and LR182 JSON capacity study next. Protected DF48 active read-only.
+- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T04:25:11Z; lease until 2026-12-07T05:10:11Z.
+- Selected MA333 on closed DF47: 0440acc96dae0b662a2cbe6051722797e9ae1506153fc5d40245a2483bc483f7.
+- MA333 complete: destination-only native batch projection; source and legacy full validation retained.
+- MA334 native capture ownership/skip retention and LR182 JSON capacity next. Protected DF48 active read-only.

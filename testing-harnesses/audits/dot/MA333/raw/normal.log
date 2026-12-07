@@ -1,0 +1,167 @@
+=== RUN   TestMA331IdentityProjectionRequiresVerifiedManifest
+--- PASS: TestMA331IdentityProjectionRequiresVerifiedManifest (0.02s)
+=== RUN   TestMA331IdentityProjection
+MA331 0 0 0 205185 26056 355
+MA331 0 0 1 219446 21344 355
+MA331 0 0 2 249174 25792 355
+MA331 0 1 1 205725 25208 355
+MA331 0 1 2 195621 26640 355
+MA331 0 1 0 240853 24688 355
+MA331 0 2 2 247532 24448 355
+MA331 0 2 0 179547 30456 355
+MA331 0 2 1 175771 21032 355
+MA331 0 3 0 214022 20344 355
+MA331 0 3 1 210893 25144 355
+MA331 0 3 2 243095 26224 355
+MA331 0 4 1 288143 22712 355
+MA331 0 4 2 196146 21336 355
+MA331 0 4 0 324412 24472 355
+MA331 256 0 0 396083 155504 23400
+MA331 256 0 1 363109 24704 361
+MA331 256 0 2 611497 278088 23400
+MA331 256 1 1 218064 26456 361
+MA331 256 1 2 456417 277416 23400
+MA331 256 1 0 433954 155360 23400
+MA331 256 2 2 506582 276968 23400
+MA331 256 2 0 412813 155408 23400
+MA331 256 2 1 336494 26856 361
+MA331 256 3 0 473243 277640 23400
+MA331 256 3 1 272559 30848 361
+MA331 256 3 2 424054 272184 23400
+MA331 256 4 1 309269 26520 361
+MA331 256 4 2 442997 272184 23400
+MA331 256 4 0 426754 155360 23400
+--- PASS: TestMA331IdentityProjection (0.09s)
+=== RUN   TestMA332CompactOrderAndRetained
+--- PASS: TestMA332CompactOrderAndRetained (0.06s)
+=== RUN   TestMA333NativeProjection
+MA333 128 0 0 1406136 686384 47611
+MA333 128 0 1 341893 94432 1619
+MA333 128 0 2 1275853 681584 47611
+MA333 128 1 1 359012 95216 1619
+MA333 128 1 2 621532 680072 47611
+MA333 128 1 0 580822 681088 47611
+MA333 128 2 2 605468 637528 47611
+MA333 128 2 0 537398 637280 47611
+MA333 128 2 1 294818 86952 1619
+MA333 128 3 0 626079 633016 47611
+MA333 128 3 1 198525 44552 1619
+MA333 128 3 2 643184 633960 47611
+MA333 128 4 1 291283 44192 1619
+MA333 128 4 2 642163 632032 47611
+MA333 128 4 0 580782 637280 47611
+--- PASS: TestMA333NativeProjection (0.12s)
+=== RUN   TestAuthorityClosureSyncReplication
+    zeros3_authority_test.go:1372: native upload 15968 bytes, missing CDC payload 1001856
+--- PASS: TestAuthorityClosureSyncReplication (7.09s)
+=== RUN   TestAuthorityReplicationToNewAndOldDestinations
+--- PASS: TestAuthorityReplicationToNewAndOldDestinations (0.51s)
+=== RUN   TestFB08NativeNamespaceThousandObjects
+=== RUN   TestFB08NativeNamespaceThousandObjects/shared-payload-true
+    zeros3_fb08_test.go:24: replicated 1000 objects and 1 unique records in 9 signed requests (1 streams); 1000 equivalent objects on rerun
+=== RUN   TestFB08NativeNamespaceThousandObjects/shared-payload-false
+    zeros3_fb08_test.go:24: replicated 1000 objects and 1000 unique records in 11 signed requests (2 streams); 1000 equivalent objects on rerun
+--- PASS: TestFB08NativeNamespaceThousandObjects (5.37s)
+    --- PASS: TestFB08NativeNamespaceThousandObjects/shared-payload-true (2.32s)
+    --- PASS: TestFB08NativeNamespaceThousandObjects/shared-payload-false (3.05s)
+=== RUN   TestReplicate_DestinationConflict_ConcurrentWriteDuringReplicationRejectedSafely
+--- PASS: TestReplicate_DestinationConflict_ConcurrentWriteDuringReplicationRejectedSafely (0.04s)
+=== RUN   TestReplicate_DestinationConflict_AbsentBecomesPresentDuringReplication
+--- PASS: TestReplicate_DestinationConflict_AbsentBecomesPresentDuringReplication (0.03s)
+=== RUN   TestReplicate_SourceOverwrittenDuringReplicationDoesNotProduceMixedRevision
+--- PASS: TestReplicate_SourceOverwrittenDuringReplicationDoesNotProduceMixedRevision (0.06s)
+=== RUN   TestReplicateNamespace_WholeBucketAllChunksMissing
+--- PASS: TestReplicateNamespace_WholeBucketAllChunksMissing (0.05s)
+=== RUN   TestReplicateNamespace_PrefixMappingEndToEnd
+--- PASS: TestReplicateNamespace_PrefixMappingEndToEnd (0.05s)
+=== RUN   TestReplicateNamespace_DestinationPrepopulatedCASReuse
+--- PASS: TestReplicateNamespace_DestinationPrepopulatedCASReuse (0.08s)
+=== RUN   TestReplicateNamespace_SharedChunksAcrossObjectsAccountingExact
+--- PASS: TestReplicateNamespace_SharedChunksAcrossObjectsAccountingExact (0.05s)
+=== RUN   TestReplicateNamespace_EmptyObject
+--- PASS: TestReplicateNamespace_EmptyObject (0.03s)
+=== RUN   TestReplicateNamespace_MetadataPreservedPerObject
+--- PASS: TestReplicateNamespace_MetadataPreservedPerObject (0.03s)
+=== RUN   TestReplicateNamespace_DestinationConflictOneObjectFailsOthersSucceed
+--- PASS: TestReplicateNamespace_DestinationConflictOneObjectFailsOthersSucceed (0.04s)
+=== RUN   TestReplicateNamespace_SourceChunkCorruptOneObjectFailsOthersSucceed
+--- PASS: TestReplicateNamespace_SourceChunkCorruptOneObjectFailsOthersSucceed (0.04s)
+=== RUN   TestReplicateNamespace_SourceObjectDisappearsBetweenListingAndFetchReportsFailureContinues
+--- PASS: TestReplicateNamespace_SourceObjectDisappearsBetweenListingAndFetchReportsFailureContinues (0.04s)
+=== RUN   TestReplicateNamespace_DestinationOnlyObjectSurvives
+--- PASS: TestReplicateNamespace_DestinationOnlyObjectSurvives (0.03s)
+=== RUN   TestReplicateNamespace_SourceRemovalAfterReplicationDoesNotRemoveDestination
+--- PASS: TestReplicateNamespace_SourceRemovalAfterReplicationDoesNotRemoveDestination (0.04s)
+=== RUN   TestReplicateNamespace_DestinationRestartThenRerunIsCleanAndDeepVerifies
+--- PASS: TestReplicateNamespace_DestinationRestartThenRerunIsCleanAndDeepVerifies (0.04s)
+=== RUN   TestReplicateNamespace_ResumeAcrossRealProcessInterruption
+    zeros3_test.go:18988: resumed namespace replicate output:
+        Objects discovered:      3
+        Replicated:              3
+        Failed:                  0
+        Signed native upload:    22.94 MiB
+        
+        Logical data:            22.89 MiB
+        Source chunks:           379
+        Already at destination:  0
+        Transferred chunks:      379
+        
+        Payload transferred:     22.89 MiB
+        Transfer avoided:        0 B
+        Reuse:                   0.0%
+--- PASS: TestReplicateNamespace_ResumeAcrossRealProcessInterruption (18.08s)
+=== RUN   TestReplicateNamespace_StatsExactAccounting
+--- PASS: TestReplicateNamespace_StatsExactAccounting (0.05s)
+=== RUN   TestDryRun_SingleObject_AllChunksMissing
+--- PASS: TestDryRun_SingleObject_AllChunksMissing (0.04s)
+=== RUN   TestDryRun_SingleObject_AllChunksPresent_AlreadyEquivalent
+--- PASS: TestDryRun_SingleObject_AllChunksPresent_AlreadyEquivalent (0.04s)
+=== RUN   TestDryRun_SingleObject_PartialOverlap_ExactAccounting
+--- PASS: TestDryRun_SingleObject_PartialOverlap_ExactAccounting (0.03s)
+=== RUN   TestDryRun_SingleObject_DestinationConflict
+--- PASS: TestDryRun_SingleObject_DestinationConflict (0.03s)
+=== RUN   TestDryRun_SingleObject_EmptyObject
+--- PASS: TestDryRun_SingleObject_EmptyObject (0.03s)
+=== RUN   TestDryRun_SingleObject_DuplicateChunkReferences
+--- PASS: TestDryRun_SingleObject_DuplicateChunkReferences (0.02s)
+=== RUN   TestDryRun_SingleObject_WeirdKeys
+--- PASS: TestDryRun_SingleObject_WeirdKeys (0.02s)
+=== RUN   TestDryRun_Recursive_EmptyPrefix
+--- PASS: TestDryRun_Recursive_EmptyPrefix (0.01s)
+=== RUN   TestDryRun_Recursive_SeveralObjectsAndCrossObjectReuse
+--- PASS: TestDryRun_Recursive_SeveralObjectsAndCrossObjectReuse (0.03s)
+=== RUN   TestDryRun_Recursive_PartialConflicts
+--- PASS: TestDryRun_Recursive_PartialConflicts (0.08s)
+=== RUN   TestDryRun_PredictionMatchesActualExecution
+=== RUN   TestDryRun_PredictionMatchesActualExecution/AllMissing
+=== RUN   TestDryRun_PredictionMatchesActualExecution/AllPresent
+--- PASS: TestDryRun_PredictionMatchesActualExecution (0.15s)
+    --- PASS: TestDryRun_PredictionMatchesActualExecution/AllMissing (0.08s)
+    --- PASS: TestDryRun_PredictionMatchesActualExecution/AllPresent (0.07s)
+=== RUN   TestDryRun_PredictionMatchesActualExecution_Recursive
+--- PASS: TestDryRun_PredictionMatchesActualExecution_Recursive (0.04s)
+=== RUN   TestDryRun_ReadOnly_FullStoreFingerprintUnchanged
+--- PASS: TestDryRun_ReadOnly_FullStoreFingerprintUnchanged (0.02s)
+=== RUN   TestDryRun_CLI_SingleObject_EndToEnd
+DRY RUN -- no data modified
+
+Source object:        s3://src/obj.bin
+Destination object:   s3://dst/obj.bin
+
+Logical bytes:        97.66 KiB
+Source chunks:        4
+Chunks already in CAS:0
+Chunks missing:       4
+
+Would transfer:       97.66 KiB
+Transfer avoided:     0 B
+Reuse potential:      0.0%
+
+Destination action:   would publish object
+
+Plan reflects source/destination state observed during this dry run.
+--- PASS: TestDryRun_CLI_SingleObject_EndToEnd (0.02s)
+=== RUN   TestBulkRestore_UsesBulkAcrossServers
+--- PASS: TestBulkRestore_UsesBulkAcrossServers (0.10s)
+PASS
+ok  	zeros3	32.700s
