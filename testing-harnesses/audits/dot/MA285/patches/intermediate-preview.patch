@@ -1,0 +1,89 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -47522,22 +47522,26 @@
+ // backupPathOK accepts the store-relative paths an inventory may name: slash
+ // separated, no empty, "." or ".." component, printable ASCII without spaces.
+ func backupPathOK(p string) bool {
+-	if p == "" || len(p) > 4096 || p[0] == '/' {
++	if len(p) == 0 || len(p) > 4096 {
+ 		return false
+ 	}
+-	for _, c := range strings.Split(p, "/") {
+-		if c == "" || c == "." || c == ".." {
+-			return false
+-		}
+-	}
++	start := 0
+ 	for i := 0; i < len(p); i++ {
+-		if p[i] <= ' ' || p[i] > '~' || p[i] == '\\' {
++		c := p[i]
++		if c == '/' {
++			if !backupPathPart285(p[start:i]) {
++				return false
++			}
++			start = i + 1
++		} else if c <= ' ' || c > '~' || c == '\\' {
+ 			return false
+ 		}
+ 	}
+-	return true
++	return backupPathPart285(p[start:])
+ }
+ 
++func backupPathPart285(s string) bool { return s != "" && s != "." && s != ".." }
++
+ // backupPathLess orders paths component by component, the order of a walk
+ // that visits each directory's entries by name.
+ func backupPathCompare(a, b string) int {
+@@ -47759,6 +47763,22 @@
+ 	path string
+ }
+ 
++// readBackupLength285 accepts only canonical nonnegative int64 decimals.
++// Nineteen base-10 digits fit in uint64, then the signed bound is checked.
++func readBackupLength285(s []byte) (int64, bool) {
++	if len(s) == 0 || len(s) > 19 || len(s) > 1 && s[0] == '0' {
++		return 0, false
++	}
++	var n uint64
++	for _, c := range s {
++		if c < '0' || c > '9' {
++			return 0, false
++		}
++		n = n*10 + uint64(c-'0')
++	}
++	return int64(n), n <= uint64(math.MaxInt64)
++}
++
+ // readBackupInventory streams an inventory, checking its form and order,
+ // calling fn for each line. It returns the inventory's SHA-256 and size.
+ func readBackupInventory(name string, fn func(backupInventoryLine) error) ([32]byte, int64, error) {
+@@ -47783,20 +47803,21 @@
+ 		if err != nil {
+ 			return zero, 0, fmt.Errorf("backup inventory: line %d: %v", n+2, err)
+ 		}
+-		s := string(line[:len(line)-1])
+-		a, rest, ok1 := strings.Cut(s, " ")
+-		sz, p, ok2 := strings.Cut(rest, " ")
++		a, rest, ok1 := bytes.Cut(line[:len(line)-1], []byte(" "))
++		sz, pathBytes, ok2 := bytes.Cut(rest, []byte(" "))
+ 		var l backupInventoryLine
+-		size, perr := strconv.ParseInt(sz, 10, 64)
+-		l.dir = a == "dir"
+-		if !ok1 || !ok2 || !l.dir && !isLowerHex(a, 64) || l.dir && sz != "0" || perr != nil || size < 0 || sz != strconv.FormatInt(size, 10) || !backupPathOK(p) {
++		size, sizeOK := readBackupLength285(sz)
++		l.dir = bytes.Equal(a, []byte("dir"))
++		if !ok1 || !ok2 || !l.dir && !isLowerHex(string(a), 64) || l.dir && size != 0 || !sizeOK || !backupPathOK(string(pathBytes)) {
+ 			return zero, 0, fmt.Errorf("backup inventory: line %d is malformed", n+2)
+ 		}
++		// The callback may retain its path beyond the buffered read.
++		p := string(pathBytes)
+ 		if prev != "" && backupPathCompare(prev, p) >= 0 {
+ 			return zero, 0, fmt.Errorf("backup inventory: line %d is out of order or repeated", n+2)
+ 		}
+ 		if !l.dir {
+-			hex.Decode(l.sum[:], []byte(a))
++			hex.Decode(l.sum[:], a)
+ 		}
+ 		l.size, l.path, prev = size, p, p
+ 		if err := fn(l); err != nil {

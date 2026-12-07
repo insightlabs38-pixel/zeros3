@@ -87,3 +87,5 @@ MA281 extends MA276 by processing segment locator queries in bounded eight-recor
 MA283 extends MA281 by removing raw-pack proof tail data and making the bundle verifier keep a bounded ring that only resolves the real trailer. Selected SHA-256: `56673736bd0ed4baf64d405095270cf62a965b1cc4e71f3f605e57e67609182a`. Apply [MA283](MA283/patches/selected.patch) after MA281. Length, full SHA-256, member equality and per-attempt reset remain mandatory.
 
 MA284 extends MA283 by detecting strict offset ordering and using exact binary search for wide bundle trailers. Selected SHA-256: `dbb6e078e8333886f0d3aeb6f11def87433e40679c9e8d62624b79300840b5e4`. Apply [MA284](MA284/patches/selected.patch) after MA283. The original scan remains for narrow or unordered trailers.
+
+MA285 extends MA284 by avoiding complete-row allocation and secondary path/digest temporaries in backup inventory parsing. Selected SHA-256: `5d563d8f795e3b9dc015b923088931732bc87c6f55ef6f2117a4b341abb49e9d`. Apply [MA285](MA285/patches/selected.patch) after MA284. The inventory still verifies and emits the same evidence.
