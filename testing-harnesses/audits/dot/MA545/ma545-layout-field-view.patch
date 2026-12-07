@@ -1,0 +1,89 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -137253,9 +137253,8 @@
+ 			return nil, err
+ 		}
+ 		var ok1, ok2 bool
+-		lay := s.Lay.expand()
+-		levels, ok1 = repPQencodeLevels(pg, cs.spec, pc.defs, lay)
+-		values, ok2 = repPQencodeValues(pg, cs.spec, dd, &pc, lay)
++		levels, ok1 = s.Lay.encodeLevels(pg, cs.spec, pc.defs)
++		values, ok2 = s.Lay.encodeValues(pg, cs.spec, dd, &pc)
+ 		if !ok1 || !ok2 {
+ 			return nil, repPQrecipeErr("page layout does not apply to its values")
+ 		}
+@@ -139130,10 +139129,23 @@
+ // encodeLevels returns the definition-level bytes of a page (nil without levels): a v1
+ // page prefixes the hybrid stream with its uint32 length, a v2 page stores it raw.
+ func repPQencodeLevels(pg *repPQPage, c repPQcolSpec, defs []uint8, lay repPQlayout) ([]byte, bool) {
++	return repPQencodeLevelFields(pg, c, defs, lay.LvlExpl, lay.LvlHdrs, lay.LvlPad)
++}
++
++func (l repPQsegLayout) encodeLevels(pg *repPQPage, c repPQcolSpec, defs []uint8) ([]byte, bool) {
++	var hdr []uint64
++	var pad []uint32
++	if l.extra != nil {
++		hdr, pad = l.extra.LvlHdrs, l.extra.LvlPad
++	}
++	return repPQencodeLevelFields(pg, c, defs, l.LvlExpl, hdr, pad)
++}
++
++func repPQencodeLevelFields(pg *repPQPage, c repPQcolSpec, defs []uint8, expl bool, hdr []uint64, pad []uint32) ([]byte, bool) {
+ 	if c.MaxDef == 0 {
+ 		return nil, true
+ 	}
+-	h, ok := repPQhybridPart(repPQdefsToU32(defs), c.levelBW(), lay.LvlExpl, lay.LvlHdrs, lay.LvlPad)
++	h, ok := repPQhybridPart(repPQdefsToU32(defs), c.levelBW(), expl, hdr, pad)
+ 	if !ok {
+ 		return nil, false
+ 	}
+@@ -139146,9 +139158,23 @@
+ // Port source: zeros3-z3/parquetz3/page.go
+ // encodeValues returns the value section of a data page.
+ func repPQencodeValues(pg *repPQPage, c repPQcolSpec, d *repPQdict, pc *repPQpageContent, lay repPQlayout) ([]byte, bool) {
++	return repPQencodeValueFields(pg, c, d, pc, lay.ValExpl, lay.ValWidth, lay.ValBW, lay.Delta, lay.ValHdrs, lay.ValPad)
++}
++
++func (l repPQsegLayout) encodeValues(pg *repPQPage, c repPQcolSpec, d *repPQdict, pc *repPQpageContent) ([]byte, bool) {
++	var delta []byte
++	var hdr []uint64
++	var pad []uint32
++	if l.extra != nil {
++		delta, hdr, pad = l.extra.Delta, l.extra.ValHdrs, l.extra.ValPad
++	}
++	return repPQencodeValueFields(pg, c, d, pc, l.ValExpl, l.ValWidth, l.ValBW, delta, hdr, pad)
++}
++
++func repPQencodeValueFields(pg *repPQPage, c repPQcolSpec, d *repPQdict, pc *repPQpageContent, expl, width bool, bits int, delta []byte, hdr []uint64, pad []uint32) ([]byte, bool) {
+ 	switch {
+ 	case pg.Enc == repPQEncDeltaLenBA:
+-		return repPQencodeDeltaLength(&pc.vals, lay.Delta)
++		return repPQencodeDeltaLength(&pc.vals, delta)
+ 	case pg.Enc == repPQEncPlain:
+ 		return repPQencodePlain(c, &pc.vals), true
+ 	case repPQdictEnc(pg.Enc):
+@@ -139164,20 +139190,20 @@
+ 			idx[i] = v
+ 		}
+ 		bw := d.indexWidth()
+-		if lay.ValExpl || lay.ValWidth {
+-			bw = lay.ValBW
++		if expl || width {
++			bw = bits
+ 		}
+ 		if bw > 32 {
+ 			return nil, false
+ 		}
+-		h, ok := repPQhybridPart(idx, bw, lay.ValExpl, lay.ValHdrs, lay.ValPad)
++		h, ok := repPQhybridPart(idx, bw, expl, hdr, pad)
+ 		return append([]byte{byte(bw)}, h...), ok
+ 	case pg.Enc == repPQEncRLE && c.Phys == repPQTBoolean:
+ 		idx := make([]uint32, pc.vals.n)
+ 		for i := range idx {
+ 			idx[i] = uint32(pc.vals.buf[i] & 1)
+ 		}
+-		h, ok := repPQhybridPart(idx, 1, lay.ValExpl, lay.ValHdrs, lay.ValPad)
++		h, ok := repPQhybridPart(idx, 1, expl, hdr, pad)
+ 		return append(binary.LittleEndian.AppendUint32(nil, uint32(len(h))), h...), ok
+ 	case pg.Enc == repPQEncByteStrSplt:
+ 		w := c.width()
