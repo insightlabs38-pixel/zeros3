@@ -1,0 +1,17 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -143446,8 +143446,14 @@
+ // Port source: zeros3-z3/idxref/window.go
+ func (v *repIXWindowView) Size() int64 { return v.size }
+ 
++// Audit-only window request observation.
++var lr277Watch func(*repIXWindowView, int64, int)
++
+ // Port source: zeros3-z3/idxref/window.go
+ func (v *repIXWindowView) ReadAt(b []byte, off int64) (int, error) {
++	if lr277Watch != nil {
++		lr277Watch(v, off, len(b))
++	}
+ 	if off < 0 {
+ 		return 0, fmt.Errorf("negative payload offset")
+ 	}

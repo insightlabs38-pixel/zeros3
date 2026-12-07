@@ -1,0 +1,124 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"path/filepath"
+	"sort"
+	"sync"
+	"testing"
+)
+
+func TestLR277ManagedWindowGeometry(t *testing.T) {
+	input := os.Getenv("LR277_INPUT")
+	if input == "" {
+		t.Fatal("require pinned real assembly inputs")
+	}
+	for _, name := range []string{"System.Text.Json.dll", "Microsoft.Extensions.DependencyInjection.dll"} {
+		t.Run(name, func(t *testing.T) {
+			data, e := os.ReadFile(filepath.Join(input, name))
+			mustOK(t, e)
+			r := bytes.NewReader(data)
+			f, e := repCLParse(r, int64(len(data)), repCLLimits{})
+			mustOK(t, e)
+			var mu sync.Mutex
+			phase := "parse"
+			type key struct {
+				view  *repIXWindowView
+				phase string
+			}
+			type counts struct {
+				requests, bytes, contiguous, backward, overlap, samePatchIndex, subreads int64
+				lastStart, lastEnd                                                       int64
+				lastFirst                                                                int
+				ready                                                                    bool
+				id                                                                       int
+			}
+			by := map[key]*counts{}
+			order := map[*repIXWindowView]int{}
+			lr277Watch = func(v *repIXWindowView, off int64, n int) {
+				if n <= 0 || off < 0 || off >= v.size {
+					return
+				}
+				mu.Lock()
+				defer mu.Unlock()
+				k := key{v, phase}
+				c := by[k]
+				if c == nil {
+					i, ok := order[v]
+					if !ok {
+						i = len(order)
+						order[v] = i
+					}
+					c = &counts{id: i}
+					by[k] = c
+				}
+				n64 := min(int64(n), v.size-off)
+				c.requests++
+				c.bytes += n64
+				if c.ready {
+					if off == c.lastEnd {
+						c.contiguous++
+					}
+					if off < c.lastStart {
+						c.backward++
+					}
+					if off < c.lastEnd && off >= c.lastStart {
+						c.overlap++
+					}
+				}
+				first := sort.Search(len(v.spans), func(i int) bool { return v.spans[i].payload+v.spans[i].n > off })
+				s := v.spans[first]
+				at := s.file + off - s.payload
+				j := sort.Search(len(v.patches), func(i int) bool { return v.patches[i].Off+int64(v.patches[i].Len) > at })
+				if c.ready && c.lastFirst == j {
+					c.samePatchIndex++
+				}
+				end := off + n64
+				for i := first; i < len(v.spans) && v.spans[i].payload < end; i++ {
+					c.subreads++
+				}
+				c.lastStart, c.lastEnd, c.lastFirst, c.ready = off, end, j, true
+			}
+			defer func() { lr277Watch = nil }()
+			var comps [][]byte
+			cfg := repCLStreamConfig{K0: 8, TempDir: t.TempDir(), Emit: func(b []byte) error { comps = append(comps, append([]byte(nil), b...)); return nil },
+				Cut: func(r io.ReaderAt, s []repIXSec) ([]int, error) {
+					mu.Lock()
+					phase = "serial-unit-cut"
+					mu.Unlock()
+					return repMCUnitCutAt(r, s, 4096)
+				},
+				Observe: func(next string) { mu.Lock(); phase = "after-" + next; mu.Unlock() },
+			}
+			x, e := repCLEncodeAt(f, r, cfg)
+			lr277Watch = nil
+			mustOK(t, e)
+			if len(comps) == 0 || len(by) == 0 {
+				t.Fatal("native encoder did not exercise masked views")
+			}
+			l := newRepLab(t, repModePrefer)
+			b := l.s.newRepBuilder(int64(len(data)), nil, nil)
+			defer b.close()
+			rep, e := b.repZ4ManagedParts(repKindCLR, int64(len(data)), x.Meta, comps)
+			mustOK(t, e)
+			wire, e := rep.marshal()
+			mustOK(t, e)
+			id, e := b.finishRep(rep)
+			mustOK(t, e)
+			mustOK(t, b.flush())
+			mustOK(t, b.proof(id, int64(len(data)), sha256.Sum256(data)))
+			t.Logf("LR277 file=%s input=%x wire=%x components=%d", name, sha256.Sum256(data), sha256.Sum256(wire), len(comps))
+			var lines []string
+			for k, c := range by {
+				lines = append(lines, fmt.Sprintf("LR277 file=%s view=%d phase=%s spans=%d patches=%d calls=%d bytes=%d contiguous=%d backward=%d overlap=%d samePatchCursor=%d subreads=%d", name, c.id, k.phase, len(k.view.spans), len(k.view.patches), c.requests, c.bytes, c.contiguous, c.backward, c.overlap, c.samePatchIndex, c.subreads))
+			}
+			sort.Strings(lines)
+			for _, s := range lines {
+				t.Log(s)
+			}
+		})
+	}
+}
