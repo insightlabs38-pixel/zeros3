@@ -1,0 +1,52 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -19079,6 +19079,8 @@
+ 	// replay time, and this field is the only new thing OpenStore adds
+ 	// for M8E.
+ 	snapshotMu sync.RWMutex
++	// Process-local visibility generation, held by snapshotMu.
++	snapshotCatalogGen254 uint64
+ 
+ 	// packSt is the pack locator snapshot (section 4b). It is an
+ 	// acceleration structure rebuilt from the immutable packs at open and
+@@ -59166,12 +59168,17 @@
+ // publishSnapshotFrame is publishSnapshot for an already-encoded, already-
+ // validated descriptor frame (bundle import preserves the exact bytes).
+ func (s *Store) publishSnapshotFrame(id string, data []byte) error {
++	return s.publishSnapshotFrameGen254(id, data, syncDir)
++}
++
++func (s *Store) publishSnapshotFrameGen254(id string, data []byte, syncFolder func(string) error) error {
+ 	dir := filepath.Join(s.root, "snapshots")
+ 	if err := writeFileDurable(filepath.Join(s.root, "tmp"), s.snapshotPath(id), data); err != nil {
+ 		return err
+ 	}
++	s.snapshotCatalogGen254++
+ 	fireTestHook(hookBundleSnapshotWritten)
+-	return syncDir(dir)
++	return syncFolder(dir)
+ }
+ 
+ // scanSnapshots reads every file in store/snapshots/, parsing and fully
+@@ -59714,6 +59721,10 @@
+ // under the same snapshotMu write lock create/list/show/read all
+ // respect, so a concurrent reader can never observe a half-removed file.
+ func (s *Store) deleteSnapshot(id string) error {
++	return s.deleteSnapshotGen254(id, syncDir)
++}
++
++func (s *Store) deleteSnapshotGen254(id string, syncFolder func(string) error) error {
+ 	if !validSnapshotID(id) {
+ 		return fmt.Errorf("%w: %q", errInvalidSnapshot, id)
+ 	}
+@@ -59732,8 +59743,9 @@
+ 		}
+ 		return err
+ 	}
++	s.snapshotCatalogGen254++
+ 	s.maintTouch()
+-	return syncDir(filepath.Join(s.root, "snapshots"))
++	return syncFolder(filepath.Join(s.root, "snapshots"))
+ }
+ 
+ // snapshotSummary is the compact, entry-list-free view of one snapshot

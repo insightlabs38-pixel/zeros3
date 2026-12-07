@@ -1,0 +1,82 @@
+package main
+
+import (
+	"errors"
+	"fmt"
+	"os"
+	"syscall"
+	"testing"
+)
+
+func ma254Token(s *Store) uint64 {
+	s.snapshotMu.RLock()
+	defer s.snapshotMu.RUnlock()
+	return s.snapshotCatalogGen254
+}
+func TestMA254VisibleCatalogGen(t *testing.T) {
+	srv, _, closeFn := newInspectTestServer(t)
+	defer closeFn()
+	s := srv.store
+	id := "00000000-0000-7000-8000-000000000001"
+	transient := "00000000-0000-7000-8000-000000000002"
+	mustPutObject(t, s, "b", "subject", genRandomBytes(254, 31000), "application/octet-stream", nil)
+	d := ma253Publish(t, s, id, "subject")
+	e0 := ma254Token(s)
+	if e0 != 1 {
+		t.Fatal("first publisher", e0)
+	}
+	pins, e := ma253Capture(s, 16)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer ma253Close(pins)
+	_ = ma253Publish(t, s, transient, "subject")
+	mustPutObject(t, s, "b", "ephemeral", genRandomBytes(255, 45000), "application/octet-stream", nil)
+	v, e := s.captureDiagnosticRoots251()
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = s.DeleteObject("b", "ephemeral"); e != nil {
+		t.Fatal(e)
+	}
+	if e = s.deleteSnapshot(transient); e != nil {
+		t.Fatal(e)
+	}
+	if ok, e := ma253Revalidate(s, pins); e != nil || !ok {
+		t.Fatal("endpoint counterexample", ok, e)
+	}
+	if now := ma254Token(s); now != e0+2 {
+		t.Fatal("transient publishes are missing from generation", now, e0)
+	}
+	if _, _, e = s.collectDiagnosticRoots251(v); e != nil {
+		t.Fatal(e)
+	}
+	// The final directory sync can fail after the mutation becomes visible.
+	d.SnapshotID = transient
+	raw, e := encodeSnapshotDescriptor(d)
+	if e != nil {
+		t.Fatal(e)
+	}
+	fault := func(string) error { return syscall.EIO }
+	s.snapshotMu.Lock()
+	e = s.publishSnapshotFrameGen254(transient, raw, fault)
+	s.snapshotMu.Unlock()
+	if !errors.Is(e, syscall.EIO) || ma254Token(s) != e0+3 {
+		t.Fatal("failed acknowledgement did not invalidate", e)
+	}
+	if _, e = os.Stat(s.snapshotPath(transient)); e != nil {
+		t.Fatal("published name invisible", e)
+	}
+	e = s.deleteSnapshotGen254(transient, fault)
+	if !errors.Is(e, syscall.EIO) || ma254Token(s) != e0+4 {
+		t.Fatal("failed remove acknowledgement did not invalidate", e)
+	}
+	if _, e = os.Stat(s.snapshotPath(transient)); !os.IsNotExist(e) {
+		t.Fatal("deleted name remains", e)
+	}
+	e = s.deleteSnapshotGen254(transient, fault)
+	if !errors.Is(e, errNoSuchSnapshot) || ma254Token(s) != e0+4 {
+		t.Fatal("no visible event changed generation", e)
+	}
+	fmt.Println("MA254 transient=rejected post-rename-io-error=invalidates post-unlink-io-error=invalidates no-change=unchanged")
+}
