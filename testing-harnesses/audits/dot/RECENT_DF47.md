@@ -12,3 +12,5 @@
 - MA293 extends MA291 by replacing per-bucket slices with inline head indexes and a single lazy additional-position array. Selected SHA-256: 5063cfbdbcec9dba437e017824f5cd2326f178df6e334fcb588b80eddfcaeb61. Apply [MA293](MA293/patches/selected.patch) after MA291. Decoder, full-byte string/evidence comparisons and stored formats remain.
 
 - MA295 extends MA293 with bounded streaming LIST decode and unchanged full-page/read-versus-parser error ordering. Selected SHA-256: efba7b51ec9b7faac2969ae282263191299658f2ac51350f1d5998c1944ea0f5. Apply [MA295](MA295/patches/selected.patch) after MA293.
+
+- MA296 extends MA295 with a private scratch-only per-page scan visitor; callers still commit counts or delete only after complete enumeration. Selected SHA-256: 2437f6fe4c4af0fa127c5fdbd07dbffa8f799b6502a2cce57d9e621a34d46b86. Apply [MA296](MA296/patches/selected.patch) next.

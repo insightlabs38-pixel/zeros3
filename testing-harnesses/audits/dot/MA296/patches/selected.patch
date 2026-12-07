@@ -1,0 +1,124 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -44533,9 +44533,19 @@
+ // list returns every object under the remote prefix + sub, page by page.
+ func (r *remoteStore) list(ctx context.Context, sub string) ([]remoteListing, error) {
+ 	var out []remoteListing
++	if err := r.listEach296(ctx, sub, func(v remoteListing) { out = append(out, v) }); err != nil {
++		return nil, err
++	}
++	return out, nil
++}
++
++// listEach296 delivers rows from each successful page. Visitors may only
++// collect scratch evidence; commits or deletes wait for the entire scan.
++func (r *remoteStore) listEach296(ctx context.Context, sub string, visit func(remoteListing)) error {
++	root := r.keyRoot()
+ 	token := ""
+ 	for {
+-		q := url.Values{"list-type": {"2"}, "prefix": {r.fullKey(sub)}}
++		q := url.Values{"list-type": {"2"}, "prefix": {root + sub}}
+ 		if token != "" {
+ 			q.Set("continuation-token", token)
+ 		}
+@@ -44552,18 +44562,18 @@
+ 		})
+ 		r.stats.Lists.Add(1)
+ 		if err != nil {
+-			return nil, err
++			return err
+ 		}
+ 		for _, c := range page.Contents {
+-			key, ok := strings.CutPrefix(c.Key, r.keyRoot())
++			key, ok := strings.CutPrefix(c.Key, root)
+ 			t, err := time.Parse(time.RFC3339, c.LastModified)
+ 			if !ok || err != nil {
+ 				continue // not this store's, or of unknown age: never collected
+ 			}
+-			out = append(out, remoteListing{Key: key, Size: c.Size, LastModified: t})
++			visit(remoteListing{Key: key, Size: c.Size, LastModified: t})
+ 		}
+ 		if !page.IsTruncated || page.NextContinuationToken == "" {
+-			return out, nil
++			return nil
+ 		}
+ 		token = page.NextContinuationToken
+ 	}
+@@ -48192,17 +48202,21 @@
+ // create that stopped between its manifest and its registry write), older
+ // than grace. Runs under the owner lock, after the registry was read.
+ func collectOrphanRoots(ctx context.Context, rs *remoteStore, g *remoteRegistry, grace time.Duration, apply bool) (int, error) {
+-	objs, err := rs.list(ctx, remoteRootPrefix)
+-	if err != nil {
+-		return 0, err
+-	}
+-	n := 0
+-	for _, o := range objs {
++	var candidates []remoteListing
++	if err := rs.listEach296(ctx, remoteRootPrefix, func(o remoteListing) {
+ 		if !remoteMetaKeyOK(o.Key) || !strings.HasPrefix(o.Key, remoteRootPrefix) {
+-			continue
++			return
+ 		}
+ 		id := strings.TrimSuffix(strings.TrimPrefix(o.Key, remoteRootPrefix), remoteRootSuffix)
+-		if _, ok := g.root(id); ok || time.Since(o.LastModified) < grace {
++		if _, ok := g.root(id); !ok {
++			candidates = append(candidates, o)
++		}
++	}); err != nil {
++		return 0, err
++	}
++	n := 0
++	for _, o := range candidates {
++		if time.Since(o.LastModified) < grace {
+ 			continue
+ 		}
+ 		n++
+@@ -48951,19 +48965,18 @@
+ 	if err != nil {
+ 		return rep, err
+ 	}
+-	objs, err := rs.list(ctx, "")
+-	if err != nil {
+-		return rep, err
+-	}
+-	rep.LiveObjects = len(live)
+-	for _, o := range objs {
++	var payloads, unreferenced int
++	if err := rs.listEach296(ctx, "", func(o remoteListing) {
+ 		if remoteObjectKeyOK(o.Key) {
+-			rep.PayloadObject++
++			payloads++
+ 			if !live[o.Key] {
+-				rep.Unreferenced++
++				unreferenced++
+ 			}
+ 		}
++	}); err != nil {
++		return rep, err
+ 	}
++	rep.LiveObjects, rep.PayloadObject, rep.Unreferenced = len(live), payloads, unreferenced
+ 	hold := ""
+ 	if (rep.LiveObjects > 0 || rep.PayloadObject > 0) && !opt.ConfirmNoCopies {
+ 		hold = fmt.Sprintf("legacy repository (%d payload objects before management): adopt unmanaged copies with `remote backup create -from COPY`, or state none exist with `remote manage -release-hold -confirm-no-unmanaged-copies`", rep.PayloadObject)
+@@ -49540,13 +49553,14 @@
+ 		rep.ManifestBytes += r.ManifestBytes
+ 	}
+ 	rep.PhysicalObjects, rep.PhysicalBytes = int64(p.objects()), p.bytes()
+-	if objs, err := rs.list(ctx, remoteRootPrefix); err == nil {
+-		for _, o := range objs {
+-			id := strings.TrimSuffix(strings.TrimPrefix(o.Key, remoteRootPrefix), remoteRootSuffix)
+-			if _, ok := g.root(id); !ok {
+-				rep.OrphanManifests++
+-			}
++	orphans := 0
++	if err := rs.listEach296(ctx, remoteRootPrefix, func(o remoteListing) {
++		id := strings.TrimSuffix(strings.TrimPrefix(o.Key, remoteRootPrefix), remoteRootSuffix)
++		if _, ok := g.root(id); !ok {
++			orphans++
+ 		}
++	}); err == nil {
++		rep.OrphanManifests = orphans
+ 	}
+ 	return rep, nil
+ }
