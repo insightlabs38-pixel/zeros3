@@ -1,0 +1,28 @@
+=== RUN   TestMA415TailPositions
+--- PASS: TestMA415TailPositions (0.00s)
+=== RUN   TestMA415NativeTail
+    ma415_group_tail_test.go:116: MA415 prefix_frames 500 tail_only false trial 0 rereads 64 cumulative_us 14978 allocations_B 7454720 final_size 26397 final_entries 564 winners 500
+    ma415_group_tail_test.go:116: MA415 prefix_frames 500 tail_only true trial 1 rereads 64 cumulative_us 1329 allocations_B 145672 final_size 26397 final_entries 564 winners 500
+    ma415_group_tail_test.go:116: MA415 prefix_frames 500 tail_only true trial 2 rereads 64 cumulative_us 1977 allocations_B 147336 final_size 26397 final_entries 564 winners 500
+    ma415_group_tail_test.go:116: MA415 prefix_frames 500 tail_only false trial 3 rereads 64 cumulative_us 9033 allocations_B 7444864 final_size 26397 final_entries 564 winners 500
+    ma415_group_tail_test.go:116: MA415 prefix_frames 500 tail_only false trial 4 rereads 64 cumulative_us 7305 allocations_B 7445592 final_size 26397 final_entries 564 winners 500
+    ma415_group_tail_test.go:116: MA415 prefix_frames 500 tail_only true trial 5 rereads 64 cumulative_us 1053 allocations_B 145176 final_size 26397 final_entries 564 winners 500
+    ma415_group_tail_test.go:116: MA415 prefix_frames 15000 tail_only false trial 0 rereads 64 cumulative_us 972143 allocations_B 192845264 final_size 707897 final_entries 15064 winners 15000
+    ma415_group_tail_test.go:116: MA415 prefix_frames 15000 tail_only true trial 1 rereads 64 cumulative_us 1662 allocations_B 88104 final_size 707897 final_entries 15064 winners 15000
+    ma415_group_tail_test.go:116: MA415 prefix_frames 15000 tail_only true trial 2 rereads 64 cumulative_us 1786 allocations_B 87960 final_size 707897 final_entries 15064 winners 15000
+    ma415_group_tail_test.go:116: MA415 prefix_frames 15000 tail_only false trial 3 rereads 64 cumulative_us 448077 allocations_B 192836688 final_size 707897 final_entries 15064 winners 15000
+    ma415_group_tail_test.go:116: MA415 prefix_frames 15000 tail_only false trial 4 rereads 64 cumulative_us 342143 allocations_B 192837488 final_size 707897 final_entries 15064 winners 15000
+    ma415_group_tail_test.go:116: MA415 prefix_frames 15000 tail_only true trial 5 rereads 64 cumulative_us 2238 allocations_B 88280 final_size 707897 final_entries 15064 winners 15000
+--- PASS: TestMA415NativeTail (2.69s)
+=== RUN   TestB10GroupStaleViews
+--- PASS: TestB10GroupStaleViews (7.27s)
+=== RUN   TestB9FrameScan
+--- PASS: TestB9FrameScan (0.02s)
+=== RUN   TestB9GroupedLifecycle
+--- PASS: TestB9GroupedLifecycle (3.32s)
+=== RUN   TestB9ConcurrentGrouped
+--- PASS: TestB9ConcurrentGrouped (1.90s)
+=== RUN   TestB9CrossProcess
+--- PASS: TestB9CrossProcess (1.52s)
+PASS
+ok  	zeros3	17.789s
