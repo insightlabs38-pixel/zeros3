@@ -1,0 +1,31 @@
+//go:build df50pop
+
+package main
+
+// DF50 research helper: writes a small text-history corpus into DF50_STORE (closed afterwards).
+// go test -tags df50pop -run '^TestDF50Populate$' -count=1 .
+
+import (
+	"fmt"
+	"os"
+	"testing"
+)
+
+func TestDF50Populate(t *testing.T) {
+	root := os.Getenv("DF50_STORE")
+	if root == "" {
+		t.Skip("DF50_STORE unset")
+	}
+	s, err := OpenStore(root)
+	mustOK(t, err)
+	defer s.Close()
+	_ = s.CreateBucket("b")
+	for f := range 6 {
+		v := b5Text(uint64(5100+f), 300<<10)
+		for e := range 5 {
+			_, err := s.PutObject("b", fmt.Sprintf("doc%d", f), v, "text/plain", nil)
+			mustOK(t, err)
+			v = b5Mutate(v, uint64(5200+10*f+e), 30)
+		}
+	}
+}
