@@ -1,0 +1,22 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -82058,15 +82058,15 @@
+ }
+ 
+ // Port source: zeros3-z3/zstdz3/bits.go
+-func repZSnewRevReader(b []byte) (*repZSrevReader, error) {
++func repZSnewRevReader(b []byte) (repZSrevReader, error) {
+ 	if len(b) == 0 {
+-		return nil, repZScorrupt("empty bitstream")
++		return repZSrevReader{}, repZScorrupt("empty bitstream")
+ 	}
+ 	last := b[len(b)-1]
+ 	if last == 0 {
+-		return nil, repZScorrupt("bitstream without end marker")
++		return repZSrevReader{}, repZScorrupt("bitstream without end marker")
+ 	}
+-	return &repZSrevReader{b: b, pos: (len(b)-1)*8 + bits.Len8(last) - 1}, nil
++	return repZSrevReader{b: b, pos: (len(b)-1)*8 + bits.Len8(last) - 1}, nil
+ }
+ 
+ // Port source: zeros3-z3/zstdz3/bits.go
