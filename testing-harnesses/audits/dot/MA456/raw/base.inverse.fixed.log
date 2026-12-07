@@ -1,0 +1,76 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA455Entropy/Parse/lua/3         	       6	  18953261 ns/op	  19.65 MB/s	 9502656 B/op	    5197 allocs/op
+BenchmarkMA455Entropy/Parse/lua/3         	       6	  17995104 ns/op	  20.69 MB/s	 9502661 B/op	    5197 allocs/op
+BenchmarkMA455Entropy/Parse/lua/9         	       6	  19519476 ns/op	  17.05 MB/s	 9057994 B/op	    6592 allocs/op
+BenchmarkMA455Entropy/Parse/lua/9         	       7	  18179857 ns/op	  18.30 MB/s	 9057995 B/op	    6592 allocs/op
+BenchmarkMA455Entropy/Parse/nginx/3       	       3	  36407563 ns/op	  15.22 MB/s	14766170 B/op	   13250 allocs/op
+BenchmarkMA455Entropy/Parse/nginx/3       	       3	  35584639 ns/op	  15.57 MB/s	14766170 B/op	   13250 allocs/op
+BenchmarkMA455Entropy/Parse/nginx/9       	       4	  28818147 ns/op	  15.71 MB/s	13643804 B/op	   11627 allocs/op
+BenchmarkMA455Entropy/Parse/nginx/9       	       3	  35114514 ns/op	  12.90 MB/s	13642104 B/op	   11627 allocs/op
+BenchmarkMA455Entropy/Parse/zlib/3        	       4	 106359880 ns/op	  12.25 MB/s	15686576 B/op	   18572 allocs/op
+BenchmarkMA455Entropy/Parse/zlib/3        	       3	  39616454 ns/op	  32.89 MB/s	15684853 B/op	   18572 allocs/op
+BenchmarkMA455Entropy/Parse/zlib/9        	       4	  30429524 ns/op	  40.51 MB/s	16648288 B/op	   19439 allocs/op
+BenchmarkMA455Entropy/Parse/zlib/9        	       4	  28599523 ns/op	  43.10 MB/s	16648284 B/op	   19439 allocs/op
+BenchmarkMA455Entropy/Parse/curl/3        	       4	  32101761 ns/op	  18.55 MB/s	15347148 B/op	   14491 allocs/op
+BenchmarkMA455Entropy/Parse/curl/3        	       4	  31585085 ns/op	  18.86 MB/s	15347136 B/op	   14491 allocs/op
+BenchmarkMA455Entropy/Parse/curl/9        	       4	  29873692 ns/op	  17.42 MB/s	16156028 B/op	   19595 allocs/op
+BenchmarkMA455Entropy/Parse/curl/9        	       3	  34418690 ns/op	  15.12 MB/s	16156032 B/op	   19595 allocs/op
+BenchmarkMA456Build/lua/3                 	     199	    618036 ns/op	  981888 B/op	      72 allocs/op
+BenchmarkMA456Build/lua/3                 	     199	    591731 ns/op	  981888 B/op	      72 allocs/op
+BenchmarkMA456Build/lua/9                 	     210	    543785 ns/op	  849984 B/op	      98 allocs/op
+BenchmarkMA456Build/lua/9                 	     229	    521159 ns/op	  849984 B/op	      98 allocs/op
+BenchmarkMA456Build/nginx/3               	      78	   1501988 ns/op	 2331776 B/op	     180 allocs/op
+BenchmarkMA456Build/nginx/3               	      87	   1445648 ns/op	 2331776 B/op	     180 allocs/op
+BenchmarkMA456Build/nginx/9               	     121	    998144 ns/op	 1531840 B/op	     178 allocs/op
+BenchmarkMA456Build/nginx/9               	     100	   1015172 ns/op	 1531840 B/op	     178 allocs/op
+BenchmarkMA456Build/zlib/3                	      86	   1522460 ns/op	 2310528 B/op	     276 allocs/op
+BenchmarkMA456Build/zlib/3                	      58	   5464173 ns/op	 2310528 B/op	     276 allocs/op
+BenchmarkMA456Build/zlib/9                	      52	   2053360 ns/op	 2089152 B/op	     300 allocs/op
+BenchmarkMA456Build/zlib/9                	      92	   1578214 ns/op	 2089152 B/op	     300 allocs/op
+BenchmarkMA456Build/curl/3                	      62	   1893439 ns/op	 2544192 B/op	     198 allocs/op
+BenchmarkMA456Build/curl/3                	      76	   1788458 ns/op	 2544192 B/op	     198 allocs/op
+BenchmarkMA456Build/curl/9                	      67	   1943698 ns/op	 2698176 B/op	     292 allocs/op
+BenchmarkMA456Build/curl/9                	      79	   2162881 ns/op	 2698176 B/op	     292 allocs/op
+PASS
+ok  	zeros3	4.459s
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA455Entropy/Parse/lua/3         	       6	  20197421 ns/op	  18.44 MB/s	 9502656 B/op	    5197 allocs/op
+BenchmarkMA455Entropy/Parse/lua/3         	       6	  17985022 ns/op	  20.71 MB/s	 9502658 B/op	    5197 allocs/op
+BenchmarkMA455Entropy/Parse/lua/9         	       6	  17019076 ns/op	  19.55 MB/s	 9058000 B/op	    6592 allocs/op
+BenchmarkMA455Entropy/Parse/lua/9         	       5	  37980574 ns/op	   8.76 MB/s	 9057996 B/op	    6592 allocs/op
+BenchmarkMA455Entropy/Parse/nginx/3       	       1	 221529437 ns/op	   2.50 MB/s	14766176 B/op	   13250 allocs/op
+BenchmarkMA455Entropy/Parse/nginx/3       	       3	  38799536 ns/op	  14.28 MB/s	14766176 B/op	   13250 allocs/op
+BenchmarkMA455Entropy/Parse/nginx/9       	       4	  28625994 ns/op	  15.82 MB/s	13643808 B/op	   11627 allocs/op
+BenchmarkMA455Entropy/Parse/nginx/9       	       4	  27190568 ns/op	  16.66 MB/s	13642108 B/op	   11627 allocs/op
+BenchmarkMA455Entropy/Parse/zlib/3        	       4	  29424619 ns/op	  44.28 MB/s	15686584 B/op	   18572 allocs/op
+BenchmarkMA455Entropy/Parse/zlib/3        	       4	  29637106 ns/op	  43.96 MB/s	15684860 B/op	   18572 allocs/op
+BenchmarkMA455Entropy/Parse/zlib/9        	       4	  28367401 ns/op	  43.46 MB/s	16648288 B/op	   19439 allocs/op
+BenchmarkMA455Entropy/Parse/zlib/9        	       4	  32045448 ns/op	  38.47 MB/s	16648284 B/op	   19439 allocs/op
+BenchmarkMA455Entropy/Parse/curl/3        	       4	  32551624 ns/op	  18.30 MB/s	15347136 B/op	   14491 allocs/op
+BenchmarkMA455Entropy/Parse/curl/3        	       4	  31481292 ns/op	  18.92 MB/s	15347148 B/op	   14491 allocs/op
+BenchmarkMA455Entropy/Parse/curl/9        	       4	  30302046 ns/op	  17.17 MB/s	16156032 B/op	   19595 allocs/op
+BenchmarkMA455Entropy/Parse/curl/9        	       4	  29604143 ns/op	  17.57 MB/s	16156024 B/op	   19595 allocs/op
+BenchmarkMA456Build/lua/3                 	     200	    595064 ns/op	  981888 B/op	      72 allocs/op
+BenchmarkMA456Build/lua/3                 	     194	    610834 ns/op	  981888 B/op	      72 allocs/op
+BenchmarkMA456Build/lua/9                 	     223	    537536 ns/op	  849984 B/op	      98 allocs/op
+BenchmarkMA456Build/lua/9                 	     228	    529303 ns/op	  849984 B/op	      98 allocs/op
+BenchmarkMA456Build/nginx/3               	      79	   3738604 ns/op	 2331776 B/op	     180 allocs/op
+BenchmarkMA456Build/nginx/3               	      61	   1876546 ns/op	 2331776 B/op	     180 allocs/op
+BenchmarkMA456Build/nginx/9               	      90	   1116523 ns/op	 1531840 B/op	     178 allocs/op
+BenchmarkMA456Build/nginx/9               	     100	   1139430 ns/op	 1531840 B/op	     178 allocs/op
+BenchmarkMA456Build/zlib/3                	      75	   1756233 ns/op	 2310528 B/op	     276 allocs/op
+BenchmarkMA456Build/zlib/3                	      66	   1820853 ns/op	 2310528 B/op	     276 allocs/op
+BenchmarkMA456Build/zlib/9                	      75	   1503719 ns/op	 2089152 B/op	     300 allocs/op
+BenchmarkMA456Build/zlib/9                	      97	   2038222 ns/op	 2089152 B/op	     300 allocs/op
+BenchmarkMA456Build/curl/3                	      74	   1779186 ns/op	 2544192 B/op	     198 allocs/op
+BenchmarkMA456Build/curl/3                	      81	   1725895 ns/op	 2544192 B/op	     198 allocs/op
+BenchmarkMA456Build/curl/9                	      68	   1950776 ns/op	 2698176 B/op	     292 allocs/op
+BenchmarkMA456Build/curl/9                	      73	   1928607 ns/op	 2698176 B/op	     292 allocs/op
+PASS
+ok  	zeros3	4.371s

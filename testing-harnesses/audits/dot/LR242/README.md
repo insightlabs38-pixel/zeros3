@@ -1,0 +1,13 @@
+# LR242: can a fixed-width lookup emit two Zstandard literals?
+**Not selected.** Relative to the same buffered reader with a one-output table, the warm two-output kernel sometimes wins (Lua/nginx/curl -3, 8–14%) and sometimes loses (curl -9, 14%). Rebuilding one table per actual tree made every case 3–38% slower. Added table entries totaled 74,752–179,200 bytes per fixture, not persistent storage. The prototype is intentionally not installed in the engine.
+
+## Source transfer
+- [RFC 8878 §§3.1.1.3.1.6 and 4.2](https://www.rfc-editor.org/rfc/rfc8878.html) fixes the existing reverse stream/marker contract. The four streams are independent; useful for instruction parallelism without new format.
+- [Tradeoff Between Speed and Memory Requirements for Decoding of Prefix-Free Codes](https://www.mdpi.com/1999-4893/19/1/5) compares decode-table width and carrying partial codes. The immediate narrower question here is how many actual lookups can be eliminated at the existing maximum length, with no partial-code state.
+- [PivCo-Huffman, June 2026](https://marcinzukowski.github.io/pivco-huffman/paper-1.0/ph.html) reorganizes the coded representation for SIMD. Its optimized tree/bit-plane path is not a drop-in reinterpretation of archived backwards literal streams. It may merit a different, reversible inner representation test with real storage economics.
+- [Massively Parallel Algorithms for Huffman Coding, October 2026](https://arxiv.org/html/2610.09157v1) targets parallel tree/codeword construction, not this established decode loop. [Engineering a Faster Huffman Decoder, DCC 2026](https://ieeexplore.ieee.org/abstract/document/11510463) was abstract-only here; its reported word-based corpus result is not used as data for Zstandard.
+
+## Independent native prototype
+One extra packed word per existing decode index emits one or two complete symbols. It eliminated 13.7–26.8% of lookup iterations on the eight authentic MA455 fixtures; exact output and under/over-length handling matched stock. Includes a fallback for the original short tail. No external code was imported.
+
+Use MA455 make-fixtures.py/fixtures.sha256 and ma455_entropy_test.go. Start from the optional MA455 buffered source `63ac616e0dfe031fae514ac5173a612a3a8f0f3bf374288ee6c3cc17a9457434` so the one-symbol control has the same bit reader. `go test -run '^TestLR242PairHuffman$' -v -count=1`; `go test -run '^$' -bench '^BenchmarkLR242PairHuffman$' -cpu=1 -benchmem -benchtime=100ms -count=3`. Warm table reuse and table-plus-decode are separate; this is a scoped screen in one process order, not a service benchmark. Positive next test: interleave four existing streams without adding a new table; quantify end-to-end wins, not just lookup counts.

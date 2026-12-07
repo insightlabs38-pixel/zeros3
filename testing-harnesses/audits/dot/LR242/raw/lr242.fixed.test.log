@@ -1,0 +1,28 @@
+=== RUN   TestLR242PairHuffman
+=== RUN   TestLR242PairHuffman/lua/3
+    lr242_pair_huffman_test.go:92: literals=91639 pairs=16248 unique_trees=12 extra_entry_B=74752 symbol_elided_lookups=0.177
+=== RUN   TestLR242PairHuffman/lua/9
+    lr242_pair_huffman_test.go:92: literals=91126 pairs=13637 unique_trees=24 extra_entry_B=89088 symbol_elided_lookups=0.150
+=== RUN   TestLR242PairHuffman/nginx/3
+    lr242_pair_huffman_test.go:92: literals=80368 pairs=16264 unique_trees=27 extra_entry_B=98304 symbol_elided_lookups=0.202
+=== RUN   TestLR242PairHuffman/nginx/9
+    lr242_pair_huffman_test.go:92: literals=86071 pairs=17915 unique_trees=34 extra_entry_B=111616 symbol_elided_lookups=0.208
+=== RUN   TestLR242PairHuffman/zlib/3
+    lr242_pair_huffman_test.go:92: literals=155719 pairs=23749 unique_trees=30 extra_entry_B=135424 symbol_elided_lookups=0.153
+=== RUN   TestLR242PairHuffman/zlib/9
+    lr242_pair_huffman_test.go:92: literals=124734 pairs=17029 unique_trees=49 extra_entry_B=129280 symbol_elided_lookups=0.137
+=== RUN   TestLR242PairHuffman/curl/3
+    lr242_pair_huffman_test.go:92: literals=167141 pairs=44765 unique_trees=31 extra_entry_B=154624 symbol_elided_lookups=0.268
+=== RUN   TestLR242PairHuffman/curl/9
+    lr242_pair_huffman_test.go:92: literals=143612 pairs=34632 unique_trees=55 extra_entry_B=179200 symbol_elided_lookups=0.241
+--- PASS: TestLR242PairHuffman (0.05s)
+    --- PASS: TestLR242PairHuffman/lua/3 (0.01s)
+    --- PASS: TestLR242PairHuffman/lua/9 (0.00s)
+    --- PASS: TestLR242PairHuffman/nginx/3 (0.00s)
+    --- PASS: TestLR242PairHuffman/nginx/9 (0.00s)
+    --- PASS: TestLR242PairHuffman/zlib/3 (0.01s)
+    --- PASS: TestLR242PairHuffman/zlib/9 (0.01s)
+    --- PASS: TestLR242PairHuffman/curl/3 (0.01s)
+    --- PASS: TestLR242PairHuffman/curl/9 (0.01s)
+PASS
+ok  	zeros3	0.057s

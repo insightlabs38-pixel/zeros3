@@ -1,0 +1,11 @@
+# MA456: compact FSE inverse rows
+**Keep as an independent allocation candidate.** Do not include it in the selected chain until hot predecessor and current served-range costs are separated. Reversible Zstandard stores no new bytes.
+
+The old threshold at 128 predecessor calls builds a table for every symbol, including absent and singleton rows. The candidate uses one 16-bit slot per symbol (absent, singleton state, or multi-state row), skips empty rows, and clamps each populated interval before filling. It still chooses the highest baseline not exceeding the next state, including exact holes. The threshold is unchanged. This combines shape and fill changes; today's timing does not attribute individual gains.
+
+- **Exactness:** 7,300,384 symbol × next-state cases from the eight authentic fixtures matched an independent binary-search oracle for state, bits, bit count and no choice. All eight compressed archives rebuilt identically and the plaintext matched.
+- **Rows:** modeled inverse table data fell 25.1–43.9% per fixture, before allocator rounding and excluding noninverse state. Some cell opportunities are counted in isolated tables that may not become hot; the next point is observed.
+- **Actual native parse:** aggregate allocated bytes fell 3.2–6.6% on all eight fixture cells; allocation counts rose by 36–161. Wall time was noisy and does not establish a serving gain. Isolated construction median fell 41.9–53.6% in the pooled matched receipts, with order outliers; 6/8 cases were faster in both orders.
+- Base `5c28820eead7f5248225849c8c23af1a99b3262227c8e6d57614d5a0252d08ac`; patched `7551671e4879355cbbce3accffb4e7860ca2e90989693d93e71b992c352866b3`. Keep as a reusable patch, not a policy/format change.
+
+Reproduce using MA455 fixture instructions and ma455_entropy_test.go alongside ma456_inverse_test.go. Run `go test -run '^TestMA45[56]' -v -count=1` then `go test -run '^$' -bench '^BenchmarkMA45[56]' -skip '^BenchmarkMA455Entropy/Huff' -cpu=1 -benchmem -benchtime=100ms -count=2` in A/B then B/A process order. Use compare_go_bench.py on the chronologically concatenated variant results. The full parse command intentionally disables the separate sequence match model.
