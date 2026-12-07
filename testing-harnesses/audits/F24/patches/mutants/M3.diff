@@ -1,0 +1,29 @@
+diff --git a/zeros3.go b/zeros3.go
+index 8848eeca..8a74e808 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -16759,6 +16759,12 @@ func (j *Journal) appendFrames(recs []journalFrameIn) (uint64, error) {
+ 			j.groupBuffer = frames[:0]
+ 		}
+ 	}
++	// F24 mutant M3: the fsync that should follow this group's write runs before it, so it only makes
++	// the previous group durable; this group is acknowledged before any fsync covers it.
++	if err := j.syncFile(); err != nil {
++		j.poisoned = fmt.Errorf("journal: sync failed: %w", err)
++		return 0, j.poisoned
++	}
+ 	if n, err := j.writeFrames(frames); err != nil {
+ 		// The caller gets the rollback's outcome too: whether the journal on
+ 		// disk still ends at the last acknowledged frame decides what the next
+@@ -16773,11 +16779,6 @@ func (j *Journal) appendFrames(recs []journalFrameIn) (uint64, error) {
+ 		}
+ 		return 0, rerr
+ 	}
+-	fireTestHook(hookAfterJournalWriteBeforeSync)
+-	if err := j.syncFile(); err != nil {
+-		j.poisoned, _ = j.rollback(fmt.Errorf("journal: sync failed: %w", err), len(frames))
+-		return 0, j.poisoned
+-	}
+ 	// The frames are durable: advance the cursor before anything else can run
+ 	// (a panic in the hook below must not leave the cursor behind durable
+ 	// bytes, or the next append would overwrite them).

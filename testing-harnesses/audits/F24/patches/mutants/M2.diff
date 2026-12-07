@@ -1,0 +1,22 @@
+diff --git a/zeros3.go b/zeros3.go
+index 8848eeca..c81ee26a 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -16474,7 +16474,7 @@ func journalGroupFrames(body []byte, first uint64, count int, visit func(journal
+ 		seq, typ := binary.BigEndian.Uint64(body[8:16]), body[6]
+ 		if n > maxJournalPayload || end > int64(len(body)) || seq != first+uint64(i) || string(body[:4]) != journalMagic ||
+ 			binary.BigEndian.Uint16(body[4:6]) != journalFrameVersion || body[7] != 0 || !journalKnownType(typ) ||
+-			(visit == nil && binary.BigEndian.Uint32(body[end-4:end]) != crc32.Checksum(body[:end-4], castagnoliTable)) {
++			(false && visit == nil && binary.BigEndian.Uint32(body[end-4:end]) != crc32.Checksum(body[:end-4], castagnoliTable)) { // F24 mutant M2
+ 			return false
+ 		}
+ 		if visit != nil {
+@@ -17559,7 +17559,7 @@ func scanJournalRange(f io.ReaderAt, start, end int64, previous uint64, keep boo
+ 		}
+ 		payload := rest[:plen]
+ 		crc := crc32.Update(crc32.Checksum(hdr[:], castagnoliTable), castagnoliTable, payload)
+-		if crc != binary.BigEndian.Uint32(rest[plen:]) {
++		if false && crc != binary.BigEndian.Uint32(rest[plen:]) { // F24 mutant M2
+ 			return stop(journalCauseCRC, false, fmt.Sprintf("journal: corrupt at offset %d: crc mismatch (seq=%d)", offset, seq))
+ 		}
+ 		if seq != lastSeq+1 {

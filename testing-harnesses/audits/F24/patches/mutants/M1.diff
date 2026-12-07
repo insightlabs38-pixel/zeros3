@@ -1,0 +1,11 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -27568,7 +27568,7 @@
+ 	// never served from or applied to the current object (F23-013). "null",
+ 	// the version id of an unversioned object, still names the current object,
+ 	// exactly as handleDeleteObjects treats it.
+-	if vs, named := mpQuery["versionId"]; named && key != "" &&
++	if vs, named := mpQuery["versionId"]; named && key != "" && false &&
+ 		(r.Method == http.MethodGet || r.Method == http.MethodHead || r.Method == http.MethodDelete) {
+ 		if len(vs) > 1 || (vs[0] != "" && vs[0] != "null") {
+ 			if r.Method == http.MethodHead {

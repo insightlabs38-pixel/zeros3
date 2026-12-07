@@ -1,0 +1,38 @@
+status=200 len=0 sha=e3b0c44298fc1c14 etag="af1097592bef70cf1acfdb1182f5d8f3"
+status=200 len=0 sha=e3b0c44298fc1c14 etag="57a89372505d334830e7c5592feb234a"
+status=200 len=0 sha=e3b0c44298fc1c14 etag="af1097592bef70cf1acfdb1182f5d8f3"
+--- versions before (pruning to 0 keeps only the current row)
+[
+  {
+    "version_id": "01a250b8-041f-77f1-9a0e-6bc042887458",
+    "size": 1440,
+    "etag": "57a89372505d334830e7c5592feb234a",
+    "content_type": "application/octet-stream",
+    "timestamp": "",
+    "status": "current"
+  }
+]
+
+--- DELETE ?versionId=nonexistent-0000 (an id the store never issued)
+status=400 len=276 sha=a4043d321d0c9ab6 etag=
+--- GET current right after
+status=200 len=1440 sha=4f6679db7ad01ebb etag="57a89372505d334830e7c5592feb234a"
+status=200 len=0 sha=e3b0c44298fc1c14 etag="57a89372505d334830e7c5592feb234a"
+--- versions after the next passes
+[
+  {
+    "version_id": "01a250b8-041f-77f1-9a0e-6bc042887458",
+    "size": 1440,
+    "etag": "57a89372505d334830e7c5592feb234a",
+    "content_type": "application/octet-stream",
+    "timestamp": "",
+    "status": "current"
+  }
+]
+
+--- GET after the passes
+status=200 len=1440 sha=4f6679db7ad01ebb etag="57a89372505d334830e7c5592feb234a"
+maintenance passes logged: 4
+--- restore attempt with the server stopped
+VERSION-ID                             STATUS             SIZE TIMESTAMP                      ETAG
+01a250b8-041f-77f1-9a0e-6bc042887458   current            1440 -                              57a89372505d334830e7c5592feb234a

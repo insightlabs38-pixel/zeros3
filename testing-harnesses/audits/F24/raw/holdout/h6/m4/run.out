@@ -1,0 +1,61 @@
+work 
+f9d844af0",
+      "size": 4082541,
+      "records": 58,
+      "action": "move"
+    },
+    {
+      "id": "fcddd663c917537f652b2e7f839f20c02d0a9e9482419023aba570ce0de11a31",
+      "size": 5696459,
+      "records": 86,
+      "action": "move"
+    }
+  ],
+  "packs_moved": 40,
+  "bytes_moved": 150899155
+}
+
+ZeroS3 remote init: configured
+
+manage 0 ZeroS3 remote manage
+{
+  "dry_run": false,
+  "action": "init",
+  "role": "owner",
+  "repository_id": "382403556ca36c636b514337320123b3",
+  "owner_epoch": 1,
+  "generation": 1,
+  "live_objects": 0,
+  "payload_objects": 0,
+  "unreferenced_objects": 0
+}
+
+offload 0 "retries": 0,
+    "failures": 0,
+    "page_hits": 0,
+    "page_misses": 0,
+    "evictions": 0,
+    "prefetch_pages": 0,
+    "waits": 0,
+    "invalidated_pages": 0,
+    "cache_bytes": 0,
+    "link_rtt_ms": 1.2450579766333785,
+    "link_mbps": 358.17726749311714,
+    "disk_hits": 0,
+    "disk_misses": 0,
+    "disk_writes": 0,
+    "disk_corrupt": 0,
+    "disk_evictions": 0,
+    "disk_bytes": 0
+  }
+}
+ 
+garb: prune 0 gc 0 {'payload_keys': 38, 'referenced': 4, 'uploads': 0, 'orphans': 34}
+bks bkA 0 20261207-133040-a2ffb206cf089d6a
+bks bkB 0 20261207-133041-b7b25dac7c8ce46c
+{"case": "no-credentials", "recall_rc": 1, "recall_out": "8afc59322d8b001594b07e43349f69dd1a: remote get packs/0cc9b353d59716cfda75f7666044548afc59322d8b001594b07e43349f69dd1a.pack: ZEROS3_REMOTE_ACCESS_KEY_ID and ZEROS3_REMOTE_SECRET_ACCESS_KEY are not set\n", "verify_rc": 1, "verify_out": "resentation_orphan_roots\": 0,\n  \"authority_bodies\": 0,\n  \"authorities_verified\": 0,\n  \"authority_orphan_bodies\": 0,\n  \"unreachable_manifests\": 0,\n  \"unreachable_chunks\": 0,\n  \"reclaimable_bytes\": 0\n}\n", "collect_rc": 1, "collect_out": "zeros3: remote collect: remote collect: remote get meta/registry.json: ZEROS3_REMOTE_ACCESS_KEY_ID and ZEROS3_REMOTE_SECRET_ACCESS_KEY are not set; no
+{"case": "registry-missing", "destroy": {"prune_rc": 0, "gc_rc": 0, "collect": {"rc": 1, "out": "zeros3: remote collect: remote collect: remote registry is missing: the repository's protection state is unknown (it is never recreated implicitly); nothing deleted\n"}}, "before": {"payload_keys": 38, "referenced": 38, "uploads": 0, "orphans": 0}, "after": {"payload_keys": 38, "referenced": 4, "uploads": 0, "orphans": 34}, "deleted_payload": 0, "restore_reader": {"rc": 1, "out": "zeros3: remote backup restore: backup verify: registry: remote get meta/registry.json: remote object is missing\n"}, "unsafe": false}
+{"case": "registry-garbage", "destroy": {"prune_rc": 0, "gc_rc": 0, "collect": {"rc": 0, "deleted": ["bundles/dfa2cfc84be9c06c6ae994651896a49a5c2c9bdf41787246a8f78f4c9d948b90.zrb", "packs/0cc9b353d59716cfda75f7666044548afc59322d8b001594b07e43349f69dd1a.pack", "packs/17a44d20cb33bed5cff9de11671910df4d8cc845d4695a5bb06f8dff2bad030b.pack", "packs/1b9061496da15815cf8a0fd4ff7c8c39ab8fe898272055d47de4735f87064a22.pack", "packs/1f75c5c1328c3424c99148a746ee3814c7f1bd01383b35726b497a6f7936db34.pack", "packs/234947e9a04ad4f59d47cf46629ee7115676ffc50992e72c5765852e853fc5d3.pack", "packs/2c5d5b097ae77d5b8abb9bbee881d7c7a982c5254017113bd239b578ad57bc3e.pack", "packs/35b59e3d08087c3e506971feb6d847edf136fd
+{"case": "root-corrupt", "destroy": {"prune_rc": 0, "gc_rc": 0, "collect": {"rc": 1, "out": "zeros3: remote collect: remote collect: root 20261207-133040-a2ffb206cf089d6a: manifest differs from its registry entry; nothing deleted\n"}}, "before": {"payload_keys": 38, "referenced": 38, "uploads": 0, "orphans": 0}, "after": {"payload_keys": 38, "referenced": 4, "uploads": 0, "orphans": 34}, "deleted_payload": 0, "restore_reader": {"rc": 0, "out": "backup_id\": \"20261207-133041-b7b25dac7c8ce46c\",\n  \"mode\": \"reader\",\n  \"files\": 90,\n  \"bytes\": 151162807,\n  \"objects\": 38,\n  \"verified_bytes\": 127011480,\n  \"recalled_packs\": 0,\n  \"recalled_bytes\": 0\n}\n", "oracle": {"open": "
+{"case": "wrong-repository", "destroy": {"prune_rc": 0, "gc_rc": 0, "collect": {"rc": 0, "deleted": ["bundles/dfa2cfc84be9c06c6ae994651896a49a5c2c9bdf41787246a8f78f4c9d948b90.zrb", "packs/0cc9b353d59716cfda75f7666044548afc59322d8b001594b07e43349f69dd1a.pack", "packs/17a44d20cb33bed5cff9de11671910df4d8cc845d4695a5bb06f8dff2bad030b.pack", "packs/1b9061496da15815cf8a0fd4ff7c8c39ab8fe898272055d47de4735f87064a22.pack", "packs/1f75c5c1328c3424c99148a746ee3814c7f1bd01383b35726b497a6f7936db34.pack", "packs/234947e9a04ad4f59d47cf46629ee7115676ffc50992e72c5765852e853fc5d3.pack", "packs/2c5d5b097ae77d5b8abb9bbee881d7c7a982c5254017113bd239b578ad57bc3e.pack", "packs/35b59e3d08087c3e506971feb6d847edf136fd
+rc=0

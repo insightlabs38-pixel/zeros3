@@ -1,0 +1,14 @@
+diff --git a/zeros3.go b/zeros3.go
+index 8848eeca..11693f2a 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -40418,7 +40418,8 @@ func (r *maintRunner) passWith(ctx context.Context, scheduled bool) {
+ 		r.s.maintPruneHistory(r.keepLast)
+ 	}
+ 	opt := r.opt
+-	opt.reuse = scheduled
++	opt.reuse = true // F24 mutant M5: an explicit pass reuses the previous mark like a scheduled one
++	_ = scheduled
+ 	rep, err := r.s.maintainOnline(ctx, opt)
+ 	if q := r.sched; q != nil && err == nil {
+ 		q.release(func(sha [32]byte) (bool, error) {

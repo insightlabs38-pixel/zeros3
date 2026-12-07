@@ -662,6 +662,45 @@ def multipart_orphans():
              collect_rc=c['rc'], collect_aborted=(c.get('out') or ''), after_collect=o3, oracle=o, unsafe=bad_oracle(o))
 
 
+def big_exact(store):
+    """The 40 MiB object written outside the ledger (zz-big) read back through a fresh serve and compared byte for byte."""
+    s = L.Serve(ZBIN, store, W, log=os.path.join(W, 'serve.log'))
+    out = os.path.join(W, 'big.get')
+    if os.path.exists(out):
+        os.remove(out)
+    r = L.c24(W, 'raw', '-m', 'GET', '-p', '/f24/zz-big', '-o', out, timeout=300)
+    s.term()
+    ok = os.path.exists(out) and L.sha_file(out) == L.sha_file(os.path.join(W, 'big.bin'))
+    return {'exact': ok, 'raw': r.stdout.strip()[:80]}
+
+
+def multipart_orphans2():
+    """Corrected multipart case (v1 cut only the early small packs and its oracle counted the harness's own zz-big
+    PUT as invented): cuts spread over every socket write of an uncut offload, the incomplete multipart uploads the
+    endpoint keeps are counted after each cut, and zz-big is compared byte for byte after rerun and collect."""
+    fresh('mp')
+    n, rc0 = count_matches(['remote', 'offload', '-store', STORE, '-apply', '-json'], NET, 'socket:')
+    print(f'== mpu2: {n} socket writes in an uncut offload (rc {rc0})', flush=True)
+    for frac in (0.1, 0.3, 0.5, 0.6, 0.7, 0.8, 0.9, 0.97):
+        k = max(1, int(n * frac))
+        fresh('mp')
+        lg = os.path.join(W, f'mp2.k{k}.cut')
+        r = z('remote', 'offload', '-store', STORE, '-apply', '-json', cut=['-sys', NET, '-path', 'socket:', '-log', lg, '-at', str(k), '-mode', 'kill'])
+        _, acted, fin = L.cutlog_reached(lg)
+        o1 = orphans()
+        r2 = z('remote', 'offload', '-store', STORE, '-apply', '-json')
+        o2 = orphans()
+        c = collect('0s')
+        o3 = orphans()
+        o = oracle(STORE, [LED])
+        viol = {k2: v for k2, v in (o.get('violations') or {}).items() if k2 != 'invented_key' or v != 1}
+        b = big_exact(STORE)
+        frow(f'mpu2-k{k}', of=n, reached=acted, rc=r.returncode, after_cut=o1, rerun_rc=r2.returncode, after_rerun=o2,
+             collect_rc=c['rc'], collect=c, after_collect=o3, oracle=o, big=b,
+             note='invented_key zz-big is the harness PUT outside the ledger; checked byte for byte instead',
+             unsafe=bool(viol) or o.get('open') != 'ok' or bool(o.get('verify_bad')) or not b['exact'])
+
+
 if __name__ == '__main__' and sys.argv[1] == 'faults':
     setup()
     make_garb()
@@ -669,5 +708,5 @@ if __name__ == '__main__' and sys.argv[1] == 'faults':
     for f in sys.argv[2:]:
         {'lostack-bkcreate': lostack_bkcreate, 'lostack-release': lostack_release, 'lostack-takeover': lostack_takeover,
          'lostack-offload': lambda: lostack_payload('offload'), 'lostack-collect': lambda: lostack_payload('collect'),
-         'read': read_faults, 'identity': creds_and_identity, 'mpu': multipart_orphans}[f]()
+         'read': read_faults, 'identity': creds_and_identity, 'mpu': multipart_orphans, 'mpu2': multipart_orphans2}[f]()
     stop_all()
