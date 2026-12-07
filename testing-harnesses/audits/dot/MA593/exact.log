@@ -1,0 +1,174 @@
+=== RUN   TestMA486RecipeIdentity
+=== RUN   TestMA486RecipeIdentity/pa_snappy_v2.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=6845438dc4ad0a8b56587d87b872af3d773136be44a8f3db88b50691b1a31161 producer=pa_snappy_v2.parquet
+=== RUN   TestMA486RecipeIdentity/pa_snappy_v1.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=29ef781d3b5a7f98af62b1c6609bd38f8cd20a3fa61b46994f211e54b760376e producer=pa_snappy_v1.parquet
+=== RUN   TestMA486RecipeIdentity/pa_none_plain.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=423fbcab0e9fe43990fd99de4bfc6fd465dfe7537619b67bc6c63e43575af37d producer=pa_none_plain.parquet
+=== RUN   TestMA486RecipeIdentity/pa_zstd_v1.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=e59e847dab9dddf9bc39c8cf8fb47975d679100bc9de399c045557e85f623d21 producer=pa_zstd_v1.parquet
+=== RUN   TestMA486RecipeIdentity/pa_lz4_raw.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=2c7f22778b241ac3959b2836ff71c8a0be06e139fb552c62c0f82b51fc6305b6 producer=pa_lz4_raw.parquet
+=== RUN   TestMA486RecipeIdentity/nullable_plain.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=9b14ad5f67019e2b10c712676d76873440f8aaa94280f5fe6af804532522ee48 producer=nullable_plain.parquet
+=== RUN   TestMA486RecipeIdentity/nullable_snappy.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=6910eceb8e502a181a9e7d2a7a91e3769513a697734cddeaad50dc2d0b2deeab producer=nullable_snappy.parquet
+=== RUN   TestMA486RecipeIdentity/pa_rg500.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=84bed5e2ebb648d28452ae4a62420d61bbdd78f42988cdb0e4b4639c249f7e20 producer=pa_rg500.parquet
+=== RUN   TestMA486RecipeIdentity/dd_none.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=846f068e8294ac32551e7416e8e0e11ec69cac17ce6587d5e145f5a92db9e650 producer=dd_none.parquet
+=== RUN   TestMA486RecipeIdentity/dd_snappy.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=f5f733f81e7e4379cc3fcd7b3c658c5d17691fbfd9fc7ca66fde182a2aef19a9 producer=dd_snappy.parquet
+=== RUN   TestMA486RecipeIdentity/dd_zstd.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=4e65c82ffb1166156ad5a61d46b016fe14cfa76b901808a5e0b7054561f34795 producer=dd_zstd.parquet
+=== RUN   TestMA486RecipeIdentity/wide-16-i32.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=8b6c6dd4cdb039d76abd2f720ce286d01f25b4908549a7ac714f3e3237eb8685 producer=wide-16-i32.parquet
+=== RUN   TestMA486RecipeIdentity/wide-128-i32.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=981a0baf2ee9eeb55c1da59e0cd86ba3855a4b56f60c7a0852df6c3006939f19 producer=wide-128-i32.parquet
+=== RUN   TestMA486RecipeIdentity/wide-1024-i32.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=93c425974747bf0242b888d824beac0f5655ddf324640eb58fc923f6c970a48c producer=wide-1024-i32.parquet
+=== RUN   TestMA486RecipeIdentity/pa_delta.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=54e57649caa887a96b52da0892202b66232e654d3763e7bfb2597ee1da6a44f9 producer=pa_delta.parquet
+=== RUN   TestMA486RecipeIdentity/pa_bss.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=fe1f48e02f271d1a6c19509d91db9de19a551a0a4a0f93642dce9d04c0c32a9f producer=pa_bss.parquet
+=== RUN   TestMA486RecipeIdentity/pa_brotli_q6.parquet
+    ma486_recipe_identity_test.go:35: MA486 recipe=c40a0840f75b11a7a8d5cbc53dc3274ec4089cdc08c56e0ee15e2756fc921487 producer=pa_brotli_q6.parquet
+--- PASS: TestMA486RecipeIdentity (0.42s)
+    --- PASS: TestMA486RecipeIdentity/pa_snappy_v2.parquet (0.02s)
+    --- PASS: TestMA486RecipeIdentity/pa_snappy_v1.parquet (0.01s)
+    --- PASS: TestMA486RecipeIdentity/pa_none_plain.parquet (0.00s)
+    --- PASS: TestMA486RecipeIdentity/pa_zstd_v1.parquet (0.11s)
+    --- PASS: TestMA486RecipeIdentity/pa_lz4_raw.parquet (0.02s)
+    --- PASS: TestMA486RecipeIdentity/nullable_plain.parquet (0.00s)
+    --- PASS: TestMA486RecipeIdentity/nullable_snappy.parquet (0.00s)
+    --- PASS: TestMA486RecipeIdentity/pa_rg500.parquet (0.01s)
+    --- PASS: TestMA486RecipeIdentity/dd_none.parquet (0.01s)
+    --- PASS: TestMA486RecipeIdentity/dd_snappy.parquet (0.02s)
+    --- PASS: TestMA486RecipeIdentity/dd_zstd.parquet (0.05s)
+    --- PASS: TestMA486RecipeIdentity/wide-16-i32.parquet (0.00s)
+    --- PASS: TestMA486RecipeIdentity/wide-128-i32.parquet (0.00s)
+    --- PASS: TestMA486RecipeIdentity/wide-1024-i32.parquet (0.01s)
+    --- PASS: TestMA486RecipeIdentity/pa_delta.parquet (0.00s)
+    --- PASS: TestMA486RecipeIdentity/pa_bss.parquet (0.01s)
+    --- PASS: TestMA486RecipeIdentity/pa_brotli_q6.parquet (0.13s)
+=== RUN   TestMA533SignedNativeRanges
+=== RUN   TestMA533SignedNativeRanges/har-16-uncompressed.parquet
+    ma533_signed_native_ranges_linux_test.go:110: MA533 input=490fc87d6a18772607ed21f544e68972f01bb9d23f3d5e58de42c672a6937bdb root=4a67db46ae6f484c72eb7b1ca0e3b735e6435b0f37487ff4853e680c1436a3b8 recipe=6d773c41c70d5570ccb72a07d7cc5eb32e4c2dca4c6c616b2b899d6eb41a8d0f signedRequests=98 nativeCloses=96 storedChunkSources=95
+=== RUN   TestMA533SignedNativeRanges/har-128-zstd.parquet
+    ma533_signed_native_ranges_linux_test.go:110: MA533 input=8af19db56ac7d865c310b116e549ba5e59728f93c35fef0bc18fc6856c57822c root=7b31222d4a2af09399794f5cd9d11feaa8878758b066bf82904329301fa827ad recipe=a62f66e86f4a6466f6e90f6ce4d5fcc9fb2185e43d9375d204a0194560756848 signedRequests=98 nativeCloses=96 storedChunkSources=96
+=== RUN   TestMA533SignedNativeRanges/gisette-1024-none-v2.parquet
+    ma533_signed_native_ranges_linux_test.go:110: MA533 input=69cfbaf93583b7245996504c0b8939ded5b57fe6f63a543019f85656e3f0e305 root=cd68c44d78e6c4b8a35e46c0f987a87a18d697976ce5b5fbbe0e37519c2ad975 recipe=6573f95250bf782828edf9727d1ced2eebfe5225703cc01f84194687f5e987ed signedRequests=98 nativeCloses=96 storedChunkSources=96
+=== RUN   TestMA533SignedNativeRanges/gisette-dict-256-snappy-v1.parquet
+    ma533_signed_native_ranges_linux_test.go:110: MA533 input=a2173da181d2c5c9b49a39f205d27cec70a71c40ca52d79e2a383e46714ef47e root=b60d218fbd21e8c73b2544baca80510a597387ca9fb1d48811d50fb87bede55d recipe=177905e23c693e033c0dfc063de4f186c0f4e9e94b726d4943718fbaced78d06 signedRequests=98 nativeCloses=96 storedChunkSources=96
+=== RUN   TestMA533SignedNativeRanges/gisette-dict-1024-snappy-v2.parquet
+    ma533_signed_native_ranges_linux_test.go:110: MA533 input=914e6d7af024aa3a0815285023fe2d370dee64940b3d3db5bfaba655308758df root=fbf6f6b3189a50db0b1395c2c8f4c9ddef2681c1ab69c6e4f53ed98dbe208c75 recipe=4d96a9e728b275fb6b767e3628a92be0c6a3768eaf36296251aa6d37b7b29dd3 signedRequests=98 nativeCloses=96 storedChunkSources=96
+--- PASS: TestMA533SignedNativeRanges (3.58s)
+    --- PASS: TestMA533SignedNativeRanges/har-16-uncompressed.parquet (0.11s)
+    --- PASS: TestMA533SignedNativeRanges/har-128-zstd.parquet (0.65s)
+    --- PASS: TestMA533SignedNativeRanges/gisette-1024-none-v2.parquet (1.15s)
+    --- PASS: TestMA533SignedNativeRanges/gisette-dict-256-snappy-v1.parquet (0.56s)
+    --- PASS: TestMA533SignedNativeRanges/gisette-dict-1024-snappy-v2.parquet (1.11s)
+=== RUN   TestMA556SignedCatalogRanges
+=== RUN   TestMA556SignedCatalogRanges/curl-paths-arrow.parquet
+    ma556_signed_catalog_ranges_linux_test.go:105: MA556 input=79931355c86e02995e3ca10c1ff696fa86d2514c80e30a437e26f77e61db865a root=43e45f8373253f2fdf7bb30b322452bf49e6a3bbb9e3b9645d52ec3907623a61 recipe=a84f99e0affdbc4ed211d7854ea5913859c8a34ff7ac41007deafb28c8811240 signedRequests=98 nativeCloses=96 storedChunkSources=96
+=== RUN   TestMA556SignedCatalogRanges/curl-paths-duckdb.parquet
+    ma556_signed_catalog_ranges_linux_test.go:105: MA556 input=bf246b52816ebfbb734c826bd63e2fdb449f1b2d84c026690f17e9e2e54e1193 root=3f832d24492aad1c9cdb9e7680e8b1b9d2e4019f6a2f1b1c09958d2bcd30f90c recipe=8b21a03d81787cb39ff4b96e09989368d91be297ef0c1bdcf349ebfa76b6738e signedRequests=98 nativeCloses=96 storedChunkSources=96
+=== RUN   TestMA556SignedCatalogRanges/go-src-paths-arrow.parquet
+    ma556_signed_catalog_ranges_linux_test.go:105: MA556 input=5285607ba0285349b6c6d07a4403e46f5ec211d7829f1c49cca407f2b146245e root=e1355ae1b76420e8e3357b9503a5abf115ea3dda5751c2dacfa39a759a7bccc6 recipe=9444a1e94cb4e1f8a22196fc48245135751781a3c27eeb872f1af105b614c5a7 signedRequests=98 nativeCloses=96 storedChunkSources=95
+=== RUN   TestMA556SignedCatalogRanges/go-src-paths-duckdb.parquet
+    ma556_signed_catalog_ranges_linux_test.go:105: MA556 input=ca4b9bbe2385a98b441bc1e6bb6766e4d49f058d43d76da06ca41f257600075a root=0626cae249b0bf69bebfa4d1d256e95fe060b25f14a98394ce8c14a805699083 recipe=09a06d614e56cc3c322e07613c8317a7d4f5a2c9b51d380cdb5da922e69b5d2f signedRequests=98 nativeCloses=96 storedChunkSources=95
+--- PASS: TestMA556SignedCatalogRanges (0.72s)
+    --- PASS: TestMA556SignedCatalogRanges/curl-paths-arrow.parquet (0.12s)
+    --- PASS: TestMA556SignedCatalogRanges/curl-paths-duckdb.parquet (0.23s)
+    --- PASS: TestMA556SignedCatalogRanges/go-src-paths-arrow.parquet (0.19s)
+    --- PASS: TestMA556SignedCatalogRanges/go-src-paths-duckdb.parquet (0.18s)
+=== RUN   TestMA580ActualSnapshotGraph
+=== RUN   TestMA580ActualSnapshotGraph/curl-8.21.0.tar.gz-0
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=curl-8.21.0.tar.gz-0 cycle=0 roots=0 graphBytes=1636888 physicalRootsB=0 cpuNS=58177000 wallNS=48594767 allocB=29893400 allocs=216249
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=curl-8.21.0.tar.gz-0 cycle=1 roots=0 graphBytes=1636888 physicalRootsB=0 cpuNS=64037000 wallNS=54845135 allocB=28754264 allocs=215850
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=curl-8.21.0.tar.gz-0 cycle=2 roots=0 graphBytes=1636888 physicalRootsB=0 cpuNS=58715000 wallNS=49894650 allocB=28754232 allocs=215850
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=curl-8.21.0.tar.gz-0 cycle=3 roots=0 graphBytes=1636888 physicalRootsB=0 cpuNS=56482000 wallNS=46909410 allocB=28754248 allocs=215850
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=curl-8.21.0.tar.gz-0 cycle=4 roots=0 graphBytes=1636888 physicalRootsB=0 cpuNS=55306000 wallNS=46201997 allocB=28754232 allocs=215850
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=curl-8.21.0.tar.gz-0 cycle=5 roots=0 graphBytes=1636888 physicalRootsB=0 cpuNS=55046000 wallNS=45713277 allocB=28754248 allocs=215850
+=== RUN   TestMA580ActualSnapshotGraph/curl-8.21.0.tar.gz-3
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=curl-8.21.0.tar.gz-3 cycle=0 roots=12930 graphBytes=2257816 physicalRootsB=620640 cpuNS=113881000 wallNS=90570458 allocB=53641376 allocs=299062
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=curl-8.21.0.tar.gz-3 cycle=1 roots=12930 graphBytes=2257816 physicalRootsB=620640 cpuNS=101541000 wallNS=80171578 allocB=52905536 allocs=298805
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=curl-8.21.0.tar.gz-3 cycle=2 roots=12930 graphBytes=2257816 physicalRootsB=620640 cpuNS=151180000 wallNS=118185497 allocB=52905952 allocs=298809
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=curl-8.21.0.tar.gz-3 cycle=3 roots=12930 graphBytes=2257816 physicalRootsB=620640 cpuNS=105852000 wallNS=84132391 allocB=52905552 allocs=298805
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=curl-8.21.0.tar.gz-3 cycle=4 roots=12930 graphBytes=2257816 physicalRootsB=620640 cpuNS=93992000 wallNS=76478324 allocB=52905568 allocs=298805
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=curl-8.21.0.tar.gz-3 cycle=5 roots=12930 graphBytes=2257816 physicalRootsB=620640 cpuNS=104267000 wallNS=85401958 allocB=52910832 allocs=298813
+=== RUN   TestMA580ActualSnapshotGraph/nginx-1.28.3.tar.gz-0
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=nginx-1.28.3.tar.gz-0 cycle=0 roots=0 graphBytes=195544 physicalRootsB=0 cpuNS=9769000 wallNS=6481136 allocB=3389432 allocs=25296
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=nginx-1.28.3.tar.gz-0 cycle=1 roots=0 graphBytes=195544 physicalRootsB=0 cpuNS=9304000 wallNS=7565102 allocB=3248616 allocs=25221
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=nginx-1.28.3.tar.gz-0 cycle=2 roots=0 graphBytes=195544 physicalRootsB=0 cpuNS=7239000 wallNS=5791579 allocB=3248616 allocs=25221
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=nginx-1.28.3.tar.gz-0 cycle=3 roots=0 graphBytes=195544 physicalRootsB=0 cpuNS=8022000 wallNS=6287946 allocB=3248616 allocs=25221
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=nginx-1.28.3.tar.gz-0 cycle=4 roots=0 graphBytes=195544 physicalRootsB=0 cpuNS=8275000 wallNS=6012527 allocB=3248616 allocs=25221
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=nginx-1.28.3.tar.gz-0 cycle=5 roots=0 graphBytes=195544 physicalRootsB=0 cpuNS=6615000 wallNS=5281132 allocB=3248616 allocs=25221
+=== RUN   TestMA580ActualSnapshotGraph/nginx-1.28.3.tar.gz-3
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=nginx-1.28.3.tar.gz-3 cycle=0 roots=1500 graphBytes=267832 physicalRootsB=72000 cpuNS=12892000 wallNS=10225593 allocB=6173016 allocs=35642
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=nginx-1.28.3.tar.gz-3 cycle=1 roots=1500 graphBytes=267832 physicalRootsB=72000 cpuNS=16411000 wallNS=12046819 allocB=6091112 allocs=35599
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=nginx-1.28.3.tar.gz-3 cycle=2 roots=1500 graphBytes=267832 physicalRootsB=72000 cpuNS=17327000 wallNS=12480739 allocB=6091112 allocs=35599
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=nginx-1.28.3.tar.gz-3 cycle=3 roots=1500 graphBytes=267832 physicalRootsB=72000 cpuNS=14673000 wallNS=10754085 allocB=6090832 allocs=35597
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=nginx-1.28.3.tar.gz-3 cycle=4 roots=1500 graphBytes=267832 physicalRootsB=72000 cpuNS=17840000 wallNS=12325307 allocB=6091096 allocs=35599
+    ma580_compact_snapshot_graph_linux_test.go:62: MA580 cell=nginx-1.28.3.tar.gz-3 cycle=5 roots=1500 graphBytes=267832 physicalRootsB=72000 cpuNS=21482000 wallNS=16405804 allocB=6091512 allocs=35603
+=== NAME  TestMA580ActualSnapshotGraph
+    zeros3_df49_test.go:57: pack usages: 0 incremental, verified against the full walk
+--- PASS: TestMA580ActualSnapshotGraph (3.42s)
+    --- PASS: TestMA580ActualSnapshotGraph/curl-8.21.0.tar.gz-0 (1.08s)
+    --- PASS: TestMA580ActualSnapshotGraph/curl-8.21.0.tar.gz-3 (1.92s)
+    --- PASS: TestMA580ActualSnapshotGraph/nginx-1.28.3.tar.gz-0 (0.14s)
+    --- PASS: TestMA580ActualSnapshotGraph/nginx-1.28.3.tar.gz-3 (0.28s)
+=== RUN   TestMA593OneRequestAndBudget
+    ma593_optional_budget_linux_test.go:33: MA583 budget=4194304 stable fixture retained estimate=3728384
+--- PASS: TestMA593OneRequestAndBudget (0.65s)
+=== RUN   TestMA593NoSmallRecipeAdmission
+--- PASS: TestMA593NoSmallRecipeAdmission (0.01s)
+=== RUN   TestC2StructuredDeltaBasesUseNativeRanges
+=== RUN   TestC2StructuredDeltaBasesUseNativeRanges/testing-harnesses/z3/parquetz3/testdata/pa_snappy_v1.parquet
+=== RUN   TestC2StructuredDeltaBasesUseNativeRanges/testdata/p7/rocksdb_lz4_small.sst
+--- PASS: TestC2StructuredDeltaBasesUseNativeRanges (0.03s)
+    --- PASS: TestC2StructuredDeltaBasesUseNativeRanges/testing-harnesses/z3/parquetz3/testdata/pa_snappy_v1.parquet (0.02s)
+    --- PASS: TestC2StructuredDeltaBasesUseNativeRanges/testdata/p7/rocksdb_lz4_small.sst (0.01s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: R: 70 declarations, digest d2bdfd5efeb6723c, escapes []
+    zeros3_df45_test.go:152: C: 122 declarations, digest 1ca8784776468328, escapes []
+    zeros3_df45_test.go:152: K: 3500 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: F: 4022 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: E: 154 declarations, digest c5a5dd253e33a497, escapes []
+    zeros3_df45_test.go:152: N: 3524 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: L: 3500 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: S: 156 declarations, digest ddfaa284b00a8e62, escapes []
+    zeros3_df45_test.go:152: D: 154 declarations, digest c5a5dd253e33a497, escapes []
+    zeros3_df45_test.go:152: P: 537 declarations, digest 7e5d80b2cbf47ddd, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: O: 536 declarations, digest 7e5d80b2cbf47ddd, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+--- PASS: TestDF45ProducerIdentity (5.19s)
+=== RUN   TestDF49GraphMatchesFullScan
+    zeros3_df49_test.go:57: pack usages: 374 incremental, verified against the full walk
+--- PASS: TestDF49GraphMatchesFullScan (0.99s)
+=== RUN   TestDF49GraphRebuildsOnBrokenPremise
+    zeros3_df49_test.go:57: pack usages: 0 incremental, verified against the full walk
+--- PASS: TestDF49GraphRebuildsOnBrokenPremise (0.00s)
+=== RUN   TestDF49GraphDamageWithinRotation
+--- PASS: TestDF49GraphDamageWithinRotation (0.02s)
+=== RUN   TestDF49GraphLooseChunkCheckedEveryMark
+--- PASS: TestDF49GraphLooseChunkCheckedEveryMark (0.01s)
+=== RUN   TestDF49GraphSnapshotDelete
+    zeros3_df49_test.go:57: pack usages: 1 incremental, verified against the full walk
+--- PASS: TestDF49GraphSnapshotDelete (0.01s)
+=== RUN   TestDF49GraphTransientRoots
+    zeros3_df49_test.go:57: pack usages: 1 incremental, verified against the full walk
+--- PASS: TestDF49GraphTransientRoots (0.00s)
+=== RUN   TestDF49GraphConcurrentWrites
+    zeros3_df49_test.go:57: pack usages: 29 incremental, verified against the full walk
+--- PASS: TestDF49GraphConcurrentWrites (0.14s)
+=== RUN   TestVerify_DeepWholeObjectDigest_EmptyObject
+--- PASS: TestVerify_DeepWholeObjectDigest_EmptyObject (0.00s)
+=== RUN   TestVerify_DeepWholeObjectDigest_MultiChunkObject
+--- PASS: TestVerify_DeepWholeObjectDigest_MultiChunkObject (0.01s)
+=== RUN   TestVerify_DeepWholeObjectDigest_MismatchDetected
+--- PASS: TestVerify_DeepWholeObjectDigest_MismatchDetected (0.00s)
+=== RUN   TestVerify_DeepWholeObjectDigest_MalformedReportedInvalid
+--- PASS: TestVerify_DeepWholeObjectDigest_MalformedReportedInvalid (0.00s)
+=== RUN   TestSnapshotRestore_DeepVerifyGreenAfterRestore
+--- PASS: TestSnapshotRestore_DeepVerifyGreenAfterRestore (0.11s)
+PASS

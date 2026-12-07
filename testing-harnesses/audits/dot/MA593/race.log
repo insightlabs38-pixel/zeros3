@@ -1,0 +1,22 @@
+=== RUN   TestMA589ConcurrentSignedRecipe
+=== RUN   TestMA589ConcurrentSignedRecipe/gisette-dict-1024-snappy-v2.parquet
+    ma589_concurrent_signed_linux_test.go:152: MA589 base=gisette-dict-1024-snappy-v2.parquet workers=1 n=4096 receipts=96 sources=697 chunkReads=8055 sourceBytes=53541185 root=fbf6f6b3189a50db0b1395c2c8f4c9ddef2681c1ab69c6e4f53ed98dbe208c75 sha=cd9156b7a080dd07825790528737c8703bdaa1c2bbb724fdb26e7f9b6563a6a7 xdBytes=189674 cpuNS=10000178000 wallNS=9247644165 p95NS=212674307 allocB=735335568 deltaSampleHeap=13213208 deltaEndLive=1464672
+    ma589_concurrent_signed_linux_test.go:152: MA589 base=gisette-dict-1024-snappy-v2.parquet workers=4 n=4096 receipts=96 sources=697 chunkReads=8052 sourceBytes=53171799 root=fbf6f6b3189a50db0b1395c2c8f4c9ddef2681c1ab69c6e4f53ed98dbe208c75 sha=cd9156b7a080dd07825790528737c8703bdaa1c2bbb724fdb26e7f9b6563a6a7 xdBytes=189674 cpuNS=14374153000 wallNS=7233747058 p95NS=728368149 allocB=718067912 deltaSampleHeap=24902840 deltaEndLive=70480
+    ma589_concurrent_signed_linux_test.go:152: MA589 base=gisette-dict-1024-snappy-v2.parquet workers=16 n=4096 receipts=96 sources=697 chunkReads=8052 sourceBytes=53171799 root=fbf6f6b3189a50db0b1395c2c8f4c9ddef2681c1ab69c6e4f53ed98dbe208c75 sha=cd9156b7a080dd07825790528737c8703bdaa1c2bbb724fdb26e7f9b6563a6a7 xdBytes=189674 cpuNS=14246347000 wallNS=7114638156 p95NS=1786870780 allocB=703672376 deltaSampleHeap=66599120 deltaEndLive=1093664
+=== RUN   TestMA589ConcurrentSignedRecipe/curl-paths-arrow.parquet
+    ma589_concurrent_signed_linux_test.go:152: MA589 base=curl-paths-arrow.parquet workers=1 n=4096 receipts=96 sources=119 chunkReads=2886 sourceBytes=9677276 root=43e45f8373253f2fdf7bb30b322452bf49e6a3bbb9e3b9645d52ec3907623a61 sha=bf246b52816ebfbb734c826bd63e2fdb449f1b2d84c026690f17e9e2e54e1193 xdBytes=478 cpuNS=765701000 wallNS=584780355 p95NS=16367421 allocB=95528456 deltaSampleHeap=1589192 deltaEndLive=15928
+    ma589_concurrent_signed_linux_test.go:152: MA589 base=curl-paths-arrow.parquet workers=4 n=4096 receipts=96 sources=119 chunkReads=2885 sourceBytes=9676152 root=43e45f8373253f2fdf7bb30b322452bf49e6a3bbb9e3b9645d52ec3907623a61 sha=bf246b52816ebfbb734c826bd63e2fdb449f1b2d84c026690f17e9e2e54e1193 xdBytes=478 cpuNS=614125000 wallNS=323294853 p95NS=25836245 allocB=89145896 deltaSampleHeap=3335248 deltaEndLive=35080
+    ma589_concurrent_signed_linux_test.go:152: MA589 base=curl-paths-arrow.parquet workers=16 n=4096 receipts=96 sources=119 chunkReads=2885 sourceBytes=9676152 root=43e45f8373253f2fdf7bb30b322452bf49e6a3bbb9e3b9645d52ec3907623a61 sha=bf246b52816ebfbb734c826bd63e2fdb449f1b2d84c026690f17e9e2e54e1193 xdBytes=478 cpuNS=568897000 wallNS=294161041 p95NS=91931661 allocB=90208128 deltaSampleHeap=5666480 deltaEndLive=139512
+--- PASS: TestMA589ConcurrentSignedRecipe (32.08s)
+    --- PASS: TestMA589ConcurrentSignedRecipe/gisette-dict-1024-snappy-v2.parquet (30.76s)
+    --- PASS: TestMA589ConcurrentSignedRecipe/curl-paths-arrow.parquet (1.32s)
+=== RUN   TestMA593OneRequestAndBudget
+    ma593_optional_budget_linux_test.go:33: MA583 budget=4194304 stable fixture retained estimate=3728384
+--- PASS: TestMA593OneRequestAndBudget (3.58s)
+=== RUN   TestMA593NoSmallRecipeAdmission
+--- PASS: TestMA593NoSmallRecipeAdmission (0.07s)
+=== RUN   TestDF49GraphSnapshotDelete
+    zeros3_df49_test.go:57: pack usages: 1 incremental, verified against the full walk
+--- PASS: TestDF49GraphSnapshotDelete (0.04s)
+PASS
+ok  	zeros3	36.800s
