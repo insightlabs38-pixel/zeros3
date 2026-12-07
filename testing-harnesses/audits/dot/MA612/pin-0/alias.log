@@ -1,0 +1,37 @@
+=== RUN   TestLR298NativeRotationLocality
+=== RUN   TestLR298NativeRotationLocality/512
+=== RUN   TestLR298NativeRotationLocality/512/loose
+    lr298_rotational_layout_linux_test.go:148: LR298 n=512 kind=loose rep=0 reads=4096 manifestPacks=0 looseLogical=143822 looseAllocated=2097152 packedLogical=0 packedAllocated=0 cpuNS=29586000 wallNS=29593688 allocB=14633456
+    lr298_rotational_layout_linux_test.go:148: LR298 n=512 kind=loose rep=1 reads=4096 manifestPacks=0 looseLogical=143822 looseAllocated=2097152 packedLogical=0 packedAllocated=0 cpuNS=27351000 wallNS=27516835 allocB=14627832
+    lr298_rotational_layout_linux_test.go:148: LR298 n=512 kind=loose rep=2 reads=4096 manifestPacks=0 looseLogical=143822 looseAllocated=2097152 packedLogical=0 packedAllocated=0 cpuNS=27378000 wallNS=27390107 allocB=14627832
+=== RUN   TestLR298NativeRotationLocality/512/arrival
+    lr298_rotational_layout_linux_test.go:148: LR298 n=512 kind=arrival rep=0 reads=4096 manifestPacks=4 looseLogical=143822 looseAllocated=2097152 packedLogical=193294 packedAllocated=196608 cpuNS=15216000 wallNS=15283106 allocB=11879656
+    lr298_rotational_layout_linux_test.go:148: LR298 n=512 kind=arrival rep=1 reads=4096 manifestPacks=4 looseLogical=143822 looseAllocated=2097152 packedLogical=193294 packedAllocated=196608 cpuNS=15307000 wallNS=15479007 allocB=11879656
+    lr298_rotational_layout_linux_test.go:148: LR298 n=512 kind=arrival rep=2 reads=4096 manifestPacks=4 looseLogical=143822 looseAllocated=2097152 packedLogical=193294 packedAllocated=196608 cpuNS=14718000 wallNS=14719143 allocB=11879656
+=== RUN   TestLR298NativeRotationLocality/512/stripe
+    lr298_rotational_layout_linux_test.go:148: LR298 n=512 kind=stripe rep=0 reads=4096 manifestPacks=8 looseLogical=143822 looseAllocated=2097152 packedLogical=193614 packedAllocated=212992 cpuNS=15941000 wallNS=16167416 allocB=11967248
+    lr298_rotational_layout_linux_test.go:148: LR298 n=512 kind=stripe rep=1 reads=4096 manifestPacks=8 looseLogical=143822 looseAllocated=2097152 packedLogical=193614 packedAllocated=212992 cpuNS=16954000 wallNS=17039368 allocB=11959016
+    lr298_rotational_layout_linux_test.go:148: LR298 n=512 kind=stripe rep=2 reads=4096 manifestPacks=8 looseLogical=143822 looseAllocated=2097152 packedLogical=193614 packedAllocated=212992 cpuNS=15692000 wallNS=15704514 allocB=11959000
+=== RUN   TestLR298NativeRotationLocality/4096
+=== RUN   TestLR298NativeRotationLocality/4096/loose
+    lr298_rotational_layout_linux_test.go:148: LR298 n=4096 kind=loose rep=0 reads=32768 manifestPacks=0 looseLogical=1150475 looseAllocated=16777216 packedLogical=0 packedAllocated=0 cpuNS=341493000 wallNS=341680056 allocB=109919496
+    lr298_rotational_layout_linux_test.go:148: LR298 n=4096 kind=loose rep=1 reads=32768 manifestPacks=0 looseLogical=1150475 looseAllocated=16777216 packedLogical=0 packedAllocated=0 cpuNS=267728000 wallNS=267909451 allocB=109911312
+    lr298_rotational_layout_linux_test.go:148: LR298 n=4096 kind=loose rep=2 reads=32768 manifestPacks=0 looseLogical=1150475 looseAllocated=16777216 packedLogical=0 packedAllocated=0 cpuNS=274103000 wallNS=275081852 allocB=109919480
+=== RUN   TestLR298NativeRotationLocality/4096/arrival
+    lr298_rotational_layout_linux_test.go:148: LR298 n=4096 kind=arrival rep=0 reads=32768 manifestPacks=32 looseLogical=1150475 looseAllocated=16777216 packedLogical=1546251 packedAllocated=1572864 cpuNS=137106000 wallNS=137115530 allocB=87544640
+    lr298_rotational_layout_linux_test.go:148: LR298 n=4096 kind=arrival rep=1 reads=32768 manifestPacks=32 looseLogical=1150475 looseAllocated=16777216 packedLogical=1546251 packedAllocated=1572864 cpuNS=402955000 wallNS=435164295 allocB=87545976
+    lr298_rotational_layout_linux_test.go:148: LR298 n=4096 kind=arrival rep=2 reads=32768 manifestPacks=32 looseLogical=1150475 looseAllocated=16777216 packedLogical=1546251 packedAllocated=1572864 cpuNS=143527000 wallNS=144097649 allocB=87544456
+=== RUN   TestLR298NativeRotationLocality/4096/stripe
+    lr298_rotational_layout_linux_test.go:148: LR298 n=4096 kind=stripe rep=0 reads=32768 manifestPacks=36 looseLogical=1150475 looseAllocated=16777216 packedLogical=1546571 packedAllocated=1589248 cpuNS=123069000 wallNS=123107564 allocB=87051840
+    lr298_rotational_layout_linux_test.go:148: LR298 n=4096 kind=stripe rep=1 reads=32768 manifestPacks=36 looseLogical=1150475 looseAllocated=16777216 packedLogical=1546571 packedAllocated=1589248 cpuNS=106019000 wallNS=106166249 allocB=87060040
+    lr298_rotational_layout_linux_test.go:148: LR298 n=4096 kind=stripe rep=2 reads=32768 manifestPacks=36 looseLogical=1150475 looseAllocated=16777216 packedLogical=1546571 packedAllocated=1589248 cpuNS=105573000 wallNS=105573684 allocB=87051944
+--- PASS: TestLR298NativeRotationLocality (4.43s)
+    --- PASS: TestLR298NativeRotationLocality/512 (0.39s)
+        --- PASS: TestLR298NativeRotationLocality/512/loose (0.13s)
+        --- PASS: TestLR298NativeRotationLocality/512/arrival (0.09s)
+        --- PASS: TestLR298NativeRotationLocality/512/stripe (0.09s)
+    --- PASS: TestLR298NativeRotationLocality/4096 (4.04s)
+        --- PASS: TestLR298NativeRotationLocality/4096/loose (1.33s)
+        --- PASS: TestLR298NativeRotationLocality/4096/arrival (1.10s)
+        --- PASS: TestLR298NativeRotationLocality/4096/stripe (0.79s)
+PASS

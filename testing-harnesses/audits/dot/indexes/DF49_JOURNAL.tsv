@@ -439,3 +439,6 @@ LR298	ACTIVE	Three full texts; compare physically exact manifest rotations acros
 LR298	COMPLETE	Real cloned 4,096-manifest stores: ordinary packed exact rotation CPU .488-.498 and active file blocks -91%; stripe incremental small
 MA612	ACTIVE	Stable per-pack order hints keep real verification and native graph merge order
 MA611	SELECTED	20.6 to 20.9 percent less allocation in native loose scheduled rotation; qualification passed; no CPU extrapolation
+MA612	HOLD	Actual stable partial placement, exact native; ordinary packed CPU against aliases .912 and 1.129; no selection
+LR299	COMPLETE	Full OSDI 2026 Declarative IO and ASPLOS 2026 Nemo; reorder transfer failed on actual native
+MA613	ACTIVE	Measure same worker-owned native packed-record arena over MA611 with raw and compressed exactness

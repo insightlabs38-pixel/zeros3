@@ -1,0 +1,24 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -34867,10 +34867,18 @@
+ 	}
+ 	g.mu.RUnlock()
+ 	type auditWorker struct {
+-		pack packHandles
+-		buf  []byte
++		pack   packHandles
++		buf    []byte
++		record packDataScratch165
+ 	}
+-	parallelForState(len(aud), maintWorkers(), 64, func() *auditWorker { return &auditWorker{} },
++	parallelForState(len(aud), maintWorkers(), 64, func() *auditWorker {
++		// The decoder copies the closure into independently owned rows.
++		// Neither a borrowed packed record nor its decoded bytes escape.
++		w := &auditWorker{}
++		w.record.limit = 4096
++		w.pack.data165 = &w.record
++		return w
++	},
+ 		func(w *auditWorker) { w.pack.close() },
+ 		func(w *auditWorker, k int) {
+ 			aud[k].v = s.analyzeManifestScan611(aud[k].id, aud[k].sha, &w.pack, &w.buf)
