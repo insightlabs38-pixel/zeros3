@@ -46,3 +46,5 @@
 - MA372 avoids repeated snapshot frame copies and re-decoding for identical flat bundle retries. Raw selected SHA-256 d04290129efad648e1681e22a8b89e3bde46ed467e6d4aee5c754a783129964f. Apply [MA372](MA372/patches/selected.patch) after MA370.
 
 - MA377 bounds canonical portable descriptor encoding scratch for large sparse changes-only deltas. Raw selected SHA-256 47c43dbdc15b81daa087d5fea9f314416873f639c1c64095faf55f0bd08b841f. Apply [MA377](MA377/patches/selected.patch) after MA372.
+
+- MA378 validates paged snapshot identity without allocating the unused portable copy for logical readers. Raw selected SHA-256 c696b747272c7f4407ff71660d11f132f21b4ba7621a28b2d89ec878e31eaa9d. Apply [MA378](MA378/patches/selected.patch) after MA377.

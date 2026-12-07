@@ -1,0 +1,35 @@
+=== RUN   TestMA377DescriptorEncoding
+=== RUN   TestMA377DescriptorEncoding/no-edits
+    ma377_descriptor_encoding_test.go:104: MA377 no-edits mode 256 rounds 0 elapsed_us 81395 allocated_B 56660328
+    ma377_descriptor_encoding_test.go:104: MA377 no-edits mode 256 rounds 1 elapsed_us 80613 allocated_B 56656408
+    ma377_descriptor_encoding_test.go:104: MA377 no-edits mode 256 rounds 2 elapsed_us 84112 allocated_B 56655096
+=== RUN   TestMA377DescriptorEncoding/one-edit
+    ma377_descriptor_encoding_test.go:104: MA377 one-edit mode 256 rounds 0 elapsed_us 401445 allocated_B 56656136
+    ma377_descriptor_encoding_test.go:104: MA377 one-edit mode 256 rounds 1 elapsed_us 97628 allocated_B 56656136
+    ma377_descriptor_encoding_test.go:104: MA377 one-edit mode 256 rounds 2 elapsed_us 87355 allocated_B 56656136
+=== RUN   TestMA377DescriptorEncoding/legacy
+    ma377_descriptor_encoding_test.go:104: MA377 legacy mode 256 rounds 0 elapsed_us 125577 allocated_B 95936864
+    ma377_descriptor_encoding_test.go:104: MA377 legacy mode 256 rounds 1 elapsed_us 103863 allocated_B 95936864
+    ma377_descriptor_encoding_test.go:104: MA377 legacy mode 256 rounds 2 elapsed_us 102419 allocated_B 95937392
+--- PASS: TestMA377DescriptorEncoding (2.87s)
+    --- PASS: TestMA377DescriptorEncoding/no-edits (0.78s)
+    --- PASS: TestMA377DescriptorEncoding/one-edit (1.10s)
+    --- PASS: TestMA377DescriptorEncoding/legacy (0.87s)
+=== RUN   TestMA378PagedSnapshotProof
+    ma378_paged_snapshot_proof_test.go:76: MA378 scan false frame false sample 0 rows 32768 elapsed_us 68347 alloc_B 66829392
+    ma378_paged_snapshot_proof_test.go:76: MA378 scan false frame false sample 1 rows 32768 elapsed_us 73233 alloc_B 66829392
+    ma378_paged_snapshot_proof_test.go:76: MA378 scan false frame false sample 2 rows 32768 elapsed_us 68306 alloc_B 66829344
+    ma378_paged_snapshot_proof_test.go:76: MA378 scan true frame false sample 0 rows 32768 elapsed_us 72925 alloc_B 66872648
+    ma378_paged_snapshot_proof_test.go:76: MA378 scan true frame false sample 1 rows 32768 elapsed_us 67778 alloc_B 66872648
+    ma378_paged_snapshot_proof_test.go:76: MA378 scan true frame false sample 2 rows 32768 elapsed_us 356383 alloc_B 66872648
+--- PASS: TestMA378PagedSnapshotProof (1.06s)
+=== RUN   TestFB11SnapshotPageIndexGolden
+--- PASS: TestFB11SnapshotPageIndexGolden (0.00s)
+=== RUN   TestFB11SnapshotPagesAndPortableCompatibility
+    zeros3_fb11_test.go:181: reused 5 of 7 original pages and preserved exact portable bytes; corrupted page blocked GC
+--- PASS: TestFB11SnapshotPagesAndPortableCompatibility (0.07s)
+=== RUN   TestFB11SnapshotPageSweepRandomized
+    zeros3_fb11_test.go:340: 12 randomized snapshots, 432 mutations, 1135 exact retained roots; swept 13 orphan pages, kept 27
+--- PASS: TestFB11SnapshotPageSweepRandomized (0.05s)
+PASS
+ok  	zeros3	4.056s

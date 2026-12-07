@@ -1,0 +1,36 @@
+=== RUN   TestMA378PagedSnapshotProof
+    ma378_paged_snapshot_proof_test.go:78: MA378 scan false frame true sample 0 rows 32768 elapsed_us 89660 alloc_B 75090752
+    ma378_paged_snapshot_proof_test.go:78: MA378 scan false frame false sample 1 rows 32768 elapsed_us 56575 alloc_B 66825024
+    ma378_paged_snapshot_proof_test.go:78: MA378 scan false frame false sample 2 rows 32768 elapsed_us 56481 alloc_B 66825136
+    ma378_paged_snapshot_proof_test.go:78: MA378 scan false frame true sample 3 rows 32768 elapsed_us 64856 alloc_B 75090816
+    ma378_paged_snapshot_proof_test.go:78: MA378 scan false frame true sample 4 rows 32768 elapsed_us 64514 alloc_B 75096280
+    ma378_paged_snapshot_proof_test.go:78: MA378 scan false frame false sample 5 rows 32768 elapsed_us 54968 alloc_B 66825136
+    ma378_paged_snapshot_proof_test.go:78: MA378 scan true frame true sample 0 rows 32768 elapsed_us 58753 alloc_B 75134008
+    ma378_paged_snapshot_proof_test.go:78: MA378 scan true frame false sample 1 rows 32768 elapsed_us 68003 alloc_B 66868328
+    ma378_paged_snapshot_proof_test.go:78: MA378 scan true frame false sample 2 rows 32768 elapsed_us 58746 alloc_B 66868328
+    ma378_paged_snapshot_proof_test.go:78: MA378 scan true frame true sample 3 rows 32768 elapsed_us 74231 alloc_B 75134008
+    ma378_paged_snapshot_proof_test.go:78: MA378 scan true frame true sample 4 rows 32768 elapsed_us 54837 alloc_B 75134056
+    ma378_paged_snapshot_proof_test.go:78: MA378 scan true frame false sample 5 rows 32768 elapsed_us 60665 alloc_B 66868328
+--- PASS: TestMA378PagedSnapshotProof (1.16s)
+=== RUN   TestFB11SnapshotPagesAndPortableCompatibility
+    zeros3_fb11_test.go:181: reused 5 of 7 original pages and preserved exact portable bytes; corrupted page blocked GC
+--- PASS: TestFB11SnapshotPagesAndPortableCompatibility (0.07s)
+=== RUN   TestMA378PagedSnapshotProof
+    ma378_paged_snapshot_proof_test.go:78: MA378 scan false frame true sample 0 rows 32768 elapsed_us 63319 alloc_B 75106992
+    ma378_paged_snapshot_proof_test.go:78: MA378 scan false frame false sample 1 rows 32768 elapsed_us 69226 alloc_B 66841312
+    ma378_paged_snapshot_proof_test.go:78: MA378 scan false frame false sample 2 rows 32768 elapsed_us 65949 alloc_B 66841312
+    ma378_paged_snapshot_proof_test.go:78: MA378 scan false frame true sample 3 rows 32768 elapsed_us 55444 alloc_B 75106992
+    ma378_paged_snapshot_proof_test.go:78: MA378 scan false frame true sample 4 rows 32768 elapsed_us 83846 alloc_B 75106992
+    ma378_paged_snapshot_proof_test.go:78: MA378 scan false frame false sample 5 rows 32768 elapsed_us 495811 alloc_B 66841312
+    ma378_paged_snapshot_proof_test.go:78: MA378 scan true frame true sample 0 rows 32768 elapsed_us 66726 alloc_B 75150296
+    ma378_paged_snapshot_proof_test.go:78: MA378 scan true frame false sample 1 rows 32768 elapsed_us 56548 alloc_B 66884616
+    ma378_paged_snapshot_proof_test.go:78: MA378 scan true frame false sample 2 rows 32768 elapsed_us 77234 alloc_B 66884616
+    ma378_paged_snapshot_proof_test.go:78: MA378 scan true frame true sample 3 rows 32768 elapsed_us 58623 alloc_B 75150296
+    ma378_paged_snapshot_proof_test.go:78: MA378 scan true frame true sample 4 rows 32768 elapsed_us 57334 alloc_B 75150296
+    ma378_paged_snapshot_proof_test.go:78: MA378 scan true frame false sample 5 rows 32768 elapsed_us 58577 alloc_B 66884616
+--- PASS: TestMA378PagedSnapshotProof (1.54s)
+=== RUN   TestFB11SnapshotPagesAndPortableCompatibility
+    zeros3_fb11_test.go:181: reused 5 of 7 original pages and preserved exact portable bytes; corrupted page blocked GC
+--- PASS: TestFB11SnapshotPagesAndPortableCompatibility (0.06s)
+PASS
+ok  	zeros3	2.836s

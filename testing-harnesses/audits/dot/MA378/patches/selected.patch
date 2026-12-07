@@ -1,0 +1,74 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -61207,6 +61207,10 @@
+ }
+ 
+ func (s *Store) decodeStoredSnapshot(data []byte, notePage func([32]byte)) (snapshotDescriptorV1, []byte, error) {
++	return s.decodeStoredSnapshotFrame378(data, notePage, true)
++}
++
++func (s *Store) decodeStoredSnapshotFrame378(data []byte, notePage func([32]byte), wantFrame bool) (snapshotDescriptorV1, []byte, error) {
+ 	if !bytes.HasPrefix(data, []byte(snapshotPagesMagic)) {
+ 		d, err := decodeSnapshotDescriptor(data)
+ 		return d, data, err
+@@ -61273,6 +61277,13 @@
+ 	if err != nil || rows != i.rows {
+ 		return d, nil, fmt.Errorf("%w: invalid snapshot page tree: %v", errSnapshotCorrupt, err)
+ 	}
++	if !wantFrame {
++		sum, err := snapshotProof227(d)
++		if err != nil || sum != i.legacy {
++			return d, nil, fmt.Errorf("%w: paged snapshot disagrees with its portable identity", errSnapshotCorrupt)
++		}
++		return d, nil, nil
++	}
+ 	legacy, err := encodeSnapshotDescriptor(d)
+ 	if err != nil || sha256.Sum256(legacy) != i.legacy {
+ 		return d, nil, fmt.Errorf("%w: paged snapshot disagrees with its portable identity", errSnapshotCorrupt)
+@@ -61378,7 +61389,7 @@
+ 		if project != nil {
+ 			idFound, derr = project(data)
+ 		} else {
+-			d, _, derr = s.decodeStoredSnapshot(data, notePage)
++			d, _, derr = s.decodeStoredSnapshotFrame378(data, notePage, false)
+ 			idFound = d.SnapshotID
+ 		}
+ 		if derr != nil {
+@@ -61795,7 +61806,7 @@
+ // decodeSnapshotDescriptor. Used by show, the restore per-object
+ // descriptor endpoint (section 15i), and delete's existence check.
+ func (s *Store) readSnapshot(id string) (snapshotDescriptorV1, error) {
+-	d, _, _, err := s.readSnapshotFrameStat(id)
++	d, _, _, err := s.readSnapshotFrameStat378(id, false)
+ 	return d, err
+ }
+ 
+@@ -61803,7 +61814,7 @@
+ // taken under the same lock as the read, so it describes exactly the bytes
+ // that were validated (FB-02 M-A6's restore sessions compare it later).
+ func (s *Store) readSnapshotStat(id string) (snapshotDescriptorV1, os.FileInfo, error) {
+-	d, _, fi, err := s.readSnapshotFrameStat(id)
++	d, _, fi, err := s.readSnapshotFrameStat378(id, false)
+ 	return d, fi, err
+ }
+ 
+@@ -61815,6 +61826,10 @@
+ }
+ 
+ func (s *Store) readSnapshotFrameStat(id string) (snapshotDescriptorV1, []byte, os.FileInfo, error) {
++	return s.readSnapshotFrameStat378(id, true)
++}
++
++func (s *Store) readSnapshotFrameStat378(id string, wantFrame bool) (snapshotDescriptorV1, []byte, os.FileInfo, error) {
+ 	if !validSnapshotID(id) {
+ 		return snapshotDescriptorV1{}, nil, nil, fmt.Errorf("%w: %q", errInvalidSnapshot, id)
+ 	}
+@@ -61832,7 +61847,7 @@
+ 		}
+ 		return snapshotDescriptorV1{}, nil, nil, err
+ 	}
+-	d, legacy, err := s.decodeStoredSnapshot(data, nil)
++	d, legacy, err := s.decodeStoredSnapshotFrame378(data, nil, wantFrame)
+ 	if err != nil {
+ 		return snapshotDescriptorV1{}, nil, nil, err
+ 	}
