@@ -79,3 +79,7 @@ MA474-ACTIVE	de3969ade65d8f0078831c3d54578b039af57363a6c0d5c30521f93d4e2e10c8	wi
 MA475-ACTIVE	de3969ade65d8f0078831c3d54578b039af57363a6c0d5c30521f93d4e2e10c8	seek predecessor ring geometry	remove guard band only for bounded native spans; rank/reader proof queued	ACTIVE	../MA475/PLAN.md
 LR249-ACTIVE	libzstd-1.5.7	standalone dictionaries from prior frames	amortize a tiny independently stored dictionary under cold per-frame and expiry bounds	ACTIVE	../LR249/PLAN.md
 MA465-RAW-SELECTED	4933718c3f6f808dfe9ee8b515bc6a6aca34ab7debba6897d42fed76c483d131	uncompressed Parquet final page assembly	360 native pages, exact whole/ranges, race/vet/standalone; stable 13-14pct fewer allocated bytes on two plain cases	SELECTED	../MA465/SELECTED.md
+LR249	libzstd-1.5.7	standalone dictionary retention	196608 exact checks; max 3.4pct at 1.5x, median 0pct; no default	COMPLETE	../LR249/README.md
+MA475-GEOMETRY	de3969ade65d8f0078831c3d54578b039af57363a6c0d5c30521f93d4e2e10c8	bounded predecessor ring geometry	63 exact ranges on eight files; modeled summed reserved ring bytes -22.3pct	PROMISING	../MA475/OBSERVED_GEOMETRY.md
+MA476	go-1.27.0	metadata admission trace model	second-touch admits scan-resistant but fails two-touch cohort; no default	COMPLETE	../MA476/README.md
+MA477-ACTIVE	78cbd8f58905fa10594cf05f0a87ddc6787e941e8aa9f1a4b068a3f3e27357	real distributions transcode churn	96 verified fixture hashes and native test queued	ACTIVE	../MA477/PLAN.md
