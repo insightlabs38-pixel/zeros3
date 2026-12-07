@@ -1,0 +1,3 @@
+# MA555: qualify MA554 namespace proof composed with selected MA549
+
+Apply (only) the MA554 proof-only patch to fd7fc1a838dbf47ff66d63d22d5d0f5e0313b93b69e2e35cb884708bd8a0d63a, regenerate guard and verify exact combined source. Repeat same frozen physical fixture to ensure exact row attribution, allocation and LIST output. Keep earlier CPU estimates restricted to MA554's properly matched panels. Run actual signed native Parquet ranges and prior namespace and Parquet guard checks; add focused race, vet, one-file build and independent patch hash. No compounding of unrelated timings or selected branch modifications outside audit/dot.
