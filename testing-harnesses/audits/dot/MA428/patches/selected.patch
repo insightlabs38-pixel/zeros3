@@ -1,0 +1,58 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -110366,10 +110366,11 @@
+ var errDeflateTranslate = fmt.Errorf("%w: invalid DEFLATE translation", errRepCorrupt)
+ 
+ type deflateTranslatePlan struct {
+-	index      translateIndex
+-	baseOffset int
+-	corrected  bool
+-	mode       byte
++	validatedFrames bool // immutable frame grid checked while parsing the native index
++	index           translateIndex
++	baseOffset      int
++	corrected       bool
++	mode            byte
+ }
+ 
+ func translateHeader(m repIRBlockMeta) (repDFBlock, error) {
+@@ -110469,6 +110470,7 @@
+ 			}
+ 		}
+ 	}
++	p.validatedFrames = true
+ 	return p, nil
+ }
+ 
+@@ -110541,12 +110543,27 @@
+ 		}
+ 		return result, nil
+ 	}
+-	prior := 0
+-	for _, f := range m.Frames {
+-		if f.Start != prior || f.End <= f.Start || f.End > m.DeflateLen*8 {
++	prior, frames := 0, m.Frames
++	seek := p.validatedFrames && (start != 0 || length != m.Size)
++	if seek {
++		prior = m.Frames[len(m.Frames)-1].End
++		// Ceiling the end preserves both contributions to a shared boundary byte.
++		first := sort.Search(len(frames), func(i int) bool {
++			return m.HeaderLen+(frames[i].End+7)/8 > start
++		})
++		frames = frames[first:]
++		last := sort.Search(len(frames), func(i int) bool {
++			return m.HeaderLen+frames[i].Start/8 >= start+length
++		})
++		frames = frames[:last]
++	}
++	for _, f := range frames {
++		if !seek && (f.Start != prior || f.End <= f.Start || f.End > m.DeflateLen*8) {
+ 			return nil, work, errDeflateTranslate
+ 		}
+-		prior = f.End
++		if !seek {
++			prior = f.End
++		}
+ 		from, to := m.HeaderLen+f.Start/8, m.HeaderLen+(f.End+7)/8
+ 		if from >= start+length || to <= start {
+ 			continue

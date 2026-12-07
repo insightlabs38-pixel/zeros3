@@ -1,0 +1,46 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA428NativeTranslateSeek/header/linear-2         	   31724	      9386 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/header/linear-2         	   31380	      6799 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/header/linear-2         	   31836	      6817 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/header/linear-2         	   30733	      6780 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/header/linear-2         	   31328	      7618 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/range4k/linear-2        	   13236	     14757 ns/op	    4096 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/range4k/linear-2        	   13384	     46770 ns/op	    4096 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/range4k/linear-2        	   12724	     15516 ns/op	    4096 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/range4k/linear-2        	   13804	     15338 ns/op	    4096 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/range4k/linear-2        	   12810	     15144 ns/op	    4096 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/range64k/linear-2       	    1788	    117752 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/range64k/linear-2       	    1712	    119831 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/range64k/linear-2       	    1933	    322656 ns/op	   65538 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/range64k/linear-2       	    1888	    112024 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/range64k/linear-2       	    1800	    109913 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/whole/linear-2          	      64	   3083985 ns/op	 1335296 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/whole/linear-2          	      70	   2965091 ns/op	 1335296 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/whole/linear-2          	      72	   3007890 ns/op	 1335296 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/whole/linear-2          	      67	   3152092 ns/op	 1335296 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/whole/linear-2          	      76	   8861349 ns/op	 1335296 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/header/seek-2           	 3293227	        62.82 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/header/seek-2           	 3337743	        60.95 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/header/seek-2           	 3467562	        60.48 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/header/seek-2           	 3625470	        57.68 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/header/seek-2           	 3370465	        61.13 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/range4k/seek-2          	   24946	      8231 ns/op	    4096 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/range4k/seek-2          	   10000	     56786 ns/op	    4096 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/range4k/seek-2          	   23091	      8309 ns/op	    4096 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/range4k/seek-2          	   21376	     10004 ns/op	    4096 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/range4k/seek-2          	   26799	      8213 ns/op	    4096 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/range64k/seek-2         	    1672	    109064 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/range64k/seek-2         	    1712	    107651 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/range64k/seek-2         	    2155	    106289 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/range64k/seek-2         	    1675	    117610 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/range64k/seek-2         	    1837	    120100 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/whole/seek-2            	      75	   3003254 ns/op	 1335296 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/whole/seek-2            	      76	   3066143 ns/op	 1335296 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/whole/seek-2            	      70	   3045634 ns/op	 1335296 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/whole/seek-2            	      70	   3082578 ns/op	 1335296 B/op	       1 allocs/op
+BenchmarkMA428NativeTranslateSeek/whole/seek-2            	      79	   2886109 ns/op	 1335296 B/op	       1 allocs/op
+PASS
+ok  	zeros3	14.033s

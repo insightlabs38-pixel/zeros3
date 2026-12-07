@@ -1,0 +1,11 @@
+=== RUN   TestMA428NativeTranslateSeek
+    ma428_translate_seek_test.go:127: MA428 real_gzip=false frames=7 payload=22 wire=831 whole/random/seam/silent-corruption/cancel exact
+    ma428_translate_seek_test.go:127: MA428 real_gzip=true frames=2049 payload=1332244 wire=90519 whole/random/seam/silent-corruption/cancel exact
+--- PASS: TestMA428NativeTranslateSeek (1.68s)
+=== RUN   TestMA429TranslateMemberBinding
+    ma429_translate_members_test.go:123: MA429 authenticated rep with 2212 members: whole and 256 concurrent 4KiB ranges exact
+--- PASS: TestMA429TranslateMemberBinding (4.25s)
+=== RUN   TestGF7TranslatedAuthority
+--- PASS: TestGF7TranslatedAuthority (0.41s)
+PASS
+ok  	zeros3	7.365s

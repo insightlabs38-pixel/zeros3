@@ -1,5 +1,5 @@
 # Audit checkpoint
-- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T09:03:13Z; lease until 2026-12-07T09:48:13Z.
+- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T09:11:08Z; lease until 2026-12-07T09:56:08Z.
 - MA374 and MA375 map/ordinal planning environments tested; validating monotone branch against native bundles.
 - MA380 native page revision allocation complete; exploring small logical pages over a consolidated physical layout.
 - LR203 and LR204 reproduce native physical packed-page economics and retention.
@@ -43,3 +43,4 @@
 - MA418 grouped-to-loose cleanup: 1026→252 directory syncs for 1024 records, includes a parent barrier before unlink. Native compatibility and I/O fault tests pass. Rechecked active DF49 source anchors read-only.
 - MA419–422 selected in the isolated DF48 reconstruction after native ELF/PE, focused race and standalone qualification; dated DF49 remains separately read-only.
 - MA426–427 native replay metadata experiments recorded; both candidates remain isolated.
+- Exact DF48 selection extends through MA429. Seekable frame validation and member-map reuse pass native and focused race gates; public engine source remains untouched.

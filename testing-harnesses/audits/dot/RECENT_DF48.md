@@ -64,3 +64,6 @@ MA413 and MA414 are ZIP-only canonical read and write optimizations with no arch
 MA415 reads only the unread suffix of a growing grouped-authority file; the original full verification and compaction still rescan.
 
 MA419–MA422 compose the exact symbol metadata, restart and normalized executable read optimizations on MA415. No executable representation version changes; independently repeat producer checks when porting.
+
+- MA428 seeks the already checked immutable DEFLATE translation frame grid without altering verification or frame reads. Apply [MA428](MA428/patches/selected.patch) after MA422. Exact source SHA-256 dd32639bab7f00c16c3a5a742a3846043159b02feb089d9ed3249b80618f7332.
+- MA429 reuses the verified representation member binding on warm translation reads, with full accounting for the cached map. Apply [MA429](MA429/patches/selected.patch) after MA428. Exact source SHA-256 4fc46c3ef5a5aea12ef788484c5eb443885b71d0a56064e694c165bba894a017.

@@ -1,0 +1,81 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -111672,39 +111672,58 @@
+ 	return deflateTranslateRead(c, 0, c.Rep.Size, c.W)
+ }
+ 
+-func deflateTranslateRead(c *repCall, off, n int64, w io.Writer) error {
+-	if off < 0 || n < 0 || off > c.Rep.Size || n > c.Rep.Size-off || c.Rep.Size > bitPatchMaxObject {
+-		return errDeflateTranslate
+-	}
+-	var p *deflateTranslatePlan
+-	if c.env.Cache != nil {
+-		p, _ = c.env.Cache.getDerived(c.ID).(*deflateTranslatePlan)
+-	}
+-	if p == nil {
+-		var err error
+-		p, err = parseDeflateTranslate(c.Rep.Recipe)
+-		if err != nil {
+-			return err
+-		}
+-		if c.env.Cache != nil {
+-			c.env.Cache.putDerived(c.ID, p, int64(1024*len(p.index.Frames)+512*len(p.index.SourceTables)+len(c.Rep.Recipe)))
++// translateReadBinding binds all declared members to a digest-keyed immutable plan.
++type translateReadBinding struct {
++	*deflateTranslatePlan
++	sizes map[[32]byte]int64
++}
++
++func translateReadPlan(c *repCall) (*translateReadBinding, error) {
++	cache := c.env.Cache
++	useCache := cache != nil && c.ID != ([32]byte{}) && !c.env.noVerify
++	if useCache {
++		if p, ok := cache.getDerived(c.ID).(*translateReadBinding); ok {
++			if int64(p.index.Size) != c.Rep.Size {
++				return nil, errDeflateTranslate
++			}
++			return p, nil
+ 		}
+ 	}
++	p, err := parseDeflateTranslate(c.Rep.Recipe)
++	if err != nil {
++		return nil, err
++	}
+ 	if int64(p.index.Size) != c.Rep.Size {
+-		return errDeflateTranslate
++		return nil, errDeflateTranslate
+ 	}
+ 	sizes := make(map[[32]byte]int64, len(c.Rep.Members))
+ 	for _, m := range c.Rep.Members {
+ 		if m.Role != repStored || m.Size < 1 || m.Size > repDirectMax {
+-			return errDeflateTranslate
++			return nil, errDeflateTranslate
+ 		}
+ 		if prior, ok := sizes[m.SHA]; ok && prior != m.Size {
+-			return errDeflateTranslate
++			return nil, errDeflateTranslate
+ 		}
+ 		sizes[m.SHA] = m.Size
+ 	}
++	bound := &translateReadBinding{p, sizes}
++	if useCache {
++		cache.putDerived(c.ID, bound, int64(1024*len(p.index.Frames)+512*len(p.index.SourceTables)+len(c.Rep.Recipe)+112*len(c.Rep.Members)))
++	}
++	return bound, nil
++}
++
++func deflateTranslateRead(c *repCall, off, n int64, w io.Writer) error {
++	if off < 0 || n < 0 || off > c.Rep.Size || n > c.Rep.Size-off || c.Rep.Size > bitPatchMaxObject {
++		return errDeflateTranslate
++	}
++	p, err := translateReadPlan(c)
++	if err != nil {
++		return err
++	}
++
+ 	out, _, err := p.readContext(c.env.replayCtx, int(off), int(n), len(c.Rep.Recipe), func(id [32]byte) ([]byte, error) {
+-		size, ok := sizes[id]
++		size, ok := p.sizes[id]
+ 		if !ok {
+ 			return nil, errDeflateTranslate
+ 		}
