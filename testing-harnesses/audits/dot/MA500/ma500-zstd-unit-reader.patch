@@ -1,0 +1,33 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -84922,7 +84922,12 @@
+ // rebuildBlock produces the block's content bytes (without the 3-byte header) and the
+ // zstd block type, advancing the inherited state and consuming the block's unit. plain
+ // is the block's semantic plaintext.
+-func (rf *repZSreplayFrame) rebuildBlock(k *repZSBlockRec, plain []byte, units *bufio.Reader) (content []byte, typ repZSBlockType, err error) {
++type repZSunitReader interface {
++	io.Reader
++	io.ByteReader
++}
++
++func (rf *repZSreplayFrame) rebuildBlock(k *repZSBlockRec, plain []byte, units repZSunitReader) (content []byte, typ repZSBlockType, err error) {
+ 	start, total := len(rf.hist.buf), rf.hist.total
+ 	if rf.model != nil { // the window is only needed by model-coded sequences
+ 		rf.hist.reserve(len(plain))
+@@ -84995,7 +85000,15 @@
+ // repZSReplayObserved is the replay with a hook after every block: the frame and
+ // block index, and the frame offset the block starts at (B3: measuring reach).
+ func repZSReplayObserved(w io.Writer, s *repZSSkeleton, unitStream io.Reader, plain io.Reader, after func(rf *repZSreplayFrame, fi, bi int, start int64) error) (int64, error) {
+-	units := bufio.NewReaderSize(unitStream, 1<<16)
++	// A Parquet page can already supply the units as an in-memory reader.
++	// Keep the buffered path for streams; there is nothing to fetch ahead
++	// from bytes.Reader, and it already supports the same byte accesses.
++	var units repZSunitReader
++	if memory, ok := unitStream.(*bytes.Reader); ok {
++		units = memory
++	} else {
++		units = bufio.NewReaderSize(unitStream, 1<<16)
++	}
+ 	var n int64
+ 	put := func(b ...[]byte) error {
+ 		for _, p := range b {

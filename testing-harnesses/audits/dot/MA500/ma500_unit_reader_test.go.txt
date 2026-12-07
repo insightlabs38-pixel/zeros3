@@ -1,0 +1,47 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func TestMA500UnitReaderParity(t *testing.T) {
+	files, e := filepath.Glob("testing-harnesses/z3/zstdz3/testdata/*.zst")
+	mustOK(t, e)
+	if len(files) < 9 {
+		t.Fatal("missing pinned Zstd fixtures")
+	}
+	for _, p := range files {
+		t.Run(filepath.Base(p), func(t *testing.T) {
+			src, e := os.ReadFile(p)
+			mustOK(t, e)
+			var plain, units bytes.Buffer
+			rs, e := repZSParse(bytes.NewReader(src), &plain, &units, repZSOptions{})
+			mustOK(t, e)
+			for _, q := range [][]byte{units.Bytes(), append(bytes.Clone(units.Bytes()), 0)} {
+				copyUnit := bytes.NewReader(q)
+				var a, b bytes.Buffer
+				na, ea := repZSReplay(&a, rs.Raw, copyUnit, bytes.NewReader(plain.Bytes()), repZSLimits{})
+				// This adapter intentionally exposes no ReadByte or concrete bytes.Reader.
+				nb, eb := repZSReplay(&b, rs.Raw, struct{ io.Reader }{bytes.NewReader(q)}, bytes.NewReader(plain.Bytes()), repZSLimits{})
+				if na != nb || fmt.Sprint(ea) != fmt.Sprint(eb) || !bytes.Equal(a.Bytes(), b.Bytes()) {
+					t.Fatalf("reader variants disagree: %d/%d %v/%v", na, nb, ea, eb)
+				}
+				if len(q) == units.Len() {
+					mustOK(t, ea)
+					if !bytes.Equal(a.Bytes(), src) {
+						t.Fatal("original compressed bytes differ")
+					}
+				} else if ea == nil {
+					t.Fatal("extra unit bytes not detected")
+				}
+			}
+			t.Logf("MA500 input=%x recipe=%x units=%d", sha256.Sum256(src), sha256.Sum256(rs.Raw), units.Len())
+		})
+	}
+}
