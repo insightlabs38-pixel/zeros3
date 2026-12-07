@@ -1,0 +1,84 @@
+=== RUN   TestMA449PortUUIDMembership
+--- PASS: TestMA449PortUUIDMembership (0.00s)
+=== RUN   TestMA449PortPackWindowHandleIdentity
+--- PASS: TestMA449PortPackWindowHandleIdentity (0.00s)
+=== RUN   TestMA450NativeRebuildAllocation
+MA450 {"alloc_B":9420088,"chunks":4096,"graph_B":688192,"lane":"mark","manifest_cap":4096,"manifests":4096,"ns":16477242,"pass":0}
+MA450 {"alloc_B":9214768,"chunks":4096,"graph_B":688192,"lane":"mark","manifest_cap":4096,"manifests":4096,"ns":14917259,"pass":1}
+MA450 {"alloc_B":9215872,"chunks":4096,"graph_B":688192,"lane":"mark","manifest_cap":4096,"manifests":4096,"ns":16766015,"pass":2}
+MA450 {"alloc_B":9215360,"chunks":4096,"graph_B":688192,"lane":"mark","manifest_cap":4096,"manifests":4096,"ns":13873500,"pass":3}
+--- PASS: TestMA450NativeRebuildAllocation (0.32s)
+=== RUN   TestDF49GraphMatchesFullScan
+    zeros3_df49_test.go:57: pack usages: 374 incremental, verified against the full walk
+--- PASS: TestDF49GraphMatchesFullScan (1.47s)
+=== RUN   TestDF49GraphRebuildsOnBrokenPremise
+    zeros3_df49_test.go:57: pack usages: 0 incremental, verified against the full walk
+--- PASS: TestDF49GraphRebuildsOnBrokenPremise (0.00s)
+=== RUN   TestDF49GraphDamageWithinRotation
+--- PASS: TestDF49GraphDamageWithinRotation (0.04s)
+=== RUN   TestDF49GraphLooseChunkCheckedEveryMark
+--- PASS: TestDF49GraphLooseChunkCheckedEveryMark (0.02s)
+=== RUN   TestDF49GraphSnapshotDelete
+    zeros3_df49_test.go:57: pack usages: 1 incremental, verified against the full walk
+--- PASS: TestDF49GraphSnapshotDelete (0.01s)
+=== RUN   TestDF49UsageFollowsFlips
+    zeros3_df49_test.go:627: locator levels 3 -> 4
+    zeros3_df49_test.go:57: pack usages: 5 incremental, verified against the full walk
+--- PASS: TestDF49UsageFollowsFlips (0.03s)
+=== RUN   TestDF49ExplicitAuditCatchesDrift
+2026/12/07 05:57:03 zeros3: live graph: audit: chunk missing against the full scan; dropped
+2026/12/07 05:57:03 zeros3: live graph: audit: extra chunks against the full scan; dropped
+2026/12/07 05:57:03 zeros3: live graph: audit: extra manifests against the full scan; dropped
+--- PASS: TestDF49ExplicitAuditCatchesDrift (0.01s)
+=== RUN   TestDF49GraphTransientRoots
+    zeros3_df49_test.go:57: pack usages: 1 incremental, verified against the full walk
+--- PASS: TestDF49GraphTransientRoots (0.00s)
+=== RUN   TestDF49GraphConcurrentWrites
+    zeros3_df49_test.go:57: pack usages: 28 incremental, verified against the full walk
+--- PASS: TestDF49GraphConcurrentWrites (0.16s)
+=== RUN   TestP3_ReachabilityMatchesReference_Healthy
+=== RUN   TestP3_ReachabilityMatchesReference_Healthy/loose
+=== RUN   TestP3_ReachabilityMatchesReference_Healthy/production
+--- PASS: TestP3_ReachabilityMatchesReference_Healthy (0.39s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Healthy/loose (0.21s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Healthy/production (0.17s)
+=== RUN   TestP3_ReachabilityMatchesReference_Damage
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/missing_chunk
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/missing_chunk/loose
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/missing_chunk/production
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/corrupt_chunk
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/corrupt_chunk/loose
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/corrupt_chunk/production
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/missing_small_chunk
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/missing_small_chunk/loose
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/missing_small_chunk/production
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/deleted_manifest
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/deleted_manifest/loose
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/deleted_manifest/production
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/garbled_manifest
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/garbled_manifest/loose
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/garbled_manifest/production
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/deleted_shared_manifest_of_history
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/deleted_shared_manifest_of_history/loose
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/deleted_shared_manifest_of_history/production
+--- PASS: TestP3_ReachabilityMatchesReference_Damage (1.58s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Damage/missing_chunk (0.18s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/missing_chunk/loose (0.09s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/missing_chunk/production (0.09s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Damage/corrupt_chunk (0.16s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/corrupt_chunk/loose (0.08s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/corrupt_chunk/production (0.08s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Damage/missing_small_chunk (0.17s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/missing_small_chunk/loose (0.08s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/missing_small_chunk/production (0.09s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Damage/deleted_manifest (0.16s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/deleted_manifest/loose (0.08s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/deleted_manifest/production (0.08s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Damage/garbled_manifest (0.70s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/garbled_manifest/loose (0.58s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/garbled_manifest/production (0.12s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Damage/deleted_shared_manifest_of_history (0.20s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/deleted_shared_manifest_of_history/loose (0.12s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/deleted_shared_manifest_of_history/production (0.09s)
+PASS
+ok  	zeros3	4.029s

@@ -12,3 +12,5 @@ Current known boundary: raw DF49's graph remains inactive for authoritative/repr
 ## Selected overlays after MA449
 
 Apply [MA451 inner.patch](MA451/patches/inner.patch) to the MA449 output in the scratch tree. Verify the new SHA-256 `65be1c2999e2aca494b4ae396ad19ea10fe0f4974e4ec3e404e5b0b166e2f249`. The exact sequence is [DF49_CHAIN.tsv](reproduce/DF49_CHAIN.tsv). MA445's existing-policy candidate remains available independently; graph sizing is separately qualified before any port. Do not apply both MA451 alternatives.
+
+Apply [MA450 v2-forward.patch](MA450/patches/v2-forward.patch) after MA451 to add the guarded graph capacity hint, checking final SHA-256 . [Forward qualification](MA450/FORWARD.md) records the tested layered source; neither clamped v1 nor insert-only growth is included.

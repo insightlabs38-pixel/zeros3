@@ -1,0 +1,68 @@
+=== RUN   TestLR236ZlibAuthorityBasisRangeCost
+=== RUN   TestLR236ZlibAuthorityBasisRangeCost/zlib
+LR236 {"alloc_B":1974272,"amortized_B":2106669,"family":"zlib","name":"process_cache_cold_true","p50_ns":6490595,"p95_ns":9694604,"part":0,"pass":0}
+LR236 {"alloc_B":1978368,"amortized_B":2055037,"family":"zlib","name":"process_cache_cold_true","p50_ns":6522662,"p95_ns":11052931,"part":32768,"pass":0}
+LR236 {"alloc_B":2007040,"amortized_B":2150799,"family":"zlib","name":"process_cache_cold_true","p50_ns":6634494,"p95_ns":8029875,"part":8192,"pass":0}
+LR236 {"alloc_B":1974272,"amortized_B":1652690,"family":"zlib","name":"process_cache_cold_false","p50_ns":4787673,"p95_ns":25223150,"part":0,"pass":0}
+LR236 {"alloc_B":1978368,"amortized_B":1579696,"family":"zlib","name":"process_cache_cold_false","p50_ns":4572192,"p95_ns":7259786,"part":32768,"pass":0}
+LR236 {"alloc_B":2007040,"amortized_B":1487631,"family":"zlib","name":"process_cache_cold_false","p50_ns":4552502,"p95_ns":6281572,"part":8192,"pass":0}
+LR236 {"alloc_B":1978368,"amortized_B":1856807,"family":"zlib","name":"process_cache_cold_true","p50_ns":4184636,"p95_ns":7583804,"part":32768,"pass":1}
+LR236 {"alloc_B":2007040,"amortized_B":1927513,"family":"zlib","name":"process_cache_cold_true","p50_ns":5169130,"p95_ns":22392301,"part":8192,"pass":1}
+LR236 {"alloc_B":1974272,"amortized_B":1935607,"family":"zlib","name":"process_cache_cold_true","p50_ns":3528726,"p95_ns":8325222,"part":0,"pass":1}
+LR236 {"alloc_B":1978368,"amortized_B":1378281,"family":"zlib","name":"process_cache_cold_false","p50_ns":1930076,"p95_ns":7575016,"part":32768,"pass":1}
+LR236 {"alloc_B":2007040,"amortized_B":1277014,"family":"zlib","name":"process_cache_cold_false","p50_ns":2990418,"p95_ns":22879440,"part":8192,"pass":1}
+LR236 {"alloc_B":1974272,"amortized_B":1463168,"family":"zlib","name":"process_cache_cold_false","p50_ns":1794903,"p95_ns":7569510,"part":0,"pass":1}
+LR236 {"alloc_B":2007040,"amortized_B":1807491,"family":"zlib","name":"process_cache_cold_true","p50_ns":3748691,"p95_ns":8104085,"part":8192,"pass":2}
+LR236 {"alloc_B":1974272,"amortized_B":1821787,"family":"zlib","name":"process_cache_cold_true","p50_ns":3449473,"p95_ns":8612443,"part":0,"pass":2}
+LR236 {"alloc_B":1978368,"amortized_B":1748320,"family":"zlib","name":"process_cache_cold_true","p50_ns":4606808,"p95_ns":14688998,"part":32768,"pass":2}
+LR236 {"alloc_B":2007040,"amortized_B":1160149,"family":"zlib","name":"process_cache_cold_false","p50_ns":1546012,"p95_ns":5946469,"part":8192,"pass":2}
+LR236 {"alloc_B":1974272,"amortized_B":1349445,"family":"zlib","name":"process_cache_cold_false","p50_ns":1699848,"p95_ns":6234837,"part":0,"pass":2}
+LR236 {"alloc_B":1978368,"amortized_B":1255520,"family":"zlib","name":"process_cache_cold_false","p50_ns":1579714,"p95_ns":5773258,"part":32768,"pass":2}
+--- PASS: TestLR236ZlibAuthorityBasisRangeCost (14.15s)
+    --- PASS: TestLR236ZlibAuthorityBasisRangeCost/zlib (14.15s)
+=== RUN   TestMA428NativeTranslateSeek
+    ma428_translate_seek_test.go:127: MA428 real_gzip=false frames=7 payload=22 wire=831 whole/random/seam/silent-corruption/cancel exact
+    ma428_translate_seek_test.go:127: MA428 real_gzip=true frames=2049 payload=1332244 wire=90519 whole/random/seam/silent-corruption/cancel exact
+--- PASS: TestMA428NativeTranslateSeek (0.09s)
+=== RUN   TestMA449PortUUIDMembership
+--- PASS: TestMA449PortUUIDMembership (0.00s)
+=== RUN   TestMA449PortPackWindowHandleIdentity
+--- PASS: TestMA449PortPackWindowHandleIdentity (0.00s)
+=== RUN   TestMA450NativeRebuildAllocation
+MA450 {"alloc_B":9419432,"chunks":4096,"graph_B":688192,"lane":"mark","manifest_cap":4096,"manifests":4096,"ns":253021222,"pass":0}
+MA450 {"alloc_B":9214288,"chunks":4096,"graph_B":688192,"lane":"mark","manifest_cap":4096,"manifests":4096,"ns":12987867,"pass":1}
+MA450 {"alloc_B":9214688,"chunks":4096,"graph_B":688192,"lane":"mark","manifest_cap":4096,"manifests":4096,"ns":16684945,"pass":2}
+MA450 {"alloc_B":9214304,"chunks":4096,"graph_B":688192,"lane":"mark","manifest_cap":4096,"manifests":4096,"ns":13684311,"pass":3}
+--- PASS: TestMA450NativeRebuildAllocation (0.72s)
+=== RUN   TestDF49GraphMatchesFullScan
+    zeros3_df49_test.go:57: pack usages: 374 incremental, verified against the full walk
+--- PASS: TestDF49GraphMatchesFullScan (0.93s)
+=== RUN   TestDF49GraphRebuildsOnBrokenPremise
+    zeros3_df49_test.go:57: pack usages: 0 incremental, verified against the full walk
+--- PASS: TestDF49GraphRebuildsOnBrokenPremise (0.00s)
+=== RUN   TestDF49GraphDamageWithinRotation
+--- PASS: TestDF49GraphDamageWithinRotation (0.03s)
+=== RUN   TestDF49GraphLooseChunkCheckedEveryMark
+--- PASS: TestDF49GraphLooseChunkCheckedEveryMark (0.01s)
+=== RUN   TestDF49GraphSnapshotDelete
+    zeros3_df49_test.go:57: pack usages: 1 incremental, verified against the full walk
+--- PASS: TestDF49GraphSnapshotDelete (0.01s)
+=== RUN   TestDF49UsageFollowsFlips
+    zeros3_df49_test.go:627: locator levels 3 -> 4
+    zeros3_df49_test.go:57: pack usages: 5 incremental, verified against the full walk
+--- PASS: TestDF49UsageFollowsFlips (0.02s)
+=== RUN   TestDF49ExplicitAuditCatchesDrift
+2026/12/07 06:04:27 zeros3: live graph: audit: chunk missing against the full scan; dropped
+2026/12/07 06:04:27 zeros3: live graph: audit: extra chunks against the full scan; dropped
+2026/12/07 06:04:27 zeros3: live graph: audit: extra manifests against the full scan; dropped
+--- PASS: TestDF49ExplicitAuditCatchesDrift (0.01s)
+=== RUN   TestDF49GraphTransientRoots
+    zeros3_df49_test.go:57: pack usages: 1 incremental, verified against the full walk
+--- PASS: TestDF49GraphTransientRoots (0.00s)
+=== RUN   TestDF49GraphConcurrentWrites
+    zeros3_df49_test.go:57: pack usages: 29 incremental, verified against the full walk
+--- PASS: TestDF49GraphConcurrentWrites (0.15s)
+=== RUN   TestGF7TranslatedAuthority
+--- PASS: TestGF7TranslatedAuthority (0.04s)
+PASS
+ok  	zeros3	16.180s
