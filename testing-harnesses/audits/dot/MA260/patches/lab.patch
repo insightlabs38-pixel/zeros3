@@ -1,0 +1,47 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -16102,6 +16102,44 @@
+ 	return data, err
+ }
+ 
++// The boolean is true only after the CAS reader successfully verified
++// the exact returned raw bytes against the requested content digest.
++// A direct UUID-file fallback carries no such proof.
++func (s *Store) loadManifestProof260(id string, sha [32]byte, h *packHandles) ([]byte, bool, error) {
++	var recErr error
++	if _, ok := s.packLookup(sha); ok {
++		data, err := s.casReadH(sha, nil, h)
++		if err == nil {
++			return data, true, nil
++		}
++		recErr = err
++	}
++	data, err := os.ReadFile(filepath.Join(s.root, "manifests", id+".json"))
++	if err != nil && recErr != nil {
++		return nil, false, recErr
++	}
++	return data, false, err
++}
++
++func (s *Store) readManifestProof260(id string, want [32]byte, mode int) (manifestV1, bool, error) {
++	if mode == 0 || mode == 3 {
++		m, e := s.readVerifiedManifest(id, want)
++		return m, false, e
++	}
++	raw, checked, e := s.loadManifestProof260(id, want, nil)
++	if e != nil {
++		return manifestV1{}, false, fmt.Errorf("%w: %v", errManifestUnavailable, e)
++	}
++	var m manifestV1
++	if e = unmarshalManifest(raw, &m); e != nil {
++		return manifestV1{}, false, fmt.Errorf("%w: manifest %s is corrupt: %w", errManifestUnavailable, id, e)
++	}
++	if (mode == 1 || !checked) && sha256.Sum256(raw) != want {
++		return manifestV1{}, false, fmt.Errorf("%w: manifest %s hash mismatch", errManifestUnavailable, id)
++	}
++	return m, checked, nil
++}
++
+ // readManifestSHA is readManifest for callers that know the journal-recorded
+ // SHA-256 of the manifest, which also finds inline manifest records.
+ func (s *Store) readManifestSHA(id string, sha [32]byte) (manifestV1, []byte, error) {

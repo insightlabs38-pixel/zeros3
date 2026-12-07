@@ -1,0 +1,80 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -16087,19 +16087,28 @@
+ 
+ // loadManifestBytesH is loadManifestBytes reading a packed record through h.
+ func (s *Store) loadManifestBytesH(id string, sha [32]byte, h *packHandles) ([]byte, error) {
++	raw, _, err := s.loadManifestProof260(id, sha, h)
++	return raw, err
++}
++
++// The result is checked only when CAS returned immediately authenticated
++// raw bytes. The UUID-file fallback has no prior proof and must be hashed.
++func (s *Store) loadManifestProof260(id string, sha [32]byte, h *packHandles) ([]byte, bool, error) {
+ 	var recErr error
+ 	if _, ok := s.packLookup(sha); ok {
+ 		data, err := s.casReadH(sha, nil, h)
+ 		if err == nil {
+-			return data, nil
++			// Non-nil handles can own reusable buffers. Never export proof
++			// provenance through that potentially borrowed return.
++			return data, h == nil, nil
+ 		}
+ 		recErr = err
+ 	}
+ 	data, err := os.ReadFile(filepath.Join(s.root, "manifests", id+".json"))
+ 	if err != nil && recErr != nil {
+-		return nil, recErr
++		return nil, false, recErr
+ 	}
+-	return data, err
++	return data, false, err
+ }
+ 
+ // readManifestSHA is readManifest for callers that know the journal-recorded
+@@ -25997,14 +26006,18 @@
+ // root was committed), so a corrupted or substituted manifest file is
+ // detected here rather than trusted blindly.
+ func (s *Store) readVerifiedManifest(id string, wantSHA [32]byte) (manifestV1, error) {
+-	man, manBytes, err := s.readManifestSHA(id, wantSHA)
++	raw, checked, err := s.loadManifestProof260(id, wantSHA, nil)
+ 	if err != nil {
+ 		return manifestV1{}, fmt.Errorf("%w: %v", errManifestUnavailable, err)
+ 	}
+-	if gotSum := sha256.Sum256(manBytes); gotSum != wantSHA {
++	var m manifestV1
++	if err = unmarshalManifest(raw, &m); err != nil {
++		return manifestV1{}, fmt.Errorf("%w: manifest %s is corrupt: %v", errManifestUnavailable, id, err)
++	}
++	if !checked && sha256.Sum256(raw) != wantSHA {
+ 		return manifestV1{}, fmt.Errorf("%w: manifest %s hash mismatch", errManifestUnavailable, id)
+ 	}
+-	return man, nil
++	return m, nil
+ }
+ 
+ // manifestCreatedAt is an object's creation time, which only its manifest
+@@ -50857,19 +50870,19 @@
+ 		m, e := s.readVerifiedManifest(id, want)
+ 		return m.Chunks, e
+ 	}
+-	raw, e := s.loadManifestBytes(id, want)
++	raw, proven, e := s.loadManifestProof260(id, want, nil)
+ 	if e != nil {
+ 		return nil, fmt.Errorf("%w: %v", errManifestUnavailable, e)
+ 	}
+-	got := sha256.Sum256(raw)
+-	if chunks, ok := c.cache[want]; ok && want == got {
++	agrees := proven || sha256.Sum256(raw) == want
++	if chunks, ok := c.cache[want]; ok && agrees {
+ 		return chunks, nil
+ 	}
+ 	var m manifestV1
+ 	if e := unmarshalManifest(raw, &m); e != nil {
+ 		return nil, fmt.Errorf("%w: manifest %s is corrupt: %v", errManifestUnavailable, id, e)
+ 	}
+-	if got != want {
++	if !agrees {
+ 		return nil, fmt.Errorf("%w: manifest %s hash mismatch", errManifestUnavailable, id)
+ 	}
+ 	// Conservative upper charge for chunk string backing plus slice cells.
