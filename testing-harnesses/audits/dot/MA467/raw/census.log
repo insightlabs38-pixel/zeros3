@@ -1,0 +1,25 @@
+=== RUN   TestMA467WidthCensus
+=== RUN   TestMA467WidthCensus/pa_snappy_v2.parquet
+    ma467_width_census_test.go:38: definition-values-by-width=map[1:24000] dictionary-values-by-width=map[5:3000 9:2851 10:2241 11:12119] dictionary-pages=21
+=== RUN   TestMA467WidthCensus/pa_snappy_v1.parquet
+    ma467_width_census_test.go:38: definition-values-by-width=map[1:24000] dictionary-values-by-width=map[5:3000 9:2851 10:2241 11:12119] dictionary-pages=21
+=== RUN   TestMA467WidthCensus/pa_none_plain.parquet
+    ma467_width_census_test.go:38: definition-values-by-width=map[1:24000] dictionary-values-by-width=map[] dictionary-pages=0
+=== RUN   TestMA467WidthCensus/pa_zstd_v1.parquet
+    ma467_width_census_test.go:38: definition-values-by-width=map[1:24000] dictionary-values-by-width=map[5:3000 9:2851 10:2241 11:12119] dictionary-pages=21
+=== RUN   TestMA467WidthCensus/pa_lz4_raw.parquet
+    ma467_width_census_test.go:38: definition-values-by-width=map[1:24000] dictionary-values-by-width=map[5:3000 9:2851 10:2241 11:12119] dictionary-pages=21
+=== RUN   TestMA467WidthCensus/nullable_plain.parquet
+    ma467_width_census_test.go:38: definition-values-by-width=map[1:12000] dictionary-values-by-width=map[] dictionary-pages=0
+=== RUN   TestMA467WidthCensus/nullable_snappy.parquet
+    ma467_width_census_test.go:38: definition-values-by-width=map[1:12000] dictionary-values-by-width=map[] dictionary-pages=0
+--- PASS: TestMA467WidthCensus (0.13s)
+    --- PASS: TestMA467WidthCensus/pa_snappy_v2.parquet (0.01s)
+    --- PASS: TestMA467WidthCensus/pa_snappy_v1.parquet (0.01s)
+    --- PASS: TestMA467WidthCensus/pa_none_plain.parquet (0.00s)
+    --- PASS: TestMA467WidthCensus/pa_zstd_v1.parquet (0.08s)
+    --- PASS: TestMA467WidthCensus/pa_lz4_raw.parquet (0.01s)
+    --- PASS: TestMA467WidthCensus/nullable_plain.parquet (0.00s)
+    --- PASS: TestMA467WidthCensus/nullable_snappy.parquet (0.00s)
+PASS
+ok  	zeros3	0.140s

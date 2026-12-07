@@ -1,0 +1,236 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA465ParquetFinish/pa_snappy_v2.parquet/page-finish         	     100	   4888605 ns/op	 1239312 B/op	     288 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v2.parquet/page-finish         	     100	    796044 ns/op	 1239312 B/op	     288 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v2.parquet/native-whole        	      12	   5668540 ns/op	  24.73 MB/s	 4974262 B/op	   34314 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v2.parquet/native-whole        	      16	   4924400 ns/op	  28.47 MB/s	 4974264 B/op	   34314 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v1.parquet/page-finish         	     102	    773167 ns/op	 1244208 B/op	     288 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v1.parquet/page-finish         	     100	    761312 ns/op	 1244208 B/op	     288 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v1.parquet/native-whole        	      16	   4831614 ns/op	  29.00 MB/s	 4966298 B/op	   34316 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v1.parquet/native-whole        	      16	   4514218 ns/op	  31.03 MB/s	 4966297 B/op	   34316 allocs/op
+BenchmarkMA465ParquetFinish/pa_none_plain.parquet/page-finish        	     738	     98943 ns/op	  358336 B/op	      48 allocs/op
+BenchmarkMA465ParquetFinish/pa_none_plain.parquet/page-finish        	     807	     96229 ns/op	  358336 B/op	      48 allocs/op
+BenchmarkMA465ParquetFinish/pa_none_plain.parquet/native-whole       	     100	    829628 ns/op	 209.43 MB/s	 1373780 B/op	     702 allocs/op
+BenchmarkMA465ParquetFinish/pa_none_plain.parquet/native-whole       	     100	    832994 ns/op	 208.58 MB/s	 1373783 B/op	     702 allocs/op
+BenchmarkMA465ParquetFinish/pa_zstd_v1.parquet/page-finish           	      13	   5393813 ns/op	28469505 B/op	    2427 allocs/op
+BenchmarkMA465ParquetFinish/pa_zstd_v1.parquet/page-finish           	      13	   5764599 ns/op	28469505 B/op	    2427 allocs/op
+BenchmarkMA465ParquetFinish/pa_zstd_v1.parquet/native-whole          	       7	  10847058 ns/op	  10.38 MB/s	32194130 B/op	   36500 allocs/op
+BenchmarkMA465ParquetFinish/pa_zstd_v1.parquet/native-whole          	       7	  10584413 ns/op	  10.64 MB/s	32194134 B/op	   36500 allocs/op
+BenchmarkMA465ParquetFinish/pa_lz4_raw.parquet/page-finish           	     100	    816451 ns/op	  914696 B/op	     308 allocs/op
+BenchmarkMA465ParquetFinish/pa_lz4_raw.parquet/page-finish           	     100	    763150 ns/op	  913961 B/op	     308 allocs/op
+BenchmarkMA465ParquetFinish/pa_lz4_raw.parquet/native-whole          	      13	   5062512 ns/op	  27.67 MB/s	 4636538 B/op	   34343 allocs/op
+BenchmarkMA465ParquetFinish/pa_lz4_raw.parquet/native-whole          	      16	   5269635 ns/op	  26.59 MB/s	 4636539 B/op	   34343 allocs/op
+BenchmarkMA465ParquetFinish/nullable_plain.parquet/page-finish       	    2062	     34723 ns/op	  139264 B/op	       8 allocs/op
+BenchmarkMA465ParquetFinish/nullable_plain.parquet/page-finish       	    2361	     33650 ns/op	  139264 B/op	       8 allocs/op
+BenchmarkMA465ParquetFinish/nullable_plain.parquet/native-whole      	     237	    326318 ns/op	 210.38 MB/s	  500585 B/op	     156 allocs/op
+BenchmarkMA465ParquetFinish/nullable_plain.parquet/native-whole      	     225	    348022 ns/op	 197.26 MB/s	  500585 B/op	     156 allocs/op
+BenchmarkMA465ParquetFinish/nullable_snappy.parquet/page-finish      	     100	   2661701 ns/op	  510080 B/op	      56 allocs/op
+BenchmarkMA465ParquetFinish/nullable_snappy.parquet/page-finish      	      51	   2483142 ns/op	  510080 B/op	      56 allocs/op
+BenchmarkMA465ParquetFinish/nullable_snappy.parquet/native-whole     	      12	   7332584 ns/op	   6.77 MB/s	  861298 B/op	     281 allocs/op
+BenchmarkMA465ParquetFinish/nullable_snappy.parquet/native-whole     	     108	    695614 ns/op	  71.40 MB/s	  861298 B/op	     281 allocs/op
+BenchmarkMA473RunFast/w1/n64                                         	  210991	       308.4 ns/op	  29.19 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w1/n64                                         	  275016	       309.3 ns/op	  29.10 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w1/n1024                                       	   17096	      4503 ns/op	  28.87 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w1/n1024                                       	   17911	      4352 ns/op	  29.87 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w1/n16384                                      	    1069	     72017 ns/op	  28.47 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w1/n16384                                      	    1232	     67706 ns/op	  30.28 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w2/n64                                         	  266156	       306.3 ns/op	  55.51 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w2/n64                                         	  275650	       313.0 ns/op	  54.32 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w2/n1024                                       	   16736	      4647 ns/op	  55.52 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w2/n1024                                       	   17355	      4728 ns/op	  54.57 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w2/n16384                                      	     914	     71546 ns/op	  57.28 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w2/n16384                                      	    1156	     72626 ns/op	  56.43 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w3/n64                                         	  240273	       338.7 ns/op	  73.80 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w3/n64                                         	  239559	       338.3 ns/op	  73.89 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w3/n1024                                       	   16186	      4817 ns/op	  80.13 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w3/n1024                                       	   16184	      5111 ns/op	  75.52 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w3/n16384                                      	     932	     76215 ns/op	  80.64 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w3/n16384                                      	    1020	     76314 ns/op	  80.54 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w5/n64                                         	  214938	       421.8 ns/op	  97.21 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w5/n64                                         	  205135	       414.3 ns/op	  98.97 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w5/n1024                                       	   14010	      5598 ns/op	 114.67 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w5/n1024                                       	   13802	      5656 ns/op	 113.51 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w5/n16384                                      	     859	     90141 ns/op	 113.62 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w5/n16384                                      	     942	     98285 ns/op	 104.21 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w7/n64                                         	   38713	      2825 ns/op	  20.18 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w7/n64                                         	   10000	      7540 ns/op	   7.56 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w7/n1024                                       	    3522	     19786 ns/op	  45.39 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w7/n1024                                       	   12028	      6406 ns/op	 140.19 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w7/n16384                                      	     709	    107137 ns/op	 133.83 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w7/n16384                                      	     806	     96351 ns/op	 148.81 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w8/n64                                         	  242470	       333.7 ns/op	 194.81 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w8/n64                                         	  222697	       343.3 ns/op	 189.32 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w8/n1024                                       	   13478	      5693 ns/op	 180.23 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w8/n1024                                       	   15369	      4976 ns/op	 206.20 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w8/n16384                                      	     782	     88789 ns/op	 184.55 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w8/n16384                                      	    1100	     71059 ns/op	 230.60 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w9/n64                                         	  175057	       447.3 ns/op	 163.22 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w9/n64                                         	  186039	       468.1 ns/op	 155.97 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w9/n1024                                       	   12163	      6414 ns/op	 179.93 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w9/n1024                                       	   10000	      6530 ns/op	 176.71 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w9/n16384                                      	     805	     99400 ns/op	 185.45 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w9/n16384                                      	     813	     99084 ns/op	 186.04 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w10/n64                                        	  185619	       443.6 ns/op	 182.58 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w10/n64                                        	  185236	       445.9 ns/op	 181.65 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w10/n1024                                      	   10000	      6564 ns/op	 195.31 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w10/n1024                                      	   10000	      6814 ns/op	 188.15 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w10/n16384                                     	     734	    101819 ns/op	 201.16 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w10/n16384                                     	     736	    102725 ns/op	 199.39 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w11/n64                                        	  157060	       476.2 ns/op	 186.88 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w11/n64                                        	  176452	       489.0 ns/op	 182.01 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w11/n1024                                      	   10000	      7156 ns/op	 197.03 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w11/n1024                                      	   10000	      6933 ns/op	 203.38 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w11/n16384                                     	     712	    111020 ns/op	 202.94 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w11/n16384                                     	     614	    453082 ns/op	  49.73 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w12/n64                                        	   10000	      7618 ns/op	  12.73 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w12/n64                                        	  171446	       459.6 ns/op	 211.04 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w12/n1024                                      	   10000	      6686 ns/op	 230.05 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w12/n1024                                      	   12000	      6576 ns/op	 233.88 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w12/n16384                                     	     667	    115540 ns/op	 212.72 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w12/n16384                                     	     724	    123349 ns/op	 199.26 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w16/n64                                        	  177402	       635.5 ns/op	 203.00 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w16/n64                                        	  185371	       464.6 ns/op	 277.65 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w16/n1024                                      	   10000	      7054 ns/op	 290.62 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w16/n1024                                      	   10000	      7022 ns/op	 291.96 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w16/n16384                                     	     631	    115669 ns/op	 283.31 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w16/n16384                                     	     709	    115348 ns/op	 284.10 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w24/n64                                        	  141639	       610.3 ns/op	 316.25 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w24/n64                                        	  142264	       611.4 ns/op	 315.64 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w24/n1024                                      	    9141	      8744 ns/op	 351.57 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w24/n1024                                      	    9999	      9127 ns/op	 336.79 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w24/n16384                                     	     577	    136077 ns/op	 361.22 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w24/n16384                                     	     571	    140140 ns/op	 350.75 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w31/n64                                        	  100489	       856.0 ns/op	 290.89 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w31/n64                                        	   88246	       816.5 ns/op	 304.94 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w31/n1024                                      	    6028	     12503 ns/op	 317.54 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w31/n1024                                      	    6853	     13508 ns/op	 293.89 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w31/n16384                                     	     363	    217402 ns/op	 292.04 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w31/n16384                                     	     361	    217276 ns/op	 292.21 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w32/n64                                        	  106699	       738.4 ns/op	 348.06 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w32/n64                                        	   90607	      4455 ns/op	  57.69 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w32/n1024                                      	    6350	     12241 ns/op	 334.79 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w32/n1024                                      	    6064	     13065 ns/op	 313.67 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w32/n16384                                     	     379	    201585 ns/op	 325.11 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w32/n16384                                     	     396	    187575 ns/op	 349.40 MB/s	   65544 B/op	       2 allocs/op
+PASS
+ok  	zeros3	10.448s
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA465ParquetFinish/pa_snappy_v2.parquet/page-finish         	     100	    755440 ns/op	 1239312 B/op	     288 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v2.parquet/page-finish         	     100	    715385 ns/op	 1239312 B/op	     288 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v2.parquet/native-whole        	      18	   4624502 ns/op	  30.31 MB/s	 4974264 B/op	   34314 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v2.parquet/native-whole        	      18	   4626484 ns/op	  30.30 MB/s	 4974263 B/op	   34314 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v1.parquet/page-finish         	     100	    745807 ns/op	 1244208 B/op	     288 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v1.parquet/page-finish         	     100	    760771 ns/op	 1244208 B/op	     288 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v1.parquet/native-whole        	      18	   4954614 ns/op	  28.28 MB/s	 4966296 B/op	   34316 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v1.parquet/native-whole        	      18	   5074793 ns/op	  27.61 MB/s	 4966292 B/op	   34316 allocs/op
+BenchmarkMA465ParquetFinish/pa_none_plain.parquet/page-finish        	     864	     96241 ns/op	  358336 B/op	      48 allocs/op
+BenchmarkMA465ParquetFinish/pa_none_plain.parquet/page-finish        	     805	     97659 ns/op	  358336 B/op	      48 allocs/op
+BenchmarkMA465ParquetFinish/pa_none_plain.parquet/native-whole       	     100	    847604 ns/op	 204.98 MB/s	 1373781 B/op	     702 allocs/op
+BenchmarkMA465ParquetFinish/pa_none_plain.parquet/native-whole       	     100	    959757 ns/op	 181.03 MB/s	 1373779 B/op	     702 allocs/op
+BenchmarkMA465ParquetFinish/pa_zstd_v1.parquet/page-finish           	      13	   5653382 ns/op	28469505 B/op	    2427 allocs/op
+BenchmarkMA465ParquetFinish/pa_zstd_v1.parquet/page-finish           	      13	   5506460 ns/op	28469505 B/op	    2427 allocs/op
+BenchmarkMA465ParquetFinish/pa_zstd_v1.parquet/native-whole          	       7	  10629061 ns/op	  10.59 MB/s	32194134 B/op	   36500 allocs/op
+BenchmarkMA465ParquetFinish/pa_zstd_v1.parquet/native-whole          	       6	  11173821 ns/op	  10.08 MB/s	32194128 B/op	   36500 allocs/op
+BenchmarkMA465ParquetFinish/pa_lz4_raw.parquet/page-finish           	     100	    781462 ns/op	  914699 B/op	     308 allocs/op
+BenchmarkMA465ParquetFinish/pa_lz4_raw.parquet/page-finish           	     100	    775420 ns/op	  913961 B/op	     308 allocs/op
+BenchmarkMA465ParquetFinish/pa_lz4_raw.parquet/native-whole          	      16	   5188486 ns/op	  27.00 MB/s	 4636534 B/op	   34343 allocs/op
+BenchmarkMA465ParquetFinish/pa_lz4_raw.parquet/native-whole          	      15	   5633608 ns/op	  24.87 MB/s	 4636539 B/op	   34343 allocs/op
+BenchmarkMA465ParquetFinish/nullable_plain.parquet/page-finish       	    1881	    100631 ns/op	  139264 B/op	       8 allocs/op
+BenchmarkMA465ParquetFinish/nullable_plain.parquet/page-finish       	    2390	     36691 ns/op	  139264 B/op	       8 allocs/op
+BenchmarkMA465ParquetFinish/nullable_plain.parquet/native-whole      	     188	    396223 ns/op	 173.26 MB/s	  500585 B/op	     156 allocs/op
+BenchmarkMA465ParquetFinish/nullable_plain.parquet/native-whole      	     234	    340782 ns/op	 201.45 MB/s	  500585 B/op	     156 allocs/op
+BenchmarkMA465ParquetFinish/nullable_snappy.parquet/page-finish      	     249	    318882 ns/op	  510080 B/op	      56 allocs/op
+BenchmarkMA465ParquetFinish/nullable_snappy.parquet/page-finish      	     254	    314992 ns/op	  510080 B/op	      56 allocs/op
+BenchmarkMA465ParquetFinish/nullable_snappy.parquet/native-whole     	     100	    686745 ns/op	  72.33 MB/s	  861298 B/op	     281 allocs/op
+BenchmarkMA465ParquetFinish/nullable_snappy.parquet/native-whole     	     100	    655070 ns/op	  75.82 MB/s	  861299 B/op	     281 allocs/op
+BenchmarkMA473RunFast/w1/n64                                         	  241372	       323.0 ns/op	  27.87 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w1/n64                                         	  252854	       324.4 ns/op	  27.75 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w1/n1024                                       	   17535	      4463 ns/op	  29.13 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w1/n1024                                       	   17458	      4469 ns/op	  29.09 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w1/n16384                                      	     993	     73986 ns/op	  27.71 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w1/n16384                                      	    1046	     73063 ns/op	  28.06 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w2/n64                                         	  219136	       344.6 ns/op	  49.34 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w2/n64                                         	  253713	       346.2 ns/op	  49.10 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w2/n1024                                       	   16610	      4658 ns/op	  55.39 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w2/n1024                                       	   16736	      4658 ns/op	  55.38 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w2/n16384                                      	    1154	     70378 ns/op	  58.23 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w2/n16384                                      	    1107	     82037 ns/op	  49.95 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w3/n64                                         	  201199	       395.3 ns/op	  63.24 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w3/n64                                         	  194150	       400.5 ns/op	  62.42 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w3/n1024                                       	   14499	      5301 ns/op	  72.82 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w3/n1024                                       	   15052	      5182 ns/op	  74.49 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w3/n16384                                      	     940	     91684 ns/op	  67.03 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w3/n16384                                      	     592	    132831 ns/op	  46.27 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w5/n64                                         	   70663	       983.1 ns/op	  41.71 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w5/n64                                         	  162118	       467.6 ns/op	  87.69 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w5/n1024                                       	   12824	      6009 ns/op	 106.84 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w5/n1024                                       	   12003	      6460 ns/op	  99.39 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w5/n16384                                      	     848	     93393 ns/op	 109.67 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w5/n16384                                      	     902	     89457 ns/op	 114.49 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w7/n64                                         	  195049	       553.2 ns/op	 103.04 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w7/n64                                         	  183182	       445.2 ns/op	 128.03 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w7/n1024                                       	   10000	      6591 ns/op	 136.25 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w7/n1024                                       	   10000	      6526 ns/op	 137.61 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w7/n16384                                      	     781	    101731 ns/op	 140.94 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w7/n16384                                      	     714	    105081 ns/op	 136.45 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w8/n64                                         	  242575	       350.0 ns/op	 185.71 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w8/n64                                         	  190675	       376.1 ns/op	 172.83 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w8/n1024                                       	   13714	      5606 ns/op	 183.02 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w8/n1024                                       	   14074	      5467 ns/op	 187.67 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w8/n16384                                      	     993	     76387 ns/op	 214.51 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w8/n16384                                      	    1021	     73579 ns/op	 222.70 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w9/n64                                         	  170541	       488.8 ns/op	 149.33 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w9/n64                                         	  181929	       466.9 ns/op	 156.36 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w9/n1024                                       	   10000	      6811 ns/op	 169.44 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w9/n1024                                       	   10000	      7998 ns/op	 144.28 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w9/n16384                                      	     770	    111717 ns/op	 165.01 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w9/n16384                                      	     709	    145711 ns/op	 126.51 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w10/n64                                        	  121491	       559.3 ns/op	 144.81 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w10/n64                                        	  141508	       545.0 ns/op	 148.63 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w10/n1024                                      	   10000	     12363 ns/op	 103.70 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w10/n1024                                      	   10000	      6943 ns/op	 184.65 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w10/n16384                                     	     691	    113793 ns/op	 179.99 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w10/n16384                                     	     720	    122598 ns/op	 167.07 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w11/n64                                        	  155401	       493.8 ns/op	 180.24 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w11/n64                                        	  167988	       503.3 ns/op	 176.82 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w11/n1024                                      	   10000	      7229 ns/op	 195.04 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w11/n1024                                      	   10000	      7846 ns/op	 179.70 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w11/n16384                                     	     708	    111204 ns/op	 202.60 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w11/n16384                                     	     651	    136273 ns/op	 165.33 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w12/n64                                        	  139587	       612.0 ns/op	 158.50 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w12/n64                                        	  141699	       576.1 ns/op	 168.38 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w12/n1024                                      	   10000	      8015 ns/op	 191.89 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w12/n1024                                      	   10000	      9186 ns/op	 167.44 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w12/n16384                                     	     414	    178638 ns/op	 137.59 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w12/n16384                                     	     625	    141227 ns/op	 174.03 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w16/n64                                        	  130812	       599.1 ns/op	 215.34 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w16/n64                                        	  154699	       545.3 ns/op	 236.57 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w16/n1024                                      	   10000	      7864 ns/op	 260.67 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w16/n1024                                      	   10000	      8982 ns/op	 228.23 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w16/n16384                                     	     644	    127915 ns/op	 256.19 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w16/n16384                                     	     643	    130822 ns/op	 250.49 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w24/n64                                        	  103242	       871.5 ns/op	 221.47 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w24/n64                                        	  124938	       873.8 ns/op	 220.86 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w24/n1024                                      	    9991	     20371 ns/op	 150.90 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w24/n1024                                      	    6247	     12158 ns/op	 252.83 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w24/n16384                                     	     446	    193565 ns/op	 253.94 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w24/n16384                                     	     524	    148733 ns/op	 330.48 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w31/n64                                        	   88796	       833.2 ns/op	 298.84 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w31/n64                                        	   91994	       945.7 ns/op	 263.30 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w31/n1024                                      	    6076	     16548 ns/op	 239.91 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w31/n1024                                      	    6534	     16530 ns/op	 240.17 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w31/n16384                                     	     342	    225888 ns/op	 281.07 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w31/n16384                                     	     375	    206051 ns/op	 308.13 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w32/n64                                        	   98800	       784.1 ns/op	 327.74 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w32/n64                                        	  102171	       778.5 ns/op	 330.13 MB/s	     264 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w32/n1024                                      	    7831	     12479 ns/op	 328.39 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w32/n1024                                      	    7591	     12670 ns/op	 323.43 MB/s	    4104 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w32/n16384                                     	     375	    196922 ns/op	 332.81 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA473RunFast/w32/n16384                                     	     421	    249118 ns/op	 263.08 MB/s	   65544 B/op	       2 allocs/op
+PASS
+ok  	zeros3	9.584s

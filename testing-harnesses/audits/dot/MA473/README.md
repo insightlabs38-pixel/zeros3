@@ -1,0 +1,8 @@
+# MA473: a run-level gate keeps most of the leaf's fast path
+**Not selected on native files.** Move the width check once per packed run, use words only for interior wide values, and keep the old per-value helper for narrow values and short tails. 3,168 valid width/run combinations were exact against an independent bit-at-a-time oracle, including padding, headers, bytes consumed and lengths. The same native whole and sparse fixture replay also stayed byte-exact.
+
+- Wider microbenchmarks: median reduction 51.5% across 24 cells; 22/24 faster in both orders. The width-9/10/11 cells are deliberately included because the real dictionary corpus uses them.
+- Narrow microbenchmarks: median+3.7% across 18 cells with the run-level gate, vs the earlier ~38% per-element-branch regression. The width-8-and-below path never enters the wide loop; this is not a claim of zero fallback overhead.
+- End-to-end: native allocation counters are essentially unchanged; timings mostly disagree by order and no meaningful consistent win transfers across files. No production selection. Preserve the run-level version as the better experimental starting point if a future measured workload proves bit unpack dominates.
+
+Base `0d69ece0beb2c0d2e8d69f45fa8becda518a4a2629606f4eb250e052e66840c0` and treatment `be23e0c8517cfdede150845a4014e74fe952c0357fe11b45d79179b304c7f562`. Run TestMA(465|473) and BenchmarkMA(465|473) with MA465's actual fixtures and harness; matched A/B and B/A both use the same widths and stages. MA467/raw/census.log measures decoded definition widths and dictionary value widths, not executed unpack instructions: the observed definitions are width 1 and many dictionary values are widths 9–11.

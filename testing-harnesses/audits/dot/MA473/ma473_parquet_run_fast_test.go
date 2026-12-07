@@ -48,7 +48,7 @@ func TestMA473RunFast(t *testing.T) {
 }
 
 func BenchmarkMA473RunFast(b *testing.B) {
-	for _, w := range []int{1, 2, 3, 5, 7, 8, 12, 16, 24, 31, 32} {
+	for _, w := range []int{1, 2, 3, 5, 7, 8, 9, 10, 11, 12, 16, 24, 31, 32} {
 		for _, g := range []int{8, 128, 2048} {
 			b.Run(fmt.Sprintf("w%d/n%d", w, 8*g), func(b *testing.B) {
 				p := ma473Packed(g, w)
