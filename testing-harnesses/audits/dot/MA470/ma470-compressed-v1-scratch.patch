@@ -1,0 +1,29 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -136151,6 +136151,7 @@
+ 	last      uint8
+ 	brLast    int // Brotli quality that reproduced the previous page (0 = none yet)
+ 	brMiss    int // consecutive Brotli pages no ported quality reproduced
++	pageBody  []byte // bounded assembly scratch for sequential compressed V1 replay
+ }
+ 
+ // repPQbrStreamOnly (tests) derives a streaming recipe even for pages the one-shot quality ids reproduce.
+@@ -136744,7 +136745,17 @@
+ 	} else {
+ 		body := values
+ 		if len(levels) > 0 {
+-			body = append(append(make([]byte, 0, len(levels)+len(values)), levels...), values...)
++			n := len(levels) + len(values)
++			if rec.ID != repPQCompNone && n <= 128<<10 {
++				if cap(cp.pageBody) < n {
++					cp.pageBody = make([]byte, n)
++				}
++				body = cp.pageBody[:n]
++				copy(body, levels)
++				copy(body[len(levels):], values)
++			} else {
++				body = append(append(make([]byte, 0, n), levels...), values...)
++			}
+ 		}
+ 		if payload, err = cp.Replay(rec, body); err != nil {
+ 			return nil, err

@@ -1,0 +1,19 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -136733,6 +136733,16 @@
+ func repPQpageFinish(cp *repPQCompressor, j *repPQpageJob) ([]byte, error) {
+ 	s, rec, levels, values := j.s, j.rec, j.levels, j.values
+ 	pg := s.Page
++	if rec.ID == repPQCompNone {
++		n := len(levels) + len(values)
++		if int64(n) != int64(pg.Comp) {
++			return nil, repPQrecipeErr("page payload is %d bytes, its header says %d", n, pg.Comp)
++		}
++		out := make([]byte, 0, len(s.Hdr)+n)
++		out = append(out, s.Hdr...)
++		out = append(out, levels...)
++		return append(out, values...), nil
++	}
+ 	var err error
+ 	var payload []byte
+ 	if pg.Type == repPQPageDataV2 {

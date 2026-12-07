@@ -1,0 +1,4 @@
+# LR246: price narrower prior-version frames with a later-slice holdout
+**Active; no conclusions.** LR244's strong warm-only gains hid expensive cold reads from 64 KiB base frames. Hold the 16 KiB dictionary matcher fixed. Use only pinned old/new curl and nginx releases in LR244 and test both the first 3 MiB and the next disjoint 3 MiB of each tar stream. Compare target frame widths 4/16 KiB against base tiling 4/16/64/256 KiB.
+
+The source charges changes in total base storage versus its existing 64 KiB layout, counts the union of required frames if the base expires, and reports cold fetch cost as well as exact 4 KiB reconstruction. This screens a representation design, not the current production format or service timing. Use the two scripts with libzstd 1.5.7 and verified raw/input.sha256.

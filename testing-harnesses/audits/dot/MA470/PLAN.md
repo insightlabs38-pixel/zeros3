@@ -1,0 +1,2 @@
+# MA470: small compressed V1 staging scratch, separate from final-page fusion
+**Active; not selected.** A compressed V1 page needs the combined levels and values before replay. Reuse a bounded staging slice up to 128 KiB in a sequential compressor instance. No pooling and no new shared state; separate parallel compressor jobs keep separate scratch. Larger pages and uncompressed pages keep their original path. Measure allocation bytes and exact native sequential/parallel receipts versus original; do not conflate the MA465 final-slice optimization.

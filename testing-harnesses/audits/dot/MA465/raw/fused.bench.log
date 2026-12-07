@@ -1,0 +1,68 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA465ParquetFinish/pa_snappy_v2.parquet/page-finish         	     136	    825787 ns/op	 1211456 B/op	     264 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v2.parquet/page-finish         	     170	    701048 ns/op	 1211456 B/op	     264 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v2.parquet/native-whole        	      27	   4526700 ns/op	  30.97 MB/s	 4946411 B/op	   34290 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v2.parquet/native-whole        	      27	   6172134 ns/op	  22.71 MB/s	 4946412 B/op	   34290 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v1.parquet/page-finish         	     158	    768019 ns/op	 1244208 B/op	     288 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v1.parquet/page-finish         	     148	    785546 ns/op	 1244208 B/op	     288 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v1.parquet/native-whole        	      27	   5020319 ns/op	  27.91 MB/s	 4966295 B/op	   34316 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v1.parquet/native-whole        	      26	   4876730 ns/op	  28.73 MB/s	 4966297 B/op	   34316 allocs/op
+BenchmarkMA465ParquetFinish/pa_none_plain.parquet/page-finish        	    2242	    243869 ns/op	  179216 B/op	      24 allocs/op
+BenchmarkMA465ParquetFinish/pa_none_plain.parquet/page-finish        	    2299	     50517 ns/op	  179216 B/op	      24 allocs/op
+BenchmarkMA465ParquetFinish/pa_none_plain.parquet/native-whole       	     140	    844250 ns/op	 205.80 MB/s	 1194660 B/op	     678 allocs/op
+BenchmarkMA465ParquetFinish/pa_none_plain.parquet/native-whole       	     146	    868007 ns/op	 200.17 MB/s	 1194660 B/op	     678 allocs/op
+BenchmarkMA465ParquetFinish/pa_zstd_v1.parquet/page-finish           	      18	   6149885 ns/op	28469504 B/op	    2427 allocs/op
+BenchmarkMA465ParquetFinish/pa_zstd_v1.parquet/page-finish           	      18	   6119147 ns/op	28469504 B/op	    2427 allocs/op
+BenchmarkMA465ParquetFinish/pa_zstd_v1.parquet/native-whole          	       9	  11649864 ns/op	   9.67 MB/s	32194129 B/op	   36500 allocs/op
+BenchmarkMA465ParquetFinish/pa_zstd_v1.parquet/native-whole          	      10	  11105473 ns/op	  10.14 MB/s	32194129 B/op	   36500 allocs/op
+BenchmarkMA465ParquetFinish/pa_lz4_raw.parquet/page-finish           	     134	    883409 ns/op	  914512 B/op	     308 allocs/op
+BenchmarkMA465ParquetFinish/pa_lz4_raw.parquet/page-finish           	     144	    826023 ns/op	  913959 B/op	     308 allocs/op
+BenchmarkMA465ParquetFinish/pa_lz4_raw.parquet/native-whole          	      24	   5308199 ns/op	  26.39 MB/s	 4636540 B/op	   34343 allocs/op
+BenchmarkMA465ParquetFinish/pa_lz4_raw.parquet/native-whole          	      22	   5187805 ns/op	  27.01 MB/s	 4636528 B/op	   34343 allocs/op
+BenchmarkMA465ParquetFinish/nullable_plain.parquet/page-finish       	    7077	     16774 ns/op	   69632 B/op	       4 allocs/op
+BenchmarkMA465ParquetFinish/nullable_plain.parquet/page-finish       	    7832	     17009 ns/op	   69632 B/op	       4 allocs/op
+BenchmarkMA465ParquetFinish/nullable_plain.parquet/native-whole      	     402	    311219 ns/op	 220.58 MB/s	  430953 B/op	     152 allocs/op
+BenchmarkMA465ParquetFinish/nullable_plain.parquet/native-whole      	     381	    310827 ns/op	 220.86 MB/s	  430952 B/op	     152 allocs/op
+BenchmarkMA465ParquetFinish/nullable_snappy.parquet/page-finish      	     183	   2150248 ns/op	  510080 B/op	      56 allocs/op
+BenchmarkMA465ParquetFinish/nullable_snappy.parquet/page-finish      	     318	    369931 ns/op	  510080 B/op	      56 allocs/op
+BenchmarkMA465ParquetFinish/nullable_snappy.parquet/native-whole     	     127	    839827 ns/op	  59.14 MB/s	  861298 B/op	     281 allocs/op
+BenchmarkMA465ParquetFinish/nullable_snappy.parquet/native-whole     	     147	    787630 ns/op	  63.06 MB/s	  861298 B/op	     281 allocs/op
+PASS
+ok  	zeros3	4.281s
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA465ParquetFinish/pa_snappy_v2.parquet/page-finish         	     163	    724779 ns/op	 1211456 B/op	     264 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v2.parquet/page-finish         	     159	    778841 ns/op	 1211456 B/op	     264 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v2.parquet/native-whole        	      26	   5038060 ns/op	  27.82 MB/s	 4946406 B/op	   34290 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v2.parquet/native-whole        	      26	  17610018 ns/op	   7.96 MB/s	 4946406 B/op	   34290 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v1.parquet/page-finish         	     151	    809118 ns/op	 1244208 B/op	     288 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v1.parquet/page-finish         	     144	    812012 ns/op	 1244208 B/op	     288 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v1.parquet/native-whole        	      26	   4979899 ns/op	  28.13 MB/s	 4966296 B/op	   34316 allocs/op
+BenchmarkMA465ParquetFinish/pa_snappy_v1.parquet/native-whole        	      22	   5278669 ns/op	  26.54 MB/s	 4966297 B/op	   34316 allocs/op
+BenchmarkMA465ParquetFinish/pa_none_plain.parquet/page-finish        	    2342	     56783 ns/op	  179216 B/op	      24 allocs/op
+BenchmarkMA465ParquetFinish/pa_none_plain.parquet/page-finish        	    2275	     53931 ns/op	  179216 B/op	      24 allocs/op
+BenchmarkMA465ParquetFinish/pa_none_plain.parquet/native-whole       	     142	    832061 ns/op	 208.81 MB/s	 1194659 B/op	     678 allocs/op
+BenchmarkMA465ParquetFinish/pa_none_plain.parquet/native-whole       	     144	    839123 ns/op	 207.06 MB/s	 1194660 B/op	     678 allocs/op
+BenchmarkMA465ParquetFinish/pa_zstd_v1.parquet/page-finish           	      18	   6579179 ns/op	28469504 B/op	    2427 allocs/op
+BenchmarkMA465ParquetFinish/pa_zstd_v1.parquet/page-finish           	      19	   5986231 ns/op	28469504 B/op	    2427 allocs/op
+BenchmarkMA465ParquetFinish/pa_zstd_v1.parquet/native-whole          	       9	  11984109 ns/op	   9.40 MB/s	32194129 B/op	   36500 allocs/op
+BenchmarkMA465ParquetFinish/pa_zstd_v1.parquet/native-whole          	       9	  11419496 ns/op	   9.86 MB/s	32194128 B/op	   36500 allocs/op
+BenchmarkMA465ParquetFinish/pa_lz4_raw.parquet/page-finish           	     140	    839829 ns/op	  914487 B/op	     308 allocs/op
+BenchmarkMA465ParquetFinish/pa_lz4_raw.parquet/page-finish           	     100	   1027968 ns/op	  913961 B/op	     308 allocs/op
+BenchmarkMA465ParquetFinish/pa_lz4_raw.parquet/native-whole          	      22	   5051195 ns/op	  27.74 MB/s	 4636532 B/op	   34343 allocs/op
+BenchmarkMA465ParquetFinish/pa_lz4_raw.parquet/native-whole          	      26	  15215831 ns/op	   9.21 MB/s	 4636536 B/op	   34343 allocs/op
+BenchmarkMA465ParquetFinish/nullable_plain.parquet/page-finish       	    6446	     19556 ns/op	   69632 B/op	       4 allocs/op
+BenchmarkMA465ParquetFinish/nullable_plain.parquet/page-finish       	    6871	     20019 ns/op	   69632 B/op	       4 allocs/op
+BenchmarkMA465ParquetFinish/nullable_plain.parquet/native-whole      	     362	    315700 ns/op	 217.45 MB/s	  430952 B/op	     152 allocs/op
+BenchmarkMA465ParquetFinish/nullable_plain.parquet/native-whole      	     391	    309675 ns/op	 221.68 MB/s	  430952 B/op	     152 allocs/op
+BenchmarkMA465ParquetFinish/nullable_snappy.parquet/page-finish      	     370	    323099 ns/op	  510080 B/op	      56 allocs/op
+BenchmarkMA465ParquetFinish/nullable_snappy.parquet/page-finish      	     373	    343819 ns/op	  510080 B/op	      56 allocs/op
+BenchmarkMA465ParquetFinish/nullable_snappy.parquet/native-whole     	     151	    778361 ns/op	  63.81 MB/s	  861298 B/op	     281 allocs/op
+BenchmarkMA465ParquetFinish/nullable_snappy.parquet/native-whole     	     162	    705891 ns/op	  70.36 MB/s	  861298 B/op	     281 allocs/op
+PASS
+ok  	zeros3	4.171s

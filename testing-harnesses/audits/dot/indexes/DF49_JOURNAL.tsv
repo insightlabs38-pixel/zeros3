@@ -46,3 +46,6 @@ MA469-ACTIVE	d5b45e65c5db044a7a024a3bda898152311483945aa7674e0f1a837054070871	sp
 LR244	libzstd-1.5.7	paid prior release dictionaries at four granularity choices	48 cells, 24576 exact seeks; warm density gain, cold transfer and expiry costly	COMPLETE	../LR244/README.md
 MA461-HOLDOUT	a5f533adaba25d571b3da241b044e82d612b4a44137dcb31bad3c2	independent naturally incompressible raw segment	4KiB raw-only allocated 29.4MB to 1.39MB; model controls exact	QUALIFIED_SCOPE_ONLY	../MA461/HOLDOUT.md
 MA464	69674e42977b519c8d15066c1b39f137cfba4450a016f7dc6349ab41517c824e	backward no-fallback source scan	exact 2 long levels and valid forward fallback; no same-direction timing gain	COMPLETE	../MA464/README.md
+MA465-BROAD	b69f4b28f3f65c24bbdd57bcf3172a4c8eba51524bdcf98271c42257f847a60e	Parquet V2 and uncompressed final page with one assembly	216 exact pages; two plain whole reads allocations -13 to -14pct; broad no selection pending raw ablation	QUALIFIED_SCOPE_ONLY	../MA465/README.md
+MA470-ACTIVE	b69f4b28f3f65c24bbdd57bcf3172a4c8eba51524bdcf98271c42257f847a60e	compressed V1 bounded replay staging scratch	measure no-format allocation effect	ACTIVE	../MA470/PLAN.md
+LR246-ACTIVE	libzstd-1.5.7	base tiling sensitivity and disjoint release slices	exact frame and read economics before recommendation	ACTIVE	../LR246/PLAN.md
