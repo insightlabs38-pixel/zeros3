@@ -1,0 +1,7 @@
+# MA390: Enforce a strict shared descriptor cap and charge contention
+
+MA388's ten-pack read-only fixture fit in ten shared handles. Test a genuinely bounded on-demand shared pool: reserve capacity before open, single-flight opens per file, only evict idle LRU entries, release leases after each fully verified read, and compare caps of 8 and 10 with the current-policy-shaped private 8-slot FIFO. Working sets are uniform over the same ten real RAW packs or 90% directed to four packs; both use native exact record proof. The strict bound held and a failing open released its reservation.
+
+Six interleaved medians per case. For 32 workers, on the uniform traces private FIFO / shared 8 / shared 10 took 18.14 / 31.49 / 12.98 ms; median opens were 6,680 / 6,748 / 10 and the eight-slot shared case observed 7,465 waits. On the hot-skew traces wall medians were 10.79 / 13.09 / 11.31 ms, despite a substantial reduction in opens. Race testing passed. Fewer handles do not by themselves justify a universal pool, and per-record mutex/lease traffic can dominate a small fast read.
+
+No production adoption. Next assess sharding or pre-pinning a stable hot subset within the same bounds; include poor predictions and cancellation before any integration. Positionally borrowed local file lifetimes remain outside remote/stub and publishing paths. Use MA388's source and MA388_PACKS, then run go test -v -count=2 -run '^TestMA390HardCap$' zeros3.go ma390_bounded_descriptor_pool_test.go.
