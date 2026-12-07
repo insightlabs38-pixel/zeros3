@@ -321,7 +321,16 @@ func cmdWork(args []string) {
 	maxLarge := fs.Int64("maxlarge", 6<<20, "largest single PUT")
 	pause := fs.Duration("pause", 0, "pause between ops of one worker")
 	stopFile := fs.String("stopfile", "", "stop cleanly when this file exists")
+	prior := fs.String("prior", "", "earlier ledger(s) of the same bucket, comma separated: seed each key's possible states from them")
 	fs.Parse(args)
+	priorStates := map[string]map[int64]bool{}
+	if *prior != "" {
+		var recs []Rec
+		for _, p := range strings.Split(*prior, ",") {
+			recs = append(recs, readLedger(p)...)
+		}
+		priorStates = finalStates(recs, *bucket)
+	}
 	if *ledgerPath == "" {
 		fatal(errors.New("-ledger required"))
 	}
@@ -356,6 +365,12 @@ func cmdWork(args []string) {
 			st := map[int]*keyState{}
 			for _, k := range mine {
 				st[k] = &keyState{possible: map[int64]bool{0: true}}
+				if ps, ok := priorStates[fmt.Sprintf("%s%04d", *prefix, k)]; ok {
+					st[k].possible = map[int64]bool{}
+					for s := range ps {
+						st[k].possible[s] = true
+					}
+				}
 			}
 			id := *idBase + int64(w)*int64(*ops)*4
 			for i := 0; i < *ops; i++ {
@@ -882,6 +897,7 @@ func cmdRaw(args []string) {
 	query := fs.String("q", "", "raw query (k=v&k2)")
 	bodyFile := fs.String("body", "", "body file")
 	hdr := fs.String("h", "", "extra signed header k:v;k:v")
+	outFile := fs.String("o", "", "write the response body here")
 	fs.Parse(args)
 	q := url.Values{}
 	if *query != "" {
@@ -906,6 +922,9 @@ func cmdRaw(args []string) {
 		fmt.Printf("ERR %v\n", rs.Err)
 		os.Exit(1)
 	}
+	if *outFile != "" {
+		os.WriteFile(*outFile, rs.Body, 0o644)
+	}
 	fmt.Printf("status=%d len=%d sha=%s etag=%s\n", rs.Status, len(rs.Body), hexSHA(rs.Body)[:16], rs.Header.Get("ETag"))
 	if rs.Status >= 300 || len(rs.Body) < 2048 && !bytes.ContainsAny(rs.Body, "\x00\x01\x02") {
 		fmt.Println(string(rs.Body))
@@ -924,6 +943,8 @@ func main() {
 	switch a[0] {
 	case "work":
 		cmdWork(a[1:])
+	case "read":
+		cmdRead(a[1:])
 	case "check":
 		cmdCheck(a[1:])
 	case "mkbucket":
@@ -933,4 +954,205 @@ func main() {
 	default:
 		fatal(fmt.Errorf("unknown command %q", a[0]))
 	}
+}
+
+// finalStates replays ledger records (intent order) into each key's set of
+// possible final states, exactly as check does: an acked op fixes the state,
+// an unknown op adds its result as possible, a refused op changes nothing.
+func finalStates(recs []Rec, bucket string) map[string]map[int64]bool {
+	intents := map[int64]Rec{}
+	results := map[int64]Rec{}
+	var order []int64
+	for _, r := range recs {
+		if r.Phase == "intent" {
+			if _, ok := intents[r.ID]; !ok {
+				order = append(order, r.ID)
+			}
+			intents[r.ID] = r
+		} else if r.Phase == "result" {
+			results[r.ID] = r
+		}
+	}
+	out := map[string]map[int64]bool{}
+	for _, id := range order {
+		in := intents[id]
+		if in.Bucket != bucket {
+			continue
+		}
+		res, ok := results[id]
+		outc := "unknown"
+		if ok {
+			outc = res.Outcome
+		}
+		poss := out[in.Key]
+		if poss == nil {
+			poss = map[int64]bool{0: true}
+		}
+		var st []int64
+		switch in.Op {
+		case "put", "mpu":
+			st = []int64{in.ID}
+		case "delete":
+			st = []int64{0}
+		case "copy":
+			st = in.States
+			if outc == "ack" && res.ETag != "" {
+				var m []int64
+				for _, s := range st {
+					if intents[s].MD5 == res.ETag || intents[s].Op == "mpu" {
+						m = append(m, s)
+					}
+				}
+				if len(m) > 0 {
+					st = m
+				}
+			}
+		}
+		switch outc {
+		case "ack":
+			poss = map[int64]bool{}
+			for _, s := range st {
+				poss[s] = true
+			}
+		case "unknown":
+			for _, s := range st {
+				poss[s] = true
+			}
+		}
+		out[in.Key] = poss
+	}
+	return out
+}
+
+// cmdRead loops GETs (full and ranged) of random keys while other processes
+// write and maintain the store, and checks every 200 body against the set of
+// bodies ever written to that key (ledgers re-read each round, since writers
+// append concurrently). It cannot tell a stale read from a fresh one; it
+// catches torn, mixed, corrupt or invented bytes and unexpected errors.
+func cmdRead(args []string) {
+	fs := flag.NewFlagSet("read", flag.ExitOnError)
+	bucket := fs.String("b", "f24", "bucket")
+	ledgerPaths := fs.String("ledger", "", "ledger file(s), comma separated")
+	keys := fs.Int("keys", 16, "keys k0000..")
+	prefix := fs.String("prefix", "k", "key prefix")
+	dur := fs.Duration("dur", 10*time.Second, "how long")
+	stopFile := fs.String("stopfile", "", "stop when this file exists")
+	seed := fs.Uint64("seed", 1, "seed")
+	fs.Parse(args)
+	r := rand.New(rand.NewPCG(*seed, 5))
+	end := time.Now().Add(*dur)
+	type tally struct{ OK, Absent, Ranges, Bad, Errors, Other int }
+	var t tally
+	var bad []string
+	for time.Now().Before(end) {
+		if *stopFile != "" {
+			if _, err := os.Stat(*stopFile); err == nil {
+				break
+			}
+		}
+		var recs []Rec
+		for _, p := range strings.Split(*ledgerPaths, ",") {
+			recs = append(recs, readLedgerLive(p)...)
+		}
+		shas := map[string]map[string]Rec{}
+		for _, x := range recs {
+			if x.Phase == "intent" && x.SHA != "" {
+				if shas[x.Key] == nil {
+					shas[x.Key] = map[string]Rec{}
+				}
+				shas[x.Key][x.SHA] = x
+			}
+		}
+		for i := 0; i < 20; i++ {
+			key := fmt.Sprintf("%s%04d", *prefix, r.IntN(*keys))
+			rs := do("GET", "/"+*bucket+"/"+key, nil, nil, nil)
+			if rs.Err != nil {
+				t.Errors++
+				continue
+			}
+			switch rs.Status {
+			case 200:
+				got := hexSHA(rs.Body)
+				x, ok := shas[key][got]
+				if !ok {
+					// copies carry a source's bytes: accept any sha written anywhere
+					found := false
+					for _, m := range shas {
+						if _, ok := m[got]; ok {
+							found = true
+							break
+						}
+					}
+					if !found {
+						t.Bad++
+						bad = append(bad, fmt.Sprintf("%s: sha %s len %d matches no written body", key, got[:12], len(rs.Body)))
+						continue
+					}
+				}
+				t.OK++
+				if ok && x.Size > 2 {
+					body := regen(x)
+					if body != nil {
+						a := r.Int64N(x.Size - 1)
+						b := a + r.Int64N(x.Size-a)
+						rr := do("GET", "/"+*bucket+"/"+key, nil, nil, map[string]string{"Range": fmt.Sprintf("bytes=%d-%d", a, b)})
+						if rr.Err == nil && rr.Status == 206 {
+							t.Ranges++
+							if !bytes.Equal(rr.Body, body[a:b+1]) {
+								// the object may have changed between the two GETs: accept any written body's slice
+								okAny := false
+								for _, y := range shas[key] {
+									if yb := regen(y); yb != nil && int64(len(yb)) > b && bytes.Equal(rr.Body, yb[a:b+1]) {
+										okAny = true
+										break
+									}
+								}
+								if !okAny {
+									t.Bad++
+									bad = append(bad, fmt.Sprintf("%s: range %d-%d matches no written body", key, a, b))
+								}
+							}
+						}
+					}
+				}
+			case 404:
+				t.Absent++
+			default:
+				t.Other++
+				if len(bad) < 50 {
+					bad = append(bad, fmt.Sprintf("%s: status %d %s", key, rs.Status, strings.TrimSpace(string(rs.Body[:min(len(rs.Body), 160)]))))
+				}
+			}
+		}
+	}
+	out, _ := json.Marshal(map[string]any{"tally": t, "bad": bad})
+	fmt.Println(string(out))
+	if t.Bad > 0 {
+		os.Exit(1)
+	}
+}
+
+// regen rebuilds the body of one put/mpu intent (nil for other ops).
+func regen(x Rec) []byte {
+	if x.Op != "put" && x.Op != "mpu" {
+		return nil
+	}
+	return content(map[int64]Rec{x.ID: x}, x.ID)
+}
+
+// readLedgerLive reads a ledger another process may still be appending to:
+// a missing file is empty and an unterminated last line is skipped.
+func readLedgerLive(path string) []Rec {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil
+	}
+	var out []Rec
+	for _, line := range bytes.Split(data, []byte("\n")) {
+		var r Rec
+		if len(line) > 0 && json.Unmarshal(line, &r) == nil {
+			out = append(out, r)
+		}
+	}
+	return out
 }
