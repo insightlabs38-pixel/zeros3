@@ -1,0 +1,2 @@
+# LR257 final scope
+Canonical census rerun passed in 5.137s. Exactly 33 objects replayed byte-for-byte with the results in [OBSERVED](OBSERVED.md). The only three exclusions are `pa_gzip.parquet`, `pa_brotli_q11.parquet` (producer `repPQErrUnsupported`), and `wide-2048-i32.parquet` (producer chunk cap). No other error is converted to a skip. Decode the [raw log](raw/census.log.gz.b64) with `base64 -d | gzip -dc`. A code-side candidate was separated into MA493; LR257 does not modify the engine.
