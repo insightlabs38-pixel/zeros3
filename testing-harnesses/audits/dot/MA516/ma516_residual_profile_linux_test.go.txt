@@ -1,0 +1,140 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"os"
+	"path/filepath"
+	"runtime"
+	"runtime/pprof"
+	"sort"
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestMA516ResidualProfile(t *testing.T) {
+	cell, kind, ok := strings.Cut(os.Getenv("MA516_CELL"), ":")
+	out := os.Getenv("MA516_ARTIFACTS")
+	dir := os.Getenv("MA492_DATA")
+	if !ok || out == "" || dir == "" {
+		t.Skip("require named native profile cell, output and fixture root")
+	}
+	data, e := os.ReadFile(filepath.Join(dir, cell))
+	mustOK(t, e)
+	l := newAuthLab(t)
+	l.put(cell, data)
+	root, _, e := l.s.repConstructAt(l.man(cell), nil, nil, 0, true)
+	mustOK(t, e)
+	src := l.s.newRepSource(root.Descs, nil)
+	call, e := (&repEnv{Src: src, Limits: repProdLimits}).open(root.Rep)
+	mustOK(t, e)
+	if call.Rep.Kind != repKindParquet {
+		t.Fatal("not native Parquet")
+	}
+	rec, e := repSCparquetReadRecipe(call)
+	mustOK(t, e)
+	const span int64 = 4096
+	var points []int64
+	if kind == "plain" {
+		for i := 0; i < 12; i++ {
+			points = append(points, int64(len(data))/2-2048+int64(613*i))
+		}
+	} else {
+		if kind != "model" && kind != "unaffected" {
+			t.Fatal("bad profile lane")
+		}
+		lim := repPQNewCompressor(repPQCodecNone, repStructuredParquetLimits()).zstdLimits()
+		modeled := make([]bool, len(rec.Segs))
+		for i, s := range rec.Segs {
+			if s.Comp != repPQCompZstd {
+				continue
+			}
+			b, e := call.structuredGet(rec.digestAt(s.CompMember))
+			mustOK(t, e)
+			n, k := repPQreadUv(b)
+			if k <= 0 || n > uint64(len(b)-k) {
+				t.Fatal("compression member shape differs")
+			}
+			sk, e := repZSUnmarshal(b[k:k+int(n)], lim)
+			mustOK(t, e)
+			for _, fr := range sk.Frames {
+				if fr.Skippable {
+					continue
+				}
+				fh, e := repZSparseFrameHeader(fr.Header, lim)
+				mustOK(t, e)
+				model := false
+				var extent int64
+				for _, bl := range fr.Blocks {
+					extent += int64(bl.DecLen)
+					model = model || bl.Model
+				}
+				modeled[i] = modeled[i] || model && extent > 0 && extent <= min(fh.window, repZSmaxBlock)
+			}
+		}
+		for _, s := range rec.Segs {
+			if s.Kind != repPQSegData && s.Kind != repPQSegDict {
+				continue
+			}
+			off := s.Off + int64(len(s.Hdr))
+			if off+span > int64(len(data)) {
+				continue
+			}
+			start := sort.Search(len(rec.Segs), func(i int) bool { return rec.Segs[i].Off+rec.Segs[i].Total > off })
+			var affected bool
+			for i := start; i < len(rec.Segs) && rec.Segs[i].Off < off+span; i++ {
+				affected = affected || modeled[i]
+			}
+			if affected == (kind == "model") {
+				points = append(points, off)
+			}
+			if len(points) == 12 {
+				break
+			}
+		}
+	}
+	src.close()
+	if len(points) < 4 {
+		t.Fatalf("only %d qualifying offsets", len(points))
+	}
+	buf := make([]byte, 0, len(points)*8)
+	for _, x := range points {
+		buf = binary.LittleEndian.AppendUint64(buf, uint64(x))
+	}
+	t.Logf("MA516 input=%x root=%x recipe=%x offsets=%x n=%d lane=%s", sha256.Sum256(data), root.Rep, sha256.Sum256(call.Rep.Recipe), sha256.Sum256(buf), len(points), kind)
+	profile := func(name string) {
+		f, e := os.Create(filepath.Join(out, name))
+		mustOK(t, e)
+		mustOK(t, pprof.Lookup("allocs").WriteTo(f, 0))
+		mustOK(t, f.Close())
+	}
+	runtime.GC()
+	runtime.GC()
+	profile("baseline.pb.gz")
+	f, e := os.Create(filepath.Join(out, "cpu.pb.gz"))
+	mustOK(t, e)
+	mustOK(t, pprof.StartCPUProfile(f))
+	const reps = 1536
+	var a, b runtime.MemStats
+	runtime.ReadMemStats(&a)
+	c0, t0 := ma483CPU(t), time.Now()
+	for i := 0; i < reps; i++ {
+		at := points[i%len(points)]
+		got, e := seekRead(nil, l.s, root, at, span)
+		if e != nil || !bytes.Equal(got, data[at:at+span]) {
+			pprof.StopCPUProfile()
+			_ = f.Close()
+			t.Fatalf("exact read differs: %v", e)
+		}
+	}
+	cpu, wall := ma483CPU(t)-c0, time.Since(t0)
+	runtime.ReadMemStats(&b)
+	pprof.StopCPUProfile()
+	mustOK(t, f.Close())
+	runtime.GC()
+	runtime.GC()
+	profile("end.pb.gz")
+	t.Logf("MA516 reads=%d cpu_ns_op=%d wall_ns_op=%d allocated_B_op=%d allocs_op=%d gc=%d", reps, cpu.Nanoseconds()/reps, wall.Nanoseconds()/reps, (b.TotalAlloc-a.TotalAlloc)/reps, (b.Mallocs-a.Mallocs)/reps, b.NumGC-a.NumGC)
+}

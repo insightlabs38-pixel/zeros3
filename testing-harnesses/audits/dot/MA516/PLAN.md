@@ -1,0 +1,5 @@
+# MA516: reprofile the selected overlay before choosing another patch
+
+The large original costs already changed: MA510 cut fixed short writer buffers and MA511 bounded eligible frame history. Repeat the profile only on exact selected MA511, with narrow plain, wide plain, and modeled/unaffected Zstd lanes from the same 128-column real file. Native construction, recipe inspection, offset selection, and exact digest checks are excluded from timed CPU sampling. Subtract post-setup allocation profiles using pprof base, track process CPU and total byte counters, and check every reconstructed range.
+
+Use 1,536 real exact 4 KiB ranges per lane, pre-tag candidates by parsed modeled frame conditions instead of assuming middle offsets represent the modeled path. Report sampled bytes/CPU separately and preserve meaningful branches that are common to two families or strongly conditioned with an independent control. Do not re-propose the old writer, ordinal layout, or generic frame changes on stale profiles.
