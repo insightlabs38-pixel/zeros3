@@ -1,0 +1,46 @@
+=== RUN   TestMA547NamespaceValidationCost
+=== RUN   TestMA547NamespaceValidationCost/curl-8.21.0.tar.gz
+    ma547_namespace_open_cost_linux_test.go:75: MA547 file=curl-8.21.0.tar.gz rows=11494 objPages=42 histPages=20 fullKeyCopyB=531293 suffixB=89252
+    ma547_namespace_open_cost_linux_test.go:106: MA547 file=curl-8.21.0.tar.gz mode=validate cycle=0 rows=11494 cpuNS=332333 wallNS=331599 allocatedB=13280
+    ma547_namespace_open_cost_linux_test.go:106: MA547 file=curl-8.21.0.tar.gz mode=payload cycle=0 rows=11494 cpuNS=1525916 wallNS=1520536 allocatedB=144608
+    ma547_namespace_open_cost_linux_test.go:106: MA547 file=curl-8.21.0.tar.gz mode=full cycle=0 rows=11494 cpuNS=1864041 wallNS=1865732 allocatedB=252052
+    ma547_namespace_open_cost_linux_test.go:106: MA547 file=curl-8.21.0.tar.gz mode=validate cycle=1 rows=11494 cpuNS=311333 wallNS=310509 allocatedB=13280
+    ma547_namespace_open_cost_linux_test.go:106: MA547 file=curl-8.21.0.tar.gz mode=payload cycle=1 rows=11494 cpuNS=1498666 wallNS=1475035 allocatedB=144608
+    ma547_namespace_open_cost_linux_test.go:106: MA547 file=curl-8.21.0.tar.gz mode=full cycle=1 rows=11494 cpuNS=1835125 wallNS=1836300 allocatedB=252048
+    ma547_namespace_open_cost_linux_test.go:106: MA547 file=curl-8.21.0.tar.gz mode=validate cycle=2 rows=11494 cpuNS=287250 wallNS=286420 allocatedB=13280
+    ma547_namespace_open_cost_linux_test.go:106: MA547 file=curl-8.21.0.tar.gz mode=payload cycle=2 rows=11494 cpuNS=1293500 wallNS=1290896 allocatedB=144608
+    ma547_namespace_open_cost_linux_test.go:106: MA547 file=curl-8.21.0.tar.gz mode=full cycle=2 rows=11494 cpuNS=1950041 wallNS=1949290 allocatedB=252048
+    ma547_namespace_open_cost_linux_test.go:106: MA547 file=curl-8.21.0.tar.gz mode=validate cycle=3 rows=11494 cpuNS=317541 wallNS=317549 allocatedB=13280
+    ma547_namespace_open_cost_linux_test.go:106: MA547 file=curl-8.21.0.tar.gz mode=payload cycle=3 rows=11494 cpuNS=1288125 wallNS=1285863 allocatedB=144608
+    ma547_namespace_open_cost_linux_test.go:106: MA547 file=curl-8.21.0.tar.gz mode=full cycle=3 rows=11494 cpuNS=1772458 wallNS=1769334 allocatedB=252048
+    ma547_namespace_open_cost_linux_test.go:106: MA547 file=curl-8.21.0.tar.gz mode=validate cycle=4 rows=11494 cpuNS=317458 wallNS=321584 allocatedB=13280
+    ma547_namespace_open_cost_linux_test.go:106: MA547 file=curl-8.21.0.tar.gz mode=payload cycle=4 rows=11494 cpuNS=1266625 wallNS=1263484 allocatedB=144608
+    ma547_namespace_open_cost_linux_test.go:106: MA547 file=curl-8.21.0.tar.gz mode=full cycle=4 rows=11494 cpuNS=1846958 wallNS=1841252 allocatedB=252048
+    ma547_namespace_open_cost_linux_test.go:106: MA547 file=curl-8.21.0.tar.gz mode=validate cycle=5 rows=11494 cpuNS=329916 wallNS=329113 allocatedB=13280
+    ma547_namespace_open_cost_linux_test.go:106: MA547 file=curl-8.21.0.tar.gz mode=payload cycle=5 rows=11494 cpuNS=1234250 wallNS=1232356 allocatedB=144608
+    ma547_namespace_open_cost_linux_test.go:106: MA547 file=curl-8.21.0.tar.gz mode=full cycle=5 rows=11494 cpuNS=1662000 wallNS=1651061 allocatedB=252048
+=== RUN   TestMA547NamespaceValidationCost/nginx-1.28.3.tar.gz
+    ma547_namespace_open_cost_linux_test.go:75: MA547 file=nginx-1.28.3.tar.gz rows=1334 objPages=6 histPages=3 fullKeyCopyB=70421 suffixB=16224
+    ma547_namespace_open_cost_linux_test.go:106: MA547 file=nginx-1.28.3.tar.gz mode=validate cycle=0 rows=1334 cpuNS=37833 wallNS=37801 allocatedB=3328
+    ma547_namespace_open_cost_linux_test.go:106: MA547 file=nginx-1.28.3.tar.gz mode=payload cycle=0 rows=1334 cpuNS=151875 wallNS=150962 allocatedB=17712
+    ma547_namespace_open_cost_linux_test.go:106: MA547 file=nginx-1.28.3.tar.gz mode=full cycle=0 rows=1334 cpuNS=297333 wallNS=297562 allocatedB=96768
+    ma547_namespace_open_cost_linux_test.go:106: MA547 file=nginx-1.28.3.tar.gz mode=validate cycle=1 rows=1334 cpuNS=37250 wallNS=36136 allocatedB=3328
+    ma547_namespace_open_cost_linux_test.go:106: MA547 file=nginx-1.28.3.tar.gz mode=payload cycle=1 rows=1334 cpuNS=134416 wallNS=134434 allocatedB=17712
+    ma547_namespace_open_cost_linux_test.go:106: MA547 file=nginx-1.28.3.tar.gz mode=full cycle=1 rows=1334 cpuNS=287541 wallNS=286695 allocatedB=96768
+    ma547_namespace_open_cost_linux_test.go:106: MA547 file=nginx-1.28.3.tar.gz mode=validate cycle=2 rows=1334 cpuNS=39458 wallNS=39443 allocatedB=3328
+    ma547_namespace_open_cost_linux_test.go:106: MA547 file=nginx-1.28.3.tar.gz mode=payload cycle=2 rows=1334 cpuNS=130875 wallNS=130890 allocatedB=17712
+    ma547_namespace_open_cost_linux_test.go:106: MA547 file=nginx-1.28.3.tar.gz mode=full cycle=2 rows=1334 cpuNS=262458 wallNS=261033 allocatedB=96768
+    ma547_namespace_open_cost_linux_test.go:106: MA547 file=nginx-1.28.3.tar.gz mode=validate cycle=3 rows=1334 cpuNS=34375 wallNS=34375 allocatedB=3328
+    ma547_namespace_open_cost_linux_test.go:106: MA547 file=nginx-1.28.3.tar.gz mode=payload cycle=3 rows=1334 cpuNS=139416 wallNS=139444 allocatedB=17712
+    ma547_namespace_open_cost_linux_test.go:106: MA547 file=nginx-1.28.3.tar.gz mode=full cycle=3 rows=1334 cpuNS=257416 wallNS=256592 allocatedB=96768
+    ma547_namespace_open_cost_linux_test.go:106: MA547 file=nginx-1.28.3.tar.gz mode=validate cycle=4 rows=1334 cpuNS=36333 wallNS=36301 allocatedB=3328
+    ma547_namespace_open_cost_linux_test.go:106: MA547 file=nginx-1.28.3.tar.gz mode=payload cycle=4 rows=1334 cpuNS=144458 wallNS=143780 allocatedB=17712
+    ma547_namespace_open_cost_linux_test.go:106: MA547 file=nginx-1.28.3.tar.gz mode=full cycle=4 rows=1334 cpuNS=266291 wallNS=266306 allocatedB=96768
+    ma547_namespace_open_cost_linux_test.go:106: MA547 file=nginx-1.28.3.tar.gz mode=validate cycle=5 rows=1334 cpuNS=37083 wallNS=37099 allocatedB=3328
+    ma547_namespace_open_cost_linux_test.go:106: MA547 file=nginx-1.28.3.tar.gz mode=payload cycle=5 rows=1334 cpuNS=140666 wallNS=140042 allocatedB=17712
+    ma547_namespace_open_cost_linux_test.go:106: MA547 file=nginx-1.28.3.tar.gz mode=full cycle=5 rows=1334 cpuNS=325041 wallNS=324255 allocatedB=96768
+--- PASS: TestMA547NamespaceValidationCost (1.10s)
+    --- PASS: TestMA547NamespaceValidationCost/curl-8.21.0.tar.gz (0.96s)
+    --- PASS: TestMA547NamespaceValidationCost/nginx-1.28.3.tar.gz (0.14s)
+PASS
+ok  	zeros3	1.116s

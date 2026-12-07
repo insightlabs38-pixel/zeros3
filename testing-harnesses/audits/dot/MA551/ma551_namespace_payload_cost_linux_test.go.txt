@@ -1,0 +1,175 @@
+package main
+
+import (
+	"bytes"
+	"encoding/binary"
+	"maps"
+	"os"
+	"path/filepath"
+	"runtime"
+	"testing"
+	"time"
+)
+
+func TestMA551NamespacePayloadCost(t *testing.T) {
+	root := os.Getenv("MA538_INPUTS")
+	if root == "" {
+		t.Skip("require pinned archive keys")
+	}
+	for _, file := range []string{"curl-8.21.0.tar.gz", "nginx-1.28.3.tar.gz"} {
+		t.Run(file, func(t *testing.T) {
+			keys := ma538Keys(t, filepath.Join(root, file))
+			dir := t.TempDir()
+			s := b3Store(t, dir, true)
+			for _, bucket := range []string{"obj-primary", "obj-mirror"} {
+				mustOK(t, s.CreateBucket(bucket))
+				for i, k := range keys {
+					mustPutObject(t, s, bucket, k, []byte(k), "text/plain", nil)
+					if i%3 == 1 {
+						mustPutObject(t, s, bucket, k, []byte("v2:"+k), "text/plain", nil)
+					}
+				}
+			}
+			mustOK(t, s.nsConsolidate(true))
+			mustOK(t, s.Close())
+			s = b3Store(t, dir, true)
+			g := s.ns.gen
+			if g == nil || s.ns.objMut.n != 0 {
+				t.Fatal("no actual published namespace")
+			}
+			type page struct {
+				raw, first, next []byte
+				hist             bool
+			}
+			var pages []page
+			var keyBytes, suffixBytes, rows int
+			ob, hi := g.tables()
+			for _, tbl := range []*nsTable{ob, hi} {
+				for i := 0; i < tbl.pages(); i++ {
+					b, e := tbl.readPage(i, nil)
+					mustOK(t, e)
+					var next []byte
+					if i+1 < tbl.pages() {
+						next = tbl.firstKey(i + 1)
+					}
+					pages = append(pages, page{b, tbl.firstKey(i), next, tbl.hist})
+					x, y := map[string]int{}, map[string]int{}
+					cx, ex := ma551FullKeyProof(b, tbl.hist, g.strs, x)
+					var scratch []byte
+					cy, ey := nsCheckRows(b, tbl.hist, g.strs, &scratch, y)
+					mustOK(t, ex)
+					mustOK(t, ey)
+					if cx != cy || !maps.Equal(x, y) {
+						t.Fatal("payload row and bucket proof differs from full reconstruction")
+					}
+					v, e := nsParsePage(b)
+					mustOK(t, e)
+					var k []byte
+					for pos := 0; pos < len(v.rows); {
+						prev := pos
+						pos, k, _, e = v.row(pos, k)
+						mustOK(t, e)
+						keyBytes += len(k)
+						_, n1 := binary.Uvarint(v.rows[prev:])
+						if n1 <= 0 {
+							t.Fatal("not an exact valid prefix")
+						}
+						s, n2 := binary.Uvarint(v.rows[prev+n1:])
+						if n2 <= 0 {
+							t.Fatal("not an exact valid row")
+						}
+						suffixBytes += int(s)
+						rows++
+					}
+				}
+			}
+			t.Logf("MA551 file=%s rows=%d objPages=%d histPages=%d fullKeyCopyB=%d suffixB=%d", file, rows, ob.pages(), hi.pages(), keyBytes, suffixBytes)
+			for cycle := 0; cycle < 6; cycle++ {
+				for _, mode := range []string{"validate", "payload", "full", "list"} {
+					runtime.GC()
+					var before, after runtime.MemStats
+					runtime.ReadMemStats(&before)
+					cpu0, w0 := ma483CPU(t), time.Now()
+					for r := 0; r < 24; r++ {
+						switch mode {
+						case "validate":
+							for _, p := range pages {
+								mustOK(t, nsValidatePage(p.raw, p.first, p.next))
+							}
+						case "payload":
+							count := map[string]int{}
+							var scratch []byte
+							var n int
+							for _, p := range pages {
+								k, e := nsCheckRows(p.raw, p.hist, g.strs, &scratch, count)
+								mustOK(t, e)
+								n += k
+							}
+							if n != rows || count["obj-primary"] != len(keys) || count["obj-mirror"] != len(keys) {
+								t.Fatal("row count mismatch")
+							}
+						case "full":
+							mustOK(t, g.check())
+						case "list":
+							for _, bucket := range []string{"obj-primary", "obj-mirror"} {
+								pivot := ""
+								i := 0
+								for {
+									page, e := s.ListObjectsV2(bucket, "", "", pivot, 1000)
+									mustOK(t, e)
+									for _, x := range page.contents {
+										if i >= len(keys) || keys[i] != x.key {
+											t.Fatal("actual LIST exact order changed")
+										}
+										i++
+									}
+									if !page.truncated {
+										break
+									}
+									if page.lastConsumedKey <= pivot {
+										t.Fatal("LIST cursor not advancing")
+									}
+									pivot = page.lastConsumedKey
+								}
+								if i != len(keys) {
+									t.Fatal("LIST coverage differs")
+								}
+							}
+						}
+					}
+					cpu, wall := ma483CPU(t)-cpu0, time.Since(w0)
+					runtime.ReadMemStats(&after)
+					t.Logf("MA551 file=%s mode=%s cycle=%d rows=%d cpuNS=%d wallNS=%d allocatedB=%d",
+						file, mode, cycle, rows, cpu.Nanoseconds()/24, wall.Nanoseconds()/24, (after.TotalAlloc-before.TotalAlloc)/24)
+				}
+			}
+		})
+	}
+}
+
+// ma551FullKeyProof is the original proof algorithm used as a reference for
+// every actual page's row count and bucket attribution.
+func ma551FullKeyProof(b []byte, hist bool, strs []string, buckets map[string]int) (int, error) {
+	p, e := nsParsePage(b)
+	if e != nil {
+		return 0, e
+	}
+	n := 0
+	var key, payload, scratch []byte
+	for pos := 0; pos < len(p.rows); n++ {
+		pos, key, payload, e = p.row(pos, key)
+		if e != nil {
+			return n, e
+		}
+		if hist {
+			scratch, e = historyRoots(payload, scratch, strs, func([]byte, [32]byte) {})
+		} else {
+			scratch, _, e = objectRoot(payload, scratch[:0], strs)
+			buckets[string(key[:bytes.IndexByte(key, 0)])]++
+		}
+		if e != nil {
+			return n, e
+		}
+	}
+	return n, nil
+}

@@ -1,0 +1,87 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -20833,18 +20833,32 @@
+ // its row count; object rows are counted per bucket.
+ func nsCheckRows(b []byte, hist bool, strs []string, scratch *[]byte, buckets map[string]int) (int, error) {
+ 	p, _ := nsParsePage(b)
+-	var key, payload []byte
+-	var err error
++	prevLen := 0
++	bucket := ""
+ 	n := 0
+ 	for pos := 0; pos < len(p.rows); n++ {
+-		if pos, key, payload, err = p.row(pos, key); err != nil {
++		next, shared, suffix, payload, err := p.rowParts(pos, prevLen)
++		if err != nil {
+ 			return n, err
+ 		}
++		pos, prevLen = next, shared+len(suffix)
+ 		if hist {
+ 			*scratch, err = historyRoots(payload, *scratch, strs, func([]byte, [32]byte) {})
+ 		} else {
++			// A shared prefix beyond the bucket separator already
++			// determines the bucket. Otherwise inspect only the suffix
++			// needed for the bucket, not the object-key bytes.
++			if shared <= len(bucket) {
++				j := bytes.IndexByte(suffix, 0)
++				if j < 0 {
++					return n, errNSCorrupt
++				}
++				if len(bucket) != shared+j || !bytes.Equal(suffix[:j], []byte(bucket[shared:])) {
++					bucket = bucket[:shared] + string(suffix[:j])
++				}
++			}
+ 			*scratch, _, err = objectRoot(payload, (*scratch)[:0], strs)
+-			buckets[string(key[:bytes.IndexByte(key, 0)])]++
++			buckets[bucket]++
+ 		}
+ 		if err != nil {
+ 			return n, err
+@@ -20913,28 +20927,37 @@
+ 
+ func (p nsPage) restart(i int) int { return int(binary.LittleEndian.Uint32(p.restarts[4*i:])) }
+ 
+-// row decodes the row at pos into key (extending key[:shared]) and its payload.
+-func (p nsPage) row(pos int, key []byte) (next int, k, payload []byte, err error) {
++// rowParts decodes the bounded framing and aliases the suffix and payload.
++func (p nsPage) rowParts(pos, prevLen int) (next, sharedLen int, suffix, payload []byte, err error) {
+ 	if pos < 0 || pos >= len(p.rows) {
+-		return 0, nil, nil, errNSCorrupt
++		return 0, 0, nil, nil, errNSCorrupt
+ 	}
+ 	b := p.rows[pos:]
+ 	shared, n1 := binary.Uvarint(b)
+ 	if n1 < 1 {
+-		return 0, nil, nil, errNSCorrupt
++		return 0, 0, nil, nil, errNSCorrupt
+ 	}
+ 	unshared, n2 := binary.Uvarint(b[n1:])
+ 	if n2 < 1 {
+-		return 0, nil, nil, errNSCorrupt
++		return 0, 0, nil, nil, errNSCorrupt
+ 	}
+ 	plen, n3 := binary.Uvarint(b[n1+n2:])
+ 	hdr := n1 + n2 + n3
+-	if n3 < 1 || shared > uint64(len(key)) || unshared > uint64(len(b)-hdr) || plen > uint64(len(b)-hdr)-unshared {
+-		return 0, nil, nil, errNSCorrupt
++	if n3 < 1 || shared > uint64(prevLen) || unshared > uint64(len(b)-hdr) || plen > uint64(len(b)-hdr)-unshared {
++		return 0, 0, nil, nil, errNSCorrupt
++	}
++	at := hdr + int(unshared)
++	end := at + int(plen)
++	return pos + end, int(shared), b[hdr:at], b[at:end], nil
++}
++
++// row decodes the row at pos into key (extending key[:shared]) and its payload.
++func (p nsPage) row(pos int, key []byte) (next int, k, payload []byte, err error) {
++	next, shared, suffix, payload, err := p.rowParts(pos, len(key))
++	if err != nil {
++		return 0, nil, nil, err
+ 	}
+-	k = append(key[:shared], b[hdr:hdr+int(unshared)]...)
+-	end := hdr + int(unshared) + int(plen)
+-	return pos + end, k, b[hdr+int(unshared) : end], nil
++	return next, append(key[:shared], suffix...), payload, nil
+ }
+ 
+ // restartKey is the full key of a restart row, aliasing the page.
