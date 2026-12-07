@@ -43,3 +43,5 @@ DF46 coverage, findings, patches and research shards.
   Exact cumulative SHA-256:
   `2130a8ab09f4b488e818475c1993d1d8b60d924be7630d78bbe0393c290301c5`.
   MA230–MA236 are previews, not required for this chain.
+
+MA239 extends the exact MA237 overlay with one immutable string owner per canonical leaf fragment. Selected executable source SHA-256: `9d559786c0ee85c193796f42d32a27532a2631550597b73d3772ddd299e4938b`. No storage format change; apply [MA239](MA239/patches/selected.patch) after MA237.

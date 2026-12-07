@@ -1,0 +1,73 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -59432,13 +59432,7 @@
+ 			spans = append(spans, p)
+ 			return nil
+ 		}
+-		d := make([]snapshotEntryV1, 0, len(rows))
+-		for _, r := range rows {
+-			entry := r.object
+-			d = append(d, snapshotEntryV1{Key: string(r.key), ManifestUUID: entry.manifestUUID,
+-				ManifestSHA256: hex.EncodeToString(entry.manifestSHA256[:]), Size: entry.size, ETag: entry.etag, ContentType: entry.contentType})
+-		}
+-		b, e := json.Marshal(d)
++		b, e := snapshotFragment239(rows, ma239Mode)
+ 		if e != nil {
+ 			return e
+ 		}
+@@ -146946,3 +146940,55 @@
+ 	}
+ 	return (snapshotPortable178{payload: p}).sum(), nil
+ }
++
++var ma239Mode int
++
++func snapshotFragment239(rows []metadataPageEntry, mode int) ([]byte, error) {
++	d := make([]snapshotEntryV1, 0, len(rows))
++	withKey := mode == 2 || mode == 3
++	withDigest := mode == 1 || mode == 2
++	var owned strings.Builder
++	if withKey || withDigest {
++		n := 0
++		if withDigest {
++			n = 64 * len(rows)
++		}
++		if withKey {
++			for _, r := range rows {
++				n += len(r.key)
++			}
++		}
++		owned.Grow(n)
++		var raw [64]byte
++		for _, r := range rows {
++			if withKey {
++				owned.Write(r.key)
++			}
++			if withDigest {
++				hex.Encode(raw[:], r.object.manifestSHA256[:])
++				owned.Write(raw[:])
++			}
++		}
++	}
++	text := owned.String()
++	i := 0
++	for _, r := range rows {
++		o := r.object
++		var key, digest string
++		if withKey {
++			end := i + len(r.key)
++			key = text[i:end]
++			i = end
++		} else {
++			key = string(r.key)
++		}
++		if withDigest {
++			digest = text[i : i+64]
++			i += 64
++		} else {
++			digest = hex.EncodeToString(o.manifestSHA256[:])
++		}
++		d = append(d, snapshotEntryV1{Key: key, ManifestUUID: o.manifestUUID, ManifestSHA256: digest, Size: o.size, ETag: o.etag, ContentType: o.contentType})
++	}
++	return json.Marshal(d)
++}

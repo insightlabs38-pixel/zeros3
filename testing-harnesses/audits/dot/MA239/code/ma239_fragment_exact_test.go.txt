@@ -1,0 +1,58 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"strings"
+	"testing"
+)
+
+func TestMA239SelectedFragmentExact(t *testing.T) {
+	for _, name := range []string{"tiny", "unicode", "long", "mixed"} {
+		for _, n := range []int{0, 1, 31, 173, 513} {
+			rows := make([]metadataPageEntry, 0, n)
+			for i := range n {
+				key := fmt.Sprintf("assets/%06d", i)
+				tag, ct := "tag", "text/plain"
+				switch name {
+				case "unicode":
+					key += "/é<&>\u2028"
+					tag = "\"Ω<>\u2029\""
+				case "long":
+					key += strings.Repeat("a", 1024+i%19)
+				case "mixed":
+					key += "/x\n\t"
+					tag = fmt.Sprintf("x%04d", i)
+					ct = "application/<&>"
+				}
+				sum := sha256.Sum256([]byte(key))
+				r := &objectEntry{manifestUUID: fmt.Sprintf("00000000-0000-7000-8000-%012d", 1+i), manifestSHA256: sum, etag: tag, contentType: ct, size: int64(i + 1)}
+				rows = append(rows, metadataPageEntry{key: []byte(key), object: r})
+			}
+			stock, e := ma239StockFragment(rows)
+			if e != nil {
+				t.Fatal(e)
+			}
+			for mode := 1; mode <= 1; mode++ {
+				got, e := snapshotPageFragment239(rows)
+				if e != nil || !bytes.Equal(got, stock) {
+					t.Fatal(name, n, mode, e)
+				}
+			}
+			fmt.Printf("MA239_FRAGMENT shape=%s entries=%d bytes=%d proof=%x\n", name, n, len(stock), sha256.Sum256(stock))
+		}
+	}
+}
+
+func ma239StockFragment(rows []metadataPageEntry) ([]byte, error) {
+	d := make([]snapshotEntryV1, 0, len(rows))
+	for _, r := range rows {
+		entry := r.object
+		d = append(d, snapshotEntryV1{Key: string(r.key), ManifestUUID: entry.manifestUUID,
+			ManifestSHA256: hex.EncodeToString(entry.manifestSHA256[:]), Size: entry.size, ETag: entry.etag, ContentType: entry.contentType})
+	}
+	return json.Marshal(d)
+}

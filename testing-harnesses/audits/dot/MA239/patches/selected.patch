@@ -1,0 +1,54 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -59386,6 +59386,36 @@
+ 	}
+ 	return l, r, nil
+ }
++
++// Make one immutable string owner for the leaf's raw key and hex digest
++// fields. The stdlib still determines every JSON byte, including escaping.
++func snapshotPageFragment239(rows []metadataPageEntry) ([]byte, error) {
++	size := len(rows) * sha256.Size * 2
++	for _, r := range rows {
++		size += len(r.key)
++	}
++	var owner strings.Builder
++	owner.Grow(size)
++	var raw [sha256.Size * 2]byte
++	for _, r := range rows {
++		owner.Write(r.key)
++		hex.Encode(raw[:], r.object.manifestSHA256[:])
++		owner.Write(raw[:])
++	}
++	text := owner.String()
++	at := 0
++	d := make([]snapshotEntryV1, len(rows))
++	for i, r := range rows {
++		o := r.object
++		mid := at + len(r.key)
++		end := mid + len(raw)
++		d[i] = snapshotEntryV1{Key: text[at:mid], ManifestUUID: o.manifestUUID, ManifestSHA256: text[mid:end],
++			Size: o.size, ETag: o.etag, ContentType: o.contentType}
++		at = end
++	}
++	return json.Marshal(d)
++}
++
+ func snapshotPagedSummary177(s *Store, raw []byte, c *snapshotPageCache177) (snapshotSummary, error) {
+ 	return snapshotPagedSummaryObserved237(s, raw, c, nil)
+ }
+@@ -59432,13 +59462,7 @@
+ 			spans = append(spans, p)
+ 			return nil
+ 		}
+-		d := make([]snapshotEntryV1, 0, len(rows))
+-		for _, r := range rows {
+-			entry := r.object
+-			d = append(d, snapshotEntryV1{Key: string(r.key), ManifestUUID: entry.manifestUUID,
+-				ManifestSHA256: hex.EncodeToString(entry.manifestSHA256[:]), Size: entry.size, ETag: entry.etag, ContentType: entry.contentType})
+-		}
+-		b, e := json.Marshal(d)
++		b, e := snapshotPageFragment239(rows)
+ 		if e != nil {
+ 			return e
+ 		}
