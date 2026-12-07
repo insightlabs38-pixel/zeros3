@@ -83,3 +83,4 @@
 - 01:32Z final candidate 470f6612 (= 36a94535 + source-map line renumbering only; fast attempt 1 failed on the map, raw/fast/fast.log). Fast PASS (raw/fast/fast2.log). DF46 binary verify -deep of DF47 stores with plain and cold carries: OK (raw/oldreader.txt). Lease until 2026-12-07T02:17:10Z
 - Heartbeat 01:42Z: lease until 2026-12-07T02:27:38Z; root-qualify running
 - 01:43Z root-qualify (strict) PASS: 2280 = 2032 pass + 248 policy skip; +7 DF47 tests, none removed, no PASS->SKIP (raw/qual/added-removed.txt); costs-normal(.meta).json and baseline-normal.tsv refreshed. Lease until 2026-12-07T02:28:31Z
+- Heartbeat 01:54Z: lease until 2026-12-07T02:39:01Z; authority running; static checks raw/static.txt (reproducible build 38b59300)
