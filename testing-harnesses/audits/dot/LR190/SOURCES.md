@@ -1,0 +1,6 @@
+# Primary sources
+
+- Tang et al., [Improving Time Series Data Compression in Apache IoTDB, PVLDB 2025](https://www.vldb.org/pvldb/vol18/p3406-tang.pdf), 15 pages. §4.2.2 separates block offsets from finer-grained positions. LR190 pays both for safe repositioning; it does not adopt time-series compression or homomorphic computation.
+- Sun et al., [An Evaluation of B-tree Compression Techniques, VLDB Journal 2026](https://cs.purdue.edu/homes/csjgwang/pubs/VLDBJ26_BtreeCompression.pdf), 24 pages. Its equal-work point and range controls motivate distinguishing fixed-frame CRC from a prevalidated bare-row lower bound and pricing metadata indirection.
+- [Practical Bit Vectors Supporting Constant Time Rank and Select in Optimal Space, ESA 2026](https://drops.dagstuhl.de/storage/00lipics/lipics-vol388-esa2026/LIPIcs.ESA.2026.8/LIPIcs.ESA.2026.8.pdf). Its sampled offset metadata and cache analysis motivate testing multiple sampling intervals rather than relying on a single size. There is no formal rank/select data structure in LR190.
+- RocksDB project, [block builder and restart point format](https://github.com/meta/rocksdb/blob/main/table/block_based/block_builder.cc). Periodic restart records bound replay work for a sequential encoding. Our restart pairs position both the variable metadata stream and the absolute pack offset; all 256-bit digests remain intact.

@@ -1,0 +1,35 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR190FilePoint/64/bare-52-2         	  494120	       197.7 ns/op	        52.00 read_B/op	       0 B/op	       0 allocs/op
+BenchmarkLR190FilePoint/64/bare-52-2         	  494667	       198.4 ns/op	        52.00 read_B/op	       0 B/op	       0 allocs/op
+BenchmarkLR190FilePoint/64/bare-52-2         	  514653	       189.9 ns/op	        52.00 read_B/op	       0 B/op	       0 allocs/op
+BenchmarkLR190FilePoint/64/bare-52-2         	  479636	       184.4 ns/op	        52.00 read_B/op	       0 B/op	       0 allocs/op
+BenchmarkLR190FilePoint/64/bare-52-2         	  478807	       220.4 ns/op	        52.00 read_B/op	       0 B/op	       0 allocs/op
+BenchmarkLR190FilePoint/64/fixed-frame-2     	  166243	       569.5 ns/op	      3344 read_B/op	       0 B/op	       0 allocs/op
+BenchmarkLR190FilePoint/64/fixed-frame-2     	  158136	       565.7 ns/op	      3344 read_B/op	       0 B/op	       0 allocs/op
+BenchmarkLR190FilePoint/64/fixed-frame-2     	  175927	       548.2 ns/op	      3344 read_B/op	       0 B/op	       0 allocs/op
+BenchmarkLR190FilePoint/64/fixed-frame-2     	  177484	       544.7 ns/op	      3344 read_B/op	       0 B/op	       0 allocs/op
+BenchmarkLR190FilePoint/64/fixed-frame-2     	  175143	       541.4 ns/op	      3344 read_B/op	       0 B/op	       0 allocs/op
+BenchmarkLR190FilePoint/64/stride16-2        	  164106	       517.8 ns/op	      2266 read_B/op	       0 B/op	       0 allocs/op
+BenchmarkLR190FilePoint/64/stride16-2        	  197341	       521.4 ns/op	      2266 read_B/op	       0 B/op	       0 allocs/op
+BenchmarkLR190FilePoint/64/stride16-2        	  171936	       545.3 ns/op	      2266 read_B/op	       0 B/op	       0 allocs/op
+BenchmarkLR190FilePoint/64/stride16-2        	  192684	       488.8 ns/op	      2266 read_B/op	       0 B/op	       0 allocs/op
+BenchmarkLR190FilePoint/64/stride16-2        	  191265	       518.7 ns/op	      2266 read_B/op	       0 B/op	       0 allocs/op
+BenchmarkLR190FilePoint/256/bare-52-2        	  453168	       200.5 ns/op	        52.00 read_B/op	       0 B/op	       0 allocs/op
+BenchmarkLR190FilePoint/256/bare-52-2        	  521331	       184.4 ns/op	        52.00 read_B/op	       0 B/op	       0 allocs/op
+BenchmarkLR190FilePoint/256/bare-52-2        	  528639	       336.6 ns/op	        52.00 read_B/op	       0 B/op	       0 allocs/op
+BenchmarkLR190FilePoint/256/bare-52-2        	  394166	       259.1 ns/op	        52.00 read_B/op	       0 B/op	       0 allocs/op
+BenchmarkLR190FilePoint/256/bare-52-2        	  510985	       200.3 ns/op	        52.00 read_B/op	       0 B/op	       0 allocs/op
+BenchmarkLR190FilePoint/256/fixed-frame-2    	   68306	      1287 ns/op	     13328 read_B/op	       0 B/op	       0 allocs/op
+BenchmarkLR190FilePoint/256/fixed-frame-2    	   75072	      1341 ns/op	     13328 read_B/op	       0 B/op	       0 allocs/op
+BenchmarkLR190FilePoint/256/fixed-frame-2    	   70812	      1408 ns/op	     13328 read_B/op	       0 B/op	       0 allocs/op
+BenchmarkLR190FilePoint/256/fixed-frame-2    	   78553	      1298 ns/op	     13328 read_B/op	       0 B/op	       0 allocs/op
+BenchmarkLR190FilePoint/256/fixed-frame-2    	   77390	      1276 ns/op	     13328 read_B/op	       0 B/op	       0 allocs/op
+BenchmarkLR190FilePoint/256/stride16-2       	   88855	       991.4 ns/op	      9010 read_B/op	       0 B/op	       0 allocs/op
+BenchmarkLR190FilePoint/256/stride16-2       	   89283	       999.0 ns/op	      9010 read_B/op	       0 B/op	       0 allocs/op
+BenchmarkLR190FilePoint/256/stride16-2       	   97592	       994.0 ns/op	      9010 read_B/op	       0 B/op	       0 allocs/op
+BenchmarkLR190FilePoint/256/stride16-2       	   92464	       976.3 ns/op	      9010 read_B/op	       0 B/op	       0 allocs/op
+BenchmarkLR190FilePoint/256/stride16-2       	   95674	      1038 ns/op	      9010 read_B/op	       0 B/op	       0 allocs/op
+PASS
+ok  	command-line-arguments	3.125s
