@@ -1,0 +1,16 @@
+clients,policy,states,links,bad,success_and_failure
+2,exact,76,117,0,4
+2,late-join,74,109,2,4
+witness ('rename 0', 'join current 0', 'freeze joining set', 'directory persistence cut', 'rename 1', 'join current 1', 'return success')
+2,return-at-freeze,91,146,15,8
+witness ('rename 0', 'join current 0', 'freeze joining set', 'complete at freeze')
+3,exact,782,1634,0,108
+3,late-join,728,1430,60,120
+witness ('rename 0', 'join current 0', 'freeze joining set', 'directory persistence cut', 'rename 1', 'join current 1', 'return success')
+3,return-at-freeze,987,2199,205,204
+witness ('rename 0', 'join current 0', 'freeze joining set', 'complete at freeze')
+4,exact,8224,21155,0,1900
+4,late-join,7202,17355,1106,2116
+witness ('rename 0', 'join current 0', 'freeze joining set', 'directory persistence cut', 'rename 1', 'join current 1', 'return success')
+4,return-at-freeze,11071,30896,2847,3608
+witness ('rename 0', 'join current 0', 'freeze joining set', 'complete at freeze')

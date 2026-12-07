@@ -1,0 +1,22 @@
+policy,states,incomplete_roots,lost_ack
+serial,14,0,0
+# serial witnesses {}
+one-encoding,14,0,0
+# one-encoding witnesses {}
+overlap-before-root,17,0,0
+# overlap-before-root witnesses {}
+no-chunk-barrier,23,3,1
+# no-chunk-barrier witnesses {'incomplete-visible-root': ('C', 'B', '!B', 'N', '!N', 'J', '!J'), 'lost-ack': ('C', 'B', '!B', 'N', '!N', 'J', '!J', 'Ack')}
+no-file-barrier,20,3,1
+# no-file-barrier witnesses {'incomplete-visible-root': ('C', '!C', 'B', 'N', '!N', 'J', '!J'), 'lost-ack': ('C', '!C', 'B', 'N', '!N', 'J', '!J', 'Ack')}
+no-directory-barrier,17,3,1
+# no-directory-barrier witnesses {'incomplete-visible-root': ('C', '!C', 'B', '!B', 'N', 'J', '!J'), 'lost-ack': ('C', '!C', 'B', '!B', 'N', 'J', '!J', 'Ack')}
+ack-before-journal-barrier,15,0,1
+# ack-before-journal-barrier witnesses {'lost-ack': ('C', '!C', 'B', '!B', 'N', '!N', 'J', 'Ack')}
+early-root-same-barrier,33,7,0
+# early-root-same-barrier witnesses {'incomplete-visible-root': ('C', 'B', 'N', 'J', 'optional-8')}
+atomic-recovery-receipt,3,0,0
+# atomic-recovery-receipt witnesses {}
+directory-late=False 23 0
+directory-late=True 27 2
+  witness: ('rename-1', 'join-1', 'fsync-cut', 'rename-2', 'join-2', 'round-success')
