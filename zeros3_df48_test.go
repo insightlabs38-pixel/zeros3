@@ -167,8 +167,9 @@ func (r reachabilityResult) manTblHas(sha [32]byte) (int, bool) {
 }
 
 // A manifest damaged after the memo was built: an explicit pass refuses deletion at once; scheduled passes
-// keep exactly the damaged manifest's chunks live (they never delete what it names), find the damage within
-// one rotation, and then drop the memo so the following mark reads everything.
+// keep exactly the intact store's live set (they never delete what the damaged manifest names, directly or
+// through an authority body), find the damage within one rotation, and then drop the memo so the following
+// mark reads everything.
 func TestDF48MemoDamageDetectedWithinRotation(t *testing.T) {
 	old := smallObjectSegments
 	smallObjectSegments = false // manifest files on disk, so the test can damage one
@@ -186,16 +187,11 @@ func TestDF48MemoDamageDetectedWithinRotation(t *testing.T) {
 	next := byte((s.markPass + 1) % uint64(markMemoRotation))
 	var victim string
 	var vsha [32]byte
-	var vchunks [][32]byte
 	for i := range 64 {
-		obj, man, err := s.HeadObject("b", fmt.Sprintf("k%03d", i))
+		obj, _, err := s.HeadObject("b", fmt.Sprintf("k%03d", i))
 		mustOK(t, err)
 		if int(obj.manifestSHA256[0])%markMemoRotation != int(next) {
 			victim, vsha = obj.manifestUUID, obj.manifestSHA256
-			for _, c := range man.Chunks {
-				d, _ := decodeHexSHA256(c.SHA256)
-				vchunks = append(vchunks, d)
-			}
 			break
 		}
 	}
@@ -218,7 +214,8 @@ func TestDF48MemoDamageDetectedWithinRotation(t *testing.T) {
 	// Rebuild a memo (repair the bytes), then damage again and run scheduled passes.
 	data[len(data)/2] ^= 0x40
 	mustOK(t, os.WriteFile(path, data, 0o644))
-	if _, rr := df48Mark(t, s, false); !rr.OK() {
+	intact, rr := df48Mark(t, s, false)
+	if !rr.OK() {
 		t.Fatal("repaired mark not sound")
 	}
 	data[len(data)/2] ^= 0x40
@@ -233,10 +230,8 @@ func TestDF48MemoDamageDetectedWithinRotation(t *testing.T) {
 		if rr.ManifestsReused == 0 {
 			t.Fatalf("pass %d: no reuse before the damage was read", p)
 		}
-		for _, c := range vchunks {
-			if _, ok := live[c]; !ok {
-				t.Fatalf("pass %d: a reuse mark lost a chunk of the damaged manifest", p)
-			}
+		if !maps.Equal(live, intact) {
+			t.Fatalf("pass %d: a reuse mark's live set (%d) differs from the intact store's (%d)", p, len(live), len(intact))
 		}
 	}
 	if found < 0 {
