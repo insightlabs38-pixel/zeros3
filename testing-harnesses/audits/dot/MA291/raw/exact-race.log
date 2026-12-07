@@ -1,0 +1,42 @@
+=== RUN   TestMA291NativeContextCarry
+MA291NATIVE 0 0 0 24 100311840 916348818
+MA291NATIVE 0 0 1 24 1061936 13562814
+MA291NATIVE 0 0 2 24 100309104 775152715
+MA291NATIVE 1 0 0 0 100387632 908771430
+MA291NATIVE 1 0 1 0 1070592 11869566
+MA291NATIVE 1 0 2 0 100184488 843296368
+--- PASS: TestMA291NativeContextCarry (3.51s)
+=== RUN   TestMA291ProductionParity
+--- PASS: TestMA291ProductionParity (1.23s)
+=== RUN   TestDF46ColdCarryTransports
+=== RUN   TestDF46ColdCarryTransports/carry=true,heavy=false
+=== RUN   TestDF46ColdCarryTransports/carry=false,heavy=false
+=== RUN   TestDF46ColdCarryTransports/carry=true,heavy=true
+--- PASS: TestDF46ColdCarryTransports (27.57s)
+    --- PASS: TestDF46ColdCarryTransports/carry=true,heavy=false (7.26s)
+    --- PASS: TestDF46ColdCarryTransports/carry=false,heavy=false (11.02s)
+    --- PASS: TestDF46ColdCarryTransports/carry=true,heavy=true (9.28s)
+=== RUN   TestDF46ColdCarryRefusesDamage
+--- PASS: TestDF46ColdCarryRefusesDamage (4.47s)
+=== RUN   TestDF46ColdCarryKill
+=== RUN   TestDF46ColdCarryKill/pack-record-written
+=== RUN   TestDF46ColdCarryKill/pack-before-publish
+=== RUN   TestDF46ColdCarryKill/pack-after-rename
+=== RUN   TestDF46ColdCarryKill/before-pack-delete
+--- PASS: TestDF46ColdCarryKill (42.76s)
+    --- PASS: TestDF46ColdCarryKill/pack-record-written (9.30s)
+    --- PASS: TestDF46ColdCarryKill/pack-before-publish (10.71s)
+    --- PASS: TestDF46ColdCarryKill/pack-after-rename (11.15s)
+    --- PASS: TestDF46ColdCarryKill/before-pack-delete (11.60s)
+=== RUN   TestDF47PresetKeep
+--- PASS: TestDF47PresetKeep (3.96s)
+=== RUN   TestDF47KeepRefusedForDeletedBytes
+=== RUN   TestDF47KeepRefusedForDeletedBytes/cold=true
+=== RUN   TestDF47KeepRefusedForDeletedBytes/cold=false
+--- PASS: TestDF47KeepRefusedForDeletedBytes (15.64s)
+    --- PASS: TestDF47KeepRefusedForDeletedBytes/cold=true (11.35s)
+    --- PASS: TestDF47KeepRefusedForDeletedBytes/cold=false (4.28s)
+=== RUN   TestDF47CtxCover
+--- PASS: TestDF47CtxCover (0.01s)
+PASS
+ok  	zeros3	100.193s

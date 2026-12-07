@@ -1,0 +1,42 @@
+=== RUN   TestMA291NativeContextCarry
+MA291NATIVE 0 0 0 24 100374920 59992664
+MA291NATIVE 0 0 1 24 686056 1607419
+MA291NATIVE 0 0 2 24 100314760 51768776
+MA291NATIVE 1 0 0 0 100444952 58290507
+MA291NATIVE 1 0 1 0 693048 1577429
+MA291NATIVE 1 0 2 0 100379624 44944500
+--- PASS: TestMA291NativeContextCarry (0.23s)
+=== RUN   TestMA291ProductionParity
+--- PASS: TestMA291ProductionParity (0.17s)
+=== RUN   TestDF46ColdCarryTransports
+=== RUN   TestDF46ColdCarryTransports/carry=true,heavy=false
+=== RUN   TestDF46ColdCarryTransports/carry=false,heavy=false
+=== RUN   TestDF46ColdCarryTransports/carry=true,heavy=true
+--- PASS: TestDF46ColdCarryTransports (4.17s)
+    --- PASS: TestDF46ColdCarryTransports/carry=true,heavy=false (1.43s)
+    --- PASS: TestDF46ColdCarryTransports/carry=false,heavy=false (1.23s)
+    --- PASS: TestDF46ColdCarryTransports/carry=true,heavy=true (1.51s)
+=== RUN   TestDF46ColdCarryRefusesDamage
+--- PASS: TestDF46ColdCarryRefusesDamage (0.62s)
+=== RUN   TestDF46ColdCarryKill
+=== RUN   TestDF46ColdCarryKill/pack-record-written
+=== RUN   TestDF46ColdCarryKill/pack-before-publish
+=== RUN   TestDF46ColdCarryKill/pack-after-rename
+=== RUN   TestDF46ColdCarryKill/before-pack-delete
+--- PASS: TestDF46ColdCarryKill (5.78s)
+    --- PASS: TestDF46ColdCarryKill/pack-record-written (1.56s)
+    --- PASS: TestDF46ColdCarryKill/pack-before-publish (1.49s)
+    --- PASS: TestDF46ColdCarryKill/pack-after-rename (1.32s)
+    --- PASS: TestDF46ColdCarryKill/before-pack-delete (1.41s)
+=== RUN   TestDF47PresetKeep
+--- PASS: TestDF47PresetKeep (0.82s)
+=== RUN   TestDF47KeepRefusedForDeletedBytes
+=== RUN   TestDF47KeepRefusedForDeletedBytes/cold=true
+=== RUN   TestDF47KeepRefusedForDeletedBytes/cold=false
+--- PASS: TestDF47KeepRefusedForDeletedBytes (2.54s)
+    --- PASS: TestDF47KeepRefusedForDeletedBytes/cold=true (1.78s)
+    --- PASS: TestDF47KeepRefusedForDeletedBytes/cold=false (0.76s)
+=== RUN   TestDF47CtxCover
+--- PASS: TestDF47CtxCover (0.00s)
+PASS
+ok  	zeros3	14.344s

@@ -1,0 +1,105 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -37533,15 +37533,16 @@
+ // Anything else -- above all bytes only deleted records held -- refuses the
+ // context (liveCovered). feed is safe for concurrent use.
+ type ctxCover struct {
+-	ctx  []byte
+-	w    int
+-	pow  uint64 // ctxCoverBase^(w-1)
+-	pos  map[uint64][]int32
+-	filt []uint64 // 1<<ctxCoverFilterLog bit filter of window hashes
+-	mu   sync.Mutex
+-	hit  []bool // window start i is covered
+-	left int    // context bytes not yet covered
+-	byte []bool
++	ctx      []byte
++	w        int
++	pow      uint64 // ctxCoverBase^(w-1)
++	pos      map[uint64][]int32
++	repeated map[uint64][]*ctxCoverRepeat291
++	filt     []uint64 // 1<<ctxCoverFilterLog bit filter of window hashes
++	mu       sync.Mutex
++	hit      []bool // window start i is covered
++	left     int    // context bytes not yet covered
++	byte     []bool
+ 	// ends holds every fed record's first and last w-1 bytes (record joints).
+ 	heads, tails [][]byte
+ }
+@@ -37552,6 +37553,14 @@
+ 	ctxCoverFilterLog = 20
+ )
+ 
++// ctxCoverRepeat291 keeps all positions of one exact repeated word. Hash
++// bucket membership is only a filter; distinct colliding words stay separate.
++type ctxCoverRepeat291 struct {
++	key       [ctxCoverWindow]byte
++	positions []int32
++	claimed   atomic.Bool
++}
++
+ func newCtxCover(ctx []byte) *ctxCover {
+ 	if len(ctx) == 0 {
+ 		return nil
+@@ -37564,17 +37573,39 @@
+ 		c.pow *= ctxCoverBase
+ 	}
+ 	var h uint64
++	var repeated []uint64
+ 	for i, b := range ctx {
+ 		if i >= w {
+ 			h -= uint64(ctx[i-w]) * c.pow
+ 		}
+ 		h = h*ctxCoverBase + uint64(b)
+ 		if i >= w-1 {
+-			c.pos[h] = append(c.pos[h], int32(i-w+1))
++			ps := c.pos[h]
++			if len(ps) == 1 {
++				repeated = append(repeated, h)
++			}
++			c.pos[h] = append(ps, int32(i-w+1))
+ 			f := h >> (64 - ctxCoverFilterLog)
+ 			c.filt[f/64] |= 1 << (f % 64)
+ 		}
+ 	}
++	if len(repeated) > 0 {
++		c.repeated = make(map[uint64][]*ctxCoverRepeat291, len(repeated))
++		for _, h := range repeated {
++			distinct := map[[ctxCoverWindow]byte]*ctxCoverRepeat291{}
++			for _, p := range c.pos[h] {
++				var key [ctxCoverWindow]byte
++				copy(key[:], ctx[p:int(p)+w])
++				g := distinct[key]
++				if g == nil {
++					g = &ctxCoverRepeat291{key: key}
++					distinct[key] = g
++					c.repeated[h] = append(c.repeated[h], g)
++				}
++				g.positions = append(g.positions, p)
++			}
++		}
++	}
+ 	return c
+ }
+ 
+@@ -37600,7 +37631,19 @@
+ 		if c.filt[f/64]&(1<<(f%64)) == 0 {
+ 			continue
+ 		}
+-		for _, p := range c.pos[h] {
++		ps := c.pos[h]
++		if len(ps) > 1 {
++			for _, g := range c.repeated[h] {
++				if !g.claimed.Load() && bytes.Equal(g.key[:w], data[i-w+1:i+1]) &&
++					g.claimed.CompareAndSwap(false, true) {
++					// This worker commits every exact position before feed
++					// returns; complete runs only after the joined feeds.
++					found = append(found, g.positions...)
++				}
++			}
++			continue
++		}
++		for _, p := range ps {
+ 			if bytes.Equal(c.ctx[p:int(p)+w], data[i-w+1:i+1]) {
+ 				found = append(found, p)
+ 			}

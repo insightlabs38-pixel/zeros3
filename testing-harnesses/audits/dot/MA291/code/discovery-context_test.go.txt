@@ -1,0 +1,199 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"math/rand/v2"
+	"runtime"
+	"slices"
+	"sync"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+type ctxMatch291 struct {
+	keys       [ctxCoverWindow]byte
+	candidates []int32
+	claimed    atomic.Bool
+}
+
+func groupRepeat291(c *ctxCover) map[uint64][]*ctxMatch291 {
+	out := map[uint64][]*ctxMatch291{}
+	for h, pp := range c.pos {
+		if len(pp) < 2 {
+			continue
+		}
+		tmp := map[[ctxCoverWindow]byte]*ctxMatch291{}
+		for _, p := range pp {
+			var k [ctxCoverWindow]byte
+			copy(k[:], c.ctx[p:int(p)+c.w])
+			x := tmp[k]
+			if x == nil {
+				x = &ctxMatch291{keys: k}
+				tmp[k] = x
+				out[h] = append(out[h], x)
+			}
+			x.candidates = append(x.candidates, p)
+		}
+	}
+	return out
+}
+func feed291(c *ctxCover, groups map[uint64][]*ctxMatch291, data []byte) {
+	if c == nil || len(data) == 0 {
+		return
+	}
+	e := min(len(data), c.w-1)
+	head, tail := bytes.Clone(data[:e]), bytes.Clone(data[len(data)-e:])
+	var found []int32
+	var h uint64
+	w := c.w
+	for i, b := range data {
+		if i >= w {
+			h -= uint64(data[i-w]) * c.pow
+		}
+		h = h*ctxCoverBase + uint64(b)
+		if i < w-1 {
+			continue
+		}
+		f := h >> (64 - ctxCoverFilterLog)
+		if c.filt[f/64]&(1<<(f%64)) == 0 {
+			continue
+		}
+		pp := c.pos[h]
+		if len(pp) > 1 {
+			for _, g := range groups[h] {
+				if !g.claimed.Load() && bytes.Equal(g.keys[:w], data[i-w+1:i+1]) && g.claimed.CompareAndSwap(false, true) {
+					found = append(found, g.candidates...)
+				}
+			}
+			continue
+		}
+		for _, p := range pp {
+			if bytes.Equal(c.ctx[p:int(p)+w], data[i-w+1:i+1]) {
+				found = append(found, p)
+			}
+		}
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.heads, c.tails = append(c.heads, head), append(c.tails, tail)
+	for _, p := range found {
+		if c.hit[p] {
+			continue
+		}
+		c.hit[p] = true
+		for i := int(p); i < int(p)+w; i++ {
+			if !c.byte[i] {
+				c.byte[i] = true
+				c.left--
+			}
+		}
+	}
+}
+
+func workCtx291(ctx []byte, records [][]byte, candidate bool, workers int) (*ctxCover, bool) {
+	c := newCtxCover(ctx)
+	var g map[uint64][]*ctxMatch291
+	if candidate {
+		g = groupRepeat291(c)
+	}
+	var wg sync.WaitGroup
+	for w := range workers {
+		wg.Add(1)
+		go func(w int) {
+			defer wg.Done()
+			for i := w; i < len(records); i += workers {
+				if candidate {
+					feed291(c, g, records[i])
+				} else {
+					c.feed(records[i])
+				}
+			}
+		}(w)
+	}
+	wg.Wait()
+	return c, c.complete()
+}
+
+func TestMA291RepeatedContextWindowProof(t *testing.T) {
+	rng := rand.New(rand.NewPCG(291, 999))
+	for k := range 220 {
+		ctx := make([]byte, 1+rng.IntN(512))
+		p := 1 + rng.IntN(64)
+		for i := range ctx {
+			if i < p {
+				ctx[i] = byte(rng.Uint32())
+			} else {
+				ctx[i] = ctx[i%p]
+			}
+		}
+		var in [][]byte
+		for j := range 1 + rng.IntN(14) {
+			a := rng.IntN(len(ctx))
+			end := a + rng.IntN(len(ctx)-a+1)
+			x := slices.Clone(ctx[a:end])
+			if len(x) > 3 && j%3 == 2 {
+				x[len(x)/2] ^= 31
+			}
+			in = append(in, x)
+		}
+		a, ok := workCtx291(ctx, in, false, 1)
+		b, got := workCtx291(ctx, in, true, 4)
+		if ok != got || !slices.Equal(a.hit, b.hit) || !slices.Equal(a.byte, b.byte) || a.left != b.left || a.hits(ctx) != b.hits(ctx) {
+			t.Fatal("coverage drift", k, ok, got)
+		}
+	}
+	if testing.Short() {
+		return
+	}
+	for _, size := range []int{1024, 8192, 65536} {
+		for lane := range 3 {
+			if size == 65536 && lane != 2 {
+				continue
+			}
+			chunk := make([]byte, size)
+			phrase := []byte("archive-series state stable generation context and placement from the source record\n")
+			for i := range chunk {
+				if lane == 0 || lane == 1 && i/(len(phrase)*6)%2 == 0 {
+					chunk[i] = phrase[i%len(phrase)]
+				} else {
+					chunk[i] = byte(rng.Uint32())
+				}
+			}
+			var in [][]byte
+			width := min(16384, max(64, size/3))
+			for i := range 12 {
+				a := (i * 509) % max(1, len(chunk)-width)
+				payload := slices.Clone(chunk[a : a+width])
+				if i%3 == 0 && len(payload) > 0 {
+					payload[len(payload)/2] ^= 1
+				}
+				in = append(in, payload)
+			}
+			for _, workers := range []int{1, 4} {
+				want, ok := workCtx291(chunk, in, false, workers)
+				result, got := workCtx291(chunk, in, true, workers)
+				if ok != got || !slices.Equal(want.hit, result.hit) || !slices.Equal(want.byte, result.byte) {
+					t.Fatal("fixture drift", size, lane, workers)
+				}
+				for r := range 5 {
+					for i := range 3 {
+						arm := (i + r) % 3
+						runtime.GC()
+						var a, b runtime.MemStats
+						runtime.ReadMemStats(&a)
+						start := time.Now()
+						_, res := workCtx291(chunk, in, arm == 1, workers)
+						d := time.Since(start).Nanoseconds()
+						runtime.ReadMemStats(&b)
+						if res != ok {
+							t.Fatal("verdict drift", size, lane, r, arm)
+						}
+						fmt.Printf("MA291 %d %d %d %d %d %d %d\n", size, lane, workers, r, arm, b.TotalAlloc-a.TotalAlloc, d)
+					}
+				}
+			}
+		}
+	}
+}
