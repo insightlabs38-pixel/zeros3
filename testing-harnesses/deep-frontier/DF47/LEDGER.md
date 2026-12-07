@@ -72,3 +72,4 @@
   any context window occurs in them; only a family with no such hit pays the live check (still required for a
   keep, so acceptance stays exact). Audit corrected: count only contexts of packs holding no dead record. New dev
   evidence and a fresh confirmation (h47b) are required; h47 receipts kept unedited.
+- Heartbeat 00:54Z: lease until 2026-12-07T01:39:19Z; D47-D7 dead screen + audit fix implemented; DF46/DF47 fixtures: deleted objects random (never sampled)

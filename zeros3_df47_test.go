@@ -18,19 +18,20 @@ import (
 	"time"
 )
 
-// df47Covered rewrites the objects df46Gone will delete into strict prefixes of
-// their next (surviving) key's content: every byte window of a deleted object
-// then also occurs in a live one, so a kept context passes DF47's live cover
-// check (liveCovered) while the deletions still leave dead records.
+// df47Covered rewrites the objects df46Gone will delete into incompressible
+// random bytes of the same length. Dictionary and context selection never
+// sample incompressible records, so the deletions leave dead records whose
+// bytes no context holds: a kept context passes DF47's dead-record screen and
+// live cover check (liveCovered) while the deletions still leave dead records.
 func df47Covered(objs map[string][]byte, heavy bool) map[string][]byte {
-	for k := range objs {
-		if !df46Gone(k, heavy) {
-			continue
-		}
-		var i int
-		fmt.Sscanf(k, "o%03d", &i)
-		if next, ok := objs[fmt.Sprintf("o%03d", i+1)]; ok && !df46Gone(fmt.Sprintf("o%03d", i+1), heavy) && len(next) > 8 {
-			objs[k] = append([]byte(nil), next[:len(next)-7]...)
+	r := rand.New(rand.NewPCG(47, 47))
+	for _, k := range slices.Sorted(maps.Keys(objs)) {
+		if df46Gone(k, heavy) {
+			b := make([]byte, len(objs[k]))
+			for i := range b {
+				b[i] = byte(r.Uint32())
+			}
+			objs[k] = b
 		}
 	}
 	return objs

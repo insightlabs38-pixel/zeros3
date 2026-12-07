@@ -104,8 +104,8 @@ func TestDF46ColdCarryTransports(t *testing.T) {
 			defer func() { coldCarryEnabled = saved }()
 			objs := df33SmallObjects(400)
 			if !heavy {
-				// Deleted objects' bytes also live elsewhere, so the kept dictionary
-				// passes DF47's live cover check (TestDF47KeepRefusedForDeletedBytes).
+				// Deleted objects hold bytes no dictionary sampled, so the kept one
+				// passes DF47's dead screen and live cover (TestDF47KeepRefusedForDeletedBytes).
 				objs = df47Covered(objs, false)
 			}
 			dir := df23Native(t, objs)

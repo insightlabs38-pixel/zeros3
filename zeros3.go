@@ -34269,6 +34269,7 @@ type RepackResult struct {
 	// contexts refused by the live cover check (DF47).
 	PresetTransported int         `json:"preset_records_transported,omitempty"`
 	KeepRefused       int         `json:"keep_refused,omitempty"`
+	KeepScreened      int         `json:"keep_screened,omitempty"` // refusals decided by the dead-record screen
 	Selected          []packUsage `json:"selected,omitempty"`
 	// Damage isolation (section 13d3): packs left in place because they hold a
 	// copy of a damaged live digest, and the copies a carry could not read.
@@ -34615,8 +34616,12 @@ type coldCarry struct {
 	// verified holds the payload digests of records liveCovered decoded and
 	// checked in this carry (written before a batch stages, then read only).
 	verified map[[32]byte][32]byte
+	// dead lists the dead records (data, not dictionaries) of the source packs
+	// of each context, by context digest: read only to screen a kept context
+	// (liveCovered), never carried.
+	dead map[[32]byte][]coldCarryRec
 	// counters (atomic: staging workers)
-	transported, kept, plainMoved, presetMoved, refused atomic.Int64
+	transported, kept, plainMoved, presetMoved, refused, screened atomic.Int64
 }
 
 type coldCarryRec struct {
@@ -34636,7 +34641,7 @@ type coldCarryDict struct {
 // newColdCarry lists the live LZRC records of the cold packs among doomed
 // that stay cold (dest, nil: their own tier).
 func newColdCarry(doomed []packUsage, entries map[int32][]packEntry, paths map[int32]string, live *liveSet, dest func([32]byte) tier, cold, plain bool) *coldCarry {
-	cc := &coldCarry{recs: map[[32]byte]coldCarryRec{}, dicts: map[[32]byte]*coldCarryDict{}, srcLogical: map[[32]byte]int64{}, liveLogical: map[[32]byte]int64{}, verified: map[[32]byte][32]byte{}}
+	cc := &coldCarry{recs: map[[32]byte]coldCarryRec{}, dicts: map[[32]byte]*coldCarryDict{}, srcLogical: map[[32]byte]int64{}, liveLogical: map[[32]byte]int64{}, verified: map[[32]byte][32]byte{}, dead: map[[32]byte][]coldCarryRec{}}
 	if plain {
 		cc.plain = map[[32]byte]coldCarryRec{}
 		cc.prec, cc.presets = map[[32]byte]coldCarryRec{}, map[[32]byte]*coldCarryDict{}
@@ -34673,6 +34678,7 @@ func newColdCarry(doomed []packUsage, entries map[int32][]packEntry, paths map[i
 			}
 			if len(es) > 0 && es[0].codec == packCodecPresetDict && u.tier != tierCold {
 				key := es[0].sha
+				cc.listDead(key, es, live, open)
 				for _, e := range es {
 					if e.codec != packCodecPreset {
 						continue
@@ -34730,6 +34736,9 @@ func newColdCarry(doomed []packUsage, entries map[int32][]packEntry, paths map[i
 				if !isPackDict(e.codec) {
 					cc.srcLogical[key] += int64(e.logical)
 				}
+			}
+			if di >= 0 {
+				cc.listDead(key, es, live, open)
 			}
 		}
 	}
@@ -35114,6 +35123,19 @@ func (cc *coldCarry) transportPreset(sum [32]byte, blk *packDict) ([]byte, int, 
 	return payload, int(r.e.logical), true
 }
 
+// listDead adds the dead data records of one source pack of context key.
+func (cc *coldCarry) listDead(key [32]byte, es []packEntry, live *liveSet, open func() bool) {
+	for _, e := range es {
+		if isPackDict(e.codec) || live.has(e.sha) || !(e.codec == packCodecRaw || e.codec == packCodecDeflate || e.codec == packCodecPreset || e.codec == packCodecNative) {
+			continue
+		}
+		if !open() {
+			return
+		}
+		cc.dead[key] = append(cc.dead[key], coldCarryRec{f: cc.files[len(cc.files)-1], e: e, dict: key})
+	}
+}
+
 // liveCovered decodes, with v, every record of batch listed in recs under the
 // context key and checks each against its digest, then reports whether every
 // window of ctx occurs in those records (ctxCover). A context a replacement
@@ -35132,6 +35154,30 @@ func (cc *coldCarry) liveCovered(ctx []byte, recs map[[32]byte]coldCarryRec, key
 		return true
 	}
 	cov := newCtxCover(ctx)
+	// Dead-first screen (DF47 h47): a context window that a dead record of its
+	// source packs holds is refused at once -- usually the context sampled that
+	// record -- without decoding the live family. A false refusal only costs the
+	// keep; acceptance below still needs the full live check.
+	if dead := cc.dead[key]; len(dead) > 0 {
+		var hit atomic.Bool
+		parallelFor(len(dead), maintWorkers(), 8, func(i int) {
+			if hit.Load() {
+				return
+			}
+			payload, _, err := cc.readCarried(dead[i])
+			if err != nil {
+				return
+			}
+			if data, err := cc.decodeCarried(dead[i], payload, v); err == nil && cov.hits(data) {
+				hit.Store(true)
+			}
+		})
+		if hit.Load() {
+			cc.refused.Add(1)
+			cc.screened.Add(1)
+			return false
+		}
+	}
 	sums := make([][32]byte, len(todo))
 	good := make([]bool, len(todo))
 	parallelFor(len(todo), maintWorkers(), 8, func(i int) {
@@ -35255,6 +35301,34 @@ func (c *ctxCover) feed(data []byte) {
 			}
 		}
 	}
+}
+
+// hits reports whether any context window occurs in data.
+func (c *ctxCover) hits(data []byte) bool {
+	if c == nil || len(data) < c.w {
+		return false
+	}
+	var h uint64
+	w := c.w
+	for i, b := range data {
+		if i >= w {
+			h -= uint64(data[i-w]) * c.pow
+		}
+		h = h*ctxCoverBase + uint64(b)
+		if i < w-1 {
+			continue
+		}
+		f := h >> (64 - ctxCoverFilterLog)
+		if c.filt[f/64]&(1<<(f%64)) == 0 {
+			continue
+		}
+		for _, p := range c.pos[h] {
+			if bytes.Equal(c.ctx[p:int(p)+w], data[i-w+1:i+1]) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // complete reports whether every context byte is accounted for by fed records:
@@ -35487,6 +35561,7 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 				res.PlainTransported += int(cc.plainMoved.Load())
 				res.PresetTransported += int(cc.presetMoved.Load())
 				res.KeepRefused += int(cc.refused.Load())
+				res.KeepScreened += int(cc.screened.Load())
 			}()
 			comp.carry = cc
 		}

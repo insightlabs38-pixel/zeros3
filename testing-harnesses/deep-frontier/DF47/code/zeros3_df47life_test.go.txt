@@ -170,7 +170,7 @@ func TestDF47Epochs(t *testing.T) {
 			t.Fatal(err)
 		}
 		st := map[string]any{"epoch": e, "upd": upd, "del": del, "add": add, "packs_rewritten": rr.PacksRewritten, "packs_written": rr.PacksWritten,
-			"repack_bytes_written": rr.BytesWritten, "transported": rr.RecordsTransported, "plain": f16Field(rr, "PlainTransported"), "preset": f16Field(rr, "PresetTransported"), "refused": f16Field(rr, "KeepRefused"), "dicts_kept": rr.DictsKept}
+			"repack_bytes_written": rr.BytesWritten, "transported": rr.RecordsTransported, "plain": f16Field(rr, "PlainTransported"), "preset": f16Field(rr, "PresetTransported"), "refused": f16Field(rr, "KeepRefused"), "screened": f16Field(rr, "KeepScreened"), "dicts_kept": rr.DictsKept}
 		if cold {
 			rb, err := tierRebalance(dir, rebalanceOptions{Apply: true, TargetBytes: defaultPackTargetBytes, Compress: true})
 			if err != nil {
@@ -254,8 +254,24 @@ func TestDF47Epochs(t *testing.T) {
 				}
 			}
 		}
-		var ctxs, deadWin, deadCtx int
+		// Only packs holding no dead record count: a pack the reclaim threshold
+		// left in place still holds its dead records' bytes, context or not
+		// (incumbent behaviour, h47 diagnosis); a kept context lands in a new pack.
+		rr, err := s.reachabilityScan(false, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		liveSet := rr.live()
+		var ctxs, deadWin, deadCtx, skipped int
 		for _, p := range s.packSnap().packs {
+			_, es, err := loadPackFile(p.path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if slices.ContainsFunc(es, func(e packEntry) bool { return !isPackDict(e.codec) && !liveSet[hex.EncodeToString(e.sha[:])] }) {
+				skipped++
+				continue
+			}
 			f, err := os.Open(p.path)
 			if err != nil {
 				t.Fatal(err)
@@ -286,7 +302,7 @@ func TestDF47Epochs(t *testing.T) {
 			}
 			f.Close()
 		}
-		rec["audit_contexts"], rec["audit_dead_windows"], rec["audit_dead_contexts"] = ctxs, deadWin, deadCtx
+		rec["audit_contexts"], rec["audit_dead_windows"], rec["audit_dead_contexts"], rec["audit_packs_with_dead"] = ctxs, deadWin, deadCtx, skipped
 	}
 	v, err := s.Verify(true)
 	if err != nil || !v.OK() {
