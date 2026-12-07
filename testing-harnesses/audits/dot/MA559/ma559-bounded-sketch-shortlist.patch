@@ -1,0 +1,59 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102279,6 +102279,45 @@
+ 		u int32
+ 		n int
+ 	}
++	cmpScore := func(a, b cs) int {
++		return cmp.Or(cmp.Compare(b.n, a.n), bytes.Compare(g.nodes[a.u].sha[:], g.nodes[b.u].sha[:]))
++	}
++	k := g.pol.Candidates
++	// The graph has one node per SHA, so this ordering is strict. Leave
++	// small graphs and wider shortlists on the existing sorted path.
++	if len(score) >= 64 && k > 0 && k <= 16 {
++		var local [16]cs
++		best := local[:0]
++		for u, n := range score {
++			un := g.nodes[u]
++			if !(un.live || un.canon != nil) || un.obj == nil || !g.canonOrderOK(v, u) {
++				continue
++			}
++			c := cs{u, n}
++			at := len(best)
++			if at == k {
++				at--
++				if cmpScore(c, best[at]) >= 0 {
++					continue
++				}
++			} else {
++				best = append(best, c)
++			}
++			for at > 0 && cmpScore(c, best[at-1]) < 0 {
++				best[at] = best[at-1]
++				at--
++			}
++			best[at] = c
++		}
++		var out []int32
++		if len(best) != 0 {
++			out = make([]int32, len(best))
++			for i, c := range best {
++				out[i] = c.u
++			}
++		}
++		return out
++	}
+ 	var all []cs
+ 	for u, n := range score {
+ 		un := g.nodes[u]
+@@ -102287,9 +102326,7 @@
+ 		}
+ 		all = append(all, cs{u, n})
+ 	}
+-	slices.SortFunc(all, func(a, b cs) int {
+-		return cmp.Or(cmp.Compare(b.n, a.n), bytes.Compare(g.nodes[a.u].sha[:], g.nodes[b.u].sha[:]))
+-	})
++	slices.SortFunc(all, cmpScore)
+ 	var out []int32
+ 	for _, c := range all {
+ 		if len(out) == g.pol.Candidates {

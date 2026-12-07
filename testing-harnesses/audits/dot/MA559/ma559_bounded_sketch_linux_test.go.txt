@@ -1,0 +1,120 @@
+package main
+
+import (
+	"bytes"
+	"cmp"
+	"crypto/sha256"
+	"encoding/binary"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"testing"
+	"time"
+)
+
+func ma559Reference(g *rgGraph, v int32, inv map[uint64][]int32, byKey map[string][]int32, k int) []int32 {
+	nd := g.nodes[v]
+	score := map[int32]int{}
+	for _, f := range nd.sk {
+		for _, u := range inv[f] {
+			if u != v {
+				score[u] += 2
+			}
+		}
+	}
+	for _, u := range byKey[nd.obj.bucket+"\x00"+nd.obj.key] {
+		if u != v && score[u] > 0 {
+			score[u]++
+		}
+	}
+	var all []int32
+	for u := range score {
+		n := g.nodes[u]
+		if (n.live || n.canon != nil) && n.obj != nil && g.canonOrderOK(v, u) {
+			all = append(all, u)
+		}
+	}
+	slices.SortFunc(all, func(a, b int32) int {
+		return cmp.Or(cmp.Compare(score[b], score[a]), bytes.Compare(g.nodes[a].sha[:], g.nodes[b].sha[:]))
+	})
+	return all[:min(k, len(all))]
+}
+
+func TestMA559NativeSketchShortlist(t *testing.T) {
+	dir := os.Getenv("LR275_INPUT")
+	if dir == "" {
+		t.Fatal("require archive inputs")
+	}
+	for _, fam := range []struct {
+		name string
+		revs []string
+	}{
+		{"curl", []string{"curl-8.20.0", "curl-8.21.0", "curl-8.22.0", "curl-8.23.0"}},
+		{"lua", []string{"lua-5.4.6", "lua-5.4.7", "lua-5.4.8", "lua-5.4.9"}},
+	} {
+		t.Run(fam.name, func(t *testing.T) {
+			g := rgGraph{idx: map[[32]byte]int32{}}
+			byKey := map[string][]int32{}
+			inv := map[uint64][]int32{}
+			var targets []int32
+			for version, rev := range fam.revs {
+				for _, f := range lr275Read(t, filepath.Join(dir, rev+".tar.gz"), version) {
+					if _, ok := g.idx[f.sha]; ok {
+						continue
+					}
+					u := int32(len(g.nodes))
+					g.idx[f.sha] = u
+					g.nodes = append(g.nodes, &rgNode{sha: f.sha, sk: f.sk, live: true, size: int64(len(f.data)), obj: &authObj{bucket: "audit", key: f.name, t: time.Unix(int64(version), 0)}})
+					byKey["audit\x00"+f.name] = append(byKey["audit\x00"+f.name], u)
+					for _, h := range f.sk {
+						inv[h] = append(inv[h], u)
+					}
+					pick := sha256.Sum256(append(append([]byte(f.name), 0), f.sha[:]...))
+					if version >= 2 && (fam.name == "lua" || pick[0] < 32) {
+						targets = append(targets, u)
+					}
+				}
+			}
+			if len(targets) < 20 {
+				t.Fatal("real target panel too small")
+			}
+			for _, k := range []int{4, 8, 16, 24} {
+				g.pol.Candidates = k
+				want := make([][]int32, 0, len(targets))
+				hash := sha256.New()
+				for _, v := range targets {
+					ref := ma559Reference(&g, v, inv, byKey, k)
+					got := g.rgCandidates(v, inv, byKey)
+					if !slices.Equal(ref, got) {
+						t.Fatalf("ordered shortlist differs target=%d cap=%d", v, k)
+					}
+					want = append(want, ref)
+					hash.Write(binary.LittleEndian.AppendUint32(nil, uint32(len(ref))))
+					for _, u := range ref {
+						hash.Write(g.nodes[u].sha[:])
+					}
+				}
+				t.Logf("MA559 family=%s k=%d targets=%d nodes=%d order=%x", fam.name, k, len(targets), len(g.nodes), hash.Sum(nil))
+				const repeats = 7
+				for cycle := 0; cycle < 6; cycle++ {
+					runtime.GC()
+					var a, b runtime.MemStats
+					runtime.ReadMemStats(&a)
+					c, w := ma483CPU(t), time.Now()
+					for range repeats {
+						for i, v := range targets {
+							if !slices.Equal(g.rgCandidates(v, inv, byKey), want[i]) {
+								t.Fatal("timed ordered shortlist differs")
+							}
+						}
+					}
+					wall, cpu := time.Since(w), ma483CPU(t)-c
+					runtime.ReadMemStats(&b)
+					n := len(targets) * repeats
+					t.Logf("MA559 family=%s k=%d cycle=%d n=%d cpuNS=%d wallNS=%d allocB=%d allocs=%d", fam.name, k, cycle, n, cpu.Nanoseconds()/int64(n), wall.Nanoseconds()/int64(n), (b.TotalAlloc-a.TotalAlloc)/uint64(n), (b.Mallocs-a.Mallocs)/uint64(n))
+				}
+			}
+		})
+	}
+}
