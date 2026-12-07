@@ -1,0 +1,58 @@
+=== RUN   TestMA591ActualPackedGraphRefresh
+=== RUN   TestMA591ActualPackedGraphRefresh/0
+    ma591_pack_refresh_linux_test.go:89: MA591 n=0 phase=steady builds=16 objects=48 checks=768 reads=96 cpuNS=744625 wallNS=731732 allocB=63169 allocs=449 cycle=0
+    ma591_pack_refresh_linux_test.go:89: MA591 n=0 phase=steady builds=16 objects=48 checks=768 reads=96 cpuNS=671250 wallNS=669579 allocB=63682 allocs=449 cycle=1
+    ma591_pack_refresh_linux_test.go:89: MA591 n=0 phase=steady builds=16 objects=48 checks=768 reads=96 cpuNS=724500 wallNS=703330 allocB=64709 allocs=449 cycle=2
+    ma591_pack_refresh_linux_test.go:89: MA591 n=0 phase=steady builds=16 objects=48 checks=768 reads=96 cpuNS=634312 wallNS=632321 allocB=62655 allocs=449 cycle=3
+    ma591_pack_refresh_linux_test.go:89: MA591 n=0 phase=steady builds=16 objects=48 checks=768 reads=96 cpuNS=646687 wallNS=636261 allocB=64709 allocs=449 cycle=4
+    ma591_pack_refresh_linux_test.go:89: MA591 n=0 phase=steady builds=16 objects=48 checks=768 reads=96 cpuNS=670687 wallNS=670178 allocB=63682 allocs=449 cycle=5
+    ma591_pack_refresh_linux_test.go:89: MA591 n=0 phase=append builds=16 objects=48 checks=768 reads=96 cpuNS=767312 wallNS=735250 allocB=64708 allocs=451 cycle=0
+    ma591_pack_refresh_linux_test.go:89: MA591 n=0 phase=append builds=16 objects=48 checks=768 reads=96 cpuNS=706062 wallNS=704535 allocB=64732 allocs=451 cycle=1
+    ma591_pack_refresh_linux_test.go:89: MA591 n=0 phase=append builds=16 objects=48 checks=768 reads=96 cpuNS=764437 wallNS=758107 allocB=64194 allocs=451 cycle=2
+    ma591_pack_refresh_linux_test.go:89: MA591 n=0 phase=append builds=16 objects=48 checks=768 reads=96 cpuNS=690062 wallNS=688047 allocB=63681 allocs=451 cycle=3
+    ma591_pack_refresh_linux_test.go:89: MA591 n=0 phase=append builds=16 objects=48 checks=768 reads=96 cpuNS=697250 wallNS=692835 allocB=64194 allocs=451 cycle=4
+    ma591_pack_refresh_linux_test.go:89: MA591 n=0 phase=append builds=16 objects=48 checks=768 reads=96 cpuNS=715062 wallNS=711086 allocB=65735 allocs=451 cycle=5
+=== RUN   TestMA591ActualPackedGraphRefresh/32
+    ma591_pack_refresh_linux_test.go:89: MA591 n=32 phase=steady builds=16 objects=48 checks=256 reads=96 cpuNS=508375 wallNS=484682 allocB=53196 allocs=298 cycle=0
+    ma591_pack_refresh_linux_test.go:89: MA591 n=32 phase=steady builds=16 objects=48 checks=256 reads=96 cpuNS=449062 wallNS=440625 allocB=52682 allocs=298 cycle=1
+    ma591_pack_refresh_linux_test.go:89: MA591 n=32 phase=steady builds=16 objects=48 checks=256 reads=96 cpuNS=451375 wallNS=451292 allocB=51655 allocs=298 cycle=2
+    ma591_pack_refresh_linux_test.go:89: MA591 n=32 phase=steady builds=16 objects=48 checks=256 reads=96 cpuNS=489500 wallNS=472442 allocB=53709 allocs=298 cycle=3
+    ma591_pack_refresh_linux_test.go:89: MA591 n=32 phase=steady builds=16 objects=48 checks=256 reads=96 cpuNS=515687 wallNS=496758 allocB=50628 allocs=298 cycle=4
+    ma591_pack_refresh_linux_test.go:89: MA591 n=32 phase=steady builds=16 objects=48 checks=256 reads=96 cpuNS=477375 wallNS=468550 allocB=53196 allocs=298 cycle=5
+    ma591_pack_refresh_linux_test.go:89: MA591 n=32 phase=append builds=16 objects=48 checks=256 reads=96 cpuNS=575250 wallNS=542051 allocB=54223 allocs=298 cycle=0
+    ma591_pack_refresh_linux_test.go:89: MA591 n=32 phase=append builds=16 objects=48 checks=256 reads=96 cpuNS=473062 wallNS=473072 allocB=53709 allocs=298 cycle=1
+    ma591_pack_refresh_linux_test.go:89: MA591 n=32 phase=append builds=16 objects=48 checks=256 reads=96 cpuNS=502687 wallNS=490342 allocB=51655 allocs=298 cycle=2
+    ma591_pack_refresh_linux_test.go:89: MA591 n=32 phase=append builds=16 objects=48 checks=256 reads=96 cpuNS=518812 wallNS=493843 allocB=52193 allocs=298 cycle=3
+    ma591_pack_refresh_linux_test.go:89: MA591 n=32 phase=append builds=16 objects=48 checks=256 reads=96 cpuNS=472125 wallNS=461824 allocB=51655 allocs=298 cycle=4
+    ma591_pack_refresh_linux_test.go:89: MA591 n=32 phase=append builds=16 objects=48 checks=256 reads=96 cpuNS=457562 wallNS=449672 allocB=51142 allocs=298 cycle=5
+=== RUN   TestMA591ActualPackedGraphRefresh/256
+    ma591_pack_refresh_linux_test.go:89: MA591 n=256 phase=steady builds=16 objects=48 checks=0 reads=96 cpuNS=650625 wallNS=607030 allocB=114532 allocs=221 cycle=0
+    ma591_pack_refresh_linux_test.go:89: MA591 n=256 phase=steady builds=16 objects=48 checks=0 reads=96 cpuNS=638750 wallNS=583990 allocB=116072 allocs=221 cycle=1
+    ma591_pack_refresh_linux_test.go:89: MA591 n=256 phase=steady builds=16 objects=48 checks=0 reads=96 cpuNS=649375 wallNS=603210 allocB=116072 allocs=221 cycle=2
+    ma591_pack_refresh_linux_test.go:89: MA591 n=256 phase=steady builds=16 objects=48 checks=0 reads=96 cpuNS=602562 wallNS=548292 allocB=115045 allocs=221 cycle=3
+    ma591_pack_refresh_linux_test.go:89: MA591 n=256 phase=steady builds=16 objects=48 checks=0 reads=96 cpuNS=584375 wallNS=543013 allocB=115045 allocs=221 cycle=4
+    ma591_pack_refresh_linux_test.go:89: MA591 n=256 phase=steady builds=16 objects=48 checks=0 reads=96 cpuNS=646500 wallNS=597970 allocB=117099 allocs=222 cycle=5
+    ma591_pack_refresh_linux_test.go:89: MA591 n=256 phase=append builds=16 objects=48 checks=0 reads=96 cpuNS=640000 wallNS=574619 allocB=116586 allocs=221 cycle=0
+    ma591_pack_refresh_linux_test.go:89: MA591 n=256 phase=append builds=16 objects=48 checks=0 reads=96 cpuNS=639937 wallNS=581710 allocB=115559 allocs=221 cycle=1
+    ma591_pack_refresh_linux_test.go:89: MA591 n=256 phase=append builds=16 objects=48 checks=0 reads=96 cpuNS=607875 wallNS=556861 allocB=115583 allocs=221 cycle=2
+    ma591_pack_refresh_linux_test.go:89: MA591 n=256 phase=append builds=16 objects=48 checks=0 reads=96 cpuNS=621375 wallNS=558589 allocB=115559 allocs=221 cycle=3
+    ma591_pack_refresh_linux_test.go:89: MA591 n=256 phase=append builds=16 objects=48 checks=0 reads=96 cpuNS=611437 wallNS=559217 allocB=115559 allocs=221 cycle=4
+    ma591_pack_refresh_linux_test.go:89: MA591 n=256 phase=append builds=16 objects=48 checks=0 reads=96 cpuNS=660062 wallNS=603272 allocB=116072 allocs=221 cycle=5
+    ma591_pack_refresh_linux_test.go:89: MA591 n=256 phase=retired builds=16 objects=48 checks=0 reads=96 cpuNS=661937 wallNS=611840 allocB=118126 allocs=222 cycle=0
+    ma591_pack_refresh_linux_test.go:89: MA591 n=256 phase=retired builds=16 objects=48 checks=0 reads=96 cpuNS=606312 wallNS=560535 allocB=116586 allocs=221 cycle=1
+    ma591_pack_refresh_linux_test.go:89: MA591 n=256 phase=retired builds=16 objects=48 checks=0 reads=96 cpuNS=638562 wallNS=596460 allocB=116072 allocs=221 cycle=2
+    ma591_pack_refresh_linux_test.go:89: MA591 n=256 phase=retired builds=16 objects=48 checks=0 reads=96 cpuNS=653687 wallNS=587831 allocB=115559 allocs=221 cycle=3
+    ma591_pack_refresh_linux_test.go:89: MA591 n=256 phase=retired builds=16 objects=48 checks=0 reads=96 cpuNS=758312 wallNS=690272 allocB=116072 allocs=221 cycle=4
+    ma591_pack_refresh_linux_test.go:89: MA591 n=256 phase=retired builds=16 objects=48 checks=0 reads=96 cpuNS=683437 wallNS=608588 allocB=117123 allocs=222 cycle=5
+--- PASS: TestMA591ActualPackedGraphRefresh (0.75s)
+    --- PASS: TestMA591ActualPackedGraphRefresh/0 (0.22s)
+    --- PASS: TestMA591ActualPackedGraphRefresh/32 (0.18s)
+    --- PASS: TestMA591ActualPackedGraphRefresh/256 (0.36s)
+=== RUN   TestDF49GraphMatchesFullScan
+    zeros3_df49_test.go:57: pack usages: 374 incremental, verified against the full walk
+--- PASS: TestDF49GraphMatchesFullScan (8.17s)
+=== RUN   TestDF49GraphConcurrentWrites
+    zeros3_df49_test.go:57: pack usages: 30 incremental, verified against the full walk
+--- PASS: TestDF49GraphConcurrentWrites (0.82s)
+PASS
+ok  	zeros3	10.790s

@@ -36,3 +36,5 @@ MA580-PREGEN	MA580/ma580-compact-canonical-snapshot-roots.patch above MA576	d7ca
 MA580-SELECTED	actual snapshot physical capacity and independent graph lifecycle; signed/race/static	87c37c4ed74c41200632212a3a0956494039eeeface73b0ab426d0a0624b5f03
 MA585-PREGEN	MA585/ma578-lazy-snapshot-subject.patch above MA580	302189331458160510c243a0db8bd24b5aec27bb519dec50cbf684d5ab50b9cc
 MA585-SELECTED	actual independent Verify and graph; exact signed/race/static	c9f039a9c0f15f00c16011520f2a70fb7add3d737f86a992cc355665c8810554
+MA591-PREGEN	MA591/ma588-use-exact-old-pack-positions.patch above MA585	42eabd72c76b69dc4079d04213bfd358f4a252589dd70d5dbe7c77f4064fc7cd
+MA591-SELECTED	true packed graph exact marks, storage fallback, full graph + wire proofs	ce61f6f9048012082fe0db480bc6780c1ca3b0edeb481841a12e3a48502fc4f3
