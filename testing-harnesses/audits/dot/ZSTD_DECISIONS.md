@@ -5,7 +5,7 @@ Native pin and application order: [RECENT_DF49](RECENT_DF49.md). These are audit
 |---|---|---|
 | [Value-return reverse reader](MA455/VALUE.md) | 48–212 isolated allocations →0; exact native archive replay | Literal and sequence readers, no format change |
 | [Immutable predefined FSE](MA459/SELECTED.md) | Concurrent native model/seek proof; 13,248 B eager | Shared tables only; instance-local dynamic tables remain lazy |
-| [Sequence verifier reuse](MA460/README.md) | 87–95% fewer allocation events; 11–19% fewer allocated bytes | Independent candidate; encoded model units identical |
+| [Sequence verifier reuse](MA460/README.md) | 87–95% fewer allocation events; 11–19% fewer allocated bytes | Selected; encoded model units identical |
 | [Bound model setup to requested blocks](MA461/README.md) | 29.8→1.64 MB allocated for one exact 4 KiB range | Independent, applies when model is needed only after the range |
 | [Check the match prefix only](MA457/README.md) | Real archive and binary exactness; several timing wins across orders | Independent; no storage or general latency claim |
 | [Compact FSE inverse rows](MA456/README.md) | 7.30M oracle cells and lower parser allocation volume | Independent; added allocations and hot seek cost remain relevant |
