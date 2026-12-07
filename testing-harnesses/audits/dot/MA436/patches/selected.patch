@@ -1,0 +1,134 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -134818,27 +134818,44 @@
+ 
+ // Port source: zeros3-z3/parquetz3/decode.go
+ type repPQdecoder struct {
+-	rec       *repPQRecipe
+-	get       repPQGetter
+-	lim       repPQLimits
+-	stats     repPQRangeStats
+-	cols      []repPQcolState
+-	activeCol int // release old-column dictionaries; reconstruct on demand
+-	cp        *repPQCompressor
++	rec        *repPQRecipe
++	get        repPQGetter
++	lim        repPQLimits
++	stats      repPQRangeStats
++	cols       []repPQcolState
++	sparseCols map[int]*repPQcolState
++	activeCol  int // release old-column dictionaries; reconstruct on demand
++	cp         *repPQCompressor
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/decode.go
+-func repPQnewDecoder(rec *repPQRecipe, get repPQGetter, lim repPQLimits) *repPQdecoder {
+-	d := &repPQdecoder{activeCol: -1, rec: rec, lim: lim.norm(), cp: repPQNewCompressor(repPQCodecNone, lim)}
+-	d.get = get
+-	d.cols = make([]repPQcolState, len(rec.Cols))
+-	for i := range rec.Cols {
+-		c := &rec.Cols[i]
+-		d.cols[i].spec = repPQcolSpec{Phys: c.Phys, TypeLen: c.TypeLen, MaxDef: c.MaxDef}
+-		d.cols[i].dictSeg = -1
++func repPQnewDecoder(rec *repPQRecipe, get repPQGetter, lim repPQLimits, sparse bool) *repPQdecoder {
++	d := &repPQdecoder{activeCol: -1, rec: rec, lim: lim.norm(), get: get}
++	if !sparse {
++		d.cols = make([]repPQcolState, len(rec.Cols))
++		for i := range rec.Cols {
++			d.cols[i] = repPQcolumnState(&rec.Cols[i])
++		}
+ 	}
+ 	return d
+ }
++func repPQcolumnState(c *repPQColRec) repPQcolState {
++	return repPQcolState{spec: repPQcolSpec{Phys: c.Phys, TypeLen: c.TypeLen, MaxDef: c.MaxDef}, dictSeg: -1}
++}
++func (d *repPQdecoder) columnState(i int) *repPQcolState {
++	if d.cols != nil {
++		return &d.cols[i]
++	}
++	if v := d.sparseCols[i]; v != nil {
++		return v
++	}
++	v := repPQcolumnState(&d.rec.Cols[i])
++	if d.sparseCols == nil {
++		d.sparseCols = make(map[int]*repPQcolState)
++	}
++	d.sparseCols[i] = &v
++	return &v
++}
+ 
+ // Port source: zeros3-z3/parquetz3/decode.go
+ func (d *repPQdecoder) fetch(member int, want int64) ([]byte, error) {
+@@ -134857,7 +134874,7 @@
+ // Port source: zeros3-z3/parquetz3/decode.go
+ // position makes the column's cursors read from the given item positions.
+ func (d *repPQdecoder) position(ci int, vpos, lpos uint64, needLevels bool) error {
+-	cs := &d.cols[ci]
++	cs := d.columnState(ci)
+ 	col := &d.rec.Cols[ci]
+ 	if cs.v == nil {
+ 		cs.v = repPQnewCursor(d.get, &col.V, cs.spec.valueParser(), &d.stats)
+@@ -134920,7 +134937,7 @@
+ 		return nil, nil
+ 	}
+ 	s := &d.rec.Segs[si]
+-	cs := &d.cols[s.Col]
++	cs := d.columnState(s.Col)
+ 	if cs.dictSeg == si {
+ 		return cs.dict, nil
+ 	}
+@@ -135001,13 +135018,13 @@
+ 	s := &d.rec.Segs[si]
+ 	if d.activeCol != s.Col {
+ 		if d.activeCol >= 0 {
+-			prev := &d.cols[d.activeCol]
++			prev := d.columnState(d.activeCol)
+ 			prev.dict = nil
+ 			prev.dictSeg = -1
+ 		}
+ 		d.activeCol = s.Col
+ 	}
+-	cs := &d.cols[s.Col]
++	cs := d.columnState(s.Col)
+ 	pg := s.Page
+ 	rec, err := d.compRec(s)
+ 	if err != nil {
+@@ -135086,6 +135103,9 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	if d.cp == nil {
++		d.cp = repPQNewCompressor(repPQCodecNone, d.lim)
++	}
+ 	return repPQpageFinish(d.cp, j)
+ }
+ 
+@@ -135163,7 +135183,10 @@
+ 	if off < 0 || n < 0 || off > rec.Size || n > rec.Size-off {
+ 		return repPQRangeStats{}, repPQrecipeErr("range [%d,+%d) outside the %d byte file", off, n, rec.Size)
+ 	}
+-	d := repPQnewDecoder(rec, get, lim)
++	return repPQdecodeRangeMode(w, rec, get, off, n, lim, false)
++}
++
++func repPQdecodeRangeMode(w io.Writer, rec *repPQRecipe, get repPQGetter, off, n int64, lim repPQLimits, forceDense bool) (repPQRangeStats, error) {
+ 	end := off + n
+ 	// first overlapping segment by binary search over the derived offsets
+ 	lo, hi := 0, len(rec.Segs)
+@@ -135175,6 +135198,15 @@
+ 			hi = m
+ 		}
+ 	}
++	// A precise segment bound keeps large, dense reads on the original
++	// per-column array. A short read of a wide table touches at most one
++	// column per selected segment; do not initialize untouched cursors.
++	sparse := false
++	if !forceDense && len(rec.Cols) > 32 && (off != 0 || n != rec.Size) {
++		last := sort.Search(len(rec.Segs), func(i int) bool { return rec.Segs[i].Off >= end })
++		sparse = (last-lo)*8 < len(rec.Cols)
++	}
++	d := repPQnewDecoder(rec, get, lim, sparse)
+ 	// Pages whose compression needs the exact Brotli or LZ4 replay are expensive and independent of one another:
+ 	// their replays run in a window of at most `workers` pages (the values of a page are still read in order), and
+ 	// the bytes leave in file order. A failing page ends the output exactly where the serial loop would have.

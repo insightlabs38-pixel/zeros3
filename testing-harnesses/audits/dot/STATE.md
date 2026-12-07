@@ -50,3 +50,4 @@
 - LR215 and LR217 complete on held-out workloads. Wider extrema and similarity grouping both show narrow benefits and material costs; preserved as reproducible experiments, not selected.
 - Exact selection extends through MA435; structured replay parses once and reads one checked size per component. Follow-on Parquet and SST traversal candidates remain isolated.
 - MA432 density gating did not transfer the sparse Gear wins to authentic binaries. LR218 measured exact SST checkpoint spacing and interpolation; no default changes.
+- Selected overlay extends through MA437 after combined qualification. Sparse Parquet range state and one-pass SST prefix traversal keep the same emitted bytes and work checks.

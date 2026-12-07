@@ -1,0 +1,36 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA436ParquetWideSparseState/header/dense-2         	   10000	     19396 ns/op	   74160 B/op	       5 allocs/op
+BenchmarkMA436ParquetWideSparseState/header/dense-2         	   13176	     18393 ns/op	   74160 B/op	       5 allocs/op
+BenchmarkMA436ParquetWideSparseState/header/dense-2         	   11642	     16911 ns/op	   74160 B/op	       5 allocs/op
+BenchmarkMA436ParquetWideSparseState/header/dense-2         	   15434	     17504 ns/op	   74160 B/op	       5 allocs/op
+BenchmarkMA436ParquetWideSparseState/header/dense-2         	    8974	     23401 ns/op	   74160 B/op	       5 allocs/op
+BenchmarkMA436ParquetWideSparseState/range4k/dense-2        	     574	    480916 ns/op	  606448 B/op	    2759 allocs/op
+BenchmarkMA436ParquetWideSparseState/range4k/dense-2        	     100	   6391581 ns/op	  606443 B/op	    2759 allocs/op
+BenchmarkMA436ParquetWideSparseState/range4k/dense-2        	     434	    496238 ns/op	  606444 B/op	    2759 allocs/op
+BenchmarkMA436ParquetWideSparseState/range4k/dense-2        	     404	    532663 ns/op	  606444 B/op	    2759 allocs/op
+BenchmarkMA436ParquetWideSparseState/range4k/dense-2        	     393	    471653 ns/op	  606447 B/op	    2759 allocs/op
+BenchmarkMA436ParquetWideSparseState/whole/dense-2          	      10	  19302990 ns/op	32729534 B/op	   37417 allocs/op
+BenchmarkMA436ParquetWideSparseState/whole/dense-2          	      12	  17786242 ns/op	32727330 B/op	   37417 allocs/op
+BenchmarkMA436ParquetWideSparseState/whole/dense-2          	      13	  16598229 ns/op	32727322 B/op	   37417 allocs/op
+BenchmarkMA436ParquetWideSparseState/whole/dense-2          	      13	  14088476 ns/op	32727322 B/op	   37417 allocs/op
+BenchmarkMA436ParquetWideSparseState/whole/dense-2          	      13	  15072704 ns/op	32727332 B/op	   37417 allocs/op
+BenchmarkMA436ParquetWideSparseState/header/sparse-2        	  767595	       280.8 ns/op	     432 B/op	       4 allocs/op
+BenchmarkMA436ParquetWideSparseState/header/sparse-2        	  855793	       603.1 ns/op	     432 B/op	       4 allocs/op
+BenchmarkMA436ParquetWideSparseState/header/sparse-2        	  783738	       250.3 ns/op	     432 B/op	       4 allocs/op
+BenchmarkMA436ParquetWideSparseState/header/sparse-2        	  915031	       260.5 ns/op	     432 B/op	       4 allocs/op
+BenchmarkMA436ParquetWideSparseState/header/sparse-2        	  920954	       281.0 ns/op	     432 B/op	       4 allocs/op
+BenchmarkMA436ParquetWideSparseState/range4k/sparse-2       	     520	    402067 ns/op	  532988 B/op	    2761 allocs/op
+BenchmarkMA436ParquetWideSparseState/range4k/sparse-2       	     573	    390910 ns/op	  532985 B/op	    2761 allocs/op
+BenchmarkMA436ParquetWideSparseState/range4k/sparse-2       	     538	    396819 ns/op	  532985 B/op	    2761 allocs/op
+BenchmarkMA436ParquetWideSparseState/range4k/sparse-2       	     636	    338257 ns/op	  532985 B/op	    2761 allocs/op
+BenchmarkMA436ParquetWideSparseState/range4k/sparse-2       	     511	    449652 ns/op	  532985 B/op	    2761 allocs/op
+BenchmarkMA436ParquetWideSparseState/whole/sparse-2         	       7	  44521339 ns/op	32727326 B/op	   37417 allocs/op
+BenchmarkMA436ParquetWideSparseState/whole/sparse-2         	       1	 247391078 ns/op	32727352 B/op	   37417 allocs/op
+BenchmarkMA436ParquetWideSparseState/whole/sparse-2         	      10	  20015429 ns/op	32727339 B/op	   37417 allocs/op
+BenchmarkMA436ParquetWideSparseState/whole/sparse-2         	       8	  23526299 ns/op	32727338 B/op	   37417 allocs/op
+BenchmarkMA436ParquetWideSparseState/whole/sparse-2         	      12	  16847894 ns/op	32727337 B/op	   37417 allocs/op
+PASS
+ok  	zeros3	15.356s

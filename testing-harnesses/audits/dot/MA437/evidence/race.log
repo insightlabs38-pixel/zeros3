@@ -1,0 +1,32 @@
+=== RUN   TestMA436ParquetWideSparseState
+=== RUN   TestMA436ParquetWideSparseState/dd_none.parquet
+    ma436_parquet_wide_state_test.go:45: MA436 authentic dd_none.parquet frames with 1024-column diagnostic shape: 52 exact paired ranges, unchanged component work
+=== RUN   TestMA436ParquetWideSparseState/dd_snappy.parquet
+    ma436_parquet_wide_state_test.go:45: MA436 authentic dd_snappy.parquet frames with 1024-column diagnostic shape: 52 exact paired ranges, unchanged component work
+=== RUN   TestMA436ParquetWideSparseState/dd_zstd.parquet
+    ma436_parquet_wide_state_test.go:45: MA436 authentic dd_zstd.parquet frames with 1024-column diagnostic shape: 52 exact paired ranges, unchanged component work
+=== RUN   TestMA436ParquetWideSparseState/pa_delta.parquet
+    ma436_parquet_wide_state_test.go:45: MA436 authentic pa_delta.parquet frames with 1024-column diagnostic shape: 52 exact paired ranges, unchanged component work
+=== RUN   TestMA436ParquetWideSparseState/pa_snappy_v1.parquet
+    ma436_parquet_wide_state_test.go:45: MA436 authentic pa_snappy_v1.parquet frames with 1024-column diagnostic shape: 52 exact paired ranges, unchanged component work
+=== RUN   TestMA436ParquetWideSparseState/pa_snappy_v2.parquet
+    ma436_parquet_wide_state_test.go:45: MA436 authentic pa_snappy_v2.parquet frames with 1024-column diagnostic shape: 52 exact paired ranges, unchanged component work
+=== RUN   TestMA436ParquetWideSparseState/pa_zstd_v1.parquet
+    ma436_parquet_wide_state_test.go:45: MA436 authentic pa_zstd_v1.parquet frames with 1024-column diagnostic shape: 52 exact paired ranges, unchanged component work
+--- PASS: TestMA436ParquetWideSparseState (5.08s)
+    --- PASS: TestMA436ParquetWideSparseState/dd_none.parquet (0.26s)
+    --- PASS: TestMA436ParquetWideSparseState/dd_snappy.parquet (0.55s)
+    --- PASS: TestMA436ParquetWideSparseState/dd_zstd.parquet (1.43s)
+    --- PASS: TestMA436ParquetWideSparseState/pa_delta.parquet (0.62s)
+    --- PASS: TestMA436ParquetWideSparseState/pa_snappy_v1.parquet (0.29s)
+    --- PASS: TestMA436ParquetWideSparseState/pa_snappy_v2.parquet (0.29s)
+    --- PASS: TestMA436ParquetWideSparseState/pa_zstd_v1.parquet (0.80s)
+=== RUN   TestMA437SSTPrefixPositions
+    ma437_sst_prefix_test.go:63: MA437 replays 32768 parsed blocks, exact whole/seams/tail and component work
+--- PASS: TestMA437SSTPrefixPositions (1.27s)
+=== RUN   TestB10SSTKindRanges
+--- PASS: TestB10SSTKindRanges (1.77s)
+=== RUN   TestRepParquetParallelReplayIsExact
+--- PASS: TestRepParquetParallelReplayIsExact (18.09s)
+PASS
+ok  	zeros3	27.256s

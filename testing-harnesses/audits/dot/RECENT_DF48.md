@@ -70,3 +70,6 @@ MA419–MA422 compose the exact symbol metadata, restart and normalized executab
 
 - MA434 passes the validated structured recipe to native Parquet/SST decoding instead of parsing it again. Apply [MA434](MA434/patches/selected.patch) after MA429. Exact source SHA-256 8da8626bae2e9661e7e1327a59b7eac52a6d5316f37e951eb7cf36c79d741507.
 - MA435 reuses the checked component size during structured verification. Apply [MA435](MA435/patches/selected.patch) after MA434. Exact source SHA-256 0ea9bbe35d8b4efb059a4be10ed854f12c2d66dcfc66b649f08cf700d83643ea.
+
+- MA436 uses partial-range Parquet replay state only for touched columns on a wide parsed directory. Apply [MA436](MA436/patches/selected.patch) after MA435. Exact source SHA-256 b491deb3b64db02af2280761b4bface8aa0e698f8307e03e8497b9a93f8b90b8.
+- MA437 advances physical and logical SST prefix positions in one allocation-free walk. Apply [MA437](MA437/patches/selected.patch) after MA436. Exact source SHA-256 37925a5833b8f6285d0e44075fc07d83997502fefca843ab009dd3ecf6212526.

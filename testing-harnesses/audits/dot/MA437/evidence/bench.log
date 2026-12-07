@@ -1,0 +1,36 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA437SSTPrefixPositions/front/old-2                	    2354	     89015 ns/op	  270800 B/op	       5 allocs/op
+BenchmarkMA437SSTPrefixPositions/front/old-2                	    2391	     80884 ns/op	  270800 B/op	       5 allocs/op
+BenchmarkMA437SSTPrefixPositions/front/old-2                	    2751	     94019 ns/op	  270800 B/op	       5 allocs/op
+BenchmarkMA437SSTPrefixPositions/front/old-2                	    2527	    102907 ns/op	  270800 B/op	       5 allocs/op
+BenchmarkMA437SSTPrefixPositions/front/old-2                	    2614	     90432 ns/op	  270800 B/op	       5 allocs/op
+BenchmarkMA437SSTPrefixPositions/middle/old-2               	    2710	    234792 ns/op	  270800 B/op	       5 allocs/op
+BenchmarkMA437SSTPrefixPositions/middle/old-2               	    2458	    104465 ns/op	  270800 B/op	       5 allocs/op
+BenchmarkMA437SSTPrefixPositions/middle/old-2               	    1752	    110146 ns/op	  270800 B/op	       5 allocs/op
+BenchmarkMA437SSTPrefixPositions/middle/old-2               	    1878	    107386 ns/op	  270800 B/op	       5 allocs/op
+BenchmarkMA437SSTPrefixPositions/middle/old-2               	    2806	     87957 ns/op	  270800 B/op	       5 allocs/op
+BenchmarkMA437SSTPrefixPositions/late/old-2                 	    2756	     98846 ns/op	  270800 B/op	       5 allocs/op
+BenchmarkMA437SSTPrefixPositions/late/old-2                 	    2606	     89332 ns/op	  270800 B/op	       5 allocs/op
+BenchmarkMA437SSTPrefixPositions/late/old-2                 	    2004	     90611 ns/op	  270800 B/op	       5 allocs/op
+BenchmarkMA437SSTPrefixPositions/late/old-2                 	    2553	     85334 ns/op	  270800 B/op	       5 allocs/op
+BenchmarkMA437SSTPrefixPositions/late/old-2                 	    2492	    330656 ns/op	  270800 B/op	       5 allocs/op
+BenchmarkMA437SSTPrefixPositions/front/new-2                	  155467	      1169 ns/op	     464 B/op	       4 allocs/op
+BenchmarkMA437SSTPrefixPositions/front/new-2                	  209259	      1108 ns/op	     464 B/op	       4 allocs/op
+BenchmarkMA437SSTPrefixPositions/front/new-2                	  198468	      1104 ns/op	     464 B/op	       4 allocs/op
+BenchmarkMA437SSTPrefixPositions/front/new-2                	  217449	      1011 ns/op	     464 B/op	       4 allocs/op
+BenchmarkMA437SSTPrefixPositions/front/new-2                	  193482	       998.1 ns/op	     464 B/op	       4 allocs/op
+BenchmarkMA437SSTPrefixPositions/middle/new-2               	   10000	     20743 ns/op	     464 B/op	       4 allocs/op
+BenchmarkMA437SSTPrefixPositions/middle/new-2               	   10000	     21390 ns/op	     464 B/op	       4 allocs/op
+BenchmarkMA437SSTPrefixPositions/middle/new-2               	    9862	     23154 ns/op	     464 B/op	       4 allocs/op
+BenchmarkMA437SSTPrefixPositions/middle/new-2               	    7542	     59386 ns/op	     464 B/op	       4 allocs/op
+BenchmarkMA437SSTPrefixPositions/middle/new-2               	    8966	     24122 ns/op	     464 B/op	       4 allocs/op
+BenchmarkMA437SSTPrefixPositions/late/new-2                 	    5192	     41024 ns/op	     464 B/op	       4 allocs/op
+BenchmarkMA437SSTPrefixPositions/late/new-2                 	    5514	     39256 ns/op	     464 B/op	       4 allocs/op
+BenchmarkMA437SSTPrefixPositions/late/new-2                 	    5043	     39195 ns/op	     464 B/op	       4 allocs/op
+BenchmarkMA437SSTPrefixPositions/late/new-2                 	    5455	     43305 ns/op	     464 B/op	       4 allocs/op
+BenchmarkMA437SSTPrefixPositions/late/new-2                 	    5312	     40955 ns/op	     464 B/op	       4 allocs/op
+PASS
+ok  	zeros3	15.356s

@@ -1,0 +1,5 @@
+# MA437: fuse SST physical and record-prefix traversal
+
+Instead of allocating all block starts, filling them, binary-searching, and walking a second prefix to find the group record ordinal, advance only until the first overlapping block in one traversal. This preserves block boundary inclusion, tail handling, early error behavior, and exact component reads. It reduces whole-read startup work and needs no additional wire, cache or resident index. Deeper sparse checkpoints are a separate LR218 warm-reuse hypothesis.
+
+Native proof used two genuine SST layouts plus a 32,768-block parser-shaped control under the same decoder, with exact whole bytes, 4 KiB ranges, empty reads, seams, tail and component statistics. Parsed cold-start allocation on each 4 KiB control fell from 270,800 to 464 B/op. In that control the middle-range median fell 107.39 → 23.15 µs, and late-range median 90.61 → 40.96 µs; these are decoder-path diagnostics, not object-store or real historic SST latency. Apply after MA436. The combined selected source passed native structured fidelity, DF45, focused race, and standalone checks.
