@@ -20,3 +20,5 @@
 - dev6 (first cold, 3 reps): CPU geomean 0.861, packs byte-identical; dev7 churn gnet 0.832, logs 0.760.
   Proxy-ranked trials rejected (simproxy: work 0.91-1.44, regret); staged slack 32: 0 regret on 111 batches.
 - 2026-12-07T22:11:03Z freeze h51 (FROZEN.md) before any h51 input; cand engine a9881da245d5d051; fast PASS; lease until 2026-12-07T22:56:03Z
+- 2026-12-07T22:15:51Z h51 L1 done (5 reps): first cold CPU geomean 0.905, packs identical in all 7 families; L2 running;
+  lease until 2026-12-07T23:00:51Z
