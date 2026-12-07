@@ -1,0 +1,115 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -110379,6 +110379,58 @@
+ 	baseOffset      int
+ 	corrected       bool
+ 	mode            byte
++	rawFrames       []translateRawFrame
++}
++
++type translateRawFrame struct {
++	start, end   int32
++	program, sum [32]byte
++}
++
++func (p *deflateTranslatePlan) frameCount() int {
++	if p.rawFrames != nil {
++		return len(p.rawFrames)
++	}
++	return len(p.index.Frames)
++}
++func (p *deflateTranslatePlan) frameEdge(i int, end bool) int {
++	if p.rawFrames != nil {
++		if end {
++			return int(p.rawFrames[i].end)
++		}
++		return int(p.rawFrames[i].start)
++	}
++	if end {
++		return p.index.Frames[i].End
++	}
++	return p.index.Frames[i].Start
++}
++func (p *deflateTranslatePlan) frameAt(i int) translateFrame {
++	if p.rawFrames != nil {
++		f := &p.rawFrames[i]
++		return translateFrame{Start: int(f.start), End: int(f.end), Raw: true, Program: f.program, Sum: f.sum}
++	}
++	return p.index.Frames[i]
++}
++func (p *deflateTranslatePlan) compactRawFrames() bool {
++	// Called only on a private object before cache insertion. The parser
++	// proved the edge positions; the bitpatch limit fits the 32-bit fields.
++	if !p.validatedFrames || len(p.index.Frames) == 0 {
++		return false
++	}
++	for _, f := range p.index.Frames {
++		if !f.Raw || f.End > math.MaxInt32 {
++			return false
++		}
++	}
++	small := make([]translateRawFrame, len(p.index.Frames))
++	for i, f := range p.index.Frames {
++		small[i] = translateRawFrame{int32(f.Start), int32(f.End), f.Program, f.Sum}
++	}
++	p.rawFrames = small
++	p.index.Frames = nil
++	p.index.SourceTables = nil // no valid raw frame consults source Huffman tables
++	return true
+ }
+ 
+ func translateHeader(m repIRBlockMeta) (repDFBlock, error) {
+@@ -110555,23 +110607,16 @@
+ 		}
+ 		return result, nil
+ 	}
+-	prior, frames := 0, m.Frames
+-	firstOrdinal := 0
++	prior, first, limit := 0, 0, p.frameCount()
+ 	seek := p.validatedFrames && (start != 0 || length != m.Size)
+ 	if seek {
+-		prior = m.Frames[len(m.Frames)-1].End
++		prior = p.frameEdge(limit-1, true)
+ 		// Ceiling the end preserves both contributions to a shared boundary byte.
+-		first := sort.Search(len(frames), func(i int) bool {
+-			return m.HeaderLen+(frames[i].End+7)/8 > start
+-		})
+-		firstOrdinal = first
+-		frames = frames[first:]
+-		last := sort.Search(len(frames), func(i int) bool {
+-			return m.HeaderLen+frames[i].Start/8 >= start+length
+-		})
+-		frames = frames[:last]
++		first = sort.Search(limit, func(i int) bool { return m.HeaderLen+(p.frameEdge(i, true)+7)/8 > start })
++		limit = first + sort.Search(limit-first, func(i int) bool { return m.HeaderLen+p.frameEdge(first+i, false)/8 >= start+length })
+ 	}
+-	for localOrdinal, f := range frames {
++	for ordinal := first; ordinal < limit; ordinal++ {
++		f := p.frameAt(ordinal)
+ 		if !seek && (f.Start != prior || f.End <= f.Start || f.End > m.DeflateLen*8) {
+ 			return nil, work, errDeflateTranslate
+ 		}
+@@ -110585,7 +110630,7 @@
+ 		if ctx != nil && ctx.Err() != nil {
+ 			return nil, work, ctx.Err()
+ 		}
+-		program, err := fetch(len(m.Sources)+firstOrdinal+localOrdinal, f.Program)
++		program, err := fetch(len(m.Sources)+ordinal, f.Program)
+ 		if err != nil {
+ 			return nil, work, err
+ 		}
+@@ -111717,6 +111762,14 @@
+ 		return nil, err
+ 	}
+ 	if useCache {
++		// Use a conservative charge including source lists and raw frame state.
++		skinny := int64(128*len(bound.index.Frames) + 128*len(bound.index.Sources) + len(c.Rep.Recipe))
++		if bound.sizes != nil {
++			skinny += int64(112 * len(c.Rep.Members))
++		}
++		if len(bound.index.Frames) >= 64 && skinny <= cache.max/4 && bound.compactRawFrames() {
++			cost = skinny
++		}
+ 		cache.putDerived(c.ID, bound, cost)
+ 	}
+ 	return bound, nil

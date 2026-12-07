@@ -1,0 +1,7 @@
+# MA444: compact authenticated all-raw translation replay state
+
+For a bound plan containing at least 64 verified raw frames, retain only the exact bit edges, program IDs and output hashes. In that shape no frame reads Huffman source tables. Keep the full typed plan when a translated frame is present. Only switch when the compact entry can fit the existing per-object cache guard; charging still includes the source/member directory and recipe. The on-disk JSON, reachability expansion, validation, work accounting and full/root hashes do not change.
+
+On a real 2,049-frame gzip, the Go frame backing array shrank from 434,112 to 147,528 B. Its complete estimated cache charge fell from 2,188,695 to 373,655 B, so the entry can now be held under the 8 MiB cache's quarter-budget guard. The structural array bytes are measured independently of the conservative charge. Paired whole/range, unaligned shared-byte seams and corrupt program rejection were exact; a mixed-frame plan refused the compact lane. The small-range microbench median was 11.23 → 8.47 µs with the same body work; whole approximately 3.23 → 3.31 ms, mixed timing. The conversion allocates the compact array once; no new persisted index or cloud latency claim.
+
+Apply after MA441. Use the earlier MA428/429 native helpers and this test. The cumulative checks include native structured and translation fidelity, race, and standalone single-file vet/build.

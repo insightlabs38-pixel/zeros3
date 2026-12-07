@@ -79,3 +79,5 @@ MA419–MA422 compose the exact symbol metadata, restart and normalized executab
 
 - MA440 reads canonical SST digests from the existing member table instead of transcoding the wire suffix. Apply [MA440](MA440/patches/selected.patch) after MA438. Exact source SHA-256 bea48339d9da09f63552b57be1491cea1a5d3f36620dc76f047e674d1fb71050.
 - MA441 does the same for canonical Parquet and keeps the noncanonical raw wire fallback. Apply [MA441](MA441/patches/selected.patch) after MA440. Exact source SHA-256 65e48cbf38e101138fc35f958fc4fd71db60cf4abfb2cc18a87a84a4890289cb.
+
+- MA444 packs authenticated all-raw translation frame state into a smaller shared-cache entry while retaining raw bits and frame verification. Apply [MA444](MA444/patches/selected.patch) after MA441. Exact source SHA-256 111f33f2b55b0af6f305f028edbd86fda1503ef9924ca9087b8dc0882b954a2f.

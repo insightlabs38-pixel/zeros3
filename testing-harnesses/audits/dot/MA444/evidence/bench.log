@@ -1,0 +1,26 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA444CompactRawTranslationFrames/range4k/typed-2         	   21189	     10323 ns/op	    4096 B/op	       1 allocs/op
+BenchmarkMA444CompactRawTranslationFrames/range4k/typed-2         	   23283	      9592 ns/op	    4096 B/op	       1 allocs/op
+BenchmarkMA444CompactRawTranslationFrames/range4k/typed-2         	   18841	     11231 ns/op	    4096 B/op	       1 allocs/op
+BenchmarkMA444CompactRawTranslationFrames/range4k/typed-2         	   18289	     40142 ns/op	    4096 B/op	       1 allocs/op
+BenchmarkMA444CompactRawTranslationFrames/range4k/typed-2         	   15330	     11890 ns/op	    4096 B/op	       1 allocs/op
+BenchmarkMA444CompactRawTranslationFrames/whole/typed-2           	      64	   3662997 ns/op	 1335296 B/op	       1 allocs/op
+BenchmarkMA444CompactRawTranslationFrames/whole/typed-2           	      63	   3245925 ns/op	 1335296 B/op	       1 allocs/op
+BenchmarkMA444CompactRawTranslationFrames/whole/typed-2           	      75	   3221521 ns/op	 1335296 B/op	       1 allocs/op
+BenchmarkMA444CompactRawTranslationFrames/whole/typed-2           	      78	   3232609 ns/op	 1335296 B/op	       1 allocs/op
+BenchmarkMA444CompactRawTranslationFrames/whole/typed-2           	      75	   3169692 ns/op	 1335296 B/op	       1 allocs/op
+BenchmarkMA444CompactRawTranslationFrames/range4k/compact-2       	   22510	      8529 ns/op	    4096 B/op	       1 allocs/op
+BenchmarkMA444CompactRawTranslationFrames/range4k/compact-2       	   24651	      8203 ns/op	    4096 B/op	       1 allocs/op
+BenchmarkMA444CompactRawTranslationFrames/range4k/compact-2       	   27050	      8082 ns/op	    4096 B/op	       1 allocs/op
+BenchmarkMA444CompactRawTranslationFrames/range4k/compact-2       	   10000	     47026 ns/op	    4096 B/op	       1 allocs/op
+BenchmarkMA444CompactRawTranslationFrames/range4k/compact-2       	   26178	      8468 ns/op	    4096 B/op	       1 allocs/op
+BenchmarkMA444CompactRawTranslationFrames/whole/compact-2         	      57	   3386508 ns/op	 1335296 B/op	       1 allocs/op
+BenchmarkMA444CompactRawTranslationFrames/whole/compact-2         	      76	   3268706 ns/op	 1335296 B/op	       1 allocs/op
+BenchmarkMA444CompactRawTranslationFrames/whole/compact-2         	      76	   3330023 ns/op	 1335296 B/op	       1 allocs/op
+BenchmarkMA444CompactRawTranslationFrames/whole/compact-2         	      80	   3130917 ns/op	 1335296 B/op	       1 allocs/op
+BenchmarkMA444CompactRawTranslationFrames/whole/compact-2         	      69	   3310713 ns/op	 1335296 B/op	       1 allocs/op
+PASS
+ok  	zeros3	5.363s

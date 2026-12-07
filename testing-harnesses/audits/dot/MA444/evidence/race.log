@@ -1,0 +1,22 @@
+=== RUN   TestMA428NativeTranslateSeek
+    ma428_translate_seek_test.go:127: MA428 real_gzip=false frames=7 payload=22 wire=831 whole/random/seam/silent-corruption/cancel exact
+    ma428_translate_seek_test.go:127: MA428 real_gzip=true frames=2049 payload=1332244 wire=90519 whole/random/seam/silent-corruption/cancel exact
+--- PASS: TestMA428NativeTranslateSeek (1.51s)
+=== RUN   TestMA429TranslateMemberBinding
+    ma429_translate_members_test.go:123: MA429 authenticated rep with 2212 members: whole and 256 concurrent 4KiB ranges exact
+--- PASS: TestMA429TranslateMemberBinding (4.36s)
+=== RUN   TestMA433TranslatedOrdinalFallback
+    ma433_translate_ordinal_test.go:44: MA433 authenticated ordered directory drops the map; disordered native read retains fallback; 2212 members and 342 whole/partial comparisons exact
+--- PASS: TestMA433TranslatedOrdinalFallback (1.73s)
+=== RUN   TestMA438TranslateVerifiedSize
+    ma438_translate_verified_size_test.go:42: MA438 2212 authenticated ordered members, same decoded bytes and 2188695 cache charge with or without redundant allocation
+--- PASS: TestMA438TranslateVerifiedSize (3.52s)
+=== RUN   TestMA444CompactRawTranslationFrames
+    ma444_raw_translation_frame_state_test.go:56: MA444 frames=7 typed_frame_slice_B=1344 compact_frame_slice_B=504
+    ma444_raw_translation_frame_state_test.go:56: MA444 frames=2049 typed_frame_slice_B=434112 compact_frame_slice_B=147528
+    ma444_raw_translation_frame_state_test.go:82: MA444 native raw binding accounting B 2188695 -> 373655; 8 MiB cache admits compact entry
+--- PASS: TestMA444CompactRawTranslationFrames (3.07s)
+=== RUN   TestGF7TranslatedAuthority
+--- PASS: TestGF7TranslatedAuthority (0.40s)
+PASS
+ok  	zeros3	15.625s
