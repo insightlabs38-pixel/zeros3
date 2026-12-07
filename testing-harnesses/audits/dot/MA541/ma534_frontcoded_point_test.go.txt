@@ -1,0 +1,203 @@
+package main
+
+import (
+	"archive/tar"
+	"bufio"
+	"bytes"
+	"compress/gzip"
+	"crypto/sha256"
+	"encoding/binary"
+	"io"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"testing"
+)
+
+func ma534OK(t testing.TB, e error) {
+	t.Helper()
+	if e != nil {
+		t.Fatal(e)
+	}
+}
+
+func ma534OriginalFind(p nsPage, key string) ([]byte, bool, error) {
+	pos, e := p.startFor(key)
+	if e != nil {
+		return nil, false, e
+	}
+	var scratch [96]byte
+	cur := scratch[:0]
+	for pos < len(p.rows) {
+		var payload []byte
+		pos, cur, payload, e = p.row(pos, cur)
+		if e != nil {
+			return nil, false, e
+		}
+		c := nsCmpBS(cur, key)
+		if c == 0 {
+			return payload, true, nil
+		}
+		if c > 0 {
+			return nil, false, nil
+		}
+	}
+	return nil, false, nil
+}
+
+type ma534Corpus struct {
+	keys  []string
+	first []string
+	pages []nsPage
+	ids   map[string]uint64
+}
+
+func ma534Names(t testing.TB, mode string) []string {
+	t.Helper()
+	dir := os.Getenv("MA534_INPUTS")
+	file := "curl-8.21.0.tar.gz"
+	if mode == "lua" {
+		file = "lua-5.4.9.tar.gz"
+	}
+	f, e := os.Open(filepath.Join(dir, file))
+	ma534OK(t, e)
+	defer f.Close()
+	z, e := gzip.NewReader(f)
+	ma534OK(t, e)
+	defer z.Close()
+	r := tar.NewReader(z)
+	keys := map[string]bool{}
+	for {
+		h, e := r.Next()
+		if e == io.EOF {
+			break
+		}
+		ma534OK(t, e)
+		if h.Typeflag != tar.TypeReg {
+			continue
+		}
+		name := h.Name
+		if mode == "long" {
+			name = strings.Repeat("branch-cache/2026/normalized/", 8) + name
+		}
+		keys["b\x00"+name] = true
+	}
+	out := make([]string, 0, len(keys))
+	for k := range keys {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	if len(out) < 32 {
+		t.Fatal("corpus made no useful sorted namespace")
+	}
+	return out
+}
+
+func ma534Build(t testing.TB, mode string) ma534Corpus {
+	t.Helper()
+	c := ma534Corpus{keys: ma534Names(t, mode), ids: map[string]uint64{}}
+	var file bytes.Buffer
+	bw := bufio.NewWriterSize(&file, 65536)
+	w := nsTableWriter{out: &nsFileOut{bw: bw, h: sha256.New()}}
+	for i, k := range c.keys {
+		c.ids[k] = uint64(i + 1)
+		ma534OK(t, w.add([]byte(k), binary.LittleEndian.AppendUint64(nil, uint64(i+1))))
+	}
+	ma534OK(t, w.flush())
+	ma534OK(t, bw.Flush())
+	for i, off := range w.dir.Off {
+		start := uint32(0)
+		if i > 0 {
+			start = w.dir.Ends[i-1]
+		}
+		key := w.dir.Keys[start:w.dir.Ends[i]]
+		var next []byte
+		if i+1 < len(w.dir.Ends) {
+			next = w.dir.Keys[w.dir.Ends[i]:w.dir.Ends[i+1]]
+		}
+		raw := file.Bytes()[off : off+uint64(w.dir.Len[i])]
+		ma534OK(t, nsValidatePage(raw, key, next))
+		p, e := nsParsePage(raw)
+		ma534OK(t, e)
+		c.pages = append(c.pages, p)
+		c.first = append(c.first, string(key))
+	}
+	return c
+}
+
+func (c ma534Corpus) page(k string) nsPage {
+	return c.pages[max(0, sort.SearchStrings(c.first, k+"\x00")-1)]
+}
+
+func TestMA534FrontcodedPoints(t *testing.T) {
+	if os.Getenv("MA534_INPUTS") == "" {
+		t.Skip("require two pinned source releases")
+	}
+	for _, mode := range []string{"lua", "curl", "long"} {
+		t.Run(mode, func(t *testing.T) {
+			c := ma534Build(t, mode)
+			r := strings.Repeat("z", 550)
+			var seen int
+			for _, k0 := range append(append([]string(nil), c.keys...), "b\x00", "z\x00"+r) {
+				for _, k := range []string{k0, k0 + "~not-present", k0[:len(k0)/2]} {
+					p := c.page(k)
+					a, x, e := ma534OriginalFind(p, k)
+					ma534OK(t, e)
+					b, y, e := p.find(k)
+					ma534OK(t, e)
+					if x != y || !bytes.Equal(a, b) || x != (c.ids[k] != 0) {
+						t.Fatalf("exact lookup differs for %q", k)
+					}
+					if x && binary.LittleEndian.Uint64(b) != c.ids[k] {
+						t.Fatal("different payload")
+					}
+					seen++
+				}
+			}
+			t.Logf("MA534 shape=%s points=%d pages=%d keys=%d", mode, seen, len(c.pages), len(c.keys))
+		})
+	}
+}
+
+var ma534Payload []byte
+
+func BenchmarkMA534FrontcodedPoints(b *testing.B) {
+	if os.Getenv("MA534_INPUTS") == "" {
+		b.Skip("require pinned source")
+	}
+	for _, mode := range []string{"lua", "curl", "long"} {
+		for _, kind := range []string{"reference", "candidate"} {
+			b.Run(mode+"/"+kind, func(b *testing.B) {
+				c := ma534Build(b, mode)
+				f := nsPage.find
+				if kind == "reference" {
+					f = ma534OriginalFind
+				}
+				type q struct {
+					p   nsPage
+					k   string
+					hit bool
+				}
+				queries := make([]q, 1024)
+				for i := range queries {
+					k := c.keys[(i*113)%len(c.keys)]
+					if i%4 == 1 {
+						k += "~not-present"
+					}
+					queries[i] = q{c.page(k), k, c.ids[k] != 0}
+				}
+				b.ReportAllocs()
+				b.ResetTimer()
+				for i := 0; i < b.N; i++ {
+					p := queries[i&(len(queries)-1)]
+					got, ok, e := f(p.p, p.k)
+					if e != nil || ok != p.hit {
+						b.Fatal("lookup failed")
+					}
+					ma534Payload = got
+				}
+			})
+		}
+	}
+}
