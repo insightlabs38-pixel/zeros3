@@ -1,0 +1,63 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -11467,20 +11467,56 @@
+ }
+ 
+ func (d *rcDec) tree(p []uint16, n uint32) uint32 {
++	rng, code, in, pos := d.rng, d.code, d.in, d.pos
+ 	m := uint32(1)
+ 	for range n {
+-		m = m<<1 | d.bit(&p[m])
++		prob := &p[m]
++		value := uint32(*prob)
++		bound := (rng >> rcProbBits) * value
++		zero := uint32((int64(code) - int64(bound)) >> 63)
++		rng = bound&zero | (rng-bound)&^zero
++		code -= bound &^ zero
++		*prob = uint16(value + ((1<<rcProbBits-value)>>rcMoveBits)&zero - (value>>rcMoveBits)&^zero)
++		m = m<<1 | 1&^zero
++		if rng < rcTop {
++			rng <<= 8
++			var next uint32
++			if pos < len(in) {
++				next = uint32(in[pos])
++			}
++			pos++
++			code = code<<8 | next
++		}
+ 	}
++	d.rng, d.code, d.pos = rng, code, pos
+ 	return m - 1<<n
+ }
+ 
+ func (d *rcDec) reverse(p []uint16, n uint32) uint32 {
++	rng, code, in, pos := d.rng, d.code, d.in, d.pos
+ 	m, v := uint32(1), uint32(0)
+ 	for i := range n {
+-		b := d.bit(&p[m])
+-		m = m<<1 | b
+-		v |= b << i
++		prob := &p[m]
++		value := uint32(*prob)
++		bound := (rng >> rcProbBits) * value
++		zero := uint32((int64(code) - int64(bound)) >> 63)
++		rng = bound&zero | (rng-bound)&^zero
++		code -= bound &^ zero
++		*prob = uint16(value + ((1<<rcProbBits-value)>>rcMoveBits)&zero - (value>>rcMoveBits)&^zero)
++		bit := 1 &^ zero
++		m = m<<1 | bit
++		v |= bit << i
++		if rng < rcTop {
++			rng <<= 8
++			var next uint32
++			if pos < len(in) {
++				next = uint32(in[pos])
++			}
++			pos++
++			code = code<<8 | next
++		}
+ 	}
++	d.rng, d.code, d.pos = rng, code, pos
+ 	return v
+ }
+ 
