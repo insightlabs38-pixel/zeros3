@@ -8,6 +8,7 @@ import (
 	"crypto/sha256"
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"path"
 	"path/filepath"
@@ -138,6 +139,12 @@ func TestLR297RealRetentionGeometry(t *testing.T) {
 		t.Skip("provide frozen publisher archives")
 	}
 	g1CDCSpecific(t, "cdcbaseline")
+	// Hold the ingest policy fixed: this study owns only the deliberately
+	// packed layout below, not a mixed direct-ingest/second-copy population.
+	prior := directPackMinBytes
+	directPackMinBytes = math.MaxInt64
+	t.Cleanup(func() { directPackMinBytes = prior })
+
 	for _, family := range []struct {
 		name string
 		vers []string
@@ -200,6 +207,9 @@ func TestLR297RealRetentionGeometry(t *testing.T) {
 					}
 					mustOK(t, s.publishSnapshot(snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: snap, CreatedAt: time.Unix(1810000000, 0).UTC(), SourceBucket: "b", Entries: entries}))
 				}
+			}
+			if st := s.packSnap(); st != nil && len(st.packs) != 0 {
+				t.Fatal("fixture direct ingestion unexpectedly created a competing primary")
 			}
 			baseline := lr297PricePacks(rows, func(*lr297Row) int { return 0 })
 			var ids []packInfo

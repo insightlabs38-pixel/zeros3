@@ -1,1 +1,3 @@
 First compile failed on unused fmt. The rerun uses fmt only for the exact extent failure message. Source families, pins, horizon, native checks, and accounting are unchanged. No measured samples were discarded.
+
+The first compiled run caught a valid caveat: large curl objects had already created direct-ingest packs even though small object segments were off. Those earlier primary copies take attribution away from later explicitly laid-out experiment packs. For the declared single-layout raw experiment only, disable direct-pack ingestion in the owned test, assert the fixture has no preexisting packs, and rerun every family. This does not change the pack policy or marking logic in the audited engine. It also does not describe stock direct-ingest placement.
