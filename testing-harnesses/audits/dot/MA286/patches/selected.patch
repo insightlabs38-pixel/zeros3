@@ -1,0 +1,77 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -47581,7 +47581,10 @@
+ // the source's holes as holes, and hashes the logical content (holes as
+ // zeros) into h. Where the filesystem cannot report holes it copies all.
+ func copySparse(dst, src *os.File, size int64, h hash.Hash) error {
+-	buf := make([]byte, 1<<20)
++	return copySparseUsing286(dst, src, size, h, make([]byte, 1<<20))
++}
++
++func copySparseUsing286(dst, src *os.File, size int64, h hash.Hash, buf []byte) error {
+ 	var off int64
+ 	for off < size {
+ 		data, err := src.Seek(off, seekData)
+@@ -47653,6 +47656,7 @@
+ // link or special file refuses the capture.
+ func captureStore(src, dst string, inv io.Writer, managed []byte) (captureStats, error) {
+ 	var st captureStats
++	var copyBuffer []byte
+ 	var walk func(srcDir, rel, dstDir string) error
+ 	walk = func(srcDir, rel, dstDir string) error {
+ 		ents, err := os.ReadDir(srcDir)
+@@ -47712,7 +47716,10 @@
+ 					size = int64(len(managed))
+ 				} else {
+ 					var err error
+-					if size, err = copyFileSparse(sp, dp, h); err != nil {
++					if copyBuffer == nil {
++						copyBuffer = make([]byte, 1<<20)
++					}
++					if size, err = copyFileSparse286(sp, dp, h, copyBuffer); err != nil {
+ 						return fmt.Errorf("backup: copying %s: %w", r, err)
+ 					}
+ 				}
+@@ -47733,6 +47740,10 @@
+ }
+ 
+ func copyFileSparse(src, dst string, h hash.Hash) (int64, error) {
++	return copyFileSparse286(src, dst, h, nil)
++}
++
++func copyFileSparse286(src, dst string, h hash.Hash, buf []byte) (int64, error) {
+ 	in, err := os.Open(src)
+ 	if err != nil {
+ 		return 0, err
+@@ -47746,7 +47757,10 @@
+ 	if err != nil {
+ 		return 0, err
+ 	}
+-	err = copySparse(out, in, fi.Size(), h)
++	if buf == nil {
++		buf = make([]byte, 1<<20)
++	}
++	err = copySparseUsing286(out, in, fi.Size(), h, buf)
+ 	if err == nil {
+ 		err = out.Sync()
+ 	}
+@@ -48968,6 +48982,7 @@
+ 		}
+ 	}()
+ 	image := filepath.Join(opt.Artifact, backupImageDir)
++	var copyBuffer []byte
+ 	_, _, err = readBackupInventory(filepath.Join(opt.Artifact, backupInventoryName), func(l backupInventoryLine) error {
+ 		to := filepath.Join(tmp, filepath.FromSlash(l.path))
+ 		if l.dir {
+@@ -48977,7 +48992,10 @@
+ 			return err
+ 		}
+ 		h := sha256.New()
+-		n, err := copyFileSparse(filepath.Join(image, filepath.FromSlash(l.path)), to, h)
++		if copyBuffer == nil {
++			copyBuffer = make([]byte, 1<<20)
++		}
++		n, err := copyFileSparse286(filepath.Join(image, filepath.FromSlash(l.path)), to, h, copyBuffer)
+ 		if err != nil {
+ 			return err
+ 		}
