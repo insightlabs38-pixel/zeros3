@@ -1,0 +1,34 @@
+# DF49 static checks 2026-12-07T09:19:43Z at f7c698558878feefa972094e14cccddce81789a0
+go: go version go1.27.0 linux/amd64
+zeros3.go sha256: 125c8761766169172da147656111cc47c64c3e6259f72a2c33b3267d2d2d8f5f
+zeros3_df49_test.go sha256: d070f41276abd3ee78de61f51607dd056b6248fc8b891522aa2831c0033be45d
+== gofmt -l (root *.go)
+exit 0
+== go vet .
+exit 0
+== imports of zeros3.go (non-stdlib = contains a dot in first path element)
+non-stdlib count: 0
+== cgo
+0
+== go.mod
+module zeros3
+
+go 1.27.0
+require lines: 0
+== CGO_ENABLED=0 go build -trimpath zeros3.go
+exit 0
+34c480742e34cb38f33d091786f2242430c75e9e174684732fd7d5ab43779fa9
+== scripts/reproducible_build.sh
+
+SHA-256 (copy A): 22e75c4a51d39f3e05b3c2b0293a59cda3b594c34e6b424aee98266a09c75964
+SHA-256 (copy B): 22e75c4a51d39f3e05b3c2b0293a59cda3b594c34e6b424aee98266a09c75964
+
+REPRODUCIBLE: both builds are byte-for-byte identical.
+exit 0
+== source map toc_check -file zeros3.go
+PASS: Source map in ../zeros3.go -- all 54 entries point at their claimed lines
+exit 0
+== scripts/check_identity.sh 3ab035dd (DF49 range)
+identity ok: 20 commits in 3ab035dd3ea4498716bac3b1bdce51359120dfa5..HEAD by insightlabs38-pixel <insightlabs38@gmail.com>
+exit 0
+commits in range: 20

@@ -1,0 +1,6 @@
+TestFB03_ConcurrentSinksLinearizable, single process, -test.count 10 x 4 rounds interleaved, 2026-12-07T09:45:16Z
+z48 = DF48 close 3ab035dd test binary fd2347d6cc45d19e; z49 = DF49 final test binary 2a9669e0cd74e37a (= authority bin)
+z48 hook (ZEROS3_G1_RETIRE_ALL=1) fails=17/40
+z49 hook (ZEROS3_G1_RETIRE_ALL=1) fails=16/40
+z49 normal fails=0/40
+signature in every failure: maintenance: chunk ... is not readable outside the retired packs
