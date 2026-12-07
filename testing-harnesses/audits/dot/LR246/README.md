@@ -1,5 +1,5 @@
 # LR246: narrower base frames help cold reads, but might cost the warm gain
-32 cells (two signed/hash-pinned release pairs, early and disjoint later tar slices, two target widths and four base widths), with 16,384 exact 4 KiB reads. No decoded-original gzip or service timing claim. [Method and inputs](PLAN.md).
+32 cells (two signed/hash-pinned release pairs, early and disjoint later tar slices, two target widths and four base widths), with 4,096 executed exact 4 KiB reconstructions, each priced at four base layouts. No decoded-original gzip or service timing claim. [Method and inputs](PLAN.md).
 
 - Curl early 4 KiB target: retiling the old base from 64 KiB to 4 KiB reduced modeled cold p95 from 41,104 to 9,711 B, still above the 3,910 B independent target. Retiling adds 327,294 B to the existing base layout for this slice; combined retained economics remain favorable here, not across all slices.
 - With the 16 KiB target and 16 KiB base, cold costs were closest to independent for early curl (14,413 vs 11,737 B) and early nginx (11,342 vs 8,943 B). Retiled-base-plus-target savings vs the existing base plus independent target were about 66% and 55%; after expiry both move above the independent-target price.

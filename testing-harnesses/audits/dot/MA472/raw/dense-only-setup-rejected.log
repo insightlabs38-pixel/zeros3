@@ -1,0 +1,32 @@
+=== RUN   TestMA472HeadParity
+    ma472_native_sparse_heads_test.go:28: did not test expected head geometry
+--- FAIL: TestMA472HeadParity (0.00s)
+=== RUN   TestMA472NativeHead
+=== RUN   TestMA472NativeHead/lua-3.zst
+    ma472_native_sparse_heads_test.go:112: MA472 lua-3.zst sampled=2 ns=10718426 alloc_B=29890992 alloc_n=960
+=== RUN   TestMA472NativeHead/lua-9.zst
+    ma472_native_sparse_heads_test.go:112: MA472 lua-9.zst sampled=2 ns=11219434 alloc_B=29835536 alloc_n=959
+=== RUN   TestMA472NativeHead/nginx-3.zst
+    ma472_native_sparse_heads_test.go:112: MA472 nginx-3.zst sampled=2 ns=11547325 alloc_B=30908560 alloc_n=796
+=== RUN   TestMA472NativeHead/nginx-9.zst
+    ma472_native_sparse_heads_test.go:112: MA472 nginx-9.zst sampled=5 ns=46797025 alloc_B=137984800 alloc_n=2099
+=== RUN   TestMA472NativeHead/zlib-3.zst
+    ma472_native_sparse_heads_test.go:112: MA472 zlib-3.zst sampled=6 ns=18796410 alloc_B=91548152 alloc_n=1619
+=== RUN   TestMA472NativeHead/zlib-9.zst
+    ma472_native_sparse_heads_test.go:112: MA472 zlib-9.zst sampled=6 ns=39397106 alloc_B=147605240 alloc_n=3088
+=== RUN   TestMA472NativeHead/curl-3.zst
+    ma472_native_sparse_heads_test.go:112: MA472 curl-3.zst sampled=2 ns=11751582 alloc_B=31086576 alloc_n=887
+=== RUN   TestMA472NativeHead/curl-9.zst
+    ma472_native_sparse_heads_test.go:112: MA472 curl-9.zst sampled=6 ns=34718565 alloc_B=157420992 alloc_n=2840
+--- PASS: TestMA472NativeHead (4.00s)
+    --- PASS: TestMA472NativeHead/lua-3.zst (0.32s)
+    --- PASS: TestMA472NativeHead/lua-9.zst (0.33s)
+    --- PASS: TestMA472NativeHead/nginx-3.zst (0.41s)
+    --- PASS: TestMA472NativeHead/nginx-9.zst (0.45s)
+    --- PASS: TestMA472NativeHead/zlib-3.zst (1.08s)
+    --- PASS: TestMA472NativeHead/zlib-9.zst (0.53s)
+    --- PASS: TestMA472NativeHead/curl-3.zst (0.44s)
+    --- PASS: TestMA472NativeHead/curl-9.zst (0.44s)
+FAIL
+exit status 1
+FAIL	zeros3	4.014s

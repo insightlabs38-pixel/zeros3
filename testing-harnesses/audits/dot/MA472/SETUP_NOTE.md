@@ -1,0 +1,2 @@
+# MA472 setup correction
+The first scratch test copy ran the stock head in both directories because the prototype source had not been installed. The geometry assertion rejected that trial, even though the byte tests passed in the duplicate control. Do not use the saved rejected log as a treatment result. The actual candidate code is now preserved alongside this note, with a fresh A/B and B/A run under the same native invariant checks.

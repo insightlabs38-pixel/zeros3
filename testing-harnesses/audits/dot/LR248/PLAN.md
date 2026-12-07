@@ -1,0 +1,4 @@
+# LR248: frame-local cold budgets with independent escape
+**Active.** The LR244–247 chain shows large warm wins but nontrivial cold and expiry costs. Compare no dictionary, implicit relative and explicit file anchors per frame with a fixed retained prior archive tiling. Permit an anchor only if target bytes, per-anchor sparse side metadata and its prior compressed frames fit explicit cold-byte budgets of 1×, 1.5×, 2×, 3×, 6× or uncapped. Charge the modeled side-table framing when used. Choose the lowest stored bytes among affordable options and report the surviving union of old frames if the base expires.
+
+Follow LR247 pinned input releases, both early/late slices and observed 4/16 KiB target widths at 16/64 KiB base geometry. Examine original 4 KiB exact outputs and independently assert each observed fetch is within its cap. A byte budget in this probe is not a service-time guarantee or a new on-disk mode.
