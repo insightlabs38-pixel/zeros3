@@ -1,5 +1,5 @@
 # Audit checkpoint
-- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T09:00:46Z; lease until 2026-12-07T09:45:46Z.
+- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T09:03:13Z; lease until 2026-12-07T09:48:13Z.
 - MA374 and MA375 map/ordinal planning environments tested; validating monotone branch against native bundles.
 - MA380 native page revision allocation complete; exploring small logical pages over a consolidated physical layout.
 - LR203 and LR204 reproduce native physical packed-page economics and retention.
@@ -41,3 +41,4 @@
 - MA425 bulk unaligned bit-patch COPY proved native exact, 4 KiB ~5.73→2.43µs isolated. Preserve candidate pending real decode share.
 - LR213 ARM64 branch reference ablation: full side table loses all modeled cells; reusing existing ELF symbol tables gains only 0.2–2.1% for full images with cold decode cost. No selection.
 - MA418 grouped-to-loose cleanup: 1026→252 directory syncs for 1024 records, includes a parent barrier before unlink. Native compatibility and I/O fault tests pass. Rechecked active DF49 source anchors read-only.
+- MA419–422 selected in the isolated DF48 reconstruction after native ELF/PE, focused race and standalone qualification; dated DF49 remains separately read-only.

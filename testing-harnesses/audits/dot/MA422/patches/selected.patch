@@ -1,0 +1,21 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -109400,11 +109400,16 @@
+ 			q = point(k + 1)
+ 		}
+ 		base := max(0, p-exeLookBack)
+-		buf := exeReadScratch(scratch, q-base)
++		stop := min(hi, q)
++		// Keep enough right context for the last candidate opcode, its
++		// displacement and at most four trailing immediate bytes.
++		const maxCandidateBytes = 9
++		limit := min(q, stop+maxCandidateBytes)
++		buf := exeReadScratch(scratch, limit-base)
+ 		if err := repReadFullAt(body, buf, r.off+base); err != nil {
+ 			return err
+ 		}
+-		if err := t.exeRestore(ri, buf, base, p, q); err != nil {
++		if err := t.exeRestore(ri, buf, base, p, stop); err != nil {
+ 			return err
+ 		}
+ 		a, b := max(lo, p), min(hi, q)

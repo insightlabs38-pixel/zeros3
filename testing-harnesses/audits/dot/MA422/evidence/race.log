@@ -1,0 +1,24 @@
+=== RUN   TestMA419ExecutableMetaExact
+    ma419_exe_parse_test.go:49: MA419 verified bytes 54894855 regions 14 units 28415
+    ma419_exe_parse_test.go:49: MA419 verified bytes 17142188 regions 11 units 20751
+--- PASS: TestMA419ExecutableMetaExact (0.98s)
+=== RUN   TestMA420ExeReadScratch
+    ma420_exe_read_scratch_test.go:78: MA420 bytes 17142188 regions 11 reused false trial 0 whole_alloc_B 18257912 elapsed_us 312166
+    ma420_exe_read_scratch_test.go:78: MA420 bytes 17142188 regions 11 reused true trial 1 whole_alloc_B 3154408 elapsed_us 327979
+    ma420_exe_read_scratch_test.go:78: MA420 bytes 17142188 regions 11 reused true trial 2 whole_alloc_B 3154408 elapsed_us 316691
+    ma420_exe_read_scratch_test.go:78: MA420 bytes 17142188 regions 11 reused false trial 3 whole_alloc_B 18257912 elapsed_us 330600
+    ma420_exe_read_scratch_test.go:78: MA420 bytes 17142188 regions 11 reused false trial 4 whole_alloc_B 18257912 elapsed_us 330338
+    ma420_exe_read_scratch_test.go:78: MA420 bytes 17142188 regions 11 reused true trial 5 whole_alloc_B 3154408 elapsed_us 312927
+--- PASS: TestMA420ExeReadScratch (4.50s)
+=== RUN   TestMA421RestartStreamExact
+--- PASS: TestMA421RestartStreamExact (0.56s)
+=== RUN   TestMA422ExeClippedWindow
+    ma422_exe_clipped_window_test.go:83: MA422 bytes 17142188 requested_width 1 queries 264 original_body_B 17244934 clipped_body_B 8589380
+    ma422_exe_clipped_window_test.go:83: MA422 bytes 17142188 requested_width 4 queries 264 original_body_B 17252617 clipped_body_B 8690286
+    ma422_exe_clipped_window_test.go:83: MA422 bytes 17142188 requested_width 4096 queries 264 original_body_B 18636551 clipped_body_B 9939305
+    ma422_exe_clipped_window_test.go:83: MA422 bytes 17142188 requested_width 65536 queries 264 original_body_B 34118361 clipped_body_B 25792005
+--- PASS: TestMA422ExeClippedWindow (5.35s)
+=== RUN   TestB9ExeRestoreEdges
+--- PASS: TestB9ExeRestoreEdges (0.00s)
+PASS
+ok  	zeros3	12.438s

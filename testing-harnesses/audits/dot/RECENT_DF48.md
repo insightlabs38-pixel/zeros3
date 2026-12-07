@@ -62,3 +62,5 @@ MA409 and MA410 preserve the canonical staging and pricing invariants; reconstru
 MA413 and MA414 are ZIP-only canonical read and write optimizations with no archive format changes. LR209 and LR211 are experimental restart approaches, separate from the chain.
 
 MA415 reads only the unread suffix of a growing grouped-authority file; the original full verification and compaction still rescan.
+
+MA419–MA422 compose the exact symbol metadata, restart and normalized executable read optimizations on MA415. No executable representation version changes; independently repeat producer checks when porting.
