@@ -2,7 +2,7 @@
 - Status: active; owner bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T10:23:23Z; lease until 2026-12-07T11:08:23Z.
 - Publication: audit/dot only, under this directory. Last selected patch: 05195818a75cb95b19badf7a3064bc46c12235d3.
 - Baseline: closed DF48 3ab035dd3ea4498716bac3b1bdce51359120dfa5; exact selected overlay through MA443 9533bb5467cae557dfe4ab7eb0808c2e18f9ddcf2dc865f964789cb4212b8d54. See [reproduction](RECENT_DF48.md).
-- Latest: LR233/LR234 verified shared pin lifecycle and range cost; MA445 has a tested newest-basis patch; [MA446](MA446/README.md) ruled out broad scratch preallocation.
-- Next: release holdout, no-change optimizer cache economics, bounded decoder table reuse, and conditional zero-copy output.
-- Coordination: DF49 at b1b5111b07dd0d8405874d4e6ee3041ba912b555 reported race qualification passed; mutants still active. No port before explicit close. Duet remains independent.
+- Latest: MA446/MA447 bounded replay scratch studies are negative; [MA445 holdout](MA445/HOLDOUT.md) confirms newest-basis storage savings on zlib.
+- Next: qualify DF49 overlay port, finish mixed release history, and test actual one-buffer replay and no-change optimizer accounting.
+- Coordination: DF49 explicitly closed PARTIAL at a43758fb9a605e0da132f2e5d9fc9589ea12a7dc. Raw final engine SHA 125c8761766169172da147656111cc47c64c3e6259f72a2c33b3267d2d2d8f5f. DF48 is the tested pin until the isolated port qualifies. Duet stays independent.
 - Full sequence: [DF48 journal](indexes/DF48_JOURNAL.tsv).

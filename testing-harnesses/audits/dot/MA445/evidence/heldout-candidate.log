@@ -1,0 +1,12 @@
+=== RUN   TestMA445HeldOutNewestCompiledBasis
+=== RUN   TestMA445HeldOutNewestCompiledBasis/zlib
+    ma445_heldout_test.go:68: MA445 family=zlib order=newest weight=1.0 reverse_opts=3
+    ma445_heldout_test.go:68: MA445 family=zlib order=newest weight=0.0 reverse_opts=0
+    ma445_heldout_test.go:68: MA445 family=zlib order=oldest weight=1.0 reverse_opts=0
+    ma445_heldout_test.go:127: old representation rep-18
+MA445 {"candidate":true,"changes":[{"sha256":"bb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16","key":"history/releases.tar.gz","from":"cdc","to":"relative/02dd1597","depth":0,"status":"done"}],"encode_s":2.154467452,"encodes":9,"family":"zlib","native_alloc":2318336,"new_kind":"cdc","old_chunks":28,"old_chunks_retained":0,"pack_alloc":1941504,"plan_s":3.389156868,"stage":"pair","written_B":0}
+MA445 {"candidate":true,"changes":[{"sha256":"bb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16","key":"history/releases.tar.gz","from":"cdc","to":"relative/02dd1597","depth":0,"status":"done"}],"encode_s":2.154467452,"encodes":9,"family":"zlib","native_alloc":1892352,"new_kind":"cdc","old_chunks":28,"old_chunks_retained":0,"pack_alloc":1515520,"plan_s":3.389156868,"stage":"pruned","written_B":0}
+--- PASS: TestMA445HeldOutNewestCompiledBasis (15.39s)
+    --- PASS: TestMA445HeldOutNewestCompiledBasis/zlib (15.39s)
+PASS
+ok  	zeros3	15.401s

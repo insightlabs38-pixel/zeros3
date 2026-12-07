@@ -1,0 +1,12 @@
+=== RUN   TestMA445HeldOutNewestCompiledBasis
+=== RUN   TestMA445HeldOutNewestCompiledBasis/zlib
+    ma445_heldout_test.go:68: MA445 family=zlib order=newest weight=1.0 reverse_opts=0
+    ma445_heldout_test.go:68: MA445 family=zlib order=newest weight=0.0 reverse_opts=0
+    ma445_heldout_test.go:68: MA445 family=zlib order=oldest weight=1.0 reverse_opts=0
+    ma445_heldout_test.go:127: old representation cdc
+MA445 {"candidate":false,"changes":null,"encode_s":1.450753125,"encodes":6,"family":"zlib","native_alloc":3395584,"new_kind":"cdc","old_chunks":28,"old_chunks_retained":28,"pack_alloc":3022848,"plan_s":2.5762308689999998,"stage":"pair","written_B":0}
+MA445 {"candidate":false,"changes":null,"encode_s":1.450753125,"encodes":6,"family":"zlib","native_alloc":1888256,"new_kind":"cdc","old_chunks":28,"old_chunks_retained":0,"pack_alloc":1515520,"plan_s":2.5762308689999998,"stage":"pruned","written_B":0}
+--- PASS: TestMA445HeldOutNewestCompiledBasis (12.68s)
+    --- PASS: TestMA445HeldOutNewestCompiledBasis/zlib (12.68s)
+PASS
+ok  	zeros3	12.702s
