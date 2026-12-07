@@ -1,0 +1,42 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -59229,6 +59229,19 @@
+ // sweepSnapshotPages holds the same offline exclusion used by bundle
+ // import, plus the writer lock. The set is the exact union of checked
+ // descriptors. An invalid root or an unexpected file forbids all removals.
++func (s *Store) scanSnapshotPageClosure237(note func([32]byte)) []VerifyIssue {
++	var cache snapshotPageCache177
++	_, issues := s.scanSnapshotCatalog176(nil, nil, func(data []byte) (string, error) {
++		if bytes.HasPrefix(data, []byte(snapshotPagesMagic)) {
++			sum, err := snapshotPagedSummaryObserved237(s, data, &cache, note)
++			return sum.SnapshotID, err
++		}
++		d, err := decodeSnapshotDescriptor(data)
++		return d.SnapshotID, err
++	})
++	return issues
++}
++
+ func sweepSnapshotPages(root string, apply bool) (snapshotPagesGCReport, error) {
+ 	var report snapshotPagesGCReport
+ 	if _, err := os.Stat(filepath.Join(root, "FORMAT.json")); err != nil {
+@@ -59400,6 +59413,9 @@
+ 	return l, r, nil
+ }
+ func snapshotPagedSummary177(s *Store, raw []byte, c *snapshotPageCache177) (snapshotSummary, error) {
++	return snapshotPagedSummaryObserved237(s, raw, c, nil)
++}
++func snapshotPagedSummaryObserved237(s *Store, raw []byte, c *snapshotPageCache177, note func([32]byte)) (snapshotSummary, error) {
+ 	var empty snapshotSummary
+ 	if !slices.Contains(s.formatSnapshot().Features, snapshotPagesFeature) {
+ 		return empty, fmt.Errorf("%w: missing snapshot page format marker", errSnapshotCorrupt)
+@@ -59418,6 +59434,9 @@
+ 	var spans [][]byte
+ 	n, _, e := walkMetadataTreeHooks177(i.root, func(sha [32]byte) ([]byte, error) {
+ 
++		if note != nil {
++			note(sha)
++		}
+ 		if s.snapshotPageRead234 != nil {
+ 			if b, ok, e := s.snapshotPageRead234(sha); ok || e != nil {
+ 				return b, e
