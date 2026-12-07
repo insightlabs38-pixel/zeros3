@@ -1,0 +1,87 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"os"
+	"path/filepath"
+	"sort"
+	"testing"
+)
+
+func TestMA543HardReplayCensus(t *testing.T) {
+	for _, file := range []string{"pa_brotli.parquet", "pa_brotli_q6.parquet", "pa_brotli_q11.parquet", "pa_lz4_raw.parquet", "pa_zstd_v1.parquet", "pa_snappy_v1.parquet"} {
+		t.Run(file, func(t *testing.T) {
+			data, err := os.ReadFile(filepath.Join("testing-harnesses", "z3", "parquetz3", "testdata", file))
+			mustOK(t, err)
+			l := newAuthLab(t)
+			l.put(file, data)
+			root, _, err := l.s.repConstructAt(l.man(file), nil, nil, 0, true)
+			mustOK(t, err)
+			src := l.s.newRepSource(root.Descs, nil)
+			c, err := (&repEnv{Limits: repProdLimits, Src: src}).open(root.Rep)
+			mustOK(t, err)
+			if c.Rep.Kind != repKindParquet {
+				t.Fatal("not native parquet")
+			}
+			r, err := repSCparquetReadRecipe(c)
+			src.close()
+			mustOK(t, err)
+			hard := func(s *repPQSeg) bool {
+				return (s.Kind == repPQSegData || s.Kind == repPQSegDict) && s.Comp >= repPQcompHard
+			}
+			for _, length := range []int64{1024, 4096, 8192, 65536} {
+				var allHard, allIsolated, allWindows int
+				var estimate int64
+				const samples = 64
+				end := int64(len(data)) - length
+				for sample := range samples {
+					off := int64(sample*104729) % (end + 1)
+					switch sample {
+					case 0:
+						off = 0
+					case 1:
+						off = end
+					case 2:
+						off = end / 2
+					}
+					got, err := seekRead(t, l.s, root, off, length)
+					mustOK(t, err)
+					if !bytes.Equal(got, data[off:off+length]) {
+						t.Fatal("actual range not exact")
+					}
+					run := 0
+					var runBytes int64
+					drain := func() {
+						if run >= 1 {
+							allWindows++
+						}
+						if run == 1 {
+							allIsolated++
+							estimate += runBytes
+						}
+						run = 0
+						runBytes = 0
+					}
+					p := sort.Search(len(r.Segs), func(i int) bool { s := r.Segs[i]; return s.Off+s.Total > off })
+					for i := p; i < len(r.Segs) && r.Segs[i].Off < off+length; i++ {
+						s := &r.Segs[i]
+						if s.Total == 0 {
+							continue
+						}
+						if hard(s) {
+							run++
+							allHard++
+							runBytes += int64(s.Page.Uncomp)
+						} else {
+							drain()
+						}
+					}
+					drain()
+				}
+				t.Logf("MA543 name=%s n=%d exact=%d hardJobs=%d runs=%d isolated=%d isolatedPreparedBytes=%d input=%x root=%x recipe=%x",
+					file, length, samples, allHard, allWindows, allIsolated, estimate, sha256.Sum256(data), root.Rep, sha256.Sum256(c.Rep.Recipe))
+			}
+		})
+	}
+}
