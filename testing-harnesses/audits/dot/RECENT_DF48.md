@@ -28,3 +28,5 @@
 - MA354 decodes ranges straight from their immutable checked block table; it still validates the full table and verifies each decoded block. Raw selected SHA-256 166bb5003b0d14942fb2c7499caed376ac6a7efe93bf4f209345fef452e5008c. Apply [MA354](MA354/patches/selected.patch) after MA352.
 
 - MA355 retains compact start offsets into the verified remote read index and charges the array in the LRU. Raw selected SHA-256 2ef4f6a03dfc63853859fd6bac4d0dcdff7e25318ab2ee62d200a8920b43173a. Apply [MA355](MA355/patches/selected.patch) after MA354; use its DF23 test migration when running the repository suite.
+
+- MA356 skips unused partial index geometry on whole remote records, but keeps partial/fallback behavior. Raw selected SHA-256 1f8ddd905ff332a281cd3b6067759afdbe93d1e145364b7291577207cdd00daa. Apply [MA356](MA356/patches/selected.patch) after MA355. The offline reconstruction script includes this patch.

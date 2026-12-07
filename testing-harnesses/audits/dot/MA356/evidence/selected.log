@@ -1,0 +1,12 @@
+=== RUN   TestMA356WholeRemotePrefetch
+    ma356_prefetch_test.go:54: read-index entries after whole read: 0
+    ma356_prefetch_test.go:68: span bytes of warm remote traffic: 0
+--- PASS: TestMA356WholeRemotePrefetch (1.04s)
+=== RUN   TestDF23RemoteSpanRaw
+    zeros3_df23_test.go:120: 4 KiB range: 28672 remote bytes per read with the read index, 88064 without
+--- PASS: TestDF23RemoteSpanRaw (0.31s)
+=== RUN   TestDF23RemoteSpanBlocked
+    zeros3_df23_test.go:211: blocked 4 KiB range: 25600 remote bytes per read
+--- PASS: TestDF23RemoteSpanBlocked (0.45s)
+PASS
+ok  	zeros3	1.806s

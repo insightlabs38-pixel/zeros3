@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -51425,11 +51425,13 @@
+ 			// still costs one round trip.
+ 			cs := m.m.start(j)
+ 			lo, hi := max(m.rng.start-cs, 0), min(m.rng.end+1-cs, length)
+-			if off, end, ok := m.pr.st.remoteSpanRange(loc, b, lo, hi); ok && (lo > 0 || hi < length) {
+-				m.plan.add(b, off, end)
+-			} else {
+-				m.plan.add(b, int64(loc.off)-packRecordHeaderSize, int64(loc.off)+int64(loc.stored))
++			if lo > 0 || hi < length {
++				if off, end, ok := m.pr.st.remoteSpanRange(loc, b, lo, hi); ok {
++					m.plan.add(b, off, end)
++					continue
++				}
+ 			}
++			m.plan.add(b, int64(loc.off)-packRecordHeaderSize, int64(loc.off)+int64(loc.stored))
+ 		}
+ 	}
+ 	m.ahead, m.aheadMid = j, j

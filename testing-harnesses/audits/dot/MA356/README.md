@@ -1,0 +1,7 @@
+# MA356: Do not plan a partial span for a full remote record
+
+**Selected on MA355.** Only compute partial-read geometry when the requested object range clips a record. The full-record prefetch range stays identical, and if a real partial span cannot use the checked stub, the old full-record fallback still applies. Whole-record native decoding may still load a dictionary from its stub when required; this removes a lookup whose result was unconditionally ignored, not the read index from all whole requests.
+
+Native DEFLATE fixture: a verified whole-object read admitted one remote read index on the control, zero after the patch. On a fresh reopen, a 4 KiB partial range still loaded its checked index and used 16,384 remote bytes through the loopback backend. Unchanged whole/partial returned bytes, the existing remote raw/LZRC/blocked/fallback tests, and the checked parser passed on the composed source. Standalone vet/build passed. No whole-object latency or remote network gain claimed, and no new race run for this branch-only change.
+
+Apply selected.patch after MA355 raw 2ef4f6a03dfc63853859fd6bac4d0dcdff7e25318ab2ee62d200a8920b43173a. Result 1f8ddd905ff332a281cd3b6067759afdbe93d1e145364b7291577207cdd00daa. isolated.patch is the earlier same-gate comparison on MA351. For the composed repository suite also use MA355's test adaptation. Add ma356_prefetch_test.go to the native test package and run TestMA356WholeRemotePrefetch and the TestDF23RemoteSpan/NativeRemoteSpans groups. The stock comparison uses MA356_STOCK=1 on the pre-change source.

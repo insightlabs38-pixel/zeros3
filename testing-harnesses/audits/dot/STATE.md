@@ -1,4 +1,4 @@
 # Audit checkpoint
-- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T06:16:27Z; lease until 2026-12-07T07:01:27Z.
-- Selected MA355 on closed DF48: 2ef4f6a03dfc63853859fd6bac4d0dcdff7e25318ab2ee62d200a8920b43173a.
-- MA356 native stock found one unnecessary index admission; combined fresh-store partial gate pending. MA357 bundle grouping and MA359 dictionary proof prototypes remain unselected. DF49 still active upstream.
+- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T06:22:19Z; lease until 2026-12-07T07:07:19Z.
+- Selected MA356 on closed DF48: 1f8ddd905ff332a281cd3b6067759afdbe93d1e145364b7291577207cdd00daa.
+- MA357–360 remain distinct unselected probes; DF49 active 4246e2eac0ff4a68276ced420ca37712a0586dfb as last verified.
