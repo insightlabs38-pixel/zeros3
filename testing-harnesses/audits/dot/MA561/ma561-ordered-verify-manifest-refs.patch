@@ -1,0 +1,71 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -33498,6 +33498,11 @@
+ 	Detail  string `json:"detail"`
+ }
+ 
++type wholeManifestRef struct {
++	uuid     string
++	manifest *reachManifest
++}
++
+ // reachabilityResult is computeReachability's output: the authoritative
+ // live-root/live-chunk sets plus every integrity issue found while
+ // resolving them. See the section 12a doc comment above for what each set
+@@ -33524,11 +33529,11 @@
+ 	ChunkLength      map[string]int64    // hex sha256 -> best-known length, from the reference (not disk)
+ 	ValidChunks      map[string]bool     // read-only subset; aliases ReferencedChunks when all chunks pass
+ 
+-	invalidChunks []uint32                  // positions in tbl of the chunks that failed their check
+-	manifests     map[string]*reachManifest // live manifest UUID -> decoded manifest (reachOpts.keepManifests)
+-	tbl           *digestTable              // every live chunk digest with its claimed length (set by reachabilityScan)
+-	manTbl        *digestTable              // the digest of every live manifest, which names an inline manifest record
+-	authPresent   bool                      // the store keeps authority bodies: a missing CDC chunk may stand for a body that vanished
++	invalidChunks []uint32           // positions in tbl of the chunks that failed their check
++	manifests     []wholeManifestRef // distinct referenced UUIDs for deep proof (reachOpts.keepManifests)
++	tbl           *digestTable       // every live chunk digest with its claimed length (set by reachabilityScan)
++	manTbl        *digestTable       // the digest of every live manifest, which names an inline manifest record
++	authPresent   bool               // the store keeps authority bodies: a missing CDC chunk may stand for a body that vanished
+ 
+ 	// Optional structured representations (section 16d). Their physical chunks
+ 	// are part of ReferencedChunks/ChunkLength; a root that cannot be trusted
+@@ -35485,10 +35490,13 @@
+ 	rctx.finish()
+ 	actx.finish()
+ 	if o.keepManifests {
+-		res.manifests = make(map[string]*reachManifest, len(res.ManifestSHA))
+-		for i := range steps {
+-			if st := &steps[i]; st.kind == stepManifest && res.referencesManifest341(st.uuid) {
+-				res.manifests[st.uuid] = verdicts[st.aux]
++		res.manifests = make([]wholeManifestRef, 0, len(res.ManifestSHA))
++		// uniq is already one slot per UUID. All roots sharing that UUID
++		// reference the same verdict slot; membership is checked below.
++		for _, i := range uniq {
++			st := &steps[i]
++			if res.referencesManifest341(st.uuid) {
++				res.manifests = append(res.manifests, wholeManifestRef{st.uuid, verdicts[st.aux]})
+ 			}
+ 		}
+ 	}
+@@ -36459,16 +36467,16 @@
+ // folded into the object hash, so a copy that rots after the scan read it is
+ // still found.
+ func (s *Store) verifyWholeObjects(rr *reachabilityResult, res *VerifyResult) {
+-	uuids := slices.Sorted(maps.Keys(rr.manifests))
++	manifests := rr.manifests
++	slices.SortFunc(manifests, func(a, b wholeManifestRef) int { return cmp.Compare(a.uuid, b.uuid) })
+ 	bad := make([]bool, rr.tbl.len())
+ 	for _, i := range rr.invalidChunks {
+ 		bad[i] = true
+ 	}
+-	found := make([][]VerifyIssue, len(uuids))
+-	parallelForState(len(uuids), maintWorkers(), 4, func() *packHandles { return &packHandles{} }, (*packHandles).close,
++	found := make([][]VerifyIssue, len(manifests))
++	parallelForState(len(manifests), maintWorkers(), 4, func() *packHandles { return &packHandles{} }, (*packHandles).close,
+ 		func(h *packHandles, k int) {
+-			id := uuids[k]
+-			m := rr.manifests[id]
++			id, m := manifests[k].uuid, manifests[k].manifest
+ 			subject := "manifest " + id
+ 			add := func(kind, detail string) {
+ 				found[k] = append(found[k], VerifyIssue{Kind: kind, Subject: subject, Detail: detail})
