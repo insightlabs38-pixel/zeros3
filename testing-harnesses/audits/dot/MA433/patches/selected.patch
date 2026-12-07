@@ -1,0 +1,119 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -110487,6 +110487,10 @@
+ }
+ 
+ func (p *deflateTranslatePlan) readContext(ctx context.Context, start, length, wireSize int, fetch func([32]byte) ([]byte, error)) ([]byte, int64, error) {
++	return p.readMembersContext(ctx, start, length, wireSize, func(_ int, id [32]byte) ([]byte, error) { return fetch(id) })
++}
++
++func (p *deflateTranslatePlan) readMembersContext(ctx context.Context, start, length, wireSize int, fetch func(int, [32]byte) ([]byte, error)) ([]byte, int64, error) {
+ 	m, baseOffset := &p.index, p.baseOffset
+ 	if start < 0 || length < 0 || start > m.Size || length > m.Size-start {
+ 		return nil, 0, errDeflateTranslate
+@@ -110517,7 +110521,7 @@
+ 			if p := cache[k]; p != nil {
+ 				return p, nil
+ 			}
+-			p, err := fetch(m.Sources[k])
++			p, err := fetch(k, m.Sources[k])
+ 			if err != nil {
+ 				return nil, err
+ 			}
+@@ -110552,6 +110556,7 @@
+ 		return result, nil
+ 	}
+ 	prior, frames := 0, m.Frames
++	firstOrdinal := 0
+ 	seek := p.validatedFrames && (start != 0 || length != m.Size)
+ 	if seek {
+ 		prior = m.Frames[len(m.Frames)-1].End
+@@ -110559,13 +110564,14 @@
+ 		first := sort.Search(len(frames), func(i int) bool {
+ 			return m.HeaderLen+(frames[i].End+7)/8 > start
+ 		})
++		firstOrdinal = first
+ 		frames = frames[first:]
+ 		last := sort.Search(len(frames), func(i int) bool {
+ 			return m.HeaderLen+frames[i].Start/8 >= start+length
+ 		})
+ 		frames = frames[:last]
+ 	}
+-	for _, f := range frames {
++	for localOrdinal, f := range frames {
+ 		if !seek && (f.Start != prior || f.End <= f.Start || f.End > m.DeflateLen*8) {
+ 			return nil, work, errDeflateTranslate
+ 		}
+@@ -110579,7 +110585,7 @@
+ 		if ctx != nil && ctx.Err() != nil {
+ 			return nil, work, ctx.Err()
+ 		}
+-		program, err := fetch(f.Program)
++		program, err := fetch(len(m.Sources)+firstOrdinal+localOrdinal, f.Program)
+ 		if err != nil {
+ 			return nil, work, err
+ 		}
+@@ -111683,7 +111689,7 @@
+ // translateReadBinding binds all declared members to a digest-keyed immutable plan.
+ type translateReadBinding struct {
+ 	*deflateTranslatePlan
+-	sizes map[[32]byte]int64
++	sizes map[[32]byte]int64 // only retained for noncanonical member ordering
+ }
+ 
+ func translateReadPlan(c *repCall) (*translateReadBinding, error) {
+@@ -111705,7 +111711,8 @@
+ 		return nil, errDeflateTranslate
+ 	}
+ 	sizes := make(map[[32]byte]int64, len(c.Rep.Members))
+-	for _, m := range c.Rep.Members {
++	ordered := len(c.Rep.Members) == len(p.index.Sources)+len(p.index.Frames)
++	for i, m := range c.Rep.Members {
+ 		if m.Role != repStored || m.Size < 1 || m.Size > repDirectMax {
+ 			return nil, errDeflateTranslate
+ 		}
+@@ -111713,10 +111720,22 @@
+ 			return nil, errDeflateTranslate
+ 		}
+ 		sizes[m.SHA] = m.Size
++		if ordered {
++			if i < len(p.index.Sources) {
++				ordered = m.SHA == p.index.Sources[i] && m.Size == int64(p.index.SourceSizes[i])
++			} else {
++				ordered = m.SHA == p.index.Frames[i-len(p.index.Sources)].Program
++			}
++		}
++	}
++	memberCost := 112 * len(c.Rep.Members)
++	if ordered {
++		sizes = nil
++		memberCost = 0
+ 	}
+ 	bound := &translateReadBinding{p, sizes}
+ 	if useCache {
+-		cache.putDerived(c.ID, bound, int64(1024*len(p.index.Frames)+512*len(p.index.SourceTables)+len(c.Rep.Recipe)+112*len(c.Rep.Members)))
++		cache.putDerived(c.ID, bound, int64(1024*len(p.index.Frames)+512*len(p.index.SourceTables)+len(c.Rep.Recipe)+memberCost))
+ 	}
+ 	return bound, nil
+ }
+@@ -111730,10 +111749,16 @@
+ 		return err
+ 	}
+ 
+-	out, _, err := p.readContext(c.env.replayCtx, int(off), int(n), len(c.Rep.Recipe), func(id [32]byte) ([]byte, error) {
+-		size, ok := p.sizes[id]
+-		if !ok {
+-			return nil, errDeflateTranslate
++	out, _, err := p.readMembersContext(c.env.replayCtx, int(off), int(n), len(c.Rep.Recipe), func(i int, id [32]byte) ([]byte, error) {
++		var size int64
++		if p.sizes == nil {
++			size = c.Rep.Members[i].Size
++		} else {
++			var ok bool
++			size, ok = p.sizes[id]
++			if !ok {
++				return nil, errDeflateTranslate
++			}
+ 		}
+ 		if err := c.decodeWork().step(1); err != nil {
+ 			return nil, err

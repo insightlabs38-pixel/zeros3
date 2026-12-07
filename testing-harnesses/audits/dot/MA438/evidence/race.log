@@ -1,0 +1,13 @@
+=== RUN   TestMA429TranslateMemberBinding
+    ma429_translate_members_test.go:123: MA429 authenticated rep with 2212 members: whole and 256 concurrent 4KiB ranges exact
+--- PASS: TestMA429TranslateMemberBinding (5.83s)
+=== RUN   TestMA433TranslatedOrdinalFallback
+    ma433_translate_ordinal_test.go:44: MA433 authenticated ordered directory drops the map; disordered native read retains fallback; 2212 members and 342 whole/partial comparisons exact
+--- PASS: TestMA433TranslatedOrdinalFallback (2.08s)
+=== RUN   TestMA438TranslateVerifiedSize
+    ma438_translate_verified_size_test.go:42: MA438 2212 authenticated ordered members, same decoded bytes and 2188695 cache charge with or without redundant allocation
+--- PASS: TestMA438TranslateVerifiedSize (3.21s)
+=== RUN   TestGF7TranslatedAuthority
+--- PASS: TestGF7TranslatedAuthority (0.42s)
+PASS
+ok  	zeros3	12.591s

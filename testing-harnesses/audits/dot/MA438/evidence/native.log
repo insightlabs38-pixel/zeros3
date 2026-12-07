@@ -1,0 +1,76 @@
+=== RUN   TestMA428NativeTranslateSeek
+    ma428_translate_seek_test.go:127: MA428 real_gzip=false frames=7 payload=22 wire=831 whole/random/seam/silent-corruption/cancel exact
+    ma428_translate_seek_test.go:127: MA428 real_gzip=true frames=2049 payload=1332244 wire=90519 whole/random/seam/silent-corruption/cancel exact
+--- PASS: TestMA428NativeTranslateSeek (0.08s)
+=== RUN   TestMA429TranslateMemberBinding
+    ma429_translate_members_test.go:123: MA429 authenticated rep with 2212 members: whole and 256 concurrent 4KiB ranges exact
+--- PASS: TestMA429TranslateMemberBinding (0.20s)
+=== RUN   TestMA433TranslatedOrdinalFallback
+    ma433_translate_ordinal_test.go:44: MA433 authenticated ordered directory drops the map; disordered native read retains fallback; 2212 members and 342 whole/partial comparisons exact
+--- PASS: TestMA433TranslatedOrdinalFallback (0.10s)
+=== RUN   TestMA436ParquetWideSparseState
+=== RUN   TestMA436ParquetWideSparseState/dd_none.parquet
+    ma436_parquet_wide_state_test.go:45: MA436 authentic dd_none.parquet frames with 1024-column diagnostic shape: 52 exact paired ranges, unchanged component work
+=== RUN   TestMA436ParquetWideSparseState/dd_snappy.parquet
+    ma436_parquet_wide_state_test.go:45: MA436 authentic dd_snappy.parquet frames with 1024-column diagnostic shape: 52 exact paired ranges, unchanged component work
+=== RUN   TestMA436ParquetWideSparseState/dd_zstd.parquet
+    ma436_parquet_wide_state_test.go:45: MA436 authentic dd_zstd.parquet frames with 1024-column diagnostic shape: 52 exact paired ranges, unchanged component work
+=== RUN   TestMA436ParquetWideSparseState/pa_delta.parquet
+    ma436_parquet_wide_state_test.go:45: MA436 authentic pa_delta.parquet frames with 1024-column diagnostic shape: 52 exact paired ranges, unchanged component work
+=== RUN   TestMA436ParquetWideSparseState/pa_snappy_v1.parquet
+    ma436_parquet_wide_state_test.go:45: MA436 authentic pa_snappy_v1.parquet frames with 1024-column diagnostic shape: 52 exact paired ranges, unchanged component work
+=== RUN   TestMA436ParquetWideSparseState/pa_snappy_v2.parquet
+    ma436_parquet_wide_state_test.go:45: MA436 authentic pa_snappy_v2.parquet frames with 1024-column diagnostic shape: 52 exact paired ranges, unchanged component work
+=== RUN   TestMA436ParquetWideSparseState/pa_zstd_v1.parquet
+    ma436_parquet_wide_state_test.go:45: MA436 authentic pa_zstd_v1.parquet frames with 1024-column diagnostic shape: 52 exact paired ranges, unchanged component work
+--- PASS: TestMA436ParquetWideSparseState (1.17s)
+    --- PASS: TestMA436ParquetWideSparseState/dd_none.parquet (0.02s)
+    --- PASS: TestMA436ParquetWideSparseState/dd_snappy.parquet (0.05s)
+    --- PASS: TestMA436ParquetWideSparseState/dd_zstd.parquet (0.81s)
+    --- PASS: TestMA436ParquetWideSparseState/pa_delta.parquet (0.03s)
+    --- PASS: TestMA436ParquetWideSparseState/pa_snappy_v1.parquet (0.05s)
+    --- PASS: TestMA436ParquetWideSparseState/pa_snappy_v2.parquet (0.06s)
+    --- PASS: TestMA436ParquetWideSparseState/pa_zstd_v1.parquet (0.15s)
+=== RUN   TestMA437SSTPrefixPositions
+    ma437_sst_prefix_test.go:63: MA437 replays 32768 parsed blocks, exact whole/seams/tail and component work
+--- PASS: TestMA437SSTPrefixPositions (0.11s)
+=== RUN   TestMA438TranslateVerifiedSize
+    ma438_translate_verified_size_test.go:42: MA438 2212 authenticated ordered members, same decoded bytes and 2188695 cache charge with or without redundant allocation
+--- PASS: TestMA438TranslateVerifiedSize (0.14s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:151: P: 536 declarations, digest 2c4e8e454ba73a9a, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:151: E: 153 declarations, digest 46a14a237d863b23, escapes []
+    zeros3_df45_test.go:151: D: 153 declarations, digest 46a14a237d863b23, escapes []
+    zeros3_df45_test.go:151: N: 3495 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:151: O: 535 declarations, digest 2c4e8e454ba73a9a, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:151: S: 155 declarations, digest a59c44f0995639f9, escapes []
+    zeros3_df45_test.go:151: C: 121 declarations, digest b4f5f22b5e139227, escapes []
+    zeros3_df45_test.go:151: L: 3471 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:151: R: 69 declarations, digest 56b5639e9255236b, escapes []
+    zeros3_df45_test.go:151: K: 3471 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:151: F: 3993 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+--- PASS: TestDF45ProducerIdentity (4.26s)
+=== RUN   TestGF7TranslatedAuthority
+--- PASS: TestGF7TranslatedAuthority (0.04s)
+=== RUN   TestRepStructuredLabWireFidelity
+=== RUN   TestRepStructuredLabWireFidelity/rocksdb-zstd.sst
+=== RUN   TestRepStructuredLabWireFidelity/pebble-zstd.sst
+=== RUN   TestRepStructuredLabWireFidelity/dd_none.parquet
+=== RUN   TestRepStructuredLabWireFidelity/dd_snappy.parquet
+=== RUN   TestRepStructuredLabWireFidelity/dd_zstd.parquet
+=== RUN   TestRepStructuredLabWireFidelity/pa_delta.parquet
+=== RUN   TestRepStructuredLabWireFidelity/pa_snappy_v1.parquet
+=== RUN   TestRepStructuredLabWireFidelity/pa_snappy_v2.parquet
+=== RUN   TestRepStructuredLabWireFidelity/pa_zstd_v1.parquet
+--- PASS: TestRepStructuredLabWireFidelity (0.08s)
+    --- PASS: TestRepStructuredLabWireFidelity/rocksdb-zstd.sst (0.01s)
+    --- PASS: TestRepStructuredLabWireFidelity/pebble-zstd.sst (0.01s)
+    --- PASS: TestRepStructuredLabWireFidelity/dd_none.parquet (0.00s)
+    --- PASS: TestRepStructuredLabWireFidelity/dd_snappy.parquet (0.00s)
+    --- PASS: TestRepStructuredLabWireFidelity/dd_zstd.parquet (0.02s)
+    --- PASS: TestRepStructuredLabWireFidelity/pa_delta.parquet (0.00s)
+    --- PASS: TestRepStructuredLabWireFidelity/pa_snappy_v1.parquet (0.01s)
+    --- PASS: TestRepStructuredLabWireFidelity/pa_snappy_v2.parquet (0.01s)
+    --- PASS: TestRepStructuredLabWireFidelity/pa_zstd_v1.parquet (0.02s)
+PASS
+ok  	zeros3	6.198s

@@ -1,0 +1,71 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -111703,23 +111703,48 @@
+ 			return p, nil
+ 		}
+ 	}
+-	p, err := parseDeflateTranslate(c.Rep.Recipe)
++	// An exact pointer hit denotes the immutable object already validated by
++	// unmarshalRep, including its equal-size duplicate invariant.
++	checked := false
++	if useCache {
++		cache.mu.Lock()
++		entry, ok := cache.reps[c.ID]
++		checked = ok && entry.rep == c.Rep
++		cache.mu.Unlock()
++	}
++	bound, cost, err := translateParseBinding(c, checked)
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	if useCache {
++		cache.putDerived(c.ID, bound, cost)
++	}
++	return bound, nil
++}
++
++func translateParseBinding(c *repCall, checked bool) (*translateReadBinding, int64, error) {
++	p, err := parseDeflateTranslate(c.Rep.Recipe)
++	if err != nil {
++		return nil, 0, err
++	}
+ 	if int64(p.index.Size) != c.Rep.Size {
+-		return nil, errDeflateTranslate
++		return nil, 0, errDeflateTranslate
++	}
++	var sizes map[[32]byte]int64
++	if !checked {
++		sizes = make(map[[32]byte]int64, len(c.Rep.Members))
+ 	}
+-	sizes := make(map[[32]byte]int64, len(c.Rep.Members))
+ 	ordered := len(c.Rep.Members) == len(p.index.Sources)+len(p.index.Frames)
+ 	for i, m := range c.Rep.Members {
+ 		if m.Role != repStored || m.Size < 1 || m.Size > repDirectMax {
+-			return nil, errDeflateTranslate
++			return nil, 0, errDeflateTranslate
+ 		}
+-		if prior, ok := sizes[m.SHA]; ok && prior != m.Size {
+-			return nil, errDeflateTranslate
++		if sizes != nil {
++			if prior, ok := sizes[m.SHA]; ok && prior != m.Size {
++				return nil, 0, errDeflateTranslate
++			}
++			sizes[m.SHA] = m.Size
+ 		}
+-		sizes[m.SHA] = m.Size
+ 		if ordered {
+ 			if i < len(p.index.Sources) {
+ 				ordered = m.SHA == p.index.Sources[i] && m.Size == int64(p.index.SourceSizes[i])
+@@ -111734,10 +111759,8 @@
+ 		memberCost = 0
+ 	}
+ 	bound := &translateReadBinding{p, sizes}
+-	if useCache {
+-		cache.putDerived(c.ID, bound, int64(1024*len(p.index.Frames)+512*len(p.index.SourceTables)+len(c.Rep.Recipe)+memberCost))
+-	}
+-	return bound, nil
++	cost := int64(1024*len(p.index.Frames) + 512*len(p.index.SourceTables) + len(c.Rep.Recipe) + memberCost)
++	return bound, cost, nil
+ }
+ 
+ func deflateTranslateRead(c *repCall, off, n int64, w io.Writer) error {

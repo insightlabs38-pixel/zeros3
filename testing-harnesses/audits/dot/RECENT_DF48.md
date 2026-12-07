@@ -73,3 +73,6 @@ MA419–MA422 compose the exact symbol metadata, restart and normalized executab
 
 - MA436 uses partial-range Parquet replay state only for touched columns on a wide parsed directory. Apply [MA436](MA436/patches/selected.patch) after MA435. Exact source SHA-256 b491deb3b64db02af2280761b4bface8aa0e698f8307e03e8497b9a93f8b90b8.
 - MA437 advances physical and logical SST prefix positions in one allocation-free walk. Apply [MA437](MA437/patches/selected.patch) after MA436. Exact source SHA-256 37925a5833b8f6285d0e44075fc07d83997502fefca843ab009dd3ecf6212526.
+
+- Selected MA433 maps canonical translation components by validated member ordinal. Apply [MA433](MA433/patches/selected.patch) after MA437. Exact source SHA-256 33436420f6de8dc0553391f6c4a30ea7871c0412d62ea262895eddc3ebf6521c.
+- Selected MA438 relies on existing duplicate-size proof only for the exact immutable verified cached object; other objects retain the explicit check. Apply [MA438](MA438/patches/selected.patch) after MA433. Exact source SHA-256 229105db93e62e24c2b069c8231af167fb33575138a02b670ba0db3bce5875e9.

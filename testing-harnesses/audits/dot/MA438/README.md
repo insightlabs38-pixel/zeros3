@@ -1,0 +1,7 @@
+# MA438: borrow the structural validation of a verified translation object
+
+The general representation parser already rejects conflicting sizes for duplicate stored digests. On a derived-cache miss, test for exact pointer identity at the verified representation cache entry, not just the claimed digest. If that proof is present and the members are canonically ordered, the decoder need not rebuild the same temporary validation map. A noncanonical member order still needs its lookup map; an unverified, uncached or different parsed object still gets the full duplicate check. Cache eviction can only send a read to the old validation path.
+
+Native controls compared the verified and explicitly revalidated 2,212-member bindings, kept the same charge and exact bytes, and refused a different, conflicting pointer claiming the valid digest before any derived hit. MA433 also preserved reordered fallback and existing range component proofs. In three cold parser diagnostics, median 4,141,778 → 3,926,538 B/op with noisy timing; the approximately 215 KB reduction is transient and is separate from MA433's avoided resident map. The cache accounting remains bounded. No change to stored recipe, verification or I/O.
+
+Exact selected MA433 and MA438 apply in that order after MA437. With the included tests and earlier MA428 fixture, the cumulative engine passed native translated and structured tests, focused race, DF45, standalone vet/build and source reconstruction.
