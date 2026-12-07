@@ -1,7 +1,9 @@
 # DF50 · Unified cache lifecycle, precise invalidation, compositional reuse
 
-**Verdict: see LEDGER close line.** Two mechanisms adopted, both confirmed on frozen holdouts; the compositional
-question for P was answered by measurement (retrospective over 26 releases), not by a new format.
+**Verdict: DF50_PARTIAL.** Two mechanisms adopted and confirmed on frozen holdouts with every mandatory lane
+green. Partial because the compositional question for P was answered by measurement only (no logical/physical
+split built, handed to DF51), the churn rule R8 was not exercised by its holdout family, and the authority
+generation that guards authority-derived entries is store-global.
 [Design](DESIGN.md) · [Method](METHOD.md) · [Frozen rules](FROZEN.md) · [Ledger](LEDGER.md) ·
 [Ideas](IDEAS.md) · [Reproduce](REPRODUCE.md) · [Handoff](HANDOFF.md)
 
@@ -41,7 +43,8 @@ onto bodies outlived a precise purge point. They now carry the authority generat
 - `fast` PASS. Strict root-qualify PASS: 2304 = 2056 pass + 248 policy skip; +9 DF50 tests, none removed,
   no PASS->SKIP (`raw/qual`); costs and baseline refreshed.
 - Authority PASS, no acknowledgement: hook 1947 + 237, native 109 + 11; G1 ledger exit 0 (314 tests, 36 inv.).
-- Targeted race, static, compatibility with the DF49 binary: see LEDGER. Mutants 16/16 killed.
+- Targeted race 100 selected: 99 pass + 1 env-gated skip. Static PASS (stdlib only; reproducible -trimpath
+  build). DF49 and DF50 binaries alternating on one store: every verify -deep clean. Mutants 16/16 killed.
 - NOT RUN: fuzz (no parser of untrusted input or format), SIGKILL (no durable state), full race, WAN/real cloud.
 
 ## Costs and limits

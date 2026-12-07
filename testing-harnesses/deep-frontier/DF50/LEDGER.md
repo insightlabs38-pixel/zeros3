@@ -5,6 +5,30 @@
 - Frozen main 2ac9caba (untouched). Toolchain go1.27.0.
 - Run token: b4680ec8b4a57aa6ddd7395d6d3303fd (claimed 2026-12-07T10:25:34Z, lease 45 min)
 
+## Reconciliation (at claim)
+- DF49 close a43758fb DF49_PARTIAL: live graph adopted; open D49-I1 (authority stores), D49-I3 (rotation,
+  owner decision). DF48 README/LEDGER (plain memo) are authoritative over the DF45-48 HANDOFF row (compact memo
+  rejected); DF46's unrestricted cold-carry figure is not a baseline (DF47 repair). Carried DF50 inputs:
+  D48-I3 (wholesale purge on prune), D45-I7 (deleted-content plan entries), D45-I5 (stale table), D45-I1 (prices
+  in P). Highest-cost mechanism found: the per-prune wholesale purge of content-keyed serving caches, paid by
+  every maintenance pass of a store with retention and overwrites; the suggested P/price factoring did not
+  survive reconciliation (0 pricing-only P invalidations in 26 releases).
+
+## Decision ledger
+- D50-A1 serving caches are content-keyed; only descriptors are physical (inventory, DESIGN.md).
+- D50-A2 prune is the only reference-removal path; restore re-references a retained row's digest.
+- D50-A3 the canonical build has no VCS stamp; D45-I5 reproduced (raw/phaseA/stale-incumbent*).
+- D50-A4 retrospective: P invalidations by cause (raw/phaseA/areas.txt); pricing-only 0 of 14.
+- D50-D1 adopted: precise purge by exact retirement + tags + fences + tombstone ring (h50).
+- D50-D1b adopted after the authority lane: authority-generation and presence eviction (h50b).
+- D50-D2 adopted: embedded-source token digest gate on the producer table (R7, h50 and h50b).
+- D50-R1 rejected in design: survive-one-purge-point age rule for programs (no incumbent bound existed:
+  online passes never purged; only prunes did).
+- D50-R2 rejected in design: three-window retirement log without a ring (a stalled reader across purge points
+  could reinsert a retired digest).
+- D50-N1 not built, measured: logical/physical split of P (2-3 of 14) -> DF51; admission-plumbing cut (1 of 14),
+  policy-by-value (2-3 of 14) -> DF51; pricing split closed (D50-I4).
+
 ## Milestones
 - 2026-12-07T10:25:34Z claim
 - 2026-12-07T10:27:45Z heartbeat (reconciliation: serving-cache inventory, purge sites)
@@ -50,3 +74,19 @@
 - 2026-12-07T12:57:16Z authority PASS (hook 1947+237, native 109+11, no ack), G1 ledger exit 0; targeted race next
 - 2026-12-07T13:02:55Z targeted race 100: 99 pass + 1 skip; README draft; static + compat next
 - 2026-12-07T13:04:24Z static PASS (reproducible 9de3c918), DF49<->DF50 compat alternation clean
+- Duet at close: audit/df-f7-f14 711cd5fd (F23 COMPLETE: remote I/O; F24 active). Nothing on cache lifecycle;
+  F23-013 (serve ignores ?versionId on DELETE) is outside DF50's paths; nothing imported.
+- Qualification at final source de677b0e (h50b engine 30c6e903 + source-map comments; zeros3_df50_test.go
+  5dc7a51f, test binary 004215cb, production binary 5419cfa2):
+  fast PASS (raw/fast); root-qualify strict PASS 2304 = 2056 + 248, +9 DF50 tests, none removed, no
+  PASS->non-pass (raw/qual, added-removed.txt), costs-normal(.meta).json and baseline-normal.tsv refreshed;
+  authority PASS without acknowledgement: hook 1947 + 237, native 109 + 11 (67 reused from the same binary
+  identity); G1 ledger exit 0, 314 tests, 36 invariants (raw/authority; a first ledger invocation with a wrong
+  argument order was overwritten by the correct run); targeted race 100 selected: 99 pass + 1 env-gated
+  benchmark skip (raw/race); static PASS: gofmt, vet, stdlib only (new imports embed, go/scanner, go/token),
+  CGO_ENABLED=0 -trimpath build 31.1 MB, reproducible 9de3c918, source maps, identity of 23 commits, 0 trailers
+  (raw/static.txt); DF49<->DF50 binaries alternating optimize -apply / optimize / verify -deep on one store: all
+  verify clean, 30/30 bodies (raw/compat). Mutants 16/16 (raw/mutants-dev4.txt).
+- NOT RUN: fuzz (no parser of untrusted input, no format), SIGKILL (no durable state), full race, multi-hour
+  lab, WAN and real cloud (no remote path changed).
+- 2026-12-07T13:05:14Z close: DF50_PARTIAL (lease released)
