@@ -1,0 +1,21 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -663,10 +663,14 @@
+ func cdcScan(d []byte, i, end int, hash uint64, mask uint64) (int, uint64) {
+ 	for ; i+4 <= end; i += 4 {
+ 		b := d[i : i+4 : i+4]
+-		h0 := (hash << 1) + gearTable[b[0]]
+-		h1 := (h0 << 1) + gearTable[b[1]]
+-		h2 := (h1 << 1) + gearTable[b[2]]
+-		h3 := (h2 << 1) + gearTable[b[3]]
++		a, b1, c, d1 := gearTable[b[0]], gearTable[b[1]], gearTable[b[2]], gearTable[b[3]]
++		pair := (a << 1) + b1
++		h0 := (hash << 1) + a
++		h1 := (hash << 2) + pair
++		h2 := (h1 << 1) + c
++		// Unsigned addition distributes over these shifts modulo 2^64.
++		// Advance the loop state without depending on h0, h1, then h2.
++		h3 := (hash << 4) + (pair << 2) + (c << 1) + d1
+ 		if h0&mask == 0 {
+ 			return i, h0
+ 		}

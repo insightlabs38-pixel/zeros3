@@ -1,0 +1,289 @@
+, error)}.next]
+    zeros3_df45_test.go:151: K: 3452 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:151: L: 3452 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:151: R: 66 declarations, digest 9dba72bc444a3c57, escapes []
+    zeros3_df45_test.go:151: C: 121 declarations, digest b4f5f22b5e139227, escapes []
+    zeros3_df45_test.go:151: F: 3968 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:151: P: 531 declarations, digest eef039e67b8fe897, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:151: O: 530 declarations, digest eef039e67b8fe897, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:151: S: 152 declarations, digest 537f415012315a45, escapes []
+    zeros3_df45_test.go:151: E: 150 declarations, digest cf8fafe37559ac86, escapes []
+    zeros3_df45_test.go:151: D: 150 declarations, digest cf8fafe37559ac86, escapes []
+--- PASS: TestDF45ProducerIdentity (3.93s)
+=== RUN   TestP1A_PipelinedIngestMatchesSerial
+--- PASS: TestP1A_PipelinedIngestMatchesSerial (1.56s)
+=== RUN   TestCDC_Deterministic
+--- PASS: TestCDC_Deterministic (0.01s)
+=== RUN   TestCDC_EmptyInput
+--- PASS: TestCDC_EmptyInput (0.00s)
+=== RUN   TestCDC_TinyInput
+--- PASS: TestCDC_TinyInput (0.00s)
+=== RUN   TestCDC_MinMaxBounds
+--- PASS: TestCDC_MinMaxBounds (0.02s)
+=== RUN   TestCDC_ForcedMaximumOccurs
+--- PASS: TestCDC_ForcedMaximumOccurs (0.16s)
+=== RUN   TestCDC_ExactBoundarySizeInputs
+=== RUN   TestCDC_ExactBoundarySizeInputs/n=0
+=== RUN   TestCDC_ExactBoundarySizeInputs/n=1
+=== RUN   TestCDC_ExactBoundarySizeInputs/n=16383
+=== RUN   TestCDC_ExactBoundarySizeInputs/n=16384
+=== RUN   TestCDC_ExactBoundarySizeInputs/n=16385
+=== RUN   TestCDC_ExactBoundarySizeInputs/n=65536
+=== RUN   TestCDC_ExactBoundarySizeInputs/n=262143
+=== RUN   TestCDC_ExactBoundarySizeInputs/n=262144
+=== RUN   TestCDC_ExactBoundarySizeInputs/n=262145
+--- PASS: TestCDC_ExactBoundarySizeInputs (0.00s)
+    --- PASS: TestCDC_ExactBoundarySizeInputs/n=0 (0.00s)
+    --- PASS: TestCDC_ExactBoundarySizeInputs/n=1 (0.00s)
+    --- PASS: TestCDC_ExactBoundarySizeInputs/n=16383 (0.00s)
+    --- PASS: TestCDC_ExactBoundarySizeInputs/n=16384 (0.00s)
+    --- PASS: TestCDC_ExactBoundarySizeInputs/n=16385 (0.00s)
+    --- PASS: TestCDC_ExactBoundarySizeInputs/n=65536 (0.00s)
+    --- PASS: TestCDC_ExactBoundarySizeInputs/n=262143 (0.00s)
+    --- PASS: TestCDC_ExactBoundarySizeInputs/n=262144 (0.00s)
+    --- PASS: TestCDC_ExactBoundarySizeInputs/n=262145 (0.00s)
+=== RUN   TestCDC_RepetitiveData
+--- PASS: TestCDC_RepetitiveData (0.01s)
+=== RUN   TestCDC_MeanChunkSizePlausible
+--- PASS: TestCDC_MeanChunkSizePlausible (0.04s)
+=== RUN   TestCDC_EditLocalityBeatsFixedSizeChunking
+    zeros3_test.go:609: 1-byte insert into a 4194304-byte object: CDC touched 2 chunks, fixed-64KiB touched 65 chunks
+--- PASS: TestCDC_EditLocalityBeatsFixedSizeChunking (0.03s)
+=== RUN   TestCDC_V1GoldenBoundaries
+=== RUN   TestCDC_V1GoldenBoundaries/random8MiB/whole
+=== RUN   TestCDC_V1GoldenBoundaries/random8MiB/irregular
+=== RUN   TestCDC_V1GoldenBoundaries/repetitive4MiB/whole
+=== RUN   TestCDC_V1GoldenBoundaries/repetitive4MiB/irregular
+=== RUN   TestCDC_V1GoldenBoundaries/mixed3MiB/whole
+=== RUN   TestCDC_V1GoldenBoundaries/mixed3MiB/irregular
+--- PASS: TestCDC_V1GoldenBoundaries (0.13s)
+    --- PASS: TestCDC_V1GoldenBoundaries/random8MiB/whole (0.05s)
+    --- PASS: TestCDC_V1GoldenBoundaries/random8MiB/irregular (0.01s)
+    --- PASS: TestCDC_V1GoldenBoundaries/repetitive4MiB/whole (0.02s)
+    --- PASS: TestCDC_V1GoldenBoundaries/repetitive4MiB/irregular (0.01s)
+    --- PASS: TestCDC_V1GoldenBoundaries/mixed3MiB/whole (0.01s)
+    --- PASS: TestCDC_V1GoldenBoundaries/mixed3MiB/irregular (0.01s)
+=== RUN   TestIngest_Matrix
+=== RUN   TestIngest_Matrix/random/0/whole
+=== RUN   TestIngest_Matrix/random/0/onebyte
+=== RUN   TestIngest_Matrix/random/0/half
+=== RUN   TestIngest_Matrix/random/0/irregular
+=== RUN   TestIngest_Matrix/random/0/dataerr
+=== RUN   TestIngest_Matrix/random/1/whole
+=== RUN   TestIngest_Matrix/random/1/onebyte
+=== RUN   TestIngest_Matrix/random/1/half
+=== RUN   TestIngest_Matrix/random/1/irregular
+=== RUN   TestIngest_Matrix/random/1/dataerr
+=== RUN   TestIngest_Matrix/random/16383/whole
+=== RUN   TestIngest_Matrix/random/16383/onebyte
+=== RUN   TestIngest_Matrix/random/16383/half
+=== RUN   TestIngest_Matrix/random/16383/irregular
+=== RUN   TestIngest_Matrix/random/16383/dataerr
+=== RUN   TestIngest_Matrix/random/16384/whole
+=== RUN   TestIngest_Matrix/random/16384/onebyte
+=== RUN   TestIngest_Matrix/random/16384/half
+=== RUN   TestIngest_Matrix/random/16384/irregular
+=== RUN   TestIngest_Matrix/random/16384/dataerr
+=== RUN   TestIngest_Matrix/random/16385/whole
+=== RUN   TestIngest_Matrix/random/16385/onebyte
+=== RUN   TestIngest_Matrix/random/16385/half
+=== RUN   TestIngest_Matrix/random/16385/irregular
+=== RUN   TestIngest_Matrix/random/16385/dataerr
+=== RUN   TestIngest_Matrix/random/65536/whole
+=== RUN   TestIngest_Matrix/random/65536/onebyte
+=== RUN   TestIngest_Matrix/random/65536/half
+=== RUN   TestIngest_Matrix/random/65536/irregular
+=== RUN   TestIngest_Matrix/random/65536/dataerr
+=== RUN   TestIngest_Matrix/random/262143/whole
+=== RUN   TestIngest_Matrix/random/262143/onebyte
+=== RUN   TestIngest_Matrix/random/262143/half
+=== RUN   TestIngest_Matrix/random/262143/irregular
+=== RUN   TestIngest_Matrix/random/262143/dataerr
+=== RUN   TestIngest_Matrix/random/262144/whole
+=== RUN   TestIngest_Matrix/random/262144/onebyte
+=== RUN   TestIngest_Matrix/random/262144/half
+=== RUN   TestIngest_Matrix/random/262144/irregular
+=== RUN   TestIngest_Matrix/random/262144/dataerr
+=== RUN   TestIngest_Matrix/random/262145/whole
+=== RUN   TestIngest_Matrix/random/262145/onebyte
+=== RUN   TestIngest_Matrix/random/262145/half
+=== RUN   TestIngest_Matrix/random/262145/irregular
+=== RUN   TestIngest_Matrix/random/262145/dataerr
+=== RUN   TestIngest_Matrix/random/524301/whole
+=== RUN   TestIngest_Matrix/random/524301/onebyte
+=== RUN   TestIngest_Matrix/random/524301/half
+=== RUN   TestIngest_Matrix/random/524301/irregular
+=== RUN   TestIngest_Matrix/random/524301/dataerr
+=== RUN   TestIngest_Matrix/random/3158073/whole
+=== RUN   TestIngest_Matrix/random/3158073/onebyte
+=== RUN   TestIngest_Matrix/random/3158073/half
+=== RUN   TestIngest_Matrix/random/3158073/irregular
+=== RUN   TestIngest_Matrix/random/3158073/dataerr
+=== RUN   TestIngest_Matrix/repeat/0/whole
+=== RUN   TestIngest_Matrix/repeat/0/onebyte
+=== RUN   TestIngest_Matrix/repeat/0/half
+=== RUN   TestIngest_Matrix/repeat/0/irregular
+=== RUN   TestIngest_Matrix/repeat/0/dataerr
+=== RUN   TestIngest_Matrix/repeat/1/whole
+=== RUN   TestIngest_Matrix/repeat/1/onebyte
+=== RUN   TestIngest_Matrix/repeat/1/half
+=== RUN   TestIngest_Matrix/repeat/1/irregular
+=== RUN   TestIngest_Matrix/repeat/1/dataerr
+=== RUN   TestIngest_Matrix/repeat/16383/whole
+=== RUN   TestIngest_Matrix/repeat/16383/onebyte
+=== RUN   TestIngest_Matrix/repeat/16383/half
+=== RUN   TestIngest_Matrix/repeat/16383/irregular
+=== RUN   TestIngest_Matrix/repeat/16383/dataerr
+=== RUN   TestIngest_Matrix/repeat/16384/whole
+=== RUN   TestIngest_Matrix/repeat/16384/onebyte
+=== RUN   TestIngest_Matrix/repeat/16384/half
+=== RUN   TestIngest_Matrix/repeat/16384/irregular
+=== RUN   TestIngest_Matrix/repeat/16384/dataerr
+=== RUN   TestIngest_Matrix/repeat/16385/whole
+=== RUN   TestIngest_Matrix/repeat/16385/onebyte
+=== RUN   TestIngest_Matrix/repeat/16385/half
+=== RUN   TestIngest_Matrix/repeat/16385/irregular
+=== RUN   TestIngest_Matrix/repeat/16385/dataerr
+=== RUN   TestIngest_Matrix/repeat/65536/whole
+=== RUN   TestIngest_Matrix/repeat/65536/onebyte
+=== RUN   TestIngest_Matrix/repeat/65536/half
+=== RUN   TestIngest_Matrix/repeat/65536/irregular
+=== RUN   TestIngest_Matrix/repeat/65536/dataerr
+=== RUN   TestIngest_Matrix/repeat/262143/whole
+=== RUN   TestIngest_Matrix/repeat/262143/onebyte
+=== RUN   TestIngest_Matrix/repeat/262143/half
+=== RUN   TestIngest_Matrix/repeat/262143/irregular
+=== RUN   TestIngest_Matrix/repeat/262143/dataerr
+=== RUN   TestIngest_Matrix/repeat/262144/whole
+=== RUN   TestIngest_Matrix/repeat/262144/onebyte
+=== RUN   TestIngest_Matrix/repeat/262144/half
+=== RUN   TestIngest_Matrix/repeat/262144/irregular
+=== RUN   TestIngest_Matrix/repeat/262144/dataerr
+=== RUN   TestIngest_Matrix/repeat/262145/whole
+=== RUN   TestIngest_Matrix/repeat/262145/onebyte
+=== RUN   TestIngest_Matrix/repeat/262145/half
+=== RUN   TestIngest_Matrix/repeat/262145/irregular
+=== RUN   TestIngest_Matrix/repeat/262145/dataerr
+=== RUN   TestIngest_Matrix/repeat/524301/whole
+=== RUN   TestIngest_Matrix/repeat/524301/onebyte
+=== RUN   TestIngest_Matrix/repeat/524301/half
+=== RUN   TestIngest_Matrix/repeat/524301/irregular
+=== RUN   TestIngest_Matrix/repeat/524301/dataerr
+=== RUN   TestIngest_Matrix/repeat/3158073/whole
+=== RUN   TestIngest_Matrix/repeat/3158073/onebyte
+=== RUN   TestIngest_Matrix/repeat/3158073/half
+=== RUN   TestIngest_Matrix/repeat/3158073/irregular
+=== RUN   TestIngest_Matrix/repeat/3158073/dataerr
+--- PASS: TestIngest_Matrix (0.65s)
+    --- PASS: TestIngest_Matrix/random/0/whole (0.01s)
+    --- PASS: TestIngest_Matrix/random/0/onebyte (0.00s)
+    --- PASS: TestIngest_Matrix/random/0/half (0.00s)
+    --- PASS: TestIngest_Matrix/random/0/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/random/0/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/random/1/whole (0.00s)
+    --- PASS: TestIngest_Matrix/random/1/onebyte (0.00s)
+    --- PASS: TestIngest_Matrix/random/1/half (0.00s)
+    --- PASS: TestIngest_Matrix/random/1/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/random/1/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/random/16383/whole (0.00s)
+    --- PASS: TestIngest_Matrix/random/16383/onebyte (0.00s)
+    --- PASS: TestIngest_Matrix/random/16383/half (0.00s)
+    --- PASS: TestIngest_Matrix/random/16383/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/random/16383/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/random/16384/whole (0.00s)
+    --- PASS: TestIngest_Matrix/random/16384/onebyte (0.00s)
+    --- PASS: TestIngest_Matrix/random/16384/half (0.00s)
+    --- PASS: TestIngest_Matrix/random/16384/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/random/16384/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/random/16385/whole (0.00s)
+    --- PASS: TestIngest_Matrix/random/16385/onebyte (0.00s)
+    --- PASS: TestIngest_Matrix/random/16385/half (0.00s)
+    --- PASS: TestIngest_Matrix/random/16385/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/random/16385/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/random/65536/whole (0.00s)
+    --- PASS: TestIngest_Matrix/random/65536/onebyte (0.00s)
+    --- PASS: TestIngest_Matrix/random/65536/half (0.00s)
+    --- PASS: TestIngest_Matrix/random/65536/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/random/65536/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/random/262143/whole (0.01s)
+    --- PASS: TestIngest_Matrix/random/262143/onebyte (0.01s)
+    --- PASS: TestIngest_Matrix/random/262143/half (0.00s)
+    --- PASS: TestIngest_Matrix/random/262143/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/random/262143/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/random/262144/whole (0.01s)
+    --- PASS: TestIngest_Matrix/random/262144/onebyte (0.00s)
+    --- PASS: TestIngest_Matrix/random/262144/half (0.00s)
+    --- PASS: TestIngest_Matrix/random/262144/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/random/262144/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/random/262145/whole (0.01s)
+    --- PASS: TestIngest_Matrix/random/262145/onebyte (0.01s)
+    --- PASS: TestIngest_Matrix/random/262145/half (0.00s)
+    --- PASS: TestIngest_Matrix/random/262145/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/random/262145/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/random/524301/whole (0.01s)
+    --- PASS: TestIngest_Matrix/random/524301/onebyte (0.01s)
+    --- PASS: TestIngest_Matrix/random/524301/half (0.00s)
+    --- PASS: TestIngest_Matrix/random/524301/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/random/524301/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/random/3158073/whole (0.04s)
+    --- PASS: TestIngest_Matrix/random/3158073/onebyte (0.04s)
+    --- PASS: TestIngest_Matrix/random/3158073/half (0.02s)
+    --- PASS: TestIngest_Matrix/random/3158073/irregular (0.02s)
+    --- PASS: TestIngest_Matrix/random/3158073/dataerr (0.02s)
+    --- PASS: TestIngest_Matrix/repeat/0/whole (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/0/onebyte (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/0/half (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/0/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/0/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/1/whole (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/1/onebyte (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/1/half (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/1/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/1/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/16383/whole (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/16383/onebyte (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/16383/half (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/16383/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/16383/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/16384/whole (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/16384/onebyte (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/16384/half (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/16384/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/16384/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/16385/whole (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/16385/onebyte (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/16385/half (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/16385/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/16385/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/65536/whole (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/65536/onebyte (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/65536/half (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/65536/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/65536/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/262143/whole (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/262143/onebyte (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/262143/half (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/262143/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/262143/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/262144/whole (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/262144/onebyte (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/262144/half (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/262144/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/262144/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/262145/whole (0.01s)
+    --- PASS: TestIngest_Matrix/repeat/262145/onebyte (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/262145/half (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/262145/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/262145/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/524301/whole (0.01s)
+    --- PASS: TestIngest_Matrix/repeat/524301/onebyte (0.01s)
+    --- PASS: TestIngest_Matrix/repeat/524301/half (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/524301/irregular (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/524301/dataerr (0.00s)
+    --- PASS: TestIngest_Matrix/repeat/3158073/whole (0.03s)
+    --- PASS: TestIngest_Matrix/repeat/3158073/onebyte (0.04s)
+    --- PASS: TestIngest_Matrix/repeat/3158073/half (0.02s)
+    --- PASS: TestIngest_Matrix/repeat/3158073/irregular (0.02s)
+    --- PASS: TestIngest_Matrix/repeat/3158073/dataerr (0.02s)
+PASS
+ok  	zeros3	9.092s

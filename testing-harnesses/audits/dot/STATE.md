@@ -1,5 +1,5 @@
 # Audit checkpoint
-- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T01:45:24Z; lease until 2026-12-07T02:30:24Z.
-- Selected exact MA273 on closed DF46: d1a68c6f0fd82ef53566ddc62531ba71a3033e40b1a3b00a15eb94b9cbce0c32.
-- LR166 complete: exact digest-extent distinction, native measured stages, independent lanes.
-- MA276 frozen Gear recurrence pending full check read-back; MA277 wider recurrence comparison. DF47 root qualification active, no explicit close yet.
+- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T01:46:32Z; lease until 2026-12-07T02:31:32Z.
+- Selected exact MA276 on closed DF46: 7a814bf38b7d166fe128b638699cce9319b21a8a073cc3a70df36ec8e1b564e0.
+- MA276 complete: exact frozen Gear four-byte recurrence; all boundary, CRC producer, race, standalone checks pass.
+- MA277 wider groups negative; MA278 whole ingest paired native qualification. DF47 root qualified but remains active until explicit close.
