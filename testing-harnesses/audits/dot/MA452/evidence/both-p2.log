@@ -1,0 +1,38 @@
+=== RUN   TestMA450NativeRebuildAllocation
+MA450 {"alloc_B":10574720,"chunks":4096,"graph_B":688192,"lane":"mark","manifest_cap":4096,"manifests":4096,"ns":18009592,"pass":0}
+MA450 {"alloc_B":10368920,"chunks":4096,"graph_B":688192,"lane":"mark","manifest_cap":4096,"manifests":4096,"ns":15632653,"pass":1}
+MA450 {"alloc_B":10369768,"chunks":4096,"graph_B":688192,"lane":"mark","manifest_cap":4096,"manifests":4096,"ns":14999995,"pass":2}
+MA450 {"alloc_B":10369480,"chunks":4096,"graph_B":688192,"lane":"mark","manifest_cap":4096,"manifests":4096,"ns":15824928,"pass":3}
+--- PASS: TestMA450NativeRebuildAllocation (0.34s)
+=== RUN   TestMA450BuilderAllocation
+=== RUN   TestMA450BuilderAllocation/uniform
+MA450 {"alloc_B":22216336,"chunks":65536,"graph_B":10616832,"lane":"uniform","manifest_cap":65536,"manifests":65536,"ns":36147906,"pass":0}
+MA450 {"alloc_B":22216336,"chunks":65536,"graph_B":10616832,"lane":"uniform","manifest_cap":65536,"manifests":65536,"ns":41386468,"pass":1}
+MA450 {"alloc_B":22216336,"chunks":65536,"graph_B":10616832,"lane":"uniform","manifest_cap":65536,"manifests":65536,"ns":29626034,"pass":2}
+=== RUN   TestMA450BuilderAllocation/above-cap
+MA450 {"alloc_B":167397624,"chunks":262144,"graph_B":42795008,"lane":"above-cap","manifest_cap":263424,"manifests":262144,"ns":236882573,"pass":0}
+MA450 {"alloc_B":167397624,"chunks":262144,"graph_B":42795008,"lane":"above-cap","manifest_cap":263424,"manifests":262144,"ns":233341643,"pass":1}
+MA450 {"alloc_B":167397624,"chunks":262144,"graph_B":42795008,"lane":"above-cap","manifest_cap":263424,"manifests":262144,"ns":701367641,"pass":2}
+=== RUN   TestMA450BuilderAllocation/shared-basis
+MA450 {"alloc_B":15248912,"chunks":4096,"graph_B":14401536,"lane":"shared-basis","manifest_cap":131072,"manifests":131072,"ns":63535913,"pass":0}
+MA450 {"alloc_B":15248912,"chunks":4096,"graph_B":14401536,"lane":"shared-basis","manifest_cap":131072,"manifests":131072,"ns":66324505,"pass":1}
+MA450 {"alloc_B":15248912,"chunks":4096,"graph_B":14401536,"lane":"shared-basis","manifest_cap":131072,"manifests":131072,"ns":70375020,"pass":2}
+--- PASS: TestMA450BuilderAllocation (2.31s)
+    --- PASS: TestMA450BuilderAllocation/uniform (0.20s)
+    --- PASS: TestMA450BuilderAllocation/above-cap (1.73s)
+    --- PASS: TestMA450BuilderAllocation/shared-basis (0.38s)
+=== RUN   TestMA452GraphTableHitAtHalfCapacity
+=== RUN   TestMA452GraphTableHitAtHalfCapacity/8
+MA452 {"B_hit_stream":0,"after_hits_slots":16,"before_slots":16,"candidate":true,"n":8,"ns_hit_stream":551}
+=== RUN   TestMA452GraphTableHitAtHalfCapacity/256
+MA452 {"B_hit_stream":0,"after_hits_slots":512,"before_slots":512,"candidate":true,"n":256,"ns_hit_stream":9434}
+=== RUN   TestMA452GraphTableHitAtHalfCapacity/65536
+MA452 {"B_hit_stream":0,"after_hits_slots":131072,"before_slots":131072,"candidate":true,"n":65536,"ns_hit_stream":4212324}
+=== RUN   TestMA452GraphTableHitAtHalfCapacity/262144
+MA452 {"B_hit_stream":0,"after_hits_slots":524288,"before_slots":524288,"candidate":true,"n":262144,"ns_hit_stream":32744839}
+--- PASS: TestMA452GraphTableHitAtHalfCapacity (0.17s)
+    --- PASS: TestMA452GraphTableHitAtHalfCapacity/8 (0.00s)
+    --- PASS: TestMA452GraphTableHitAtHalfCapacity/256 (0.00s)
+    --- PASS: TestMA452GraphTableHitAtHalfCapacity/65536 (0.02s)
+    --- PASS: TestMA452GraphTableHitAtHalfCapacity/262144 (0.15s)
+PASS

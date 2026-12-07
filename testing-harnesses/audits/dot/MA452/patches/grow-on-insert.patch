@@ -1,0 +1,14 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -31315,6 +31315,11 @@
+ // slot returns the position of sum, inserting it with count zero.
+ func (t *rcTable) slot(sum [32]byte) int {
+ 	if 2*(len(t.keys)+1) > len(t.slots) {
++		// A known identity does not consume a slot, even when its count
++		// temporarily reached zero. Grow only for a new identity.
++		if i := t.find(sum); i >= 0 {
++			return i
++		}
+ 		t.grow()
+ 	}
+ 	for h := t.hash(&sum) & t.mask; ; h = (h + 1) & t.mask {

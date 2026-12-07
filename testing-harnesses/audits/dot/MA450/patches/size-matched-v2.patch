@@ -1,0 +1,60 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -31651,8 +31651,18 @@
+ 
+ // graphBuilder collects a graph from a full scan's merge (reachOpts.graph).
+ type graphBuilder struct {
+-	g   *liveGraph
+-	bad string
++	g            *liveGraph
++	bad          string
++	manifestHint int // bounded distinct UUIDs from the existing full scan
++}
++
++func (b *graphBuilder) reserveManifests(uuids int) {
++	// Unique manifest UUIDs are an upper bound on distinct graph manifests.
++	// Keep the eager budget bounded, and wait for one verified graph root
++	// before allocating. No estimate is used for chunk identities.
++	if uuids <= 1<<17 {
++		b.manifestHint = uuids
++	}
+ }
+ 
+ // root adds one persistent root whose manifest v the scan verified.
+@@ -31661,6 +31671,13 @@
+ 		return
+ 	}
+ 	g := b.g
++	if b.manifestHint > 0 && len(g.mans.keys) == 0 {
++		g.mans = newRCTable(b.manifestHint, true)
++		if _, ok := nsParseUUID(id); ok {
++			g.uuids = make(map[[16]byte]uint32, b.manifestHint)
++		}
++		b.manifestHint = 0
++	}
+ 	p := g.mans.slot(sha)
+ 	first := g.mans.cnt[p] == 0
+ 	if !g.mans.add(p, 1) || !g.addUUID(id, 1) {
+@@ -32587,6 +32604,9 @@
+ 			refs[ui]++
+ 		}
+ 	}
++	if o.graph != nil {
++		o.graph.reserveManifests(len(uniq))
++	}
+ 	verdicts := make([]*reachManifest, len(uniq))
+ 	res.ReferencedManifests = make(map[string]bool, len(uniq))
+ 	res.ManifestSHA = make(map[string][32]byte, len(uniq))
+@@ -39221,11 +39241,7 @@
+ 		rep.GraphBytes = s.graph.bytes()
+ 		return rr, nil
+ 	}
+-	n := 0
+-	if g := s.graph; g != nil {
+-		n = g.mans.live
+-	}
+-	b := &graphBuilder{g: newLiveGraph(n)}
++	b := &graphBuilder{g: newLiveGraph(0)}
+ 	rr, err := s.reachabilityScanOpts(reachOpts{mark: mk, graph: b})
+ 	if err != nil {
+ 		s.graphDrop()
