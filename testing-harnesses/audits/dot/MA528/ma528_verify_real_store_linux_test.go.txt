@@ -1,0 +1,105 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"testing"
+	"time"
+)
+
+var ma528Cells = []string{"compact-flat", "json-flat", "compact-sealed"}
+
+func TestMA528Generate(t *testing.T) {
+	dir := os.Getenv("MA528_DATA")
+	if dir == "" {
+		t.Skip("require scratch-owned fixture directory")
+	}
+	t.Setenv("ZEROS3_JOURNAL_FORMAT", "")
+	for _, name := range ma528Cells {
+		t.Run(name, func(t *testing.T) {
+			sealed := strings.HasSuffix(name, "-sealed")
+			t.Setenv("ZEROS3_JOURNAL_SEAL", map[bool]string{false: "off", true: "on"}[sealed])
+			t.Setenv("ZEROS3_JOURNAL_COMPACT", map[bool]string{false: "off", true: "on"}[strings.HasPrefix(name, "compact")])
+			p := filepath.Join(dir, name)
+			s, e := OpenStore(p)
+			mustOK(t, e)
+			defer s.Close()
+			mustOK(t, s.CreateBucket("verify"))
+			body := genRandomBytes(528, 4096)
+			for i := 0; i < 4096; i++ {
+				key := fmt.Sprintf("records/%05d/", i) + strings.Repeat(string(rune('a'+i%22)), 9+i%6*120)
+				_, e := s.PutObject("verify", key, body, "application/octet-stream", nil)
+				mustOK(t, e)
+			}
+			if sealed {
+				r, e := s.maintainJournalSeal(1 << 20)
+				mustOK(t, e)
+				if r.NewSegments < 1 || r.NewLogical < 1<<20 {
+					t.Fatalf("sealed fixture not produced: %+v", r)
+				}
+				t.Logf("MA528 seal newSegments=%d logical_B=%d stored_B=%d", r.NewSegments, r.NewLogical, r.NewStored)
+			}
+			end, seq := s.journalEnd()
+			if seq != 4097 {
+				t.Fatalf("wrong frame count: %d", seq)
+			}
+			t.Logf("MA528 generated=%s bytes=%d frames=%d", name, end, seq)
+		})
+	}
+}
+
+func TestMA528VerifyPhysical(t *testing.T) {
+	dir := os.Getenv("MA528_DATA")
+	if dir == "" {
+		t.Skip("require pinned ordinary fixtures")
+	}
+	for _, name := range ma528Cells {
+		t.Run(name, func(t *testing.T) {
+			s, e := OpenStoreShared(filepath.Join(dir, name))
+			mustOK(t, e)
+			defer s.Close()
+			end, seq := s.journalEnd()
+			if seq != 4097 {
+				t.Fatalf("wrong durable sequence %d", seq)
+			}
+			// The verification output is deterministic on these clean fixtures.
+			check := func() VerifyResult {
+				r, e := s.Verify(false)
+				mustOK(t, e)
+				if !r.OK() || r.CurrentRootCount != 4096 || r.JournalFramesChecked != int(seq) {
+					t.Fatalf("ordinary verify differs: roots=%d frames=%d OK=%v", r.CurrentRootCount, r.JournalFramesChecked, r.OK())
+				}
+				return r
+			}
+			first := check()
+			j, e := json.Marshal(first)
+			mustOK(t, e)
+			t.Logf("MA528 identity=%s report=%x frames=%d journal_B=%d manifests=%d chunks=%d", name, sha256.Sum256(j), seq, end, first.ManifestsChecked, first.ChunksChecked)
+			for k := 0; k < 4; k++ {
+				runtime.GC()
+				var a, b runtime.MemStats
+				runtime.ReadMemStats(&a)
+				c0, t0 := ma483CPU(t), time.Now()
+				const n = 8
+				var last VerifyResult
+				for i := 0; i < n; i++ {
+					last = check()
+				}
+				cpu, wall := ma483CPU(t)-c0, time.Since(t0)
+				runtime.ReadMemStats(&b)
+				v, e := json.Marshal(last)
+				mustOK(t, e)
+				if !bytes.Equal(v, j) {
+					t.Fatal("verify result changed")
+				}
+				t.Logf("MA528 case=%s repeat=%d reads=%d cpu_ns_op=%d wall_ns_op=%d alloc_B_op=%d allocs_op=%d", name, k, n, cpu.Nanoseconds()/n, wall.Nanoseconds()/n, (b.TotalAlloc-a.TotalAlloc)/n, (b.Mallocs-a.Mallocs)/n)
+			}
+		})
+	}
+}
