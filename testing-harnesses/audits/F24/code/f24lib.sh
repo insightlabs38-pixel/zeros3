@@ -33,20 +33,29 @@ start_serve_strace() {
   [ "${1:-}" = "--" ] && shift
   portfree $PORT || { echo "port $PORT busy (stray process)" >&2; return 1; }
   strace -f -qq -o "$W/strace.out" "${sargs[@]}" "$ZBIN" serve -store "$st" -addr 127.0.0.1:$PORT -access-key "$AK" -secret-key "$SK" -region $REG "$@" >>"$W/serve.log" 2>&1 &
-  echo $! >"$W/serve.pid"
+  local sp=$! cp=""
+  echo $sp >"$W/strace.pid"
+  for _ in $(seq 200); do cp=$(command cat /proc/$sp/task/*/children 2>/dev/null | command tr ' ' '\n' | head -1); [ -n "$cp" ] && break; sleep 0.02; done
+  case "$cp" in ''|*[!0-9]*) echo "no traced child ($cp)" >&2; return 1;; esac
+  echo $cp >"$W/serve.pid"   # kill/stop act on the engine PID; strace exits with it
   waitport $PORT 600 || { echo "serve (strace) did not come up" >&2; tail -5 "$W/serve.log" >&2; return 1; }
 }
+# wait_strace: after the traced engine exits, wait for strace to flush and exit
+wait_strace() { local sp; sp=$(cat "$W/strace.pid" 2>/dev/null) || return 0
+  for _ in $(seq 400); do kill -0 "$sp" 2>/dev/null || break; sleep 0.05; done
+  kill -0 "$sp" 2>/dev/null && { echo "strace $sp still running; not waiting" >&2; return 1; }
+  wait "$sp" 2>/dev/null; rm -f "$W/strace.pid"; }
 alive() { local p; p=$(cat "$W/serve.pid" 2>/dev/null) || return 1; kill -0 "$p" 2>/dev/null; }
 # stop_serve: SIGTERM our PID and wait (clean close)
 stop_serve() { local p; p=$(cat "$W/serve.pid" 2>/dev/null) || return 0; kill -TERM "$p" 2>/dev/null
   for _ in $(seq 400); do kill -0 "$p" 2>/dev/null || break; sleep 0.05; done
   kill -0 "$p" 2>/dev/null && { kill -KILL "$p" 2>/dev/null; echo "serve needed SIGKILL after TERM" >&2; }
-  wait "$p" 2>/dev/null; rm -f "$W/serve.pid"; }
+  wait "$p" 2>/dev/null; rm -f "$W/serve.pid"; wait_strace; }
 # kill9_serve: SIGKILL our PID (process crash, not power loss)
 kill9_serve() { local p; p=$(cat "$W/serve.pid" 2>/dev/null) || return 0; kill -KILL "$p" 2>/dev/null
-  for _ in $(seq 200); do kill -0 "$p" 2>/dev/null || break; sleep 0.05; done; wait "$p" 2>/dev/null; rm -f "$W/serve.pid"; }
+  for _ in $(seq 200); do kill -0 "$p" 2>/dev/null || break; sleep 0.05; done; wait "$p" 2>/dev/null; rm -f "$W/serve.pid"; wait_strace; }
 # wait_dead: wait for our serve PID to exit by itself (strace-injected kill)
 wait_dead() { local p; p=$(cat "$W/serve.pid" 2>/dev/null) || return 0
-  for _ in $(seq ${1:-600}); do kill -0 "$p" 2>/dev/null || { wait "$p" 2>/dev/null; echo "rc=$?"; rm -f "$W/serve.pid"; return 0; }; sleep 0.05; done; return 1; }
+  for _ in $(seq ${1:-600}); do kill -0 "$p" 2>/dev/null || { wait "$p" 2>/dev/null; rm -f "$W/serve.pid"; wait_strace; return 0; }; sleep 0.05; done; return 1; }
 alloc() { du -sB1 "$1" 2>/dev/null | cut -f1; }
 zv() { "$ZBIN" "$@"; }
