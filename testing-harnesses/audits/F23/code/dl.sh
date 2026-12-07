@@ -27,10 +27,11 @@ PY
   lg put -manifest "$O/v2.jsonl" -bucket b -lane dl-v2 -out "$O/put-v2.jsonl"
   stopp local
   for k in bin/link src/cmd-compile-internal-ssa.tar; do "$ZBIN" versions -store "$W/store" -bucket b -key "$k" -json; done >"$O/versions.json" 2>&1
-  /usr/bin/time -f '{"wall_s": %e, "cpu_s": %U, "maxrss_kb": %M}' -o "$O/optimize.time" \
-    "$ZBIN" authority optimize -store "$W/store" -bucket b -executables -apply >"$O/optimize.out" 2>"$O/optimize.err"
-  "$ZBIN" tier policy set -store "$W/store" -scope all -bucket b -tier cold -json >/dev/null 2>"$O/policy.err" || \
-    "$ZBIN" tier policy set -store "$W/store" -scope current -bucket b -tier cold -json >/dev/null
+  t0=$(date +%s.%N)
+  "$ZBIN" authority optimize -store "$W/store" -bucket b -executables -apply >"$O/optimize.out" 2>"$O/optimize.err"
+  echo "{\"rc\": $?, \"wall_s\": $(echo "$(date +%s.%N) - $t0" | bc)}" >"$O/optimize.time"
+  "$ZBIN" authority optimize -store "$W/store" -bucket b -executables >"$O/optimize-after.out" 2>&1
+  for sc in current history; do "$ZBIN" tier policy set -store "$W/store" -scope $sc -bucket b -tier cold -json >/dev/null 2>>"$O/policy.err"; done
   "$ZBIN" tier rebalance -store "$W/store" -apply -offload=false -json >"$O/rebalance.json"
   "$ZBIN" remote init -store "$W/store" -endpoint "http://127.0.0.1:$PPORT" -bucket f23remote -prefix f23 -region $REG >/dev/null
   "$ZBIN" remote offload -store "$W/store" -apply -json -bundle-below 1048576 >"$O/offload.json"

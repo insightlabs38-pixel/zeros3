@@ -1,6 +1,6 @@
 # F23 state
 
-Status: ACTIVE (checkpoint 2026-12-07T10:28:47Z). Run token e69c90d5a0ed027b3138ce7c35e68960. Lease-until 2026-12-07T11:13:47Z.
+Status: ACTIVE (checkpoint 2026-12-07T10:43:01Z). Run token e69c90d5a0ed027b3138ce7c35e68960. Lease-until 2026-12-07T11:28:01Z.
 Audit branch audit/df-f7-f14, directory testing-harnesses/audits/F23 only. No writes to research/next,
 main or audit/dot; no PRs.
 Parent: F22 close ed606ae96b738886c11876fad71e91198fee261b (COMPLETE).
@@ -35,5 +35,10 @@ Progress:
   raw/holdout/RESULTS.tsv (code/conf_eval.py), receipts raw/holdout/conf/, traces raw/trace/*.jsonl.gz.
 - Patches split (P1, P2, P3, tests); each applies alone and in sequence to 3ab035dd and to 5212a605.
 
-Pending runs: link calibration (code/calib.sh), dependency lane (code/dl.sh), remote-state faults
-(code/faults2.sh), final engine tests + race + validate.sh fast on the patched pin.
+- Link calibration COMPLETE (10:30Z, raw/calib/CALIBRATION.tsv): r80 one 32 MiB GET 76.7 Mbit/s,
+  4 concurrent 96.9 Mbit/s, PUT 87.5 Mbit/s, 20 small GETs p50 82.6 ms; all probes exact.
+- Dependency lane run 0 (raw/dl/run0-no-delta): optimize skipped (no /usr/bin/time on host; script
+  fixed); kept as the no-delta comparison. Run 1 with authority optimize -executables in progress.
+
+Pending runs: dependency lane run 1 (code/dl.sh), remote-state faults (code/faults2.sh),
+final engine tests + race + validate.sh fast on the patched pin.
