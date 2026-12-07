@@ -1,0 +1,40 @@
+=== RUN   TestLR260PhysicalRecipeHeaderEconomics
+=== RUN   TestLR260PhysicalRecipeHeaderEconomics/har-128-uncompressed.parquet
+    lr260_packed_header_dictionary_test.go:174: LR260 file=har-128-uncompressed.parquet raw_recipe=12503 packed=5355 group_raw=7687 group_packed=5211 actual_shape_floor=1444980 headers=256 minimum=2
+    lr260_packed_header_dictionary_test.go:174: LR260 file=har-128-uncompressed.parquet raw_recipe=12503 packed=5355 group_raw=7687 group_packed=5211 actual_shape_floor=1444980 headers=256 minimum=4
+=== RUN   TestLR260PhysicalRecipeHeaderEconomics/har-128-zstd.parquet
+    lr260_packed_header_dictionary_test.go:174: LR260 file=har-128-zstd.parquet raw_recipe=21206 packed=15192 group_raw=20935 group_packed=15330 actual_shape_floor=1521936 headers=256 minimum=2
+    lr260_packed_header_dictionary_test.go:174: LR260 file=har-128-zstd.parquet raw_recipe=21206 packed=15192 group_raw=21208 group_packed=15194 actual_shape_floor=1521936 headers=256 minimum=4
+=== RUN   TestLR260PhysicalRecipeHeaderEconomics/har-16-uncompressed.parquet
+    lr260_packed_header_dictionary_test.go:174: LR260 file=har-16-uncompressed.parquet raw_recipe=3907 packed=1740 group_raw=3346 group_packed=1737 actual_shape_floor=171109 headers=32 minimum=2
+    lr260_packed_header_dictionary_test.go:174: LR260 file=har-16-uncompressed.parquet raw_recipe=3907 packed=1740 group_raw=3346 group_packed=1737 actual_shape_floor=171109 headers=32 minimum=4
+=== RUN   TestLR260PhysicalRecipeHeaderEconomics/har-16-zstd.parquet
+    lr260_packed_header_dictionary_test.go:174: LR260 file=har-16-zstd.parquet raw_recipe=4930 packed=3076 group_raw=4918 group_packed=3093 actual_shape_floor=183519 headers=32 minimum=2
+    lr260_packed_header_dictionary_test.go:174: LR260 file=har-16-zstd.parquet raw_recipe=4930 packed=3076 group_raw=4932 group_packed=3078 actual_shape_floor=183519 headers=32 minimum=4
+=== RUN   TestLR260PhysicalRecipeHeaderEconomics/har-561-uncompressed.parquet
+    lr260_packed_header_dictionary_test.go:174: LR260 file=har-561-uncompressed.parquet raw_recipe=55132 packed=21912 group_raw=33862 group_packed=21419 actual_shape_floor=5901120 headers=1122 minimum=2
+    lr260_packed_header_dictionary_test.go:174: LR260 file=har-561-uncompressed.parquet raw_recipe=55132 packed=21912 group_raw=33862 group_packed=21419 actual_shape_floor=5901120 headers=1122 minimum=4
+=== RUN   TestLR260PhysicalRecipeHeaderEconomics/har-561-zstd.parquet
+    lr260_packed_header_dictionary_test.go:174: LR260 file=har-561-zstd.parquet raw_recipe=91935 packed=62609 group_raw=87747 group_packed=64057 actual_shape_floor=6238030 headers=1122 minimum=2
+    lr260_packed_header_dictionary_test.go:174: LR260 file=har-561-zstd.parquet raw_recipe=91935 packed=62609 group_raw=91153 group_packed=62878 actual_shape_floor=6238030 headers=1122 minimum=4
+=== RUN   TestLR260PhysicalRecipeHeaderEconomics/wide-1024-i32.parquet
+    lr260_packed_header_dictionary_test.go:174: LR260 file=wide-1024-i32.parquet raw_recipe=66358 packed=38072 group_raw=47951 group_packed=37443 actual_shape_floor=624427 headers=1024 minimum=2
+    lr260_packed_header_dictionary_test.go:174: LR260 file=wide-1024-i32.parquet raw_recipe=66358 packed=38072 group_raw=47951 group_packed=37443 actual_shape_floor=624427 headers=1024 minimum=4
+=== RUN   TestLR260PhysicalRecipeHeaderEconomics/wide-128-i32.parquet
+    lr260_packed_header_dictionary_test.go:174: LR260 file=wide-128-i32.parquet raw_recipe=13998 packed=6257 group_raw=11719 group_packed=6202 actual_shape_floor=78598 headers=128 minimum=2
+    lr260_packed_header_dictionary_test.go:174: LR260 file=wide-128-i32.parquet raw_recipe=13998 packed=6257 group_raw=11719 group_packed=6202 actual_shape_floor=78598 headers=128 minimum=4
+=== RUN   TestLR260PhysicalRecipeHeaderEconomics/wide-16-i32.parquet
+    lr260_packed_header_dictionary_test.go:174: LR260 file=wide-16-i32.parquet raw_recipe=1783 packed=1006 group_raw=1518 group_packed=1006 actual_shape_floor=10129 headers=16 minimum=2
+    lr260_packed_header_dictionary_test.go:174: LR260 file=wide-16-i32.parquet raw_recipe=1783 packed=1006 group_raw=1518 group_packed=1006 actual_shape_floor=10129 headers=16 minimum=4
+--- PASS: TestLR260PhysicalRecipeHeaderEconomics (4.28s)
+    --- PASS: TestLR260PhysicalRecipeHeaderEconomics/har-128-uncompressed.parquet (0.07s)
+    --- PASS: TestLR260PhysicalRecipeHeaderEconomics/har-128-zstd.parquet (0.50s)
+    --- PASS: TestLR260PhysicalRecipeHeaderEconomics/har-16-uncompressed.parquet (0.01s)
+    --- PASS: TestLR260PhysicalRecipeHeaderEconomics/har-16-zstd.parquet (0.10s)
+    --- PASS: TestLR260PhysicalRecipeHeaderEconomics/har-561-uncompressed.parquet (0.83s)
+    --- PASS: TestLR260PhysicalRecipeHeaderEconomics/har-561-zstd.parquet (2.71s)
+    --- PASS: TestLR260PhysicalRecipeHeaderEconomics/wide-1024-i32.parquet (0.05s)
+    --- PASS: TestLR260PhysicalRecipeHeaderEconomics/wide-128-i32.parquet (0.01s)
+    --- PASS: TestLR260PhysicalRecipeHeaderEconomics/wide-16-i32.parquet (0.00s)
+PASS
+ok  	zeros3	4.295s
