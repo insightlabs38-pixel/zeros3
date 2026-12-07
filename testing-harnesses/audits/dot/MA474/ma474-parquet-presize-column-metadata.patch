@@ -1,0 +1,16 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -139237,6 +139237,13 @@
+ 		return out
+ 	}
+ 	var vtot, ltot []uint64
++	// A column requires at least its physical type, length varint and flags.
++	// Keep the small path unchanged and reserve only backed by the wire.
++	if ncols > 32 && ncols <= uint64(len(b)-r.pos)/3 {
++		out.Cols = make([]repPQColRec, 0, ncols)
++		vtot = make([]uint64, 0, ncols)
++		ltot = make([]uint64, 0, ncols)
++	}
+ 	for i := uint64(0); i < ncols && r.err == nil; i++ {
+ 		var c repPQColRec
+ 		c.Phys = int(r.byte())

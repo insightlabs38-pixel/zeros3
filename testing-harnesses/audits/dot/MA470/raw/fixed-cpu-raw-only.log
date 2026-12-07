@@ -1,0 +1,120 @@
+=== RUN   TestMA470FixedCPU
+=== RUN   TestMA470FixedCPU/pa_snappy_v2.parquet
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_snappy_v2.parquet repeat=0 n=8 cpu_per_ns=5149375 alloc_per_B=4974248 malloc_per_n=34314
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_snappy_v2.parquet repeat=1 n=8 cpu_per_ns=3628000 alloc_per_B=4974248 malloc_per_n=34314
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_snappy_v2.parquet repeat=2 n=8 cpu_per_ns=27672125 alloc_per_B=4974248 malloc_per_n=34314
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_snappy_v2.parquet repeat=3 n=8 cpu_per_ns=46256000 alloc_per_B=4974248 malloc_per_n=34314
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_snappy_v2.parquet repeat=4 n=8 cpu_per_ns=3969250 alloc_per_B=4974248 malloc_per_n=34314
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_snappy_v2.parquet repeat=5 n=8 cpu_per_ns=3446250 alloc_per_B=4974248 malloc_per_n=34314
+=== RUN   TestMA470FixedCPU/pa_snappy_v1.parquet
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_snappy_v1.parquet repeat=0 n=8 cpu_per_ns=4373625 alloc_per_B=4966280 malloc_per_n=34316
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_snappy_v1.parquet repeat=1 n=8 cpu_per_ns=3212125 alloc_per_B=4966280 malloc_per_n=34316
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_snappy_v1.parquet repeat=2 n=8 cpu_per_ns=3293125 alloc_per_B=4966280 malloc_per_n=34316
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_snappy_v1.parquet repeat=3 n=8 cpu_per_ns=3462000 alloc_per_B=4966280 malloc_per_n=34316
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_snappy_v1.parquet repeat=4 n=8 cpu_per_ns=3887875 alloc_per_B=4966280 malloc_per_n=34316
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_snappy_v1.parquet repeat=5 n=8 cpu_per_ns=3894375 alloc_per_B=4966280 malloc_per_n=34316
+=== RUN   TestMA470FixedCPU/pa_none_plain.parquet
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_none_plain.parquet repeat=0 n=8 cpu_per_ns=567625 alloc_per_B=1194656 malloc_per_n=678
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_none_plain.parquet repeat=1 n=8 cpu_per_ns=584250 alloc_per_B=1194656 malloc_per_n=678
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_none_plain.parquet repeat=2 n=8 cpu_per_ns=684625 alloc_per_B=1194656 malloc_per_n=678
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_none_plain.parquet repeat=3 n=8 cpu_per_ns=574125 alloc_per_B=1194656 malloc_per_n=678
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_none_plain.parquet repeat=4 n=8 cpu_per_ns=524500 alloc_per_B=1194656 malloc_per_n=678
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_none_plain.parquet repeat=5 n=8 cpu_per_ns=490125 alloc_per_B=1194656 malloc_per_n=678
+=== RUN   TestMA470FixedCPU/pa_zstd_v1.parquet
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_zstd_v1.parquet repeat=0 n=8 cpu_per_ns=8744375 alloc_per_B=32194048 malloc_per_n=36500
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_zstd_v1.parquet repeat=1 n=8 cpu_per_ns=15658250 alloc_per_B=32194048 malloc_per_n=36500
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_zstd_v1.parquet repeat=2 n=8 cpu_per_ns=6368375 alloc_per_B=32194048 malloc_per_n=36500
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_zstd_v1.parquet repeat=3 n=8 cpu_per_ns=7002875 alloc_per_B=32194048 malloc_per_n=36500
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_zstd_v1.parquet repeat=4 n=8 cpu_per_ns=6421625 alloc_per_B=32194048 malloc_per_n=36500
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_zstd_v1.parquet repeat=5 n=8 cpu_per_ns=6229250 alloc_per_B=32194048 malloc_per_n=36500
+=== RUN   TestMA470FixedCPU/pa_lz4_raw.parquet
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_lz4_raw.parquet repeat=0 n=8 cpu_per_ns=4168625 alloc_per_B=4645169 malloc_per_n=34335
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_lz4_raw.parquet repeat=1 n=8 cpu_per_ns=3891875 alloc_per_B=4645169 malloc_per_n=34335
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_lz4_raw.parquet repeat=2 n=8 cpu_per_ns=3499500 alloc_per_B=4645169 malloc_per_n=34335
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_lz4_raw.parquet repeat=3 n=8 cpu_per_ns=3458625 alloc_per_B=4645169 malloc_per_n=34335
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_lz4_raw.parquet repeat=4 n=8 cpu_per_ns=3775250 alloc_per_B=4645169 malloc_per_n=34335
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_lz4_raw.parquet repeat=5 n=8 cpu_per_ns=3633125 alloc_per_B=4645169 malloc_per_n=34335
+=== RUN   TestMA470FixedCPU/nullable_plain.parquet
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=nullable_plain.parquet repeat=0 n=8 cpu_per_ns=235375 alloc_per_B=430952 malloc_per_n=152
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=nullable_plain.parquet repeat=1 n=8 cpu_per_ns=202875 alloc_per_B=430952 malloc_per_n=152
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=nullable_plain.parquet repeat=2 n=8 cpu_per_ns=233875 alloc_per_B=430952 malloc_per_n=152
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=nullable_plain.parquet repeat=3 n=8 cpu_per_ns=235875 alloc_per_B=430952 malloc_per_n=152
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=nullable_plain.parquet repeat=4 n=8 cpu_per_ns=242750 alloc_per_B=430952 malloc_per_n=152
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=nullable_plain.parquet repeat=5 n=8 cpu_per_ns=238875 alloc_per_B=430952 malloc_per_n=152
+=== RUN   TestMA470FixedCPU/nullable_snappy.parquet
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=nullable_snappy.parquet repeat=0 n=8 cpu_per_ns=668375 alloc_per_B=861296 malloc_per_n=281
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=nullable_snappy.parquet repeat=1 n=8 cpu_per_ns=593625 alloc_per_B=861296 malloc_per_n=281
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=nullable_snappy.parquet repeat=2 n=8 cpu_per_ns=531875 alloc_per_B=861296 malloc_per_n=281
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=nullable_snappy.parquet repeat=3 n=8 cpu_per_ns=622125 alloc_per_B=861296 malloc_per_n=281
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=nullable_snappy.parquet repeat=4 n=8 cpu_per_ns=558250 alloc_per_B=861296 malloc_per_n=281
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=nullable_snappy.parquet repeat=5 n=8 cpu_per_ns=639875 alloc_per_B=861296 malloc_per_n=281
+--- PASS: TestMA470FixedCPU (1.80s)
+    --- PASS: TestMA470FixedCPU/pa_snappy_v2.parquet (0.78s)
+    --- PASS: TestMA470FixedCPU/pa_snappy_v1.parquet (0.21s)
+    --- PASS: TestMA470FixedCPU/pa_none_plain.parquet (0.04s)
+    --- PASS: TestMA470FixedCPU/pa_zstd_v1.parquet (0.49s)
+    --- PASS: TestMA470FixedCPU/pa_lz4_raw.parquet (0.21s)
+    --- PASS: TestMA470FixedCPU/nullable_plain.parquet (0.03s)
+    --- PASS: TestMA470FixedCPU/nullable_snappy.parquet (0.04s)
+PASS
+ok  	zeros3	1.812s
+=== RUN   TestMA470FixedCPU
+=== RUN   TestMA470FixedCPU/pa_snappy_v2.parquet
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_snappy_v2.parquet repeat=0 n=8 cpu_per_ns=9172750 alloc_per_B=4974248 malloc_per_n=34314
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_snappy_v2.parquet repeat=1 n=8 cpu_per_ns=3322500 alloc_per_B=4974248 malloc_per_n=34314
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_snappy_v2.parquet repeat=2 n=8 cpu_per_ns=3465625 alloc_per_B=4974248 malloc_per_n=34314
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_snappy_v2.parquet repeat=3 n=8 cpu_per_ns=3421500 alloc_per_B=4974248 malloc_per_n=34314
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_snappy_v2.parquet repeat=4 n=8 cpu_per_ns=3328875 alloc_per_B=4974248 malloc_per_n=34314
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_snappy_v2.parquet repeat=5 n=8 cpu_per_ns=3267125 alloc_per_B=4974248 malloc_per_n=34314
+=== RUN   TestMA470FixedCPU/pa_snappy_v1.parquet
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_snappy_v1.parquet repeat=0 n=8 cpu_per_ns=4099500 alloc_per_B=4966280 malloc_per_n=34316
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_snappy_v1.parquet repeat=1 n=8 cpu_per_ns=3278375 alloc_per_B=4966280 malloc_per_n=34316
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_snappy_v1.parquet repeat=2 n=8 cpu_per_ns=3316375 alloc_per_B=4966280 malloc_per_n=34316
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_snappy_v1.parquet repeat=3 n=8 cpu_per_ns=3421625 alloc_per_B=4966280 malloc_per_n=34316
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_snappy_v1.parquet repeat=4 n=8 cpu_per_ns=3486000 alloc_per_B=4966280 malloc_per_n=34316
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_snappy_v1.parquet repeat=5 n=8 cpu_per_ns=3257250 alloc_per_B=4966280 malloc_per_n=34316
+=== RUN   TestMA470FixedCPU/pa_none_plain.parquet
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_none_plain.parquet repeat=0 n=8 cpu_per_ns=590125 alloc_per_B=1194656 malloc_per_n=678
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_none_plain.parquet repeat=1 n=8 cpu_per_ns=548625 alloc_per_B=1194656 malloc_per_n=678
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_none_plain.parquet repeat=2 n=8 cpu_per_ns=574750 alloc_per_B=1194656 malloc_per_n=678
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_none_plain.parquet repeat=3 n=8 cpu_per_ns=617250 alloc_per_B=1194656 malloc_per_n=678
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_none_plain.parquet repeat=4 n=8 cpu_per_ns=566750 alloc_per_B=1194656 malloc_per_n=678
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_none_plain.parquet repeat=5 n=8 cpu_per_ns=570750 alloc_per_B=1194656 malloc_per_n=678
+=== RUN   TestMA470FixedCPU/pa_zstd_v1.parquet
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_zstd_v1.parquet repeat=0 n=8 cpu_per_ns=6818500 alloc_per_B=32194048 malloc_per_n=36500
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_zstd_v1.parquet repeat=1 n=8 cpu_per_ns=23848500 alloc_per_B=32194048 malloc_per_n=36500
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_zstd_v1.parquet repeat=2 n=8 cpu_per_ns=6060125 alloc_per_B=32194048 malloc_per_n=36500
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_zstd_v1.parquet repeat=3 n=8 cpu_per_ns=6122375 alloc_per_B=32194048 malloc_per_n=36500
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_zstd_v1.parquet repeat=4 n=8 cpu_per_ns=6146500 alloc_per_B=32194048 malloc_per_n=36500
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_zstd_v1.parquet repeat=5 n=8 cpu_per_ns=6346250 alloc_per_B=32194048 malloc_per_n=36500
+=== RUN   TestMA470FixedCPU/pa_lz4_raw.parquet
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_lz4_raw.parquet repeat=0 n=8 cpu_per_ns=3319250 alloc_per_B=4645169 malloc_per_n=34335
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_lz4_raw.parquet repeat=1 n=8 cpu_per_ns=4203625 alloc_per_B=4645169 malloc_per_n=34335
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_lz4_raw.parquet repeat=2 n=8 cpu_per_ns=3374375 alloc_per_B=4645169 malloc_per_n=34335
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_lz4_raw.parquet repeat=3 n=8 cpu_per_ns=3341375 alloc_per_B=4645169 malloc_per_n=34335
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_lz4_raw.parquet repeat=4 n=8 cpu_per_ns=3345000 alloc_per_B=4645169 malloc_per_n=34335
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=pa_lz4_raw.parquet repeat=5 n=8 cpu_per_ns=3381125 alloc_per_B=4645169 malloc_per_n=34335
+=== RUN   TestMA470FixedCPU/nullable_plain.parquet
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=nullable_plain.parquet repeat=0 n=8 cpu_per_ns=217625 alloc_per_B=430952 malloc_per_n=152
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=nullable_plain.parquet repeat=1 n=8 cpu_per_ns=227625 alloc_per_B=430952 malloc_per_n=152
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=nullable_plain.parquet repeat=2 n=8 cpu_per_ns=207625 alloc_per_B=430952 malloc_per_n=152
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=nullable_plain.parquet repeat=3 n=8 cpu_per_ns=201625 alloc_per_B=430952 malloc_per_n=152
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=nullable_plain.parquet repeat=4 n=8 cpu_per_ns=239000 alloc_per_B=430952 malloc_per_n=152
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=nullable_plain.parquet repeat=5 n=8 cpu_per_ns=242625 alloc_per_B=430952 malloc_per_n=152
+=== RUN   TestMA470FixedCPU/nullable_snappy.parquet
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=nullable_snappy.parquet repeat=0 n=8 cpu_per_ns=537500 alloc_per_B=861296 malloc_per_n=281
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=nullable_snappy.parquet repeat=1 n=8 cpu_per_ns=408125 alloc_per_B=861296 malloc_per_n=281
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=nullable_snappy.parquet repeat=2 n=8 cpu_per_ns=416750 alloc_per_B=861296 malloc_per_n=281
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=nullable_snappy.parquet repeat=3 n=8 cpu_per_ns=419750 alloc_per_B=861296 malloc_per_n=281
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=nullable_snappy.parquet repeat=4 n=8 cpu_per_ns=414500 alloc_per_B=861296 malloc_per_n=281
+    ma470_fixed_cpu_linux_test.go:35: MA470CPU fixture=nullable_snappy.parquet repeat=5 n=8 cpu_per_ns=398000 alloc_per_B=861296 malloc_per_n=281
+--- PASS: TestMA470FixedCPU (1.25s)
+    --- PASS: TestMA470FixedCPU/pa_snappy_v2.parquet (0.24s)
+    --- PASS: TestMA470FixedCPU/pa_snappy_v1.parquet (0.19s)
+    --- PASS: TestMA470FixedCPU/pa_none_plain.parquet (0.04s)
+    --- PASS: TestMA470FixedCPU/pa_zstd_v1.parquet (0.52s)
+    --- PASS: TestMA470FixedCPU/pa_lz4_raw.parquet (0.20s)
+    --- PASS: TestMA470FixedCPU/nullable_plain.parquet (0.03s)
+    --- PASS: TestMA470FixedCPU/nullable_snappy.parquet (0.03s)
+PASS
+ok  	zeros3	1.278s

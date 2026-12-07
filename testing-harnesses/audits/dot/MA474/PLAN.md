@@ -1,0 +1,5 @@
+# MA474: pre-size wide Parquet parse work independent of caching
+
+**Active.** In the native Parquet recipe parser the wire declares the column count before the three metadata arrays are grown one column at a time. For more than 32 columns, reserve the exact count only if the remaining wire can supply at least each column's type, length varint and flags. All existing parse checks remain on the same path; in particular this does not accept unverified metadata or reuse across objects. Other layouts take the same allocation path as before. This neither adds a format nor depends on MA471.
+
+Run exact authentic and stored 4 KiB range checks at 16/128/1,024 columns, plus full/seam on the prior seven producers and the exact Brotli/LZ4 parallel replay. Compare same-toolchain A/B/B/A benchmark with cache disabled to isolate parse cost. Use MA471/ma471_parquet_cache_test.go and its fixture recipe; preserve narrow controls, do not select merely on fast synthetic slices. Source hashes and exact edit are included.
