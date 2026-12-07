@@ -1,0 +1,186 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR181Geometry
+BenchmarkLR181Geometry/4096/unique/0-0-0
+BenchmarkLR181Geometry/4096/unique/0-0-0-2         	      16	   7379555 ns/op	         0 fallback/op	  572718 B/op	      32 allocs/op
+BenchmarkLR181Geometry/4096/unique/0-0-0-2         	     260	    389873 ns/op	         0 fallback/op	  572711 B/op	      31 allocs/op
+BenchmarkLR181Geometry/4096/unique/0-0-0-2         	     283	    309597 ns/op	         0 fallback/op	  572713 B/op	      32 allocs/op
+BenchmarkLR181Geometry/4096/unique/0-0-0-2         	     260	    379817 ns/op	         0 fallback/op	  572717 B/op	      32 allocs/op
+BenchmarkLR181Geometry/4096/unique/96-2-1
+BenchmarkLR181Geometry/4096/unique/96-2-1-2        	     981	     87966 ns/op	         0 fallback/op	   32768 B/op	       1 allocs/op
+BenchmarkLR181Geometry/4096/unique/96-2-1-2        	     951	     78567 ns/op	         0 fallback/op	   32768 B/op	       1 allocs/op
+BenchmarkLR181Geometry/4096/unique/96-2-1-2        	    1004	     76972 ns/op	         0 fallback/op	   32768 B/op	       1 allocs/op
+BenchmarkLR181Geometry/4096/unique/96-2-1-2        	    1036	     79237 ns/op	         0 fallback/op	   32768 B/op	       1 allocs/op
+BenchmarkLR181Geometry/4096/unique/64-9-4
+BenchmarkLR181Geometry/4096/unique/64-9-4-2        	    1144	     68489 ns/op	         0 fallback/op	   65536 B/op	       1 allocs/op
+BenchmarkLR181Geometry/4096/unique/64-9-4-2        	    1219	     68225 ns/op	         0 fallback/op	   65536 B/op	       1 allocs/op
+BenchmarkLR181Geometry/4096/unique/64-9-4-2        	    1248	     75005 ns/op	         0 fallback/op	   65536 B/op	       1 allocs/op
+BenchmarkLR181Geometry/4096/unique/64-9-4-2        	    1035	     72741 ns/op	         0 fallback/op	   65536 B/op	       1 allocs/op
+BenchmarkLR181Geometry/4096/unique/0-0-1
+BenchmarkLR181Geometry/4096/unique/0-0-1-2         	     237	    350068 ns/op	         0 fallback/op	  572712 B/op	      32 allocs/op
+BenchmarkLR181Geometry/4096/unique/0-0-1-2         	     250	    282500 ns/op	         0 fallback/op	  572715 B/op	      32 allocs/op
+BenchmarkLR181Geometry/4096/unique/0-0-1-2         	     312	    313161 ns/op	         0 fallback/op	  572713 B/op	      32 allocs/op
+BenchmarkLR181Geometry/4096/unique/0-0-1-2         	     331	    356579 ns/op	         0 fallback/op	  572712 B/op	      32 allocs/op
+BenchmarkLR181Geometry/4096/repeat16/0-0-0
+BenchmarkLR181Geometry/4096/repeat16/0-0-0-2       	     100	   1679766 ns/op	         0 fallback/op	  234151 B/op	      25 allocs/op
+BenchmarkLR181Geometry/4096/repeat16/0-0-0-2       	      58	   1362483 ns/op	         0 fallback/op	  234151 B/op	      25 allocs/op
+BenchmarkLR181Geometry/4096/repeat16/0-0-0-2       	     849	    108718 ns/op	         0 fallback/op	  234151 B/op	      25 allocs/op
+BenchmarkLR181Geometry/4096/repeat16/0-0-0-2       	     837	    106139 ns/op	         0 fallback/op	  234151 B/op	      25 allocs/op
+BenchmarkLR181Geometry/4096/repeat16/96-2-1
+BenchmarkLR181Geometry/4096/repeat16/96-2-1-2      	    1047	     68042 ns/op	         0 fallback/op	   46336 B/op	       2 allocs/op
+BenchmarkLR181Geometry/4096/repeat16/96-2-1-2      	    1216	     67531 ns/op	         0 fallback/op	   46336 B/op	       2 allocs/op
+BenchmarkLR181Geometry/4096/repeat16/96-2-1-2      	    1329	     64868 ns/op	         0 fallback/op	   46336 B/op	       2 allocs/op
+BenchmarkLR181Geometry/4096/repeat16/96-2-1-2      	    1257	     64927 ns/op	         0 fallback/op	   46336 B/op	       2 allocs/op
+BenchmarkLR181Geometry/4096/repeat16/64-9-4
+BenchmarkLR181Geometry/4096/repeat16/64-9-4-2      	    1082	     71588 ns/op	         0 fallback/op	   79104 B/op	       2 allocs/op
+BenchmarkLR181Geometry/4096/repeat16/64-9-4-2      	    1071	     65681 ns/op	         0 fallback/op	   79104 B/op	       2 allocs/op
+BenchmarkLR181Geometry/4096/repeat16/64-9-4-2      	    1202	     74474 ns/op	         0 fallback/op	   79104 B/op	       2 allocs/op
+BenchmarkLR181Geometry/4096/repeat16/64-9-4-2      	    1180	     77517 ns/op	         0 fallback/op	   79104 B/op	       2 allocs/op
+BenchmarkLR181Geometry/4096/repeat16/0-0-1
+BenchmarkLR181Geometry/4096/repeat16/0-0-1-2       	     666	    130428 ns/op	         0 fallback/op	  234151 B/op	      25 allocs/op
+BenchmarkLR181Geometry/4096/repeat16/0-0-1-2       	     782	    105259 ns/op	         0 fallback/op	  234151 B/op	      25 allocs/op
+BenchmarkLR181Geometry/4096/repeat16/0-0-1-2       	     679	    124805 ns/op	         0 fallback/op	  234151 B/op	      25 allocs/op
+BenchmarkLR181Geometry/4096/repeat16/0-0-1-2       	     866	     93042 ns/op	         0 fallback/op	  234151 B/op	      25 allocs/op
+BenchmarkLR181Geometry/4096/late/0-0-0
+BenchmarkLR181Geometry/4096/late/0-0-0-2           	     302	    414824 ns/op	         0 fallback/op	  572711 B/op	      31 allocs/op
+BenchmarkLR181Geometry/4096/late/0-0-0-2           	     303	    312487 ns/op	         0 fallback/op	  572711 B/op	      31 allocs/op
+BenchmarkLR181Geometry/4096/late/0-0-0-2           	     243	    341076 ns/op	         0 fallback/op	  572711 B/op	      31 allocs/op
+BenchmarkLR181Geometry/4096/late/0-0-0-2           	     100	   1139308 ns/op	         0 fallback/op	  572711 B/op	      31 allocs/op
+BenchmarkLR181Geometry/4096/late/96-2-1
+BenchmarkLR181Geometry/4096/late/96-2-1-2          	     100	    748465 ns/op	         0 fallback/op	  131072 B/op	       2 allocs/op
+BenchmarkLR181Geometry/4096/late/96-2-1-2          	     100	    728929 ns/op	         0 fallback/op	  131072 B/op	       2 allocs/op
+BenchmarkLR181Geometry/4096/late/96-2-1-2          	     726	    119312 ns/op	         0 fallback/op	  131072 B/op	       2 allocs/op
+BenchmarkLR181Geometry/4096/late/96-2-1-2          	     700	    111977 ns/op	         0 fallback/op	  131072 B/op	       2 allocs/op
+BenchmarkLR181Geometry/4096/late/64-9-4
+BenchmarkLR181Geometry/4096/late/64-9-4-2          	     726	     99444 ns/op	         0 fallback/op	  163840 B/op	       2 allocs/op
+BenchmarkLR181Geometry/4096/late/64-9-4-2          	     868	     94381 ns/op	         0 fallback/op	  163840 B/op	       2 allocs/op
+BenchmarkLR181Geometry/4096/late/64-9-4-2          	     871	    100441 ns/op	         0 fallback/op	  163840 B/op	       2 allocs/op
+BenchmarkLR181Geometry/4096/late/64-9-4-2          	     596	    161953 ns/op	         0 fallback/op	  163840 B/op	       2 allocs/op
+BenchmarkLR181Geometry/4096/late/0-0-1
+BenchmarkLR181Geometry/4096/late/0-0-1-2           	     159	    483037 ns/op	         0 fallback/op	  572711 B/op	      31 allocs/op
+BenchmarkLR181Geometry/4096/late/0-0-1-2           	     192	    450828 ns/op	         0 fallback/op	  572711 B/op	      31 allocs/op
+BenchmarkLR181Geometry/4096/late/0-0-1-2           	     182	    401749 ns/op	         0 fallback/op	  572711 B/op	      31 allocs/op
+BenchmarkLR181Geometry/4096/late/0-0-1-2           	     184	    444722 ns/op	         0 fallback/op	  572711 B/op	      31 allocs/op
+BenchmarkLR181Geometry/174762/unique/0-0-0
+BenchmarkLR181Geometry/174762/unique/0-0-0-2       	       2	  37139132 ns/op	         0 fallback/op	27693276 B/op	     542 allocs/op
+BenchmarkLR181Geometry/174762/unique/0-0-0-2       	       3	  33939311 ns/op	         0 fallback/op	27693280 B/op	     542 allocs/op
+BenchmarkLR181Geometry/174762/unique/0-0-0-2       	       3	  28408769 ns/op	         0 fallback/op	27693280 B/op	     542 allocs/op
+BenchmarkLR181Geometry/174762/unique/0-0-0-2       	       2	 162766071 ns/op	         0 fallback/op	27693276 B/op	     542 allocs/op
+BenchmarkLR181Geometry/174762/unique/96-2-1
+BenchmarkLR181Geometry/174762/unique/96-2-1-2      	      16	   5098799 ns/op	         0 fallback/op	 2097152 B/op	       1 allocs/op
+BenchmarkLR181Geometry/174762/unique/96-2-1-2      	      16	   5536086 ns/op	         0 fallback/op	 2097152 B/op	       1 allocs/op
+BenchmarkLR181Geometry/174762/unique/96-2-1-2      	      15	   6441283 ns/op	         0 fallback/op	 2097152 B/op	       1 allocs/op
+BenchmarkLR181Geometry/174762/unique/96-2-1-2      	      20	   5152683 ns/op	         0 fallback/op	 2097152 B/op	       1 allocs/op
+BenchmarkLR181Geometry/174762/unique/64-9-4
+BenchmarkLR181Geometry/174762/unique/64-9-4-2      	      16	   5888891 ns/op	         0 fallback/op	 2097152 B/op	       1 allocs/op
+BenchmarkLR181Geometry/174762/unique/64-9-4-2      	      19	   5052591 ns/op	         0 fallback/op	 2097152 B/op	       1 allocs/op
+BenchmarkLR181Geometry/174762/unique/64-9-4-2      	      20	   4968046 ns/op	         0 fallback/op	 2097152 B/op	       1 allocs/op
+BenchmarkLR181Geometry/174762/unique/64-9-4-2      	      20	   5819506 ns/op	         0 fallback/op	 2097152 B/op	       1 allocs/op
+BenchmarkLR181Geometry/174762/unique/0-0-1
+BenchmarkLR181Geometry/174762/unique/0-0-1-2       	       4	  20825884 ns/op	         0 fallback/op	27693282 B/op	     542 allocs/op
+BenchmarkLR181Geometry/174762/unique/0-0-1-2       	       4	  22449062 ns/op	         0 fallback/op	27693282 B/op	     542 allocs/op
+BenchmarkLR181Geometry/174762/unique/0-0-1-2       	       3	  23376741 ns/op	         0 fallback/op	27693280 B/op	     542 allocs/op
+BenchmarkLR181Geometry/174762/unique/0-0-1-2       	       4	  20546460 ns/op	         0 fallback/op	27693282 B/op	     542 allocs/op
+BenchmarkLR181Geometry/174762/repeat16/0-0-0
+BenchmarkLR181Geometry/174762/repeat16/0-0-0-2     	      10	   8433172 ns/op	         0 fallback/op	 7966949 B/op	     530 allocs/op
+BenchmarkLR181Geometry/174762/repeat16/0-0-0-2     	       9	  39281661 ns/op	         0 fallback/op	 7966949 B/op	     530 allocs/op
+BenchmarkLR181Geometry/174762/repeat16/0-0-0-2     	      10	   8243831 ns/op	         0 fallback/op	 7966949 B/op	     530 allocs/op
+BenchmarkLR181Geometry/174762/repeat16/0-0-0-2     	       9	   8619497 ns/op	         0 fallback/op	 7966949 B/op	     530 allocs/op
+BenchmarkLR181Geometry/174762/repeat16/96-2-1
+BenchmarkLR181Geometry/174762/repeat16/96-2-1-2    	      16	   6360540 ns/op	         0 fallback/op	 2621440 B/op	       2 allocs/op
+BenchmarkLR181Geometry/174762/repeat16/96-2-1-2    	      19	   5625817 ns/op	         0 fallback/op	 2621440 B/op	       2 allocs/op
+BenchmarkLR181Geometry/174762/repeat16/96-2-1-2    	      18	   5646889 ns/op	         0 fallback/op	 2621440 B/op	       2 allocs/op
+BenchmarkLR181Geometry/174762/repeat16/96-2-1-2    	      20	   6191053 ns/op	         0 fallback/op	 2621440 B/op	       2 allocs/op
+BenchmarkLR181Geometry/174762/repeat16/64-9-4
+BenchmarkLR181Geometry/174762/repeat16/64-9-4-2    	      18	   5201991 ns/op	         0 fallback/op	 2621440 B/op	       2 allocs/op
+BenchmarkLR181Geometry/174762/repeat16/64-9-4-2    	      18	   5213488 ns/op	         0 fallback/op	 2621440 B/op	       2 allocs/op
+BenchmarkLR181Geometry/174762/repeat16/64-9-4-2    	      20	   5733805 ns/op	         0 fallback/op	 2621440 B/op	       2 allocs/op
+BenchmarkLR181Geometry/174762/repeat16/64-9-4-2    	      12	   7609320 ns/op	         0 fallback/op	 2621440 B/op	       2 allocs/op
+BenchmarkLR181Geometry/174762/repeat16/0-0-1
+BenchmarkLR181Geometry/174762/repeat16/0-0-1-2     	       7	  14154027 ns/op	         0 fallback/op	 7966948 B/op	     530 allocs/op
+BenchmarkLR181Geometry/174762/repeat16/0-0-1-2     	       9	   9576306 ns/op	         0 fallback/op	 7966949 B/op	     530 allocs/op
+BenchmarkLR181Geometry/174762/repeat16/0-0-1-2     	       8	  13321686 ns/op	         0 fallback/op	 7966949 B/op	     530 allocs/op
+BenchmarkLR181Geometry/174762/repeat16/0-0-1-2     	       8	   8804597 ns/op	         0 fallback/op	 7966949 B/op	     530 allocs/op
+BenchmarkLR181Geometry/174762/late/0-0-0
+BenchmarkLR181Geometry/174762/late/0-0-0-2         	       3	  30432745 ns/op	         0 fallback/op	27693280 B/op	     542 allocs/op
+BenchmarkLR181Geometry/174762/late/0-0-0-2         	       1	  78803717 ns/op	         0 fallback/op	27693264 B/op	     542 allocs/op
+BenchmarkLR181Geometry/174762/late/0-0-0-2         	       1	 269557146 ns/op	         0 fallback/op	27693264 B/op	     542 allocs/op
+BenchmarkLR181Geometry/174762/late/0-0-0-2         	       3	  30344905 ns/op	         0 fallback/op	27693280 B/op	     542 allocs/op
+BenchmarkLR181Geometry/174762/late/96-2-1
+BenchmarkLR181Geometry/174762/late/96-2-1-2        	      10	  10154460 ns/op	         0 fallback/op	 6291456 B/op	       2 allocs/op
+BenchmarkLR181Geometry/174762/late/96-2-1-2        	      14	   9281179 ns/op	         0 fallback/op	 6291456 B/op	       2 allocs/op
+BenchmarkLR181Geometry/174762/late/96-2-1-2        	      12	   8777116 ns/op	         0 fallback/op	 6291456 B/op	       2 allocs/op
+BenchmarkLR181Geometry/174762/late/96-2-1-2        	      14	  10555656 ns/op	         0 fallback/op	 6291456 B/op	       2 allocs/op
+BenchmarkLR181Geometry/174762/late/64-9-4
+BenchmarkLR181Geometry/174762/late/64-9-4-2        	      10	  11921594 ns/op	         0 fallback/op	 6291456 B/op	       2 allocs/op
+BenchmarkLR181Geometry/174762/late/64-9-4-2        	      18	   9122368 ns/op	         0 fallback/op	 6291456 B/op	       2 allocs/op
+BenchmarkLR181Geometry/174762/late/64-9-4-2        	      14	   9579481 ns/op	         0 fallback/op	 6291456 B/op	       2 allocs/op
+BenchmarkLR181Geometry/174762/late/64-9-4-2        	      13	  10482656 ns/op	         0 fallback/op	 6291456 B/op	       2 allocs/op
+BenchmarkLR181Geometry/174762/late/0-0-1
+BenchmarkLR181Geometry/174762/late/0-0-1-2         	       3	  33337967 ns/op	         0 fallback/op	27693280 B/op	     542 allocs/op
+BenchmarkLR181Geometry/174762/late/0-0-1-2         	       3	  31609132 ns/op	         0 fallback/op	27693280 B/op	     542 allocs/op
+BenchmarkLR181Geometry/174762/late/0-0-1-2         	       2	  39993068 ns/op	         0 fallback/op	27693276 B/op	     542 allocs/op
+BenchmarkLR181Geometry/174762/late/0-0-1-2         	       1	 378466195 ns/op	         0 fallback/op	27693264 B/op	     542 allocs/op
+BenchmarkLR181Geometry/174763/unique/0-0-0
+BenchmarkLR181Geometry/174763/unique/0-0-0-2       	       3	  27280136 ns/op	         0 fallback/op	27693280 B/op	     542 allocs/op
+BenchmarkLR181Geometry/174763/unique/0-0-0-2       	       3	  25025117 ns/op	         0 fallback/op	27693280 B/op	     542 allocs/op
+BenchmarkLR181Geometry/174763/unique/0-0-0-2       	       3	  25507740 ns/op	         0 fallback/op	27693280 B/op	     542 allocs/op
+BenchmarkLR181Geometry/174763/unique/0-0-0-2       	       3	  28770798 ns/op	         0 fallback/op	27693280 B/op	     542 allocs/op
+BenchmarkLR181Geometry/174763/unique/96-2-1
+BenchmarkLR181Geometry/174763/unique/96-2-1-2      	      12	   6928069 ns/op	         0 fallback/op	 2097152 B/op	       1 allocs/op
+BenchmarkLR181Geometry/174763/unique/96-2-1-2      	      12	   8173596 ns/op	         0 fallback/op	 2097152 B/op	       1 allocs/op
+BenchmarkLR181Geometry/174763/unique/96-2-1-2      	      13	   7436694 ns/op	         0 fallback/op	 2097152 B/op	       1 allocs/op
+BenchmarkLR181Geometry/174763/unique/96-2-1-2      	      10	   8018324 ns/op	         0 fallback/op	 2097152 B/op	       1 allocs/op
+BenchmarkLR181Geometry/174763/unique/64-9-4
+BenchmarkLR181Geometry/174763/unique/64-9-4-2      	      13	   8636884 ns/op	         0 fallback/op	 2097152 B/op	       1 allocs/op
+BenchmarkLR181Geometry/174763/unique/64-9-4-2      	      12	   7426242 ns/op	         0 fallback/op	 2097152 B/op	       1 allocs/op
+BenchmarkLR181Geometry/174763/unique/64-9-4-2      	      13	  10249029 ns/op	         0 fallback/op	 2097152 B/op	       1 allocs/op
+BenchmarkLR181Geometry/174763/unique/64-9-4-2      	      10	   7346773 ns/op	         0 fallback/op	 2097152 B/op	       1 allocs/op
+BenchmarkLR181Geometry/174763/unique/0-0-1
+BenchmarkLR181Geometry/174763/unique/0-0-1-2       	       3	  31524129 ns/op	         0 fallback/op	27693280 B/op	     542 allocs/op
+BenchmarkLR181Geometry/174763/unique/0-0-1-2       	       3	  86828389 ns/op	         0 fallback/op	27693280 B/op	     542 allocs/op
+BenchmarkLR181Geometry/174763/unique/0-0-1-2       	       2	  35694007 ns/op	         0 fallback/op	27693276 B/op	     542 allocs/op
+BenchmarkLR181Geometry/174763/unique/0-0-1-2       	       3	  25509536 ns/op	         0 fallback/op	27693280 B/op	     542 allocs/op
+BenchmarkLR181Geometry/174763/repeat16/0-0-0
+BenchmarkLR181Geometry/174763/repeat16/0-0-0-2     	      14	   7092230 ns/op	         0 fallback/op	 7966950 B/op	     530 allocs/op
+BenchmarkLR181Geometry/174763/repeat16/0-0-0-2     	      13	   6328322 ns/op	         0 fallback/op	 7966950 B/op	     530 allocs/op
+BenchmarkLR181Geometry/174763/repeat16/0-0-0-2     	      14	   5987110 ns/op	         0 fallback/op	 7966950 B/op	     530 allocs/op
+BenchmarkLR181Geometry/174763/repeat16/0-0-0-2     	      12	   6015297 ns/op	         0 fallback/op	 7966950 B/op	     530 allocs/op
+BenchmarkLR181Geometry/174763/repeat16/96-2-1
+BenchmarkLR181Geometry/174763/repeat16/96-2-1-2    	      24	   4885834 ns/op	         0 fallback/op	 2621440 B/op	       2 allocs/op
+BenchmarkLR181Geometry/174763/repeat16/96-2-1-2    	      25	   4758167 ns/op	         0 fallback/op	 2621440 B/op	       2 allocs/op
+BenchmarkLR181Geometry/174763/repeat16/96-2-1-2    	      24	   5520699 ns/op	         0 fallback/op	 2621440 B/op	       2 allocs/op
+BenchmarkLR181Geometry/174763/repeat16/96-2-1-2    	      22	   4574626 ns/op	         0 fallback/op	 2621440 B/op	       2 allocs/op
+BenchmarkLR181Geometry/174763/repeat16/64-9-4
+BenchmarkLR181Geometry/174763/repeat16/64-9-4-2    	      20	   5284166 ns/op	         0 fallback/op	 2621440 B/op	       2 allocs/op
+BenchmarkLR181Geometry/174763/repeat16/64-9-4-2    	      22	   4854138 ns/op	         0 fallback/op	 2621440 B/op	       2 allocs/op
+BenchmarkLR181Geometry/174763/repeat16/64-9-4-2    	      18	   4985830 ns/op	         0 fallback/op	 2621440 B/op	       2 allocs/op
+BenchmarkLR181Geometry/174763/repeat16/64-9-4-2    	      20	   4804401 ns/op	         0 fallback/op	 2621440 B/op	       2 allocs/op
+BenchmarkLR181Geometry/174763/repeat16/0-0-1
+BenchmarkLR181Geometry/174763/repeat16/0-0-1-2     	      12	   6250214 ns/op	         0 fallback/op	 7966950 B/op	     530 allocs/op
+BenchmarkLR181Geometry/174763/repeat16/0-0-1-2     	      13	  12536339 ns/op	         0 fallback/op	 7966950 B/op	     530 allocs/op
+BenchmarkLR181Geometry/174763/repeat16/0-0-1-2     	      12	   6959463 ns/op	         0 fallback/op	 7966950 B/op	     530 allocs/op
+BenchmarkLR181Geometry/174763/repeat16/0-0-1-2     	      12	   6048497 ns/op	         0 fallback/op	 7966950 B/op	     530 allocs/op
+BenchmarkLR181Geometry/174763/late/0-0-0
+BenchmarkLR181Geometry/174763/late/0-0-0-2         	       4	  20672781 ns/op	         0 fallback/op	27693282 B/op	     542 allocs/op
+BenchmarkLR181Geometry/174763/late/0-0-0-2         	       4	  26528762 ns/op	         0 fallback/op	27693282 B/op	     542 allocs/op
+BenchmarkLR181Geometry/174763/late/0-0-0-2         	       3	  25909382 ns/op	         0 fallback/op	27693280 B/op	     542 allocs/op
+BenchmarkLR181Geometry/174763/late/0-0-0-2         	       3	  23362116 ns/op	         0 fallback/op	27693280 B/op	     542 allocs/op
+BenchmarkLR181Geometry/174763/late/96-2-1
+BenchmarkLR181Geometry/174763/late/96-2-1-2        	      12	   9422289 ns/op	         0 fallback/op	 6291456 B/op	       2 allocs/op
+BenchmarkLR181Geometry/174763/late/96-2-1-2        	       8	  13632961 ns/op	         0 fallback/op	 6291456 B/op	       2 allocs/op
+BenchmarkLR181Geometry/174763/late/96-2-1-2        	       9	  10095835 ns/op	         0 fallback/op	 6291456 B/op	       2 allocs/op
+BenchmarkLR181Geometry/174763/late/96-2-1-2        	      10	  12621615 ns/op	         0 fallback/op	 6291456 B/op	       2 allocs/op
+BenchmarkLR181Geometry/174763/late/64-9-4
+BenchmarkLR181Geometry/174763/late/64-9-4-2        	      12	  15060548 ns/op	         0 fallback/op	 6291456 B/op	       2 allocs/op
+BenchmarkLR181Geometry/174763/late/64-9-4-2        	      12	  10570363 ns/op	         0 fallback/op	 6291456 B/op	       2 allocs/op
+BenchmarkLR181Geometry/174763/late/64-9-4-2        	      15	  20197212 ns/op	         0 fallback/op	 6291456 B/op	       2 allocs/op
+BenchmarkLR181Geometry/174763/late/64-9-4-2        	       1	 160938471 ns/op	         0 fallback/op	 6291456 B/op	       2 allocs/op
+BenchmarkLR181Geometry/174763/late/0-0-1
+BenchmarkLR181Geometry/174763/late/0-0-1-2         	       3	  31228438 ns/op	         0 fallback/op	27693280 B/op	     542 allocs/op
+BenchmarkLR181Geometry/174763/late/0-0-1-2         	       3	  34060808 ns/op	         0 fallback/op	27693280 B/op	     542 allocs/op
+BenchmarkLR181Geometry/174763/late/0-0-1-2         	       3	  33381133 ns/op	         0 fallback/op	27693280 B/op	     542 allocs/op
+BenchmarkLR181Geometry/174763/late/0-0-1-2         	       3	  31143106 ns/op	         0 fallback/op	27693280 B/op	     542 allocs/op
+PASS
+ok  	command-line-arguments	21.701s
