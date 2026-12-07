@@ -1,0 +1,10 @@
+=== RUN   TestMA365NativeCachedSpan
+    ma365_cached_span_test.go:87: direct=false logical_reads=12000 cache_hits=24000 elapsed=6.570794ms
+    ma365_cached_span_test.go:87: direct=true logical_reads=12000 cache_hits=12000 elapsed=5.505744ms
+    ma365_cached_span_test.go:87: direct=true logical_reads=12000 cache_hits=12000 elapsed=4.214787ms
+    ma365_cached_span_test.go:87: direct=false logical_reads=12000 cache_hits=24000 elapsed=4.960742ms
+    ma365_cached_span_test.go:87: direct=false logical_reads=12000 cache_hits=24000 elapsed=4.730655ms
+    ma365_cached_span_test.go:87: direct=true logical_reads=12000 cache_hits=12000 elapsed=6.31867ms
+--- PASS: TestMA365NativeCachedSpan (0.19s)
+PASS
+ok  	zeros3	0.199s

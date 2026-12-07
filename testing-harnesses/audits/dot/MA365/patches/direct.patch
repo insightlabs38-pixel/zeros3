@@ -1,0 +1,27 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -51526,6 +51526,7 @@
+ 
+ // span serves [lo, hi) of chunk i, a part of it, from the blocks of a restartable
+ // primary record (codec 2); ok is false when the chunk is read whole as before.
++
+ func (m *manifestReader) span(i int, sum [32]byte, lo, hi int64) ([]byte, bool) {
+ 	length := m.m.length(i)
+ 	if lo == 0 && hi == length || m.qh < len(m.q) {
+@@ -51541,8 +51542,14 @@
+ 	if loc, ok := m.primary(sum, length); !ok || !m.pr.st.spanReadable(loc) {
+ 		return nil, false
+ 	}
+-	if _, ok := m.cc.get(&sum); ok || m.admit && m.cc.repeat(&sum) {
+-		return nil, false // cached, or read recently: the whole read lets the cache admit it
++	if data, ok := m.cc.get(&sum); ok {
++		if int64(len(data)) == length && !m.s.chunkRetired(sum) {
++			return data[lo:hi], true
++		}
++		return nil, false
++	}
++	if m.admit && m.cc.repeat(&sum) {
++		return nil, false // the whole read lets the cache admit a repeated chunk
+ 	}
+ 	m.prefetchRemote(i) // the range's other chunks travel with this one
+ 	data, at, partial := m.s.tryCasReadSpan362(sum, length, lo, hi-lo, nil)

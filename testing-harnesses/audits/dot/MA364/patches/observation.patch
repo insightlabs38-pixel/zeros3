@@ -1,0 +1,30 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -46624,6 +46624,8 @@
+ 	loading        map[remoteReadIndexKey]*remoteIndexFlight360
+ }
+ 
++var ma364BypassShare atomic.Bool
++var ma364StubReads atomic.Int64
+ var remoteReadIndexes = remoteIndexCache149{m: map[remoteReadIndexKey]*remoteIndexNode149{}}
+ 
+ func (c *remoteIndexCache149) unlink(n *remoteIndexNode149) {
+@@ -46673,6 +46675,10 @@
+ 		c.Unlock()
+ 		return ri
+ 	}
++	if ma364BypassShare.Load() {
++		c.Unlock()
++		return b.loadReadIndex360(path, k, c)
++	}
+ 	if flight, announced := c.loading[k]; announced {
+ 		if flight == nil {
+ 			flight = &remoteIndexFlight360{done: make(chan struct{})}
+@@ -46716,6 +46722,7 @@
+ 	if err != nil {
+ 		return nil
+ 	}
++	ma364StubReads.Add(1)
+ 	buf := make([]byte, b.side.ReadIndexBytes)
+ 	_, err = f.ReadAt(buf, packHeaderSize)
+ 	f.Close()
