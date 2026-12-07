@@ -1,0 +1,24 @@
+=== RUN   TestMA450NativeRebuildAllocation
+MA450 {"alloc_B":11483704,"chunks":4096,"graph_B":737344,"lane":"mark","manifest_cap":4864,"manifests":4096,"ns":17174976,"pass":0}
+MA450 {"alloc_B":11277872,"chunks":4096,"graph_B":737344,"lane":"mark","manifest_cap":4864,"manifests":4096,"ns":18512686,"pass":1}
+MA450 {"alloc_B":11278272,"chunks":4096,"graph_B":737344,"lane":"mark","manifest_cap":4864,"manifests":4096,"ns":15504164,"pass":2}
+MA450 {"alloc_B":11277888,"chunks":4096,"graph_B":737344,"lane":"mark","manifest_cap":4864,"manifests":4096,"ns":15746407,"pass":3}
+--- PASS: TestMA450NativeRebuildAllocation (0.33s)
+=== RUN   TestMA450BuilderAllocation
+=== RUN   TestMA450BuilderAllocation/uniform
+MA450 {"alloc_B":41078032,"chunks":65536,"graph_B":10895360,"lane":"uniform","manifest_cap":68096,"manifests":65536,"ns":49882720,"pass":0}
+MA450 {"alloc_B":41078032,"chunks":65536,"graph_B":10895360,"lane":"uniform","manifest_cap":68096,"manifests":65536,"ns":49247730,"pass":1}
+MA450 {"alloc_B":41078032,"chunks":65536,"graph_B":10895360,"lane":"uniform","manifest_cap":68096,"manifests":65536,"ns":47514265,"pass":2}
+=== RUN   TestMA450BuilderAllocation/above-cap
+MA450 {"alloc_B":167397648,"chunks":262144,"graph_B":42795008,"lane":"above-cap","manifest_cap":263424,"manifests":262144,"ns":779458116,"pass":0}
+MA450 {"alloc_B":167397648,"chunks":262144,"graph_B":42795008,"lane":"above-cap","manifest_cap":263424,"manifests":262144,"ns":189444716,"pass":1}
+MA450 {"alloc_B":167397648,"chunks":262144,"graph_B":42795008,"lane":"above-cap","manifest_cap":263424,"manifests":262144,"ns":197608607,"pass":2}
+=== RUN   TestMA450BuilderAllocation/shared-basis
+MA450 {"alloc_B":53825808,"chunks":4096,"graph_B":14901248,"lane":"shared-basis","manifest_cap":134400,"manifests":131072,"ns":76660671,"pass":0}
+MA450 {"alloc_B":53825808,"chunks":4096,"graph_B":14901248,"lane":"shared-basis","manifest_cap":134400,"manifests":131072,"ns":83649454,"pass":1}
+MA450 {"alloc_B":53825808,"chunks":4096,"graph_B":14901248,"lane":"shared-basis","manifest_cap":134400,"manifests":131072,"ns":85554980,"pass":2}
+--- PASS: TestMA450BuilderAllocation (2.29s)
+    --- PASS: TestMA450BuilderAllocation/uniform (0.23s)
+    --- PASS: TestMA450BuilderAllocation/above-cap (1.61s)
+    --- PASS: TestMA450BuilderAllocation/shared-basis (0.45s)
+PASS
