@@ -1,0 +1,24 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -54221,7 +54221,10 @@
+ 		return 0, err
+ 	}
+ 
+-	items := make([]transferWork, 0, len(plan.unique))
++	if len(missing) == 0 {
++		return 0, nil
++	}
++	items := make([]transferWork, 0, min(len(plan.unique), len(missing)))
+ 	for _, d := range plan.unique {
+ 		if !missing[d.SHA256] {
+ 			continue
+@@ -55325,6 +55328,9 @@
+ 	if err != nil {
+ 		return 0, err
+ 	}
++	if len(missing) == 0 {
++		return 0, nil
++	}
+ 	var want []syncChunkDescriptor
+ 	for _, d := range plan.unique {
+ 		if missing[d.SHA256] {

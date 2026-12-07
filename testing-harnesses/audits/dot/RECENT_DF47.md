@@ -36,3 +36,5 @@
 - MA320: exact LZRC scheduled price snapshots, [apply after MA321](MA320/patches/selected.patch); raw 0a5a4d028bfb704398059af1a1c214651f43105a234febd4f405d1b40a0a05a5.
 
 - MA322: single sync plan map with explicit relay offset discard, [apply after MA320](MA322/patches/selected.patch); raw ba010be617a9d7c255a49778053e1af24e1d5fb8e6df27d7b8a498f07d834f3f.
+
+- MA323: skip empty sync transfer queues and bound sparse v1 reservation, [apply after MA322](MA323/patches/selected.patch); raw db23e529809bddab2563d7bbe4584acd71f9b13bae19941f8a256623d87630f4.

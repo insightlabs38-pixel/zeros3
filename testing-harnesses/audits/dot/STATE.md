@@ -1,5 +1,5 @@
 # Audit checkpoint
-- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T03:51:55Z; lease until 2026-12-07T04:36:55Z.
-- Selected MA322 on closed DF47: ba010be617a9d7c255a49778053e1af24e1d5fb8e6df27d7b8a498f07d834f3f.
-- MA322 complete: native signed offset guard and relay memory reduction.
-- MA323 sparse transfer and MA324 bounded hash pipeline underway; DF48 active read-only.
+- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T03:53:21Z; lease until 2026-12-07T04:38:21Z.
+- Selected MA323 on closed DF47: db23e529809bddab2563d7bbe4584acd71f9b13bae19941f8a256623d87630f4.
+- MA323 complete: exact no-op/sparse sync queues and v1/bulk guards.
+- MA324/325 tests of parallel hash with file byte ownership; DF48 active read-only.
