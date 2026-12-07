@@ -1,0 +1,116 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -91172,8 +91172,14 @@
+ 	// sparse lets a ranged read of at most authSpanReadMax bytes read only the blocks of restartable
+ 	// pieces it needs; spans holds them (same budget as pieces). Longer reads decode pieces whole.
+ 	sparse          bool
+-	structuredRange bool         // native structured base seeks for small output requests
+-	win             *packWindows // sparse reads: raw pack windows around the records they missed
++	structuredRange bool // native structured base seeks for small output requests
++	// Only one validated Parquet recipe can outlive a base seek in a
++	// request. Its source/decoder are never retained. pmu guards the slot.
++	pqBase       [32]byte
++	pqBaseSaw    bool
++	pqBaseDone   bool
++	pqBaseRecipe *repPQRecipe
++	win          *packWindows // sparse reads: raw pack windows around the records they missed
+ 	// prefetch lets bodies read the pieces a read will need on up to authPrefetchWorkers
+ 	// goroutines ahead of it (served reads); fly single-flights a piece being read.
+ 	prefetch  bool
+@@ -91740,6 +91746,74 @@
+ func (b *authRepBody) Size() int64 { return b.rec.Size }
+ 
+ // readSeek reads p at off through the representation's seek index; ok is false when it has none.
++
++// repPQOwnedCharge is a conservative retained-allocation budget for one
++// canonical split recipe. Borrowed headers/frame/delta bytes all refer to
++// the one charged head, and the stored member records own no frame prefix.
++// Unit weights include allocation alignment/headroom for 32- and 64-bit Go.
++func repPQOwnedCharge(c *repCall, q *repPQRecipe) int64 {
++	if q.borrowedMembers == nil {
++		return 1 << 62 // a recombined noncanonical recipe is never kept
++	}
++	n := int64(256) + 2*int64(cap(c.Rep.Recipe)) + 128*int64(cap(q.borrowedMembers))
++	n += 192*int64(cap(q.Segs)) + 192*int64(cap(q.Cols))
++	for i := range q.Segs {
++		x := &q.Segs[i]
++		if x.Page != nil {
++			n += 128
++		}
++		if e := x.Lay.extra; e != nil {
++			n += 160 + int64(cap(e.LvlHdrs)+cap(e.ValHdrs))*16 + int64(cap(e.LvlPad)+cap(e.ValPad))*8
++		}
++	}
++	for i := range q.Cols {
++		x := &q.Cols[i]
++		n += int64(cap(x.Vm)+cap(x.Lm))*32 + int64(cap(x.V.nodes)+cap(x.L.nodes))*64
++	}
++	return n
++}
++
++// authParquetRange keeps at most one exact same-root recipe after the
++// second use. c is still opened/checked against a fresh source on every
++// seek, and decoding constructs a new decoder with that source.
++func (x *authCtx) authParquetRange(c *repCall, w io.Writer, off, n int64) error {
++	if n > 64<<20 {
++		return fmt.Errorf("%w: structured range exceeds native limit", errRepLimit)
++	}
++	x.pmu.Lock()
++	q := x.pqBaseRecipe
++	if !x.pqBaseSaw {
++		x.pqBase, x.pqBaseSaw = c.ID, true
++		x.pmu.Unlock()
++		_, err := repSCParquetRangeTo(c, w, off, n)
++		return err
++	}
++	eligible := c.ID == x.pqBase
++	cache := eligible && !x.pqBaseDone
++	if cache {
++		x.pqBaseDone = true // a concurrent reader may reparse; only one can retain
++	}
++	x.pmu.Unlock()
++	if !eligible || q == nil && !cache {
++		_, err := repSCParquetRangeTo(c, w, off, n)
++		return err
++	}
++	if q == nil {
++		var err error
++		q, err = repSCparquetReadRecipe(c)
++		if err != nil {
++			return err
++		}
++		if repPQOwnedCharge(c, q) <= 4<<20 {
++			x.pmu.Lock()
++			x.pqBaseRecipe = q
++			x.pmu.Unlock()
++		}
++	}
++	_, err := repPQdecodeRange(w, q, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredParquetLimits())
++	return err
++}
++
+ func (b *authRepBody) readSeek(p []byte, off int64) (n int, ok bool, err error) {
+ 	if off >= b.rec.Size {
+ 		return 0, true, io.EOF
+@@ -91767,8 +91841,19 @@
+ 		if err := sk.readRange(call, off, want, repAppendWriter{&buf}); err != nil {
+ 			return 0, true, err
+ 		}
+-	case repKindParquet, repKindSST, repKindSplice, repKindBitPatch, repKindDeflateTranslate:
+-		if (call.Rep.Kind == repKindParquet || call.Rep.Kind == repKindSST) && !b.c.structuredRange {
++	case repKindParquet:
++		if !b.c.structuredRange {
++			b.noSeek = true
++			return 0, false, nil
++		}
++		if want > 64<<20 {
++			return 0, false, nil
++		}
++		if err := b.c.authParquetRange(call, repAppendWriter{&buf}, off, want); err != nil {
++			return 0, true, err
++		}
++	case repKindSST, repKindSplice, repKindBitPatch, repKindDeflateTranslate:
++		if call.Rep.Kind == repKindSST && !b.c.structuredRange {
+ 			b.noSeek = true
+ 			return 0, false, nil
+ 		}
