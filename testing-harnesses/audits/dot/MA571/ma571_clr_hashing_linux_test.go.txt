@@ -1,0 +1,82 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"io"
+	"os"
+	"path/filepath"
+	"runtime"
+	"testing"
+	"time"
+)
+
+func TestMA571ActualCLRHashing(t *testing.T) {
+	dir := os.Getenv("LR277_INPUT")
+	if dir == "" {
+		t.Fatal("require actual pinned CLR assemblies")
+	}
+	for _, name := range []string{"System.Text.Json.dll", "Microsoft.Extensions.DependencyInjection.dll"} {
+		t.Run(name, func(t *testing.T) {
+			data, e := os.ReadFile(filepath.Join(dir, name))
+			mustOK(t, e)
+			r := bytes.NewReader(data)
+			f, e := repCLParse(r, int64(len(data)), repCLLimits{})
+			mustOK(t, e)
+			dir := t.TempDir()
+			var wantRoot, wantComps [32]byte
+			for cycle := 0; cycle < 8; cycle++ {
+				var comps [][]byte
+				var sorted, hashCPU time.Duration
+				cfg := repCLStreamConfig{Auto: 12, TempDir: dir,
+					Cut:  func(r io.ReaderAt, s []repIXSec) ([]int, error) { return repMCUnitCutAt(r, s, 4096) },
+					Emit: func(b []byte) error { comps = append(comps, append([]byte(nil), b...)); return nil },
+					Observe: func(stage string) {
+						switch stage {
+						case "sorted-spool":
+							sorted = ma483CPU(t)
+						case "hashes":
+							hashCPU = ma483CPU(t) - sorted
+						}
+					},
+				}
+				runtime.GC()
+				var a, b runtime.MemStats
+				runtime.ReadMemStats(&a)
+				pc, w0 := ma483CPU(t), time.Now()
+				rep, e := repCLEncodeAt(f, r, cfg)
+				wall, cpu := time.Since(w0), ma483CPU(t)-pc
+				runtime.ReadMemStats(&b)
+				mustOK(t, e)
+				if hashCPU <= 0 || hashCPU > cpu || len(comps) == 0 {
+					t.Fatal("native item phase was not measured")
+				}
+				componentSHA := sha256.New()
+				for _, p := range comps {
+					h := sha256.Sum256(p)
+					componentSHA.Write(h[:])
+				}
+				compHash := [32]byte(componentSHA.Sum(nil))
+				metaHash := sha256.Sum256(rep.Meta)
+				if cycle == 0 {
+					wantRoot, wantComps = metaHash, compHash
+					l := newRepLab(t, repModePrefer)
+					build := l.s.newRepBuilder(int64(len(data)), nil, nil)
+					defer build.close()
+					z, e := build.repZ4ManagedParts(repKindCLR, int64(len(data)), rep.Meta, comps)
+					mustOK(t, e)
+					root, e := build.finishRep(z)
+					mustOK(t, e)
+					mustOK(t, build.flush())
+					mustOK(t, build.proof(root, int64(len(data)), sha256.Sum256(data)))
+					out, e := z.marshal()
+					mustOK(t, e)
+					t.Logf("MA571 file=%s input=%x root=%x meta=%x components=%x", name, sha256.Sum256(data), sha256.Sum256(out), wantRoot, wantComps)
+				} else if metaHash != wantRoot || compHash != wantComps {
+					t.Fatal("repeated layout or exact producer components changed")
+				}
+				t.Logf("MA571 file=%s cycle=%d hashCPU=%d cpuNS=%d wallNS=%d allocB=%d allocs=%d", name, cycle, hashCPU.Nanoseconds(), cpu.Nanoseconds(), wall.Nanoseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs)
+			}
+		})
+	}
+}

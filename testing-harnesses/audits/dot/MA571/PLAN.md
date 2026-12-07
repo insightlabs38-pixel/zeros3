@@ -1,0 +1,5 @@
+# MA571: resume mask cursor only for serialized CLR item hashes
+
+Use exact selected MA564. Generic ReadAt, DEX, and CLR unit cutting stay unchanged. Add a private CLR item-hash cursor over the validated immutable mask view: advance for exactly adjacent logical/file offsets, reseek for jumps, preserve the remainder of any partly consumed mask, and return original short-read/errors. Do not change any file struct, wire data, checks or ownership. Direct deterministic frame controls compare 32,000 random/adjacent/backward/short source positions/reads to existing ReaderAt.
+
+Using both genuine CLR fixtures from LR277, perform full native encode and independent proof. Exact metadata, physical output, components and complete body required on both arms. Phase starts after sorted spool, so it includes source geometry/item preparation and hashes; quantify actual total CPU separately. Six mirrored processes, require a material repeatable phase and/or full encode improvement on both with unchanged allocated bytes. If positive confirm focus runtime and historical managed format roots, race/vet/build before selection. No proposed production format or broad I/O timing result.

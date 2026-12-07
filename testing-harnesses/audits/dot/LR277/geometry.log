@@ -1,0 +1,14 @@
+=== RUN   TestLR277ManagedWindowGeometry
+=== RUN   TestLR277ManagedWindowGeometry/System.Text.Json.dll
+    lr277_managed_window_census_test.go:114: LR277 file=System.Text.Json.dll input=eb5439bd29d68d04730a85b22cf8ec4fe62256457e9da7680ccb9979fc273fce wire=df68458a6af3416f311448631de8c6babf7f8ed2249da1af9e6e183b3dbbf116 components=152
+    lr277_managed_window_census_test.go:121: LR277 file=System.Text.Json.dll view=0 phase=after-sorted-spool spans=3 patches=75664 calls=28926 bytes=530387 contiguous=28924 backward=0 overlap=0 samePatchCursor=4227 subreads=28926
+    lr277_managed_window_census_test.go:121: LR277 file=System.Text.Json.dll view=0 phase=serial-unit-cut spans=3 patches=75664 calls=166 bytes=676366 contiguous=152 backward=1 overlap=7 samePatchCursor=35 subreads=166
+=== RUN   TestLR277ManagedWindowGeometry/Microsoft.Extensions.DependencyInjection.dll
+    lr277_managed_window_census_test.go:114: LR277 file=Microsoft.Extensions.DependencyInjection.dll input=158761ce778e799949f3a3060c461b1055bb35f1f5a65eff0e42397849f09ecd wire=21ae6802904686fe18412a2e66e26875ecc42ce2d96e4ce279004ab400cbdfca components=53
+    lr277_managed_window_census_test.go:121: LR277 file=Microsoft.Extensions.DependencyInjection.dll view=0 phase=after-sorted-spool spans=3 patches=10966 calls=4888 bytes=72954 contiguous=4885 backward=0 overlap=0 samePatchCursor=1160 subreads=4888
+    lr277_managed_window_census_test.go:121: LR277 file=Microsoft.Extensions.DependencyInjection.dll view=0 phase=serial-unit-cut spans=3 patches=10966 calls=63 bytes=125890 contiguous=53 backward=1 overlap=2 samePatchCursor=14 subreads=63
+--- PASS: TestLR277ManagedWindowGeometry (0.17s)
+    --- PASS: TestLR277ManagedWindowGeometry/System.Text.Json.dll (0.14s)
+    --- PASS: TestLR277ManagedWindowGeometry/Microsoft.Extensions.DependencyInjection.dll (0.03s)
+PASS
+ok  	zeros3	0.173s

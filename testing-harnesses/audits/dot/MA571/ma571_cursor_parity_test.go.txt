@@ -1,0 +1,45 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"io"
+	"math/rand"
+	"testing"
+)
+
+func TestMA571CursorReadAtParity(t *testing.T) {
+	gen := rand.New(rand.NewSource(571))
+	for s := 0; s < 100; s++ {
+		data := make([]byte, 4096)
+		gen.Read(data)
+		ranges := []repIXSpan{{Off: 2, Len: 7}, {Off: 693, Len: 19}, {Off: 2048, Len: 91}, {Off: 3960, Len: 15}}
+		var p []repIXPatch
+		for at := int64(0); at+5 < int64(len(data)); {
+			n := uint8(1 + gen.Intn(5))
+			var b [5]byte
+			gen.Read(b[:])
+			p = append(p, repIXPatch{Off: at, Len: n, Bytes: b})
+			at += int64(n) + int64(gen.Intn(7))
+		}
+		for _, reader := range []io.ReaderAt{bytes.NewReader(data), bytes.NewReader(data[:len(data)-9])} {
+			v, e := repIXNewWindowView(reader, int64(len(data)), ranges, p)
+			mustOK(t, e)
+			cur := repIXWindowCursor{v: v}
+			off := int64(0)
+			for j := 0; j < 160; j++ {
+				if j%19 == 0 {
+					off = int64(gen.Intn(int(v.Size()+10))) - 3
+				}
+				n := gen.Intn(40)
+				a, b := make([]byte, n), make([]byte, n)
+				an, e := v.ReadAt(a, off)
+				bn, f := cur.ReadAt(b, off)
+				if an != bn || fmt.Sprint(e) != fmt.Sprint(f) || !bytes.Equal(a, b) {
+					t.Fatalf("at %d+%d mismatch length %d/%d err %v/%v", off, n, an, bn, e, f)
+				}
+				off += int64(an)
+			}
+		}
+	}
+}
