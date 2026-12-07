@@ -1,0 +1,26 @@
+=== RUN   TestMA454RetainedBudgetPricing
+=== RUN   TestMA454RetainedBudgetPricing/lua
+MA454 {"allowed_sparse":[6,8,12,16],"allowed_whole":[8,12,16],"build_ns":13247215,"candidate":true,"family":"lua","lane":"profiled-control","profiled":true,"sparse_ratio":5.97610658240565,"whole_ratio":7.419941197822142}
+MA454 {"allowed_sparse":[1.5,2,2.5,3,4,6,8,12,16],"allowed_whole":[4,6,8,12,16],"build_ns":1087530,"candidate":true,"family":"lua","lane":"unbudgeted","profiled":false,"sparse_ratio":1.365195642160245,"whole_ratio":3.5371099818511795}
+MA454 {"allowed_sparse":[6,8,12,16],"allowed_whole":[8,12,16],"build_ns":11231603,"candidate":true,"family":"lua","lane":"sparse-budget","profiled":true,"sparse_ratio":5.97610658240565,"whole_ratio":7.419941197822142}
+MA454 {"allowed_sparse":[6,8,12,16],"allowed_whole":[8,12,16],"build_ns":16580833,"candidate":true,"family":"lua","lane":"whole-budget","profiled":true,"sparse_ratio":5.97610658240565,"whole_ratio":7.419941197822142}
+=== RUN   TestMA454RetainedBudgetPricing/nginx
+MA454 {"allowed_sparse":[8,12,16],"allowed_whole":[8,12,16],"build_ns":45853731,"candidate":true,"family":"nginx","lane":"profiled-control","profiled":true,"sparse_ratio":6.289225659398162,"whole_ratio":6.815554757328206}
+MA454 {"allowed_sparse":[1.5,2,2.5,3,4,6,8,12,16],"allowed_whole":[4,6,8,12,16],"build_ns":2324236,"candidate":true,"family":"nginx","lane":"unbudgeted","profiled":false,"sparse_ratio":1.307211434216405,"whole_ratio":3.463550913022585}
+MA454 {"allowed_sparse":[8,12,16],"allowed_whole":[8,12,16],"build_ns":34475986,"candidate":true,"family":"nginx","lane":"sparse-budget","profiled":true,"sparse_ratio":6.289225659398162,"whole_ratio":6.815554757328206}
+MA454 {"allowed_sparse":[8,12,16],"allowed_whole":[8,12,16],"build_ns":34403654,"candidate":true,"family":"nginx","lane":"whole-budget","profiled":true,"sparse_ratio":6.289225659398162,"whole_ratio":6.815554757328206}
+=== RUN   TestMA454RetainedBudgetPricing/zlib
+MA454 {"allowed_sparse":[16],"allowed_whole":[12,16],"build_ns":44011935,"candidate":true,"family":"zlib","lane":"profiled-control","profiled":true,"sparse_ratio":12.21407705511998,"whole_ratio":10.166707548476454}
+MA454 {"allowed_sparse":[2,2.5,3,4,6,8,12,16],"allowed_whole":[6,8,12,16],"build_ns":2944424,"candidate":true,"family":"zlib","lane":"unbudgeted","profiled":false,"sparse_ratio":1.7711464623932485,"whole_ratio":4.194135987996306}
+MA454 {"allowed_sparse":[16],"allowed_whole":[12,16],"build_ns":39243935,"candidate":true,"family":"zlib","lane":"sparse-budget","profiled":true,"sparse_ratio":12.21407705511998,"whole_ratio":10.166707548476454}
+MA454 {"allowed_sparse":[16],"allowed_whole":[12,16],"build_ns":39109204,"candidate":true,"family":"zlib","lane":"whole-budget","profiled":true,"sparse_ratio":12.21407705511998,"whole_ratio":10.166707548476454}
+--- PASS: TestMA454RetainedBudgetPricing (1.95s)
+    --- PASS: TestMA454RetainedBudgetPricing/lua (0.19s)
+    --- PASS: TestMA454RetainedBudgetPricing/nginx (1.07s)
+    --- PASS: TestMA454RetainedBudgetPricing/zlib (0.68s)
+=== RUN   TestDF17DefaultPlanUnchanged
+--- PASS: TestDF17DefaultPlanUnchanged (0.31s)
+=== RUN   TestDF45ProducerIdentity
+--- PASS: TestDF45ProducerIdentity (4.34s)
+PASS
+ok  	zeros3	6.619s

@@ -1,0 +1,15 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -101315,7 +101315,11 @@
+ 	default:
+ 		g.layoutLinear(o, nd.size)
+ 		if k, plain, err := g.s.repTopCodec(r.Root); err == nil && k != 0 {
+-			if g.pol.CompiledTransforms && (k == repKindBitPatch || k == repKindDeflateTranslate) {
++			// Existing compiled bodies keep the same dependencies even
++			// when new compiled candidates are disabled. A hard read cap
++			// must price their frames, not their generic linear layout.
++			budgeted := g.pol.ReadBudget > 0 || g.pol.WholeBudget > 0
++			if (g.pol.CompiledTransforms || budgeted) && (k == repKindBitPatch || k == repKindDeflateTranslate) {
+ 				wire, e := g.s.casRead(r.Root.Rep)
+ 				if e != nil {
+ 					return nil, e
