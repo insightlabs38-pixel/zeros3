@@ -1,0 +1,43 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -136733,22 +136733,29 @@
+ func repPQpageFinish(cp *repPQCompressor, j *repPQpageJob) ([]byte, error) {
+ 	s, rec, levels, values := j.s, j.rec, j.levels, j.values
+ 	pg := s.Page
+-	var err error
+-	var payload []byte
+-	if pg.Type == repPQPageDataV2 {
++	if pg.Type == repPQPageDataV2 || rec.ID == repPQCompNone {
++		// V2 levels are not compressed; uncompressed V1 pages also
++		// need only a final header/levels/values assembly.
+ 		v, err := cp.Replay(rec, values)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		payload = append(append(make([]byte, 0, len(levels)+len(v)), levels...), v...)
+-	} else {
+-		body := values
+-		if len(levels) > 0 {
+-			body = append(append(make([]byte, 0, len(levels)+len(values)), levels...), values...)
+-		}
+-		if payload, err = cp.Replay(rec, body); err != nil {
+-			return nil, err
++		n := len(levels) + len(v)
++		if int64(n) != int64(pg.Comp) {
++			return nil, repPQrecipeErr("page payload is %d bytes, its header says %d", n, pg.Comp)
+ 		}
++		out := make([]byte, 0, len(s.Hdr)+n)
++		out = append(out, s.Hdr...)
++		out = append(out, levels...)
++		return append(out, v...), nil
++	}
++	body := values
++	if len(levels) > 0 {
++		body = append(append(make([]byte, 0, len(levels)+len(values)), levels...), values...)
++	}
++	payload, err := cp.Replay(rec, body)
++	if err != nil {
++		return nil, err
+ 	}
+ 	if int64(len(payload)) != int64(pg.Comp) {
+ 		return nil, repPQrecipeErr("page payload is %d bytes, its header says %d", len(payload), pg.Comp)

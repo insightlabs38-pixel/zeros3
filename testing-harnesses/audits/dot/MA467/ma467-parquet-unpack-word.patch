@@ -1,0 +1,17 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -139530,8 +139530,13 @@
+ // Port source: zeros3-z3/parquetz3/rle.go
+ // unpack reads value i of width bw (LSB-first) from p.
+ func repPQunpack(p []byte, i, bw int) uint32 {
+-	var v uint64
+ 	bit := i * bw
++	byteAt := bit >> 3
++	if byteAt >= 0 && len(p)-byteAt >= 8 {
++		v := binary.LittleEndian.Uint64(p[byteAt:]) >> uint(bit&7)
++		return uint32(v & (uint64(1)<<uint(bw) - 1))
++	}
++	var v uint64
+ 	for j := 0; j < bw; {
+ 		by := p[(bit+j)>>3]
+ 		off := (bit + j) & 7

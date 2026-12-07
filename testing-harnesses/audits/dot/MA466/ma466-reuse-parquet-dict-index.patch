@@ -1,0 +1,51 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -136565,7 +136565,7 @@
+ 	if n > repPQMaxPageValues {
+ 		return nil, repPQlimitErr("dictionary of %d entries", n)
+ 	}
+-	var vals repPQrecs
++	var dd *repPQdict
+ 	if s.DictExplicit {
+ 		b, err := d.fetch(s.Member, -1)
+ 		if err != nil {
+@@ -136575,15 +136575,15 @@
+ 		if err != nil || used != len(b) {
+ 			return nil, repPQrecipeErr("dictionary component: %v", err)
+ 		}
+-		vals = r
++		dd = repPQnewDict(r)
+ 	} else {
+ 		// the dictionary is the first N distinct values of the chunk's value stream
+ 		cur := repPQnewCursor(d.get, &d.rec.Cols[s.Col].V, cs.spec.valueParser(), &d.stats)
+ 		if _, err := cur.seek(s.VPos); err != nil {
+ 			return nil, err
+ 		}
+-		vals = repPQnewRecs(cs.spec)
+-		seen := make(map[string]struct{}, min(n, 1<<16))
++		vals := repPQnewRecs(cs.spec)
++		idx := make(map[string]uint32, min(n, 1<<16))
+ 		for vals.n < n {
+ 			rec, _, err := cur.next()
+ 			if errors.Is(err, io.EOF) {
+@@ -136592,16 +136592,17 @@
+ 			if err != nil {
+ 				return nil, err
+ 			}
+-			if _, ok := seen[string(rec)]; !ok {
+-				seen[string(rec)] = struct{}{}
++			if _, ok := idx[string(rec)]; !ok {
++				idx[string(rec)] = uint32(vals.n)
+ 				vals.add(rec)
+ 				if int64(len(vals.buf)) > d.lim.MaxDict {
+ 					return nil, repPQlimitErr("dictionary above %d bytes", d.lim.MaxDict)
+ 				}
+ 			}
+ 		}
++		// The first-occurrence lookup is already the final dictionary index.
++		dd = &repPQdict{vals: vals, idx: idx}
+ 	}
+-	dd := repPQnewDict(vals)
+ 	cs.dictSeg, cs.dict = si, dd
+ 	return dd, nil
+ }

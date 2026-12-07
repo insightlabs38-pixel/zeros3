@@ -1,0 +1,8 @@
+# Parquet exact-replay microarchitecture: active
+**No results or selections yet.** Source anchor is closed DF49 with audited overlay b69f4b28f3f65c24bbdd57bcf3172a4c8eba51524bdcf98271c42257f847a60e. These isolated experiments do not write the root engine. Relevant native anchors: repPQdecoder.dictOf, repPQpagePrep, repPQpageFinish, and repPQhybridDecode/Unpack. Results will retain exact archive, compressed page and range identity, not semantic query equivalence.
+
+1. **MA465:** assemble one final header/levels/value slice when the current V2 page's levels do not enter the compressor, or when V1 is physically uncompressed. Keep the compressed V1 path and its validation unchanged. Measure both page finishing and native whole-file reconstruction on seven checked-in Parquet files. Preserve existing serial/parallel range controls.
+2. **MA466:** a first-occurrence index used to reconstruct an inferred dictionary need not be discarded and rebuilt. Keep the explicit dictionary path unchanged, including duplicate indices. Prove exact map contents and original bytes before benchmarking.
+3. **MA467:** amortize bounds and per-byte extraction for packed integers using a 64-bit little-endian load when enough bytes remain. Keep the exact tail path, validate widths 0–32 independently, and measure actual producer replay as well as the isolated unpack kernel.
+
+Fixtures: exact DF49 closed commit a43758fb9a605e0da132f2e5d9fc9589ea12a7dc, directories testing-harnesses/z3/{parquetz3,semcas}/testdata and testdata/p7. Build in a clean source tree at the published pin. The MA466 and MA467 tests also require MA465's fixture helper.
