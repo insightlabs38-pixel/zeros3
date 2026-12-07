@@ -1,0 +1,11 @@
+# LR206: lifetime segregation, exact hot metadata, and byte-cost eviction
+
+**Complete: screened primary full texts and tested a transfer in MA399/MA400.**
+
+- [Segcache, NSDI 2021, §§3 and 6](https://www.usenix.org/system/files/nsdi21-yang.pdf) uses creation time and expiration ranges to build segments that can expire together; selective merge preserves popular objects when groups are mixed. An optimizer cache has no equivalent externally supplied TTL. Used producer and first observed pass as causal features instead, not future liveness as a placement feature. MA399's sketch and Locality switches favor birth groups, yet persistent default traffic still pins some dead records.
+- [Nemo, ASPLOS 2026, §§3–5](https://arxiv.org/html/2603.09605v1) separates write amplification at application and device levels, stages groups before flushing, and selectively carries hot objects forward. Good reason to measure native bytes written per pass, not just post-cleanup capacity. Its probabilistic filter locator and NVMe assumptions do not replace full digest/frame validation or establish this cloud filesystem's write amplification.
+- [Size-aware replacement, October 2026 preprint, §§4–7](https://arxiv.org/html/2610.21035v1) contrasts object hit and byte hit, particularly with heavier size tails. Our cost axis is different again: encoder CPU avoided per allocated retained byte. Report all three axes rather than treating option hit count as the objective. The test did not port a Sieve policy.
+- [3L-Cache, FAST 2025](https://www.usenix.org/system/files/fast25-zhou-wenbin.pdf) uses filtered training and sampling to lower model overhead. A five-pass optimizer trace cannot justify model fitting; prefer causal producer/epoch geometry and hold out real repeat/policy-switch traces.
+- [CacheLib TTA, April 2026](https://cachelib.org/blog/tta-support/) highlights the cost of per-item recency fields and separates supported storage layers. MA400 says nothing about the live horizon across passes; it rejects only within-pass deduplication on the observed fixtures.
+
+Next discriminating experiment: real allocation and readback of shadow packs after purge, then A→B→A capacity sweeps (hits, avoided encoder work, bytes retained and rewritten), with no permanent cache-format decision until recovery and isolation are tested.

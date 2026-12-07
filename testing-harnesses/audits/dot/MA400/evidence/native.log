@@ -1,0 +1,38 @@
+=== RUN   TestMA400CacheRecencyTrace
+    ma400_optimizer_cache_recency_trace_test.go:57: MA400 wide false phase cold recency_calls 0 unique 0 repeats 0 options 0 written 39
+    ma400_optimizer_cache_recency_trace_test.go:55: MA400 by_kind wide false phase warm kind D reads 8 touches 0
+    ma400_optimizer_cache_recency_trace_test.go:55: MA400 by_kind wide false phase warm kind F reads 10 touches 0
+    ma400_optimizer_cache_recency_trace_test.go:55: MA400 by_kind wide false phase warm kind P reads 18 touches 0
+    ma400_optimizer_cache_recency_trace_test.go:55: MA400 by_kind wide false phase warm kind R reads 1 touches 0
+    ma400_optimizer_cache_recency_trace_test.go:57: MA400 wide false phase warm recency_calls 39 unique 39 repeats 0 options 18 written 0
+    ma400_optimizer_cache_recency_trace_test.go:55: MA400 by_kind wide false phase edited kind D reads 4 touches 0
+    ma400_optimizer_cache_recency_trace_test.go:55: MA400 by_kind wide false phase edited kind E reads 2 touches 0
+    ma400_optimizer_cache_recency_trace_test.go:55: MA400 by_kind wide false phase edited kind F reads 10 touches 0
+    ma400_optimizer_cache_recency_trace_test.go:55: MA400 by_kind wide false phase edited kind P reads 18 touches 0
+    ma400_optimizer_cache_recency_trace_test.go:55: MA400 by_kind wide false phase edited kind R reads 1 touches 0
+    ma400_optimizer_cache_recency_trace_test.go:57: MA400 wide false phase edited recency_calls 35 unique 35 repeats 0 options 18 written 17
+    ma400_optimizer_cache_recency_trace_test.go:55: MA400 by_kind wide false phase warm-edit kind D reads 9 touches 0
+    ma400_optimizer_cache_recency_trace_test.go:55: MA400 by_kind wide false phase warm-edit kind F reads 11 touches 0
+    ma400_optimizer_cache_recency_trace_test.go:55: MA400 by_kind wide false phase warm-edit kind P reads 27 touches 0
+    ma400_optimizer_cache_recency_trace_test.go:55: MA400 by_kind wide false phase warm-edit kind R reads 1 touches 0
+    ma400_optimizer_cache_recency_trace_test.go:57: MA400 wide false phase warm-edit recency_calls 51 unique 51 repeats 0 options 27 written 0
+    ma400_optimizer_cache_recency_trace_test.go:57: MA400 wide true phase cold recency_calls 0 unique 0 repeats 0 options 0 written 207
+    ma400_optimizer_cache_recency_trace_test.go:55: MA400 by_kind wide true phase warm kind D reads 44 touches 0
+    ma400_optimizer_cache_recency_trace_test.go:55: MA400 by_kind wide true phase warm kind F reads 46 touches 0
+    ma400_optimizer_cache_recency_trace_test.go:55: MA400 by_kind wide true phase warm kind P reads 102 touches 0
+    ma400_optimizer_cache_recency_trace_test.go:55: MA400 by_kind wide true phase warm kind R reads 1 touches 0
+    ma400_optimizer_cache_recency_trace_test.go:57: MA400 wide true phase warm recency_calls 207 unique 207 repeats 0 options 102 written 0
+    ma400_optimizer_cache_recency_trace_test.go:55: MA400 by_kind wide true phase edited kind D reads 38 touches 0
+    ma400_optimizer_cache_recency_trace_test.go:55: MA400 by_kind wide true phase edited kind E reads 3 touches 11
+    ma400_optimizer_cache_recency_trace_test.go:55: MA400 by_kind wide true phase edited kind F reads 46 touches 0
+    ma400_optimizer_cache_recency_trace_test.go:55: MA400 by_kind wide true phase edited kind P reads 101 touches 0
+    ma400_optimizer_cache_recency_trace_test.go:55: MA400 by_kind wide true phase edited kind R reads 1 touches 0
+    ma400_optimizer_cache_recency_trace_test.go:57: MA400 wide true phase edited recency_calls 200 unique 200 repeats 0 options 101 written 23
+    ma400_optimizer_cache_recency_trace_test.go:55: MA400 by_kind wide true phase warm-edit kind D reads 45 touches 0
+    ma400_optimizer_cache_recency_trace_test.go:55: MA400 by_kind wide true phase warm-edit kind F reads 47 touches 0
+    ma400_optimizer_cache_recency_trace_test.go:55: MA400 by_kind wide true phase warm-edit kind P reads 113 touches 0
+    ma400_optimizer_cache_recency_trace_test.go:55: MA400 by_kind wide true phase warm-edit kind R reads 1 touches 0
+    ma400_optimizer_cache_recency_trace_test.go:57: MA400 wide true phase warm-edit recency_calls 221 unique 221 repeats 0 options 113 written 0
+--- PASS: TestMA400CacheRecencyTrace (1.85s)
+PASS
+ok  	zeros3	1.860s

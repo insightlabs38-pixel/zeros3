@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -103588,6 +103588,8 @@
+ 
+ // get returns an entry's payload, or nil. A file that does not carry its own key and a valid CRC is
+ // removed: the next pass recomputes and rewrites it.
++var ma400Recency func(string, byte, bool)
++
+ func (c *rgPlanCache) get(kind byte, k [32]byte) []byte {
+ 	p := c.path(kind, k)
+ 	f, err := os.Open(p)
+@@ -103607,6 +103609,9 @@
+ 		return nil
+ 	}
+ 	now := time.Now()
++	if ma400Recency != nil {
++		ma400Recency(p, kind, false)
++	}
+ 	_ = os.Chtimes(p, now, now) // recency for eviction
+ 	c.use(p)
+ 	return payload
+@@ -103670,6 +103675,9 @@
+ func (c *rgPlanCache) touch(kind byte, k [32]byte) {
+ 	p, now := c.path(kind, k), time.Now()
+ 	if os.Chtimes(p, now, now) == nil {
++		if ma400Recency != nil {
++			ma400Recency(p, kind, true)
++		}
+ 		c.use(p)
+ 	}
+ }

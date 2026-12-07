@@ -1,0 +1,68 @@
+=== RUN   TestMA399CacheCohorts
+=== RUN   TestMA399CacheCohorts/false
+    ma399_plan_cache_cohort_test.go:157: MA399 broad false pass 0 age false cap 0 unique_frames 38 live 38 loose_all 356352 loose_keep 356352 pack_all 249856 pack_keep 249856 pinned_dead 0 units 4 droppable 0
+    ma399_plan_cache_cohort_test.go:157: MA399 broad false pass 0 age false cap 65536 unique_frames 38 live 38 loose_all 356352 loose_keep 356352 pack_all 258048 pack_keep 258048 pinned_dead 0 units 8 droppable 0
+    ma399_plan_cache_cohort_test.go:157: MA399 broad false pass 0 age false cap 262144 unique_frames 38 live 38 loose_all 356352 loose_keep 356352 pack_all 249856 pack_keep 249856 pinned_dead 0 units 4 droppable 0
+    ma399_plan_cache_cohort_test.go:157: MA399 broad false pass 0 age true cap 0 unique_frames 38 live 38 loose_all 356352 loose_keep 356352 pack_all 249856 pack_keep 249856 pinned_dead 0 units 4 droppable 0
+    ma399_plan_cache_cohort_test.go:157: MA399 broad false pass 0 age true cap 65536 unique_frames 38 live 38 loose_all 356352 loose_keep 356352 pack_all 258048 pack_keep 258048 pinned_dead 0 units 8 droppable 0
+    ma399_plan_cache_cohort_test.go:157: MA399 broad false pass 0 age true cap 262144 unique_frames 38 live 38 loose_all 356352 loose_keep 356352 pack_all 249856 pack_keep 249856 pinned_dead 0 units 4 droppable 0
+    ma399_plan_cache_cohort_test.go:157: MA399 broad false pass 1 age false cap 0 unique_frames 52 live 14 loose_all 413696 loose_keep 57344 pack_all 249856 pack_keep 241664 pinned_dead 234699 units 4 droppable 2
+    ma399_plan_cache_cohort_test.go:157: MA399 broad false pass 1 age false cap 65536 unique_frames 52 live 14 loose_all 413696 loose_keep 57344 pack_all 262144 pack_keep 49152 pinned_dead 39997 units 8 droppable 6
+    ma399_plan_cache_cohort_test.go:157: MA399 broad false pass 1 age false cap 262144 unique_frames 52 live 14 loose_all 413696 loose_keep 57344 pack_all 249856 pack_keep 241664 pinned_dead 234699 units 4 droppable 2
+    ma399_plan_cache_cohort_test.go:157: MA399 broad false pass 1 age true cap 0 unique_frames 52 live 14 loose_all 413696 loose_keep 57344 pack_all 258048 pack_keep 8192 pinned_dead 0 units 6 droppable 4
+    ma399_plan_cache_cohort_test.go:157: MA399 broad false pass 1 age true cap 65536 unique_frames 52 live 14 loose_all 413696 loose_keep 57344 pack_all 266240 pack_keep 8192 pinned_dead 0 units 10 droppable 8
+    ma399_plan_cache_cohort_test.go:157: MA399 broad false pass 1 age true cap 262144 unique_frames 52 live 14 loose_all 413696 loose_keep 57344 pack_all 258048 pack_keep 8192 pinned_dead 0 units 6 droppable 4
+    ma399_plan_cache_cohort_test.go:157: MA399 broad false pass 2 age false cap 0 unique_frames 68 live 50 loose_all 507904 loose_keep 434176 pack_all 286720 pack_keep 286720 pinned_dead 4946 units 4 droppable 0
+    ma399_plan_cache_cohort_test.go:157: MA399 broad false pass 2 age false cap 65536 unique_frames 68 live 50 loose_all 507904 loose_keep 434176 pack_all 299008 pack_keep 299008 pinned_dead 4946 units 9 droppable 0
+    ma399_plan_cache_cohort_test.go:157: MA399 broad false pass 2 age false cap 262144 unique_frames 68 live 50 loose_all 507904 loose_keep 434176 pack_all 286720 pack_keep 286720 pinned_dead 4946 units 4 droppable 0
+    ma399_plan_cache_cohort_test.go:157: MA399 broad false pass 2 age true cap 0 unique_frames 68 live 50 loose_all 507904 loose_keep 434176 pack_all 307200 pack_keep 299008 pinned_dead 999 units 10 droppable 2
+    ma399_plan_cache_cohort_test.go:157: MA399 broad false pass 2 age true cap 65536 unique_frames 68 live 50 loose_all 507904 loose_keep 434176 pack_all 315392 pack_keep 307200 pinned_dead 999 units 14 droppable 2
+    ma399_plan_cache_cohort_test.go:157: MA399 broad false pass 2 age true cap 262144 unique_frames 68 live 50 loose_all 507904 loose_keep 434176 pack_all 307200 pack_keep 299008 pinned_dead 999 units 10 droppable 2
+    ma399_plan_cache_cohort_test.go:157: MA399 broad false pass 3 age false cap 0 unique_frames 68 live 50 loose_all 507904 loose_keep 434176 pack_all 286720 pack_keep 286720 pinned_dead 4946 units 4 droppable 0
+    ma399_plan_cache_cohort_test.go:157: MA399 broad false pass 3 age false cap 65536 unique_frames 68 live 50 loose_all 507904 loose_keep 434176 pack_all 299008 pack_keep 299008 pinned_dead 4946 units 9 droppable 0
+    ma399_plan_cache_cohort_test.go:157: MA399 broad false pass 3 age false cap 262144 unique_frames 68 live 50 loose_all 507904 loose_keep 434176 pack_all 286720 pack_keep 286720 pinned_dead 4946 units 4 droppable 0
+    ma399_plan_cache_cohort_test.go:157: MA399 broad false pass 3 age true cap 0 unique_frames 68 live 50 loose_all 507904 loose_keep 434176 pack_all 307200 pack_keep 299008 pinned_dead 999 units 10 droppable 2
+    ma399_plan_cache_cohort_test.go:157: MA399 broad false pass 3 age true cap 65536 unique_frames 68 live 50 loose_all 507904 loose_keep 434176 pack_all 315392 pack_keep 307200 pinned_dead 999 units 14 droppable 2
+    ma399_plan_cache_cohort_test.go:157: MA399 broad false pass 3 age true cap 262144 unique_frames 68 live 50 loose_all 507904 loose_keep 434176 pack_all 307200 pack_keep 299008 pinned_dead 999 units 10 droppable 2
+    ma399_plan_cache_cohort_test.go:157: MA399 broad false pass 4 age false cap 0 unique_frames 118 live 50 loose_all 942080 loose_keep 434176 pack_all 565248 pack_keep 565248 pinned_dead 280253 units 4 droppable 0
+    ma399_plan_cache_cohort_test.go:157: MA399 broad false pass 4 age false cap 65536 unique_frames 118 live 50 loose_all 942080 loose_keep 434176 pack_all 585728 pack_keep 344064 pinned_dead 51006 units 13 droppable 5
+    ma399_plan_cache_cohort_test.go:157: MA399 broad false pass 4 age false cap 262144 unique_frames 118 live 50 loose_all 942080 loose_keep 434176 pack_all 569344 pack_keep 307200 pinned_dead 19210 units 5 droppable 1
+    ma399_plan_cache_cohort_test.go:157: MA399 broad false pass 4 age true cap 0 unique_frames 118 live 50 loose_all 942080 loose_keep 434176 pack_all 593920 pack_keep 286720 pinned_dead 0 units 14 droppable 10
+    ma399_plan_cache_cohort_test.go:157: MA399 broad false pass 4 age true cap 65536 unique_frames 118 live 50 loose_all 942080 loose_keep 434176 pack_all 610304 pack_keep 294912 pinned_dead 0 units 22 droppable 14
+    ma399_plan_cache_cohort_test.go:157: MA399 broad false pass 4 age true cap 262144 unique_frames 118 live 50 loose_all 942080 loose_keep 434176 pack_all 593920 pack_keep 286720 pinned_dead 0 units 14 droppable 10
+=== RUN   TestMA399CacheCohorts/true
+    ma399_plan_cache_cohort_test.go:157: MA399 broad true pass 0 age false cap 0 unique_frames 98 live 98 loose_all 765952 loose_keep 765952 pack_all 462848 pack_keep 462848 pinned_dead 0 units 4 droppable 0
+    ma399_plan_cache_cohort_test.go:157: MA399 broad true pass 0 age false cap 65536 unique_frames 98 live 98 loose_all 765952 loose_keep 765952 pack_all 479232 pack_keep 479232 pinned_dead 0 units 11 droppable 0
+    ma399_plan_cache_cohort_test.go:157: MA399 broad true pass 0 age false cap 262144 unique_frames 98 live 98 loose_all 765952 loose_keep 765952 pack_all 462848 pack_keep 462848 pinned_dead 0 units 5 droppable 0
+    ma399_plan_cache_cohort_test.go:157: MA399 broad true pass 0 age true cap 0 unique_frames 98 live 98 loose_all 765952 loose_keep 765952 pack_all 462848 pack_keep 462848 pinned_dead 0 units 4 droppable 0
+    ma399_plan_cache_cohort_test.go:157: MA399 broad true pass 0 age true cap 65536 unique_frames 98 live 98 loose_all 765952 loose_keep 765952 pack_all 479232 pack_keep 479232 pinned_dead 0 units 11 droppable 0
+    ma399_plan_cache_cohort_test.go:157: MA399 broad true pass 0 age true cap 262144 unique_frames 98 live 98 loose_all 765952 loose_keep 765952 pack_all 462848 pack_keep 462848 pinned_dead 0 units 5 droppable 0
+    ma399_plan_cache_cohort_test.go:157: MA399 broad true pass 1 age false cap 0 unique_frames 152 live 54 loose_all 987136 loose_keep 221184 pack_all 479232 pack_keep 466944 pinned_dead 443346 units 4 droppable 2
+    ma399_plan_cache_cohort_test.go:157: MA399 broad true pass 1 age false cap 65536 unique_frames 152 live 54 loose_all 987136 loose_keep 221184 pack_all 495616 pack_keep 77824 pinned_dead 57000 units 11 droppable 9
+    ma399_plan_cache_cohort_test.go:157: MA399 broad true pass 1 age false cap 262144 unique_frames 152 live 54 loose_all 987136 loose_keep 221184 pack_all 479232 pack_keep 221184 pinned_dead 199407 units 5 droppable 3
+    ma399_plan_cache_cohort_test.go:157: MA399 broad true pass 1 age true cap 0 unique_frames 152 live 54 loose_all 987136 loose_keep 221184 pack_all 487424 pack_keep 24576 pinned_dead 0 units 6 droppable 4
+    ma399_plan_cache_cohort_test.go:157: MA399 broad true pass 1 age true cap 65536 unique_frames 152 live 54 loose_all 987136 loose_keep 221184 pack_all 503808 pack_keep 24576 pinned_dead 0 units 13 droppable 11
+    ma399_plan_cache_cohort_test.go:157: MA399 broad true pass 1 age true cap 262144 unique_frames 152 live 54 loose_all 987136 loose_keep 221184 pack_all 487424 pack_keep 24576 pinned_dead 0 units 7 droppable 5
+    ma399_plan_cache_cohort_test.go:157: MA399 broad true pass 2 age false cap 0 unique_frames 172 live 113 loose_all 1097728 loose_keep 856064 pack_all 516096 pack_keep 516096 pinned_dead 19273 units 4 droppable 0
+    ma399_plan_cache_cohort_test.go:157: MA399 broad true pass 2 age false cap 65536 unique_frames 172 live 113 loose_all 1097728 loose_keep 856064 pack_all 536576 pack_keep 536576 pinned_dead 19273 units 12 droppable 0
+    ma399_plan_cache_cohort_test.go:157: MA399 broad true pass 2 age false cap 262144 unique_frames 172 live 113 loose_all 1097728 loose_keep 856064 pack_all 520192 pack_keep 520192 pinned_dead 19273 units 5 droppable 0
+    ma399_plan_cache_cohort_test.go:157: MA399 broad true pass 2 age true cap 0 unique_frames 172 live 113 loose_all 1097728 loose_keep 856064 pack_all 536576 pack_keep 512000 pinned_dead 1181 units 10 droppable 2
+    ma399_plan_cache_cohort_test.go:157: MA399 broad true pass 2 age true cap 65536 unique_frames 172 live 113 loose_all 1097728 loose_keep 856064 pack_all 552960 pack_keep 528384 pinned_dead 1181 units 17 droppable 2
+    ma399_plan_cache_cohort_test.go:157: MA399 broad true pass 2 age true cap 262144 unique_frames 172 live 113 loose_all 1097728 loose_keep 856064 pack_all 536576 pack_keep 512000 pinned_dead 1181 units 11 droppable 2
+    ma399_plan_cache_cohort_test.go:157: MA399 broad true pass 3 age false cap 0 unique_frames 172 live 113 loose_all 1097728 loose_keep 856064 pack_all 516096 pack_keep 516096 pinned_dead 19273 units 4 droppable 0
+    ma399_plan_cache_cohort_test.go:157: MA399 broad true pass 3 age false cap 65536 unique_frames 172 live 113 loose_all 1097728 loose_keep 856064 pack_all 536576 pack_keep 536576 pinned_dead 19273 units 12 droppable 0
+    ma399_plan_cache_cohort_test.go:157: MA399 broad true pass 3 age false cap 262144 unique_frames 172 live 113 loose_all 1097728 loose_keep 856064 pack_all 520192 pack_keep 520192 pinned_dead 19273 units 5 droppable 0
+    ma399_plan_cache_cohort_test.go:157: MA399 broad true pass 3 age true cap 0 unique_frames 172 live 113 loose_all 1097728 loose_keep 856064 pack_all 536576 pack_keep 512000 pinned_dead 1181 units 10 droppable 2
+    ma399_plan_cache_cohort_test.go:157: MA399 broad true pass 3 age true cap 65536 unique_frames 172 live 113 loose_all 1097728 loose_keep 856064 pack_all 552960 pack_keep 528384 pinned_dead 1181 units 17 droppable 2
+    ma399_plan_cache_cohort_test.go:157: MA399 broad true pass 3 age true cap 262144 unique_frames 172 live 113 loose_all 1097728 loose_keep 856064 pack_all 536576 pack_keep 512000 pinned_dead 1181 units 11 droppable 2
+    ma399_plan_cache_cohort_test.go:157: MA399 broad true pass 4 age false cap 0 unique_frames 285 live 113 loose_all 1953792 loose_keep 856064 pack_all 1003520 pack_keep 1003520 pinned_dead 508267 units 4 droppable 0
+    ma399_plan_cache_cohort_test.go:157: MA399 broad true pass 4 age false cap 65536 unique_frames 285 live 113 loose_all 1953792 loose_keep 856064 pack_all 1048576 pack_keep 593920 pinned_dead 73356 units 20 droppable 8
+    ma399_plan_cache_cohort_test.go:157: MA399 broad true pass 4 age false cap 262144 unique_frames 285 live 113 loose_all 1953792 loose_keep 856064 pack_all 1011712 pack_keep 765952 pinned_dead 264328 units 7 droppable 1
+    ma399_plan_cache_cohort_test.go:157: MA399 broad true pass 4 age true cap 0 unique_frames 285 live 113 loose_all 1953792 loose_keep 856064 pack_all 1032192 pack_keep 495616 pinned_dead 0 units 14 droppable 10
+    ma399_plan_cache_cohort_test.go:157: MA399 broad true pass 4 age true cap 65536 unique_frames 285 live 113 loose_all 1953792 loose_keep 856064 pack_all 1077248 pack_keep 524288 pinned_dead 0 units 29 droppable 17
+    ma399_plan_cache_cohort_test.go:157: MA399 broad true pass 4 age true cap 262144 unique_frames 285 live 113 loose_all 1953792 loose_keep 856064 pack_all 1036288 pack_keep 499712 pinned_dead 0 units 16 droppable 11
+--- PASS: TestMA399CacheCohorts (2.42s)
+    --- PASS: TestMA399CacheCohorts/false (0.72s)
+    --- PASS: TestMA399CacheCohorts/true (1.70s)
+PASS
+ok  	zeros3	2.442s

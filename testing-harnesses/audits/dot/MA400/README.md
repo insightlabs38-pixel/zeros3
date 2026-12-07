@@ -1,0 +1,5 @@
+# MA400: repeated timestamp updates are not the first optimizer-cache target
+
+**Complete, negative.** Instrument successful loose frame reads and explicit touch calls on MA382. Native AuthorityOptimize runs cold, warm, after an object edit, and warm again, on small and expanded fixtures. Count by path and producer; failed timestamp updates are outside the trace. Across all lanes, all **753** successful recency calls targeted separate paths within their pass; none repeated. The expanded warm passes performed 207 and 221 successful calls, with 102 and 113 option hits. A per-pass duplicate filter would save zero calls on these traces, while changing what concurrent reclaim may observe. No coalescing patch selected.
+
+This does not rule out lazy timestamps across separate passes, parallel clients, or a compact recency sidecar. Those alter persistence/eviction semantics and need a restart and concurrent-reclaim comparison. Reproduce by applying the trace-only patch to MA382 and running `go test -run '^TestMA400CacheRecencyTrace$' -count=1 -v`.
