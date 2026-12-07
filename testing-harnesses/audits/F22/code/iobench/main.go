@@ -44,13 +44,15 @@ func die(f string, a ...any) { fmt.Fprintf(os.Stderr, "iobench: "+f+"\n", a...);
 // Obj is one acknowledged object version. Content is regenerated from (Mode, Seed,
 // Size) or read from Path; SHA is the SHA-256 the PUT sent.
 type Obj struct {
-	Key  string `json:"key"`
-	Mode string `json:"mode"`
-	Seed uint64 `json:"seed"`
-	Size int64  `json:"size"`
-	Path string `json:"path,omitempty"`
-	Ver  int    `json:"ver,omitempty"`
-	SHA  string `json:"sha"`
+	Key  string  `json:"key"`
+	Mode string  `json:"mode"`
+	Seed uint64  `json:"seed"`
+	Size int64   `json:"size"`
+	Path string  `json:"path,omitempty"`
+	Ver  int     `json:"ver,omitempty"`
+	Base int64   `json:"base,omitempty"` // version 0 size of an edited object
+	Edit float64 `json:"edit,omitempty"` // edit fraction of versions 1..Ver
+	SHA  string  `json:"sha"`
 }
 
 var words = strings.Fields(`the of and to in is that for it as with was on be by this are from at or an but not
@@ -118,6 +120,13 @@ func (o *Obj) data(baseCache map[string][]byte) []byte {
 	if o.Mode == "dup" {
 		return gen("rand", 1, o.Size)
 	}
+	if o.Ver > 0 {
+		b := gen("text", o.Seed, o.Base)
+		for v := 1; v <= o.Ver; v++ {
+			b = edit(b, o.Seed+uint64(v), o.Edit)
+		}
+		return b
+	}
 	return gen(o.Mode, o.Seed, o.Size)
 }
 
@@ -178,6 +187,20 @@ func (s *Server) enginePID() int {
 }
 
 func (s *Server) stop() {
+	// A wrapper such as strace detaches on SIGTERM and leaves the engine running,
+	// so stop the engine itself first and wait for it to exit.
+	if epid := s.enginePID(); epid != s.cmd.Process.Pid {
+		syscall.Kill(epid, syscall.SIGTERM)
+		for i := 0; i < 6000; i++ {
+			if _, err := os.Stat(fmt.Sprintf("/proc/%d", epid)); err != nil {
+				break
+			}
+			if i == 5999 {
+				syscall.Kill(epid, syscall.SIGKILL)
+			}
+			time.Sleep(20 * time.Millisecond)
+		}
+	}
 	s.cmd.Process.Signal(syscall.SIGTERM)
 	done := make(chan error, 1)
 	go func() { done <- s.cmd.Wait() }()
@@ -529,6 +552,7 @@ func cmdPut(argv []string) {
 	editFrac := fs.Float64("edit", 0.02, "edited fraction per new version")
 	deleteFrac := fs.Float64("delete", 0, "fraction of keys deleted after the last version")
 	keep := fs.Bool("keep", false, "reuse an existing store (default: start fresh)")
+	keyPrefix := fs.String("keyprefix", "k", "object key prefix (distinct prefixes let -keep runs coexist)")
 	drain := fs.Bool("drain", true, "charge a syncfs drain phase after the workload")
 	manifest := fs.String("manifest", "", "write acknowledged objects as JSON here")
 	seed0 := fs.Uint64("seed", 1, "seed offset")
@@ -576,7 +600,7 @@ func cmdPut(argv []string) {
 		if len(szs) > 0 {
 			sz = szs[i%len(szs)]
 		}
-		objs[i] = Obj{Key: fmt.Sprintf("k%07d", i), Mode: *content, Seed: *seed0 + uint64(i)*1000003, Size: sz}
+		objs[i] = Obj{Key: fmt.Sprintf("%s%07d", *keyPrefix, i), Mode: *content, Seed: *seed0 + uint64(i)*1000003, Size: sz}
 		if *content == "files" {
 			objs[i].Path = paths[i]
 			objs[i].Key = fmt.Sprintf("f%06d/%s", i, filepath.Base(paths[i]))
@@ -628,6 +652,7 @@ func cmdPut(argv []string) {
 				}
 				batch[i] = objs[i]
 				batch[i].Ver = v
+				batch[i].Base, batch[i].Edit = objs[i].Size, *editFrac
 			}
 			putPhase(fmt.Sprintf("put-v%d", v), batch, func(i int) []byte { return cur[i] })
 		}
@@ -811,6 +836,9 @@ func cmdExec(argv []string) {
 	}
 	presync(c.store)
 	d0, t0 := readDisk(c.dev), time.Now()
+	if c.wrap != "" { // e.g. strace: the proc counters are then the wrapper's, use the trace
+		args = append(strings.Fields(c.wrap), args...)
+	}
 	cmd := exec.CommandContext(context.Background(), args[0], args[1:]...)
 	cmd.Env = append(cleanEnv(), split(c.env)...)
 	var outb bytes.Buffer
