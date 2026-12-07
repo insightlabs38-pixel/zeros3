@@ -1,0 +1,10 @@
+# Reconstruct the selected DF49 audit overlay
+
+Official source: closed `a43758fb9a605e0da132f2e5d9fc9589ea12a7dc`, SHA-256 `125c8761766169172da147656111cc47c64c3e6259f72a2c33b3267d2d2d8f5f`. Combined audit R2 SHA-256 `a3412374df18b4fb4f17682af6703546f53808e20981d2ed822459df71530302`. See [MA449](MA449/README.md).
+
+1. In isolated scratch, retrieve those exact DF49 bytes and the closed DF48 source (read-only). Build the exact MA443 DF48 overlay using [the existing DF48 reproduction chain](RECENT_DF48.md).
+2. Run `python3 MA449/code/port_df49.py /path/df49.go /path/df48.go /path/df48-ma443.go /tmp/df49-dot.go --gofmt /path/to/pinned-go/bin/gofmt`. The script refuses other input hashes and any other resulting bytes.
+3. Use an isolated native DF49 test tree, copy the rebuilt output as that scratch tree's `zeros3.go`, apply `MA449/patches/test-adapter.patch` and add the exact MA449 test file. Add MA341's and MA428's existing audit sources for the named targeted gates. See focused/race logs for names. The root files on any actual branch are not part of this operation.
+4. Read `MA449/evidence/` and the SHA manifest before adding newer candidate diffs. [DF48 journal](indexes/DF48_JOURNAL.tsv) still contains all earlier provenance.
+
+Current known boundary: raw DF49's graph remains inactive for authoritative/representation-root stores, and DF50 work is read-only here.

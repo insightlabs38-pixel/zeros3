@@ -1,0 +1,14 @@
+=== RUN   TestMA341ZeroDigestIsAKey
+--- PASS: TestMA341ZeroDigestIsAKey (0.00s)
+=== RUN   TestMA428NativeTranslateSeek
+    ma428_translate_seek_test.go:127: MA428 real_gzip=false frames=7 payload=22 wire=831 whole/random/seam/silent-corruption/cancel exact
+    ma428_translate_seek_test.go:127: MA428 real_gzip=true frames=2049 payload=1332244 wire=90519 whole/random/seam/silent-corruption/cancel exact
+--- PASS: TestMA428NativeTranslateSeek (0.09s)
+=== RUN   TestMA449PortUUIDMembership
+--- PASS: TestMA449PortUUIDMembership (0.00s)
+=== RUN   TestMA449PortPackWindowHandleIdentity
+--- PASS: TestMA449PortPackWindowHandleIdentity (0.00s)
+=== RUN   TestDF49GraphMatchesFullScan
+2026/12/07 05:37:40 zeros3: incremental pack usage differs from the full walk (delta false)
+2026/12/07 05:37:40 zeros3: incremental pack usage differs from the full walk (delta true)
+    zeros3_df49_test.go:60: 48 incremental pack usages differed from the full walk

@@ -1,0 +1,164 @@
+--- a/zeros3_df23_cold_linux_test.go
++++ b/zeros3_df23_cold_linux_test.go
+@@ -56,7 +56,8 @@
+ 	packDicts.order = nil
+ 	packDicts.Unlock()
+ 	remoteReadIndexes.Lock()
+-	remoteReadIndexes.m, remoteReadIndexes.order, remoteReadIndexes.used = map[remoteReadIndexKey]*remoteReadIndex{}, nil, 0
++	clear(remoteReadIndexes.m)
++	remoteReadIndexes.oldest, remoteReadIndexes.newest, remoteReadIndexes.used = nil, nil, 0
+ 	remoteReadIndexes.Unlock()
+ }
+ 
+--- a/zeros3_df23_test.go
++++ b/zeros3_df23_test.go
+@@ -172,7 +172,8 @@
+ 		f.Close()
+ 	}
+ 	remoteReadIndexes.Lock()
+-	remoteReadIndexes.m, remoteReadIndexes.order, remoteReadIndexes.used = map[remoteReadIndexKey]*remoteReadIndex{}, nil, 0
++	clear(remoteReadIndexes.m)
++	remoteReadIndexes.oldest, remoteReadIndexes.newest, remoteReadIndexes.used = nil, nil, 0
+ 	remoteReadIndexes.Unlock()
+ 	df23Ranges(t, s, bodies, 3, 4096)
+ 	for _, p := range s.packSnap().packs {
+@@ -231,8 +232,12 @@
+ 			b := slices.Clone(good)
+ 			b[i] ^= d
+ 			ri, err := parseRemoteReadIndex(b)
+-			if err == nil && (len(ri.entries) != 1 || len(ri.entries[0].data) != 32) {
+-				t.Fatalf("byte %d: accepted an inconsistent index", i)
++			if err == nil {
++				row := ri.wire[remoteReadIndexHeader:]
++				e, ok := ri.find(binary.LittleEndian.Uint64(row))
++				if len(ri.starts) != 1 || !ok || len(e.data) != 32 {
++					t.Fatalf("byte %d: accepted an inconsistent index", i)
++				}
+ 			}
+ 		}
+ 	}
+@@ -253,12 +258,17 @@
+ 		if err != nil {
+ 			return
+ 		}
+-		total := remoteReadIndexHeader + len(ri.entries)*remoteReadIndexEntry
+-		for i, e := range ri.entries {
+-			total += len(e.data)
+-			if i > 0 && e.off <= ri.entries[i-1].off {
+-				t.Fatal("unsorted entries accepted")
++		total := remoteReadIndexHeader + len(ri.starts)*remoteReadIndexEntry
++		var prev uint64
++		for i := range ri.starts {
++			row := ri.wire[remoteReadIndexHeader+i*remoteReadIndexEntry:]
++			off := binary.LittleEndian.Uint64(row)
++			e, ok := ri.find(off)
++			if !ok || i > 0 && e.off <= prev || ri.starts[i] != total {
++				t.Fatal("unsorted, missing or misaligned entry accepted")
+ 			}
++			total += len(e.data)
++			prev = off
+ 		}
+ 		if total != len(b) {
+ 			t.Fatal("entries do not tile")
+@@ -483,7 +493,8 @@
+ 	packDicts.order = nil
+ 	packDicts.Unlock()
+ 	remoteReadIndexes.Lock()
+-	remoteReadIndexes.m, remoteReadIndexes.order, remoteReadIndexes.used = map[remoteReadIndexKey]*remoteReadIndex{}, nil, 0
++	clear(remoteReadIndexes.m)
++	remoteReadIndexes.oldest, remoteReadIndexes.newest, remoteReadIndexes.used = nil, nil, 0
+ 	remoteReadIndexes.Unlock()
+ }
+ 
+--- a/zeros3_df48_test.go
++++ b/zeros3_df48_test.go
+@@ -159,7 +159,7 @@
+ // manTblHas reports whether the mark found manifest digest sha live.
+ func (r reachabilityResult) manTblHas(sha [32]byte) (int, bool) {
+ 	for uuid, sum := range r.ManifestSHA {
+-		if sum == sha && r.ReferencedManifests[uuid] {
++		if sum == sha && r.refManifest(uuid) {
+ 			return 0, true
+ 		}
+ 	}
+--- a/zeros3_df49_test.go
++++ b/zeros3_df49_test.go
+@@ -163,7 +163,7 @@
+ 	if !maps.Equal(gotMans, wantMans) {
+ 		t.Fatalf("%s: live manifests (%d) differ from the full scan (%d)", name, len(gotMans), len(wantMans))
+ 	}
+-	for id := range orr.ReferencedManifests {
++	for id := range orr.ManifestSHA {
+ 		if !rr.refManifest(id) {
+ 			t.Fatalf("%s: manifest UUID %s live in the full scan, not in the mark", name, id)
+ 		}
+--- a/zeros3_p3_reference_test.go
++++ b/zeros3_p3_reference_test.go
+@@ -24,10 +24,9 @@
+ 
+ func (s *Store) referenceReachability(deep bool, obs rootObserver) (reachabilityResult, error) {
+ 	res := reachabilityResult{
+-		ReferencedManifests: map[string]bool{},
+-		ManifestSHA:         map[string][32]byte{},
+-		ReferencedChunks:    map[string]bool{},
+-		ChunkLength:         map[string]int64{},
++		ManifestSHA:      map[string][32]byte{},
++		ReferencedChunks: map[string]bool{},
++		ChunkLength:      map[string]int64{},
+ 	}
+ 
+ 	jf, err := os.Open(filepath.Join(s.root, "journal", "visibility.log"))
+@@ -115,7 +114,6 @@
+ 		if !cached.structurallyOK {
+ 			return manifestV1{}, false
+ 		}
+-		res.ReferencedManifests[manifestUUID] = true
+ 		res.ManifestSHA[manifestUUID] = manifestSHA
+ 		return cached.man, true
+ 	}
+@@ -133,9 +131,19 @@
+ 	}
+ 	// The optional representation of a live manifest is part of the same root:
+ 	// its chunks are wanted (and observed) beside the manifest's own.
+-	rctx := s.newRepReachCtx(&res)
++	rctx := s.newRepReachCtx(&res, nil)
++	ordinals := map[string]int32{}
+ 	wantRep := func(scope rootScope, bucket, key, uuid string, man manifestV1) {
+-		rctx.observe(uuid, man, func(chunks []chunkRef) { want(scope, bucket, key, chunks) })
++		ordinal, seen := ordinals[uuid]
++		if !seen {
++			ordinal = int32(len(ordinals))
++			ordinals[uuid] = ordinal
++			rctx.state = append(rctx.state, 0)
++			if rctx.byOrdinal != nil {
++				rctx.byOrdinal = append(rctx.byOrdinal, nil)
++			}
++		}
++		rctx.observe(ordinal, uuid, man, func(chunks []chunkRef) { want(scope, bucket, key, chunks) })
+ 	}
+ 
+ 	// Observation order is locality priority (compaction ranks chunks by first
+--- a/zeros3_p3_test.go
++++ b/zeros3_p3_test.go
+@@ -366,7 +366,7 @@
+ 		ref.ManifestsChecked != got.ManifestsChecked || ref.ChunksChecked != got.ChunksChecked {
+ 		fail("counters differ:\nref=%+v\ngot=%+v", ref, got)
+ 	}
+-	if !maps.Equal(ref.ReferencedManifests, got.ReferencedManifests) || !maps.Equal(ref.ManifestSHA, got.ManifestSHA) {
++	if !maps.Equal(ref.ManifestSHA, got.ManifestSHA) {
+ 		fail("manifest sets differ")
+ 	}
+ 	if !maps.Equal(ref.ReferencedChunks, got.ReferencedChunks) {
+--- a/zeros3_test.go
++++ b/zeros3_test.go
+@@ -23891,8 +23891,8 @@
+ 	if p.wouldTransferBytes != int64(len(body)) {
+ 		t.Fatalf("wouldTransferBytes = %d, want %d (everything missing)", p.wouldTransferBytes, len(body))
+ 	}
+-	if p.missingOccur != len(p.plan.ordered) {
+-		t.Fatalf("missingOccur = %d, want all %d occurrences missing", p.missingOccur, len(p.plan.ordered))
++	if p.missingOccur != len(p.desc.Chunks) {
++		t.Fatalf("missingOccur = %d, want all %d occurrences missing", p.missingOccur, len(p.desc.Chunks))
+ 	}
+ 	if _, err := dstSrv.store.lookupObject("dst", "obj.bin"); err == nil {
+ 		t.Fatalf("dry-run must not have published the destination object")
