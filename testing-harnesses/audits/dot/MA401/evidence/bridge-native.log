@@ -1,0 +1,9 @@
+=== RUN   TestB6BridgedTransition
+--- PASS: TestB6BridgedTransition (0.41s)
+=== RUN   TestB6RebaseRaisesBase
+    zeros3_b6_test.go:448: steps 3 bridges 0 changes [{SHA:244a2ef0b199a12477f33de61638edef4967324cd210343b4dd985efa245168e Key:x From:keep-delta To:delta Bases:[93cef89014fa] Depth:2 Status:done} {SHA:f861bc484c6f4be53559516bb028f96e9ea61a38478660c768158684cffc3eb7 Key:x From:keep-delta To:delta Bases:[93cef89014fa] Depth:2 Status:done} {SHA:93cef89014fa4ff8aa90e689f0c382fdde9f3efe8b2f8cd2beafaea3e05c2128 Key:x From:keep-pin To:delta-local32 Bases:[02532ddea478] Depth:1 Status:done}]
+--- PASS: TestB6RebaseRaisesBase (0.82s)
+=== RUN   TestDF27KeptRecordDepth
+--- PASS: TestDF27KeptRecordDepth (3.60s)
+PASS
+ok  	zeros3	4.846s

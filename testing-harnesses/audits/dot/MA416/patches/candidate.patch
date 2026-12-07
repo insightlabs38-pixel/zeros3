@@ -1,0 +1,45 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -108170,6 +108170,9 @@
+ 		if len(dmg) > 0 {
+ 			return fmt.Errorf("%w: group %016x changed under compaction", errAG, g.seq)
+ 		}
++		first := len(frames)
++		var kept int
++
+ 		for _, e := range ents {
+ 			x.mu.RLock()
+ 			w := x.win[e.sha]
+@@ -108187,7 +108190,9 @@
+ 			}
+ 			frames = append(frames, b[e.loc.off:e.loc.off+e.loc.n])
+ 			rep.BytesCopied += e.loc.n
++			kept += int(e.loc.n)
+ 		}
++		agTrimCarry(frames[first:], kept, cap(b))
+ 	}
+ 	// A dropped tomb must not uncover its legacy file: unlink those first.
+ 	if err := s.agDropLegacy(legacy); err != nil {
+@@ -108235,6 +108240,22 @@
+ 	return nil
+ }
+ 
++// agTrimCarry lets a sparse victim's scan buffer die before the append.
++// Proof and frame order are unchanged; dense victims retain the original views.
++func agTrimCarry(frames [][]byte, kept, capacity int) {
++	if kept == 0 || capacity <= 64<<10 || kept > capacity/3 {
++		return
++	}
++	buf := make([]byte, kept)
++	at := 0
++	for i, fr := range frames {
++		n := copy(buf[at:], fr)
++		end := at + n
++		frames[i] = buf[at:end:end]
++		at = end
++	}
++}
++
+ // agRegroupLocked moves legacy record files into the log: each is validated, appended with its own
+ // generation, made durable, and only then unlinked.
+ func (s *Store) agRegroupLocked(rep *AGReport) error {

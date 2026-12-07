@@ -1,5 +1,5 @@
 # Audit checkpoint
-- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T08:36:32Z; lease until 2026-12-07T09:21:32Z.
+- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T08:37:41Z; lease until 2026-12-07T09:22:41Z.
 - MA374 and MA375 map/ordinal planning environments tested; validating monotone branch against native bundles.
 - MA380 native page revision allocation complete; exploring small logical pages over a consolidated physical layout.
 - LR203 and LR204 reproduce native physical packed-page economics and retention.
@@ -30,3 +30,4 @@
 - LR209 bit-exact compressed restart replay: 216 exact range cells; dense offsets 206–270B on text/mix cut reads, stored blocks still weak. No ZIP wire change.
 - MA415 exact native unread group-tail reads cut isolated 64-refresh allocation 96.51MB to 0.084MB; stored as scoped candidate before composition.
 - MA409/410 canonical staging and pricing selected on MA411. Exact native, producer, race and static gates passed; reconstructed source 88816309854f78d9de7866ec08148de3a9599a955dd7226de7eafe2694cc6d68.
+- MA416 sparse group carry reduces retained backing capacity but adds allocation and copy volume; unselected pending native heap high-water. MA401 also passed native bridge, rebase and kept-depth suites.

@@ -1,0 +1,24 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA416Carry/every1/trimfalse-2         	      37	   2882665 ns/op	11196915 B/op	     107 allocs/op
+BenchmarkMA416Carry/every1/trimfalse-2         	      61	   1866407 ns/op	11196910 B/op	     107 allocs/op
+BenchmarkMA416Carry/every1/trimfalse-2         	      55	   2052917 ns/op	11196909 B/op	     107 allocs/op
+BenchmarkMA416Carry/every1/trimtrue-2          	      54	   2075249 ns/op	11196907 B/op	     107 allocs/op
+BenchmarkMA416Carry/every1/trimtrue-2          	      66	   2504330 ns/op	11196906 B/op	     107 allocs/op
+BenchmarkMA416Carry/every1/trimtrue-2          	      30	   3431963 ns/op	11196910 B/op	     107 allocs/op
+BenchmarkMA416Carry/every4/trimfalse-2         	      33	   3658501 ns/op	11188717 B/op	     106 allocs/op
+BenchmarkMA416Carry/every4/trimfalse-2         	      32	   3128543 ns/op	11188892 B/op	     106 allocs/op
+BenchmarkMA416Carry/every4/trimfalse-2         	      49	   2455356 ns/op	11188715 B/op	     106 allocs/op
+BenchmarkMA416Carry/every4/trimtrue-2          	      43	   2426280 ns/op	14055916 B/op	     120 allocs/op
+BenchmarkMA416Carry/every4/trimtrue-2          	      50	   2805024 ns/op	14055920 B/op	     120 allocs/op
+BenchmarkMA416Carry/every4/trimtrue-2          	      44	   2562843 ns/op	14055916 B/op	     120 allocs/op
+BenchmarkMA416Carry/every24/trimfalse-2        	      56	   2149834 ns/op	11181931 B/op	     103 allocs/op
+BenchmarkMA416Carry/every24/trimfalse-2        	      58	   2019060 ns/op	11181935 B/op	     103 allocs/op
+BenchmarkMA416Carry/every24/trimfalse-2        	      46	   2773008 ns/op	11181934 B/op	     103 allocs/op
+BenchmarkMA416Carry/every24/trimtrue-2         	      49	  12278739 ns/op	11755374 B/op	     117 allocs/op
+BenchmarkMA416Carry/every24/trimtrue-2         	      50	   2622958 ns/op	11755371 B/op	     117 allocs/op
+BenchmarkMA416Carry/every24/trimtrue-2         	      51	   2208213 ns/op	11755373 B/op	     117 allocs/op
+PASS
+ok  	zeros3	2.774s
