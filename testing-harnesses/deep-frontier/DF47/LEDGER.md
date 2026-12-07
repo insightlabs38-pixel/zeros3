@@ -84,3 +84,10 @@
 - Heartbeat 01:42Z: lease until 2026-12-07T02:27:38Z; root-qualify running
 - 01:43Z root-qualify (strict) PASS: 2280 = 2032 pass + 248 policy skip; +7 DF47 tests, none removed, no PASS->SKIP (raw/qual/added-removed.txt); costs-normal(.meta).json and baseline-normal.tsv refreshed. Lease until 2026-12-07T02:28:31Z
 - Heartbeat 01:54Z: lease until 2026-12-07T02:39:01Z; authority running; static checks raw/static.txt (reproducible build 38b59300)
+- 02:09Z authority: attempt 1 (raw/authority-attempt1) native PASS 109 + 11; hook lane 1922 + 237 + 1 fail
+  `TestFB03_ConcurrentSinksLinearizable` ("chunk ... is not readable outside the retired packs"), the DF40-DF43
+  known hook-only flake. Reproduced under ZEROS3_G1_RETIRE_ALL on DF46 10/40 and DF47 13/40, normal 0/40
+  (raw/fb03). Acknowledged `prior-failure` (raw/ack-authority.tsv); resume 1 hit it again (same signature), resume 2
+  PASS: hook 1923 + 237, native 109 + 11 (test binary c9e18856, production eecf4947). G1 ledger exit 0 (305 tests,
+  36 invariants) with both lanes' evidence (DF47 rule added in z4/c1/g1_ledger.py).
+- Lease until 2026-12-07T02:54:45Z
