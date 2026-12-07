@@ -1,0 +1,2 @@
+# MA492 native policy control
+Five fixtures entered ordinary native Parquet on the first canonical pass. The 561-column Zstd fixture exceeds the existing synchronous Parquet Zstd frame budget. The harness now records that one named, typed policy refusal as an exclusion. It does not lift the engine limit or count that fixture as a pass. The same physical sources and raw ranges remain frozen. The excluded file is still included in the independent LR257 census, which captures direct byte-checked recipe encode/decode rather than production admission.

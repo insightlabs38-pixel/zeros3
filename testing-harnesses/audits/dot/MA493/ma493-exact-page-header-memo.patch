@@ -1,0 +1,37 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -139708,6 +139708,11 @@
+ 	}
+ 	var off int64
+ 	pages := 0
++	// Offsets and framing belong to the segment, not to its immutable
++	// parsed header. One previous equal-size-page header is enough for
++	// contiguous uncompressed columns without allocating a lookup map.
++	var lastHeader []byte
++	var lastPage *repPQPage
+ 	for i := uint64(0); i < nsegs && r.err == nil; i++ {
+ 		s := repPQSeg{Kind: r.byte(), DictSeg: -1}
+ 		switch s.Kind {
+@@ -139730,10 +139735,18 @@
+ 			if r.err != nil {
+ 				break
+ 			}
+-			pg, err := repPQParsePageHeader(s.Hdr, lim)
+-			if err != nil || pg.HdrLen != len(s.Hdr) {
+-				r.fail("segment %d: page header (%v)", i, err)
+-				break
++			pg := lastPage
++			if pg == nil || !bytes.Equal(lastHeader, s.Hdr) {
++				var err error
++				pg, err = repPQParsePageHeader(s.Hdr, lim)
++				if err != nil || pg.HdrLen != len(s.Hdr) {
++					r.fail("segment %d: page header (%v)", i, err)
++					break
++				}
++				lastHeader, lastPage = nil, nil
++				if ncols > 32 && pg.Comp == pg.Uncomp {
++					lastHeader, lastPage = s.Hdr, pg
++				}
+ 			}
+ 			s.Page = pg
+ 			s.Total = int64(pg.HdrLen) + int64(pg.Comp)
