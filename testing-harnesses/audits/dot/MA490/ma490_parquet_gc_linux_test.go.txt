@@ -1,0 +1,63 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"sync"
+	"testing"
+	"time"
+)
+
+func TestMA490PhysicalGC(t *testing.T) {
+	const work = 256
+	for _, cols := range []int{16, 128, 1024} {
+		t.Run(fmt.Sprint(cols), func(t *testing.T) {
+			l := newAuthLab(t)
+			name := fmt.Sprintf("wide-%d-i32.parquet", cols)
+			data, e := os.ReadFile(filepath.Join("testing-harnesses/z3/parquetz3/testdata", name))
+			mustOK(t, e)
+			l.put(name, data)
+			root, _, e := l.s.repConstructAt(l.man(name), nil, nil, 0, true)
+			mustOK(t, e)
+			for _, clients := range []int{1, 4} {
+				t.Run(fmt.Sprint(clients), func(t *testing.T) {
+					for rep := 0; rep < 3; rep++ {
+						runtime.GC()
+						var before, after runtime.MemStats
+						runtime.ReadMemStats(&before)
+						t0, c0 := time.Now(), ma483CPU(t)
+						var wg sync.WaitGroup
+						errs := make(chan error, clients)
+						for j := 0; j < clients; j++ {
+							wg.Add(1)
+							go func(j int) {
+								defer wg.Done()
+								for i := j; i < work; i += clients {
+									off := int64((i * 7919) % (len(data) - 4096))
+									got, e := seekRead(nil, l.s, root, off, 4096)
+									if e != nil || !bytes.Equal(got, data[off:off+4096]) {
+										errs <- fmt.Errorf("native range at %d: %v", off, e)
+										return
+									}
+								}
+							}(j)
+						}
+						wg.Wait()
+						close(errs)
+						elapsed, cpu := time.Since(t0), ma483CPU(t)-c0
+						for e := range errs {
+							mustOK(t, e)
+						}
+						runtime.ReadMemStats(&after)
+						t.Logf("MA490 cols=%d clients=%d repeat=%d reads=%d ns_ms=%d cpu_ms=%d allocated_B=%d allocs=%d gc=%d",
+							cols, clients, rep, work, elapsed.Milliseconds(), cpu.Milliseconds(),
+							after.TotalAlloc-before.TotalAlloc, after.Mallocs-before.Mallocs, after.NumGC-before.NumGC)
+					}
+				})
+			}
+		})
+	}
+}
