@@ -1,0 +1,128 @@
+source	label	phase	ops	logical_B	logical_per_op	rchar_x	wchar_x	proc_read_x	proc_write_x	blk_write_x	blk_write_per_op_B	blk_writes_per_op	flushes_per_op	alloc_growth_x	counters
+raw/screen/put.jsonl	tiny1	put	2000	2048000	1024	1.44	2.105	0.034	9.554	19.07	19528	6.41	2.009	1.514	proc+blk(+drain)+alloc
+raw/screen/put.jsonl	tiny1-strace	put	300	307200	1024	1.441	2.108	0.787	9.827	21.28	21791	6.59	2.057	1.653	proc+blk(+drain)+alloc
+raw/screen/put.jsonl	tiny16	put	8000	8192000	1024	1.44	1.731	0.029	3.434	6.133	6281	1.65	0.485	1.495	proc+blk(+drain)+alloc
+raw/screen/put.jsonl	tiny16-strace	put	1600	1638400	1024	1.44	1.697	0.0	4.0	8.91	9124	2.23	0.623	1.52	proc+blk(+drain)+alloc
+raw/screen/put.jsonl	dup16	put	4000	4096000	1024	1.44	0.679	0.043	2.356	4.689	4802	1.54	0.476	0.458	proc+blk(+drain)+alloc
+raw/screen/put.jsonl	dup16-strace	put	800	819200	1024	1.44	0.651	0.0	3.055	6.915	7081	2.06	0.64	0.505	proc+blk(+drain)+alloc
+raw/screen/put.jsonl	mixed4	put	300	332513280	1108378	1.949	1.002	0.0	1.011	1.027	1138156	9.87	2.853	1.003	proc+blk(+drain)+alloc
+raw/screen/put.jsonl	mixed4-strace	put	100	110837760	1108378	1.949	1.002	0.0	1.011	1.035	1147617	9.7	2.95	1.003	proc+blk(+drain)+alloc
+raw/screen/put.jsonl	large1	put	4	268435456	67108864	2.003	1.002	0.0	1.003	1.004	67377152	62.0	14.5	1.002	proc+blk(+drain)+alloc
+raw/screen/put.jsonl	large1-strace	put	2	134217728	67108864	2.003	1.002	0.0	1.003	1.011	67862528	82.5	21.5	1.003	proc+blk(+drain)+alloc
+raw/screen/put.jsonl	churn	put-v0	200	13107200	65536	1.007	1.017	0.001	1.115	1.234	80896	5.25	1.66	1.012	proc+blk(+drain)+alloc
+raw/screen/put.jsonl	churn	put-v1	200	13109884	65549	1.007	1.017	0.0	1.115	1.265	82924	5.78	1.665	1.008	proc+blk(+drain)+alloc
+raw/screen/put.jsonl	churn	put-v2	200	13112568	65563	3.584	1.022	0.0	1.119	1.246	81695	5.3	1.625	1.014	proc+blk(+drain)+alloc
+raw/screen/put.jsonl	churn	put-v3	200	13115252	65576	1.007	1.016	0.0	1.109	1.242	81469	5.32	1.575	1.008	proc+blk(+drain)+alloc
+raw/screen/put.jsonl	churn	put-v4	200	13117936	65590	1.007	1.017	0.0	1.112	1.256	82350	5.55	1.615	1.008	proc+blk(+drain)+alloc
+raw/screen/put.jsonl	churn	put-v5	200	13120620	65603	3.581	1.023	0.0	1.121	1.232	80814	5.09	1.65	1.015	proc+blk(+drain)+alloc
+raw/screen/put.jsonl	churn	delete	40	0	0						5734	1.7	0.525		proc+blk(+drain)+alloc
+raw/screen/put.jsonl	churn-strace	put-v0	60	3932160	65536	1.007	1.017	0.0	1.132	1.308	85743	5.9	1.917	1.018	proc+blk(+drain)+alloc
+raw/screen/put.jsonl	churn-strace	put-v1	60	3932924	65549	1.007	1.018	0.0	1.129	1.27	83217	5.28	1.75	1.01	proc+blk(+drain)+alloc
+raw/screen/put.jsonl	churn-strace	put-v2	60	3933688	65561	1.007	1.019	0.0	1.134	1.289	84514	5.62	1.833	1.011	proc+blk(+drain)+alloc
+raw/screen/put.jsonl	churn-strace	put-v3	60	3934452	65574	1.007	1.015	0.0	1.124	1.289	84514	5.4	1.75	1.007	proc+blk(+drain)+alloc
+raw/screen/put.jsonl	churn-strace	put-v4	60	3935216	65587	1.007	1.017	0.001	1.125	1.33	87245	6.03	1.733	1.009	proc+blk(+drain)+alloc
+raw/screen/put.jsonl	churn-strace	put-v5	60	3935980	65600	1.007	1.018	0.0	1.123	1.335	87586	5.98	1.683	1.01	proc+blk(+drain)+alloc
+raw/screen/put.jsonl	churn-strace	delete	12	0	0						11605	1.67	0.5		proc+blk(+drain)+alloc
+raw/reads/lanes2.jsonl	rd-load-tiny	put	2000	2048000	1024	1.44	1.732	0.58	3.456	5.91	6052	1.59	0.486	1.514	proc+blk(+drain)+alloc
+raw/reads/lanes2.jsonl	rd-load-mixed	put	60	265076736	4417946	1.999	1.002	0.001	1.004	1.009	4458086	12.43	3.417	1.002	proc+blk(+drain)+alloc
+raw/reads/lanes2.jsonl	get-tiny-c1-oswarm	get-whole-rep0	2000	2048000	1024	1.734	1.225	0.0	0.0	0.0	0	0.0	0.0		proc+blk(+drain)
+raw/reads/lanes2.jsonl	get-tiny-c1-oscold	get-whole-rep0	2000	2048000	1024	1.734	1.225	0.0	0.0	0.0	0	0.0	0.0		proc+blk(+drain)
+raw/reads/lanes2.jsonl	get-tiny-c16-2pass	get-whole-rep0	2000	2048000	1024	1.731	1.223	0.056	0.0	0.002	2	0.0	0.0		proc+blk(+drain)
+raw/reads/lanes2.jsonl	get-tiny-c16-2pass	get-whole-rep1	2000	2048000	1024	1.414	1.223	0.0	0.0	0.0	0	0.0	0.0		proc+blk(+drain)
+raw/reads/lanes2.jsonl	get-tiny-c1-strace	get-whole-rep0	2000	2048000	1024	1.734	1.225	0.0	0.0	0.006	6	0.0	0.001		proc+blk(+drain)
+raw/reads/lanes2.jsonl	get-mixed-whole-warm	get-whole-rep0	60	265076736	4417946	1.001	1.0	0.995	0.0	0.0	0	0.0	0.0		proc+blk(+drain)
+raw/reads/lanes2.jsonl	get-mixed-whole-warm	get-whole-rep1	60	265076736	4417946	1.001	1.0	0.0	0.0	0.0	0	0.0	0.0		proc+blk(+drain)
+raw/reads/lanes2.jsonl	get-mixed-whole-cold	get-whole-rep0	60	265076736	4417946	1.001	1.0	0.995	0.0	0.0	0	0.0	0.0		proc+blk(+drain)
+raw/reads/lanes2.jsonl	get-mixed-r4k-warm	get-r4k-rep0	60	245760	4096	19.474	1.069	0.0	0.0	0.0	0	0.0	0.0		proc+blk(+drain)
+raw/reads/lanes2.jsonl	get-mixed-r4k-warm	get-r4k-rep1	60	245760	4096	21.163	1.069	0.0	0.0	0.0	0	0.0	0.0		proc+blk(+drain)
+raw/reads/lanes2.jsonl	get-mixed-r4k-cold	get-r4k-rep0	60	245760	4096	19.474	1.069	17.167	0.0	0.0	0	0.0	0.0		proc+blk(+drain)
+raw/reads/lanes2.jsonl	get-mixed-r64k-warm	get-r64k-rep0	60	3194880	53248	2.531	1.005	2.291	0.0	0.0	0	0.0	0.0		proc+blk(+drain)
+raw/reads/lanes2.jsonl	get-mixed-r64k-warm	get-r64k-rep1	60	3194880	53248	2.367	1.005	1.891	0.0	0.0	0	0.0	0.0		proc+blk(+drain)
+raw/reads/lanes2.jsonl	get-mixed-r64k-cold	get-r64k-rep0	60	3194880	53248	2.531	1.005	2.364	0.0	0.0	0	0.0	0.0		proc+blk(+drain)
+raw/reads/lanes2.jsonl	get-mixed-r1m-warm	get-r1m-rep0	60	38584320	643072	1.082	1.0	0.995	0.0	0.0	0	0.0	0.0		proc+blk(+drain)
+raw/reads/lanes2.jsonl	get-mixed-r1m-warm	get-r1m-rep1	60	38584320	643072	1.079	1.0	0.704	0.0	0.0	0	0.0	0.0		proc+blk(+drain)
+raw/reads/lanes2.jsonl	get-mixed-r1m-cold	get-r1m-rep0	60	38584320	643072	1.082	1.0	1.084	0.0	0.0	0	0.0	0.0		proc+blk(+drain)
+raw/reads/lanes2.jsonl	get-mixed-r64k-strace	get-r64k-rep0	60	3194880	53248	2.531	1.005	1.292	0.0	0.0	0	0.0	0.0		proc+blk(+drain)
+raw/reads/lanes2.jsonl	mt-load	put-v0	300	19660800	65536	1.007	1.017	0.001	1.116	1.268	83094	5.85	1.7	1.01	proc+blk(+drain)+alloc
+raw/reads/lanes2.jsonl	mt-load	put-v1	300	19664884	65550	2.72	1.022	0.0	1.122	1.263	82807	5.69	1.7	1.013	proc+blk(+drain)+alloc
+raw/reads/lanes2.jsonl	mt-load	put-v2	300	19668968	65563	1.007	1.018	0.0	1.113	1.239	81210	5.3	1.637	1.01	proc+blk(+drain)+alloc
+raw/reads/lanes2.jsonl	mt-load	put-v3	300	19673052	65577	2.719	1.022	0.0	1.118	1.242	81428	5.31	1.657	1.013	proc+blk(+drain)+alloc
+raw/reads/lanes2.jsonl	mt-load	put-v4	300	19677136	65590	1.007	1.019	0.0	1.115	1.222	80131	5.05	1.663	1.009	proc+blk(+drain)+alloc
+raw/reads/lanes2.jsonl	mt-load	put-v5	300	19681220	65604	2.719	1.022	0.0	1.121	1.23	80664	5.15	1.697	1.013	proc+blk(+drain)+alloc
+raw/reads/lanes2.jsonl	mt-load	delete	75	0	0						5461	1.71	0.533		proc+blk(+drain)+alloc
+raw/reads/lanes2.jsonl	mt-gc-dry	exec	1	0	0						0	3.0	3.0		proc+blk(+drain)
+raw/reads/lanes2.jsonl	mt-gc-apply	exec	1	0	0						0	3.0	3.0		proc+blk(+drain)
+raw/reads/lanes2.jsonl	mt-repack-apply	exec	1	0	0						0	3.0	3.0		proc+blk(+drain)
+raw/reads/lanes2.jsonl	mt-compact	exec	1	0	0						0	3.0	3.0		proc+blk(+drain)
+raw/reads/lanes2.jsonl	mt-gc-apply-2	exec	1	0	0						16384	4.0	3.0		proc+blk(+drain)
+raw/reads/lanes2.jsonl	mt-repack-strace	exec	1	0	0						0	3.0	3.0		proc+blk(+drain)
+raw/maint/lanes3-df48.jsonl	mt-load-df48	put-v0	300	19660800	65536	1.007	1.017	0.004	1.117	1.262	82698	5.76	1.71	1.01	proc+blk(+drain)+alloc
+raw/maint/lanes3-df48.jsonl	mt-load-df48	put-v1	300	19664884	65550	2.72	1.022	0.0	1.122	1.264	82848	5.7	1.7	1.013	proc+blk(+drain)+alloc
+raw/maint/lanes3-df48.jsonl	mt-load-df48	put-v2	300	19668968	65563	1.007	1.018	0.0	1.113	1.219	79913	4.95	1.62	1.01	proc+blk(+drain)+alloc
+raw/maint/lanes3-df48.jsonl	mt-load-df48	put-v3	300	19673052	65577	2.722	1.022	0.0	1.116	1.244	81579	5.28	1.607	1.013	proc+blk(+drain)+alloc
+raw/maint/lanes3-df48.jsonl	mt-load-df48	put-v4	300	19677136	65590	1.007	1.019	0.0	1.114	1.263	82835	5.68	1.64	1.009	proc+blk(+drain)+alloc
+raw/maint/lanes3-df48.jsonl	mt-load-df48	put-v5	300	19681220	65604	2.726	1.022	0.0	1.119	1.261	82712	5.61	1.66	1.013	proc+blk(+drain)+alloc
+raw/maint/lanes3-df48.jsonl	mt-load-df48	delete	75	0	0						5243	1.63	0.507		proc+blk(+drain)+alloc
+raw/maint/lanes3-df48.jsonl	mt-prune-plain-df48	exec	1	0	0						102400	10.0	5.0		proc+blk(+drain)
+raw/maint/lanes3-df48.jsonl	mt-gc-plain-df48	exec	1	0	0						28672	7.0	4.0		proc+blk(+drain)
+raw/maint/lanes3-df48.jsonl	mt-repack-plain-df48	exec	1	0	0						5767168	14.0	6.0		proc+blk(+drain)
+raw/maint/lanes3-df48.jsonl	mt-compact-plain-df48	exec	1	0	0						0	3.0	3.0		proc+blk(+drain)
+raw/maint/lanes3-df48.jsonl	mt-verify-plain-df48	get-whole-rep0	225	14760940	65604	0.947	1.004	0.0	0.0	0.0	0	0.0	0.0		proc+blk(+drain)
+raw/maint/lanes3-df48.jsonl	mt-prune-strace-df48	exec	1	0	0						102400	11.0	5.0		proc+blk(+drain)
+raw/maint/lanes3-df48.jsonl	mt-gc-strace-df48	exec	1	0	0						28672	7.0	4.0		proc+blk(+drain)
+raw/maint/lanes3-df48.jsonl	mt-repack-strace-df48	exec	1	0	0						5767168	14.0	6.0		proc+blk(+drain)
+raw/maint/lanes3-df48.jsonl	mt-compact-strace-df48	exec	1	0	0						0	3.0	3.0		proc+blk(+drain)
+raw/maint/lanes3-df48.jsonl	mt-verify-strace-df48	get-whole-rep0	225	14760940	65604	0.947	1.004	0.0	0.0	0.0	0	0.0	0.0		proc+blk(+drain)
+raw/maint/lanes3-df48.jsonl	mt-load-df48	put-v0	300	19660800	65536	1.007	1.017	0.0	1.115	1.224	80200	5.12	1.687	1.01	proc+blk(+drain)+alloc
+raw/maint/lanes3-df48.jsonl	mt-load-df48	put-v1	300	19664884	65550	2.72	1.021	0.0	1.118	1.233	80814	5.15	1.62	1.014	proc+blk(+drain)+alloc
+raw/maint/lanes3-df48.jsonl	mt-load-df48	put-v2	300	19668968	65563	1.007	1.019	0.0	1.114	1.263	82835	5.7	1.647	1.009	proc+blk(+drain)+alloc
+raw/maint/lanes3-df48.jsonl	mt-load-df48	put-v3	300	19673052	65577	2.719	1.022	0.0	1.116	1.237	81128	5.18	1.617	1.013	proc+blk(+drain)+alloc
+raw/maint/lanes3-df48.jsonl	mt-load-df48	put-v4	300	19677136	65590	1.007	1.018	0.0	1.112	1.215	79681	4.88	1.607	1.009	proc+blk(+drain)+alloc
+raw/maint/lanes3-df48.jsonl	mt-load-df48	put-v5	300	19681220	65604	2.719	1.022	0.0	1.119	1.227	80514	5.09	1.673	1.013	proc+blk(+drain)+alloc
+raw/maint/lanes3-df48.jsonl	mt-load-df48	delete	75	0	0						5407	1.67	0.52		proc+blk(+drain)+alloc
+raw/maint/lanes3-df48.jsonl	mt-prune-plain-df48	exec	1	0	0						106496	10.0	5.0		proc+blk(+drain)
+raw/maint/lanes3-df48.jsonl	mt-gc-plain-df48	exec	1	0	0						28672	7.0	4.0		proc+blk(+drain)
+raw/maint/lanes3-df48.jsonl	mt-repack-plain-df48	exec	1	0	0						5701632	14.0	6.0		proc+blk(+drain)
+raw/maint/lanes3-df48.jsonl	mt-compact-plain-df48	exec	1	0	0						0	3.0	3.0		proc+blk(+drain)
+raw/maint/lanes3-df48.jsonl	mt-verify-plain-df48	get-whole-rep0	225	14760940	65604	0.953	1.004	0.0	0.0	0.0	0	0.0	0.0		proc+blk(+drain)
+raw/maint/lanes3-df48.jsonl	mt-prune-strace-df48	exec	1	0	0						200704	10.0	5.0		proc+blk(+drain)
+raw/maint/lanes3-df48.jsonl	mt-gc-strace-df48	exec	1	0	0						249856	7.0	4.0		proc+blk(+drain)
+raw/maint/lanes3-df48.jsonl	mt-repack-strace-df48	exec	1	0	0						7614464	14.0	6.0		proc+blk(+drain)
+raw/maint/lanes3-df48.jsonl	mt-compact-strace-df48	exec	1	0	0						200704	3.0	3.0		proc+blk(+drain)
+raw/maint/lanes3-df48.jsonl	mt-verify-strace-df48	get-whole-rep0	225	14760940	65604	0.953	1.004	0.0	0.0	0.0	0	0.0	0.0		proc+blk(+drain)
+raw/holdout/ab-holdout.jsonl	holdout-A-r1-c1	put	1698	14723764	8671	1.054	1.132	0.0	2.012	3.272	28370	6.7	2.01	1.063	proc+blk(+drain)+alloc
+raw/holdout/ab-holdout.jsonl	holdout-A-r1-c1-get	get-whole-rep0	1698	14723764	8671	1.089	1.026	0.0	0.0	0.0	0	0.0	0.0		proc+blk(+drain)
+raw/holdout/ab-holdout.jsonl	holdout-B-r1-c1	put	1698	14723764	8671	1.054	1.132	0.0	2.014	2.874	24921	5.85	2.01	2.3	proc+blk(+drain)+alloc
+raw/holdout/ab-holdout.jsonl	holdout-B-r1-c1-get	get-whole-rep0	1698	14723764	8671	1.089	1.026	0.0	0.0	0.0	0	0.0	0.0		proc+blk(+drain)
+raw/holdout/ab-holdout.jsonl	holdout-C-r1-c1	put	1698	14723764	8671	1.054	1.132	0.0	2.013	3.27	28351	6.69	2.01	1.063	proc+blk(+drain)+alloc
+raw/holdout/ab-holdout.jsonl	holdout-C-r1-c1-get	get-whole-rep0	1698	14723764	8671	1.089	1.026	0.0	0.0	0.0	0	0.0	0.0		proc+blk(+drain)
+raw/holdout/ab-holdout.jsonl	holdout-A-r1-c16	put	1698	14723764	8671	1.054	1.089	0.0	1.314	1.583	13728	1.64	0.531	1.063	proc+blk(+drain)+alloc
+raw/holdout/ab-holdout.jsonl	holdout-A-r1-c16-get	get-whole-rep0	1698	14723764	8671	1.089	1.026	0.0	0.0	0.0	0	0.0	0.0		proc+blk(+drain)
+raw/holdout/ab-holdout.jsonl	holdout-B-r1-c16	put	1698	14723764	8671	1.054	1.089	0.0	1.311	1.558	13506	1.57	0.524	2.3	proc+blk(+drain)+alloc
+raw/holdout/ab-holdout.jsonl	holdout-B-r1-c16-get	get-whole-rep0	1698	14723764	8671	1.089	1.026	0.0	0.0	0.0	0	0.0	0.0		proc+blk(+drain)
+raw/holdout/ab-holdout.jsonl	holdout-C-r1-c16	put	1698	14723764	8671	1.054	1.089	0.0	1.307	1.659	14384	1.78	0.514	1.063	proc+blk(+drain)+alloc
+raw/holdout/ab-holdout.jsonl	holdout-C-r1-c16-get	get-whole-rep0	1698	14723764	8671	1.089	1.026	0.0	0.0	0.0	0	0.0	0.0		proc+blk(+drain)
+raw/holdout/ab-holdout.jsonl	holdout-B-r2-c1	put	1698	14723764	8671	1.054	1.132	0.0	2.012	2.849	24706	5.79	2.01	2.3	proc+blk(+drain)+alloc
+raw/holdout/ab-holdout.jsonl	holdout-B-r2-c1-get	get-whole-rep0	1698	14723764	8671	1.089	1.026	0.0	0.0	0.0	0	0.0	0.0		proc+blk(+drain)
+raw/holdout/ab-holdout.jsonl	holdout-C-r2-c1	put	1698	14723764	8671	1.054	1.133	0.0	2.016	3.272	28373	6.7	2.01	1.063	proc+blk(+drain)+alloc
+raw/holdout/ab-holdout.jsonl	holdout-C-r2-c1-get	get-whole-rep0	1698	14723764	8671	1.089	1.026	0.0	0.0	0.0	0	0.0	0.0		proc+blk(+drain)
+raw/holdout/ab-holdout.jsonl	holdout-A-r2-c1	put	1698	14723764	8671	1.054	1.132	0.0	2.013	3.271	28363	6.69	2.01	1.063	proc+blk(+drain)+alloc
+raw/holdout/ab-holdout.jsonl	holdout-A-r2-c1-get	get-whole-rep0	1698	14723764	8671	1.089	1.026	0.0	0.0	0.0	0	0.0	0.0		proc+blk(+drain)
+raw/holdout/ab-holdout.jsonl	holdout-B-r2-c16	put	1698	14723764	8671	1.054	1.089	0.0	1.306	1.551	13451	1.55	0.516	2.3	proc+blk(+drain)+alloc
+raw/holdout/ab-holdout.jsonl	holdout-B-r2-c16-get	get-whole-rep0	1698	14723764	8671	1.089	1.026	0.0	0.0	0.0	0	0.0	0.0		proc+blk(+drain)
+raw/holdout/ab-holdout.jsonl	holdout-C-r2-c16	put	1698	14723764	8671	1.054	1.09	0.0	1.316	1.644	14259	1.77	0.537	1.063	proc+blk(+drain)+alloc
+raw/holdout/ab-holdout.jsonl	holdout-C-r2-c16-get	get-whole-rep0	1698	14723764	8671	1.089	1.026	0.0	0.0	0.0	0	0.0	0.0		proc+blk(+drain)
+raw/holdout/ab-holdout.jsonl	holdout-A-r2-c16	put	1698	14723764	8671	1.054	1.09	0.0	1.308	1.658	14377	1.79	0.519	1.063	proc+blk(+drain)+alloc
+raw/holdout/ab-holdout.jsonl	holdout-A-r2-c16-get	get-whole-rep0	1698	14723764	8671	1.089	1.026	0.0	0.0	0.0	0	0.0	0.0		proc+blk(+drain)
+raw/holdout/ab-holdout.jsonl	holdout-C-r3-c1	put	1698	14723764	8671	1.054	1.133	0.0	2.012	3.27	28351	6.69	2.01	1.063	proc+blk(+drain)+alloc
+raw/holdout/ab-holdout.jsonl	holdout-C-r3-c1-get	get-whole-rep0	1698	14723764	8671	1.089	1.026	0.0	0.0	0.0	0	0.0	0.0		proc+blk(+drain)
+raw/holdout/ab-holdout.jsonl	holdout-A-r3-c1	put	1698	14723764	8671	1.054	1.132	0.0	2.012	3.27	28354	6.69	2.01	1.063	proc+blk(+drain)+alloc
+raw/holdout/ab-holdout.jsonl	holdout-A-r3-c1-get	get-whole-rep0	1698	14723764	8671	1.089	1.026	0.0	0.0	0.0	0	0.0	0.0		proc+blk(+drain)
+raw/holdout/ab-holdout.jsonl	holdout-B-r3-c1	put	1698	14723764	8671	1.054	1.132	0.0	2.012	2.839	24619	5.78	2.01	2.3	proc+blk(+drain)+alloc
+raw/holdout/ab-holdout.jsonl	holdout-B-r3-c1-get	get-whole-rep0	1698	14723764	8671	1.089	1.026	0.0	0.0	0.0	0	0.0	0.0		proc+blk(+drain)
+raw/holdout/ab-holdout.jsonl	holdout-C-r3-c16	put	1698	14723764	8671	1.054	1.09	0.0	1.31	1.64	14218	1.75	0.518	1.063	proc+blk(+drain)+alloc
+raw/holdout/ab-holdout.jsonl	holdout-C-r3-c16-get	get-whole-rep0	1698	14723764	8671	1.089	1.026	0.0	0.0	0.0	0	0.0	0.0		proc+blk(+drain)
+raw/holdout/ab-holdout.jsonl	holdout-A-r3-c16	put	1698	14723764	8671	1.054	1.089	0.0	1.303	1.649	14297	1.75	0.508	1.063	proc+blk(+drain)+alloc
+raw/holdout/ab-holdout.jsonl	holdout-A-r3-c16-get	get-whole-rep0	1698	14723764	8671	1.089	1.026	0.0	0.0	0.0	0	0.0	0.0		proc+blk(+drain)
+raw/holdout/ab-holdout.jsonl	holdout-B-r3-c16	put	1698	14723764	8671	1.054	1.089	0.0	1.31	1.556	13489	1.57	0.522	2.3	proc+blk(+drain)+alloc
+raw/holdout/ab-holdout.jsonl	holdout-B-r3-c16-get	get-whole-rep0	1698	14723764	8671	1.089	1.026	0.0	0.0	0.0	0	0.0	0.0		proc+blk(+drain)

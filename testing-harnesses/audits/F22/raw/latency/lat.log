@@ -1,0 +1,25 @@
+lat-A-r1 put n=8000 conc=1 verify=map[bad:0 bytes:8192000 errors:0 keys:8000] phases=4
+lat-A2-r1 put n=8000 conc=1 verify=map[bad:0 bytes:8192000 errors:0 keys:8000] phases=4
+lat-B-r1 put n=8000 conc=1 verify=map[bad:0 bytes:8192000 errors:0 keys:8000] phases=4
+lat-C-r1 put n=8000 conc=1 verify=map[bad:0 bytes:8192000 errors:0 keys:8000] phases=4
+lat-A2-r2 put n=8000 conc=1 verify=map[bad:0 bytes:8192000 errors:0 keys:8000] phases=4
+lat-B-r2 put n=8000 conc=1 verify=map[bad:0 bytes:8192000 errors:0 keys:8000] phases=4
+lat-C-r2 put n=8000 conc=1 verify=map[bad:0 bytes:8192000 errors:0 keys:8000] phases=4
+lat-A-r2 put n=8000 conc=1 verify=map[bad:0 bytes:8192000 errors:0 keys:8000] phases=4
+lat-B-r3 put n=8000 conc=1 verify=map[bad:0 bytes:8192000 errors:0 keys:8000] phases=4
+lat-C-r3 put n=8000 conc=1 verify=map[bad:0 bytes:8192000 errors:0 keys:8000] phases=4
+lat-A-r3 put n=8000 conc=1 verify=map[bad:0 bytes:8192000 errors:0 keys:8000] phases=4
+lat-A2-r3 put n=8000 conc=1 verify=map[bad:0 bytes:8192000 errors:0 keys:8000] phases=4
+lat-C-r4 put n=8000 conc=1 verify=map[bad:0 bytes:8192000 errors:0 keys:8000] phases=4
+lat-A-r4 put n=8000 conc=1 verify=map[bad:0 bytes:8192000 errors:0 keys:8000] phases=4
+lat-A2-r4 put n=8000 conc=1 verify=map[bad:0 bytes:8192000 errors:0 keys:8000] phases=4
+lat-B-r4 put n=8000 conc=1 verify=map[bad:0 bytes:8192000 errors:0 keys:8000] phases=4
+lat-A-r5 put n=8000 conc=1 verify=map[bad:0 bytes:8192000 errors:0 keys:8000] phases=4
+lat-A2-r5 put n=8000 conc=1 verify=map[bad:0 bytes:8192000 errors:0 keys:8000] phases=4
+lat-B-r5 put n=8000 conc=1 verify=map[bad:0 bytes:8192000 errors:0 keys:8000] phases=4
+lat-C-r5 put n=8000 conc=1 verify=map[bad:0 bytes:8192000 errors:0 keys:8000] phases=4
+LAT-DONE
+
+real	2m45.028s
+user	1m24.472s
+sys	1m22.148s
