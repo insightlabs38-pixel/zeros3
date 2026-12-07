@@ -1,0 +1,60 @@
+--- a/zeros3_df23_test.go
++++ b/zeros3_df23_test.go
+@@ -172,7 +172,8 @@
+ 		f.Close()
+ 	}
+ 	remoteReadIndexes.Lock()
+-	clear(remoteReadIndexes.m); remoteReadIndexes.oldest, remoteReadIndexes.newest, remoteReadIndexes.used = nil, nil, 0
++	clear(remoteReadIndexes.m)
++	remoteReadIndexes.oldest, remoteReadIndexes.newest, remoteReadIndexes.used = nil, nil, 0
+ 	remoteReadIndexes.Unlock()
+ 	df23Ranges(t, s, bodies, 3, 4096)
+ 	for _, p := range s.packSnap().packs {
+@@ -231,8 +232,12 @@
+ 			b := slices.Clone(good)
+ 			b[i] ^= d
+ 			ri, err := parseRemoteReadIndex(b)
+-			if err == nil && (len(ri.entries) != 1 || len(ri.entries[0].data) != 32) {
+-				t.Fatalf("byte %d: accepted an inconsistent index", i)
++			if err == nil {
++				row := ri.wire[remoteReadIndexHeader:]
++				e, ok := ri.find(binary.LittleEndian.Uint64(row))
++				if len(ri.starts) != 1 || !ok || len(e.data) != 32 {
++					t.Fatalf("byte %d: accepted an inconsistent index", i)
++				}
+ 			}
+ 		}
+ 	}
+@@ -253,12 +258,17 @@
+ 		if err != nil {
+ 			return
+ 		}
+-		total := remoteReadIndexHeader + len(ri.entries)*remoteReadIndexEntry
+-		for i, e := range ri.entries {
+-			total += len(e.data)
+-			if i > 0 && e.off <= ri.entries[i-1].off {
+-				t.Fatal("unsorted entries accepted")
++		total := remoteReadIndexHeader + len(ri.starts)*remoteReadIndexEntry
++		var prev uint64
++		for i := range ri.starts {
++			row := ri.wire[remoteReadIndexHeader+i*remoteReadIndexEntry:]
++			off := binary.LittleEndian.Uint64(row)
++			e, ok := ri.find(off)
++			if !ok || i > 0 && e.off <= prev || ri.starts[i] != total {
++				t.Fatal("unsorted, missing or misaligned entry accepted")
+ 			}
++			total += len(e.data)
++			prev = off
+ 		}
+ 		if total != len(b) {
+ 			t.Fatal("entries do not tile")
+@@ -483,7 +493,8 @@
+ 	packDicts.order = nil
+ 	packDicts.Unlock()
+ 	remoteReadIndexes.Lock()
+-	clear(remoteReadIndexes.m); remoteReadIndexes.oldest, remoteReadIndexes.newest, remoteReadIndexes.used = nil, nil, 0
++	clear(remoteReadIndexes.m)
++	remoteReadIndexes.oldest, remoteReadIndexes.newest, remoteReadIndexes.used = nil, nil, 0
+ 	remoteReadIndexes.Unlock()
+ }
+ 

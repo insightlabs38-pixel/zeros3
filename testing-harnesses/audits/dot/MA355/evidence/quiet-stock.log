@@ -1,0 +1,44 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA355Index/native/open-2         	    7789	      7648 ns/op	   16432 B/op	       2 allocs/op
+BenchmarkMA355Index/native/open-2         	    6278	      9141 ns/op	   16432 B/op	       2 allocs/op
+BenchmarkMA355Index/native/open-2         	    8880	      8167 ns/op	   16432 B/op	       2 allocs/op
+BenchmarkMA355Index/native/mixed-probe-2  	 1457336	        40.66 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA355Index/native/mixed-probe-2  	 1533612	        41.24 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA355Index/native/mixed-probe-2  	 1399584	        45.58 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA355Index/many/open-2           	      50	   1452518 ns/op	 2621492 B/op	       2 allocs/op
+BenchmarkMA355Index/many/open-2           	      93	   3836671 ns/op	 2621488 B/op	       2 allocs/op
+BenchmarkMA355Index/many/open-2           	      57	   2774827 ns/op	 2621488 B/op	       2 allocs/op
+BenchmarkMA355Index/many/mixed-probe-2    	  421186	       143.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA355Index/many/mixed-probe-2    	  402578	       147.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA355Index/many/mixed-probe-2    	  398624	       139.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA355Index/middle/open-2         	     499	    186185 ns/op	  163888 B/op	       2 allocs/op
+BenchmarkMA355Index/middle/open-2         	     283	    227651 ns/op	  163888 B/op	       2 allocs/op
+BenchmarkMA355Index/middle/open-2         	     322	    208411 ns/op	  163888 B/op	       2 allocs/op
+BenchmarkMA355Index/middle/mixed-probe-2  	  736647	        80.58 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA355Index/middle/mixed-probe-2  	  654638	        86.89 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA355Index/middle/mixed-probe-2  	  666382	        80.60 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA355Index/native/open-2         	    7292	      9144 ns/op	   16432 B/op	       2 allocs/op
+BenchmarkMA355Index/native/open-2         	   10000	      8085 ns/op	   16432 B/op	       2 allocs/op
+BenchmarkMA355Index/native/open-2         	    8271	      8767 ns/op	   16432 B/op	       2 allocs/op
+BenchmarkMA355Index/native/mixed-probe-2  	 1364445	        43.45 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA355Index/native/mixed-probe-2  	 1570119	        37.83 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA355Index/native/mixed-probe-2  	 1460382	        42.48 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA355Index/many/open-2           	      43	   2046954 ns/op	 2621488 B/op	       2 allocs/op
+BenchmarkMA355Index/many/open-2           	      74	   2095840 ns/op	 2621488 B/op	       2 allocs/op
+BenchmarkMA355Index/many/open-2           	      57	   2790436 ns/op	 2621488 B/op	       2 allocs/op
+BenchmarkMA355Index/many/mixed-probe-2    	  263697	       196.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA355Index/many/mixed-probe-2    	  321037	       177.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA355Index/many/mixed-probe-2    	  386048	       158.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA355Index/middle/open-2         	     463	    120220 ns/op	  163888 B/op	       2 allocs/op
+BenchmarkMA355Index/middle/open-2         	     530	    164420 ns/op	  163888 B/op	       2 allocs/op
+BenchmarkMA355Index/middle/open-2         	     354	    177990 ns/op	  163888 B/op	       2 allocs/op
+BenchmarkMA355Index/middle/mixed-probe-2  	  500818	       139.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA355Index/middle/mixed-probe-2  	  638635	        92.64 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA355Index/middle/mixed-probe-2  	  630320	       105.0 ns/op	       0 B/op	       0 allocs/op
+PASS

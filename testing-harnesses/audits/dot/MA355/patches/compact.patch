@@ -1,0 +1,68 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -46378,10 +46378,11 @@
+ }
+ 
+ type remoteReadIndex struct {
+-	rawLog  uint8
+-	align   int64
+-	entries []remoteReadEntry
+-	bytes   int64
++	rawLog uint8
++	align  int64
++	wire   []byte
++	starts []int // validated starts, one per row; all other fields stay in wire
++	bytes  int64
+ }
+ 
+ // rawGrid returns where the second raw block of a record whose payload is
+@@ -46404,11 +46405,22 @@
+ }
+ 
+ func (ri *remoteReadIndex) find(off uint64) (remoteReadEntry, bool) {
+-	i, ok := slices.BinarySearchFunc(ri.entries, off, func(e remoteReadEntry, off uint64) int { return cmp.Compare(e.off, off) })
+-	if !ok {
+-		return remoteReadEntry{}, false
++	lo, hi := 0, len(ri.starts)
++	for lo < hi {
++		m := int(uint(lo+hi) >> 1)
++		row := ri.wire[remoteReadIndexHeader+m*remoteReadIndexEntry:][:remoteReadIndexEntry]
++		v := binary.LittleEndian.Uint64(row)
++		if v < off {
++			lo = m + 1
++		} else if v > off {
++			hi = m
++		} else {
++			at := ri.starts[m]
++			end := at + int(binary.LittleEndian.Uint32(row[12:16]))
++			return remoteReadEntry{off: v, kind: row[8], data: ri.wire[at:end:end]}, true
++		}
+ 	}
+-	return ri.entries[i], true
++	return remoteReadEntry{}, false
+ }
+ 
+ // isBlockedCodec reports a restartable record layout (block header and table first).
+@@ -46551,15 +46563,18 @@
+ 		return bad("bad entry count")
+ 	}
+ 	at := remoteReadIndexHeader + int(count)*remoteReadIndexEntry
+-	ri.entries = make([]remoteReadEntry, count)
+-	for i := range ri.entries {
++	ri.wire = b
++	ri.starts = make([]int, count)
++	var prev uint64
++	for i := range ri.starts {
+ 		e := b[remoteReadIndexHeader+i*remoteReadIndexEntry:]
+ 		off, kind, n := binary.LittleEndian.Uint64(e), e[8], int(binary.LittleEndian.Uint32(e[12:16]))
+-		if kind > remoteReadRecord || e[9]|e[10]|e[11] != 0 || i > 0 && off <= ri.entries[i-1].off || n > len(b)-at {
++		if kind > remoteReadRecord || e[9]|e[10]|e[11] != 0 || i > 0 && off <= prev || n > len(b)-at {
+ 			return bad(fmt.Sprintf("bad entry %d", i))
+ 		}
+-		ri.entries[i] = remoteReadEntry{off: off, kind: kind, data: b[at : at+n : at+n]}
++		ri.starts[i] = at
+ 		at += n
++		prev = off
+ 	}
+ 	if at != len(b) {
+ 		return bad("entries do not tile the index")

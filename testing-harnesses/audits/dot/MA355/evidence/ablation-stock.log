@@ -1,0 +1,16 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA355Index/native/open-2         	    9490	      8697 ns/op	   16432 B/op	       2 allocs/op
+BenchmarkMA355Index/native/open-2         	   10000	      7977 ns/op	   16432 B/op	       2 allocs/op
+BenchmarkMA355Index/native/mixed-probe-2  	 1978471	        39.17 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA355Index/native/mixed-probe-2  	 1689564	        45.17 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA355Index/many/open-2           	      51	   1950299 ns/op	 2621488 B/op	       2 allocs/op
+BenchmarkMA355Index/many/open-2           	      81	   1847557 ns/op	 2621488 B/op	       2 allocs/op
+BenchmarkMA355Index/many/mixed-probe-2    	  495742	       150.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA355Index/many/mixed-probe-2    	  460234	       152.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA355Index/middle/open-2         	     726	    205539 ns/op	  163888 B/op	       2 allocs/op
+BenchmarkMA355Index/middle/open-2         	     446	    182604 ns/op	  163888 B/op	       2 allocs/op
+BenchmarkMA355Index/middle/mixed-probe-2  	  857863	        87.91 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA355Index/middle/mixed-probe-2  	  929624	        83.56 ns/op	       0 B/op	       0 allocs/op
+PASS
