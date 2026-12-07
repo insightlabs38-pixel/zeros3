@@ -1,5 +1,5 @@
 # Audit checkpoint
-- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T09:19:51Z; lease until 2026-12-07T10:04:51Z.
+- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T09:30:05Z; lease until 2026-12-07T10:15:05Z.
 - MA374 and MA375 map/ordinal planning environments tested; validating monotone branch against native bundles.
 - MA380 native page revision allocation complete; exploring small logical pages over a consolidated physical layout.
 - LR203 and LR204 reproduce native physical packed-page economics and retention.
@@ -49,3 +49,4 @@
 - MA431 exact Gear run shortcut preserves golden cut boundaries but is not selected because the real Go executable control slowed. Testing gated dispatch and separate structured recipe improvements.
 - LR215 and LR217 complete on held-out workloads. Wider extrema and similarity grouping both show narrow benefits and material costs; preserved as reproducible experiments, not selected.
 - Exact selection extends through MA435; structured replay parses once and reads one checked size per component. Follow-on Parquet and SST traversal candidates remain isolated.
+- MA432 density gating did not transfer the sparse Gear wins to authentic binaries. LR218 measured exact SST checkpoint spacing and interpolation; no default changes.

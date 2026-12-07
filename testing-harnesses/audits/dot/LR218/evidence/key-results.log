@@ -1,0 +1,34 @@
+=== RUN   TestLR218SparseSSTSeekGeometry
+    lr218_sst_sparse_seek_test.go:99: LR218 tracked native SST data blocks 6; large native-shaped cohorts bootstrap these geometries
+    lr218_sst_sparse_seek_test.go:167: LR218 shape=native-small n=6 stride=0 interpolation=false marks_B=0 p50_checks=4 p99_checks=6 fallback=0 queries=2403 build_us=0 approx_query_and_proof_ns=98 full_build_us=0 exact
+    lr218_sst_sparse_seek_test.go:167: LR218 shape=native-small n=6 stride=1 interpolation=false marks_B=96 p50_checks=4 p99_checks=4 fallback=0 queries=2403 build_us=0 approx_query_and_proof_ns=80 full_build_us=0 exact
+    lr218_sst_sparse_seek_test.go:167: LR218 shape=native-small n=6 stride=1 interpolation=true marks_B=96 p50_checks=4 p99_checks=5 fallback=886 queries=2403 build_us=0 approx_query_and_proof_ns=79 full_build_us=0 exact
+    lr218_sst_sparse_seek_test.go:167: LR218 shape=native-small n=6 stride=8 interpolation=false marks_B=16 p50_checks=5 p99_checks=7 fallback=0 queries=2403 build_us=0 approx_query_and_proof_ns=85 full_build_us=0 exact
+    lr218_sst_sparse_seek_test.go:167: LR218 shape=native-small n=6 stride=8 interpolation=true marks_B=16 p50_checks=6 p99_checks=8 fallback=0 queries=2403 build_us=0 approx_query_and_proof_ns=75 full_build_us=0 exact
+    lr218_sst_sparse_seek_test.go:167: LR218 shape=native-small n=6 stride=32 interpolation=false marks_B=16 p50_checks=5 p99_checks=7 fallback=0 queries=2403 build_us=0 approx_query_and_proof_ns=77 full_build_us=0 exact
+    lr218_sst_sparse_seek_test.go:167: LR218 shape=native-small n=6 stride=32 interpolation=true marks_B=16 p50_checks=6 p99_checks=8 fallback=0 queries=2403 build_us=0 approx_query_and_proof_ns=73 full_build_us=0 exact
+    lr218_sst_sparse_seek_test.go:167: LR218 shape=native-small n=6 stride=128 interpolation=false marks_B=16 p50_checks=5 p99_checks=7 fallback=0 queries=2403 build_us=0 approx_query_and_proof_ns=76 full_build_us=0 exact
+    lr218_sst_sparse_seek_test.go:167: LR218 shape=native-small n=6 stride=128 interpolation=true marks_B=16 p50_checks=6 p99_checks=8 fallback=0 queries=2403 build_us=0 approx_query_and_proof_ns=79 full_build_us=0 exact
+    lr218_sst_sparse_seek_test.go:167: LR218 shape=native-resampled n=32768 stride=0 interpolation=false marks_B=0 p50_checks=16084 p99_checks=32409 fallback=0 queries=2403 build_us=0 approx_query_and_proof_ns=9772 full_build_us=189 exact
+    lr218_sst_sparse_seek_test.go:167: LR218 shape=native-resampled n=32768 stride=1 interpolation=false marks_B=524288 p50_checks=16 p99_checks=16 fallback=0 queries=2403 build_us=134 approx_query_and_proof_ns=384 full_build_us=189 exact
+    lr218_sst_sparse_seek_test.go:167: LR218 shape=native-resampled n=32768 stride=1 interpolation=true marks_B=524288 p50_checks=16 p99_checks=18 fallback=2379 queries=2403 build_us=134 approx_query_and_proof_ns=213 full_build_us=189 exact
+    lr218_sst_sparse_seek_test.go:167: LR218 shape=native-resampled n=32768 stride=32 interpolation=false marks_B=16384 p50_checks=27 p99_checks=42 fallback=0 queries=2403 build_us=90 approx_query_and_proof_ns=198 full_build_us=189 exact
+    lr218_sst_sparse_seek_test.go:167: LR218 shape=native-resampled n=32768 stride=32 interpolation=true marks_B=16384 p50_checks=25 p99_checks=42 fallback=1749 queries=2403 build_us=90 approx_query_and_proof_ns=146 full_build_us=189 exact
+    lr218_sst_sparse_seek_test.go:167: LR218 shape=uniform n=32768 stride=0 interpolation=false marks_B=0 p50_checks=16262 p99_checks=32430 fallback=0 queries=2403 build_us=0 approx_query_and_proof_ns=9467 full_build_us=191 exact
+    lr218_sst_sparse_seek_test.go:167: LR218 shape=uniform n=32768 stride=1 interpolation=false marks_B=524288 p50_checks=16 p99_checks=16 fallback=0 queries=2403 build_us=91 approx_query_and_proof_ns=220 full_build_us=191 exact
+    lr218_sst_sparse_seek_test.go:167: LR218 shape=uniform n=32768 stride=1 interpolation=true marks_B=524288 p50_checks=4 p99_checks=17 fallback=296 queries=2403 build_us=91 approx_query_and_proof_ns=106 full_build_us=191 exact
+    lr218_sst_sparse_seek_test.go:167: LR218 shape=uniform n=32768 stride=32 interpolation=false marks_B=16384 p50_checks=27 p99_checks=42 fallback=0 queries=2403 build_us=63 approx_query_and_proof_ns=191 full_build_us=191 exact
+    lr218_sst_sparse_seek_test.go:167: LR218 shape=uniform n=32768 stride=32 interpolation=true marks_B=16384 p50_checks=20 p99_checks=35 fallback=6 queries=2403 build_us=63 approx_query_and_proof_ns=226 full_build_us=191 exact
+    lr218_sst_sparse_seek_test.go:167: LR218 shape=log-skew n=32768 stride=0 interpolation=false marks_B=0 p50_checks=15906 p99_checks=32432 fallback=0 queries=2403 build_us=75 approx_query_and_proof_ns=15831 full_build_us=40085 exact
+    lr218_sst_sparse_seek_test.go:167: LR218 shape=log-skew n=32768 stride=1 interpolation=false marks_B=524288 p50_checks=16 p99_checks=16 fallback=0 queries=2403 build_us=13059 approx_query_and_proof_ns=1857 full_build_us=40085 exact
+    lr218_sst_sparse_seek_test.go:167: LR218 shape=log-skew n=32768 stride=1 interpolation=true marks_B=524288 p50_checks=16 p99_checks=18 fallback=2395 queries=2403 build_us=13059 approx_query_and_proof_ns=653 full_build_us=40085 exact
+    lr218_sst_sparse_seek_test.go:167: LR218 shape=log-skew n=32768 stride=32 interpolation=false marks_B=16384 p50_checks=27 p99_checks=42 fallback=0 queries=2403 build_us=618 approx_query_and_proof_ns=905 full_build_us=40085 exact
+    lr218_sst_sparse_seek_test.go:167: LR218 shape=log-skew n=32768 stride=32 interpolation=true marks_B=16384 p50_checks=25 p99_checks=42 fallback=2109 queries=2403 build_us=618 approx_query_and_proof_ns=818 full_build_us=40085 exact
+    lr218_sst_sparse_seek_test.go:167: LR218 shape=tiled-shifts n=32768 stride=0 interpolation=false marks_B=0 p50_checks=25672 p99_checks=32640 fallback=0 queries=2403 build_us=0 approx_query_and_proof_ns=14332 full_build_us=7636 exact
+    lr218_sst_sparse_seek_test.go:167: LR218 shape=tiled-shifts n=32768 stride=1 interpolation=false marks_B=524288 p50_checks=16 p99_checks=16 fallback=0 queries=2403 build_us=105 approx_query_and_proof_ns=302 full_build_us=7636 exact
+    lr218_sst_sparse_seek_test.go:167: LR218 shape=tiled-shifts n=32768 stride=1 interpolation=true marks_B=524288 p50_checks=17 p99_checks=18 fallback=2400 queries=2403 build_us=105 approx_query_and_proof_ns=216 full_build_us=7636 exact
+    lr218_sst_sparse_seek_test.go:167: LR218 shape=tiled-shifts n=32768 stride=32 interpolation=false marks_B=16384 p50_checks=26 p99_checks=42 fallback=0 queries=2403 build_us=73 approx_query_and_proof_ns=201 full_build_us=7636 exact
+    lr218_sst_sparse_seek_test.go:167: LR218 shape=tiled-shifts n=32768 stride=32 interpolation=true marks_B=16384 p50_checks=27 p99_checks=44 fallback=2398 queries=2403 build_us=73 approx_query_and_proof_ns=201 full_build_us=7636 exact
+--- PASS: TestLR218SparseSSTSeekGeometry (0.72s)
+PASS
+ok  	zeros3	0.745s
