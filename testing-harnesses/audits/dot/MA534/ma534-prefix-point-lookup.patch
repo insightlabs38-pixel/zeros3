@@ -1,0 +1,71 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -20984,18 +20984,57 @@
+ 	if err != nil {
+ 		return nil, false, err
+ 	}
+-	var cur [96]byte
+-	k := cur[:0]
++	// While we are still scanning, the previous row compared less
++	// than key. Only that row's length and common-prefix length are
++	// required to compare the next front-coded row.
++	prev, common := 0, 0
+ 	for pos < len(p.rows) {
+-		var payload []byte
+-		pos, k, payload, err = p.row(pos, k)
+-		if err != nil {
+-			return nil, false, err
+-		}
+-		switch c := nsCmpBS(k, key); {
+-		case c == 0:
+-			return payload, true, nil
+-		case c > 0:
++		if pos < 0 {
++			return nil, false, errNSCorrupt
++		}
++		b := p.rows[pos:]
++		shared, n1 := binary.Uvarint(b)
++		if n1 < 1 {
++			return nil, false, errNSCorrupt
++		}
++		unshared, n2 := binary.Uvarint(b[n1:])
++		if n2 < 1 {
++			return nil, false, errNSCorrupt
++		}
++		plen, n3 := binary.Uvarint(b[n1+n2:])
++		hdr := n1 + n2 + n3
++		if n3 < 1 || shared > uint64(prev) || unshared > uint64(len(b)-hdr) || plen > uint64(len(b)-hdr)-unshared {
++			return nil, false, errNSCorrupt
++		}
++		suffix := b[hdr : hdr+int(unshared)]
++		at := hdr + int(unshared)
++		end := at + int(plen)
++		pos += end
++		prev = int(shared) + len(suffix)
++		if int(shared) > common {
++			// The difference is inside the inherited prefix.
++			continue
++		}
++		off := int(shared)
++		want := key[off:]
++		n := min(len(suffix), len(want))
++		i := 0
++		for i < n && suffix[i] == want[i] {
++			i++
++		}
++		common = off + i
++		if i < n {
++			if suffix[i] < want[i] {
++				continue
++			}
++			return nil, false, nil
++		}
++		switch {
++		case len(suffix) < len(want):
++			continue
++		case len(suffix) == len(want):
++			return b[at:end], true, nil
++		default:
+ 			return nil, false, nil
+ 		}
+ 	}
