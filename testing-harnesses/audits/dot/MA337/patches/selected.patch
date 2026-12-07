@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -51948,9 +51948,28 @@
+ 	if length <= 0 || length > maxSyncChunkBytes {
+ 		return sum, "", fmt.Errorf("invalid chunk length %d (want 1..%d)", length, maxSyncChunkBytes)
+ 	}
++	if canonicalHexSpelling337(hexDigest) {
++		return sum, hexDigest, nil
++	}
+ 	return sum, hex.EncodeToString(sum[:]), nil
+ }
+ 
++// canonicalHexSpelling337 is called only after the exact hex validator.
++// Among validated ASCII hex digits, bit 0x20 is set for decimal and
++// lowercase letters, and clear for uppercase A–F.
++func canonicalHexSpelling337(s string) bool {
++	if len(s) != 64 {
++		return false
++	}
++	b := []byte(s)
++	paired := binary.LittleEndian.Uint64(b[0:8]) & binary.LittleEndian.Uint64(b[8:16]) &
++		binary.LittleEndian.Uint64(b[16:24]) & binary.LittleEndian.Uint64(b[24:32]) &
++		binary.LittleEndian.Uint64(b[32:40]) & binary.LittleEndian.Uint64(b[40:48]) &
++		binary.LittleEndian.Uint64(b[48:56]) & binary.LittleEndian.Uint64(b[56:64])
++	const lowerMask = uint64(0x2020202020202020)
++	return paired&lowerMask == lowerMask
++}
++
+ // handleZeroS3Sync dispatches every "/_zeros3/..." request. Bucket/key
+ // for negotiate and chunk-upload are irrelevant (CAS is store-wide, not
+ // per-bucket -- section 4); commit carries them in its JSON body.

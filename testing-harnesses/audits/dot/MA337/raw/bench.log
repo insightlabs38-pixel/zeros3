@@ -1,0 +1,35 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA337Digest/mixed=false/stock-2         	 1546912	       102.0 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA337Digest/mixed=false/stock-2         	 1712194	       107.4 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA337Digest/mixed=false/stock-2         	 1406384	       119.1 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA337Digest/mixed=false/stock-2         	 1369375	       161.3 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA337Digest/mixed=false/stock-2         	  302528	       593.4 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA337Digest/mixed=false/selected-2      	  857125	       191.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA337Digest/mixed=false/selected-2      	  861607	       214.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA337Digest/mixed=false/selected-2      	  837435	       209.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA337Digest/mixed=false/selected-2      	  785188	       219.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA337Digest/mixed=false/selected-2      	  760201	       217.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA337Digest/mixed=false/stock-repeat-2  	 1697397	       120.8 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA337Digest/mixed=false/stock-repeat-2  	 1439679	       117.2 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA337Digest/mixed=false/stock-repeat-2  	 1545319	       158.0 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA337Digest/mixed=false/stock-repeat-2  	  454458	       441.3 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA337Digest/mixed=false/stock-repeat-2  	 1473566	       130.5 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA337Digest/mixed=true/stock-2          	 1593529	       106.5 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA337Digest/mixed=true/stock-2          	 1749819	       134.0 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA337Digest/mixed=true/stock-2          	 1562616	       121.5 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA337Digest/mixed=true/stock-2          	 1284693	       125.7 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA337Digest/mixed=true/stock-2          	 1572561	       111.3 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA337Digest/mixed=true/selected-2       	  875233	       365.9 ns/op	       4 B/op	       0 allocs/op
+BenchmarkMA337Digest/mixed=true/selected-2       	  718600	       242.2 ns/op	       4 B/op	       0 allocs/op
+BenchmarkMA337Digest/mixed=true/selected-2       	  744180	       215.3 ns/op	       4 B/op	       0 allocs/op
+BenchmarkMA337Digest/mixed=true/selected-2       	  742311	       215.9 ns/op	       4 B/op	       0 allocs/op
+BenchmarkMA337Digest/mixed=true/selected-2       	  723384	       221.9 ns/op	       4 B/op	       0 allocs/op
+BenchmarkMA337Digest/mixed=true/stock-repeat-2   	 1587678	       108.7 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA337Digest/mixed=true/stock-repeat-2   	 1564274	       123.3 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA337Digest/mixed=true/stock-repeat-2   	 1662756	       112.8 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA337Digest/mixed=true/stock-repeat-2   	 1678927	       111.2 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA337Digest/mixed=true/stock-repeat-2   	  943192	       340.3 ns/op	     128 B/op	       2 allocs/op
+PASS
+ok  	command-line-arguments	8.394s

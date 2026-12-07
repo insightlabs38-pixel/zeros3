@@ -58,3 +58,5 @@
 - MA335 extends MA334 with bounded native batch envelope assembly for large owned canonical item JSON. Selected SHA-256: 535e16a923dd05215d5ac52866d85b218cf406f1088af64c213c8e5c28a5524f. Apply [MA335](MA335/patches/selected.patch) after MA334. Unowned, small and unexpected bodies use stock JSON.
 
 - MA336 extends MA335 with a bounded allocation hint for large incoming full sync descriptors. Selected SHA-256: 864fb4be1977c7fdc7cf70ac6a5f4bffd134faaa2f547997077b83f0b2fdd849. Apply [MA336](MA336/patches/selected.patch) after MA335. Exact Go JSON decode and all protocol/length checks still run.
+
+- MA337 extends MA336 with reusable prevalidated lowercase digest spellings. Selected SHA-256: 287fc8f536064721f1ebe63f7a6905558dc2d5a16dbfc05222e2b570d7387a53. Apply [MA337](MA337/patches/selected.patch) after MA336. Preserve the original mixed/uppercase conversion and all invalid-digest/length failures.

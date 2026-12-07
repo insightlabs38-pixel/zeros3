@@ -1,5 +1,5 @@
 # Audit checkpoint
-- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T04:37:35Z; lease until 2026-12-07T05:22:35Z.
-- Selected MA336 on closed DF47: 864fb4be1977c7fdc7cf70ac6a5f4bffd134faaa2f547997077b83f0b2fdd849.
-- LR183 complete: source summary only wins under warm/large shapes, existing FB16 incumbent preserved; no default.
-- MA337 exact canonical digest reuse qualification next. DF48 active read-only.
+- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T04:43:51Z; lease until 2026-12-07T05:28:51Z.
+- Selected MA337 on closed DF47: 287fc8f536064721f1ebe63f7a6905558dc2d5a16dbfc05222e2b570d7387a53.
+- MA337 complete: preserve prevalidated lowercase digest spelling with an exact word mask.
+- LR184 complete-source binary/wire experiments in progress. Reconcile DF48 only on explicit closure.
