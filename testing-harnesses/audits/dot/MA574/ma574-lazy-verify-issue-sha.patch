@@ -1,0 +1,23 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -36487,9 +36487,8 @@
+ 	}, (*packHandles).close,
+ 		func(h *packHandles, k int) {
+ 			id, m := manifests[k].uuid, manifests[k].manifest
+-			subject := "manifest " + id
+ 			add := func(kind, detail string) {
+-				found[k] = append(found[k], VerifyIssue{Kind: kind, Subject: subject, Detail: detail})
++				found[k] = append(found[k], VerifyIssue{Kind: kind, Subject: "manifest " + id, Detail: detail})
+ 			}
+ 			if testHook != nil {
+ 				fireTestHook(hookVerifyWholeObj)
+@@ -36524,7 +36523,8 @@
+ 				add("corrupt", fmt.Sprintf("streamed %d chunk bytes, want total_length %d", streamed, m.total))
+ 				return
+ 			}
+-			if got := [32]byte(hs.Sum(nil)); got != wantSum {
++			var digest [sha256.Size]byte
++			if got := [32]byte(hs.Sum(digest[:0])); got != wantSum {
+ 				add("corrupt", "whole-object sha256 does not match manifest object_sha256")
+ 			}
+ 		})
