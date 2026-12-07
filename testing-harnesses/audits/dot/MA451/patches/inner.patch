@@ -1,0 +1,13 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -110252,6 +110252,10 @@
+ 	if metaErr != nil {
+ 		return nil, metaErr
+ 	}
++	// Reserve the bitwriter's own staging buffer (not the outer sink),
++	// keeping the eager allocation below one normal flush.
++	width := (start + (f.End - f.Start) + 7) / 8
++	w.bw.buf = make([]byte, 0, min(repDFflushAt, width))
+ 	if err := w.Begin(&b); err != nil {
+ 		return nil, err
+ 	}

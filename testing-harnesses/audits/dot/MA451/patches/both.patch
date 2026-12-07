@@ -1,0 +1,34 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -110252,6 +110252,10 @@
+ 	if metaErr != nil {
+ 		return nil, metaErr
+ 	}
++	// Reserve the bitwriter's own staging buffer (not the outer sink),
++	// keeping the eager allocation below one normal flush.
++	width := (start + (f.End - f.Start) + 7) / 8
++	w.bw.buf = make([]byte, 0, min(repDFflushAt, width))
+ 	if err := w.Begin(&b); err != nil {
+ 		return nil, err
+ 	}
+@@ -110388,9 +110392,20 @@
+ 	if w.BitPos() != int64(start+f.End-f.Start) {
+ 		return nil, errDeflateTranslate
+ 	}
++	// If no bytes have been streamed yet, Finish has a single nonempty
++	// flush. Take that buffer instead of copying it into the empty sink.
++	// The writer is done; the returned span has no other mutable owner.
++	var last []byte
++	take := w.bytes == 0
++	if take {
++		w.bw.flush = func(p []byte) error { last = p; return nil }
++	}
+ 	if err := w.Finish(0, uint8((8-(f.End%8))%8)); err != nil {
+ 		return nil, err
+ 	}
++	if take {
++		return last, nil
++	}
+ 	return out.Bytes(), nil
+ }
+ 
