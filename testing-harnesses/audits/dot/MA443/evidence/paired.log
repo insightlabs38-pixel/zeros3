@@ -1,0 +1,62 @@
+=== RUN   TestMA443PairedTiming
+    ma443_paired_test.go:53: MA443 paired raw=false batch=0 baseline_ns=39095 deferred_ns=37072 ratio=0.948
+    ma443_paired_test.go:53: MA443 paired raw=false batch=1 baseline_ns=35973 deferred_ns=36294 ratio=1.009
+    ma443_paired_test.go:53: MA443 paired raw=false batch=2 baseline_ns=36520 deferred_ns=33549 ratio=0.919
+    ma443_paired_test.go:53: MA443 paired raw=false batch=3 baseline_ns=36890 deferred_ns=38521 ratio=1.044
+    ma443_paired_test.go:53: MA443 paired raw=false batch=4 baseline_ns=36311 deferred_ns=38493 ratio=1.060
+    ma443_paired_test.go:53: MA443 paired raw=false batch=5 baseline_ns=37207 deferred_ns=38208 ratio=1.027
+    ma443_paired_test.go:53: MA443 paired raw=false batch=6 baseline_ns=37759 deferred_ns=35374 ratio=0.937
+    ma443_paired_test.go:53: MA443 paired raw=false batch=7 baseline_ns=35411 deferred_ns=36935 ratio=1.043
+    ma443_paired_test.go:53: MA443 paired raw=false batch=8 baseline_ns=36409 deferred_ns=37261 ratio=1.023
+    ma443_paired_test.go:53: MA443 paired raw=false batch=9 baseline_ns=37984 deferred_ns=35772 ratio=0.942
+    ma443_paired_test.go:53: MA443 paired raw=false batch=10 baseline_ns=36855 deferred_ns=38984 ratio=1.058
+    ma443_paired_test.go:53: MA443 paired raw=false batch=11 baseline_ns=36935 deferred_ns=36667 ratio=0.993
+    ma443_paired_test.go:53: MA443 paired raw=false batch=12 baseline_ns=35298 deferred_ns=37580 ratio=1.065
+    ma443_paired_test.go:53: MA443 paired raw=false batch=13 baseline_ns=37525 deferred_ns=38079 ratio=1.015
+    ma443_paired_test.go:53: MA443 paired raw=false batch=14 baseline_ns=34859 deferred_ns=36711 ratio=1.053
+    ma443_paired_test.go:53: MA443 paired raw=false batch=15 baseline_ns=36821 deferred_ns=38409 ratio=1.043
+    ma443_paired_test.go:53: MA443 paired raw=false batch=16 baseline_ns=35641 deferred_ns=35964 ratio=1.009
+    ma443_paired_test.go:53: MA443 paired raw=false batch=17 baseline_ns=36604 deferred_ns=38518 ratio=1.052
+    ma443_paired_test.go:53: MA443 paired raw=false batch=18 baseline_ns=41221 deferred_ns=36028 ratio=0.874
+    ma443_paired_test.go:53: MA443 paired raw=false batch=19 baseline_ns=43850 deferred_ns=35195 ratio=0.803
+    ma443_paired_test.go:53: MA443 paired raw=false batch=20 baseline_ns=35626 deferred_ns=34337 ratio=0.964
+    ma443_paired_test.go:53: MA443 paired raw=false batch=21 baseline_ns=37072 deferred_ns=35088 ratio=0.946
+    ma443_paired_test.go:53: MA443 paired raw=false batch=22 baseline_ns=35173 deferred_ns=34537 ratio=0.982
+    ma443_paired_test.go:53: MA443 paired raw=false batch=23 baseline_ns=38506 deferred_ns=37466 ratio=0.973
+    ma443_paired_test.go:53: MA443 paired raw=false batch=24 baseline_ns=38255 deferred_ns=39344 ratio=1.028
+    ma443_paired_test.go:53: MA443 paired raw=false batch=25 baseline_ns=34858 deferred_ns=37805 ratio=1.085
+    ma443_paired_test.go:53: MA443 paired raw=false batch=26 baseline_ns=34845 deferred_ns=37427 ratio=1.074
+    ma443_paired_test.go:53: MA443 paired raw=false batch=27 baseline_ns=36530 deferred_ns=34651 ratio=0.949
+    ma443_paired_test.go:58: MA443 paired aggregate raw=false old_median_ns=36821 new_median_ns=37072 median_pair_ratio=1.015 wins=12/28
+    ma443_paired_test.go:53: MA443 paired raw=true batch=0 baseline_ns=59377 deferred_ns=44222 ratio=0.745
+    ma443_paired_test.go:53: MA443 paired raw=true batch=1 baseline_ns=55352 deferred_ns=47761 ratio=0.863
+    ma443_paired_test.go:53: MA443 paired raw=true batch=2 baseline_ns=55187 deferred_ns=44198 ratio=0.801
+    ma443_paired_test.go:53: MA443 paired raw=true batch=3 baseline_ns=53406 deferred_ns=43473 ratio=0.814
+    ma443_paired_test.go:53: MA443 paired raw=true batch=4 baseline_ns=681017 deferred_ns=1325732 ratio=1.947
+    ma443_paired_test.go:53: MA443 paired raw=true batch=5 baseline_ns=54410 deferred_ns=49241 ratio=0.905
+    ma443_paired_test.go:53: MA443 paired raw=true batch=6 baseline_ns=56802 deferred_ns=46620 ratio=0.821
+    ma443_paired_test.go:53: MA443 paired raw=true batch=7 baseline_ns=56254 deferred_ns=43859 ratio=0.780
+    ma443_paired_test.go:53: MA443 paired raw=true batch=8 baseline_ns=54961 deferred_ns=44995 ratio=0.819
+    ma443_paired_test.go:53: MA443 paired raw=true batch=9 baseline_ns=54483 deferred_ns=46703 ratio=0.857
+    ma443_paired_test.go:53: MA443 paired raw=true batch=10 baseline_ns=55633 deferred_ns=45280 ratio=0.814
+    ma443_paired_test.go:53: MA443 paired raw=true batch=11 baseline_ns=57210 deferred_ns=48100 ratio=0.841
+    ma443_paired_test.go:53: MA443 paired raw=true batch=12 baseline_ns=55784 deferred_ns=43098 ratio=0.773
+    ma443_paired_test.go:53: MA443 paired raw=true batch=13 baseline_ns=54090 deferred_ns=46323 ratio=0.856
+    ma443_paired_test.go:53: MA443 paired raw=true batch=14 baseline_ns=57954 deferred_ns=43857 ratio=0.757
+    ma443_paired_test.go:53: MA443 paired raw=true batch=15 baseline_ns=60944 deferred_ns=45421 ratio=0.745
+    ma443_paired_test.go:53: MA443 paired raw=true batch=16 baseline_ns=55297 deferred_ns=44575 ratio=0.806
+    ma443_paired_test.go:53: MA443 paired raw=true batch=17 baseline_ns=54277 deferred_ns=43234 ratio=0.797
+    ma443_paired_test.go:53: MA443 paired raw=true batch=18 baseline_ns=56226 deferred_ns=42518 ratio=0.756
+    ma443_paired_test.go:53: MA443 paired raw=true batch=19 baseline_ns=53024 deferred_ns=43497 ratio=0.820
+    ma443_paired_test.go:53: MA443 paired raw=true batch=20 baseline_ns=55330 deferred_ns=43221 ratio=0.781
+    ma443_paired_test.go:53: MA443 paired raw=true batch=21 baseline_ns=55524 deferred_ns=44336 ratio=0.799
+    ma443_paired_test.go:53: MA443 paired raw=true batch=22 baseline_ns=56410 deferred_ns=45468 ratio=0.806
+    ma443_paired_test.go:53: MA443 paired raw=true batch=23 baseline_ns=54687 deferred_ns=45732 ratio=0.836
+    ma443_paired_test.go:53: MA443 paired raw=true batch=24 baseline_ns=55084 deferred_ns=45890 ratio=0.833
+    ma443_paired_test.go:53: MA443 paired raw=true batch=25 baseline_ns=60743 deferred_ns=45834 ratio=0.755
+    ma443_paired_test.go:53: MA443 paired raw=true batch=26 baseline_ns=55852 deferred_ns=56926 ratio=1.019
+    ma443_paired_test.go:53: MA443 paired raw=true batch=27 baseline_ns=56202 deferred_ns=48008 ratio=0.854
+    ma443_paired_test.go:58: MA443 paired aggregate raw=true old_median_ns=55633 new_median_ns=45421 median_pair_ratio=0.814 wins=26/28
+--- PASS: TestMA443PairedTiming (2.22s)
+PASS
+ok  	zeros3	2.236s

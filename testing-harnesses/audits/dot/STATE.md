@@ -1,11 +1,11 @@
 # Audit checkpoint
-- Status: active; owner bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T09:47:19Z; lease until 2026-12-07T10:32:19Z.
-- Publication: audit/dot, in this audit directory only. Last selected publication: 84e2b4eee58c68968e24ebe064a6f42542b1b9dd.
-- Native baseline: closed DF48 3ab035dd3ea4498716bac3b1bdce51359120dfa5. Exact selected overlay through MA444: 111f33f2b55b0af6f305f028edbd86fda1503ef9924ca9087b8dc0882b954a2f. See [reproduction](RECENT_DF48.md).
+- Status: active; owner bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T09:52:23Z; lease until 2026-12-07T10:37:23Z.
+- Publication: audit/dot, in this audit directory only. Last selected publication: aa4f84e47c2ab813329eeb46d75ec72ec014c3ca.
+- Native baseline: closed DF48 3ab035dd3ea4498716bac3b1bdce51359120dfa5. Exact selected overlay through MA443: 9533bb5467cae557dfe4ab7eb0808c2e18f9ddcf2dc865f964789cb4212b8d54. See [reproduction](RECENT_DF48.md).
 - Completed here: [MA439](MA439/README.md) and [MA442](MA442/README.md) bitpatch studies, with exact controls and measured caveats; [LR219](LR219/README.md) cost-aware cache study with a paired-read counterexample. Selected and qualified [MA440](MA440/README.md) and [MA441](MA441/README.md) without a wire change.
 - Next: evaluate MA443 one-time bitpatch decisions, MA444 compact translation frame cache state and physical-pack pricing for compact directories.
 - Coordination: DF49 remains active at dbd29fa4925d850dda39c0e5c59b132b87b0b29b, static checks passed, authority replay pending. No port before explicit closure. The Duet work stays independent.
 - Full sequence and artifact links: [DF48 journal](indexes/DF48_JOURNAL.tsv). Prior-state history stays in the branch, not in this checkpoint.
 - [LR220](LR220/README.md) verified physical replay economics in fsynced native packs; confirm against paired archives before selecting any recipe format.
 - [LR221](LR221/README.md) measured attached-basis pairs on actual native packs. Matched compression settings bring the win; hold the preview until naturally related releases confirm it.
-- [MA444](MA444/README.md) reduces shared-cache raw translation frame state with unchanged verification. MA443 final bitpatch and LR222 natural release confirmation remain in progress.
+- [MA444](MA444/README.md) and [MA443](MA443/README.md) are native-qualified, exact replay cache changes. LR222 original-release confirmation remains in progress.

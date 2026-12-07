@@ -1,0 +1,12 @@
+=== RUN   TestMA430BitPatchReplay
+    ma430_bitpatch_cache_test.go:115: MA430 exact verified whole, seams, tails and 4KiB ranges; identical source and program I/O calls
+--- PASS: TestMA430BitPatchReplay (0.30s)
+=== RUN   TestMA442NoCopyBitPatchReads
+    ma442_bitpatch_lazy_source_test.go:63: MA442 native raw-only range fixture exact and zero source reads, including seam and whole output
+--- PASS: TestMA442NoCopyBitPatchReads (0.11s)
+=== RUN   TestGF2NativeAuthority
+--- PASS: TestGF2NativeAuthority (1.59s)
+=== RUN   TestGF8BitPatchBoundaries
+--- PASS: TestGF8BitPatchBoundaries (0.00s)
+PASS
+ok  	zeros3	3.112s

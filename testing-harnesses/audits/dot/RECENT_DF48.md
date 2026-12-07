@@ -81,3 +81,5 @@ MA419–MA422 compose the exact symbol metadata, restart and normalized executab
 - MA441 does the same for canonical Parquet and keeps the noncanonical raw wire fallback. Apply [MA441](MA441/patches/selected.patch) after MA440. Exact source SHA-256 65e48cbf38e101138fc35f958fc4fd71db60cf4abfb2cc18a87a84a4890289cb.
 
 - MA444 packs authenticated all-raw translation frame state into a smaller shared-cache entry while retaining raw bits and frame verification. Apply [MA444](MA444/patches/selected.patch) after MA441. Exact source SHA-256 111f33f2b55b0af6f305f028edbd86fda1503ef9924ca9087b8dc0882b954a2f.
+
+- MA443 defers bitpatch source scratch until a frame can perform a COPY rather than checking at every COPY. Apply [MA443](MA443/patches/selected.patch) after MA444. Exact source SHA-256 9533bb5467cae557dfe4ab7eb0808c2e18f9ddcf2dc865f964789cb4212b8d54.

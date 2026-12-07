@@ -1,0 +1,26 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA442NoCopyBitPatchReads/copies/layout-only-2         	    5883	     36070 ns/op	  133478 B/op	      12 allocs/op
+BenchmarkMA442NoCopyBitPatchReads/copies/layout-only-2         	    6409	     33326 ns/op	  133472 B/op	      12 allocs/op
+BenchmarkMA442NoCopyBitPatchReads/copies/layout-only-2         	    5325	     40473 ns/op	  133472 B/op	      12 allocs/op
+BenchmarkMA442NoCopyBitPatchReads/copies/layout-only-2         	    6008	     35590 ns/op	  133472 B/op	      12 allocs/op
+BenchmarkMA442NoCopyBitPatchReads/copies/layout-only-2         	    5124	     36642 ns/op	  133472 B/op	      12 allocs/op
+BenchmarkMA442NoCopyBitPatchReads/copies/lazy-2                	    5376	     97699 ns/op	  133472 B/op	      12 allocs/op
+BenchmarkMA442NoCopyBitPatchReads/copies/lazy-2                	    4384	     52089 ns/op	  133472 B/op	      12 allocs/op
+BenchmarkMA442NoCopyBitPatchReads/copies/lazy-2                	    4645	     43284 ns/op	  133472 B/op	      12 allocs/op
+BenchmarkMA442NoCopyBitPatchReads/copies/lazy-2                	    4651	     48553 ns/op	  133472 B/op	      12 allocs/op
+BenchmarkMA442NoCopyBitPatchReads/copies/lazy-2                	    5353	     48684 ns/op	  133472 B/op	      12 allocs/op
+BenchmarkMA442NoCopyBitPatchReads/raw/layout-only-2            	    3135	     57611 ns/op	  139370 B/op	       5 allocs/op
+BenchmarkMA442NoCopyBitPatchReads/raw/layout-only-2            	    4045	     62188 ns/op	  139360 B/op	       5 allocs/op
+BenchmarkMA442NoCopyBitPatchReads/raw/layout-only-2            	    2896	     66266 ns/op	  139360 B/op	       5 allocs/op
+BenchmarkMA442NoCopyBitPatchReads/raw/layout-only-2            	    3859	     59200 ns/op	  139360 B/op	       5 allocs/op
+BenchmarkMA442NoCopyBitPatchReads/raw/layout-only-2            	    3704	    170048 ns/op	  139360 B/op	       5 allocs/op
+BenchmarkMA442NoCopyBitPatchReads/raw/lazy-2                   	    3993	     52893 ns/op	   41056 B/op	       4 allocs/op
+BenchmarkMA442NoCopyBitPatchReads/raw/lazy-2                   	    4422	     46743 ns/op	   41056 B/op	       4 allocs/op
+BenchmarkMA442NoCopyBitPatchReads/raw/lazy-2                   	    3864	     52222 ns/op	   41056 B/op	       4 allocs/op
+BenchmarkMA442NoCopyBitPatchReads/raw/lazy-2                   	    3735	     55425 ns/op	   41056 B/op	       4 allocs/op
+BenchmarkMA442NoCopyBitPatchReads/raw/lazy-2                   	    4950	     48530 ns/op	   41056 B/op	       4 allocs/op
+PASS
+ok  	zeros3	5.115s
