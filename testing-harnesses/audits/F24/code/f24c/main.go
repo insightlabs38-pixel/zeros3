@@ -34,6 +34,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -951,6 +952,10 @@ func main() {
 		cmdRead(a[1:])
 	case "abort":
 		cmdAbort(a[1:])
+	case "fill":
+		cmdFill(a[1:])
+	case "fillcheck":
+		cmdFillCheck(a[1:])
 	case "check":
 		cmdCheck(a[1:])
 	case "mkbucket":
@@ -1233,3 +1238,108 @@ func cmdAbort(args []string) {
 type errAfter struct{}
 
 func (errAfter) Read([]byte) (int, error) { return 0, errors.New("f24 client abort") }
+
+// cmdFill PUTs n deterministic small objects with w workers (bulk stores for recovery-cost lanes) and writes
+// "key sha256" lines for every acknowledged PUT to -out (an independent expected map). cmdFillCheck reads a
+// sample (or all) back and compares.
+func cmdFill(args []string) {
+	fs := flag.NewFlagSet("fill", flag.ExitOnError)
+	bucket := fs.String("b", "f24", "bucket")
+	n := fs.Int("n", 10000, "objects")
+	start := fs.Int("start", 0, "first index")
+	size := fs.Int64("size", 1024, "bytes per object")
+	workers := fs.Int("workers", 16, "workers")
+	prefix := fs.String("prefix", "f/", "key prefix")
+	out := fs.String("out", "", "expected map output (key sha256 per line)")
+	fs.Parse(args)
+	var mu sync.Mutex
+	f, err := os.OpenFile(*out, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(2)
+	}
+	bw := bufio.NewWriterSize(f, 1<<20)
+	var next atomic.Int64
+	next.Store(int64(*start))
+	var ok, fail atomic.Int64
+	var wg sync.WaitGroup
+	for w := 0; w < *workers; w++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for {
+				i := next.Add(1) - 1
+				if i >= int64(*start+*n) {
+					return
+				}
+				body := gen(4242, i, "rand", 0, *size)
+				key := fmt.Sprintf("%s%08d", *prefix, i)
+				rs := do("PUT", "/"+*bucket+"/"+key, nil, body, nil)
+				if rs.Err == nil && rs.Status == 200 {
+					ok.Add(1)
+					mu.Lock()
+					fmt.Fprintf(bw, "%s %s\n", key, hexSHA(body))
+					mu.Unlock()
+				} else {
+					fail.Add(1)
+				}
+			}
+		}()
+	}
+	wg.Wait()
+	bw.Flush()
+	f.Sync()
+	f.Close()
+	fmt.Printf("{\"ok\":%d,\"fail\":%d}\n", ok.Load(), fail.Load())
+}
+
+func cmdFillCheck(args []string) {
+	fs := flag.NewFlagSet("fillcheck", flag.ExitOnError)
+	bucket := fs.String("b", "f24", "bucket")
+	in := fs.String("map", "", "expected map")
+	every := fs.Int("every", 1, "check every k-th entry")
+	workers := fs.Int("workers", 16, "workers")
+	fs.Parse(args)
+	data, err := os.ReadFile(*in)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(2)
+	}
+	lines := strings.Split(strings.TrimSpace(string(data)), "\n")
+	var checked, bad atomic.Int64
+	var badKeys []string
+	var mu sync.Mutex
+	ch := make(chan string)
+	var wg sync.WaitGroup
+	for w := 0; w < *workers; w++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for l := range ch {
+				key, sum, _ := strings.Cut(l, " ")
+				rs := do("GET", "/"+*bucket+"/"+key, nil, nil, nil)
+				checked.Add(1)
+				if rs.Err != nil || rs.Status != 200 || hexSHA(rs.Body) != sum {
+					bad.Add(1)
+					mu.Lock()
+					if len(badKeys) < 20 {
+						badKeys = append(badKeys, fmt.Sprintf("%s:%d", key, rs.Status))
+					}
+					mu.Unlock()
+				}
+			}
+		}()
+	}
+	for i, l := range lines {
+		if i%*every == 0 && l != "" {
+			ch <- l
+		}
+	}
+	close(ch)
+	wg.Wait()
+	o, _ := json.Marshal(map[string]any{"checked": checked.Load(), "bad": bad.Load(), "bad_keys": badKeys})
+	fmt.Println(string(o))
+	if bad.Load() > 0 {
+		os.Exit(1)
+	}
+}

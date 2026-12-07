@@ -1,0 +1,13 @@
+# pid 9322 cmd "/home/user/bin/zeros3-df49 journal seal -store c2 -upgrade" at 0 mode kill errno EIO sys renameat,openat,mkdirat,unlinkat path ""
+1	9322	openat	c2/LOCK
+2	9322	openat	c2/journal/visibility.log
+3	9326	openat	c2/journal/visibility.ack
+4	9326	openat	c2/segments.lock
+5	9326	openat	c2/tmp/zs3-4114585017.tmp
+6	9326	renameat	c2/tmp/zs3-4114585017.tmp -> c2/FORMAT.json
+7	9326	mkdirat	c2/journal/history
+8	9326	openat	c2/journal/history/seal-2435949296.tmp
+9	9326	renameat	c2/journal/history/seal-2435949296.tmp -> c2/journal/history/seg-0000000000000000-000000000000f5a4.zjh
+10	9326	openat	c2/tmp/zs3-2150807696.tmp
+11	9326	renameat	c2/tmp/zs3-2150807696.tmp -> c2/journal/history.zjm
+# exit 0 after 11 matches acted=false

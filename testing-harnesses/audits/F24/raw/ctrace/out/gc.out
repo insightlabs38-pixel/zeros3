@@ -1,0 +1,10 @@
+ZeroS3 gc (apply)
+roots            20 current | 24 historical | 0 multipart | 0 snapshot
+live set         ok=true
+chunks           0 scanned | 0 reachable | 0 unreachable
+manifests        0 scanned | 0 unreachable
+payload bytes    0 reachable | 0 reclaimable
+disk bytes       30304387 reclaimable
+packs            35 | 425 live chunks (27720295 bytes) | 1068 dead chunks (57494747 bytes) | 33% utilized
+pack reclaim     22 fully dead packs (30304387 bytes removed by gc -apply) | 7 partly dead (27294648 bytes via `zeros3 repack`)
+deleted          0 chunks | 0 manifests | 22 packs | 30304387 bytes

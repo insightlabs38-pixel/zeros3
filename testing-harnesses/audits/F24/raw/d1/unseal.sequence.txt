@@ -1,0 +1,22 @@
+1	22208	openat	/home/user/w/d1/unseal.count/count.store/LOCK
+2	22208	unlinkat	/home/user/w/d1/unseal.count/count.store/journal/visibility.log.unseal-tmp
+3	22208	unlinkat	/home/user/w/d1/unseal.count/count.store/journal/visibility.log.unseal-tmp
+4	22208	openat	/home/user/w/d1/unseal.count/count.store/journal/visibility.log.unseal-tmp
+5	22208	write	/home/user/w/d1/unseal.count/count.store/journal/visibility.log.unseal-tmp
+6	22208	write	/home/user/w/d1/unseal.count/count.store/journal/visibility.log.unseal-tmp
+7	22208	ftruncate	/home/user/w/d1/unseal.count/count.store/journal/visibility.log.unseal-tmp
+8	22208	fsync	/home/user/w/d1/unseal.count/count.store/journal/visibility.log.unseal-tmp
+9	22208	renameat	/home/user/w/d1/unseal.count/count.store/journal/visibility.log.unseal-tmp -> /home/user/w/d1/unseal.count/count.store/journal/visibility.log
+10	22208	fsync	/home/user/w/d1/unseal.count/count.store/journal
+11	22208	mkdirat	/home/user/w/d1/unseal.count/count.store/journal/quarantine
+12	22208	mkdirat	/home/user/w/d1/unseal.count/count.store/journal/quarantine/unseal-20261207T120455.810081215Z
+13	22208	renameat	/home/user/w/d1/unseal.count/count.store/journal/history.zjm -> /home/user/w/d1/unseal.count/count.store/journal/quarantine/unseal-20261207T120455.810081215Z/history.zjm
+14	22208	fsync	/home/user/w/d1/unseal.count/count.store/journal
+15	22208	renameat	/home/user/w/d1/unseal.count/count.store/journal/history -> /home/user/w/d1/unseal.count/count.store/journal/quarantine/unseal-20261207T120455.810081215Z/history
+16	22208	fsync	/home/user/w/d1/unseal.count/count.store/journal
+17	22208	openat	/home/user/w/d1/unseal.count/count.store/tmp/zs3-496720248.tmp
+18	22208	write	/home/user/w/d1/unseal.count/count.store/tmp/zs3-496720248.tmp
+19	22208	fsync	/home/user/w/d1/unseal.count/count.store/tmp/zs3-496720248.tmp
+20	22208	renameat	/home/user/w/d1/unseal.count/count.store/tmp/zs3-496720248.tmp -> /home/user/w/d1/unseal.count/count.store/FORMAT.json
+21	22208	fsync	/home/user/w/d1/unseal.count/count.store
+22	22208	write	pipe:[24251]

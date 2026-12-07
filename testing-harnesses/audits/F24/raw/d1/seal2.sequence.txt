@@ -1,0 +1,14 @@
+1	25232	fsync	/home/user/w/d1/seal2.count/count.store/journal/visibility.log
+2	25232	fsync	/home/user/w/d1/seal2.count/count.store/journal/visibility.ack
+3	25232	fsync	/home/user/w/d1/seal2.count/count.store/journal
+4	25234	fsync	/home/user/w/d1/seal2.count/count.store/tmp/zs3-541551434.tmp
+5	25234	renameat	/home/user/w/d1/seal2.count/count.store/tmp/zs3-541551434.tmp -> /home/user/w/d1/seal2.count/count.store/FORMAT.json
+6	25234	fsync	/home/user/w/d1/seal2.count/count.store
+7	25234	mkdirat	/home/user/w/d1/seal2.count/count.store/journal/history
+8	25232	fsync	/home/user/w/d1/seal2.count/count.store/journal/history/seal-4025838259.tmp
+9	25232	renameat	/home/user/w/d1/seal2.count/count.store/journal/history/seal-4025838259.tmp -> /home/user/w/d1/seal2.count/count.store/journal/history/seg-0000000000000000-000000000000f8fd.zjh
+10	25232	fsync	/home/user/w/d1/seal2.count/count.store/journal/history
+11	25232	fsync	/home/user/w/d1/seal2.count/count.store/tmp/zs3-347547695.tmp
+12	25232	renameat	/home/user/w/d1/seal2.count/count.store/tmp/zs3-347547695.tmp -> /home/user/w/d1/seal2.count/count.store/journal/history.zjm
+13	25232	fsync	/home/user/w/d1/seal2.count/count.store/journal
+14	25232	fallocate	/home/user/w/d1/seal2.count/count.store/journal/visibility.log

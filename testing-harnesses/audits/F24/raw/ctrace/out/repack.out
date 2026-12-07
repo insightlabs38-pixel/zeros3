@@ -1,0 +1,15 @@
+ZeroS3 repack (apply)
+live set         ok=true
+packs            13 | 1054 chunks | 55061007 bytes
+selected         7 packs | 0 with no live chunk | 7 partly dead
+  hot 159097a309b1  1278095 bytes | 14/19 chunks live | 53% live | 599451 reclaimable
+  hot 43b10112a812  1938907 bytes | 11/28 chunks live | 27% live | 1416496 reclaimable
+  hot 6a1fbc33e661  31893564 bytes | 234/780 chunks live | 35% live | 20618545 reclaimable
+  hot 8b076e91c1b7  1633508 bytes | 9/26 chunks live | 26% live | 1210914 reclaimable
+  hot b7512253c51f  1858911 bytes | 1/25 chunks live | 2% live | 1830616 reclaimable
+  hot c237112a7579  1450162 bytes | 11/20 chunks live | 47% live | 763137 reclaimable
+  hot ca930852f0f9  1664025 bytes | 11/22 chunks live | 49% live | 855489 reclaimable
+rewrite          read 291 chunks (14394028 bytes) | write 1 packs (14420682 bytes)
+compression      266 raw + 25 deflate records | 14394028 logical -> 14392666 stored bytes (0.0% saved)
+remove           7 packs (41717172 bytes)
+reclaimed        27296490 bytes

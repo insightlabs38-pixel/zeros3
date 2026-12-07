@@ -1,0 +1,51 @@
+=== RUN   TestDF39_PublishJoinsOverlappedFlushOnCrash
+--- PASS: TestDF39_PublishJoinsOverlappedFlushOnCrash (0.33s)
+=== RUN   TestDF39_G1HookKeepsChunksOfCDCAuthoritativeVersions
+=== RUN   TestDF39_G1HookKeepsChunksOfCDCAuthoritativeVersions/noReach=false
+=== RUN   TestDF39_G1HookKeepsChunksOfCDCAuthoritativeVersions/noReach=true
+--- PASS: TestDF39_G1HookKeepsChunksOfCDCAuthoritativeVersions (0.31s)
+=== RUN   TestDF39_G1HookOracleSequence
+=== RUN   TestDF39_G1HookOracleSequence/1
+=== RUN   TestDF39_G1HookOracleSequence/2
+=== RUN   TestDF39_G1HookOracleSequence/3
+--- PASS: TestDF39_G1HookOracleSequence (3.79s)
+=== RUN   TestDF39_NativeWireChooserBudget
+--- PASS: TestDF39_NativeWireChooserBudget (0.00s)
+=== RUN   TestDF39OrphanBodyReusedDuringPass
+=== RUN   TestDF39OrphanBodyReusedDuringPass/maint-reconciled
+=== RUN   TestDF39OrphanBodyReusedDuringPass/maint-condemned
+=== RUN   TestDF39OrphanBodyReusedDuringPass/maint-swapped
+--- PASS: TestDF39OrphanBodyReusedDuringPass (0.64s)
+=== RUN   TestDF39IntegratedProfile
+--- SKIP: TestDF39IntegratedProfile (0.00s)
+=== RUN   TestDF39BatchedIndexEqualsSerial
+--- PASS: TestDF39BatchedIndexEqualsSerial (0.20s)
+=== RUN   TestDF48MemoMarkMatchesFullScan
+--- PASS: TestDF48MemoMarkMatchesFullScan (0.80s)
+=== RUN   TestDF48MemoDamageDetectedWithinRotation
+--- PASS: TestDF48MemoDamageDetectedWithinRotation (0.30s)
+=== RUN   TestDF48MemoForgetsPrunedVersions
+--- PASS: TestDF48MemoForgetsPrunedVersions (0.04s)
+=== RUN   TestDF48MemoBudget
+--- PASS: TestDF48MemoBudget (0.07s)
+=== RUN   TestDF48GateOutOfJournalInputs
+--- PASS: TestDF48GateOutOfJournalInputs (0.02s)
+=== RUN   TestDF49GraphMatchesFullScan
+--- PASS: TestDF49GraphMatchesFullScan (1.87s)
+=== RUN   TestDF49GraphRebuildsOnBrokenPremise
+--- PASS: TestDF49GraphRebuildsOnBrokenPremise (0.04s)
+=== RUN   TestDF49GraphDamageWithinRotation
+--- PASS: TestDF49GraphDamageWithinRotation (0.16s)
+=== RUN   TestDF49GraphLooseChunkCheckedEveryMark
+--- PASS: TestDF49GraphLooseChunkCheckedEveryMark (0.05s)
+=== RUN   TestDF49GraphSnapshotDelete
+--- PASS: TestDF49GraphSnapshotDelete (0.06s)
+=== RUN   TestDF49UsageFollowsFlips
+--- PASS: TestDF49UsageFollowsFlips (0.42s)
+=== RUN   TestDF49ExplicitAuditCatchesDrift
+--- PASS: TestDF49ExplicitAuditCatchesDrift (0.09s)
+=== RUN   TestDF49GraphTransientRoots
+--- PASS: TestDF49GraphTransientRoots (0.05s)
+=== RUN   TestDF49GraphConcurrentWrites
+--- PASS: TestDF49GraphConcurrentWrites (0.31s)
+ok  	zeros3	9.589s

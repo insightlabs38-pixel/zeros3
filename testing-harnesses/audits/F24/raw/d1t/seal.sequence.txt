@@ -1,0 +1,29 @@
+1	9768	openat	/home/user/w/d1t/seal.count/count.store/LOCK
+2	9768	openat	/home/user/w/d1t/seal.count/count.store/journal/visibility.log
+3	9768	fsync	/home/user/w/d1t/seal.count/count.store/journal/visibility.log
+4	9768	openat	/home/user/w/d1t/seal.count/count.store/journal/visibility.ack
+5	9768	fsync	/home/user/w/d1t/seal.count/count.store/journal/visibility.ack
+6	9768	fsync	/home/user/w/d1t/seal.count/count.store/journal
+7	9770	openat	/home/user/w/d1t/seal.count/count.store/segments.lock
+8	9770	openat	/home/user/w/d1t/seal.count/count.store/tmp/zs3-2283396705.tmp
+9	9770	write	/home/user/w/d1t/seal.count/count.store/tmp/zs3-2283396705.tmp
+10	9770	fsync	/home/user/w/d1t/seal.count/count.store/tmp/zs3-2283396705.tmp
+11	9770	renameat	/home/user/w/d1t/seal.count/count.store/tmp/zs3-2283396705.tmp -> /home/user/w/d1t/seal.count/count.store/FORMAT.json
+12	9770	fsync	/home/user/w/d1t/seal.count/count.store
+13	9770	mkdirat	/home/user/w/d1t/seal.count/count.store/journal/history
+14	9770	openat	/home/user/w/d1t/seal.count/count.store/journal/history/seal-1898311686.tmp
+15	9770	write	/home/user/w/d1t/seal.count/count.store/journal/history/seal-1898311686.tmp
+16	9770	write	/home/user/w/d1t/seal.count/count.store/journal/history/seal-1898311686.tmp
+17	9770	write	/home/user/w/d1t/seal.count/count.store/journal/history/seal-1898311686.tmp
+18	9770	pwrite64	/home/user/w/d1t/seal.count/count.store/journal/history/seal-1898311686.tmp
+19	9770	write	/home/user/w/d1t/seal.count/count.store/journal/history/seal-1898311686.tmp
+20	9770	fsync	/home/user/w/d1t/seal.count/count.store/journal/history/seal-1898311686.tmp
+21	9770	renameat	/home/user/w/d1t/seal.count/count.store/journal/history/seal-1898311686.tmp -> /home/user/w/d1t/seal.count/count.store/journal/history/seg-0000000000000000-000000000000f8f4.zjh
+22	9770	fsync	/home/user/w/d1t/seal.count/count.store/journal/history
+23	9770	openat	/home/user/w/d1t/seal.count/count.store/tmp/zs3-2855307386.tmp
+24	9770	write	/home/user/w/d1t/seal.count/count.store/tmp/zs3-2855307386.tmp
+25	9770	fsync	/home/user/w/d1t/seal.count/count.store/tmp/zs3-2855307386.tmp
+26	9770	renameat	/home/user/w/d1t/seal.count/count.store/tmp/zs3-2855307386.tmp -> /home/user/w/d1t/seal.count/count.store/journal/history.zjm
+27	9770	fsync	/home/user/w/d1t/seal.count/count.store/journal
+28	9770	fallocate	/home/user/w/d1t/seal.count/count.store/journal/visibility.log
+29	9770	write	pipe:[12303]

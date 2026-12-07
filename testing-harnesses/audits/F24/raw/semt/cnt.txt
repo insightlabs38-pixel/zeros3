@@ -1,0 +1,19 @@
+# pid 9298 cmd "/home/user/bin/zeros3-df49 journal seal -store c -upgrade" at 0 mode kill errno EIO sys fsync,fdatasync,renameat,unlinkat,fallocate,ftruncate,pwrite64,write,openat path "/home/user/w/semt/c"
+1	9298	fsync	/home/user/w/semt/c/journal/visibility.log
+2	9298	fsync	/home/user/w/semt/c/journal/visibility.ack
+3	9298	fsync	/home/user/w/semt/c/journal
+4	9298	write	/home/user/w/semt/c/tmp/zs3-931208400.tmp
+5	9298	fsync	/home/user/w/semt/c/tmp/zs3-931208400.tmp
+6	9298	fsync	/home/user/w/semt/c
+7	9298	write	/home/user/w/semt/c/journal/history/seal-1535452972.tmp
+8	9303	write	/home/user/w/semt/c/journal/history/seal-1535452972.tmp
+9	9303	write	/home/user/w/semt/c/journal/history/seal-1535452972.tmp
+10	9303	pwrite64	/home/user/w/semt/c/journal/history/seal-1535452972.tmp
+11	9303	write	/home/user/w/semt/c/journal/history/seal-1535452972.tmp
+12	9303	fsync	/home/user/w/semt/c/journal/history/seal-1535452972.tmp
+13	9298	fsync	/home/user/w/semt/c/journal/history
+14	9298	write	/home/user/w/semt/c/tmp/zs3-2007553786.tmp
+15	9298	fsync	/home/user/w/semt/c/tmp/zs3-2007553786.tmp
+16	9298	fsync	/home/user/w/semt/c/journal
+17	9298	fallocate	/home/user/w/semt/c/journal/visibility.log
+# exit 0 after 17 matches acted=false

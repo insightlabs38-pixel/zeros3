@@ -1,0 +1,31 @@
+status=200 len=0 sha=e3b0c44298fc1c14 etag="af1097592bef70cf1acfdb1182f5d8f3"
+status=200 len=0 sha=e3b0c44298fc1c14 etag="57a89372505d334830e7c5592feb234a"
+versions: current=01a25050-4c04-73be-a291-785cbb672d3c historical=01a25050-4c04-7828-a833-ac28e07ce4b4
+sha v1=9f14426bc35e54ab v2=4f6679db7ad01ebb
+--- GET ?versionId=01a25050-4c04-7828-a833-ac28e07ce4b4
+status=200 len=1440 sha=4f6679db7ad01ebb etag="57a89372505d334830e7c5592feb234a"
+--- HEAD ?versionId=01a25050-4c04-7828-a833-ac28e07ce4b4
+status=200 len=0 sha=e3b0c44298fc1c14 etag="57a89372505d334830e7c5592feb234a"
+--- GET ?versionId=null
+status=200 len=1440 sha=4f6679db7ad01ebb etag="57a89372505d334830e7c5592feb234a"
+--- HEAD ?versionId=null
+status=200 len=0 sha=e3b0c44298fc1c14 etag="57a89372505d334830e7c5592feb234a"
+--- GET ?versionId=nonexistent-0000
+status=200 len=1440 sha=4f6679db7ad01ebb etag="57a89372505d334830e7c5592feb234a"
+--- HEAD ?versionId=nonexistent-0000
+status=200 len=0 sha=e3b0c44298fc1c14 etag="57a89372505d334830e7c5592feb234a"
+--- copy-source with ?versionId (expect refusal)
+status=400 len=195 sha=4f13f8f26953b4ec etag=
+<?xml version="1.0" encoding="UTF-8"?>
+<Error><Code>InvalidArgument</Code><Message>invalid x-amz-copy-source: versioned copy source is not supported</Message><Resource>/vb/copy</Resource></Error>
+--- DeleteObjects with VersionId (expect per-key error)
+status=200 len=201 sha=d092cca0b18c54e0 etag=
+<?xml version="1.0" encoding="UTF-8"?>
+<DeleteResult><Error><Key>obj</Key><Code>InvalidArgument</Code><Message>ZeroS3 does not support deleting specific object versions</Message></Error></DeleteResult>
+--- DELETE ?versionId=01a25050-4c04-7828-a833-ac28e07ce4b4 (historical id)
+status=204 len=0 sha=e3b0c44298fc1c14 etag=
+--- GET current after that DELETE
+status=404 len=155 sha=49ebf0c3fb22ebf4 etag=
+VERSION-ID                             STATUS             SIZE TIMESTAMP                      ETAG
+01a25050-4c6b-7695-a9de-3c03d882375a   historical(deleted)       1440 2026-12-07T11:42:49.451414744Z 57a89372505d334830e7c5592feb234a
+01a25050-4c04-7828-a833-ac28e07ce4b4   historical         1200 2026-12-07T11:42:49.348510586Z af1097592bef70cf1acfdb1182f5d8f3

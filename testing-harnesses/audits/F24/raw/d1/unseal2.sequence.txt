@@ -1,0 +1,15 @@
+1	30855	unlinkat	/home/user/w/d1/unseal2.count/count.store/journal/visibility.log.unseal-tmp
+2	30855	unlinkat	/home/user/w/d1/unseal2.count/count.store/journal/visibility.log.unseal-tmp
+3	30855	ftruncate	/home/user/w/d1/unseal2.count/count.store/journal/visibility.log.unseal-tmp
+4	30855	fsync	/home/user/w/d1/unseal2.count/count.store/journal/visibility.log.unseal-tmp
+5	30855	renameat	/home/user/w/d1/unseal2.count/count.store/journal/visibility.log.unseal-tmp -> /home/user/w/d1/unseal2.count/count.store/journal/visibility.log
+6	30855	fsync	/home/user/w/d1/unseal2.count/count.store/journal
+7	30855	mkdirat	/home/user/w/d1/unseal2.count/count.store/journal/quarantine
+8	30855	mkdirat	/home/user/w/d1/unseal2.count/count.store/journal/quarantine/unseal-20261207T120750.021073516Z
+9	30855	renameat	/home/user/w/d1/unseal2.count/count.store/journal/history.zjm -> /home/user/w/d1/unseal2.count/count.store/journal/quarantine/unseal-20261207T120750.021073516Z/history.zjm
+10	30855	fsync	/home/user/w/d1/unseal2.count/count.store/journal
+11	30855	renameat	/home/user/w/d1/unseal2.count/count.store/journal/history -> /home/user/w/d1/unseal2.count/count.store/journal/quarantine/unseal-20261207T120750.021073516Z/history
+12	30855	fsync	/home/user/w/d1/unseal2.count/count.store/journal
+13	30855	fsync	/home/user/w/d1/unseal2.count/count.store/tmp/zs3-874784433.tmp
+14	30855	renameat	/home/user/w/d1/unseal2.count/count.store/tmp/zs3-874784433.tmp -> /home/user/w/d1/unseal2.count/count.store/FORMAT.json
+15	30855	fsync	/home/user/w/d1/unseal2.count/count.store

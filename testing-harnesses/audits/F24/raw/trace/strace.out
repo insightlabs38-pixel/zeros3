@@ -1,0 +1,60 @@
+7845  11:50:00.375733 openat(AT_FDCWD</home/user/f24/code>, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3</etc/ld.so.cache>
+7845  11:50:00.376053 openat(AT_FDCWD</home/user/f24/code>, "/lib/x86_64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3</usr/lib/x86_64-linux-gnu/libc.so.6>
+7845  11:50:00.377689 openat(AT_FDCWD</home/user/f24/code>, "/proc/self/maps", O_RDONLY|O_CLOEXEC) = 3</proc/7845/maps>
+7845  11:50:00.378355 openat(AT_FDCWD</home/user/f24/code>, "/sys/kernel/mm/transparent_hugepage/hpage_pmd_size", O_RDONLY) = 3</sys/kernel/mm/transparent_hugepage/hpage_pmd_size>
+7845  11:50:00.380750 openat(AT_FDCWD</home/user/f24/code>, "/proc/self/cgroup", O_RDONLY|O_CLOEXEC) = 3</proc/7845/cgroup>
+7845  11:50:00.380959 openat(AT_FDCWD</home/user/f24/code>, "/proc/self/mountinfo", O_RDONLY|O_CLOEXEC) = 3</proc/7845/mountinfo>
+7845  11:50:00.381231 openat(AT_FDCWD</home/user/f24/code>, "/sys/fs/cgroup/cpu/cpu.cfs_quota_us", O_RDONLY|O_CLOEXEC) = 3</sys/fs/cgroup/cpu/cpu.cfs_quota_us>
+7845  11:50:00.381310 openat(AT_FDCWD</home/user/f24/code>, "/sys/fs/cgroup/cpu/cpu.cfs_period_us", O_RDONLY|O_CLOEXEC) = 4</sys/fs/cgroup/cpu/cpu.cfs_period_us>
+7845  11:50:00.393536 openat(AT_FDCWD</home/user/f24/code>, "/home/user/w/trace/store/LOCK", O_RDWR|O_CREAT|O_CLOEXEC, 0644) = 5</home/user/w/trace/store/LOCK>
+7845  11:50:00.394387 openat(AT_FDCWD</home/user/f24/code>, "/home/user/w/trace/store/chunks", O_RDONLY|O_CLOEXEC) = 8</home/user/w/trace/store/chunks>
+7845  11:50:00.395229 openat(AT_FDCWD</home/user/f24/code>, "/home/user/w/trace/store/FORMAT.json", O_RDONLY|O_CLOEXEC) = 9</home/user/w/trace/store/FORMAT.json>
+7845  11:50:00.395980 openat(AT_FDCWD</home/user/f24/code>, "/home/user/w/trace/store/journal/visibility.log", O_RDWR|O_CREAT|O_CLOEXEC, 0644) = 9</home/user/w/trace/store/journal/visibility.log>
+7845  11:50:00.396597 openat(AT_FDCWD</home/user/f24/code>, "/home/user/w/trace/store/journal/history.zjm", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+7845  11:50:00.396781 openat(AT_FDCWD</home/user/f24/code>, "/home/user/w/trace/store/journal/visibility.ack", O_RDONLY|O_CLOEXEC) = 10</home/user/w/trace/store/journal/visibility.ack>
+7845  11:50:00.397412 openat(AT_FDCWD</home/user/f24/code>, "/home/user/w/trace/store/journal/namespace-v4.zck", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+7845  11:50:00.397493 openat(AT_FDCWD</home/user/f24/code>, "/home/user/w/trace/store/journal/namespace-v3.zck", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+7845  11:50:00.397555 openat(AT_FDCWD</home/user/f24/code>, "/home/user/w/trace/store/journal/namespace-v2.zck", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+7845  11:50:00.397944 openat(AT_FDCWD</home/user/f24/code>, "/home/user/w/trace/store/journal/namespace-v4.zck", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+7845  11:50:00.398019 openat(AT_FDCWD</home/user/f24/code>, "/home/user/w/trace/store/journal/namespace-v3.zck", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+7845  11:50:00.398104 openat(AT_FDCWD</home/user/f24/code>, "/home/user/w/trace/store/journal/namespace-v2.zck", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+7845  11:50:00.398195 openat(AT_FDCWD</home/user/f24/code>, "/proc/sys/kernel/random/boot_id", O_RDONLY|O_CLOEXEC) = 10</proc/sys/kernel/random/boot_id>
+7845  11:50:00.398959 fsync(9</home/user/w/trace/store/journal/visibility.log>) = 0
+7845  11:50:00.399533 openat(AT_FDCWD</home/user/f24/code>, "/home/user/w/trace/store/journal/visibility.ack", O_RDWR|O_CLOEXEC) = 10</home/user/w/trace/store/journal/visibility.ack>
+7845  11:50:00.399881 fsync(10</home/user/w/trace/store/journal/visibility.ack>) = 0
+7845  11:50:00.400010 openat(AT_FDCWD</home/user/f24/code>, "/home/user/w/trace/store/journal", O_RDONLY|O_CLOEXEC) = 11</home/user/w/trace/store/journal>
+7845  11:50:00.400425 fsync(11</home/user/w/trace/store/journal>) = 0
+7845  11:50:00.400808 openat(AT_FDCWD</home/user/f24/code>, "/home/user/w/trace/store/tiers/warm/TIER.json", O_RDONLY|O_CLOEXEC) = 11</home/user/w/trace/store/tiers/warm/TIER.json>
+7845  11:50:00.401455 openat(AT_FDCWD</home/user/f24/code>, "/home/user/w/trace/store/tiers/cold/TIER.json", O_RDONLY|O_CLOEXEC) = 11</home/user/w/trace/store/tiers/cold/TIER.json>
+7845  11:50:00.402056 openat(AT_FDCWD</home/user/f24/code>, "/home/user/w/trace/store/locator/runs.json", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+7845  11:50:00.402130 openat(AT_FDCWD</home/user/f24/code>, "/home/user/w/trace/store/locator", O_RDONLY|O_CLOEXEC|O_DIRECTORY) = -1 ENOENT (No such file or directory)
+7845  11:50:00.402246 openat(AT_FDCWD</home/user/f24/code>, "/home/user/w/trace/store/packs", O_RDONLY|O_CLOEXEC|O_DIRECTORY) = 11</home/user/w/trace/store/packs>
+7845  11:50:00.402511 openat(AT_FDCWD</home/user/f24/code>, "/home/user/w/trace/store/tiers/warm/packs", O_RDONLY|O_CLOEXEC|O_DIRECTORY) = 11</home/user/w/trace/store/tiers/warm/packs>
+7845  11:50:00.402752 openat(AT_FDCWD</home/user/f24/code>, "/home/user/w/trace/store/tiers/cold/packs", O_RDONLY|O_CLOEXEC|O_DIRECTORY) = 11</home/user/w/trace/store/tiers/cold/packs>
+7845  11:50:00.402998 openat(AT_FDCWD</home/user/f24/code>, "/home/user/w/trace/store/packs/4df70636397e9b63840d499ed72fce1ff8df7ee7cfc6f8cb19801b4edb25c597.pack", O_RDONLY|O_CLOEXEC) = 11</home/user/w/trace/store/packs/4df70636397e9b63840d499ed72fce1ff8df7ee7cfc6f8cb19801b4edb25c597.pack>
+7845  11:50:00.403539 openat(AT_FDCWD</home/user/f24/code>, "/home/user/w/trace/store/packs/766e74f07f54a06d4d3f39919ac12062aece867e8abc57534b4cd07832c2d8a3.pack", O_RDONLY|O_CLOEXEC) = 11</home/user/w/trace/store/packs/766e74f07f54a06d4d3f39919ac12062aece867e8abc57534b4cd07832c2d8a3.pack>
+7845  11:50:00.404055 openat(AT_FDCWD</home/user/f24/code>, "/home/user/w/trace/store/packs/b156838d6c377dcff092aa97cf96d8dcd70e1a5913bce6d7d8050bef8663cbb7.pack", O_RDONLY|O_CLOEXEC) = 11</home/user/w/trace/store/packs/b156838d6c377dcff092aa97cf96d8dcd70e1a5913bce6d7d8050bef8663cbb7.pack>
+7845  11:50:00.404629 openat(AT_FDCWD</home/user/f24/code>, "/home/user/w/trace/store/packs/4df70636397e9b63840d499ed72fce1ff8df7ee7cfc6f8cb19801b4edb25c597.pack", O_RDONLY|O_CLOEXEC) = 11</home/user/w/trace/store/packs/4df70636397e9b63840d499ed72fce1ff8df7ee7cfc6f8cb19801b4edb25c597.pack>
+7845  11:50:00.405200 openat(AT_FDCWD</home/user/f24/code>, "/home/user/w/trace/store/packs/766e74f07f54a06d4d3f39919ac12062aece867e8abc57534b4cd07832c2d8a3.pack", O_RDONLY|O_CLOEXEC) = 11</home/user/w/trace/store/packs/766e74f07f54a06d4d3f39919ac12062aece867e8abc57534b4cd07832c2d8a3.pack>
+7845  11:50:00.405677 openat(AT_FDCWD</home/user/f24/code>, "/home/user/w/trace/store/packs/b156838d6c377dcff092aa97cf96d8dcd70e1a5913bce6d7d8050bef8663cbb7.pack", O_RDONLY|O_CLOEXEC) = 11</home/user/w/trace/store/packs/b156838d6c377dcff092aa97cf96d8dcd70e1a5913bce6d7d8050bef8663cbb7.pack>
+7845  11:50:00.406235 openat(AT_FDCWD</home/user/f24/code>, "/home/user/w/trace/store/packs/4df70636397e9b63840d499ed72fce1ff8df7ee7cfc6f8cb19801b4edb25c597.pack", O_RDONLY|O_CLOEXEC) = 11</home/user/w/trace/store/packs/4df70636397e9b63840d499ed72fce1ff8df7ee7cfc6f8cb19801b4edb25c597.pack>
+7845  11:50:00.406853 openat(AT_FDCWD</home/user/f24/code>, "/home/user/w/trace/store/packs/766e74f07f54a06d4d3f39919ac12062aece867e8abc57534b4cd07832c2d8a3.pack", O_RDONLY|O_CLOEXEC) = 11</home/user/w/trace/store/packs/766e74f07f54a06d4d3f39919ac12062aece867e8abc57534b4cd07832c2d8a3.pack>
+7845  11:50:00.407504 openat(AT_FDCWD</home/user/f24/code>, "/home/user/w/trace/store/packs/b156838d6c377dcff092aa97cf96d8dcd70e1a5913bce6d7d8050bef8663cbb7.pack", O_RDONLY|O_CLOEXEC) = 11</home/user/w/trace/store/packs/b156838d6c377dcff092aa97cf96d8dcd70e1a5913bce6d7d8050bef8663cbb7.pack>
+7845  11:50:00.408196 openat(AT_FDCWD</home/user/f24/code>, "/home/user/w/trace/store/segments.lock", O_RDWR|O_CREAT|O_CLOEXEC, 0644) = 11</home/user/w/trace/store/segments.lock>
+7845  11:50:00.408684 openat(AT_FDCWD</home/user/f24/code>, "/home/user/w/trace/store/segments", O_RDONLY|O_CLOEXEC|O_DIRECTORY) = 12</home/user/w/trace/store/segments>
+7845  11:50:00.408940 openat(AT_FDCWD</home/user/f24/code>, "/home/user/w/trace/store/segments/0000000000000001.seg", O_RDONLY|O_CLOEXEC) = 12</home/user/w/trace/store/segments/0000000000000001.seg>
+7845  11:50:00.409385 openat(AT_FDCWD</home/user/f24/code>, "/home/user/w/trace/store/segments/0000000000000001.seg", O_RDONLY|O_CLOEXEC) = 13</home/user/w/trace/store/segments/0000000000000001.seg>
+7845  11:50:00.410337 openat(AT_FDCWD</home/user/f24/code>, "/home/user/w/trace/store/segments/0000000000000001.seg", O_RDWR|O_CLOEXEC) = 12</home/user/w/trace/store/segments/0000000000000001.seg>
+7845  11:50:00.410841 openat(AT_FDCWD</home/user/f24/code>, "/home/user/w/trace/store/REMOTE-MANAGED.json", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+7845  11:50:00.410919 openat(AT_FDCWD</home/user/f24/code>, "/home/user/w/trace/store/REMOTE-MANAGED.json", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+7851  11:50:00.416805 --- SIGURG {si_signo=SIGURG, si_code=SI_TKILL, si_pid=7845, si_uid=0} ---
+7851  11:50:00.417072 --- SIGURG {si_signo=SIGURG, si_code=SI_TKILL, si_pid=7845, si_uid=0} ---
+7852  11:50:00.417504 openat(AT_FDCWD</home/user/f24/code>, "/etc/localtime", O_RDONLY) = 13</usr/share/zoneinfo/Etc/UTC>
+7851  11:50:00.418787 write(2</home/user/w/trace/serve.log>, "2026/12/07 11:50:00 zeros3: list"..., 101) = 101
+7852  11:50:00.419173 openat(AT_FDCWD</home/user/f24/code>, "/proc/sys/net/core/somaxconn", O_RDONLY|O_CLOEXEC) = 14</proc/sys/net/core/somaxconn>
+7852  11:50:00.438378 write(14<socket:[8044]>, "HTTP/1.1 403 Forbidden\r\nContent-"..., 263) = 263
+7845  11:50:01.049537 --- SIGTERM {si_signo=SIGTERM, si_code=SI_USER, si_pid=7458, si_uid=0} ---
+7850  11:50:01.049991 write(2</home/user/w/trace/serve.log>, "2026/12/07 11:50:01 zeros3: term"..., 86) = 86
+7850  11:50:01.050107 --- SIGURG {si_signo=SIGURG, si_code=SI_TKILL, si_pid=7845, si_uid=0} ---
+7850  11:50:01.050510 --- SIGURG {si_signo=SIGURG, si_code=SI_TKILL, si_pid=7845, si_uid=0} ---
+7855  11:50:01.050802 write(2</home/user/w/trace/serve.log>, "2026/12/07 11:50:01 zeros3: shut"..., 46) = 46
