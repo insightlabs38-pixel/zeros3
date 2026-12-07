@@ -1,0 +1,14 @@
+== presize on: segment/journal/recovery/maintenance selection
+ok  	zeros3	116.778s
+real	1m57.777s
+== presize off: same selection
+ok  	zeros3	116.402s
+real	1m57.486s
+== race: concurrent segment paths
+ok  	zeros3	3.385s
+real	0m47.585s
+== vet
+vet-ok
+== standalone build
+build-ok
+TESTS-DONE

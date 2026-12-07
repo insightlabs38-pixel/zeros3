@@ -1,0 +1,24 @@
+=== RUN   TestF22PresizeOpenSegmentHasZeroTailAndCloseCutsIt
+--- PASS: TestF22PresizeOpenSegmentHasZeroTailAndCloseCutsIt (0.03s)
+=== RUN   TestF22PresizeAbandonedStoreRecoversZeroTail
+--- PASS: TestF22PresizeAbandonedStoreRecoversZeroTail (0.08s)
+=== RUN   TestF22PresizeTornRecordBeforeZeroTailIsQuarantinedWithoutZeros
+--- PASS: TestF22PresizeTornRecordBeforeZeroTailIsQuarantinedWithoutZeros (0.05s)
+=== RUN   TestF22PresizeFallocateFailureFallsBackToAppend
+--- PASS: TestF22PresizeFallocateFailureFallsBackToAppend (0.02s)
+=== RUN   TestF22PresizeOffIsAppendAndFsync
+--- PASS: TestF22PresizeOffIsAppendAndFsync (0.02s)
+=== RUN   TestF22PresizeRollSealsExactPacks
+--- PASS: TestF22PresizeRollSealsExactPacks (0.19s)
+=== RUN   TestF22PresizeKillHelper
+    zeros3_f22_presize_test.go:191: helper
+--- SKIP: TestF22PresizeKillHelper (0.00s)
+=== RUN   TestF22PresizeRealKillDuringSmallPuts
+    zeros3_f22_presize_test.go:268: kills=24 acknowledged objects checked=34544
+--- PASS: TestF22PresizeRealKillDuringSmallPuts (11.69s)
+PASS
+ok  	zeros3	12.080s
+
+real	0m37.291s
+user	1m2.614s
+sys	0m8.492s

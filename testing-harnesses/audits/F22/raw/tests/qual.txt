@@ -1,0 +1,17 @@
+== presize on: segment/journal/recovery/maintenance selection
+--- FAIL: TestFB03_SegmentDedupAgainstLooseChunks (0.39s)
+FAIL
+FAIL	zeros3	64.662s
+FAIL
+real	1m5.680s
+== presize off: same selection
+ok  	zeros3	75.115s
+real	1m16.205s
+== race: concurrent segment paths
+ok  	zeros3	3.676s
+real	1m12.926s
+== vet
+vet-ok
+== standalone build
+build-ok
+TESTS-DONE

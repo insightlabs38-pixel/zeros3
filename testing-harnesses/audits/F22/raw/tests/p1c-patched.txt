@@ -1,0 +1,12 @@
+2026/12/07 08:23:31 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":1,"started":"2026-12-07T08:23:31.728740729Z","finished":"2026-12-07T08:23:31.764214592Z","mark_seq":25,"reconciled_seq":25,"journal_roots":0,"live_set_ok":true,"mark_us":46,"freeze_us":46,"swap_us":43,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":0,"candidate_packs":0,"rewrite_source_bytes":3237671,"packs_written":2,"records_copied":60,"bytes_written":3237726,"late_records":0,"revived_records":0,"packs_retired":1,"pack_bytes_reclaimed":3237671,"chunks_deleted":0,"manifests_deleted":0,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"bytes_reclaimed":3237671,"net_bytes_reclaimed":-55,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0,"placement":{"misplaced_packs":2,"misplaced_logical_bytes":6456000,"packs":1,"source_bytes":3237671,"pending_packs":1,"classify_us":250}}
+2026/12/07 08:23:31 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":2,"started":"2026-12-07T08:23:31.800113006Z","finished":"2026-12-07T08:23:31.839138084Z","mark_seq":25,"reconciled_seq":25,"journal_roots":0,"live_set_ok":true,"mark_us":36,"freeze_us":32,"swap_us":29,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":0,"mark_reused":20,"candidate_packs":0,"rewrite_source_bytes":3236748,"packs_written":2,"records_copied":53,"bytes_written":3236828,"late_records":0,"revived_records":0,"packs_retired":1,"pack_bytes_reclaimed":3236748,"chunks_deleted":0,"manifests_deleted":0,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"bytes_reclaimed":3236748,"net_bytes_reclaimed":-80,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0,"placement":{"misplaced_packs":1,"misplaced_logical_bytes":3228000,"packs":1,"source_bytes":3236748,"classify_us":249}}
+--- FAIL: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords (0.37s)
+    --- FAIL: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/zero-filled-hole (0.05s)
+        zeros3_p1c_test.go:470: the cut tail must be quarantined in tmp/: []
+FAIL
+FAIL	zeros3	23.694s
+FAIL
+
+real	0m49.828s
+user	1m20.744s
+sys	0m17.528s
