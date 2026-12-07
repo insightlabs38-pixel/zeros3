@@ -1,0 +1,84 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"errors"
+	"testing"
+)
+
+func TestMA514DirectViewLifetime(t *testing.T) {
+	for _, lane := range []string{"loose", "packed", "prefetch", "memory"} {
+		t.Run(lane, func(t *testing.T) {
+			l := newAuthLab(t)
+			a, b := genRandomBytes(514, 12288), genRandomBytes(515, 16384)
+			aid, bid := sha256.Sum256(a), sha256.Sum256(b)
+			l.put("first", a)
+			l.put("second", b)
+			if lane == "packed" || lane == "prefetch" {
+				l.offline(func() { _, err := compactStore(l.dir, repSmallCompact()); mustOK(t, err) })
+			}
+			src := l.s.newRepSource(nil, nil)
+			defer src.close()
+			if lane == "packed" || lane == "prefetch" {
+				prim := l.s.packSnap().primaries()
+				if _, ok := prim[aid]; !ok {
+					t.Fatal("first component was not packed")
+				}
+				if _, ok := prim[bid]; !ok {
+					t.Fatal("second component was not packed")
+				}
+			}
+			if lane == "prefetch" {
+				src.Prefetch([][32]byte{aid, bid})
+				if src.pre[aid] == nil || src.pre[bid] == nil {
+					t.Fatal("did not exercise owned prefetch cache")
+				}
+			}
+			if lane == "memory" {
+				src.mem = map[[32]byte][]byte{aid: a, bid: b}
+			}
+			c := &repCall{env: &repEnv{Src: src, Limits: repProdLimits}, Rep: &repObject{Members: []repMember{
+				{Role: repStored, SHA: aid, Size: int64(len(a))},
+				{Role: repStored, SHA: bid, Size: int64(len(b))},
+			}}}
+			first, err := c.repPQshortComponentView(aid)
+			mustOK(t, err)
+			if !bytes.Equal(first, a) {
+				t.Fatal("first component differs")
+			}
+			if lane == "memory" {
+				if &first[0] == &a[0] {
+					t.Fatal("memory fallback aliased injected bytes")
+				}
+			} else {
+				owned := src.lastD
+				if lane == "prefetch" {
+					owned = src.pre[aid]
+				}
+				if len(owned) != len(a) || &first[0] != &owned[0] || cap(first) != len(first) {
+					t.Fatal("did not borrow a capacity-clamped verified view")
+				}
+				grown := append(first, 1)
+				if &grown[0] == &first[0] {
+					t.Fatal("append aliased the view")
+				}
+			}
+			second, err := c.repPQshortComponentView(bid)
+			mustOK(t, err)
+			src.refresh()
+			_, err = c.repPQshortComponentView(bid)
+			mustOK(t, err)
+			src.close()
+			if !bytes.Equal(first, a) || !bytes.Equal(second, b) {
+				t.Fatal("held views changed after another read and release")
+			}
+			c.declared[aid]++
+			_, fastErr := c.repPQshortComponentView(aid)
+			_, oldErr := c.structuredGet(aid)
+			if fastErr == nil || oldErr == nil || fastErr.Error() != oldErr.Error() || !errors.Is(fastErr, errRepMismatch) {
+				t.Fatalf("ordinary declaration behavior differs: fast=%v baseline=%v", fastErr, oldErr)
+			}
+		})
+	}
+}

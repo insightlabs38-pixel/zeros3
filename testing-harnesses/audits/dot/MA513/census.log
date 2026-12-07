@@ -1,0 +1,29 @@
+=== RUN   TestMA513DirectComponentCensus
+=== RUN   TestMA513DirectComponentCensus/har-16-uncompressed.parquet
+    ma513_direct_component_census_test.go:71: MA513 file=har-16-uncompressed.parquet range=1024 reads=40 directCalls=275 otherCalls=0 directBytes=448132 otherBytes=0 memOrRepairCalls=0 p50CopyB=10328 p95CopyB=20715
+    ma513_direct_component_census_test.go:71: MA513 file=har-16-uncompressed.parquet range=4096 reads=40 directCalls=389 otherCalls=0 directBytes=615287 otherBytes=0 memOrRepairCalls=0 p50CopyB=14341 p95CopyB=23457
+    ma513_direct_component_census_test.go:71: MA513 file=har-16-uncompressed.parquet range=65536 reads=40 directCalls=2422 otherCalls=0 directBytes=3854645 otherBytes=0 memOrRepairCalls=0 p50CopyB=96554 p95CopyB=108045
+=== RUN   TestMA513DirectComponentCensus/har-16-zstd.parquet
+    ma513_direct_component_census_test.go:71: MA513 file=har-16-zstd.parquet range=1024 reads=40 directCalls=315 otherCalls=0 directBytes=457155 otherBytes=0 memOrRepairCalls=0 p50CopyB=10766 p95CopyB=20858
+    ma513_direct_component_census_test.go:71: MA513 file=har-16-zstd.parquet range=4096 reads=40 directCalls=481 otherCalls=0 directBytes=677243 otherBytes=0 memOrRepairCalls=0 p50CopyB=17551 p95CopyB=26275
+    ma513_direct_component_census_test.go:71: MA513 file=har-16-zstd.parquet range=65536 reads=40 directCalls=3469 otherCalls=0 directBytes=5095485 otherBytes=0 memOrRepairCalls=0 p50CopyB=128445 p95CopyB=138185
+=== RUN   TestMA513DirectComponentCensus/har-128-uncompressed.parquet
+    ma513_direct_component_census_test.go:71: MA513 file=har-128-uncompressed.parquet range=1024 reads=40 directCalls=246 otherCalls=0 directBytes=472327 otherBytes=0 memOrRepairCalls=0 p50CopyB=11097 p95CopyB=21254
+    ma513_direct_component_census_test.go:71: MA513 file=har-128-uncompressed.parquet range=4096 reads=40 directCalls=366 otherCalls=0 directBytes=658081 otherBytes=0 memOrRepairCalls=0 p50CopyB=17412 p95CopyB=23858
+    ma513_direct_component_census_test.go:71: MA513 file=har-128-uncompressed.parquet range=65536 reads=40 directCalls=2462 otherCalls=0 directBytes=4187620 otherBytes=0 memOrRepairCalls=0 p50CopyB=96831 p95CopyB=133177
+=== RUN   TestMA513DirectComponentCensus/har-128-zstd.parquet
+    ma513_direct_component_census_test.go:71: MA513 file=har-128-zstd.parquet range=1024 reads=40 directCalls=311 otherCalls=0 directBytes=455490 otherBytes=0 memOrRepairCalls=0 p50CopyB=10572 p95CopyB=21193
+    ma513_direct_component_census_test.go:71: MA513 file=har-128-zstd.parquet range=4096 reads=40 directCalls=458 otherCalls=0 directBytes=672030 otherBytes=0 memOrRepairCalls=0 p50CopyB=17896 p95CopyB=24008
+    ma513_direct_component_census_test.go:71: MA513 file=har-128-zstd.parquet range=65536 reads=40 directCalls=3390 otherCalls=0 directBytes=4956020 otherBytes=0 memOrRepairCalls=0 p50CopyB=121164 p95CopyB=163473
+=== RUN   TestMA513DirectComponentCensus/har-561-uncompressed.parquet
+    ma513_direct_component_census_test.go:71: MA513 file=har-561-uncompressed.parquet range=1024 reads=40 directCalls=258 otherCalls=0 directBytes=460565 otherBytes=0 memOrRepairCalls=0 p50CopyB=10597 p95CopyB=21254
+    ma513_direct_component_census_test.go:71: MA513 file=har-561-uncompressed.parquet range=4096 reads=40 directCalls=348 otherCalls=0 directBytes=614919 otherBytes=0 memOrRepairCalls=0 p50CopyB=11895 p95CopyB=23104
+    ma513_direct_component_census_test.go:71: MA513 file=har-561-uncompressed.parquet range=65536 reads=40 directCalls=2065 otherCalls=0 directBytes=3782275 otherBytes=0 memOrRepairCalls=0 p50CopyB=94885 p95CopyB=100136
+--- PASS: TestMA513DirectComponentCensus (2.04s)
+    --- PASS: TestMA513DirectComponentCensus/har-16-uncompressed.parquet (0.45s)
+    --- PASS: TestMA513DirectComponentCensus/har-16-zstd.parquet (0.54s)
+    --- PASS: TestMA513DirectComponentCensus/har-128-uncompressed.parquet (0.09s)
+    --- PASS: TestMA513DirectComponentCensus/har-128-zstd.parquet (0.68s)
+    --- PASS: TestMA513DirectComponentCensus/har-561-uncompressed.parquet (0.27s)
+PASS
+ok  	zeros3	2.051s
