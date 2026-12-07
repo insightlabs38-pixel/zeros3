@@ -1,0 +1,61 @@
+=== RUN   TestMA502FrameMemoryParity
+=== RUN   TestMA502FrameMemoryParity/fx_repeat_tables.zst
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=fx_repeat_tables.zst ablation=0 smallFrames=1 bytes=389
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=fx_repeat_tables.zst ablation=1 smallFrames=1 bytes=389
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=fx_repeat_tables.zst ablation=2 smallFrames=1 bytes=389
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=fx_repeat_tables.zst ablation=3 smallFrames=1 bytes=389
+=== RUN   TestMA502FrameMemoryParity/fx_repeat_zero_ll.zst
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=fx_repeat_zero_ll.zst ablation=0 smallFrames=1 bytes=431
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=fx_repeat_zero_ll.zst ablation=1 smallFrames=1 bytes=431
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=fx_repeat_zero_ll.zst ablation=2 smallFrames=1 bytes=431
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=fx_repeat_zero_ll.zst ablation=3 smallFrames=1 bytes=431
+=== RUN   TestMA502FrameMemoryParity/fx_rle_literals.zst
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=fx_rle_literals.zst ablation=0 smallFrames=1 bytes=64
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=fx_rle_literals.zst ablation=1 smallFrames=1 bytes=64
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=fx_rle_literals.zst ablation=2 smallFrames=1 bytes=64
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=fx_rle_literals.zst ablation=3 smallFrames=1 bytes=64
+=== RUN   TestMA502FrameMemoryParity/fx_rle_tables.zst
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=fx_rle_tables.zst ablation=0 smallFrames=1 bytes=252
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=fx_rle_tables.zst ablation=1 smallFrames=1 bytes=252
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=fx_rle_tables.zst ablation=2 smallFrames=1 bytes=252
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=fx_rle_tables.zst ablation=3 smallFrames=1 bytes=252
+=== RUN   TestMA502FrameMemoryParity/ref155_text.zst
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=ref155_text.zst ablation=0 smallFrames=1 bytes=1439
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=ref155_text.zst ablation=1 smallFrames=1 bytes=1439
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=ref155_text.zst ablation=2 smallFrames=1 bytes=1439
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=ref155_text.zst ablation=3 smallFrames=1 bytes=1439
+=== RUN   TestMA502FrameMemoryParity/ref155_zeros.zst
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=ref155_zeros.zst ablation=0 smallFrames=0 bytes=27
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=ref155_zeros.zst ablation=1 smallFrames=0 bytes=27
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=ref155_zeros.zst ablation=2 smallFrames=0 bytes=27
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=ref155_zeros.zst ablation=3 smallFrames=0 bytes=27
+=== RUN   TestMA502FrameMemoryParity/ref157_json.zst
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=ref157_json.zst ablation=0 smallFrames=1 bytes=484
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=ref157_json.zst ablation=1 smallFrames=1 bytes=484
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=ref157_json.zst ablation=2 smallFrames=1 bytes=484
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=ref157_json.zst ablation=3 smallFrames=1 bytes=484
+=== RUN   TestMA502FrameMemoryParity/ref157_rec_fast.zst
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=ref157_rec_fast.zst ablation=0 smallFrames=1 bytes=1431
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=ref157_rec_fast.zst ablation=1 smallFrames=1 bytes=1431
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=ref157_rec_fast.zst ablation=2 smallFrames=1 bytes=1431
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=ref157_rec_fast.zst ablation=3 smallFrames=1 bytes=1431
+=== RUN   TestMA502FrameMemoryParity/skip_concat.zst
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=skip_concat.zst ablation=0 smallFrames=0 bytes=48
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=skip_concat.zst ablation=1 smallFrames=0 bytes=48
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=skip_concat.zst ablation=2 smallFrames=0 bytes=48
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=skip_concat.zst ablation=3 smallFrames=0 bytes=48
+=== RUN   TestMA502FrameMemoryParity/real-HAR-small
+    ma502_zstd_frame_ablation_test.go:114: MA502 authentic pages=32 modeled=12 each roundtrip exact in four arms
+--- PASS: TestMA502FrameMemoryParity (0.30s)
+    --- PASS: TestMA502FrameMemoryParity/fx_repeat_tables.zst (0.01s)
+    --- PASS: TestMA502FrameMemoryParity/fx_repeat_zero_ll.zst (0.03s)
+    --- PASS: TestMA502FrameMemoryParity/fx_rle_literals.zst (0.02s)
+    --- PASS: TestMA502FrameMemoryParity/fx_rle_tables.zst (0.01s)
+    --- PASS: TestMA502FrameMemoryParity/ref155_text.zst (0.01s)
+    --- PASS: TestMA502FrameMemoryParity/ref155_zeros.zst (0.01s)
+    --- PASS: TestMA502FrameMemoryParity/ref157_json.zst (0.04s)
+    --- PASS: TestMA502FrameMemoryParity/ref157_rec_fast.zst (0.00s)
+    --- PASS: TestMA502FrameMemoryParity/skip_concat.zst (0.00s)
+    --- PASS: TestMA502FrameMemoryParity/real-HAR-small (0.17s)
+PASS
+ok  	zeros3	0.309s

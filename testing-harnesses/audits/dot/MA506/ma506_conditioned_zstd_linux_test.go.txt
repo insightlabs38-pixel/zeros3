@@ -1,0 +1,141 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"testing"
+	"time"
+)
+
+func TestMA506ConditionedZstd(t *testing.T) {
+	dataRoot := os.Getenv("MA492_DATA")
+	if dataRoot == "" {
+		t.Skip("require MA492_DATA")
+	}
+	for _, file := range []string{
+		filepath.Join(dataRoot, "har-16-zstd.parquet"), filepath.Join(dataRoot, "har-128-zstd.parquet"),
+		"testing-harnesses/z3/parquetz3/testdata/pa_zstd_v1.parquet", "testing-harnesses/z3/parquetz3/testdata/dd_zstd.parquet",
+	} {
+		name := filepath.Base(file)
+		t.Run(name, func(t *testing.T) {
+			raw, e := os.ReadFile(file)
+			mustOK(t, e)
+			l := newAuthLab(t)
+			l.put(name, raw)
+			root, _, e := l.s.repConstructAt(l.man(name), nil, nil, 0, true)
+			mustOK(t, e)
+			src := l.s.newRepSource(root.Descs, nil)
+			call, e := (&repEnv{Limits: repProdLimits, Src: src}).open(root.Rep)
+			mustOK(t, e)
+			if call.Rep.Kind != repKindParquet {
+				src.close()
+				t.Skip("native engine chooses non-Parquet recipe")
+			}
+			rec, e := repSCparquetReadRecipe(call)
+			mustOK(t, e)
+			zlim := repPQNewCompressor(repPQCodecNone, repStructuredParquetLimits()).zstdLimits()
+			smallMode := make(map[repPQID]bool)
+			isModel := make([]bool, len(rec.Segs))
+			allModel := 0
+			for i, s := range rec.Segs {
+				if s.Comp != repPQCompZstd {
+					continue
+				}
+				id := rec.digestAt(s.CompMember)
+				flag, ok := smallMode[id]
+				if !ok {
+					payload, e := call.structuredGet(id)
+					mustOK(t, e)
+					n, k := repPQreadUv(payload)
+					if k <= 0 || n > uint64(len(payload)-k) {
+						t.Fatal("compression member shape differs")
+					}
+					sk, e := repZSUnmarshal(payload[k:k+int(n)], zlim)
+					mustOK(t, e)
+					for _, fr := range sk.Frames {
+						if fr.Skippable {
+							continue
+						}
+						fh, e := repZSparseFrameHeader(fr.Header, zlim)
+						mustOK(t, e)
+						model := false
+						extent := int64(0)
+						for _, bl := range fr.Blocks {
+							extent += int64(bl.DecLen)
+							model = model || bl.Model
+						}
+						flag = flag || model && extent > 0 && extent <= min(fh.window, repZSmaxBlock)
+					}
+					smallMode[id] = flag
+				}
+				isModel[i] = flag
+				if flag {
+					allModel++
+				}
+			}
+			src.close()
+			t.Logf("MA506 input=%x root=%x recipe=%x name=%s affected_pages=%d", sha256.Sum256(raw), root.Rep, sha256.Sum256(call.Rep.Recipe), name, allModel)
+			for _, span := range []int64{1024, 4096} {
+				var points [2][]int64
+				for _, s := range rec.Segs {
+					if s.Kind != repPQSegData && s.Kind != repPQSegDict {
+						continue
+					}
+					off := s.Off + int64(len(s.Hdr))
+					if off+span > int64(len(raw)) {
+						continue
+					}
+					lane := 0
+					for i, re := range rec.Segs {
+						if re.Off >= off+span {
+							break
+						}
+						if re.Off+re.Total > off && isModel[i] {
+							lane = 1
+							break
+						}
+					}
+					if len(points[lane]) < 12 {
+						points[lane] = append(points[lane], off)
+					}
+				}
+				for lane, seq := range points {
+					if len(seq) < 4 {
+						t.Logf("MA506 insufficient name=%s span=%d modeled=%d points=%d", name, span, lane, len(seq))
+						continue
+					}
+					t.Run(fmt.Sprintf("%d-%d", span, lane), func(t *testing.T) {
+						hash := sha256.New()
+						for _, off := range seq {
+							hash.Write(binary.AppendUint64(nil, uint64(off)))
+						}
+						t.Logf("MA506 offsets=%x name=%s span=%d modeled=%d points=%d", hash.Sum(nil), name, span, lane, len(seq))
+						for k := 0; k < 3; k++ {
+							runtime.GC()
+							var a, b runtime.MemStats
+							runtime.ReadMemStats(&a)
+							c0, t0 := ma483CPU(t), time.Now()
+							const work = 192
+							for i := 0; i < work; i++ {
+								off := seq[i%len(seq)]
+								got, e := seekRead(nil, l.s, root, off, span)
+								if e != nil || !bytes.Equal(got, raw[off:off+span]) {
+									t.Fatalf("physical range differs at %d: %v", off, e)
+								}
+							}
+							cpu, wall := ma483CPU(t)-c0, time.Since(t0)
+							runtime.ReadMemStats(&b)
+							t.Logf("MA506 file=%s span=%d modeled=%d repeat=%d reads=%d cpu_ns_op=%d wall_ns_op=%d alloc_B_op=%d allocs_op=%d gc=%d",
+								name, span, lane, k, work, cpu.Nanoseconds()/work, wall.Nanoseconds()/work, (b.TotalAlloc-a.TotalAlloc)/uint64(work), (b.Mallocs-a.Mallocs)/uint64(work), b.NumGC-a.NumGC)
+						}
+					})
+				}
+			}
+		})
+	}
+}
