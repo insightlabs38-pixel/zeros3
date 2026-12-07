@@ -1,0 +1,323 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"syscall"
+	"testing"
+	"time"
+)
+
+type ma236Report struct {
+	live, forgot, punchOps, removed int
+	before, after, asked            int64
+}
+
+func ma236Reclaim(root string) (ma236Report, error) {
+	var out ma236Report
+	gate, e := acquireStoreLock(root, true)
+	if e != nil {
+		return out, e
+	}
+	defer gate.release()
+	writers, e := flockStore(root, writerLockDir, syscall.LOCK_EX, false)
+	if e != nil {
+		return out, e
+	}
+	defer writers.release()
+	readers, e := flockStore(root, readerLeaseDir, syscall.LOCK_EX, false)
+	if e != nil {
+		return out, e
+	}
+	defer readers.release()
+	// We already hold both native leases; do not call a public opener
+	// that would take a second shared lease under the writer.
+	s, e := openStoreLocked(root, false, true, false, false, false)
+	if e != nil {
+		return out, e
+	}
+	defer s.Close()
+	s.snapshotPageRead234, e = openSnapshotSlabs235(root)
+	if e != nil {
+		return out, e
+	}
+	live := map[lr150Key]bool{}
+	_, issues := s.scanSnapshotsWithPages(func(k [32]byte) { live[k] = true })
+	if len(issues) != 0 {
+		return out, fmt.Errorf("%w: incomplete mixed root scan: %s", errSnapshotCorrupt, issues[0].Detail)
+	}
+	out.live = len(live)
+	d := ma231Store{filepath.Join(root, snapshotPagesDir), filepath.Join(root, "lab-slabs"), filepath.Join(root, "lab-registry")}
+	old, e := ma231Open(d)
+	if e != nil {
+		return out, e
+	}
+	next := ma231Reg{version: old.version + 1, entries: make(map[lr150Key]ma231Loc)}
+	packing := map[uint32]lr150Pack{}
+	for k, v := range old.entries {
+		if _, ok := packing[v.segment]; !ok {
+			p, e := lr150Open(ma231Slab(d, v.segment))
+			if e != nil {
+				return out, e
+			}
+			packing[v.segment] = p
+		}
+		if live[k] {
+			next.entries[k] = v
+		} else {
+			out.forgot++
+		}
+	}
+	if out.forgot == 0 {
+		return out, nil
+	}
+	// The durable locator changes before any physical hole. A newly
+	// created snapshot may allocate a forgotten digest again as loose.
+	if e = writeFileDurable(filepath.Join(root, "tmp"), filepath.Join(d.meta, "current"), ma231Encode(next)); e != nil {
+		return out, e
+	}
+	if e = syncDir(d.meta); e != nil {
+		return out, e
+	}
+	for _, p := range packing {
+		st, e := os.Stat(p.path)
+		if e != nil {
+			return out, e
+		}
+		out.before += int64(st.Sys().(*syscall.Stat_t).Blocks) * 512
+		kept := 0
+		for _, v := range p.refs {
+			if live[v.key] {
+				kept++
+			}
+		}
+		if kept == 0 {
+			if e = os.Remove(p.path); e != nil {
+				return out, e
+			}
+			out.removed++
+			continue
+		}
+		ops, asked, e := lr150Punch(p, live)
+		if e != nil {
+			return out, e
+		}
+		out.punchOps += ops
+		out.asked += asked
+		st, e = os.Stat(p.path)
+		if e != nil {
+			return out, e
+		}
+		out.after += int64(st.Sys().(*syscall.Stat_t).Blocks) * 512
+	}
+	return out, syncDir(d.pack)
+}
+
+func TestMA236PackedReclaimAndResurrection(t *testing.T) {
+	root := t.TempDir()
+	s, e := OpenStore(root)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = s.CreateBucket("source"); e != nil {
+		t.Fatal(e)
+	}
+	key := sha256.Sum256([]byte("MA236 deterministic cut"))
+	if e = os.WriteFile(filepath.Join(root, "journal", "metadata-page-key"), key[:], 0600); e != nil {
+		t.Fatal(e)
+	}
+	if e = s.enableSnapshotPages(); e != nil {
+		t.Fatal(e)
+	}
+	const entries = 640
+	var ds []snapshotDescriptorV1
+	for ep := range 3 {
+		if ep < 2 {
+			for i := range entries {
+				_, e = ma234Put(s, "source", fmt.Sprintf("assets/k%06d", i), []byte(fmt.Sprintf("reclaim fixture %d %d", ep, i%13)), "text/plain")
+				if e != nil {
+					t.Fatal(e)
+				}
+			}
+		}
+		rows, e := s.captureSnapshotEntries("source", "assets")
+		if e != nil || len(rows) != entries {
+			t.Fatal(ep, len(rows), e)
+		}
+		d := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: fmt.Sprintf("00000000-0000-7000-8000-%012d", ep+1), CreatedAt: time.Unix(int64(ep+9), 0).UTC(), SourceBucket: "source", SourcePrefix: "assets", Entries: rows}
+		if e = s.publishSnapshot(d); e != nil {
+			t.Fatal(e)
+		}
+		ds = append(ds, d)
+	}
+	loc := ma231Store{filepath.Join(root, snapshotPagesDir), filepath.Join(root, "lab-slabs"), filepath.Join(root, "lab-registry")}
+	for _, d := range []string{loc.meta, loc.pack} {
+		if e = os.MkdirAll(d, 0700); e != nil {
+			t.Fatal(e)
+		}
+	}
+	var packed []lr150Key
+	bodies := make(map[lr150Key][]byte)
+	// Stable birth-cohort order places unrelated obsolete versions
+	// together; the whole streamed DAG is still decoded to prove it.
+	for _, d := range ds {
+		raw, e := os.ReadFile(s.snapshotPath(d.SnapshotID))
+		if e != nil {
+			t.Fatal(e)
+		}
+		failed := false
+		_, _, e = s.decodeStoredSnapshot(raw, func(k [32]byte) {
+			if _, ok := bodies[k]; ok {
+				return
+			}
+			p, err := os.ReadFile(ma231Loose(loc, k))
+			if err != nil || sha256.Sum256(p) != k {
+				failed = true
+				return
+			}
+			bodies[k] = p
+			packed = append(packed, k)
+		})
+		if failed || e != nil {
+			t.Fatal(e)
+		}
+	}
+	slab := ma231Slab(loc, 0)
+	if e = lr150Seal(slab, packed, bodies); e != nil {
+		t.Fatal(e)
+	}
+	if e = syncDir(loc.pack); e != nil {
+		t.Fatal(e)
+	}
+	p, e := lr150Open(slab)
+	if e != nil {
+		t.Fatal(e)
+	}
+	r := ma231Reg{version: 1, entries: map[lr150Key]ma231Loc{}}
+	for _, v := range p.refs {
+		r.entries[v.key] = ma231Loc{0, v.off, v.n}
+	}
+	reg := filepath.Join(loc.meta, "current")
+	if e = lr150Sync(reg, ma231Encode(r)); e != nil {
+		t.Fatal(e)
+	}
+	if e = syncDir(loc.meta); e != nil {
+		t.Fatal(e)
+	}
+	if e = s.ensureFeature(snapshotSlabsFeature235); e != nil {
+		t.Fatal(e)
+	}
+	for _, k := range packed {
+		if e = os.Remove(ma231Loose(loc, k)); e != nil {
+			t.Fatal(e)
+		}
+	}
+	if e = syncDir(loc.loose); e != nil {
+		t.Fatal(e)
+	}
+	if e = s.Close(); e != nil {
+		t.Fatal(e)
+	}
+	shared, e := OpenStoreShared(root)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if _, e = ma236Reclaim(root); !errors.Is(e, syscall.EWOULDBLOCK) {
+		t.Fatalf("reader lease did not fence reclaim: %v", e)
+	}
+	if e = shared.Close(); e != nil {
+		t.Fatal(e)
+	}
+	before, e := os.ReadFile(reg)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = os.Rename(slab, slab+".hold"); e != nil {
+		t.Fatal(e)
+	}
+	if _, e = ma236Reclaim(root); e == nil {
+		t.Fatal("incomplete roots allowed reclaim")
+	}
+	after, e := os.ReadFile(reg)
+	if e != nil || !bytes.Equal(before, after) {
+		t.Fatal("failed reclaim changed registry", e)
+	}
+	if e = os.Rename(slab+".hold", slab); e != nil {
+		t.Fatal(e)
+	}
+
+	s, e = OpenStore(root)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = s.deleteSnapshot(ds[0].SnapshotID); e != nil {
+		t.Fatal(e)
+	}
+	if e = s.Close(); e != nil {
+		t.Fatal(e)
+	}
+	report, e := ma236Reclaim(root)
+	if e != nil || report.forgot == 0 || report.punchOps == 0 || report.after >= report.before {
+		t.Fatalf("obsolete spans not released: %+v %v", report, e)
+	}
+	fmt.Printf("MA236_PARTIAL live=%d forgotten=%d before=%d after=%d ops=%d asked=%d\n", report.live, report.forgot, report.before, report.after, report.punchOps, report.asked)
+
+	s, e = OpenStore(root)
+	if e != nil {
+		t.Fatal(e)
+	}
+	expected, e := encodeSnapshotDescriptor(ds[2])
+	if e != nil {
+		t.Fatal(e)
+	}
+	_, got, e := s.readSnapshotFrame(ds[2].SnapshotID)
+	if e != nil || !bytes.Equal(got, expected) {
+		t.Fatal("live snapshot changed", e)
+	}
+	if e = s.enableSnapshotPages(); e != nil {
+		t.Fatal(e)
+	}
+	resurrect := ds[0]
+	resurrect.SnapshotID = "00000000-0000-7000-8000-000000000010"
+	if e = s.publishSnapshot(resurrect); e != nil {
+		t.Fatal("re-admission", e)
+	}
+	exact, e := encodeSnapshotDescriptor(resurrect)
+	if e != nil {
+		t.Fatal(e)
+	}
+	_, got, e = s.readSnapshotFrame(resurrect.SnapshotID)
+	if e != nil || !bytes.Equal(got, exact) {
+		t.Fatal("resurrected frame differs", e)
+	}
+	loose, e := os.ReadDir(loc.loose)
+	if e != nil || len(loose) == 0 {
+		t.Fatal("re-admission did not produce fresh loose pages", e)
+	}
+	for _, d := range ds[1:] {
+		if e = s.deleteSnapshot(d.SnapshotID); e != nil {
+			t.Fatal(e)
+		}
+	}
+	if e = s.Close(); e != nil {
+		t.Fatal(e)
+	}
+	final, e := ma236Reclaim(root)
+	if e != nil || final.removed != 1 || final.after != 0 {
+		t.Fatalf("fully dead slab retained: %+v %v", final, e)
+	}
+	shared, e = OpenStoreShared(root)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer shared.Close()
+	_, got, e = shared.readSnapshotFrame(resurrect.SnapshotID)
+	if e != nil || !bytes.Equal(got, exact) {
+		t.Fatal("fresh loose root lost", e)
+	}
+	fmt.Printf("MA236_RESURRECT loose=%d exact=%d removed=%d block_after=%d\n", len(loose), len(got), final.removed, final.after)
+}
