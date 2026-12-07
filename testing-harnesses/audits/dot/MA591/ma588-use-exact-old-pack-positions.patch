@@ -1,0 +1,53 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -34116,8 +34116,8 @@
+ 	roots  int64
+ 	cap    *nsCapture
+ 	seq    uint64
+-	packs  map[[2]string]bool // the pack set when every live chunk was last checked
+-	loose  [][32]byte         // live chunks outside the locator at their check
++	packs  map[[2]string]uint32 // each verified pack identity and its old locator slot
++	loose  [][32]byte           // live chunks outside the locator at their check
+ 	// flipC, flipM: the chunks and manifests whose count crossed zero since the pack usage counts were taken
+ 	// (a parity set: present = liveness differs from then); nil until usage counts exist.
+ 	flipC, flipM map[[32]byte]bool
+@@ -34354,11 +34354,11 @@
+ }
+ 
+ // graphPackSet is the set of packs in the locator.
+-func graphPackSet(st *packState) map[[2]string]bool {
+-	out := make(map[[2]string]bool, len(st.packs))
++func graphPackSet(st *packState) map[[2]string]uint32 {
++	out := make(map[[2]string]uint32, len(st.packs))
+ 	for i, p := range st.packs {
+ 		if !st.isGone(uint32(i)) {
+-			out[[2]string{p.tier.String(), p.id}] = true
++			out[[2]string{p.tier.String(), p.id}] = uint32(i)
+ 		}
+ 	}
+ 	return out
+@@ -34366,10 +34366,20 @@
+ 
+ // packsLost reports that a pack present at the last full chunk check left the locator.
+ func (g *liveGraph) packsLost(st *packState) bool {
+-	now := graphPackSet(st)
+-	for k := range g.packs {
+-		if !now[k] {
+-			return true
++	// Most generations keep existing locator positions, including append
++	// and index-level-only revisions. Each exact saved identity still has
++	// to be present and live. A permutation or retirement takes the
++	// original set-membership fallback; a slot is never a proof by itself.
++	for k, i := range g.packs {
++		if int(i) >= len(st.packs) || st.isGone(i) ||
++			st.packs[i].tier.String() != k[0] || st.packs[i].id != k[1] {
++			now := graphPackSet(st)
++			for key := range g.packs {
++				if _, ok := now[key]; !ok {
++					return true
++				}
++			}
++			return false
+ 		}
+ 	}
+ 	return false
