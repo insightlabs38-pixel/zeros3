@@ -1,0 +1,64 @@
+R1 exact reads + verify -deep, all runs complete: fails=0 runs/cell=[3] -> PASS
+R2 cand dead-only context windows = 0 in every run: max=0 -> PASS  (base: {('H47b-bin', 'warm'): [0, 0, 0], ('H47b-bin', 'cold'): [0, 0, 0], ('H47b-compile', 'warm'): [0, 0, 0], ('H47b-compile', 'cold'): [0, 0, 0], ('H47b-rnd', 'warm'): [0, 0, 0], ('H47b-rnd', 'cold'): [0, 0, 0], ('H47b-small', 'warm'): [0, 0, 0], ('H47b-small', 'cold'): [0, 0, 0], ('synth:8000:640:4848', 'warm'): [0, 0, 0], ('synth:8000:640:4848', 'cold'): [0, 0, 0]})
+  R3 H47b-bin warm: cand 0.04 s / base 0.04 s = 1.006 copies=False (ok)
+  R3 H47b-compile warm: cand 1.07 s / base 1.39 s = 0.770 copies=True (ok)
+  R3 H47b-rnd warm: cand 0.13 s / base 0.15 s = 0.852 copies=True (ok)
+  R3 H47b-small warm: cand 0.53 s / base 0.50 s = 1.064 copies=True (over)
+  R3 synth:8000:640:4848 warm: cand 6.19 s / base 5.86 s = 1.058 copies=False (ok)
+R3 (h47b) warm CPU: copying families <= 0.95, others <= 1.08 or +0.15 s, geomean 0.942 <= 1.0 -> FAIL
+  R4 H47b-bin cold: cand 15.74 s / nocarry 17.90 s = 0.879 (ok)
+  R4 H47b-compile cold: cand 23.36 s / nocarry 23.29 s = 1.003 (ok)
+  R4 H47b-rnd cold: cand 0.63 s / nocarry 0.67 s = 0.929 (ok)
+  R4 H47b-small cold: cand 2.73 s / nocarry 2.66 s = 1.027 (ok)
+  R4 synth:8000:640:4848 cold: cand 27.47 s / nocarry 27.20 s = 1.010 (ok)
+R4 cold CPU vs nocarry: geomean 0.968 <= 1.03, each <= 1.1 or +0.3 s -> PASS
+  R4b (disclosed) H47b-bin cold: cand/base CPU 0.972
+  R4b (disclosed) H47b-compile cold: cand/base CPU 1.351
+  R4b (disclosed) H47b-rnd cold: cand/base CPU 0.943
+  R4b (disclosed) H47b-small cold: cand/base CPU 1.052
+  R4b (disclosed) synth:8000:640:4848 cold: cand/base CPU 1.221
+  R5 H47b-bin warm: final alloc 1.0000, byte-epochs 1.0000 (ok)
+  R5 H47b-bin cold: final alloc 0.9998, byte-epochs 0.9998 (ok)
+  R5 H47b-compile warm: final alloc 0.9989, byte-epochs 1.0001 (ok)
+  R5 H47b-compile cold: final alloc 0.9943, byte-epochs 0.9994 (ok)
+  R5 H47b-rnd warm: final alloc 1.0000, byte-epochs 1.0003 (ok)
+  R5 H47b-rnd cold: final alloc 0.9996, byte-epochs 0.9998 (ok)
+  R5 H47b-small warm: final alloc 1.0040, byte-epochs 1.0091 (ok)
+  R5 H47b-small cold: final alloc 1.0043, byte-epochs 0.9993 (ok)
+  R5 synth:8000:640:4848 warm: final alloc 0.9987, byte-epochs 1.0010 (ok)
+  R5 synth:8000:640:4848 cold: final alloc 1.0051, byte-epochs 1.0028 (ok)
+R5 bytes: each final/byte-epochs <= 1.010, aggregate final 1.0000 <= 1.003 -> PASS
+  R6 H47b-bin warm: write bytes 1.0000 (ok)
+  R6 H47b-bin cold: write bytes 1.0004 (ok)
+  R6 H47b-compile warm: write bytes 0.9981 (ok)
+  R6 H47b-compile cold: write bytes 0.9977 (ok)
+  R6 H47b-rnd warm: write bytes 0.9996 (ok)
+  R6 H47b-rnd cold: write bytes 1.0002 (ok)
+  R6 H47b-small warm: write bytes 1.0054 (ok)
+  R6 H47b-small cold: write bytes 1.0012 (ok)
+  R6 synth:8000:640:4848 warm: write bytes 0.9972 (ok)
+  R6 synth:8000:640:4848 cold: write bytes 1.0032 (ok)
+R6 maintenance write bytes each <= 1.03 (or +1 MiB) -> PASS
+  R7 H47b-bin warm: GET p99 0.976 (ok)
+  R7 H47b-bin cold: GET p99 0.811 (ok)
+  R7 H47b-compile warm: GET p99 0.996 (ok)
+  R7 H47b-compile cold: GET p99 1.005 (ok)
+  R7 H47b-rnd warm: GET p99 0.986 (ok)
+  R7 H47b-rnd cold: GET p99 1.093 (ok)
+  R7 H47b-small warm: GET p99 0.864 (ok)
+  R7 H47b-small cold: GET p99 0.918 (ok)
+  R7 synth:8000:640:4848 warm: GET p99 1.041 (ok)
+  R7 synth:8000:640:4848 cold: GET p99 0.844 (ok)
+R7 final GET p99 each <= 1.30 -> PASS
+  R8 H47b-bin warm: files 18 vs 18 (ok)
+  R8 H47b-bin cold: files 22 vs 22 (ok)
+  R8 H47b-compile warm: files 16 vs 16 (ok)
+  R8 H47b-compile cold: files 14 vs 15 (ok)
+  R8 H47b-rnd warm: files 16 vs 16 (ok)
+  R8 H47b-rnd cold: files 17 vs 17 (ok)
+  R8 H47b-small warm: files 14 vs 14 (ok)
+  R8 H47b-small cold: files 13 vs 13 (ok)
+  R8 synth:8000:640:4848 warm: files 17 vs 17 (ok)
+  R8 synth:8000:640:4848 cold: files 15 vs 15 (ok)
+R8 store files each <= 1.05x + 2 -> PASS
+SUMMARY R1=PASS R2=PASS R3=FAIL R4=PASS R5=PASS R6=PASS R7=PASS R8=PASS
