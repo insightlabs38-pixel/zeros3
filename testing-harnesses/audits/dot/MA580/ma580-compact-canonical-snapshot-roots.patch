@@ -1,0 +1,52 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -34208,7 +34208,7 @@
+ // bytes estimates the graph's heap: its tables, maps and the loose list.
+ func (g *liveGraph) bytes() int64 {
+ 	return g.chunks.bytes() + g.mans.bytes() + int64(len(g.uuids))*40 + int64(len(g.oddIDs)+len(g.odd))*96 +
+-		int64(len(g.snaps))*96 + int64(g.sroots)*64 + int64(cap(g.loose))*32 + int64(len(g.packs))*64
++		int64(len(g.snaps))*96 + int64(g.sroots)*48 + int64(cap(g.loose))*32 + int64(len(g.packs))*64
+ }
+ 
+ // release drops the graph's generation reference.
+@@ -34243,17 +34243,13 @@
+ type graphSnapRoot struct {
+ 	sha  [32]byte
+ 	uuid [16]byte
+-	odd  string // a manifest UUID that is not canonical
+ }
+ 
+ func (r *graphSnapRoot) id() string {
+-	if r.odd != "" {
+-		return r.odd
+-	}
+ 	return string(nsAppendUUID(nil, r.uuid[:]))
+ }
+ 
+-// graphSnapRootCap bounds the snapshot roots one graph keeps (about 64 B each).
++// graphSnapRootCap bounds the snapshot roots one graph keeps (48 B each).
+ var graphSnapRootCap = 1 << 18
+ 
+ // newGraphSnap fingerprints sn and keeps its roots when used+len(entries) stays within the cap.
+@@ -34269,14 +34265,14 @@
+ 			return gs
+ 		}
+ 		roots[i].sha = sum
+-		if u, ok := nsParseUUID(e.ManifestUUID); ok && string(nsAppendUUID(nil, u[:])) == e.ManifestUUID {
+-			roots[i].uuid = u
+-		} else {
+-			roots[i].odd = strings.Clone(e.ManifestUUID)
+-			if roots[i].odd == "" {
+-				return gs
+-			}
++		// All snapshot readers already required the same canonical UUID
++		// grammar. If an internal caller supplied another spelling, keep
++		// no subtractable roots: dropping it would force a full mark.
++		u, ok := nsParseUUID(e.ManifestUUID)
++		if !ok {
++			return gs
+ 		}
++		roots[i].uuid = u
+ 	}
+ 	gs.kept, gs.roots = true, roots
+ 	return gs
