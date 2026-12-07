@@ -1,0 +1,13 @@
+view	cohort	opA	roleA	opB	roleB	AObservedB	BObservedB	AUnlocalizedB	BUnlocalizedB	AUniqueLocatedB	BUniqueLocatedB	OverlapLocatedB
+inside-deep	natural	deep-verify	packs	deep-verify	reachability	10372526	12992533	0	0	10366098	12992533	10355310
+inside-deep	natural	deep-verify	packs	deep-verify	whole	10372526	12992533	0	0	10366098	12992533	10355310
+inside-deep	natural	deep-verify	reachability	deep-verify	whole	12992533	12992533	0	0	12992533	12992533	12992533
+across-ops	natural	deep-verify	*	gc-dry-run	*	36357592	10980	0	0	13003321	10788	10788
+across-ops	natural	deep-verify	*	shallow-verify	*	36357592	10788	0	0	13003321	10788	10788
+across-ops	natural	gc-dry-run	*	shallow-verify	*	10980	10788	0	0	10788	10788	10788
+inside-deep	overlap-control	deep-verify	packs	deep-verify	reachability	10323244	13210945	0	0	10316336	13210945	10305312
+inside-deep	overlap-control	deep-verify	packs	deep-verify	whole	10323244	30285975	0	0	10316336	13210945	10305312
+inside-deep	overlap-control	deep-verify	reachability	deep-verify	whole	13210945	30285975	0	0	13210945	13210945	13210945
+across-ops	overlap-control	deep-verify	*	gc-dry-run	*	53820164	11232	0	0	13221969	11024	11024
+across-ops	overlap-control	deep-verify	*	shallow-verify	*	53820164	11024	0	0	13221969	11024	11024
+across-ops	overlap-control	gc-dry-run	*	shallow-verify	*	11232	11024	0	0	11024	11024	11024

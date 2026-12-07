@@ -1,0 +1,14 @@
+=== RUN   TestLR273PackProofRoleTrace
+=== RUN   TestLR273PackProofRoleTrace/natural
+    lr273_pack_proof_roles_linux_test.go:65: LR273 mode=natural input=curl-8.20.0.tar.gz sha256=fc5819cad3f9f5482669adcdc49a782c15f36d2a0715b395b06d9173593d2dc0
+    lr273_pack_proof_roles_linux_test.go:65: LR273 mode=natural input=curl-8.21.0.tar.gz sha256=d9b327997999045a24cda50f3983e69e51c516bd8be6ef9842fc7f99135e33bb
+    lr273_pack_proof_roles_linux_test.go:65: LR273 mode=natural input=curl-8.23.0.tar.gz sha256=e3de77cfa6367083c776a26647fc9f633b538c06c3baa73d931a252ac8f72b49
+=== RUN   TestLR273PackProofRoleTrace/overlap-control
+    lr273_pack_proof_roles_linux_test.go:65: LR273 mode=overlap-control input=curl-8.20.0.tar.gz sha256=fc5819cad3f9f5482669adcdc49a782c15f36d2a0715b395b06d9173593d2dc0
+    lr273_pack_proof_roles_linux_test.go:65: LR273 mode=overlap-control input=curl-8.21.0.tar.gz sha256=d9b327997999045a24cda50f3983e69e51c516bd8be6ef9842fc7f99135e33bb
+    lr273_pack_proof_roles_linux_test.go:65: LR273 mode=overlap-control input=curl-8.23.0.tar.gz sha256=e3de77cfa6367083c776a26647fc9f633b538c06c3baa73d931a252ac8f72b49
+--- PASS: TestLR273PackProofRoleTrace (0.51s)
+    --- PASS: TestLR273PackProofRoleTrace/natural (0.18s)
+    --- PASS: TestLR273PackProofRoleTrace/overlap-control (0.33s)
+PASS
+ok  	zeros3	0.522s
