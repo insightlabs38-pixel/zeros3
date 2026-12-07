@@ -1,0 +1,90 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"errors"
+	"fmt"
+	"os"
+	"syscall"
+	"testing"
+)
+
+func ma241Mapped(t *testing.T, path string) (int64, int64, int) {
+	t.Helper()
+	f, e := os.Open(path)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer f.Close()
+	st, e := f.Stat()
+	if e != nil {
+		t.Fatal(e)
+	}
+	var cur, sum int64
+	ext := 0
+	for cur < st.Size() {
+		start, e := syscall.Seek(int(f.Fd()), cur, 3)
+		if errors.Is(e, syscall.ENXIO) {
+			break
+		}
+		if e != nil {
+			t.Fatal(e)
+		}
+		end, e := syscall.Seek(int(f.Fd()), start, 4)
+		if e != nil || end <= start {
+			t.Fatalf("seek hole %d %d %v", start, end, e)
+		}
+		sum += ((end+4095)/4096 - start/4096) * 4096
+		cur = end
+		ext++
+	}
+	return st.Sys().(*syscall.Stat_t).Blocks * 512, sum, ext
+}
+func TestMA241MappedExtents(t *testing.T) {
+	shape := "wide-holdout"
+	roots := []ma241Root{}
+	vals := map[lr150Key][]byte{}
+	for ep := range 7 {
+		rows := lr149Synth(12288, ep, "holdout-wide")
+		seed := sha256.Sum256([]byte("LR153 " + shape))
+		b := newMetadataTree(seed, func(k lr150Key, v []byte) error { vals[k] = bytes.Clone(v); return nil })
+		for _, r := range rows {
+			if e := b.add([]byte(r.key), &r.value); e != nil {
+				t.Fatal(e)
+			}
+		}
+		top, e := b.finish()
+		if e != nil {
+			t.Fatal(e)
+		}
+		out := ma241Root{digest: top.sum, rows: rows}
+		_, _, e = walkMetadataTreeHooks177(top.sum, func(k lr150Key) ([]byte, error) { out.keys = append(out.keys, k); return vals[k], nil }, func([]byte, *objectEntry) error { return nil }, func(_ lr150Key, b []byte) (uint8, []metadataPageEntry, error) { return decodeMetadataPage(b) }, nil)
+		if e != nil {
+			t.Fatal(e)
+		}
+		roots = append(roots, out)
+	}
+	for _, mode := range []string{"hash", "walk", "shared"} {
+		x := ma241Create(t, roots, vals, mode)
+		for phase := range 8 {
+			if phase > 0 {
+				x.expire(t, roots[phase:])
+			}
+			var sum, data int64
+			extents := 0
+			for i, p := range x.packs {
+				if x.active[i] {
+					a, b, c := ma241Mapped(t, p.path)
+					sum += a
+					data += b
+					extents += c
+				}
+			}
+			if data > sum {
+				t.Fatal(mode, phase, sum, data)
+			}
+			fmt.Printf("MA241EXT %s %d %d %d %d\n", mode, phase, sum, data, extents)
+		}
+	}
+}

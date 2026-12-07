@@ -1,0 +1,270 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"reflect"
+	"slices"
+	"testing"
+	"time"
+)
+
+type ma241Root struct {
+	digest lr150Key
+	keys   []lr150Key
+	rows   []lr149Row
+}
+type ma241Rank struct{ birth, rank, share int }
+
+func ma241Plan(rs []ma241Root, values map[lr150Key][]byte, mode string) [][]lr150Key {
+	ranks := map[lr150Key]ma241Rank{}
+	for ep, r := range rs {
+		for pos, k := range r.keys {
+			v, ok := ranks[k]
+			if !ok {
+				v = ma241Rank{birth: ep, rank: pos}
+			}
+			v.share++
+			ranks[k] = v
+		}
+	}
+	group := func(k lr150Key) int {
+		if mode == "walk" {
+			return ranks[k].birth
+		}
+		if mode == "shared" {
+			return ranks[k].share
+		}
+		return 0
+	}
+	ks := make([]lr150Key, 0, len(ranks))
+	for k := range ranks {
+		ks = append(ks, k)
+	}
+	slices.SortFunc(ks, func(a, b lr150Key) int {
+		if d := group(a) - group(b); d != 0 {
+			return d
+		}
+		if mode != "hash" {
+			x, y := ranks[a], ranks[b]
+			if d := x.birth - y.birth; d != 0 {
+				return d
+			}
+			if d := x.rank - y.rank; d != 0 {
+				return d
+			}
+		}
+		return bytes.Compare(a[:], b[:])
+	})
+	out := [][]lr150Key{}
+	sum := lr150Header
+	i := 0
+	for j, k := range ks {
+		add := lr150Rec + len(values[k])
+		if j > i && (group(k) != group(ks[i]) || sum+add > 256<<10) {
+			out = append(out, ks[i:j])
+			i = j
+			sum = lr150Header
+		}
+		sum += add
+	}
+	if len(ks) > i {
+		out = append(out, ks[i:])
+	}
+	return out
+}
+
+type ma241Arm struct {
+	index  ma231Reg
+	dir    ma231Store
+	packs  []lr150Pack
+	active []bool
+}
+
+func ma241Create(t *testing.T, rs []ma241Root, values map[lr150Key][]byte, mode string) *ma241Arm {
+	t.Helper()
+	base := t.TempDir()
+	dir := ma231Store{loose: "", pack: base, meta: ""}
+	x := &ma241Arm{index: ma231Reg{version: 1, entries: map[lr150Key]ma231Loc{}}, dir: dir}
+	for id, ks := range ma241Plan(rs, values, mode) {
+		path := ma231Slab(dir, uint32(id))
+		if e := lr150Seal(path, ks, values); e != nil {
+			t.Fatal(e)
+		}
+		p, e := lr150Open(path)
+		if e != nil {
+			t.Fatal(e)
+		}
+		for _, v := range p.refs {
+			x.index.entries[v.key] = ma231Loc{uint32(id), v.off, v.n}
+		}
+		x.packs = append(x.packs, p)
+		x.active = append(x.active, true)
+	}
+	if e := syncDir(base); e != nil {
+		t.Fatal(e)
+	}
+	return x
+}
+func (x *ma241Arm) expire(t *testing.T, rs []ma241Root) {
+	t.Helper()
+	live := map[lr150Key]bool{}
+	for _, r := range rs {
+		for _, k := range r.keys {
+			live[k] = true
+		}
+	}
+	for k := range x.index.entries {
+		if !live[k] {
+			delete(x.index.entries, k)
+		}
+	}
+	for i, p := range x.packs {
+		if !x.active[i] {
+			continue
+		}
+		any := false
+		for _, ref := range p.refs {
+			if live[ref.key] {
+				any = true
+				break
+			}
+		}
+		if !any {
+			if e := os.Remove(p.path); e != nil {
+				t.Fatal(e)
+			}
+			x.active[i] = false
+			continue
+		}
+		if _, _, e := lr150Punch(p, live); e != nil {
+			t.Fatal(e)
+		}
+	}
+	if e := syncDir(x.dir.pack); e != nil {
+		t.Fatal(e)
+	}
+}
+func (x *ma241Arm) walk(t *testing.T, rs []ma241Root, cap int) (int, int, int, time.Duration) {
+	t.Helper()
+	rd := ma240Reader{root: x.dir, index: x.index, fd: map[uint32]*os.File{}, cap: cap, reuse: true}
+	start := time.Now()
+	visits := 0
+	raw := 0
+	for _, r := range rs {
+		var kk []lr150Key
+		rows := 0
+		n, _, e := walkMetadataTreeHooks177(r.digest, func(k lr150Key) ([]byte, error) {
+			v, ok, e := rd.read(k)
+			if e != nil {
+				return nil, e
+			}
+			if !ok {
+				return nil, fmt.Errorf("missing %x", k)
+			}
+			visits++
+			raw += len(v)
+			kk = append(kk, k)
+			return v, nil
+		}, func(k []byte, v *objectEntry) error {
+			if rows >= len(r.rows) || string(k) != r.rows[rows].key || *v != r.rows[rows].value {
+				return fmt.Errorf("row %d", rows)
+			}
+			rows++
+			return nil
+		}, func(_ lr150Key, b []byte) (uint8, []metadataPageEntry, error) { return decodeMetadataPage(b) }, nil)
+		if e != nil || n != uint64(len(r.rows)) || !reflect.DeepEqual(kk, r.keys) {
+			t.Fatalf("proof n=%d visits=%d error=%v", n, len(kk), e)
+		}
+	}
+	if e := rd.close(); e != nil {
+		t.Fatal(e)
+	}
+	return visits, raw, rd.opens, time.Since(start)
+}
+func TestMA241PhysicalPlacement(t *testing.T) {
+	git := lr149Git(os.Getenv("MA241_GIT_TREES"), t)
+	for _, shape := range []string{"git-holdout", "wide-holdout"} {
+		roots := []ma241Root{}
+		values := map[lr150Key][]byte{}
+		count := 7
+		if shape == "git-holdout" {
+			count = len(git)
+		}
+		for ep := range count {
+			var rows []lr149Row
+			if shape == "git-holdout" {
+				rows = git[ep]
+			} else {
+				rows = lr149Synth(12288, ep, "holdout-wide")
+			}
+			seed := sha256.Sum256([]byte("LR153 " + shape))
+			b := newMetadataTree(seed, func(k lr150Key, v []byte) error {
+				if sha256.Sum256(v) != k {
+					return fmt.Errorf("hash")
+				}
+				values[k] = bytes.Clone(v)
+				return nil
+			})
+			for _, r := range rows {
+				if e := b.add([]byte(r.key), &r.value); e != nil {
+					t.Fatal(e)
+				}
+			}
+			top, e := b.finish()
+			if e != nil {
+				t.Fatal(e)
+			}
+			out := ma241Root{digest: top.sum, rows: rows}
+			_, _, e = walkMetadataTreeHooks177(top.sum, func(k lr150Key) ([]byte, error) { out.keys = append(out.keys, k); return values[k], nil }, func([]byte, *objectEntry) error { return nil }, func(_ lr150Key, b []byte) (uint8, []metadataPageEntry, error) { return decodeMetadataPage(b) }, nil)
+			if e != nil {
+				t.Fatal(e)
+			}
+			roots = append(roots, out)
+		}
+		names := []string{"hash", "walk", "shared", "hash-copy"}
+		arms := map[string]*ma241Arm{}
+		for _, n := range names {
+			mode := n
+			if n == "hash-copy" {
+				mode = "hash"
+			}
+			arms[n] = ma241Create(t, roots, values, mode)
+		}
+		for after := range count + 1 {
+			if after > 0 {
+				for _, n := range names {
+					arms[n].expire(t, roots[after:])
+				}
+			}
+			for rep := range 3 {
+				for j := range names {
+					n := names[(rep+j+after)%len(names)]
+					x := arms[n]
+					if rep == 0 {
+						phys, files := lr150Physical(t, x.dir.pack)
+						fmt.Printf("MA241ALLOC %s %s %d %d %d\n", shape, n, after, files, phys)
+						if after == count && (files != 0 || phys != 0 || len(x.index.entries) != 0) {
+							t.Fatal("full expiry left data")
+						}
+					}
+					if after == count {
+						continue
+					}
+					if rep > 0 && after != 0 && after != count-1 {
+						continue
+					}
+					for _, cap := range []int{8, 0} {
+						if cap == 0 && (after != 0 || rep > 0) {
+							continue
+						}
+						v, b, o, ns := x.walk(t, roots[after:], cap)
+						fmt.Printf("MA241IO %s %s %d %d %d %d %d %d %d\n", shape, n, after, rep, cap, v, b, o, ns.Nanoseconds())
+					}
+				}
+			}
+		}
+	}
+}
