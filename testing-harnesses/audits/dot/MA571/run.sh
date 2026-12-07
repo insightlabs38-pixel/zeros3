@@ -22,6 +22,12 @@ for k in base native;do
  "$go" test -c -o "$o/raw/$k.test" >"$o/raw/$k.compile.log" 2>&1
 done
 (cd "$o/raw";sha256sum base.test native.test)> "$o/raw/binaries.sha256"
+p=testing-harnesses/z4/testdata/a4-managed/lab-managed.json.gz
+for k in base native;do
+ mkdir -p "$o/$k/$(dirname "$p")"
+ test -e "$o/$k/$p" || cp "$d/ma2/$p" "$o/$k/$p"
+ (cd "$o/$k"; echo "38bf232a6a80e7aa16016c6f960dc17d32ce749354ebb90c113b3a98efe9b4a7  $p" | sha256sum -c -)
+done
 cd "$o/native"
 "$o/raw/native.test" -test.run '^(TestMA571CursorReadAtParity|TestDF45ProducerIdentity|TestRepZ4ManagedEncoderFidelity)$' -test.v -test.count=1 >"$o/raw/exact.log" 2>&1
 for k in base native alias alias native base;do
