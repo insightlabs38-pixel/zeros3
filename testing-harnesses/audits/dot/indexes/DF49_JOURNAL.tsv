@@ -226,3 +226,4 @@ LR265-RESULT	owned local inode current cloud	verified per-file cache distinction
 LR266-ACTIVE	47bf7dae164d56ef020d18b1bc479ad840a2aa81bb67c5fde5a4cc30b5748985	transfer validated method to native packs	mincore plus process read accounting and exact pack trace	ACTIVE	../LR266/PLAN.md
 MA531-RESULT	47bf7dae164d56ef020d18b1bc479ad840a2aa81bb67c5fde5a4cc30b5748985	actual raw page overlap geometry	2048 exact; 8250 vs 10674 median unused at 8KiB two real writers	COMPLETE	../MA531/RESULT.md
 MA532-ACTIVE	47bf7dae164d56ef020d18b1bc479ad840a2aa81bb67c5fde5a4cc30b5748985	short raw page owned slice	isolated validated byte write, exact final copy only	ACTIVE	../MA532/PLAN.md
+LR268-RESULT	selected namespace V4 framing accounting	OptFSST-inspired table and DP after native prefix subtraction	20 cells 141522 exact; 0.67% combined at metadata payload; DP 39 bytes	NEGATIVE_WITH_EVIDENCE	../LR268/RESULT.md
