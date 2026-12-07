@@ -1,0 +1,38 @@
+=== RUN   TestMA372NativeSnapshotReuse
+=== RUN   TestMA372NativeSnapshotReuse/false
+    ma372_snapshot_import_test.go:66: MA372 pages false mode 2 round 0 rows 4096 elapsed_us 126079 allocated_B 5692968
+    ma372_snapshot_import_test.go:66: MA372 pages false mode 2 round 1 rows 4096 elapsed_us 124634 allocated_B 5692968
+    ma372_snapshot_import_test.go:66: MA372 pages false mode 2 round 2 rows 4096 elapsed_us 121380 allocated_B 5693232
+=== RUN   TestMA372NativeSnapshotReuse/true
+    ma372_snapshot_import_test.go:66: MA372 pages true mode 2 round 0 rows 4096 elapsed_us 221707 allocated_B 13947536
+    ma372_snapshot_import_test.go:66: MA372 pages true mode 2 round 1 rows 4096 elapsed_us 183177 allocated_B 13942536
+    ma372_snapshot_import_test.go:66: MA372 pages true mode 2 round 2 rows 4096 elapsed_us 189320 allocated_B 13942272
+--- PASS: TestMA372NativeSnapshotReuse (2.76s)
+    --- PASS: TestMA372NativeSnapshotReuse/false (0.89s)
+    --- PASS: TestMA372NativeSnapshotReuse/true (1.68s)
+=== RUN   TestMA378PagedSnapshotProof
+    ma378_paged_snapshot_proof_test.go:76: MA378 scan false frame false sample 0 rows 4096 elapsed_us 70374 alloc_B 8246480
+    ma378_paged_snapshot_proof_test.go:76: MA378 scan false frame false sample 1 rows 4096 elapsed_us 69747 alloc_B 8246216
+    ma378_paged_snapshot_proof_test.go:76: MA378 scan false frame false sample 2 rows 4096 elapsed_us 63912 alloc_B 8246528
+    ma378_paged_snapshot_proof_test.go:76: MA378 scan true frame false sample 0 rows 4096 elapsed_us 66080 alloc_B 8260896
+    ma378_paged_snapshot_proof_test.go:76: MA378 scan true frame false sample 1 rows 4096 elapsed_us 69415 alloc_B 8261112
+    ma378_paged_snapshot_proof_test.go:76: MA378 scan true frame false sample 2 rows 4096 elapsed_us 68330 alloc_B 8266328
+--- PASS: TestMA378PagedSnapshotProof (0.74s)
+=== RUN   TestMA379PagedExactRetry
+=== RUN   TestMA379PagedExactRetry/true
+    ma379_paged_import_test.go:66: MA379 pages true mode 1 round 0 rows 4096 elapsed_us 198296 allocated_B 13971656
+    ma379_paged_import_test.go:66: MA379 pages true mode 1 round 1 rows 4096 elapsed_us 190411 allocated_B 13972232
+    ma379_paged_import_test.go:66: MA379 pages true mode 1 round 2 rows 4096 elapsed_us 181644 allocated_B 13972184
+--- PASS: TestMA379PagedExactRetry (1.76s)
+    --- PASS: TestMA379PagedExactRetry/true (1.23s)
+=== RUN   TestFB11SnapshotPagesAndPortableCompatibility
+    zeros3_fb11_test.go:181: reused 5 of 7 original pages and preserved exact portable bytes; corrupted page blocked GC
+--- PASS: TestFB11SnapshotPagesAndPortableCompatibility (0.38s)
+=== RUN   TestBundle_ImportIsIdempotentAndCollisionsFail
+=== RUN   TestBundle_ImportIsIdempotentAndCollisionsFail/same_snapshot_id_different_descriptor
+=== RUN   TestBundle_ImportIsIdempotentAndCollisionsFail/manifest_uuid_collision
+--- PASS: TestBundle_ImportIsIdempotentAndCollisionsFail (0.13s)
+    --- PASS: TestBundle_ImportIsIdempotentAndCollisionsFail/same_snapshot_id_different_descriptor (0.00s)
+    --- PASS: TestBundle_ImportIsIdempotentAndCollisionsFail/manifest_uuid_collision (0.01s)
+PASS
+ok  	zeros3	6.814s

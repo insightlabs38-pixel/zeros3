@@ -1,0 +1,50 @@
+=== RUN   TestMA378PagedSnapshotProof
+    ma378_paged_snapshot_proof_test.go:76: MA378 scan false frame false sample 0 rows 32768 elapsed_us 73896 alloc_B 66842544
+    ma378_paged_snapshot_proof_test.go:76: MA378 scan false frame false sample 1 rows 32768 elapsed_us 73898 alloc_B 66848072
+    ma378_paged_snapshot_proof_test.go:76: MA378 scan false frame false sample 2 rows 32768 elapsed_us 73894 alloc_B 66842496
+    ma378_paged_snapshot_proof_test.go:76: MA378 scan true frame false sample 0 rows 32768 elapsed_us 79031 alloc_B 66885848
+    ma378_paged_snapshot_proof_test.go:76: MA378 scan true frame false sample 1 rows 32768 elapsed_us 80201 alloc_B 66885800
+    ma378_paged_snapshot_proof_test.go:76: MA378 scan true frame false sample 2 rows 32768 elapsed_us 77479 alloc_B 66885800
+--- PASS: TestMA378PagedSnapshotProof (0.77s)
+=== RUN   TestMA379PagedExactRetry
+=== RUN   TestMA379PagedExactRetry/true
+    ma379_paged_import_test.go:67: MA379 pages true mode 0 round 0 rows 32768 elapsed_us 578089 allocated_B 140206168
+    ma379_paged_import_test.go:67: MA379 pages true mode 1 round 1 rows 32768 elapsed_us 182919 allocated_B 131673400
+    ma379_paged_import_test.go:67: MA379 pages true mode 1 round 2 rows 32768 elapsed_us 165904 allocated_B 131673288
+    ma379_paged_import_test.go:67: MA379 pages true mode 0 round 3 rows 32768 elapsed_us 123821 allocated_B 140200968
+    ma379_paged_import_test.go:67: MA379 pages true mode 0 round 4 rows 32768 elapsed_us 163978 allocated_B 140200968
+    ma379_paged_import_test.go:67: MA379 pages true mode 1 round 5 rows 32768 elapsed_us 139852 allocated_B 131673272
+--- PASS: TestMA379PagedExactRetry (1.74s)
+    --- PASS: TestMA379PagedExactRetry/true (1.61s)
+=== RUN   TestBundle_ImportIsIdempotentAndCollisionsFail
+=== RUN   TestBundle_ImportIsIdempotentAndCollisionsFail/same_snapshot_id_different_descriptor
+=== RUN   TestBundle_ImportIsIdempotentAndCollisionsFail/manifest_uuid_collision
+--- PASS: TestBundle_ImportIsIdempotentAndCollisionsFail (0.03s)
+    --- PASS: TestBundle_ImportIsIdempotentAndCollisionsFail/same_snapshot_id_different_descriptor (0.00s)
+    --- PASS: TestBundle_ImportIsIdempotentAndCollisionsFail/manifest_uuid_collision (0.00s)
+=== RUN   TestMA378PagedSnapshotProof
+    ma378_paged_snapshot_proof_test.go:76: MA378 scan false frame false sample 0 rows 32768 elapsed_us 80458 alloc_B 66836608
+    ma378_paged_snapshot_proof_test.go:76: MA378 scan false frame false sample 1 rows 32768 elapsed_us 66552 alloc_B 66836608
+    ma378_paged_snapshot_proof_test.go:76: MA378 scan false frame false sample 2 rows 32768 elapsed_us 61431 alloc_B 66836608
+    ma378_paged_snapshot_proof_test.go:76: MA378 scan true frame false sample 0 rows 32768 elapsed_us 52277 alloc_B 66879912
+    ma378_paged_snapshot_proof_test.go:76: MA378 scan true frame false sample 1 rows 32768 elapsed_us 89999 alloc_B 66879912
+    ma378_paged_snapshot_proof_test.go:76: MA378 scan true frame false sample 2 rows 32768 elapsed_us 65568 alloc_B 66879912
+--- PASS: TestMA378PagedSnapshotProof (0.79s)
+=== RUN   TestMA379PagedExactRetry
+=== RUN   TestMA379PagedExactRetry/true
+    ma379_paged_import_test.go:67: MA379 pages true mode 0 round 0 rows 32768 elapsed_us 171311 allocated_B 140208920
+    ma379_paged_import_test.go:67: MA379 pages true mode 1 round 1 rows 32768 elapsed_us 120956 allocated_B 131681112
+    ma379_paged_import_test.go:67: MA379 pages true mode 1 round 2 rows 32768 elapsed_us 129167 allocated_B 131681128
+    ma379_paged_import_test.go:67: MA379 pages true mode 0 round 3 rows 32768 elapsed_us 150949 allocated_B 140208920
+    ma379_paged_import_test.go:67: MA379 pages true mode 0 round 4 rows 32768 elapsed_us 153483 allocated_B 140208920
+    ma379_paged_import_test.go:67: MA379 pages true mode 1 round 5 rows 32768 elapsed_us 124576 allocated_B 131681112
+--- PASS: TestMA379PagedExactRetry (1.50s)
+    --- PASS: TestMA379PagedExactRetry/true (1.12s)
+=== RUN   TestBundle_ImportIsIdempotentAndCollisionsFail
+=== RUN   TestBundle_ImportIsIdempotentAndCollisionsFail/same_snapshot_id_different_descriptor
+=== RUN   TestBundle_ImportIsIdempotentAndCollisionsFail/manifest_uuid_collision
+--- PASS: TestBundle_ImportIsIdempotentAndCollisionsFail (0.03s)
+    --- PASS: TestBundle_ImportIsIdempotentAndCollisionsFail/same_snapshot_id_different_descriptor (0.00s)
+    --- PASS: TestBundle_ImportIsIdempotentAndCollisionsFail/manifest_uuid_collision (0.00s)
+PASS
+ok  	zeros3	4.881s

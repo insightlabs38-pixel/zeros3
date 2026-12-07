@@ -1,0 +1,124 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -61211,6 +61211,10 @@
+ }
+ 
+ func (s *Store) decodeStoredSnapshotFrame378(data []byte, notePage func([32]byte), wantFrame bool) (snapshotDescriptorV1, []byte, error) {
++	return s.decodeStoredSnapshotCompare379(data, notePage, wantFrame, nil)
++}
++
++func (s *Store) decodeStoredSnapshotCompare379(data []byte, notePage func([32]byte), wantFrame bool, compare []byte) (snapshotDescriptorV1, []byte, error) {
+ 	if !bytes.HasPrefix(data, []byte(snapshotPagesMagic)) {
+ 		d, err := decodeSnapshotDescriptor(data)
+ 		return d, data, err
+@@ -61277,6 +61281,16 @@
+ 	if err != nil || rows != i.rows {
+ 		return d, nil, fmt.Errorf("%w: invalid snapshot page tree: %v", errSnapshotCorrupt, err)
+ 	}
++	if compare != nil {
++		sum, same, err := snapshotExactProof379(d, compare)
++		if err != nil || sum != i.legacy {
++			return d, nil, fmt.Errorf("%w: paged snapshot disagrees with its portable identity", errSnapshotCorrupt)
++		}
++		if same {
++			return d, compare, nil
++		}
++		return d, nil, nil
++	}
+ 	if !wantFrame {
+ 		sum, err := snapshotProof227(d)
+ 		if err != nil || sum != i.legacy {
+@@ -61830,6 +61844,10 @@
+ }
+ 
+ func (s *Store) readSnapshotFrameStat378(id string, wantFrame bool) (snapshotDescriptorV1, []byte, os.FileInfo, error) {
++	return s.readSnapshotFrameStatCompare379(id, wantFrame, nil)
++}
++
++func (s *Store) readSnapshotFrameStatCompare379(id string, wantFrame bool, compare []byte) (snapshotDescriptorV1, []byte, os.FileInfo, error) {
+ 	if !validSnapshotID(id) {
+ 		return snapshotDescriptorV1{}, nil, nil, fmt.Errorf("%w: %q", errInvalidSnapshot, id)
+ 	}
+@@ -61847,7 +61865,7 @@
+ 		}
+ 		return snapshotDescriptorV1{}, nil, nil, err
+ 	}
+-	d, legacy, err := s.decodeStoredSnapshotFrame378(data, nil, wantFrame)
++	d, legacy, err := s.decodeStoredSnapshotCompare379(data, nil, wantFrame, compare)
+ 	if err != nil {
+ 		return snapshotDescriptorV1{}, nil, nil, err
+ 	}
+@@ -66234,6 +66252,8 @@
+ 	return true
+ }
+ 
++var ma379Match bool
++
+ func (im *bundleImporter) descriptor(d snapshotDescriptorV1, f []byte) error {
+ 	im.res.SnapshotID, im.res.Objects = d.SnapshotID, len(d.Entries)
+ 	if im.s.repMode() != repModeOff {
+@@ -66249,7 +66269,11 @@
+ 		im.haveSnap = true
+ 		return nil
+ 	}
+-	_, existing, rerr := im.s.readSnapshotFrame(d.SnapshotID)
++	var compare []byte
++	if ma379Match && len(f) >= 32<<10 {
++		compare = f // exact paged projection; flat paths are unchanged
++	}
++	_, existing, _, rerr := im.s.readSnapshotFrameStatCompare379(d.SnapshotID, true, compare)
+ 	switch {
+ 	case rerr == nil && bytes.Equal(existing, f):
+ 		im.haveSnap = true
+@@ -149460,10 +149484,12 @@
+ }
+ 
+ type snapshotProofWriter227 struct {
+-	sum    [32]byte
+-	writes int
+-	ok     bool
+-	n      int
++	sum     [32]byte
++	writes  int
++	ok      bool
++	n       int
++	compare []byte
++	same    bool
+ }
+ 
+ // The Go 1.27 encoder writes one complete framed value today. If it
+@@ -149484,6 +149510,11 @@
+ 	crc := crc32.Update(crc32.Checksum(h[:], castagnoliTable), castagnoliTable, payload)
+ 	var tail [4]byte
+ 	binary.BigEndian.PutUint32(tail[:], crc)
++	if len(w.compare) == len(h)+len(payload)+len(tail) {
++		w.same = bytes.Equal(w.compare[:len(h)], h[:]) &&
++			bytes.Equal(w.compare[len(h):len(h)+len(payload)], payload) &&
++			bytes.Equal(w.compare[len(h)+len(payload):], tail[:])
++	}
+ 	hash := sha256.New()
+ 	hash.Write(h[:])
+ 	hash.Write(payload)
+@@ -149511,6 +149542,22 @@
+ 	return snapshotProofFinish227(d, w, e)
+ }
+ 
++// Compare the entire portable wire image while also deriving the independently
++// required snapshot identity; the comparison is never a substitute for SHA.
++func snapshotExactProof379(d snapshotDescriptorV1, want []byte) ([32]byte, bool, error) {
++	w := snapshotProofWriter227{compare: want}
++	err := json.NewEncoder(&w).Encode(d)
++	if err != nil || w.ok && w.writes == 1 {
++		sum, err := snapshotProofFinish227(d, w, err)
++		return sum, w.same, err
++	}
++	f, err := encodeSnapshotDescriptor(d)
++	if err != nil {
++		return [32]byte{}, false, err
++	}
++	return sha256.Sum256(f), bytes.Equal(f, want), nil
++}
++
+ func snapshotProofStock227(d snapshotDescriptorV1) ([32]byte, error) {
+ 	p, e := snapshotPayload178(d)
+ 	if e != nil {
