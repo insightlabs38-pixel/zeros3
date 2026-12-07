@@ -1,0 +1,66 @@
+=== RUN   TestMA347PackLayoutExact
+=== RUN   TestMA347PackLayoutExact/0/-1
+=== RUN   TestMA347PackLayoutExact/0/-1#01
+=== RUN   TestMA347PackLayoutExact/1/-1
+=== RUN   TestMA347PackLayoutExact/255/-1
+=== RUN   TestMA347PackLayoutExact/255/254
+=== RUN   TestMA347PackLayoutExact/256/-1
+=== RUN   TestMA347PackLayoutExact/256/255
+=== RUN   TestMA347PackLayoutExact/257/-1
+=== RUN   TestMA347PackLayoutExact/257/256
+=== RUN   TestMA347PackLayoutExact/512/-1
+=== RUN   TestMA347PackLayoutExact/512/511
+=== RUN   TestMA347PackLayoutExact/4096/-1
+=== RUN   TestMA347PackLayoutExact/4096/4095
+=== RUN   TestMA347PackLayoutExact/65536/-1
+=== RUN   TestMA347PackLayoutExact/65536/65535
+--- PASS: TestMA347PackLayoutExact (0.50s)
+    --- PASS: TestMA347PackLayoutExact/0/-1 (0.01s)
+    --- PASS: TestMA347PackLayoutExact/0/-1#01 (0.01s)
+    --- PASS: TestMA347PackLayoutExact/1/-1 (0.01s)
+    --- PASS: TestMA347PackLayoutExact/255/-1 (0.01s)
+    --- PASS: TestMA347PackLayoutExact/255/254 (0.01s)
+    --- PASS: TestMA347PackLayoutExact/256/-1 (0.01s)
+    --- PASS: TestMA347PackLayoutExact/256/255 (0.01s)
+    --- PASS: TestMA347PackLayoutExact/257/-1 (0.01s)
+    --- PASS: TestMA347PackLayoutExact/257/256 (0.01s)
+    --- PASS: TestMA347PackLayoutExact/512/-1 (0.01s)
+    --- PASS: TestMA347PackLayoutExact/512/511 (0.01s)
+    --- PASS: TestMA347PackLayoutExact/4096/-1 (0.02s)
+    --- PASS: TestMA347PackLayoutExact/4096/4095 (0.02s)
+    --- PASS: TestMA347PackLayoutExact/65536/-1 (0.22s)
+    --- PASS: TestMA347PackLayoutExact/65536/65535 (0.18s)
+=== RUN   TestDF21LocatorRunsDifferential
+DF18_FIXTURE {"cpu_ns":52011000,"inventory":"d3b6e8e00b16d156bfd6f8017d8f5c9533acda985855aecb29d756004fe7a193","spec":{"records":20000,"pack_records":500,"dup_permille":60,"seed":21},"wall_ns":73800454}
+=== RUN   TestDF21LocatorRunsDifferential/build-at-open
+=== RUN   TestDF21LocatorRunsDifferential/reopen-binds-manifest
+=== RUN   TestDF21LocatorRunsDifferential/damaged-row-falls-back-and-is-repaired
+2026/12/07 00:23:15 zeros3: locator run r0000000000000009.zlr is damaged, answering from pack indexes: locator run: row checksum mismatch
+=== RUN   TestDF21LocatorRunsDifferential/damaged-resident-section-is-ignored
+2026/12/07 00:23:17 zeros3: ignoring locator run r000000000000000a.zlr: bad geometry
+=== RUN   TestDF21LocatorRunsDifferential/retire-and-purge
+=== RUN   TestDF21LocatorRunsDifferential/lost-manifest-rebuilds
+2026/12/07 00:23:19 zeros3: ignoring locator runs: invalid manifest
+--- PASS: TestDF21LocatorRunsDifferential (6.91s)
+    --- PASS: TestDF21LocatorRunsDifferential/build-at-open (0.65s)
+    --- PASS: TestDF21LocatorRunsDifferential/reopen-binds-manifest (1.26s)
+    --- PASS: TestDF21LocatorRunsDifferential/damaged-row-falls-back-and-is-repaired (1.84s)
+    --- PASS: TestDF21LocatorRunsDifferential/damaged-resident-section-is-ignored (0.89s)
+    --- PASS: TestDF21LocatorRunsDifferential/retire-and-purge (0.79s)
+    --- PASS: TestDF21LocatorRunsDifferential/lost-manifest-rebuilds (1.34s)
+=== RUN   TestDF48MemoMarkMatchesFullScan
+--- PASS: TestDF48MemoMarkMatchesFullScan (3.16s)
+=== RUN   TestDF48MemoDamageDetectedWithinRotation
+--- PASS: TestDF48MemoDamageDetectedWithinRotation (0.39s)
+=== RUN   TestDF48MemoForgetsPrunedVersions
+--- PASS: TestDF48MemoForgetsPrunedVersions (0.09s)
+=== RUN   TestDF48MemoBudget
+--- PASS: TestDF48MemoBudget (0.39s)
+=== RUN   TestDF48GateOutOfJournalInputs
+--- PASS: TestDF48GateOutOfJournalInputs (0.08s)
+=== RUN   TestPack_StatsAndVerifyReportPhysicalLayout
+--- PASS: TestPack_StatsAndVerifyReportPhysicalLayout (0.33s)
+=== RUN   TestRepack_FullyRedundantPackRemovedByGC
+--- PASS: TestRepack_FullyRedundantPackRemovedByGC (0.30s)
+PASS
+ok  	zeros3	13.355s

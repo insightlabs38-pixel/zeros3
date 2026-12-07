@@ -1,0 +1,53 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -46,6 +46,7 @@
+ 	"hash"
+ 	"hash/adler32"
+ 	"hash/crc32"
++	"hash/maphash"
+ 	"io"
+ 	"io/fs"
+ 	"iter"
+@@ -3256,14 +3257,38 @@
+ func readPackLayout(f io.ReaderAt, size int64) ([]packEntry, [32]byte, error) {
+ 	var entries []packEntry
+ 	var seen map[[32]byte]struct{}
++	var ordinals []uint32
++	var seed maphash.Seed
+ 	bodySHA, err := scanPackLayout(f, size, nil, func(n uint64) {
+ 		entries = make([]packEntry, 0, n)
+-		seen = make(map[[32]byte]struct{}, n)
++		if n >= 256 && n <= 1<<25 {
++			// The returned entries already own the complete digest. Keep
++			// only an ordinal in the duplicate table and verify equality
++			// against that entry after hashing.
++			ordinals = make([]uint32, 1<<bits.Len64(2*n-1))
++			seed = maphash.MakeSeed()
++		} else {
++			seen = make(map[[32]byte]struct{}, n)
++		}
+ 	}, func(i uint64, e *packEntry) error {
+-		if _, dup := seen[e.sha]; dup {
+-			return fmt.Errorf("pack: index entry %d repeats chunk %x", i, e.sha)
++		if ordinals != nil {
++			mask := uint64(len(ordinals) - 1)
++			for slot := maphash.Bytes(seed, e.sha[:]) & mask; ; slot = (slot + 1) & mask {
++				ordinal := ordinals[slot]
++				if ordinal == 0 {
++					ordinals[slot] = uint32(i + 1)
++					break
++				}
++				if entries[ordinal-1].sha == e.sha {
++					return fmt.Errorf("pack: index entry %d repeats chunk %x", i, e.sha)
++				}
++			}
++		} else {
++			if _, dup := seen[e.sha]; dup {
++				return fmt.Errorf("pack: index entry %d repeats chunk %x", i, e.sha)
++			}
++			seen[e.sha] = struct{}{}
+ 		}
+-		seen[e.sha] = struct{}{}
+ 		entries = append(entries, *e)
+ 		return nil
+ 	})

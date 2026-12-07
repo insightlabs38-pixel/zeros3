@@ -14,3 +14,5 @@
 - MA344 keeps exact seen flags together and allocates representation pointers only after a positive closure. Raw selected SHA-256 5912042e68b3c92e91ccd3535fd81c483f7fc8e947170f7343b73dba502f35c4. Apply [MA344](MA344/patches/selected.patch) after MA343.
 
 - MA346 uses a live-driven pack census only for sparse marks against one immutable resident locator level. All dense/on-disk/retired-level scans retain the original walk. Raw selected SHA-256 9f6c64693ff908ba72097321f39653479ce530b4f651ecdf59186945b723cbf8. Apply [MA346](MA346/patches/selected.patch) after MA344.
+
+- MA347 replaces duplicate pack-index key copies with temporary exact ordinals into the already allocated decoded entries. Raw selected SHA-256 b899da7acb337417b36169aab6742d2a77974dda9d7d6cea64c5c34260f837a0. Apply [MA347](MA347/patches/selected.patch) after MA346.

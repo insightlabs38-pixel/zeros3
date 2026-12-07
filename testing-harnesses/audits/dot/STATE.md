@@ -1,5 +1,5 @@
 # Audit checkpoint
-- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T05:20:16Z; lease until 2026-12-07T06:05:16Z.
-- Selected engine MA346 on closed DF48: 9f6c64693ff908ba72097321f39653479ce530b4f651ecdf59186945b723cbf8.
-- MA346 exact sparse pack census selected after matching rewrite, net reclaim, and deep verification of all survivors. Dense/on-disk paths unchanged.
-- MA347 compares exact pack duplicate checks with shared ordinal positions; LR188 broadens carry and compaction evidence.
+- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T05:24:18Z; lease until 2026-12-07T06:09:18Z.
+- Selected engine MA347 on closed DF48: b899da7acb337417b36169aab6742d2a77974dda9d7d6cea64c5c34260f837a0.
+- MA347 exact duplicate scanner removes 4.72MB transient allocation reading a native 65536-row pack without weakening validation; same actual prune/rewrite results.
+- MA348 isolates slab-based CRC and geometry scan handling; LR188 checks checksum parallelization and LR189 models smaller on-disk pack indexes without an engine format change.
