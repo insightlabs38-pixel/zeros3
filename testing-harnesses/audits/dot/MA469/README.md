@@ -1,0 +1,4 @@
+# MA469: sparse hash head is a minority-shape hypothesis
+Eight authentic compressed inputs; 346 eligible modeled starts sampled, with 47 independently verified exact 4 KiB reads. In 67/346 starts a conservatively sized half-full exact-key head table would cost at most half of the original dense table. Estimated across those independent reads, selected geometry would allocate 3.76 GB instead of 4.29 GB in cumulative head bytes (12.3% lower), excluding lookup cost, the history ring and all other allocations. This is not resident memory or a measured executed hashmap.
+
+Zlib -3 accounted for 32/82 eligible starts; several other cells have only two. Do not replace the common dense path. [MA472](../MA472/PLAN.md) tests only the observed gated shape and guards against changing original bucket equality and match traversal.

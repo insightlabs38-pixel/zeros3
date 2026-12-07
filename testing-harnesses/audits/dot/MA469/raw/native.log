@@ -1,0 +1,28 @@
+=== RUN   TestMA469HeadOccupancy
+=== RUN   TestMA469HeadOccupancy/lua-3.zst
+    ma469_sparse_heads_test.go:88: MA469 ranges=12 checked=2 span_p50=784956 span_p95=1388485 dense_head_B=100663296 optimistic_charged_B=90177536 lower_size=2 half_size=2
+=== RUN   TestMA469HeadOccupancy/lua-9.zst
+    ma469_sparse_heads_test.go:88: MA469 ranges=24 checked=3 span_p50=671481 span_p95=1392496 dense_head_B=201326592 optimistic_charged_B=190840832 lower_size=2 half_size=2
+=== RUN   TestMA469HeadOccupancy/nginx-3.zst
+    ma469_sparse_heads_test.go:88: MA469 ranges=30 checked=4 span_p50=1527116 span_p95=2094786 dense_head_B=251658240 optimistic_charged_B=241172480 lower_size=2 half_size=2
+=== RUN   TestMA469HeadOccupancy/nginx-9.zst
+    ma469_sparse_heads_test.go:88: MA469 ranges=41 checked=6 span_p50=1620203 span_p95=2935384 dense_head_B=687865856 optimistic_charged_B=635437056 lower_size=5 half_size=5
+=== RUN   TestMA469HeadOccupancy/zlib-3.zst
+    ma469_sparse_heads_test.go:88: MA469 ranges=82 checked=11 span_p50=460618 span_p95=1999737 dense_head_B=687865856 optimistic_charged_B=494403584 lower_size=32 half_size=32
+=== RUN   TestMA469HeadOccupancy/zlib-9.zst
+    ma469_sparse_heads_test.go:88: MA469 ranges=63 checked=8 span_p50=1225416 span_p95=2779884 dense_head_B=1056964608 optimistic_charged_B=929300480 lower_size=11 half_size=11
+=== RUN   TestMA469HeadOccupancy/curl-3.zst
+    ma469_sparse_heads_test.go:88: MA469 ranges=33 checked=5 span_p50=1532349 span_p95=2095403 dense_head_B=276824064 optimistic_charged_B=266338304 lower_size=2 half_size=2
+=== RUN   TestMA469HeadOccupancy/curl-9.zst
+    ma469_sparse_heads_test.go:88: MA469 ranges=61 checked=8 span_p50=1951041 span_p95=3046725 dense_head_B=1023410176 optimistic_charged_B=912261120 lower_size=11 half_size=11
+--- PASS: TestMA469HeadOccupancy (3.58s)
+    --- PASS: TestMA469HeadOccupancy/lua-3.zst (0.19s)
+    --- PASS: TestMA469HeadOccupancy/lua-9.zst (0.18s)
+    --- PASS: TestMA469HeadOccupancy/nginx-3.zst (0.34s)
+    --- PASS: TestMA469HeadOccupancy/nginx-9.zst (0.37s)
+    --- PASS: TestMA469HeadOccupancy/zlib-3.zst (1.10s)
+    --- PASS: TestMA469HeadOccupancy/zlib-9.zst (0.49s)
+    --- PASS: TestMA469HeadOccupancy/curl-3.zst (0.37s)
+    --- PASS: TestMA469HeadOccupancy/curl-9.zst (0.52s)
+PASS
+ok  	zeros3	3.594s

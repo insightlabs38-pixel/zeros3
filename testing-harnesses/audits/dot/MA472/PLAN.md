@@ -1,0 +1,4 @@
+# MA472: gate an exact-key sparse head only when its reservation halves
+**Active; no performance claim.** Base is selected 0d69ece0beb2c0d2e8d69f45fa8becda518a4a2629606f4eb250e052e66840c0. An owned per-request exact-key table is considered only for a history span smaller than the formal window and an estimated allocation at most half the dense head. It does not change the original hash geometry, chain order, same-byte prefix checks, or the bounded history ring. Normal whole windows still use the dense array. A defensive unexpectedly-full-table fallback restores the dense form.
+
+Native controls compare dense and candidate chain observations, including wrap of the model's existing truncated position tags. They then reconstruct actual eligible 4 KiB compressed ranges on eight real archive fixtures and price the normal output, not just the table. Run TestMA472 in A/B and B/A processes and preserve exact byte invariants.

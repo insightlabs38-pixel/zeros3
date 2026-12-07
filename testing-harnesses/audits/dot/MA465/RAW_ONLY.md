@@ -1,0 +1,2 @@
+# MA465: preserve the uncompressed-only subset
+Raw-only terminal assembly still saves 179,123 B per native plain file and 69,633 B for nullable plain (13–14%). The two cases retain the exact prior allocations in every other codec, and native page, range, whole and parallel tests pass. Wall-clock outcomes are still noisy even where the fallback path has identical allocation counters. Keep this narrower code and retest process CPU before selecting. The broader V2 variant is not selected.

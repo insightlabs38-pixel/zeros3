@@ -1,0 +1,15 @@
+benchmark	A_ns	B_ns	B/A-1_pct	AB_pct	BA_pct	A_alloc_B	B_alloc_B	A_allocs	B_allocs
+BenchmarkMA465ParquetFinish/pa_snappy_v2.parquet/page-finish	755060	789110	4.51	4.01	6.42	1239312	1239312	288	288
+BenchmarkMA465ParquetFinish/pa_snappy_v2.parquet/native-whole	4623584	4808545	4.0	2.67	-1.19	4974262	4974262	34314	34314
+BenchmarkMA465ParquetFinish/pa_snappy_v1.parquet/page-finish	748990	832960	11.21	155.14	-6.81	1244208	1244208	288	288
+BenchmarkMA465ParquetFinish/pa_snappy_v1.parquet/native-whole	4874325	5203492	6.75	980.2	0.92	4966298	4966296	34316	34316
+BenchmarkMA465ParquetFinish/pa_none_plain.parquet/page-finish	102508	50440	-50.79	-80.12	-50.1	358336	179216	48	24
+BenchmarkMA465ParquetFinish/pa_none_plain.parquet/native-whole	912820	824230	-9.71	-8.25	-67.73	1373783	1194660	702	678
+BenchmarkMA465ParquetFinish/pa_zstd_v1.parquet/page-finish	5833552	6400071	9.71	12.16	274.45	28469504	28469505	2427	2427
+BenchmarkMA465ParquetFinish/pa_zstd_v1.parquet/native-whole	10805296	13212303	22.28	22.28	14.09	32194130	32194128	36500	36500
+BenchmarkMA465ParquetFinish/pa_lz4_raw.parquet/page-finish	754120	834897	10.71	13.59	9.91	914219	914236	308	308
+BenchmarkMA465ParquetFinish/pa_lz4_raw.parquet/native-whole	5162476	5089832	-1.41	0.26	-1.93	4636536	4636538	34343	34343
+BenchmarkMA465ParquetFinish/nullable_plain.parquet/page-finish	36736	17787	-51.58	-50.8	-52.61	139264	69632	8	4
+BenchmarkMA465ParquetFinish/nullable_plain.parquet/native-whole	364232	358666	-1.53	4.93	-8.88	500585	430952	156	152
+BenchmarkMA465ParquetFinish/nullable_snappy.parquet/page-finish	412164	1571487	281.28	500.95	-3.57	510080	510080	56	56
+BenchmarkMA465ParquetFinish/nullable_snappy.parquet/native-whole	734802	690608	-6.01	-72.54	-8.08	861299	861298	281	281
