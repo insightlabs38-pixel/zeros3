@@ -1,0 +1,4 @@
+# MA496: one-CPU paired repeat and same-binary placebo
+Repeat the two contested cases from MA495 (1,024 plain V1, 256 Snappy V2) alongside 1,024 and 64 plain V2. Canonical A and alias C use the same actual test binary; B uses exact tested MA493. Four alternating process triplets ABC/CBA, fixed Go runtime parallelism 1, GOGC72, same 72 exact native ranges per group. Preserve all inputs and writer/recipe hashes. Allocation volume, CPU and wall remain separate metrics. This removes some runtime scheduling variance, not all host influence.
+
+Promotion requires identical dispositions and bytes, a repeatable large 1,024 plain CPU effect that exceeds matched placebo variation, and no repeated material regressions on small plain or compressed controls. This is a confirmation control for single-CPU cases, not a claim that machine noise can always explain a larger regression. Preserve runs and exact outcome whichever way.
