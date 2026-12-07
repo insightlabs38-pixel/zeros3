@@ -1,6 +1,6 @@
 # Audit checkpoint
-- Status: active; owner bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T16:13:31Z; lease until 2026-12-07T16:58:31Z.
-- Publication: audit/dot only. Official and Duet refs still unchanged on the 16:11 read.
-- Selected native MA511 source 9def8b200e4ab4d9e3931f47b7bf0e85431cf2d4a47e2d92dfcca665f6526257; [reproduce](RECENT_DF50.md).
-- [MA515](MA515/RESULT.md) remains tested but outside the selected overlay. [LR262](LR262/RESULT.md) rejected a new reference layout after retention alone erased its narrow gain.
-- Next [MA514](MA514/PLAN.md) ownership, [LR263](LR263/PLAN.md) actual cofetch cost and [MA516](MA516/PLAN.md) post-selection residual. [Journal](indexes/DF49_JOURNAL.tsv).
+- Status: active; owner bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T16:38:29Z; lease until 2026-12-07T17:23:29Z.
+- Publication: audit/dot only. No protected branch changes.
+- Canonical selected source 47bf7dae164d56ef020d18b1bc479ad840a2aa81bb67c5fde5a4cc30b5748985. [Reproduce](RECENT_DF50.md).
+- [MA519](MA519/SELECTED.md) deterministic read allocation selection. [MA518](MA518/MEASURED.md) retained scope-only.
+- Next: [MA522](MA522/PLAN.md) exact wide projection and real dictionary, [MA523](MA523/PLAN.md) journal validation. [Journal](indexes/DF49_JOURNAL.tsv).

@@ -37,9 +37,15 @@ export GOCACHE="$d/cache-resume" GOMAXPROCS=2 GOGC=72 GOMEMLIMIT=2400MiB GOFLAGS
 go="$d/toolchain/go/bin/go"
 ZEROS3_PRODUCER_UPDATE=1 "$go" test -run '^TestDF45ProducerIdentity$' -count=1 >"$o/raw/identity-refresh.log" 2>&1
 sha256sum zeros3.go >"$o/raw/source.sha256"
-"$go" test -run '^(TestDF45ProducerIdentity|TestMA518FixedValueCapacity|TestRepParquetParallelReplayIsExact|TestMA486RecipeIdentity)$' -v -count=1 >"$o/raw/exact.log" 2>&1
+for k in base native; do
+ cd "$o/$k"
+ "$go" test -c -o "$o/raw/$k.test" >"$o/raw/$k.compile.log" 2>&1
+done
+(cd "$o/raw";sha256sum base.test native.test)> "$o/raw/binaries.sha256"
+cd "$o/native"
+"$o/raw/native.test" -test.run '^(TestDF45ProducerIdentity|TestMA518FixedValueCapacity|TestRepParquetParallelReplayIsExact|TestMA486RecipeIdentity)$' -test.v -test.count=1 >"$o/raw/exact.log" 2>&1
 for k in base native alias alias native base;do
  v="$k"; test "$k" != alias || v=base
  cd "$o/$v"
- GOMAXPROCS=1 "$go" test -run '^TestMA518PhysicalFixed$' -v -count=1 >>"$o/raw/$k.bench.log" 2>&1
+ GOMAXPROCS=1 "$o/raw/$v.test" -test.run '^TestMA518PhysicalFixed$' -test.v -test.count=1 >>"$o/raw/$k.bench.log" 2>&1
 done

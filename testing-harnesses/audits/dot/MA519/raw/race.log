@@ -1,0 +1,114 @@
+=== RUN   TestMA502FrameMemoryParity
+=== RUN   TestMA502FrameMemoryParity/fx_repeat_tables.zst
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=fx_repeat_tables.zst ablation=0 smallFrames=1 bytes=389
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=fx_repeat_tables.zst ablation=1 smallFrames=1 bytes=389
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=fx_repeat_tables.zst ablation=2 smallFrames=1 bytes=389
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=fx_repeat_tables.zst ablation=3 smallFrames=1 bytes=389
+=== RUN   TestMA502FrameMemoryParity/fx_repeat_zero_ll.zst
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=fx_repeat_zero_ll.zst ablation=0 smallFrames=1 bytes=431
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=fx_repeat_zero_ll.zst ablation=1 smallFrames=1 bytes=431
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=fx_repeat_zero_ll.zst ablation=2 smallFrames=1 bytes=431
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=fx_repeat_zero_ll.zst ablation=3 smallFrames=1 bytes=431
+=== RUN   TestMA502FrameMemoryParity/fx_rle_literals.zst
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=fx_rle_literals.zst ablation=0 smallFrames=1 bytes=64
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=fx_rle_literals.zst ablation=1 smallFrames=1 bytes=64
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=fx_rle_literals.zst ablation=2 smallFrames=1 bytes=64
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=fx_rle_literals.zst ablation=3 smallFrames=1 bytes=64
+=== RUN   TestMA502FrameMemoryParity/fx_rle_tables.zst
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=fx_rle_tables.zst ablation=0 smallFrames=1 bytes=252
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=fx_rle_tables.zst ablation=1 smallFrames=1 bytes=252
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=fx_rle_tables.zst ablation=2 smallFrames=1 bytes=252
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=fx_rle_tables.zst ablation=3 smallFrames=1 bytes=252
+=== RUN   TestMA502FrameMemoryParity/ref155_text.zst
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=ref155_text.zst ablation=0 smallFrames=1 bytes=1439
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=ref155_text.zst ablation=1 smallFrames=1 bytes=1439
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=ref155_text.zst ablation=2 smallFrames=1 bytes=1439
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=ref155_text.zst ablation=3 smallFrames=1 bytes=1439
+=== RUN   TestMA502FrameMemoryParity/ref155_zeros.zst
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=ref155_zeros.zst ablation=0 smallFrames=0 bytes=27
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=ref155_zeros.zst ablation=1 smallFrames=0 bytes=27
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=ref155_zeros.zst ablation=2 smallFrames=0 bytes=27
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=ref155_zeros.zst ablation=3 smallFrames=0 bytes=27
+=== RUN   TestMA502FrameMemoryParity/ref157_json.zst
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=ref157_json.zst ablation=0 smallFrames=1 bytes=484
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=ref157_json.zst ablation=1 smallFrames=1 bytes=484
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=ref157_json.zst ablation=2 smallFrames=1 bytes=484
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=ref157_json.zst ablation=3 smallFrames=1 bytes=484
+=== RUN   TestMA502FrameMemoryParity/ref157_rec_fast.zst
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=ref157_rec_fast.zst ablation=0 smallFrames=1 bytes=1431
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=ref157_rec_fast.zst ablation=1 smallFrames=1 bytes=1431
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=ref157_rec_fast.zst ablation=2 smallFrames=1 bytes=1431
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=ref157_rec_fast.zst ablation=3 smallFrames=1 bytes=1431
+=== RUN   TestMA502FrameMemoryParity/skip_concat.zst
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=skip_concat.zst ablation=0 smallFrames=0 bytes=48
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=skip_concat.zst ablation=1 smallFrames=0 bytes=48
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=skip_concat.zst ablation=2 smallFrames=0 bytes=48
+    ma502_zstd_frame_ablation_test.go:52: MA502 input=skip_concat.zst ablation=3 smallFrames=0 bytes=48
+=== RUN   TestMA502FrameMemoryParity/real-HAR-small
+    ma502_zstd_frame_ablation_test.go:114: MA502 authentic pages=32 modeled=12 each roundtrip exact in four arms
+--- PASS: TestMA502FrameMemoryParity (1.64s)
+    --- PASS: TestMA502FrameMemoryParity/fx_repeat_tables.zst (0.01s)
+    --- PASS: TestMA502FrameMemoryParity/fx_repeat_zero_ll.zst (0.05s)
+    --- PASS: TestMA502FrameMemoryParity/fx_rle_literals.zst (0.03s)
+    --- PASS: TestMA502FrameMemoryParity/fx_rle_tables.zst (0.02s)
+    --- PASS: TestMA502FrameMemoryParity/ref155_text.zst (0.65s)
+    --- PASS: TestMA502FrameMemoryParity/ref155_zeros.zst (0.14s)
+    --- PASS: TestMA502FrameMemoryParity/ref157_json.zst (0.05s)
+    --- PASS: TestMA502FrameMemoryParity/ref157_rec_fast.zst (0.02s)
+    --- PASS: TestMA502FrameMemoryParity/skip_concat.zst (0.00s)
+    --- PASS: TestMA502FrameMemoryParity/real-HAR-small (0.66s)
+=== RUN   TestMA504MultiblockExtent
+=== RUN   TestMA504MultiblockExtent/blocks-131072-w12.zst
+    ma504_multiblock_extent_test.go:61: MA504 file=blocks-131072-w12.zst extent=131072 window=4096 blocks=33 bounded=false dense={model:524288 cap:532480 seen:1} small={model:524288 cap:532480 seen:1}
+=== RUN   TestMA504MultiblockExtent/blocks-131072-w17.zst
+    ma504_multiblock_extent_test.go:61: MA504 file=blocks-131072-w17.zst extent=131072 window=131072 blocks=33 bounded=true dense={model:524288 cap:659456 seen:1} small={model:131072 cap:131072 seen:1}
+=== RUN   TestMA504MultiblockExtent/blocks-131073-w12.zst
+    ma504_multiblock_extent_test.go:61: MA504 file=blocks-131073-w12.zst extent=131073 window=4096 blocks=34 bounded=false dense={model:524288 cap:532480 seen:1} small={model:524288 cap:532480 seen:1}
+=== RUN   TestMA504MultiblockExtent/blocks-131073-w17.zst
+    ma504_multiblock_extent_test.go:61: MA504 file=blocks-131073-w17.zst extent=131073 window=131072 blocks=34 bounded=false dense={model:524288 cap:659456 seen:1} small={model:524288 cap:659456 seen:1}
+=== RUN   TestMA504MultiblockExtent/blocks-49152-w12.zst
+    ma504_multiblock_extent_test.go:61: MA504 file=blocks-49152-w12.zst extent=49152 window=4096 blocks=13 bounded=false dense={model:524288 cap:532480 seen:1} small={model:524288 cap:532480 seen:1}
+=== RUN   TestMA504MultiblockExtent/blocks-49152-w17.zst
+    ma504_multiblock_extent_test.go:61: MA504 file=blocks-49152-w17.zst extent=49152 window=49152 blocks=13 bounded=true dense={model:524288 cap:577536 seen:1} small={model:65536 cap:49152 seen:1}
+--- PASS: TestMA504MultiblockExtent (1.38s)
+    --- PASS: TestMA504MultiblockExtent/blocks-131072-w12.zst (0.20s)
+    --- PASS: TestMA504MultiblockExtent/blocks-131072-w17.zst (0.23s)
+    --- PASS: TestMA504MultiblockExtent/blocks-131073-w12.zst (0.21s)
+    --- PASS: TestMA504MultiblockExtent/blocks-131073-w17.zst (0.22s)
+    --- PASS: TestMA504MultiblockExtent/blocks-49152-w12.zst (0.08s)
+    --- PASS: TestMA504MultiblockExtent/blocks-49152-w17.zst (0.42s)
+=== RUN   TestMA519UnitReaderParity
+=== RUN   TestMA519UnitReaderParity/fx_repeat_tables.zst
+    ma519_unit_buffer_test.go:46: MA519 input=453d2e048b4970730a405fc6c6bbe81fbe2d2a3f2d0f096dbd24e209fc9579c9 recipe=1cc9d0b1f544199d122b11434361dc2f6c9066201f1aefb102e27190275c0a2d units=12
+=== RUN   TestMA519UnitReaderParity/fx_repeat_zero_ll.zst
+    ma519_unit_buffer_test.go:46: MA519 input=2b4482218e81972b61cd7f6fbc0d3db693e6653d646674921c573bc2ff66e8a0 recipe=64c1139c33fe7556a9ce56988ff32b0c3142fa69efc950b06085e971a19668fb units=20
+=== RUN   TestMA519UnitReaderParity/fx_rle_literals.zst
+    ma519_unit_buffer_test.go:46: MA519 input=3143698087255a59166f732f28d5348271a4d3dddcaf068f25bc2f929aa26892 recipe=60a016c9cc980ebe39a07be0c05340fb3e8fef7b90c1821a13df30c3fec0f9e5 units=7
+=== RUN   TestMA519UnitReaderParity/fx_rle_tables.zst
+    ma519_unit_buffer_test.go:46: MA519 input=18703776a73876fc62292e4279f850a223bf204458e3b87b9ca4abfe48b1ac11 recipe=91a3104d7071dcb00ea84379783e117dd7bbfca55467199a7b75d4b4a3c8dea4 units=12
+=== RUN   TestMA519UnitReaderParity/ref155_text.zst
+    ma519_unit_buffer_test.go:46: MA519 input=350b8655f08f965fd3e3891b1ee55ab25e81978ce185001b18c1df5f899793af recipe=f81bac273b131562fa46d7d2635b4d970460db3ece380bf3e5f6c8feaad67910 units=452
+=== RUN   TestMA519UnitReaderParity/ref155_zeros.zst
+    ma519_unit_buffer_test.go:46: MA519 input=d70fcaf6255a2a468188a5bf4ed26f140f184bee28c3ccf3ddea8f673805c5c0 recipe=2658d52ca6d478f7ca654512dda715e7a5372e8d1a6c27044e179eff7f55f05a units=5
+=== RUN   TestMA519UnitReaderParity/ref157_json.zst
+    ma519_unit_buffer_test.go:46: MA519 input=d1c1f4937c5cdd0d552a5806c3671175189b1997b03c8a241005662102656c62 recipe=94c0a06be12ff1c5445538095ca6e36d1f6fb3612aeb2dabdcd7b9bf5d2cba58 units=550
+=== RUN   TestMA519UnitReaderParity/ref157_rec_fast.zst
+    ma519_unit_buffer_test.go:46: MA519 input=33ad84bb5fac74f029bdf8de7d2fe183ba0786f4d1bf3a1578ccbab3b2742ea5 recipe=c011aff198ba6e2aef88b6cad9f4e82b108c0028ff2720bc363be2ef7511ef04 units=1197
+=== RUN   TestMA519UnitReaderParity/skip_concat.zst
+    ma519_unit_buffer_test.go:46: MA519 input=273e757e654170c6141431f931fefb9b45614c499fd77cff17bcc7e18075271e recipe=dc223958f8764feba1e9db8e6752f0f6071d7f90640dbcb115b9f61a1f2196b3 units=0
+--- PASS: TestMA519UnitReaderParity (0.28s)
+    --- PASS: TestMA519UnitReaderParity/fx_repeat_tables.zst (0.06s)
+    --- PASS: TestMA519UnitReaderParity/fx_repeat_zero_ll.zst (0.05s)
+    --- PASS: TestMA519UnitReaderParity/fx_rle_literals.zst (0.05s)
+    --- PASS: TestMA519UnitReaderParity/fx_rle_tables.zst (0.01s)
+    --- PASS: TestMA519UnitReaderParity/ref155_text.zst (0.02s)
+    --- PASS: TestMA519UnitReaderParity/ref155_zeros.zst (0.05s)
+    --- PASS: TestMA519UnitReaderParity/ref157_json.zst (0.02s)
+    --- PASS: TestMA519UnitReaderParity/ref157_rec_fast.zst (0.01s)
+    --- PASS: TestMA519UnitReaderParity/skip_concat.zst (0.00s)
+=== RUN   TestB10SSTKindRanges
+--- PASS: TestB10SSTKindRanges (1.53s)
+=== RUN   TestRepParquetParallelReplayIsExact
+--- PASS: TestRepParquetParallelReplayIsExact (20.26s)
+PASS
+ok  	zeros3	26.185s

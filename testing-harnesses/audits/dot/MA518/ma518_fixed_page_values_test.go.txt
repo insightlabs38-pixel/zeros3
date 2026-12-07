@@ -15,7 +15,7 @@ func TestMA518FixedValueCapacity(t *testing.T) {
 		read := func(short bool) (repPQrecs, error) {
 			spec := repPQcolSpec{Phys: repPQTInt32}
 			cursor := &repPQcursor{grp: buf, eof: true, parse: spec.valueParser()}
-			d := repPQdecoder{shortFixedValues: short}
+			d := repPQdecoder{shortFixedValues: short, lim: repStructuredParquetLimits()}
 			cs := &repPQcolState{spec: spec, v: cursor}
 			return d.readValues(cs, n)
 		}
@@ -39,7 +39,7 @@ func TestMA518FixedValueCapacity(t *testing.T) {
 		source = append(source, bytes.Repeat([]byte{byte(i)}, i)...)
 	}
 	var spec = repPQcolSpec{Phys: repPQTByteArr}
-	d := repPQdecoder{shortFixedValues: true}
+	d := repPQdecoder{shortFixedValues: true, lim: repStructuredParquetLimits()}
 	cs := &repPQcolState{spec: spec, v: &repPQcursor{grp: source, eof: true, parse: spec.valueParser()}}
 	f, e := d.readValues(cs, 64)
 	mustOK(t, e)

@@ -1,0 +1,25 @@
+=== RUN   TestMA492ExternalParquet
+=== RUN   TestMA492ExternalParquet/har-16-uncompressed.parquet
+    ma492_external_parquet_linux_test.go:43: MA492 input=490fc87d6a18772607ed21f544e68972f01bb9d23f3d5e58de42c672a6937bdb rep=4a67db46ae6f484c72eb7b1ca0e3b735e6435b0f37487ff4853e680c1436a3b8 recipe=6d773c41c70d5570ccb72a07d7cc5eb32e4c2dca4c6c616b2b899d6eb41a8d0f bytes=191815 file=har-16-uncompressed.parquet
+    ma492_external_parquet_linux_test.go:85: MA492 cols=16 codec=uncompressed mode=ordinary repeat=0 reads=96 cpu_ns_op=96687 wall_ns_op=96691 allocated_B_op=110280 allocs_op=222 gc=5
+    ma492_external_parquet_linux_test.go:85: MA492 cols=16 codec=uncompressed mode=ordinary repeat=1 reads=96 cpu_ns_op=86635 wall_ns_op=86497 allocated_B_op=110280 allocs_op=222 gc=6
+    ma492_external_parquet_linux_test.go:85: MA492 cols=16 codec=uncompressed mode=ordinary repeat=2 reads=96 cpu_ns_op=92729 wall_ns_op=92580 allocated_B_op=110280 allocs_op=222 gc=5
+    ma492_external_parquet_linux_test.go:85: MA492 cols=16 codec=uncompressed mode=ordinary repeat=3 reads=96 cpu_ns_op=90822 wall_ns_op=90663 allocated_B_op=110280 allocs_op=222 gc=5
+    ma492_external_parquet_linux_test.go:85: MA492 cols=16 codec=uncompressed mode=noGC repeat=0 reads=96 cpu_ns_op=82083 wall_ns_op=82090 allocated_B_op=110271 allocs_op=222 gc=0
+    ma492_external_parquet_linux_test.go:85: MA492 cols=16 codec=uncompressed mode=noGC repeat=1 reads=96 cpu_ns_op=64718 wall_ns_op=64723 allocated_B_op=110271 allocs_op=222 gc=0
+    ma492_external_parquet_linux_test.go:85: MA492 cols=16 codec=uncompressed mode=noGC repeat=2 reads=96 cpu_ns_op=61625 wall_ns_op=61464 allocated_B_op=110271 allocs_op=222 gc=0
+    ma492_external_parquet_linux_test.go:85: MA492 cols=16 codec=uncompressed mode=noGC repeat=3 reads=96 cpu_ns_op=65906 wall_ns_op=65920 allocated_B_op=110271 allocs_op=222 gc=0
+=== RUN   TestMA492ExternalParquet/har-561-uncompressed.parquet
+    ma492_external_parquet_linux_test.go:43: MA492 input=e89a8093c3740fa10518a73653fdf9ef64bc066770cf3bf3ff7b23f7a2cb710c rep=6a85ee3d33b459bd7ee0564d11fd340a3cd8615e002a90f12e0352960f2aebc2 recipe=0adc1ce5c6b4dbcd1ac5af5aa41ba0fba02ef94c9808a509aef925248f2be4d7 bytes=6722463 file=har-561-uncompressed.parquet
+    ma492_external_parquet_linux_test.go:85: MA492 cols=561 codec=uncompressed mode=ordinary repeat=0 reads=96 cpu_ns_op=274135 wall_ns_op=276164 allocated_B_op=715175 allocs_op=2371 gc=6
+    ma492_external_parquet_linux_test.go:85: MA492 cols=561 codec=uncompressed mode=ordinary repeat=1 reads=96 cpu_ns_op=268479 wall_ns_op=268043 allocated_B_op=715176 allocs_op=2371 gc=6
+    ma492_external_parquet_linux_test.go:85: MA492 cols=561 codec=uncompressed mode=ordinary repeat=2 reads=96 cpu_ns_op=283739 wall_ns_op=283024 allocated_B_op=715175 allocs_op=2371 gc=6
+    ma492_external_parquet_linux_test.go:85: MA492 cols=561 codec=uncompressed mode=ordinary repeat=3 reads=96 cpu_ns_op=319406 wall_ns_op=310687 allocated_B_op=715175 allocs_op=2371 gc=6
+    ma492_external_parquet_linux_test.go:85: MA492 cols=561 codec=uncompressed mode=noGC repeat=0 reads=96 cpu_ns_op=395677 wall_ns_op=394418 allocated_B_op=715167 allocs_op=2371 gc=0
+    ma492_external_parquet_linux_test.go:85: MA492 cols=561 codec=uncompressed mode=noGC repeat=1 reads=96 cpu_ns_op=253770 wall_ns_op=252908 allocated_B_op=715167 allocs_op=2371 gc=0
+    ma492_external_parquet_linux_test.go:85: MA492 cols=561 codec=uncompressed mode=noGC repeat=2 reads=96 cpu_ns_op=248302 wall_ns_op=247699 allocated_B_op=715167 allocs_op=2371 gc=0
+    ma492_external_parquet_linux_test.go:85: MA492 cols=561 codec=uncompressed mode=noGC repeat=3 reads=96 cpu_ns_op=266062 wall_ns_op=265090 allocated_B_op=715167 allocs_op=2371 gc=0
+--- PASS: TestMA492ExternalParquet (0.62s)
+    --- PASS: TestMA492ExternalParquet/har-16-uncompressed.parquet (0.09s)
+    --- PASS: TestMA492ExternalParquet/har-561-uncompressed.parquet (0.53s)
+PASS

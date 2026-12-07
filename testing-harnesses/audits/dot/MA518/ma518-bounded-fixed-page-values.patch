@@ -31,7 +31,7 @@
 +		// The verified first record supplies the width before allocating.
 +		// Fixed small pages know their exact count; do not grow repeatedly.
 +		// Keep ordinary dense reads and variable/big values on the old path.
-+		if i == 0 && d.shortFixedValues && r.fixed > 0 && len(rec) == r.fixed && k >= 16 && k <= (64<<10)/r.fixed {
++		if i == 0 && d.shortFixedValues && r.fixed > 0 && len(rec) == r.fixed && k >= 16 && k <= (64<<10)/r.fixed && int64(k*r.fixed) <= d.lim.MaxPage {
 +			r.buf = make([]byte, 0, k*r.fixed)
 +		}
  		r.add(rec)

@@ -1,0 +1,5 @@
+# MA519 selected: constrain the already-in-memory Parquet replay reader
+
+Selected over exact MA511. Read-side only: the existing concrete bufio Reader sizes its storage from remaining bytes only for this Parquet caller; stream callers and valid frame/codec/EOF/digest checks are unchanged. No format change. Apply the [patch](ma519-bounded-parquet-unit-buffer.patch) and regenerate the producer identity per the [pinned chain](../RECENT_DF50.md).
+
+[Matched measurement](MEASURED.md): 48,384 physically verified 1/4 KiB reads, 11.4–28.5% fewer allocated bytes across all 14 actual Zstd conditions. Controls not selected by the earlier modeled extent also benefit here; these rates are incremental to MA511 and should not be added. Plain HAR16/HAR561 4 KiB inputs, roots, outputs, allocation medians both ordinary and no-GC, and exact work matched. Zstd CPU samples are mixed in a noisy environment, so the selection is for deterministic memory reduction rather than a latency claim. Nine actual standalone unit cases, multiblock extent controls, SST, same 17 wire witnesses, targeted race (26.185 s), vet and native one-file build passed.

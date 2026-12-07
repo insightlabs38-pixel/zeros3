@@ -1,0 +1,5 @@
+# MA518 complete: bounded fixed values save bytes; narrow the follow-up to plain pages
+
+36,288 exact 1/4/64 KiB native reads across seven real layouts and six mirrored processes. Same input, representation, recipe and seeded exact reads. The initial synthetic test omitted the normal page limit; the corrected test uses the production limits and the candidate independently avoids eager allocation when a caller requests a smaller cap. Exact producer and all 17 recipe witnesses unchanged. Tested source 856905652d7ac90839d5a901deddecbbbc6fe671f153f96acb15dcb3e543bf04.
+
+At 4 KiB, actual allocated B/read on HAR16 plain 138,111 → 106,016 (−23.2%); HAR128 plain 248,770 → 216,781 (−12.9%); independent PyArrow plain 180,244 → 159,436 (−11.5%). Width561 plain saved 4.7%, two HAR Zstd cases 6.1/7.4%, PyArrow Snappy 3.0%. These are not wall or cold tail effects. CPU was mixed (including +27.7% in one matched PyArrow plain run while the second run was faster); the alias shows substantial lane-specific noise. **Do not select the broad hint.** Qualify a plain-only version in the measured updated overlay and separately compare CPU/untouched codecs.
