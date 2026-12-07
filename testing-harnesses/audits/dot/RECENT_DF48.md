@@ -58,3 +58,5 @@
 MA403/MA404/MA405 compose in order, followed by MA411 producer regeneration. See MA407 for native complete-graph comparisons and LR207 for an unselected incremental postings alternative.
 
 MA409 and MA410 preserve the canonical staging and pricing invariants; reconstruct their exact composition from the selected chain.
+
+MA413 and MA414 are ZIP-only canonical read and write optimizations with no archive format changes. LR209 and LR211 are experimental restart approaches, separate from the chain.

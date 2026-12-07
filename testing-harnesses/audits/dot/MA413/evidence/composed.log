@@ -1,0 +1,27 @@
+=== RUN   TestMA413StoredExact
+    ma413_zip_stored_window_test.go:102: MA413 head exact_direct false requested_B 4096 body_B 16777216 body_calls 1 elapsed_us 5181
+    ma413_zip_stored_window_test.go:102: MA413 head exact_direct true requested_B 4096 body_B 4096 body_calls 1 elapsed_us 65
+    ma413_zip_stored_window_test.go:102: MA413 head exact_direct true requested_B 4096 body_B 4096 body_calls 1 elapsed_us 58
+    ma413_zip_stored_window_test.go:102: MA413 head exact_direct false requested_B 4096 body_B 16777216 body_calls 1 elapsed_us 8079
+    ma413_zip_stored_window_test.go:102: MA413 head exact_direct false requested_B 4096 body_B 16777216 body_calls 1 elapsed_us 10523
+    ma413_zip_stored_window_test.go:102: MA413 head exact_direct true requested_B 4096 body_B 4096 body_calls 1 elapsed_us 48
+    ma413_zip_stored_window_test.go:102: MA413 middle exact_direct false requested_B 4096 body_B 13631488 body_calls 1 elapsed_us 6937
+    ma413_zip_stored_window_test.go:102: MA413 middle exact_direct true requested_B 4096 body_B 4096 body_calls 1 elapsed_us 41
+    ma413_zip_stored_window_test.go:102: MA413 middle exact_direct true requested_B 4096 body_B 4096 body_calls 1 elapsed_us 401
+    ma413_zip_stored_window_test.go:102: MA413 middle exact_direct false requested_B 4096 body_B 13631488 body_calls 1 elapsed_us 3348
+    ma413_zip_stored_window_test.go:102: MA413 middle exact_direct false requested_B 4096 body_B 13631488 body_calls 1 elapsed_us 2906
+    ma413_zip_stored_window_test.go:102: MA413 middle exact_direct true requested_B 4096 body_B 4096 body_calls 1 elapsed_us 33
+    ma413_zip_stored_window_test.go:102: MA413 tail exact_direct false requested_B 65536 body_B 131072 body_calls 1 elapsed_us 74
+    ma413_zip_stored_window_test.go:102: MA413 tail exact_direct true requested_B 65536 body_B 65536 body_calls 1 elapsed_us 30
+    ma413_zip_stored_window_test.go:102: MA413 tail exact_direct true requested_B 65536 body_B 65536 body_calls 1 elapsed_us 41
+    ma413_zip_stored_window_test.go:102: MA413 tail exact_direct false requested_B 65536 body_B 131072 body_calls 1 elapsed_us 46
+    ma413_zip_stored_window_test.go:102: MA413 tail exact_direct false requested_B 65536 body_B 131072 body_calls 1 elapsed_us 70
+    ma413_zip_stored_window_test.go:102: MA413 tail exact_direct true requested_B 65536 body_B 65536 body_calls 1 elapsed_us 30
+    ma413_zip_stored_window_test.go:102: MA413 cross exact_direct false requested_B 4096 body_B 309248 body_calls 1 elapsed_us 14609
+    ma413_zip_stored_window_test.go:102: MA413 cross exact_direct true requested_B 4096 body_B 309248 body_calls 1 elapsed_us 15610
+    ma413_zip_stored_window_test.go:102: MA413 cross exact_direct true requested_B 4096 body_B 309248 body_calls 1 elapsed_us 16115
+    ma413_zip_stored_window_test.go:102: MA413 cross exact_direct false requested_B 4096 body_B 309248 body_calls 1 elapsed_us 16867
+    ma413_zip_stored_window_test.go:102: MA413 cross exact_direct false requested_B 4096 body_B 309248 body_calls 1 elapsed_us 15126
+    ma413_zip_stored_window_test.go:102: MA413 cross exact_direct true requested_B 4096 body_B 309248 body_calls 1 elapsed_us 14694
+--- PASS: TestMA413StoredExact (0.66s)
+PASS

@@ -1,0 +1,13 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -107166,7 +107166,9 @@
+ 	}
+ 	// entries read their small slices in stream order: one read-ahead window instead of a body read each
+ 	var plain io.ReaderAt = body
+-	if j > i {
++	// One stored segment is one direct plaintext read of the requested
++	// span; there are no adjacent replay requests to amortize read-ahead.
++	if j > i && !(j == i+1 && segs[i].kind == zipSegStored) {
+ 		last := &segs[j-1]
+ 		plain = &zipAhead{ra: body, size: last.plain + last.plainLen} // never past what the range replays
+ 	}

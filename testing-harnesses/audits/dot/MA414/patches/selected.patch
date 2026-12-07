@@ -1,0 +1,61 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -106845,7 +106845,7 @@
+ 	}()
+ 	digest := sha256.New()
+ 	pw := bufio.NewWriterSize(io.MultiWriter(f, digest), 1<<20)
+-	var table []byte
++	var table, storedScratch []byte
+ 	var segs int64
+ 	var cur, plain int64
+ 	raw := func(to int64) error {
+@@ -106905,14 +106905,14 @@
+ 		var rerr error
+ 		var emu sync.Mutex
+ 		for _, j := range jobs[lo:hi] {
++			if j.stored {
++				j.ok = true // stored bytes stream in output order after the analyzed jobs join
++				continue
++			}
+ 			buf := make([]byte, j.z.csize)
+ 			if err := repReadFullAt(src, buf, j.data); err != nil {
+ 				return nil, err
+ 			}
+-			if j.stored {
+-				j.plain, j.ok = buf, true
+-				continue
+-			}
+ 			wg.Add(1)
+ 			sem <- struct{}{}
+ 			go func(j *job, buf []byte) {
+@@ -106941,12 +106941,27 @@
+ 			if err := raw(j.data); err != nil {
+ 				return nil, err
+ 			}
+-			if _, err := pw.Write(j.plain); err != nil {
+-				return nil, err
+-			}
+ 			if j.stored {
++				want := min(j.z.csize, 1<<20)
++				if int64(cap(storedScratch)) < want {
++					storedScratch = make([]byte, want)
++				}
++				for done := int64(0); done < j.z.csize; {
++					n := min(j.z.csize-done, int64(cap(storedScratch)))
++					part := storedScratch[:n]
++					if err := repReadFullAt(src, part, j.data+done); err != nil {
++						return nil, err
++					}
++					if _, err := pw.Write(part); err != nil {
++						return nil, err
++					}
++					done += n
++				}
+ 				table = binary.AppendUvarint(append(table, zipSegStored), uint64(j.z.csize))
+ 			} else {
++				if _, err := pw.Write(j.plain); err != nil {
++					return nil, err
++				}
+ 				table = binary.AppendUvarint(append(table, zipSegDeflate), uint64(j.z.usize))
+ 				table = binary.AppendUvarint(table, uint64(j.z.csize))
+ 				table = append(binary.AppendUvarint(table, uint64(len(j.skel))), j.skel...)

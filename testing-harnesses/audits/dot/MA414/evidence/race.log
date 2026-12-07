@@ -1,0 +1,58 @@
+=== RUN   TestMA413StoredExact
+    ma413_zip_stored_window_test.go:102: MA413 head exact_direct false requested_B 4096 body_B 16777216 body_calls 1 elapsed_us 26630
+    ma413_zip_stored_window_test.go:102: MA413 head exact_direct true requested_B 4096 body_B 4096 body_calls 1 elapsed_us 283
+    ma413_zip_stored_window_test.go:102: MA413 head exact_direct true requested_B 4096 body_B 4096 body_calls 1 elapsed_us 322
+    ma413_zip_stored_window_test.go:102: MA413 head exact_direct false requested_B 4096 body_B 16777216 body_calls 1 elapsed_us 46560
+    ma413_zip_stored_window_test.go:102: MA413 head exact_direct false requested_B 4096 body_B 16777216 body_calls 1 elapsed_us 24340
+    ma413_zip_stored_window_test.go:102: MA413 head exact_direct true requested_B 4096 body_B 4096 body_calls 1 elapsed_us 385
+    ma413_zip_stored_window_test.go:102: MA413 middle exact_direct false requested_B 4096 body_B 13631488 body_calls 1 elapsed_us 17721
+    ma413_zip_stored_window_test.go:102: MA413 middle exact_direct true requested_B 4096 body_B 4096 body_calls 1 elapsed_us 283
+    ma413_zip_stored_window_test.go:102: MA413 middle exact_direct true requested_B 4096 body_B 4096 body_calls 1 elapsed_us 237
+    ma413_zip_stored_window_test.go:102: MA413 middle exact_direct false requested_B 4096 body_B 13631488 body_calls 1 elapsed_us 26950
+    ma413_zip_stored_window_test.go:102: MA413 middle exact_direct false requested_B 4096 body_B 13631488 body_calls 1 elapsed_us 20358
+    ma413_zip_stored_window_test.go:102: MA413 middle exact_direct true requested_B 4096 body_B 4096 body_calls 1 elapsed_us 283
+    ma413_zip_stored_window_test.go:102: MA413 tail exact_direct false requested_B 65536 body_B 131072 body_calls 1 elapsed_us 758
+    ma413_zip_stored_window_test.go:102: MA413 tail exact_direct true requested_B 65536 body_B 65536 body_calls 1 elapsed_us 504
+    ma413_zip_stored_window_test.go:102: MA413 tail exact_direct true requested_B 65536 body_B 65536 body_calls 1 elapsed_us 326
+    ma413_zip_stored_window_test.go:102: MA413 tail exact_direct false requested_B 65536 body_B 131072 body_calls 1 elapsed_us 1575
+    ma413_zip_stored_window_test.go:102: MA413 tail exact_direct false requested_B 65536 body_B 131072 body_calls 1 elapsed_us 632
+    ma413_zip_stored_window_test.go:102: MA413 tail exact_direct true requested_B 65536 body_B 65536 body_calls 1 elapsed_us 392
+    ma413_zip_stored_window_test.go:102: MA413 cross exact_direct false requested_B 4096 body_B 309248 body_calls 1 elapsed_us 669898
+    ma413_zip_stored_window_test.go:102: MA413 cross exact_direct true requested_B 4096 body_B 309248 body_calls 1 elapsed_us 369289
+    ma413_zip_stored_window_test.go:102: MA413 cross exact_direct true requested_B 4096 body_B 309248 body_calls 1 elapsed_us 348205
+    ma413_zip_stored_window_test.go:102: MA413 cross exact_direct false requested_B 4096 body_B 309248 body_calls 1 elapsed_us 309225
+    ma413_zip_stored_window_test.go:102: MA413 cross exact_direct false requested_B 4096 body_B 309248 body_calls 1 elapsed_us 305156
+    ma413_zip_stored_window_test.go:102: MA413 cross exact_direct true requested_B 4096 body_B 309248 body_calls 1 elapsed_us 552142
+--- PASS: TestMA413StoredExact (6.69s)
+=== RUN   TestMA414StoredZipWriter
+=== RUN   TestMA414StoredZipWriter/large
+    ma414_zip_stored_writer_test.go:85: MA414 shape large streaming false trial 0 zip_B 23068802 canon_B 23068672 encode_us 63003 encode_alloc_B 24718680
+    ma414_zip_stored_writer_test.go:85: MA414 shape large streaming true trial 1 zip_B 23068802 canon_B 23068672 encode_us 78677 encode_alloc_B 2698592
+    ma414_zip_stored_writer_test.go:85: MA414 shape large streaming true trial 2 zip_B 23068802 canon_B 23068672 encode_us 107717 encode_alloc_B 2698592
+    ma414_zip_stored_writer_test.go:85: MA414 shape large streaming false trial 3 zip_B 23068802 canon_B 23068672 encode_us 67955 encode_alloc_B 24718688
+    ma414_zip_stored_writer_test.go:85: MA414 shape large streaming false trial 4 zip_B 23068802 canon_B 23068672 encode_us 64111 encode_alloc_B 24718688
+    ma414_zip_stored_writer_test.go:85: MA414 shape large streaming true trial 5 zip_B 23068802 canon_B 23068672 encode_us 75655 encode_alloc_B 2698592
+=== RUN   TestMA414StoredZipWriter/many
+    ma414_zip_stored_writer_test.go:85: MA414 shape many streaming false trial 0 zip_B 23069234 canon_B 23068672 encode_us 112081 encode_alloc_B 24722592
+    ma414_zip_stored_writer_test.go:85: MA414 shape many streaming true trial 1 zip_B 23069234 canon_B 23068672 encode_us 95148 encode_alloc_B 2702480
+    ma414_zip_stored_writer_test.go:85: MA414 shape many streaming true trial 2 zip_B 23069234 canon_B 23068672 encode_us 79875 encode_alloc_B 2702480
+    ma414_zip_stored_writer_test.go:85: MA414 shape many streaming false trial 3 zip_B 23069234 canon_B 23068672 encode_us 73329 encode_alloc_B 24722568
+    ma414_zip_stored_writer_test.go:85: MA414 shape many streaming false trial 4 zip_B 23069234 canon_B 23068672 encode_us 68405 encode_alloc_B 24722576
+    ma414_zip_stored_writer_test.go:85: MA414 shape many streaming true trial 5 zip_B 23069234 canon_B 23068672 encode_us 107646 encode_alloc_B 2702480
+=== RUN   TestMA414StoredZipWriter/mixed
+    ma414_zip_stored_writer_test.go:85: MA414 shape mixed streaming false trial 0 zip_B 23282080 canon_B 23631872 encode_us 2034084 encode_alloc_B 48731872
+    ma414_zip_stored_writer_test.go:85: MA414 shape mixed streaming true trial 1 zip_B 23282080 canon_B 23631872 encode_us 1973771 encode_alloc_B 26310128
+    ma414_zip_stored_writer_test.go:85: MA414 shape mixed streaming true trial 2 zip_B 23282080 canon_B 23631872 encode_us 1788440 encode_alloc_B 25506976
+    ma414_zip_stored_writer_test.go:85: MA414 shape mixed streaming false trial 3 zip_B 23282080 canon_B 23631872 encode_us 1944040 encode_alloc_B 48731368
+    ma414_zip_stored_writer_test.go:85: MA414 shape mixed streaming false trial 4 zip_B 23282080 canon_B 23631872 encode_us 1918165 encode_alloc_B 49534360
+    ma414_zip_stored_writer_test.go:85: MA414 shape mixed streaming true trial 5 zip_B 23282080 canon_B 23631872 encode_us 1705964 encode_alloc_B 27915224
+--- PASS: TestMA414StoredZipWriter (25.09s)
+    --- PASS: TestMA414StoredZipWriter/large (2.41s)
+    --- PASS: TestMA414StoredZipWriter/many (4.37s)
+    --- PASS: TestMA414StoredZipWriter/mixed (18.30s)
+=== RUN   TestMA414StoredZipReadFailure
+--- PASS: TestMA414StoredZipReadFailure (0.06s)
+=== RUN   TestB8ZipExact
+--- PASS: TestB8ZipExact (79.04s)
+PASS
+ok  	zeros3	111.927s
