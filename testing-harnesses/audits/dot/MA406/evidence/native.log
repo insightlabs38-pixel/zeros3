@@ -1,0 +1,38 @@
+=== RUN   TestMA406ActualRollback
+=== RUN   TestMA406ActualRollback/sketch
+    ma406_retention_rollback_test.go:152: MA406 switch sketch budget 0 encode_first false trial 0 selected_prior 0 added_pack_model_B 0 return_us 238441 option_hits 0 option_misses 38 feature_hits 0 encodes 114 written_B 439855
+    ma406_retention_rollback_test.go:152: MA406 switch sketch budget 0 encode_first false trial 1 selected_prior 0 added_pack_model_B 0 return_us 183450 option_hits 0 option_misses 38 feature_hits 0 encodes 114 written_B 439855
+    ma406_retention_rollback_test.go:152: MA406 switch sketch budget 0 encode_first false trial 2 selected_prior 0 added_pack_model_B 0 return_us 175474 option_hits 0 option_misses 38 feature_hits 0 encodes 114 written_B 439855
+    ma406_retention_rollback_test.go:152: MA406 switch sketch budget 32768 encode_first false trial 0 selected_prior 68 added_pack_model_B 32768 return_us 38637 option_hits 38 option_misses 0 feature_hits 0 encodes 0 written_B 423659
+    ma406_retention_rollback_test.go:152: MA406 switch sketch budget 32768 encode_first false trial 1 selected_prior 68 added_pack_model_B 32768 return_us 42235 option_hits 38 option_misses 0 feature_hits 0 encodes 0 written_B 423659
+    ma406_retention_rollback_test.go:152: MA406 switch sketch budget 32768 encode_first false trial 2 selected_prior 68 added_pack_model_B 32768 return_us 42645 option_hits 38 option_misses 0 feature_hits 0 encodes 0 written_B 423659
+    ma406_retention_rollback_test.go:152: MA406 switch sketch budget 32768 encode_first true trial 0 selected_prior 68 added_pack_model_B 32768 return_us 45243 option_hits 38 option_misses 0 feature_hits 0 encodes 0 written_B 423659
+    ma406_retention_rollback_test.go:152: MA406 switch sketch budget 32768 encode_first true trial 1 selected_prior 68 added_pack_model_B 32768 return_us 38937 option_hits 38 option_misses 0 feature_hits 0 encodes 0 written_B 423659
+    ma406_retention_rollback_test.go:152: MA406 switch sketch budget 32768 encode_first true trial 2 selected_prior 68 added_pack_model_B 32768 return_us 39139 option_hits 38 option_misses 0 feature_hits 0 encodes 0 written_B 423659
+    ma406_retention_rollback_test.go:152: MA406 switch sketch budget 131072 encode_first true trial 0 selected_prior 68 added_pack_model_B 32768 return_us 40142 option_hits 38 option_misses 0 feature_hits 0 encodes 0 written_B 423659
+    ma406_retention_rollback_test.go:152: MA406 switch sketch budget 131072 encode_first true trial 1 selected_prior 68 added_pack_model_B 32768 return_us 37650 option_hits 38 option_misses 0 feature_hits 0 encodes 0 written_B 423659
+    ma406_retention_rollback_test.go:152: MA406 switch sketch budget 131072 encode_first true trial 2 selected_prior 68 added_pack_model_B 32768 return_us 38825 option_hits 38 option_misses 0 feature_hits 0 encodes 0 written_B 423659
+    ma406_retention_rollback_test.go:152: MA406 switch sketch budget 524288 encode_first true trial 0 selected_prior 98 added_pack_model_B 462848 return_us 6794 option_hits 38 option_misses 0 feature_hits 30 encodes 0 written_B 0
+    ma406_retention_rollback_test.go:152: MA406 switch sketch budget 524288 encode_first true trial 1 selected_prior 98 added_pack_model_B 462848 return_us 8248 option_hits 38 option_misses 0 feature_hits 30 encodes 0 written_B 0
+    ma406_retention_rollback_test.go:152: MA406 switch sketch budget 524288 encode_first true trial 2 selected_prior 98 added_pack_model_B 462848 return_us 8204 option_hits 38 option_misses 0 feature_hits 30 encodes 0 written_B 0
+=== RUN   TestMA406ActualRollback/locality
+    ma406_retention_rollback_test.go:152: MA406 switch locality budget 0 encode_first false trial 0 selected_prior 0 added_pack_model_B 0 return_us 211287 option_hits 0 option_misses 38 feature_hits 0 encodes 114 written_B 439855
+    ma406_retention_rollback_test.go:152: MA406 switch locality budget 0 encode_first false trial 1 selected_prior 0 added_pack_model_B 0 return_us 228913 option_hits 0 option_misses 38 feature_hits 0 encodes 114 written_B 439855
+    ma406_retention_rollback_test.go:152: MA406 switch locality budget 0 encode_first false trial 2 selected_prior 0 added_pack_model_B 0 return_us 243935 option_hits 0 option_misses 38 feature_hits 0 encodes 114 written_B 439855
+    ma406_retention_rollback_test.go:152: MA406 switch locality budget 32768 encode_first false trial 0 selected_prior 68 added_pack_model_B 32768 return_us 43550 option_hits 38 option_misses 0 feature_hits 0 encodes 0 written_B 423659
+    ma406_retention_rollback_test.go:152: MA406 switch locality budget 32768 encode_first false trial 1 selected_prior 68 added_pack_model_B 32768 return_us 48519 option_hits 38 option_misses 0 feature_hits 0 encodes 0 written_B 423659
+    ma406_retention_rollback_test.go:152: MA406 switch locality budget 32768 encode_first false trial 2 selected_prior 68 added_pack_model_B 32768 return_us 55427 option_hits 38 option_misses 0 feature_hits 0 encodes 0 written_B 423659
+    ma406_retention_rollback_test.go:152: MA406 switch locality budget 32768 encode_first true trial 0 selected_prior 68 added_pack_model_B 32768 return_us 51721 option_hits 38 option_misses 0 feature_hits 0 encodes 0 written_B 423659
+    ma406_retention_rollback_test.go:152: MA406 switch locality budget 32768 encode_first true trial 1 selected_prior 68 added_pack_model_B 32768 return_us 46764 option_hits 38 option_misses 0 feature_hits 0 encodes 0 written_B 423659
+    ma406_retention_rollback_test.go:152: MA406 switch locality budget 32768 encode_first true trial 2 selected_prior 68 added_pack_model_B 32768 return_us 51469 option_hits 38 option_misses 0 feature_hits 0 encodes 0 written_B 423659
+    ma406_retention_rollback_test.go:152: MA406 switch locality budget 131072 encode_first true trial 0 selected_prior 68 added_pack_model_B 32768 return_us 41272 option_hits 38 option_misses 0 feature_hits 0 encodes 0 written_B 423659
+    ma406_retention_rollback_test.go:152: MA406 switch locality budget 131072 encode_first true trial 1 selected_prior 68 added_pack_model_B 32768 return_us 44662 option_hits 38 option_misses 0 feature_hits 0 encodes 0 written_B 423659
+    ma406_retention_rollback_test.go:152: MA406 switch locality budget 131072 encode_first true trial 2 selected_prior 68 added_pack_model_B 32768 return_us 41032 option_hits 38 option_misses 0 feature_hits 0 encodes 0 written_B 423659
+    ma406_retention_rollback_test.go:152: MA406 switch locality budget 524288 encode_first true trial 0 selected_prior 98 added_pack_model_B 462848 return_us 7347 option_hits 38 option_misses 0 feature_hits 30 encodes 0 written_B 0
+    ma406_retention_rollback_test.go:152: MA406 switch locality budget 524288 encode_first true trial 1 selected_prior 98 added_pack_model_B 462848 return_us 9845 option_hits 38 option_misses 0 feature_hits 30 encodes 0 written_B 0
+    ma406_retention_rollback_test.go:152: MA406 switch locality budget 524288 encode_first true trial 2 selected_prior 98 added_pack_model_B 462848 return_us 7430 option_hits 38 option_misses 0 feature_hits 30 encodes 0 written_B 0
+--- PASS: TestMA406ActualRollback (4.04s)
+    --- PASS: TestMA406ActualRollback/sketch (1.68s)
+    --- PASS: TestMA406ActualRollback/locality (2.36s)
+PASS
+ok  	zeros3	4.050s
