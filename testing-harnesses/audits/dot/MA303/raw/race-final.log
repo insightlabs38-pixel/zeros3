@@ -1,0 +1,50 @@
+=== RUN   TestMA303ListPartsWire
+--- PASS: TestMA303ListPartsWire (3.16s)
+=== RUN   TestMA303SignedListPartsLargePage
+--- PASS: TestMA303SignedListPartsLargePage (0.11s)
+=== RUN   TestListParts_Pagination
+=== RUN   TestListParts_Pagination/zero-parts
+=== RUN   TestListParts_Pagination/one-part
+=== RUN   TestListParts_Pagination/fewer-than-max
+=== RUN   TestListParts_Pagination/exactly-max
+=== RUN   TestListParts_Pagination/max-plus-one
+=== RUN   TestListParts_Pagination/marker-at-beginning
+=== RUN   TestListParts_Pagination/marker-in-middle
+=== RUN   TestListParts_Pagination/marker-at-end
+=== RUN   TestListParts_Pagination/marker-beyond-highest
+=== RUN   TestListParts_Pagination/default-max-parts
+=== RUN   TestListParts_Pagination/explicit-small-max-parts
+=== RUN   TestListParts_Pagination/max-parts-clamped-to-1000
+=== RUN   TestListParts_Pagination/multiple-pages
+--- PASS: TestListParts_Pagination (0.04s)
+    --- PASS: TestListParts_Pagination/zero-parts (0.00s)
+    --- PASS: TestListParts_Pagination/one-part (0.01s)
+    --- PASS: TestListParts_Pagination/fewer-than-max (0.00s)
+    --- PASS: TestListParts_Pagination/exactly-max (0.00s)
+    --- PASS: TestListParts_Pagination/max-plus-one (0.00s)
+    --- PASS: TestListParts_Pagination/marker-at-beginning (0.00s)
+    --- PASS: TestListParts_Pagination/marker-in-middle (0.00s)
+    --- PASS: TestListParts_Pagination/marker-at-end (0.00s)
+    --- PASS: TestListParts_Pagination/marker-beyond-highest (0.00s)
+    --- PASS: TestListParts_Pagination/default-max-parts (0.00s)
+    --- PASS: TestListParts_Pagination/explicit-small-max-parts (0.00s)
+    --- PASS: TestListParts_Pagination/max-parts-clamped-to-1000 (0.00s)
+    --- PASS: TestListParts_Pagination/multiple-pages (0.00s)
+=== RUN   TestListParts_Pagination_InvalidQueryValues
+=== RUN   TestListParts_Pagination_InvalidQueryValues/part-number-marker=abc
+=== RUN   TestListParts_Pagination_InvalidQueryValues/part-number-marker=-1
+=== RUN   TestListParts_Pagination_InvalidQueryValues/max-parts=abc
+=== RUN   TestListParts_Pagination_InvalidQueryValues/max-parts=-1
+=== RUN   TestListParts_Pagination_InvalidQueryValues/max-parts=0-is-a-valid-empty-page
+--- PASS: TestListParts_Pagination_InvalidQueryValues (0.01s)
+    --- PASS: TestListParts_Pagination_InvalidQueryValues/part-number-marker=abc (0.00s)
+    --- PASS: TestListParts_Pagination_InvalidQueryValues/part-number-marker=-1 (0.00s)
+    --- PASS: TestListParts_Pagination_InvalidQueryValues/max-parts=abc (0.00s)
+    --- PASS: TestListParts_Pagination_InvalidQueryValues/max-parts=-1 (0.00s)
+    --- PASS: TestListParts_Pagination_InvalidQueryValues/max-parts=0-is-a-valid-empty-page (0.00s)
+=== RUN   TestListParts_Pagination_RestartThenPaginate
+--- PASS: TestListParts_Pagination_RestartThenPaginate (0.02s)
+=== RUN   TestListParts_Pagination_OverwrittenPartNoDuplicate
+--- PASS: TestListParts_Pagination_OverwrittenPartNoDuplicate (0.02s)
+PASS
+ok  	zeros3	4.400s

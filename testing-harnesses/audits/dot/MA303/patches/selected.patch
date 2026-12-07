@@ -1,0 +1,65 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -32262,20 +32262,50 @@
+ 		writeMultipartError(w, err, "/"+bucket+"/"+key)
+ 		return
+ 	}
+-	result := listPartsResult{
+-		Bucket: bucket, Key: key, UploadId: uploadID,
+-		PartNumberMarker:     partNumberMarker,
+-		NextPartNumberMarker: page.nextPartNumberMarker,
+-		MaxParts:             maxParts,
+-		IsTruncated:          page.truncated,
+-	}
++	writeListPartsPage(w, bucket, key, uploadID, partNumberMarker, maxParts, page)
++}
++
++// writeListPartsPage renders the fixed ListParts wire schema without
++// allocating a second row slice or strings for each date and quoted ETag.
++func writeListPartsPage(w http.ResponseWriter, bucket, key, uploadID string, marker, limit int, page listPartsPage) {
++	w.Header().Set("Content-Type", "application/xml")
++	w.WriteHeader(http.StatusOK)
++	out := bufio.NewWriter(w)
++	_, _ = out.WriteString(xml.Header + "<ListPartsResult><Bucket>")
++	_ = xml.EscapeText(out, []byte(bucket))
++	_, _ = out.WriteString("</Bucket><Key>")
++	_ = xml.EscapeText(out, []byte(key))
++	_, _ = out.WriteString("</Key><UploadId>")
++	_ = xml.EscapeText(out, []byte(uploadID))
++	_, _ = out.WriteString("</UploadId><PartNumberMarker>")
++	var scratch [64]byte
++	_, _ = out.Write(strconv.AppendInt(scratch[:0], int64(marker), 10))
++	_, _ = out.WriteString("</PartNumberMarker><NextPartNumberMarker>")
++	_, _ = out.Write(strconv.AppendInt(scratch[:0], int64(page.nextPartNumberMarker), 10))
++	_, _ = out.WriteString("</NextPartNumberMarker><MaxParts>")
++	_, _ = out.Write(strconv.AppendInt(scratch[:0], int64(limit), 10))
++	_, _ = out.WriteString("</MaxParts><IsTruncated>")
++	_, _ = out.Write(strconv.AppendBool(scratch[:0], page.truncated))
++	_, _ = out.WriteString("</IsTruncated>")
+ 	for _, p := range page.parts {
+-		result.Part = append(result.Part, partXML{
+-			PartNumber: p.partNumber, LastModified: iso8601(p.uploadedAt),
+-			ETag: `"` + p.etag + `"`, Size: p.size,
+-		})
++		b := append(scratch[:0], "<Part><PartNumber>"...)
++		b = strconv.AppendInt(b, int64(p.partNumber), 10)
++		b = append(b, "</PartNumber><LastModified>"...)
++		_, _ = out.Write(b)
++		_, _ = out.Write(p.uploadedAt.UTC().AppendFormat(scratch[:0], "2006-01-02T15:04:05.000Z"))
++		_, _ = out.WriteString("</LastModified><ETag>&#34;")
++		if len(p.etag) <= len(scratch) {
++			_ = xml.EscapeText(out, append(scratch[:0], p.etag...))
++		} else {
++			_ = xml.EscapeText(out, []byte(p.etag))
++		}
++		_, _ = out.WriteString("&#34;</ETag><Size>")
++		b = strconv.AppendInt(scratch[:0], p.size, 10)
++		b = append(b, "</Size></Part>"...)
++		_, _ = out.Write(b)
+ 	}
+-	writeXML(w, http.StatusOK, result)
++	_, _ = out.WriteString("</ListPartsResult>")
++	_ = out.Flush()
+ }
+ 
+ func (srv *Server) handleAbortMultipartUpload(w http.ResponseWriter, bucket, key, uploadID string) {
