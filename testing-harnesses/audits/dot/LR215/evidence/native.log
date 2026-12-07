@@ -1,0 +1,75 @@
+=== RUN   TestLR215WideCDC
+    lr215_wide_cdc_test.go:87: source-sha256=1f8ddd905ff332a281cd3b6067759afdbe93d1e145364b7291577207cdd00daa bytes=4863510
+    lr215_wide_cdc_test.go:87: source-sha256=0297d9f08304f28eca52398beae9fe8c427b6489ea05f8d673072172c727e1e7 bytes=4876881
+    lr215_wide_cdc_test.go:87: source-sha256=a338e2308d6e900e06b654dce8ddecad76c0b6ea0339ef03facf777b8004eed7 bytes=4882368
+    lr215_wide_cdc_test.go:146: LR215 independent training frozen mean=67650
+    lr215_wide_cdc_test.go:166: LR215 training lane=wr1-calibrated-s1 window=65536 mean=65536
+    lr215_wide_cdc_test.go:166: LR215 training lane=wr2-calibrated-s1 window=32768 mean=64527
+    lr215_wide_cdc_test.go:166: LR215 training lane=wr2-calibrated-s2 window=24576 mean=67650
+    lr215_wide_cdc_test.go:166: LR215 training lane=wr4-calibrated-s1 window=20480 mean=66576
+    lr215_wide_cdc_test.go:166: LR215 training lane=wr4-calibrated-s4 window=16384 mean=65536
+    lr215_wide_cdc_test.go:166: LR215 training lane=wr8-calibrated-s1 window=20480 mean=66576
+    lr215_wide_cdc_test.go:166: LR215 training lane=wr8-calibrated-s8 window=16384 mean=67650
+    lr215_wide_cdc_test.go:203: LR215 dataset=random-insertion lane=frozen-gear input_B=12583079 unique_raw_B=4681756 native_record_proxy_B=4685056 unique=75 chunks=207 average_B=60787 p95_B=128695 scan_us=89452
+    lr215_wide_cdc_test.go:203: LR215 dataset=random-insertion lane=wr1-overlap input_B=12583079 unique_raw_B=4425903 native_record_proxy_B=4431799 unique=134 chunks=381 average_B=33026 p95_B=33580 scan_us=33233
+    lr215_wide_cdc_test.go:203: LR215 dataset=random-insertion lane=wr2-overlap input_B=12583079 unique_raw_B=4583404 native_record_proxy_B=4586440 unique=69 chunks=189 average_B=66577 p95_B=133983 scan_us=45871
+    lr215_wide_cdc_test.go:203: LR215 dataset=random-insertion lane=wr2-disjoint-control input_B=12583079 unique_raw_B=8629853 native_record_proxy_B=8634737 unique=111 chunks=164 average_B=76726 p95_B=182064 scan_us=23099
+    lr215_wide_cdc_test.go:203: LR215 dataset=random-insertion lane=wr4-overlap input_B=12583079 unique_raw_B=4895941 native_record_proxy_B=4898581 unique=60 chunks=159 average_B=79138 p95_B=262144 scan_us=46531
+    lr215_wide_cdc_test.go:203: LR215 dataset=random-insertion lane=wr4-disjoint-control input_B=12583079 unique_raw_B=9413323 native_record_proxy_B=9417371 unique=92 chunks=130 average_B=96792 p95_B=262144 scan_us=12260
+    lr215_wide_cdc_test.go:203: LR215 dataset=random-insertion lane=wr8-overlap input_B=12583079 unique_raw_B=4895949 native_record_proxy_B=4898589 unique=60 chunks=159 average_B=79138 p95_B=262144 scan_us=44468
+    lr215_wide_cdc_test.go:203: LR215 dataset=random-insertion lane=wr8-disjoint-control input_B=12583079 unique_raw_B=11381223 native_record_proxy_B=11386019 unique=109 chunks=126 average_B=99865 p95_B=262144 scan_us=5608
+    lr215_wide_cdc_test.go:203: LR215 dataset=random-insertion lane=wr1-calibrated-s1 input_B=12583079 unique_raw_B=4720986 native_record_proxy_B=4724154 unique=72 chunks=192 average_B=65536 p95_B=66635 scan_us=35533
+    lr215_wide_cdc_test.go:203: LR215 dataset=random-insertion lane=wr2-calibrated-s1 input_B=12583079 unique_raw_B=4583404 native_record_proxy_B=4586440 unique=69 chunks=189 average_B=66577 p95_B=133983 scan_us=44315
+    lr215_wide_cdc_test.go:203: LR215 dataset=random-insertion lane=wr2-calibrated-s2 input_B=12583079 unique_raw_B=9028681 native_record_proxy_B=9034753 unique=138 chunks=197 average_B=63873 p95_B=198880 scan_us=21988
+    lr215_wide_cdc_test.go:203: LR215 dataset=random-insertion lane=wr4-calibrated-s1 input_B=12583079 unique_raw_B=5503351 native_record_proxy_B=5506211 unique=65 chunks=171 average_B=73585 p95_B=262144 scan_us=46908
+    lr215_wide_cdc_test.go:203: LR215 dataset=random-insertion lane=wr4-calibrated-s4 input_B=12583079 unique_raw_B=9107003 native_record_proxy_B=9113735 unique=153 chunks=222 average_B=56680 p95_B=183216 scan_us=14401
+    lr215_wide_cdc_test.go:203: LR215 dataset=random-insertion lane=wr8-calibrated-s1 input_B=12583079 unique_raw_B=5503359 native_record_proxy_B=5506219 unique=65 chunks=171 average_B=73585 p95_B=262144 scan_us=46255
+    lr215_wide_cdc_test.go:203: LR215 dataset=random-insertion lane=wr8-calibrated-s8 input_B=12583079 unique_raw_B=11271119 native_record_proxy_B=11278335 unique=164 chunks=186 average_B=67650 p95_B=262144 scan_us=5295
+    lr215_wide_cdc_test.go:203: LR215 dataset=sparse-value-records lane=frozen-gear input_B=12583079 unique_raw_B=7267565 native_record_proxy_B=624143 unique=33 chunks=57 average_B=220755 p95_B=262144 scan_us=27521
+    lr215_wide_cdc_test.go:203: LR215 dataset=sparse-value-records lane=wr1-overlap input_B=12583079 unique_raw_B=7435655 native_record_proxy_B=659316 unique=227 chunks=384 average_B=32768 p95_B=32769 scan_us=32391
+    lr215_wide_cdc_test.go:203: LR215 dataset=sparse-value-records lane=wr2-overlap input_B=12583079 unique_raw_B=7441547 native_record_proxy_B=659839 unique=227 chunks=384 average_B=32768 p95_B=32769 scan_us=44486
+    lr215_wide_cdc_test.go:203: LR215 dataset=sparse-value-records lane=wr2-disjoint-control input_B=12583079 unique_raw_B=11599979 native_record_proxy_B=1027887 unique=354 chunks=384 average_B=32768 p95_B=32770 scan_us=21828
+    lr215_wide_cdc_test.go:203: LR215 dataset=sparse-value-records lane=wr4-overlap input_B=12583079 unique_raw_B=7441549 native_record_proxy_B=659845 unique=227 chunks=384 average_B=32768 p95_B=32769 scan_us=47026
+    lr215_wide_cdc_test.go:203: LR215 dataset=sparse-value-records lane=wr4-disjoint-control input_B=12583079 unique_raw_B=11599919 native_record_proxy_B=1027846 unique=354 chunks=384 average_B=32768 p95_B=32772 scan_us=11997
+    lr215_wide_cdc_test.go:203: LR215 dataset=sparse-value-records lane=wr8-overlap input_B=12583079 unique_raw_B=7441553 native_record_proxy_B=659834 unique=227 chunks=384 average_B=32768 p95_B=32769 scan_us=42543
+    lr215_wide_cdc_test.go:203: LR215 dataset=sparse-value-records lane=wr8-disjoint-control input_B=12583079 unique_raw_B=12583079 native_record_proxy_B=1114274 unique=384 chunks=384 average_B=32768 p95_B=32776 scan_us=5253
+    lr215_wide_cdc_test.go:203: LR215 dataset=sparse-value-records lane=wr1-calibrated-s1 input_B=12583079 unique_raw_B=7539866 native_record_proxy_B=653356 unique=115 chunks=192 average_B=65536 p95_B=65537 scan_us=30959
+    lr215_wide_cdc_test.go:203: LR215 dataset=sparse-value-records lane=wr2-calibrated-s1 input_B=12583079 unique_raw_B=7441547 native_record_proxy_B=659839 unique=227 chunks=384 average_B=32768 p95_B=32769 scan_us=44412
+    lr215_wide_cdc_test.go:203: LR215 dataset=sparse-value-records lane=wr2-calibrated-s2 input_B=12583079 unique_raw_B=11575381 native_record_proxy_B=1041115 unique=472 chunks=513 average_B=24528 p95_B=24578 scan_us=21608
+    lr215_wide_cdc_test.go:203: LR215 dataset=sparse-value-records lane=wr4-calibrated-s1 input_B=12583079 unique_raw_B=7388281 native_record_proxy_B=672471 unique=361 chunks=615 average_B=20460 p95_B=20481 scan_us=47363
+    lr215_wide_cdc_test.go:203: LR215 dataset=sparse-value-records lane=wr4-calibrated-s4 input_B=12583079 unique_raw_B=11567023 native_record_proxy_B=1070258 unique=706 chunks=768 average_B=16384 p95_B=16388 scan_us=12925
+    lr215_wide_cdc_test.go:203: LR215 dataset=sparse-value-records lane=wr8-calibrated-s1 input_B=12583079 unique_raw_B=7388285 native_record_proxy_B=672441 unique=361 chunks=615 average_B=20460 p95_B=20481 scan_us=45349
+    lr215_wide_cdc_test.go:203: LR215 dataset=sparse-value-records lane=wr8-calibrated-s8 input_B=12583079 unique_raw_B=12583079 native_record_proxy_B=1163148 unique=765 chunks=765 average_B=16448 p95_B=16392 scan_us=6431
+    lr215_wide_cdc_test.go:203: LR215 dataset=tar-insertion lane=frozen-gear input_B=2423975 unique_raw_B=2423975 native_record_proxy_B=9614 unique=12 chunks=12 average_B=201997 p95_B=262144 scan_us=13080
+    lr215_wide_cdc_test.go:203: LR215 dataset=tar-insertion lane=wr1-overlap input_B=2423975 unique_raw_B=1689212 native_record_proxy_B=7614 unique=19 chunks=38 average_B=63788 p95_B=201984 scan_us=30222
+    lr215_wide_cdc_test.go:203: LR215 dataset=tar-insertion lane=wr2-overlap input_B=2423975 unique_raw_B=1817779 native_record_proxy_B=7778 unique=14 chunks=20 average_B=121198 p95_B=201988 scan_us=26098
+    lr215_wide_cdc_test.go:203: LR215 dataset=tar-insertion lane=wr2-disjoint-control input_B=2423975 unique_raw_B=2128795 native_record_proxy_B=9799 unique=26 chunks=35 average_B=69256 p95_B=202148 scan_us=7346
+    lr215_wide_cdc_test.go:203: LR215 dataset=tar-insertion lane=wr4-overlap input_B=2423975 unique_raw_B=1817781 native_record_proxy_B=7816 unique=15 chunks=21 average_B=115427 p95_B=202412 scan_us=12032
+    lr215_wide_cdc_test.go:203: LR215 dataset=tar-insertion lane=wr4-disjoint-control input_B=2423975 unique_raw_B=1374375 native_record_proxy_B=8399 unique=35 chunks=67 average_B=36178 p95_B=32864 scan_us=2709
+    lr215_wide_cdc_test.go:203: LR215 dataset=tar-insertion lane=wr8-overlap input_B=2423975 unique_raw_B=1817785 native_record_proxy_B=7823 unique=15 chunks=21 average_B=115427 p95_B=202412 scan_us=8476
+    lr215_wide_cdc_test.go:203: LR215 dataset=tar-insertion lane=wr8-disjoint-control input_B=2423975 unique_raw_B=2194375 native_record_proxy_B=9977 unique=26 chunks=33 average_B=73453 p95_B=262144 scan_us=984
+    lr215_wide_cdc_test.go:203: LR215 dataset=tar-insertion lane=wr1-calibrated-s1 input_B=2423975 unique_raw_B=1853087 native_record_proxy_B=7777 unique=15 chunks=22 average_B=110180 p95_B=201984 scan_us=6368
+    lr215_wide_cdc_test.go:203: LR215 dataset=tar-insertion lane=wr2-calibrated-s1 input_B=2423975 unique_raw_B=1817779 native_record_proxy_B=7778 unique=14 chunks=20 average_B=121198 p95_B=201988 scan_us=8206
+    lr215_wide_cdc_test.go:203: LR215 dataset=tar-insertion lane=wr2-calibrated-s2 input_B=2423975 unique_raw_B=2030395 native_record_proxy_B=9566 unique=26 chunks=42 average_B=57713 p95_B=201984 scan_us=4122
+    lr215_wide_cdc_test.go:203: LR215 dataset=tar-insertion lane=wr4-calibrated-s1 input_B=2423975 unique_raw_B=1817781 native_record_proxy_B=7797 unique=15 chunks=21 average_B=115427 p95_B=202412 scan_us=9054
+    lr215_wide_cdc_test.go:203: LR215 dataset=tar-insertion lane=wr4-calibrated-s4 input_B=2423975 unique_raw_B=865911 native_record_proxy_B=7003 unique=34 chunks=129 average_B=18790 p95_B=16464 scan_us=2165
+    lr215_wide_cdc_test.go:203: LR215 dataset=tar-insertion lane=wr8-calibrated-s1 input_B=2423975 unique_raw_B=1817785 native_record_proxy_B=7830 unique=15 chunks=21 average_B=115427 p95_B=202412 scan_us=10561
+    lr215_wide_cdc_test.go:203: LR215 dataset=tar-insertion lane=wr8-calibrated-s8 input_B=2423975 unique_raw_B=1828871 native_record_proxy_B=9018 unique=26 chunks=57 average_B=42525 p95_B=262144 scan_us=1246
+    lr215_wide_cdc_test.go:203: LR215 dataset=zeros3-native-revisions lane=frozen-gear input_B=14622759 unique_raw_B=6793250 native_record_proxy_B=2107822 unique=66 chunks=155 average_B=94340 p95_B=213775 scan_us=89509
+    lr215_wide_cdc_test.go:203: LR215 dataset=zeros3-native-revisions lane=wr1-overlap input_B=14622759 unique_raw_B=10008634 native_record_proxy_B=3185293 unique=161 chunks=237 average_B=61699 p95_B=262144 scan_us=44459
+    lr215_wide_cdc_test.go:203: LR215 dataset=zeros3-native-revisions lane=wr2-overlap input_B=14622759 unique_raw_B=7119886 native_record_proxy_B=2207653 unique=79 chunks=177 average_B=82614 p95_B=262144 scan_us=51133
+    lr215_wide_cdc_test.go:203: LR215 dataset=zeros3-native-revisions lane=wr2-disjoint-control input_B=14622759 unique_raw_B=9814557 native_record_proxy_B=3053441 unique=106 chunks=168 average_B=87040 p95_B=262144 scan_us=24695
+    lr215_wide_cdc_test.go:203: LR215 dataset=zeros3-native-revisions lane=wr4-overlap input_B=14622759 unique_raw_B=7222514 native_record_proxy_B=2232460 unique=70 chunks=152 average_B=96202 p95_B=262144 scan_us=52353
+    lr215_wide_cdc_test.go:203: LR215 dataset=zeros3-native-revisions lane=wr4-disjoint-control input_B=14622759 unique_raw_B=10704087 native_record_proxy_B=3336209 unique=99 chunks=132 average_B=110778 p95_B=262144 scan_us=13231
+    lr215_wide_cdc_test.go:203: LR215 dataset=zeros3-native-revisions lane=wr8-overlap input_B=14622759 unique_raw_B=6929930 native_record_proxy_B=2140279 unique=68 chunks=153 average_B=95573 p95_B=262144 scan_us=50530
+    lr215_wide_cdc_test.go:203: LR215 dataset=zeros3-native-revisions lane=wr8-disjoint-control input_B=14622759 unique_raw_B=11616447 native_record_proxy_B=3633029 unique=117 chunks=152 average_B=96202 p95_B=262144 scan_us=6287
+    lr215_wide_cdc_test.go:203: LR215 dataset=zeros3-native-revisions lane=wr1-calibrated-s1 input_B=14622759 unique_raw_B=10593096 native_record_proxy_B=3302420 unique=97 chunks=138 average_B=105962 p95_B=262144 scan_us=39695
+    lr215_wide_cdc_test.go:203: LR215 dataset=zeros3-native-revisions lane=wr2-calibrated-s1 input_B=14622759 unique_raw_B=7119886 native_record_proxy_B=2207653 unique=79 chunks=177 average_B=82614 p95_B=262144 scan_us=49753
+    lr215_wide_cdc_test.go:203: LR215 dataset=zeros3-native-revisions lane=wr2-calibrated-s2 input_B=14622759 unique_raw_B=9765841 native_record_proxy_B=3053203 unique=122 chunks=197 average_B=74227 p95_B=262144 scan_us=27611
+    lr215_wide_cdc_test.go:203: LR215 dataset=zeros3-native-revisions lane=wr4-calibrated-s1 input_B=14622759 unique_raw_B=6697822 native_record_proxy_B=2086329 unique=78 chunks=176 average_B=83083 p95_B=262144 scan_us=53885
+    lr215_wide_cdc_test.go:203: LR215 dataset=zeros3-native-revisions lane=wr4-calibrated-s4 input_B=14622759 unique_raw_B=10535655 native_record_proxy_B=3329618 unique=154 chunks=208 average_B=70301 p95_B=262144 scan_us=14068
+    lr215_wide_cdc_test.go:203: LR215 dataset=zeros3-native-revisions lane=wr8-calibrated-s1 input_B=14622759 unique_raw_B=6791206 native_record_proxy_B=2106406 unique=72 chunks=159 average_B=91967 p95_B=262144 scan_us=181377
+    lr215_wide_cdc_test.go:203: LR215 dataset=zeros3-native-revisions lane=wr8-calibrated-s8 input_B=14622759 unique_raw_B=11550727 native_record_proxy_B=3657116 unique=169 chunks=209 average_B=69965 p95_B=262144 scan_us=68336
+--- PASS: TestLR215WideCDC (6.00s)
+PASS
+ok  	zeros3	6.024s
