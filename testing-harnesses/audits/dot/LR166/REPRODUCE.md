@@ -1,0 +1,3 @@
+# Reproduce LR166
+
+Stage test uses selected MA273 SHA-256 `d1a68c6f0fd82ef53566ddc62531ba71a3033e40b1a3b00a15eb94b9cbce0c32` and no engine changes. Go 1.27, GOMAXPROCS=1, GOGC=73, one pinned CPU, ext4 TMPDIR. Put lr166_stage_test.go beside source and run `go test -v -count=1 -run '^TestLR166OrderedStageService$' zeros3.go lr166_stage_test.go > stages.log`. Run `python3 code/schedule.py raw/stages.log` for the stage-dependency and bounded-buffer sweep. Stages are native functions, scheduling is a synthetic model; reference exact behavior is archived separately in MA275. Sinks are serial and modeled as externally delayed, not empirical storage.
