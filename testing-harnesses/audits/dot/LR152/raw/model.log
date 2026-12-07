@@ -1,0 +1,14 @@
+LR152 slots=2 depth=10 policy=offline states=3065 edges=15804 unsafe=0 extra_slots=2032
+LR152 slots=2 depth=10 policy=address states=3361 edges=18196 unsafe=0 extra_slots=0
+LR152 slots=2 depth=10 policy=digest states=3065 edges=15964 unsafe=0 extra_slots=1796
+LR152 slots=2 depth=10 policy=root-only states=3065 edges=18172 unsafe=1804 extra_slots=0
+LR152_CEX root-only write d0 at p0 -> publish root 1 -> open root 1 at [0] -> relocate d0 at p1 -> reclaim physical [0]
+LR152 slots=2 depth=10 policy=retarget states=3065 edges=18088 unsafe=1456 extra_slots=272
+LR152_CEX retarget write d0 at p0 -> publish root 1 -> open root 1 at [0] -> relocate d0 at p1 -> reclaim physical [0]
+LR152 slots=3 depth=10 policy=offline states=43123 edges=206469 unsafe=0 extra_slots=39174
+LR152 slots=3 depth=10 policy=address states=44632 edges=233406 unsafe=0 extra_slots=0
+LR152 slots=3 depth=10 policy=digest states=43123 edges=208692 unsafe=0 extra_slots=35202
+LR152 slots=3 depth=10 policy=root-only states=43123 edges=234231 unsafe=22812 extra_slots=0
+LR152_CEX root-only write d0 at p0 -> publish root 1 -> open root 1 at [0] -> relocate d0 at p1 -> reclaim physical [0]
+LR152 slots=3 depth=10 policy=retarget states=43123 edges=234048 unsafe=20442 extra_slots=3978
+LR152_CEX retarget write d0 at p0 -> publish root 1 -> open root 1 at [0] -> relocate d0 at p1 -> reclaim physical [0]

@@ -1,0 +1,93 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"os"
+	"syscall"
+	"testing"
+)
+
+func lr152Write(t *testing.T, path string, b []byte) *os.File {
+	t.Helper()
+	f, e := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_RDWR, 0600)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if _, e = f.Write(b); e != nil {
+		f.Close()
+		t.Fatal(e)
+	}
+	if e = f.Sync(); e != nil {
+		f.Close()
+		t.Fatal(e)
+	}
+	return f
+}
+func TestLR152OpenDescriptorAndRetirement(t *testing.T) {
+	const unit = 4096
+	path := t.TempDir() + "/slab"
+	data := append(bytes.Repeat([]byte{0x2d}, unit), bytes.Repeat([]byte{0x8e}, unit)...)
+	f := lr152Write(t, path, data)
+	defer f.Close()
+	read := func(q *os.File, off int64, n int) []byte {
+		b := make([]byte, n)
+		if _, e := q.ReadAt(b, off); e != nil {
+			t.Fatal(e)
+		}
+		return b
+	}
+	stBefore, e := f.Stat()
+	if e != nil {
+		t.Fatal(e)
+	}
+	u := stBefore.Sys().(*syscall.Stat_t)
+	if e = os.Remove(path); e != nil {
+		t.Fatal(e)
+	}
+	stAfter, e := f.Stat()
+	if e != nil {
+		t.Fatal(e)
+	}
+	old := stAfter.Sys().(*syscall.Stat_t)
+	if old.Nlink != 0 || old.Blocks != u.Blocks || !bytes.Equal(data, read(f, 0, len(data))) {
+		t.Fatal("unlinked open file lost its bytes", old)
+	}
+	replacement := bytes.Repeat([]byte{0x63}, len(data))
+	g := lr152Write(t, path, replacement)
+	defer g.Close()
+	replaced, e := g.Stat()
+	if e != nil {
+		t.Fatal(e)
+	}
+	if replaced.Sys().(*syscall.Stat_t).Ino == old.Ino || !bytes.Equal(replacement, read(g, 0, len(data))) ||
+		!bytes.Equal(data, read(f, 0, len(data))) {
+		t.Fatal("pathname reopen and pinned handle should differ after replacement")
+	}
+	fmt.Printf("LR152_OS unlink_old_blocks=%d open_keeps_intact=true replacement_uses_different_inode=true\n", old.Blocks)
+	before, e := g.Stat()
+	if e != nil {
+		t.Fatal(e)
+	}
+	const keepSizePunch = 0x03
+	if e = syscall.Fallocate(int(g.Fd()), keepSizePunch, 0, unit); e != nil {
+		t.Fatal(e)
+	}
+	if e = g.Sync(); e != nil {
+		t.Fatal(e)
+	}
+	after, e := g.Stat()
+	if e != nil {
+		t.Fatal(e)
+	}
+	if !bytes.Equal(read(g, 0, unit), make([]byte, unit)) ||
+		!bytes.Equal(read(g, unit, unit), replacement[unit:]) ||
+		!bytes.Equal(read(f, 0, len(data)), data) {
+		t.Fatal("hole changes the same current inode, not the unrelated old inode")
+	}
+	be, af := before.Sys().(*syscall.Stat_t), after.Sys().(*syscall.Stat_t)
+	if af.Blocks >= be.Blocks || before.Size() != after.Size() {
+		t.Fatal("aligned block not reclaimed", be.Blocks, af.Blocks)
+	}
+	fmt.Printf("LR152_OS punch_before=%d punch_after=%d held_fd_observes_hole=true other_inode_unchanged=true\n", be.Blocks, af.Blocks)
+}

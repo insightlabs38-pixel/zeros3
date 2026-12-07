@@ -1,0 +1,6 @@
+=== RUN   TestLR152OpenDescriptorAndRetirement
+LR152_OS unlink_old_blocks=16 open_keeps_intact=true replacement_uses_different_inode=true
+LR152_OS punch_before=16 punch_after=8 held_fd_observes_hole=true other_inode_unchanged=true
+--- PASS: TestLR152OpenDescriptorAndRetirement (0.01s)
+PASS
+ok  	command-line-arguments	0.011s
