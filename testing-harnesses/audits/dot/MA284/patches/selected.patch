@@ -1,0 +1,53 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -47948,6 +47948,36 @@
+ 	return out
+ }
+ 
++// Current writers emit strictly increasing member offsets. Discover the
++// shape on the already authenticated trailer, not as a new format rule: always
++// fall back to the original comparison if a trailer is unordered or has ties.
++func firstMissingRemoteMember284(have, want []remoteBundleMember) int {
++	if len(have) >= 128 && len(want) >= 12 {
++		ordered := true
++		for i := 1; i < len(have); i++ {
++			if have[i-1].Offset >= have[i].Offset {
++				ordered = false
++				break
++			}
++		}
++		if ordered {
++			for i, x := range want {
++				n, _ := slices.BinarySearchFunc(have, x.Offset, func(m remoteBundleMember, off int64) int { return cmp.Compare(m.Offset, off) })
++				if n == len(have) || have[n] != x {
++					return i
++				}
++			}
++			return -1
++		}
++	}
++	for i, x := range want {
++		if !slices.Contains(have, x) {
++			return i
++		}
++	}
++	return -1
++}
++
+ func verifyRemoteObject(ctx context.Context, rs *remoteStore, key string, o *imageObject) error {
+ 	var h hash.Hash
+ 	var w *remoteBundleTail283
+@@ -47984,10 +48014,9 @@
+ 	if err := json.Unmarshal(t[:int(n)], &tr); err != nil {
+ 		return fmt.Errorf("remote bundle %s: trailer: %w", key, err)
+ 	}
+-	for _, m := range o.members {
+-		if !slices.Contains(tr.Members, m) {
+-			return fmt.Errorf("remote bundle %s does not hold pack %s at %d+%d", key, m.ID, m.Offset, m.Size)
+-		}
++	if i := firstMissingRemoteMember284(tr.Members, o.members); i >= 0 {
++		m := o.members[i]
++		return fmt.Errorf("remote bundle %s does not hold pack %s at %d+%d", key, m.ID, m.Offset, m.Size)
+ 	}
+ 	return nil
+ }
