@@ -1,0 +1,27 @@
+//go:build df49life && !df49base
+
+package main
+
+import (
+	"strings"
+	"testing"
+)
+
+// df49LifeGraphCheck: when the pass left a live graph, its exact counts must equal the from-scratch oracle.
+func df49LifeGraphCheck(t *testing.T, s *Store, name string) {
+	t.Helper()
+	if s.graph == nil {
+		return
+	}
+	want, _ := df49Oracle(t, s)
+	df49CheckGraph(t, s, name, want)
+}
+
+func df49LifeGraph(rep *MaintReport) string {
+	if rep.GraphMark == "" {
+		return "-"
+	}
+	return strings.ReplaceAll(rep.GraphMark, " ", "_")
+}
+
+func df49LifeExplicit(r *maintRunner, t *testing.T) { r.passWith(t.Context(), false) }

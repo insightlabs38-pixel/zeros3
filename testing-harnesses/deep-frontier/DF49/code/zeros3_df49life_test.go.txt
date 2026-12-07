@@ -1,0 +1,219 @@
+//go:build df49life
+
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"math/rand/v2"
+	"os"
+	"runtime"
+	"slices"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+// TestDF49Life (h49 confirmation harness): a chronological service trace driven through the real background
+// runner (maintRunner.pass: history prune keep-K, then an online pass; explicit passes through passWith(false),
+// the kick path). Per epoch: a mutation batch, then one pass whose process CPU (user+sys), allocation and live
+// heap are measured. Events: snapshot published (3) and deleted (9), multipart part (5) and completion (7), a
+// process restart before epoch 8, explicit passes at 4 and 11, a bulk rewrite at 12, quiet epochs 2/6/10.
+// After every pass: the full scan must be sound, and the candidate's live graph, when present, must equal an
+// oracle built from scratch (exact counts). Current objects read back by SHA-256 every 4 epochs, after the
+// restart and at the end; then reopen and verify -deep.
+//
+// ZEROS3_DF49_LIFE=family:n:seed  families: tiny (200 B-3.2 KiB, keep 0), media (15% 128 KiB-2 MiB, else
+// 1-6 KiB, keep 0), history (1-3 KiB, keep 2, 5% overwrite). One TSV row per pass.
+func TestDF49Life(t *testing.T) {
+	spec := os.Getenv("ZEROS3_DF49_LIFE")
+	if spec == "" {
+		t.Skip("set ZEROS3_DF49_LIFE=family:n:seed")
+	}
+	parts := strings.Split(spec, ":")
+	fam := parts[0]
+	var n, seed int
+	fmt.Sscan(parts[1], &n)
+	fmt.Sscan(parts[2], &seed)
+	rng := rand.New(rand.NewPCG(uint64(seed), 49))
+	size := func() int {
+		switch fam {
+		case "tiny":
+			return 200 + rng.IntN(3000)
+		case "media":
+			if rng.IntN(100) < 15 {
+				return 128<<10 + rng.IntN(1920<<10)
+			}
+			return 1<<10 + rng.IntN(5<<10)
+		}
+		return 1<<10 + rng.IntN(2<<10)
+	}
+	keep := 0
+	overwrite, del, add := 0.005, 0.002, 0.003
+	if fam == "history" {
+		keep, overwrite = 2, 0.05
+	}
+	dir := t.TempDir()
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	defer func() { s.Close() }()
+	mustOK(t, s.CreateBucket("b"))
+	body := func(k string, gen int) []byte {
+		h := sha256.Sum256(fmt.Appendf(nil, "%s/%d/%d", k, gen, seed))
+		r := rand.New(rand.NewPCG(binary.LittleEndian.Uint64(h[:8]), uint64(seed)))
+		b := make([]byte, size()+7)
+		for i := 0; i+8 <= len(b); i += 8 {
+			binary.LittleEndian.PutUint64(b[i:], r.Uint64())
+		}
+		return b[:len(b)-7]
+	}
+	want := map[string][32]byte{}
+	keys := []string{}
+	gen := 0
+	put := func(k string) {
+		b := body(k, gen)
+		_, err := s.PutObject("b", k, b, "application/octet-stream", nil)
+		mustOK(t, err)
+		if _, ok := want[k]; !ok {
+			keys = append(keys, k)
+		}
+		want[k] = sha256.Sum256(b)
+	}
+	for i := range n {
+		put(fmt.Sprintf("k%07d", i))
+	}
+	newRunner := func() *maintRunner { return &maintRunner{s: s, opt: defaultMaintOptions(), keepLast: keep} }
+	r := newRunner()
+	fmt.Println("family\tn\tseed\tepoch\tkind\tclass\tchanged\tcpu_ms\twall_ms\talloc_mib\theap_mib\tscan_ms\tchunks_deleted\tmanifests_deleted\tpacks_retired\tpacks_written\tbytes_reclaimed\tlive_chunks\tgraph")
+	measure := func(epoch int, kind, class string, changed int, run func()) {
+		runtime.GC()
+		var m0, m1 runtime.MemStats
+		runtime.ReadMemStats(&m0)
+		var r0, r1 syscall.Rusage
+		syscall.Getrusage(0, &r0)
+		t0 := time.Now()
+		run()
+		wall := time.Since(t0)
+		syscall.Getrusage(0, &r1)
+		runtime.ReadMemStats(&m1)
+		cpu := time.Duration(r1.Utime.Nano() + r1.Stime.Nano() - r0.Utime.Nano() - r0.Stime.Nano())
+		rep := r.last
+		if rep == nil || rep.Error != "" {
+			t.Fatalf("epoch %d: pass failed: %+v", epoch, rep)
+		}
+		oracle, err := s.reachabilityScan(false, nil)
+		mustOK(t, err)
+		if !oracle.OK() {
+			t.Fatalf("epoch %d: full scan not sound: %+v", epoch, oracle.Issues)
+		}
+		df49LifeGraphCheck(t, s, fmt.Sprintf("epoch %d", epoch))
+		fmt.Printf("%s\t%d\t%d\t%d\t%s\t%s\t%d\t%.1f\t%.1f\t%.1f\t%.1f\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%s\n", fam, n, seed, epoch, kind, class, changed,
+			float64(cpu.Microseconds())/1000, float64(wall.Microseconds())/1000, float64(m1.TotalAlloc-m0.TotalAlloc)/(1<<20),
+			float64(m1.HeapInuse)/(1<<20), rep.ScanMS, rep.ChunksDeleted, rep.ManifestsDeleted, rep.PacksRetired, rep.PacksWritten,
+			rep.BytesReclaimed, oracle.tbl.len(), df49LifeGraph(rep))
+	}
+	checkCurrent := func(epoch int) {
+		for _, k := range keys {
+			h, ok := want[k]
+			if !ok {
+				continue
+			}
+			_, got, err := s.GetObject("b", k)
+			if err != nil || sha256.Sum256(got) != h {
+				t.Fatalf("epoch %d: %s reads wrong: %v", epoch, k, err)
+			}
+		}
+	}
+	snapID := fmt.Sprintf("0190a000-0000-7000-8000-%012d", seed)
+	upload := ""
+	measure(0, "scheduled", "first", 0, func() { r.pass(t.Context()) })
+	for epoch := 1; epoch <= 14; epoch++ {
+		gen++
+		changed := 0
+		live := slices.DeleteFunc(slices.Clone(keys), func(k string) bool { _, ok := want[k]; return !ok })
+		rewrite := func(frac float64) {
+			for range int(frac * float64(n)) {
+				put(live[rng.IntN(len(live))])
+				changed++
+			}
+		}
+		if epoch == 8 {
+			mustOK(t, s.Close())
+			s, err = openStoreWith(dir, true, true, true)
+			mustOK(t, err)
+			r = newRunner()
+			checkCurrent(epoch)
+		}
+		switch epoch {
+		case 2, 6, 10:
+		case 12:
+			rewrite(0.35)
+		default:
+			rewrite(overwrite)
+			for range int(del * float64(n)) {
+				k := live[rng.IntN(len(live))]
+				if _, ok := want[k]; ok {
+					mustOK(t, s.DeleteObject("b", k))
+					delete(want, k)
+					changed++
+				}
+			}
+			for range int(add * float64(n)) {
+				put(fmt.Sprintf("k%07d", len(keys)))
+				changed++
+			}
+		}
+		switch epoch {
+		case 3:
+			entries, err := s.captureSnapshotEntries("b", "k000")
+			mustOK(t, err)
+			mustOK(t, s.publishSnapshot(snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: snapID,
+				CreatedAt: time.Unix(1810000000, 0).UTC(), SourceBucket: "b", SourcePrefix: "k000", Entries: entries}))
+		case 5:
+			upload, err = s.CreateMultipartUpload("b", "mp", "application/octet-stream", nil)
+			mustOK(t, err)
+			_, err = s.UploadPart("b", "mp", upload, 1, genRandomBytes(int64(seed)*7+5, 5<<20+4096))
+			mustOK(t, err)
+		case 7:
+			_, err = s.UploadPart("b", "mp", upload, 2, body("mp2", gen))
+			mustOK(t, err)
+			cp := []completedPart{}
+			for _, p := range s.uploads[upload].parts {
+				cp = append(cp, completedPart{PartNumber: p.partNumber, ETag: p.etag})
+			}
+			slices.SortFunc(cp, func(a, b completedPart) int { return a.PartNumber - b.PartNumber })
+			_, _, err = s.CompleteMultipartUpload("b", "mp", upload, cp)
+			mustOK(t, err)
+			delete(want, "mp") // not compared by content
+		case 9:
+			mustOK(t, s.deleteSnapshot(snapID))
+		}
+		kind, class := "scheduled", "low"
+		switch epoch {
+		case 4, 11:
+			kind, class = "explicit", "explicit"
+		case 8, 9, 12:
+			class = "heavy"
+		}
+		if kind == "explicit" {
+			measure(epoch, kind, class, changed, func() { df49LifeExplicit(r, t) })
+		} else {
+			measure(epoch, kind, class, changed, func() { r.pass(t.Context()) })
+		}
+		if epoch%4 == 0 {
+			checkCurrent(epoch)
+		}
+	}
+	checkCurrent(99)
+	mustOK(t, s.Close())
+	s, err = OpenStore(dir)
+	mustOK(t, err)
+	checkCurrent(100)
+	v, err := s.Verify(true)
+	mustOK(t, err)
+	if !v.OK() {
+		t.Fatalf("deep verify: %+v", v.Issues)
+	}
+}

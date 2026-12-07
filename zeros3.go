@@ -31686,7 +31686,10 @@ func (d *graphDelta) root(sha [32]byte, id string, sign int64) {
 
 // graphMark advances the graph to this mark and returns the mark's result; a non-empty reason means the graph
 // could not be advanced (it is then dropped and the caller runs the full scan).
-func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport) (res reachabilityResult, why string) {
+//
+// With scan (an explicit pass's full scan of the same epoch, sound), the graph is advanced without its own reads
+// and checks (the scan read every manifest and checked every chunk) and must then equal the scan's live set.
+func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan *reachabilityResult) (res reachabilityResult, why string) {
 	g, c := s.graph, ep.cap
 	switch {
 	case g == nil:
@@ -31699,12 +31702,14 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport) (res 
 		return res, "authority or representations"
 	}
 	// The journal, validated as the full scan does.
-	_, _, nFrames, _, jerr := replayJournalRange(s.journal.log, 0, mk.jEnd, 0, false, nil)
-	res.JournalFramesChecked = nFrames
-	if jerr != nil {
-		return res, "journal"
+	if scan == nil {
+		_, _, nFrames, _, jerr := replayJournalRange(s.journal.log, 0, mk.jEnd, 0, false, nil)
+		res.JournalFramesChecked = nFrames
+		if jerr != nil {
+			return res, "journal"
+		}
+		res.JournalOK = true
 	}
-	res.JournalOK = true
 
 	// Snapshots, read and parsed every mark.
 	d := &graphDelta{mans: map[[32]byte]*graphManDelta{}, ids: map[string]int64{}}
@@ -31951,7 +31956,7 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport) (res 
 	// Chunk checks: newly live, outside the locator, transient; everything after a pack left the locator.
 	st := s.packSnap()
 	check := newDigestTable(len(fresh) + len(g.loose) + tr.chunks.len())
-	full := g.packsLost(st)
+	full := scan == nil && g.packsLost(st) // after a scan, g.packs stays: the next mark checks all if packs left
 	g.mu.RLock()
 	if full {
 		for i := range g.chunks.keys {
@@ -31979,11 +31984,13 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport) (res 
 		check.put(sum, tr.chunks.lens[i])
 	}
 	g.mu.RUnlock()
-	if bad := s.checkChunksParallel(check, false); len(bad) > 0 {
-		return res, "chunk check"
+	if scan == nil {
+		if bad := s.checkChunksParallel(check, false); len(bad) > 0 {
+			return res, "chunk check"
+		}
+		res.ChunksChecked = check.len()
+		rep.GraphChecks = check.len()
 	}
-	res.ChunksChecked = check.len()
-	rep.GraphChecks = check.len()
 	g.mu.Lock()
 	if full {
 		g.packs = graphPackSet(st)
@@ -32005,9 +32012,20 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport) (res 
 	}
 	g.mu.Unlock()
 
+	if scan != nil {
+		if why := graphAudit(g, tr, trIDs, scan); why != "" {
+			return res, why
+		}
+		res.graphLive = tr
+		res.graphRefs = func(id string) bool { return trIDs[id] || g.refUUID(id) }
+		return res, ""
+	}
+
 	// The rotation (DF48 bound): one slice of the live manifests is read again; each must still hash to its key
 	// and every chunk of its closure must be counted with its length. One slice of the generation's pages too.
+	// Only delta marks advance it, so every slice comes round within markMemoRotation of them.
 	rot := max(markMemoRotation, 1)
+	s.markPass++
 	slice := byte(s.markPass % uint64(rot))
 	type audit struct {
 		sha [32]byte
@@ -32059,6 +32077,50 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport) (res 
 	res.graphLive = tr
 	res.graphRefs = func(id string) bool { return trIDs[id] || g.refUUID(id) }
 	return res, ""
+}
+
+// graphAudit compares the graph plus this mark's transient roots with a full scan's live set: the same chunks
+// (with lengths), manifests and manifest UUIDs.
+func graphAudit(g *liveGraph, tr *liveSet, trIDs map[string]bool, scan *reachabilityResult) string {
+	g.mu.RLock()
+	defer g.mu.RUnlock()
+	inG := 0
+	for i, sum := range scan.tbl.keys {
+		if cnt, n := g.chunks.count(sum); cnt > 0 {
+			if n != scan.tbl.lens[i] {
+				return "audit: chunk length"
+			}
+			inG++
+		} else if p := tr.chunks.find(sum); p < 0 || tr.chunks.lens[p] != scan.tbl.lens[i] {
+			return "audit: chunk missing"
+		}
+	}
+	if inG != g.chunks.live {
+		return "audit: extra chunks"
+	}
+	inG = 0
+	for _, sum := range scan.manTbl.keys {
+		if g.mans.has(sum) {
+			inG++
+		} else if !tr.manifests.has(sum) {
+			return "audit: manifest missing"
+		}
+	}
+	if inG != g.mans.live {
+		return "audit: extra manifests"
+	}
+	inG = 0
+	for id := range scan.ReferencedManifests {
+		if g.refUUID(id) {
+			inG++
+		} else if !trIDs[id] {
+			return "audit: manifest UUID missing"
+		}
+	}
+	if inG != len(g.uuids)+len(g.oddIDs) {
+		return "audit: extra manifest UUIDs"
+	}
+	return ""
 }
 
 // graphFlip toggles sum in a parity set.
@@ -39029,16 +39091,35 @@ func (s *Store) markLive(ep *maintEpoch, mk *maintMark, opt MaintOptions, obs ro
 		return rr, nil
 	}
 	s.markMemo.Store(nil) // the graph replaces the memo
-	s.markPass++
 	why := "explicit"
 	if opt.reuse {
 		var rr reachabilityResult
-		if rr, why = s.graphMark(ep, mk, rep); why == "" {
+		if rr, why = s.graphMark(ep, mk, rep, nil); why == "" {
 			rep.GraphMark = "delta"
 			rep.GraphBytes = s.graph.bytes()
 			return rr, nil
 		}
 		s.graphDrop()
+	} else if s.graph != nil {
+		// An explicit pass marks by the full scan; the graph follows by its delta and must equal the scan.
+		rr, err := s.reachabilityScanOpts(reachOpts{mark: mk})
+		if err != nil || !rr.OK() {
+			s.graphDrop()
+			return rr, err
+		}
+		g, why := s.graphMark(ep, mk, rep, &rr)
+		if why != "" {
+			if strings.HasPrefix(why, "audit") {
+				log.Printf("zeros3: live graph: %s against the full scan; dropped", why)
+			}
+			s.graphDrop()
+			rep.GraphMark = "none: " + why
+			return rr, nil
+		}
+		rr.graphLive, rr.graphRefs = g.graphLive, g.graphRefs
+		rep.GraphMark = "audit"
+		rep.GraphBytes = s.graph.bytes()
+		return rr, nil
 	}
 	n := 0
 	if g := s.graph; g != nil {

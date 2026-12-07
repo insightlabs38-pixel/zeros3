@@ -166,6 +166,12 @@ func df49Check(t *testing.T, s *Store, name string, rr reachabilityResult) {
 			t.Fatalf("%s: manifest UUID %s live in the full scan, not in the mark", name, id)
 		}
 	}
+	df49CheckGraph(t, s, name, want)
+}
+
+// df49CheckGraph compares the graph's exact counts with the oracle's.
+func df49CheckGraph(t *testing.T, s *Store, name string, want df49Counts) {
+	t.Helper()
 	g := s.graph
 	if g == nil {
 		t.Fatalf("%s: no graph after the mark", name)
@@ -331,13 +337,30 @@ func TestDF49GraphMatchesFullScan(t *testing.T) {
 	for round := range 2 {
 		for _, st := range steps {
 			st.do()
+			rebuild := st.rebuild
+			if round == 1 { // an explicit mark first: it audits the delta against its full scan
+				rr, rep := df49Mark(t, s, false)
+				want := "audit"
+				if st.name == "reopen" {
+					want = "rebuild: explicit"
+				} else if st.rebuild {
+					want = "none: snapshot dropped"
+				}
+				if rep.GraphMark != want || rr.ManifestsReused != 0 {
+					t.Fatalf("%s: explicit mark %q reused %d, want %q", st.name, rep.GraphMark, rr.ManifestsReused, want)
+				}
+				if s.graph != nil {
+					df49Check(t, s, st.name+" explicit first", rr)
+				}
+				rebuild = s.graph == nil
+			}
 			for k := range markMemoRotation + 1 { // every rotation slice
 				rr, rep := df49Mark(t, s, true)
 				if !rr.OK() {
 					t.Fatalf("round %d %s: scheduled mark has issues: %+v", round, st.name, rr.Issues)
 				}
 				expect := "delta"
-				if k == 0 && st.rebuild {
+				if k == 0 && rebuild {
 					expect = "rebuild"
 				}
 				if !strings.HasPrefix(rep.GraphMark, expect) && !(round == 0 && st.name == "none" && k == 0) {
@@ -348,8 +371,11 @@ func TestDF49GraphMatchesFullScan(t *testing.T) {
 				}
 				df49Check(t, s, fmt.Sprintf("round %d %s mark %d", round, st.name, k), rr)
 			}
+			if round == 1 {
+				continue
+			}
 			rr, rep := df49Mark(t, s, false)
-			if rep.GraphMark != "rebuild: explicit" || rr.ManifestsReused != 0 {
+			if rep.GraphMark != "audit" || rr.ManifestsReused != 0 {
 				t.Fatalf("%s: explicit mark %q reused %d", st.name, rep.GraphMark, rr.ManifestsReused)
 			}
 			df49Check(t, s, st.name+" explicit", rr)
