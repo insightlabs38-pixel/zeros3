@@ -1,0 +1,34 @@
+=== RUN   TestMA312SlotEvidence
+MA312 8 0 0 objects=75 misses=[0 0 0 0] phase0_flags=0 all_flags=0 ev=0 bytes=7516160
+MA312 8 0 1 objects=75 misses=[0 0 0 0] phase0_flags=0 all_flags=0 ev=0 bytes=7516160
+MA312 8 0 2 objects=75 misses=[0 0 0 0] phase0_flags=0 all_flags=0 ev=0 bytes=7516160
+MA312 8 1 0 objects=75 misses=[440 440 440 440] phase0_flags=0 all_flags=0 ev=297 bytes=7725056
+MA312 8 1 1 objects=75 misses=[440 107 0 0] phase0_flags=350 all_flags=457 ev=87 bytes=7917568
+MA312 8 1 2 objects=75 misses=[440 440 7 0] phase0_flags=0 all_flags=432 ev=146 bytes=7917568
+MA312 8 2 0 objects=75 misses=[440 7 0 0] phase0_flags=0 all_flags=0 ev=69 bytes=8286208
+MA312 8 2 1 objects=75 misses=[440 440 0 0] phase0_flags=350 all_flags=715 ev=142 bytes=8286208
+MA312 8 2 2 objects=75 misses=[440 7 0 0] phase0_flags=0 all_flags=0 ev=69 bytes=8286208
+MA312 8 3 0 objects=75 misses=[222 440 440 440] phase0_flags=0 all_flags=0 ev=255 bytes=8216576
+MA312 8 3 1 objects=75 misses=[222 261 0 0] phase0_flags=9 all_flags=214 ev=78 bytes=7909376
+MA312 8 3 2 objects=75 misses=[222 365 0 0] phase0_flags=0 all_flags=157 ev=95 bytes=7708672
+MA312 8 4 0 objects=75 misses=[389 440 53 0] phase0_flags=0 all_flags=0 ev=143 bytes=8216576
+MA312 8 4 1 objects=75 misses=[389 49 389 0] phase0_flags=293 all_flags=608 ev=131 bytes=8015872
+MA312 8 4 2 objects=75 misses=[389 417 382 0] phase0_flags=0 all_flags=355 ev=190 bytes=8015872
+MA312 32 0 0 objects=298 misses=[0 0 0 0] phase0_flags=0 all_flags=0 ev=0 bytes=30171136
+MA312 32 0 1 objects=298 misses=[0 0 0 0] phase0_flags=0 all_flags=0 ev=0 bytes=30171136
+MA312 32 0 2 objects=298 misses=[0 0 0 0] phase0_flags=0 all_flags=0 ev=0 bytes=30171136
+MA312 32 1 0 objects=298 misses=[1767 1767 1767 1767] phase0_flags=0 all_flags=0 ev=1178 bytes=31752192
+MA312 32 1 1 objects=298 misses=[1767 407 0 0] phase0_flags=1454 all_flags=1861 ev=337 bytes=33157120
+MA312 32 1 2 objects=298 misses=[1767 1767 11 0] phase0_flags=0 all_flags=1589 ev=570 bytes=33157120
+MA312 32 2 0 objects=298 misses=[1767 7 0 0] phase0_flags=0 all_flags=0 ev=268 bytes=33382400
+MA312 32 2 1 objects=298 misses=[1767 1767 0 0] phase0_flags=1454 all_flags=2923 ev=572 bytes=32595968
+MA312 32 2 2 objects=298 misses=[1767 7 0 0] phase0_flags=0 all_flags=0 ev=268 bytes=33382400
+MA312 32 3 0 objects=298 misses=[880 1767 1767 1767] phase0_flags=0 all_flags=0 ev=1039 bytes=30580736
+MA312 32 3 1 objects=298 misses=[880 801 0 0] phase0_flags=9 all_flags=704 ev=269 bytes=31580160
+MA312 32 3 2 objects=298 misses=[880 1767 223 0] phase0_flags=0 all_flags=1039 ev=468 bytes=31580160
+MA312 32 4 0 objects=298 misses=[1551 1767 187 0] phase0_flags=0 all_flags=0 ev=567 bytes=32665600
+MA312 32 4 1 objects=298 misses=[1551 0 1590 0] phase0_flags=1205 all_flags=2433 ev=501 bytes=32665600
+MA312 32 4 2 objects=298 misses=[1551 1767 1569 0] phase0_flags=0 all_flags=1439 ev=800 bytes=32055296
+--- PASS: TestMA312SlotEvidence (2.81s)
+PASS
+ok  	command-line-arguments	2.822s
