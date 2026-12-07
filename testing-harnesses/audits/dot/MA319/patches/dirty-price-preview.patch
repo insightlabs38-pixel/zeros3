@@ -1,0 +1,64 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -11794,7 +11794,17 @@
+ 
+ // lzrcEncoder holds one coder's reusable state: match finder tables over the
+ // window (dictionary then block), the optimal-parse nodes and price tables.
++const (
++	lzrcNormalPrice319 = 1 << iota
++	lzrcRepPrice319
++	lzrcDistPrice319
++)
++
+ type lzrcEncoder struct {
++	// Dirty groups since the last scheduled price refresh. Coding a
++	// literal or a one-byte repeat cannot change these tables.
++	priceDirty319 uint8
++
+ 	lzrcModel
+ 	rc   rcEnc
+ 	win  []byte
+@@ -11906,6 +11916,7 @@
+ }
+ 
+ func (e *lzrcEncoder) reset() {
++	e.priceDirty319 = lzrcNormalPrice319 | lzrcRepPrice319 | lzrcDistPrice319
+ 	if e.dictModel != nil {
+ 		e.lzrcModel = *e.dictModel
+ 	} else {
+@@ -12091,8 +12102,17 @@
+ }
+ 
+ func (e *lzrcEncoder) updatePrices() {
+-	lenPriceTable(&e.lenPrices, &e.p.mlen)
+-	lenPriceTable(&e.repLenPrices, &e.p.rlen)
++	dirty := e.priceDirty319
++	e.priceDirty319 = 0
++	if dirty&lzrcNormalPrice319 != 0 {
++		lenPriceTable(&e.lenPrices, &e.p.mlen)
++	}
++	if dirty&lzrcRepPrice319 != 0 {
++		lenPriceTable(&e.repLenPrices, &e.p.rlen)
++	}
++	if dirty&lzrcDistPrice319 == 0 {
++		return
++	}
+ 	for ls := range lzrcLenStates {
+ 		for slot := uint32(0); slot < 64; slot++ {
+ 			s := rcTreePrice(e.p.slot[ls][:], 6, slot)
+@@ -12388,6 +12408,7 @@
+ 			e.rc.bit(&p.isRep0Long[st<<lzrcPosBits+ps], 0)
+ 			e.state = lzrcShortState(st)
+ 		case o.op == lzrcOpMatch:
++			e.priceDirty319 |= lzrcNormalPrice319 | lzrcDistPrice319
+ 			e.rc.bit(&p.isMatch[st<<lzrcPosBits+ps], 1)
+ 			e.rc.bit(&p.isRep[st], 0)
+ 			e.rc.length(&p.mlen, o.len-lzrcMinMatch, ps)
+@@ -12425,6 +12446,7 @@
+ 				copy(e.reps[1:r+1], e.reps[:r])
+ 				e.reps[0] = v
+ 			}
++			e.priceDirty319 |= lzrcRepPrice319
+ 			e.rc.length(&p.rlen, o.len-lzrcMinMatch, ps)
+ 			e.state = lzrcRepState(st)
+ 		}
