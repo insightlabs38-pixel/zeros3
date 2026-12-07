@@ -1,5 +1,5 @@
 # Audit checkpoint
-- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T01:54:00Z; lease until 2026-12-07T02:39:00Z.
-- Selected exact MA276 on closed DF46: 7a814bf38b7d166fe128b638699cce9319b21a8a073cc3a70df36ec8e1b564e0.
-- MA280 complete: actual exact ext4 vector writes, mixed scope and portability prevent default.
-- MA281 bounded batch locator window and target sizing checks. DF47 no explicit close yet.
+- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T01:56:28Z; lease until 2026-12-07T02:41:28Z.
+- Selected exact MA281 on closed DF46: 83305bb7cc42ff0e1e3d17320d6071176224082ac4e7dd3e8ad949632fa3621b.
+- MA281 complete: native nonwriting group locator allocations bounded, exact/failure/race qualified.
+- MA282 native distribution observation, LR167 batching/metadata research; DF47 authority/static still active until explicit close.

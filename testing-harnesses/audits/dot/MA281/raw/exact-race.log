@@ -1,0 +1,30 @@
+=== RUN   TestFB03_LocMergeSegments
+--- PASS: TestFB03_LocMergeSegments (2.43s)
+=== RUN   TestP1C_GroupCommitSharesOneWriteAndFsync
+--- PASS: TestP1C_GroupCommitSharesOneWriteAndFsync (0.04s)
+=== RUN   TestP1C_BatchFailureLeavesAcknowledgedDataAndNoPartialState
+=== RUN   TestP1C_BatchFailureLeavesAcknowledgedDataAndNoPartialState/fsync-error
+=== RUN   TestP1C_BatchFailureLeavesAcknowledgedDataAndNoPartialState/short-write
+--- PASS: TestP1C_BatchFailureLeavesAcknowledgedDataAndNoPartialState (0.13s)
+    --- PASS: TestP1C_BatchFailureLeavesAcknowledgedDataAndNoPartialState/fsync-error (0.07s)
+    --- PASS: TestP1C_BatchFailureLeavesAcknowledgedDataAndNoPartialState/short-write (0.06s)
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/partial-record-header
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/header-without-payload
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/header-and-partial-payload
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/complete-record-wrong-digest
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/zero-filled-hole
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/absurd-length
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/garbage
+--- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords (1.13s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/partial-record-header (0.06s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/header-without-payload (0.06s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/header-and-partial-payload (0.14s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/complete-record-wrong-digest (0.07s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/zero-filled-hole (0.05s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/absurd-length (0.47s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/garbage (0.27s)
+=== RUN   TestP1C_ReadersNeverSeeMissingOffsetsAcrossSeal
+--- PASS: TestP1C_ReadersNeverSeeMissingOffsetsAcrossSeal (1.78s)
+PASS
+ok  	zeros3	6.541s

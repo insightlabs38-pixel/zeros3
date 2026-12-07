@@ -81,3 +81,5 @@ MA271 extends MA269 with immediate no-handle CAS proof propagation only on a ser
 MA273 extends MA271 by using the single freshly hashed chunk as the serial whole-object SHA only when actual EOF and an empty read buffer prove it is the full object. Selected SHA-256: `d1a68c6f0fd82ef53566ddc62531ba71a3033e40b1a3b00a15eb94b9cbce0c32`. Apply [MA273](MA273/patches/selected.patch) after MA271; the ingest pipeline and all other SHA paths are unchanged.
 
 MA276 extends MA273 by reassociating the frozen Gear recurrence over four bytes without changing first-match ordering or returned state. Selected SHA-256: `7a814bf38b7d166fe128b638699cce9319b21a8a073cc3a70df36ec8e1b564e0`. Apply [MA276](MA276/patches/selected.patch) after MA273. All CDC boundaries and format identity remain unchanged.
+
+MA281 extends MA276 by processing segment locator queries in bounded eight-record windows over borrowed digest pointers, holding the old accepted-byte and publication rules. Selected SHA-256: `83305bb7cc42ff0e1e3d17320d6071176224082ac4e7dd3e8ad949632fa3621b`. Apply [MA281](MA281/patches/selected.patch) after MA276. No physical or wire format change.

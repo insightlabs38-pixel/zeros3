@@ -1,0 +1,45 @@
+package main
+
+func (st *packState) bestManyPtrs281(sums []*[32]byte, out []*locRec) {
+	var keys [locBatch]*[32]byte
+	var which [locBatch]int
+	var got [locBatch]*locRec
+	for base := 0; base < len(sums); base += locBatch {
+		n := min(locBatch, len(sums)-base)
+		best := out[base : base+n]
+		clear(best)
+		for _, ix := range st.levels {
+			m := 0
+			for k := range n {
+				if best[k] == nil || best[k].tier() != tierHot {
+					keys[m], which[m] = sums[base+k], k
+					m++
+				}
+			}
+			if m == 0 {
+				break
+			}
+			if ix.run != nil {
+				ix.run.run.stats.RowBatches.Add(1)
+				for q := range m {
+					if r := st.runFind(ix.run, keys[q]); r != nil {
+						if k := which[q]; best[k] == nil || r.tier() < best[k].tier() {
+							best[k] = r
+						}
+					}
+				}
+				continue
+			}
+			ix.findN(keys[:m], got[:m])
+			for q := range m {
+				r := got[q]
+				if r != nil && !st.recLive(r) {
+					r = st.find(ix, keys[q]) // a retired primary: its surviving copy, if any
+				}
+				if k := which[q]; r != nil && (best[k] == nil || r.tier() < best[k].tier()) {
+					best[k] = r
+				}
+			}
+		}
+	}
+}

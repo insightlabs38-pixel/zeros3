@@ -1,0 +1,113 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -5162,6 +5162,17 @@
+ // bestMany sets out[i] = best(&sums[i]) for every i, locBatch digests at a
+ // time (len(out) >= len(sums)).
+ func (st *packState) bestMany(sums [][32]byte, out []*locRec) {
++	var ptrs [locBatch]*[32]byte
++	for base := 0; base < len(sums); base += locBatch {
++		n := min(locBatch, len(sums)-base)
++		for i := 0; i < n; i++ {
++			ptrs[i] = &sums[base+i]
++		}
++		st.bestManyPtrs281(ptrs[:n], out[base:base+n])
++	}
++}
++
++func (st *packState) bestManyPtrs281(sums []*[32]byte, out []*locRec) {
+ 	var keys [locBatch]*[32]byte
+ 	var which [locBatch]int
+ 	var got [locBatch]*locRec
+@@ -5173,7 +5184,7 @@
+ 			m := 0
+ 			for k := range n {
+ 				if best[k] == nil || best[k].tier() != tierHot {
+-					keys[m], which[m] = &sums[base+k], k
++					keys[m], which[m] = sums[base+k], k
+ 					m++
+ 				}
+ 			}
+@@ -14785,43 +14796,28 @@
+ 	if len(batch) > 1 || len(batch[0].recs) > 1 {
+ 		pend = make(map[[32]byte]struct{}, 8)
+ 	}
+-	// One interleaved locator pass over the batch's digests (F3-LOC-07).
+-	var sumBuf [64][32]byte
+-	var heldBuf [64]*locRec
+-	sums := sumBuf[:0]
+-	for _, r := range batch {
+-		for _, rec := range r.recs {
+-			sums = append(sums, rec.sum)
+-		}
+-	}
+-	held := heldBuf[:0]
+-	if len(sums) > len(heldBuf) {
+-		held = make([]*locRec, len(sums))
+-	} else {
+-		held = heldBuf[:len(sums)]
+-	}
+-	m.s.packSnap().bestMany(sums, held)
+-	// Size and rotate for records that will actually be appended. A batch
+-	// dominated by known content must not reserve the request's full bytes
+-	// or seal an otherwise writable segment.
++	// Probe the same immutable locator snapshot in bounded windows. Each
++	// digest is already in the caller-owned record; large groups need not
++	// materialize every digest and lookup result before accepting records.
++	st := m.s.packSnap()
++	var recordWindow [locBatch]*segRecord
++	var keyWindow [locBatch]*[32]byte
++	var held [locBatch]*locRec
+ 	var acceptedInline [64]*segRecord
+ 	accepted := acceptedInline[:0]
+ 	appendBytes := int64(0)
+-	i := -1
+-	for _, r := range batch {
+-		for j := range r.recs {
+-			rec := &r.recs[j]
+-			i++
++	consider := func(n int) error {
++		st.bestManyPtrs281(keyWindow[:n], held[:n])
++		for i := 0; i < n; i++ {
++			rec := recordWindow[i]
+ 			if pend != nil {
+ 				if _, dup := pend[rec.sum]; dup {
+ 					continue
+ 				}
+ 			}
+ 			if held[i] != nil {
+-				// already durable in a published pack or segment. A loose copy
+-				// published since the sink checked is not looked for here: that
+-				// race only costs a second copy, and a stat per new record
+-				// would sit inside every group commit (F2-CAS-01 risk note).
++				// Already durable at the captured snapshot. A newly published
++				// loose copy is intentionally not probed again here.
+ 				continue
+ 			}
+ 			if len(rec.data) > maxPackedChunkBytes {
+@@ -14833,6 +14829,26 @@
+ 				pend[rec.sum] = struct{}{}
+ 			}
+ 		}
++		return nil
++	}
++	n := 0
++	for _, r := range batch {
++		for j := range r.recs {
++			rec := &r.recs[j]
++			recordWindow[n], keyWindow[n] = rec, &rec.sum
++			n++
++			if n == locBatch {
++				if err := consider(n); err != nil {
++					return err
++				}
++				n = 0
++			}
++		}
++	}
++	if n != 0 {
++		if err := consider(n); err != nil {
++			return err
++		}
+ 	}
+ 	if len(accepted) == 0 {
+ 		m.nBatches.Add(1)
