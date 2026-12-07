@@ -1,0 +1,64 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -139959,16 +139959,23 @@
+ 	if members == nil && ndig*32 > uint64(len(b)) || members != nil && ndig != uint64(len(members)) {
+ 		return nil, repPQrecipeErr("%d members do not fit", ndig)
+ 	}
+-	node := func(has bool, total *uint64) []repPQnodeMember {
++	node := func(has bool, total *uint64) (wire []repPQnodeMember, resolved []repPQnodeRef) {
+ 		if !has {
+-			return nil
++			return nil, nil
+ 		}
+ 		n := r.uv(1 << 22)
+ 		if n > uint64(len(b)-r.pos) {
+ 			r.fail("%d stream nodes in %d bytes", n, len(b)-r.pos)
+-			return nil
++			return nil, nil
++		}
++		// Native split readers have the immutable member table already.
++		// Keep only resolved refs there; generic wire parsing still
++		// preserves member ordinals for re-marshaling.
++		if members == nil {
++			wire = make([]repPQnodeMember, 0, n)
++		} else {
++			resolved = make([]repPQnodeRef, 0, n)
+ 		}
+-		out := make([]repPQnodeMember, 0, n)
+ 		for i := uint64(0); i < n && r.err == nil; i++ {
+ 			m := r.uv(ndig)
+ 			if m >= ndig {
+@@ -139977,12 +139984,19 @@
+ 			it := r.uv(1 << 60)
+ 			if it > math.MaxUint64-*total {
+ 				r.fail("stream item total overflow")
+-				return nil
++				return nil, nil
+ 			}
+ 			*total += it
+-			out = append(out, repPQnodeMember{int(m), it})
++			if r.err != nil {
++				break
++			}
++			if members == nil {
++				wire = append(wire, repPQnodeMember{int(m), it})
++			} else {
++				resolved = append(resolved, repPQnodeRef{members[m].SHA, it})
++			}
+ 		}
+-		return out
++		return wire, resolved
+ 	}
+ 	var vtot, ltot []uint64
+ 	// A column requires at least its physical type, length varint and flags.
+@@ -140002,8 +140016,8 @@
+ 			r.fail("column %d: type %d, max definition level %d", i, c.Phys, c.MaxDef)
+ 		}
+ 		var vt, lt uint64
+-		c.Vm = node(c.HasV, &vt)
+-		c.Lm = node(c.HasL, &lt)
++		c.Vm, c.V.nodes = node(c.HasV, &vt)
++		c.Lm, c.L.nodes = node(c.HasL, &lt)
+ 		vtot, ltot = append(vtot, vt), append(ltot, lt)
+ 		out.Cols = append(out.Cols, c)
+ 	}
