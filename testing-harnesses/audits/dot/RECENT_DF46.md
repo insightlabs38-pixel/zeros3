@@ -57,3 +57,5 @@ MA247 extends MA246 by removing a verbose-only lookup map from the default inspe
 MA248 extends MA247 by using reused exact per-prefix maps for large object diffs. Selected SHA-256: `a96d0c3d7cd3ca0cfcb73a7132ce8d6c5468cc8346ee2ed7be2fb2d75929d02e`. Apply [MA248](MA248/patches/selected.patch) after MA247. Keep the reference maps on small or concentrated inputs.
 
 MA249 extends MA248 by treating sharing totals as unavailable when the signed descriptor and reachability responses both name known but different versions. Selected SHA-256: `69d4b3ac640df493398be7b353c1f67ab52f1fa1114c7f2ce6cf1e48a920016d`. Apply [MA249](MA249/patches/selected.patch) after MA248. It does not imply cross-root snapshot isolation.
+
+MA250 extends MA249 by comparing parsed descriptors without extra temporary metadata sorts. Selected SHA-256: `aacaab9465b046df366caa028af80e958d5c99839c9d92a817691902e8d35ec1`. Apply [MA250](MA250/patches/selected.patch) after MA249. No authority, ETag, destination-precondition, or wire-format change.

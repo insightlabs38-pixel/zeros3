@@ -1,0 +1,39 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -147137,3 +147137,36 @@
+ 	}
+ 	return (snapshotPortable178{payload: p}).sum(), nil
+ }
++
++func descriptorMatchesDescribed250(d syncObjectDescriptor, other syncIdentity) (bool, bool) {
++	if !other.known {
++		return false, false
++	}
++	sha, e := decodeHexSHA256(d.ObjectSHA256)
++	if e != nil {
++		return false, false
++	}
++	if sha != other.sha || d.Size != other.size || cmp.Or(d.ContentType, "application/octet-stream") != other.contentType || len(d.Metadata) != len(other.metadata) {
++		return false, true
++	}
++	for i, kv := range other.metadata {
++		if i > 0 && other.metadata[i-1].Key >= kv.Key {
++			return false, true
++		}
++		if v, ok := d.Metadata[kv.Key]; !ok || v != kv.Value {
++			return false, true
++		}
++	}
++	return true, true
++}
++func descriptorsMatch250(a, b syncObjectDescriptor) (bool, bool) {
++	x, e := decodeHexSHA256(a.ObjectSHA256)
++	if e != nil {
++		return false, false
++	}
++	y, e := decodeHexSHA256(b.ObjectSHA256)
++	if e != nil {
++		return false, false
++	}
++	return x == y && a.Size == b.Size && cmp.Or(a.ContentType, "application/octet-stream") == cmp.Or(b.ContentType, "application/octet-stream") && maps.Equal(a.Metadata, b.Metadata), true
++}

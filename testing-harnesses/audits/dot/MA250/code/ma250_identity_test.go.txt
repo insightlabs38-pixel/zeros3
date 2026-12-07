@@ -1,0 +1,118 @@
+package main
+
+import (
+	"crypto/sha256"
+	"fmt"
+	"maps"
+	"math/rand"
+	"runtime"
+	"testing"
+	"time"
+)
+
+type ma250Result struct{ same, known bool }
+
+func TestMA250IdentityMatrix(t *testing.T) {
+	for _, shape := range []string{"missing-dst", "missing-sha", "sha-diff", "size-diff", "normalize", "metadata-diff", "exact"} {
+		for _, n := range []int{0, 4, 32, 4096} {
+			a := syncObjectDescriptor{Size: 65537, ContentType: "", ObjectSHA256: fmt.Sprintf("%x", sha256.Sum256([]byte("object"))), Metadata: map[string]string{}}
+			for i := range n {
+				a.Metadata[fmt.Sprintf("tag%05d", i)] = fmt.Sprintf("data%05d", i)
+			}
+			b := a
+			b.ContentType = "application/octet-stream"
+			b.Metadata = maps.Clone(a.Metadata)
+			switch shape {
+			case "missing-sha":
+				b.ObjectSHA256 = ""
+			case "sha-diff":
+				b.ObjectSHA256 = fmt.Sprintf("%x", sha256.Sum256([]byte("other")))
+			case "size-diff":
+				b.Size++
+			case "metadata-diff":
+				b.Metadata["tag00000"] = "different"
+			}
+			mk := func() syncIdentity {
+				if shape == "missing-dst" {
+					return syncIdentity{}
+				}
+				return descriptorIdentity(b)
+			}
+			want, known := descriptorIdentity(a).match(mk())
+			dst := mk()
+			for rep := range 7 {
+				for i := range 6 {
+					m := (rep + i) % 6
+					runtime.GC()
+					var p, q runtime.MemStats
+					runtime.ReadMemStats(&p)
+					now := time.Now()
+					var eq, k bool
+					switch m {
+					case 0, 5:
+						eq, k = descriptorIdentity(a).match(mk())
+					case 1:
+						if shape != "missing-dst" {
+							eq, k = descriptorIdentity(a).match(mk())
+						}
+					case 2:
+						eq, k = descriptorMatchesDescribed250(a, mk())
+					case 3:
+						if shape != "missing-dst" {
+							eq, k = descriptorsMatch250(a, b)
+						}
+					case 4:
+						eq, k = descriptorMatchesDescribed250(a, dst)
+					}
+					ns := time.Since(now).Nanoseconds()
+					runtime.ReadMemStats(&q)
+					if eq != want || k != known {
+						t.Fatal(shape, n, m, eq, k, want, known)
+					}
+					fmt.Printf("MA250 %s %d %d %d %d %d %d\n", shape, n, rep, m, q.TotalAlloc-p.TotalAlloc, q.Mallocs-p.Mallocs, ns)
+				}
+			}
+		}
+	}
+	r := rand.New(rand.NewSource(250))
+	for i := range 4096 {
+		a := syncObjectDescriptor{Size: 123, ContentType: "", ObjectSHA256: fmt.Sprintf("%x", sha256.Sum256([]byte("object"))), Metadata: map[string]string{}}
+		for j := range r.Intn(12) {
+			a.Metadata[fmt.Sprint(j)] = fmt.Sprint(r.Intn(9))
+		}
+		b := a
+		b.Metadata = maps.Clone(a.Metadata)
+		if i%3 == 0 {
+			b.Metadata["0"] = "another"
+		}
+		if i%5 == 0 {
+			b.ObjectSHA256 = "unknown"
+		}
+		if i%11 == 0 {
+			a.Metadata = nil
+		}
+		if i%13 == 0 {
+			b.ContentType = "application/json"
+		}
+		if i%17 == 0 {
+			b.ContentType = "application/octet-stream"
+		}
+		dst := descriptorIdentity(b)
+		if i%7 == 0 && len(dst.metadata) > 1 {
+			dst.metadata[0], dst.metadata[1] = dst.metadata[1], dst.metadata[0]
+		}
+		if i%19 == 0 && len(dst.metadata) > 1 {
+			dst.metadata[0] = dst.metadata[1]
+		}
+		e, k := descriptorIdentity(a).match(dst)
+		x, y := descriptorMatchesDescribed250(a, dst)
+		if e != x || k != y {
+			t.Fatal(i, e, k, x, y)
+		}
+		e, k = descriptorIdentity(a).match(descriptorIdentity(b))
+		x, y = descriptorsMatch250(a, b)
+		if e != x || k != y {
+			t.Fatal(i, e, k, x, y)
+		}
+	}
+}

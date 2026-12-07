@@ -1,0 +1,95 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -50143,6 +50143,41 @@
+ 	return newSyncIdentity(d.ObjectSHA256, d.Size, d.ContentType, sortedMetadataKV(d.Metadata))
+ }
+ 
++// Match a descriptor against a canonical owned identity without sorting
++// the descriptor metadata or allocating an intermediate identity.
++func descriptorMatchesDescribed250(d syncObjectDescriptor, other syncIdentity) (bool, bool) {
++	if !other.known {
++		return false, false
++	}
++	sha, e := decodeHexSHA256(d.ObjectSHA256)
++	if e != nil {
++		return false, false
++	}
++	if sha != other.sha || d.Size != other.size || cmp.Or(d.ContentType, "application/octet-stream") != other.contentType || len(d.Metadata) != len(other.metadata) {
++		return false, true
++	}
++	for i, kv := range other.metadata {
++		if i > 0 && other.metadata[i-1].Key >= kv.Key {
++			return false, true
++		}
++		if v, ok := d.Metadata[kv.Key]; !ok || v != kv.Value {
++			return false, true
++		}
++	}
++	return true, true
++}
++func descriptorsMatch250(a, b syncObjectDescriptor) (bool, bool) {
++	x, e := decodeHexSHA256(a.ObjectSHA256)
++	if e != nil {
++		return false, false
++	}
++	y, e := decodeHexSHA256(b.ObjectSHA256)
++	if e != nil {
++		return false, false
++	}
++	return x == y && a.Size == b.Size && cmp.Or(a.ContentType, "application/octet-stream") == cmp.Or(b.ContentType, "application/octet-stream") && maps.Equal(a.Metadata, b.Metadata), true
++}
++
+ // match reports whether both identities are known and whether they are
+ // then equivalent.
+ func (a syncIdentity) match(b syncIdentity) (equivalent, known bool) {
+@@ -54654,7 +54689,7 @@
+ 	// since I looked" precondition. Without IfUnchanged an ordinary rerun
+ 	// still publishes a new version, and create-only still republishes an
+ 	// equivalent destination, as before (ADR-POL-01 pending).
+-	equivalent, known := descriptorIdentity(desc).match(destID)
++	equivalent, known := descriptorMatchesDescribed250(desc, destID)
+ 	pre := syncPrecondition{expectAbsent: true}
+ 	action := destActionPublish
+ 	if cfg.DestMustBeAbsent {
+@@ -54778,7 +54813,7 @@
+ 		export.KnownComponents = dst.AuthorityComponents[:min(len(dst.AuthorityComponents), maxAuthAdvertisedComponents)]
+ 		export.KnownBases = dst.AuthorityBases[:min(len(dst.AuthorityBases), maxAuthAdvertisedBases)]
+ 		if dst.Authoritative {
+-			if same, _ := descriptorIdentity(dst).match(descriptorIdentity(p.desc)); same {
++			if same, _ := descriptorsMatch250(dst, p.desc); same {
+ 				return syncStats{LogicalBytes: p.desc.Size, TotalChunks: len(p.desc.Chunks), BytesAvoided: p.desc.Size, Unchanged: 1}, true, nil
+ 			}
+ 			export.KnownBase = dst.ObjectSHA256
+@@ -55027,7 +55062,7 @@
+ 	// commit still atomically rejects a later writer. Ordinary sync is unchanged.
+ 	if errors.Is(commitErr, errSyncRemoteConflict) && cfg.DestMustBeAbsent {
+ 		exists, etag, destID, descErr := describeSyncDestination(cfg.Dest)
+-		equivalent, known := descriptorIdentity(p.desc).match(destID)
++		equivalent, known := descriptorMatchesDescribed250(p.desc, destID)
+ 		switch {
+ 		case descErr != nil:
+ 			commitErr = descErr
+@@ -58020,9 +58055,11 @@
+ 				markFailure(i, err)
+ 				continue
+ 			}
+-			if same, _ := descriptorIdentity(desc).match(descriptorIdentity(previous)); cfg.IfUnchanged && same {
+-				skipped = append(skipped, desc)
+-				continue
++			if cfg.IfUnchanged {
++				if same, _ := descriptorsMatch250(desc, previous); same {
++					skipped = append(skipped, desc)
++					continue
++				}
+ 			}
+ 			commit.ExpectedETag = previous.ETag
+ 		}
+@@ -60127,7 +60164,7 @@
+ 	if err != nil {
+ 		return syncStats{}, fmt.Errorf("restore: %w", err)
+ 	}
+-	equivalent, known := descriptorIdentity(desc).match(destID)
++	equivalent, known := descriptorMatchesDescribed250(desc, destID)
+ 	var pre syncPrecondition
+ 	switch {
+ 	case !exists:

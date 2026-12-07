@@ -1,0 +1,7 @@
+# MA250 complete: compare descriptor identity without temporary sorts
+
+**Selected ordinary DF46 overlay.** Replicate and restore frequently materialized a sorted source metadata vector to compare it to a destination. The descriptor-to-canonical path uses the existing owned destination vector and a source map; it refuses out-of-order or duplicate vector targets exactly as the original comparison did. The descriptor-to-descriptor path compares maps directly. Missing or malformed hashes stay unknown; type normalization, hashes, lengths, ETags, preconditions and published bytes are unchanged. Native batch does no unused identity work when IfUnchanged is disabled.
+
+1,176 interleaved comparisons across 28 shapes and 4,096 randomized identity pairs, including nil maps, absent SHA, default content type, deltas and malformed vectors. Matching four-tag descriptors used 384→0 temporary bytes for comparison; 32 tags 3,328→0; 4,096-tag stress case 393,216→0. Existing owned identity matching only removes the source-side allocation; when the destination is built in the measured operation, 4096 tags cost 196,608 B versus 393,216 B for creating both. No network throughput claim.
+
+49 normal and 24 focused race tests qualified the actual patch, including 1,000-object restore and native batch, signed preconditions, and actual compatibility with a historical binary. Standalone build and vet passed. The initial historical tests lacked a Git object pointer; archive preserves that failure and the corrected clean results.
