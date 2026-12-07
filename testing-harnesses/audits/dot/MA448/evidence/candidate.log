@@ -1,0 +1,81 @@
+=== RUN   TestLR234AuthorityBasisRangeCost
+=== RUN   TestLR234AuthorityBasisRangeCost/lua
+LR234 {"alloc_B":471040,"amortized_B":1286768,"family":"lua","name":"process_cache_cold_true","p50_ns":2155231,"p95_ns":2968094,"part":0,"pass":0}
+LR234 {"alloc_B":475136,"amortized_B":977426,"family":"lua","name":"process_cache_cold_true","p50_ns":2105357,"p95_ns":3925541,"part":32768,"pass":0}
+LR234 {"alloc_B":479232,"amortized_B":947991,"family":"lua","name":"process_cache_cold_true","p50_ns":2350490,"p95_ns":10591127,"part":8192,"pass":0}
+LR234 {"alloc_B":471040,"amortized_B":1046153,"family":"lua","name":"process_cache_cold_false","p50_ns":1717632,"p95_ns":3186808,"part":0,"pass":0}
+LR234 {"alloc_B":475136,"amortized_B":822303,"family":"lua","name":"process_cache_cold_false","p50_ns":1607935,"p95_ns":2665916,"part":32768,"pass":0}
+LR234 {"alloc_B":479232,"amortized_B":766154,"family":"lua","name":"process_cache_cold_false","p50_ns":1665135,"p95_ns":3104484,"part":8192,"pass":0}
+LR234 {"alloc_B":475136,"amortized_B":947380,"family":"lua","name":"process_cache_cold_true","p50_ns":2224122,"p95_ns":4032548,"part":32768,"pass":1}
+LR234 {"alloc_B":479232,"amortized_B":931822,"family":"lua","name":"process_cache_cold_true","p50_ns":2249258,"p95_ns":3642991,"part":8192,"pass":1}
+LR234 {"alloc_B":471040,"amortized_B":1271404,"family":"lua","name":"process_cache_cold_true","p50_ns":2340545,"p95_ns":3901454,"part":0,"pass":1}
+LR234 {"alloc_B":475136,"amortized_B":807068,"family":"lua","name":"process_cache_cold_false","p50_ns":1693722,"p95_ns":8074690,"part":32768,"pass":1}
+LR234 {"alloc_B":479232,"amortized_B":734641,"family":"lua","name":"process_cache_cold_false","p50_ns":1582332,"p95_ns":2849277,"part":8192,"pass":1}
+LR234 {"alloc_B":471040,"amortized_B":1048409,"family":"lua","name":"process_cache_cold_false","p50_ns":1746074,"p95_ns":2658124,"part":0,"pass":1}
+LR234 {"alloc_B":479232,"amortized_B":930329,"family":"lua","name":"process_cache_cold_true","p50_ns":2314309,"p95_ns":3733019,"part":8192,"pass":2}
+LR234 {"alloc_B":471040,"amortized_B":1248390,"family":"lua","name":"process_cache_cold_true","p50_ns":2368475,"p95_ns":3639521,"part":0,"pass":2}
+LR234 {"alloc_B":475136,"amortized_B":942443,"family":"lua","name":"process_cache_cold_true","p50_ns":2150813,"p95_ns":2976264,"part":32768,"pass":2}
+LR234 {"alloc_B":479232,"amortized_B":745818,"family":"lua","name":"process_cache_cold_false","p50_ns":1729900,"p95_ns":11041601,"part":8192,"pass":2}
+LR234 {"alloc_B":471040,"amortized_B":1026847,"family":"lua","name":"process_cache_cold_false","p50_ns":1823499,"p95_ns":3016770,"part":0,"pass":2}
+LR234 {"alloc_B":475136,"amortized_B":804766,"family":"lua","name":"process_cache_cold_false","p50_ns":1753605,"p95_ns":2680938,"part":32768,"pass":2}
+=== RUN   TestLR234AuthorityBasisRangeCost/nginx
+LR234 {"alloc_B":1388544,"amortized_B":1884620,"family":"nginx","name":"process_cache_cold_true","p50_ns":3739485,"p95_ns":9973352,"part":0,"pass":0}
+LR234 {"alloc_B":1392640,"amortized_B":1584633,"family":"nginx","name":"process_cache_cold_true","p50_ns":3096514,"p95_ns":4766936,"part":32768,"pass":0}
+LR234 {"alloc_B":1417216,"amortized_B":1247147,"family":"nginx","name":"process_cache_cold_true","p50_ns":3248033,"p95_ns":4234162,"part":8192,"pass":0}
+LR234 {"alloc_B":1388544,"amortized_B":1126297,"family":"nginx","name":"process_cache_cold_false","p50_ns":1173297,"p95_ns":2487642,"part":0,"pass":0}
+LR234 {"alloc_B":1392640,"amortized_B":775533,"family":"nginx","name":"process_cache_cold_false","p50_ns":899612,"p95_ns":1742550,"part":32768,"pass":0}
+LR234 {"alloc_B":1417216,"amortized_B":632309,"family":"nginx","name":"process_cache_cold_false","p50_ns":884590,"p95_ns":18205943,"part":8192,"pass":0}
+LR234 {"alloc_B":1392640,"amortized_B":1551401,"family":"nginx","name":"process_cache_cold_true","p50_ns":3317172,"p95_ns":7201145,"part":32768,"pass":1}
+LR234 {"alloc_B":1417216,"amortized_B":1229674,"family":"nginx","name":"process_cache_cold_true","p50_ns":3218417,"p95_ns":4499078,"part":8192,"pass":1}
+LR234 {"alloc_B":1388544,"amortized_B":1857651,"family":"nginx","name":"process_cache_cold_true","p50_ns":3211872,"p95_ns":4544791,"part":0,"pass":1}
+LR234 {"alloc_B":1392640,"amortized_B":760657,"family":"nginx","name":"process_cache_cold_false","p50_ns":845141,"p95_ns":1593470,"part":32768,"pass":1}
+LR234 {"alloc_B":1417216,"amortized_B":610593,"family":"nginx","name":"process_cache_cold_false","p50_ns":800886,"p95_ns":1606539,"part":8192,"pass":1}
+LR234 {"alloc_B":1388544,"amortized_B":1104712,"family":"nginx","name":"process_cache_cold_false","p50_ns":1052879,"p95_ns":2180854,"part":0,"pass":1}
+LR234 {"alloc_B":1417216,"amortized_B":1233338,"family":"nginx","name":"process_cache_cold_true","p50_ns":3305070,"p95_ns":15854330,"part":8192,"pass":2}
+LR234 {"alloc_B":1388544,"amortized_B":1778318,"family":"nginx","name":"process_cache_cold_true","p50_ns":3494715,"p95_ns":5848141,"part":0,"pass":2}
+LR234 {"alloc_B":1392640,"amortized_B":1536986,"family":"nginx","name":"process_cache_cold_true","p50_ns":3138087,"p95_ns":4133221,"part":32768,"pass":2}
+LR234 {"alloc_B":1417216,"amortized_B":592195,"family":"nginx","name":"process_cache_cold_false","p50_ns":858922,"p95_ns":1929667,"part":8192,"pass":2}
+LR234 {"alloc_B":1388544,"amortized_B":1032190,"family":"nginx","name":"process_cache_cold_false","p50_ns":1115612,"p95_ns":2635042,"part":0,"pass":2}
+LR234 {"alloc_B":1392640,"amortized_B":739981,"family":"nginx","name":"process_cache_cold_false","p50_ns":887343,"p95_ns":1860595,"part":32768,"pass":2}
+--- PASS: TestLR234AuthorityBasisRangeCost (14.80s)
+    --- PASS: TestLR234AuthorityBasisRangeCost/lua (6.74s)
+    --- PASS: TestLR234AuthorityBasisRangeCost/nginx (8.06s)
+=== RUN   TestMA447NativeReplayTableCosts
+=== RUN   TestMA447NativeReplayTableCosts/lua
+MA447 {"B_op":279612,"allocs_op":60.875,"family":"lua","input":[79,24,221,174,21,78,121,62,70,238,171,114,124,89,239,28,12,12,43,116,78,123,148,33,151,16,215,111,83,6,41,174],"ops":40,"p50_ns":1362186,"pass":0,"range":4096,"work_B":5406380}
+MA447 {"B_op":254266,"allocs_op":55.575,"family":"lua","input":[79,24,221,174,21,78,121,62,70,238,171,114,124,89,239,28,12,12,43,116,78,123,148,33,151,16,215,111,83,6,41,174],"ops":40,"p50_ns":1305732,"pass":1,"range":4096,"work_B":5241746}
+MA447 {"B_op":281444,"allocs_op":55.8,"family":"lua","input":[79,24,221,174,21,78,121,62,70,238,171,114,124,89,239,28,12,12,43,116,78,123,148,33,151,16,215,111,83,6,41,174],"ops":40,"p50_ns":1404530,"pass":2,"range":4096,"work_B":5373780}
+MA447 {"B_op":266644,"allocs_op":57.5,"family":"lua","input":[79,24,221,174,21,78,121,62,70,238,171,114,124,89,239,28,12,12,43,116,78,123,148,33,151,16,215,111,83,6,41,174],"ops":40,"p50_ns":1469336,"pass":3,"range":4096,"work_B":5232108}
+MA447 {"B_op":275159,"allocs_op":59.85,"family":"lua","input":[79,24,221,174,21,78,121,62,70,238,171,114,124,89,239,28,12,12,43,116,78,123,148,33,151,16,215,111,83,6,41,174],"ops":40,"p50_ns":4117075,"pass":4,"range":4096,"work_B":5462513}
+MA447 {"B_op":603930,"allocs_op":120.925,"family":"lua","input":[79,24,221,174,21,78,121,62,70,238,171,114,124,89,239,28,12,12,43,116,78,123,148,33,151,16,215,111,83,6,41,174],"ops":40,"p50_ns":2917319,"pass":0,"range":65536,"work_B":8809691}
+MA447 {"B_op":614049,"allocs_op":124.575,"family":"lua","input":[79,24,221,174,21,78,121,62,70,238,171,114,124,89,239,28,12,12,43,116,78,123,148,33,151,16,215,111,83,6,41,174],"ops":40,"p50_ns":2819474,"pass":1,"range":65536,"work_B":8787894}
+MA447 {"B_op":613732,"allocs_op":119.1,"family":"lua","input":[79,24,221,174,21,78,121,62,70,238,171,114,124,89,239,28,12,12,43,116,78,123,148,33,151,16,215,111,83,6,41,174],"ops":40,"p50_ns":3161460,"pass":2,"range":65536,"work_B":8577823}
+MA447 {"B_op":610791,"allocs_op":126.15,"family":"lua","input":[79,24,221,174,21,78,121,62,70,238,171,114,124,89,239,28,12,12,43,116,78,123,148,33,151,16,215,111,83,6,41,174],"ops":40,"p50_ns":2742770,"pass":3,"range":65536,"work_B":8160746}
+MA447 {"B_op":591875,"allocs_op":120.575,"family":"lua","input":[79,24,221,174,21,78,121,62,70,238,171,114,124,89,239,28,12,12,43,116,78,123,148,33,151,16,215,111,83,6,41,174],"ops":40,"p50_ns":2732945,"pass":4,"range":65536,"work_B":8962684}
+MA447 {"B_op":2165426,"allocs_op":462,"family":"lua","input":[79,24,221,174,21,78,121,62,70,238,171,114,124,89,239,28,12,12,43,116,78,123,148,33,151,16,215,111,83,6,41,174],"ops":8,"p50_ns":9276442,"pass":0,"range":373429,"work_B":3715000}
+MA447 {"B_op":2165422,"allocs_op":462,"family":"lua","input":[79,24,221,174,21,78,121,62,70,238,171,114,124,89,239,28,12,12,43,116,78,123,148,33,151,16,215,111,83,6,41,174],"ops":8,"p50_ns":9191350,"pass":1,"range":373429,"work_B":3715000}
+MA447 {"B_op":2165420,"allocs_op":462,"family":"lua","input":[79,24,221,174,21,78,121,62,70,238,171,114,124,89,239,28,12,12,43,116,78,123,148,33,151,16,215,111,83,6,41,174],"ops":8,"p50_ns":9712708,"pass":2,"range":373429,"work_B":3715000}
+MA447 {"B_op":2165426,"allocs_op":462,"family":"lua","input":[79,24,221,174,21,78,121,62,70,238,171,114,124,89,239,28,12,12,43,116,78,123,148,33,151,16,215,111,83,6,41,174],"ops":8,"p50_ns":9847993,"pass":3,"range":373429,"work_B":3715000}
+MA447 {"B_op":2165422,"allocs_op":462,"family":"lua","input":[79,24,221,174,21,78,121,62,70,238,171,114,124,89,239,28,12,12,43,116,78,123,148,33,151,16,215,111,83,6,41,174],"ops":8,"p50_ns":9567523,"pass":4,"range":373429,"work_B":3715000}
+=== RUN   TestMA447NativeReplayTableCosts/nginx
+MA447 {"B_op":201868,"allocs_op":65.6,"family":"nginx","input":[32,229,224,242,201,23,172,251,81,18,14,236,47,186,154,75,164,225,225,15,210,132,101,6,124,200,122,125,129,168,41,163],"ops":40,"p50_ns":683512,"pass":0,"range":4096,"work_B":6862380}
+MA447 {"B_op":202636,"allocs_op":64.25,"family":"nginx","input":[32,229,224,242,201,23,172,251,81,18,14,236,47,186,154,75,164,225,225,15,210,132,101,6,124,200,122,125,129,168,41,163],"ops":40,"p50_ns":666056,"pass":1,"range":4096,"work_B":6860071}
+MA447 {"B_op":201116,"allocs_op":64.6,"family":"nginx","input":[32,229,224,242,201,23,172,251,81,18,14,236,47,186,154,75,164,225,225,15,210,132,101,6,124,200,122,125,129,168,41,163],"ops":40,"p50_ns":654428,"pass":2,"range":4096,"work_B":6959057}
+MA447 {"B_op":206153,"allocs_op":65.2,"family":"nginx","input":[32,229,224,242,201,23,172,251,81,18,14,236,47,186,154,75,164,225,225,15,210,132,101,6,124,200,122,125,129,168,41,163],"ops":40,"p50_ns":625537,"pass":3,"range":4096,"work_B":7017514}
+MA447 {"B_op":193627,"allocs_op":62.75,"family":"nginx","input":[32,229,224,242,201,23,172,251,81,18,14,236,47,186,154,75,164,225,225,15,210,132,101,6,124,200,122,125,129,168,41,163],"ops":40,"p50_ns":620478,"pass":4,"range":4096,"work_B":6444000}
+MA447 {"B_op":601897,"allocs_op":177.425,"family":"nginx","input":[32,229,224,242,201,23,172,251,81,18,14,236,47,186,154,75,164,225,225,15,210,132,101,6,124,200,122,125,129,168,41,163],"ops":40,"p50_ns":2130954,"pass":0,"range":65536,"work_B":13917452}
+MA447 {"B_op":609743,"allocs_op":177.675,"family":"nginx","input":[32,229,224,242,201,23,172,251,81,18,14,236,47,186,154,75,164,225,225,15,210,132,101,6,124,200,122,125,129,168,41,163],"ops":40,"p50_ns":2180608,"pass":1,"range":65536,"work_B":13928387}
+MA447 {"B_op":604818,"allocs_op":176.05,"family":"nginx","input":[32,229,224,242,201,23,172,251,81,18,14,236,47,186,154,75,164,225,225,15,210,132,101,6,124,200,122,125,129,168,41,163],"ops":40,"p50_ns":2016986,"pass":2,"range":65536,"work_B":13643777}
+MA447 {"B_op":608274,"allocs_op":175.125,"family":"nginx","input":[32,229,224,242,201,23,172,251,81,18,14,236,47,186,154,75,164,225,225,15,210,132,101,6,124,200,122,125,129,168,41,163],"ops":40,"p50_ns":2228829,"pass":3,"range":65536,"work_B":13672346}
+MA447 {"B_op":614277,"allocs_op":178.95,"family":"nginx","input":[32,229,224,242,201,23,172,251,81,18,14,236,47,186,154,75,164,225,225,15,210,132,101,6,124,200,122,125,129,168,41,163],"ops":40,"p50_ns":2003065,"pass":4,"range":65536,"work_B":14067930}
+MA447 {"B_op":8591994,"allocs_op":2372,"family":"nginx","input":[32,229,224,242,201,23,172,251,81,18,14,236,47,186,154,75,164,225,225,15,210,132,101,6,124,200,122,125,129,168,41,163],"ops":8,"p50_ns":30978111,"pass":0,"range":1284562,"work_B":10943576}
+MA447 {"B_op":8591998,"allocs_op":2372,"family":"nginx","input":[32,229,224,242,201,23,172,251,81,18,14,236,47,186,154,75,164,225,225,15,210,132,101,6,124,200,122,125,129,168,41,163],"ops":8,"p50_ns":34659296,"pass":1,"range":1284562,"work_B":10943576}
+MA447 {"B_op":8591996,"allocs_op":2372,"family":"nginx","input":[32,229,224,242,201,23,172,251,81,18,14,236,47,186,154,75,164,225,225,15,210,132,101,6,124,200,122,125,129,168,41,163],"ops":8,"p50_ns":31734897,"pass":2,"range":1284562,"work_B":10943576}
+MA447 {"B_op":8591996,"allocs_op":2372,"family":"nginx","input":[32,229,224,242,201,23,172,251,81,18,14,236,47,186,154,75,164,225,225,15,210,132,101,6,124,200,122,125,129,168,41,163],"ops":8,"p50_ns":33828757,"pass":3,"range":1284562,"work_B":10943576}
+MA447 {"B_op":8591996,"allocs_op":2372,"family":"nginx","input":[32,229,224,242,201,23,172,251,81,18,14,236,47,186,154,75,164,225,225,15,210,132,101,6,124,200,122,125,129,168,41,163],"ops":8,"p50_ns":31162823,"pass":4,"range":1284562,"work_B":10943576}
+--- PASS: TestMA447NativeReplayTableCosts (3.99s)
+    --- PASS: TestMA447NativeReplayTableCosts/lua (1.58s)
+    --- PASS: TestMA447NativeReplayTableCosts/nginx (2.40s)
+=== RUN   TestGF7TranslatedAuthority
+--- PASS: TestGF7TranslatedAuthority (0.06s)
+PASS
