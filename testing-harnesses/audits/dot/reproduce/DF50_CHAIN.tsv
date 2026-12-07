@@ -20,3 +20,5 @@ MA541-PREGEN	MA534/ma534-prefix-point-lookup.patch above MA524	a94b72a85684aa0e1
 MA541-SELECTED	identity guard plus native/signed/race/vet and build qualification	0b92e2651bba501ebe96fdd5de07935b0b03ed7a64c6c63e970d5ccfe1d4d5e0
 MA549-PREGEN	MA537/ma537-compact-segment-layout.patch then MA545/ma545-layout-field-view.patch above exact MA541	ec11021d6a578ccf6a26fbc89391054cff23219576835aa5c4ec8316937a57d7
 MA549-SELECTED	identity guard physical and signed exact experiments, focused race and static	fd7fc1a838dbf47ff66d63d22d5d0f5e0313b93b69e2e35cb884708bd8a0d63a
+MA555-PREGEN	MA554/ma554-proof-only-framing.patch above MA549	abcc32c042084a6ec8cd74d0fdbd369a1416bc8a68e1d1e850b23628512087c4
+MA555-SELECTED	producer guard, frozen checkpoint proofs, signed, focused race and static	436cf2f15a1ef8aff88b66d24c16e73e8620d27758aca6206d3ff58d1d304fb8
