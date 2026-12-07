@@ -1,0 +1,28 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA466DictIndex/pa_snappy_v2.parquet         	      40	   2629532 ns/op	 2505965 B/op	   33081 allocs/op
+BenchmarkMA466DictIndex/pa_snappy_v2.parquet         	      46	   2672783 ns/op	 2505960 B/op	   33081 allocs/op
+BenchmarkMA466DictIndex/pa_snappy_v1.parquet         	      45	   2697356 ns/op	 2505960 B/op	   33081 allocs/op
+BenchmarkMA466DictIndex/pa_snappy_v1.parquet         	      48	   2679012 ns/op	 2505961 B/op	   33081 allocs/op
+BenchmarkMA466DictIndex/pa_zstd_v1.parquet           	      43	   2706903 ns/op	 2505960 B/op	   33081 allocs/op
+BenchmarkMA466DictIndex/pa_zstd_v1.parquet           	      46	   2751212 ns/op	 2505960 B/op	   33081 allocs/op
+BenchmarkMA466DictIndex/pa_lz4_raw.parquet           	      46	   2797777 ns/op	 2505965 B/op	   33081 allocs/op
+BenchmarkMA466DictIndex/pa_lz4_raw.parquet           	      46	   2667549 ns/op	 2505962 B/op	   33081 allocs/op
+PASS
+ok  	zeros3	1.176s
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA466DictIndex/pa_snappy_v2.parquet         	      50	   3182451 ns/op	 2505960 B/op	   33081 allocs/op
+BenchmarkMA466DictIndex/pa_snappy_v2.parquet         	      46	   2614088 ns/op	 2505960 B/op	   33081 allocs/op
+BenchmarkMA466DictIndex/pa_snappy_v1.parquet         	      50	   2723729 ns/op	 2505960 B/op	   33081 allocs/op
+BenchmarkMA466DictIndex/pa_snappy_v1.parquet         	      49	   2735958 ns/op	 2505961 B/op	   33081 allocs/op
+BenchmarkMA466DictIndex/pa_zstd_v1.parquet           	      43	   2726486 ns/op	 2505961 B/op	   33081 allocs/op
+BenchmarkMA466DictIndex/pa_zstd_v1.parquet           	      40	   2695347 ns/op	 2505962 B/op	   33081 allocs/op
+BenchmarkMA466DictIndex/pa_lz4_raw.parquet           	      45	   2597130 ns/op	 2505961 B/op	   33081 allocs/op
+BenchmarkMA466DictIndex/pa_lz4_raw.parquet           	      39	   2740311 ns/op	 2505963 B/op	   33081 allocs/op
+PASS
+ok  	zeros3	1.579s

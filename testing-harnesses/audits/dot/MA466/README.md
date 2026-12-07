@@ -1,0 +1,8 @@
+# MA466: keep the inferred Parquet dictionary's first-occurrence map
+**Promising native dictionary-build win; held-out read proof pending.** The inferred dictionary path used one map to identify first occurrences and then built a second map from the ordered values. Instead store the final ordinal in the first map. Explicit dictionaries still use the original constructor, including its duplicated-value handling and error checks. No stored-byte or dictionary order change.
+
+On the four codec variants that actually contain inferred dictionaries, the same logical input shape produced 21 inferred dictionaries and 16,260 distinct dictionary entries each. The uncompressed and two nullable controls contain no inferred dictionaries. Every reconstructed map matches an independent rebuild; actual native whole files and cross-page ranges remain byte-exact. The common input shape is not four independent value distributions.
+
+Per isolated rebuild of that dictionary set: 2,505,960→1,604,750 allocated bytes (36% less), and 33,081→16,738 allocation events (49% less). Both process orders showed a timing gain for the two Snappy files, but orders disagreed on the other two codecs. This does not infer a whole-file or sparse-latency gain. The held-out test adds DuckDB producer variants and a smaller-row-group fixture and measures whole and dictionary-backed sparse replay directly.
+
+Base `b69f4b28f3f65c24bbdd57bcf3172a4c8eba51524bdcf98271c42257f847a60e`; candidate `a8c3bb85f87fe0f865a6882c43233aebd37246e01fcc6cc2fa62ef65aa614dc5`. Use MA465's producer fixtures and helper. `go test -run '^TestMA46(5|6)' -v -count=1`, then `go test -run '^$' -bench '^BenchmarkMA466DictIndex$' -cpu=1 -benchmem -benchtime=100ms -count=2` in A/B and B/A order.

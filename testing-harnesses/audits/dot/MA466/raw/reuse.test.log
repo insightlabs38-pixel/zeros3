@@ -1,0 +1,48 @@
+=== RUN   TestMA465ParquetFinish
+=== RUN   TestMA465ParquetFinish/pa_snappy_v2.parquet
+    ma465_parquet_finish_test.go:108: pages=45 v2=24 plain_v1_with_levels=0 comp_v1=21
+=== RUN   TestMA465ParquetFinish/pa_snappy_v1.parquet
+    ma465_parquet_finish_test.go:108: pages=45 v2=0 plain_v1_with_levels=0 comp_v1=45
+=== RUN   TestMA465ParquetFinish/pa_none_plain.parquet
+    ma465_parquet_finish_test.go:108: pages=24 v2=0 plain_v1_with_levels=24 comp_v1=0
+=== RUN   TestMA465ParquetFinish/pa_zstd_v1.parquet
+    ma465_parquet_finish_test.go:108: pages=45 v2=0 plain_v1_with_levels=0 comp_v1=45
+=== RUN   TestMA465ParquetFinish/pa_lz4_raw.parquet
+    ma465_parquet_finish_test.go:108: pages=45 v2=0 plain_v1_with_levels=0 comp_v1=45
+=== RUN   TestMA465ParquetFinish/nullable_plain.parquet
+    ma465_parquet_finish_test.go:108: pages=4 v2=0 plain_v1_with_levels=4 comp_v1=0
+=== RUN   TestMA465ParquetFinish/nullable_snappy.parquet
+    ma465_parquet_finish_test.go:108: pages=8 v2=0 plain_v1_with_levels=0 comp_v1=8
+--- PASS: TestMA465ParquetFinish (0.43s)
+    --- PASS: TestMA465ParquetFinish/pa_snappy_v2.parquet (0.06s)
+    --- PASS: TestMA465ParquetFinish/pa_snappy_v1.parquet (0.06s)
+    --- PASS: TestMA465ParquetFinish/pa_none_plain.parquet (0.01s)
+    --- PASS: TestMA465ParquetFinish/pa_zstd_v1.parquet (0.23s)
+    --- PASS: TestMA465ParquetFinish/pa_lz4_raw.parquet (0.06s)
+    --- PASS: TestMA465ParquetFinish/nullable_plain.parquet (0.00s)
+    --- PASS: TestMA465ParquetFinish/nullable_snappy.parquet (0.01s)
+=== RUN   TestMA466DictIndex
+=== RUN   TestMA466DictIndex/pa_snappy_v2.parquet
+    ma466_dict_index_test.go:45: inferred=21 distinct_keys=16260 bytes=143847
+=== RUN   TestMA466DictIndex/pa_snappy_v1.parquet
+    ma466_dict_index_test.go:45: inferred=21 distinct_keys=16260 bytes=143847
+=== RUN   TestMA466DictIndex/pa_none_plain.parquet
+    ma466_dict_index_test.go:45: inferred=0 distinct_keys=0 bytes=0
+=== RUN   TestMA466DictIndex/pa_zstd_v1.parquet
+    ma466_dict_index_test.go:45: inferred=21 distinct_keys=16260 bytes=143847
+=== RUN   TestMA466DictIndex/pa_lz4_raw.parquet
+    ma466_dict_index_test.go:45: inferred=21 distinct_keys=16260 bytes=143847
+=== RUN   TestMA466DictIndex/nullable_plain.parquet
+    ma466_dict_index_test.go:45: inferred=0 distinct_keys=0 bytes=0
+=== RUN   TestMA466DictIndex/nullable_snappy.parquet
+    ma466_dict_index_test.go:45: inferred=0 distinct_keys=0 bytes=0
+--- PASS: TestMA466DictIndex (0.17s)
+    --- PASS: TestMA466DictIndex/pa_snappy_v2.parquet (0.02s)
+    --- PASS: TestMA466DictIndex/pa_snappy_v1.parquet (0.02s)
+    --- PASS: TestMA466DictIndex/pa_none_plain.parquet (0.00s)
+    --- PASS: TestMA466DictIndex/pa_zstd_v1.parquet (0.10s)
+    --- PASS: TestMA466DictIndex/pa_lz4_raw.parquet (0.02s)
+    --- PASS: TestMA466DictIndex/nullable_plain.parquet (0.00s)
+    --- PASS: TestMA466DictIndex/nullable_snappy.parquet (0.00s)
+PASS
+ok  	zeros3	0.605s

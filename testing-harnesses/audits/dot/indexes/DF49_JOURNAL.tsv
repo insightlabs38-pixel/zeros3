@@ -49,3 +49,4 @@ MA464	69674e42977b519c8d15066c1b39f137cfba4450a016f7dc6349ab41517c824e	backward 
 MA465-BROAD	b69f4b28f3f65c24bbdd57bcf3172a4c8eba51524bdcf98271c42257f847a60e	Parquet V2 and uncompressed final page with one assembly	216 exact pages; two plain whole reads allocations -13 to -14pct; broad no selection pending raw ablation	QUALIFIED_SCOPE_ONLY	../MA465/README.md
 MA470-ACTIVE	b69f4b28f3f65c24bbdd57bcf3172a4c8eba51524bdcf98271c42257f847a60e	compressed V1 bounded replay staging scratch	measure no-format allocation effect	ACTIVE	../MA470/PLAN.md
 LR246-ACTIVE	libzstd-1.5.7	base tiling sensitivity and disjoint release slices	exact frame and read economics before recommendation	ACTIVE	../LR246/PLAN.md
+MA466-DIRECT	b69f4b28f3f65c24bbdd57bcf3172a4c8eba51524bdcf98271c42257f847a60e	inferred Parquet dictionary reuses exact index map	36pct fewer bytes and 49pct fewer allocations isolated, files/ranges exact; heldout native measurement pending	PROMISING	../MA466/README.md

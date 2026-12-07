@@ -1,0 +1,5 @@
+benchmark	A_ns	B_ns	B/A-1_pct	AB_pct	BA_pct	A_alloc_B	B_alloc_B	A_allocs	B_allocs
+BenchmarkMA466DictIndex/pa_snappy_v2.parquet	2651158	1700159	-35.87	-34.6	-41.34	2505960	1604750	33081	16738
+BenchmarkMA466DictIndex/pa_snappy_v1.parquet	2710542	1805257	-33.4	-26.67	-38.32	2505960	1604749	33081	16738
+BenchmarkMA466DictIndex/pa_zstd_v1.parquet	2716694	1831754	-32.57	-32.88	178.18	2505960	1604751	33081	16738
+BenchmarkMA466DictIndex/pa_lz4_raw.parquet	2703930	1866874	-30.96	59.78	-30.05	2505962	1604750	33081	16738
