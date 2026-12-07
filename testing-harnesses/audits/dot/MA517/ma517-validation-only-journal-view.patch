@@ -1,0 +1,49 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -19157,16 +19157,27 @@
+ 			return stop(journalCauseShortFrame, true, fmt.Sprintf("journal: incomplete frame at offset %d: declared length %d needs %d bytes, %d present", offset, plen, frameEnd-offset, end-offset))
+ 		}
+ 		var rest []byte
+-		if keep {
+-			rest = make([]byte, int(plen)+4)
+-		} else {
+-			if cap(scratch) < int(plen)+4 {
+-				scratch = make([]byte, max(int(plen)+4, 2*cap(scratch)))
+-			}
+-			rest = scratch[:int(plen)+4]
++		need := int(plen) + 4
++		// Validation-only scans do not retain or apply payloads. Use a
++		// slice already in the reader; Peek cannot refill at this size.
++		// Issuing the same read as before on a buffer crossing preserves
++		// both the diagnostics and the checked end boundary.
++		if !keep && apply == nil && need <= r.Buffered() {
++			rest, _ = r.Peek(need)
+ 		}
+-		if _, rerr := io.ReadFull(r, rest); rerr != nil {
+-			return sc, nil, fmt.Errorf("journal: read failed at offset %d: %w", offset+journalHeaderSize, rerr)
++		borrowed := rest != nil
++		if !borrowed {
++			if keep {
++				rest = make([]byte, need)
++			} else {
++				if cap(scratch) < need {
++					scratch = make([]byte, max(need, 2*cap(scratch)))
++				}
++				rest = scratch[:need]
++			}
++			if _, rerr := io.ReadFull(r, rest); rerr != nil {
++				return sc, nil, fmt.Errorf("journal: read failed at offset %d: %w", offset+journalHeaderSize, rerr)
++			}
+ 		}
+ 		payload := rest[:plen]
+ 		crc := crc32.Update(crc32.Checksum(hdr[:], castagnoliTable), castagnoliTable, payload)
+@@ -19176,6 +19187,9 @@
+ 		if seq != lastSeq+1 {
+ 			return stop(journalCauseSequence, false, fmt.Sprintf("journal: corrupt at offset %d: expected sequence %d, got %d", offset, lastSeq+1, seq))
+ 		}
++		if borrowed {
++			_, _ = r.Discard(need) // the slice was wholly buffered
++		}
+ 		if apply != nil && applyErr == nil {
+ 			applyErr = apply(journalRecord{seq: seq, recType: recType, payload: payload})
+ 		}

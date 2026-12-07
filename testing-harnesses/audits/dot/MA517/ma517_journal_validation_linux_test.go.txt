@@ -1,0 +1,157 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"testing"
+	"time"
+)
+
+type ma517Reads struct {
+	io.ReaderAt
+	calls, bytes int64
+}
+
+func (r *ma517Reads) ReadAt(p []byte, off int64) (int, error) {
+	n, e := r.ReaderAt.ReadAt(p, off)
+	r.calls++
+	r.bytes += int64(n)
+	return n, e
+}
+
+func TestMA517BuildJournals(t *testing.T) {
+	dir := os.Getenv("MA517_DATA")
+	if dir == "" {
+		t.Skip("require owned scratch folder")
+	}
+	t.Setenv("ZEROS3_JOURNAL_FORMAT", "")
+	t.Setenv("ZEROS3_JOURNAL_SEAL", "off")
+	for _, enc := range []string{"on", "off"} {
+		t.Run(enc, func(t *testing.T) {
+			t.Setenv("ZEROS3_JOURNAL_COMPACT", enc)
+			l := newAuthLab(t)
+			for i := 0; i < 96; i++ {
+				key := fmt.Sprintf("objects/frame-%03d/", i) + strings.Repeat(string(rune('a'+i%22)), 9+i%6*120)
+				l.put(key, []byte("ordinary native journal fixture"))
+			}
+			l.close()
+			f, e := os.Open(filepath.Join(l.dir, "journal", "visibility.log"))
+			mustOK(t, e)
+			realEnd, realSeq, seed, e := replayJournal(f)
+			mustOK(t, e)
+			if len(seed) != 97 {
+				t.Fatalf("expected create and 96 puts, got %d", len(seed))
+			}
+			got, app, e := scanJournalRange(f, 0, realEnd, 0, false, nil)
+			mustOK(t, e)
+			mustOK(t, app)
+			if got.Damage != nil || got.ValidEnd != realEnd || got.LastSeq != realSeq || got.Frames != len(seed) {
+				t.Fatal("real store journal ranges differ")
+			}
+			mustOK(t, f.Close())
+			large := filepath.Join(dir, enc+".log")
+			j, app, e := openJournal(large, false, nil)
+			mustOK(t, e)
+			mustOK(t, app)
+			vec := make([]journalFrameIn, 0, len(seed)*128)
+			for i := 0; i < 128; i++ {
+				for _, r := range seed {
+					vec = append(vec, journalFrameIn{recType: r.recType, payload: r.payload})
+				}
+			}
+			for i := 0; i < len(vec); i += 512 {
+				start, e := j.appendFrames(vec[i:min(i+512, len(vec))])
+				mustOK(t, e)
+				if start != uint64(i+1) {
+					t.Fatal("sequence differs")
+				}
+			}
+			end := j.writeOffset
+			if end <= 2*journalReadBuffer {
+				t.Fatalf("need actual buffered crossings, got %d bytes", end)
+			}
+			mustOK(t, j.close())
+			t.Logf("MA517 generated=%s seed_B=%d bytes=%d frames=%d", enc, realEnd, end, len(vec))
+		})
+	}
+}
+
+func TestMA517JournalValidation(t *testing.T) {
+	dir := os.Getenv("MA517_DATA")
+	if dir == "" {
+		t.Skip("require pinned fixtures")
+	}
+	for _, enc := range []string{"on", "off"} {
+		t.Run(enc, func(t *testing.T) {
+			large := filepath.Join(dir, enc+".log")
+			data, e := os.ReadFile(large)
+			mustOK(t, e)
+			rf, e := os.Open(large)
+			mustOK(t, e)
+			defer rf.Close()
+			end, seq, vec, e := replayJournal(rf)
+			mustOK(t, e)
+			if end != int64(len(data)) || seq != 97*128 || len(vec) != 97*128 {
+				t.Fatal("wrong pinned fixture length")
+			}
+			t.Logf("MA517 corpus=%s digest=%x bytes=%d frames=%d", enc, sha256.Sum256(data), end, len(vec))
+			for _, op := range []string{"osValidate", "memoryValidate", "osApply"} {
+				var in io.ReaderAt = rf
+				if op == "memoryValidate" {
+					in = bytes.NewReader(data)
+				}
+				func() {
+					var i int
+					var fn func(journalRecord) error
+					if op == "osApply" {
+						fn = func(r journalRecord) error {
+							if i >= len(vec) || r.seq != uint64(i+1) || r.recType != vec[i].recType || !bytes.Equal(r.payload, vec[i].payload) {
+								return fmt.Errorf("callback payload/sequence differs at %d", i)
+							}
+							i++
+							return nil
+						}
+					}
+					var wrap ma517Reads
+					wrap.ReaderAt = in
+					check := func(f io.ReaderAt) {
+						i = 0
+						sc, a, err := scanJournalRange(f, 0, end, 0, false, fn)
+						mustOK(t, err)
+						mustOK(t, a)
+						if sc.Damage != nil || sc.ValidEnd != end || sc.LastSeq != uint64(len(vec)) || sc.Frames != len(vec) {
+							t.Fatalf("expected complete exact scan of %d frames", len(vec))
+						}
+						if fn != nil && i != len(vec) {
+							t.Fatal("callback was not complete")
+						}
+					}
+					check(&wrap)
+					if wrap.bytes != end {
+						t.Fatalf("expected exact bounded physical reads, got %d not %d", wrap.bytes, end)
+					}
+					t.Logf("MA517 physical=%s/%s readAts=%d readBytes=%d", enc, op, wrap.calls, wrap.bytes)
+					for r := 0; r < 4; r++ {
+						runtime.GC()
+						var a, b runtime.MemStats
+						runtime.ReadMemStats(&a)
+						c0, t0 := ma483CPU(t), time.Now()
+						const scans = 48
+						for i := 0; i < scans; i++ {
+							check(in)
+						}
+						cpu, wall := ma483CPU(t)-c0, time.Since(t0)
+						runtime.ReadMemStats(&b)
+						t.Logf("MA517 cell=%s mode=%s repeat=%d scans=%d cpu_ns=%d wall_ns=%d alloc_B=%d allocs=%d", enc, op, r, scans, cpu.Nanoseconds()/scans, wall.Nanoseconds()/scans, (b.TotalAlloc-a.TotalAlloc)/scans, (b.Mallocs-a.Mallocs)/scans)
+					}
+				}()
+			}
+		})
+	}
+}
