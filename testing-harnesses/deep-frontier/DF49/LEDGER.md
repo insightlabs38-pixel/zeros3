@@ -72,3 +72,24 @@
   delete + prune with unchanged locator levels) now kills M11 and M12. M10 (ignore new in-memory level records)
   still survives: writes dedupe against existing chunks, and carry/tier moves retire packs (full walk), so no
   reachable test case adds a primary without a flip; the level redo is kept as a conservative guard.
+
+## Confirmation h49 (frozen at 967ae481 before any run; `raw/h49`)
+- R1-R10 PASS (`raw/h49/rules.txt`). Low-change scheduled CPU cand/base: tiny 0.335, history 0.413, media 0.704
+  (geomean 0.460); allocation 0.380 / 0.424 / 0.616; all scheduled passes 0.604 / 0.542 / 0.906; heavy 1.073 /
+  0.781 / 1.151; explicit 0.99 / 1.07 / 0.99; heap max 344 vs 376, 95 vs 100, 42 vs 60 MiB. Decisions identical;
+  the graph equalled the from-scratch oracle after each of the 135 candidate passes.
+- Per-epoch medians (tiny / history): quiet 0.26-0.31 / 0.29-0.36; restart 0.94 / 0.97; snapshot delete 0.47 /
+  0.41; 35% rewrite 1.38 / 0.82; explicit epoch 4 1.22 / 1.34, epoch 11 0.80 / 0.89. Media (10k) is small enough
+  that fixed pass costs dominate (quiet epoch 2: 36 vs 41 ms).
+
+## Scale sweep (`raw/sweep`, one run per arm, dev engine = frozen engine; the memo arm is GRAPH=0 of the
+## same binary)
+- Scheduled no-op CPU, graph vs memo: 10k 4.4 vs 28 ms; 100k 48 vs 315; 200k 93 vs 811; 1M 622 vs 9675-10716
+  (the 64 MiB memo covers a fraction of 1M manifests). 1% change: 10k 12 vs 31; 100k 88 vs 338; 1M 910 vs 9896.
+  10% change: 100k 229 vs 369; 1M 6740 vs 14140.
+- 100% rewrite: 100k by delta 1832 vs 1395 (1.31); 200k rebuild 4451 vs 3710; 1M rebuild 38.0 vs 32.0 s with a
+  heap peak of 706 vs 368 MiB (the graph of ~2M live manifests, 384 MiB, plus the builder). After it: 1M no-op
+  6.2 vs 29.1 s, 1% delete 12.9 vs 30.2 s.
+- Graph memory (`graph_bytes`): 157 MiB at 1M single-chunk objects, 384 MiB at ~2M live manifests.
+- Loose 8 KiB files (100k): no-op 1155-1248 vs 1246-1418 ms (both stat every live loose chunk each pass;
+  D49-I6), after a rewrite 2435 vs 3988 ms.

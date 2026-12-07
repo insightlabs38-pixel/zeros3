@@ -644,6 +644,10 @@ func TestFB03_IdleStoreRunsNoMark(t *testing.T) {
 	settle("before the failed put")
 	files := countChunkFiles(t, dir)
 	wakes("failed put", func() {
+		// No pass may run inside the fault window: its journal seal would take the injected
+		// fault and it could reclaim the orphan before it is counted (DF49: passes are fast).
+		s.maintMu.Lock()
+		defer s.maintMu.Unlock()
 		testJournalFault = func(p string, n int) (int, error) {
 			if p == faultJournalWrite {
 				return 0, syscall.EIO
