@@ -1,0 +1,11 @@
+=== RUN   TestMA360ColdBurst
+    ma360_burst_test.go:64: clients 1, reserved stub reads 9 over 9 cold bursts
+    ma360_burst_test.go:64: clients 4, reserved stub reads 9 over 9 cold bursts
+    ma360_burst_test.go:64: clients 16, reserved stub reads 9 over 9 cold bursts
+    ma360_burst_test.go:64: clients 64, reserved stub reads 9 over 9 cold bursts
+--- PASS: TestMA360ColdBurst (0.03s)
+=== RUN   TestMA360MissingThenAvailable
+--- PASS: TestMA360MissingThenAvailable (0.00s)
+=== RUN   TestMA360DistinctPaths
+--- PASS: TestMA360DistinctPaths (0.08s)
+PASS

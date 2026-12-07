@@ -1,0 +1,18 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -46610,6 +46610,7 @@
+ 	used           int64
+ }
+ 
++var ma360Reads atomic.Int64
+ var remoteReadIndexes = remoteIndexCache149{m: map[remoteReadIndexKey]*remoteIndexNode149{}}
+ 
+ func (c *remoteIndexCache149) unlink(n *remoteIndexNode149) {
+@@ -46664,6 +46665,7 @@
+ 	if err != nil {
+ 		return nil
+ 	}
++	ma360Reads.Add(1)
+ 	buf := make([]byte, b.side.ReadIndexBytes)
+ 	_, err = f.ReadAt(buf, packHeaderSize)
+ 	f.Close()

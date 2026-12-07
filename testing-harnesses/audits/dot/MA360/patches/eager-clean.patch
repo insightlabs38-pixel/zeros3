@@ -1,0 +1,58 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -46603,11 +46603,16 @@
+ 	index        *remoteReadIndex
+ 	older, newer *remoteIndexNode149
+ }
++type remoteIndexFlight360 struct {
++	done  chan struct{}
++	index *remoteReadIndex
++}
+ type remoteIndexCache149 struct {
+ 	sync.Mutex
+ 	m              map[remoteReadIndexKey]*remoteIndexNode149
+ 	oldest, newest *remoteIndexNode149
+ 	used           int64
++	loading        map[remoteReadIndexKey]*remoteIndexFlight360
+ }
+ 
+ var remoteReadIndexes = remoteIndexCache149{m: map[remoteReadIndexKey]*remoteIndexNode149{}}
+@@ -46659,7 +46664,38 @@
+ 		c.Unlock()
+ 		return ri
+ 	}
++	if flight := c.loading[k]; flight != nil {
++		c.Unlock()
++		<-flight.done
++		if flight.index != nil {
++			return flight.index
++		}
++		// Do not pin a failure. A waiter retries the ordinary fresh read.
++		return b.loadReadIndex360(path, k, c)
++	}
++	if len(c.loading) >= 64 {
++		c.Unlock()
++		return b.loadReadIndex360(path, k, c)
++	}
++	flight := &remoteIndexFlight360{done: make(chan struct{})}
++	if c.loading == nil {
++		c.loading = make(map[remoteReadIndexKey]*remoteIndexFlight360)
++	}
++	c.loading[k] = flight
+ 	c.Unlock()
++	var found *remoteReadIndex
++	defer func() {
++		c.Lock()
++		delete(c.loading, k)
++		flight.index = found
++		close(flight.done)
++		c.Unlock()
++	}()
++	found = b.loadReadIndex360(path, k, c)
++	return found
++}
++
++func (b *remoteBody) loadReadIndex360(path string, k remoteReadIndexKey, c *remoteIndexCache149) *remoteReadIndex {
+ 	f, err := os.Open(path)
+ 	if err != nil {
+ 		return nil

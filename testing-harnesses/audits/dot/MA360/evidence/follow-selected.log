@@ -1,0 +1,16 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA360Burst/1-4 	     776	    141913 ns/op	         1.000 stubreads/op	  167730 B/op	      16 allocs/op
+BenchmarkMA360Burst/4-4 	     777	    152543 ns/op	         1.000 stubreads/op	  168138 B/op	      22 allocs/op
+BenchmarkMA360Burst/16-4         	     692	    399538 ns/op	         1.000 stubreads/op	  169640 B/op	      47 allocs/op
+BenchmarkMA360Burst/64-4         	     610	    187836 ns/op	         1.000 stubreads/op	  175154 B/op	     144 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA360Burst/1-4 	     720	    141634 ns/op	         1.000 stubreads/op	  167724 B/op	      16 allocs/op
+BenchmarkMA360Burst/4-4 	     817	    143679 ns/op	         1.000 stubreads/op	  168105 B/op	      22 allocs/op
+BenchmarkMA360Burst/16-4         	     798	    147974 ns/op	         1.000 stubreads/op	  169614 B/op	      47 allocs/op
+BenchmarkMA360Burst/64-4         	     566	    205680 ns/op	         1.000 stubreads/op	  175061 B/op	     144 allocs/op
+PASS

@@ -1,0 +1,73 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -46603,13 +46603,19 @@
+ 	index        *remoteReadIndex
+ 	older, newer *remoteIndexNode149
+ }
++type remoteIndexFlight360 struct {
++	done  chan struct{}
++	index *remoteReadIndex
++}
+ type remoteIndexCache149 struct {
+ 	sync.Mutex
+ 	m              map[remoteReadIndexKey]*remoteIndexNode149
+ 	oldest, newest *remoteIndexNode149
+ 	used           int64
++	loading        map[remoteReadIndexKey]*remoteIndexFlight360
+ }
+ 
++var ma360Reads atomic.Int64
+ var remoteReadIndexes = remoteIndexCache149{m: map[remoteReadIndexKey]*remoteIndexNode149{}}
+ 
+ func (c *remoteIndexCache149) unlink(n *remoteIndexNode149) {
+@@ -46659,11 +46665,50 @@
+ 		c.Unlock()
+ 		return ri
+ 	}
++	if flight, announced := c.loading[k]; announced {
++		if flight == nil {
++			flight = &remoteIndexFlight360{done: make(chan struct{})}
++			c.loading[k] = flight
++		}
++		c.Unlock()
++		<-flight.done
++		if flight.index != nil {
++			return flight.index
++		}
++		// Do not pin a failure. A waiter retries the ordinary fresh read.
++		return b.loadReadIndex360(path, k, c)
++	}
++	if len(c.loading) >= 64 {
++		c.Unlock()
++		return b.loadReadIndex360(path, k, c)
++	}
++	if c.loading == nil {
++		c.loading = make(map[remoteReadIndexKey]*remoteIndexFlight360)
++	}
++	// Do not allocate a promise or channel until a waiter actually joins.
++	c.loading[k] = nil
+ 	c.Unlock()
++	var found *remoteReadIndex
++	defer func() {
++		c.Lock()
++		flight := c.loading[k]
++		delete(c.loading, k)
++		if flight != nil {
++			flight.index = found
++			close(flight.done)
++		}
++		c.Unlock()
++	}()
++	found = b.loadReadIndex360(path, k, c)
++	return found
++}
++
++func (b *remoteBody) loadReadIndex360(path string, k remoteReadIndexKey, c *remoteIndexCache149) *remoteReadIndex {
+ 	f, err := os.Open(path)
+ 	if err != nil {
+ 		return nil
+ 	}
++	ma360Reads.Add(1)
+ 	buf := make([]byte, b.side.ReadIndexBytes)
+ 	_, err = f.ReadAt(buf, packHeaderSize)
+ 	f.Close()

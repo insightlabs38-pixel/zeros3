@@ -1,0 +1,18 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA360WarmIndex 	 4142562	        25.62 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA360WarmIndex 	 4275776	        25.62 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA360WarmIndex 	 3994778	        25.38 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA360WarmIndex 	 3874549	        27.83 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA360WarmIndex 	 3699993	        27.79 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA360WarmIndex 	 4020970	        26.17 ns/op	       0 B/op	       0 allocs/op
+PASS
