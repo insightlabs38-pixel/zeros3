@@ -86,10 +86,10 @@ func TestMA562RealPlannerSketchParity(t *testing.T) {
 				picked := slices.Clone(report.Changes)
 				slices.SortFunc(picked, func(a, b OptimizeChange) int { return cmp.Compare(a.SHA, b.SHA) })
 				result, e := json.Marshal(struct {
-					Changes          []OptimizeChange
-					Planned          OptimizeState
-					Options, Encodes int
-				}{picked, report.Planned, report.Options, report.Encodes})
+					Changes                                     []OptimizeChange
+					Bytes, MetaBytes, SurvivorBytes, WriteBytes int64
+					Options, Encodes                            int
+				}{picked, report.Planned.Bytes, report.Planned.MetaBytes, report.Planned.SurvivorBytes, report.Planned.WriteBytes, report.Options, report.Encodes})
 				mustOK(t, e)
 				t.Logf("MA562 discovery=%s trial=%d candidateHash=%x planHash=%x targets=%d encodes=%d changes=%d cpuNS=%d wallNS=%d rankNS=%d", discovery, trial, sha256.Sum256(choices), sha256.Sum256(result), len(list), report.Encodes, len(picked), used.Nanoseconds(), elapsed.Nanoseconds(), int64(report.Discovery.RankSeconds*1e9))
 			}

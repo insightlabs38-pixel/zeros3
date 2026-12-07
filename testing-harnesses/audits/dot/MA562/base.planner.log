@@ -1,0 +1,12 @@
+=== RUN   TestMA562RealPlannerSketchParity
+=== RUN   TestMA562RealPlannerSketchParity/sketch
+    ma562_real_optimizer_linux_test.go:94: MA562 discovery=sketch trial=0 candidateHash=9f51e3abde8d443675eca36337ee5fb4bfa990dfd777c64ae5df18804068f65a planHash=74d2f6d979a5234790dcf58bcc326e356f626bfe26e52c52712bd667eeba4f61 targets=242 encodes=5214 changes=0 cpuNS=1824732000 wallNS=1811202148 rankNS=19668124
+    ma562_real_optimizer_linux_test.go:94: MA562 discovery=sketch trial=1 candidateHash=9f51e3abde8d443675eca36337ee5fb4bfa990dfd777c64ae5df18804068f65a planHash=74d2f6d979a5234790dcf58bcc326e356f626bfe26e52c52712bd667eeba4f61 targets=242 encodes=5214 changes=0 cpuNS=1989348000 wallNS=1941609222 rankNS=15473965
+=== RUN   TestMA562RealPlannerSketchParity/region
+    ma562_real_optimizer_linux_test.go:94: MA562 discovery=region trial=0 candidateHash=3173feec6539ca378127e0adf4824a3f06f2cdb0b6367313c7b0d9f57a9a018a planHash=33da21d79dec0529002243a58c1dcd9bbac5e474f3fa8857c599724a80238b21 targets=242 encodes=642 changes=0 cpuNS=237887000 wallNS=238159019 rankNS=4269419
+    ma562_real_optimizer_linux_test.go:94: MA562 discovery=region trial=1 candidateHash=3173feec6539ca378127e0adf4824a3f06f2cdb0b6367313c7b0d9f57a9a018a planHash=33da21d79dec0529002243a58c1dcd9bbac5e474f3fa8857c599724a80238b21 targets=242 encodes=642 changes=0 cpuNS=223583000 wallNS=222782444 rankNS=3865211
+--- PASS: TestMA562RealPlannerSketchParity (4.64s)
+    --- PASS: TestMA562RealPlannerSketchParity/sketch (3.79s)
+    --- PASS: TestMA562RealPlannerSketchParity/region (0.49s)
+PASS
+ok  	zeros3	4.656s

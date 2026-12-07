@@ -1,0 +1,7 @@
+# MA562: keep fast alternate sketch selection at kernel scope
+
+**Exact candidate and price parity in a real native planner; no default integration suggested.** Both real curl source releases combine 160 stable names into 242 distinct targets. Two repeats per mode on MA555 and exact MA559. All candidate SHA order and planned integer-cost receipts match within each mode. Explicit sketch priced 5,214 encodes; default region priced 642. The selected plan kept the incumbent on both modes, so this proves shortlist and pricing equivalence for actual native work, not applied transformation parity. No user/test filesystem beyond the isolated stores was modified.
+
+Sketch rank phase wall median decreased **17.57→7.58ms** on this fixture, but occupied only about 0.9% of original process CPU using the phase-wall/CPU approximation. Do **not** credit the candidate with the ~0.58s shift in total process CPU: even the unchanged default region took 0.22s and 0.58s in its two candidate process repeats. No general optimizer speedup warrants advancing the alternate-selector patch. Preserve MA559 for genuinely high-fanout alternate users and independent portable follow-up, where the large exact kernel win matters. MA563 separately checks the default-region-specific change.
+
+[Matched summary](summary.tsv), [baseline](base.planner.log), [candidate](native.planner.log), [production scope boundary](../MA559/RESULT.md).
