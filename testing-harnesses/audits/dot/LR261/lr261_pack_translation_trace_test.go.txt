@@ -30,6 +30,7 @@ func (h *lr261Hint) add(id [32]byte, loc packLoc) {
 }
 
 func TestLR261PackTranslationTrace(t *testing.T) {
+	useLooseLayout(t, "build an explicit loose-to-packed native representation fixture")
 	dir := os.Getenv("MA492_DATA")
 	if dir == "" {
 		t.Skip("require pinned corpus")
@@ -42,6 +43,7 @@ func TestLR261PackTranslationTrace(t *testing.T) {
 			l.put(file, data)
 			root, _, err := l.s.repConstructAt(l.man(file), nil, nil, 0, true)
 			mustOK(t, err)
+			mustOK(t, l.s.publishRepRoot(root))
 			l.offline(func() {
 				r, e := compactStore(l.dir, repSmallCompact())
 				mustOK(t, e)

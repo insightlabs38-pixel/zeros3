@@ -1,0 +1,37 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -71750,17 +71750,29 @@
+ // copy outranks it. length < 0 skips the length check. ok is false when the
+ // chunk must go through casRead.
+ func packPrimary(s *Store, st *packState, bad map[int32]bool, sum [32]byte, length int64) (packLoc, bool) {
+-	var locs [4]packLoc
+-	ls := st.appendLocs(locs[:0], sum)
+-	if len(ls) == 0 || (length >= 0 && int64(ls[0].logical) != length) || bad[ls[0].pack] {
++	var loc packLoc
++	var ok bool
++	// A resident locator already knows the exact first live record. The
++	// all-copy lookup is still used for any fixed (disk) prefix: keep its
++	// scan/fallback side effects and preserve cold-run behavior.
++	if len(st.levels) != 0 && !st.levels[0].fixed() {
++		loc, ok = st.lookup(sum)
++	} else {
++		var small [4]packLoc
++		ls := st.appendLocs(small[:0], sum)
++		if len(ls) != 0 {
++			loc, ok = ls[0], true
++		}
++	}
++	if !ok || (length >= 0 && int64(loc.logical) != length) || bad[loc.pack] {
+ 		return packLoc{}, false
+ 	}
+-	if ls[0].tier != tierHot {
++	if loc.tier != tierHot {
+ 		if _, err := os.Lstat(s.chunkPath(sum)); !os.IsNotExist(err) {
+ 			return packLoc{}, false
+ 		}
+ 	}
+-	return ls[0], true
++	return loc, true
+ }
+ 
+ // repFetchObserver collects verified fetch identities in focused experiments.

@@ -1,0 +1,93 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"testing"
+	"time"
+)
+
+func TestMA515PackedPhysical(t *testing.T) {
+	useLooseLayout(t, "build an explicit loose-to-packed native representation fixture")
+	dir := os.Getenv("MA492_DATA")
+	if dir == "" {
+		t.Skip("require pinned MA492 inputs")
+	}
+	for _, file := range []string{"har-16-uncompressed.parquet", "har-128-zstd.parquet", "har-561-uncompressed.parquet"} {
+		t.Run(file, func(t *testing.T) {
+			data, err := os.ReadFile(filepath.Join(dir, file))
+			mustOK(t, err)
+			l := newAuthLab(t)
+			l.put(file, data)
+			root, _, err := l.s.repConstructAt(l.man(file), nil, nil, 0, true)
+			mustOK(t, err)
+			mustOK(t, l.s.publishRepRoot(root))
+			l.offline(func() {
+				r, e := compactStore(l.dir, repSmallCompact())
+				mustOK(t, e)
+				if r.PacksWritten == 0 {
+					t.Fatal("ordinary compaction created no packs")
+				}
+			})
+			st := l.s.packSnap()
+			if len(st.levels) == 0 || st.levels[0].fixed() {
+				t.Fatal("not the ordinary resident path")
+			}
+			hits := 0
+			for _, loc := range st.primaries() {
+				if loc.tier == tierHot {
+					hits++
+				}
+			}
+			if hits == 0 {
+				t.Fatal("empty hot packed control")
+			}
+			t.Logf("MA515 inventory file=%s packs=%d levels=%d hot=%d", file, len(st.packs), len(st.levels), hits)
+			src := l.s.newRepSource(root.Descs, nil)
+			call, err := (&repEnv{Limits: repProdLimits, Src: src}).open(root.Rep)
+			src.close()
+			mustOK(t, err)
+			if call.Rep.Kind != repKindParquet {
+				t.Fatal("native Parquet not selected")
+			}
+			t.Logf("MA515 input=%x rep=%x recipe=%x file=%s", sha256.Sum256(data), root.Rep, sha256.Sum256(call.Rep.Recipe), file)
+			tr := &packTrace{}
+			l.s.packTrace = tr
+			check, readErr := seekRead(nil, l.s, root, int64(len(data))/3, 4096)
+			l.s.packTrace = nil
+			mustOK(t, readErr)
+			if !bytes.Equal(check, data[len(data)/3:len(data)/3+4096]) || tr.ReadAts.Load() == 0 {
+				t.Fatal("must exercise actual pack reader")
+			}
+			t.Logf("MA515 physical-check file=%s preads=%d stored_B=%d", file, tr.ReadAts.Load(), tr.StoredBytes.Load())
+			for _, n := range []int64{1024, 4096, 65536} {
+				const k = 72
+				var offs [k]int64
+				end := int64(len(data)) - n
+				for i := range offs {
+					offs[i] = int64(i*104729) % (end + 1)
+				}
+				offs[0], offs[1], offs[2] = 0, end, end/2
+				for repeat := 0; repeat < 4; repeat++ {
+					runtime.GC()
+					var a, b runtime.MemStats
+					runtime.ReadMemStats(&a)
+					cpu0, start := ma483CPU(t), time.Now()
+					for _, off := range offs {
+						got, e := seekRead(nil, l.s, root, off, n)
+						if e != nil || !bytes.Equal(got, data[off:off+n]) {
+							t.Fatal(fmt.Errorf("physical %d+%d not exact: %v", off, n, e))
+						}
+					}
+					cpu, wall := ma483CPU(t)-cpu0, time.Since(start)
+					runtime.ReadMemStats(&b)
+					t.Logf("MA515 cell=%s span=%d repeat=%d reads=%d cpu_ns_op=%d wall_ns_op=%d alloc_B_op=%d allocs_op=%d", file, n, repeat, k, cpu.Nanoseconds()/k, wall.Nanoseconds()/k, (b.TotalAlloc-a.TotalAlloc)/k, (b.Mallocs-a.Mallocs)/k)
+				}
+			}
+		})
+	}
+}
