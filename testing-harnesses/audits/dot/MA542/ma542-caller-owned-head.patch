@@ -1,0 +1,77 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -21419,20 +21419,29 @@
+ }
+ 
+ func (g *nsGen) decodeObject(payload []byte) (*objectEntry, error) {
++	var e objectEntry
++	if err := g.decodeObjectInto(payload, &e); err != nil {
++		return nil, err
++	}
++	return &e, nil
++}
++
++// decodeObjectInto fills a caller-owned object entry. No page backing escapes.
++func (g *nsGen) decodeObjectInto(payload []byte, e *objectEntry) error {
+ 	r := nsReader{b: payload, strs: g.strs}
+-	e := &objectEntry{contentType: r.ref()}
++	e.contentType = r.ref()
+ 	flags := r.take(1)
+ 	if r.err != nil {
+-		return nil, r.err
++		return r.err
+ 	}
+ 	copy(e.manifestSHA256[:], r.take(sha256.Size))
+ 	e.size = int64(r.uv())
+ 	e.seq = r.uv()
+ 	e.manifestUUID, e.etag = r.identity(flags[0])
+ 	if r.err != nil || len(r.b) != 0 || e.size < 0 {
+-		return nil, errNSCorrupt
++		return errNSCorrupt
+ 	}
+-	return e, nil
++	return nil
+ }
+ 
+ func (d *nsDict) appendHistory(b []byte, list []*historyVersionEntry) ([]byte, error) {
+@@ -26837,6 +26846,12 @@
+ // lookupObject resolves bucket/key against the journal-derived namespace
+ // without reading the manifest or any chunk data.
+ func (s *Store) lookupObject(bucket, key string) (*objectEntry, error) {
++	return s.lookupObjectWithBuffer(bucket, key, nil)
++}
++
++// The destination is scratch for the immutable table hit only. An overlay
++// hit retains its existing immutable entry, and errors do not expose dst.
++func (s *Store) lookupObjectWithBuffer(bucket, key string, dst *objectEntry) (*objectEntry, error) {
+ 	ck := nsKey(bucket, key)
+ 	s.mu.Lock()
+ 	ns := &s.ns
+@@ -26862,7 +26877,16 @@
+ 	s.mu.Unlock()
+ 	if base != nil {
+ 		var err error
+-		obj, err = objFromBase(base, ck)
++		if dst == nil {
++			obj, err = objFromBase(base, ck)
++		} else {
++			var payload []byte
++			payload, ok, err = base.get(ck)
++			if err == nil && ok {
++				err = base.g.decodeObjectInto(payload, dst)
++				obj = dst
++			}
++		}
+ 		base.g.release()
+ 		if err != nil {
+ 			s.mu.Lock()
+@@ -30665,7 +30689,8 @@
+ 		writeS3ErrorStatusOnly(w, "InvalidArgument")
+ 		return
+ 	}
+-	entry, err := srv.store.lookupObject(bucket, key)
++	var slot objectEntry
++	entry, err := srv.store.lookupObjectWithBuffer(bucket, key, &slot)
+ 	if err == nil {
+ 		outcome := evaluateGetCondition(cond, entry.etag)
+ 		if outcome == getConditionPreconditionFailed {

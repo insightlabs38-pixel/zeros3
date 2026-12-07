@@ -1,0 +1,5 @@
+# MA542: does a caller-owned HEAD row remove an actual request allocation?
+
+Above selected MA541. Separate hit decoding into an optionally caller-owned slot for signed HEAD. Preserve generation pinning, every error, unchanged overlay object identity, signed condition handling, and decoded string ownership. No unsafe alias or returned references into cached page memory. The HEAD caller's storage is not retained in the namespace. Do not assume the compiler keeps it on the stack.
+
+Measure actual signed ServeHTTP dispatch with two real release-name corpora and exact ordinary HEAD status, 304/412 preconditions, metadata and misses. Transport/resign setup is outside timing, and no network request is sent. Compare hot immutable table hits, table misses and journal overlay hits across six mirrored processes. Require a full one-object allocation improvement or material request-level allocated bytes on both independently produced tables, with no unchanged-path CPU evidence. If sound, follow with signed loopback and ordinary namespace/race controls; these measurements are not WAN throughput.

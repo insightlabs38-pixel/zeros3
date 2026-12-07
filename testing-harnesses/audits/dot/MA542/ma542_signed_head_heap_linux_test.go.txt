@@ -1,0 +1,134 @@
+package main
+
+import (
+	"fmt"
+	"net/http"
+	"net/url"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strconv"
+	"testing"
+	"time"
+)
+
+type ma542HeadSink struct {
+	h            http.Header
+	status, body int
+}
+
+func (s *ma542HeadSink) Header() http.Header { return s.h }
+func (s *ma542HeadSink) WriteHeader(n int) {
+	if s.status == 0 {
+		s.status = n
+	}
+}
+func (s *ma542HeadSink) Write(p []byte) (int, error) {
+	if s.status == 0 {
+		s.status = 200
+	}
+	s.body += len(p)
+	return len(p), nil
+}
+func (s *ma542HeadSink) reset() {
+	clear(s.h)
+	s.status = 0
+	s.body = 0
+}
+
+func TestMA542ActualSignedHeadHeap(t *testing.T) {
+	in := os.Getenv("MA538_INPUTS")
+	if in == "" {
+		t.Skip("pinned release filename corpora")
+	}
+	const bucket = "bucket"
+	const measured = 4096
+	for _, name := range []string{"nginx-1.28.3.tar.gz", "curl-8.21.0.tar.gz"} {
+		t.Run(name, func(t *testing.T) {
+			keys := ma538Keys(t, filepath.Join(in, name))
+			dir := t.TempDir()
+			st := b3Store(t, dir, true)
+			mustOK(t, st.CreateBucket(bucket))
+			for _, k := range keys {
+				mustPutObject(t, st, bucket, k, []byte(k), "text/plain", nil)
+			}
+			mustOK(t, st.nsConsolidate(true))
+			mustOK(t, st.Close())
+			st = b3Store(t, dir, true)
+			if st.ns.gen == nil || st.ns.objMut.n != 0 {
+				t.Fatal("not an immutable reopened fixture")
+			}
+			creds := Credentials{AccessKeyID: "audit-fixture-key", SecretAccessKey: "ephemeral-local-test-only"}
+			sign := testSigner{accessKey: creds.AccessKeyID, secretKey: creds.SecretAccessKey, region: defaultRegion}
+			server := NewServer(st, creds, defaultRegion)
+			sink := ma542HeadSink{h: make(http.Header, 12)}
+			type q struct {
+				req        *http.Request
+				etag, size string
+				status     int
+			}
+			query := func(k string, expected int, opts map[string]string) q {
+				target := url.URL{Scheme: "http", Host: "audit.invalid", Path: "/" + bucket + "/" + k}
+				r := mustSignedRequest(t, sign, http.MethodHead, target.String(), nil)
+				for h, v := range opts {
+					r.Header.Set(h, v)
+				}
+				return q{r, fmt.Sprintf("%q", ma538ETag(k)), strconv.Itoa(len(k)), expected}
+			}
+			run := func(x q) {
+				sink.reset()
+				// Direct server dispatch, not a network request. Signing and
+				// request building are outside the timed sections.
+				server.ServeHTTP(&sink, x.req)
+				if sink.status != x.status || sink.body != 0 {
+					t.Fatalf("status/body parity: %d != %d, body=%d", sink.status, x.status, sink.body)
+				}
+				if (x.status == 200 || x.status == 304) && (sink.h.Get("ETag") != x.etag || sink.h.Get("Content-Length") != x.size || sink.h.Get("Accept-Ranges") != "bytes") {
+					t.Fatal("signed HEAD headers differ")
+				}
+			}
+			first := keys[len(keys)/2]
+			run(query(first, 304, map[string]string{"If-None-Match": fmt.Sprintf("%q", ma538ETag(first))}))
+			run(query(first, 412, map[string]string{"If-Match": `"never-equal"`}))
+			for _, mode := range []string{"table-hit", "table-miss", "overlay-hit"} {
+				panel := make([]q, measured)
+				for i := range panel {
+					k := keys[(i*113+17)%len(keys)]
+					status := 200
+					if mode == "table-miss" {
+						k += "~audit-absent"
+						status = 404
+					}
+					panel[i] = query(k, status, nil)
+				}
+				if mode == "overlay-hit" {
+					for _, k := range keys {
+						mustPutObject(t, st, bucket, k, []byte(k), "text/plain", nil)
+					}
+					if st.ns.objMut.n == 0 {
+						t.Fatal("overlay not exercised")
+					}
+				}
+				for _, x := range panel {
+					run(x)
+				}
+				preads := st.ns.gen.reads.Load()
+				for i := range 4 {
+					runtime.GC()
+					var a, b runtime.MemStats
+					runtime.ReadMemStats(&a)
+					c, a0 := ma483CPU(t), time.Now()
+					for _, x := range panel {
+						run(x)
+					}
+					w, cpu := time.Since(a0), ma483CPU(t)-c
+					runtime.ReadMemStats(&b)
+					if st.ns.gen.reads.Load() != preads {
+						t.Fatal("namespace page miss in warm phase")
+					}
+					t.Logf("MA542 file=%s mode=%s repeat=%d requests=%d cpuNS=%d wallNS=%d allocB=%d allocs=%d", name, mode, i, measured, cpu.Nanoseconds()/measured, w.Nanoseconds()/measured, (b.TotalAlloc-a.TotalAlloc)/measured, (b.Mallocs-a.Mallocs)/measured)
+				}
+			}
+		})
+	}
+}
