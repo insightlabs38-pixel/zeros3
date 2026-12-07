@@ -26,3 +26,5 @@ Apply [MA463's bounded model-history patch](MA463/ma463-span-bounded-prev.patch)
 Apply [MA466's inferred Parquet dictionary map reuse](MA466/ma466-reuse-parquet-dict-index.patch) on the bounded Zstandard build. Result SHA-256 de3969ade65d8f0078831c3d54578b039af57363a6c0d5c30521f93d4e2e10c8. See [native selection](MA466/SELECTED.md). Apply the narrow page assembly below. The wider final-page, scratch-buffer, bit-unpack and metadata-cache candidates remain out of this chain.
 
 Apply only [MA465 raw-only final assembly](MA465/ma465-raw-only-page-finish.patch). The exact overlay SHA-256 is `4933718c3f6f808dfe9ee8b515bc6a6aca34ab7debba6897d42fed76c483d131`; see [qualification](MA465/SELECTED.md). Do not apply the broader MA465 or MA470 variants.
+
+Apply the independent [MA474 wide recipe column reservation](MA474/ma474-parquet-presize-column-metadata.patch). SHA-256 `0b883fbdf38b60e9d0c49a673e9d303e61026d74556301138a97e7655cb75ab6`; see [native qualification](MA474/SELECTED.md). No metadata cache is part of this overlay.
