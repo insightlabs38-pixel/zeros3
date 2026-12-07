@@ -1,16 +1,8 @@
 # Audit checkpoint
-- Status: active; owner bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T09:52:23Z; lease until 2026-12-07T10:37:23Z.
-- Publication: audit/dot, in this audit directory only. Last selected publication: aa4f84e47c2ab813329eeb46d75ec72ec014c3ca.
+- Status: active; owner bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T10:06:37Z; lease until 2026-12-07T10:51:37Z.
+- Publication: audit/dot, in this audit directory only. Last selected patch: 05195818a75cb95b19badf7a3064bc46c12235d3.
 - Native baseline: closed DF48 3ab035dd3ea4498716bac3b1bdce51359120dfa5. Exact selected overlay through MA443: 9533bb5467cae557dfe4ab7eb0808c2e18f9ddcf2dc865f964789cb4212b8d54. See [reproduction](RECENT_DF48.md).
-- Completed here: [MA439](MA439/README.md) and [MA442](MA442/README.md) bitpatch studies, with exact controls and measured caveats; [LR219](LR219/README.md) cost-aware cache study with a paired-read counterexample. Selected and qualified [MA440](MA440/README.md) and [MA441](MA441/README.md) without a wire change.
-- Next: evaluate MA443 one-time bitpatch decisions, MA444 compact translation frame cache state and physical-pack pricing for compact directories.
-- Coordination: DF49 remains active at dbd29fa4925d850dda39c0e5c59b132b87b0b29b, static checks passed, authority replay pending. No port before explicit closure. The Duet work stays independent.
-- Full sequence and artifact links: [DF48 journal](indexes/DF48_JOURNAL.tsv). Prior-state history stays in the branch, not in this checkpoint.
-- [LR220](LR220/README.md) verified physical replay economics in fsynced native packs; confirm against paired archives before selecting any recipe format.
-- [LR221](LR221/README.md) measured attached-basis pairs on actual native packs. Matched compression settings bring the win; hold the preview until naturally related releases confirm it.
-- [MA444](MA444/README.md) and [MA443](MA443/README.md) are native-qualified, exact replay cache changes. LR222 original-release confirmation remains in progress.
-- [LR222](LR222/README.md) confirmed existing translation savings on genuine Lua/nginx release pairs; compact metadata stays experimental. Continue comparing selective layout and control economics.
-- [LR223](LR223/README.md) confirms native optimizer selection with the existing explicit option; paired pack savings do not imply equal total-store savings.
-- [LR224](LR224/README.md) measured survivor retention and [LR225](LR225/README.md) isolated loose-file overhead. Testing direction and rewrite economics next.
-- [LR226](LR226/README.md) tested native newest-first orientation and [LR227](LR227/README.md) diagnosed the write-cost threshold on the pruned survivor.
-- [LR228](LR228/README.md) separated small-pack and retention effects; [LR229](LR229/README.md) confirmed full basis use and quantified exact 4 KiB source fanout.
+- Latest completed: [LR228](LR228/README.md) and [LR229](LR229/README.md) isolated history pinning and range fanout. [LR230](LR230/README.md) verified that smaller authenticated basis pieces reduce range fanout, but native pack savings depend on real sharing.
+- Next: native authority/collection qualification for shared pin layout; test survivor-aware basis selection on retained same-key history. Neither prototype changes defaults.
+- Coordination: DF49 root qualification active when checked at 7666d95ab89e589d9cf363c057b1e20d476fa89b. No port before explicit closure. Duet work stays independent.
+- Full sequence and artifact links: [DF48 journal](indexes/DF48_JOURNAL.tsv).

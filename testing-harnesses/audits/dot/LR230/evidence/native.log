@@ -1,0 +1,14 @@
+=== RUN   TestLR230NaturalReleaseBasisGranularity
+=== RUN   TestLR230NaturalReleaseBasisGranularity/lua
+LR230 {"existing_cdc_plus_candidate_alloc":442368,"family":"lua","fixed_B":0,"p50_source_B":241296,"p95_source_B":278038,"planned_blocks":9,"shared_layout_alloc":442368,"source_count":5,"target_B":373429}
+LR230 {"existing_cdc_plus_candidate_alloc":815104,"family":"lua","fixed_B":32768,"p50_source_B":112188,"p95_source_B":131072,"planned_blocks":9,"shared_layout_alloc":442368,"source_count":12,"target_B":373429}
+LR230 {"existing_cdc_plus_candidate_alloc":823296,"family":"lua","fixed_B":8192,"p50_source_B":65536,"p95_source_B":131072,"planned_blocks":9,"shared_layout_alloc":446464,"source_count":46,"target_B":373429}
+=== RUN   TestLR230NaturalReleaseBasisGranularity/nginx
+LR230 {"existing_cdc_plus_candidate_alloc":1351680,"family":"nginx","fixed_B":0,"p50_source_B":300101,"p95_source_B":632282,"planned_blocks":43,"shared_layout_alloc":1351680,"source_count":21,"target_B":1284562}
+LR230 {"existing_cdc_plus_candidate_alloc":2641920,"family":"nginx","fixed_B":32768,"p50_source_B":131072,"p95_source_B":294912,"planned_blocks":43,"shared_layout_alloc":1355776,"source_count":40,"target_B":1284562}
+LR230 {"existing_cdc_plus_candidate_alloc":2662400,"family":"nginx","fixed_B":8192,"p50_source_B":65536,"p95_source_B":114688,"planned_blocks":43,"shared_layout_alloc":1376256,"source_count":157,"target_B":1284562}
+--- PASS: TestLR230NaturalReleaseBasisGranularity (2.84s)
+    --- PASS: TestLR230NaturalReleaseBasisGranularity/lua (0.75s)
+    --- PASS: TestLR230NaturalReleaseBasisGranularity/nginx (2.08s)
+PASS
+ok  	zeros3	2.844s
