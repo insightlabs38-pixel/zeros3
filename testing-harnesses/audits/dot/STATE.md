@@ -1,5 +1,5 @@
 # Audit checkpoint
-- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T08:41:09Z; lease until 2026-12-07T09:26:09Z.
+- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T08:41:38Z; lease until 2026-12-07T09:26:38Z.
 - MA374 and MA375 map/ordinal planning environments tested; validating monotone branch against native bundles.
 - MA380 native page revision allocation complete; exploring small logical pages over a consolidated physical layout.
 - LR203 and LR204 reproduce native physical packed-page economics and retention.
@@ -32,3 +32,4 @@
 - MA409/410 canonical staging and pricing selected on MA411. Exact native, producer, race and static gates passed; reconstructed source 88816309854f78d9de7866ec08148de3a9599a955dd7226de7eafe2694cc6d68.
 - MA416 sparse group carry reduces retained backing capacity but adds allocation and copy volume; unselected pending native heap high-water. MA401 also passed native bridge, rebase and kept-depth suites.
 - LR212 bounded 95-commit lifetime placement model shows fewer copies can leave more bytes in open groups; no default.
+- MA417 isolated native canonical temp ownership passes byte-exact read during unrelated teardown and three race runs. Retain candidate outside selected chain.

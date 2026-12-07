@@ -1,0 +1,101 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -106099,8 +106099,14 @@
+ 
+ // canonOverlay serves the planning copies of canonical streams to the readers of synthetic manifests.
+ type canonOverlay struct {
+-	mu  sync.RWMutex
+-	src map[[32]byte]*os.File
++	mu   sync.RWMutex
++	next uint64
++	src  map[string]canonSource
++}
++
++type canonSource struct {
++	sha  [32]byte
++	file *os.File
+ }
+ 
+ func (o *canonOverlay) lookup(man manifestV1) io.ReaderAt {
+@@ -106112,24 +106118,32 @@
+ 		return nil
+ 	}
+ 	o.mu.RLock()
+-	defer o.mu.RUnlock()
+-	if f := o.src[sha]; f != nil {
+-		return f
++	r := o.src[man.ManifestUUID]
++	o.mu.RUnlock()
++	if r.file != nil && r.sha == sha {
++		return r.file
+ 	}
+ 	return nil
+ }
+ 
+-func (o *canonOverlay) set(sha [32]byte, f *os.File) {
++// register binds a planning manifest, not a content digest alone. Independent
++// optimizer graphs can own separate temporary files for identical content.
++func (o *canonOverlay) register(sha [32]byte, f *os.File) string {
+ 	o.mu.Lock()
+ 	defer o.mu.Unlock()
+-	if f == nil {
+-		delete(o.src, sha)
+-		return
+-	}
++	o.next++
++	key := canonUUIDPrefix + strconv.FormatUint(o.next, 10)
+ 	if o.src == nil {
+-		o.src = map[[32]byte]*os.File{}
++		o.src = map[string]canonSource{}
+ 	}
+-	o.src[sha] = f
++	o.src[key] = canonSource{sha, f}
++	return key
++}
++
++func (o *canonOverlay) remove(man manifestV1) {
++	o.mu.Lock()
++	defer o.mu.Unlock()
++	delete(o.src, man.ManifestUUID)
+ }
+ 
+ // canonReader is the objectReader of a planning stream.
+@@ -106460,7 +106474,7 @@
+ // canonAttach gives a stream node its planning source: the synthetic manifest (production CDC chunk list of
+ // the decoded bytes, priced as the pack writer would store them) and its CDC option.
+ func (g *rgGraph) canonAttach(nd, wrap *rgNode, c *repCanon) error {
+-	man := manifestV1{ManifestUUID: canonUUIDPrefix + hex.EncodeToString(c.SHA[:8]), ObjectSHA256: hex.EncodeToString(c.SHA[:]),
++	man := manifestV1{ObjectSHA256: hex.EncodeToString(c.SHA[:]),
+ 		TotalLength: c.Size, CreatedAt: wrap.obj.t}
+ 	h := sha256.New()
+ 	ch := newCDCChunker(io.NewSectionReader(c.File, 0, c.Size))
+@@ -106488,15 +106502,15 @@
+ 		return fmt.Errorf("%w: canonical stream %x changed while planning", errAuthMismatch, c.SHA[:6])
+ 	}
+ 	nd.obj = &authObj{sha: c.SHA, man: man, bucket: wrap.obj.bucket, key: wrap.obj.key + "#canon", t: wrap.obj.t}
+-	nd.canon = c
+-	g.s.canon.set(c.SHA, c.File)
+-	g.canonSt.Streams++
+-	g.canonSt.PlainBytes += c.Size
+-	g.canonSt.TempPeak += c.Size
+ 	o, err := g.cdcOpt(nd, nil, nil)
+ 	if err != nil {
+ 		return err
+ 	}
++	nd.obj.man.ManifestUUID = g.s.canon.register(c.SHA, c.File)
++	nd.canon = c
++	g.canonSt.Streams++
++	g.canonSt.PlainBytes += c.Size
++	g.canonSt.TempPeak += c.Size
+ 	if nd.cur == nil {
+ 		nd.opts, nd.curOpt = []*rgOpt{o}, 0
+ 	} else {
+@@ -106717,7 +106731,7 @@
+ func (g *rgGraph) close() {
+ 	for _, nd := range g.nodes {
+ 		if nd.canon != nil {
+-			g.s.canon.set(nd.sha, nil)
++			g.s.canon.remove(nd.obj.man)
+ 			nd.canon.close()
+ 		}
+ 	}
