@@ -1,0 +1,6 @@
+# MA587: small-head exclusion qualifies in isolation
+Against MA583's original same-code pre-cache controls, the gated implementation bypasses recipe admission for an already-open canonical head below 32 KiB. No rendered content or verification state is shared. The direct small recipe test proves that state remains empty. This is not the selected engine.
+- 4,608 signed receipts in two pinned mirrored panels: exact status, headers, bytes and counted physical source starts/chunks/bytes, no authority fallback. Independent C2, budget, 882 signed compatibility and 17 frozen wire witnesses passed. Race, vet and standalone build passed.
+- Actual wide writer at 4 KiB: CPU .294–.313 of matched midpoint; bytes allocated .326. At 8 KiB: CPU .132–.211 and bytes .256. Wide 16 KiB alloc .192, CPU .126–.534 (retain outlier).
+- Actual narrow writer at 4 KiB CPU .860/1.065 with same-code alias ratios 1.289/.964. No repeat adverse direction in this experiment, but coarse noise precludes a small-read throughput claim. Both pins measure unchanged allocated bytes at practical precision.
+- The direct gate is tested. Composed qualification and 1/4/16-worker heap/latency comparators are required before a decision. See MA589.
