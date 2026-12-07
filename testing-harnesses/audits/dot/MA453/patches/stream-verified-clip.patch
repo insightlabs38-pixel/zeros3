@@ -1,0 +1,80 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -111660,6 +111660,12 @@
+ }
+ 
+ func translateReplayFrameMode(data []byte, f translateFrame, tables []translateSourceBlock, load func(int, int) ([]byte, error), mode byte) ([]byte, error) {
++	return translateReplayFrameModeTo(data, f, tables, load, mode, nil)
++}
++
++// A clipped reader may stream frame bytes into a private digest and output
++// slice. The caller must not expose any of those bytes before frame proof.
++func translateReplayFrameModeTo(data []byte, f translateFrame, tables []translateSourceBlock, load func(int, int) ([]byte, error), mode byte, sink io.Writer) ([]byte, error) {
+ 	if f.Start < 0 || f.End <= f.Start || f.End-f.Start > translateMaxFrameBits || len(data) > translateMaxFramePacket {
+ 		return nil, errDeflateTranslate
+ 	}
+@@ -111668,6 +111674,10 @@
+ 			f.End%8 != 0 && data[len(data)-1]&^byte((1<<(f.End%8))-1) != 0 {
+ 			return nil, errDeflateTranslate
+ 		}
++		if sink != nil {
++			_, err := sink.Write(data)
++			return nil, err
++		}
+ 		return data, nil
+ 	}
+ 	relative := false
+@@ -111679,8 +111689,11 @@
+ 		data = data[1:]
+ 	}
+ 	var out bytes.Buffer
++	if sink == nil {
++		sink = &out
++	}
+ 	start := f.Start % 8
+-	w := repDFNewStreamWriterAt(&out, int64(start))
++	w := repDFNewStreamWriterAt(sink, int64(start))
+ 	b, metaErr := translateHeader(f.Header)
+ 	if metaErr != nil {
+ 		return nil, metaErr
+@@ -112011,6 +112024,19 @@
+ 	return p.readMembersContext(ctx, start, length, wireSize, func(_ int, id [32]byte) ([]byte, error) { return fetch(id) })
+ }
+ 
++type translateClippedWriter struct {
++	h      hash.Hash
++	offset int
++	emit   func(int, []byte, bool)
++}
++
++func (w *translateClippedWriter) Write(data []byte) (int, error) {
++	_, _ = w.h.Write(data)
++	w.emit(w.offset, data, true)
++	w.offset += len(data)
++	return len(data), nil
++}
++
+ func (p *deflateTranslatePlan) readMembersContext(ctx context.Context, start, length, wireSize int, fetch func(int, [32]byte) ([]byte, error)) ([]byte, int64, error) {
+ 	m, baseOffset := &p.index, p.baseOffset
+ 	if start < 0 || length < 0 || start > m.Size || length > m.Size-start {
+@@ -112104,6 +112130,20 @@
+ 			return nil, work, err
+ 		}
+ 		work += int64(len(program))
++		if !f.Raw && (from < start || to > start+length) {
++			// Account and verify the complete frame exactly as for the
++			// normal replay; retain only intersections in out, which is
++			// private until every touched frame passes its digest check.
++			w := translateClippedWriter{h: sha256.New(), offset: from, emit: offsetBytes}
++			if _, err := translateReplayFrameModeTo(program, f, m.SourceTables, load, p.mode, &w); err != nil {
++				return nil, work, err
++			}
++			var sum [32]byte
++			if !bytes.Equal(w.h.Sum(sum[:0]), f.Sum[:]) || w.offset != to {
++				return nil, work, errDeflateTranslate
++			}
++			continue
++		}
+ 		output, err := translateReplayFrameMode(program, f, m.SourceTables, load, p.mode)
+ 		if err != nil {
+ 			return nil, work, err
