@@ -1,0 +1,61 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -51317,22 +51317,23 @@
+ // replicateObject's doc comment for the consistency semantics this
+ // enables).
+ type syncObjectDescriptor struct {
+-	Protocol            int                   `json:"protocol"`
+-	CDC                 string                `json:"cdc"`
+-	Hash                string                `json:"hash"`
+-	Bucket              string                `json:"bucket"`
+-	Key                 string                `json:"key"`
+-	VersionID           string                `json:"version_id"`
+-	RetainedVersion     string                `json:"retained_version,omitempty"`
+-	ObjectSHA256        string                `json:"object_sha256,omitempty"`
+-	AuthorityComponents []string              `json:"authority_components,omitempty"`
+-	AuthorityBases      []string              `json:"authority_bases,omitempty"`
+-	Authoritative       bool                  `json:"authoritative,omitempty"`
+-	Size                int64                 `json:"size"`
+-	ETag                string                `json:"etag"`
+-	ContentType         string                `json:"content_type"`
+-	Metadata            map[string]string     `json:"metadata"`
+-	Chunks              []syncChunkDescriptor `json:"chunks"`
++	Protocol             int                   `json:"protocol"`
++	CDC                  string                `json:"cdc"`
++	Hash                 string                `json:"hash"`
++	Bucket               string                `json:"bucket"`
++	Key                  string                `json:"key"`
++	VersionID            string                `json:"version_id"`
++	RetainedVersion      string                `json:"retained_version,omitempty"`
++	ObjectSHA256         string                `json:"object_sha256,omitempty"`
++	AuthorityComponents  []string              `json:"authority_components,omitempty"`
++	AuthorityBases       []string              `json:"authority_bases,omitempty"`
++	Authoritative        bool                  `json:"authoritative,omitempty"`
++	Size                 int64                 `json:"size"`
++	ETag                 string                `json:"etag"`
++	ContentType          string                `json:"content_type"`
++	Metadata             map[string]string     `json:"metadata"`
++	Chunks               []syncChunkDescriptor `json:"chunks"`
++	LR183OccurrenceCount *int                  `json:"occurrence_count,omitempty"`
+ }
+ 
+ // syncCommitRequest carries the complete ordered chunk list (occurrences,
+@@ -52121,8 +52122,17 @@
+ 			}
+ 		}
+ 	}
++	var lr183Count *int
++	if query.Get("identity-only") == "1" && !wantComponents {
++		count := len(man.Chunks)
++		if served != nil {
++			count = served.chunkCount()
++		}
++		lr183Count = &count
++	}
+ 	writeSyncJSON(w, http.StatusOK, syncObjectDescriptor{
+-		Protocol: zeros3SyncProtocolVersion, CDC: zeros3SyncCDCFormat, Hash: zeros3SyncHashAlgorithm,
++		LR183OccurrenceCount: lr183Count,
++		Protocol:             zeros3SyncProtocolVersion, CDC: zeros3SyncCDCFormat, Hash: zeros3SyncHashAlgorithm,
+ 		Bucket: bucket, Key: key, VersionID: entry.manifestUUID,
+ 		RetainedVersion: version,
+ 		ObjectSHA256:    man.ObjectSHA256,
