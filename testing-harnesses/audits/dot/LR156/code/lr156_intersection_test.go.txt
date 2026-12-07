@@ -1,0 +1,201 @@
+package main
+
+import (
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"runtime"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+)
+
+type lr156Item struct {
+	key   string
+	bytes int64
+}
+type lr156Set struct {
+	a, b, shared int
+	ar, br       int64
+}
+
+func lr156Prefix(s string) uint32 {
+	if len(s) < 8 {
+		return 0
+	}
+	var p uint32
+	for i := range 8 {
+		c := s[i]
+		var v byte
+		if c >= '0' && c <= '9' {
+			v = c - '0'
+		} else if c >= 'a' && c <= 'f' {
+			v = c - 'a' + 10
+		} else {
+			return 0
+		}
+		p = p<<4 | uint32(v)
+	}
+	return p
+}
+func lr156Sorted(seq []syncChunkDescriptor, mode int) []uint64 {
+	ord := make([]uint64, len(seq))
+	for i, c := range seq {
+		ord[i] = uint64(i)
+		if mode == 2 {
+			ord[i] |= uint64(lr156Prefix(c.SHA256)) << 32
+		}
+	}
+	cmp := func(a, b uint64) int { return strings.Compare(seq[uint32(a)].SHA256, seq[uint32(b)].SHA256) }
+	if mode == 1 {
+		slices.SortFunc(ord, cmp)
+		return ord
+	}
+	slices.Sort(ord)
+	for a := 0; a < len(ord); {
+		b := a + 1
+		for b < len(ord) && ord[b]>>32 == ord[a]>>32 {
+			b++
+		}
+		if b-a > 1 {
+			slices.SortFunc(ord[a:b], cmp)
+		}
+		a = b
+	}
+	return ord
+}
+func lr156Group(s []syncChunkDescriptor, order []uint64) (lr156Item, []uint64) {
+	v := lr156Item{key: s[uint32(order[0])].SHA256}
+	n := 0
+	for n < len(order) {
+		r := s[uint32(order[n])]
+		if r.SHA256 != v.key {
+			break
+		}
+		v.bytes += r.Length
+		n++
+	}
+	return v, order[n:]
+}
+func lr156Diff(a, b syncObjectDescriptor, mode int) lr156Set {
+	if mode == 0 || mode == 3 {
+		r := buildObjectDiff(a, b)
+		return lr156Set{r.UniqueChunksA, r.UniqueChunksB, r.SharedUniqueChunks, r.APayloadReusableFromB, r.BPayloadReusableFromA}
+	}
+	ai, bi := lr156Sorted(a.Chunks, mode), lr156Sorted(b.Chunks, mode)
+	var x, y lr156Item
+	xok, yok := false, false
+	var res lr156Set
+	for len(ai) > 0 || len(bi) > 0 || xok || yok {
+		if !xok && len(ai) > 0 {
+			x, ai = lr156Group(a.Chunks, ai)
+			res.a++
+			xok = true
+		}
+		if !yok && len(bi) > 0 {
+			y, bi = lr156Group(b.Chunks, bi)
+			res.b++
+			yok = true
+		}
+		c := 0
+		if !xok {
+			c = 1
+		} else if !yok {
+			c = -1
+		} else {
+			if mode == 2 {
+				u, v := lr156Prefix(x.key), lr156Prefix(y.key)
+				if u < v {
+					c = -1
+				} else if u > v {
+					c = 1
+				}
+			}
+			if c == 0 {
+				c = strings.Compare(x.key, y.key)
+			}
+		}
+		if c <= 0 {
+			xok = false
+		}
+		if c >= 0 {
+			yok = false
+		}
+		if c == 0 {
+			res.shared++
+			res.ar += x.bytes
+			res.br += y.bytes
+		}
+	}
+	return res
+}
+func TestLR156ExactSparseIntersections(t *testing.T) {
+	buf1, e := os.ReadFile(os.Getenv("MA246_BASE"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	buf2, e := os.ReadFile(os.Getenv("MA246_OTHER"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	gitA, gitB := ma246Refs(buf1), ma246Refs(buf2)
+	ids := make([]string, 65539)
+	for i := range ids {
+		ids[i] = fmt.Sprintf("%x", sha256.Sum256([]byte(fmt.Sprint(i))))
+	}
+	mk := func(n, start, span int, collision bool) syncObjectDescriptor {
+		var d syncObjectDescriptor
+		for i := range n {
+			j := start + (i*331)%span
+			k := ids[j]
+			if collision {
+				k = "00000000" + k[8:]
+			}
+			l := int64(46321 + (i*57)%55531)
+			d.Chunks = append(d.Chunks, syncChunkDescriptor{SHA256: k, Length: l})
+			d.Size += l
+		}
+		return d
+	}
+	for _, name := range []string{"git", "sparse", "overlap", "repeat", "skew", "collisions", "mixed-strings"} {
+		var a, b syncObjectDescriptor
+		switch name {
+		case "git":
+			a, b = gitA, gitB
+		case "sparse":
+			a, b = mk(25249, 0, 25249, false), mk(28759, 30000, 28759, false)
+		case "overlap":
+			a, b = mk(25249, 0, 25249, false), mk(28759, 3000, 28759, false)
+		case "repeat":
+			a, b = mk(32768, 13, 21, false), mk(21583, 15, 27, false)
+		case "skew":
+			a, b = mk(32749, 0, 32749, false), mk(671, 8800, 671, false)
+		case "collisions":
+			a, b = mk(16381, 0, 16381, true), mk(16381, 4000, 16381, true)
+		default:
+			a, b = mk(101, 0, 77, false), mk(95, 14, 61, false)
+			for _, k := range []string{"bad", "BAD", "1", "00000000str", "zzzzzzzz", "00000000xx", "01234567x", ""} {
+				a.Chunks = append(a.Chunks, syncChunkDescriptor{SHA256: k, Length: 11})
+				b.Chunks = append(b.Chunks, syncChunkDescriptor{SHA256: k, Length: 19})
+			}
+		}
+		want := lr156Diff(a, b, 0)
+		for rep := range 7 {
+			for i := range 4 {
+				m := (rep + i) % 4
+				runtime.GC()
+				var p, q runtime.MemStats
+				runtime.ReadMemStats(&p)
+				now := time.Now()
+				got := lr156Diff(a, b, m)
+				ns := time.Since(now).Nanoseconds()
+				runtime.ReadMemStats(&q)
+				if want != got {
+					t.Fatal(name, m, want, got)
+				}
+				fmt.Printf("LR156 %s %d %d %d %d %d %d %d\n", name, rep, m, len(a.Chunks), len(b.Chunks), q.TotalAlloc-p.TotalAlloc, q.Mallocs-p.Mallocs, ns)
+			}
+		}
+	}
+}

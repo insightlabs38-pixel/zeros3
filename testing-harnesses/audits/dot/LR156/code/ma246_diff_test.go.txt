@@ -1,0 +1,123 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+	"io"
+	"math/rand"
+	"os"
+	"reflect"
+	"runtime"
+	"testing"
+	"time"
+)
+
+func ma246Refs(raw []byte) syncObjectDescriptor {
+	out := syncObjectDescriptor{Size: int64(len(raw))}
+	whole := sha256.Sum256(raw)
+	out.ObjectSHA256 = hex.EncodeToString(whole[:])
+	c := newCDCChunker(bytes.NewReader(raw))
+	defer c.release()
+	for {
+		b, e := c.nextView()
+		if e == io.EOF {
+			break
+		}
+		if e != nil {
+			panic(e)
+		}
+		su := sha256.Sum256(b)
+		out.Chunks = append(out.Chunks, syncChunkDescriptor{SHA256: hex.EncodeToString(su[:]), Length: int64(len(b))})
+	}
+	return out
+}
+func TestMA246ObjectDiffMatrix(t *testing.T) {
+	x, e := os.ReadFile(os.Getenv("MA246_BASE"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	y, e := os.ReadFile(os.Getenv("MA246_OTHER"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	realA, realB := ma246Refs(x), ma246Refs(y)
+	ids := make([]string, 65537)
+	for i := range ids {
+		su := sha256.Sum256([]byte(fmt.Sprint(i)))
+		ids[i] = hex.EncodeToString(su[:])
+	}
+	mk := func(n, start, span int) syncObjectDescriptor {
+		var out syncObjectDescriptor
+		for i := range n {
+			j := start + (i*331)%span
+			l := int64(32768 + (i*791)%98304)
+			out.Size += l
+			out.Chunks = append(out.Chunks, syncChunkDescriptor{SHA256: ids[j], Length: l})
+		}
+		return out
+	}
+	for _, shape := range []string{"real", "tiny", "disjoint", "overlap", "repeated", "skew", "metadata"} {
+		var a, b syncObjectDescriptor
+		switch shape {
+		case "real":
+			a, b = realA, realB
+		case "tiny":
+			a, b = mk(3, 0, 2), mk(2, 1, 2)
+		case "disjoint":
+			a, b = mk(12289, 0, 12289), mk(16381, 20000, 16381)
+		case "overlap":
+			a, b = mk(16381, 0, 16381), mk(16381, 127, 16381)
+		case "repeated":
+			a, b = mk(32768, 0, 5), mk(24576, 3, 7)
+		case "skew":
+			a, b = mk(32749, 0, 32749), mk(2039, 10000, 2039)
+		case "metadata":
+			a, b = realA, realB
+			a.Metadata = map[string]string{}
+			b.Metadata = map[string]string{}
+			for i := range 4096 {
+				k := fmt.Sprintf("tag-%05d", i)
+				a.Metadata[k] = "entry"
+				b.Metadata[k] = "entry"
+			}
+		}
+		ref := buildObjectDiff(a, b)
+		for rep := range 7 {
+			for j := range 6 {
+				arm := (rep + j) % 6
+				runtime.GC()
+				var p, q runtime.MemStats
+				runtime.ReadMemStats(&p)
+				now := time.Now()
+				got := buildObjectDiff246(a, b, arm)
+				elapsed := time.Since(now)
+				runtime.ReadMemStats(&q)
+				if !reflect.DeepEqual(ref, got) {
+					t.Fatal(shape, arm, ref.SharedUniqueChunks, got.SharedUniqueChunks)
+				}
+				fmt.Printf("MA246 %s %d %d %d %d %d %d %d\n", shape, rep, arm, len(a.Chunks), len(b.Chunks), q.TotalAlloc-p.TotalAlloc, q.Mallocs-p.Mallocs, elapsed.Nanoseconds())
+			}
+		}
+	}
+	r := rand.New(rand.NewSource(246))
+	for j := range 4096 {
+		a, b := mk(r.Intn(21), r.Intn(8), 1+r.Intn(12)), mk(r.Intn(22), r.Intn(8), 1+r.Intn(12))
+		if j%5 == 0 {
+			a.ObjectSHA256, b.ObjectSHA256 = ids[j], ids[j]
+		}
+		if j%13 == 0 {
+			a.ObjectSHA256 = ids[j+1]
+		}
+		if j%19 == 0 {
+			a, b = b, a
+		}
+		want := buildObjectDiff(a, b)
+		for mode := 1; mode < 6; mode++ {
+			if got := buildObjectDiff246(a, b, mode); !reflect.DeepEqual(got, want) {
+				t.Fatal(j, mode)
+			}
+		}
+	}
+}
