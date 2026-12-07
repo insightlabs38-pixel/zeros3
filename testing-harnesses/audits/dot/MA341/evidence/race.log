@@ -1,0 +1,62 @@
+=== RUN   TestMA341ZeroDigestIsAKey
+--- PASS: TestMA341ZeroDigestIsAKey (0.01s)
+=== RUN   TestDF48MemoMarkMatchesFullScan
+--- PASS: TestDF48MemoMarkMatchesFullScan (3.24s)
+=== RUN   TestDF48MemoDamageDetectedWithinRotation
+--- PASS: TestDF48MemoDamageDetectedWithinRotation (0.38s)
+=== RUN   TestDF48MemoForgetsPrunedVersions
+--- PASS: TestDF48MemoForgetsPrunedVersions (0.05s)
+=== RUN   TestDF48MemoBudget
+--- PASS: TestDF48MemoBudget (0.09s)
+=== RUN   TestDF48GateOutOfJournalInputs
+--- PASS: TestDF48GateOutOfJournalInputs (0.02s)
+=== RUN   TestP3_ReachabilityMatchesReference_Healthy
+=== RUN   TestP3_ReachabilityMatchesReference_Healthy/loose
+=== RUN   TestP3_ReachabilityMatchesReference_Healthy/production
+--- PASS: TestP3_ReachabilityMatchesReference_Healthy (2.13s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Healthy/loose (1.02s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Healthy/production (1.11s)
+=== RUN   TestP3_ReachabilityMatchesReference_Damage
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/missing_chunk
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/missing_chunk/loose
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/missing_chunk/production
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/corrupt_chunk
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/corrupt_chunk/loose
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/corrupt_chunk/production
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/missing_small_chunk
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/missing_small_chunk/loose
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/missing_small_chunk/production
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/deleted_manifest
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/deleted_manifest/loose
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/deleted_manifest/production
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/garbled_manifest
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/garbled_manifest/loose
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/garbled_manifest/production
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/deleted_shared_manifest_of_history
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/deleted_shared_manifest_of_history/loose
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/deleted_shared_manifest_of_history/production
+--- PASS: TestP3_ReachabilityMatchesReference_Damage (7.37s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Damage/missing_chunk (1.15s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/missing_chunk/loose (0.65s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/missing_chunk/production (0.49s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Damage/corrupt_chunk (1.27s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/corrupt_chunk/loose (0.57s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/corrupt_chunk/production (0.70s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Damage/missing_small_chunk (1.10s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/missing_small_chunk/loose (0.62s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/missing_small_chunk/production (0.48s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Damage/deleted_manifest (1.31s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/deleted_manifest/loose (0.80s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/deleted_manifest/production (0.51s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Damage/garbled_manifest (1.09s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/garbled_manifest/loose (0.61s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/garbled_manifest/production (0.48s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Damage/deleted_shared_manifest_of_history (1.45s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/deleted_shared_manifest_of_history/loose (0.88s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/deleted_shared_manifest_of_history/production (0.57s)
+=== RUN   TestManifest_CorruptOrMissingDetected
+--- PASS: TestManifest_CorruptOrMissingDetected (0.03s)
+=== RUN   TestGC_DryRunDeletesNothing
+--- PASS: TestGC_DryRunDeletesNothing (0.03s)
+PASS
+ok  	zeros3	14.412s

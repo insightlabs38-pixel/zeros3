@@ -1,0 +1,9 @@
+# MA341: Use the verified manifest SHA map for UUID membership
+
+**Selected for lower transient allocation.** The two maps had exactly the same UUID keys, inserted together only after a valid verdict. Reuse the SHA map with two-value membership: a zero digest is still a present key. Keep the physical packed-digest table separate, because its digest domain and consumers differ. Test-only adapters use the same membership semantics; the serial P3 oracle still constructs and compares its independent UUID-to-SHA results.
+
+Native packed fixture: 4,096 objects uploaded to a signed loopback server, packed, closed, then copied independently to each variant. Eight revalidation epochs per run. The 9 first-pass and 18 cleaner runs all reproduce the same exact live sets and reuse vector. In the cleaner six-round sequence, median allocation was 4,564,584 / 4,345,108 / 4,564,460 B per mark (stock / candidate / stock-repeat). Times were 6.29 / 5.89 / 5.83 ms wall and 8.82 / 8.28 / 8.49 ms process CPU; the initial sequence was noisy and candidate was slower. No speed or RSS claim.
+
+Root membership/zero digest, independent valid/damaged reachability, native GC/verify/authority, DF48, focused race, and standalone vet/build passed. This patch is an audit overlay only; no repository engine was changed.
+
+Reproduce from MA339 SHA-256 fdd3343cf895fdfdbc84262599bf24793fa29b2517ce6bf9e08ae16c11b92402. Apply patches/selected.patch (selected SHA-256 08b70e5440901e688942ffa7be937bffde2421b3550bc805308a9beee5d00138). For native tests, also apply patches/native-fixtures.patch and copy code/ma341_membership_test.go. Run the MA341, DF48, P3, GC, Verify and Authority cases; raw logs contain actual cases. For the packed benchmark use the two common MA339 test files and repeat its fixed-fixture instructions. code/aggregate.py validates the epoch vectors and reproduces the medians from the raw logs.

@@ -1,0 +1,146 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -32723,9 +32723,10 @@
+ 
+ // scanManifestFiles walks store/manifests and classifies every published
+ // manifest file's bytes as reachable or not, by its UUID filename.
+-func (s *Store) scanManifestFiles(reachable map[string]bool) (fileScanTotals, error) {
++func (s *Store) scanManifestFiles(reachable map[string][32]byte) (fileScanTotals, error) {
+ 	return walkFileBytes(filepath.Join(s.root, "manifests"), func(name string) bool {
+-		return !reachable[strings.TrimSuffix(name, ".json")]
++		_, present := reachable[strings.TrimSuffix(name, ".json")]
++		return !present
+ 	})
+ }
+ 
+@@ -32764,7 +32765,7 @@
+ // Future root categories (e.g. an M6 sync-session root) can be added here
+ // as a fourth enumeration loop without touching any consumer.
+ //
+-// Two related but distinct sets come out of this: ReferencedManifests/
++// Two related but distinct sets come out of this: the keys of ManifestSHA and
+ // ReferencedChunks (everything ANY live root points to, whether or not
+ // that specific manifest/chunk file is actually intact -- this is the
+ // set that must never be deleted, so a corrupt-but-still-referenced chunk
+@@ -32837,11 +32838,10 @@
+ 	ChunksChecked    int
+ 
+ 	// Chunk maps are read-only after the scan; healthy scans share their sets.
+-	ReferencedManifests map[string]bool     // manifest UUID -> true; every manifest any live root points to
+-	ManifestSHA         map[string][32]byte // manifest UUID -> the SHA-256 its roots record (names an inline manifest record)
+-	ReferencedChunks    map[string]bool     // hex sha256 -> true; every chunk any live, readable manifest/part points to
+-	ChunkLength         map[string]int64    // hex sha256 -> best-known length, from the reference (not disk)
+-	ValidChunks         map[string]bool     // read-only subset; aliases ReferencedChunks when all chunks pass
++	ManifestSHA      map[string][32]byte // live manifest UUID -> SHA-256 its roots record (also names inline records)
++	ReferencedChunks map[string]bool     // hex sha256 -> true; every chunk any live, readable manifest/part points to
++	ChunkLength      map[string]int64    // hex sha256 -> best-known length, from the reference (not disk)
++	ValidChunks      map[string]bool     // read-only subset; aliases ReferencedChunks when all chunks pass
+ 
+ 	invalidChunks []uint32                  // positions in tbl of the chunks that failed their check
+ 	manifests     map[string]*reachManifest // live manifest UUID -> decoded manifest (reachOpts.keepManifests)
+@@ -32877,6 +32877,13 @@
+ 	directChunks     *digestTable
+ }
+ 
++// ManifestSHA is also the exact UUID membership set. A zero digest value does
++// not make the key absent.
++func (r *reachabilityResult) referencesManifest341(uuid string) bool {
++	_, ok := r.ManifestSHA[uuid]
++	return ok
++}
++
+ // OK reports whether the authoritative live root set is fully valid: every
+ // live root's manifest reads/parses/hash-checks cleanly and every chunk it
+ // references is present with the right length (and, if this scan was
+@@ -33347,8 +33354,7 @@
+ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
+ 	deep, obs := o.deep, o.obs
+ 	res := reachabilityResult{
+-		ReferencedManifests: map[string]bool{},
+-		ManifestSHA:         map[string][32]byte{},
++		ManifestSHA: map[string][32]byte{},
+ 	}
+ 
+ 	// The store's logical journal: sealed history is decoded and every frame of
+@@ -33489,7 +33495,6 @@
+ 		}
+ 	}
+ 	verdicts := make([]*reachManifest, len(uniq))
+-	res.ReferencedManifests = make(map[string]bool, len(uniq))
+ 	res.ManifestSHA = make(map[string][32]byte, len(uniq))
+ 	analyzeBlock := func(ub, ue int) {
+ 		// Inline manifests are records of packs: visit them in physical order so a
+@@ -33647,7 +33652,6 @@
+ 				if o.cur != nil && st.scope == scopeCurrent {
+ 					o.cur(st.bucket, st.key, st.size, v, "")
+ 				}
+-				res.ReferencedManifests[st.uuid] = true
+ 				res.ManifestSHA[st.uuid] = st.sha
+ 				// A manifest whose content has a valid authoritative body is rooted through
+ 				// that body; its CDC chunk list is then only a virtual index. Any doubt keeps the list.
+@@ -33684,9 +33688,9 @@
+ 	rctx.finish()
+ 	actx.finish()
+ 	if o.keepManifests {
+-		res.manifests = make(map[string]*reachManifest, len(res.ReferencedManifests))
++		res.manifests = make(map[string]*reachManifest, len(res.ManifestSHA))
+ 		for i := range steps {
+-			if st := &steps[i]; st.kind == stepManifest && res.ReferencedManifests[st.uuid] {
++			if st := &steps[i]; st.kind == stepManifest && res.referencesManifest341(st.uuid) {
+ 				res.manifests[st.uuid] = verdicts[st.aux]
+ 			}
+ 		}
+@@ -34382,7 +34386,7 @@
+ 	if err != nil {
+ 		return StatsResult{}, fmt.Errorf("stats: scanning chunks: %w", err)
+ 	}
+-	manifestScan, err := s.scanManifestFiles(rr.ReferencedManifests)
++	manifestScan, err := s.scanManifestFiles(rr.ManifestSHA)
+ 	if err != nil {
+ 		return StatsResult{}, fmt.Errorf("stats: scanning manifests: %w", err)
+ 	}
+@@ -34590,7 +34594,7 @@
+ 	if serr != nil {
+ 		return res, fmt.Errorf("verify: scanning chunks: %w", serr)
+ 	}
+-	manifestScan, merr := s.scanManifestFiles(rr.ReferencedManifests)
++	manifestScan, merr := s.scanManifestFiles(rr.ManifestSHA)
+ 	if merr != nil {
+ 		return res, fmt.Errorf("verify: scanning manifests: %w", merr)
+ 	}
+@@ -34891,7 +34895,7 @@
+ 		}
+ 		res.ManifestsScanned++
+ 		uuid := strings.TrimSuffix(d.Name(), ".json")
+-		if rr.ReferencedManifests[uuid] {
++		if rr.referencesManifest341(uuid) {
+ 			return nil
+ 		}
+ 		res.ManifestsUnreachable++
+@@ -40782,7 +40786,7 @@
+ 	}
+ 	err = walk(filepath.Join(s.root, "manifests"), func(path string, d fs.DirEntry) bool {
+ 		uuid, ok := strings.CutSuffix(d.Name(), ".json")
+-		if !ok || rr.ReferencedManifests[uuid] {
++		if !ok || rr.referencesManifest341(uuid) {
+ 			return true
+ 		}
+ 		fi, err := d.Info()
+@@ -74483,7 +74487,7 @@
+ 	files, _ := rc.s.repRootFiles()
+ 	res.RepRootFiles = len(files)
+ 	for _, u := range files {
+-		if !res.ReferencedManifests[u] {
++		if !res.referencesManifest341(u) {
+ 			res.RepOrphanRoots = append(res.RepOrphanRoots, u)
+ 		}
+ 	}
+@@ -74504,7 +74508,7 @@
+ // length and SHA-256 with its root and the authoritative object. Roots that
+ // reachability already reported are not reported twice.
+ func (s *Store) verifyRepresentationsDeep(rr reachabilityResult, res *VerifyResult) {
+-	uuids := slices.Sorted(maps.Keys(rr.ReferencedManifests))
++	uuids := slices.Sorted(maps.Keys(rr.ManifestSHA))
+ 	type outcome struct {
+ 		kind, detail string // an issue, or both empty when exact
+ 		skipped      bool

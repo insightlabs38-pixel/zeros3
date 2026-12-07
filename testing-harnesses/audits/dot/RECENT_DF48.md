@@ -4,3 +4,5 @@
 - [DF47 predecessor and selected chain](RECENT_DF47.md) · [DF48 audit journal](indexes/DF48_JOURNAL.tsv). No LR184 wire-preview code is enabled anywhere in the engine.
 
 - MA339 extends MA338 with an exact no-op mark-memo forget check, sparse physical read ordering scratch and serial accounting. Raw selected SHA-256 fdd3343cf895fdfdbc84262599bf24793fa29b2517ce6bf9e08ae16c11b92402. Apply [MA339](MA339/patches/selected.patch) after MA338. Revalidation rotation and preexisting cache purge are unchanged.
+
+- MA341 removes the redundant verified UUID membership map independently of the packed-digest membership table. Raw selected SHA-256 08b70e5440901e688942ffa7be937bffde2421b3550bc805308a9beee5d00138. Apply [MA341](MA341/patches/selected.patch) after MA339.

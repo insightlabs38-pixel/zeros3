@@ -1,0 +1,48 @@
+--- a/zeros3_df48_test.go
++++ b/zeros3_df48_test.go
+@@ -158,8 +158,8 @@
+ 
+ // manTblHas reports whether the mark found manifest digest sha live.
+ func (r reachabilityResult) manTblHas(sha [32]byte) (int, bool) {
+-	for uuid, sum := range r.ManifestSHA {
+-		if sum == sha && r.ReferencedManifests[uuid] {
++	for _, sum := range r.ManifestSHA {
++		if sum == sha {
+ 			return 0, true
+ 		}
+ 	}
+--- a/zeros3_p3_reference_test.go
++++ b/zeros3_p3_reference_test.go
+@@ -24,10 +24,9 @@
+ 
+ func (s *Store) referenceReachability(deep bool, obs rootObserver) (reachabilityResult, error) {
+ 	res := reachabilityResult{
+-		ReferencedManifests: map[string]bool{},
+-		ManifestSHA:         map[string][32]byte{},
+-		ReferencedChunks:    map[string]bool{},
+-		ChunkLength:         map[string]int64{},
++		ManifestSHA:      map[string][32]byte{},
++		ReferencedChunks: map[string]bool{},
++		ChunkLength:      map[string]int64{},
+ 	}
+ 
+ 	jf, err := os.Open(filepath.Join(s.root, "journal", "visibility.log"))
+@@ -115,7 +114,6 @@
+ 		if !cached.structurallyOK {
+ 			return manifestV1{}, false
+ 		}
+-		res.ReferencedManifests[manifestUUID] = true
+ 		res.ManifestSHA[manifestUUID] = manifestSHA
+ 		return cached.man, true
+ 	}
+--- a/zeros3_p3_test.go
++++ b/zeros3_p3_test.go
+@@ -366,7 +366,7 @@
+ 		ref.ManifestsChecked != got.ManifestsChecked || ref.ChunksChecked != got.ChunksChecked {
+ 		fail("counters differ:\nref=%+v\ngot=%+v", ref, got)
+ 	}
+-	if !maps.Equal(ref.ReferencedManifests, got.ReferencedManifests) || !maps.Equal(ref.ManifestSHA, got.ManifestSHA) {
++	if !maps.Equal(ref.ManifestSHA, got.ManifestSHA) {
+ 		fail("manifest sets differ")
+ 	}
+ 	if !maps.Equal(ref.ReferencedChunks, got.ReferencedChunks) {
