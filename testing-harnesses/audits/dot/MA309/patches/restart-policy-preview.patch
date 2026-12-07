@@ -1,0 +1,52 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -45387,7 +45387,49 @@
+ 
+ // evictTo removes least recently used object files (never keep) until the
+ // cache holds at most target bytes or nothing else is left. c.mu is held.
++// MA309 research toggle: no production policy is enabled by default.
++var ma309InheritedPolicy atomic.Int32
++
++func (c *remoteDiskCache) ma309UntrackedFirst(keep string, target int64, policy int32) {
++	if policy == 2 {
++		var registeredBytes int64
++		for _, f := range c.files {
++			registeredBytes += f.allocated
++		}
++		// Ablation: only let prior-epoch bytes above half the budget
++		// compete ahead of registered recency. This is not a default.
++		excess := c.used - registeredBytes - c.limit/2
++		if excess <= 0 {
++			return
++		}
++		target = max(target, c.used-excess)
++	}
++	if c.used <= target {
++		return
++	}
++	entries, _ := os.ReadDir(c.dir)
++	for _, e := range entries {
++		if c.used <= target {
++			break
++		}
++		n := e.Name()
++		if n == keep || c.files[n] != nil || !strings.HasSuffix(n, ".rpc") {
++			continue
++		}
++		path := filepath.Join(c.dir, n)
++		charge := allocatedBytes(path)
++		if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
++			continue
++		}
++		c.used -= charge
++		c.stats.DiskEvictions.Add(1)
++	}
++}
++
+ func (c *remoteDiskCache) evictTo(keep string, target int64) {
++	if policy := ma309InheritedPolicy.Load(); policy != 0 {
++		c.ma309UntrackedFirst(keep, target, policy)
++	}
+ 	for c.used > target {
+ 		victim, oldest := "", int64(math.MaxInt64)
+ 		for n, f := range c.files {

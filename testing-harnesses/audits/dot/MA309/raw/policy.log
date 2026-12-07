@@ -1,0 +1,40 @@
+=== RUN   TestMA309RestartPhasePolicy
+MA309 8 0 0 misses=[0 0 0 0] writes=[0 0 0 0] ev=0 inherited=380 files=380 bytes=7782400
+MA309 8 0 1 misses=[0 0 0 0] writes=[0 0 0 0] ev=0 inherited=380 files=380 bytes=7782400
+MA309 8 0 2 misses=[0 0 0 0] writes=[0 0 0 0] ev=0 inherited=380 files=380 bytes=7782400
+MA309 8 1 0 misses=[380 380 380 380] writes=[380 380 380 380] ev=1517 inherited=368 files=383 bytes=7843840
+MA309 8 1 1 misses=[380 0 0 0] writes=[380 0 0 0] ev=369 inherited=11 files=391 bytes=8007680
+MA309 8 1 2 misses=[380 380 380 380] writes=[380 380 380 380] ev=1517 inherited=204 files=383 bytes=7843840
+MA309 8 2 0 misses=[190 380 380 380] writes=[190 380 380 380] ev=1312 inherited=294 files=398 bytes=8151040
+MA309 8 2 1 misses=[220 0 0 0] writes=[220 0 0 0] ev=205 inherited=205 files=395 bytes=8089600
+MA309 8 2 2 misses=[202 380 380 380] writes=[202 380 380 380] ev=1353 inherited=241 files=369 bytes=7557120
+MA309 8 3 0 misses=[380 12 0 0] writes=[380 12 0 0] ev=369 inherited=380 files=403 bytes=8253440
+MA309 8 3 1 misses=[380 380 0 0] writes=[380 380 0 0] ev=738 inherited=380 files=402 bytes=8232960
+MA309 8 3 2 misses=[380 176 0 0] writes=[380 176 0 0] ev=533 inherited=380 files=403 bytes=8253440
+MA309 8 4 0 misses=[133 118 104 87] writes=[133 118 104 87] ev=451 inherited=329 files=371 bytes=7598080
+MA309 8 4 1 misses=[87 58 49 29] writes=[87 58 49 29] ev=205 inherited=221 files=398 bytes=8151040
+MA309 8 4 2 misses=[87 58 48 39] writes=[87 58 48 39] ev=205 inherited=256 files=407 bytes=8335360
+MA309 8 5 0 misses=[101 66 18 27] writes=[101 66 18 27] ev=205 inherited=354 files=387 bytes=7925760
+MA309 8 5 1 misses=[83 43 33 29] writes=[83 43 33 29] ev=164 inherited=300 files=404 bytes=8273920
+MA309 8 5 2 misses=[83 43 33 31] writes=[83 43 33 31] ev=164 inherited=325 files=406 bytes=8314880
+MA309 32 0 0 misses=[0 0 0 0] writes=[0 0 0 0] ev=0 inherited=1430 files=1430 bytes=29286400
+MA309 32 0 1 misses=[0 0 0 0] writes=[0 0 0 0] ev=0 inherited=1430 files=1430 bytes=29286400
+MA309 32 0 2 misses=[0 0 0 0] writes=[0 0 0 0] ev=0 inherited=1430 files=1430 bytes=29286400
+MA309 32 1 0 misses=[1430 1430 1430 1430] writes=[1430 1430 1430 1430] ev=5576 inherited=1430 files=1574 bytes=32235520
+MA309 32 1 1 misses=[1430 0 0 0] writes=[1430 0 0 0] ev=1312 inherited=118 files=1548 bytes=31703040
+MA309 32 1 2 misses=[1430 1430 1430 1430] writes=[1430 1430 1430 1430] ev=5576 inherited=819 files=1574 bytes=32235520
+MA309 32 2 0 misses=[715 1430 1430 1430] writes=[715 1430 1430 1430] ev=4920 inherited=1115 files=1515 bytes=31027200
+MA309 32 2 1 misses=[715 0 0 0] writes=[715 0 0 0] ev=656 inherited=774 files=1489 bytes=30494720
+MA309 32 2 2 misses=[715 1430 1430 1430] writes=[715 1430 1430 1430] ev=4920 inherited=996 files=1515 bytes=31027200
+MA309 32 3 0 misses=[1430 0 0 0] writes=[1430 0 0 0] ev=1312 inherited=1430 files=1548 bytes=31703040
+MA309 32 3 1 misses=[1430 1430 0 0] writes=[1430 1430 0 0] ev=2788 inherited=1430 files=1502 bytes=30760960
+MA309 32 3 2 misses=[1430 611 0 0] writes=[1430 611 0 0] ev=1968 inherited=1430 files=1503 bytes=30781440
+MA309 32 4 0 misses=[255 204 210 163] writes=[255 204 210 163] ev=656 inherited=1338 files=1606 bytes=32890880
+MA309 32 4 1 misses=[237 167 114 100] writes=[237 167 114 100] ev=492 inherited=1006 files=1556 bytes=31866880
+MA309 32 4 2 misses=[237 167 114 100] writes=[237 167 114 100] ev=492 inherited=1006 files=1556 bytes=31866880
+MA309 32 5 0 misses=[188 137 20 52] writes=[188 137 20 52] ev=328 inherited=1353 files=1499 bytes=30699520
+MA309 32 5 1 misses=[188 127 49 77] writes=[188 127 49 77] ev=328 inherited=1228 files=1543 bytes=31600640
+MA309 32 5 2 misses=[188 127 49 77] writes=[188 127 49 77] ev=328 inherited=1228 files=1543 bytes=31600640
+--- PASS: TestMA309RestartPhasePolicy (5.27s)
+PASS
+ok  	command-line-arguments	5.272s
