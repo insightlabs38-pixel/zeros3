@@ -1,0 +1,76 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA457MatchModel/parse/lua/3         	       2	  87597686 ns/op	  15.90 MB/s	31732960 B/op	  117307 allocs/op
+BenchmarkMA457MatchModel/parse/lua/3         	       2	  71314307 ns/op	  19.53 MB/s	31732960 B/op	  117307 allocs/op
+BenchmarkMA457MatchModel/replay/lua/3        	       3	  38671068 ns/op	  36.01 MB/s	24288765 B/op	    3731 allocs/op
+BenchmarkMA457MatchModel/replay/lua/3        	       3	  38771672 ns/op	  35.92 MB/s	24288765 B/op	    3731 allocs/op
+BenchmarkMA457MatchModel/parse/lua/9         	       2	  71118478 ns/op	  19.58 MB/s	30436064 B/op	  101839 allocs/op
+BenchmarkMA457MatchModel/parse/lua/9         	       2	  71748965 ns/op	  19.41 MB/s	30436064 B/op	  101839 allocs/op
+BenchmarkMA457MatchModel/replay/lua/9        	       3	  36507032 ns/op	  38.15 MB/s	24053882 B/op	    5570 allocs/op
+BenchmarkMA457MatchModel/replay/lua/9        	       3	  34972500 ns/op	  39.82 MB/s	24053882 B/op	    5570 allocs/op
+BenchmarkMA457MatchModel/parse/nginx/3       	       1	 141194102 ns/op	  22.28 MB/s	49325648 B/op	  205113 allocs/op
+BenchmarkMA457MatchModel/parse/nginx/3       	       1	 133258255 ns/op	  23.61 MB/s	49325648 B/op	  205113 allocs/op
+BenchmarkMA457MatchModel/replay/nginx/3      	       2	  79038225 ns/op	  39.80 MB/s	37187512 B/op	    9262 allocs/op
+BenchmarkMA457MatchModel/replay/nginx/3      	       2	 214218213 ns/op	  14.68 MB/s	37187512 B/op	    9262 allocs/op
+BenchmarkMA457MatchModel/parse/nginx/9       	       1	 117772179 ns/op	  26.71 MB/s	54244568 B/op	  156822 allocs/op
+BenchmarkMA457MatchModel/parse/nginx/9       	       1	 104879718 ns/op	  29.99 MB/s	54244568 B/op	  156822 allocs/op
+BenchmarkMA457MatchModel/replay/nginx/9      	       2	  69070992 ns/op	  45.54 MB/s	45015384 B/op	    9613 allocs/op
+BenchmarkMA457MatchModel/replay/nginx/9      	       2	  66047212 ns/op	  47.63 MB/s	45012000 B/op	    9613 allocs/op
+BenchmarkMA457MatchModel/parse/zlib/3        	       1	 135133929 ns/op	  23.28 MB/s	48724816 B/op	  179036 allocs/op
+BenchmarkMA457MatchModel/parse/zlib/3        	       1	 133351198 ns/op	  23.59 MB/s	48724816 B/op	  179036 allocs/op
+BenchmarkMA457MatchModel/replay/zlib/3       	       2	  84482315 ns/op	  37.24 MB/s	38192760 B/op	   13162 allocs/op
+BenchmarkMA457MatchModel/replay/zlib/3       	       2	  82064401 ns/op	  38.33 MB/s	38192760 B/op	   13162 allocs/op
+BenchmarkMA457MatchModel/parse/zlib/9        	       1	 126466055 ns/op	  24.87 MB/s	56711656 B/op	  154735 allocs/op
+BenchmarkMA457MatchModel/parse/zlib/9        	       1	 141625590 ns/op	  22.21 MB/s	56711656 B/op	  154735 allocs/op
+BenchmarkMA457MatchModel/replay/zlib/9       	       1	 100641310 ns/op	  31.26 MB/s	47817088 B/op	   15330 allocs/op
+BenchmarkMA457MatchModel/replay/zlib/9       	       1	 417426560 ns/op	   7.54 MB/s	47817088 B/op	   15330 allocs/op
+BenchmarkMA457MatchModel/parse/curl/3        	       1	 127099569 ns/op	  24.75 MB/s	49097744 B/op	  191163 allocs/op
+BenchmarkMA457MatchModel/parse/curl/3        	       1	 121718174 ns/op	  25.84 MB/s	49097744 B/op	  191163 allocs/op
+BenchmarkMA457MatchModel/replay/curl/3       	       2	  75864834 ns/op	  41.46 MB/s	37803008 B/op	   10188 allocs/op
+BenchmarkMA457MatchModel/replay/curl/3       	       2	  76105886 ns/op	  41.33 MB/s	37803008 B/op	   10188 allocs/op
+BenchmarkMA457MatchModel/parse/curl/9        	       1	 120412604 ns/op	  26.12 MB/s	57036192 B/op	  171551 allocs/op
+BenchmarkMA457MatchModel/parse/curl/9        	       1	 113352760 ns/op	  27.75 MB/s	57036192 B/op	  171551 allocs/op
+BenchmarkMA457MatchModel/replay/curl/9       	       2	  85946178 ns/op	  36.60 MB/s	47441152 B/op	   15401 allocs/op
+BenchmarkMA457MatchModel/replay/curl/9       	       2	  75950216 ns/op	  41.42 MB/s	47441152 B/op	   15401 allocs/op
+PASS
+ok  	zeros3	5.929s
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA457MatchModel/parse/lua/3         	       2	  82384896 ns/op	  16.90 MB/s	31732960 B/op	  117307 allocs/op
+BenchmarkMA457MatchModel/parse/lua/3         	       2	  81257664 ns/op	  17.14 MB/s	31732960 B/op	  117307 allocs/op
+BenchmarkMA457MatchModel/replay/lua/3        	       3	  39028958 ns/op	  35.68 MB/s	24288765 B/op	    3731 allocs/op
+BenchmarkMA457MatchModel/replay/lua/3        	       2	  50114070 ns/op	  27.79 MB/s	24288768 B/op	    3731 allocs/op
+BenchmarkMA457MatchModel/parse/lua/9         	       2	  78627477 ns/op	  17.71 MB/s	30436064 B/op	  101839 allocs/op
+BenchmarkMA457MatchModel/parse/lua/9         	       2	  62151058 ns/op	  22.41 MB/s	30436064 B/op	  101839 allocs/op
+BenchmarkMA457MatchModel/replay/lua/9        	       3	  39273453 ns/op	  35.46 MB/s	24053882 B/op	    5570 allocs/op
+BenchmarkMA457MatchModel/replay/lua/9        	       3	 143360586 ns/op	   9.71 MB/s	24053882 B/op	    5570 allocs/op
+BenchmarkMA457MatchModel/parse/nginx/3       	       1	 190199500 ns/op	  16.54 MB/s	49325648 B/op	  205113 allocs/op
+BenchmarkMA457MatchModel/parse/nginx/3       	       1	 162080999 ns/op	  19.41 MB/s	49325648 B/op	  205113 allocs/op
+BenchmarkMA457MatchModel/replay/nginx/3      	       2	 109758472 ns/op	  28.66 MB/s	37187512 B/op	    9262 allocs/op
+BenchmarkMA457MatchModel/replay/nginx/3      	       2	  85445401 ns/op	  36.82 MB/s	37187512 B/op	    9262 allocs/op
+BenchmarkMA457MatchModel/parse/nginx/9       	       1	 140121727 ns/op	  22.45 MB/s	54244568 B/op	  156822 allocs/op
+BenchmarkMA457MatchModel/parse/nginx/9       	       1	 107392795 ns/op	  29.29 MB/s	54244568 B/op	  156822 allocs/op
+BenchmarkMA457MatchModel/replay/nginx/9      	       2	 105018190 ns/op	  29.95 MB/s	45015392 B/op	    9613 allocs/op
+BenchmarkMA457MatchModel/replay/nginx/9      	       2	  69641753 ns/op	  45.17 MB/s	45011992 B/op	    9613 allocs/op
+BenchmarkMA457MatchModel/parse/zlib/3        	       1	 245589446 ns/op	  12.81 MB/s	48724816 B/op	  179036 allocs/op
+BenchmarkMA457MatchModel/parse/zlib/3        	       1	 123313539 ns/op	  25.51 MB/s	48724816 B/op	  179036 allocs/op
+BenchmarkMA457MatchModel/replay/zlib/3       	       2	  71917758 ns/op	  43.74 MB/s	38192760 B/op	   13162 allocs/op
+BenchmarkMA457MatchModel/replay/zlib/3       	       2	  68353246 ns/op	  46.02 MB/s	38192760 B/op	   13162 allocs/op
+BenchmarkMA457MatchModel/parse/zlib/9        	       1	 125104252 ns/op	  25.14 MB/s	56711656 B/op	  154735 allocs/op
+BenchmarkMA457MatchModel/parse/zlib/9        	       1	 113060741 ns/op	  27.82 MB/s	56711656 B/op	  154735 allocs/op
+BenchmarkMA457MatchModel/replay/zlib/9       	       2	  80547961 ns/op	  39.05 MB/s	47817080 B/op	   15330 allocs/op
+BenchmarkMA457MatchModel/replay/zlib/9       	       2	  79888429 ns/op	  39.38 MB/s	47817080 B/op	   15330 allocs/op
+BenchmarkMA457MatchModel/parse/curl/3        	       1	 116267766 ns/op	  27.06 MB/s	49097744 B/op	  191163 allocs/op
+BenchmarkMA457MatchModel/parse/curl/3        	       1	 119466008 ns/op	  26.33 MB/s	49097744 B/op	  191163 allocs/op
+BenchmarkMA457MatchModel/replay/curl/3       	       2	  73103288 ns/op	  43.03 MB/s	37803008 B/op	   10188 allocs/op
+BenchmarkMA457MatchModel/replay/curl/3       	       2	  71670056 ns/op	  43.89 MB/s	37803008 B/op	   10188 allocs/op
+BenchmarkMA457MatchModel/parse/curl/9        	       1	 189538060 ns/op	  16.60 MB/s	57036192 B/op	  171551 allocs/op
+BenchmarkMA457MatchModel/parse/curl/9        	       1	 117163678 ns/op	  26.85 MB/s	57036192 B/op	  171551 allocs/op
+BenchmarkMA457MatchModel/replay/curl/9       	       2	  81935951 ns/op	  38.39 MB/s	47441152 B/op	   15401 allocs/op
+BenchmarkMA457MatchModel/replay/curl/9       	       2	  82653152 ns/op	  38.06 MB/s	47441152 B/op	   15401 allocs/op
+PASS
+ok  	zeros3	6.137s

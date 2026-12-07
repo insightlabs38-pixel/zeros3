@@ -1,0 +1,19 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -83466,6 +83466,7 @@
+ 		return
+ 	}
+ 	cur := v.buf[q-v.base : v.end-v.base]
++	prefix := binary.LittleEndian.Uint32(cur)
+ 	p := m.head[m.hash(cur)]
+ 	last := q
+ 	for steps := 0; p != 0 && steps < repZSchainSteps; steps++ {
+@@ -83473,7 +83474,7 @@
+ 		if src >= last || q-src > m.window || src < v.base {
+ 			return
+ 		}
+-		if repZSlce(v.buf[src-v.base:], cur) >= repZSminMatch && fn(src) {
++		if binary.LittleEndian.Uint32(v.buf[src-v.base:]) == prefix && fn(src) {
+ 			return
+ 		}
+ 		last = src

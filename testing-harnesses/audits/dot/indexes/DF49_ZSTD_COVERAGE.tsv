@@ -1,0 +1,9 @@
+source_sha	start	end	anchor	state	evidence
+5c28820eead7f5248225849c8c23af1a99b3262227c8e6d57614d5a0252d08ac	82055	82122	reverse reader	get/peek reviewed; constructor allocation test active	../MA455/README.md
+5c28820eead7f5248225849c8c23af1a99b3262227c8e6d57614d5a0252d08ac	82464	82550	literal dispatch and sequence decode	reviewed for stream accounting and fresh histograms	../MA455/README.md
+5c28820eead7f5248225849c8c23af1a99b3262227c8e6d57614d5a0252d08ac	82551	82617	window and overlap copies	periodic copy test active	-
+5c28820eead7f5248225849c8c23af1a99b3262227c8e6d57614d5a0252d08ac	82832	83157	FSE normalized tables, init, encoding indexes, predecessor	reviewed; FSE compaction qualified for allocations; immutable predefined proof active	../MA456/README.md
+5c28820eead7f5248225849c8c23af1a99b3262227c8e6d57614d5a0252d08ac	83168	83361	Huffman tables and backward streams	reviewed; no buffering or pair-table selection	../LR242/README.md
+5c28820eead7f5248225849c8c23af1a99b3262227c8e6d57614d5a0252d08ac	83410	83630	sequence predictor and verification	reviewed; prefix gate candidate, reuse reader investigation	../MA457/README.md
+5c28820eead7f5248225849c8c23af1a99b3262227c8e6d57614d5a0252d08ac	83698	84180	parser, units and table checkpoints	reviewed at boundary; no isolated winner yet	../MA457/README.md
+5c28820eead7f5248225849c8c23af1a99b3262227c8e6d57614d5a0252d08ac	86670	86856	served Zstandard range entry and state	survey only; model sizing and prior-state scans remain open	-
