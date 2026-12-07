@@ -63,13 +63,8 @@ func df50Progs(s *Store) map[xdProgKey][32]byte {
 }
 
 // df50NoDeadEntries is the retention oracle: every cached chunk and manifest is in a full scan's live set.
-var df50DbgHook func(t *testing.T, s *Store)
-
 func df50NoDeadEntries(t *testing.T, s *Store, label string) {
 	t.Helper()
-	if df50DbgHook != nil {
-		df50DbgHook(t, s)
-	}
 	rr, err := s.computeReachability(false)
 	mustOK(t, err)
 	if !rr.OK() {
