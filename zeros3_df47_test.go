@@ -328,20 +328,44 @@ func df47Contexts(t *testing.T, dir string) map[[32]byte][]byte {
 	return out
 }
 
-// TestDF47PresetKeep: after deletes whose bytes also live elsewhere, a repack
-// keeps the source pack's small-record context and copies its preset records
-// unchanged; reads, verify -deep and a reopen are exact.
+// TestDF47PresetKeep: small-pack consolidation (nothing deleted) merges a pack
+// with a small-record context into a larger pack: the replacement keeps the
+// dominant source pack's context and copies its preset records unchanged; the
+// other pack's records are coded with that context. Deletions are covered by
+// TestDF47KeepRefusedForDeletedBytes: a deleted object's manifest is unique, so
+// a context that sampled it is refused. Reads, verify -deep, reopen exact.
 func TestDF47PresetKeep(t *testing.T) {
 	g1CDCSpecific(t, "layout") // asserts physical preset records and contexts
-	objs := df47Covered(df47SmallObjects(400), false)
-	dir := df47Warm(t, objs)
+	objs := df47SmallObjects(400)
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	first, second := map[string][]byte{}, map[string][]byte{}
+	for k, v := range objs {
+		if k < "o300" {
+			first[k] = v
+		} else {
+			second[k] = v
+		}
+	}
+	b5PutAll(t, s, first)
+	s.Close()
+	b5Repack(t, dir, repackOptions{})
+	s, err = OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b5PutAll(t, s, second)
+	s.Close()
+	b5Repack(t, dir, repackOptions{})
 	before := df47Payloads(t, dir, packCodecPreset)
 	ctxBefore := df47Contexts(t, dir)
-	if len(before) < 100 || len(ctxBefore) == 0 {
+	if len(before) < 400 || len(ctxBefore) < 2 {
 		t.Fatalf("%d preset records, %d contexts", len(before), len(ctxBefore))
 	}
-	df47Shrink(t, dir, objs, func(k string) bool { return df46Gone(k, false) })
-	res, err := repackStore(dir, repackOptions{TargetBytes: defaultPackTargetBytes, MaxLivePercent: 100, Compress: true})
+	res, err := repackStore(dir, repackOptions{TargetBytes: defaultPackTargetBytes, MaxLivePercent: 95, Compress: true, ConsolidateBelow: 8 << 20, ConsolidateMin: 2})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -358,15 +382,15 @@ func TestDF47PresetKeep(t *testing.T) {
 			kept++
 		}
 	}
-	if res.PresetTransported == 0 || res.PresetTransported != same || 2*same < len(after) || kept == 0 || res.KeepRefused != 0 {
-		t.Fatalf("transported %d, %d of %d preset records unchanged, %d contexts kept, %d refused", res.PresetTransported, same, len(after), kept, res.KeepRefused)
+	if res.ConsolidatedPacks < 2 || res.PresetTransported == 0 || res.PresetTransported != same || 2*same < len(after) || kept == 0 || res.KeepRefused != 0 {
+		t.Fatalf("consolidated %d, transported %d, %d of %d preset records unchanged, %d contexts kept, %d refused", res.ConsolidatedPacks, res.PresetTransported, same, len(after), kept, res.KeepRefused)
 	}
 	df47Check(t, dir, objs)
 }
 
 // TestDF47KeepRefusedForDeletedBytes: a context (cold LZRC dictionary, DF46, or
-// small-record context) that holds bytes only deleted objects had is never kept
-// by a repack: it is refused, its records are re-encoded under a context selected
+// small-record context) that holds bytes only deleted objects had (or their
+// manifests) is never kept by a repack: it is refused, its records are re-encoded under a context selected
 // afresh, and no context left in the store has a 16-byte window that occurs only
 // in deleted objects. Reads, verify -deep and a reopen are exact.
 func TestDF47KeepRefusedForDeletedBytes(t *testing.T) {
@@ -397,7 +421,11 @@ func TestDF47KeepRefusedForDeletedBytes(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if res.KeepRefused == 0 || res.PresetTransported != 0 || res.DictsKept != 0 {
+			// Cold: the dictionary sampled deleted objects' unique text, so it is
+			// refused (deterministic). Hot: whether the small-record context sampled
+			// a deleted object or its manifest depends on digests (timestamps), so
+			// only the contract below is asserted; a keep must then have been covered.
+			if cold && (res.KeepRefused == 0 || res.DictsKept != 0) || !cold && res.KeepRefused == 0 && res.PresetTransported == 0 {
 				t.Fatalf("refused %d, preset transported %d, dictionaries kept %d", res.KeepRefused, res.PresetTransported, res.DictsKept)
 			}
 			const w = ctxCoverWindow

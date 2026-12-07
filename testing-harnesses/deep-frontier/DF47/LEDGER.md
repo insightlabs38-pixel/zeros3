@@ -50,3 +50,10 @@
   retaining deleted bytes.
 - Heartbeat 00:08Z: lease until 2026-12-07T00:53:51Z; M1/M2/guard + tests; regression subset running
 - 00:20Z FROZEN.md committed (h47) before assembling the holdout; lease until 2026-12-07T01:05:42Z
+- 00:24Z tests: TestDF47PresetKeep moved to consolidation (deletions kill unique manifests, which a
+  context may sample: refusal there is correct and digest-dependent); TestDF47KeepRefusedForDeletedBytes asserts
+  the contract (no deleted-only window in any context) every run, refusal count only on the deterministic cold
+  fixture. Mutation (liveCoverCheck off): cold fails 4/4, hot contract check fires 3/4; guarded 10/10 pass.
+- 00:24Z h47 assembled (manifest sha256 57fb300b; crypto 1240 obj 14.8 MB, small 2632 obj 2.4 MB, bin 10 obj
+  25.0 MB, rnd 48 obj 9.4 MB); base.test 81307908, cand.test 9d7e1d97 (engine 5a4a523e); run started.
+- Heartbeat 00:24Z: lease until 2026-12-07T01:09:30Z
