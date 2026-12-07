@@ -1,0 +1,71 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -44487,6 +44487,49 @@
+ 	LastModified time.Time
+ }
+ 
++// remoteListBody295 remembers the first non-EOF transport error even if
++// the XML decoder stops parsing on an earlier input error.
++type remoteListBody295 struct {
++	r   io.Reader
++	err error
++}
++
++func (r *remoteListBody295) Read(p []byte) (int, error) {
++	if r.err != nil {
++		return 0, r.err
++	}
++	n, err := r.r.Read(p)
++	if err != nil && err != io.EOF {
++		r.err = err
++	}
++	return n, err
++}
++
++func decodeRemoteList295(resp *http.Response, limit int64, out *listBucketResult) error {
++	if resp.ContentLength > limit {
++		return remoteRetryable{fmt.Errorf("%w (%d > %d bytes)", errPeerResponseTooLarge, resp.ContentLength, limit)}
++	}
++	limited := &io.LimitedReader{R: resp.Body, N: limit + 1}
++	r := &remoteListBody295{r: limited}
++	var page listBucketResult
++	parseErr := xml.NewDecoder(r).Decode(&page)
++	// The original buffered path bounded and read the entire response before
++	// interpreting it. Retain read/limit errors ahead of XML parser errors
++	// and retry with an empty page, even after parsing started.
++	_, drainErr := io.Copy(io.Discard, r)
++	if drainErr != nil {
++		return remoteRetryable{drainErr}
++	}
++	if limited.N == 0 {
++		return remoteRetryable{fmt.Errorf("%w (%d bytes)", errPeerResponseTooLarge, limit)}
++	}
++	if parseErr != nil {
++		return parseErr
++	}
++	*out = page
++	return nil
++}
++
+ // list returns every object under the remote prefix + sub, page by page.
+ func (r *remoteStore) list(ctx context.Context, sub string) ([]remoteListing, error) {
+ 	var out []remoteListing
+@@ -44499,14 +44542,13 @@
+ 		var page listBucketResult
+ 		u := strings.TrimRight(r.cfg.Endpoint, "/") + "/" + r.cfg.Bucket + "?" + q.Encode()
+ 		err := r.do(ctx, "list", http.MethodGet, u, nil, nil, func(resp *http.Response) error {
+-			data, err := readPeerBody(resp, 16<<20)
+-			if err != nil {
+-				return remoteRetryable{err}
+-			}
+ 			if resp.StatusCode != http.StatusOK {
++				if _, err := readPeerBody(resp, 16<<20); err != nil {
++					return remoteRetryable{err}
++				}
+ 				return fmt.Errorf("status %d", resp.StatusCode)
+ 			}
+-			return xml.Unmarshal(data, &page)
++			return decodeRemoteList295(resp, 16<<20, &page)
+ 		})
+ 		r.stats.Lists.Add(1)
+ 		if err != nil {
