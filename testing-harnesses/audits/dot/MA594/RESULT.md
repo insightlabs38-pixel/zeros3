@@ -1,0 +1,4 @@
+# MA594: exact retirement witness avoids the fallback map on the right branch
+15,360 exact independent comparisons on extracted routines across controls, all widths and both affinities. Matching now-gone slot is not enough: check for any other active exact tier/id before claiming loss. A surviving duplicate still runs the original full exact check.
+- With 256 packs, one/four/five retirements ran .120–.171× of MA588 midpoint and eliminated 21,800 B/op. At 2,048, .073–.110× and 196,768 B/op eliminated. Folded stable and generic permutation results have no recurring major regression across affinities.
+- This intentionally does not speed non-gone reorder, and duplicate-preserving fallback retains the full allocation; relative duplicate CPU 0.987–1.068. Do not substitute this test for the full actual retirement proof. MA599 reruns this exact mechanism above current selected MA591 with the transition itself timed.
