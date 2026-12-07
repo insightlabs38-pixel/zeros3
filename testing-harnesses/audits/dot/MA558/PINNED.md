@@ -1,0 +1,5 @@
+# MA558: sparse coverage gains persist under both process masks
+
+The two calibrated process pins added 245,952 exact ordered rank calls; combined with the first panel, 368,928 total. Both authentic release-member families improve against every matched alias: curl 0.66–0.74× and Lua 0.38–0.57× corresponding control ratios. Whole compressed archive control 0.91–0.99× pinned (no repeated unpinned concern) and its allocation counts remain identical. Curl stays 37→26 allocations/op; Lua 35→19. Allocated **bytes** are near stock. This is CPU in the rank kernel only.
+
+Retained heap has a separate caveat: a small surviving bitset can keep the entire admitted backing slab live until the optimizer releases that shortlist. MA565 proves actual retains rather than conflating fewer allocations with lower peak residency. At the same time, MA563 checks real default regional planner output. Neither dependency has been assumed complete. [Pin 0](pin-0.tsv), [Pin 1](pin-1.tsv), [raw](pinned-receipts.log.gz.b64).

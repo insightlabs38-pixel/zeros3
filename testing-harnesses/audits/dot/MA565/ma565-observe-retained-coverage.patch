@@ -1,0 +1,28 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -107561,6 +107561,9 @@
+ 	return out
+ }
+ 
++// Audit observation only; cannot change coverage or retained slices.
++var ma565Track func(int, int, int, int)
++
+ // rankCoverageHybrid enumerates the same ordered candidate/feature pairs
+ // through small posting lists rather than independently looking them up.
+ // The caller caps the temporary word slab to 24 KiB.
+@@ -107620,6 +107623,15 @@
+ 		if c.cov > 0 {
+ 			out = append(out, c)
+ 		}
++	}
++	if ma565Track != nil {
++		strong := 0
++		for _, c := range out {
++			if c.cov >= rsMinCover(size) {
++				strong++
++			}
++		}
++		ma565Track(len(short), len(out), strong, stride)
+ 	}
+ 	return out
+ }
