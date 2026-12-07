@@ -1,0 +1,58 @@
+=== RUN   TestLR274PhaseReadAccounting
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=0 cold=true phase=pre physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=0 cold=true phase=reachability physicalB=13025280
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=0 cold=true phase=packs physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=0 cold=true phase=journal physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=0 cold=true phase=whole physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=0 cold=true phase=representations physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=0 cold=true phase=authority physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:55: LR274 trial=0 cold=true phase=inventory physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:60: LR274 total trial=0 cold=true pages=3180 afterEvict=0 evictErrors=0 readB=13025280 manifests=3 chunks=189
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=1 cold=false phase=pre physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=1 cold=false phase=reachability physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=1 cold=false phase=packs physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=1 cold=false phase=journal physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=1 cold=false phase=whole physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=1 cold=false phase=representations physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=1 cold=false phase=authority physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:55: LR274 trial=1 cold=false phase=inventory physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:60: LR274 total trial=1 cold=false pages=0 afterEvict=0 evictErrors=0 readB=0 manifests=3 chunks=189
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=2 cold=true phase=pre physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=2 cold=true phase=reachability physicalB=13025280
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=2 cold=true phase=packs physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=2 cold=true phase=journal physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=2 cold=true phase=whole physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=2 cold=true phase=representations physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=2 cold=true phase=authority physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:55: LR274 trial=2 cold=true phase=inventory physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:60: LR274 total trial=2 cold=true pages=3180 afterEvict=0 evictErrors=0 readB=13025280 manifests=3 chunks=189
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=3 cold=false phase=pre physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=3 cold=false phase=reachability physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=3 cold=false phase=packs physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=3 cold=false phase=journal physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=3 cold=false phase=whole physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=3 cold=false phase=representations physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=3 cold=false phase=authority physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:55: LR274 trial=3 cold=false phase=inventory physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:60: LR274 total trial=3 cold=false pages=0 afterEvict=0 evictErrors=0 readB=0 manifests=3 chunks=189
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=4 cold=true phase=pre physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=4 cold=true phase=reachability physicalB=13025280
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=4 cold=true phase=packs physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=4 cold=true phase=journal physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=4 cold=true phase=whole physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=4 cold=true phase=representations physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=4 cold=true phase=authority physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:55: LR274 trial=4 cold=true phase=inventory physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:60: LR274 total trial=4 cold=true pages=3180 afterEvict=0 evictErrors=0 readB=13025280 manifests=3 chunks=189
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=5 cold=false phase=pre physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=5 cold=false phase=reachability physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=5 cold=false phase=packs physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=5 cold=false phase=journal physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=5 cold=false phase=whole physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=5 cold=false phase=representations physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:49: LR274 trial=5 cold=false phase=authority physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:55: LR274 trial=5 cold=false phase=inventory physicalB=0
+    lr274_verify_phase_accounting_linux_test.go:60: LR274 total trial=5 cold=false pages=0 afterEvict=0 evictErrors=0 readB=0 manifests=3 chunks=189
+--- PASS: TestLR274PhaseReadAccounting (1.42s)
+PASS
+ok  	zeros3	1.428s
