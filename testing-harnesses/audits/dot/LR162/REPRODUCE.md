@@ -1,0 +1,3 @@
+# Reproduce LR162
+
+Go 1.27, GOMAXPROCS=2, GOGC=73, pinned two-CPU mask. Run separately: `go run code/offsets.go > discovery.csv` and `go run code/confirmation.go > confirmation.csv`. Code is original stdlib only. Preserve all rows and compare signatures from matched shape, seed, and round. Median of paired ratios against arm 0 gives one per-cell statistic. Modes 1/3 prefer plain u32 under 4 GiB then restart 32/128, 2/4 force restart 32/128, and 5 is stock A/A. Relative ends-lane bytes are 4n + 8 ceiling(n/K); reference is 8n. Heap object/allocator overhead and digest bytes are not part of that lane count.
