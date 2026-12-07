@@ -1,0 +1,31 @@
+{
+  "deep": true,
+  "journal_frames_checked": 9,
+  "journal_ok": true,
+  "manifests_checked": 8,
+  "chunks_checked": 1114,
+  "packs_checked": 6,
+  "current_root_count": 8,
+  "historical_root_count": 0,
+  "multipart_root_count": 0,
+  "snapshot_root_count": 0,
+  "missing": 0,
+  "corrupt": 1,
+  "invalid": 0,
+  "issues": [
+    {
+      "kind": "corrupt",
+      "subject": "chunk 9c393fe20ee3673fa20045c81011133b4a494f4a828236537ce72575b0b43fc2",
+      "detail": "content hash does not match its content-addressed name"
+    }
+  ],
+  "representation_roots": 0,
+  "representations_verified": 0,
+  "representation_orphan_roots": 0,
+  "authority_bodies": 0,
+  "authorities_verified": 0,
+  "authority_orphan_bodies": 0,
+  "unreachable_manifests": 0,
+  "unreachable_chunks": 0,
+  "reclaimable_bytes": 0
+}

@@ -1,0 +1,104 @@
+{
+  "dry_run": false,
+  "estimated": false,
+  "live_set_ok": true,
+  "policy_rules": 2,
+  "root_counts": {
+    "current": 2,
+    "history": 2,
+    "multipart": 0,
+    "snapshot": 0
+  },
+  "chunks_by_target": {
+    "cold": 319,
+    "hot": 0,
+    "warm": 0
+  },
+  "logical_bytes_by_target": {
+    "cold": 28990251,
+    "hot": 0,
+    "warm": 0
+  },
+  "chunks_requested": {
+    "cold": 319,
+    "hot": 0,
+    "warm": 0
+  },
+  "chunks_promoted_by_sharing": 0,
+  "loose_stay_hot": 0,
+  "loose_pack_warm": 0,
+  "loose_pack_cold": 20,
+  "loose_redundant": 0,
+  "loose_unpackable": 0,
+  "loose_packed": 20,
+  "loose_removed": 20,
+  "loose_packed_logical_bytes": 221441,
+  "packs_total": 5,
+  "packs_compliant": 1,
+  "packs_whole_move": 0,
+  "packs_rewrite": 1,
+  "packs_redundant": 0,
+  "packs_deferred": 0,
+  "packs_recode": 3,
+  "dead_records_dropped": 106,
+  "dead_bytes_dropped": 8473723,
+  "misplaced_chunks": 319,
+  "misplaced_logical_bytes": 28990251,
+  "bytes_read": 29514535,
+  "bytes_written": 6170163,
+  "logical_bytes_rewritten": 29293094,
+  "packs_rewritten": 4,
+  "packs_moved": 0,
+  "packs_written": 2,
+  "packs_deleted": 4,
+  "write_amplification": 0.21283579090087906,
+  "steps": [
+    {
+      "pack": "a29332fc21122359131783d27219e4fe5beff804c8079e0aead27035fa545031",
+      "tier": "hot",
+      "action": "recode",
+      "to": "cold",
+      "records": 60,
+      "misplaced_records": 60,
+      "kept_records": 0,
+      "redundant_records": 0,
+      "dead_records": 0,
+      "size": 6236634
+    },
+    {
+      "pack": "953f8c95f11ef9276b3680d36603a80513b13ff9ae0a01cbce385cc466875b02",
+      "tier": "hot",
+      "action": "rewrite",
+      "records": 120,
+      "misplaced_records": 14,
+      "kept_records": 0,
+      "redundant_records": 0,
+      "dead_records": 106,
+      "size": 8777040
+    },
+    {
+      "pack": "830709f8d3aa86b1844f161c9dd0392fab6db817ef183e3e359392733aa1d4e1",
+      "tier": "hot",
+      "action": "recode",
+      "to": "cold",
+      "records": 82,
+      "misplaced_records": 82,
+      "kept_records": 0,
+      "redundant_records": 0,
+      "dead_records": 0,
+      "size": 7288368
+    },
+    {
+      "pack": "e61b23e0551e161aad20dfcdd7d978855884febd924e6a2b2d737a2532a9dd95",
+      "tier": "hot",
+      "action": "recode",
+      "to": "cold",
+      "records": 143,
+      "misplaced_records": 143,
+      "kept_records": 0,
+      "redundant_records": 0,
+      "dead_records": 0,
+      "size": 14979691
+    }
+  ]
+}

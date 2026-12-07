@@ -111,11 +111,12 @@ func do(method, path string, body []byte, rng string) (*http.Response, error) {
 }
 
 type obj struct {
-	Key  string `json:"key"`
-	SHA  string `json:"sha"`
-	Size int64  `json:"size"`
-	File string `json:"file"`
-	ref  []byte
+	Key     string `json:"key"`
+	SHA     string `json:"sha"`
+	Size    int64  `json:"size"`
+	File    string `json:"file"`
+	Version string `json:"version"` // optional: read this versionId (history), not the current version
+	ref     []byte
 }
 
 func loadManifest(path string) []*obj {
@@ -175,7 +176,11 @@ func get(lane, class string, o *obj, off, n int64) opRec {
 	if n >= 0 {
 		rng = fmt.Sprintf("bytes=%d-%d", off, off+n-1)
 	}
-	resp, err := do("GET", "/"+escape(o.Key), nil, rng)
+	path := "/" + escape(o.Key)
+	if o.Version != "" {
+		path += "?versionId=" + url.QueryEscape(o.Version)
+	}
+	resp, err := do("GET", path, nil, rng)
 	if err != nil {
 		r.Err = err.Error()
 		r.Ms = float64(time.Since(st).Microseconds()) / 1000
@@ -386,6 +391,7 @@ func main() {
 		bgwg.Wait()
 		fmt.Printf("lane=%s mode=%s ops=%d bad=%d bg_ops=%d bg_bad=%d\n", *lane, *mode, min(int(next.Load()), len(jobs)), bad.Load(), bgOps.Load(), bgBad.Load())
 		if bad.Load() > 0 || bgBad.Load() > 0 {
+			ow.close() // os.Exit skips the deferred flush; keep the failing receipts
 			os.Exit(3)
 		}
 	default:

@@ -1,0 +1,8 @@
+put 1 objects, 0 failures
+put 1 objects, 0 failures
+GET ?versionId=<historical id>: 200 bytes=10800 is_v1=no is_v2=yes
+GET ?versionId=bogus: 200 is_v2=yes
+HEAD ?versionId=<historical id>: 200 len=10800
+DELETE ?versionId=<historical id>: 204
+GET current after: 404
+history after: [(10800, 'historical'), (12000, 'historical')]

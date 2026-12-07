@@ -1,6 +1,6 @@
 # F23 state
 
-Status: ACTIVE (checkpoint 2026-12-07T10:43:01Z). Run token e69c90d5a0ed027b3138ce7c35e68960. Lease-until 2026-12-07T11:28:01Z.
+Status: ACTIVE (checkpoint 2026-12-07T11:00:49Z). Run token e69c90d5a0ed027b3138ce7c35e68960. Lease-until 2026-12-07T11:45:49Z.
 Audit branch audit/df-f7-f14, directory testing-harnesses/audits/F23 only. No writes to research/next,
 main or audit/dot; no PRs.
 Parent: F22 close ed606ae96b738886c11876fad71e91198fee261b (COMPLETE).
@@ -37,8 +37,15 @@ Progress:
 
 - Link calibration COMPLETE (10:30Z, raw/calib/CALIBRATION.tsv): r80 one 32 MiB GET 76.7 Mbit/s,
   4 concurrent 96.9 Mbit/s, PUT 87.5 Mbit/s, 20 small GETs p50 82.6 ms; all probes exact.
-- Dependency lane run 0 (raw/dl/run0-no-delta): optimize skipped (no /usr/bin/time on host; script
-  fixed); kept as the no-delta comparison. Run 1 with authority optimize -executables in progress.
+- Dependency lane COMPLETE (raw/dl, code/dl.sh): history version of an ELF and a tar, cold and remote,
+  read at r80 after `authority optimize` (archive and default profiles) vs no optimize. No delta: worst
+  whole read 0.37 s, 5 requests, depth 1. Default profile (one local delta): 4.85 s, depth 56; archive
+  profile (2 deltas): 9.22 s, 175 requests, depth 104; 4 KiB reads p99 97 -> 269/707 ms; the current
+  (base) version also regresses 0.43 -> 2.60 s (depth 30). All reads exact; CAND unchanged. Run 0
+  (no /usr/bin/time, optimize skipped) kept as raw/dl/run0-no-delta.
+- serve ignores ?versionId on GET/HEAD/DELETE (raw/compat/versionid.txt, code/vid.sh): DELETE naming a
+  historical version removed the current object (204); DeleteObjects and copy-source refuse versionId.
+- Remote-state faults COMPLETE (raw/holdout/faults2): no credentials, missing object, corrupted object;
+  INC and CAND fail closed (rc 1, victim stays a stub), verify -deep flags it, rerun after repair exact.
 
-Pending runs: dependency lane run 1 (code/dl.sh), remote-state faults (code/faults2.sh),
-final engine tests + race + validate.sh fast on the patched pin.
+Pending: final engine tests + race + validate.sh fast on the patched pin; deliverables; close.
