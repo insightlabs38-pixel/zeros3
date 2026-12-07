@@ -13,3 +13,4 @@
 - 2026-12-07T10:45:30Z checkpoint (exact retirement, tombstone ring, restore case)
 - 2026-12-07T10:51:19Z checkpoint (dev lab dev1: precise purge cdc-4k 0.18x, xd-4k 0.44x read CPU)
 - 2026-12-07T10:55:01Z D45-I5 reproduced: unstamped mutant reuses 114 stale P entries, plan != cache-off
+- 2026-12-07T11:04:13Z checkpoint (D45-I5 source guard: embedded-source token digest; M falls back, plan == cache-off)

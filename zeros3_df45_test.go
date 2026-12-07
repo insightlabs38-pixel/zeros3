@@ -44,6 +44,7 @@ var df45Cut = map[string]string{
 	"rgGraph.source":      "content read: a reader of the manifest's content",
 	"rgGraph.spend":       "work budget: decides whether to compute; an unfinished result is not cached",
 	"rgProducerSums":      "the generated table itself",
+	"rgSourceVerified":    "trust gate (DF50): whether the table describes this binary's compiled source; selects producer or executable identity, never an entry's content",
 }
 
 // df45Roots: declarations every kind's closure includes (key construction).
@@ -157,18 +158,40 @@ func TestDF45ProducerIdentity(t *testing.T) {
 		t.Fatal("rgProducerSums markers not found")
 	}
 	cur := src[i+len(begin) : j]
+	// DF50: the source digest the binary checks its embedded source against.
+	d := rgSourceDigest(src)
+	wantSrc := []byte(fmt.Sprintf("const rgProducerSource = %q\n", hex.EncodeToString(d[:])))
+	const sbegin, send = "// BEGIN rgProducerSource\n", "\n// END rgProducerSource"
+	si, sj := bytes.Index(src, []byte(sbegin)), bytes.Index(src, []byte(send))
+	if si < 0 || sj < si {
+		t.Fatal("rgProducerSource markers not found")
+	}
+	curSrc := src[si+len(sbegin) : sj]
 	if os.Getenv("ZEROS3_PRODUCER_UPDATE") == "1" {
+		out := src
+		if !bytes.Equal(curSrc, wantSrc) {
+			out = append(append(append([]byte{}, out[:si+len(sbegin)]...), wantSrc...), out[sj:]...)
+		}
 		if !bytes.Equal(cur, want) {
-			out := append(append(append([]byte{}, src[:i+len(begin)]...), want...), src[j:]...)
+			i, j = bytes.Index(out, []byte(begin)), bytes.Index(out, []byte(end))
+			out = append(append(append([]byte{}, out[:i+len(begin)]...), want...), out[j:]...)
+		}
+		if !bytes.Equal(out, src) {
 			if err := os.WriteFile("zeros3.go", out, 0o644); err != nil {
 				t.Fatal(err)
 			}
-			t.Logf("rgProducerSums rewritten")
+			t.Logf("rgProducerSums / rgProducerSource rewritten")
 		}
 		return
 	}
 	if !bytes.Equal(cur, want) {
 		t.Fatalf("rgProducerSums is stale: a plan-cache producer changed. Rerun with ZEROS3_PRODUCER_UPDATE=1.\nwant:\n%s", want)
+	}
+	if !bytes.Equal(curSrc, wantSrc) {
+		t.Fatalf("rgProducerSource is stale: zeros3.go's code changed since the table was generated. Rerun with ZEROS3_PRODUCER_UPDATE=1.")
+	}
+	if rgProducerSource != hex.EncodeToString(d[:]) || !rgSourceVerified() {
+		t.Fatalf("compiled rgProducerSource %q does not verify the embedded source (rebuild after the update)", rgProducerSource)
 	}
 	// the compiled table is the source's
 	for k, v := range sums {

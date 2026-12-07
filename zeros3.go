@@ -33,6 +33,7 @@ import (
 	"crypto/sha3"
 	"crypto/sha512"
 	"crypto/subtle"
+	_ "embed"
 	"encoding"
 	"encoding/base64"
 	"encoding/binary"
@@ -43,6 +44,8 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"go/scanner"
+	"go/token"
 	"hash"
 	"hash/adler32"
 	"hash/crc32"
@@ -100099,29 +100102,91 @@ type rgPlanCache struct {
 //
 // BEGIN rgProducerSums
 var rgProducerSums = map[byte]string{
-	'C': "763d3d6814dc0e8fb71e82677dfd5874fb069e742ed339da05d3131a6ce89683",
-	'D': "37c7573e30d1d6ccf976b9dfc9c5f4a0be71a9364407dde8c3697a08ef35d641",
-	'E': "37c7573e30d1d6ccf976b9dfc9c5f4a0be71a9364407dde8c3697a08ef35d641",
+	'C': "31dd10ff57b7ea608a40a5814ca0f27b2757c0efb9c12876cbf13913815d3aab",
+	'D': "46a3d6fb7a33f823a9f22e55feedea28035b820f05221a0de94ec82e3c0aab68",
+	'E': "46a3d6fb7a33f823a9f22e55feedea28035b820f05221a0de94ec82e3c0aab68",
 	'F': "",
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "5ac4a90a9d4d1f01c9be9a3cc8db4766bac1ec12129647373d9cc1135b642408",
-	'P': "5ac4a90a9d4d1f01c9be9a3cc8db4766bac1ec12129647373d9cc1135b642408",
-	'R': "e1e3fe886a655c481f1e7d320f0b5857d38e2cda982769b769218c7ddc192769",
-	'S': "58419287e2a4e59ae5b8a3d70971d827427eeb9447f3d340f4514c5280d65a00",
+	'O': "75cb3fbd81808c70015dc750fd155fe20bb750dd85995fbd4c22302285143ffe",
+	'P': "75cb3fbd81808c70015dc750fd155fe20bb750dd85995fbd4c22302285143ffe",
+	'R': "a066da74c95cc1741bf51a3796fc1e028c28a6165642028e4ca46bf99881dec9",
+	'S': "43e6b1b5f9b8ea8f6df6079f7765ad75bcd77c7e1985365085813b6490c42698",
 }
 
 // END rgProducerSums
 
+// rgProducerSource is generated with rgProducerSums: rgSourceDigest of the zeros3.go the table was computed
+// from. Do not edit by hand.
+//
+// BEGIN rgProducerSource
+const rgProducerSource = "c2f656681d8d608ad94cabff829c09bfe3a7947e8b49111973ba04ab5ea960e2"
+
+// END rgProducerSource
+
+// rgEmbeddedSource is the source this binary was compiled from (DF50). The canonical build (`go build
+// zeros3.go`) carries no VCS stamp, so neither vcs.modified nor anything else in the binary says whether
+// rgProducerSums still describes its code: an edited producer built without regenerating the table would
+// reuse stale entries (D45-I5). The table is trusted only when the embedded source's token digest equals
+// rgProducerSource; any other binary keeps the executable identity.
+//
+//go:embed zeros3.go
+var rgEmbeddedSource []byte
+
+// rgSourceDigest digests src's Go token stream (comments and layout excluded, an inserted semicolon equal to
+// a written one) with the contents of the generated BEGIN/END blocks removed, so a doc-only edit or the
+// table's own regeneration does not change it and any code edit does.
+func rgSourceDigest(src []byte) [32]byte {
+	for _, name := range []string{"rgProducerSums", "rgProducerSource"} {
+		begin, end := []byte("// BEGIN "+name+"\n"), []byte("\n// END "+name)
+		if i := bytes.Index(src, begin); i >= 0 {
+			if j := bytes.Index(src[i:], end); j >= 0 {
+				src = append(slices.Clip(src[:i+len(begin)]), src[i+j:]...)
+			}
+		}
+	}
+	fset := token.NewFileSet()
+	var sc scanner.Scanner
+	var bad bool
+	sc.Init(fset.AddFile("zeros3.go", -1, len(src)), src, func(token.Position, string) { bad = true }, 0)
+	h := sha256.New()
+	var b []byte
+	for {
+		_, tok, lit := sc.Scan()
+		if tok == token.EOF {
+			break
+		}
+		if tok == token.SEMICOLON {
+			lit = ""
+		}
+		b = append(b[:0], byte(tok), byte(tok>>8))
+		b = binary.AppendUvarint(b, uint64(len(lit)))
+		h.Write(append(b, lit...))
+	}
+	var out [32]byte
+	if bad {
+		return out // unscannable: never equal to a generated digest
+	}
+	h.Sum(out[:0])
+	return out
+}
+
+// rgSourceVerified reports whether the compiled-in source is the one rgProducerSums was generated from.
+var rgSourceVerified = sync.OnceValue(func() bool {
+	d := rgSourceDigest(rgEmbeddedSource)
+	return rgProducerSource != "" && d != ([32]byte{}) && hex.EncodeToString(d[:]) == rgProducerSource
+})
+
 // rgBuildIdent is what a producer closure digest does not cover: the toolchain, the target and the build
 // settings (flags, tags, -X values; not -trimpath or -buildmode, which change file paths and linking only).
-// ok is false for a binary built from a modified checkout: its source need not match rgProducerSums, so it
-// keeps the executable identity.
+// ok is false for a binary whose compiled source is not the one rgProducerSums was generated from (DF50:
+// the embedded source's digest differs from rgProducerSource) or that was built from a modified checkout:
+// it keeps the executable identity.
 var rgBuildIdent = sync.OnceValues(func() (string, bool) {
 	id := runtime.Version() + " " + runtime.GOOS + "/" + runtime.GOARCH
 	bi, ok := debug.ReadBuildInfo()
-	if !ok {
+	if !ok || !rgSourceVerified() {
 		return id, false
 	}
 	for _, kv := range bi.Settings {

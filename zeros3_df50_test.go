@@ -3,6 +3,8 @@ package main
 import (
 	"bytes"
 	"fmt"
+	"os"
+	"slices"
 	"testing"
 )
 
@@ -394,4 +396,48 @@ func TestDF50RestoreSharesDigest(t *testing.T) {
 		t.Fatal("a late load of a retired manifest was cached")
 	}
 	df50NoDeadEntries(t, s, "dead")
+}
+
+// D45-I5 (DF50): the producer table is trusted only for the source it was generated from. The digest ignores
+// comments, layout and the generated blocks, and moves with any token; the compiled binary's embedded source
+// verifies against rgProducerSource.
+func TestDF50SourceGuard(t *testing.T) {
+	src, err := os.ReadFile("zeros3.go")
+	mustOK(t, err)
+	base := rgSourceDigest(src)
+	if base == ([32]byte{}) || !rgSourceVerified() || !bytes.Equal(rgEmbeddedSource, src) {
+		t.Fatalf("the test binary's embedded source does not verify (regenerate the table and rebuild)")
+	}
+	edit := func(old, new string) [32]byte {
+		t.Helper()
+		if !bytes.Contains(src, []byte(old)) {
+			t.Fatalf("edit anchor %q not found", old)
+		}
+		return rgSourceDigest(bytes.Replace(src, []byte(old), []byte(new), 1))
+	}
+	same := map[string][2]string{
+		"doc comment": {"// rgBuildIdent is what a producer closure digest", "// rgBuildIdent (edited doc) is what a producer closure digest"},
+		"layout":      {"func rgSourceDigest(src []byte) [32]byte {", "func rgSourceDigest(src []byte) [32]byte {\n\n"},
+		"table":       {"const rgProducerSource = \"", "const rgProducerSource = \"00"},
+	}
+	for name, e := range same {
+		if edit(e[0], e[1]) != base {
+			t.Errorf("%s edit moved the source digest", name)
+		}
+	}
+	moved := map[string][2]string{
+		"producer constant": {"return dwDcoreParams{Window: 16, MinCopy: 12,", "return dwDcoreParams{Window: 16, MinCopy: 14,"},
+		"unrelated code":    {"func runServe(", "func runServeX("},
+		"string literal":    {"zeros3 plan cache v1", "zeros3 plan cache v2"},
+		"explicit semicolon": {"\tid := runtime.Version() + \" \" + runtime.GOOS + \"/\" + runtime.GOARCH\n",
+			"\tid := runtime.Version() + \" \" + runtime.GOOS + \"/\" + runtime.GOARCH; _ = 0\n"},
+	}
+	for name, e := range moved {
+		if edit(e[0], e[1]) == base {
+			t.Errorf("%s edit kept the source digest", name)
+		}
+	}
+	if rgSourceDigest(append(slices.Clone(src), "\n\x00"...)) != ([32]byte{}) {
+		t.Error("an unscannable source produced a digest")
+	}
 }
