@@ -24,3 +24,4 @@
   stale_table.sh regenerates in a package copy. Rules and families unchanged; all reps rerun.
 - 2026-12-07T11:33:21Z h50 attempt 1 harness path defect recorded; harness fixed (rules unchanged), rerun
 - 2026-12-07T11:35:11Z h50 PASS R1-R7 (hot read CPU geomean 0.801, p99 0.73-0.79, guard R7)
+- 2026-12-07T12:02:58Z checkpoint (authority-generation and presence purge rules after hook finding; mutants 16/16)

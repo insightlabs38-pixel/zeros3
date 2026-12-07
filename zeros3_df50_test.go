@@ -63,8 +63,13 @@ func df50Progs(s *Store) map[xdProgKey][32]byte {
 }
 
 // df50NoDeadEntries is the retention oracle: every cached chunk and manifest is in a full scan's live set.
+var df50DbgHook func(t *testing.T, s *Store)
+
 func df50NoDeadEntries(t *testing.T, s *Store, label string) {
 	t.Helper()
+	if df50DbgHook != nil {
+		df50DbgHook(t, s)
+	}
 	rr, err := s.computeReachability(false)
 	mustOK(t, err)
 	if !rr.OK() {
@@ -132,6 +137,7 @@ func TestDF50PrecisePurgeOnPrune(t *testing.T) {
 				df50Served(t, s, "old")
 			}
 			v1Man, hotMan := df50ManSHA(t, s, "old"), df50ManSHA(t, s, "hot")
+			before0 := s.auth.gen.Load()              // the generation the reads above began under
 			put("old", genRandomBytes(5003, 300<<10)) // v1 is archived, still live
 			before := df50Chunks(s)
 			hotChunks := 0
@@ -145,6 +151,9 @@ func TestDF50PrecisePurgeOnPrune(t *testing.T) {
 			}
 			df50Prune(t, s, "old")
 			after, mans := df50Chunks(s), df50Manifests(s)
+			if s.auth.gen.Load() != before0 { // ZEROS3_G1_RETIRE_ALL: every put publishes a body
+				hotChunks = 0 // an authority change since the reads: every chunk entry leaves (DF50 rule)
+			}
 			if mode == "wholesale" {
 				if len(after) != 0 || len(mans) != 0 {
 					t.Fatalf("wholesale purge kept %d chunks, %d manifests", len(after), len(mans))
@@ -244,8 +253,8 @@ func TestDF50PurgeFences(t *testing.T) {
 	data := []byte("chunk bytes")
 	ep := cc.epoch.Load()
 	s.purgeServingCaches()
-	cc.offerAs(&sum, data, ep, tag)
-	cc.offerAs(&sum, data, ep, tag)
+	cc.offerAs(&sum, data, ep, tag, s.auth.gen.Load())
+	cc.offerAs(&sum, data, ep, tag, s.auth.gen.Load())
 	if _, ok := cc.get(&sum); ok {
 		t.Fatal("an offer from before the purge point was admitted")
 	}
@@ -255,8 +264,8 @@ func TestDF50PurgeFences(t *testing.T) {
 	s.purgeServingCaches()
 	for round := range 3 {
 		ep = cc.epoch.Load()
-		cc.offerAs(&sum, data, ep, tag)
-		cc.offerAs(&sum, data, ep, tag)
+		cc.offerAs(&sum, data, ep, tag, s.auth.gen.Load())
+		cc.offerAs(&sum, data, ep, tag, s.auth.gen.Load())
 		if _, ok := cc.get(&sum); ok {
 			t.Fatalf("round %d: a late entry of a retired manifest was admitted", round)
 		}
@@ -264,8 +273,8 @@ func TestDF50PurgeFences(t *testing.T) {
 	}
 	var none [32]byte
 	ep = cc.epoch.Load()
-	cc.offerAs(&sum, data, ep, none)
-	cc.offerAs(&sum, data, ep, none)
+	cc.offerAs(&sum, data, ep, none, s.auth.gen.Load())
+	cc.offerAs(&sum, data, ep, none, s.auth.gen.Load())
 	if _, ok := cc.get(&sum); !ok {
 		t.Fatal("setup: untagged offer refused")
 	}
@@ -285,15 +294,15 @@ func TestDF50PurgeFences(t *testing.T) {
 	live[0] = 11
 	gen := pc.generation()
 	s.purgeServingCaches()
-	pc.loadAs(k, true, live, gen, func() (*xdProg, error) { return prog, nil })
+	pc.loadAs(k, true, live, gen, 0, func() (*xdProg, error) { return prog, nil })
 	if pc.has(k) {
 		t.Fatal("a program decoded across a purge point was kept")
 	}
-	pc.loadAs(k, true, tag, pc.generation(), func() (*xdProg, error) { return prog, nil })
+	pc.loadAs(k, true, tag, pc.generation(), 0, func() (*xdProg, error) { return prog, nil })
 	if pc.has(k) {
 		t.Fatal("a program tagged with a retired manifest was kept")
 	}
-	pc.loadAs(k, true, sum, pc.generation(), func() (*xdProg, error) { return prog, nil })
+	pc.loadAs(k, true, sum, pc.generation(), s.auth.gen.Load(), func() (*xdProg, error) { return prog, nil })
 	if !pc.has(k) {
 		t.Fatal("setup: program not admitted")
 	}
@@ -332,11 +341,15 @@ func TestDF50ProgramsAcrossPrune(t *testing.T) {
 	if tagged == 0 {
 		t.Skipf("no compiled program cached for v2 (%d entries)", len(df50Progs(l.s)))
 	}
+	agen := l.s.auth.gen.Load()
 	l.put("other", genRandomBytes(5021, 50<<10))
 	l.put("other", genRandomBytes(5022, 50<<10))
 	df50Prune(t, l.s, "other")
-	if n := len(df50Progs(l.s)); n < tagged {
+	switch n := len(df50Progs(l.s)); {
+	case agen == l.s.auth.gen.Load() && n < tagged:
 		t.Fatalf("unrelated prune dropped programs: %d left of %d", n, tagged)
+	case agen != l.s.auth.gen.Load() && n != 0: // ZEROS3_G1_RETIRE_ALL: the puts published bodies
+		t.Fatalf("%d programs survived an authority change", n)
 	}
 	read("v2")
 	l.put("v2", genRandomBytes(5023, 70<<10)) // archive v2's manifest, then prune it
@@ -532,5 +545,80 @@ func TestDF50GuardFallsBack(t *testing.T) {
 	df45SetExe(t, 1)
 	if g := df24Graph(t, l.s, OptimizePolicy{}); g.pc.st.OptionHits != 0 || g.pc.st.ShortlistHits != 0 {
 		t.Fatalf("an unverified build reused entries across executables: %+v", g.pc.st)
+	}
+}
+
+// An authority change (a body published, rebased or retired) since an entry was read evicts it at the next purge
+// point even though its manifest is live, and so does a chunk whose record is gone: a rebased-away base or a
+// reclaimed representation must not outlive the purge point that would have dropped it before DF50.
+func TestDF50AuthorityAndPresence(t *testing.T) {
+	s := newTestStore(t)
+	mustOK(t, s.CreateBucket("b"))
+	data := genRandomBytes(5061, 300<<10)
+	_, err := s.PutObject("b", "k", data, "application/octet-stream", nil)
+	mustOK(t, err)
+	for range 3 {
+		df50Served(t, s, "k")
+	}
+	n0 := len(df50Chunks(s))
+	if n0 == 0 {
+		t.Fatal("setup: nothing cached")
+	}
+	s.purgeServingCaches()
+	if n := len(df50Chunks(s)); n != n0 {
+		t.Fatalf("an idle purge point evicted live chunks: %d -> %d", n0, n)
+	}
+	s.authInvalidate()
+	s.purgeServingCaches()
+	if n := len(df50Chunks(s)); n != 0 {
+		t.Fatalf("%d chunks read under an older authority generation survived", n)
+	}
+	for range 3 {
+		df50Served(t, s, "k")
+	}
+	var gone [32]byte
+	for k := range df50Chunks(s) {
+		gone = k
+		break
+	}
+	// an untagged entry of a stored chunk leaves at the purge point
+	raw, err := s.casRead(gone)
+	mustOK(t, err)
+	s.purgeReadCaches()
+	ep := s.ccache.epoch.Load()
+	s.ccache.offerAs(&gone, raw, ep, [32]byte{}, s.auth.gen.Load())
+	s.ccache.offerAs(&gone, raw, ep, [32]byte{}, s.auth.gen.Load())
+	if _, ok := s.ccache.get(&gone); !ok {
+		t.Fatal("setup: untagged offer refused")
+	}
+	s.purgeServingCaches()
+	if _, ok := s.ccache.get(&gone); ok {
+		t.Fatal("an untagged entry of a stored chunk survived a purge point")
+	}
+	for range 3 {
+		df50Served(t, s, "k")
+	}
+	retiredChunks.CompareAndSwap(nil, &sync.Map{})
+	retiredChunks.Load().Store(retiredKey{s.root, gone}, true)
+	t.Cleanup(func() { retiredChunks.Load().Delete(retiredKey{s.root, gone}) })
+	s.purgeServingCaches()
+	c := df50Chunks(s)
+	if _, ok := c[gone]; ok || len(c) == 0 {
+		t.Fatalf("presence: reclaimed chunk kept=%v, %d others", ok, len(c))
+	}
+	pc := s.xdprogs
+	if pc == nil {
+		return
+	}
+	k, tag := xdProgKey{prog: gone}, [32]byte{1}
+	pc.loadAs(k, true, tag, pc.generation(), s.auth.gen.Load(), func() (*xdProg, error) { return &xdProg{}, nil })
+	s.purgeServingCaches()
+	if !pc.has(k) {
+		t.Fatal("setup: program evicted without an authority change")
+	}
+	s.authInvalidate()
+	s.purgeServingCaches()
+	if pc.has(k) {
+		t.Fatal("a program compiled under an older authority generation survived")
 	}
 }

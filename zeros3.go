@@ -93,59 +93,59 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
-//      602    Content-defined chunking (CDC)
-//      789    Content-addressed chunk storage (CAS)
-//     2671    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    10568    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    13469    Small-object segments (inline manifests, store level 11)
-//    14844    Manifests (immutable, JSON)
-//    15892    Visibility journal (append-only, checksummed)
-//    18069    Store: format, namespace, and object CRUD
-//    18833    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    24817    Version history/restore, history pruning, ListObjectsV2
-//    25441    SigV4 authentication (header and presigned-URL)
-//    26512    Request payload checksums and S3-shaped XML error/response types
-//    26975    HTTP routing and S3 operation handlers
-//    27679    Conditional operations (PUT/GET/HEAD preconditions)
-//    28846    CopyObject
-//    29148    Multipart upload
-//    30604    Stats and reachability scanning
-//    33522    Verify
-//    33738    Store locking and safe offline GC
-//    34066    Offline compaction (`zeros3 compact`)
-//    35656    Pack reclamation and repacking (`zeros3 repack`)
-//    37527    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    37987    Online maintenance: epochs, pins, live GC and repack (B4)
-//    40761    Optimization scheduling: dirty families, bounded slices (DF27)
-//    41257    Physical tiers: status and pack movement (`zeros3 tier`)
-//    41770    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    42981    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    46172    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    48684    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    49595    Delta sync client, credentials, and parallel transfer
-//    52847    Bulk logical-chunk transport (v2)
-//    53759    Recursive directory sync
-//    54064    Remote replication (`zeros3 replicate`)
-//    55175    Peer-assisted corruption repair (`zeros3 repair`)
-//    55877    Namespace (prefix/bucket) replication
-//    57907    Copy-on-write namespace fork (`zeros3 fork`)
-//    58115    Snapshots and restore
-//    59607    Structural diff and inspect (introspection)
-//    62084    Portable snapshot bundles (`zeros3 bundle`)
-//    63325    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    64197    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    83447    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    94752    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   101417    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   102342    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   103474    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   104650    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   105594    Verified decoded-window cache (B9)
-//   107880    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   109170    Windowed and estimated similarity deltas (extracted dcore)
-//   111251    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   119361    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   125633    CLI dispatch, HTTP server/startup, and main
+//      605    Content-defined chunking (CDC)
+//      792    Content-addressed chunk storage (CAS)
+//     2674    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    10571    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    13472    Small-object segments (inline manifests, store level 11)
+//    14847    Manifests (immutable, JSON)
+//    16027    Visibility journal (append-only, checksummed)
+//    18204    Store: format, namespace, and object CRUD
+//    18974    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    24986    Version history/restore, history pruning, ListObjectsV2
+//    25610    SigV4 authentication (header and presigned-URL)
+//    26681    Request payload checksums and S3-shaped XML error/response types
+//    27144    HTTP routing and S3 operation handlers
+//    27848    Conditional operations (PUT/GET/HEAD preconditions)
+//    29015    CopyObject
+//    29317    Multipart upload
+//    30773    Stats and reachability scanning
+//    33691    Verify
+//    33907    Store locking and safe offline GC
+//    34235    Offline compaction (`zeros3 compact`)
+//    35825    Pack reclamation and repacking (`zeros3 repack`)
+//    37696    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    38156    Online maintenance: epochs, pins, live GC and repack (B4)
+//    40930    Optimization scheduling: dirty families, bounded slices (DF27)
+//    41426    Physical tiers: status and pack movement (`zeros3 tier`)
+//    41939    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    43150    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    46341    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    48853    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    49805    Delta sync client, credentials, and parallel transfer
+//    53057    Bulk logical-chunk transport (v2)
+//    53969    Recursive directory sync
+//    54274    Remote replication (`zeros3 replicate`)
+//    55385    Peer-assisted corruption repair (`zeros3 repair`)
+//    56087    Namespace (prefix/bucket) replication
+//    58117    Copy-on-write namespace fork (`zeros3 fork`)
+//    58325    Snapshots and restore
+//    59817    Structural diff and inspect (introspection)
+//    62294    Portable snapshot bundles (`zeros3 bundle`)
+//    63535    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    64407    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    83657    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    95024    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   101754    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   102679    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   103811    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   104987    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   105931    Verified decoded-window cache (B9)
+//   108217    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   109507    Windowed and estimated similarity deltas (extracted dcore)
+//   111588    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   119698    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   125970    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -15582,6 +15582,7 @@ type clockShard[V any] struct {
 type clockEntry[V any] struct {
 	key  [32]byte
 	tag  [32]byte // chunk cache: journal digest of the manifest whose read inserted it (zero: untagged)
+	agen uint64   // chunk cache: the authority generation the inserting read began under
 	val  V
 	cost int64
 	born int64 // cacheNow() at insertion: when this entry was last verified against storage
@@ -15807,8 +15808,10 @@ func (s *Store) purgeReadCaches() {
 // any longer. Each served-read entry is tagged with the journal digest of the manifest whose read inserted
 // it (the manifest cache's key is that digest). The purge point (applyHistoryPrune, compaction, repack)
 // evicts every entry tagged with a retired digest, every untagged entry (reads not reached through a
-// namespace root: snapshot, replica-internal or parsed manifests), and descriptors; it fences
-// inserts prepared before it. The last retireRingMax retired digests are
+// namespace root: snapshot, replica-internal or parsed manifests), every chunk or program read under an older
+// authority generation (a body published, rebased or retired since: a live object's bytes may now come from
+// another body and an old base may be reclaimed), every chunk whose record is no longer stored, and
+// descriptors; it fences inserts prepared before it. The last retireRingMax retired digests are
 // remembered (a bounded FIFO of 32-byte digests, process memory only) and an insert tagged with one is
 // refused, so a read that resolved a root before the prune cannot leave its entry behind afterwards.
 // Shared content tagged by a retired manifest is evicted (over-evicted) and re-admitted by the next live
@@ -15889,11 +15892,25 @@ func (s *Store) purgeServingCaches() {
 		return
 	}
 	s.retired.st.precise.Add(1)
+	agen := s.auth.gen.Load()
 	s.mcache.dropKeys(set)
-	s.ccache.dropTagged(set)
-	s.xdprogs.dropTagged(set)
+	s.ccache.dropTagged(set, agen, s.chunkStored)
+	s.xdprogs.dropTagged(set, agen)
 	s.fds.purge()
 	s.replayCacheEpoch.Add(1)
+}
+
+// chunkStored is the purge point's presence check: a record of sum is in the pack locator or a loose file
+// exists (no claim taken; a racing publication at worst evicts an entry that is re-admitted).
+func (s *Store) chunkStored(sum [32]byte) bool {
+	if s.chunkRetired(sum) {
+		return false
+	}
+	if _, ok := s.packLookup(sum); ok {
+		return true
+	}
+	_, err := os.Stat(s.chunkPath(sum))
+	return err == nil
 }
 
 // servingPurgeWholesale restores the DF49 purge at every purge point: an A/B control for tests and labs.
@@ -49065,11 +49082,12 @@ func (c *chunkCache) repeat(sum *[32]byte) bool {
 // tag (zero: not reached through a namespace root). The first sighting only
 // records the key.
 func (c *chunkCache) offer(sum *[32]byte, data []byte, epoch uint64) {
-	c.offerAs(sum, data, epoch, [32]byte{})
+	c.offerAs(sum, data, epoch, [32]byte{}, 0)
 }
 
-// offerAs is offer for a read of the manifest with journal digest tag (DF50).
-func (c *chunkCache) offerAs(sum *[32]byte, data []byte, epoch uint64, tag [32]byte) {
+// offerAs is offer for a read of the manifest with journal digest tag that began under authority generation
+// agen (DF50).
+func (c *chunkCache) offerAs(sum *[32]byte, data []byte, epoch uint64, tag [32]byte, agen uint64) {
 	if !c.enabled() || len(data) == 0 {
 		return
 	}
@@ -49105,7 +49123,8 @@ func (c *chunkCache) offerAs(sum *[32]byte, data []byte, epoch uint64, tag [32]b
 	}
 	ev, stored, _, _ := sh.insertLocked(*sum, cp, int64(len(cp))+128, sh.gen)
 	if stored {
-		sh.m[*sum].tag = tag
+		e := sh.m[*sum]
+		e.tag, e.agen = tag, agen
 	}
 	sh.mu.Unlock()
 	sh.evictions.Add(ev)
@@ -49146,9 +49165,11 @@ func (c *chunkCache) purge() {
 	}
 }
 
-// dropTagged evicts the entries tagged with a digest in set and every untagged entry, forgets the door's
-// sightings and fences readers that began before it (their offers are refused); other entries stay.
-func (c *chunkCache) dropTagged(set map[[32]byte]struct{}) {
+// dropTagged evicts the entries tagged with a digest in set, every untagged entry, every entry read under an
+// authority generation other than agen (a body published, rebased or retired since: the chunk may now be a
+// reclaimed base) and every chunk stored reports gone (a reclaimed record of live content), forgets the
+// door's sightings and fences readers that began before it (their offers are refused); other entries stay.
+func (c *chunkCache) dropTagged(set map[[32]byte]struct{}, agen uint64, stored func(sum [32]byte) bool) {
 	if c == nil {
 		return
 	}
@@ -49159,7 +49180,7 @@ func (c *chunkCache) dropTagged(set map[[32]byte]struct{}) {
 		sh.gen++
 		for j := 0; j < len(sh.ring); {
 			e := sh.ring[j]
-			if _, dead := set[e.tag]; dead || e.tag == ([32]byte{}) {
+			if _, dead := set[e.tag]; dead || e.tag == ([32]byte{}) || e.agen != agen || !stored(e.key) {
 				sh.removeLocked(e) // moves the last entry into slot j
 				continue
 			}
@@ -49511,6 +49532,7 @@ type manifestReader struct {
 
 	cc    *chunkCache // nil, or the store's verified chunk cache
 	epoch uint64      // chunk cache epoch when this reader began
+	agen  uint64      // authority generation when this reader began (DF50)
 	admit bool        // this request may add chunks to the cache
 
 	pr  *packRunReader // created on first packed read; holds <= 1 pack file
@@ -49555,7 +49577,7 @@ func (s *Store) newServedReader(sm *servedManifest, rng byteRange) *manifestRead
 	i := sm.locate(rng.start)
 	r := &manifestReader{s: s, m: sm, idx: i, offset: sm.start(i), rng: rng}
 	if cc := s.ccache; cc.enabled() {
-		r.cc, r.epoch = cc, cc.epoch.Load()
+		r.cc, r.epoch, r.agen = cc, cc.epoch.Load(), s.auth.gen.Load()
 		r.admit = rng.end-rng.start < chunkCacheAdmitMaxRange
 	}
 	return r
@@ -49634,7 +49656,7 @@ func (m *manifestReader) chunk(i int, sum [32]byte, chunkStart int64) ([]byte, e
 		m.qh++
 		if e.err == nil {
 			if m.admit {
-				m.cc.offerAs(&sum, e.data, m.epoch, m.m.sha)
+				m.cc.offerAs(&sum, e.data, m.epoch, m.m.sha, m.agen)
 			}
 			return e.data, nil
 		}
@@ -49642,7 +49664,7 @@ func (m *manifestReader) chunk(i int, sum [32]byte, chunkStart int64) ([]byte, e
 	}
 	data, err := m.s.casRead(sum)
 	if err == nil && m.admit {
-		m.cc.offerAs(&sum, data, m.epoch, m.m.sha)
+		m.cc.offerAs(&sum, data, m.epoch, m.m.sha, m.agen)
 	}
 	return data, err
 }
@@ -85947,6 +85969,7 @@ type authCtx struct {
 	// program cache entries it inserts carry it, so a prune of that manifest evicts them.
 	tag   [32]byte
 	pcGen uint64 // the program cache generation the served read began under
+	agen  uint64 // the authority generation it began under (entries of an older one leave at a purge point)
 	// ranged lets windowed bodies serve part of a frame by executing its program over authenticated inputs
 	// instead of reconstructing and digest-checking the whole frame. Proofs and verification leave it off.
 	ranged bool
@@ -85989,6 +86012,7 @@ func (s *Store) newAuthCtx() *authCtx {
 	c := &authCtx{s: s, open: map[[32]byte]authBody{}, path: map[[32]byte]bool{}, budget: authDefaultBudget, pieceCap: authPieceCacheBytes, ranged: true}
 	if s.ccache.enabled() {
 		c.cc, c.ccEpoch = s.ccache, s.ccache.epoch.Load()
+		c.agen = s.auth.gen.Load()
 	}
 	return c
 }
@@ -86216,7 +86240,7 @@ func (c *authCtx) readPiece(p authPiece) ([]byte, error) {
 // keepPiece accounts for and caches a verified whole piece (shared: it came from the store chunk cache).
 func (c *authCtx) keepPiece(p authPiece, data []byte, shared bool) []byte {
 	if !shared {
-		c.cc.offerAs(&p.SHA, data, c.ccEpoch, c.tag)
+		c.cc.offerAs(&p.SHA, data, c.ccEpoch, c.tag, c.agen)
 		c.st.pieceReads.Add(1)
 		c.st.pieceBytes.Add(p.Len)
 		if c.trace != nil {
@@ -86725,6 +86749,7 @@ type xdProgEnt struct {
 	k          xdProgKey
 	p          *xdProg
 	tag        [32]byte // DF50: journal digest of the manifest whose read compiled it (zero: untagged)
+	agen       uint64   // the authority generation that read began under
 	prev, next *xdProgEnt
 }
 
@@ -86856,11 +86881,11 @@ func (c *xdProgCache) generation() uint64 {
 	return c.gen
 }
 
-// dropTagged is the DF50 purge point: it evicts the programs tagged with a digest in set and every untagged
-// one, forgets the admission history, and fences decodes in flight. Programs never re-read storage (DF42);
+// dropTagged is the DF50 purge point: it evicts the programs tagged with a digest in set, every untagged
+// one and every one compiled under an authority generation other than agen, forgets the admission history, and fences decodes in flight. Programs never re-read storage (DF42);
 // served reads of a store that never prunes kept them indefinitely before DF50 as well, and verify, repair
 // and proofs never consult them.
-func (c *xdProgCache) dropTagged(set map[[32]byte]struct{}) {
+func (c *xdProgCache) dropTagged(set map[[32]byte]struct{}, agen uint64) {
 	if c == nil {
 		return
 	}
@@ -86868,7 +86893,7 @@ func (c *xdProgCache) dropTagged(set map[[32]byte]struct{}) {
 	defer c.mu.Unlock()
 	for e := c.head; e != nil; {
 		next := e.next
-		if _, dead := set[e.tag]; dead || e.tag == ([32]byte{}) {
+		if _, dead := set[e.tag]; dead || e.tag == ([32]byte{}) || e.agen != agen {
 			c.unlink(e)
 			delete(c.m, e.k)
 			c.bytes -= e.p.size()
@@ -86885,12 +86910,12 @@ func (c *xdProgCache) dropTagged(set map[[32]byte]struct{}) {
 // load returns the compiled frame k, from the cache or from decode (coalesced with a concurrent decode of
 // the same key). decode returns nil, nil when the frame does not compile; callers then use the plain path.
 func (c *xdProgCache) load(k xdProgKey, scan bool, decode func() (*xdProg, error)) (*xdProg, error) {
-	return c.loadAs(k, scan, [32]byte{}, c.generation(), decode)
+	return c.loadAs(k, scan, [32]byte{}, c.generation(), 0, decode)
 }
 
 // loadAs is load for a served read whose manifest digest is tag (zero: untagged) and which began under
 // cache generation gen (DF50): a program it decodes after a later purge point is served but not kept.
-func (c *xdProgCache) loadAs(k xdProgKey, scan bool, tag [32]byte, gen uint64, decode func() (*xdProg, error)) (*xdProg, error) {
+func (c *xdProgCache) loadAs(k xdProgKey, scan bool, tag [32]byte, gen, agen uint64, decode func() (*xdProg, error)) (*xdProg, error) {
 	for {
 		c.mu.Lock()
 		if e := c.m[k]; e != nil {
@@ -86938,7 +86963,7 @@ func (c *xdProgCache) loadAs(k xdProgKey, scan bool, tag [32]byte, gen uint64, d
 	case p != nil && gen != c.gen:
 		c.st.stale.Add(1) // prepared before a purge point: served to its caller, not kept
 	case p != nil:
-		c.admit(k, p, tag)
+		c.admit(k, p, tag, agen)
 	}
 	fl.p = p
 	c.mu.Unlock()
@@ -86956,7 +86981,7 @@ func (c *xdProgCache) remember(k xdProgKey) {
 }
 
 // admit keeps p (a key sighted before) if it fits. Called with mu held.
-func (c *xdProgCache) admit(k xdProgKey, p *xdProg, tag [32]byte) {
+func (c *xdProgCache) admit(k xdProgKey, p *xdProg, tag [32]byte, agen uint64) {
 	delete(c.ghost, k) // its FIFO slot may still name it; overwriting that slot later deletes nothing
 	n := p.size()
 	if n > c.budget/8 || c.m[k] != nil {
@@ -86969,7 +86994,7 @@ func (c *xdProgCache) admit(k xdProgKey, p *xdProg, tag [32]byte) {
 		c.bytes -= e.p.size()
 		c.st.evictions.Add(1)
 	}
-	e := &xdProgEnt{k: k, p: p, tag: tag}
+	e := &xdProgEnt{k: k, p: p, tag: tag, agen: agen}
 	c.m[k] = e
 	c.pushFront(e)
 	c.bytes += n
@@ -87069,7 +87094,7 @@ func (d *authDeltaBody) sharedFrame(i int) (*xdProg, error) {
 	if p, ok := d.cprogs[i]; ok {
 		return p, nil // nil: this request serves the frame from its own decode (first sighting, or no compile)
 	}
-	p, err := d.c.pc.loadAs(xdProgKey{d.progKey(), int32(i), 0}, d.c.pcScan, d.c.tag, d.c.pcGen, func() (*xdProg, error) {
+	p, err := d.c.pc.loadAs(xdProgKey{d.progKey(), int32(i), 0}, d.c.pcScan, d.c.tag, d.c.pcGen, d.c.agen, func() (*xdProg, error) {
 		ops, ok := d.frames[i]
 		if !ok {
 			var err error
@@ -87781,7 +87806,7 @@ func (b *authWinBody) sharedUnit(fi int, off int64) (*xdProg, error) {
 	if !b.pkeyOK {
 		b.pkey, b.pkeyOK = authProgIdentity(b.rec), true
 	}
-	p, err := b.c.pc.loadAs(xdProgKey{b.pkey, key.frame, key.seg}, b.c.pcScan, b.c.tag, b.c.pcGen, func() (*xdProg, error) {
+	p, err := b.c.pc.loadAs(xdProgKey{b.pkey, key.frame, key.seg}, b.c.pcScan, b.c.tag, b.c.pcGen, b.c.agen, func() (*xdProg, error) {
 		ops, err := b.decodeUnit(key, sg)
 		if err != nil {
 			return nil, err
@@ -100122,7 +100147,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "e98df063430e8f1fd72d6aa12325951601c59a20ca9a5c8e89c42537c7a12817"
+const rgProducerSource = "f20c9cb542751da03057610d3910579df59b3446c7bae695d9e9f059f849a40e"
 
 // END rgProducerSource
 
