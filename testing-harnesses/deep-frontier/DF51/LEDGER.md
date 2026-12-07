@@ -5,6 +5,32 @@
 - Frozen main 2ac9caba (untouched). Toolchain go1.27.0.
 - Run token: 7e0041b31e748c297dd0f721ade17b94 (claimed 2026-12-07T21:12:55Z, lease 45 min)
 
+## Reconciliation (at claim)
+- DF50 close 75e1846b DF50_PARTIAL (engine de677b0e; root 2056 + 248, authority 1947 + 237 / 109 + 11, G1 PASS).
+  DF50's handoff pointed DF51 at the P logical/physical split; this batch follows its own prompt (context
+  lifetime and cold CPU) and leaves D50-I1/I6/I9 to a later authorization (HANDOFF).
+- DF48 README/LEDGER (compact memo rejected) over the DF45-48 HANDOFF; DF46's unrestricted cold-carry speedup is
+  not a baseline (DF47 live-cover repair). DF47 contract read in code: `liveCovered` / `ctxCover` (16-byte
+  windows of live carried records, record-joint rule, dead-first screen), unchanged by DF51.
+- Highest-cost mechanism found (Phase A): LZRC coding of cold records and of DF33's dictionary trials; trials
+  exceed record coding on JSON first passes and dominate small churn batches. The suggested lifetime-aware
+  selection was tested first (D47-I1) and did not survive (dev2-dev5).
+- Duet audit/df-f7-f14 at 50ec6ae2 (F24 close LIMITED): nothing on compression contexts; F24-001 (versionId on
+  GET/HEAD/DELETE) is outside DF51's paths, not imported.
+
+## Decision ledger
+- D51-A1 dictionary refusals under churn: 978-1502 uncovered bytes per DF33 dictionary (dev debug); exact shared
+  refinement leaves 4-63; survival needs >= 4 holders per window at ~11% record death per epoch.
+- D51-A2 dead-first screen refuses every shared-content dictionary by design; without it the exact feed costs
+  20% of CPU on repetitive JSON (dev5 profile).
+- D51-A3 trials: 22% (gnet) / 43% (JSON) of a first cold pass, ~55% of churn-epoch cold CPU on JSON.
+- D51-D1 adopted: literal-price memo, lazy node reset (byte-identical; golden test).
+- D51-D2 adopted: winner's probe codings reused for block 0 (byte-identical packs in dev6 and h51).
+- D51-D3 adopted: staged trials q=4, slack 1/32, >= 8 blocks (0 regret on 111 matrix batches, 51/51 real).
+- D51-R1 rejected: shared-only COVER (h3/h4): +2-27% bytes (dev3).
+- D51-R2 rejected: bounded-slack shared candidate (8-pass or core): 1.02-1.80x CPU, few keeps (dev4, dev5).
+- D51-R3 rejected: proxy-ranked trials (depth 4/2/1): 0.91-1.44x trial work, regret (simproxy).
+
 ## Milestones
 - 2026-12-07T21:12:55Z claim (lease until 2026-12-07T21:57:55Z)
 - 2026-12-07T21:26:08Z checkpoint (Phase A cold profile gnet; literal-price memo, lazy parse init, trial reuse; cold packs byte-identical) lease until 2026-12-07T22:11:08Z
@@ -30,3 +56,4 @@
 - 2026-12-07T22:50:52Z root-qualify strict PASS: 2307 = 2059 pass + 248 policy skip, +3 DF51 tests, none removed, no status
   change (raw/qual; test binary 0d08056b, production 46298582); costs and baseline refreshed; authority next.
   lease until 2026-12-07T23:35:52Z
+- 2026-12-07T23:01:28Z heartbeat (authority lanes running; reconciliation and decision ledger written) lease until 2026-12-07T23:46:28Z
