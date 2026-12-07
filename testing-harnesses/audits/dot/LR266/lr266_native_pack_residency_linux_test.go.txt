@@ -1,0 +1,112 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+)
+
+func lr266ReadBytes(t *testing.T) uint64 {
+	t.Helper()
+	b, err := os.ReadFile("/proc/self/io")
+	mustOK(t, err)
+	for _, l := range strings.Split(string(b), "\n") {
+		k, v, ok := strings.Cut(l, ":")
+		if ok && k == "read_bytes" {
+			i, err := strconv.ParseUint(strings.TrimSpace(v), 10, 64)
+			mustOK(t, err)
+			return i
+		}
+	}
+	t.Fatal("process physical read counter absent")
+	return 0
+}
+
+func TestLR266NativePackResidency(t *testing.T) {
+	if runtime.GOARCH != "amd64" {
+		t.Skip("Linux amd64 mincore/fadvise helper")
+	}
+	input := os.Getenv("MA492_DATA")
+	if input == "" {
+		t.Skip("require pinned real Parquet input")
+	}
+	useLooseLayout(t, "prepare packed native representation")
+	for _, name := range []string{"har-16-uncompressed.parquet", "har-128-zstd.parquet", "har-561-uncompressed.parquet"} {
+		t.Run(name, func(t *testing.T) {
+			plain, err := os.ReadFile(filepath.Join(input, name))
+			mustOK(t, err)
+			lab := newAuthLab(t)
+			lab.put(name, plain)
+			root, _, err := lab.s.repConstructAt(lab.man(name), nil, nil, 0, true)
+			mustOK(t, err)
+			mustOK(t, lab.s.publishRepRoot(root))
+			lab.offline(func() {
+				res, err := compactStore(lab.dir, repSmallCompact())
+				mustOK(t, err)
+				if res.PacksWritten == 0 {
+					t.Fatal("no local hot pack")
+				}
+			})
+			src := lab.s.newRepSource(root.Descs, nil)
+			call, err := (&repEnv{Limits: repProdLimits, Src: src}).open(root.Rep)
+			src.close()
+			mustOK(t, err)
+			if call.Rep.Kind != repKindParquet {
+				t.Fatal("not native Parquet")
+			}
+			t.Logf("LR266 input=%x rep=%x recipe=%x file=%s packs=%d",
+				sha256.Sum256(plain), root.Rep, sha256.Sum256(call.Rep.Recipe), name, len(lab.s.packSnap().packs))
+			for _, n := range []int64{4096, 65536} {
+				for i := range 18 {
+					end := int64(len(plain)) - n
+					off := int64(i*104729) % (end + 1)
+					switch i {
+					case 1:
+						off = end
+					case 2:
+						off = end / 2
+					}
+					for j := range 2 {
+						cold := (i+j)%2 == 0
+						var pages df0CachePages
+						if cold {
+							pages = df0DropPages(t, lab.dir)
+							if pages.Pages == 0 {
+								t.Fatal("no actual file pages inspected")
+							}
+						} else {
+							b, err := seekRead(t, lab.s, root, off, n)
+							mustOK(t, err)
+							if !bytes.Equal(b, plain[off:off+n]) {
+								t.Fatal("warmup mismatch")
+							}
+						}
+						tr := &packTrace{}
+						lab.s.packTrace = tr
+						before := lr266ReadBytes(t)
+						start := time.Now()
+						b, err := seekRead(t, lab.s, root, off, n)
+						wall := time.Since(start)
+						io := lr266ReadBytes(t) - before
+						lab.s.packTrace = nil
+						mustOK(t, err)
+						if !bytes.Equal(b, plain[off:off+n]) {
+							t.Fatal("range mismatch")
+						}
+						if tr.ReadAts.Load() == 0 || tr.StoredBytes.Load() == 0 {
+							t.Fatal("did not read packed data")
+						}
+						t.Logf("LR266 file=%s n=%d trial=%d off=%d cold=%t pages=%d warmBefore=%d warmAfter=%d evictionErrors=%d physicalB=%d packedB=%d reads=%d wallNS=%d digest=%x",
+							name, n, i, off, cold, pages.Pages, pages.WarmBefore, pages.WarmAfter, pages.EvictionErrors, io, tr.StoredBytes.Load(), tr.ReadAts.Load(), wall.Nanoseconds(), sha256.Sum256(b))
+					}
+				}
+			}
+		})
+	}
+}
