@@ -1,0 +1,59 @@
+=== RUN   TestOldAndCandidateUUIDExact
+--- PASS: TestOldAndCandidateUUIDExact (0.01s)
+=== RUN   TestOldAndCandidateUUIDExact
+--- PASS: TestOldAndCandidateUUIDExact (0.01s)
+=== RUN   TestOldAndCandidateUUIDExact
+--- PASS: TestOldAndCandidateUUIDExact (0.01s)
+=== RUN   TestOldAndCandidateUUIDExact
+--- PASS: TestOldAndCandidateUUIDExact (0.01s)
+=== RUN   TestOldAndCandidateUUIDExact
+--- PASS: TestOldAndCandidateUUIDExact (0.01s)
+=== RUN   TestOldAndCandidateUUIDExact
+--- PASS: TestOldAndCandidateUUIDExact (0.01s)
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkUUIDFrozen
+BenchmarkUUIDFrozen/valid/base
+BenchmarkUUIDFrozen/valid/base         	 1265416	       116.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUUIDFrozen/valid/base         	 1252544	       121.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUUIDFrozen/valid/base         	 1000000	       219.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUUIDFrozen/valid/base         	  781016	       177.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUUIDFrozen/valid/base         	 1205515	       127.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUUIDFrozen/valid/base         	 1211739	       119.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUUIDFrozen/valid/candidate
+BenchmarkUUIDFrozen/valid/candidate    	 1579947	        90.20 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUUIDFrozen/valid/candidate    	 1579053	        90.72 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUUIDFrozen/valid/candidate    	 1553181	        91.52 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUUIDFrozen/valid/candidate    	 1568283	        93.79 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUUIDFrozen/valid/candidate    	 1476420	        90.93 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUUIDFrozen/valid/candidate    	 1568380	       112.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUUIDFrozen/valid/alias
+BenchmarkUUIDFrozen/valid/alias        	  611362	       233.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUUIDFrozen/valid/alias        	 1198317	       115.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUUIDFrozen/valid/alias        	 1234534	       125.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUUIDFrozen/valid/alias        	 1000000	       162.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUUIDFrozen/valid/alias        	 1000000	       123.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUUIDFrozen/valid/alias        	 1000000	       128.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUUIDFrozen/mixed/base
+BenchmarkUUIDFrozen/mixed/base         	 1727227	        78.66 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUUIDFrozen/mixed/base         	 1897510	        87.26 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUUIDFrozen/mixed/base         	 1912256	        77.66 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUUIDFrozen/mixed/base         	 1798120	        79.32 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUUIDFrozen/mixed/base         	 1746987	        89.34 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUUIDFrozen/mixed/base         	 1648580	        77.72 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUUIDFrozen/mixed/candidate
+BenchmarkUUIDFrozen/mixed/candidate    	 2752670	        52.41 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUUIDFrozen/mixed/candidate    	 3012835	        44.78 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUUIDFrozen/mixed/candidate    	 2877000	        47.97 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUUIDFrozen/mixed/candidate    	 2885836	        65.04 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUUIDFrozen/mixed/candidate    	 2738546	        48.67 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUUIDFrozen/mixed/candidate    	 2691882	        49.55 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUUIDFrozen/mixed/alias
+BenchmarkUUIDFrozen/mixed/alias        	 1639531	        77.71 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUUIDFrozen/mixed/alias        	 1892247	        90.07 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUUIDFrozen/mixed/alias        	 1801756	        86.52 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUUIDFrozen/mixed/alias        	 1408516	        90.55 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUUIDFrozen/mixed/alias        	 1812026	        77.00 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUUIDFrozen/mixed/alias        	 1814958	        77.80 ns/op	       0 B/op	       0 allocs/op
+PASS
