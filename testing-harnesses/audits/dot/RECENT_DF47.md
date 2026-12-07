@@ -44,3 +44,5 @@
 - MA328: pool local sync read bytes only after HTTP body close, [apply after MA327](MA328/patches/selected.patch); raw dc1a7103f8238e685c5e6cb096649053142d29251c5b7e872b045f1f68e61ccd.
 
 - MA329 extends MA328 with direct immutable relay descriptors for ordered output, occurrence accounting and commit, keeping first-occurrence negotiation rows separate. Selected SHA-256: e086fe9ddd2155ae21de4d8dcdf08d0d39fd80fa5620e217145f04d1cbf27539. Apply [MA329](MA329/patches/selected.patch) after MA328. Apply the test-accessor patch only when rebuilding the associated test tree.
+
+- MA330 extends MA329 with exact no-work replication planning after positive requested equivalence and after empty missing-set proof. Selected SHA-256: 88079eff84c51c4960ceacc5d57d5161b9d845844989f85d0888c0edfd820dc6. Apply [MA330](MA330/patches/selected.patch) after MA329.

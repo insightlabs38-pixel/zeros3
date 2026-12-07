@@ -1,0 +1,8 @@
+# MA330: omit replication work proven unnecessary
+A positively equivalent destination in explicit IfUnchanged mode already bypasses negotiation, payloads and commit. It no longer materializes a uniqueness map and first-occurrence array or scans ordered occurrences after that proof. A distinct destination with every chunk present still negotiates, and execution still performs its conditional commit; only empty accounting loops are skipped. Namespace dry-run still records all objects and correctly assigns cross-object reuse; it skips occurrence walking only when the effective missing set is empty.
+
+- Across four alternating A/B/A signed loopback launches (240 timed calls across equivalence/size/role), an already equivalent 16,384-row object avoided about 0.88 MB cumulative allocation in three matched rounds (36.61→35.73 MB). JSON/transport pool behavior caused one much lower candidate round and one much lower A/A round; no stronger aggregate claim.
+- Warm distinct keys retained their negotiate traffic and allocated 18.94 MB on both arms at 16,384 rows. Exact stats, no uploads, no writes in planning, and no negotiate or commit requests after positive equivalence. Execution confirmed the same unchanged disposition. The timing baselines varied materially, so no end-to-end latency/CPU claim.
+- Remains separate from LR181's ordinal table prototype. A larger opportunity is to request just destination identity rather than its full ordered descriptor, preserving the verified manifest read and the same precondition; MA331 investigates that independently.
+
+Normal 98 passed; race 24 passed (top-level counts).

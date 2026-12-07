@@ -1,0 +1,146 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -56162,41 +56162,37 @@
+ 		}
+ 	}
+ 	skip := cfg.IfUnchanged && exists && equivalent
+-
+-	unique := uniqueRelayChunks329(desc.Chunks)
+-
+-	// A skipped object transfers nothing, so there is nothing to negotiate.
+-	missing := map[string]bool{}
+-	if !skip {
+-		missing, err = negotiateSyncMissing(cfg.Dest, destDiscovery, unique)
+-		if err != nil {
+-			return replicationPlan{}, fmt.Errorf("replicate: %w", err)
+-		}
++	p := replicationPlan{
++		cfg: cfg, desc: desc, srcDiscovery: srcDiscovery, destDiscovery: destDiscovery, pre: pre,
++		destExists: exists, destETag: etag, action: action, skip: skip,
++	}
++	// A positively equivalent destination with IfUnchanged needs no
++	// negotiation. Do not materialize an upload plan that no caller uses.
++	if skip {
++		p.missing = map[string]bool{}
++		return p, nil
+ 	}
+ 
+-	// wouldTransferBytes sums unique (already de-duplicated to one
+-	// entry per distinct digest by uniqueRelayChunks329) rather than
+-	// desc.Chunks, so a digest occurring multiple times in the source
+-	// manifest is counted exactly once here -- matching the real
+-	// protocol's own one-PUT-per-unique-digest behavior (A6).
+-	var wouldTransferBytes int64
+-	for _, d := range unique {
+-		if missing[d.SHA256] {
+-			wouldTransferBytes += d.Length
+-		}
++	p.unique = uniqueRelayChunks329(desc.Chunks)
++	p.missing, err = negotiateSyncMissing(cfg.Dest, destDiscovery, p.unique)
++	if err != nil {
++		return replicationPlan{}, fmt.Errorf("replicate: %w", err)
+ 	}
+-	missingOccur := 0
+-	for _, c := range desc.Chunks {
+-		if missing[c.SHA256] {
+-			missingOccur++
++	if len(p.missing) != 0 {
++		// Count each distinct digest's transfer bytes once, but preserve
++		// every occurrence for user-visible reuse counts.
++		for _, d := range p.unique {
++			if p.missing[d.SHA256] {
++				p.wouldTransferBytes += d.Length
++			}
++		}
++		for _, c := range desc.Chunks {
++			if p.missing[c.SHA256] {
++				p.missingOccur++
++			}
+ 		}
+ 	}
+-
+-	return replicationPlan{
+-		cfg: cfg, desc: desc, srcDiscovery: srcDiscovery, destDiscovery: destDiscovery, unique: unique, missing: missing, pre: pre,
+-		destExists: exists, destETag: etag, action: action, skip: skip,
+-		missingOccur: missingOccur, wouldTransferBytes: wouldTransferBytes,
+-	}, nil
++	return p, nil
+ }
+ 
+ // executeReplicationPlan finishes what planReplication started: fetch+
+@@ -56477,9 +56473,11 @@
+ 	}
+ 
+ 	var want []syncChunkDescriptor
+-	for _, d := range p.unique {
+-		if p.missing[d.SHA256] {
+-			want = append(want, d)
++	if len(p.missing) != 0 {
++		for _, d := range p.unique {
++			if p.missing[d.SHA256] {
++				want = append(want, d)
++			}
+ 		}
+ 	}
+ 	if err := relayMissingChunks(workers, cfg.Source, cfg.Dest, p.srcDiscovery, p.destDiscovery, want, "replicate"); err != nil {
+@@ -56489,7 +56487,7 @@
+ 	// Every worker succeeded: relayedBytes is exactly the sum of Length
+ 	// over the chunks just transferred, which planReplication already
+ 	// computed once (as wouldTransferBytes, from the identical
+-	// plan.unique/missing inputs) -- reusing it here instead of re-summing
++	// unique/missing inputs) -- reusing it here instead of re-summing
+ 	// per-worker results keeps the total independent of completion order
+ 	// by construction, not merely by careful synchronization (B1.12).
+ 	relayedBytes := p.wouldTransferBytes
+@@ -56865,6 +56863,9 @@
+ 		result.LogicalBytes += p.desc.Size
+ 		result.SourceChunks += len(p.desc.Chunks)
+ 
++		if len(p.missing) == 0 {
++			continue
++		}
+ 		effectiveMissing := map[string]bool{}
+ 		for _, d := range p.unique {
+ 			if p.missing[d.SHA256] && !simulatedPresent[d.SHA256] {
+@@ -56873,6 +56874,9 @@
+ 				simulatedPresent[d.SHA256] = true
+ 			}
+ 		}
++		if len(effectiveMissing) == 0 {
++			continue
++		}
+ 		for _, c := range p.desc.Chunks {
+ 			if effectiveMissing[c.SHA256] {
+ 				result.ChunksMissing++
+@@ -61629,10 +61633,12 @@
+ 	// parallelize snapshot restoration in M8H"): one worker, bulk or not.
+ 	var relayedBytes int64
+ 	var want []syncChunkDescriptor
+-	for _, d := range unique {
+-		if missing[d.SHA256] {
+-			want = append(want, d)
+-			relayedBytes += d.Length
++	if len(missing) != 0 {
++		for _, d := range unique {
++			if missing[d.SHA256] {
++				want = append(want, d)
++				relayedBytes += d.Length
++			}
+ 		}
+ 	}
+ 	if err := relayMissingChunks(1, cfg.Snapshot, cfg.Dest, srcDiscovery, destDiscovery, want, "restore"); err != nil {
+@@ -61648,9 +61654,11 @@
+ 	}
+ 
+ 	missingOccur := 0
+-	for _, c := range desc.Chunks {
+-		if missing[c.SHA256] {
+-			missingOccur++
++	if len(missing) != 0 {
++		for _, c := range desc.Chunks {
++			if missing[c.SHA256] {
++				missingOccur++
++			}
+ 		}
+ 	}
+ 	return syncStats{

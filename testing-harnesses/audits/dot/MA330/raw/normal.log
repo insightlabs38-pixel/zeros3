@@ -1,0 +1,282 @@
+=== RUN   TestMA329SignedOrderedCommit
+--- PASS: TestMA329SignedOrderedCommit (0.02s)
+=== RUN   TestMA330EquivalentAndReused
+MA330 256 false 0 1171862 1210000 452504
+MA330 256 false 1 1329907 1332000 343144
+MA330 256 false 2 1053466 1060000 501032
+MA330 256 false 3 1220630 1314000 453080
+MA330 256 false 4 996954 1009000 384816
+MA330 256 true 0 2219510 2194000 560816
+MA330 256 true 1 813942 822000 325944
+MA330 256 true 2 863495 879000 451704
+MA330 256 true 3 859039 866000 451704
+MA330 256 true 4 848297 860000 442672
+--- PASS: TestMA330EquivalentAndReused (0.28s)
+=== RUN   TestAuthorityClosureSyncReplication
+    zeros3_authority_test.go:1372: native upload 15968 bytes, missing CDC payload 1001856
+--- PASS: TestAuthorityClosureSyncReplication (6.22s)
+=== RUN   TestAuthorityReplicationToNewAndOldDestinations
+--- PASS: TestAuthorityReplicationToNewAndOldDestinations (0.52s)
+=== RUN   TestReplicate_EndToEnd_NewDestinationOrdinaryObject
+--- PASS: TestReplicate_EndToEnd_NewDestinationOrdinaryObject (0.14s)
+=== RUN   TestReplicate_IncompatibleSourceFailsClearly
+--- PASS: TestReplicate_IncompatibleSourceFailsClearly (0.01s)
+=== RUN   TestReplicate_IncompatibleDestinationFailsClearly
+--- PASS: TestReplicate_IncompatibleDestinationFailsClearly (0.02s)
+=== RUN   TestReplicate_AuthFailureSourceRejected
+--- PASS: TestReplicate_AuthFailureSourceRejected (0.02s)
+=== RUN   TestReplicate_AuthFailureDestinationRejected
+--- PASS: TestReplicate_AuthFailureDestinationRejected (0.02s)
+=== RUN   TestReplicate_SourceDescriptor_ObjectExists
+--- PASS: TestReplicate_SourceDescriptor_ObjectExists (0.02s)
+=== RUN   TestReplicate_SourceDescriptor_MissingObject
+--- PASS: TestReplicate_SourceDescriptor_MissingObject (0.02s)
+=== RUN   TestReplicate_SourceDescriptor_MissingBucket
+--- PASS: TestReplicate_SourceDescriptor_MissingBucket (0.01s)
+=== RUN   TestReplicate_SourceDescriptor_EmptyObjectEndToEnd
+--- PASS: TestReplicate_SourceDescriptor_EmptyObjectEndToEnd (0.03s)
+=== RUN   TestReplicate_SourceDescriptor_MetadataAndContentTypePreserved
+--- PASS: TestReplicate_SourceDescriptor_MetadataAndContentTypePreserved (0.04s)
+=== RUN   TestReplicate_SourceDescriptor_WeirdKeyCharacters
+--- PASS: TestReplicate_SourceDescriptor_WeirdKeyCharacters (0.06s)
+=== RUN   TestReplicate_SourceDescriptor_MissingQueryParamsRejected
+--- PASS: TestReplicate_SourceDescriptor_MissingQueryParamsRejected (0.01s)
+=== RUN   TestReplicate_SourceChunkDownload_Valid
+--- PASS: TestReplicate_SourceChunkDownload_Valid (0.01s)
+=== RUN   TestReplicate_SourceChunkDownload_MissingChunk
+--- PASS: TestReplicate_SourceChunkDownload_MissingChunk (0.01s)
+=== RUN   TestReplicate_SourceChunkDownload_MalformedDigest
+--- PASS: TestReplicate_SourceChunkDownload_MalformedDigest (0.01s)
+=== RUN   TestReplicate_SourceChunkDownload_CorruptChunkOnDiskDetected
+--- PASS: TestReplicate_SourceChunkDownload_CorruptChunkOnDiskDetected (0.01s)
+=== RUN   TestReplicate_ClientRehashDetectsSourceReturningWrongBytes
+--- PASS: TestReplicate_ClientRehashDetectsSourceReturningWrongBytes (0.00s)
+=== RUN   TestReplicate_Negotiate_AllMissing
+--- PASS: TestReplicate_Negotiate_AllMissing (0.07s)
+=== RUN   TestReplicate_Negotiate_ZeroMissingFullReuse
+--- PASS: TestReplicate_Negotiate_ZeroMissingFullReuse (0.08s)
+=== RUN   TestReplicate_Negotiate_MixedPartialReuseExactStats
+--- PASS: TestReplicate_Negotiate_MixedPartialReuseExactStats (0.14s)
+=== RUN   TestReplicate_Stats_DuplicateChunkReferencesNotDoubleCounted
+--- PASS: TestReplicate_Stats_DuplicateChunkReferencesNotDoubleCounted (0.10s)
+=== RUN   TestReplicate_DestinationConflict_ConcurrentWriteDuringReplicationRejectedSafely
+--- PASS: TestReplicate_DestinationConflict_ConcurrentWriteDuringReplicationRejectedSafely (0.04s)
+=== RUN   TestReplicate_DestinationConflict_AbsentBecomesPresentDuringReplication
+--- PASS: TestReplicate_DestinationConflict_AbsentBecomesPresentDuringReplication (0.04s)
+=== RUN   TestReplicate_SourceOverwrittenDuringReplicationDoesNotProduceMixedRevision
+--- PASS: TestReplicate_SourceOverwrittenDuringReplicationDoesNotProduceMixedRevision (0.06s)
+=== RUN   TestReplicate_ResumeAfterPartialPriorUpload
+--- PASS: TestReplicate_ResumeAfterPartialPriorUpload (0.11s)
+=== RUN   TestReplicate_ResumeAcrossRealProcessInterruption
+    zeros3_test.go:16467: resumed replicate output:
+        Logical scanned:     19.07 MiB
+        Chunks:              292
+        Chunks reused:       0
+        Uploaded payload:    19.07 MiB (292 unique chunks)
+        Transfer avoided:    0 B
+        Reuse:               0.0%
+--- PASS: TestReplicate_ResumeAcrossRealProcessInterruption (16.99s)
+=== RUN   TestReplicate_DestinationServerRestartBetweenAttempts
+--- PASS: TestReplicate_DestinationServerRestartBetweenAttempts (0.14s)
+=== RUN   TestReplicate_SourceServerRestartBetweenDescriptorAndChunkFetch
+--- PASS: TestReplicate_SourceServerRestartBetweenDescriptorAndChunkFetch (0.06s)
+=== RUN   TestReplicate_StatsExactAccounting
+    zeros3_test.go:16643: M8A replication stats:
+        Logical scanned:     976.56 KiB
+        Chunks:              16
+        Chunks reused:       15
+        Uploaded payload:    77.73 KiB (1 unique chunks)
+        Transfer avoided:    898.84 KiB
+        Reuse:               92.0%
+--- PASS: TestReplicate_StatsExactAccounting (0.05s)
+=== RUN   TestReplicate_M8ADemonstrationFixture
+    zeros3_test.go:16725: M8A demonstration fixture:
+    zeros3_test.go:16726: Logical object:          15.27 MiB
+    zeros3_test.go:16727: Chunks:                  221
+    zeros3_test.go:16728: Already at destination:  220
+    zeros3_test.go:16729: Transferred chunks:      1
+    zeros3_test.go:16730: Transferred payload:     107.02 KiB
+    zeros3_test.go:16731: Transfer avoided:        15.16 MiB
+    zeros3_test.go:16732: Reuse:                   99.3%
+--- PASS: TestReplicate_M8ADemonstrationFixture (1.06s)
+=== RUN   TestReplicate_NewEndpointsRejectUnauthenticatedRequests
+--- PASS: TestReplicate_NewEndpointsRejectUnauthenticatedRequests (0.01s)
+=== RUN   TestReplicate_UnknownExtensionPathStillNotBucketParsed
+--- PASS: TestReplicate_UnknownExtensionPathStillNotBucketParsed (0.01s)
+=== RUN   TestReplicate_OrdinaryS3AndM6SyncUnaffected
+--- PASS: TestReplicate_OrdinaryS3AndM6SyncUnaffected (0.03s)
+=== RUN   TestReplicateNamespace_WholeBucketAllChunksMissing
+--- PASS: TestReplicateNamespace_WholeBucketAllChunksMissing (0.05s)
+=== RUN   TestReplicateNamespace_PrefixMappingEndToEnd
+--- PASS: TestReplicateNamespace_PrefixMappingEndToEnd (0.04s)
+=== RUN   TestReplicateNamespace_DestinationPrepopulatedCASReuse
+--- PASS: TestReplicateNamespace_DestinationPrepopulatedCASReuse (0.08s)
+=== RUN   TestReplicateNamespace_SharedChunksAcrossObjectsAccountingExact
+--- PASS: TestReplicateNamespace_SharedChunksAcrossObjectsAccountingExact (0.05s)
+=== RUN   TestReplicateNamespace_EmptyObject
+--- PASS: TestReplicateNamespace_EmptyObject (0.03s)
+=== RUN   TestReplicateNamespace_MetadataPreservedPerObject
+--- PASS: TestReplicateNamespace_MetadataPreservedPerObject (0.03s)
+=== RUN   TestReplicateNamespace_DestinationConflictOneObjectFailsOthersSucceed
+--- PASS: TestReplicateNamespace_DestinationConflictOneObjectFailsOthersSucceed (0.04s)
+=== RUN   TestReplicateNamespace_SourceChunkCorruptOneObjectFailsOthersSucceed
+--- PASS: TestReplicateNamespace_SourceChunkCorruptOneObjectFailsOthersSucceed (0.04s)
+=== RUN   TestReplicateNamespace_SourceObjectDisappearsBetweenListingAndFetchReportsFailureContinues
+--- PASS: TestReplicateNamespace_SourceObjectDisappearsBetweenListingAndFetchReportsFailureContinues (0.05s)
+=== RUN   TestReplicateNamespace_DestinationOnlyObjectSurvives
+--- PASS: TestReplicateNamespace_DestinationOnlyObjectSurvives (0.03s)
+=== RUN   TestReplicateNamespace_SourceRemovalAfterReplicationDoesNotRemoveDestination
+--- PASS: TestReplicateNamespace_SourceRemovalAfterReplicationDoesNotRemoveDestination (0.04s)
+=== RUN   TestReplicateNamespace_DestinationRestartThenRerunIsCleanAndDeepVerifies
+--- PASS: TestReplicateNamespace_DestinationRestartThenRerunIsCleanAndDeepVerifies (0.05s)
+=== RUN   TestReplicateNamespace_ResumeAcrossRealProcessInterruption
+    zeros3_test.go:18988: resumed namespace replicate output:
+        Objects discovered:      3
+        Replicated:              3
+        Failed:                  0
+        Signed native upload:    22.94 MiB
+        
+        Logical data:            22.89 MiB
+        Source chunks:           379
+        Already at destination:  0
+        Transferred chunks:      379
+        
+        Payload transferred:     22.89 MiB
+        Transfer avoided:        0 B
+        Reuse:                   0.0%
+--- PASS: TestReplicateNamespace_ResumeAcrossRealProcessInterruption (1.81s)
+=== RUN   TestReplicateNamespace_StatsExactAccounting
+--- PASS: TestReplicateNamespace_StatsExactAccounting (0.05s)
+=== RUN   TestSnapshotRestore_OneObject
+--- PASS: TestSnapshotRestore_OneObject (0.02s)
+=== RUN   TestSnapshotRestore_EmptySnapshot
+--- PASS: TestSnapshotRestore_EmptySnapshot (0.01s)
+=== RUN   TestSnapshotRestore_NestedPrefix
+--- PASS: TestSnapshotRestore_NestedPrefix (0.03s)
+=== RUN   TestSnapshotRestore_OverOneThousandObjects
+    zeros3_test.go:21807: skipping large-scale restore test in -short mode
+--- SKIP: TestSnapshotRestore_OverOneThousandObjects (0.00s)
+=== RUN   TestSnapshotRestore_WeirdKeys
+--- PASS: TestSnapshotRestore_WeirdKeys (0.03s)
+=== RUN   TestSnapshotRestore_MetadataAndContentTypePreserved
+--- PASS: TestSnapshotRestore_MetadataAndContentTypePreserved (0.02s)
+=== RUN   TestSnapshotRestore_SourceMutatedAfterSnapshot_RestoresOldVersion
+--- PASS: TestSnapshotRestore_SourceMutatedAfterSnapshot_RestoresOldVersion (0.02s)
+=== RUN   TestSnapshotRestore_SourceDeletedThenGC_StillRestoresExactly
+--- PASS: TestSnapshotRestore_SourceDeletedThenGC_StillRestoresExactly (0.03s)
+=== RUN   TestSnapshotRestore_ZeroNewCASPayload
+--- PASS: TestSnapshotRestore_ZeroNewCASPayload (0.03s)
+=== RUN   TestSnapshotRestore_PreexistingDifferentDestinationConflict
+--- PASS: TestSnapshotRestore_PreexistingDifferentDestinationConflict (0.01s)
+=== RUN   TestSnapshotRestore_ResumeMatchingPriorRestoreIsNoOp
+--- PASS: TestSnapshotRestore_ResumeMatchingPriorRestoreIsNoOp (0.03s)
+=== RUN   TestSnapshotRestore_LaterObjectsContinueAfterOneConflict
+--- PASS: TestSnapshotRestore_LaterObjectsContinueAfterOneConflict (0.02s)
+=== RUN   TestSnapshotRestore_RestoredMutationDoesNotAffectSnapshot
+--- PASS: TestSnapshotRestore_RestoredMutationDoesNotAffectSnapshot (0.02s)
+=== RUN   TestSnapshotRestore_RestoredDeletionDoesNotAffectSnapshot
+--- PASS: TestSnapshotRestore_RestoredDeletionDoesNotAffectSnapshot (0.02s)
+=== RUN   TestSnapshotRestore_SnapshotDeletionAfterRestoreDoesNotBreakRestoredNamespace
+--- PASS: TestSnapshotRestore_SnapshotDeletionAfterRestoreDoesNotBreakRestoredNamespace (0.02s)
+=== RUN   TestSnapshotRestore_DeleteOriginalNamespaceDoesNotAffectRestoredCopy
+--- PASS: TestSnapshotRestore_DeleteOriginalNamespaceDoesNotAffectRestoredCopy (0.02s)
+=== RUN   TestSnapshotRestore_TwoRestoresFromSameSnapshotToDistinctDestinations
+--- PASS: TestSnapshotRestore_TwoRestoresFromSameSnapshotToDistinctDestinations (0.02s)
+=== RUN   TestSnapshotRestore_DeepVerifyGreenAfterRestore
+--- PASS: TestSnapshotRestore_DeepVerifyGreenAfterRestore (0.08s)
+=== RUN   TestSnapshotRestore_DestinationBucketMissingFailsClearly
+--- PASS: TestSnapshotRestore_DestinationBucketMissingFailsClearly (0.01s)
+=== RUN   TestDryRun_SingleObject_AllChunksMissing
+--- PASS: TestDryRun_SingleObject_AllChunksMissing (0.04s)
+=== RUN   TestDryRun_SingleObject_AllChunksPresent_AlreadyEquivalent
+--- PASS: TestDryRun_SingleObject_AllChunksPresent_AlreadyEquivalent (0.04s)
+=== RUN   TestDryRun_SingleObject_PartialOverlap_ExactAccounting
+--- PASS: TestDryRun_SingleObject_PartialOverlap_ExactAccounting (0.02s)
+=== RUN   TestDryRun_SingleObject_DestinationConflict
+--- PASS: TestDryRun_SingleObject_DestinationConflict (0.02s)
+=== RUN   TestDryRun_SingleObject_EmptyObject
+--- PASS: TestDryRun_SingleObject_EmptyObject (0.01s)
+=== RUN   TestDryRun_SingleObject_DuplicateChunkReferences
+--- PASS: TestDryRun_SingleObject_DuplicateChunkReferences (0.02s)
+=== RUN   TestDryRun_SingleObject_WeirdKeys
+--- PASS: TestDryRun_SingleObject_WeirdKeys (0.02s)
+=== RUN   TestDryRun_Recursive_EmptyPrefix
+--- PASS: TestDryRun_Recursive_EmptyPrefix (0.01s)
+=== RUN   TestDryRun_Recursive_SeveralObjectsAndCrossObjectReuse
+--- PASS: TestDryRun_Recursive_SeveralObjectsAndCrossObjectReuse (0.02s)
+=== RUN   TestDryRun_Recursive_PartialConflicts
+--- PASS: TestDryRun_Recursive_PartialConflicts (0.02s)
+=== RUN   TestDryRun_PredictionMatchesActualExecution
+=== RUN   TestDryRun_PredictionMatchesActualExecution/AllMissing
+=== RUN   TestDryRun_PredictionMatchesActualExecution/AllPresent
+--- PASS: TestDryRun_PredictionMatchesActualExecution (0.14s)
+    --- PASS: TestDryRun_PredictionMatchesActualExecution/AllMissing (0.08s)
+    --- PASS: TestDryRun_PredictionMatchesActualExecution/AllPresent (0.06s)
+=== RUN   TestDryRun_PredictionMatchesActualExecution_Recursive
+--- PASS: TestDryRun_PredictionMatchesActualExecution_Recursive (0.04s)
+=== RUN   TestDryRun_ReadOnly_FullStoreFingerprintUnchanged
+--- PASS: TestDryRun_ReadOnly_FullStoreFingerprintUnchanged (0.02s)
+=== RUN   TestDryRun_CLI_SingleObject_EndToEnd
+DRY RUN -- no data modified
+
+Source object:        s3://src/obj.bin
+Destination object:   s3://dst/obj.bin
+
+Logical bytes:        97.66 KiB
+Source chunks:        4
+Chunks already in CAS:0
+Chunks missing:       4
+
+Would transfer:       97.66 KiB
+Transfer avoided:     0 B
+Reuse potential:      0.0%
+
+Destination action:   would publish object
+
+Plan reflects source/destination state observed during this dry run.
+--- PASS: TestDryRun_CLI_SingleObject_EndToEnd (0.02s)
+=== RUN   TestReplicate_WorkerCountsProduceByteIdenticalStats
+=== RUN   TestReplicate_WorkerCountsProduceByteIdenticalStats/workers=1
+=== RUN   TestReplicate_WorkerCountsProduceByteIdenticalStats/workers=2
+=== RUN   TestReplicate_WorkerCountsProduceByteIdenticalStats/workers=4
+=== RUN   TestReplicate_WorkerCountsProduceByteIdenticalStats/workers=8
+=== RUN   TestReplicate_WorkerCountsProduceByteIdenticalStats/workers=16
+=== RUN   TestReplicate_WorkerCountsProduceByteIdenticalStats/workers=32
+--- PASS: TestReplicate_WorkerCountsProduceByteIdenticalStats (0.51s)
+    --- PASS: TestReplicate_WorkerCountsProduceByteIdenticalStats/workers=1 (0.08s)
+    --- PASS: TestReplicate_WorkerCountsProduceByteIdenticalStats/workers=2 (0.09s)
+    --- PASS: TestReplicate_WorkerCountsProduceByteIdenticalStats/workers=4 (0.09s)
+    --- PASS: TestReplicate_WorkerCountsProduceByteIdenticalStats/workers=8 (0.08s)
+    --- PASS: TestReplicate_WorkerCountsProduceByteIdenticalStats/workers=16 (0.08s)
+    --- PASS: TestReplicate_WorkerCountsProduceByteIdenticalStats/workers=32 (0.09s)
+=== RUN   TestReplicate_PartialAndZeroMissing_WithWorkers
+--- PASS: TestReplicate_PartialAndZeroMissing_WithWorkers (0.11s)
+=== RUN   TestReplicate_DuplicateDigestReferencesTransferOnce
+--- PASS: TestReplicate_DuplicateDigestReferencesTransferOnce (0.05s)
+=== RUN   TestReplicate_SourceMissingOneChunkAmongMany
+--- PASS: TestReplicate_SourceMissingOneChunkAmongMany (0.13s)
+=== RUN   TestReplicate_SourceReturnsWrongDigestAmongMany
+--- PASS: TestReplicate_SourceReturnsWrongDigestAmongMany (0.08s)
+=== RUN   TestReplicate_DestinationUploadRejectsAmongMany
+--- PASS: TestReplicate_DestinationUploadRejectsAmongMany (0.12s)
+=== RUN   TestReplicate_ConnectionResetOnOneChunkIsHandledAsFailure
+--- PASS: TestReplicate_ConnectionResetOnOneChunkIsHandledAsFailure (0.22s)
+=== RUN   TestReplicate_CancellationStopsUnnecessaryWorkOnFailure
+--- PASS: TestReplicate_CancellationStopsUnnecessaryWorkOnFailure (0.28s)
+=== RUN   TestReplicate_SuccessfulTransferCommitsExactlyOnce
+--- PASS: TestReplicate_SuccessfulTransferCommitsExactlyOnce (0.10s)
+=== RUN   TestReplicate_FailureLeavesUploadedChunksReusable_RerunTransfersOnlyRemaining
+--- PASS: TestReplicate_FailureLeavesUploadedChunksReusable_RerunTransfersOnlyRemaining (0.17s)
+=== RUN   TestReplicate_WorkersGreaterThanChunkCount
+--- PASS: TestReplicate_WorkersGreaterThanChunkCount (0.03s)
+=== RUN   TestReplicate_ConcurrentChunkFetchesActuallyOverlap
+--- PASS: TestReplicate_ConcurrentChunkFetchesActuallyOverlap (0.20s)
+=== RUN   TestReplicate_ParallelTransferFasterThanSequentialUnderLatency
+    zeros3_test.go:26706: sequential(workers=1)=185.333595ms parallel(workers=8)=65.798014ms
+--- PASS: TestReplicate_ParallelTransferFasterThanSequentialUnderLatency (0.29s)
+=== RUN   TestReplicate_RepeatedTransfersDoNotLeakGoroutines
+--- PASS: TestReplicate_RepeatedTransfersDoNotLeakGoroutines (0.42s)
+=== RUN   TestBulkRestore_UsesBulkAcrossServers
+--- PASS: TestBulkRestore_UsesBulkAcrossServers (0.26s)
+PASS
+ok  	zeros3	32.689s

@@ -1,5 +1,5 @@
 # Audit checkpoint
-- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T04:11:32Z; lease until 2026-12-07T04:56:32Z.
-- Selected MA329 on closed DF47: e086fe9ddd2155ae21de4d8dcdf08d0d39fd80fa5620e217145f04d1cbf27539.
-- MA329 complete: eliminate relay and restoration descriptor copies, with exact wire and signed component gates.
-- LR181 ordinal-only exact digest de-duplication benchmark underway; DF48 remains read-only while active.
+- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T04:15:39Z; lease until 2026-12-07T05:00:39Z.
+- Selected MA330 on closed DF47: 88079eff84c51c4960ceacc5d57d5161b9d845844989f85d0888c0edfd820dc6.
+- MA330 complete: no materialized transfer plan after positive equivalence; native signed readback and reuse.
+- LR181 bounded-table geometry confirmation and MA331 identity-only projection in qualification. Protected DF48 remains read-only while active.
