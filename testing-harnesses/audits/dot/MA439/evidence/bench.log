@@ -1,0 +1,36 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA439BitPatchPooledSources/sparse4k/layout-only-2         	    5836	    120993 ns/op	  133478 B/op	      12 allocs/op
+BenchmarkMA439BitPatchPooledSources/sparse4k/layout-only-2         	    5328	     41377 ns/op	  133473 B/op	      12 allocs/op
+BenchmarkMA439BitPatchPooledSources/sparse4k/layout-only-2         	    5257	     37815 ns/op	  133472 B/op	      12 allocs/op
+BenchmarkMA439BitPatchPooledSources/sparse4k/layout-only-2         	    5108	     36917 ns/op	  133472 B/op	      12 allocs/op
+BenchmarkMA439BitPatchPooledSources/sparse4k/layout-only-2         	    5940	     36207 ns/op	  133473 B/op	      12 allocs/op
+BenchmarkMA439BitPatchPooledSources/dense4k/layout-only-2          	     349	    585497 ns/op	  691439 B/op	    1542 allocs/op
+BenchmarkMA439BitPatchPooledSources/dense4k/layout-only-2          	     320	    641404 ns/op	  691424 B/op	    1542 allocs/op
+BenchmarkMA439BitPatchPooledSources/dense4k/layout-only-2          	     348	    601133 ns/op	  691428 B/op	    1542 allocs/op
+BenchmarkMA439BitPatchPooledSources/dense4k/layout-only-2          	     357	    575641 ns/op	  691426 B/op	    1542 allocs/op
+BenchmarkMA439BitPatchPooledSources/dense4k/layout-only-2          	     374	    572567 ns/op	  691424 B/op	    1542 allocs/op
+BenchmarkMA439BitPatchPooledSources/whole/layout-only-2            	      91	   6541137 ns/op	 1980864 B/op	    4646 allocs/op
+BenchmarkMA439BitPatchPooledSources/whole/layout-only-2            	     100	   2187462 ns/op	 1980864 B/op	    4646 allocs/op
+BenchmarkMA439BitPatchPooledSources/whole/layout-only-2            	     100	   2152891 ns/op	 1980864 B/op	    4646 allocs/op
+BenchmarkMA439BitPatchPooledSources/whole/layout-only-2            	     114	   1873847 ns/op	 1980864 B/op	    4646 allocs/op
+BenchmarkMA439BitPatchPooledSources/whole/layout-only-2            	     100	   1841160 ns/op	 1980864 B/op	    4646 allocs/op
+BenchmarkMA439BitPatchPooledSources/sparse4k/pool-2                	    6069	     32883 ns/op	   35186 B/op	      11 allocs/op
+BenchmarkMA439BitPatchPooledSources/sparse4k/pool-2                	    7284	     28948 ns/op	   35184 B/op	      11 allocs/op
+BenchmarkMA439BitPatchPooledSources/sparse4k/pool-2                	    7755	     29167 ns/op	   35183 B/op	      11 allocs/op
+BenchmarkMA439BitPatchPooledSources/sparse4k/pool-2                	    8328	     31038 ns/op	   35170 B/op	      11 allocs/op
+BenchmarkMA439BitPatchPooledSources/sparse4k/pool-2                	    7030	     87526 ns/op	   35198 B/op	      11 allocs/op
+BenchmarkMA439BitPatchPooledSources/dense4k/pool-2                 	     244	    784504 ns/op	  593157 B/op	    1541 allocs/op
+BenchmarkMA439BitPatchPooledSources/dense4k/pool-2                 	     386	    608999 ns/op	  593409 B/op	    1541 allocs/op
+BenchmarkMA439BitPatchPooledSources/dense4k/pool-2                 	     332	    636178 ns/op	  593452 B/op	    1541 allocs/op
+BenchmarkMA439BitPatchPooledSources/dense4k/pool-2                 	     358	    612079 ns/op	  593432 B/op	    1541 allocs/op
+BenchmarkMA439BitPatchPooledSources/dense4k/pool-2                 	     345	    604046 ns/op	  593155 B/op	    1541 allocs/op
+BenchmarkMA439BitPatchPooledSources/whole/pool-2                   	      90	   2192233 ns/op	 1883760 B/op	    4645 allocs/op
+BenchmarkMA439BitPatchPooledSources/whole/pool-2                   	     100	   2101708 ns/op	 1882666 B/op	    4645 allocs/op
+BenchmarkMA439BitPatchPooledSources/whole/pool-2                   	     100	   2608899 ns/op	 1882668 B/op	    4645 allocs/op
+BenchmarkMA439BitPatchPooledSources/whole/pool-2                   	     100	   6184654 ns/op	 1882668 B/op	    4645 allocs/op
+BenchmarkMA439BitPatchPooledSources/whole/pool-2                   	     100	   2154284 ns/op	 1883651 B/op	    4645 allocs/op
+PASS
+ok  	zeros3	8.138s

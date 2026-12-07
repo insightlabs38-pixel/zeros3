@@ -1,0 +1,52 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -109772,8 +109772,32 @@
+ 	return bitPatchRead(c, 0, c.Rep.Size, c.W)
+ }
+ 
++// Cache the validated layout on the immutable representation identity.
++// The source reads and output frame hashes remain checked by bitPatchRead.
++func bitPatchCallLayout(c *repCall) (bitPatchLayout, error) {
++	if c.env == nil {
++		return parseBitPatchLayout(c.Rep)
++	}
++	cache := c.env.Cache
++	if cache == nil || c.ID == ([32]byte{}) || c.env.noVerify {
++		return parseBitPatchLayout(c.Rep)
++	}
++	if p, ok := cache.getDerived(c.ID).(bitPatchLayout); ok {
++		return p, nil
++	}
++	p, e := parseBitPatchLayout(c.Rep)
++	if e == nil {
++		cache.putDerived(c.ID, p, 64+int64(len(p.sourceEnd))*8)
++	}
++	return p, e
++}
++
+ func bitPatchRead(c *repCall, off, n int64, w io.Writer) error {
+-	p, err := parseBitPatchLayout(c.Rep)
++	return bitPatchReadLazySources(c, off, n, w, true)
++}
++
++func bitPatchReadLazySources(c *repCall, off, n int64, w io.Writer, lazy bool) error {
++	p, err := bitPatchCallLayout(c)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -109782,8 +109806,14 @@
+ 	}
+ 	sourceCount := len(p.sourceEnd)
+ 	sourceSize := p.sourceEnd[sourceCount-1]
+-	cache := make([][]byte, sourceCount)
++	var cache [][]byte
++	if !lazy {
++		cache = make([][]byte, sourceCount)
++	}
+ 	load := func(at, need int) ([]byte, error) {
++		if cache == nil {
++			cache = make([][]byte, sourceCount)
++		}
+ 		i := sort.SearchInts(p.sourceEnd, at+1)
+ 		var joined []byte
+ 		for need > 0 && i < sourceCount {

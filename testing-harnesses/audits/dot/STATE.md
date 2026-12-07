@@ -1,54 +1,8 @@
 # Audit checkpoint
-- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T09:30:05Z; lease until 2026-12-07T10:15:05Z.
-- MA374 and MA375 map/ordinal planning environments tested; validating monotone branch against native bundles.
-- MA380 native page revision allocation complete; exploring small logical pages over a consolidated physical layout.
-- LR203 and LR204 reproduce native physical packed-page economics and retention.
-- LR203 native page packs verified; LR204 tests compression and LR205 will stratify segment lifetime.
-- LR204 compression leaves a hot scan penalty, so retain raw for that lane and price lifetime/segment granularity next.
-- LR205 retention geometry complete; testing actual native selective rewrites without retiring source packs.
-- MA383 native replacements retain exact roots and price real file allocation; publication/reclaim ordering not implemented.
-- DF49 h49 passed but active sweeps remain; transfer guard updated.
-- MA384/385 initial pack publication/lease proof recorded; generation revalidation and concurrent roots are next.
-- MA386 exact generation recheck proved in native/race; MA387 parallel fsync evidence retained without default.
-- MA388 exact static descriptor-sharing native/race evidence recorded; MA389 testing old generation leases.
-- MA389 verified generation leases; MA390 hard cap degrades performance unless the working set fits. Testing stable hot partition separately.
-- MA391 descriptor variants rejected as universal; pivoted to exact optimizer plan-cache scan costs.
-- Optimizer cache and apply transition scope recorded; exact MA392/394 clean candidate in final gates.
-- MA396 isolated prep order optimization validated with native DF32; MA395 quantifying generated producer identity changes.
-- MA397 real plan-cache frame storage measured; MA398 preserved full read/hash while avoiding repeat singleton decoding.
-- Selected combined MA392/394/395 on closed DF48: 0297d9f08304f28eca52398beae9fe8c427b6489ea05f8d673072172c727e1e7. Exact producer identity, native, race and static gates passed.
-- MA399 native cohort trace: kind+birth lowers blocked reclamation in policy switches. MA400 observed zero repeated timestamps per pass. LR206 covers two 2026 studies and follow-up.
-- MA402 materialized real cache cohorts. Birth reclamation saved disk, but a policy rollback lost every written-frame hit. Keep eviction and placement separate.
-- LR207 exact posting merge wins at low churn, loses at 20–80% uniform; real native map valid, next compare against improved full rebuild.
-- MA401 exact native comparison passed but ordinary fixture used a single round; keep worklist patch unselected. DF49 active 1M sweep and transfer guard updated.
-- MA407 native broad/boilerplate runs confirm identical optimizer graphs and encodes for bounded shortlist. Rank latency modest; no whole-optimizer timing claim.
-- MA403/404/405 discovery composition reconstructed exactly as MA411 at fd45c91e393fdd6c06d5e8ff425089455abef83f97008763eafd5c8fd458a634. Native, race and standalone vet/build passed.
-- MA406 real rollback: a modeled 32 KiB prior cohort avoided 114 encodes, but still rewrote ~424 kB of features. No live format change.
-- LR208 native exact encoding oracle found no gain from reserving a lineage slot across 16 controlled targets. Continue ZIP and canonical paths.
-- MA408 compact posting spans saved ~65.5 KB per 4096-feature rank but regressed one mixed lane; unselected.
-- MA412 quantified real native warm-up: 18 option hits retained, fallback cost 226813B in the simulated executable upgrade. LR210 physical discard depends strongly on lifetime clustering; no stock group changes.
-- LR209 bit-exact compressed restart replay: 216 exact range cells; dense offsets 206–270B on text/mix cut reads, stored blocks still weak. No ZIP wire change.
-- MA415 exact native unread group-tail reads cut isolated 64-refresh allocation 96.51MB to 0.084MB; stored as scoped candidate before composition.
-- MA409/410 canonical staging and pricing selected on MA411. Exact native, producer, race and static gates passed; reconstructed source 88816309854f78d9de7866ec08148de3a9599a955dd7226de7eafe2694cc6d68.
-- MA416 sparse group carry reduces retained backing capacity but adds allocation and copy volume; unselected pending native heap high-water. MA401 also passed native bridge, rebase and kept-depth suites.
-- LR212 bounded 95-commit lifetime placement model shows fewer copies can leave more bytes in open groups; no default.
-- MA417 isolated native canonical temp ownership passes byte-exact read during unrelated teardown and three race runs. Retain candidate outside selected chain.
-- MA413/414 ZIP-only stored-range read and canonical writer selected on MA410. Native, producer, race, static and exact reconstruction passed; source d454604fa6eca20cb7af7357e6faa04b14f12a57355566f2f4da5c90d246c390.
-- LR211 native exact stored-DEFLATE sidecar projection cut mostly-stored simulated read bytes 31.26→5.14MB; unsupported seams retain predictive reader.
-- MA415 selected after MA414. Native, concurrent-group race, standalone vet/build and exact reconstruction passed.
-- MA419–MA422 independent executable metadata, restart and read candidates pass native exact parity. Published code checkpoints, cumulative native/race/build pending.
-- MA423 deferred executable slot write and MA424 fixed window ghost FIFO pass isolated native oracles. Both preserved as separate candidates.
-- MA425 bulk unaligned bit-patch COPY proved native exact, 4 KiB ~5.73→2.43µs isolated. Preserve candidate pending real decode share.
-- LR213 ARM64 branch reference ablation: full side table loses all modeled cells; reusing existing ELF symbol tables gains only 0.2–2.1% for full images with cold decode cost. No selection.
-- MA418 grouped-to-loose cleanup: 1026→252 directory syncs for 1024 records, includes a parent barrier before unlink. Native compatibility and I/O fault tests pass. Rechecked active DF49 source anchors read-only.
-- MA419–422 selected in the isolated DF48 reconstruction after native ELF/PE, focused race and standalone qualification; dated DF49 remains separately read-only.
-- MA426–427 native replay metadata experiments recorded; both candidates remain isolated.
-- Exact DF48 selection extends through MA429. Seekable frame validation and member-map reuse pass native and focused race gates; public engine source remains untouched.
-- MA418 uninstrumented recovery candidate qualified separately. LR214 exact compact recipe preview and LR216 retention-aware placement study complete; neither adds a wire format or default.
-- MA430 bitpatch sparse/dense replay and MA433 translation member ordinals preserve exact verified outputs; both remain scoped at this checkpoint.
-- MA431 exact Gear run shortcut preserves golden cut boundaries but is not selected because the real Go executable control slowed. Testing gated dispatch and separate structured recipe improvements.
-- LR215 and LR217 complete on held-out workloads. Wider extrema and similarity grouping both show narrow benefits and material costs; preserved as reproducible experiments, not selected.
-- Exact selection extends through MA435; structured replay parses once and reads one checked size per component. Follow-on Parquet and SST traversal candidates remain isolated.
-- MA432 density gating did not transfer the sparse Gear wins to authentic binaries. LR218 measured exact SST checkpoint spacing and interpolation; no default changes.
-- Selected overlay extends through MA437 after combined qualification. Sparse Parquet range state and one-pass SST prefix traversal keep the same emitted bytes and work checks.
-- Selected MA433/438 follow structured MA437. Translation reads reuse member ordering and a verified structural proof, without changing decoding or fallback.
+- Status: active; owner bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T09:40:07Z; lease until 2026-12-07T10:25:07Z.
+- Publication: audit/dot, in this audit directory only. Last selected publication: 3eacc97bd97ac49911bf6b12fc58d70e974ace1b.
+- Native baseline: closed DF48 3ab035dd3ea4498716bac3b1bdce51359120dfa5. Exact selected overlay through MA438: 229105db93e62e24c2b069c8231af167fb33575138a02b670ba0db3bce5875e9. See [reproduction](RECENT_DF48.md).
+- Completed here: [MA439](MA439/README.md) and [MA442](MA442/README.md) bitpatch studies, with exact controls and measured caveats; [LR219](LR219/README.md) cost-aware cache study with a paired-read counterexample. No default or format changes.
+- Next: qualify MA440/441 borrowed SST/Parquet member directories on the selected overlay, compare MA443 once-per-frame bitpatch dispatch, and test compact parsed layouts under realistic lifetimes.
+- Coordination: DF49 remains active at dbd29fa4925d850dda39c0e5c59b132b87b0b29b, static checks passed, authority replay pending. No port before explicit closure. The Duet work stays independent.
+- Full sequence and artifact links: [DF48 journal](indexes/DF48_JOURNAL.tsv). Prior-state history stays in the branch, not in this checkpoint.
