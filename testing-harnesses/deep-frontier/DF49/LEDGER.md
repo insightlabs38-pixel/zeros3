@@ -38,3 +38,37 @@
   live manifests (now also an audit: every closure chunk must be counted) and one slice of the namespace
   generation's pages (bypassing the page cache); journal and snapshots are read every mark; newly live and loose
   chunks are checked every mark, all chunks after any pack left the locator.
+- D49-D3 (adopted): incremental pack usage. Per-pack live counts kept with the locator snapshot and transient
+  set they describe; a pass re-counts the digests whose graph count crossed zero (parity sets), old and new
+  transient digests and the records of new in-memory locator levels; full walk after retirement, persisted
+  levels, pack table changes, rebuilds or more than max(4096, live/4) digests. Usage only plans condemnation.
+- D49-D4 (adopted after Phase B): explicit passes audit. First version rebuilt the graph on every explicit pass
+  (full scan + builder): explicit CPU +20% at 200k (1719 vs 1399 ms) and the next pass paid a full usage walk.
+  Now an explicit pass marks by the full scan as before, advances the graph by its delta without its own reads
+  and requires equality with the scan (else drops it); 200k explicit 1627/1632/1980/3912 ms vs memo
+  1399/1623/2244/4049 (dev, one run each); the pass after it stays incremental (127 vs 250-336 ms).
+- D49-D5 (adopted): snapshot deletion subtracts the snapshot's kept roots (digest + UUID, <= 2^18 roots per
+  graph, 64 B each) instead of rebuilding; deleting an unkept or changed snapshot rebuilds. Dev tiny 150k: the
+  deletion epoch 0.39x the memo arm (was a rebuild, 2.0x at 30k).
+- D49-D6 (adopted): 8-slot per-worker pack handle cache (was one file): graph reads in digest order reopened a pack
+  per record (bulk-rewrite profile: 28% of the pass in open()). Shared by every maintenance reader.
+- Harness finding: snapshot prefixes are directory prefixes (`captureSnapshotEntries` appends "/"); the DF48 h48
+  harness's snapshot ("k00") was therefore empty, so h48 exercised no snapshot roots. h49 snapshots p0/ (1/16).
+- R2 finding: bytes_reclaimed differs run to run at identical decisions (the incumbent against itself, same seed:
+  48350339 vs 48350357 at media epoch 12); h49 R2 compares decisions exactly, bytes within 0.001% or 4 KiB.
+
+## Phase B measurements (dev; `raw/phaseB`)
+- 200k x 1 KiB, scheduled passes, graph vs memo (same binary, `GRAPH=0`), CPU ms: noop 93 vs 811; 1/1000 115 vs
+  843; 1/100 184 vs 1152; 1/10 833 vs 1230; 1/1 (log overflow -> rebuild) 4451 vs 3710; noop after the rewrite
+  709 vs 3518 (the memo is over its 64 MiB budget there); del-1/100 508 vs 3392. Allocation noop 42 vs 223 MiB;
+  heap after a pass 95 vs 134 MiB (graph ~33 MiB).
+- Low-change pass composition (profiles, 200k): rotation reads 55-75% (25k manifests read, hashed, decoded),
+  graphMark ~20%, usage delta small. The kept DF48 damage bound is now the dominant cost (D49-I3).
+- h49 dev calibration (seed 4981, one rep): see FROZEN.md.
+
+## Mutants (`code/mutants.py`, `raw/mutants-pre-freeze.txt`)
+- M1-M9, M7b, M13, M14 KILLED. M10-M12 (usage) survived the first run: the test stores kept small objects in the
+  journal/open segment, so incremental usage had nothing to compare. TestDF49UsageFollowsFlips (sealed packs,
+  delete + prune with unchanged locator levels) now kills M11 and M12. M10 (ignore new in-memory level records)
+  still survives: writes dedupe against existing chunks, and carry/tier moves retire packs (full walk), so no
+  reachable test case adds a primary without a flip; the level redo is kept as a conservative guard.
