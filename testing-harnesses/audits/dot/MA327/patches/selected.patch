@@ -1,0 +1,72 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -53832,7 +53832,11 @@
+ 
+ // signAndDoLimit is signAndDo with an explicit bound on the response body.
+ func (cfg syncClientConfig) signAndDoLimit(ctx context.Context, method, path string, body []byte, headers map[string]string, limit int64) (*http.Response, []byte, error) {
+-	resp, err := cfg.signAndDoStream(ctx, method, path, body, headers)
++	return cfg.signAndDoLimitHash327(ctx, method, path, body, headers, limit, nil)
++}
++
++func (cfg syncClientConfig) signAndDoLimitHash327(ctx context.Context, method, path string, body []byte, headers map[string]string, limit int64, known *[32]byte) (*http.Response, []byte, error) {
++	resp, _, err := cfg.signAndDoBodyHash327(ctx, method, path, body, headers, known)
+ 	if err != nil {
+ 		return nil, nil, err
+ 	}
+@@ -53885,6 +53889,12 @@
+ // the transport is still reading body; a caller that recycles body must wait
+ // first.
+ func (cfg syncClientConfig) signAndDoBody(ctx context.Context, method, path string, body []byte, headers map[string]string) (*http.Response, func(), error) {
++	return cfg.signAndDoBodyHash327(ctx, method, path, body, headers, nil)
++}
++
++// known is non-nil only for one call site that just verified the very
++// same immutable byte slice against the intended chunk digest.
++func (cfg syncClientConfig) signAndDoBodyHash327(ctx context.Context, method, path string, body []byte, headers map[string]string, known *[32]byte) (*http.Response, func(), error) {
+ 	var wg sync.WaitGroup
+ 	newBody := func() io.ReadCloser {
+ 		wg.Add(1)
+@@ -53905,7 +53915,12 @@
+ 	for k, v := range headers {
+ 		req.Header.Set(k, v)
+ 	}
+-	payloadHash := sha256.Sum256(body)
++	var payloadHash [32]byte
++	if known == nil {
++		payloadHash = sha256.Sum256(body)
++	} else {
++		payloadHash = *known
++	}
+ 	if err := signSigV4Request(req, cfg.Creds, cfg.Region, hex.EncodeToString(payloadHash[:]), time.Now()); err != nil {
+ 		return nil, func() {}, err
+ 	}
+@@ -54181,8 +54196,19 @@
+ // replicateObject (section 15d, bytes relayed from a source ZeroS3
+ // server) -- there is exactly one client-side chunk-upload code path,
+ // used by both.
++// putVerifiedSyncChunk327 accepts the hash computed from this exact local
++// read immediately before it is sent. It does not accept a caller's expected
++// digest as proof and does not alter body/response ownership or validation.
++func putVerifiedSyncChunk327(ctx context.Context, cfg syncClientConfig, name string, body []byte, verified [32]byte) error {
++	return putSyncChunkHash327(ctx, cfg, name, body, &verified)
++}
++
+ func putSyncChunk(ctx context.Context, cfg syncClientConfig, hexDigest string, data []byte) error {
+-	resp, body, err := cfg.signAndDo(ctx, http.MethodPut, zeros3SyncChunksPrefix+hexDigest, data, nil)
++	return putSyncChunkHash327(ctx, cfg, hexDigest, data, nil)
++}
++
++func putSyncChunkHash327(ctx context.Context, cfg syncClientConfig, hexDigest string, data []byte, known *[32]byte) error {
++	resp, body, err := cfg.signAndDoLimitHash327(ctx, http.MethodPut, zeros3SyncChunksPrefix+hexDigest, data, nil, maxPeerResponseBytes, known)
+ 	if err != nil {
+ 		return fmt.Errorf("chunk upload failed: %w", err)
+ 	}
+@@ -54241,7 +54267,7 @@
+ 				if hex.EncodeToString(sum[:]) != d.SHA256 {
+ 					return fmt.Errorf("%w: chunk at offset %d no longer matches its scanned digest", errSyncLocalMutation, plan.offsetBySHA[d.SHA256])
+ 				}
+-				return putSyncChunk(ctx, cfg, d.SHA256, data)
++				return putVerifiedSyncChunk327(ctx, cfg, d.SHA256, data, sum)
+ 			},
+ 		})
+ 	}

@@ -1,0 +1,64 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -53885,6 +53885,12 @@
+ // the transport is still reading body; a caller that recycles body must wait
+ // first.
+ func (cfg syncClientConfig) signAndDoBody(ctx context.Context, method, path string, body []byte, headers map[string]string) (*http.Response, func(), error) {
++	return cfg.signAndDoBodyHash327(ctx, method, path, body, headers, nil)
++}
++
++// known is non-nil only for one call site that just verified the very
++// same immutable byte slice against the intended chunk digest.
++func (cfg syncClientConfig) signAndDoBodyHash327(ctx context.Context, method, path string, body []byte, headers map[string]string, known *[32]byte) (*http.Response, func(), error) {
+ 	var wg sync.WaitGroup
+ 	newBody := func() io.ReadCloser {
+ 		wg.Add(1)
+@@ -53905,7 +53911,12 @@
+ 	for k, v := range headers {
+ 		req.Header.Set(k, v)
+ 	}
+-	payloadHash := sha256.Sum256(body)
++	var payloadHash [32]byte
++	if known == nil {
++		payloadHash = sha256.Sum256(body)
++	} else {
++		payloadHash = *known
++	}
+ 	if err := signSigV4Request(req, cfg.Creds, cfg.Region, hex.EncodeToString(payloadHash[:]), time.Now()); err != nil {
+ 		return nil, func() {}, err
+ 	}
+@@ -54181,6 +54192,25 @@
+ // replicateObject (section 15d, bytes relayed from a source ZeroS3
+ // server) -- there is exactly one client-side chunk-upload code path,
+ // used by both.
++// putVerifiedSyncChunk327 accepts the hash computed from this exact local
++// read immediately before it is sent. It does not accept a caller's expected
++// digest as proof and does not alter body/response ownership or validation.
++func putVerifiedSyncChunk327(ctx context.Context, cfg syncClientConfig, name string, body []byte, verified [32]byte) error {
++	resp, _, err := cfg.signAndDoBodyHash327(ctx, http.MethodPut, zeros3SyncChunksPrefix+name, body, nil, &verified)
++	if err != nil {
++		return fmt.Errorf("chunk upload failed: %w", err)
++	}
++	defer resp.Body.Close()
++	response, err := readPeerBody(resp, maxPeerResponseBytes)
++	if err != nil {
++		return fmt.Errorf("chunk upload failed: %w", err)
++	}
++	if resp.StatusCode != http.StatusOK {
++		return fmt.Errorf("chunk upload failed: status %d: %s", resp.StatusCode, response)
++	}
++	return nil
++}
++
+ func putSyncChunk(ctx context.Context, cfg syncClientConfig, hexDigest string, data []byte) error {
+ 	resp, body, err := cfg.signAndDo(ctx, http.MethodPut, zeros3SyncChunksPrefix+hexDigest, data, nil)
+ 	if err != nil {
+@@ -54241,7 +54271,7 @@
+ 				if hex.EncodeToString(sum[:]) != d.SHA256 {
+ 					return fmt.Errorf("%w: chunk at offset %d no longer matches its scanned digest", errSyncLocalMutation, plan.offsetBySHA[d.SHA256])
+ 				}
+-				return putSyncChunk(ctx, cfg, d.SHA256, data)
++				return putVerifiedSyncChunk327(ctx, cfg, d.SHA256, data, sum)
+ 			},
+ 		})
+ 	}
