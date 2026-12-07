@@ -1,0 +1,9 @@
+# MA506: frame-sized history and rank storage are confirmed on their actual path
+**EFFECTIVE, workload-scoped; forward stack pending.** Four exact native objects from independently DuckDB- and PyArrow-written fixtures, two sizes, 14 admitted conditions and 48,384 physical byte-checked ranges. Input, representation root, recipe identities and preselected offset hashes match all six runs. Candidate and alias use one runtime CPU, normal GC, mirrored process triplets. The alias is the actual canonical binary, not a rebuild.
+
+* All **eight** object/size cells targeting a real eligible modeled frame reduce allocated bytes by **73.2–84.4%**, reproduced in both pairs. All 16 matched CPU ratios are lower by **22.4–58.5%**. Same-binary CPU movements in those eight cells span −20.0% to +23.3%, versus repeatably much larger reductions on the model arm.
+* At 4 KiB on the real HAR 128 modeled condition, allocated bytes fall **3,392,742 → 821,632 B/op**; CPU −49.5% and −53.1%. On that object's 4 KiB unaffected condition, bytes stay exactly **664,067 B/op**. For authentic PyArrow V1 modeled 4 KiB, **4,413,607 → 1,181,997 B/op**, CPU −41.4%/−22.4%.
+* All six unaffected lanes have essentially identical allocation bytes; their CPU does not repeat a material regression beyond the observed label variance. One alias on a small unaffected range is 62.5% faster than its same-binary predecessor, so not every single observed time shift is causal.
+* The independent whole-frame multi-block and targeted race/vet/build receipts passed on this candidate in [MA502](../MA502/QA.md). Specify the condition and ordinary local data; not a generic Zstd or whole-object speedup. Recommend for the audit overlay after [MA511](../MA511/PLAN.md) executes its stack proof.
+
+[Matched table](raw/summary.tsv) · [recompute](code/summarize_conditioned.py) · [all raw receipts](raw). Initial compile-only harness typo is separately retained and corrected.

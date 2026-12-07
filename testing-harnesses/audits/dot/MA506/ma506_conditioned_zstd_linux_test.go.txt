@@ -112,7 +112,7 @@ func TestMA506ConditionedZstd(t *testing.T) {
 					t.Run(fmt.Sprintf("%d-%d", span, lane), func(t *testing.T) {
 						hash := sha256.New()
 						for _, off := range seq {
-							hash.Write(binary.AppendUint64(nil, uint64(off)))
+							hash.Write(binary.LittleEndian.AppendUint64(nil, uint64(off)))
 						}
 						t.Logf("MA506 offsets=%x name=%s span=%d modeled=%d points=%d", hash.Sum(nil), name, span, lane, len(seq))
 						for k := 0; k < 3; k++ {

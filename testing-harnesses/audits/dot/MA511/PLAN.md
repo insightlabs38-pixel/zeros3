@@ -1,0 +1,4 @@
+# MA511: forward-test confirmed frame extent alongside independently qualified changes
+Only after MA510 tests the scaled Zstd producer + short-only stream precisely, apply the already qualified MA502 extent/history change to that exact source. No rebuffering variant MA500, no speculative codecs, no change to frame acceptance. Record pre-/post-guard hashes, exact wire and producer/stream controls, original multi-block boundary witnesses and native RocksDB.
+
+Re-run modeled/unaffected physical selection with frozen inputs and process order. Preserve matching roots and range bytes, compare positive and unaffected CPU/allocated bytes, then targeted race and vet/standalone. Do not simply add independently measured percentages, and do not change the selected chain until the actual combined proof exists. Protected refs are read-only throughout.
