@@ -18,3 +18,5 @@ MA524-PREGEN	MA524/ma524-plain-only-fixed-values.patch above MA519	71aaac667b413
 MA524-SELECTED	DF50 identity guard, exact two-writer short readers, focused race and build	f9bb8cb7832438ef2e2af13db9ee6b9060198ab9104b54b7d467186e1fdd73da
 MA541-PREGEN	MA534/ma534-prefix-point-lookup.patch above MA524	a94b72a85684aa0e163fffca27304569f8f290ddcbd3fe957431e88ca91428c9
 MA541-SELECTED	identity guard plus native/signed/race/vet and build qualification	0b92e2651bba501ebe96fdd5de07935b0b03ed7a64c6c63e970d5ccfe1d4d5e0
+MA549-PREGEN	MA537/ma537-compact-segment-layout.patch then MA545/ma545-layout-field-view.patch above exact MA541	ec11021d6a578ccf6a26fbc89391054cff23219576835aa5c4ec8316937a57d7
+MA549-SELECTED	identity guard physical and signed exact experiments, focused race and static	fd7fc1a838dbf47ff66d63d22d5d0f5e0313b93b69e2e35cb884708bd8a0d63a
