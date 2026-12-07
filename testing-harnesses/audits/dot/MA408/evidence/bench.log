@@ -1,0 +1,24 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA404Rank/shape0/old-2         	      86	   2180798 ns/op	  710032 B/op	     116 allocs/op
+BenchmarkMA404Rank/shape0/old-2         	      91	   4128210 ns/op	  710028 B/op	     116 allocs/op
+BenchmarkMA404Rank/shape0/old-2         	      22	   9348931 ns/op	  710282 B/op	     116 allocs/op
+BenchmarkMA404Rank/shape0/bounded-2     	      66	   2291157 ns/op	  644496 B/op	     116 allocs/op
+BenchmarkMA404Rank/shape0/bounded-2     	      97	   2720409 ns/op	  644488 B/op	     116 allocs/op
+BenchmarkMA404Rank/shape0/bounded-2     	      87	   2072527 ns/op	  644488 B/op	     116 allocs/op
+BenchmarkMA404Rank/shape1/old-2         	     100	   1678785 ns/op	  563227 B/op	     115 allocs/op
+BenchmarkMA404Rank/shape1/old-2         	     100	   1722727 ns/op	  563223 B/op	     115 allocs/op
+BenchmarkMA404Rank/shape1/old-2         	     100	   1425616 ns/op	  563238 B/op	     115 allocs/op
+BenchmarkMA404Rank/shape1/bounded-2     	     100	   1521534 ns/op	  497681 B/op	     115 allocs/op
+BenchmarkMA404Rank/shape1/bounded-2     	     100	   1768748 ns/op	  497680 B/op	     115 allocs/op
+BenchmarkMA404Rank/shape1/bounded-2     	     100	   1365512 ns/op	  497310 B/op	     114 allocs/op
+BenchmarkMA404Rank/shape2/old-2         	      42	   3308825 ns/op	 1007568 B/op	     167 allocs/op
+BenchmarkMA404Rank/shape2/old-2         	      51	   2929066 ns/op	 1007568 B/op	     167 allocs/op
+BenchmarkMA404Rank/shape2/old-2         	      50	  13034690 ns/op	 1007568 B/op	     167 allocs/op
+BenchmarkMA404Rank/shape2/bounded-2     	      40	   3620155 ns/op	  942032 B/op	     167 allocs/op
+BenchmarkMA404Rank/shape2/bounded-2     	      36	   3477522 ns/op	  942032 B/op	     167 allocs/op
+BenchmarkMA404Rank/shape2/bounded-2     	      40	   3456675 ns/op	  942032 B/op	     167 allocs/op
+PASS
+ok  	zeros3	3.785s
