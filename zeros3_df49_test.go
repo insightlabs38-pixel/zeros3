@@ -6,6 +6,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -554,6 +555,70 @@ func TestDF49GraphSnapshotDelete(t *testing.T) {
 		t.Fatalf("unkept snapshot deleted: %q", rep.GraphMark)
 	}
 	df49Check(t, s, "big deleted", rr)
+}
+
+// Pack usage follows liveness alone: deleted and pruned objects write no pack record (the locator levels are the
+// same before and after), so their dead records are re-counted from the graph's flip sets only.
+func TestDF49UsageFollowsFlips(t *testing.T) {
+	df49Verify(t)
+	s, _ := df48Store(t)
+	defer s.Close()
+	for i := range 300 {
+		_, err := s.PutObject("b", fmt.Sprintf("k%03d", i), b4Body(i, 1500+i), "application/octet-stream", nil)
+		mustOK(t, err)
+	}
+	s.sealSegments()
+	sealed := 0
+	for _, p := range s.packSnap().packs {
+		if !p.open {
+			sealed += p.records
+		}
+	}
+	if sealed < 300 {
+		t.Fatalf("fixture: %d records in sealed packs", sealed)
+	}
+	df49Mark(t, s, true)
+	df49Mark(t, s, true) // the usage counts of a delta mark
+	flipped := 0
+	for round := range 4 {
+		before := slices.Clone(s.packSnap().levels)
+		for i := range 10 {
+			mustOK(t, s.DeleteObject("b", fmt.Sprintf("k%03d", round*10+i)))
+		}
+		zero := 0 // the deleted versions leave the history: their closures die
+		res, err := s.PlanHistoryPrune(historyPruneOptions{Bucket: "b", KeepLast: &zero})
+		mustOK(t, err)
+		mustOK(t, s.ApplyHistoryPrune(&res))
+		if !slices.Equal(before, s.packSnap().levels) {
+			t.Fatalf("round %d: deletes changed the locator levels", round)
+		}
+		_, rep := df49Mark(t, s, true)
+		if rep.GraphMark != "delta" {
+			t.Fatalf("round %d: %q", round, rep.GraphMark)
+		}
+		if u := s.usage; u == nil || u.g != s.graph {
+			t.Fatalf("round %d: no usage cache", round)
+		}
+		if s.graph.chunks.live != 300-10*(round+1) {
+			t.Fatalf("round %d: %d live chunks", round, s.graph.chunks.live)
+		}
+		flipped++
+	}
+	if d := graphUsageDeltas.Load(); d < int64(flipped) {
+		t.Fatalf("%d incremental usages for %d flip-only marks", d, flipped)
+	}
+	// New records without a liveness change: live content written again under new keys lands in a new pack.
+	levels := len(s.packSnap().levels)
+	for i := 100; i < 140; i++ {
+		_, err := s.PutObject("c", fmt.Sprintf("dup%03d", i), b4Body(i, 1500+i), "application/octet-stream", nil)
+		mustOK(t, err)
+	}
+	s.sealSegments()
+	live := s.graph.chunks.live
+	if _, rep := df49Mark(t, s, true); rep.GraphMark != "delta" || s.graph.chunks.live != live {
+		t.Fatalf("duplicates: %q, live chunks %d -> %d", rep.GraphMark, live, s.graph.chunks.live)
+	}
+	t.Logf("locator levels %d -> %d", levels, len(s.packSnap().levels))
 }
 
 // An explicit mark audits the graph against its full scan: a graph that lost or gained a chunk is dropped and the

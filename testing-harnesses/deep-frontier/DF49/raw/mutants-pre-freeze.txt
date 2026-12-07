@@ -1,0 +1,16 @@
+M1-no-subtract	KILLED	zeros3_df49_test.go:371: round 0 prune mark 0: live chunks (123) differ from the full scan (111)
+M2-ignore-history-log	KILLED	zeros3_df49_test.go:371: round 0 overwrite mark 0: live chunks (111) differ from the full scan (121)
+M3-overflow-trusted	KILLED	zeros3_df49_test.go:410: after overflow: "delta"
+M4-no-transient	KILLED	zeros3_df49_test.go:637: mark "delta", 0 journal roots
+M5-no-rotation-audit	KILLED	zeros3_df49_test.go:477: damage not found within one rotation
+M6-no-loose-recheck	KILLED	zeros3_df49_test.go:509: missing loose chunk: ok true, "delta"
+M7-snapshot-drop-ignored	KILLED	zeros3_df49_test.go:371: round 0 snapshot-drop mark 0: manifest root counts differ (87 vs 87 manifests)
+M7b-unkept-snapshot-drop-trusted	KILLED	zeros3_df49_test.go:554: unkept snapshot deleted: "delta"
+M8-old-from-new-capture	KILLED	zeros3_df49_test.go:371: round 0 overwrite mark 0: live chunks (111) differ from the full scan (121)
+M9-seq-gap-trusted	KILLED	zeros3_df49_test.go:420: after a lost capture: "delta"
+M10-usage-ignores-new-levels	SURVIVED	
+M11-usage-ignores-flips	SURVIVED	
+M12-usage-old-liveness-now	SURVIVED	
+M13-explicit-audit-skipped	KILLED	zeros3_df49_test.go:603: lost chunk: explicit mark "audit", graph kept true, ok true
+M14-audit-ignores-extra	KILLED	zeros3_df49_test.go:603: extra chunk: explicit mark "audit", graph kept true, ok true
+unmutated	PASS
