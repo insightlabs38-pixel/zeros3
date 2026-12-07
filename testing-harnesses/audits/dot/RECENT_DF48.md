@@ -8,3 +8,5 @@
 - MA341 removes the redundant verified UUID membership map independently of the packed-digest membership table. Raw selected SHA-256 08b70e5440901e688942ffa7be937bffde2421b3550bc805308a9beee5d00138. Apply [MA341](MA341/patches/selected.patch) after MA339.
 
 - MA342 replaces UUID-keyed transient representation memo membership with exact existing per-scan ordinals. Raw selected SHA-256 90bc53918320c770ae26aba128cd3d2ec5b0de2b6924cae837122e3ee212c75d. Apply [MA342](MA342/patches/selected.patch) after MA341.
+
+- MA343 streams retained namespace history directly into final reachability steps when no placement observer is attached. Raw selected SHA-256 5cbf0d9792abcea7b37ac9f0982f2f48b6abf8fb9c62eece3302ee50ba8eacb3. Apply [MA343](MA343/patches/selected.patch) after MA342.

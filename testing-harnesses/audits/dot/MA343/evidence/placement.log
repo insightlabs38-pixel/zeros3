@@ -1,0 +1,24 @@
+=== RUN   TestDF31OnlinePlacementLifecycle
+    zeros3_df31_linux_test.go:227: fixture: 3 hot packs
+    zeros3_df31_linux_test.go:255: 4 passes, 3 packs placed, 3 offloaded; 4724 reads, 46 writes; cold local 0, stubs 3
+    zeros3_df31_linux_test.go:300: after delete: 2 of 3 remote objects deleted, 1 uploaded, 2 left (2 referenced, 2 stubs)
+--- PASS: TestDF31OnlinePlacementLifecycle (3.61s)
+=== RUN   TestDF3PlacementOrder
+    zeros3_df3_linux_test.go:366: requires known curl fixtures
+--- SKIP: TestDF3PlacementOrder (0.00s)
+=== RUN   TestTierPolicy_HottestReferenceWins
+=== RUN   TestTierPolicy_HottestReferenceWins/current+history:_shared_hot,_history-only_cold
+=== RUN   TestTierPolicy_HottestReferenceWins/history+snapshot:_shared_warm
+=== RUN   TestTierPolicy_HottestReferenceWins/current_cold_by_prefix_+_snapshot_warm:_shared_warm
+=== RUN   TestTierPolicy_HottestReferenceWins/multipart+history:_shared_hot
+--- PASS: TestTierPolicy_HottestReferenceWins (0.99s)
+    --- PASS: TestTierPolicy_HottestReferenceWins/current+history:_shared_hot,_history-only_cold (0.33s)
+    --- PASS: TestTierPolicy_HottestReferenceWins/history+snapshot:_shared_warm (0.32s)
+    --- PASS: TestTierPolicy_HottestReferenceWins/current_cold_by_prefix_+_snapshot_warm:_shared_warm (0.21s)
+    --- PASS: TestTierPolicy_HottestReferenceWins/multipart+history:_shared_hot (0.12s)
+=== RUN   TestTierPolicy_DeletedBucketHistoryKeepsPolicy
+--- PASS: TestTierPolicy_DeletedBucketHistoryKeepsPolicy (0.07s)
+=== RUN   TestTierRebalance_HistoryPruneChangesTargets
+--- PASS: TestTierRebalance_HistoryPruneChangesTargets (0.32s)
+PASS
+ok  	zeros3	4.993s

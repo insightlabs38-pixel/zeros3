@@ -1,6 +1,5 @@
 # Audit checkpoint
-- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T05:10:39Z; lease until 2026-12-07T05:55:39Z.
-- Selected engine MA342 on closed DF48: 90bc53918320c770ae26aba128cd3d2ec5b0de2b6924cae837122e3ee212c75d.
-- MA342 reuses exact ordinals for per-manifest representation verdicts: 403KB less per packed mark; preserve first absence and fault-once behavior.
-- LR186 dense vs bitmap/sparse/adaptive verdict model complete: keep dense where representation hits are possible; examine lazy dense allocation without a sparse positive table.
-- MA343 qualifying direct dead-safe retained-history enumeration; MA344 follow-up tests lazy ordinal payload.
+- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T05:12:52Z; lease until 2026-12-07T05:57:52Z.
+- Selected engine MA343 on closed DF48: 5cbf0d9792abcea7b37ac9f0982f2f48b6abf8fb9c62eece3302ee50ba8eacb3.
+- MA343 streams history in the iterator's exact order, retaining the observed sort path; fixed 7168-version fixture saves 1.38MB per mark with either replay or published V4 history pages.
+- MA344 tests lazy positive-only allocation of representation pointers. MA345 isolates duplicate-driven digest-table growth at the occupancy boundary.

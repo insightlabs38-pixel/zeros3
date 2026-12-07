@@ -1,0 +1,88 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -33351,6 +33351,25 @@
+ 	jEnd  int64 // the journal is validated up to here: later frames may be in flight
+ }
+ 
++// appendReachHistory343 folds an ordered history view directly into the final
++// reachability step order, preserving the view's deferred error behavior.
++func (s *Store) appendReachHistory343(steps []reachStep, v *nsView[[]*historyVersionEntry]) ([]reachStep, error) {
++	for v.next() {
++		list, err := v.value()
++		if err != nil {
++			return nil, s.nsFailed(err)
++		}
++		if len(list) == 0 {
++			continue
++		}
++		bucket, key, _ := strings.Cut(string(v.key), "\x00")
++		for _, e := range list {
++			steps = append(steps, reachStep{kind: stepManifest, scope: scopeHistory, bucket: bucket, key: key, key2: e.versionID, uuid: e.manifestUUID, sha: e.manifestSHA256})
++		}
++	}
++	return steps, s.nsFailed(v.err)
++}
++
+ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
+ 	deep, obs := o.deep, o.obs
+ 	res := reachabilityResult{
+@@ -33448,25 +33467,46 @@
+ 			steps = append(steps, reachStep{kind: stepManifest, scope: scopeSnapshot, bucket: snap.SourceBucket, key: se.Key, key2: snap.SnapshotID, uuid: se.ManifestUUID, sha: sum})
+ 		}
+ 	}
+-	var histObjs []historyNamespaceObject
+-	if o.mark != nil {
+-		histObjs, err = s.collectHistory(o.mark.ep.hist)
++	if obs == nil {
++		var view *nsView[[]*historyVersionEntry]
++		var release func()
++		if o.mark != nil {
++			view = o.mark.ep.hist
++		} else {
++			s.mu.Lock()
++			view, release, err = s.nsHistoryView("")
++			s.mu.Unlock()
++			if err != nil {
++				return reachabilityResult{}, err
++			}
++		}
++		// No placement observer requires newest-first sorting. Build the
++		// steps directly from the same ordered immutable namespace view.
++		steps, err = s.appendReachHistory343(steps, view)
++		if release != nil {
++			release()
++		}
++		if err != nil {
++			return reachabilityResult{}, err
++		}
+ 	} else {
+-		histObjs, err = s.snapshotHistory()
+-	}
+-	if err != nil {
+-		return reachabilityResult{}, err
+-	}
+-	if obs != nil { // newest retained version first
++		var histObjs []historyNamespaceObject
++		if o.mark != nil {
++			histObjs, err = s.collectHistory(o.mark.ep.hist)
++		} else {
++			histObjs, err = s.snapshotHistory()
++		}
++		if err != nil {
++			return reachabilityResult{}, err
++		}
+ 		sort.Slice(histObjs, func(i, j int) bool {
+ 			a, b := histObjs[i], histObjs[j]
+ 			return cmp.Or(cmp.Compare(a.bucket, b.bucket), cmp.Compare(a.key, b.key), cmp.Compare(b.entry.seq, a.entry.seq)) < 0
+ 		})
++		for _, o := range histObjs {
++			steps = append(steps, reachStep{kind: stepManifest, scope: scopeHistory, bucket: o.bucket, key: o.key, key2: o.entry.versionID, uuid: o.entry.manifestUUID, sha: o.entry.manifestSHA256})
++		}
+ 	}
+-	for _, o := range histObjs {
+-		steps = append(steps, reachStep{kind: stepManifest, scope: scopeHistory, bucket: o.bucket, key: o.key, key2: o.entry.versionID, uuid: o.entry.manifestUUID, sha: o.entry.manifestSHA256})
+-	}
+-	histObjs = nil
+ 
+ 	// Stage 2: analyse each distinct manifest UUID once, a block at a time. The
+ 	// digest the journal recorded for the first root that names a UUID is the one
