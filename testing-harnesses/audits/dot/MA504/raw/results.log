@@ -1,0 +1,22 @@
+=== RUN   TestMA504MultiblockExtent
+=== RUN   TestMA504MultiblockExtent/blocks-131072-w12.zst
+    ma504_multiblock_extent_test.go:61: MA504 file=blocks-131072-w12.zst extent=131072 window=4096 blocks=33 bounded=false dense={model:524288 cap:532480 seen:1} small={model:524288 cap:532480 seen:1}
+=== RUN   TestMA504MultiblockExtent/blocks-131072-w17.zst
+    ma504_multiblock_extent_test.go:61: MA504 file=blocks-131072-w17.zst extent=131072 window=131072 blocks=33 bounded=true dense={model:524288 cap:659456 seen:1} small={model:131072 cap:131072 seen:1}
+=== RUN   TestMA504MultiblockExtent/blocks-131073-w12.zst
+    ma504_multiblock_extent_test.go:61: MA504 file=blocks-131073-w12.zst extent=131073 window=4096 blocks=34 bounded=false dense={model:524288 cap:532480 seen:1} small={model:524288 cap:532480 seen:1}
+=== RUN   TestMA504MultiblockExtent/blocks-131073-w17.zst
+    ma504_multiblock_extent_test.go:61: MA504 file=blocks-131073-w17.zst extent=131073 window=131072 blocks=34 bounded=false dense={model:524288 cap:659456 seen:1} small={model:524288 cap:659456 seen:1}
+=== RUN   TestMA504MultiblockExtent/blocks-49152-w12.zst
+    ma504_multiblock_extent_test.go:61: MA504 file=blocks-49152-w12.zst extent=49152 window=4096 blocks=13 bounded=false dense={model:524288 cap:532480 seen:1} small={model:524288 cap:532480 seen:1}
+=== RUN   TestMA504MultiblockExtent/blocks-49152-w17.zst
+    ma504_multiblock_extent_test.go:61: MA504 file=blocks-49152-w17.zst extent=49152 window=49152 blocks=13 bounded=true dense={model:524288 cap:577536 seen:1} small={model:65536 cap:49152 seen:1}
+--- PASS: TestMA504MultiblockExtent (0.07s)
+    --- PASS: TestMA504MultiblockExtent/blocks-131072-w12.zst (0.02s)
+    --- PASS: TestMA504MultiblockExtent/blocks-131072-w17.zst (0.01s)
+    --- PASS: TestMA504MultiblockExtent/blocks-131073-w12.zst (0.01s)
+    --- PASS: TestMA504MultiblockExtent/blocks-131073-w17.zst (0.01s)
+    --- PASS: TestMA504MultiblockExtent/blocks-49152-w12.zst (0.01s)
+    --- PASS: TestMA504MultiblockExtent/blocks-49152-w17.zst (0.01s)
+PASS
+ok  	zeros3	0.086s

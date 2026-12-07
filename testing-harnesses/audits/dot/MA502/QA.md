@@ -1,0 +1,2 @@
+# MA502: multiblock and targeted race evidence
+The exact source in MEASURED.md passed MA504 ordinary extent tests, four-arm authentic/synthetic frame parity and original Parquet recipe/parallel tests under targeted race (26.799s), vet and standalone build. Boundary controlled positives and exclusions are separated in the [MA504 proof](../MA504/RESULT.md). Physical workload generalization remains a separate MA506 control. No promotion in this checkpoint.
