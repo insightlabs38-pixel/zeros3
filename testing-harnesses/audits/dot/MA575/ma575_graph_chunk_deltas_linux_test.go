@@ -46,6 +46,7 @@ func TestMA575NativeGraphDeltas(t *testing.T) {
 			}
 			s, _ := df48Store(t)
 			defer s.Close()
+			mustOK(t, s.CreateBucket("corpus"))
 			put := func(i int, f lr275File) {
 				_, e := s.PutObject("corpus", fmt.Sprintf("v-%06d", i), f.data, "application/octet-stream", nil)
 				mustOK(t, e)

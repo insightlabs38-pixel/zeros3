@@ -1,0 +1,13 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -35213,9 +35213,9 @@
+ 		}
+ 		for _, se := range snap.Entries {
+ 			res.SnapshotRootCount++
+-			subject := "snapshot:" + snap.SnapshotID + ":" + se.Key
+ 			sum, herr := decodeHexSHA256(se.ManifestSHA256)
+ 			if herr != nil {
++				subject := "snapshot:" + snap.SnapshotID + ":" + se.Key
+ 				issues = append(issues, VerifyIssue{Kind: "invalid", Subject: subject, Detail: "snapshot entry has a malformed manifest sha256: " + herr.Error()})
+ 				steps = append(steps, reachStep{kind: stepIssue, aux: int32(len(issues) - 1)})
+ 				continue

@@ -1,0 +1,43 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -21266,21 +21266,28 @@
+ 	if len(s) != 36 || s[8] != '-' || s[13] != '-' || s[18] != '-' || s[23] != '-' {
+ 		return u, false
+ 	}
+-	var hexDigits [32]byte
+-	n := 0
+-	for i := 0; i < 36; i++ {
+-		if i == 8 || i == 13 || i == 18 || i == 23 {
+-			continue
++	nibble := func(c byte) byte {
++		if c >= '0' && c <= '9' {
++			return c - '0'
+ 		}
+-		c := s[i]
+-		if (c < '0' || c > '9') && (c < 'a' || c > 'f') {
+-			return u, false
++		if c >= 'a' && c <= 'f' {
++			return c - 'a' + 10
+ 		}
+-		hexDigits[n] = c
+-		n++
++		return 0xff
+ 	}
+-	_, err := hex.Decode(u[:], hexDigits[:])
+-	return u, err == nil
++	i := 0
++	for n := range u {
++		if n == 4 || n == 6 || n == 8 || n == 10 {
++			i++
++		}
++		hi, lo := nibble(s[i]), nibble(s[i+1])
++		if hi|lo == 0xff {
++			return [16]byte{}, false
++		}
++		u[n] = hi<<4 | lo
++		i += 2
++	}
++	return u, true
+ }
+ 
+ func nsAppendUUID(b []byte, u []byte) []byte {
