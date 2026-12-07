@@ -1,0 +1,34 @@
+=== RUN   TestMA402ShadowCohorts
+    ma402_shadow_cohort_test.go:238: MA402 phase default shape loose kept_B 765952 frames 98 next_read_misses 98 missing_wire_B 439855
+    ma402_shadow_cohort_test.go:247: MA402 phase default shape kind all_B 462848 kept_B 462848 pinned_dead_B 0 units 4 survivors 98 next_read_misses 98 missing_wire_B 439855
+    ma402_shadow_cohort_test.go:247: MA402 phase default shape kind64 all_B 475136 kept_B 475136 pinned_dead_B 0 units 11 survivors 98 next_read_misses 98 missing_wire_B 439855
+    ma402_shadow_cohort_test.go:247: MA402 phase default shape age all_B 462848 kept_B 462848 pinned_dead_B 0 units 4 survivors 98 next_read_misses 98 missing_wire_B 439855
+    ma402_shadow_cohort_test.go:247: MA402 phase default shape age64 all_B 475136 kept_B 475136 pinned_dead_B 0 units 11 survivors 98 next_read_misses 98 missing_wire_B 439855
+    ma402_shadow_cohort_test.go:238: MA402 phase sketch shape loose kept_B 221184 frames 54 next_read_misses 54 missing_wire_B 12908
+    ma402_shadow_cohort_test.go:247: MA402 phase sketch shape kind all_B 479232 kept_B 466944 pinned_dead_B 443346 units 4 survivors 122 next_read_misses 54 missing_wire_B 12908
+    ma402_shadow_cohort_test.go:247: MA402 phase sketch shape kind64 all_B 491520 kept_B 90112 pinned_dead_B 66055 units 11 survivors 96 next_read_misses 54 missing_wire_B 12908
+    ma402_shadow_cohort_test.go:247: MA402 phase sketch shape age all_B 487424 kept_B 24576 pinned_dead_B 0 units 6 survivors 54 next_read_misses 54 missing_wire_B 12908
+    ma402_shadow_cohort_test.go:247: MA402 phase sketch shape age64 all_B 499712 kept_B 24576 pinned_dead_B 0 units 13 survivors 54 next_read_misses 54 missing_wire_B 12908
+    ma402_shadow_cohort_test.go:238: MA402 phase default-return shape loose kept_B 765952 frames 98 next_read_misses 98 missing_wire_B 439855
+    ma402_shadow_cohort_test.go:247: MA402 phase default-return shape kind all_B 479232 kept_B 479232 pinned_dead_B 18092 units 4 survivors 152 next_read_misses 30 missing_wire_B 3037
+    ma402_shadow_cohort_test.go:247: MA402 phase default-return shape kind64 all_B 491520 kept_B 491520 pinned_dead_B 18092 units 11 survivors 152 next_read_misses 56 missing_wire_B 377832
+    ma402_shadow_cohort_test.go:247: MA402 phase default-return shape age all_B 487424 kept_B 462848 pinned_dead_B 0 units 6 survivors 98 next_read_misses 98 missing_wire_B 439855
+    ma402_shadow_cohort_test.go:247: MA402 phase default-return shape age64 all_B 499712 kept_B 475136 pinned_dead_B 0 units 13 survivors 98 next_read_misses 98 missing_wire_B 439855
+    ma402_shadow_cohort_test.go:238: MA402 phase edited shape loose kept_B 856064 frames 113 next_read_misses 20 missing_wire_B 38992
+    ma402_shadow_cohort_test.go:247: MA402 phase edited shape kind all_B 516096 kept_B 516096 pinned_dead_B 19273 units 4 survivors 172 next_read_misses 20 missing_wire_B 38992
+    ma402_shadow_cohort_test.go:247: MA402 phase edited shape kind64 all_B 532480 kept_B 532480 pinned_dead_B 19273 units 12 survivors 172 next_read_misses 20 missing_wire_B 38992
+    ma402_shadow_cohort_test.go:247: MA402 phase edited shape age all_B 536576 kept_B 512000 pinned_dead_B 1181 units 10 survivors 118 next_read_misses 20 missing_wire_B 38992
+    ma402_shadow_cohort_test.go:247: MA402 phase edited shape age64 all_B 548864 kept_B 524288 pinned_dead_B 1181 units 17 survivors 118 next_read_misses 20 missing_wire_B 38992
+    ma402_shadow_cohort_test.go:238: MA402 phase locality shape loose kept_B 856064 frames 113 next_read_misses 113 missing_wire_B 476786
+    ma402_shadow_cohort_test.go:247: MA402 phase locality shape kind all_B 1003520 kept_B 1003520 pinned_dead_B 508267 units 4 survivors 285 next_read_misses 113 missing_wire_B 476786
+    ma402_shadow_cohort_test.go:247: MA402 phase locality shape kind64 all_B 1036288 kept_B 585728 pinned_dead_B 73356 units 20 survivors 225 next_read_misses 113 missing_wire_B 476786
+    ma402_shadow_cohort_test.go:247: MA402 phase locality shape age all_B 1032192 kept_B 495616 pinned_dead_B 0 units 14 survivors 113 next_read_misses 113 missing_wire_B 476786
+    ma402_shadow_cohort_test.go:247: MA402 phase locality shape age64 all_B 1060864 kept_B 512000 pinned_dead_B 0 units 28 survivors 113 next_read_misses 113 missing_wire_B 476786
+    ma402_shadow_cohort_test.go:238: MA402 phase edited-return shape loose kept_B 856064 frames 113 next_read_misses 113 missing_wire_B 478146
+    ma402_shadow_cohort_test.go:247: MA402 phase edited-return shape kind all_B 1003520 kept_B 1003520 pinned_dead_B 506907 units 4 survivors 285 next_read_misses 0 missing_wire_B 0
+    ma402_shadow_cohort_test.go:247: MA402 phase edited-return shape kind64 all_B 1036288 kept_B 593920 pinned_dead_B 80326 units 20 survivors 255 next_read_misses 30 missing_wire_B 423659
+    ma402_shadow_cohort_test.go:247: MA402 phase edited-return shape age all_B 1032192 kept_B 512000 pinned_dead_B 1181 units 14 survivors 118 next_read_misses 113 missing_wire_B 478146
+    ma402_shadow_cohort_test.go:247: MA402 phase edited-return shape age64 all_B 1060864 kept_B 524288 pinned_dead_B 1181 units 28 survivors 118 next_read_misses 113 missing_wire_B 478146
+--- PASS: TestMA402ShadowCohorts (1.12s)
+PASS
+ok  	zeros3	1.133s

@@ -1,5 +1,5 @@
 # Audit checkpoint
-- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T08:06:14Z; lease until 2026-12-07T08:51:14Z.
+- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T08:11:02Z; lease until 2026-12-07T08:56:02Z.
 - MA374 and MA375 map/ordinal planning environments tested; validating monotone branch against native bundles.
 - MA380 native page revision allocation complete; exploring small logical pages over a consolidated physical layout.
 - LR203 and LR204 reproduce native physical packed-page economics and retention.
@@ -18,3 +18,4 @@
 - MA397 real plan-cache frame storage measured; MA398 preserved full read/hash while avoiding repeat singleton decoding.
 - Selected combined MA392/394/395 on closed DF48: 0297d9f08304f28eca52398beae9fe8c427b6489ea05f8d673072172c727e1e7. Exact producer identity, native, race and static gates passed.
 - MA399 native cohort trace: kind+birth lowers blocked reclamation in policy switches. MA400 observed zero repeated timestamps per pass. LR206 covers two 2026 studies and follow-up.
+- MA402 materialized real cache cohorts. Birth reclamation saved disk, but a policy rollback lost every written-frame hit. Keep eviction and placement separate.
