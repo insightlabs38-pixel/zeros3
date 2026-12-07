@@ -1,0 +1,54 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -108909,10 +108909,28 @@
+ 			}
+ 			continue
+ 		}
+-		reg := slices.Clone(b[r.off : r.off+r.size]) // candidates are tested on original bytes, as the decoder sees them
+-		out := b[r.off : r.off+r.size]
++		reg := b[r.off : r.off+r.size]
++		// Candidate recognition sees at most exeLookBack earlier bytes.
++		// Keep a small queue of rewrites until that context has passed.
++		// Rewritten slots are disjoint; the queue covers more than five
++		// retained bytes even for consecutive instructions.
++		type rewrite struct {
++			slot int64
++			hash uint32
++		}
++		var waiting [4]rewrite
++		head, count := 0, 0
++		flush := func(i int64) {
++			for count > 0 && waiting[head].slot+4 <= i-exeLookBack {
++				w := waiting[head]
++				binary.LittleEndian.PutUint32(reg[w.slot:], w.hash)
++				head = (head + 1) % len(waiting)
++				count--
++			}
++		}
+ 		var spans [][2]int64 // rewritten instructions, region indexes [candidate, slot end)
+ 		for i := int64(0); i < r.size; {
++			flush(i)
+ 			slot, bias, ok := exeCandidate(reg, 0, i, r.size)
+ 			if !ok {
+ 				i++
+@@ -108921,7 +108939,11 @@
+ 			raw := binary.LittleEndian.Uint32(reg[slot:])
+ 			target := r.va + uint64(slot) + 4 + uint64(bias) + uint64(int64(int32(raw)))
+ 			if h, ok := byVA[target]; ok {
+-				binary.LittleEndian.PutUint32(out[slot:], h)
++				if count == len(waiting) {
++					return nil, fmt.Errorf("%w: executable rewrite queue", errExe)
++				}
++				waiting[(head+count)%len(waiting)] = rewrite{slot, h}
++				count++
+ 				spans = append(spans, [2]int64{i, slot + 4})
+ 				i = slot + 4
+ 				continue
+@@ -108934,6 +108956,7 @@
+ 			}
+ 			i++
+ 		}
++		flush(r.size + exeLookBack)
+ 		t.restart = append(t.restart, exeRestarts(spans, r.size))
+ 	}
+ 	return t, nil

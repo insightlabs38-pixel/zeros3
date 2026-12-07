@@ -1,0 +1,5 @@
+# MA424: fixed-size FIFO for one-touch decoded-window history
+
+**Qualified in isolation, outside selected chain.** Replace append after slicing off a full queue's head with fixed ring replacement. Content keys, which requests qualify, bypass counts and membership are unchanged; nothing changes full-object proof, CRC checks or cached decoding. Density varies per shard; keep lazy allocation and never move an unfilled consumer.
+
+Compared exact FIFO contents and every observed decision across 180,000 distinct proposals plus repeated queries. Native B9 window/cache and DF45 passed. Filled-churn microbench old median ~314 ns and ~177 B per operation versus ~162 ns and 0 B per operation. Fractional allocation counts round down in the old lane despite its backing array bytes. This excludes payload decoding and doesn't establish a whole-read improvement. Keep isolated until combined test or native long-running churn profile. Reproduce from MA414 with candidate.patch and the included oracle/test.

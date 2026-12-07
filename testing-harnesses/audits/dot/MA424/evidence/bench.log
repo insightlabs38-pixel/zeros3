@@ -1,0 +1,14 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA424WindowGhost/ringfalse-2         	  551752	       261.6 ns/op	     172 B/op	       0 allocs/op
+BenchmarkMA424WindowGhost/ringfalse-2         	  153106	      1124 ns/op	     178 B/op	       0 allocs/op
+BenchmarkMA424WindowGhost/ringfalse-2         	  307598	       367.2 ns/op	     177 B/op	       0 allocs/op
+BenchmarkMA424WindowGhost/ringfalse-2         	  538171	       221.8 ns/op	     177 B/op	       0 allocs/op
+BenchmarkMA424WindowGhost/ringtrue-2          	  827200	       162.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA424WindowGhost/ringtrue-2          	  847976	       165.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA424WindowGhost/ringtrue-2          	  914167	       155.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA424WindowGhost/ringtrue-2          	  924372	       161.9 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	zeros3	1.443s
