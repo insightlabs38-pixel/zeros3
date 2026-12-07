@@ -1,0 +1,9 @@
+# MA354: Decode spans from the checked immutable block table
+
+**Selected on MA352.** Reuse the existing range parser to validate the entire restartable table and get physical range endpoints. Read flags and expected SHA-256 directly from the checked row for each selected block. Local window buffers are immutable and remain valid across eviction; offloaded tables alias a SHA-verified immutable remote index. Every decoded block still checks its digest and remote failures retain invalidation/fallback behavior. Whole records still use the original full table parser via the shared block decoder.
+
+Both local fixture shapes allocate three fewer objects per range. With warm windows and 256 KiB records using 4 KiB blocks, the quiet median was 11,195→8,378 B/op and 17.16→15.02 µs. Plain reads for the same shape changed 21.20→21.51 µs; 16 KiB-block timing was near parity in the quiet run, after noisy initial controls. No general request latency claim.
+
+Actual ZeroS3 offload/reopen tests passed for raw, DEFLATE and native LZRC spans and dictionary/whole paths; the independent local HTTP fixture fetched 25,600 bytes per 4 KiB blocked/LZRC span. The existing fallback tests passed. The composed focused race oracle retains the prior table-error precedence for invalid range requests and still rejects invalid trailing metadata when only the first block is requested. Standalone vet/build passed.
+
+Apply selected.patch after MA352 (dbf9fc0984c7763406924c68fb66da0f2429da1717e679bb252f402e99c83f99). Result 166bb5003b0d14942fb2c7499caed376ac6a7efe93bf4f209345fef452e5008c. isolated.patch was compared on MA348. Build with the two supplied test files; run TestMA353LocalSpanExact, TestMA354ErrorPrecedence and BenchmarkMA353LocalSpan. Native production checks are TestDF23NativeRemoteSpans, TestDF23RemoteSpan{Raw,Blocked,Faults}, TestDF23NativeColdRoundTrip and TestDF23LZRCRoundTrip.

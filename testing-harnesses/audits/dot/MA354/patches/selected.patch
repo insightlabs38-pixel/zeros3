@@ -1,0 +1,111 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -10031,10 +10031,14 @@
+ // checks it against the table when check is set. An LZRC block decodes into win
+ // (the dictionary's length plus the block's, reused across blocks) first.
+ func (b *packBlocks) decodeBlock(i int, p []byte, dict packDictValue, dst []byte, check bool, win []byte) error {
++	return decodePackBlock(b.coder, i, b.lens[i], &b.sums[i], p, dict, dst, check, win)
++}
++
++func decodePackBlock(coder byte, i int, flags uint32, sum *[32]byte, p []byte, dict packDictValue, dst []byte, check bool, win []byte) error {
+ 	switch {
+-	case b.lens[i]&packBlockRaw != 0:
++	case flags&packBlockRaw != 0:
+ 		copy(dst, p)
+-	case b.coder == packCoderLZRC && len(dict.data) != 0 && dict.wins != nil && len(dst) <= 1<<nativeBlockLog:
++	case coder == packCoderLZRC && len(dict.data) != 0 && dict.wins != nil && len(dst) <= 1<<nativeBlockLog:
+ 		wp := dict.wins.Get().(*[]byte)
+ 		w := (*wp)[:len(dict.data)+len(dst)]
+ 		m := *dict.model
+@@ -10046,7 +10050,7 @@
+ 		if err != nil {
+ 			return fmt.Errorf("block %d: %w", i, err)
+ 		}
+-	case b.coder == packCoderLZRC:
++	case coder == packCoderLZRC:
+ 		prefix := len(dict.data)
+ 		if prefix == 0 {
+ 			win = dst // without a dictionary, dst is the complete history window
+@@ -10073,7 +10077,7 @@
+ 			return fmt.Errorf("block %d is malformed or does not end at the block length (%w)", i, errChunkCorrupt)
+ 		}
+ 	}
+-	if check && sha256.Sum256(dst) != b.sums[i] {
++	if check && sha256.Sum256(dst) != *sum {
+ 		return fmt.Errorf("block %d is corrupt (%w)", i, errChunkCorrupt)
+ 	}
+ 	return nil
+@@ -10543,15 +10547,21 @@
+ 	if [packRecordHeaderSize]byte(head[:packRecordHeaderSize]) != want {
+ 		return nil, 0, fmt.Errorf("pack: record header for chunk %x disagrees with the index", sum)
+ 	}
+-	b, err := parsePackBlocksCodec(loc.codec, head[packRecordHeaderSize:], int(loc.stored), loc.logical)
++	table := head[packRecordHeaderSize:]
++	end := min(off+n, int64(loc.logical))
++	span := blockRange148{lo: off, hi: end}
++	wanted := &span
++	if off < 0 || n <= 0 || off >= end {
++		wanted = nil // Keep the original table-error precedence, even for invalid spans.
++	}
++	b, err := parseBlockRanges148(loc.codec, table, int(loc.stored), loc.logical, wanted)
+ 	if err != nil {
+ 		return nil, 0, fmt.Errorf("pack: chunk %x: %w", sum, err)
+ 	}
+-	end := min(off+n, int64(loc.logical))
+-	if off < 0 || n <= 0 || off >= end {
++	if wanted == nil {
+ 		return nil, 0, fmt.Errorf("pack: span %d+%d outside chunk %x", off, n, sum)
+ 	}
+-	return st.decodeSpan(sum, loc, b, off, end, packReader{w, path}, t0, tr)
++	return st.decodeSpan(sum, loc, b, table, span, packReader{w, path}, t0, tr)
+ }
+ 
+ // packReader reads a pack file by path, through a request's windows when set.
+@@ -10569,9 +10579,11 @@
+ 
+ // decodeSpan reads from f only the blocks of the restartable record at loc that
+ // cover [off, end), decodes them and checks each against its table digest.
+-func (st *packState) decodeSpan(sum [32]byte, loc packLoc, b packBlocks, off, end int64, f io.ReaderAt, t0 time.Time, tr *packTrace) ([]byte, int64, error) {
+-	first, last := int(off>>b.log), int((end-1)>>b.log)
+-	p0, p1 := b.offs[first], b.offs[last]+int(b.lens[last]&^packBlockRaw)
++func (st *packState) decodeSpan(sum [32]byte, loc packLoc, b packBlocks, table []byte, span blockRange148, f io.ReaderAt, t0 time.Time, tr *packTrace) ([]byte, int64, error) {
++	// The caller validated the entire table before I/O. Pack windows and remote
++	// index entries both keep immutable backing bytes for the life of this call.
++	first, last := int(span.lo>>b.log), int((span.hi-1)>>b.log)
++	p0, p1 := span.start, span.end
+ 	pos := int64(loc.off) + int64(p0)
+ 	var payload []byte
+ 	var readErr error
+@@ -10595,11 +10607,16 @@
+ 	lo, _ := b.blockSpan(first, loc.logical)
+ 	_, hi := b.blockSpan(last, loc.logical)
+ 	out := make([]byte, hi-lo)
++	at := 0
+ 	for i := first; i <= last; i++ {
+ 		blo, bhi := b.blockSpan(i, loc.logical)
+-		if err := b.decodeBlock(i, payload[b.offs[i]-p0:b.offs[i]-p0+int(b.lens[i]&^packBlockRaw)], dict, out[blo-lo:bhi-lo], true, nil); err != nil {
++		row := table[packBlockHeader+i*packBlockEntry:][:packBlockEntry]
++		flags := binary.LittleEndian.Uint32(row)
++		next := at + int(flags&^packBlockRaw)
++		if err := decodePackBlock(b.coder, i, flags, (*[32]byte)(row[4:36]), payload[at:next], dict, out[blo-lo:bhi-lo], true, nil); err != nil {
+ 			return nil, 0, fmt.Errorf("pack: chunk %x: %w", sum, err)
+ 		}
++		at = next
+ 	}
+ 	if !t0.IsZero() {
+ 		tr.OnRecord(&sum, loc.pack, int64(loc.off), uint32(len(payload)), uint32(len(out)), loc.codec, int64(t1.Sub(t0)), int64(time.Since(t1)))
+@@ -46775,11 +46792,12 @@
+ 		}
+ 		return out, lo, nil
+ 	case isBlockedCodec(loc.codec) && e.kind == remoteReadTable:
+-		blk, err := parsePackBlocksCodec(loc.codec, e.data, int(loc.stored), loc.logical)
++		span := blockRange148{lo: off, hi: end}
++		blk, err := parseBlockRanges148(loc.codec, e.data, int(loc.stored), loc.logical, &span)
+ 		if err != nil {
+ 			return nil, 0, errNoSpan
+ 		}
+-		data, at, err := st.decodeSpan(sum, loc, blk, off, end, f, t0, tr)
++		data, at, err := st.decodeSpan(sum, loc, blk, e.data, span, f, t0, tr)
+ 		if err != nil {
+ 			f.invalidate(int64(loc.off), int64(loc.stored))
+ 		}

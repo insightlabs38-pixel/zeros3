@@ -24,3 +24,5 @@
 - MA351 removes a duplicate explicit metadata reread only for private finalized raw stages with an implicit index. Raw selected SHA-256 8895279fdaf4d87aee6f4948236991a852afd8092586cca5d5ce8a9665016522. Apply [MA351](MA351/patches/selected.patch) after MA350.
 
 - MA352 sizes scratch to the largest actual verified run and preserves existing file order without sorting a second vector. Raw selected SHA-256 dbf9fc0984c7763406924c68fb66da0f2429da1717e679bb252f402e99c83f99. Apply [MA352](MA352/patches/selected.patch) after MA351.
+
+- MA354 decodes ranges straight from their immutable checked block table; it still validates the full table and verifies each decoded block. Raw selected SHA-256 166bb5003b0d14942fb2c7499caed376ac6a7efe93bf4f209345fef452e5008c. Apply [MA354](MA354/patches/selected.patch) after MA352.

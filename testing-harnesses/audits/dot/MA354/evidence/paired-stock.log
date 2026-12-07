@@ -1,0 +1,68 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA353LocalSpan/16384/12/plain-2         	    3189	     26102 ns/op	    9549 B/op	      17 allocs/op
+BenchmarkMA353LocalSpan/16384/12/plain-2         	    3646	     19364 ns/op	    9529 B/op	      17 allocs/op
+BenchmarkMA353LocalSpan/16384/12/plain-2         	    3175	     21791 ns/op	    9550 B/op	      17 allocs/op
+BenchmarkMA353LocalSpan/16384/12/window-2        	    4012	     15877 ns/op	    8651 B/op	       7 allocs/op
+BenchmarkMA353LocalSpan/16384/12/window-2        	    4630	     16584 ns/op	    8707 B/op	       7 allocs/op
+BenchmarkMA353LocalSpan/16384/12/window-2        	    4299	     15216 ns/op	    8705 B/op	       7 allocs/op
+BenchmarkMA353LocalSpan/65536/12/plain-2         	    3573	     20990 ns/op	   10678 B/op	      17 allocs/op
+BenchmarkMA353LocalSpan/65536/12/plain-2         	    3850	     20788 ns/op	   10585 B/op	      17 allocs/op
+BenchmarkMA353LocalSpan/65536/12/plain-2         	    3798	     20396 ns/op	   10537 B/op	      17 allocs/op
+BenchmarkMA353LocalSpan/65536/12/window-2        	    3931	     20221 ns/op	    9199 B/op	       7 allocs/op
+BenchmarkMA353LocalSpan/65536/12/window-2        	    3855	     16914 ns/op	    9201 B/op	       7 allocs/op
+BenchmarkMA353LocalSpan/65536/12/window-2        	    4345	     16862 ns/op	    9231 B/op	       7 allocs/op
+BenchmarkMA353LocalSpan/65536/14/plain-2         	     913	     67584 ns/op	   35116 B/op	      17 allocs/op
+BenchmarkMA353LocalSpan/65536/14/plain-2         	    1096	     55692 ns/op	   35261 B/op	      17 allocs/op
+BenchmarkMA353LocalSpan/65536/14/plain-2         	    1096	     77424 ns/op	   35918 B/op	      17 allocs/op
+BenchmarkMA353LocalSpan/65536/14/window-2        	    1080	     79444 ns/op	   33787 B/op	       7 allocs/op
+BenchmarkMA353LocalSpan/65536/14/window-2        	    1182	     55225 ns/op	   33674 B/op	       7 allocs/op
+BenchmarkMA353LocalSpan/65536/14/window-2        	    1312	     49921 ns/op	   33569 B/op	       7 allocs/op
+BenchmarkMA353LocalSpan/262144/12/plain-2        	    2245	     24971 ns/op	   14952 B/op	      17 allocs/op
+BenchmarkMA353LocalSpan/262144/12/plain-2        	    2433	     29494 ns/op	   14669 B/op	      17 allocs/op
+BenchmarkMA353LocalSpan/262144/12/plain-2        	    2386	     29766 ns/op	   14677 B/op	      17 allocs/op
+BenchmarkMA353LocalSpan/262144/12/window-2       	    3544	     18011 ns/op	   11382 B/op	       7 allocs/op
+BenchmarkMA353LocalSpan/262144/12/window-2       	    3430	     19658 ns/op	   11368 B/op	       7 allocs/op
+BenchmarkMA353LocalSpan/262144/12/window-2       	    3766	     17449 ns/op	   11299 B/op	       7 allocs/op
+BenchmarkMA353LocalSpan/262144/14/plain-2        	    1082	     51266 ns/op	   37659 B/op	      17 allocs/op
+BenchmarkMA353LocalSpan/262144/14/plain-2        	    1286	     50188 ns/op	   37615 B/op	      17 allocs/op
+BenchmarkMA353LocalSpan/262144/14/plain-2        	    1330	     51866 ns/op	   37695 B/op	      17 allocs/op
+BenchmarkMA353LocalSpan/262144/14/window-2       	    1346	     41748 ns/op	   33986 B/op	       7 allocs/op
+BenchmarkMA353LocalSpan/262144/14/window-2       	    1473	     42782 ns/op	   34000 B/op	       7 allocs/op
+BenchmarkMA353LocalSpan/262144/14/window-2       	    1387	     46926 ns/op	   34212 B/op	       7 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA353LocalSpan/16384/12/plain-2         	    3220	     20375 ns/op	    9526 B/op	      17 allocs/op
+BenchmarkMA353LocalSpan/16384/12/plain-2         	    3108	     20503 ns/op	    9598 B/op	      17 allocs/op
+BenchmarkMA353LocalSpan/16384/12/plain-2         	    3702	     19503 ns/op	    9456 B/op	      17 allocs/op
+BenchmarkMA353LocalSpan/16384/12/window-2        	    4508	     16866 ns/op	    8610 B/op	       7 allocs/op
+BenchmarkMA353LocalSpan/16384/12/window-2        	    3924	     16385 ns/op	    8654 B/op	       7 allocs/op
+BenchmarkMA353LocalSpan/16384/12/window-2        	    4382	     15293 ns/op	    8672 B/op	       7 allocs/op
+BenchmarkMA353LocalSpan/65536/12/plain-2         	    3562	     20816 ns/op	   10458 B/op	      17 allocs/op
+BenchmarkMA353LocalSpan/65536/12/plain-2         	    3746	     22548 ns/op	   10609 B/op	      17 allocs/op
+BenchmarkMA353LocalSpan/65536/12/plain-2         	    3483	     21025 ns/op	   10631 B/op	      17 allocs/op
+BenchmarkMA353LocalSpan/65536/12/window-2        	    4723	     16206 ns/op	    9204 B/op	       7 allocs/op
+BenchmarkMA353LocalSpan/65536/12/window-2        	    4566	     16500 ns/op	    9238 B/op	       7 allocs/op
+BenchmarkMA353LocalSpan/65536/12/window-2        	    4540	     16206 ns/op	    9224 B/op	       7 allocs/op
+BenchmarkMA353LocalSpan/65536/14/plain-2         	    1306	     60894 ns/op	   35702 B/op	      17 allocs/op
+BenchmarkMA353LocalSpan/65536/14/plain-2         	    1394	     49480 ns/op	   35437 B/op	      17 allocs/op
+BenchmarkMA353LocalSpan/65536/14/plain-2         	    1252	     49922 ns/op	   35800 B/op	      17 allocs/op
+BenchmarkMA353LocalSpan/65536/14/window-2        	    1368	     43429 ns/op	   33502 B/op	       7 allocs/op
+BenchmarkMA353LocalSpan/65536/14/window-2        	    1452	     51652 ns/op	   33661 B/op	       7 allocs/op
+BenchmarkMA353LocalSpan/65536/14/window-2        	    1050	     63972 ns/op	   33681 B/op	       7 allocs/op
+BenchmarkMA353LocalSpan/262144/12/plain-2        	    2725	     24067 ns/op	   14618 B/op	      17 allocs/op
+BenchmarkMA353LocalSpan/262144/12/plain-2        	    2286	     25130 ns/op	   14684 B/op	      17 allocs/op
+BenchmarkMA353LocalSpan/262144/12/plain-2        	    2502	     24251 ns/op	   14793 B/op	      17 allocs/op
+BenchmarkMA353LocalSpan/262144/12/window-2       	    3558	     21147 ns/op	   11417 B/op	       7 allocs/op
+BenchmarkMA353LocalSpan/262144/12/window-2       	    3130	     17852 ns/op	   11367 B/op	       7 allocs/op
+BenchmarkMA353LocalSpan/262144/12/window-2       	    3364	     18549 ns/op	   11412 B/op	       7 allocs/op
+BenchmarkMA353LocalSpan/262144/14/plain-2        	    1167	     52676 ns/op	   37335 B/op	      17 allocs/op
+BenchmarkMA353LocalSpan/262144/14/plain-2        	    1227	     55512 ns/op	   37640 B/op	      17 allocs/op
+BenchmarkMA353LocalSpan/262144/14/plain-2        	    1219	     57417 ns/op	   37484 B/op	      17 allocs/op
+BenchmarkMA353LocalSpan/262144/14/window-2       	    1359	     47095 ns/op	   34128 B/op	       7 allocs/op
+BenchmarkMA353LocalSpan/262144/14/window-2       	    1627	     40407 ns/op	   34209 B/op	       7 allocs/op
+BenchmarkMA353LocalSpan/262144/14/window-2       	    1597	     43086 ns/op	   34261 B/op	       7 allocs/op
+PASS

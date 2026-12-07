@@ -1,0 +1,35 @@
+=== RUN   TestMA353LocalSpanExact
+--- PASS: TestMA353LocalSpanExact (0.02s)
+=== RUN   TestDF23LZRCRoundTrip
+    zeros3_df23_codec_test.go:70: one           1 ->       5
+    zeros3_df23_codec_test.go:70: abab      18000 ->      58
+    zeros3_df23_codec_test.go:70: random    70000 ->   71002
+    zeros3_df23_codec_test.go:70: two           2 ->       6
+    zeros3_df23_codec_test.go:70: zeros    131072 ->      88
+    zeros3_df23_codec_test.go:70: text     100000 ->   34709
+    zeros3_df23_codec_test.go:70: skew      50000 ->   22030
+    zeros3_df23_codec_test.go:70: sparse    65536 ->    1412
+    zeros3_df23_codec_test.go:70: mixed     80000 ->   32637
+--- PASS: TestDF23LZRCRoundTrip (0.20s)
+=== RUN   TestDF23NativeColdRoundTrip
+--- PASS: TestDF23NativeColdRoundTrip (2.99s)
+=== RUN   TestDF23NativeRemoteSpans
+    zeros3_df23_codec_test.go:373: LZRC 4 KiB range: 25600 remote bytes per read
+--- PASS: TestDF23NativeRemoteSpans (2.51s)
+=== RUN   TestDF23RemoteSpanRaw
+    zeros3_df23_test.go:120: 4 KiB range: 28672 remote bytes per read with the read index, 88064 without
+--- PASS: TestDF23RemoteSpanRaw (0.51s)
+=== RUN   TestDF23RemoteSpanFaults
+2026/12/07 01:01:12 zeros3: read index of offloaded pack 40e0875f4508f8a8c540c35dd30afc6b0155821e74afcadae9e79365d5c90f8d does not match its sidecar; reading records whole
+2026/12/07 01:01:12 zeros3: read index of offloaded pack 02d76378e57b86465b60e6432293f14e8effb385bdf001ca06d9ac5d82fb3090 does not match its sidecar; reading records whole
+2026/12/07 01:01:12 zeros3: read index of offloaded pack 40e0875f4508f8a8c540c35dd30afc6b0155821e74afcadae9e79365d5c90f8d does not match its sidecar; reading records whole
+2026/12/07 01:01:12 zeros3: read index of offloaded pack 52bccff860aff877ae65c4c5f746db5f10fef82381ebd092ba7bfb75bf4e62e9 does not match its sidecar; reading records whole
+2026/12/07 01:01:12 zeros3: read index of offloaded pack bdc7bfb055ec36321fce5171ae91183cc7fccac70017d5f94e8d00a80b76ab1e does not match its sidecar; reading records whole
+--- PASS: TestDF23RemoteSpanFaults (0.34s)
+=== RUN   TestDF23RemoteSpanBlocked
+    zeros3_df23_test.go:211: blocked 4 KiB range: 25600 remote bytes per read
+--- PASS: TestDF23RemoteSpanBlocked (0.44s)
+=== RUN   TestDF23ReadIndexParse
+--- PASS: TestDF23ReadIndexParse (0.00s)
+PASS
+ok  	zeros3	7.020s
