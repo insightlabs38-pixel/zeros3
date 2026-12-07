@@ -1,0 +1,54 @@
+package main
+
+import (
+	"bytes"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func BenchmarkMA494PhysicalProfile(b *testing.B) {
+	file, mode, ok := strings.Cut(os.Getenv("MA494_PROFILE"), ":")
+	if !ok || (mode != "body" && mode != "tail") {
+		b.Fatal("name a pinned fixture and body/tail mode")
+	}
+	data, e := os.ReadFile(filepath.Join(os.Getenv("MA492_DATA"), file))
+	if e != nil {
+		b.Fatal(e)
+	}
+	l := newAuthLab(b)
+	l.put(file, data)
+	root, _, e := l.s.repConstructAt(l.man(file), nil, nil, 0, true)
+	if e != nil {
+		b.Fatal(e)
+	}
+	src := l.s.newRepSource(root.Descs, nil)
+	call, e := (&repEnv{Limits: repProdLimits, Src: src}).open(root.Rep)
+	src.close()
+	if e != nil {
+		b.Fatal(e)
+	}
+	if call.Rep.Kind != repKindParquet {
+		b.Fatal("not native Parquet")
+	}
+	off := int64(len(data)) / 2
+	if mode == "tail" {
+		off = int64(len(data) - 4096)
+	}
+	read := func() {
+		got, e := seekRead(nil, l.s, root, off, 4096)
+		if e != nil || !bytes.Equal(got, data[off:off+4096]) {
+			b.Fatalf("different native range at %d: %v", off, e)
+		}
+	}
+	read()
+	b.SetBytes(4096)
+	b.ReportAllocs()
+	b.ResetTimer()
+	start := ma483CPU(b)
+	for i := 0; i < b.N; i++ {
+		read()
+	}
+	b.ReportMetric(float64((ma483CPU(b)-start).Nanoseconds())/float64(b.N), "process-cpu-ns/op")
+}

@@ -53,4 +53,65 @@ func TestMA502FrameMemoryParity(t *testing.T) {
 			}
 		})
 	}
+	t.Run("real-HAR-small", func(t *testing.T) {
+		dataRoot := os.Getenv("MA492_DATA")
+		if dataRoot == "" {
+			t.Skip("use pinned MA492_DATA actual Arrow payloads")
+		}
+		raw, e := os.ReadFile(filepath.Join(dataRoot, "har-16-zstd.parquet"))
+		mustOK(t, e)
+		lim := repStructuredParquetLimits()
+		wire, _, _, e := repPQEncode(bytes.NewReader(raw), int64(len(raw)), repPQOptions{Limits: lim, Target: 4 << 10},
+			func(_ string, _ repPQID, _ []byte) error { return nil })
+		mustOK(t, e)
+		rec, e := repPQParseRecipe(wire, lim)
+		mustOK(t, e)
+		cases, used := 0, 0
+		for _, sg := range rec.Segs {
+			if sg.Comp != repPQCompZstd {
+				continue
+			}
+			if sg.Page.Type != repPQPageData {
+				t.Fatal("expected exact pinned DuckDB v1 data pages")
+			}
+			orig := raw[sg.Off+int64(len(sg.Hdr)) : sg.Off+sg.Total]
+			var plain, units bytes.Buffer
+			rs, e := repZSParse(bytes.NewReader(orig), &plain, &units, repZSOptions{})
+			mustOK(t, e)
+			var before, history, ring [4]int
+			for _, flag := range []uint8{0, repZSSmallFrameModel, repZSSmallFrameHistory, repZSSmallFrameModel | repZSSmallFrameHistory} {
+				var out bytes.Buffer
+				_, e = repZSReplayObservedMemory(&out, rs.Skeleton, bytes.NewReader(units.Bytes()), bytes.NewReader(plain.Bytes()),
+					func(f *repZSreplayFrame, fi, bi int, _ int64) error {
+						if f.model == nil || bi != 0 {
+							return nil
+						}
+						before[flag]++
+						history[flag] += cap(f.hist.buf)
+						ring[flag] += len(f.model.prev)
+						return nil
+					}, flag)
+				mustOK(t, e)
+				if !bytes.Equal(orig, out.Bytes()) {
+					t.Fatal("authentic page compressed bytes differ across ablation")
+				}
+			}
+			if before[0] != before[1] || before[0] != before[2] || before[0] != before[3] {
+				t.Fatal("different model work")
+			}
+			if before[0] > 0 {
+				used++
+				if !(ring[1] < ring[0] && ring[2] == ring[0] && ring[3] == ring[1] &&
+					history[2] < history[0] && history[1] == history[0] && history[3] == history[2]) {
+					t.Fatal("independent model and history ablations did not isolate the footprint")
+				}
+			}
+			cases++
+		}
+		if cases != 32 || used == 0 {
+			t.Fatalf("unexpected source coverage: cases=%d modeled=%d", cases, used)
+		}
+		t.Logf("MA502 authentic pages=%d modeled=%d each roundtrip exact in four arms", cases, used)
+	})
+
 }
