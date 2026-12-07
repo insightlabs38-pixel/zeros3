@@ -1,0 +1,78 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -44505,17 +44505,45 @@
+ 	return n, err
+ }
+ 
++type listPageScratch297 struct {
++	contents []xmlContent
++	prefixes []xmlCommonPrefix
++}
++
+ func decodeRemoteList295(resp *http.Response, limit int64, out *listBucketResult) error {
++	return decodeRemoteListUsing297(resp, limit, out, nil)
++}
++
++func decodeRemoteListUsing297(resp *http.Response, limit int64, out *listBucketResult, ws *listPageScratch297) error {
+ 	if resp.ContentLength > limit {
+ 		return remoteRetryable{fmt.Errorf("%w (%d > %d bytes)", errPeerResponseTooLarge, resp.ContentLength, limit)}
+ 	}
+ 	limited := &io.LimitedReader{R: resp.Body, N: limit + 1}
+ 	r := &remoteListBody295{r: limited}
+ 	var page listBucketResult
++	if ws != nil {
++		clear(ws.contents[:cap(ws.contents)])
++		clear(ws.prefixes[:cap(ws.prefixes)])
++		page.Contents, page.CommonPrefixes = ws.contents[:0], ws.prefixes[:0]
++	}
+ 	parseErr := xml.NewDecoder(r).Decode(&page)
+ 	// The original buffered path bounded and read the entire response before
+ 	// interpreting it. Retain read/limit errors ahead of XML parser errors
+ 	// and retry with an empty page, even after parsing started.
++	if ws != nil {
++		// Keep only a bounded, ordinary-size page's scratch. Logical rows
++		// never leave the current attempt unless all body checks succeed.
++		if cap(page.Contents) <= 4096 {
++			ws.contents = page.Contents
++		} else {
++			ws.contents = nil
++		}
++		if cap(page.CommonPrefixes) <= 4096 {
++			ws.prefixes = page.CommonPrefixes
++		} else {
++			ws.prefixes = nil
++		}
++	}
+ 	_, drainErr := io.Copy(io.Discard, r)
+ 	if drainErr != nil {
+ 		return remoteRetryable{drainErr}
+@@ -44526,6 +44554,12 @@
+ 	if parseErr != nil {
+ 		return parseErr
+ 	}
++	if len(page.Contents) == 0 {
++		page.Contents = nil
++	}
++	if len(page.CommonPrefixes) == 0 {
++		page.CommonPrefixes = nil
++	}
+ 	*out = page
+ 	return nil
+ }
+@@ -44544,6 +44578,7 @@
+ func (r *remoteStore) listEach296(ctx context.Context, sub string, visit func(remoteListing)) error {
+ 	root := r.keyRoot()
+ 	token := ""
++	var scratch listPageScratch297
+ 	for {
+ 		q := url.Values{"list-type": {"2"}, "prefix": {root + sub}}
+ 		if token != "" {
+@@ -44558,7 +44593,7 @@
+ 				}
+ 				return fmt.Errorf("status %d", resp.StatusCode)
+ 			}
+-			return decodeRemoteList295(resp, 16<<20, &page)
++			return decodeRemoteListUsing297(resp, 16<<20, &page, &scratch)
+ 		})
+ 		r.stats.Lists.Add(1)
+ 		if err != nil {
