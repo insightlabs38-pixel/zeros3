@@ -1,5 +1,5 @@
 # Audit checkpoint
-- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T00:17:07Z; lease until 2026-12-07T01:02:07Z.
-- Selected exact MA239 on closed DF46: 9d559786c0ee85c193796f42d32a27532a2631550597b73d3772ddd299e4938b.
-- LR154 complete: soft birth and fit guard pass the frozen model gate; no default without physical confirmation.
-- MA242 active: full snapshot descriptor reconstruction. MA243 active: physical verification of LR154 candidate plans.
+- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T00:20:16Z; lease until 2026-12-07T01:05:16Z.
+- Selected exact MA242 on closed DF46: 2559bc97cda5fbe1a2afc8f9d3ae18f2930a3fc7f2b579dbbbc5a12120b30077.
+- MA242 complete: full snapshot decode allocation reductions, 51 native, 16 race, build and vet.
+- MA243 physical placement evidence qualified; MA244 metadata row decoder exact qualification underway.

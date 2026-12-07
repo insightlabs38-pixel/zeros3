@@ -1,0 +1,95 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -59002,19 +59002,52 @@
+ 		return d, nil, fmt.Errorf("%w: invalid paged snapshot metadata", errSnapshotCorrupt)
+ 	}
+ 	dir := filepath.Join(s.root, snapshotPagesDir)
+-	rows, _, err := walkMetadataTree(i.root, func(sum [32]byte) ([]byte, error) {
++	// Small paged restores keep the simple reader: its temporary slice is
++	// smaller than the buffer/LimitReader setup. This count selects only
++	// scratch ownership; never reserve output based on the header.
++	useOwned := i.rows >= 1024
++	var scratch bytes.Buffer
++	var text string
++	var at int
++	var parse func([32]byte, []byte) (uint8, []metadataPageEntry, error)
++	if useOwned {
++		parse = func(_ [32]byte, raw []byte) (uint8, []metadataPageEntry, error) {
++			level, rs, e := decodeMetadataPage(raw)
++			if e != nil || level != 0 {
++				return level, rs, e
++			}
++			text = snapshotLeafText242(rs)
++			at = 0
++			return level, rs, e
++		}
++	}
++	rows, _, err := walkMetadataTreeHooks177(i.root, func(sum [32]byte) ([]byte, error) {
+ 		if notePage != nil {
+ 			notePage(sum)
+ 		}
+-		return readBoundedFile(filepath.Join(dir, hex.EncodeToString(sum[:])), metaPageLimit)
++		path := filepath.Join(dir, hex.EncodeToString(sum[:]))
++		if useOwned {
++			return readSnapshotOwned113(path, metaPageLimit, &scratch)
++		}
++		return readBoundedFile(path, metaPageLimit)
+ 	}, func(key []byte, entry *objectEntry) error {
+ 		if uint64(len(d.Entries)) >= i.rows || !validSnapshotUUID(entry.manifestUUID) || entry.seq != 0 {
+ 			return errors.New("invalid snapshot page row")
+ 		}
+-		d.Entries = append(d.Entries, snapshotEntryV1{Key: string(key), ManifestUUID: entry.manifestUUID,
+-			ManifestSHA256: hex.EncodeToString(entry.manifestSHA256[:]), Size: entry.size, ETag: entry.etag, ContentType: entry.contentType})
++		var k, h string
++		if useOwned {
++			mid := at + len(key)
++			end := mid + sha256.Size*2
++			k, h = text[at:mid], text[mid:end]
++			at = end
++		} else {
++			k = string(key)
++			h = hex.EncodeToString(entry.manifestSHA256[:])
++		}
++		d.Entries = append(d.Entries, snapshotEntryV1{Key: k, ManifestUUID: entry.manifestUUID,
++			ManifestSHA256: h, Size: entry.size, ETag: entry.etag, ContentType: entry.contentType})
+ 		return nil
+-	})
++	}, parse, nil)
+ 	if err != nil || rows != i.rows {
+ 		return d, nil, fmt.Errorf("%w: invalid snapshot page tree: %v", errSnapshotCorrupt, err)
+ 	}
+@@ -59387,9 +59420,8 @@
+ 	return l, r, nil
+ }
+ 
+-// Make one immutable string owner for the leaf's raw key and hex digest
+-// fields. The stdlib still determines every JSON byte, including escaping.
+-func snapshotPageFragment239(rows []metadataPageEntry) ([]byte, error) {
++// Own the canonical raw key and hex digest strings for one decoded leaf.
++func snapshotLeafText242(rows []metadataPageEntry) string {
+ 	size := len(rows) * sha256.Size * 2
+ 	for _, r := range rows {
+ 		size += len(r.key)
+@@ -59402,13 +59434,20 @@
+ 		hex.Encode(raw[:], r.object.manifestSHA256[:])
+ 		owner.Write(raw[:])
+ 	}
+-	text := owner.String()
++	return owner.String()
++}
++
++// Make one immutable string owner for the leaf's raw key and hex digest
++// fields. The stdlib still determines every JSON byte, including escaping.
++func snapshotPageFragment239(rows []metadataPageEntry) ([]byte, error) {
++	text := snapshotLeafText242(rows)
++	const digestLen = sha256.Size * 2
+ 	at := 0
+ 	d := make([]snapshotEntryV1, len(rows))
+ 	for i, r := range rows {
+ 		o := r.object
+ 		mid := at + len(r.key)
+-		end := mid + len(raw)
++		end := mid + digestLen
+ 		d[i] = snapshotEntryV1{Key: text[at:mid], ManifestUUID: o.manifestUUID, ManifestSHA256: text[mid:end],
+ 			Size: o.size, ETag: o.etag, ContentType: o.contentType}
+ 		at = end

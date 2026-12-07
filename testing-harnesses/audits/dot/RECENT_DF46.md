@@ -45,3 +45,5 @@ DF46 coverage, findings, patches and research shards.
   MA230–MA236 are previews, not required for this chain.
 
 MA239 extends the exact MA237 overlay with one immutable string owner per canonical leaf fragment. Selected executable source SHA-256: `9d559786c0ee85c193796f42d32a27532a2631550597b73d3772ddd299e4938b`. No storage format change; apply [MA239](MA239/patches/selected.patch) after MA237.
+
+MA242 extends the exact MA239 overlay to full paged snapshot reconstruction, combining request-local raw reads and immutable leaf text for catalogs with at least 1,024 rows. Selected SHA-256: `2559bc97cda5fbe1a2afc8f9d3ae18f2930a3fc7f2b579dbbbc5a12120b30077`. Apply [MA242](MA242/patches/selected.patch) after MA239. MA240 and MA241 are independent packed previews.

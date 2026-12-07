@@ -1,0 +1,137 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"path/filepath"
+	"reflect"
+	"runtime"
+	"slices"
+	"testing"
+	"time"
+)
+
+func ma242Data(t *testing.T, s *Store, shape string, rows []lr149Row) (snapshotDescriptorV1, []byte, []byte) {
+	t.Helper()
+	d := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: "00000000-0000-7000-8000-000000000001", CreatedAt: time.Unix(1, 0).UTC(), SourceBucket: "snapshot-restores"}
+	for _, r := range rows {
+		v := r.value
+		d.Entries = append(d.Entries, snapshotEntryV1{Key: r.key, ManifestUUID: v.manifestUUID, ManifestSHA256: fmt.Sprintf("%x", v.manifestSHA256), ETag: v.etag, ContentType: v.contentType, Size: v.size})
+	}
+	frame, e := encodeSnapshotDescriptor(d)
+	if e != nil {
+		t.Fatal(shape, e)
+	}
+	body, e := s.buildSnapshotPages(d, frame)
+	if e != nil || !bytes.HasPrefix(body, []byte(snapshotPagesMagic)) {
+		t.Fatal(shape, e)
+	}
+	return d, frame, body
+}
+
+func TestMA242FullSnapshotMatrix(t *testing.T) {
+	var git [][]lr149Row
+	if dir := os.Getenv("MA242_GIT_TREES"); dir != "" {
+		git = lr149Git(dir, t)
+	} else {
+		t.Fatal("live Git corpus required")
+	}
+	for _, shape := range []string{"tiny", "git", "wide", "short-fanout"} {
+		root := t.TempDir()
+		s, e := OpenStore(root)
+		if e != nil {
+			t.Fatal(e)
+		}
+		key := sha256.Sum256([]byte("MA242 " + shape))
+		if e = os.WriteFile(filepath.Join(root, "journal", "metadata-page-key"), key[:], 0600); e != nil {
+			t.Fatal(e)
+		}
+		if e = s.enableSnapshotPages(); e != nil {
+			t.Fatal(e)
+		}
+		var rows []lr149Row
+		switch shape {
+		case "tiny":
+			rows = lr149Synth(19, 1, "stable")
+		case "git":
+			rows = git[len(git)-1]
+		case "wide":
+			rows = lr149Synth(12288, 5, "holdout-wide")
+		default:
+			rows = lr149Synth(16384, 5, "stable")
+		}
+		d, frame, body := ma242Data(t, s, shape, rows)
+		var visits [][32]byte
+		got, actual, e := s.decodeStoredSnapshotMode242(body, func(k [32]byte) { visits = append(visits, k) }, 0)
+		if e != nil || !reflect.DeepEqual(d, got) || !bytes.Equal(frame, actual) || len(visits) < 1 {
+			t.Fatal(shape, len(got.Entries), e)
+		}
+		for rep := range 7 {
+			for j := range 5 {
+				mode := (j + rep) % 5
+				runtime.GC()
+				var before, after runtime.MemStats
+				runtime.ReadMemStats(&before)
+				now := time.Now()
+				var path [][32]byte
+				again, render, e := s.decodeStoredSnapshotMode242(body, func(k [32]byte) { path = append(path, k) }, mode)
+				ns := time.Since(now).Nanoseconds()
+				runtime.ReadMemStats(&after)
+				if e != nil || !reflect.DeepEqual(d, again) || !bytes.Equal(frame, render) || !slices.Equal(path, visits) {
+					t.Fatal(shape, mode, e)
+				}
+				fmt.Printf("MA242 %s %d %d %d %d %d %d %d\n", shape, rep, mode, len(rows), len(path), after.TotalAlloc-before.TotalAlloc, after.Mallocs-before.Mallocs, ns)
+			}
+		}
+		path := filepath.Join(root, snapshotPagesDir, fmt.Sprintf("%x", visits[len(visits)-1]))
+		backup, e := os.ReadFile(path)
+		if e != nil {
+			t.Fatal(e)
+		}
+		for _, failure := range []string{"missing", "digest", "oversized", "portable"} {
+			x := body
+			switch failure {
+			case "missing":
+				if e = os.Remove(path); e != nil {
+					t.Fatal(e)
+				}
+			case "digest":
+				dirty := bytes.Clone(backup)
+				dirty[len(dirty)-1] ^= 1
+				if e = os.WriteFile(path, dirty, 0600); e != nil {
+					t.Fatal(e)
+				}
+			case "oversized":
+				if e = os.WriteFile(path, bytes.Repeat([]byte{1}, metaPageLimit+100), 0600); e != nil {
+					t.Fatal(e)
+				}
+			case "portable":
+				i, e := decodeSnapshotPageIndex(body)
+				if e != nil {
+					t.Fatal(e)
+				}
+				i.legacy[0] ^= 1
+				x = encodeSnapshotPageIndex(i)
+			}
+			ref, bb, err := s.decodeStoredSnapshotMode242(x, nil, 0)
+			if err == nil || bb != nil {
+				t.Fatal("wanted refusal", failure)
+			}
+			for mode := 1; mode < 5; mode++ {
+				out, b, ee := s.decodeStoredSnapshotMode242(x, nil, mode)
+				if ee == nil || ee.Error() != err.Error() || b != nil || !reflect.DeepEqual(ref, out) {
+					t.Fatal(shape, failure, mode, len(ref.Entries), len(out.Entries), ee, err)
+				}
+			}
+			fmt.Printf("MA242ERR %s %s partial=%d\n", shape, failure, len(ref.Entries))
+			if e = os.WriteFile(path, backup, 0600); e != nil {
+				t.Fatal(e)
+			}
+		}
+		if e = s.Close(); e != nil {
+			t.Fatal(e)
+		}
+	}
+}

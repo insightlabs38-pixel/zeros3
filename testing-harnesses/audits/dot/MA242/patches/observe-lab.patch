@@ -1,0 +1,91 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -59025,6 +59025,88 @@
+ 	return d, legacy, nil
+ }
+ 
++func (s *Store) decodeStoredSnapshotMode242(data []byte, notePage func([32]byte), mode int) (snapshotDescriptorV1, []byte, error) {
++	if !bytes.HasPrefix(data, []byte(snapshotPagesMagic)) {
++		d, err := decodeSnapshotDescriptor(data)
++		return d, data, err
++	}
++	var d snapshotDescriptorV1
++	if !slices.Contains(s.formatSnapshot().Features, snapshotPagesFeature) {
++		return d, nil, fmt.Errorf("%w: missing snapshot page format marker", errSnapshotCorrupt)
++	}
++	i, err := decodeSnapshotPageIndex(data)
++	if err != nil {
++		return d, nil, err
++	}
++	d, err = decodeSnapshotDescriptor(i.head)
++	if err != nil || len(d.Entries) != 0 {
++		return d, nil, fmt.Errorf("%w: invalid paged snapshot metadata", errSnapshotCorrupt)
++	}
++	dir := filepath.Join(s.root, snapshotPagesDir)
++	var scratch bytes.Buffer
++	var text string
++	var at int
++	var parse func([32]byte, []byte) (uint8, []metadataPageEntry, error)
++	if mode == 2 || mode == 3 {
++		parse = func(_ [32]byte, raw []byte) (uint8, []metadataPageEntry, error) {
++			level, rs, e := decodeMetadataPage(raw)
++			if e != nil || level != 0 {
++				return level, rs, e
++			}
++			n := 0
++			for _, r := range rs {
++				n += len(r.key) + sha256.Size*2
++			}
++			var own strings.Builder
++			own.Grow(n)
++			var digest [sha256.Size * 2]byte
++			for _, r := range rs {
++				own.Write(r.key)
++				hex.Encode(digest[:], r.object.manifestSHA256[:])
++				own.Write(digest[:])
++			}
++			text = own.String()
++			at = 0
++			return level, rs, e
++		}
++	}
++	rows, _, err := walkMetadataTreeHooks177(i.root, func(sum [32]byte) ([]byte, error) {
++		if notePage != nil {
++			notePage(sum)
++		}
++		path := filepath.Join(dir, hex.EncodeToString(sum[:]))
++		if mode == 1 || mode == 3 {
++			return readSnapshotOwned113(path, metaPageLimit, &scratch)
++		}
++		return readBoundedFile(path, metaPageLimit)
++	}, func(key []byte, entry *objectEntry) error {
++		if uint64(len(d.Entries)) >= i.rows || !validSnapshotUUID(entry.manifestUUID) || entry.seq != 0 {
++			return errors.New("invalid snapshot page row")
++		}
++		var k, h string
++		if mode == 2 || mode == 3 {
++			mid := at + len(key)
++			end := mid + sha256.Size*2
++			k, h = text[at:mid], text[mid:end]
++			at = end
++		} else {
++			k = string(key)
++			h = hex.EncodeToString(entry.manifestSHA256[:])
++		}
++		d.Entries = append(d.Entries, snapshotEntryV1{Key: k, ManifestUUID: entry.manifestUUID,
++			ManifestSHA256: h, Size: entry.size, ETag: entry.etag, ContentType: entry.contentType})
++		return nil
++	}, parse, nil)
++	if err != nil || rows != i.rows {
++		return d, nil, fmt.Errorf("%w: invalid snapshot page tree: %v", errSnapshotCorrupt, err)
++	}
++	legacy, err := encodeSnapshotDescriptor(d)
++	if err != nil || sha256.Sum256(legacy) != i.legacy {
++		return d, nil, fmt.Errorf("%w: paged snapshot disagrees with its portable identity", errSnapshotCorrupt)
++	}
++	return d, legacy, nil
++}
++
+ func (s *Store) publishSnapshot(d snapshotDescriptorV1) error {
+ 	var data []byte
+ 	var err error
