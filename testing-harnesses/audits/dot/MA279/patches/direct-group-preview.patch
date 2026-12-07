@@ -1,0 +1,24 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -14847,15 +14847,17 @@
+ 			return err
+ 		}
+ 	}
+-	buf := m.getBuf(int(appendBytes))
++	buf := m.getBuf(int(appendBytes))[:int(appendBytes)]
+ 	defer func() { m.putBuf(buf) }()
+ 	placed := make([]packEntry, 0, len(accepted))
+ 	off := uint64(seg.size)
++	pos := 0
+ 	for _, rec := range accepted {
+ 		e := packEntry{sha: rec.sum, off: off + packRecordHeaderSize, stored: uint32(len(rec.data)), logical: uint32(len(rec.data)), codec: packCodecRaw}
+-		var hdr [packRecordHeaderSize]byte
+-		putPackRecordHeader(hdr[:], e)
+-		buf = append(append(buf, hdr[:]...), rec.data...)
++		start := pos + packRecordHeaderSize
++		putPackRecordHeader(buf[pos:start], e)
++		pos = start + len(rec.data)
++		copy(buf[start:pos], rec.data)
+ 		off = e.off + uint64(e.stored)
+ 		placed = append(placed, e)
+ 	}

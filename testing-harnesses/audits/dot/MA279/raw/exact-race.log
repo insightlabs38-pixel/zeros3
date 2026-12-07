@@ -1,0 +1,56 @@
+=== RUN   TestFB03_SegmentDedupAgainstLooseChunks
+=== RUN   TestFB03_SegmentDedupAgainstLooseChunks/small-200KB-segment-sink/first-copy-loose
+=== RUN   TestFB03_SegmentDedupAgainstLooseChunks/small-200KB-segment-sink/first-copy-loose/first
+=== NAME  TestFB03_SegmentDedupAgainstLooseChunks/small-200KB-segment-sink/first-copy-loose
+    zeros3_fb03_cas_test.go:123: small-200KB-segment-sink/first-copy-loose: growth 16574 B (0.00207x logical), loose files 139 -> 139
+=== RUN   TestFB03_SegmentDedupAgainstLooseChunks/small-200KB-segment-sink/first-copy-production
+=== RUN   TestFB03_SegmentDedupAgainstLooseChunks/small-200KB-segment-sink/first-copy-production/first
+=== NAME  TestFB03_SegmentDedupAgainstLooseChunks/small-200KB-segment-sink/first-copy-production
+    zeros3_fb03_cas_test.go:123: small-200KB-segment-sink/first-copy-production: growth 16557 B (0.00207x logical), loose files 0 -> 0
+=== RUN   TestFB03_SegmentDedupAgainstLooseChunks/medium-1.5MB-direct-pack-sink/first-copy-loose
+=== RUN   TestFB03_SegmentDedupAgainstLooseChunks/medium-1.5MB-direct-pack-sink/first-copy-loose/first
+=== NAME  TestFB03_SegmentDedupAgainstLooseChunks/medium-1.5MB-direct-pack-sink/first-copy-loose
+    zeros3_fb03_cas_test.go:123: medium-1.5MB-direct-pack-sink/first-copy-loose: growth 8519 B (0.00071x logical), loose files 172 -> 172
+=== RUN   TestFB03_SegmentDedupAgainstLooseChunks/medium-1.5MB-direct-pack-sink/first-copy-production
+=== RUN   TestFB03_SegmentDedupAgainstLooseChunks/medium-1.5MB-direct-pack-sink/first-copy-production/first
+=== NAME  TestFB03_SegmentDedupAgainstLooseChunks/medium-1.5MB-direct-pack-sink/first-copy-production
+    zeros3_fb03_cas_test.go:123: medium-1.5MB-direct-pack-sink/first-copy-production: growth 8501 B (0.00071x logical), loose files 0 -> 0
+--- PASS: TestFB03_SegmentDedupAgainstLooseChunks (4.17s)
+    --- PASS: TestFB03_SegmentDedupAgainstLooseChunks/small-200KB-segment-sink/first-copy-loose (1.03s)
+        --- PASS: TestFB03_SegmentDedupAgainstLooseChunks/small-200KB-segment-sink/first-copy-loose/first (0.38s)
+    --- PASS: TestFB03_SegmentDedupAgainstLooseChunks/small-200KB-segment-sink/first-copy-production (0.88s)
+        --- PASS: TestFB03_SegmentDedupAgainstLooseChunks/small-200KB-segment-sink/first-copy-production/first (0.28s)
+    --- PASS: TestFB03_SegmentDedupAgainstLooseChunks/medium-1.5MB-direct-pack-sink/first-copy-loose (1.03s)
+        --- PASS: TestFB03_SegmentDedupAgainstLooseChunks/medium-1.5MB-direct-pack-sink/first-copy-loose/first (0.42s)
+    --- PASS: TestFB03_SegmentDedupAgainstLooseChunks/medium-1.5MB-direct-pack-sink/first-copy-production (1.23s)
+        --- PASS: TestFB03_SegmentDedupAgainstLooseChunks/medium-1.5MB-direct-pack-sink/first-copy-production/first (0.60s)
+=== RUN   TestP1C_GroupCommitSharesOneWriteAndFsync
+--- PASS: TestP1C_GroupCommitSharesOneWriteAndFsync (0.04s)
+=== RUN   TestP1C_BatchFailureLeavesAcknowledgedDataAndNoPartialState
+=== RUN   TestP1C_BatchFailureLeavesAcknowledgedDataAndNoPartialState/fsync-error
+=== RUN   TestP1C_BatchFailureLeavesAcknowledgedDataAndNoPartialState/short-write
+--- PASS: TestP1C_BatchFailureLeavesAcknowledgedDataAndNoPartialState (0.13s)
+    --- PASS: TestP1C_BatchFailureLeavesAcknowledgedDataAndNoPartialState/fsync-error (0.07s)
+    --- PASS: TestP1C_BatchFailureLeavesAcknowledgedDataAndNoPartialState/short-write (0.06s)
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/partial-record-header
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/header-without-payload
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/header-and-partial-payload
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/complete-record-wrong-digest
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/zero-filled-hole
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/absurd-length
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/garbage
+--- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords (0.47s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/partial-record-header (0.09s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/header-without-payload (0.06s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/header-and-partial-payload (0.06s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/complete-record-wrong-digest (0.06s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/zero-filled-hole (0.07s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/absurd-length (0.07s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/garbage (0.06s)
+=== RUN   TestP1C_RolloverSealsIntoVerifiablePacks
+--- PASS: TestP1C_RolloverSealsIntoVerifiablePacks (0.30s)
+=== RUN   TestP1C_ReadersNeverSeeMissingOffsetsAcrossSeal
+--- PASS: TestP1C_ReadersNeverSeeMissingOffsetsAcrossSeal (1.53s)
+PASS
+ok  	zeros3	7.679s

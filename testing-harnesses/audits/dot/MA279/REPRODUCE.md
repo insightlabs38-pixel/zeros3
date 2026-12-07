@@ -1,0 +1,5 @@
+# Reproduce MA279
+
+Apply the preview patch with zero fuzz to selected MA276 SHA-256 `7a814bf38b7d166fe128b638699cce9319b21a8a073cc3a70df36ec8e1b564e0`; result SHA-256 `ce8ccddfe15da838a8e5ab2f5a7aae452c4ea0153be8a881b004ef4dec8c5c05`. Go 1.27, GOMAXPROCS=2, two pinned CPUs, GOGC=73 and ext4 TMPDIR. Actual test runner is isolated; close/sync and all recovery fixtures belong to it. Native tests and their qualifications are listed in normal/race outputs.
+
+Serialization panel: `go test -v -count=1 -run '^TestMA279PackedGroupAssemblyPanel$' zeros3.go ma279_segment_test.go`. Native wall: compile same ma279_native_test.go with both baseline and preview source, `go test -c -o arm.test zeros3.go ma279_native_test.go`. Set MA279_SIZE and MA279_CONC from the table; run the named test using one of old/new/aa for six rounds in rotating order. aa executes the old binary. Raw columns include repeat, arm, body width, concurrency, committed objects, elapsed ns and p99 ns. Large native discrepancies should be weighed against A/A and the exact correctness tests separately.
