@@ -1,0 +1,72 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -31715,7 +31715,40 @@
+ // object. This is what lets CompleteMultipartUpload re-run a genuine,
+ // continuous CDC pass across part boundaries without ever buffering more
+ // than that.
++// MA302 preview toggle, used only by the paired native harness.
++var ma302Recent atomic.Bool
++
++type multipartRecentSpan struct {
++	off, n int64
++	sum    [32]byte
++}
++
++type multipartRecent struct {
++	next, off int64
++	slots     [8]multipartRecentSpan
++}
++
++func (m *multipartRecent) record(n int64, sum [32]byte) {
++	m.slots[m.next&7] = multipartRecentSpan{m.off, n, sum}
++	m.next++
++	m.off += n
++}
++
++func (m *multipartRecent) get(off, n int64) ([32]byte, bool) {
++	for i := m.next - 1; i >= max(0, m.next-8); i-- {
++		v := m.slots[i&7]
++		if v.off == off && v.n == n {
++			return v.sum, true
++		}
++		if v.off < off {
++			break
++		}
++	}
++	return [32]byte{}, false
++}
++
+ type multipartReader struct {
++	recent   *multipartRecent
+ 	s        *Store
+ 	parts    []*multipartPart
+ 	partIdx  int
+@@ -31789,6 +31822,9 @@
+ 			return 0, fmt.Errorf("multipart: part %d chunk length mismatch", part.partNumber)
+ 		}
+ 		fireTestHook(hookMultipartSourcePayload)
++		if m.recent != nil {
++			m.recent.record(ref.Length, sum)
++		}
+ 		m.cur = data
+ 	}
+ 	n := copy(p, m.cur)
+@@ -31899,7 +31935,17 @@
+ 		}
+ 		opt := ingestOptions{size: total}
+ 		if !ingestAblate.noPartReuse {
+-			opt.known = (&multipartSpans{parts: parts}).known
++			stock := (&multipartSpans{parts: parts}).known
++			opt.known = stock
++			if ma302Recent.Load() {
++				reader.recent = &multipartRecent{}
++				opt.known = func(off, n int64) ([32]byte, bool) {
++					if sum, ok := reader.recent.get(off, n); ok {
++						return sum, true
++					}
++					return stock(off, n)
++				}
++			}
+ 		}
+ 		ing, err = s.ingestStream(src, false, opt)
+ 		reader.handles.close()
