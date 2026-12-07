@@ -1,0 +1,69 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -76843,6 +76843,52 @@
+ 	return r
+ }
+ 
++// repShortChanWriter is used only when the requested partial output is
++// small. The ordinary writer and its piece boundary remain unchanged.
++type repShortChanWriter struct {
++	repChanWriter
++	initial int
++}
++
++func (w *repShortChanWriter) Write(p []byte) (int, error) {
++	if w.r.cancel.Load() {
++		return 0, errRepCanceled
++	}
++	if len(p) == 0 {
++		return 0, nil
++	}
++	if cap(w.buf) < repStreamPiece {
++		need := len(w.buf) + min(len(p), repStreamPiece)
++		if size := min(repStreamPiece, max(w.initial, cap(w.buf)*2, need)); need > cap(w.buf) {
++			buf := make([]byte, len(w.buf), size)
++			copy(buf, w.buf)
++			w.buf = buf
++			w.initial = 0
++		}
++	}
++	if cap(w.buf) == repStreamPiece {
++		return w.repChanWriter.Write(p)
++	}
++	w.buf = append(w.buf, p...)
++	return len(p), nil
++}
++
++func startRepStreamSized(src *storeRepSource, produce func(w io.Writer) error, hint int) *repStreamReader {
++	if hint <= 0 || hint > 64<<10 {
++		return startRepStream(src, produce)
++	}
++	r := &repStreamReader{ch: make(chan []byte, 4), done: make(chan struct{}), src: src}
++	go func() {
++		defer close(r.ch)
++		w := &repShortChanWriter{repChanWriter: repChanWriter{r: r}, initial: hint}
++		r.err = produce(w)
++		if r.err == nil {
++			r.err = w.flush()
++		}
++	}()
++	return r
++}
++
+ func (r *repStreamReader) next() ([]byte, error) {
+ 	b, ok := <-r.ch
+ 	if ok {
+@@ -77136,7 +77182,12 @@
+ 	}
+ 	inner := produce
+ 	produce = func(w io.Writer) error { defer done(); return inner(w) }
+-	rd := startRepStream(src, produce)
++	var rd *repStreamReader
++	if n := rng.end - rng.start + 1; !whole && n > 0 && n <= 64<<10 {
++		rd = startRepStreamSized(src, produce, int(n))
++	} else {
++		rd = startRepStream(src, produce)
++	}
+ 	first, err := rd.next()
+ 	if err != nil && err != io.EOF {
+ 		rd.close()

@@ -1,0 +1,68 @@
+package main
+
+import (
+	"bytes"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func TestMA504MultiblockExtent(t *testing.T) {
+	files, e := filepath.Glob(filepath.Join(os.Getenv("MA504_INPUT"), "*.zst"))
+	mustOK(t, e)
+	if len(files) != 6 {
+		t.Fatal("need six pinned generated frames")
+	}
+	positive, negative := 0, 0
+	for _, p := range files {
+		t.Run(filepath.Base(p), func(t *testing.T) {
+			want, e := os.ReadFile(p)
+			mustOK(t, e)
+			var plain, units bytes.Buffer
+			res, e := repZSParse(bytes.NewReader(want), &plain, &units, repZSOptions{})
+			mustOK(t, e)
+			if len(res.Skeleton.Frames) != 1 || len(res.Skeleton.Frames[0].Blocks) < 3 {
+				t.Fatal("missing valid multi-block frame")
+			}
+			f := res.Skeleton.Frames[0]
+			fh, e := repZSparseFrameHeader(f.Header, repZSLimits{}.fill())
+			mustOK(t, e)
+			bound := int64(plain.Len()) > 0 && int64(plain.Len()) <= min(fh.window, repZSmaxBlock)
+			type dimensions struct{ model, cap, seen int }
+			var result [4]dimensions
+			for _, flags := range []uint8{0, repZSSmallFrameModel, repZSSmallFrameHistory, repZSSmallFrameModel | repZSSmallFrameHistory} {
+				var out bytes.Buffer
+				_, e := repZSReplayObservedMemory(&out, res.Skeleton, bytes.NewReader(units.Bytes()), bytes.NewReader(plain.Bytes()),
+					func(r *repZSreplayFrame, _, bi int, _ int64) error {
+						if r.model != nil && bi == 0 {
+							result[flags] = dimensions{len(r.model.prev), cap(r.hist.buf), 1}
+						}
+						return nil
+					}, flags)
+				mustOK(t, e)
+				if !bytes.Equal(want, out.Bytes()) {
+					t.Fatal("original compressed frame differs")
+				}
+			}
+			base, variant := result[0], result[3]
+			if base.seen > 0 {
+				if bound {
+					positive++
+					if variant.model >= base.model || variant.cap >= base.cap {
+						t.Fatal("bound had no complete-frame effect")
+					}
+				} else {
+					negative++
+					if variant != base {
+						t.Fatal("excluded complete frame changed buffers")
+					}
+				}
+			}
+			t.Logf("MA504 file=%s extent=%d window=%d blocks=%d bounded=%t dense=%+v small=%+v",
+				filepath.Base(p), plain.Len(), fh.window, len(f.Blocks), bound, base, variant)
+		})
+	}
+	if positive < 1 || negative < 1 {
+		t.Fatalf("needed modeled positive and negative controls, got %d and %d", positive, negative)
+	}
+}

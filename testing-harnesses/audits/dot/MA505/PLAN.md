@@ -1,0 +1,4 @@
+# MA505: short-only output writer as an independent alternative
+MA501 confirmed the short allocation effect but produced repeated larger-range CPU movement. Restore the exact original ordinary writer and startup functions. Choose a short-only writer at partial range sizes ≤64 KiB, and delegate to the ordinary writer once its normal full-piece boundary is reached. Do not turn a capacity hint into an early publish. Preserve packet and terminal errors, authentication, cancellation, default and large reads.
+
+Apply this alternative on selected MA493 alone, not on MA497/501. Repeat the same positive and negative MA501 matrix, matching native source and all read bytes, with one runtime CPU. Require repeatable small-byte savings; no shift in ordinary path and no repeated material CPU loss on wider normal controls. Any uncertainty holds the patch without changing canonical.
