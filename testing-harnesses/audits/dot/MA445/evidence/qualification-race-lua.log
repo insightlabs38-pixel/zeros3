@@ -1,0 +1,12 @@
+=== RUN   TestMA445HeldNewestCompiledBasis
+=== RUN   TestMA445HeldNewestCompiledBasis/lua
+    ma445_survivor_basis_candidate_test.go:69: MA445 family=lua order=newest weight=1.0 reverse_opts=3
+    ma445_survivor_basis_candidate_test.go:69: MA445 family=lua order=newest weight=0.0 reverse_opts=0
+    ma445_survivor_basis_candidate_test.go:69: MA445 family=lua order=oldest weight=1.0 reverse_opts=0
+    ma445_survivor_basis_candidate_test.go:128: old representation rep-18
+MA445 {"candidate":true,"changes":[{"sha256":"4f18ddae154e793e46eeab727c59ef1c0c0c2b744e7b94219710d76f530629ae","key":"history/releases.tar.gz","from":"cdc","to":"relative/2335b6c5","depth":0,"status":"done"}],"encode_s":3.942760591,"encodes":9,"family":"lua","native_alloc":569344,"new_kind":"cdc","old_chunks":5,"old_chunks_retained":0,"pack_alloc":442368,"plan_s":10.752660628,"stage":"pair","written_B":0}
+MA445 {"candidate":true,"changes":[{"sha256":"4f18ddae154e793e46eeab727c59ef1c0c0c2b744e7b94219710d76f530629ae","key":"history/releases.tar.gz","from":"cdc","to":"relative/2335b6c5","depth":0,"status":"done"}],"encode_s":3.942760591,"encodes":9,"family":"lua","native_alloc":503808,"new_kind":"cdc","old_chunks":5,"old_chunks_retained":0,"pack_alloc":376832,"plan_s":10.752660628,"stage":"pruned","written_B":0}
+--- PASS: TestMA445HeldNewestCompiledBasis (53.40s)
+    --- PASS: TestMA445HeldNewestCompiledBasis/lua (53.40s)
+PASS
+ok  	zeros3	54.428s
