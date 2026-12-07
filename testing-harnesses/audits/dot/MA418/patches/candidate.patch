@@ -1,0 +1,36 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -108291,6 +108291,7 @@
+ 	if err != nil {
+ 		return 0, err
+ 	}
++	dirs := map[string]struct{}{}
+ 	for _, sha := range slices.SortedFunc(maps.Keys(live), func(a, b [32]byte) int { return bytes.Compare(a[:], b[:]) }) {
+ 		data, _, err := s.agLoadRecord(sha)
+ 		if err != nil {
+@@ -108302,7 +108303,19 @@
+ 		if err := writeFileDurable(filepath.Join(s.root, "tmp"), s.authPath(sha), data); err != nil {
+ 			return 0, err
+ 		}
+-		if err := syncDir(s.authShardDir(sha)); err != nil {
++		dirs[s.authShardDir(sha)] = struct{}{}
++	}
++	// The grouped log still decides every record until all legacy
++	// names are durable, so one sync per affected shard is enough.
++	for _, dir := range slices.Sorted(maps.Keys(dirs)) {
++		if err := syncDir(dir); err != nil {
++			return 0, err
++		}
++	}
++	// The shard directories themselves may have just been created.
++	// Persist their names before removing the authoritative groups.
++	if len(dirs) != 0 {
++		if err := syncDir(s.authDir()); err != nil {
+ 			return 0, err
+ 		}
+ 	}
+@@ -149777,3 +149790,4 @@
+ 	}
+ 	return (snapshotPortable178{payload: p}).sum(), nil
+ }
++
