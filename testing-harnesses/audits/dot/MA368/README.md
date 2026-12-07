@@ -1,0 +1,7 @@
+# MA368: Reuse bounded metadata scratch when reading bundles
+
+Full and delta bundle readers already specify that manifest callback bytes are borrowed only until the callback returns. Reuse one reader-local buffer for accepted manifest lengths up to 512 KiB. Larger records still use the original staged, bounded allocation path. Read errors, parser order, declared length checks, per-manifest SHA and the whole bundle digest remain unchanged.
+
+The paired native replay tested a real 192-manifest archive and a generated 12-manifest dense archive with valid repeated chunk references. With callbacks, the dense case fell from 7.76 MB to 4.69 MB allocated; a 32 KiB ceiling did not capture that benefit. The small archive fell from 1.47 to 1.42 MB. Dense wall results were mixed, with the callback case measuring 17.9 vs 19.5 ms in the screen. This selection is for allocation savings, not latency. The final fixture checks every callback's bytes against the exact snapshot receipt digests, full/delta parsing and native reuse tests passed, and the focused race/static checks passed.
+
+Apply selected.patch after MA366 (a87f9b7f4263e93297e5aeec74f59b7df2bf733f2925423a9bcdb2b179e82cdc). Result 80ff4a077382992bacc4a83600ca22c2c30167127591966eb8b92d44b26fd43c. native.patch is the independent switchable comparison on the same base. Use the matching test file with the repository test package and MA355's DF23 test migration.

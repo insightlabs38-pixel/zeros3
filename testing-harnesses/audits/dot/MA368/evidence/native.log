@@ -1,0 +1,40 @@
+=== RUN   TestMA368ManifestScratch
+    ma368_bundle_manifest_scratch_test.go:81: shape real-small callback false round 0 limit 0 manifests 192 elapsed_us 10759 allocated_B 1470240
+    ma368_bundle_manifest_scratch_test.go:81: shape real-small callback false round 1 limit 524288 manifests 192 elapsed_us 7722 allocated_B 1488928
+    ma368_bundle_manifest_scratch_test.go:81: shape real-small callback false round 2 limit 32768 manifests 192 elapsed_us 9421 allocated_B 1488928
+    ma368_bundle_manifest_scratch_test.go:81: shape real-small callback false round 3 limit 32768 manifests 192 elapsed_us 9383 allocated_B 1488928
+    ma368_bundle_manifest_scratch_test.go:81: shape real-small callback false round 4 limit 0 manifests 192 elapsed_us 7807 allocated_B 1543936
+    ma368_bundle_manifest_scratch_test.go:81: shape real-small callback false round 5 limit 524288 manifests 192 elapsed_us 7802 allocated_B 1488928
+    ma368_bundle_manifest_scratch_test.go:81: shape real-small callback false round 6 limit 524288 manifests 192 elapsed_us 8975 allocated_B 1488928
+    ma368_bundle_manifest_scratch_test.go:81: shape real-small callback false round 7 limit 32768 manifests 192 elapsed_us 12500 allocated_B 1488928
+    ma368_bundle_manifest_scratch_test.go:81: shape real-small callback false round 8 limit 0 manifests 192 elapsed_us 10911 allocated_B 1543936
+    ma368_bundle_manifest_scratch_test.go:81: shape real-small callback true round 0 limit 0 manifests 192 elapsed_us 9341 allocated_B 1543936
+    ma368_bundle_manifest_scratch_test.go:81: shape real-small callback true round 1 limit 524288 manifests 192 elapsed_us 8625 allocated_B 1488928
+    ma368_bundle_manifest_scratch_test.go:81: shape real-small callback true round 2 limit 32768 manifests 192 elapsed_us 8261 allocated_B 1415232
+    ma368_bundle_manifest_scratch_test.go:81: shape real-small callback true round 3 limit 32768 manifests 192 elapsed_us 7735 allocated_B 1488928
+    ma368_bundle_manifest_scratch_test.go:81: shape real-small callback true round 4 limit 0 manifests 192 elapsed_us 7386 allocated_B 1470240
+    ma368_bundle_manifest_scratch_test.go:81: shape real-small callback true round 5 limit 524288 manifests 192 elapsed_us 7801 allocated_B 1415232
+    ma368_bundle_manifest_scratch_test.go:81: shape real-small callback true round 6 limit 524288 manifests 192 elapsed_us 7670 allocated_B 1415232
+    ma368_bundle_manifest_scratch_test.go:81: shape real-small callback true round 7 limit 32768 manifests 192 elapsed_us 7905 allocated_B 1415232
+    ma368_bundle_manifest_scratch_test.go:81: shape real-small callback true round 8 limit 0 manifests 192 elapsed_us 9290 allocated_B 1470240
+    ma368_bundle_manifest_scratch_test.go:81: shape dense callback false round 0 limit 0 manifests 12 elapsed_us 19326 allocated_B 7755624
+    ma368_bundle_manifest_scratch_test.go:81: shape dense callback false round 1 limit 524288 manifests 12 elapsed_us 21792 allocated_B 4686472
+    ma368_bundle_manifest_scratch_test.go:81: shape dense callback false round 2 limit 32768 manifests 12 elapsed_us 33582 allocated_B 7761784
+    ma368_bundle_manifest_scratch_test.go:81: shape dense callback false round 3 limit 32768 manifests 12 elapsed_us 20372 allocated_B 7755624
+    ma368_bundle_manifest_scratch_test.go:81: shape dense callback false round 4 limit 0 manifests 12 elapsed_us 19042 allocated_B 7751096
+    ma368_bundle_manifest_scratch_test.go:81: shape dense callback false round 5 limit 524288 manifests 12 elapsed_us 19435 allocated_B 4686472
+    ma368_bundle_manifest_scratch_test.go:81: shape dense callback false round 6 limit 524288 manifests 12 elapsed_us 19442 allocated_B 4692632
+    ma368_bundle_manifest_scratch_test.go:81: shape dense callback false round 7 limit 32768 manifests 12 elapsed_us 18671 allocated_B 7750280
+    ma368_bundle_manifest_scratch_test.go:81: shape dense callback false round 8 limit 0 manifests 12 elapsed_us 20241 allocated_B 7761784
+    ma368_bundle_manifest_scratch_test.go:81: shape dense callback true round 0 limit 0 manifests 12 elapsed_us 17724 allocated_B 7751096
+    ma368_bundle_manifest_scratch_test.go:81: shape dense callback true round 1 limit 524288 manifests 12 elapsed_us 17350 allocated_B 4686472
+    ma368_bundle_manifest_scratch_test.go:81: shape dense callback true round 2 limit 32768 manifests 12 elapsed_us 19402 allocated_B 7761784
+    ma368_bundle_manifest_scratch_test.go:81: shape dense callback true round 3 limit 32768 manifests 12 elapsed_us 18720 allocated_B 7751096
+    ma368_bundle_manifest_scratch_test.go:81: shape dense callback true round 4 limit 0 manifests 12 elapsed_us 17893 allocated_B 7756440
+    ma368_bundle_manifest_scratch_test.go:81: shape dense callback true round 5 limit 524288 manifests 12 elapsed_us 19858 allocated_B 4692632
+    ma368_bundle_manifest_scratch_test.go:81: shape dense callback true round 6 limit 524288 manifests 12 elapsed_us 19487 allocated_B 4691816
+    ma368_bundle_manifest_scratch_test.go:81: shape dense callback true round 7 limit 32768 manifests 12 elapsed_us 21237 allocated_B 7751096
+    ma368_bundle_manifest_scratch_test.go:81: shape dense callback true round 8 limit 0 manifests 12 elapsed_us 18490 allocated_B 7756440
+--- PASS: TestMA368ManifestScratch (1.07s)
+PASS
+ok  	zeros3	1.085s

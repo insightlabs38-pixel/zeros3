@@ -36,3 +36,5 @@
 - MA360 shares concurrent cold reads of the same exact stub index. Raw selected SHA-256 57d784bb867824a77ba11dcc0eb0e520acb0e56f0d4b5cfd10fae4094dd9e004. Apply [MA360](MA360/patches/selected.patch) after MA362.
 
 - MA366 checks reused bundle manifests by exact streaming comparison against their already-verified incoming bytes. Raw selected SHA-256 a87f9b7f4263e93297e5aeec74f59b7df2bf733f2925423a9bcdb2b179e82cdc. Apply [MA366](MA366/patches/selected.patch) after MA360.
+
+- MA368 reuses bounded scratch for verified manifest frames while reading full and delta bundles. Raw selected SHA-256 80ff4a077382992bacc4a83600ca22c2c30167127591966eb8b92d44b26fd43c. Apply [MA368](MA368/patches/selected.patch) after MA366.

@@ -1,0 +1,24 @@
+=== RUN   TestMA368ManifestScratch
+    ma368_final_test.go:87: shape real-small callback false round 0 limit 524288 manifests 192 elapsed_us 7158 allocated_B 1415856
+    ma368_final_test.go:87: shape real-small callback false round 1 limit 524288 manifests 192 elapsed_us 7795 allocated_B 1488944
+    ma368_final_test.go:87: shape real-small callback true round 0 limit 524288 manifests 192 elapsed_us 7721 allocated_B 1532056
+    ma368_final_test.go:87: shape real-small callback true round 1 limit 524288 manifests 192 elapsed_us 7865 allocated_B 1458920
+    ma368_final_test.go:87: shape dense callback false round 0 limit 524288 manifests 12 elapsed_us 18974 allocated_B 4687288
+    ma368_final_test.go:87: shape dense callback false round 1 limit 524288 manifests 12 elapsed_us 19774 allocated_B 4697976
+    ma368_final_test.go:87: shape dense callback true round 0 limit 524288 manifests 12 elapsed_us 19416 allocated_B 4688624
+    ma368_final_test.go:87: shape dense callback true round 1 limit 524288 manifests 12 elapsed_us 18990 allocated_B 4688624
+--- PASS: TestMA368ManifestScratch (0.50s)
+=== RUN   TestBundle_FormatValidSyntheticBundle
+--- PASS: TestBundle_FormatValidSyntheticBundle (0.00s)
+=== RUN   TestBundle_RoundTripPreservesIdentityAndDeduplicates
+--- PASS: TestBundle_RoundTripPreservesIdentityAndDeduplicates (0.10s)
+=== RUN   TestBundle_ImportIsIdempotentAndCollisionsFail
+=== RUN   TestBundle_ImportIsIdempotentAndCollisionsFail/same_snapshot_id_different_descriptor
+=== RUN   TestBundle_ImportIsIdempotentAndCollisionsFail/manifest_uuid_collision
+--- PASS: TestBundle_ImportIsIdempotentAndCollisionsFail (0.08s)
+    --- PASS: TestBundle_ImportIsIdempotentAndCollisionsFail/same_snapshot_id_different_descriptor (0.01s)
+    --- PASS: TestBundle_ImportIsIdempotentAndCollisionsFail/manifest_uuid_collision (0.01s)
+=== RUN   TestBundleDelta_FormatValidSyntheticDelta
+--- PASS: TestBundleDelta_FormatValidSyntheticDelta (0.00s)
+PASS
+ok  	zeros3	0.692s

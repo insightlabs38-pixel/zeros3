@@ -1,0 +1,12 @@
+=== RUN   TestMA368ManifestScratch
+    ma368_final_test.go:87: shape real-small callback false round 0 limit 524288 manifests 192 elapsed_us 110481 allocated_B 5545000
+    ma368_final_test.go:87: shape real-small callback false round 1 limit 524288 manifests 192 elapsed_us 101932 allocated_B 5552472
+    ma368_final_test.go:87: shape real-small callback true round 0 limit 524288 manifests 192 elapsed_us 110818 allocated_B 4612592
+    ma368_final_test.go:87: shape real-small callback true round 1 limit 524288 manifests 192 elapsed_us 108632 allocated_B 4219328
+    ma368_final_test.go:87: shape dense callback false round 0 limit 524288 manifests 12 elapsed_us 366411 allocated_B 4708712
+    ma368_final_test.go:87: shape dense callback false round 1 limit 524288 manifests 12 elapsed_us 363714 allocated_B 4708808
+    ma368_final_test.go:87: shape dense callback true round 0 limit 524288 manifests 12 elapsed_us 710206 allocated_B 4716240
+    ma368_final_test.go:87: shape dense callback true round 1 limit 524288 manifests 12 elapsed_us 382554 allocated_B 4710960
+--- PASS: TestMA368ManifestScratch (4.89s)
+PASS
+ok  	zeros3	5.921s

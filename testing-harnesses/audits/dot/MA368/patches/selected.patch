@@ -1,0 +1,32 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -65795,6 +65795,10 @@
+ // bundles, whose manifest sections are identical.
+ 
+ func readBundleManifests(hr io.Reader, refs []bundleManifestRef, emit func(uuid string, data []byte) error, foldHint bool) (bundleInventory171, error) {
++	// The callback borrows its bytes only until it returns. Do not retain a
++	// large manifest in scratch; keep bundleReadN's staged allocation there.
++	const manifestScratchLimit368 = 512 << 10
++	var scratch []byte
+ 	inventory := bundleInventory171{tried: !foldHint}
+ 	rec := make([]byte, bundleManifestHdr)
+ 	for i, ref := range refs {
+@@ -65821,7 +65825,17 @@
+ 		if n == 0 || n > maxBundleManifest {
+ 			return bundleInventory171{}, bundleErr("manifest %s length %d is out of bounds", uuid, n)
+ 		}
+-		data, err := bundleReadN(hr, int(n), "manifest "+uuid)
++		var data []byte
++		var err error
++		if int(n) <= manifestScratchLimit368 {
++			if cap(scratch) < int(n) {
++				scratch = make([]byte, int(n), min(manifestScratchLimit368, max(int(n), cap(scratch)*2)))
++			}
++			data = scratch[:int(n)]
++			err = bundleReadFull(hr, data, "manifest "+uuid)
++		} else {
++			data, err = bundleReadN(hr, int(n), "manifest "+uuid)
++		}
+ 		if err != nil {
+ 			return bundleInventory171{}, err
+ 		}
