@@ -1,0 +1,65 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA335Envelope/107310/items=8/stock-2         	     302	    435112 ns/op	 246.63 MB/s	  117178 B/op	       3 allocs/op
+BenchmarkMA335Envelope/107310/items=8/stock-2         	     453	    258843 ns/op	 414.58 MB/s	  114767 B/op	       3 allocs/op
+BenchmarkMA335Envelope/107310/items=8/stock-2         	     472	    256154 ns/op	 418.93 MB/s	  115531 B/op	       3 allocs/op
+BenchmarkMA335Envelope/107310/items=8/stock-2         	     463	    253207 ns/op	 423.80 MB/s	  115546 B/op	       3 allocs/op
+BenchmarkMA335Envelope/107310/items=8/stock-2         	     471	    256118 ns/op	 418.99 MB/s	  114767 B/op	       3 allocs/op
+BenchmarkMA335Envelope/107310/items=8/single-copy-2   	    9471	     16393 ns/op	6546.24 MB/s	  114688 B/op	       1 allocs/op
+BenchmarkMA335Envelope/107310/items=8/single-copy-2   	    6951	     15882 ns/op	6756.82 MB/s	  114688 B/op	       1 allocs/op
+BenchmarkMA335Envelope/107310/items=8/single-copy-2   	    9340	     19991 ns/op	5367.79 MB/s	  114688 B/op	       1 allocs/op
+BenchmarkMA335Envelope/107310/items=8/single-copy-2   	    7852	     15437 ns/op	6951.43 MB/s	  114688 B/op	       1 allocs/op
+BenchmarkMA335Envelope/107310/items=8/single-copy-2   	    9330	     16028 ns/op	6695.11 MB/s	  114688 B/op	       1 allocs/op
+BenchmarkMA335Envelope/107310/items=8/stock-repeat-2  	     458	    256321 ns/op	 418.66 MB/s	  115555 B/op	       3 allocs/op
+BenchmarkMA335Envelope/107310/items=8/stock-repeat-2  	     373	    960017 ns/op	 111.78 MB/s	  114766 B/op	       3 allocs/op
+BenchmarkMA335Envelope/107310/items=8/stock-repeat-2  	     303	    372033 ns/op	 288.44 MB/s	  114767 B/op	       3 allocs/op
+BenchmarkMA335Envelope/107310/items=8/stock-repeat-2  	     339	    302318 ns/op	 354.96 MB/s	  114768 B/op	       3 allocs/op
+BenchmarkMA335Envelope/107310/items=8/stock-repeat-2  	     441	    271296 ns/op	 395.55 MB/s	  114767 B/op	       3 allocs/op
+BenchmarkMA335Envelope/1705553/items=16/stock-2       	      25	   4342354 ns/op	 392.77 MB/s	 1712265 B/op	       3 allocs/op
+BenchmarkMA335Envelope/1705553/items=16/stock-2       	      26	   4007209 ns/op	 425.62 MB/s	 2012879 B/op	       4 allocs/op
+BenchmarkMA335Envelope/1705553/items=16/stock-2       	      30	   4109765 ns/op	 415.00 MB/s	 1712262 B/op	       3 allocs/op
+BenchmarkMA335Envelope/1705553/items=16/stock-2       	      31	   4139511 ns/op	 412.02 MB/s	 1712260 B/op	       3 allocs/op
+BenchmarkMA335Envelope/1705553/items=16/stock-2       	      31	   5879221 ns/op	 290.10 MB/s	 1712260 B/op	       3 allocs/op
+BenchmarkMA335Envelope/1705553/items=16/single-copy-2 	     853	    143490 ns/op	11886.21 MB/s	 1712128 B/op	       1 allocs/op
+BenchmarkMA335Envelope/1705553/items=16/single-copy-2 	     874	    139751 ns/op	12204.20 MB/s	 1712128 B/op	       1 allocs/op
+BenchmarkMA335Envelope/1705553/items=16/single-copy-2 	     844	    307515 ns/op	5546.24 MB/s	 1712128 B/op	       1 allocs/op
+BenchmarkMA335Envelope/1705553/items=16/single-copy-2 	    1056	    122087 ns/op	13970.01 MB/s	 1712128 B/op	       1 allocs/op
+BenchmarkMA335Envelope/1705553/items=16/single-copy-2 	    1071	    121421 ns/op	14046.60 MB/s	 1712128 B/op	       1 allocs/op
+BenchmarkMA335Envelope/1705553/items=16/stock-repeat-2         	      26	   4405538 ns/op	 387.14 MB/s	 2012879 B/op	       4 allocs/op
+BenchmarkMA335Envelope/1705553/items=16/stock-repeat-2         	      24	   5572453 ns/op	 306.07 MB/s	 1712269 B/op	       3 allocs/op
+BenchmarkMA335Envelope/1705553/items=16/stock-repeat-2         	      30	   4000222 ns/op	 426.36 MB/s	 1712262 B/op	       3 allocs/op
+BenchmarkMA335Envelope/1705553/items=16/stock-repeat-2         	      31	   4112610 ns/op	 414.71 MB/s	 1964398 B/op	       4 allocs/op
+BenchmarkMA335Envelope/1705553/items=16/stock-repeat-2         	      30	   5043570 ns/op	 338.16 MB/s	 1712262 B/op	       3 allocs/op
+BenchmarkMA335Envelope/6818954/items=32/stock-2                	       7	  24118609 ns/op	 282.73 MB/s	12139635 B/op	       6 allocs/op
+BenchmarkMA335Envelope/6818954/items=32/stock-2                	       6	  18351570 ns/op	 371.57 MB/s	13025574 B/op	       7 allocs/op
+BenchmarkMA335Envelope/6818954/items=32/stock-2                	       6	  39793849 ns/op	 171.36 MB/s	13025574 B/op	       7 allocs/op
+BenchmarkMA335Envelope/6818954/items=32/stock-2                	       7	  25511123 ns/op	 267.29 MB/s	 6824113 B/op	       3 allocs/op
+BenchmarkMA335Envelope/6818954/items=32/stock-2                	       6	  17259136 ns/op	 395.09 MB/s	13025574 B/op	       7 allocs/op
+BenchmarkMA335Envelope/6818954/items=32/single-copy-2          	     147	    833027 ns/op	8185.76 MB/s	 6823936 B/op	       1 allocs/op
+BenchmarkMA335Envelope/6818954/items=32/single-copy-2          	     151	    908599 ns/op	7504.91 MB/s	 6823936 B/op	       1 allocs/op
+BenchmarkMA335Envelope/6818954/items=32/single-copy-2          	     162	    861312 ns/op	7916.93 MB/s	 6823936 B/op	       1 allocs/op
+BenchmarkMA335Envelope/6818954/items=32/single-copy-2          	     168	    731797 ns/op	9318.09 MB/s	 6823936 B/op	       1 allocs/op
+BenchmarkMA335Envelope/6818954/items=32/single-copy-2          	     171	    727672 ns/op	9370.92 MB/s	 6823936 B/op	       1 allocs/op
+BenchmarkMA335Envelope/6818954/items=32/stock-repeat-2         	       7	  23662455 ns/op	 288.18 MB/s	 6824113 B/op	       3 allocs/op
+BenchmarkMA335Envelope/6818954/items=32/stock-repeat-2         	       7	  24932239 ns/op	 273.50 MB/s	12139635 B/op	       6 allocs/op
+BenchmarkMA335Envelope/6818954/items=32/stock-repeat-2         	       7	  18440699 ns/op	 369.78 MB/s	 6824113 B/op	       3 allocs/op
+BenchmarkMA335Envelope/6818954/items=32/stock-repeat-2         	       7	  18261550 ns/op	 373.40 MB/s	 6824113 B/op	       3 allocs/op
+BenchmarkMA335Envelope/6818954/items=32/stock-repeat-2         	       6	  18047391 ns/op	 377.84 MB/s	13025574 B/op	       7 allocs/op
+BenchmarkMA335Envelope/13637905/items=64/stock-2               	       2	  61080348 ns/op	 223.28 MB/s	51470960 B/op	      17 allocs/op
+BenchmarkMA335Envelope/13637905/items=64/stock-2               	       3	  39879270 ns/op	 341.98 MB/s	38860554 B/op	      12 allocs/op
+BenchmarkMA335Envelope/13637905/items=64/stock-2               	       2	  77608118 ns/op	 175.73 MB/s	51471092 B/op	      18 allocs/op
+BenchmarkMA335Envelope/13637905/items=64/stock-2               	       4	  29278820 ns/op	 465.79 MB/s	13639876 B/op	       4 allocs/op
+BenchmarkMA335Envelope/13637905/items=64/stock-2               	       4	  48990572 ns/op	 278.38 MB/s	13639876 B/op	       4 allocs/op
+BenchmarkMA335Envelope/13637905/items=64/single-copy-2         	      68	   1760578 ns/op	7746.27 MB/s	13647872 B/op	       1 allocs/op
+BenchmarkMA335Envelope/13637905/items=64/single-copy-2         	     100	   1738283 ns/op	7845.62 MB/s	13647872 B/op	       1 allocs/op
+BenchmarkMA335Envelope/13637905/items=64/single-copy-2         	      74	   1680750 ns/op	8114.18 MB/s	13647872 B/op	       1 allocs/op
+BenchmarkMA335Envelope/13637905/items=64/single-copy-2         	     100	   2072704 ns/op	6579.76 MB/s	13647872 B/op	       1 allocs/op
+BenchmarkMA335Envelope/13637905/items=64/single-copy-2         	      55	   2149388 ns/op	6345.02 MB/s	13647872 B/op	       1 allocs/op
+BenchmarkMA335Envelope/13637905/items=64/stock-repeat-2        	       4	  37823456 ns/op	 360.57 MB/s	32555352 B/op	      10 allocs/op
+BenchmarkMA335Envelope/13637905/items=64/stock-repeat-2        	       4	  41279286 ns/op	 330.38 MB/s	32555352 B/op	      10 allocs/op
+BenchmarkMA335Envelope/13637905/items=64/stock-repeat-2        	       3	  36359999 ns/op	 375.08 MB/s	38860554 B/op	      12 allocs/op
+BenchmarkMA335Envelope/13637905/items=64/stock-repeat-2        	       3	  46924923 ns/op	 290.63 MB/s	38860554 B/op	      12 allocs/op
+BenchmarkMA335Envelope/13637905/items=64/stock-repeat-2        	       3	  44484920 ns/op	 306.57 MB/s	38860554 B/op	      12 allocs/op
+PASS
+ok  	command-line-arguments	13.114s

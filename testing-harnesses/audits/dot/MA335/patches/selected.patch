@@ -1,0 +1,103 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -51499,9 +51499,10 @@
+ }
+ 
+ type nativeBatchItem struct {
+-	Status       int             `json:"status"`
+-	Body         json.RawMessage `json:"body"`
+-	IdentityOnly bool            `json:"identity_only,omitempty"`
++	Status        int             `json:"status"`
++	Body          json.RawMessage `json:"body"`
++	IdentityOnly  bool            `json:"identity_only,omitempty"`
++	canonicalJSON bool            // set only by the internal owned JSON renderer
+ }
+ 
+ type nativeBatchMissing struct {
+@@ -51530,6 +51531,7 @@
+ 
+ func (w *nativeBatchWriter) Write(body []byte) (int, error) {
+ 	w.WriteHeader(http.StatusOK)
++	w.item.canonicalJSON = false
+ 	if len(body) > maxNativeBatchBytes-len(w.item.Body) {
+ 		w.item.Status = http.StatusRequestEntityTooLarge
+ 		w.item.Body = json.RawMessage(`{"code":"BatchTooLarge","message":"one descriptor exceeded the response limit"}`)
+@@ -51546,11 +51548,60 @@
+ 	w.WriteHeader(status)
+ 	if len(w.item.Body) == 0 && len(data) <= maxNativeBatchBytes {
+ 		w.item.Body = data
++		w.item.canonicalJSON = true
+ 		return
+ 	}
+ 	_, _ = w.Write(data)
+ }
+ 
++// marshalNativeCaptured335 joins only compact JSON values produced by
++// writeSyncJSON. Keep the standard encoder for small, unowned, or unexpected
++// replies; its syntax checks and fallback errors then remain authoritative.
++func marshalNativeCaptured335(reply nativeBatchEnvelope[nativeBatchItem]) ([]byte, bool) {
++	if len(reply.Items) == 0 || len(reply.Items) > maxNativeBatchObjects {
++		return nil, false
++	}
++	total := 0
++	for _, item := range reply.Items {
++		if !item.canonicalJSON || len(item.Body) == 0 || len(item.Body) > maxNativeBatchBytes-total {
++			return nil, false
++		}
++		total += len(item.Body)
++	}
++	if total < 64<<10 {
++		return nil, false
++	}
++	out := make([]byte, 0, total+64*len(reply.Items)+48)
++	out = append(out, `{"version":`...)
++	out = strconv.AppendInt(out, int64(reply.Version), 10)
++	out = append(out, `,"items":[`...)
++	for i, item := range reply.Items {
++		if i != 0 {
++			out = append(out, ',')
++		}
++		out = append(out, `{"status":`...)
++		out = strconv.AppendInt(out, int64(item.Status), 10)
++		out = append(out, `,"body":`...)
++		out = append(out, item.Body...)
++		if item.IdentityOnly {
++			out = append(out, `,"identity_only":true`...)
++		}
++		out = append(out, '}')
++	}
++	return append(out, ']', '}'), true
++}
++
++func writeNativeCaptured335(w http.ResponseWriter, reply nativeBatchEnvelope[nativeBatchItem]) {
++	data, done := marshalNativeCaptured335(reply)
++	if !done {
++		writeSyncJSON(w, http.StatusOK, reply)
++		return
++	}
++	w.Header().Set("Content-Type", "application/json")
++	w.WriteHeader(http.StatusOK)
++	_, _ = w.Write(data)
++}
++
+ func decodeNativeBatch[T any](body []byte, limit int) ([]T, error) {
+ 	var envelope nativeBatchEnvelope[T]
+ 	if err := json.Unmarshal(body, &envelope); err != nil {
+@@ -51606,7 +51657,7 @@
+ 			}
+ 			reply.Items[i] = captured.item
+ 		}
+-		writeSyncJSON(w, http.StatusOK, reply)
++		writeNativeCaptured335(w, reply)
+ 	case nativeBatchNegotiate:
+ 		items, err := decodeNativeBatch[syncChunkDescriptor](body, maxSyncBatchDescriptors)
+ 		if err != nil {
+@@ -51659,7 +51710,7 @@
+ 			}
+ 			reply.Items[i] = captured.item
+ 		})
+-		writeSyncJSON(w, http.StatusOK, reply)
++		writeNativeCaptured335(w, reply)
+ 	default:
+ 		writeSyncError(w, http.StatusNotFound, "UnknownOperation", "unknown native batch operation")
+ 	}

@@ -1,0 +1,8 @@
+# MA335: assemble large native envelopes from already canonical captures
+Each native batch item is already marshaled to compact valid JSON. For sufficiently large replies, use one sized append buffer rather than asking the general JSON encoder to scan, escape, and grow an envelope around the same owned bytes. The route, item field order, signed request verification and response limits are unchanged. Only explicitly owned canonical item bodies are eligible; small, unowned and otherwise unexpected replies retain the standard encoder and its errors.
+
+- Exact serialized bytes and status/header parity across thresholds, Unicode and HTML escapes, projected/unprojected replies and unusual status values. The borrowed writer still goes through the generic encoder, including its 500 behavior for invalid nested JSON. No bypass of decoding or digest verification.
+- At a 13.64 MB prepared envelope, stock medians 49.0 ms and 38.86 MB allocated; repeated stock 41.3 ms and 38.86 MB. Single-copy assembly 1.76 ms and 13.65 MB. Smaller 1.71 MB envelope cut isolated time from 4.14 to 0.14 ms but not allocation volume (both ~1.71 MB). These results measure envelope assembly, not network or manifest costs.
+- In 45 real signed native mixed-window trials with exact 12 unchanged objects and one conditional publication, cumulative allocation fell from ~81.84–85.81 MB to 57.37–59.30 MB. The forced-GC harness wall was ~104–118→86–92 ms; it is not ordinary-operation latency. Live heap at the commit barrier was close to stock. Source responses still contain every original row.
+
+Targeted native/canonical byte and ownership tests passed under race; standalone vet/build passed.
