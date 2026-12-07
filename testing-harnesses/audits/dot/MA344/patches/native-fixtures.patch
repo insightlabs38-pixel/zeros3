@@ -1,0 +1,42 @@
+--- a/zeros3_p3_reference_test.go
++++ b/zeros3_p3_reference_test.go
+@@ -131,14 +131,17 @@
+ 	}
+ 	// The optional representation of a live manifest is part of the same root:
+ 	// its chunks are wanted (and observed) beside the manifest's own.
+-	rctx := s.newRepReachCtx(&res, 0)
++	rctx := s.newRepReachCtx(&res, nil)
+ 	ordinals := map[string]int32{}
+ 	wantRep := func(scope rootScope, bucket, key, uuid string, man manifestV1) {
+ 		ordinal, seen := ordinals[uuid]
+ 		if !seen {
+ 			ordinal = int32(len(ordinals))
+ 			ordinals[uuid] = ordinal
+-			rctx.byOrdinal = append(rctx.byOrdinal, nil)
++			rctx.state = append(rctx.state, 0)
++			if rctx.byOrdinal != nil {
++				rctx.byOrdinal = append(rctx.byOrdinal, nil)
++			}
+ 		}
+ 		rctx.observe(ordinal, uuid, man, func(chunks []chunkRef) { want(scope, bucket, key, chunks) })
+ 	}
+--- a/ma342_rep_test.go
++++ b/ma342_rep_test.go
+@@ -16,7 +16,7 @@
+ 		t.Fatal("empty representation store required")
+ 	}
+ 	var rr reachabilityResult
+-	rc := st.newRepReachCtx(&rr, 2)
++	rc := st.newRepReachCtx(&rr, make([]uint8, 2))
+ 	m := manifestV1{}
+ 	if rc.closureOf(0, a, m) != nil || len(rr.Issues) != 0 {
+ 		t.Fatal("first absent result")
+@@ -36,7 +36,7 @@
+ 		t.Fatal("cached absence was not preserved")
+ 	}
+ 	for i := 0; i < 3; i++ {
+-		if rc.closureOf(1, b, m) != nil || len(rr.Issues) != 1 || rr.RepFaults[b] == "" {
++		if rc.closureOf(1, b, m) != nil || len(rr.Issues) != 1 || rc.byOrdinal != nil || rr.RepFaults[b] == "" {
+ 			t.Fatal(i, rr.Issues)
+ 		}
+ 	}

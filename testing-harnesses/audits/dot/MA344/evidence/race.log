@@ -1,0 +1,38 @@
+=== RUN   TestMA342RepresentationFirstObservationPinned
+--- PASS: TestMA342RepresentationFirstObservationPinned (0.03s)
+=== RUN   TestP3_ReachabilityMatchesReference_Healthy
+=== RUN   TestP3_ReachabilityMatchesReference_Healthy/loose
+=== RUN   TestP3_ReachabilityMatchesReference_Healthy/production
+--- PASS: TestP3_ReachabilityMatchesReference_Healthy (4.73s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Healthy/loose (2.74s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Healthy/production (1.99s)
+=== RUN   TestRepSharedChildHeightIndependentOfRootOrder
+--- PASS: TestRepSharedChildHeightIndependentOfRootOrder (0.00s)
+=== RUN   TestRepSharedChildStoredOnceAndLiveness
+--- PASS: TestRepSharedChildStoredOnceAndLiveness (0.00s)
+=== RUN   TestRepLiveRootFaultsFailClosed
+=== RUN   TestRepLiveRootFaultsFailClosed/root_points_at_another_representation
+=== RUN   TestRepLiveRootFaultsFailClosed/empty
+=== RUN   TestRepLiveRootFaultsFailClosed/filed_under_another_manifest
+=== RUN   TestRepLiveRootFaultsFailClosed/wrong_object_size
+=== RUN   TestRepLiveRootFaultsFailClosed/bit_flip
+=== RUN   TestRepLiveRootFaultsFailClosed/truncated
+=== RUN   TestRepLiveRootFaultsFailClosed/names_a_different_object
+=== RUN   TestRepLiveRootFaultsFailClosed/representation_object_missing
+=== RUN   TestRepLiveRootFaultsFailClosed/component_missing
+--- PASS: TestRepLiveRootFaultsFailClosed (25.99s)
+    --- PASS: TestRepLiveRootFaultsFailClosed/root_points_at_another_representation (2.90s)
+    --- PASS: TestRepLiveRootFaultsFailClosed/empty (2.66s)
+    --- PASS: TestRepLiveRootFaultsFailClosed/filed_under_another_manifest (2.70s)
+    --- PASS: TestRepLiveRootFaultsFailClosed/wrong_object_size (2.09s)
+    --- PASS: TestRepLiveRootFaultsFailClosed/bit_flip (2.11s)
+    --- PASS: TestRepLiveRootFaultsFailClosed/truncated (2.42s)
+    --- PASS: TestRepLiveRootFaultsFailClosed/names_a_different_object (2.91s)
+    --- PASS: TestRepLiveRootFaultsFailClosed/representation_object_missing (3.91s)
+    --- PASS: TestRepLiveRootFaultsFailClosed/component_missing (4.26s)
+=== RUN   TestRepSharedChildAcrossFormatsAndRootLifecycle
+--- PASS: TestRepSharedChildAcrossFormatsAndRootLifecycle (1.29s)
+=== RUN   TestRepOffModeMaintenanceKeepsRoots
+--- PASS: TestRepOffModeMaintenanceKeepsRoots (1.25s)
+PASS
+ok  	zeros3	34.418s

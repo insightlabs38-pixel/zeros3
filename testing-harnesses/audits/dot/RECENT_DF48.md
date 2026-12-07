@@ -10,3 +10,5 @@
 - MA342 replaces UUID-keyed transient representation memo membership with exact existing per-scan ordinals. Raw selected SHA-256 90bc53918320c770ae26aba128cd3d2ec5b0de2b6924cae837122e3ee212c75d. Apply [MA342](MA342/patches/selected.patch) after MA341.
 
 - MA343 streams retained namespace history directly into final reachability steps when no placement observer is attached. Raw selected SHA-256 5cbf0d9792abcea7b37ac9f0982f2f48b6abf8fb9c62eece3302ee50ba8eacb3. Apply [MA343](MA343/patches/selected.patch) after MA342.
+
+- MA344 keeps exact seen flags together and allocates representation pointers only after a positive closure. Raw selected SHA-256 5912042e68b3c92e91ccd3535fd81c483f7fc8e947170f7343b73dba502f35c4. Apply [MA344](MA344/patches/selected.patch) after MA343.

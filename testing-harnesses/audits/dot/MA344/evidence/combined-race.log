@@ -1,0 +1,30 @@
+=== RUN   TestMA342RepresentationFirstObservationPinned
+--- PASS: TestMA342RepresentationFirstObservationPinned (0.01s)
+=== RUN   TestP3_ReachabilityMatchesReference_Healthy
+=== RUN   TestP3_ReachabilityMatchesReference_Healthy/loose
+=== RUN   TestP3_ReachabilityMatchesReference_Healthy/production
+--- PASS: TestP3_ReachabilityMatchesReference_Healthy (1.96s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Healthy/loose (1.16s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Healthy/production (0.80s)
+=== RUN   TestRepLiveRootFaultsFailClosed
+=== RUN   TestRepLiveRootFaultsFailClosed/bit_flip
+=== RUN   TestRepLiveRootFaultsFailClosed/truncated
+=== RUN   TestRepLiveRootFaultsFailClosed/empty
+=== RUN   TestRepLiveRootFaultsFailClosed/filed_under_another_manifest
+=== RUN   TestRepLiveRootFaultsFailClosed/wrong_object_size
+=== RUN   TestRepLiveRootFaultsFailClosed/representation_object_missing
+=== RUN   TestRepLiveRootFaultsFailClosed/names_a_different_object
+=== RUN   TestRepLiveRootFaultsFailClosed/component_missing
+=== RUN   TestRepLiveRootFaultsFailClosed/root_points_at_another_representation
+--- PASS: TestRepLiveRootFaultsFailClosed (21.31s)
+    --- PASS: TestRepLiveRootFaultsFailClosed/bit_flip (1.57s)
+    --- PASS: TestRepLiveRootFaultsFailClosed/truncated (1.80s)
+    --- PASS: TestRepLiveRootFaultsFailClosed/empty (1.56s)
+    --- PASS: TestRepLiveRootFaultsFailClosed/filed_under_another_manifest (1.98s)
+    --- PASS: TestRepLiveRootFaultsFailClosed/wrong_object_size (2.29s)
+    --- PASS: TestRepLiveRootFaultsFailClosed/representation_object_missing (3.86s)
+    --- PASS: TestRepLiveRootFaultsFailClosed/names_a_different_object (2.74s)
+    --- PASS: TestRepLiveRootFaultsFailClosed/component_missing (3.35s)
+    --- PASS: TestRepLiveRootFaultsFailClosed/root_points_at_another_representation (2.14s)
+PASS
+ok  	zeros3	24.329s

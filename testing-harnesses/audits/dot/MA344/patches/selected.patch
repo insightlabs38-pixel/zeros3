@@ -1,0 +1,76 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -33582,8 +33582,8 @@
+ 
+ 	// Stage 3: merge in enumeration order.
+ 	tbl := newDigestTable(len(uniq))
+-	seenManifest := make([]bool, len(uniq))
+-	rctx := s.newRepReachCtx(&res, len(uniq))
++	manifestState := make([]uint8, len(uniq))
++	rctx := s.newRepReachCtx(&res, manifestState)
+ 	actx := s.newAuthReachCtx(&res)
+ 	if o.dependencies && res.authPresent {
+ 		res.authRoots = make(map[[32]byte]bool)
+@@ -33659,8 +33659,8 @@
+ 					}
+ 					return "manifest " + st.uuid + " hash mismatch"
+ 				}
+-				if !seenManifest[ui] {
+-					seenManifest[ui] = true
++				if manifestState[ui]&manifestChecked344 == 0 {
++					manifestState[ui] |= manifestChecked344
+ 					for _, iss := range v.issues {
+ 						res.addIssue(iss.Kind, st.subject(), iss.Detail)
+ 					}
+@@ -74365,16 +74365,20 @@
+ type repReachCtx struct {
+ 	s         *Store
+ 	res       *reachabilityResult
+-	byOrdinal []*repClosure // nil: unseen; &repAbsent342: previously absent or faulty
++	state     []uint8       // shared with the scan; independent bits for check and representation
++	byOrdinal []*repClosure // allocated only on the first positive closure
+ 	byRep     map[[32]byte]*repClosure
+ 	seen      map[[32]byte]struct{} // logical objects already counted, across roots
+ 	chunks    map[[32]byte]struct{} // physical chunks already counted
+ }
+ 
+-var repAbsent342 repClosure
++const (
++	manifestChecked344 = 1 << iota
++	representationObserved344
++)
+ 
+-func (s *Store) newRepReachCtx(res *reachabilityResult, manifests int) *repReachCtx {
+-	return &repReachCtx{s: s, res: res, byOrdinal: make([]*repClosure, manifests), byRep: map[[32]byte]*repClosure{},
++func (s *Store) newRepReachCtx(res *reachabilityResult, state []uint8) *repReachCtx {
++	return &repReachCtx{s: s, res: res, state: state, byRep: map[[32]byte]*repClosure{},
+ 		seen: map[[32]byte]struct{}{}, chunks: map[[32]byte]struct{}{}}
+ }
+ 
+@@ -74427,17 +74431,20 @@
+ // manifest, nil when it has none or the root cannot be trusted (in which case
+ // an issue was recorded: destructive maintenance fails closed on it).
+ func (rc *repReachCtx) closureOf(ordinal int32, uuid string, man manifestV1) (cl *repClosure) {
+-	if cl = rc.byOrdinal[ordinal]; cl != nil {
+-		if cl == &repAbsent342 {
++	if rc.state[ordinal]&representationObserved344 != 0 {
++		if rc.byOrdinal == nil {
+ 			return nil
+ 		}
+-		return cl
++		return rc.byOrdinal[ordinal]
+ 	}
+-	// A manifest's first result is authoritative within this scan, including
+-	// a negative result observed while roots were not published yet.
+-	rc.byOrdinal[ordinal] = &repAbsent342
++	// Preserve the first result even when it is negative and no positive
++	// table is allocated yet; the publishing flag can change within a mark.
++	rc.state[ordinal] |= representationObserved344
+ 	defer func() {
+ 		if cl != nil {
++			if rc.byOrdinal == nil {
++				rc.byOrdinal = make([]*repClosure, len(rc.state))
++			}
+ 			rc.byOrdinal[ordinal] = cl
+ 		}
+ 	}()
