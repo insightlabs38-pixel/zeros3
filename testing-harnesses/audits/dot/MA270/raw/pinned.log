@@ -1,0 +1,38 @@
+=== RUN   TestMA270ReplayEpochRetirement
+MA270 mode=0 pinned=0 afterpurge=262144 final=262144 stale=6
+MA270 mode=0 pinned=1 afterpurge=262144 final=262144 stale=6
+MA270 mode=0 pinned=2 afterpurge=262144 final=262144 stale=7
+MA270 mode=0 pinned=3 afterpurge=262144 final=262144 stale=7
+MA270 mode=0 pinned=4 afterpurge=262144 final=262144 stale=6
+MA270 mode=1 pinned=0 afterpurge=0 final=65536 stale=0
+MA270 mode=1 pinned=1 afterpurge=32768 final=65536 stale=0
+MA270 mode=1 pinned=2 afterpurge=65536 final=65536 stale=0
+MA270 mode=1 pinned=3 afterpurge=98304 final=65536 stale=0
+MA270 mode=1 pinned=4 afterpurge=131072 final=65536 stale=0
+--- PASS: TestMA270ReplayEpochRetirement (0.00s)
+=== RUN   TestMA270ReplayEpochRetirement
+MA270 mode=0 pinned=0 afterpurge=262144 final=262144 stale=6
+MA270 mode=0 pinned=1 afterpurge=262144 final=262144 stale=7
+MA270 mode=0 pinned=2 afterpurge=262144 final=262144 stale=6
+MA270 mode=0 pinned=3 afterpurge=262144 final=262144 stale=6
+MA270 mode=0 pinned=4 afterpurge=262144 final=262144 stale=7
+MA270 mode=1 pinned=0 afterpurge=0 final=65536 stale=0
+MA270 mode=1 pinned=1 afterpurge=32768 final=65536 stale=0
+MA270 mode=1 pinned=2 afterpurge=65536 final=65536 stale=0
+MA270 mode=1 pinned=3 afterpurge=98304 final=65536 stale=0
+MA270 mode=1 pinned=4 afterpurge=131072 final=65536 stale=0
+--- PASS: TestMA270ReplayEpochRetirement (0.00s)
+=== RUN   TestMA270ReplayEpochRetirement
+MA270 mode=0 pinned=0 afterpurge=262144 final=262144 stale=6
+MA270 mode=0 pinned=1 afterpurge=262144 final=262144 stale=6
+MA270 mode=0 pinned=2 afterpurge=262144 final=262144 stale=7
+MA270 mode=0 pinned=3 afterpurge=262144 final=262144 stale=7
+MA270 mode=0 pinned=4 afterpurge=262144 final=262144 stale=7
+MA270 mode=1 pinned=0 afterpurge=0 final=65536 stale=0
+MA270 mode=1 pinned=1 afterpurge=32768 final=65536 stale=0
+MA270 mode=1 pinned=2 afterpurge=65536 final=65536 stale=0
+MA270 mode=1 pinned=3 afterpurge=98304 final=65536 stale=0
+MA270 mode=1 pinned=4 afterpurge=131072 final=65536 stale=0
+--- PASS: TestMA270ReplayEpochRetirement (0.00s)
+PASS
+ok  	command-line-arguments	1.019s
