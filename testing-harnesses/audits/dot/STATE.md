@@ -1,5 +1,5 @@
 # Audit checkpoint
-- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T07:59:53Z; lease until 2026-12-07T08:44:53Z.
+- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T08:03:28Z; lease until 2026-12-07T08:48:28Z.
 - MA374 and MA375 map/ordinal planning environments tested; validating monotone branch against native bundles.
 - MA380 native page revision allocation complete; exploring small logical pages over a consolidated physical layout.
 - LR203 and LR204 reproduce native physical packed-page economics and retention.
@@ -7,7 +7,6 @@
 - LR204 compression leaves a hot scan penalty, so retain raw for that lane and price lifetime/segment granularity next.
 - LR205 retention geometry complete; testing actual native selective rewrites without retiring source packs.
 - MA383 native replacements retain exact roots and price real file allocation; publication/reclaim ordering not implemented.
-- Selected MA382 on closed DF48: bfd298f89f861a4cceae489c3b4c49c9cb70b9a0bde18fda537238f80c38a809.
 - DF49 h49 passed but active sweeps remain; transfer guard updated.
 - MA384/385 initial pack publication/lease proof recorded; generation revalidation and concurrent roots are next.
 - MA386 exact generation recheck proved in native/race; MA387 parallel fsync evidence retained without default.
@@ -17,3 +16,4 @@
 - Optimizer cache and apply transition scope recorded; exact MA392/394 clean candidate in final gates.
 - MA396 isolated prep order optimization validated with native DF32; MA395 quantifying generated producer identity changes.
 - MA397 real plan-cache frame storage measured; MA398 preserved full read/hash while avoiding repeat singleton decoding.
+- Selected combined MA392/394/395 on closed DF48: 0297d9f08304f28eca52398beae9fe8c427b6489ea05f8d673072172c727e1e7. Exact producer identity, native, race and static gates passed.

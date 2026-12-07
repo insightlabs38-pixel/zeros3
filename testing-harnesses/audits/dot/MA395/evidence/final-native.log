@@ -1,0 +1,96 @@
+=== RUN   TestMA392ExactRankCursor
+=== RUN   TestMA392ExactRankCursor/full
+    ma392_plan_cache_rank_cursor_test.go:101: MA392 full mode 0 names 2048 evicted 1995 rejected 53 elapsed_us 18267
+    ma392_plan_cache_rank_cursor_test.go:103: MA392 full mode 2 names 2048 evicted 1995 rejected 53 elapsed_us 7308
+    ma392_plan_cache_rank_cursor_test.go:101: MA392 full mode 0 names 8192 evicted 7978 rejected 214 elapsed_us 158317
+    ma392_plan_cache_rank_cursor_test.go:103: MA392 full mode 2 names 8192 evicted 7978 rejected 214 elapsed_us 32269
+=== RUN   TestMA392ExactRankCursor/mixed
+    ma392_plan_cache_rank_cursor_test.go:101: MA392 mixed mode 0 names 2048 evicted 1764 rejected 284 elapsed_us 19288
+    ma392_plan_cache_rank_cursor_test.go:103: MA392 mixed mode 2 names 2048 evicted 1764 rejected 284 elapsed_us 9793
+    ma392_plan_cache_rank_cursor_test.go:101: MA392 mixed mode 0 names 8192 evicted 7058 rejected 1134 elapsed_us 237124
+    ma392_plan_cache_rank_cursor_test.go:103: MA392 mixed mode 2 names 8192 evicted 7058 rejected 1134 elapsed_us 49374
+=== RUN   TestMA392ExactRankCursor/blocked
+    ma392_plan_cache_rank_cursor_test.go:101: MA392 blocked mode 0 names 2048 evicted 0 rejected 2048 elapsed_us 78398
+    ma392_plan_cache_rank_cursor_test.go:103: MA392 blocked mode 2 names 2048 evicted 0 rejected 2048 elapsed_us 378
+    ma392_plan_cache_rank_cursor_test.go:101: MA392 blocked mode 0 names 8192 evicted 0 rejected 8192 elapsed_us 1645635
+    ma392_plan_cache_rank_cursor_test.go:103: MA392 blocked mode 2 names 8192 evicted 0 rejected 8192 elapsed_us 600
+--- PASS: TestMA392ExactRankCursor (3.15s)
+    --- PASS: TestMA392ExactRankCursor/full (0.45s)
+    --- PASS: TestMA392ExactRankCursor/mixed (0.54s)
+    --- PASS: TestMA392ExactRankCursor/blocked (2.15s)
+=== RUN   TestMA394StatusIndex
+=== RUN   TestMA394StatusIndex/32
+    ma394_optimize_status_index_test.go:70: MA394 rows 32 scan true i 0 allocated_B 4512 elapsed_us 13
+    ma394_optimize_status_index_test.go:70: MA394 rows 32 scan false i 1 allocated_B 4512 elapsed_us 14
+    ma394_optimize_status_index_test.go:70: MA394 rows 32 scan false i 2 allocated_B 4512 elapsed_us 7
+    ma394_optimize_status_index_test.go:70: MA394 rows 32 scan true i 3 allocated_B 4512 elapsed_us 7
+    ma394_optimize_status_index_test.go:70: MA394 rows 32 scan true i 4 allocated_B 4512 elapsed_us 6
+    ma394_optimize_status_index_test.go:70: MA394 rows 32 scan false i 5 allocated_B 4512 elapsed_us 10
+=== RUN   TestMA394StatusIndex/2048
+    ma394_optimize_status_index_test.go:70: MA394 rows 2048 scan true i 0 allocated_B 387488 elapsed_us 13987
+    ma394_optimize_status_index_test.go:70: MA394 rows 2048 scan false i 1 allocated_B 109728 elapsed_us 264
+    ma394_optimize_status_index_test.go:70: MA394 rows 2048 scan false i 2 allocated_B 109728 elapsed_us 243
+    ma394_optimize_status_index_test.go:70: MA394 rows 2048 scan true i 3 allocated_B 387488 elapsed_us 13807
+    ma394_optimize_status_index_test.go:70: MA394 rows 2048 scan true i 4 allocated_B 387488 elapsed_us 14344
+    ma394_optimize_status_index_test.go:70: MA394 rows 2048 scan false i 5 allocated_B 109728 elapsed_us 308
+=== RUN   TestMA394StatusIndex/8192
+    ma394_optimize_status_index_test.go:70: MA394 rows 8192 scan true i 0 allocated_B 1547776 elapsed_us 256691
+    ma394_optimize_status_index_test.go:70: MA394 rows 8192 scan false i 1 allocated_B 437376 elapsed_us 1421
+    ma394_optimize_status_index_test.go:70: MA394 rows 8192 scan false i 2 allocated_B 437376 elapsed_us 1548
+    ma394_optimize_status_index_test.go:70: MA394 rows 8192 scan true i 3 allocated_B 1547776 elapsed_us 274161
+    ma394_optimize_status_index_test.go:70: MA394 rows 8192 scan true i 4 allocated_B 1547776 elapsed_us 534482
+    ma394_optimize_status_index_test.go:70: MA394 rows 8192 scan false i 5 allocated_B 437376 elapsed_us 4813
+--- PASS: TestMA394StatusIndex (1.27s)
+    --- PASS: TestMA394StatusIndex/32 (0.00s)
+    --- PASS: TestMA394StatusIndex/2048 (0.06s)
+    --- PASS: TestMA394StatusIndex/8192 (1.21s)
+=== RUN   TestMA395SplitProducerClosures
+    ma395_producer_invalidation_cost_test.go:42: MA395 C cache_changed=false report_changed=false combined_changed=false generated_matches=true
+    ma395_producer_invalidation_cost_test.go:42: MA395 D cache_changed=true report_changed=false combined_changed=true generated_matches=true
+    ma395_producer_invalidation_cost_test.go:42: MA395 E cache_changed=true report_changed=false combined_changed=true generated_matches=true
+    ma395_producer_invalidation_cost_test.go:42: MA395 F cache_changed=false report_changed=false combined_changed=false generated_matches=true
+    ma395_producer_invalidation_cost_test.go:42: MA395 K cache_changed=false report_changed=false combined_changed=false generated_matches=true
+    ma395_producer_invalidation_cost_test.go:42: MA395 L cache_changed=false report_changed=false combined_changed=false generated_matches=true
+    ma395_producer_invalidation_cost_test.go:42: MA395 N cache_changed=false report_changed=false combined_changed=false generated_matches=true
+    ma395_producer_invalidation_cost_test.go:42: MA395 O cache_changed=true report_changed=false combined_changed=true generated_matches=true
+    ma395_producer_invalidation_cost_test.go:42: MA395 P cache_changed=true report_changed=false combined_changed=true generated_matches=true
+    ma395_producer_invalidation_cost_test.go:42: MA395 R cache_changed=true report_changed=false combined_changed=true generated_matches=true
+    ma395_producer_invalidation_cost_test.go:42: MA395 S cache_changed=true report_changed=false combined_changed=true generated_matches=true
+--- PASS: TestMA395SplitProducerClosures (15.71s)
+=== RUN   TestMA395ProducerInvalidationCost
+    ma395_producer_invalidation_cost_test.go:90: MA395 run 0 phase old_fill elapsed_us 226667 encodes 54 feature_H_M 0 10 option_H_M 0 18 estimate_H_M 0 4 files_written 38 bytes_written 233328
+    ma395_producer_invalidation_cost_test.go:90: MA395 run 0 phase old_warm elapsed_us 3345 encodes 0 feature_H_M 10 0 option_H_M 18 0 estimate_H_M 0 0 files_written 0 bytes_written 0
+    ma395_producer_invalidation_cost_test.go:90: MA395 run 0 phase new_first elapsed_us 100161 encodes 54 feature_H_M 10 0 option_H_M 0 18 estimate_H_M 0 4 files_written 28 bytes_written 7832
+    ma395_producer_invalidation_cost_test.go:90: MA395 run 0 phase new_warm elapsed_us 3106 encodes 0 feature_H_M 10 0 option_H_M 18 0 estimate_H_M 0 0 files_written 0 bytes_written 0
+    ma395_producer_invalidation_cost_test.go:90: MA395 run 1 phase old_fill elapsed_us 144895 encodes 54 feature_H_M 0 10 option_H_M 0 18 estimate_H_M 0 4 files_written 38 bytes_written 233328
+    ma395_producer_invalidation_cost_test.go:90: MA395 run 1 phase old_warm elapsed_us 4676 encodes 0 feature_H_M 10 0 option_H_M 18 0 estimate_H_M 0 0 files_written 0 bytes_written 0
+    ma395_producer_invalidation_cost_test.go:90: MA395 run 1 phase new_first elapsed_us 99620 encodes 54 feature_H_M 10 0 option_H_M 0 18 estimate_H_M 0 4 files_written 28 bytes_written 7832
+    ma395_producer_invalidation_cost_test.go:90: MA395 run 1 phase new_warm elapsed_us 3108 encodes 0 feature_H_M 10 0 option_H_M 18 0 estimate_H_M 0 0 files_written 0 bytes_written 0
+    ma395_producer_invalidation_cost_test.go:90: MA395 run 2 phase old_fill elapsed_us 140894 encodes 54 feature_H_M 0 10 option_H_M 0 18 estimate_H_M 0 4 files_written 38 bytes_written 233328
+    ma395_producer_invalidation_cost_test.go:90: MA395 run 2 phase old_warm elapsed_us 4361 encodes 0 feature_H_M 10 0 option_H_M 18 0 estimate_H_M 0 0 files_written 0 bytes_written 0
+    ma395_producer_invalidation_cost_test.go:90: MA395 run 2 phase new_first elapsed_us 107835 encodes 54 feature_H_M 10 0 option_H_M 0 18 estimate_H_M 0 4 files_written 28 bytes_written 7832
+    ma395_producer_invalidation_cost_test.go:90: MA395 run 2 phase new_warm elapsed_us 4530 encodes 0 feature_H_M 10 0 option_H_M 18 0 estimate_H_M 0 0 files_written 0 bytes_written 0
+--- PASS: TestMA395ProducerInvalidationCost (0.94s)
+=== RUN   TestDF24PlanCacheExact
+--- PASS: TestDF24PlanCacheExact (1.81s)
+=== RUN   TestDF24PlanCacheApplyEquivalent
+--- PASS: TestDF24PlanCacheApplyEquivalent (0.54s)
+=== RUN   TestDF24PlanCacheDamage
+--- PASS: TestDF24PlanCacheDamage (0.66s)
+=== RUN   TestDF24PlanCacheEvict
+--- PASS: TestDF24PlanCacheEvict (0.62s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:151: K: 3465 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:151: L: 3465 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:151: E: 153 declarations, digest c19df39dc2060079, escapes []
+    zeros3_df45_test.go:151: O: 535 declarations, digest 2c4e8e454ba73a9a, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:151: N: 3489 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:151: C: 121 declarations, digest b4f5f22b5e139227, escapes []
+    zeros3_df45_test.go:151: S: 155 declarations, digest a59c44f0995639f9, escapes []
+    zeros3_df45_test.go:151: D: 153 declarations, digest c19df39dc2060079, escapes []
+    zeros3_df45_test.go:151: R: 69 declarations, digest 56b5639e9255236b, escapes []
+    zeros3_df45_test.go:151: F: 3983 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:151: P: 536 declarations, digest 2c4e8e454ba73a9a, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+--- PASS: TestDF45ProducerIdentity (3.72s)
+PASS
+ok  	zeros3	28.446s

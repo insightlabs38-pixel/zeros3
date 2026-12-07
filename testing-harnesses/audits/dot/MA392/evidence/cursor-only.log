@@ -1,0 +1,42 @@
+=== RUN   TestMA392ExactRankCursor
+=== RUN   TestMA392ExactRankCursor/full
+    ma392_plan_cache_rank_cursor_test.go:93: MA392 full mode 0 names 2048 visits 2138229 evicted 2009 rejected 39 elapsed_us 24064
+    ma392_plan_cache_rank_cursor_test.go:94: MA392 full mode 1 names 2048 visits 6066 evicted 2009 rejected 39 elapsed_us 7219
+    ma392_plan_cache_rank_cursor_test.go:93: MA392 full mode 0 names 8192 visits 34193563 evicted 8037 rejected 155 elapsed_us 374230
+    ma392_plan_cache_rank_cursor_test.go:94: MA392 full mode 1 names 8192 visits 24266 evicted 8037 rejected 155 elapsed_us 33314
+=== RUN   TestMA392ExactRankCursor/mixed
+    ma392_plan_cache_rank_cursor_test.go:93: MA392 mixed mode 0 names 2048 visits 2175247 evicted 1768 rejected 280 elapsed_us 29069
+    ma392_plan_cache_rank_cursor_test.go:94: MA392 mixed mode 1 names 2048 visits 9063 evicted 1768 rejected 280 elapsed_us 7068
+    ma392_plan_cache_rank_cursor_test.go:93: MA392 mixed mode 0 names 8192 visits 34789892 evicted 7069 rejected 1123 elapsed_us 409671
+    ma392_plan_cache_rank_cursor_test.go:94: MA392 mixed mode 1 names 8192 visits 36242 evicted 7069 rejected 1123 elapsed_us 29463
+=== RUN   TestMA392ExactRankCursor/blocked
+    ma392_plan_cache_rank_cursor_test.go:93: MA392 blocked mode 0 names 2048 visits 4194304 evicted 0 rejected 2048 elapsed_us 150061
+    ma392_plan_cache_rank_cursor_test.go:94: MA392 blocked mode 1 names 2048 visits 4196352 evicted 0 rejected 2048 elapsed_us 84611
+    ma392_plan_cache_rank_cursor_test.go:93: MA392 blocked mode 0 names 8192 visits 67108864 evicted 0 rejected 8192 elapsed_us 1465874
+    ma392_plan_cache_rank_cursor_test.go:94: MA392 blocked mode 1 names 8192 visits 67117056 evicted 0 rejected 8192 elapsed_us 1531076
+--- PASS: TestMA392ExactRankCursor (5.26s)
+    --- PASS: TestMA392ExactRankCursor/full (0.72s)
+    --- PASS: TestMA392ExactRankCursor/mixed (0.73s)
+    --- PASS: TestMA392ExactRankCursor/blocked (3.81s)
+=== RUN   TestMA392ExactRankCursor
+=== RUN   TestMA392ExactRankCursor/full
+    ma392_plan_cache_rank_cursor_test.go:93: MA392 full mode 0 names 2048 visits 2138229 evicted 2009 rejected 39 elapsed_us 32301
+    ma392_plan_cache_rank_cursor_test.go:94: MA392 full mode 1 names 2048 visits 6066 evicted 2009 rejected 39 elapsed_us 6828
+    ma392_plan_cache_rank_cursor_test.go:93: MA392 full mode 0 names 8192 visits 34193563 evicted 8037 rejected 155 elapsed_us 357124
+    ma392_plan_cache_rank_cursor_test.go:94: MA392 full mode 1 names 8192 visits 24266 evicted 8037 rejected 155 elapsed_us 32872
+=== RUN   TestMA392ExactRankCursor/mixed
+    ma392_plan_cache_rank_cursor_test.go:93: MA392 mixed mode 0 names 2048 visits 2175247 evicted 1768 rejected 280 elapsed_us 31070
+    ma392_plan_cache_rank_cursor_test.go:94: MA392 mixed mode 1 names 2048 visits 9063 evicted 1768 rejected 280 elapsed_us 27039
+    ma392_plan_cache_rank_cursor_test.go:93: MA392 mixed mode 0 names 8192 visits 34789892 evicted 7069 rejected 1123 elapsed_us 387498
+    ma392_plan_cache_rank_cursor_test.go:94: MA392 mixed mode 1 names 8192 visits 36242 evicted 7069 rejected 1123 elapsed_us 28198
+=== RUN   TestMA392ExactRankCursor/blocked
+    ma392_plan_cache_rank_cursor_test.go:93: MA392 blocked mode 0 names 2048 visits 4194304 evicted 0 rejected 2048 elapsed_us 83052
+    ma392_plan_cache_rank_cursor_test.go:94: MA392 blocked mode 1 names 2048 visits 4196352 evicted 0 rejected 2048 elapsed_us 96857
+    ma392_plan_cache_rank_cursor_test.go:93: MA392 blocked mode 0 names 8192 visits 67108864 evicted 0 rejected 8192 elapsed_us 1521584
+    ma392_plan_cache_rank_cursor_test.go:94: MA392 blocked mode 1 names 8192 visits 67117056 evicted 0 rejected 8192 elapsed_us 1618601
+--- PASS: TestMA392ExactRankCursor (5.55s)
+    --- PASS: TestMA392ExactRankCursor/full (0.68s)
+    --- PASS: TestMA392ExactRankCursor/mixed (1.07s)
+    --- PASS: TestMA392ExactRankCursor/blocked (3.80s)
+PASS
+ok  	command-line-arguments	10.818s

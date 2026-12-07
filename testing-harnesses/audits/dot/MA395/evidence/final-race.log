@@ -1,0 +1,44 @@
+=== RUN   TestMA392ExactRankCursor
+=== RUN   TestMA392ExactRankCursor/full
+    ma392_plan_cache_rank_cursor_test.go:101: MA392 full mode 0 names 2048 evicted 1995 rejected 53 elapsed_us 159365
+    ma392_plan_cache_rank_cursor_test.go:103: MA392 full mode 2 names 2048 evicted 1995 rejected 53 elapsed_us 25496
+=== RUN   TestMA392ExactRankCursor/mixed
+    ma392_plan_cache_rank_cursor_test.go:101: MA392 mixed mode 0 names 2048 evicted 1764 rejected 284 elapsed_us 193352
+    ma392_plan_cache_rank_cursor_test.go:103: MA392 mixed mode 2 names 2048 evicted 1764 rejected 284 elapsed_us 22658
+=== RUN   TestMA392ExactRankCursor/blocked
+    ma392_plan_cache_rank_cursor_test.go:101: MA392 blocked mode 0 names 2048 evicted 0 rejected 2048 elapsed_us 658041
+    ma392_plan_cache_rank_cursor_test.go:103: MA392 blocked mode 2 names 2048 evicted 0 rejected 2048 elapsed_us 1825
+--- PASS: TestMA392ExactRankCursor (1.63s)
+    --- PASS: TestMA392ExactRankCursor/full (0.34s)
+    --- PASS: TestMA392ExactRankCursor/mixed (0.32s)
+    --- PASS: TestMA392ExactRankCursor/blocked (0.97s)
+=== RUN   TestMA394StatusIndex
+=== RUN   TestMA394StatusIndex/32
+    ma394_optimize_status_index_test.go:70: MA394 rows 32 scan true i 0 allocated_B 4512 elapsed_us 114
+    ma394_optimize_status_index_test.go:70: MA394 rows 32 scan false i 1 allocated_B 4512 elapsed_us 93
+    ma394_optimize_status_index_test.go:70: MA394 rows 32 scan false i 2 allocated_B 4512 elapsed_us 72
+    ma394_optimize_status_index_test.go:70: MA394 rows 32 scan true i 3 allocated_B 4512 elapsed_us 40
+    ma394_optimize_status_index_test.go:70: MA394 rows 32 scan true i 4 allocated_B 4512 elapsed_us 45
+    ma394_optimize_status_index_test.go:70: MA394 rows 32 scan false i 5 allocated_B 4512 elapsed_us 213
+=== RUN   TestMA394StatusIndex/2048
+    ma394_optimize_status_index_test.go:70: MA394 rows 2048 scan true i 0 allocated_B 387488 elapsed_us 37279
+    ma394_optimize_status_index_test.go:70: MA394 rows 2048 scan false i 1 allocated_B 109728 elapsed_us 2285
+    ma394_optimize_status_index_test.go:70: MA394 rows 2048 scan false i 2 allocated_B 109728 elapsed_us 2302
+    ma394_optimize_status_index_test.go:70: MA394 rows 2048 scan true i 3 allocated_B 387488 elapsed_us 35296
+    ma394_optimize_status_index_test.go:70: MA394 rows 2048 scan true i 4 allocated_B 387488 elapsed_us 37143
+    ma394_optimize_status_index_test.go:70: MA394 rows 2048 scan false i 5 allocated_B 109728 elapsed_us 2541
+=== RUN   TestMA394StatusIndex/8192
+    ma394_optimize_status_index_test.go:70: MA394 rows 8192 scan true i 0 allocated_B 1547776 elapsed_us 536357
+    ma394_optimize_status_index_test.go:70: MA394 rows 8192 scan false i 1 allocated_B 437376 elapsed_us 13632
+    ma394_optimize_status_index_test.go:70: MA394 rows 8192 scan false i 2 allocated_B 437376 elapsed_us 12433
+    ma394_optimize_status_index_test.go:70: MA394 rows 8192 scan true i 3 allocated_B 1547776 elapsed_us 573979
+    ma394_optimize_status_index_test.go:70: MA394 rows 8192 scan true i 4 allocated_B 1547776 elapsed_us 1011572
+    ma394_optimize_status_index_test.go:70: MA394 rows 8192 scan false i 5 allocated_B 437376 elapsed_us 12838
+--- PASS: TestMA394StatusIndex (2.96s)
+    --- PASS: TestMA394StatusIndex/32 (0.01s)
+    --- PASS: TestMA394StatusIndex/2048 (0.22s)
+    --- PASS: TestMA394StatusIndex/8192 (2.73s)
+=== RUN   TestDF24PlanCacheEvict
+--- PASS: TestDF24PlanCacheEvict (5.68s)
+PASS
+ok  	zeros3	11.323s

@@ -1,0 +1,17 @@
+=== RUN   TestMA395ProducerClosureEquivalence
+    ma395_producer_closure_equivalence_test.go:32: MA395 C same=true shipped_matches_baseline=true shipped_matches_edited=true
+    ma395_producer_closure_equivalence_test.go:32: MA395 D same=false shipped_matches_baseline=true shipped_matches_edited=false
+    ma395_producer_closure_equivalence_test.go:32: MA395 E same=false shipped_matches_baseline=true shipped_matches_edited=false
+    ma395_producer_closure_equivalence_test.go:32: MA395 F same=true shipped_matches_baseline=true shipped_matches_edited=true
+    ma395_producer_closure_equivalence_test.go:32: MA395 K same=true shipped_matches_baseline=true shipped_matches_edited=true
+    ma395_producer_closure_equivalence_test.go:32: MA395 L same=true shipped_matches_baseline=true shipped_matches_edited=true
+    ma395_producer_closure_equivalence_test.go:32: MA395 N same=true shipped_matches_baseline=true shipped_matches_edited=true
+    ma395_producer_closure_equivalence_test.go:32: MA395 O same=false shipped_matches_baseline=false shipped_matches_edited=false
+    ma395_producer_closure_equivalence_test.go:32: MA395 P same=false shipped_matches_baseline=false shipped_matches_edited=false
+    ma395_producer_closure_equivalence_test.go:32: MA395 R same=false shipped_matches_baseline=true shipped_matches_edited=false
+    ma395_producer_closure_equivalence_test.go:32: MA395 S same=false shipped_matches_baseline=true shipped_matches_edited=false
+    ma395_producer_closure_equivalence_test.go:35: producer identities changed: baseline map[67:b4f5f22b5e1392273bf8a2a622f0e242d74e14f45e1cb695f4709883262a9ed8 68:cf8fafe37559ac86ff204ac7124e80ac0c9f2539d1769e811d2ad38378599761 69:cf8fafe37559ac86ff204ac7124e80ac0c9f2539d1769e811d2ad38378599761 70: 75: 76: 78: 79:cbd62036519c086c40c020de5892a13c6bf9e58e8aff0b9e89ff8111a752fa91 80:cbd62036519c086c40c020de5892a13c6bf9e58e8aff0b9e89ff8111a752fa91 82:9dba72bc444a3c578eada4285df32c9d48ac6cdbb63ceefb0dac507f419adadf 83:537f415012315a45f531d7a53315b349ebda176aea61cd64e9b7a815a2b1eb35] candidate map[67:b4f5f22b5e1392273bf8a2a622f0e242d74e14f45e1cb695f4709883262a9ed8 68:c19df39dc2060079fa1f5204da4a12f73aaa373072c92aaadb1f19d82a658c86 69:c19df39dc2060079fa1f5204da4a12f73aaa373072c92aaadb1f19d82a658c86 70: 75: 76: 78: 79:2c4e8e454ba73a9ae8adf7f1df6e2becd6130ffab64de142b1533828e97127c3 80:2c4e8e454ba73a9ae8adf7f1df6e2becd6130ffab64de142b1533828e97127c3 82:56b5639e9255236b13a8ed18934f09d3c236c7e2f034b9af59d7ef53230afe9d 83:a59c44f0995639f9391ddee36986a1f430acba212bdedfdd5b395f9defd6b555]
+--- FAIL: TestMA395ProducerClosureEquivalence (8.71s)
+FAIL
+exit status 1
+FAIL	zeros3	8.918s

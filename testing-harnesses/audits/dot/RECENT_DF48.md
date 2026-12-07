@@ -52,3 +52,5 @@
 - MA379 compares then validates exact portable paged bundle retries without a second materialized frame. Raw selected SHA-256 d6e8e93c57237025bfffd1a8ff2cd44c01084b966e38c88c2f307301ca8f4291. Apply [MA379](MA379/patches/selected.patch) after MA378.
 
 - MA382 bounds encoding scratch in synchronous metadata page writers without changing page bytes. Raw selected SHA-256 bfd298f89f861a4cceae489c3b4c49c9cb70b9a0bde18fda537238f80c38a809. Apply [MA382](MA382/patches/selected.patch) after MA379.
+
+- Apply MA392 exact ranked cache admission, MA394 indexed report-only annotation, and MA395 regenerated producer identities together in that order. Combined SHA-256 0297d9f08304f28eca52398beae9fe8c427b6489ea05f8d673072172c727e1e7. The one-time producer-specific cold-cache cost is recorded in [MA395](MA395/README.md).

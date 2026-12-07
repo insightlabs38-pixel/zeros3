@@ -1,0 +1,62 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -104372,6 +104372,42 @@
+ 
+ // ---- transitions -------------------------------------------------------------------
+ 
++// rgStatusSetter394 indexes only the report rows; it does not alter apply decisions or order.
++func rgStatusSetter394(changes []OptimizeChange) func([32]byte, string) {
++	if len(changes) < 64 {
++		return func(id [32]byte, status string) {
++			hx := hex.EncodeToString(id[:])
++			for i := range changes {
++				if changes[i].SHA == hx {
++					changes[i].Status = status
++				}
++			}
++		}
++	}
++	index := make(map[string]int, len(changes))
++	var duplicates map[string][]int
++	for i, x := range changes {
++		if _, ok := index[x.SHA]; !ok {
++			index[x.SHA] = i
++			continue
++		}
++		if duplicates == nil {
++			duplicates = map[string][]int{}
++		}
++		duplicates[x.SHA] = append(duplicates[x.SHA], i)
++	}
++	return func(id [32]byte, status string) {
++		var raw [64]byte
++		hex.Encode(raw[:], id[:])
++		if i, ok := index[string(raw[:])]; ok {
++			changes[i].Status = status
++		}
++		for _, i := range duplicates[string(raw[:])] {
++			changes[i].Status = status
++		}
++	}
++}
++
+ // apply publishes the selection's changed nodes. A record may declare a depth above what its bases need,
+ // so every new record is written at its planned depth, and a node is published once (a) each new base has
+ // a record shallower than it and (b) each current record built on it is deeper than its new depth; a
+@@ -104421,14 +104457,10 @@
+ 		return cmp.Or(cmp.Compare(e.depth(a), e.depth(b)), bytes.Compare(g.nodes[a].sha[:], g.nodes[b].sha[:]))
+ 	})
+ 	state := map[int32]string{}
++	reportStatus := rgStatusSetter394(rep.Changes)
+ 	setStatus := func(v int32, st string) {
+ 		state[v] = st
+-		hx := hex.EncodeToString(g.nodes[v].sha[:])
+-		for k := range rep.Changes {
+-			if rep.Changes[k].SHA == hx {
+-				rep.Changes[k].Status = st
+-			}
+-		}
++		reportStatus(g.nodes[v].sha, st)
+ 	}
+ 	publish := func(r *authRecord) error {
+ 		if err := s.authPublish(r); err != nil {

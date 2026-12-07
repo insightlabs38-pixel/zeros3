@@ -1,0 +1,9 @@
+# MA395: Qualify producer identity and price MA392's one-time cache cost
+
+The exact-source DF45 analyzer caught what functional tests alone missed. MA392 changes six producer closure identities (D/E/O/P/R/S); MA394's isolated reporting-only change changes none. The previous MA382 overlay's checked-in O/P entries already differed from its computed closures. This is about that exact audit overlay, not an assertion about protected upstream. Regenerate with the repository's own DF45 updater, then independently compile/check the generated table. Do not add a new analyzer boundary just to preserve incompatible keys.
+
+Three native DF24 runs simulate replacing only producer identities within the same binary. Old warm hit all 18 options and spent a 4.36 ms median; first new use missed all 18, encoded 54 candidates, spent 100.16 ms and wrote 7,832 bytes. Ten feature hits were preserved. The next pass again hit all options, encoded none and took 3.11 ms. The exact optimizer graph digest matched at every phase. A real executable upgrade can additionally invalidate executable-fallback kinds; the experiment isolates the table cost.
+
+Combine MA392 then MA394 then selected.patch here for the tested closure table. Regenerate again rather than copying a table if transferring to a different source tree. The native option/report/eviction, DF45 identity, race/static and reconstruction receipts are included, along with the deliberately failing pre-regeneration comparison. Never mistake an earlier stale digest for an available current cache entry.
+
+Independent historical cross-check: raw closed DF48 matches its **own** shipped table for all eleven kinds. The comparator deliberately fails when raw DF48 and the edited overlay differ; compare its raw computed values to the table extracted from raw DF48, not the audit build table. See evidence/raw-df48-own-table.tsv.
