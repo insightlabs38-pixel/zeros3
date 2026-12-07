@@ -2,7 +2,7 @@
 # h50 (FROZEN.md): 3 reps of the signed-HTTP purge confirmation, then R7. Run from the repository root.
 # usage: code/h50.sh OUTDIR SCRATCH
 set -e
-O=$1; S=$2; D=testing-harnesses/deep-frontier/DF50
+O=$(realpath -m "$1"); S=$(realpath -m "$2"); D=testing-harnesses/deep-frontier/DF50
 mkdir -p "$O"
 cp $D/code/zeros3_df50h_test.go.txt zeros3_df50h_test.go
 trap 'rm -f zeros3_df50h_test.go' EXIT

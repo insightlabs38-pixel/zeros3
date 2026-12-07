@@ -1,0 +1,12 @@
+=== RUN   TestDF50H
+    zeros3_df50h_test.go:196: rep 2 H1-cdc-mixed control: read CPU 1.615s p50 342 p99 1862 us; loads 855 chunk misses 2339 prog misses 0
+    zeros3_df50h_test.go:196: rep 2 H1-cdc-mixed candidate: read CPU 1.111s p50 235 p99 1416 us; loads 64 chunk misses 472 prog misses 0
+    zeros3_df50h_test.go:196: rep 2 H2-xd-text control: read CPU 0.796s p50 195 p99 808 us; loads 84 chunk misses 1132 prog misses 424
+    zeros3_df50h_test.go:196: rep 2 H2-xd-text candidate: read CPU 0.610s p50 159 p99 590 us; loads 6 chunk misses 85 prog misses 32
+    zeros3_df50h_test.go:196: rep 2 H3-scan control: read CPU 0.648s p50 180 p99 528 us; loads 2800 chunk misses 2800 prog misses 0
+    zeros3_df50h_test.go:196: rep 2 H3-scan candidate: read CPU 0.567s p50 156 p99 450 us; loads 400 chunk misses 2800 prog misses 0
+    zeros3_df50h_test.go:196: rep 2 H4-large control: read CPU 5.296s p50 1257 p99 3470 us; loads 42 chunk misses 1399 prog misses 0
+    zeros3_df50h_test.go:196: rep 2 H4-large candidate: read CPU 4.859s p50 1103 p99 3041 us; loads 3 chunk misses 822 prog misses 0
+    zeros3_df50h_test.go:203: open testing-harnesses/deep-frontier/DF50/raw/h50/rep2.json: no such file or directory
+--- FAIL: TestDF50H (10.41s)
+FAIL

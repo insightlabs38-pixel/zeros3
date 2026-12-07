@@ -17,3 +17,9 @@
 - 2026-12-07T11:07:57Z retro: P invalidations by area over DF24-DF50dev (0 pricing-only)
 - 2026-12-07T11:28:48Z checkpoint (race/concurrency test, guard fallback test, mutants 13/13 killed in dev2)
 - 2026-12-07T11:30:09Z freeze h50 (FROZEN.md, harness) before any h50 run; engine 718cbe0125098ad2
+- h50 attempt 1 (raw/h50-attempt1): harness defect, not a rule change: rep JSON was written to a path relative
+  to the test's working directory (all reps "FAILED" at the write after measuring; the per-family log lines
+  are kept). The R7 step then ran stale_table.sh, which edited the working tree's zeros3.go while regenerating
+  the mutant table (restored on exit; verified sha 718cbe01 after). Fixes: absolute output paths in h50.sh;
+  stale_table.sh regenerates in a package copy. Rules and families unchanged; all reps rerun.
+- 2026-12-07T11:33:21Z h50 attempt 1 harness path defect recorded; harness fixed (rules unchanged), rerun

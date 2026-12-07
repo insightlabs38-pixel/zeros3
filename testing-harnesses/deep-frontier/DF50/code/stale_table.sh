@@ -12,10 +12,11 @@ p = sys.argv[1]; s = open(p).read(); old = "return dwDcoreParams{Window: 16, Min
 assert s.count(old) == 1; open(p, "w").write(s.replace(old, "return dwDcoreParams{Window: 16, MinCopy: 14,"))
 PY
 done
-cp zeros3.go "$S/zeros3.go.orig"; trap 'cp "$S/zeros3.go.orig" "$R/zeros3.go"; rm -f "$R/zeros3_df50pop_test.go"' EXIT
-cp "$S/v/MR/zeros3.go" zeros3.go
-ZEROS3_PRODUCER_UPDATE=1 go test -run 'TestDF45ProducerIdentity$' -count=1 . >/dev/null || true
-cp zeros3.go "$S/v/MR/zeros3.go"; cp "$S/zeros3.go.orig" zeros3.go
+trap 'rm -f "$R/zeros3_df50pop_test.go"' EXIT
+# the table is regenerated in a package copy: the working tree is never edited
+rm -rf "$S/regen"; mkdir -p "$S/regen"; cp go.mod *_test.go "$S/regen/"; cp "$S/v/MR/zeros3.go" "$S/regen/"
+(cd "$S/regen" && ZEROS3_PRODUCER_UPDATE=1 go test -run 'TestDF45ProducerIdentity$' -count=1 . >/dev/null) || true
+cp "$S/regen/zeros3.go" "$S/v/MR/zeros3.go"; rm -rf "$S/regen"
 for v in A M MR; do (cd "$S/v/$v" && CGO_ENABLED=0 go build -trimpath -o "$S/v/$v/zeros3" zeros3.go); done
 (cd "$S/v/A2" && CGO_ENABLED=0 go build -o "$S/v/A2/zeros3" zeros3.go)
 cp testing-harnesses/deep-frontier/DF50/code/zeros3_df50pop_test.go.txt zeros3_df50pop_test.go
