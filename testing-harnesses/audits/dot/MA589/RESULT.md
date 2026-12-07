@@ -1,0 +1,6 @@
+# MA589: wide concurrent wins, narrow tail gate misses
+Composed MA580 plus the gated Parquet optimization, exact source 83edb9603eee0bdf8a61cdfbff948dec2037c3270ecc775484e04e2dbc6fbcd6. 6,912 exact signed 4 KiB receipts in paired panels, normal on-disk authority proof, same response/body/root and counted I/O per geometry, no fallback.
+- Wide Gisette at 1 and 4 workers: CPU .256–.326× matched controls; at 16 .325–.558×. Allocation .342 at 16. Wide p95 at 16 was .316–.953× (one high-tail panel; not a uniform improvement).
+- Wide sampled incremental live heap at 16: 52.6–60.6 MB vs 63.3–68.0 MB midpoint. Forced post-GC ending live fell within 1 MB of control across all cells. Sampling is diagnostic, not an exact peak or remotely measured RSS.
+- Narrow curl at 1 worker p95 1.27–1.52×, same-code A/A already 1.22–1.23×; at 16 workers p95 1.085–1.226×. CPU is inconsistent (16 workers .932 and 1.259×); allocation is practically unchanged. The preregistered conservative tail guard was not met. No selection despite useful wide-only evidence; this is not enough to attribute the narrow difference to the recipe implementation.
+- Current graph/usage, unchanged 17-variant wire digest, 882 signed compatibility receipts, focused race and standalone checks remain independent of the performance hold.

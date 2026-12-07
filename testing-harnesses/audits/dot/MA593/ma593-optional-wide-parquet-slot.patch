@@ -1,0 +1,64 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -91147,6 +91147,13 @@
+ 
+ // authCtx is one request's resolution state: bodies opened once, cycle/depth/
+ // fanout accounting and a materialization budget. Nothing in it persists.
++// An operation sees no recipe memo at all unless it reaches the wide Parquet path.
++type authPQBase struct {
++	id      [32]byte
++	recipe  *repPQRecipe
++	tried   bool
++}
++
+ type authCtx struct {
+ 	s      *Store
+ 	open   map[[32]byte]authBody
+@@ -91171,11 +91178,8 @@
+ 	structuredRange bool // native structured base seeks for small output requests
+ 	// Only one validated Parquet recipe can outlive a base seek in a
+ 	// request. Its source/decoder are never retained. pmu guards the slot.
+-	pqBase       [32]byte
+-	pqBaseSaw    bool
+-	pqBaseDone   bool
+-	pqBaseRecipe *repPQRecipe
+-	win          *packWindows // sparse reads: raw pack windows around the records they missed
++	pqBase *authPQBase
++	win    *packWindows // sparse reads: raw pack windows around the records they missed
+ 	// prefetch lets bodies read the pieces a read will need on up to authPrefetchWorkers
+ 	// goroutines ahead of it (served reads); fly single-flights a piece being read.
+ 	prefetch  bool
+@@ -91785,17 +91789,18 @@
+ 	}
+ 
+ 	x.pmu.Lock()
+-	q := x.pqBaseRecipe
+-	if !x.pqBaseSaw {
+-		x.pqBase, x.pqBaseSaw = c.ID, true
++	base := x.pqBase
++	if base == nil {
++		x.pqBase = &authPQBase{id: c.ID}
+ 		x.pmu.Unlock()
+ 		_, err := repSCParquetRangeTo(c, w, off, n)
+ 		return err
+ 	}
+-	eligible := c.ID == x.pqBase
+-	cache := eligible && !x.pqBaseDone
++	q := base.recipe
++	eligible := c.ID == base.id
++	cache := eligible && !base.tried
+ 	if cache {
+-		x.pqBaseDone = true // a concurrent reader may reparse; only one can retain
++		base.tried = true // a concurrent reader may reparse; only one can retain
+ 	}
+ 	x.pmu.Unlock()
+ 	if !eligible || q == nil && !cache {
+@@ -91810,7 +91815,7 @@
+ 		}
+ 		if repPQOwnedCharge(c, q) <= 4<<20 {
+ 			x.pmu.Lock()
+-			x.pqBaseRecipe = q
++			base.recipe = q
+ 			x.pmu.Unlock()
+ 		}
+ 	}
