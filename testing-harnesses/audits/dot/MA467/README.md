@@ -1,0 +1,8 @@
+# MA467: Parquet fixed-width unpack with a word-window fast path
+**Broad candidate not selected; test width >8 independently.** When eight bytes remain, a little-endian load, bit shift and mask read the same LSB-first value as the existing byte loop. Short tails retain the original method. It does not change any encoding or width limits. [FastLanes](https://doi.org/10.14778/3749646.3749718) motivates data-parallel unpacking on native words; this portable change neither imports its layout nor uses SIMD.
+
+- 86,724 exact synthetic indexed results across widths 0–32 and tails, plus seven actual original Parquet files and native seam ranges, agreed with the control.
+- 36 isolated timing cells, lower pooled median by 29.7% across cells and lower in both orders in 25/36. Large 12–32-bit streams improved strongly; 1-, 2-, 4- and 8-bit effects were smaller or inconsistent.
+- Whole native replay improved in both orders for four of seven files, but Snappy V1 was slower in both. Allocation was not materially changed. The wider-only patch excludes the low-width cases; do not infer end-to-end results from the microbenchmark.
+
+Base `b69f4b28f3f65c24bbdd57bcf3172a4c8eba51524bdcf98271c42257f847a60e`, broad treatment `d5075fab881c277e9ca28aea730a5388f3d349cd965d148f7cb23427a0ab49e8`. Use both MA465 and MA467 tests on the reproducible fixtures; run `go test -run '^TestMA46(5|7)' -v -count=1` and `go test -run '^$' -bench '^BenchmarkMA46(5|7)' -cpu=1 -benchmem -benchtime=70ms -count=2` in both process orders. The separate width patch applies directly to base, not on top of the broad candidate.

@@ -1,0 +1,27 @@
+=== RUN   TestMA465ParquetFinish
+=== RUN   TestMA465ParquetFinish/pa_snappy_v2.parquet
+    ma465_parquet_finish_test.go:108: pages=45 v2=24 plain_v1_with_levels=0 comp_v1=21
+=== RUN   TestMA465ParquetFinish/pa_snappy_v1.parquet
+    ma465_parquet_finish_test.go:108: pages=45 v2=0 plain_v1_with_levels=0 comp_v1=45
+=== RUN   TestMA465ParquetFinish/pa_none_plain.parquet
+    ma465_parquet_finish_test.go:108: pages=24 v2=0 plain_v1_with_levels=24 comp_v1=0
+=== RUN   TestMA465ParquetFinish/pa_zstd_v1.parquet
+    ma465_parquet_finish_test.go:108: pages=45 v2=0 plain_v1_with_levels=0 comp_v1=45
+=== RUN   TestMA465ParquetFinish/pa_lz4_raw.parquet
+    ma465_parquet_finish_test.go:108: pages=45 v2=0 plain_v1_with_levels=0 comp_v1=45
+=== RUN   TestMA465ParquetFinish/nullable_plain.parquet
+    ma465_parquet_finish_test.go:108: pages=4 v2=0 plain_v1_with_levels=4 comp_v1=0
+=== RUN   TestMA465ParquetFinish/nullable_snappy.parquet
+    ma465_parquet_finish_test.go:108: pages=8 v2=0 plain_v1_with_levels=0 comp_v1=8
+--- PASS: TestMA465ParquetFinish (0.89s)
+    --- PASS: TestMA465ParquetFinish/pa_snappy_v2.parquet (0.07s)
+    --- PASS: TestMA465ParquetFinish/pa_snappy_v1.parquet (0.07s)
+    --- PASS: TestMA465ParquetFinish/pa_none_plain.parquet (0.01s)
+    --- PASS: TestMA465ParquetFinish/pa_zstd_v1.parquet (0.65s)
+    --- PASS: TestMA465ParquetFinish/pa_lz4_raw.parquet (0.08s)
+    --- PASS: TestMA465ParquetFinish/nullable_plain.parquet (0.01s)
+    --- PASS: TestMA465ParquetFinish/nullable_snappy.parquet (0.01s)
+=== RUN   TestMA467Unpack
+--- PASS: TestMA467Unpack (0.00s)
+PASS
+ok  	zeros3	0.908s
