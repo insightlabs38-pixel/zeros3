@@ -1,0 +1,57 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -101029,16 +101029,16 @@
+ // BEGIN rgProducerSums
+ var rgProducerSums = map[byte]string{
+ 	'C': "b4f5f22b5e1392273bf8a2a622f0e242d74e14f45e1cb695f4709883262a9ed8",
+-	'D': "cf8fafe37559ac86ff204ac7124e80ac0c9f2539d1769e811d2ad38378599761",
+-	'E': "cf8fafe37559ac86ff204ac7124e80ac0c9f2539d1769e811d2ad38378599761",
++	'D': "074c21703e385591b134e5136c3527e6153820dfd0549c30623590cb2811e448",
++	'E': "074c21703e385591b134e5136c3527e6153820dfd0549c30623590cb2811e448",
+ 	'F': "",
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "eef039e67b8fe897436b75294b74c2d0c3bf37936039fff570beec8fd233a591",
+-	'P': "eef039e67b8fe897436b75294b74c2d0c3bf37936039fff570beec8fd233a591",
+-	'R': "9dba72bc444a3c578eada4285df32c9d48ac6cdbb63ceefb0dac507f419adadf",
+-	'S': "537f415012315a45f531d7a53315b349ebda176aea61cd64e9b7a815a2b1eb35",
++	'O': "da7cacf94973a8de87527db8b245efb98e194ddeeaaa2d572dbb676aed13b626",
++	'P': "da7cacf94973a8de87527db8b245efb98e194ddeeaaa2d572dbb676aed13b626",
++	'R': "d1fd55003370cbb17eefa3330e2fb0537e25b6671301b46539e280921780b627",
++	'S': "020a3510df7c079a53f167c37c0a4755ff6c727f2952353fb92f46950f08d3c0",
+ }
+ 
+ // END rgProducerSums
+@@ -101322,19 +101322,23 @@
+ 	if len(raw) > rgPlanCacheEntry {
+ 		return
+ 	}
++	// Write the compressed body directly after the reserved envelope.
++	// Patch in the length and preserve the exact CRC and publication.
+ 	var z bytes.Buffer
++	var header [41]byte
++	copy(header[:4], rgPlanCacheMagic)
++	header[4] = kind
++	copy(header[5:37], k[:])
++	z.Write(header[:])
+ 	rgPlanCacheDeflateTo(&z, raw)
+-	payload := z.Bytes()
+-	if len(payload) > rgPlanCacheEntry-64 || !c.room(kind, int64(len(payload)+45)) {
++	b := z.Bytes()
++	n := len(b) - len(header)
++	if n > rgPlanCacheEntry-64 || !c.room(kind, int64(n+45)) {
+ 		return
+ 	}
+-	b := make([]byte, 0, len(payload)+45)
+-	b = append(b, rgPlanCacheMagic...)
+-	b = append(b, kind)
+-	b = append(b, k[:]...)
+-	b = binary.LittleEndian.AppendUint32(b, uint32(len(payload)))
+-	b = append(b, payload...)
++	binary.LittleEndian.PutUint32(b[37:41], uint32(n))
+ 	b = binary.LittleEndian.AppendUint32(b, crc32.Checksum(b, castagnoliTable))
++
+ 	if err := os.MkdirAll(c.dir, 0o755); err != nil {
+ 		return
+ 	}

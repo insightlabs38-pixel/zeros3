@@ -1,0 +1,5 @@
+# Reproduce MA256
+
+Use exact MA252 SHA-256 `07a02e3744092941709c82ac6d7e7488b8a4aec4b9969c5e0e817d497f1bcb0e` and DF46 root tests/testdata. In a separate copy apply patches/regenerated-preview.patch; its table was generated using ZEROS3_PRODUCER_UPDATE=1 and checked again after rebuilding. Leave the original base unchanged.
+
+Copy code/ma256_cross_test.go.txt as ma256_cross_test.go into both, then use `go test -c -o /path/to/test-binary` independently. Use Go 1.27, GOMAXPROCS=2, GOGC=73, ext4 TMPDIR and the same pinned CPU pair. Run the base executable with MA256_ROLE=seed, MA256_FIXTURE=dev (or holdout), MA256_STORE equal to a new empty path, and `-test.v -test.run '^TestMA256PlanCacheCrossBuild$'`. Seed is copied only after closing the Store. For each repeat, clone that seed twice and run the base binary with role same and candidate with role changed against their separate paths. Retain role warm-changed to check the candidate's second warm run. Evidence includes actual graph equality, read reuse and bytes written.

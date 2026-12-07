@@ -1,0 +1,38 @@
+package main
+import("fmt";"os";"path/filepath";"slices";"testing";"time")
+func TestMA256PlanCacheCrossBuild(t *testing.T){
+ role:=os.Getenv("MA256_ROLE"); root:=os.Getenv("MA256_STORE"); fixture:=os.Getenv("MA256_FIXTURE")
+ if role==""||root==""{t.Fatal("set role and store path")}
+ var s *Store
+ var finish func()
+ if role=="seed"{
+    var l *authLab
+    if fixture=="holdout"{
+      l=newAuthLab(t)
+      a:=b5Text(12561,260<<10)
+      for i:=range 5 {l.put("unseen-document",a);a=b5Mutate(a,uint64(i+9991),18)}
+      b:=b5Text(12562,230<<10)
+      for i:=range 3{ cut:=len(b)/3;b=append(append(slices.Clone(b[cut:]),b[:cut]...),b5Text(uint64(12570+i),12<<10)...);l.put("unseen-moves",b)}
+      c:=b5Text(12563,94<<10)
+      l.put("unseen-left",append(b5Text(12564,40<<10),c...))
+      l.put("unseen-right",append(slices.Clone(c),b5Text(12565,30<<10)...))
+      l.reclaim()
+    }else{l=df24Lab(t)}
+    s=l.s
+    finish=func(){l.close();if e:=os.CopyFS(root,os.DirFS(l.dir));e!=nil{t.Fatal(e)}}
+ }else{
+    var e error;s,e=OpenStore(root);if e!=nil{t.Fatal(e)}
+    finish=func(){if e:=s.Close();e!=nil{t.Fatal(e)}}
+ }
+ start:=time.Now()
+ g:=df24Graph(t,s,OptimizePolicy{})
+ elapsed:=time.Since(start)
+ got:=df24Sig(g)
+ want:=df24Sig(df24Graph(t,s,df24NoCache(OptimizePolicy{})))
+ if got!=want{t.Fatalf("plan output differed from cache-disabled comparison")}
+ fmt.Printf("MA256 role=%s fixture=%s graph=%x elapsed_ns=%d reuse=%+v\n",role,fixture,got,elapsed.Nanoseconds(),g.pc.st)
+ finish()
+ if role=="seed"{
+  rows,e:=os.ReadDir(filepath.Join(root,rgPlanCacheDir));if e!=nil||len(rows)<10{t.Fatal(e,len(rows))}
+ }
+}
