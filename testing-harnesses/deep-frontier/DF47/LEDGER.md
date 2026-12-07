@@ -49,3 +49,4 @@
   1.15x); noguard (DF46 semantics + M1/M2) 0.87x/0.73x. The DF46 cold saving on churned families came from
   retaining deleted bytes.
 - Heartbeat 00:08Z: lease until 2026-12-07T00:53:51Z; M1/M2/guard + tests; regression subset running
+- 00:20Z FROZEN.md committed (h47) before assembling the holdout; lease until 2026-12-07T01:05:42Z

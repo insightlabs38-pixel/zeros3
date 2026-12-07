@@ -14,6 +14,7 @@ package main
 
 import (
 	"crypto/sha256"
+	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -88,7 +89,12 @@ func TestDF47Epochs(t *testing.T) {
 	if err := s.CreateBucket("b"); err != nil {
 		t.Fatal(err)
 	}
+	audit := os.Getenv("F16_AUDIT") == "1"
+	var bodies [][]byte // every body ever put (F16_AUDIT)
 	put := func(s *Store, k string, data []byte) {
+		if audit {
+			bodies = append(bodies, data)
+		}
 		if _, err := s.PutObject("b", k, data, "application/octet-stream", nil); err != nil {
 			t.Fatal(err)
 		}
@@ -188,13 +194,19 @@ func TestDF47Epochs(t *testing.T) {
 	// exact oracle: every current key, every retained historical version
 	s = f16Open(t, dir, "v1", false)
 	var nCur, nHist int
+	var get []time.Duration
+	retained := map[[32]byte][]byte{}
 	for k, data := range cur {
+		ts := time.Now()
 		_, got, err := s.GetObject("b", k)
+		get = append(get, time.Since(ts))
 		if err != nil || sha256.Sum256(got) != sha256.Sum256(data) {
 			t.Fatalf("%s: current read mismatch (%v)", k, err)
 		}
+		retained[sha256.Sum256(got)] = got
 		nCur++
 	}
+	rec["get_p50_us"], rec["get_p99_us"] = f16Pct(get, 0.5), f16Pct(get, 0.99)
 	for k, sums := range hist {
 		vs, _, err := s.ListVersions("b", k)
 		if err != nil {
@@ -213,8 +225,68 @@ func TestDF47Epochs(t *testing.T) {
 			if !slices.Contains(sums, sum) || hex.EncodeToString(sum[:]) != man.ObjectSHA256 {
 				t.Fatalf("%s %s: historical content is not one the key had", k, v.versionID)
 			}
+			retained[sum] = body
 			nHist++
 		}
+	}
+	if audit {
+		// Contract audit (DF47): no pack context may hold a 16-byte window that
+		// only bodies no longer retained (deleted or pruned) had.
+		const w = ctxCoverWindow
+		hw := func(b []byte) uint64 {
+			h := sha256.Sum256(b)
+			return binary.LittleEndian.Uint64(h[:])
+		}
+		live := map[uint64]bool{}
+		for _, b := range retained {
+			for i := 0; i+w <= len(b); i++ {
+				live[hw(b[i:i+w])] = true
+			}
+		}
+		dead := map[uint64]bool{}
+		for _, b := range bodies {
+			if _, ok := retained[sha256.Sum256(b)]; ok {
+				continue
+			}
+			for i := 0; i+w <= len(b); i++ {
+				if h := hw(b[i : i+w]); !live[h] {
+					dead[h] = true
+				}
+			}
+		}
+		var ctxs, deadWin, deadCtx int
+		for _, p := range s.packSnap().packs {
+			f, err := os.Open(p.path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, entries, err := loadPackFile(p.path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, e := range entries {
+				if !isPackDict(e.codec) {
+					continue
+				}
+				v, err := fileDictFunc(f, entries)(e.sha)
+				if err != nil || sha256.Sum256(v.data) != e.sha {
+					continue
+				}
+				ctxs++
+				n := 0
+				for i := 0; i+w <= len(v.data); i++ {
+					if dead[hw(v.data[i:i+w])] {
+						n++
+					}
+				}
+				deadWin += n
+				if n > 0 {
+					deadCtx++
+				}
+			}
+			f.Close()
+		}
+		rec["audit_contexts"], rec["audit_dead_windows"], rec["audit_dead_contexts"] = ctxs, deadWin, deadCtx
 	}
 	v, err := s.Verify(true)
 	if err != nil || !v.OK() {
