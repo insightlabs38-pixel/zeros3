@@ -1,0 +1,9 @@
+lane=r80-sparsesmall mode=sparse ops=150 bad=0 bg_ops=0 bg_bad=0
+== r80 sparsesmall rc=0 VmHWM:	   31940 kB
+{"lane": "r80-sparsesmall", "class": "sparse", "ops": 150, "exact": 150, "errors": 0, "bytes": 614400, "p50": 87.2, "p95": 93.1, "p99": 98.6, "max": 101.497, "ttfb_p50": 87.2, "ttfb_p99": 98.5}
+{"labels": ["r80-sparsesmall"], "requests": 134, "verbs": {"GET": 134}, "status": {"206": 134}, "resp_bytes": 3948544, "req_bytes": 0, "conns": 3, "max_inflight": 3, "span_ms": 41349.6, "busy_ms": 10928.7, "range_sizes_t
+lane=r80-mixsmall mode=sparse ops=144 bad=0 bg_ops=148 bg_bad=0
+== r80 mixsmall rc=0 VmHWM:	  213356 kB
+{"lane": "r80-mixsmall", "class": "bg-whole", "ops": 148, "exact": 148, "errors": 0, "bytes": 939830104, "p50": 486.9, "p95": 1227.7, "p99": 1338.1, "max": 1413.443, "ttfb_p50": 359.0, "ttfb_p99": 702.2}
+{"lane": "r80-mixsmall", "class": "sparse", "ops": 143, "exact": 143, "errors": 0, "bytes": 585728, "p50": 97.4, "p95": 133.4, "p99": 196.2, "max": 273.694, "ttfb_p50": 97.4, "ttfb_p99": 196.1}
+{"labels": ["r80-mixsmall"], "requests": 655, "verbs": {"GET": 655}, "status": {"206": 655}, "resp_bytes": 417066288, "req_bytes": 0, "conns": 8, "max_inflight": 8, "span_ms": 40600.1, "busy_ms": 39052.4, "range_sizes_to

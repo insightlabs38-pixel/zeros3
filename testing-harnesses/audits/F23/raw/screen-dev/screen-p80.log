@@ -1,0 +1,12 @@
+p80 recall {"wall_s": 6.7344, "user_s": 2.222501, "sys_s": 0.142333, "maxrss_kb": 47300, "rc": 0, "cmd": "remote recall -store -apply -json"}
+{"labels": ["p80-recall"], "requests": 7, "verbs": {"GET": 7}, "status": {"206": 7}, "resp_bytes": 45062631, "req_bytes": 0, "conns": 1, "max_inflight": 1, "span_ms": 6698.0, "busy_ms": 5241.9, "range_sizes_top": [[6295416, 1], [6295504, 1], [8388592, 1], [8388608, 1]], "faults": {}}
+p80 verifydeep {"wall_s": 31.3887, "user_s": 4.83108, "sys_s": 0.4724, "maxrss_kb": 117552, "rc": 0, "cmd": "verify -store -deep -json"}
+{"labels": ["p80-verifydeep"], "requests": 1132, "verbs": {"GET": 1132}, "status": {"206": 1132}, "resp_bytes": 84868982, "req_bytes": 0, "conns": 4, "max_inflight": 4, "span_ms": 30522.5, "busy_ms": 30510.2, "range_sizes_top": [[16384, 300], [32768, 244], [49152, 162], [262144, 151]], "faults": {}}
+p80 scrub {"wall_s": 4.451, "user_s": 2.247813, "sys_s": 0.168116, "maxrss_kb": 65328, "rc": 0, "cmd": "scrub -store"}
+{"labels": ["p80-scrub"], "requests": 8, "verbs": {"GET": 8}, "status": {"206": 8}, "resp_bytes": 45164064, "req_bytes": 0, "conns": 4, "max_inflight": 4, "span_ms": 4011.8, "busy_ms": 4010.4, "range_sizes_top": [[6295592, 1], [6295504, 1], [6295416, 1], [8388592, 1]], "faults": {}}
+p80 tiermove {"wall_s": 6.7861, "user_s": 2.151975, "sys_s": 0.14911, "maxrss_kb": 44280, "rc": 0, "cmd": "tier move -store -from cold -to warm -all -apply -json"}
+{"labels": ["p80-tiermove"], "requests": 7, "verbs": {"GET": 7}, "status": {"206": 7}, "resp_bytes": 45062631, "req_bytes": 0, "conns": 1, "max_inflight": 1, "span_ms": 6729.0, "busy_ms": 5265.7, "range_sizes_top": [[6295416, 1], [6295504, 1], [8388592, 1], [8388608, 1]], "faults": {}}
+p80 backup {"wall_s": 4.3363, "user_s": 0.174064, "sys_s": 0.18319, "maxrss_kb": 41800, "rc": 0, "cmd": "remote backup create -store -dest"}
+{"labels": ["p80-backup"], "requests": 9, "verbs": {"GET": 7, "PUT": 2}, "status": {"200": 9}, "resp_bytes": 45123472, "req_bytes": 1333, "conns": 5, "max_inflight": 4, "span_ms": 4325.5, "busy_ms": 4248.0, "range_sizes_top": [], "faults": {}}
+p80 restore {"wall_s": 7.5135, "user_s": 4.299478, "sys_s": 0.301017, "maxrss_kb": 49536, "rc": 0, "cmd": "remote backup restore -artifact -dest -mode local"}
+{"labels": ["p80-restore"], "requests": 7, "verbs": {"GET": 7}, "status": {"206": 7}, "resp_bytes": 45062631, "req_bytes": 0, "conns": 1, "max_inflight": 1, "span_ms": 6811.2, "busy_ms": 5313.4, "range_sizes_top": [[6295416, 1], [6295504, 1], [8388592, 1], [8388608, 1]], "faults": {}}

@@ -1,0 +1,29 @@
+lane=r20-whole mode=whole ops=15 bad=0 bg_ops=0 bg_bad=0
+== r20 whole rc=0 VmHWM:	  118532 kB
+{"lane": "r20-whole", "class": "whole", "ops": 15, "exact": 15, "errors": 0, "bytes": 95661306, "p50": 113.5, "p95": 405.3, "p99": 405.3, "max": 405.263, "ttfb_p50": 72.6, "ttfb_p99": 165.3}
+{"labels": ["r20-whole"], "requests": 87, "verbs": {"GET": 87}, "status": {"206": 87}, "resp_bytes": 44896000, "req_bytes": 0, "conns": 8, "max_inflight": 8, "span_ms": 2322.9, "busy_ms": 1131.0, "range_sizes_top": [[409
+lane=r20-warm mode=whole ops=15 bad=0 bg_ops=0 bg_bad=0
+== r20 warm rc=0 VmHWM:	   95356 kB
+{"lane": "r20-warm", "class": "whole", "ops": 15, "exact": 15, "errors": 0, "bytes": 95661306, "p50": 28.0, "p95": 270.0, "p99": 270.0, "max": 269.956, "ttfb_p50": 24.3, "ttfb_p99": 81.5}
+{"labels": ["r20-warm"], "requests": 0, "verbs": {}, "status": {}, "resp_bytes": 0, "req_bytes": 0, "conns": 0, "max_inflight": 0, "span_ms": 0, "busy_ms": 0.0, "range_sizes_top": [], "faults": {}}
+lane=r20-sparse mode=sparse ops=100 bad=0 bg_ops=0 bg_bad=0
+== r20 sparse rc=0 VmHWM:	   28380 kB
+{"lane": "r20-sparse", "class": "sparse", "ops": 100, "exact": 100, "errors": 0, "bytes": 409600, "p50": 25.1, "p95": 28.7, "p99": 38.6, "max": 38.563, "ttfb_p50": 25.0, "ttfb_p99": 38.5}
+{"labels": ["r20-sparse"], "requests": 94, "verbs": {"GET": 94}, "status": {"206": 94}, "resp_bytes": 2450128, "req_bytes": 0, "conns": 4, "max_inflight": 4, "span_ms": 2462.0, "busy_ms": 2093.2, "range_sizes_top": [[163
+lane=r20-clustered mode=clustered ops=96 bad=0 bg_ops=0 bg_bad=0
+== r20 clustered rc=0 VmHWM:	   26564 kB
+{"lane": "r20-clustered", "class": "clustered", "ops": 96, "exact": 96, "errors": 0, "bytes": 393216, "p50": 0.5, "p95": 27.5, "p99": 53.3, "max": 53.337, "ttfb_p50": 0.4, "ttfb_p99": 53.3}
+{"labels": ["r20-clustered"], "requests": 32, "verbs": {"GET": 32}, "status": {"206": 32}, "resp_bytes": 786432, "req_bytes": 0, "conns": 2, "max_inflight": 2, "span_ms": 957.9, "busy_ms": 695.5, "range_sizes_top": [[163
+lane=r20-range1m mode=range ops=48 bad=0 bg_ops=0 bg_bad=0
+== r20 range1m rc=0 VmHWM:	   74072 kB
+{"lane": "r20-range1m", "class": "range", "ops": 48, "exact": 48, "errors": 0, "bytes": 49055744, "p50": 59.3, "p95": 89.4, "p99": 106.1, "max": 106.115, "ttfb_p50": 30.2, "ttfb_p99": 67.6}
+{"labels": ["r20-range1m"], "requests": 64, "verbs": {"GET": 64}, "status": {"206": 64}, "resp_bytes": 18546688, "req_bytes": 0, "conns": 6, "max_inflight": 6, "span_ms": 722.8, "busy_ms": 698.2, "range_sizes_top": [[163
+lane=r20-conc8 mode=sparse ops=200 bad=0 bg_ops=0 bg_bad=0
+== r20 conc8 rc=0 VmHWM:	   39916 kB
+{"lane": "r20-conc8", "class": "sparse", "ops": 200, "exact": 200, "errors": 0, "bytes": 819200, "p50": 25.3, "p95": 48.5, "p99": 66.5, "max": 76.202, "ttfb_p50": 25.2, "ttfb_p99": 59.2}
+{"labels": ["r20-conc8"], "requests": 185, "verbs": {"GET": 185}, "status": {"206": 185}, "resp_bytes": 5144576, "req_bytes": 0, "conns": 8, "max_inflight": 8, "span_ms": 671.4, "busy_ms": 625.3, "range_sizes_top": [[163
+lane=r20-mixed mode=sparse ops=190 bad=0 bg_ops=953 bg_bad=0
+== r20 mixed rc=0 VmHWM:	  233124 kB
+{"lane": "r20-mixed", "class": "bg-whole", "ops": 953, "exact": 953, "errors": 0, "bytes": 6148555148, "p50": 26.6, "p95": 260.1, "p99": 346.7, "max": 528.981, "ttfb_p50": 6.9, "ttfb_p99": 150.9}
+{"lane": "r20-mixed", "class": "sparse", "ops": 189, "exact": 189, "errors": 0, "bytes": 774144, "p50": 5.0, "p95": 30.3, "p99": 116.6, "max": 133.871, "ttfb_p50": 4.7, "ttfb_p99": 90.7}
+{"labels": ["r20-mixed"], "requests": 83, "verbs": {"GET": 83}, "status": {"206": 83}, "resp_bytes": 44896000, "req_bytes": 0, "conns": 8, "max_inflight": 8, "span_ms": 3195.3, "busy_ms": 943.2, "range_sizes_top": [[8028
