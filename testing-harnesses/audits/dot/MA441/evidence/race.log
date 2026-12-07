@@ -1,0 +1,30 @@
+=== RUN   TestMA440BorrowedSSTMembers
+    ma440_sst_borrowed_digests_test.go:56: MA440 authentic SST recipe grammar with 32769 diagnostic members: 800 paired ranges exact, and accepted legacy split retained
+--- PASS: TestMA440BorrowedSSTMembers (1.36s)
+=== RUN   TestMA441ParquetBorrowedMembers
+    ma441_parquet_borrowed_digests_test.go:80: MA441 32768 ordered diagnostic components, 600 exact ranges and matching work; authentic streams matched existing recipe wire
+--- PASS: TestMA441ParquetBorrowedMembers (0.65s)
+=== RUN   TestRepStructuredLabWireFidelity
+=== RUN   TestRepStructuredLabWireFidelity/rocksdb-zstd.sst
+=== RUN   TestRepStructuredLabWireFidelity/pebble-zstd.sst
+=== RUN   TestRepStructuredLabWireFidelity/dd_none.parquet
+=== RUN   TestRepStructuredLabWireFidelity/dd_snappy.parquet
+=== RUN   TestRepStructuredLabWireFidelity/dd_zstd.parquet
+=== RUN   TestRepStructuredLabWireFidelity/pa_delta.parquet
+=== RUN   TestRepStructuredLabWireFidelity/pa_snappy_v1.parquet
+=== RUN   TestRepStructuredLabWireFidelity/pa_snappy_v2.parquet
+=== RUN   TestRepStructuredLabWireFidelity/pa_zstd_v1.parquet
+--- PASS: TestRepStructuredLabWireFidelity (0.53s)
+    --- PASS: TestRepStructuredLabWireFidelity/rocksdb-zstd.sst (0.01s)
+    --- PASS: TestRepStructuredLabWireFidelity/pebble-zstd.sst (0.04s)
+    --- PASS: TestRepStructuredLabWireFidelity/dd_none.parquet (0.01s)
+    --- PASS: TestRepStructuredLabWireFidelity/dd_snappy.parquet (0.03s)
+    --- PASS: TestRepStructuredLabWireFidelity/dd_zstd.parquet (0.08s)
+    --- PASS: TestRepStructuredLabWireFidelity/pa_delta.parquet (0.00s)
+    --- PASS: TestRepStructuredLabWireFidelity/pa_snappy_v1.parquet (0.04s)
+    --- PASS: TestRepStructuredLabWireFidelity/pa_snappy_v2.parquet (0.04s)
+    --- PASS: TestRepStructuredLabWireFidelity/pa_zstd_v1.parquet (0.07s)
+=== RUN   TestRepParquetParallelReplayIsExact
+--- PASS: TestRepParquetParallelReplayIsExact (18.84s)
+PASS
+ok  	zeros3	22.424s

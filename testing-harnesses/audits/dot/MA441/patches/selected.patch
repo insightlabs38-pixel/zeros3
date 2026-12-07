@@ -1,0 +1,179 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -134939,12 +134939,13 @@
+ 
+ // Port source: zeros3-z3/parquetz3/decode.go
+ func (d *repPQdecoder) fetch(member int, want int64) ([]byte, error) {
+-	b, err := d.get(d.rec.Digests[member])
++	id := d.rec.digestAt(member)
++	b, err := d.get(id)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	if want >= 0 && int64(len(b)) != want {
+-		return nil, repPQrecipeErr("component %x is %d bytes, expected %d", d.rec.Digests[member][:6], len(b), want)
++		return nil, repPQrecipeErr("component %x is %d bytes, expected %d", id[:6], len(b), want)
+ 	}
+ 	d.stats.Components++
+ 	d.stats.Bytes += int64(len(b))
+@@ -137348,11 +137349,26 @@
+ // Port source: zeros3-z3/parquetz3/recipe.go
+ // Recipe is the decoded representation head plus its member table.
+ type repPQRecipe struct {
+-	Size    int64
+-	Cols    []repPQColRec
+-	Segs    []repPQSeg
+-	Digests []repPQID
+-	Ver     byte // the version byte it was parsed from (never serialized)
++	Size            int64
++	Cols            []repPQColRec
++	Segs            []repPQSeg
++	Digests         []repPQID
++	Ver             byte        // the version byte it was parsed from (never serialized)
++	borrowedMembers []repMember // operation-local; canonical member suffix is already available
++
++}
++
++func (r *repPQRecipe) digestAt(i int) repPQID {
++	if r.borrowedMembers != nil {
++		return r.borrowedMembers[i].SHA
++	}
++	return r.Digests[i]
++}
++func (r *repPQRecipe) digestCount() int {
++	if r.borrowedMembers != nil {
++		return len(r.borrowedMembers)
++	}
++	return len(r.Digests)
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/recipe.go
+@@ -137438,7 +137454,7 @@
+ 	}
+ 	b := []byte{ver}
+ 	b = binary.AppendUvarint(b, uint64(r.Size))
+-	b = binary.AppendUvarint(b, uint64(len(r.Digests)))
++	b = binary.AppendUvarint(b, uint64(r.digestCount()))
+ 	b = binary.AppendUvarint(b, uint64(len(r.Cols)))
+ 	mark := len(b)
+ 	for i := range r.Cols {
+@@ -137526,8 +137542,9 @@
+ 		}
+ 	}
+ 	sz.Other = int64(len(b)) - sz.Frames - sz.Headers - sz.Layout - sz.CompRefs - sz.Columns
+-	sz.Digests = 32 * int64(len(r.Digests))
+-	for _, d := range r.Digests {
++	sz.Digests = 32 * int64(r.digestCount())
++	for i := 0; i < r.digestCount(); i++ {
++		d := r.digestAt(i)
+ 		b = append(b, d[:]...)
+ 	}
+ 	return b, sz
+@@ -137618,6 +137635,9 @@
+ // count is bounded, every member index and page header is checked, and the segment
+ // lengths must add up to the declared size.
+ func repPQParseRecipe(b []byte, lim repPQLimits) (*repPQRecipe, error) {
++	return repPQparseRecipeParts(b, nil, lim)
++}
++func repPQparseRecipeParts(b []byte, members []repMember, lim repPQLimits) (*repPQRecipe, error) {
+ 	lim = lim.norm()
+ 	r := &repPQrrd{b: b}
+ 	ver := r.byte()
+@@ -137631,7 +137651,7 @@
+ 	if r.err != nil {
+ 		return nil, r.err
+ 	}
+-	if ndig*32 > uint64(len(b)) {
++	if members == nil && ndig*32 > uint64(len(b)) || members != nil && ndig != uint64(len(members)) {
+ 		return nil, repPQrecipeErr("%d members do not fit", ndig)
+ 	}
+ 	node := func(has bool, total *uint64) []repPQnodeMember {
+@@ -137818,15 +137838,23 @@
+ 		out.Cols[i].V.total, out.Cols[i].L.total = vtot[i], ltot[i]
+ 	}
+ 	rest := b[r.pos:]
+-	if uint64(len(rest)) != 32*ndig {
+-		return nil, repPQrecipeErr("%d bytes after the head, %d members declared", len(rest), ndig)
+-	}
+-	out.Digests = make([]repPQID, ndig)
+-	for i := range out.Digests {
+-		copy(out.Digests[i][:], rest[32*i:])
++	if members != nil {
++		if len(rest) != 0 {
++			return nil, repPQrecipeErr("split directory shape")
++		}
++		out.borrowedMembers = members
++	} else {
++		if uint64(len(rest)) != 32*ndig {
++			return nil, repPQrecipeErr("%d bytes after the head, %d members declared", len(rest), ndig)
++		}
++		out.Digests = make([]repPQID, ndig)
++		for i := range out.Digests {
++			copy(out.Digests[i][:], rest[32*i:])
++		}
+ 	}
++
+ 	check := func(m int, what string) error {
+-		if m < 0 || m >= len(out.Digests) {
++		if m < 0 || uint64(m) >= ndig {
+ 			return repPQrecipeErr("%s member %d", what, m)
+ 		}
+ 		return nil
+@@ -137858,7 +137886,7 @@
+ 			to *repPQstreamRef
+ 		}{{c.Vm, &c.V}, {c.Lm, &c.L}} {
+ 			for _, n := range st.m {
+-				st.to.nodes = append(st.to.nodes, repPQnodeRef{out.Digests[n.member], n.items})
++				st.to.nodes = append(st.to.nodes, repPQnodeRef{out.digestAt(n.member), n.items})
+ 			}
+ 		}
+ 	}
+@@ -139694,8 +139722,29 @@
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/parquet.go
++func repSCparquetReadRecipe(c *repCall) (*repPQRecipe, error) {
++	if len(c.Rep.Members) > 1<<18 || len(c.Rep.Recipe) > 16<<20 {
++		return nil, errRepLimit
++	}
++	for i, m := range c.Rep.Members {
++		if m.Role != repStored {
++			return nil, fmt.Errorf("%w: Parquet member %d is not a stored component", errRepCorrupt, i)
++		}
++	}
++	r, err := repPQparseRecipeParts(c.Rep.Recipe, c.Rep.Members, repStructuredParquetLimits())
++	if err != nil {
++		// Noncanonical recipe splits still take the established parser and proof.
++		_, r, err = repSCparquetParse(c)
++		return r, err
++	}
++	if r.Size != c.Rep.Size {
++		return nil, errRepCorrupt
++	}
++	return r, nil
++}
++
+ func (repSCparquetDecoder) Decode(c *repCall) error {
+-	_, rec, err := repSCparquetParse(c)
++	rec, err := repSCparquetReadRecipe(c)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -139706,7 +139755,7 @@
+ // Port source: zeros3-z3/repz3/kinds/parquet.go
+ // Expand names the leaf groups (the members are listed; the groups are only in the nodes).
+ func (repSCparquetDecoder) Expand(c *repCall, emit func([32]byte)) error {
+-	_, rec, err := repSCparquetParse(c)
++	rec, err := repSCparquetReadRecipe(c)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -139729,7 +139778,7 @@
+ 	if c.Rep.Kind != repKindParquet {
+ 		return repPQRangeStats{}, errors.New("kinds: not a Parquet representation")
+ 	}
+-	_, rec, err := repSCparquetParse(c)
++	rec, err := repSCparquetReadRecipe(c)
+ 	if err != nil {
+ 		return repPQRangeStats{}, err
+ 	}

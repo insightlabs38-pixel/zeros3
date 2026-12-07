@@ -1,0 +1,12 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA440BorrowedSSTMembers/wire-2         	     100	   4732417 ns/op	 6341235 B/op	       8 allocs/op
+BenchmarkMA440BorrowedSSTMembers/wire-2         	     134	   1620107 ns/op	 6341232 B/op	       8 allocs/op
+BenchmarkMA440BorrowedSSTMembers/wire-2         	     100	   2458294 ns/op	 6341232 B/op	       8 allocs/op
+BenchmarkMA440BorrowedSSTMembers/borrow-2       	     190	   1016094 ns/op	 3932784 B/op	       6 allocs/op
+BenchmarkMA440BorrowedSSTMembers/borrow-2       	     216	    947720 ns/op	 3932784 B/op	       6 allocs/op
+BenchmarkMA440BorrowedSSTMembers/borrow-2       	     182	   1103668 ns/op	 3932814 B/op	       6 allocs/op
+PASS
+ok  	zeros3	1.593s

@@ -1,0 +1,144 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -132014,7 +132014,7 @@
+ 		return repSSrecipeErr("records beyond the last group")
+ 	}
+ 	for s := 0; s < c.S; s++ {
+-		b, err := c.get(c.rec.Digests[g*c.S+s])
++		b, err := c.get(c.rec.digestAt(g*c.S + s))
+ 		if err != nil {
+ 			return err
+ 		}
+@@ -132191,7 +132191,7 @@
+ 		bl := &rec.Blocks[bi]
+ 		var raw []byte
+ 		if rec.Form == repSSFormBlocks {
+-			b, err := get(rec.Digests[bi])
++			b, err := get(rec.digestAt(bi))
+ 			if err != nil {
+ 				return st, err
+ 			}
+@@ -132293,7 +132293,7 @@
+ 		}
+ 	}
+ 	if end > dataEnd && n > 0 {
+-		t, err := get(rec.Digests[len(rec.Digests)-1])
++		t, err := get(rec.digestAt(rec.digestCount() - 1))
+ 		if err != nil {
+ 			return st, err
+ 		}
+@@ -133091,7 +133091,22 @@
+ 	Groups          []uint32 // records per group
+ 	Trailers        []uint64 // one per record when trailersInRecipe
+ 	TailLen         int64
+-	Digests         []repSSID // groups x streams..., then the tail
++	Digests         []repSSID   // groups x streams..., then the tail
++	borrowedMembers []repMember // parsed structured adapter retains the verified member directory
++
++}
++
++func (r *repSSRecipe) digestAt(i int) repSSID {
++	if r.borrowedMembers != nil {
++		return r.borrowedMembers[i].SHA
++	}
++	return r.Digests[i]
++}
++func (r *repSSRecipe) digestCount() int {
++	if r.borrowedMembers != nil {
++		return len(r.borrowedMembers)
++	}
++	return len(r.Digests)
+ }
+ 
+ // Port source: zeros3-z3/sstz3/recipe.go
+@@ -133190,10 +133205,11 @@
+ 	n0 := len(b)
+ 	b = repSSappendUv(b, uint64(r.TailLen))
+ 	s.Framing += int64(len(b) - n0)
+-	for _, d := range r.Digests {
++	for i := 0; i < r.digestCount(); i++ {
++		d := r.digestAt(i)
+ 		b = append(b, d[:]...)
+ 	}
+-	s.Digests = int64(len(r.Digests) * 32)
++	s.Digests = int64(r.digestCount() * 32)
+ 	return b, s
+ }
+ 
+@@ -133281,8 +133297,12 @@
+ // ParseRecipe parses and bounds-checks a serialized recipe (head and digests). It
+ // allocates nothing from a declared count beyond what the remaining bytes could hold.
+ func repSSParseRecipe(b []byte, lim repSSLimits) (*repSSRecipe, error) {
++	return repSSparseRecipeParts(b, nil, lim)
++}
++
++func repSSparseRecipeParts(b []byte, members []repMember, lim repSSLimits) (*repSSRecipe, error) {
+ 	lim = lim.norm()
+-	if int64(len(b)) > lim.MaxRecipe {
++	if int64(len(b))+32*int64(len(members)) > lim.MaxRecipe {
+ 		return nil, repSSErrLimit
+ 	}
+ 	if len(b) < 2 || b[0] != repSSrecipeVersion && b[0] != repSSrecipeVersionHard {
+@@ -133389,6 +133409,13 @@
+ 		return nil, repSSrecipeErr("blocks (%d) and tail (%d) do not add up to the size %d", totalSize, rec.TailLen, rec.Size)
+ 	}
+ 	n := rec.members()
++	if members != nil {
++		if n != len(members) || len(b) != r.pos {
++			return nil, repSSrecipeErr("split directory shape")
++		}
++		rec.borrowedMembers = members
++		return rec, nil
++	}
+ 	if uint64(len(b)-r.pos) != 32*uint64(n) {
+ 		return nil, repSSrecipeErr("%d digest bytes, expected %d", len(b)-r.pos, 32*n)
+ 	}
+@@ -139741,8 +139768,29 @@
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/sst.go
++func repSCsstReadRecipe(c *repCall) (*repSSRecipe, error) {
++	if len(c.Rep.Members) > 1<<18 || len(c.Rep.Recipe) > 16<<20 {
++		return nil, errRepLimit
++	}
++	for i, m := range c.Rep.Members {
++		if m.Role != repStored {
++			return nil, fmt.Errorf("%w: SST member %d is not a stored component", errRepCorrupt, i)
++		}
++	}
++	r, err := repSSparseRecipeParts(c.Rep.Recipe, c.Rep.Members, repStructuredSSTLimits())
++	if err != nil {
++		// Preserve legacy acceptance and error behavior for noncanonical splits.
++		_, r, err = repSCsstParse(c)
++		return r, err
++	}
++	if r.Size != c.Rep.Size {
++		return nil, errRepCorrupt
++	}
++	return r, nil
++}
++
+ func (repSCsstDecoder) Decode(c *repCall) error {
+-	_, rec, err := repSCsstParse(c)
++	rec, err := repSCsstReadRecipe(c)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -139753,7 +139801,7 @@
+ // Port source: zeros3-z3/repz3/kinds/sst.go
+ // Expand: every component is a listed member, so there is nothing to discover.
+ func (repSCsstDecoder) Expand(c *repCall, emit func([32]byte)) error {
+-	_, _, err := repSCsstParse(c)
++	_, err := repSCsstReadRecipe(c)
+ 	return err
+ }
+ 
+@@ -139767,7 +139815,7 @@
+ 	if c.Rep.Kind != repKindSST {
+ 		return nil, repSSRangeStats{}, errors.New("kinds: not an SST representation")
+ 	}
+-	_, rec, err := repSCsstParse(c)
++	rec, err := repSCsstReadRecipe(c)
+ 	if err != nil {
+ 		return nil, repSSRangeStats{}, err
+ 	}

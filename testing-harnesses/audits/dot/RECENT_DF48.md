@@ -76,3 +76,6 @@ MA419–MA422 compose the exact symbol metadata, restart and normalized executab
 
 - Selected MA433 maps canonical translation components by validated member ordinal. Apply [MA433](MA433/patches/selected.patch) after MA437. Exact source SHA-256 33436420f6de8dc0553391f6c4a30ea7871c0412d62ea262895eddc3ebf6521c.
 - Selected MA438 relies on existing duplicate-size proof only for the exact immutable verified cached object; other objects retain the explicit check. Apply [MA438](MA438/patches/selected.patch) after MA433. Exact source SHA-256 229105db93e62e24c2b069c8231af167fb33575138a02b670ba0db3bce5875e9.
+
+- MA440 reads canonical SST digests from the existing member table instead of transcoding the wire suffix. Apply [MA440](MA440/patches/selected.patch) after MA438. Exact source SHA-256 bea48339d9da09f63552b57be1491cea1a5d3f36620dc76f047e674d1fb71050.
+- MA441 does the same for canonical Parquet and keeps the noncanonical raw wire fallback. Apply [MA441](MA441/patches/selected.patch) after MA440. Exact source SHA-256 65e48cbf38e101138fc35f958fc4fd71db60cf4abfb2cc18a87a84a4890289cb.
