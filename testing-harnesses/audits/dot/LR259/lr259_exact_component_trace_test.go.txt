@@ -1,0 +1,105 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+type lr259Item struct {
+	ID     string
+	Bytes  []byte
+	Stored int
+}
+type lr259Extent struct {
+	Start, End int64
+	ID         string
+}
+
+func TestLR259MetadataComponentTrace(t *testing.T) {
+	names := []string{filepath.Join(os.Getenv("MA492_DATA"), "har-16-zstd.parquet"),
+		filepath.Join(os.Getenv("MA492_DATA"), "har-128-zstd.parquet"),
+		filepath.Join(os.Getenv("MA492_DATA"), "har-561-zstd.parquet"),
+		"testing-harnesses/z3/parquetz3/testdata/pa_zstd_v1.parquet",
+		"testing-harnesses/z3/parquetz3/testdata/dd_zstd.parquet"}
+	out, e := os.Create(os.Getenv("LR259_TRACE"))
+	mustOK(t, e)
+	defer out.Close()
+	enc := json.NewEncoder(out)
+	for _, path := range names {
+		t.Run(filepath.Base(path), func(t *testing.T) {
+			raw, e := os.ReadFile(path)
+			mustOK(t, e)
+			comp := newPackCompressor()
+			members := map[repPQID][]byte{}
+			price := map[repPQID]int{}
+			kinds := map[repPQID]string{}
+			lim := repStructuredParquetLimits()
+			b, _, _, e := repPQEncode(bytes.NewReader(raw), int64(len(raw)), repPQOptions{Limits: lim, Target: 4 << 10},
+				func(kind string, id repPQID, p []byte) error {
+					if sha256.Sum256(p) != id {
+						t.Fatal("stored identity differs")
+					}
+					if existing, ok := members[id]; ok {
+						if !bytes.Equal(existing, p) {
+							t.Fatal("duplicate identity differs")
+						}
+						return nil
+					}
+					members[id] = bytes.Clone(p)
+					kinds[id] = kind
+					frame, codec := comp.encodeIndependent(p)
+					clear, e := decodePackPayload(codec, frame, uint32(len(p)), id, nil)
+					if e != nil || !bytes.Equal(clear, p) {
+						t.Fatal("independent native frame differs", e)
+					}
+					price[id] = len(frame)
+					return nil
+				})
+			mustOK(t, e)
+			r, e := repPQParseRecipe(b, lim)
+			mustOK(t, e)
+			var exact bytes.Buffer
+			mustOK(t, repPQDecode(&exact, b, func(id repPQID) ([]byte, error) { return members[id], nil }, lim))
+			if !bytes.Equal(raw, exact.Bytes()) {
+				t.Fatal("original file differs")
+			}
+			seen := map[repPQID]bool{}
+			var items []lr259Item
+			var ext []lr259Extent
+			exactStorage := 0
+			for id, n := range price {
+				_ = id
+				exactStorage += n + packRecordBytes
+			}
+			for _, s := range r.Segs {
+				if s.Comp != repPQCompZstd {
+					continue
+				}
+				id := r.digestAt(s.CompMember)
+				addr := hex.EncodeToString(id[:])
+				ext = append(ext, lr259Extent{s.Off, s.Off + s.Total, addr})
+				if seen[id] {
+					continue
+				}
+				seen[id] = true
+				if kinds[id] != "crec" {
+					t.Fatal("non-compression leaf", kinds[id])
+				}
+				items = append(items, lr259Item{addr, members[id], price[id]})
+			}
+			if len(ext) < 1 {
+				t.Fatal("missing usable Zstd pages")
+			}
+			mustOK(t, enc.Encode(map[string]any{"file": filepath.Base(path), "bytes": len(raw), "orig": sha256.Sum256(raw),
+				"recipe": len(b), "baselineWithoutFixed": exactStorage, "record": packRecordBytes, "fixed": packFixedBytes,
+				"items": items, "extents": ext}))
+			t.Logf("LR259 %s exact original, %d S3 bytes, %d recipe bytes, %d exact component records, %d unique Zstd compression members for %d extents",
+				filepath.Base(path), len(raw), len(b), len(members), len(items), len(ext))
+		})
+	}
+}

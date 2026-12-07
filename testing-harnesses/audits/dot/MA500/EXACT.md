@@ -1,0 +1,2 @@
+# MA500 bounded native exact proof
+Source 926b83e5ad5209d6520279bd89107a11c50a633b4cc5c24f81bcd7530b47ec7d. Nine native Zstd fixtures exercised both the concrete in-memory reader and ordinary buffered streaming wrapper. Original compressed bytes, error/result with trailing units, and 17 existing producer recipe hashes match. Normal parallel Parquet and native sequential/parallel Gzip/Zstd seek controls passed (107.82s in the latter). This does not select a patch before physical controls and forward qualification.

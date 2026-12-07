@@ -1,0 +1,196 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"sort"
+	"testing"
+)
+
+type lr259Row struct {
+	File                  string
+	Bytes                 int64
+	Record, Fixed, Recipe int
+	BaselineWithoutFixed  int
+	Items                 []lr259Item
+	Extents               []lr259Extent
+}
+type lr259Group struct {
+	ID     string
+	Stored int
+	Layout int
+}
+
+func TestLR259BoundedGrouping(t *testing.T) {
+	input, e := os.Open(os.Getenv("LR259_TRACE"))
+	mustOK(t, e)
+	defer input.Close()
+	dec := json.NewDecoder(input)
+	var source []lr259Row
+	for {
+		var r lr259Row
+		if e := dec.Decode(&r); e == io.EOF {
+			break
+		} else {
+			mustOK(t, e)
+		}
+		source = append(source, r)
+	}
+	if len(source) != 5 {
+		t.Fatal("expected five exact source frame traces")
+	}
+	baselineGlobal := map[string]int{}
+	for _, s := range source {
+		for _, p := range s.Items {
+			if x, ok := baselineGlobal[p.ID]; ok && x != p.Stored+s.Record {
+				t.Fatal("same identity got different prices")
+			}
+			baselineGlobal[p.ID] = p.Stored + s.Record
+		}
+	}
+	baselineTotal := 0
+	for _, n := range baselineGlobal {
+		baselineTotal += n
+	}
+	for _, target := range []int{2048, 8192, 32768} {
+		for _, count := range []int{4, 16, 64} {
+			global := map[string]int{}
+			for _, s := range source {
+				mem := newPackCompressor()
+				items := map[string]lr259Group{}
+				individual := 0
+				var groups [][]lr259Item
+				var cur []lr259Item
+				size := 0
+				for _, p := range s.Items {
+					individual += p.Stored + s.Record
+					trial := size + len(p.Bytes) + binary.MaxVarintLen64
+					if len(cur) >= count || (len(cur) > 0 && trial > target) {
+						groups = append(groups, cur)
+						cur = nil
+						size = 0
+					}
+					cur = append(cur, p)
+					size += len(p.Bytes) + binary.MaxVarintLen64
+				}
+				if len(cur) > 0 {
+					groups = append(groups, cur)
+				}
+				nStores, nLayout := 0, 0
+				for _, g := range groups {
+					if len(g) == 1 {
+						p := g[0]
+						items[p.ID] = lr259Group{p.ID, p.Stored, 0}
+						cost := p.Stored + s.Record
+						nStores += cost
+						global[p.ID] = cost
+						continue
+					}
+					encoded := binary.AppendUvarint(nil, uint64(len(g)))
+					for _, leaf := range g {
+						encoded = binary.AppendUvarint(encoded, uint64(len(leaf.Bytes)))
+					}
+					for _, leaf := range g {
+						encoded = append(encoded, leaf.Bytes...)
+					}
+					if len(encoded) > target+binary.MaxVarintLen64 {
+						t.Fatal("group exceeds bounded span")
+					}
+					id := sha256.Sum256(encoded)
+					addr := hex.EncodeToString(id[:])
+					payload, codec := mem.encodeIndependent(encoded)
+					back, e := decodePackPayload(codec, payload, uint32(len(encoded)), id, nil)
+					mustOK(t, e)
+					rd := bytes.NewReader(back)
+					n, e := binary.ReadUvarint(rd)
+					mustOK(t, e)
+					if n != uint64(len(g)) {
+						t.Fatal("group counts differ")
+					}
+					lengths := make([]uint64, len(g))
+					for i := range lengths {
+						lengths[i], e = binary.ReadUvarint(rd)
+						mustOK(t, e)
+					}
+					for i, leaf := range g {
+						if lengths[i] != uint64(len(leaf.Bytes)) {
+							t.Fatal("length directory differs")
+						}
+						b := make([]byte, lengths[i])
+						_, e = io.ReadFull(rd, b)
+						mustOK(t, e)
+						if sha256.Sum256(b) != sha256.Sum256(leaf.Bytes) || !bytes.Equal(b, leaf.Bytes) {
+							t.Fatal("grouped payload differs")
+						}
+						items[leaf.ID] = lr259Group{addr, len(payload), 2}
+					}
+					if rd.Len() != 0 {
+						t.Fatal("group has trailing bytes")
+					}
+					cost := len(payload) + s.Record
+					nStores += cost
+					nLayout += 40 + 2*len(g)
+					global[addr] = cost
+				}
+				prices := map[string]int{}
+				for _, p := range s.Items {
+					prices[p.ID] = p.Stored
+				}
+				var raw, grouped []int
+				var ratios []float64
+				const reads = 128
+				for i := 0; i < reads; i++ {
+					off := int64((i * 7883) % (int(s.Bytes) - 4096 + 1))
+					end := off + 4096
+					ids, record := map[string]int{}, map[string]int{}
+					for _, e := range s.Extents {
+						if e.End <= off || e.Start >= end {
+							continue
+						}
+						ids[e.ID] = prices[e.ID]
+						g := items[e.ID]
+						record[g.ID] = g.Stored
+					}
+					if len(ids) < 1 {
+						continue
+					}
+					x, y := 0, 0
+					for _, n := range ids {
+						x += n
+					}
+					for _, n := range record {
+						y += n
+					}
+					raw = append(raw, x)
+					grouped = append(grouped, y)
+					if x <= 0 {
+						t.Fatal("empty compression receipt")
+					}
+					ratios = append(ratios, float64(y)/float64(x))
+				}
+				sort.Ints(raw)
+				sort.Ints(grouped)
+				sort.Float64s(ratios)
+				if len(raw) == 0 {
+					t.Fatal("no metadata accesses")
+				}
+				rank := (95*len(raw)+99)/100 - 1
+				// Existing side-table and recipe are retained. Only extra group refs
+				// are charged; fixed overhead excludes any unmodeled pack fan-out.
+				t.Logf("LR259 file=%s target=%d fanout=%d groups=%d before=%d after=%d layout=%d baseline=%d reads=%d p95B=%d p95G=%d pairedP95=%.6f",
+					s.File, target, count, len(groups), individual, nStores, nLayout, s.BaselineWithoutFixed+s.Recipe+s.Fixed, len(raw), raw[rank], grouped[rank], ratios[rank])
+			}
+			total := 0
+			for _, n := range global {
+				total += n
+			}
+			t.Log("LR259 global", fmt.Sprintf("target=%d fanout=%d before=%d after=%d excludesLayout=true", target, count, baselineTotal, total))
+		}
+	}
+}
