@@ -1,0 +1,164 @@
+diff --git a/zeros3.go b/zeros3.go
+index b4423383..d92671c9 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -13312,11 +13312,48 @@ var (
+ 	// segments and inline manifests is always supported.
+ 	smallObjectSegments = true
+ 
++	// segPresize (F22): a new segment is pre-sized to segTargetBytes with
++	// fallocate, so a group commit no longer grows the file and its barrier is
++	// an fdatasync that persists data and allocation without a size change.
++	// Sealed packs are unchanged; an open segment may end in a zero tail, which
++	// recovery already treats as a torn tail. ZEROS3_SEG_PRESIZE=off restores
++	// append-and-fsync.
++	segPresize = true
++
+ 	// Test seams for deterministic fault injection of the two data barriers.
+-	segWriteAt = func(f *os.File, b []byte, off int64) (int, error) { return f.WriteAt(b, off) }
+-	segSync    = func(f *os.File) error { return f.Sync() }
++	segWriteAt   = func(f *os.File, b []byte, off int64) (int, error) { return f.WriteAt(b, off) }
++	segSync      = func(f *os.File) error { return segSyncFile(f) }
++	segFallocate = func(f *os.File, n int64) error { return syscall.Fallocate(int(f.Fd()), 0, 0, n) }
+ )
+ 
++// segSyncFile is the segment data barrier. fdatasync persists the data and
++// every size or allocation change needed to read it back; only timestamps are
++// left to writeback. With presizing off it is the historical fsync.
++func segSyncFile(f *os.File) error {
++	if !segPresize {
++		return f.Sync()
++	}
++	for {
++		err := syscall.Fdatasync(int(f.Fd()))
++		if err != syscall.EINTR {
++			if err != nil {
++				return &os.PathError{Op: "fdatasync", Path: f.Name(), Err: err}
++			}
++			return nil
++		}
++	}
++}
++
++// presizeSegment extends a fresh or re-adopted segment to the roll target with
++// fallocate. It is best effort: on a filesystem without fallocate, or without
++// the space, the segment simply appends as before.
++func presizeSegment(f *os.File, size int64) bool {
++	if !segPresize || size >= segTargetBytes {
++		return false
++	}
++	return segFallocate(f, segTargetBytes) == nil
++}
++
+ func init() {
+ 	switch strings.ToLower(strings.TrimSpace(os.Getenv("ZEROS3_SMALL_OBJECT_STORAGE"))) {
+ 	case "off", "loose", "0", "false":
+@@ -13328,6 +13365,10 @@ func init() {
+ 	if v, err := strconv.Atoi(os.Getenv("ZEROS3_SEGMENT_MAX_KIB")); err == nil && v > 0 {
+ 		segMaxObjectBytes = int64(v) << 10
+ 	}
++	switch strings.ToLower(strings.TrimSpace(os.Getenv("ZEROS3_SEG_PRESIZE"))) {
++	case "off", "0", "false":
++		segPresize = false
++	}
+ }
+ 
+ func segHardMax() int64 { return 2 * segTargetBytes }
+@@ -13380,6 +13421,9 @@ type segment struct {
+ 	entries []packEntry
+ 	h       hash.Hash // SHA-256 over bytes [0,size)
+ 	noSeal  bool      // the tail could not be cut back: only recovery may seal it
++	// presized: the file was extended past size by presizeSegment; the zero
++	// tail is cut before a seal and at a clean close.
++	presized bool
+ }
+ 
+ func segID(seq uint64) string { return fmt.Sprintf("seg-%016x", seq) }
+@@ -13817,6 +13861,8 @@ func (m *segMgr) runBatch(batch []*segReq) error {
+ func (m *segMgr) failActive(seg *segment, cause error) error {
+ 	if terr := seg.f.Truncate(seg.size); terr != nil {
+ 		seg.noSeal = true
++	} else {
++		seg.presized = false
+ 	}
+ 	m.mu.Lock()
+ 	if m.active == seg {
+@@ -13929,6 +13975,7 @@ func (m *segMgr) newSegment() (*segment, error) {
+ 	if _, err := f.WriteAt(hdr, 0); err != nil {
+ 		return fail(err)
+ 	}
++	presized := presizeSegment(f, packHeaderSize)
+ 	fireTestHook(hookSegCreated)
+ 	if err := segSync(f); err != nil {
+ 		return fail(err)
+@@ -13937,7 +13984,7 @@ func (m *segMgr) newSegment() (*segment, error) {
+ 		return fail(err)
+ 	}
+ 	fireTestHook(hookSegDirSynced)
+-	seg := &segment{seq: seq, id: segID(seq), path: path, f: f, size: packHeaderSize, h: sha256.New()}
++	seg := &segment{seq: seq, id: segID(seq), path: path, f: f, size: packHeaderSize, h: sha256.New(), presized: presized}
+ 	seg.h.Write(hdr)
+ 	return seg, nil
+ }
+@@ -14005,6 +14052,14 @@ func (m *segMgr) seal(seg *segment) error {
+ 		}
+ 		return syncDir(dir)
+ 	}
++	if seg.presized {
++		// Cut the zero tail first: a crash from here on leaves exactly the
++		// unsealed file an append-only segment would have had.
++		if err := seg.f.Truncate(seg.size); err != nil {
++			return fmt.Errorf("segments: cutting the presized tail: %w", err)
++		}
++		seg.presized = false
++	}
+ 	index := make([]byte, len(seg.entries)*packIndexEntrySize)
+ 	for i, e := range seg.entries {
+ 		putPackIndexEntry(index[i*packIndexEntrySize:], e)
+@@ -14212,6 +14267,9 @@ func (m *segMgr) close() {
+ 				log.Printf("zeros3: sealing segment %s failed: %v", act.id, err)
+ 			}
+ 		} else {
++			if act.presized && act.f.Truncate(act.size) == nil {
++				segSync(act.f) // best effort: a zero tail left by a failure is cut by recovery
++			}
+ 			act.f.Close()
+ 		}
+ 	}
+@@ -14395,7 +14453,9 @@ func (s *Store) recoverSegments() error {
+ 			q := filepath.Join(s.root, "tmp", fmt.Sprintf("seg-torn-%016x-%d", seq, sc.valid))
+ 			trimQuarantine(filepath.Join(s.root, "tmp"), 15)
+ 			if data, rerr := readRange(f, sc.valid, tail); rerr == nil {
+-				os.WriteFile(q, data, 0o644)
++				// a presized segment ends in zeros: the quarantine keeps the bytes up
++				// to the last non-zero one (an empty file records a zero tail)
++				os.WriteFile(q, data[:lastNonZero(data)], 0o644)
+ 			}
+ 			if err := f.Truncate(sc.valid); err != nil {
+ 				f.Close()
+@@ -14423,6 +14483,8 @@ func (s *Store) recoverSegments() error {
+ 	}
+ 	for i, c := range cands {
+ 		if i == adopt {
++			// a re-adopted segment appends as before (its file size stays its
++			// records' end); presizing starts with the next new segment
+ 			m.active = c.seg
+ 			m.activeBytes.Store(c.seg.size)
+ 			m.activeRecords.Store(int64(len(c.seg.entries)))
+@@ -14532,6 +14594,16 @@ func trimQuarantine(tmp string, keep int) {
+ 	}
+ }
+ 
++// lastNonZero returns the length of b up to and including its last non-zero byte.
++func lastNonZero(b []byte) int {
++	for i := len(b) - 1; i >= 0; i-- {
++		if b[i] != 0 {
++			return i + 1
++		}
++	}
++	return 0
++}
++
+ func readRange(f *os.File, off, n int64) ([]byte, error) {
+ 	if n > 2*segHardMax() {
+ 		n = 2 * segHardMax()

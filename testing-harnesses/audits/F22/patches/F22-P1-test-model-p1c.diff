@@ -1,0 +1,24 @@
+diff --git a/zeros3_p1c_test.go b/zeros3_p1c_test.go
+index b83c80b7..372f4545 100644
+--- a/zeros3_p1c_test.go
++++ b/zeros3_p1c_test.go
+@@ -451,15 +451,15 @@ func TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords(t *testing.T) {
+ 			s, dir := p1cOpen(t)
+ 			acked := p1cPutN(t, s, "a", 6, 7000)
+ 			path := segFiles(t, dir)[0]
+-			info, _ := os.Stat(path)
+-			valid := info.Size()
++			// the records' end; the file may extend past it (F22 presized segments)
++			valid := s.segs.activeBytes.Load()
+ 			// a crashed process: the store is abandoned (not closed) and bytes follow the last fsynced record
+-			f, err := os.OpenFile(path, os.O_WRONLY|os.O_APPEND, 0)
++			f, err := os.OpenFile(path, os.O_WRONLY, 0)
+ 			if err != nil {
+ 				t.Fatal(err)
+ 			}
+ 			tail := c.tail(valid)
+-			f.Write(tail)
++			f.WriteAt(tail, valid)
+ 			f.Close()
+ 			s2 := p1cReopen(t, dir)
+ 			p1cCheck(t, s2, acked)

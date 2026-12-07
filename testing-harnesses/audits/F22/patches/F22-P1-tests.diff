@@ -1,0 +1,278 @@
+diff --git a/zeros3_f22_presize_test.go b/zeros3_f22_presize_test.go
+new file mode 100644
+index 00000000..8107d97d
+--- /dev/null
++++ b/zeros3_f22_presize_test.go
+@@ -0,0 +1,272 @@
++package main
++
++// F22 candidate: presized active segments (fallocate + fdatasync). These tests
++// pin the on-disk states the change adds: a zero tail while a segment is open,
++// none after a clean close or a seal, a zero tail cut by recovery after a crash,
++// and the append-only fallback when fallocate fails or presizing is off.
++
++import (
++	"bufio"
++	"bytes"
++	"crypto/sha256"
++	"encoding/hex"
++	"fmt"
++	mrand "math/rand/v2"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"strconv"
++	"strings"
++	"syscall"
++	"testing"
++	"time"
++)
++
++func f22SegSize(t *testing.T, dir string) (path string, size int64) {
++	t.Helper()
++	fs := segFiles(t, dir)
++	if len(fs) != 1 {
++		t.Fatalf("want one segment file, got %v", fs)
++	}
++	fi, err := os.Stat(fs[0])
++	if err != nil {
++		t.Fatal(err)
++	}
++	return fs[0], fi.Size()
++}
++
++func TestF22PresizeOpenSegmentHasZeroTailAndCloseCutsIt(t *testing.T) {
++	if !segPresize {
++		t.Skip("ZEROS3_SEG_PRESIZE=off")
++	}
++	s, dir := p1cOpen(t)
++	acked := p1cPutN(t, s, "a", 20, 3000)
++	_, size := f22SegSize(t, dir)
++	if size != segTargetBytes {
++		t.Fatalf("open segment size %d, want the presized target %d", size, segTargetBytes)
++	}
++	valid := s.segs.activeBytes.Load()
++	s.Close()
++	_, size = f22SegSize(t, dir)
++	if size != valid {
++		t.Fatalf("after a clean close the segment is %d bytes, want its records' end %d", size, valid)
++	}
++	s2 := p1cReopen(t, dir)
++	p1cCheck(t, s2, acked)
++	p1cVerify(t, s2)
++	if q, _ := filepath.Glob(filepath.Join(dir, "tmp", "seg-torn-*")); len(q) != 0 {
++		t.Fatalf("a clean close left a torn tail: %v", q)
++	}
++}
++
++func TestF22PresizeAbandonedStoreRecoversZeroTail(t *testing.T) {
++	if !segPresize {
++		t.Skip("ZEROS3_SEG_PRESIZE=off")
++	}
++	s, dir := p1cOpen(t)
++	acked := p1cPutN(t, s, "a", 30, 2500)
++	valid := s.segs.activeBytes.Load()
++	path, _ := f22SegSize(t, dir)
++	// a crashed process: abandon the store without closing it, then reopen
++	s2 := p1cReopen(t, dir)
++	p1cCheck(t, s2, acked)
++	q, _ := filepath.Glob(filepath.Join(dir, "tmp", "seg-torn-*"))
++	if len(q) != 1 {
++		t.Fatalf("the cut zero tail must be recorded once in tmp/: %v", q)
++	}
++	if fi, _ := os.Stat(q[0]); fi == nil || fi.Size() != 0 {
++		t.Fatalf("a zero tail is recorded as an empty quarantine file, got %v", fi)
++	}
++	if !strings.HasSuffix(q[0], "-"+strconv.FormatInt(valid, 10)) {
++		t.Fatalf("quarantine %s does not name the valid prefix %d", q[0], valid)
++	}
++	// the re-adopted segment is cut to its records and appends from there
++	if fi, _ := os.Stat(path); fi == nil || fi.Size() != valid {
++		t.Fatalf("re-adopted segment is %v bytes, want its records' end %d", fi, valid)
++	}
++	more := p1cPutN(t, s2, "b", 10, 2500)
++	p1cVerify(t, s2)
++	s2.Close()
++	s3 := p1cReopen(t, dir)
++	p1cCheck(t, s3, acked)
++	p1cCheck(t, s3, more)
++	p1cVerify(t, s3)
++	_ = s
++}
++
++func TestF22PresizeTornRecordBeforeZeroTailIsQuarantinedWithoutZeros(t *testing.T) {
++	if !segPresize {
++		t.Skip("ZEROS3_SEG_PRESIZE=off")
++	}
++	s, dir := p1cOpen(t)
++	acked := p1cPutN(t, s, "a", 8, 4000)
++	valid := s.segs.activeBytes.Load()
++	path, _ := f22SegSize(t, dir)
++	// a torn write that landed inside the presized region: header and part of a payload
++	var h [packRecordHeaderSize]byte
++	putPackRecordHeader(h[:], packEntry{sha: [32]byte{7}, stored: 6000, logical: 6000})
++	torn := append(h[:], genRandomBytes(77, 900)...)
++	torn[len(torn)-1] = 0xFF // the quarantine ends at the last non-zero byte
++	f, err := os.OpenFile(path, os.O_WRONLY, 0)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if _, err := f.WriteAt(torn, valid); err != nil {
++		t.Fatal(err)
++	}
++	f.Close()
++	s2 := p1cReopen(t, dir)
++	p1cCheck(t, s2, acked)
++	q, _ := filepath.Glob(filepath.Join(dir, "tmp", "seg-torn-*"))
++	if len(q) != 1 {
++		t.Fatalf("quarantine: %v", q)
++	}
++	got, _ := os.ReadFile(q[0])
++	if !bytes.Equal(got, torn) {
++		t.Fatalf("quarantine holds %d bytes, want exactly the %d torn bytes", len(got), len(torn))
++	}
++	p1cVerify(t, s2)
++	_ = s
++}
++
++func TestF22PresizeFallocateFailureFallsBackToAppend(t *testing.T) {
++	old := segFallocate
++	segFallocate = func(*os.File, int64) error { return syscall.ENOSPC }
++	t.Cleanup(func() { segFallocate = old })
++	s, dir := p1cOpen(t)
++	acked := p1cPutN(t, s, "a", 12, 3000)
++	_, size := f22SegSize(t, dir)
++	if size != s.segs.activeBytes.Load() {
++		t.Fatalf("without fallocate the segment must append: size %d, records end %d", size, s.segs.activeBytes.Load())
++	}
++	s.Close()
++	s2 := p1cReopen(t, dir)
++	p1cCheck(t, s2, acked)
++	p1cVerify(t, s2)
++}
++
++func TestF22PresizeOffIsAppendAndFsync(t *testing.T) {
++	old := segPresize
++	segPresize = false
++	t.Cleanup(func() { segPresize = old })
++	s, dir := p1cOpen(t)
++	acked := p1cPutN(t, s, "a", 12, 3000)
++	_, size := f22SegSize(t, dir)
++	if size != s.segs.activeBytes.Load() {
++		t.Fatalf("presize off: size %d, records end %d", size, s.segs.activeBytes.Load())
++	}
++	s.Close()
++	s2 := p1cReopen(t, dir)
++	p1cCheck(t, s2, acked)
++}
++
++func TestF22PresizeRollSealsExactPacks(t *testing.T) {
++	old := segTargetBytes
++	segTargetBytes = 256 << 10
++	t.Cleanup(func() { segTargetBytes = old })
++	s, dir := p1cOpen(t)
++	acked := p1cPutN(t, s, "a", 300, 3000) // ~900 KB: several rolls and seals
++	s.Close()
++	packs := packFiles(t, dir)
++	if len(packs) < 2 {
++		t.Fatalf("want sealed packs, got %v", packs)
++	}
++	for _, p := range packs {
++		if _, _, err := loadPackFile(p); err != nil {
++			t.Fatalf("sealed pack %s: %v", p, err)
++		}
++	}
++	s2 := p1cReopen(t, dir)
++	p1cCheck(t, s2, acked)
++	p1cVerify(t, s2)
++}
++
++// ---- real process kill during small PUTs ----------------------------------------
++
++// TestF22PresizeKillHelper is the child: it writes objects and logs each
++// acknowledged key (after PutObject returned) with an fsynced line.
++func TestF22PresizeKillHelper(t *testing.T) {
++	spec := os.Getenv("ZEROS3_F22_HELPER")
++	if spec == "" {
++		t.Skip("helper")
++	}
++	parts := strings.SplitN(spec, ":", 3)
++	dir, start := parts[1], 0
++	start, _ = strconv.Atoi(parts[0])
++	s, err := OpenStore(dir)
++	if err != nil {
++		fmt.Fprintln(os.Stderr, "open:", err)
++		os.Exit(3)
++	}
++	s.CreateBucket("b") // exists after the first run
++	lf, err := os.OpenFile(filepath.Join(dir, "..", filepath.Base(dir)+".acked"), os.O_WRONLY|os.O_APPEND|os.O_CREATE, 0o644)
++	if err != nil {
++		os.Exit(4)
++	}
++	for i := start; ; i++ {
++		k := fmt.Sprintf("k%07d", i)
++		body := f22Body(i)
++		if _, err := s.PutObject("b", k, body, "application/octet-stream", nil); err != nil {
++			fmt.Fprintln(os.Stderr, "put:", err)
++			os.Exit(5)
++		}
++		sum := sha256.Sum256(body)
++		fmt.Fprintf(lf, "%s %s\n", k, hex.EncodeToString(sum[:]))
++		lf.Sync()
++	}
++}
++
++func f22Body(i int) []byte { return genRandomBytes(int64(5000+i), 200+(i*7919)%9000) }
++
++func TestF22PresizeRealKillDuringSmallPuts(t *testing.T) {
++	rng := mrand.New(mrand.NewPCG(22, 2207))
++	base := t.TempDir()
++	killed, checked := 0, 0
++	for round := 0; round < 6; round++ {
++		dir := filepath.Join(base, fmt.Sprintf("s%d", round))
++		next := 0
++		for attempt := 0; attempt < 4; attempt++ {
++			cmd := exec.Command(os.Args[0], "-test.run=^TestF22PresizeKillHelper$")
++			cmd.Env = append(os.Environ(), fmt.Sprintf("ZEROS3_F22_HELPER=%d:%s:x", next, dir))
++			if err := cmd.Start(); err != nil {
++				t.Fatal(err)
++			}
++			time.Sleep(time.Duration(150+rng.IntN(400)) * time.Millisecond)
++			cmd.Process.Signal(syscall.SIGKILL)
++			cmd.Wait()
++			killed++
++			// every logged acknowledgement survives with its exact bytes
++			acked := map[string]string{}
++			if f, err := os.Open(dir + ".acked"); err == nil {
++				sc := bufio.NewScanner(f)
++				for sc.Scan() {
++					if fl := strings.Fields(sc.Text()); len(fl) == 2 {
++						acked[fl[0]] = fl[1]
++					}
++				}
++				f.Close()
++			}
++			s, err := OpenStore(dir)
++			if err != nil {
++				t.Fatalf("round %d attempt %d: reopen: %v", round, attempt, err)
++			}
++			for k, want := range acked {
++				_, got, err := s.GetObject("b", k)
++				sum := sha256.Sum256(got)
++				if err != nil || hex.EncodeToString(sum[:]) != want {
++					t.Fatalf("round %d attempt %d: acknowledged %s lost or changed: %v", round, attempt, k, err)
++				}
++				checked++
++			}
++			if v, err := s.Verify(true); err != nil || !v.OK() {
++				t.Fatalf("round %d attempt %d: verify: %v %+v", round, attempt, err, v)
++			}
++			s.Close()
++			next += len(acked) + 100000 // fresh keys for the next run
++		}
++	}
++	t.Logf("kills=%d acknowledged objects checked=%d", killed, checked)
++	if checked == 0 {
++		t.Fatal("no acknowledged objects were checked")
++	}
++}
