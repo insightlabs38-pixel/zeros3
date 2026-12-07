@@ -1,0 +1,81 @@
+=== RUN   TestMA461SeekModel
+    ma461_seek_model_test.go:38: selected raw segment 54, next modeled segment 55
+=== RUN   TestMA461SeekModel/reach=true
+=== RUN   TestMA461SeekModel/reach=true/raw-only
+    ma461_seek_model_test.go:72: MA461 raw-only reach=true output_B=4096 plain_B=262144 unit_B=0 ns=3833840 alloc_B=1782309 alloc_n=178
+=== RUN   TestMA461SeekModel/reach=true/through-model
+    ma461_seek_model_test.go:72: MA461 through-model reach=true output_B=123907 plain_B=1184489 unit_B=937 ns=289487719 alloc_B=30633936 alloc_n=548
+=== RUN   TestMA461SeekModel/reach=true/model-only
+    ma461_seek_model_test.go:72: MA461 model-only reach=true output_B=4096 plain_B=1309680 unit_B=9276 ns=423741501 alloc_B=31850952 alloc_n=836
+=== RUN   TestMA461SeekModel/reach=false
+=== RUN   TestMA461SeekModel/reach=false/raw-only
+    ma461_seek_model_test.go:72: MA461 raw-only reach=false output_B=4096 plain_B=262144 unit_B=0 ns=4148189 alloc_B=1757349 alloc_n=177
+=== RUN   TestMA461SeekModel/reach=false/through-model
+    ma461_seek_model_test.go:72: MA461 through-model reach=false output_B=123907 plain_B=1187840 unit_B=937 ns=284346462 alloc_B=31147896 alloc_n=549
+=== RUN   TestMA461SeekModel/reach=false/model-only
+    ma461_seek_model_test.go:72: MA461 model-only reach=false output_B=4096 plain_B=1310720 unit_B=9276 ns=524742780 alloc_B=31940920 alloc_n=838
+--- PASS: TestMA461SeekModel (12.92s)
+    --- PASS: TestMA461SeekModel/reach=true (4.57s)
+        --- PASS: TestMA461SeekModel/reach=true/raw-only (1.13s)
+        --- PASS: TestMA461SeekModel/reach=true/through-model (1.82s)
+        --- PASS: TestMA461SeekModel/reach=true/model-only (1.62s)
+    --- PASS: TestMA461SeekModel/reach=false (4.31s)
+        --- PASS: TestMA461SeekModel/reach=false/raw-only (1.16s)
+        --- PASS: TestMA461SeekModel/reach=false/through-model (1.79s)
+        --- PASS: TestMA461SeekModel/reach=false/model-only (1.35s)
+=== RUN   TestMA472HeadParity
+--- PASS: TestMA472HeadParity (0.23s)
+=== RUN   TestMA475RingParity
+=== RUN   TestMA475RingParity/4095
+=== RUN   TestMA475RingParity/4096
+=== RUN   TestMA475RingParity/4097
+=== RUN   TestMA475RingParity/65535
+=== RUN   TestMA475RingParity/65536
+=== RUN   TestMA475RingParity/65537
+=== RUN   TestMA475RingParity/131073
+=== RUN   TestMA475RingParity/262145
+--- PASS: TestMA475RingParity (0.87s)
+    --- PASS: TestMA475RingParity/4095 (0.02s)
+    --- PASS: TestMA475RingParity/4096 (0.02s)
+    --- PASS: TestMA475RingParity/4097 (0.01s)
+    --- PASS: TestMA475RingParity/65535 (0.09s)
+    --- PASS: TestMA475RingParity/65536 (0.09s)
+    --- PASS: TestMA475RingParity/65537 (0.11s)
+    --- PASS: TestMA475RingParity/131073 (0.17s)
+    --- PASS: TestMA475RingParity/262145 (0.35s)
+=== RUN   TestDF50AuditNewFlightSurvivesPriorCompletion
+--- PASS: TestDF50AuditNewFlightSurvivesPriorCompletion (0.00s)
+=== RUN   TestZstdReachRestartsAreExact
+=== RUN   TestZstdReachRestartsAreExact/fx_repeat_tables.zst
+=== RUN   TestZstdReachRestartsAreExact/reach.l19.zst
+    zeros3_b3_test.go:839: bounded audit race scope; long reach fixtures run in full uninstrumented
+=== RUN   TestZstdReachRestartsAreExact/reach.l3.zst
+    zeros3_b3_test.go:839: bounded audit race scope; long reach fixtures run in full uninstrumented
+=== RUN   TestZstdReachRestartsAreExact/reach.l9w23.zst
+    zeros3_b3_test.go:839: bounded audit race scope; long reach fixtures run in full uninstrumented
+=== RUN   TestZstdReachRestartsAreExact/ref157_json.zst
+=== RUN   TestZstdReachRestartsAreExact/skip_concat.zst
+=== RUN   TestZstdReachRestartsAreExact/text.l19.zst
+=== RUN   TestZstdReachRestartsAreExact/text.l3.zst
+=== NAME  TestZstdReachRestartsAreExact
+    zeros3_b3_test.go:907: 
+        fx_repeat_tables.zst window=2097152 maxreach=49 fetched 1827 of 3474
+        ref157_json.zst window=8388608 maxreach=0 fetched 12000 of 12000
+        skip_concat.zst window=2097152 maxreach=0 fetched 51 of 51
+        text.l19.zst window=393216 maxreach=339501 fetched 5102748 of 5111808
+        text.l3.zst window=393216 maxreach=294859 fetched 15068567 of 15073280
+--- PASS: TestZstdReachRestartsAreExact (11.86s)
+    --- PASS: TestZstdReachRestartsAreExact/fx_repeat_tables.zst (0.05s)
+    --- SKIP: TestZstdReachRestartsAreExact/reach.l19.zst (0.00s)
+    --- SKIP: TestZstdReachRestartsAreExact/reach.l3.zst (0.00s)
+    --- SKIP: TestZstdReachRestartsAreExact/reach.l9w23.zst (0.00s)
+    --- PASS: TestZstdReachRestartsAreExact/ref157_json.zst (0.10s)
+    --- PASS: TestZstdReachRestartsAreExact/skip_concat.zst (0.01s)
+    --- PASS: TestZstdReachRestartsAreExact/text.l19.zst (3.33s)
+    --- PASS: TestZstdReachRestartsAreExact/text.l3.zst (8.32s)
+=== RUN   TestRepStructuredZstdWindowBeforeAllocation
+--- PASS: TestRepStructuredZstdWindowBeforeAllocation (0.00s)
+=== RUN   TestRepStructuredZstdAdmissionBounds
+--- PASS: TestRepStructuredZstdAdmissionBounds (0.00s)
+PASS
+ok  	zeros3	26.922s

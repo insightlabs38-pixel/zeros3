@@ -1,6 +1,6 @@
 # Audit checkpoint
-- Status: active; owner bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T13:30:25Z; lease until 2026-12-07T14:15:25Z.
-- Publication: audit/dot only, within this audit directory. Protected branches untouched.
-- Native pin: closed DF50 75e1846b45c43710ab76a4e6e11c025f3983cb66, with selected overlay 45c1bc69336b011a5fd726bdf1ba84b9da614cdf3502eee9d08ef149e0571f7c. [Reproduce](RECENT_DF50.md).
-- Latest: [MA478](MA478/SELECTED.md) qualifies the merged source with native race and rebuilt source identity.
-- Next: prove bounded Zstd head/ring additions on the new pin and compare native cold byte geometry with the independent dictionary screen. [Transfer journal](indexes/DF49_JOURNAL.tsv).
+- Status: active; owner bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T13:38:14Z; lease until 2026-12-07T14:23:14Z.
+- Publication: audit/dot only, within this directory. Protected branches untouched.
+- Native pin: closed DF50 75e1846b45c43710ab76a4e6e11c025f3983cb66, selected overlay 9b347251d1ea277b1550d467ce665f6b9ac52ec7a6ab0e3de49fba6aea02ec47. [Reproduce](RECENT_DF50.md).
+- Latest: [MA479](MA479/SELECTED.md) selects two bounded Zstd memory improvements with an exact combined native and race proof.
+- Next: measure real 4 KiB cold packing and independent wide Parquet parse allocations. Keep native geometry and storage results separate. [Journal](indexes/DF49_JOURNAL.tsv).

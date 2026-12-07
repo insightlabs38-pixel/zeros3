@@ -1,0 +1,124 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -83626,12 +83626,13 @@
+ 
+ // Port source: zeros3-z3/zstdz3/model.go
+ type repZSmatchModel struct {
+-	window int64
+-	hbits  uint
+-	head   []uint32 // hash -> position+1 (frame-relative, wraps at 2^32)
+-	prev   []uint32 // ring: position & mask -> previous position+1 with the same hash
+-	mask   uint32
+-	ins    int64 // positions < ins have been indexed
++	window     int64
++	hbits      uint
++	head       []uint32 // hash -> position+1 (frame-relative, wraps at 2^32)
++	sparseHead []uint64 // exact bucket key and latest position for small seeks
++	prev       []uint32 // ring: position & mask -> previous position+1 with the same hash
++	mask       uint32
++	ins        int64 // positions < ins have been indexed
+ 	// lo is the oldest source position a rank decode has walked to since it was
+ 	// last reset (B3: the plaintext reach of a block). Instrumentation only.
+ 	lo int64
+@@ -83654,11 +83655,26 @@
+ 	for int64(1)<<hb < window && hb < 22 {
+ 		hb++
+ 	}
++	slots := min(window, span) + 2*repZSmaxBlock
++	if span > 0 && span < window {
++		// A restarted seek sees positions in [lo,end) only. The ring need
++		// not distinguish positions farther apart than that entire span.
++		slots = span
++	}
+ 	size := uint32(1)
+-	for int64(size) < min(window, span)+2*repZSmaxBlock {
++	for int64(size) < slots {
+ 		size <<= 1
+ 	}
+-	return &repZSmatchModel{window: window, hbits: hb, head: make([]uint32, 1<<hb), prev: make([]uint32, size), mask: size - 1, lo: math.MaxInt64}
++	m := &repZSmatchModel{window: window, hbits: hb, prev: make([]uint32, size), mask: size - 1, lo: math.MaxInt64}
++	if span > 0 && span < window {
++		slots := max(16, 1<<bits.Len64(uint64(2*span-1)))
++		if 8*slots <= 2<<hb {
++			m.sparseHead = make([]uint64, slots)
++			return m
++		}
++	}
++	m.head = make([]uint32, 1<<hb)
++	return m
+ }
+ 
+ // Port source: zeros3-z3/zstdz3/model.go
+@@ -83688,6 +83704,14 @@
+ 	if limit > last {
+ 		limit = last
+ 	}
++	if m.sparseHead != nil {
++		for ; m.ins < limit; m.ins++ {
++			i := m.ins - v.base
++			h := m.hash(v.buf[i:])
++			m.prev[uint32(m.ins)&m.mask] = m.replaceHead(h, uint32(m.ins)+1)
++		}
++		return
++	}
+ 	for ; m.ins < limit; m.ins++ {
+ 		i := m.ins - v.base
+ 		h := m.hash(v.buf[i:])
+@@ -83706,7 +83730,13 @@
+ 	}
+ 	cur := v.buf[q-v.base : v.end-v.base]
+ 	prefix := binary.LittleEndian.Uint32(cur)
+-	p := m.head[m.hash(cur)]
++	h := m.hash(cur)
++	var p uint32
++	if m.sparseHead == nil {
++		p = m.head[h]
++	} else if slot := m.sparseHeadSlot(h); slot >= 0 {
++		p = uint32(m.sparseHead[slot])
++	}
+ 	last := q
+ 	for steps := 0; p != 0 && steps < repZSchainSteps; steps++ {
+ 		src := q - int64(uint32(q)-(p-1))
+@@ -83721,6 +83751,42 @@
+ 	}
+ }
+ 
++// sparseHeadSlot returns the exact bucket's entry or its first free slot.
++func (m *repZSmatchModel) sparseHeadSlot(h uint32) int {
++	mask := len(m.sparseHead) - 1
++	i := int(uint32(h*2654435761)^h>>8) & mask
++	key := h + 1 // zero marks an empty slot; a carried position may be zero
++	for n := 0; n < len(m.sparseHead); n++ {
++		x := uint32(m.sparseHead[i] >> 32)
++		if x == 0 || x == key {
++			return i
++		}
++		i = (i + 1) & mask
++	}
++	return -1
++}
++
++func (m *repZSmatchModel) replaceHead(h, pos uint32) uint32 {
++	if m.sparseHead != nil {
++		if i := m.sparseHeadSlot(h); i >= 0 {
++			old := uint32(m.sparseHead[i])
++			m.sparseHead[i] = uint64(h+1)<<32 | uint64(pos)
++			return old
++		}
++		// Defensive fallback if a future caller underestimates the span.
++		m.head = make([]uint32, 1<<m.hbits)
++		for _, x := range m.sparseHead {
++			if x != 0 {
++				m.head[(x>>32)-1] = uint32(x)
++			}
++		}
++		m.sparseHead = nil
++	}
++	old := m.head[h]
++	m.head[h] = pos
++	return old
++}
++
+ // Port source: zeros3-z3/zstdz3/model.go
+ func repZSlce(a, b []byte) int {
+ 	n := min(len(a), len(b))

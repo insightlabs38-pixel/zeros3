@@ -1,0 +1,174 @@
+=== RUN   TestMA461SeekModel
+    ma461_seek_model_test.go:38: selected raw segment 54, next modeled segment 55
+=== RUN   TestMA461SeekModel/reach=true
+=== RUN   TestMA461SeekModel/reach=true/raw-only
+    ma461_seek_model_test.go:72: MA461 raw-only reach=true output_B=4096 plain_B=262144 unit_B=0 ns=1142675 alloc_B=1646277 alloc_n=174
+=== RUN   TestMA461SeekModel/reach=true/through-model
+    ma461_seek_model_test.go:72: MA461 through-model reach=true output_B=123907 plain_B=1184489 unit_B=937 ns=18514802 alloc_B=30488818 alloc_n=540
+=== RUN   TestMA461SeekModel/reach=true/model-only
+    ma461_seek_model_test.go:72: MA461 model-only reach=true output_B=4096 plain_B=1309680 unit_B=9276 ns=32666593 alloc_B=31559922 alloc_n=822
+=== RUN   TestMA461SeekModel/reach=false
+=== RUN   TestMA461SeekModel/reach=false/raw-only
+    ma461_seek_model_test.go:72: MA461 raw-only reach=false output_B=4096 plain_B=262144 unit_B=0 ns=1066997 alloc_B=1647637 alloc_n=174
+=== RUN   TestMA461SeekModel/reach=false/through-model
+    ma461_seek_model_test.go:72: MA461 through-model reach=false output_B=123907 plain_B=1187840 unit_B=937 ns=19115323 alloc_B=30962336 alloc_n=541
+=== RUN   TestMA461SeekModel/reach=false/model-only
+    ma461_seek_model_test.go:72: MA461 model-only reach=false output_B=4096 plain_B=1310720 unit_B=9276 ns=31167187 alloc_B=31573501 alloc_n=822
+--- PASS: TestMA461SeekModel (9.85s)
+    --- PASS: TestMA461SeekModel/reach=true (4.66s)
+        --- PASS: TestMA461SeekModel/reach=true/raw-only (1.65s)
+        --- PASS: TestMA461SeekModel/reach=true/through-model (1.22s)
+        --- PASS: TestMA461SeekModel/reach=true/model-only (1.80s)
+    --- PASS: TestMA461SeekModel/reach=false (4.97s)
+        --- PASS: TestMA461SeekModel/reach=false/raw-only (1.81s)
+        --- PASS: TestMA461SeekModel/reach=false/through-model (1.39s)
+        --- PASS: TestMA461SeekModel/reach=false/model-only (1.77s)
+=== RUN   TestMA462RestartTables
+=== RUN   TestMA462RestartTables/lua-3.zst
+    ma462_restart_tables_test.go:103: MA462 lua-3.zst def_sites=11 orig=33 unique=11 timed_ranges=6 ns=121571916 alloc_B=135633366 alloc_n=6535
+=== RUN   TestMA462RestartTables/lua-9.zst
+    ma462_restart_tables_test.go:103: MA462 lua-9.zst def_sites=19 orig=57 unique=32 timed_ranges=7 ns=133003952 alloc_B=154284274 alloc_n=8039
+=== RUN   TestMA462RestartTables/nginx-3.zst
+    ma462_restart_tables_test.go:103: MA462 nginx-3.zst def_sites=29 orig=87 unique=29 timed_ranges=8 ns=149960687 alloc_B=237715800 alloc_n=4224
+=== RUN   TestMA462RestartTables/nginx-9.zst
+    ma462_restart_tables_test.go:103: MA462 nginx-9.zst def_sites=37 orig=111 unique=61 timed_ranges=8 ns=172529861 alloc_B=349064418 alloc_n=4317
+=== RUN   TestMA462RestartTables/zlib-3.zst
+    ma462_restart_tables_test.go:103: MA462 zlib-3.zst def_sites=111 orig=333 unique=111 timed_ranges=9 ns=102847731 alloc_B=104299852 alloc_n=2173
+=== RUN   TestMA462RestartTables/zlib-9.zst
+    ma462_restart_tables_test.go:103: MA462 zlib-9.zst def_sites=61 orig=183 unique=83 timed_ranges=9 ns=295952624 alloc_B=299914444 alloc_n=5381
+=== RUN   TestMA462RestartTables/curl-3.zst
+    ma462_restart_tables_test.go:103: MA462 curl-3.zst def_sites=32 orig=96 unique=32 timed_ranges=8 ns=218245722 alloc_B=235253629 alloc_n=4336
+=== RUN   TestMA462RestartTables/curl-9.zst
+    ma462_restart_tables_test.go:103: MA462 curl-9.zst def_sites=58 orig=174 unique=79 timed_ranges=9 ns=293502946 alloc_B=400008169 alloc_n=5928
+--- PASS: TestMA462RestartTables (15.44s)
+    --- PASS: TestMA462RestartTables/lua-3.zst (1.96s)
+    --- PASS: TestMA462RestartTables/lua-9.zst (1.86s)
+    --- PASS: TestMA462RestartTables/nginx-3.zst (1.63s)
+    --- PASS: TestMA462RestartTables/nginx-9.zst (2.00s)
+    --- PASS: TestMA462RestartTables/zlib-3.zst (2.19s)
+    --- PASS: TestMA462RestartTables/zlib-9.zst (1.77s)
+    --- PASS: TestMA462RestartTables/curl-3.zst (1.98s)
+    --- PASS: TestMA462RestartTables/curl-9.zst (2.07s)
+=== RUN   TestMA472HeadParity
+--- PASS: TestMA472HeadParity (0.06s)
+=== RUN   TestMA472NativeHead
+=== RUN   TestMA472NativeHead/lua-3.zst
+    ma472_native_sparse_heads_test.go:124: MA472 lua-3.zst sampled=2 ns=13089658 alloc_B=16683995 alloc_n=961
+=== RUN   TestMA472NativeHead/lua-9.zst
+    ma472_native_sparse_heads_test.go:124: MA472 lua-9.zst sampled=2 ns=16672728 alloc_B=16609732 alloc_n=960
+=== RUN   TestMA472NativeHead/nginx-3.zst
+    ma472_native_sparse_heads_test.go:124: MA472 nginx-3.zst sampled=2 ns=16996843 alloc_B=17697480 alloc_n=798
+=== RUN   TestMA472NativeHead/nginx-9.zst
+    ma472_native_sparse_heads_test.go:124: MA472 nginx-9.zst sampled=5 ns=53803819 alloc_B=76701447 alloc_n=2100
+=== RUN   TestMA472NativeHead/zlib-3.zst
+    ma472_native_sparse_heads_test.go:124: MA472 zlib-3.zst sampled=6 ns=23750087 alloc_B=38456320 alloc_n=1616
+=== RUN   TestMA472NativeHead/zlib-9.zst
+    ma472_native_sparse_heads_test.go:124: MA472 zlib-9.zst sampled=6 ns=30658831 alloc_B=63123084 alloc_n=3090
+=== RUN   TestMA472NativeHead/curl-3.zst
+    ma472_native_sparse_heads_test.go:124: MA472 curl-3.zst sampled=2 ns=11977647 alloc_B=17884463 alloc_n=887
+=== RUN   TestMA472NativeHead/curl-9.zst
+    ma472_native_sparse_heads_test.go:124: MA472 curl-9.zst sampled=6 ns=51740572 alloc_B=79080444 alloc_n=2845
+--- PASS: TestMA472NativeHead (14.64s)
+    --- PASS: TestMA472NativeHead/lua-3.zst (1.49s)
+    --- PASS: TestMA472NativeHead/lua-9.zst (1.84s)
+    --- PASS: TestMA472NativeHead/nginx-3.zst (2.03s)
+    --- PASS: TestMA472NativeHead/nginx-9.zst (2.03s)
+    --- PASS: TestMA472NativeHead/zlib-3.zst (1.85s)
+    --- PASS: TestMA472NativeHead/zlib-9.zst (1.61s)
+    --- PASS: TestMA472NativeHead/curl-3.zst (1.68s)
+    --- PASS: TestMA472NativeHead/curl-9.zst (2.12s)
+=== RUN   TestMA475RingParity
+=== RUN   TestMA475RingParity/4095
+=== RUN   TestMA475RingParity/4096
+=== RUN   TestMA475RingParity/4097
+=== RUN   TestMA475RingParity/65535
+=== RUN   TestMA475RingParity/65536
+=== RUN   TestMA475RingParity/65537
+=== RUN   TestMA475RingParity/131073
+=== RUN   TestMA475RingParity/262145
+--- PASS: TestMA475RingParity (0.06s)
+    --- PASS: TestMA475RingParity/4095 (0.00s)
+    --- PASS: TestMA475RingParity/4096 (0.01s)
+    --- PASS: TestMA475RingParity/4097 (0.00s)
+    --- PASS: TestMA475RingParity/65535 (0.01s)
+    --- PASS: TestMA475RingParity/65536 (0.01s)
+    --- PASS: TestMA475RingParity/65537 (0.01s)
+    --- PASS: TestMA475RingParity/131073 (0.01s)
+    --- PASS: TestMA475RingParity/262145 (0.01s)
+=== RUN   TestMA475Native
+=== RUN   TestMA475Native/lua-3.zst
+    ma475_seek_prev_ring_test.go:117: MA475 starts=12 exact=7 ring_base_B=67108864 ring_span_B=49807360 allocated_B=119504480 allocs=6518
+=== RUN   TestMA475Native/lua-9.zst
+    ma475_seek_prev_ring_test.go:117: MA475 starts=24 exact=8 ring_base_B=134217728 ring_span_B=102236160 allocated_B=137645112 allocs=8027
+=== RUN   TestMA475Native/zlib-3.zst
+    ma475_seek_prev_ring_test.go:117: MA475 starts=82 exact=8 ring_base_B=432013312 ring_span_B=280887296 allocated_B=125756704 allocs=5526
+=== RUN   TestMA475Native/zlib-9.zst
+    ma475_seek_prev_ring_test.go:117: MA475 starts=63 exact=8 ring_base_B=543162368 ring_span_B=479789056 allocated_B=101448584 allocs=6043
+=== RUN   TestMA475Native/nginx-3.zst
+    ma475_seek_prev_ring_test.go:117: MA475 starts=30 exact=8 ring_base_B=310378496 ring_span_B=196608000 allocated_B=144458200 allocs=4939
+=== RUN   TestMA475Native/nginx-9.zst
+    ma475_seek_prev_ring_test.go:117: MA475 starts=41 exact=8 ring_base_B=457179136 ring_span_B=381157376 allocated_B=177422216 allocs=5129
+=== RUN   TestMA475Native/curl-3.zst
+    ma475_seek_prev_ring_test.go:117: MA475 starts=33 exact=8 ring_base_B=352321536 ring_span_B=211288064 allocated_B=144009504 allocs=5568
+=== RUN   TestMA475Native/curl-9.zst
+    ma475_seek_prev_ring_test.go:117: MA475 starts=61 exact=8 ring_base_B=700448768 ring_span_B=626524160 allocated_B=118831400 allocs=5923
+--- PASS: TestMA475Native (3.17s)
+    --- PASS: TestMA475Native/lua-3.zst (0.24s)
+    --- PASS: TestMA475Native/lua-9.zst (0.25s)
+    --- PASS: TestMA475Native/zlib-3.zst (0.62s)
+    --- PASS: TestMA475Native/zlib-9.zst (0.43s)
+    --- PASS: TestMA475Native/nginx-3.zst (0.38s)
+    --- PASS: TestMA475Native/nginx-9.zst (0.43s)
+    --- PASS: TestMA475Native/curl-3.zst (0.40s)
+    --- PASS: TestMA475Native/curl-9.zst (0.41s)
+=== RUN   TestZstdReachRestartsAreExact
+=== RUN   TestZstdReachRestartsAreExact/fx_repeat_tables.zst
+=== RUN   TestZstdReachRestartsAreExact/reach.l19.zst
+=== RUN   TestZstdReachRestartsAreExact/reach.l3.zst
+=== RUN   TestZstdReachRestartsAreExact/reach.l9w23.zst
+=== RUN   TestZstdReachRestartsAreExact/ref157_json.zst
+=== RUN   TestZstdReachRestartsAreExact/skip_concat.zst
+=== RUN   TestZstdReachRestartsAreExact/text.l19.zst
+=== RUN   TestZstdReachRestartsAreExact/text.l3.zst
+=== NAME  TestZstdReachRestartsAreExact
+    zeros3_b3_test.go:907: 
+        fx_repeat_tables.zst window=2097152 maxreach=49 fetched 1827 of 3474
+        reach.l19.zst window=2097152 maxreach=2091781 fetched 280395140 of 292873756
+        reach.l3.zst window=2097152 maxreach=1966068 fetched 210753136 of 222163248
+        reach.l9w23.zst window=4194146 maxreach=4060155 fetched 267004844 of 275115704
+        ref157_json.zst window=8388608 maxreach=0 fetched 12000 of 12000
+        skip_concat.zst window=2097152 maxreach=0 fetched 51 of 51
+        text.l19.zst window=393216 maxreach=339501 fetched 5102748 of 5111808
+        text.l3.zst window=393216 maxreach=294859 fetched 15068567 of 15073280
+--- PASS: TestZstdReachRestartsAreExact (34.59s)
+    --- PASS: TestZstdReachRestartsAreExact/fx_repeat_tables.zst (0.02s)
+    --- PASS: TestZstdReachRestartsAreExact/reach.l19.zst (10.38s)
+    --- PASS: TestZstdReachRestartsAreExact/reach.l3.zst (9.69s)
+    --- PASS: TestZstdReachRestartsAreExact/reach.l9w23.zst (13.67s)
+    --- PASS: TestZstdReachRestartsAreExact/ref157_json.zst (0.07s)
+    --- PASS: TestZstdReachRestartsAreExact/skip_concat.zst (0.00s)
+    --- PASS: TestZstdReachRestartsAreExact/text.l19.zst (0.29s)
+    --- PASS: TestZstdReachRestartsAreExact/text.l3.zst (0.47s)
+=== RUN   TestZstdReachTableIsProven
+--- PASS: TestZstdReachTableIsProven (1.25s)
+=== RUN   TestZstdReachIsAStoreFeature
+--- PASS: TestZstdReachIsAStoreFeature (0.59s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: R: 70 declarations, digest d2bdfd5efeb6723c, escapes []
+    zeros3_df45_test.go:152: F: 4013 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: D: 154 declarations, digest 9f77fdf987ee5305, escapes []
+    zeros3_df45_test.go:152: E: 154 declarations, digest 9f77fdf987ee5305, escapes []
+    zeros3_df45_test.go:152: K: 3491 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: O: 536 declarations, digest 7e5d80b2cbf47ddd, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: S: 156 declarations, digest ddfaa284b00a8e62, escapes []
+    zeros3_df45_test.go:152: C: 122 declarations, digest 1ca8784776468328, escapes []
+    zeros3_df45_test.go:152: L: 3491 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: P: 537 declarations, digest 7e5d80b2cbf47ddd, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: N: 3515 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+--- PASS: TestDF45ProducerIdentity (3.77s)
+=== RUN   TestRepStructuredZstdWindowBeforeAllocation
+--- PASS: TestRepStructuredZstdWindowBeforeAllocation (0.00s)
+=== RUN   TestRepStructuredZstdAdmissionBounds
+--- PASS: TestRepStructuredZstdAdmissionBounds (0.00s)
+PASS
+ok  	zeros3	83.466s
