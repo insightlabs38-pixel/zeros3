@@ -1,0 +1,7 @@
+# MA372: Reuse verified portable descriptor bytes on bundle retries
+
+Both bundle readers already validated the incoming portable descriptor, including its ID, frame and row order, before calling the importer. For a large flat destination, stream a bounded exact comparison under the ordinary snapshot read lock. An identical file needs no second read-all allocation or JSON decode. Every other case still uses the ordinary reader: paged mode, missing file, nonregular file, size mismatch, differing bytes, EOF or IO error. Preserve corrupt or colliding snapshot diagnostics. Copy and retain the incoming frame/page inputs only for a new descriptor, because a reused snapshot is never republished.
+
+Nine qualified ablation samples per layout used 32,768 native entries referencing one immutable manifest. In the flat layout, stock, clone-only removal and full change allocated 97.86, 89.33 and 53.85 MB (three-sample medians); elapsed medians were 107.63, 94.44 and 52.87 ms. The paged comparison did not eliminate its decode, so the clean change disables the speculative comparison when writing pages and retains the safe 8.53 MB clone avoidance. No general read or storage reduction is claimed.
+
+Fresh flat/paged imports, repeat imports, the durable-tree equality check, same-ID collisions, on-disk CRC refusal, affected root tests, targeted race and standalone build/vet all passed. The burst is local, uses a wide descriptor and makes no network assumptions. Selected patch applies after MA370; the ablation and native test are both here.

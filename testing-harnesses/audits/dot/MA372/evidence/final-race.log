@@ -1,0 +1,42 @@
+=== RUN   TestMA372NativeSnapshotReuse
+=== RUN   TestMA372NativeSnapshotReuse/false
+    ma372_snapshot_import_test.go:66: MA372 pages false mode 2 round 0 rows 4096 elapsed_us 129306 allocated_B 5692504
+    ma372_snapshot_import_test.go:66: MA372 pages false mode 2 round 1 rows 4096 elapsed_us 114160 allocated_B 5692504
+    ma372_snapshot_import_test.go:66: MA372 pages false mode 2 round 2 rows 4096 elapsed_us 107594 allocated_B 5692504
+=== RUN   TestMA372NativeSnapshotReuse/true
+    ma372_snapshot_import_test.go:66: MA372 pages true mode 2 round 0 rows 4096 elapsed_us 210657 allocated_B 15041912
+    ma372_snapshot_import_test.go:66: MA372 pages true mode 2 round 1 rows 4096 elapsed_us 206119 allocated_B 15041648
+    ma372_snapshot_import_test.go:66: MA372 pages true mode 2 round 2 rows 4096 elapsed_us 481296 allocated_B 15047128
+--- PASS: TestMA372NativeSnapshotReuse (2.55s)
+    --- PASS: TestMA372NativeSnapshotReuse/false (1.00s)
+    --- PASS: TestMA372NativeSnapshotReuse/true (1.38s)
+=== RUN   TestBundle_ExportIndependentOfPhysicalRepresentation
+=== RUN   TestBundle_ExportIndependentOfPhysicalRepresentation/packed_raw_hot
+=== RUN   TestBundle_ExportIndependentOfPhysicalRepresentation/packed_compressed_warm
+=== RUN   TestBundle_ExportIndependentOfPhysicalRepresentation/packed_compressed_cold
+=== RUN   TestBundle_ExportIndependentOfPhysicalRepresentation/mixed_packed_hot+cold_plus_loose
+--- PASS: TestBundle_ExportIndependentOfPhysicalRepresentation (0.74s)
+    --- PASS: TestBundle_ExportIndependentOfPhysicalRepresentation/packed_raw_hot (0.03s)
+    --- PASS: TestBundle_ExportIndependentOfPhysicalRepresentation/packed_compressed_warm (0.07s)
+    --- PASS: TestBundle_ExportIndependentOfPhysicalRepresentation/packed_compressed_cold (0.50s)
+    --- PASS: TestBundle_ExportIndependentOfPhysicalRepresentation/mixed_packed_hot+cold_plus_loose (0.09s)
+=== RUN   TestBundle_ImportIsIdempotentAndCollisionsFail
+=== RUN   TestBundle_ImportIsIdempotentAndCollisionsFail/same_snapshot_id_different_descriptor
+=== RUN   TestBundle_ImportIsIdempotentAndCollisionsFail/manifest_uuid_collision
+--- PASS: TestBundle_ImportIsIdempotentAndCollisionsFail (0.13s)
+    --- PASS: TestBundle_ImportIsIdempotentAndCollisionsFail/same_snapshot_id_different_descriptor (0.00s)
+    --- PASS: TestBundle_ImportIsIdempotentAndCollisionsFail/manifest_uuid_collision (0.01s)
+=== RUN   TestBundle_CorruptBundleNeverPublishesSnapshot
+=== RUN   TestBundle_CorruptBundleNeverPublishesSnapshot/footer_hash
+=== RUN   TestBundle_CorruptBundleNeverPublishesSnapshot/trailing_bytes
+=== RUN   TestBundle_CorruptBundleNeverPublishesSnapshot/truncated
+=== RUN   TestBundle_CorruptBundleNeverPublishesSnapshot/payload_flip
+--- PASS: TestBundle_CorruptBundleNeverPublishesSnapshot (0.50s)
+    --- PASS: TestBundle_CorruptBundleNeverPublishesSnapshot/footer_hash (0.11s)
+    --- PASS: TestBundle_CorruptBundleNeverPublishesSnapshot/trailing_bytes (0.10s)
+    --- PASS: TestBundle_CorruptBundleNeverPublishesSnapshot/truncated (0.10s)
+    --- PASS: TestBundle_CorruptBundleNeverPublishesSnapshot/payload_flip (0.10s)
+=== RUN   TestBundleDelta_ImportIsIdempotentAndNeverTouchesNamespaceOrFormat
+--- PASS: TestBundleDelta_ImportIsIdempotentAndNeverTouchesNamespaceOrFormat (0.56s)
+PASS
+ok  	zeros3	5.518s

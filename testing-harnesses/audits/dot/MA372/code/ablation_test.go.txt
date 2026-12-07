@@ -1,0 +1,83 @@
+package main
+
+import (
+	"fmt"
+	"runtime"
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestMA372NativeSnapshotReuse(t *testing.T) {
+	defer func() { ma372Mode = 0 }()
+	src, id := bundleFixture(t, map[string][]byte{"piece": genRandomBytes(372, 32<<10)})
+	s, e := OpenStore(src)
+	if e != nil {
+		t.Fatal(e)
+	}
+	d, _, e := s.readSnapshotFrame(id)
+	if e != nil {
+		t.Fatal(e)
+	}
+	row := d.Entries[0]
+	d.SnapshotID = newUUIDv7()
+	d.Entries = make([]snapshotEntryV1, 32768)
+	for i := range d.Entries {
+		x := row
+		x.Key = fmt.Sprintf("assets/part-%08d", i)
+		d.Entries[i] = x
+	}
+	if e = s.publishSnapshot(d); e != nil {
+		t.Fatal(e)
+	}
+	collision := d
+	collision.SourcePrefix = "different"
+	// A second store will carry the valid, differently scoped descriptor.
+	if e = s.Close(); e != nil {
+		t.Fatal(e)
+	}
+	path, _ := bundleExportT(t, src, d.SnapshotID, false)
+	for _, pages := range []bool{false, true} {
+		t.Run(fmt.Sprint(pages), func(t *testing.T) {
+			dst := t.TempDir()
+			ma372Mode = 2
+			first, err := importBundleFileWithPages(dst, path, repModeOff, pages)
+			if err != nil || first.SnapshotReused || first.Objects != len(d.Entries) {
+				t.Fatal(first, err)
+			}
+			tree := bundleTreeHash(t, dst)
+			for i, m := range []int{0, 1, 2, 2, 1, 0, 1, 0, 2} {
+				ma372Mode = m
+				runtime.GC()
+				var a, b runtime.MemStats
+				runtime.ReadMemStats(&a)
+				start := time.Now()
+				res, err := importBundleFileWithPages(dst, path, repModeOff, pages)
+				elapsed := time.Since(start).Microseconds()
+				runtime.ReadMemStats(&b)
+				if err != nil || !res.SnapshotReused || res.Objects != len(d.Entries) || bundleTreeHash(t, dst) != tree {
+					t.Fatal(m, pages, res, err)
+				}
+				t.Logf("MA372 pages %t mode %d round %d rows %d elapsed_us %d allocated_B %d", pages, m, i, res.Objects, elapsed, b.TotalAlloc-a.TotalAlloc)
+			}
+			// Keep the previous collision diagnostics on the full validation path.
+			r, err := OpenStore(dst)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err = r.deleteSnapshot(d.SnapshotID); err != nil {
+				t.Fatal(err)
+			}
+			if err = r.publishSnapshot(collision); err != nil {
+				t.Fatal(err)
+			}
+			if err = r.Close(); err != nil {
+				t.Fatal(err)
+			}
+			_, err = importBundleFileWithPages(dst, path, repModeOff, pages)
+			if err == nil || !strings.Contains(err.Error(), "already exists with a different descriptor") {
+				t.Fatal(err)
+			}
+		})
+	}
+}

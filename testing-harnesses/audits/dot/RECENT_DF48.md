@@ -42,3 +42,5 @@
 - MA367 verifies reused bundle chunks with the existing proof-only reader rather than allocating discarded decoded data. Raw selected SHA-256 e61faed766880d6eded7fe3a555f9c80032df54a6cecc87c4d1c9857534e0a7f. Apply [MA367](MA367/patches/selected.patch) after MA368.
 
 - MA370 aliases the exact verified base inventory when a changes-only delta has identical manifest refs. Raw selected SHA-256 22c77951995e3f88559e03ef126fb10e21bc9c7f2b7626468f3106b28ba92b3c. Apply [MA370](MA370/patches/selected.patch) after MA367.
+
+- MA372 avoids repeated snapshot frame copies and re-decoding for identical flat bundle retries. Raw selected SHA-256 d04290129efad648e1681e22a8b89e3bde46ed467e6d4aee5c754a783129964f. Apply [MA372](MA372/patches/selected.patch) after MA370.

@@ -1,0 +1,32 @@
+=== RUN   TestMA372NativeSnapshotReuse
+=== RUN   TestMA372NativeSnapshotReuse/false
+    ma372_snapshot_import_test.go:61: MA372 pages false mode 0 round 0 rows 32768 elapsed_us 109543 allocated_B 97862008
+    ma372_snapshot_import_test.go:61: MA372 pages false mode 1 round 1 rows 32768 elapsed_us 94438 allocated_B 89329184
+    ma372_snapshot_import_test.go:61: MA372 pages false mode 2 round 2 rows 32768 elapsed_us 52868 allocated_B 53850256
+    ma372_snapshot_import_test.go:61: MA372 pages false mode 2 round 3 rows 32768 elapsed_us 53560 allocated_B 53850256
+    ma372_snapshot_import_test.go:61: MA372 pages false mode 1 round 4 rows 32768 elapsed_us 95210 allocated_B 89334400
+    ma372_snapshot_import_test.go:61: MA372 pages false mode 0 round 5 rows 32768 elapsed_us 107632 allocated_B 97856792
+    ma372_snapshot_import_test.go:61: MA372 pages false mode 1 round 6 rows 32768 elapsed_us 79921 allocated_B 89323760
+    ma372_snapshot_import_test.go:61: MA372 pages false mode 0 round 7 rows 32768 elapsed_us 104936 allocated_B 97856792
+    ma372_snapshot_import_test.go:61: MA372 pages false mode 2 round 8 rows 32768 elapsed_us 49646 allocated_B 53850256
+=== RUN   TestMA372NativeSnapshotReuse/true
+    ma372_snapshot_import_test.go:61: MA372 pages true mode 0 round 0 rows 32768 elapsed_us 141574 allocated_B 148758496
+    ma372_snapshot_import_test.go:61: MA372 pages true mode 1 round 1 rows 32768 elapsed_us 121870 allocated_B 140230408
+    ma372_snapshot_import_test.go:61: MA372 pages true mode 2 round 2 rows 32768 elapsed_us 658950 allocated_B 140230888
+    ma372_snapshot_import_test.go:61: MA372 pages true mode 2 round 3 rows 32768 elapsed_us 164134 allocated_B 140230952
+    ma372_snapshot_import_test.go:61: MA372 pages true mode 1 round 4 rows 32768 elapsed_us 143095 allocated_B 140230360
+    ma372_snapshot_import_test.go:61: MA372 pages true mode 0 round 5 rows 32768 elapsed_us 133327 allocated_B 148758496
+    ma372_snapshot_import_test.go:61: MA372 pages true mode 1 round 6 rows 32768 elapsed_us 136719 allocated_B 140230360
+    ma372_snapshot_import_test.go:61: MA372 pages true mode 0 round 7 rows 32768 elapsed_us 149304 allocated_B 148758496
+    ma372_snapshot_import_test.go:61: MA372 pages true mode 2 round 8 rows 32768 elapsed_us 142059 allocated_B 140230840
+--- PASS: TestMA372NativeSnapshotReuse (3.27s)
+    --- PASS: TestMA372NativeSnapshotReuse/false (1.06s)
+    --- PASS: TestMA372NativeSnapshotReuse/true (2.09s)
+=== RUN   TestBundle_ImportIsIdempotentAndCollisionsFail
+=== RUN   TestBundle_ImportIsIdempotentAndCollisionsFail/same_snapshot_id_different_descriptor
+=== RUN   TestBundle_ImportIsIdempotentAndCollisionsFail/manifest_uuid_collision
+--- PASS: TestBundle_ImportIsIdempotentAndCollisionsFail (0.02s)
+    --- PASS: TestBundle_ImportIsIdempotentAndCollisionsFail/same_snapshot_id_different_descriptor (0.00s)
+    --- PASS: TestBundle_ImportIsIdempotentAndCollisionsFail/manifest_uuid_collision (0.00s)
+PASS
+ok  	zeros3	3.298s

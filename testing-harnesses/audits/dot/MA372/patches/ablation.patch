@@ -1,0 +1,80 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -66118,10 +66118,50 @@
+ 	}
+ }
+ 
++var ma372Mode int
++
++// An exact match to an already verified portable frame does not need a second
++// allocation and JSON decode. All other cases follow the ordinary reader.
++func (im *bundleImporter) exactFlatSnapshot372(id string, want []byte) bool {
++	if len(want) < 32<<10 {
++		return false
++	}
++	s := im.s
++	s.snapshotMu.RLock()
++	defer s.snapshotMu.RUnlock()
++	name := s.snapshotPath(id)
++	fi, err := os.Stat(name)
++	if err != nil || !fi.Mode().IsRegular() || fi.Size() != int64(len(want)) {
++		return false
++	}
++	f, err := os.Open(name)
++	if err != nil {
++		return false
++	}
++	defer f.Close()
++	var magic [4]byte
++	if _, err := f.ReadAt(magic[:], 0); err != nil || string(magic[:]) != snapshotMagic {
++		return false
++	}
++	if len(im.compareScratch366) < 32<<10 {
++		im.compareScratch366 = make([]byte, 32<<10)
++	}
++	// Limit the speculative comparison; a miss, error, or trailing data
++	// is interpreted by the full reader, retaining its diagnostics.
++	same, err := bundleExactRead366(io.LimitReader(f, int64(len(want))+1), want, im.compareScratch366)
++	if err != nil || !same {
++		return false
++	}
++	fireTestHook(hookSnapshotDecoded)
++	return true
++}
++
+ func (im *bundleImporter) descriptor(d snapshotDescriptorV1, f []byte) error {
+-	im.frame = append([]byte(nil), f...)
+-	if im.s.writeSnapshotPages {
+-		im.descriptorForPages = d
++	if ma372Mode == 0 {
++		im.frame = append([]byte(nil), f...)
++		if im.s.writeSnapshotPages {
++			im.descriptorForPages = d
++		}
+ 	}
+ 	im.res.SnapshotID, im.res.Objects = d.SnapshotID, len(d.Entries)
+ 	if im.s.repMode() != repModeOff {
+@@ -66133,6 +66173,10 @@
+ 			}
+ 		}
+ 	}
++	if ma372Mode == 2 && im.exactFlatSnapshot372(d.SnapshotID, f) {
++		im.haveSnap = true
++		return nil
++	}
+ 	_, existing, rerr := im.s.readSnapshotFrame(d.SnapshotID)
+ 	switch {
+ 	case rerr == nil && bytes.Equal(existing, f):
+@@ -66142,6 +66186,12 @@
+ 	case !errors.Is(rerr, errNoSuchSnapshot):
+ 		return rerr
+ 	}
++	if ma372Mode != 0 && !im.haveSnap {
++		im.frame = append([]byte(nil), f...)
++		if im.s.writeSnapshotPages {
++			im.descriptorForPages = d
++		}
++	}
+ 	return nil
+ }
+ 
