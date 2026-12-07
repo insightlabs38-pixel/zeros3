@@ -1,0 +1,3 @@
+# Reproduce MA275
+
+Apply zero-fuzz lab patch to exact MA271 source SHA-256 `3e3added4bdd1b4ae3d1246e78bb23923b9a53ebc8aef268720c4f9d78a0b576`. Use Go 1.27, GOGC=73, ext4 TMPDIR and four pinned CPUs. Run separately: `go test -v -count=1 -run '^TestMA275CombineWholeBodyDigestWorkers$' zeros3.go ma275_pipe_test.go` and `go test -v -count=1 -run '^TestMA275DigestWorkerCPU$' zeros3.go ma275_cpu_test.go`. Each fixture sets GOMAXPROCS independently of CPU affinity. Arms 0/2 stock; 1 fuses whole-body digest workers. Compare paired median ratios. CPU column is user plus system process CPU from Getrusage, not per-stage core occupancy.

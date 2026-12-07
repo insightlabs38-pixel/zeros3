@@ -1,0 +1,55 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -2544,6 +2544,8 @@
+ 	consume  int32 // consumers per batch, writer included
+ }
+ 
++var pipeJoinDigests275 bool // laboratory arm only
++
+ func newIngestPipe(objSum, etagSum hash.Hash) *ingestPipe {
+ 	p := &ingestPipe{
+ 		free:    make(chan *pipeBatch, pipeBuffers),
+@@ -2552,12 +2554,16 @@
+ 		consume: 2,
+ 	}
+ 	p.hashers.Add(1)
+-	go p.hashWorker(objSum, p.objCh)
+-	if etagSum != nil {
+-		p.md5Ch = make(chan *pipeBatch, pipeBuffers)
+-		p.consume = 3
+-		p.hashers.Add(1)
+-		go p.hashWorker(etagSum, p.md5Ch)
++	if pipeJoinDigests275 && etagSum != nil {
++		go p.hashWorkerBoth275(objSum, etagSum, p.objCh)
++	} else {
++		go p.hashWorker(objSum, p.objCh)
++		if etagSum != nil {
++			p.md5Ch = make(chan *pipeBatch, pipeBuffers)
++			p.consume = 3
++			p.hashers.Add(1)
++			go p.hashWorker(etagSum, p.md5Ch)
++		}
+ 	}
+ 	for range pipeSumWorkers {
+ 		p.wg.Add(1)
+@@ -2613,6 +2619,20 @@
+ 	}
+ }
+ 
++func (p *ingestPipe) hashWorkerBoth275(a, b hash.Hash, ch <-chan *pipeBatch) {
++	defer p.hashers.Done()
++	for w := range ch {
++		p.guard(func() {
++			if !p.stopped.Load() {
++				data := w.buf[:w.end]
++				a.Write(data)
++				b.Write(data)
++			}
++		})
++		p.release(w)
++	}
++}
++
+ func (p *ingestPipe) sumWorker() {
+ 	defer p.wg.Done()
+ 	for b := range p.sumCh {
