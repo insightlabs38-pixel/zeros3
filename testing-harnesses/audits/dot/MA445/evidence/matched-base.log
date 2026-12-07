@@ -1,0 +1,20 @@
+=== RUN   TestMA445HeldNewestCompiledBasis
+=== RUN   TestMA445HeldNewestCompiledBasis/lua
+    ma445_survivor_basis_candidate_test.go:69: MA445 family=lua order=newest weight=1.0 reverse_opts=0
+    ma445_survivor_basis_candidate_test.go:69: MA445 family=lua order=newest weight=0.0 reverse_opts=0
+    ma445_survivor_basis_candidate_test.go:69: MA445 family=lua order=oldest weight=1.0 reverse_opts=0
+    ma445_survivor_basis_candidate_test.go:128: old representation cdc
+MA445 {"candidate":false,"changes":null,"encode_s":0.204763909,"encodes":6,"family":"lua","native_alloc":876544,"new_kind":"cdc","old_chunks":5,"old_chunks_retained":5,"pack_alloc":753664,"plan_s":0.68248247,"stage":"pair","written_B":0}
+MA445 {"candidate":false,"changes":null,"encode_s":0.204763909,"encodes":6,"family":"lua","native_alloc":499712,"new_kind":"cdc","old_chunks":5,"old_chunks_retained":0,"pack_alloc":376832,"plan_s":0.68248247,"stage":"pruned","written_B":0}
+=== RUN   TestMA445HeldNewestCompiledBasis/nginx
+    ma445_survivor_basis_candidate_test.go:69: MA445 family=nginx order=newest weight=1.0 reverse_opts=0
+    ma445_survivor_basis_candidate_test.go:69: MA445 family=nginx order=newest weight=0.0 reverse_opts=0
+    ma445_survivor_basis_candidate_test.go:69: MA445 family=nginx order=oldest weight=1.0 reverse_opts=0
+    ma445_survivor_basis_candidate_test.go:128: old representation cdc
+MA445 {"candidate":false,"changes":null,"encode_s":1.097106325,"encodes":6,"family":"nginx","native_alloc":2928640,"new_kind":"cdc","old_chunks":21,"old_chunks_retained":21,"pack_alloc":2580480,"plan_s":2.998640235,"stage":"pair","written_B":0}
+MA445 {"candidate":false,"changes":null,"encode_s":1.097106325,"encodes":6,"family":"nginx","native_alloc":1642496,"new_kind":"cdc","old_chunks":21,"old_chunks_retained":0,"pack_alloc":1294336,"plan_s":2.998640235,"stage":"pruned","written_B":0}
+--- PASS: TestMA445HeldNewestCompiledBasis (20.04s)
+    --- PASS: TestMA445HeldNewestCompiledBasis/lua (3.86s)
+    --- PASS: TestMA445HeldNewestCompiledBasis/nginx (16.18s)
+PASS
+ok  	zeros3	20.049s

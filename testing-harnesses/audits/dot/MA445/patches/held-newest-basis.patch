@@ -1,0 +1,53 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -100705,6 +100705,20 @@
+ 		})
+ 		recentByKey := make(map[string]int32)
+ 		recentBySketch := make(map[uint64]int32)
++		// A lifetime-aware newest policy can try one held, raw newest
++		// version as the same-key basis for older output. Unlike a
++		// recursive delta, a compiled replay names verified CAS chunks.
++		// Do not try this when newest already depends on another form.
++		var newestRaw map[string]int32
++		if g.pol.Order == "newest" && g.pol.SurvivorWeight > 0 && g.pol.compiledBases == nil {
++			newestRaw = make(map[string]int32)
++			for _, u := range history {
++				n := g.nodes[u]
++				if n.newest && n.cur == nil {
++					newestRaw[n.obj.key] = u
++				}
++			}
++		}
+ 		for at, v := range history {
+ 			if ctx.Err() != nil {
+ 				return ctx.Err()
+@@ -100721,7 +100735,9 @@
+ 				}
+ 				recentBySketch[sig] = v
+ 			}
+-			if at == 0 || retainedBytes >= retainedLimit {
++			next, newestHeld := newestRaw[nd.obj.key]
++			reverse := newestHeld && next != v && !nd.newest
++			if (at == 0 && !reverse) || retainedBytes >= retainedLimit {
+ 				continue
+ 			}
+ 			target, err := m.source(nd.obj.man)
+@@ -100730,9 +100746,15 @@
+ 			}
+ 			_, targetGzip := gzipHeaderLen(target)
+ 			prior := history[:at]
+-			bases := []int32{prior[len(prior)-1]}
+-			if prior[0] != bases[0] {
+-				bases = append(bases, prior[0])
++			var bases []int32
++			if len(prior) != 0 {
++				bases = append(bases, prior[len(prior)-1])
++				if prior[0] != bases[0] {
++					bases = append(bases, prior[0])
++				}
++			}
++			if reverse && !slices.Contains(bases, next) {
++				bases = append(bases, next)
+ 			}
+ 			// Same-key and sketch matches supplement the temporal anchors.
+ 			if len(prior) <= 6 {
