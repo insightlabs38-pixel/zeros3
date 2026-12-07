@@ -28,7 +28,7 @@
 | DF31/DF37 | online maintenance, rotation | Present on the pin (maintenance passes in the qualification runs). F22's maintenance lanes run offline commands; online interference is handed to F23 (I/O overlap). |
 | DF40 | compact records, sealed journal, lazy fences | Visibility frames measured at 132 B per small PUT, one pwrite + fsync each; the ack watermark is a 512 B pwrite with no fsync (lazy). |
 | DF47 | carry verified records, still decode and verify | Repack re-reads its staged pack in full (5.64 MB read for 5.64 MB written) before publication: a deliberate verification read from the page cache, kept. |
-| DF48 | fewer repeated manifest reads | Ranged GETs of 4-16 MiB objects still pread the object's inline manifest per request (about 11 KB per range read). Recorded, not pursued (F22-007). |
+| DF48 | fewer repeated manifest reads | Ranged GETs of 4-16 MiB objects still pread the object's inline manifest per request (about 16 KB per range request: 1.4 preads of about 11 KB). Recorded, not pursued (F22-007). |
 | DF49 (active) | pack handle cache, snapshot delete by kept roots | Not claimed. On DF48 a small GET opens and closes the segment per request (2,001 opens for 2,000 GETs) and repack opens the source pack per live record (876 opens for 2 packs). Recheck when DF49 closes. |
 | DF52 (pending) | framing / format | F22's one-barrier bounds and the P1 measurements are inputs, not a format proposal. |
 
