@@ -1,0 +1,6 @@
+# MA464: reverse latest-definition scan, no-fallback frames only
+**Not selected.** In known fallback-free frames only the last relevant definitions are parsed anyway. Searching backward may avoid walking all preceding blocks on a warm seek. Keep the existing forward reconstruction for any frame that contains an original fallback block; its transitions cannot be inferred solely from the skeleton.
+
+Exact native range results on the first 16 MiB of the signed curl 8.23.0 tar plaintext, compressed at levels 3 and 9 with zstd 1.5.7 -T1. Both benchmark orders produced the exact same bytes across nine modeled restart sites per fixture. Time favored backward in the first order but not the reverse at either level. Allocation bytes and events were essentially unchanged. A separate valid retained fallback page gave the expected table definitions using the unchanged forward branch.
+
+Base `5c28820eead7f5248225849c8c23af1a99b3262227c8e6d57614d5a0252d08ac`, candidate `69674e42977b519c8d15066c1b39f137cfba4450a016f7dc6349ab41517c824e`. See the exact generator/input notes in ZSTD_RESTART_QUEUE.md and raw/fixtures.sha256, run TestMA464RestartTables matched twice plus TestMA464FallbackKeepsReplay on the candidate. Existing receipt columns about grouped equivalent definitions are inherited from selection of test positions; they are not a measure of backward scan steps.

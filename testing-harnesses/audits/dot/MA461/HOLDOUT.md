@@ -1,0 +1,4 @@
+# MA461: independent embedded-archive holdout
+Repeat the model setup gate with genuine compressed data instead of randomly generated middle bytes: first 524,288 bytes of MA455 nginx tar plaintext, then first 524,288 bytes of signed curl 8.23.0 gzip bytes, then nginx tar bytes [524288,2097152). Compress the result with zstd 1.5.7 -3 -T1 and verify raw/holdout.sha256. Use the same MA461 test and process orders.
+
+The raw 4 KiB seek exactly preceded an actual modeled block. With reach, allocated bytes fell from about 29.4 MB to 1.39 MB in both orders and cold plaintext stayed at 262,144 bytes. Without reach, allocation fell from 38.95 MB to about 1.39 MB and cold plaintext from 1,187,840 to 262,144 bytes. Through-model and model-only controls stayed byte-exact. Evidence is local scratch-root exact seek, not a claim about the proportion of customer ranges with this shape. Forward proof is still separate.

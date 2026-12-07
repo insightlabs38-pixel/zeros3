@@ -1,0 +1,20 @@
+=== RUN   TestMA464RestartTables
+=== RUN   TestMA464RestartTables/long-3.zst
+    ma464_long_seek_test.go:103: MA464 long-3.zst def_sites=163 orig=489 unique=163 timed_ranges=9 ns=195332148 alloc_B=380192496 alloc_n=5130
+=== RUN   TestMA464RestartTables/long-9.zst
+    ma464_long_seek_test.go:103: MA464 long-9.zst def_sites=239 orig=717 unique=363 timed_ranges=9 ns=820400625 alloc_B=777254816 alloc_n=7282
+--- PASS: TestMA464RestartTables (6.57s)
+    --- PASS: TestMA464RestartTables/long-3.zst (3.00s)
+    --- PASS: TestMA464RestartTables/long-9.zst (3.57s)
+PASS
+ok  	zeros3	6.640s
+=== RUN   TestMA464RestartTables
+=== RUN   TestMA464RestartTables/long-3.zst
+    ma464_long_seek_test.go:103: MA464 long-3.zst def_sites=163 orig=489 unique=163 timed_ranges=9 ns=177729394 alloc_B=380190928 alloc_n=5120
+=== RUN   TestMA464RestartTables/long-9.zst
+    ma464_long_seek_test.go:103: MA464 long-9.zst def_sites=239 orig=717 unique=363 timed_ranges=9 ns=377386422 alloc_B=777795552 alloc_n=7285
+--- PASS: TestMA464RestartTables (5.36s)
+    --- PASS: TestMA464RestartTables/long-3.zst (2.57s)
+    --- PASS: TestMA464RestartTables/long-9.zst (2.79s)
+PASS
+ok  	zeros3	5.406s

@@ -1,0 +1,54 @@
+=== RUN   TestMA461SeekModel
+    ma461_seek_model_test.go:38: selected raw segment 53, next modeled segment 54
+=== RUN   TestMA461SeekModel/reach=true
+=== RUN   TestMA461SeekModel/reach=true/raw-only
+    ma461_seek_model_test.go:72: MA461 raw-only reach=true output_B=4096 plain_B=262144 unit_B=0 ns=3119238 alloc_B=29349225 alloc_n=142
+=== RUN   TestMA461SeekModel/reach=true/through-model
+    ma461_seek_model_test.go:72: MA461 through-model reach=true output_B=123907 plain_B=1173724 unit_B=18728 ns=19748526 alloc_B=39109978 alloc_n=510
+=== RUN   TestMA461SeekModel/reach=true/model-only
+    ma461_seek_model_test.go:72: MA461 model-only reach=true output_B=4096 plain_B=1296604 unit_B=18728 ns=20105835 alloc_B=39458250 alloc_n=516
+=== RUN   TestMA461SeekModel/reach=false
+=== RUN   TestMA461SeekModel/reach=false/raw-only
+    ma461_seek_model_test.go:72: MA461 raw-only reach=false output_B=4096 plain_B=1187840 unit_B=0 ns=7133507 alloc_B=38945803 alloc_n=241
+=== RUN   TestMA461SeekModel/reach=false/through-model
+    ma461_seek_model_test.go:72: MA461 through-model reach=false output_B=123907 plain_B=1187840 unit_B=18728 ns=23389173 alloc_B=39437739 alloc_n=510
+=== RUN   TestMA461SeekModel/reach=false/model-only
+    ma461_seek_model_test.go:72: MA461 model-only reach=false output_B=4096 plain_B=1310720 unit_B=18728 ns=19457826 alloc_B=39785928 alloc_n=516
+--- PASS: TestMA461SeekModel (1.37s)
+    --- PASS: TestMA461SeekModel/reach=true (0.42s)
+        --- PASS: TestMA461SeekModel/reach=true/raw-only (0.13s)
+        --- PASS: TestMA461SeekModel/reach=true/through-model (0.15s)
+        --- PASS: TestMA461SeekModel/reach=true/model-only (0.14s)
+    --- PASS: TestMA461SeekModel/reach=false (0.40s)
+        --- PASS: TestMA461SeekModel/reach=false/raw-only (0.12s)
+        --- PASS: TestMA461SeekModel/reach=false/through-model (0.14s)
+        --- PASS: TestMA461SeekModel/reach=false/model-only (0.14s)
+PASS
+ok  	zeros3	1.377s
+=== RUN   TestMA461SeekModel
+    ma461_seek_model_test.go:38: selected raw segment 53, next modeled segment 54
+=== RUN   TestMA461SeekModel/reach=true
+=== RUN   TestMA461SeekModel/reach=true/raw-only
+    ma461_seek_model_test.go:72: MA461 raw-only reach=true output_B=4096 plain_B=262144 unit_B=0 ns=1987945 alloc_B=29547323 alloc_n=142
+=== RUN   TestMA461SeekModel/reach=true/through-model
+    ma461_seek_model_test.go:72: MA461 through-model reach=true output_B=123907 plain_B=1173724 unit_B=18728 ns=20594687 alloc_B=39109960 alloc_n=510
+=== RUN   TestMA461SeekModel/reach=true/model-only
+    ma461_seek_model_test.go:72: MA461 model-only reach=true output_B=4096 plain_B=1296604 unit_B=18728 ns=18816724 alloc_B=39458282 alloc_n=516
+=== RUN   TestMA461SeekModel/reach=false
+=== RUN   TestMA461SeekModel/reach=false/raw-only
+    ma461_seek_model_test.go:72: MA461 raw-only reach=false output_B=4096 plain_B=1187840 unit_B=0 ns=3460891 alloc_B=38945800 alloc_n=241
+=== RUN   TestMA461SeekModel/reach=false/through-model
+    ma461_seek_model_test.go:72: MA461 through-model reach=false output_B=123907 plain_B=1187840 unit_B=18728 ns=19920381 alloc_B=39437648 alloc_n=510
+=== RUN   TestMA461SeekModel/reach=false/model-only
+    ma461_seek_model_test.go:72: MA461 model-only reach=false output_B=4096 plain_B=1310720 unit_B=18728 ns=18791593 alloc_B=39785925 alloc_n=516
+--- PASS: TestMA461SeekModel (1.05s)
+    --- PASS: TestMA461SeekModel/reach=true (0.37s)
+        --- PASS: TestMA461SeekModel/reach=true/raw-only (0.11s)
+        --- PASS: TestMA461SeekModel/reach=true/through-model (0.12s)
+        --- PASS: TestMA461SeekModel/reach=true/model-only (0.13s)
+    --- PASS: TestMA461SeekModel/reach=false (0.39s)
+        --- PASS: TestMA461SeekModel/reach=false/raw-only (0.12s)
+        --- PASS: TestMA461SeekModel/reach=false/through-model (0.14s)
+        --- PASS: TestMA461SeekModel/reach=false/model-only (0.13s)
+PASS
+ok  	zeros3	1.061s
