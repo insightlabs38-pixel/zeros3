@@ -1,0 +1,336 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"testing"
+)
+
+// DF50: precise serving-cache purge. A history prune unreferences manifests; the purge point evicts only the
+// serving-cache entries those manifests' reads inserted (and untagged ones), keeps the rest, and leaves no
+// entry whose content the live set no longer holds.
+
+// df50Served reads key whole through the ordinary served path (namespace root -> cached manifest -> reader).
+func df50Served(t testing.TB, s *Store, key string) []byte {
+	t.Helper()
+	entry, sm, err := s.headServed("b", key)
+	if err != nil {
+		t.Fatalf("head %s: %v", key, err)
+	}
+	return df42Drain(t, key, byteRange{0, entry.size - 1}, s.openServedReader(sm, byteRange{0, entry.size - 1}))
+}
+
+// df50Chunks lists the chunk cache's entries with their tags.
+func df50Chunks(s *Store) map[[32]byte][32]byte {
+	out := map[[32]byte][32]byte{}
+	for i := range s.ccache.shards {
+		sh := &s.ccache.shards[i]
+		sh.mu.RLock()
+		for k, e := range sh.m {
+			out[k] = e.tag
+		}
+		sh.mu.RUnlock()
+	}
+	return out
+}
+
+func df50Manifests(s *Store) map[[32]byte]bool {
+	out := map[[32]byte]bool{}
+	for i := range s.mcache.shards {
+		sh := &s.mcache.shards[i]
+		sh.mu.RLock()
+		for k := range sh.m {
+			out[k] = true
+		}
+		sh.mu.RUnlock()
+	}
+	return out
+}
+
+func df50Progs(s *Store) map[xdProgKey][32]byte {
+	out := map[xdProgKey][32]byte{}
+	if c := s.xdprogs; c != nil {
+		c.mu.Lock()
+		for k, e := range c.m {
+			out[k] = e.tag
+		}
+		c.mu.Unlock()
+	}
+	return out
+}
+
+// df50NoDeadEntries is the retention oracle: every cached chunk and manifest is in a full scan's live set.
+func df50NoDeadEntries(t *testing.T, s *Store, label string) {
+	t.Helper()
+	live := df48Oracle(t, s)
+	rr, err := s.reachabilityScan(false, nil)
+	mustOK(t, err)
+	liveMans := map[[32]byte]bool{}
+	for _, sha := range rr.ManifestSHA {
+		liveMans[sha] = true
+	}
+	for k := range df50Chunks(s) {
+		if _, ok := live[k]; !ok {
+			t.Errorf("%s: chunk cache holds %x, which no live root references", label, k[:6])
+		}
+	}
+	for k := range df50Manifests(s) {
+		if !liveMans[k] {
+			t.Errorf("%s: manifest cache holds %x, which no live root references", label, k[:6])
+		}
+	}
+}
+
+func df50ManSHA(t testing.TB, s *Store, key string) [32]byte {
+	t.Helper()
+	e, err := s.lookupObject("b", key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return e.manifestSHA256
+}
+
+func df50Prune(t testing.TB, s *Store, key string) {
+	t.Helper()
+	keep := 0
+	res, err := s.PlanHistoryPrune(historyPruneOptions{Bucket: "b", Key: key, KeepLast: &keep})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.ApplyHistoryPrune(&res); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// A prune of one key's history evicts what its pruned manifests' reads cached (including a chunk another live
+// key shares, which is re-admitted by that key's next reads) and keeps every other entry; nothing dead stays.
+func TestDF50PrecisePurgeOnPrune(t *testing.T) {
+	for _, mode := range []string{"precise", "wholesale"} {
+		t.Run(mode, func(t *testing.T) {
+			old := servingPurgeWholesale
+			servingPurgeWholesale = mode == "wholesale"
+			t.Cleanup(func() { servingPurgeWholesale = old })
+			s := newTestStore(t)
+			mustOK(t, s.CreateBucket("b"))
+			want := map[string][]byte{}
+			put := func(key string, data []byte) {
+				_, err := s.PutObject("b", key, data, "application/octet-stream", nil)
+				mustOK(t, err)
+				want[key] = data
+			}
+			hot, v1 := genRandomBytes(5001, 600<<10), genRandomBytes(5002, 400<<10)
+			put("hot", hot)
+			put("old", v1)
+			put("dup", v1) // the same content under another root: shares v1's chunks
+			for range 3 {
+				df50Served(t, s, "hot")
+				df50Served(t, s, "old")
+			}
+			v1Man, hotMan := df50ManSHA(t, s, "old"), df50ManSHA(t, s, "hot")
+			put("old", genRandomBytes(5003, 300<<10)) // v1 is archived, still live
+			before := df50Chunks(s)
+			hotChunks := 0
+			for _, tag := range before {
+				if tag == hotMan {
+					hotChunks++
+				}
+			}
+			if hotChunks == 0 || len(before) == hotChunks {
+				t.Fatalf("setup: %d cached chunks, %d of hot", len(before), hotChunks)
+			}
+			df50Prune(t, s, "old")
+			after, mans := df50Chunks(s), df50Manifests(s)
+			if mode == "wholesale" {
+				if len(after) != 0 || len(mans) != 0 {
+					t.Fatalf("wholesale purge kept %d chunks, %d manifests", len(after), len(mans))
+				}
+			} else {
+				for k, tag := range after {
+					if tag == v1Man || tag == ([32]byte{}) {
+						t.Fatalf("chunk %x tagged %x survived the prune of its manifest", k[:6], tag[:6])
+					}
+				}
+				kept := 0
+				for k, tag := range before {
+					if tag == hotMan {
+						if _, ok := after[k]; ok {
+							kept++
+						}
+					}
+				}
+				if kept != hotChunks || !mans[hotMan] || mans[v1Man] {
+					t.Fatalf("kept %d of %d hot chunks; manifests hot=%v v1=%v", kept, hotChunks, mans[hotMan], mans[v1Man])
+				}
+			}
+			df50NoDeadEntries(t, s, mode)
+			for key, data := range want {
+				if got := df50Served(t, s, key); !bytes.Equal(got, data) {
+					t.Fatalf("%s: read differs after the prune", key)
+				}
+			}
+			df50Served(t, s, "dup") // the shared chunks come back under dup's own (live) tag
+			df50Served(t, s, "dup")
+			dupMan := df50ManSHA(t, s, "dup")
+			n := 0
+			for _, tag := range df50Chunks(s) {
+				if tag == dupMan {
+					n++
+				}
+			}
+			if n == 0 {
+				t.Fatalf("dup's chunks were not re-admitted under its own tag")
+			}
+			df50NoDeadEntries(t, s, mode+"/reread")
+		})
+	}
+}
+
+// Compaction and a prune that unreferences nothing a read cached keep the serving caches warm; a
+// retirement log overflow falls back to the wholesale purge.
+func TestDF50PurgePointsKeepUnrelated(t *testing.T) {
+	s := newTestStore(t)
+	mustOK(t, s.CreateBucket("b"))
+	data := genRandomBytes(5011, 500<<10)
+	_, err := s.PutObject("b", "hot", data, "application/octet-stream", nil)
+	mustOK(t, err)
+	for i := range 4 {
+		_, err := s.PutObject("b", "cold", genRandomBytes(int64(5012+i), 100<<10), "application/octet-stream", nil)
+		mustOK(t, err)
+	}
+	for range 3 {
+		df50Served(t, s, "hot")
+	}
+	n0, m0 := len(df50Chunks(s)), len(df50Manifests(s))
+	if n0 == 0 || m0 == 0 {
+		t.Fatal("setup: nothing cached")
+	}
+	df50Prune(t, s, "cold") // three unread versions pruned
+	rr, err := s.reachabilityScan(false, nil)
+	mustOK(t, err)
+	_, err = s.compact(rr.ReferencedChunks, packTestOpt)
+	mustOK(t, err)
+	if n, m := len(df50Chunks(s)), len(df50Manifests(s)); n != n0 || m != m0 {
+		t.Fatalf("unrelated prune + compaction: chunks %d -> %d, manifests %d -> %d", n0, n, m0, m)
+	}
+	if !bytes.Equal(df50Served(t, s, "hot"), data) {
+		t.Fatal("hot read differs")
+	}
+	df50NoDeadEntries(t, s, "compacted")
+	s.retired.mu.Lock()
+	s.retired.over[0] = true
+	s.retired.mu.Unlock()
+	s.purgeServingCaches()
+	if n := len(df50Chunks(s)); n != 0 {
+		t.Fatalf("overflow fallback kept %d chunks", n)
+	}
+	if s.retired.st.wholesale.Load() != 1 || s.retired.st.precise.Load() < 2 {
+		t.Fatalf("purge counters: precise %d wholesale %d", s.retired.st.precise.Load(), s.retired.st.wholesale.Load())
+	}
+}
+
+// Inserts prepared before a purge point are refused (chunk epoch, manifest and program generations), and a
+// retired digest is evicted at each of the three purge points after its prune, so a read that resolved the
+// root before the prune cannot leave its entry behind.
+func TestDF50PurgeFences(t *testing.T) {
+	s := newTestStore(t)
+	cc := s.ccache
+	var sum, tag [32]byte
+	sum[0], tag[0] = 7, 9
+	data := []byte("chunk bytes")
+	ep := cc.epoch.Load()
+	s.purgeServingCaches()
+	cc.offerAs(&sum, data, ep, tag)
+	cc.offerAs(&sum, data, ep, tag)
+	if _, ok := cc.get(&sum); ok {
+		t.Fatal("an offer from before the purge point was admitted")
+	}
+	// A late insert tagged with a digest pruned before the last purge point is evicted by the next two.
+	s.retired.note(tag)
+	s.purgeServingCaches()
+	for round := range 3 {
+		ep = cc.epoch.Load()
+		cc.offerAs(&sum, data, ep, tag)
+		cc.offerAs(&sum, data, ep, tag)
+		if _, ok := cc.get(&sum); !ok {
+			t.Fatalf("round %d: setup offer refused", round)
+		}
+		s.purgeServingCaches()
+		_, ok := cc.get(&sum)
+		if round < 2 && ok {
+			t.Fatalf("round %d: a late entry of a retired manifest survived a purge point", round)
+		}
+		if round == 2 && !ok {
+			t.Fatal("the retirement window outlived three purge points")
+		}
+	}
+	// Programs: one admitted under an older generation is served, not kept; a kept one survives one purge
+	// point and not two.
+	pc := s.xdprogs
+	if pc == nil {
+		t.Skip("program cache disabled")
+	}
+	k := xdProgKey{prog: sum}
+	prog := &xdProg{}
+	gen := pc.generation()
+	s.purgeServingCaches()
+	pc.loadAs(k, true, tag, gen, func() (*xdProg, error) { return prog, nil })
+	if pc.has(k) {
+		t.Fatal("a program decoded across a purge point was kept")
+	}
+	pc.loadAs(k, true, sum, pc.generation(), func() (*xdProg, error) { return prog, nil })
+	if !pc.has(k) {
+		t.Fatal("setup: program not admitted")
+	}
+	s.purgeServingCaches()
+	if !pc.has(k) {
+		t.Fatal("a live program did not survive one purge point")
+	}
+	s.purgeServingCaches()
+	if pc.has(k) {
+		t.Fatal("a program survived two purge points")
+	}
+}
+
+// Delta (XD) programs of a served authority read survive the prune of an unrelated key and leave with the
+// prune of the manifest that tagged them; reads stay exact throughout.
+func TestDF50ProgramsAcrossPrune(t *testing.T) {
+	l := df42Lab(t)
+	read := func(key string) {
+		for range 3 {
+			if got := df50Served(t, l.s, key); !bytes.Equal(got, l.want[key]) {
+				t.Fatalf("%s differs", key)
+			}
+		}
+	}
+	read("v2")
+	tagged := 0
+	v2 := df50ManSHA(t, l.s, "v2")
+	for _, tag := range df50Progs(l.s) {
+		if tag == v2 {
+			tagged++
+		}
+	}
+	if tagged == 0 {
+		t.Skipf("no compiled program cached for v2 (%d entries)", len(df50Progs(l.s)))
+	}
+	l.put("other", genRandomBytes(5021, 50<<10))
+	l.put("other", genRandomBytes(5022, 50<<10))
+	df50Prune(t, l.s, "other")
+	if n := len(df50Progs(l.s)); n < tagged {
+		t.Fatalf("unrelated prune dropped programs: %d left of %d", n, tagged)
+	}
+	read("v2")
+	l.put("v2", genRandomBytes(5023, 70<<10)) // archive v2's manifest, then prune it
+	df50Prune(t, l.s, "v2")
+	for k, tag := range df50Progs(l.s) {
+		if tag == v2 {
+			t.Fatalf("program %x of the pruned manifest survived", k.prog[:6])
+		}
+	}
+	for key, data := range l.want {
+		if got := df50Served(t, l.s, key); !bytes.Equal(got, data) {
+			t.Fatalf("%s differs after prune", key)
+		}
+	}
+	_ = fmt.Sprint()
+}

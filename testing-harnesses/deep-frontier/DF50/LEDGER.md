@@ -9,3 +9,4 @@
 - 2026-12-07T10:25:34Z claim
 - 2026-12-07T10:27:45Z heartbeat (reconciliation: serving-cache inventory, purge sites)
 - 2026-12-07T10:34:30Z heartbeat (precise purge draft compiles; tests next)
+- 2026-12-07T10:40:39Z checkpoint (precise serving-cache purge at prune/compact/repack, tests)

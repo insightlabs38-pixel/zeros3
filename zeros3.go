@@ -15578,6 +15578,7 @@ type clockShard[V any] struct {
 
 type clockEntry[V any] struct {
 	key  [32]byte
+	tag  [32]byte // chunk cache: journal digest of the manifest whose read inserted it (zero: untagged)
 	val  V
 	cost int64
 	born int64 // cacheNow() at insertion: when this entry was last verified against storage
@@ -15777,7 +15778,8 @@ func (c *manifestCache) get(sha [32]byte, id string, load func() (*servedManifes
 }
 
 // purgeReadCaches drops the manifest and chunk caches (see sections 5b and 14a)
-// and advances the generation for explicitly enabled replay tiers.
+// and advances the generation for explicitly enabled replay tiers. Verify and
+// repair use it; history pruning, compaction and repack use purgeServingCaches.
 func (s *Store) purgeReadCaches() {
 	s.mcache.purge()
 	s.ccache.purge()
@@ -15785,6 +15787,88 @@ func (s *Store) purgeReadCaches() {
 	s.fds.purge()
 	s.replayCacheEpoch.Add(1)
 }
+
+// =============================================================================
+// Precise serving-cache purge (DF50)
+//
+// The manifest, chunk and compiled-program caches are keyed by content (a manifest's journal SHA-256, a
+// chunk's SHA-256, a record's piece-list identity), never by location, so pack relocation, compaction and
+// repack cannot make an entry wrong; only descriptors (fds) name files. What a maintenance purge must still
+// do is keep the derived bytes of content that is no longer referenced out of memory.
+//
+// A namespace reference is removed in exactly one place: a history prune (planHistoryRemoval; overwrite and
+// delete always archive the previous root). Each served-read entry is tagged with the journal SHA-256 of
+// the manifest whose read inserted it (the manifest cache's key is that digest). A prune records the
+// digests of the manifests it unreferences; the next purge point evicts every entry tagged with one of the
+// last three windows of such digests, every untagged entry (reads not reached through a namespace root:
+// snapshot, replica-internal or parsed manifests), every compiled program that already survived one purge
+// point, and descriptors. Retired digests stay in the log for three purge points and every insertion is
+// fenced by the generation it began under, so a read that resolved a root before the prune and inserted
+// after a purge point is evicted by the next one, no later than a wholesale purge would have. Shared
+// content tagged by a pruned manifest is evicted (over-evicted) and re-admitted by the next live read.
+// Unknown or overflowing retirement (more than retireLogMax digests in a window) falls back to a wholesale
+// purge. Verify and repair keep the wholesale purge. Nothing here is proof: entries remain serving caches.
+// =============================================================================
+
+const retireLogMax = 1 << 16
+
+// retireLog holds the manifest digests unreferenced since each of the last three purge points.
+type retireLog struct {
+	mu   sync.Mutex
+	win  [3]map[[32]byte]struct{} // win[0]: since the last purge point
+	over [3]bool
+	st   struct{ precise, wholesale, retired atomic.Int64 }
+}
+
+// note records that the manifest with journal digest sha lost a namespace reference. Held: Store.mu.
+func (r *retireLog) note(sha [32]byte) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if sha == ([32]byte{}) || len(r.win[0]) >= retireLogMax {
+		r.over[0] = true
+		return
+	}
+	if r.win[0] == nil {
+		r.win[0] = map[[32]byte]struct{}{}
+	}
+	r.win[0][sha] = struct{}{}
+	r.st.retired.Add(1)
+}
+
+// rotate closes a window: it returns the union of the three windows (or wholesale) and opens a new one.
+func (r *retireLog) rotate() (set map[[32]byte]struct{}, wholesale bool) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	set = map[[32]byte]struct{}{}
+	for i := range r.win {
+		wholesale = wholesale || r.over[i]
+		for k := range r.win[i] {
+			set[k] = struct{}{}
+		}
+	}
+	r.win[2], r.win[1], r.win[0] = r.win[1], r.win[0], nil
+	r.over[2], r.over[1], r.over[0] = r.over[1], r.over[0], false
+	return set, wholesale
+}
+
+// purgeServingCaches is the purge point of history pruning, compaction and repack (see above).
+func (s *Store) purgeServingCaches() {
+	set, wholesale := s.retired.rotate()
+	if wholesale || servingPurgeWholesale {
+		s.retired.st.wholesale.Add(1)
+		s.purgeReadCaches()
+		return
+	}
+	s.retired.st.precise.Add(1)
+	s.mcache.dropKeys(set)
+	s.ccache.dropTagged(set)
+	s.xdprogs.dropTagged(set)
+	s.fds.purge()
+	s.replayCacheEpoch.Add(1)
+}
+
+// servingPurgeWholesale restores the DF49 purge at every purge point: an A/B control for tests and labs.
+var servingPurgeWholesale = os.Getenv("ZEROS3_SERVING_PURGE") == "wholesale"
 
 // peek returns a cached entry without loading, inserting or marking it used.
 func (c *manifestCache) peek(sha [32]byte, id string) *servedManifest {
@@ -15811,6 +15895,28 @@ func (c *manifestCache) purge() {
 		sh := &c.shards[i]
 		sh.mu.Lock()
 		sh.purgeLocked()
+		sh.mu.Unlock()
+	}
+}
+
+// dropKeys removes the entries of the given manifest digests and fences loads in flight (their inserts are
+// refused), keeping every other entry.
+func (c *manifestCache) dropKeys(set map[[32]byte]struct{}) {
+	if c == nil {
+		return
+	}
+	for i := range c.shards {
+		sh := &c.shards[i]
+		sh.mu.Lock()
+		sh.gen++
+		for k := range set {
+			if k[0]&(manifestCacheShards-1) != byte(i) {
+				continue
+			}
+			if e := sh.m[k]; e != nil {
+				sh.removeLocked(e)
+			}
+		}
 		sh.mu.Unlock()
 	}
 }
@@ -18275,6 +18381,8 @@ type Store struct {
 	ccache *chunkCache
 	// xdprogs is the served reads' compiled XD frame cache (DF42); nil when disabled.
 	xdprogs *xdProgCache
+	// retired holds the manifest digests pruned since the last purge points (DF50 precise purge).
+	retired retireLog
 	// pipeStreams counts the large responses (pipelined or not) currently streaming (section 14b).
 	pipeStreams atomic.Int64
 
@@ -23946,6 +24054,7 @@ func (s *Store) planHistoryRemoval(p journalPruneHistoryPayload) (apply func(), 
 	type change struct {
 		ck   string
 		kept []*historyVersionEntry
+		gone [][32]byte // manifest digests of the removed rows (DF50 precise purge)
 	}
 	var changes []change
 	pending := map[string][]*historyVersionEntry{} // a frame may name a key twice
@@ -23962,21 +24071,26 @@ func (s *Store) planHistoryRemoval(p journalPruneHistoryPayload) (apply func(), 
 			}
 		}
 		kept := make([]*historyVersionEntry, 0, len(old))
+		var gone [][32]byte
 		for _, h := range old {
 			if drop[h.versionID] {
 				removed++
+				gone = append(gone, h.manifestSHA256)
 				continue
 			}
 			kept = append(kept, h)
 		}
 		if len(kept) != len(old) {
 			pending[ck] = kept
-			changes = append(changes, change{ck, kept})
+			changes = append(changes, change{ck, kept, gone})
 		}
 	}
 	return func() {
 		for _, c := range changes {
 			s.histSetCK(c.ck, c.kept)
+			for _, sha := range c.gone {
+				s.retired.note(sha)
+			}
 		}
 	}, removed, nil
 }
@@ -25202,7 +25316,7 @@ func (s *Store) ApplyHistoryPrune(res *HistoryPruneResult) error {
 }
 
 func (s *Store) applyHistoryPrune(res *HistoryPruneResult, frameTarget int) error {
-	defer s.purgeReadCaches()
+	defer s.purgeServingCaches()
 	defer func() { // whether or not every frame applied: forgetting only makes the next mark read more
 		shas := make([][32]byte, 0, len(res.Versions))
 		for _, v := range res.Versions {
@@ -34328,7 +34442,7 @@ func (s *Store) compact(referenced map[string]bool, opt compactOptions) (Compact
 
 // compactLive is compact against a binary live set.
 func (s *Store) compactLive(live *liveSet, opt compactOptions) (CompactResult, error) {
-	defer s.purgeReadCaches()
+	defer s.purgeServingCaches()
 	s.sealSegments() // pack maintenance sees sealed packs only (section 4d)
 	res := CompactResult{DryRun: opt.DryRun, Tier: opt.Tier.String()}
 	if opt.TargetBytes <= 0 {
@@ -37280,7 +37394,7 @@ func repackStore(storeDir string, opt repackOptions) (RepackResult, error) {
 }
 
 func (s *Store) repack(rr reachabilityResult, opt repackOptions) (RepackResult, error) {
-	defer s.purgeReadCaches()
+	defer s.purgeServingCaches()
 	s.sealSegments() // pack maintenance sees sealed packs only (section 4d)
 	res := RepackResult{DryRun: opt.DryRun, LiveSetOK: rr.OK(), Issues: rr.Issues}
 	if opt.TargetBytes <= 0 || opt.MaxLivePercent < 0 || opt.MaxLivePercent > 100 {
@@ -48890,8 +49004,15 @@ func (c *chunkCache) repeat(sum *[32]byte) bool {
 }
 
 // offer considers caching data, whose SHA-256 was just verified to be sum, for
-// a reader that began at epoch. The first sighting only records the key.
+// a reader that began at epoch and reads for the manifest with journal digest
+// tag (zero: not reached through a namespace root). The first sighting only
+// records the key.
 func (c *chunkCache) offer(sum *[32]byte, data []byte, epoch uint64) {
+	c.offerAs(sum, data, epoch, [32]byte{})
+}
+
+// offerAs is offer for a read of the manifest with journal digest tag (DF50).
+func (c *chunkCache) offerAs(sum *[32]byte, data []byte, epoch uint64, tag [32]byte) {
 	if !c.enabled() || len(data) == 0 {
 		return
 	}
@@ -48923,6 +49044,9 @@ func (c *chunkCache) offer(sum *[32]byte, data []byte, epoch uint64) {
 		return
 	}
 	ev, stored, _, _ := sh.insertLocked(*sum, cp, int64(len(cp))+128, sh.gen)
+	if stored {
+		sh.m[*sum].tag = tag
+	}
 	sh.mu.Unlock()
 	sh.evictions.Add(ev)
 	if stored && sh.admits.Add(1)-sh.snapAdmits.Load() >= chunkAdaptAdmits {
@@ -48958,6 +49082,32 @@ func (c *chunkCache) purge() {
 			sh.door[j].Store(0)
 		}
 		sh.throttle.Store(0)
+		sh.mu.Unlock()
+	}
+}
+
+// dropTagged evicts the entries tagged with a digest in set and every untagged entry, forgets the door's
+// sightings and fences readers that began before it (their offers are refused); other entries stay.
+func (c *chunkCache) dropTagged(set map[[32]byte]struct{}) {
+	if c == nil {
+		return
+	}
+	c.epoch.Add(1)
+	for i := range c.shards {
+		sh := &c.shards[i]
+		sh.mu.Lock()
+		sh.gen++
+		for j := 0; j < len(sh.ring); {
+			e := sh.ring[j]
+			if _, dead := set[e.tag]; dead || e.tag == ([32]byte{}) {
+				sh.removeLocked(e) // moves the last entry into slot j
+				continue
+			}
+			j++
+		}
+		for j := range sh.door {
+			sh.door[j].Store(0)
+		}
 		sh.mu.Unlock()
 	}
 }
@@ -49424,7 +49574,7 @@ func (m *manifestReader) chunk(i int, sum [32]byte, chunkStart int64) ([]byte, e
 		m.qh++
 		if e.err == nil {
 			if m.admit {
-				m.cc.offer(&sum, e.data, m.epoch)
+				m.cc.offerAs(&sum, e.data, m.epoch, m.m.sha)
 			}
 			return e.data, nil
 		}
@@ -49432,7 +49582,7 @@ func (m *manifestReader) chunk(i int, sum [32]byte, chunkStart int64) ([]byte, e
 	}
 	data, err := m.s.casRead(sum)
 	if err == nil && m.admit {
-		m.cc.offer(&sum, data, m.epoch)
+		m.cc.offerAs(&sum, data, m.epoch, m.m.sha)
 	}
 	return data, err
 }
@@ -71986,7 +72136,7 @@ func (s *Store) openObjectReader(man manifestV1, rng byteRange) objectReader {
 func (s *Store) openServedReader(sm *servedManifest, rng byteRange) objectReader {
 	var authErr error
 	if s.authMay() {
-		rd, err := s.authOpenReader(sm.man, rng)
+		rd, err := s.authOpenServed(sm.man, sm.sha, rng)
 		if rd != nil {
 			return rd
 		}
@@ -85733,6 +85883,10 @@ type authCtx struct {
 	// revisit (base chunks are read by every dependent). Proofs, verification and pricing read storage.
 	cc      *chunkCache
 	ccEpoch uint64
+	// tag is the journal digest of the manifest a served read resolved (DF50; zero otherwise): the chunk and
+	// program cache entries it inserts carry it, so a prune of that manifest evicts them.
+	tag   [32]byte
+	pcGen uint64 // the program cache generation the served read began under
 	// ranged lets windowed bodies serve part of a frame by executing its program over authenticated inputs
 	// instead of reconstructing and digest-checking the whole frame. Proofs and verification leave it off.
 	ranged bool
@@ -86002,7 +86156,7 @@ func (c *authCtx) readPiece(p authPiece) ([]byte, error) {
 // keepPiece accounts for and caches a verified whole piece (shared: it came from the store chunk cache).
 func (c *authCtx) keepPiece(p authPiece, data []byte, shared bool) []byte {
 	if !shared {
-		c.cc.offer(&p.SHA, data, c.ccEpoch)
+		c.cc.offerAs(&p.SHA, data, c.ccEpoch, c.tag)
 		c.st.pieceReads.Add(1)
 		c.st.pieceBytes.Add(p.Len)
 		if c.trace != nil {
@@ -86510,6 +86664,8 @@ type xdProgKey struct {
 type xdProgEnt struct {
 	k          xdProgKey
 	p          *xdProg
+	tag        [32]byte // DF50: journal digest of the manifest whose read compiled it (zero: untagged)
+	gen        uint64   // the cache generation it was admitted under
 	prev, next *xdProgEnt
 }
 
@@ -86534,7 +86690,8 @@ type xdProgCache struct {
 	next map[[32]byte]int64
 	nq   [][32]byte
 	ni   int
-	st   struct{ hits, first, misses, admits, evictions, waits atomic.Int64 }
+	gen  uint64 // DF50: advanced by every purge; an admission prepared under an older one is refused
+	st   struct{ hits, first, misses, admits, evictions, waits, stale atomic.Int64 }
 }
 
 // xdProgCacheDefaultBytes is the default budget. ZEROS3_XD_PROG_CACHE_MIB (0 disables) overrides it: a
@@ -86614,12 +86771,13 @@ func (c *xdProgCache) has(k xdProgKey) bool {
 	return c.m[k] != nil
 }
 
-// purge drops every entry and the admission history (in-flight decodes finish but are not admitted twice).
+// purge drops every entry and the admission history (in-flight decodes finish but are not admitted).
 func (c *xdProgCache) purge() {
 	if c == nil {
 		return
 	}
 	c.mu.Lock()
+	c.gen++
 	c.m, c.head, c.tail, c.bytes = map[xdProgKey]*xdProgEnt{}, nil, nil, 0
 	c.ghost, c.gi = map[xdProgKey]struct{}{}, 0
 	clear(c.gq)
@@ -86628,9 +86786,51 @@ func (c *xdProgCache) purge() {
 	c.mu.Unlock()
 }
 
+// generation is the current purge generation (0 for a nil cache).
+func (c *xdProgCache) generation() uint64 {
+	if c == nil {
+		return 0
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.gen
+}
+
+// dropTagged is the DF50 purge point: it evicts the programs tagged with a digest in set, every untagged
+// one and every one admitted before the previous purge point (a program survives at most one purge point,
+// so storage damage under a hot program reaches served reads within two maintenance purges, as it did
+// within one before), forgets the admission history, and fences decodes in flight.
+func (c *xdProgCache) dropTagged(set map[[32]byte]struct{}) {
+	if c == nil {
+		return
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	for e := c.head; e != nil; {
+		next := e.next
+		if _, dead := set[e.tag]; dead || e.tag == ([32]byte{}) || e.gen != c.gen {
+			c.unlink(e)
+			delete(c.m, e.k)
+			c.bytes -= e.p.size()
+		}
+		e = next
+	}
+	c.gen++
+	c.ghost, c.gi = map[xdProgKey]struct{}{}, 0
+	clear(c.gq)
+	c.next, c.ni = map[[32]byte]int64{}, 0
+	clear(c.nq)
+}
+
 // load returns the compiled frame k, from the cache or from decode (coalesced with a concurrent decode of
 // the same key). decode returns nil, nil when the frame does not compile; callers then use the plain path.
 func (c *xdProgCache) load(k xdProgKey, scan bool, decode func() (*xdProg, error)) (*xdProg, error) {
+	return c.loadAs(k, scan, [32]byte{}, c.generation(), decode)
+}
+
+// loadAs is load for a served read whose manifest digest is tag (zero: untagged) and which began under
+// cache generation gen (DF50): a program it decodes after a later purge point is served but not kept.
+func (c *xdProgCache) loadAs(k xdProgKey, scan bool, tag [32]byte, gen uint64, decode func() (*xdProg, error)) (*xdProg, error) {
 	for {
 		c.mu.Lock()
 		if e := c.m[k]; e != nil {
@@ -86672,8 +86872,11 @@ func (c *xdProgCache) load(k xdProgKey, scan bool, decode func() (*xdProg, error
 	}
 	c.mu.Lock()
 	delete(c.flight, k)
-	if p != nil {
-		c.admit(k, p)
+	switch {
+	case p != nil && gen != c.gen:
+		c.st.stale.Add(1) // prepared before a purge point: served to its caller, not kept
+	case p != nil:
+		c.admit(k, p, tag)
 	}
 	fl.p = p
 	c.mu.Unlock()
@@ -86691,7 +86894,7 @@ func (c *xdProgCache) remember(k xdProgKey) {
 }
 
 // admit keeps p (a key sighted before) if it fits. Called with mu held.
-func (c *xdProgCache) admit(k xdProgKey, p *xdProg) {
+func (c *xdProgCache) admit(k xdProgKey, p *xdProg, tag [32]byte) {
 	delete(c.ghost, k) // its FIFO slot may still name it; overwriting that slot later deletes nothing
 	n := p.size()
 	if n > c.budget/8 || c.m[k] != nil {
@@ -86704,7 +86907,7 @@ func (c *xdProgCache) admit(k xdProgKey, p *xdProg) {
 		c.bytes -= e.p.size()
 		c.st.evictions.Add(1)
 	}
-	e := &xdProgEnt{k: k, p: p}
+	e := &xdProgEnt{k: k, p: p, tag: tag, gen: c.gen}
 	c.m[k] = e
 	c.pushFront(e)
 	c.bytes += n
@@ -86804,7 +87007,7 @@ func (d *authDeltaBody) sharedFrame(i int) (*xdProg, error) {
 	if p, ok := d.cprogs[i]; ok {
 		return p, nil // nil: this request serves the frame from its own decode (first sighting, or no compile)
 	}
-	p, err := d.c.pc.load(xdProgKey{d.progKey(), int32(i), 0}, d.c.pcScan, func() (*xdProg, error) {
+	p, err := d.c.pc.loadAs(xdProgKey{d.progKey(), int32(i), 0}, d.c.pcScan, d.c.tag, d.c.pcGen, func() (*xdProg, error) {
 		ops, ok := d.frames[i]
 		if !ok {
 			var err error
@@ -87516,7 +87719,7 @@ func (b *authWinBody) sharedUnit(fi int, off int64) (*xdProg, error) {
 	if !b.pkeyOK {
 		b.pkey, b.pkeyOK = authProgIdentity(b.rec), true
 	}
-	p, err := b.c.pc.load(xdProgKey{b.pkey, key.frame, key.seg}, b.c.pcScan, func() (*xdProg, error) {
+	p, err := b.c.pc.loadAs(xdProgKey{b.pkey, key.frame, key.seg}, b.c.pcScan, b.c.tag, b.c.pcGen, func() (*xdProg, error) {
 		ops, err := b.decodeUnit(key, sg)
 		if err != nil {
 			return nil, err
@@ -87844,6 +88047,12 @@ func (r *authObjReader) close() { r.ctx.close() }
 // (nil, nil) means the content has no record. Errors before the first byte let
 // the caller fall back to the CDC chunk list while it still exists.
 func (s *Store) authOpenReader(man manifestV1, rng byteRange) (objectReader, error) {
+	return s.authOpenServed(man, [32]byte{}, rng)
+}
+
+// authOpenServed is authOpenReader for a read that resolved the manifest with journal digest tag (zero:
+// none); the serving-cache entries it inserts carry the tag (DF50).
+func (s *Store) authOpenServed(man manifestV1, tag [32]byte, rng byteRange) (objectReader, error) {
 	if !s.authMay() || man.TotalLength < 1 {
 		return nil, nil
 	}
@@ -87891,7 +88100,8 @@ func (s *Store) authOpenReader(man manifestV1, rng byteRange) (objectReader, err
 		ctx.release = func() { s.auth.active.Add(-1) }
 	}
 	ctx.topRec = rec
-	ctx.pc = s.xdprogs
+	ctx.tag = tag
+	ctx.pc, ctx.pcGen = s.xdprogs, s.xdprogs.generation()
 	ctx.pcScan = s.xdprogs.continues(sha, rng.start, rng.end+1)
 	if ctx.sparse = rng.end-rng.start+1 <= authSpanReadMax; ctx.sparse && authPackWindows {
 		ctx.win = &packWindows{tr: s.packTrace}
