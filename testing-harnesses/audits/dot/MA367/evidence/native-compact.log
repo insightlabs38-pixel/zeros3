@@ -1,0 +1,36 @@
+=== RUN   TestMA367NativeReuseProofs
+    ma367_native_chunk_proof_test.go:81: kind packed round 0 mode 0 elapsed_us 107539 allocated_B 21111464 packs 3 verified_chunks 193
+    ma367_native_chunk_proof_test.go:81: kind packed round 1 mode 3 elapsed_us 137535 allocated_B 2379928 packs 3 verified_chunks 193
+    ma367_native_chunk_proof_test.go:81: kind packed round 2 mode 2 elapsed_us 479483 allocated_B 20972808 packs 3 verified_chunks 193
+    ma367_native_chunk_proof_test.go:81: kind packed round 3 mode 1 elapsed_us 133985 allocated_B 21057816 packs 3 verified_chunks 193
+    ma367_native_chunk_proof_test.go:81: kind packed round 4 mode 3 elapsed_us 121996 allocated_B 2388144 packs 3 verified_chunks 193
+    ma367_native_chunk_proof_test.go:81: kind packed round 5 mode 0 elapsed_us 109422 allocated_B 20984912 packs 3 verified_chunks 193
+    ma367_native_chunk_proof_test.go:81: kind packed round 6 mode 1 elapsed_us 103601 allocated_B 20862056 packs 3 verified_chunks 193
+    ma367_native_chunk_proof_test.go:81: kind packed round 7 mode 2 elapsed_us 110143 allocated_B 20899040 packs 3 verified_chunks 193
+    ma367_native_chunk_proof_test.go:81: kind packed round 8 mode 2 elapsed_us 106200 allocated_B 20907256 packs 3 verified_chunks 193
+    ma367_native_chunk_proof_test.go:81: kind packed round 9 mode 1 elapsed_us 98582 allocated_B 20928112 packs 3 verified_chunks 193
+    ma367_native_chunk_proof_test.go:81: kind packed round 10 mode 0 elapsed_us 107414 allocated_B 20862168 packs 3 verified_chunks 193
+    ma367_native_chunk_proof_test.go:81: kind packed round 11 mode 3 elapsed_us 100004 allocated_B 2388144 packs 3 verified_chunks 193
+    ma367_native_chunk_proof_test.go:81: kind loose round 0 mode 0 elapsed_us 61126 allocated_B 15737712 packs 0 verified_chunks 193
+    ma367_native_chunk_proof_test.go:81: kind loose round 1 mode 3 elapsed_us 55679 allocated_B 2313192 packs 0 verified_chunks 193
+    ma367_native_chunk_proof_test.go:81: kind loose round 2 mode 2 elapsed_us 65771 allocated_B 15737600 packs 0 verified_chunks 193
+    ma367_native_chunk_proof_test.go:81: kind loose round 3 mode 1 elapsed_us 472451 allocated_B 2345576 packs 0 verified_chunks 193
+    ma367_native_chunk_proof_test.go:81: kind loose round 4 mode 3 elapsed_us 57580 allocated_B 2312808 packs 0 verified_chunks 193
+    ma367_native_chunk_proof_test.go:81: kind loose round 5 mode 0 elapsed_us 73071 allocated_B 15868664 packs 0 verified_chunks 193
+    ma367_native_chunk_proof_test.go:81: kind loose round 6 mode 1 elapsed_us 52418 allocated_B 2280312 packs 0 verified_chunks 193
+    ma367_native_chunk_proof_test.go:81: kind loose round 7 mode 2 elapsed_us 66124 allocated_B 15672328 packs 0 verified_chunks 193
+    ma367_native_chunk_proof_test.go:81: kind loose round 8 mode 2 elapsed_us 62087 allocated_B 15803128 packs 0 verified_chunks 193
+    ma367_native_chunk_proof_test.go:81: kind loose round 9 mode 1 elapsed_us 55983 allocated_B 2280040 packs 0 verified_chunks 193
+    ma367_native_chunk_proof_test.go:81: kind loose round 10 mode 0 elapsed_us 65282 allocated_B 15737600 packs 0 verified_chunks 193
+    ma367_native_chunk_proof_test.go:81: kind loose round 11 mode 3 elapsed_us 66667 allocated_B 2313080 packs 0 verified_chunks 193
+--- PASS: TestMA367NativeReuseProofs (5.29s)
+=== RUN   TestMA367ProofRepair
+=== RUN   TestMA367ProofRepair/1
+=== RUN   TestMA367ProofRepair/2
+=== RUN   TestMA367ProofRepair/3
+--- PASS: TestMA367ProofRepair (0.14s)
+    --- PASS: TestMA367ProofRepair/1 (0.06s)
+    --- PASS: TestMA367ProofRepair/2 (0.04s)
+    --- PASS: TestMA367ProofRepair/3 (0.05s)
+PASS
+ok  	zeros3	5.449s

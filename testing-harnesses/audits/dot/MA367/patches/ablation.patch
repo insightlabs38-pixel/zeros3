@@ -1,0 +1,57 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -66071,6 +66071,7 @@
+ // manifests, groups chunks through casBatch and, in publish, makes the target
+ // durable with the snapshot descriptor strictly last.
+ type bundleImporter struct {
++	proofHandles367    packHandles
+ 	compareScratch366  []byte
+ 	binaryManifests    bool
+ 	ingestProvenance   bool
+@@ -66091,6 +66092,7 @@
+ 
+ // close discards uncommitted batch state and unpublished staged manifests.
+ func (im *bundleImporter) close() {
++	im.proofHandles367.close()
+ 	if !im.committed {
+ 		im.batch.Abort()
+ 	}
+@@ -66187,11 +66189,37 @@
+ 	return nil
+ }
+ 
++var ma367Mode int
++
++func (im *bundleImporter) reusedChunk367(sum [32]byte, logical int) error {
++	switch ma367Mode {
++	case 1:
++		return im.s.casProofH(sum, nil, nil)
++	case 2:
++		im.proofHandles367.ordinary165 = true
++		_, err := im.s.casReadH(sum, nil, &im.proofHandles367)
++		return err
++	case 3:
++		return im.s.casProofH(sum, nil, &im.proofHandles367)
++	case 4:
++		im.proofHandles367.ordinary165 = true
++		im.proofHandles367.expected103 = int64(logical)
++		if im.proofHandles367.data165 == nil {
++			im.proofHandles367.data165 = &packDataScratch165{}
++		}
++		_, err := im.s.casReadH(sum, nil, &im.proofHandles367)
++		return err
++	default:
++		_, err := im.s.casRead(sum)
++		return err
++	}
++}
++
+ func (im *bundleImporter) chunk(sum [32]byte, data []byte) error {
+ 	s := im.s
+ 	im.res.LogicalBytes += int64(len(data))
+ 	if _, serr := s.casStat(sum); serr == nil {
+-		if _, rerr := s.casRead(sum); rerr == nil {
++		if rerr := im.reusedChunk367(sum, len(data)); rerr == nil {
+ 			im.res.ChunksReused++
+ 		} else {
+ 			// Every existing copy is corrupt: add a verified loose copy.

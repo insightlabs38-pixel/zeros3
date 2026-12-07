@@ -1,0 +1,29 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -66085,6 +66085,7 @@
+ // manifests, groups chunks through casBatch and, in publish, makes the target
+ // durable with the snapshot descriptor strictly last.
+ type bundleImporter struct {
++	proofHandles367    packHandles
+ 	compareScratch366  []byte
+ 	binaryManifests    bool
+ 	ingestProvenance   bool
+@@ -66105,6 +66106,7 @@
+ 
+ // close discards uncommitted batch state and unpublished staged manifests.
+ func (im *bundleImporter) close() {
++	im.proofHandles367.close()
+ 	if !im.committed {
+ 		im.batch.Abort()
+ 	}
+@@ -66205,7 +66207,9 @@
+ 	s := im.s
+ 	im.res.LogicalBytes += int64(len(data))
+ 	if _, serr := s.casStat(sum); serr == nil {
+-		if _, rerr := s.casRead(sum); rerr == nil {
++		// Only a verified-existence result is needed. Retain this
++		// importer's descriptor and bounded proof workspace across records.
++		if rerr := s.casProofH(sum, nil, &im.proofHandles367); rerr == nil {
+ 			im.res.ChunksReused++
+ 		} else {
+ 			// Every existing copy is corrupt: add a verified loose copy.

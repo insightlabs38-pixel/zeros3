@@ -1,0 +1,44 @@
+=== RUN   TestMA367NativeReuseProofs
+    ma367_native_chunk_proof_test.go:84: kind packed round 0 mode 0 elapsed_us 111477 cpu_us 117133 allocated_B 21032056 packs 3 verified_chunks 193
+    ma367_native_chunk_proof_test.go:84: kind packed round 1 mode 4 elapsed_us 106852 cpu_us 112847 allocated_B 20899008 packs 3 verified_chunks 193
+    ma367_native_chunk_proof_test.go:84: kind packed round 2 mode 3 elapsed_us 100280 cpu_us 101165 allocated_B 2388048 packs 3 verified_chunks 193
+    ma367_native_chunk_proof_test.go:84: kind packed round 3 mode 2 elapsed_us 103953 cpu_us 110520 allocated_B 21030032 packs 3 verified_chunks 193
+    ma367_native_chunk_proof_test.go:84: kind packed round 4 mode 1 elapsed_us 99134 cpu_us 105096 allocated_B 20993280 packs 3 verified_chunks 193
+    ma367_native_chunk_proof_test.go:84: kind packed round 5 mode 3 elapsed_us 104519 cpu_us 104364 allocated_B 2379832 packs 3 verified_chunks 193
+    ma367_native_chunk_proof_test.go:84: kind packed round 6 mode 1 elapsed_us 99450 cpu_us 105295 allocated_B 20861960 packs 3 verified_chunks 193
+    ma367_native_chunk_proof_test.go:84: kind packed round 7 mode 0 elapsed_us 99498 cpu_us 105327 allocated_B 20919280 packs 3 verified_chunks 193
+    ma367_native_chunk_proof_test.go:84: kind packed round 8 mode 4 elapsed_us 100036 cpu_us 107032 allocated_B 20833472 packs 3 verified_chunks 193
+    ma367_native_chunk_proof_test.go:84: kind packed round 9 mode 2 elapsed_us 137133 cpu_us 143573 allocated_B 20899120 packs 3 verified_chunks 193
+    ma367_native_chunk_proof_test.go:84: kind packed round 10 mode 2 elapsed_us 114390 cpu_us 117597 allocated_B 20841624 packs 3 verified_chunks 193
+    ma367_native_chunk_proof_test.go:84: kind packed round 11 mode 0 elapsed_us 358884 cpu_us 429748 allocated_B 20985432 packs 3 verified_chunks 193
+    ma367_native_chunk_proof_test.go:84: kind packed round 12 mode 1 elapsed_us 116243 cpu_us 123376 allocated_B 20853464 packs 3 verified_chunks 193
+    ma367_native_chunk_proof_test.go:84: kind packed round 13 mode 3 elapsed_us 105326 cpu_us 106172 allocated_B 2379832 packs 3 verified_chunks 193
+    ma367_native_chunk_proof_test.go:84: kind packed round 14 mode 4 elapsed_us 107425 cpu_us 115072 allocated_B 20841688 packs 3 verified_chunks 193
+    ma367_native_chunk_proof_test.go:84: kind loose round 0 mode 0 elapsed_us 56649 cpu_us 62326 allocated_B 15666664 packs 0 verified_chunks 193
+    ma367_native_chunk_proof_test.go:84: kind loose round 1 mode 4 elapsed_us 55682 cpu_us 61016 allocated_B 15631616 packs 0 verified_chunks 193
+    ma367_native_chunk_proof_test.go:84: kind loose round 2 mode 3 elapsed_us 50581 cpu_us 50379 allocated_B 2312984 packs 0 verified_chunks 193
+    ma367_native_chunk_proof_test.go:84: kind loose round 3 mode 2 elapsed_us 70405 cpu_us 76518 allocated_B 15803416 packs 0 verified_chunks 193
+    ma367_native_chunk_proof_test.go:84: kind loose round 4 mode 1 elapsed_us 58438 cpu_us 58779 allocated_B 2280216 packs 0 verified_chunks 193
+    ma367_native_chunk_proof_test.go:84: kind loose round 5 mode 3 elapsed_us 53339 cpu_us 53115 allocated_B 2312984 packs 0 verified_chunks 193
+    ma367_native_chunk_proof_test.go:84: kind loose round 6 mode 1 elapsed_us 51797 cpu_us 51813 allocated_B 2280232 packs 0 verified_chunks 193
+    ma367_native_chunk_proof_test.go:84: kind loose round 7 mode 0 elapsed_us 64423 cpu_us 69865 allocated_B 15737768 packs 0 verified_chunks 193
+    ma367_native_chunk_proof_test.go:84: kind loose round 8 mode 4 elapsed_us 56052 cpu_us 60400 allocated_B 15762960 packs 0 verified_chunks 193
+    ma367_native_chunk_proof_test.go:84: kind loose round 9 mode 2 elapsed_us 59207 cpu_us 64740 allocated_B 15802768 packs 0 verified_chunks 193
+    ma367_native_chunk_proof_test.go:84: kind loose round 10 mode 2 elapsed_us 56252 cpu_us 62670 allocated_B 15672232 packs 0 verified_chunks 193
+    ma367_native_chunk_proof_test.go:84: kind loose round 11 mode 0 elapsed_us 60113 cpu_us 66512 allocated_B 15737768 packs 0 verified_chunks 193
+    ma367_native_chunk_proof_test.go:84: kind loose round 12 mode 1 elapsed_us 56641 cpu_us 56884 allocated_B 2280216 packs 0 verified_chunks 193
+    ma367_native_chunk_proof_test.go:84: kind loose round 13 mode 3 elapsed_us 163483 cpu_us 179274 allocated_B 2378296 packs 0 verified_chunks 193
+    ma367_native_chunk_proof_test.go:84: kind loose round 14 mode 4 elapsed_us 83819 cpu_us 90083 allocated_B 15631616 packs 0 verified_chunks 193
+--- PASS: TestMA367NativeReuseProofs (5.63s)
+=== RUN   TestMA367ProofRepair
+=== RUN   TestMA367ProofRepair/1
+=== RUN   TestMA367ProofRepair/2
+=== RUN   TestMA367ProofRepair/3
+=== RUN   TestMA367ProofRepair/4
+--- PASS: TestMA367ProofRepair (0.22s)
+    --- PASS: TestMA367ProofRepair/1 (0.07s)
+    --- PASS: TestMA367ProofRepair/2 (0.05s)
+    --- PASS: TestMA367ProofRepair/3 (0.05s)
+    --- PASS: TestMA367ProofRepair/4 (0.05s)
+PASS
+ok  	zeros3	5.871s

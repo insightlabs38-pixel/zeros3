@@ -1,0 +1,36 @@
+=== RUN   TestMA367NativeReuseProofs
+    ma367_final_native_test.go:82: kind packed round 0 mode 3 elapsed_us 99380 cpu_us 98821 allocated_B 2498568 packs 3 verified_chunks 193
+    ma367_final_native_test.go:82: kind packed round 1 mode 3 elapsed_us 101896 cpu_us 101229 allocated_B 2380496 packs 3 verified_chunks 193
+    ma367_final_native_test.go:82: kind packed round 2 mode 3 elapsed_us 99385 cpu_us 100044 allocated_B 2372280 packs 3 verified_chunks 193
+    ma367_final_native_test.go:82: kind loose round 0 mode 3 elapsed_us 54533 cpu_us 55848 allocated_B 2299880 packs 0 verified_chunks 193
+    ma367_final_native_test.go:82: kind loose round 1 mode 3 elapsed_us 54582 cpu_us 54421 allocated_B 2305160 packs 0 verified_chunks 193
+    ma367_final_native_test.go:82: kind loose round 2 mode 3 elapsed_us 53470 cpu_us 52852 allocated_B 2304888 packs 0 verified_chunks 193
+--- PASS: TestMA367NativeReuseProofs (2.58s)
+=== RUN   TestMA367ProofRepair
+=== RUN   TestMA367ProofRepair/3
+--- PASS: TestMA367ProofRepair (0.07s)
+    --- PASS: TestMA367ProofRepair/3 (0.07s)
+=== RUN   TestBundle_RoundTripPreservesIdentityAndDeduplicates
+--- PASS: TestBundle_RoundTripPreservesIdentityAndDeduplicates (0.10s)
+=== RUN   TestBundle_ImportIsIdempotentAndCollisionsFail
+=== RUN   TestBundle_ImportIsIdempotentAndCollisionsFail/same_snapshot_id_different_descriptor
+=== RUN   TestBundle_ImportIsIdempotentAndCollisionsFail/manifest_uuid_collision
+--- PASS: TestBundle_ImportIsIdempotentAndCollisionsFail (0.09s)
+    --- PASS: TestBundle_ImportIsIdempotentAndCollisionsFail/same_snapshot_id_different_descriptor (0.01s)
+    --- PASS: TestBundle_ImportIsIdempotentAndCollisionsFail/manifest_uuid_collision (0.01s)
+=== RUN   TestBundle_PartialOverlapImportsOnlyMissingContent
+--- PASS: TestBundle_PartialOverlapImportsOnlyMissingContent (0.12s)
+=== RUN   TestBundle_CorruptExistingChunkIsRepairedFromVerifiedPayload
+--- PASS: TestBundle_CorruptExistingChunkIsRepairedFromVerifiedPayload (0.04s)
+=== RUN   TestBundle_CorruptBundleNeverPublishesSnapshot
+=== RUN   TestBundle_CorruptBundleNeverPublishesSnapshot/truncated
+=== RUN   TestBundle_CorruptBundleNeverPublishesSnapshot/payload_flip
+=== RUN   TestBundle_CorruptBundleNeverPublishesSnapshot/footer_hash
+=== RUN   TestBundle_CorruptBundleNeverPublishesSnapshot/trailing_bytes
+--- PASS: TestBundle_CorruptBundleNeverPublishesSnapshot (0.30s)
+    --- PASS: TestBundle_CorruptBundleNeverPublishesSnapshot/truncated (0.07s)
+    --- PASS: TestBundle_CorruptBundleNeverPublishesSnapshot/payload_flip (0.07s)
+    --- PASS: TestBundle_CorruptBundleNeverPublishesSnapshot/footer_hash (0.07s)
+    --- PASS: TestBundle_CorruptBundleNeverPublishesSnapshot/trailing_bytes (0.06s)
+PASS
+ok  	zeros3	3.305s
