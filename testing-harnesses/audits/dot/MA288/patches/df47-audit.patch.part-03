@@ -1,0 +1,1376 @@
+es = nil, 0
++			hi := i + 1
++			batches = append(batches, cands[lo:hi:hi])
++			lo, curBytes = hi, 0
+ 		}
+ 	}
++	end := len(cands)
+ 	switch {
+-	case len(cur) == 0:
++	case lo == end:
+ 	case curBytes >= min:
+-		batches = append(batches, cur)
++		batches = append(batches, cands[lo:end:end])
+ 	case len(batches) > 0:
+-		batches[len(batches)-1] = append(batches[len(batches)-1], cur...)
++		last := len(batches) - 1
++		start := lo - len(batches[last])
++		batches[last] = cands[start:end:end]
+ 	default:
+-		deferred = cur
++		deferred = cands[lo:end:end]
+ 	}
+ 	return batches, deferred
+ }
+@@ -33035,22 +35146,24 @@
+ // Flush, exactly as bufio.Writer did. With one CPU, or when ablated, it
+ // degrades to inline writes with the same bytes and the same hash.
+ type packWriter struct {
+-	f        *os.File
+-	body     hash.Hash
+-	cur      *packWBuf
+-	async    bool
+-	free     chan *packWBuf
+-	wch, hch chan *packWBuf
+-	wg       sync.WaitGroup // consumer goroutines
+-	pend     sync.WaitGroup // buffers handed off and not yet done
+-	syncCh   chan struct{}  // early fsync requests (see packEarlySyncBytes)
+-	syncing  sync.WaitGroup // early fsyncs requested and not yet finished
+-	syncExit sync.WaitGroup // the early-fsync goroutine
+-	written  int64          // file bytes written; owned by the file goroutine
+-	syncMark int64          // written at the last early fsync request
+-	errMu    sync.Mutex
+-	err      error
+-	closed   bool
++	borrowed       int // producer-owned buffers acquired for this writer
++	f              *os.File
++	body           hash.Hash
++	cur            *packWBuf
++	async          bool
++	parallelWanted bool
++	free           chan *packWBuf
++	wch, hch       chan *packWBuf
++	wg             sync.WaitGroup // consumer goroutines
++	pend           sync.WaitGroup // buffers handed off and not yet done
++	syncCh         chan struct{}  // early fsync requests (see packEarlySyncBytes)
++	syncing        sync.WaitGroup // early fsyncs requested and not yet finished
++	syncExit       sync.WaitGroup // the early-fsync goroutine
++	written        int64          // file bytes written; owned by the file goroutine
++	syncMark       int64          // written at the last early fsync request
++	errMu          sync.Mutex
++	err            error
++	closed         bool
+ }
+ 
+ const (
+@@ -33072,17 +35185,16 @@
+ var packWBufPool = sync.Pool{New: func() any { return &packWBuf{b: make([]byte, packWriteBufBytes)} }}
+ 
+ func newPackWriter(f *os.File) *packWriter {
+-	w := &packWriter{f: f, body: sha256.New(), async: runtime.GOMAXPROCS(0) > 1 && !ingestAblate.syncWrite}
++	w := &packWriter{f: f, body: sha256.New(), parallelWanted: runtime.GOMAXPROCS(0) > 1 && !ingestAblate.syncWrite}
+ 	w.cur = packWBufPool.Get().(*packWBuf)
+-	if !w.async {
+-		return w
+-	}
++	return w
++}
++func (w *packWriter) startAsync() {
++	w.async = true
+ 	w.free = make(chan *packWBuf, packWriteBufs)
+ 	w.wch = make(chan *packWBuf, packWriteBufs)
+ 	w.hch = make(chan *packWBuf, packWriteBufs)
+-	for range packWriteBufs - 1 {
+-		w.free <- packWBufPool.Get().(*packWBuf)
+-	}
++	w.borrowed = 1 // cur was acquired before any pipeline work
+ 	w.syncCh = make(chan struct{}, 1)
+ 	w.wg.Add(2)
+ 	w.syncExit.Add(1)
+@@ -33123,7 +35235,6 @@
+ 			w.release(b)
+ 		}
+ 	}()
+-	return w
+ }
+ 
+ func (w *packWriter) firstErr() error {
+@@ -33150,11 +35261,16 @@
+ 
+ func (w *packWriter) submit() {
+ 	b := w.cur
++	if w.parallelWanted && !w.async && (b.n == len(b.b) ||
++		!ingestAblate.noEarlySync && w.written+int64(b.n)-w.syncMark >= packEarlySyncBytes) {
++		w.startAsync()
++	}
+ 	if !w.async {
+ 		if w.firstErr() == nil {
+ 			if _, err := w.f.Write(b.b[:b.n]); err != nil {
+ 				w.setErr(err)
+ 			}
++			w.written += int64(b.n)
+ 		}
+ 		w.body.Write(b.b[:b.n])
+ 		b.n = 0
+@@ -33164,7 +35280,22 @@
+ 	w.pend.Add(1)
+ 	w.wch <- b
+ 	w.hch <- b
+-	w.cur = <-w.free
++	w.cur = w.takeBuffer()
++}
++
++// takeBuffer prefers a recycled span, then grows the ring up to the
++// existing hard cap. Only the producer updates the acquisition count.
++func (w *packWriter) takeBuffer() *packWBuf {
++	select {
++	case b := <-w.free:
++		return b
++	default:
++	}
++	if w.borrowed < packWriteBufs {
++		w.borrowed++
++		return packWBufPool.Get().(*packWBuf)
++	}
++	return <-w.free
+ }
+ 
+ func (w *packWriter) Write(p []byte) (int, error) {
+@@ -33180,6 +35311,35 @@
+ 	return n, nil
+ }
+ 
++// writeIndex serializes complete rows into the current unpublished
++// write buffer. At most one entry per buffer needs the ordinary split-copy path.
++func (w *packWriter) writeIndex(rows []packEntry) uint32 {
++	var row [packIndexEntrySize]byte
++	var crc uint32
++	for len(rows) > 0 {
++		cur := w.cur
++		n := min(len(rows), (len(cur.b)-cur.n)/packIndexEntrySize)
++		if n == 0 {
++			putPackIndexEntry(row[:], rows[0])
++			crc = crc32.Update(crc, packCRC, row[:])
++			w.Write(row[:])
++			rows = rows[1:]
++			continue
++		}
++		slab := cur.b[cur.n : cur.n+n*packIndexEntrySize]
++		for i, e := range rows[:n] {
++			putPackIndexEntry(slab[i*packIndexEntrySize:], e)
++		}
++		crc = crc32.Update(crc, packCRC, slab)
++		cur.n += len(slab)
++		if cur.n == len(cur.b) {
++			w.submit()
++		}
++		rows = rows[n:]
++	}
++	return crc
++}
++
+ // Flush returns once every byte written so far is in the file and the hash.
+ func (w *packWriter) Flush() error {
+ 	if w.cur.n > 0 {
+@@ -33301,11 +35461,7 @@
+ 	if b.limitHit {
+ 		return fail(errMaintStageBudget)
+ 	}
+-	index := make([]byte, len(b.entries)*packIndexEntrySize)
+-	for i, e := range b.entries {
+-		putPackIndexEntry(index[i*packIndexEntrySize:], e)
+-	}
+-	b.w.Write(index)
++	indexCRC := b.w.writeIndex(b.entries)
+ 	if err := b.w.Flush(); err != nil {
+ 		return fail(err)
+ 	}
+@@ -33313,7 +35469,7 @@
+ 	b.w.close()
+ 	b.sum = bodySHA
+ 	var ft [packFooterSize]byte
+-	putPackFooter(ft[:], uint64(len(b.entries)), b.off, bodySHA, crc32.Checksum(index, packCRC))
++	putPackFooter(ft[:], uint64(len(b.entries)), b.off, bodySHA, indexCRC)
+ 	if _, err := b.f.Write(ft[:]); err != nil {
+ 		return fail(err)
+ 	}
+@@ -33373,7 +35529,21 @@
+ 	return s.stagePackWithin(t, batch, read, skip, comp, -1, nil, nil)
+ }
+ 
++type stageSourceReader func([32]byte, *packHandles) ([]byte, error)
++
+ func (s *Store) stagePackWithin(t tier, batch []compactCandidate, read func([32]byte) ([]byte, error), skip func(compactCandidate, error) error, comp *packCompressor, stageBytes int64, checkpoint func() error, bodyHash *[32]byte) (string, []packEntry, error) {
++	return s.stagePackWithinH(t, batch, read, nil, skip, comp, stageBytes, checkpoint, bodyHash)
++}
++
++func (s *Store) stagePackWithinH(t tier, batch []compactCandidate, read func([32]byte) ([]byte, error), readWithHandle stageSourceReader, skip func(compactCandidate, error) error, comp *packCompressor, stageBytes int64, checkpoint func() error, bodyHash *[32]byte) (string, []packEntry, error) {
++	// Dictionary selection and serial staging own this reader separately
++	// from any asynchronous preparation workers.
++	var sampleHandles packHandles
++	if readWithHandle != nil {
++		read = func(sum [32]byte) ([]byte, error) { return readWithHandle(sum, &sampleHandles) }
++		defer sampleHandles.close()
++	}
++
+ 	if stageBytes >= 0 && stageBytes < packFixedBytes {
+ 		return "", nil, errMaintStageBudget
+ 	}
+@@ -33433,7 +35603,8 @@
+ 		}
+ 	}
+ 	if workers := maintWorkers(); workers > 1 && len(batch) >= 2*stageWindowRecords {
+-		if err := s.stageRecordsParallel(b, batch, read, skip, comp, workers, pause); err != nil {
++		sampleHandles.close()
++		if err := s.stageRecordsParallelH(b, batch, read, readWithHandle, skip, comp, workers, pause); err != nil {
+ 			b.Abort()
+ 			return "", nil, err
+ 		}
+@@ -33483,7 +35654,7 @@
+ 		saved := comp.noAutoPreset
+ 		comp.noAutoPreset, comp.prefix = true, nil
+ 		defer func(prefix []byte) { comp.noAutoPreset, comp.prefix = saved, prefix }(comp.prefix)
+-		return s.stagePackWithin(t, batch, read, skip, comp, stageBytes, checkpoint, bodyHash)
++		return s.stagePackWithinH(t, batch, read, readWithHandle, skip, comp, stageBytes, checkpoint, bodyHash)
+ 	}
+ 	if comp != nil && comp.blk != nil {
+ 		if b.Records() == 1 {
+@@ -33672,10 +35843,19 @@
+ // newNativeDict codes data as a cold pack dictionary; nil when its stream does
+ // not shrink, its decode differs, or batch already names one of its digests.
+ func newNativeDict(data []byte, batch []compactCandidate) *packDict {
++	var e *lzrcEncoder
++	return newNativeDictWith(data, batch, &e)
++}
++
++func newNativeDictWith(data []byte, batch []compactCandidate, e **lzrcEncoder) *packDict {
+ 	if len(data) < 1<<10 {
+ 		return nil
+ 	}
+-	stream, ok := newLZRCEncoder().encodeBlock(nil, data, len(data)-1)
++	if *e == nil {
++		*e = newLZRCEncoder()
++	}
++	// Nil dst gives each candidate an independent returned stream.
++	stream, ok := (*e).encodeBlock(nil, data, len(data)-1)
+ 	if !ok {
+ 		return nil
+ 	}
+@@ -33742,10 +35922,10 @@
+ 
+ // stagedRecord is one record a worker has read, verified and encoded.
+ type stagedRecord struct {
+-	data, payload []byte
+-	codec         byte
+-	err           error
+-	logical       int // len(data), or of the data a transported payload holds (DF46)
++	payload []byte
++	logical int
++	codec   byte
++	err     error
+ }
+ 
+ // stageRecordsParallel fills b with the records of batch in batch order, as the
+@@ -33755,51 +35935,95 @@
+ // are identical to the serial result; at most two windows are in flight, each
+ // bounded by stageWindowRecords / stageWindowBytes.
+ func (s *Store) stageRecordsParallel(b *packBuilder, batch []compactCandidate, read func([32]byte) ([]byte, error), skip func(compactCandidate, error) error, tmpl *packCompressor, workers int, pause func(int64) error) error {
++	return s.stageRecordsParallelH(b, batch, read, nil, skip, tmpl, workers, pause)
++}
++
++func (s *Store) stageRecordsParallelH(b *packBuilder, batch []compactCandidate, read func([32]byte) ([]byte, error), readWithHandle stageSourceReader, skip func(compactCandidate, error) error, tmpl *packCompressor, workers int, pause func(int64) error) error {
++	type worker struct {
++		comp   *packCompressor
++		handle *packHandles
++	}
++
++	recordLimit, byteLimit := stageWindowRecords, int64(stageWindowBytes)
++	if pause != nil && s.backgroundYield == "adaptive" {
++		// Once assembly starts, the foreground gate cannot interrupt a
++		// prepared window. Limit the work between opportunities to yield.
++		recordLimit = 16
++	}
+ 	windowEnd := func(lo int) int {
+ 		hi, bytes := lo, int64(0)
+-		for hi < len(batch) && hi-lo < stageWindowRecords && (hi == lo || bytes+batch[hi].size <= stageWindowBytes) {
++		for hi < len(batch) && hi-lo < recordLimit && (hi == lo || bytes+batch[hi].size <= byteLimit) {
+ 			bytes += batch[hi].size
+ 			hi++
+ 		}
+ 		return hi
+ 	}
++	newComp := func() *packCompressor {
++		if tmpl == nil {
++			return nil
++		}
++		c, ok := stageCompressors.Get().(*packCompressor)
++		if !ok {
++			c = newPackCompressor()
++		}
++		c.blockLog, c.blk, c.preset, c.native, c.carry = tmpl.blockLog, tmpl.blk, tmpl.preset, tmpl.native, tmpl.carry
++		return c
++	}
++	releaseComp := func(c *packCompressor) {
++		if c != nil {
++			c.blk, c.dfor, c.preset, c.native, c.carry = nil, nil, false, false, nil
++			stageCompressors.Put(c)
++		}
++	}
+ 	prepare := func(lo, hi int) []stagedRecord {
+ 		out := make([]stagedRecord, hi-lo)
+-		parallelForState(hi-lo, workers, 1, func() *packCompressor {
+-			if tmpl == nil {
+-				return nil
+-			}
+-			c, ok := stageCompressors.Get().(*packCompressor)
+-			if !ok {
+-				c = newPackCompressor()
+-			}
+-			c.blockLog, c.blk, c.preset, c.native, c.carry = tmpl.blockLog, tmpl.blk, tmpl.preset, tmpl.native, tmpl.carry
+-			return c
+-		}, func(c *packCompressor) {
+-			if c != nil {
+-				c.blk, c.dfor, c.preset, c.native, c.carry = nil, nil, false, false, nil
+-				stageCompressors.Put(c)
+-			}
+-		}, func(comp *packCompressor, k int) {
+-			r := &out[k]
+-			if payload, logical, codec, ok := comp.carried(batch[lo+k].sum); ok {
++		transport := func(r *stagedRecord, sum [32]byte, c *packCompressor) bool {
++			if payload, logical, codec, ok := c.carried(sum); ok {
+ 				r.payload, r.codec, r.logical = payload, codec, logical
+-				return
++				return true
+ 			}
+-			r.data, r.err = read(batch[lo+k].sum)
+-			if r.err != nil {
++			return false
++		}
++		encode := func(r *stagedRecord, data []byte, err error, c *packCompressor) {
++			r.logical, r.err = len(data), err
++			if err != nil {
+ 				return
+ 			}
+-
+-			r.logical = len(r.data)
+-			payload, codec := comp.encode(r.data)
++			payload, codec := c.encode(data)
+ 			if codec != packCodecRaw {
+-				payload = bytes.Clone(payload) // the encoder reuses its buffer
++				payload = bytes.Clone(payload)
+ 			}
+ 			r.payload, r.codec = payload, codec
+-		})
++		}
++		if readWithHandle == nil {
++			// Preserve the original one-pointer worker state and avoid
++			// checking for a source-pack handle on every loose record.
++			parallelForState(hi-lo, workers, 1, newComp, releaseComp, func(c *packCompressor, k int) {
++				sum := batch[lo+k].sum
++				if transport(&out[k], sum, c) {
++					return
++				}
++				data, e := read(sum)
++				encode(&out[k], data, e, c)
++			})
++		} else {
++			parallelForState(hi-lo, workers, 1, func() worker {
++				return worker{comp: newComp(), handle: &packHandles{}}
++			}, func(w worker) {
++				w.handle.close()
++				releaseComp(w.comp)
++			}, func(w worker, k int) {
++				sum := batch[lo+k].sum
++				if transport(&out[k], sum, w.comp) {
++					return
++				}
++				data, e := readWithHandle(sum, w.handle)
++				encode(&out[k], data, e, w.comp)
++			})
++		}
+ 		return out
+ 	}
++
+ 	type window struct {
+ 		lo   int
+ 		recs []stagedRecord
+@@ -34430,6 +36654,12 @@
+ // copyAtTier proves a verified copy of a chunk exists in tier t outside the
+ // packs in skip; hot also accepts a loose file.
+ func (s *Store) copyAtTier(sum [32]byte, t tier, skip map[int32]bool) error {
++	return s.copyAtTierH(sum, t, skip, nil)
++}
++
++// copyAtTierH uses the worker's existing last-pack reader. Candidate proof,
++// error precedence and hot-loose fallback are identical to copyAtTier.
++func (s *Store) copyAtTierH(sum [32]byte, t tier, skip map[int32]bool, h *packHandles) error {
+ 	st := s.packSnap()
+ 	var locs [4]packLoc
+ 	var first error
+@@ -34437,7 +36667,14 @@
+ 		if loc.tier != t || skip[loc.pack] {
+ 			continue
+ 		}
+-		_, err := st.readPacked(sum, loc)
++		var work *packProofScratch
++		if h != nil && (loc.logical <= packProofScratchLimit || loc.codec == packCodecBlocked) {
++			if h.proof == nil {
++				h.proof = &packProofScratch{}
++			}
++			work = h.proof
++		}
++		_, err := st.readPackedRecord(sum, loc, h, nil, false, work)
+ 		if err == nil {
+ 			return nil
+ 		}
+@@ -34446,7 +36683,7 @@
+ 		}
+ 	}
+ 	if t == tierHot {
+-		if data, err := os.ReadFile(s.chunkPath(sum)); err == nil && sha256.Sum256(data) == sum {
++		if looseProof142(s.chunkPath(sum), sum, h) {
+ 			return nil
+ 		}
+ 	}
+@@ -34456,6 +36693,44 @@
+ 	return fmt.Errorf("no valid %s copy of chunk %x", t, sum)
+ }
+ 
++// looseProof142 verifies an already-named local copy without materializing
++// its body. The private worker scratch is lazy and reused across hot proofs.
++func looseProof142(path string, sum [32]byte, owner *packHandles) bool {
++	f, err := os.Open(path)
++	if err != nil {
++		return false
++	}
++	defer f.Close()
++	var fixed [4096]byte
++	buf := fixed[:]
++	if owner != nil && owner.looseProof != nil {
++		buf = owner.looseProof
++	}
++	seenFull := false
++	digest := sha256.New()
++	for {
++		n, e := f.Read(buf)
++		if n > 0 {
++			digest.Write(buf[:n])
++		}
++		if e == io.EOF {
++			var observed [32]byte
++			digest.Sum(observed[:0])
++			return observed == sum
++		}
++		if e != nil || n == 0 {
++			return false
++		}
++		if owner != nil && owner.looseProof == nil && n == len(buf) {
++			if seenFull {
++				owner.looseProof = make([]byte, 32<<10)
++				buf = owner.looseProof
++			}
++			seenFull = true
++		}
++	}
++}
++
+ // replacePacksTo is replacePacks with an optional placement: dest names the
+ // tier each live chunk must end up in (nil keeps every record in the tier of
+ // the pack carrying it). A live chunk is carried over unless a verified copy
+@@ -34568,13 +36843,17 @@
+ var errRawCarryProof = errors.New("sealed raw carry could not prove an exact replacement")
+ 
+ func (s *Store) readRawCarryCandidate(sum [32]byte) ([]byte, error) {
++	return s.readRawCarryCandidateH(sum, nil)
++}
++
++func (s *Store) readRawCarryCandidateH(sum [32]byte, h *packHandles) ([]byte, error) {
+ 	st := s.packSnap()
+ 	var candidates [4]packLoc
+ 	for _, loc := range st.appendLocs(candidates[:0], sum) {
+ 		if loc.codec != packCodecRaw || loc.stored != loc.logical || st.packs[loc.pack].open {
+ 			continue
+ 		}
+-		data, err := st.readPackedRecord(sum, loc, nil, nil, true)
++		data, err := st.readPackedRecord(sum, loc, h, nil, true, nil)
+ 		if err == nil {
+ 			return data, nil
+ 		}
+@@ -34582,6 +36861,47 @@
+ 	return nil, errRawCarryProof
+ }
+ 
++// splitColdCarry returns rows unchanged and no second group when every row
++// has the same kind. A mixed group keeps data first and each kind stable.
++func splitColdCarry(rows []compactCandidate, live *liveSet) (data, meta []compactCandidate) {
++	if len(rows) < 2 {
++		return rows, nil
++	}
++	firstMeta := live.hasManifest(rows[0].sum)
++	k := 1
++	for k < len(rows) && live.hasManifest(rows[k].sum) == firstMeta {
++		k++
++	}
++	if k == len(rows) {
++		return rows, nil
++	}
++	buf := make([]compactCandidate, len(rows))
++	i, j := 0, len(rows)
++	if firstMeta {
++		for n := 0; n < k; n++ {
++			j--
++			buf[j] = rows[n]
++		}
++		buf[i] = rows[k]
++		i++
++	} else {
++		i = copy(buf, rows[:k])
++		j--
++		buf[j] = rows[k]
++	}
++	for _, c := range rows[k+1:] {
++		if live.hasManifest(c.sum) {
++			j--
++			buf[j] = c
++		} else {
++			buf[i] = c
++			i++
++		}
++	}
++	slices.Reverse(buf[j:])
++	return buf[:i:i], buf[j:len(buf):len(buf)]
++}
++
+ // coldCarryEnabled lets a cold carry keep a source pack's dictionary and copy
+ // that pack's LZRC records unchanged (DF46); off only in experiments.
+ var coldCarryEnabled = true
+@@ -35467,7 +37787,6 @@
+ 	var plans []tierBatches
+ 	for t := range numTiers {
+ 		req := required[t]
+-		var tneed []compactCandidate
+ 		// Is there already a verified copy outside the doomed packs? Independent
+ 		// reads, so asked concurrently; the answers are applied in record order.
+ 		haveCopy := make([]bool, len(req))
+@@ -35475,12 +37794,28 @@
+ 			func(h *packHandles, i int) {
+ 				var err error
+ 				if dest == nil {
+-					_, err = s.casReadH(req[i].sum, skip, h)
++					err = s.casProofH(req[i].sum, skip, h)
+ 				} else {
+-					err = s.copyAtTier(req[i].sum, t, skip)
++					err = s.copyAtTierH(req[i].sum, t, skip, h)
+ 				}
+ 				haveCopy[i] = err == nil
+ 			})
++		// Copy probes have all joined. A full carry can reuse the input
++		// as-is; partial carry uses an exact-sized independent backing array.
++		missing := 0
++		for _, copied := range haveCopy {
++			if !copied {
++				missing++
++			}
++		}
++		var tneed []compactCandidate
++		if missing > 0 {
++			if missing == len(req) {
++				tneed = req[:0]
++			} else {
++				tneed = make([]compactCandidate, 0, missing)
++			}
++		}
+ 		for i, c := range req {
+ 			if !haveCopy[i] {
+ 				tneed = append(tneed, c)
+@@ -35493,16 +37828,9 @@
+ 		// Cold manifests get packs of their own: a pack holding a live manifest
+ 		// stays local (remote offload), so mixing them in would keep data home.
+ 		groups := [][]compactCandidate{tneed}
+-		if t == tierCold && live.anyManifests() {
+-			var data, meta []compactCandidate
+-			for _, c := range tneed {
+-				if live.hasManifest(c.sum) {
+-					meta = append(meta, c)
+-				} else {
+-					data = append(data, c)
+-				}
+-			}
+-			if len(meta) > 0 && len(data) > 0 {
++		if t == tierCold && live.anyManifests() && len(tneed) > 1 {
++			data, meta := splitColdCarry(tneed, live)
++			if len(meta) > 0 {
+ 				groups = [][]compactCandidate{data, meta}
+ 			}
+ 		}
+@@ -35524,8 +37852,10 @@
+ 		plans = append(plans, tierBatches{t, batches})
+ 	}
+ 	read := func(sum [32]byte) ([]byte, error) { return s.casReadExcluding(sum, nil) }
++	readWithHandle := func(sum [32]byte, h *packHandles) ([]byte, error) { return s.casReadH(sum, nil, h) }
+ 	if enc.verifiedRaw {
+ 		read = s.readRawCarryCandidate
++		readWithHandle = s.readRawCarryCandidateH
+ 	}
+ 	abort := func(c compactCandidate, err error) error {
+ 		if bad != nil {
+@@ -35625,7 +37955,7 @@
+ 				continue
+ 			}
+ 			var hash [32]byte
+-			path, entries, err := s.stagePackWithin(pl.t, batch, read, abort, comp, stageRemaining, enc.checkpoint, &hash)
++			path, entries, err := s.stagePackWithinH(pl.t, batch, read, readWithHandle, abort, comp, stageRemaining, enc.checkpoint, &hash)
+ 			if err != nil {
+ 				return nil, err
+ 			}
+@@ -35712,9 +38042,9 @@
+ 				return // the published file is the exact sealed replacement verified above
+ 			}
+ 			if dest == nil {
+-				_, needErr[i] = s.casReadH(c.sum, skip, h)
++				needErr[i] = s.casProofH(c.sum, skip, h)
+ 			} else {
+-				needErr[i] = s.copyAtTier(c.sum, c.t, skip)
++				needErr[i] = s.copyAtTierH(c.sum, c.t, skip, h)
+ 			}
+ 		})
+ 	for i, c := range need {
+@@ -38217,7 +40547,7 @@
+ 			continue
+ 		}
+ 		seen[c.sum] = true
+-		if _, err := s.casReadH(c.sum, carry.skip, h); err == nil {
++		if err := s.casProofH(c.sum, carry.skip, h); err == nil {
+ 			continue
+ 		}
+ 		by[c.t] = append(by[c.t], c.compactCandidate)
+@@ -38264,7 +40594,7 @@
+ 		if isBad[c.sum] {
+ 			continue
+ 		}
+-		if _, err := s.casReadH(c.sum, carry.skip, h); err != nil {
++		if err := s.casProofH(c.sum, carry.skip, h); err != nil {
+ 			return n, fmt.Errorf("maintenance: chunk %x is not readable outside the retired packs: %w", c.sum, err)
+ 		}
+ 	}
+@@ -38911,12 +41241,11 @@
+ 	ready := map[tier]bool{tierHot: true}
+ 	for _, idx := range order {
+ 		p := st.packs[idx]
+-		c, err := s.classifyPack(st, idx, tg, nil)
++		c, action, _, err := s.classifyRebalancePack152(st, idx, tg, nil, rebalanceOptions{Compress: opt.Compress})
+ 		if err != nil {
+ 			pr.Unreadable++ // left in place; verify reports it
+ 			continue
+ 		}
+-		action, _ := s.rebalanceAction(p, c, rebalanceOptions{Compress: opt.Compress})
+ 		switch {
+ 		case action != "compliant" && action != "deferred":
+ 			pr.MisplacedPacks++
+@@ -40490,6 +42819,10 @@
+ 		return false
+ 	}
+ 	defer f.Close()
++	return probePackSample152(f, entries)
++}
++
++func probePackSample152(f io.ReaderAt, entries []packEntry) bool {
+ 	buf := make([]byte, 16<<10)
+ 	n := min(8, len(entries))
+ 	for i := range n {
+@@ -40615,6 +42948,12 @@
+ 	if err != nil || info.id != p.id {
+ 		return packClass{}, [32]byte{}, fmt.Errorf("pack %s changed or is unreadable (%v)", p.label(), err)
+ 	}
++	c, lead := s.classifyPackEntries152(st, idx, tg, loose, entries, meta)
++	return c, lead, nil
++}
++
++func (s *Store) classifyPackEntries152(st *packState, idx int32, tg *tierTargets, loose map[[32]byte]int64, entries []packEntry, meta func([32]byte) bool) (packClass, [32]byte) {
++	p := st.packs[idx]
+ 	c := packClass{records: len(entries)}
+ 	lead := packLead(entries, func(sum [32]byte) bool {
+ 		_, live := tg.of(sum)
+@@ -40658,7 +42997,50 @@
+ 			c.movedLogical += int64(e.logical)
+ 		}
+ 	}
+-	return c, lead, nil
++	return c, lead
++}
++
++// classifyRebalancePack152 shares a single opened, validated pack
++// directory between classification and conditional sampling. No sample
++// escapes this decision; the apply pass independently reclassifies.
++func (s *Store) classifyRebalancePack152(st *packState, idx int32, tg *tierTargets, loose map[[32]byte]int64, opt rebalanceOptions) (packClass, string, tier, error) {
++	c, _, action, to, err := s.classifyRebalancePackLead152(st, idx, tg, loose, opt, nil)
++	return c, action, to, err
++}
++
++func (s *Store) classifyRebalancePackLead152(st *packState, idx int32, tg *tierTargets, loose map[[32]byte]int64, opt rebalanceOptions, meta func([32]byte) bool) (packClass, [32]byte, string, tier, error) {
++	p := st.packs[idx]
++	if !opt.Compress || !nativeColdRecords || p.native != 0 {
++		// No metadata sample can be requested on this path.
++		c, lead, err := s.classifyPackLead(st, idx, tg, loose, meta)
++		if err != nil {
++			return packClass{}, [32]byte{}, "", 0, err
++		}
++		action, to := s.rebalanceAction(p, c, opt)
++		return c, lead, action, to, nil
++	}
++	f, err := openPackScan(p.path)
++	var info packInfo
++	var entries []packEntry
++	if err == nil {
++		defer f.Close()
++		info, entries, err = statOpenedPack(p.path, f)
++		if err == nil && filepath.Base(p.path) != info.id+packFileSuffix {
++			err = fmt.Errorf("pack: file name does not match footer id %s", info.id)
++		}
++	}
++	if err != nil || info.id != p.id {
++		return packClass{}, [32]byte{}, "", 0, fmt.Errorf("pack %s changed or is unreadable (%v)", p.label(), err)
++	}
++	c, lead := s.classifyPackEntries152(st, idx, tg, loose, entries, meta)
++	action, to := c.action()
++	if c.deferred(action, opt.MinMisplacedPercent) {
++		return c, lead, "deferred", to, nil
++	}
++	if action == "move" && to == tierCold && probePackSample152(f, entries) {
++		return c, lead, "recode", to, nil
++	}
++	return c, lead, action, to, nil
+ }
+ 
+ // designated reports whether pack idx holds the first indexed copy of a chunk
+@@ -40804,11 +43186,10 @@
+ 	}
+ 	stepLead := map[string][32]byte{}
+ 	for _, idx := range order {
+-		c, lead, err := s.classifyPackLead(st, idx, tg, loose, meta)
++		c, lead, action, to, err := s.classifyRebalancePackLead152(st, idx, tg, loose, opt, meta)
+ 		if err != nil {
+ 			return res, fmt.Errorf("tier rebalance: %w", err)
+ 		}
+-		action, to := s.rebalanceAction(st.packs[idx], c, opt)
+ 		if action == "compliant" {
+ 			res.PacksCompliant++
+ 			continue
+@@ -40874,17 +43255,20 @@
+ 	res.PacksRecode = 0
+ 	comp := newCompressor(opt.Compress)
+ 	var cres CompactResult
++	var tierProofHandles packHandles
+ 	for _, c := range redundantLoose {
+-		if err := s.copyAtTier(c.sum, c.t, nil); err != nil {
++		if err := s.copyAtTierH(c.sum, c.t, nil, &tierProofHandles); err != nil {
+ 			pack[c.t] = append(pack[c.t], c.compactCandidate)
+ 			continue
+ 		}
+ 		fireTestHook(hookBeforeLooseDelete)
+ 		if err := os.Remove(s.chunkPath(c.sum)); err != nil && !os.IsNotExist(err) {
++			tierProofHandles.close()
+ 			return res, fmt.Errorf("tier rebalance: removing redundant loose chunk: %w", err)
+ 		}
+ 		res.LooseRemoved++
+ 	}
++	tierProofHandles.close()
+ 	for t := tierWarm; t < numTiers; t++ {
+ 		sort.Slice(pack[t], func(i, j int) bool { return bytes.Compare(pack[t][i].sum[:], pack[t][j].sum[:]) < 0 })
+ 		batches, _ := planPackBatches(pack[t], opt.TargetBytes, 0) // min 0: nothing is deferred
+@@ -40950,11 +43334,10 @@
+ 		if idx < 0 {
+ 			continue
+ 		}
+-		c, err := s.classifyPack(cur, int32(idx), tg, loose)
++		c, action, to, err := s.classifyRebalancePack152(cur, int32(idx), tg, loose, opt)
+ 		if err != nil {
+ 			return res, fmt.Errorf("tier rebalance: %w", err)
+ 		}
+-		action, to := s.rebalanceAction(cur.packs[idx], c, opt)
+ 		if action == "deferred" {
+ 			continue
+ 		}
+@@ -41804,8 +44187,24 @@
+ 	return fmt.Errorf("status %d: %s", resp.StatusCode, bytes.TrimSpace(msg))
+ }
+ 
++// appendRemoteRangeBounds adds the shared decimal spelling used by
++// outbound Range and inbound Content-Range without changing either wire form.
++func appendRemoteRangeBounds(b []byte, off, last int64) []byte {
++	b = strconv.AppendInt(b, off, 10)
++	b = append(b, '-')
++	return strconv.AppendInt(b, last, 10)
++}
++
+ // checkContentRange accepts exactly "bytes off-(off+n-1)/size".
+ func checkContentRange(h string, off, n, size int64) error {
++	// Most replies return the exact bounds we just requested. Keep the
++	// existing parser for classifying all mismatches and diagnostics.
++	var expected [80]byte
++	wire := appendRemoteRangeBounds(append(expected[:0], "bytes "...), off, off+n-1)
++	wire = strconv.AppendInt(append(wire, '/'), size, 10)
++	if h == string(wire) {
++		return nil
++	}
+ 	var a, b, total int64
+ 	if _, err := fmt.Sscanf(h, "bytes %d-%d/%d", &a, &b, &total); err != nil || h != fmt.Sprintf("bytes %d-%d/%d", a, b, total) {
+ 		return fmt.Errorf("malformed Content-Range %q", h)
+@@ -41831,8 +44230,10 @@
+ 	if off < 0 || n <= 0 || off+n > size {
+ 		return fmt.Errorf("remote: range %d+%d outside %s (%d bytes)", off, n, key, size)
+ 	}
+-	hdr := map[string]string{"Range": fmt.Sprintf("bytes=%d-%d", off, off+n-1)}
++	var rangeText [64]byte
++	hdr := map[string]string{"Range": string(appendRemoteRangeBounds(append(rangeText[:0], "bytes="...), off, off+n-1))}
+ 	published := 0
++	var retryScratch []byte
+ 	r.link.begin()
+ 	var got int64
+ 	defer func() { r.link.end(got) }()
+@@ -41858,7 +44259,10 @@
+ 		for i, d := range dst {
+ 			into := d
+ 			if i < published {
+-				into = make([]byte, len(d))
++				if cap(retryScratch) < len(d) {
++					retryScratch = make([]byte, len(d))
++				}
++				into = retryScratch[:len(d)]
+ 			}
+ 			k, err := io.ReadFull(resp.Body, into)
+ 			got += int64(k)
+@@ -42040,10 +44444,14 @@
+ // acquire returns the pages first..last of key and the indexes of those the
+ // caller must fetch (pending pages it now owns).
+ func (r *remoteStore) acquire(key string, first, last int64) ([]*remotePage, []int64) {
+-	pages := make([]*remotePage, 0, last-first+1)
+-	var owned []int64
+ 	r.mu.Lock()
+ 	defer r.mu.Unlock()
++	return r.acquireLocked(key, first, last)
++}
++
++func (r *remoteStore) acquireLocked(key string, first, last int64) ([]*remotePage, []int64) {
++	pages := make([]*remotePage, 0, last-first+1)
++	var owned []int64
+ 	for i := first; i <= last; i++ {
+ 		k := remotePageKey{key, i}
+ 		if p := r.pages[k]; p != nil {
+@@ -42092,15 +44500,15 @@
+ // fill fetches the owned pages of key, one GET per run of consecutive pages
+ // (at most remoteMaxGetBytes), runs concurrently.
+ func (r *remoteStore) fill(key string, size int64, pages []*remotePage, owned []int64, first int64) {
+-	var wg sync.WaitGroup
+ 	maxPages := max(1, r.pieceBytes()/remotePageBytes)
+ 	name := r.diskName(key)
+ 	if name != "" {
+ 		// Pages the disk cache holds intact are published without a request.
+ 		kept := owned[:0]
++		var scratch []byte
+ 		for _, idx := range owned {
+ 			p := pages[idx-first]
+-			if data, ok := r.disk.get(name, idx, int(min(remotePageBytes, size-idx*remotePageBytes))); ok {
++			if data, ok := r.disk.getWithScratch(name, idx, int(min(remotePageBytes, size-idx*remotePageBytes)), &scratch); ok {
+ 				p.data = data
+ 				r.settle([]*remotePage{p}, nil)
+ 				continue
+@@ -42109,39 +44517,51 @@
+ 		}
+ 		owned = kept
+ 	}
++	if len(owned) == 0 {
++		return
++	}
++	firstOwned := owned[0]
++	if int64(len(owned)) <= maxPages && owned[len(owned)-1]-firstOwned+1 == int64(len(owned)) {
++		lo := firstOwned - first
++		r.fillRun(key, size, name, pages[lo:lo+int64(len(owned))])
++		return
++	}
++	var wg sync.WaitGroup
+ 	for lo := 0; lo < len(owned); {
+ 		hi := lo + 1
+ 		for hi < len(owned) && owned[hi] == owned[hi-1]+1 && int64(hi-lo) < maxPages {
+ 			hi++
+ 		}
+-		run := make([]*remotePage, 0, hi-lo)
+-		dst := make([][]byte, 0, hi-lo)
+-		for _, idx := range owned[lo:hi] {
+-			p := pages[idx-first]
+-			start := idx * remotePageBytes
+-			p.data = make([]byte, min(remotePageBytes, size-start))
+-			run, dst = append(run, p), append(dst, p.data)
+-		}
+-		wg.Add(1)
+-		go func() {
+-			defer wg.Done()
+-			done := 0 // pages are published as they arrive, so a reader need not wait for the whole GET
+-			err := r.getInto(context.Background(), key, size, run[0].k.idx*remotePageBytes, dst, func(i int) {
+-				if name != "" {
+-					r.disk.put(name, run[i].k.idx, run[i].data)
+-				}
+-				r.settle(run[i:i+1], nil)
+-				done = i + 1
+-			})
+-			if done < len(run) {
+-				r.settle(run[done:], cmp.Or(err, errors.New("remote: range ended early")))
+-			}
+-		}()
++		startPage := owned[lo] - first
++		run := pages[startPage : startPage+int64(hi-lo)]
++		wg.Go(func() { r.fillRun(key, size, name, run) })
+ 		lo = hi
+ 	}
+ 	wg.Wait()
+ }
+ 
++// fillRun publishes the supplied consecutive, owned pages as the ranged
++// response arrives. Multiple runs are still independently scheduled.
++func (r *remoteStore) fillRun(key string, size int64, name string, run []*remotePage) {
++	dst := make([][]byte, len(run))
++	for i, p := range run {
++		start := p.k.idx * remotePageBytes
++		p.data = make([]byte, min(remotePageBytes, size-start))
++		dst[i] = p.data
++	}
++	done := 0
++	err := r.getInto(context.Background(), key, size, run[0].k.idx*remotePageBytes, dst, func(i int) {
++		if name != "" {
++			r.disk.put(name, run[i].k.idx, run[i].data)
++		}
++		r.settle(run[i:i+1], nil)
++		done = i + 1
++	})
++	if done < len(run) {
++		r.settle(run[done:], cmp.Or(err, errors.New("remote: range ended early")))
++	}
++}
++
+ // readAt reads p at off of key (an object of size bytes) through the page
+ // cache, or with direct ranged GETs when cached is false or the cache is off.
+ func (r *remoteStore) readAt(key string, size int64, p []byte, off int64, cached bool) error {
+@@ -42181,9 +44601,19 @@
+ // invalidate drops the ready cached pages of key covering [off, off+n), so the
+ // next read fetches them again (bytes that failed verification).
+ func (r *remoteStore) invalidate(key string, off, n int64) {
++	r.invalidateSized(key, -1, off, n)
++}
++func (r *remoteStore) invalidateSized(key string, size, off, n int64) {
+ 	if n <= 0 {
+ 		return
+ 	}
++	if size >= 0 {
++		if off < 0 || off >= size {
++			return
++		}
++		n = min(n, size-off)
++	}
++	name := r.diskName(key)
+ 	r.mu.Lock()
+ 	defer r.mu.Unlock()
+ 	for i := off / remotePageBytes; i <= (off+n-1)/remotePageBytes; i++ {
+@@ -42194,10 +44624,39 @@
+ 			r.used -= int64(len(p.data))
+ 			r.stats.Invalidated.Add(1)
+ 		}
+-		if name := r.diskName(key); name != "" {
+-			r.disk.drop(name, i)
++		if name != "" {
++			width := remotePageBytes
++			if size >= 0 {
++				width = min(width, size-i*remotePageBytes)
++			}
++			r.disk.dropSized(name, i, width)
++		}
++	}
++}
++
++// reservePrefetch acquires the missing pages that this batch will actually
++// fill. Existing ready or pending pages do not consume its reservation.
++// Hold the page lock across counting and acquiring so a demand or another
++// prefetch cannot take ownership between those operations.
++func (r *remoteStore) reservePrefetch(key string, first, last int64) ([]*remotePage, []int64, int64) {
++	r.mu.Lock()
++	defer r.mu.Unlock()
++	left := remoteCacheBytes/2 - r.ahead.Load()
++	var need int64
++	for i := first; i <= last; i++ {
++		if r.pages[remotePageKey{key, i}] == nil {
++			need += remotePageBytes
++			if need > left {
++				return nil, nil, 0
++			}
+ 		}
+ 	}
++	if need == 0 {
++		return nil, nil, 0
++	}
++	r.ahead.Add(need)
++	pages, owned := r.acquireLocked(key, first, last)
++	return pages, owned, need
+ }
+ 
+ // prefetch starts fetching the given [start, end) ranges of key into the
+@@ -42224,18 +44683,14 @@
+ 			continue
+ 		}
+ 		first, last := lo/remotePageBytes, (hi-1)/remotePageBytes
+-		bytes := (last - first + 1) * remotePageBytes
+-		if r.ahead.Add(bytes) > remoteCacheBytes/2 {
+-			r.ahead.Add(-bytes)
+-			return
++		pages, owned, bytes := r.reservePrefetch(key, first, last)
++		if bytes == 0 {
++			continue // an unaffordable range does not suppress smaller ranges
+ 		}
+-		pages, owned := r.acquire(key, first, last)
+ 		r.stats.PrefetchPages.Add(int64(len(owned)))
+ 		go func() {
+ 			defer r.ahead.Add(-bytes)
+-			if len(owned) > 0 {
+-				r.fill(key, size, pages, owned, first)
+-			}
++			r.fill(key, size, pages, owned, first)
+ 		}()
+ 	}
+ }
+@@ -42275,13 +44730,15 @@
+ 	limit int64
+ 	stats *remoteStats
+ 
+-	mu     sync.Mutex
+-	files  map[string]*remoteDiskFile
+-	used   int64
+-	clock  int64
+-	closed bool           // no file is opened after close
+-	lru    remoteDiskFile // sentinel of the open-handle list: lru.next is the most recently used
+-	open   int            // handles on that list
++	mu      sync.Mutex
++	files   map[string]*remoteDiskFile
++	used    int64
++	pending int64
++	block   int64
++	clock   int64
++	closed  bool           // no file is opened after close
++	lru     remoteDiskFile // sentinel of the open-handle list: lru.next is the most recently used
++	open    int            // handles on that list
+ }
+ 
+ // remoteDiskOpenFiles bounds the cache files held open at once: one remote
+@@ -42290,9 +44747,10 @@
+ var remoteDiskOpenFiles = 256
+ 
+ type remoteDiskFile struct {
+-	f          *os.File       // nil while closed to stay under remoteDiskOpenFiles
+-	slots      map[int64]bool // slots this process wrote or found intact (counted in used)
+-	base       int64          // bytes found allocated at open, counted in used
++	f          *os.File // nil while closed to stay under remoteDiskOpenFiles
++	allocated  int64    // charged bytes for this file, including invalidated slots
++	inflight   int
++	dirty      int
+ 	last       int64
+ 	prev, next *remoteDiskFile // open-handle list
+ }
+@@ -42302,7 +44760,12 @@
+ 		log.Printf("zeros3: remote disk cache %s: %v; memory cache only", dir, err)
+ 		return nil
+ 	}
+-	c := &remoteDiskCache{dir: dir, limit: limit, stats: stats, files: map[string]*remoteDiskFile{}}
++	var fs syscall.Statfs_t
++	block := int64(4096)
++	if syscall.Statfs(dir, &fs) == nil && fs.Bsize > 0 {
++		block = fs.Bsize
++	}
++	c := &remoteDiskCache{dir: dir, limit: limit, stats: stats, files: map[string]*remoteDiskFile{}, block: block}
+ 	c.lru.next, c.lru.prev = &c.lru, &c.lru
+ 	ents, _ := os.ReadDir(dir)
+ 	for _, e := range ents {
+@@ -42321,6 +44784,7 @@
+ 	}
+ 	c.mu.Lock()
+ 	defer c.mu.Unlock()
++	c.reconcileAll()
+ 	return c.used
+ }
+ 
+@@ -42351,8 +44815,18 @@
+ 
+ // remoteDiskName names an object's cache file (see the section comment).
+ func remoteDiskName(root, key, objectSHA string) string {
+-	h := sha256.Sum256([]byte(fmt.Sprintf("%s\x00%s\x00%s\x00%d", root, key, objectSHA, remotePageBytes)))
+-	return hex.EncodeToString(h[:16]) + ".rpc"
++	var encoded [256]byte
++	b := append(encoded[:0], root...)
++	b = append(b, 0)
++	b = append(b, key...)
++	b = append(b, 0)
++	b = append(b, objectSHA...)
++	b = strconv.AppendInt(append(b, 0), remotePageBytes, 10)
++	h := sha256.Sum256(b)
++	var name [36]byte
++	hex.Encode(name[:32], h[:16])
++	copy(name[32:], ".rpc")
++	return string(name[:])
+ }
+ 
+ // noteObject records the immutable identity of an object a reader is about
+@@ -42409,7 +44883,7 @@
+ 		return nil, nil
+ 	}
+ 	if f == nil {
+-		f = &remoteDiskFile{slots: map[int64]bool{}, base: allocatedBytes(path), last: c.clock}
++		f = &remoteDiskFile{allocated: allocatedBytes(path), last: c.clock}
+ 		c.files[name] = f
+ 	}
+ 	f.f = fh
+@@ -42429,12 +44903,28 @@
+ 
+ // get returns page idx (n bytes) of the object cached as name, if intact.
+ func (c *remoteDiskCache) get(name string, idx int64, n int) ([]byte, bool) {
++	var scratch []byte
++	return c.getWithScratch(name, idx, n, &scratch)
++}
++
++// getWithScratch can reuse an unretained full-page read buffer after a miss.
++// An intact page transfers its backing storage to the caller.
++func (c *remoteDiskCache) getWithScratch(name string, idx int64, n int, scratch *[]byte) ([]byte, bool) {
+ 	f, fh := c.file(name, false)
+ 	if f == nil {
+ 		c.stats.DiskMisses.Add(1)
+ 		return nil, false
+ 	}
+-	buf := make([]byte, n+8)
++	var buf []byte
++	full := int64(n) == remotePageBytes
++	if full {
++		if *scratch == nil {
++			*scratch = make([]byte, n+8)
++		}
++		buf = *scratch
++	} else {
++		buf = make([]byte, n+8)
++	}
+ 	if _, err := fh.ReadAt(buf, idx*c.slot()); err != nil {
+ 		c.stats.DiskMisses.Add(1)
+ 		return nil, false
+@@ -42446,43 +44936,117 @@
+ 	}
+ 	if binary.LittleEndian.Uint32(t[4:]) != remoteDiskCRC(idx, buf[:n]) {
+ 		c.stats.DiskCorrupt.Add(1)
+-		c.drop(name, idx)
++		c.dropSized(name, idx, int64(n))
+ 		return nil, false
+ 	}
+ 	c.stats.DiskHits.Add(1)
++	if full {
++		*scratch = nil
++	}
+ 	return buf[:n:n], true
+ }
+ 
++// Scratch stays private to one page write and is returned after WriteAt.
++var remoteDiskWriteScratch = sync.Pool{New: func() any { b := make([]byte, remotePageBytes+8); return &b }}
++
++// writeCharge reserves the touched filesystem blocks, with spare blocks
++// for extent growth. A receipt replaces the reservation with actual blocks.
++func (c *remoteDiskCache) writeCharge(off, n int64) int64 {
++	b := c.block
++	return ((off%b+n+b-1)/b + 2) * b
++}
++
++func (c *remoteDiskCache) reserveWrite(name string, f *remoteDiskFile, fh *os.File, n int64) bool {
++	c.mu.Lock()
++	defer c.mu.Unlock()
++	if c.closed || c.files[name] != f || f.f != fh || n > c.limit {
++		return false
++	}
++	if c.used+c.pending > c.limit-n {
++		c.reconcileAll()
++	}
++	if c.used+c.pending > c.limit-n {
++		c.evictTo(name, min(c.limit*9/10, c.limit-n-c.pending))
++	}
++	if c.used+c.pending > c.limit-n {
++		return false
++	}
++	f.inflight++
++	c.pending += n
++	return true
++}
++
++func (c *remoteDiskCache) reconcileFile(name string, f *remoteDiskFile) {
++	var info os.FileInfo
++	var err error
++	if f.f != nil {
++		info, err = f.f.Stat()
++	} else {
++		info, err = os.Stat(filepath.Join(c.dir, name))
++	}
++	if err != nil {
++		return
++	}
++	if st, ok := info.Sys().(*syscall.Stat_t); ok {
++		next := st.Blocks * 512
++		c.used += next - f.allocated
++		f.allocated = next
++		f.dirty = 0
++	}
++}
++func (c *remoteDiskCache) reconcileAll() {
++	for name, f := range c.files {
++		c.reconcileFile(name, f)
++	}
++}
++func (c *remoteDiskCache) receipt(name string, f *remoteDiskFile, fh *os.File, reserved int64) {
++	c.mu.Lock()
++	defer c.mu.Unlock()
++	f.inflight--
++	c.pending -= reserved
++	if c.files[name] != f {
++		return
++	}
++	f.allocated += reserved
++	c.used += reserved
++	f.dirty++
++	if f.dirty >= 16 || c.used+c.pending > c.limit*9/10 {
++		c.reconcileFile(name, f)
++	}
++}
++
+ // put stores page idx of the object cached as name (best effort).
+ func (c *remoteDiskCache) put(name string, idx int64, data []byte) {
+ 	f, fh := c.file(name, true)
+ 	if f == nil {
+ 		return
+ 	}
+-	c.mu.Lock()
+-	full := c.used+c.slot() > c.limit
+-	c.mu.Unlock()
+-	if full {
+-		c.evict(name)
+-		c.mu.Lock()
+-		full = c.used+c.slot() > c.limit
+-		c.mu.Unlock()
+-		if full {
+-			return // nothing else left to evict: the bound wins over this page
+-		}
+-	}
+-	if !cacheSpare(c.dir, c.slot()) {
+-		// The filesystem is short of space: give back half of the cache and
+-		// skip the page unless that made room.
++	reserve := c.writeCharge(idx*c.slot(), int64(len(data)+8))
++	if !cacheSpare(c.dir, reserve) {
+ 		c.mu.Lock()
+ 		c.evictTo(name, c.used/2)
+ 		c.mu.Unlock()
+-		if !cacheSpare(c.dir, c.slot()) {
++		if !cacheSpare(c.dir, reserve) {
+ 			c.stats.DiskSkips.Add(1)
+ 			return
+ 		}
+ 	}
+-	buf := make([]byte, len(data)+8)
++	if !c.reserveWrite(name, f, fh, reserve) {
++		return
++	}
++	defer c.receipt(name, f, fh, reserve)
++	var buf []byte
++	size := len(data) + 8
++	if int64(size) <= c.slot() {
++		owned := remoteDiskWriteScratch.Get().(*[]byte)
++		if cap(*owned) < size {
++			*owned = make([]byte, c.slot())
++		}
++		buf = (*owned)[:size]
++		defer remoteDiskWriteScratch.Put(owned)
++	} else {
++		buf = make([]byte, size)
++	}
+ 	copy(buf, data)
+ 	copy(buf[len(data):], remoteDiskMagic)
+ 	binary.LittleEndian.PutUint32(buf[len(data)+4:], remoteDiskCRC(idx, data))
+@@ -42490,37 +45054,28 @@
+ 		return
+ 	}
+ 	c.stats.DiskWrites.Add(1)
+-	c.mu.Lock()
+-	if !f.slots[idx] {
+-		f.slots[idx] = true
+-		c.used += c.slot()
+-	}
+-	c.mu.Unlock()
+-	c.evict(name)
+ }
+ 
+ // drop clears page idx of name so it reads as a miss.
+ func (c *remoteDiskCache) drop(name string, idx int64) {
+-	if f, fh := c.file(name, false); f != nil {
+-		fh.WriteAt(make([]byte, 8), idx*c.slot()+remotePageBytes)
+-		c.mu.Lock()
+-		if f.slots[idx] {
+-			delete(f.slots, idx)
+-			c.used -= c.slot()
+-		}
+-		c.mu.Unlock()
+-	}
++	c.dropSized(name, idx, remotePageBytes)
+ }
+-
+-// evict removes least recently used object files (never keep) until the
+-// cache is under nine tenths of its bound.
+-func (c *remoteDiskCache) evict(keep string) {
+-	c.mu.Lock()
+-	defer c.mu.Unlock()
+-	if c.used+c.slot() <= c.limit {
++func (c *remoteDiskCache) dropSized(name string, idx, width int64) {
++	if width <= 0 || width > remotePageBytes {
+ 		return
+ 	}
+-	c.evictTo(keep, c.limit*9/10)
++	if f, fh := c.file(name, false); f != nil {
++		var word [8]byte
++		off := idx*c.slot() + width
++		// Do not manufacture a sparse block when invalidating an absent
++		// page. This is only a hint: the real reader still checks the bytes.
++		if _, err := fh.ReadAt(word[:], off); err != nil || string(word[:4]) != remoteDiskMagic {
++			return
++		}
++		clear(word[:])
++		fh.WriteAt(word[:], off)
++		// Zeroing the trailer does not free its physical allocation.
++	}
+ }
+ 
+ // evictTo removes least recently used object files (never keep) until the
+@@ -42529,7 +45084,7 @@
+ 	for c.used > target {
+ 		victim, oldest := "", int64(math.MaxInt64)
+ 		for n, f := range c.files {
+-			if n != keep && f.last < oldest {
++			if n != keep && f.inflight == 0 && f.last < oldest {
+ 				victim, oldest = n, f.last
+ 			}
+ 		}
+@@ -42538,8 +45093,12 @@
+ 			ents, _ := os.ReadDir(c.dir)
+ 			for _, e := range ents {
+ 				if n := e.Name(); n != keep && c.files[n] == nil && strings.HasSuffix(n, ".rpc") {
+-					c.used -= allocatedBytes(filepath.Join(c.dir, n))
+-					os.Remove(filepath.Join(c.dir, n))
++					path := filepath.Join(c.dir, n)
++					charge := allocatedBytes(path)
++					if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
++						continue
++					}
++					c.used -= charge
+ 					c.stats.DiskEvictions.Add(1)
+ 					victim = n
+ 					break
+@@ -42552,8 +45111,10 @@
+ 		}
+ 		f := c.files[victim]
+ 		c.closeHandle(f)
+-		os.Remove(filepath.Join(c.dir, victim))
+-		c.used -= f.base + int64(len(f.slots))*c.slot()
++		

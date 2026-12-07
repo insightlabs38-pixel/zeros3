@@ -1,0 +1,641 @@
+ndles = make([]int, 0, n+extra)
++		ids = make([]repIXIdentity, 0, n+extra)
++	}
+ 	start, xi := 0, 0
+-	for i := 0; i <= len(c.str); i++ {
+-		if i < len(c.str) && c.str[i] != 0 {
+-			continue
+-		}
++	// The physical heap is immutable in this stage. The final logical
++	// entry at len(str) is separate from its physical NUL positions.
++	add := func(i int) bool {
+ 		entry := c.str[start:i]
+ 		handles = append(handles, start)
+ 		if !c.chargeIdentity(len(entry)) {
+-			return repIXNewClassIndex(nil, nil, c.K0)
++			return false
+ 		}
+-		ids = append(ids, repIXHash(repCLtagStr, repCLlp(entry), []byte{0}))
++		ids = append(ids, repCLstrIndexIdentity(entry, 0))
+ 		for xi < len(c.StrExtra) && c.StrExtra[xi] <= i {
+ 			if o := c.StrExtra[xi]; o > start {
+ 				handles = append(handles, o)
+ 				if !c.chargeIdentity(len(entry)) {
+-					return repIXNewClassIndex(nil, nil, c.K0)
++					return false
+ 				}
+-				ids = append(ids, repIXHash(repCLtagStr, repCLlp(entry), binary.AppendUvarint(nil, uint64(o-start))))
++				ids = append(ids, repCLstrIndexIdentity(entry, o-start))
+ 			}
+ 			xi++
+ 		}
+ 		start = i + 1
++		return true
++	}
++	if c.strEnds != nil {
++		for _, end := range c.strEnds {
++			if !add(int(end)) {
++				return repIXNewClassIndex(nil, nil, c.K0)
++			}
++		}
++	} else {
++		for i, b := range c.str {
++			if b == 0 && !add(i) {
++				return repIXNewClassIndex(nil, nil, c.K0)
++			}
++		}
++	}
++	if !add(len(c.str)) {
++		return repIXNewClassIndex(nil, nil, c.K0)
+ 	}
+ 	c.strIdx = c.classIndex(handles, ids)
+ 	return c.strIdx
+@@ -140661,8 +145507,9 @@
+ 		return c.guidIdx
+ 	}
+ 	n := len(c.guid) / 16
+-	handles := []int{0}
+-	ids := []repIXIdentity{repCLnullID}
++	handles := make([]int, 1, n+1)
++	ids := make([]repIXIdentity, 1, n+1)
++	ids[0] = repCLnullID
+ 	for i := 0; i < n; i++ {
+ 		handles = append(handles, i+1)
+ 		ids = append(ids, repIXHash(repCLtagGuid, c.guid[16*i:16*i+16]))
+@@ -140681,8 +145528,17 @@
+ 	if all && c.blobAll != nil {
+ 		return c.blobAll
+ 	}
+-	var handles []int
+-	var ids []repIXIdentity
++	n := len(c.Blobs)
++	if !all {
++		n = 0
++		for i := range c.Blobs {
++			if c.Marks[i] == repCLBlobOpaque {
++				n++
++			}
++		}
++	}
++	handles := make([]int, 0, n)
++	ids := make([]repIXIdentity, 0, n)
+ 	for i, e := range c.Blobs {
+ 		if !all && c.Marks[i] != repCLBlobOpaque {
+ 			continue
+@@ -140814,18 +145670,29 @@
+ // Port source: zeros3-z3/clrz3/ident.go
+ func (c *repCLCtx) prepareStringBounds() error {
+ 	count := 0
+-	for _, b := range c.str {
+-		if b == 0 {
+-			count++
+-			if count > 1<<18 {
+-				return repCLlimit("string entry count")
+-			}
++	const block = 16 << 10
++	for at := 0; at < len(c.str); at += block {
++		count += bytes.Count(c.str[at:min(len(c.str), at+block)], []byte{0})
++		if count > 1<<18 {
++			return repCLlimit("string entry count")
+ 		}
+ 	}
+ 	c.strEnds = make([]uint32, 0, count)
+-	for i, b := range c.str {
+-		if b == 0 {
+-			c.strEnds = append(c.strEnds, uint32(i))
++	if count <= len(c.str)/12 {
++		for at := 0; at < len(c.str); {
++			i := bytes.IndexByte(c.str[at:], 0)
++			if i < 0 {
++				break
++			}
++			at += i
++			c.strEnds = append(c.strEnds, uint32(at))
++			at++
++		}
++	} else {
++		for i, b := range c.str {
++			if b == 0 {
++				c.strEnds = append(c.strEnds, uint32(i))
++			}
+ 		}
+ 	}
+ 	return nil
+@@ -140987,9 +145854,10 @@
+ // checkSlots rejects slot sets that overlap one another or a header region (a hostile layout: a
+ // method body inside the metadata root, two bodies sharing bytes).
+ func repCLcheckSlots(f *repCLFile, all []repCLSlot) error {
+-	end := int64(0)
+-	ri := 0
+-	for i := range all {
++	var end int64
++	regs := f.Excised
++	i := 0
++	for ; i < len(all) && len(regs) > 0; i++ {
+ 		s := &all[i]
+ 		if s.Len == 0 {
+ 			continue
+@@ -140998,39 +145866,115 @@
+ 			return repCLunsup("overlapping reference slots at %d", s.Off)
+ 		}
+ 		end = s.Off + int64(s.Len)
+-		for ri < len(f.Excised) && f.Excised[ri].End() <= s.Off {
+-			ri++
++		for len(regs) > 0 && regs[0].End() <= s.Off {
++			regs = regs[1:]
+ 		}
+-		if ri < len(f.Excised) && f.Excised[ri].Off < end {
++		if len(regs) > 0 && regs[0].Off < end {
+ 			return repCLunsup("reference slot at %d inside a header region", s.Off)
+ 		}
+ 	}
++	for ; i < len(all); i++ {
++		s := &all[i]
++		if s.Len == 0 {
++			continue
++		}
++		if s.Off < end {
++			return repCLunsup("overlapping reference slots at %d", s.Off)
++		}
++		end = s.Off + int64(s.Len)
++	}
+ 	return nil
+ }
+ 
+ // Port source: zeros3-z3/clrz3/rep.go
+ // strExtra lists, ascending, the #Strings offsets the table slots reference that are not the start
+ // of a physical entry.
+-func repCLstrExtra(c *repCLCtx, slots []repCLSlot) ([]int, error) {
+-	seen := map[int]bool{}
+-	for i := range slots {
+-		s := &slots[i]
++func repCLstrExtraSparse(c *repCLCtx, q []repCLSlot) ([]int, error) {
++	var out []int
++	seen := map[uint32]struct{}{}
++	for i := range q {
++		s := &q[i]
+ 		if s.Sp != repCLSpStr {
+ 			continue
+ 		}
+-		o := int(s.Val)
+-		if o >= len(c.str) {
+-			return nil, repCLunsup("#Strings offset %d outside the heap", o)
++		v := int(s.Val)
++		if v >= len(c.str) {
++			return nil, repCLunsup("#Strings offset %d outside the heap", v)
++		}
++		if v == 0 || c.str[v-1] == 0 {
++			continue
+ 		}
+-		if o != 0 && c.str[o-1] != 0 {
+-			seen[o] = true
++		if _, ok := seen[s.Val]; !ok {
++			seen[s.Val] = struct{}{}
++			out = append(out, v)
+ 		}
+ 	}
+-	out := make([]int, 0, len(seen))
+-	for o := range seen {
+-		out = append(out, o)
++	if out == nil {
++		out = []int{}
++	}
++	slices.Sort(out)
++	return out, nil
++}
++
++func repCLstrExtra(c *repCLCtx, q []repCLSlot) ([]int, error) {
++	if len(c.str) > 1<<20 {
++		return repCLstrExtraSparse(c, q)
++	}
++	var small [8]int
++	var marks []uint64
++	count := 0
++	for i := range q {
++		s := &q[i]
++		if s.Sp != repCLSpStr {
++			continue
++		}
++		v := int(s.Val)
++		if v >= len(c.str) {
++			return nil, repCLunsup("#Strings offset %d outside the heap", v)
++		}
++		if v == 0 || c.str[v-1] == 0 {
++			continue
++		}
++		if marks == nil {
++			already := false
++			for j := 0; j < count; j++ {
++				if small[j] == v {
++					already = true
++					break
++				}
++			}
++			if already {
++				continue
++			}
++			if count < len(small) {
++				small[count] = v
++				count++
++				continue
++			}
++			marks = make([]uint64, (len(c.str)+63)/64)
++			for _, v := range small {
++				marks[v>>6] |= uint64(1) << uint(v&63)
++			}
++		}
++		w, m := v>>6, uint64(1)<<uint(v&63)
++		if marks[w]&m == 0 {
++			marks[w] |= m
++			count++
++		}
++	}
++	if marks == nil {
++		out := make([]int, count)
++		copy(out, small[:count])
++		slices.Sort(out)
++		return out, nil
++	}
++	out := make([]int, 0, count)
++	for i, v := range marks {
++		for v != 0 {
++			out = append(out, i*64+bits.TrailingZeros64(v))
++			v &= v - 1
++		}
+ 	}
+-	sort.Ints(out)
+ 	return out, nil
+ }
+ 
+@@ -141306,12 +146250,14 @@
+ 
+ // Port source: zeros3-z3/clrz3/sig.go
+ type repCLsigp struct {
+-	strict bool // check the values of embedded references (a masked blob has zeros there)
+-	b      []byte
+-	p      int
+-	slots  []repCLSigSlot
+-	depth  int
+-	bad    bool
++	countOnly bool
++	countRefs int
++	strict    bool // check the values of embedded references (a masked blob has zeros there)
++	b         []byte
++	p         int
++	slots     []repCLSigSlot
++	depth     int
++	bad       bool
+ }
+ 
+ // Port source: zeros3-z3/clrz3/sig.go
+@@ -141391,6 +146337,14 @@
+ 		s.bad = true
+ 		return
+ 	}
++	if s.countOnly {
++		if s.countRefs >= repCLmaxSigSlots {
++			s.bad = true
++			return
++		}
++		s.countRefs++
++		return
++	}
+ 	if len(s.slots) >= repCLmaxSigSlots {
+ 		s.bad = true
+ 		return
+@@ -141517,20 +146471,32 @@
+ // ParseSig walks a signature blob of the given kind and returns the embedded type references
+ // (strict also checks that each is a plausible TypeDef/TypeRef/TypeSpec coded value).
+ // ok is false when the blob is not exactly one well-formed signature of that kind.
+-func repCLParseSig(kind byte, b []byte, strict bool) (slots []repCLSigSlot, ok bool) {
+-	s := &repCLsigp{b: b, strict: strict}
++func repCLParseSig(kind byte, b []byte, strict bool) ([]repCLSigSlot, bool) {
++	slots, _, ok := repCLparseSigMode(kind, b, strict, false)
++	return slots, ok
++}
++func repCLCountSig(kind byte, b []byte, strict bool) (int, bool) {
++	_, n, ok := repCLparseSigMode(kind, b, strict, true)
++	return n, ok
++}
++func repCLparseSigMode(kind byte, b []byte, strict, countOnly bool) ([]repCLSigSlot, int, bool) {
++	return repCLparseSigInto(kind, b, strict, countOnly, nil)
++}
++
++func repCLparseSigInto(kind byte, b []byte, strict, countOnly bool, slots []repCLSigSlot) ([]repCLSigSlot, int, bool) {
++	s := &repCLsigp{b: b, strict: strict, countOnly: countOnly, slots: slots}
+ 	switch kind {
+ 	case repCLBlobMethod:
+ 		s.method()
+ 	case repCLBlobField:
+ 		if s.byte() != 0x06 {
+-			return nil, false
++			return nil, 0, false
+ 		}
+ 		s.customMods()
+ 		s.typ()
+ 	case repCLBlobLocal:
+ 		if s.byte() != 0x07 {
+-			return nil, false
++			return nil, 0, false
+ 		}
+ 		for i, n := 0, s.count(); i < n && !s.bad; i++ {
+ 			for !s.bad {
+@@ -141555,7 +146521,7 @@
+ 		}
+ 	case repCLBlobProp:
+ 		if c := s.byte(); c&0x0f != 0x08 {
+-			return nil, false
++			return nil, 0, false
+ 		}
+ 		n := s.count()
+ 		s.param(false)
+@@ -141566,22 +146532,22 @@
+ 		s.typ()
+ 	case repCLBlobInst:
+ 		if s.byte() != 0x0a {
+-			return nil, false
++			return nil, 0, false
+ 		}
+ 		n := s.count()
+ 		if n == 0 {
+-			return nil, false
++			return nil, 0, false
+ 		}
+ 		for i := 0; i < n && !s.bad; i++ {
+ 			s.typ()
+ 		}
+ 	default:
+-		return nil, false
++		return nil, 0, false
+ 	}
+ 	if s.bad || s.p != len(b) {
+-		return nil, false
++		return nil, 0, false
+ 	}
+-	return s.slots, true
++	return s.slots, s.countRefs, true
+ }
+ 
+ // Port source: zeros3-z3/clrz3/sig.go
+@@ -141821,10 +146787,8 @@
+ 	if r == 0 {
+ 		return -1, 0, false
+ 	}
+-	for _, x := range repCLSetTables(set) {
+-		if x == t {
+-			return t, r, true
+-		}
++	if repCLTokenTable(set, t) {
++		return t, r, true
+ 	}
+ 	return -1, 0, false
+ }
+@@ -141848,17 +146812,37 @@
+ 		}
+ 		return repCLEncodeCoded(fam, table, row)
+ 	}
+-	for _, x := range repCLSetTables(set) {
+-		if x == table {
+-			if row > 0xffffff {
+-				return 0, false
+-			}
+-			return uint32(table)<<24 | row, true
+-		}
++	if row <= 0xffffff && repCLTokenTable(set, table) {
++		return uint32(table)<<24 | row, true
+ 	}
+ 	return 0, false
+ }
+ 
++// Token reference membership is a fixed set of CLI table identifiers. Keep
++// ordinary, coded, embedded and null rows in their own unchanged branches.
++func repCLTokenTable(set uint8, table int) bool {
++	const types uint64 = 1<<repCLTTypeDef | 1<<repCLTTypeRef | 1<<repCLTTypeSpec
++	const methods uint64 = 1<<repCLTMethodDef | 1<<repCLTMemberRef | 1<<repCLTMethodSpec
++	const fields uint64 = 1<<repCLTField | 1<<repCLTMemberRef
++	const sig uint64 = 1 << repCLTStandAloneSig
++	var mask uint64
++	switch set {
++	case repCLSetTokMethod:
++		mask = methods
++	case repCLSetTokField:
++		mask = fields
++	case repCLSetTokType:
++		mask = types
++	case repCLSetTokSig:
++		mask = sig
++	case repCLSetTokAny:
++		mask = types | methods | fields
++	default:
++		return false
++	}
++	return uint(table) < 64 && mask&(uint64(1)<<uint(table)) != 0
++}
++
+ // Port source: zeros3-z3/clrz3/slots.go
+ func repCLkeyStream(t int) uint8 {
+ 	switch t {
+@@ -141882,7 +146866,15 @@
+ 
+ // Port source: zeros3-z3/clrz3/slots.go
+ func repCLsortSlots(s []repCLSlot) {
+-	sort.SliceStable(s, func(i, j int) bool { return s[i].Off < s[j].Off })
++	slices.SortStableFunc(s, func(a, b repCLSlot) int {
++		if a.Off < b.Off {
++			return -1
++		}
++		if a.Off > b.Off {
++			return 1
++		}
++		return 0
++	})
+ }
+ 
+ // Port source: zeros3-z3/clrz3/slots.go
+@@ -141906,13 +146898,14 @@
+ // 16 MiB. Span views expire on the next source read. Owned metadata heaps use
+ // separate checked buffers, never a sparse full-image allocation.
+ type repCLclrSource struct {
+-	borrow   []byte // decode-only heap aliases into its mutable reconstruction buffer
+-	bodyWork int64
+-	bodyRefs int64
+-	r        io.ReaderAt
+-	size, lo int64
+-	buf      []byte
+-	err      error
++	bodyTokens repCLTokenArena
++	borrow     []byte // decode-only heap aliases into its mutable reconstruction buffer
++	bodyWork   int64
++	bodyRefs   int64
++	r          io.ReaderAt
++	size, lo   int64
++	buf        []byte
++	err        error
+ }
+ 
+ // Port source: zeros3-z3/clrz3/source.go
+@@ -142080,7 +147073,8 @@
+ 	if s.err != nil {
+ 		return repCLBody{}, false, s.err
+ 	}
+-	b, ok := repCLParseBody(raw, 0, strict)
++	b, ok := repCLParseBodyArena(raw, 0, strict, &s.bodyTokens)
++	b.Toks = s.bodyTokens.finish(b.Toks)
+ 	refs := int64(len(b.Toks) + len(b.Clauses))
+ 	if refs > (1<<20)-s.bodyRefs {
+ 		return repCLBody{}, false, repCLlimit("aggregate method references")
+@@ -142170,13 +147164,14 @@
+ 		cfg.Observe("context")
+ 	}
+ 	c.Auto = cfg.Auto
+-	c.Marks = repCLderiveMarksAt(c)
++	marks, signatureRefs := repCLderiveMarksCountAt(c)
++	c.Marks = marks
+ 	bodies, err := repCLcompactFindBodiesAt(f, data, true)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	repCLvalidateBodiesAt(f, data, c.HV, bodies)
+-	capacity, err := repCLcountCompactSlotsAt(f, data, c.blob, c.Blobs, c.Marks, bodies)
++	capacity, err := repCLcountCompactSlotsAt(f, signatureRefs, bodies)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -142184,8 +147179,11 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	// Only the table producer emits #Strings references. Keep that ordered prefix
++	// while appending signature and IL slots, then sort once below before emission.
++	tableSlots := len(all)
+ 	all = repCLcompactBlobSlotsAt(f, data, c.blob, c.Blobs, c.Marks, all)
+-	all, err = repCLcompactILSlotsAt(data, bodies, all)
++	all, err = repCLappendCompactILSlotsAt(data, bodies, all)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -142200,7 +147198,7 @@
+ 	if err := c.BuildOwners(); err != nil {
+ 		return nil, err
+ 	}
+-	extra, err := repCLstrExtra(c, all)
++	extra, err := repCLstrExtra(c, all[:tableSlots])
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -142250,6 +147248,8 @@
+ 	}
+ 	defer sorted.Close()
+ 	var emitErr error
++	// Each emitted reference is written to the sorted spool synchronously.
++	var refScratch [32 + binary.MaxVarintLen64]byte
+ 	emit := func(s *repCLSlot, stream uint8, cls int, b []byte) {
+ 		if emitErr != nil {
+ 			return
+@@ -142333,14 +147333,14 @@
+ 				v = code
+ 			}
+ 			st.Slots[repCLClsLayout]++
+-			b := binary.AppendUvarint(nil, v)
++			b := binary.AppendUvarint(refScratch[:0], v)
+ 			emit(s, repCLStL, repCLClsLayout, b)
+ 			continue
+ 		}
+ 		if s.Self >= 0 && s.Sp == repCLSpRow {
+ 			t, r, ok := repCLRowOf(s.Set, s.Val)
+ 			if ok && t == int(s.Self) {
+-				sel := binary.AppendUvarint(nil, 1+repCLzz(int64(s.Row)-int64(r)))
++				sel := binary.AppendUvarint(refScratch[:0], 1+repCLzz(int64(s.Row)-int64(r)))
+ 				selfDelta[s.Off] = true
+ 				st.Slots[repCLClsLayout]++
+ 				emit(s, repCLStL, repCLClsLayout, sel)
+@@ -142367,7 +147367,7 @@
+ 	for i, e := range c.Blobs {
+ 		s := &repCLSlot{Off: f.Blob.Off + int64(e.Off)}
+ 		st.Slots[repCLClsLayout]++
+-		emit(s, repCLStL, repCLClsLayout, binary.AppendUvarint(nil, uint64(c.Marks[i])))
++		emit(s, repCLStL, repCLClsLayout, binary.AppendUvarint(refScratch[:0], uint64(c.Marks[i])))
+ 	}
+ 	if cfg.Observe != nil {
+ 		cfg.Observe("layout")
+@@ -142376,6 +147376,7 @@
+ 	// legacy positional reference order. Avoid retaining overlapping token sets.
+ 	clearIndexes := func() {
+ 		c.rowIdx = map[[2]int]*repIXClassIndex{}
++		clear(c.rowByTables)
+ 		c.strIdx = nil
+ 		c.usIdx = nil
+ 		c.guidIdx = nil
+@@ -142408,7 +147409,7 @@
+ 		if s.Sp == repCLSpLayout || selfDelta[s.Off] {
+ 			continue
+ 		}
+-		b, err := c.Put(nil, s, s.Stream >= repCLStG1)
++		b, err := c.Put(refScratch[:0], s, s.Stream >= repCLStG1)
+ 		if err != nil {
+ 			return nil, fmt.Errorf("%w: %v", repCLErrUnsupported, err)
+ 		}
+@@ -143077,3 +148078,63 @@
+ 	}
+ 	return c.get(id)
+ }
++
++type snapshotProofWriter227 struct {
++	sum    [32]byte
++	writes int
++	ok     bool
++	n      int
++}
++
++// The Go 1.27 encoder writes one complete framed value today. If it
++// ever uses multiple writes, finish deliberately takes the legacy path.
++func (w *snapshotProofWriter227) Write(p []byte) (int, error) {
++	w.writes++
++	if w.writes != 1 || len(p) == 0 || p[len(p)-1] != '\n' {
++		w.ok = false
++		return len(p), nil
++	}
++	w.n = len(p) - 1
++	w.ok = true
++	if w.n > maxSnapshotPayload {
++		return len(p), nil
++	}
++	payload := p[:w.n]
++	h := snapshotHeader178(w.n)
++	crc := crc32.Update(crc32.Checksum(h[:], castagnoliTable), castagnoliTable, payload)
++	var tail [4]byte
++	binary.BigEndian.PutUint32(tail[:], crc)
++	hash := sha256.New()
++	hash.Write(h[:])
++	hash.Write(payload)
++	hash.Write(tail[:])
++	hash.Sum(w.sum[:0])
++	return len(p), nil
++}
++
++func snapshotProofFinish227(d snapshotDescriptorV1, w snapshotProofWriter227, e error) ([32]byte, error) {
++	if e != nil {
++		return [32]byte{}, e
++	}
++	if w.ok && w.writes == 1 {
++		if w.n > maxSnapshotPayload {
++			return [32]byte{}, fmt.Errorf("snapshot descriptor payload of %d bytes exceeds max %d", w.n, maxSnapshotPayload)
++		}
++		return w.sum, nil
++	}
++	return snapshotProofStock227(d)
++}
++
++func snapshotProof227(d snapshotDescriptorV1) ([32]byte, error) {
++	var w snapshotProofWriter227
++	e := json.NewEncoder(&w).Encode(d)
++	return snapshotProofFinish227(d, w, e)
++}
++
++func snapshotProofStock227(d snapshotDescriptorV1) ([32]byte, error) {
++	p, e := snapshotPayload178(d)
++	if e != nil {
++		return [32]byte{}, e
++	}
++	return (snapshotPortable178{payload: p}).sum(), nil
++}

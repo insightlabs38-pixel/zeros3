@@ -1,0 +1,1488 @@
+x: %w", sum, e)
++		}
++		h.Write(buf)
++	}
++	var observed [32]byte
++	h.Sum(observed[:0])
++	if observed != sum {
++		return fmt.Errorf("chunk %x is corrupt (%w)", sum, errChunkCorrupt)
++	}
++	return nil
++}
++
+ // decodeBlockedPayload decodes a whole restartable record of codec into dst
+ // (length logical), checking every block digest when checkBlocks is set; the
+ // caller checks the chunk digest.
+@@ -9353,7 +10059,7 @@
+ 	var win []byte
+ 	for i := range b.lens {
+ 		lo, hi := b.blockSpan(i, logical)
+-		if b.coder == packCoderLZRC && b.lens[i]&packBlockRaw == 0 && d.wins == nil {
++		if b.coder == packCoderLZRC && b.lens[i]&packBlockRaw == 0 && d.wins == nil && len(d.data) != 0 {
+ 			win = slices.Grow(win[:0], len(d.data)+hi-lo)[:len(d.data)+hi-lo]
+ 		}
+ 		if err := b.decodeBlock(i, stored[b.offs[i]:b.offs[i]+int(b.lens[i]&^packBlockRaw)], d, dst[lo:hi], checkBlocks, win); err != nil {
+@@ -9389,20 +10095,25 @@
+ 	errs := make([]error, n)
+ 	var next atomic.Int32
+ 	work := func() {
+-		wp, _ := lzrcWindows.Get().(*[]byte)
+-		if wp == nil {
+-			wp = new([]byte)
++		var wp *[]byte
++		if d.wins == nil && len(d.data) != 0 {
++			wp, _ = lzrcWindows.Get().(*[]byte)
++			if wp == nil {
++				wp = new([]byte)
++			}
+ 		}
+ 		for i := int(next.Add(1)) - 1; i < n; i = int(next.Add(1)) - 1 {
+ 			lo, hi := b.blockSpan(i, logical)
+ 			var win []byte
+-			if d.wins == nil { // a pooled dictionary window needs no scratch window
++			if wp != nil {
+ 				win = slices.Grow((*wp)[:0], len(d.data)+hi-lo)[:len(d.data)+hi-lo]
+ 				*wp = win
+ 			}
+ 			errs[i] = b.decodeBlock(i, stored[b.offs[i]:b.offs[i]+int(b.lens[i]&^packBlockRaw)], d, dst[lo:hi], checkBlocks, win)
+ 		}
+-		lzrcWindows.Put(wp)
++		if wp != nil {
++			lzrcWindows.Put(wp)
++		}
+ 	}
+ 	var wg sync.WaitGroup
+ 	for k := 1; k < n && blockDecodeHelper(); k++ {
+@@ -9443,8 +10154,18 @@
+ 	sync.Mutex
+ 	m     map[packDictKey]packDictValue
+ 	order []packDictKey
++	work  map[packDictFlightKey157]*packDictFlight157
+ }{m: map[packDictKey]packDictValue{}}
+ 
++type packDictFlightKey157 struct {
++	key   packDictKey
++	state *packState
++}
++type packDictFlight157 struct {
++	done  chan struct{}
++	value packDictValue // only a verified success is shared
++}
++
+ type packDictKey struct {
+ 	path string
+ 	sha  [32]byte
+@@ -9466,43 +10187,89 @@
+ 		if ok {
+ 			return d, nil
+ 		}
+-		var err error
+-		if st.packs[i].presetDict {
+-			d, err = packDictCopy(st.packs[i].path, sha)
+-		} else {
+-			var locs [4]packLoc
+-			for _, loc := range st.appendLocs(locs[:0], sha) {
+-				if loc.pack != i || loc.codec != packCodecDict && loc.codec != packCodecNativeDict || loc.codec == packCodecDict && loc.logical > packDictMaxBytes || loc.logical > uint32(nativeDictMaxBytes) {
+-					continue
+-				}
+-				if loc.codec == packCodecNativeDict {
+-					d, err = st.readNativeDict(sha, loc)
+-				} else {
+-					d.data, err = st.readPackedT(sha, loc, nil, nil)
+-				}
+-				if err != nil {
+-					d, err = packDictCopy(st.packs[i].path, sha)
+-				}
+-				break
+-			}
+-		}
+-		if err != nil {
+-			return packDictValue{}, err
+-		}
+-		if d.data == nil {
+-			return packDictValue{}, fmt.Errorf("pack: dictionary %x is not a record of %s (%w)", sha[:6], st.packs[i].label(), errChunkCorrupt)
++		return st.loadPackDict158(i, k, sha)
++	}
++}
++
++// loadPackDict158 keeps proof and slow-path work outside the cache-hit
++// closure. In particular the digest need not escape on a positive hit.
++func (st *packState) loadPackDict158(i int32, k packDictKey, sha [32]byte) (packDictValue, error) {
++	var d packDictValue
++
++	flightKey := packDictFlightKey157{k, st}
++	packDicts.Lock()
++	// The first unlocked lookup is the common positive-cache path.
++	if d, ok := packDicts.m[k]; ok {
++		packDicts.Unlock()
++		return d, nil
++	}
++	work := packDicts.work[flightKey]
++	var owner bool
++	if work != nil {
++		packDicts.Unlock()
++		<-work.done
++		if work.value.data != nil {
++			return work.value, nil
++		}
++		// Preserve a fresh proof on failure, without pinning the error.
++	} else if len(packDicts.work) < packDictCacheEntries {
++		work = &packDictFlight157{done: make(chan struct{})}
++		if packDicts.work == nil {
++			packDicts.work = make(map[packDictFlightKey157]*packDictFlight157)
+ 		}
+-		packDicts.Lock()
+-		if _, ok := packDicts.m[k]; !ok {
+-			if len(packDicts.order) >= packDictCacheEntries {
+-				delete(packDicts.m, packDicts.order[0])
+-				packDicts.order = packDicts.order[1:]
++		packDicts.work[flightKey] = work
++		owner = true
++		packDicts.Unlock()
++		defer func() {
++			packDicts.Lock()
++			delete(packDicts.work, flightKey)
++			close(work.done)
++			packDicts.Unlock()
++		}()
++	} else {
++		packDicts.Unlock()
++		work = nil
++	}
++
++	var err error
++	if st.packs[i].presetDict {
++		d, err = packDictCopy(st.packs[i].path, sha)
++	} else {
++		var locs [4]packLoc
++		for _, loc := range st.appendLocs(locs[:0], sha) {
++			if loc.pack != i || loc.codec != packCodecDict && loc.codec != packCodecNativeDict || loc.codec == packCodecDict && loc.logical > packDictMaxBytes || loc.logical > uint32(nativeDictMaxBytes) {
++				continue
++			}
++			if loc.codec == packCodecNativeDict {
++				d, err = st.readNativeDict(sha, loc)
++			} else {
++				d.data, err = st.readPackedT(sha, loc, nil, nil)
++			}
++			if err != nil {
++				d, err = packDictCopy(st.packs[i].path, sha)
+ 			}
+-			packDicts.m[k], packDicts.order = d, append(packDicts.order, k)
++			break
+ 		}
+-		packDicts.Unlock()
+-		return d, nil
+ 	}
++	if err != nil {
++		return packDictValue{}, err
++	}
++	if d.data == nil {
++		return packDictValue{}, fmt.Errorf("pack: dictionary %x is not a record of %s (%w)", sha[:6], st.packs[i].label(), errChunkCorrupt)
++	}
++	packDicts.Lock()
++	if _, ok := packDicts.m[k]; !ok {
++		if len(packDicts.order) >= packDictCacheEntries {
++			delete(packDicts.m, packDicts.order[0])
++			packDicts.order = packDicts.order[1:]
++		}
++		packDicts.m[k], packDicts.order = d, append(packDicts.order, k)
++	}
++	packDicts.Unlock()
++	if owner {
++		work.value = d
++	}
++	return d, nil
+ }
+ 
+ // readNativeDict reads and decodes the LZRC dictionary record at loc. A remote
+@@ -9667,9 +10434,10 @@
+ 		t0 = time.Now()
+ 	}
+ 	// The record header, block header and table come first; the block count follows from the lengths.
+-	head := make([]byte, packRecordHeaderSize+packBlockHeader+packBlockEntry*((int(loc.logical)>>packBlockMinLog)+1))
+-	head = head[:min(len(head), packRecordHeaderSize+int(loc.stored))]
+-	if err := w.readAt(path, head, int64(loc.off)-packRecordHeaderSize); err != nil {
++	headLen := packRecordHeaderSize + packBlockHeader + packBlockEntry*((int(loc.logical)>>packBlockMinLog)+1)
++	headLen = min(headLen, packRecordHeaderSize+int(loc.stored))
++	head, err := w.viewAt(path, int64(loc.off)-packRecordHeaderSize, headLen)
++	if err != nil {
+ 		return nil, 0, fmt.Errorf("pack: reading chunk %x: %w", sum, err)
+ 	}
+ 	var want [packRecordHeaderSize]byte
+@@ -9706,9 +10474,17 @@
+ func (st *packState) decodeSpan(sum [32]byte, loc packLoc, b packBlocks, off, end int64, f io.ReaderAt, t0 time.Time, tr *packTrace) ([]byte, int64, error) {
+ 	first, last := int(off>>b.log), int((end-1)>>b.log)
+ 	p0, p1 := b.offs[first], b.offs[last]+int(b.lens[last]&^packBlockRaw)
+-	payload := make([]byte, p1-p0)
+-	if _, err := f.ReadAt(payload, int64(loc.off)+int64(p0)); err != nil {
+-		return nil, 0, fmt.Errorf("pack: reading chunk %x: %w", sum, err)
++	pos := int64(loc.off) + int64(p0)
++	var payload []byte
++	var readErr error
++	if r, ok := f.(packReader); ok {
++		payload, readErr = r.w.viewAt(r.path, pos, p1-p0)
++	} else {
++		payload = make([]byte, p1-p0)
++		_, readErr = f.ReadAt(payload, pos)
++	}
++	if readErr != nil {
++		return nil, 0, fmt.Errorf("pack: reading chunk %x: %w", sum, readErr)
+ 	}
+ 	var t1 time.Time
+ 	if !t0.IsZero() {
+@@ -9736,9 +10512,12 @@
+ // packWindows caches the raw aligned pack windows around one sparse request's record misses (opt-in);
+ // records served from them are still header-checked, decoded and hashed.
+ type packWindows struct {
+-	mu   sync.Mutex
+-	tr   *packTrace
+-	wins []packWin
++	mu       sync.Mutex
++	tr       *packTrace
++	wins     []packWin
++	pending  packWinPending
++	more     []packWinPending
++	resident int
+ 	// Reads and Bytes count window reads and the bytes they fetched; Hits counts records served without one.
+ 	Reads, Bytes, Hits int64
+ }
+@@ -9754,19 +10533,9 @@
+ 	packWindowsMax  = 8         // windows one request keeps (1 MiB)
+ )
+ 
+-// get returns n bytes of the pack file at path from off.
+-func (w *packWindows) get(path string, off, n int64) ([]byte, error) {
+-	w.mu.Lock()
+-	for _, x := range w.wins {
+-		if x.path == path && off >= x.off && off+n <= x.off+int64(len(x.data)) {
+-			w.Hits++
+-			w.mu.Unlock()
+-			return x.data[off-x.off : off-x.off+n], nil
+-		}
+-	}
+-	w.mu.Unlock()
+-	start := off &^ (packWindowBytes - 1)
+-	end := max(start+packWindowBytes, off+n)
++// packWindowLoad reads a complete request out of its fetched window, retaining the
++// original short-read behavior at EOF.
++func packWindowLoad(path string, start, end, need int64) ([]byte, error) {
+ 	f, err := openPack(path)
+ 	if err != nil {
+ 		return nil, err
+@@ -9774,26 +10543,188 @@
+ 	defer f.Close()
+ 	buf := make([]byte, end-start)
+ 	k, err := f.ReadAt(buf, start)
+-	if int64(k) < off+n-start {
++	if int64(k) < need-start {
+ 		if err == nil || err == io.EOF {
+ 			err = io.ErrUnexpectedEOF
+ 		}
+ 		return nil, err
+ 	}
+-	buf = buf[:k]
++	return buf[:k], nil
++}
++
++func (w *packWindows) windowHit(path string, off, end int64) []byte {
++	for _, x := range w.wins {
++		if x.path == path && off >= x.off && end <= x.off+int64(len(x.data)) {
++			w.Hits++
++			return x.data[off-x.off : end-x.off]
++		}
++	}
++	return nil
++}
++
++func (w *packWindows) fetched(buf []byte) {
++	// Called with the windows mutex held.
++	w.Reads++
++	w.Bytes += int64(len(buf))
+ 	if w.tr != nil {
+ 		w.tr.WinReads.Add(1)
+-		w.tr.WinBytes.Add(int64(k))
++		w.tr.WinBytes.Add(int64(len(buf)))
++	}
++}
++
++// remember caps retained backing capacity and clears every discarded pointer.
++// A caller may still own a matched slice; the buffer is never pooled.
++func (w *packWindows) remember(x packWin) {
++	const maxBytes = packWindowBytes * packWindowsMax
++	if cap(x.data) > maxBytes {
++		return
++	}
++	end := x.off + int64(len(x.data))
++	for _, a := range w.wins {
++		if x.path == a.path && x.off >= a.off && end <= a.off+int64(len(a.data)) {
++			return
++		}
++	}
++	prev := w.wins
++	keep := prev[:0]
++	for _, a := range prev {
++		if x.path == a.path && a.off >= x.off && a.off+int64(len(a.data)) <= end {
++			w.resident -= cap(a.data)
++		} else {
++			keep = append(keep, a)
++		}
++	}
++	clear(prev[len(keep):])
++	trim := 0
++	for trim < len(keep) && (len(keep)-trim >= packWindowsMax || w.resident+cap(x.data) > maxBytes) {
++		w.resident -= cap(keep[trim].data)
++		trim++
++	}
++	left := copy(keep, keep[trim:])
++	clear(keep[left:])
++	w.wins = append(keep[:left], x)
++	w.resident += cap(x.data)
++}
++
++type packWinFlight struct {
++	start int64
++	done  chan struct{}
++	data  []byte
++}
++
++// A solitary read reserves only the inline geometry. Create a channel and
++// result carrier only when a second reader actually joins.
++type packWinPending struct {
++	path       string
++	start, end int64
++	active     bool
++	wait       *packWinFlight
++}
++
++func (p *packWinPending) join(path string, off, need, width int64) *packWinFlight {
++	if !p.active || p.path != path || p.start > off || p.end < need || p.end-p.start > 2*width {
++		return nil
++	}
++	if p.wait == nil {
++		p.wait = &packWinFlight{start: p.start, done: make(chan struct{})}
++	}
++	return p.wait
++}
++
++func (w *packWindows) awaitWindow(path string, off, need, start, end int64) (*packWinFlight, int) {
++	if f := w.pending.join(path, off, need, end-start); f != nil {
++		return f, 0
+ 	}
++	free := -1
++	for i := range w.more {
++		p := &w.more[i]
++		if f := p.join(path, off, need, end-start); f != nil {
++			return f, 0
++		}
++		if !p.active && free < 0 {
++			free = i
++		}
++	}
++	p := packWinPending{path: path, start: start, end: end, active: true}
++	if !w.pending.active {
++		w.pending = p
++		return nil, 1
++	}
++	if free >= 0 {
++		w.more[free] = p
++		return nil, free + 2
++	}
++	if len(w.more)+1 >= packWindowsMax {
++		return nil, 0
++	}
++	w.more = append(w.more, p)
++	return nil, len(w.more) + 1
++}
++
++func (w *packWindows) windowDone(slot int, buf []byte) {
++	if slot == 0 {
++		return
++	}
++	p := &w.pending
++	if slot > 1 {
++		p = &w.more[slot-2]
++	}
++	f := p.wait
++	*p = packWinPending{}
++	if f != nil {
++		f.data = buf
++		close(f.done)
++	}
++}
++
++// get returns n bytes of the pack file at path from off.
++func (w *packWindows) get(path string, off, n int64) ([]byte, error) {
++	need := off + n
+ 	w.mu.Lock()
+-	w.Reads++
+-	w.Bytes += int64(k)
+-	if len(w.wins) >= packWindowsMax {
+-		w.wins = w.wins[1:]
++	if b := w.windowHit(path, off, need); b != nil {
++		w.mu.Unlock()
++		return b, nil
++	}
++	start := off &^ (packWindowBytes - 1)
++	end := max(start+packWindowBytes, need)
++	wait, own := w.awaitWindow(path, off, need, start, end)
++	w.mu.Unlock()
++	if wait != nil {
++		<-wait.done
++		if b := wait.data; b != nil && need-wait.start <= int64(len(b)) {
++			w.mu.Lock()
++			w.Hits++
++			w.mu.Unlock()
++			return b[off-wait.start : need-wait.start], nil
++		}
++		// A partial or unsuccessful owner may not speak for our range.
++		// Retry independently with exactly the historic read geometry.
+ 	}
+-	w.wins = append(w.wins, packWin{path, start, buf})
++	buf, err := packWindowLoad(path, start, end, need)
++	w.mu.Lock()
++	if err == nil {
++		w.fetched(buf)
++		w.remember(packWin{path, start, buf})
++	}
++	w.windowDone(own, buf)
+ 	w.mu.Unlock()
+-	return buf[off-start : off-start+n], nil
++	if err != nil {
++		return nil, err
++	}
++	return buf[off-start : need-start], nil
++}
++
++// viewAt returns a read-only view of a pack window. Eviction only drops
++// references, so a synchronous decoder may continue to read the view.
++func (w *packWindows) viewAt(path string, off int64, n int) ([]byte, error) {
++	if w != nil {
++		return w.get(path, off, int64(n))
++	}
++	b := make([]byte, n)
++	if err := w.readAt(path, b, off); err != nil {
++		return nil, err
++	}
++	return b, nil
+ }
+ 
+ // readAt reads n bytes at off of the pack file at path, through w when it is set.
+@@ -11563,6 +12494,42 @@
+ 	}
+ }
+ 
++// Pipeline tasks each own one run. Unlike a serial reader, their buffers
++// don't grow across runs, so don't round a 2 MiB arena up to the maximum
++// 8 MiB decode size or pin a previously pooled large arena for a small run.
++// Store/read scheduling still prices logical bytes separately from capacity.
++type pipeRunPools [24]sync.Pool
++
++var pipeReadBuffers, pipeDecodeArenas pipeRunPools
++
++func pipeRunClass(size int) (int, int) {
++	if size <= 0 || size > 8<<20 {
++		return size, -1
++	}
++	if size <= 1<<20 {
++		shift := max(12, bits.Len(uint(size-1)))
++		return 1 << shift, shift - 12
++	}
++	n := (size + (512 << 10) - 1) / (512 << 10)
++	return n * (512 << 10), 6 + n // first large class is 9
++}
++
++func (p *pipeRunPools) get(size int) []byte {
++	c, slot := pipeRunClass(size)
++	if slot >= 0 {
++		if b, _ := p[slot].Get().(*[]byte); b != nil {
++			return (*b)[:size]
++		}
++	}
++	return make([]byte, size, c)
++}
++
++func (p *pipeRunPools) put(b []byte) {
++	if _, slot := pipeRunClass(cap(b)); slot >= 0 {
++		p[slot].Put(&b)
++	}
++}
++
+ // ---- the pack descriptor cache (section 4c, F3-FS-01) ---------------------
+ //
+ // packFDCache keeps the pack and segment files the serving path reads open
+@@ -11746,6 +12713,7 @@
+ 	f     *packFile
+ 	fd    *packFD
+ 	fPack int32
++	tight bool // one run; size-classed pipeline buffers
+ 	buf   []byte
+ 	arena []byte
+ 	// decoded counts bytes decoded since this reader last yielded (readYieldBytes);
+@@ -11828,8 +12796,13 @@
+ 		r.f.Close()
+ 		r.f, r.fPack = nil, -1
+ 	}
+-	putRunBuf(&packRunBufs, r.buf)
+-	putRunBuf(&packRunArenas, r.arena)
++	if r.tight {
++		pipeReadBuffers.put(r.buf)
++		pipeDecodeArenas.put(r.arena)
++	} else {
++		putRunBuf(&packRunBufs, r.buf)
++		putRunBuf(&packRunArenas, r.arena)
++	}
+ 	r.buf, r.arena = nil, nil
+ }
+ 
+@@ -11863,8 +12836,13 @@
+ 		return failAll(err)
+ 	}
+ 	if int64(cap(r.buf)) < size {
+-		putRunBuf(&packRunBufs, r.buf)
+-		r.buf = getRunBuf(&packRunBufs, int(size), packRunMaxStored)
++		if r.tight {
++			pipeReadBuffers.put(r.buf)
++			r.buf = pipeReadBuffers.get(int(size))
++		} else {
++			putRunBuf(&packRunBufs, r.buf)
++			r.buf = getRunBuf(&packRunBufs, int(size), packRunMaxStored)
++		}
+ 	}
+ 	buf := r.buf[:size]
+ 	got, rerr := f.ReadAt(buf, start)
+@@ -11884,8 +12862,13 @@
+ 		}
+ 	}
+ 	if cap(r.arena) < inflate {
+-		putRunBuf(&packRunArenas, r.arena)
+-		r.arena = getRunBuf(&packRunArenas, inflate, packRunMaxLogical)
++		if r.tight {
++			pipeDecodeArenas.put(r.arena)
++			r.arena = pipeDecodeArenas.get(inflate)
++		} else {
++			putRunBuf(&packRunArenas, r.arena)
++			r.arena = getRunBuf(&packRunArenas, inflate, packRunMaxLogical)
++		}
+ 	}
+ 	arena := r.arena[:inflate]
+ 	for k, l := range locs {
+@@ -11918,6 +12901,35 @@
+ 			r.noYield = time.Since(t) > readYieldMaxWait
+ 		}
+ 	}
++	if r.tight && inflate != 0 && cap(r.arena) > inflate {
++		// Raw output slices alias buf; the other supported decoders own
++		// independent output. Move small verified raw slices only when they
++		// already fit in unused arena capacity, without leasing more memory.
++		rawBytes := 0
++		valid := true
++		for k, l := range locs {
++			switch {
++			case l.codec == packCodecRaw:
++				rawBytes += len(out[k])
++			case isBlockedCodec(l.codec) || l.codec == packCodecDeflate || l.codec == packCodecPreset || l.codec == packCodecNativeDict:
++			default:
++				valid = false
++			}
++		}
++		if valid && rawBytes > 0 && rawBytes <= 256<<10 && rawBytes <= cap(r.arena)-inflate {
++			tail := r.arena[inflate : inflate+rawBytes]
++			for k, l := range locs {
++				if l.codec != packCodecRaw || len(out[k]) == 0 {
++					continue
++				}
++				n := copy(tail, out[k])
++				out[k] = tail[:n:n]
++				tail = tail[n:]
++			}
++			pipeReadBuffers.put(r.buf)
++			r.buf = nil
++		}
++	}
+ 	return out, errs
+ }
+ 
+@@ -11949,11 +12961,10 @@
+ 		if e == nil {
+ 			e = &pdEncoder{}
+ 		}
+-		out, ok := e.Encode(e.price[:0], nil, data, n-max(1, n/16))
+-		e.price = out[:0]
++		sz, ok := e.Size(nil, data, n-max(1, n/16))
+ 		pdEncoders.Put(e)
+ 		if ok {
+-			return int64(len(out))
++			return int64(sz)
+ 		}
+ 		return int64(n)
+ 	}
+@@ -11981,6 +12992,7 @@
+ 	// noAutoPreset disables the small-record context (DF35) without a prefix.
+ 	noAutoPreset bool
+ 	pbuf         packCompressorBuf
++	blockOut     packCompressorBuf
+ 	dfw          *flate.Writer // primed with dfor's dictionary
+ 	dfor         *packDict
+ 	bbuf         []byte
+@@ -12033,13 +13045,7 @@
+ 	return len(p), nil
+ }
+ 
+-func newPackCompressor() *packCompressor {
+-	fw, err := flate.NewWriter(io.Discard, packDeflateLevel)
+-	if err != nil {
+-		panic(err)
+-	}
+-	return &packCompressor{fw: fw}
+-}
++func newPackCompressor() *packCompressor { return &packCompressor{} }
+ 
+ // encode returns the payload and codec to store for data. The result
+ // aliases data or the compressor's buffer and is valid until the next call.
+@@ -12092,6 +13098,13 @@
+ 		}
+ 		return c.out.b, packCodecDeflate
+ 	}
++	if c.fw == nil {
++		fw, err := flate.NewWriter(io.Discard, packDeflateLevel)
++		if err != nil {
++			panic(err)
++		}
++		c.fw = fw
++	}
+ 	c.fw.Reset(&c.out)
+ 	if _, err := c.fw.Write(data); err != nil {
+ 		return data, packCodecRaw
+@@ -12159,6 +13172,8 @@
+ 	if n < 2 || n > 0xffff {
+ 		return nil, false
+ 	}
++	// Blocked output can share bbuf, never the independent DEFLATE output.
++	defer func() { c.blockOut.b = nil }()
+ 	var dict []byte
+ 	var dsha [32]byte
+ 	if c.blk != nil {
+@@ -12179,18 +13194,18 @@
+ 	for i := range n {
+ 		blk := data[i*bs : min(len(data), (i+1)*bs)]
+ 		start := len(out)
+-		c.out.b, c.out.limit = out, start+len(blk)-1
+-		c.dfw.Reset(&c.out)
++		c.blockOut.b, c.blockOut.limit = out, start+len(blk)-1
++		c.dfw.Reset(&c.blockOut)
+ 		_, err := c.dfw.Write(blk)
+ 		if err == nil {
+ 			err = c.dfw.Close()
+ 		}
+ 		var l uint32
+ 		if err != nil {
+-			out = append(c.out.b[:start], blk...)
++			out = append(c.blockOut.b[:start], blk...)
+ 			l = uint32(len(blk)) | packBlockRaw
+ 		} else {
+-			out = c.out.b
++			out = c.blockOut.b
+ 			l = uint32(len(out) - start)
+ 		}
+ 		e := out[packBlockHeader+i*packBlockEntry:]
+@@ -12224,9 +13239,9 @@
+ )
+ 
+ type pdContext struct {
+-	data []byte  // the dictionary's last pdMaxDist bytes
+-	head []int32 // hash -> 1 + latest position
+-	prev []int32 // position -> 1 + previous position with the same hash
++	data []byte   // the dictionary's last pdMaxDist bytes
++	head []uint16 // hash -> 1 + latest position
++	prev []uint16 // position -> 1 + previous position with the same hash
+ }
+ 
+ func pdHash(b []byte, i int) uint32 {
+@@ -12237,11 +13252,13 @@
+ 	if len(dict) > pdMaxDist {
+ 		dict = dict[len(dict)-pdMaxDist:]
+ 	}
+-	c := &pdContext{data: dict, head: make([]int32, 1<<pdHashBits), prev: make([]int32, len(dict))}
++	const n = 1 << pdHashBits
++	cells := make([]uint16, n+len(dict))
++	c := &pdContext{data: dict, head: cells[:n:n], prev: cells[n:]}
+ 	for i := 0; i+pdMinMatch <= len(dict); i++ {
+ 		h := pdHash(dict, i)
+ 		c.prev[i] = c.head[h]
+-		c.head[h] = int32(i + 1)
++		c.head[h] = uint16(i + 1)
+ 	}
+ 	return c
+ }
+@@ -12254,22 +13271,21 @@
+ var pdEncoders sync.Pool
+ 
+ type pdEncoder struct {
+-	P     pdParams // zero: pdDefault
+-	price []byte   // packPriceLen's output buffer
+-	buf   []byte
+-	ctx   *pdContext
+-	head  [1 << pdRecHashBits]int32
+-	prev  []int32
+-	toks  []uint32
+-	lf    [286]int32
+-	df    [30]int32
+-	bw    pdBits
+-	ll    [286]uint8
+-	dl    [30]uint8
+-	cl    [19]uint8
+-	lc    [286]uint16
+-	dc    [30]uint16
+-	scr   pdHuffScratch
++	P    pdParams // zero: pdDefault
++	buf  []byte
++	ctx  *pdContext
++	head [1 << pdRecHashBits]int32
++	prev []int32
++	toks []uint32
++	lf   [286]int32
++	df   [30]int32
++	bw   pdBits
++	ll   [286]uint8
++	dl   [30]uint8
++	cl   [19]uint8
++	lc   [286]uint16
++	dc   [30]uint16
++	scr  pdHuffScratch
+ }
+ 
+ const pdMatchFlag = 1 << 31
+@@ -12363,6 +13379,16 @@
+ 
+ // Encode appends the record's DEFLATE stream to dst; false when it would exceed limit bytes.
+ func (e *pdEncoder) Encode(dst []byte, ctx *pdContext, rec []byte, limit int) ([]byte, bool) {
++	out, _, ok := e.encode(dst, ctx, rec, limit, false)
++	return out, ok
++}
++
++func (e *pdEncoder) Size(ctx *pdContext, rec []byte, limit int) (int, bool) {
++	_, n, ok := e.encode(nil, ctx, rec, limit, true)
++	return n, ok
++}
++
++func (e *pdEncoder) encode(dst []byte, ctx *pdContext, rec []byte, limit int, sizeOnly bool) ([]byte, int, bool) {
+ 	var dict []byte
+ 	if ctx != nil {
+ 		dict = ctx.data
+@@ -12453,7 +13479,7 @@
+ 		}
+ 	}
+ 	e.lf[256]++
+-	return e.write(dst, rec, limit)
++	return e.write(dst, rec, limit, sizeOnly)
+ }
+ 
+ var pdFixedLL = func() (l [288]uint8) {
+@@ -12472,9 +13498,20 @@
+ 	return
+ }()
+ 
++// Cache the immutable RFC 1951 codebook. Symbols 286/287 are counted
++// while calculating canonical codes even though Emit cannot use them.
++var pdFixedLC = func() (c [288]uint16) { pdCanon(pdFixedLL[:], c[:]); return }()
++var pdFixedDL = func() (l [30]uint8) {
++	for i := range l {
++		l[i] = 5
++	}
++	return
++}()
++var pdFixedDC = func() (c [30]uint16) { pdCanon(pdFixedDL[:], c[:]); return }()
++
+ var pdCLOrder = [19]int{16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15}
+ 
+-func (e *pdEncoder) write(dst, rec []byte, limit int) ([]byte, bool) {
++func (e *pdEncoder) write(dst, rec []byte, limit int, sizeOnly bool) ([]byte, int, bool) {
+ 	// Extra bits are common to both codings.
+ 	extra := 0
+ 	for i := 0; i < 29; i++ {
+@@ -12594,23 +13631,19 @@
+ 		dyn += int(f) * int(e.dl[i])
+ 	}
+ 	best := min(fixed, dyn)
+-	if (best+7)/8 > limit {
+-		return dst, false
++	n := (best + 7) / 8
++	if n > limit {
++		return dst, n, false
++	}
++	if sizeOnly {
++		return dst, n, true
+ 	}
+ 	e.bw.reset(dst)
++	ll, dl, lc, dc := e.ll[:], e.dl[:], e.lc[:], e.dc[:]
+ 	if fixed <= dyn {
+ 		e.bw.put(1, 1)
+ 		e.bw.put(1, 2)
+-		var fc [288]uint16 // the fixed code counts 286 and 287 (RFC 1951 3.2.6)
+-		pdCanon(pdFixedLL[:], fc[:])
+-		copy(e.lc[:], fc[:286])
+-		var fd [30]uint8
+-		for i := range fd {
+-			fd[i] = 5
+-		}
+-		pdCanon(fd[:], e.dc[:])
+-		e.ll = [286]uint8(pdFixedLL[:286])
+-		e.dl = fd
++		ll, dl, lc, dc = pdFixedLL[:286], pdFixedDL[:], pdFixedLC[:286], pdFixedDC[:]
+ 	} else {
+ 		e.bw.put(1, 1)
+ 		e.bw.put(2, 2)
+@@ -12639,27 +13672,27 @@
+ 	}
+ 	for _, t := range e.toks {
+ 		if t&pdMatchFlag == 0 {
+-			e.bw.put(uint64(e.lc[t]), uint(e.ll[t]))
++			e.bw.put(uint64(lc[t]), uint(ll[t]))
+ 			continue
+ 		}
+ 		l, d := int(t>>16&0xff), int(t&0xffff)
+ 		c, x, v := pdLenCode(l)
+-		e.bw.put(uint64(e.lc[257+c]), uint(e.ll[257+c]))
++		e.bw.put(uint64(lc[257+c]), uint(ll[257+c]))
+ 		if x > 0 {
+ 			e.bw.put(uint64(v), uint(x))
+ 		}
+ 		c, x, v = pdDistCode(d)
+-		e.bw.put(uint64(e.dc[c]), uint(e.dl[c]))
++		e.bw.put(uint64(dc[c]), uint(dl[c]))
+ 		if x > 0 {
+ 			e.bw.put(uint64(v), uint(x))
+ 		}
+ 	}
+-	e.bw.put(uint64(e.lc[256]), uint(e.ll[256]))
++	e.bw.put(uint64(lc[256]), uint(ll[256]))
+ 	out := e.bw.flush()
+ 	if len(out)-len(dst) > limit {
+-		return out, false
++		return out, len(out) - len(dst), false
+ 	}
+-	return out, true
++	return out, len(out) - len(dst), true
+ }
+ 
+ func pdLenBase(code int) int { // smallest l (= length-3) of a length code
+@@ -12854,6 +13887,27 @@
+ 	if len(data) == 0 || n > 0xffff {
+ 		return nil, false
+ 	}
++	limit := len(data) - max(1, len(data)/16)
++	tbl := packBlockHeader + n*packBlockEntry
++	if tbl >= limit {
++		return nil, false
++	}
++	// Before the first admitted block every earlier byte can only
++	// be stored raw. An all-refused or already over-limit prefix
++	// needs neither a matcher, a native buffer nor block hashes.
++	first := 0
++	for ; first < n; first++ {
++		hi := min(len(data), (first+1)*bs)
++		if lzrcWorthTrying(data[first*bs : hi]) {
++			break
++		}
++		if hi > limit-tbl {
++			return nil, false
++		}
++	}
++	if first == n {
++		return nil, false
++	}
+ 	if c.lz == nil {
+ 		c.lz = newLZRCEncoder()
+ 	}
+@@ -12868,11 +13922,6 @@
+ 		c.lz.setDict(nil, nil)
+ 		c.lzFor, c.lzSet = nil, true
+ 	}
+-	limit := len(data) - max(1, len(data)/16)
+-	tbl := packBlockHeader + n*packBlockEntry
+-	if tbl >= limit {
+-		return nil, false
+-	}
+ 	out := slices.Grow(c.bbuf[:0], tbl+len(data))[:tbl]
+ 	out[0], out[1] = c.blockLog, packCoderLZRC
+ 	binary.LittleEndian.PutUint16(out[2:4], uint16(n))
+@@ -12882,23 +13931,27 @@
+ 		start := len(out)
+ 		var l uint32
+ 		ok := false
+-		if lzrcWorthTrying(blk) {
++		if i == first || i > first && lzrcWorthTrying(blk) {
+ 			out, ok = c.lz.encodeBlock(out, blk, len(blk)-1)
+ 		}
+ 		if ok {
+ 			l = uint32(len(out) - start)
+ 		} else {
++			if len(blk) > limit-start {
++				c.bbuf = out[:start]
++				return nil, false
++			}
+ 			out = append(out[:start], blk...)
+ 			l = uint32(len(blk)) | packBlockRaw
+ 		}
+-		e := out[packBlockHeader+i*packBlockEntry:]
+-		binary.LittleEndian.PutUint32(e, l)
+-		sum := sha256.Sum256(blk)
+-		copy(e[4:36], sum[:])
+ 		if len(out) > limit {
+ 			c.bbuf = out
+ 			return nil, false
+ 		}
++		e := out[packBlockHeader+i*packBlockEntry:]
++		binary.LittleEndian.PutUint32(e, l)
++		sum := sha256.Sum256(blk)
++		copy(e[4:36], sum[:])
+ 	}
+ 	c.bbuf = out
+ 	return out, true
+@@ -12950,6 +14003,15 @@
+ // strongest strings sit nearest the data and every suffix is itself a
+ // dictionary of the strongest segments. Deterministic; nil under 1 KiB.
+ func coverPackDict(recs [][]byte, budget int) []byte {
++	// Document frequency is at most the number of sampled records. A
++	// segment can still contain over 255 occurrences of the same d-mer.
++	if budget > packDictMaxBytes && len(recs) <= 255 {
++		return coverPackDictCount193[uint8](recs, budget)
++	}
++	return coverPackDictCount193[uint16](recs, budget)
++}
++
++func coverPackDictCount193[C uint8 | uint16](recs [][]byte, budget int) []byte {
+ 	const k, d = 1024, 8
+ 	hbits := 20
+ 	if budget > packDictMaxBytes {
+@@ -12968,7 +14030,7 @@
+ 	if n < k || budget < 1<<10 {
+ 		return nil
+ 	}
+-	freq := make([]uint16, 1<<hbits) // records holding the d-mer (a record counts once)
++	freq := make([]C, 1<<hbits)      // records holding the d-mer (a record counts once)
+ 	last := make([]uint16, 1<<hbits) // last record to count it, plus one
+ 	buf := make([]byte, 0, n)
+ 	for ri, r := range recs {
+@@ -13126,13 +14188,29 @@
+ 	if len(probe) == 0 {
+ 		return nil
+ 	}
++	// Initial and COVER trials run in separate waves. Transfer idle
++	// workspaces through this local pool without sharing an active encoder.
++	pool := make(chan *lzrcEncoder, max(2, min(maintWorkers(), 4)))
+ 	cost := func(d *packDict) (c int64) {
+-		e := newLZRCEncoder()
++		var e *lzrcEncoder
++		select {
++		case e = <-pool:
++		default:
++			e = newLZRCEncoder()
++		}
++		defer func() {
++			select {
++			case pool <- e:
++			default:
++			}
++		}()
+ 		if d != nil {
+ 			e.setDict(d.data, d.model)
++		} else {
++			e.setDict(nil, nil)
+ 		}
+ 		for _, blk := range probe {
+-			if out, ok := e.encodeBlock(nil, blk, len(blk)-1); ok {
++			if out, ok := e.encodeBlock(e.rc.out[:0], blk, len(blk)-1); ok {
+ 				c += int64(len(out))
+ 			} else {
+ 				c += int64(len(blk))
+@@ -13142,13 +14220,17 @@
+ 	}
+ 	// Candidates are built while the baseline and DF23's candidate are trial
+ 	// coded. Each worker owns one element of costs, allocated before any starts.
+-	cands := []*packDict{nil, newNativeDict(legacyNativeDict(batch, read), batch)}
++	var constructor *lzrcEncoder
++	cands := []*packDict{nil, newNativeDictWith(legacyNativeDict(batch, read), batch, &constructor)}
+ 	if keep != nil {
+ 		cands = []*packDict{nil, keep, cands[1]}
+ 	}
+ 	first := make([]int64, len(cands))
+ 	var wg sync.WaitGroup
+ 	for i, d := range cands {
++		if i != 0 && d == nil {
++			continue // only the first slot prices the no-dictionary baseline
++		}
+ 		wg.Go(func() { first[i] = cost(d) })
+ 	}
+ 	top := min(maxDict, int(max(packDictMaxBytes, total/16)))
+@@ -13161,7 +14243,7 @@
+ 	last := 0
+ 	for _, size := range []int{packDictMaxBytes, 64 << 10, 128 << 10, nativeDictMaxBytes} {
+ 		if size = min(size, len(full)); size >= 1<<10 && size > last {
+-			more, last = append(more, newNativeDict(full[len(full)-size:], batch)), size
++			more, last = append(more, newNativeDictWith(full[len(full)-size:], batch, &constructor)), size
+ 		}
+ 	}
+ 	wg.Wait()
+@@ -13710,79 +14792,92 @@
+ 	if err != nil {
+ 		return err
+ 	}
+-	est := int64(0)
+-	for _, r := range batch {
+-		for _, rec := range r.recs {
+-			est += packRecordHeaderSize + int64(len(rec.data))
+-		}
+-	}
+-	if seg.size+est > segHardMax() && len(seg.entries) > 0 {
+-		if err := m.roll(seg); err != nil {
+-			return err
+-		}
+-		if seg, err = m.ensureActive(); err != nil {
+-			return err
+-		}
+-	}
+-	buf := m.getBuf(int(est))
+-	defer func() { m.putBuf(buf) }()
+-	var placed []packEntry
+ 	var pend map[[32]byte]struct{}
+ 	if len(batch) > 1 || len(batch[0].recs) > 1 {
+ 		pend = make(map[[32]byte]struct{}, 8)
+ 	}
+-	// One interleaved locator pass over the batch's digests (F3-LOC-07).
+-	var sumBuf [64][32]byte
+-	var heldBuf [64]*locRec
+-	sums := sumBuf[:0]
+-	for _, r := range batch {
+-		for _, rec := range r.recs {
+-			sums = append(sums, rec.sum)
+-		}
+-	}
+-	held := heldBuf[:0]
+-	if len(sums) > len(heldBuf) {
+-		held = make([]*locRec, len(sums))
+-	} else {
+-		held = heldBuf[:len(sums)]
+-	}
+-	m.s.packSnap().bestMany(sums, held)
+-	off := uint64(seg.size)
+-	i := -1
+-	for _, r := range batch {
+-		for _, rec := range r.recs {
+-			i++
++	// Probe the same immutable locator snapshot in bounded windows. Each
++	// digest is already in the caller-owned record; large groups need not
++	// materialize every digest and lookup result before accepting records.
++	st := m.s.packSnap()
++	var recordWindow [locBatch]*segRecord
++	var keyWindow [locBatch]*[32]byte
++	var held [locBatch]*locRec
++	var acceptedInline [64]*segRecord
++	accepted := acceptedInline[:0]
++	appendBytes := int64(0)
++	consider := func(n int) error {
++		st.bestManyPtrs281(keyWindow[:n], held[:n])
++		for i := 0; i < n; i++ {
++			rec := recordWindow[i]
+ 			if pend != nil {
+ 				if _, dup := pend[rec.sum]; dup {
+ 					continue
+ 				}
+ 			}
+ 			if held[i] != nil {
+-				// already durable in a published pack or segment. A loose copy
+-				// published since the sink checked is not looked for here: that
+-				// race only costs a second copy, and a stat per new record
+-				// would sit inside every group commit (F2-CAS-01 risk note).
++				// Already durable at the captured snapshot. A newly published
++				// loose copy is intentionally not probed again here.
+ 				continue
+ 			}
+ 			if len(rec.data) > maxPackedChunkBytes {
+ 				return fmt.Errorf("segments: record of %d bytes exceeds the pack record limit", len(rec.data))
+ 			}
+-			e := packEntry{sha: rec.sum, off: off + packRecordHeaderSize, stored: uint32(len(rec.data)), logical: uint32(len(rec.data)), codec: packCodecRaw}
+-			var hdr [packRecordHeaderSize]byte
+-			putPackRecordHeader(hdr[:], e)
+-			buf = append(append(buf, hdr[:]...), rec.data...)
+-			off = e.off + uint64(e.stored)
+-			placed = append(placed, e)
++			accepted = append(accepted, rec)
++			appendBytes += packRecordHeaderSize + int64(len(rec.data))
+ 			if pend != nil {
+ 				pend[rec.sum] = struct{}{}
+ 			}
+ 		}
++		return nil
+ 	}
+-	m.nBatches.Add(1)
+-	m.nMembers.Add(int64(len(batch)))
+-	if len(buf) == 0 {
++	n := 0
++	for _, r := range batch {
++		for j := range r.recs {
++			rec := &r.recs[j]
++			recordWindow[n], keyWindow[n] = rec, &rec.sum
++			n++
++			if n == locBatch {
++				if err := consider(n); err != nil {
++					return err
++				}
++				n = 0
++			}
++		}
++	}
++	if n != 0 {
++		if err := consider(n); err != nil {
++			return err
++		}
++	}
++	if len(accepted) == 0 {
++		m.nBatches.Add(1)
++		m.nMembers.Add(int64(len(batch)))
+ 		return nil
+ 	}
++	if seg.size+appendBytes > segHardMax() && len(seg.entries) > 0 {
++		if err := m.roll(seg); err != nil {
++			return err
++		}
++		if seg, err = m.ensureActive(); err != nil {
++			return err
++		}
++	}
++	buf := m.getBuf(int(appendBytes))
++	defer func() { m.putBuf(buf) }()
++	placed := make([]packEntry, 0, len(accepted))
++	off := uint64(seg.size)
++	for _, rec := range accepted {
++		e := packEntry{sha: rec.sum, off: off + packRecordHeaderSize, stored: uint32(len(rec.data)), logical: uint32(len(rec.data)), codec: packCodecRaw}
++		var hdr [packRecordHeaderSize]byte
++		putPackRecordHeader(hdr[:], e)
++		buf = append(append(buf, hdr[:]...), rec.data...)
++		off = e.off + uint64(e.stored)
++		placed = append(placed, e)
++	}
++
++	m.nBatches.Add(1)
++	m.nMembers.Add(int64(len(batch)))
+ 	fireTestHook(hookSegBeforeWrite)
+ 	if _, err := segWriteAt(seg.f, buf, seg.size); err != nil {
+ 		return m.failActive(seg, fmt.Errorf("segments: write: %w", err))
+@@ -13987,6 +15082,26 @@
+ 	return nil
+ }
+ 
++// cloneSegmentDigest snapshots the stdlib SHA-256 state without replaying
++// segment data. The marshaled-state fallback also covers SHA backends that
++// support serialization but do not implement the optional Cloner.
++func cloneSegmentDigest(src hash.Hash) (hash.Hash, error) {
++	if c, ok := src.(hash.Cloner); ok {
++		if h, err := c.Clone(); err == nil {
++			return h, nil
++		}
++	}
++	state, err := src.(encoding.BinaryMarshaler).MarshalBinary()
++	if err != nil {
++		return nil, err
++	}
++	h := sha256.New()
++	if err := h.(encoding.BinaryUnmarshaler).UnmarshalBinary(state); err != nil {
++		return nil, err
++	}
++	return h, nil
++}
++
+ // seal turns a segment that nobody appends to into an ordinary pack-v1 file:
+ // append index and footer, fsync, prove the file byte for byte, rename into
+ // packs/, fsync both directories, swap the locator descriptor. A segment with
+@@ -14005,17 +15120,22 @@
+ 		}
+ 		return syncDir(dir)
+ 	}
+-	index := make([]byte, len(seg.entries)*packIndexEntrySize)
++	indexBytes := len(seg.entries) * packIndexEntrySize
++	tail := make([]byte, indexBytes+packFooterSize)
++	index := tail[:indexBytes:indexBytes]
+ 	for i, e := range seg.entries {
+ 		putPackIndexEntry(index[i*packIndexEntrySize:], e)
+ 	}
+-	h := seg.h
++	// The rolling digest covers only the durable record prefix. A failed
++	// seal can retry on this same segment, so hash the index on a copy.
++	h, err := cloneSegmentDigest(seg.h)
++	if err != nil {
++		return fmt.Errorf("segments: preparing seal checksum: %w", err)
++	}
+ 	h.Write(index)
+ 	var bodySHA [32]byte
+ 	h.Sum(bodySHA[:0])
+-	var ft [packFooterSize]byte
+-	putPackFooter(ft[:], uint64(len(seg.entries)), uint64(seg.size), bodySHA, crc32.Checksum(index, packCRC))
+-	tail := append(index, ft[:]...)
++	putPackFooter(tail[indexBytes:], uint64(len(seg.entries)), uint64(seg.size), bodySHA, crc32.Checksum(index, packCRC))
+ 	if _, err := segWriteAt(seg.f, tail, seg.size); err != nil {
+ 		return err
+ 	}
+@@ -14024,7 +15144,7 @@
+ 		return err
+ 	}
+ 	fireTestHook(hookSegSealSynced)
+-	if _, err := verifyPackExact(seg.path, seg.entries, bodySHA); err != nil {
++	if _, err := verifyPackExactIndex(seg.path, seg.entries, bodySHA, index); err != nil {
+ 		return fmt.Errorf("sealed segment failed validation: %w", err)
+ 	}
+ 	packDir, err := s.ensurePackDir()
+@@ -14796,6 +15916,15 @@
+ }
+ 
+ func decodeBinaryManifest(data []byte) (manifestV1, error) {
++	return decodeBinaryManifestFields162(data, true)
++}
++
++// LIST needs the timestamp, but it must still validate the entire binary record.
++func decodeBinaryManifestFields162(data []byte, materializeChunks bool) (manifestV1, error) {
++	return decodeBinaryManifestFields262(data, materializeChunks, nil)
++}
++
++func decodeBinaryManifestFields262(data []byte, materializeChunks bool, compact *servedManifest) (manifestV1, error) {
+ 	m := manifestV1{ManifestFormatVersion: manifestFormatVersion, CDCFormatVersion: cdcFormatVersion, HashAlgorithm: "sha256"}
+ 	if len(data) < manifestBinHeader || len(data) > maxManifestBin || string(data[:4]) != manifestBinMagic ||
+ 		data[4]&^15 != 0 || !allZero(data[5:8]) || binary.LittleEndian.Uint64(data[8:]) > math.MaxInt64 {
+@@ -14836,18 +15965,39 @@
+ 	if len(r.rest) != 0 || !bytes.Equal(clid[:], claimed) || flags&1 != 0 && n != 0 || flags&2 != 0 && nm != 0 {
+ 		return m, errors.New("manifest binary: chunk-list identity, flags, or length mismatch")
+ 	}
+-	if flags&1 == 0 {
++	if materializeChunks && flags&1 == 0 {
+ 		m.Chunks = make([]chunkRef, n)
+ 	}
++	if compact != nil {
++		compact.sums = make([]byte, 32*n)
++		if n >= 16384 {
++			compact.rel = &servedOffsets263{low: make([]uint32, n), blockEnd: make([]int64, (n+servedOffsetBlock263-1)/servedOffsetBlock263)}
++		} else {
++			compact.ends = make([]int64, n)
++		}
++	}
+ 	var total int64
+-	for i := range m.Chunks {
++	for i := 0; i < n; i++ {
+ 		row := rows[i*manifestBinChunk:]
+ 		length := int64(binary.LittleEndian.Uint32(row[32:]))
+ 		if length == 0 || length > cdcMaxChunkSize {
+ 			return m, errors.New("manifest binary: invalid chunk length")
+ 		}
+-		m.Chunks[i] = chunkRef{SHA256: hex.EncodeToString(row[:32]), Length: length}
++		if materializeChunks {
++			m.Chunks[i] = chunkRef{SHA256: hex.EncodeToString(row[:32]), Length: length}
++		}
+ 		total += length
++		if compact != nil {
++			copy(compact.sums[32*i:32*i+32], row[:32])
++			if r := compact.rel; r != nil {
++				r.low[i] = uint32(total) // Modular cumulative end; one block spans far less than 4 GiB.
++				if i%servedOffsetBlock263 == servedOffsetBlock263-1 || i == n-1 {
++					r.blockEnd[i/servedOffsetBlock263] = total
++				}
++			} else {
++				compact.ends[i] = total
++			}
++		}
+ 	}
+ 	if total != m.TotalLength {
+ 		return m, errors.New("manifest binary: chunk lengths disagree with total")
+@@ -14989,10 +16139,22 @@
+ 
+ // loadManifestBytesH is loadManifestBytes reading a packed record through h.
+ func (s *Store) loadManifestBytesH(id string, sha [32]byte, h *packHandles) ([]byte, error) {
++	return s.loadManifestBytesProof271(id, sha, h, nil)
++}
++
++// checked may certify exact data returned from the hash-verified CAS reader
++// only to an immediate consumer without borrowed pack scratch.
++func (s *Store) loadManifestBytesProof271(id string, sha [32]byte, h *packHandles, checked *bool) ([]byte, error) {
++	if checked != nil {
++		*checked = false
++	}
+ 	var recErr error
+ 	if _, ok := s.packLookup(sha); ok {
+ 		data, err := s.casReadH(sha, nil, h)
+ 		if err == nil {
++			if checked != nil && h == nil {
++				*checked = true
++			}
+ 			return data, nil
+ 		}
+ 		recErr = err
+@@ -15072,15 +16234,83 @@
+ // them is loaded afresh.
+ // =============================================================================
+ 
++const servedOffsetBlock263 = 128
++
++type servedOffsets263 struct {
++	low      []uint32
++	blockEnd []int64
++}
++
++func (r *servedOffsets263) end(i int) int64 {
++	b := i / servedOffsetBlock263
++	if b == 0 {
++		return int64(r.low[i])
++	}
++	base := r.blockEnd[b-1]
++	return base + int64(r.low[i]-uint32(base))
++}
++
++func (r *servedOffsets263) locate(off int64) int {
++	if off < 0 {
++		return 0
++	}
++	lo, hi := 0, len(r.blockEnd)
++	for lo < hi {
++		mid := int(uint(lo+hi) >> 1)
++		if r.blockEnd[mid] > off {
++			hi = mid
++		} else {
++			lo = mid + 1
++		}
++	}
++	if lo == len(r.blockEnd) {
++		return len(r.low)
++	}
++	base := int64(0)
++	if lo > 0 {
++		base = r.blockEnd[lo-1]
++	}
++	a := lo * servedOffsetBlock263
++	b := min(a+servedOffsetBlock263, len(r.low))
++	if uint64(base)>>32 == uint64(r.blockEnd[lo])>>32 {
++		want := uint32(off)
++		for a < b {
++			mid := int(uint(a+b) >> 1)
++			if r.low[mid] > want {
++				b = mid
++			} else {
++				a = mid + 1
++			}
++		}
++	} else {
++		origin, want := uint32(base), uint32(off-base)
++		for a < b {
++			mid := int(uint(a+b) >> 1)
++			if r.low[mid]-origin > want {
++				b = mid
++			} else {
++				a = mid + 1
++			}
++		}
++	}
++	return a
++}
++
+ type servedManifest struct {
+-	man  manifestV1 // every field except Chunks, which is nil
+-	sha  [32]byte   // journal-recorded SHA-256 of the manifest's exact bytes; zero when built from a parsed manifest
+-	sums []byte     // 32 bytes per chunk, in manifest order
+-	ends []int64    // ends[i] is the logical offset one past chunk i; ends[len-1] == man.TotalLength
+-	cost int64      // bytes charged to the cache
++	man  manifestV1        // every field except Chunks, which is nil
++	sha  [32]byte          // journal-recorded SHA-256 of the manifest's exact bytes; zero when built from a parsed manifest
++	sums []byte            // 32 bytes per chunk, in manifest order
++	ends []int64           // ends[i] is the logical offset one past chunk i; ends[len-1] == man.TotalLength
++	cost int64             // bytes charged to the cache
++	rel  *servedOffsets263 // large, validated binary manifests only
+ }
+ 
+-func (m *servedManifest) chunkCount() int { return len(m.ends) }
++func (m *servedManifest) chunkCount() int {
++	if m.rel != nil {
++		return len(m.rel.low)
++	}
++	return len(m.ends)
++}
+ 
+ func (m *servedManifest) sum(i int) (out [32]byte) {
+ 	copy(out[:], m.sums[i*32:i*32+32])
+@@ -15092,15 +16322,34 @@
+ 	if i == 0 {
+ 		return 0
+ 	}
++	if m.rel != nil {
++		return m.rel.end(i - 1)
++	}
+ 	return m.ends[i-1]
+ }
+ 
+-func (m *servedManifest) length(i int) int64 { return m.ends[i] - m.start(i) }
++func (m *servedManifest) length(i int) int64 {
++	if m.rel != nil {
++		n := m.rel.low[i]
++		if i != 0 {
++			n -= m.rel.low[i-1]
++		}
++		return int64(n)
++	}
++	n := m.ends[i]
++	if i != 0 {
++		n -= m.ends[i-1]
++	}
++	return n
++}
+ 
+ // locate returns the first chunk that contains a byte at or after logical
+ // offset off (zero-length chunks never contain one), or chunkCount when off is
+ // at or past the end.
+ func (m *servedManifest) locate(off int64) int {
++	if m.rel != nil {
++		return m.rel.locate(off)
++	}
+ 	lo, hi := 0, len(m.ends)
+ 	for lo < hi {
+ 		mid := int(uint(lo+hi) >> 1)
+@@ -15117,7 +16366,7 @@
+ // the serving path does not use it.
+ func (m *servedManifest) manifest() manifestV1 {
+ 	man := m.man
+-	man.Chunks = make([]chunkRef, len(m.ends))
++	man.Chunks = make([]chunkRef, m.chunkCount())
+ 	for i := range man.Chunks {
+ 		man.Chunks[i] = chunkRef{SHA256: hex.EncodeToString(m.sums[i*32 : i*32+32]), Length: m.length(i)}
+ 	}
+@@ -15125,8 +16374,10 @@
+ }
+ 
+ func (m *servedManifest) charge() {
+-	n := int64(len(m.ends))
+-	c := int64(768) + 40*n
++	c := int64(768) + int64(cap(m.sums)) + 8*int64(cap(m.ends))
++	if r := m.rel; r != nil {
++		c += 4*int64(cap(r.low)) + 8*int64(cap(r.blockEnd)) + 64
++	}
+ 	c += int64(len(m.man.ManifestUUID) + len(m.man.HashAlgorithm) + len(m.man.ObjectSHA256) + len(m.man.ETag) + len(m.man.ContentType) + len(m.man.VersionID))
+ 	for _, kv := range m.man.Metadata {
+ 		c += int64(len(kv.Key)+len(kv.Value)) + 48
+@@ -15159,8 +16410,8 @@
+ // check validates what every consumer of the index relies on.
+ func (m *servedManifest) check() error {
+ 	var total int64
+-	if n := len(m.ends); n > 0 {
+-		total = m.ends[n-1]
++	if n := m.chunkCount(); n > 0 {
++		total = m.start(n)
+ 	}
+ 	if total != m.man.TotalLength {
+ 		return fmt.Errorf("manifest %s: chunk lengths sum to %d, want total_length %d", m.man.ManifestUUID, total, m.man.TotalLength)
+@@ -15216,8 +16467,14 @@
+ 	if p >= len(data) {
+ 		return
+ 	}
+-	// Records are at least ~100 bytes; pre-size from the remaining length.
+-	est := (len(data) - p) / 100
++	// A canonical row cannot contain a closing bracket. Size from the
++	// array itself, not from trailing metadata, which can be much larger.
++	end := bytes.IndexByte(data[p:], ']')
++	if end < 0 {
++		return
++	}
++

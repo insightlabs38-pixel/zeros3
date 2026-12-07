@@ -1,0 +1,1332 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -663,10 +663,14 @@
+ func cdcScan(d []byte, i, end int, hash uint64, mask uint64) (int, uint64) {
+ 	for ; i+4 <= end; i += 4 {
+ 		b := d[i : i+4 : i+4]
+-		h0 := (hash << 1) + gearTable[b[0]]
+-		h1 := (h0 << 1) + gearTable[b[1]]
+-		h2 := (h1 << 1) + gearTable[b[2]]
+-		h3 := (h2 << 1) + gearTable[b[3]]
++		a, b1, c, d1 := gearTable[b[0]], gearTable[b[1]], gearTable[b[2]], gearTable[b[3]]
++		pair := (a << 1) + b1
++		h0 := (hash << 1) + a
++		h1 := (hash << 2) + pair
++		h2 := (h1 << 1) + c
++		// Unsigned addition distributes over these shifts modulo 2^64.
++		// Advance the loop state without depending on h0, h1, then h2.
++		h3 := (hash << 4) + (pair << 2) + (c << 1) + d1
+ 		if h0&mask == 0 {
+ 			return i, h0
+ 		}
+@@ -1710,6 +1714,16 @@
+ // casReadH is casReadExcluding reading packed copies through h (nil: a fresh
+ // open per record), for maintenance scans that visit records in pack order.
+ func (s *Store) casReadH(sum [32]byte, skip map[int32]bool, h *packHandles) ([]byte, error) {
++	return s.casReadInternal(sum, skip, h, false)
++}
++
++func (s *Store) casProofH(sum [32]byte, skip map[int32]bool, h *packHandles) error {
++	_, err := s.casReadInternal(sum, skip, h, true)
++	return err
++}
++
++func (s *Store) casReadInternal(sum [32]byte, skip map[int32]bool, h *packHandles, discard bool) ([]byte, error) {
++
+ 	if s.chunkRetired(sum) {
+ 		return nil, &fs.PathError{Op: "open", Path: s.chunkPath(sum), Err: fs.ErrNotExist}
+ 	}
+@@ -1724,9 +1738,18 @@
+ 		}
+ 		looseDone = true
+ 		var data []byte
++		var observed [32]byte
+ 		var err error
+ 		for {
+-			data, err = os.ReadFile(s.chunkPath(sum))
++			if discard {
++				observed, err = looseDigest145(s.chunkPath(sum), h)
++			} else {
++				if h != nil && h.data165 != nil && h.expected103 > 0 && h.expected103 <= cdcMaxChunkSize {
++					data, err = readLooseScratch103(s.chunkPath(sum), h)
++				} else {
++					data, err = os.ReadFile(s.chunkPath(sum))
++				}
++			}
+ 			if err != nil {
+ 				break
+ 			}
+@@ -1737,7 +1760,10 @@
+ 			<-c.done // not durable yet: wait, then read what was left
+ 		}
+ 		if err == nil {
+-			if got := sha256.Sum256(data); got != sum {
++			if !discard {
++				observed = sha256.Sum256(data)
++			}
++			if observed != sum {
+ 				err = fmt.Errorf("cas: chunk %x is corrupt (%w)", sum, errChunkCorrupt)
+ 			} else {
+ 				looseData = data
+@@ -1758,7 +1784,19 @@
+ 			if loc.tier != tierHot && loose() {
+ 				return looseData, nil
+ 			}
+-			data, err := st.readPackedT(sum, loc, h, s.packTrace)
++			var proof *packProofScratch
++			if discard && h != nil && (loc.logical <= packProofScratchLimit || loc.codec == packCodecBlocked) {
++				if h.proof == nil {
++					h.proof = &packProofScratch{}
++				}
++				proof = h.proof
++			}
++			if proof != nil && loc.logical <= packProofScratchLimit && proof.window != nil && h.f != nil && h.f == proof.window.file &&
++				(s.packTrace == nil || s.packTrace.OnRecord == nil) &&
++				st.provePackedWindow(sum, loc, proof) {
++				return nil, nil
++			}
++			data, err := st.readPackedRecord(sum, loc, h, s.packTrace, false, proof)
+ 			if err == nil {
+ 				return data, nil
+ 			}
+@@ -1791,6 +1829,63 @@
+ 	return nil, looseErr
+ }
+ 
++// readLooseScratch103 uses an owned buffer and an authoritative length hint
++// for capacity only. CAS still checks the digest of every byte returned.
++func readLooseScratch103(path string, h *packHandles) ([]byte, error) {
++	n := h.expected103
++	if n < 1 || n > cdcMaxChunkSize {
++		return os.ReadFile(path)
++	}
++	f, e := os.Open(path)
++	if e != nil {
++		return nil, e
++	}
++	defer f.Close()
++	data := h.data165.buffer(&h.data165.stored, int(n)+1, 1)
++	got, e := io.ReadFull(f, data)
++	if e == io.EOF || e == io.ErrUnexpectedEOF {
++		return data[:got], nil
++	}
++	if e != nil {
++		return nil, e
++	}
++	_ = f.Close()
++	return os.ReadFile(path)
++}
++
++// looseDigest145 performs the same full read as the serving path, but the
++// final proof only needs the digest. The caller still applies publication
++// waits before trusting this result.
++func looseDigest145(path string, h *packHandles) (sum [32]byte, err error) {
++	f, err := os.Open(path)
++	if err != nil {
++		return sum, err
++	}
++	defer f.Close()
++	var fallback [4096]byte
++	buf := fallback[:]
++	if h != nil {
++		if h.looseProof == nil {
++			h.looseProof = make([]byte, 32<<10)
++		}
++		buf = h.looseProof
++	}
++	digest := sha256.New()
++	for {
++		n, e := f.Read(buf)
++		if n > 0 {
++			digest.Write(buf[:n])
++		}
++		if e == io.EOF {
++			digest.Sum(sum[:0])
++			return sum, nil
++		}
++		if e != nil {
++			return sum, e
++		}
++	}
++}
++
+ // casReadSpan returns verified bytes of chunk sum covering [off, off+n) and their offset in it: a
+ // primary copy that spanReadable accepts is read in part, anything else (or a failed block) whole
+ // by casRead.
+@@ -1886,9 +1981,9 @@
+ 	// CAS records: called in stream order with a chunk's offset and length, it
+ 	// returns the digest when exactly that span was read and checked against
+ 	// it. Such a chunk is neither hashed again nor staged; its presence is
+-	// confirmed under a maintenance pin. Only the serial path consults it: a
+-	// pipelined ingest hashes every chunk off the request goroutine, which at
+-	// one client finished DF20's 57 MiB completions sooner than skipping work.
++	// confirmed under a maintenance pin. Serial and pipelined ingest both
++	// resolve the cursor in producer order. Only verified local bytes may
++	// supply this callback.
+ 	known func(off, n int64) ([32]byte, bool)
+ }
+ 
+@@ -2222,6 +2317,7 @@
+ 	defer c.release()
+ 	res := ingestResult{chunks: []chunkRef{}}
+ 	objSum := sha256.New()
++	onlyChunkSHA := false
+ 	var etagSum hash.Hash
+ 	if withMD5 {
+ 		etagSum = md5.New() //nolint:gosec // S3-compatible single-part ETag, not a security use of MD5.
+@@ -2266,12 +2362,20 @@
+ 		}
+ 		res.chunks = append(res.chunks, chunkRef{SHA256: hex.EncodeToString(sum[:]), Length: int64(len(chunk))})
+ 		res.size += int64(len(chunk))
+-		objSum.Write(chunk)
++		if len(res.chunks) == 1 && c.eof && c.start == c.end && !verified {
++			// This view consumed all actual bytes in one freshly hashed chunk.
++			res.objSHA256 = sum
++			onlyChunkSHA = true
++		} else {
++			objSum.Write(chunk)
++		}
+ 		if etagSum != nil {
+ 			etagSum.Write(chunk)
+ 		}
+ 	}
+-	objSum.Sum(res.objSHA256[:0])
++	if !onlyChunkSHA {
++		objSum.Sum(res.objSHA256[:0])
++	}
+ 	if opt.expected != nil && (res.size != opt.expected.Size || res.objSHA256 != opt.expected.SHA) {
+ 		return ingestResult{}, errAuthMismatch
+ 	}
+@@ -2428,17 +2532,20 @@
+ var pipeBufPool = sync.Pool{New: func() any { b := make([]byte, pipeBufBytes); return &b }}
+ 
+ type pipeBatch struct {
+-	pb    *[]byte
+-	buf   []byte
+-	end   int // buf[:end] is covered by whole chunks
+-	cuts  []int
+-	sums  [][32]byte
+-	refs  atomic.Int32
+-	ready chan struct{} // receives once sums are filled
++	pb       *[]byte
++	buf      []byte
++	end      int // buf[:end] is covered by whole chunks
++	cuts     []int
++	sums     [][32]byte
++	verified []bool
++	refs     atomic.Int32
++	ready    chan struct{} // receives once sums are filled
+ }
+ 
+ type ingestPipe struct {
+ 	free     chan *pipeBatch
++	owned    [pipeBuffers]*[]byte
++	leased   int
+ 	objCh    chan *pipeBatch
+ 	md5Ch    chan *pipeBatch
+ 	sumCh    chan *pipeBatch
+@@ -2457,10 +2564,6 @@
+ 		sumCh:   make(chan *pipeBatch, pipeBuffers),
+ 		consume: 2,
+ 	}
+-	for range pipeBuffers {
+-		pb := pipeBufPool.Get().(*[]byte)
+-		p.free <- &pipeBatch{pb: pb, buf: *pb, ready: make(chan struct{}, 1)}
+-	}
+ 	p.hashers.Add(1)
+ 	go p.hashWorker(objSum, p.objCh)
+ 	if etagSum != nil {
+@@ -2476,6 +2579,23 @@
+ 	return p
+ }
+ 
++// Only the producer requests buffers. Reuse a returned buffer first; only
++// grow to the existing cap if all previously leased buffers are still busy.
++func (p *ingestPipe) take() *pipeBatch {
++	select {
++	case b := <-p.free:
++		return b
++	default:
++	}
++	if p.leased == len(p.owned) {
++		return <-p.free
++	}
++	pb := pipeBufPool.Get().(*[]byte)
++	p.owned[p.leased] = pb
++	p.leased++
++	return &pipeBatch{pb: pb, buf: *pb, ready: make(chan struct{}, 1)}
++}
++
+ func (p *ingestPipe) release(b *pipeBatch) {
+ 	if b.refs.Add(-1) == 0 {
+ 		p.free <- b
+@@ -2514,9 +2634,18 @@
+ 				return
+ 			}
+ 			start := 0
+-			for i, c := range b.cuts {
+-				b.sums[i] = sha256.Sum256(b.buf[start:c])
+-				start = c
++			if len(b.verified) == 0 {
++				for i, c := range b.cuts {
++					b.sums[i] = sha256.Sum256(b.buf[start:c])
++					start = c
++				}
++			} else {
++				for i, c := range b.cuts {
++					if !b.verified[i] {
++						b.sums[i] = sha256.Sum256(b.buf[start:c])
++					}
++					start = c
++				}
+ 			}
+ 		})
+ 		b.ready <- struct{}{}
+@@ -2542,8 +2671,17 @@
+ 	p.finish()
+ 	close(p.sumCh)
+ 	p.wg.Wait()
++	// All workers have joined. On a failed read the producer may still own
++	// its buffer; on a failed write the writer may still own queued buffers.
++	// The availability queue is therefore not a complete ownership ledger.
++	for i, pb := range p.owned {
++		if pb != nil {
++			pipeBufPool.Put(pb)
++			p.owned[i] = nil
++		}
++	}
+ 	for len(p.free) > 0 {
+-		pipeBufPool.Put((<-p.free).pb)
++		<-p.free
+ 	}
+ 	if r := p.failed.Load(); r != nil {
+ 		panic(*r)
+@@ -2587,8 +2725,10 @@
+ 			start = c
+ 			fireTestHook(hookBeforeChunkWrite)
+ 			sum := b.sums[i]
+-			if err := sink.Put(sum, chunk); err != nil {
+-				return fmt.Errorf("cas write failed: %w", err)
++			if len(b.verified) == 0 || !b.verified[i] || !s.knownPresent(sum, len(chunk)) {
++				if err := sink.Put(sum, chunk); err != nil {
++					return fmt.Errorf("cas write failed: %w", err)
++				}
+ 			}
+ 			res.chunks = append(res.chunks, chunkRef{SHA256: hex.EncodeToString(sum[:]), Length: int64(len(chunk))})
+ 			res.size += int64(len(chunk))
+@@ -2597,10 +2737,11 @@
+ 		return nil
+ 	}
+ 
++	var dispatched int64
+ 	var tail []byte // uncut bytes after the previous batch's last cut
+ 	eof := false
+ 	for !eof || len(tail) > 0 {
+-		b := <-p.free
++		b := p.take()
+ 		filled := copy(b.buf, tail)
+ 		for !eof && filled < len(b.buf) {
+ 			n, err := r.Read(b.buf[filled:])
+@@ -2624,6 +2765,19 @@
+ 			continue
+ 		}
+ 		b.sums = slices.Grow(b.sums[:0], len(b.cuts))[:len(b.cuts)]
++		b.verified = b.verified[:0]
++		if opt.known != nil {
++			// The internal part reader already verified these bytes. Resolve the
++			// stateful cursor in producer order, before concurrent hash dispatch.
++			b.verified = slices.Grow(b.verified, len(b.cuts))[:len(b.cuts)]
++			start := 0
++			for i, c := range b.cuts {
++				b.sums[i], b.verified[i] = opt.known(dispatched+int64(start), int64(c-start))
++				start = c
++			}
++		}
++		dispatched += int64(b.end)
++
+ 		b.refs.Store(p.consume)
+ 		p.objCh <- b
+ 		if p.md5Ch != nil {
+@@ -3194,7 +3348,7 @@
+ 	}
+ 	sec := io.NewSectionReader(f, int64(indexOff), int64(indexLen))
+ 	if br == nil {
+-		br = bufio.NewReaderSize(sec, 256<<10)
++		br = bufio.NewReaderSize(sec, int(min(uint64(256<<10), indexLen)))
+ 	} else {
+ 		br.Reset(sec)
+ 	}
+@@ -3283,6 +3437,10 @@
+ 		return packInfo{}, nil, err
+ 	}
+ 	defer f.Close()
++	return statOpenedPack(path, f)
++}
++
++func statOpenedPack(path string, f *packFile) (packInfo, []packEntry, error) {
+ 	st, err := f.Stat()
+ 	if err != nil {
+ 		return packInfo{}, nil, err
+@@ -3453,24 +3611,56 @@
+ // and physical scrub. Scrub can continue after damage when the validated index
+ // still establishes the next record boundary.
+ func verifyPackFileReport(path string, accept func(packEntry, []byte, []byte) bool, damaged func(string, int, packEntry, error)) (packInfo, []packEntry, error) {
+-	info, entries, err := statPackFile(path)
++	return verifyPackFileGate(path, nil, accept, damaged)
++}
++
++// The open file used for the bounded index reads is also the body source.
++// Those index reads are positional and do not advance the stream cursor.
++type packVerifyWorkspace151 struct {
++	reader         *bufio.Reader
++	decoded, proof []byte
++}
++
++func verifyPackFileGate(path string, gate func(packInfo, []packEntry) bool, accept func(packEntry, []byte, []byte) bool, damaged func(string, int, packEntry, error)) (packInfo, []packEntry, error) {
++	return verifyPackFileGate151(path, gate, accept, damaged, nil)
++}
++
++func verifyPackFileGate151(path string, gate func(packInfo, []packEntry) bool, accept func(packEntry, []byte, []byte) bool, damaged func(string, int, packEntry, error), ws *packVerifyWorkspace151) (packInfo, []packEntry, error) {
++	f, err := openPackScan(path)
+ 	if err != nil {
+ 		if damaged != nil {
+ 			damaged("pack-layout", -1, packEntry{}, err)
+ 		}
+-		return info, nil, err
++		return packInfo{}, nil, err
+ 	}
+-	f, err := openPackScan(path)
++	defer f.Close()
++	info, entries, err := statOpenedPack(path, f)
+ 	if err != nil {
+ 		if damaged != nil {
+-			damaged("pack-read", -1, packEntry{}, err)
++			damaged("pack-layout", -1, packEntry{}, err)
+ 		}
+ 		return info, nil, err
+ 	}
+-	defer f.Close()
++	if gate != nil && !gate(info, entries) {
++		return info, nil, errPackNeedsRewrite
++	}
+ 	body := sha256.New()
+ 	dicts := fileDictFunc(f, entries)
+-	r := bufio.NewReaderSize(io.TeeReader(io.LimitReader(f, info.size-packFooterSize), body), 1<<20)
++	bodyBytes := info.size - packFooterSize
++	var r *bufio.Reader
++	reader := io.TeeReader(io.LimitReader(f, bodyBytes), body)
++	width := int(min(1<<20, bodyBytes))
++	if ws == nil {
++		r = bufio.NewReaderSize(reader, width)
++	} else {
++		if ws.reader == nil || ws.reader.Size() < width {
++			ws.reader = bufio.NewReaderSize(reader, width)
++		} else {
++			ws.reader.Reset(reader)
++		}
++		r = ws.reader
++		defer r.Reset(nil)
++	}
+ 	if _, err := io.CopyN(io.Discard, r, packHeaderSize); err != nil {
+ 		if damaged != nil {
+ 			damaged("pack-read", -1, packEntry{}, err)
+@@ -3478,8 +3668,10 @@
+ 		return info, nil, fmt.Errorf("pack: reading header: %w", err)
+ 	}
+ 	var want, got [packRecordHeaderSize]byte
+-	payload := make([]byte, maxPackedChunkBytes)
+ 	var decoded []byte
++	if ws != nil {
++		decoded = ws.decoded
++	}
+ 	var firstDamage error
+ 	for i, e := range entries {
+ 		putPackRecordHeader(want[:], e)
+@@ -3499,15 +3691,18 @@
+ 				firstDamage = err
+ 			}
+ 		}
+-		buf := payload[:e.stored]
+-		if _, err := io.ReadFull(r, buf); err != nil {
++		buf, err := previewPackPayload(r, int(e.stored))
++		if err != nil {
+ 			if damaged != nil {
+ 				damaged("record-read", i, e, err)
+ 			}
+ 			return info, nil, fmt.Errorf("pack: record %d payload truncated: %w", i, err)
+ 		}
+-		if e.codec != packCodecRaw && decoded == nil {
+-			decoded = make([]byte, maxPackedChunkBytes)
++		if n := int(e.logical); e.codec != packCodecRaw && len(decoded) < n {
++			decoded = make([]byte, 1<<bits.Len32(uint32(n-1)))
++			if ws != nil {
++				ws.decoded = decoded
++			}
+ 		}
+ 		logical, err := decodePackPayloadD(e.codec, buf, e.logical, e.sha, decoded, dicts, true)
+ 		if err != nil {
+@@ -3519,11 +3714,15 @@
+ 			if firstDamage == nil {
+ 				firstDamage = err
+ 			}
++			_, _ = r.Discard(len(buf)) // Peek established that these bytes are buffered.
+ 			continue
+ 		}
++		// Raw logical output may itself alias buf. The callback consumes both
++		// slices before the next reader operation can invalidate the view.
+ 		if accept != nil && !accept(e, logical, buf) {
+ 			return info, nil, errPackNeedsRewrite
+ 		}
++		_, _ = r.Discard(len(buf))
+ 	}
+ 	if _, err := io.Copy(io.Discard, r); err != nil {
+ 		if damaged != nil {
+@@ -3531,7 +3730,10 @@
+ 		}
+ 		return info, nil, err
+ 	}
+-	if hex.EncodeToString(body.Sum(nil)) != info.id {
++	var sum [sha256.Size]byte
++	var id [sha256.Size * 2]byte
++	hex.Encode(id[:], body.Sum(sum[:0]))
++	if string(id[:]) != info.id {
+ 		err := errors.New("pack: body checksum mismatch")
+ 		if damaged != nil {
+ 			damaged("pack-body", -1, packEntry{}, err)
+@@ -3541,6 +3743,16 @@
+ 	return info, entries, firstDamage
+ }
+ 
++// previewPackPayload matches ReadFull's valid bytes/error distinction, but the
++// returned bytes are only borrowed until the next Reader operation.
++func previewPackPayload(r *bufio.Reader, n int) ([]byte, error) {
++	b, err := r.Peek(n)
++	if err == io.EOF && len(b) != 0 {
++		err = io.ErrUnexpectedEOF
++	}
++	return b, err
++}
++
+ // verifyPackExact gates publication of a pack this process has just written
+ // with only raw records. It proves the file is byte-for-byte the pack the
+ // writer meant to emit, which is what verifyPackFile's body re-hash proves
+@@ -3558,7 +3770,16 @@
+ // other codec must use verifyPackFile. Payload runs are checked on several
+ // goroutines. Memory is one read buffer per goroutine.
+ func verifyPackExact(path string, entries []packEntry, bodySHA [32]byte) (packInfo, error) {
+-	info, got, err := statPackFile(path)
++	return verifyPackExactIndex(path, entries, bodySHA, nil)
++}
++
++// verifyPackExactIndex may borrow the writer's immutable encoded index.
++// It still compares every byte read back, in a fixed-size scratch window.
++func checkOpenedRawPackLedgerSlow(path string, f *packFile, entries []packEntry, bodySHA [32]byte) (packInfo, error) {
++	var info packInfo
++	var got []packEntry
++	var err error
++	info, got, err = statOpenedPack(path, f)
+ 	if err != nil {
+ 		return info, err
+ 	}
+@@ -3570,40 +3791,138 @@
+ 			return info, errors.New("pack: staged index disagrees with the records written")
+ 		}
+ 	}
++	return info, nil
++}
++
++var errRawPackLedgerFallback = errors.New("pack: compare unexpected raw ledger with the general validator")
++
++// checkOpenedRawPackLedger validates the same index through the same descriptor.
++// No row is borrowed from the writer until it compared equal.
++func checkOpenedRawPackLedger(path string, f *packFile, entries []packEntry, expected [32]byte) (packInfo, error) {
++	if len(entries) > 1<<19 {
++		return checkOpenedRawPackLedgerSlow(path, f, entries, expected)
++	}
++	st, e := f.Stat()
++	if e != nil {
++		return packInfo{}, e
++	}
++	info := packInfo{path: path, size: st.Size()}
++	var countMatches bool
++	var slots []uint32
++	body, e := scanPackLayout(f, st.Size(), nil, func(n uint64) {
++		countMatches = n == uint64(len(entries))
++		if !countMatches {
++			return
++		}
++		info.records = int(n)
++		// Keep occupancy below one third for irregular as well as power-of-two packs.
++		slots = make([]uint32, 1<<bits.Len(uint(3*n)))
++	}, func(i uint64, e *packEntry) error {
++		if !countMatches || i >= uint64(len(entries)) || *e != entries[i] || e.codec != packCodecRaw {
++			return errRawPackLedgerFallback
++		}
++		mask := uint64(len(slots) - 1)
++		key := binary.BigEndian.Uint64(e.sha[:8])
++		k := ((key * 0x9e3779b97f4a7c15) >> 1) & mask
++		// Every occupied slot points to an earlier writer row already
++		// matched against disk. Limit the work of unusual prefix clusters;
++		// the general validator is the exact fallback, not an acceptance rule.
++		for probes := 0; ; probes, k = probes+1, (k+1)&mask {
++			if probes == 32 {
++				return errRawPackLedgerFallback
++			}
++			if slots[k] == 0 {
++				slots[k] = uint32(i) + 1
++				break
++			}
++			if entries[slots[k]-1].sha == e.sha {
++				return fmt.Errorf("pack: index entry %d repeats chunk %x", i, e.sha)
++			}
++		}
++		info.count(e)
++		return nil
++	})
++	if e == errRawPackLedgerFallback {
++		return checkOpenedRawPackLedgerSlow(path, f, entries, expected)
++	}
++	if e != nil {
++		return packInfo{}, e
++	}
++	info.id = hex.EncodeToString(body[:])
++	if body != expected || !countMatches {
++		return info, errors.New("pack: staged index disagrees with the records written")
++	}
++	return info, nil
++}
++
++func verifyPackExactIndex(path string, entries []packEntry, bodySHA [32]byte, index []byte) (packInfo, error) {
+ 	f, err := openPackScan(path)
+ 	if err != nil {
+-		return info, err
++		return packInfo{}, err
+ 	}
+ 	defer f.Close()
++	info, err := checkOpenedRawPackLedger(path, f, entries, bodySHA)
++	if err != nil {
++		return info, err
++	}
+ 
+ 	// Fixed regions.
+ 	indexOff := uint64(packHeaderSize)
+ 	if n := len(entries); n > 0 {
+ 		indexOff = entries[n-1].off + uint64(entries[n-1].stored)
+ 	}
+-	index := make([]byte, len(entries)*packIndexEntrySize)
+-	for i, e := range entries {
+-		putPackIndexEntry(index[i*packIndexEntrySize:], e)
+-	}
+-	fixed := []struct {
+-		name string
+-		off  int64
+-		want []byte
+-	}{{"header", 0, make([]byte, packHeaderSize)}, {"index", int64(indexOff), index}, {"footer", int64(indexOff) + int64(len(index)), make([]byte, packFooterSize)}}
+-	putPackHeader(fixed[0].want)
+-	putPackFooter(fixed[2].want, uint64(len(entries)), indexOff, bodySHA, crc32.Checksum(index, packCRC))
+-	if info.size != fixed[2].off+packFooterSize {
++	indexBytes := len(entries) * packIndexEntrySize
++	footerOff := int64(indexOff) + int64(indexBytes)
++	if info.size != footerOff+packFooterSize {
+ 		return info, errors.New("pack: staged file length is wrong")
+ 	}
+-	for _, r := range fixed {
+-		have := make([]byte, len(r.want))
+-		if _, err := f.ReadAt(have, r.off); err != nil {
+-			return info, fmt.Errorf("pack: re-reading staged %s: %w", r.name, err)
++	if index != nil && len(index) != indexBytes {
++		return info, errors.New("pack: staged index disagrees with the records written")
++	}
++	const indexRows = (32 << 10) / packIndexEntrySize
++	scratch := make([]byte, max(packFooterSize, min(indexBytes, indexRows*packIndexEntrySize)))
++	checkFixed := func(name string, off int64, want []byte) error {
++		have := scratch[:len(want)]
++		if _, err := f.ReadAt(have, off); err != nil {
++			return fmt.Errorf("pack: re-reading staged %s: %w", name, err)
++		}
++		if !bytes.Equal(have, want) {
++			return fmt.Errorf("pack: staged %s differs from what was written", name)
++		}
++		return nil
++	}
++	var header [packHeaderSize]byte
++	putPackHeader(header[:])
++	if err := checkFixed("header", 0, header[:]); err != nil {
++		return info, err
++	}
++	var encoded []byte
++	if index == nil {
++		encoded = make([]byte, min(indexBytes, indexRows*packIndexEntrySize))
++	}
++	var crc uint32
++	for lo := 0; lo < len(entries); lo += indexRows {
++		hi := min(len(entries), lo+indexRows)
++		from, to := lo*packIndexEntrySize, hi*packIndexEntrySize
++		var want []byte
++		if index != nil {
++			want = index[from:to]
++		} else {
++			want = encoded[:to-from]
++			for i := lo; i < hi; i++ {
++				putPackIndexEntry(want[(i-lo)*packIndexEntrySize:], entries[i])
++			}
+ 		}
+-		if !bytes.Equal(have, r.want) {
+-			return info, fmt.Errorf("pack: staged %s differs from what was written", r.name)
++		crc = crc32.Update(crc, packCRC, want)
++		if err := checkFixed("index", int64(indexOff)+int64(from), want); err != nil {
++			return info, err
+ 		}
+ 	}
++	var footer [packFooterSize]byte
++	putPackFooter(footer[:], uint64(len(entries)), indexOff, bodySHA, crc)
++	if err := checkFixed("footer", footerOff, footer[:]); err != nil {
++		return info, err
++	}
+ 
+ 	// Record runs of about verifyRunBytes, claimed by a few goroutines.
+ 	const verifyRunBytes = 256 << 10
+@@ -4124,7 +4443,29 @@
+ // buildLocIndexF is buildLocIndex with a filter when asked (section 4c).
+ func buildLocIndexF(recs []locRec, onClash func(prim, rep *locRec), filter bool) *locIndex {
+ 	nb := min(bits.Len(uint(len(recs)/4)), 24)
+-	groupLocRecs(recs, min(nb, locGroupBits))
++	gb := min(nb, locGroupBits)
++	// Two more bits move mid-size inventories into the short-sort path,
++	// while adding at most 96 KiB of temporary partition counters.
++	if len(recs) >= 1<<17 && len(recs) < 1<<18 {
++		gb = min(nb, locGroupBits+2)
++	}
++	groupLocRecs(recs, gb)
++	// A repeated physical copy is uncommon in normal stores. Sample aligned
++	// neighbors only after sorting, so unique inventories keep the ordinary
++	// in-place compaction. A bad estimate affects work, not precedence.
++	const stride = 64
++	if len(recs) >= 8192 {
++		repeats := 0
++		for i := stride; i < len(recs); i += stride {
++			if recs[i-1].sum == recs[i].sum {
++				repeats++
++			}
++		}
++		if repeats*16 >= (len(recs)-1)/stride {
++			return buildRepeatedLocIndex(recs, onClash, filter)
++		}
++	}
++
+ 	ix := &locIndex{shift: uint(32 - nb)}
+ 	w := 0
+ 	for i := range recs {
+@@ -4147,6 +4488,46 @@
+ 	return finishLocIndex(ix, filter)
+ }
+ 
++// buildRepeatedLocIndex prices both arrays exactly before moving rows. This
++// avoids growing dups through several backing arrays and moving primaries
++// twice when a duplicate-heavy level would trim excess capacity anyway.
++func buildRepeatedLocIndex(recs []locRec, onClash func(prim, rep *locRec), filter bool) *locIndex {
++	keep, copies := 0, 0
++	var first *locRec
++	for i := range recs {
++		r := &recs[i]
++		if first == nil || first.sum != r.sum {
++			keep++
++			first = r
++		} else if first.logical() == r.logical() {
++			copies++
++		}
++	}
++	primaries := recs[:0]
++	if cap(recs)-keep > keep/16+64 {
++		primaries = make([]locRec, 0, keep)
++	}
++	var dups []locRec
++	if copies != 0 {
++		dups = make([]locRec, 0, copies)
++	}
++	for i := range recs {
++		r := &recs[i]
++		n := len(primaries)
++		if n == 0 || primaries[n-1].sum != r.sum {
++			primaries = append(primaries, *r)
++			continue
++		}
++		primary := &primaries[n-1]
++		if primary.logical() == r.logical() {
++			dups = append(dups, *r)
++		} else {
++			onClash(primary, r)
++		}
++	}
++	return finishLocIndex(&locIndex{recs: primaries, dups: dups}, filter)
++}
++
+ // locGroupBits is how many leading digest bits groupLocRecs splits on. Few
+ // enough groups that the permutation streams through cache, so a group is
+ // sorted while still resident.
+@@ -4181,9 +4562,25 @@
+ 	// Every bucket now holds exactly its records: order each (a total order, so
+ 	// the result does not depend on which goroutine sorts which bucket).
+ 	sortGroup := func(b int) {
+-		if g := recs[end[b]:end[b+1]]; len(g) > 1 {
+-			slices.SortFunc(g, func(a, b locRec) int { return cmpLocRec(&a, &b) })
++		g := recs[end[b]:end[b+1]]
++		if len(g) <= 1 {
++			return
+ 		}
++		if len(g) <= 16 {
++			// Shift whole rows once rather than repeatedly swapping them.
++			for i := 1; i < len(g); i++ {
++				if cmpLocRec(&g[i-1], &g[i]) <= 0 {
++					continue
++				}
++				row, j := g[i], i
++				for ; j > 0 && cmpLocRec(&row, &g[j-1]) < 0; j-- {
++					g[j] = g[j-1]
++				}
++				g[j] = row
++			}
++			return
++		}
++		slices.SortFunc(g, func(a, b locRec) int { return cmpLocRec(&a, &b) })
+ 	}
+ 	if len(recs) < 1<<16 {
+ 		for b := range 1 << nb {
+@@ -4765,6 +5162,17 @@
+ // bestMany sets out[i] = best(&sums[i]) for every i, locBatch digests at a
+ // time (len(out) >= len(sums)).
+ func (st *packState) bestMany(sums [][32]byte, out []*locRec) {
++	var ptrs [locBatch]*[32]byte
++	for base := 0; base < len(sums); base += locBatch {
++		n := min(locBatch, len(sums)-base)
++		for i := 0; i < n; i++ {
++			ptrs[i] = &sums[base+i]
++		}
++		st.bestManyPtrs281(ptrs[:n], out[base:base+n])
++	}
++}
++
++func (st *packState) bestManyPtrs281(sums []*[32]byte, out []*locRec) {
+ 	var keys [locBatch]*[32]byte
+ 	var which [locBatch]int
+ 	var got [locBatch]*locRec
+@@ -4776,7 +5184,7 @@
+ 			m := 0
+ 			for k := range n {
+ 				if best[k] == nil || best[k].tier() != tierHot {
+-					keys[m], which[m] = &sums[base+k], k
++					keys[m], which[m] = sums[base+k], k
+ 					m++
+ 				}
+ 			}
+@@ -5663,58 +6071,116 @@
+ 	}
+ 	r := &locRun{id: locRunIDs.Add(1), cache: cache, name: name, f: f, count: int(count), distinct: int(distinct), nb: nb, bytes: size, stats: stats}
+ 	nbk := 1 << nb
+-	br := bufio.NewReaderSize(io.NewSectionReader(f, locRunHeader+int64(count)*locRunRow, size), 1<<20)
+-	raw := make([]byte, int(count)*2+nbk*4)
+-	if _, err := io.ReadFull(br, raw); err != nil {
++	off := locRunHeader + int64(count)*locRunRow
++	br := bufio.NewReaderSize(io.NewSectionReader(f, off, size-off), int(min(size-off, 64<<10)))
++	if err := r.readBounds(br, nbk, binary.LittleEndian.Uint32(hdr[28:])); err != nil {
++		return fail(err)
++	}
++	rows, err := r.readPacks(br, int(np), binary.LittleEndian.Uint32(hdr[32:]))
++	if err != nil {
+ 		return fail(err)
+ 	}
+-	if crc32.Checksum(raw, castagnoliTable) != binary.LittleEndian.Uint32(hdr[28:]) {
+-		return fail(errors.New("fingerprint section checksum mismatch"))
++	if uint64(rows) != count+clashed {
++		return fail(errors.New("pack table does not account for the rows"))
+ 	}
++	return r, nil
++}
++
++// readBounds decodes the persistent fingerprint/bucket section using the
++// reader's buffer as its only serialized scratch. Check every boundary
++// before slicing and preserve checksum failure precedence.
++func (r *locRun) readBounds(br *bufio.Reader, nbk int, want uint32) error {
+ 	r.fps = make([]uint16, r.count)
+-	for i := range r.fps {
+-		r.fps[i] = binary.LittleEndian.Uint16(raw[i*2:])
+-	}
+-	// The table holds every bucket's end: it must be monotone and end at
+-	// count, or a lookup could index past the fingerprints. Within a bucket
+-	// rows are digest-sorted, so the fingerprints ascend.
+ 	r.tbl = make([]uint32, nbk+1)
+-	for b := 1; b <= nbk; b++ {
+-		r.tbl[b] = binary.LittleEndian.Uint32(raw[r.count*2+(b-1)*4:])
+-		if r.tbl[b] < r.tbl[b-1] || !slices.IsSorted(r.fps[r.tbl[b-1]:min(r.tbl[b], uint32(r.count))]) {
+-			return fail(errors.New("bucket table is not monotone"))
++	var crc uint32
++	for start := 0; start < r.count; {
++		n := min(r.count-start, br.Size()/2)
++		p, err := br.Peek(n * 2)
++		if err != nil {
++			return err
+ 		}
++		crc = crc32.Update(crc, castagnoliTable, p)
++		for i := range r.fps[start : start+n] {
++			r.fps[start+i] = binary.LittleEndian.Uint16(p[i*2:])
++		}
++		br.Discard(n * 2)
++		start += n
+ 	}
+-	if r.tbl[nbk] != uint32(r.count) {
+-		return fail(errors.New("bucket table does not cover the rows"))
++	for start := 1; start <= nbk; {
++		n := min(nbk-start+1, br.Size()/4)
++		p, err := br.Peek(n * 4)
++		if err != nil {
++			return err
++		}
++		crc = crc32.Update(crc, castagnoliTable, p)
++		for i := range r.tbl[start : start+n] {
++			r.tbl[start+i] = binary.LittleEndian.Uint32(p[i*4:])
++		}
++		br.Discard(n * 4)
++		start += n
+ 	}
+-	raw = make([]byte, int(np)*locRunPackEntry)
+-	if _, err := io.ReadFull(br, raw); err != nil {
+-		return fail(err)
++	if crc != want {
++		return errors.New("fingerprint section checksum mismatch")
++	}
++	for i, lo := range r.tbl[:nbk] {
++		hi := r.tbl[i+1]
++		if hi < lo || hi > uint32(r.count) || !slices.IsSorted(r.fps[lo:hi]) {
++			return errors.New("bucket table has invalid bounds or order")
++		}
+ 	}
+-	if crc32.Checksum(raw, castagnoliTable) != binary.LittleEndian.Uint32(hdr[32:]) {
+-		return fail(errors.New("pack table checksum mismatch"))
++	if r.tbl[nbk] != uint32(r.count) {
++		return errors.New("bucket table does not cover the rows")
+ 	}
++	return nil
++}
++
++func (r *locRun) readPacks(br *bufio.Reader, count int, want uint32) (int, error) {
++	r.packs = make([]locRunPack, 0, count)
++	var crc uint32
++	var decodeErr error
+ 	rows := 0
+-	for i := range int(np) {
+-		p, err := getLocRunPack(raw[i*locRunPackEntry:])
++	for start := 0; start < count; {
++		n := min(count-start, br.Size()/locRunPackEntry)
++		raw, err := br.Peek(n * locRunPackEntry)
+ 		if err != nil {
+-			return fail(err)
++			return 0, err
++		}
++		crc = crc32.Update(crc, castagnoliTable, raw)
++		if decodeErr == nil {
++			for i := range n {
++				p, err := getLocRunPack(raw[i*locRunPackEntry:])
++				if err != nil {
++					decodeErr = err
++					break
++				}
++				rows += p.rows
++				r.packs = append(r.packs, p)
++			}
+ 		}
+-		rows += p.rows
+-		r.packs = append(r.packs, p)
++		br.Discard(n * locRunPackEntry)
++		start += n
+ 	}
+-	if uint64(rows) != count+clashed {
+-		return fail(errors.New("pack table does not account for the rows"))
++	if crc != want {
++		return 0, errors.New("pack table checksum mismatch")
+ 	}
+-	return r, nil
++	return rows, decodeErr
+ }
+ 
+ // span is the rows of r whose fingerprint matches sum's: [lo, hi).
+ func (r *locRun) span(sum *[32]byte) (uint32, uint32) {
+ 	b, fp := locRunSplit(sum, r.nb)
+ 	lo, end := r.tbl[b], r.tbl[b+1]
+-	at, _ := slices.BinarySearch(r.fps[lo:end], fp)
++	tags := r.fps[lo:end]
++	var at int
++	if len(tags) <= 12 {
++		// A short sorted bucket needs exactly one comparison per tag:
++		// count tags below fp to get the same lower bound as binary search.
++		for _, tag := range tags {
++			at += int((uint32(tag) - uint32(fp)) >> 31)
++		}
++	} else {
++		at, _ = slices.BinarySearch(tags, fp)
++	}
+ 	lo += uint32(at)
+ 	hi := lo
+ 	for hi < end && r.fps[hi] == fp {
+@@ -5925,15 +6391,20 @@
+ }
+ 
+ func (c *runCursor) read() bool {
+-	var row [locRunRow]byte
+ 	for c.next < uint32(c.lv.run.count) {
+ 		i := c.next
+ 		c.next++
+-		if _, err := io.ReadFull(c.br, row[:]); err != nil {
++		row, err := c.br.Peek(locRunRow)
++		if err != nil {
++			if err == io.EOF && len(row) > 0 {
++				err = io.ErrUnexpectedEOF
++			}
+ 			c.err = err
+ 			return false
+ 		}
+-		if err := getLocRunRow(row[:], &c.pend); err != nil {
++		err = getLocRunRow(row, &c.pend)
++		c.br.Discard(locRunRow)
++		if err != nil {
+ 			c.err = err
+ 			return false
+ 		}
+@@ -8663,8 +9134,14 @@
+ 	if err != nil {
+ 		return packInfo{}, 0, 0, err
+ 	}
+-	if w.br == nil {
+-		w.br = bufio.NewReaderSize(nil, 256<<10)
++	// Most small indexes fit in one 8 KiB fill. Only packs whose footer
++	// hint needs more space grow the worker's reusable scan buffer.
++	scanSize := 8 << 10
++	if len(dst) > scanSize/packIndexEntrySize {
++		scanSize = 256 << 10
++	}
++	if w.br == nil || w.br.Size() < scanSize {
++		w.br = bufio.NewReaderSize(nil, scanSize)
+ 	}
+ 	info := packInfo{path: path, size: size, tier: t}
+ 	out := dst
+@@ -9020,10 +9497,71 @@
+ // once per record. It belongs to one goroutine. The handle is only a way to
+ // read bytes: every record is still checked against its header and digest, and
+ // the cache drops the handle whenever the pack snapshot or the pack changes.
++type packProofWindow struct {
++	file     *packFile
++	st       *packState
++	pack     int32
++	start    int64
++	endIndex int
++	data     []byte
++}
++
++type packProofScratch struct {
++	stored  []byte
++	window  *packProofWindow
++	decoded []byte
++}
++
++// Keep at most two 128 KiB scratch bodies (plus the stored header) per proof
++// worker. Larger records still verify through one-shot buffers.
++const packProofScratchLimit = 128 << 10
++
++func packProofBuffer(b *[]byte, size, header int) []byte {
++	payload := size - header
++	if payload > packProofScratchLimit {
++		return make([]byte, size)
++	}
++	if cap(*b) < size {
++		capacity := 4096
++		for capacity < payload {
++			capacity <<= 1
++		}
++		*b = make([]byte, capacity+header)
++	}
++	return (*b)[:size]
++}
++
++// packDataScratch165 is private to a reader that copies each chunk before
++// fetching another. It is never used by callers that retain returned bytes.
++type packDataScratch165 struct {
++	stored, decoded []byte
++	limit           int
++}
++
++func (v *packDataScratch165) buffer(cur *[]byte, size, header int) []byte {
++	payload := size - header
++	if payload > v.limit {
++		return make([]byte, size)
++	}
++	if cap(*cur) < size {
++		capacity := 4096
++		for capacity < payload {
++			capacity <<= 1
++		}
++		*cur = make([]byte, capacity+header)
++	}
++	return (*cur)[:size]
++}
++
+ type packHandles struct {
+-	st   *packState
+-	pack int32
+-	f    *packFile
++	proof       *packProofScratch
++	st          *packState
++	pack        int32
++	f           *packFile
++	looseProof  []byte
++	ordinary165 bool
++	data165     *packDataScratch165
++	expected103 int64
+ }
+ 
+ func (h *packHandles) close() {
+@@ -9053,10 +9591,10 @@
+ 
+ // readPackedT is readPackedH reporting the read to tr.OnRecord (tests and benchmarks).
+ func (st *packState) readPackedT(sum [32]byte, loc packLoc, h *packHandles, tr *packTrace) ([]byte, error) {
+-	return st.readPackedRecord(sum, loc, h, tr, false)
++	return st.readPackedRecord(sum, loc, h, tr, false, nil)
+ }
+ 
+-func (st *packState) readPackedRecord(sum [32]byte, loc packLoc, h *packHandles, tr *packTrace, deferRawHash bool) ([]byte, error) {
++func (st *packState) readPackedRecord(sum [32]byte, loc packLoc, h *packHandles, tr *packTrace, deferRawHash bool, proof *packProofScratch) ([]byte, error) {
+ 	if int(loc.pack) >= len(st.packs) {
+ 		return nil, fmt.Errorf("pack: locator for chunk %x is from a replaced pack set", sum)
+ 	}
+@@ -9074,7 +9612,19 @@
+ 	if tr != nil && tr.OnRecord != nil {
+ 		t0 = time.Now()
+ 	}
+-	buf := make([]byte, packRecordHeaderSize+int(loc.stored))
++	size := packRecordHeaderSize + int(loc.stored)
++	var dataScratch *packDataScratch165
++	if proof == nil && h != nil && h.data165 != nil && loc.logical <= cdcMaxChunkSize && size <= 2*cdcMaxChunkSize {
++		dataScratch = h.data165
++	}
++	var buf []byte
++	if proof != nil {
++		buf = packProofBuffer(&proof.stored, size, packRecordHeaderSize)
++	} else if dataScratch != nil {
++		buf = dataScratch.buffer(&dataScratch.stored, size, packRecordHeaderSize)
++	} else {
++		buf = make([]byte, size)
++	}
+ 	if _, err := f.ReadAt(buf, int64(loc.off)-packRecordHeaderSize); err != nil {
+ 		h.close()
+ 		return nil, fmt.Errorf("pack: reading chunk %x: %w", sum, err)
+@@ -9096,9 +9646,33 @@
+ 		return buf[packRecordHeaderSize:], nil // only a private pack builder may consume these bytes
+ 	}
+ 	// Maintenance and verification read through handles and also prove a blocked record's table.
+-	data, err := decodePackPayloadD(loc.codec, buf[packRecordHeaderSize:], loc.logical, sum, nil, st.dictFor(loc.pack), h != nil)
++	if proof != nil && loc.codec == packCodecBlocked && loc.logical > packProofScratchLimit {
++		err := proveBlockedPayload147(buf[packRecordHeaderSize:], loc.logical, sum, &proof.decoded, st.dictFor(loc.pack))
++		if err != nil && f.refetch(buf, int64(loc.off)-packRecordHeaderSize, func() bool {
++			err = proveBlockedPayload147(buf[packRecordHeaderSize:], loc.logical, sum, &proof.decoded, st.dictFor(loc.pack))
++			return err == nil
++		}) {
++			err = nil
++		}
++		if err != nil {
++			return nil, fmt.Errorf("pack: %w", err)
++		}
++		return nil, nil
++	}
++	var work []byte
++	if proof != nil && (isBlockedCodec(loc.codec) || loc.codec == packCodecDeflate || loc.codec == packCodecPreset) &&
++		loc.logical <= packProofScratchLimit && checkPackLengths(loc.codec, loc.stored, loc.logical) == nil {
++		work = packProofBuffer(&proof.decoded, int(loc.logical), 0)
++	}
++	if dataScratch != nil && (isBlockedCodec(loc.codec) || loc.codec == packCodecDeflate || loc.codec == packCodecPreset) &&
++		checkPackLengths(loc.codec, loc.stored, loc.logical) == nil {
++		work = dataScratch.buffer(&dataScratch.decoded, int(loc.logical), 0)
++	}
++	// Owning a descriptor does not turn a serving read into a maintenance proof.
++	checkBlocks := h != nil && !h.ordinary165
++	data, err := decodePackPayloadD(loc.codec, buf[packRecordHeaderSize:], loc.logical, sum, work, st.dictFor(loc.pack), checkBlocks)
+ 	if err != nil && f.refetch(buf, int64(loc.off)-packRecordHeaderSize, func() bool {
+-		data, err = decodePackPayloadD(loc.codec, buf[packRecordHeaderSize:], loc.logical, sum, nil, st.dictFor(loc.pack), h != nil)
++		data, err = decodePackPayloadD(loc.codec, buf[packRecordHeaderSize:], loc.logical, sum, work, st.dictFor(loc.pack), checkBlocks)
+ 		return err == nil
+ 	}) {
+ 		err = nil
+@@ -9106,9 +9680,40 @@
+ 	if err != nil {
+ 		return nil, fmt.Errorf("pack: %w", err)
+ 	}
++	if proof != nil {
++		return nil, nil
++	}
+ 	return data, nil
+ }
+ 
++// provePackedWindow uses a hint only after regular CAS matched the current
++// sealed record. It has no data-returning form. Anything questionable is
++// always retried by the unmodified single-record read.
++func (st *packState) provePackedWindow(sum [32]byte, loc packLoc, proof *packProofScratch) bool {
++	w := proof.window
++	if w.st != st || w.pack != loc.pack {
++		return false
++	}
++	size := packRecordHeaderSize + int(loc.stored)
++	at := int64(loc.off) - packRecordHeaderSize - w.start
++	if at < 0 || at+int64(size) > int64(len(w.data)) {
++		return false
++	}
++	v := w.data[int(at) : int(at)+size : int(at)+size]
++	var header [packRecordHeaderSize]byte
++	putPackRecordHeader(header[:], packEntry{sha: sum, stored: loc.stored, logical: loc.logical, codec: loc.codec})
++	if [packRecordHeaderSize]byte(v[:packRecordHeaderSize]) != header {
++		return false
++	}
++	var work []byte
++	if (isBlockedCodec(loc.codec) || loc.codec == packCodecDeflate || loc.codec == packCodecPreset) &&
++		loc.logical <= packProofScratchLimit && checkPackLengths(loc.codec, loc.stored, loc.logical) == nil {
++		work = packProofBuffer(&proof.decoded, int(loc.logical), 0)
++	}
++	_, err := decodePackPayloadD(loc.codec, v[packRecordHeaderSize:], loc.logical, sum, work, st.dictFor(loc.pack), true)
++	return err == nil
++}
++
+ // decodePackPayload turns one record's stored payload into its verified
+ // logical bytes. The payload and lengths are untrusted: the codec length
+ // rule is enforced first, a deflate stream must decode to exactly the declared
+@@ -9268,6 +9873,62 @@
+ 	return b, nil
+ }
+ 
++// blockRange148 carries only the requested physical endpoints of a validated
++// blocked-record table. Actual range reads still verify each block digest.
++type blockRange148 struct {
++	lo, hi     int64
++	start, end int
++}
++
++func parseBlockRanges148(codec byte, stored []byte, storedLen int, logical uint32, wanted *blockRange148) (packBlocks, error) {
++	var b packBlocks
++	if len(stored) < packBlockHeader {
++		return b, fmt.Errorf("blocked payload header is truncated (%w)", errChunkCorrupt)
++	}
++	b.log, b.coder, b.dict = stored[0], stored[1], [32]byte(stored[4:36])
++	n := int(binary.LittleEndian.Uint16(stored[2:4]))
++	coder, minBlocks := packCoderDeflate, 2
++	if codec == packCodecNative {
++		coder, minBlocks = packCoderLZRC, 1
++	} else if codec != packCodecBlocked {
++		return b, fmt.Errorf("codec %d is not restartable (%w)", codec, errChunkCorrupt)
++	}
++	if b.log < packBlockMinLog || b.log > packBlockMaxLog || b.coder != coder || n < minBlocks || n != (int(logical)+b.size()-1)>>b.log {
++		return b, fmt.Errorf("blocked payload header is invalid (%w)", errChunkCorrupt)
++	}
++	tbl := packBlockHeader + n*packBlockEntry
++	if len(stored) < tbl {
++		return b, fmt.Errorf("blocked payload table is truncated (%w)", errChunkCorrupt)
++	}
++	first, last := -1, -1
++	if wanted != nil {
++		if wanted.lo < 0 || wanted.hi <= wanted.lo || wanted.hi > int64(logical) {
++			return b, errNoSpan
++		}
++		first, last = int(wanted.lo>>b.log), int((wanted.hi-1)>>b.log)
++	}
++	off := tbl
++	for i := range n {
++		e := stored[packBlockHeader+i*packBlockEntry:]
++		l := binary.LittleEndian.Uint32(e)
++		if i == first {
++			wanted.start = off
++		}
++		if i == last {
++			wanted.end = off + int(l&^packBlockRaw)
++		}
++		lo, hi := b.blockSpan(i, logical)
++		if k := int(l &^ packBlockRaw); l&packBlockRaw != 0 && k != hi-lo || l&packBlockRaw == 0 && (k == 0 || k >= hi-lo) {
++			return b, fmt.Errorf("blocked payload block %d length is invalid (%w)", i, errChunkCorrupt)
++		}
++		off += int(l &^ packBlockRaw)
++	}
++	if off != storedLen {
++		return b, fmt.Errorf("blocked payload blocks do not tile the record (%w)", errChunkCorrupt)
++	}
++	return b, nil
++}
++
+ // decodeBlock decodes block i (payload p, the block's stored bytes) into dst and
+ // checks it against the table when check is set. An LZRC block decodes into win
+ // (the dictionary's length plus the block's, reused across blocks) first.
+@@ -9275,7 +9936,7 @@
+ 	switch {
+ 	case b.lens[i]&packBlockRaw != 0:
+ 		copy(dst, p)
+-	case b.coder == packCoderLZRC && dict.wins != nil && len(dst) <= 1<<nativeBlockLog:
++	case b.coder == packCoderLZRC && len(dict.data) != 0 && dict.wins != nil && len(dst) <= 1<<nativeBlockLog:
+ 		wp := dict.wins.Get().(*[]byte)
+ 		w := (*wp)[:len(dict.data)+len(dst)]
+ 		m := *dict.model
+@@ -9288,20 +9949,27 @@
+ 			return fmt.Errorf("block %d: %w", i, err)
+ 		}
+ 	case b.coder == packCoderLZRC:
+-		if len(win) != len(dict.data)+len(dst) {
+-			win = make([]byte, len(dict.data)+len(dst))
++		prefix := len(dict.data)
++		if prefix == 0 {
++			win = dst // without a dictionary, dst is the complete history window
++		} else {
++			if len(win) != prefix+len(dst) {
++				win = make([]byte, prefix+len(dst))
++			}
++			copy(win, dict.data)
+ 		}
+-		copy(win, dict.data)
+ 		var m lzrcModel
+ 		if dict.model != nil {
+ 			m = *dict.model
+ 		} else {
+ 			m.reset()
+ 		}
+-		if err := lzrcDecode(win, len(dict.data), p, &m); err != nil {
++		if err := lzrcDecode(win, prefix, p, &m); err != nil {
+ 			return fmt.Errorf("block %d: %w", i, err)
+ 		}
+-		copy(dst, win[len(dict.data):])
++		if prefix != 0 {
++			copy(dst, win[prefix:])
++		}
+ 	default:
+ 		if err := inflateExact(dst, p, dict.data); err != nil {
+ 			return fmt.Errorf("block %d is malformed or does not end at the block length (%w)", i, errChunkCorrupt)
+@@ -9335,6 +10003,44 @@
+ 	}}
+ }
+ 
++func proveBlockedPayload147(stored []byte, logical uint32, sum [32]byte, dst *[]byte, lookup packDictFunc) error {
++	codec := byte(packCodecBlocked)
++	if e := checkPackLengths(codec, uint32(len(stored)), logical); e != nil {
++		return fmt.Errorf("chunk %x: %w", sum, e)
++	}
++	b, e := parsePackBlocksCodec(codec, stored, len(stored), logical)
++	if e != nil {
++		return fmt.Errorf("chunk %x: %w", sum, e)
++	}
++	d, e := b.dictBytes(lookup)
++	if e != nil {
++		return fmt.Errorf("chunk %x: %w", sum, e)
++	}
++	h := sha256.New()
++	for i := range b.lens {
++		lo, hi := b.blockSpan(i, logical)
++		p := stored[b.offs[i] : b.offs[i]+int(b.lens[i]&^packBlockRaw)]
++		if b.lens[i]&packBlockRaw != 0 {
++			if sha256.Sum256(p) != b.sums[i] {
++				return fmt.Errorf("chunk %x: block %d is corrupt (%w)", sum, i, errChunkCorrupt)
++			}
++			h.Write(p)
++			continue
++		}
++		buf := packProofBuffer(dst, hi-lo, 0)
++		if e := b.decodeBlock(i, p, d, buf, true, nil); e != nil {
++			return fmt.Errorf("chunk %

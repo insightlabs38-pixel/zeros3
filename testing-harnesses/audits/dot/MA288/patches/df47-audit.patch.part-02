@@ -1,0 +1,1479 @@
+	minWidth := len(servedRecHead) + 64 + len(servedRecMid) + 3 // digit, brace, comma
++	est := (end + 1) / minWidth
+ 	sums, ends = make([]byte, 0, 32*est), make([]int64, 0, est)
+ 	var total int64
+ 	if data[p] == ']' {
+@@ -15293,6 +16550,18 @@
+ 			return sm, sm.check()
+ 		}
+ 	}
++	if bytes.HasPrefix(data, []byte(manifestBinMagic)) {
++		// The normal binary decoder validates the complete record and copies
++		// each digest once into cache-owned storage without transient hex.
++		sm := &servedManifest{sha: sha}
++		man, err := decodeBinaryManifestFields262(data, false, sm)
++		if err != nil {
++			return nil, fmt.Errorf("manifest %s is corrupt: %w", id, err)
++		}
++		sm.man = man
++		sm.charge()
++		return sm, nil
++	}
+ 	var man manifestV1
+ 	if err := unmarshalManifest(data, &man); err != nil {
+ 		return nil, fmt.Errorf("manifest %s is corrupt: %w", id, err)
+@@ -15304,11 +16573,12 @@
+ // hash to wantSHA (the digest the journal recorded), and decodes it. It never
+ // consults the cache and is what a cache miss runs.
+ func (s *Store) loadServedManifest(id string, wantSHA [32]byte) (*servedManifest, error) {
+-	data, err := s.loadManifestBytes(id, wantSHA)
++	checked := false
++	data, err := s.loadManifestBytesProof271(id, wantSHA, nil, &checked)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("%w: %v", errManifestUnavailable, err)
+ 	}
+-	if sha256.Sum256(data) != wantSHA {
++	if !checked && sha256.Sum256(data) != wantSHA {
+ 		return nil, fmt.Errorf("%w: manifest %s hash mismatch", errManifestUnavailable, id)
+ 	}
+ 	sm, err := parseServedManifest(data, id, wantSHA)
+@@ -15448,6 +16718,7 @@
+ 
+ type mcFlight struct {
+ 	done chan struct{}
++	gen  uint64
+ 	sm   *servedManifest
+ 	err  error
+ }
+@@ -15491,7 +16762,7 @@
+ 		sh.removeLocked(e)
+ 		sh.revalidations.Add(1)
+ 	}
+-	if f := sh.flights[sha]; f != nil {
++	if f := sh.flights[sha]; f != nil && f.gen == sh.gen {
+ 		sh.mu.Unlock()
+ 		<-f.done
+ 		if f.err == nil && f.sm.man.ManifestUUID == id {
+@@ -15502,7 +16773,7 @@
+ 		}
+ 		return load() // same digest, different name: the namespace is inconsistent; do not share
+ 	}
+-	f := &mcFlight{done: make(chan struct{})}
++	f := &mcFlight{done: make(chan struct{}), gen: sh.gen}
+ 	sh.flights[sha] = f
+ 	gen := sh.gen
+ 	sh.mu.Unlock()
+@@ -15515,7 +16786,9 @@
+ 				err = fmt.Errorf("manifest load panicked: %v", p)
+ 			}
+ 			sh.mu.Lock()
+-			delete(sh.flights, sha)
++			if sh.flights[sha] == f {
++				delete(sh.flights, sha)
++			}
+ 			if err == nil && sm != nil && sm.man.ManifestUUID == id { // a mismatched name is served but never kept
+ 				ev, _, stale, over := sh.insertLocked(sha, sm, sm.cost, gen)
+ 				sh.evictions.Add(ev)
+@@ -16338,7 +17611,11 @@
+ 	}
+ 	var applyErr error
+ 	var group []byte
+-	r := bufio.NewReaderSize(io.NewSectionReader(f, pos.end, end-pos.end), journalReadBuffer)
++	remaining := end - pos.end
++	// Preserve a full header window, but a small log cannot use the
++	// normal read-ahead capacity.
++	buffer := int(min(int64(journalReadBuffer), max(int64(journalGroupBegin), remaining)))
++	r := bufio.NewReaderSize(io.NewSectionReader(f, pos.end, remaining), buffer)
+ 	for pos.end < end {
+ 		h, err := r.Peek(journalGroupBegin)
+ 		if err != nil && err != io.EOF {
+@@ -17260,7 +18537,9 @@
+ // validate, describing it in Damage. err is only for I/O failures. Reads never
+ // allocate more than the range holds.
+ func scanJournalRange(f io.ReaderAt, start, end int64, previous uint64, keep bool, apply func(journalRecord) error) (sc journalScan, applyErr, err error) {
+-	r := bufio.NewReaderSize(io.NewSectionReader(f, start, end-start), journalReadBuffer)
++	remaining := end - start
++	buffer := int(min(int64(journalReadBuffer), max(int64(journalHeaderSize), remaining)))
++	r := bufio.NewReaderSize(io.NewSectionReader(f, start, remaining), buffer)
+ 	offset, lastSeq := start, previous
+ 	sc.Size = end
+ 	var hdr [journalHeaderSize]byte
+@@ -18792,15 +20071,16 @@
+ 
+ // nsGen is one generation file shared by its object and history tables.
+ type nsGen struct {
+-	f       *os.File
+-	id      uint64
+-	refs    atomic.Int64
+-	cache   *nsPageCache
+-	strs    []string
+-	meta    nsMeta
+-	reads   atomic.Int64 // pages read on demand (the open check is not counted)
+-	hashSt  []byte
+-	private bool
++	fileBody159 int64
++	f           *os.File
++	id          uint64
++	refs        atomic.Int64
++	cache       *nsPageCache
++	strs        []string
++	meta        nsMeta
++	reads       atomic.Int64 // pages read on demand (the open check is not counted)
++	hashSt      []byte
++	private     bool
+ }
+ 
+ var nsGenIDs atomic.Uint64
+@@ -19168,24 +20448,30 @@
+ 
+ func (t *nsTable) iter(from string) *nsTableIter {
+ 	it := &nsTableIter{t: t}
++	it.seek(from)
++	return it
++}
++
++func (it *nsTableIter) seek(from string) {
++	t := it.t
++	*it = nsTableIter{t: t, key: it.key[:0]}
+ 	if t == nil || t.pages() == 0 {
+-		return it
++		return
+ 	}
+ 	it.pg = t.pageFor(from)
+ 	if !it.load() {
+-		return it
++		return
+ 	}
+ 	if it.pos, it.err = it.page.startFor(from); it.err != nil {
+-		return it
++		return
+ 	}
+ 	it.key = it.key[:0]
+ 	for it.step() {
+ 		if nsCmpBS(it.key, from) >= 0 {
+-			return it
++			return
+ 		}
+ 	}
+ 	it.advancePage()
+-	return it
+ }
+ 
+ func (it *nsTableIter) load() bool {
+@@ -19299,7 +20585,7 @@
+ 
+ // seek repositions the view at the first live row >= k (k beyond the current row).
+ func (v *nsView[V]) seek(k string) {
+-	v.base = v.base.t.iter(k)
++	v.base.seek(k)
+ 	for _, l := range v.layers {
+ 		l.seek(k)
+ 	}
+@@ -20067,7 +21353,12 @@
+ 		if shared+suffix > metaPageKeyMax || keyBytes > metaPageKeyBudget {
+ 			return 0, nil, errors.New("metadata page key expansion exceeds its limit")
+ 		}
+-		key := append(bytes.Clone(last[:shared]), r.take(suffix)...)
++		// Materialize the entire owned key once. Take the suffix before
++		// checking r.err just as before; no borrowed input escapes.
++		tail := r.take(suffix)
++		key := make([]byte, shared+len(tail))
++		copy(key, last[:shared])
++		copy(key[shared:], tail)
+ 		value := r.take(size)
+ 		if r.err != nil || bytes.Compare(key, last) <= 0 {
+ 			return 0, nil, errors.New("invalid or unordered metadata row")
+@@ -20241,6 +21532,12 @@
+ }
+ 
+ func walkMetadataTree(root [32]byte, read func([32]byte) ([]byte, error), visit func([]byte, *objectEntry) error) (uint64, int, error) {
++	return walkMetadataTreeHooks177(root, read, visit, nil, nil)
++}
++
++func walkMetadataTreeHooks177(root [32]byte, read func([32]byte) ([]byte, error), visit func([]byte, *objectEntry) error,
++	parse func([32]byte, []byte) (uint8, []metadataPageEntry, error), leaf func([32]byte, []metadataPageEntry) error) (uint64, int, error) {
++
+ 	seen := map[[32]byte]bool{}
+ 	var prior []byte
+ 	var walk func([32]byte, int, []byte) (uint64, error)
+@@ -20256,7 +21553,13 @@
+ 		if sha256.Sum256(data) != sum {
+ 			return 0, errors.New("metadata page digest mismatch")
+ 		}
+-		level, rows, err := decodeMetadataPage(data)
++		var level uint8
++		var rows []metadataPageEntry
++		if parse != nil {
++			level, rows, err = parse(sum, data)
++		} else {
++			level, rows, err = decodeMetadataPage(data)
++		}
+ 		if err != nil {
+ 			return 0, err
+ 		}
+@@ -20286,6 +21589,11 @@
+ 			}
+ 			count += n
+ 		}
++		if level == 0 && leaf != nil {
++			if err := leaf(sum, rows); err != nil {
++				return 0, err
++			}
++		}
+ 		return count, nil
+ 	}
+ 	n, err := walk(root, -1, nil)
+@@ -20468,7 +21776,7 @@
+ 		os.Remove(name)
+ 		return nil, "", err
+ 	}
+-	out := &nsFileOut{bw: bufio.NewWriterSize(f, journalReadBuffer), h: sha256.New()}
++	out := &nsFileOut{bw: bufio.NewWriterSize(f, 64<<10), h: sha256.New()}
+ 	if _, err := io.WriteString(out, nsGenMagic); err != nil {
+ 		return fail(err)
+ 	}
+@@ -20630,7 +21938,7 @@
+ 	if err != nil {
+ 		return nil, nil, err
+ 	}
+-	g := &nsGen{f: f, id: nsGenIDs.Add(1), cache: cache, meta: *meta}
++	g := &nsGen{f: f, id: nsGenIDs.Add(1), cache: cache, meta: *meta, fileBody159: body}
+ 	g.strs = g.meta.Strings
+ 	// The history pages follow the object pages: the tables cannot overlap.
+ 	lo := int64(len(nsGenMagic))
+@@ -20697,6 +22005,332 @@
+ 	return end, nil
+ }
+ 
++func scanGeneration159(g *nsGen, r io.ReaderAt, body int64, buffer int, fuse bool) error {
++	h := sha256.New()
++	cursor := int64(0)
++	obj, hist := g.tables()
++	var rows [2]int
++	buckets := map[string]int{}
++	var rowWork, pageWork []byte
++	var fused pageScratch159
++	var structure error
++	var stream io.Reader
++	section := io.NewSectionReader(r, 0, body)
++	var br *bufio.Reader
++	if buffer > 0 {
++		br = bufio.NewReaderSize(section, buffer)
++		stream = br
++	} else {
++		stream = section
++	}
++	unread := func() error { return errors.New("namespace generation: unable to read complete body") }
++	var scratch []byte
++	skip := func(n int64) error {
++		if n < 0 {
++			return errNSCorrupt
++		}
++		if n == 0 {
++			return nil
++		}
++		if scratch == nil {
++			scratch = make([]byte, 128<<10)
++		}
++		got, e := io.CopyBuffer(h, io.LimitReader(stream, n), scratch)
++		cursor += got
++		if e != nil || got != n {
++			return unread()
++		}
++		return nil
++	}
++	for _, t := range []*nsTable{obj, hist} {
++		for i := range t.pages() {
++			if structure != nil {
++				break
++			}
++			off, size := int64(t.dir.Off[i]), int(t.dir.Len[i])
++			if err := skip(off - cursor); err != nil {
++				return err
++			}
++			var b []byte
++			if br != nil && size <= br.Size() {
++				var e error
++				b, e = br.Peek(size)
++				if e != nil {
++					return unread()
++				}
++			} else {
++				if cap(pageWork) < size {
++					pageWork = make([]byte, size)
++				}
++				b = pageWork[:size]
++				if n, e := io.ReadFull(stream, b); e != nil || n != size {
++					return unread()
++				}
++			}
++			h.Write(b)
++			if len(b) < 12 || crc32.Checksum(b[:len(b)-4], castagnoliTable) != binary.LittleEndian.Uint32(b[len(b)-4:]) {
++				structure = errNSCorrupt
++			} else {
++				var next []byte
++				if i+1 < t.pages() {
++					next = t.firstKey(i + 1)
++				}
++				if fuse {
++					var n int
++					n, structure = checkPageRows159(b, t.firstKey(i), next, t.hist, g.strs, &fused, buckets)
++					rows[btoi(t.hist)] += n
++				} else if e := nsValidatePage(b, t.firstKey(i), next); e != nil {
++					structure = e
++				} else {
++					var n int
++					n, structure = nsCheckRows(b, t.hist, g.strs, &rowWork, buckets)
++					rows[btoi(t.hist)] += n
++				}
++			}
++			if br != nil && size <= br.Size() {
++				if n, e := br.Discard(size); n != size || e != nil {
++					return unread()
++				}
++			}
++			cursor += int64(size)
++		}
++	}
++	if e := skip(body - cursor); e != nil {
++		return e
++	}
++	var want, got [sha256.Size]byte
++	if _, err := r.ReadAt(want[:], body); err != nil || !bytes.Equal(want[:], h.Sum(got[:0])) {
++		return errors.New("namespace generation: checksum mismatch")
++	}
++	if structure != nil {
++		return structure
++	}
++	if rows[0] != obj.dir.Rows || rows[1] != hist.dir.Rows {
++		return errors.New("namespace generation: row counts disagree with the pages")
++	}
++	for _, b := range g.meta.Buckets {
++		if buckets[b.Name] != b.Count {
++			return fmt.Errorf("namespace generation: bucket %q has %d rows, the trailer says %d", b.Name, buckets[b.Name], b.Count)
++		}
++		delete(buckets, b.Name)
++	}
++	if len(buckets) != 0 {
++		return errors.New("namespace generation: rows for an unknown bucket")
++	}
++	return nil
++}
++
++func scanParallel159(g *nsGen, r io.ReaderAt, body int64, width int, fuse bool) error {
++	h := sha256.New()
++	br := bufio.NewReaderSize(io.NewSectionReader(r, 0, body), width)
++	cursor := int64(0)
++	obj, hist := g.tables()
++	w := min(runtime.GOMAXPROCS(0), 8)
++	type job struct {
++		t *nsTable
++		i int
++		b []byte
++	}
++	work := make(chan job, 2*w)
++	idle := make(chan []byte, 2*w)
++	for range 2 * w {
++		idle <- nil
++	}
++	var wg sync.WaitGroup
++	var bad atomic.Bool
++	errs := make([]error, w)
++	totals := make([][2]int, w)
++	buckets := make([]map[string]int, w)
++	for i := range w {
++		buckets[i] = map[string]int{}
++		wg.Go(func() {
++			var local []byte
++			var fused pageScratch159
++			for j := range work {
++				if !bad.Load() {
++					var e error
++					n := 0
++					if len(j.b) < 12 || crc32.Checksum(j.b[:len(j.b)-4], castagnoliTable) != binary.LittleEndian.Uint32(j.b[len(j.b)-4:]) {
++						e = errNSCorrupt
++					} else {
++						var next []byte
++						if j.i+1 < j.t.pages() {
++							next = j.t.firstKey(j.i + 1)
++						}
++						if fuse {
++							n, e = checkPageRows159(j.b, j.t.firstKey(j.i), next, j.t.hist, g.strs, &fused, buckets[i])
++						} else if e = nsValidatePage(j.b, j.t.firstKey(j.i), next); e == nil {
++							n, e = nsCheckRows(j.b, j.t.hist, g.strs, &local, buckets[i])
++						}
++					}
++					totals[i][btoi(j.t.hist)] += n
++					if e != nil {
++						errs[i] = e
++						bad.Store(true)
++					}
++				}
++				if cap(j.b) > 1<<20 {
++					j.b = nil
++				}
++				idle <- j.b
++			}
++		})
++	}
++	unread := errors.New("namespace generation: unable to read complete body")
++	var scratch []byte
++	digest := func(n int64) error {
++		if n == 0 {
++			return nil
++		}
++		if n < 0 {
++			return errNSCorrupt
++		}
++		if scratch == nil {
++			scratch = make([]byte, 128<<10)
++		}
++		k, e := io.CopyBuffer(h, io.LimitReader(br, n), scratch)
++		cursor += k
++		if e != nil || k != n {
++			return unread
++		}
++		return nil
++	}
++	scope := func() error {
++		for _, t := range []*nsTable{obj, hist} {
++			for i := range t.pages() {
++				if bad.Load() {
++					return digest(body - cursor)
++				}
++				off, n := int64(t.dir.Off[i]), int(t.dir.Len[i])
++				if e := digest(off - cursor); e != nil {
++					return e
++				}
++				b := <-idle
++				if cap(b) < n {
++					b = make([]byte, n)
++				}
++				b = b[:n]
++				if k, e := io.ReadFull(br, b); k != n || e != nil {
++					return unread
++				}
++				cursor += int64(n)
++				h.Write(b)
++				work <- job{t, i, b}
++			}
++		}
++		return digest(body - cursor)
++	}()
++	close(work)
++	wg.Wait()
++	if scope != nil {
++		return scope
++	}
++	var want, got [sha256.Size]byte
++	if _, e := r.ReadAt(want[:], body); e != nil || !bytes.Equal(want[:], h.Sum(got[:0])) {
++		return errors.New("namespace generation: checksum mismatch")
++	}
++	if e := errors.Join(errs...); e != nil {
++		return e
++	}
++	var rows [2]int
++	count := buckets[0]
++	for i := range w {
++		rows[0] += totals[i][0]
++		rows[1] += totals[i][1]
++		if i == 0 {
++			continue
++		}
++		for k, n := range buckets[i] {
++			count[k] += n
++		}
++	}
++	if rows[0] != obj.dir.Rows || rows[1] != hist.dir.Rows {
++		return errors.New("namespace generation: row counts disagree with the pages")
++	}
++	for _, b := range g.meta.Buckets {
++		if count[b.Name] != b.Count {
++			return fmt.Errorf("namespace generation: bucket %q has %d rows, the trailer says %d", b.Name, count[b.Name], b.Count)
++		}
++		delete(count, b.Name)
++	}
++	if len(count) != 0 {
++		return errors.New("namespace generation: rows for an unknown bucket")
++	}
++	return nil
++}
++
++type pageScratch159 struct{ key, prev, payload []byte }
++
++// checkPageRows159 shares the two row walks but keeps page structure
++// precedence. An early payload error is recorded; the rest of the page
++// is still checked structurally, with immutable bounded views.
++func checkPageRows159(b, first, next []byte, hist bool, strs []string,
++	s *pageScratch159, buckets map[string]int) (int, error) {
++	p, e := nsParsePage(b)
++	if e != nil {
++		return 0, e
++	}
++	want := uint64(binary.LittleEndian.Uint32(b[len(b)-8:]))
++	nr := len(p.restarts) / 4
++	key, prev := s.key[:0], s.prev[:0]
++	var payloadErr error
++	rows, failed := 0, 0
++	var recent string
++	have := false
++	var count int
++	for pos := 0; pos < len(p.rows); rows++ {
++		if rows%nsRestartEvery == 0 {
++			if r := rows / nsRestartEvery; r >= nr || p.restart(r) != pos {
++				return 0, errNSCorrupt
++			}
++			if shared, n := binary.Uvarint(p.rows[pos:]); n < 1 || shared != 0 {
++				return 0, errNSCorrupt
++			}
++			key = key[:0]
++		}
++		var value []byte
++		if pos, key, value, e = p.row(pos, key); e != nil {
++			return 0, e
++		}
++		sep := bytes.IndexByte(key, 0)
++		if sep < 0 || (rows == 0 && !bytes.Equal(key, first)) || (rows > 0 && bytes.Compare(prev, key) >= 0) {
++			return 0, errNSCorrupt
++		}
++		prev = append(prev[:0], key...)
++		if payloadErr != nil {
++			continue
++		}
++		if hist {
++			s.payload, payloadErr = historyRoots(value, s.payload, strs, func([]byte, [32]byte) {})
++		} else {
++			s.payload, _, payloadErr = objectRoot(value, s.payload[:0], strs)
++			if !have || string(key[:sep]) != recent {
++				if have {
++					buckets[recent] += count
++				}
++				recent = string(key[:sep])
++				have = true
++				count = 0
++			}
++			count++
++		}
++		if payloadErr != nil {
++			failed = rows
++		}
++	}
++	s.key, s.prev = key, prev
++	if rows == 0 || uint64(rows) != want || nr != (rows+nsRestartEvery-1)/nsRestartEvery || (next != nil && bytes.Compare(prev, next) >= 0) {
++		return 0, errNSCorrupt
++	}
++	if payloadErr != nil {
++		return failed, payloadErr
++	}
++	if have {
++		buckets[recent] += count
++	}
++	return rows, nil
++}
++
+ func (g *nsGen) tables() (obj, hist *nsTable) {
+ 	return &nsTable{g: g, dir: g.meta.Obj}, &nsTable{g: g, hist: true, dir: g.meta.Hist}
+ }
+@@ -21179,7 +22813,10 @@
+ 			}
+ 		}
+ 	}
+-	todo := make(chan int, len(out))
++	if reuse == len(out) {
++		return out, nil
++	}
++	todo := make(chan int, len(out)-reuse)
+ 	for i := reuse; i < len(out); i++ {
+ 		todo <- i
+ 	}
+@@ -21188,7 +22825,7 @@
+ 	errs := make([]error, 8)
+ 	for w := range min(runtime.GOMAXPROCS(0), 8, max(len(out)-reuse, 1)) {
+ 		wg.Go(func() {
+-			buf := make([]byte, 1<<20)
++			var buf []byte
+ 			for i := range todo {
+ 				off := int64(i) * block
+ 				size := min(block, to-off)
+@@ -21201,9 +22838,15 @@
+ 					size -= tailAt - off
+ 					off = tailAt
+ 				}
+-				if n, err := io.CopyBuffer(h, io.NewSectionReader(f, off, size), buf); err != nil || n != size {
+-					errs[w] = cmp.Or(err, io.ErrUnexpectedEOF)
+-					return
++				if size > 0 {
++					want := int(min(size, 1<<20))
++					if cap(buf) < want {
++						buf = make([]byte, want)
++					}
++					if n, err := io.CopyBuffer(h, io.NewSectionReader(f, off, size), buf[:want]); err != nil || n != size {
++						errs[w] = cmp.Or(err, io.ErrUnexpectedEOF)
++						return
++					}
+ 				}
+ 				h.Sum(out[i][:0])
+ 			}
+@@ -21232,7 +22875,10 @@
+ 		return sum, 0, err
+ 	}
+ 	h := sha256.New()
+-	n, err := io.CopyBuffer(h, io.NewSectionReader(f, 0, end), make([]byte, 1<<20))
++	var n int64
++	if end > 0 {
++		n, err = io.CopyBuffer(h, io.NewSectionReader(f, 0, end), make([]byte, min(end, 1<<20)))
++	}
+ 	if err == nil && n != end {
+ 		err = io.ErrUnexpectedEOF
+ 	}
+@@ -21820,9 +23466,13 @@
+ 	errs := make([]error, 8)
+ 	for w := range min(runtime.GOMAXPROCS(0), 8, len(st.segs)) {
+ 		wg.Go(func() {
+-			buf := make([]byte, 1<<20)
++			var buf []byte
+ 			for s := range todo {
+-				if errs[w] = s.verify(buf); errs[w] != nil {
++				want := int(max(int64(1), min(int64(1<<20), s.meta.Size-sha256.Size)))
++				if cap(buf) < want {
++					buf = make([]byte, min(1<<20, max(want, 2*cap(buf))))
++				}
++				if errs[w] = s.verify(buf[:want]); errs[w] != nil {
+ 					return
+ 				}
+ 				s.mu.Lock()
+@@ -22175,7 +23825,9 @@
+ 	if _, err := tmp.Write(make([]byte, sealSegHeaderSize)); err != nil {
+ 		return m, err
+ 	}
+-	r := bufio.NewReaderSize(io.NewSectionReader(src, start, limit-start), journalReadBuffer)
++	remaining := limit - start
++	buffer := int(min(int64(journalReadBuffer), max(int64(journalHeaderSize), remaining)))
++	r := bufio.NewReaderSize(io.NewSectionReader(src, start, remaining), buffer)
+ 	m = sealSegMeta{Start: start, FirstSeq: prevSeq + 1}
+ 	var idx []sealIndexEntry
+ 	var block bytes.Buffer
+@@ -22264,7 +23916,7 @@
+ 	}
+ 	copy(m.SHA[:], hf.Sum(nil))
+ 	ref := &sealSegRef{meta: m, path: tmp.Name()}
+-	if err := ref.verify(make([]byte, 1<<20)); err != nil {
++	if err := ref.verify(make([]byte, min(1<<20, size))); err != nil {
+ 		return m, err
+ 	}
+ 	got, err := ref.index(store)
+@@ -22596,9 +24248,23 @@
+ 	if err != nil {
+ 		return 0, 0, err
+ 	}
+-	g, verify, err := openNSGen(f, s.ns.cache)
++	g, _, err := openNSGen(f, s.ns.cache)
+ 	if err == nil {
+-		if err = s.nsAdopt(g, journal, verify); err == nil {
++		if err = s.nsAdoptProof159(g, journal, func() error {
++			parallel := len(g.meta.Obj.Off)+len(g.meta.Hist.Off) >= 8 && runtime.GOMAXPROCS(0) > 1
++			for _, p := range [][]uint32{g.meta.Obj.Len, g.meta.Hist.Len} {
++				for _, n := range p {
++					if n > 1<<20 {
++						parallel = false
++						break
++					}
++				}
++			}
++			if !parallel {
++				return scanGeneration159(g, g.f, g.fileBody159, 64<<10, true)
++			}
++			return scanParallel159(g, g.f, g.fileBody159, 64<<10, true)
++		}); err == nil {
+ 			return g.meta.Offset, g.meta.Sequence, nil
+ 		}
+ 	}
+@@ -22638,6 +24304,16 @@
+ }
+ 
+ func (s *Store) nsAdopt(g *nsGen, journal journalReader, verify func() error) error {
++	return s.nsAdoptProof159(g, journal, func() error {
++		if e := verify(); e != nil {
++			return e
++		}
++		return g.check()
++	})
++}
++
++// nsAdoptProof159 receives a complete file-and-page proof callback.
++func (s *Store) nsAdoptProof159(g *nsGen, journal journalReader, verify func() error) error {
+ 	m := &g.meta
+ 	if m.StoreID != s.format.StoreID {
+ 		return errCheckpointForeign
+@@ -22649,9 +24325,7 @@
+ 	var fileErr error
+ 	var wg sync.WaitGroup
+ 	wg.Go(func() {
+-		if fileErr = verify(); fileErr == nil {
+-			fileErr = g.check()
+-		}
++		fileErr = verify()
+ 	})
+ 	blocks, err := journalBlockHashes(journal, m.Offset, nil, 0)
+ 	crc, crcErr := journalLastCRC(journal, m.Offset)
+@@ -23231,10 +24905,13 @@
+ // strIntern shares the backing array of the few strings a journal repeats in
+ // every frame (bucket, content type, reason); a nil intern just copies.
+ type strIntern struct {
+-	m        map[string]string
+-	partPage string
+-	partSize int64
+-	partRefs []chunkRef
++	m                  map[string]string
++	partPage           string
++	partSize           int64
++	partRefs           []chunkRef
++	partWitness167     []partWitness167
++	partWitnessRefs167 int
++	partFiles167       [2][]byte
+ }
+ 
+ func (in *strIntern) get(v []byte) string {
+@@ -24508,12 +26185,27 @@
+ // manifestCreatedAt is an object's creation time, which only its manifest
+ // records. A listing visits many manifests once, so it uses a cached entry when
+ // there is one but never inserts: a scan must not evict the working set.
+-func (s *Store) manifestCreatedAt(obj *objectEntry) (time.Time, error) {
++func (s *Store) manifestCreatedAt(obj *objectEntry, h *packHandles) (time.Time, error) {
+ 	if sm := s.mcache.peek(obj.manifestSHA256, obj.manifestUUID); sm != nil {
+ 		return sm.man.CreatedAt, nil
+ 	}
+-	man, err := s.readVerifiedManifest(obj.manifestUUID, obj.manifestSHA256)
+-	return man.CreatedAt, err
++	data, err := s.loadManifestBytesH(obj.manifestUUID, obj.manifestSHA256, h)
++	if err != nil {
++		return time.Time{}, fmt.Errorf("%w: %v", errManifestUnavailable, err)
++	}
++	var man manifestV1
++	if bytes.HasPrefix(data, []byte(manifestBinMagic)) {
++		man, err = decodeBinaryManifestFields162(data, false)
++	} else {
++		err = unmarshalManifest(data, &man)
++	}
++	if err != nil {
++		return time.Time{}, fmt.Errorf("%w: manifest %s is corrupt: %v", errManifestUnavailable, obj.manifestUUID, err)
++	}
++	if sha256.Sum256(data) != obj.manifestSHA256 {
++		return time.Time{}, fmt.Errorf("%w: manifest %s hash mismatch", errManifestUnavailable, obj.manifestUUID)
++	}
++	return man.CreatedAt, nil
+ }
+ 
+ // HeadObject resolves bucket/key and returns its cached namespace entry
+@@ -26673,6 +28365,16 @@
+ // exists, encoded only to keep the token opaque and to leave room for a
+ // version tag.
+ func encodeContinuationToken(lastKey string) string {
++	const shortInput = 128
++	if len(lastKey) <= shortInput-len(continuationTokenVersion) {
++		var source [shortInput]byte
++		var encoded [172]byte
++		raw := append(source[:0], continuationTokenVersion...)
++		raw = append(raw, lastKey...)
++		out := encoded[:base64.RawURLEncoding.EncodedLen(len(raw))]
++		base64.RawURLEncoding.Encode(out, raw)
++		return string(out)
++	}
+ 	return base64.RawURLEncoding.EncodeToString([]byte(continuationTokenVersion + lastKey))
+ }
+ 
+@@ -28496,6 +30198,144 @@
+ 	return prefix, delimiter, keyMarker, uploadIDMarker, maxUploads, nil
+ }
+ 
++// A bounded, request-local sort uses the locator for ordering hints only.
++type listMetadataLocation163 struct {
++	idx  int
++	pack int32
++	off  uint64
++}
++
++func listMetadataGroup163(s *Store, rows []listedObject) bool {
++	if len(rows) < 64 {
++		return false
++	}
++	st := s.packSnap()
++	packed, hot, shifts := 0, 0, 0
++	for _, start := range [3]int{0, (len(rows) - 8) / 2, len(rows) - 8} {
++		var prior int32 = -1
++		for _, r := range rows[start : start+8] {
++			if s.mcache.peek(r.entry.manifestSHA256, r.entry.manifestUUID) != nil {
++				hot++
++				if hot >= 6 {
++					return false
++				}
++			}
++			if loc, ok := st.lookup(r.entry.manifestSHA256); ok {
++				packed++
++				if prior != -1 && prior != loc.pack {
++					shifts++
++				}
++				prior = loc.pack
++			}
++		}
++	}
++	return packed >= 21 && shifts >= 9
++}
++func (s *Store) renderListContents163(dst []xmlContent, rows []listedObject, enc func(string) string) error {
++	// Bound speculative work even when a whole wide page has scattered keys.
++	const width = 256
++	var handle packHandles
++	var h *packHandles
++	if len(rows) >= 16 {
++		h = &handle
++		defer h.close()
++	}
++	var mask []bool
++	if len(rows) >= 64 && len(s.packSnap().packs) > 1 {
++		// Cheap veto for consistently warm pages; each cold-looking window
++		// still needs its own positive packed-locality evidence.
++		allWarm := true
++		for from := 0; from < len(rows); from += width {
++			r := rows[from].entry
++			if s.mcache.peek(r.manifestSHA256, r.manifestUUID) == nil {
++				allWarm = false
++				break
++			}
++		}
++		if !allWarm {
++			for from := 0; from < len(rows); from += width {
++				to := min(from+width, len(rows))
++				if listMetadataGroup163(s, rows[from:to]) {
++					if mask == nil {
++						mask = make([]bool, (len(rows)+width-1)/width)
++					}
++					mask[from/width] = true
++				}
++			}
++		}
++	}
++	var order []listMetadataLocation163
++	var lastETag, lastQuoted string
++	render := func(i int, stamp time.Time) {
++		obj := rows[i]
++		// Adjacent keys can have the same ETag. Retain just one quoted value for this response.
++		if lastQuoted == "" || lastETag != obj.entry.etag {
++			lastETag = obj.entry.etag
++			lastQuoted = `"` + lastETag + `"`
++		}
++		dst[i] = xmlContent{Key: enc(obj.key), LastModified: iso8601(stamp), ETag: lastQuoted, Size: obj.entry.size, StorageClass: "STANDARD"}
++	}
++	if mask == nil {
++		for i, obj := range rows {
++			t, e := s.manifestCreatedAt(obj.entry, h)
++			if e != nil {
++				return e
++			}
++			render(i, t)
++		}
++		return nil
++	}
++	for from := 0; from < len(rows); from += width {
++		to := min(from+width, len(rows))
++		page := rows[from:to]
++		if !mask[from/width] {
++			for i, obj := range page {
++				t, e := s.manifestCreatedAt(obj.entry, h)
++				if e != nil {
++					return e
++				}
++				render(from+i, t)
++			}
++			continue
++		}
++		order = slices.Grow(order[:0], len(page))[:len(page)]
++		st := s.packSnap()
++		for i, r := range page {
++			pos := listMetadataLocation163{idx: i, pack: -1}
++			if loc, ok := st.lookup(r.entry.manifestSHA256); ok {
++				pos.pack = loc.pack
++				pos.off = loc.off
++			}
++			order[i] = pos
++		}
++		slices.SortFunc(order, func(a, b listMetadataLocation163) int {
++			if x := cmp.Compare(a.pack, b.pack); x != 0 {
++				return x
++			}
++			if x := cmp.Compare(a.off, b.off); x != 0 {
++				return x
++			}
++			return cmp.Compare(a.idx, b.idx)
++		})
++		limit, firstErr := len(page), error(nil)
++		for _, p := range order {
++			if p.idx >= limit {
++				continue
++			}
++			t, e := s.manifestCreatedAt(page[p.idx].entry, h)
++			if e != nil {
++				limit, firstErr = p.idx, e
++				continue
++			}
++			render(from+p.idx, t)
++		}
++		if firstErr != nil {
++			return firstErr
++		}
++	}
++	return nil
++}
++
+ func (srv *Server) handleListObjectsV2(w http.ResponseWriter, bucket, rawQuery string) {
+ 	listType, prefix, delimiter, continuationToken, encodingType, maxKeys, err := parseListObjectsV2Query(rawQuery)
+ 	if err != nil {
+@@ -28544,19 +30384,15 @@
+ 	if page.truncated {
+ 		result.NextContinuationToken = encodeContinuationToken(page.lastConsumedKey)
+ 	}
+-	for _, obj := range page.contents {
+-		createdAt, merr := srv.store.manifestCreatedAt(obj.entry)
+-		if merr != nil {
+-			writeS3Error(w, "InternalError", merr.Error(), "/"+bucket)
+-			return
+-		}
+-		result.Contents = append(result.Contents, xmlContent{
+-			Key:          enc(obj.key),
+-			LastModified: iso8601(createdAt),
+-			ETag:         `"` + obj.entry.etag + `"`,
+-			Size:         obj.entry.size,
+-			StorageClass: "STANDARD",
+-		})
++	if len(page.contents) > 0 {
++		result.Contents = make([]xmlContent, len(page.contents))
++	}
++	if len(page.commonPrefixes) > 0 {
++		result.CommonPrefixes = make([]xmlCommonPrefix, 0, len(page.commonPrefixes))
++	}
++	if e := srv.store.renderListContents163(result.Contents, page.contents, enc); e != nil {
++		writeS3Error(w, "InternalError", e.Error(), "/"+bucket)
++		return
+ 	}
+ 	for _, cp := range page.commonPrefixes {
+ 		result.CommonPrefixes = append(result.CommonPrefixes, xmlCommonPrefix{Prefix: enc(cp)})
+@@ -29121,6 +30957,30 @@
+ 	return hex.EncodeToString(sum[:]), nil
+ }
+ 
++type partWitness167 struct {
++	key  string
++	size int64
++	refs []chunkRef
++}
++
++func readRecipeScratch167(path string, storage *[]byte) ([]byte, error) {
++	f, e := os.Open(path)
++	if e != nil {
++		return nil, e
++	}
++	defer f.Close()
++	if *storage == nil {
++		*storage = make([]byte, journalPartPageLimit+1)
++	}
++	n, e := io.ReadFull(f, *storage)
++	if e == nil {
++		return (*storage)[:n], nil
++	}
++	if e != io.EOF && e != io.ErrUnexpectedEOF {
++		return nil, e
++	}
++	return (*storage)[:n], nil
++}
+ func (s *Store) multipartPageRefs(ref string, inline []chunkRef, size int64) ([]chunkRef, error) {
+ 	if ref == "" {
+ 		return inline, nil
+@@ -29132,6 +30992,19 @@
+ 	if in := s.replayIn; in != nil && in.partPage == ref && in.partSize == size {
+ 		return in.partRefs, nil
+ 	}
++
++	in := s.replayIn
++	var witness []chunkRef
++	if in != nil {
++		for k, w := range in.partWitness167 {
++			if w.key == ref && w.size == size {
++				witness = w.refs
++				copy(in.partWitness167[1:k+1], in.partWitness167[:k])
++				in.partWitness167[0] = w
++				break
++			}
++		}
++	}
+ 	root, err := decodeHexSHA256(ref)
+ 	if err != nil {
+ 		return nil, err
+@@ -29139,7 +31012,17 @@
+ 	dir := filepath.Join(s.root, "journal", journalPartPagesDir)
+ 	read := func(sum [32]byte, want string) ([]byte, int, error) {
+ 		path := filepath.Join(dir, hex.EncodeToString(sum[:]))
+-		body, err := readBoundedFile(path, journalPartPageLimit)
++		var body []byte
++		var err error
++		if in != nil {
++			slot := 0
++			if want == journalPartPageLeaf {
++				slot = 1
++			}
++			body, err = readRecipeScratch167(path, &in.partFiles167[slot])
++		} else {
++			body, err = readBoundedFile(path, journalPartPageLimit)
++		}
+ 		if err != nil {
+ 			return nil, 0, err
+ 		}
+@@ -29157,26 +31040,56 @@
+ 		return nil, err
+ 	}
+ 	var total int64
+-	refs := make([]chunkRef, 0, count)
++	var refs []chunkRef
++	if witness == nil {
++		refs = make([]chunkRef, 0, count)
++	}
++	seen := 0
+ 	for child := range slices.Chunk(children, sha256.Size) {
+ 		body, n, err := read([32]byte(child), journalPartPageLeaf)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		if n != min(count-len(refs), journalPartPageRows) {
++		if n != min(count-seen, journalPartPageRows) {
+ 			return nil, errors.New("multipart page leaf disagrees with index count")
+ 		}
++		seen += n
++		if witness != nil {
++			continue
++		}
+ 		for row := range slices.Chunk(body, journalPartPageRow) {
+ 			length := int64(binary.LittleEndian.Uint32(row[sha256.Size:]))
+ 			total += length
+-			refs = append(refs, chunkRef{SHA256: hex.EncodeToString(row[:sha256.Size]), Length: length})
++			digest := hex.EncodeToString(row[:sha256.Size])
++			refs = append(refs, chunkRef{SHA256: digest, Length: length})
++		}
++	}
++	if witness != nil {
++		// Every root/leaf file above was read and authenticated again.
++		// The cached decode is from these exact bytes at this size.
++		if len(witness) != count || seen != count {
++			return nil, errors.New("multipart page total disagrees with journal part")
+ 		}
++		refs, total = witness, size
+ 	}
+ 	if len(refs) != count || total != size {
+ 		return nil, errors.New("multipart page total disagrees with journal part")
+ 	}
+ 	if in := s.replayIn; in != nil {
+ 		in.partPage, in.partSize, in.partRefs = ref, size, refs
++		if witness == nil && len(refs) <= 1024 {
++			const entries, refsBudget = 48, 12288
++			for len(in.partWitness167) >= entries || in.partWitnessRefs167+len(refs) > refsBudget {
++				k := len(in.partWitness167) - 1
++				in.partWitnessRefs167 -= len(in.partWitness167[k].refs)
++				in.partWitness167[k] = partWitness167{}
++				in.partWitness167 = in.partWitness167[:k]
++			}
++			in.partWitnessRefs167 += len(refs)
++			in.partWitness167 = append(in.partWitness167, partWitness167{})
++			copy(in.partWitness167[1:], in.partWitness167)
++			in.partWitness167[0] = partWitness167{ref, size, refs}
++		}
+ 	}
+ 	return refs, nil
+ }
+@@ -29450,10 +31363,9 @@
+ 
+ // ListPartsPage returns the page of uploadID's parts with part number
+ // strictly greater than partNumberMarker, in ascending part-number order,
+-// capped at maxParts entries. It re-sorts up.parts (a plain map) on every
+-// call rather than maintaining a separate index -- parts-per-upload is
+-// bounded by maxPartNumber (10000) and this mirrors the ordering approach
+-// ListParts and ListMultipartUploads already use, so a page is always
++// capped at maxParts entries. Larger supported maps use transient selection
++// bits and small dense pages may use a bounded direct probe. The authoritative
++// map and lock are unchanged, so a page is always
+ // correct even immediately after a part is replaced (UploadPart overwrites
+ // the map entry in place, so a replaced part number never appears twice).
+ func (s *Store) ListPartsPage(bucket, key, uploadID string, partNumberMarker, maxParts int) (listPartsPage, error) {
+@@ -29466,8 +31378,15 @@
+ 	if maxParts <= 0 {
+ 		return listPartsPage{}, nil
+ 	}
+-	nums := make([]int, 0, len(up.parts))
+-	for n := range up.parts {
++	if len(up.parts) >= 64 {
++		return bitmapPartPage101(up.parts, partNumberMarker, maxParts), nil
++	}
++	return orderedPartPage164(up.parts, partNumberMarker, maxParts), nil
++}
++
++func orderedPartPage164(parts map[int]*multipartPart, partNumberMarker, maxParts int) listPartsPage {
++	nums := make([]int, 0, len(parts))
++	for n := range parts {
+ 		if n > partNumberMarker {
+ 			nums = append(nums, n)
+ 		}
+@@ -29481,12 +31400,77 @@
+ 	}
+ 	page.parts = make([]*multipartPart, len(nums))
+ 	for i, n := range nums {
+-		page.parts[i] = up.parts[n]
++		page.parts[i] = parts[n]
+ 	}
+ 	if page.truncated {
+ 		page.nextPartNumberMarker = nums[len(nums)-1]
+ 	}
+-	return page, nil
++	return page
++}
++
++// A scratch bitmap fits the bounded S3 part-number domain. The map still
++// owns the immutable part records and the store lock still owns the snapshot.
++func bitmapPartPage101(parts map[int]*multipartPart, marker, k int) listPartsPage {
++	var page listPartsPage
++	initialMarker := marker
++	last := 0
++	if marker >= 0 && marker < maxPartNumber && len(parts) >= 1024 && k <= 48 {
++		lo := max(marker+1, 1)
++		for n := lo; n <= maxPartNumber && n-lo < 128; n++ {
++			if part := parts[n]; part != nil {
++				if len(page.parts) == k {
++					page.truncated = true
++					page.nextPartNumberMarker = last
++					return page
++				}
++				if page.parts == nil {
++					page.parts = make([]*multipartPart, 0, k)
++				}
++				page.parts = append(page.parts, part)
++				last = n
++			}
++			marker = n
++		}
++	}
++	var flags [(maxPartNumber + 64) / 64]uint64
++	count := 0
++	for n := range parts {
++		if n > marker {
++			// Preserve the existing slow path for older or directly loaded
++			// states whose part numbers lie outside the public API domain.
++			if n < 1 || n > maxPartNumber {
++				return orderedPartPage164(parts, initialMarker, k)
++			}
++			flags[n>>6] |= uint64(1) << uint(n&63)
++			count++
++		}
++	}
++	room := k - len(page.parts)
++	page.truncated = count > room
++	room = min(room, count)
++	if page.parts == nil {
++		page.parts = make([]*multipartPart, 0, room)
++	}
++	if room > 0 {
++		for i := max(marker+1, 0) >> 6; i < len(flags); i++ {
++			for word := flags[i]; word != 0; word &= word - 1 {
++				n := i*64 + bits.TrailingZeros64(word)
++				page.parts = append(page.parts, parts[n])
++				last = n
++				room--
++				if room == 0 {
++					break
++				}
++			}
++			if room == 0 {
++				break
++			}
++		}
++	}
++	if page.truncated {
++		page.nextPartNumberMarker = last
++	}
++	return page
+ }
+ 
+ // AbortMultipartUpload permanently invalidates uploadID. Its already-
+@@ -29586,42 +31570,78 @@
+ // lexicographically greater than keyMarker, which is exactly the condition
+ // under which some but not all of that group's members already passed the
+ // per-upload keyMarker/uploadIDMarker cursor check below.
++func compareUpload164(a, b *multipartUpload) int {
++	if d := cmp.Compare(a.key, b.key); d != 0 {
++		return d
++	}
++	return cmp.Compare(a.uploadID, b.uploadID)
++}
++
++// firstUploads164 retains the smallest n uploads in an in-place max heap.
++// One additional entry preserves IsTruncated and the last emitted marker.
++func firstUploads164(all []*multipartUpload, n int) []*multipartUpload {
++	h := all[:n]
++	sink := func(i int) {
++		for {
++			left := 2*i + 1
++			if left >= n {
++				break
++			}
++			child := left
++			if right := left + 1; right < n && compareUpload164(h[right], h[left]) > 0 {
++				child = right
++			}
++			if compareUpload164(h[i], h[child]) >= 0 {
++				break
++			}
++			h[i], h[child] = h[child], h[i]
++			i = child
++		}
++	}
++	for i := n/2 - 1; i >= 0; i-- {
++		sink(i)
++	}
++	for _, u := range all[n:] {
++		if compareUpload164(u, h[0]) < 0 {
++			h[0] = u
++			sink(0)
++		}
++	}
++	return h
++}
++
+ func (s *Store) ListMultipartUploads(bucket, prefix, delimiter, keyMarker, uploadIDMarker string, maxUploads int) (listMultipartUploadsPage, error) {
+ 	s.mu.Lock()
+ 	if _, ok := s.buckets[bucket]; !ok {
+ 		s.mu.Unlock()
+ 		return listMultipartUploadsPage{}, errNoSuchBucket
+ 	}
++	if maxUploads <= 0 {
++		s.mu.Unlock()
++		return listMultipartUploadsPage{}, nil
++	}
++	if keyMarker == "" {
++		uploadIDMarker = ""
++	}
+ 	var out []*multipartUpload
+ 	for _, up := range s.uploads {
+-		if up.bucket == bucket && strings.HasPrefix(up.key, prefix) {
++		if up.bucket == bucket && strings.HasPrefix(up.key, prefix) && afterMultipartMarker(up.key, up.uploadID, keyMarker, uploadIDMarker) {
+ 			out = append(out, up)
+ 		}
+ 	}
+ 	s.mu.Unlock()
+-	sort.Slice(out, func(i, j int) bool {
+-		if out[i].key != out[j].key {
+-			return out[i].key < out[j].key
+-		}
+-		return out[i].uploadID < out[j].uploadID
+-	})
+ 
+-	var page listMultipartUploadsPage
+-	if maxUploads <= 0 {
+-		return page, nil
+-	}
+-	if keyMarker == "" {
+-		uploadIDMarker = ""
++	if delimiter == "" && maxUploads < len(out)/4 {
++		out = firstUploads164(out, maxUploads+1)
+ 	}
++	slices.SortFunc(out, compareUpload164)
++	var page listMultipartUploadsPage
+ 
+ 	var lastGroupPrefix string
+ 	haveGroup := false
+ 	var lastKey, lastUploadID string
+ 	haveLast := false
+ 	for _, up := range out {
+-		if !afterMultipartMarker(up.key, up.uploadID, keyMarker, uploadIDMarker) {
+-			continue
+-		}
+ 		remainder := up.key[len(prefix):]
+ 		if delimiter != "" {
+ 			if idx := strings.Index(remainder, delimiter); idx >= 0 {
+@@ -29694,6 +31714,7 @@
+ 	partIdx  int
+ 	chunkIdx int
+ 	cur      []byte
++	handles  packHandles
+ }
+ 
+ // knownPresent pins sum and reports whether a record of length n is present.
+@@ -29752,7 +31773,8 @@
+ 		if err != nil {
+ 			return 0, err
+ 		}
+-		data, err := m.s.casRead(sum)
++		m.handles.expected103 = ref.Length
++		data, err := m.s.casReadH(sum, nil, &m.handles)
+ 		if err != nil {
+ 			return 0, fmt.Errorf("multipart: reading part %d chunk: %w", part.partNumber, err)
+ 		}
+@@ -29857,7 +31879,14 @@
+ 		for _, p := range parts {
+ 			total += p.size
+ 		}
+-		var src io.Reader = &multipartReader{s: s, parts: parts}
++		reader := &multipartReader{s: s, parts: parts}
++		reader.handles.ordinary165 = true
++		scratch := packDataScratch165{limit: cdcMaxChunkSize}
++		if len(parts) > 1 || len(parts[0].chunks) > 1 {
++			reader.handles.data165 = &scratch
++		}
++		defer reader.handles.close()
++		var src io.Reader = reader
+ 		if ck != nil {
+ 			src = io.TeeReader(src, ck)
+ 		}
+@@ -29866,6 +31895,7 @@
+ 			opt.known = (&multipartSpans{parts: parts}).known
+ 		}
+ 		ing, err = s.ingestStream(src, false, opt)
++		reader.handles.close()
+ 		if err != nil {
+ 			return nil, manifestV1{}, fmt.Errorf("multipart: assembling final object failed: %w", err)
+ 		}
+@@ -31341,7 +33371,7 @@
+ 		}
+ 	}
+ 	if deep {
+-		if _, rerr := s.casReadH(sum, nil, h); rerr != nil {
++		if rerr := s.casProofH(sum, nil, h); rerr != nil {
+ 			switch {
+ 			case os.IsNotExist(rerr):
+ 				return "missing", rerr.Error()
+@@ -31362,19 +33392,28 @@
+ func (s *Store) checkChunksParallel(tbl *digestTable, deep bool) []chunkFailure {
+ 	n := tbl.len()
+ 	order := make([]uint32, n)
++	type pos struct {
++		pack, span uint32
++		off        uint64
++	}
++	var where []pos
++	var initial *packState
+ 	for i := range order {
+ 		order[i] = uint32(i)
+ 	}
+ 	if deep && n > 1 {
+-		type pos struct {
+-			pack uint32
+-			off  uint64
+-		}
+-		where := make([]pos, n)
++		where = make([]pos, n)
+ 		st := s.packSnap()
++		if s.hasRemoteBodies() {
++			initial = st
++		}
+ 		for i := range where {
+ 			if loc, ok := st.lookup(tbl.keys[i]); ok {
+-				where[i] = pos{uint32(loc.pack) + 1, loc.off}
++				p := pos{pack: uint32(loc.pack) + 1, off: loc.off}
++				if initial != nil && loc.logical <= packProofScratchLimit && int64(loc.logical) == tbl.lens[i] && !st.packs[loc.pack].open {
++					p.span = uint32(packRecordHeaderSize) + loc.stored
++				}
++				where[i] = p
+ 			}
+ 		}
+ 		slices.SortFunc(order, func(a, b uint32) int {
+@@ -31389,6 +33428,44 @@
+ 	}
+ 	parallelForState(n, maintWorkers(), block, func() *packHandles { return &packHandles{} }, (*packHandles).close,
+ 		func(h *packHandles, k int) {
++			if initial != nil && (h.proof == nil || h.proof.window == nil || k >= h.proof.window.endIndex) {
++				if h.proof != nil && h.proof.window != nil {
++					h.proof.window.st = nil
++				}
++				first := where[order[k]]
++				if testHook == nil && (s.packTrace == nil || s.packTrace.OnRecord == nil) && s.packSnap() == initial && first.span != 0 && remoteBodyAt(initial.packs[where[order[k]].pack-1].path) != nil {
++					lo := int64(first.off) - packRecordHeaderSize
++					hi := lo + int64(first.span)
++					end := k + 1
++					for limit := min(n, (k/block+1)*block); end < limit; end++ {
++						next := where[order[end]]
++						at := int64(next.off) - packRecordHeaderSize
++						if next.pack != first.pack || next.span == 0 || at != hi || at+int64(next.span)-lo > 256<<10 {
++							break
++						}
++						hi = at + int64(next.span)
++					}
++					if end > k+1 {
++						// Warm/cold CAS consults loose copies first. Never issue
++						// a hint for a record that might already have a local copy.
++						safe := k
++						for ; safe < end; safe++ {
++							key := tbl.keys[order[safe]]
++							if s.chunkRetired(key) {
++								break
++							}
++							if _, err := os.Stat(s.chunkPath(key)); !os.IsNotExist(err) {
++								break
++							}
++						}
++						if safe > k+1 {
++							last := where[order[safe-1]]
++							hi = int64(last.off) - packRecordHeaderSize + int64(last.span)
++							h.proofWindowLoad(initial, int32(first.pack-1), lo, hi, safe)
++						}
++					}
++				}
++			}
+ 			i := order[k]
+ 			if kind, detail := s.checkChunk(tbl.keys[i], tbl.lens[i], deep, h); kind != "" {
+ 				mu.Lock()
+@@ -31400,6 +33477,35 @@
+ 	return bad
+ }
+ 
++func (h *packHandles) proofWindowLoad(st *packState, pack int32, lo, hi int64, end int) {
++	f, e := h.open(st, pack)
++	if e != nil {
++		return
++	}
++	if h.proof == nil {
++		h.proof = &packProofScratch{}
++	}
++	if h.proof.window == nil {
++		h.proof.window = &packProofWindow{}
++	}
++	w := h.proof.window
++	n := int(hi - lo)
++	if cap(w.data) < n {
++		size := 64 << 10
++		for size < n {
++			size <<= 1
++		}
++		w.data = make([]byte, size)
++	}
++	w.data = w.data[:n]
++	w.endIndex = end
++	if _, e = f.ReadAt(w.data, lo); e != nil {
++		h.close()
++		return
++	}
++	w.st, w.pack, w.start, w.file = st, pack, lo, f
++}
++
+ // materializeChunkMaps fills the hex-keyed sets that most consumers use from the
+ // binary table (one string per distinct digest, not one per reference).
+ func (r *reachabilityResult) materializeChunkMaps() {
+@@ -32749,25 +34855,30 @@
+ // planPackBatches splits candidates (already in deterministic order) into
+ // packs of at least target bytes; a short tail joins the previous pack, or
+ // is deferred when it is the only data and under min.
++// planPackBatches returns read-only views of contiguous candidate runs.
++// Callers must not mutate cands until the returned plan has been consumed.
+ func planPackBatches(cands []compactCandidate, target, min int64) (batches [][]compactCandidate, deferred []compactCandidate) {
+-	var cur []compactCandidate
++	var lo int
+ 	var curBytes int64
+-	for _, c := range cands {
+-		cur = append(cur, c)
++	for i, c := range cands {
+ 		curBytes += c.size + packRecordHeaderSize
+ 		if curBytes >= target {
+-			batches = append(batches, cur)
+-			cur, curByt

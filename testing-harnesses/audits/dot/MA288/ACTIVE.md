@@ -1,0 +1,3 @@
+# MA288 active: DF47 reconciliation checkpoint
+
+Closed DF47 git 7c4bd2447118b2b93a13da7f05a547a4d17e5515, raw engine 470f6612c0fcc1ef38f19cd246567481fe62288344d4965e71a424d1b7947e10. DF46 audit source through MA286 merged into that source in disposable workspace, candidate raw 19baf36cd93989ae4025d8afaa05af2588d1368ad2dfced52b10ab16b78e6786. Joining the nine patch pieces reapplies byte-identically. Normal DF47 and audit checks, including DF45 exact producer identity, passed; new focused parallel carry/fallback normal test passed. The race and standalone checks are still underway; the DF47 overlay is not yet selected. No change to protected branches.
