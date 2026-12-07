@@ -1,0 +1,49 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -9523,7 +9523,8 @@
+ // previous count did not see (new records, merges). maintPackUsages keeps the per-pack counts of the last pass with
+ // the locator snapshot and transient set they describe, and re-evaluates only those digests: the old contribution
+ // under the old snapshot and liveness, the new under the current ones. Liveness flips come from the live graph,
+-// which records every digest whose count crossed zero (as a parity set). Any retirement, pack-table change, new
++// which records every digest whose count crossed zero (as a parity set). Except for a proven zero-contribution
++// ordinary retirement, a retirement, pack-table change, new
+ // persisted level, graph rebuild or large delta recomputes the counts by the full walk. Usage only plans: the
+ // pass re-derives what to carry from the packs themselves (condemn), so a wrong count could misplan, never delete
+ // a live record; tests compare every incremental count with the full walk.
+@@ -9619,10 +9620,35 @@
+ 	return out
+ }
+ 
++// usageGoneZero permits a cutoff only for previously counted, ordinary packs
++// whose old contribution was identically zero. A dictionary record can be
++// omitted by the usage walk, so a zero tally alone does not cover it.
++func usageGoneZero(c *usageCache, st *packState) bool {
++	if len(st.gone) < len(c.st.gone) || len(c.counts) != len(c.st.packs) {
++		return false
++	}
++	for w, after := range st.gone {
++		var before uint64
++		if w < len(c.st.gone) {
++			before = c.st.gone[w]
++		}
++		if before&^after != 0 {
++			return false // an old gone slot is visible again
++		}
++		for added := after &^ before; added != 0; added &= added - 1 {
++			i := w*64 + bits.TrailingZeros64(added)
++			if i >= len(c.st.packs) || c.st.packs[i].dicts != 0 || c.counts[i] != (usageCount{}) {
++				return false
++			}
++		}
++	}
++	return true
++}
++
+ // usageDelta advances the cached counts to (st, live); false when they must be recomputed.
+ func (s *Store) usageDelta(st *packState, live *liveSet) ([]usageCount, bool) {
+ 	c, g := s.usage, live.g
+-	if c == nil || c.g != g || g.flipC == nil || len(st.packs) < len(c.st.packs) || !slices.Equal(st.gone, c.st.gone) {
++	if c == nil || c.g != g || g.flipC == nil || len(st.packs) < len(c.st.packs) || !slices.Equal(st.gone, c.st.gone) && !usageGoneZero(c, st) {
+ 		return nil, false
+ 	}
+ 	for i := range c.st.packs {

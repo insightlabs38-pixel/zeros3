@@ -1,0 +1,38 @@
+File: native.test
+Build ID: 6d92eb09fcc26f67118e7aaff4ac229fa9073897
+Type: cpu
+Time: 2026-12-07 18:30:52 EST
+Duration: 411.92ms, Total samples = 420ms (101.96%)
+Showing nodes accounting for 170ms, 40.48% of 420ms total
+Showing top 30 nodes out of 133
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      410ms 97.62%  testing.tRunner
+         0     0%     0%      410ms 97.62%  zeros3.(*Store).graphMark
+         0     0%     0%      410ms 97.62%  zeros3.(*Store).markLive
+         0     0%     0%      410ms 97.62%  zeros3.TestMA609PostRetirementAttribution
+         0     0%     0%      410ms 97.62%  zeros3.df49Mark
+         0     0%     0%      410ms 97.62%  zeros3.df49MarkDuring
+         0     0%     0%      350ms 83.33%  zeros3.(*Store).analyzeManifest
+         0     0%     0%      350ms 83.33%  zeros3.(*Store).graphMark.func8
+         0     0%     0%      350ms 83.33%  zeros3.parallelForState[go.shape.*uint8]
+         0     0%     0%      250ms 59.52%  zeros3.(*Store).loadManifestBytesV
+         0     0%     0%      210ms 50.00%  os.ReadFile
+     140ms 33.33% 33.33%      140ms 33.33%  internal/runtime/syscall/linux.Syscall6
+         0     0% 33.33%      140ms 33.33%  syscall.RawSyscall6
+         0     0% 33.33%      120ms 28.57%  os.Open (inline)
+         0     0% 33.33%      120ms 28.57%  os.OpenFile
+         0     0% 33.33%      120ms 28.57%  os.openFileNolog
+      10ms  2.38% 35.71%      120ms 28.57%  runtime.mallocgc
+         0     0% 35.71%       90ms 21.43%  os.ignoringEINTR (inline)
+         0     0% 35.71%       90ms 21.43%  os.open
+         0     0% 35.71%       90ms 21.43%  os.openFileNolog.func1 (inline)
+         0     0% 35.71%       90ms 21.43%  syscall.Open (inline)
+         0     0% 35.71%       90ms 21.43%  syscall.Syscall
+         0     0% 35.71%       90ms 21.43%  syscall.Syscall6
+         0     0% 35.71%       90ms 21.43%  syscall.openat
+         0     0% 35.71%       70ms 16.67%  zeros3.decodeBinaryManifestCore (inline)
+         0     0% 35.71%       70ms 16.67%  zeros3.decodeBinaryManifestRows
+      10ms  2.38% 38.10%       70ms 16.67%  zeros3.decodeBinaryManifestShared338
+      10ms  2.38% 40.48%       50ms 11.90%  runtime.slicebytetostring
+         0     0% 40.48%       50ms 11.90%  runtime.systemstack
+         0     0% 40.48%       40ms  9.52%  os.readFileContents

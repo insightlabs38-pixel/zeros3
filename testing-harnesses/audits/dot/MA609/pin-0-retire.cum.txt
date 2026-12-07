@@ -1,0 +1,38 @@
+File: native.test
+Build ID: 6d92eb09fcc26f67118e7aaff4ac229fa9073897
+Type: cpu
+Time: 2026-12-07 18:30:49 EST
+Duration: 513.03ms, Total samples = 530ms (103.31%)
+Showing nodes accounting for 300ms, 56.60% of 530ms total
+Showing top 30 nodes out of 138
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      530ms   100%  testing.tRunner
+         0     0%     0%      530ms   100%  zeros3.TestMA609PostRetirementAttribution
+         0     0%     0%      530ms   100%  zeros3.df49Mark
+         0     0%     0%      530ms   100%  zeros3.df49MarkDuring
+      10ms  1.89%  1.89%      490ms 92.45%  zeros3.(*Store).graphMark
+         0     0%  1.89%      490ms 92.45%  zeros3.(*Store).markLive
+         0     0%  1.89%      410ms 77.36%  zeros3.(*Store).analyzeManifest
+         0     0%  1.89%      410ms 77.36%  zeros3.(*Store).graphMark.func8
+         0     0%  1.89%      410ms 77.36%  zeros3.parallelForState[go.shape.*uint8]
+         0     0%  1.89%      320ms 60.38%  os.ReadFile
+         0     0%  1.89%      320ms 60.38%  zeros3.(*Store).loadManifestBytesV
+     290ms 54.72% 56.60%      290ms 54.72%  internal/runtime/syscall/linux.Syscall6
+         0     0% 56.60%      280ms 52.83%  syscall.RawSyscall6
+         0     0% 56.60%      180ms 33.96%  syscall.Syscall
+         0     0% 56.60%      140ms 26.42%  os.Open (inline)
+         0     0% 56.60%      140ms 26.42%  os.OpenFile
+         0     0% 56.60%      140ms 26.42%  os.openFileNolog
+         0     0% 56.60%      120ms 22.64%  os.readFileContents
+         0     0% 56.60%      100ms 18.87%  os.(*File).Read
+         0     0% 56.60%      100ms 18.87%  os.ignoringEINTR (inline)
+         0     0% 56.60%      100ms 18.87%  os.open
+         0     0% 56.60%      100ms 18.87%  os.openFileNolog.func1 (inline)
+         0     0% 56.60%      100ms 18.87%  syscall.Open (inline)
+         0     0% 56.60%      100ms 18.87%  syscall.Syscall6
+         0     0% 56.60%      100ms 18.87%  syscall.openat
+         0     0% 56.60%       90ms 16.98%  internal/poll.(*FD).Read
+         0     0% 56.60%       90ms 16.98%  internal/poll.ignoringEINTRIO (inline)
+         0     0% 56.60%       90ms 16.98%  os.(*File).read (inline)
+         0     0% 56.60%       90ms 16.98%  syscall.Read (inline)
+         0     0% 56.60%       90ms 16.98%  syscall.read

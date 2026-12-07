@@ -1,0 +1,38 @@
+File: native.test
+Build ID: 6d92eb09fcc26f67118e7aaff4ac229fa9073897
+Type: cpu
+Time: 2026-12-07 18:30:52 EST
+Duration: 411.92ms, Total samples = 420ms (101.96%)
+Showing nodes accounting for 420ms, 100% of 420ms total
+Showing top 30 nodes out of 133
+      flat  flat%   sum%        cum   cum%
+     140ms 33.33% 33.33%      140ms 33.33%  internal/runtime/syscall/linux.Syscall6
+      40ms  9.52% 42.86%       40ms  9.52%  runtime.tryDeferToSpanScan
+      20ms  4.76% 47.62%       20ms  4.76%  internal/filepathlite.Base
+      10ms  2.38% 50.00%       10ms  2.38%  crypto/internal/fips140/sha256.blockSHANI
+      10ms  2.38% 52.38%       10ms  2.38%  internal/filepathlite.(*lazybuf).append
+      10ms  2.38% 54.76%       10ms  2.38%  internal/runtime/atomic.(*Uint32).CompareAndSwap (inline)
+      10ms  2.38% 57.14%       10ms  2.38%  internal/runtime/gc/scan.scanSpanPackedAVX512
+      10ms  2.38% 59.52%       10ms  2.38%  runtime.(*mcache).nextFree
+      10ms  2.38% 61.90%       10ms  2.38%  runtime.(*mspan).writeHeapBitsSmall
+      10ms  2.38% 64.29%       30ms  7.14%  runtime.entersyscall
+      10ms  2.38% 66.67%       10ms  2.38%  runtime.exitsyscall
+      10ms  2.38% 69.05%      120ms 28.57%  runtime.mallocgc
+      10ms  2.38% 71.43%       20ms  4.76%  runtime.mallocgcSmallNoScanSC4
+      10ms  2.38% 73.81%       10ms  2.38%  runtime.mallocgcSmallNoScanSC6
+      10ms  2.38% 76.19%       20ms  4.76%  runtime.mallocgcSmallNoScanSlowPath
+      10ms  2.38% 78.57%       20ms  4.76%  runtime.mallocgcSmallNoscan
+      10ms  2.38% 80.95%       20ms  4.76%  runtime.mallocgcSmallScanNoHeader
+      10ms  2.38% 83.33%       10ms  2.38%  runtime.memclrNoHeapPointers
+      10ms  2.38% 85.71%       10ms  2.38%  runtime.memmove
+      10ms  2.38% 88.10%       20ms  4.76%  runtime.reentersyscall
+      10ms  2.38% 90.48%       50ms 11.90%  runtime.slicebytetostring
+      10ms  2.38% 92.86%       10ms  2.38%  syscall.ByteSliceFromString
+      10ms  2.38% 95.24%       10ms  2.38%  zeros3.(*binaryManifestReader).uvarint
+      10ms  2.38% 97.62%       70ms 16.67%  zeros3.decodeBinaryManifestShared338
+      10ms  2.38%   100%       10ms  2.38%  zeros3.manifestChunkListID
+         0     0%   100%       10ms  2.38%  bufio.(*Reader).Read
+         0     0%   100%       20ms  4.76%  bufio.NewReaderSize
+         0     0%   100%       10ms  2.38%  crypto/internal/fips140/sha256.(*Digest).Sum
+         0     0%   100%       10ms  2.38%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0%   100%       10ms  2.38%  crypto/internal/fips140/sha256.(*Digest).checkSum

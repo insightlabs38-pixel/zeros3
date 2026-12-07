@@ -1,0 +1,38 @@
+File: native.test
+Build ID: 6d92eb09fcc26f67118e7aaff4ac229fa9073897
+Type: cpu
+Time: 2026-12-07 18:30:48 EST
+Duration: 360.26ms, Total samples = 360ms (99.93%)
+Showing nodes accounting for 190ms, 52.78% of 360ms total
+Showing top 30 nodes out of 130
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      360ms   100%  testing.tRunner
+         0     0%     0%      360ms   100%  zeros3.TestMA609PostRetirementAttribution
+         0     0%     0%      360ms   100%  zeros3.df49Mark
+         0     0%     0%      360ms   100%  zeros3.df49MarkDuring
+      10ms  2.78%  2.78%      350ms 97.22%  zeros3.(*Store).graphMark
+         0     0%  2.78%      350ms 97.22%  zeros3.(*Store).markLive
+      10ms  2.78%  5.56%      270ms 75.00%  zeros3.parallelForState[go.shape.*uint8]
+         0     0%  5.56%      260ms 72.22%  zeros3.(*Store).analyzeManifest
+         0     0%  5.56%      260ms 72.22%  zeros3.(*Store).graphMark.func8
+         0     0%  5.56%      190ms 52.78%  zeros3.(*Store).loadManifestBytesV
+         0     0%  5.56%      180ms 50.00%  os.ReadFile
+     130ms 36.11% 41.67%      130ms 36.11%  internal/runtime/syscall/linux.Syscall6
+         0     0% 41.67%      130ms 36.11%  syscall.RawSyscall6
+      10ms  2.78% 44.44%      120ms 33.33%  syscall.Syscall
+         0     0% 44.44%       90ms 25.00%  os.Open (inline)
+      10ms  2.78% 47.22%       90ms 25.00%  os.OpenFile
+         0     0% 47.22%       80ms 22.22%  os.openFileNolog
+         0     0% 47.22%       70ms 19.44%  runtime.mallocgc
+         0     0% 47.22%       70ms 19.44%  runtime.systemstack
+         0     0% 47.22%       60ms 16.67%  runtime.gcAssistAlloc
+         0     0% 47.22%       60ms 16.67%  runtime.gcAssistAlloc.func2
+         0     0% 47.22%       60ms 16.67%  runtime.gcAssistAlloc1
+         0     0% 47.22%       60ms 16.67%  runtime.gcDrainN
+      10ms  2.78% 50.00%       50ms 13.89%  zeros3.decodeBinaryManifestCore (inline)
+         0     0% 50.00%       50ms 13.89%  zeros3.decodeBinaryManifestRows
+      10ms  2.78% 52.78%       50ms 13.89%  zeros3.replayJournalRange
+         0     0% 52.78%       40ms 11.11%  internal/poll.(*FD).Read
+         0     0% 52.78%       40ms 11.11%  internal/poll.ignoringEINTRIO (inline)
+         0     0% 52.78%       40ms 11.11%  os.(*File).Read
+         0     0% 52.78%       40ms 11.11%  os.(*File).read (inline)

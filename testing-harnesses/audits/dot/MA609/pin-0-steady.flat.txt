@@ -1,0 +1,38 @@
+File: native.test
+Build ID: 6d92eb09fcc26f67118e7aaff4ac229fa9073897
+Type: cpu
+Time: 2026-12-07 18:30:48 EST
+Duration: 360.26ms, Total samples = 360ms (99.93%)
+Showing nodes accounting for 360ms, 100% of 360ms total
+Showing top 30 nodes out of 130
+      flat  flat%   sum%        cum   cum%
+     130ms 36.11% 36.11%      130ms 36.11%  internal/runtime/syscall/linux.Syscall6
+      10ms  2.78% 38.89%       10ms  2.78%  bufio.(*Reader).Read
+      10ms  2.78% 41.67%       10ms  2.78%  crypto/internal/fips140/sha256.blockSHANI
+      10ms  2.78% 44.44%       10ms  2.78%  encoding/hex.Encode (inline)
+      10ms  2.78% 47.22%       10ms  2.78%  hash/crc32.archUpdateCastagnoli
+      10ms  2.78% 50.00%       10ms  2.78%  internal/runtime/maps.(*Iter).Next
+      10ms  2.78% 52.78%       10ms  2.78%  internal/runtime/maps.(*groupsReference).group
+      10ms  2.78% 55.56%       90ms 25.00%  os.OpenFile
+      10ms  2.78% 58.33%       10ms  2.78%  runtime.(*unwinder).resolveInternal
+      10ms  2.78% 61.11%       10ms  2.78%  runtime.findObject
+      10ms  2.78% 63.89%       10ms  2.78%  runtime.heapArenaOf (inline)
+      10ms  2.78% 66.67%       30ms  8.33%  runtime.mallocgcSmallNoScanSlowPath
+      10ms  2.78% 69.44%       10ms  2.78%  runtime.memclrNoHeapPointers
+      10ms  2.78% 72.22%       10ms  2.78%  runtime.reentersyscall
+      10ms  2.78% 75.00%       10ms  2.78%  runtime.scanObject
+      10ms  2.78% 77.78%       10ms  2.78%  runtime.scanObjectsSmall
+      10ms  2.78% 80.56%       10ms  2.78%  runtime.spanClass.sizeclass (inline)
+      10ms  2.78% 83.33%       30ms  8.33%  runtime.tryDeferToSpanScan
+      10ms  2.78% 86.11%      120ms 33.33%  syscall.Syscall
+      10ms  2.78% 88.89%       10ms  2.78%  time.parseRFC3339[go.shape.[]uint8].func1 (inline)
+      10ms  2.78% 91.67%      350ms 97.22%  zeros3.(*Store).graphMark
+      10ms  2.78% 94.44%       50ms 13.89%  zeros3.decodeBinaryManifestCore (inline)
+      10ms  2.78% 97.22%      270ms 75.00%  zeros3.parallelForState[go.shape.*uint8]
+      10ms  2.78%   100%       50ms 13.89%  zeros3.replayJournalRange
+         0     0%   100%       10ms  2.78%  bufio.NewReaderSize (inline)
+         0     0%   100%       10ms  2.78%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0%   100%       10ms  2.78%  crypto/internal/fips140/sha256.block
+         0     0%   100%       10ms  2.78%  crypto/sha256.Sum256
+         0     0%   100%       20ms  5.56%  encoding/hex.EncodeToString (inline)
+         0     0%   100%       10ms  2.78%  hash/crc32.Update (inline)

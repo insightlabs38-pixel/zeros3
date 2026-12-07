@@ -1,0 +1,38 @@
+File: native.test
+Build ID: 6d92eb09fcc26f67118e7aaff4ac229fa9073897
+Type: cpu
+Time: 2026-12-07 18:30:51 EST
+Duration: 460.28ms, Total samples = 460ms (99.94%)
+Showing nodes accounting for 460ms, 100% of 460ms total
+Showing top 30 nodes out of 140
+      flat  flat%   sum%        cum   cum%
+     170ms 36.96% 36.96%      170ms 36.96%  internal/runtime/syscall/linux.Syscall6
+      30ms  6.52% 43.48%       30ms  6.52%  runtime.tryDeferToSpanScan
+      30ms  6.52% 50.00%       30ms  6.52%  runtime.typePointers.next
+      20ms  4.35% 54.35%       20ms  4.35%  cmpbody
+      20ms  4.35% 58.70%       20ms  4.35%  memeqbody
+      10ms  2.17% 60.87%       10ms  2.17%  internal/runtime/atomic.(*UnsafePointer).Load
+      10ms  2.17% 63.04%       10ms  2.17%  runtime.(*mspan).base (inline)
+      10ms  2.17% 65.22%       10ms  2.17%  runtime.(*mspan).markBitsForIndex (inline)
+      10ms  2.17% 67.39%       10ms  2.17%  runtime.(*mspan).specialFindSplicePoint
+      10ms  2.17% 69.57%       10ms  2.17%  runtime.(*pollCache).free
+      10ms  2.17% 71.74%       10ms  2.17%  runtime.addfinalizer
+      10ms  2.17% 73.91%       10ms  2.17%  runtime.asyncPreempt
+      10ms  2.17% 76.09%       10ms  2.17%  runtime.getMCache
+      10ms  2.17% 78.26%       60ms 13.04%  runtime.scanObject
+      10ms  2.17% 80.43%       10ms  2.17%  strings.(*Builder).Grow
+      10ms  2.17% 82.61%       20ms  4.35%  syscall.SetNonblock
+      10ms  2.17% 84.78%       20ms  4.35%  time.Time.appendStrictRFC3339
+      10ms  2.17% 86.96%       10ms  2.17%  time.appendInt
+      10ms  2.17% 89.13%       30ms  6.52%  zeros3.(*locIndex).find
+      10ms  2.17% 91.30%       10ms  2.17%  zeros3.(*locRec).loc
+      10ms  2.17% 93.48%       40ms  8.70%  zeros3.(*packState).best
+      10ms  2.17% 95.65%       30ms  6.52%  zeros3.(*packState).lookup
+      10ms  2.17% 97.83%       20ms  4.35%  zeros3.(*rcTable).find
+      10ms  2.17%   100%       30ms  6.52%  zeros3.scanJournalRange
+         0     0%   100%       10ms  2.17%  bufio.(*Reader).Read
+         0     0%   100%       10ms  2.17%  bufio.NewReaderSize (inline)
+         0     0%   100%       20ms  4.35%  bytes.Compare (inline)
+         0     0%   100%       10ms  2.17%  crypto/internal/fips140/sha256.(*Digest).Reset
+         0     0%   100%       30ms  6.52%  crypto/internal/fips140/sha256.New (inline)
+         0     0%   100%       30ms  6.52%  crypto/sha256.New
