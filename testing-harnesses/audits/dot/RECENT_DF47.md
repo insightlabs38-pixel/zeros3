@@ -46,3 +46,5 @@
 - MA329 extends MA328 with direct immutable relay descriptors for ordered output, occurrence accounting and commit, keeping first-occurrence negotiation rows separate. Selected SHA-256: e086fe9ddd2155ae21de4d8dcdf08d0d39fd80fa5620e217145f04d1cbf27539. Apply [MA329](MA329/patches/selected.patch) after MA328. Apply the test-accessor patch only when rebuilding the associated test tree.
 
 - MA330 extends MA329 with exact no-work replication planning after positive requested equivalence and after empty missing-set proof. Selected SHA-256: 88079eff84c51c4960ceacc5d57d5161b9d845844989f85d0888c0edfd820dc6. Apply [MA330](MA330/patches/selected.patch) after MA329.
+
+- MA331 extends MA330 with an additive identity-only projection for v1 single-object destination lookups. Selected SHA-256: a1e38ecbf9b39003a996c9f16028f77d7048b2c53e52d9ba1998bcbc538fd89d. Apply [MA331](MA331/patches/selected.patch) after MA330. Exists/ETag/identity and manifest verification remain unchanged.

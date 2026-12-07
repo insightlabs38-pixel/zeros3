@@ -1,0 +1,78 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -51945,9 +51945,10 @@
+ // doc comment): a multi-GiB object legitimately has far more than 1024
+ // chunks, and that per-batch negotiate limit doesn't apply here.
+ func (srv *Server) handleSyncDescribeObject(w http.ResponseWriter, r *http.Request) {
+-	bucket := r.URL.Query().Get("bucket")
+-	key := r.URL.Query().Get("key")
+-	version := r.URL.Query().Get("retained-version")
++	query := r.URL.Query()
++	bucket := query.Get("bucket")
++	key := query.Get("key")
++	version := query.Get("retained-version")
+ 	if bucket == "" || key == "" {
+ 		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", "bucket and key query parameters are required")
+ 		return
+@@ -51966,9 +51967,15 @@
+ 		}
+ 		return
+ 	}
+-	chunks := make([]syncChunkDescriptor, len(man.Chunks))
+-	for i, c := range man.Chunks {
+-		chunks[i] = syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length}
++	wantComponents := query.Get("closure") == "1"
++	// Only project the reply, after the exact same verified manifest read.
++	// A closure request always keeps its full descriptor.
++	chunks := []syncChunkDescriptor{}
++	if query.Get("identity-only") != "1" || wantComponents {
++		chunks = make([]syncChunkDescriptor, len(man.Chunks))
++		for i, c := range man.Chunks {
++			chunks[i] = syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length}
++		}
+ 	}
+ 	metadata := make(map[string]string, len(man.Metadata))
+ 	for _, kv := range man.Metadata {
+@@ -51976,7 +51983,6 @@
+ 	}
+ 	var authoritative *authRecord
+ 	components := man.Chunks
+-	wantComponents := r.URL.Query().Get("closure") == "1"
+ 	if srv.store.authMay() {
+ 		if digest, err := decodeHexSHA256(man.ObjectSHA256); err == nil {
+ 			rec, err := srv.store.authLoad(digest)
+@@ -51989,7 +51995,7 @@
+ 		}
+ 	}
+ 	var bases []string
+-	if authoritative != nil && wantComponents && r.URL.Query().Get("closure-bases") == "1" {
++	if authoritative != nil && wantComponents && query.Get("closure-bases") == "1" {
+ 		// The walk starts at this authenticated, named object. The request
+ 		// provides neither an arbitrary digest nor a store-wide query.
+ 		queue := slices.Clone(authoritative.Bases)
+@@ -54001,7 +54007,7 @@
+ // describe a source gets, its object SHA-256, size, content type and
+ // metadata (FB-02 M-A5). It replaces a HEAD, so it costs no extra request.
+ func describeSyncDestination(cfg syncClientConfig) (exists bool, etag string, id syncIdentity, err error) {
+-	d, err := requestSyncDescriptor(cfg, false, false, "")
++	d, err := requestSyncDescriptorProjected331(context.Background(), cfg, false, false, "", true)
+ 	if errors.Is(err, errSyncDescriptorMissing) {
+ 		return false, "", syncIdentity{}, nil
+ 	}
+@@ -55912,7 +55918,16 @@
+ }
+ 
+ func requestSyncDescriptorContext(ctx context.Context, cfg syncClientConfig, components, bases bool, version string) (syncObjectDescriptor, error) {
++	return requestSyncDescriptorProjected331(ctx, cfg, components, bases, version, false)
++}
++
++// Older ZeroS3 peers ignore the additive query option and return normal
++// descriptors, which are decoded and validated in the same way.
++func requestSyncDescriptorProjected331(ctx context.Context, cfg syncClientConfig, components, bases bool, version string, identityOnly bool) (syncObjectDescriptor, error) {
+ 	q := url.Values{"bucket": {cfg.Bucket}, "key": {cfg.Key}}
++	if identityOnly {
++		q.Set("identity-only", "1")
++	}
+ 	if components {
+ 		q.Set("closure", "1")
+ 	}

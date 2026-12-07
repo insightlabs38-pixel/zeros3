@@ -1,0 +1,57 @@
+=== RUN   TestMA331IdentityProjectionRequiresVerifiedManifest
+--- PASS: TestMA331IdentityProjectionRequiresVerifiedManifest (0.03s)
+=== RUN   TestMA331IdentityProjection
+MA331 0 0 0 785967 29448 355
+MA331 0 0 1 835631 31296 355
+MA331 0 0 2 719399 23488 355
+MA331 0 1 1 658068 28584 355
+MA331 0 1 2 771116 29800 355
+MA331 0 1 0 666190 25416 355
+MA331 0 2 2 877864 29568 355
+MA331 0 2 0 772117 25600 355
+MA331 0 2 1 1173984 32088 355
+MA331 0 3 0 921098 30952 355
+MA331 0 3 1 848170 28432 355
+MA331 0 3 2 1229667 28376 355
+MA331 0 4 1 829862 26680 355
+MA331 0 4 2 800159 25384 355
+MA331 0 4 0 676905 26072 355
+MA331 256 0 0 4301444 224456 23400
+MA331 256 0 1 1012229 71816 361
+MA331 256 0 2 4369246 334688 23400
+MA331 256 1 1 1079284 71968 361
+MA331 256 1 2 4089345 331624 23400
+MA331 256 1 0 4230550 218872 23400
+MA331 256 2 2 3964484 340552 23400
+MA331 256 2 0 4714664 340136 23400
+MA331 256 2 1 1079644 66376 361
+MA331 256 3 0 4863965 340192 23400
+MA331 256 3 1 880098 63456 361
+MA331 256 3 2 5446951 225520 23400
+MA331 256 4 1 928369 71104 361
+MA331 256 4 2 4311325 335072 23400
+MA331 256 4 0 4641505 224608 23400
+--- PASS: TestMA331IdentityProjection (0.18s)
+=== RUN   TestAuthorityClosureSyncReplication
+    zeros3_authority_test.go:1372: native upload 15968 bytes, missing CDC payload 1001856
+--- PASS: TestAuthorityClosureSyncReplication (7.96s)
+=== RUN   TestAuthorityReplicationToNewAndOldDestinations
+--- PASS: TestAuthorityReplicationToNewAndOldDestinations (3.22s)
+=== RUN   TestReplicate_DestinationConflict_ConcurrentWriteDuringReplicationRejectedSafely
+--- PASS: TestReplicate_DestinationConflict_ConcurrentWriteDuringReplicationRejectedSafely (0.05s)
+=== RUN   TestReplicate_DestinationConflict_AbsentBecomesPresentDuringReplication
+--- PASS: TestReplicate_DestinationConflict_AbsentBecomesPresentDuringReplication (0.04s)
+=== RUN   TestReplicate_SourceOverwrittenDuringReplicationDoesNotProduceMixedRevision
+--- PASS: TestReplicate_SourceOverwrittenDuringReplicationDoesNotProduceMixedRevision (0.13s)
+=== RUN   TestSnapshotRestore_OneObject
+--- PASS: TestSnapshotRestore_OneObject (0.03s)
+=== RUN   TestSnapshotRestore_MetadataAndContentTypePreserved
+--- PASS: TestSnapshotRestore_MetadataAndContentTypePreserved (0.02s)
+=== RUN   TestSnapshotRestore_ZeroNewCASPayload
+--- PASS: TestSnapshotRestore_ZeroNewCASPayload (0.07s)
+=== RUN   TestSnapshotRestore_ResumeMatchingPriorRestoreIsNoOp
+--- PASS: TestSnapshotRestore_ResumeMatchingPriorRestoreIsNoOp (0.03s)
+=== RUN   TestBulkRestore_UsesBulkAcrossServers
+--- PASS: TestBulkRestore_UsesBulkAcrossServers (0.29s)
+PASS
+ok  	zeros3	13.116s
