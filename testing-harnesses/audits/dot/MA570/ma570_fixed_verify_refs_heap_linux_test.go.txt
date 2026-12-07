@@ -1,0 +1,70 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"reflect"
+	"runtime"
+	"testing"
+	"time"
+)
+
+func TestMA561NativeVerifyRefs(t *testing.T) {
+	fx := os.Getenv("MA551_FIXTURES")
+	if fx == "" {
+		t.Fatal("require previously sealed real key fixtures")
+	}
+	for _, file := range []string{"curl-8.21.0.tar.gz", "nginx-1.28.3.tar.gz"} {
+		for _, snaps := range []int{0, 3} {
+			label := file
+			if snaps > 0 {
+				label += "-snapshots"
+			}
+			t.Run(label, func(t *testing.T) {
+				t.Setenv("ZEROS3_CHUNK_CACHE_MIB", "0")
+				t.Setenv("ZEROS3_MAINT_WORKERS", "1")
+				dir := t.TempDir()
+				mustOK(t, os.CopyFS(dir, os.DirFS(filepath.Join(fx, file))))
+				s := b3Store(t, dir, true)
+				for j := range snaps {
+					entries, e := s.captureSnapshotEntries("obj-primary", "")
+					mustOK(t, e)
+					if len(entries) == 0 {
+						t.Fatal("missing real snapshot roots")
+					}
+					mustOK(t, s.publishSnapshot(snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: fmt.Sprintf("019b8952-3a75-7000-8000-%012d", j+1), CreatedAt: time.Unix(1770000000+int64(j), 0).UTC(), SourceBucket: "obj-primary", Entries: entries}))
+				}
+				rr, e := s.reachabilityScanOpts(reachOpts{deep: true, keepManifests: true})
+				mustOK(t, e)
+				n, roots := len(rr.manifests), rr.SnapshotRootCount
+				if !rr.OK() || n != len(rr.ManifestSHA) || n != rr.ManifestsChecked || n < 1000 || (roots > 0) != (snaps > 0) || rr.HistoricalRootCount == 0 {
+					t.Fatalf("unexpected valid distinct refs=%d uniq=%d checked=%d snapshots=%d hist=%d", n, len(rr.ManifestSHA), rr.ManifestsChecked, roots, rr.HistoricalRootCount)
+				}
+				rr = reachabilityResult{}
+				want, e := s.Verify(true)
+				mustOK(t, e)
+				if !want.OK() {
+					t.Fatal("baseline proof refused")
+				}
+				t.Logf("MA561 cell=%s manifests=%d snapshots=%d objects=%d history=%d chunks=%d", label, n, roots, want.CurrentRootCount, want.HistoricalRootCount, want.ChunksChecked)
+				for c := 0; c < 6; c++ {
+					runtime.GC()
+					var a, b runtime.MemStats
+					runtime.ReadMemStats(&a)
+					pc, st := ma483CPU(t), time.Now()
+					for range 3 {
+						r, e := s.Verify(true)
+						mustOK(t, e)
+						if !reflect.DeepEqual(r, want) {
+							t.Fatal("public proof report changed")
+						}
+					}
+					w, cpu := time.Since(st), ma483CPU(t)-pc
+					runtime.ReadMemStats(&b)
+					t.Logf("MA561 cell=%s cycle=%d runs=3 cpuNS=%d wallNS=%d allocB=%d allocs=%d manifests=%d chunks=%d snapshots=%d", label, c, cpu.Nanoseconds()/3, w.Nanoseconds()/3, (b.TotalAlloc-a.TotalAlloc)/3, (b.Mallocs-a.Mallocs)/3, n, want.ChunksChecked, roots)
+				}
+			})
+		}
+	}
+}

@@ -1,0 +1,5 @@
+# MA570: verify a compact manifest vector with current packed-workspace proof
+
+Start from exact selected MA564. Its worker setup shares a function with MA561, so the old diff fails its context check; use only the explicit composed vector patch and check exact pre-generation digest. Maintain worker cap, fresh physical record reads, independent hashes and same canonical UUID issue order. Regenerate producer identity last.
+
+Retain MA561's two native sealed file cohorts and same repeated real snapshot root counts. Freeze the actual scratch snapshot descriptor IDs and timestamps before comparing so different header bytes cannot affect the A/B; run both pins with same identity and original matching comparator. Test current exact signed and older proof gates, packed source and loose/high-requested-worker controls, one-file build, vet and focused race. A proven allocation gain is necessary but not sufficient if CPU shows persistent material penalties across controls. No claims about production branch or real cloud cost.

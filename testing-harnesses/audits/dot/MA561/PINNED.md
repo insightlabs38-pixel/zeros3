@@ -1,0 +1,5 @@
+# MA561: manifest-vector heap win repeats; CPU remains fixture-sensitive
+
+The same exact paired candidate repeated both physical-logical masks without count, outcome or sizing changes on both real histories and their duplicate snapshot-root controls. Total native proofs including the first panels: 1,296. Allocated heap repeatedly drops about 1.05MB on 11,494 live distinct manifest IDs (curl) and 81.6KB on 1,334 distinct IDs (nginx), about 0.9–2.3% of Verify allocated heap on these fixtures. No broader resident-set claim.
+
+CPU was not uniform. Curl snapshots favored the candidate against both aliases on one pin (0.89–0.92×) and not the other (1.10–1.11×). nginx had a large isolated outlier but the opposite matching history lane was near stock. Preserve the exact patch but do not use these CPU results to advance it alone. MA570 isolates the remaining composition with fixed snapshot generation identity and timestamp, and retains testable independent packed freshness. If the stabilized counterpart still shows repeated material penalties, keep it scope-only. [Pin 0](pin-0.tsv), [pin 1](pin-1.tsv), [raw](pinned-receipts.log.gz.b64).
