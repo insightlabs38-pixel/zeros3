@@ -55,3 +55,5 @@ MA246 extends MA244 with SHA/size-only identity preparation for descriptor-level
 MA247 extends MA246 by removing a verbose-only lookup map from the default inspect summary. Selected SHA-256: `9ca51b414b4a170fda8bd094c8b7bfaca9c7b7af03557b3cac14fc4bc3fccd00`. Apply [MA247](MA247/patches/selected.patch) after MA246. LR156 sorting is an independent, unselected alternative.
 
 MA248 extends MA247 by using reused exact per-prefix maps for large object diffs. Selected SHA-256: `a96d0c3d7cd3ca0cfcb73a7132ce8d6c5468cc8346ee2ed7be2fb2d75929d02e`. Apply [MA248](MA248/patches/selected.patch) after MA247. Keep the reference maps on small or concentrated inputs.
+
+MA249 extends MA248 by treating sharing totals as unavailable when the signed descriptor and reachability responses both name known but different versions. Selected SHA-256: `69d4b3ac640df493398be7b353c1f67ab52f1fa1114c7f2ce6cf1e48a920016d`. Apply [MA249](MA249/patches/selected.patch) after MA248. It does not imply cross-root snapshot isolation.

@@ -1,0 +1,13 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -60837,7 +60837,9 @@
+ 
+ 	reach, rerr := fetchReachability(cfg)
+ 	var rootCountBySHA map[string]int
+-	if rerr == nil {
++	// Reachability is fetched separately and can name a later object
++	// revision. Do not attach its totals to a different descriptor.
++	if rerr == nil && (desc.VersionID == "" || reach.VersionID == "" || desc.VersionID == reach.VersionID) {
+ 		res.SharingAvailable = true
+ 		if wantChunks {
+ 			rootCountBySHA = map[string]int{}

@@ -1,0 +1,73 @@
+package main
+
+import (
+	"net/http"
+	"reflect"
+	"sync"
+	"testing"
+)
+
+type ma249BeforeReach struct {
+	upstream http.RoundTripper
+	before   func()
+	calls    [2]int
+	once     sync.Once
+}
+
+func (r *ma249BeforeReach) RoundTrip(req *http.Request) (*http.Response, error) {
+	if req.URL.Path == zeros3ReachabilityPath {
+		r.calls[1]++
+		r.once.Do(r.before)
+	} else if req.URL.Path == zeros3SyncObjectPath {
+		r.calls[0]++
+	}
+	return r.upstream.RoundTrip(req)
+}
+func TestMA249InspectVersionTransitions(t *testing.T) {
+	srv, cfgOf, closeFn := newInspectTestServer(t)
+	defer closeFn()
+	old := genRandomBytes(249, 3<<20)
+	next := genRandomBytes(250, 6<<20)
+	mustPutObject(t, srv.store, "b", "neighbor", next, "application/octet-stream", nil)
+	for _, verbose := range []bool{false, true} {
+		mustPutObject(t, srv.store, "b", "source", old, "application/octet-stream", nil)
+		cfg := cfgOf("b", "source")
+		prior, e := inspectObject(cfg, verbose)
+		again, ee := inspectObject249(cfg, verbose)
+		if e != nil || ee != nil || !reflect.DeepEqual(prior, again) || !prior.SharingAvailable {
+			t.Fatal(verbose, e, ee)
+		}
+		for m := range 2 {
+			mustPutObject(t, srv.store, "b", "source", old, "application/octet-stream", nil)
+			cfg = cfgOf("b", "source")
+			rt := cfg.HTTPClient.Transport
+			if rt == nil {
+				rt = http.DefaultTransport
+			}
+			on := &ma249BeforeReach{upstream: rt, before: func() { mustPutObject(t, srv.store, "b", "source", next, "application/octet-stream", nil) }}
+			client := *cfg.HTTPClient
+			client.Transport = on
+			cfg.HTTPClient = &client
+			var got inspectResult
+			if m == 0 {
+				got, e = inspectObject(cfg, verbose)
+			} else {
+				got, e = inspectObject249(cfg, verbose)
+			}
+			if e != nil || got.Size != int64(len(old)) || on.calls != [2]int{1, 1} {
+				t.Fatal(verbose, m, got.Size, on.calls, e)
+			}
+			if m == 0 && (!got.SharingAvailable || got.BytesReachableElsewhere+got.BytesSolelyReachable != int64(len(next))) {
+				t.Fatal("expected stock mixed versions", verbose, got.SharingAvailable, got.BytesReachableElsewhere, got.BytesSolelyReachable)
+			}
+			if m == 1 && (got.SharingAvailable || got.BytesReachableElsewhere != 0 || got.BytesSolelyReachable != 0 || verbose != (len(got.Chunks) > 0)) {
+				t.Fatal("mixed versions must be unavailable", verbose, m, got.SharingAvailable)
+			}
+			for _, c := range got.Chunks {
+				if m == 1 && c.ReachableRootCount != 0 {
+					t.Fatal("stale root count")
+				}
+			}
+		}
+	}
+}
