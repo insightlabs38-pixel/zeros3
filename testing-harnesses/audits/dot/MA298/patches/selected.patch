@@ -1,0 +1,61 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -44625,6 +44625,48 @@
+ 	return pages, owned
+ }
+ 
++// claimPageLocked298 is the one-page demand equivalent of acquireLocked.
++// Keep the existing multi-page loop unchanged.
++func (r *remoteStore) claimPageLocked298(key string, idx int64) (*remotePage, bool) {
++	k := remotePageKey{key, idx}
++	if p := r.pages[k]; p != nil {
++		if p.prev != nil {
++			r.lruUnlink(p)
++			r.lruFront(p)
++			r.stats.PageHits.Add(1)
++		} else {
++			r.stats.Waits.Add(1)
++		}
++		return p, false
++	}
++	p := &remotePage{k: k, ready: make(chan struct{})}
++	r.pages[k] = p
++	r.stats.PageMisses.Add(1)
++	return p, true
++}
++
++func (r *remoteStore) readPage298(key string, size, idx int64, dst []byte, off int64) error {
++	r.mu.Lock()
++	p, miss := r.claimPageLocked298(key, idx)
++	r.mu.Unlock()
++	if miss {
++		one := [1]*remotePage{p}
++		ids := [1]int64{idx}
++		r.fill(key, size, one[:], ids[:], idx)
++	}
++	return copyRemotePage298(p, dst, off)
++}
++func copyRemotePage298(pg *remotePage, p []byte, off int64) error {
++	<-pg.ready
++	if pg.err != nil {
++		return pg.err
++	}
++	start := pg.k.idx * remotePageBytes
++	lo, hi := max(off, start), min(off+int64(len(p)), start+int64(len(pg.data)))
++	copy(p[lo-off:hi-off], pg.data[lo-start:hi-start])
++	return nil
++}
++
+ // settle publishes fetched (or failed) pages and evicts down to the bound.
+ func (r *remoteStore) settle(pages []*remotePage, err error) {
+ 	r.mu.Lock()
+@@ -44733,6 +44775,9 @@
+ 		return nil
+ 	}
+ 	first, last := off/remotePageBytes, (off+int64(len(p))-1)/remotePageBytes
++	if first == last {
++		return r.readPage298(key, size, first, p, off)
++	}
+ 	pages, owned := r.acquire(key, first, last)
+ 	if len(owned) > 0 {
+ 		r.fill(key, size, pages, owned, first)

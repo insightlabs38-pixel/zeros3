@@ -1,0 +1,8 @@
+# command-line-arguments [command-line-arguments.test]
+./ma298_native_test.go:17:15: 4 * remotePageBytes + 123 (value of type int64) is not constant
+./ma298_native_test.go:48:64: cannot use remotePageBytes - 77 (value of type int64) as int value in struct literal
+./ma298_native_test.go:48:92: cannot use remotePageBytes - 5 (value of type int64) as int value in struct literal
+./ma298_native_test.go:92:70: cannot use remotePageBytes - 77 (value of type int64) as int value in struct literal
+./ma298_native_test.go:92:104: cannot use remotePageBytes * 2 (value of type int64) as int value in struct literal
+FAIL	command-line-arguments [build failed]
+FAIL

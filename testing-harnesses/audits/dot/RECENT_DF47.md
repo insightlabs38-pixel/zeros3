@@ -14,3 +14,5 @@
 - MA295 extends MA293 with bounded streaming LIST decode and unchanged full-page/read-versus-parser error ordering. Selected SHA-256: efba7b51ec9b7faac2969ae282263191299658f2ac51350f1d5998c1944ea0f5. Apply [MA295](MA295/patches/selected.patch) after MA293.
 
 - MA296 extends MA295 with a private scratch-only per-page scan visitor; callers still commit counts or delete only after complete enumeration. Selected SHA-256: 2437f6fe4c4af0fa127c5fdbd07dbffa8f799b6502a2cce57d9e621a34d46b86. Apply [MA296](MA296/patches/selected.patch) next.
+
+- MA298 extends MA296 with the single cached page demand lane; original multi-page read and protocol untouched. Selected SHA-256: 9e6e387ce59352316e68bb33f07026c007cb9489a2459ee88b1413a66c5cc927. Apply [MA298](MA298/patches/selected.patch) after MA296.
