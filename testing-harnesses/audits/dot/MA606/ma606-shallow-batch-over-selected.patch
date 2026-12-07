@@ -1,0 +1,46 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -35578,6 +35578,9 @@
+ // through neighbouring records instead of seeking.
+ func (s *Store) checkChunksParallel(tbl *digestTable, deep bool) []chunkFailure {
+ 	n := tbl.len()
++	if !deep && n >= 128 && testHook == nil && len(s.packSnap().levels) > 0 {
++		return s.checkShallowPackedRows(tbl)
++	}
+ 	var order []uint32
+ 	type pos struct {
+ 		pack, span uint32
+@@ -35667,6 +35670,33 @@
+ 	slices.SortFunc(bad, func(a, b chunkFailure) int { return cmp.Compare(a.idx, b.idx) })
+ 	return bad
+ }
++
++// checkShallowPackedRows checks the same exact locator membership and length
++// on immutable batches. A successful slot is used only while its snapshot
++// is still the current one; everything else takes the original scalar path.
++func (s *Store) checkShallowPackedRows(tbl *digestTable) []chunkFailure {
++	n := tbl.len()
++	var mu sync.Mutex
++	var bad []chunkFailure
++	parallelFor((n+locBatch-1)/locBatch, maintWorkers(), 256/locBatch, func(batch int) {
++		lo, hi := batch*locBatch, min(n, (batch+1)*locBatch)
++		st := s.packSnap()
++		var found [locBatch]*locRec
++		st.bestMany(tbl.keys[lo:hi], found[:hi-lo])
++		for i := lo; i < hi; i++ {
++			if r := found[i-lo]; r != nil && int64(r.logical()) == tbl.lens[i] && s.packSnap() == st {
++				continue
++			}
++			if kind, detail := s.checkChunk(tbl.keys[i], tbl.lens[i], false, nil); kind != "" {
++				mu.Lock()
++				bad = append(bad, chunkFailure{uint32(i), kind, detail})
++				mu.Unlock()
++			}
++		}
++	})
++	slices.SortFunc(bad, func(a, b chunkFailure) int { return cmp.Compare(a.idx, b.idx) })
++	return bad
++}
+ 
+ func (h *packHandles) proofWindowLoad(st *packState, pack int32, lo, hi int64, end int) {
+ 	f, e := h.open(st, pack)

@@ -1,6 +1,6 @@
 --- a/zeros3.go
 +++ b/zeros3.go
-@@ -34725,55 +34725,65 @@
+@@ -34725,55 +34725,66 @@
  	st := s.packSnap()
  	full := scan == nil && g.packsLost(st) // after a scan, g.packs stays: the next mark checks all if packs left
  	g.mu.RLock()
@@ -18,6 +18,7 @@
 -				check.put(g.chunks.keys[i], g.chunks.lens[i])
 -			}
 -		}
++	var check *digestTable
 +	var checkKeys [][32]byte
 +	var checkLens []int64
 +	if full && tr.chunks.len() == 0 && g.chunks.live == len(g.chunks.keys) {
@@ -39,7 +40,7 @@
 +			// may overlap it and will grow the table only when needed.
 +			hint = g.chunks.live
 +		}
-+		check := newDigestTable(hint)
++		check = newDigestTable(hint)
 +		if full {
 +			for i := range g.chunks.keys {
 +				if g.chunks.cnt[i] > 0 {
@@ -100,7 +101,7 @@
  				}
  			}
  		}
-@@ -35577,7 +35587,11 @@
+@@ -35577,7 +35588,11 @@
  // digests in physical order (pack, then offset) so each worker streams
  // through neighbouring records instead of seeking.
  func (s *Store) checkChunksParallel(tbl *digestTable, deep bool) []chunkFailure {
@@ -113,7 +114,7 @@
  	order := make([]uint32, n)
  	type pos struct {
  		pack, span uint32
-@@ -35595,9 +35609,9 @@
+@@ -35595,9 +35610,9 @@
  			initial = st
  		}
  		for i := range where {
@@ -125,7 +126,7 @@
  					p.span = uint32(packRecordHeaderSize) + loc.stored
  				}
  				where[i] = p
-@@ -35637,7 +35651,7 @@
+@@ -35637,7 +35652,7 @@
  						// a hint for a record that might already have a local copy.
  						safe := k
  						for ; safe < end; safe++ {
@@ -134,7 +135,7 @@
  							if s.chunkRetired(key) {
  								break
  							}
-@@ -35654,7 +35668,7 @@
+@@ -35654,7 +35669,7 @@
  				}
  			}
  			i := order[k]

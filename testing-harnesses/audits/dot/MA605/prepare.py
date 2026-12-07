@@ -7,7 +7,8 @@ x=s[p:q]
 i=x.index('\thint :=')
 j=x.index('\n\tg.mu.RUnlock()\n\tif scan == nil',i)
 old=x[i:j]
-z='''	var checkKeys [][32]byte
+z='''	var check *digestTable
+	var checkKeys [][32]byte
 	var checkLens []int64
 	if full && tr.chunks.len() == 0 && g.chunks.live == len(g.chunks.keys) {
 		// All rows are already distinct and live. markLive holds the
@@ -15,7 +16,7 @@ z='''	var checkKeys [][32]byte
 		// no graph mutation can replace these read-only backing slices.
 		checkKeys, checkLens = g.chunks.keys, g.chunks.lens
 	} else {
-'''+''.join('\t'+line+'\n' for line in old.splitlines())+'''		checkKeys, checkLens = check.keys, check.lens
+'''+''.join('\t'+line+'\n' for line in old.replace("check := newDigestTable","check = newDigestTable").splitlines())+'''		checkKeys, checkLens = check.keys, check.lens
 	}'''
 x=(x[:i]+z+x[j:]).replace('s.checkChunksParallel(check, false)','s.checkChunkRowsParallel(checkKeys, checkLens, false)').replace('check.len()', 'len(checkKeys)')
 s=s[:p]+x+s[q:]
