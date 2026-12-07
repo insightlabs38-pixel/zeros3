@@ -103,6 +103,11 @@ func TestDF46ColdCarryTransports(t *testing.T) {
 			coldCarryEnabled = on
 			defer func() { coldCarryEnabled = saved }()
 			objs := df33SmallObjects(400)
+			if !heavy {
+				// Deleted objects' bytes also live elsewhere, so the kept dictionary
+				// passes DF47's live cover check (TestDF47KeepRefusedForDeletedBytes).
+				objs = df47Covered(objs, false)
+			}
 			dir := df23Native(t, objs)
 			s, err := OpenStore(dir)
 			if err != nil {
@@ -195,7 +200,7 @@ func df46Carry(t *testing.T, dir string, damage func(path string, entries []pack
 		doomed = append(doomed, packUsage{idx: int32(i), tier: tierCold, ID: p.id})
 		entries[int32(i)], paths[int32(i)] = es, cp
 	}
-	return newColdCarry(doomed, entries, paths, liveSetFromMap(live), nil), recs
+	return newColdCarry(doomed, entries, paths, liveSetFromMap(live), nil, true, false), recs
 }
 
 func df46Flip(t *testing.T, path string, off int64) {
@@ -244,7 +249,7 @@ func TestDF46ColdCarryRefusesDamage(t *testing.T) {
 	}
 	n := 0
 	for _, c := range batch {
-		p, _, ok := cc.transport(c.sum, d, nativeBlockLog)
+		p, _, _, ok := cc.transport(c.sum, d, nativeBlockLog)
 		if c.sum == victim || cc.recs[c.sum].dict != d.sha {
 			if ok {
 				t.Fatalf("record %x (damaged: %v) of another dictionary family transported", c.sum[:6], c.sum == victim)
@@ -261,10 +266,10 @@ func TestDF46ColdCarryRefusesDamage(t *testing.T) {
 	}
 	other := &packDict{sha: d.sha, data: d.data, stream: d.stream, model: d.model}
 	for _, c := range batch {
-		if _, _, ok := cc.transport(c.sum, other, nativeBlockLog); ok {
+		if _, _, _, ok := cc.transport(c.sum, other, nativeBlockLog); ok {
 			t.Fatal("transported under a dictionary keepDict did not load")
 		}
-		if _, _, ok := cc.transport(c.sum, d, nativeBlockLog+1); ok {
+		if _, _, _, ok := cc.transport(c.sum, d, nativeBlockLog+1); ok {
 			t.Fatal("transported across block sizes")
 		}
 	}
@@ -422,7 +427,7 @@ func TestDF46ColdCarryKill(t *testing.T) {
 		at  int
 	}{{hookPackRecordWritten, 60}, {hookPackBeforePublish, 1}, {hookPackAfterRename, 1}, {hookBeforePackDelete, 1}} {
 		t.Run(c.cut, func(t *testing.T) {
-			objs := df33SmallObjects(400)
+			objs := df47Covered(df33SmallObjects(400), false) // see TestDF46ColdCarryTransports
 			dir := df23Native(t, objs)
 			s, err := OpenStore(dir)
 			if err != nil {

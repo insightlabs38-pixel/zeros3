@@ -14,3 +14,38 @@
 - Audit branch audit/df-f7-f14 at b965e7f6 (F21 close NEGATIVE): F21-I003 "carry coded records through repack"
   is this batch's question. No later Duet commits.
 - Heartbeat 23:56Z: lease until 2026-12-07T00:41:28Z; M1 plain carry, M2 preset keep, live-cover guard in tree (dev)
+
+## Decision ledger
+- D47-D1 (Phase A, `raw/phaseA/survival.txt`, DF46 engine, F16 lane + `code/survive.py`): per-record fate across
+  each maintenance pass. Warm (hot/warm DEFLATE) repack re-encodes every carried record: in life round 2,
+  86-100% of live stored bytes came out byte-identical (gnet 870 KB codec 1, zsrc 1.45 MB, zbin 8.1 MB codec 1
+  + 6.6 MB raw): pure wasted encode. Small objects (synth) are preset records (codec 4) whose DF35 context is
+  re-selected every pass: 7.6 MB recoded. Cold: DF46 transports LZRC records, but raw records (zbin 13.2 MB) are
+  re-tried through LZRC each pass (`cold-life1-zbin-profile.txt`: encode 37%, decode 45%).
+- D47-D2 (M1, plain carry): a codec-1 record is a function of its bytes and the coder, so a replacement that
+  would code it alone (no preset context for it, no restartable blocks, not cold LZRC) may copy it. Raw records
+  copy only from packs their writer compressed (DEFLATE failed 1/16 and would again); into cold only from a pack
+  with the very dictionary kept. `repack -recompress` re-encodes everything (explicit refresh). Each copy is
+  decoded and digest-checked; publish verifies again. Plan change: first hypothesis was codec 1 only; raw added
+  after the cold profile showed LZRC retries of incompressible records.
+- D47-D3 (M2, preset keep): DF35 contexts are DEFLATE presets: a codec-4 record depends only on its bytes and the
+  context, so a replacement that keeps the source pack's context (codec 5 copied verbatim) may copy the records.
+  Rule mirrors DF46 keepDict: family >= 1/2 of the batch's small bytes, >= 64 small records, retention > 3/5.
+- D47-D4 (contract repair, found while building M2): a kept context can hold bytes of records deleted since it
+  was chosen; DF46's keepDict kept such dictionaries with no check, extending retention of deleted content
+  (prompt: not authorized). Debug census on dev churn (synth, gnet, 3 epochs): refused contexts had 49-2800
+  uncovered bytes in runs up to 364 bytes, i.e. real deleted content, not artifacts. Adopted `liveCovered`:
+  every byte of a kept context (LZRC dictionary or preset) must lie in a 16-byte window of a live record the
+  replacement carries, or in a joint of a live record suffix + prefix (DF33/DF35 concatenate samples). The live
+  records are decoded once for the check; their payload digests let transport skip a second decode. Refusal =
+  incumbent fresh selection. First version (check after staging, restage on failure) wasted a full staging
+  pass (synth cold 18.0 vs 14.1 s): replaced by the pre-check before any analysis of holdouts.
+- D47-D5 (D46-I9): with retention > 3/5 the keep bound is also srcLogical/16 (the DF46 fixture's 1/20 deletion
+  otherwise re-selected); DF46 tests now delete objects whose bytes live elsewhere (`df47Covered`): their
+  premise (deleting unique bytes and still keeping the dictionary) is exactly what D47-D4 forbids;
+  TestDF47KeepRefusedForDeletedBytes keeps the original fixture and asserts refusal + no dead-only window.
+- D47-D6 (dev arms, 1 rep, 6 epochs, `raw/dev1/summary.tsv`): warm gnet CPU 0.74x DF46 (plain 192 + preset 609
+  copies); cold churn with the guard returns to the no-carry cost (gnet 1.57x, synth 1.22x DF46; nocarry 1.62x,
+  1.15x); noguard (DF46 semantics + M1/M2) 0.87x/0.73x. The DF46 cold saving on churned families came from
+  retaining deleted bytes.
+- Heartbeat 00:08Z: lease until 2026-12-07T00:53:51Z; M1/M2/guard + tests; regression subset running

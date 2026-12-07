@@ -33418,7 +33418,9 @@ func (s *Store) stagePackWithin(t tier, batch []compactCandidate, read func([32]
 		if len(comp.prefix) > 0 {
 			preset = choosePackPreset(batch, read, comp)
 		} else if comp.blockLog == 0 && !comp.native && !comp.noAutoPreset {
-			preset = chooseSmallRecordContext(batch, read, comp)
+			if preset = comp.carry.keepPreset(batch); preset == nil {
+				preset = chooseSmallRecordContext(batch, read, comp)
+			}
 		}
 		if preset != nil {
 			comp.blk, comp.preset = preset, true
@@ -33437,20 +33439,18 @@ func (s *Store) stagePackWithin(t tier, batch []compactCandidate, read func([32]
 		}
 	} else {
 		for _, c := range batch {
-			if comp != nil && comp.native {
-				if payload, logical, ok := comp.carry.transport(c.sum, comp.blk, comp.blockLog); ok {
-					b.addEncoded(c.sum, logical, payload, packCodecNative)
-					if b.limitHit {
-						break
-					}
-					if pause != nil {
-						if err := pause(int64(logical)); err != nil {
-							b.Abort()
-							return "", nil, err
-						}
-					}
-					continue
+			if payload, logical, codec, ok := comp.carried(c.sum); ok {
+				b.addEncoded(c.sum, logical, payload, codec)
+				if b.limitHit {
+					break
 				}
+				if pause != nil {
+					if err := pause(int64(logical)); err != nil {
+						b.Abort()
+						return "", nil, err
+					}
+				}
+				continue
 			}
 			data, err := read(c.sum)
 			if err != nil {
@@ -33782,16 +33782,15 @@ func (s *Store) stageRecordsParallel(b *packBuilder, batch []compactCandidate, r
 			}
 		}, func(comp *packCompressor, k int) {
 			r := &out[k]
-			if comp != nil && comp.native {
-				if payload, logical, ok := comp.carry.transport(batch[lo+k].sum, comp.blk, comp.blockLog); ok {
-					r.payload, r.codec, r.logical = payload, packCodecNative, logical
-					return
-				}
+			if payload, logical, codec, ok := comp.carried(batch[lo+k].sum); ok {
+				r.payload, r.codec, r.logical = payload, codec, logical
+				return
 			}
 			r.data, r.err = read(batch[lo+k].sum)
 			if r.err != nil {
 				return
 			}
+
 			r.logical = len(r.data)
 			payload, codec := comp.encode(r.data)
 			if codec != packCodecRaw {
@@ -34178,6 +34177,10 @@ type packEncoding struct {
 	// fewest stored bytes a cold dictionary family needs to stay a batch of its
 	// own, so consolidated packs are not split again (DF46).
 	familyStored int64
+	// recode: re-encode every carried record (repack -recompress); otherwise a
+	// self-contained DEFLATE record is copied unchanged when its replacement
+	// would code it alone (DF47).
+	recode bool
 }
 
 type repackOptions struct {
@@ -34216,6 +34219,7 @@ type repackOptions struct {
 func (o repackOptions) encoding() packEncoding {
 	enc := packEncoding{Compress: o.Compress, BlockLog: o.BlockLog, Prefix: o.Prefix,
 		verifiedRaw:   o.VerifiedRaw,
+		recode:        o.Recompress,
 		keepUnchanged: o.KeepUnchanged && o.Compress && o.Recompress && o.BlockLog == 0 && len(o.Prefix) == 0}
 	if o.ConsolidateBelow > 0 && o.ConsolidateMin > 0 {
 		enc.familyStored = o.ConsolidateBelow
@@ -34257,9 +34261,15 @@ type RepackResult struct {
 	PreflightReadBytes int64 `json:"preflight_read_bytes,omitempty"`
 	// Cold records copied unchanged with their kept dictionary (DF46), and
 	// replacement cold packs that kept a source pack's dictionary.
-	RecordsTransported int         `json:"records_transported,omitempty"`
-	DictsKept          int         `json:"dicts_kept,omitempty"`
-	Selected           []packUsage `json:"selected,omitempty"`
+	RecordsTransported int `json:"records_transported,omitempty"`
+	DictsKept          int `json:"dicts_kept,omitempty"`
+	// Self-contained DEFLATE records copied unchanged (DF47).
+	PlainTransported int `json:"plain_records_transported,omitempty"`
+	// Preset records copied with their kept small-record context, and kept
+	// contexts refused by the live cover check (DF47).
+	PresetTransported int         `json:"preset_records_transported,omitempty"`
+	KeepRefused       int         `json:"keep_refused,omitempty"`
+	Selected          []packUsage `json:"selected,omitempty"`
 	// Damage isolation (section 13d3): packs left in place because they hold a
 	// copy of a damaged live digest, and the copies a carry could not read.
 	HeldPacks   int                 `json:"held_packs,omitempty"`
@@ -34592,8 +34602,21 @@ type coldCarry struct {
 	srcLogical  map[[32]byte]int64
 	liveLogical map[[32]byte]int64 // of the family's listed (live) records
 	files       []*os.File
+	// plain lists the live self-contained DEFLATE records (codec 1) of every
+	// doomed pack, any tier, and the raw records of compressed ones (DF47); nil
+	// when the carry re-encodes.
+	plain map[[32]byte]coldCarryRec
+	// prec lists the live preset records (codec 4) of doomed non-cold packs by
+	// their pack's small-record context (presets, by context digest), with the
+	// family's small-record bytes in its source packs and still live (DF47).
+	prec                  map[[32]byte]coldCarryRec
+	presets               map[[32]byte]*coldCarryDict
+	presetSrc, presetLive map[[32]byte]int64
+	// verified holds the payload digests of records liveCovered decoded and
+	// checked in this carry (written before a batch stages, then read only).
+	verified map[[32]byte][32]byte
 	// counters (atomic: staging workers)
-	transported, kept atomic.Int64
+	transported, kept, plainMoved, presetMoved, refused atomic.Int64
 }
 
 type coldCarryRec struct {
@@ -34612,29 +34635,84 @@ type coldCarryDict struct {
 
 // newColdCarry lists the live LZRC records of the cold packs among doomed
 // that stay cold (dest, nil: their own tier).
-func newColdCarry(doomed []packUsage, entries map[int32][]packEntry, paths map[int32]string, live *liveSet, dest func([32]byte) tier) *coldCarry {
-	cc := &coldCarry{recs: map[[32]byte]coldCarryRec{}, dicts: map[[32]byte]*coldCarryDict{}, srcLogical: map[[32]byte]int64{}, liveLogical: map[[32]byte]int64{}}
+func newColdCarry(doomed []packUsage, entries map[int32][]packEntry, paths map[int32]string, live *liveSet, dest func([32]byte) tier, cold, plain bool) *coldCarry {
+	cc := &coldCarry{recs: map[[32]byte]coldCarryRec{}, dicts: map[[32]byte]*coldCarryDict{}, srcLogical: map[[32]byte]int64{}, liveLogical: map[[32]byte]int64{}, verified: map[[32]byte][32]byte{}}
+	if plain {
+		cc.plain = map[[32]byte]coldCarryRec{}
+		cc.prec, cc.presets = map[[32]byte]coldCarryRec{}, map[[32]byte]*coldCarryDict{}
+		cc.presetSrc, cc.presetLive = map[[32]byte]int64{}, map[[32]byte]int64{}
+	}
 	for _, u := range doomed {
-		if u.tier != tierCold {
-			continue
-		}
 		es := entries[u.idx]
 		var f *os.File
+		open := func() bool {
+			if f == nil {
+				g, err := os.Open(paths[u.idx])
+				if err != nil {
+					return false
+				}
+				f = g
+				cc.files = append(cc.files, f)
+			}
+			return true
+		}
+		if plain {
+			// A raw record is listed only from a pack its writer compressed.
+			coded := slices.ContainsFunc(es, func(e packEntry) bool { return e.codec != packCodecRaw })
+			for _, e := range es {
+				if !(e.codec == packCodecDeflate || e.codec == packCodecRaw && coded) || !live.has(e.sha) {
+					continue
+				}
+				if _, dup := cc.plain[e.sha]; dup {
+					continue
+				}
+				if !open() {
+					break
+				}
+				cc.plain[e.sha] = coldCarryRec{f: f, e: e}
+			}
+			if len(es) > 0 && es[0].codec == packCodecPresetDict && u.tier != tierCold {
+				key := es[0].sha
+				for _, e := range es {
+					if e.codec != packCodecPreset {
+						continue
+					}
+					cc.presetSrc[key] += int64(e.logical)
+					if !live.has(e.sha) || (dest != nil && dest(e.sha) == tierCold) {
+						continue
+					}
+					if _, dup := cc.prec[e.sha]; dup {
+						continue
+					}
+					if !open() {
+						break
+					}
+					if _, ok := cc.presets[key]; !ok {
+						cc.presets[key] = &coldCarryDict{f: f, e: es[0]}
+					}
+					cc.prec[e.sha] = coldCarryRec{f: f, e: e, dict: key}
+					cc.presetLive[key] += int64(e.logical)
+				}
+			}
+		}
+		if !cold || u.tier != tierCold {
+			continue
+		}
 		var key [32]byte
+		listed := false
 		di := slices.IndexFunc(es, func(e packEntry) bool { return e.codec == packCodecNativeDict })
 		for _, e := range es {
-			if e.codec != packCodecNative || !live.has(e.sha) || (dest != nil && dest(e.sha) != tierCold) {
+			if !(e.codec == packCodecNative || e.codec == packCodecRaw && di >= 0) || !live.has(e.sha) || (dest != nil && dest(e.sha) != tierCold) {
 				continue
 			}
 			if _, dup := cc.recs[e.sha]; dup {
 				continue
 			}
-			if f == nil {
-				var err error
-				if f, err = os.Open(paths[u.idx]); err != nil {
+			if !listed {
+				if !open() {
 					break
 				}
-				cc.files = append(cc.files, f)
+				listed = true
 				if di >= 0 {
 					key = es[di].sha
 					if _, ok := cc.dicts[key]; !ok {
@@ -34647,7 +34725,7 @@ func newColdCarry(doomed []packUsage, entries map[int32][]packEntry, paths map[i
 			cc.recs[e.sha] = coldCarryRec{f: f, e: e, dict: key}
 			cc.liveLogical[key] += int64(e.logical)
 		}
-		if f != nil {
+		if listed {
 			for _, e := range es {
 				if !isPackDict(e.codec) {
 					cc.srcLogical[key] += int64(e.logical)
@@ -34769,7 +34847,18 @@ func (cc *coldCarry) keepDict(batch []compactCandidate, read func([32]byte) ([]b
 	if !ok {
 		return nil, false
 	}
-	if d != nil && (int64(len(d.data)) > max(int64(packDictMaxBytes), total/16) || slices.ContainsFunc(batch, func(c compactCandidate) bool { return c.sum == d.sha || c.sum == d.copySHA })) {
+	// DF33's bound (32 KiB, or 1/16 of the batch); a family that kept more than
+	// 3/5 of its source data may keep a dictionary sized for its source packs
+	// (DF47, D46-I9: a 1/20 deletion otherwise re-selected the whole family).
+	bound := max(int64(packDictMaxBytes), total/16)
+	if 5*cc.liveLogical[best] > 3*cc.srcLogical[best] {
+		bound = max(bound, cc.srcLogical[best]/16)
+	}
+	if d != nil && (int64(len(d.data)) > bound || slices.ContainsFunc(batch, func(c compactCandidate) bool { return c.sum == d.sha || c.sum == d.copySHA })) {
+		return nil, false
+	}
+	// A kept dictionary must be a function of live content (DF47, liveCovered).
+	if d != nil && !cc.liveCovered(d.data, cc.recs, best, batch, cc.dicts[best].v) {
 		return nil, false
 	}
 	// A family that kept more than 3/5 of its source packs' data keeps their
@@ -34787,50 +34876,432 @@ func (cc *coldCarry) keepDict(batch []compactCandidate, read func([32]byte) ([]b
 	return d, true
 }
 
+// readCarried reads a carried record's stored payload. When the record was
+// decoded and checked by liveCovered in this carry, ok reports the payload's
+// bytes are the ones that check saw (its SHA-256), so no second decode is
+// needed: the replacement is decoded and verified again at publish.
+func (cc *coldCarry) readCarried(r coldCarryRec) (payload []byte, checked bool, err error) {
+	payload = make([]byte, r.e.stored)
+	if _, err = r.f.ReadAt(payload, int64(r.e.off)); err != nil {
+		return nil, false, err
+	}
+	if v, ok := cc.verified[r.e.sha]; ok {
+		return payload, sha256.Sum256(payload) == v, nil
+	}
+	return payload, false, nil
+}
+
 // transport returns the stored payload of a carried cold record that blk (the
 // dictionary of the pack being staged, nil: none) lets it keep, verified by
 // decoding it; ok false sends the record down the ordinary read and encode path.
-func (cc *coldCarry) transport(sum [32]byte, blk *packDict, blockLog uint8) ([]byte, int, bool) {
+func (cc *coldCarry) transport(sum [32]byte, blk *packDict, blockLog uint8) ([]byte, int, byte, bool) {
 	if cc == nil {
-		return nil, 0, false
+		return nil, 0, 0, false
 	}
 	r, ok := cc.recs[sum]
 	var want [32]byte
 	if blk != nil {
 		if blk.model == nil {
-			return nil, 0, false
+			return nil, 0, 0, false
 		}
 		want = blk.sha
 	}
 	if !ok || r.dict != want {
-		return nil, 0, false
+		return nil, 0, 0, false
 	}
 	d := cc.dicts[want]
 	if d == nil {
-		return nil, 0, false
+		return nil, 0, 0, false
 	}
 	if blk != nil && d.d != blk {
-		return nil, 0, false // only the very dictionary keepDict loaded
+		return nil, 0, 0, false // only the very dictionary keepDict loaded
 	}
-	payload := make([]byte, r.e.stored)
-	if _, err := r.f.ReadAt(payload, int64(r.e.off)); err != nil {
-		return nil, 0, false
+	payload, checked, err := cc.readCarried(r)
+	if err != nil {
+		return nil, 0, 0, false
+	}
+	if r.e.codec == packCodecRaw {
+		// A raw record of a pack coded with this very dictionary: LZRC and
+		// DEFLATE both failed to save 1/16 of it, and would again (DF47).
+		if len(payload) != int(r.e.logical) || !checked && sha256.Sum256(payload) != sum {
+			return nil, 0, 0, false
+		}
+		cc.transported.Add(1)
+		return payload, int(r.e.logical), packCodecRaw, true
 	}
 	if len(payload) < packBlockHeader || payload[0] != blockLog || payload[1] != packCoderLZRC || [32]byte(payload[4:36]) != want {
-		return nil, 0, false
+		return nil, 0, 0, false
 	}
-	dict := func(sha [32]byte) (packDictValue, error) {
-		if blk == nil || sha != want {
-			return packDictValue{}, errChunkCorrupt
+	if !checked {
+		if _, err := cc.decodeCarried(r, payload, d.v); err != nil {
+			return nil, 0, 0, false
 		}
-		return d.v, nil
-	}
-	data, err := decodePackPayloadD(packCodecNative, payload, r.e.logical, sum, nil, dict, true)
-	if err != nil || sha256.Sum256(data) != sum {
-		return nil, 0, false
 	}
 	cc.transported.Add(1)
+	return payload, int(r.e.logical), packCodecNative, true
+}
+
+// decodeCarried decodes a carried record's payload with its source context
+// (v: the dictionary or preset context; unused for codecs 0 and 1) and checks
+// it against the record's digest.
+func (cc *coldCarry) decodeCarried(r coldCarryRec, payload []byte, v packDictValue) ([]byte, error) {
+	if r.e.codec == packCodecRaw {
+		if sha256.Sum256(payload) != r.e.sha || len(payload) != int(r.e.logical) {
+			return nil, errChunkCorrupt
+		}
+		return payload, nil
+	}
+	dict := func(sha [32]byte) (packDictValue, error) {
+		if r.e.codec == packCodecNative && sha != r.dict {
+			return packDictValue{}, errChunkCorrupt
+		}
+		return v, nil
+	}
+	return decodePackPayloadD(r.e.codec, payload, r.e.logical, r.e.sha, nil, dict, true)
+}
+
+// liveCoverCheck requires a kept context to pass liveCovered (DF47); off only
+// in experiments that measure what DF46's unchecked keep cost.
+var liveCoverCheck = true
+
+// plainCarryEnabled lets a carry copy self-contained DEFLATE records and keep
+// small-record contexts (DF47); off only in experiments.
+var plainCarryEnabled = true
+
+// carried returns a record of the pack being staged that its replacement may
+// copy unchanged from a source pack (DF46/DF47): its payload, logical length
+// and codec, checked against its digest; ok false: read and encode it.
+func (c *packCompressor) carried(sum [32]byte) (payload []byte, logical int, codec byte, ok bool) {
+	if c == nil || c.carry == nil {
+		return nil, 0, 0, false
+	}
+	switch {
+	case c.native:
+		payload, logical, codec, ok = c.carry.transport(sum, c.blk, c.blockLog)
+	case c.preset:
+		if payload, logical, ok = c.carry.transportPreset(sum, c.blk); ok {
+			codec = packCodecPreset
+		}
+	}
+	if !ok {
+		payload, logical, codec, ok = c.carry.transportPlain(sum, c)
+	}
+	return
+}
+
+// transportPlain returns the stored payload of a carried self-contained DEFLATE
+// record (codec 1), or of a raw record of a compressed pack (DEFLATE failed to
+// save 1/16 of it and would again), when comp, staging a pack that is not cold
+// LZRC, would code the record alone: not as restartable blocks and not with the
+// pack's preset context. Such a record decodes alone, whichever engine wrote
+// it, so its replacement may copy it. It is decoded and checked against its
+// digest first (the read the ordinary path does), so only the encode is saved;
+// publish verifies it again. ok false: the ordinary read and encode path.
+func (cc *coldCarry) transportPlain(sum [32]byte, comp *packCompressor) ([]byte, int, byte, bool) {
+	if cc == nil || cc.plain == nil || comp == nil || comp.native {
+		return nil, 0, 0, false
+	}
+	r, ok := cc.plain[sum]
+	if !ok {
+		return nil, 0, 0, false
+	}
+	n := int(r.e.logical)
+	if comp.blockLog > 0 && n > 1<<comp.blockLog || comp.preset && n <= packPresetMaxRecord {
+		return nil, 0, 0, false
+	}
+	payload, _, err := cc.readCarried(r)
+	if err != nil {
+		return nil, 0, 0, false
+	}
+	if _, err := cc.decodeCarried(r, payload, packDictValue{}); err != nil {
+		return nil, 0, 0, false
+	}
+	cc.plainMoved.Add(1)
+	return payload, n, r.e.codec, true
+}
+
+// keepPreset returns the small-record context (DF35, codec 5) of the source
+// family that holds most of batch's small records, to be kept by the
+// replacement so that family's preset records (codec 4) are copied unchanged
+// (DF47). It mirrors keepDict: the family must hold at least half the batch's
+// small-record bytes, the batch must have enough small records for the
+// incumbent to try a context at all, the family must have kept more than 3/5 of
+// its source packs' preset bytes (else the context was sized for data that is
+// gone), and every window of the context must occur in the family's live
+// records (liveCovered). nil: select as before.
+func (cc *coldCarry) keepPreset(batch []compactCandidate) *packDict {
+	if cc == nil || len(cc.prec) == 0 {
+		return nil
+	}
+	cover := map[[32]byte]int64{}
+	var small int64
+	var nSmall int
+	for _, c := range batch {
+		if c.size > 0 && c.size <= packPresetMaxRecord {
+			small += c.size
+			nSmall++
+			if r, ok := cc.prec[c.sum]; ok {
+				cover[r.dict] += int64(r.e.logical)
+			}
+		}
+	}
+	if nSmall < smallContextMinRecords {
+		return nil
+	}
+	var best [32]byte
+	var bestBytes int64 = -1
+	for k, n := range cover {
+		if n > bestBytes || n == bestBytes && bytes.Compare(k[:], best[:]) < 0 {
+			best, bestBytes = k, n
+		}
+	}
+	if bestBytes <= 0 || 2*bestBytes < small || 5*cc.presetLive[best] <= 3*cc.presetSrc[best] {
+		return nil
+	}
+	d := cc.presets[best].loadPreset()
+	if d == nil || slices.ContainsFunc(batch, func(c compactCandidate) bool { return c.sum == d.sha || c.sum == d.copySHA }) {
+		return nil
+	}
+	if !cc.liveCovered(d.data, cc.prec, best, batch, packDictValue{data: d.data}) {
+		return nil
+	}
+	return d
+}
+
+// loadPreset reads and checks a source pack's preset context once (nil: unusable).
+func (d *coldCarryDict) loadPreset() *packDict {
+	if d == nil || d.f == nil {
+		return nil
+	}
+	d.once.Do(func() {
+		data := make([]byte, d.e.stored)
+		if _, err := d.f.ReadAt(data, int64(d.e.off)); err != nil {
+			return
+		}
+		if d.e.stored != d.e.logical || len(data) == 0 || len(data) > packDictMaxBytes || sha256.Sum256(data) != d.e.sha {
+			return
+		}
+		copied := append([]byte(packDictCopyMagic), data...)
+		d.d = &packDict{sha: d.e.sha, copySHA: sha256.Sum256(copied), data: data}
+	})
+	return d.d
+}
+
+// transportPreset returns the stored payload of a carried preset record whose
+// source context is blk, the very context keepPreset loaded (DF47); ok false:
+// the ordinary path.
+func (cc *coldCarry) transportPreset(sum [32]byte, blk *packDict) ([]byte, int, bool) {
+	if cc == nil || blk == nil {
+		return nil, 0, false
+	}
+	r, ok := cc.prec[sum]
+	if !ok || r.dict != blk.sha {
+		return nil, 0, false
+	}
+	if src := cc.presets[r.dict]; src == nil || src.d != blk {
+		return nil, 0, false
+	}
+	payload, checked, err := cc.readCarried(r)
+	if err != nil {
+		return nil, 0, false
+	}
+	if !checked {
+		if _, err := cc.decodeCarried(r, payload, packDictValue{data: blk.data}); err != nil {
+			return nil, 0, false
+		}
+	}
+	cc.presetMoved.Add(1)
 	return payload, int(r.e.logical), true
+}
+
+// liveCovered decodes, with v, every record of batch listed in recs under the
+// context key and checks each against its digest, then reports whether every
+// window of ctx occurs in those records (ctxCover). A context a replacement
+// keeps must be a function of live content, as one selected afresh from the
+// batch is: a kept context could otherwise hold bytes of records deleted since
+// it was chosen, and keeping it would retain them past their pack. The checked
+// payloads' digests let transport skip a second decode. False counts a refusal.
+func (cc *coldCarry) liveCovered(ctx []byte, recs map[[32]byte]coldCarryRec, key [32]byte, batch []compactCandidate, v packDictValue) bool {
+	var todo []coldCarryRec
+	for _, c := range batch {
+		if r, ok := recs[c.sum]; ok && r.dict == key {
+			todo = append(todo, r)
+		}
+	}
+	if !liveCoverCheck {
+		return true
+	}
+	cov := newCtxCover(ctx)
+	sums := make([][32]byte, len(todo))
+	good := make([]bool, len(todo))
+	parallelFor(len(todo), maintWorkers(), 8, func(i int) {
+		payload, _, err := cc.readCarried(todo[i])
+		if err != nil {
+			return
+		}
+		data, err := cc.decodeCarried(todo[i], payload, v)
+		if err != nil {
+			return
+		}
+		cov.feed(data)
+		sums[i], good[i] = sha256.Sum256(payload), true
+	})
+	if !cov.complete() {
+		cc.refused.Add(1)
+		return false
+	}
+	for i, r := range todo {
+		if good[i] {
+			cc.verified[r.e.sha] = sums[i]
+		}
+	}
+	return true
+}
+
+// ctxCover checks that a context a replacement pack keeps from a source pack
+// (DF47) is a function of live content: the context, as DF33/DF35 build it, is
+// a concatenation of pieces of sample records, so every byte must lie in a
+// ctxCoverWindow-byte window of the context that occurs in a live record the
+// replacement carries, or, at a joint between two records, in a suffix of one
+// live record followed by a prefix of another (each shorter than a window).
+// Anything else -- above all bytes only deleted records held -- refuses the
+// context (liveCovered). feed is safe for concurrent use.
+type ctxCover struct {
+	ctx  []byte
+	w    int
+	pow  uint64 // ctxCoverBase^(w-1)
+	pos  map[uint64][]int32
+	filt []uint64 // 1<<ctxCoverFilterLog bit filter of window hashes
+	mu   sync.Mutex
+	hit  []bool // window start i is covered
+	left int    // context bytes not yet covered
+	byte []bool
+	// ends holds every fed record's first and last w-1 bytes (record joints).
+	heads, tails [][]byte
+}
+
+const (
+	ctxCoverWindow    = 16
+	ctxCoverBase      = 0x100000001b3
+	ctxCoverFilterLog = 20
+)
+
+func newCtxCover(ctx []byte) *ctxCover {
+	if len(ctx) == 0 {
+		return nil
+	}
+	w := min(ctxCoverWindow, len(ctx))
+	c := &ctxCover{ctx: ctx, w: w, pos: map[uint64][]int32{}, filt: make([]uint64, 1<<ctxCoverFilterLog/64),
+		hit: make([]bool, len(ctx)-w+1), left: len(ctx), byte: make([]bool, len(ctx))}
+	c.pow = 1
+	for range w - 1 {
+		c.pow *= ctxCoverBase
+	}
+	var h uint64
+	for i, b := range ctx {
+		if i >= w {
+			h -= uint64(ctx[i-w]) * c.pow
+		}
+		h = h*ctxCoverBase + uint64(b)
+		if i >= w-1 {
+			c.pos[h] = append(c.pos[h], int32(i-w+1))
+			f := h >> (64 - ctxCoverFilterLog)
+			c.filt[f/64] |= 1 << (f % 64)
+		}
+	}
+	return c
+}
+
+// feed marks the context windows that occur in data, a live record.
+func (c *ctxCover) feed(data []byte) {
+	if c == nil || len(data) == 0 {
+		return
+	}
+	e := min(len(data), c.w-1)
+	head, tail := bytes.Clone(data[:e]), bytes.Clone(data[len(data)-e:])
+	var found []int32
+	var h uint64
+	w := c.w
+	for i, b := range data {
+		if i >= w {
+			h -= uint64(data[i-w]) * c.pow
+		}
+		h = h*ctxCoverBase + uint64(b)
+		if i < w-1 {
+			continue
+		}
+		f := h >> (64 - ctxCoverFilterLog)
+		if c.filt[f/64]&(1<<(f%64)) == 0 {
+			continue
+		}
+		for _, p := range c.pos[h] {
+			if bytes.Equal(c.ctx[p:int(p)+w], data[i-w+1:i+1]) {
+				found = append(found, p)
+			}
+		}
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.heads, c.tails = append(c.heads, head), append(c.tails, tail)
+	for _, p := range found {
+		if c.hit[p] {
+			continue
+		}
+		c.hit[p] = true
+		for j := int(p); j < int(p)+w; j++ {
+			if !c.byte[j] {
+				c.byte[j] = true
+				c.left--
+			}
+		}
+	}
+}
+
+// complete reports whether every context byte is accounted for by fed records:
+// covered by a live window, or each run of uncovered bytes splitting into a
+// live record's suffix followed by a live record's prefix (a joint).
+func (c *ctxCover) complete() bool {
+	if c == nil {
+		return true
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.left == 0 {
+		return true
+	}
+	isEnd := func(ends [][]byte, piece []byte, suffix bool) bool {
+		if len(piece) == 0 {
+			return true
+		}
+		for _, e := range ends {
+			if suffix && bytes.HasSuffix(e, piece) || !suffix && bytes.HasPrefix(e, piece) {
+				return true
+			}
+		}
+		return false
+	}
+	for a := 0; a < len(c.ctx); {
+		if c.byte[a] {
+			a++
+			continue
+		}
+		b := a
+		for b < len(c.ctx) && !c.byte[b] {
+			b++
+		}
+		if b-a > 2*(c.w-1) {
+			return false
+		}
+		ok := false
+		for s := a; s <= b && !ok; s++ {
+			ok = s-a < c.w && b-s < c.w && isEnd(c.tails, c.ctx[a:s], true) && isEnd(c.heads, c.ctx[s:b], false)
+		}
+		if !ok {
+			return false
+		}
+		a = b
+	}
+	return true
 }
 
 // packLead is a pack's order key for maintenance (DF46): the digest of its
@@ -34910,8 +35381,8 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 
 	// Cold source records a replacement may copy unchanged (DF46).
 	var cc *coldCarry
-	if enc.Compress && len(enc.Prefix) == 0 && nativeColdRecords && coldCarryEnabled && !enc.verifiedRaw {
-		cc = newColdCarry(doomed, byIdx, paths, live, dest)
+	if enc.Compress && len(enc.Prefix) == 0 && coldCarryEnabled && !enc.verifiedRaw && (nativeColdRecords || plainCarryEnabled && !enc.recode) {
+		cc = newColdCarry(doomed, byIdx, paths, live, dest, nativeColdRecords, plainCarryEnabled && !enc.recode)
 		defer cc.close()
 	}
 	var need []tieredChunk
@@ -35010,7 +35481,13 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 	if comp != nil {
 		comp.prefix = enc.Prefix
 		if cc != nil {
-			defer func() { res.RecordsTransported += int(cc.transported.Load()); res.DictsKept += int(cc.kept.Load()) }()
+			defer func() {
+				res.RecordsTransported += int(cc.transported.Load())
+				res.DictsKept += int(cc.kept.Load())
+				res.PlainTransported += int(cc.plainMoved.Load())
+				res.PresetTransported += int(cc.presetMoved.Load())
+				res.KeepRefused += int(cc.refused.Load())
+			}()
 			comp.carry = cc
 		}
 	}
@@ -40009,6 +40486,9 @@ type RebalanceResult struct {
 	PacksRecode        int   `json:"packs_recode"`                  // whole moves into cold rewritten as LZRC records
 	RecordsTransported int   `json:"records_transported,omitempty"` // DF46: cold records copied unchanged
 	DictsKept          int   `json:"dicts_kept,omitempty"`
+	PlainTransported   int   `json:"plain_records_transported,omitempty"` // DF47: DEFLATE records copied unchanged
+	PresetTransported  int   `json:"preset_records_transported,omitempty"`
+	KeepRefused        int   `json:"keep_refused,omitempty"`
 	DeadRecordsDropped int   `json:"dead_records_dropped"`
 	DeadBytesDropped   int64 `json:"dead_bytes_dropped"`
 
@@ -40379,6 +40859,9 @@ func (s *Store) rebalance(rr reachabilityResult, tg *tierTargets, opt rebalanceO
 		res.LogicalBytesRewritten += rep.LogicalBytes
 		res.RecordsTransported += rep.RecordsTransported
 		res.DictsKept += rep.DictsKept
+		res.PlainTransported += rep.PlainTransported
+		res.PresetTransported += rep.PresetTransported
+		res.KeepRefused += rep.KeepRefused
 		res.PacksRewritten += len(doomed)
 		pending, pendingLive = nil, 0
 		return nil

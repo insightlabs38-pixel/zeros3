@@ -82,6 +82,11 @@ RULES = [
  # also cuts a carry at four publication points
  (r"^DF46(ColdCarryTransports|ColdLayoutDeterministic|ConsolidationNotSplit)$", ["layout-compact-tier-repack-exact"]),
  (r"^DF46ColdCarryKill$", ["layout-compact-tier-repack-exact", "maintenance-crash-converges"]),
+ # DF47: carried DEFLATE, raw and preset records and kept contexts are physical records; the damage test flips one;
+ # the kill test cuts a carry at four publication points
+ (r"^DF47(PlainCarry|RawCarry|PresetKeep|KeepRefusedForDeletedBytes)$", ["layout-compact-tier-repack-exact"]),
+ (r"^DF47PlainCarryRefusesDamage$", ["layout-compact-tier-repack-exact", "damage-fails-closed"]),
+ (r"^DF47PlainCarryKill$", ["layout-compact-tier-repack-exact", "maintenance-crash-converges"]),
 ]
 # the classes of the g1CDCSpecific labels, for the report
 # cdcbaseline (DF39): the test's premise is a CDC-authoritative store that the optimizer or migration admits from.

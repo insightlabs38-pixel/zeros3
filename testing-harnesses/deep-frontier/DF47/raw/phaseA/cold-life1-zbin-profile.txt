@@ -1,0 +1,39 @@
+File: cand.test
+Build ID: fdcd8488e40c9f0b8082a68ef183edac65f9e888
+Type: cpu
+Time: 2026-12-06 23:34:06 UTC
+Duration: 3.74s, Total samples = 9s (240.44%)
+Showing nodes accounting for 8.41s, 93.44% of 9s total
+Dropped 112 nodes (cum <= 0.04s)
+Showing top 30 nodes out of 91
+      flat  flat%   sum%        cum   cum%
+     1.84s 20.44% 20.44%      4.05s 45.00%  zeros3.lzrcDecode
+     1.28s 14.22% 34.67%      1.39s 15.44%  zeros3.(*rcDec).bit
+     1.17s 13.00% 47.67%      1.66s 18.44%  zeros3.(*lzrcEncoder).find
+     0.90s 10.00% 57.67%      3.34s 37.11%  zeros3.(*lzrcEncoder).parse
+     0.42s  4.67% 62.33%      0.42s  4.67%  zeros3.(*rcDec).direct
+     0.35s  3.89% 66.22%      0.35s  3.89%  crypto/internal/fips140/sha256.blockSHANI
+     0.31s  3.44% 69.67%      0.37s  4.11%  zeros3.coverPackDict
+     0.21s  2.33% 72.00%      0.21s  2.33%  zeros3.(*lzrcEncoder).headPos (inline)
+     0.21s  2.33% 74.33%      0.23s  2.56%  zeros3.lzrcCommon (inline)
+     0.20s  2.22% 76.56%      0.38s  4.22%  zeros3.(*lzrcEncoder).litPrice
+     0.16s  1.78% 78.33%      0.83s  9.22%  zeros3.(*rcDec).tree
+     0.16s  1.78% 80.11%      0.19s  2.11%  zeros3.(*rcEnc).bit
+     0.13s  1.44% 81.56%      0.13s  1.44%  runtime.memmove
+     0.12s  1.33% 82.89%      0.13s  1.44%  zeros3.(*lzrcEncoder).distPrice (inline)
+     0.12s  1.33% 84.22%      0.12s  1.33%  zeros3.rcPrice1 (inline)
+     0.11s  1.22% 85.44%      0.11s  1.22%  zeros3.rcPrice0 (inline)
+     0.10s  1.11% 86.56%      0.17s  1.89%  zeros3.(*lzrcEncoder).repLen
+     0.09s  1.00% 87.56%      0.11s  1.22%  zeros3.(*rcDec).fill (inline)
+     0.08s  0.89% 88.44%      0.38s  4.22%  zeros3.(*lzrcEncoder).emit
+     0.07s  0.78% 89.22%      0.17s  1.89%  zeros3.(*rcEnc).tree
+     0.06s  0.67% 89.89%      0.06s  0.67%  runtime.memclrNoHeapPointers
+     0.06s  0.67% 90.56%      0.21s  2.33%  zeros3.(*rcDec).reverse
+     0.06s  0.67% 91.22%      0.07s  0.78%  zeros3.lzrcH4 (inline)
+     0.05s  0.56% 91.78%      0.07s  0.78%  compress/flate.(*fastEncL6).encode
+     0.05s  0.56% 92.33%      0.15s  1.67%  zeros3.(*lzrcEncoder).insert
+     0.05s  0.56% 92.89%      0.57s  6.33%  zeros3.(*rcDec).length
+     0.03s  0.33% 93.22%      0.21s  2.33%  zeros3.rcPrice (inline)
+     0.02s  0.22% 93.44%      0.08s  0.89%  zeros3.(*lzrcEncoder).updatePrices
+         0     0% 93.44%      0.12s  1.33%  compress/flate.(*Writer).Close
+         0     0% 93.44%      0.12s  1.33%  compress/flate.(*compressor).close
