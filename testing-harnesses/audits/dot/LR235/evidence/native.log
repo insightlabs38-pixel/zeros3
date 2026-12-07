@@ -1,0 +1,19 @@
+=== RUN   TestLR235NoChangeOptimizerCosts
+=== RUN   TestLR235NoChangeOptimizerCosts/cache-disabled
+LR235 {"alloc":1421312,"arm":"cache-disabled","dirs":{"[store-root]":4096,"bodies":8192,"journal":12288,"packs":1384448,"snapshots":4096,"tiers":8192},"fine_present":157,"old_present":0,"pack":1384448,"stage":"published"}
+LR235_OPT {"arm":"cache-disabled","candidate_s":3.184231556,"pass":0,"reuse":null,"wall_s":3.188274017}
+LR235 {"alloc":1421312,"arm":"cache-disabled","dirs":{"[store-root]":4096,"bodies":8192,"journal":12288,"packs":1384448,"snapshots":4096,"tiers":8192},"fine_present":157,"old_present":0,"pack":1384448,"stage":"reoptimized"}
+=== RUN   TestLR235NoChangeOptimizerCosts/cache-enabled
+LR235 {"alloc":1421312,"arm":"cache-enabled","dirs":{"[store-root]":4096,"bodies":8192,"journal":12288,"packs":1384448,"snapshots":4096,"tiers":8192},"fine_present":157,"old_present":0,"pack":1384448,"stage":"published"}
+LR235_OPT {"arm":"cache-enabled","candidate_s":3.237760946,"pass":0,"reuse":{"feature_hits":0,"feature_misses":2,"shortlist_hits":0,"shortlist_misses":0,"estimate_hits":0,"estimate_misses":0,"option_hits":0,"option_misses":0,"layout_hits":0,"layout_misses":0,"settled_partitions":0,"read_hits":0,"read_misses":3,"written":5,"written_bytes":293998,"bytes":307200,"files":5},"wall_s":3.240578935}
+LR235 {"alloc":1728512,"arm":"cache-enabled","dirs":{"[store-root]":4096,"bodies":8192,"journal":12288,"packs":1384448,"plan-cache":307200,"snapshots":4096,"tiers":8192},"fine_present":157,"old_present":0,"pack":1384448,"stage":"reoptimized"}
+=== RUN   TestLR235NoChangeOptimizerCosts/cache-enabled-second-pass
+LR235 {"alloc":1421312,"arm":"cache-enabled-second-pass","dirs":{"[store-root]":4096,"bodies":8192,"journal":12288,"packs":1384448,"snapshots":4096,"tiers":8192},"fine_present":157,"old_present":0,"pack":1384448,"stage":"published"}
+LR235_OPT {"arm":"cache-enabled-second-pass","candidate_s":3.719893484,"pass":0,"reuse":{"feature_hits":0,"feature_misses":2,"shortlist_hits":0,"shortlist_misses":0,"estimate_hits":0,"estimate_misses":0,"option_hits":0,"option_misses":0,"layout_hits":0,"layout_misses":0,"settled_partitions":0,"read_hits":0,"read_misses":3,"written":5,"written_bytes":293999,"bytes":307200,"files":5},"wall_s":3.723444804}
+LR235 {"alloc":1728512,"arm":"cache-enabled-second-pass","dirs":{"[store-root]":4096,"bodies":8192,"journal":12288,"packs":1384448,"plan-cache":307200,"snapshots":4096,"tiers":8192},"fine_present":157,"old_present":0,"pack":1384448,"stage":"reoptimized"}
+LR235_OPT {"arm":"cache-enabled-second-pass","candidate_s":1.922065077,"pass":1,"reuse":{"feature_hits":2,"feature_misses":0,"shortlist_hits":0,"shortlist_misses":0,"estimate_hits":0,"estimate_misses":0,"option_hits":0,"option_misses":0,"layout_hits":0,"layout_misses":0,"settled_partitions":0,"read_hits":3,"read_misses":0,"written":0,"written_bytes":0,"bytes":307200,"files":5},"wall_s":1.9253699530000001}
+LR235 {"alloc":1728512,"arm":"cache-enabled-second-pass","dirs":{"[store-root]":4096,"bodies":8192,"journal":12288,"packs":1384448,"plan-cache":307200,"snapshots":4096,"tiers":8192},"fine_present":157,"old_present":0,"pack":1384448,"stage":"reoptimized"}
+--- PASS: TestLR235NoChangeOptimizerCosts (14.33s)
+    --- PASS: TestLR235NoChangeOptimizerCosts/cache-disabled (4.07s)
+    --- PASS: TestLR235NoChangeOptimizerCosts/cache-enabled (3.88s)
+    --- PASS: TestLR235NoChangeOptimizerCosts/cache-enabled-second-pass (6.38s)
