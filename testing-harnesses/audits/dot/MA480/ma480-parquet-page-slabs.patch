@@ -1,0 +1,47 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -138539,9 +138539,16 @@
+ // ParsePageHeader parses one PageHeader from b (which may extend past it) and returns
+ // the page and the header length. ErrShort-wrapping errors mean b ended inside it.
+ func repPQParsePageHeader(b []byte, lim repPQLimits) (*repPQPage, error) {
++	return repPQparsePageHeaderInto(b, lim, nil)
++}
++
++func repPQparsePageHeaderInto(b []byte, lim repPQLimits, p *repPQPage) (*repPQPage, error) {
+ 	lim = lim.norm()
+ 	r := repTCNewReader(b, lim.Thrift)
+-	p := &repPQPage{IsComp: true}
++	if p == nil {
++		p = new(repPQPage)
++	}
++	*p = repPQPage{IsComp: true}
+ 	var have [4]bool // type, uncompressed, compressed, one of the page-type structs
+ 	err := r.Struct(func(id int16, t repTCType) error {
+ 		var err error
+@@ -139642,6 +139649,8 @@
+ 	}
+ 	var off int64
+ 	pages := 0
++	const pagesPerSlab = 32
++	var pageSlab []repPQPage
+ 	for i := uint64(0); i < nsegs && r.err == nil; i++ {
+ 		s := repPQSeg{Kind: r.byte(), DictSeg: -1}
+ 		switch s.Kind {
+@@ -139664,7 +139673,16 @@
+ 			if r.err != nil {
+ 				break
+ 			}
+-			pg, err := repPQParsePageHeader(s.Hdr, lim)
++			var slot *repPQPage
++			if ncols > 32 && nsegs >= pagesPerSlab {
++				// Allocate only on a real page. Fixed-size slabs keep page
++				// addresses stable and avoid large reservations from counts.
++				if pages%pagesPerSlab == 0 {
++					pageSlab = make([]repPQPage, min(pagesPerSlab, nsegs-i))
++				}
++				slot = &pageSlab[pages%pagesPerSlab]
++			}
++			pg, err := repPQparsePageHeaderInto(s.Hdr, lim, slot)
+ 			if err != nil || pg.HdrLen != len(s.Hdr) {
+ 				r.fail("segment %d: page header (%v)", i, err)
+ 				break

@@ -1,0 +1,16 @@
+=== RUN   TestLR253ExistingRawReadIndex
+=== RUN   TestLR253ExistingRawReadIndex/zlib/verify-log=14
+    lr253_remote_raw_index_test.go:78: LR253 family=zlib raw_log=14 index_bytes=56552 indexes=1 object_pack_B=3846177 reads=128 get_bytes=1114112 gets=52 page_hits=122 page_misses=68
+=== RUN   TestLR253ExistingRawReadIndex/zlib/verify-log=12
+    lr253_remote_raw_index_test.go:78: LR253 family=zlib raw_log=12 index_bytes=59496 indexes=1 object_pack_B=3846177 reads=128 get_bytes=1114112 gets=52 page_hits=122 page_misses=68
+=== RUN   TestLR253ExistingRawReadIndex/curl/verify-log=14
+    lr253_remote_raw_index_test.go:78: LR253 family=curl raw_log=14 index_bytes=154187 indexes=1 object_pack_B=26068542 reads=128 get_bytes=1851392 gets=95 page_hits=61 page_misses=113
+=== RUN   TestLR253ExistingRawReadIndex/curl/verify-log=12
+    lr253_remote_raw_index_test.go:78: LR253 family=curl raw_log=12 index_bytes=154187 indexes=1 object_pack_B=26068541 reads=128 get_bytes=1851392 gets=95 page_hits=61 page_misses=113
+--- PASS: TestLR253ExistingRawReadIndex (14.06s)
+    --- PASS: TestLR253ExistingRawReadIndex/zlib/verify-log=14 (1.88s)
+    --- PASS: TestLR253ExistingRawReadIndex/zlib/verify-log=12 (1.90s)
+    --- PASS: TestLR253ExistingRawReadIndex/curl/verify-log=14 (5.09s)
+    --- PASS: TestLR253ExistingRawReadIndex/curl/verify-log=12 (5.19s)
+PASS
+ok  	zeros3	14.080s

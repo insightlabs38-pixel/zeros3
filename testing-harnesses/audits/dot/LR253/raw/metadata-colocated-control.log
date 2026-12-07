@@ -1,0 +1,17 @@
+=== RUN   TestLR253ExistingRawReadIndex
+=== RUN   TestLR253ExistingRawReadIndex/zlib/verify-log=14
+    lr253_remote_raw_index_test.go:58: no actual offloaded read index
+=== RUN   TestLR253ExistingRawReadIndex/zlib/verify-log=12
+    lr253_remote_raw_index_test.go:58: no actual offloaded read index
+=== RUN   TestLR253ExistingRawReadIndex/curl/verify-log=14
+    lr253_remote_raw_index_test.go:58: no actual offloaded read index
+=== RUN   TestLR253ExistingRawReadIndex/curl/verify-log=12
+    lr253_remote_raw_index_test.go:58: no actual offloaded read index
+--- FAIL: TestLR253ExistingRawReadIndex (2.59s)
+    --- FAIL: TestLR253ExistingRawReadIndex/zlib/verify-log=14 (0.16s)
+    --- FAIL: TestLR253ExistingRawReadIndex/zlib/verify-log=12 (0.15s)
+    --- FAIL: TestLR253ExistingRawReadIndex/curl/verify-log=14 (0.85s)
+    --- FAIL: TestLR253ExistingRawReadIndex/curl/verify-log=12 (1.43s)
+FAIL
+exit status 1
+FAIL	zeros3	2.604s

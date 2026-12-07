@@ -1,0 +1,5 @@
+# MA481: a raw-block envelope is not an existing-format change
+
+**Rejected.** Repeated the exact native pack reads with codec census. On zlib with 4 KiB block mode, 35 of 43 manifest-chunk occurrences use restartable blocks, six remain raw and two use another monolithic codec. At 16 KiB, 37 use restartable blocks and six remain raw. These are record mix counts, not a direct count of how often those records cause tail requests.
+
+Testing an all-raw restartable body using the original hash table clarified a compatibility boundary: the extant codec-2 parser requires stored length below logical length. Staging the trial rejected table overhead on an otherwise uncompressible record before any old pack was removed, including the synthetic scope check. This is not a valid reuse of the current pack format. No validator was weakened and no such code is selected. The standalone control and candidate test receipts remain available; use the existing [read-index path](../LR253/PLAN.md) as a separately scoped experiment instead.

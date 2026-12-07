@@ -1,0 +1,83 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"testing"
+)
+
+func TestLR253ExistingRawReadIndex(t *testing.T) {
+	t.Setenv("ZEROS3_CHUNK_CACHE_MIB", "0")
+	for _, family := range []string{"zlib", "curl"} {
+		for _, log := range []uint8{14, 12} {
+			t.Run(fmt.Sprintf("%s/verify-log=%d", family, log), func(t *testing.T) {
+				old := remoteRawBlockLog
+				remoteRawBlockLog = log
+				t.Cleanup(func() { remoteRawBlockLog = old })
+				name := family + ".tar"
+				data, e := os.ReadFile(filepath.Join(os.Getenv("LR252_INPUT"), name))
+				mustOK(t, e)
+				offsets, e := os.ReadFile(filepath.Join(os.Getenv("LR252_INPUT"), family+".offsets"))
+				mustOK(t, e)
+				l := newAuthLab(t)
+				l.s.writeBinaryManifests = true
+				l.put(name, data)
+				l.close()
+				_, e = tierMove(l.dir, tierMoveOptions{From: tierHot, To: tierCold, All: true, Apply: true})
+				mustOK(t, e)
+				rep, e := repackStore(l.dir, repackOptions{
+					Tier: "cold", TargetBytes: 64 << 20, MaxLivePercent: 100, Compress: true, Recompress: true,
+					BlockLog: 14, Layout: layoutLocality,
+				})
+				mustOK(t, e)
+				if rep.PacksRewritten == 0 {
+					t.Fatal("no independently recoded cold fixture packs")
+				}
+				r := newDF22Remote(t)
+				s := df23Offload(t, l.dir, r, "")
+				defer s.Close()
+				rs, e := remoteStoreFor(l.dir)
+				mustOK(t, e)
+				var indexBytes int64
+				var indexes int
+				for _, p := range s.packSnap().packs {
+					if b := remoteBodyAt(p.path); b != nil && b.side.ReadIndexBytes > 0 {
+						idx := b.readIndex(p.path)
+						if idx == nil || idx.rawLog != log {
+							t.Fatal("wrong authenticated sidecar geometry")
+						}
+						indexBytes += b.side.ReadIndexBytes
+						indexes++
+					}
+				}
+				if indexes == 0 {
+					t.Fatal("no actual offloaded read index")
+				}
+				start := rs.snapshot()
+				plan := strings.Fields(string(offsets))
+				if len(plan) < 128 {
+					t.Fatal("need recorded offsets")
+				}
+				for _, x := range plan[:128] {
+					off, e := strconv.ParseInt(x, 10, 64)
+					mustOK(t, e)
+					_, _, got, e := s.GetObjectRange("b", name, byteRange{off, off + 4095})
+					mustOK(t, e)
+					if !bytes.Equal(got, data[off:off+4096]) {
+						t.Fatalf("exact range failed at %d", off)
+					}
+				}
+				d := remoteStatsDelta(rs.snapshot(), start)
+				if d.GetBytes == 0 {
+					t.Fatal("no remote packed bytes")
+				}
+				t.Logf("LR253 family=%s raw_log=%d index_bytes=%d indexes=%d object_pack_B=%d reads=128 get_bytes=%d gets=%d page_hits=%d page_misses=%d",
+					family, log, indexBytes, indexes, rep.PackFileBytes, d.GetBytes, d.Gets, d.PageHits, d.PageMisses)
+			})
+		}
+	}
+}
