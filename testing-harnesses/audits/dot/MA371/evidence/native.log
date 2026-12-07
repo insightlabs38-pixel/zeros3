@@ -1,0 +1,186 @@
+=== RUN   TestMA370DeltaExactAlias
+=== RUN   TestMA370DeltaExactAlias/metadata-only
+    ma370_delta_exact_alias_test.go:118: case metadata-only iter 0 plan_alias false elapsed_us 672 alloc_B 1209920 duplicated_manifests 2 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case metadata-only iter 1 plan_alias true elapsed_us 347 alloc_B 1211912 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case metadata-only iter 2 plan_alias true elapsed_us 256 alloc_B 1211912 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case metadata-only iter 3 plan_alias false elapsed_us 196 alloc_B 1207600 duplicated_manifests 2 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case metadata-only iter 4 plan_alias false elapsed_us 179 alloc_B 1207552 duplicated_manifests 2 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case metadata-only iter 5 plan_alias true elapsed_us 240 alloc_B 1211912 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case metadata-only iter 6 plan_alias true elapsed_us 214 alloc_B 1211912 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case metadata-only iter 7 plan_alias false elapsed_us 231 alloc_B 1215488 duplicated_manifests 2 base_proofs 3
+=== RUN   TestMA370DeltaExactAlias/mixed
+    ma370_delta_exact_alias_test.go:118: case mixed iter 0 plan_alias false elapsed_us 382 alloc_B 1236984 duplicated_manifests 1 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case mixed iter 1 plan_alias true elapsed_us 322 alloc_B 1242744 duplicated_manifests 1 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case mixed iter 2 plan_alias true elapsed_us 280 alloc_B 1234600 duplicated_manifests 1 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case mixed iter 3 plan_alias false elapsed_us 261 alloc_B 1242744 duplicated_manifests 1 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case mixed iter 4 plan_alias false elapsed_us 255 alloc_B 1242744 duplicated_manifests 1 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case mixed iter 5 plan_alias true elapsed_us 375 alloc_B 1242792 duplicated_manifests 1 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case mixed iter 6 plan_alias true elapsed_us 541 alloc_B 1242744 duplicated_manifests 1 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case mixed iter 7 plan_alias false elapsed_us 360 alloc_B 1242744 duplicated_manifests 1 base_proofs 1
+=== RUN   TestMA370DeltaExactAlias/v1
+    ma370_delta_exact_alias_test.go:118: case v1 iter 0 plan_alias false elapsed_us 247 alloc_B 1205104 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case v1 iter 1 plan_alias true elapsed_us 225 alloc_B 1210672 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case v1 iter 2 plan_alias true elapsed_us 248 alloc_B 1210672 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case v1 iter 3 plan_alias false elapsed_us 236 alloc_B 1210672 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case v1 iter 4 plan_alias false elapsed_us 181 alloc_B 1205056 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case v1 iter 5 plan_alias true elapsed_us 167 alloc_B 1205056 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case v1 iter 6 plan_alias true elapsed_us 258 alloc_B 1210672 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case v1 iter 7 plan_alias false elapsed_us 219 alloc_B 1210672 duplicated_manifests 0 base_proofs 3
+=== RUN   TestMA370DeltaExactAlias/dense
+    ma370_delta_exact_alias_test.go:118: case dense iter 0 plan_alias false elapsed_us 65189 alloc_B 27650816 duplicated_manifests 12 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case dense iter 1 plan_alias true elapsed_us 32263 alloc_B 14372312 duplicated_manifests 0 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case dense iter 2 plan_alias true elapsed_us 32240 alloc_B 14372312 duplicated_manifests 0 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case dense iter 3 plan_alias false elapsed_us 387966 alloc_B 27678112 duplicated_manifests 12 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case dense iter 4 plan_alias false elapsed_us 128097 alloc_B 27667440 duplicated_manifests 12 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case dense iter 5 plan_alias true elapsed_us 36527 alloc_B 14377928 duplicated_manifests 0 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case dense iter 6 plan_alias true elapsed_us 41525 alloc_B 14366704 duplicated_manifests 0 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case dense iter 7 plan_alias false elapsed_us 74785 alloc_B 27655568 duplicated_manifests 12 base_proofs 1
+--- PASS: TestMA370DeltaExactAlias (1.33s)
+    --- PASS: TestMA370DeltaExactAlias/metadata-only (0.02s)
+    --- PASS: TestMA370DeltaExactAlias/mixed (0.02s)
+    --- PASS: TestMA370DeltaExactAlias/v1 (0.02s)
+    --- PASS: TestMA370DeltaExactAlias/dense (1.16s)
+=== RUN   TestMA371PartialOverlap
+=== RUN   TestMA371PartialOverlap/slight
+    ma371_delta_partial_overlap_test.go:103: MA371 case slight i 0 fused false rereads 127 proofs 127 incoming 1 elapsed_us 4901 allocated_B 1864504
+    ma371_delta_partial_overlap_test.go:103: MA371 case slight i 1 fused true rereads 0 proofs 127 incoming 1 elapsed_us 3552 allocated_B 1684632
+    ma371_delta_partial_overlap_test.go:103: MA371 case slight i 2 fused true rereads 0 proofs 127 incoming 1 elapsed_us 3493 allocated_B 1684632
+    ma371_delta_partial_overlap_test.go:103: MA371 case slight i 3 fused false rereads 127 proofs 127 incoming 1 elapsed_us 4171 allocated_B 1854280
+    ma371_delta_partial_overlap_test.go:103: MA371 case slight i 4 fused false rereads 127 proofs 127 incoming 1 elapsed_us 5057 allocated_B 1859544
+    ma371_delta_partial_overlap_test.go:103: MA371 case slight i 5 fused true rereads 0 proofs 127 incoming 1 elapsed_us 4471 allocated_B 1689896
+    ma371_delta_partial_overlap_test.go:103: MA371 case slight i 6 fused true rereads 0 proofs 127 incoming 1 elapsed_us 4146 allocated_B 1689896
+    ma371_delta_partial_overlap_test.go:103: MA371 case slight i 7 fused false rereads 127 proofs 127 incoming 1 elapsed_us 4004 allocated_B 1851056
+    ma371_delta_partial_overlap_test.go:103: MA371 case slight i 8 fused false rereads 127 proofs 127 incoming 1 elapsed_us 5783 allocated_B 1845792
+    ma371_delta_partial_overlap_test.go:103: MA371 case slight i 9 fused true rereads 0 proofs 127 incoming 1 elapsed_us 3995 allocated_B 1676112
+=== RUN   TestMA371PartialOverlap/half
+    ma371_delta_partial_overlap_test.go:103: MA371 case half i 0 fused false rereads 63 proofs 64 incoming 64 elapsed_us 4211 allocated_B 1891616
+    ma371_delta_partial_overlap_test.go:103: MA371 case half i 1 fused true rereads 0 proofs 64 incoming 64 elapsed_us 4039 allocated_B 1791848
+    ma371_delta_partial_overlap_test.go:103: MA371 case half i 2 fused true rereads 0 proofs 64 incoming 64 elapsed_us 4070 allocated_B 1791736
+    ma371_delta_partial_overlap_test.go:103: MA371 case half i 3 fused false rereads 63 proofs 64 incoming 64 elapsed_us 4208 allocated_B 1867688
+    ma371_delta_partial_overlap_test.go:103: MA371 case half i 4 fused false rereads 63 proofs 64 incoming 64 elapsed_us 4317 allocated_B 1872968
+    ma371_delta_partial_overlap_test.go:103: MA371 case half i 5 fused true rereads 0 proofs 64 incoming 64 elapsed_us 3953 allocated_B 1791736
+    ma371_delta_partial_overlap_test.go:103: MA371 case half i 6 fused true rereads 0 proofs 64 incoming 64 elapsed_us 4160 allocated_B 1791736
+    ma371_delta_partial_overlap_test.go:103: MA371 case half i 7 fused false rereads 63 proofs 64 incoming 64 elapsed_us 4117 allocated_B 1872968
+    ma371_delta_partial_overlap_test.go:103: MA371 case half i 8 fused false rereads 63 proofs 64 incoming 64 elapsed_us 4208 allocated_B 1867688
+    ma371_delta_partial_overlap_test.go:103: MA371 case half i 9 fused true rereads 0 proofs 64 incoming 64 elapsed_us 4551 allocated_B 1791736
+=== RUN   TestMA371PartialOverlap/disjoint
+    ma371_delta_partial_overlap_test.go:103: MA371 case disjoint i 0 fused false rereads 0 proofs 0 incoming 128 elapsed_us 4692 allocated_B 1909160
+    ma371_delta_partial_overlap_test.go:103: MA371 case disjoint i 1 fused true rereads 0 proofs 0 incoming 128 elapsed_us 5964 allocated_B 1925440
+    ma371_delta_partial_overlap_test.go:103: MA371 case disjoint i 2 fused true rereads 0 proofs 0 incoming 128 elapsed_us 4894 allocated_B 1770440
+    ma371_delta_partial_overlap_test.go:103: MA371 case disjoint i 3 fused false rereads 0 proofs 0 incoming 128 elapsed_us 4969 allocated_B 1909160
+    ma371_delta_partial_overlap_test.go:103: MA371 case disjoint i 4 fused false rereads 0 proofs 0 incoming 128 elapsed_us 4555 allocated_B 1902456
+    ma371_delta_partial_overlap_test.go:103: MA371 case disjoint i 5 fused true rereads 0 proofs 0 incoming 128 elapsed_us 5496 allocated_B 1763736
+    ma371_delta_partial_overlap_test.go:103: MA371 case disjoint i 6 fused true rereads 0 proofs 0 incoming 128 elapsed_us 4982 allocated_B 1925440
+    ma371_delta_partial_overlap_test.go:103: MA371 case disjoint i 7 fused false rereads 0 proofs 0 incoming 128 elapsed_us 4911 allocated_B 1909160
+    ma371_delta_partial_overlap_test.go:103: MA371 case disjoint i 8 fused false rereads 0 proofs 0 incoming 128 elapsed_us 4589 allocated_B 1909160
+    ma371_delta_partial_overlap_test.go:103: MA371 case disjoint i 9 fused true rereads 0 proofs 0 incoming 128 elapsed_us 5447 allocated_B 1925440
+=== RUN   TestMA371PartialOverlap/dense-delete-only
+    ma371_delta_partial_overlap_test.go:103: MA371 case dense-delete-only i 0 fused false rereads 11 proofs 1 incoming 0 elapsed_us 63545 allocated_B 26588304
+    ma371_delta_partial_overlap_test.go:103: MA371 case dense-delete-only i 1 fused true rereads 0 proofs 1 incoming 0 elapsed_us 41028 allocated_B 14837392
+    ma371_delta_partial_overlap_test.go:103: MA371 case dense-delete-only i 2 fused true rereads 0 proofs 1 incoming 0 elapsed_us 39435 allocated_B 14837504
+    ma371_delta_partial_overlap_test.go:103: MA371 case dense-delete-only i 3 fused false rereads 11 proofs 1 incoming 0 elapsed_us 69335 allocated_B 26588800
+    ma371_delta_partial_overlap_test.go:103: MA371 case dense-delete-only i 4 fused false rereads 11 proofs 1 incoming 0 elapsed_us 63653 allocated_B 26588520
+    ma371_delta_partial_overlap_test.go:103: MA371 case dense-delete-only i 5 fused true rereads 0 proofs 1 incoming 0 elapsed_us 37988 allocated_B 14837392
+    ma371_delta_partial_overlap_test.go:103: MA371 case dense-delete-only i 6 fused true rereads 0 proofs 1 incoming 0 elapsed_us 37868 allocated_B 14831296
+    ma371_delta_partial_overlap_test.go:103: MA371 case dense-delete-only i 7 fused false rereads 11 proofs 1 incoming 0 elapsed_us 71829 allocated_B 26577080
+    ma371_delta_partial_overlap_test.go:103: MA371 case dense-delete-only i 8 fused false rereads 11 proofs 1 incoming 0 elapsed_us 65177 allocated_B 26582912
+    ma371_delta_partial_overlap_test.go:103: MA371 case dense-delete-only i 9 fused true rereads 0 proofs 1 incoming 0 elapsed_us 39324 allocated_B 14837392
+--- PASS: TestMA371PartialOverlap (1.01s)
+    --- PASS: TestMA371PartialOverlap/slight (0.07s)
+    --- PASS: TestMA371PartialOverlap/half (0.07s)
+    --- PASS: TestMA371PartialOverlap/disjoint (0.09s)
+    --- PASS: TestMA371PartialOverlap/dense-delete-only (0.60s)
+=== RUN   TestMA370DeltaExactAlias
+=== RUN   TestMA370DeltaExactAlias/metadata-only
+    ma370_delta_exact_alias_test.go:118: case metadata-only iter 0 plan_alias false elapsed_us 324 alloc_B 1209872 duplicated_manifests 2 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case metadata-only iter 1 plan_alias true elapsed_us 327 alloc_B 1203976 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case metadata-only iter 2 plan_alias true elapsed_us 341 alloc_B 1203976 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case metadata-only iter 3 plan_alias false elapsed_us 441 alloc_B 1215488 duplicated_manifests 2 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case metadata-only iter 4 plan_alias false elapsed_us 389 alloc_B 1215488 duplicated_manifests 2 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case metadata-only iter 5 plan_alias true elapsed_us 284 alloc_B 1211912 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case metadata-only iter 6 plan_alias true elapsed_us 393 alloc_B 1211912 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case metadata-only iter 7 plan_alias false elapsed_us 191 alloc_B 1215488 duplicated_manifests 2 base_proofs 3
+=== RUN   TestMA370DeltaExactAlias/mixed
+    ma370_delta_exact_alias_test.go:118: case mixed iter 0 plan_alias false elapsed_us 269 alloc_B 1234696 duplicated_manifests 1 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case mixed iter 1 plan_alias true elapsed_us 253 alloc_B 1234600 duplicated_manifests 1 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case mixed iter 2 plan_alias true elapsed_us 270 alloc_B 1242744 duplicated_manifests 1 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case mixed iter 3 plan_alias false elapsed_us 274 alloc_B 1242744 duplicated_manifests 1 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case mixed iter 4 plan_alias false elapsed_us 373 alloc_B 1242744 duplicated_manifests 1 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case mixed iter 5 plan_alias true elapsed_us 316 alloc_B 1234600 duplicated_manifests 1 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case mixed iter 6 plan_alias true elapsed_us 282 alloc_B 1234600 duplicated_manifests 1 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case mixed iter 7 plan_alias false elapsed_us 231 alloc_B 1234600 duplicated_manifests 1 base_proofs 1
+=== RUN   TestMA370DeltaExactAlias/v1
+    ma370_delta_exact_alias_test.go:118: case v1 iter 0 plan_alias false elapsed_us 204 alloc_B 1205056 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case v1 iter 1 plan_alias true elapsed_us 180 alloc_B 1210672 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case v1 iter 2 plan_alias true elapsed_us 162 alloc_B 1205056 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case v1 iter 3 plan_alias false elapsed_us 153 alloc_B 1205056 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case v1 iter 4 plan_alias false elapsed_us 158 alloc_B 1205056 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case v1 iter 5 plan_alias true elapsed_us 180 alloc_B 1210672 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case v1 iter 6 plan_alias true elapsed_us 162 alloc_B 1210672 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case v1 iter 7 plan_alias false elapsed_us 152 alloc_B 1205056 duplicated_manifests 0 base_proofs 3
+=== RUN   TestMA370DeltaExactAlias/dense
+    ma370_delta_exact_alias_test.go:118: case dense iter 0 plan_alias false elapsed_us 69343 alloc_B 27661504 duplicated_manifests 12 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case dense iter 1 plan_alias true elapsed_us 35089 alloc_B 14372048 duplicated_manifests 0 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case dense iter 2 plan_alias true elapsed_us 32239 alloc_B 14371344 duplicated_manifests 0 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case dense iter 3 plan_alias false elapsed_us 69769 alloc_B 27656160 duplicated_manifests 12 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case dense iter 4 plan_alias false elapsed_us 482136 alloc_B 27683936 duplicated_manifests 12 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case dense iter 5 plan_alias true elapsed_us 53518 alloc_B 14367248 duplicated_manifests 0 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case dense iter 6 plan_alias true elapsed_us 46328 alloc_B 14366152 duplicated_manifests 0 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case dense iter 7 plan_alias false elapsed_us 70805 alloc_B 27667392 duplicated_manifests 12 base_proofs 1
+--- PASS: TestMA370DeltaExactAlias (1.39s)
+    --- PASS: TestMA370DeltaExactAlias/metadata-only (0.02s)
+    --- PASS: TestMA370DeltaExactAlias/mixed (0.01s)
+    --- PASS: TestMA370DeltaExactAlias/v1 (0.01s)
+    --- PASS: TestMA370DeltaExactAlias/dense (1.25s)
+=== RUN   TestMA371PartialOverlap
+=== RUN   TestMA371PartialOverlap/slight
+    ma371_delta_partial_overlap_test.go:103: MA371 case slight i 0 fused false rereads 127 proofs 127 incoming 1 elapsed_us 6272 allocated_B 1864424
+    ma371_delta_partial_overlap_test.go:103: MA371 case slight i 1 fused true rereads 0 proofs 127 incoming 1 elapsed_us 4184 allocated_B 1689912
+    ma371_delta_partial_overlap_test.go:103: MA371 case slight i 2 fused true rereads 0 proofs 127 incoming 1 elapsed_us 3998 allocated_B 1689912
+    ma371_delta_partial_overlap_test.go:103: MA371 case slight i 3 fused false rereads 127 proofs 127 incoming 1 elapsed_us 4260 allocated_B 1854280
+    ma371_delta_partial_overlap_test.go:103: MA371 case slight i 4 fused false rereads 127 proofs 127 incoming 1 elapsed_us 4142 allocated_B 1854280
+    ma371_delta_partial_overlap_test.go:103: MA371 case slight i 5 fused true rereads 0 proofs 127 incoming 1 elapsed_us 3697 allocated_B 1684632
+    ma371_delta_partial_overlap_test.go:103: MA371 case slight i 6 fused true rereads 0 proofs 127 incoming 1 elapsed_us 3386 allocated_B 1684632
+    ma371_delta_partial_overlap_test.go:103: MA371 case slight i 7 fused false rereads 127 proofs 127 incoming 1 elapsed_us 3954 allocated_B 1854280
+    ma371_delta_partial_overlap_test.go:103: MA371 case slight i 8 fused false rereads 127 proofs 127 incoming 1 elapsed_us 4012 allocated_B 1854280
+    ma371_delta_partial_overlap_test.go:103: MA371 case slight i 9 fused true rereads 0 proofs 127 incoming 1 elapsed_us 3268 allocated_B 1684632
+=== RUN   TestMA371PartialOverlap/half
+    ma371_delta_partial_overlap_test.go:103: MA371 case half i 0 fused false rereads 63 proofs 64 incoming 64 elapsed_us 7798 allocated_B 1891632
+    ma371_delta_partial_overlap_test.go:103: MA371 case half i 1 fused true rereads 0 proofs 64 incoming 64 elapsed_us 3892 allocated_B 1791720
+    ma371_delta_partial_overlap_test.go:103: MA371 case half i 2 fused true rereads 0 proofs 64 incoming 64 elapsed_us 4271 allocated_B 1791720
+    ma371_delta_partial_overlap_test.go:103: MA371 case half i 3 fused false rereads 63 proofs 64 incoming 64 elapsed_us 4624 allocated_B 1867672
+    ma371_delta_partial_overlap_test.go:103: MA371 case half i 4 fused false rereads 63 proofs 64 incoming 64 elapsed_us 4006 allocated_B 1872984
+    ma371_delta_partial_overlap_test.go:103: MA371 case half i 5 fused true rereads 0 proofs 64 incoming 64 elapsed_us 4381 allocated_B 1791720
+    ma371_delta_partial_overlap_test.go:103: MA371 case half i 6 fused true rereads 0 proofs 64 incoming 64 elapsed_us 4258 allocated_B 1791720
+    ma371_delta_partial_overlap_test.go:103: MA371 case half i 7 fused false rereads 63 proofs 64 incoming 64 elapsed_us 4840 allocated_B 1867672
+    ma371_delta_partial_overlap_test.go:103: MA371 case half i 8 fused false rereads 63 proofs 64 incoming 64 elapsed_us 4333 allocated_B 1872984
+    ma371_delta_partial_overlap_test.go:103: MA371 case half i 9 fused true rereads 0 proofs 64 incoming 64 elapsed_us 4558 allocated_B 1791720
+=== RUN   TestMA371PartialOverlap/disjoint
+    ma371_delta_partial_overlap_test.go:103: MA371 case disjoint i 0 fused false rereads 0 proofs 0 incoming 128 elapsed_us 5137 allocated_B 1909688
+    ma371_delta_partial_overlap_test.go:103: MA371 case disjoint i 1 fused true rereads 0 proofs 0 incoming 128 elapsed_us 5238 allocated_B 1770968
+    ma371_delta_partial_overlap_test.go:103: MA371 case disjoint i 2 fused true rereads 0 proofs 0 incoming 128 elapsed_us 5141 allocated_B 1925968
+    ma371_delta_partial_overlap_test.go:103: MA371 case disjoint i 3 fused false rereads 0 proofs 0 incoming 128 elapsed_us 4906 allocated_B 1909688
+    ma371_delta_partial_overlap_test.go:103: MA371 case disjoint i 4 fused false rereads 0 proofs 0 incoming 128 elapsed_us 4942 allocated_B 1902536
+    ma371_delta_partial_overlap_test.go:103: MA371 case disjoint i 5 fused true rereads 0 proofs 0 incoming 128 elapsed_us 4767 allocated_B 1770968
+    ma371_delta_partial_overlap_test.go:103: MA371 case disjoint i 6 fused true rereads 0 proofs 0 incoming 128 elapsed_us 5288 allocated_B 1925968
+    ma371_delta_partial_overlap_test.go:103: MA371 case disjoint i 7 fused false rereads 0 proofs 0 incoming 128 elapsed_us 4914 allocated_B 1909688
+    ma371_delta_partial_overlap_test.go:103: MA371 case disjoint i 8 fused false rereads 0 proofs 0 incoming 128 elapsed_us 4890 allocated_B 1902536
+    ma371_delta_partial_overlap_test.go:103: MA371 case disjoint i 9 fused true rereads 0 proofs 0 incoming 128 elapsed_us 5385 allocated_B 1770968
+=== RUN   TestMA371PartialOverlap/dense-delete-only
+    ma371_delta_partial_overlap_test.go:103: MA371 case dense-delete-only i 0 fused false rereads 11 proofs 1 incoming 0 elapsed_us 70036 allocated_B 26593400
+    ma371_delta_partial_overlap_test.go:103: MA371 case dense-delete-only i 1 fused true rereads 0 proofs 1 incoming 0 elapsed_us 40966 allocated_B 14837392
+    ma371_delta_partial_overlap_test.go:103: MA371 case dense-delete-only i 2 fused true rereads 0 proofs 1 incoming 0 elapsed_us 65313 allocated_B 14837392
+    ma371_delta_partial_overlap_test.go:103: MA371 case dense-delete-only i 3 fused false rereads 11 proofs 1 incoming 0 elapsed_us 70254 allocated_B 26577240
+    ma371_delta_partial_overlap_test.go:103: MA371 case dense-delete-only i 4 fused false rereads 11 proofs 1 incoming 0 elapsed_us 66133 allocated_B 26576704
+    ma371_delta_partial_overlap_test.go:103: MA371 case dense-delete-only i 5 fused true rereads 0 proofs 1 incoming 0 elapsed_us 41170 allocated_B 14831184
+    ma371_delta_partial_overlap_test.go:103: MA371 case dense-delete-only i 6 fused true rereads 0 proofs 1 incoming 0 elapsed_us 40420 allocated_B 14837392
+    ma371_delta_partial_overlap_test.go:103: MA371 case dense-delete-only i 7 fused false rereads 11 proofs 1 incoming 0 elapsed_us 78812 allocated_B 26583176
+    ma371_delta_partial_overlap_test.go:103: MA371 case dense-delete-only i 8 fused false rereads 11 proofs 1 incoming 0 elapsed_us 69078 allocated_B 26588272
+    ma371_delta_partial_overlap_test.go:103: MA371 case dense-delete-only i 9 fused true rereads 0 proofs 1 incoming 0 elapsed_us 42043 allocated_B 14837392
+--- PASS: TestMA371PartialOverlap (1.10s)
+    --- PASS: TestMA371PartialOverlap/slight (0.07s)
+    --- PASS: TestMA371PartialOverlap/half (0.08s)
+    --- PASS: TestMA371PartialOverlap/disjoint (0.08s)
+    --- PASS: TestMA371PartialOverlap/dense-delete-only (0.67s)
+PASS
+ok  	zeros3	4.846s

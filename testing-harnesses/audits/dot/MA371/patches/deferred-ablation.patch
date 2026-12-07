@@ -1,0 +1,128 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -65416,6 +65416,7 @@
+ 	occurrences           int64
+ 	uniqueBytes           int64
+ 	baseInventoryVerified bool // set only by the native delta resolver
++	planDeferred371       func([]bundleManifestRef, *bundleInventory171) (bundleSnapshotPlan, error)
+ }
+ 
+ func (s *Store) planBundleSnapshot(id string) (bundleSnapshotPlan, error) {
+@@ -65511,6 +65512,10 @@
+ }
+ 
+ func (s *Store) planBundleSnapshotFrame(d snapshotDescriptorV1, frame []byte) (bundleSnapshotPlan, error) {
++	return s.planBundleSnapshotFrameTap371(d, frame, nil)
++}
++
++func (s *Store) planBundleSnapshotFrameTap371(d snapshotDescriptorV1, frame []byte, tap func(bundleManifestRef, manifestV1) error) (bundleSnapshotPlan, error) {
+ 	sp := bundleSnapshotPlan{d: d, frame: frame}
+ 	var err error
+ 	if len(sp.frame) > maxBundleDescriptor {
+@@ -65528,6 +65533,11 @@
+ 		if err := inventory.addManifest(m); err != nil {
+ 			return sp, err
+ 		}
++		if tap != nil {
++			if err := tap(r, m); err != nil {
++				return sp, err
++			}
++		}
+ 	}
+ 	sp.occurrences = int64(inventory.occurrences)
+ 	sp.plan, err = inventory.finish()
+@@ -65796,11 +65806,14 @@
+ // bundles, whose manifest sections are identical.
+ 
+ func readBundleManifests(hr io.Reader, refs []bundleManifestRef, emit func(uuid string, data []byte) error, foldHint bool) (bundleInventory171, error) {
++	return readBundleManifestsSeed371(hr, refs, emit, bundleInventory171{tried: !foldHint})
++}
++
++func readBundleManifestsSeed371(hr io.Reader, refs []bundleManifestRef, emit func(uuid string, data []byte) error, inventory bundleInventory171) (bundleInventory171, error) {
+ 	// The callback borrows its bytes only until it returns. Do not retain a
+ 	// large manifest in scratch; keep bundleReadN's staged allocation there.
+ 	const manifestScratchLimit368 = 512 << 10
+ 	var scratch []byte
+-	inventory := bundleInventory171{tried: !foldHint}
+ 	rec := make([]byte, bundleManifestHdr)
+ 	for i, ref := range refs {
+ 		if err := bundleReadFull(hr, rec, "manifest record"); err != nil {
+@@ -66877,6 +66890,48 @@
+ 	return sp, nil
+ }
+ 
++// The deferred lane still scans every base manifest before any sink callback.
++// It delays that scan until the authenticated target descriptor is known.
++func (s *Store) resolveDeltaBaseDeferred371(h deltaHeader) (bundleSnapshotPlan, error) {
++	if h.version != deltaChangesVersion {
++		return s.resolveDeltaBase(h)
++	}
++	d, frame, err := s.readSnapshotFrame(h.baseID)
++	if err != nil {
++		return bundleSnapshotPlan{}, fmt.Errorf("delta bundle requires base snapshot %s: %w", h.baseID, err)
++	}
++	if sha256.Sum256(frame) != h.baseSHA {
++		return bundleSnapshotPlan{}, bundleErr("base snapshot %s is stored with a different descriptor than the delta was built against", h.baseID)
++	}
++	refs, err := bundleManifestRefs(d)
++	if err != nil {
++		return bundleSnapshotPlan{}, err
++	}
++	deferred := func(shared []bundleManifestRef, target *bundleInventory171) (bundleSnapshotPlan, error) {
++		i := 0
++		var tap func(bundleManifestRef, manifestV1) error
++		if len(shared) > 0 {
++			tap = func(r bundleManifestRef, m manifestV1) error {
++				if i < len(shared) && r == shared[i] {
++					i++
++					return target.addManifest(m)
++				}
++				return nil
++			}
++		}
++		sp, err := s.planBundleSnapshotFrameTap371(d, frame, tap)
++		if err != nil {
++			return sp, fmt.Errorf("delta base snapshot %s: %w", h.baseID, err)
++		}
++		if i != len(shared) {
++			return sp, bundleErr("base manifest scan did not cover shared inventory")
++		}
++		sp.baseInventoryVerified = true
++		return sp, nil
++	}
++	return bundleSnapshotPlan{d: d, frame: frame, refs: refs, planDeferred371: deferred}, nil
++}
++
+ // checkBaseRef proves a base-referenced chunk is really readable: casRead
+ // verifies the digest of whichever copy it serves, so a locator entry whose
+ // every physical copy is missing or corrupt fails here.
+@@ -67138,6 +67193,20 @@
+ 		}
+ 		return BundleStats{}, bundleErr("header declares %d transferred manifests but the delta requires %d", hdr.manifests, len(transferred))
+ 	}
++	inventory371 := bundleInventory171{tried: hdr.chunks > bundleFoldProbe171/2}
++	if bp.planDeferred371 != nil {
++		// Identical refs do not need a second inventory. Otherwise add only
++		// matching shared manifests in UUID order while verifying the base.
++		aliasPlan = slices.Equal(refs, bp.refs)
++		if aliasPlan {
++			shared = nil
++		}
++		bp, err = bp.planDeferred371(shared, &inventory371)
++		if err != nil {
++			return BundleStats{}, err
++		}
++		shared = nil
++	}
+ 	if sink.descriptor != nil {
+ 		if err := sink.descriptor(d, frame); err != nil {
+ 			return BundleStats{}, err
+@@ -67154,7 +67223,7 @@
+ 	if aliasPlan {
+ 		plan, uniqueBytes, st.ChunkOccurrences = bp.plan, bp.uniqueBytes, bp.occurrences
+ 	} else {
+-		inventory, err := readBundleManifests(hr, transferred, sink.manifest, hdr.chunks <= bundleFoldProbe171/2)
++		inventory, err := readBundleManifestsSeed371(hr, transferred, sink.manifest, inventory371)
+ 		if err != nil {
+ 			return BundleStats{}, err
+ 		}
