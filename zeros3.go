@@ -8928,6 +8928,193 @@ func packUsagesForState(st *packState, live *liveSet) []packUsage {
 	return us
 }
 
+// ---- incremental pack usage (DF49) ------------------------------------------
+//
+// A pack's usage counts the live records whose primary copy (packState.best) it holds. Between two passes it
+// changes only for digests whose liveness changed, or whose primary may have moved: those in locator levels the
+// previous count did not see (new records, merges). maintPackUsages keeps the per-pack counts of the last pass with
+// the locator snapshot and transient set they describe, and re-evaluates only those digests: the old contribution
+// under the old snapshot and liveness, the new under the current ones. Liveness flips come from the live graph,
+// which records every digest whose count crossed zero (as a parity set). Any retirement, pack-table change, new
+// persisted level, graph rebuild or large delta recomputes the counts by the full walk. Usage only plans: the
+// pass re-derives what to carry from the packs themselves (condemn), so a wrong count could misplan, never delete
+// a live record; tests compare every incremental count with the full walk.
+
+// usageCount is one pack's live records (all packs, open ones included, so a seal changes nothing).
+type usageCount struct {
+	rec, manRec                 int
+	stored, logical, manLogical int64
+}
+
+type usageCache struct {
+	g      *liveGraph
+	st     *packState
+	tr     *liveSet
+	counts []usageCount
+}
+
+// graphUsageVerify makes every incremental usage be compared with the full walk (tests); mismatches are counted.
+var graphUsageVerify bool
+var graphUsageMismatch, graphUsageDeltas atomic.Int64
+
+// usageCountsFull is the full walk, every pack counted.
+func usageCountsFull(st *packState, live *liveSet) []usageCount {
+	counts := make([]usageCount, len(st.packs))
+	hasManifests := live.anyManifests()
+	for sum, loc := range st.primaries() {
+		if loc.codec == packCodecDict || loc.codec == packCodecNativeDict {
+			continue
+		}
+		if live.has(*sum) {
+			c := &counts[loc.pack]
+			c.rec++
+			c.stored += int64(loc.stored)
+			c.logical += int64(loc.logical)
+			if hasManifests && live.hasManifest(*sum) {
+				c.manRec++
+				c.manLogical += int64(loc.logical)
+			}
+		}
+	}
+	return counts
+}
+
+// usagesFromCounts is packUsagesForState's result from counts.
+func usagesFromCounts(st *packState, counts []usageCount) []packUsage {
+	us := make([]packUsage, len(st.packs))
+	for i, p := range st.packs {
+		u := &us[i]
+		*u = packUsage{idx: int32(i), tier: p.tier, Tier: p.tier.String(), ID: p.id, Size: p.size, Records: p.records - p.dicts, CompressedRecs: p.deflated, LogicalBytes: p.logical - p.dictBytes,
+			overhead: p.dictBytes + int64(p.dicts)*packRecordBytes}
+		if p.open {
+			continue // never a candidate: maintenance seals open segments first
+		}
+		c := counts[i]
+		u.LiveRecords, u.LiveBytes, u.LiveLogicalBytes = c.rec, c.stored, c.logical
+		u.LiveManifestRecords, u.LiveManifestLogicalBytes = c.manRec, c.manLogical
+		u.DeadRecords = u.Records - u.LiveRecords
+		u.DeadBytes = u.Size - packFixedBytes - int64(u.Records)*packRecordBytes - u.overhead - u.LiveBytes
+		if u.Size > 0 {
+			u.Utilization = float64(u.livePhysical()) / float64(u.Size)
+		}
+		u.Reclaimable = u.Size - u.livePhysical()
+	}
+	if st.gone != nil {
+		us = slices.DeleteFunc(us, func(u packUsage) bool { return st.isGone(uint32(u.idx)) })
+	}
+	return us
+}
+
+// maintPackUsages is packUsagesForState for a pass, incremental when the live set is the graph's (under maintMu).
+func (s *Store) maintPackUsages(st *packState, live *liveSet) []packUsage {
+	g := live.g
+	if g == nil || g != s.graph {
+		s.usage = nil
+		return packUsagesForState(st, live)
+	}
+	counts, delta := s.usageDelta(st, live)
+	if !delta {
+		counts = usageCountsFull(st, live)
+	}
+	s.usage = &usageCache{g: g, st: st, tr: live, counts: counts}
+	g.flipC, g.flipM = map[[32]byte]bool{}, map[[32]byte]bool{}
+	out := usagesFromCounts(st, counts)
+	if graphUsageVerify {
+		if delta {
+			graphUsageDeltas.Add(1)
+		}
+		if want := packUsagesForState(st, live); !slices.EqualFunc(out, want, func(a, b packUsage) bool { return a == b }) {
+			graphUsageMismatch.Add(1)
+			log.Printf("zeros3: incremental pack usage differs from the full walk (delta %v)", delta)
+		}
+	}
+	return out
+}
+
+// usageDelta advances the cached counts to (st, live); false when they must be recomputed.
+func (s *Store) usageDelta(st *packState, live *liveSet) ([]usageCount, bool) {
+	c, g := s.usage, live.g
+	if c == nil || c.g != g || g.flipC == nil || len(st.packs) < len(c.st.packs) || !slices.Equal(st.gone, c.st.gone) {
+		return nil, false
+	}
+	for i := range c.st.packs {
+		if a, b := &c.st.packs[i], &st.packs[i]; a.id != b.id || a.tier != b.tier {
+			return nil, false
+		}
+	}
+	old := map[*locIndex]bool{}
+	for _, ix := range c.st.levels {
+		old[ix] = true
+	}
+	redo := map[[32]byte]struct{}{}
+	for _, ix := range st.levels {
+		if old[ix] {
+			continue
+		}
+		if ix.disk != nil || ix.run != nil {
+			return nil, false
+		}
+		for i := range ix.recs {
+			redo[ix.recs[i].sum] = struct{}{}
+		}
+		for i := range ix.dups {
+			redo[ix.dups[i].sum] = struct{}{}
+		}
+	}
+	for sum := range g.flipC {
+		redo[sum] = struct{}{}
+	}
+	for sum := range g.flipM {
+		redo[sum] = struct{}{}
+	}
+	for _, tr := range []*liveSet{c.tr, live} {
+		for _, k := range tr.chunks.keys {
+			redo[k] = struct{}{}
+		}
+		for _, k := range tr.manifests.keys {
+			redo[k] = struct{}{}
+		}
+	}
+	if len(redo) > max(1<<12, g.chunks.live/4) {
+		return nil, false
+	}
+	counts := c.counts
+	if len(counts) < len(st.packs) {
+		counts = append(counts, make([]usageCount, len(st.packs)-len(counts))...)
+	}
+	apply := func(r *locRec, isLive, isMan bool, sign int) bool {
+		if r == nil || !isLive {
+			return true
+		}
+		loc := r.loc()
+		if loc.codec == packCodecDict || loc.codec == packCodecNativeDict {
+			return true
+		}
+		u := &counts[loc.pack]
+		u.rec += sign
+		u.stored += int64(sign) * int64(loc.stored)
+		u.logical += int64(sign) * int64(loc.logical)
+		if isMan {
+			u.manRec += sign
+			u.manLogical += int64(sign) * int64(loc.logical)
+		}
+		return u.rec >= 0 && u.manRec >= 0
+	}
+	for sum := range redo {
+		oc := g.chunks.has(sum) != g.flipC[sum]
+		om := g.mans.has(sum) != g.flipM[sum]
+		otm := c.tr.manifests.has(sum)
+		wasLive := oc || om || c.tr.chunks.has(sum) || otm
+		if !apply(c.st.best(&sum), wasLive, om || otm, -1) {
+			return nil, false
+		}
+		if !apply(st.best(&sum), live.has(sum), live.hasManifest(sum), 1) {
+			return nil, false
+		}
+	}
+	return counts, true
+}
+
 // PackSummary aggregates pack usage for stats and gc.
 //
 // Records are counted once per physical copy. pack_file_bytes is physical
@@ -18105,6 +18292,11 @@ type Store struct {
 	// markMemo (DF48) holds the verified closures of the manifests the last online mark found live.
 	markMemo atomic.Pointer[markMemo]
 	markPass uint64 // online marks so far (under maintMu): selects the memo's fresh slice
+	// graph (DF49) is the incremental live graph of the last online mark (under maintMu). graphClosed: Close
+	// found maintMu held; the pass holding it drops the graph (and its generation reference) when it ends.
+	graph       *liveGraph
+	graphClosed atomic.Bool
+	usage       *usageCache // DF49: the last pass's pack usage counts (under maintMu)
 }
 
 // OpenStore opens the store rooted at root, initializing it (writing
@@ -20751,6 +20943,12 @@ type nsState struct {
 	retryAfter time.Time
 	limit      int // overlay entries that trigger a consolidation
 	wg         sync.WaitGroup
+	// DF49: the keys set since the last online mark began (the live graph's root delta). track turns it on;
+	// beyond graphLogCap keys only dirtyOver is kept, which makes the next mark rebuild the graph.
+	track               bool
+	dirtyObj, dirtyHist []string
+	dirtyOver           bool
+	dirtySeq            uint64 // mark captures so far
 }
 
 func (ns *nsState) init() {
@@ -20782,6 +20980,18 @@ func (ns *nsState) fail(err error) error {
 }
 
 func (ns *nsState) overlayLen() int { return ns.objMut.n + ns.histMut.n }
+
+// noteDirty logs a set key for the live graph (DF49). Held: mu.
+func (ns *nsState) noteDirty(log *[]string, ck string) {
+	if !ns.track || ns.dirtyOver {
+		return
+	}
+	if len(ns.dirtyObj)+len(ns.dirtyHist) >= graphLogCap {
+		ns.dirtyObj, ns.dirtyHist, ns.dirtyOver = nil, nil, true
+		return
+	}
+	*log = append(*log, ck)
+}
 
 // objFind resolves a visible object; nil with a nil error means absent. Held: mu.
 func (s *Store) objFind(bucket, key string) (*objectEntry, error) {
@@ -20829,6 +21039,7 @@ func (s *Store) objSetCK(bucket, ck string, e *objectEntry, existed bool) {
 		b.count--
 	}
 	s.ns.objMut.set(ck, e)
+	s.ns.noteDirty(&s.ns.dirtyObj, ck)
 	s.nsMaybeConsolidate()
 	if q := s.optQ.Load(); q != nil {
 		var n int64
@@ -20873,6 +21084,7 @@ func (s *Store) histSet(bucket, key string, list []*historyVersionEntry) {
 
 func (s *Store) histSetCK(ck string, list []*historyVersionEntry) {
 	s.ns.histMut.set(ck, list)
+	s.ns.noteDirty(&s.ns.dirtyHist, ck)
 	s.nsMaybeConsolidate()
 }
 
@@ -23802,6 +24014,11 @@ func (s *Store) archiveVersionLocked(bucket, key string, seq uint64, p journalAr
 // Close releases the store's open file handles.
 func (s *Store) Close() error {
 	s.stopMaintenance()
+	s.graphClosed.Store(true)
+	if s.maintMu.TryLock() {
+		s.graphDrop()
+		s.maintMu.Unlock()
+	}
 	s.locMergeStop()
 	defer s.fds.close()
 	defer closeRemoteStore(s.root) // the page cache and client live with the open store
@@ -30693,6 +30910,19 @@ type reachabilityResult struct {
 	AuthLive         []string
 	authRoots        map[[32]byte]bool
 	directChunks     *digestTable
+
+	// DF49: a mark advanced by the live graph carries its live set and manifest-UUID test here instead of the
+	// tables and maps above.
+	graphLive *liveSet
+	graphRefs func(uuid string) bool
+}
+
+// refManifest reports that a live root names the manifest UUID.
+func (r *reachabilityResult) refManifest(uuid string) bool {
+	if r.graphRefs != nil {
+		return r.graphRefs(uuid)
+	}
+	return r.ReferencedManifests[uuid]
 }
 
 // OK reports whether the authoritative live root set is fully valid: every
@@ -30962,6 +31192,905 @@ func (s *Store) markMemoForget(shas [][32]byte) {
 	}
 }
 
+// ---- the incremental live graph (DF49) --------------------------------------
+//
+// A scheduled online mark need not enumerate the whole store to learn what is live. liveGraph keeps, from one
+// mark to the next, the exact multiset of what the persistent roots reach: for every manifest the number of roots
+// naming it (current objects, retained versions, snapshot entries), for every chunk the number of closure entries
+// of those manifests naming it, and for every manifest UUID the number of roots naming it (manifest files are
+// named by UUID). A mark advances it by the roots that changed since the previous mark:
+//
+//   - The namespace logs every key it sets (objSetCK/histSetCK, under mu) since the last mark's capture. A mark
+//     looks each logged key up in the previous capture (old roots) and in its own (new roots); both are immutable
+//     views (overlay snapshot blocks, the frozen overlay, a generation held by reference). The log is bound to its
+//     capture by a sequence number: a missed capture, an overflow (graphLogCap keys) or a mark without a graph
+//     means the graph is rebuilt.
+//   - Snapshots are read and parsed as by the full scan, every mark; a new snapshot adds its entries, a dropped or
+//     changed one forces a rebuild (their entries are not kept).
+//   - A manifest whose count leaves or reaches zero is read from storage and must hash to its key; its closure is
+//     then added or subtracted. A manifest's closure is a pure function of its bytes, so a subtraction removes
+//     exactly what the addition added. Any read failure, underflow, overflow or conflicting chunk length abandons
+//     the graph: the mark runs the full scan instead, which reports whatever is wrong exactly as before.
+//   - Roots that are not yet in the captured namespace (frames reconciled after T0) and multipart parts are added
+//     for this mark only (a transient set).
+//
+// What stays fresh every mark: the journal is validated, snapshots are read, every newly live chunk and every live
+// chunk outside the pack locator is checked, all live chunks are checked again after any pack left the locator, and
+// the DF48 rotation re-reads one slice of the live manifests (and of the namespace generation's pages) per mark, a
+// read that must also find every chunk of each closure counted in the graph. So damage is found within the same
+// bound as with the DF48 memo, and an undamaged closure stays protected meanwhile.
+//
+// Admission: scheduled passes of a store with no authority bodies, no representation roots and no placement
+// observer. Every other mark (explicit passes, verify, repair, offline GC) runs the full scan; an admitted full
+// scan rebuilds the graph. The graph is process memory: derived, never persisted, rebuilt after a restart.
+
+// liveGraphOn enables the live graph (tests and labs switch it off to measure or to exercise the memo).
+var liveGraphOn = true
+
+// graphLogCap bounds the namespace's key log between two marks; beyond it the next mark rebuilds.
+var graphLogCap = 1 << 18
+
+// rcTable is a digest table with a count per entry. Entries whose count fell to zero stay (has is false) until
+// they outnumber the live ones; compaction then rebuilds the table.
+type rcTable struct {
+	keys  [][32]byte
+	lens  []int64
+	cnt   []uint32
+	ids   [][16]byte // optional: one UUID per entry (manifests)
+	slots []uint32
+	mask  uint64
+	seed  uint64
+	live  int
+}
+
+func newRCTable(hint int, ids bool) *rcTable {
+	t := &rcTable{seed: digestSeed}
+	n := 16
+	for n < 2*hint {
+		n <<= 1
+	}
+	t.slots, t.mask = make([]uint32, n), uint64(n-1)
+	t.keys, t.lens, t.cnt = make([][32]byte, 0, hint), make([]int64, 0, hint), make([]uint32, 0, hint)
+	if ids {
+		t.ids = make([][16]byte, 0, hint)
+	}
+	return t
+}
+
+func (t *rcTable) hash(sum *[32]byte) uint64 {
+	return (binary.LittleEndian.Uint64(sum[:8]) ^ t.seed) * 0x9e3779b97f4a7c15 >> 7
+}
+
+func (t *rcTable) find(sum [32]byte) int {
+	for h := t.hash(&sum) & t.mask; ; h = (h + 1) & t.mask {
+		p := t.slots[h]
+		if p == 0 {
+			return -1
+		}
+		if t.keys[p-1] == sum {
+			return int(p - 1)
+		}
+	}
+}
+
+func (t *rcTable) has(sum [32]byte) bool {
+	i := t.find(sum)
+	return i >= 0 && t.cnt[i] > 0
+}
+
+// count returns the count and length of sum (0, 0 when absent).
+func (t *rcTable) count(sum [32]byte) (uint32, int64) {
+	if i := t.find(sum); i >= 0 {
+		return t.cnt[i], t.lens[i]
+	}
+	return 0, 0
+}
+
+// slot returns the position of sum, inserting it with count zero.
+func (t *rcTable) slot(sum [32]byte) int {
+	if 2*(len(t.keys)+1) > len(t.slots) {
+		t.grow()
+	}
+	for h := t.hash(&sum) & t.mask; ; h = (h + 1) & t.mask {
+		p := t.slots[h]
+		if p == 0 {
+			t.keys, t.lens, t.cnt = append(t.keys, sum), append(t.lens, 0), append(t.cnt, 0)
+			if t.ids != nil {
+				t.ids = append(t.ids, [16]byte{})
+			}
+			t.slots[h] = uint32(len(t.keys))
+			return len(t.keys) - 1
+		}
+		if t.keys[p-1] == sum {
+			return int(p - 1)
+		}
+	}
+}
+
+func (t *rcTable) grow() {
+	n := 2 * len(t.slots)
+	t.slots, t.mask = make([]uint32, n), uint64(n-1)
+	for i := range t.keys {
+		h := t.hash(&t.keys[i]) & t.mask
+		for t.slots[h] != 0 {
+			h = (h + 1) & t.mask
+		}
+		t.slots[h] = uint32(i + 1)
+	}
+}
+
+// add changes the count at position i by d; false on underflow or overflow (nothing changed).
+func (t *rcTable) add(i int, d int64) bool {
+	n := int64(t.cnt[i]) + d
+	if n < 0 || n > math.MaxUint32 {
+		return false
+	}
+	switch {
+	case t.cnt[i] == 0 && n > 0:
+		t.live++
+	case t.cnt[i] > 0 && n == 0:
+		t.live--
+	}
+	t.cnt[i] = uint32(n)
+	return true
+}
+
+// compact drops zero-count entries once they outnumber the live ones (amortized O(1) per change).
+func (t *rcTable) compact() {
+	if dead := len(t.keys) - t.live; dead < 4096 || dead < t.live {
+		return
+	}
+	nt := newRCTable(t.live, t.ids != nil)
+	for i := range t.keys {
+		if t.cnt[i] > 0 {
+			p := nt.slot(t.keys[i])
+			nt.cnt[p], nt.lens[p] = t.cnt[i], t.lens[i]
+			if t.ids != nil {
+				nt.ids[p] = t.ids[i]
+			}
+		}
+	}
+	nt.live = t.live
+	*t = *nt
+}
+
+func (t *rcTable) bytes() int64 {
+	return int64(cap(t.keys))*32 + int64(cap(t.lens))*8 + int64(cap(t.cnt))*4 + int64(cap(t.ids))*16 + int64(len(t.slots))*4
+}
+
+// nsCapture is a mark's namespace (DF49): immutable overlay blocks, the frozen overlay, the generation (held by
+// reference), and the keys set since the previous capture.
+type nsCapture struct {
+	gen                 *nsGen
+	obj, hist           *nsTable
+	objLayers           [][][]nsKV[*objectEntry]
+	histLayers          [][][]nsKV[[]*historyVersionEntry]
+	seq                 uint64
+	dirtyObj, dirtyHist []string
+	over                bool // the log since the previous capture is incomplete
+}
+
+// nsCaptureLocked captures the views a mark just took and takes over the key log. Held: commitMu, mu.
+func (s *Store) nsCaptureLocked(objs *nsView[*objectEntry], hist *nsView[[]*historyVersionEntry]) *nsCapture {
+	ns := &s.ns
+	c := &nsCapture{gen: ns.gen, obj: objs.base.t, hist: hist.base.t}
+	for _, l := range objs.layers {
+		c.objLayers = append(c.objLayers, l.blocks)
+	}
+	for _, l := range hist.layers {
+		c.histLayers = append(c.histLayers, l.blocks)
+	}
+	if c.gen != nil {
+		c.gen.acquire()
+	}
+	c.dirtyObj, c.dirtyHist, c.over = ns.dirtyObj, ns.dirtyHist, ns.dirtyOver || !ns.track
+	ns.dirtyObj, ns.dirtyHist, ns.dirtyOver = nil, nil, false
+	ns.dirtySeq++
+	c.seq = ns.dirtySeq
+	ns.track = liveGraphOn
+	return c
+}
+
+func (c *nsCapture) release() {
+	if c.gen != nil {
+		c.gen.release()
+		c.gen = nil
+	}
+	c.objLayers, c.histLayers, c.dirtyObj, c.dirtyHist = nil, nil, nil, nil
+}
+
+func nsLayersFind[V any](layers [][][]nsKV[V], k string) (v V, ok bool) {
+	for _, blocks := range layers {
+		o := nsOverlay[V]{blocks: blocks}
+		if bi, i := o.locate(k); bi < len(blocks) && i < len(blocks[bi]) && blocks[bi][i].k == k {
+			return blocks[bi][i].v, true
+		}
+	}
+	return v, false
+}
+
+// object is the visible state of ck in the capture (nil: absent).
+func (c *nsCapture) object(ck string) (*objectEntry, error) {
+	if e, ok := nsLayersFind(c.objLayers, ck); ok {
+		return e, nil
+	}
+	return objFromBase(c.obj, ck)
+}
+
+// history is the retained versions of ck in the capture.
+func (c *nsCapture) history(ck string) ([]*historyVersionEntry, error) {
+	if l, ok := nsLayersFind(c.histLayers, ck); ok {
+		return l, nil
+	}
+	payload, ok, err := c.hist.get(ck)
+	if err != nil || !ok {
+		return nil, err
+	}
+	return c.hist.g.decodeHistory(payload)
+}
+
+// liveGraph is the multiset the persistent roots of one mark reach (see above). Reads from other goroutines
+// (ep.live.has through mpin) take mu; the mark that changes it holds it.
+type liveGraph struct {
+	mu     sync.RWMutex
+	chunks *rcTable            // count: closure entries naming the chunk
+	mans   *rcTable            // count: roots naming the manifest; ids: one of their UUIDs
+	odd    map[[32]byte]string // manifests whose root UUID is not canonical
+	uuids  map[[16]byte]uint32 // roots naming each manifest UUID
+	oddIDs map[string]uint32
+	snaps  map[string][32]byte // snapshot ID -> fingerprint of its entries
+	roots  int64
+	cap    *nsCapture
+	seq    uint64
+	packs  map[[2]string]bool // the pack set when every live chunk was last checked
+	loose  [][32]byte         // live chunks outside the locator at their check
+	// flipC, flipM: the chunks and manifests whose count crossed zero since the pack usage counts were taken
+	// (a parity set: present = liveness differs from then); nil until usage counts exist.
+	flipC, flipM map[[32]byte]bool
+}
+
+func newLiveGraph(hint int) *liveGraph {
+	return &liveGraph{chunks: newRCTable(hint, false), mans: newRCTable(hint, true), odd: map[[32]byte]string{},
+		uuids: make(map[[16]byte]uint32, hint), oddIDs: map[string]uint32{}, snaps: map[string][32]byte{}}
+}
+
+func (g *liveGraph) has(sum [32]byte) bool {
+	g.mu.RLock()
+	defer g.mu.RUnlock()
+	return g.chunks.has(sum) || g.mans.has(sum)
+}
+
+func (g *liveGraph) hasManifest(sum [32]byte) bool {
+	g.mu.RLock()
+	defer g.mu.RUnlock()
+	return g.mans.has(sum)
+}
+
+func (g *liveGraph) anyManifests() bool {
+	g.mu.RLock()
+	defer g.mu.RUnlock()
+	return g.mans.live > 0
+}
+
+func (g *liveGraph) refUUID(id string) bool {
+	g.mu.RLock()
+	defer g.mu.RUnlock()
+	if u, ok := nsParseUUID(id); ok {
+		return g.uuids[u] > 0
+	}
+	return g.oddIDs[id] > 0
+}
+
+// addUUID changes the root count of a manifest UUID; false on underflow.
+func (g *liveGraph) addUUID(id string, d int64) bool {
+	if u, ok := nsParseUUID(id); ok {
+		n := int64(g.uuids[u]) + d
+		if n < 0 || n > math.MaxUint32 {
+			return false
+		}
+		if n == 0 {
+			delete(g.uuids, u)
+		} else {
+			g.uuids[u] = uint32(n)
+		}
+		return true
+	}
+	n := int64(g.oddIDs[id]) + d
+	if n < 0 || n > math.MaxUint32 {
+		return false
+	}
+	if n == 0 {
+		delete(g.oddIDs, id)
+	} else {
+		g.oddIDs[id] = uint32(n)
+	}
+	return true
+}
+
+func (g *liveGraph) uuidCount(id string) int64 {
+	if u, ok := nsParseUUID(id); ok {
+		return int64(g.uuids[u])
+	}
+	return int64(g.oddIDs[id])
+}
+
+// setID records a UUID through which manifest position p can be read.
+func (g *liveGraph) setID(p int, sha [32]byte, id string) {
+	if u, ok := nsParseUUID(id); ok {
+		g.mans.ids[p] = u
+		delete(g.odd, sha)
+		return
+	}
+	g.odd[sha] = id
+}
+
+func (g *liveGraph) manifestID(p int) string {
+	if id, ok := g.odd[g.mans.keys[p]]; ok {
+		return id
+	}
+	return string(nsAppendUUID(nil, g.mans.ids[p][:]))
+}
+
+// bytes estimates the graph's heap: its tables, maps and the loose list.
+func (g *liveGraph) bytes() int64 {
+	return g.chunks.bytes() + g.mans.bytes() + int64(len(g.uuids))*40 + int64(len(g.oddIDs)+len(g.odd))*96 +
+		int64(len(g.snaps))*96 + int64(cap(g.loose))*32 + int64(len(g.packs))*64
+}
+
+// release drops the graph's generation reference.
+func (g *liveGraph) release() {
+	if g != nil && g.cap != nil {
+		g.cap.release()
+		g.cap = nil
+	}
+}
+
+func (s *Store) graphDrop() {
+	if s.graph != nil {
+		s.graph.release()
+		s.graph = nil
+	}
+}
+
+// graphAdmitted: the store keeps no authority bodies and no representation roots (their closures depend on
+// mutable records the graph does not follow).
+func (s *Store) graphAdmitted() bool {
+	return liveGraphOn && !s.authMay() && !s.rep.mayHaveRoots.Load()
+}
+
+// graphSnapPrint fingerprints a snapshot's roots.
+func graphSnapPrint(sn *snapshotDescriptorV1) [32]byte {
+	h := sha256.New()
+	w := func(s string) { h.Write([]byte(s)); h.Write([]byte{0}) }
+	w(sn.SnapshotID)
+	w(sn.SourceBucket)
+	for _, e := range sn.Entries {
+		w(e.Key)
+		w(e.ManifestUUID)
+		w(e.ManifestSHA256)
+	}
+	return [32]byte(h.Sum(nil))
+}
+
+// graphBuilder collects a graph from a full scan's merge (reachOpts.graph).
+type graphBuilder struct {
+	g   *liveGraph
+	bad string
+}
+
+// root adds one persistent root whose manifest v the scan verified.
+func (b *graphBuilder) root(sha [32]byte, id string, v *reachManifest) {
+	if b.bad != "" {
+		return
+	}
+	g := b.g
+	p := g.mans.slot(sha)
+	first := g.mans.cnt[p] == 0
+	if !g.mans.add(p, 1) || !g.addUUID(id, 1) {
+		b.bad = "count overflow"
+		return
+	}
+	g.roots++
+	if !first {
+		return
+	}
+	g.setID(p, sha, id)
+	var prev int64
+	for i := range v.ends {
+		c := g.chunks.slot([32]byte(v.sums[i*32 : i*32+32]))
+		n := v.ends[i] - prev
+		prev = v.ends[i]
+		if g.chunks.cnt[c] > 0 && g.chunks.lens[c] != n {
+			b.bad = "conflicting chunk lengths"
+			return
+		}
+		g.chunks.lens[c] = n
+		if !g.chunks.add(c, 1) {
+			b.bad = "count overflow"
+			return
+		}
+	}
+}
+
+// graphPackSet is the set of packs in the locator.
+func graphPackSet(st *packState) map[[2]string]bool {
+	out := make(map[[2]string]bool, len(st.packs))
+	for i, p := range st.packs {
+		if !st.isGone(uint32(i)) {
+			out[[2]string{p.tier.String(), p.id}] = true
+		}
+	}
+	return out
+}
+
+// packsLost reports that a pack present at the last full chunk check left the locator.
+func (g *liveGraph) packsLost(st *packState) bool {
+	now := graphPackSet(st)
+	for k := range g.packs {
+		if !now[k] {
+			return true
+		}
+	}
+	return false
+}
+
+// graphInstall makes the builder's graph the store's, bound to the mark's capture, when the scan was clean.
+func (s *Store) graphInstall(ep *maintEpoch, b *graphBuilder, rr *reachabilityResult) bool {
+	s.graphDrop()
+	if b == nil || b.bad != "" || !rr.OK() || rr.authPresent || rr.RepRoots > 0 || len(rr.RepFaults) > 0 ||
+		ep.cap == nil || !s.graphAdmitted() {
+		return false
+	}
+	g := b.g
+	g.cap, ep.cap = ep.cap, nil
+	g.seq = g.cap.seq
+	g.cap.dirtyObj, g.cap.dirtyHist = nil, nil
+	st := s.packSnap()
+	g.packs = graphPackSet(st)
+	for i := range g.chunks.keys {
+		if g.chunks.cnt[i] == 0 {
+			continue
+		}
+		if loc, ok := st.lookup(g.chunks.keys[i]); !ok || int64(loc.logical) != g.chunks.lens[i] {
+			g.loose = append(g.loose, g.chunks.keys[i])
+		}
+	}
+	s.graph = g
+	return true
+}
+
+// graphDelta accumulates one mark's root changes before they are applied.
+type graphDelta struct {
+	mans  map[[32]byte]*graphManDelta
+	ids   map[string]int64
+	roots int64
+	n     int // root changes
+}
+
+type graphManDelta struct {
+	net int64
+	id  string // a UUID of a root naming it (the manifest's file name)
+}
+
+func (d *graphDelta) root(sha [32]byte, id string, sign int64) {
+	e := d.mans[sha]
+	if e == nil {
+		e = &graphManDelta{id: id}
+		d.mans[sha] = e
+	}
+	e.net += sign
+	d.ids[id] += sign
+	d.roots += sign
+	d.n++
+}
+
+// graphMark advances the graph to this mark and returns the mark's result; a non-empty reason means the graph
+// could not be advanced (it is then dropped and the caller runs the full scan).
+func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport) (res reachabilityResult, why string) {
+	g, c := s.graph, ep.cap
+	switch {
+	case g == nil:
+		return res, "no graph"
+	case c == nil || c.over:
+		return res, "namespace log incomplete"
+	case c.seq != g.seq+1:
+		return res, "a mark in between"
+	case !s.graphAdmitted():
+		return res, "authority or representations"
+	}
+	// The journal, validated as the full scan does.
+	_, _, nFrames, _, jerr := replayJournalRange(s.journal.log, 0, mk.jEnd, 0, false, nil)
+	res.JournalFramesChecked = nFrames
+	if jerr != nil {
+		return res, "journal"
+	}
+	res.JournalOK = true
+
+	// Snapshots, read and parsed every mark.
+	d := &graphDelta{mans: map[[32]byte]*graphManDelta{}, ids: map[string]int64{}}
+	snaps, issues := s.scanSnapshots()
+	if len(issues) > 0 {
+		return res, "snapshot issue"
+	}
+	newSnaps := map[string][32]byte{}
+	for i := range snaps {
+		sn := &snaps[i]
+		res.SnapshotRootCount += len(sn.Entries)
+		fp := graphSnapPrint(sn)
+		if old, had := g.snaps[sn.SnapshotID]; had {
+			if old != fp {
+				return res, "snapshot changed"
+			}
+			continue
+		}
+		newSnaps[sn.SnapshotID] = fp
+		for _, se := range sn.Entries {
+			sum, err := decodeHexSHA256(se.ManifestSHA256)
+			if err != nil {
+				return res, "snapshot entry"
+			}
+			d.root(sum, se.ManifestUUID, 1)
+		}
+	}
+	if len(snaps)-len(newSnaps) != len(g.snaps) {
+		return res, "snapshot dropped"
+	}
+
+	// The namespace: every key set since the previous capture, old roots out, new roots in.
+	objKeys, histKeys := slices.Clone(c.dirtyObj), slices.Clone(c.dirtyHist)
+	slices.Sort(objKeys)
+	slices.Sort(histKeys)
+	objKeys, histKeys = slices.Compact(objKeys), slices.Compact(histKeys)
+	for _, ck := range objKeys {
+		o, err := g.cap.object(ck)
+		if err == nil {
+			var n *objectEntry
+			if n, err = c.object(ck); err == nil {
+				if o == n {
+					continue
+				}
+				if o != nil {
+					d.root(o.manifestSHA256, o.manifestUUID, -1)
+				}
+				if n != nil {
+					d.root(n.manifestSHA256, n.manifestUUID, 1)
+				}
+				continue
+			}
+		}
+		s.nsFailed(err)
+		return res, "namespace read"
+	}
+	for _, ck := range histKeys {
+		o, err := g.cap.history(ck)
+		if err == nil {
+			var n []*historyVersionEntry
+			if n, err = c.history(ck); err == nil {
+				for _, e := range o {
+					d.root(e.manifestSHA256, e.manifestUUID, -1)
+				}
+				for _, e := range n {
+					d.root(e.manifestSHA256, e.manifestUUID, 1)
+				}
+				continue
+			}
+		}
+		s.nsFailed(err)
+		return res, "namespace read"
+	}
+
+	// Manifests whose count reaches or leaves zero are read and verified; their closures move.
+	type change struct {
+		sha [32]byte
+		id  string
+		add bool
+		v   *reachManifest
+	}
+	var changes []change
+	for sha, e := range d.mans {
+		if e.net == 0 {
+			continue
+		}
+		cur, _ := g.mans.count(sha)
+		n := int64(cur) + e.net
+		switch {
+		case n < 0 || n > math.MaxUint32:
+			log.Printf("zeros3: live graph: manifest %x count %d%+d out of range; rebuilding", sha[:6], cur, e.net)
+			return res, "manifest count"
+		case cur == 0 && n > 0:
+			changes = append(changes, change{sha: sha, id: e.id, add: true})
+		case cur > 0 && n == 0:
+			id := e.id
+			if p := g.mans.find(sha); p >= 0 {
+				id = g.manifestID(p)
+			}
+			changes = append(changes, change{sha: sha, id: id})
+		}
+	}
+	for id, net := range d.ids {
+		if n := g.uuidCount(id) + net; n < 0 || n > math.MaxUint32 {
+			log.Printf("zeros3: live graph: manifest UUID %s count out of range; rebuilding", id)
+			return res, "uuid count"
+		}
+	}
+	parallelForState(len(changes), maintWorkers(), 16, func() *packHandles { return &packHandles{} }, (*packHandles).close,
+		func(h *packHandles, k int) { changes[k].v = s.analyzeManifest(changes[k].id, changes[k].sha, h) })
+	rep.GraphReads += len(changes)
+	type chunkDelta struct {
+		net int64
+		n   int64
+	}
+	cd := map[[32]byte]*chunkDelta{}
+	for _, ch := range changes {
+		v := ch.v
+		if !v.loaded || !v.ok || v.sha != ch.sha || len(v.issues) > 0 {
+			return res, "manifest read"
+		}
+		sign := int64(-1)
+		if ch.add {
+			sign = 1
+		}
+		var prev int64
+		for i := range v.ends {
+			sum := [32]byte(v.sums[i*32 : i*32+32])
+			n := v.ends[i] - prev
+			prev = v.ends[i]
+			e := cd[sum]
+			if e == nil {
+				e = &chunkDelta{n: n}
+				cd[sum] = e
+			} else if e.n != n {
+				return res, "chunk length"
+			}
+			e.net += sign
+		}
+	}
+	for sum, e := range cd {
+		cnt, n := g.chunks.count(sum)
+		if cnt > 0 && n != e.n {
+			return res, "chunk length"
+		}
+		if v := int64(cnt) + e.net; v < 0 || v > math.MaxUint32 {
+			log.Printf("zeros3: live graph: chunk %x count %d%+d out of range; rebuilding", sum[:6], cnt, e.net)
+			return res, "chunk count"
+		}
+	}
+
+	// Apply. From here a failure drops the graph (the caller rebuilds it).
+	var fresh [][32]byte // chunks this mark made live
+	g.mu.Lock()
+	for sum, e := range cd {
+		if e.net == 0 {
+			continue
+		}
+		p := g.chunks.slot(sum)
+		was := g.chunks.cnt[p]
+		g.chunks.lens[p] = e.n
+		g.chunks.add(p, e.net)
+		if was == 0 && g.chunks.cnt[p] > 0 {
+			fresh = append(fresh, sum)
+		}
+		if (was == 0) != (g.chunks.cnt[p] == 0) && g.flipC != nil {
+			graphFlip(g.flipC, sum)
+		}
+	}
+	for sha, e := range d.mans {
+		if e.net == 0 {
+			continue
+		}
+		p := g.mans.slot(sha)
+		was := g.mans.cnt[p]
+		if was == 0 {
+			g.setID(p, sha, e.id)
+		}
+		g.mans.add(p, e.net)
+		if (was == 0) != (g.mans.cnt[p] == 0) && g.flipM != nil {
+			graphFlip(g.flipM, sha)
+		}
+	}
+	for id, net := range d.ids {
+		g.addUUID(id, net)
+	}
+	g.roots += d.roots
+	maps.Copy(g.snaps, newSnaps)
+	g.cap.release()
+	g.cap, ep.cap = c, nil
+	g.seq = c.seq
+	c.dirtyObj, c.dirtyHist = nil, nil
+	g.chunks.compact()
+	g.mans.compact()
+	g.mu.Unlock()
+	rep.GraphRoots = d.n
+
+	// Transient roots: frames reconciled after T0, and multipart parts.
+	tr := &liveSet{chunks: newDigestTable(64), manifests: newDigestTable(len(mk.mans)), g: g}
+	trIDs := map[string]bool{}
+	type jroot struct {
+		sha [32]byte
+		id  string
+		v   *reachManifest
+	}
+	var jr []jroot
+	for _, r := range mk.mans {
+		sha, err := decodeHexSHA256(r.ManifestSHA256)
+		if err != nil {
+			return res, "journal root"
+		}
+		res.JournalRootCount++
+		jr = append(jr, jroot{sha: sha, id: r.ManifestUUID})
+	}
+	parallelForState(len(jr), maintWorkers(), 16, func() *packHandles { return &packHandles{} }, (*packHandles).close,
+		func(h *packHandles, k int) { jr[k].v = s.analyzeManifest(jr[k].id, jr[k].sha, h) })
+	rep.GraphReads += len(jr)
+	for _, r := range jr {
+		v := r.v
+		if !v.loaded || !v.ok || v.sha != r.sha || len(v.issues) > 0 {
+			return res, "journal root manifest"
+		}
+		var prev int64
+		for i := range v.ends {
+			tr.chunks.put([32]byte(v.sums[i*32:i*32+32]), v.ends[i]-prev)
+			prev = v.ends[i]
+		}
+		tr.manifests.put(r.sha, 0)
+		trIDs[r.id] = true
+	}
+	for _, up := range append(slices.Clip(ep.uploads), mk.parts...) {
+		for _, p := range up.parts {
+			res.MultipartRootCount++
+			for _, ch := range p.chunks {
+				sum, err := decodeHexSHA256(ch.SHA256)
+				if err != nil {
+					return res, "multipart part"
+				}
+				tr.chunks.put(sum, ch.Length)
+			}
+		}
+	}
+
+	// Chunk checks: newly live, outside the locator, transient; everything after a pack left the locator.
+	st := s.packSnap()
+	check := newDigestTable(len(fresh) + len(g.loose) + tr.chunks.len())
+	full := g.packsLost(st)
+	g.mu.RLock()
+	if full {
+		for i := range g.chunks.keys {
+			if g.chunks.cnt[i] > 0 {
+				check.put(g.chunks.keys[i], g.chunks.lens[i])
+			}
+		}
+	} else {
+		for _, sum := range fresh {
+			_, n := g.chunks.count(sum)
+			check.put(sum, n)
+		}
+		for _, sum := range g.loose {
+			if cnt, n := g.chunks.count(sum); cnt > 0 {
+				check.put(sum, n)
+			}
+		}
+	}
+	for i := range tr.chunks.keys {
+		sum := tr.chunks.keys[i]
+		if cnt, n := g.chunks.count(sum); cnt > 0 && n != tr.chunks.lens[i] {
+			g.mu.RUnlock()
+			return res, "chunk length"
+		}
+		check.put(sum, tr.chunks.lens[i])
+	}
+	g.mu.RUnlock()
+	if bad := s.checkChunksParallel(check, false); len(bad) > 0 {
+		return res, "chunk check"
+	}
+	res.ChunksChecked = check.len()
+	rep.GraphChecks = check.len()
+	g.mu.Lock()
+	if full {
+		g.packs = graphPackSet(st)
+		g.loose = g.loose[:0]
+		for i := range check.keys {
+			if g.chunks.has(check.keys[i]) {
+				if loc, ok := st.lookup(check.keys[i]); !ok || int64(loc.logical) != check.lens[i] {
+					g.loose = append(g.loose, check.keys[i])
+				}
+			}
+		}
+	} else {
+		g.loose = slices.DeleteFunc(g.loose, func(sum [32]byte) bool { return !g.chunks.has(sum) })
+		for _, sum := range fresh {
+			if loc, ok := st.lookup(sum); !ok || int64(loc.logical) != check.lens[check.find(sum)] {
+				g.loose = append(g.loose, sum)
+			}
+		}
+	}
+	g.mu.Unlock()
+
+	// The rotation (DF48 bound): one slice of the live manifests is read again; each must still hash to its key
+	// and every chunk of its closure must be counted with its length. One slice of the generation's pages too.
+	rot := max(markMemoRotation, 1)
+	slice := byte(s.markPass % uint64(rot))
+	type audit struct {
+		sha [32]byte
+		id  string
+		v   *reachManifest
+	}
+	var aud []audit
+	g.mu.RLock()
+	for i := range g.mans.keys {
+		if g.mans.cnt[i] > 0 && int(g.mans.keys[i][0])%rot == int(slice) {
+			aud = append(aud, audit{sha: g.mans.keys[i], id: g.manifestID(i)})
+		}
+	}
+	g.mu.RUnlock()
+	parallelForState(len(aud), maintWorkers(), 64, func() *packHandles { return &packHandles{} }, (*packHandles).close,
+		func(h *packHandles, k int) { aud[k].v = s.analyzeManifest(aud[k].id, aud[k].sha, h) })
+	rep.GraphReads += len(aud)
+	res.ManifestsChecked = len(changes) + len(jr) + len(aud)
+	g.mu.RLock()
+	res.ManifestsReused = g.mans.live - len(aud)
+	for _, a := range aud {
+		v := a.v
+		if !v.loaded || !v.ok || v.sha != a.sha || len(v.issues) > 0 {
+			g.mu.RUnlock()
+			return res, "rotation read"
+		}
+		var prev int64
+		for i := range v.ends {
+			cnt, n := g.chunks.count([32]byte(v.sums[i*32 : i*32+32]))
+			if cnt == 0 || n != v.ends[i]-prev {
+				g.mu.RUnlock()
+				log.Printf("zeros3: live graph: manifest %x has a chunk the graph does not count; rebuilding", a.sha[:6])
+				return res, "rotation audit"
+			}
+			prev = v.ends[i]
+		}
+	}
+	g.mu.RUnlock()
+	if err := s.graphPageSlice(c, rot, int(slice)); err != nil {
+		s.nsFailed(err)
+		return res, "namespace page"
+	}
+	if !s.graphAdmitted() {
+		return res, "authority or representations"
+	}
+	g.mu.RLock()
+	res.CurrentRootCount = int(g.roots) // persistent roots (current, history and snapshot entries)
+	g.mu.RUnlock()
+	res.graphLive = tr
+	res.graphRefs = func(id string) bool { return trIDs[id] || g.refUUID(id) }
+	return res, ""
+}
+
+// graphFlip toggles sum in a parity set.
+func graphFlip(m map[[32]byte]bool, sum [32]byte) {
+	if m[sum] {
+		delete(m, sum)
+	} else {
+		m[sum] = true
+	}
+}
+
+// graphPageSlice reads and validates, bypassing the page cache, the generation pages of one rotation slice.
+func (s *Store) graphPageSlice(c *nsCapture, rot, slice int) error {
+	var buf, scratch []byte
+	for _, t := range []*nsTable{c.obj, c.hist} {
+		if t == nil {
+			continue
+		}
+		for i := slice; i < t.pages(); i += rot {
+			b, err := t.readPage(i, buf)
+			if err != nil {
+				return err
+			}
+			buf = b
+			if _, err := nsCheckRows(b, t.hist, t.g.strs, &scratch, map[string]int{}); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
 func (m *reachManifest) chunkRefs() []chunkRef {
 	refs := make([]chunkRef, len(m.ends))
 	var prev int64
@@ -31137,6 +32266,8 @@ type reachOpts struct {
 	mark *maintMark
 	// memo (online passes only, DF48) supplies verified closures of the previous mark and collects this one's.
 	memo *markMemoUse
+	// graph (DF49) collects the live graph of the persistent roots.
+	graph *graphBuilder
 }
 
 // maintMark is the root set of an online pass (section 13d2).
@@ -31233,6 +32364,9 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 		steps = append(steps, reachStep{kind: stepIssue, aux: int32(len(issues) - 1)})
 	}
 	for _, snap := range validSnaps {
+		if o.graph != nil {
+			o.graph.g.snaps[snap.SnapshotID] = graphSnapPrint(&snap)
+		}
 		for _, se := range snap.Entries {
 			res.SnapshotRootCount++
 			subject := "snapshot:" + snap.SnapshotID + ":" + se.Key
@@ -31439,6 +32573,9 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 					break
 				}
 				o.memo.keep(st.sha, v, &res)
+				if o.graph != nil && !st.jr {
+					o.graph.root(st.sha, st.uuid, v)
+				}
 				if o.cur != nil && st.scope == scopeCurrent {
 					o.cur(st.bucket, st.key, st.size, v, "")
 				}
@@ -31730,19 +32867,56 @@ func (t *digestTable) grow() {
 type liveSet struct {
 	chunks    *digestTable
 	manifests *digestTable
+	g         *liveGraph // DF49: the persistent roots' part (the tables then hold this mark's transient roots)
+	// shared: other goroutines read this set (the epoch's published live set), so graph reads take its lock.
+	// The pass itself reads its own copy unlocked: only its mark changes the graph.
+	shared bool
 }
 
 func (l *liveSet) has(sum [32]byte) bool {
-	return l.chunks.has(sum) || l.manifests.has(sum)
+	if l.chunks.has(sum) || l.manifests.has(sum) {
+		return true
+	}
+	if l.g == nil {
+		return false
+	}
+	if !l.shared {
+		return l.g.chunks.has(sum) || l.g.mans.has(sum)
+	}
+	return l.g.has(sum)
 }
-func (l *liveSet) hasManifest(sum [32]byte) bool { return l.manifests.has(sum) }
-func (l *liveSet) anyManifests() bool            { return l.manifests.len() > 0 }
+func (l *liveSet) hasManifest(sum [32]byte) bool {
+	if l.manifests.has(sum) {
+		return true
+	}
+	if l.g == nil {
+		return false
+	}
+	if !l.shared {
+		return l.g.mans.has(sum)
+	}
+	return l.g.hasManifest(sum)
+}
+func (l *liveSet) anyManifests() bool { return l.manifests.len() > 0 || l.g != nil && l.g.anyManifests() }
+
+// publish is the set as other goroutines may read it.
+func (l *liveSet) publish() *liveSet {
+	if l.g == nil {
+		return l
+	}
+	c := *l
+	c.shared = true
+	return &c
+}
 
 // liveSet is the scan's live set. A result assembled by hand (tests, repair)
 // carries only the hex maps, from which the tables are built.
 func (r *reachabilityResult) liveSet() *liveSet {
+	if r.graphLive != nil {
+		return r.graphLive
+	}
 	if r.tbl != nil && r.manTbl != nil {
-		return &liveSet{r.tbl, r.manTbl}
+		return &liveSet{chunks: r.tbl, manifests: r.manTbl}
 	}
 	return liveSetFromMap(r.live())
 }
@@ -36919,6 +38093,7 @@ type maintEpoch struct {
 	agMark   agLoc // log end at T0: grouped records after it are too new to condemn
 	pinCount atomic.Int64
 	idle     maintIdleKey // the dirty gate's view of the mark
+	cap      *nsCapture   // DF49: the mark's namespace, for the live graph (released by maintEnd unless adopted)
 }
 
 // mpin records that an operation relies on the chunk or inline-manifest
@@ -37067,6 +38242,7 @@ func (s *Store) maintBegin() (*maintEpoch, error) {
 		return nil, err
 	}
 	ep.objs, ep.hist, ep.release = objs, hist, func() { relObjs(); relHist() }
+	ep.cap = s.nsCaptureLocked(objs, hist)
 	ep.uploads = s.snapshotUploadsLocked()
 	ep.jOff, ep.jSeq = s.journal.writeOffset, s.journal.nextSeq-1
 	ep.agMark = s.agEnd()
@@ -37090,6 +38266,10 @@ func (s *Store) maintEnd(ep *maintEpoch) {
 	if ep.release != nil {
 		ep.release()
 		ep.release = nil
+	}
+	if ep.cap != nil {
+		ep.cap.release()
+		ep.cap = nil
 	}
 }
 
@@ -37679,6 +38859,14 @@ type MaintReport struct {
 	ReaderWaitMS int64 `json:"reader_wait_ms"`
 	ScanMS       int64 `json:"scan_ms"`
 	MarkReused   int   `json:"mark_reused,omitempty"` // manifests whose verified closure came from the previous mark (DF48)
+	// DF49 live graph: how the mark was computed ("delta", "rebuild: <why>", "none: <why>"), the root changes it
+	// applied, the manifests it read (changed, transient and the rotation slice), the chunks it checked and the
+	// graph's estimated heap.
+	GraphMark   string `json:"graph_mark,omitempty"`
+	GraphRoots  int    `json:"graph_root_changes,omitempty"`
+	GraphReads  int    `json:"graph_manifest_reads,omitempty"`
+	GraphChecks int    `json:"graph_chunk_checks,omitempty"`
+	GraphBytes  int64  `json:"graph_bytes,omitempty"`
 	YieldMicros  int64 `json:"yield_us,omitempty"`
 	PaceMicros   int64 `json:"pace_us,omitempty"`
 
@@ -37754,6 +38942,11 @@ func (s *Store) maintainOnline(ctx context.Context, opt MaintOptions) (rep Maint
 		return rep, errMaintBusy
 	}
 	defer s.maintMu.Unlock()
+	defer func() {
+		if s.graphClosed.Load() {
+			s.graphDrop()
+		}
+	}()
 	rep, err = s.maintainPass(ctx, opt)
 	tg := rep.tg
 	rep.tg = nil
@@ -37817,6 +39010,51 @@ func (s *Store) maintRotate(tg *tierTargets, pr *PlacementReport) {
 	if err != nil && !errors.Is(err, errSegClosed) {
 		pr.RotateError = err.Error()
 	}
+}
+
+// markLive computes a pass's live set: by the live graph (DF49) for an admitted scheduled pass, else by the
+// full scan, which rebuilds the graph for an admitted store and otherwise uses the DF48 memo.
+func (s *Store) markLive(ep *maintEpoch, mk *maintMark, opt MaintOptions, obs rootObserver, rep *MaintReport) (reachabilityResult, error) {
+	if obs != nil || !s.graphAdmitted() {
+		s.graphDrop()
+		memo := s.markMemoFor(opt)
+		rr, err := s.reachabilityScanOpts(reachOpts{obs: obs, mark: mk, memo: memo})
+		if err != nil {
+			s.markMemo.Store(nil)
+			return rr, err
+		}
+		s.markMemoDone(memo, &rr)
+		return rr, nil
+	}
+	s.markMemo.Store(nil) // the graph replaces the memo
+	s.markPass++
+	why := "explicit"
+	if opt.reuse {
+		var rr reachabilityResult
+		if rr, why = s.graphMark(ep, mk, rep); why == "" {
+			rep.GraphMark = "delta"
+			rep.GraphBytes = s.graph.bytes()
+			return rr, nil
+		}
+		s.graphDrop()
+	}
+	n := 0
+	if g := s.graph; g != nil {
+		n = g.mans.live
+	}
+	b := &graphBuilder{g: newLiveGraph(n)}
+	rr, err := s.reachabilityScanOpts(reachOpts{mark: mk, graph: b})
+	if err != nil {
+		s.graphDrop()
+		return rr, err
+	}
+	rep.GraphMark = "rebuild: " + why
+	if s.graphInstall(ep, b, &rr) {
+		rep.GraphBytes = s.graph.bytes()
+	} else {
+		rep.GraphMark = "none: " + why
+	}
+	return rr, nil
 }
 
 // maintainPass is one pass under maintMu.
@@ -37922,13 +39160,10 @@ func (s *Store) maintainPass(ctx context.Context, opt MaintOptions) (rep MaintRe
 		rep.Placement = &PlacementReport{}
 		tg, obs = s.maintPlacementTargets(rep.Placement)
 	}
-	memo := s.markMemoFor(opt)
-	rr, err := s.reachabilityScanOpts(reachOpts{obs: obs, mark: &maintMark{ep: ep, mans: mans, parts: parts, jEnd: jEnd}, memo: memo})
+	rr, err := s.markLive(ep, &maintMark{ep: ep, mans: mans, parts: parts, jEnd: jEnd}, opt, obs, &rep)
 	if err != nil {
-		s.markMemo.Store(nil)
 		return rep, err
 	}
-	s.markMemoDone(memo, &rr)
 	rep.MarkReused = rr.ManifestsReused
 	rep.ScanMS = time.Since(t).Milliseconds()
 	rep.JournalRoots, rep.LiveSetOK, rep.Issues = rr.JournalRootCount, rr.OK(), rr.Issues
@@ -37944,7 +39179,7 @@ func (s *Store) maintainPass(ctx context.Context, opt MaintOptions) (rep MaintRe
 		rep.Damage, rep.DamagedChunks = "leaf", len(damaged)
 	}
 	live := rr.liveSet()
-	ep.live.Store(live)
+	ep.live.Store(live.publish())
 	if err := ctx.Err(); err != nil {
 		return rep, err
 	}
@@ -38178,7 +39413,7 @@ func (s *Store) maintDeadFiles(ep *maintEpoch, rr *reachabilityResult, live *liv
 	}
 	err = walk(filepath.Join(s.root, "manifests"), func(path string, d fs.DirEntry) bool {
 		uuid, ok := strings.CutSuffix(d.Name(), ".json")
-		if !ok || rr.ReferencedManifests[uuid] {
+		if !ok || rr.refManifest(uuid) {
 			return true
 		}
 		fi, err := d.Info()
@@ -38203,7 +39438,7 @@ func (s *Store) maintSelectPacks(ep *maintEpoch, live *liveSet, held map[[2]stri
 		rawOnly = make(map[int32]bool)
 	}
 	st := s.packSnap()
-	for _, u := range packUsagesForState(st, live) {
+	for _, u := range s.maintPackUsages(st, live) {
 		id := [2]string{u.Tier, u.ID}
 		if !ep.packs0[id] || st.packs[u.idx].open {
 			continue

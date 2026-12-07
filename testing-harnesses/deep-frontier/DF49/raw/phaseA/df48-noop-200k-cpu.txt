@@ -1,0 +1,78 @@
+File: lab0.test
+Build ID: e6270016d9f333c877b8b1dd1791e7eec6f32777
+Type: cpu
+Time: 2026-12-07 05:23:06 UTC
+Duration: 598.73ms, Total samples = 840ms (140.30%)
+Showing nodes accounting for 570ms, 67.86% of 840ms total
+Showing top 70 nodes out of 174
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      490ms 58.33%  testing.tRunner
+         0     0%     0%      490ms 58.33%  zeros3.(*Store).maintainOnline
+         0     0%     0%      490ms 58.33%  zeros3.(*Store).maintainPass
+         0     0%     0%      490ms 58.33%  zeros3.TestDF48MaintScale
+         0     0%     0%      490ms 58.33%  zeros3.TestDF48MaintScale.func1
+      10ms  1.19%  1.19%      390ms 46.43%  zeros3.(*Store).reachabilityScanOpts
+      70ms  8.33%  9.52%      250ms 29.76%  zeros3.(*Store).reachabilityScanOpts.func6
+         0     0%  9.52%      250ms 29.76%  zeros3.parallelForState[go.shape.*uint8].func1
+         0     0%  9.52%      200ms 23.81%  zeros3.(*Store).analyzeManifest
+         0     0%  9.52%      200ms 23.81%  zeros3.(*Store).reachabilityScanOpts.func4.func3
+     140ms 16.67% 26.19%      140ms 16.67%  internal/runtime/maps.ctrlGroup.matchH2 (inline)
+         0     0% 26.19%      120ms 14.29%  zeros3.(*Store).loadManifestBytesV
+         0     0% 26.19%      100ms 11.90%  runtime.systemstack
+         0     0% 26.19%      100ms 11.90%  zeros3.(*Store).casReadH
+         0     0% 26.19%      100ms 11.90%  zeros3.(*packState).lookup
+      90ms 10.71% 36.90%       90ms 10.71%  memeqbody
+      10ms  1.19% 38.10%       90ms 10.71%  runtime.mallocgc
+         0     0% 38.10%       90ms 10.71%  zeros3.(*Store).maintSelectPacks
+      30ms  3.57% 41.67%       90ms 10.71%  zeros3.(*digestTable).find (inline)
+         0     0% 41.67%       90ms 10.71%  zeros3.(*digestTable).has (inline)
+         0     0% 41.67%       90ms 10.71%  zeros3.(*liveSet).has
+      20ms  2.38% 44.05%       90ms 10.71%  zeros3.(*locIndex).find
+         0     0% 44.05%       90ms 10.71%  zeros3.(*locIndex).iterPrimaries.func1 (inline)
+         0     0% 44.05%       90ms 10.71%  zeros3.(*packState).best
+         0     0% 44.05%       90ms 10.71%  zeros3.(*packState).find
+         0     0% 44.05%       90ms 10.71%  zeros3.(*packState).primaries.func1 (inline)
+         0     0% 44.05%       90ms 10.71%  zeros3.(*packState).primaries.func1-range1
+         0     0% 44.05%       90ms 10.71%  zeros3.(*packState).readPackedRecord
+         0     0% 44.05%       90ms 10.71%  zeros3.(*packState).readPackedT (inline)
+         0     0% 44.05%       90ms 10.71%  zeros3.packUsagesForState
+         0     0% 44.05%       90ms 10.71%  zeros3.packUsagesForState-range1
+         0     0% 44.05%       80ms  9.52%  runtime.mapassign_faststr
+         0     0% 44.05%       70ms  8.33%  runtime.gcBgMarkWorker
+         0     0% 44.05%       70ms  8.33%  runtime.gcBgMarkWorker.func2
+         0     0% 44.05%       70ms  8.33%  runtime.gcDrain
+         0     0% 44.05%       70ms  8.33%  runtime.mapaccess2
+         0     0% 44.05%       70ms  8.33%  zeros3.(*Store).packLookup
+         0     0% 44.05%       60ms  7.14%  runtime.gcDrainMarkWorkerIdle (inline)
+      10ms  1.19% 45.24%       60ms  7.14%  runtime.scanObject
+         0     0% 45.24%       60ms  7.14%  zeros3.(*markMemoUse).keep
+         0     0% 45.24%       50ms  5.95%  bytes.Compare (inline)
+      50ms  5.95% 51.19%       50ms  5.95%  cmpbody
+      20ms  2.38% 53.57%       50ms  5.95%  runtime.tryDeferToSpanScan
+         0     0% 53.57%       50ms  5.95%  zeros3.(*Store).checkChunk
+         0     0% 53.57%       50ms  5.95%  zeros3.(*Store).checkChunksParallel.func3
+         0     0% 53.57%       50ms  5.95%  zeros3.(*Store).reachabilityScanOpts.func4 (inline)
+         0     0% 53.57%       50ms  5.95%  zeros3.decodeBinaryManifestCore
+         0     0% 53.57%       50ms  5.95%  zeros3.decodeBinaryManifestRows
+         0     0% 53.57%       40ms  4.76%  runtime.(*mcache).nextFree
+      10ms  1.19% 54.76%       40ms  4.76%  runtime.(*mcache).refill
+         0     0% 54.76%       40ms  4.76%  runtime.makeslice
+         0     0% 54.76%       40ms  4.76%  runtime.mapaccess2_faststr
+         0     0% 54.76%       30ms  3.57%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0% 54.76%       30ms  3.57%  crypto/internal/fips140/sha256.block
+      30ms  3.57% 58.33%       30ms  3.57%  crypto/internal/fips140/sha256.blockSHANI
+         0     0% 58.33%       30ms  3.57%  crypto/sha256.Sum256
+         0     0% 58.33%       30ms  3.57%  internal/poll.(*FD).Pread
+         0     0% 58.33%       30ms  3.57%  internal/poll.(*FD).Pread.func1 (inline)
+         0     0% 58.33%       30ms  3.57%  internal/poll.ignoringEINTR2[go.shape.int] (inline)
+      30ms  3.57% 61.90%       30ms  3.57%  internal/runtime/syscall/linux.Syscall6
+         0     0% 61.90%       30ms  3.57%  os.(*File).ReadAt
+         0     0% 61.90%       30ms  3.57%  os.(*File).pread (inline)
+      20ms  2.38% 64.29%       30ms  3.57%  runtime.(*sweepLocked).sweep
+         0     0% 64.29%       30ms  3.57%  runtime.mallocgcSmallScanNoHeader
+         0     0% 64.29%       30ms  3.57%  runtime.newobject
+      30ms  3.57% 67.86%       30ms  3.57%  runtime.spanClass.sizeclass (inline)
+         0     0% 67.86%       30ms  3.57%  syscall.Pread (inline)
+         0     0% 67.86%       30ms  3.57%  syscall.RawSyscall6
+         0     0% 67.86%       30ms  3.57%  syscall.Syscall6
+         0     0% 67.86%       30ms  3.57%  syscall.pread
