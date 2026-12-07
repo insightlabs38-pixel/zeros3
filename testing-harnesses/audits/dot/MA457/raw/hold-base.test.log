@@ -1,0 +1,30 @@
+=== RUN   TestMA455Entropy
+=== RUN   TestMA455Entropy/goexec/3
+    ma455_entropy_test.go:142: parts=136 literals=774368 distinct_fse_tables=102 dense_B=2482048 active_rows_B=2405760 stats={Frames:1 Skippable:0 Blocks:[0 0 34 0] StreamBytes:[0 0 1357416 0] PlainBytes:3145728 TotalBytes:1357430 Literals:774368 Sequences:256211 SkeletonBytes:4886 TreeBytes:2301 TableBytes:2077 RankBytes:102 SkipBytes:0 FrameBytes:406 UnitBytes:1047305 FallbackBytes:0 LitModes:[0 0 29 5] LitStreams:[0 0 0 0 34] HuffDirect:0 HuffFSE:29 SeqModes:[[0 0 34 0] [0 0 34 0] [0 0 34 0]] RepeatCodes:[59817 0 0 196394] ZeroLLRepeat:2623 Empty:0}
+=== RUN   TestMA455Entropy/goexec/9
+    ma455_entropy_test.go:142: parts=160 literals=602705 distinct_fse_tables=104 dense_B=2346368 active_rows_B=2256896 stats={Frames:1 Skippable:0 Blocks:[0 0 42 0] StreamBytes:[0 0 1236463 0] PlainBytes:3145728 TotalBytes:1236476 Literals:603947 Sequences:252987 SkeletonBytes:5175 TreeBytes:2544 TableBytes:2018 RankBytes:126 SkipBytes:0 FrameBytes:487 UnitBytes:1054110 FallbackBytes:0 LitModes:[2 0 34 6] LitStreams:[0 0 0 0 40] HuffDirect:0 HuffFSE:34 SeqModes:[[0 0 40 2] [0 0 33 9] [0 0 31 11]] RepeatCodes:[54230 0 0 198757] ZeroLLRepeat:1912 Empty:0}
+=== RUN   TestMA455Entropy/bashexec/3
+    ma455_entropy_test.go:142: parts=60 literals=461697 distinct_fse_tables=42 dense_B=1081344 active_rows_B=942848 stats={Frames:1 Skippable:0 Blocks:[0 0 15 0] StreamBytes:[0 0 651557 0] PlainBytes:1298416 TotalBytes:651570 Literals:461697 Sequences:103093 SkeletonBytes:2204 TreeBytes:1162 TableBytes:812 RankBytes:42 SkipBytes:0 FrameBytes:188 UnitBytes:408813 FallbackBytes:0 LitModes:[0 0 15 0] LitStreams:[0 0 0 0 15] HuffDirect:0 HuffFSE:15 SeqModes:[[0 0 14 0] [0 0 14 0] [0 0 14 0]] RepeatCodes:[23090 0 0 80003] ZeroLLRepeat:1271 Empty:1}
+=== RUN   TestMA455Entropy/bashexec/9
+    ma455_entropy_test.go:142: parts=76 literals=396332 distinct_fse_tables=53 dense_B=1111232 active_rows_B=995008 stats={Frames:1 Skippable:0 Blocks:[0 0 19 0] StreamBytes:[0 0 614441 0] PlainBytes:1298416 TotalBytes:614454 Literals:396332 Sequences:106000 SkeletonBytes:2621 TreeBytes:1419 TableBytes:918 RankBytes:57 SkipBytes:0 FrameBytes:227 UnitBytes:428968 FallbackBytes:0 LitModes:[0 0 19 0] LitStreams:[0 0 0 0 19] HuffDirect:0 HuffFSE:19 SeqModes:[[2 0 17 0] [2 0 17 0] [2 0 16 1]] RepeatCodes:[21246 0 0 84754] ZeroLLRepeat:676 Empty:0}
+--- PASS: TestMA455Entropy (0.37s)
+    --- PASS: TestMA455Entropy/goexec/3 (0.14s)
+    --- PASS: TestMA455Entropy/goexec/9 (0.11s)
+    --- PASS: TestMA455Entropy/bashexec/3 (0.05s)
+    --- PASS: TestMA455Entropy/bashexec/9 (0.07s)
+=== RUN   TestMA457MatchModel
+=== RUN   TestMA457MatchModel/goexec/3
+    ma457_match_model_test.go:35: MA457 goexec/3 model=34 checkpoints=12 skeleton=dd309c421b36252966fc6e1ac36f8b7baed129be393c5670a085ca3f8c29560e units=853329d5d57cd34eaa8ca6e002e7e7976cf38148a0487c035b4f7a3e54490292
+=== RUN   TestMA457MatchModel/goexec/9
+    ma457_match_model_test.go:35: MA457 goexec/9 model=42 checkpoints=14 skeleton=7b8347832db5c8e407b98e6cc8dd5f176ac21ce0541631b895f577340a07731e units=27f4ff76cc24adf3507a504ba10b5856df5a8fc9eafaea8dc2480da2740508ab
+=== RUN   TestMA457MatchModel/bashexec/3
+    ma457_match_model_test.go:35: MA457 bashexec/3 model=14 checkpoints=5 skeleton=c53a1587479376fdcb9fb31bf9b10402b48162f064c4badff76fea9bdf08a97b units=418e1453954de250d12d568599b948748a642c4b30f223967558f7b03f1796f0
+=== RUN   TestMA457MatchModel/bashexec/9
+    ma457_match_model_test.go:35: MA457 bashexec/9 model=19 checkpoints=7 skeleton=5c26e9f488cf23f565d2fb784daf77cf168df25df3707fa3066af0bcfbc850b5 units=824f49f3ca5de988e2bfcb76445f6808acfac1b99c6ad810b6e7d0b7707eb3d6
+--- PASS: TestMA457MatchModel (1.18s)
+    --- PASS: TestMA457MatchModel/goexec/3 (0.30s)
+    --- PASS: TestMA457MatchModel/goexec/9 (0.62s)
+    --- PASS: TestMA457MatchModel/bashexec/3 (0.13s)
+    --- PASS: TestMA457MatchModel/bashexec/9 (0.13s)
+PASS
+ok  	zeros3	1.564s

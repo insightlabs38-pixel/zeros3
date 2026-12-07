@@ -1,0 +1,4 @@
+# MA458: conservative small-distance gate
+**Still not selected.** Frozen rule: use the doubling path only for offsets ≤64 and match lengths ≥4×distance; special-case one-copy matches, otherwise retain the stock loop. Real and synthetic exact checks passed. This removes the previous large-distance 4 KiB/64 KiB match regression in pooled numbers, and retains the large synthetic benefit at short offsets. It did not remove the native regression: Lua 3/9, nginx 3/9 and zlib 3 were slower in both process orders. Curl 9 was faster in both. Host timing is noisy, but the effect is not consistently favorable.
+
+Pin `fb0d2a7a6f7f8f0937a1cce258c371e053d20daa7486b1a16c70c761d7a38c2c` is a separate patch directly on the selected DF49 overlay, not on the broad variant. Use the same MA458 benchmark and shape tests. If a future corpus proves this is a top decode expense, investigate bounded pattern-fill primitives or specializing an entire workload ahead of the per-match branch.

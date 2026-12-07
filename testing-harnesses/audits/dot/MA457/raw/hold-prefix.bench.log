@@ -1,0 +1,44 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA457MatchModel/parse/goexec/3         	       1	 224353785 ns/op	  14.02 MB/s	61495952 B/op	  272026 allocs/op
+BenchmarkMA457MatchModel/parse/goexec/3         	       1	 162583106 ns/op	  19.35 MB/s	61495952 B/op	  272026 allocs/op
+BenchmarkMA457MatchModel/replay/goexec/3        	       2	 113262928 ns/op	  27.77 MB/s	45309544 B/op	   10780 allocs/op
+BenchmarkMA457MatchModel/replay/goexec/3        	       2	  91614942 ns/op	  34.34 MB/s	45309544 B/op	   10780 allocs/op
+BenchmarkMA457MatchModel/parse/goexec/9         	       1	 179082231 ns/op	  17.57 MB/s	69805832 B/op	  268980 allocs/op
+BenchmarkMA457MatchModel/parse/goexec/9         	       1	 204970725 ns/op	  15.35 MB/s	69805832 B/op	  268980 allocs/op
+BenchmarkMA457MatchModel/replay/goexec/9        	       1	 137235114 ns/op	  22.92 MB/s	53963528 B/op	   12058 allocs/op
+BenchmarkMA457MatchModel/replay/goexec/9        	       1	 123245176 ns/op	  25.52 MB/s	53963528 B/op	   12058 allocs/op
+BenchmarkMA457MatchModel/parse/bashexec/3       	       2	  71016584 ns/op	  18.28 MB/s	34158480 B/op	  109506 allocs/op
+BenchmarkMA457MatchModel/parse/bashexec/3       	       2	 238506848 ns/op	   5.44 MB/s	34158480 B/op	  109506 allocs/op
+BenchmarkMA457MatchModel/replay/bashexec/3      	       3	  53409710 ns/op	  24.31 MB/s	26988688 B/op	    4484 allocs/op
+BenchmarkMA457MatchModel/replay/bashexec/3      	       2	  64322272 ns/op	  20.19 MB/s	26988688 B/op	    4484 allocs/op
+BenchmarkMA457MatchModel/parse/bashexec/9       	       2	  94192166 ns/op	  13.78 MB/s	34084344 B/op	  113353 allocs/op
+BenchmarkMA457MatchModel/parse/bashexec/9       	       2	  75106838 ns/op	  17.29 MB/s	34084344 B/op	  113353 allocs/op
+BenchmarkMA457MatchModel/replay/bashexec/9      	       3	  43974213 ns/op	  29.53 MB/s	26834240 B/op	    5279 allocs/op
+BenchmarkMA457MatchModel/replay/bashexec/9      	       3	  45062606 ns/op	  28.81 MB/s	26834240 B/op	    5279 allocs/op
+PASS
+ok  	zeros3	3.817s
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA457MatchModel/parse/goexec/3         	       1	 181416812 ns/op	  17.34 MB/s	61495952 B/op	  272026 allocs/op
+BenchmarkMA457MatchModel/parse/goexec/3         	       1	 154987891 ns/op	  20.30 MB/s	61495952 B/op	  272026 allocs/op
+BenchmarkMA457MatchModel/replay/goexec/3        	       2	  96774613 ns/op	  32.51 MB/s	45309544 B/op	   10780 allocs/op
+BenchmarkMA457MatchModel/replay/goexec/3        	       2	  95884283 ns/op	  32.81 MB/s	45309544 B/op	   10780 allocs/op
+BenchmarkMA457MatchModel/parse/goexec/9         	       1	 214888255 ns/op	  14.64 MB/s	69805832 B/op	  268980 allocs/op
+BenchmarkMA457MatchModel/parse/goexec/9         	       1	 178414718 ns/op	  17.63 MB/s	69805832 B/op	  268980 allocs/op
+BenchmarkMA457MatchModel/replay/goexec/9        	       1	 121663531 ns/op	  25.86 MB/s	53963528 B/op	   12058 allocs/op
+BenchmarkMA457MatchModel/replay/goexec/9        	       2	 249725360 ns/op	  12.60 MB/s	53963520 B/op	   12058 allocs/op
+BenchmarkMA457MatchModel/parse/bashexec/3       	       3	  56135956 ns/op	  23.13 MB/s	34158480 B/op	  109506 allocs/op
+BenchmarkMA457MatchModel/parse/bashexec/3       	       3	  50245943 ns/op	  25.84 MB/s	34158480 B/op	  109506 allocs/op
+BenchmarkMA457MatchModel/replay/bashexec/3      	       4	  34448373 ns/op	  37.69 MB/s	26988688 B/op	    4484 allocs/op
+BenchmarkMA457MatchModel/replay/bashexec/3      	       4	  35632738 ns/op	  36.44 MB/s	26988688 B/op	    4484 allocs/op
+BenchmarkMA457MatchModel/parse/bashexec/9       	       3	  52998247 ns/op	  24.50 MB/s	34084344 B/op	  113353 allocs/op
+BenchmarkMA457MatchModel/parse/bashexec/9       	       3	  56721625 ns/op	  22.89 MB/s	34084344 B/op	  113353 allocs/op
+BenchmarkMA457MatchModel/replay/bashexec/9      	       4	  36468169 ns/op	  35.60 MB/s	26834232 B/op	    5279 allocs/op
+BenchmarkMA457MatchModel/replay/bashexec/9      	       3	  40613315 ns/op	  31.97 MB/s	26834240 B/op	    5279 allocs/op
+PASS
+ok  	zeros3	3.448s

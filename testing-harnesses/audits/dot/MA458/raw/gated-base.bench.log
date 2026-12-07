@@ -1,0 +1,116 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA455Entropy/Parse/lua/3         	       5	  22110242 ns/op	  16.84 MB/s	 9502656 B/op	    5197 allocs/op
+BenchmarkMA455Entropy/Parse/lua/3         	       6	  18621522 ns/op	  20.00 MB/s	 9502658 B/op	    5197 allocs/op
+BenchmarkMA455Entropy/Parse/lua/9         	       7	  16832659 ns/op	  19.77 MB/s	 9057990 B/op	    6592 allocs/op
+BenchmarkMA455Entropy/Parse/lua/9         	       6	  17842826 ns/op	  18.65 MB/s	 9057997 B/op	    6592 allocs/op
+BenchmarkMA455Entropy/Parse/nginx/3       	       3	  34469775 ns/op	  16.07 MB/s	14766176 B/op	   13250 allocs/op
+BenchmarkMA455Entropy/Parse/nginx/3       	       3	  40822797 ns/op	  13.57 MB/s	14766176 B/op	   13250 allocs/op
+BenchmarkMA455Entropy/Parse/nginx/9       	       4	  32505027 ns/op	  13.93 MB/s	13643804 B/op	   11627 allocs/op
+BenchmarkMA455Entropy/Parse/nginx/9       	       4	  25797977 ns/op	  17.55 MB/s	13642112 B/op	   11627 allocs/op
+BenchmarkMA455Entropy/Parse/zlib/3        	       4	  31561846 ns/op	  41.28 MB/s	15686580 B/op	   18572 allocs/op
+BenchmarkMA455Entropy/Parse/zlib/3        	       4	  30450708 ns/op	  42.79 MB/s	15684856 B/op	   18572 allocs/op
+BenchmarkMA455Entropy/Parse/zlib/9        	       4	  29423983 ns/op	  41.90 MB/s	16648288 B/op	   19439 allocs/op
+BenchmarkMA455Entropy/Parse/zlib/9        	       4	  30650383 ns/op	  40.22 MB/s	16648280 B/op	   19439 allocs/op
+BenchmarkMA455Entropy/Parse/curl/3        	       4	  32526531 ns/op	  18.31 MB/s	15347156 B/op	   14491 allocs/op
+BenchmarkMA455Entropy/Parse/curl/3        	       4	  31520395 ns/op	  18.89 MB/s	15347148 B/op	   14491 allocs/op
+BenchmarkMA455Entropy/Parse/curl/9        	       4	  31572490 ns/op	  16.48 MB/s	16156032 B/op	   19595 allocs/op
+BenchmarkMA455Entropy/Parse/curl/9        	       3	 116562163 ns/op	   4.46 MB/s	16156026 B/op	   19595 allocs/op
+BenchmarkMA458Periodic/offset-1/length-31 	 1244926	        94.71 ns/op	 327.33 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-1/length-31 	 1376824	        86.53 ns/op	 358.24 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-1/length-4096         	   10000	     10602 ns/op	 386.35 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-1/length-4096         	   10000	     10456 ns/op	 391.73 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-1/length-65536        	     681	    172329 ns/op	 380.30 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-1/length-65536        	     751	    170614 ns/op	 384.12 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-3/length-31           	 2751403	        47.53 ns/op	 652.29 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-3/length-31           	 2048758	        50.35 ns/op	 615.66 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-3/length-4096         	   31182	      3850 ns/op	1063.89 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-3/length-4096         	   34933	      3458 ns/op	1184.40 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-3/length-65536        	    2002	     56125 ns/op	1167.68 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-3/length-65536        	    2020	     57211 ns/op	1145.51 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-8/length-31           	 5692260	        21.42 ns/op	1447.39 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-8/length-31           	 6025929	        32.18 ns/op	 963.39 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-8/length-4096         	   83625	      1417 ns/op	2889.62 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-8/length-4096         	   80091	      1790 ns/op	2287.94 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-8/length-65536        	    3753	     28800 ns/op	2275.53 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-8/length-65536        	    5517	     20720 ns/op	3162.92 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-64/length-31          	 8603355	        13.70 ns/op	2262.15 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-64/length-31          	 9019833	        13.56 ns/op	2285.42 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-64/length-4096        	  573421	       213.0 ns/op	19233.81 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-64/length-4096        	  449271	       226.6 ns/op	18078.98 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-64/length-65536       	   34933	      3314 ns/op	19777.02 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-64/length-65536       	   33732	      3365 ns/op	19477.98 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-4096/length-31        	 9220333	        13.11 ns/op	2364.38 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-4096/length-31        	 8999049	        13.56 ns/op	2285.71 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-4096/length-4096      	 2372426	        60.34 ns/op	67881.69 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-4096/length-4096      	 2183895	        53.47 ns/op	76608.54 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-4096/length-65536     	  174669	       773.1 ns/op	84765.84 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-4096/length-65536     	  151730	       915.3 ns/op	71597.66 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-16384/length-31       	 7564508	        14.51 ns/op	2136.19 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-16384/length-31       	 8804160	        13.19 ns/op	2350.38 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-16384/length-4096     	 2654095	        45.44 ns/op	90147.61 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-16384/length-4096     	 2313322	        57.87 ns/op	70782.17 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-16384/length-65536    	  115170	       959.0 ns/op	68337.72 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-16384/length-65536    	  140598	       873.6 ns/op	75021.76 MB/s	       0 B/op	       0 allocs/op
+PASS
+ok  	zeros3	6.685s
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA455Entropy/Parse/lua/3         	       6	  18644862 ns/op	  19.97 MB/s	 9502658 B/op	    5197 allocs/op
+BenchmarkMA455Entropy/Parse/lua/3         	       6	  18044166 ns/op	  20.64 MB/s	 9502656 B/op	    5197 allocs/op
+BenchmarkMA455Entropy/Parse/lua/9         	       6	  17251797 ns/op	  19.29 MB/s	 9057997 B/op	    6592 allocs/op
+BenchmarkMA455Entropy/Parse/lua/9         	       6	  18708746 ns/op	  17.78 MB/s	 9058000 B/op	    6592 allocs/op
+BenchmarkMA455Entropy/Parse/nginx/3       	       3	  35653166 ns/op	  15.54 MB/s	14766181 B/op	   13250 allocs/op
+BenchmarkMA455Entropy/Parse/nginx/3       	       3	  35203727 ns/op	  15.74 MB/s	14766192 B/op	   13250 allocs/op
+BenchmarkMA455Entropy/Parse/nginx/9       	       4	  27490408 ns/op	  16.47 MB/s	13643804 B/op	   11627 allocs/op
+BenchmarkMA455Entropy/Parse/nginx/9       	       4	  26381208 ns/op	  17.17 MB/s	13642104 B/op	   11627 allocs/op
+BenchmarkMA455Entropy/Parse/zlib/3        	       4	  31593088 ns/op	  41.24 MB/s	15686584 B/op	   18572 allocs/op
+BenchmarkMA455Entropy/Parse/zlib/3        	       4	  30273581 ns/op	  43.04 MB/s	15684860 B/op	   18572 allocs/op
+BenchmarkMA455Entropy/Parse/zlib/9        	       3	  38388083 ns/op	  32.11 MB/s	16648282 B/op	   19439 allocs/op
+BenchmarkMA455Entropy/Parse/zlib/9        	       3	  35226204 ns/op	  35.00 MB/s	16648288 B/op	   19439 allocs/op
+BenchmarkMA455Entropy/Parse/curl/3        	       4	  33060513 ns/op	  18.01 MB/s	15347152 B/op	   14491 allocs/op
+BenchmarkMA455Entropy/Parse/curl/3        	       4	  32786667 ns/op	  18.17 MB/s	15347148 B/op	   14491 allocs/op
+BenchmarkMA455Entropy/Parse/curl/9        	       4	  30106066 ns/op	  17.28 MB/s	16156032 B/op	   19595 allocs/op
+BenchmarkMA455Entropy/Parse/curl/9        	       3	  97503868 ns/op	   5.34 MB/s	16156032 B/op	   19595 allocs/op
+BenchmarkMA458Periodic/offset-1/length-31 	 1296992	        92.25 ns/op	 336.03 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-1/length-31 	 1301126	        90.98 ns/op	 340.73 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-1/length-4096         	   10000	     10361 ns/op	 395.31 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-1/length-4096         	   10000	     10269 ns/op	 398.86 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-1/length-65536        	     752	    169924 ns/op	 385.68 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-1/length-65536        	     705	    162874 ns/op	 402.37 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-3/length-31           	 2870576	        41.96 ns/op	 738.72 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-3/length-31           	 3162151	        39.15 ns/op	 791.75 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-3/length-4096         	   33331	      3436 ns/op	1191.99 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-3/length-4096         	   33686	      3851 ns/op	1063.58 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-3/length-65536        	    2102	     53506 ns/op	1224.84 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-3/length-65536        	    2010	     54727 ns/op	1197.52 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-8/length-31           	 5622922	        20.45 ns/op	1516.12 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-8/length-31           	 5682091	        20.67 ns/op	1499.80 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-8/length-4096         	   83427	      1326 ns/op	3090.08 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-8/length-4096         	   81348	      1313 ns/op	3118.52 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-8/length-65536        	    4990	     30774 ns/op	2129.58 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-8/length-65536        	    5563	     22113 ns/op	2963.72 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-64/length-31          	 9269412	        13.33 ns/op	2324.79 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-64/length-31          	 8568194	        14.71 ns/op	2107.12 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-64/length-4096        	  469792	       234.1 ns/op	17498.36 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-64/length-4096        	  502172	       230.9 ns/op	17736.54 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-64/length-65536       	   34892	      3392 ns/op	19318.29 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-64/length-65536       	   33813	      3518 ns/op	18629.23 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-4096/length-31        	 8772777	        14.34 ns/op	2161.38 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-4096/length-31        	 9009457	        15.09 ns/op	2053.76 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-4096/length-4096      	 2440788	        48.74 ns/op	84031.34 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-4096/length-4096      	 2384223	        50.04 ns/op	81849.94 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-4096/length-65536     	  177507	       699.7 ns/op	93660.28 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-4096/length-65536     	  166854	       715.2 ns/op	91628.80 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-16384/length-31       	 9404644	        13.01 ns/op	2381.94 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-16384/length-31       	 9363985	        14.99 ns/op	2068.31 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-16384/length-4096     	 2473410	        49.89 ns/op	82106.65 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-16384/length-4096     	 1843688	        78.50 ns/op	52180.31 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-16384/length-65536    	  112696	      1007 ns/op	65097.13 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA458Periodic/offset-16384/length-65536    	  138026	       960.4 ns/op	68235.77 MB/s	       0 B/op	       0 allocs/op
+PASS
+ok  	zeros3	6.484s

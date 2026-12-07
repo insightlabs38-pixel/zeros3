@@ -1,0 +1,29 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -82598,10 +82598,22 @@
+ 		if int64(off) > h.window || int(off) > len(out) || off == 0 {
+ 			return repZScorrupt("offset %d beyond the %d bytes of history", off, min(int64(len(out)), h.window))
+ 		}
+-		for rem := ml; rem > 0; {
+-			n := min(rem, int(off))
+-			out = append(out, out[len(out)-int(off):len(out)-int(off)+n]...)
+-			rem -= n
++		o := int(off)
++		if ml <= o {
++			out = append(out, out[len(out)-o:len(out)-o+ml]...)
++		} else if o <= 64 && ml >= 4*o {
++			seed := len(out) - o
++			for rem := ml; rem > 0; {
++				n := min(rem, len(out)-seed)
++				out = append(out, out[seed:seed+n]...)
++				rem -= n
++			}
++		} else {
++			for rem := ml; rem > 0; {
++				n := min(rem, o)
++				out = append(out, out[len(out)-o:len(out)-o+n]...)
++				rem -= n
++			}
+ 		}
+ 	}
+ 	out = append(out, lits[lp:]...)
