@@ -1,0 +1,72 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -3988,6 +3988,7 @@
+ 	const verifyRunBytes = 256 << 10
+ 	type run struct{ lo, hi int }
+ 	var runs []run
++	largestRun := 0
+ 	for lo := 0; lo < len(entries); {
+ 		hi, sz := lo, 0
+ 		for hi < len(entries) && sz < verifyRunBytes {
+@@ -3995,6 +3996,7 @@
+ 			hi++
+ 		}
+ 		runs = append(runs, run{lo, hi})
++		largestRun = max(largestRun, sz)
+ 		lo = hi
+ 	}
+ 	var next atomic.Int64
+@@ -4003,7 +4005,9 @@
+ 	var errOnce sync.Once
+ 	fail := func(err error) { errOnce.Do(func() { firstErr = err }); failed.Store(true) }
+ 	check := func() {
+-		buf := make([]byte, verifyRunBytes+maxPackedChunkBytes+packRecordHeaderSize)
++		// The parsed ledger already proved these are contiguous record
++		// spans. Allocate the largest run this pack actually contains.
++		buf := make([]byte, largestRun)
+ 		var want [packRecordHeaderSize]byte
+ 		for !failed.Load() {
+ 			ri := int(next.Add(1)) - 1
+@@ -4059,26 +4063,19 @@
+ 		return err
+ 	}
+ 	defer f.Close()
+-	// Visit the records in file order, reading neighbouring headers from one
+-	// window instead of one pread per record. The error reported is the one for
+-	// the lowest index position, as when the records were checked in index order.
+-	order := make([]int32, len(entries))
+-	for i := range order {
+-		order[i] = int32(i)
+-	}
+-	slices.SortFunc(order, func(a, b int32) int { return cmp.Compare(entries[a].off, entries[b].off) })
++	// loadPackFile proved contiguous increasing offsets. The index order
++	// is therefore already physical order, including dictionary records.
+ 	const window = 256 << 10
+ 	var win []byte
+ 	var wlo, whi int64
+ 	var want, got [packRecordHeaderSize]byte
+-	firstBad, firstErr := int32(-1), error(nil)
+-	fail := func(i int32, err error) {
++	firstBad, firstErr := -1, error(nil)
++	fail := func(i int, err error) {
+ 		if firstBad < 0 || i < firstBad {
+ 			firstBad, firstErr = i, err
+ 		}
+ 	}
+-	for k, oi := range order {
+-		e := entries[oi]
++	for oi, e := range entries {
+ 		if e.codec == packCodecPresetDict || e.codec == packCodecDict || e.codec == packCodecNativeDict {
+ 			// Dictionary records are no chunk's copy, so the chunk walk never reads them.
+ 			data := make([]byte, e.stored)
+@@ -4096,8 +4093,8 @@
+ 		hdr := int64(e.off) - packRecordHeaderSize
+ 		if hdr < wlo || hdr+packRecordHeaderSize > whi {
+ 			next := int64(-1)
+-			if k+1 < len(order) {
+-				next = int64(entries[order[k+1]].off) - packRecordHeaderSize
++			if oi+1 < len(entries) {
++				next = int64(entries[oi+1].off) - packRecordHeaderSize
+ 			}
+ 			if next >= 0 && next-hdr < window/2 { // neighbours are close: read them together
+ 				if win == nil {

@@ -1,0 +1,29 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -3988,6 +3988,7 @@
+ 	const verifyRunBytes = 256 << 10
+ 	type run struct{ lo, hi int }
+ 	var runs []run
++	largestRun := 0
+ 	for lo := 0; lo < len(entries); {
+ 		hi, sz := lo, 0
+ 		for hi < len(entries) && sz < verifyRunBytes {
+@@ -3995,6 +3996,7 @@
+ 			hi++
+ 		}
+ 		runs = append(runs, run{lo, hi})
++		largestRun = max(largestRun, sz)
+ 		lo = hi
+ 	}
+ 	var next atomic.Int64
+@@ -4003,7 +4005,9 @@
+ 	var errOnce sync.Once
+ 	fail := func(err error) { errOnce.Do(func() { firstErr = err }); failed.Store(true) }
+ 	check := func() {
+-		buf := make([]byte, verifyRunBytes+maxPackedChunkBytes+packRecordHeaderSize)
++		// The parsed ledger already proved these are contiguous record
++		// spans. Allocate the largest run this pack actually contains.
++		buf := make([]byte, largestRun)
+ 		var want [packRecordHeaderSize]byte
+ 		for !failed.Load() {
+ 			ri := int(next.Add(1)) - 1
