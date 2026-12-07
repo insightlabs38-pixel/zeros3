@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -14787,7 +14787,17 @@
+ 	return seg, nil
+ }
+ 
++// Optional audit hook in this lab only.
++var auditSegCohort282 func(req, records int)
++
+ func (m *segMgr) runBatch(batch []*segReq) error {
++	if auditSegCohort282 != nil {
++		var records int
++		for _, r := range batch {
++			records += len(r.recs)
++		}
++		auditSegCohort282(len(batch), records)
++	}
+ 	seg, err := m.ensureActive()
+ 	if err != nil {
+ 		return err
