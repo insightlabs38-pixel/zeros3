@@ -38,12 +38,13 @@ without widening the DF48 damage boundary or any DF38-DF48 safety contract?
   snapshot reads. Changing those is an owner decision on the DF48 damage bound (D49-I3, D49-I6).
 
 ## Qualification (final engine sha256 125c8761..., test binary 2a9669e0; LEDGER for attempts)
-- Fast PASS. Strict root-qualify 2295 = 2047 pass + 248 policy skip (+9 DF49 tests, none removed); resume after
-  one acknowledged load-sensitive TestP3_RealKillDuringMaintenance calibration (DF48 binary alike, `raw/p3`).
+- Fast PASS (20204b28; tests changed after it, root-qualify covers them). Strict root-qualify 2295 = 2047 pass
+  + 248 policy skip (+9 DF49 tests, none removed); resume after one acknowledged load-sensitive TestP3_RealKillDuringMaintenance calibration (DF48 binary alike, `raw/p3`).
 - Authority: hook 1938 + 237, native 109 + 11, G1 ledger PASS (314 tests, 36 invariants); resume after the
   acknowledged DF40-DF48 FB03 hook-only flake (DF48 binary 17/40, DF49 16/40, `raw/fb03`). The 9 DF49 tests run
   CDC-baseline under the hook (the graph is never admitted with authority bodies; ledger rule added).
-- Targeted race 128 selected: 125 pass + 3 skip at the final source. Mutants: `raw/mutants.txt`. Static PASS.
+- Targeted race 128 selected: 125 pass + 3 skip at the final source. Mutants 15/16 killed (M10 survives).
+  Static PASS.
 - No persistent format, no new parser (no fuzz target needed); the graph is in-process and lost on restart.
 
 See LEDGER.md, METHOD.md, FROZEN.md, REPRODUCE.md, IDEAS.md, HANDOFF.md.

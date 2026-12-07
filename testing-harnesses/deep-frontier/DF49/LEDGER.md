@@ -128,3 +128,13 @@
 - Static (`raw/static.txt`): gofmt, go vet, stdlib-only imports (0 non-stdlib, no cgo, go.mod 0 requires),
   CGO_ENABLED=0 -trimpath build, reproducible build 22e75c4a, source map 54 entries, identity of the DF49 range.
 - Targeted race at the final source (`raw/race-final`): 128 fresh, 125 pass + 3 skip, 0 fail.
+- Since the freeze (967ae481): zeros3.go changed only in source-map comments (20204b28); tests gained the FB03 idle
+  fixture lock (841596d0) and the 9 g1CDCSpecific lines (a1bc0116); g1_ledger.py one DF49 rule. Final zeros3.go
+  125c8761..., zeros3_df49_test.go d070f412..., test binary 2a9669e0, build (CGO_ENABLED=0 -trimpath) 34c48074.
+- Audit branches at close (read only): audit/df-f7-f14 0ce35504 (F22 COMPLETE ed606ae9, F23 active; F22-005/006
+  ask for a DF49 recheck, see HANDOFF), audit/dot 4abd2fab (compression/translation economics, not maintenance);
+  nothing imported. main 2ac9caba untouched.
+
+## Disposition
+- **DF49_PARTIAL** (README). Adopted D49-D1..D6. Open: D49-I1 (authority/representation stores), D49-I3/I6
+  (owner decision on the damage bound), D49-I4/I7 (bulk rewrite), D49-I2, D49-I5. No successor launched.

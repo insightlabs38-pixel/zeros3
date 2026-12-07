@@ -47,6 +47,12 @@
   after a full rewrite, D49-I5 persisted checkpoint. Carried: D48-I3 precise purge, D48-I5/D43-I8 streaming
   protected set, D48-I6.
 
+## Duet evidence at close (audit/df-f7-f14 0ce35504: F22 COMPLETE, F23 active; read only, nothing imported)
+- F22-005 (GET opens the segment per request) and F22-006 (repack opens the source pack per live record) ask
+  for a DF49 recheck: unchanged by DF49. The 8-slot `packHandles` serves only mark and chunk-check readers
+  (analyzeManifest, checkChunk); GETs and the repack copy loop do not use it. Extending it there is a separate
+  measured change (F22 strace lanes as the oracle).
+
 ## Debts carried
 - FB03 hook-only flake (DF40-DF49; DF49 qualification acknowledged it again: DF48 17/40, DF49 16/40 under the
   hook, normal 0/40) - the "not readable outside the retired packs" retire check under the hook deserves a
