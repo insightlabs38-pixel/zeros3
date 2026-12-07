@@ -1,0 +1,18 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -83422,8 +83422,14 @@
+ 	for int64(1)<<hb < window && hb < 22 {
+ 		hb++
+ 	}
++	slots := min(window, span) + 2*repZSmaxBlock
++	if span > 0 && span < window {
++		// A restarted seek sees positions in [lo,end) only. The ring need
++		// not distinguish positions farther apart than that entire span.
++		slots = span
++	}
+ 	size := uint32(1)
+-	for int64(size) < min(window, span)+2*repZSmaxBlock {
++	for int64(size) < slots {
+ 		size <<= 1
+ 	}
+ 	return &repZSmatchModel{window: window, hbits: hb, head: make([]uint32, 1<<hb), prev: make([]uint32, size), mask: size - 1, lo: math.MaxInt64}

@@ -1,0 +1,60 @@
+=== RUN   TestMA472HeadParity
+--- PASS: TestMA472HeadParity (0.06s)
+=== RUN   TestMA472NativeHead
+=== RUN   TestMA472NativeHead/lua-3.zst
+    ma472_native_sparse_heads_test.go:119: MA472 lua-3.zst sampled=6 ns=147030305 alloc_B=133796288 alloc_n=5818
+=== RUN   TestMA472NativeHead/lua-9.zst
+    ma472_native_sparse_heads_test.go:119: MA472 lua-9.zst sampled=6 ns=65536288 alloc_B=124204236 alloc_n=5809
+=== RUN   TestMA472NativeHead/nginx-3.zst
+    ma472_native_sparse_heads_test.go:119: MA472 nginx-3.zst sampled=6 ns=62837803 alloc_B=134462196 alloc_n=2811
+=== RUN   TestMA472NativeHead/nginx-9.zst
+    ma472_native_sparse_heads_test.go:119: MA472 nginx-9.zst sampled=6 ns=87413862 alloc_B=209729104 alloc_n=3045
+=== RUN   TestMA472NativeHead/zlib-3.zst
+    ma472_native_sparse_heads_test.go:119: MA472 zlib-3.zst sampled=6 ns=48291204 alloc_B=126579677 alloc_n=3059
+=== RUN   TestMA472NativeHead/zlib-9.zst
+    ma472_native_sparse_heads_test.go:119: MA472 zlib-9.zst sampled=6 ns=64535322 alloc_B=186411360 alloc_n=4335
+=== RUN   TestMA472NativeHead/curl-3.zst
+    ma472_native_sparse_heads_test.go:119: MA472 curl-3.zst sampled=6 ns=60256409 alloc_B=130138144 alloc_n=3481
+=== RUN   TestMA472NativeHead/curl-9.zst
+    ma472_native_sparse_heads_test.go:119: MA472 curl-9.zst sampled=6 ns=60818633 alloc_B=192434960 alloc_n=3498
+--- PASS: TestMA472NativeHead (5.03s)
+    --- PASS: TestMA472NativeHead/lua-3.zst (0.36s)
+    --- PASS: TestMA472NativeHead/lua-9.zst (0.91s)
+    --- PASS: TestMA472NativeHead/nginx-3.zst (0.53s)
+    --- PASS: TestMA472NativeHead/nginx-9.zst (0.59s)
+    --- PASS: TestMA472NativeHead/zlib-3.zst (1.05s)
+    --- PASS: TestMA472NativeHead/zlib-9.zst (0.61s)
+    --- PASS: TestMA472NativeHead/curl-3.zst (0.47s)
+    --- PASS: TestMA472NativeHead/curl-9.zst (0.49s)
+PASS
+ok  	zeros3	5.107s
+=== RUN   TestMA472HeadParity
+--- PASS: TestMA472HeadParity (0.06s)
+=== RUN   TestMA472NativeHead
+=== RUN   TestMA472NativeHead/lua-3.zst
+    ma472_native_sparse_heads_test.go:119: MA472 lua-3.zst sampled=6 ns=78070210 alloc_B=133526092 alloc_n=5817
+=== RUN   TestMA472NativeHead/lua-9.zst
+    ma472_native_sparse_heads_test.go:119: MA472 lua-9.zst sampled=6 ns=47629364 alloc_B=124609176 alloc_n=5806
+=== RUN   TestMA472NativeHead/nginx-3.zst
+    ma472_native_sparse_heads_test.go:119: MA472 nginx-3.zst sampled=6 ns=52458507 alloc_B=134462056 alloc_n=2810
+=== RUN   TestMA472NativeHead/nginx-9.zst
+    ma472_native_sparse_heads_test.go:119: MA472 nginx-9.zst sampled=6 ns=69249174 alloc_B=209999496 alloc_n=3046
+=== RUN   TestMA472NativeHead/zlib-3.zst
+    ma472_native_sparse_heads_test.go:119: MA472 zlib-3.zst sampled=6 ns=45635759 alloc_B=126579640 alloc_n=3059
+=== RUN   TestMA472NativeHead/zlib-9.zst
+    ma472_native_sparse_heads_test.go:119: MA472 zlib-9.zst sampled=6 ns=78522370 alloc_B=186005488 alloc_n=4332
+=== RUN   TestMA472NativeHead/curl-3.zst
+    ma472_native_sparse_heads_test.go:119: MA472 curl-3.zst sampled=6 ns=60944831 alloc_B=129598008 alloc_n=3483
+=== RUN   TestMA472NativeHead/curl-9.zst
+    ma472_native_sparse_heads_test.go:119: MA472 curl-9.zst sampled=6 ns=61353682 alloc_B=192434952 alloc_n=3498
+--- PASS: TestMA472NativeHead (4.58s)
+    --- PASS: TestMA472NativeHead/lua-3.zst (0.36s)
+    --- PASS: TestMA472NativeHead/lua-9.zst (0.35s)
+    --- PASS: TestMA472NativeHead/nginx-3.zst (0.87s)
+    --- PASS: TestMA472NativeHead/nginx-9.zst (0.49s)
+    --- PASS: TestMA472NativeHead/zlib-3.zst (0.46s)
+    --- PASS: TestMA472NativeHead/zlib-9.zst (0.60s)
+    --- PASS: TestMA472NativeHead/curl-3.zst (0.94s)
+    --- PASS: TestMA472NativeHead/curl-9.zst (0.50s)
+PASS
+ok  	zeros3	4.655s
