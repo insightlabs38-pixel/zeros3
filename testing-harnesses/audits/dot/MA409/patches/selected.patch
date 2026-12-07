@@ -1,0 +1,34 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -106513,20 +106513,25 @@
+ 	b := g.s.newCASBatch()
+ 	defer b.Abort()
+ 	var off int64
++	// CAS staging completes synchronously; its asynchronous flush owns only
++	// staged files, not the caller's bytes.
++	var scratch []byte
+ 	for _, c := range nd.obj.man.Chunks {
+ 		sum, _ := decodeHexSHA256(c.SHA256)
+ 		if n, err := g.s.casStat(sum); err != nil || n != c.Length {
+-			data := make([]byte, c.Length)
+-			if _, err := nd.canon.File.ReadAt(data, off); err != nil {
+-				return err
++			if int64(cap(scratch)) < c.Length {
++				scratch = make([]byte, c.Length)
+ 			}
+-			got, err := b.Add(data)
+-			if err != nil {
++			data := scratch[:c.Length]
++			if _, err := nd.canon.File.ReadAt(data, off); err != nil {
+ 				return err
+ 			}
+-			if got != sum {
++			if sha256.Sum256(data) != sum {
+ 				return fmt.Errorf("%w: canonical chunk at %d", errAuthMismatch, off)
+ 			}
++			if _, err := b.add(sum, data); err != nil {
++				return err
++			}
+ 		}
+ 		off += c.Length
+ 	}

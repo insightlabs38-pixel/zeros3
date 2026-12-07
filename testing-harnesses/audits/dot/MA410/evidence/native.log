@@ -1,0 +1,85 @@
+=== RUN   TestMA409CanonicalStaging
+=== RUN   TestMA409CanonicalStaging/1/false
+    ma409_canonical_staging_test.go:69: MA409 native chunks 1 reused false allocations_B 1144 elapsed_us 8
+=== RUN   TestMA409CanonicalStaging/1/true
+    ma409_canonical_staging_test.go:69: MA409 native chunks 1 reused true allocations_B 1112 elapsed_us 16
+=== RUN   TestMA409CanonicalStaging/38/false
+    ma409_canonical_staging_test.go:69: MA409 native chunks 38 reused false allocations_B 2928192 elapsed_us 5558
+=== RUN   TestMA409CanonicalStaging/38/true
+    ma409_canonical_staging_test.go:69: MA409 native chunks 38 reused true allocations_B 437776 elapsed_us 4788
+=== RUN   TestMA409CanonicalStaging/96/false
+    ma409_canonical_staging_test.go:69: MA409 native chunks 96 reused false allocations_B 7488176 elapsed_us 15728
+=== RUN   TestMA409CanonicalStaging/96/true
+    ma409_canonical_staging_test.go:69: MA409 native chunks 96 reused true allocations_B 785976 elapsed_us 11947
+--- PASS: TestMA409CanonicalStaging (0.15s)
+    --- PASS: TestMA409CanonicalStaging/1/false (0.00s)
+    --- PASS: TestMA409CanonicalStaging/1/true (0.00s)
+    --- PASS: TestMA409CanonicalStaging/38/false (0.02s)
+    --- PASS: TestMA409CanonicalStaging/38/true (0.02s)
+    --- PASS: TestMA409CanonicalStaging/96/false (0.06s)
+    --- PASS: TestMA409CanonicalStaging/96/true (0.05s)
+=== RUN   TestMA410CanonicalPrice
+=== RUN   TestMA410CanonicalPrice/false
+    ma410_canon_existing_price_test.go:86: MA410 mixed false current true reordered false iteration 0 records 32 elapsed_us 4711
+    ma410_canon_existing_price_test.go:86: MA410 mixed false current true reordered true iteration 1 records 32 elapsed_us 4184
+    ma410_canon_existing_price_test.go:86: MA410 mixed false current true reordered true iteration 2 records 32 elapsed_us 3644
+    ma410_canon_existing_price_test.go:86: MA410 mixed false current true reordered false iteration 3 records 32 elapsed_us 3866
+    ma410_canon_existing_price_test.go:86: MA410 mixed false current true reordered false iteration 4 records 32 elapsed_us 3968
+    ma410_canon_existing_price_test.go:86: MA410 mixed false current true reordered true iteration 5 records 32 elapsed_us 3800
+    ma410_canon_existing_price_test.go:86: MA410 mixed false current true reordered false iteration 6 records 32 elapsed_us 4217
+    ma410_canon_existing_price_test.go:86: MA410 mixed false current true reordered true iteration 7 records 32 elapsed_us 5711
+    ma410_canon_existing_price_test.go:86: MA410 mixed false current false reordered false iteration 0 records 32 elapsed_us 58224
+    ma410_canon_existing_price_test.go:86: MA410 mixed false current false reordered true iteration 1 records 32 elapsed_us 3708
+    ma410_canon_existing_price_test.go:86: MA410 mixed false current false reordered true iteration 2 records 32 elapsed_us 3643
+    ma410_canon_existing_price_test.go:86: MA410 mixed false current false reordered false iteration 3 records 32 elapsed_us 27948
+    ma410_canon_existing_price_test.go:86: MA410 mixed false current false reordered false iteration 4 records 32 elapsed_us 27762
+    ma410_canon_existing_price_test.go:86: MA410 mixed false current false reordered true iteration 5 records 32 elapsed_us 3599
+    ma410_canon_existing_price_test.go:86: MA410 mixed false current false reordered false iteration 6 records 32 elapsed_us 27085
+    ma410_canon_existing_price_test.go:86: MA410 mixed false current false reordered true iteration 7 records 32 elapsed_us 3723
+=== RUN   TestMA410CanonicalPrice/true
+    ma410_canon_existing_price_test.go:86: MA410 mixed true current true reordered false iteration 0 records 32 elapsed_us 3614
+    ma410_canon_existing_price_test.go:86: MA410 mixed true current true reordered true iteration 1 records 32 elapsed_us 3431
+    ma410_canon_existing_price_test.go:86: MA410 mixed true current true reordered true iteration 2 records 32 elapsed_us 3584
+    ma410_canon_existing_price_test.go:86: MA410 mixed true current true reordered false iteration 3 records 32 elapsed_us 3648
+    ma410_canon_existing_price_test.go:86: MA410 mixed true current true reordered false iteration 4 records 32 elapsed_us 3897
+    ma410_canon_existing_price_test.go:86: MA410 mixed true current true reordered true iteration 5 records 32 elapsed_us 3415
+    ma410_canon_existing_price_test.go:86: MA410 mixed true current true reordered false iteration 6 records 32 elapsed_us 3207
+    ma410_canon_existing_price_test.go:86: MA410 mixed true current true reordered true iteration 7 records 32 elapsed_us 3261
+    ma410_canon_existing_price_test.go:86: MA410 mixed true current false reordered false iteration 0 records 32 elapsed_us 31495
+    ma410_canon_existing_price_test.go:86: MA410 mixed true current false reordered true iteration 1 records 32 elapsed_us 4700
+    ma410_canon_existing_price_test.go:86: MA410 mixed true current false reordered true iteration 2 records 32 elapsed_us 3547
+    ma410_canon_existing_price_test.go:86: MA410 mixed true current false reordered false iteration 3 records 32 elapsed_us 16693
+    ma410_canon_existing_price_test.go:86: MA410 mixed true current false reordered false iteration 4 records 32 elapsed_us 16645
+    ma410_canon_existing_price_test.go:86: MA410 mixed true current false reordered true iteration 5 records 32 elapsed_us 3402
+    ma410_canon_existing_price_test.go:86: MA410 mixed true current false reordered false iteration 6 records 32 elapsed_us 17289
+    ma410_canon_existing_price_test.go:86: MA410 mixed true current false reordered true iteration 7 records 32 elapsed_us 3444
+--- PASS: TestMA410CanonicalPrice (0.41s)
+    --- PASS: TestMA410CanonicalPrice/false (0.24s)
+    --- PASS: TestMA410CanonicalPrice/true (0.17s)
+=== RUN   TestB8CanonicalCrossFormat
+=== RUN   TestB8CanonicalCrossFormat/sequential_gzip
+--- PASS: TestB8CanonicalCrossFormat (15.97s)
+    --- PASS: TestB8CanonicalCrossFormat/sequential_gzip (0.14s)
+=== RUN   TestC17RetainedCanonicalPlan
+--- PASS: TestC17RetainedCanonicalPlan (1.84s)
+=== RUN   TestC17CanonicalBudgetAndDigest
+--- PASS: TestC17CanonicalBudgetAndDigest (0.00s)
+=== RUN   TestDF30CanonCache
+--- PASS: TestDF30CanonCache (9.14s)
+=== RUN   TestDF30CanonRejectCache
+--- PASS: TestDF30CanonRejectCache (0.66s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:151: L: 3465 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:151: P: 536 declarations, digest 2c4e8e454ba73a9a, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:151: S: 155 declarations, digest a59c44f0995639f9, escapes []
+    zeros3_df45_test.go:151: O: 535 declarations, digest 2c4e8e454ba73a9a, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:151: E: 153 declarations, digest 46a14a237d863b23, escapes []
+    zeros3_df45_test.go:151: N: 3489 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:151: R: 69 declarations, digest 56b5639e9255236b, escapes []
+    zeros3_df45_test.go:151: C: 121 declarations, digest b4f5f22b5e139227, escapes []
+    zeros3_df45_test.go:151: F: 3987 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:151: D: 153 declarations, digest 46a14a237d863b23, escapes []
+    zeros3_df45_test.go:151: K: 3465 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+--- PASS: TestDF45ProducerIdentity (3.76s)
+PASS
+ok  	zeros3	31.966s

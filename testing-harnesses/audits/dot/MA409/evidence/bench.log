@@ -1,0 +1,18 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA409CanonicalScratch/rows64/reusefalse-2         	     109	   1080721 ns/op	 4718647 B/op	      64 allocs/op
+BenchmarkMA409CanonicalScratch/rows64/reusefalse-2         	     100	   1087849 ns/op	 4718593 B/op	      64 allocs/op
+BenchmarkMA409CanonicalScratch/rows64/reusefalse-2         	     116	   1018442 ns/op	 4718595 B/op	      64 allocs/op
+BenchmarkMA409CanonicalScratch/rows64/reusetrue-2          	    3492	     33396 ns/op	  131072 B/op	       1 allocs/op
+BenchmarkMA409CanonicalScratch/rows64/reusetrue-2          	    4890	     24060 ns/op	  131072 B/op	       1 allocs/op
+BenchmarkMA409CanonicalScratch/rows64/reusetrue-2          	    3168	     43272 ns/op	  131072 B/op	       1 allocs/op
+BenchmarkMA409CanonicalScratch/rows512/reusefalse-2        	       2	 149161572 ns/op	37289984 B/op	     512 allocs/op
+BenchmarkMA409CanonicalScratch/rows512/reusefalse-2        	       4	  27919571 ns/op	37289984 B/op	     512 allocs/op
+BenchmarkMA409CanonicalScratch/rows512/reusefalse-2        	      13	  10512358 ns/op	37289992 B/op	     512 allocs/op
+BenchmarkMA409CanonicalScratch/rows512/reusetrue-2         	    3314	     35796 ns/op	  131072 B/op	       1 allocs/op
+BenchmarkMA409CanonicalScratch/rows512/reusetrue-2         	    3310	     36923 ns/op	  131072 B/op	       1 allocs/op
+BenchmarkMA409CanonicalScratch/rows512/reusetrue-2         	    3438	     37140 ns/op	  131072 B/op	       1 allocs/op
+PASS
+ok  	zeros3	1.669s

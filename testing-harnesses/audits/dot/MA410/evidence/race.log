@@ -1,0 +1,64 @@
+=== RUN   TestMA409CanonicalStaging
+=== RUN   TestMA409CanonicalStaging/1/false
+    ma409_canonical_staging_test.go:69: MA409 native chunks 1 reused false allocations_B 1144 elapsed_us 27
+=== RUN   TestMA409CanonicalStaging/1/true
+    ma409_canonical_staging_test.go:69: MA409 native chunks 1 reused true allocations_B 1112 elapsed_us 33
+=== RUN   TestMA409CanonicalStaging/38/false
+    ma409_canonical_staging_test.go:69: MA409 native chunks 38 reused false allocations_B 2952208 elapsed_us 34283
+=== RUN   TestMA409CanonicalStaging/38/true
+    ma409_canonical_staging_test.go:69: MA409 native chunks 38 reused true allocations_B 446752 elapsed_us 11242
+=== RUN   TestMA409CanonicalStaging/96/false
+    ma409_canonical_staging_test.go:69: MA409 native chunks 96 reused false allocations_B 7515368 elapsed_us 35205
+=== RUN   TestMA409CanonicalStaging/96/true
+    ma409_canonical_staging_test.go:69: MA409 native chunks 96 reused true allocations_B 822384 elapsed_us 32326
+--- PASS: TestMA409CanonicalStaging (1.18s)
+    --- PASS: TestMA409CanonicalStaging/1/false (0.01s)
+    --- PASS: TestMA409CanonicalStaging/1/true (0.01s)
+    --- PASS: TestMA409CanonicalStaging/38/false (0.19s)
+    --- PASS: TestMA409CanonicalStaging/38/true (0.16s)
+    --- PASS: TestMA409CanonicalStaging/96/false (0.40s)
+    --- PASS: TestMA409CanonicalStaging/96/true (0.40s)
+=== RUN   TestMA410CanonicalPrice
+=== RUN   TestMA410CanonicalPrice/false
+    ma410_canon_existing_price_test.go:86: MA410 mixed false current true reordered false iteration 0 records 32 elapsed_us 28908
+    ma410_canon_existing_price_test.go:86: MA410 mixed false current true reordered true iteration 1 records 32 elapsed_us 29434
+    ma410_canon_existing_price_test.go:86: MA410 mixed false current true reordered true iteration 2 records 32 elapsed_us 32161
+    ma410_canon_existing_price_test.go:86: MA410 mixed false current true reordered false iteration 3 records 32 elapsed_us 28961
+    ma410_canon_existing_price_test.go:86: MA410 mixed false current true reordered false iteration 4 records 32 elapsed_us 31048
+    ma410_canon_existing_price_test.go:86: MA410 mixed false current true reordered true iteration 5 records 32 elapsed_us 29385
+    ma410_canon_existing_price_test.go:86: MA410 mixed false current true reordered false iteration 6 records 32 elapsed_us 27144
+    ma410_canon_existing_price_test.go:86: MA410 mixed false current true reordered true iteration 7 records 32 elapsed_us 29287
+    ma410_canon_existing_price_test.go:86: MA410 mixed false current false reordered false iteration 0 records 32 elapsed_us 1165130
+    ma410_canon_existing_price_test.go:86: MA410 mixed false current false reordered true iteration 1 records 32 elapsed_us 26891
+    ma410_canon_existing_price_test.go:86: MA410 mixed false current false reordered true iteration 2 records 32 elapsed_us 28959
+    ma410_canon_existing_price_test.go:86: MA410 mixed false current false reordered false iteration 3 records 32 elapsed_us 1010869
+    ma410_canon_existing_price_test.go:86: MA410 mixed false current false reordered false iteration 4 records 32 elapsed_us 615751
+    ma410_canon_existing_price_test.go:86: MA410 mixed false current false reordered true iteration 5 records 32 elapsed_us 29441
+    ma410_canon_existing_price_test.go:86: MA410 mixed false current false reordered false iteration 6 records 32 elapsed_us 636494
+    ma410_canon_existing_price_test.go:86: MA410 mixed false current false reordered true iteration 7 records 32 elapsed_us 28427
+=== RUN   TestMA410CanonicalPrice/true
+    ma410_canon_existing_price_test.go:86: MA410 mixed true current true reordered false iteration 0 records 32 elapsed_us 40121
+    ma410_canon_existing_price_test.go:86: MA410 mixed true current true reordered true iteration 1 records 32 elapsed_us 279119
+    ma410_canon_existing_price_test.go:86: MA410 mixed true current true reordered true iteration 2 records 32 elapsed_us 182756
+    ma410_canon_existing_price_test.go:86: MA410 mixed true current true reordered false iteration 3 records 32 elapsed_us 47611
+    ma410_canon_existing_price_test.go:86: MA410 mixed true current true reordered false iteration 4 records 32 elapsed_us 38710
+    ma410_canon_existing_price_test.go:86: MA410 mixed true current true reordered true iteration 5 records 32 elapsed_us 42052
+    ma410_canon_existing_price_test.go:86: MA410 mixed true current true reordered false iteration 6 records 32 elapsed_us 40948
+    ma410_canon_existing_price_test.go:86: MA410 mixed true current true reordered true iteration 7 records 32 elapsed_us 29376
+    ma410_canon_existing_price_test.go:86: MA410 mixed true current false reordered false iteration 0 records 32 elapsed_us 838145
+    ma410_canon_existing_price_test.go:86: MA410 mixed true current false reordered true iteration 1 records 32 elapsed_us 29766
+    ma410_canon_existing_price_test.go:86: MA410 mixed true current false reordered true iteration 2 records 32 elapsed_us 29423
+    ma410_canon_existing_price_test.go:86: MA410 mixed true current false reordered false iteration 3 records 32 elapsed_us 362913
+    ma410_canon_existing_price_test.go:86: MA410 mixed true current false reordered false iteration 4 records 32 elapsed_us 398259
+    ma410_canon_existing_price_test.go:86: MA410 mixed true current false reordered true iteration 5 records 32 elapsed_us 36646
+    ma410_canon_existing_price_test.go:86: MA410 mixed true current false reordered false iteration 6 records 32 elapsed_us 909593
+    ma410_canon_existing_price_test.go:86: MA410 mixed true current false reordered true iteration 7 records 32 elapsed_us 30982
+--- PASS: TestMA410CanonicalPrice (8.13s)
+    --- PASS: TestMA410CanonicalPrice/false (4.48s)
+    --- PASS: TestMA410CanonicalPrice/true (3.64s)
+=== RUN   TestC17RetainedCanonicalPlan
+--- PASS: TestC17RetainedCanonicalPlan (29.41s)
+=== RUN   TestC17CanonicalBudgetAndDigest
+--- PASS: TestC17CanonicalBudgetAndDigest (0.00s)
+PASS
+ok  	zeros3	39.769s

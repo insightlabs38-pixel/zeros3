@@ -1,0 +1,15 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -106478,9 +106478,11 @@
+ 		if _, ok := g.cid[sum]; ok {
+ 			continue
+ 		}
+-		phys := authStagedChunkPrice(chunk, g.pol.PriceCurrentStorage)
++		var phys int64
+ 		if n, err := g.s.casStat(sum); err == nil && n == int64(len(chunk)) {
+ 			phys = g.s.physChunk(sum, n, map[[32]byte]int64{}, g.pol.PriceCurrentStorage)
++		} else {
++			phys = authStagedChunkPrice(chunk, g.pol.PriceCurrentStorage)
+ 		}
+ 		g.comp(sum, int64(len(chunk)), phys)
+ 	}

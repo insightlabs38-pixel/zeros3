@@ -1,0 +1,21 @@
+=== RUN   TestMA409CanonicalStaging
+=== RUN   TestMA409CanonicalStaging/1/false
+    ma409_canonical_staging_test.go:69: MA409 native chunks 1 reused false allocations_B 1144 elapsed_us 8
+=== RUN   TestMA409CanonicalStaging/1/true
+    ma409_canonical_staging_test.go:69: MA409 native chunks 1 reused true allocations_B 1112 elapsed_us 16
+=== RUN   TestMA409CanonicalStaging/38/false
+    ma409_canonical_staging_test.go:69: MA409 native chunks 38 reused false allocations_B 2928192 elapsed_us 5558
+=== RUN   TestMA409CanonicalStaging/38/true
+    ma409_canonical_staging_test.go:69: MA409 native chunks 38 reused true allocations_B 437776 elapsed_us 4788
+=== RUN   TestMA409CanonicalStaging/96/false
+    ma409_canonical_staging_test.go:69: MA409 native chunks 96 reused false allocations_B 7488176 elapsed_us 15728
+=== RUN   TestMA409CanonicalStaging/96/true
+    ma409_canonical_staging_test.go:69: MA409 native chunks 96 reused true allocations_B 785976 elapsed_us 11947
+--- PASS: TestMA409CanonicalStaging (0.15s)
+    --- PASS: TestMA409CanonicalStaging/1/false (0.00s)
+    --- PASS: TestMA409CanonicalStaging/1/true (0.00s)
+    --- PASS: TestMA409CanonicalStaging/38/false (0.02s)
+    --- PASS: TestMA409CanonicalStaging/38/true (0.02s)
+    --- PASS: TestMA409CanonicalStaging/96/false (0.06s)
+    --- PASS: TestMA409CanonicalStaging/96/true (0.05s)
+PASS
