@@ -1,0 +1,63 @@
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"runtime"
+	"testing"
+)
+
+func TestLR274PhaseReadAccounting(t *testing.T) {
+	if runtime.GOARCH != "amd64" {
+		t.Skip("Linux amd64 scoped residency probe")
+	}
+	input := os.Getenv("LR273_INPUTS")
+	if input == "" || os.Getenv("TMPDIR") == "" {
+		t.Skip("require pinned fixture and owned file-backed temp")
+	}
+	useLooseLayout(t, "prepare local sealed store")
+	l := newAuthLab(t)
+	for _, name := range []string{"curl-8.20.0.tar.gz", "curl-8.21.0.tar.gz", "curl-8.23.0.tar.gz"} {
+		data, e := os.ReadFile(filepath.Join(input, name))
+		mustOK(t, e)
+		l.put("release.tar.gz", data)
+	}
+	l.offline(func() {
+		x, e := compactStore(l.dir, repSmallCompact())
+		mustOK(t, e)
+		if x.PacksWritten == 0 {
+			t.Fatal("no real sealed pack")
+		}
+	})
+	for i := 0; i < 6; i++ {
+		// Explicitly prime all file bytes with the same actual verification.
+		old, e := l.s.Verify(true)
+		mustOK(t, e)
+		if !old.OK() {
+			t.Fatal("warm-up verification disagreed")
+		}
+		cold := i%2 == 0
+		var p df0CachePages
+		if cold {
+			p = df0DropPages(t, l.dir)
+		}
+		start := lr266ReadBytes(t)
+		last := start
+		prev := "pre"
+		lr273Role = func(label string) {
+			now := lr266ReadBytes(t)
+			t.Logf("LR274 trial=%d cold=%t phase=%s physicalB=%d", i, cold, prev, now-last)
+			last, prev = now, label
+		}
+		v, e := l.s.Verify(true)
+		lr273Role = nil
+		final := lr266ReadBytes(t)
+		t.Logf("LR274 trial=%d cold=%t phase=%s physicalB=%d", i, cold, prev, final-last)
+		mustOK(t, e)
+		if !v.OK() || v.ChunksChecked != old.ChunksChecked || v.ManifestsChecked != old.ManifestsChecked {
+			t.Fatal("exact clean proof products differ")
+		}
+		t.Logf("LR274 total trial=%d cold=%t pages=%d afterEvict=%d evictErrors=%d readB=%d manifests=%d chunks=%d", i, cold, p.Pages, p.WarmAfter, p.EvictionErrors, final-start, v.ManifestsChecked, v.ChunksChecked)
+	}
+	l.exact("phase outcomes")
+}
