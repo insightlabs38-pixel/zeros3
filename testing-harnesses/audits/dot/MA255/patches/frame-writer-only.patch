@@ -1,0 +1,34 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -101322,19 +101322,23 @@
+ 	if len(raw) > rgPlanCacheEntry {
+ 		return
+ 	}
++	// Write the compressed body directly after the reserved envelope.
++	// Patch in the length and preserve the exact CRC and publication.
+ 	var z bytes.Buffer
++	var header [41]byte
++	copy(header[:4], rgPlanCacheMagic)
++	header[4] = kind
++	copy(header[5:37], k[:])
++	z.Write(header[:])
+ 	rgPlanCacheDeflateTo(&z, raw)
+-	payload := z.Bytes()
+-	if len(payload) > rgPlanCacheEntry-64 || !c.room(kind, int64(len(payload)+45)) {
++	b := z.Bytes()
++	n := len(b) - len(header)
++	if n > rgPlanCacheEntry-64 || !c.room(kind, int64(n+45)) {
+ 		return
+ 	}
+-	b := make([]byte, 0, len(payload)+45)
+-	b = append(b, rgPlanCacheMagic...)
+-	b = append(b, kind)
+-	b = append(b, k[:]...)
+-	b = binary.LittleEndian.AppendUint32(b, uint32(len(payload)))
+-	b = append(b, payload...)
++	binary.LittleEndian.PutUint32(b[37:41], uint32(n))
+ 	b = binary.LittleEndian.AppendUint32(b, crc32.Checksum(b, castagnoliTable))
++
+ 	if err := os.MkdirAll(c.dir, 0o755); err != nil {
+ 		return
+ 	}

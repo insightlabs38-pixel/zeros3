@@ -1,0 +1,93 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -101307,6 +101307,90 @@
+ 	c.st.WrittenBytes += int64(len(b))
+ }
+ 
++func (c *rgPlanCache) put255(kind byte, k [32]byte, raw []byte) {
++	if len(raw) > rgPlanCacheEntry {
++		return
++	}
++	var z bytes.Buffer
++	var header [41]byte
++	copy(header[:4], rgPlanCacheMagic)
++	header[4] = kind
++	copy(header[5:37], k[:])
++	z.Write(header[:])
++	rgPlanCacheDeflateTo(&z, raw)
++	b := z.Bytes()
++	n := len(b) - len(header)
++	if n > rgPlanCacheEntry-64 || !c.room(kind, int64(n+45)) {
++		return
++	}
++	binary.LittleEndian.PutUint32(b[37:41], uint32(n))
++	b = binary.LittleEndian.AppendUint32(b, crc32.Checksum(b, castagnoliTable))
++
++	if err := os.MkdirAll(c.dir, 0o755); err != nil {
++		return
++	}
++	f, err := os.CreateTemp(c.dir, "tmp-*")
++	if err != nil {
++		return
++	}
++	_, err = f.Write(b)
++	if cerr := f.Close(); err == nil {
++		err = cerr
++	}
++	if err == nil {
++		err = os.Rename(f.Name(), c.path(kind, k))
++	}
++	if err != nil {
++		os.Remove(f.Name())
++		return
++	}
++	c.use(c.path(kind, k))
++	c.st.Written++
++	c.st.WrittenBytes += int64(len(b))
++}
++
++func (c *rgPlanCache) get255(kind byte, k [32]byte) []byte {
++	p := c.path(kind, k)
++	f, err := os.Open(p)
++	if err != nil {
++		return nil
++	}
++	// Probe the actual open file. A large span may use a bounded fstat
++	// hint, but never allocate from an unverified on-disk header.
++	var src bytes.Buffer
++	const probe = 32 << 10
++	n, e := io.CopyN(&src, f, probe)
++	err = e
++	if n == probe && err == nil {
++		if info, e := f.Stat(); e == nil && info.Mode().IsRegular() {
++			target := min(info.Size(), int64(rgPlanCacheEntry+1), int64(32<<20))
++			if target > n {
++				src.Grow(int(target-n) + bytes.MinRead)
++			}
++		}
++		_, err = io.CopyN(&src, f, rgPlanCacheEntry+1-probe)
++	}
++	if err == io.EOF {
++		err = nil
++	}
++	b := src.Bytes()
++	f.Close()
++	payload, ok := rgPlanCacheOpen(b, kind, k)
++	if ok && err == nil {
++		payload, err = rgPlanCacheInflateBytes(payload)
++		ok = len(payload) <= rgPlanCacheEntry
++	}
++	if err != nil || !ok {
++		c.st.Corrupt++
++		os.Remove(p)
++		return nil
++	}
++	now := time.Now()
++	_ = os.Chtimes(p, now, now) // recency for eviction
++	c.use(p)
++	return payload
++}
++
+ // touch marks an entry this pass did not need to read as still live, if it exists.
+ func (c *rgPlanCache) touch(kind byte, k [32]byte) {
+ 	p, now := c.path(kind, k), time.Now()

@@ -1,0 +1,157 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"hash/crc32"
+	"math/rand"
+	"os"
+	"runtime"
+	"testing"
+	"time"
+)
+
+func TestMA255SelectedPlanCache(t *testing.T) {
+	kind := byte('T')
+	for _, shape := range []string{"tiny", "plan", "large-plan", "wide-entropy", "large-entropy"} {
+		var payload []byte
+		switch shape {
+		case "tiny":
+			payload = []byte("tiny plan output")
+		case "plan", "large-plan":
+			count := 2048
+			if shape == "large-plan" {
+				count = 32768
+			}
+			var w rgPW
+			for i := range count {
+				w.sha(sha256.Sum256([]byte(fmt.Sprintf("key/%d", i%337))))
+				w.str(fmt.Sprintf("name/%04d/%02d", i%1500, i%16))
+				w.u(uint64(i % 128))
+			}
+			payload = w.b
+		default:
+			n := 96 << 10
+			if shape == "large-entropy" {
+				n = 768 << 10
+			}
+			payload = make([]byte, n)
+			if _, e := rand.New(rand.NewSource(255)).Read(payload); e != nil {
+				t.Fatal(e)
+			}
+		}
+		key := sha256.Sum256([]byte(shape))
+		var first []byte
+		out := t.TempDir()
+		for rep := range 7 {
+			for j := range 3 {
+				m := []int{0, 1, 4}[(rep+j)%3]
+				c := &rgPlanCache{dir: out, budget: 1 << 30, start: time.Now(), used: map[string]bool{}}
+				path := c.path(kind, key)
+				if e := os.Remove(path); e != nil && !os.IsNotExist(e) {
+					t.Fatal(e)
+				}
+				runtime.GC()
+				var a, b, d runtime.MemStats
+				runtime.ReadMemStats(&a)
+				p0 := time.Now()
+				if m == 1 || m == 3 {
+					c.put(kind, key, payload)
+				} else {
+					c.putBase255(kind, key, payload)
+				}
+				pt := time.Since(p0)
+				runtime.ReadMemStats(&b)
+				p1 := time.Now()
+				var got []byte
+				if m == 2 || m == 3 {
+					got = c.get(kind, key)
+				} else {
+					got = c.get(kind, key)
+				}
+				gt := time.Since(p1)
+				runtime.ReadMemStats(&d)
+				framed, e := os.ReadFile(path)
+				if e != nil {
+					t.Fatal(shape, m, e)
+				}
+				if first == nil {
+					first = bytes.Clone(framed)
+				}
+				if !bytes.Equal(got, payload) || !bytes.Equal(first, framed) || c.st.Written != 1 || c.st.WrittenBytes != int64(len(first)) || c.st.Corrupt != 0 {
+					t.Fatal(shape, m, len(got))
+				}
+				fmt.Printf("MA255 %s %d %d %d %d %d %d %d %d\n", shape, rep, m, len(payload), len(framed), b.TotalAlloc-a.TotalAlloc, d.TotalAlloc-b.TotalAlloc, pt.Nanoseconds(), gt.Nanoseconds())
+			}
+		}
+		c := &rgPlanCache{dir: out, budget: 1 << 30, start: time.Now(), used: map[string]bool{}}
+		p := c.path(kind, key)
+		for _, mutate := range []func([]byte) []byte{
+			func(b []byte) []byte { b[len(b)-1] ^= 1; return b },
+			func(b []byte) []byte { return b[:len(b)/2] },
+			func(b []byte) []byte { b[4] ^= 1; return b },
+		} {
+			bad := mutate(bytes.Clone(first))
+			for mode := range 2 {
+				if e := os.WriteFile(p, bad, 0600); e != nil {
+					t.Fatal(e)
+				}
+				old := c.st.Corrupt
+				var x []byte
+				if mode == 0 {
+					x = c.get(kind, key)
+				} else {
+					x = c.get(kind, key)
+				}
+				if x != nil || c.st.Corrupt != old+1 {
+					t.Fatal("bad frame accepted", shape, mode)
+				}
+				if _, e := os.Stat(p); !os.IsNotExist(e) {
+					t.Fatal("bad cache frame retained", shape, mode, e)
+				}
+			}
+		}
+	}
+}
+
+func (c *rgPlanCache) putBase255(kind byte, k [32]byte, raw []byte) {
+	if len(raw) > rgPlanCacheEntry {
+		return
+	}
+	var z bytes.Buffer
+	rgPlanCacheDeflateTo(&z, raw)
+	payload := z.Bytes()
+	if len(payload) > rgPlanCacheEntry-64 || !c.room(kind, int64(len(payload)+45)) {
+		return
+	}
+	b := make([]byte, 0, len(payload)+45)
+	b = append(b, rgPlanCacheMagic...)
+	b = append(b, kind)
+	b = append(b, k[:]...)
+	b = binary.LittleEndian.AppendUint32(b, uint32(len(payload)))
+	b = append(b, payload...)
+	b = binary.LittleEndian.AppendUint32(b, crc32.Checksum(b, castagnoliTable))
+	if err := os.MkdirAll(c.dir, 0o755); err != nil {
+		return
+	}
+	f, err := os.CreateTemp(c.dir, "tmp-*")
+	if err != nil {
+		return
+	}
+	_, err = f.Write(b)
+	if cerr := f.Close(); err == nil {
+		err = cerr
+	}
+	if err == nil {
+		err = os.Rename(f.Name(), c.path(kind, k))
+	}
+	if err != nil {
+		os.Remove(f.Name())
+		return
+	}
+	c.use(c.path(kind, k))
+	c.st.Written++
+	c.st.WrittenBytes += int64(len(b))
+}
