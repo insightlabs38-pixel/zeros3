@@ -1,6 +1,6 @@
 # F23 state
 
-Status: ACTIVE (checkpoint 2026-12-07T09:43:59Z). Run token e69c90d5a0ed027b3138ce7c35e68960. Lease-until 2026-12-07T10:28:59Z.
+Status: ACTIVE (checkpoint 2026-12-07T09:49:27Z). Run token e69c90d5a0ed027b3138ce7c35e68960. Lease-until 2026-12-07T10:34:27Z.
 Audit branch audit/df-f7-f14, directory testing-harnesses/audits/F23 only. No writes to research/next,
 main or audit/dot; no PRs.
 Parent: F22 close ed606ae96b738886c11876fad71e91198fee261b (COMPLETE).
@@ -24,5 +24,8 @@ Progress:
   leaves nothing visible, resume reuses delivered chunks.
 - Offload: serial per pack (upload, HEAD, full readback, index GET): 11.3 s vs ~4.5 s duplex floor.
 
-Next: P3 offload pipelining prototype; HOLDOUT.md frozen and committed before holdout data; confirmation.
+- P3 (opt-in pipelined offload, ahead=1): 11.3 -> 7.8 s at 80 ms, same bytes; crash/endpoint tests PASS.
+- HOLDOUT.md frozen in this commit; the holdout set has not been built.
+
+Next: build holdout set, run confirmation per HOLDOUT.md.
 Pending runs: race test of F23+DF22 remote tests (raw/tests).

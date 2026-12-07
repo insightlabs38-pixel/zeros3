@@ -53,6 +53,31 @@ def main():
                     if fn.endswith(".py"):
                         p = os.path.join(dp, fn)
                         emit(out, "py312/" + os.path.relpath(p, base), open(p, "rb").read(), man)
+    elif name == "holdout":
+        # F23 HOLDOUT.md (frozen before this set was first built): families not
+        # used in development. Shared libraries (authentic executables and data),
+        # Perl 5.38.2 library tars (authentic source), new-seed incompressible.
+        lib = "/usr/lib/x86_64-linux-gnu"
+        for fn in ("libavcodec.so.60.31.102", "libx265.so.199", "libicudata.so.74.2", "libasan.so.8.0.0"):
+            emit(out, "lib/" + fn, open(os.path.join(lib, fn), "rb").read(), man)
+        perl = "/usr/share/perl/5.38.2"
+        emit(out, "perl/unicore.tar", tar_dir(os.path.join(perl, "unicore"), "/usr/share/perl"), man)
+        buf = io.BytesIO()  # the rest of the library, unicore excluded
+        with tarfile.open(fileobj=buf, mode="w", format=tarfile.USTAR_FORMAT) as t:
+            for dp, dns, fns in sorted(os.walk(perl)):
+                dns[:] = sorted(d for d in dns if not (dp == perl and d == "unicore"))
+                for fn in sorted(fns):
+                    p = os.path.join(dp, fn)
+                    if not os.path.isfile(p) or os.path.islink(p):
+                        continue
+                    ti = t.gettarinfo(p, arcname=os.path.relpath(p, "/usr/share/perl"))
+                    ti.mtime, ti.uid, ti.gid, ti.uname, ti.gname = 0, 0, 0, "", ""
+                    with open(p, "rb") as f:
+                        t.addfile(ti, f)
+        emit(out, "perl/lib.tar", buf.getvalue(), man)
+        rng = random.Random(2399)
+        for i in range(2):
+            emit(out, "rand/h%d" % i, rng.randbytes(6 << 20), man)
     else:
         sys.exit("unknown set " + name)
     with open(os.path.join(out, "manifest.jsonl"), "w") as f:
