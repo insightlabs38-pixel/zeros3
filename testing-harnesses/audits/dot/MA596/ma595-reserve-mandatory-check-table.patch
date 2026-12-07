@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -34713,9 +34713,16 @@
+ 
+ 	// Chunk checks: newly live, outside the locator, transient; everything after a pack left the locator.
+ 	st := s.packSnap()
+-	check := newDigestTable(len(fresh) + len(g.loose) + tr.chunks.len())
+ 	full := scan == nil && g.packsLost(st) // after a scan, g.packs stays: the next mark checks all if packs left
+ 	g.mu.RLock()
++	hint := len(fresh) + len(g.loose) + tr.chunks.len()
++	if full {
++		// A mandatory recheck iterates the entire live table, not the
++		// delta. Price only the known distinct live set; transient rows
++		// may overlap it and will grow the table only when needed.
++		hint = g.chunks.live
++	}
++	check := newDigestTable(hint)
+ 	if full {
+ 		for i := range g.chunks.keys {
+ 			if g.chunks.cnt[i] > 0 {

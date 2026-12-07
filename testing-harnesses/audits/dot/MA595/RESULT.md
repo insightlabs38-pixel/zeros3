@@ -1,0 +1,5 @@
+# MA595: reserve from the exact live count on mandatory rechecks
+3,358,290 exact digest/length checks against an independent map on the two native-derived pinned models and A/A controls. The prospective capacity hint alters no order of inserts, update behavior or duplicate resolution; every incumbent table operation remains in use.
+- At 65,536 real key records in the table-only model, full-only allocations 13.795→3.146 MB, 68→4 allocations, CPU .282–.292×; adding 12 disjoint entries (including a control with 96 repeated entries as well) stayed about 14.82→7.49 MB and CPU .430–.497×. The power-of-two boundary still needs a growth on excess; the candidate skips the older intermediate resizes.
+- At 4,096, full-only .552–.599× CPU, 704,376→196,704 bytes; with extras .642–.748× and around 36% fewer bytes. Steady alloc unchanged 704 B at all widths, CPU not repeatedly worse.
+- This extracted kernel does not price disk, scheduler, shared lock, pack locator or the full retirement operation. Preserve old thresholds and test native in MA596 independently of the gone-slot optimization.
