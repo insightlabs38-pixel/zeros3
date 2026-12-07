@@ -1,5 +1,5 @@
 # Audit checkpoint
-- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T07:42:47Z; lease until 2026-12-07T08:27:47Z.
+- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T07:45:32Z; lease until 2026-12-07T08:30:32Z.
 - MA374 and MA375 map/ordinal planning environments tested; validating monotone branch against native bundles.
 - MA380 native page revision allocation complete; exploring small logical pages over a consolidated physical layout.
 - LR203 and LR204 reproduce native physical packed-page economics and retention.
@@ -11,3 +11,4 @@
 - DF49 h49 passed but active sweeps remain; transfer guard updated.
 - MA384/385 initial pack publication/lease proof recorded; generation revalidation and concurrent roots are next.
 - MA386 exact generation recheck proved in native/race; MA387 parallel fsync evidence retained without default.
+- MA388 exact static descriptor-sharing native/race evidence recorded; MA389 testing old generation leases.

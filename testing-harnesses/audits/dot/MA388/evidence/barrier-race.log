@@ -1,0 +1,22 @@
+=== RUN   TestMA388SharedRawDescriptors
+    ma388_shared_pack_fds_test.go:168: MA388 workers 1 shared false sample 0 verified 2048 ready_fds 8 steady_opens 398 peak 8 elapsed_us 7531
+    ma388_shared_pack_fds_test.go:168: MA388 workers 1 shared true sample 1 verified 2048 ready_fds 8 steady_opens 2 peak 10 elapsed_us 5359
+    ma388_shared_pack_fds_test.go:168: MA388 workers 1 shared true sample 2 verified 2048 ready_fds 8 steady_opens 2 peak 10 elapsed_us 5149
+    ma388_shared_pack_fds_test.go:168: MA388 workers 1 shared false sample 3 verified 2048 ready_fds 8 steady_opens 398 peak 8 elapsed_us 7711
+    ma388_shared_pack_fds_test.go:168: MA388 workers 1 shared false sample 4 verified 2048 ready_fds 8 steady_opens 398 peak 8 elapsed_us 6997
+    ma388_shared_pack_fds_test.go:168: MA388 workers 1 shared true sample 5 verified 2048 ready_fds 8 steady_opens 2 peak 10 elapsed_us 4950
+    ma388_shared_pack_fds_test.go:168: MA388 workers 8 shared false sample 0 verified 16384 ready_fds 64 steady_opens 3227 peak 64 elapsed_us 37529
+    ma388_shared_pack_fds_test.go:168: MA388 workers 8 shared true sample 1 verified 16384 ready_fds 8 steady_opens 2 peak 10 elapsed_us 22881
+    ma388_shared_pack_fds_test.go:168: MA388 workers 8 shared true sample 2 verified 16384 ready_fds 8 steady_opens 2 peak 10 elapsed_us 23473
+    ma388_shared_pack_fds_test.go:168: MA388 workers 8 shared false sample 3 verified 16384 ready_fds 64 steady_opens 3227 peak 64 elapsed_us 34711
+    ma388_shared_pack_fds_test.go:168: MA388 workers 8 shared false sample 4 verified 16384 ready_fds 64 steady_opens 3227 peak 64 elapsed_us 36142
+    ma388_shared_pack_fds_test.go:168: MA388 workers 8 shared true sample 5 verified 16384 ready_fds 8 steady_opens 2 peak 10 elapsed_us 37496
+    ma388_shared_pack_fds_test.go:168: MA388 workers 32 shared false sample 0 verified 65536 ready_fds 256 steady_opens 13150 peak 256 elapsed_us 164009
+    ma388_shared_pack_fds_test.go:168: MA388 workers 32 shared true sample 1 verified 65536 ready_fds 8 steady_opens 2 peak 10 elapsed_us 96220
+    ma388_shared_pack_fds_test.go:168: MA388 workers 32 shared true sample 2 verified 65536 ready_fds 8 steady_opens 2 peak 10 elapsed_us 92689
+    ma388_shared_pack_fds_test.go:168: MA388 workers 32 shared false sample 3 verified 65536 ready_fds 256 steady_opens 13150 peak 256 elapsed_us 138931
+    ma388_shared_pack_fds_test.go:168: MA388 workers 32 shared false sample 4 verified 65536 ready_fds 256 steady_opens 13150 peak 256 elapsed_us 128114
+    ma388_shared_pack_fds_test.go:168: MA388 workers 32 shared true sample 5 verified 65536 ready_fds 8 steady_opens 2 peak 10 elapsed_us 97047
+--- PASS: TestMA388SharedRawDescriptors (1.09s)
+PASS
+ok  	command-line-arguments	2.115s

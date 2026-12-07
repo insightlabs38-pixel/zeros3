@@ -1,0 +1,42 @@
+=== RUN   TestMA388SharedRawDescriptors
+    ma388_shared_pack_fds_test.go:148: MA388 workers 1 shared false sample 0 verified 2048 opens 406 peak 8 elapsed_us 9735
+    ma388_shared_pack_fds_test.go:148: MA388 workers 1 shared true sample 1 verified 2048 opens 10 peak 10 elapsed_us 1318
+    ma388_shared_pack_fds_test.go:148: MA388 workers 1 shared true sample 2 verified 2048 opens 10 peak 10 elapsed_us 1039
+    ma388_shared_pack_fds_test.go:148: MA388 workers 1 shared false sample 3 verified 2048 opens 406 peak 8 elapsed_us 2057
+    ma388_shared_pack_fds_test.go:148: MA388 workers 1 shared false sample 4 verified 2048 opens 406 peak 8 elapsed_us 1821
+    ma388_shared_pack_fds_test.go:148: MA388 workers 1 shared true sample 5 verified 2048 opens 10 peak 10 elapsed_us 919
+    ma388_shared_pack_fds_test.go:148: MA388 workers 8 shared false sample 0 verified 16384 opens 3320 peak 16 elapsed_us 9089
+    ma388_shared_pack_fds_test.go:148: MA388 workers 8 shared true sample 1 verified 16384 opens 10 peak 10 elapsed_us 4815
+    ma388_shared_pack_fds_test.go:148: MA388 workers 8 shared true sample 2 verified 16384 opens 10 peak 10 elapsed_us 4136
+    ma388_shared_pack_fds_test.go:148: MA388 workers 8 shared false sample 3 verified 16384 opens 3320 peak 16 elapsed_us 8914
+    ma388_shared_pack_fds_test.go:148: MA388 workers 8 shared false sample 4 verified 16384 opens 3320 peak 16 elapsed_us 8315
+    ma388_shared_pack_fds_test.go:148: MA388 workers 8 shared true sample 5 verified 16384 opens 10 peak 10 elapsed_us 4110
+    ma388_shared_pack_fds_test.go:148: MA388 workers 32 shared false sample 0 verified 65536 opens 13190 peak 32 elapsed_us 36093
+    ma388_shared_pack_fds_test.go:148: MA388 workers 32 shared true sample 1 verified 65536 opens 10 peak 10 elapsed_us 21946
+    ma388_shared_pack_fds_test.go:148: MA388 workers 32 shared true sample 2 verified 65536 opens 10 peak 10 elapsed_us 27667
+    ma388_shared_pack_fds_test.go:148: MA388 workers 32 shared false sample 3 verified 65536 opens 13190 peak 32 elapsed_us 44585
+    ma388_shared_pack_fds_test.go:148: MA388 workers 32 shared false sample 4 verified 65536 opens 13190 peak 57 elapsed_us 50337
+    ma388_shared_pack_fds_test.go:148: MA388 workers 32 shared true sample 5 verified 65536 opens 10 peak 10 elapsed_us 28635
+--- PASS: TestMA388SharedRawDescriptors (0.30s)
+=== RUN   TestMA388SharedRawDescriptors
+    ma388_shared_pack_fds_test.go:148: MA388 workers 1 shared false sample 0 verified 2048 opens 406 peak 8 elapsed_us 2876
+    ma388_shared_pack_fds_test.go:148: MA388 workers 1 shared true sample 1 verified 2048 opens 10 peak 10 elapsed_us 1271
+    ma388_shared_pack_fds_test.go:148: MA388 workers 1 shared true sample 2 verified 2048 opens 10 peak 10 elapsed_us 1522
+    ma388_shared_pack_fds_test.go:148: MA388 workers 1 shared false sample 3 verified 2048 opens 406 peak 8 elapsed_us 2300
+    ma388_shared_pack_fds_test.go:148: MA388 workers 1 shared false sample 4 verified 2048 opens 406 peak 8 elapsed_us 2439
+    ma388_shared_pack_fds_test.go:148: MA388 workers 1 shared true sample 5 verified 2048 opens 10 peak 10 elapsed_us 1123
+    ma388_shared_pack_fds_test.go:148: MA388 workers 8 shared false sample 0 verified 16384 opens 3320 peak 16 elapsed_us 12846
+    ma388_shared_pack_fds_test.go:148: MA388 workers 8 shared true sample 1 verified 16384 opens 10 peak 10 elapsed_us 6262
+    ma388_shared_pack_fds_test.go:148: MA388 workers 8 shared true sample 2 verified 16384 opens 10 peak 10 elapsed_us 6076
+    ma388_shared_pack_fds_test.go:148: MA388 workers 8 shared false sample 3 verified 16384 opens 3320 peak 16 elapsed_us 11592
+    ma388_shared_pack_fds_test.go:148: MA388 workers 8 shared false sample 4 verified 16384 opens 3320 peak 16 elapsed_us 11331
+    ma388_shared_pack_fds_test.go:148: MA388 workers 8 shared true sample 5 verified 16384 opens 10 peak 10 elapsed_us 5244
+    ma388_shared_pack_fds_test.go:148: MA388 workers 32 shared false sample 0 verified 65536 opens 13190 peak 40 elapsed_us 45945
+    ma388_shared_pack_fds_test.go:148: MA388 workers 32 shared true sample 1 verified 65536 opens 10 peak 10 elapsed_us 24087
+    ma388_shared_pack_fds_test.go:148: MA388 workers 32 shared true sample 2 verified 65536 opens 10 peak 10 elapsed_us 24248
+    ma388_shared_pack_fds_test.go:148: MA388 workers 32 shared false sample 3 verified 65536 opens 13190 peak 48 elapsed_us 47519
+    ma388_shared_pack_fds_test.go:148: MA388 workers 32 shared false sample 4 verified 65536 opens 13190 peak 32 elapsed_us 44202
+    ma388_shared_pack_fds_test.go:148: MA388 workers 32 shared true sample 5 verified 65536 opens 10 peak 10 elapsed_us 21941
+--- PASS: TestMA388SharedRawDescriptors (0.30s)
+PASS
+ok  	command-line-arguments	0.607s

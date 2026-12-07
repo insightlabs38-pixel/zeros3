@@ -1,0 +1,14 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -9715,6 +9715,11 @@
+ 	if err != nil {
+ 		return nil, fmt.Errorf("pack: %w", err)
+ 	}
++	return st.readPackedRecordFile388(sum, loc, h, tr, deferRawHash, proof, f)
++}
++
++// Caller retains responsibility for the borrowed descriptor lifetime.
++func (st *packState) readPackedRecordFile388(sum [32]byte, loc packLoc, h *packHandles, tr *packTrace, deferRawHash bool, proof *packProofScratch, f *packFile) ([]byte, error) {
+ 	var t0 time.Time
+ 	if tr != nil && tr.OnRecord != nil {
+ 		t0 = time.Now()
