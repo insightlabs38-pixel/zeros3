@@ -1,0 +1,105 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"math/rand"
+	"os"
+	"path/filepath"
+	"runtime"
+	"testing"
+	"time"
+)
+
+func TestLR278NativeParquetBatch(t *testing.T) {
+	har, gi := os.Getenv("MA492_DATA"), os.Getenv("MA495_DATA")
+	if har == "" || gi == "" {
+		t.Fatal("require pinned actual files")
+	}
+	for _, path := range []string{
+		filepath.Join(har, "har-16-uncompressed.parquet"),
+		filepath.Join(har, "har-128-zstd.parquet"),
+		filepath.Join(gi, "gisette-1024-none-v2.parquet"),
+	} {
+		t.Run(filepath.Base(path), func(t *testing.T) {
+			input, e := os.ReadFile(path)
+			mustOK(t, e)
+			const span int64 = 4096
+			if len(input) > 8<<20 {
+				t.Fatal("study whole input exceeds fixed cap")
+			}
+			l := newAuthLab(t)
+			l.put("native", input)
+			root, _, e := l.s.repConstructAt(l.man("native"), nil, nil, 0, true)
+			mustOK(t, e)
+			src := l.s.newRepSource(root.Descs, nil)
+			call, e := (&repEnv{Limits: repProdLimits, Src: src}).open(root.Rep)
+			src.close()
+			mustOK(t, e)
+			if call.Rep.Kind != repKindParquet {
+				t.Fatal("native Parquet not selected")
+			}
+			whole, e := seekRead(t, l.s, root, 0, int64(len(input)))
+			mustOK(t, e)
+			if !bytes.Equal(input, whole) {
+				t.Fatal("whole replay not exact")
+			}
+			full := sha256.Sum256(input)
+			whole = nil
+			t.Logf("LR278 file=%s input=%x root=%x sourceB=%d", filepath.Base(path), full, root.Rep, len(input))
+			for _, shape := range []string{"localized", "spread"} {
+				var offsets [64]int64
+				gen := rand.New(rand.NewSource(278))
+				end := int64(len(input)) - span
+				for i := range offsets {
+					if shape == "spread" {
+						offsets[i] = gen.Int63n(end + 1)
+					} else {
+						region := min(int64(32<<10), end)
+						offsets[i] = end/3 + gen.Int63n(region+1)
+					}
+				}
+				for _, n := range []int{1, 4, 16, 64} {
+					for r := 0; r < 4; r++ {
+						order := []string{"windows", "whole", "alias"}
+						if r%2 == 1 {
+							order = []string{"alias", "whole", "windows"}
+						}
+						for _, mode := range order {
+							runtime.GC()
+							var before, after runtime.MemStats
+							runtime.ReadMemStats(&before)
+							pc, start := ma483CPU(t), time.Now()
+							var all []byte
+							if mode == "whole" {
+								all, e = seekRead(t, l.s, root, 0, int64(len(input)))
+								mustOK(t, e)
+								if len(all) != len(input) {
+									t.Fatal("full tuple length changed")
+								}
+							}
+							for _, off := range offsets[:n] {
+								var got []byte
+								if mode == "whole" {
+									got = all[off : off+span]
+								} else {
+									got, e = seekRead(t, l.s, root, off, span)
+									mustOK(t, e)
+								}
+								if !bytes.Equal(got, input[off:off+span]) {
+									t.Fatal("native byte slice differs")
+								}
+							}
+							wall, cpu := time.Since(start), ma483CPU(t)-pc
+							runtime.ReadMemStats(&after)
+							if mode == "whole" && sha256.Sum256(all) != full {
+								t.Fatal("whole body digest changed")
+							}
+							t.Logf("LR278 file=%s shape=%s n=%d round=%d mode=%s cpuNS=%d wallNS=%d allocB=%d allocs=%d exact=%d", filepath.Base(path), shape, n, r, mode, cpu.Nanoseconds(), wall.Nanoseconds(), after.TotalAlloc-before.TotalAlloc, after.Mallocs-before.Mallocs, n)
+						}
+					}
+				}
+			}
+		})
+	}
+}
