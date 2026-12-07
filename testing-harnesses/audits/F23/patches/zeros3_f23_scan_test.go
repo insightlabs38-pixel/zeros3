@@ -378,12 +378,24 @@ func TestF23OffloadPipelinedExact(t *testing.T) {
 // every object reads exactly, deep verify passes, collect deletes only
 // unreferenced objects (at most ahead+1 staged ones), and a rerun converges.
 func TestF23OffloadPipelinedCrashes(t *testing.T) {
+	// The in-process endpoint's handlers read the global testHook too, and a request the
+	// crashed offload cancelled can still be draining there. So the global hook is set once,
+	// before the endpoint exists, and reset only after the endpoint has closed (cleanups run
+	// last-in first-out); each subtest arms and disarms its crash function atomically.
+	var armed atomic.Pointer[func(string)]
+	oldHook := testHook
+	testHook = func(p string) {
+		if f := armed.Load(); f != nil {
+			(*f)(p)
+		}
+	}
+	t.Cleanup(func() { testHook = oldHook })
 	r := newDF22Remote(t)
 	for _, point := range []string{hookRemoteBeforeUpload, hookRemoteAfterUpload, hookRemoteVerified, hookRemoteAfterSidecar, hookRemoteAfterStub} {
 		t.Run(point, func(t *testing.T) {
-			old, oldHook := remoteOffloadAhead, testHook
+			old := remoteOffloadAhead
 			remoteOffloadAhead = 1
-			t.Cleanup(func() { remoteOffloadAhead, testHook = old, oldHook })
+			t.Cleanup(func() { remoteOffloadAhead = old; armed.Store(nil) })
 			dir, bodies := df22Store(t, 12, 1_200_000)
 			df22Init(t, dir, r, "f23p3/crash/"+strings.ReplaceAll(point, "-", ""))
 			s, err := OpenStore(dir)
@@ -394,7 +406,7 @@ func TestF23OffloadPipelinedCrashes(t *testing.T) {
 			opt.Apply, opt.BundleBelow, opt.BundleTarget = true, 2<<20, 5<<20
 			var mu sync.Mutex
 			n := 0
-			testHook = func(p string) {
+			crash := func(p string) {
 				if p != point {
 					return
 				}
@@ -406,6 +418,7 @@ func TestF23OffloadPipelinedCrashes(t *testing.T) {
 					panic(simulatedCrash{point: p})
 				}
 			}
+			armed.Store(&crash)
 			func() {
 				defer func() {
 					if r := recover(); r == nil {
@@ -416,7 +429,7 @@ func TestF23OffloadPipelinedCrashes(t *testing.T) {
 				}()
 				s.remoteOffload(opt)
 			}()
-			testHook = oldHook
+			armed.Store(nil)
 			s.Close()
 			s, err = OpenStore(dir)
 			if err != nil {

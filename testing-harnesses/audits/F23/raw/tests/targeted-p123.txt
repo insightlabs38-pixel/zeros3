@@ -1,0 +1,141 @@
+=== RUN   TestDF22RemoteOffloadReadRecallCollect
+    zeros3_df22_remote_test.go:156: offload: {DryRun:false KeptMetadata:1 Packs:16 Objects:10 Bundles:4 PackBytes:16925259 ObjectBytes:16926409 VerifyBytes:16926409 StubBytes:131072 PendingPacks:0 PendingBytes:0 Remote:{Gets:26 GetBytes:18080684 Puts:10 PutBytes:16926409 Heads:10 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:0.8202066177474979 LinkMBps:720.614755293921 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0}}
+--- PASS: TestDF22RemoteOffloadReadRecallCollect (0.88s)
+=== RUN   TestDF22RemoteRangeFaults
+--- PASS: TestDF22RemoteRangeFaults (1.19s)
+=== RUN   TestDF22RemoteOffloadCrashes
+=== RUN   TestDF22RemoteOffloadCrashes/remote-after-upload
+=== RUN   TestDF22RemoteOffloadCrashes/remote-verified
+=== RUN   TestDF22RemoteOffloadCrashes/remote-after-sidecar
+=== RUN   TestDF22RemoteOffloadCrashes/remote-after-stub
+--- PASS: TestDF22RemoteOffloadCrashes (1.76s)
+    --- PASS: TestDF22RemoteOffloadCrashes/remote-after-upload (0.53s)
+    --- PASS: TestDF22RemoteOffloadCrashes/remote-verified (0.39s)
+    --- PASS: TestDF22RemoteOffloadCrashes/remote-after-sidecar (0.44s)
+    --- PASS: TestDF22RemoteOffloadCrashes/remote-after-stub (0.39s)
+=== RUN   TestDF22RemoteRetireThroughGC
+    zeros3_df22_remote_test.go:488: gc: {JournalSeal:<nil> Applied:true RecordGroups:<nil> CurrentRootCount:0 HistoricalRootCount:0 MultipartRootCount:0 SnapshotRootCount:0 LiveSetOK:true Issues:[] Damage: ChunksScanned:0 ChunksReachable:0 ChunksUnreachable:0 ManifestsScanned:0 ManifestsUnreachable:0 RepresentationOrphanRoots:0 RepresentationRootsDeleted:0 AuthorityOrphanBodies:0 AuthorityBodiesDeleted:0 ReachablePayloadBytes:0 ReclaimablePayloadBytes:0 ReclaimableDiskBytes:8707383 PackSummary:{PackCount:9 PackedChunkCount:143 PackFileBytes:8707383 PackedLiveManifestRecords:0 OpenSegments:0 OpenSegmentBytes:0 OpenSegmentRecords:0 PackedRawRecords:143 PackedCompressedRecs:0 PackedLogicalBytes:8692935 PackedStoredBytes:8692935 PackCompressionSaved:0 PackCompressionRatio:1 PackedLiveChunkCount:0 PackedLiveBytes:0 PackedLiveLogicalBytes:0 PackedDeadChunkCount:143 PackedDeadBytes:8692935 PacksFullyDead:9 PacksPartiallyDead:0 PackUtilization:0 PackWholeReclaimBytes:8707383 PackRepackReclaimBytes:0} ChunksDeleted:0 ManifestsDeleted:0 PacksDeleted:9 BytesDeleted:8707383}
+--- PASS: TestDF22RemoteRetireThroughGC (0.38s)
+=== RUN   TestDF22RemoteMultipartAndCredentials
+--- PASS: TestDF22RemoteMultipartAndCredentials (0.72s)
+=== RUN   TestDF31OffloadCuts
+=== RUN   TestDF31OffloadCuts/remote-after-upload
+=== RUN   TestDF31OffloadCuts/remote-verified
+=== RUN   TestDF31OffloadCuts/remote-after-sidecar
+=== RUN   TestDF31OffloadCuts/remote-after-stub
+--- PASS: TestDF31OffloadCuts (1.26s)
+    --- PASS: TestDF31OffloadCuts/remote-after-upload (0.29s)
+    --- PASS: TestDF31OffloadCuts/remote-verified (0.32s)
+    --- PASS: TestDF31OffloadCuts/remote-after-sidecar (0.34s)
+    --- PASS: TestDF31OffloadCuts/remote-after-stub (0.31s)
+=== RUN   TestF23ScanWindowRecallExactAndFewGets
+=== RUN   TestF23ScanWindowRecallExactAndFewGets/pre-F23
+    zeros3_f23_scan_test.go:93: window 0: 8 packs, 17674861 bytes, 544 GETs, 17660025 GET bytes
+=== RUN   TestF23ScanWindowRecallExactAndFewGets/window-8MiB
+    zeros3_f23_scan_test.go:93: window 8388608: 8 packs, 17674861 bytes, 8 GETs, 17660025 GET bytes
+=== RUN   TestF23ScanWindowRecallExactAndFewGets/window-1MiB
+    zeros3_f23_scan_test.go:93: window 1048576: 8 packs, 17674861 bytes, 22 GETs, 17660025 GET bytes
+--- PASS: TestF23ScanWindowRecallExactAndFewGets (3.10s)
+    --- PASS: TestF23ScanWindowRecallExactAndFewGets/pre-F23 (1.18s)
+    --- PASS: TestF23ScanWindowRecallExactAndFewGets/window-8MiB (0.97s)
+    --- PASS: TestF23ScanWindowRecallExactAndFewGets/window-1MiB (0.95s)
+=== RUN   TestF23ScanWindowFaults
+=== RUN   TestF23ScanWindowFaults/429
+=== RUN   TestF23ScanWindowFaults/500
+=== RUN   TestF23ScanWindowFaults/short
+=== RUN   TestF23ScanWindowFaults/ignore
+=== RUN   TestF23ScanWindowFaults/badrange
+=== RUN   TestF23ScanWindowFaults/long
+=== RUN   TestF23ScanWindowFaults/corrupt
+=== RUN   TestF23ScanWindowFaults/416
+--- PASS: TestF23ScanWindowFaults (3.95s)
+    --- PASS: TestF23ScanWindowFaults/429 (0.52s)
+    --- PASS: TestF23ScanWindowFaults/500 (0.49s)
+    --- PASS: TestF23ScanWindowFaults/short (0.50s)
+    --- PASS: TestF23ScanWindowFaults/ignore (0.48s)
+    --- PASS: TestF23ScanWindowFaults/badrange (0.50s)
+    --- PASS: TestF23ScanWindowFaults/long (0.48s)
+    --- PASS: TestF23ScanWindowFaults/corrupt (0.49s)
+    --- PASS: TestF23ScanWindowFaults/416 (0.49s)
+=== RUN   TestF23ScanWindowSeekAndCancel
+--- PASS: TestF23ScanWindowSeekAndCancel (0.37s)
+=== RUN   TestF23DeepVerifyFewGetsAndExact
+=== RUN   TestF23DeepVerifyFewGetsAndExact/pre-F23
+    zeros3_f23_scan_test.go:257: pre-F23: 273 chunks, 332 GETs, 31600727 GET bytes
+=== RUN   TestF23DeepVerifyFewGetsAndExact/P1-only
+    zeros3_f23_scan_test.go:257: P1-only: 273 chunks, 278 GETs, 35334886 GET bytes
+=== RUN   TestF23DeepVerifyFewGetsAndExact/P1+P2
+    zeros3_f23_scan_test.go:257: P1+P2: 273 chunks, 40 GETs, 35334886 GET bytes
+--- PASS: TestF23DeepVerifyFewGetsAndExact (2.60s)
+    --- PASS: TestF23DeepVerifyFewGetsAndExact/pre-F23 (0.88s)
+    --- PASS: TestF23DeepVerifyFewGetsAndExact/P1-only (0.89s)
+    --- PASS: TestF23DeepVerifyFewGetsAndExact/P1+P2 (0.83s)
+=== RUN   TestF23DeepVerifyFaults
+=== RUN   TestF23DeepVerifyFaults/prefetch=false/corrupt/n=1
+=== RUN   TestF23DeepVerifyFaults/prefetch=false/corrupt/n=1048576
+=== RUN   TestF23DeepVerifyFaults/prefetch=false/ignore/n=1
+=== RUN   TestF23DeepVerifyFaults/prefetch=false/ignore/n=1048576
+=== RUN   TestF23DeepVerifyFaults/prefetch=false/badrange/n=1
+=== RUN   TestF23DeepVerifyFaults/prefetch=false/badrange/n=1048576
+=== RUN   TestF23DeepVerifyFaults/prefetch=false/short/n=1
+=== RUN   TestF23DeepVerifyFaults/prefetch=false/short/n=1048576
+=== RUN   TestF23DeepVerifyFaults/prefetch=false/500/n=1
+=== RUN   TestF23DeepVerifyFaults/prefetch=false/500/n=1048576
+=== RUN   TestF23DeepVerifyFaults/prefetch=true/corrupt/n=1
+=== RUN   TestF23DeepVerifyFaults/prefetch=true/corrupt/n=1048576
+=== RUN   TestF23DeepVerifyFaults/prefetch=true/ignore/n=1
+=== RUN   TestF23DeepVerifyFaults/prefetch=true/ignore/n=1048576
+=== RUN   TestF23DeepVerifyFaults/prefetch=true/badrange/n=1
+=== RUN   TestF23DeepVerifyFaults/prefetch=true/badrange/n=1048576
+=== RUN   TestF23DeepVerifyFaults/prefetch=true/short/n=1
+=== RUN   TestF23DeepVerifyFaults/prefetch=true/short/n=1048576
+=== RUN   TestF23DeepVerifyFaults/prefetch=true/500/n=1
+=== RUN   TestF23DeepVerifyFaults/prefetch=true/500/n=1048576
+--- PASS: TestF23DeepVerifyFaults (183.72s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=false/corrupt/n=1 (0.49s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=false/corrupt/n=1048576 (0.54s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=false/ignore/n=1 (0.53s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=false/ignore/n=1048576 (0.86s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=false/badrange/n=1 (0.48s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=false/badrange/n=1048576 (0.68s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=false/short/n=1 (0.48s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=false/short/n=1048576 (44.98s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=false/500/n=1 (0.58s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=false/500/n=1048576 (45.18s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=true/corrupt/n=1 (0.52s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=true/corrupt/n=1048576 (0.54s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=true/ignore/n=1 (0.53s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=true/ignore/n=1048576 (1.10s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=true/badrange/n=1 (0.51s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=true/badrange/n=1048576 (0.76s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=true/short/n=1 (0.58s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=true/short/n=1048576 (38.81s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=true/500/n=1 (0.54s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=true/500/n=1048576 (45.04s)
+=== RUN   TestF23ForwardReaderAnyOrder
+--- PASS: TestF23ForwardReaderAnyOrder (0.25s)
+=== RUN   TestF23OffloadPipelinedExact
+=== RUN   TestF23OffloadPipelinedExact/ahead=0
+=== RUN   TestF23OffloadPipelinedExact/ahead=1
+=== RUN   TestF23OffloadPipelinedExact/ahead=2
+--- PASS: TestF23OffloadPipelinedExact (1.40s)
+    --- PASS: TestF23OffloadPipelinedExact/ahead=0 (0.58s)
+    --- PASS: TestF23OffloadPipelinedExact/ahead=1 (0.40s)
+    --- PASS: TestF23OffloadPipelinedExact/ahead=2 (0.41s)
+=== RUN   TestF23OffloadPipelinedCrashes
+=== RUN   TestF23OffloadPipelinedCrashes/remote-before-upload
+=== RUN   TestF23OffloadPipelinedCrashes/remote-after-upload
+=== RUN   TestF23OffloadPipelinedCrashes/remote-verified
+=== RUN   TestF23OffloadPipelinedCrashes/remote-after-sidecar
+=== RUN   TestF23OffloadPipelinedCrashes/remote-after-stub
+--- PASS: TestF23OffloadPipelinedCrashes (2.56s)
+    --- PASS: TestF23OffloadPipelinedCrashes/remote-before-upload (0.57s)
+    --- PASS: TestF23OffloadPipelinedCrashes/remote-after-upload (0.49s)
+    --- PASS: TestF23OffloadPipelinedCrashes/remote-verified (0.49s)
+    --- PASS: TestF23OffloadPipelinedCrashes/remote-after-sidecar (0.50s)
+    --- PASS: TestF23OffloadPipelinedCrashes/remote-after-stub (0.48s)
+=== RUN   TestF23OffloadPipelinedEndpointFailure
+--- PASS: TestF23OffloadPipelinedEndpointFailure (0.87s)
+PASS
+ok  	zeros3	205.059s
+rc=0

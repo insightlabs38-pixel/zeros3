@@ -1,0 +1,346 @@
+=== RUN   TestDF22RemoteOffloadReadRecallCollect
+    zeros3_df22_remote_test.go:156: offload: {DryRun:false KeptMetadata:1 Packs:16 Objects:10 Bundles:4 PackBytes:16925259 ObjectBytes:16926409 VerifyBytes:16926409 StubBytes:131072 PendingPacks:0 PendingBytes:0 Remote:{Gets:26 GetBytes:18080684 Puts:10 PutBytes:16926409 Heads:10 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:2.2126234533779656 LinkMBps:175.8959438837486 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0}}
+--- PASS: TestDF22RemoteOffloadReadRecallCollect (4.68s)
+=== RUN   TestDF22RemoteRangeFaults
+--- PASS: TestDF22RemoteRangeFaults (3.00s)
+=== RUN   TestDF22RemoteOffloadCrashes
+=== RUN   TestDF22RemoteOffloadCrashes/remote-after-upload
+=== RUN   TestDF22RemoteOffloadCrashes/remote-verified
+=== RUN   TestDF22RemoteOffloadCrashes/remote-after-sidecar
+=== RUN   TestDF22RemoteOffloadCrashes/remote-after-stub
+--- PASS: TestDF22RemoteOffloadCrashes (9.34s)
+    --- PASS: TestDF22RemoteOffloadCrashes/remote-after-upload (2.57s)
+    --- PASS: TestDF22RemoteOffloadCrashes/remote-verified (2.24s)
+    --- PASS: TestDF22RemoteOffloadCrashes/remote-after-sidecar (2.20s)
+    --- PASS: TestDF22RemoteOffloadCrashes/remote-after-stub (2.31s)
+=== RUN   TestDF22RemoteRetireThroughGC
+    zeros3_df22_remote_test.go:488: gc: {JournalSeal:<nil> Applied:true RecordGroups:<nil> CurrentRootCount:0 HistoricalRootCount:0 MultipartRootCount:0 SnapshotRootCount:0 LiveSetOK:true Issues:[] Damage: ChunksScanned:0 ChunksReachable:0 ChunksUnreachable:0 ManifestsScanned:0 ManifestsUnreachable:0 RepresentationOrphanRoots:0 RepresentationRootsDeleted:0 AuthorityOrphanBodies:0 AuthorityBodiesDeleted:0 ReachablePayloadBytes:0 ReclaimablePayloadBytes:0 ReclaimableDiskBytes:8707384 PackSummary:{PackCount:9 PackedChunkCount:143 PackFileBytes:8707384 PackedLiveManifestRecords:0 OpenSegments:0 OpenSegmentBytes:0 OpenSegmentRecords:0 PackedRawRecords:143 PackedCompressedRecs:0 PackedLogicalBytes:8692936 PackedStoredBytes:8692936 PackCompressionSaved:0 PackCompressionRatio:1 PackedLiveChunkCount:0 PackedLiveBytes:0 PackedLiveLogicalBytes:0 PackedDeadChunkCount:143 PackedDeadBytes:8692936 PacksFullyDead:9 PacksPartiallyDead:0 PackUtilization:0 PackWholeReclaimBytes:8707384 PackRepackReclaimBytes:0} ChunksDeleted:0 ManifestsDeleted:0 PacksDeleted:9 BytesDeleted:8707384}
+--- PASS: TestDF22RemoteRetireThroughGC (2.14s)
+=== RUN   TestDF22RemoteMultipartAndCredentials
+--- PASS: TestDF22RemoteMultipartAndCredentials (4.14s)
+=== RUN   TestF23ScanWindowRecallExactAndFewGets
+=== RUN   TestF23ScanWindowRecallExactAndFewGets/pre-F23
+    zeros3_f23_scan_test.go:93: window 0: 8 packs, 17674861 bytes, 544 GETs, 17660025 GET bytes
+=== RUN   TestF23ScanWindowRecallExactAndFewGets/window-8MiB
+    zeros3_f23_scan_test.go:93: window 8388608: 8 packs, 17674861 bytes, 8 GETs, 17660025 GET bytes
+=== RUN   TestF23ScanWindowRecallExactAndFewGets/window-1MiB
+    zeros3_f23_scan_test.go:93: window 1048576: 8 packs, 17674861 bytes, 22 GETs, 17660025 GET bytes
+--- PASS: TestF23ScanWindowRecallExactAndFewGets (17.10s)
+    --- PASS: TestF23ScanWindowRecallExactAndFewGets/pre-F23 (5.63s)
+    --- PASS: TestF23ScanWindowRecallExactAndFewGets/window-8MiB (5.80s)
+    --- PASS: TestF23ScanWindowRecallExactAndFewGets/window-1MiB (5.67s)
+=== RUN   TestF23ScanWindowFaults
+=== RUN   TestF23ScanWindowFaults/429
+=== RUN   TestF23ScanWindowFaults/500
+=== RUN   TestF23ScanWindowFaults/short
+=== RUN   TestF23ScanWindowFaults/ignore
+=== RUN   TestF23ScanWindowFaults/badrange
+=== RUN   TestF23ScanWindowFaults/long
+=== RUN   TestF23ScanWindowFaults/corrupt
+=== RUN   TestF23ScanWindowFaults/416
+--- PASS: TestF23ScanWindowFaults (23.64s)
+    --- PASS: TestF23ScanWindowFaults/429 (2.79s)
+    --- PASS: TestF23ScanWindowFaults/500 (3.21s)
+    --- PASS: TestF23ScanWindowFaults/short (2.92s)
+    --- PASS: TestF23ScanWindowFaults/ignore (3.01s)
+    --- PASS: TestF23ScanWindowFaults/badrange (2.89s)
+    --- PASS: TestF23ScanWindowFaults/long (2.93s)
+    --- PASS: TestF23ScanWindowFaults/corrupt (2.74s)
+    --- PASS: TestF23ScanWindowFaults/416 (3.16s)
+=== RUN   TestF23ScanWindowSeekAndCancel
+--- PASS: TestF23ScanWindowSeekAndCancel (2.41s)
+=== RUN   TestF23DeepVerifyFewGetsAndExact
+=== RUN   TestF23DeepVerifyFewGetsAndExact/pre-F23
+    zeros3_f23_scan_test.go:257: pre-F23: 273 chunks, 332 GETs, 31600727 GET bytes
+=== RUN   TestF23DeepVerifyFewGetsAndExact/P1-only
+    zeros3_f23_scan_test.go:257: P1-only: 273 chunks, 278 GETs, 35334886 GET bytes
+=== RUN   TestF23DeepVerifyFewGetsAndExact/P1+P2
+    zeros3_f23_scan_test.go:257: P1+P2: 273 chunks, 24 GETs, 35334886 GET bytes
+--- PASS: TestF23DeepVerifyFewGetsAndExact (16.89s)
+    --- PASS: TestF23DeepVerifyFewGetsAndExact/pre-F23 (5.45s)
+    --- PASS: TestF23DeepVerifyFewGetsAndExact/P1-only (5.84s)
+    --- PASS: TestF23DeepVerifyFewGetsAndExact/P1+P2 (5.60s)
+=== RUN   TestF23DeepVerifyFaults
+=== RUN   TestF23DeepVerifyFaults/prefetch=false/corrupt/n=1
+=== RUN   TestF23DeepVerifyFaults/prefetch=false/corrupt/n=1048576
+=== RUN   TestF23DeepVerifyFaults/prefetch=false/ignore/n=1
+=== RUN   TestF23DeepVerifyFaults/prefetch=false/ignore/n=1048576
+=== RUN   TestF23DeepVerifyFaults/prefetch=false/badrange/n=1
+=== RUN   TestF23DeepVerifyFaults/prefetch=false/badrange/n=1048576
+=== RUN   TestF23DeepVerifyFaults/prefetch=false/short/n=1
+=== RUN   TestF23DeepVerifyFaults/prefetch=false/short/n=1048576
+=== RUN   TestF23DeepVerifyFaults/prefetch=false/500/n=1
+=== RUN   TestF23DeepVerifyFaults/prefetch=false/500/n=1048576
+=== RUN   TestF23DeepVerifyFaults/prefetch=true/corrupt/n=1
+=== RUN   TestF23DeepVerifyFaults/prefetch=true/corrupt/n=1048576
+=== RUN   TestF23DeepVerifyFaults/prefetch=true/ignore/n=1
+=== RUN   TestF23DeepVerifyFaults/prefetch=true/ignore/n=1048576
+=== RUN   TestF23DeepVerifyFaults/prefetch=true/badrange/n=1
+=== RUN   TestF23DeepVerifyFaults/prefetch=true/badrange/n=1048576
+=== RUN   TestF23DeepVerifyFaults/prefetch=true/short/n=1
+=== RUN   TestF23DeepVerifyFaults/prefetch=true/short/n=1048576
+=== RUN   TestF23DeepVerifyFaults/prefetch=true/500/n=1
+=== RUN   TestF23DeepVerifyFaults/prefetch=true/500/n=1048576
+--- PASS: TestF23DeepVerifyFaults (410.51s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=false/corrupt/n=1 (3.42s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=false/corrupt/n=1048576 (4.00s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=false/ignore/n=1 (3.36s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=false/ignore/n=1048576 (19.21s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=false/badrange/n=1 (3.57s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=false/badrange/n=1048576 (11.57s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=false/short/n=1 (3.77s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=false/short/n=1048576 (77.74s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=false/500/n=1 (3.72s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=false/500/n=1048576 (76.26s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=true/corrupt/n=1 (3.78s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=true/corrupt/n=1048576 (3.74s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=true/ignore/n=1 (3.87s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=true/ignore/n=1048576 (21.13s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=true/badrange/n=1 (4.12s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=true/badrange/n=1048576 (13.03s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=true/short/n=1 (3.90s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=true/short/n=1048576 (69.04s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=true/500/n=1 (4.12s)
+    --- PASS: TestF23DeepVerifyFaults/prefetch=true/500/n=1048576 (77.15s)
+=== RUN   TestF23ForwardReaderAnyOrder
+--- PASS: TestF23ForwardReaderAnyOrder (1.84s)
+=== RUN   TestF23OffloadPipelinedExact
+=== RUN   TestF23OffloadPipelinedExact/ahead=0
+=== RUN   TestF23OffloadPipelinedExact/ahead=1
+=== RUN   TestF23OffloadPipelinedExact/ahead=2
+--- PASS: TestF23OffloadPipelinedExact (9.79s)
+    --- PASS: TestF23OffloadPipelinedExact/ahead=0 (3.65s)
+    --- PASS: TestF23OffloadPipelinedExact/ahead=1 (3.29s)
+    --- PASS: TestF23OffloadPipelinedExact/ahead=2 (2.83s)
+=== RUN   TestF23OffloadPipelinedCrashes
+=== RUN   TestF23OffloadPipelinedCrashes/remote-before-upload
+=== RUN   TestF23OffloadPipelinedCrashes/remote-after-upload
+==================
+WARNING: DATA RACE
+Write at 0x0000037a66d0 by goroutine 63250:
+  zeros3.TestF23OffloadPipelinedCrashes.func1()
+      /home/user/engp/zeros3_f23_scan_test.go:419 +0x51c
+  zeros3.TestF23OffloadPipelinedCrashes.func1.3()
+      /home/user/engp/zeros3_f23_scan_test.go:417 +0x146
+  zeros3.TestF23OffloadPipelinedCrashes.func1()
+      /home/user/engp/zeros3_f23_scan_test.go:418 +0x510
+  testing.tRunner()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2193 +0x21c
+  testing.(*T).Run.gowrap1()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2258 +0x38
+
+Previous read at 0x0000037a66d0 by goroutine 63370:
+  zeros3.fireTestHook()
+      /home/user/engp/zeros3.go:496 +0x98a
+  zeros3.(*Store).ingestStream()
+      /home/user/engp/zeros3.go:2254 +0x97e
+  zeros3.(*Server).ingestRequestBody()
+      /home/user/engp/zeros3.go:26992 +0x904
+  zeros3.(*Server).handlePutObject()
+      /home/user/engp/zeros3.go:27643 +0x65d
+  zeros3.(*Server).ServeHTTP()
+      /home/user/engp/zeros3.go:27395 +0x3109
+  net/http.serverHandler.ServeHTTP()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3413 +0x2a1
+  net/http.(*conn).serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:2137 +0xeda
+  context.withCancel()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/context/context.go:279 +0xa4
+  context.WithCancel()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/context/context.go:242 +0x26
+  net/http.(*conn).serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:2030 +0x3b3
+  net/http.(*Server).Serve.gowrap3()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3581 +0x46
+
+Goroutine 63250 (running) created at:
+  testing.(*T).Run()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2258 +0xb12
+  zeros3.TestF23OffloadPipelinedCrashes()
+      /home/user/engp/zeros3_f23_scan_test.go:383 +0x11b
+  testing.tRunner()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2193 +0x21c
+  testing.(*T).Run.gowrap1()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2258 +0x38
+
+Goroutine 63370 (running) created at:
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3581 +0x929
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http/httptest.(*Server).goServe.func1()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/httptest/server.go:586 +0xac
+==================
+    testing.go:1865: race detected during execution of test
+=== RUN   TestF23OffloadPipelinedCrashes/remote-verified
+=== RUN   TestF23OffloadPipelinedCrashes/remote-after-sidecar
+==================
+WARNING: DATA RACE
+Write at 0x0000037a66d0 by goroutine 63993:
+  zeros3.TestF23OffloadPipelinedCrashes.func1()
+      /home/user/engp/zeros3_f23_scan_test.go:419 +0x51c
+  zeros3.(*Store).offloadPipelined()
+      /home/user/engp/zeros3.go:44186 +0x552
+  zeros3.(*Store).remoteOffload()
+      /home/user/engp/zeros3.go:44098 +0x14e6
+  zeros3.TestF23OffloadPipelinedCrashes.func1.3()
+      /home/user/engp/zeros3_f23_scan_test.go:417 +0x146
+  zeros3.TestF23OffloadPipelinedCrashes.func1()
+      /home/user/engp/zeros3_f23_scan_test.go:418 +0x510
+  testing.tRunner()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2193 +0x21c
+  testing.(*T).Run.gowrap1()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2258 +0x38
+
+Previous read at 0x0000037a66d0 by goroutine 64113:
+  zeros3.fireTestHook()
+      /home/user/engp/zeros3.go:496 +0x98a
+  zeros3.(*Store).ingestStream()
+      /home/user/engp/zeros3.go:2254 +0x97e
+  zeros3.(*Server).ingestRequestBody()
+      /home/user/engp/zeros3.go:26992 +0x904
+  zeros3.(*Server).handlePutObject()
+      /home/user/engp/zeros3.go:27643 +0x65d
+  zeros3.(*Server).ServeHTTP()
+      /home/user/engp/zeros3.go:27395 +0x3109
+  net/http.serverHandler.ServeHTTP()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3413 +0x2a1
+  net/http.(*conn).serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:2137 +0xeda
+  context.withCancel()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/context/context.go:279 +0xa4
+  context.WithCancel()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/context/context.go:242 +0x26
+  net/http.(*conn).serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:2030 +0x3b3
+  net/http.(*Server).Serve.gowrap3()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3581 +0x46
+
+Goroutine 63993 (running) created at:
+  testing.(*T).Run()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2258 +0xb12
+  zeros3.TestF23OffloadPipelinedCrashes()
+      /home/user/engp/zeros3_f23_scan_test.go:383 +0x11b
+  testing.tRunner()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2193 +0x21c
+  testing.(*T).Run.gowrap1()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2258 +0x38
+
+Goroutine 64113 (running) created at:
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3581 +0x929
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http.(*Server).Serve()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/server.go:3551 +0x6ac
+  net/http/httptest.(*Server).goServe.func1()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/net/http/httptest/server.go:586 +0xac
+==================
+    testing.go:1865: race detected during execution of test
+=== RUN   TestF23OffloadPipelinedCrashes/remote-after-stub
+--- FAIL: TestF23OffloadPipelinedCrashes (17.97s)
+    --- PASS: TestF23OffloadPipelinedCrashes/remote-before-upload (3.92s)
+    --- FAIL: TestF23OffloadPipelinedCrashes/remote-after-upload (3.52s)
+    --- PASS: TestF23OffloadPipelinedCrashes/remote-verified (3.55s)
+    --- FAIL: TestF23OffloadPipelinedCrashes/remote-after-sidecar (3.45s)
+    --- PASS: TestF23OffloadPipelinedCrashes/remote-after-stub (3.50s)
+=== RUN   TestF23OffloadPipelinedEndpointFailure
+rc=124

@@ -1,6 +1,6 @@
 # F23 state
 
-Status: ACTIVE (checkpoint 2026-12-07T11:00:49Z). Run token e69c90d5a0ed027b3138ce7c35e68960. Lease-until 2026-12-07T11:45:49Z.
+Status: ACTIVE (checkpoint 2026-12-07T11:25:12Z). Run token e69c90d5a0ed027b3138ce7c35e68960. Lease-until 2026-12-07T12:10:12Z.
 Audit branch audit/df-f7-f14, directory testing-harnesses/audits/F23 only. No writes to research/next,
 main or audit/dot; no PRs.
 Parent: F22 close ed606ae96b738886c11876fad71e91198fee261b (COMPLETE).
@@ -48,4 +48,9 @@ Progress:
 - Remote-state faults COMPLETE (raw/holdout/faults2): no credentials, missing object, corrupted object;
   INC and CAND fail closed (rc 1, victim stays a stub), verify -deep flags it, rerun after repair exact.
 
-Pending: final engine tests + race + validate.sh fast on the patched pin; deliverables; close.
+- Engine tests on the patched pin (raw/tests): targeted F23/DF22/DF31 15 PASS; race flagged the P3
+  crash test (test hook global shared with the in-process endpoint), test fixed, race PASS; vet and
+  gofmt clean; validate.sh fast first FAILED on the source map (patch shifted line numbers), fixed by
+  F23-P4-source-map.diff (code/tocfix.py), then PASS (312 s).
+
+Pending: deliverables (CRITICAL_PATH, TRANSFER_ECONOMICS, NETWORK_MAP, MANIFEST, README); close.

@@ -1,0 +1,45 @@
+=== RUN   TestDF22RemoteOffloadCrashes
+=== RUN   TestDF22RemoteOffloadCrashes/remote-after-upload
+=== RUN   TestDF22RemoteOffloadCrashes/remote-verified
+=== RUN   TestDF22RemoteOffloadCrashes/remote-after-sidecar
+=== RUN   TestDF22RemoteOffloadCrashes/remote-after-stub
+--- PASS: TestDF22RemoteOffloadCrashes (9.04s)
+    --- PASS: TestDF22RemoteOffloadCrashes/remote-after-upload (2.27s)
+    --- PASS: TestDF22RemoteOffloadCrashes/remote-verified (2.27s)
+    --- PASS: TestDF22RemoteOffloadCrashes/remote-after-sidecar (2.25s)
+    --- PASS: TestDF22RemoteOffloadCrashes/remote-after-stub (2.23s)
+=== RUN   TestDF31OffloadCuts
+=== RUN   TestDF31OffloadCuts/remote-after-upload
+=== RUN   TestDF31OffloadCuts/remote-verified
+=== RUN   TestDF31OffloadCuts/remote-after-sidecar
+=== RUN   TestDF31OffloadCuts/remote-after-stub
+--- PASS: TestDF31OffloadCuts (6.67s)
+    --- PASS: TestDF31OffloadCuts/remote-after-upload (1.64s)
+    --- PASS: TestDF31OffloadCuts/remote-verified (1.77s)
+    --- PASS: TestDF31OffloadCuts/remote-after-sidecar (1.76s)
+    --- PASS: TestDF31OffloadCuts/remote-after-stub (1.50s)
+=== RUN   TestF23OffloadPipelinedExact
+=== RUN   TestF23OffloadPipelinedExact/ahead=0
+=== RUN   TestF23OffloadPipelinedExact/ahead=1
+=== RUN   TestF23OffloadPipelinedExact/ahead=2
+--- PASS: TestF23OffloadPipelinedExact (9.26s)
+    --- PASS: TestF23OffloadPipelinedExact/ahead=0 (3.45s)
+    --- PASS: TestF23OffloadPipelinedExact/ahead=1 (2.90s)
+    --- PASS: TestF23OffloadPipelinedExact/ahead=2 (2.81s)
+=== RUN   TestF23OffloadPipelinedCrashes
+=== RUN   TestF23OffloadPipelinedCrashes/remote-before-upload
+=== RUN   TestF23OffloadPipelinedCrashes/remote-after-upload
+=== RUN   TestF23OffloadPipelinedCrashes/remote-verified
+=== RUN   TestF23OffloadPipelinedCrashes/remote-after-sidecar
+=== RUN   TestF23OffloadPipelinedCrashes/remote-after-stub
+--- PASS: TestF23OffloadPipelinedCrashes (17.15s)
+    --- PASS: TestF23OffloadPipelinedCrashes/remote-before-upload (3.58s)
+    --- PASS: TestF23OffloadPipelinedCrashes/remote-after-upload (3.37s)
+    --- PASS: TestF23OffloadPipelinedCrashes/remote-verified (3.24s)
+    --- PASS: TestF23OffloadPipelinedCrashes/remote-after-sidecar (3.39s)
+    --- PASS: TestF23OffloadPipelinedCrashes/remote-after-stub (3.50s)
+=== RUN   TestF23OffloadPipelinedEndpointFailure
+--- PASS: TestF23OffloadPipelinedEndpointFailure (5.21s)
+PASS
+ok  	zeros3	48.613s
+rc=0
