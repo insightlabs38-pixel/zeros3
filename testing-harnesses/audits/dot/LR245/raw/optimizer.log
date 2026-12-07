@@ -1,0 +1,16 @@
+=== RUN   TestLR245ALPOptimize
+=== RUN   TestLR245ALPOptimize/alp_extended.zstd.parquet/splice=false
+    lr245_alp_optimizer_test.go:30: original_B=218992 options=2 dry_cdc=1 dry_rep=0 dry_logical_B=218992 dry_layout_B=0 applied=0 failed=0 actual_rep=0 actual_cdc=1 changes=[]
+=== RUN   TestLR245ALPOptimize/alp_extended.zstd.parquet/splice=true
+    lr245_alp_optimizer_test.go:30: original_B=218992 options=4 dry_cdc=1 dry_rep=0 dry_logical_B=218992 dry_layout_B=0 applied=0 failed=0 actual_rep=0 actual_cdc=1 changes=[]
+=== RUN   TestLR245ALPOptimize/byte_stream_split.zstd.parquet/splice=false
+    lr245_alp_optimizer_test.go:30: original_B=4104 options=2 dry_cdc=1 dry_rep=0 dry_logical_B=4104 dry_layout_B=0 applied=0 failed=0 actual_rep=0 actual_cdc=1 changes=[]
+=== RUN   TestLR245ALPOptimize/byte_stream_split.zstd.parquet/splice=true
+    lr245_alp_optimizer_test.go:30: original_B=4104 options=4 dry_cdc=1 dry_rep=0 dry_logical_B=4104 dry_layout_B=0 applied=0 failed=0 actual_rep=0 actual_cdc=1 changes=[]
+--- PASS: TestLR245ALPOptimize (0.37s)
+    --- PASS: TestLR245ALPOptimize/alp_extended.zstd.parquet/splice=false (0.14s)
+    --- PASS: TestLR245ALPOptimize/alp_extended.zstd.parquet/splice=true (0.16s)
+    --- PASS: TestLR245ALPOptimize/byte_stream_split.zstd.parquet/splice=false (0.03s)
+    --- PASS: TestLR245ALPOptimize/byte_stream_split.zstd.parquet/splice=true (0.04s)
+PASS
+ok  	zeros3	0.385s
