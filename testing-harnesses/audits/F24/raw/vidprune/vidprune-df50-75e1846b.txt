@@ -1,0 +1,30 @@
+# F24-001 recheck on DF50 close 75e1846b45c43710ab76a4e6e11c025f3983cb66 (research/next tip at 13:52Z; zeros3.go sha256 prefix de677b0eb3ea112c; binary 57efde23fb481e1d, go1.27.0)
+# command: ZBIN=zeros3-df50 bash code/vid24_prune.sh
+status=200 len=0 sha=e3b0c44298fc1c14 etag="af1097592bef70cf1acfdb1182f5d8f3"
+status=200 len=0 sha=e3b0c44298fc1c14 etag="57a89372505d334830e7c5592feb234a"
+status=200 len=0 sha=e3b0c44298fc1c14 etag="af1097592bef70cf1acfdb1182f5d8f3"
+--- versions before (pruning to 0 keeps only the current row)
+[
+  {
+    "version_id": "01a250c8-1c26-7221-90e5-baf02e21c5b6",
+    "size": 1440,
+    "etag": "57a89372505d334830e7c5592feb234a",
+    "content_type": "application/octet-stream",
+    "timestamp": "",
+    "status": "current"
+  }
+]
+
+--- DELETE ?versionId=nonexistent-0000 (an id the store never issued)
+status=204 len=0 sha=e3b0c44298fc1c14 etag=
+--- GET current right after
+status=404 len=155 sha=49ebf0c3fb22ebf4 etag=
+status=200 len=0 sha=e3b0c44298fc1c14 etag="57a89372505d334830e7c5592feb234a"
+--- versions after the next passes
+null
+
+--- GET after the passes
+status=404 len=155 sha=49ebf0c3fb22ebf4 etag=
+maintenance passes logged: 2
+--- restore attempt with the server stopped
+zeros3: no current or historical versions for this key

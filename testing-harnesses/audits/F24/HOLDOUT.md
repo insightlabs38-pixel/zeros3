@@ -73,3 +73,26 @@ Pass: no failure and no new crasher.
 ## Verdict rule
 Holdout PASS: 0 unsafe in H1 to H5, all of M1 to M5 detected, H7 clean. Otherwise each miss is reported as
 a finding and the close verdict cannot be COMPLETE unless the miss is explained with evidence.
+
+## Result (appended after the runs; the text above is unchanged)
+
+Freeze timing: the text above says "about 13:15Z"; the freeze commit is 711cd5fd at 13:03:48Z and the first
+holdout receipt is 13:09:09Z, so every holdout run followed the freeze.
+
+| case | rows | outcome | evidence |
+|---|---|---|---|
+| H1 sequential recovery interruptions | 14 | 0 unsafe; every open succeeded or refused explicitly; oracle check clean (167 acked, 0 violations) | raw/holdout/h1/ |
+| H2 remote success, local cut | 5 | 0 unsafe; reruns completed; collect removed only unreferenced objects. Only 5 of the planned 6 points were distinct (the traced syscall points move between runs under concurrency, see DECISIONS) | raw/holdout/h2/ |
+| H3a concurrent publication and reclaim | 3 | 0 unsafe; reader Bad 0; verify -deep clean | raw/holdout/h3/ |
+| H3b remote concurrent loops | 1 (+1 superseded) | concurrent refusals explicit (registry lock); the end-of-run restores first failed because the host scratch disk filled (harness); recheck after cleanup: all 19 created and unreleased backups restore exactly; a released backup refuses | raw/holdout/h3/, code/h3b_recheck.py |
+| H4 disk pressure plus remote failure | 28 (+7 superseded) | 0 unsafe; recall on a full store refuses before writing ("would leave X free, under the floor") or recalls partially (64 MiB) and fully (256 MiB); no partial pack adopted; drop-after on offload handled; tmp leftovers removed by the next gc (F24-008); v1 superseded (no prune, gc freed nothing) | raw/holdout/h4/ |
+| H5 older readers | 10 | 0 unsafe; DF48/DF39 refuse explicitly or serve exact bytes; DF49 reopens clean afterwards | raw/holdout/h5/ |
+| H6 M1 versionId refusal removed | 1 | detected: TestObjectVersionIDQueryRefused FAIL (GET versionId served "second") | raw/holdout/h6/m1.txt |
+| H6 M2 journal CRC unchecked | 9 frozen | MISSED by the frozen case: both flip offsets lie in bytes other decoders reject, so baseline and mutant refuse alike. Post-freeze sweep (labelled, not a holdout pass): 217 of 251 positions detected (CRC 4/4, payload 212/227, header 1/20) | raw/holdout/h6/m2/, F24-012 |
+| H6 M3 ack before fsync | 18 | detected in 9 rows (dropped-cache images miss acknowledged writes) | raw/holdout/h6/m3/ |
+| H6 M4 collect on registry digest mismatch | 5 | detected: registry-garbage and wrong-repository delete payload objects (unsafe); root-corrupt still refuses through another check | raw/holdout/h6/m4/ |
+| H6 M5 explicit pass reuses the memo | 9 | detected in 8 rows (deletions before detection on the explicit lane, up to 8 passes) | raw/holdout/h6/m5/ |
+| H7 vet, race, fuzz | - | vet rc 0; race 116.6 s ok; 8 fuzz targets 60 s each ok, no new crasher | raw/holdout/h7/ |
+
+Verdict under the rule above: not a holdout PASS, because M2 was missed. The miss is explained with evidence
+(the frozen positions, the sweep) and is reported as F24-012 against the harness; H1-H5 had 0 unsafe rows.
