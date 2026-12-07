@@ -40,3 +40,5 @@
 - MA323: skip empty sync transfer queues and bound sparse v1 reservation, [apply after MA322](MA323/patches/selected.patch); raw db23e529809bddab2563d7bbe4584acd71f9b13bae19941f8a256623d87630f4.
 
 - MA327: reuse local payload SHA after exact digest verification, [apply after MA323](MA327/patches/selected.patch); raw 13f48a67a6ee88f85431d7feacfe98c7da4b24705a96678134ed1e7a60c8d962.
+
+- MA328: pool local sync read bytes only after HTTP body close, [apply after MA327](MA328/patches/selected.patch); raw dc1a7103f8238e685c5e6cb096649053142d29251c5b7e872b045f1f68e61ccd.

@@ -1,0 +1,94 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -53836,7 +53836,14 @@
+ }
+ 
+ func (cfg syncClientConfig) signAndDoLimitHash327(ctx context.Context, method, path string, body []byte, headers map[string]string, limit int64, known *[32]byte) (*http.Response, []byte, error) {
+-	resp, _, err := cfg.signAndDoBodyHash327(ctx, method, path, body, headers, known)
++	return cfg.signAndDoLimitBody328(ctx, method, path, body, headers, limit, known, false)
++}
++
++func (cfg syncClientConfig) signAndDoLimitBody328(ctx context.Context, method, path string, body []byte, headers map[string]string, limit int64, known *[32]byte, mustCloseRequest bool) (*http.Response, []byte, error) {
++	resp, wait, err := cfg.signAndDoBodyHash327(ctx, method, path, body, headers, known)
++	if mustCloseRequest {
++		defer wait()
++	}
+ 	if err != nil {
+ 		return nil, nil, err
+ 	}
+@@ -54089,6 +54096,10 @@
+ // missing chunks without retaining the whole file in memory" A3
+ // requires.
+ func readSyncFileRange(path string, offset, length int64) ([]byte, error) {
++	return readSyncFileRangeInto328(path, offset, length, nil)
++}
++
++func readSyncFileRangeInto328(path string, offset, length int64, buf []byte) ([]byte, error) {
+ 	f, err := os.Open(path)
+ 	if err != nil {
+ 		return nil, err
+@@ -54097,7 +54108,11 @@
+ 	if _, err := f.Seek(offset, io.SeekStart); err != nil {
+ 		return nil, err
+ 	}
+-	buf := make([]byte, length)
++	if buf == nil || int64(cap(buf)) < length {
++		buf = make([]byte, length)
++	} else {
++		buf = buf[:length]
++	}
+ 	if _, err := io.ReadFull(f, buf); err != nil {
+ 		return nil, err
+ 	}
+@@ -54208,7 +54223,11 @@
+ }
+ 
+ func putSyncChunkHash327(ctx context.Context, cfg syncClientConfig, hexDigest string, data []byte, known *[32]byte) error {
+-	resp, body, err := cfg.signAndDoLimitHash327(ctx, http.MethodPut, zeros3SyncChunksPrefix+hexDigest, data, nil, maxPeerResponseBytes, known)
++	return putSyncChunkBody328(ctx, cfg, hexDigest, data, known, false)
++}
++
++func putSyncChunkBody328(ctx context.Context, cfg syncClientConfig, hexDigest string, data []byte, known *[32]byte, mustCloseRequest bool) error {
++	resp, body, err := cfg.signAndDoLimitBody328(ctx, http.MethodPut, zeros3SyncChunksPrefix+hexDigest, data, nil, maxPeerResponseBytes, known, mustCloseRequest)
+ 	if err != nil {
+ 		return fmt.Errorf("chunk upload failed: %w", err)
+ 	}
+@@ -54241,6 +54260,13 @@
+ // independent read/hash/verify, so this detection is, if anything,
+ // slightly tighter under concurrency (closer in time to each chunk's own
+ // upload) than it was sequentially.
++// A caller returns this buffer only after the last HTTP request body
++// closes, even when a peer responds early.
++var syncLocalUploadPages328 = sync.Pool{New: func() any {
++	buf := make([]byte, cdcMaxChunkSize)
++	return &buf
++}}
++
+ func uploadMissingSyncChunks(cfg syncClientConfig, plan syncPlan, missing map[string]bool) (uploadedBytes int64, err error) {
+ 	workers, err := resolveTransferWorkers(cfg.Workers)
+ 	if err != nil {
+@@ -54259,7 +54285,14 @@
+ 			SHA256: d.SHA256,
+ 			Length: d.Length,
+ 			Do: func(ctx context.Context) error {
+-				data, rerr := readSyncFileRange(cfg.LocalPath, plan.offsetBySHA[d.SHA256], d.Length)
++				var scratch *[]byte
++				var buf []byte
++				if d.Length >= 0 && d.Length <= cdcMaxChunkSize {
++					scratch = syncLocalUploadPages328.Get().(*[]byte)
++					buf = *scratch
++					defer syncLocalUploadPages328.Put(scratch)
++				}
++				data, rerr := readSyncFileRangeInto328(cfg.LocalPath, plan.offsetBySHA[d.SHA256], d.Length, buf)
+ 				if rerr != nil {
+ 					return fmt.Errorf("%w: re-reading chunk for upload: %v", errSyncLocalMutation, rerr)
+ 				}
+@@ -54267,7 +54300,7 @@
+ 				if hex.EncodeToString(sum[:]) != d.SHA256 {
+ 					return fmt.Errorf("%w: chunk at offset %d no longer matches its scanned digest", errSyncLocalMutation, plan.offsetBySHA[d.SHA256])
+ 				}
+-				return putVerifiedSyncChunk327(ctx, cfg, d.SHA256, data, sum)
++				return putSyncChunkBody328(ctx, cfg, d.SHA256, data, &sum, scratch != nil)
+ 			},
+ 		})
+ 	}
