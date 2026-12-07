@@ -1,0 +1,95 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -37544,7 +37544,7 @@
+ 	mu       sync.Mutex
+ 	hit      []bool // window start i is covered
+ 	left     int    // context bytes not yet covered
+-	byte     []bool
++	covered  []uint64
+ 	// ends holds every fed record's first and last w-1 bytes (record joints).
+ 	heads, tails [][]byte
+ }
+@@ -37569,7 +37569,7 @@
+ 	}
+ 	w := min(ctxCoverWindow, len(ctx))
+ 	c := &ctxCover{ctx: ctx, w: w, pos: make(map[uint64]int32, min(len(ctx)-w+1, 128)), filt: make([]uint64, 1<<ctxCoverFilterLog/64),
+-		hit: make([]bool, len(ctx)-w+1), left: len(ctx), byte: make([]bool, len(ctx))}
++		hit: make([]bool, len(ctx)-w+1), left: len(ctx), covered: make([]uint64, (len(ctx)+63)/64)}
+ 	c.pow = 1
+ 	for range w - 1 {
+ 		c.pow *= ctxCoverBase
+@@ -37635,16 +37635,20 @@
+ 	c.mu.Lock()
+ 	defer c.mu.Unlock()
+ 	c.heads, c.tails = append(c.heads, head), append(c.tails, tail)
++	mask := uint64(1<<uint(c.w)) - 1
+ 	for _, p := range found {
+ 		if c.hit[p] {
+ 			continue
+ 		}
+ 		c.hit[p] = true
+-		for j := int(p); j < int(p)+c.w; j++ {
+-			if !c.byte[j] {
+-				c.byte[j] = true
+-				c.left--
+-			}
++		i, shift := int(p)>>6, uint(p)&63
++		low := mask << shift
++		c.left -= bits.OnesCount64(low &^ c.covered[i])
++		c.covered[i] |= low
++		if shift+uint(c.w) > 64 {
++			high := mask >> (64 - shift)
++			c.left -= bits.OnesCount64(high &^ c.covered[i+1])
++			c.covered[i+1] |= high
+ 		}
+ 	}
+ }
+@@ -37771,15 +37775,8 @@
+ 		}
+ 		return false
+ 	}
+-	for a := 0; a < len(c.ctx); {
+-		if c.byte[a] {
+-			a++
+-			continue
+-		}
+-		b := a
+-		for b < len(c.ctx) && !c.byte[b] {
+-			b++
+-		}
++	for a := c.findCoveredByte294(0, false); a < len(c.ctx); {
++		b := c.findCoveredByte294(a, true)
+ 		if b-a > 2*(c.w-1) {
+ 			return false
+ 		}
+@@ -37790,11 +37787,29 @@
+ 		if !ok {
+ 			return false
+ 		}
+-		a = b
++		a = c.findCoveredByte294(b, false)
+ 	}
+ 	return true
+ }
+ 
++// findCoveredByte294 finds the next byte with the requested coverage state.
++// Trailing bits beyond the context are never treated as positions.
++func (c *ctxCover) findCoveredByte294(start int, covered bool) int {
++	for i := start >> 6; i < len(c.covered); i++ {
++		bitsInWord := c.covered[i]
++		if !covered {
++			bitsInWord = ^bitsInWord
++		}
++		if i == start>>6 {
++			bitsInWord &= ^uint64(0) << uint(start&63)
++		}
++		if bitsInWord != 0 {
++			return min(len(c.ctx), i*64+bits.TrailingZeros64(bitsInWord))
++		}
++	}
++	return len(c.ctx)
++}
++
+ // packLead is a pack's order key for maintenance (DF46): the digest of its
+ // first record, in physical order, that is a live data record (data reports
+ // it) and not a dictionary; the zero digest when it has none. Unlike a pack's
