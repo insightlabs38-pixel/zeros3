@@ -1,0 +1,8 @@
+holdout list digest   f1096a5088ef6e10ef738656a4a61447e95b481c038751d58a0a0e98bc58d16e (re-verified 08:43Z, 1698 files)
+holdout content digest c6c195beebd591fd9d870e565d04784c1cc4a1b09336af847869e256125406bf (re-verified 08:43Z)
+arm A zeros3-df48  46eebd3448b55780251a7b4c3b191fb228a9d73fac155f7eb601e8b2edafb9dc (3ab035dd, go1.27.0, -trimpath, clean)
+arm B/C zeros3-f22p 0363df8ca670a313d7f472582380cde225f0ea853741414e51d56ef67ce379d1 (3ab035dd + patches/F22-P1-presized-segments.diff + test diffs, go1.27.0, no -trimpath)
+iobench 4eb55ed26ac6a19423601a891539085be3230b6eb3b12b0fb963fe4def302ccd (rebuilt from code/iobench: identical)
+barrier c757aac6d59a7f6994d4693fae30e54112da9d67df901e2d2ab3f8c2468c6c7f (rebuilt from code/barrier: identical)
+P1 diff in the arm-B tree == patches/F22-P1-presized-segments.diff (sha256 651d87f1..., byte-identical git diff)
+runs: L1/L2 08:43:29-08:44:40Z (abrun.sh holdout, 3 rotated reps); L3 08:45Z (-rec 9037 -frame 132 -n 1698, 3 rotated reps)
