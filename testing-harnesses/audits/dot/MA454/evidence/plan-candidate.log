@@ -1,0 +1,13 @@
+=== RUN   TestMA454NativeBudgetPlan
+=== RUN   TestMA454NativeBudgetPlan/lua
+MA454_PLAN {"actual_changes":[{"sha256":"2335b6c582a52654f94612bf10d2f4672805d05329aa6568b1d8cd9e5c6fb8e6","key":"target","from":"keep-rep","to":"cdc","depth":0,"status":"done"}],"alloc_B":851968,"candidate":true,"dry_changes":[{"sha256":"2335b6c582a52654f94612bf10d2f4672805d05329aa6568b1d8cd9e5c6fb8e6","key":"target","from":"keep-rep","to":"cdc","depth":0}],"family":"lua","modeled_budget":2.5,"pack_B":823296,"target_kind":"cdc"}
+=== RUN   TestMA454NativeBudgetPlan/nginx
+MA454_PLAN {"actual_changes":[{"sha256":"2c96a946bfb0882a21744ed429770a2123ae1828c7c48665092993ddee91a918","key":"target","from":"keep-rep","to":"cdc","depth":0,"status":"done"}],"alloc_B":2682880,"candidate":true,"dry_changes":[{"sha256":"2c96a946bfb0882a21744ed429770a2123ae1828c7c48665092993ddee91a918","key":"target","from":"keep-rep","to":"cdc","depth":0}],"family":"nginx","modeled_budget":2.5,"pack_B":2654208,"target_kind":"cdc"}
+=== RUN   TestMA454NativeBudgetPlan/zlib
+MA454_PLAN {"actual_changes":[{"sha256":"02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584","key":"target","from":"keep-rep","to":"cdc","depth":0,"status":"done"}],"alloc_B":3059712,"candidate":true,"dry_changes":[{"sha256":"02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584","key":"target","from":"keep-rep","to":"cdc","depth":0}],"family":"zlib","modeled_budget":2.5,"pack_B":3031040,"target_kind":"cdc"}
+--- PASS: TestMA454NativeBudgetPlan (2.26s)
+    --- PASS: TestMA454NativeBudgetPlan/lua (0.23s)
+    --- PASS: TestMA454NativeBudgetPlan/nginx (1.26s)
+    --- PASS: TestMA454NativeBudgetPlan/zlib (0.77s)
+PASS
+ok  	zeros3	2.266s

@@ -1,0 +1,13 @@
+=== RUN   TestMA454NativeBudgetPlan
+=== RUN   TestMA454NativeBudgetPlan/lua
+MA454_PLAN {"actual_changes":null,"alloc_B":475136,"candidate":false,"dry_changes":null,"family":"lua","modeled_budget":2.5,"pack_B":446464,"target_kind":"rep"}
+=== RUN   TestMA454NativeBudgetPlan/nginx
+MA454_PLAN {"actual_changes":null,"alloc_B":1392640,"candidate":false,"dry_changes":null,"family":"nginx","modeled_budget":2.5,"pack_B":1363968,"target_kind":"rep"}
+=== RUN   TestMA454NativeBudgetPlan/zlib
+MA454_PLAN {"actual_changes":null,"alloc_B":1978368,"candidate":false,"dry_changes":null,"family":"zlib","modeled_budget":2.5,"pack_B":1949696,"target_kind":"rep"}
+--- PASS: TestMA454NativeBudgetPlan (2.15s)
+    --- PASS: TestMA454NativeBudgetPlan/lua (0.27s)
+    --- PASS: TestMA454NativeBudgetPlan/nginx (0.68s)
+    --- PASS: TestMA454NativeBudgetPlan/zlib (1.20s)
+PASS
+ok  	zeros3	2.158s
