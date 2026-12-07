@@ -1,0 +1,71 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -108911,7 +108911,7 @@
+ 		}
+ 		reg := slices.Clone(b[r.off : r.off+r.size]) // candidates are tested on original bytes, as the decoder sees them
+ 		out := b[r.off : r.off+r.size]
+-		var spans [][2]int64 // rewritten instructions, region indexes [candidate, slot end)
++		restarts := newExeRestartStream(r.size)
+ 		for i := int64(0); i < r.size; {
+ 			slot, bias, ok := exeCandidate(reg, 0, i, r.size)
+ 			if !ok {
+@@ -108922,7 +108922,7 @@
+ 			target := r.va + uint64(slot) + 4 + uint64(bias) + uint64(int64(int32(raw)))
+ 			if h, ok := byVA[target]; ok {
+ 				binary.LittleEndian.PutUint32(out[slot:], h)
+-				spans = append(spans, [2]int64{i, slot + 4})
++				restarts.add(i, slot+4)
+ 				i = slot + 4
+ 				continue
+ 			}
+@@ -108934,7 +108934,7 @@
+ 			}
+ 			i++
+ 		}
+-		t.restart = append(t.restart, exeRestarts(spans, r.size))
++		t.restart = append(t.restart, restarts.finish())
+ 	}
+ 	return t, nil
+ }
+@@ -108997,6 +108997,41 @@
+ 	return out
+ }
+ 
++// exeRestartStream keeps the union of invalid restart intervals. In integer
++// positions a rewrite [a,b) makes [a+1,b+exeLookBack) invalid. Adjacent
++// intervals also merge: their common endpoint cannot be a restart.
++type exeRestartStream struct {
++	out    []uint16
++	lo, hi int64
++}
++
++func newExeRestartStream(size int64) exeRestartStream {
++	return exeRestartStream{out: make([]uint16, (size+exeBlock-1)/exeBlock)}
++}
++func (s *exeRestartStream) add(a, b int64) {
++	lo, hi := a+1, b+exeLookBack
++	if s.hi == 0 || lo > s.hi {
++		s.flush()
++		s.lo, s.hi = lo, hi
++		return
++	}
++	s.hi = max(s.hi, hi)
++}
++func (s *exeRestartStream) flush() {
++	// The original scan advances a shared span cursor through this
++	// entire interval at its first intersecting block. Only that block
++	// gets an adjusted restart, even on an exceptionally long run.
++	k := (s.lo + exeBlock - 1) / exeBlock
++	blk := k * exeBlock
++	if k < int64(len(s.out)) && blk < s.hi {
++		s.out[k] = uint16(min(s.hi-blk, 0xffff))
++	}
++}
++func (s *exeRestartStream) finish() []uint16 {
++	s.flush()
++	return s.out
++}
++
+ // exeRestore rewrites canonical bytes of one region back to the original, from region index p (a restart
+ // point) up to index end. buf holds region bytes from index base (base <= p - exeLookBack when possible);
+ // slots that start before end are completed even if they extend past it, so buf must reach end + 4.

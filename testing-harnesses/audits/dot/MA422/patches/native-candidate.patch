@@ -1,0 +1,22 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -109340,11 +109340,17 @@
+ 			q = point(k + 1)
+ 		}
+ 		base := max(0, p-exeLookBack)
+-		buf := make([]byte, q-base)
++		stop := min(hi, q)
++		// exeCandidate reads an opcode, displacement and at most four
++		// trailing immediate bytes. Preserve that right context, without
++		// fetching or restoring the rest of the final restart window.
++		const maxCandidateBytes = 9
++		limit := min(q, stop+maxCandidateBytes)
++		buf := make([]byte, limit-base)
+ 		if err := repReadFullAt(body, buf, r.off+base); err != nil {
+ 			return err
+ 		}
+-		if err := t.exeRestore(ri, buf, base, p, q); err != nil {
++		if err := t.exeRestore(ri, buf, base, p, stop); err != nil {
+ 			return err
+ 		}
+ 		a, b := max(lo, p), min(hi, q)

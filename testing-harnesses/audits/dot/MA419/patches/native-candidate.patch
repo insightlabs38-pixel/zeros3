@@ -1,0 +1,46 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -108694,18 +108694,21 @@
+ 	us = slices.Compact(us)
+ 	at := map[uint32]uint64{}
+ 	bad := map[uint32]bool{}
+-	byVA := map[uint64]bool{}
+ 	for _, u := range us {
+ 		if v, ok := at[u.hash]; ok && v != u.va {
+ 			bad[u.hash] = true
+ 		}
+ 		at[u.hash] = u.va
+ 	}
++	// The candidate list has already been sorted by address; only the
++	// previous accepted address can match the current one.
++	var prior uint64
++	var have bool
+ 	return slices.DeleteFunc(us, func(u exeUnit) bool {
+-		if bad[u.hash] || byVA[u.va] {
++		if bad[u.hash] || have && prior == u.va {
+ 			return true // a second name at one address keeps the first only
+ 		}
+-		byVA[u.va] = true
++		prior, have = u.va, true
+ 		return false
+ 	})
+ }
+@@ -108753,7 +108756,6 @@
+ 		return nil, errExe
+ 	}
+ 	ft := p[pclnOff:]
+-	seen := map[uint32]int{}
+ 	units := make([]exeUnit, 0, nfunc)
+ 	prev := uint64(0)
+ 	for i := uint64(0); i < nfunc; i++ {
+@@ -108780,10 +108782,8 @@
+ 			return nil, errExe
+ 		}
+ 		h := exeFNV(name[:k])
+-		seen[h]++
+ 		units = append(units, exeUnit{va, h})
+ 	}
+-	_ = seen
+ 	return units, nil
+ }
+ 

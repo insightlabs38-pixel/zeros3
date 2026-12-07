@@ -1,0 +1,16 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA419ExecutableMetadata/old-2         	       9	  11544630 ns/op	 5999308 B/op	     479 allocs/op
+BenchmarkMA419ExecutableMetadata/old-2         	      10	  11114962 ns/op	 5999297 B/op	     479 allocs/op
+BenchmarkMA419ExecutableMetadata/old-2         	      10	  10659812 ns/op	 5999318 B/op	     479 allocs/op
+BenchmarkMA419ExecutableMetadata/old-2         	      12	   9788928 ns/op	 5999296 B/op	     479 allocs/op
+BenchmarkMA419ExecutableMetadata/old-2         	      10	  10391905 ns/op	 5999307 B/op	     479 allocs/op
+BenchmarkMA419ExecutableMetadata/compact-2     	      15	   7821340 ns/op	 3634128 B/op	     191 allocs/op
+BenchmarkMA419ExecutableMetadata/compact-2     	      15	   7414969 ns/op	 3634128 B/op	     191 allocs/op
+BenchmarkMA419ExecutableMetadata/compact-2     	      16	   8500399 ns/op	 3634128 B/op	     191 allocs/op
+BenchmarkMA419ExecutableMetadata/compact-2     	      15	   7655862 ns/op	 3634128 B/op	     191 allocs/op
+BenchmarkMA419ExecutableMetadata/compact-2     	      14	   7802039 ns/op	 3634128 B/op	     191 allocs/op
+PASS
+ok  	zeros3	1.163s
