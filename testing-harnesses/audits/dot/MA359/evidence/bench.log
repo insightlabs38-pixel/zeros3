@@ -1,0 +1,28 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA359ColdIndex/eager         	   34747	      2279 ns/op	    3168 B/op	       2 allocs/op
+BenchmarkMA359ColdIndex/eager         	   48889	      1640 ns/op	    3168 B/op	       2 allocs/op
+BenchmarkMA359ColdIndex/eager         	   62330	      1421 ns/op	    3168 B/op	       2 allocs/op
+BenchmarkMA359ColdIndex/eager         	   61394	      1430 ns/op	    3168 B/op	       2 allocs/op
+BenchmarkMA359ColdIndex/eager         	   62929	      1443 ns/op	    3168 B/op	       2 allocs/op
+BenchmarkMA359ColdIndex/eager         	   52485	      1518 ns/op	    3168 B/op	       2 allocs/op
+BenchmarkMA359ColdIndex/factored      	    1158	     79701 ns/op	   60576 B/op	       4 allocs/op
+BenchmarkMA359ColdIndex/factored      	    1141	     75099 ns/op	   60576 B/op	       4 allocs/op
+BenchmarkMA359ColdIndex/factored      	    1167	     73657 ns/op	   60576 B/op	       4 allocs/op
+BenchmarkMA359ColdIndex/factored      	    1062	     79439 ns/op	   60576 B/op	       4 allocs/op
+BenchmarkMA359ColdIndex/factored      	     692	    138663 ns/op	   60576 B/op	       4 allocs/op
+BenchmarkMA359ColdIndex/factored      	     904	    139993 ns/op	   60576 B/op	       4 allocs/op
+BenchmarkMA359DictionaryMiss/eager    	      10	   7330834 ns/op	  278608 B/op	       4 allocs/op
+BenchmarkMA359DictionaryMiss/eager    	      10	   8328154 ns/op	  278608 B/op	       4 allocs/op
+BenchmarkMA359DictionaryMiss/eager    	      10	   7722672 ns/op	  278608 B/op	       4 allocs/op
+BenchmarkMA359DictionaryMiss/eager    	      13	   6300514 ns/op	  278608 B/op	       4 allocs/op
+BenchmarkMA359DictionaryMiss/eager    	      13	   7079107 ns/op	  278608 B/op	       4 allocs/op
+BenchmarkMA359DictionaryMiss/eager    	      12	   6828375 ns/op	  278608 B/op	       4 allocs/op
+BenchmarkMA359DictionaryMiss/factored 	      13	   7661424 ns/op	  393464 B/op	       8 allocs/op
+BenchmarkMA359DictionaryMiss/factored 	      13	   6515952 ns/op	  393464 B/op	       8 allocs/op
+BenchmarkMA359DictionaryMiss/factored 	      12	   6433234 ns/op	  393464 B/op	       8 allocs/op
+BenchmarkMA359DictionaryMiss/factored 	      13	   6503341 ns/op	  393464 B/op	       8 allocs/op
+BenchmarkMA359DictionaryMiss/factored 	      13	   6545874 ns/op	  393464 B/op	       8 allocs/op
+BenchmarkMA359DictionaryMiss/factored 	      13	   6337382 ns/op	  393464 B/op	       8 allocs/op
+PASS
