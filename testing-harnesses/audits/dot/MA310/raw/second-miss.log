@@ -1,0 +1,52 @@
+=== RUN   TestMA310RestartSecondMiss
+MA310 8 0 0 misses=[0 0 0 0] writes=[0 0 0 0] ev=0 inherited=380 files=380 bytes=7782400 repeats=0
+MA310 8 0 1 misses=[0 0 0 0] writes=[0 0 0 0] ev=0 inherited=380 files=380 bytes=7782400 repeats=0
+MA310 8 0 2 misses=[0 0 0 0] writes=[0 0 0 0] ev=0 inherited=380 files=380 bytes=7782400 repeats=0
+MA310 8 1 0 misses=[380 380 380 380] writes=[380 380 380 380] ev=1517 inherited=368 files=383 bytes=7843840 repeats=1140
+MA310 8 1 1 misses=[380 358 0 0] writes=[380 358 0 0] ev=738 inherited=0 files=380 bytes=7782400 repeats=358
+MA310 8 1 2 misses=[380 380 380 380] writes=[380 380 380 380] ev=1517 inherited=144 files=383 bytes=7843840 repeats=1140
+MA310 8 2 0 misses=[190 380 380 380] writes=[190 380 380 380] ev=1312 inherited=294 files=398 bytes=8151040 repeats=950
+MA310 8 2 1 misses=[190 287 0 0] writes=[190 287 0 0] ev=451 inherited=216 files=406 bytes=8314880 repeats=143
+MA310 8 2 2 misses=[190 380 380 302] writes=[190 380 380 302] ev=1230 inherited=212 files=402 bytes=8232960 repeats=872
+MA310 8 3 0 misses=[380 12 0 0] writes=[380 12 0 0] ev=369 inherited=380 files=403 bytes=8253440 repeats=0
+MA310 8 3 1 misses=[380 12 0 0] writes=[380 12 0 0] ev=369 inherited=380 files=403 bytes=8253440 repeats=0
+MA310 8 3 2 misses=[380 12 0 0] writes=[380 12 0 0] ev=369 inherited=380 files=403 bytes=8253440 repeats=0
+MA310 8 4 0 misses=[133 118 104 87] writes=[133 118 104 87] ev=451 inherited=329 files=371 bytes=7598080 repeats=241
+MA310 8 4 1 misses=[126 86 84 51] writes=[126 86 84 51] ev=328 inherited=270 files=399 bytes=8171520 repeats=125
+MA310 8 4 2 misses=[130 111 99 73] writes=[130 111 99 73] ev=410 inherited=315 files=383 bytes=7843840 repeats=199
+MA310 8 5 0 misses=[101 66 18 27] writes=[101 66 18 27] ev=205 inherited=354 files=387 bytes=7925760 repeats=72
+MA310 8 5 1 misses=[101 63 31 32] writes=[101 63 31 32] ev=205 inherited=348 files=402 bytes=8232960 repeats=65
+MA310 8 5 2 misses=[101 66 22 28] writes=[101 66 22 28] ev=205 inherited=355 files=392 bytes=8028160 repeats=70
+MA310 8 6 0 misses=[332 12 0 0] writes=[332 12 0 0] ev=328 inherited=380 files=396 bytes=8110080 repeats=0
+MA310 8 6 1 misses=[332 12 0 0] writes=[332 12 0 0] ev=328 inherited=380 files=396 bytes=8110080 repeats=0
+MA310 8 6 2 misses=[332 12 0 0] writes=[332 12 0 0] ev=328 inherited=380 files=396 bytes=8110080 repeats=0
+MA310 8 7 0 misses=[380 380 380 380] writes=[380 380 380 380] ev=1517 inherited=368 files=383 bytes=7843840 repeats=755
+MA310 8 7 1 misses=[380 380 380 380] writes=[380 380 380 380] ev=1517 inherited=0 files=383 bytes=7843840 repeats=755
+MA310 8 7 2 misses=[380 380 380 380] writes=[380 380 380 380] ev=1517 inherited=216 files=383 bytes=7843840 repeats=755
+MA310 32 0 0 misses=[0 0 0 0] writes=[0 0 0 0] ev=0 inherited=1430 files=1430 bytes=29286400 repeats=0
+MA310 32 0 1 misses=[0 0 0 0] writes=[0 0 0 0] ev=0 inherited=1430 files=1430 bytes=29286400 repeats=0
+MA310 32 0 2 misses=[0 0 0 0] writes=[0 0 0 0] ev=0 inherited=1430 files=1430 bytes=29286400 repeats=0
+MA310 32 1 0 misses=[1430 1430 1430 1430] writes=[1430 1430 1430 1430] ev=5576 inherited=1430 files=1574 bytes=32235520 repeats=4032
+MA310 32 1 1 misses=[1430 1430 46 0] writes=[1430 1430 46 0] ev=2788 inherited=118 files=1548 bytes=31703040 repeats=1388
+MA310 32 1 2 misses=[1430 1430 1430 1430] writes=[1430 1430 1430 1430] ev=5576 inherited=1246 files=1574 bytes=32235520 repeats=4032
+MA310 32 2 0 misses=[715 1430 1430 1430] writes=[715 1430 1430 1430] ev=4920 inherited=1115 files=1515 bytes=31027200 repeats=3463
+MA310 32 2 1 misses=[715 820 0 0] writes=[715 820 0 0] ev=1476 inherited=774 files=1489 bytes=30494720 repeats=405
+MA310 32 2 2 misses=[715 1430 1430 1430] writes=[715 1430 1430 1430] ev=4920 inherited=1015 files=1515 bytes=31027200 repeats=3463
+MA310 32 3 0 misses=[1430 0 0 0] writes=[1430 0 0 0] ev=1312 inherited=1430 files=1548 bytes=31703040 repeats=0
+MA310 32 3 1 misses=[1430 0 0 0] writes=[1430 0 0 0] ev=1312 inherited=1430 files=1548 bytes=31703040 repeats=0
+MA310 32 3 2 misses=[1430 0 0 0] writes=[1430 0 0 0] ev=1312 inherited=1430 files=1548 bytes=31703040 repeats=0
+MA310 32 4 0 misses=[255 204 210 163] writes=[255 204 210 163] ev=656 inherited=1338 files=1606 bytes=32890880 repeats=238
+MA310 32 4 1 misses=[255 204 210 163] writes=[255 204 210 163] ev=656 inherited=1338 files=1606 bytes=32890880 repeats=238
+MA310 32 4 2 misses=[255 204 210 163] writes=[255 204 210 163] ev=656 inherited=1338 files=1606 bytes=32890880 repeats=238
+MA310 32 5 0 misses=[188 137 20 52] writes=[188 137 20 52] ev=328 inherited=1353 files=1499 bytes=30699520 repeats=36
+MA310 32 5 1 misses=[188 137 20 52] writes=[188 137 20 52] ev=328 inherited=1353 files=1499 bytes=30699520 repeats=36
+MA310 32 5 2 misses=[188 137 20 52] writes=[188 137 20 52] ev=328 inherited=1353 files=1499 bytes=30699520 repeats=36
+MA310 32 6 0 misses=[1251 0 0 0] writes=[1251 0 0 0] ev=1148 inherited=1430 files=1533 bytes=31395840 repeats=0
+MA310 32 6 1 misses=[1251 0 0 0] writes=[1251 0 0 0] ev=1148 inherited=1430 files=1533 bytes=31395840 repeats=0
+MA310 32 6 2 misses=[1251 0 0 0] writes=[1251 0 0 0] ev=1148 inherited=1430 files=1533 bytes=31395840 repeats=0
+MA310 32 7 0 misses=[1430 1430 1430 1430] writes=[1430 1430 1430 1430] ev=5576 inherited=1430 files=1574 bytes=32235520 repeats=1937
+MA310 32 7 1 misses=[1430 1430 1430 1430] writes=[1430 1430 1430 1430] ev=5576 inherited=0 files=1574 bytes=32235520 repeats=1937
+MA310 32 7 2 misses=[1430 1430 1430 1430] writes=[1430 1430 1430 1430] ev=5576 inherited=1334 files=1574 bytes=32235520 repeats=1937
+--- PASS: TestMA310RestartSecondMiss (6.14s)
+PASS
+ok  	command-line-arguments	6.152s
