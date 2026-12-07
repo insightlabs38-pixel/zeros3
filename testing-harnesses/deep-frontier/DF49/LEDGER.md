@@ -105,10 +105,23 @@
   operation older than the mark was running"), a pre-existing flake (same contention: DF48 11/120, DF49 7/120;
   the check reads a flag set only after PutObject returns); not changed. Attempt 3: 125 pass, 3 skip, 0 fail (t1run
   reused 124 results of attempt 2 at identical identity and ran the rest fresh). `raw/flakes/b4-inflight.txt`.
-- Root-qualify strict PASS (`raw/qual`): 2295 = 2047 pass + 248 policy skip; +9 DF49 tests, none removed, no
-  PASS->non-pass. Costs and baseline-normal.tsv refreshed.
+- Root-qualify attempt 1 (`raw/qual-attempt1`, test binary before the g1CDCSpecific lines): strict PASS 2295 =
+  2047 + 248. Rerun at the final test binary 2a9669e0 (`raw/qual-attempt2`): 2046 + 248 + 1 fail,
+  TestP3_RealKillDuringMaintenance/repack "only 3 of 24 runs were killed in flight": its calibration run took
+  1.043 s under the 4-job lane (typical 0.11-0.32 s), so the kills landed after completion; every survival check
+  passed. A known load-sensitive calibration (DF37). DF48 and DF49 binaries alike (`raw/p3`: isolated and 4x
+  loaded, 5-24 vs 7-24 kills, 0 failures). Acknowledged `prior-failure` (`raw/ack-qual.tsv`); resume 1 PASS
+  (`raw/qual`): 2295 = 2047 pass + 248 policy skip; +9 DF49 tests, none removed, no PASS->non-pass
+  (`raw/qual/added-removed.txt`). costs-normal(.meta).json and baseline-normal.tsv refreshed from it.
 - Authority attempt 1 (`raw/authority-attempt1`): native lane 109 + 11 PASS; hook lane 1929 + 237 + 9 fail, the 9
   DF49 tests: under ZEROS3_G1_RETIRE_ALL every manifest has an authority body, so the graph is never admitted and
   their "delta" expectations cannot hold. They now declare g1CDCSpecific(t, "cdcbaseline") (they run
   CDC-authoritative under the hook, as their premise requires) with a g1_ledger rule (gc-counts-components,
   damage-fails-closed). TestDF49GraphRebuildsOnBrokenPremise asserts that an authority body drops the graph.
+- Authority attempt 2 at 2a9669e0 (`raw/authority-attempt2`): native 109 + 11 PASS; hook 1937 + 237 + 1 fail,
+  TestFB03_ConcurrentSinksLinearizable ("not readable outside the retired packs"), the DF40-DF48 hook-only flake.
+  Under ZEROS3_G1_RETIRE_ALL: DF48 test binary 17/40, DF49 16/40; normal 0/40 (`raw/fb03`). Acknowledged
+  `prior-failure` (`raw/ack-authority.tsv`); resume 1 PASS (`raw/authority`): hook 1938 + 237, native 109 + 11.
+  G1 ledger exit 0: 314 CDC-specific tests, 36 invariants (`raw/authority/g1-ledger.txt`, both lanes' evidence).
+- Static (`raw/static.txt`): gofmt, go vet, stdlib-only imports (0 non-stdlib, no cgo, go.mod 0 requires),
+  CGO_ENABLED=0 -trimpath build, reproducible build 22e75c4a, source map 54 entries, identity of the DF49 range.
