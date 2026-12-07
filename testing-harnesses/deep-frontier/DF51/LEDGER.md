@@ -27,3 +27,6 @@
   digest 6971b35c computed on the DF50 engine). Mutants running. lease until 2026-12-07T23:16:08Z
 - 2026-12-07T22:39:39Z mutants (raw/mutants.txt): M1 M3 M4 killed, M2 M5 equivalent, M6 survived (coverage gap); final source
   engine a9881da2 + tests b876bb9f; fast PASS (raw/fast); root-qualify running. lease until 2026-12-07T23:24:39Z
+- 2026-12-07T22:50:52Z root-qualify strict PASS: 2307 = 2059 pass + 248 policy skip, +3 DF51 tests, none removed, no status
+  change (raw/qual; test binary 0d08056b, production 46298582); costs and baseline refreshed; authority next.
+  lease until 2026-12-07T23:35:52Z
