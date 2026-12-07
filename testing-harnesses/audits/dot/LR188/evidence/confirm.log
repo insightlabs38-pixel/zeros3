@@ -1,0 +1,324 @@
+round=0 arm=row52
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR188CRC/53248/row52-2         	    6400	      9326 ns/op	5709.39 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/425984/row52-2        	     757	     75181 ns/op	5666.15 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/3407872/row52-2       	      92	   1038772 ns/op	3280.68 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/13631488/row52-2      	       7	   6734903 ns/op	2024.01 MB/s	       2 B/op	       0 allocs/op
+PASS
+round=0 arm=slab16k
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR188CRC/53248/slab16k-2         	   25444	      2139 ns/op	24889.68 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/425984/slab16k-2        	    2874	     19874 ns/op	21434.10 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/3407872/slab16k-2       	     349	    146814 ns/op	23212.18 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/13631488/slab16k-2      	      58	    778633 ns/op	17506.96 MB/s	       0 B/op	       0 allocs/op
+PASS
+round=0 arm=serial
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR188CRC/53248/serial-2         	   26084	      2061 ns/op	25840.40 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/425984/serial-2        	    3273	     16529 ns/op	25772.39 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/3407872/serial-2       	     351	    145507 ns/op	23420.65 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/13631488/serial-2      	      66	    695615 ns/op	19596.32 MB/s	       0 B/op	       0 allocs/op
+PASS
+round=0 arm=parallel2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR188CRC/53248/parallel2-2         	   18325	      3020 ns/op	17632.28 MB/s	     121 B/op	       4 allocs/op
+BenchmarkLR188CRC/425984/parallel2-2        	    1881	     24326 ns/op	17511.57 MB/s	     120 B/op	       4 allocs/op
+BenchmarkLR188CRC/3407872/parallel2-2       	     312	    160125 ns/op	21282.59 MB/s	     120 B/op	       4 allocs/op
+BenchmarkLR188CRC/13631488/parallel2-2      	     102	    455389 ns/op	29933.69 MB/s	     120 B/op	       4 allocs/op
+PASS
+round=0 arm=parallel4
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR188CRC/53248/parallel4-2         	   15368	      3580 ns/op	14873.08 MB/s	     298 B/op	       8 allocs/op
+BenchmarkLR188CRC/425984/parallel4-2        	    2281	     21448 ns/op	19861.62 MB/s	     296 B/op	       8 allocs/op
+BenchmarkLR188CRC/3407872/parallel4-2       	     559	     89537 ns/op	38061.15 MB/s	     296 B/op	       8 allocs/op
+BenchmarkLR188CRC/13631488/parallel4-2      	     124	    378312 ns/op	36032.44 MB/s	     296 B/op	       8 allocs/op
+PASS
+round=0 arm=helper2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR188CRC/53248/helper2-2         	   18556	      3063 ns/op	17385.92 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/425984/helper2-2        	    2791	     19153 ns/op	22241.43 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/3407872/helper2-2       	     348	    153959 ns/op	22134.92 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/13631488/helper2-2      	     114	    463154 ns/op	29431.86 MB/s	       0 B/op	       0 allocs/op
+PASS
+round=1 arm=helper2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR188CRC/53248/helper2-2         	   18220	      2940 ns/op	18112.00 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/425984/helper2-2        	    2866	     18003 ns/op	23661.24 MB/s	       1 B/op	       0 allocs/op
+BenchmarkLR188CRC/3407872/helper2-2       	     339	    152161 ns/op	22396.46 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/13631488/helper2-2      	     100	    474979 ns/op	28699.12 MB/s	       1 B/op	       0 allocs/op
+PASS
+round=1 arm=parallel4
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR188CRC/53248/parallel4-2         	   13438	      3704 ns/op	14377.35 MB/s	     298 B/op	       8 allocs/op
+BenchmarkLR188CRC/425984/parallel4-2        	    2406	     21918 ns/op	19435.45 MB/s	     296 B/op	       8 allocs/op
+BenchmarkLR188CRC/3407872/parallel4-2       	     540	    129602 ns/op	26294.80 MB/s	     296 B/op	       8 allocs/op
+BenchmarkLR188CRC/13631488/parallel4-2      	      98	    901537 ns/op	15120.28 MB/s	     296 B/op	       8 allocs/op
+PASS
+round=1 arm=parallel2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR188CRC/53248/parallel2-2         	    9532	      5243 ns/op	10155.75 MB/s	     121 B/op	       4 allocs/op
+BenchmarkLR188CRC/425984/parallel2-2        	    1854	     28781 ns/op	14801.08 MB/s	     120 B/op	       4 allocs/op
+BenchmarkLR188CRC/3407872/parallel2-2       	     306	    159218 ns/op	21403.87 MB/s	     120 B/op	       4 allocs/op
+BenchmarkLR188CRC/13631488/parallel2-2      	     102	    498930 ns/op	27321.44 MB/s	     121 B/op	       4 allocs/op
+PASS
+round=1 arm=serial
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR188CRC/53248/serial-2         	   24375	      2152 ns/op	24737.90 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/425984/serial-2        	    3198	     16913 ns/op	25187.30 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/3407872/serial-2       	     364	    149608 ns/op	22778.68 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/13631488/serial-2      	      70	    689612 ns/op	19766.89 MB/s	       0 B/op	       0 allocs/op
+PASS
+round=1 arm=slab16k
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR188CRC/53248/slab16k-2         	   24333	      2170 ns/op	24541.93 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/425984/slab16k-2        	    3271	     16594 ns/op	25670.76 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/3407872/slab16k-2       	     319	    154259 ns/op	22091.92 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/13631488/slab16k-2      	      76	    663711 ns/op	20538.28 MB/s	       0 B/op	       0 allocs/op
+PASS
+round=1 arm=row52
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR188CRC/53248/row52-2         	    6938	      9286 ns/op	5733.94 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/425984/row52-2        	     706	     74217 ns/op	5739.72 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/3407872/row52-2       	      94	    674388 ns/op	5053.28 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/13631488/row52-2      	      22	   2501768 ns/op	5448.74 MB/s	       0 B/op	       0 allocs/op
+PASS
+round=2 arm=row52
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR188CRC/53248/row52-2         	    5680	      9204 ns/op	5785.46 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/425984/row52-2        	     741	     72794 ns/op	5851.93 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/3407872/row52-2       	      86	    595813 ns/op	5719.70 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/13631488/row52-2      	      21	   2429934 ns/op	5609.82 MB/s	       0 B/op	       0 allocs/op
+PASS
+round=2 arm=slab16k
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR188CRC/53248/slab16k-2         	   25214	      2190 ns/op	24310.20 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/425984/slab16k-2        	    3213	     16544 ns/op	25748.96 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/3407872/slab16k-2       	     364	    144096 ns/op	23649.97 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/13631488/slab16k-2      	      81	    622062 ns/op	21913.40 MB/s	       0 B/op	       0 allocs/op
+PASS
+round=2 arm=serial
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR188CRC/53248/serial-2         	   25653	      2064 ns/op	25797.69 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/425984/serial-2        	    3322	     16254 ns/op	26207.35 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/3407872/serial-2       	     379	    141185 ns/op	24137.64 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/13631488/serial-2      	      69	    677582 ns/op	20117.85 MB/s	       0 B/op	       0 allocs/op
+PASS
+round=2 arm=parallel2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR188CRC/53248/parallel2-2         	   16518	      3138 ns/op	16966.70 MB/s	     121 B/op	       4 allocs/op
+BenchmarkLR188CRC/425984/parallel2-2        	    2503	     22828 ns/op	18661.00 MB/s	     122 B/op	       4 allocs/op
+BenchmarkLR188CRC/3407872/parallel2-2       	     104	    478883 ns/op	7116.29 MB/s	     121 B/op	       4 allocs/op
+BenchmarkLR188CRC/13631488/parallel2-2      	     114	    456670 ns/op	29849.76 MB/s	     120 B/op	       4 allocs/op
+PASS
+round=2 arm=parallel4
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR188CRC/53248/parallel4-2         	   14209	      3795 ns/op	14029.94 MB/s	     298 B/op	       8 allocs/op
+BenchmarkLR188CRC/425984/parallel4-2        	    3319	     16434 ns/op	25920.99 MB/s	     296 B/op	       8 allocs/op
+BenchmarkLR188CRC/3407872/parallel4-2       	     568	    114708 ns/op	29709.17 MB/s	     296 B/op	       8 allocs/op
+BenchmarkLR188CRC/13631488/parallel4-2      	      78	    605804 ns/op	22501.50 MB/s	     296 B/op	       8 allocs/op
+PASS
+round=2 arm=helper2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR188CRC/53248/helper2-2         	   19604	      2914 ns/op	18274.55 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/425984/helper2-2        	    3196	     20886 ns/op	20395.68 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/3407872/helper2-2       	     358	    146004 ns/op	23340.99 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/13631488/helper2-2      	     120	    411713 ns/op	33109.20 MB/s	       0 B/op	       0 allocs/op
+PASS
+round=3 arm=helper2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR188CRC/53248/helper2-2         	   17601	      3025 ns/op	17599.87 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/425984/helper2-2        	    2114	     25462 ns/op	16729.86 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/3407872/helper2-2       	     363	    148953 ns/op	22878.85 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/13631488/helper2-2      	     126	    406724 ns/op	33515.32 MB/s	       0 B/op	       0 allocs/op
+PASS
+round=3 arm=parallel4
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR188CRC/53248/parallel4-2         	   14624	      3542 ns/op	15032.12 MB/s	     298 B/op	       8 allocs/op
+BenchmarkLR188CRC/425984/parallel4-2        	    3303	     16705 ns/op	25501.11 MB/s	     296 B/op	       8 allocs/op
+BenchmarkLR188CRC/3407872/parallel4-2       	     576	    129252 ns/op	26366.19 MB/s	     296 B/op	       8 allocs/op
+BenchmarkLR188CRC/13631488/parallel4-2      	     103	    477293 ns/op	28560.00 MB/s	     297 B/op	       8 allocs/op
+PASS
+round=3 arm=parallel2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR188CRC/53248/parallel2-2         	   17247	      3122 ns/op	17053.17 MB/s	     120 B/op	       4 allocs/op
+BenchmarkLR188CRC/425984/parallel2-2        	    2944	     20629 ns/op	20649.85 MB/s	     120 B/op	       4 allocs/op
+BenchmarkLR188CRC/3407872/parallel2-2       	     294	    177585 ns/op	19190.07 MB/s	     197 B/op	       4 allocs/op
+BenchmarkLR188CRC/13631488/parallel2-2      	     123	    404214 ns/op	33723.46 MB/s	     120 B/op	       4 allocs/op
+PASS
+round=3 arm=serial
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR188CRC/53248/serial-2         	   23512	      2158 ns/op	24678.75 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/425984/serial-2        	    3358	     16341 ns/op	26068.18 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/3407872/serial-2       	     340	    148686 ns/op	22920.00 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/13631488/serial-2      	      62	    806760 ns/op	16896.59 MB/s	       0 B/op	       0 allocs/op
+PASS
+round=3 arm=slab16k
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR188CRC/53248/slab16k-2         	   24717	      2119 ns/op	25126.84 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/425984/slab16k-2        	    3284	     16777 ns/op	25391.21 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/3407872/slab16k-2       	     348	    147733 ns/op	23067.74 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/13631488/slab16k-2      	      34	   9984137 ns/op	1365.31 MB/s	       0 B/op	       0 allocs/op
+PASS
+round=3 arm=row52
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR188CRC/53248/row52-2         	    5484	      9675 ns/op	5503.45 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/425984/row52-2        	     747	     77240 ns/op	5515.09 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/3407872/row52-2       	      84	    627137 ns/op	5434.01 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/13631488/row52-2      	      22	   2471917 ns/op	5514.54 MB/s	       0 B/op	       0 allocs/op
+PASS
+round=4 arm=row52
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR188CRC/53248/row52-2         	    6025	      9647 ns/op	5519.50 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/425984/row52-2        	     727	     74316 ns/op	5732.09 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/3407872/row52-2       	     100	    622821 ns/op	5471.68 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/13631488/row52-2      	      21	   2464913 ns/op	5530.21 MB/s	       0 B/op	       0 allocs/op
+PASS
+round=4 arm=slab16k
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR188CRC/53248/slab16k-2         	   25294	      2186 ns/op	24359.74 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/425984/slab16k-2        	    3214	     17379 ns/op	24512.03 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/3407872/slab16k-2       	     357	    145671 ns/op	23394.36 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/13631488/slab16k-2      	      79	    643700 ns/op	21176.77 MB/s	       0 B/op	       0 allocs/op
+PASS
+round=4 arm=serial
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR188CRC/53248/serial-2         	   25742	      2055 ns/op	25907.85 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/425984/serial-2        	    3346	     16265 ns/op	26190.00 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/3407872/serial-2       	     376	    141262 ns/op	24124.56 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/13631488/serial-2      	      69	    703105 ns/op	19387.55 MB/s	       0 B/op	       0 allocs/op
+PASS
+round=4 arm=parallel2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR188CRC/53248/parallel2-2         	   16578	      3231 ns/op	16480.21 MB/s	     121 B/op	       4 allocs/op
+BenchmarkLR188CRC/425984/parallel2-2        	    2040	     22993 ns/op	18526.49 MB/s	     120 B/op	       4 allocs/op
+BenchmarkLR188CRC/3407872/parallel2-2       	     301	    176179 ns/op	19343.21 MB/s	     120 B/op	       4 allocs/op
+BenchmarkLR188CRC/13631488/parallel2-2      	     128	    401217 ns/op	33975.39 MB/s	     120 B/op	       4 allocs/op
+PASS
+round=4 arm=parallel4
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR188CRC/53248/parallel4-2         	   14524	      3630 ns/op	14667.73 MB/s	     298 B/op	       8 allocs/op
+BenchmarkLR188CRC/425984/parallel4-2        	    2173	     21759 ns/op	19577.30 MB/s	     296 B/op	       8 allocs/op
+BenchmarkLR188CRC/3407872/parallel4-2       	     314	    160233 ns/op	21268.27 MB/s	     296 B/op	       8 allocs/op
+BenchmarkLR188CRC/13631488/parallel4-2      	      84	    597524 ns/op	22813.31 MB/s	     297 B/op	       8 allocs/op
+PASS
+round=4 arm=helper2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR188CRC/53248/helper2-2         	   17086	      3149 ns/op	16911.29 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/425984/helper2-2        	    2736	     19459 ns/op	21891.36 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/3407872/helper2-2       	     354	    148583 ns/op	22935.86 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/13631488/helper2-2      	     122	    411283 ns/op	33143.84 MB/s	       0 B/op	       0 allocs/op
+PASS
+round=5 arm=helper2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR188CRC/53248/helper2-2         	   16580	      3704 ns/op	14376.20 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/425984/helper2-2        	    1894	     27968 ns/op	15231.23 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/3407872/helper2-2       	     279	    164030 ns/op	20775.96 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/13631488/helper2-2      	     126	    412537 ns/op	33043.07 MB/s	       0 B/op	       0 allocs/op
+PASS
+round=5 arm=parallel4
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR188CRC/53248/parallel4-2         	   15273	      3539 ns/op	15045.99 MB/s	     298 B/op	       8 allocs/op
+BenchmarkLR188CRC/425984/parallel4-2        	    2914	     19285 ns/op	22088.36 MB/s	     296 B/op	       8 allocs/op
+BenchmarkLR188CRC/3407872/parallel4-2       	     320	    167436 ns/op	20353.29 MB/s	     296 B/op	       8 allocs/op
+BenchmarkLR188CRC/13631488/parallel4-2      	      85	    635369 ns/op	21454.44 MB/s	     296 B/op	       8 allocs/op
+PASS
+round=5 arm=parallel2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR188CRC/53248/parallel2-2         	   15982	      3278 ns/op	16242.45 MB/s	     120 B/op	       4 allocs/op
+BenchmarkLR188CRC/425984/parallel2-2        	    2156	     21941 ns/op	19414.65 MB/s	     122 B/op	       4 allocs/op
+BenchmarkLR188CRC/3407872/parallel2-2       	     346	    158503 ns/op	21500.36 MB/s	     123 B/op	       4 allocs/op
+BenchmarkLR188CRC/13631488/parallel2-2      	      80	    631100 ns/op	21599.56 MB/s	     120 B/op	       4 allocs/op
+PASS
+round=5 arm=serial
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR188CRC/53248/serial-2         	   26466	      2034 ns/op	26175.48 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/425984/serial-2        	    3163	     16338 ns/op	26072.72 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/3407872/serial-2       	     358	    146943 ns/op	23191.84 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/13631488/serial-2      	      67	    695257 ns/op	19606.40 MB/s	       0 B/op	       0 allocs/op
+PASS
+round=5 arm=slab16k
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR188CRC/53248/slab16k-2         	   23763	      2177 ns/op	24464.85 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/425984/slab16k-2        	    3182	     16678 ns/op	25541.25 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/3407872/slab16k-2       	     204	    243341 ns/op	14004.51 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/13631488/slab16k-2      	      74	    702347 ns/op	19408.47 MB/s	       0 B/op	       0 allocs/op
+PASS
+round=5 arm=row52
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR188CRC/53248/row52-2         	    5392	      9947 ns/op	5353.05 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/425984/row52-2        	     739	     72885 ns/op	5844.59 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/3407872/row52-2       	     100	    610674 ns/op	5580.51 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLR188CRC/13631488/row52-2      	      20	   2456677 ns/op	5548.75 MB/s	       0 B/op	       0 allocs/op
+PASS

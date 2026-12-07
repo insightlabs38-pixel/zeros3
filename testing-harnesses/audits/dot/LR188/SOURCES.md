@@ -1,0 +1,6 @@
+# Full primary sources
+
+- Zhang et al., [ParaSync, FAST 2026](https://www.usenix.org/system/files/fast26-zhang-zhihao-parasync.pdf), 17 pages. §3.1 and Fig. 8 decouple work by combining ordered CRC32C sub-chunks with polynomial shifts. We test that exact identity on pack-index-sized buffers; this does not compose pack-body SHA-256.
+- Shim et al., [FLAX, FAST 2027 spring prepublication](https://www.usenix.org/system/files/conference/fast27/fast27spring_prepub-shim.pdf). Asynchronous dependency handling can be valuable when independent tasks are sufficiently large. Our reusable helper controls for launch cost but does not implement computational storage, offload, or pipelined I/O.
+- Chen et al., [PipeBWrite, FAST 2027 spring prepublication](https://www.usenix.org/system/files/conference/fast27/fast27spring_prepub-chen-luofan.pdf). Their split keeps semantic dependencies and reduces synchronization cost through batching. We keep ordered geometry checks and final validation mandatory; no asynchronous acknowledgement or durability change.
+- Dai et al., [Kelvin, FAST 2027 spring prepublication](https://www.usenix.org/system/files/conference/fast27/fast27spring_prepub-dai.pdf), 15 pages. Its isolation and ownership constraints motivate keeping local borrowed rows short-lived. No kernel modification or cross-process sharing here.
