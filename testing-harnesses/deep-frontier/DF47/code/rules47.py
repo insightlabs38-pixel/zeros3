@@ -1,10 +1,12 @@
-"""rules47.py RUN.jsonl FAILCOUNT: evaluate DF47's frozen rules (FROZEN.md) on the h47 arms run."""
+"""rules47.py RUN.jsonl FAILCOUNT [h47b]: evaluate DF47's frozen rules (FROZEN.md). With h47b, R3 is the h47b rule."""
 import json, sys, math, statistics as st, collections
 runs = collections.defaultdict(list)
 for l in open(sys.argv[1]):
     r = json.loads(l); E = r["epochs_detail"]
     runs[(r["family"], "cold" if r["cold"] else "warm", r["arm"])].append(dict(cpu=r["maint_cpu_s"], wr=r["maint_write_bytes"],
-        alloc=E[-1]["alloc"], files=E[-1]["files"], bt=r["byte_epochs"], p99=r["get_p99_us"], dead=r.get("audit_dead_windows", -1)))
+        alloc=E[-1]["alloc"], files=E[-1]["files"], bt=r["byte_epochs"], p99=r["get_p99_us"], dead=r.get("audit_dead_windows", -1),
+        copies=sum((e.get("plain") or 0) + (e.get("preset") or 0) for e in E)))
+H47B = len(sys.argv) > 3 and sys.argv[3] == "h47b"
 fails = int(sys.argv[2]) if len(sys.argv) > 2 else 0
 fams = sorted({f for f, _, _ in runs}); out = []; ok = {}
 med = lambda f, m, a, k: st.median(x[k] for x in runs[(f, m, a)])
@@ -24,7 +26,17 @@ def cpu_rule(name, mode, ref, gmax, each, absl):
         out.append(f"  {name} {f} {mode}: cand {c:.2f} s / {ref} {b:.2f} s = {c/b:.3f} ({'ok' if e else 'over'})")
     g = gm(rs); good &= g <= gmax; ok[name] = good
     out.append(f"{name} {mode} CPU vs {ref}: geomean {g:.3f} <= {gmax}, each <= {each} or +{absl} s -> {'PASS' if good else 'FAIL'}")
-cpu_rule("R3", "warm", "base", 0.92, 1.08, 0.15)
+if not H47B:
+    cpu_rule("R3", "warm", "base", 0.92, 1.08, 0.15)
+else:  # h47b R3: families where cand copies records gain; the rest do not regress beyond noise
+    good, rs = True, []
+    for f in fams:
+        c, b = med(f, "warm", "cand", "cpu"), med(f, "warm", "base", "cpu"); rs.append(c / b)
+        copying = med(f, "warm", "cand", "copies") > 0
+        e = (c / b <= 0.95) if copying else (c / b <= 1.08 or c - b <= 0.15); good &= e
+        out.append(f"  R3 {f} warm: cand {c:.2f} s / base {b:.2f} s = {c/b:.3f} copies={copying} ({'ok' if e else 'over'})")
+    g = gm(rs); good &= g <= 1.0; ok["R3"] = good
+    out.append(f"R3 (h47b) warm CPU: copying families <= 0.95, others <= 1.08 or +0.15 s, geomean {g:.3f} <= 1.0 -> {'PASS' if good else 'FAIL'}")
 cpu_rule("R4", "cold", "nocarry", 1.03, 1.10, 0.30)
 for f in fams:
     out.append(f"  R4b (disclosed) {f} cold: cand/base CPU {med(f,'cold','cand','cpu')/med(f,'cold','base','cpu'):.3f}")

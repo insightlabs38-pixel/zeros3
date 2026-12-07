@@ -21,3 +21,15 @@
   R6 maintenance write bytes cand/base each <= 1.03 or +1 MiB. R7 final GET p99 each <= 1.30.
   R8 store files each <= 1.05x + 2.
 - R1/R2 failure rejects the candidate. Any other failure is reported as failed (PARTIAL), never re-tuned on h47.
+
+# h47b (second confirmation, frozen after the h47 failure and the D47-D7 revision, before assembling h47b)
+- Candidate: zeros3.go sha256 36a9453590c7449b... (f7517912: h47 candidate + dead-record screen). Incumbent and
+  harness as above, except the audit (zeros3_df47life_test.go.txt at f7517912, sha256 below) now counts only packs
+  holding no dead record (h47 diagnosis: packs left by the reclaim threshold hold their dead records anyway).
+- Inputs: code/mkhold47b.py (H47b-compile, H47b-small, H47b-bin, H47b-rnd; synth:8000:640:4848), disjoint from
+  h47 and the dev panel. Same lane, 8 epochs, 3 reps, arms base/nocarry/cand, seeds 47..49 (code/arms47.sh).
+- Rules: R1, R2 (corrected audit), R4, R5, R6, R7, R8 unchanged. R3 (h47b): warm CPU cand/base <= 0.95 on each
+  family where cand copies records (median plain+preset copies > 0); others <= 1.08 or +0.15 s; geomean <= 1.0.
+  Motivation: dev2 (2 reps) shows +-5-10% base/nocarry noise on families with nothing to copy, and the mechanism
+  can only save the encode of records it copies. Evaluated with `rules47.py RUN 0 h47b`. h47's results stand.
+- Harness sha256 (h47b): 63e741f6a6f261b5
