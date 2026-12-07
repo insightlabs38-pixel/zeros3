@@ -1,0 +1,14 @@
+=== RUN   TestMA263SignedRangesBeyond4GiB
+--- PASS: TestMA263SignedRangesBeyond4GiB (2.83s)
+=== RUN   TestMA266PurgeSeparatesManifestFlightGenerations
+--- PASS: TestMA266PurgeSeparatesManifestFlightGenerations (0.00s)
+=== RUN   TestP2_ManifestCacheIntegrityContract
+=== RUN   TestP2_ManifestCacheIntegrityContract/manifestFile=false
+=== RUN   TestP2_ManifestCacheIntegrityContract/manifestFile=true
+--- PASS: TestP2_ManifestCacheIntegrityContract (0.12s)
+    --- PASS: TestP2_ManifestCacheIntegrityContract/manifestFile=false (0.07s)
+    --- PASS: TestP2_ManifestCacheIntegrityContract/manifestFile=true (0.05s)
+=== RUN   TestP2_ServedManifestRejectsInvalid
+--- PASS: TestP2_ServedManifestRejectsInvalid (0.00s)
+PASS
+ok  	zeros3	3.990s

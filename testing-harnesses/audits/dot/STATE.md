@@ -1,5 +1,5 @@
 # Audit checkpoint
-- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T01:19:24Z; lease until 2026-12-07T02:04:24Z.
-- Selected exact MA266 on closed DF46: dd0e4aebf8f18ddf910c3594370bedcbeca102439bc361cc3aae3f51a47e3edd.
-- LR163 complete: no shorter durability proof from serialization reuse; native round freeze confirmed.
-- MA263 modular serving index awaiting composed qualification; inspect analogous cache flights and continue independent coverage.
+- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T01:21:22Z; lease until 2026-12-07T02:06:22Z.
+- Selected exact MA263 on closed DF46: b26615e9b7cd5afd684bbc91b75380ed4899ecd8de219912d4124e89460f8779.
+- MA263 complete: wide native modular offsets; 15 native, 4 race, standalone build/vet, signed 4 GiB boundary.
+- MA267 compiled XD cache generation exact qualification; MA268 stale chunk admission allocation probe; keep checking protected branch close read-only.

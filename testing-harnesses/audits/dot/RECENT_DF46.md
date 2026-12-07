@@ -67,3 +67,5 @@ MA252 extends MA251 with exact reread-verified manifest parse reuse limited to m
 MA262 extends MA252 by decoding binary serving manifests directly into their owned digest and end arrays after the unchanged outer SHA check. Selected SHA-256: `109f96379773673517a4d7a452e0d8b57d19fe58f2deb7d31994903214d32612`. Apply [MA262](MA262/patches/selected.patch) after MA252; no MA260 proof preview or MA261 bundle preview in this chain. Canonical JSON retains its original fast path.
 
 MA266 extends MA262 by preventing a post-purge manifest load from joining an old generation and by protecting a replacement flight from stale completion. Selected SHA-256: `dd0e4aebf8f18ddf910c3594370bedcbeca102439bc361cc3aae3f51a47e3edd`. Apply [MA266](MA266/patches/selected.patch) after MA262. MA263–MA265 are independent at this checkpoint.
+
+MA263 extends MA266 with native wide binary serving indexes using modular 32-bit ends and one 64-bit absolute checkpoint per 128 rows. Selected SHA-256: `b26615e9b7cd5afd684bbc91b75380ed4899ecd8de219912d4124e89460f8779`. Apply [MA263](MA263/patches/selected.patch) after MA266. No JSON, wire, verification, or stored layout change.

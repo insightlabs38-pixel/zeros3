@@ -1,0 +1,191 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -15940,7 +15940,12 @@
+ 		m.Chunks = make([]chunkRef, n)
+ 	}
+ 	if compact != nil {
+-		compact.sums, compact.ends = make([]byte, 32*n), make([]int64, n)
++		compact.sums = make([]byte, 32*n)
++		if n >= 16384 {
++			compact.rel = &servedOffsets263{low: make([]uint32, n), blockEnd: make([]int64, (n+servedOffsetBlock263-1)/servedOffsetBlock263)}
++		} else {
++			compact.ends = make([]int64, n)
++		}
+ 	}
+ 	var total int64
+ 	for i := 0; i < n; i++ {
+@@ -15955,7 +15960,14 @@
+ 		total += length
+ 		if compact != nil {
+ 			copy(compact.sums[32*i:32*i+32], row[:32])
+-			compact.ends[i] = total
++			if r := compact.rel; r != nil {
++				r.low[i] = uint32(total) // Modular cumulative end; one block spans far less than 4 GiB.
++				if i%servedOffsetBlock263 == servedOffsetBlock263-1 || i == n-1 {
++					r.blockEnd[i/servedOffsetBlock263] = total
++				}
++			} else {
++				compact.ends[i] = total
++			}
+ 		}
+ 	}
+ 	if total != m.TotalLength {
+@@ -16181,15 +16193,83 @@
+ // them is loaded afresh.
+ // =============================================================================
+ 
++const servedOffsetBlock263 = 128
++
++type servedOffsets263 struct {
++	low      []uint32
++	blockEnd []int64
++}
++
++func (r *servedOffsets263) end(i int) int64 {
++	b := i / servedOffsetBlock263
++	if b == 0 {
++		return int64(r.low[i])
++	}
++	base := r.blockEnd[b-1]
++	return base + int64(r.low[i]-uint32(base))
++}
++
++func (r *servedOffsets263) locate(off int64) int {
++	if off < 0 {
++		return 0
++	}
++	lo, hi := 0, len(r.blockEnd)
++	for lo < hi {
++		mid := int(uint(lo+hi) >> 1)
++		if r.blockEnd[mid] > off {
++			hi = mid
++		} else {
++			lo = mid + 1
++		}
++	}
++	if lo == len(r.blockEnd) {
++		return len(r.low)
++	}
++	base := int64(0)
++	if lo > 0 {
++		base = r.blockEnd[lo-1]
++	}
++	a := lo * servedOffsetBlock263
++	b := min(a+servedOffsetBlock263, len(r.low))
++	if uint64(base)>>32 == uint64(r.blockEnd[lo])>>32 {
++		want := uint32(off)
++		for a < b {
++			mid := int(uint(a+b) >> 1)
++			if r.low[mid] > want {
++				b = mid
++			} else {
++				a = mid + 1
++			}
++		}
++	} else {
++		origin, want := uint32(base), uint32(off-base)
++		for a < b {
++			mid := int(uint(a+b) >> 1)
++			if r.low[mid]-origin > want {
++				b = mid
++			} else {
++				a = mid + 1
++			}
++		}
++	}
++	return a
++}
++
+ type servedManifest struct {
+-	man  manifestV1 // every field except Chunks, which is nil
+-	sha  [32]byte   // journal-recorded SHA-256 of the manifest's exact bytes; zero when built from a parsed manifest
+-	sums []byte     // 32 bytes per chunk, in manifest order
+-	ends []int64    // ends[i] is the logical offset one past chunk i; ends[len-1] == man.TotalLength
+-	cost int64      // bytes charged to the cache
++	man  manifestV1        // every field except Chunks, which is nil
++	sha  [32]byte          // journal-recorded SHA-256 of the manifest's exact bytes; zero when built from a parsed manifest
++	sums []byte            // 32 bytes per chunk, in manifest order
++	ends []int64           // ends[i] is the logical offset one past chunk i; ends[len-1] == man.TotalLength
++	cost int64             // bytes charged to the cache
++	rel  *servedOffsets263 // large, validated binary manifests only
+ }
+ 
+-func (m *servedManifest) chunkCount() int { return len(m.ends) }
++func (m *servedManifest) chunkCount() int {
++	if m.rel != nil {
++		return len(m.rel.low)
++	}
++	return len(m.ends)
++}
+ 
+ func (m *servedManifest) sum(i int) (out [32]byte) {
+ 	copy(out[:], m.sums[i*32:i*32+32])
+@@ -16201,15 +16281,34 @@
+ 	if i == 0 {
+ 		return 0
+ 	}
++	if m.rel != nil {
++		return m.rel.end(i - 1)
++	}
+ 	return m.ends[i-1]
+ }
+ 
+-func (m *servedManifest) length(i int) int64 { return m.ends[i] - m.start(i) }
++func (m *servedManifest) length(i int) int64 {
++	if m.rel != nil {
++		n := m.rel.low[i]
++		if i != 0 {
++			n -= m.rel.low[i-1]
++		}
++		return int64(n)
++	}
++	n := m.ends[i]
++	if i != 0 {
++		n -= m.ends[i-1]
++	}
++	return n
++}
+ 
+ // locate returns the first chunk that contains a byte at or after logical
+ // offset off (zero-length chunks never contain one), or chunkCount when off is
+ // at or past the end.
+ func (m *servedManifest) locate(off int64) int {
++	if m.rel != nil {
++		return m.rel.locate(off)
++	}
+ 	lo, hi := 0, len(m.ends)
+ 	for lo < hi {
+ 		mid := int(uint(lo+hi) >> 1)
+@@ -16226,7 +16325,7 @@
+ // the serving path does not use it.
+ func (m *servedManifest) manifest() manifestV1 {
+ 	man := m.man
+-	man.Chunks = make([]chunkRef, len(m.ends))
++	man.Chunks = make([]chunkRef, m.chunkCount())
+ 	for i := range man.Chunks {
+ 		man.Chunks[i] = chunkRef{SHA256: hex.EncodeToString(m.sums[i*32 : i*32+32]), Length: m.length(i)}
+ 	}
+@@ -16234,8 +16333,11 @@
+ }
+ 
+ func (m *servedManifest) charge() {
+-	n := int64(len(m.ends))
++	n := int64(m.chunkCount())
+ 	c := int64(768) + 40*n
++	if r := m.rel; r != nil {
++		c = 768 + 36*n + int64(8*len(r.blockEnd)+64)
++	}
+ 	c += int64(len(m.man.ManifestUUID) + len(m.man.HashAlgorithm) + len(m.man.ObjectSHA256) + len(m.man.ETag) + len(m.man.ContentType) + len(m.man.VersionID))
+ 	for _, kv := range m.man.Metadata {
+ 		c += int64(len(kv.Key)+len(kv.Value)) + 48
+@@ -16268,8 +16370,8 @@
+ // check validates what every consumer of the index relies on.
+ func (m *servedManifest) check() error {
+ 	var total int64
+-	if n := len(m.ends); n > 0 {
+-		total = m.ends[n-1]
++	if n := m.chunkCount(); n > 0 {
++		total = m.start(n)
+ 	}
+ 	if total != m.man.TotalLength {
+ 		return fmt.Errorf("manifest %s: chunk lengths sum to %d, want total_length %d", m.man.ManifestUUID, total, m.man.TotalLength)

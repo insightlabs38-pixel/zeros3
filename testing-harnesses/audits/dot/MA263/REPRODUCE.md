@@ -1,0 +1,7 @@
+# Reproduce MA263
+
+Selected base MA266 SHA-256 `dd0e4aebf8f18ddf910c3594370bedcbeca102439bc361cc3aae3f51a47e3edd`. Apply `patch --fuzz=0 -p1` with `patches/selected.patch` to get `b26615e9b7cd5afd684bbc91b75380ed4899ecd8de219912d4124e89460f8779`. Use closed DF46 root tests, the MA266 test, and the two native MA263 tests; the isolated scan test is a standalone alternative, not another test to copy into the exact root. Both comparison lab patches independently use MA262 precheck SHA-256 `00998f7de9c2786005786e328a7e38c229728fac94c886b8e018dea50be9d568`.
+
+Go 1.27, GOMAXPROCS=2, GOGC=73, ext4 TMPDIR, pinned CPU pair. Native exact selection in composed-normal.log. Race: `go test -race -v -count=1 -run '^(TestMA263SignedRangesBeyond4GiB|TestMA266PurgeSeparatesManifestFlightGenerations|TestP2_ManifestCacheIntegrityContract|TestP2_ServedManifestRejectsInvalid)$'`. The signed test streams 4 GiB into SHA in a small resident buffer and writes only two content chunks; it never downloads the whole object.
+
+Isolated panel: run `go test -v -count=1 -run '^TestMA263NativeOffsetPanel$' zeros3.go ma263_indexes_test.go`. For longer sequence, copy scan .txt without .txt and substitute it for the first test, run `^TestMA263MeasuredScan$`. Arm 1 candidate; 0 and 2 stock. Operation 0: offset lookup/start/length; 1: sequential length and digest scan. Keep elapsed ratios tied to paired repeats. An initial full-exact harness attempt copied both alternative files and hit a duplicate test sink symbol; corrected by using only the intended native test.
