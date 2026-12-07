@@ -1,0 +1,5 @@
+# Reproduce MA278
+
+Compile the same ma278_native_ingest_test.go in separate dirs alongside the exact two sources: MA273 SHA-256 `d1a68c6f0fd82ef53566ddc62531ba71a3033e40b1a3b00a15eb94b9cbce0c32`, MA276 SHA-256 `7a814bf38b7d166fe128b638699cce9319b21a8a073cc3a70df36ec8e1b564e0`. Use `go test -c -o arm.test zeros3.go ma278_native_ingest_test.go`. Supply the MA273 source as the common corpus file via MA278_CORPUS, not each separate native binary source. Use Go 1.27, ext4 TMPDIR, GOMAXPROCS=2 GOGC=73, pin each acquisition to a two-CPU mask.
+
+For each invocation set MA278_PHASE=warm or initial, MA278_KIND=0 (source), 1 (random), 2 (sparse), MA278_SIZE=4194304 or 33554432. Run arm.test -test.v -test.run '^TestMA278WholeIngestControl$'. First panel uses two arms rotated AB/BA over five repeats across all shapes. Holdout uses the four table shapes and nine repeats, cycling base/candidate/aa; aa uses the same base binary. Insert repeat and arm into each MA278 output row after the prefix. `python3 code/summarize.py raw/endtoend.log raw/heldout.log` verifies sequence digests and reports paired ratios. No real source store is used.
