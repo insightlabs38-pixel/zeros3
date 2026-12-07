@@ -1,6 +1,6 @@
 # F23 state
 
-Status: ACTIVE (checkpoint 2026-12-07T11:25:12Z). Run token e69c90d5a0ed027b3138ce7c35e68960. Lease-until 2026-12-07T12:10:12Z.
+Status: CLOSED COMPLETE (2026-12-07T11:30:16Z). Run token e69c90d5a0ed027b3138ce7c35e68960. Lease released.
 Audit branch audit/df-f7-f14, directory testing-harnesses/audits/F23 only. No writes to research/next,
 main or audit/dot; no PRs.
 Parent: F22 close ed606ae96b738886c11876fad71e91198fee261b (COMPLETE).
@@ -53,4 +53,11 @@ Progress:
   gofmt clean; validate.sh fast first FAILED on the source map (patch shifted line numbers), fixed by
   F23-P4-source-map.diff (code/tocfix.py), then PASS (312 s).
 
-Pending: deliverables (CRITICAL_PATH, TRANSFER_ECONOMICS, NETWORK_MAP, MANIFEST, README); close.
+- Deliverables COMPLETE: README, RECONCILIATION, METHOD, HOLDOUT, REPRODUCE, FINDINGS (16), DECISIONS,
+  CRITICAL_PATH, NETWORK_MAP.tsv, TRANSFER_ECONOMICS.tsv, HANDOFF (15), IDEAS (I001-I014),
+  patches/ (P1-P4, tests, MANIFEST), raw/ receipts and traces, code/ harness.
+
+Close: COMPLETE. No CRITICAL or HIGH findings. MEDIUM: F23-001, F23-002, F23-013, F23-014.
+NOT RUN: root-qualify, authority, authority-race, fuzz, milestone multi-lane, t1run race, builds on
+5212a605; real providers, TLS, WAN loss. Infra stopped; scratch outside the repo only.
+Next audit: F24 (HANDOFF.tsv rows for F24, starting with H13 and H01).

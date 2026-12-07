@@ -24,6 +24,10 @@ and a fault regime -> patch checks. Not done: real cloud endpoints, TLS, multi-h
 - `code/loadgen`: an independent SigV4 client (its own signer, not the engine's) with keep-alive. It reads
   whole objects, ranges, sparse 4 KiB and clustered ranges, and checks every byte against the manifest
   file (SHA-256 for whole objects, byte comparison for ranges). Receipts carry TTFB and total ms.
+  Two changes at 10:50Z, after the holdout confirmation (used only by the dependency lane and vid.sh): a
+  manifest line may carry "version" (sent as ?versionId), and receipts are flushed when ops fail (before,
+  os.Exit skipped the flush, so a failing run lost its receipts; no earlier lane failed an op). Built with
+  Go 1.24.7, sha256 167764167db4a582881c7dc9d1cfa12d71348c1b3196f40077a7c8c6ccb17fb7 (binary not published).
 - The store under test runs as CLI commands (`meas.py` records wall, CPU and max RSS; command lines are
   stored with paths removed and secrets redacted) or as `zeros3 serve` for foreground lanes (RSS from VmHWM).
 - `ptrace.py` summarizes a label's requests; `dupranges.py` splits fetched bytes into unique and refetched;
@@ -60,15 +64,29 @@ Engine tests for the patches compare bytes and SHA-256 and inject faults at the 
 - One lane at a time on a 4 vCPU, 16 GiB host (kernel 6.18). Disclosure: the dev offload A/B
   (raw/screen-dev/lanes o20-*, o80-*) ran while the race test was running (09:40-09:49Z); offload is
   network-bound (0.5 CPU-s), but those numbers are screen-only. The holdout confirmation started after the
-  race test ended and ran alone.
+  race test ended and ran alone, except that two `git worktree add` calls (patch splitting) ran at about
+  10:04-10:05Z, beside the r80 rep 2 INC recall and tier move lanes. Rep 2 is the slowest of three for
+  both (recall 102.6 vs 100.9 and 101.0 s; tier move 10.05 vs 9.08 and 8.93 s; INC2 tier move rep 2 is
+  also 10.01 s). The frozen rules use the median of three, which is rep 1 or rep 3 here, so the rule
+  outcomes do not depend on rep 2; a ratio taken from rep 2 alone would favour the candidate.
 - Remote bytes = proxy request + response bytes; requests by verb; unique bytes by range union.
 - Floors are labelled models: calibrated link time for the unique bytes plus one RTT per unavoidable
   dependency round. A hindsight floor is not a deployable result.
 - Variance: r80 has 3 rotated repetitions plus INC2 (A/A); r20, rj and rf have one repetition (a screen).
+- Dependency lane (code/dl.sh): one repetition per store and probe, reads one at a time with 400 ms gaps
+  so rounds.py can split operations. History versions are read after `zeros3 restore` makes them current
+  (metadata only: 0 remote requests in the restore traces), because serve has no versionId reads. Run 0
+  (raw/dl/run0-no-delta) skipped optimize (no /usr/bin/time on this host) and is kept as a second no-delta
+  sample. An `optimize -executables` attempt was stopped after 15 min (not measured further).
+  Disclosure: while the stopped attempt ran, only two untimed optimize plans on a scratch copy ran beside
+  it; no shaped lane overlapped. The archive probes were rerun with a fresh proxy log after an earlier pass
+  had reused the labels of an aborted try (that pass is not published).
+- Remote-state faults (code/faults2.sh) and the versionId probe (code/vid.sh) run unshaped: they test
+  behaviour, not time.
 - Acceptance rules were frozen in HOLDOUT.md before the holdout data existed; code/conf_eval.py applies
   them literally.
 
 ## Not covered (see README and DECISIONS)
-S3 versionId: the engine has native history and no versionId API (zeros3.go section 7c), so versionId
-signed ranges are not applicable; signed ranged reads of current objects are covered. Real providers, TLS,
-power loss and provider-side copy were not tested.
+S3 versionId: the engine has native history and no versionId API (zeros3.go section 7c), so versioned
+signed ranges are not a read feature; how serve treats the parameter is F23-013 (raw/compat). Real
+providers, TLS, power loss, real TCP slow start and loss, and provider-side copy were not tested.

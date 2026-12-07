@@ -1,0 +1,195 @@
+set	regime	lane	variant	tag	rc	wall_s	cpu_s	maxrss_mib	requests	verbs	resp_bytes	req_bytes	unique_resp_bytes	fetch_ratio	conns	max_inflight	faults	op_class	ops	exact_ops	p50_ms	p95_ms	p99_ms
+dev	r20	offload	P3-ahead0	o20-a0	0	3.91	0.50	54	23	GET:10,HEAD:5,POST:2,PUT:6	45573501	45122498			2	2							
+dev	r20	offload	P3-ahead1	o20-a1	0	2.36	0.46	60	23	GET:10,HEAD:5,POST:2,PUT:6	45573501	45122498			3	3							
+dev	r80	offload	P3-ahead0	o80-a0	0	11.28	0.47	55	23	GET:10,HEAD:5,POST:2,PUT:6	45573501	45122498			2	2							
+dev	r80	offload	P3-ahead1	o80-a1	0	7.80	0.53	65	23	GET:10,HEAD:5,POST:2,PUT:6	45573501	45122498			3	3							
+dev	r20	backup	P1-scan-only	p20-backup	0	1.11	0.32	42	9	GET:7,PUT:2	45123472	1333			5	4							
+dev	r20	recall	P1-scan-only	p20-recall	0	3.45	2.30	38	7	GET:7	45062631	0			1	1							
+dev	r20	restore	P1-scan-only	p20-restore	0	4.05	4.63	48	7	GET:7	45062631	0			1	1							
+dev	r20	scrub	P1-scan-only	p20-scrub	0	1.81	2.29	63	8	GET:8	45164064	0			4	4							
+dev	r20	tiermove	P1-scan-only	p20-tiermove	0	3.52	2.35	42	7	GET:7	45062631	0			1	1							
+dev	r20	verifydeep	P1-scan-only	p20-verifydeep	0	9.49	5.02	114	1132	GET:1132	84868982	0			4	4							
+dev	r80	backup	P1-scan-only	p80-backup	0	4.34	0.36	40	9	GET:7,PUT:2	45123472	1333			5	4							
+dev	r80	recall	P1-scan-only	p80-recall	0	6.73	2.36	46	7	GET:7	45062631	0			1	1							
+dev	r80	restore	P1-scan-only	p80-restore	0	7.51	4.60	48	7	GET:7	45062631	0			1	1							
+dev	r80	scrub	P1-scan-only	p80-scrub	0	4.45	2.42	63	8	GET:8	45164064	0			4	4							
+dev	r80	tiermove	P1-scan-only	p80-tiermove	0	6.79	2.30	43	7	GET:7	45062631	0			1	1							
+dev	r80	verifydeep	P1-scan-only	p80-verifydeep	0	31.39	5.30	114	1132	GET:1132	84868982	0			4	4							
+dev	r20	backup	INC	r20-backup	0	0.98	0.30	42	9	GET:7,PUT:2	45123472	1333			5	4							
+dev	r20	collect	INC	r20-collect	0	0.21	0.02	16	9	DELETE:5,GET:4	3113	0			1	1							
+dev	r20	restore	INC	r20-restore	0	34.46	4.76	28	1379	GET:1379	45062631	0			1	1							
+dev	r80	backup	INC	r80-backup	0	4.41	0.37	41	9	GET:7,PUT:2	45123472	1333			5	4							
+dev	r80	collect	INC	r80-collect	0	0.77	0.02	16	9	DELETE:5,GET:4	3113	0			1	1							
+dev	r80	offload	INC	r80-offload	0	11.30	0.51	53	23	GET:10,HEAD:5,POST:2,PUT:6	45573501	45122498			2	2							
+dev	r80	recall	INC	r80-recall	0	120.95	2.95	23	1379	GET:1379	45062631	0			1	1							
+dev	r80	restore	INC	r80-restore	0	121.50	5.15	28	1379	GET:1379	45062631	0			1	1							
+dev	r80	scrub	INC	r80-scrub	0	6.04	2.47	26	48	GET:48	45164064	0			4	4							
+dev	r80	tiermove	INC	r80-tiermove	0	10.38	2.42	22	47	GET:47	45062631	0			1	1							
+dev	r80	verifydeep	INC	r80-verifydeep	0	32.27	5.94	115	1132	GET:1132	84868982	0			4	4							
+dev	r20	verifydeep	P1	q20-vd	0	4.19	4.30	110	176	GET:176	84868982	0	45082607	1.883	4	4							
+dev	r80	verifydeep	P1	q80-vd	0	13.06	4.95	102	176	GET:176	84868982	0	45082607	1.883	4	4							
+dev	r20	verifydeep	P1+P2	s20-vd	0	2.77	4.45	144	24	GET:24	90322212	0	45082607	2.003	4	4							
+dev	r80	verifydeep	P1+P2	s80-vd	0	8.69	4.77	143	24	GET:24	90322212	0	45082607	2.003	4	4							
+dev	r80	incr	INC	r80-incr	0	3.91	0.10	18	16	GET:1,POST:15	20394	31582802			4	4							
+dev	r80	init-p1	INC	r80-init-p1	0	16.40	0.40	42	65	GET:16,POST:49	45981	95789213			3	3							
+dev	r80	init-p3	INC	r80-init-p3	0	8.92	0.40	20	17	GET:1,POST:16	5569	95970171			4	4							
+dev	r80	init-wire	INC	r80-init-wire	0	7.05	1.00	75	17	GET:1,POST:16	5569	70804504			4	4							
+dev	r80	interrupt	INC	r80-interrupt	0	17.99	0.57	35	70	GET:16,POST:54	28573	129390688			6	4	drop:1						
+dev	r80	rerun	INC	r80-rerun	0	0.09	0.01	13	1	POST:1	82	71			1	1							
+dev	r80	resume	INC	r80-resume	0	0.78	0.02	16	5	GET:1,POST:4	115755	217769			1	1							
+dev	r20	clustered	INC	r20-clustered				25	32	GET:32	786432	0			2	2		clustered	96	96	0.5	27.5	53.3
+dev	r20	conc8	INC	r20-conc8				38	185	GET:185	5144576	0			8	8		sparse	200	200	25.3	48.5	66.5
+dev	r20	mixed	INC	r20-mixed				227	83	GET:83	44896000	0			8	8		bg-whole	953	953	26.6	260.1	346.7
+dev	r20	mixed	INC	r20-mixed				227	83	GET:83	44896000	0			8	8		sparse	189	189	5.0	30.3	116.6
+dev	r20	range1m	INC	r20-range1m				72	64	GET:64	18546688	0			6	6		range	48	48	59.3	89.4	106.1
+dev	r20	sparse	INC	r20-sparse				27	94	GET:94	2450128	0			4	4		sparse	100	100	25.1	28.7	38.6
+dev	r20	warm	INC	r20-warm				93	0		0	0			0	0		whole	15	15	28.0	270.0	270.0
+dev	r20	whole	INC	r20-whole				115	87	GET:87	44896000	0			8	8		whole	15	15	113.5	405.3	405.3
+dev	r80	clustered	INC	r80-clustered				26	32	GET:32	786432	0			2	2		clustered	96	96	0.5	89.5	99.9
+dev	r80	conc8	INC	r80-conc8				38	184	GET:184	5144576	0			8	8		sparse	200	200	89.9	136.3	171.8
+dev	r80	mixed	INC	r80-mixed				230	50	GET:50	44896000	0			6	6		bg-whole	822	822	33.4	298.4	460.6
+dev	r80	mixed	INC	r80-mixed				230	50	GET:50	44896000	0			6	6		sparse	186	186	6.4	42.1	104.2
+dev	r80	mixsmall	INC	r80-mixsmall				208	655	GET:655	417066288	0			8	8		bg-whole	148	148	486.9	1227.7	1338.1
+dev	r80	mixsmall	INC	r80-mixsmall				208	655	GET:655	417066288	0			8	8		sparse	143	143	97.4	133.4	196.2
+dev	r80	range1m	INC	r80-range1m				71	60	GET:60	18546688	0			6	6		range	48	48	154.0	331.4	360.8
+dev	r80	sparse	INC	r80-sparse				27	94	GET:94	2450128	0			4	4		sparse	100	100	86.7	91.4	98.9
+dev	r80	sparsesmall	INC	r80-sparsesmall				31	134	GET:134	3948544	0			3	3		sparse	150	150	87.2	93.1	98.6
+dev	r80	warm	INC	r80-warm				94	0		0	0			0	0		whole	15	15	37.2	273.1	273.1
+dev	r80	whole	INC	r80-whole				111	35	GET:35	44896000	0			3	3		whole	15	15	338.8	951.2	951.2
+holdout	r20-r1	backup	CAND	r20-r1-CAND-backup	0	1.13	0.30	40	9	GET:7,PUT:2	37402180	1333			5	4							
+holdout	r20-r1	fgsparse	CAND	r20-r1-CAND-fgsparse				27	97	GET:97	2473984	0			1	1		sparse	100	100	25.6	31.6	35.2
+holdout	r20-r1	fgwhole	CAND	r20-r1-CAND-fgwhole				112	70	GET:70	37094336	0			8	8		whole	8	8	203.0	498.7	498.7
+holdout	r20-r1	offload	CAND	r20-r1-CAND-offload	0	2.53	0.33	51	23	GET:10,HEAD:5,POST:2,PUT:6	37680135	37401206			3	3							
+holdout	r20-r1	recall	CAND	r20-r1-CAND-recall	0	3.45	2.82	43	7	GET:7	37342327	0			1	1							
+holdout	r20-r1	restore	CAND	r20-r1-CAND-restore	0	4.27	5.61	49	7	GET:7	37342327	0			1	1							
+holdout	r20-r1	scrub	CAND	r20-r1-CAND-scrub	0	1.94	2.79	63	10	GET:10	37489143	0			4	4							
+holdout	r20-r1	tiermove	CAND	r20-r1-CAND-tiermove	0	3.48	2.86	43	7	GET:7	37342327	0			1	1							
+holdout	r20-r1	verifydeep	CAND	r20-r1-CAND-verifydeep	0	3.85	5.89	135	26	GET:26	75369923	0			4	4							
+holdout	r20-r1	backup	INC	r20-r1-INC-backup	0	1.11	0.27	38	9	GET:7,PUT:2	37402180	1333			5	4							
+holdout	r20-r1	fgsparse	INC	r20-r1-INC-fgsparse				27	97	GET:97	2473984	0			1	1		sparse	100	100	25.1	29.3	32.4
+holdout	r20-r1	fgwhole	INC	r20-r1-INC-fgwhole				113	71	GET:71	37094336	0			8	8		whole	8	8	195.8	509.9	509.9
+holdout	r20-r1	offload	INC	r20-r1-INC-offload	0	3.06	0.34	48	23	GET:10,HEAD:5,POST:2,PUT:6	37680135	37401206			2	2							
+holdout	r20-r1	recall	INC	r20-r1-INC-recall	0	28.44	3.11	23	1144	GET:1144	37342327	0			1	1							
+holdout	r20-r1	restore	INC	r20-r1-INC-restore	0	29.17	5.57	27	1144	GET:1144	37342327	0			1	1							
+holdout	r20-r1	scrub	INC	r20-r1-INC-scrub	0	2.60	2.55	28	41	GET:41	37489143	0			4	4							
+holdout	r20-r1	tiermove	INC	r20-r1-INC-tiermove	0	4.07	2.72	21	38	GET:38	37342327	0			1	1							
+holdout	r20-r1	verifydeep	INC	r20-r1-INC-verifydeep	0	10.11	6.10	99	1060	GET:1060	70577908	0			4	4							
+holdout	r80-r1	backup	CAND	r80-r1-CAND-backup	0	3.93	0.38	38	9	GET:7,PUT:2	37402180	1333			5	4							
+holdout	r80-r1	fgsparse	CAND	r80-r1-CAND-fgsparse				27	97	GET:97	2473984	0			1	1		sparse	100	100	87.8	93.8	99.3
+holdout	r80-r1	fgwhole	CAND	r80-r1-CAND-fgwhole				124	33	GET:33	37094336	0			4	4		whole	8	8	655.0	1261.7	1261.7
+holdout	r80-r1	offload	CAND	r80-r1-CAND-offload	0	8.21	0.47	50	23	GET:10,HEAD:5,POST:2,PUT:6	37680135	37401206			3	3							
+holdout	r80-r1	recall	CAND	r80-r1-CAND-recall	0	6.43	3.06	41	7	GET:7	37342327	0			1	1							
+holdout	r80-r1	restore	CAND	r80-r1-CAND-restore	0	7.47	6.20	42	7	GET:7	37342327	0			1	1							
+holdout	r80-r1	scrub	CAND	r80-r1-CAND-scrub	0	4.42	3.77	62	10	GET:10	37489143	0			4	4							
+holdout	r80-r1	tiermove	CAND	r80-r1-CAND-tiermove	0	7.06	3.65	44	7	GET:7	37342327	0			1	1							
+holdout	r80-r1	verifydeep	CAND	r80-r1-CAND-verifydeep	0	9.26	7.76	125	26	GET:26	75369923	0			4	4							
+holdout	r80-r1	backup	INC	r80-r1-INC-backup	0	3.89	0.37	37	9	GET:7,PUT:2	37402180	1333			5	4							
+holdout	r80-r1	fgsparse	INC	r80-r1-INC-fgsparse				27	97	GET:97	2473984	0			1	1		sparse	100	100	87.5	93.5	94.7
+holdout	r80-r1	fgwhole	INC	r80-r1-INC-fgwhole				121	33	GET:33	37094336	0			4	4		whole	8	8	650.5	1278.6	1278.6
+holdout	r80-r1	offload	INC	r80-r1-INC-offload	0	9.40	0.39	48	23	GET:10,HEAD:5,POST:2,PUT:6	37680135	37401206			2	2							
+holdout	r80-r1	recall	INC	r80-r1-INC-recall	0	100.90	3.47	22	1144	GET:1144	37342327	0			1	1							
+holdout	r80-r1	restore	INC	r80-r1-INC-restore	0	101.86	6.18	28	1144	GET:1144	37342327	0			1	1							
+holdout	r80-r1	scrub	INC	r80-r1-INC-scrub	0	6.20	2.95	28	41	GET:41	37489143	0			4	4							
+holdout	r80-r1	tiermove	INC	r80-r1-INC-tiermove	0	9.08	3.05	23	38	GET:38	37342327	0			1	1							
+holdout	r80-r1	verifydeep	INC	r80-r1-INC-verifydeep	0	31.54	7.01	100	1060	GET:1060	70577908	0			4	4							
+holdout	r80-r1	backup	INC2	r80-r1-INC2-backup	0	3.99	0.40	39	9	GET:7,PUT:2	37402180	1333			5	4							
+holdout	r80-r1	fgsparse	INC2	r80-r1-INC2-fgsparse				28	97	GET:97	2473984	0			1	1		sparse	100	100	88.2	94.2	99.3
+holdout	r80-r1	fgwhole	INC2	r80-r1-INC2-fgwhole				109	33	GET:33	37094336	0			4	4		whole	8	8	646.8	1138.8	1138.8
+holdout	r80-r1	offload	INC2	r80-r1-INC2-offload	0	9.44	0.40	48	23	GET:10,HEAD:5,POST:2,PUT:6	37680135	37401206			2	2							
+holdout	r80-r1	scrub	INC2	r80-r1-INC2-scrub	0	6.21	3.08	28	41	GET:41	37489143	0			4	4							
+holdout	r80-r1	tiermove	INC2	r80-r1-INC2-tiermove	0	9.19	3.18	21	38	GET:38	37342327	0			1	1							
+holdout	r80-r1	verifydeep	INC2	r80-r1-INC2-verifydeep	0	32.02	7.78	99	1059	GET:1059	70577908	0			4	4							
+holdout	r80-r2	backup	CAND	r80-r2-CAND-backup	0	4.00	0.40	40	9	GET:7,PUT:2	37402180	1333			5	4							
+holdout	r80-r2	fgsparse	CAND	r80-r2-CAND-fgsparse				28	97	GET:97	2473984	0			1	1		sparse	100	100	88.6	97.1	104.6
+holdout	r80-r2	fgwhole	CAND	r80-r2-CAND-fgwhole				111	33	GET:33	37094336	0			4	4		whole	8	8	656.5	1188.1	1188.1
+holdout	r80-r2	offload	CAND	r80-r2-CAND-offload	0	8.20	0.41	51	23	GET:10,HEAD:5,POST:2,PUT:6	37680135	37401206			3	3							
+holdout	r80-r2	recall	CAND	r80-r2-CAND-recall	0	6.53	3.11	42	7	GET:7	37342327	0			1	1							
+holdout	r80-r2	restore	CAND	r80-r2-CAND-restore	0	8.12	6.98	43	7	GET:7	37342327	0			1	1							
+holdout	r80-r2	scrub	CAND	r80-r2-CAND-scrub	0	4.62	3.88	58	10	GET:10	37489143	0			4	4							
+holdout	r80-r2	tiermove	CAND	r80-r2-CAND-tiermove	0	7.01	3.63	42	7	GET:7	37342327	0			1	1							
+holdout	r80-r2	verifydeep	CAND	r80-r2-CAND-verifydeep	0	9.82	8.55	118	26	GET:26	75369923	0			4	4							
+holdout	r80-r2	backup	INC	r80-r2-INC-backup	0	4.02	0.40	37	9	GET:7,PUT:2	37402180	1333			5	4							
+holdout	r80-r2	fgsparse	INC	r80-r2-INC-fgsparse				27	97	GET:97	2473984	0			1	1		sparse	100	100	86.6	93.1	103.7
+holdout	r80-r2	fgwhole	INC	r80-r2-INC-fgwhole				109	33	GET:33	37094336	0			4	4		whole	8	8	651.7	1245.1	1245.1
+holdout	r80-r2	offload	INC	r80-r2-INC-offload	0	9.84	0.52	48	23	GET:10,HEAD:5,POST:2,PUT:6	37680135	37401206			2	2							
+holdout	r80-r2	recall	INC	r80-r2-INC-recall	0	102.55	4.42	22	1144	GET:1144	37342327	0			1	1							
+holdout	r80-r2	restore	INC	r80-r2-INC-restore	0	101.76	6.06	27	1144	GET:1144	37342327	0			1	1							
+holdout	r80-r2	scrub	INC	r80-r2-INC-scrub	0	6.56	3.47	28	41	GET:41	37489143	0			4	4							
+holdout	r80-r2	tiermove	INC	r80-r2-INC-tiermove	0	10.05	4.11	23	38	GET:38	37342327	0			1	1							
+holdout	r80-r2	verifydeep	INC	r80-r2-INC-verifydeep	0	32.94	8.44	99	1060	GET:1060	70577908	0			4	4							
+holdout	r80-r2	backup	INC2	r80-r2-INC2-backup	0	4.03	0.42	40	9	GET:7,PUT:2	37402180	1333			5	4							
+holdout	r80-r2	fgsparse	INC2	r80-r2-INC2-fgsparse				27	97	GET:97	2473984	0			1	1		sparse	100	100	88.6	95.3	98.5
+holdout	r80-r2	fgwhole	INC2	r80-r2-INC2-fgwhole				119	33	GET:33	37094336	0			4	4		whole	8	8	654.3	1210.4	1210.4
+holdout	r80-r2	offload	INC2	r80-r2-INC2-offload	0	9.95	0.49	48	23	GET:10,HEAD:5,POST:2,PUT:6	37680135	37401206			2	2							
+holdout	r80-r2	scrub	INC2	r80-r2-INC2-scrub	0	6.52	3.37	27	41	GET:41	37489143	0			4	4							
+holdout	r80-r2	tiermove	INC2	r80-r2-INC2-tiermove	0	10.01	4.00	22	38	GET:38	37342327	0			1	1							
+holdout	r80-r2	verifydeep	INC2	r80-r2-INC2-verifydeep	0	32.12	8.03	99	1060	GET:1060	70577908	0			4	4							
+holdout	r80-r3	backup	CAND	r80-r3-CAND-backup	0	3.87	0.34	37	9	GET:7,PUT:2	37402180	1333			5	4							
+holdout	r80-r3	fgsparse	CAND	r80-r3-CAND-fgsparse				26	97	GET:97	2473984	0			1	1		sparse	100	100	86.5	91.4	93.5
+holdout	r80-r3	fgwhole	CAND	r80-r3-CAND-fgwhole				112	33	GET:33	37094336	0			4	4		whole	8	8	646.3	1202.3	1202.3
+holdout	r80-r3	offload	CAND	r80-r3-CAND-offload	0	8.02	0.37	51	23	GET:10,HEAD:5,POST:2,PUT:6	37680135	37401206			3	3							
+holdout	r80-r3	recall	CAND	r80-r3-CAND-recall	0	6.25	2.73	42	7	GET:7	37342327	0			1	1							
+holdout	r80-r3	restore	CAND	r80-r3-CAND-restore	0	6.87	5.10	41	7	GET:7	37342327	0			1	1							
+holdout	r80-r3	scrub	CAND	r80-r3-CAND-scrub	0	3.96	2.72	63	10	GET:10	37489143	0			4	4							
+holdout	r80-r3	tiermove	CAND	r80-r3-CAND-tiermove	0	6.20	2.70	44	7	GET:7	37342327	0			1	1							
+holdout	r80-r3	verifydeep	CAND	r80-r3-CAND-verifydeep	0	8.80	5.87	116	26	GET:26	75369923	0			4	4							
+holdout	r80-r3	backup	INC	r80-r3-INC-backup	0	3.87	0.31	38	9	GET:7,PUT:2	37402180	1333			5	4							
+holdout	r80-r3	fgsparse	INC	r80-r3-INC-fgsparse				27	97	GET:97	2473984	0			1	1		sparse	100	100	86.6	92.4	94.9
+holdout	r80-r3	fgwhole	INC	r80-r3-INC-fgwhole				125	33	GET:33	37094336	0			4	4		whole	8	8	646.5	1131.9	1131.9
+holdout	r80-r3	offload	INC	r80-r3-INC-offload	0	9.52	0.39	48	23	GET:10,HEAD:5,POST:2,PUT:6	37680135	37401206			2	2							
+holdout	r80-r3	recall	INC	r80-r3-INC-recall	0	101.04	3.47	22	1144	GET:1144	37342327	0			1	1							
+holdout	r80-r3	restore	INC	r80-r3-INC-restore	0	101.16	5.84	27	1144	GET:1144	37342327	0			1	1							
+holdout	r80-r3	scrub	INC	r80-r3-INC-scrub	0	6.10	2.81	26	41	GET:41	37489143	0			4	4							
+holdout	r80-r3	tiermove	INC	r80-r3-INC-tiermove	0	8.93	2.90	22	38	GET:38	37342327	0			1	1							
+holdout	r80-r3	verifydeep	INC	r80-r3-INC-verifydeep	0	31.22	6.60	99	1059	GET:1059	70577908	0			4	4							
+holdout	r80-r3	backup	INC2	r80-r3-INC2-backup	0	3.90	0.36	39	9	GET:7,PUT:2	37402180	1333			5	4							
+holdout	r80-r3	fgsparse	INC2	r80-r3-INC2-fgsparse				28	97	GET:97	2473984	0			1	1		sparse	100	100	87.4	93.0	101.8
+holdout	r80-r3	fgwhole	INC2	r80-r3-INC2-fgwhole				108	33	GET:33	37094336	0			4	4		whole	8	8	661.7	1169.8	1169.8
+holdout	r80-r3	offload	INC2	r80-r3-INC2-offload	0	9.50	0.39	48	23	GET:10,HEAD:5,POST:2,PUT:6	37680135	37401206			2	2							
+holdout	r80-r3	scrub	INC2	r80-r3-INC2-scrub	0	6.41	3.22	28	41	GET:41	37489143	0			4	4							
+holdout	r80-r3	tiermove	INC2	r80-r3-INC2-tiermove	0	8.99	2.95	21	38	GET:38	37342327	0			1	1							
+holdout	r80-r3	verifydeep	INC2	r80-r3-INC2-verifydeep	0	31.33	6.70	98	1060	GET:1060	70577908	0			4	4							
+holdout	rf-r1	offload	CAND	rf-r1-CAND-offload	0	8.39	0.38	51	26	GET:13,HEAD:5,POST:2,PUT:6	37684231	37401206			3	3	status:429:1,status:500:1,truncate:4096:1						
+holdout	rf-r1	recall	CAND	rf-r1-CAND-recall	0	6.67	2.72	42	10	GET:10	37346423	0			2	1	status:429:1,status:500:1,truncate:4096:1						
+holdout	rf-r1	verifydeep	CAND	rf-r1-CAND-verifydeep	0	8.88	5.93	137	31	GET:31	75374019	0			5	4	status:429:3,status:500:1,truncate:4096:1						
+holdout	rf-r1	offload	INC	rf-r1-INC-offload	0	9.72	0.35	48	26	GET:13,HEAD:5,POST:2,PUT:6	37684231	37401206			2	2	status:429:1,status:500:1,truncate:4096:1						
+holdout	rf-r1	recall	INC	rf-r1-INC-recall	0	117.81	3.44	21	1289	GET:1289	37346423	0			2	1	status:429:143,status:500:1,truncate:4096:1						
+holdout	rf-r1	verifydeep	INC	rf-r1-INC-verifydeep	0	36.07	6.61	99	1192	GET:1192	70582004	0			5	4	status:429:132,status:500:1,truncate:4096:1						
+holdout	rj-r1	backup	CAND	rj-r1-CAND-backup	0	2.34	0.26	39	9	GET:7,PUT:2	37402180	1333			5	4							
+holdout	rj-r1	fgsparse	CAND	rj-r1-CAND-fgsparse				27	97	GET:97	2473984	0			1	1		sparse	100	100	51.7	57.4	60.5
+holdout	rj-r1	fgwhole	CAND	rj-r1-CAND-fgwhole				123	33	GET:33	37094336	0			4	4		whole	8	8	369.2	900.0	900.0
+holdout	rj-r1	offload	CAND	rj-r1-CAND-offload	0	5.03	0.36	51	23	GET:10,HEAD:5,POST:2,PUT:6	37680135	37401206			3	3							
+holdout	rj-r1	recall	CAND	rj-r1-CAND-recall	0	4.61	2.78	42	7	GET:7	37342327	0			1	1							
+holdout	rj-r1	restore	CAND	rj-r1-CAND-restore	0	5.56	5.45	49	7	GET:7	37342327	0			1	1							
+holdout	rj-r1	scrub	CAND	rj-r1-CAND-scrub	0	2.63	2.81	63	10	GET:10	37489143	0			4	4							
+holdout	rj-r1	tiermove	CAND	rj-r1-CAND-tiermove	0	4.77	2.84	42	7	GET:7	37342327	0			1	1							
+holdout	rj-r1	verifydeep	CAND	rj-r1-CAND-verifydeep	0	5.69	5.71	137	26	GET:26	75369923	0			4	4							
+holdout	rj-r1	backup	INC	rj-r1-INC-backup	0	2.34	0.28	37	9	GET:7,PUT:2	37402180	1333			5	4							
+holdout	rj-r1	fgsparse	INC	rj-r1-INC-fgsparse				28	97	GET:97	2473984	0			1	1		sparse	100	100	52.0	57.1	62.4
+holdout	rj-r1	fgwhole	INC	rj-r1-INC-fgwhole				122	33	GET:33	37094336	0			4	4		whole	8	8	372.5	821.6	821.6
+holdout	rj-r1	offload	INC	rj-r1-INC-offload	0	5.83	0.32	48	23	GET:10,HEAD:5,POST:2,PUT:6	37680135	37401206			2	2							
+holdout	rj-r1	recall	INC	rj-r1-INC-recall	0	58.94	3.06	21	1144	GET:1144	37342327	0			1	1							
+holdout	rj-r1	restore	INC	rj-r1-INC-restore	0	60.01	5.77	26	1144	GET:1144	37342327	0			1	1							
+holdout	rj-r1	scrub	INC	rj-r1-INC-scrub	0	3.96	2.69	27	41	GET:41	37489143	0			4	4							
+holdout	rj-r1	tiermove	INC	rj-r1-INC-tiermove	0	6.16	2.81	23	38	GET:38	37342327	0			1	1							
+holdout	rj-r1	verifydeep	INC	rj-r1-INC-verifydeep	0	19.16	6.39	100	1060	GET:1060	70577908	0			4	4							
+dl	r80	cur-sparse	none-INC	dl-none-INC-cur-sparse	0			24	31	GET:31	835584	0			3	3		sparse	30	30	88.8	92.9	94.7
+dl	r80	cur-whole	none-INC	dl-none-INC-cur-whole	0			49	9	GET:9	3817472	0			4	4		whole	2	2	433.3	433.3	433.3
+dl	r80	hist-clustered	none-INC	dl-none-INC-hist-clustered	0			26	32	GET:32	819200	0			2	2		clustered	96	96	0.9	90.8	101.8
+dl	r80	hist-sparse	none-INC	dl-none-INC-hist-sparse	0			24	28	GET:28	802816	0			2	2		sparse	30	30	88.3	94.3	97.0
+dl	r80	hist-whole	none-INC	dl-none-INC-hist-whole	0			45	5	GET:5	2965504	0			3	3		whole	2	2	372.3	372.3	372.3
+dl	r80	cur-sparse	mixed-INC	dl-mixed-INC-cur-sparse	0			25	33	GET:33	868352	0			3	3		sparse	30	30	88.5	93.6	98.3
+dl	r80	cur-whole	mixed-INC	dl-mixed-INC-cur-whole	0			60	52	GET:52	3637248	0			3	3		whole	2	2	2598.9	2598.9	2598.9
+dl	r80	hist-clustered	mixed-INC	dl-mixed-INC-hist-clustered	0			30	40	GET:40	1032192	0			2	2		clustered	96	96	1.2	169.4	255.4
+dl	r80	hist-sparse	mixed-INC	dl-mixed-INC-hist-sparse	0			26	35	GET:35	950272	0			2	2		sparse	30	30	89.6	175.9	268.9
+dl	r80	hist-whole	mixed-INC	dl-mixed-INC-hist-whole	0			55	60	GET:60	3434705	0			2	2		whole	2	2	4845.2	4845.2	4845.2
+dl	r80	cur-sparse	archive-CAND	dl-archive-CAND-cur-sparse	0			24	27	GET:27	851968	0			2	2		sparse	30	30	88.6	92.7	97.2
+dl	r80	cur-whole	archive-CAND	dl-archive-CAND-cur-whole	0			40	120	GET:120	3620864	0			4	4		whole	2	2	2598.3	2598.3	2598.3
+dl	r80	hist-clustered	archive-CAND	dl-archive-CAND-hist-clustered	0			43	107	GET:107	2949120	0			3	3		clustered	96	96	5.0	357.3	541.5
+dl	r80	hist-sparse	archive-CAND	dl-archive-CAND-hist-sparse	0			33	106	GET:106	3129344	0			4	4		sparse	30	30	182.0	535.8	707.9
+dl	r80	hist-whole	archive-CAND	dl-archive-CAND-hist-whole	0			70	176	GET:176	5586944	0			3	3		whole	2	2	9226.8	9226.8	9226.8
+dl	r80	cur-sparse	archive-INC	dl-archive-INC-cur-sparse	0			24	27	GET:27	851968	0			2	2		sparse	30	30	88.6	93.3	97.4
+dl	r80	cur-whole	archive-INC	dl-archive-INC-cur-whole	0			42	121	GET:121	3620864	0			4	4		whole	2	2	2595.5	2595.5	2595.5
+dl	r80	hist-clustered	archive-INC	dl-archive-INC-hist-clustered	0			44	107	GET:107	2949120	0			3	3		clustered	96	96	4.7	355.1	545.8
+dl	r80	hist-sparse	archive-INC	dl-archive-INC-hist-sparse	0			34	107	GET:107	3129344	0			4	4		sparse	30	30	180.8	537.1	707.1
+dl	r80	hist-whole	archive-INC	dl-archive-INC-hist-whole	0			66	175	GET:175	5586944	0			3	3		whole	2	2	9223.5	9223.5	9223.5

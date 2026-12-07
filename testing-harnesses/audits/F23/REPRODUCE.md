@@ -50,14 +50,23 @@ python3 -I $F23/code/conf_eval.py $W/conf > RESULTS.tsv
 ## 5. Calibration and dependency lane
 ```
 bash $F23/code/calib.sh           # raw/calib/CALIBRATION.tsv
-bash $F23/code/dl.sh              # raw/dl/*: delta family, cold, offloaded, read at r80
+for o in none mixed archive; do OPT=$o bash $F23/code/dl.sh; done   # raw/dl/$o: history/current reads at r80
+OPT=archive V=CAND ZBIN=/path/to/zeros3-candidate bash $F23/code/dl.sh  # same snapshot, candidate binary
+SET=$W/sets/holdout W=$W/h1 bash $F23/code/faults2.sh   # raw/holdout/faults2 (needs the h1 snapshot from conf.sh)
+bash $F23/code/vid.sh             # raw/compat/versionid.txt (scratch store, versionId on GET/HEAD/DELETE)
+python3 -I $F23/code/econ.py hold.jsonl raw/holdout/RESULTS.tsv 112035272 > TRANSFER_ECONOMICS.tsv  # hold.jsonl = gunzipped raw/trace/holdout-proxy.jsonl.gz
+python3 -I $F23/code/mkmap.py raw raw/holdout/conf > NETWORK_MAP.tsv   # dl rows appended from raw/dl/*/*.trace
 ```
 
 ## 6. Engine tests (patched worktree)
 ```
+git apply patches/F23-P1-scan-windows.diff patches/F23-P2-deep-lookahead.diff \
+  patches/F23-P3-pipelined-offload.diff patches/F23-P4-source-map.diff patches/F23-tests.diff
 go test -run 'TestF23|TestDF22Remote|TestDF31Offload' -count=1 .
-go test -race -run 'TestF23|TestDF22Remote' -count=1 .
-go vet . && gofmt -l .
+go test -race -run 'TestF23|TestDF22Remote|TestDF31OffloadCuts' -count=1 -timeout 30m .
+go vet . && gofmt -l . && bash scripts/validate.sh fast
+# a subset of P1-P3, or another base: rerun the source map from the pre-patch file
+python3 -I code/tocfix.py zeros3.go.orig zeros3.go && (cd testing-harnesses && go run ./harness/toc_check -file ../zeros3.go)
 ```
-Receipts: raw/tests/. Qualification lanes (root-qualify, authority, authority-race) are listed in
-DECISIONS.md and were NOT RUN.
+Receipts: raw/tests/. Qualification lanes (root-qualify, authority, authority-race, fuzz, multi-lane) are
+listed in DECISIONS.md and were NOT RUN.
