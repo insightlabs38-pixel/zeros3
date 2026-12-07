@@ -67,3 +67,6 @@ MA419–MA422 compose the exact symbol metadata, restart and normalized executab
 
 - MA428 seeks the already checked immutable DEFLATE translation frame grid without altering verification or frame reads. Apply [MA428](MA428/patches/selected.patch) after MA422. Exact source SHA-256 dd32639bab7f00c16c3a5a742a3846043159b02feb089d9ed3249b80618f7332.
 - MA429 reuses the verified representation member binding on warm translation reads, with full accounting for the cached map. Apply [MA429](MA429/patches/selected.patch) after MA428. Exact source SHA-256 4fc46c3ef5a5aea12ef788484c5eb443885b71d0a56064e694c165bba894a017.
+
+- MA434 passes the validated structured recipe to native Parquet/SST decoding instead of parsing it again. Apply [MA434](MA434/patches/selected.patch) after MA429. Exact source SHA-256 8da8626bae2e9661e7e1327a59b7eac52a6d5316f37e951eb7cf36c79d741507.
+- MA435 reuses the checked component size during structured verification. Apply [MA435](MA435/patches/selected.patch) after MA434. Exact source SHA-256 0ea9bbe35d8b4efb059a4be10ed854f12c2d66dcfc66b649f08cf700d83643ea.

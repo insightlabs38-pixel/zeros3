@@ -1,0 +1,180 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -132067,12 +132067,17 @@
+ // the data blocks overlapping the range are rebuilt, and only the groups holding their
+ // records are fetched; the tail component is fetched only if the range reaches it.
+ func repSSDecodeRange(w io.Writer, recipe []byte, get repSSGetter, off, n int64, lim repSSLimits) (repSSRangeStats, error) {
+-	var st repSSRangeStats
+ 	lim = lim.norm()
+ 	rec, err := repSSParseRecipe(recipe, lim)
+ 	if err != nil {
+-		return st, err
++		return repSSRangeStats{}, err
+ 	}
++	return repSSdecodeParsedRange(w, rec, get, off, n, lim)
++}
++
++func repSSdecodeParsedRange(w io.Writer, rec *repSSRecipe, get repSSGetter, off, n int64, lim repSSLimits) (repSSRangeStats, error) {
++	var st repSSRangeStats
++
+ 	if off < 0 || off > rec.Size {
+ 		return st, repSSErrLimit
+ 	}
+@@ -135264,6 +135269,11 @@
+ 	if err != nil {
+ 		return err
+ 	}
++	return repPQparsedComponents(rec, get, lim, emit)
++}
++
++func repPQparsedComponents(rec *repPQRecipe, get repPQGetter, lim repPQLimits, emit func(repPQID)) error {
++
+ 	for ci := range rec.Cols {
+ 		for _, st := range []*repPQstreamRef{&rec.Cols[ci].V, &rec.Cols[ci].L} {
+ 			for _, nr := range st.nodes {
+@@ -139537,43 +139547,50 @@
+ 
+ // Port source: zeros3-z3/repz3/kinds/parquet.go
+ func repSCparquetRecipe(c *repCall) ([]byte, error) {
++	wire, _, err := repSCparquetParse(c)
++	return wire, err
++}
++func repSCparquetParse(c *repCall) ([]byte, *repPQRecipe, error) {
++
+ 	if len(c.Rep.Members) > 1<<18 || len(c.Rep.Recipe) > 16<<20 {
+-		return nil, errRepLimit
++		return nil, nil, errRepLimit
+ 	}
+-	rec := append([]byte(nil), c.Rep.Recipe...)
++	rec := make([]byte, len(c.Rep.Recipe), len(c.Rep.Recipe)+sha256.Size*len(c.Rep.Members))
++	copy(rec, c.Rep.Recipe)
+ 	for i := range c.Rep.Members {
+ 		if c.Rep.Members[i].Role != repStored {
+-			return nil, fmt.Errorf("%w: Parquet member %d is not a stored component", errRepCorrupt, i)
++			return nil, nil, fmt.Errorf("%w: Parquet member %d is not a stored component", errRepCorrupt, i)
+ 		}
+ 		rec = append(rec, c.Rep.Members[i].SHA[:]...)
+ 	}
+ 	parsed, err := repPQParseRecipe(rec, repStructuredParquetLimits())
+ 	if err != nil {
+-		return nil, err
++		return nil, nil, err
+ 	}
+ 	if parsed.Size != c.Rep.Size {
+-		return nil, errRepCorrupt
++		return nil, nil, errRepCorrupt
+ 	}
+-	return rec, nil
++	return rec, parsed, nil
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/parquet.go
+ func (repSCparquetDecoder) Decode(c *repCall) error {
+-	rec, err := repSCparquetRecipe(c)
++	_, rec, err := repSCparquetParse(c)
+ 	if err != nil {
+ 		return err
+ 	}
+-	return repPQDecode(c.W, rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, repStructuredParquetLimits())
++	_, err = repPQdecodeRange(c.W, rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, 0, rec.Size, repStructuredParquetLimits())
++	return err
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/parquet.go
+ // Expand names the leaf groups (the members are listed; the groups are only in the nodes).
+ func (repSCparquetDecoder) Expand(c *repCall, emit func([32]byte)) error {
+-	rec, err := repSCparquetRecipe(c)
++	_, rec, err := repSCparquetParse(c)
+ 	if err != nil {
+ 		return err
+ 	}
+-	return repPQComponents(rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, repStructuredParquetLimits(), func(id repPQID) { emit(id) })
++	return repPQparsedComponents(rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, repStructuredParquetLimits(), func(id repPQID) { emit(id) })
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/parquet.go
+@@ -139592,11 +139609,11 @@
+ 	if c.Rep.Kind != repKindParquet {
+ 		return repPQRangeStats{}, errors.New("kinds: not a Parquet representation")
+ 	}
+-	rec, err := repSCparquetRecipe(c)
++	_, rec, err := repSCparquetParse(c)
+ 	if err != nil {
+ 		return repPQRangeStats{}, err
+ 	}
+-	return repPQDecodeRange(w, rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredParquetLimits())
++	return repPQdecodeRange(w, rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredParquetLimits())
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/sst.go
+@@ -139604,39 +139621,46 @@
+ 
+ // Port source: zeros3-z3/repz3/kinds/sst.go
+ func repSCsstRecipe(c *repCall) ([]byte, error) {
++	wire, _, err := repSCsstParse(c)
++	return wire, err
++}
++func repSCsstParse(c *repCall) ([]byte, *repSSRecipe, error) {
++
+ 	if len(c.Rep.Members) > 1<<18 || len(c.Rep.Recipe) > 16<<20 {
+-		return nil, errRepLimit
++		return nil, nil, errRepLimit
+ 	}
+-	rec := append([]byte(nil), c.Rep.Recipe...)
++	rec := make([]byte, len(c.Rep.Recipe), len(c.Rep.Recipe)+sha256.Size*len(c.Rep.Members))
++	copy(rec, c.Rep.Recipe)
+ 	for i := range c.Rep.Members {
+ 		if c.Rep.Members[i].Role != repStored {
+-			return nil, fmt.Errorf("%w: SST member %d is not a stored component", errRepCorrupt, i)
++			return nil, nil, fmt.Errorf("%w: SST member %d is not a stored component", errRepCorrupt, i)
+ 		}
+ 		rec = append(rec, c.Rep.Members[i].SHA[:]...)
+ 	}
+ 	parsed, err := repSSParseRecipe(rec, repStructuredSSTLimits())
+ 	if err != nil {
+-		return nil, err
++		return nil, nil, err
+ 	}
+ 	if parsed.Size != c.Rep.Size {
+-		return nil, errRepCorrupt
++		return nil, nil, errRepCorrupt
+ 	}
+-	return rec, nil
++	return rec, parsed, nil
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/sst.go
+ func (repSCsstDecoder) Decode(c *repCall) error {
+-	rec, err := repSCsstRecipe(c)
++	_, rec, err := repSCsstParse(c)
+ 	if err != nil {
+ 		return err
+ 	}
+-	return repSSDecode(c.W, rec, func(id repSSID) ([]byte, error) { return c.structuredGet(id) }, repStructuredSSTLimits())
++	_, err = repSSdecodeParsedRange(c.W, rec, func(id repSSID) ([]byte, error) { return c.structuredGet(id) }, 0, -1, repStructuredSSTLimits().norm())
++	return err
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/sst.go
+ // Expand: every component is a listed member, so there is nothing to discover.
+ func (repSCsstDecoder) Expand(c *repCall, emit func([32]byte)) error {
+-	_, err := repSCsstRecipe(c)
++	_, _, err := repSCsstParse(c)
+ 	return err
+ }
+ 
+@@ -139650,12 +139674,12 @@
+ 	if c.Rep.Kind != repKindSST {
+ 		return nil, repSSRangeStats{}, errors.New("kinds: not an SST representation")
+ 	}
+-	rec, err := repSCsstRecipe(c)
++	_, rec, err := repSCsstParse(c)
+ 	if err != nil {
+ 		return nil, repSSRangeStats{}, err
+ 	}
+ 	var out bytes.Buffer
+-	st, err := repSSDecodeRange(&out, rec, func(id repSSID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredSSTLimits())
++	st, err := repSSdecodeParsedRange(&out, rec, func(id repSSID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredSSTLimits().norm())
+ 	return out.Bytes(), st, err
+ }
+ 

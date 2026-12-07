@@ -1,0 +1,5 @@
+# MA435: reuse the checked component size for structured replay
+
+A structured component lookup asked the source for its size to enforce the structured cap, then asked for the same size again through the common whole-component verifier. Pass the bounded result to that verifier. Its expected length, general allocation cap, complete-body read and address hash checks stay in place. The generic non-structured path still asks for the size once, as before. No persisted layout or claimed remote request improvement.
+
+On nine authentic Parquet and SST fixtures, every byte and the number of component data reads matched. For one 201-component Parquet decode, metadata size calls were 402 → 201; for each six-component SST fixture, 12 → 6. Negative-size, oversized, declared-size mismatch and incorrect-body digest controls produced the same refusal class and the same data-read count. Selected after MA434. Native, focused race (including parallel page replay), DF45, standalone vet/build, and exact overlay reconstruction passed.

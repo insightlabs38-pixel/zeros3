@@ -1,0 +1,60 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA434StructuredParseOnce/rocksdb-zstd.sst/twice-2         	      92	   7216016 ns/op	 5527521 B/op	     546 allocs/op
+BenchmarkMA434StructuredParseOnce/rocksdb-zstd.sst/twice-2         	      42	   3068465 ns/op	 5527510 B/op	     546 allocs/op
+BenchmarkMA434StructuredParseOnce/rocksdb-zstd.sst/twice-2         	      60	   2519273 ns/op	 5527513 B/op	     546 allocs/op
+BenchmarkMA434StructuredParseOnce/rocksdb-zstd.sst/once-2          	      78	   2576372 ns/op	 5526497 B/op	     539 allocs/op
+BenchmarkMA434StructuredParseOnce/rocksdb-zstd.sst/once-2          	      67	   2283675 ns/op	 5526495 B/op	     539 allocs/op
+BenchmarkMA434StructuredParseOnce/rocksdb-zstd.sst/once-2          	      62	   2025280 ns/op	 5526496 B/op	     539 allocs/op
+BenchmarkMA434StructuredParseOnce/pebble-zstd.sst/twice-2          	       5	  24100856 ns/op	55828288 B/op	     555 allocs/op
+BenchmarkMA434StructuredParseOnce/pebble-zstd.sst/twice-2          	      24	   5432909 ns/op	55828288 B/op	     555 allocs/op
+BenchmarkMA434StructuredParseOnce/pebble-zstd.sst/twice-2          	      16	   7709723 ns/op	55828288 B/op	     555 allocs/op
+BenchmarkMA434StructuredParseOnce/pebble-zstd.sst/once-2           	      19	   7792443 ns/op	55827264 B/op	     548 allocs/op
+BenchmarkMA434StructuredParseOnce/pebble-zstd.sst/once-2           	      28	   5386814 ns/op	55827264 B/op	     548 allocs/op
+BenchmarkMA434StructuredParseOnce/pebble-zstd.sst/once-2           	      27	   4597590 ns/op	55827264 B/op	     548 allocs/op
+BenchmarkMA434StructuredParseOnce/dd_none.parquet/twice-2          	    1610	     90842 ns/op	  113546 B/op	     275 allocs/op
+BenchmarkMA434StructuredParseOnce/dd_none.parquet/twice-2          	    1486	     92795 ns/op	  113545 B/op	     275 allocs/op
+BenchmarkMA434StructuredParseOnce/dd_none.parquet/twice-2          	    1474	    149660 ns/op	  113546 B/op	     275 allocs/op
+BenchmarkMA434StructuredParseOnce/dd_none.parquet/once-2           	    1014	    129074 ns/op	   97218 B/op	     175 allocs/op
+BenchmarkMA434StructuredParseOnce/dd_none.parquet/once-2           	    1711	     83391 ns/op	   97219 B/op	     175 allocs/op
+BenchmarkMA434StructuredParseOnce/dd_none.parquet/once-2           	    1954	     69356 ns/op	   97217 B/op	     175 allocs/op
+BenchmarkMA434StructuredParseOnce/dd_snappy.parquet/twice-2        	     255	    550016 ns/op	  549645 B/op	   19075 allocs/op
+BenchmarkMA434StructuredParseOnce/dd_snappy.parquet/twice-2        	     202	    624245 ns/op	  549642 B/op	   19075 allocs/op
+BenchmarkMA434StructuredParseOnce/dd_snappy.parquet/twice-2        	     192	    816766 ns/op	  549647 B/op	   19075 allocs/op
+BenchmarkMA434StructuredParseOnce/dd_snappy.parquet/once-2         	     181	    842303 ns/op	  533322 B/op	   18975 allocs/op
+BenchmarkMA434StructuredParseOnce/dd_snappy.parquet/once-2         	     204	    678923 ns/op	  533321 B/op	   18975 allocs/op
+BenchmarkMA434StructuredParseOnce/dd_snappy.parquet/once-2         	     218	    643211 ns/op	  533313 B/op	   18975 allocs/op
+BenchmarkMA434StructuredParseOnce/dd_zstd.parquet/twice-2          	      76	   1599165 ns/op	 3358121 B/op	     483 allocs/op
+BenchmarkMA434StructuredParseOnce/dd_zstd.parquet/twice-2          	     140	   1027923 ns/op	 3358112 B/op	     483 allocs/op
+BenchmarkMA434StructuredParseOnce/dd_zstd.parquet/twice-2          	     100	   1467313 ns/op	 3358112 B/op	     483 allocs/op
+BenchmarkMA434StructuredParseOnce/dd_zstd.parquet/once-2           	     120	   1144107 ns/op	 3341117 B/op	     383 allocs/op
+BenchmarkMA434StructuredParseOnce/dd_zstd.parquet/once-2           	     108	   1237028 ns/op	 3341115 B/op	     383 allocs/op
+BenchmarkMA434StructuredParseOnce/dd_zstd.parquet/once-2           	     134	   1019788 ns/op	 3341119 B/op	     383 allocs/op
+BenchmarkMA434StructuredParseOnce/pa_delta.parquet/twice-2         	     350	   1493402 ns/op	  481945 B/op	     162 allocs/op
+BenchmarkMA434StructuredParseOnce/pa_delta.parquet/twice-2         	     277	    547327 ns/op	  481944 B/op	     162 allocs/op
+BenchmarkMA434StructuredParseOnce/pa_delta.parquet/twice-2         	     320	    417882 ns/op	  481944 B/op	     162 allocs/op
+BenchmarkMA434StructuredParseOnce/pa_delta.parquet/once-2          	     488	    423510 ns/op	  478749 B/op	     149 allocs/op
+BenchmarkMA434StructuredParseOnce/pa_delta.parquet/once-2          	     390	    407798 ns/op	  478753 B/op	     149 allocs/op
+BenchmarkMA434StructuredParseOnce/pa_delta.parquet/once-2          	     253	    536953 ns/op	  478744 B/op	     149 allocs/op
+BenchmarkMA434StructuredParseOnce/pa_snappy_v1.parquet/twice-2     	     534	    278661 ns/op	  330545 B/op	    2762 allocs/op
+BenchmarkMA434StructuredParseOnce/pa_snappy_v1.parquet/twice-2     	     445	    312570 ns/op	  330545 B/op	    2762 allocs/op
+BenchmarkMA434StructuredParseOnce/pa_snappy_v1.parquet/twice-2     	     483	    288200 ns/op	  330545 B/op	    2762 allocs/op
+BenchmarkMA434StructuredParseOnce/pa_snappy_v1.parquet/once-2      	     596	    297386 ns/op	  308465 B/op	    2673 allocs/op
+BenchmarkMA434StructuredParseOnce/pa_snappy_v1.parquet/once-2      	     499	    298816 ns/op	  308465 B/op	    2673 allocs/op
+BenchmarkMA434StructuredParseOnce/pa_snappy_v1.parquet/once-2      	     616	    256050 ns/op	  308465 B/op	    2673 allocs/op
+BenchmarkMA434StructuredParseOnce/pa_snappy_v2.parquet/twice-2     	     560	    293893 ns/op	  330545 B/op	    2762 allocs/op
+BenchmarkMA434StructuredParseOnce/pa_snappy_v2.parquet/twice-2     	     454	   1282046 ns/op	  330545 B/op	    2762 allocs/op
+BenchmarkMA434StructuredParseOnce/pa_snappy_v2.parquet/twice-2     	     373	    379674 ns/op	  330545 B/op	    2762 allocs/op
+BenchmarkMA434StructuredParseOnce/pa_snappy_v2.parquet/once-2      	     502	    261995 ns/op	  308465 B/op	    2673 allocs/op
+BenchmarkMA434StructuredParseOnce/pa_snappy_v2.parquet/once-2      	     529	    278992 ns/op	  308465 B/op	    2673 allocs/op
+BenchmarkMA434StructuredParseOnce/pa_snappy_v2.parquet/once-2      	     523	    274631 ns/op	  308465 B/op	    2673 allocs/op
+BenchmarkMA434StructuredParseOnce/pa_zstd_v1.parquet/twice-2       	     270	    524266 ns/op	  586652 B/op	    2954 allocs/op
+BenchmarkMA434StructuredParseOnce/pa_zstd_v1.parquet/twice-2       	     283	    539936 ns/op	  586650 B/op	    2954 allocs/op
+BenchmarkMA434StructuredParseOnce/pa_zstd_v1.parquet/twice-2       	     237	    541330 ns/op	  586650 B/op	    2954 allocs/op
+BenchmarkMA434StructuredParseOnce/pa_zstd_v1.parquet/once-2        	     286	    517980 ns/op	  563514 B/op	    2865 allocs/op
+BenchmarkMA434StructuredParseOnce/pa_zstd_v1.parquet/once-2        	     290	    563036 ns/op	  563514 B/op	    2865 allocs/op
+BenchmarkMA434StructuredParseOnce/pa_zstd_v1.parquet/once-2        	     297	    449210 ns/op	  563514 B/op	    2865 allocs/op
+PASS
+ok  	zeros3	9.304s

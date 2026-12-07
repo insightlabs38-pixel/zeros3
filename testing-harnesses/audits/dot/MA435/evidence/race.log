@@ -1,0 +1,84 @@
+=== RUN   TestMA434StructuredParseOnce
+=== RUN   TestMA434StructuredParseOnce/rocksdb-zstd.sst
+    ma434_structured_parse_test.go:99: MA434 rocksdb-zstd.sst exact native ranges and size refusal; bytes 6059 members 6
+=== RUN   TestMA434StructuredParseOnce/pebble-zstd.sst
+    ma434_structured_parse_test.go:99: MA434 pebble-zstd.sst exact native ranges and size refusal; bytes 5821 members 6
+=== RUN   TestMA434StructuredParseOnce/dd_none.parquet
+    ma434_structured_parse_test.go:99: MA434 dd_none.parquet exact native ranges and size refusal; bytes 165017 members 11
+=== RUN   TestMA434StructuredParseOnce/dd_snappy.parquet
+    ma434_structured_parse_test.go:99: MA434 dd_snappy.parquet exact native ranges and size refusal; bytes 124131 members 11
+=== RUN   TestMA434StructuredParseOnce/dd_zstd.parquet
+    ma434_structured_parse_test.go:99: MA434 dd_zstd.parquet exact native ranges and size refusal; bytes 89159 members 29
+=== RUN   TestMA434StructuredParseOnce/pa_delta.parquet
+    ma434_structured_parse_test.go:99: MA434 pa_delta.parquet exact native ranges and size refusal; bytes 18534 members 4
+=== RUN   TestMA434StructuredParseOnce/pa_snappy_v1.parquet
+    ma434_structured_parse_test.go:99: MA434 pa_snappy_v1.parquet exact native ranges and size refusal; bytes 140094 members 11
+=== RUN   TestMA434StructuredParseOnce/pa_snappy_v2.parquet
+    ma434_structured_parse_test.go:99: MA434 pa_snappy_v2.parquet exact native ranges and size refusal; bytes 140181 members 11
+=== RUN   TestMA434StructuredParseOnce/pa_zstd_v1.parquet
+    ma434_structured_parse_test.go:99: MA434 pa_zstd_v1.parquet exact native ranges and size refusal; bytes 112599 members 43
+--- PASS: TestMA434StructuredParseOnce (5.70s)
+    --- PASS: TestMA434StructuredParseOnce/rocksdb-zstd.sst (0.78s)
+    --- PASS: TestMA434StructuredParseOnce/pebble-zstd.sst (1.24s)
+    --- PASS: TestMA434StructuredParseOnce/dd_none.parquet (0.11s)
+    --- PASS: TestMA434StructuredParseOnce/dd_snappy.parquet (0.32s)
+    --- PASS: TestMA434StructuredParseOnce/dd_zstd.parquet (1.32s)
+    --- PASS: TestMA434StructuredParseOnce/pa_delta.parquet (0.16s)
+    --- PASS: TestMA434StructuredParseOnce/pa_snappy_v1.parquet (0.25s)
+    --- PASS: TestMA434StructuredParseOnce/pa_snappy_v2.parquet (0.26s)
+    --- PASS: TestMA434StructuredParseOnce/pa_zstd_v1.parquet (1.01s)
+=== RUN   TestMA435StructuredGetCount
+=== RUN   TestMA435StructuredGetCount/rocksdb-zstd.sst
+    ma435_structured_component_size_test.go:92: MA435 bytes 6059 components 6 size lookups 12 -> 6
+=== RUN   TestMA435StructuredGetCount/pebble-zstd.sst
+    ma435_structured_component_size_test.go:92: MA435 bytes 5821 components 6 size lookups 12 -> 6
+=== RUN   TestMA435StructuredGetCount/dd_none.parquet
+    ma435_structured_component_size_test.go:92: MA435 bytes 165017 components 81 size lookups 162 -> 81
+=== RUN   TestMA435StructuredGetCount/dd_snappy.parquet
+    ma435_structured_component_size_test.go:92: MA435 bytes 124131 components 81 size lookups 162 -> 81
+=== RUN   TestMA435StructuredGetCount/dd_zstd.parquet
+    ma435_structured_component_size_test.go:92: MA435 bytes 89159 components 99 size lookups 198 -> 99
+=== RUN   TestMA435StructuredGetCount/pa_delta.parquet
+    ma435_structured_component_size_test.go:92: MA435 bytes 18534 components 13 size lookups 26 -> 13
+=== RUN   TestMA435StructuredGetCount/pa_snappy_v1.parquet
+    ma435_structured_component_size_test.go:92: MA435 bytes 140094 components 156 size lookups 312 -> 156
+=== RUN   TestMA435StructuredGetCount/pa_snappy_v2.parquet
+    ma435_structured_component_size_test.go:92: MA435 bytes 140181 components 156 size lookups 312 -> 156
+=== RUN   TestMA435StructuredGetCount/pa_zstd_v1.parquet
+    ma435_structured_component_size_test.go:92: MA435 bytes 112599 components 201 size lookups 402 -> 201
+--- PASS: TestMA435StructuredGetCount (0.99s)
+    --- PASS: TestMA435StructuredGetCount/rocksdb-zstd.sst (0.03s)
+    --- PASS: TestMA435StructuredGetCount/pebble-zstd.sst (0.11s)
+    --- PASS: TestMA435StructuredGetCount/dd_none.parquet (0.03s)
+    --- PASS: TestMA435StructuredGetCount/dd_snappy.parquet (0.06s)
+    --- PASS: TestMA435StructuredGetCount/dd_zstd.parquet (0.16s)
+    --- PASS: TestMA435StructuredGetCount/pa_delta.parquet (0.01s)
+    --- PASS: TestMA435StructuredGetCount/pa_snappy_v1.parquet (0.08s)
+    --- PASS: TestMA435StructuredGetCount/pa_snappy_v2.parquet (0.06s)
+    --- PASS: TestMA435StructuredGetCount/pa_zstd_v1.parquet (0.14s)
+=== RUN   TestB10SSTKindRanges
+--- PASS: TestB10SSTKindRanges (2.13s)
+=== RUN   TestRepStructuredLabWireFidelity
+=== RUN   TestRepStructuredLabWireFidelity/rocksdb-zstd.sst
+=== RUN   TestRepStructuredLabWireFidelity/pebble-zstd.sst
+=== RUN   TestRepStructuredLabWireFidelity/dd_none.parquet
+=== RUN   TestRepStructuredLabWireFidelity/dd_snappy.parquet
+=== RUN   TestRepStructuredLabWireFidelity/dd_zstd.parquet
+=== RUN   TestRepStructuredLabWireFidelity/pa_delta.parquet
+=== RUN   TestRepStructuredLabWireFidelity/pa_snappy_v1.parquet
+=== RUN   TestRepStructuredLabWireFidelity/pa_snappy_v2.parquet
+=== RUN   TestRepStructuredLabWireFidelity/pa_zstd_v1.parquet
+--- PASS: TestRepStructuredLabWireFidelity (0.68s)
+    --- PASS: TestRepStructuredLabWireFidelity/rocksdb-zstd.sst (0.01s)
+    --- PASS: TestRepStructuredLabWireFidelity/pebble-zstd.sst (0.05s)
+    --- PASS: TestRepStructuredLabWireFidelity/dd_none.parquet (0.02s)
+    --- PASS: TestRepStructuredLabWireFidelity/dd_snappy.parquet (0.04s)
+    --- PASS: TestRepStructuredLabWireFidelity/dd_zstd.parquet (0.10s)
+    --- PASS: TestRepStructuredLabWireFidelity/pa_delta.parquet (0.00s)
+    --- PASS: TestRepStructuredLabWireFidelity/pa_snappy_v1.parquet (0.04s)
+    --- PASS: TestRepStructuredLabWireFidelity/pa_snappy_v2.parquet (0.05s)
+    --- PASS: TestRepStructuredLabWireFidelity/pa_zstd_v1.parquet (0.08s)
+=== RUN   TestRepParquetParallelReplayIsExact
+--- PASS: TestRepParquetParallelReplayIsExact (19.29s)
+PASS
+ok  	zeros3	29.833s

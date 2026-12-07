@@ -48,3 +48,4 @@
 - MA430 bitpatch sparse/dense replay and MA433 translation member ordinals preserve exact verified outputs; both remain scoped at this checkpoint.
 - MA431 exact Gear run shortcut preserves golden cut boundaries but is not selected because the real Go executable control slowed. Testing gated dispatch and separate structured recipe improvements.
 - LR215 and LR217 complete on held-out workloads. Wider extrema and similarity grouping both show narrow benefits and material costs; preserved as reproducible experiments, not selected.
+- Exact selection extends through MA435; structured replay parses once and reads one checked size per component. Follow-on Parquet and SST traversal candidates remain isolated.

@@ -1,0 +1,48 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -68132,6 +68132,11 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	return repReadObjectSized(src, id, declared, max, size)
++}
++
++func repReadObjectSized(src repSource, id [32]byte, declared, max, size int64) ([]byte, error) {
++
+ 	if size < 0 || (declared >= 0 && size != declared) {
+ 		return nil, fmt.Errorf("%w: %x is %d bytes, recipe says %d", errRepMismatch, id[:6], size, declared)
+ 	}
+@@ -68847,6 +68852,10 @@
+ // bytes. The length is checked against the recipe when the representation
+ // lists the component, the cap is Limits.MaxWhole, and the bytes are hashed.
+ func (c *repCall) get(id [32]byte) ([]byte, error) {
++	return repReadObject(c.env.Src, id, c.declaredComponentSize(id), c.env.Limits.norm().MaxWhole)
++}
++
++func (c *repCall) declaredComponentSize(id [32]byte) int64 {
+ 	if c.declared == nil {
+ 		c.declared = make(map[[32]byte]int64, len(c.Rep.Members))
+ 		for i := range c.Rep.Members {
+@@ -68855,11 +68864,10 @@
+ 			}
+ 		}
+ 	}
+-	decl := int64(-1)
+ 	if s, ok := c.declared[id]; ok {
+-		decl = s
++		return s
+ 	}
+-	return repReadObject(c.env.Src, id, decl, c.env.Limits.norm().MaxWhole)
++	return -1
+ }
+ 
+ // getExact is get for a component the representation does not list as a
+@@ -139698,7 +139706,7 @@
+ 	if n < 0 || n > 32<<20 {
+ 		return nil, errRepLimit
+ 	}
+-	return c.get(id)
++	return repReadObjectSized(c.env.Src, id, c.declaredComponentSize(id), c.env.Limits.norm().MaxWhole, n)
+ }
+ 
+ // The lab Bundle's whole-corpus byte retention is replaced by immediate CAS writes.
