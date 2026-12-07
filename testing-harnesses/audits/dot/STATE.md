@@ -1,5 +1,5 @@
 # Audit checkpoint
-- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T08:29:04Z; lease until 2026-12-07T09:14:04Z.
+- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T08:31:28Z; lease until 2026-12-07T09:16:28Z.
 - MA374 and MA375 map/ordinal planning environments tested; validating monotone branch against native bundles.
 - MA380 native page revision allocation complete; exploring small logical pages over a consolidated physical layout.
 - LR203 and LR204 reproduce native physical packed-page economics and retention.
@@ -27,3 +27,4 @@
 - LR208 native exact encoding oracle found no gain from reserving a lineage slot across 16 controlled targets. Continue ZIP and canonical paths.
 - MA408 compact posting spans saved ~65.5 KB per 4096-feature rank but regressed one mixed lane; unselected.
 - MA412 quantified real native warm-up: 18 option hits retained, fallback cost 226813B in the simulated executable upgrade. LR210 physical discard depends strongly on lifetime clustering; no stock group changes.
+- LR209 bit-exact compressed restart replay: 216 exact range cells; dense offsets 206–270B on text/mix cut reads, stored blocks still weak. No ZIP wire change.

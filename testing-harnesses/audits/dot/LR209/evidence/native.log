@@ -1,0 +1,22 @@
+=== RUN   TestLR209RestartedZipMember
+=== RUN   TestLR209RestartedZipMember/text
+    lr209_native_zip_restart_test.go:62: LR209 shape text plain_B 2097152 wire_B 734973 recipe_B 26212 skeleton_B 534 blocks 4 units 93 full_replay_us 94060 sha 8da5df0944175f010de2b4975c9ebfc71fc24f01a713c5c6285176f3125e8622
+    lr209_native_zip_restart_test.go:101: LR209 shape text step 1 index_B 270 exact 24 wrong 0 requested_wire_B 94209 actual_plain_requested_B 5543948 decoded_units 36 range_total_us 50040
+    lr209_native_zip_restart_test.go:101: LR209 shape text step 4 index_B 71 exact 24 wrong 0 requested_wire_B 94209 actual_plain_requested_B 10506327 decoded_units 69 range_total_us 83778
+    lr209_native_zip_restart_test.go:101: LR209 shape text step 16 index_B 17 exact 24 wrong 0 requested_wire_B 94209 actual_plain_requested_B 35450800 decoded_units 241 range_total_us 265885
+=== RUN   TestLR209RestartedZipMember/mixed
+    lr209_native_zip_restart_test.go:62: LR209 shape mixed plain_B 2097152 wire_B 1091630 recipe_B 18813 skeleton_B 1355 blocks 29 units 70 full_replay_us 74909 sha f7f6b5471b7c6f58a86a98114f393ec438cb7538b335f7a377c973a0a87f7da0
+    lr209_native_zip_restart_test.go:101: LR209 shape mixed step 1 index_B 206 exact 24 wrong 0 requested_wire_B 94209 actual_plain_requested_B 4825643 decoded_units 26 range_total_us 42579
+    lr209_native_zip_restart_test.go:101: LR209 shape mixed step 4 index_B 54 exact 24 wrong 0 requested_wire_B 94209 actual_plain_requested_B 10322821 decoded_units 60 range_total_us 90460
+    lr209_native_zip_restart_test.go:101: LR209 shape mixed step 16 index_B 17 exact 24 wrong 0 requested_wire_B 94209 actual_plain_requested_B 32324768 decoded_units 204 range_total_us 230300
+=== RUN   TestLR209RestartedZipMember/mostly-stored
+    lr209_native_zip_restart_test.go:62: LR209 shape mostly-stored plain_B 2097152 wire_B 2081544 recipe_B 324 skeleton_B 238 blocks 34 units 2 full_replay_us 5083 sha 77280bb6fdd9530dc13f9c12ced441367f9223f78b2dcd093907c2ebba1e1ed3
+    lr209_native_zip_restart_test.go:101: LR209 shape mostly-stored step 1 index_B 7 exact 24 wrong 0 requested_wire_B 94209 actual_plain_requested_B 17906761 decoded_units 17 range_total_us 74296
+    lr209_native_zip_restart_test.go:101: LR209 shape mostly-stored step 4 index_B 4 exact 24 wrong 0 requested_wire_B 94209 actual_plain_requested_B 20315950 decoded_units 34 range_total_us 366755
+    lr209_native_zip_restart_test.go:101: LR209 shape mostly-stored step 16 index_B 4 exact 24 wrong 0 requested_wire_B 94209 actual_plain_requested_B 20315950 decoded_units 34 range_total_us 326115
+--- PASS: TestLR209RestartedZipMember (2.15s)
+    --- PASS: TestLR209RestartedZipMember/text (0.69s)
+    --- PASS: TestLR209RestartedZipMember/mixed (0.60s)
+    --- PASS: TestLR209RestartedZipMember/mostly-stored (0.85s)
+PASS
+ok  	zeros3	2.162s
