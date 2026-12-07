@@ -49,3 +49,4 @@
 - 2026-12-07T12:47:40Z heartbeat (authority hook lane running)
 - 2026-12-07T12:57:16Z authority PASS (hook 1947+237, native 109+11, no ack), G1 ledger exit 0; targeted race next
 - 2026-12-07T13:02:55Z targeted race 100: 99 pass + 1 skip; README draft; static + compat next
+- 2026-12-07T13:04:24Z static PASS (reproducible 9de3c918), DF49<->DF50 compat alternation clean
