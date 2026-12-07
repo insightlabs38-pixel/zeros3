@@ -1,0 +1,4 @@
+# MA499: profile attribution and real Parquet-internal Zstd geometry
+[MA494](../MA494/RESULT.md) found that real 16-column Zstd middle ranges are dominated by dense match history and table allocations, while footer-dominated ranges are not. MA479 only bounds restart seek; Parquet invokes ordinary sequential Zstd replay for each page.
+
+Use native exact replay with full page bytes for three DuckDB HAR Zstd widths and two fixture-writer narrow controls. Measure real formal-window vs reachable decoded frame extent, model-coded fraction, block counts and serialized unit sizes. Estimate benefit only where the decoder's original window and match ordering remain exact. Keep hard runtime limits, no changes to security or authority. Separately attribute unit-reader allocation in the native profile. This is data for choosing between smaller unit buffers and bounded sequential model/history; no untested patch or promise yet.

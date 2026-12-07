@@ -1,0 +1,71 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"testing"
+	"time"
+)
+
+func TestMA498PhysicalStreamSizes(t *testing.T) {
+	dataDir := os.Getenv("MA492_DATA")
+	if dataDir == "" {
+		t.Skip("need pinned MA492 fixtures")
+	}
+	for _, name := range []string{"har-16-uncompressed.parquet", "har-128-zstd.parquet", "har-561-uncompressed.parquet"} {
+		t.Run(name, func(t *testing.T) {
+			data, e := os.ReadFile(filepath.Join(dataDir, name))
+			mustOK(t, e)
+			l := newAuthLab(t)
+			l.put(name, data)
+			root, _, e := l.s.repConstructAt(l.man(name), nil, nil, 0, true)
+			mustOK(t, e)
+			src := l.s.newRepSource(root.Descs, nil)
+			call, e := (&repEnv{Limits: repProdLimits, Src: src}).open(root.Rep)
+			src.close()
+			mustOK(t, e)
+			if call.Rep.Kind != repKindParquet {
+				t.Fatal("wrong engine path")
+			}
+			sizes := []int{1, 4096, 65536, repStreamPiece - 1, repStreamPiece, 2 * repStreamPiece, len(data)}
+			for _, n := range sizes {
+				if n > len(data) || n == 0 {
+					continue
+				}
+				t.Run(fmt.Sprint(n), func(t *testing.T) {
+					off := int64((len(data) - n) / 3)
+					repeats := 48
+					if n >= 65536 {
+						repeats = 8
+					}
+					if n == len(data) {
+						repeats = 2
+					}
+					read := func() {
+						got, e := seekRead(nil, l.s, root, off, int64(n))
+						if e != nil || !bytes.Equal(got, data[off:off+int64(n)]) {
+							t.Fatalf("exact %d/%d: %v", off, n, e)
+						}
+					}
+					read()
+					for k := 0; k < 3; k++ {
+						runtime.GC()
+						var a, b runtime.MemStats
+						runtime.ReadMemStats(&a)
+						c0, t0 := ma483CPU(t), time.Now()
+						for i := 0; i < repeats; i++ {
+							read()
+						}
+						cpu, wall := ma483CPU(t)-c0, time.Since(t0)
+						runtime.ReadMemStats(&b)
+						t.Logf("MA498 file=%s n=%d repeat=%d reads=%d cpu_ns_op=%d wall_ns_op=%d alloc_B_op=%d allocs_op=%d gc=%d",
+							name, n, k, repeats, cpu.Nanoseconds()/int64(repeats), wall.Nanoseconds()/int64(repeats), (b.TotalAlloc-a.TotalAlloc)/uint64(repeats), (b.Mallocs-a.Mallocs)/uint64(repeats), b.NumGC-a.NumGC)
+					}
+				})
+			}
+		})
+	}
+}

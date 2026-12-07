@@ -1,0 +1,85 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func TestMA499ParquetZstdGeometry(t *testing.T) {
+	files := []string{filepath.Join(os.Getenv("MA492_DATA"), "har-16-zstd.parquet"),
+		filepath.Join(os.Getenv("MA492_DATA"), "har-128-zstd.parquet"),
+		filepath.Join(os.Getenv("MA492_DATA"), "har-561-zstd.parquet"),
+		"testing-harnesses/z3/parquetz3/testdata/pa_zstd_v1.parquet",
+		"testing-harnesses/z3/parquetz3/testdata/dd_zstd.parquet"}
+	for _, file := range files {
+		t.Run(filepath.Base(file), func(t *testing.T) {
+			data, e := os.ReadFile(file)
+			mustOK(t, e)
+			lim := repStructuredParquetLimits()
+			comps := map[repPQID][]byte{}
+			recipe, _, _, e := repPQEncode(bytes.NewReader(data), int64(len(data)), repPQOptions{Limits: lim, Target: 32 << 10},
+				func(_ string, id repPQID, p []byte) error { comps[id] = bytes.Clone(p); return nil })
+			mustOK(t, e)
+			r, e := repPQParseRecipe(recipe, lim)
+			mustOK(t, e)
+			var out bytes.Buffer
+			mustOK(t, repPQDecode(&out, recipe, func(id repPQID) ([]byte, error) { return comps[id], nil }, lim))
+			if !bytes.Equal(data, out.Bytes()) {
+				t.Fatal("original bytes differ")
+			}
+			var zpages, frames, modelFrames, eligible, winEqual, maxSpan, maxUnits, unitsSum, less64K int64
+			var blockSum int64
+			zlim := repPQNewCompressor(repPQCodecNone, lim).zstdLimits()
+			for _, s := range r.Segs {
+				if s.Comp != repPQCompZstd {
+					continue
+				}
+				raw := comps[r.digestAt(s.CompMember)]
+				n, h := repPQreadUv(raw)
+				if h <= 0 || n > uint64(len(raw)-h) {
+					t.Fatal("unexpected native frame recipe")
+				}
+				sk, e := repZSUnmarshal(raw[h:h+int(n)], zlim)
+				mustOK(t, e)
+				zpages++
+				units := int64(len(raw) - h - int(n))
+				unitsSum += units
+				maxUnits = max(maxUnits, units)
+				if units < 1<<16 {
+					less64K++
+				}
+				for _, f := range sk.Frames {
+					if f.Skippable {
+						continue
+					}
+					frames++
+					fh, e := repZSparseFrameHeader(f.Header, zlim)
+					mustOK(t, e)
+					var span int64
+					model := false
+					for _, b := range f.Blocks {
+						span += int64(b.DecLen)
+						model = model || b.Model
+					}
+					blockSum += int64(len(f.Blocks))
+					if !model {
+						continue
+					}
+					modelFrames++
+					maxSpan = max(maxSpan, span)
+					if span > 0 && span <= 128<<10 && span <= fh.window {
+						eligible++
+					}
+					if span == fh.window {
+						winEqual++
+					}
+				}
+			}
+			t.Logf("MA499 file=%s input=%x raw_recipe=%x zstd_pages=%d frames=%d blocks=%d model=%d small_model=%d equal_window=%d max_model_span=%d units_max=%d units_sum=%d units_lt64k=%d",
+				filepath.Base(file), sha256.Sum256(data), sha256.Sum256(recipe), zpages, frames, blockSum, modelFrames, eligible, winEqual, maxSpan, maxUnits, unitsSum, less64K)
+		})
+	}
+}

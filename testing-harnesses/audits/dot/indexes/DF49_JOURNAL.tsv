@@ -140,3 +140,5 @@ MA493-SELECTED	36ea4b07de673d3b83ed3a9653a993261e038876a8b42fcd75a88590460e7e68	
 MA496-RESULT	36ea4b07de673d3b83ed3a9653a993261e038876a8b42fcd75a88590460e7e68	four paired 1CPU placebo controls	27648 exact; 1024 V2 CPU -19.3pct vs alias -0.8pct median, Snappy flat	COMPLETE	../MA496/RESULT.md
 MA494-RESULT	9b347251d1ea277b1550d467ce665f6b9ac52ec7a6ab0e3de49fba6aea02ec47	physical parser and stream phase profile	10000 exact, 256KiB output buffering per 4KiB query	COMPLETE	../MA494/RESULT.md
 MA497-ACTIVE	9b347251d1ea277b1550d467ce665f6b9ac52ec7a6ab0e3de49fba6aea02ec47	partial stream allocation hint	exact first publication, end error and packet boundaries; wider performance queued	ACTIVE	../MA497/PLAN.md
+MA498-ACTIVE	9b347251d1ea277b1550d467ce665f6b9ac52ec7a6ab0e3de49fba6aea02ec47	physical nibble to whole output buffer sweep	MA497 vs existing normal, ring boundary and selected codec paths	ACTIVE	../MA498/PLAN.md
+MA499-ACTIVE	36ea4b07de673d3b83ed3a9653a993261e038876a8b42fcd75a88590460e7e68	native Parquet Zstd internal replay geometry	actual frame span, window, unit sizes and model classification	ACTIVE	../MA499/PLAN.md
