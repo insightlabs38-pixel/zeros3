@@ -1,6 +1,6 @@
 # F23 state
 
-Status: ACTIVE (claimed 2026-12-07T08:58:47Z). Run token e69c90d5a0ed027b3138ce7c35e68960. Lease-until 2026-12-07T09:43:47Z.
+Status: ACTIVE (checkpoint 2026-12-07T09:19:28Z). Run token e69c90d5a0ed027b3138ce7c35e68960. Lease-until 2026-12-07T10:04:28Z.
 Audit branch audit/df-f7-f14, directory testing-harnesses/audits/F23 only. No writes to research/next,
 main or audit/dot; no PRs.
 Parent: F22 close ed606ae96b738886c11876fad71e91198fee261b (COMPLETE).

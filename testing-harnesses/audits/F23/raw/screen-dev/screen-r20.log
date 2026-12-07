@@ -1,0 +1,19 @@
+r20 offload {"wall_s": 3.4848, "user_s": 0.265053, "sys_s": 0.151232, "maxrss_kb": 54944, "rc": 0, "cmd": "/home/user/bin/zeros3 remote offload"}
+{"labels": ["r20-offload"], "requests": 23, "verbs": {"PUT": 6, "HEAD": 5, "GET": 10, "POST": 2}, "status": {"200": 18, "206": 5}, "resp_bytes": 45573501, "req_bytes": 45122498, "conns": 2, "max_inflight": 2, "span_ms": 3452.2, "busy_ms": 3250.0, "range_sizes_top": [[38539, 1], [101477, 1], [111361, 1], [124150, 1]], "faults": {}}
+r20 recall {"wall_s": 33.9999, "user_s": 2.458357, "sys_s": 0.35525, "maxrss_kb": 22896, "rc": 0, "cmd": "/home/user/bin/zeros3 remote recall"}
+{"labels": ["r20-recall"], "requests": 1379, "verbs": {"GET": 1379}, "status": {"206": 1379}, "resp_bytes": 45062631, "req_bytes": 0, "conns": 1, "max_inflight": 1, "span_ms": 33963.7, "busy_ms": 31795.4, "range_sizes_top": [[32768, 1369], [32752, 5], [3976, 1], [4064, 1]], "faults": {}}
+r20 verifydeep {"wall_s": 9.2231, "user_s": 4.614269, "sys_s": 0.456821, "maxrss_kb": 119008, "rc": 0, "cmd": "/home/user/bin/zeros3 verify -store"}
+{"labels": ["r20-verifydeep"], "requests": 1132, "verbs": {"GET": 1132}, "status": {"206": 1132}, "resp_bytes": 84868982, "req_bytes": 0, "conns": 4, "max_inflight": 4, "span_ms": 8598.3, "busy_ms": 8586.8, "range_sizes_top": [[16384, 300], [32768, 244], [49152, 162], [262144, 151]], "faults": {}}
+r20 scrub {"wall_s": 2.5595, "user_s": 2.138455, "sys_s": 0.09075599999999999, "maxrss_kb": 27232, "rc": 0, "cmd": "/home/user/bin/zeros3 scrub -store"}
+{"labels": ["r20-scrub"], "requests": 48, "verbs": {"GET": 48}, "status": {"206": 48}, "resp_bytes": 45164064, "req_bytes": 0, "conns": 4, "max_inflight": 4, "span_ms": 2475.1, "busy_ms": 1572.6, "range_sizes_top": [[1048576, 37], [1048560, 5], [101433, 1], [4152, 1]], "faults": {}}
+r20 tiermove {"wall_s": 4.2656, "user_s": 2.167971, "sys_s": 0.132441, "maxrss_kb": 23412, "rc": 0, "cmd": "/home/user/bin/zeros3 tier move"}
+{"labels": ["r20-tiermove"], "requests": 47, "verbs": {"GET": 47}, "status": {"206": 47}, "resp_bytes": 45062631, "req_bytes": 0, "conns": 1, "max_inflight": 1, "span_ms": 4228.7, "busy_ms": 2700.7, "range_sizes_top": [[1048576, 37], [1048560, 5], [3976, 1], [4064, 1]], "faults": {}}
+zeros3: remote collect: remote collect refused: collection is on hold: legacy repository (5 payload objects before management): adopt unmanaged copies with `remote backup create -from COPY`, or state none exist with `remote manage -release-hold -confirm-no-unmanaged-copies`
+r20 collect {"wall_s": 0.0076, "user_s": 0.0, "sys_s": 0.008345, "maxrss_kb": 12896, "rc": 1, "cmd": "/home/user/bin/zeros3 remote collect"}
+{"labels": ["r20-collect"], "requests": 0, "verbs": {}, "status": {}, "resp_bytes": 0, "req_bytes": 0, "conns": 0, "max_inflight": 0, "span_ms": 0, "busy_ms": 0.0, "range_sizes_top": [], "faults": {}}
+zeros3: remote backup create: backup create: the store's repository is not managed (run `zeros3 remote manage -init`)
+r20 backup {"wall_s": 0.005, "user_s": 0.006016, "sys_s": 0.0, "maxrss_kb": 11488, "rc": 1, "cmd": "/home/user/bin/zeros3 remote backup"}
+{"labels": ["r20-backup"], "requests": 0, "verbs": {}, "status": {}, "resp_bytes": 0, "req_bytes": 0, "conns": 0, "max_inflight": 0, "span_ms": 0, "busy_ms": 0.0, "range_sizes_top": [], "faults": {}}
+zeros3: remote backup restore: backup: /home/user/f23w/t0/bk-r20 is not a completed managed backup: open /home/user/f23w/t0/bk-r20/BACKUP.json: no such file or directory
+r20 restore {"wall_s": 0.0048, "user_s": 0.0, "sys_s": 0.005519, "maxrss_kb": 11408, "rc": 1, "cmd": "/home/user/bin/zeros3 remote backup"}
+{"labels": ["r20-restore"], "requests": 0, "verbs": {}, "status": {}, "resp_bytes": 0, "req_bytes": 0, "conns": 0, "max_inflight": 0, "span_ms": 0, "busy_ms": 0.0, "range_sizes_top": [], "faults": {}}

@@ -1,0 +1,170 @@
+diff --git a/zeros3.go b/zeros3.go
+index b4423383..922f950a 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -42390,6 +42390,11 @@ func (r *remoteStore) fill(key string, size int64, pages []*remotePage, owned []
+ // readAt reads p at off of key (an object of size bytes) through the page
+ // cache, or with direct ranged GETs when cached is false or the cache is off.
+ func (r *remoteStore) readAt(key string, size int64, p []byte, off int64, cached bool) error {
++	return r.readAtCtx(context.Background(), key, size, p, off, cached)
++}
++
++// readAtCtx is readAt whose uncached GETs end when ctx does (F23 scan windows).
++func (r *remoteStore) readAtCtx(ctx context.Context, key string, size int64, p []byte, off int64, cached bool) error {
+ 	if len(p) == 0 {
+ 		return nil
+ 	}
+@@ -42399,7 +42404,7 @@ func (r *remoteStore) readAt(key string, size int64, p []byte, off int64, cached
+ 	if !cached || remoteCacheBytes <= 0 {
+ 		for done := int64(0); done < int64(len(p)); {
+ 			n := min(int64(len(p))-done, remoteMaxGetBytes)
+-			if err := r.getInto(context.Background(), key, size, off+done, [][]byte{p[done : done+n]}, nil); err != nil {
++			if err := r.getInto(ctx, key, size, off+done, [][]byte{p[done : done+n]}, nil); err != nil {
+ 				return err
+ 			}
+ 			done += n
+@@ -43020,7 +43025,7 @@ func registerRemoteDir(root, dir string, ents []os.DirEntry) {
+ var canonicalPackHeader = func() (h [packHeaderSize]byte) { putPackHeader(h[:]); return }()
+ 
+ // readAt overlays the remote body on the local stub (see the section comment).
+-func (b *remoteBody) readAt(local *os.File, p []byte, off int64, cached bool) (int, error) {
++func (b *remoteBody) readAt(ctx context.Context, local *os.File, p []byte, off int64, cached bool) (int, error) {
+ 	size := b.side.Size
+ 	if off < 0 {
+ 		return 0, errors.New("pack: negative offset")
+@@ -43046,7 +43051,7 @@ func (b *remoteBody) readAt(local *os.File, p []byte, off int64, cached bool) (i
+ 			st, err := remoteStoreFor(b.root)
+ 			if err == nil {
+ 				st.noteObject(b.side)
+-				err = st.readAt(b.side.Key, b.side.ObjectSize, seg[:k], b.side.Offset+at, cached)
++				err = st.readAtCtx(ctx, b.side.Key, b.side.ObjectSize, seg[:k], b.side.Offset+at, cached)
+ 			}
+ 			if err != nil {
+ 				return n, fmt.Errorf("pack %s: %w", b.side.ID, err)
+@@ -43070,6 +43075,98 @@ type packFile struct {
+ 	body   *remoteBody
+ 	cached bool  // body reads use the page cache (false for whole-pack scans)
+ 	pos    int64 // Read/Seek position of an overlaid file
++	// F23: a whole-pack scan (Read of an uncached overlaid file) reads the
++	// body in windows of remoteScanWindow bytes, one ranged GET each, and
++	// fetches the next window while the caller consumes the current one.
++	cur, next *scanWindow
++	cancel    context.CancelFunc
++	ctx       context.Context
++}
++
++// remoteScanWindow is the window of a sequential whole-pack scan (recall,
++// tier move, verify, scrub, parity): before F23 every caller buffer was its
++// own serial ranged GET (32 KiB under io.Copy), so a recall paid one round
++// trip per 32 KiB. Windows are at most remoteMaxGetBytes, so each is one GET;
++// a scan holds at most two windows (16 MiB) and two fan-out slots. 0 disables
++// windows (the pre-F23 path, kept as a control).
++var remoteScanWindow int64 = 8 << 20
++
++type scanWindow struct {
++	off  int64
++	data []byte
++	err  error
++	done chan struct{}
++}
++
++func (w *scanWindow) covers(pos int64) bool {
++	return w != nil && pos >= w.off && pos < w.off+int64(len(w.data))
++}
++
++// startWindow fetches [off, off+remoteScanWindow) of the overlaid pack (clipped to its size) in
++// the background; every byte still passes getInto's status, Content-Range and length checks, and
++// the scan's caller verifies the records as before.
++func (f *packFile) startWindow(off int64) *scanWindow {
++	if f.ctx == nil {
++		f.ctx, f.cancel = context.WithCancel(context.Background())
++	}
++	w := &scanWindow{off: off, data: make([]byte, min(remoteScanWindow, f.body.side.Size-off)), done: make(chan struct{})}
++	go func() {
++		defer close(w.done)
++		n, err := f.body.readAt(f.ctx, f.File, w.data, off, false)
++		if err == io.EOF && n == len(w.data) {
++			err = nil
++		}
++		w.err = err
++	}()
++	return w
++}
++
++// scanRead serves a sequential Read from the windows; a seek or a failed window starts over at pos.
++func (f *packFile) scanRead(p []byte) (int, error) {
++	if !f.cur.covers(f.pos) {
++		if f.next.covers(f.pos) {
++			f.cur, f.next = f.next, nil
++		} else {
++			f.dropWindows()
++			f.cur = f.startWindow(f.pos)
++		}
++	}
++	w := f.cur
++	<-w.done
++	if w.err != nil {
++		err := w.err
++		f.dropWindows()
++		return 0, err
++	}
++	if end := w.off + int64(len(w.data)); f.next == nil && end < f.body.side.Size {
++		f.next = f.startWindow(end)
++	}
++	n := copy(p, w.data[f.pos-w.off:])
++	f.pos += int64(n)
++	return n, nil
++}
++
++// dropWindows abandons the windows: an in-flight GET is cancelled and waited for, so no request,
++// buffer or goroutine outlives the scan.
++func (f *packFile) dropWindows() {
++	if f.cur == nil && f.next == nil {
++		return
++	}
++	if f.cancel != nil {
++		f.cancel()
++	}
++	for _, w := range []*scanWindow{f.cur, f.next} {
++		if w != nil {
++			<-w.done
++		}
++	}
++	f.cur, f.next, f.ctx, f.cancel = nil, nil, nil, nil
++}
++
++// Close abandons any scan windows, then closes the file.
++func (f *packFile) Close() error {
++	f.dropWindows()
++	return f.File.Close()
+ }
+ 
+ // openPack opens a pack for record reads; openPackScan for reading it whole.
+@@ -43088,7 +43185,7 @@ func (f *packFile) ReadAt(p []byte, off int64) (int, error) {
+ 	if f.body == nil {
+ 		return f.File.ReadAt(p, off)
+ 	}
+-	return f.body.readAt(f.File, p, off, f.cached)
++	return f.body.readAt(context.Background(), f.File, p, off, f.cached)
+ }
+ 
+ // refetch handles remote bytes in buf (read at off) that failed verification:
+@@ -43099,7 +43196,7 @@ func (f *packFile) refetch(buf []byte, off int64, ok func() bool) bool {
+ 		return false
+ 	}
+ 	f.invalidate(off, int64(len(buf)))
+-	if _, err := f.body.readAt(f.File, buf, off, false); err != nil {
++	if _, err := f.body.readAt(context.Background(), f.File, buf, off, false); err != nil {
+ 		return false
+ 	}
+ 	return ok()
+@@ -43123,6 +43220,9 @@ func (f *packFile) Read(p []byte) (int, error) {
+ 	if len(p) > 0 && f.pos >= f.body.side.Size {
+ 		return 0, io.EOF
+ 	}
++	if !f.cached && remoteScanWindow > 0 && len(p) > 0 {
++		return f.scanRead(p)
++	}
+ 	n, err := f.ReadAt(p, f.pos)
+ 	f.pos += int64(n)
+ 	if err == io.EOF && n > 0 {
