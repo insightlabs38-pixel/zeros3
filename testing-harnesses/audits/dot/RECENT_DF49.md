@@ -23,4 +23,6 @@ Apply only [MA457's four-byte match prefix gate](MA457/ma457-prefix.patch), SHA-
 
 Apply [MA463's bounded model-history patch](MA463/ma463-span-bounded-prev.patch) to the qualified prefix build. Result SHA-256 0d69ece0beb2c0d2e8d69f45fa8becda518a4a2629606f4eb250e052e66840c0. It includes MA461's bounded initialization, so do not apply that patch too. See [forward verification](MA463/SELECTED.md). The alternate FSE tables and backward state scan are not included.
 
-Apply [MA466's inferred Parquet dictionary map reuse](MA466/ma466-reuse-parquet-dict-index.patch) on the bounded Zstandard build. Result SHA-256 de3969ade65d8f0078831c3d54578b039af57363a6c0d5c30521f93d4e2e10c8. See [native selection](MA466/SELECTED.md). Do not apply the optional final-page, scratch-buffer, bit-unpack or metadata-cache patches as part of this chain.
+Apply [MA466's inferred Parquet dictionary map reuse](MA466/ma466-reuse-parquet-dict-index.patch) on the bounded Zstandard build. Result SHA-256 de3969ade65d8f0078831c3d54578b039af57363a6c0d5c30521f93d4e2e10c8. See [native selection](MA466/SELECTED.md). Apply the narrow page assembly below. The wider final-page, scratch-buffer, bit-unpack and metadata-cache candidates remain out of this chain.
+
+Apply only [MA465 raw-only final assembly](MA465/ma465-raw-only-page-finish.patch). The exact overlay SHA-256 is `4933718c3f6f808dfe9ee8b515bc6a6aca34ab7debba6897d42fed76c483d131`; see [qualification](MA465/SELECTED.md). Do not apply the broader MA465 or MA470 variants.

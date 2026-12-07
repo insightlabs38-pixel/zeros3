@@ -78,3 +78,4 @@ MA472-DENSE	0d69ece0beb2c0d2e8d69f45fa8becda518a4a2629606f4eb250e052e66840c0	eli
 MA474-ACTIVE	de3969ade65d8f0078831c3d54578b039af57363a6c0d5c30521f93d4e2e10c8	wide Parquet parser reserve	presize the column arrays on plausible wire; cold A/B queued	ACTIVE	../MA474/PLAN.md
 MA475-ACTIVE	de3969ade65d8f0078831c3d54578b039af57363a6c0d5c30521f93d4e2e10c8	seek predecessor ring geometry	remove guard band only for bounded native spans; rank/reader proof queued	ACTIVE	../MA475/PLAN.md
 LR249-ACTIVE	libzstd-1.5.7	standalone dictionaries from prior frames	amortize a tiny independently stored dictionary under cold per-frame and expiry bounds	ACTIVE	../LR249/PLAN.md
+MA465-RAW-SELECTED	4933718c3f6f808dfe9ee8b515bc6a6aca34ab7debba6897d42fed76c483d131	uncompressed Parquet final page assembly	360 native pages, exact whole/ranges, race/vet/standalone; stable 13-14pct fewer allocated bytes on two plain cases	SELECTED	../MA465/SELECTED.md
