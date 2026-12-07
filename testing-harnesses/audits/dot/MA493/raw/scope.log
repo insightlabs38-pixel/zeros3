@@ -1,0 +1,16 @@
+=== RUN   TestMA493MemoScope
+=== RUN   TestMA493MemoScope/parquetz3/wide-16-i32.parquet
+    ma493_header_memo_test.go:45: header metadata objects: 16 for 16 pages
+=== RUN   TestMA493MemoScope/parquetz3/wide-128-i32.parquet
+    ma493_header_memo_test.go:45: header metadata objects: 1 for 128 pages
+=== RUN   TestMA493MemoScope/parquetz3/wide-1024-i32.parquet
+    ma493_header_memo_test.go:45: header metadata objects: 1 for 1024 pages
+=== RUN   TestMA493MemoScope/parquetz3/pa_zstd_v1.parquet
+    ma493_header_memo_test.go:45: header metadata objects: 45 for 45 pages
+--- PASS: TestMA493MemoScope (0.13s)
+    --- PASS: TestMA493MemoScope/parquetz3/wide-16-i32.parquet (0.00s)
+    --- PASS: TestMA493MemoScope/parquetz3/wide-128-i32.parquet (0.00s)
+    --- PASS: TestMA493MemoScope/parquetz3/wide-1024-i32.parquet (0.02s)
+    --- PASS: TestMA493MemoScope/parquetz3/pa_zstd_v1.parquet (0.11s)
+PASS
+ok  	zeros3	0.138s

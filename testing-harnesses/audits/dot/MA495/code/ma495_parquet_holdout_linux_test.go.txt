@@ -1,0 +1,99 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"errors"
+	"os"
+	"path/filepath"
+	"runtime"
+	"runtime/debug"
+	"testing"
+	"time"
+)
+
+func TestMA495IndependentWideParquet(t *testing.T) {
+	dataDir := os.Getenv("MA495_DATA")
+	if dataDir == "" {
+		t.Skip("set MA495_DATA to pinned GIS parquet fixtures")
+	}
+	files, e := filepath.Glob(filepath.Join(dataDir, "gisette-*.parquet"))
+	mustOK(t, e)
+	if len(files) != 7 {
+		t.Fatal("expected seven pinned files")
+	}
+	for _, file := range files {
+		name := filepath.Base(file)
+		t.Run(name, func(t *testing.T) {
+			p, e := os.ReadFile(file)
+			mustOK(t, e)
+			l := newAuthLab(t)
+			l.put(name, p)
+			root, _, e := l.s.repConstructAt(l.man(name), nil, nil, 0, true)
+			if errors.Is(e, errRepLimit) {
+				t.Logf("MA495 excluded file=%s input=%x nativeLimit=%v", name, sha256.Sum256(p), e)
+				t.Skip(e)
+			}
+			mustOK(t, e)
+			src := l.s.newRepSource(root.Descs, nil)
+			call, e := (&repEnv{Limits: repProdLimits, Src: src}).open(root.Rep)
+			src.close()
+			mustOK(t, e)
+			if call.Rep.Kind != repKindParquet {
+				t.Logf("MA495 excluded file=%s input=%x nativeKind=%d", name, sha256.Sum256(p), call.Rep.Kind)
+				t.Skip("not an ordinary native Parquet representation")
+			}
+			t.Logf("MA495 input=%x rep=%x recipe=%x bytes=%d file=%s", sha256.Sum256(p), root.Rep, sha256.Sum256(call.Rep.Recipe), len(p), name)
+			end := int64(len(p) - 4096)
+			if end <= 0 {
+				t.Fatal("invalid fixture size")
+			}
+			// Point ranges at all three zones; none of these ranges spans the file.
+			read := func(i int) {
+				off := int64(i*110351) % (end + 1)
+				switch i % 4 {
+				case 1:
+					off = 0
+				case 2:
+					off = end
+				case 3:
+					off = end / 2
+				}
+				got, e := seekRead(nil, l.s, root, off, 4096)
+				if e != nil || !bytes.Equal(got, p[off:off+4096]) {
+					t.Fatalf("different physical range %d: %v", off, e)
+				}
+			}
+			for i := 0; i < 4; i++ {
+				read(i)
+			}
+			for _, mode := range []string{"ordinary", "noGC"} {
+				for r := 0; r < 4; r++ {
+					runtime.GC()
+					func() {
+						previous := debug.SetGCPercent(72)
+						if mode == "noGC" {
+							debug.SetGCPercent(-1)
+						}
+						defer debug.SetGCPercent(previous)
+						var a, b runtime.MemStats
+						const n = 72
+						runtime.ReadMemStats(&a)
+						c0, t0 := ma483CPU(t), time.Now()
+						for i := 0; i < n; i++ {
+							read(i)
+						}
+						cpu, wall := ma483CPU(t)-c0, time.Since(t0)
+						runtime.ReadMemStats(&b)
+						gc := b.NumGC - a.NumGC
+						if mode == "noGC" && gc != 0 {
+							t.Fatal("collection in noGC group")
+						}
+						t.Logf("MA495 file=%s mode=%s repeat=%d reads=%d cpu_ns_op=%d wall_ns_op=%d allocation_B_op=%d allocs_op=%d gc=%d",
+							name, mode, r, n, cpu.Nanoseconds()/n, wall.Nanoseconds()/n, (b.TotalAlloc-a.TotalAlloc)/n, (b.Mallocs-a.Mallocs)/n, gc)
+					}()
+				}
+			}
+		})
+	}
+}
