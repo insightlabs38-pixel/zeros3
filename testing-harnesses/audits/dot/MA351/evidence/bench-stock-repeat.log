@@ -1,0 +1,65 @@
+round=0 arm=stock-repeat
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA351RawStageProof/256/implicit-2         	     537	    162852 ns/op	  578451 B/op	      25 allocs/op
+BenchmarkMA351RawStageProof/256/borrowed-2         	     669	    127757 ns/op	  564872 B/op	      24 allocs/op
+BenchmarkMA351RawStageProof/4096/implicit-2        	      87	    864026 ns/op	 1410304 B/op	      28 allocs/op
+BenchmarkMA351RawStageProof/4096/borrowed-2        	      85	    836673 ns/op	 1377488 B/op	      27 allocs/op
+BenchmarkMA351RawStageProof/65536/implicit-2       	      10	   6923700 ns/op	 2443440 B/op	      32 allocs/op
+BenchmarkMA351RawStageProof/65536/borrowed-2       	      10	   6989075 ns/op	 2410635 B/op	      31 allocs/op
+BenchmarkMA351RawStageProof/native/implicit-2      	       7	  11125712 ns/op	 2444448 B/op	      33 allocs/op
+BenchmarkMA351RawStageProof/native/borrowed-2      	       7	  12457545 ns/op	 2411696 B/op	      32 allocs/op
+PASS
+round=1 arm=stock-repeat
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA351RawStageProof/256/implicit-2         	     399	    195578 ns/op	  578455 B/op	      25 allocs/op
+BenchmarkMA351RawStageProof/256/borrowed-2         	     398	    183288 ns/op	  564872 B/op	      24 allocs/op
+BenchmarkMA351RawStageProof/4096/implicit-2        	     100	    927951 ns/op	 1410291 B/op	      28 allocs/op
+BenchmarkMA351RawStageProof/4096/borrowed-2        	     100	    970331 ns/op	 1377521 B/op	      27 allocs/op
+BenchmarkMA351RawStageProof/65536/implicit-2       	       3	  50279519 ns/op	 2443429 B/op	      32 allocs/op
+BenchmarkMA351RawStageProof/65536/borrowed-2       	       6	  11170853 ns/op	 2410624 B/op	      31 allocs/op
+BenchmarkMA351RawStageProof/native/implicit-2      	       5	  13188440 ns/op	 2444448 B/op	      33 allocs/op
+BenchmarkMA351RawStageProof/native/borrowed-2      	       7	  11912950 ns/op	 2411680 B/op	      32 allocs/op
+PASS
+round=2 arm=stock-repeat
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA351RawStageProof/256/implicit-2         	     561	    153221 ns/op	  578450 B/op	      25 allocs/op
+BenchmarkMA351RawStageProof/256/borrowed-2         	     405	    202790 ns/op	  564872 B/op	      24 allocs/op
+BenchmarkMA351RawStageProof/4096/implicit-2        	      62	   1247063 ns/op	 1410280 B/op	      28 allocs/op
+BenchmarkMA351RawStageProof/4096/borrowed-2        	      75	   1292011 ns/op	 1377584 B/op	      27 allocs/op
+BenchmarkMA351RawStageProof/65536/implicit-2       	       9	   7851331 ns/op	 2443498 B/op	      32 allocs/op
+BenchmarkMA351RawStageProof/65536/borrowed-2       	      10	  10819643 ns/op	 2410816 B/op	      31 allocs/op
+BenchmarkMA351RawStageProof/native/implicit-2      	       6	  13379600 ns/op	 2444933 B/op	      34 allocs/op
+BenchmarkMA351RawStageProof/native/borrowed-2      	       6	  12370085 ns/op	 2411680 B/op	      32 allocs/op
+PASS
+round=3 arm=stock-repeat
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA351RawStageProof/256/implicit-2         	      61	   2210143 ns/op	  578535 B/op	      25 allocs/op
+BenchmarkMA351RawStageProof/256/borrowed-2         	     100	    778239 ns/op	  564874 B/op	      24 allocs/op
+BenchmarkMA351RawStageProof/4096/implicit-2        	      79	   1086983 ns/op	 1410314 B/op	      28 allocs/op
+BenchmarkMA351RawStageProof/4096/borrowed-2        	      73	   1184304 ns/op	 1377579 B/op	      27 allocs/op
+BenchmarkMA351RawStageProof/65536/implicit-2       	       9	   9165592 ns/op	 2443392 B/op	      32 allocs/op
+BenchmarkMA351RawStageProof/65536/borrowed-2       	      10	   8710973 ns/op	 2410624 B/op	      31 allocs/op
+BenchmarkMA351RawStageProof/native/implicit-2      	       6	  12037948 ns/op	 2444448 B/op	      33 allocs/op
+BenchmarkMA351RawStageProof/native/borrowed-2      	       7	  10490578 ns/op	 2411680 B/op	      32 allocs/op
+PASS
+round=4 arm=stock-repeat
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA351RawStageProof/256/implicit-2         	     327	    199396 ns/op	  578457 B/op	      25 allocs/op
+BenchmarkMA351RawStageProof/256/borrowed-2         	     418	    215244 ns/op	  564872 B/op	      24 allocs/op
+BenchmarkMA351RawStageProof/4096/implicit-2        	      92	    969429 ns/op	 1410301 B/op	      28 allocs/op
+BenchmarkMA351RawStageProof/4096/borrowed-2        	      85	   1066614 ns/op	 1377474 B/op	      27 allocs/op
+BenchmarkMA351RawStageProof/65536/implicit-2       	      10	   8297760 ns/op	 2443584 B/op	      32 allocs/op
+BenchmarkMA351RawStageProof/65536/borrowed-2       	      10	   8505456 ns/op	 2410624 B/op	      31 allocs/op
+BenchmarkMA351RawStageProof/native/implicit-2      	       6	  10878012 ns/op	 2444448 B/op	      33 allocs/op
+BenchmarkMA351RawStageProof/native/borrowed-2      	       6	  11214239 ns/op	 2411680 B/op	      32 allocs/op
+PASS

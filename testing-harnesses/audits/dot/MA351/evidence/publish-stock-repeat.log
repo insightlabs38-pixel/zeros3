@@ -1,0 +1,36 @@
+round=0 arm=stock-repeat
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA351PublishNative-2   	       3	  52640324 ns/op	10575312 B/op	     120 allocs/op
+PASS
+round=1 arm=stock-repeat
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA351PublishNative-2   	       3	  40974829 ns/op	10575312 B/op	     120 allocs/op
+PASS
+round=2 arm=stock-repeat
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA351PublishNative-2   	       3	  34699205 ns/op	10575498 B/op	     122 allocs/op
+PASS
+round=3 arm=stock-repeat
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA351PublishNative-2   	       3	  35815287 ns/op	10575573 B/op	     122 allocs/op
+PASS
+round=4 arm=stock-repeat
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA351PublishNative-2   	       3	  36261041 ns/op	10575637 B/op	     124 allocs/op
+PASS
+round=5 arm=stock-repeat
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA351PublishNative-2   	       3	  34818179 ns/op	10573320 B/op	     119 allocs/op
+PASS

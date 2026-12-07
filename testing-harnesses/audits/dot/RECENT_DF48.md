@@ -20,3 +20,5 @@
 - MA348 verifies full buffered slabs with one serial CRC update while parsing rows in the original order. Raw selected SHA-256 1893773d977f5b3d6c954278a04eaf476b27fe6d330dd5a92f8791af34221c70. Apply [MA348](MA348/patches/selected.patch) after MA347.
 
 - MA350 uses spare ordinal bits as a tag filter; full digest equality is still required. Raw selected SHA-256 815098cc0fd0312950d45ce03ec629c0d39c7a16e58e957495e08af69086a447. Apply [MA350](MA350/patches/selected.patch) after MA348.
+
+- MA351 removes a duplicate explicit metadata reread only for private finalized raw stages with an implicit index. Raw selected SHA-256 8895279fdaf4d87aee6f4948236991a852afd8092586cca5d5ce8a9665016522. Apply [MA351](MA351/patches/selected.patch) after MA350.

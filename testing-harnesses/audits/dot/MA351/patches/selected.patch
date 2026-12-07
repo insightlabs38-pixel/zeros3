@@ -1,0 +1,92 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -3945,53 +3945,49 @@
+ 	if info.size != footerOff+packFooterSize {
+ 		return info, errors.New("pack: staged file length is wrong")
+ 	}
+-	if index != nil && len(index) != indexBytes {
+-		return info, errors.New("pack: staged index disagrees with the records written")
+-	}
+-	const indexRows = (32 << 10) / packIndexEntrySize
+-	scratch := make([]byte, max(packFooterSize, min(indexBytes, indexRows*packIndexEntrySize)))
+-	checkFixed := func(name string, off int64, want []byte) error {
+-		have := scratch[:len(want)]
+-		if _, err := f.ReadAt(have, off); err != nil {
+-			return fmt.Errorf("pack: re-reading staged %s: %w", name, err)
++	// Without a second writer buffer, the ledger scan already compared
++	// every decoded field to the expected row and checked canonical framing,
++	// reserved bytes, the complete index CRC, and the expected footer digest.
++	// These fields uniquely determine the raw header, index, and footer.
++	// When a writer supplies encoded bytes, independently compare that
++	// particular buffer as well. Every payload is still verified below.
++	if index != nil {
++		if len(index) != indexBytes {
++			return info, errors.New("pack: staged index disagrees with the records written")
+ 		}
+-		if !bytes.Equal(have, want) {
+-			return fmt.Errorf("pack: staged %s differs from what was written", name)
++		const indexRows = (32 << 10) / packIndexEntrySize
++		scratch := make([]byte, max(packFooterSize, min(indexBytes, indexRows*packIndexEntrySize)))
++		checkFixed := func(name string, off int64, want []byte) error {
++			have := scratch[:len(want)]
++			if _, err := f.ReadAt(have, off); err != nil {
++				return fmt.Errorf("pack: re-reading staged %s: %w", name, err)
++			}
++			if !bytes.Equal(have, want) {
++				return fmt.Errorf("pack: staged %s differs from what was written", name)
++			}
++			return nil
+ 		}
+-		return nil
+-	}
+-	var header [packHeaderSize]byte
+-	putPackHeader(header[:])
+-	if err := checkFixed("header", 0, header[:]); err != nil {
+-		return info, err
+-	}
+-	var encoded []byte
+-	if index == nil {
+-		encoded = make([]byte, min(indexBytes, indexRows*packIndexEntrySize))
+-	}
+-	var crc uint32
+-	for lo := 0; lo < len(entries); lo += indexRows {
+-		hi := min(len(entries), lo+indexRows)
+-		from, to := lo*packIndexEntrySize, hi*packIndexEntrySize
+-		var want []byte
+-		if index != nil {
+-			want = index[from:to]
+-		} else {
+-			want = encoded[:to-from]
+-			for i := lo; i < hi; i++ {
+-				putPackIndexEntry(want[(i-lo)*packIndexEntrySize:], entries[i])
++		var header [packHeaderSize]byte
++		putPackHeader(header[:])
++		if err := checkFixed("header", 0, header[:]); err != nil {
++			return info, err
++		}
++		var crc uint32
++		for lo := 0; lo < len(entries); lo += indexRows {
++			hi := min(len(entries), lo+indexRows)
++			from, to := lo*packIndexEntrySize, hi*packIndexEntrySize
++			want := index[from:to]
++			crc = crc32.Update(crc, packCRC, want)
++			if err := checkFixed("index", int64(indexOff)+int64(from), want); err != nil {
++				return info, err
+ 			}
+ 		}
+-		crc = crc32.Update(crc, packCRC, want)
+-		if err := checkFixed("index", int64(indexOff)+int64(from), want); err != nil {
++		var footer [packFooterSize]byte
++		putPackFooter(footer[:], uint64(len(entries)), indexOff, bodySHA, crc)
++		if err := checkFixed("footer", footerOff, footer[:]); err != nil {
+ 			return info, err
+ 		}
+ 	}
+-	var footer [packFooterSize]byte
+-	putPackFooter(footer[:], uint64(len(entries)), indexOff, bodySHA, crc)
+-	if err := checkFixed("footer", footerOff, footer[:]); err != nil {
+-		return info, err
+-	}
+ 
+ 	// Record runs of about verifyRunBytes, claimed by a few goroutines.
+ 	const verifyRunBytes = 256 << 10

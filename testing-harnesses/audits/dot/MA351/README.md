@@ -1,0 +1,9 @@
+# MA351: Reuse exact metadata proof for finalized private raw stages
+
+**Selected on MA350 for the implicit on-disk index only.** The initial scan on the same private staged file already checks canonical pack/index/footer fields, layout and agreement with the writer's expected digest. For raw-only packs, the record pass still checks every header and every payload hash. Avoid separately rereading canonical metadata in that specific arm. An explicit borrowed index keeps its independent on-disk comparison. Other codecs retain their original proof path. This relies on a finalized, privately owned stage, not on concurrent mutation detection; no durability claim changes.
+
+The 65,536-row native raw pack's isolated proof median was 12.68/10.39/12.04 ms stock/selected/stock-repeat, while allocations rose 2.379→2.444 MB. The 4,096-row result was mixed. In six matched real native publication copies, medians were 41.14/34.83/36.04 ms. Copying/setup are outside the timer; ID, record count and first/last CAS lengths are checked. This suggests a narrower proof saving, not robust end-to-end latency improvement.
+
+Generated exact controls exercised both index ownership modes and structural/native payload failures. The full-package compiler was originally killed before tests; the composed source passed focused race/exact tests, standalone vet/build, and a separate native publication smoke test against the same 65,536-row pack. The original interruption is retained, not described as a runtime failure.
+
+Apply selected.patch after MA350 (815098cc0fd0312950d45ce03ec629c0d39c7a16e58e957495e08af69086a447). Result 8895279fdaf4d87aee6f4948236991a852afd8092586cca5d5ce8a9665016522. The independent MA348 comparison is isolated.patch. Build the three test files with zeros3.go, set MA347_NATIVE_PACK from the MA344 generator, and run TestMA351 and the two MA351 benchmarks. Do not use an externally mutable stage to test publication.

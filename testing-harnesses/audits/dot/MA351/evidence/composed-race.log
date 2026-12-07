@@ -1,0 +1,52 @@
+=== RUN   TestMA347PackLayoutExact
+=== RUN   TestMA347PackLayoutExact/0/-1
+=== RUN   TestMA347PackLayoutExact/0/-1#01
+=== RUN   TestMA347PackLayoutExact/1/-1
+=== RUN   TestMA347PackLayoutExact/255/-1
+=== RUN   TestMA347PackLayoutExact/255/254
+=== RUN   TestMA347PackLayoutExact/256/-1
+=== RUN   TestMA347PackLayoutExact/256/255
+=== RUN   TestMA347PackLayoutExact/257/-1
+=== RUN   TestMA347PackLayoutExact/257/256
+=== RUN   TestMA347PackLayoutExact/512/-1
+=== RUN   TestMA347PackLayoutExact/512/511
+=== RUN   TestMA347PackLayoutExact/4096/-1
+=== RUN   TestMA347PackLayoutExact/4096/4095
+=== RUN   TestMA347PackLayoutExact/65536/-1
+=== RUN   TestMA347PackLayoutExact/65536/65535
+--- PASS: TestMA347PackLayoutExact (0.36s)
+    --- PASS: TestMA347PackLayoutExact/0/-1 (0.00s)
+    --- PASS: TestMA347PackLayoutExact/0/-1#01 (0.00s)
+    --- PASS: TestMA347PackLayoutExact/1/-1 (0.00s)
+    --- PASS: TestMA347PackLayoutExact/255/-1 (0.00s)
+    --- PASS: TestMA347PackLayoutExact/255/254 (0.00s)
+    --- PASS: TestMA347PackLayoutExact/256/-1 (0.00s)
+    --- PASS: TestMA347PackLayoutExact/256/255 (0.00s)
+    --- PASS: TestMA347PackLayoutExact/257/-1 (0.00s)
+    --- PASS: TestMA347PackLayoutExact/257/256 (0.00s)
+    --- PASS: TestMA347PackLayoutExact/512/-1 (0.00s)
+    --- PASS: TestMA347PackLayoutExact/512/511 (0.00s)
+    --- PASS: TestMA347PackLayoutExact/4096/-1 (0.01s)
+    --- PASS: TestMA347PackLayoutExact/4096/4095 (0.01s)
+    --- PASS: TestMA347PackLayoutExact/65536/-1 (0.17s)
+    --- PASS: TestMA347PackLayoutExact/65536/65535 (0.14s)
+=== RUN   TestMA351RawStageProof
+=== RUN   TestMA351RawStageProof/header-magic
+=== RUN   TestMA351RawStageProof/header-reserved
+=== RUN   TestMA351RawStageProof/record-header
+=== RUN   TestMA351RawStageProof/payload
+=== RUN   TestMA351RawStageProof/late-payload
+=== RUN   TestMA351RawStageProof/index-last-reserved
+=== RUN   TestMA351RawStageProof/index-digest
+=== RUN   TestMA351RawStageProof/footer-CRC
+--- PASS: TestMA351RawStageProof (0.10s)
+    --- PASS: TestMA351RawStageProof/header-magic (0.00s)
+    --- PASS: TestMA351RawStageProof/header-reserved (0.00s)
+    --- PASS: TestMA351RawStageProof/record-header (0.01s)
+    --- PASS: TestMA351RawStageProof/payload (0.01s)
+    --- PASS: TestMA351RawStageProof/late-payload (0.02s)
+    --- PASS: TestMA351RawStageProof/index-last-reserved (0.01s)
+    --- PASS: TestMA351RawStageProof/index-digest (0.01s)
+    --- PASS: TestMA351RawStageProof/footer-CRC (0.00s)
+PASS
+ok  	command-line-arguments	1.467s
