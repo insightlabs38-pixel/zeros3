@@ -1,0 +1,52 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA466ReplayEffects/pa_snappy_v1.parquet/whole   	      30	   3625491 ns/op	  38.64 MB/s	 4065076 B/op	   17973 allocs/op
+BenchmarkMA466ReplayEffects/pa_snappy_v1.parquet/whole   	      32	   3555878 ns/op	  39.40 MB/s	 4065079 B/op	   17973 allocs/op
+BenchmarkMA466ReplayEffects/pa_snappy_v1.parquet/dictionary-ranges         	      45	   2919671 ns/op	 3311391 B/op	   19007 allocs/op
+BenchmarkMA466ReplayEffects/pa_snappy_v1.parquet/dictionary-ranges         	      43	   2872915 ns/op	 3311390 B/op	   19007 allocs/op
+BenchmarkMA466ReplayEffects/pa_rg500.parquet/whole                         	      34	   3867141 ns/op	  37.08 MB/s	 3841078 B/op	   19803 allocs/op
+BenchmarkMA466ReplayEffects/pa_rg500.parquet/whole                         	      33	   3707028 ns/op	  38.68 MB/s	 3841076 B/op	   19803 allocs/op
+BenchmarkMA466ReplayEffects/pa_rg500.parquet/dictionary-ranges             	      86	   1665407 ns/op	 1771897 B/op	   10826 allocs/op
+BenchmarkMA466ReplayEffects/pa_rg500.parquet/dictionary-ranges             	      82	   1741524 ns/op	 1771898 B/op	   10826 allocs/op
+BenchmarkMA466ReplayEffects/dd_none.parquet/whole                          	     121	    982286 ns/op	 167.99 MB/s	 1568924 B/op	     700 allocs/op
+BenchmarkMA466ReplayEffects/dd_none.parquet/whole                          	     100	   1018232 ns/op	 162.06 MB/s	 1568925 B/op	     700 allocs/op
+BenchmarkMA466ReplayEffects/dd_none.parquet/dictionary-ranges              	     412	    300018 ns/op	  419569 B/op	     444 allocs/op
+BenchmarkMA466ReplayEffects/dd_none.parquet/dictionary-ranges              	     408	    305508 ns/op	  419569 B/op	     444 allocs/op
+BenchmarkMA466ReplayEffects/dd_snappy.parquet/whole                        	      37	   3371004 ns/op	  36.82 MB/s	 2879090 B/op	   72870 allocs/op
+BenchmarkMA466ReplayEffects/dd_snappy.parquet/whole                        	      40	   3094519 ns/op	  40.11 MB/s	 2879089 B/op	   72870 allocs/op
+BenchmarkMA466ReplayEffects/dd_snappy.parquet/dictionary-ranges            	     302	    392375 ns/op	  616785 B/op	    1135 allocs/op
+BenchmarkMA466ReplayEffects/dd_snappy.parquet/dictionary-ranges            	     241	   2044687 ns/op	  616784 B/op	    1135 allocs/op
+BenchmarkMA466ReplayEffects/dd_zstd.parquet/whole                          	      13	   9155785 ns/op	   9.74 MB/s	39231305 B/op	    2817 allocs/op
+BenchmarkMA466ReplayEffects/dd_zstd.parquet/whole                          	      10	  11810805 ns/op	   7.55 MB/s	39231305 B/op	    2817 allocs/op
+BenchmarkMA466ReplayEffects/dd_zstd.parquet/dictionary-ranges              	     164	    726677 ns/op	 3538608 B/op	     647 allocs/op
+BenchmarkMA466ReplayEffects/dd_zstd.parquet/dictionary-ranges              	     163	    727657 ns/op	 3538608 B/op	     647 allocs/op
+PASS
+ok  	zeros3	3.000s
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA466ReplayEffects/pa_snappy_v1.parquet/whole   	      33	   3646524 ns/op	  38.42 MB/s	 4065077 B/op	   17973 allocs/op
+BenchmarkMA466ReplayEffects/pa_snappy_v1.parquet/whole   	      36	   3631534 ns/op	  38.58 MB/s	 4065078 B/op	   17973 allocs/op
+BenchmarkMA466ReplayEffects/pa_snappy_v1.parquet/dictionary-ranges         	      42	  10983769 ns/op	 3311389 B/op	   19007 allocs/op
+BenchmarkMA466ReplayEffects/pa_snappy_v1.parquet/dictionary-ranges         	      34	   3034871 ns/op	 3311389 B/op	   19007 allocs/op
+BenchmarkMA466ReplayEffects/pa_rg500.parquet/whole                         	      26	   4079603 ns/op	  35.15 MB/s	 3841078 B/op	   19803 allocs/op
+BenchmarkMA466ReplayEffects/pa_rg500.parquet/whole                         	      34	   3727458 ns/op	  38.47 MB/s	 3841076 B/op	   19803 allocs/op
+BenchmarkMA466ReplayEffects/pa_rg500.parquet/dictionary-ranges             	      80	   1672293 ns/op	 1771897 B/op	   10826 allocs/op
+BenchmarkMA466ReplayEffects/pa_rg500.parquet/dictionary-ranges             	      75	   1619237 ns/op	 1771896 B/op	   10826 allocs/op
+BenchmarkMA466ReplayEffects/dd_none.parquet/whole                          	     120	   1002739 ns/op	 164.57 MB/s	 1568925 B/op	     700 allocs/op
+BenchmarkMA466ReplayEffects/dd_none.parquet/whole                          	     122	    977335 ns/op	 168.84 MB/s	 1568926 B/op	     700 allocs/op
+BenchmarkMA466ReplayEffects/dd_none.parquet/dictionary-ranges              	     394	    299812 ns/op	  419569 B/op	     444 allocs/op
+BenchmarkMA466ReplayEffects/dd_none.parquet/dictionary-ranges              	     384	    315425 ns/op	  419569 B/op	     444 allocs/op
+BenchmarkMA466ReplayEffects/dd_snappy.parquet/whole                        	      39	   3076052 ns/op	  40.35 MB/s	 2879090 B/op	   72870 allocs/op
+BenchmarkMA466ReplayEffects/dd_snappy.parquet/whole                        	      40	   3095340 ns/op	  40.10 MB/s	 2879091 B/op	   72870 allocs/op
+BenchmarkMA466ReplayEffects/dd_snappy.parquet/dictionary-ranges            	     319	    396169 ns/op	  616785 B/op	    1135 allocs/op
+BenchmarkMA466ReplayEffects/dd_snappy.parquet/dictionary-ranges            	     273	    426293 ns/op	  616784 B/op	    1135 allocs/op
+BenchmarkMA466ReplayEffects/dd_zstd.parquet/whole                          	      12	  10266657 ns/op	   8.68 MB/s	39231305 B/op	    2817 allocs/op
+BenchmarkMA466ReplayEffects/dd_zstd.parquet/whole                          	      12	   9305918 ns/op	   9.58 MB/s	39231305 B/op	    2817 allocs/op
+BenchmarkMA466ReplayEffects/dd_zstd.parquet/dictionary-ranges              	     100	   5575101 ns/op	 3538608 B/op	     647 allocs/op
+BenchmarkMA466ReplayEffects/dd_zstd.parquet/dictionary-ranges              	     156	    743833 ns/op	 3538608 B/op	     647 allocs/op
+PASS
+ok  	zeros3	3.345s

@@ -1,0 +1,11 @@
+benchmark	A_ns	B_ns	B/A-1_pct	AB_pct	BA_pct	A_alloc_B	B_alloc_B	A_allocs	B_allocs
+BenchmarkMA466ReplayEffects/pa_snappy_v1.parquet/whole	5014062	3628512	-27.63	-27.84	-29.15	4966296	4065078	34316	17973
+BenchmarkMA466ReplayEffects/pa_snappy_v1.parquet/dictionary-ranges	4312580	2977271	-30.96	-33.12	62.53	4242886	3311390	36321	19007
+BenchmarkMA466ReplayEffects/pa_rg500.parquet/whole	4733584	3797300	-19.78	-19.29	-66.05	4828936	3841077	36714	19803
+BenchmarkMA466ReplayEffects/pa_rg500.parquet/dictionary-ranges	2251343	1668850	-25.87	-25.64	-25.8	2275231	1771897	19460	10826
+BenchmarkMA466ReplayEffects/dd_none.parquet/whole	1006058	992512	-1.35	-2.06	-1.59	1571118	1568925	746	700
+BenchmarkMA466ReplayEffects/dd_none.parquet/dictionary-ranges	309443	302763	-2.16	-69.76	-0.59	421761	419569	490	444
+BenchmarkMA466ReplayEffects/dd_snappy.parquet/whole	3300324	3094930	-6.22	-12.44	-0.79	2881282	2879090	72916	72870
+BenchmarkMA466ReplayEffects/dd_snappy.parquet/dictionary-ranges	386952	411231	6.27	200.16	10.15	618976	616784	1181	1135
+BenchmarkMA466ReplayEffects/dd_zstd.parquet/whole	10171276	9786288	-3.79	6.49	-11.54	39233497	39231305	2863	2817
+BenchmarkMA466ReplayEffects/dd_zstd.parquet/dictionary-ranges	876998	735745	-16.11	-14.09	258.99	3540800	3538608	693	647

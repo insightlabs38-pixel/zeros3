@@ -1,0 +1,19 @@
+=== RUN   TestMA466ReplayEffects
+=== RUN   TestMA466ReplayEffects/pa_snappy_v1.parquet
+    ma466_replay_effects_test.go:40: size=140094 inferred=21 dictionary-range-starts=8
+=== RUN   TestMA466ReplayEffects/pa_rg500.parquet
+    ma466_replay_effects_test.go:40: size=143400 inferred=42 dictionary-range-starts=8
+=== RUN   TestMA466ReplayEffects/dd_none.parquet
+    ma466_replay_effects_test.go:40: size=165017 inferred=2 dictionary-range-starts=2
+=== RUN   TestMA466ReplayEffects/dd_snappy.parquet
+    ma466_replay_effects_test.go:40: size=124131 inferred=2 dictionary-range-starts=2
+=== RUN   TestMA466ReplayEffects/dd_zstd.parquet
+    ma466_replay_effects_test.go:40: size=89159 inferred=2 dictionary-range-starts=2
+--- PASS: TestMA466ReplayEffects (0.13s)
+    --- PASS: TestMA466ReplayEffects/pa_snappy_v1.parquet (0.02s)
+    --- PASS: TestMA466ReplayEffects/pa_rg500.parquet (0.01s)
+    --- PASS: TestMA466ReplayEffects/dd_none.parquet (0.00s)
+    --- PASS: TestMA466ReplayEffects/dd_snappy.parquet (0.01s)
+    --- PASS: TestMA466ReplayEffects/dd_zstd.parquet (0.08s)
+PASS
+ok  	zeros3	0.137s

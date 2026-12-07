@@ -61,3 +61,4 @@ MA470	b69f4b28f3f65c24bbdd57bcf3172a4c8eba51524bdcf98271c42257f847a60e	bounded c
 MA469	d5b45e65c5db044a7a024a3bda898152311483945aa7674e0f1a837054070871	sparse head occupancy trace	67 of 346 modeled starts qualify, 47 exact reads; estimate not latency	COMPLETE	../MA469/README.md
 MA472-ACTIVE	0d69ece0beb2c0d2e8d69f45fa8becda518a4a2629606f4eb250e052e66840c0	gated exact-key sparse model head	native and tag-wrap oracle scheduled	ACTIVE	../MA472/PLAN.md
 LR247-ACTIVE	libzstd-1.5.7	target file aligned retained source selection	price explicit metadata, cold anchor reads and expiry	ACTIVE	../LR247/PLAN.md
+MA466-HOLDOUT	a8c3bb85f87fe0f865a6882c43233aebd37246e01fcc6cc2fa62ef65aa614dc5	dictionary-heavy native whole and sparse geometry	5 exact native cells, whole alloc -18 to -20pct on heavy shapes, DuckDB small; forward validation queued	QUALIFIED_SCOPE_ONLY	../MA466/HOLDOUT.md
