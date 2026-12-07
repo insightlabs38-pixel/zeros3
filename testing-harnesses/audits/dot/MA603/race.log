@@ -1,0 +1,50 @@
+=== RUN   TestMA603NativeProofOrder
+=== RUN   TestMA603NativeProofOrder/0
+    shallow_native_linux_test.go:61: MA603 packed=0 cycle=0 batch=12 cpuNS=1833 wallNS=1799 allocB=424 allocs=5
+    shallow_native_linux_test.go:61: MA603 packed=0 cycle=1 batch=12 cpuNS=2416 wallNS=2364 allocB=424 allocs=5
+    shallow_native_linux_test.go:61: MA603 packed=0 cycle=2 batch=12 cpuNS=2166 wallNS=2120 allocB=424 allocs=5
+    shallow_native_linux_test.go:61: MA603 packed=0 cycle=3 batch=12 cpuNS=2166 wallNS=2070 allocB=424 allocs=5
+    shallow_native_linux_test.go:61: MA603 packed=0 cycle=4 batch=12 cpuNS=1833 wallNS=1798 allocB=424 allocs=5
+    shallow_native_linux_test.go:61: MA603 packed=0 cycle=5 batch=12 cpuNS=2833 wallNS=2783 allocB=424 allocs=5
+=== RUN   TestMA603NativeProofOrder/1
+    shallow_native_linux_test.go:61: MA603 packed=1 cycle=0 batch=12 cpuNS=3083 wallNS=3067 allocB=424 allocs=5
+    shallow_native_linux_test.go:61: MA603 packed=1 cycle=1 batch=12 cpuNS=3333 wallNS=3048 allocB=424 allocs=5
+    shallow_native_linux_test.go:61: MA603 packed=1 cycle=2 batch=12 cpuNS=3083 wallNS=3059 allocB=424 allocs=5
+    shallow_native_linux_test.go:61: MA603 packed=1 cycle=3 batch=12 cpuNS=2916 wallNS=2891 allocB=424 allocs=5
+    shallow_native_linux_test.go:61: MA603 packed=1 cycle=4 batch=12 cpuNS=2666 wallNS=2530 allocB=424 allocs=5
+    shallow_native_linux_test.go:61: MA603 packed=1 cycle=5 batch=12 cpuNS=2916 wallNS=2707 allocB=424 allocs=5
+=== RUN   TestMA603NativeProofOrder/128
+    shallow_native_linux_test.go:61: MA603 packed=128 cycle=0 batch=12 cpuNS=73416 wallNS=73132 allocB=424 allocs=5
+    shallow_native_linux_test.go:61: MA603 packed=128 cycle=1 batch=12 cpuNS=74916 wallNS=74980 allocB=424 allocs=5
+    shallow_native_linux_test.go:61: MA603 packed=128 cycle=2 batch=12 cpuNS=87333 wallNS=87326 allocB=424 allocs=5
+    shallow_native_linux_test.go:61: MA603 packed=128 cycle=3 batch=12 cpuNS=71500 wallNS=69657 allocB=424 allocs=5
+    shallow_native_linux_test.go:61: MA603 packed=128 cycle=4 batch=12 cpuNS=77000 wallNS=77013 allocB=424 allocs=5
+    shallow_native_linux_test.go:61: MA603 packed=128 cycle=5 batch=12 cpuNS=72333 wallNS=72324 allocB=424 allocs=5
+=== RUN   TestMA603NativeProofOrder/4096
+    shallow_native_linux_test.go:61: MA603 packed=4096 cycle=0 batch=12 cpuNS=3211583 wallNS=1666047 allocB=904 allocs=10
+    shallow_native_linux_test.go:61: MA603 packed=4096 cycle=1 batch=12 cpuNS=3169166 wallNS=1635519 allocB=904 allocs=10
+    shallow_native_linux_test.go:61: MA603 packed=4096 cycle=2 batch=12 cpuNS=3103916 wallNS=1623628 allocB=953 allocs=10
+    shallow_native_linux_test.go:61: MA603 packed=4096 cycle=3 batch=12 cpuNS=3219666 wallNS=1655242 allocB=953 allocs=10
+    shallow_native_linux_test.go:61: MA603 packed=4096 cycle=4 batch=12 cpuNS=2981750 wallNS=1558713 allocB=1024 allocs=10
+    shallow_native_linux_test.go:61: MA603 packed=4096 cycle=5 batch=12 cpuNS=3008583 wallNS=1557104 allocB=1226 allocs=10
+=== RUN   TestMA603NativeProofOrder/65536
+    shallow_native_linux_test.go:61: MA603 packed=65536 cycle=0 batch=12 cpuNS=67742000 wallNS=33906039 allocB=824 allocs=10
+    shallow_native_linux_test.go:61: MA603 packed=65536 cycle=1 batch=12 cpuNS=60781166 wallNS=30435120 allocB=824 allocs=10
+    shallow_native_linux_test.go:61: MA603 packed=65536 cycle=2 batch=12 cpuNS=82768333 wallNS=41776021 allocB=824 allocs=10
+    shallow_native_linux_test.go:61: MA603 packed=65536 cycle=3 batch=12 cpuNS=59080833 wallNS=29578697 allocB=824 allocs=10
+    shallow_native_linux_test.go:61: MA603 packed=65536 cycle=4 batch=12 cpuNS=71050333 wallNS=35615085 allocB=824 allocs=10
+    shallow_native_linux_test.go:61: MA603 packed=65536 cycle=5 batch=12 cpuNS=68353583 wallNS=34210148 allocB=824 allocs=10
+--- PASS: TestMA603NativeProofOrder (3.12s)
+    --- PASS: TestMA603NativeProofOrder/0 (0.01s)
+    --- PASS: TestMA603NativeProofOrder/1 (0.00s)
+    --- PASS: TestMA603NativeProofOrder/128 (0.01s)
+    --- PASS: TestMA603NativeProofOrder/4096 (0.15s)
+    --- PASS: TestMA603NativeProofOrder/65536 (2.95s)
+=== RUN   TestDF49GraphSnapshotDelete
+    zeros3_df49_test.go:57: pack usages: 1 incremental, verified against the full walk
+--- PASS: TestDF49GraphSnapshotDelete (0.05s)
+=== RUN   TestDF49GraphConcurrentWrites
+    zeros3_df49_test.go:57: pack usages: 30 incremental, verified against the full walk
+--- PASS: TestDF49GraphConcurrentWrites (0.72s)
+PASS
+ok  	zeros3	4.949s

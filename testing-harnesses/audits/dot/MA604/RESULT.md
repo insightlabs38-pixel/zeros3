@@ -1,0 +1,4 @@
+# MA604: exact existing batch passes the shallow proof economics gate
+Three native fixture acquisitions on each affined core, same scheduling geometry and same-code aliases. Real packed/loose inputs and forced snapshot change after exact lookup preserve misses, order and fallback; no engine code changed.
+- 65,536 packed keys with two observed immutable levels: .741–.744× CPU. One-level 16K .649–.702×; 256-key .669–.674×. The genuine 4K two-level shape with 25% loose records is .995–1.013×.
+- This is native same-snapshot availability only. The original scalar function still handles missing/wrong-length/stale states and every physical digest validation of a deep check. The result justifies a separate current-engine integration test. Small/no-locator cases and the original hook stay untouched.

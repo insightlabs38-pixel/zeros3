@@ -1,0 +1,2 @@
+# MA603 selected on MA596
+The native 4,320 scan proof and byte savings in RESULT.md qualify unchanged. Targeted race 4.949 s passed, including actual no/one/many inputs, graph snapshot delete and concurrent writes. Vet, standalone and separate producer/Verify/root checks passed. Deep multi-key sort (including remote windows) is unchanged; the 65,536-key shallow path eliminates exactly 256 KiB of identity scratch. No promise of general throughput change.
