@@ -1,0 +1,90 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"slices"
+	"strings"
+	"testing"
+)
+
+func TestLR154NativeLayoutTrace(t *testing.T) {
+	for _, name := range []string{"prefix-window", "oscillating-families", "narrow-tail"} {
+		count := 9
+		if name == "narrow-tail" {
+			count = 12
+		}
+		for ep := range count {
+			expect := lr154Rows(name, ep)
+			rows := 0
+			source := map[[32]byte][]byte{}
+			seed := sha256.Sum256([]byte("LR154 " + name))
+			build := newMetadataTree(seed, func(k [32]byte, b []byte) error { source[k] = bytes.Clone(b); return nil })
+			for _, r := range expect {
+				if e := build.add([]byte(r.key), &r.value); e != nil {
+					t.Fatal(e)
+				}
+			}
+			root, e := build.finish()
+			if e != nil {
+				t.Fatal(e)
+			}
+			n, _, e := walkMetadataTreeHooks177(root.sum, func(k [32]byte) ([]byte, error) { return source[k], nil }, func(k []byte, v *objectEntry) error {
+				if rows >= len(expect) || string(k) != expect[rows].key || *v != expect[rows].value {
+					return fmt.Errorf("row %d mismatch", rows)
+				}
+				rows++
+				return nil
+			}, func(k [32]byte, b []byte) (uint8, []metadataPageEntry, error) {
+				level, parsed, e := decodeMetadataPage(b)
+				if e == nil {
+					fmt.Printf("LR153P %s %d %x %d %d\n", name, ep, k, level, len(b))
+				}
+				return level, parsed, e
+			}, nil)
+			if e != nil || n != uint64(len(expect)) {
+				t.Fatal(name, ep, n, e)
+			}
+		}
+	}
+}
+
+func lr154Rows(name string, ep int) []lr149Row {
+	n := 8192
+	if name == "narrow-tail" {
+		n = 2048
+	}
+	rows := make([]lr149Row, 0, n)
+	for i := range n {
+		prefix := i / (n / 8)
+		version := 0
+		width := 64
+		switch name {
+		case "prefix-window":
+			if prefix >= ep%6 && prefix < ep%6+2 {
+				version = ep
+			}
+			width = 12 + (i*53)%220
+		case "oscillating-families":
+			if prefix%2 == ep%2 {
+				version = 1 + ep%3
+			}
+			if i%701 < ep*13 {
+				version = 10 + ep
+			}
+			width = 32 + (i*29)%137
+		case "narrow-tail":
+			if i > n-19 && i%3 == ep%3 {
+				version = ep
+			}
+			width = 18
+		}
+		id := fmt.Sprintf("00000000-0000-7000-8000-%012d", version*n+i+1)
+		tag := strings.Repeat("e", width)
+		r := lr149Row{fmt.Sprintf("family%02d/%s/%07d", prefix, strings.Repeat("x", prefix*6), i), objectEntry{manifestUUID: id, manifestSHA256: sha256.Sum256([]byte(id)), etag: tag, contentType: "application/octet-stream", size: int64(i + version + 1)}}
+		rows = append(rows, r)
+	}
+	slices.SortFunc(rows, func(a, b lr149Row) int { return strings.Compare(a.key, b.key) })
+	return rows
+}
