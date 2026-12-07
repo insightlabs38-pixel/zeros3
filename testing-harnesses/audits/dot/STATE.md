@@ -1,5 +1,5 @@
 # Audit checkpoint
-- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T03:05:16Z; lease until 2026-12-07T03:50:16Z.
-- Selected MA303 on closed DF47: bb50142568fd933920cb4107309293597f35a3d338545d58d2cbb707bead5ad5.
-- MA303 complete: fixed ListParts response encoding, exact native wire and race.
-- MA304 distinct prefix/object XML wire benchmark and native tests underway. DF48 active read-only.
+- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T03:08:00Z; lease until 2026-12-07T03:53:00Z.
+- Selected MA304 on closed DF47: 45f1fc204c400b7c0aa796a0c8261c1aba7968424dc144f8b790c9e9986ea612.
+- MA304 complete: ListObjectsV2 exact wire with bounded long-text scratch.
+- MA305 measuring full signed warm/purged listing and LR175 reviewing preflight/freshness. DF48 active read-only.

@@ -20,3 +20,5 @@
 - MA300 extends MA298 with one reused binary ETag scratch and one final owned string in multipart assembly. Selected SHA-256: 10dda2d5ddaed502b6ce1455fcefaca7294b739dc6b7636ec9f6e62ec38637d4. Apply [MA300](MA300/patches/selected.patch) after MA298. Wire ETag predicate unchanged.
 
 - MA303: fixed ListParts response wire assembly; raw patch output bb50142568fd933920cb4107309293597f35a3d338545d58d2cbb707bead5ad5.
+
+- MA304: fixed-schema ListObjectsV2 XML with rune-safe escapes; raw patch output 45f1fc204c400b7c0aa796a0c8261c1aba7968424dc144f8b790c9e9986ea612.

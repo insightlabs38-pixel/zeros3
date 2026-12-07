@@ -1,0 +1,69 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -30397,7 +30397,65 @@
+ 	for _, cp := range page.commonPrefixes {
+ 		result.CommonPrefixes = append(result.CommonPrefixes, xmlCommonPrefix{Prefix: enc(cp)})
+ 	}
+-	writeXML(w, http.StatusOK, result)
++	writeListObjectsV2XML(w, result)
++}
++
++// writeListObjectsV2XML keeps the fixed V2 schema and the standard XML
++// text escaping, without invoking reflection once per rendered field.
++// Its caller still renders and checks every manifest before writing status.
++func writeListObjectsV2XML(w http.ResponseWriter, page listBucketResult) {
++	w.Header().Set("Content-Type", "application/xml")
++	w.WriteHeader(http.StatusOK)
++	out := bufio.NewWriter(w)
++	_, _ = out.WriteString(xml.Header + "<ListBucketResult>")
++	var scratch [1024]byte
++	text := func(open, value, close string) {
++		_, _ = out.WriteString(open)
++		if len(value) <= len(scratch) {
++			_ = xml.EscapeText(out, append(scratch[:0], value...))
++		} else {
++			_ = xml.EscapeText(out, []byte(value))
++		}
++		_, _ = out.WriteString(close)
++	}
++	num := func(open string, value int64, close string) {
++		_, _ = out.WriteString(open)
++		_, _ = out.Write(strconv.AppendInt(scratch[:0], value, 10))
++		_, _ = out.WriteString(close)
++	}
++	text("<Name>", page.Name, "</Name>")
++	text("<Prefix>", page.Prefix, "</Prefix>")
++	if page.Delimiter != "" {
++		text("<Delimiter>", page.Delimiter, "</Delimiter>")
++	}
++	num("<MaxKeys>", int64(page.MaxKeys), "</MaxKeys>")
++	if page.EncodingType != "" {
++		text("<EncodingType>", page.EncodingType, "</EncodingType>")
++	}
++	num("<KeyCount>", int64(page.KeyCount), "</KeyCount>")
++	_, _ = out.WriteString("<IsTruncated>")
++	_, _ = out.Write(strconv.AppendBool(scratch[:0], page.IsTruncated))
++	_, _ = out.WriteString("</IsTruncated>")
++	if page.ContinuationToken != "" {
++		text("<ContinuationToken>", page.ContinuationToken, "</ContinuationToken>")
++	}
++	if page.NextContinuationToken != "" {
++		text("<NextContinuationToken>", page.NextContinuationToken, "</NextContinuationToken>")
++	}
++	for _, row := range page.Contents {
++		_, _ = out.WriteString("<Contents>")
++		text("<Key>", row.Key, "</Key>")
++		text("<LastModified>", row.LastModified, "</LastModified>")
++		text("<ETag>", row.ETag, "</ETag>")
++		num("<Size>", row.Size, "</Size>")
++		text("<StorageClass>", row.StorageClass, "</StorageClass>")
++		_, _ = out.WriteString("</Contents>")
++	}
++	for _, row := range page.CommonPrefixes {
++		text("<CommonPrefixes><Prefix>", row.Prefix, "</Prefix></CommonPrefixes>")
++	}
++	_, _ = out.WriteString("</ListBucketResult>")
++	_ = out.Flush()
+ }
+ 
+ // =============================================================================
