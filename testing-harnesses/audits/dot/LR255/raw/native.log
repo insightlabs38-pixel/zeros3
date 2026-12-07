@@ -1,0 +1,28 @@
+=== RUN   TestLR255FileLocalTrace
+=== RUN   TestLR255FileLocalTrace/curl-8.20.0.tar.gz
+    lr255_tree_lifetime_test.go:94: LR255 curl-8.20.0.tar.gz exact file local: 4226 files 4287 records 21314931 logical bytes
+=== RUN   TestLR255FileLocalTrace/curl-8.21.0.tar.gz
+    lr255_tree_lifetime_test.go:94: LR255 curl-8.21.0.tar.gz exact file local: 4310 files 4373 records 21761201 logical bytes
+=== RUN   TestLR255FileLocalTrace/curl-8.22.0.tar.gz
+    lr255_tree_lifetime_test.go:94: LR255 curl-8.22.0.tar.gz exact file local: 4406 files 4469 records 22239154 logical bytes
+=== RUN   TestLR255FileLocalTrace/curl-8.23.0.tar.gz
+    lr255_tree_lifetime_test.go:94: LR255 curl-8.23.0.tar.gz exact file local: 4515 files 4578 records 22537672 logical bytes
+=== RUN   TestLR255FileLocalTrace/lua-5.4.6.tar.gz
+    lr255_tree_lifetime_test.go:94: LR255 lua-5.4.6.tar.gz exact file local: 75 files 85 records 1309469 logical bytes
+=== RUN   TestLR255FileLocalTrace/lua-5.4.7.tar.gz
+    lr255_tree_lifetime_test.go:94: LR255 lua-5.4.7.tar.gz exact file local: 75 files 85 records 1322883 logical bytes
+=== RUN   TestLR255FileLocalTrace/lua-5.4.8.tar.gz
+    lr255_tree_lifetime_test.go:94: LR255 lua-5.4.8.tar.gz exact file local: 75 files 85 records 1323937 logical bytes
+=== RUN   TestLR255FileLocalTrace/lua-5.4.9.tar.gz
+    lr255_tree_lifetime_test.go:94: LR255 lua-5.4.9.tar.gz exact file local: 75 files 85 records 1326916 logical bytes
+--- PASS: TestLR255FileLocalTrace (2.48s)
+    --- PASS: TestLR255FileLocalTrace/curl-8.20.0.tar.gz (0.50s)
+    --- PASS: TestLR255FileLocalTrace/curl-8.21.0.tar.gz (0.51s)
+    --- PASS: TestLR255FileLocalTrace/curl-8.22.0.tar.gz (0.79s)
+    --- PASS: TestLR255FileLocalTrace/curl-8.23.0.tar.gz (0.54s)
+    --- PASS: TestLR255FileLocalTrace/lua-5.4.6.tar.gz (0.04s)
+    --- PASS: TestLR255FileLocalTrace/lua-5.4.7.tar.gz (0.03s)
+    --- PASS: TestLR255FileLocalTrace/lua-5.4.8.tar.gz (0.03s)
+    --- PASS: TestLR255FileLocalTrace/lua-5.4.9.tar.gz (0.03s)
+PASS
+ok  	zeros3	2.497s

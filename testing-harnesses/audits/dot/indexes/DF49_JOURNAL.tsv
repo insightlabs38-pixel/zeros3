@@ -115,3 +115,6 @@ MA486-WIRE-QA	b87a5e00d9d5cc0589811419d67136d9404875112a7380f4f69bf86f94aa3091	o
 LR254-TRACE	9b347251d1ea277b1550d467ce665f6b9ac52ec7a6ab0e3de49fba6aea02ec47	full exact tar history prices	892 native records, weak adjacent exact chunk sharing, model pending	COMPLETE	../LR254/TRACE.md
 LR255-ACTIVE	9b347251d1ea277b1550d467ce665f6b9ac52ec7a6ab0e3de49fba6aea02ec47	file-local lifetime control	same releases, file-local native offsets with same placement model	ACTIVE	../LR255/PLAN.md
 MA489-ACTIVE	9b347251d1ea277b1550d467ce665f6b9ac52ec7a6ab0e3de49fba6aea02ec47	same-binary CPU placebo	four ABBA rounds planned, exact work same branches	ACTIVE	../MA489/PLAN.md
+LR254-RESULT	9b347251d1ea277b1550d467ce665f6b9ac52ec7a6ab0e3de49fba6aea02ec47	exact full-archive carry placement	216 cells; online rules matched baseline in 54/54, diagnostic best 0.035pct total	COMPLETE_NEGATIVE	../LR254/RESULT.md
+LR255-RESULT	9b347251d1ea277b1550d467ce665f6b9ac52ec7a6ab0e3de49fba6aea02ec47	file-local lifetime control	18047 exact; online inert in 54/54, diagnostic best 10.29pct writes at +22.9pct root pack visits	COMPLETE_SCOPE_ONLY	../LR255/RESULT.md
+LR256-ACTIVE	9b347251d1ea277b1550d467ce665f6b9ac52ec7a6ab0e3de49fba6aea02ec47	first-write versus carry locality	pinned actual bytes, no future inputs for online policies	ACTIVE	../LR256/PLAN.md
