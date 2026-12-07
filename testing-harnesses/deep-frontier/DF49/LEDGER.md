@@ -107,3 +107,8 @@
   reused 124 results of attempt 2 at identical identity and ran the rest fresh). `raw/flakes/b4-inflight.txt`.
 - Root-qualify strict PASS (`raw/qual`): 2295 = 2047 pass + 248 policy skip; +9 DF49 tests, none removed, no
   PASS->non-pass. Costs and baseline-normal.tsv refreshed.
+- Authority attempt 1 (`raw/authority-attempt1`): native lane 109 + 11 PASS; hook lane 1929 + 237 + 9 fail, the 9
+  DF49 tests: under ZEROS3_G1_RETIRE_ALL every manifest has an authority body, so the graph is never admitted and
+  their "delta" expectations cannot hold. They now declare g1CDCSpecific(t, "cdcbaseline") (they run
+  CDC-authoritative under the hook, as their premise requires) with a g1_ledger rule (gc-counts-components,
+  damage-fails-closed). TestDF49GraphRebuildsOnBrokenPremise asserts that an authority body drops the graph.
