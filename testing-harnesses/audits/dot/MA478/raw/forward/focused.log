@@ -1,0 +1,249 @@
+=== RUN   TestMA341ZeroDigestIsAKey
+--- PASS: TestMA341ZeroDigestIsAKey (0.00s)
+=== RUN   TestMA449PortUUIDMembership
+--- PASS: TestMA449PortUUIDMembership (0.00s)
+=== RUN   TestMA449PortPackWindowHandleIdentity
+--- PASS: TestMA449PortPackWindowHandleIdentity (0.00s)
+=== RUN   TestMA450NativeRebuildAllocation
+MA450 {"alloc_B":9420216,"chunks":4096,"graph_B":688192,"lane":"mark","manifest_cap":4096,"manifests":4096,"ns":19223400,"pass":0}
+MA450 {"alloc_B":9215104,"chunks":4096,"graph_B":688192,"lane":"mark","manifest_cap":4096,"manifests":4096,"ns":12398436,"pass":1}
+MA450 {"alloc_B":9215136,"chunks":4096,"graph_B":688192,"lane":"mark","manifest_cap":4096,"manifests":4096,"ns":17903490,"pass":2}
+MA450 {"alloc_B":9214288,"chunks":4096,"graph_B":688192,"lane":"mark","manifest_cap":4096,"manifests":4096,"ns":14922004,"pass":3}
+--- PASS: TestMA450NativeRebuildAllocation (0.35s)
+=== RUN   TestMA461SeekModel
+    ma461_seek_model_test.go:38: selected raw segment 54, next modeled segment 55
+=== RUN   TestMA461SeekModel/reach=true
+=== RUN   TestMA461SeekModel/reach=true/raw-only
+    ma461_seek_model_test.go:72: MA461 raw-only reach=true output_B=4096 plain_B=262144 unit_B=0 ns=1494212 alloc_B=1648860 alloc_n=174
+=== RUN   TestMA461SeekModel/reach=true/through-model
+    ma461_seek_model_test.go:72: MA461 through-model reach=true output_B=123907 plain_B=1184489 unit_B=937 ns=27406568 alloc_B=30486289 alloc_n=540
+=== RUN   TestMA461SeekModel/reach=true/model-only
+    ma461_seek_model_test.go:72: MA461 model-only reach=true output_B=4096 plain_B=1309680 unit_B=9276 ns=21621041 alloc_B=31501999 alloc_n=822
+=== RUN   TestMA461SeekModel/reach=false
+=== RUN   TestMA461SeekModel/reach=false/raw-only
+    ma461_seek_model_test.go:72: MA461 raw-only reach=false output_B=4096 plain_B=262144 unit_B=0 ns=1303046 alloc_B=1650289 alloc_n=174
+=== RUN   TestMA461SeekModel/reach=false/through-model
+    ma461_seek_model_test.go:72: MA461 through-model reach=false output_B=123907 plain_B=1187840 unit_B=937 ns=32634056 alloc_B=30922454 alloc_n=541
+=== RUN   TestMA461SeekModel/reach=false/model-only
+    ma461_seek_model_test.go:72: MA461 model-only reach=false output_B=4096 plain_B=1310720 unit_B=9276 ns=22307741 alloc_B=31534900 alloc_n=822
+--- PASS: TestMA461SeekModel (9.66s)
+    --- PASS: TestMA461SeekModel/reach=true (4.88s)
+        --- PASS: TestMA461SeekModel/reach=true/raw-only (1.54s)
+        --- PASS: TestMA461SeekModel/reach=true/through-model (1.71s)
+        --- PASS: TestMA461SeekModel/reach=true/model-only (1.62s)
+    --- PASS: TestMA461SeekModel/reach=false (4.57s)
+        --- PASS: TestMA461SeekModel/reach=false/raw-only (1.94s)
+        --- PASS: TestMA461SeekModel/reach=false/through-model (1.31s)
+        --- PASS: TestMA461SeekModel/reach=false/model-only (1.32s)
+=== RUN   TestMA462RestartTables
+=== RUN   TestMA462RestartTables/lua-3.zst
+    ma462_restart_tables_test.go:103: MA462 lua-3.zst def_sites=11 orig=33 unique=11 timed_ranges=6 ns=144016695 alloc_B=147071377 alloc_n=6537
+=== RUN   TestMA462RestartTables/lua-9.zst
+    ma462_restart_tables_test.go:103: MA462 lua-9.zst def_sites=19 orig=57 unique=32 timed_ranges=7 ns=153212149 alloc_B=170418916 alloc_n=8045
+=== RUN   TestMA462RestartTables/nginx-3.zst
+    ma462_restart_tables_test.go:103: MA462 nginx-3.zst def_sites=29 orig=87 unique=29 timed_ranges=8 ns=206914267 alloc_B=272569864 alloc_n=4226
+=== RUN   TestMA462RestartTables/nginx-9.zst
+    ma462_restart_tables_test.go:103: MA462 nginx-9.zst def_sites=37 orig=111 unique=61 timed_ranges=8 ns=184571337 alloc_B=375233865 alloc_n=4319
+=== RUN   TestMA462RestartTables/zlib-3.zst
+    ma462_restart_tables_test.go:103: MA462 zlib-3.zst def_sites=111 orig=333 unique=111 timed_ranges=9 ns=86953303 alloc_B=135897025 alloc_n=2175
+=== RUN   TestMA462RestartTables/zlib-9.zst
+    ma462_restart_tables_test.go:103: MA462 zlib-9.zst def_sites=61 orig=183 unique=83 timed_ranges=9 ns=339566224 alloc_B=332173616 alloc_n=5389
+=== RUN   TestMA462RestartTables/curl-3.zst
+    ma462_restart_tables_test.go:103: MA462 curl-3.zst def_sites=32 orig=96 unique=32 timed_ranges=8 ns=257488258 alloc_B=272146612 alloc_n=4336
+=== RUN   TestMA462RestartTables/curl-9.zst
+    ma462_restart_tables_test.go:103: MA462 curl-9.zst def_sites=58 orig=174 unique=79 timed_ranges=9 ns=372108741 alloc_B=432460408 alloc_n=5933
+--- PASS: TestMA462RestartTables (16.11s)
+    --- PASS: TestMA462RestartTables/lua-3.zst (2.26s)
+    --- PASS: TestMA462RestartTables/lua-9.zst (1.82s)
+    --- PASS: TestMA462RestartTables/nginx-3.zst (1.89s)
+    --- PASS: TestMA462RestartTables/nginx-9.zst (1.57s)
+    --- PASS: TestMA462RestartTables/zlib-3.zst (1.99s)
+    --- PASS: TestMA462RestartTables/zlib-9.zst (2.60s)
+    --- PASS: TestMA462RestartTables/curl-3.zst (2.27s)
+    --- PASS: TestMA462RestartTables/curl-9.zst (1.70s)
+=== RUN   TestMA465ParquetFinish
+=== RUN   TestMA465ParquetFinish/pa_snappy_v2.parquet
+    ma465_parquet_finish_test.go:109: pages=45 v2=24 plain_v1_with_levels=0 comp_v1=21
+=== RUN   TestMA465ParquetFinish/pa_snappy_v1.parquet
+    ma465_parquet_finish_test.go:109: pages=45 v2=0 plain_v1_with_levels=0 comp_v1=45
+=== RUN   TestMA465ParquetFinish/pa_none_plain.parquet
+    ma465_parquet_finish_test.go:109: pages=24 v2=0 plain_v1_with_levels=24 comp_v1=0
+=== RUN   TestMA465ParquetFinish/pa_zstd_v1.parquet
+    ma465_parquet_finish_test.go:109: pages=45 v2=0 plain_v1_with_levels=0 comp_v1=45
+=== RUN   TestMA465ParquetFinish/pa_lz4_raw.parquet
+    ma465_parquet_finish_test.go:109: pages=45 v2=0 plain_v1_with_levels=0 comp_v1=45
+=== RUN   TestMA465ParquetFinish/nullable_plain.parquet
+    ma465_parquet_finish_test.go:109: pages=4 v2=0 plain_v1_with_levels=4 comp_v1=0
+=== RUN   TestMA465ParquetFinish/nullable_snappy.parquet
+    ma465_parquet_finish_test.go:109: pages=8 v2=0 plain_v1_with_levels=0 comp_v1=8
+=== RUN   TestMA465ParquetFinish/pa_rg500.parquet
+    ma465_parquet_finish_test.go:109: pages=90 v2=0 plain_v1_with_levels=0 comp_v1=90
+=== RUN   TestMA465ParquetFinish/dd_none.parquet
+    ma465_parquet_finish_test.go:109: pages=18 v2=0 plain_v1_with_levels=16 comp_v1=0
+=== RUN   TestMA465ParquetFinish/dd_snappy.parquet
+    ma465_parquet_finish_test.go:109: pages=18 v2=0 plain_v1_with_levels=0 comp_v1=18
+=== RUN   TestMA465ParquetFinish/dd_zstd.parquet
+    ma465_parquet_finish_test.go:109: pages=18 v2=0 plain_v1_with_levels=0 comp_v1=18
+--- PASS: TestMA465ParquetFinish (0.83s)
+    --- PASS: TestMA465ParquetFinish/pa_snappy_v2.parquet (0.06s)
+    --- PASS: TestMA465ParquetFinish/pa_snappy_v1.parquet (0.07s)
+    --- PASS: TestMA465ParquetFinish/pa_none_plain.parquet (0.01s)
+    --- PASS: TestMA465ParquetFinish/pa_zstd_v1.parquet (0.22s)
+    --- PASS: TestMA465ParquetFinish/pa_lz4_raw.parquet (0.07s)
+    --- PASS: TestMA465ParquetFinish/nullable_plain.parquet (0.00s)
+    --- PASS: TestMA465ParquetFinish/nullable_snappy.parquet (0.01s)
+    --- PASS: TestMA465ParquetFinish/pa_rg500.parquet (0.09s)
+    --- PASS: TestMA465ParquetFinish/dd_none.parquet (0.02s)
+    --- PASS: TestMA465ParquetFinish/dd_snappy.parquet (0.06s)
+    --- PASS: TestMA465ParquetFinish/dd_zstd.parquet (0.21s)
+=== RUN   TestMA466DictIndex
+=== RUN   TestMA466DictIndex/pa_snappy_v2.parquet
+    ma466_dict_index_test.go:45: inferred=21 distinct_keys=16260 bytes=143847
+=== RUN   TestMA466DictIndex/pa_snappy_v1.parquet
+    ma466_dict_index_test.go:45: inferred=21 distinct_keys=16260 bytes=143847
+=== RUN   TestMA466DictIndex/pa_none_plain.parquet
+    ma466_dict_index_test.go:45: inferred=0 distinct_keys=0 bytes=0
+=== RUN   TestMA466DictIndex/pa_zstd_v1.parquet
+    ma466_dict_index_test.go:45: inferred=21 distinct_keys=16260 bytes=143847
+=== RUN   TestMA466DictIndex/pa_lz4_raw.parquet
+    ma466_dict_index_test.go:45: inferred=21 distinct_keys=16260 bytes=143847
+=== RUN   TestMA466DictIndex/nullable_plain.parquet
+    ma466_dict_index_test.go:45: inferred=0 distinct_keys=0 bytes=0
+=== RUN   TestMA466DictIndex/nullable_snappy.parquet
+    ma466_dict_index_test.go:45: inferred=0 distinct_keys=0 bytes=0
+=== RUN   TestMA466DictIndex/pa_rg500.parquet
+    ma466_dict_index_test.go:45: inferred=42 distinct_keys=16785 bytes=146127
+=== RUN   TestMA466DictIndex/dd_none.parquet
+    ma466_dict_index_test.go:45: inferred=2 distinct_keys=40 bytes=280
+=== RUN   TestMA466DictIndex/dd_snappy.parquet
+    ma466_dict_index_test.go:45: inferred=2 distinct_keys=40 bytes=280
+=== RUN   TestMA466DictIndex/dd_zstd.parquet
+    ma466_dict_index_test.go:45: inferred=2 distinct_keys=40 bytes=280
+--- PASS: TestMA466DictIndex (0.36s)
+    --- PASS: TestMA466DictIndex/pa_snappy_v2.parquet (0.02s)
+    --- PASS: TestMA466DictIndex/pa_snappy_v1.parquet (0.02s)
+    --- PASS: TestMA466DictIndex/pa_none_plain.parquet (0.01s)
+    --- PASS: TestMA466DictIndex/pa_zstd_v1.parquet (0.12s)
+    --- PASS: TestMA466DictIndex/pa_lz4_raw.parquet (0.02s)
+    --- PASS: TestMA466DictIndex/nullable_plain.parquet (0.00s)
+    --- PASS: TestMA466DictIndex/nullable_snappy.parquet (0.00s)
+    --- PASS: TestMA466DictIndex/pa_rg500.parquet (0.02s)
+    --- PASS: TestMA466DictIndex/dd_none.parquet (0.01s)
+    --- PASS: TestMA466DictIndex/dd_snappy.parquet (0.02s)
+    --- PASS: TestMA466DictIndex/dd_zstd.parquet (0.10s)
+=== RUN   TestMA466ReplayEffects
+=== RUN   TestMA466ReplayEffects/pa_snappy_v2.parquet
+    ma466_replay_effects_test.go:40: size=140181 inferred=21 dictionary-range-starts=8
+=== RUN   TestMA466ReplayEffects/pa_snappy_v1.parquet
+    ma466_replay_effects_test.go:40: size=140094 inferred=21 dictionary-range-starts=8
+=== RUN   TestMA466ReplayEffects/pa_none_plain.parquet
+    ma466_replay_effects_test.go:40: size=173746 inferred=0 dictionary-range-starts=0
+=== RUN   TestMA466ReplayEffects/pa_zstd_v1.parquet
+    ma466_replay_effects_test.go:40: size=112599 inferred=21 dictionary-range-starts=8
+=== RUN   TestMA466ReplayEffects/pa_lz4_raw.parquet
+    ma466_replay_effects_test.go:40: size=140103 inferred=21 dictionary-range-starts=8
+=== RUN   TestMA466ReplayEffects/nullable_plain.parquet
+    ma466_replay_effects_test.go:40: size=68650 inferred=0 dictionary-range-starts=0
+=== RUN   TestMA466ReplayEffects/nullable_snappy.parquet
+    ma466_replay_effects_test.go:40: size=49669 inferred=0 dictionary-range-starts=0
+=== RUN   TestMA466ReplayEffects/pa_rg500.parquet
+    ma466_replay_effects_test.go:40: size=143400 inferred=42 dictionary-range-starts=8
+=== RUN   TestMA466ReplayEffects/dd_none.parquet
+    ma466_replay_effects_test.go:40: size=165017 inferred=2 dictionary-range-starts=2
+=== RUN   TestMA466ReplayEffects/dd_snappy.parquet
+    ma466_replay_effects_test.go:40: size=124131 inferred=2 dictionary-range-starts=2
+=== RUN   TestMA466ReplayEffects/dd_zstd.parquet
+    ma466_replay_effects_test.go:40: size=89159 inferred=2 dictionary-range-starts=2
+--- PASS: TestMA466ReplayEffects (0.33s)
+    --- PASS: TestMA466ReplayEffects/pa_snappy_v2.parquet (0.02s)
+    --- PASS: TestMA466ReplayEffects/pa_snappy_v1.parquet (0.02s)
+    --- PASS: TestMA466ReplayEffects/pa_none_plain.parquet (0.00s)
+    --- PASS: TestMA466ReplayEffects/pa_zstd_v1.parquet (0.12s)
+    --- PASS: TestMA466ReplayEffects/pa_lz4_raw.parquet (0.02s)
+    --- PASS: TestMA466ReplayEffects/nullable_plain.parquet (0.00s)
+    --- PASS: TestMA466ReplayEffects/nullable_snappy.parquet (0.00s)
+    --- PASS: TestMA466ReplayEffects/pa_rg500.parquet (0.02s)
+    --- PASS: TestMA466ReplayEffects/dd_none.parquet (0.01s)
+    --- PASS: TestMA466ReplayEffects/dd_snappy.parquet (0.02s)
+    --- PASS: TestMA466ReplayEffects/dd_zstd.parquet (0.09s)
+=== RUN   TestMA471WideRecipeCache
+=== RUN   TestMA471WideRecipeCache/owned-16
+=== RUN   TestMA471WideRecipeCache/owned-128
+=== RUN   TestMA471WideRecipeCache/owned-1024
+=== RUN   TestMA471WideRecipeCache/small-cache-bypasses-entry
+=== RUN   TestMA471WideRecipeCache/independent-reader-0
+=== PAUSE TestMA471WideRecipeCache/independent-reader-0
+=== RUN   TestMA471WideRecipeCache/independent-reader-1
+=== PAUSE TestMA471WideRecipeCache/independent-reader-1
+=== RUN   TestMA471WideRecipeCache/independent-reader-2
+=== PAUSE TestMA471WideRecipeCache/independent-reader-2
+=== RUN   TestMA471WideRecipeCache/independent-reader-3
+=== PAUSE TestMA471WideRecipeCache/independent-reader-3
+=== CONT  TestMA471WideRecipeCache/independent-reader-0
+=== CONT  TestMA471WideRecipeCache/independent-reader-2
+=== CONT  TestMA471WideRecipeCache/independent-reader-3
+=== CONT  TestMA471WideRecipeCache/independent-reader-1
+--- PASS: TestMA471WideRecipeCache (0.02s)
+    --- PASS: TestMA471WideRecipeCache/owned-16 (0.00s)
+    --- PASS: TestMA471WideRecipeCache/owned-128 (0.00s)
+    --- PASS: TestMA471WideRecipeCache/owned-1024 (0.00s)
+    --- PASS: TestMA471WideRecipeCache/small-cache-bypasses-entry (0.00s)
+    --- PASS: TestMA471WideRecipeCache/independent-reader-0 (0.00s)
+    --- PASS: TestMA471WideRecipeCache/independent-reader-2 (0.00s)
+    --- PASS: TestMA471WideRecipeCache/independent-reader-1 (0.00s)
+    --- PASS: TestMA471WideRecipeCache/independent-reader-3 (0.00s)
+=== RUN   TestMA471StoredWide
+=== RUN   TestMA471StoredWide/width-16
+=== RUN   TestMA471StoredWide/width-128
+=== RUN   TestMA471StoredWide/width-1024
+--- PASS: TestMA471StoredWide (0.58s)
+    --- PASS: TestMA471StoredWide/width-16 (0.01s)
+    --- PASS: TestMA471StoredWide/width-128 (0.04s)
+    --- PASS: TestMA471StoredWide/width-1024 (0.53s)
+=== RUN   TestDF50AuditNewFlightSurvivesPriorCompletion
+--- PASS: TestDF50AuditNewFlightSurvivesPriorCompletion (0.01s)
+=== RUN   TestDF42Flight
+--- PASS: TestDF42Flight (0.00s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: E: 154 declarations, digest 9f77fdf987ee5305, escapes []
+    zeros3_df45_test.go:152: R: 70 declarations, digest d2bdfd5efeb6723c, escapes []
+    zeros3_df45_test.go:152: F: 4011 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: P: 537 declarations, digest 7e5d80b2cbf47ddd, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: N: 3513 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: C: 122 declarations, digest 1ca8784776468328, escapes []
+    zeros3_df45_test.go:152: K: 3489 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: O: 536 declarations, digest 7e5d80b2cbf47ddd, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: S: 156 declarations, digest ddfaa284b00a8e62, escapes []
+    zeros3_df45_test.go:152: D: 154 declarations, digest 9f77fdf987ee5305, escapes []
+    zeros3_df45_test.go:152: L: 3489 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+--- PASS: TestDF45ProducerIdentity (5.02s)
+=== RUN   TestDF50PrecisePurgeOnPrune
+=== RUN   TestDF50PrecisePurgeOnPrune/precise
+=== RUN   TestDF50PrecisePurgeOnPrune/wholesale
+--- PASS: TestDF50PrecisePurgeOnPrune (0.05s)
+    --- PASS: TestDF50PrecisePurgeOnPrune/precise (0.03s)
+    --- PASS: TestDF50PrecisePurgeOnPrune/wholesale (0.02s)
+=== RUN   TestDF50PurgePointsKeepUnrelated
+--- PASS: TestDF50PurgePointsKeepUnrelated (0.01s)
+=== RUN   TestDF50PurgeFences
+--- PASS: TestDF50PurgeFences (0.00s)
+=== RUN   TestDF50ProgramsAcrossPrune
+--- PASS: TestDF50ProgramsAcrossPrune (0.21s)
+=== RUN   TestDF50RestoreSharesDigest
+--- PASS: TestDF50RestoreSharesDigest (0.01s)
+=== RUN   TestDF50SourceDigest
+--- PASS: TestDF50SourceDigest (0.62s)
+=== RUN   TestDF50ConcurrentPurge
+--- PASS: TestDF50ConcurrentPurge (0.02s)
+=== RUN   TestDF50GuardFallsBack
+--- PASS: TestDF50GuardFallsBack (0.71s)
+=== RUN   TestDF50AuthorityAndPresence
+--- PASS: TestDF50AuthorityAndPresence (0.02s)
+=== RUN   TestP2_CacheSingleFlightAndErrorsAreNotCached
+--- PASS: TestP2_CacheSingleFlightAndErrorsAreNotCached (0.05s)
+=== RUN   TestP2_CacheNameMismatchAndPurgeFence
+--- PASS: TestP2_CacheNameMismatchAndPurgeFence (0.00s)
+=== RUN   TestRepParquetParallelReplayIsExact
+--- PASS: TestRepParquetParallelReplayIsExact (0.88s)
+PASS
+ok  	zeros3	35.892s

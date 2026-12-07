@@ -1,0 +1,53 @@
+=== RUN   TestMA461SeekModel
+    ma461_seek_model_test.go:38: selected raw segment 54, next modeled segment 55
+=== RUN   TestMA461SeekModel/reach=true
+=== RUN   TestMA461SeekModel/reach=true/raw-only
+    ma461_seek_model_test.go:72: MA461 raw-only reach=true output_B=4096 plain_B=262144 unit_B=0 ns=5592311 alloc_B=1785013 alloc_n=177
+=== RUN   TestMA461SeekModel/reach=true/through-model
+    ma461_seek_model_test.go:72: MA461 through-model reach=true output_B=123907 plain_B=1184489 unit_B=937 ns=252095880 alloc_B=30633876 alloc_n=548
+=== RUN   TestMA461SeekModel/reach=true/model-only
+    ma461_seek_model_test.go:72: MA461 model-only reach=true output_B=4096 plain_B=1309680 unit_B=9276 ns=269612125 alloc_B=31738086 alloc_n=836
+=== RUN   TestMA461SeekModel/reach=false
+=== RUN   TestMA461SeekModel/reach=false/raw-only
+    ma461_seek_model_test.go:72: MA461 raw-only reach=false output_B=4096 plain_B=262144 unit_B=0 ns=5602065 alloc_B=1796882 alloc_n=178
+=== RUN   TestMA461SeekModel/reach=false/through-model
+    ma461_seek_model_test.go:72: MA461 through-model reach=false output_B=123907 plain_B=1187840 unit_B=937 ns=313044900 alloc_B=31066902 alloc_n=550
+=== RUN   TestMA461SeekModel/reach=false/model-only
+    ma461_seek_model_test.go:72: MA461 model-only reach=false output_B=4096 plain_B=1310720 unit_B=9276 ns=289757481 alloc_B=31670508 alloc_n=836
+--- PASS: TestMA461SeekModel (14.24s)
+    --- PASS: TestMA461SeekModel/reach=true (4.94s)
+        --- PASS: TestMA461SeekModel/reach=true/raw-only (1.66s)
+        --- PASS: TestMA461SeekModel/reach=true/through-model (1.30s)
+        --- PASS: TestMA461SeekModel/reach=true/model-only (1.98s)
+    --- PASS: TestMA461SeekModel/reach=false (5.06s)
+        --- PASS: TestMA461SeekModel/reach=false/raw-only (1.74s)
+        --- PASS: TestMA461SeekModel/reach=false/through-model (1.83s)
+        --- PASS: TestMA461SeekModel/reach=false/model-only (1.49s)
+=== RUN   TestMA471StoredWide
+=== RUN   TestMA471StoredWide/width-16
+=== RUN   TestMA471StoredWide/width-128
+=== RUN   TestMA471StoredWide/width-1024
+--- PASS: TestMA471StoredWide (0.72s)
+    --- PASS: TestMA471StoredWide/width-16 (0.02s)
+    --- PASS: TestMA471StoredWide/width-128 (0.04s)
+    --- PASS: TestMA471StoredWide/width-1024 (0.66s)
+=== RUN   TestDF50AuditNewFlightSurvivesPriorCompletion
+--- PASS: TestDF50AuditNewFlightSurvivesPriorCompletion (0.00s)
+=== RUN   TestDF42Flight
+--- PASS: TestDF42Flight (0.00s)
+=== RUN   TestDF50PurgeFences
+--- PASS: TestDF50PurgeFences (0.01s)
+=== RUN   TestDF50ProgramsAcrossPrune
+--- PASS: TestDF50ProgramsAcrossPrune (2.90s)
+=== RUN   TestDF50ConcurrentPurge
+--- PASS: TestDF50ConcurrentPurge (0.19s)
+=== RUN   TestDF50GuardFallsBack
+--- PASS: TestDF50GuardFallsBack (7.12s)
+=== RUN   TestP2_CacheSingleFlightAndErrorsAreNotCached
+--- PASS: TestP2_CacheSingleFlightAndErrorsAreNotCached (0.05s)
+=== RUN   TestP2_CacheNameMismatchAndPurgeFence
+--- PASS: TestP2_CacheNameMismatchAndPurgeFence (0.00s)
+=== RUN   TestRepParquetParallelReplayIsExact
+--- PASS: TestRepParquetParallelReplayIsExact (17.63s)
+PASS
+ok  	zeros3	43.957s

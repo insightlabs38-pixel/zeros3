@@ -1,6 +1,6 @@
 # Audit checkpoint
-- Status: active; owner bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T13:18:49Z; lease until 2026-12-07T14:03:49Z.
-- Publication: audit/dot only, inside this audit directory. Protected branches untouched.
-- Selected native source: closed DF49 a43758fb9a605e0da132f2e5d9fc9589ea12a7dc plus overlay 0b883fbdf38b60e9d0c49a673e9d303e61026d74556301138a97e7655cb75ab6. [Reproduce](RECENT_DF49.md).
-- Latest: [MA474](MA474/SELECTED.md) selects bounded wide Parquet pre-sizing without waiting for repeated reads.
-- DF50 now closed; its exact source is a read-only forward candidate. Reconcile and qualify before changing the native pin. Continue in-flight Zstd and real-feature cache evidence. [Journal](indexes/DF49_JOURNAL.tsv).
+- Status: active; owner bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T13:30:25Z; lease until 2026-12-07T14:15:25Z.
+- Publication: audit/dot only, within this audit directory. Protected branches untouched.
+- Native pin: closed DF50 75e1846b45c43710ab76a4e6e11c025f3983cb66, with selected overlay 45c1bc69336b011a5fd726bdf1ba84b9da614cdf3502eee9d08ef149e0571f7c. [Reproduce](RECENT_DF50.md).
+- Latest: [MA478](MA478/SELECTED.md) qualifies the merged source with native race and rebuilt source identity.
+- Next: prove bounded Zstd head/ring additions on the new pin and compare native cold byte geometry with the independent dictionary screen. [Transfer journal](indexes/DF49_JOURNAL.tsv).

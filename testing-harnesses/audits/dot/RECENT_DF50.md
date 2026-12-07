@@ -1,0 +1,7 @@
+# Rebuild the selected audit overlay on closed DF50
+
+Pin the official [closed DF50](https://github.com/insightlabs38-pixel/zeros3/commit/75e1846b45c43710ab76a4e6e11c025f3983cb66) read-only. Its raw zeros3.go SHA-256 is de677b0eb3ea112c526a63a288ee86aa685d7e11dc23f75464d1dd9a1f3d72b9. Also use raw closed DF49 zeros3.go and reconstruct the exact final DF49 audit overlay through MA474 per [RECENT_DF49](RECENT_DF49.md). [Hash manifest](reproduce/DF50_CHAIN.tsv).
+
+1. In isolated scratch execute `python MA478/port_df50.py df50.go df49.go df49-audit.go zeros3.go`. The reconciler validates the three hashes. It resolves six textual conflicts plus the separately discovered shared-generation field overlap, without changing the original files.
+2. Use Go 1.27.0 gofmt; retain the official DF50 versions of zeros3_df45_test.go and zeros3_df50_test.go alongside the earlier audit test tree. Run `ZEROS3_PRODUCER_UPDATE=1 go test -run '^TestDF45ProducerIdentity$' -count=1`, then rebuild and re-run with the update variable unset. The exact selected source SHA-256 is 45c1bc69336b011a5fd726bdf1ba84b9da614cdf3502eee9d08ef149e0571f7c.
+3. See [MA478 tests](MA478/SELECTED.md) for native and race receipts. Add its included deterministic race harness to the native test tree. Fixture groups are unchanged from the DF49 native tests. Upstream DF50 closed as PARTIAL; its open follow-ons are not part of this audited overlay.

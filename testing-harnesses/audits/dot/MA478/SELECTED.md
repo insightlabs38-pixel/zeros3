@@ -1,0 +1,7 @@
+# MA478: qualified DF50 audit overlay
+
+Selected after merging official closed DF50 with the final DF49 audit overlay through MA474. Preserved DF50's precise retirement, shared authority-generation checks and executable source-bound producer guard, and retained audit same-key flight identity fencing. After the structural duplicate-generation correction, the official Go test generator regenerated closure digests and the source identity on the exact composed source. A new ordinary cache concurrency test proves that the retiring flight can finish for its caller without deleting the replacement or admitting its old result.
+
+All 26 focused tests passed (35.892s), including all DF50 root tests, producer identity with regeneration disabled, the extra flight test, audit graph capacity/UUID/pack-handle controls, authentic narrow/wide Parquet exactness and Zstd restart/model controls. All 11 targeted race tests passed (43.957s), including the deterministic two-flight test and the official purge cases. Vet and the one-file standalone build passed. The entire upstream qualification suite is not claimed as a run on this overlay; these are the targeted composition receipts. See raw/forward/ and [reproduction](../RECENT_DF50.md).
+
+Selected source SHA-256: 45c1bc69336b011a5fd726bdf1ba84b9da614cdf3502eee9d08ef149e0571f7c. No protected branch or upstream source modified. Does not select open sparse-head, predecessor-ring, eager parsed-cache or experimental dictionary changes.
