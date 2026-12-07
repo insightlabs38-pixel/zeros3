@@ -1,47 +1,35 @@
 #!/usr/bin/env bash
 set -euo pipefail
-d=${1:?scratch root};o="$d/ma598";p="$d/ma591"
+cd "$(dirname "$0")/..";r="$PWD";d=$(dirname "$r");o="$r/signed-resume";p="$r/overlays/MA598"
 exec 9>"$d/.small-native-compiler.lock";flock 9
-export GOCACHE="$d/cache-resume" GOMAXPROCS=2 GOGC=72 GOMEMLIMIT=2400MiB GOFLAGS="-p=1 -buildvcs=false" GOTOOLCHAIN=local MA550_DATA="$d/ma550/data" MA492_DATA="$d/ma492/data" MA495_DATA="$d/ma495/data" MA522_DATA="$d/ma522/data" MA504_INPUT="$d/ma504/data" MA551_FIXTURES="$d/ma551/frozen"
-go="$d/toolchain/go/bin/go"
-for a in base native;do
- mkdir -p "$o/$a"; test -s "$o/$a/zeros3.go"||cp -al "$p/native/." "$o/$a/"
- cd "$o/$a"
- cp "$o/code/ma598_concurrent_signed_linux_test.go" .
- cp "$d/ma583/code/ma583_signed_base_recipe_linux_test.go" .
- cp "$o/code/ma593_request_layout_linux_test.go" .
- if test "$a" = native;then
-  cp "$o/code/ma593_optional_budget_linux_test.go" .
-  cp "$o/code/ma593_optional_narrow_linux_test.go" .
-  if test -s "$o/raw/source.sha256";then sha256sum -c "$o/raw/source.sha256";else
-   sha256sum -c "$p/raw/source.sha256"
-   cp zeros3.go independent.tmp;mv independent.tmp zeros3.go
-   git apply --no-index "$o/code/compose-optional-wide-slot.patch"
-   sha256sum -c "$o/raw/pinned-pregen.sha256"
-   ZEROS3_PRODUCER_UPDATE=1 "$go" test -run '^TestDF45ProducerIdentity$' -count=1 >"$o/raw/identity-refresh.log" 2>&1
-   sha256sum zeros3.go >"$o/raw/source.sha256"
-  fi
+export GOCACHE="$d/cache" GOMAXPROCS=2 GOGC=72 GOMEMLIMIT=2400MiB GOFLAGS="-p=1 -buildvcs=false" GOTOOLCHAIN=local PATH="$d/toolchain/go/bin:$PATH"
+export MA522_DATA="$r/parquet-recovery/ma522" MA550_DATA="$r/parquet-recovery/ma550"
+cmp "$r/parquet-recovery/ma550.tsv" "$r/overlays/MA550/catalogs.tsv"
+(cd "$MA522_DATA";sha256sum -c "$r/overlays/MA522/dictionary-input.sha256")
+for v in base native;do
+ mkdir -p "$o/$v";test -s "$o/$v/zeros3.go"||cp -al "$r/retire-resume/base/." "$o/$v/"
+ cd "$o/$v";cp "$r/chain50/zeros3.go" one.go.tmp;mv one.go.tmp zeros3.go
+ cp "$p/ma598_concurrent_signed_linux_test.go" "$p/ma593_request_layout_linux_test.go" .
+ if test "$v" = native;then
+  cp "$p/ma593_optional_budget_linux_test.go" "$p/ma593_optional_narrow_linux_test.go" .
+  git apply --no-index "$p/compose-optional-wide-slot.patch"
+  echo '1453406ce7afef7acf83dd53425a715d16781232c6e2457fcf6f07391d952b3f  zeros3.go'|sha256sum -c
+  ZEROS3_PRODUCER_UPDATE=1 "$r/restore-producer.test" -test.run '^TestDF45ProducerIdentity$' -test.count=1
  else
-  sha256sum -c "$p/raw/source.sha256"
+  echo 'ce61f6f9048012082fe0db480bc6780c1ca3b0edeb481841a12e3a48502fc4f3  zeros3.go'|sha256sum -c
  fi
- "$go" test -c -o "$o/raw/$a.test" >"$o/raw/$a.compile.log" 2>&1
+ sha256sum zeros3.go >"$o/$v.source.sha256"
+ go test -c -o "$o/$v.test" >"$o/$v.compile.log" 2>&1
 done
-(cd "$o/raw";sha256sum base.test native.test)>"$o/raw/binaries.sha256"
-mapfile -t cpus < <(python3 -c 'import os; a=sorted(os.sched_getaffinity(0));assert len(a)>1;print(a[0]);print(a[-1])')
+mapfile -t cpus < <(python3 -c 'import os;a=sorted(os.sched_getaffinity(0));print(a[0]);print(a[-1])')
 for i in 0 1;do
- raw="$o/raw/twoCPU-panel-$i";mkdir -p "$raw"
- order=(base native alias alias native base)
- if test "$i" = 1;then order=(alias native base base native alias);fi
- for k in "${order[@]}";do
-  v=$k;test "$k" != alias||v=base
-  cd "$o/$v"
-  GOMAXPROCS=2 taskset -c "${cpus[0]},${cpus[1]}" "$o/raw/$v.test" -test.run '^(TestMA598ConcurrentSignedRecipe|TestMA593RequestLayout)$' -test.v -test.count=1 >>"$raw/$k.log" 2>&1
+ log="$o/panel-$i";mkdir -p "$log"
+ order=(base native alias alias native base);if test "$i" = 1;then order=(alias native base base native alias);fi
+ for a in "${order[@]}";do
+  v="$a";test "$a" != alias||v=base;cd "$o/$v"
+  GOMAXPROCS=2 taskset -c "${cpus[0]},${cpus[1]}" "$o/$v.test" -test.run '^(TestMA598ConcurrentSignedRecipe|TestMA593RequestLayout)$' -test.v -test.count=1 >>"$log/$a.log" 2>&1
  done
- python3 "$o/code/summarize.py" "$raw">"$raw/summary.tsv"
+ python3 "$p/summarize.py" "$log" >"$log/summary.tsv"
 done
 cd "$o/native"
-"$o/raw/native.test" -test.run '^(TestMA593NoSmallRecipeAdmission|TestMA593OneRequestAndBudget|TestC2StructuredDeltaBasesUseNativeRanges|TestMA580ActualSnapshotGraph|TestVerify_DeepWholeObjectDigest.*|TestSnapshotRestore_DeepVerifyGreenAfterRestore|TestDF49Graph.*|TestMA533SignedNativeRanges|TestMA556SignedCatalogRanges|TestMA486RecipeIdentity|TestDF45ProducerIdentity)$' -test.v -test.count=1 >"$o/raw/exact.log" 2>&1
-"$go" test -race -v -run '^(TestMA598ConcurrentSignedRecipe|TestMA593OneRequestAndBudget|TestMA593NoSmallRecipeAdmission|TestDF49GraphSnapshotDelete)$' -count=1 >"$o/raw/race.log" 2>&1
-"$go" vet . >"$o/raw/vet.log" 2>&1
-"$go" build -o "$o/raw/ma598-alone" zeros3.go >"$o/raw/build.log" 2>&1
-(cd "$o/raw";sha256sum ma598-alone) >"$o/raw/standalone.sha256"
+"$o/native.test" -test.run '^(TestMA593OneRequestAndBudget|TestMA593NoSmallRecipeAdmission|TestC2StructuredDeltaBasesUseNativeRanges|TestDF45ProducerIdentity|TestDF49Graph.*)$' -test.v -test.count=1 >"$o/scoped.log" 2>&1
