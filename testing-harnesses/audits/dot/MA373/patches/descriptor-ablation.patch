@@ -1,0 +1,39 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -66732,10 +66732,17 @@
+ 	return p, nil
+ }
+ 
++var ma373Mode int
++
+ func applySnapshotDelta(p snapshotDelta, base snapshotDescriptorV1) (snapshotDescriptorV1, []byte, error) {
+ 	d := p.Head
+ 	entries := base.Entries
+-	if p.Rows > 0 {
++	if ma373Mode != 0 && len(p.Edits) == 0 && p.Rows > 0 && len(entries) == p.Rows {
++		// The decoder owns this base for the remainder of the single operation;
++		// both sides use immutable descriptor rows.
++		d.Entries = entries[:len(entries):len(entries)]
++		entries = nil
++	} else if p.Rows > 0 {
+ 		d.Entries = make([]snapshotEntryV1, 0, min(p.Rows, len(entries)+len(p.Edits)))
+ 	}
+ 	for _, e := range p.Edits {
+@@ -67109,9 +67116,14 @@
+ 	if err != nil {
+ 		return BundleStats{}, bundleErr("snapshot descriptor: %v", err)
+ 	}
+-	refs, err := bundleManifestRefs(d)
+-	if err != nil {
+-		return BundleStats{}, err
++	var refs []bundleManifestRef
++	if ma373Mode == 2 && hdr.version == deltaChangesVersion && bp.baseInventoryVerified && len(patch.Edits) == 0 {
++		refs = bp.refs
++	} else {
++		refs, err = bundleManifestRefs(d)
++		if err != nil {
++			return BundleStats{}, err
++		}
+ 	}
+ 	st := bundleDescriptorStats(d, len(refs))
+ 	transferred := refs

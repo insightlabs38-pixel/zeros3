@@ -1,0 +1,79 @@
+=== RUN   TestMA370DeltaExactAlias
+=== RUN   TestMA370DeltaExactAlias/metadata-only
+    ma370_delta_exact_alias_test.go:118: case metadata-only iter 0 plan_alias false elapsed_us 452 alloc_B 1208528 duplicated_manifests 2 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case metadata-only iter 1 plan_alias true elapsed_us 253 alloc_B 1203912 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case metadata-only iter 2 plan_alias true elapsed_us 3025 alloc_B 1211848 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case metadata-only iter 3 plan_alias false elapsed_us 357 alloc_B 1215424 duplicated_manifests 2 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case metadata-only iter 4 plan_alias false elapsed_us 383 alloc_B 1215424 duplicated_manifests 2 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case metadata-only iter 5 plan_alias true elapsed_us 374 alloc_B 1203912 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case metadata-only iter 6 plan_alias true elapsed_us 436 alloc_B 1211848 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case metadata-only iter 7 plan_alias false elapsed_us 348 alloc_B 1215424 duplicated_manifests 2 base_proofs 3
+=== RUN   TestMA370DeltaExactAlias/mixed
+    ma370_delta_exact_alias_test.go:118: case mixed iter 0 plan_alias false elapsed_us 290 alloc_B 1242680 duplicated_manifests 1 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case mixed iter 1 plan_alias true elapsed_us 275 alloc_B 1242680 duplicated_manifests 1 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case mixed iter 2 plan_alias true elapsed_us 259 alloc_B 1234536 duplicated_manifests 1 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case mixed iter 3 plan_alias false elapsed_us 241 alloc_B 1234536 duplicated_manifests 1 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case mixed iter 4 plan_alias false elapsed_us 553 alloc_B 1234536 duplicated_manifests 1 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case mixed iter 5 plan_alias true elapsed_us 307 alloc_B 1242680 duplicated_manifests 1 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case mixed iter 6 plan_alias true elapsed_us 252 alloc_B 1242680 duplicated_manifests 1 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case mixed iter 7 plan_alias false elapsed_us 264 alloc_B 1242680 duplicated_manifests 1 base_proofs 1
+=== RUN   TestMA370DeltaExactAlias/v1
+    ma370_delta_exact_alias_test.go:118: case v1 iter 0 plan_alias false elapsed_us 585 alloc_B 1204992 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case v1 iter 1 plan_alias true elapsed_us 209 alloc_B 1204992 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case v1 iter 2 plan_alias true elapsed_us 177 alloc_B 1210608 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case v1 iter 3 plan_alias false elapsed_us 280 alloc_B 1210608 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case v1 iter 4 plan_alias false elapsed_us 175 alloc_B 1204992 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case v1 iter 5 plan_alias true elapsed_us 162 alloc_B 1204992 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case v1 iter 6 plan_alias true elapsed_us 338 alloc_B 1210608 duplicated_manifests 0 base_proofs 3
+    ma370_delta_exact_alias_test.go:118: case v1 iter 7 plan_alias false elapsed_us 182 alloc_B 1204992 duplicated_manifests 0 base_proofs 3
+=== RUN   TestMA370DeltaExactAlias/dense
+    ma370_delta_exact_alias_test.go:118: case dense iter 0 plan_alias false elapsed_us 595977 alloc_B 27677536 duplicated_manifests 12 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case dense iter 1 plan_alias true elapsed_us 62233 alloc_B 14377376 duplicated_manifests 0 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case dense iter 2 plan_alias true elapsed_us 35448 alloc_B 14366528 duplicated_manifests 0 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case dense iter 3 plan_alias false elapsed_us 71239 alloc_B 27655392 duplicated_manifests 12 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case dense iter 4 plan_alias false elapsed_us 71368 alloc_B 27655984 duplicated_manifests 12 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case dense iter 5 plan_alias true elapsed_us 41980 alloc_B 14366640 duplicated_manifests 0 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case dense iter 6 plan_alias true elapsed_us 37820 alloc_B 14372248 duplicated_manifests 0 base_proofs 1
+    ma370_delta_exact_alias_test.go:118: case dense iter 7 plan_alias false elapsed_us 73931 alloc_B 27666784 duplicated_manifests 12 base_proofs 1
+--- PASS: TestMA370DeltaExactAlias (1.53s)
+    --- PASS: TestMA370DeltaExactAlias/metadata-only (0.02s)
+    --- PASS: TestMA370DeltaExactAlias/mixed (0.01s)
+    --- PASS: TestMA370DeltaExactAlias/v1 (0.01s)
+    --- PASS: TestMA370DeltaExactAlias/dense (1.35s)
+=== RUN   TestMA373DescriptorAlias
+=== RUN   TestMA373DescriptorAlias/no-edits
+    ma373_descriptor_alias_test.go:96: MA373 no-edits mode 0 rounds 0 elapsed_us 100701 allocated_B 108557272
+    ma373_descriptor_alias_test.go:96: MA373 no-edits mode 1 rounds 1 elapsed_us 84426 allocated_B 105673688
+    ma373_descriptor_alias_test.go:96: MA373 no-edits mode 2 rounds 2 elapsed_us 117451 allocated_B 103049640
+    ma373_descriptor_alias_test.go:96: MA373 no-edits mode 2 rounds 3 elapsed_us 97729 allocated_B 103054872
+    ma373_descriptor_alias_test.go:96: MA373 no-edits mode 1 rounds 4 elapsed_us 100219 allocated_B 105678920
+    ma373_descriptor_alias_test.go:96: MA373 no-edits mode 0 rounds 5 elapsed_us 104235 allocated_B 108558864
+    ma373_descriptor_alias_test.go:96: MA373 no-edits mode 1 rounds 6 elapsed_us 87271 allocated_B 105673688
+    ma373_descriptor_alias_test.go:96: MA373 no-edits mode 0 rounds 7 elapsed_us 123514 allocated_B 108558864
+    ma373_descriptor_alias_test.go:96: MA373 no-edits mode 2 rounds 8 elapsed_us 648204 allocated_B 103049640
+=== RUN   TestMA373DescriptorAlias/one-edit
+    ma373_descriptor_alias_test.go:96: MA373 one-edit mode 0 rounds 0 elapsed_us 116658 allocated_B 108560800
+    ma373_descriptor_alias_test.go:96: MA373 one-edit mode 1 rounds 1 elapsed_us 89356 allocated_B 108563704
+    ma373_descriptor_alias_test.go:96: MA373 one-edit mode 2 rounds 2 elapsed_us 112028 allocated_B 108560536
+    ma373_descriptor_alias_test.go:96: MA373 one-edit mode 2 rounds 3 elapsed_us 96002 allocated_B 108566224
+    ma373_descriptor_alias_test.go:96: MA373 one-edit mode 1 rounds 4 elapsed_us 123942 allocated_B 108560800
+    ma373_descriptor_alias_test.go:96: MA373 one-edit mode 0 rounds 5 elapsed_us 104339 allocated_B 108560800
+    ma373_descriptor_alias_test.go:96: MA373 one-edit mode 1 rounds 6 elapsed_us 111855 allocated_B 108558280
+    ma373_descriptor_alias_test.go:96: MA373 one-edit mode 0 rounds 7 elapsed_us 112313 allocated_B 108560800
+    ma373_descriptor_alias_test.go:96: MA373 one-edit mode 2 rounds 8 elapsed_us 124024 allocated_B 108560800
+=== RUN   TestMA373DescriptorAlias/legacy
+    ma373_descriptor_alias_test.go:96: MA373 legacy mode 0 rounds 0 elapsed_us 112594 allocated_B 95929024
+    ma373_descriptor_alias_test.go:96: MA373 legacy mode 1 rounds 1 elapsed_us 96018 allocated_B 95929024
+    ma373_descriptor_alias_test.go:96: MA373 legacy mode 2 rounds 2 elapsed_us 93836 allocated_B 95928496
+    ma373_descriptor_alias_test.go:96: MA373 legacy mode 2 rounds 3 elapsed_us 109586 allocated_B 95923600
+    ma373_descriptor_alias_test.go:96: MA373 legacy mode 1 rounds 4 elapsed_us 96535 allocated_B 95929024
+    ma373_descriptor_alias_test.go:96: MA373 legacy mode 0 rounds 5 elapsed_us 568428 allocated_B 95928496
+    ma373_descriptor_alias_test.go:96: MA373 legacy mode 1 rounds 6 elapsed_us 102270 allocated_B 95928760
+    ma373_descriptor_alias_test.go:96: MA373 legacy mode 0 rounds 7 elapsed_us 121500 allocated_B 95928496
+    ma373_descriptor_alias_test.go:96: MA373 legacy mode 2 rounds 8 elapsed_us 110036 allocated_B 95923600
+--- PASS: TestMA373DescriptorAlias (4.58s)
+    --- PASS: TestMA373DescriptorAlias/no-edits (1.65s)
+    --- PASS: TestMA373DescriptorAlias/one-edit (1.17s)
+    --- PASS: TestMA373DescriptorAlias/legacy (1.58s)
+PASS
+ok  	zeros3	6.121s
