@@ -1,0 +1,34 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -34369,6 +34369,15 @@
+ 	for k, i := range g.packs {
+ 		if int(i) >= len(st.packs) || st.isGone(i) ||
+ 			st.packs[i].tier.String() != k[0] || st.packs[i].id != k[1] {
++			// A matching old slot which is now gone identifies an exact
++			// retirement witness. It is sufficient only if there is no
++			// other active copy of that same identity; otherwise keep
++			// the ordinary complete membership comparison.
++			if int(i) < len(st.packs) && st.isGone(i) &&
++				st.packs[i].id == k[1] && st.packs[i].tier.String() == k[0] &&
++				!graphHasPackIdentity(st, k) {
++				return true
++			}
+ 			now := graphPackSet(st)
+ 			for key := range g.packs {
+ 				if _, ok := now[key]; !ok {
+@@ -34379,6 +34388,15 @@
+ 		}
+ 	}
+ 	return false
++}
++
++func graphHasPackIdentity(st *packState, key [2]string) bool {
++	for i, p := range st.packs {
++		if p.id == key[1] && p.tier.String() == key[0] && !st.isGone(uint32(i)) {
++			return true
++		}
++	}
++	return false
+ }
+ 
+ // graphInstall makes the builder's graph the store's, bound to the mark's capture, when the scan was clean.

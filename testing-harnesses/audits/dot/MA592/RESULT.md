@@ -1,0 +1,3 @@
+# MA592: bounding mismatch count does not protect the common path
+15,360 exact independent/alias checks on the expanded seven-mode extracted native comparison. Scanning only for up to four exact identities avoided the full scratch map: in the 2,048-pack cases, one retirement .178–.181× CPU, four .378–.380×, two-position reorder .184–.191×; all eliminate ~197 KB allocation. 
+The original steady 256-pack loop regressed on one pin (1.126× identical, 1.117× append, aliases nearly identical); five retirements took 1.156–1.312× with no allocation relief; full permutation was repeatedly adverse for 2,048. The predeclared broad gate fails. Preserve exact evidence and patch; do not select.
