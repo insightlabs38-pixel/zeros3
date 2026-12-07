@@ -21,7 +21,10 @@
   the next mark); a prune forgets the pruned manifests at once; any mark with an issue, or a scan error, drops
   the memo; budget 64 MiB (estimated bytes; beyond it a manifest is read every pass); `markMemoBytes = 0`
   disables it.
-- Cost: resident ~200-250 B per single-chunk manifest (h48 reports max heap per family).
+- Cost: resident ~415 B per single-chunk manifest (heap profile, raw/phaseA/memo-inuse.txt), plus the previous
+  memo's map while a mark builds the next one; h48 small (100k): max live heap 169 -> 244 MiB (R6 failed). The
+  budget estimate was raised after h48 from 264 to 414 B per single-chunk entry so that 64 MiB bounds what is kept
+  (no h48 cell reaches the budget under either estimate). A compact arena layout (h48b) was rejected.
 
 ## Lean analysis
 - `decodeBinaryManifestRows(data, false)` applies `decodeBinaryManifest`'s rules (one function) and returns the
