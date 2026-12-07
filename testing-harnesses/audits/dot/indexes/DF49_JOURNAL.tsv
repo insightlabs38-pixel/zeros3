@@ -248,3 +248,4 @@ LR272-ACTIVE	f9bb8cb7832438ef2e2af13db9ee6b9060198ab9104b54b7d467186e1fdd73da	co
 MA540-RESULT	fcdc0fbfda82d71369d3f4c3b7e8dcc0deea5fbb2d3c061e8a70e66ffdf1b0aa	combined compact layout and MA524	72576 exact, wide B stable, dense dict CPU unresolved; race vet build pass	COMPLETE_SCOPE_ONLY	../MA540/RESULT.md
 MA545-ACTIVE	fcdc0fbfda82d71369d3f4c3b7e8dcc0deea5fbb2d3c061e8a70e66ffdf1b0aa	avoid large rebuilt layout at native page preparation	measure exact frame and matched CPU across base compact and field view	ACTIVE	../MA545/PLAN.md
 LR271-RESULT	pinned exact MA524 baseline executable	near real CPU affinity calibration	93312 exact; median noise down35/53% on two logical IDs but residual outliers	COMPLETE	../LR271/RESULT.md
+MA541-WARM-RESULT	0b92e2651bba501ebe96fdd5de07935b0b03ed7a64c6c63e970d5ccfe1d4d5e0	long native namespace transfer	14155776 exact; curl mixed 32% and nginx 36% CPU saved; exact signed HEAD/LIST	NATIVE_QA_PENDING	../MA541/WARM.md
