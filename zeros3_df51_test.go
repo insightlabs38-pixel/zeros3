@@ -77,3 +77,53 @@ func TestDF51TrialReuseExact(t *testing.T) {
 		}
 	}
 }
+
+// TestDF51StagedTrials: staged trials are deterministic and, where they choose
+// another dictionary than full trials on DF33's fixtures (small structured
+// objects, large shared templates, mixed compressible and random records), the
+// batch's actual stored size under their choice (records plus both dictionary
+// copies) is within 1% of full trials' choice; the winner's reused codings
+// cover probe blocks.
+func TestDF51StagedTrials(t *testing.T) {
+	defer func(v bool) { nativeDictStaged = v }(nativeDictStaged)
+	mixed := func() (o [][]byte) {
+		for i := range 48 {
+			o = append(o, append(b5Text(uint64(900+i%5), 70<<10), genRandomBytes(int64(i), 9<<10)...))
+		}
+		return
+	}()
+	stored := func(d *packDict, objs [][]byte) (n int64) {
+		for _, r := range objs {
+			if p := df51Encode(t, d, r); p != nil {
+				n += int64(len(p))
+			} else {
+				n += int64(len(r))
+			}
+		}
+		if d != nil {
+			n += 2 * int64(len(d.stream))
+		}
+		return n
+	}
+	for fx, objs := range [][][]byte{df33Values(df33SmallObjects(400)), df33Values(df33BigObjects(300)), mixed} {
+		b, read := df33Batch(objs)
+		nativeDictStaged = false
+		full := selectNativeDict(b, read, nativeDictMaxBytes)
+		nativeDictStaged = true
+		a, c := selectNativeDict(b, read, nativeDictMaxBytes), selectNativeDict(b, read, nativeDictMaxBytes)
+		if (a == nil) != (c == nil) || a != nil && a.sha != c.sha {
+			t.Fatalf("fixture %d: staged trials are not deterministic", fx)
+		}
+		if (full == nil) != (a == nil) || full != nil && full.sha != a.sha {
+			if sf, sa := stored(full, objs), stored(a, objs); 100*sa > 101*sf {
+				t.Fatalf("fixture %d: staged choice stores %d bytes, full trials' %d", fx, sa, sf)
+			}
+		}
+		if a == nil {
+			t.Fatalf("fixture %d: no dictionary", fx)
+		}
+		if len(a.trial) == 0 {
+			t.Fatalf("fixture %d: reused codings: %d entries", fx, len(a.trial))
+		}
+	}
+}

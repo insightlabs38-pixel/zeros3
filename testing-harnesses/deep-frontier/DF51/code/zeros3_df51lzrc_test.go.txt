@@ -328,6 +328,7 @@ func TestDF51TrialMatrix(t *testing.T) {
 						sl = len(d.stream)
 					}
 					var cs []int
+					c0 := df51CPU()
 					for _, blk := range probe {
 						if o, ok := e.encodeBlock(nil, blk, len(blk)-1); ok {
 							cs = append(cs, len(o))
@@ -335,7 +336,28 @@ func TestDF51TrialMatrix(t *testing.T) {
 							cs = append(cs, len(blk))
 						}
 					}
-					rows = append(rows, map[string]any{"stream": sl, "costs": cs})
+					c1 := df51CPU()
+					row := map[string]any{"stream": sl, "costs": cs, "cpu": (c1 - c0).Seconds()}
+					// proxy coders: shallower match finder chains and nice lengths
+					for _, px := range [][2]int{{4, 24}, {2, 16}, {1, 12}} {
+						e := newLZRCEncoder()
+						e.Depth, e.Nice = px[0], px[1]
+						if d != nil {
+							e.setDict(d.data, d.model)
+						}
+						var pc []int
+						c0 := df51CPU()
+						for _, blk := range probe {
+							if o, ok := e.encodeBlock(nil, blk, len(blk)-1); ok {
+								pc = append(pc, len(o))
+							} else {
+								pc = append(pc, len(blk))
+							}
+						}
+						row[fmt.Sprintf("p%d_%d", px[0], px[1])] = pc
+						row[fmt.Sprintf("cpu%d_%d", px[0], px[1])] = (df51CPU() - c0).Seconds()
+					}
+					rows = append(rows, row)
 				}
 				b, _ := json.Marshal(map[string]any{"fam": filepath.Base(dir), "w": w, "at": at, "blocks": blocks, "total": total, "cands": rows})
 				out.Write(append(b, '\n'))

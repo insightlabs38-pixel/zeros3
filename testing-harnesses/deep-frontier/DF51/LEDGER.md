@@ -17,3 +17,6 @@
   few keeps; profile: trials 55%, exact live-cover feed 20% without the dead screen. Lifetime code moved to
   code/lifetime-cover.patch. Pivot: staged dictionary trials (D51-D3); regret lab 51/51 same winner)
   lease until 2026-12-07T22:37:22Z
+- dev6 (first cold, 3 reps): CPU geomean 0.861, packs byte-identical; dev7 churn gnet 0.832, logs 0.760.
+  Proxy-ranked trials rejected (simproxy: work 0.91-1.44, regret); staged slack 32: 0 regret on 111 batches.
+- 2026-12-07T22:11:03Z freeze h51 (FROZEN.md) before any h51 input; cand engine a9881da245d5d051; fast PASS; lease until 2026-12-07T22:56:03Z
