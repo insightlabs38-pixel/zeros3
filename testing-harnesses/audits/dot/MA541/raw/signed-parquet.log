@@ -1,0 +1,18 @@
+=== RUN   TestMA533SignedNativeRanges
+=== RUN   TestMA533SignedNativeRanges/har-16-uncompressed.parquet
+    ma533_signed_native_ranges_linux_test.go:110: MA533 input=490fc87d6a18772607ed21f544e68972f01bb9d23f3d5e58de42c672a6937bdb root=4a67db46ae6f484c72eb7b1ca0e3b735e6435b0f37487ff4853e680c1436a3b8 recipe=6d773c41c70d5570ccb72a07d7cc5eb32e4c2dca4c6c616b2b899d6eb41a8d0f signedRequests=98 nativeCloses=96 storedChunkSources=95
+=== RUN   TestMA533SignedNativeRanges/har-128-zstd.parquet
+    ma533_signed_native_ranges_linux_test.go:110: MA533 input=8af19db56ac7d865c310b116e549ba5e59728f93c35fef0bc18fc6856c57822c root=7b31222d4a2af09399794f5cd9d11feaa8878758b066bf82904329301fa827ad recipe=a62f66e86f4a6466f6e90f6ce4d5fcc9fb2185e43d9375d204a0194560756848 signedRequests=98 nativeCloses=96 storedChunkSources=96
+=== RUN   TestMA533SignedNativeRanges/gisette-1024-none-v2.parquet
+    ma533_signed_native_ranges_linux_test.go:110: MA533 input=69cfbaf93583b7245996504c0b8939ded5b57fe6f63a543019f85656e3f0e305 root=cd68c44d78e6c4b8a35e46c0f987a87a18d697976ce5b5fbbe0e37519c2ad975 recipe=6573f95250bf782828edf9727d1ced2eebfe5225703cc01f84194687f5e987ed signedRequests=98 nativeCloses=96 storedChunkSources=96
+=== RUN   TestMA533SignedNativeRanges/gisette-dict-256-snappy-v1.parquet
+    ma533_signed_native_ranges_linux_test.go:110: MA533 input=a2173da181d2c5c9b49a39f205d27cec70a71c40ca52d79e2a383e46714ef47e root=b60d218fbd21e8c73b2544baca80510a597387ca9fb1d48811d50fb87bede55d recipe=177905e23c693e033c0dfc063de4f186c0f4e9e94b726d4943718fbaced78d06 signedRequests=98 nativeCloses=96 storedChunkSources=96
+=== RUN   TestMA533SignedNativeRanges/gisette-dict-1024-snappy-v2.parquet
+    ma533_signed_native_ranges_linux_test.go:110: MA533 input=914e6d7af024aa3a0815285023fe2d370dee64940b3d3db5bfaba655308758df root=fbf6f6b3189a50db0b1395c2c8f4c9ddef2681c1ab69c6e4f53ed98dbe208c75 recipe=4d96a9e728b275fb6b767e3628a92be0c6a3768eaf36296251aa6d37b7b29dd3 signedRequests=98 nativeCloses=96 storedChunkSources=96
+--- PASS: TestMA533SignedNativeRanges (4.16s)
+    --- PASS: TestMA533SignedNativeRanges/har-16-uncompressed.parquet (0.10s)
+    --- PASS: TestMA533SignedNativeRanges/har-128-zstd.parquet (0.54s)
+    --- PASS: TestMA533SignedNativeRanges/gisette-1024-none-v2.parquet (1.42s)
+    --- PASS: TestMA533SignedNativeRanges/gisette-dict-256-snappy-v1.parquet (0.48s)
+    --- PASS: TestMA533SignedNativeRanges/gisette-dict-1024-snappy-v2.parquet (1.62s)
+PASS
