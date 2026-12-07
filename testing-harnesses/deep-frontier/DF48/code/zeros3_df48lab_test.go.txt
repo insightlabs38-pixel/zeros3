@@ -82,7 +82,7 @@ func TestDF48MaintScale(t *testing.T) {
 				stop()
 			}
 			mustOK(t, err)
-			cpu := time.Duration(r1.Utime.Nano()+r1.Stime.Nano()-r0.Utime.Nano()-r0.Stime.Nano())
+			cpu := time.Duration(r1.Utime.Nano() + r1.Stime.Nano() - r0.Utime.Nano() - r0.Stime.Nano())
 			fmt.Printf("%d\t%d\t%s\t%d\t%.1f\t%.1f\t%.1f\t%d\t%d\t%v\t%d\t%d\t%d\t%d\t%d\t%d\n", n, size, name, changed, float64(wall.Microseconds())/1000, float64(cpu.Microseconds())/1000,
 				float64(m1.TotalAlloc-m0.TotalAlloc)/(1<<20), rep.MarkMicros, rep.ScanMS, idle, rep.CandidatePacks, rep.PacksWritten, rep.PacksRetired, rep.ChunksDeleted, rep.ManifestsDeleted, rep.BytesReclaimed)
 		}

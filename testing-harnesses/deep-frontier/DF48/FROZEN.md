@@ -5,7 +5,7 @@
   no re-hash of record-verified bytes, gate inputs (tier policy stamp, staging due time).
   Incumbent: DF47 close 7c4bd244 (zeros3.go 470f6612). Lab binaries: base 9643e3fc4af70807..., cand 0359ec99fc0a238e... (scratch, not
   committed; rebuilt by REPRODUCE).
-- Harness: code/zeros3_df48life_test.go (sha256 7b036b4852a755fa...), runner code/h48.sh, rules code/h48_rules.py.
+- Harness: code/zeros3_df48life_test.go(.txt) (sha256 7b036b4852a755fa...), runner code/h48.sh, rules code/h48_rules.py.
   The real runner's scheduled pass (maintRunner.pass: prune keep K, online pass); explicit passes at epochs 5 and 10
   through the kick path (passWith(false); the incumbent's kick runs the same pass).
 - Hypothesis: reusing verified closures makes scheduled maintenance passes cheaper in CPU and allocation, at
