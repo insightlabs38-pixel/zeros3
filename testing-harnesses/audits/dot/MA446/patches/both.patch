@@ -1,0 +1,58 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -110231,7 +110231,7 @@
+ 		return nil, errDeflateTranslate
+ 	}
+ 	if f.Raw {
+-		if len(data) != (f.End+7)/8-f.Start/8 || data[0]&byte((1<<(f.Start%8))-1) != 0 ||
++		if len(data) != (f.Start%8+(f.End-f.Start)+7)/8 || data[0]&byte((1<<(f.Start%8))-1) != 0 ||
+ 			f.End%8 != 0 && data[len(data)-1]&^byte((1<<(f.End%8))-1) != 0 {
+ 			return nil, errDeflateTranslate
+ 		}
+@@ -110245,13 +110245,16 @@
+ 		relative = data[0] == 1
+ 		data = data[1:]
+ 	}
+-	var out bytes.Buffer
+-	start := f.Start % 8
+-	w := repDFNewStreamWriterAt(&out, int64(start))
+ 	b, metaErr := translateHeader(f.Header)
+ 	if metaErr != nil {
+ 		return nil, metaErr
+ 	}
++	var out bytes.Buffer
++	// Frame bounds are checked above. Bound the initial allocation so
++	// an otherwise invalid packet cannot reserve an entire large frame.
++	out.Grow(min(32<<10, (f.Start%8+(f.End-f.Start)+7)/8))
++	start := f.Start % 8
++	w := repDFNewStreamWriterAt(&out, int64(start))
+ 	if err := w.Begin(&b); err != nil {
+ 		return nil, err
+ 	}
+@@ -110597,6 +110600,9 @@
+ 	offsetBytes(m.HeaderLen+m.DeflateLen, m.Trailer, false)
+ 	cache := map[int][]byte{}
+ 	work := int64(wireSize)
++	// The frame consumes each joined source span before the next load.
++	// Retain only modest scratch; unusually large joins stay ephemeral.
++	var join []byte
+ 	load := func(off, n int) ([]byte, error) {
+ 		if off < 0 || n < 1 || off > m.BaseSize-baseOffset-8 || n > m.BaseSize-baseOffset-8-off {
+ 			return nil, errDeflateTranslate
+@@ -110627,7 +110633,15 @@
+ 			x := at - (m.sourceEnds[first] - m.SourceSizes[first])
+ 			return p[x : x+n], nil
+ 		}
+-		result := make([]byte, 0, n)
++		var result []byte
++		if n <= 32<<10 && cap(join) >= n {
++			result = join[:0]
++		} else {
++			result = make([]byte, 0, n)
++			if n <= 32<<10 {
++				join = result
++			}
++		}
+ 		for k := first; k <= last; k++ {
+ 			p, err := open(k)
+ 			if err != nil {

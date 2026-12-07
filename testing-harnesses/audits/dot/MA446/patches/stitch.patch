@@ -1,0 +1,29 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -110597,6 +110597,9 @@
+ 	offsetBytes(m.HeaderLen+m.DeflateLen, m.Trailer, false)
+ 	cache := map[int][]byte{}
+ 	work := int64(wireSize)
++	// The frame consumes each joined source span before the next load.
++	// Retain only modest scratch; unusually large joins stay ephemeral.
++	var join []byte
+ 	load := func(off, n int) ([]byte, error) {
+ 		if off < 0 || n < 1 || off > m.BaseSize-baseOffset-8 || n > m.BaseSize-baseOffset-8-off {
+ 			return nil, errDeflateTranslate
+@@ -110627,7 +110630,15 @@
+ 			x := at - (m.sourceEnds[first] - m.SourceSizes[first])
+ 			return p[x : x+n], nil
+ 		}
+-		result := make([]byte, 0, n)
++		var result []byte
++		if n <= 32<<10 && cap(join) >= n {
++			result = join[:0]
++		} else {
++			result = make([]byte, 0, n)
++			if n <= 32<<10 {
++				join = result
++			}
++		}
+ 		for k := first; k <= last; k++ {
+ 			p, err := open(k)
+ 			if err != nil {

@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -110231,7 +110231,7 @@
+ 		return nil, errDeflateTranslate
+ 	}
+ 	if f.Raw {
+-		if len(data) != (f.End+7)/8-f.Start/8 || data[0]&byte((1<<(f.Start%8))-1) != 0 ||
++		if len(data) != (f.Start%8+(f.End-f.Start)+7)/8 || data[0]&byte((1<<(f.Start%8))-1) != 0 ||
+ 			f.End%8 != 0 && data[len(data)-1]&^byte((1<<(f.End%8))-1) != 0 {
+ 			return nil, errDeflateTranslate
+ 		}
+@@ -110245,13 +110245,16 @@
+ 		relative = data[0] == 1
+ 		data = data[1:]
+ 	}
+-	var out bytes.Buffer
+-	start := f.Start % 8
+-	w := repDFNewStreamWriterAt(&out, int64(start))
+ 	b, metaErr := translateHeader(f.Header)
+ 	if metaErr != nil {
+ 		return nil, metaErr
+ 	}
++	var out bytes.Buffer
++	// Frame bounds are checked above. Bound the initial allocation so
++	// an otherwise invalid packet cannot reserve an entire large frame.
++	out.Grow(min(32<<10, (f.Start%8+(f.End-f.Start)+7)/8))
++	start := f.Start % 8
++	w := repDFNewStreamWriterAt(&out, int64(start))
+ 	if err := w.Begin(&b); err != nil {
+ 		return nil, err
+ 	}
