@@ -1,0 +1,1 @@
+First compile failed on unused fmt. The rerun uses fmt only for the exact extent failure message. Source families, pins, horizon, native checks, and accounting are unchanged. No measured samples were discarded.

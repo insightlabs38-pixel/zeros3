@@ -220,7 +220,7 @@ func TestLR297RealRetentionGeometry(t *testing.T) {
 					off += packRecordHeaderSize
 					a := exact[i]
 					if a.off != off || int(a.stored) != len(r.body) || a.sha != r.sum || a.codec != packCodecRaw {
-						t.Fatal("raw pack extent differs from budget model")
+						t.Fatal(fmt.Sprintf("raw pack row %d extent differs from budget model", i))
 					}
 					off += uint64(a.stored)
 				}
