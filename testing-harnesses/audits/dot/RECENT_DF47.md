@@ -32,3 +32,5 @@
 - MA313: native LZRC direct-distance state locals (branch retained), [apply after MA308](MA313/patches/selected.patch); raw e8a981fc1e68c6324ddc4e607abb10552a435ec7d039bbc88a99f46e458bc598.
 
 - MA321: borrow and release local sync CDC views, [apply after MA313](MA321/patches/selected.patch); raw fae1544182e34b4fcb186709836271eaf55d7b5843e6eef4a14a2e2821b370bc.
+
+- MA320: exact LZRC scheduled price snapshots, [apply after MA321](MA320/patches/selected.patch); raw 0a5a4d028bfb704398059af1a1c214651f43105a234febd4f405d1b40a0a05a5.

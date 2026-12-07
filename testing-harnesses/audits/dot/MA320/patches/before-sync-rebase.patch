@@ -1,0 +1,64 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -11794,7 +11794,19 @@
+ 
+ // lzrcEncoder holds one coder's reusable state: match finder tables over the
+ // window (dictionary then block), the optimal-parse nodes and price tables.
++// The memo guards transient price groups, not encoded or verified bytes.
++// At every price epoch an exact probability comparison proves reuse.
++type lzrcPriceMemo320 struct {
++	valid      bool
++	mlen, rlen lzrcLenProbs
++	slot       [lzrcLenStates][64]uint16
++	special    [lzrcFullDist - lzrcEndPosModel + 1]uint16
++	align      [1 << lzrcAlignBits]uint16
++}
++
+ type lzrcEncoder struct {
++	priceMemo320 lzrcPriceMemo320
++
+ 	lzrcModel
+ 	rc   rcEnc
+ 	win  []byte
+@@ -12091,8 +12103,29 @@
+ }
+ 
+ func (e *lzrcEncoder) updatePrices() {
+-	lenPriceTable(&e.lenPrices, &e.p.mlen)
+-	lenPriceTable(&e.repLenPrices, &e.p.rlen)
++	memo := &e.priceMemo320
++	if !memo.valid || memo.mlen != e.p.mlen {
++		lenPriceTable(&e.lenPrices, &e.p.mlen)
++		memo.mlen = e.p.mlen
++	}
++	if !memo.valid || memo.rlen != e.p.rlen {
++		lenPriceTable(&e.repLenPrices, &e.p.rlen)
++		memo.rlen = e.p.rlen
++	}
++	if !memo.valid || memo.slot != e.p.slot || memo.special != e.p.special {
++		e.refreshDistancePrices320()
++		memo.slot, memo.special = e.p.slot, e.p.special
++	}
++	if !memo.valid || memo.align != e.p.align {
++		for a := range uint32(1 << lzrcAlignBits) {
++			e.alignPrices[a] = rcReversePrice(e.p.align[:], lzrcAlignBits, a)
++		}
++		memo.align = e.p.align
++	}
++	memo.valid = true
++}
++
++func (e *lzrcEncoder) refreshDistancePrices320() {
+ 	for ls := range lzrcLenStates {
+ 		for slot := uint32(0); slot < 64; slot++ {
+ 			s := rcTreePrice(e.p.slot[ls][:], 6, slot)
+@@ -12112,9 +12145,6 @@
+ 			e.distPrices[ls][d] = s
+ 		}
+ 	}
+-	for a := range uint32(1 << lzrcAlignBits) {
+-		e.alignPrices[a] = rcReversePrice(e.p.align[:], lzrcAlignBits, a)
+-	}
+ }
+ 
+ // distPrice is the price of coding distance-1 d under length state ls.

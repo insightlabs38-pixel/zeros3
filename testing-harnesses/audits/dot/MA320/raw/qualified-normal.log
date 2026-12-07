@@ -1,0 +1,27 @@
+=== RUN   TestMA320ChangingCodedModel
+--- PASS: TestMA320ChangingCodedModel (0.32s)
+=== RUN   TestDF23LZRCRoundTrip
+    zeros3_df23_codec_test.go:70: two           2 ->       6
+    zeros3_df23_codec_test.go:70: zeros    131072 ->      88
+    zeros3_df23_codec_test.go:70: random    70000 ->   71002
+    zeros3_df23_codec_test.go:70: sparse    65536 ->    1412
+    zeros3_df23_codec_test.go:70: one           1 ->       5
+    zeros3_df23_codec_test.go:70: abab      18000 ->      58
+    zeros3_df23_codec_test.go:70: text     100000 ->   34709
+    zeros3_df23_codec_test.go:70: skew      50000 ->   22030
+    zeros3_df23_codec_test.go:70: mixed     80000 ->   32637
+--- PASS: TestDF23LZRCRoundTrip (0.20s)
+=== RUN   TestDF23NativeColdRoundTrip
+--- PASS: TestDF23NativeColdRoundTrip (3.08s)
+=== RUN   TestDF23NativePricedByDeflate
+--- PASS: TestDF23NativePricedByDeflate (0.15s)
+=== RUN   TestDF29LZRCFrameRoundTrip
+    zeros3_df29_test.go:69: json: 26793 -> 23165 bytes (9 LZRC frames)
+    zeros3_df29_test.go:69: reloc: 60607 -> 51366 bytes (5 LZRC frames)
+    zeros3_df29_test.go:69: random: 5105 -> 5105 bytes (0 LZRC frames)
+    zeros3_df29_test.go:69: unrelated: 307253 -> 307253 bytes (0 LZRC frames)
+    zeros3_df29_test.go:117: primed: 31440 -> 30058 bytes (9 primed LZRC frames)
+    zeros3_df29_test.go:117: primed: 31440 -> 31440 bytes (0 primed LZRC frames)
+--- PASS: TestDF29LZRCFrameRoundTrip (1.16s)
+PASS
+ok  	zeros3	4.931s

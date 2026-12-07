@@ -1,0 +1,15 @@
+=== RUN   TestMA320ChangingCodedModel
+--- PASS: TestMA320ChangingCodedModel (4.45s)
+=== RUN   TestDF23LZRCRoundTrip
+    zeros3_df23_codec_test.go:70: two           2 ->       6
+    zeros3_df23_codec_test.go:70: zeros    131072 ->      88
+    zeros3_df23_codec_test.go:70: text     100000 ->   34709
+    zeros3_df23_codec_test.go:70: skew      50000 ->   22030
+    zeros3_df23_codec_test.go:70: one           1 ->       5
+    zeros3_df23_codec_test.go:70: abab      18000 ->      58
+    zeros3_df23_codec_test.go:70: random    70000 ->   71002
+    zeros3_df23_codec_test.go:70: sparse    65536 ->    1412
+    zeros3_df23_codec_test.go:70: mixed     80000 ->   32637
+--- PASS: TestDF23LZRCRoundTrip (2.27s)
+PASS
+ok  	zeros3	7.750s
