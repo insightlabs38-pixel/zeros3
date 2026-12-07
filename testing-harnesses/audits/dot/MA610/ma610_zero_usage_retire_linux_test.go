@@ -26,6 +26,12 @@ func TestMA610UsageRetirementExact(t *testing.T) {
 			second, _ := fb07AddRawPack(t, s, x)
 			fb07AddRawPack(t, s, y)
 			rr, _ := df49Mark(t, s, true)
+			if !rr.OK() || s.graph == nil {
+				t.Fatal("first scan did not install genuine graph")
+			}
+			// The installation pass returns its native full-scan result;
+			// the next mark is the first graph-backed census to cache.
+			rr, _ = df49Mark(t, s, true)
 			if !rr.OK() || s.usage == nil {
 				t.Fatal("missing initial actual cached counts")
 			}

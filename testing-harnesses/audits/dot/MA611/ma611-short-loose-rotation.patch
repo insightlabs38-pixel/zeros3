@@ -1,0 +1,96 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -16571,6 +16571,12 @@
+ // loadManifestBytesV is loadManifestBytesH also reporting that the bytes were proven to hash to sha (a
+ // record read through casReadH is; a manifest file is not).
+ func (s *Store) loadManifestBytesV(id string, sha [32]byte, h *packHandles) ([]byte, bool, error) {
++	return s.loadManifestBytesScan611(id, sha, h, nil)
++}
++
++// A rotation read can borrow scratch only until the caller has finished
++// parsing this manifest. The packed identity and fallback are unchanged.
++func (s *Store) loadManifestBytesScan611(id string, sha [32]byte, h *packHandles, scratch *[]byte) ([]byte, bool, error) {
+ 	var recErr error
+ 	if _, ok := s.packLookup(sha); ok {
+ 		data, err := s.casReadH(sha, nil, h)
+@@ -16579,13 +16585,47 @@
+ 		}
+ 		recErr = err
+ 	}
+-	data, err := os.ReadFile(filepath.Join(s.root, "manifests", id+".json"))
++	p := filepath.Join(s.root, "manifests", id+".json")
++	var data []byte
++	var err error
++	if scratch == nil {
++		data, err = os.ReadFile(p)
++	} else {
++		data, err = readManifestScan611(p, scratch)
++	}
+ 	if err != nil && recErr != nil {
+ 		return nil, false, recErr
+ 	}
+ 	return data, false, err
+ }
+ 
++// readManifestScan611 obtains a fresh descriptor on each verification. Small
++// loose manifests avoid a size query and borrow one worker-owned buffer. A
++// large manifest keeps reading that exact descriptor, even if the path moves.
++func readManifestScan611(path string, scratch *[]byte) ([]byte, error) {
++	f, err := os.Open(path)
++	if err != nil {
++		return nil, err
++	}
++	defer f.Close()
++	if *scratch == nil {
++		*scratch = make([]byte, 4096)
++	}
++	b := *scratch
++	used := 0
++	for used < len(b) {
++		n, err := f.Read(b[used:])
++		used += n
++		if err == io.EOF {
++			return b[:used], nil
++		}
++		if err != nil {
++			return b[:used], err
++		}
++	}
++	return io.ReadAll(io.MultiReader(bytes.NewReader(b), f))
++}
++
+ // readManifestSHA is readManifest for callers that know the journal-recorded
+ // SHA-256 of the manifest, which also finds inline manifest records.
+ func (s *Store) readManifestSHA(id string, sha [32]byte) (manifestV1, []byte, error) {
+@@ -34826,8 +34866,15 @@
+ 		}
+ 	}
+ 	g.mu.RUnlock()
+-	parallelForState(len(aud), maintWorkers(), 64, func() *packHandles { return &packHandles{} }, (*packHandles).close,
+-		func(h *packHandles, k int) { aud[k].v = s.analyzeManifest(aud[k].id, aud[k].sha, h) })
++	type auditWorker struct {
++		pack packHandles
++		buf  []byte
++	}
++	parallelForState(len(aud), maintWorkers(), 64, func() *auditWorker { return &auditWorker{} },
++		func(w *auditWorker) { w.pack.close() },
++		func(w *auditWorker, k int) {
++			aud[k].v = s.analyzeManifestScan611(aud[k].id, aud[k].sha, &w.pack, &w.buf)
++		})
+ 	rep.GraphReads += len(aud)
+ 	res.ManifestsChecked = len(changes) + len(jr) + len(aud)
+ 	g.mu.RLock()
+@@ -34952,8 +34999,12 @@
+ // analyzeManifest reads manifest uuid (whose journal-recorded digest is sha) from
+ // storage and judges it. The subject of each issue is supplied by the merge.
+ func (s *Store) analyzeManifest(uuid string, sha [32]byte, h *packHandles) *reachManifest {
++	return s.analyzeManifestScan611(uuid, sha, h, nil)
++}
++
++func (s *Store) analyzeManifestScan611(uuid string, sha [32]byte, h *packHandles, scratch *[]byte) *reachManifest {
+ 	m := &reachManifest{}
+-	data, verified, rerr := s.loadManifestBytesV(uuid, sha, h)
++	data, verified, rerr := s.loadManifestBytesScan611(uuid, sha, h, scratch)
+ 	if rerr != nil {
+ 		kind, detail := "invalid", rerr.Error()
+ 		if os.IsNotExist(rerr) {

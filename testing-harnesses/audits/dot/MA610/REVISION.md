@@ -1,0 +1,1 @@
+The raw initial full-scan result installs the graph but is not itself backed by it. The first test attempted to assert an incremental usage cache before that cache could exist. Settle one genuine follow-up mark first and assert the graph was actually installed; neither the source patch nor any gate changed. The first failure is retained.
