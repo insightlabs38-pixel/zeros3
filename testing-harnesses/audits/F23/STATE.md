@@ -1,6 +1,6 @@
 # F23 state
 
-Status: ACTIVE (checkpoint 2026-12-07T09:49:27Z). Run token e69c90d5a0ed027b3138ce7c35e68960. Lease-until 2026-12-07T10:34:27Z.
+Status: ACTIVE (checkpoint 2026-12-07T10:00:51Z). Run token e69c90d5a0ed027b3138ce7c35e68960. Lease-until 2026-12-07T10:45:51Z.
 Audit branch audit/df-f7-f14, directory testing-harnesses/audits/F23 only. No writes to research/next,
 main or audit/dot; no PRs.
 Parent: F22 close ed606ae96b738886c11876fad71e91198fee261b (COMPLETE).
@@ -25,7 +25,9 @@ Progress:
 - Offload: serial per pack (upload, HEAD, full readback, index GET): 11.3 s vs ~4.5 s duplex floor.
 
 - P3 (opt-in pipelined offload, ahead=1): 11.3 -> 7.8 s at 80 ms, same bytes; crash/endpoint tests PASS.
-- HOLDOUT.md frozen in this commit; the holdout set has not been built.
+- HOLDOUT.md frozen at 395250ea before the holdout set existed; holdout set built after (raw/holdout-manifest.jsonl).
+- Race test of F23 (P1+P2) and DF22 remote tests: PASS (raw/tests/race-f23-df22.txt).
+- Drafts: RECONCILIATION.md, IDEAS.md, code/mkmap.py (NETWORK_MAP), code/calib.sh (link calibration).
 
-Next: build holdout set, run confirmation per HOLDOUT.md.
-Pending runs: race test of F23+DF22 remote tests (raw/tests).
+Pending runs: holdout confirmation per HOLDOUT.md (code/conf.sh code/conf.plan, running since 09:51Z);
+then link calibration (code/calib.sh), a delta-dependency read lane, final tests and patch checks.
