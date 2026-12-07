@@ -1,0 +1,159 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -137182,8 +137182,8 @@
+ 		if int64(n) != int64(pg.Comp) {
+ 			return nil, repPQrecipeErr("page payload is %d bytes, its header says %d", n, pg.Comp)
+ 		}
+-		out := make([]byte, 0, len(s.Hdr)+n)
+-		out = append(out, s.Hdr...)
++		out := make([]byte, 0, len(s.Bytes)+n)
++		out = append(out, s.Bytes...)
+ 		out = append(out, levels...)
+ 		return append(out, values...), nil
+ 	}
+@@ -137207,7 +137207,7 @@
+ 	if int64(len(payload)) != int64(pg.Comp) {
+ 		return nil, repPQrecipeErr("page payload is %d bytes, its header says %d", len(payload), pg.Comp)
+ 	}
+-	return append(append(make([]byte, 0, len(s.Hdr)+len(payload)), s.Hdr...), payload...), nil
++	return append(append(make([]byte, 0, len(s.Bytes)+len(payload)), s.Bytes...), payload...), nil
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/decode.go
+@@ -137216,15 +137216,15 @@
+ 	s := &d.rec.Segs[si]
+ 	switch s.Kind {
+ 	case repPQSegFrame:
+-		return s.Frame, nil
++		return s.Bytes, nil
+ 	case repPQSegFrameComp:
+-		return d.fetch(s.Member, s.Len)
++		return d.fetch(s.Member, s.Total)
+ 	case repPQSegOpaque:
+ 		b, err := d.fetch(s.Member, int64(s.Page.Comp))
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		return append(append(make([]byte, 0, len(s.Hdr)+len(b)), s.Hdr...), b...), nil
++		return append(append(make([]byte, 0, len(s.Bytes)+len(b)), s.Bytes...), b...), nil
+ 	}
+ 	return d.page(si)
+ }
+@@ -137741,14 +137741,14 @@
+ 		return err
+ 	}
+ 	if int64(len(b)) <= int64(e.opt.FrameInline) {
+-		e.rec.Segs = append(e.rec.Segs, repPQSeg{Kind: repPQSegFrame, Frame: b})
++		e.rec.Segs = append(e.rec.Segs, repPQSeg{Kind: repPQSegFrame, Bytes: b})
+ 		return nil
+ 	}
+ 	m, err := e.component("frame", b)
+ 	if err != nil {
+ 		return err
+ 	}
+-	e.rec.Segs = append(e.rec.Segs, repPQSeg{Kind: repPQSegFrameComp, Member: m, Len: s.Len})
++	e.rec.Segs = append(e.rec.Segs, repPQSeg{Kind: repPQSegFrameComp, Member: m, Total: s.Len})
+ 	return nil
+ }
+ 
+@@ -137796,7 +137796,7 @@
+ 	sk := &repPQsink{
+ 		value: func(rec []byte) error { return e.vs[ci].add(rec, 1) },
+ 		page: func(i int, pi *repPQPageInfo, values []byte, comp repPQCompRec, hdr []byte) error {
+-			s := repPQSeg{Col: ci, Hdr: append([]byte(nil), hdr...), Comp: comp.ID, Lay: pi.Lay.retained().optional(), Present: pi.Present}
++			s := repPQSeg{Col: ci, Bytes: append([]byte(nil), hdr...), Comp: comp.ID, Lay: pi.Lay.retained().optional(), Present: pi.Present}
+ 			s.Stream = comp.ID == repPQCompLZ4Rec && len(comp.LZ4) > 0 && comp.LZ4[0] == repPQbrStreamTag
+ 			var err error
+ 			if repPQcompNeedsMember(comp.ID) {
+@@ -137884,7 +137884,7 @@
+ 			return err
+ 		}
+ 		e.st.Pages++
+-		e.rec.Segs = append(e.rec.Segs, repPQSeg{Kind: repPQSegOpaque, Hdr: append([]byte(nil), hdr...), Member: m})
++		e.rec.Segs = append(e.rec.Segs, repPQSeg{Kind: repPQSegOpaque, Bytes: append([]byte(nil), hdr...), Member: m})
+ 		return nil
+ 	})
+ }
+@@ -139304,11 +139304,9 @@
+ // Seg is one segment of the recipe.
+ type repPQSeg struct {
+ 	Kind         uint8
+-	Frame        []byte       // SegFrame
++	Bytes        []byte       // inline frame (SegFrame) or raw page header (SegOpaque/Data/Dict)
+ 	Member       int          // SegFrameComp / SegOpaque payload; SegDict explicit dictionary body
+-	Len          int64        // SegFrameComp length
+ 	Col          int          // SegData / SegDict
+-	Hdr          []byte       // raw PageHeader bytes (SegOpaque, SegData, SegDict)
+ 	Comp         uint8        // compression id
+ 	CompMember   int          // member of the explicit compression recipe (CompSnapCmds, CompZstd)
+ 	Lay          *repPQlayout // nil for the common implicit layout
+@@ -139316,7 +139314,7 @@
+ 	DictExplicit bool         // SegDict: the dictionary body is a component
+ 	Stream       bool         // the compression member is a streaming-Brotli recipe: the recipe is version 3 (set by the encoder only)
+ 
+-	// derived by ParseRecipe (never serialized)
++	// Derived by ParseRecipe. Total holds the declared length while writing SegFrameComp.
+ 	Page       *repPQPage
+ 	Off, Total int64
+ 	VPos, LPos uint64
+@@ -139504,21 +139502,21 @@
+ 		b = append(b, s.Kind)
+ 		switch s.Kind {
+ 		case repPQSegFrame:
+-			b = binary.AppendUvarint(b, uint64(len(s.Frame)))
+-			b = append(b, s.Frame...)
++			b = binary.AppendUvarint(b, uint64(len(s.Bytes)))
++			b = append(b, s.Bytes...)
+ 			sz.Frames += int64(len(b) - start - 1)
+ 		case repPQSegFrameComp:
+-			b = binary.AppendUvarint(binary.AppendUvarint(b, uint64(s.Member)), uint64(s.Len))
++			b = binary.AppendUvarint(binary.AppendUvarint(b, uint64(s.Member)), uint64(s.Total))
+ 		case repPQSegOpaque:
+-			b = binary.AppendUvarint(b, uint64(len(s.Hdr)))
+-			b = append(b, s.Hdr...)
++			b = binary.AppendUvarint(b, uint64(len(s.Bytes)))
++			b = append(b, s.Bytes...)
+ 			sz.Headers += int64(len(b) - start - 1)
+ 			b = binary.AppendUvarint(b, uint64(s.Member))
+ 		case repPQSegData, repPQSegDict:
+ 			b = binary.AppendUvarint(b, uint64(s.Col))
+ 			m := len(b)
+-			b = binary.AppendUvarint(b, uint64(len(s.Hdr)))
+-			b = append(b, s.Hdr...)
++			b = binary.AppendUvarint(b, uint64(len(s.Bytes)))
++			b = append(b, s.Bytes...)
+ 			sz.Headers += int64(len(b) - m)
+ 			m = len(b)
+ 			b = append(b, repPQflagsOf(s))
+@@ -139732,12 +139730,11 @@
+ 		s := repPQSeg{Kind: r.byte(), DictSeg: -1}
+ 		switch s.Kind {
+ 		case repPQSegFrame:
+-			s.Frame = r.take(r.uv(uint64(lim.MaxFooter)))
+-			s.Total = int64(len(s.Frame))
++			s.Bytes = r.take(r.uv(uint64(lim.MaxFooter)))
++			s.Total = int64(len(s.Bytes))
+ 		case repPQSegFrameComp:
+ 			s.Member = int(r.uv(ndig))
+-			s.Len = int64(r.uv(1 << 40))
+-			s.Total = s.Len
++			s.Total = int64(r.uv(1 << 40))
+ 		case repPQSegOpaque, repPQSegData, repPQSegDict:
+ 			if s.Kind != repPQSegOpaque {
+ 				c := r.uv(uint64(len(out.Cols)))
+@@ -139746,12 +139743,12 @@
+ 				}
+ 				s.Col = int(c)
+ 			}
+-			s.Hdr = r.take(r.uv(uint64(lim.MaxHeader)))
++			s.Bytes = r.take(r.uv(uint64(lim.MaxHeader)))
+ 			if r.err != nil {
+ 				break
+ 			}
+-			pg, err := repPQParsePageHeader(s.Hdr, lim)
+-			if err != nil || pg.HdrLen != len(s.Hdr) {
++			pg, err := repPQParsePageHeader(s.Bytes, lim)
++			if err != nil || pg.HdrLen != len(s.Bytes) {
+ 				r.fail("segment %d: page header (%v)", i, err)
+ 				break
+ 			}

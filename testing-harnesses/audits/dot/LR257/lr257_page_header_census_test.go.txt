@@ -1,0 +1,83 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"os"
+	"path/filepath"
+	"sort"
+	"testing"
+)
+
+func TestLR257RecipeHeaderCensus(t *testing.T) {
+	paths := make(map[string]string)
+	for _, root := range [][]string{
+		{"wide", "testing-harnesses/z3/parquetz3/testdata/*.parquet"},
+		{"har", filepath.Join(os.Getenv("MA492_DATA"), "*.parquet")},
+		{"isolet", filepath.Join(os.Getenv("MA477_INPUT"), "isolet-617-0?.parquet")},
+	} {
+		matched, e := filepath.Glob(root[1])
+		mustOK(t, e)
+		if len(matched) < 6 {
+			t.Fatalf("unavailable %s corpus %d", root[0], len(matched))
+		}
+		for _, p := range matched {
+			paths[p] = root[0]
+		}
+	}
+	ordered := make([]string, 0, len(paths))
+	for p := range paths {
+		ordered = append(ordered, p)
+	}
+	sort.Strings(ordered)
+	for _, p := range ordered {
+		t.Run(filepath.Base(p), func(t *testing.T) {
+			data, e := os.ReadFile(p)
+			mustOK(t, e)
+			if len(data) > 24<<20 {
+				t.Fatal("fixture exceeds bound")
+			}
+			limits := repStructuredParquetLimits()
+			limits.Hard = true
+			components := make(map[repPQID][]byte)
+			wire, _, _, e := repPQEncode(bytes.NewReader(data), int64(len(data)), repPQOptions{Limits: limits, Target: 32 << 10},
+				func(_ string, id repPQID, p []byte) error { components[id] = bytes.Clone(p); return nil })
+			mustOK(t, e)
+			parsed, e := repPQParseRecipe(wire, limits)
+			mustOK(t, e)
+			gt := func(id repPQID) ([]byte, error) { return components[id], nil }
+			var out bytes.Buffer
+			mustOK(t, repPQDecode(&out, wire, gt, limits))
+			if !bytes.Equal(data, out.Bytes()) {
+				t.Fatal("native whole differs")
+			}
+			headers := make(map[string]struct{})
+			var recent [4][]byte
+			var n, one, four, sum int
+			var types [6]int
+			for i := range parsed.Segs {
+				s := &parsed.Segs[i]
+				types[s.Kind]++
+				if s.Page == nil {
+					continue
+				}
+				if n > 0 && bytes.Equal(recent[(n-1)%4], s.Hdr) {
+					one++
+				}
+				for _, last := range recent {
+					if bytes.Equal(last, s.Hdr) {
+						four++
+						break
+					}
+				}
+				recent[n%4] = s.Hdr
+				n++
+				sum += len(s.Hdr)
+				headers[string(s.Hdr)] = struct{}{}
+			}
+			t.Logf("LR257 corpus=%s file=%s wire=%x orig=%x cols=%d hdrs=%d hdrBytes=%d last1=%d last4=%d unique=%d inline=%d frameComp=%d opaque=%d data=%d dict=%d",
+				paths[p], filepath.Base(p), sha256.Sum256(wire), sha256.Sum256(data), len(parsed.Cols), n, sum, one, four, len(headers),
+				types[repPQSegFrame], types[repPQSegFrameComp], types[repPQSegOpaque], types[repPQSegData], types[repPQSegDict])
+		})
+	}
+}
