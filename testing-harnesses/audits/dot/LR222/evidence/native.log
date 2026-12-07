@@ -1,0 +1,16 @@
+=== RUN   TestLR222NaturalReleasePairs
+=== RUN   TestLR222NaturalReleasePairs/lua/recodefalse
+    lr222_release_pair_physical_test.go:133: LR222 name=lua recode=false base=374332 target=373429 frames=9 translated=9 directory=6321/4181 pack=441767/439627 allocated=442368/442368 paired_cdc_pack=749384 paired_cdc_allocated=749568
+=== RUN   TestLR222NaturalReleasePairs/lua/recodetrue
+    lr222_release_pair_physical_test.go:133: LR222 name=lua recode=true base=401153 target=400216 frames=65 translated=19 directory=12710/8453 pack=577679/572570 allocated=581632/573440 paired_cdc_pack=803384 paired_cdc_allocated=806912
+=== RUN   TestLR222NaturalReleasePairs/nginx/recodefalse
+    lr222_release_pair_physical_test.go:133: LR222 name=nginx recode=false base=1282351 target=1284562 frames=43 translated=43 directory=22332/14205 pack=1362077/1353949 allocated=1363968/1355776 paired_cdc_pack=2572989 paired_cdc_allocated=2576384
+=== RUN   TestLR222NaturalReleasePairs/nginx/recodetrue
+    lr222_release_pair_physical_test.go:133: LR222 name=nginx recode=true base=1432710 target=1434638 frames=365 translated=122 directory=63989/42293 pack=2064509/2042787 allocated=2068480/2043904 paired_cdc_pack=2873424 paired_cdc_allocated=2875392
+--- PASS: TestLR222NaturalReleasePairs (2.51s)
+    --- PASS: TestLR222NaturalReleasePairs/lua/recodefalse (0.19s)
+    --- PASS: TestLR222NaturalReleasePairs/lua/recodetrue (0.27s)
+    --- PASS: TestLR222NaturalReleasePairs/nginx/recodefalse (1.27s)
+    --- PASS: TestLR222NaturalReleasePairs/nginx/recodetrue (0.78s)
+PASS
+ok  	zeros3	2.519s
