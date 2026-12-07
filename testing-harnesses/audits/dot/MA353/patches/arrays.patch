@@ -1,0 +1,55 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -9932,6 +9932,19 @@
+ // codec 2 has coder byte 0 (DEFLATE) and at least two blocks, codec 6 coder
+ // byte 1 (LZRC) and at least one.
+ func parsePackBlocksCodec(codec byte, stored []byte, storedLen int, logical uint32) (packBlocks, error) {
++	return parsePackBlocksScratch353(codec, stored, storedLen, logical, nil)
++}
++
++const packBlockScratch353Entries = maxPackedChunkBytes >> packBlockMinLog
++
++type packBlockScratch353 struct {
++	lens [packBlockScratch353Entries]uint32
++	sums [packBlockScratch353Entries][32]byte
++	offs [packBlockScratch353Entries]int
++}
++
++// The supplied scratch must live through the last use of the returned table.
++func parsePackBlocksScratch353(codec byte, stored []byte, storedLen int, logical uint32, scratch *packBlockScratch353) (packBlocks, error) {
+ 	var b packBlocks
+ 	if len(stored) < packBlockHeader {
+ 		return b, fmt.Errorf("blocked payload header is truncated (%w)", errChunkCorrupt)
+@@ -9951,7 +9964,11 @@
+ 	if len(stored) < tbl {
+ 		return b, fmt.Errorf("blocked payload table is truncated (%w)", errChunkCorrupt)
+ 	}
+-	b.lens, b.sums, b.offs = make([]uint32, n), make([][32]byte, n), make([]int, n)
++	if scratch != nil && n <= len(scratch.lens) {
++		b.lens, b.sums, b.offs = scratch.lens[:n], scratch.sums[:n], scratch.offs[:n]
++	} else {
++		b.lens, b.sums, b.offs = make([]uint32, n), make([][32]byte, n), make([]int, n)
++	}
+ 	off := tbl
+ 	for i := range n {
+ 		e := stored[packBlockHeader+i*packBlockEntry:]
+@@ -10541,7 +10558,8 @@
+ 	if [packRecordHeaderSize]byte(head[:packRecordHeaderSize]) != want {
+ 		return nil, 0, fmt.Errorf("pack: record header for chunk %x disagrees with the index", sum)
+ 	}
+-	b, err := parsePackBlocksCodec(loc.codec, head[packRecordHeaderSize:], int(loc.stored), loc.logical)
++	var scratch packBlockScratch353
++	b, err := parsePackBlocksScratch353(loc.codec, head[packRecordHeaderSize:], int(loc.stored), loc.logical, &scratch)
+ 	if err != nil {
+ 		return nil, 0, fmt.Errorf("pack: chunk %x: %w", sum, err)
+ 	}
+@@ -46773,7 +46791,8 @@
+ 		}
+ 		return out, lo, nil
+ 	case isBlockedCodec(loc.codec) && e.kind == remoteReadTable:
+-		blk, err := parsePackBlocksCodec(loc.codec, e.data, int(loc.stored), loc.logical)
++		var scratch packBlockScratch353
++		blk, err := parsePackBlocksScratch353(loc.codec, e.data, int(loc.stored), loc.logical, &scratch)
+ 		if err != nil {
+ 			return nil, 0, errNoSpan
+ 		}

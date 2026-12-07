@@ -1,0 +1,54 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA353LocalSpan/16384/12/plain-2         	    2372	     28780 ns/op	   12679 B/op	      15 allocs/op
+BenchmarkMA353LocalSpan/16384/12/plain-2         	    3591	     26015 ns/op	   12724 B/op	      15 allocs/op
+BenchmarkMA353LocalSpan/16384/12/plain-2         	    2958	     49870 ns/op	   12621 B/op	      15 allocs/op
+BenchmarkMA353LocalSpan/16384/12/plain-2         	    2763	     51826 ns/op	   12591 B/op	      15 allocs/op
+BenchmarkMA353LocalSpan/16384/12/plain-2         	    2142	     52629 ns/op	   12472 B/op	      15 allocs/op
+BenchmarkMA353LocalSpan/16384/12/window-2        	    4806	     29554 ns/op	   11665 B/op	       5 allocs/op
+BenchmarkMA353LocalSpan/16384/12/window-2        	    5074	     23569 ns/op	   11795 B/op	       5 allocs/op
+BenchmarkMA353LocalSpan/16384/12/window-2        	    4932	     25149 ns/op	   11792 B/op	       5 allocs/op
+BenchmarkMA353LocalSpan/16384/12/window-2        	    4981	     22395 ns/op	   11868 B/op	       5 allocs/op
+BenchmarkMA353LocalSpan/16384/12/window-2        	    5179	     24735 ns/op	   11826 B/op	       5 allocs/op
+BenchmarkMA353LocalSpan/65536/12/plain-2         	    2725	     26605 ns/op	   13323 B/op	      15 allocs/op
+BenchmarkMA353LocalSpan/65536/12/plain-2         	    3195	     24902 ns/op	   13348 B/op	      15 allocs/op
+BenchmarkMA353LocalSpan/65536/12/plain-2         	    3963	     32642 ns/op	   13290 B/op	      15 allocs/op
+BenchmarkMA353LocalSpan/65536/12/plain-2         	    3944	     24237 ns/op	   13359 B/op	      15 allocs/op
+BenchmarkMA353LocalSpan/65536/12/plain-2         	    3321	     24042 ns/op	   13386 B/op	      15 allocs/op
+BenchmarkMA353LocalSpan/65536/12/window-2        	    4107	     20811 ns/op	   11992 B/op	       5 allocs/op
+BenchmarkMA353LocalSpan/65536/12/window-2        	    4369	     22912 ns/op	   11898 B/op	       5 allocs/op
+BenchmarkMA353LocalSpan/65536/12/window-2        	    4820	     21259 ns/op	   11978 B/op	       5 allocs/op
+BenchmarkMA353LocalSpan/65536/12/window-2        	    5109	     18841 ns/op	   11998 B/op	       5 allocs/op
+BenchmarkMA353LocalSpan/65536/12/window-2        	    5108	     19086 ns/op	   11998 B/op	       5 allocs/op
+BenchmarkMA353LocalSpan/65536/14/plain-2         	    1372	     53948 ns/op	   39542 B/op	      15 allocs/op
+BenchmarkMA353LocalSpan/65536/14/plain-2         	    1549	     53924 ns/op	   39567 B/op	      15 allocs/op
+BenchmarkMA353LocalSpan/65536/14/plain-2         	    1436	     89933 ns/op	   38812 B/op	      15 allocs/op
+BenchmarkMA353LocalSpan/65536/14/plain-2         	    1389	    116906 ns/op	   39045 B/op	      15 allocs/op
+BenchmarkMA353LocalSpan/65536/14/plain-2         	     790	    309230 ns/op	   38031 B/op	      15 allocs/op
+BenchmarkMA353LocalSpan/65536/14/window-2        	     264	    257966 ns/op	   37010 B/op	       5 allocs/op
+BenchmarkMA353LocalSpan/65536/14/window-2        	    1099	    110837 ns/op	   37206 B/op	       5 allocs/op
+BenchmarkMA353LocalSpan/65536/14/window-2        	    1573	     56560 ns/op	   37723 B/op	       5 allocs/op
+BenchmarkMA353LocalSpan/65536/14/window-2        	    1653	     75817 ns/op	   37084 B/op	       5 allocs/op
+BenchmarkMA353LocalSpan/65536/14/window-2        	     885	    100507 ns/op	   36308 B/op	       5 allocs/op
+BenchmarkMA353LocalSpan/262144/12/plain-2        	    2232	     41915 ns/op	   15130 B/op	      15 allocs/op
+BenchmarkMA353LocalSpan/262144/12/plain-2        	    1428	     51154 ns/op	   14916 B/op	      15 allocs/op
+BenchmarkMA353LocalSpan/262144/12/plain-2        	    1777	     52371 ns/op	   15220 B/op	      15 allocs/op
+BenchmarkMA353LocalSpan/262144/12/plain-2        	    1756	     43461 ns/op	   14889 B/op	      15 allocs/op
+BenchmarkMA353LocalSpan/262144/12/plain-2        	    2754	     43016 ns/op	   15015 B/op	      15 allocs/op
+BenchmarkMA353LocalSpan/262144/12/window-2       	    1794	     41850 ns/op	   11580 B/op	       5 allocs/op
+BenchmarkMA353LocalSpan/262144/12/window-2       	    2804	     29912 ns/op	   11620 B/op	       5 allocs/op
+BenchmarkMA353LocalSpan/262144/12/window-2       	    2226	     33151 ns/op	   11581 B/op	       5 allocs/op
+BenchmarkMA353LocalSpan/262144/12/window-2       	    2689	     37731 ns/op	   11702 B/op	       5 allocs/op
+BenchmarkMA353LocalSpan/262144/12/window-2       	    3686	     32504 ns/op	   11576 B/op	       5 allocs/op
+BenchmarkMA353LocalSpan/262144/14/plain-2        	     693	     96906 ns/op	   40086 B/op	      15 allocs/op
+BenchmarkMA353LocalSpan/262144/14/plain-2        	    1267	     86714 ns/op	   40086 B/op	      15 allocs/op
+BenchmarkMA353LocalSpan/262144/14/plain-2        	     625	    121914 ns/op	   39937 B/op	      15 allocs/op
+BenchmarkMA353LocalSpan/262144/14/plain-2        	    1096	    102496 ns/op	   40175 B/op	      15 allocs/op
+BenchmarkMA353LocalSpan/262144/14/plain-2        	     733	     91537 ns/op	   40053 B/op	      15 allocs/op
+BenchmarkMA353LocalSpan/262144/14/window-2       	    1110	     73695 ns/op	   36543 B/op	       5 allocs/op
+BenchmarkMA353LocalSpan/262144/14/window-2       	    1136	     86001 ns/op	   36590 B/op	       5 allocs/op
+BenchmarkMA353LocalSpan/262144/14/window-2       	     571	    164676 ns/op	   36817 B/op	       5 allocs/op
+BenchmarkMA353LocalSpan/262144/14/window-2       	      62	   1074645 ns/op	   39196 B/op	       5 allocs/op
+BenchmarkMA353LocalSpan/262144/14/window-2       	     368	    208086 ns/op	   37081 B/op	       5 allocs/op
+PASS
