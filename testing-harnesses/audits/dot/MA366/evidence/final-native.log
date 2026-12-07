@@ -1,0 +1,34 @@
+=== RUN   TestMA366BundleManifestCollision
+--- PASS: TestMA366BundleManifestCollision (0.00s)
+=== RUN   TestMA366DenseManifestRepeatImport
+    ma366_dense_reuse_test.go:60: rows 16384 manifest_bytes 1507614 round 0 mode 3 elapsed_us 8448 allocated_B 6008944
+    ma366_dense_reuse_test.go:60: rows 16384 manifest_bytes 1507614 round 1 mode 3 elapsed_us 8882 allocated_B 5998288
+    ma366_dense_reuse_test.go:60: rows 16384 manifest_bytes 1507614 round 2 mode 3 elapsed_us 8873 allocated_B 5998208
+    ma366_dense_reuse_test.go:60: rows 65536 manifest_bytes 6029599 round 0 mode 3 elapsed_us 43813 allocated_B 27753672
+    ma366_dense_reuse_test.go:60: rows 65536 manifest_bytes 6029599 round 1 mode 3 elapsed_us 60105 allocated_B 27753640
+    ma366_dense_reuse_test.go:60: rows 65536 manifest_bytes 6029599 round 2 mode 3 elapsed_us 39518 allocated_B 27753720
+--- PASS: TestMA366DenseManifestRepeatImport (0.43s)
+=== RUN   TestBundle_RoundTripPreservesIdentityAndDeduplicates
+--- PASS: TestBundle_RoundTripPreservesIdentityAndDeduplicates (0.13s)
+=== RUN   TestBundle_ImportIsIdempotentAndCollisionsFail
+=== RUN   TestBundle_ImportIsIdempotentAndCollisionsFail/same_snapshot_id_different_descriptor
+=== RUN   TestBundle_ImportIsIdempotentAndCollisionsFail/manifest_uuid_collision
+--- PASS: TestBundle_ImportIsIdempotentAndCollisionsFail (0.08s)
+    --- PASS: TestBundle_ImportIsIdempotentAndCollisionsFail/same_snapshot_id_different_descriptor (0.01s)
+    --- PASS: TestBundle_ImportIsIdempotentAndCollisionsFail/manifest_uuid_collision (0.01s)
+=== RUN   TestBundle_PartialOverlapImportsOnlyMissingContent
+--- PASS: TestBundle_PartialOverlapImportsOnlyMissingContent (0.13s)
+=== RUN   TestBundle_CorruptExistingChunkIsRepairedFromVerifiedPayload
+--- PASS: TestBundle_CorruptExistingChunkIsRepairedFromVerifiedPayload (0.05s)
+=== RUN   TestBundle_CorruptBundleNeverPublishesSnapshot
+=== RUN   TestBundle_CorruptBundleNeverPublishesSnapshot/footer_hash
+=== RUN   TestBundle_CorruptBundleNeverPublishesSnapshot/trailing_bytes
+=== RUN   TestBundle_CorruptBundleNeverPublishesSnapshot/truncated
+=== RUN   TestBundle_CorruptBundleNeverPublishesSnapshot/payload_flip
+--- PASS: TestBundle_CorruptBundleNeverPublishesSnapshot (0.29s)
+    --- PASS: TestBundle_CorruptBundleNeverPublishesSnapshot/footer_hash (0.07s)
+    --- PASS: TestBundle_CorruptBundleNeverPublishesSnapshot/trailing_bytes (0.06s)
+    --- PASS: TestBundle_CorruptBundleNeverPublishesSnapshot/truncated (0.06s)
+    --- PASS: TestBundle_CorruptBundleNeverPublishesSnapshot/payload_flip (0.07s)
+PASS
+ok  	zeros3	1.133s

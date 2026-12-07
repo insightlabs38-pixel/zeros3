@@ -1,0 +1,30 @@
+=== RUN   TestMA366BundleManifestCollision
+--- PASS: TestMA366BundleManifestCollision (0.01s)
+=== RUN   TestMA366DenseManifestRepeatImport
+    ma366_dense_reuse_test.go:61: rows 16384 manifest_bytes 1507614 round 0 mode 0 elapsed_us 13451 allocated_B 7492216
+    ma366_dense_reuse_test.go:61: rows 16384 manifest_bytes 1507614 round 1 mode 3 elapsed_us 12291 allocated_B 6003992
+    ma366_dense_reuse_test.go:61: rows 16384 manifest_bytes 1507614 round 2 mode 2 elapsed_us 14557 allocated_B 5998600
+    ma366_dense_reuse_test.go:61: rows 16384 manifest_bytes 1507614 round 3 mode 3 elapsed_us 11197 allocated_B 6003944
+    ma366_dense_reuse_test.go:61: rows 16384 manifest_bytes 1507614 round 4 mode 0 elapsed_us 13159 allocated_B 7486904
+    ma366_dense_reuse_test.go:61: rows 16384 manifest_bytes 1507614 round 5 mode 2 elapsed_us 11077 allocated_B 6003944
+    ma366_dense_reuse_test.go:61: rows 16384 manifest_bytes 1507614 round 6 mode 2 elapsed_us 11395 allocated_B 5998504
+    ma366_dense_reuse_test.go:61: rows 16384 manifest_bytes 1507614 round 7 mode 0 elapsed_us 16774 allocated_B 7492216
+    ma366_dense_reuse_test.go:61: rows 16384 manifest_bytes 1507614 round 8 mode 3 elapsed_us 9885 allocated_B 6008976
+    ma366_dense_reuse_test.go:61: rows 65536 manifest_bytes 6029599 round 0 mode 0 elapsed_us 45767 allocated_B 33758696
+    ma366_dense_reuse_test.go:61: rows 65536 manifest_bytes 6029599 round 1 mode 3 elapsed_us 38279 allocated_B 27748344
+    ma366_dense_reuse_test.go:61: rows 65536 manifest_bytes 6029599 round 2 mode 2 elapsed_us 37633 allocated_B 27753672
+    ma366_dense_reuse_test.go:61: rows 65536 manifest_bytes 6029599 round 3 mode 3 elapsed_us 46068 allocated_B 27759016
+    ma366_dense_reuse_test.go:61: rows 65536 manifest_bytes 6029599 round 4 mode 0 elapsed_us 48753 allocated_B 33763960
+    ma366_dense_reuse_test.go:61: rows 65536 manifest_bytes 6029599 round 5 mode 2 elapsed_us 40353 allocated_B 27748344
+    ma366_dense_reuse_test.go:61: rows 65536 manifest_bytes 6029599 round 6 mode 2 elapsed_us 39583 allocated_B 27748264
+    ma366_dense_reuse_test.go:61: rows 65536 manifest_bytes 6029599 round 7 mode 0 elapsed_us 44698 allocated_B 33753208
+    ma366_dense_reuse_test.go:61: rows 65536 manifest_bytes 6029599 round 8 mode 3 elapsed_us 36591 allocated_B 27753672
+--- PASS: TestMA366DenseManifestRepeatImport (0.77s)
+=== RUN   TestBundle_ImportIsIdempotentAndCollisionsFail
+=== RUN   TestBundle_ImportIsIdempotentAndCollisionsFail/same_snapshot_id_different_descriptor
+=== RUN   TestBundle_ImportIsIdempotentAndCollisionsFail/manifest_uuid_collision
+--- PASS: TestBundle_ImportIsIdempotentAndCollisionsFail (0.09s)
+    --- PASS: TestBundle_ImportIsIdempotentAndCollisionsFail/same_snapshot_id_different_descriptor (0.01s)
+    --- PASS: TestBundle_ImportIsIdempotentAndCollisionsFail/manifest_uuid_collision (0.01s)
+PASS
+ok  	zeros3	0.877s

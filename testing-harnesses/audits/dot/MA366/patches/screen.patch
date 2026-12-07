@@ -1,0 +1,72 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -66071,6 +66071,7 @@
+ // manifests, groups chunks through casBatch and, in publish, makes the target
+ // durable with the snapshot descriptor strictly last.
+ type bundleImporter struct {
++	compareScratch366  []byte
+ 	binaryManifests    bool
+ 	ingestProvenance   bool
+ 	descriptorForPages snapshotDescriptorV1
+@@ -66127,16 +66128,59 @@
+ 	return nil
+ }
+ 
++var ma366Mode int // 0: legacy sums, 1: exact in memory, 2: exact streaming
++
++func bundleExactRead366(r io.Reader, want []byte, scratch []byte) (bool, error) {
++	same := true
++	for {
++		n, err := r.Read(scratch)
++		if n > 0 {
++			if n > len(want) || !bytes.Equal(scratch[:n], want[:min(n, len(want))]) {
++				same = false
++			}
++			want = want[min(n, len(want)):]
++		}
++		if err == io.EOF {
++			return same && len(want) == 0, nil
++		}
++		if err != nil {
++			return false, err
++		}
++	}
++}
++
++func (im *bundleImporter) equalExisting366(path string, data []byte) (bool, error) {
++	if ma366Mode < 2 {
++		existing, err := os.ReadFile(path)
++		if err != nil {
++			return false, err
++		}
++		if ma366Mode == 0 {
++			return sha256.Sum256(existing) == sha256.Sum256(data), nil
++		}
++		return bytes.Equal(existing, data), nil
++	}
++	f, err := os.Open(path)
++	if err != nil {
++		return false, err
++	}
++	defer f.Close()
++	if im.compareScratch366 == nil {
++		im.compareScratch366 = make([]byte, 32<<10)
++	}
++	return bundleExactRead366(f, data, im.compareScratch366)
++}
++
+ func (im *bundleImporter) manifest(uuid string, data []byte) error {
+ 	if bytes.HasPrefix(data, []byte(manifestBinMagic)) {
+ 		im.binaryManifests = true
+ 		im.ingestProvenance = im.ingestProvenance || len(data) >= manifestBinHeader && data[4]&8 != 0
+ 	}
+ 	path := filepath.Join(im.s.root, "manifests", uuid+".json")
+-	existing, rerr := os.ReadFile(path)
++	equal, rerr := im.equalExisting366(path, data)
+ 	switch {
+ 	case rerr == nil:
+-		if sha256.Sum256(existing) != sha256.Sum256(data) {
++		if !equal {
+ 			return fmt.Errorf("bundle import: manifest %s already exists with different content (identity collision)", uuid)
+ 		}
+ 		im.res.ManifestsReused++

@@ -1,0 +1,30 @@
+=== RUN   TestMA366BundleManifestCollision
+--- PASS: TestMA366BundleManifestCollision (0.00s)
+=== RUN   TestMA366NativeRepeatImport
+    ma366_native_reuse_test.go:37: objects 192 object_bytes 8192 round 0 mode 0 elapsed_us 15502 allocated_B 4590432 manifests 192 chunks 192
+    ma366_native_reuse_test.go:37: objects 192 object_bytes 8192 round 1 mode 2 elapsed_us 16184 allocated_B 4485272 manifests 192 chunks 192
+    ma366_native_reuse_test.go:37: objects 192 object_bytes 8192 round 2 mode 1 elapsed_us 16749 allocated_B 4590792 manifests 192 chunks 192
+    ma366_native_reuse_test.go:37: objects 192 object_bytes 8192 round 3 mode 1 elapsed_us 14186 allocated_B 4525208 manifests 192 chunks 192
+    ma366_native_reuse_test.go:37: objects 192 object_bytes 8192 round 4 mode 2 elapsed_us 13912 allocated_B 4419200 manifests 192 chunks 192
+    ma366_native_reuse_test.go:37: objects 192 object_bytes 8192 round 5 mode 0 elapsed_us 16971 allocated_B 4524944 manifests 192 chunks 192
+    ma366_native_reuse_test.go:37: objects 192 object_bytes 8192 round 6 mode 2 elapsed_us 17723 allocated_B 4485008 manifests 192 chunks 192
+    ma366_native_reuse_test.go:37: objects 192 object_bytes 8192 round 7 mode 1 elapsed_us 16208 allocated_B 4598392 manifests 192 chunks 192
+    ma366_native_reuse_test.go:37: objects 192 object_bytes 8192 round 8 mode 0 elapsed_us 17189 allocated_B 4590744 manifests 192 chunks 192
+    ma366_native_reuse_test.go:37: objects 16 object_bytes 1048576 round 0 mode 0 elapsed_us 76133 allocated_B 20412600 manifests 16 chunks 255
+    ma366_native_reuse_test.go:37: objects 16 object_bytes 1048576 round 1 mode 2 elapsed_us 74036 allocated_B 20362040 manifests 16 chunks 255
+    ma366_native_reuse_test.go:37: objects 16 object_bytes 1048576 round 2 mode 1 elapsed_us 75900 allocated_B 20412600 manifests 16 chunks 255
+    ma366_native_reuse_test.go:37: objects 16 object_bytes 1048576 round 3 mode 1 elapsed_us 437506 allocated_B 20413040 manifests 16 chunks 255
+    ma366_native_reuse_test.go:37: objects 16 object_bytes 1048576 round 4 mode 2 elapsed_us 97787 allocated_B 20493376 manifests 16 chunks 255
+    ma366_native_reuse_test.go:37: objects 16 object_bytes 1048576 round 5 mode 0 elapsed_us 87275 allocated_B 20215992 manifests 16 chunks 255
+    ma366_native_reuse_test.go:37: objects 16 object_bytes 1048576 round 6 mode 2 elapsed_us 77435 allocated_B 20427576 manifests 16 chunks 255
+    ma366_native_reuse_test.go:37: objects 16 object_bytes 1048576 round 7 mode 1 elapsed_us 76053 allocated_B 20347064 manifests 16 chunks 255
+    ma366_native_reuse_test.go:37: objects 16 object_bytes 1048576 round 8 mode 0 elapsed_us 94579 allocated_B 20478400 manifests 16 chunks 255
+--- PASS: TestMA366NativeRepeatImport (3.47s)
+=== RUN   TestBundle_ImportIsIdempotentAndCollisionsFail
+=== RUN   TestBundle_ImportIsIdempotentAndCollisionsFail/same_snapshot_id_different_descriptor
+=== RUN   TestBundle_ImportIsIdempotentAndCollisionsFail/manifest_uuid_collision
+--- PASS: TestBundle_ImportIsIdempotentAndCollisionsFail (0.14s)
+    --- PASS: TestBundle_ImportIsIdempotentAndCollisionsFail/same_snapshot_id_different_descriptor (0.01s)
+    --- PASS: TestBundle_ImportIsIdempotentAndCollisionsFail/manifest_uuid_collision (0.01s)
+PASS
+ok  	zeros3	3.629s
