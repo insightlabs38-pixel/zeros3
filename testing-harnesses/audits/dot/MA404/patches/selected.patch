@@ -1,0 +1,45 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -105409,15 +105409,36 @@
+ 		s int64
+ 	}
+ 	top := func(m map[int32]int64, k int) []int32 {
+-		var all []sc
++		if k == 0 {
++			return nil
++		}
++		// Keep just the winning scores. The first comparison rejects most of
++		// a broad rare-hit fanout without touching the ordered prefix.
++		best := make([]sc, 0, min(k, len(m)))
++		better := func(a, b sc) bool { return a.s > b.s || a.s == b.s && a.u < b.u }
+ 		for u, s := range m {
+-			if ok(u) {
+-				all = append(all, sc{u, s})
++			if !ok(u) {
++				continue
++			}
++			c := sc{u, s}
++			n := len(best)
++			if n == k {
++				if !better(c, best[n-1]) {
++					continue
++				}
++				n--
++			} else {
++				best = append(best, c)
++			}
++			at := n
++			for at > 0 && better(c, best[at-1]) {
++				best[at] = best[at-1]
++				at--
+ 			}
++			best[at] = c
+ 		}
+-		slices.SortFunc(all, func(a, b sc) int { return cmp.Or(cmp.Compare(b.s, a.s), cmp.Compare(a.u, b.u)) })
+-		var out []int32
+-		for _, c := range all[:min(len(all), k)] {
++		out := make([]int32, 0, len(best))
++		for _, c := range best {
+ 			out = append(out, c.u)
+ 		}
+ 		return out

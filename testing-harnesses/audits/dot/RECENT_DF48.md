@@ -54,3 +54,5 @@
 - MA382 bounds encoding scratch in synchronous metadata page writers without changing page bytes. Raw selected SHA-256 bfd298f89f861a4cceae489c3b4c49c9cb70b9a0bde18fda537238f80c38a809. Apply [MA382](MA382/patches/selected.patch) after MA379.
 
 - Apply MA392 exact ranked cache admission, MA394 indexed report-only annotation, and MA395 regenerated producer identities together in that order. Combined SHA-256 0297d9f08304f28eca52398beae9fe8c427b6489ea05f8d673072172c727e1e7. The one-time producer-specific cold-cache cost is recorded in [MA395](MA395/README.md).
+
+MA403/MA404/MA405 compose in order, followed by MA411 producer regeneration. See MA407 for native complete-graph comparisons and LR207 for an unselected incremental postings alternative.

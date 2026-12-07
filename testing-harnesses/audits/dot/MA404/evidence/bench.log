@@ -1,0 +1,25 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA403Build/n100/skewfalse/old-2         	     265	    613843 ns/op	  647369 B/op	       6 allocs/op
+BenchmarkMA404Rank/shape0/old-2                  	      50	   3877434 ns/op	 1214568 B/op	     131 allocs/op
+BenchmarkMA404Rank/shape0/old-2                  	      18	  14625369 ns/op	 1214568 B/op	     131 allocs/op
+BenchmarkMA404Rank/shape0/old-2                  	      50	   3257466 ns/op	 1214568 B/op	     131 allocs/op
+BenchmarkMA404Rank/shape0/bounded-2              	     100	   1826211 ns/op	  710024 B/op	     116 allocs/op
+BenchmarkMA404Rank/shape0/bounded-2              	     100	   1833118 ns/op	  710024 B/op	     116 allocs/op
+BenchmarkMA404Rank/shape0/bounded-2              	     100	   1840003 ns/op	  710031 B/op	     116 allocs/op
+BenchmarkMA404Rank/shape1/old-2                  	      85	   1965354 ns/op	  819066 B/op	     137 allocs/op
+BenchmarkMA404Rank/shape1/old-2                  	     100	   2050491 ns/op	  819056 B/op	     137 allocs/op
+BenchmarkMA404Rank/shape1/old-2                  	      80	   2042186 ns/op	  818594 B/op	     136 allocs/op
+BenchmarkMA404Rank/shape1/bounded-2              	     121	   1465748 ns/op	  563216 B/op	     115 allocs/op
+BenchmarkMA404Rank/shape1/bounded-2              	     132	   1357568 ns/op	  563222 B/op	     115 allocs/op
+BenchmarkMA404Rank/shape1/bounded-2              	     129	   1379139 ns/op	  563268 B/op	     115 allocs/op
+BenchmarkMA404Rank/shape2/old-2                  	      36	   5670174 ns/op	 1877814 B/op	     196 allocs/op
+BenchmarkMA404Rank/shape2/old-2                  	       2	  80110650 ns/op	 1877808 B/op	     196 allocs/op
+BenchmarkMA404Rank/shape2/old-2                  	      27	   6187471 ns/op	 1877816 B/op	     196 allocs/op
+BenchmarkMA404Rank/shape2/bounded-2              	      49	   3150471 ns/op	 1007568 B/op	     167 allocs/op
+BenchmarkMA404Rank/shape2/bounded-2              	      58	   3066920 ns/op	 1007568 B/op	     167 allocs/op
+BenchmarkMA404Rank/shape2/bounded-2              	      54	   3068520 ns/op	 1007578 B/op	     167 allocs/op
+PASS
+ok  	zeros3	17.255s

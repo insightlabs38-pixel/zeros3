@@ -1,0 +1,37 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA403Build/n100/skewfalse/old-2         	     265	    613843 ns/op	  647369 B/op	       6 allocs/op
+BenchmarkMA405SmallFeatures/size256/old-2        	   27469	      6290 ns/op	  40.70 MB/s	    1392 B/op	      22 allocs/op
+BenchmarkMA405SmallFeatures/size256/old-2        	   27777	      6683 ns/op	  38.31 MB/s	    1392 B/op	      22 allocs/op
+BenchmarkMA405SmallFeatures/size256/old-2        	   28597	      6433 ns/op	  39.80 MB/s	    1392 B/op	      22 allocs/op
+BenchmarkMA405SmallFeatures/size256/serial-2     	   85689	      1968 ns/op	 130.10 MB/s	     528 B/op	       8 allocs/op
+BenchmarkMA405SmallFeatures/size256/serial-2     	   96328	      2037 ns/op	 125.68 MB/s	     528 B/op	       8 allocs/op
+BenchmarkMA405SmallFeatures/size256/serial-2     	   78915	      2124 ns/op	 120.50 MB/s	     528 B/op	       8 allocs/op
+BenchmarkMA405SmallFeatures/size4096/old-2       	    4674	     36986 ns/op	 110.74 MB/s	    3968 B/op	      28 allocs/op
+BenchmarkMA405SmallFeatures/size4096/old-2       	    4748	     85975 ns/op	  47.64 MB/s	    3968 B/op	      28 allocs/op
+BenchmarkMA405SmallFeatures/size4096/old-2       	    4582	     46517 ns/op	  88.05 MB/s	    3968 B/op	      28 allocs/op
+BenchmarkMA405SmallFeatures/size4096/serial-2    	    6538	     24828 ns/op	 164.97 MB/s	    2544 B/op	      14 allocs/op
+BenchmarkMA405SmallFeatures/size4096/serial-2    	    6777	     25601 ns/op	 159.99 MB/s	    2544 B/op	      14 allocs/op
+BenchmarkMA405SmallFeatures/size4096/serial-2    	    7407	     24732 ns/op	 165.61 MB/s	    2544 B/op	      14 allocs/op
+BenchmarkMA405SmallFeatures/size65536/old-2      	     315	    548579 ns/op	 119.47 MB/s	   40768 B/op	      32 allocs/op
+BenchmarkMA405SmallFeatures/size65536/old-2      	     405	    461377 ns/op	 142.04 MB/s	   40768 B/op	      32 allocs/op
+BenchmarkMA405SmallFeatures/size65536/old-2      	     424	    418246 ns/op	 156.69 MB/s	   40768 B/op	      32 allocs/op
+BenchmarkMA405SmallFeatures/size65536/serial-2   	     439	    409066 ns/op	 160.21 MB/s	   30448 B/op	      18 allocs/op
+BenchmarkMA405SmallFeatures/size65536/serial-2   	     454	    394657 ns/op	 166.06 MB/s	   30448 B/op	      18 allocs/op
+BenchmarkMA405SmallFeatures/size65536/serial-2   	     366	    421829 ns/op	 155.36 MB/s	   30448 B/op	      18 allocs/op
+BenchmarkMA405SmallFeatures/size1048576/old-2    	      26	   9251358 ns/op	 113.34 MB/s	  645697 B/op	      39 allocs/op
+BenchmarkMA405SmallFeatures/size1048576/old-2    	      12	  14315907 ns/op	  73.25 MB/s	  645698 B/op	      39 allocs/op
+BenchmarkMA405SmallFeatures/size1048576/old-2    	      25	   7250630 ns/op	 144.62 MB/s	  645698 B/op	      39 allocs/op
+BenchmarkMA405SmallFeatures/size1048576/serial-2 	      25	   6955399 ns/op	 150.76 MB/s	  505584 B/op	      25 allocs/op
+BenchmarkMA405SmallFeatures/size1048576/serial-2 	      27	   6477438 ns/op	 161.88 MB/s	  505584 B/op	      25 allocs/op
+BenchmarkMA405SmallFeatures/size1048576/serial-2 	      26	   6623945 ns/op	 158.30 MB/s	  505585 B/op	      25 allocs/op
+BenchmarkMA405SmallFeatures/size5242880/old-2    	       6	  28226838 ns/op	 185.74 MB/s	  799616 B/op	      62 allocs/op
+BenchmarkMA405SmallFeatures/size5242880/old-2    	       6	  27040366 ns/op	 193.89 MB/s	  799616 B/op	      62 allocs/op
+BenchmarkMA405SmallFeatures/size5242880/old-2    	       6	  27056233 ns/op	 193.78 MB/s	  799696 B/op	      62 allocs/op
+BenchmarkMA405SmallFeatures/size5242880/serial-2 	       6	  25059648 ns/op	 209.22 MB/s	  799616 B/op	      63 allocs/op
+BenchmarkMA405SmallFeatures/size5242880/serial-2 	       7	  28672267 ns/op	 182.86 MB/s	  799618 B/op	      63 allocs/op
+BenchmarkMA405SmallFeatures/size5242880/serial-2 	       7	  25232443 ns/op	 207.78 MB/s	  799618 B/op	      63 allocs/op
+PASS
+ok  	zeros3	17.255s

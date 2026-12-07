@@ -1,0 +1,60 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -92119,6 +92119,18 @@
+ 	a.out = out[:min(len(out), a.k)]
+ }
+ 
++func authFeatureWindows(b []byte, a, e, k int) authSketch {
++	sk := authSketch{k: k}
++	h := xdWindowHash(b[a:])
++	for i := a; ; i++ {
++		sk.add(xdMix(h))
++		if i+1 >= e {
++			return sk
++		}
++		h = (h-(uint64(b[i])+1)*xdPow)*xdP + uint64(b[i+xdWindow]) + 1
++	}
++}
++
+ func authFeatures(b []byte, k int) []uint64 {
+ 	if len(b) < xdWindow {
+ 		return nil
+@@ -92127,6 +92139,9 @@
+ 	// the slices' sketches are merged, which is exactly the sketch of the whole.
+ 	const slice = 4 << 20
+ 	n := len(b) - xdWindow + 1 // window starts
++	if n <= slice {
++		return authFeatureWindows(b, 0, n, k).out
++	}
+ 	parts := (n + slice - 1) / slice
+ 	sks := make([]authSketch, parts)
+ 	var wg sync.WaitGroup
+@@ -92137,16 +92152,7 @@
+ 		go func() {
+ 			defer func() { <-sem; wg.Done() }()
+ 			a, e := p*slice, min((p+1)*slice, n)
+-			sk := authSketch{k: k}
+-			h := xdWindowHash(b[a:])
+-			for i := a; ; i++ {
+-				sk.add(xdMix(h))
+-				if i+1 >= e {
+-					break
+-				}
+-				h = (h-(uint64(b[i])+1)*xdPow)*xdP + uint64(b[i+xdWindow]) + 1
+-			}
+-			sks[p] = sk
++			sks[p] = authFeatureWindows(b, a, e, k)
+ 		}()
+ 	}
+ 	wg.Wait()
+@@ -105154,6 +105160,10 @@
+ 	}
+ 	lvl0 := p.level(int64(len(b)))
+ 	const slice = 4 << 20
++	if n <= slice {
++		fs := rsScan(nil, b, 0, n, 0, &lvl0, 2*p.MaxFeat+64)
++		return rsNorm(fs, lvl0), lvl0
++	}
+ 	parts := (n + slice - 1) / slice
+ 	outs := make([][]rsFeat, parts)
+ 	lvls := make([]uint8, parts)
