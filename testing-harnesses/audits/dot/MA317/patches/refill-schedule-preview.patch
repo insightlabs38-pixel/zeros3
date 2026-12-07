@@ -1,0 +1,45 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -11449,6 +11449,42 @@
+ }
+ 
+ func (d *rcDec) direct(n uint32) uint32 {
++	rng, code, in, pos := d.rng, d.code, d.in, d.pos
++	if rng < rcTop {
++		return d.directUnderNormalized317(n)
++	}
++	// A direct bit divides range by two without model feedback. After
++	// its first refill the high bit is set, so every full following
++	// refill-free group has exactly eight decisions.
++	cut := uint32(bits.Len32(rng) - bits.Len32(rcTop-1))
++	var v uint32
++	for n > 0 {
++		part := min(cut, n)
++		for i := uint32(0); i < part; i++ {
++			rng >>= 1
++			v <<= 1
++			if code >= rng {
++				code -= rng
++				v |= 1
++			}
++		}
++		n -= part
++		if part == cut {
++			rng <<= 8
++			var c uint32
++			if pos < len(in) {
++				c = uint32(in[pos])
++			}
++			pos++
++			code = code<<8 | c
++		}
++		cut = 8
++	}
++	d.rng, d.code, d.pos = rng, code, pos
++	return v
++}
++
++func (d *rcDec) directUnderNormalized317(n uint32) uint32 {
+ 	// Hold the range and refill state in locals across the distance bits.
+ 	rng, code, in, pos := d.rng, d.code, d.in, d.pos
+ 	var v uint32
