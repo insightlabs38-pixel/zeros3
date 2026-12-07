@@ -1,0 +1,21 @@
+native 0 wire 161337 rows 383 kinds [(0, 109), (1, 273), (2, 1)] retained_lower 176657 blocked_extra_eager 21252
+policy workload hit_rate peak_resident_lower resident_objects
+wire-only uniform 0.4013 36567999 207
+charge-eager uniform 0.3678 33388173 189
+charge-offsets uniform 0.3962 33537804 204
+wire-only skew 0.7679 36567999 207
+charge-eager skew 0.7470 33388173 189
+charge-offsets skew 0.7643 33537804 204
+wire-only drift 0.7652 36567999 207
+charge-eager drift 0.7443 33388173 189
+charge-offsets drift 0.7617 33537804 204
+memo workload slots hit_rate peak_payload rebuilt_payload
+memo uniform 1 0.0039 176 2320912
+memo uniform 16 0.0585 1848 2192916
+memo uniform 128 0.4686 10868 1234860
+memo skew 1 0.1122 176 2330768
+memo skew 16 0.4498 2024 1375660
+memo skew 128 0.8069 10956 446732
+memo drift 1 0.1122 176 2115696
+memo drift 16 0.4495 1848 1296724
+memo drift 128 0.8042 10736 452232
