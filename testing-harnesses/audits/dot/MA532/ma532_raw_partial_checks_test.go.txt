@@ -1,0 +1,25 @@
+package main
+
+import (
+	"bytes"
+	"testing"
+)
+
+func TestMA532RawPartialAllBoundaries(t *testing.T) {
+	parts := [3][]byte{[]byte("header"), []byte("levels"), []byte("actual-values")}
+	size := len(parts[0]) + len(parts[1]) + len(parts[2])
+	pg := repPQPage{Comp: int32(len(parts[1]) + len(parts[2]))}
+	seg := repPQSeg{Hdr: parts[0], Page: &pg, Total: int64(size)}
+	j := repPQpageJob{s: &seg, levels: parts[1], values: parts[2], rec: repPQCompRec{ID: repPQCompNone}}
+	full, e := repPQpageFinish(repPQNewCompressor(repPQCodecNone, repStructuredParquetLimits()), &j)
+	mustOK(t, e)
+	for a := 0; a <= size; a++ {
+		for z := a; z <= size; z++ {
+			got, e := repPQrawPartialPage(&j, 0, int64(a), int64(z))
+			mustOK(t, e)
+			if !bytes.Equal(got, full[a:z]) || cap(got) != z-a {
+				t.Fatalf("exact slice differs: %d:%d", a, z)
+			}
+		}
+	}
+}
