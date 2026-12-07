@@ -1,5 +1,5 @@
 # Audit checkpoint
-- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T02:21:39Z; lease until 2026-12-07T03:06:39Z.
-- Selected old-base MA286 on DF46. MA288 DF47 forward candidate is published but pending exact race/static; normal, DF45 producer and explicit parallel dispatch normal plus race passed.
-- LR169 complete: adaptive sparse extent budget lowers query cost, but has phase-order tradeoffs. No default.
-- MA289 tests physical equality proof separately on the exact DF47-forward candidate.
+- Owner: bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-07T02:23:05Z; lease until 2026-12-07T03:08:05Z.
+- Selected overlay: MA288 on closed DF47, 19baf36cd93989ae4025d8afaa05af2588d1368ad2dfced52b10ab16b78e6786.
+- MA288 normal, DF45 producer identity, focused race, parallel carry dispatch and standalone static/build passed.
+- MA289 staged proof-equivalence negative and MA290 exact single-open proof experiments proceed on this source.
