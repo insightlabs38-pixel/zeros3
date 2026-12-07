@@ -1,0 +1,14 @@
+=== RUN   TestLR226NewestBasisSurvivor
+=== RUN   TestLR226NewestBasisSurvivor/lua/compiledtrue
+LR226 {"basis_chunks":5,"basis_kept_B":0,"basis_kept_chunks":0,"changes":[{"sha256":"4f18ddae154e793e46eeab727c59ef1c0c0c2b744e7b94219710d76f530629ae","key":"versions/lua-5.4.8.tar.gz","from":"cdc","to":"relative/2335b6c5","depth":0,"status":"done"}],"compiled":true,"family":"lua","manifest_alloc":0,"native_alloc":614400,"pack_alloc":376832,"stage":"pair","survivor_model_B":439220,"target_kind":"cdc"}
+LR226 {"basis_chunks":5,"basis_kept_B":0,"basis_kept_chunks":0,"changes":null,"compiled":true,"family":"lua","manifest_alloc":0,"native_alloc":499712,"pack_alloc":376832,"stage":"pruned-kept-selection","survivor_model_B":0,"target_kind":"cdc"}
+LR226 {"basis_chunks":5,"basis_kept_B":0,"basis_kept_chunks":0,"changes":null,"compiled":true,"family":"lua","manifest_alloc":0,"native_alloc":454656,"pack_alloc":376832,"stage":"pruned-reoptimized","survivor_model_B":374005,"target_kind":"cdc"}
+=== RUN   TestLR226NewestBasisSurvivor/nginx/compiledtrue
+LR226 {"basis_chunks":21,"basis_kept_B":0,"basis_kept_chunks":0,"changes":[{"sha256":"20e5e0f2c917acfb51120eec2fba9a4ba4e1e10fd28465067cc87a7d81a829a3","key":"versions/nginx-1.28.2.tar.gz","from":"cdc","to":"relative/2c96a946","depth":0,"status":"done"}],"compiled":true,"family":"nginx","manifest_alloc":0,"native_alloc":1839104,"pack_alloc":1294336,"stage":"pair","survivor_model_B":1351288,"target_kind":"cdc"}
+LR226 {"basis_chunks":21,"basis_kept_B":0,"basis_kept_chunks":0,"changes":null,"compiled":true,"family":"nginx","manifest_alloc":0,"native_alloc":1630208,"pack_alloc":1294336,"stage":"pruned-kept-selection","survivor_model_B":0,"target_kind":"cdc"}
+LR226 {"basis_chunks":21,"basis_kept_B":0,"basis_kept_chunks":0,"changes":null,"compiled":true,"family":"nginx","manifest_alloc":0,"native_alloc":1478656,"pack_alloc":1294336,"stage":"pruned-reoptimized","survivor_model_B":1286866,"target_kind":"cdc"}
+--- PASS: TestLR226NewestBasisSurvivor (7.38s)
+    --- PASS: TestLR226NewestBasisSurvivor/lua/compiledtrue (1.13s)
+    --- PASS: TestLR226NewestBasisSurvivor/nginx/compiledtrue (6.24s)
+PASS
+ok  	zeros3	7.395s

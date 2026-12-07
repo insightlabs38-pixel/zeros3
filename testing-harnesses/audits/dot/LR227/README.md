@@ -1,0 +1,7 @@
+# LR227: explain the native nginx survivor rewrite threshold
+
+Use the same forward compiled archive as LR224, then delete the old release and prune in disposable stores. Sweep actual native planning with the incumbent still readable: survivor weights, transition cost and physical pricing. Apply the first tested policy that selects CDC and verify the full target and ranges after restart. The direct policy controls are recorded in the harness, not a recommendation for everyone.
+
+At default transition weight 0.1, nginx prices the retained representation at 1,351,793 B and the plain CDC survivor at 1,286,866 B. Rewriting the whole target has a modeled transition charge of about 128,687. Survivor weight one leaves just ~1,167 objective units of improvement, below the native 1% rewrite gate. Weight two selected CDC; so did transition weight 0.001 or physical-cost pricing at weight one in their dry runs. With weight two actually applied, whole-store allocation fell from 1,859,584 to 1,478,656 B; packed bytes rose slightly (1,290,240 to 1,294,336 B) while total space fell. Lua re-encoded even under the tested default rewrite weight.
+
+The retained old basis is therefore attributable to the existing write-cost/noise gate in this cohort, not an inability to recover or convert the target. Favor costed, explicit reoptimization after pruning rather than a global policy change. Reproduce with selected MA443 and LR222's archives and helpers.
