@@ -1,0 +1,98 @@
+package main
+
+import (
+	"bytes"
+	"encoding/binary"
+	"os"
+	"path/filepath"
+	"sort"
+	"testing"
+)
+
+func TestMA507DeclaredSizeCensus(t *testing.T) {
+	dataRoot := os.Getenv("MA492_DATA")
+	if dataRoot == "" {
+		t.Skip("need exact MA492 fixture path")
+	}
+	for _, name := range []string{"har-16-uncompressed.parquet", "har-16-zstd.parquet", "har-128-uncompressed.parquet", "har-128-zstd.parquet", "har-561-uncompressed.parquet"} {
+		t.Run(name, func(t *testing.T) {
+			raw, e := os.ReadFile(filepath.Join(dataRoot, name))
+			mustOK(t, e)
+			l := newAuthLab(t)
+			l.put(name, raw)
+			root, _, e := l.s.repConstructAt(l.man(name), nil, nil, 0, true)
+			mustOK(t, e)
+			for _, span := range []int64{1024, 4096, 65536} {
+				var hits, misses, asks, nonmemberFiltered, reverseSlots int64
+				var qCounts []int
+				declSize := 0
+				for i := 0; i < 48; i++ {
+					src := l.s.newRepSource(root.Descs, nil)
+					func() {
+						defer src.close()
+						call, e := (&repEnv{Limits: repProdLimits, Src: src}).open(root.Rep)
+						mustOK(t, e)
+						if call.Rep.Kind != repKindParquet {
+							t.Fatal("not native Parquet")
+						}
+						rec, e := repSCparquetReadRecipe(call)
+						mustOK(t, e)
+						declSize = len(call.Rep.Members)
+						var filter [64]uint64
+						for _, m := range call.Rep.Members {
+							if m.Role == repStored {
+								h := binary.LittleEndian.Uint16(m.SHA[:]) & 4095
+								filter[h>>6] |= 1 << (h & 63)
+							}
+						}
+						var out bytes.Buffer
+						off := int64(i*110351) % (int64(len(raw)) - span + 1)
+						lookups := 0
+						_, e = repPQdecodeRange(&out, rec, func(id repPQID) ([]byte, error) {
+							lookups++
+							asks++
+							want := int64(-1)
+							for j := len(call.Rep.Members) - 1; j >= 0; j-- {
+								reverseSlots++
+								m := &call.Rep.Members[j]
+								if m.Role == repStored && m.SHA == id {
+									want = m.Size
+									break
+								}
+							}
+							official := call.declaredComponentSize(id)
+							if official != want {
+								t.Fatal("reverse scan disagrees with exact current semantics")
+							}
+							h := binary.LittleEndian.Uint16(id[:]) & 4095
+							possible := filter[h>>6]&(1<<(h&63)) != 0
+							if official < 0 {
+								misses++
+								if !possible {
+									nonmemberFiltered++
+								}
+							} else {
+								hits++
+								if !possible {
+									t.Fatal("membership filter dropped an exact declared component")
+								}
+							}
+							return call.structuredGet(id)
+						}, off, span, repStructuredParquetLimits())
+						mustOK(t, e)
+						if !bytes.Equal(out.Bytes(), raw[off:off+span]) {
+							t.Fatal("native physical range differs")
+						}
+						qCounts = append(qCounts, lookups)
+					}()
+				}
+				sort.Ints(qCounts)
+				if len(qCounts) != 48 || hits+misses != asks {
+					t.Fatal("receipt count")
+				}
+				t.Logf("MA507 file=%s span=%d members=%d ranges=%d asks=%d hits=%d misses=%d bitmap4096_negative=%d reverse_slots=%d p50_calls=%d p95_calls=%d",
+					name, span, declSize, len(qCounts), asks, hits, misses, nonmemberFiltered, reverseSlots, qCounts[23], qCounts[45])
+			}
+		})
+	}
+}

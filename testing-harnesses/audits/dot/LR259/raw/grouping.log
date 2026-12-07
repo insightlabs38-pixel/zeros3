@@ -1,0 +1,58 @@
+=== RUN   TestLR259BoundedGrouping
+    lr259_grouping_test.go:186: LR259 file=har-16-zstd.parquet target=2048 fanout=4 groups=13 before=11074 after=8966 layout=416 baseline=185373 reads=128 p95B=1370 p95G=1455 pairedP95=9.842105
+    lr259_grouping_test.go:186: LR259 file=har-128-zstd.parquet target=2048 fanout=4 groups=79 before=66534 after=47527 layout=3168 baseline=1527950 reads=128 p95B=1241 p95G=1368 pairedP95=10.597015
+    lr259_grouping_test.go:186: LR259 file=har-561-zstd.parquet target=2048 fanout=4 groups=315 before=293992 after=209466 layout=13164 baseline=6267356 reads=128 p95B=1304 p95G=1365 pairedP95=10.757576
+    lr259_grouping_test.go:186: LR259 file=pa_zstd_v1.parquet target=2048 fanout=4 groups=12 before=7464 after=5548 layout=376 baseline=113214 reads=128 p95B=1401 p95G=1532 pairedP95=6.571429
+    lr259_grouping_test.go:186: LR259 file=dd_zstd.parquet target=2048 fanout=4 groups=12 before=6849 after=6283 layout=138 baseline=113891 reads=128 p95B=2055 p95G=2105 pairedP95=1.984375
+    lr259_grouping_test.go:193: LR259 global target=2048 fanout=4 before=308172 after=224756 excludesLayout=true
+    lr259_grouping_test.go:186: LR259 file=har-16-zstd.parquet target=2048 fanout=16 groups=11 before=11074 after=8789 layout=294 baseline=185373 reads=128 p95B=1370 p95G=1844 pairedP95=9.842105
+    lr259_grouping_test.go:186: LR259 file=har-128-zstd.parquet target=2048 fanout=16 groups=46 before=66534 after=43307 layout=1722 baseline=1527950 reads=128 p95B=1241 p95G=1749 pairedP95=14.627586
+    lr259_grouping_test.go:186: LR259 file=har-561-zstd.parquet target=2048 fanout=16 groups=174 before=293992 after=190834 layout=7104 baseline=6267356 reads=128 p95B=1304 p95G=1592 pairedP95=14.648649
+    lr259_grouping_test.go:186: LR259 file=pa_zstd_v1.parquet target=2048 fanout=16 groups=9 before=7464 after=5215 layout=256 baseline=113214 reads=128 p95B=1401 p95G=1532 pairedP95=18.357143
+    lr259_grouping_test.go:186: LR259 file=dd_zstd.parquet target=2048 fanout=16 groups=12 before=6849 after=6283 layout=138 baseline=113891 reads=128 p95B=2055 p95G=2105 pairedP95=1.984375
+    lr259_grouping_test.go:193: LR259 global target=2048 fanout=16 before=308172 after=208295 excludesLayout=true
+    lr259_grouping_test.go:186: LR259 file=har-16-zstd.parquet target=2048 fanout=64 groups=11 before=11074 after=8789 layout=294 baseline=185373 reads=128 p95B=1370 p95G=1844 pairedP95=9.842105
+    lr259_grouping_test.go:186: LR259 file=har-128-zstd.parquet target=2048 fanout=64 groups=45 before=66534 after=43398 layout=1640 baseline=1527950 reads=128 p95B=1241 p95G=1698 pairedP95=20.700000
+    lr259_grouping_test.go:186: LR259 file=har-561-zstd.parquet target=2048 fanout=64 groups=171 before=293992 after=190152 layout=6984 baseline=6267356 reads=128 p95B=1304 p95G=1441 pairedP95=18.782609
+    lr259_grouping_test.go:186: LR259 file=pa_zstd_v1.parquet target=2048 fanout=64 groups=9 before=7464 after=5215 layout=256 baseline=113214 reads=128 p95B=1401 p95G=1532 pairedP95=18.357143
+    lr259_grouping_test.go:186: LR259 file=dd_zstd.parquet target=2048 fanout=64 groups=12 before=6849 after=6283 layout=138 baseline=113891 reads=128 p95B=2055 p95G=2105 pairedP95=1.984375
+    lr259_grouping_test.go:193: LR259 global target=2048 fanout=64 before=308172 after=222596 excludesLayout=true
+    lr259_grouping_test.go:186: LR259 file=har-16-zstd.parquet target=8192 fanout=4 groups=8 before=11074 after=7947 layout=384 baseline=185373 reads=128 p95B=1370 p95G=2284 pairedP95=14.084967
+    lr259_grouping_test.go:186: LR259 file=har-128-zstd.parquet target=8192 fanout=4 groups=64 before=66534 after=44596 layout=3072 baseline=1527950 reads=128 p95B=1241 p95G=2155 pairedP95=11.506667
+    lr259_grouping_test.go:186: LR259 file=har-561-zstd.parquet target=8192 fanout=4 groups=270 before=293992 after=202021 layout=12960 baseline=6267356 reads=128 p95B=1304 p95G=2039 pairedP95=13.070513
+    lr259_grouping_test.go:186: LR259 file=pa_zstd_v1.parquet target=8192 fanout=4 groups=8 before=7464 after=5235 layout=384 baseline=113214 reads=128 p95B=1401 p95G=1824 pairedP95=24.093750
+    lr259_grouping_test.go:186: LR259 file=dd_zstd.parquet target=8192 fanout=4 groups=6 before=6849 after=5678 layout=192 baseline=113891 reads=128 p95B=2055 p95G=3047 pairedP95=10.766784
+    lr259_grouping_test.go:193: LR259 global target=8192 fanout=4 before=308172 after=212934 excludesLayout=true
+    lr259_grouping_test.go:186: LR259 file=har-16-zstd.parquet target=8192 fanout=16 groups=3 before=11074 after=7346 layout=184 baseline=185373 reads=128 p95B=1370 p95G=4653 pairedP95=34.357143
+    lr259_grouping_test.go:186: LR259 file=har-128-zstd.parquet target=8192 fanout=16 groups=18 before=66534 after=38771 layout=1232 baseline=1527950 reads=128 p95B=1241 p95G=3812 pairedP95=45.589041
+    lr259_grouping_test.go:186: LR259 file=har-561-zstd.parquet target=8192 fanout=16 groups=71 before=293992 after=174674 layout=5000 baseline=6267356 reads=128 p95B=1304 p95G=3812 pairedP95=45.589041
+    lr259_grouping_test.go:186: LR259 file=pa_zstd_v1.parquet target=8192 fanout=16 groups=3 before=7464 after=4805 layout=184 baseline=113214 reads=128 p95B=1401 p95G=3552 pairedP95=130.428571
+    lr259_grouping_test.go:186: LR259 file=dd_zstd.parquet target=8192 fanout=16 groups=5 before=6849 after=5628 layout=152 baseline=113891 reads=128 p95B=2055 p95G=3047 pairedP95=26.812500
+    lr259_grouping_test.go:193: LR259 global target=8192 fanout=16 before=308172 after=206582 excludesLayout=true
+    lr259_grouping_test.go:186: LR259 file=har-16-zstd.parquet target=8192 fanout=64 groups=3 before=11074 after=7346 layout=184 baseline=185373 reads=128 p95B=1370 p95G=4653 pairedP95=34.357143
+    lr259_grouping_test.go:186: LR259 file=har-128-zstd.parquet target=8192 fanout=64 groups=10 before=66534 after=37602 layout=912 baseline=1527950 reads=128 p95B=1241 p95G=4835 pairedP95=62.465753
+    lr259_grouping_test.go:186: LR259 file=har-561-zstd.parquet target=8192 fanout=64 groups=39 before=293992 after=169592 layout=3720 baseline=6267356 reads=128 p95B=1304 p95G=4560 pairedP95=62.465753
+    lr259_grouping_test.go:186: LR259 file=pa_zstd_v1.parquet target=8192 fanout=64 groups=3 before=7464 after=4805 layout=184 baseline=113214 reads=128 p95B=1401 p95G=3552 pairedP95=130.428571
+    lr259_grouping_test.go:186: LR259 file=dd_zstd.parquet target=8192 fanout=64 groups=5 before=6849 after=5628 layout=152 baseline=113891 reads=128 p95B=2055 p95G=3047 pairedP95=26.812500
+    lr259_grouping_test.go:193: LR259 global target=8192 fanout=64 before=308172 after=201599 excludesLayout=true
+    lr259_grouping_test.go:186: LR259 file=har-16-zstd.parquet target=32768 fanout=4 groups=8 before=11074 after=7947 layout=384 baseline=185373 reads=128 p95B=1370 p95G=2284 pairedP95=14.084967
+    lr259_grouping_test.go:186: LR259 file=har-128-zstd.parquet target=32768 fanout=4 groups=64 before=66534 after=44596 layout=3072 baseline=1527950 reads=128 p95B=1241 p95G=2155 pairedP95=11.506667
+    lr259_grouping_test.go:186: LR259 file=har-561-zstd.parquet target=32768 fanout=4 groups=270 before=293992 after=202021 layout=12960 baseline=6267356 reads=128 p95B=1304 p95G=2039 pairedP95=13.070513
+    lr259_grouping_test.go:186: LR259 file=pa_zstd_v1.parquet target=32768 fanout=4 groups=8 before=7464 after=5235 layout=384 baseline=113214 reads=128 p95B=1401 p95G=1824 pairedP95=24.093750
+    lr259_grouping_test.go:186: LR259 file=dd_zstd.parquet target=32768 fanout=4 groups=5 before=6849 after=5587 layout=236 baseline=113891 reads=128 p95B=2055 p95G=3186 pairedP95=22.718750
+    lr259_grouping_test.go:193: LR259 global target=32768 fanout=4 before=308172 after=212843 excludesLayout=true
+    lr259_grouping_test.go:186: LR259 file=har-16-zstd.parquet target=32768 fanout=16 groups=2 before=11074 after=6981 layout=144 baseline=185373 reads=128 p95B=1370 p95G=4051 pairedP95=57.056338
+    lr259_grouping_test.go:186: LR259 file=har-128-zstd.parquet target=32768 fanout=16 groups=16 before=66534 after=37826 layout=1152 baseline=1527950 reads=128 p95B=1241 p95G=4851 pairedP95=56.263889
+    lr259_grouping_test.go:186: LR259 file=har-561-zstd.parquet target=32768 fanout=16 groups=68 before=293992 after=173484 layout=4880 baseline=6267356 reads=128 p95B=1304 p95G=4851 pairedP95=57.830986
+    lr259_grouping_test.go:186: LR259 file=pa_zstd_v1.parquet target=32768 fanout=16 groups=2 before=7464 after=4584 layout=144 baseline=113214 reads=128 p95B=1401 p95G=4392 pairedP95=233.857143
+    lr259_grouping_test.go:186: LR259 file=dd_zstd.parquet target=32768 fanout=16 groups=2 before=6849 after=5314 layout=116 baseline=113891 reads=128 p95B=2055 p95G=4923 pairedP95=76.921875
+    lr259_grouping_test.go:193: LR259 global target=32768 fanout=16 before=308172 after=199458 excludesLayout=true
+    lr259_grouping_test.go:186: LR259 file=har-16-zstd.parquet target=32768 fanout=64 groups=1 before=11074 after=6668 layout=104 baseline=185373 reads=128 p95B=1370 p95G=6572 pairedP95=92.563380
+    lr259_grouping_test.go:186: LR259 file=har-128-zstd.parquet target=32768 fanout=64 groups=4 before=66534 after=36102 layout=672 baseline=1527950 reads=128 p95B=1241 p95G=11701 pairedP95=160.287671
+    lr259_grouping_test.go:186: LR259 file=har-561-zstd.parquet target=32768 fanout=64 groups=17 before=293992 after=164242 layout=2840 baseline=6267356 reads=128 p95B=1304 p95G=12347 pairedP95=162.513889
+    lr259_grouping_test.go:186: LR259 file=pa_zstd_v1.parquet target=32768 fanout=64 groups=1 before=7464 after=4427 layout=104 baseline=113214 reads=128 p95B=1401 p95G=4331 pairedP95=309.357143
+    lr259_grouping_test.go:186: LR259 file=dd_zstd.parquet target=32768 fanout=64 groups=1 before=6849 after=5212 layout=76 baseline=113891 reads=128 p95B=2055 p95G=5116 pairedP95=79.937500
+    lr259_grouping_test.go:193: LR259 global target=32768 fanout=64 before=308172 after=195658 excludesLayout=true
+--- PASS: TestLR259BoundedGrouping (0.62s)
+PASS
+ok  	zeros3	0.639s

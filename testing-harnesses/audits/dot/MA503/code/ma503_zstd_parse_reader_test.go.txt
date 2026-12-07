@@ -70,10 +70,12 @@ func BenchmarkMA503ParquetProducer(b *testing.B) {
 	b.ReportAllocs()
 	b.SetBytes(int64(len(raw)))
 	b.ResetTimer()
+	start := ma483CPU(b)
 	for i := 0; i < b.N; i++ {
 		recipe, mm := encode()
 		if !bytes.Equal(want, recipe) || len(mm) != len(initial) {
 			b.Fatal("producer result differs")
 		}
 	}
+	b.ReportMetric(float64((ma483CPU(b)-start).Nanoseconds())/float64(b.N), "process-cpu-ns/op")
 }

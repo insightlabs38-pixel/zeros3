@@ -1,0 +1,19 @@
+=== RUN   TestLR259MetadataComponentTrace
+=== RUN   TestLR259MetadataComponentTrace/har-16-zstd.parquet
+    lr259_exact_component_trace_test.go:101: LR259 har-16-zstd.parquet exact original, 154179 S3 bytes, 4930 recipe bytes, 112 exact component records, 32 unique Zstd compression members for 32 extents
+=== RUN   TestLR259MetadataComponentTrace/har-128-zstd.parquet
+    lr259_exact_component_trace_test.go:101: LR259 har-128-zstd.parquet exact original, 1302716 S3 bytes, 21206 recipe bytes, 841 exact component records, 256 unique Zstd compression members for 256 extents
+=== RUN   TestLR259MetadataComponentTrace/har-561-zstd.parquet
+    lr259_exact_component_trace_test.go:101: LR259 har-561-zstd.parquet exact original, 5548925 S3 bytes, 91935 recipe bytes, 3584 exact component records, 1080 unique Zstd compression members for 1122 extents
+=== RUN   TestLR259MetadataComponentTrace/pa_zstd_v1.parquet
+    lr259_exact_component_trace_test.go:101: LR259 pa_zstd_v1.parquet exact original, 112599 S3 bytes, 6172 recipe bytes, 98 exact component records, 32 unique Zstd compression members for 45 extents
+=== RUN   TestLR259MetadataComponentTrace/dd_zstd.parquet
+    lr259_exact_component_trace_test.go:101: LR259 dd_zstd.parquet exact original, 89159 S3 bytes, 3325 recipe bytes, 85 exact component records, 18 unique Zstd compression members for 18 extents
+--- PASS: TestLR259MetadataComponentTrace (3.95s)
+    --- PASS: TestLR259MetadataComponentTrace/har-16-zstd.parquet (0.09s)
+    --- PASS: TestLR259MetadataComponentTrace/har-128-zstd.parquet (1.12s)
+    --- PASS: TestLR259MetadataComponentTrace/har-561-zstd.parquet (2.55s)
+    --- PASS: TestLR259MetadataComponentTrace/pa_zstd_v1.parquet (0.10s)
+    --- PASS: TestLR259MetadataComponentTrace/dd_zstd.parquet (0.09s)
+PASS
+ok  	zeros3	3.957s
