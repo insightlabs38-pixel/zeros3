@@ -1,0 +1,5 @@
+# MA524: plain page fixed-width capacity on the updated selected overlay
+
+Use the MA518 evidence without carrying its compressed-path change. Measure the bounded capacity directly on the selected MA519 source; require an actual plain page, fixed width and verified first value, 16+ values fitting 64 KiB and the existing page limit, in ≤8 KiB partial reads. Dense/whole, variable, compressed and large-value controls retain the ordinary path. No producer or wire change.
+
+Test exact fixed/variable widths, 64 KiB threshold and compressed fallback. Repeat real DuckDB+PyArrow matched 1/4/64 KiB across the same seven fixtures with same-binary aliases. Check whether the plain benefit survives on this precise overlay and whether the earlier PyArrow timing outlier repeats; don't infer CPU from reduced bytes. Require two real plain cases with ≥10% actual allocated bytes less and no repeat CPU regression on unchanged controls before focused race/vet/single-file closure. This is independent of the projected wide recipe in MA522.
