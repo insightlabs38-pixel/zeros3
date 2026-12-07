@@ -1,0 +1,144 @@
+package main
+
+import (
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"testing"
+)
+
+type lr273Extent struct {
+	op, role, pack string
+	off, n         int64
+}
+type lr273Scope struct {
+	root, op string
+	role     atomic.Value
+}
+
+func TestLR273PackProofRoleTrace(t *testing.T) {
+	input := os.Getenv("LR273_INPUTS")
+	out := os.Getenv("LR273_TRACE")
+	if input == "" || out == "" {
+		t.Skip("require pinned release inputs and owned receipt path")
+	}
+	sink, err := os.OpenFile(out, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+	mustOK(t, err)
+	defer sink.Close()
+	_, err = fmt.Fprintln(sink, "cohort\toperation\trole\tpack\toff\tn")
+	mustOK(t, err)
+	var active atomic.Pointer[lr273Scope]
+	var mu sync.Mutex
+	var trace []lr273Extent
+	lr273Role = func(role string) {
+		if p := active.Load(); p != nil {
+			p.role.Store(role)
+		}
+	}
+	lr273Capture = func(path string, off, n int64) {
+		p := active.Load()
+		if p == nil || filepath.Ext(path) != ".pack" {
+			return
+		}
+		r, e := filepath.Rel(p.root, path)
+		if e != nil || r == ".." || strings.HasPrefix(r, ".."+string(os.PathSeparator)) {
+			return
+		}
+		role, _ := p.role.Load().(string)
+		mu.Lock()
+		trace = append(trace, lr273Extent{p.op, role, filepath.Base(r), off, n})
+		mu.Unlock()
+	}
+	useLooseLayout(t, "prepare sealed pack fixture")
+	for _, mode := range []string{"natural", "overlap-control"} {
+		t.Run(mode, func(t *testing.T) {
+			l := newAuthLab(t)
+			var prev []byte
+			for i, name := range []string{"curl-8.20.0.tar.gz", "curl-8.21.0.tar.gz", "curl-8.23.0.tar.gz"} {
+				a, e := os.ReadFile(filepath.Join(input, name))
+				mustOK(t, e)
+				t.Logf("LR273 mode=%s input=%s sha256=%x", mode, name, sha256.Sum256(a))
+				if mode == "natural" {
+					l.put("release.tar.gz", a)
+				} else {
+					// Known shared consecutive bytes are a positive overlap
+					// control, not included as an independent natural cohort.
+					l.put(fmt.Sprintf("release-%d", i), a)
+					if prev != nil {
+						p := append(append([]byte(nil), prev...), a...)
+						l.put(fmt.Sprintf("combined-%d", i), p)
+					}
+				}
+				prev = a
+			}
+			l.offline(func() {
+				r, e := compactStore(l.dir, repSmallCompact())
+				mustOK(t, e)
+				if r.PacksWritten == 0 {
+					t.Fatal("no native sealed pack")
+				}
+			})
+			mu.Lock()
+			trace = nil
+			mu.Unlock()
+			phase := func(op string) *lr273Scope { p := &lr273Scope{root: l.dir, op: op}; p.role.Store("start"); return p }
+			for _, d := range []bool{false, true} {
+				op := "shallow-verify"
+				if d {
+					op = "deep-verify"
+				}
+				active.Store(phase(op))
+				v, e := l.s.Verify(d)
+				active.Store(nil)
+				mustOK(t, e)
+				if !v.OK() {
+					t.Fatalf("%s did not match natural store integrity: %+v", op, v.Issues)
+				}
+			}
+			// Dry-run is scoped to this disposable test store. Packs are
+			// already sealed; no removal or repair is requested.
+			l.close()
+			active.Store(phase("gc-dry-run"))
+			g, e := gcCollect(l.dir, false)
+			active.Store(nil)
+			mustOK(t, e)
+			if !g.LiveSetOK {
+				t.Fatal("dry-run reachability changed")
+			}
+			l.open()
+			l.exact("after untimed evidence")
+			mu.Lock()
+			copyTrace := append([]lr273Extent(nil), trace...)
+			mu.Unlock()
+			sort.Slice(copyTrace, func(i, j int) bool {
+				x, y := copyTrace[i], copyTrace[j]
+				if x.op != y.op {
+					return x.op < y.op
+				}
+				if x.role != y.role {
+					return x.role < y.role
+				}
+				if x.pack != y.pack {
+					return x.pack < y.pack
+				}
+				if x.off != y.off {
+					return x.off < y.off
+				}
+				return x.n < y.n
+			})
+			if len(copyTrace) == 0 {
+				t.Fatal("no physical packed method observed")
+			}
+			for _, x := range copyTrace {
+				_, err = fmt.Fprintf(sink, "%s\t%s\t%s\t%s\t%d\t%d\n", mode, x.op, x.role, x.pack, x.off, x.n)
+				mustOK(t, err)
+			}
+		})
+	}
+	mustOK(t, sink.Sync())
+}

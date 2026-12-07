@@ -1,0 +1,88 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -36349,6 +36349,7 @@
+ 		res.addIssue("invalid", "FORMAT.json", "unsupported store/CDC format version or hash algorithm")
+ 	}
+ 
++	lr273Mark("reachability")
+ 	rr, err := s.reachabilityScanOpts(reachOpts{deep: deep, keepManifests: deep})
+ 	if err != nil {
+ 		return res, fmt.Errorf("verify: %w", err)
+@@ -36370,7 +36371,9 @@
+ 	res.AuthorityBodies = len(rr.AuthLive)
+ 	res.AuthorityOrphans = len(rr.AuthOrphans)
+ 	res.AuthorityUnavailable = rr.AuthFaults
++	lr273Mark("packs")
+ 	s.verifyPacks(deep, &res)
++	lr273Mark("journal")
+ 	s.agVerify(&res)
+ 
+ 	// --- Deep only: whole-object digest ---
+@@ -36381,12 +36384,16 @@
+ 	// in a corrupted order -- GetObject doesn't check object_sha256 either, so
+ 	// nothing else in ZeroS3 would ever notice. This closes that gap.
+ 	if deep {
++		lr273Mark("whole")
+ 		s.verifyWholeObjects(&rr, &res)
++		lr273Mark("representations")
+ 		s.verifyRepresentationsDeep(rr, &res)
++		lr273Mark("authority")
+ 		s.verifyBodiesDeep(rr, &res)
+ 	}
+ 
+ 	// --- Unreachable/reclaimable accounting (informational, not a failure) ---
++	lr273Mark("inventory")
+ 	chunkScan, serr := s.scanChunkFilesTbl(rr.tbl)
+ 	if serr != nil {
+ 		return res, fmt.Errorf("verify: scanning chunks: %w", serr)
+@@ -47944,9 +47951,23 @@
+ 	return &packFile{File: f, body: remoteBodyAt(path), cached: cached}, nil
+ }
+ 
++// Audit-only instrumentation used for phase and physical-extent accounting.
++var lr273Capture func(string, int64, int64)
++var lr273Role func(string)
++
++func lr273Mark(role string) {
++	if lr273Role != nil {
++		lr273Role(role)
++	}
++}
++
+ func (f *packFile) ReadAt(p []byte, off int64) (int, error) {
+ 	if f.body == nil {
+-		return f.File.ReadAt(p, off)
++		n, err := f.File.ReadAt(p, off)
++		if lr273Capture != nil && n > 0 {
++			lr273Capture(f.Name(), off, int64(n))
++		}
++		return n, err
+ 	}
+ 	return f.body.readAt(f.File, p, off, f.cached)
+ }
+@@ -47978,7 +47999,11 @@
+ 
+ func (f *packFile) Read(p []byte) (int, error) {
+ 	if f.body == nil {
+-		return f.File.Read(p)
++		n, err := f.File.Read(p)
++		if lr273Capture != nil && n > 0 {
++			lr273Capture(f.Name(), -1, int64(n))
++		}
++		return n, err
+ 	}
+ 	if len(p) > 0 && f.pos >= f.body.side.Size {
+ 		return 0, io.EOF
+@@ -48014,7 +48039,11 @@
+ // WriteTo keeps io.Copy from reaching the stub through *os.File's own WriteTo.
+ func (f *packFile) WriteTo(w io.Writer) (int64, error) {
+ 	if f.body == nil {
+-		return f.File.WriteTo(w)
++		n, err := f.File.WriteTo(w)
++		if lr273Capture != nil && n > 0 {
++			lr273Capture(f.Name(), -1, int64(n))
++		}
++		return n, err
+ 	}
+ 	return io.Copy(w, struct{ io.Reader }{f})
+ }
