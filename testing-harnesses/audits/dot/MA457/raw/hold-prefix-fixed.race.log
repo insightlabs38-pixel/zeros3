@@ -1,0 +1,52 @@
+=== RUN   TestMA457MatchModel
+=== RUN   TestMA457MatchModel/goexec/3
+    ma457_match_model_test.go:35: MA457 goexec/3 model=34 checkpoints=12 skeleton=dd309c421b36252966fc6e1ac36f8b7baed129be393c5670a085ca3f8c29560e units=853329d5d57cd34eaa8ca6e002e7e7976cf38148a0487c035b4f7a3e54490292
+=== RUN   TestMA457MatchModel/goexec/9
+    ma457_match_model_test.go:35: MA457 goexec/9 model=42 checkpoints=14 skeleton=7b8347832db5c8e407b98e6cc8dd5f176ac21ce0541631b895f577340a07731e units=27f4ff76cc24adf3507a504ba10b5856df5a8fc9eafaea8dc2480da2740508ab
+=== RUN   TestMA457MatchModel/bashexec/3
+    ma457_match_model_test.go:35: MA457 bashexec/3 model=14 checkpoints=5 skeleton=c53a1587479376fdcb9fb31bf9b10402b48162f064c4badff76fea9bdf08a97b units=418e1453954de250d12d568599b948748a642c4b30f223967558f7b03f1796f0
+=== RUN   TestMA457MatchModel/bashexec/9
+    ma457_match_model_test.go:35: MA457 bashexec/9 model=19 checkpoints=7 skeleton=5c26e9f488cf23f565d2fb784daf77cf168df25df3707fa3066af0bcfbc850b5 units=824f49f3ca5de988e2bfcb76445f6808acfac1b99c6ad810b6e7d0b7707eb3d6
+--- PASS: TestMA457MatchModel (13.02s)
+    --- PASS: TestMA457MatchModel/goexec/3 (4.48s)
+    --- PASS: TestMA457MatchModel/goexec/9 (4.80s)
+    --- PASS: TestMA457MatchModel/bashexec/3 (1.75s)
+    --- PASS: TestMA457MatchModel/bashexec/9 (1.98s)
+=== RUN   TestZstdReachRestartsAreExact
+=== RUN   TestZstdReachRestartsAreExact/fx_repeat_tables.zst
+=== RUN   TestZstdReachRestartsAreExact/reach.l19.zst
+    zeros3_b3_test.go:839: bounded audit race scope; long reach fixtures run in full uninstrumented
+=== RUN   TestZstdReachRestartsAreExact/reach.l3.zst
+    zeros3_b3_test.go:839: bounded audit race scope; long reach fixtures run in full uninstrumented
+=== RUN   TestZstdReachRestartsAreExact/reach.l9w23.zst
+    zeros3_b3_test.go:839: bounded audit race scope; long reach fixtures run in full uninstrumented
+=== RUN   TestZstdReachRestartsAreExact/ref157_json.zst
+=== RUN   TestZstdReachRestartsAreExact/skip_concat.zst
+=== RUN   TestZstdReachRestartsAreExact/text.l19.zst
+=== RUN   TestZstdReachRestartsAreExact/text.l3.zst
+=== NAME  TestZstdReachRestartsAreExact
+    zeros3_b3_test.go:907: 
+        fx_repeat_tables.zst window=2097152 maxreach=49 fetched 1827 of 3474
+        ref157_json.zst window=8388608 maxreach=0 fetched 12000 of 12000
+        skip_concat.zst window=2097152 maxreach=0 fetched 51 of 51
+        text.l19.zst window=393216 maxreach=339501 fetched 5102748 of 5111808
+        text.l3.zst window=393216 maxreach=294859 fetched 15068567 of 15073280
+--- PASS: TestZstdReachRestartsAreExact (10.87s)
+    --- PASS: TestZstdReachRestartsAreExact/fx_repeat_tables.zst (0.14s)
+    --- SKIP: TestZstdReachRestartsAreExact/reach.l19.zst (0.00s)
+    --- SKIP: TestZstdReachRestartsAreExact/reach.l3.zst (0.00s)
+    --- SKIP: TestZstdReachRestartsAreExact/reach.l9w23.zst (0.00s)
+    --- PASS: TestZstdReachRestartsAreExact/ref157_json.zst (0.19s)
+    --- PASS: TestZstdReachRestartsAreExact/skip_concat.zst (0.01s)
+    --- PASS: TestZstdReachRestartsAreExact/text.l19.zst (2.62s)
+    --- PASS: TestZstdReachRestartsAreExact/text.l3.zst (7.82s)
+=== RUN   TestZstdReachTableIsProven
+--- PASS: TestZstdReachTableIsProven (14.83s)
+=== RUN   TestZstdReachIsAStoreFeature
+--- PASS: TestZstdReachIsAStoreFeature (7.27s)
+=== RUN   TestRepStructuredZstdWindowBeforeAllocation
+--- PASS: TestRepStructuredZstdWindowBeforeAllocation (0.00s)
+=== RUN   TestRepStructuredZstdAdmissionBounds
+--- PASS: TestRepStructuredZstdAdmissionBounds (0.00s)
+PASS
+ok  	zeros3	47.068s

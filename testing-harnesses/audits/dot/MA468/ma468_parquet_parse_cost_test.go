@@ -2,7 +2,9 @@ package main
 
 import (
 	"bytes"
+	"errors"
 	"io"
+	"os"
 	"path/filepath"
 	"testing"
 )
@@ -35,7 +37,8 @@ func ma468Setup(t testing.TB, f string) ([]byte, *repCall, *repPQRecipe, repPQGe
 }
 
 func TestMA468ParseCost(t *testing.T) {
-	for _, f := range append(append([]string(nil), ma465Files...), "parquetz3/pa_rg500.parquet") {
+	t.Run("admission-control", TestMA468WideAdmissionControl)
+	for _, f := range append(append([]string(nil), ma465Files...), "parquetz3/pa_rg500.parquet", "parquetz3/wide-16-i32.parquet", "parquetz3/wide-128-i32.parquet", "parquetz3/wide-1024-i32.parquet") {
 		t.Run(filepath.Base(f), func(t *testing.T) {
 			data, call, parsed, get, lim := ma468Setup(t, f)
 			for _, off := range []int64{0, int64(len(data)) / 3, int64(len(data)) / 2, int64(len(data)) - 4096} {
@@ -63,11 +66,29 @@ func TestMA468ParseCost(t *testing.T) {
 	}
 }
 
+func TestMA468WideAdmissionControl(t *testing.T) {
+	p, err := os.ReadFile("testing-harnesses/z3/parquetz3/testdata/wide-2048-i32.parquet")
+	if err != nil {
+		t.Fatal(err)
+	}
+	lim := repStructuredParquetLimits()
+	lim.Hard = true
+	_, _, _, err = repPQEncode(bytes.NewReader(p), int64(len(p)), repPQOptions{Limits: lim}, func(string, repPQID, []byte) error { return nil })
+	if !errors.Is(err, repPQErrLimit) {
+		t.Fatalf("2048-column structured transform should keep the registered limit: %v", err)
+	}
+	l := newAuthLab(t)
+	l.put("wide.parquet", p)
+	l.exact("over structured column limit")
+	t.Logf("plain store preserves %d bytes; structured column limit %d", len(p), lim.MaxColumns)
+}
+
 var ma468Keep *repPQRecipe
 
 func BenchmarkMA468ParseCost(b *testing.B) {
-	for _, f := range append(append([]string(nil), ma465Files...), "parquetz3/pa_rg500.parquet") {
+	for _, f := range append(append([]string(nil), ma465Files...), "parquetz3/pa_rg500.parquet", "parquetz3/wide-16-i32.parquet", "parquetz3/wide-128-i32.parquet", "parquetz3/wide-1024-i32.parquet") {
 		b.Run(filepath.Base(f), func(b *testing.B) {
+			b.Setenv("ZEROS3_PQ_WORKERS", "1")
 			data, c, r, get, lim := ma468Setup(b, f)
 			a := int64(len(data)) / 2
 			n := min(int64(len(data))-a, 4096)
