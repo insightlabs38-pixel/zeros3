@@ -1,0 +1,20 @@
+=== RUN   TestMA407RankInGraph
+=== RUN   TestMA407RankInGraph/false
+    ma407_real_discovery_test.go:43: MA407 mixed false bounded false phase 0 nodes 94 postings 39440 graph_us 463347 rank_us 3039 encode_calls 642
+    ma407_real_discovery_test.go:43: MA407 mixed false bounded true phase 1 nodes 94 postings 39440 graph_us 911363 rank_us 2977 encode_calls 642
+    ma407_real_discovery_test.go:43: MA407 mixed false bounded true phase 2 nodes 94 postings 39440 graph_us 403688 rank_us 2664 encode_calls 642
+    ma407_real_discovery_test.go:43: MA407 mixed false bounded false phase 3 nodes 94 postings 39440 graph_us 429936 rank_us 2639 encode_calls 642
+    ma407_real_discovery_test.go:43: MA407 mixed false bounded false phase 4 nodes 94 postings 39440 graph_us 395093 rank_us 2766 encode_calls 642
+    ma407_real_discovery_test.go:43: MA407 mixed false bounded true phase 5 nodes 94 postings 39440 graph_us 355293 rank_us 2807 encode_calls 642
+=== RUN   TestMA407RankInGraph/true
+    ma407_real_discovery_test.go:43: MA407 mixed true bounded false phase 0 nodes 94 postings 52252 graph_us 1714820 rank_us 12050 encode_calls 1020
+    ma407_real_discovery_test.go:43: MA407 mixed true bounded true phase 1 nodes 94 postings 52252 graph_us 1468485 rank_us 8703 encode_calls 1020
+    ma407_real_discovery_test.go:43: MA407 mixed true bounded true phase 2 nodes 94 postings 52252 graph_us 1587098 rank_us 7553 encode_calls 1020
+    ma407_real_discovery_test.go:43: MA407 mixed true bounded false phase 3 nodes 94 postings 52252 graph_us 1204257 rank_us 8384 encode_calls 1020
+    ma407_real_discovery_test.go:43: MA407 mixed true bounded false phase 4 nodes 94 postings 52252 graph_us 1590099 rank_us 8135 encode_calls 1020
+    ma407_real_discovery_test.go:43: MA407 mixed true bounded true phase 5 nodes 94 postings 52252 graph_us 1141085 rank_us 7298 encode_calls 1020
+--- PASS: TestMA407RankInGraph (12.57s)
+    --- PASS: TestMA407RankInGraph/false (3.23s)
+    --- PASS: TestMA407RankInGraph/true (9.35s)
+PASS
+ok  	zeros3	12.590s
