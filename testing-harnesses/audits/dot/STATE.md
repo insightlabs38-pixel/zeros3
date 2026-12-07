@@ -13,3 +13,4 @@
 - [LR223](LR223/README.md) confirms native optimizer selection with the existing explicit option; paired pack savings do not imply equal total-store savings.
 - [LR224](LR224/README.md) measured survivor retention and [LR225](LR225/README.md) isolated loose-file overhead. Testing direction and rewrite economics next.
 - [LR226](LR226/README.md) tested native newest-first orientation and [LR227](LR227/README.md) diagnosed the write-cost threshold on the pruned survivor.
+- [LR228](LR228/README.md) separated small-pack and retention effects; [LR229](LR229/README.md) confirmed full basis use and quantified exact 4 KiB source fanout.

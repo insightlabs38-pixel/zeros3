@@ -1,0 +1,7 @@
+# LR229: native authenticated source fanout on real release pairs
+
+[The Price of Random Access, 2026](https://arxiv.org/abs/2609.16731) motivates separating metadata and reconstruction work. Use the current native translation planner and CDC basis pieces for the genuine Lua and nginx release pairs, in both directions. During exact decoder replay count source requests by verified member ordinal, separate from program fetches. This is semantic basis work in otherwise cold reads, not physical I/O or a latency measurement. The full target and 120 deterministic 4 KiB ranges per lane must match the original bytes.
+
+For older-basis relative replay, the full Lua target touched all five original source chunks (374,332 B) and nginx all 21 (1,282,351 B). Newer-basis cases also touched every source chunk. On 4 KiB requests the older-basis median/p95 were 241,296/278,038 B for Lua and 300,101/649,249 B for nginx. The newer basis lowered the nginx median to 213,954 B but raised its p95 to 684,432 B. The direct/raw control touched none of the declared basis bytes, confirming that declaration and actual usage are separate.
+
+Dropping unused members cannot relieve the basis retention for these successful translated pairs; all are actually used by some read. Smaller authenticated source pieces or bounded replay frames are more relevant to range amplification, subject to physical index/duplication cost. No change to SHA or verification. Reproduce on selected MA443 with LR222's exact files and helpers and the included native test.

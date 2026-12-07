@@ -1,0 +1,24 @@
+=== RUN   TestLR229NaturalReleaseSourceFanout
+=== RUN   TestLR229NaturalReleaseSourceFanout/lua/older-basis
+LR229 {"all_chunks_touched":5,"basis_bytes":374332,"basis_bytes_touched":374332,"basis_chunks":5,"direction":"older-basis","family":"lua","mode":"relative","planned_blocks":9,"range_p50_basis_B":241296,"range_p95_basis_B":278038,"range_p95_basis_chunks":3,"whole_work_B":464006}
+LR229 {"all_chunks_touched":5,"basis_bytes":374332,"basis_bytes_touched":374332,"basis_chunks":5,"direction":"older-basis","family":"lua","mode":"distance-corrected","planned_blocks":9,"range_p50_basis_B":241296,"range_p95_basis_B":278038,"range_p95_basis_chunks":3,"whole_work_B":640580}
+LR229 {"all_chunks_touched":0,"basis_bytes":374332,"basis_bytes_touched":0,"basis_chunks":5,"direction":"older-basis","family":"lua","mode":"direct","planned_blocks":0,"range_p50_basis_B":0,"range_p95_basis_B":0,"range_p95_basis_chunks":0,"whole_work_B":374727}
+=== RUN   TestLR229NaturalReleaseSourceFanout/lua/newer-basis
+LR229 {"all_chunks_touched":6,"basis_bytes":373429,"basis_bytes_touched":373429,"basis_chunks":6,"direction":"newer-basis","family":"lua","mode":"relative","planned_blocks":10,"range_p50_basis_B":155292,"range_p95_basis_B":237345,"range_p95_basis_chunks":3,"whole_work_B":464822}
+LR229 {"all_chunks_touched":6,"basis_bytes":373429,"basis_bytes_touched":373429,"basis_chunks":6,"direction":"newer-basis","family":"lua","mode":"distance-corrected","planned_blocks":10,"range_p50_basis_B":155292,"range_p95_basis_B":237345,"range_p95_basis_chunks":3,"whole_work_B":641423}
+LR229 {"all_chunks_touched":0,"basis_bytes":373429,"basis_bytes_touched":0,"basis_chunks":6,"direction":"newer-basis","family":"lua","mode":"direct","planned_blocks":0,"range_p50_basis_B":0,"range_p95_basis_B":0,"range_p95_basis_chunks":0,"whole_work_B":375737}
+=== RUN   TestLR229NaturalReleaseSourceFanout/nginx/older-basis
+LR229 {"all_chunks_touched":21,"basis_bytes":1282351,"basis_bytes_touched":1282351,"basis_chunks":21,"direction":"older-basis","family":"nginx","mode":"relative","planned_blocks":43,"range_p50_basis_B":300101,"range_p95_basis_B":649249,"range_p95_basis_chunks":6,"whole_work_B":1367030}
+LR229 {"all_chunks_touched":21,"basis_bytes":1282351,"basis_bytes_touched":1282351,"basis_chunks":21,"direction":"older-basis","family":"nginx","mode":"distance-corrected","planned_blocks":43,"range_p50_basis_B":300101,"range_p95_basis_B":649249,"range_p95_basis_chunks":6,"whole_work_B":2033442}
+LR229 {"all_chunks_touched":0,"basis_bytes":1282351,"basis_bytes_touched":0,"basis_chunks":21,"direction":"older-basis","family":"nginx","mode":"direct","planned_blocks":0,"range_p50_basis_B":0,"range_p95_basis_B":0,"range_p95_basis_chunks":0,"whole_work_B":1289143}
+=== RUN   TestLR229NaturalReleaseSourceFanout/nginx/newer-basis
+LR229 {"all_chunks_touched":24,"basis_bytes":1284562,"basis_bytes_touched":1284562,"basis_chunks":24,"direction":"newer-basis","family":"nginx","mode":"relative","planned_blocks":43,"range_p50_basis_B":213954,"range_p95_basis_B":684432,"range_p95_basis_chunks":8,"whole_work_B":1351326}
+LR229 {"all_chunks_touched":24,"basis_bytes":1284562,"basis_bytes_touched":1284562,"basis_chunks":24,"direction":"newer-basis","family":"nginx","mode":"distance-corrected","planned_blocks":43,"range_p50_basis_B":213954,"range_p95_basis_B":684432,"range_p95_basis_chunks":8,"whole_work_B":2032703}
+LR229 {"all_chunks_touched":0,"basis_bytes":1284562,"basis_bytes_touched":0,"basis_chunks":24,"direction":"newer-basis","family":"nginx","mode":"direct","planned_blocks":0,"range_p50_basis_B":0,"range_p95_basis_B":0,"range_p95_basis_chunks":0,"whole_work_B":1287107}
+--- PASS: TestLR229NaturalReleaseSourceFanout (3.37s)
+    --- PASS: TestLR229NaturalReleaseSourceFanout/lua/older-basis (0.50s)
+    --- PASS: TestLR229NaturalReleaseSourceFanout/lua/newer-basis (1.12s)
+    --- PASS: TestLR229NaturalReleaseSourceFanout/nginx/older-basis (0.92s)
+    --- PASS: TestLR229NaturalReleaseSourceFanout/nginx/newer-basis (0.82s)
+PASS
+ok  	zeros3	3.383s
