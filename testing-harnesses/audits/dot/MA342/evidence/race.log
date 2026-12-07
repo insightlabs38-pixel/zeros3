@@ -1,0 +1,80 @@
+=== RUN   TestMA342RepresentationFirstObservationPinned
+--- PASS: TestMA342RepresentationFirstObservationPinned (0.01s)
+=== RUN   TestDF48MemoMarkMatchesFullScan
+--- PASS: TestDF48MemoMarkMatchesFullScan (2.75s)
+=== RUN   TestDF48MemoDamageDetectedWithinRotation
+--- PASS: TestDF48MemoDamageDetectedWithinRotation (0.29s)
+=== RUN   TestDF48MemoForgetsPrunedVersions
+--- PASS: TestDF48MemoForgetsPrunedVersions (0.04s)
+=== RUN   TestDF48MemoBudget
+--- PASS: TestDF48MemoBudget (0.08s)
+=== RUN   TestDF48GateOutOfJournalInputs
+--- PASS: TestDF48GateOutOfJournalInputs (0.02s)
+=== RUN   TestP3_ReachabilityMatchesReference_Healthy
+=== RUN   TestP3_ReachabilityMatchesReference_Healthy/loose
+=== RUN   TestP3_ReachabilityMatchesReference_Healthy/production
+--- PASS: TestP3_ReachabilityMatchesReference_Healthy (2.10s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Healthy/loose (1.27s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Healthy/production (0.83s)
+=== RUN   TestP3_ReachabilityMatchesReference_Damage
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/missing_chunk
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/missing_chunk/loose
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/missing_chunk/production
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/corrupt_chunk
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/corrupt_chunk/loose
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/corrupt_chunk/production
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/missing_small_chunk
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/missing_small_chunk/loose
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/missing_small_chunk/production
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/deleted_manifest
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/deleted_manifest/loose
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/deleted_manifest/production
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/garbled_manifest
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/garbled_manifest/loose
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/garbled_manifest/production
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/deleted_shared_manifest_of_history
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/deleted_shared_manifest_of_history/loose
+=== RUN   TestP3_ReachabilityMatchesReference_Damage/deleted_shared_manifest_of_history/production
+--- PASS: TestP3_ReachabilityMatchesReference_Damage (7.30s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Damage/missing_chunk (1.62s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/missing_chunk/loose (1.12s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/missing_chunk/production (0.51s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Damage/corrupt_chunk (0.97s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/corrupt_chunk/loose (0.51s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/corrupt_chunk/production (0.46s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Damage/missing_small_chunk (1.37s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/missing_small_chunk/loose (0.84s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/missing_small_chunk/production (0.52s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Damage/deleted_manifest (0.96s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/deleted_manifest/loose (0.52s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/deleted_manifest/production (0.44s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Damage/garbled_manifest (1.37s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/garbled_manifest/loose (0.89s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/garbled_manifest/production (0.47s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Damage/deleted_shared_manifest_of_history (1.01s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/deleted_shared_manifest_of_history/loose (0.54s)
+        --- PASS: TestP3_ReachabilityMatchesReference_Damage/deleted_shared_manifest_of_history/production (0.46s)
+=== RUN   TestRepLiveRootFaultsFailClosed
+=== RUN   TestRepLiveRootFaultsFailClosed/truncated
+=== RUN   TestRepLiveRootFaultsFailClosed/filed_under_another_manifest
+=== RUN   TestRepLiveRootFaultsFailClosed/names_a_different_object
+=== RUN   TestRepLiveRootFaultsFailClosed/wrong_object_size
+=== RUN   TestRepLiveRootFaultsFailClosed/representation_object_missing
+=== RUN   TestRepLiveRootFaultsFailClosed/component_missing
+=== RUN   TestRepLiveRootFaultsFailClosed/bit_flip
+=== RUN   TestRepLiveRootFaultsFailClosed/empty
+=== RUN   TestRepLiveRootFaultsFailClosed/root_points_at_another_representation
+--- PASS: TestRepLiveRootFaultsFailClosed (14.63s)
+    --- PASS: TestRepLiveRootFaultsFailClosed/truncated (1.52s)
+    --- PASS: TestRepLiveRootFaultsFailClosed/filed_under_another_manifest (1.83s)
+    --- PASS: TestRepLiveRootFaultsFailClosed/names_a_different_object (1.34s)
+    --- PASS: TestRepLiveRootFaultsFailClosed/wrong_object_size (1.63s)
+    --- PASS: TestRepLiveRootFaultsFailClosed/representation_object_missing (1.80s)
+    --- PASS: TestRepLiveRootFaultsFailClosed/component_missing (1.68s)
+    --- PASS: TestRepLiveRootFaultsFailClosed/bit_flip (1.37s)
+    --- PASS: TestRepLiveRootFaultsFailClosed/empty (1.71s)
+    --- PASS: TestRepLiveRootFaultsFailClosed/root_points_at_another_representation (1.73s)
+=== RUN   TestRepOffModeMaintenanceKeepsRoots
+--- PASS: TestRepOffModeMaintenanceKeepsRoots (0.69s)
+PASS
+ok  	zeros3	28.956s

@@ -1,0 +1,84 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -33543,7 +33543,7 @@
+ 	// Stage 3: merge in enumeration order.
+ 	tbl := newDigestTable(len(uniq))
+ 	seenManifest := make([]bool, len(uniq))
+-	rctx := s.newRepReachCtx(&res)
++	rctx := s.newRepReachCtx(&res, len(uniq))
+ 	actx := s.newAuthReachCtx(&res)
+ 	if o.dependencies && res.authPresent {
+ 		res.authRoots = make(map[[32]byte]bool)
+@@ -33662,7 +33662,7 @@
+ 				}
+ 				// The optional representation of a live manifest is part of the same root:
+ 				// its chunks are wanted (and observed) beside the manifest's own.
+-				rctx.observe(st.uuid, manifestV1{ObjectSHA256: v.objSHA, TotalLength: v.total}, func(chunks []chunkRef) {
++				rctx.observe(st.aux, st.uuid, manifestV1{ObjectSHA256: v.objSHA, TotalLength: v.total}, func(chunks []chunkRef) {
+ 					want(st.scope, st.bucket, st.key, nil, chunks, true)
+ 				})
+ 			}
+@@ -74323,16 +74323,18 @@
+ // repReachCtx memoises per-manifest and per-representation closures during one
+ // reachability scan and records every representation fault as an issue, once.
+ type repReachCtx struct {
+-	s      *Store
+-	res    *reachabilityResult
+-	byUUID map[string]*repClosure
+-	byRep  map[[32]byte]*repClosure
+-	seen   map[[32]byte]struct{} // logical objects already counted, across roots
+-	chunks map[[32]byte]struct{} // physical chunks already counted
++	s         *Store
++	res       *reachabilityResult
++	byOrdinal []*repClosure // nil: unseen; &repAbsent342: previously absent or faulty
++	byRep     map[[32]byte]*repClosure
++	seen      map[[32]byte]struct{} // logical objects already counted, across roots
++	chunks    map[[32]byte]struct{} // physical chunks already counted
+ }
+ 
+-func (s *Store) newRepReachCtx(res *reachabilityResult) *repReachCtx {
+-	return &repReachCtx{s: s, res: res, byUUID: map[string]*repClosure{}, byRep: map[[32]byte]*repClosure{},
++var repAbsent342 repClosure
++
++func (s *Store) newRepReachCtx(res *reachabilityResult, manifests int) *repReachCtx {
++	return &repReachCtx{s: s, res: res, byOrdinal: make([]*repClosure, manifests), byRep: map[[32]byte]*repClosure{},
+ 		seen: map[[32]byte]struct{}{}, chunks: map[[32]byte]struct{}{}}
+ }
+ 
+@@ -74384,12 +74386,21 @@
+ // closureOf returns the closure of the representation root attached to a live
+ // manifest, nil when it has none or the root cannot be trusted (in which case
+ // an issue was recorded: destructive maintenance fails closed on it).
+-func (rc *repReachCtx) closureOf(uuid string, man manifestV1) *repClosure {
+-	if cl, ok := rc.byUUID[uuid]; ok {
++func (rc *repReachCtx) closureOf(ordinal int32, uuid string, man manifestV1) (cl *repClosure) {
++	if cl = rc.byOrdinal[ordinal]; cl != nil {
++		if cl == &repAbsent342 {
++			return nil
++		}
+ 		return cl
+ 	}
+-	var cl *repClosure
+-	defer func() { rc.byUUID[uuid] = cl }()
++	// A manifest's first result is authoritative within this scan, including
++	// a negative result observed while roots were not published yet.
++	rc.byOrdinal[ordinal] = &repAbsent342
++	defer func() {
++		if cl != nil {
++			rc.byOrdinal[ordinal] = cl
++		}
++	}()
+ 	if !rc.s.rep.mayHaveRoots.Load() {
+ 		return nil
+ 	}
+@@ -74475,8 +74486,8 @@
+ // observe adds a live manifest's representation chunks to the scan, under the
+ // same root (scope, bucket, key) as its CDC chunks so locality and tier policy
+ // treat the representation as part of the object.
+-func (rc *repReachCtx) observe(uuid string, man manifestV1, want func(chunks []chunkRef)) {
+-	if cl := rc.closureOf(uuid, man); cl != nil {
++func (rc *repReachCtx) observe(ordinal int32, uuid string, man manifestV1, want func(chunks []chunkRef)) {
++	if cl := rc.closureOf(ordinal, uuid, man); cl != nil {
+ 		want(cl.chunks)
+ 	}
+ }

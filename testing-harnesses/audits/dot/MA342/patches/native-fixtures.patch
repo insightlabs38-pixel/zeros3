@@ -1,0 +1,21 @@
+--- a/zeros3_p3_reference_test.go
++++ b/zeros3_p3_reference_test.go
+@@ -131,9 +131,16 @@
+ 	}
+ 	// The optional representation of a live manifest is part of the same root:
+ 	// its chunks are wanted (and observed) beside the manifest's own.
+-	rctx := s.newRepReachCtx(&res)
++	rctx := s.newRepReachCtx(&res, 0)
++	ordinals := map[string]int32{}
+ 	wantRep := func(scope rootScope, bucket, key, uuid string, man manifestV1) {
+-		rctx.observe(uuid, man, func(chunks []chunkRef) { want(scope, bucket, key, chunks) })
++		ordinal, seen := ordinals[uuid]
++		if !seen {
++			ordinal = int32(len(ordinals))
++			ordinals[uuid] = ordinal
++			rctx.byOrdinal = append(rctx.byOrdinal, nil)
++		}
++		rctx.observe(ordinal, uuid, man, func(chunks []chunkRef) { want(scope, bucket, key, chunks) })
+ 	}
+ 
+ 	// Observation order is locality priority (compaction ranks chunks by first
