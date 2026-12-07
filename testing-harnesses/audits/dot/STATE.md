@@ -45,3 +45,4 @@
 - MA426–427 native replay metadata experiments recorded; both candidates remain isolated.
 - Exact DF48 selection extends through MA429. Seekable frame validation and member-map reuse pass native and focused race gates; public engine source remains untouched.
 - MA418 uninstrumented recovery candidate qualified separately. LR214 exact compact recipe preview and LR216 retention-aware placement study complete; neither adds a wire format or default.
+- MA430 bitpatch sparse/dense replay and MA433 translation member ordinals preserve exact verified outputs; both remain scoped at this checkpoint.

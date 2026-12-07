@@ -1,0 +1,6 @@
+# MA430: sparse bitpatch source reuse
+For small reads with many source members, start with an empty source map and promote into the original dense table at bounded occupancy. Small source sets and whole reads keep dense indexing. Skip allocating either for an empty read. The candidate includes MA427 layout caching, hardened to disable sharing when representation authentication is disabled.
+
+The synthetic native six-frame workload placed sparse two-source frames next to dense 512-source controls, using 4,096 authenticated source declarations. All ranges, cross-frame seams and whole bytes matched the previous reader; the exact multiset of source and program I/O calls was unchanged and native GF2/GF8/DF45 controls passed. At low fanout, 4 KiB median fell 49.07 → 27.09 µs and 166,385 → 35,312 B/op. At high fanout, 4 KiB rose 576.41 → 611.11 µs and 724,336 → 728,568 B/op. Whole median 1.94 → 1.99 ms was close. This is not a general range optimization: retain as scoped evidence until real-authored bitpatch histories establish fanout distributions and a reliable trigger. No wire or production changes.
+
+Apply the isolated patch to selected MA429. Use the included tests plus MA428/429's helpers, then run TestMA430BitPatchReplay and BenchmarkMA430BitPatchReplay.

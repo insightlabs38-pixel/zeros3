@@ -1,0 +1,36 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA430BitPatchReplay/sparse4k/reference-2         	    4393	     49074 ns/op	  166385 B/op	      14 allocs/op
+BenchmarkMA430BitPatchReplay/sparse4k/reference-2         	    4348	     47697 ns/op	  166385 B/op	      14 allocs/op
+BenchmarkMA430BitPatchReplay/sparse4k/reference-2         	    4946	     43055 ns/op	  166386 B/op	      14 allocs/op
+BenchmarkMA430BitPatchReplay/sparse4k/reference-2         	    4555	    146924 ns/op	  166384 B/op	      14 allocs/op
+BenchmarkMA430BitPatchReplay/sparse4k/reference-2         	    4857	     49918 ns/op	  166384 B/op	      14 allocs/op
+BenchmarkMA430BitPatchReplay/dense4k/reference-2          	     309	    657677 ns/op	  724336 B/op	    1544 allocs/op
+BenchmarkMA430BitPatchReplay/dense4k/reference-2          	     361	    572734 ns/op	  724336 B/op	    1544 allocs/op
+BenchmarkMA430BitPatchReplay/dense4k/reference-2          	     358	    588997 ns/op	  724336 B/op	    1544 allocs/op
+BenchmarkMA430BitPatchReplay/dense4k/reference-2          	     380	    571431 ns/op	  724336 B/op	    1544 allocs/op
+BenchmarkMA430BitPatchReplay/dense4k/reference-2          	     390	    576411 ns/op	  724336 B/op	    1544 allocs/op
+BenchmarkMA430BitPatchReplay/whole/reference-2            	     116	   1782136 ns/op	 2013776 B/op	    4648 allocs/op
+BenchmarkMA430BitPatchReplay/whole/reference-2            	     100	   1985638 ns/op	 2013776 B/op	    4648 allocs/op
+BenchmarkMA430BitPatchReplay/whole/reference-2            	     100	   1944191 ns/op	 2013776 B/op	    4648 allocs/op
+BenchmarkMA430BitPatchReplay/whole/reference-2            	     100	   4119319 ns/op	 2013776 B/op	    4648 allocs/op
+BenchmarkMA430BitPatchReplay/whole/reference-2            	     100	   1909736 ns/op	 2013776 B/op	    4648 allocs/op
+BenchmarkMA430BitPatchReplay/sparse4k/candidate-2         	    8682	     26558 ns/op	   35315 B/op	      12 allocs/op
+BenchmarkMA430BitPatchReplay/sparse4k/candidate-2         	    6649	     27093 ns/op	   35312 B/op	      12 allocs/op
+BenchmarkMA430BitPatchReplay/sparse4k/candidate-2         	    8142	     26589 ns/op	   35312 B/op	      12 allocs/op
+BenchmarkMA430BitPatchReplay/sparse4k/candidate-2         	    8043	     28782 ns/op	   35312 B/op	      12 allocs/op
+BenchmarkMA430BitPatchReplay/sparse4k/candidate-2         	    7579	     28764 ns/op	   35312 B/op	      12 allocs/op
+BenchmarkMA430BitPatchReplay/dense4k/candidate-2          	     328	    611110 ns/op	  728568 B/op	    1556 allocs/op
+BenchmarkMA430BitPatchReplay/dense4k/candidate-2          	     349	    573195 ns/op	  728568 B/op	    1556 allocs/op
+BenchmarkMA430BitPatchReplay/dense4k/candidate-2          	     340	    610707 ns/op	  728576 B/op	    1556 allocs/op
+BenchmarkMA430BitPatchReplay/dense4k/candidate-2          	     100	   3257775 ns/op	  728574 B/op	    1556 allocs/op
+BenchmarkMA430BitPatchReplay/dense4k/candidate-2          	     320	    614472 ns/op	  728569 B/op	    1556 allocs/op
+BenchmarkMA430BitPatchReplay/whole/candidate-2            	      97	   2108230 ns/op	 1981012 B/op	    4647 allocs/op
+BenchmarkMA430BitPatchReplay/whole/candidate-2            	     100	   2133373 ns/op	 1981014 B/op	    4647 allocs/op
+BenchmarkMA430BitPatchReplay/whole/candidate-2            	     100	   1853292 ns/op	 1981018 B/op	    4647 allocs/op
+BenchmarkMA430BitPatchReplay/whole/candidate-2            	     100	   1800904 ns/op	 1981008 B/op	    4647 allocs/op
+BenchmarkMA430BitPatchReplay/whole/candidate-2            	     100	   1992139 ns/op	 1981008 B/op	    4647 allocs/op
+PASS
+ok  	zeros3	7.067s

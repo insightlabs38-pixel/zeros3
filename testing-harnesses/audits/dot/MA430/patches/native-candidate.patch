@@ -1,0 +1,81 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -109764,8 +109764,28 @@
+ 	return bitPatchRead(c, 0, c.Rep.Size, c.W)
+ }
+ 
++// Cache the validated layout on the immutable representation identity.
++// The source reads and output frame hashes remain checked by bitPatchRead.
++func bitPatchCallLayout(c *repCall) (bitPatchLayout, error) {
++	if c.env == nil {
++		return parseBitPatchLayout(c.Rep)
++	}
++	cache := c.env.Cache
++	if cache == nil || c.ID == ([32]byte{}) || c.env.noVerify {
++		return parseBitPatchLayout(c.Rep)
++	}
++	if p, ok := cache.getDerived(c.ID).(bitPatchLayout); ok {
++		return p, nil
++	}
++	p, e := parseBitPatchLayout(c.Rep)
++	if e == nil {
++		cache.putDerived(c.ID, p, 64+int64(len(p.sourceEnd))*8)
++	}
++	return p, e
++}
++
+ func bitPatchRead(c *repCall, off, n int64, w io.Writer) error {
+-	p, err := parseBitPatchLayout(c.Rep)
++	p, err := bitPatchCallLayout(c)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -109774,7 +109794,13 @@
+ 	}
+ 	sourceCount := len(p.sourceEnd)
+ 	sourceSize := p.sourceEnd[sourceCount-1]
+-	cache := make([][]byte, sourceCount)
++	var dense [][]byte
++	var sparse map[int][]byte
++	if n > 0 && n <= bitPatchFrameSize && sourceCount > 64 && n != c.Rep.Size {
++		sparse = make(map[int][]byte)
++	} else if n != 0 {
++		dense = make([][]byte, sourceCount)
++	}
+ 	load := func(at, need int) ([]byte, error) {
+ 		i := sort.SearchInts(p.sourceEnd, at+1)
+ 		var joined []byte
+@@ -109784,7 +109810,12 @@
+ 				start = p.sourceEnd[i-1]
+ 			}
+ 			m := &c.Rep.Members[i]
+-			data := cache[i]
++			var data []byte
++			if dense != nil {
++				data = dense[i]
++			} else {
++				data = sparse[i]
++			}
+ 			if data == nil {
+ 				if err := c.decodeWork().reserveBytes(m.Size); err != nil {
+ 					return nil, err
+@@ -109793,7 +109824,18 @@
+ 				if err != nil {
+ 					return nil, err
+ 				}
+-				cache[i] = loaded
++				if dense == nil && len(sparse) >= min(256, sourceCount/8) {
++					dense = make([][]byte, sourceCount)
++					for k, p := range sparse {
++						dense[k] = p
++					}
++					sparse = nil
++				}
++				if dense != nil {
++					dense[i] = loaded
++				} else {
++					sparse[i] = loaded
++				}
+ 				data = loaded
+ 			}
+ 			take := min(need, p.sourceEnd[i]-at)
