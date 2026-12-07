@@ -1,0 +1,84 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -31614,8 +31614,15 @@
+ 	if deep {
+ 		block = 16
+ 	}
++	var pf *deepPrefetch
++	if deep && remoteBodyCount.Load() > 0 && remoteDeepPrefetch {
++		pf = &deepPrefetch{root: s.root, st: s.packSnap(), tbl: tbl, order: order, bodies: map[int32]*remoteBody{}}
++	}
+ 	parallelForState(n, maintWorkers(), block, func() *packHandles { return &packHandles{} }, (*packHandles).close,
+ 		func(h *packHandles, k int) {
++			if pf != nil {
++				pf.advance(k)
++			}
+ 			i := order[k]
+ 			if kind, detail := s.checkChunk(tbl.keys[i], tbl.lens[i], deep, h); kind != "" {
+ 				mu.Lock()
+@@ -31627,6 +31634,65 @@
+ 	return bad
+ }
+ 
++// remoteDeepPrefetch: the deep chunk walk plans remote ranges ahead of itself
++// (F23-P2). false reproduces the pre-F23 walk: one cached GET per chunk.
++var remoteDeepPrefetch = true
++
++// deepPrefetch plans, ahead of the deep chunk walk (which visits digests in
++// physical order), the remote byte ranges of the next aheadBytes of records
++// and hands them to the stores' bounded prefetch, so an offloaded pack is
++// read in merged ranged GETs instead of one round trip per chunk. Planning is
++// advisory: the walk still reads and verifies every chunk itself, through the
++// same cached, validated page path; prefetch merges ranges, shares in-flight
++// pages and drops what exceeds its budget.
++type deepPrefetch struct {
++	mu        sync.Mutex
++	root      string
++	st        *packState
++	tbl       *digestTable
++	order     []uint32
++	next, mid int
++	bodies    map[int32]*remoteBody
++	plan      remotePlan
++}
++
++func (p *deepPrefetch) advance(k int) {
++	p.mu.Lock()
++	defer p.mu.Unlock()
++	if k < p.mid || p.next >= len(p.order) {
++		return
++	}
++	ahead := remoteAheadBytes
++	if rs, err := remoteStoreFor(p.root); err == nil {
++		ahead = rs.aheadBytes()
++	}
++	j, half := max(k, p.next), -1
++	var planned int64
++	for ; j < len(p.order) && planned < ahead; j++ {
++		loc, ok := p.st.lookup(p.tbl.keys[p.order[j]])
++		if !ok {
++			continue
++		}
++		b, seen := p.bodies[loc.pack]
++		if !seen {
++			b = remoteBodyAt(p.st.packs[loc.pack].path)
++			p.bodies[loc.pack] = b
++		}
++		if b == nil {
++			continue
++		}
++		if planned += int64(loc.stored) + packRecordHeaderSize; half < 0 && planned >= ahead/2 {
++			half = j
++		}
++		p.plan.add(b, int64(loc.off)-packRecordHeaderSize, int64(loc.off)+int64(loc.stored))
++	}
++	p.next, p.mid = j, j
++	if half >= 0 {
++		p.mid = half
++	}
++	p.plan.flush()
++}
++
+ // materializeChunkMaps fills the hex-keyed sets that most consumers use from the
+ // binary table (one string per distinct digest, not one per reference).
+ func (r *reachabilityResult) materializeChunkMaps() {

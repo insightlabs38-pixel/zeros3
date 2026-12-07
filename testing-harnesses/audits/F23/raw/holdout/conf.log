@@ -1,0 +1,143 @@
+09:51:27 r80-r1-INC-offload {"wall_s": 9.4026, "user_s": 0.227845, "sys_s": 0.161276, "maxrss_kb": 49380, "rc": 0, "cm lane=r80-r1-INC-offload-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+09:53:14 r80-r1-INC-recall {"wall_s": 100.9043, "user_s": 3.178189, "sys_s": 0.28757, "maxrss_kb": 22876, "rc": 0, "c lane=r80-r1-INC-recall-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+09:53:28 r80-r1-INC-tiermove {"wall_s": 9.0829, "user_s": 2.926948, "sys_s": 0.12426799999999999, "maxrss_kb": 24164, " lane=r80-r1-INC-tiermove-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+/home/user/f23/code/conf.sh: line 44: /home/user/f23w/h1/conf/r80-r1-INC-scrub.check: No such file or directory
+09:53:36 r80-r1-INC-scrub {"wall_s": 6.1981, "user_s": 2.880337, "sys_s": 0.07375999999999999, "maxrss_kb": 28772, " 
+09:54:09 r80-r1-INC-verifydeep {"wall_s": 31.5368, "user_s": 6.433222, "sys_s": 0.578754, "maxrss_kb": 102836, "rc": 0, " verify_corrupt=0 verify_missing=0 verify_invalid=0 
+/home/user/f23/code/conf.sh: line 44: /home/user/f23w/h1/conf/r80-r1-INC-backup.check: No such file or directory
+09:54:14 r80-r1-INC-backup {"wall_s": 3.8855, "user_s": 0.194129, "sys_s": 0.171793, "maxrss_kb": 38764, "rc": 0, "cm 
+09:56:01 r80-r1-INC-restore {"wall_s": 101.8606, "user_s": 5.67952, "sys_s": 0.504321, "maxrss_kb": 29408, "rc": 0, "c lane=r80-r1-INC-restore-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+09:56:12 r80-r1-INC-fgsparse  lane=r80-r1-INC-fgsparse mode=sparse ops=100 bad=0 bg_ops=0 bg_bad=0 read_rc=0 VmHWM:	   27820 kB 
+09:56:19 r80-r1-INC-fgwhole  lane=r80-r1-INC-fgwhole mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 VmHWM:	  124908 kB 
+09:56:33 r80-r1-CAND-offload {"wall_s": 8.2052, "user_s": 0.273732, "sys_s": 0.20083099999999998, "maxrss_kb": 51912, " lane=r80-r1-CAND-offload-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+09:56:46 r80-r1-CAND-recall {"wall_s": 6.426, "user_s": 2.890718, "sys_s": 0.17243, "maxrss_kb": 42500, "rc": 0, "cmd" lane=r80-r1-CAND-recall-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+09:57:00 r80-r1-CAND-tiermove {"wall_s": 7.064, "user_s": 3.369033, "sys_s": 0.280231, "maxrss_kb": 45864, "rc": 0, "cmd lane=r80-r1-CAND-tiermove-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+/home/user/f23/code/conf.sh: line 44: /home/user/f23w/h1/conf/r80-r1-CAND-scrub.check: No such file or directory
+09:57:06 r80-r1-CAND-scrub {"wall_s": 4.4194, "user_s": 3.521691, "sys_s": 0.244534, "maxrss_kb": 63820, "rc": 0, "cm 
+09:57:16 r80-r1-CAND-verifydeep {"wall_s": 9.2646, "user_s": 7.093815, "sys_s": 0.662219, "maxrss_kb": 128076, "rc": 0, "c verify_corrupt=0 verify_missing=0 verify_invalid=0 
+/home/user/f23/code/conf.sh: line 44: /home/user/f23w/h1/conf/r80-r1-CAND-backup.check: No such file or directory
+09:57:22 r80-r1-CAND-backup {"wall_s": 3.9305, "user_s": 0.16608499999999998, "sys_s": 0.214368, "maxrss_kb": 39144, " 
+09:57:35 r80-r1-CAND-restore {"wall_s": 7.4749, "user_s": 5.801006, "sys_s": 0.395314, "maxrss_kb": 43400, "rc": 0, "cm lane=r80-r1-CAND-restore-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+09:57:45 r80-r1-CAND-fgsparse  lane=r80-r1-CAND-fgsparse mode=sparse ops=100 bad=0 bg_ops=0 bg_bad=0 read_rc=0 VmHWM:	   28508 kB 
+09:57:52 r80-r1-CAND-fgwhole  lane=r80-r1-CAND-fgwhole mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 VmHWM:	  127900 kB 
+09:58:10 r80-r1-INC2-offload {"wall_s": 9.4443, "user_s": 0.263233, "sys_s": 0.140695, "maxrss_kb": 49380, "rc": 0, "cm lane=r80-r1-INC2-offload-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+09:58:25 r80-r1-INC2-tiermove {"wall_s": 9.1867, "user_s": 2.997559, "sys_s": 0.182781, "maxrss_kb": 22372, "rc": 0, "cm lane=r80-r1-INC2-tiermove-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+/home/user/f23/code/conf.sh: line 44: /home/user/f23w/h1/conf/r80-r1-INC2-scrub.check: No such file or directory
+09:58:33 r80-r1-INC2-scrub {"wall_s": 6.2074, "user_s": 2.956945, "sys_s": 0.118826, "maxrss_kb": 29540, "rc": 0, "cm 
+09:59:06 r80-r1-INC2-verifydeep {"wall_s": 32.0232, "user_s": 7.129151, "sys_s": 0.65181, "maxrss_kb": 102300, "rc": 0, "c verify_corrupt=0 verify_missing=0 verify_invalid=0 
+/home/user/f23/code/conf.sh: line 44: /home/user/f23w/h1/conf/r80-r1-INC2-backup.check: No such file or directory
+09:59:12 r80-r1-INC2-backup {"wall_s": 3.9919, "user_s": 0.21059, "sys_s": 0.18820399999999998, "maxrss_kb": 40256, "r 
+09:59:22 r80-r1-INC2-fgsparse  lane=r80-r1-INC2-fgsparse mode=sparse ops=100 bad=0 bg_ops=0 bg_bad=0 read_rc=0 VmHWM:	   29196 kB 
+09:59:29 r80-r1-INC2-fgwhole  lane=r80-r1-INC2-fgwhole mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 VmHWM:	  112356 kB 
+09:59:44 r80-r2-CAND-offload {"wall_s": 8.2045, "user_s": 0.233313, "sys_s": 0.175732, "maxrss_kb": 52236, "rc": 0, "cm lane=r80-r2-CAND-offload-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+09:59:57 r80-r2-CAND-recall {"wall_s": 6.5277, "user_s": 2.908776, "sys_s": 0.204205, "maxrss_kb": 43568, "rc": 0, "cm lane=r80-r2-CAND-recall-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+10:00:10 r80-r2-CAND-tiermove {"wall_s": 7.0051, "user_s": 3.397575, "sys_s": 0.23635399999999998, "maxrss_kb": 43808, " lane=r80-r2-CAND-tiermove-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+/home/user/f23/code/conf.sh: line 44: /home/user/f23w/h1/conf/r80-r2-CAND-scrub.check: No such file or directory
+10:00:17 r80-r2-CAND-scrub {"wall_s": 4.6154, "user_s": 3.656214, "sys_s": 0.225053, "maxrss_kb": 60364, "rc": 0, "cm 
+10:00:28 r80-r2-CAND-verifydeep {"wall_s": 9.8234, "user_s": 7.913503, "sys_s": 0.636436, "maxrss_kb": 120972, "rc": 0, "c verify_corrupt=0 verify_missing=0 verify_invalid=0 
+/home/user/f23/code/conf.sh: line 44: /home/user/f23w/h1/conf/r80-r2-CAND-backup.check: No such file or directory
+10:00:34 r80-r2-CAND-backup {"wall_s": 4.0044, "user_s": 0.229406, "sys_s": 0.172073, "maxrss_kb": 41228, "rc": 0, "cm 
+10:00:48 r80-r2-CAND-restore {"wall_s": 8.1161, "user_s": 6.592445, "sys_s": 0.391961, "maxrss_kb": 44300, "rc": 0, "cm lane=r80-r2-CAND-restore-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+10:00:58 r80-r2-CAND-fgsparse  lane=r80-r2-CAND-fgsparse mode=sparse ops=100 bad=0 bg_ops=0 bg_bad=0 read_rc=0 VmHWM:	   28808 kB 
+10:01:06 r80-r2-CAND-fgwhole  lane=r80-r2-CAND-fgwhole mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 VmHWM:	  113896 kB 
+10:01:23 r80-r2-INC2-offload {"wall_s": 9.9461, "user_s": 0.296044, "sys_s": 0.19694699999999998, "maxrss_kb": 49636, " lane=r80-r2-INC2-offload-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+10:01:40 r80-r2-INC2-tiermove {"wall_s": 10.0107, "user_s": 3.720336, "sys_s": 0.281669, "maxrss_kb": 23084, "rc": 0, "c lane=r80-r2-INC2-tiermove-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+/home/user/f23/code/conf.sh: line 44: /home/user/f23w/h1/conf/r80-r2-INC2-scrub.check: No such file or directory
+10:01:48 r80-r2-INC2-scrub {"wall_s": 6.5172, "user_s": 3.19451, "sys_s": 0.179836, "maxrss_kb": 28388, "rc": 0, "cmd 
+10:02:21 r80-r2-INC2-verifydeep {"wall_s": 32.1204, "user_s": 7.216224, "sys_s": 0.810657, "maxrss_kb": 102212, "rc": 0, " verify_corrupt=0 verify_missing=0 verify_invalid=0 
+/home/user/f23/code/conf.sh: line 44: /home/user/f23w/h1/conf/r80-r2-INC2-backup.check: No such file or directory
+10:02:27 r80-r2-INC2-backup {"wall_s": 4.0256, "user_s": 0.24340299999999998, "sys_s": 0.180909, "maxrss_kb": 41740, " 
+10:02:38 r80-r2-INC2-fgsparse  lane=r80-r2-INC2-fgsparse mode=sparse ops=100 bad=0 bg_ops=0 bg_bad=0 read_rc=0 VmHWM:	   28300 kB 
+10:02:45 r80-r2-INC2-fgwhole  lane=r80-r2-INC2-fgwhole mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 VmHWM:	  122740 kB 
+10:03:04 r80-r2-INC-offload {"wall_s": 9.8374, "user_s": 0.32211, "sys_s": 0.202791, "maxrss_kb": 49892, "rc": 0, "cmd lane=r80-r2-INC-offload-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+10:04:54 r80-r2-INC-recall {"wall_s": 102.5528, "user_s": 3.956244, "sys_s": 0.46835899999999997, "maxrss_kb": 22780, lane=r80-r2-INC-recall-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+10:05:11 r80-r2-INC-tiermove {"wall_s": 10.0541, "user_s": 3.863518, "sys_s": 0.247525, "maxrss_kb": 24292, "rc": 0, "c lane=r80-r2-INC-tiermove-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+/home/user/f23/code/conf.sh: line 44: /home/user/f23w/h1/conf/r80-r2-INC-scrub.check: No such file or directory
+10:05:19 r80-r2-INC-scrub {"wall_s": 6.5644, "user_s": 3.211927, "sys_s": 0.261054, "maxrss_kb": 29668, "rc": 0, "cm 
+10:05:54 r80-r2-INC-verifydeep {"wall_s": 32.936, "user_s": 7.640411, "sys_s": 0.7999999999999999, "maxrss_kb": 101648, " verify_corrupt=0 verify_missing=0 verify_invalid=0 
+/home/user/f23/code/conf.sh: line 44: /home/user/f23w/h1/conf/r80-r2-INC-backup.check: No such file or directory
+10:06:00 r80-r2-INC-backup {"wall_s": 4.0153, "user_s": 0.214965, "sys_s": 0.181666, "maxrss_kb": 37948, "rc": 0, "cm 
+10:07:46 r80-r2-INC-restore {"wall_s": 101.7612, "user_s": 5.59949, "sys_s": 0.463311, "maxrss_kb": 28472, "rc": 0, "c lane=r80-r2-INC-restore-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+10:07:57 r80-r2-INC-fgsparse  lane=r80-r2-INC-fgsparse mode=sparse ops=100 bad=0 bg_ops=0 bg_bad=0 read_rc=0 VmHWM:	   28524 kB 
+10:08:03 r80-r2-INC-fgwhole  lane=r80-r2-INC-fgwhole mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 VmHWM:	  111816 kB 
+10:08:18 r80-r3-INC2-offload {"wall_s": 9.5008, "user_s": 0.250513, "sys_s": 0.14007899999999998, "maxrss_kb": 49508, " lane=r80-r3-INC2-offload-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+10:08:36 r80-r3-INC2-tiermove {"wall_s": 8.9891, "user_s": 2.7415149999999997, "sys_s": 0.205957, "maxrss_kb": 22068, "r lane=r80-r3-INC2-tiermove-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+/home/user/f23/code/conf.sh: line 44: /home/user/f23w/h1/conf/r80-r3-INC2-scrub.check: No such file or directory
+10:08:44 r80-r3-INC2-scrub {"wall_s": 6.4118, "user_s": 3.091968, "sys_s": 0.13150599999999998, "maxrss_kb": 28900, " 
+10:09:16 r80-r3-INC2-verifydeep {"wall_s": 31.3319, "user_s": 6.134387, "sys_s": 0.570001, "maxrss_kb": 101328, "rc": 0, " verify_corrupt=0 verify_missing=0 verify_invalid=0 
+/home/user/f23/code/conf.sh: line 44: /home/user/f23w/h1/conf/r80-r3-INC2-backup.check: No such file or directory
+10:09:22 r80-r3-INC2-backup {"wall_s": 3.9033, "user_s": 0.17307699999999998, "sys_s": 0.191183, "maxrss_kb": 40612, " 
+10:09:32 r80-r3-INC2-fgsparse  lane=r80-r3-INC2-fgsparse mode=sparse ops=100 bad=0 bg_ops=0 bg_bad=0 read_rc=0 VmHWM:	   29068 kB 
+10:09:39 r80-r3-INC2-fgwhole  lane=r80-r3-INC2-fgwhole mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 VmHWM:	  111416 kB 
+10:09:54 r80-r3-INC-offload {"wall_s": 9.52, "user_s": 0.191025, "sys_s": 0.196933, "maxrss_kb": 49252, "rc": 0, "cmd" lane=r80-r3-INC-offload-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+10:11:41 r80-r3-INC-recall {"wall_s": 101.0371, "user_s": 3.085101, "sys_s": 0.388615, "maxrss_kb": 23076, "rc": 0, " lane=r80-r3-INC-recall-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+10:11:55 r80-r3-INC-tiermove {"wall_s": 8.9298, "user_s": 2.798479, "sys_s": 0.098784, "maxrss_kb": 22556, "rc": 0, "cm lane=r80-r3-INC-tiermove-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+/home/user/f23/code/conf.sh: line 44: /home/user/f23w/h1/conf/r80-r3-INC-scrub.check: No such file or directory
+10:12:03 r80-r3-INC-scrub {"wall_s": 6.098, "user_s": 2.696261, "sys_s": 0.109258, "maxrss_kb": 27492, "rc": 0, "cmd 
+10:12:35 r80-r3-INC-verifydeep {"wall_s": 31.2194, "user_s": 6.034254, "sys_s": 0.562978, "maxrss_kb": 101812, "rc": 0, " verify_corrupt=0 verify_missing=0 verify_invalid=0 
+/home/user/f23/code/conf.sh: line 44: /home/user/f23w/h1/conf/r80-r3-INC-backup.check: No such file or directory
+10:12:41 r80-r3-INC-backup {"wall_s": 3.8678, "user_s": 0.16916499999999998, "sys_s": 0.142305, "maxrss_kb": 39840, " 
+10:14:27 r80-r3-INC-restore {"wall_s": 101.1554, "user_s": 5.409103, "sys_s": 0.433539, "maxrss_kb": 28276, "rc": 0, " lane=r80-r3-INC-restore-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+10:14:37 r80-r3-INC-fgsparse  lane=r80-r3-INC-fgsparse mode=sparse ops=100 bad=0 bg_ops=0 bg_bad=0 read_rc=0 VmHWM:	   28144 kB 
+10:14:44 r80-r3-INC-fgwhole  lane=r80-r3-INC-fgwhole mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 VmHWM:	  128060 kB 
+10:14:57 r80-r3-CAND-offload {"wall_s": 8.0209, "user_s": 0.23089099999999999, "sys_s": 0.13517099999999999, "maxrss_kb lane=r80-r3-CAND-offload-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+10:15:08 r80-r3-CAND-recall {"wall_s": 6.2453, "user_s": 2.575598, "sys_s": 0.15554099999999998, "maxrss_kb": 43532, " lane=r80-r3-CAND-recall-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+10:15:20 r80-r3-CAND-tiermove {"wall_s": 6.1951, "user_s": 2.570449, "sys_s": 0.127848, "maxrss_kb": 45688, "rc": 0, "cm lane=r80-r3-CAND-tiermove-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+/home/user/f23/code/conf.sh: line 44: /home/user/f23w/h1/conf/r80-r3-CAND-scrub.check: No such file or directory
+10:15:25 r80-r3-CAND-scrub {"wall_s": 3.9577, "user_s": 2.616858, "sys_s": 0.104741, "maxrss_kb": 65416, "rc": 0, "cm 
+10:15:35 r80-r3-CAND-verifydeep {"wall_s": 8.8041, "user_s": 5.5516369999999995, "sys_s": 0.314231, "maxrss_kb": 118864, " verify_corrupt=0 verify_missing=0 verify_invalid=0 
+/home/user/f23/code/conf.sh: line 44: /home/user/f23w/h1/conf/r80-r3-CAND-backup.check: No such file or directory
+10:15:41 r80-r3-CAND-backup {"wall_s": 3.8684, "user_s": 0.161874, "sys_s": 0.180163, "maxrss_kb": 38612, "rc": 0, "cm 
+10:15:52 r80-r3-CAND-restore {"wall_s": 6.8654, "user_s": 4.859861, "sys_s": 0.237984, "maxrss_kb": 42736, "rc": 0, "cm lane=r80-r3-CAND-restore-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+10:16:03 r80-r3-CAND-fgsparse  lane=r80-r3-CAND-fgsparse mode=sparse ops=100 bad=0 bg_ops=0 bg_bad=0 read_rc=0 VmHWM:	   27532 kB 
+10:16:10 r80-r3-CAND-fgwhole  lane=r80-r3-CAND-fgwhole mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 VmHWM:	  115568 kB 
+10:16:18 r20-r1-INC-offload {"wall_s": 3.0597, "user_s": 0.23591399999999998, "sys_s": 0.100852, "maxrss_kb": 49636, " lane=r20-r1-INC-offload-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+10:16:52 r20-r1-INC-recall {"wall_s": 28.4392, "user_s": 2.8582989999999997, "sys_s": 0.24700999999999998, "maxrss_kb lane=r20-r1-INC-recall-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+10:17:01 r20-r1-INC-tiermove {"wall_s": 4.0727, "user_s": 2.57775, "sys_s": 0.14041299999999998, "maxrss_kb": 21884, "r lane=r20-r1-INC-tiermove-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+/home/user/f23/code/conf.sh: line 44: /home/user/f23w/h1/conf/r20-r1-INC-scrub.check: No such file or directory
+10:17:05 r20-r1-INC-scrub {"wall_s": 2.6022, "user_s": 2.48032, "sys_s": 0.071841, "maxrss_kb": 29156, "rc": 0, "cmd 
+10:17:17 r20-r1-INC-verifydeep {"wall_s": 10.1091, "user_s": 5.696321, "sys_s": 0.401568, "maxrss_kb": 101920, "rc": 0, " verify_corrupt=0 verify_missing=0 verify_invalid=0 
+/home/user/f23/code/conf.sh: line 44: /home/user/f23w/h1/conf/r20-r1-INC-backup.check: No such file or directory
+10:17:19 r20-r1-INC-backup {"wall_s": 1.1107, "user_s": 0.156463, "sys_s": 0.11015899999999999, "maxrss_kb": 38972, " 
+10:17:54 r20-r1-INC-restore {"wall_s": 29.1651, "user_s": 5.243146, "sys_s": 0.328517, "maxrss_kb": 28408, "rc": 0, "c lane=r20-r1-INC-restore-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+10:17:58 r20-r1-INC-fgsparse  lane=r20-r1-INC-fgsparse mode=sparse ops=100 bad=0 bg_ops=0 bg_bad=0 read_rc=0 VmHWM:	   28484 kB 
+10:18:02 r20-r1-INC-fgwhole  lane=r20-r1-INC-fgwhole mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 VmHWM:	  115984 kB 
+10:18:10 r20-r1-CAND-offload {"wall_s": 2.5277, "user_s": 0.199791, "sys_s": 0.134931, "maxrss_kb": 52236, "rc": 0, "cm lane=r20-r1-CAND-offload-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+10:18:18 r20-r1-CAND-recall {"wall_s": 3.446, "user_s": 2.695538, "sys_s": 0.12678499999999998, "maxrss_kb": 44428, "r lane=r20-r1-CAND-recall-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+10:18:27 r20-r1-CAND-tiermove {"wall_s": 3.4829, "user_s": 2.738898, "sys_s": 0.123639, "maxrss_kb": 44276, "rc": 0, "cm lane=r20-r1-CAND-tiermove-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+/home/user/f23/code/conf.sh: line 44: /home/user/f23w/h1/conf/r20-r1-CAND-scrub.check: No such file or directory
+10:18:30 r20-r1-CAND-scrub {"wall_s": 1.9444, "user_s": 2.714325, "sys_s": 0.079051, "maxrss_kb": 65484, "rc": 0, "cm 
+10:18:36 r20-r1-CAND-verifydeep {"wall_s": 3.8505, "user_s": 5.624019, "sys_s": 0.266428, "maxrss_kb": 138508, "rc": 0, "c verify_corrupt=0 verify_missing=0 verify_invalid=0 
+/home/user/f23/code/conf.sh: line 44: /home/user/f23w/h1/conf/r20-r1-CAND-backup.check: No such file or directory
+10:18:39 r20-r1-CAND-backup {"wall_s": 1.1316, "user_s": 0.173173, "sys_s": 0.128495, "maxrss_kb": 41472, "rc": 0, "cm 
+10:18:48 r20-r1-CAND-restore {"wall_s": 4.27, "user_s": 5.270728, "sys_s": 0.33799199999999996, "maxrss_kb": 50972, "rc lane=r20-r1-CAND-restore-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+10:18:52 r20-r1-CAND-fgsparse  lane=r20-r1-CAND-fgsparse mode=sparse ops=100 bad=0 bg_ops=0 bg_bad=0 read_rc=0 VmHWM:	   27668 kB 
+10:18:56 r20-r1-CAND-fgwhole  lane=r20-r1-CAND-fgwhole mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 VmHWM:	  115404 kB 
+10:19:07 rj-r1-CAND-offload {"wall_s": 5.0252, "user_s": 0.25703899999999996, "sys_s": 0.10525699999999999, "maxrss_kb lane=rj-r1-CAND-offload-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+10:19:17 rj-r1-CAND-recall {"wall_s": 4.6123, "user_s": 2.662611, "sys_s": 0.116031, "maxrss_kb": 43904, "rc": 0, "cm lane=rj-r1-CAND-recall-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+10:19:27 rj-r1-CAND-tiermove {"wall_s": 4.7659, "user_s": 2.690581, "sys_s": 0.15376299999999998, "maxrss_kb": 43732, " lane=rj-r1-CAND-tiermove-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+/home/user/f23/code/conf.sh: line 44: /home/user/f23w/h1/conf/rj-r1-CAND-scrub.check: No such file or directory
+10:19:31 rj-r1-CAND-scrub {"wall_s": 2.632, "user_s": 2.6882, "sys_s": 0.123083, "maxrss_kb": 65100, "rc": 0, "cmd": 
+10:19:38 rj-r1-CAND-verifydeep {"wall_s": 5.6872, "user_s": 5.481717, "sys_s": 0.229903, "maxrss_kb": 141256, "rc": 0, "c verify_corrupt=0 verify_missing=0 verify_invalid=0 
+/home/user/f23/code/conf.sh: line 44: /home/user/f23w/h1/conf/rj-r1-CAND-backup.check: No such file or directory
+10:19:42 rj-r1-CAND-backup {"wall_s": 2.3351, "user_s": 0.13927, "sys_s": 0.12338199999999999, "maxrss_kb": 40900, "r 
+10:19:53 rj-r1-CAND-restore {"wall_s": 5.5627, "user_s": 5.240385, "sys_s": 0.207528, "maxrss_kb": 51180, "rc": 0, "cm lane=rj-r1-CAND-restore-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+10:19:59 rj-r1-CAND-fgsparse  lane=rj-r1-CAND-fgsparse mode=sparse ops=100 bad=0 bg_ops=0 bg_bad=0 read_rc=0 VmHWM:	   28152 kB 
+10:20:05 rj-r1-CAND-fgwhole  lane=rj-r1-CAND-fgwhole mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 VmHWM:	  126940 kB 
+10:20:16 rj-r1-INC-offload {"wall_s": 5.8309, "user_s": 0.20667, "sys_s": 0.115077, "maxrss_kb": 49252, "rc": 0, "cmd lane=rj-r1-INC-offload-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+10:21:20 rj-r1-INC-recall {"wall_s": 58.9359, "user_s": 2.738652, "sys_s": 0.323724, "maxrss_kb": 22240, "rc": 0, "c lane=rj-r1-INC-recall-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+10:21:31 rj-r1-INC-tiermove {"wall_s": 6.1644, "user_s": 2.724638, "sys_s": 0.08524999999999999, "maxrss_kb": 23648, " lane=rj-r1-INC-tiermove-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+/home/user/f23/code/conf.sh: line 44: /home/user/f23w/h1/conf/rj-r1-INC-scrub.check: No such file or directory
+10:21:37 rj-r1-INC-scrub {"wall_s": 3.9593, "user_s": 2.5986789999999997, "sys_s": 0.093973, "maxrss_kb": 28260, "r 
+10:21:57 rj-r1-INC-verifydeep {"wall_s": 19.1589, "user_s": 5.825, "sys_s": 0.562584, "maxrss_kb": 102948, "rc": 0, "cmd verify_corrupt=0 verify_missing=0 verify_invalid=0 
+/home/user/f23/code/conf.sh: line 44: /home/user/f23w/h1/conf/rj-r1-INC-backup.check: No such file or directory
+10:22:01 rj-r1-INC-backup {"wall_s": 2.3431, "user_s": 0.135992, "sys_s": 0.14069299999999998, "maxrss_kb": 38588, " 
+10:23:06 rj-r1-INC-restore {"wall_s": 60.0078, "user_s": 5.44994, "sys_s": 0.320523, "maxrss_kb": 27220, "rc": 0, "cm lane=rj-r1-INC-restore-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+10:23:13 rj-r1-INC-fgsparse  lane=rj-r1-INC-fgsparse mode=sparse ops=100 bad=0 bg_ops=0 bg_bad=0 read_rc=0 VmHWM:	   28976 kB 
+10:23:19 rj-r1-INC-fgwhole  lane=rj-r1-INC-fgwhole mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 VmHWM:	  125364 kB 
+10:25:22 rf-r1-INC-recall {"wall_s": 117.8143, "user_s": 3.063331, "sys_s": 0.377882, "maxrss_kb": 22176, "rc": 0, " lane=rf-r1-INC-recall-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+10:26:00 rf-r1-INC-verifydeep {"wall_s": 36.0735, "user_s": 6.069117, "sys_s": 0.536071, "maxrss_kb": 102104, "rc": 0, " verify_corrupt=0 verify_missing=0 verify_invalid=0 
+10:26:15 rf-r1-INC-offload {"wall_s": 9.7243, "user_s": 0.24096399999999998, "sys_s": 0.11094899999999999, "maxrss_kb lane=rf-r1-INC-offload-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+10:26:27 rf-r1-CAND-recall {"wall_s": 6.6699, "user_s": 2.5763949999999998, "sys_s": 0.14475, "maxrss_kb": 43884, "rc lane=rf-r1-CAND-recall-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 
+10:26:37 rf-r1-CAND-verifydeep {"wall_s": 8.879, "user_s": 5.553265, "sys_s": 0.374063, "maxrss_kb": 141004, "rc": 0, "cm verify_corrupt=0 verify_missing=0 verify_invalid=0 
+10:26:50 rf-r1-CAND-offload {"wall_s": 8.3941, "user_s": 0.25304899999999997, "sys_s": 0.130023, "maxrss_kb": 52300, " lane=rf-r1-CAND-offload-check mode=whole ops=8 bad=0 bg_ops=0 bg_bad=0 read_rc=0 verify_rc=0 verify_corrupt=0 verify_missing=0 verify_invalid=0 

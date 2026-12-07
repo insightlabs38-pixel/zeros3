@@ -1,6 +1,6 @@
 # F23 state
 
-Status: ACTIVE (checkpoint 2026-12-07T10:00:51Z). Run token e69c90d5a0ed027b3138ce7c35e68960. Lease-until 2026-12-07T10:45:51Z.
+Status: ACTIVE (checkpoint 2026-12-07T10:28:47Z). Run token e69c90d5a0ed027b3138ce7c35e68960. Lease-until 2026-12-07T11:13:47Z.
 Audit branch audit/df-f7-f14, directory testing-harnesses/audits/F23 only. No writes to research/next,
 main or audit/dot; no PRs.
 Parent: F22 close ed606ae96b738886c11876fad71e91198fee261b (COMPLETE).
@@ -29,5 +29,11 @@ Progress:
 - Race test of F23 (P1+P2) and DF22 remote tests: PASS (raw/tests/race-f23-df22.txt).
 - Drafts: RECONCILIATION.md, IDEAS.md, code/mkmap.py (NETWORK_MAP), code/calib.sh (link calibration).
 
-Pending runs: holdout confirmation per HOLDOUT.md (code/conf.sh code/conf.plan, running since 09:51Z);
-then link calibration (code/calib.sh), a delta-dependency read lane, final tests and patch checks.
+- Holdout confirmation COMPLETE (10:28Z): 117 lanes, 91 with independent read-back + verify, all exact.
+  Frozen rules R0-R4 PASS at r80 (3 rotated reps + A/A): recall 15.7x, restore 13.6x, verify -deep 3.40x,
+  tier move 1.30x, scrub 1.40x, offload 1.16x, backup/foreground unchanged; bytes <= 1.068x; RSS within +35 MiB.
+  raw/holdout/RESULTS.tsv (code/conf_eval.py), receipts raw/holdout/conf/, traces raw/trace/*.jsonl.gz.
+- Patches split (P1, P2, P3, tests); each applies alone and in sequence to 3ab035dd and to 5212a605.
+
+Pending runs: link calibration (code/calib.sh), dependency lane (code/dl.sh), remote-state faults
+(code/faults2.sh), final engine tests + race + validate.sh fast on the patched pin.

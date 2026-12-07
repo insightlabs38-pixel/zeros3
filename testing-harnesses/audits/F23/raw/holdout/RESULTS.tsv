@@ -1,0 +1,153 @@
+tag	regime	rep	var	lane	rc	wall	cpu	rss_mib	requests	bytes	resp	req	conns	inflight	p50	p95	p99	checked	exact_ok	faults
+r20-r1-CAND-backup	r20	1	CAND	backup	0	1.132	0.302	40.500	9	37403513	37402180	1333	5	4				False	True	{}
+r20-r1-CAND-fgsparse	r20	1	CAND	fgsparse	0	None	None	27.020	97	2473984	2473984	0	1	1	25.600	31.600	35.200	True	True	{}
+r20-r1-CAND-fgwhole	r20	1	CAND	fgwhole	0	None	None	112.699	70	37094336	37094336	0	8	8	203.000	498.700	498.700	True	True	{}
+r20-r1-CAND-offload	r20	1	CAND	offload	0	2.528	0.335	51.012	23	75081341	37680135	37401206	3	3				True	True	{}
+r20-r1-CAND-recall	r20	1	CAND	recall	0	3.446	2.822	43.387	7	37342327	37342327	0	1	1				True	True	{}
+r20-r1-CAND-restore	r20	1	CAND	restore	0	4.270	5.609	49.777	7	37342327	37342327	0	1	1				True	True	{}
+r20-r1-CAND-scrub	r20	1	CAND	scrub	0	1.944	2.793	63.949	10	37489143	37489143	0	4	4				False	True	{}
+r20-r1-CAND-tiermove	r20	1	CAND	tiermove	0	3.483	2.863	43.238	7	37342327	37342327	0	1	1				True	True	{}
+r20-r1-CAND-verifydeep	r20	1	CAND	verifydeep	0	3.850	5.890	135.262	26	75369923	75369923	0	4	4				True	True	{}
+r20-r1-INC-backup	r20	1	INC	backup	0	1.111	0.267	38.059	9	37403513	37402180	1333	5	4				False	True	{}
+r20-r1-INC-fgsparse	r20	1	INC	fgsparse	0	None	None	27.816	97	2473984	2473984	0	1	1	25.100	29.300	32.400	True	True	{}
+r20-r1-INC-fgwhole	r20	1	INC	fgwhole	0	None	None	113.266	71	37094336	37094336	0	8	8	195.800	509.900	509.900	True	True	{}
+r20-r1-INC-offload	r20	1	INC	offload	0	3.060	0.337	48.473	23	75081341	37680135	37401206	2	2				True	True	{}
+r20-r1-INC-recall	r20	1	INC	recall	0	28.439	3.105	23.215	1144	37342327	37342327	0	1	1				True	True	{}
+r20-r1-INC-restore	r20	1	INC	restore	0	29.165	5.572	27.742	1144	37342327	37342327	0	1	1				True	True	{}
+r20-r1-INC-scrub	r20	1	INC	scrub	0	2.602	2.552	28.473	41	37489143	37489143	0	4	4				False	True	{}
+r20-r1-INC-tiermove	r20	1	INC	tiermove	0	4.073	2.718	21.371	38	37342327	37342327	0	1	1				True	True	{}
+r20-r1-INC-verifydeep	r20	1	INC	verifydeep	0	10.109	6.098	99.531	1060	70577908	70577908	0	4	4				True	True	{}
+r80-r1-CAND-backup	r80	1	CAND	backup	0	3.930	0.380	38.227	9	37403513	37402180	1333	5	4				False	True	{}
+r80-r1-CAND-fgsparse	r80	1	CAND	fgsparse	0	None	None	27.840	97	2473984	2473984	0	1	1	87.800	93.800	99.300	True	True	{}
+r80-r1-CAND-fgwhole	r80	1	CAND	fgwhole	0	None	None	124.902	33	37094336	37094336	0	4	4	655.000	1261.700	1261.700	True	True	{}
+r80-r1-CAND-offload	r80	1	CAND	offload	0	8.205	0.475	50.695	23	75081341	37680135	37401206	3	3				True	True	{}
+r80-r1-CAND-recall	r80	1	CAND	recall	0	6.426	3.063	41.504	7	37342327	37342327	0	1	1				True	True	{}
+r80-r1-CAND-restore	r80	1	CAND	restore	0	7.475	6.196	42.383	7	37342327	37342327	0	1	1				True	True	{}
+r80-r1-CAND-scrub	r80	1	CAND	scrub	0	4.419	3.766	62.324	10	37489143	37489143	0	4	4				False	True	{}
+r80-r1-CAND-tiermove	r80	1	CAND	tiermove	0	7.064	3.649	44.789	7	37342327	37342327	0	1	1				True	True	{}
+r80-r1-CAND-verifydeep	r80	1	CAND	verifydeep	0	9.265	7.756	125.074	26	75369923	75369923	0	4	4				True	True	{}
+r80-r1-INC-backup	r80	1	INC	backup	0	3.885	0.366	37.855	9	37403513	37402180	1333	5	4				False	True	{}
+r80-r1-INC-fgsparse	r80	1	INC	fgsparse	0	None	None	27.168	97	2473984	2473984	0	1	1	87.500	93.500	94.700	True	True	{}
+r80-r1-INC-fgwhole	r80	1	INC	fgwhole	0	None	None	121.980	33	37094336	37094336	0	4	4	650.500	1278.600	1278.600	True	True	{}
+r80-r1-INC-offload	r80	1	INC	offload	0	9.403	0.389	48.223	23	75081341	37680135	37401206	2	2				True	True	{}
+r80-r1-INC-recall	r80	1	INC	recall	0	100.904	3.466	22.340	1144	37342327	37342327	0	1	1				True	True	{}
+r80-r1-INC-restore	r80	1	INC	restore	0	101.861	6.184	28.719	1144	37342327	37342327	0	1	1				True	True	{}
+r80-r1-INC-scrub	r80	1	INC	scrub	0	6.198	2.954	28.098	41	37489143	37489143	0	4	4				False	True	{}
+r80-r1-INC-tiermove	r80	1	INC	tiermove	0	9.083	3.051	23.598	38	37342327	37342327	0	1	1				True	True	{}
+r80-r1-INC-verifydeep	r80	1	INC	verifydeep	0	31.537	7.012	100.426	1060	70577908	70577908	0	4	4				True	True	{}
+r80-r1-INC2-backup	r80	1	INC2	backup	0	3.992	0.399	39.312	9	37403513	37402180	1333	5	4				False	True	{}
+r80-r1-INC2-fgsparse	r80	1	INC2	fgsparse	0	None	None	28.512	97	2473984	2473984	0	1	1	88.200	94.200	99.300	True	True	{}
+r80-r1-INC2-fgwhole	r80	1	INC2	fgwhole	0	None	None	109.723	33	37094336	37094336	0	4	4	646.800	1138.800	1138.800	True	True	{}
+r80-r1-INC2-offload	r80	1	INC2	offload	0	9.444	0.404	48.223	23	75081341	37680135	37401206	2	2				True	True	{}
+r80-r1-INC2-scrub	r80	1	INC2	scrub	0	6.207	3.076	28.848	41	37489143	37489143	0	4	4				False	True	{}
+r80-r1-INC2-tiermove	r80	1	INC2	tiermove	0	9.187	3.180	21.848	38	37342327	37342327	0	1	1				True	True	{}
+r80-r1-INC2-verifydeep	r80	1	INC2	verifydeep	0	32.023	7.781	99.902	1059	70577908	70577908	0	4	4				True	True	{}
+r80-r2-CAND-backup	r80	2	CAND	backup	0	4.004	0.401	40.262	9	37403513	37402180	1333	5	4				False	True	{}
+r80-r2-CAND-fgsparse	r80	2	CAND	fgsparse	0	None	None	28.133	97	2473984	2473984	0	1	1	88.600	97.100	104.600	True	True	{}
+r80-r2-CAND-fgwhole	r80	2	CAND	fgwhole	0	None	None	111.227	33	37094336	37094336	0	4	4	656.500	1188.100	1188.100	True	True	{}
+r80-r2-CAND-offload	r80	2	CAND	offload	0	8.204	0.409	51.012	23	75081341	37680135	37401206	3	3				True	True	{}
+r80-r2-CAND-recall	r80	2	CAND	recall	0	6.528	3.113	42.547	7	37342327	37342327	0	1	1				True	True	{}
+r80-r2-CAND-restore	r80	2	CAND	restore	0	8.116	6.984	43.262	7	37342327	37342327	0	1	1				True	True	{}
+r80-r2-CAND-scrub	r80	2	CAND	scrub	0	4.615	3.881	58.949	10	37489143	37489143	0	4	4				False	True	{}
+r80-r2-CAND-tiermove	r80	2	CAND	tiermove	0	7.005	3.634	42.781	7	37342327	37342327	0	1	1				True	True	{}
+r80-r2-CAND-verifydeep	r80	2	CAND	verifydeep	0	9.823	8.550	118.137	26	75369923	75369923	0	4	4				True	True	{}
+r80-r2-INC-backup	r80	2	INC	backup	0	4.015	0.397	37.059	9	37403513	37402180	1333	5	4				False	True	{}
+r80-r2-INC-fgsparse	r80	2	INC	fgsparse	0	None	None	27.855	97	2473984	2473984	0	1	1	86.600	93.100	103.700	True	True	{}
+r80-r2-INC-fgwhole	r80	2	INC	fgwhole	0	None	None	109.195	33	37094336	37094336	0	4	4	651.700	1245.100	1245.100	True	True	{}
+r80-r2-INC-offload	r80	2	INC	offload	0	9.837	0.525	48.723	23	75081341	37680135	37401206	2	2				True	True	{}
+r80-r2-INC-recall	r80	2	INC	recall	0	102.553	4.425	22.246	1144	37342327	37342327	0	1	1				True	True	{}
+r80-r2-INC-restore	r80	2	INC	restore	0	101.761	6.063	27.805	1144	37342327	37342327	0	1	1				True	True	{}
+r80-r2-INC-scrub	r80	2	INC	scrub	0	6.564	3.473	28.973	41	37489143	37489143	0	4	4				False	True	{}
+r80-r2-INC-tiermove	r80	2	INC	tiermove	0	10.054	4.111	23.723	38	37342327	37342327	0	1	1				True	True	{}
+r80-r2-INC-verifydeep	r80	2	INC	verifydeep	0	32.936	8.440	99.266	1060	70577908	70577908	0	4	4				True	True	{}
+r80-r2-INC2-backup	r80	2	INC2	backup	0	4.026	0.424	40.762	9	37403513	37402180	1333	5	4				False	True	{}
+r80-r2-INC2-fgsparse	r80	2	INC2	fgsparse	0	None	None	27.637	97	2473984	2473984	0	1	1	88.600	95.300	98.500	True	True	{}
+r80-r2-INC2-fgwhole	r80	2	INC2	fgwhole	0	None	None	119.863	33	37094336	37094336	0	4	4	654.300	1210.400	1210.400	True	True	{}
+r80-r2-INC2-offload	r80	2	INC2	offload	0	9.946	0.493	48.473	23	75081341	37680135	37401206	2	2				True	True	{}
+r80-r2-INC2-scrub	r80	2	INC2	scrub	0	6.517	3.374	27.723	41	37489143	37489143	0	4	4				False	True	{}
+r80-r2-INC2-tiermove	r80	2	INC2	tiermove	0	10.011	4.002	22.543	38	37342327	37342327	0	1	1				True	True	{}
+r80-r2-INC2-verifydeep	r80	2	INC2	verifydeep	0	32.120	8.027	99.816	1060	70577908	70577908	0	4	4				True	True	{}
+r80-r3-CAND-backup	r80	3	CAND	backup	0	3.868	0.342	37.707	9	37403513	37402180	1333	5	4				False	True	{}
+r80-r3-CAND-fgsparse	r80	3	CAND	fgsparse	0	None	None	26.887	97	2473984	2473984	0	1	1	86.500	91.400	93.500	True	True	{}
+r80-r3-CAND-fgwhole	r80	3	CAND	fgwhole	0	None	None	112.859	33	37094336	37094336	0	4	4	646.300	1202.300	1202.300	True	True	{}
+r80-r3-CAND-offload	r80	3	CAND	offload	0	8.021	0.366	51.262	23	75081341	37680135	37401206	3	3				True	True	{}
+r80-r3-CAND-recall	r80	3	CAND	recall	0	6.245	2.731	42.512	7	37342327	37342327	0	1	1				True	True	{}
+r80-r3-CAND-restore	r80	3	CAND	restore	0	6.865	5.098	41.734	7	37342327	37342327	0	1	1				True	True	{}
+r80-r3-CAND-scrub	r80	3	CAND	scrub	0	3.958	2.722	63.883	10	37489143	37489143	0	4	4				False	True	{}
+r80-r3-CAND-tiermove	r80	3	CAND	tiermove	0	6.195	2.698	44.617	7	37342327	37342327	0	1	1				True	True	{}
+r80-r3-CAND-verifydeep	r80	3	CAND	verifydeep	0	8.804	5.866	116.078	26	75369923	75369923	0	4	4				True	True	{}
+r80-r3-INC-backup	r80	3	INC	backup	0	3.868	0.311	38.906	9	37403513	37402180	1333	5	4				False	True	{}
+r80-r3-INC-fgsparse	r80	3	INC	fgsparse	0	None	None	27.484	97	2473984	2473984	0	1	1	86.600	92.400	94.900	True	True	{}
+r80-r3-INC-fgwhole	r80	3	INC	fgwhole	0	None	None	125.059	33	37094336	37094336	0	4	4	646.500	1131.900	1131.900	True	True	{}
+r80-r3-INC-offload	r80	3	INC	offload	0	9.520	0.388	48.098	23	75081341	37680135	37401206	2	2				True	True	{}
+r80-r3-INC-recall	r80	3	INC	recall	0	101.037	3.474	22.535	1144	37342327	37342327	0	1	1				True	True	{}
+r80-r3-INC-restore	r80	3	INC	restore	0	101.155	5.843	27.613	1144	37342327	37342327	0	1	1				True	True	{}
+r80-r3-INC-scrub	r80	3	INC	scrub	0	6.098	2.806	26.848	41	37489143	37489143	0	4	4				False	True	{}
+r80-r3-INC-tiermove	r80	3	INC	tiermove	0	8.930	2.897	22.027	38	37342327	37342327	0	1	1				True	True	{}
+r80-r3-INC-verifydeep	r80	3	INC	verifydeep	0	31.219	6.597	99.426	1059	70577908	70577908	0	4	4				True	True	{}
+r80-r3-INC2-backup	r80	3	INC2	backup	0	3.903	0.364	39.660	9	37403513	37402180	1333	5	4				False	True	{}
+r80-r3-INC2-fgsparse	r80	3	INC2	fgsparse	0	None	None	28.387	97	2473984	2473984	0	1	1	87.400	93.000	101.800	True	True	{}
+r80-r3-INC2-fgwhole	r80	3	INC2	fgwhole	0	None	None	108.805	33	37094336	37094336	0	4	4	661.700	1169.800	1169.800	True	True	{}
+r80-r3-INC2-offload	r80	3	INC2	offload	0	9.501	0.391	48.348	23	75081341	37680135	37401206	2	2				True	True	{}
+r80-r3-INC2-scrub	r80	3	INC2	scrub	0	6.412	3.223	28.223	41	37489143	37489143	0	4	4				False	True	{}
+r80-r3-INC2-tiermove	r80	3	INC2	tiermove	0	8.989	2.947	21.551	38	37342327	37342327	0	1	1				True	True	{}
+r80-r3-INC2-verifydeep	r80	3	INC2	verifydeep	0	31.332	6.704	98.953	1060	70577908	70577908	0	4	4				True	True	{}
+rf-r1-CAND-offload	rf	1	CAND	offload	0	8.394	0.383	51.074	26	75085437	37684231	37401206	3	3				True	True	{'truncate:4096': 1, 'status:500': 1, 'status:429': 1}
+rf-r1-CAND-recall	rf	1	CAND	recall	0	6.670	2.721	42.855	10	37346423	37346423	0	2	1				True	True	{'truncate:4096': 1, 'status:500': 1, 'status:429': 1}
+rf-r1-CAND-verifydeep	rf	1	CAND	verifydeep	0	8.879	5.927	137.699	31	75374019	75374019	0	5	4				True	True	{'truncate:4096': 1, 'status:500': 1, 'status:429': 3}
+rf-r1-INC-offload	rf	1	INC	offload	0	9.724	0.352	48.223	26	75085437	37684231	37401206	2	2				True	True	{'truncate:4096': 1, 'status:500': 1, 'status:429': 1}
+rf-r1-INC-recall	rf	1	INC	recall	0	117.814	3.441	21.656	1289	37346423	37346423	0	2	1				True	True	{'truncate:4096': 1, 'status:500': 1, 'status:429': 143}
+rf-r1-INC-verifydeep	rf	1	INC	verifydeep	0	36.074	6.605	99.711	1192	70582004	70582004	0	5	4				True	True	{'truncate:4096': 1, 'status:500': 1, 'status:429': 132}
+rj-r1-CAND-backup	rj	1	CAND	backup	0	2.335	0.263	39.941	9	37403513	37402180	1333	5	4				False	True	{}
+rj-r1-CAND-fgsparse	rj	1	CAND	fgsparse	0	None	None	27.492	97	2473984	2473984	0	1	1	51.700	57.400	60.500	True	True	{}
+rj-r1-CAND-fgwhole	rj	1	CAND	fgwhole	0	None	None	123.965	33	37094336	37094336	0	4	4	369.200	900.000	900.000	True	True	{}
+rj-r1-CAND-offload	rj	1	CAND	offload	0	5.025	0.362	51.324	23	75081341	37680135	37401206	3	3				True	True	{}
+rj-r1-CAND-recall	rj	1	CAND	recall	0	4.612	2.779	42.875	7	37342327	37342327	0	1	1				True	True	{}
+rj-r1-CAND-restore	rj	1	CAND	restore	0	5.563	5.448	49.980	7	37342327	37342327	0	1	1				True	True	{}
+rj-r1-CAND-scrub	rj	1	CAND	scrub	0	2.632	2.811	63.574	10	37489143	37489143	0	4	4				False	True	{}
+rj-r1-CAND-tiermove	rj	1	CAND	tiermove	0	4.766	2.844	42.707	7	37342327	37342327	0	1	1				True	True	{}
+rj-r1-CAND-verifydeep	rj	1	CAND	verifydeep	0	5.687	5.712	137.945	26	75369923	75369923	0	4	4				True	True	{}
+rj-r1-INC-backup	rj	1	INC	backup	0	2.343	0.277	37.684	9	37403513	37402180	1333	5	4				False	True	{}
+rj-r1-INC-fgsparse	rj	1	INC	fgsparse	0	None	None	28.297	97	2473984	2473984	0	1	1	52.000	57.100	62.400	True	True	{}
+rj-r1-INC-fgwhole	rj	1	INC	fgwhole	0	None	None	122.426	33	37094336	37094336	0	4	4	372.500	821.600	821.600	True	True	{}
+rj-r1-INC-offload	rj	1	INC	offload	0	5.831	0.322	48.098	23	75081341	37680135	37401206	2	2				True	True	{}
+rj-r1-INC-recall	rj	1	INC	recall	0	58.936	3.062	21.719	1144	37342327	37342327	0	1	1				True	True	{}
+rj-r1-INC-restore	rj	1	INC	restore	0	60.008	5.770	26.582	1144	37342327	37342327	0	1	1				True	True	{}
+rj-r1-INC-scrub	rj	1	INC	scrub	0	3.959	2.693	27.598	41	37489143	37489143	0	4	4				False	True	{}
+rj-r1-INC-tiermove	rj	1	INC	tiermove	0	6.164	2.810	23.094	38	37342327	37342327	0	1	1				True	True	{}
+rj-r1-INC-verifydeep	rj	1	INC	verifydeep	0	19.159	6.388	100.535	1060	70577908	70577908	0	4	4				True	True	{}
+#rules
+R0 exactness: PASS (117 lanes, 91 with an independent read-back/verify check)
+lane	INC_med	INC_range	INC2_med	CAND_med	CAND_range	speedup	allow	bytes_ratio	rss_inc	rss_cand	p99_inc	p99_cand
+backup	3.885	3.868-4.015	3.992	3.930	3.868-4.004	0.99x	10%	1.000	41	40			PASS
+fgsparse	86.600	86.600-87.500	88.200	87.800	86.500-88.600	0.99x	10%	1.000	29	28	94.9	99.3	PASS
+fgwhole	650.500	646.500-651.700	654.300	655.000	646.300-656.500	0.99x	10%	1.000	125	125	1245.1	1202.3	PASS
+offload	9.520	9.403-9.837	9.501	8.204	8.021-8.205	1.16x	10%	1.000	49	51			PASS
+recall	101.037	100.904-102.553	-	6.426	6.245-6.528	15.72x	10%	1.000	23	43			PASS
+restore	101.761	101.155-101.861	-	7.475	6.865-8.116	13.61x	10%	1.000	29	43			PASS
+scrub	6.198	6.098-6.564	6.412	4.419	3.958-4.615	1.40x	10%	1.000	29	64			PASS
+tiermove	9.083	8.930-10.054	9.187	7.005	6.195-7.064	1.30x	12%	1.000	24	45			PASS
+verifydeep	31.537	31.219-32.936	32.023	9.265	8.804-9.823	3.40x	10%	1.068	100	125			PASS
+R1-R4 at r80: PASS
+r20	backup	INC 1.1107 rc=0 req=9	CAND 1.1316 rc=0 req=9	0.98x
+r20	fgsparse	INC 25.1 rc=0 req=97	CAND 25.6 rc=0 req=97	0.98x
+r20	fgwhole	INC 195.8 rc=0 req=71	CAND 203.0 rc=0 req=70	0.96x
+r20	offload	INC 3.0597 rc=0 req=23	CAND 2.5277 rc=0 req=23	1.21x
+r20	recall	INC 28.4392 rc=0 req=1144	CAND 3.446 rc=0 req=7	8.25x
+r20	restore	INC 29.1651 rc=0 req=1144	CAND 4.27 rc=0 req=7	6.83x
+r20	scrub	INC 2.6022 rc=0 req=41	CAND 1.9444 rc=0 req=10	1.34x
+r20	tiermove	INC 4.0727 rc=0 req=38	CAND 3.4829 rc=0 req=7	1.17x
+r20	verifydeep	INC 10.1091 rc=0 req=1060	CAND 3.8505 rc=0 req=26	2.63x
+rj	backup	INC 2.3431 rc=0 req=9	CAND 2.3351 rc=0 req=9	1.00x
+rj	fgsparse	INC 52.0 rc=0 req=97	CAND 51.7 rc=0 req=97	1.01x
+rj	fgwhole	INC 372.5 rc=0 req=33	CAND 369.2 rc=0 req=33	1.01x
+rj	offload	INC 5.8309 rc=0 req=23	CAND 5.0252 rc=0 req=23	1.16x
+rj	recall	INC 58.9359 rc=0 req=1144	CAND 4.6123 rc=0 req=7	12.78x
+rj	restore	INC 60.0078 rc=0 req=1144	CAND 5.5627 rc=0 req=7	10.79x
+rj	scrub	INC 3.9593 rc=0 req=41	CAND 2.632 rc=0 req=10	1.50x
+rj	tiermove	INC 6.1644 rc=0 req=38	CAND 4.7659 rc=0 req=7	1.29x
+rj	verifydeep	INC 19.1589 rc=0 req=1060	CAND 5.6872 rc=0 req=26	3.37x
+rf	offload	INC 9.7243 rc=0 req=26	CAND 8.3941 rc=0 req=26	1.16x
+rf	recall	INC 117.8143 rc=0 req=1289	CAND 6.6699 rc=0 req=10	17.66x
+rf	verifydeep	INC 36.0735 rc=0 req=1192	CAND 8.879 rc=0 req=31	4.06x
+VERDICT ACCEPT

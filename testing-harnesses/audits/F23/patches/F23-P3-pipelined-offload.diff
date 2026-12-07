@@ -1,0 +1,279 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -44094,6 +44094,9 @@
+ 		return rep, err
+ 	}
+ 	before := rs.snapshot()
++	if remoteOffloadAhead > 0 && !opt.online && len(groups) > 1 {
++		return s.offloadPipelined(ctx, rs, groups, rep, before)
++	}
+ 	for _, g := range groups {
+ 		if err := ctx.Err(); err != nil {
+ 			return rep, err
+@@ -44118,6 +44121,79 @@
+ 	return rep, nil
+ }
+ 
++// remoteOffloadAhead is how many groups an offline offload uploads and reads
++// back ahead of the one it publishes (F23-P3; 0: one group at a time, the
++// pre-F23 order). Publication stays serial and in group order.
++var remoteOffloadAhead = 0
++
++// offloadPipelined overlaps the network legs of consecutive groups: while
++// group i is read back (downlink), group i+1 uploads (uplink). Each group is
++// still uploaded, HEADed and read back in full before anything of it is
++// published, and groups publish one at a time in order. On the first failure
++// the groups staged ahead are cancelled and closed; whatever they uploaded is
++// unreferenced and collected after its grace, as after an interrupted run.
++func (s *Store) offloadPipelined(ctx context.Context, rs *remoteStore, groups [][]offloadMember, rep RemoteOffloadReport, before RemoteStatsSnapshot) (RemoteOffloadReport, error) {
++	type staged struct {
++		st       *offloadStaged
++		verified int64
++		err      error
++		crash    any
++		done     chan struct{}
++	}
++	cctx, cancel := context.WithCancel(ctx)
++	res := make([]*staged, len(groups))
++	next := 0
++	launch := func(upto int) {
++		for ; next < len(groups) && next <= upto; next++ {
++			r := &staged{done: make(chan struct{})}
++			res[next] = r
++			go func(g []offloadMember) {
++				defer close(r.done)
++				defer func() { r.crash = recover() }() // re-raised on the publishing goroutine
++				r.st, r.verified, r.err = s.stageOffload(cctx, rs, g)
++			}(groups[next])
++		}
++	}
++	defer func() {
++		cancel()
++		for _, r := range res {
++			if r != nil {
++				<-r.done
++				if r.st != nil {
++					r.st.close()
++				}
++			}
++		}
++	}()
++	for i := range groups {
++		if err := ctx.Err(); err != nil {
++			return rep, err
++		}
++		launch(i + remoteOffloadAhead)
++		r := res[i]
++		<-r.done
++		if r.crash != nil {
++			cancel()
++			panic(r.crash)
++		}
++		var stubs int64
++		err := r.err
++		if r.st != nil {
++			rep.ObjectBytes += r.st.size
++		}
++		rep.VerifyBytes += r.verified
++		if err == nil {
++			stubs, err = s.publishOffload(r.st, false)
++		}
++		rep.StubBytes += stubs
++		rep.Remote = remoteStatsDelta(rs.snapshot(), before)
++		if err != nil {
++			return rep, err
++		}
++	}
++	return rep, nil
++}
++
+ // errOffloadShared defers an online offload while another process holds the
+ // store open: its view would not know the new stubs.
+ var errOffloadShared = errors.New("remote offload: a shared opener holds the reader lease; deferred")
+@@ -44135,20 +44211,50 @@
+ // offloadObject uploads one group as one object, verifies it, and publishes
+ // each member's sidecar and stub.
+ func (s *Store) offloadObject(ctx context.Context, rs *remoteStore, g []offloadMember, online bool) (size, verified, stubs int64, err error) {
++	st, verified, err := s.stageOffload(ctx, rs, g)
++	if st != nil {
++		defer st.close()
++		size = st.size
++	}
++	if err != nil {
++		return size, verified, 0, err
++	}
++	stubs, err = s.publishOffload(st, online)
++	return size, verified, stubs, err
++}
++
++// offloadStaged is one group uploaded and read back, not yet published: the
++// open member files, their places in the object and its key and SHA-256.
++type offloadStaged struct {
++	g       []offloadMember
++	files   []*os.File
++	members []remoteBundleMember
++	size    int64
++	sum     string
++	key     string
++}
++
++func (st *offloadStaged) close() {
++	for _, f := range st.files {
++		f.Close()
++	}
++}
++
++// stageOffload uploads one group as one object and verifies it by reading it
++// back. Nothing local changes: an object staged but never published is an
++// orphan that remote collect deletes after its grace.
++func (s *Store) stageOffload(ctx context.Context, rs *remoteStore, g []offloadMember) (st *offloadStaged, verified int64, err error) {
+ 	var readers []io.Reader
+-	var files []*os.File
+-	defer func() {
+-		for _, f := range files {
+-			f.Close()
+-		}
+-	}()
++	st = &offloadStaged{g: g}
++	var size int64
+ 	members := make([]remoteBundleMember, len(g))
++	st.members = members
+ 	for i, m := range g {
+ 		f, err := os.Open(m.info.path)
+ 		if err != nil {
+-			return 0, 0, 0, err
++			return st, 0, err
+ 		}
+-		files = append(files, f)
++		st.files = append(st.files, f)
+ 		readers = append(readers, io.NewSectionReader(f, 0, m.info.size))
+ 		members[i] = remoteBundleMember{ID: m.info.id, Offset: size, Size: m.info.size}
+ 		size += m.info.size
+@@ -44156,7 +44262,7 @@
+ 	if len(g) > 1 {
+ 		trailer, err := json.Marshal(remoteBundleTrailer{Members: members})
+ 		if err != nil {
+-			return 0, 0, 0, err
++			return st, 0, err
+ 		}
+ 		trailer = binary.LittleEndian.AppendUint64(trailer, uint64(len(trailer)))
+ 		trailer = append(trailer, remoteBundleMagic...)
+@@ -44164,56 +44270,65 @@
+ 		size += int64(len(trailer))
+ 	}
+ 	// The object's SHA-256 names a bundle; a single pack keeps its id.
++	st.size = size
+ 	h := sha256.New()
+ 	if _, err := io.Copy(h, io.MultiReader(readers...)); err != nil {
+-		return size, 0, 0, err
++		return st, 0, err
+ 	}
+ 	sum := hex.EncodeToString(h.Sum(nil))
+ 	key := "packs/" + g[0].info.id + packFileSuffix
+ 	if len(g) > 1 {
+ 		key = "bundles/" + sum + remoteBundleSuffix
+ 	}
++	st.sum, st.key = sum, key
+ 	for _, r := range readers {
+ 		r.(io.Seeker).Seek(0, io.SeekStart)
+ 	}
+ 	fireTestHook(hookRemoteBeforeUpload)
+ 	if err := rs.upload(ctx, key, io.MultiReader(readers...), size); err != nil {
+-		return size, 0, 0, err
++		return st, 0, err
+ 	}
+ 	fireTestHook(hookRemoteAfterUpload)
+ 	// Verification reads the stored object back; neither the ETag nor the
+ 	// endpoint's own checksum stands in for it.
+ 	if got, err := rs.head(ctx, key); err != nil || got != size {
+-		return size, 0, 0, fmt.Errorf("remote: %s is %d bytes after upload, want %d (%v)", key, got, size, err)
++		return st, 0, fmt.Errorf("remote: %s is %d bytes after upload, want %d (%v)", key, got, size, err)
+ 	}
+ 	var vh hash.Hash
+ 	if err := rs.stream(ctx, key, size, func() io.Writer { vh = sha256.New(); return vh }); err != nil {
+-		return size, size, 0, err
++		return st, size, err
+ 	}
+ 	if hex.EncodeToString(vh.Sum(nil)) != sum {
+-		return size, size, 0, fmt.Errorf("remote: %s read back with a different SHA-256; nothing was published", key)
++		return st, size, fmt.Errorf("remote: %s read back with a different SHA-256; nothing was published", key)
+ 	}
+ 	fireTestHook(hookRemoteVerified)
++	return st, size, nil
++}
++
++// publishOffload publishes each member of a staged group: its sidecar, then
++// its stub in place of the pack.
++func (s *Store) publishOffload(st *offloadStaged, online bool) (stubs int64, err error) {
++	g, files, members, size, sum, key := st.g, st.files, st.members, st.size, st.sum, st.key
+ 	if online {
+ 		lease := s.tryReaderLease()
+ 		if lease == nil {
+-			return size, size, 0, errOffloadShared // the object is collected after its grace
++			return 0, errOffloadShared // the object is collected after its grace
+ 		}
+ 		defer lease.release()
+ 	}
+ 	if err := s.ensureFeature(remotePackFeature); err != nil {
+-		return size, size, 0, err
++		return 0, err
+ 	}
+ 	dir := tierPackDir(s.root, tierCold)
+ 	for i, m := range g {
+ 		id, err := readPackIndexIdentity(files[i], m.info.size)
+ 		if err != nil {
+-			return size, size, stubs, err
++			return stubs, err
+ 		}
+ 		// The read index comes from the local bytes, which must hash to the pack's id.
+ 		ri, err := buildRemoteReadIndex(files[i], m.info.size, m.info.id, members[i].Offset)
+ 		if err != nil {
+-			return size, size, stubs, err
++			return stubs, err
+ 		}
+ 		if !remoteReadIndexBuild {
+ 			ri = nil
+@@ -44228,20 +44343,20 @@
+ 		}
+ 		data, err := json.Marshal(side)
+ 		if err != nil {
+-			return size, size, stubs, err
++			return stubs, err
+ 		}
+ 		if err := writeFileDurable(tierTmpDir(s.root, tierCold), remoteSidecarPath(m.info.path), data); err != nil {
+-			return size, size, stubs, err
++			return stubs, err
+ 		}
+ 		fireTestHook(hookRemoteAfterSidecar)
+ 		stub, err := writeRemoteStub(tierTmpDir(s.root, tierCold), files[i], side, ri)
+ 		if err != nil {
+-			return size, size, stubs, err
++			return stubs, err
+ 		}
+ 		body := &remoteBody{root: s.root, side: side}
+ 		if err := checkRemoteStub(stub, body, id); err != nil {
+ 			os.Remove(stub)
+-			return size, size, stubs, err
++			return stubs, err
+ 		}
+ 		// The body is registered first: whichever file an open finds, the pack
+ 		// or its stub, reads as the pack (registerRemoteDir keeps it).
+@@ -44252,15 +44367,15 @@
+ 		if err != nil {
+ 			unregisterRemoteBody(m.info.path)
+ 			os.Remove(stub)
+-			return size, size, stubs, err
++			return stubs, err
+ 		}
+ 		fireTestHook(hookRemoteAfterStub)
+ 		if err := syncDir(dir); err != nil {
+-			return size, size, stubs, err
++			return stubs, err
+ 		}
+ 		stubs += allocatedBytes(m.info.path)
+ 	}
+-	return size, size, stubs, nil
++	return stubs, nil
+ }
+ 
+ // writeRemoteStub stages the sparse stub of the pack open as src: the stub
