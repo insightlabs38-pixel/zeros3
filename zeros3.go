@@ -13210,14 +13210,18 @@ func trainPackDict(recs [][]byte) []byte {
 // strongest strings sit nearest the data and every suffix is itself a
 // dictionary of the strongest segments. Deterministic; nil under 1 KiB.
 func coverPackDict(recs [][]byte, budget int) []byte {
-	dict, _ := coverPackDictCuts(recs, budget)
+	dict, _ := coverPackDictShared(recs, budget, 0)
 	return dict
 }
 
-// coverPackDictCuts is coverPackDict that also returns, under
-// coverSharedWindows, the offsets in the dictionary where its shared runs
-// start: a suffix cut anywhere else would split a window (nil otherwise).
-func coverPackDictCuts(recs [][]byte, budget int) ([]byte, []int) {
+// coverPackDictShared is coverPackDict restricted to shared content when
+// holders > 0 (DF51 lifetime-aware selection): only d-mers that holders
+// sample records hold score, and only runs made of whole ctxCoverWindow-byte
+// windows that holders records hold enter the dictionary, so a later keep
+// (liveCovered) survives the death of any holders-1 of them. It also returns
+// the offsets where those runs start: a suffix cut elsewhere would split a
+// window (nil when holders is 0).
+func coverPackDictShared(recs [][]byte, budget, holders int) ([]byte, []int) {
 	const k, d = 1024, 8
 	hbits := 20
 	if budget > packDictMaxBytes {
@@ -13248,13 +13252,13 @@ func coverPackDictCuts(recs [][]byte, budget int) ([]byte, []int) {
 		}
 		buf = append(buf, r...)
 	}
-	// shared, when set (DF51 lifetime-aware selection), marks every byte of buf
-	// that lies in a ctxCoverWindow-byte window two or more sample records hold
-	// (by hash; the keep-time live-cover check stays exact). Only such runs
-	// enter the dictionary, and only d-mers two records hold score.
+	// runs, when holders > 0, cuts a selected segment to its windows that
+	// holders sample records hold by a small hash table (collisions over-count;
+	// refineSharedRuns re-checks with 64-bit hashes, and keeping the
+	// dictionary later still needs liveCovered's exact check).
 	var runs func([]byte) [][]byte
 	var cuts []int
-	if coverSharedWindows {
+	if holders > 0 {
 		const w = ctxCoverWindow
 		hw := func(b []byte) uint32 {
 			return uint32((binary.LittleEndian.Uint64(b)*0x9E3779B97F4A7C15^binary.LittleEndian.Uint64(b[8:])*0xC2B2AE3D27D4EB4F)>>(64-hbits))
@@ -13273,7 +13277,7 @@ func coverPackDictCuts(recs [][]byte, budget int) ([]byte, []int) {
 		runs = func(s []byte) (out [][]byte) {
 			mark := make([]bool, len(s))
 			for i := 0; i+w <= len(s); i++ {
-				if f16[hw(s[i:])] >= uint16(coverMinHolders) {
+				if f16[hw(s[i:])] >= uint16(holders) {
 					for j := i; j < i+w; j++ {
 						mark[j] = true
 					}
@@ -13292,7 +13296,7 @@ func coverPackDictCuts(recs [][]byte, budget int) ([]byte, []int) {
 			return out
 		}
 		for h, f := range freq {
-			if f < uint16(coverMinHolders) {
+			if f < uint16(holders) {
 				freq[h] = 0
 			}
 		}
@@ -13303,7 +13307,11 @@ func coverPackDictCuts(recs [][]byte, budget int) ([]byte, []int) {
 	tail := budget
 	epochs := max(1, budget/k)
 	size := max(k, len(buf)/epochs)
-	for pass := 0; pass < 4 && tail > 0; pass++ {
+	passes := 4
+	if holders > 0 {
+		passes = 8 // shared runs are shorter than segments
+	}
+	for pass := 0; pass < passes && tail > 0; pass++ {
 		for e := 0; e < epochs && tail > 0; e++ {
 			lo, hi := e*size, min(len(buf), (e+1)*size)
 			if hi-lo < k {
@@ -13362,17 +13370,17 @@ func coverPackDictCuts(recs [][]byte, budget int) ([]byte, []int) {
 	}
 	slices.Sort(cuts)
 	if cuts != nil {
-		return refineSharedRuns(dict[tail:], cuts, recs)
+		return refineSharedRuns(dict[tail:], cuts, recs, holders)
 	}
 	return dict[tail:], cuts
 }
 
 // refineSharedRuns keeps only the windows of dict's runs (cuts: run starts)
-// that two or more of recs hold by a 64-bit window hash (DF51): the selection's
+// that holders of recs hold by a 64-bit window hash (DF51): the selection's
 // small table over-counts by collision. Runs are re-cut where a window drops,
 // and runs shorter than two windows are dropped. Still a heuristic: keeping
 // the dictionary later needs liveCovered's exact check.
-func refineSharedRuns(dict []byte, cuts []int, recs [][]byte) ([]byte, []int) {
+func refineSharedRuns(dict []byte, cuts []int, recs [][]byte, holders int) ([]byte, []int) {
 	const w = ctxCoverWindow
 	h64 := func(b []byte) uint64 {
 		x := binary.LittleEndian.Uint64(b)*0x9E3779B97F4A7C15 ^ binary.LittleEndian.Uint64(b[8:])*0xC2B2AE3D27D4EB4F
@@ -13408,7 +13416,7 @@ func refineSharedRuns(dict []byte, cuts []int, recs [][]byte) ([]byte, []int) {
 		run := dict[a:ends[r]]
 		mark := make([]bool, len(run))
 		for i := 0; i+w <= len(run); i++ {
-			if seen[h64(run[i:])].n >= int32(coverMinHolders) {
+			if seen[h64(run[i:])].n >= int32(holders) {
 				for j := i; j < i+w; j++ {
 					mark[j] = true
 				}
@@ -13577,21 +13585,24 @@ func selectNativeDictKeep(batch []compactCandidate, read func([32]byte) ([]byte,
 	if top > packDictMaxBytes {
 		sample = min(32<<20, max(4<<20, 64*top))
 	}
-	full, cuts := coverPackDictCuts(nativeDictSample(batch, read, sample), top)
+	recs := nativeDictSample(batch, read, sample)
+	full := coverPackDict(recs, top)
 	var more []*packDict
 	last := 0
 	for _, size := range []int{packDictMaxBytes, 64 << 10, 128 << 10, nativeDictMaxBytes} {
-		size = min(size, len(full))
-		if cuts != nil {
-			// the largest suffix no longer than size that starts a shared run
-			i, _ := slices.BinarySearch(cuts, len(full)-size)
-			size = 0
-			if i < len(cuts) {
-				size = len(full) - cuts[i]
-			}
-		}
-		if size >= 1<<10 && size > last {
+		if size = min(size, len(full)); size >= 1<<10 && size > last {
 			more, last = append(more, newNativeDict(full[len(full)-size:], batch)), size
+		}
+	}
+	// The lifetime candidate (DF51): a selection from content coldDictHolders
+	// sample records share, so a later carry can keep it through deletions.
+	var shared *packDict
+	if coldDictHolders > 0 {
+		if sh, _ := coverPackDictShared(recs, top, coldDictHolders); len(sh) >= 1<<10 {
+			if shared = newNativeDict(sh, batch); shared != nil && slices.ContainsFunc(append(more, cands...), func(d *packDict) bool { return d != nil && d.sha == shared.sha }) {
+				shared = nil
+			}
+			more = append(more, shared)
 		}
 	}
 	wg.Wait()
@@ -13624,6 +13635,16 @@ func selectNativeDictKeep(batch []compactCandidate, read func([32]byte) ([]byte,
 		}
 		if net > bestNet {
 			best, bestNet = d, net
+		}
+	}
+	// The lifetime candidate wins over a fresh selection that saves at most
+	// 1/coldDictSlack of the batch's estimated coded size more than it does: a
+	// bounded first-pass price for a dictionary later carries can keep.
+	if shared != nil && best != nil && best != shared && best != keep {
+		bi, si := slices.Index(cands, best), slices.Index(cands, shared)
+		est := costs[bi]*blocks/n + 2*int64(len(best.stream))
+		if net := (costs[0]-costs[si])*blocks/n - 2*int64(len(shared.stream)); net > 0 && bestNet-net <= est/coldDictSlack {
+			best, bestNet = shared, net
 		}
 	}
 	if df51Debug {
@@ -36813,7 +36834,10 @@ func (cc *coldCarry) keepDict(batch []compactCandidate, read func([32]byte) ([]b
 		return nil, false
 	}
 	// A kept dictionary must be a function of live content (DF47, liveCovered).
-	if d != nil && !cc.liveCovered(d.data, cc.recs, best, batch, cc.dicts[best].v) {
+	// The dead-first screen refuses any window a dead record holds; a
+	// dictionary selected from shared content (DF51) holds dead records'
+	// windows by design, so with coldDictHolders the exact check alone decides.
+	if d != nil && !cc.liveCovered(d.data, cc.recs, best, batch, cc.dicts[best].v, deadScreen && coldDictHolders == 0) {
 		return nil, false
 	}
 	// A family that kept more than 3/5 of its source packs' data keeps their
@@ -36919,13 +36943,15 @@ func (cc *coldCarry) decodeCarried(r coldCarryRec, payload []byte, v packDictVal
 // in experiments that measure what DF46's unchecked keep cost.
 var liveCoverCheck = true
 
-// coverSharedWindows selects cold dictionaries from shared content only (DF51
-// lifetime-aware COVER): see coverPackDict.
-var coverSharedWindows = false
+// coldDictHolders is how many distinct sample records must hold every window
+// of a cold (LZRC) pack dictionary's COVER selection (DF51,
+// coverPackDictShared); 0 selects as DF33 did. A variable for research arms.
+var coldDictHolders = 0
 
-// coverMinHolders is how many distinct sample records must hold a window for
-// coverSharedWindows to admit it.
-var coverMinHolders = 2
+// coldDictSlack bounds the lifetime candidate's first-pass price: it may save
+// up to 1/coldDictSlack of the batch's estimated coded size less than the best
+// fresh candidate (selectNativeDictKeep).
+var coldDictSlack int64 = 100
 
 // deadScreen enables liveCovered's dead-first refusal screen (DF47).
 var deadScreen = true
@@ -37030,7 +37056,7 @@ func (cc *coldCarry) keepPreset(batch []compactCandidate) *packDict {
 	if d == nil || slices.ContainsFunc(batch, func(c compactCandidate) bool { return c.sum == d.sha || c.sum == d.copySHA }) {
 		return nil
 	}
-	if !cc.liveCovered(d.data, cc.prec, best, batch, packDictValue{data: d.data}) {
+	if !cc.liveCovered(d.data, cc.prec, best, batch, packDictValue{data: d.data}, deadScreen) {
 		return nil
 	}
 	return d
@@ -37102,7 +37128,7 @@ func (cc *coldCarry) listDead(key [32]byte, es []packEntry, live *liveSet, open 
 // batch is: a kept context could otherwise hold bytes of records deleted since
 // it was chosen, and keeping it would retain them past their pack. The checked
 // payloads' digests let transport skip a second decode. False counts a refusal.
-func (cc *coldCarry) liveCovered(ctx []byte, recs map[[32]byte]coldCarryRec, key [32]byte, batch []compactCandidate, v packDictValue) bool {
+func (cc *coldCarry) liveCovered(ctx []byte, recs map[[32]byte]coldCarryRec, key [32]byte, batch []compactCandidate, v packDictValue, screen bool) bool {
 	var todo []coldCarryRec
 	for _, c := range batch {
 		if r, ok := recs[c.sum]; ok && r.dict == key {
@@ -37117,7 +37143,7 @@ func (cc *coldCarry) liveCovered(ctx []byte, recs map[[32]byte]coldCarryRec, key
 	// source packs holds is refused at once -- usually the context sampled that
 	// record -- without decoding the live family. A false refusal only costs the
 	// keep; acceptance below still needs the full live check.
-	if dead := cc.dead[key]; len(dead) > 0 && deadScreen {
+	if dead := cc.dead[key]; len(dead) > 0 && screen {
 		var hit atomic.Bool
 		parallelFor(len(dead), maintWorkers(), 8, func(i int) {
 			if hit.Load() {

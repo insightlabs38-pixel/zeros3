@@ -18,11 +18,11 @@ func init() {
 	if os.Getenv("F16_NOGUARD") == "1" {
 		liveCoverCheck = false
 	}
-	if os.Getenv("F16_SHARED") == "1" {
-		coverSharedWindows = true
+	if n, _ := strconv.Atoi(os.Getenv("F16_HOLDERS")); n >= 0 && os.Getenv("F16_HOLDERS") != "" {
+		coldDictHolders = n
 	}
-	if n, _ := strconv.Atoi(os.Getenv("F16_HOLDERS")); n > 0 {
-		coverMinHolders = n
+	if n, _ := strconv.Atoi(os.Getenv("F16_SLACK")); n > 0 {
+		coldDictSlack = int64(n)
 	}
 	if os.Getenv("F16_NOSCREEN") == "1" {
 		deadScreen = false

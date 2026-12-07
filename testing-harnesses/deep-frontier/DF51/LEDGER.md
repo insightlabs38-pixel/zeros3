@@ -11,3 +11,5 @@
 - 2026-12-07T21:34:24Z checkpoint (lifetime-aware COVER knob: windows held by >= h sample records, exact 64-bit refinement;
   dev2 gnet h4 kept 4/5 cold dicts vs 0/5 incumbent, +1.5-2% alloc; dead-first screen refuses every shared dict)
   lease until 2026-12-07T22:19:24Z
+- 2026-12-07T21:43:42Z checkpoint (dev3 shared-only h3/h4: gnet CPU 0.64-0.72 at +2-3% bytes, synth +24-28% bytes -> rejected
+  as default; bounded-slack lifetime candidate built; dev4 running) lease until 2026-12-07T22:28:42Z
