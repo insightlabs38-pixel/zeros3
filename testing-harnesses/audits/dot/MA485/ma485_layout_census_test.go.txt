@@ -1,0 +1,51 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"path/filepath"
+	"testing"
+	"unsafe"
+)
+
+func TestMA485LayoutCensus(t *testing.T) {
+	files := append([]string(nil), ma465Files...)
+	for _, w := range []int{16, 128, 1024} {
+		files = append(files, fmt.Sprintf("parquetz3/wide-%d-i32.parquet", w))
+	}
+	for _, f := range files {
+		t.Run(filepath.Base(f), func(t *testing.T) {
+			want, raw, r, get, lim := ma465Build(t, f)
+			var out bytes.Buffer
+			e := repPQDecode(&out, raw, get, lim)
+			if e != nil || !bytes.Equal(out.Bytes(), want) {
+				t.Fatalf("exact whole: %v", e)
+			}
+			pages, layouts, levels, widths, values, deltas := 0, 0, 0, 0, 0, 0
+			for _, s := range r.Segs {
+				if s.Page == nil {
+					continue
+				}
+				pages++
+				p := s.Lay
+				if p.LvlExpl || p.ValExpl || p.ValWidth || len(p.Delta) != 0 {
+					layouts++
+				}
+				if p.LvlExpl {
+					levels++
+				}
+				if p.ValExpl {
+					values++
+				}
+				if p.ValWidth {
+					widths++
+				}
+				if len(p.Delta) != 0 {
+					deltas++
+				}
+			}
+			t.Logf("MA485 columns=%d segments=%d pages=%d optional=%d levels=%d width=%d values=%d delta=%d segment_B=%d layout_B=%d",
+				len(r.Cols), len(r.Segs), pages, layouts, levels, widths, values, deltas, unsafe.Sizeof(repPQSeg{}), unsafe.Sizeof(repPQlayout{}))
+		})
+	}
+}

@@ -1,0 +1,62 @@
+=== RUN   TestMA483FixedPhysicalCPU
+=== RUN   TestMA483FixedPhysicalCPU/16
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=16 repeat=0 count=24 cpu_ns=95416 wall_ns=83301 alloc_B=311965 allocs=306
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=16 repeat=1 count=24 cpu_ns=179750 wall_ns=158299 alloc_B=311965 allocs=306
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=16 repeat=2 count=24 cpu_ns=67208 wall_ns=66207 alloc_B=311965 allocs=306
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=16 repeat=3 count=24 cpu_ns=78250 wall_ns=78230 alloc_B=311967 allocs=306
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=16 repeat=4 count=24 cpu_ns=51333 wall_ns=50808 alloc_B=311965 allocs=306
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=16 repeat=5 count=24 cpu_ns=60291 wall_ns=60291 alloc_B=311965 allocs=306
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=16 repeat=6 count=24 cpu_ns=58208 wall_ns=58251 alloc_B=311965 allocs=306
+=== RUN   TestMA483FixedPhysicalCPU/128
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=128 repeat=0 count=24 cpu_ns=126916 wall_ns=127435 alloc_B=393005 allocs=551
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=128 repeat=1 count=24 cpu_ns=148250 wall_ns=148280 alloc_B=393005 allocs=551
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=128 repeat=2 count=24 cpu_ns=94875 wall_ns=93859 alloc_B=393005 allocs=551
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=128 repeat=3 count=24 cpu_ns=93666 wall_ns=94444 alloc_B=393005 allocs=551
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=128 repeat=4 count=24 cpu_ns=85375 wall_ns=85393 alloc_B=393005 allocs=551
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=128 repeat=5 count=24 cpu_ns=94500 wall_ns=94516 alloc_B=393005 allocs=551
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=128 repeat=6 count=24 cpu_ns=100416 wall_ns=99649 alloc_B=393005 allocs=551
+=== RUN   TestMA483FixedPhysicalCPU/1024
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=1024 repeat=0 count=24 cpu_ns=575166 wall_ns=592908 alloc_B=1041365 allocs=2343
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=1024 repeat=1 count=24 cpu_ns=596166 wall_ns=593521 alloc_B=1041365 allocs=2343
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=1024 repeat=2 count=24 cpu_ns=441375 wall_ns=440194 alloc_B=1041365 allocs=2343
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=1024 repeat=3 count=24 cpu_ns=439000 wall_ns=437974 alloc_B=1041365 allocs=2343
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=1024 repeat=4 count=24 cpu_ns=401375 wall_ns=400253 alloc_B=1041365 allocs=2343
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=1024 repeat=5 count=24 cpu_ns=416625 wall_ns=415790 alloc_B=1041365 allocs=2343
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=1024 repeat=6 count=24 cpu_ns=394583 wall_ns=393399 alloc_B=1041365 allocs=2343
+--- PASS: TestMA483FixedPhysicalCPU (0.19s)
+    --- PASS: TestMA483FixedPhysicalCPU/16 (0.02s)
+    --- PASS: TestMA483FixedPhysicalCPU/128 (0.03s)
+    --- PASS: TestMA483FixedPhysicalCPU/1024 (0.13s)
+PASS
+ok  	zeros3	0.198s
+=== RUN   TestMA483FixedPhysicalCPU
+=== RUN   TestMA483FixedPhysicalCPU/16
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=16 repeat=0 count=24 cpu_ns=94666 wall_ns=93981 alloc_B=311967 allocs=306
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=16 repeat=1 count=24 cpu_ns=163625 wall_ns=163188 alloc_B=311965 allocs=306
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=16 repeat=2 count=24 cpu_ns=78708 wall_ns=77733 alloc_B=311965 allocs=306
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=16 repeat=3 count=24 cpu_ns=66958 wall_ns=66980 alloc_B=311965 allocs=306
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=16 repeat=4 count=24 cpu_ns=72000 wall_ns=72009 alloc_B=311965 allocs=306
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=16 repeat=5 count=24 cpu_ns=65208 wall_ns=65236 alloc_B=311965 allocs=306
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=16 repeat=6 count=24 cpu_ns=60916 wall_ns=60921 alloc_B=311965 allocs=306
+=== RUN   TestMA483FixedPhysicalCPU/128
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=128 repeat=0 count=24 cpu_ns=94500 wall_ns=94496 alloc_B=393005 allocs=551
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=128 repeat=1 count=24 cpu_ns=131250 wall_ns=130495 alloc_B=393005 allocs=551
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=128 repeat=2 count=24 cpu_ns=90208 wall_ns=90205 alloc_B=393005 allocs=551
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=128 repeat=3 count=24 cpu_ns=92208 wall_ns=92644 alloc_B=393005 allocs=551
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=128 repeat=4 count=24 cpu_ns=96791 wall_ns=96018 alloc_B=393005 allocs=551
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=128 repeat=5 count=24 cpu_ns=92291 wall_ns=92746 alloc_B=393005 allocs=551
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=128 repeat=6 count=24 cpu_ns=88375 wall_ns=88385 alloc_B=393005 allocs=551
+=== RUN   TestMA483FixedPhysicalCPU/1024
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=1024 repeat=0 count=24 cpu_ns=477583 wall_ns=480848 alloc_B=1041365 allocs=2343
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=1024 repeat=1 count=24 cpu_ns=403875 wall_ns=403093 alloc_B=1041365 allocs=2343
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=1024 repeat=2 count=24 cpu_ns=349041 wall_ns=348203 alloc_B=1041365 allocs=2343
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=1024 repeat=3 count=24 cpu_ns=354958 wall_ns=353947 alloc_B=1041365 allocs=2343
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=1024 repeat=4 count=24 cpu_ns=340791 wall_ns=340817 alloc_B=1041365 allocs=2343
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=1024 repeat=5 count=24 cpu_ns=364416 wall_ns=363837 alloc_B=1041365 allocs=2343
+    ma483_physical_cpu_linux_test.go:59: MA483 cols=1024 repeat=6 count=24 cpu_ns=410750 wall_ns=409688 alloc_B=1041365 allocs=2343
+--- PASS: TestMA483FixedPhysicalCPU (0.15s)
+    --- PASS: TestMA483FixedPhysicalCPU/16 (0.02s)
+    --- PASS: TestMA483FixedPhysicalCPU/128 (0.03s)
+    --- PASS: TestMA483FixedPhysicalCPU/1024 (0.10s)
+PASS
+ok  	zeros3	0.160s

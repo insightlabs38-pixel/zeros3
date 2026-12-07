@@ -1,0 +1,3 @@
+# MA485: census the cost of inline optional page layout
+
+**Active.** Before changing the generic recipe data structure, measure where its inline page-layout state is non-empty. Check the 11 existing native producer fixtures and the known 16/128/1,024-column controls, and each whole-file reconstruction byte for byte. Record actual segment/layout sizes and the prevalence of explicit level/value runs, dictionary widths, and Delta Length Byte Array details. Only propose out-of-line layout if savings survive real producer variation and do not add substantial regressions for dense optional layouts. No format or cache changes in the census. Copy the test into the selected MA479 native scratch with the existing MA465 fixture helper.
