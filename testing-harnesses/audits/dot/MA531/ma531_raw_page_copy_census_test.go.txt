@@ -1,0 +1,89 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"os"
+	"path/filepath"
+	"sort"
+	"testing"
+)
+
+func TestMA531RawPageCopyCensus(t *testing.T) {
+	har, gi := os.Getenv("MA492_DATA"), os.Getenv("MA495_DATA")
+	if har == "" || gi == "" {
+		t.Skip("require two actual writer inputs")
+	}
+	for _, file := range []string{
+		filepath.Join(har, "har-16-uncompressed.parquet"),
+		filepath.Join(har, "har-128-uncompressed.parquet"),
+		filepath.Join(har, "har-561-uncompressed.parquet"),
+		filepath.Join(har, "har-128-zstd.parquet"),
+		filepath.Join(gi, "gisette-256-none-v2.parquet"),
+		filepath.Join(gi, "gisette-1024-none-v2.parquet"),
+		"testing-harnesses/z3/parquetz3/testdata/pa_none_plain.parquet",
+		"testing-harnesses/z3/parquetz3/testdata/pa_snappy_v1.parquet",
+	} {
+		t.Run(filepath.Base(file), func(t *testing.T) {
+			raw, e := os.ReadFile(file)
+			mustOK(t, e)
+			l := newAuthLab(t)
+			l.put("probe", raw)
+			root, _, e := l.s.repConstructAt(l.man("probe"), nil, nil, 0, true)
+			mustOK(t, e)
+			src := l.s.newRepSource(root.Descs, nil)
+			defer src.close()
+			c, e := (&repEnv{Src: src, Limits: repProdLimits}).open(root.Rep)
+			mustOK(t, e)
+			if c.Rep.Kind != repKindParquet {
+				t.Fatal("not native Parquet")
+			}
+			rec, e := repSCparquetReadRecipe(c)
+			mustOK(t, e)
+			for _, n := range []int64{1024, 4096, 8192, 65536} {
+				var saved []int64
+				var candidateCalls, fullCalls, otherCalls, rawFull, rawOverlap int64
+				for i := 0; i < 64; i++ {
+					end := int64(len(raw)) - n
+					off := int64(i*104729) % (end + 1)
+					if i == 1 {
+						off = end
+					} else if i == 2 {
+						off = end / 2
+					}
+					var b bytes.Buffer
+					_, e = repPQdecodeRange(&b, rec, c.structuredGet, off, n, repStructuredParquetLimits())
+					mustOK(t, e)
+					if !bytes.Equal(b.Bytes(), raw[off:off+n]) {
+						t.Fatal("source range differs")
+					}
+					first := sort.Search(len(rec.Segs), func(j int) bool { return rec.Segs[j].Off+rec.Segs[j].Total > off })
+					size := int64(0)
+					for j := first; j < len(rec.Segs) && rec.Segs[j].Off < off+n; j++ {
+						x := &rec.Segs[j]
+						if x.Total == 0 {
+							continue
+						}
+						num := min(x.Off+x.Total, off+n) - max(x.Off, off)
+						if (x.Kind != repPQSegData && x.Kind != repPQSegDict) || x.Comp != repPQCompNone {
+							otherCalls++
+							continue
+						}
+						if x.Total == num {
+							fullCalls++
+							continue
+						}
+						candidateCalls++
+						rawFull += x.Total
+						rawOverlap += num
+						size += x.Total - num
+					}
+					saved = append(saved, size)
+				}
+				sort.Slice(saved, func(i, j int) bool { return saved[i] < saved[j] })
+				t.Logf("MA531 input=%x root=%x recipe=%x name=%s request=%d exact=64 partialRaw=%d fullRaw=%d other=%d rawFullB=%d overlapB=%d p50PotentialB=%d p95PotentialB=%d",
+					sha256.Sum256(raw), root.Rep, sha256.Sum256(c.Rep.Recipe), filepath.Base(file), n, candidateCalls, fullCalls, otherCalls, rawFull, rawOverlap, saved[31], saved[60])
+			}
+		})
+	}
+}

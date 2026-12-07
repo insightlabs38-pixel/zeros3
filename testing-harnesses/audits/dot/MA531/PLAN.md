@@ -1,0 +1,5 @@
+# MA531: price exact raw partial-page assembly before implementing a cut
+
+Return to the physical range coverage ledger and the deferred DF50-PQ-RAW-WRITE idea. MA465 already made full uncompressed assembly cheaper; this asks whether assembling the untouched tail of a partly read raw page is still large enough to matter. On the MA519 pin, touch only file slices; verify exact unchanged native replay while measuring actual overlapping plain data/dictionary segments and their full versus consumed bytes. Account for complete touched pages separately from possible partial savings. Do not extrapolate raw geometry to compressed payloads.
+
+Use eight actual DuckDB and PyArrow files, four widths of range, and 64 exact ranges per cell. If an important short class retains a meaningful unused allocation, a later prototype must still validate every touched page and reproduce the writer's original per-segment call/error order; it would assemble an owned selected overlap only, not infer logical values from the output interval. No source patch or storage claim in this census.
