@@ -1,0 +1,6 @@
+# LR244: paid reuse of older-release dictionaries
+**Active checkpoint; no results yet.** LR243 used a fixed prefix from the same archive and found that little of the smaller-frame gain survived dictionary charges. Test whether bytes already retained from a prior version change that economics on real release pairs. This tests plain re-encoding with libzstd, not storage of an original compressed object or an integration proposal.
+
+Use only the releases with hashes in raw/releases.sha256 (MA455 and LR241 document sources and curl signature verification). Decompress the first 3 MiB of each into family-old.tar and family-new.tar. Check raw/input.sha256. Run base_dictionary.py on that input directory using libzstd 1.5.7.
+
+At 4/16/64/256 KiB, compare independent frames, a fixed one-time template from the old archive, and a deterministically relative-position 16 KiB prior-version slice. A frame with no net compression benefit does not depend on a dictionary; account for one mode byte per index entry in each dictionary variant. Validate 512 exact 4 KiB ranges per cell and all frames. Charge cold dependency bytes from all touched 64 KiB prior compressed frames, deduplicated within one request; separately charge the union if the prior archive expires. Model warm vs cold; make no service timing, compressed-byte-identity, or durable cache claim.
