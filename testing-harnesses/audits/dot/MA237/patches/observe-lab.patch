@@ -1,0 +1,22 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -59372,6 +59372,9 @@
+ 	return l, r, nil
+ }
+ func snapshotPagedSummary177(s *Store, raw []byte, c *snapshotPageCache177) (snapshotSummary, error) {
++	return snapshotPagedSummaryObserved237(s, raw, c, nil)
++}
++func snapshotPagedSummaryObserved237(s *Store, raw []byte, c *snapshotPageCache177, note func([32]byte)) (snapshotSummary, error) {
+ 	var empty snapshotSummary
+ 	if !slices.Contains(s.formatSnapshot().Features, snapshotPagesFeature) {
+ 		return empty, fmt.Errorf("%w: missing snapshot page format marker", errSnapshotCorrupt)
+@@ -59390,6 +59393,9 @@
+ 	var spans [][]byte
+ 	n, _, e := walkMetadataTreeHooks177(i.root, func(sha [32]byte) ([]byte, error) {
+ 
++		if note != nil {
++			note(sha)
++		}
+ 		path := filepath.Join(dir, hex.EncodeToString(sha[:]))
+ 		// Tree decoding owns keys, strings and row fields before it
+ 		// visits a child. The next read may reuse the raw page scratch.

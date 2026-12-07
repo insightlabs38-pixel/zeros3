@@ -36,3 +36,10 @@ DF46 coverage, findings, patches and research shards.
   admission. Apply [selected.patch](MA229/patches/selected.patch)
   after MA227. Exact cumulative source SHA-256:
   `174668e88d9638b893886ef5ab714ee67d204c279d5d0c57a273498ea493cadf`.
+
+- **MA237** projects the verified page union for the ordinary
+  snapshot-page sweep without retaining full descriptors. Apply
+  [selected.patch](MA237/patches/selected.patch) after MA229.
+  Exact cumulative SHA-256:
+  `2130a8ab09f4b488e818475c1993d1d8b60d924be7630d78bbe0393c290301c5`.
+  MA230–MA236 are previews, not required for this chain.
