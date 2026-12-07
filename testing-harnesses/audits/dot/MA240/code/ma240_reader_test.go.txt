@@ -1,0 +1,317 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+	"maps"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func ma238Pack(t *testing.T, s *Store) {
+	t.Helper()
+	root := s.root
+	d := ma231Store{filepath.Join(root, snapshotPagesDir), filepath.Join(root, "lab-slabs"), filepath.Join(root, "lab-registry")}
+	for _, dir := range []string{d.meta, d.pack} {
+		if e := os.MkdirAll(dir, 0700); e != nil {
+			t.Fatal(e)
+		}
+	}
+	entries, e := os.ReadDir(d.loose)
+	if e != nil {
+		t.Fatal(e)
+	}
+	r := ma231Reg{version: 1, entries: map[lr150Key]ma231Loc{}}
+	var digests []lr150Key
+	segment := uint32(0)
+	var buf []lr150Key
+	size := lr150Header
+	values := map[lr150Key][]byte{}
+	flush := func() {
+		if len(buf) == 0 {
+			return
+		}
+		path := ma231Slab(d, segment)
+		if e := lr150Seal(path, buf, values); e != nil {
+			t.Fatal(e)
+		}
+		slab, e := lr150Open(path)
+		if e != nil {
+			t.Fatal(e)
+		}
+		for _, v := range slab.refs {
+			raw, e := lr150Get(path, v)
+			if e != nil || sha256.Sum256(raw) != v.key {
+				t.Fatal(e)
+			}
+			r.entries[v.key] = ma231Loc{segment, v.off, v.n}
+		}
+		segment++
+		buf = nil
+		size = lr150Header
+		values = map[lr150Key][]byte{}
+	}
+	for i, entry := range entries {
+		if i%2 != 0 {
+			continue
+		}
+		data, e := os.ReadFile(filepath.Join(d.loose, entry.Name()))
+		if e != nil {
+			t.Fatal(e)
+		}
+		k := sha256.Sum256(data)
+		if hex.EncodeToString(k[:]) != entry.Name() {
+			t.Fatal("wrong source")
+		}
+		if size+len(data)+lr150Rec > 256<<10 {
+			flush()
+		}
+		digests = append(digests, k)
+		buf = append(buf, k)
+		values[k] = data
+		size += len(data) + lr150Rec
+	}
+	flush()
+	if e = syncDir(d.pack); e != nil {
+		t.Fatal(e)
+	}
+	if e = lr150Sync(filepath.Join(d.meta, "current"), ma231Encode(r)); e != nil {
+		t.Fatal(e)
+	}
+	if e = syncDir(d.meta); e != nil {
+		t.Fatal(e)
+	}
+	if e = s.ensureFeature(snapshotSlabsFeature235); e != nil {
+		t.Fatal(e)
+	}
+	for _, k := range digests {
+		if e = os.Remove(ma231Loose(d, k)); e != nil {
+			t.Fatal(e)
+		}
+	}
+	if e = syncDir(d.loose); e != nil {
+		t.Fatal(e)
+	}
+	fmt.Printf("MA240_FIXTURE packed=%d loose=%d slabs=%d\n", len(digests), len(entries)-len(digests), segment)
+}
+
+func ma238Scan(t *testing.T, root string, mode int) (map[[32]byte]bool, []VerifyIssue, int, int, int, time.Duration, time.Duration) {
+	t.Helper()
+	lock, e := acquireStoreLock(root, true)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer lock.release()
+	w, e := flockStore(root, writerLockDir, syscall.LOCK_EX, false)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer w.release()
+	v, e := flockStore(root, readerLeaseDir, syscall.LOCK_EX, false)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer v.release()
+	full := time.Now()
+	s, e := openStoreLocked(root, false, true, false, false, false)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if slices.Contains(s.formatSnapshot().Features, snapshotSlabsFeature235) {
+		s.snapshotPageRead234, e = openSnapshotSlabs235(root)
+		if e != nil {
+			t.Fatal(e)
+		}
+	}
+	// All arms have the same verified format+directory setup. Replace
+	// only this request's ReadAt transport, never an installed shared
+	// Store reader or lease behavior.
+	dir := ma231Store{filepath.Join(root, snapshotPagesDir), filepath.Join(root, "lab-slabs"), filepath.Join(root, "lab-registry")}
+	reg, e := ma231Open(dir)
+	if e != nil {
+		t.Fatal(e)
+	}
+	var local = ma240Reader{root: dir, index: reg, fd: map[uint32]*os.File{}}
+	if mode == 1 || mode == 3 {
+		local.cap = 8
+	}
+	if mode == 2 || mode == 3 {
+		local.reuse = true
+	}
+	s.snapshotPageRead234 = local.read
+	keys := map[[32]byte]bool{}
+	visits := 0
+	note := func(k [32]byte) { keys[k] = true; visits++ }
+	start := time.Now()
+	var issues []VerifyIssue
+	issues = s.scanSnapshotPageClosure237(note)
+	took := time.Since(start)
+	if e = local.close(); e != nil {
+		t.Fatal(e)
+	}
+	if e = s.Close(); e != nil {
+		t.Fatal(e)
+	}
+	return keys, issues, visits, local.reads, local.opens, took, time.Since(full)
+}
+
+func TestMA240PackedRequestRead(t *testing.T) {
+	git := lr149Git(os.Getenv("MA240_GIT_TREES"), t)
+	for _, kind := range []string{"git", "stable", "wide"} {
+		n := 7
+		if kind == "git" {
+			n = len(git)
+		}
+		root := t.TempDir()
+		s, e := OpenStore(root)
+		if e != nil {
+			t.Fatal(e)
+		}
+		k := sha256.Sum256([]byte("MA240 deterministic boundary " + kind))
+		if e = os.WriteFile(filepath.Join(root, "journal", "metadata-page-key"), k[:], 0600); e != nil {
+			t.Fatal(e)
+		}
+		if e = s.enableSnapshotPages(); e != nil {
+			t.Fatal(e)
+		}
+		var expected []byte
+		for i := range n {
+			var rows []lr149Row
+			if kind == "git" {
+				rows = git[i]
+			} else {
+				mode := kind
+				if mode == "wide" {
+					mode = "holdout-wide"
+				}
+				rows = lr149Synth(8192, i, mode)
+			}
+			d := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: fmt.Sprintf("00000000-0000-7000-8000-%012d", i+1), CreatedAt: time.Unix(int64(i+1), 0).UTC(), SourceBucket: "retain"}
+			for _, r := range rows {
+				v := r.value
+				d.Entries = append(d.Entries, snapshotEntryV1{Key: r.key, ManifestUUID: v.manifestUUID, ManifestSHA256: fmt.Sprintf("%x", v.manifestSHA256), ETag: v.etag, ContentType: v.contentType, Size: v.size})
+			}
+			if kind == "wide" && i == 2 {
+				s.writeSnapshotPages = false
+			} else {
+				s.writeSnapshotPages = true
+			}
+			if e = s.publishSnapshot(d); e != nil {
+				t.Fatal(e)
+			}
+			if i == n-1 {
+				expected, e = encodeSnapshotDescriptor(d)
+				if e != nil {
+					t.Fatal(e)
+				}
+			}
+		}
+		ma238Pack(t, s)
+		if e = s.Close(); e != nil {
+			t.Fatal(e)
+		}
+		ref, issues, visits, reads, _, _, _ := ma238Scan(t, root, 0)
+		if len(ref) == 0 || len(issues) != 0 {
+			t.Fatal(kind, len(ref), issues)
+		}
+		for rep := range 7 {
+			for arm := range 5 {
+				m := (rep + arm) % 5
+				runtime.GC()
+				var a, b runtime.MemStats
+				runtime.ReadMemStats(&a)
+				got, errors, num, reads2, opens, scan, held := ma238Scan(t, root, m)
+				runtime.ReadMemStats(&b)
+				if !maps.Equal(got, ref) || !slices.Equal(errors, issues) || num != visits || reads2 != reads {
+					t.Fatal(kind, m, len(got), num, errors)
+				}
+				fmt.Printf("MA240 kind=%s rep=%d mode=%d live=%d visits=%d reads=%d opens=%d scan_ns=%d held_ns=%d heap=%d\n", kind, rep, m, len(got), num, reads2, opens, scan.Nanoseconds(), held.Nanoseconds(), b.TotalAlloc-a.TotalAlloc)
+			}
+		}
+		shared, e := OpenStoreShared(root)
+		if e != nil {
+			t.Fatal(e)
+		}
+		_, got, e := shared.readSnapshotFrame(fmt.Sprintf("00000000-0000-7000-8000-%012d", n))
+		if e != nil || !bytes.Equal(got, expected) {
+			t.Fatal("portable survivor proof changed", e)
+		}
+		if e = shared.Close(); e != nil {
+			t.Fatal(e)
+		}
+	}
+}
+
+type ma240Reader struct {
+	root         ma231Store
+	index        ma231Reg
+	cap          int
+	reuse        bool
+	fd           map[uint32]*os.File
+	fifo         []uint32
+	scratch      []byte
+	reads, opens int
+}
+
+func (r *ma240Reader) read(k [32]byte) ([]byte, bool, error) {
+	loc, ok := r.index.entries[k]
+	if !ok {
+		return nil, false, nil
+	}
+	r.reads++
+	f := r.fd[loc.segment]
+	if f == nil {
+		var e error
+		f, e = os.Open(ma231Slab(r.root, loc.segment))
+		if e != nil {
+			return nil, true, e
+		}
+		r.opens++
+		if r.cap == 0 {
+			defer f.Close()
+		} else {
+			if len(r.fifo) >= r.cap {
+				oldest := r.fifo[0]
+				r.fifo = r.fifo[1:]
+				old := r.fd[oldest]
+				delete(r.fd, oldest)
+				if e = old.Close(); e != nil {
+					f.Close()
+					return nil, true, e
+				}
+			}
+			r.fifo = append(r.fifo, loc.segment)
+			r.fd[loc.segment] = f
+		}
+	}
+	var b []byte
+	if r.reuse {
+		if cap(r.scratch) < loc.n {
+			r.scratch = make([]byte, loc.n)
+		}
+		r.scratch = r.scratch[:loc.n]
+		b = r.scratch
+	} else {
+		b = make([]byte, loc.n)
+	}
+	if _, e := f.ReadAt(b, int64(loc.off)); e != nil {
+		return nil, true, e
+	}
+	return b, true, nil
+}
+func (r *ma240Reader) close() error {
+	var first error
+	for _, f := range r.fd {
+		if e := f.Close(); e != nil && first == nil {
+			first = e
+		}
+	}
+	return first
+}
