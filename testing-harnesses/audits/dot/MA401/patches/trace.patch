@@ -1,0 +1,21 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -104733,10 +104733,12 @@
+ 		remaining[i] = i
+ 	}
+ 	for pending := len(changed); pending > 0; {
++		ma401TraceRounds++
+ 		progressed := false
+ 		var blocked [][2]int32
+ 		next := remaining[:0]
+ 		for _, position := range remaining {
++			ma401TraceVisits++
+ 			v := changed[position]
+ 			if state[v] != "" {
+ 				continue
+@@ -149690,3 +149692,5 @@
+ 	}
+ 	return (snapshotPortable178{payload: p}).sum(), nil
+ }
++
++var ma401TraceRounds, ma401TraceVisits int

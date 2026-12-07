@@ -1,0 +1,83 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -104575,7 +104575,7 @@
+ 		}
+ 		return -1, true
+ 	}
+-	run := func(v int32) error {
++	run := func(v int32, position int) error {
+ 		nd, o := g.nodes[v], e.opt(v)
+ 		fail := func(why error) error {
+ 			setStatus(v, "failed: "+why.Error())
+@@ -104622,7 +104622,7 @@
+ 			}
+ 			rec = &authRecord{SHA: nd.sha, Size: nd.size, Gen: gen(nd.sha), Form: authFormPin, Pieces: ps}
+ 		case rgDelta:
+-			g.prepareDeltas(ctx, e, changed, v, state)
++			g.prepareDeltas(ctx, e, changed[position:], v, state)
+ 			ps, err := g.encodeFor(ctx, nd, o, rep)
+ 			if err != nil {
+ 				if cerr := ctx.Err(); cerr != nil {
+@@ -104728,10 +104728,16 @@
+ 		setStatus(v, "done")
+ 		return nil
+ 	}
++	remaining := make([]int, len(changed))
++	for i := range remaining {
++		remaining[i] = i
++	}
+ 	for pending := len(changed); pending > 0; {
+ 		progressed := false
+ 		var blocked [][2]int32
+-		for _, v := range changed {
++		next := remaining[:0]
++		for _, position := range remaining {
++			v := changed[position]
+ 			if state[v] != "" {
+ 				continue
+ 			}
+@@ -104740,6 +104746,7 @@
+ 			}
+ 			u, ok := ready(v)
+ 			if !ok {
++				next = append(next, position)
+ 				continue
+ 			}
+ 			if u >= 0 && rgBridgeFirst && g.nodes[u].obj != nil {
+@@ -104751,14 +104758,16 @@
+ 			}
+ 			if u != -1 || !ok {
+ 				blocked = append(blocked, [2]int32{v, u})
++				next = append(next, position)
+ 				continue
+ 			}
+-			if err := run(v); err != nil {
++			if err := run(v, position); err != nil {
+ 				return err
+ 			}
+ 			pending--
+ 			progressed = true
+ 		}
++		remaining = next
+ 		if progressed {
+ 			continue
+ 		}
+@@ -104835,7 +104844,7 @@
+ // An envelope is a function of verified logical bytes, checked against the plan's digest when it is built; each
+ // record is still proven against the store before it is published. Research paths (retained plans, fast
+ // re-encoding) and windowed options keep the serial encoder.
+-func (g *rgGraph) prepareDeltas(ctx context.Context, e *rgEval, changed []int32, v int32, state map[int32]string) {
++func (g *rgGraph) prepareDeltas(ctx context.Context, e *rgEval, remaining []int32, v int32, state map[int32]string) {
+ 	if _, ok := g.prep[e.opt(v)]; ok || g.pol.FastReencode || g.pol.RetainDeltaPlans || g.planWorkers() <= 1 {
+ 		return
+ 	}
+@@ -104844,8 +104853,7 @@
+ 	}
+ 	var batch []int32
+ 	var n int64
+-	start := slices.Index(changed, v)
+-	for _, u := range changed[max(start, 0):] {
++	for _, u := range remaining {
+ 		o := e.opt(u)
+ 		if state[u] != "" || o.kind != rgDelta || o.win {
+ 			continue
