@@ -144,7 +144,7 @@ func TestDF48MemoMarkMatchesFullScan(t *testing.T) {
 			if m == nil {
 				t.Fatalf("%s: no memo after a sound mark", st.name)
 			}
-			for sha := range m.idx {
+			for sha := range m.m {
 				if _, ok := rr.manTblHas(sha); !ok {
 					t.Fatalf("%s: memo keeps a manifest the mark did not find live", st.name)
 				}
@@ -270,7 +270,7 @@ func TestDF48MemoForgetsPrunedVersions(t *testing.T) {
 		}
 	}
 	m := s.markMemo.Load()
-	if len(old) == 0 || m == nil || !slices.ContainsFunc(old, func(sha [32]byte) bool { return m.has(sha) }) {
+	if len(old) == 0 || m == nil || !slices.ContainsFunc(old, func(sha [32]byte) bool { return m.m[sha] != nil }) {
 		t.Fatal("fixture: no historical manifest in the memo")
 	}
 	zero := 0
@@ -279,7 +279,7 @@ func TestDF48MemoForgetsPrunedVersions(t *testing.T) {
 	mustOK(t, s.ApplyHistoryPrune(&res))
 	m = s.markMemo.Load()
 	for _, sha := range old {
-		if m != nil && m.has(sha) {
+		if m != nil && m.m[sha] != nil {
 			t.Fatalf("pruned manifest %x still in the memo", sha[:4])
 		}
 	}
@@ -294,11 +294,11 @@ func TestDF48MemoBudget(t *testing.T) {
 		mustOK(t, err)
 	}
 	old := markMemoBytes
-	markMemoBytes = 10 * 200
+	markMemoBytes = 10 * 450
 	defer func() { markMemoBytes = old }()
 	df48Mark(t, s, true)
 	m := s.markMemo.Load()
-	if m == nil || m.len() == 0 || m.bytes > markMemoBytes || m.len() >= 50 {
+	if m == nil || len(m.m) == 0 || m.bytes > markMemoBytes || len(m.m) >= 50 {
 		t.Fatalf("budgeted memo: %v", m)
 	}
 	got, _ := df48Mark(t, s, true)

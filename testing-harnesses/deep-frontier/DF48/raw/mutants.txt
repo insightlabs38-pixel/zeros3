@@ -3,3 +3,8 @@ M2-truncated-closure (memo get drops the last chunk): FAIL TestDF48MemoMarkMatch
 M3-no-fresh-slice (reuse never re-reads): FAIL TestDF48MemoDamageDetectedWithinRotation
 M4-no-forget (prune does not forget): FAIL TestDF48MemoForgetsPrunedVersions
 M5-keep-on-issue (memo installed after a mark with issues): FAIL TestDF48MemoDamageDetectedWithinRotation
+DF48 mutation check on the final engine 666df60d (same mutants as above)
+M2-truncated-closure: --- FAIL: TestDF48MemoMarkMatchesFullScan (0.07s) --- FAIL: TestDF48MemoDamageDetectedWithinRotation (0.11s) --- FAIL: TestDF48MemoBudget (0.03s) 
+M3-no-fresh-slice: --- FAIL: TestDF48MemoDamageDetectedWithinRotation (0.13s) 
+M4-no-forget: --- FAIL: TestDF48MemoForgetsPrunedVersions (0.02s) 
+M5-keep-on-issue: --- FAIL: TestDF48MemoDamageDetectedWithinRotation (0.12s) 

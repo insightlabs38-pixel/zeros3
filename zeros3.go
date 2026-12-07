@@ -30859,46 +30859,10 @@ var markMemoRotation = 8
 // markMemoBytes bounds the memo's estimated size; 0 disables it.
 var markMemoBytes int64 = 64 << 20
 
-// markMemo stores closures compactly: one index entry per manifest and shared arenas for digests and ends.
 type markMemo struct {
-	idx   map[[32]byte]int32
-	ents  []markMemoEnt
-	sums  []byte  // 32 bytes per chunk
-	ends  []int64 // cumulative logical end per chunk
+	m     map[[32]byte]*reachManifest
 	bytes int64
 }
-
-type markMemoEnt struct {
-	objSHA string // shares the verdict's string
-	total  int64
-	off, n int32 // chunks [off, off+n) of the arenas
-}
-
-func newMarkMemo(hint int) *markMemo { return &markMemo{idx: make(map[[32]byte]int32, hint)} }
-
-// markMemoEntBytes is the memo's estimated cost of one manifest beside its chunks (index entry and map slot,
-// object digest string) and of one chunk (digest and end).
-const markMemoEntBytes, markMemoChunkBytes = 160, 40
-
-func (m *markMemo) len() int {
-	if m == nil {
-		return 0
-	}
-	return len(m.ents)
-}
-
-// get materializes the closure of sha; its slices alias the arenas (capacity-limited, read-only).
-func (m *markMemo) get(sha [32]byte) *reachManifest {
-	i, ok := m.idx[sha]
-	if !ok {
-		return nil
-	}
-	e := &m.ents[i]
-	a, b := int(e.off), int(e.off+e.n)
-	return &reachManifest{loaded: true, ok: true, sha: sha, total: e.total, objSHA: e.objSHA, sums: m.sums[32*a : 32*b : 32*b], ends: m.ends[a:b:b]}
-}
-
-func (m *markMemo) has(sha [32]byte) bool { _, ok := m.idx[sha]; return ok }
 
 // markMemoUse is one mark's use of the memo: prev answers reuse, next collects this mark's sound verdicts.
 type markMemoUse struct {
@@ -30909,12 +30873,19 @@ type markMemoUse struct {
 	reused atomic.Int64
 }
 
+// markMemoCost estimates the heap an entry keeps: its slices and digest string plus the verdict, slice headers,
+// allocator rounding and the map slot. 310 B of fixed overhead matches the measured ~415 B per single-chunk
+// manifest (DF48 heap profile, raw/phaseA/memo-inuse.txt).
+func markMemoCost(v *reachManifest) int64 {
+	return int64(len(v.sums)+8*len(v.ends)+len(v.objSHA)) + 310
+}
+
 // reuse returns the previous mark's verdict for sha, or nil when the manifest is to be read.
 func (u *markMemoUse) reuse(sha [32]byte) *reachManifest {
 	if u == nil || u.prev == nil || int(sha[0])%u.rot == int(u.slice) {
 		return nil
 	}
-	v := u.prev.get(sha)
+	v := u.prev.m[sha]
 	if v != nil {
 		u.reused.Add(1)
 	}
@@ -30923,22 +30894,18 @@ func (u *markMemoUse) reuse(sha [32]byte) *reachManifest {
 
 // keep records a sound verdict of this mark (the merge calls it for every live root that names one).
 func (u *markMemoUse) keep(sha [32]byte, v *reachManifest, res *reachabilityResult) {
-	if u == nil || !v.loaded || !v.ok || v.sha != sha || len(v.issues) > 0 || len(v.ends) > math.MaxInt32 {
+	if u == nil || !v.loaded || !v.ok || v.sha != sha || len(v.issues) > 0 {
 		return
 	}
-	m := u.next
-	if m.has(sha) {
+	if _, dup := u.next.m[sha]; dup {
 		return
 	}
-	c := int64(markMemoEntBytes + markMemoChunkBytes*len(v.ends))
-	if m.bytes+c > markMemoBytes || len(m.ends)+len(v.ends) > math.MaxInt32 {
+	c := markMemoCost(v)
+	if u.next.bytes+c > markMemoBytes {
 		return
 	}
-	m.idx[sha] = int32(len(m.ents))
-	m.ents = append(m.ents, markMemoEnt{objSHA: v.objSHA, total: v.total, off: int32(len(m.ends)), n: int32(len(v.ends))})
-	m.sums = append(m.sums, v.sums...)
-	m.ends = append(m.ends, v.ends...)
-	m.bytes += c
+	u.next.m[sha] = v
+	u.next.bytes += c
 }
 
 // markMemoFor prepares the memo for one online mark (under maintMu).
@@ -30953,7 +30920,11 @@ func (s *Store) markMemoFor(opt MaintOptions) *markMemoUse {
 	if opt.reuse {
 		u.prev = s.markMemo.Load()
 	}
-	u.next = newMarkMemo(u.prev.len())
+	n := 0
+	if u.prev != nil {
+		n = len(u.prev.m)
+	}
+	u.next = &markMemo{m: make(map[[32]byte]*reachManifest, n)}
 	return u
 }
 
@@ -30977,20 +30948,12 @@ func (s *Store) markMemoForget(shas [][32]byte) {
 		if cur == nil || len(shas) == 0 {
 			return
 		}
-		drop := map[[32]byte]bool{}
+		next := &markMemo{m: make(map[[32]byte]*reachManifest, len(cur.m)), bytes: cur.bytes}
+		maps.Copy(next.m, cur.m)
 		for _, sha := range shas {
-			if cur.has(sha) {
-				drop[sha] = true
-			}
-		}
-		if len(drop) == 0 {
-			return
-		}
-		next := newMarkMemo(len(cur.ents))
-		u := markMemoUse{next: next}
-		for sha := range cur.idx {
-			if !drop[sha] {
-				u.keep(sha, cur.get(sha), nil)
+			if v := next.m[sha]; v != nil {
+				next.bytes -= markMemoCost(v)
+				delete(next.m, sha)
 			}
 		}
 		if s.markMemo.CompareAndSwap(cur, next) {

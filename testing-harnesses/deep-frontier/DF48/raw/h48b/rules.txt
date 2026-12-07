@@ -1,0 +1,10 @@
+R1 exactness (all runs PASS, oracle/reads/deep verify in harness): PASS
+R2 identical work per epoch: PASS
+mixed: sched cpu 1100 -> 676 ms (0.615); alloc 0.890; explicit 245 -> 245 ms; heap max 50 -> 49 MiB; quiet cpu 0.518
+small: sched cpu 7379 -> 5077 ms (0.688); alloc 0.820; explicit 1456 -> 1688 ms; heap max 166 -> 239 MiB; quiet cpu 0.691
+versioned: sched cpu 2160 -> 1245 ms (0.576); alloc 0.793; explicit 544 -> 488 ms; heap max 65 -> 84 MiB; quiet cpu 0.535
+R3 scheduled CPU geomean 0.625 (<=0.85, each <=0.95): PASS
+R4 scheduled alloc each <= 0.80: FAIL
+R5 explicit CPU each <= 1.10 or +50 ms: FAIL
+R6 max live heap each <= 1.30 or +64 MiB: FAIL
+R7 quiet-epoch CPU geomean 0.576 (<=0.85): PASS

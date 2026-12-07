@@ -1,0 +1,13 @@
+Time: 2026-12-07 03:14:38 UTC
+Showing nodes accounting for 45.26MB, 96.27% of 47.01MB total
+Dropped 47 nodes (cum <= 0.24MB)
+Showing top 10 nodes out of 54
+      flat  flat%   sum%        cum   cum%
+    9.82MB 20.89% 20.89%    13.14MB 27.94%  zeros3.(*Store).analyzeManifest
+    6.73MB 14.31% 35.20%     6.73MB 14.31%  zeros3.(*markMemoUse).keep
+    5.92MB 12.58% 47.78%     6.07MB 12.90%  zeros3.mergeLevels
+    5.59MB 11.90% 59.68%     5.59MB 11.90%  zeros3.newDigestTable
+    5.19MB 11.04% 70.72%     5.19MB 11.04%  zeros3.(*Store).runRootCommits.func1
+       5MB 10.64% 81.36%        5MB 10.64%  encoding/hex.EncodeToString (inline)
+    2.81MB  5.98% 87.35%     2.81MB  5.98%  uuid.UUID.String
+    1.75MB  3.72% 91.07%     1.75MB  3.72%  slices.Clone[go.shape.[]zeros3.nsKV[go.shape.*uint8],go.shape.struct { zeros3.k string; zeros3.v go.shape.*uint8 }]
