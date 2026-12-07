@@ -1,0 +1,55 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -15892,6 +15892,10 @@
+ 
+ // LIST needs the timestamp, but it must still validate the entire binary record.
+ func decodeBinaryManifestFields162(data []byte, materializeChunks bool) (manifestV1, error) {
++	return decodeBinaryManifestFields262(data, materializeChunks, nil)
++}
++
++func decodeBinaryManifestFields262(data []byte, materializeChunks bool, compact *servedManifest) (manifestV1, error) {
+ 	m := manifestV1{ManifestFormatVersion: manifestFormatVersion, CDCFormatVersion: cdcFormatVersion, HashAlgorithm: "sha256"}
+ 	if len(data) < manifestBinHeader || len(data) > maxManifestBin || string(data[:4]) != manifestBinMagic ||
+ 		data[4]&^15 != 0 || !allZero(data[5:8]) || binary.LittleEndian.Uint64(data[8:]) > math.MaxInt64 {
+@@ -15935,6 +15939,9 @@
+ 	if materializeChunks && flags&1 == 0 {
+ 		m.Chunks = make([]chunkRef, n)
+ 	}
++	if compact != nil {
++		compact.sums, compact.ends = make([]byte, 32*n), make([]int64, n)
++	}
+ 	var total int64
+ 	for i := 0; i < n; i++ {
+ 		row := rows[i*manifestBinChunk:]
+@@ -15946,6 +15953,10 @@
+ 			m.Chunks[i] = chunkRef{SHA256: hex.EncodeToString(row[:32]), Length: length}
+ 		}
+ 		total += length
++		if compact != nil {
++			copy(compact.sums[32*i:32*i+32], row[:32])
++			compact.ends[i] = total
++		}
+ 	}
+ 	if total != m.TotalLength {
+ 		return m, errors.New("manifest binary: chunk lengths disagree with total")
+@@ -16386,6 +16397,20 @@
+ // parseServedManifest decodes manifest bytes (already matched to sha by the
+ // caller) into their served form, with a streaming fast path for the chunk
+ // list and encoding/json for everything else.
++func parseServedManifest262(data []byte, id string, sha [32]byte) (*servedManifest, error) {
++	if !bytes.HasPrefix(data, []byte(manifestBinMagic)) {
++		return parseServedManifest(data, id, sha)
++	}
++	sm := &servedManifest{sha: sha}
++	man, err := decodeBinaryManifestFields262(data, false, sm)
++	if err != nil {
++		return nil, fmt.Errorf("manifest %s is corrupt: %w", id, err)
++	}
++	sm.man = man
++	sm.charge()
++	return sm, nil
++}
++
+ func parseServedManifest(data []byte, id string, sha [32]byte) (*servedManifest, error) {
+ 	if pre, post, sums, ends, ok := scanCanonicalChunks(data); ok {
+ 		spliced := make([]byte, 0, len(pre)+2+len(post))

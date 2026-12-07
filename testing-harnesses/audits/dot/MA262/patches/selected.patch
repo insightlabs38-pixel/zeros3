@@ -1,0 +1,53 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -15892,6 +15892,10 @@
+ 
+ // LIST needs the timestamp, but it must still validate the entire binary record.
+ func decodeBinaryManifestFields162(data []byte, materializeChunks bool) (manifestV1, error) {
++	return decodeBinaryManifestFields262(data, materializeChunks, nil)
++}
++
++func decodeBinaryManifestFields262(data []byte, materializeChunks bool, compact *servedManifest) (manifestV1, error) {
+ 	m := manifestV1{ManifestFormatVersion: manifestFormatVersion, CDCFormatVersion: cdcFormatVersion, HashAlgorithm: "sha256"}
+ 	if len(data) < manifestBinHeader || len(data) > maxManifestBin || string(data[:4]) != manifestBinMagic ||
+ 		data[4]&^15 != 0 || !allZero(data[5:8]) || binary.LittleEndian.Uint64(data[8:]) > math.MaxInt64 {
+@@ -15935,6 +15939,9 @@
+ 	if materializeChunks && flags&1 == 0 {
+ 		m.Chunks = make([]chunkRef, n)
+ 	}
++	if compact != nil {
++		compact.sums, compact.ends = make([]byte, 32*n), make([]int64, n)
++	}
+ 	var total int64
+ 	for i := 0; i < n; i++ {
+ 		row := rows[i*manifestBinChunk:]
+@@ -15946,6 +15953,10 @@
+ 			m.Chunks[i] = chunkRef{SHA256: hex.EncodeToString(row[:32]), Length: length}
+ 		}
+ 		total += length
++		if compact != nil {
++			copy(compact.sums[32*i:32*i+32], row[:32])
++			compact.ends[i] = total
++		}
+ 	}
+ 	if total != m.TotalLength {
+ 		return m, errors.New("manifest binary: chunk lengths disagree with total")
+@@ -16391,6 +16402,18 @@
+ 			return sm, sm.check()
+ 		}
+ 	}
++	if bytes.HasPrefix(data, []byte(manifestBinMagic)) {
++		// The normal binary decoder validates the complete record and copies
++		// each digest once into cache-owned storage without transient hex.
++		sm := &servedManifest{sha: sha}
++		man, err := decodeBinaryManifestFields262(data, false, sm)
++		if err != nil {
++			return nil, fmt.Errorf("manifest %s is corrupt: %w", id, err)
++		}
++		sm.man = man
++		sm.charge()
++		return sm, nil
++	}
+ 	var man manifestV1
+ 	if err := unmarshalManifest(data, &man); err != nil {
+ 		return nil, fmt.Errorf("manifest %s is corrupt: %w", id, err)

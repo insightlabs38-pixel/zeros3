@@ -63,3 +63,5 @@ MA250 extends MA249 by comparing parsed descriptors without extra temporary meta
 MA251 extends MA250 by pinning the current, history, and multipart diagnostic root views together under the existing Store lock. Selected SHA-256: `645dc0e172ad7036c4a85787b947d13dba2b086e8cf7dd43e01129bb42375114`. Apply [MA251](MA251/patches/selected.patch) after MA250. Snapshot-file lifetime and capture remain separate.
 
 MA252 extends MA251 with exact reread-verified manifest parse reuse limited to multi-snapshot diagnostic scans. Selected SHA-256: `07a02e3744092941709c82ac6d7e7488b8a4aec4b9969c5e0e817d497f1bcb0e`. Apply [MA252](MA252/patches/selected.patch) after MA251. MA253 and LR158 are independent unselected catalog investigations.
+
+MA262 extends MA252 by decoding binary serving manifests directly into their owned digest and end arrays after the unchanged outer SHA check. Selected SHA-256: `109f96379773673517a4d7a452e0d8b57d19fe58f2deb7d31994903214d32612`. Apply [MA262](MA262/patches/selected.patch) after MA252; no MA260 proof preview or MA261 bundle preview in this chain. Canonical JSON retains its original fast path.
