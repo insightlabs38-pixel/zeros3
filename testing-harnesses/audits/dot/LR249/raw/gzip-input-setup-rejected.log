@@ -1,0 +1,24 @@
+Traceback (most recent call last):
+  File "standalone_dict.py", line 94, in <module>
+    main(sys.argv[1:])
+  File "standalone_dict.py", line 76, in main
+    old,_,_,_=load(a);new,_,_,_=load(b)
+              ^^^^^^^
+  File "base_geometry.py", line 13, in load
+    b=g.read((80<<20)+1)
+      ^^^^^^^^^^^^^^^^^^
+  File "gzip.py", line 338, in read
+    return self._buffer.read(size)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "_compression.py", line 68, in readinto
+    data = self.read(len(byte_view))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "gzip.py", line 544, in read
+    if not self._read_gzip_header():
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "gzip.py", line 513, in _read_gzip_header
+    last_mtime = _read_gzip_header(self._fp)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "gzip.py", line 473, in _read_gzip_header
+    raise BadGzipFile('Not a gzipped file (%r)' % magic)
+gzip.BadGzipFile: Not a gzipped file (b'cu')
