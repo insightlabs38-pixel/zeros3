@@ -1,0 +1,64 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -87836,6 +87836,7 @@
+ 
+ type xdProgFlight struct {
+ 	done chan struct{}
++	gen  uint64
+ 	p    *xdProg
+ }
+ 
+@@ -87844,6 +87845,7 @@
+ 	mu         sync.Mutex
+ 	budget     int64
+ 	bytes      int64
++	gen        uint64
+ 	m          map[xdProgKey]*xdProgEnt
+ 	head, tail *xdProgEnt // most recently used first
+ 	flight     map[xdProgKey]*xdProgFlight
+@@ -87935,12 +87937,13 @@
+ 	return c.m[k] != nil
+ }
+ 
+-// purge drops every entry and the admission history (in-flight decodes finish but are not admitted twice).
++// purge drops reusable entries and admission history; prior flights can finish only for their callers.
+ func (c *xdProgCache) purge() {
+ 	if c == nil {
+ 		return
+ 	}
+ 	c.mu.Lock()
++	c.gen++
+ 	c.m, c.head, c.tail, c.bytes = map[xdProgKey]*xdProgEnt{}, nil, nil, 0
+ 	c.ghost, c.gi = map[xdProgKey]struct{}{}, 0
+ 	clear(c.gq)
+@@ -87964,7 +87967,7 @@
+ 			return e.p, nil
+ 		}
+ 		fl := c.flight[k]
+-		if fl == nil {
++		if fl == nil || fl.gen != c.gen {
+ 			if _, seen := c.ghost[k]; !seen && !scan {
+ 				c.remember(k) // first sighting: the caller decodes for itself and nothing is compiled
+ 				c.mu.Unlock()
+@@ -87983,7 +87986,7 @@
+ 		p, err := decode()
+ 		return p, err
+ 	}
+-	fl := &xdProgFlight{done: make(chan struct{})}
++	fl := &xdProgFlight{done: make(chan struct{}), gen: c.gen}
+ 	c.flight[k] = fl
+ 	c.mu.Unlock()
+ 	c.st.misses.Add(1)
+@@ -87992,8 +87995,10 @@
+ 		p = nil
+ 	}
+ 	c.mu.Lock()
+-	delete(c.flight, k)
+-	if p != nil {
++	if c.flight[k] == fl {
++		delete(c.flight, k)
++	}
++	if p != nil && fl.gen == c.gen {
+ 		c.admit(k, p)
+ 	}
+ 	fl.p = p

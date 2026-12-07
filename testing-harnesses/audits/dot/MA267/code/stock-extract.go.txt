@@ -1,0 +1,239 @@
+package main
+import ("os";"strconv";"sync";"sync/atomic")
+type xdProg struct {
+	tpos, span int64
+	rel        []uint32 // operation start relative to tpos, ascending; rel[0] == 0
+	off        []int64  // base offset (COPY)
+	dat        []uint32 // offset in data of the literal (ADD) or residual (COPY with res), or xdNoData
+	base       []int8   // -1: ADD
+	data       []byte   // literal and residual bytes in operation order
+}
+
+func (p *xdProg) size() int64 { return int64(len(p.rel))*17 + int64(cap(p.data)) + 160 }
+type xdProgKey struct {
+	prog       [32]byte
+	frame, seg int32 // seg: 0 for an XD frame or a ZW1 window, j+1 for segment j of a ZW2/ZW3 window
+}
+
+type xdProgEnt struct {
+	k          xdProgKey
+	p          *xdProg
+	prev, next *xdProgEnt
+}
+
+type xdProgFlight struct {
+	done chan struct{}
+	p    *xdProg
+}
+
+// xdProgCache is a byte-bounded LRU of compiled frames shared by the served reads of one store.
+type xdProgCache struct {
+	mu         sync.Mutex
+	budget     int64
+	bytes      int64
+	m          map[xdProgKey]*xdProgEnt
+	head, tail *xdProgEnt // most recently used first
+	flight     map[xdProgKey]*xdProgFlight
+	ghost      map[xdProgKey]struct{} // keys decoded once and not admitted (bounded FIFO)
+	gq         []xdProgKey
+	gi         int
+	// next maps content to where its last served range ended (bounded FIFO): a request that continues it is
+	// part of a sequential scan and admits the units it decodes on their first sighting.
+	next map[[32]byte]int64
+	nq   [][32]byte
+	ni   int
+	st   struct{ hits, first, misses, admits, evictions, waits atomic.Int64 }
+}
+
+// xdProgCacheDefaultBytes is the default budget. ZEROS3_XD_PROG_CACHE_MIB (0 disables) overrides it: a
+// benchmarking and test switch, not a supported tuning interface.
+var xdProgCacheDefaultBytes int64 = 16 << 20
+
+const xdProgGhostKeys = 4096
+
+func xdProgCacheBytes() int64 {
+	if v := os.Getenv("ZEROS3_XD_PROG_CACHE_MIB"); v != "" {
+		if n, err := strconv.ParseInt(v, 10, 64); err == nil && n >= 0 && n <= 1<<20 {
+			return n << 20
+		}
+	}
+	return xdProgCacheDefaultBytes
+}
+
+func newXDProgCache(budget int64) *xdProgCache {
+	if budget <= 0 {
+		return nil
+	}
+	return &xdProgCache{budget: budget, m: map[xdProgKey]*xdProgEnt{}, flight: map[xdProgKey]*xdProgFlight{},
+		ghost: map[xdProgKey]struct{}{}, gq: make([]xdProgKey, xdProgGhostKeys),
+		next: map[[32]byte]int64{}, nq: make([][32]byte, xdProgScanKeys)}
+}
+
+const xdProgScanKeys = 1024
+
+// continues records that a served range of content sha ends at end and reports whether it starts where the
+// previous served range of the same content ended (a sequential scan by consecutive requests).
+func (c *xdProgCache) continues(sha [32]byte, start, end int64) bool {
+	if c == nil {
+		return false
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	last, ok := c.next[sha]
+	if !ok {
+		if old := c.nq[c.ni]; old != ([32]byte{}) {
+			delete(c.next, old)
+		}
+		c.nq[c.ni], c.ni = sha, (c.ni+1)%len(c.nq)
+	}
+	c.next[sha] = end
+	return ok && start > 0 && last == start
+}
+
+func (c *xdProgCache) unlink(e *xdProgEnt) {
+	if e.prev != nil {
+		e.prev.next = e.next
+	} else {
+		c.head = e.next
+	}
+	if e.next != nil {
+		e.next.prev = e.prev
+	} else {
+		c.tail = e.prev
+	}
+	e.prev, e.next = nil, nil
+}
+
+func (c *xdProgCache) pushFront(e *xdProgEnt) {
+	e.next = c.head
+	if c.head != nil {
+		c.head.prev = e
+	}
+	c.head = e
+	if c.tail == nil {
+		c.tail = e
+	}
+}
+
+// has reports whether k is cached (without marking it used).
+func (c *xdProgCache) has(k xdProgKey) bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.m[k] != nil
+}
+
+// purge drops every entry and the admission history (in-flight decodes finish but are not admitted twice).
+func (c *xdProgCache) purge() {
+	if c == nil {
+		return
+	}
+	c.mu.Lock()
+	c.m, c.head, c.tail, c.bytes = map[xdProgKey]*xdProgEnt{}, nil, nil, 0
+	c.ghost, c.gi = map[xdProgKey]struct{}{}, 0
+	clear(c.gq)
+	c.next, c.ni = map[[32]byte]int64{}, 0
+	clear(c.nq)
+	c.mu.Unlock()
+}
+
+// load returns the compiled frame k, from the cache or from decode (coalesced with a concurrent decode of
+// the same key). decode returns nil, nil when the frame does not compile; callers then use the plain path.
+func (c *xdProgCache) load(k xdProgKey, scan bool, decode func() (*xdProg, error)) (*xdProg, error) {
+	for {
+		c.mu.Lock()
+		if e := c.m[k]; e != nil {
+			if c.head != e {
+				c.unlink(e)
+				c.pushFront(e)
+			}
+			c.mu.Unlock()
+			c.st.hits.Add(1)
+			return e.p, nil
+		}
+		fl := c.flight[k]
+		if fl == nil {
+			if _, seen := c.ghost[k]; !seen && !scan {
+				c.remember(k) // first sighting: the caller decodes for itself and nothing is compiled
+				c.mu.Unlock()
+				c.st.first.Add(1)
+				return nil, nil
+			}
+			break
+		}
+		c.mu.Unlock()
+		c.st.waits.Add(1)
+		<-fl.done
+		if fl.p != nil {
+			return fl.p, nil
+		}
+		// the leader failed (or was canceled): decode for ourselves rather than share its error
+		p, err := decode()
+		return p, err
+	}
+	fl := &xdProgFlight{done: make(chan struct{})}
+	c.flight[k] = fl
+	c.mu.Unlock()
+	c.st.misses.Add(1)
+	p, err := decode()
+	if err != nil {
+		p = nil
+	}
+	c.mu.Lock()
+	delete(c.flight, k)
+	if p != nil {
+		c.admit(k, p)
+	}
+	fl.p = p
+	c.mu.Unlock()
+	close(fl.done)
+	return p, err
+}
+
+// remember notes a first sighting of k (bounded FIFO). Called with mu held.
+func (c *xdProgCache) remember(k xdProgKey) {
+	if old := c.gq[c.gi]; old != (xdProgKey{}) {
+		delete(c.ghost, old)
+	}
+	c.gq[c.gi], c.gi = k, (c.gi+1)%len(c.gq)
+	c.ghost[k] = struct{}{}
+}
+
+// admit keeps p (a key sighted before) if it fits. Called with mu held.
+func (c *xdProgCache) admit(k xdProgKey, p *xdProg) {
+	delete(c.ghost, k) // its FIFO slot may still name it; overwriting that slot later deletes nothing
+	n := p.size()
+	if n > c.budget/8 || c.m[k] != nil {
+		return
+	}
+	for c.tail != nil && c.bytes+n > c.budget {
+		e := c.tail
+		c.unlink(e)
+		delete(c.m, e.k)
+		c.bytes -= e.p.size()
+		c.st.evictions.Add(1)
+	}
+	e := &xdProgEnt{k: k, p: p}
+	c.m[k] = e
+	c.pushFront(e)
+	c.bytes += n
+	c.st.admits.Add(1)
+}
+
+// xdProgCacheStats is a snapshot for tests and diagnostics.
+type xdProgCacheStats struct {
+	Entries                                       int
+	Bytes, Budget                                 int64
+	Hits, First, Misses, Admits, Evictions, Waits int64
+}
+
+func (c *xdProgCache) stats() xdProgCacheStats {
+	if c == nil {
+		return xdProgCacheStats{}
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return xdProgCacheStats{Entries: len(c.m), Bytes: c.bytes, Budget: c.budget, Hits: c.st.hits.Load(), First: c.st.first.Load(), Misses: c.st.misses.Load(),
+		Admits: c.st.admits.Load(), Evictions: c.st.evictions.Load(), Waits: c.st.waits.Load()}
+}
+
+

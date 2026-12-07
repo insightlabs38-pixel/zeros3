@@ -69,3 +69,5 @@ MA262 extends MA252 by decoding binary serving manifests directly into their own
 MA266 extends MA262 by preventing a post-purge manifest load from joining an old generation and by protecting a replacement flight from stale completion. Selected SHA-256: `dd0e4aebf8f18ddf910c3594370bedcbeca102439bc361cc3aae3f51a47e3edd`. Apply [MA266](MA266/patches/selected.patch) after MA262. MA263–MA265 are independent at this checkpoint.
 
 MA263 extends MA266 with native wide binary serving indexes using modular 32-bit ends and one 64-bit absolute checkpoint per 128 rows. Selected SHA-256: `b26615e9b7cd5afd684bbc91b75380ed4899ecd8de219912d4124e89460f8779`. Apply [MA263](MA263/patches/selected.patch) after MA266. No JSON, wire, verification, or stored layout change.
+
+MA267 extends MA263 with generation-separated compiled XD serving flights and no stale repopulation after purge. Selected SHA-256: `f5efd7ba87d621e5401277c72bd55460fc57697a038a58dd19cdec32758ee617`. Apply [MA267](MA267/patches/selected.patch) after MA263. No format or admission threshold change.
