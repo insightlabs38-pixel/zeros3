@@ -1,0 +1,28 @@
+=== RUN   TestMA397NativeCachePacking
+=== RUN   TestMA397NativeCachePacking/false
+    ma397_native_plan_cache_packing_test.go:115: MA397 shape false kind D entries 8 pack_B 1807 disk_B 4096
+    ma397_native_plan_cache_packing_test.go:115: MA397 shape false kind E entries 2 pack_B 630 disk_B 4096
+    ma397_native_plan_cache_packing_test.go:115: MA397 shape false kind F entries 10 pack_B 226536 disk_B 229376
+    ma397_native_plan_cache_packing_test.go:115: MA397 shape false kind P entries 18 pack_B 8323 disk_B 12288
+    ma397_native_plan_cache_packing_test.go:144: MA397 shape false packed false round 0 frames 38 packs 4 logical_B 233328 loose_B 356352 packed_B 249856 elapsed_us 883
+    ma397_native_plan_cache_packing_test.go:144: MA397 shape false packed true round 1 frames 38 packs 4 logical_B 233328 loose_B 356352 packed_B 249856 elapsed_us 642
+    ma397_native_plan_cache_packing_test.go:144: MA397 shape false packed true round 2 frames 38 packs 4 logical_B 233328 loose_B 356352 packed_B 249856 elapsed_us 576
+    ma397_native_plan_cache_packing_test.go:144: MA397 shape false packed false round 3 frames 38 packs 4 logical_B 233328 loose_B 356352 packed_B 249856 elapsed_us 577
+    ma397_native_plan_cache_packing_test.go:144: MA397 shape false packed false round 4 frames 38 packs 4 logical_B 233328 loose_B 356352 packed_B 249856 elapsed_us 528
+    ma397_native_plan_cache_packing_test.go:144: MA397 shape false packed true round 5 frames 38 packs 4 logical_B 233328 loose_B 356352 packed_B 249856 elapsed_us 588
+=== RUN   TestMA397NativeCachePacking/true
+    ma397_native_plan_cache_packing_test.go:115: MA397 shape true kind D entries 44 pack_B 9536 disk_B 12288
+    ma397_native_plan_cache_packing_test.go:115: MA397 shape true kind E entries 14 pack_B 3930 disk_B 4096
+    ma397_native_plan_cache_packing_test.go:115: MA397 shape true kind F entries 46 pack_B 696894 disk_B 700416
+    ma397_native_plan_cache_packing_test.go:115: MA397 shape true kind P entries 102 pack_B 49920 disk_B 53248
+    ma397_native_plan_cache_packing_test.go:144: MA397 shape true packed false round 0 frames 206 packs 4 logical_B 740184 loose_B 1466368 packed_B 770048 elapsed_us 3093
+    ma397_native_plan_cache_packing_test.go:144: MA397 shape true packed true round 1 frames 206 packs 4 logical_B 740184 loose_B 1466368 packed_B 770048 elapsed_us 3350
+    ma397_native_plan_cache_packing_test.go:144: MA397 shape true packed true round 2 frames 206 packs 4 logical_B 740184 loose_B 1466368 packed_B 770048 elapsed_us 3010
+    ma397_native_plan_cache_packing_test.go:144: MA397 shape true packed false round 3 frames 206 packs 4 logical_B 740184 loose_B 1466368 packed_B 770048 elapsed_us 4548
+    ma397_native_plan_cache_packing_test.go:144: MA397 shape true packed false round 4 frames 206 packs 4 logical_B 740184 loose_B 1466368 packed_B 770048 elapsed_us 3099
+    ma397_native_plan_cache_packing_test.go:144: MA397 shape true packed true round 5 frames 206 packs 4 logical_B 740184 loose_B 1466368 packed_B 770048 elapsed_us 2305
+--- PASS: TestMA397NativeCachePacking (1.56s)
+    --- PASS: TestMA397NativeCachePacking/false (0.26s)
+    --- PASS: TestMA397NativeCachePacking/true (1.30s)
+PASS
+ok  	zeros3	1.577s
