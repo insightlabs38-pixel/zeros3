@@ -1,0 +1,10 @@
+=== RUN   TestLR245ALPInterop
+=== RUN   TestLR245ALPInterop/alp_extended.zstd.parquet
+    lr245_alp_compat_test.go:76: original_B=218992 logical_recipe_and_component_B=281015 components=50 alp_pages=30 alp_opaque=30 alp_native=0 alp_opaque_payload_B=150620
+=== RUN   TestLR245ALPInterop/byte_stream_split.zstd.parquet
+    lr245_alp_compat_test.go:76: original_B=4104 logical_recipe_and_component_B=5125 components=8 alp_pages=0 alp_opaque=0 alp_native=0 alp_opaque_payload_B=0
+--- PASS: TestLR245ALPInterop (0.10s)
+    --- PASS: TestLR245ALPInterop/alp_extended.zstd.parquet (0.08s)
+    --- PASS: TestLR245ALPInterop/byte_stream_split.zstd.parquet (0.02s)
+PASS
+ok  	zeros3	0.109s
