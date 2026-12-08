@@ -445,8 +445,8 @@ type f25XL struct {
 	frames, span, eng, hull, prop, all, pick, pickN int64
 	hullDict, propDict, allDict, engRead            int64
 	encHull, decHull, decEng, encAll                time.Duration
-	best, tightDict                                 int64
-	hybT                                            [8]int64
+	best, bestT, tightDict                          int64
+	hybT, encT, decT                                [8]int64
 	hyb, hybOps, encHyb, decHyb                     [8]int64
 	fail                                            int
 }
@@ -560,10 +560,13 @@ func (x *f25XL) frame(t *testing.T, target []byte, h *xdHeader, f xdFrame, ops [
 	x.tightDict += int64(len(td))
 	best := f.plen
 	for k, L := range f25HybL {
-		z, _, _, _ := x.hybrid(t, tgt, f.tpos, ops, h, byContent, td, L)
+		z, _, e, d := x.hybrid(t, tgt, f.tpos, ops, h, byContent, td, L)
 		x.hybT[k] += z + tdesc
+		x.encT[k] += int64(e)
+		x.decT[k] += int64(d)
 		best = min(best, z+tdesc)
 	}
+	x.bestT += best
 	for k, L := range f25HybL {
 		z, nops, e, d := x.hybrid(t, tgt, f.tpos, ops, h, byContent, hd, L)
 		best = min(best, z+desc)
@@ -600,9 +603,9 @@ func (x *f25XL) frame(t *testing.T, target []byte, h *xdHeader, f xdFrame, ops [
 func (x *f25XL) report() {
 	fmt.Printf("F25XL	frames=%d	span=%d	engine=%d	xl_hull=%d	xl_prop=%d	xl_full=%d	pick=%d	picked=%d	hull_dict=%d	prop_dict=%d	full_dict=%d	engine_copy_read=%d	enc_hull_s=%.3f	dec_hull_s=%.3f	enc_full_s=%.3f	dec_engine_prog_s=%.3f	fail=%d\n",
 		x.frames, x.span, x.eng, x.hull, x.prop, x.all, x.pick, x.pickN, x.hullDict, x.propDict, x.allDict, x.engRead, x.encHull.Seconds(), x.decHull.Seconds(), x.encAll.Seconds(), x.decEng.Seconds(), x.fail)
-	fmt.Printf("F25XLB\tbest_of=%d\ttight_dict=%d\ttight_w=%d\n", x.best, x.tightDict, f25TightW)
+	fmt.Printf("F25XLB\tbest_of=%d\tcandidate_T=%d\ttight_dict=%d\ttight_w=%d\n", x.best, x.bestT, x.tightDict, f25TightW)
 	for k, L := range f25HybL {
-		fmt.Printf("F25XLT\tL=%d\tbytes=%d\n", L, x.hybT[k])
+		fmt.Printf("F25XLT\tL=%d\tbytes=%d\tenc_s=%.3f\tdec_s=%.3f\n", L, x.hybT[k], time.Duration(x.encT[k]).Seconds(), time.Duration(x.decT[k]).Seconds())
 	}
 	for k, L := range f25HybL {
 		fmt.Printf("F25XLH\tL=%d\tbytes=%d\tlong_copies=%d\tenc_s=%.3f\tdec_s=%.3f\n", L, x.hyb[k], x.hybOps[k], time.Duration(x.encHyb[k]).Seconds(), time.Duration(x.decHyb[k]).Seconds())

@@ -46,9 +46,26 @@ FAM = {
      "isexe","cross-spawn","shebang-command","shebang-regex","path-key","signal-exit","graceful-fs","fs-extra","jsonfile",
      "universalify","minimatch","brace-expansion","balanced-match","concat-map"], 512),
  "d-rand": ("rand", 4 << 20, 7),
+ # ---- holdout (rules frozen in HOLDOUT.md before any fetch; packages never named by an earlier audit) ----
+ "h-vuesfc": ("files", "@vue/compiler-sfc", ("pick", "3.4.", 4, 8), 8 << 10, "dist/"),
+ "h-vuecore": ("files", "@vue/runtime-core", ("pick", "3.3.", 1, 8), 8 << 10, "dist/"),
+ "h-typebox": ("files", "@sinclair/typebox", ("pick", "0.32.", 4, 8), 4 << 10, ""),
+ "h-spdx": ("tgz", "spdx-license-list", ("pick", "6.", 1, 8)),
 }
+def stable(v):
+    return all(p.isdigit() for p in v.split("."))
+def pick(pkg, rule):
+    """versions of pkg starting with prefix, stable only, ascending semver; every k-th from the first; at most n
+    (the last n of that sequence when the rule's prefix is a major line with more than n candidates)."""
+    _, prefix, k, n = rule
+    vs = [v for v in json.loads(curl(f"https://registry.npmjs.org/{pkg.replace('/', '%2f')}"))["versions"] if v.startswith(prefix) and stable(v)]
+    vs.sort(key=lambda v: tuple(int(p) for p in v.split(".")))
+    return vs[::k][-n:]
 def run(name):
     spec = FAM[name]; d = OUT / name; d.mkdir(exist_ok=True); rows = []
+    if spec[0] in ("files", "tgz") and isinstance(spec[2], tuple):
+        spec = spec[:2] + (pick(spec[1], spec[2]),) + spec[3:]
+        print(name, "versions", spec[2], flush=True)
     if spec[0] == "files":
         _, pkg, vers, minsize, prefix = spec
         for vi, ver in enumerate(vers):

@@ -1,0 +1,21 @@
+# F25 holdout rules (frozen before any holdout data is fetched)
+
+Frozen at commit time of this file; no holdout byte had been fetched. Dev families (d-*) were used for design and tuning.
+Holdout families are other npm collections, named by no earlier audit on audit/df-f7-f14 or research/next (git grep):
+- h-vuesfc: @vue/compiler-sfc, stable 3.4.x, every 4th version, last 8; files under dist/ of at least 8 KiB.
+- h-vuecore: @vue/runtime-core, stable 3.3.x, every version, last 8; files under dist/ of at least 8 KiB.
+- h-typebox: @sinclair/typebox, stable 0.32.x, every 4th version, last 8; every file of at least 4 KiB.
+- h-spdx: spdx-license-list release tarballs, stable 6.x, every version, last 8 (one key, tgz family).
+Versions are chosen by code/fetch25.py pick() from the registry listing at fetch time and recorded in raw/holdout/.
+Every wire file is checked against the registry sha512 integrity.
+
+Frozen lab configuration (no retuning after holdout fetch): source 8d660e0d, lab harness code/zeros3_f25lab_test.go.txt
+as committed with this file, stages ogc, policy deep, F25_XL=1, F25_XLW=1024, F25_XLH_L=16,256,1024.
+Candidate F25-I001 ("XLH-T"): per engine delta frame, the encoder keeps the smaller of the engine payload and the hybrid
+frame (engine pure copies of at least L bytes as operations, every other byte as one LZRC stream primed with the merged
+copy-source base ranges widened by 1 KiB), L in {16, 256, 1024}, descriptor bytes charged.
+Primary metric: summed delta frame payload, engine vs candidate_T (F25XLB). Secondary: share of the store's pack payload,
+decode and encode CPU of the hybrid frames vs engine program decode, dictionary bytes read vs engine copy reads.
+Predeclared success: candidate_T at least 5% below engine on at least 2 of the 4 families, every read exact, verify -deep
+ok. A family whose deep store holds no delta records counts as not supporting. Repetitions: 3 runs per family, family
+order rotated per round (interleaved); sizes must be identical across runs, times reported as median and range.

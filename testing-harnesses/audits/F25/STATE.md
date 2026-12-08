@@ -1,6 +1,6 @@
 # F25 state
 
-Status: ACTIVE (claimed 2026-12-08T06:14:52Z). Run token d85dc64539b360a57369904408610ea4. Lease until 2026-12-08T07:34:07Z (45 min, renewed every 10-15 min; correction: the first claim commit 184af684 carried an empty Run line because the token tool was missing; this re-claim commit carries the real token and supersedes it).
+Status: ACTIVE (claimed 2026-12-08T06:14:52Z). Run token d85dc64539b360a57369904408610ea4. Lease until 2026-12-08T07:36:09Z (45 min, renewed every 10-15 min; correction: the first claim commit 184af684 carried an empty Run line because the token tool was missing; this re-claim commit carries the real token and supersedes it).
 Owner: F25 thread session (Duet). Audit branch audit/df-f7-f14, directory testing-harnesses/audits/F25 only.
 Parent: F24 close 50ec6ae2ac2ee6e21ce1f1a253560faa081ee832 (LIMITED, explicitly closed, lease released).
 Source pin (planned): DF53 close 8d660e0d (latest closed development batch at claim). research/next at claim
@@ -13,4 +13,5 @@ lanes exact + verify -deep) and screen F25-I001 (hybrid delta frames: engine lon
 with the copy-source base ranges). Dev: jquery -21%, lodash -28%, caniuse -6% of delta payload (per-frame best-of), exact.
 Record bodies 4 KiB/file overhead = record groups off by default (ZEROS3_RECORD_GROUPS=1: 287K -> 25K alloc on jquery).
 Raw receipts raw/dev/, lab harness code/zeros3_f25lab_test.go.txt (build tag f25lab, copied into a detached 8d660e0d).
-Next step: freeze holdout rules (commit before fetch), then holdout + interleaved repetitions; roots component screen.
+Holdout rules frozen in HOLDOUT.md (this commit, before any holdout fetch).
+Next step: fetch holdout, 3 interleaved runs per family, then roots component screen and native-patch decision.
