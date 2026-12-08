@@ -105,3 +105,4 @@
 - 2026-12-08T11:23:14Z root-qualify attempt 3 on final engine 7d13ee64: run 1 2094 + 248 + 1 fail (TestP3_RepackCrashPointsWithPipelinedStaging, runtime
   heap fault; raw/qual-attempt3-run1); same command with Q_ACK=raw/ack-qual.tsv (one prior-failure, evidence raw/flakes): PASS 2343 =
   2095 pass + 248 skip (raw/qual); +21 vs DF54 baseline, none removed, no PASS->SKIP; costs refreshed. Authority next. (lease until 2026-12-08T12:08:14Z)
+- 2026-12-08T11:29:26Z heartbeat: authority on final engine running (lease until 2026-12-08T12:14:26Z)
