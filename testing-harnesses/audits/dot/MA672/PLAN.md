@@ -1,0 +1,2 @@
+# MA672: update only the independently verified whole-source receipt
+Use the pinned stock source-digest function and keep producer fingerprint bytes untouched. The exact patch is relative to the MA655 selected source; the only code difference versus MA669 is the generated source receipt. Rerun full producer guard, exact signed reads, cache pressure, restart, proofs, race and standalone build. Do not select or update MA655 instructions until these complete.

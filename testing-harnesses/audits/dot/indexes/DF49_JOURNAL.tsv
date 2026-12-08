@@ -650,3 +650,5 @@ MA667	HELD_PRODUCER_GUARD	Exact matching admissions/victims under ext4; faster p
 MA671	RUN_NEXT	Trace exact producer closure deltas without disabling the guard.
 LR336	RECOST_COMPLETE	90 DF56 published receipts; h2 residual writes above actual persisted file sizes fall ~61pct while total falls ~4.9pct. Original result unchanged.
 MA671	GUARD_EXPLAINED	Only cache type/room/scan declarations changed in closure; six fingerprints and four existing fallback kinds, no guard exclusion or regeneration.
+MA669	SOURCE_RECEIPT_HELD	Seven functional race checks pass; unchanged per-kind fingerprints but stale whole-source token receipt caught by unmodified guard.
+MA672	RUN_NEXT	Refresh whole-source token receipt only, verify exact patch and redo gate without altering any producer fingerprint or guard.

@@ -1,0 +1,4 @@
+# MA669: mechanical join needs the whole-source token receipt
+Seven functional race checks passed after joining MA666 onto MA655, including actual signed offload, cache pressure, tail invalidation, proof-worker scratch and restart. The standard producer gate correctly refused the inherited whole-source-token receipt; the build stage was therefore not run and this exact input is held.
+
+Recomputed all producer closures independently. Four fallback-only kinds observed changed read-path declaration digests (packFile.invalidate, remoteDiskCache.drop/get and remoteStore.invalidate); all persisted per-kind producer fingerprints are identical. This is not the MA667 case, which changed six persisted fingerprints. MA672 refreshes only the whole-source receipt, then reruns the unmodified guard and full focused qualification.
