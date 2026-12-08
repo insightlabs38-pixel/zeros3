@@ -1,0 +1,9 @@
+# MA639: PATCH_READY, closed-handle metadata without FileInfo
+
+The independent exact patch takes the same closed-file stat path and retries interruption with the same EINTR semantics as Go os.Stat. It reads the same st_blocks and preserves early return on error. Open file descriptor checks, dirty accounting, physical reserve and low-disk policy are unchanged. No allocation proof or disk-cache format change.
+
+In the placed pressure fixture, separately sampled full-rate profiles observed allocation on the reconcile stack go 1,887,808 → 1,141,504 B and 12,940 → 9,352 objects (one FileInfo per closed-path stat). Whole fixture bytes −2.1%; no universal CPU or throughput claim. The original CPU0 timed put loss did not repeat: latest same-size medians base/alias vs candidate were 12.39/13.56 → 12.30 ms and 12.38/12.74 → 13.10 ms on CPU8. Equal physical receipts and 120 initial plus 48 focused repeated arms.
+
+Composed over MA637 and verified six focused on both builds (actual offload, read, recall, native compressed remote spans, close, initial cache-disabled proof and producer guard receipts) plus three focused race passes, vet and single-file build. The dedicated low-free-space test was skipped on both arms because there is no separate disposable filesystem; native reservation byte-limit tests passed. The inherited F12 logical-vs-physical test failed identically on both unmodified test arms; [MA641](../MA641/RESULT.md) archives the separately qualified test-only correction, which passed two repetitions per arm and race.
+
+[Composed patch over exact MA637](ma639-composed.patch) clean-applies; SHA-256 266c87f744eb220c323dfd1dc85676efe6489d9aae9c7a7a3be070a58d57bb68. Verify pregen and run the ordinary producer-table rebuild to reach dcbc5ac8f26eec563588724f3b3f86217edf762429101ccae8f8514d154bd8db. Audit-only, no active development branch changed.

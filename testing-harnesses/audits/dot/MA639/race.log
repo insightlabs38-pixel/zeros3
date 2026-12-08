@@ -1,0 +1,16 @@
+=== RUN   TestMA639PhysicalReceiptAcrossHandleTransitions
+--- PASS: TestMA639PhysicalReceiptAcrossHandleTransitions (0.00s)
+=== RUN   TestDF23NativeRemoteSpans
+    zeros3_df23_codec_test.go:373: LZRC 4 KiB range: 25600 remote bytes per read
+--- PASS: TestDF23NativeRemoteSpans (24.41s)
+=== RUN   TestDF26RemoteLowDisk
+    zeros3_df26_linux_test.go:287: set ZEROS3_DF26_FULL to an empty directory on a small dedicated filesystem
+--- SKIP: TestDF26RemoteLowDisk (0.00s)
+=== RUN   TestF12CloseReleasesRemoteClient
+    zeros3_f12_close_linux_test.go:72: round 0: cache fds open/after-close/after-gc 6/0/0; client conns 2/0/0
+    zeros3_f12_close_linux_test.go:72: round 1: cache fds open/after-close/after-gc 6/0/0; client conns 0/0/0
+    zeros3_f12_close_linux_test.go:72: round 2: cache fds open/after-close/after-gc 6/0/0; client conns 0/0/0
+    zeros3_f12_close_linux_test.go:72: round 3: cache fds open/after-close/after-gc 6/0/0; client conns 0/0/0
+--- PASS: TestF12CloseReleasesRemoteClient (3.24s)
+PASS
+ok  	zeros3	28.702s
