@@ -1,0 +1,18 @@
+=== RUN   TestMA665RejectedFillsDoNotCreateEmptyEntries
+=== RUN   TestMA665RejectedFillsDoNotCreateEmptyEntries/too-small
+    ma665_entries_linux_test.go:38: MA665 scenario=too-small entries=4096 dir_allocated=270336 charge=0 skipped=4096 open=256
+=== RUN   TestMA665RejectedFillsDoNotCreateEmptyEntries/below-floor
+    ma665_entries_linux_test.go:38: MA665 scenario=below-floor entries=4096 dir_allocated=270336 charge=0 skipped=4096 open=256
+--- PASS: TestMA665RejectedFillsDoNotCreateEmptyEntries (0.18s)
+    --- PASS: TestMA665RejectedFillsDoNotCreateEmptyEntries/too-small (0.11s)
+    --- PASS: TestMA665RejectedFillsDoNotCreateEmptyEntries/below-floor (0.07s)
+=== RUN   TestMA665RejectedFillsDoNotCreateEmptyEntries
+=== RUN   TestMA665RejectedFillsDoNotCreateEmptyEntries/too-small
+    ma665_entries_linux_test.go:38: MA665 scenario=too-small entries=4096 dir_allocated=270336 charge=0 skipped=4096 open=256
+=== RUN   TestMA665RejectedFillsDoNotCreateEmptyEntries/below-floor
+    ma665_entries_linux_test.go:38: MA665 scenario=below-floor entries=4096 dir_allocated=270336 charge=0 skipped=4096 open=256
+--- PASS: TestMA665RejectedFillsDoNotCreateEmptyEntries (0.37s)
+    --- PASS: TestMA665RejectedFillsDoNotCreateEmptyEntries/too-small (0.09s)
+    --- PASS: TestMA665RejectedFillsDoNotCreateEmptyEntries/below-floor (0.27s)
+PASS
+ok  	zeros3	0.592s
