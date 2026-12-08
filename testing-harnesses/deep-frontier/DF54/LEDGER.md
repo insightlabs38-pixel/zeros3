@@ -17,3 +17,8 @@
   line numbers only; fast PASS (raw/fast); root-qualify next (lease until 2026-12-08T07:18:14Z)
 - 2026-12-08T06:53:18Z root-qualify PASS on dd7524ab (git 9d2fd646; test binary 22025d3e, production b48d0d1d): 2322 = 2074 pass +
   248 policy skip; +2 TestDF54*, none removed, no status change; costs refreshed (Q_UPDATE_COSTS=1); authority running (lease until 2026-12-08T07:38:18Z)
+- 2026-12-08T07:09:06Z authority attempt 1 (test binary 22025d3e) FAIL in the hook lane (raw/authority-attempt1): TestDF54SweepAfterRemoval
+  (premise: under retire-all the first pass collects bodies the optimize replaced = a removal; test now settles the
+  store first, invariant kept, 5/5 under hook, mutants 4/4), TestFB03_ConcurrentSinksLinearizable (known hook flake:
+  DF53 5/20, DF54 8/20 same signature and chunks, normal 0/20; raw/flakes), TestFB10JournalCursorAndBenignX14 (known
+  load-sensitive, DF43 ack; isolated hook 0/20 both). Native lane PASS 109 + 11. Requalifying (lease until 2026-12-08T07:54:06Z)

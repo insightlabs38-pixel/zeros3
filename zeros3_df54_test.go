@@ -63,7 +63,8 @@ func TestDF54ScopedSliceKeepsOtherFamilies(t *testing.T) {
 
 // TestDF54SweepAfterRemoval (D54-D3): a maintenance pass that removes contents makes the whole store due; a pass
 // that removes nothing does not. The whole-store slice is a complete pass and evicts the removed contents'
-// entries.
+// entries. "Removes nothing" is checked on a settled store: under the G1 retire-all hook the first pass after an
+// optimize also collects the bodies the optimize replaced, which is a removal and does sweep.
 func TestDF54SweepAfterRemoval(t *testing.T) {
 	s, err := openStoreWith(t.TempDir(), true, true, true)
 	mustOK(t, err)
@@ -77,7 +78,9 @@ func TestDF54SweepAfterRemoval(t *testing.T) {
 	q := newOptSched(pol, time.Second, time.Hour, 0)
 	q.now = func() time.Time { return now }
 	q.s = s // not attached: nothing is due yet
-	r := &maintRunner{s: s, opt: defaultMaintOptions(), keepLast: -1, sched: q}
+	r := &maintRunner{s: s, opt: defaultMaintOptions(), keepLast: -1}
+	df54Settle(t, r)
+	r.sched = q
 	r.passWith(t.Context(), true)
 	if q.all != nil || q.st.Sweeps != 0 {
 		t.Fatalf("a pass that removed nothing made the store due (sweeps %d)", q.st.Sweeps)
@@ -107,8 +110,23 @@ func TestDF54SweepAfterRemoval(t *testing.T) {
 	}
 	// a second pass with nothing removed does not sweep again
 	q.finish(nil, true, optConverged, 0, &OptSliceReport{})
+	r.sched = nil
+	df54Settle(t, r)
+	r.sched = q
 	r.passWith(t.Context(), true)
 	if q.all != nil || q.st.Sweeps != 1 {
 		t.Fatalf("sweep without removal (sweeps %d)", q.st.Sweeps)
 	}
+}
+
+// df54Settle runs passes (without a scheduler) until one removes nothing.
+func df54Settle(t *testing.T, r *maintRunner) {
+	t.Helper()
+	for range 4 {
+		r.passWith(t.Context(), true)
+		if r.last != nil && r.last.ManifestsDeleted+r.last.AuthBodiesDeleted == 0 {
+			return
+		}
+	}
+	t.Fatalf("store did not settle: %+v", r.last)
 }
