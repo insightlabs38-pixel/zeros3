@@ -85,3 +85,8 @@
   policy skip, 0 failing, no acknowledgement; vs DF54 baseline +21 (20 TestDF55* + FuzzDF55QueryRefusal), none removed, no PASS->SKIP;
   costs refreshed. Authority next. (lease until 2026-12-08T11:18:27Z)
 - 2026-12-08T10:43:05Z heartbeat: authority running (hook lane); TestP3_RepackCrashPointsWithPipelinedStaging failed 0.00 s at ~54 (signature check after the stage) (lease until 2026-12-08T11:28:05Z)
+- 2026-12-08T10:58:20Z authority (Q_OUT=raw/authority T1_TIMEOUT=40m scripts/validate.sh authority; test binary 9440cf3a): attempt 1 hook 1985 + 237 + 1
+  fail TestP3_RepackCrashPointsWithPipelinedStaging (runtime heap fault, raw/authority-attempt1), native 109 + 11; same command rerun
+  with Q_ACK=raw/ack-authority.tsv (one prior-failure, evidence raw/flakes): PASS hook 1986 + 237, native 109 + 11. G1 ledger
+  (g1_ledger.py --evidence authority.json authority-native.json): exit 0, 319 tests, 36 invariants (a first call with the native file
+  only exited 1 for two hook-lane declarations; kept as g1-ledger-native-only.txt). Targeted race next. (lease until 2026-12-08T11:43:20Z)
