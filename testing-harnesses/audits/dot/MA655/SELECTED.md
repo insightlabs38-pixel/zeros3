@@ -1,0 +1,7 @@
+# MA655: qualified combined stock DF55 audit patch set
+
+**SELECTED (focused), no protected branch changes.** The [sealed join](ma655-from-ma649.patch) includes the effective MA653/654 verified pack reader and worker scratch on top of regenerated MA649, which already includes MA648/650. Verified exact patch application and clean rebuilt pregen. Input MA649 source a77c914ee448ead761e0d84b205c56f0dd512394f4bd71e10bdb9c354469047b; pregen 69917728a838fb097b6fd265459490da288d7760b2dbd72e7c3e4b5fff289d1b; final 49645b7a9665b4c84ab68a4b3417aac544656b0280b1b66468bec973702ee321, with ordinary producer guard rechecked; stdlib single-file binary f01bd0f189f78428d9367f8e506604fe9e44947d83cbf82ddbcd18b1bac89898.
+
+Nine clean focused tests pass, including signed live offload on all four root types, real cache pressure and signed deep verification, reopened allocation receipts, legacy/v2 checked pack cases, and 8/24/64 pack worker runs with exact payloads. Three race tests pass (signed ownership, pressure and worker scratch), followed by vet and standalone build. No full suite, actual WAN or provider tests. No new defaults, format or flags. This qualifies composition, not a sum of microbenchmark percentage claims.
+
+[Exact reconstruction](../reproduce/build-ma655-df55.sh) verifies all three patch stages and regenerated producer hashes from stock 32b1e8b7. Do not include warm victim sort, automatic admission or dictionary prototypes; held candidates are separate. Do not rebase the historical DF51 stack across this joined release.

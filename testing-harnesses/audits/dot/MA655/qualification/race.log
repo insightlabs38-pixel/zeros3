@@ -1,0 +1,31 @@
+=== RUN   TestMA649LiveOffloadOwnership
+    ma649_live_linux_test.go:95: MA649 live groups=24 packs=24 verified=25579665 current=6 history=18 snapshot=6 multipart=1 payloads=6 exact=true
+--- PASS: TestMA649LiveOffloadOwnership (1.63s)
+=== RUN   TestMA650VerifyFillsReopenedCacheAtPressure
+    ma650_verify_linux_test.go:59: MA650 real verify: duration=221.636483ms remote=12790400 before=20971520 cached=20100256 writes=777 evictions=172 exact=true
+--- PASS: TestMA650VerifyFillsReopenedCacheAtPressure (1.68s)
+=== RUN   TestMA654CleanWorkerScratch
+=== RUN   TestMA654CleanWorkerScratch/8
+    ma654_clean_linux_test.go:47: MA654 packs=8 bytes=8687772 GET=8 allocated=46674880 objects=6887 ns=128438234 inuse=36618240 exact=true
+    ma654_clean_linux_test.go:47: MA654 packs=8 bytes=8687772 GET=8 allocated=21730320 objects=2976 ns=63326563 inuse=41205760 exact=true
+    ma654_clean_linux_test.go:47: MA654 packs=8 bytes=8687772 GET=8 allocated=11987400 objects=2934 ns=48395015 inuse=44646400 exact=true
+    ma654_clean_linux_test.go:47: MA654 packs=8 bytes=8687772 GET=8 allocated=14832880 objects=2892 ns=56107415 inuse=43335680 exact=true
+    ma654_clean_linux_test.go:47: MA654 packs=8 bytes=8687772 GET=8 allocated=14960592 objects=2899 ns=51380539 inuse=44728320 exact=true
+=== RUN   TestMA654CleanWorkerScratch/24
+    ma654_clean_linux_test.go:47: MA654 packs=24 bytes=25556529 GET=24 allocated=135550384 objects=19881 ns=335832601 inuse=76931072 exact=true
+    ma654_clean_linux_test.go:47: MA654 packs=24 bytes=25556529 GET=24 allocated=38205064 objects=8846 ns=167804847 inuse=79806464 exact=true
+    ma654_clean_linux_test.go:47: MA654 packs=24 bytes=25556529 GET=24 allocated=24130736 objects=8735 ns=151442094 inuse=95723520 exact=true
+    ma654_clean_linux_test.go:47: MA654 packs=24 bytes=25556529 GET=24 allocated=48148160 objects=8787 ns=192016642 inuse=91529216 exact=true
+    ma654_clean_linux_test.go:47: MA654 packs=24 bytes=25556529 GET=24 allocated=33854480 objects=8745 ns=138137379 inuse=105480192 exact=true
+=== RUN   TestMA654CleanWorkerScratch/64
+    ma654_clean_linux_test.go:47: MA654 packs=64 bytes=66781244 GET=64 allocated=309725208 objects=51097 ns=986116355 inuse=163528704 exact=true
+    ma654_clean_linux_test.go:47: MA654 packs=64 bytes=66781244 GET=64 allocated=119619512 objects=23643 ns=538327721 inuse=162775040 exact=true
+    ma654_clean_linux_test.go:47: MA654 packs=64 bytes=66781244 GET=64 allocated=157657584 objects=23799 ns=663320966 inuse=140713984 exact=true
+    ma654_clean_linux_test.go:47: MA654 packs=64 bytes=66781244 GET=64 allocated=103226848 objects=23555 ns=418776380 inuse=163397632 exact=true
+    ma654_clean_linux_test.go:47: MA654 packs=64 bytes=66781244 GET=64 allocated=105395208 objects=23569 ns=470424788 inuse=173178880 exact=true
+--- PASS: TestMA654CleanWorkerScratch (22.30s)
+    --- PASS: TestMA654CleanWorkerScratch/8 (2.05s)
+    --- PASS: TestMA654CleanWorkerScratch/24 (5.24s)
+    --- PASS: TestMA654CleanWorkerScratch/64 (15.01s)
+PASS
+ok  	zeros3	26.658s
