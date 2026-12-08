@@ -95,57 +95,57 @@ import (
 //        1    Package overview, imports, constants, and shared utilities
 //      605    Content-defined chunking (CDC)
 //      792    Content-addressed chunk storage (CAS)
-//     2674    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    10571    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    13608    Small-object segments (inline manifests, store level 11)
-//    14983    Manifests (immutable, JSON)
-//    16180    Visibility journal (append-only, checksummed)
-//    18357    Store: format, namespace, and object CRUD
-//    19127    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    25139    Version history/restore, history pruning, ListObjectsV2
-//    25763    SigV4 authentication (header and presigned-URL)
-//    26834    Request payload checksums and S3-shaped XML error/response types
-//    27297    HTTP routing and S3 operation handlers
-//    28001    Conditional operations (PUT/GET/HEAD preconditions)
-//    29168    CopyObject
-//    29470    Multipart upload
-//    30926    Stats and reachability scanning
-//    33844    Verify
-//    34060    Store locking and safe offline GC
-//    34388    Offline compaction (`zeros3 compact`)
-//    35978    Pack reclamation and repacking (`zeros3 repack`)
-//    37853    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    38313    Online maintenance: epochs, pins, live GC and repack (B4)
-//    41087    Optimization scheduling: dirty families, bounded slices (DF27)
-//    41583    Physical tiers: status and pack movement (`zeros3 tier`)
-//    42096    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    43307    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    46498    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    49010    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    49967    Delta sync client, credentials, and parallel transfer
-//    53219    Bulk logical-chunk transport (v2)
-//    54131    Recursive directory sync
-//    54436    Remote replication (`zeros3 replicate`)
-//    55547    Peer-assisted corruption repair (`zeros3 repair`)
-//    56249    Namespace (prefix/bucket) replication
-//    58279    Copy-on-write namespace fork (`zeros3 fork`)
-//    58487    Snapshots and restore
-//    59979    Structural diff and inspect (introspection)
-//    62456    Portable snapshot bundles (`zeros3 bundle`)
-//    63697    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    64569    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    83819    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    95189    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   101919    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   102844    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   103976    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   105152    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   106096    Verified decoded-window cache (B9)
-//   108382    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   109672    Windowed and estimated similarity deltas (extracted dcore)
-//   111753    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   119863    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   126135    CLI dispatch, HTTP server/startup, and main
+//     2673    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    10657    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    13693    Small-object segments (inline manifests, store level 11)
+//    15068    Manifests (immutable, JSON)
+//    16265    Visibility journal (append-only, checksummed)
+//    18442    Store: format, namespace, and object CRUD
+//    19212    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    25229    Version history/restore, history pruning, ListObjectsV2
+//    25853    SigV4 authentication (header and presigned-URL)
+//    26924    Request payload checksums and S3-shaped XML error/response types
+//    27387    HTTP routing and S3 operation handlers
+//    28091    Conditional operations (PUT/GET/HEAD preconditions)
+//    29258    CopyObject
+//    29560    Multipart upload
+//    31016    Stats and reachability scanning
+//    33935    Verify
+//    34151    Store locking and safe offline GC
+//    34479    Offline compaction (`zeros3 compact`)
+//    36091    Pack reclamation and repacking (`zeros3 repack`)
+//    37991    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    38451    Online maintenance: epochs, pins, live GC and repack (B4)
+//    41225    Optimization scheduling: dirty families, bounded slices (DF27)
+//    41721    Physical tiers: status and pack movement (`zeros3 tier`)
+//    42234    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    43445    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    46667    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    49179    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    50137    Delta sync client, credentials, and parallel transfer
+//    53389    Bulk logical-chunk transport (v2)
+//    54301    Recursive directory sync
+//    54606    Remote replication (`zeros3 replicate`)
+//    55717    Peer-assisted corruption repair (`zeros3 repair`)
+//    56419    Namespace (prefix/bucket) replication
+//    58449    Copy-on-write namespace fork (`zeros3 fork`)
+//    58657    Snapshots and restore
+//    60149    Structural diff and inspect (introspection)
+//    62626    Portable snapshot bundles (`zeros3 bundle`)
+//    63867    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    64739    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    83990    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    95360    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   102090    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   103015    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   104147    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   105323    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   106267    Verified decoded-window cache (B9)
+//   108553    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   109843    Windowed and estimated similarity deltas (extracted dcore)
+//   111924    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   120040    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   126312    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -1824,12 +1824,11 @@ func (s *Store) casReadWin(sum [32]byte, w *packWindows) ([]byte, error) {
 		if tr := s.packTrace; tr != nil && tr.OnRecord != nil {
 			t0 = time.Now()
 		}
-		if rec, err := w.get(st.packs[loc.pack].path, int64(loc.off)-packRecordHeaderSize, packRecordHeaderSize+int64(loc.stored)); err == nil {
-			var want [packRecordHeaderSize]byte
-			putPackRecordHeader(want[:], packEntry{sha: sum, stored: loc.stored, logical: loc.logical, codec: loc.codec})
-			if [packRecordHeaderSize]byte(rec[:packRecordHeaderSize]) == want {
+		e := st.locEntry(sum, loc)
+		if rec, err := w.get(st.packs[loc.pack].path, int64(loc.off)-e.recHdr(), e.recHdr()+int64(loc.stored)); err == nil {
+			if packRecordHeaderOK(rec, e) {
 				t1 := time.Now()
-				if data, err := decodePackPayloadD(loc.codec, rec[packRecordHeaderSize:], loc.logical, sum, nil, st.dictFor(loc.pack), false); err == nil {
+				if data, err := decodePackPayloadD(loc.codec, rec[e.recHdr():], loc.logical, sum, nil, st.dictFor(loc.pack), false); err == nil {
 					if !t0.IsZero() {
 						s.packTrace.OnRecord(&sum, loc.pack, int64(loc.off), loc.stored, loc.logical, loc.codec, int64(t1.Sub(t0)), int64(time.Since(t1)))
 					}
@@ -2755,16 +2754,24 @@ const (
 	packHeaderSize       = 16
 	packRecordHeaderSize = 44
 	packIndexEntrySize   = 52
-	packFooterSize       = 64
-	packCodecRaw         = byte(0)
-	packCodecDeflate     = byte(1)
-	packCodecBlocked     = byte(2)
-	packCodecDict        = byte(3)
-	packCodecPreset      = byte(4)
-	packCodecPresetDict  = byte(5) // local preset context, absent from the logical CAS locator
-	packCodecNative      = byte(6) // restartable LZRC record (DF23)
-	packCodecNativeDict  = byte(7) // LZRC pack dictionary (DF23)
-	packFileSuffix       = ".pack"
+	// Pack format 2 (DF52, store feature packHeaderV2Feature) differs from 1
+	// only in the record header: packRecordHeaderSizeV2 bytes holding the
+	// first 8 bytes of the digest (an anchor), logical and stored lengths
+	// (u24 each) and the codec. The index, footer and body identity are
+	// unchanged, so the full digest is stored once, in the index.
+	packFormatV2           = uint16(2)
+	packRecordHeaderSizeV2 = 16
+	packHeaderV2Feature    = "packhdr2"
+	packFooterSize         = 64
+	packCodecRaw           = byte(0)
+	packCodecDeflate       = byte(1)
+	packCodecBlocked       = byte(2)
+	packCodecDict          = byte(3)
+	packCodecPreset        = byte(4)
+	packCodecPresetDict    = byte(5) // local preset context, absent from the logical CAS locator
+	packCodecNative        = byte(6) // restartable LZRC record (DF23)
+	packCodecNativeDict    = byte(7) // LZRC pack dictionary (DF23)
+	packFileSuffix         = ".pack"
 	// maxPackedChunkBytes bounds one record's logical length; it matches
 	// the largest chunk CDC v1 can emit, so no valid record is rejected.
 	maxPackedChunkBytes = cdcMaxChunkSize
@@ -2776,6 +2783,28 @@ type packEntry struct {
 	stored  uint32
 	logical uint32
 	codec   byte
+	v2      bool // the record sits in a format-2 pack (16-byte record header)
+}
+
+// recHdr is the size of the record header in front of e's payload.
+func (e packEntry) recHdr() int64 { return packRecHdr(e.v2) }
+
+func packRecHdr(v2 bool) int64 {
+	if v2 {
+		return packRecordHeaderSizeV2
+	}
+	return packRecordHeaderSize
+}
+
+// packRecordHeaderOK reports whether rec starts with the record header e's
+// pack format writes for e. A format-2 header binds the record to its index
+// entry by an 8-byte digest anchor and the lengths and codec; the content's
+// identity is always proved by hashing the decoded bytes, never by a header.
+func packRecordHeaderOK(rec []byte, e packEntry) bool {
+	var want [packRecordHeaderSize]byte
+	putPackRecordHeader(want[:], e)
+	h := e.recHdr()
+	return int64(len(rec)) >= h && bytes.Equal(rec[:h], want[:h])
 }
 
 // tier is a pack's physical storage class. Loose chunks are always hot; only
@@ -2979,10 +3008,15 @@ type packInfo struct {
 	// not yet a pack-v1 file, so size/records are not tracked here and no pack
 	// maintenance may treat it as one.
 	open bool
+	v2   bool // pack format 2: 16-byte record headers (DF52)
 }
+
+// recHdr is the record header size of the pack's format.
+func (info *packInfo) recHdr() int64 { return packRecHdr(info.v2) }
 
 func newPackInfo(id, path string, size int64, entries []packEntry) packInfo {
 	info := packInfo{id: id, path: path, size: size, records: len(entries)}
+	info.v2 = len(entries) > 0 && entries[0].v2
 	for i := range entries {
 		info.count(&entries[i])
 	}
@@ -3043,6 +3077,15 @@ type packLoc struct {
 	off     uint64
 }
 
+// locEntry is the index entry loc stands for, with its pack's format.
+func (st *packState) locEntry(sum [32]byte, loc packLoc) packEntry {
+	e := packEntry{sha: sum, off: loc.off, stored: loc.stored, logical: loc.logical, codec: loc.codec}
+	if int(loc.pack) >= 0 && int(loc.pack) < len(st.packs) {
+		e.v2 = st.packs[loc.pack].v2
+	}
+	return e
+}
+
 // packProblem is a published pack that failed structural validation at
 // open. Its records are not indexed (its chunks read as missing unless a
 // loose copy exists) and verify reports it.
@@ -3054,6 +3097,13 @@ type packProblem struct {
 var packCRC = castagnoliTable
 
 func putPackRecordHeader(b []byte, e packEntry) {
+	if e.v2 {
+		copy(b[0:8], e.sha[:8])
+		putU24(b[8:11], e.logical)
+		putU24(b[11:14], e.stored)
+		b[14], b[15] = e.codec, 0
+		return
+	}
 	copy(b[0:32], e.sha[:])
 	binary.LittleEndian.PutUint32(b[32:36], e.logical)
 	binary.LittleEndian.PutUint32(b[36:40], e.stored)
@@ -3070,17 +3120,34 @@ func putPackIndexEntry(b []byte, e packEntry) {
 	b[49], b[50], b[51] = 0, 0, 0
 }
 
-func putPackHeader(b []byte) {
+func putU24(b []byte, v uint32) { b[0], b[1], b[2] = byte(v), byte(v>>8), byte(v>>16) }
+
+func getU24(b []byte) uint32 { return uint32(b[0]) | uint32(b[1])<<8 | uint32(b[2])<<16 }
+
+func packVersion(v2 bool) uint16 {
+	if v2 {
+		return packFormatV2
+	}
+	return packFormatVersion
+}
+
+func putPackHeader(b []byte) { putPackHeaderV(b, false) }
+
+func putPackHeaderV(b []byte, v2 bool) {
 	copy(b[0:4], packMagic)
-	binary.LittleEndian.PutUint16(b[4:6], packFormatVersion)
+	binary.LittleEndian.PutUint16(b[4:6], packVersion(v2))
 	for i := 6; i < packHeaderSize; i++ {
 		b[i] = 0
 	}
 }
 
 func putPackFooter(b []byte, count, indexOff uint64, bodySHA [32]byte, indexCRC uint32) {
+	putPackFooterV(b, count, indexOff, bodySHA, indexCRC, false)
+}
+
+func putPackFooterV(b []byte, count, indexOff uint64, bodySHA [32]byte, indexCRC uint32, v2 bool) {
 	copy(b[0:4], packFooterMagic)
-	binary.LittleEndian.PutUint16(b[4:6], packFormatVersion)
+	binary.LittleEndian.PutUint16(b[4:6], packVersion(v2))
 	binary.LittleEndian.PutUint16(b[6:8], 0)
 	binary.LittleEndian.PutUint64(b[8:16], count)
 	binary.LittleEndian.PutUint64(b[16:24], indexOff)
@@ -3132,6 +3199,7 @@ type packIndexIdentity struct {
 	bodySHA               [32]byte
 	indexCRC              uint32
 	count, offset, length uint64
+	v2                    bool // pack format 2 (header and footer agree)
 }
 
 func readPackIndexIdentity(f io.ReaderAt, size int64) (packIndexIdentity, error) {
@@ -3146,9 +3214,11 @@ func readPackIndexIdentity(f io.ReaderAt, size int64) (packIndexIdentity, error)
 	if string(hdr[0:4]) != packMagic {
 		return identity, errors.New("pack: bad header magic")
 	}
-	if v := binary.LittleEndian.Uint16(hdr[4:6]); v != packFormatVersion {
-		return identity, fmt.Errorf("pack: unsupported format version %d", v)
+	version := binary.LittleEndian.Uint16(hdr[4:6])
+	if version != packFormatVersion && version != packFormatV2 {
+		return identity, fmt.Errorf("pack: unsupported format version %d", version)
 	}
+	identity.v2 = version == packFormatV2
 	if !allZero(hdr[6:]) {
 		return identity, errors.New("pack: nonzero reserved header bytes")
 	}
@@ -3162,8 +3232,8 @@ func readPackIndexIdentity(f io.ReaderAt, size int64) (packIndexIdentity, error)
 	if crc32.Checksum(ft[:60], packCRC) != binary.LittleEndian.Uint32(ft[60:64]) {
 		return identity, errors.New("pack: footer checksum mismatch")
 	}
-	if v := binary.LittleEndian.Uint16(ft[4:6]); v != packFormatVersion {
-		return identity, fmt.Errorf("pack: unsupported footer version %d", v)
+	if v := binary.LittleEndian.Uint16(ft[4:6]); v != version {
+		return identity, fmt.Errorf("pack: unsupported footer version %d (header %d)", v, version)
 	}
 	if binary.LittleEndian.Uint16(ft[6:8]) != 0 {
 		return identity, errors.New("pack: nonzero footer flags")
@@ -3216,7 +3286,7 @@ func scanPackLayout(f io.ReaderAt, size int64, br *bufio.Reader, start func(n ui
 			return bodySHA, fmt.Errorf("pack: reading index entry %d: %w", i, err)
 		}
 		crc = crc32.Update(crc, packCRC, buf)
-		*e = packEntry{}
+		*e = packEntry{v2: identity.v2}
 		copy(e.sha[:], buf[0:32])
 		e.off = binary.LittleEndian.Uint64(buf[32:40])
 		e.stored = binary.LittleEndian.Uint32(buf[40:44])
@@ -3234,7 +3304,7 @@ func scanPackLayout(f io.ReaderAt, size int64, br *bufio.Reader, start func(n ui
 		if err := checkPackLengths(e.codec, e.stored, e.logical); err != nil {
 			return bodySHA, fmt.Errorf("pack: index entry %d: %w", i, err)
 		}
-		if e.off != next+packRecordHeaderSize {
+		if e.off != next+uint64(e.recHdr()) {
 			return bodySHA, fmt.Errorf("pack: index entry %d payload offset %d is not contiguous", i, e.off)
 		}
 		next = e.off + uint64(e.stored)
@@ -3357,9 +3427,10 @@ func repairPackDictionary(path, tmp string) (restored, rewritten int64, err erro
 		entry packEntry
 		data  []byte
 	}{{primary, dictionary}, {backup, backupPayload}} {
-		pos := int64(record.entry.off) - packRecordHeaderSize
+		pos := int64(record.entry.off) - record.entry.recHdr()
 		wanted := make([]byte, packRecordHeaderSize, packRecordHeaderSize+len(record.data))
 		putPackRecordHeader(wanted, record.entry)
+		wanted = wanted[:record.entry.recHdr()]
 		wanted = append(wanted, record.data...)
 		stored := make([]byte, len(wanted))
 		if _, err := src.ReadAt(stored, pos); err != nil {
@@ -3486,13 +3557,14 @@ func verifyPackFileReport(path string, accept func(packEntry, []byte, []byte) bo
 	var firstDamage error
 	for i, e := range entries {
 		putPackRecordHeader(want[:], e)
-		if _, err := io.ReadFull(r, got[:]); err != nil {
+		h := e.recHdr()
+		if _, err := io.ReadFull(r, got[:h]); err != nil {
 			if damaged != nil {
 				damaged("record-read", i, e, err)
 			}
 			return info, nil, fmt.Errorf("pack: reading record %d header: %w", i, err)
 		}
-		if got != want {
+		if !bytes.Equal(got[:h], want[:h]) {
 			err := fmt.Errorf("pack: record %d header disagrees with its index entry", i)
 			if damaged == nil {
 				return info, nil, err
@@ -3593,8 +3665,9 @@ func verifyPackExact(path string, entries []packEntry, bodySHA [32]byte) (packIn
 		off  int64
 		want []byte
 	}{{"header", 0, make([]byte, packHeaderSize)}, {"index", int64(indexOff), index}, {"footer", int64(indexOff) + int64(len(index)), make([]byte, packFooterSize)}}
-	putPackHeader(fixed[0].want)
-	putPackFooter(fixed[2].want, uint64(len(entries)), indexOff, bodySHA, crc32.Checksum(index, packCRC))
+	v2 := len(entries) > 0 && entries[0].v2
+	putPackHeaderV(fixed[0].want, v2)
+	putPackFooterV(fixed[2].want, uint64(len(entries)), indexOff, bodySHA, crc32.Checksum(index, packCRC), v2)
 	if info.size != fixed[2].off+packFooterSize {
 		return info, errors.New("pack: staged file length is wrong")
 	}
@@ -3615,7 +3688,7 @@ func verifyPackExact(path string, entries []packEntry, bodySHA [32]byte) (packIn
 	for lo := 0; lo < len(entries); {
 		hi, sz := lo, 0
 		for hi < len(entries) && sz < verifyRunBytes {
-			sz += packRecordHeaderSize + int(entries[hi].stored)
+			sz += int(entries[hi].recHdr()) + int(entries[hi].stored)
 			hi++
 		}
 		runs = append(runs, run{lo, hi})
@@ -3628,14 +3701,13 @@ func verifyPackExact(path string, entries []packEntry, bodySHA [32]byte) (packIn
 	fail := func(err error) { errOnce.Do(func() { firstErr = err }); failed.Store(true) }
 	check := func() {
 		buf := make([]byte, verifyRunBytes+maxPackedChunkBytes+packRecordHeaderSize)
-		var want [packRecordHeaderSize]byte
 		for !failed.Load() {
 			ri := int(next.Add(1)) - 1
 			if ri >= len(runs) {
 				return
 			}
 			r := runs[ri]
-			start := int64(entries[r.lo].off) - packRecordHeaderSize
+			start := int64(entries[r.lo].off) - entries[r.lo].recHdr()
 			end := int64(entries[r.hi-1].off) + int64(entries[r.hi-1].stored)
 			data := buf[:end-start]
 			if _, err := f.ReadAt(data, start); err != nil {
@@ -3644,13 +3716,13 @@ func verifyPackExact(path string, entries []packEntry, bodySHA [32]byte) (packIn
 			}
 			for i := r.lo; i < r.hi; i++ {
 				e := entries[i]
-				rec := data[int64(e.off)-packRecordHeaderSize-start:]
-				putPackRecordHeader(want[:], e)
-				if [packRecordHeaderSize]byte(rec[:packRecordHeaderSize]) != want {
+				h := e.recHdr()
+				rec := data[int64(e.off)-h-start:]
+				if !packRecordHeaderOK(rec, e) {
 					fail(fmt.Errorf("pack: staged record %d header differs from what was written", i))
 					return
 				}
-				if sha256.Sum256(rec[packRecordHeaderSize:packRecordHeaderSize+int(e.stored)]) != e.sha {
+				if sha256.Sum256(rec[h:h+int64(e.stored)]) != e.sha {
 					fail(fmt.Errorf("pack: staged record %d: chunk %x is corrupt (%w)", i, e.sha, errChunkCorrupt))
 					return
 				}
@@ -3717,34 +3789,35 @@ func checkPackRecords(path string) error {
 			}
 		}
 		putPackRecordHeader(want[:], e)
-		hdr := int64(e.off) - packRecordHeaderSize
-		if hdr < wlo || hdr+packRecordHeaderSize > whi {
+		h := e.recHdr()
+		hdr := int64(e.off) - h
+		if hdr < wlo || hdr+h > whi {
 			next := int64(-1)
 			if k+1 < len(order) {
-				next = int64(entries[order[k+1]].off) - packRecordHeaderSize
+				next = int64(entries[order[k+1]].off) - entries[order[k+1]].recHdr()
 			}
 			if next >= 0 && next-hdr < window/2 { // neighbours are close: read them together
 				if win == nil {
 					win = make([]byte, window)
 				}
 				n, rerr := f.ReadAt(win, hdr)
-				if rerr != nil && rerr != io.EOF || n < packRecordHeaderSize {
+				if rerr != nil && rerr != io.EOF || int64(n) < h {
 					fail(oi, fmt.Errorf("pack: reading record %d header: %w", oi, cmp.Or(rerr, io.ErrUnexpectedEOF)))
 					continue
 				}
 				wlo, whi = hdr, hdr+int64(n)
 			} else {
-				if _, rerr := f.ReadAt(got[:], hdr); rerr != nil {
+				if _, rerr := f.ReadAt(got[:h], hdr); rerr != nil {
 					fail(oi, fmt.Errorf("pack: reading record %d header: %w", oi, rerr))
 					continue
 				}
-				if got != want {
+				if !bytes.Equal(got[:h], want[:h]) {
 					fail(oi, fmt.Errorf("pack: record %d header disagrees with its index entry", oi))
 				}
 				continue
 			}
 		}
-		if [packRecordHeaderSize]byte(win[hdr-wlo:hdr-wlo+packRecordHeaderSize]) != want {
+		if !bytes.Equal(win[hdr-wlo:hdr-wlo+h], want[:h]) {
 			fail(oi, fmt.Errorf("pack: record %d header disagrees with its index entry", oi))
 		}
 	}
@@ -5344,6 +5417,7 @@ func putLocRunPack(dst []byte, p *locRunPack) error {
 	clear(dst[:locRunPackEntry])
 	dst[0] = byte(p.info.tier)
 	dst[1] = byte(btoi(p.info.presetDict))
+	dst[2] = byte(btoi(p.info.v2))
 	binary.LittleEndian.PutUint32(dst[4:], p.indexCRC)
 	copy(dst[8:40], id)
 	binary.LittleEndian.PutUint64(dst[40:], uint64(p.info.size))
@@ -5361,6 +5435,7 @@ func getLocRunPack(src []byte) (locRunPack, error) {
 	var p locRunPack
 	p.info.tier = tier(src[0])
 	p.info.presetDict = src[1] == 1
+	p.info.v2 = src[2] == 1
 	p.indexCRC = binary.LittleEndian.Uint32(src[4:])
 	p.info.id = hex.EncodeToString(src[8:40])
 	p.info.size = int64(binary.LittleEndian.Uint64(src[40:]))
@@ -5372,8 +5447,8 @@ func getLocRunPack(src []byte) (locRunPack, error) {
 	p.info.deflated = int(binary.LittleEndian.Uint32(src[88:]))
 	p.info.dicts = int(binary.LittleEndian.Uint32(src[92:]))
 	i := &p.info
-	if i.tier >= numTiers || src[1] > 1 || !allZero(src[2:4]) || i.size < packHeaderSize+packFooterSize ||
-		i.records < 0 || int64(i.records) > i.size/packRecordBytes || i.presetDict && i.records < 2 ||
+	if i.tier >= numTiers || src[1] > 1 || src[2] > 1 || src[3] != 0 || i.size < packHeaderSize+packFooterSize ||
+		i.records < 0 || int64(i.records) > i.size/packRecordBytesMin || i.presetDict && i.records < 2 ||
 		p.rows < 0 || p.rows > locIndexedRecords(i) || i.stored < 0 || i.stored > i.size || i.logical < 0 ||
 		i.dictBytes < 0 || i.dictBytes > i.stored || i.deflated+i.dicts > i.records {
 		return p, errors.New("locator run: invalid pack entry")
@@ -5763,7 +5838,7 @@ func (r *locRun) checkRow(i uint32, rec *locRec) error {
 	p := &r.packs[k].info
 	loc := rec.loc()
 	index := uint64(p.size - packFooterSize - int64(p.records)*packIndexEntrySize)
-	if loc.tier != p.tier || loc.off < packHeaderSize+packRecordHeaderSize || loc.off > index ||
+	if loc.tier != p.tier || loc.off < uint64(packHeaderSize+p.recHdr()) || loc.off > index ||
 		uint64(loc.stored) > index-loc.off || checkPackLengths(loc.codec, loc.stored, loc.logical) != nil {
 		return errors.New("locator run: row lies outside its pack")
 	}
@@ -7047,7 +7122,7 @@ func packRecordHint(path string) int {
 	if _, err := f.ReadAt(b[:], size-packFooterSize+8); err != nil {
 		return 0
 	}
-	return int(min(binary.LittleEndian.Uint64(b[:]), uint64(size)/packRecordBytes))
+	return int(min(binary.LittleEndian.Uint64(b[:]), uint64(size)/packRecordBytesMin))
 }
 
 // loadPackState discovers published packs and builds the locator from their
@@ -7200,8 +7275,8 @@ func (s *Store) repairScrubPack(ctx context.Context, file packInventoryFile, req
 		}
 		var want, have [packRecordHeaderSize]byte
 		putPackRecordHeader(want[:], e)
-		offset := int64(e.off) - packRecordHeaderSize
-		if _, err := stage.ReadAt(have[:], offset); err != nil {
+		offset := int64(e.off) - e.recHdr()
+		if _, err := stage.ReadAt(have[:e.recHdr()], offset); err != nil {
 			return 0, err
 		}
 		data := make([]byte, int(e.stored))
@@ -7210,7 +7285,7 @@ func (s *Store) repairScrubPack(ctx context.Context, file packInventoryFile, req
 		}
 		_, decodeErr := decodePackPayloadD(e.codec, data, e.logical, e.sha, nil, nil, false)
 		payloadOK := decodeErr == nil
-		if payloadOK && have == want {
+		if payloadOK && have == want { // both zero beyond the record header size
 			continue
 		}
 		if !payloadOK {
@@ -7248,7 +7323,7 @@ func (s *Store) repairScrubPack(ctx context.Context, file packInventoryFile, req
 			}
 			cache[e.sha] = data
 		}
-		if _, err := stage.WriteAt(want[:], offset); err != nil {
+		if _, err := stage.WriteAt(want[:e.recHdr()], offset); err != nil {
 			return 0, err
 		}
 		changed++
@@ -7456,7 +7531,7 @@ func (d *locatorTagLevel) validRecord(record *locRec) bool {
 	}
 	p := d.packs[loc.pack]
 	index := uint64(p.size - packFooterSize - int64(p.records)*packIndexEntrySize)
-	return p.tier == loc.tier && loc.off >= packHeaderSize+packRecordHeaderSize &&
+	return p.tier == loc.tier && loc.off >= uint64(packHeaderSize+p.recHdr()) &&
 		loc.off <= index && uint64(loc.stored) <= index-loc.off &&
 		checkPackLengths(loc.codec, loc.stored, loc.logical) == nil
 }
@@ -7577,7 +7652,7 @@ func locatorInventory(files []packInventoryFile, storeID string) ([]locatorPackB
 			return
 		}
 		bindings[i] = locatorPackBinding{
-			info:        packInfo{id: id, tier: p.t, path: p.path, size: info.Size(), records: int(index.count)},
+			info:        packInfo{id: id, tier: p.t, path: p.path, size: info.Size(), records: int(index.count), v2: index.v2},
 			indexOffset: index.offset, indexCRC: index.indexCRC, stamp: info.ModTime().UnixNano(),
 		}
 	})
@@ -7876,7 +7951,7 @@ func loadLocatorGenerationProfile(root, storeID string, files []packInventoryFil
 				decodeLocatorRecord(buf[(j-lo)*locatorGenerationRow:], &rec)
 				loc := rec.loc()
 				if uint32(loc.pack) >= uint32(np) || loc.tier != packs[loc.pack].tier ||
-					loc.off < packHeaderSize+packRecordHeaderSize || loc.off > bindings[loc.pack].indexOffset ||
+					loc.off < uint64(packHeaderSize+packs[loc.pack].recHdr()) || loc.off > bindings[loc.pack].indexOffset ||
 					uint64(loc.stored) > bindings[loc.pack].indexOffset-loc.off ||
 					checkPackLengths(loc.codec, loc.stored, loc.logical) != nil ||
 					(j > 0 && (cmpLocRec(&prev, &rec) >= 0 || group == 0 && prev.sum == rec.sum)) {
@@ -8684,6 +8759,7 @@ func (w *packIndexWorker) load(path string, dst []locRec, idx uint32, t tier) (p
 		w.keys, w.vals = w.keys[:slots], w.vals[:slots]
 		clear(w.vals)
 	}, func(i uint64, e *packEntry) error {
+		info.v2 = e.v2
 		rec := mkLocRec(e, idx, t)
 		pre := binary.BigEndian.Uint64(e.sha[:8])
 		mask := uint64(len(w.keys) - 1)
@@ -8839,6 +8915,7 @@ type packUsage struct {
 	idx              int32
 	tier             tier
 	overhead         int64  // dictionary records (bytes and record overhead), neither live nor dead
+	v2               bool   // pack format 2 (DF52 record headers)
 	Tier             string `json:"tier"`
 	ID               string `json:"id"`
 	Size             int64  `json:"size"`
@@ -8862,14 +8939,23 @@ type packUsage struct {
 const (
 	packFixedBytes  = packHeaderSize + packFooterSize
 	packRecordBytes = packRecordHeaderSize + packIndexEntrySize
+	// packRecordBytesMin is the smallest per-record framing of any pack
+	// format (format 2); structural bounds use it, accounting uses the pack's own.
+	packRecordBytesMin = packRecordHeaderSizeV2 + packIndexEntrySize
 )
+
+// recordBytes is the pack's framing per record (record header + index entry).
+func (info *packInfo) recordBytes() int64 { return info.recHdr() + packIndexEntrySize }
+
+// recBytes is the framing per record of the pack u describes.
+func (u packUsage) recBytes() int64 { return packRecHdr(u.v2) + packIndexEntrySize }
 
 // livePhysical is the size of a pack holding only this pack's live records.
 func (u packUsage) livePhysical() int64 {
 	if u.LiveRecords == 0 {
 		return 0
 	}
-	return packFixedBytes + u.overhead + u.LiveBytes + int64(u.LiveRecords)*packRecordBytes
+	return packFixedBytes + u.overhead + u.LiveBytes + int64(u.LiveRecords)*u.recBytes()
 }
 
 // label names the physical pack: its id, prefixed by a non-hot tier.
@@ -8896,7 +8982,7 @@ func packUsagesForState(st *packState, live *liveSet) []packUsage {
 	us := make([]packUsage, len(st.packs))
 	for i, p := range st.packs {
 		us[i] = packUsage{idx: int32(i), tier: p.tier, Tier: p.tier.String(), ID: p.id, Size: p.size, Records: p.records - p.dicts, CompressedRecs: p.deflated, LogicalBytes: p.logical - p.dictBytes,
-			overhead: p.dictBytes + int64(p.dicts)*packRecordBytes}
+			overhead: p.dictBytes + int64(p.dicts)*p.recordBytes(), v2: p.v2}
 	}
 	hasManifests := live.anyManifests()
 	for sum, loc := range st.primaries() {
@@ -8919,7 +9005,7 @@ func packUsagesForState(st *packState, live *liveSet) []packUsage {
 			continue // never a candidate: maintenance seals open segments first
 		}
 		u.DeadRecords = u.Records - u.LiveRecords
-		u.DeadBytes = u.Size - packFixedBytes - int64(u.Records)*packRecordBytes - u.overhead - u.LiveBytes
+		u.DeadBytes = u.Size - packFixedBytes - int64(u.Records)*u.recBytes() - u.overhead - u.LiveBytes
 		if u.Size > 0 {
 			u.Utilization = float64(u.livePhysical()) / float64(u.Size)
 		}
@@ -8988,7 +9074,7 @@ func usagesFromCounts(st *packState, counts []usageCount) []packUsage {
 	for i, p := range st.packs {
 		u := &us[i]
 		*u = packUsage{idx: int32(i), tier: p.tier, Tier: p.tier.String(), ID: p.id, Size: p.size, Records: p.records - p.dicts, CompressedRecs: p.deflated, LogicalBytes: p.logical - p.dictBytes,
-			overhead: p.dictBytes + int64(p.dicts)*packRecordBytes}
+			overhead: p.dictBytes + int64(p.dicts)*p.recordBytes(), v2: p.v2}
 		if p.open {
 			continue // never a candidate: maintenance seals open segments first
 		}
@@ -8996,7 +9082,7 @@ func usagesFromCounts(st *packState, counts []usageCount) []packUsage {
 		u.LiveRecords, u.LiveBytes, u.LiveLogicalBytes = c.rec, c.stored, c.logical
 		u.LiveManifestRecords, u.LiveManifestLogicalBytes = c.manRec, c.manLogical
 		u.DeadRecords = u.Records - u.LiveRecords
-		u.DeadBytes = u.Size - packFixedBytes - int64(u.Records)*packRecordBytes - u.overhead - u.LiveBytes
+		u.DeadBytes = u.Size - packFixedBytes - int64(u.Records)*u.recBytes() - u.overhead - u.LiveBytes
 		if u.Size > 0 {
 			u.Utilization = float64(u.livePhysical()) / float64(u.Size)
 		}
@@ -9165,7 +9251,7 @@ func summarizePacks(us []packUsage) PackSummary {
 		sum.PackFileBytes += u.Size
 		sum.PackedCompressedRecs += u.CompressedRecs
 		sum.PackedLogicalBytes += u.LogicalBytes - u.LiveManifestLogicalBytes
-		sum.PackedStoredBytes += u.Size - packFixedBytes - int64(u.Records)*packRecordBytes - u.LiveManifestLogicalBytes
+		sum.PackedStoredBytes += u.Size - packFixedBytes - int64(u.Records)*u.recBytes() - u.LiveManifestLogicalBytes
 		sum.PackedLiveChunkCount += u.LiveRecords - u.LiveManifestRecords
 		sum.PackedLiveBytes += u.LiveBytes
 		sum.PackedLiveLogicalBytes += u.LiveLogicalBytes - u.LiveManifestLogicalBytes
@@ -9290,8 +9376,10 @@ func (st *packState) readPackedRecord(sum [32]byte, loc packLoc, h *packHandles,
 	if tr != nil && tr.OnRecord != nil {
 		t0 = time.Now()
 	}
-	buf := make([]byte, packRecordHeaderSize+int(loc.stored))
-	if _, err := f.ReadAt(buf, int64(loc.off)-packRecordHeaderSize); err != nil {
+	e := st.locEntry(sum, loc)
+	rh := e.recHdr()
+	buf := make([]byte, rh+int64(loc.stored))
+	if _, err := f.ReadAt(buf, int64(loc.off)-rh); err != nil {
 		h.close()
 		return nil, fmt.Errorf("pack: reading chunk %x: %w", sum, err)
 	}
@@ -9301,20 +9389,18 @@ func (st *packState) readPackedRecord(sum [32]byte, loc packLoc, h *packHandles,
 			tr.OnRecord(&sum, loc.pack, int64(loc.off), loc.stored, loc.logical, loc.codec, int64(t1.Sub(t0)), int64(time.Since(t1)))
 		}()
 	}
-	var want [packRecordHeaderSize]byte
-	putPackRecordHeader(want[:], packEntry{sha: sum, stored: loc.stored, logical: loc.logical, codec: loc.codec})
-	if [packRecordHeaderSize]byte(buf[:packRecordHeaderSize]) != want && !f.refetch(buf, int64(loc.off)-packRecordHeaderSize, func() bool {
-		return [packRecordHeaderSize]byte(buf[:packRecordHeaderSize]) == want
+	if !packRecordHeaderOK(buf, e) && !f.refetch(buf, int64(loc.off)-rh, func() bool {
+		return packRecordHeaderOK(buf, e)
 	}) {
 		return nil, fmt.Errorf("pack: record header for chunk %x disagrees with the index", sum)
 	}
 	if deferRawHash && loc.codec == packCodecRaw {
-		return buf[packRecordHeaderSize:], nil // only a private pack builder may consume these bytes
+		return buf[rh:], nil // only a private pack builder may consume these bytes
 	}
 	// Maintenance and verification read through handles and also prove a blocked record's table.
-	data, err := decodePackPayloadD(loc.codec, buf[packRecordHeaderSize:], loc.logical, sum, nil, st.dictFor(loc.pack), h != nil)
-	if err != nil && f.refetch(buf, int64(loc.off)-packRecordHeaderSize, func() bool {
-		data, err = decodePackPayloadD(loc.codec, buf[packRecordHeaderSize:], loc.logical, sum, nil, st.dictFor(loc.pack), h != nil)
+	data, err := decodePackPayloadD(loc.codec, buf[rh:], loc.logical, sum, nil, st.dictFor(loc.pack), h != nil)
+	if err != nil && f.refetch(buf, int64(loc.off)-rh, func() bool {
+		data, err = decodePackPayloadD(loc.codec, buf[rh:], loc.logical, sum, nil, st.dictFor(loc.pack), h != nil)
 		return err == nil
 	}) {
 		err = nil
@@ -9739,19 +9825,19 @@ func (st *packState) readNativeDict(sha [32]byte, loc packLoc) (packDictValue, e
 		return packDictValue{}, err
 	}
 	defer f.Close()
-	buf := make([]byte, packRecordHeaderSize+int(loc.stored))
-	if _, err := f.ReadAt(buf, int64(loc.off)-packRecordHeaderSize); err != nil {
+	e := st.locEntry(sha, loc)
+	rh := e.recHdr()
+	buf := make([]byte, rh+int64(loc.stored))
+	if _, err := f.ReadAt(buf, int64(loc.off)-rh); err != nil {
 		return packDictValue{}, err
 	}
-	var want [packRecordHeaderSize]byte
-	putPackRecordHeader(want[:], packEntry{sha: sha, stored: loc.stored, logical: loc.logical, codec: loc.codec})
-	if [packRecordHeaderSize]byte(buf[:packRecordHeaderSize]) != want {
-		f.invalidate(int64(loc.off)-packRecordHeaderSize, int64(len(buf)))
+	if !packRecordHeaderOK(buf, e) {
+		f.invalidate(int64(loc.off)-rh, int64(len(buf)))
 		return packDictValue{}, fmt.Errorf("pack: record header for dictionary %x disagrees with the index", sha[:6])
 	}
-	r, err := decodeNativeDict(buf[packRecordHeaderSize:], loc.logical, sha)
+	r, err := decodeNativeDict(buf[rh:], loc.logical, sha)
 	if err != nil {
-		f.invalidate(int64(loc.off)-packRecordHeaderSize, int64(len(buf)))
+		f.invalidate(int64(loc.off)-rh, int64(len(buf)))
 	}
 	return r.value, err
 }
@@ -9883,17 +9969,17 @@ func (st *packState) readPackedSpan(sum [32]byte, loc packLoc, off, n int64, tr 
 		t0 = time.Now()
 	}
 	// The record header, block header and table come first; the block count follows from the lengths.
-	head := make([]byte, packRecordHeaderSize+packBlockHeader+packBlockEntry*((int(loc.logical)>>packBlockMinLog)+1))
-	head = head[:min(len(head), packRecordHeaderSize+int(loc.stored))]
-	if err := w.readAt(path, head, int64(loc.off)-packRecordHeaderSize); err != nil {
+	e := st.locEntry(sum, loc)
+	rh := int(e.recHdr())
+	head := make([]byte, rh+packBlockHeader+packBlockEntry*((int(loc.logical)>>packBlockMinLog)+1))
+	head = head[:min(len(head), rh+int(loc.stored))]
+	if err := w.readAt(path, head, int64(loc.off)-int64(rh)); err != nil {
 		return nil, 0, fmt.Errorf("pack: reading chunk %x: %w", sum, err)
 	}
-	var want [packRecordHeaderSize]byte
-	putPackRecordHeader(want[:], packEntry{sha: sum, stored: loc.stored, logical: loc.logical, codec: loc.codec})
-	if [packRecordHeaderSize]byte(head[:packRecordHeaderSize]) != want {
+	if !packRecordHeaderOK(head, e) {
 		return nil, 0, fmt.Errorf("pack: record header for chunk %x disagrees with the index", sum)
 	}
-	b, err := parsePackBlocksCodec(loc.codec, head[packRecordHeaderSize:], int(loc.stored), loc.logical)
+	b, err := parsePackBlocksCodec(loc.codec, head[rh:], int(loc.stored), loc.logical)
 	if err != nil {
 		return nil, 0, fmt.Errorf("pack: chunk %x: %w", sum, err)
 	}
@@ -12094,12 +12180,13 @@ func (r *packRunReader) read(sums [][32]byte, locs []packLoc) (out [][]byte, err
 		return out, errs
 	}
 	first, last := locs[0], locs[n-1]
+	rh := r.st.locEntry(sums[0], first).recHdr()
 	for k := 1; k < n; k++ {
-		if locs[k].pack != first.pack || int64(locs[k].off)-packRecordHeaderSize != int64(locs[k-1].off)+int64(locs[k-1].stored) {
+		if locs[k].pack != first.pack || int64(locs[k].off)-rh != int64(locs[k-1].off)+int64(locs[k-1].stored) {
 			return failAll(errors.New("pack: records are not physically contiguous"))
 		}
 	}
-	start := int64(first.off) - packRecordHeaderSize
+	start := int64(first.off) - rh
 	size := int64(last.off) + int64(last.stored) - start
 	f, err := r.file(first.pack)
 	if err != nil {
@@ -12132,15 +12219,13 @@ func (r *packRunReader) read(sums [][32]byte, locs []packLoc) (out [][]byte, err
 	}
 	arena := r.arena[:inflate]
 	for k, l := range locs {
-		rec := int(int64(l.off) - packRecordHeaderSize - start)
-		end := rec + packRecordHeaderSize + int(l.stored)
+		rec := int(int64(l.off) - rh - start)
+		end := rec + int(rh) + int(l.stored)
 		if end > got {
 			errs[k] = fmt.Errorf("pack: reading chunk %x: %w", sums[k], cmp.Or(rerr, io.ErrUnexpectedEOF))
 			continue
 		}
-		var want [packRecordHeaderSize]byte
-		putPackRecordHeader(want[:], packEntry{sha: sums[k], stored: l.stored, logical: l.logical, codec: l.codec})
-		if [packRecordHeaderSize]byte(buf[rec:rec+packRecordHeaderSize]) != want {
+		if !packRecordHeaderOK(buf[rec:], r.st.locEntry(sums[k], l)) {
 			errs[k] = fmt.Errorf("pack: record header for chunk %x disagrees with the index", sums[k])
 			continue
 		}
@@ -12148,7 +12233,7 @@ func (r *packRunReader) read(sums [][32]byte, locs []packLoc) (out [][]byte, err
 		if l.codec != packCodecRaw {
 			dst, arena = arena[:l.logical:l.logical], arena[l.logical:]
 		}
-		data, err := decodePackPayloadD(l.codec, buf[rec+packRecordHeaderSize:end], l.logical, sums[k], dst, r.st.dictFor(l.pack), false)
+		data, err := decodePackPayloadD(l.codec, buf[rec+int(rh):end], l.logical, sums[k], dst, r.st.dictFor(l.pack), false)
 		if err != nil {
 			errs[k] = fmt.Errorf("pack: %w", err)
 			continue
@@ -23647,6 +23732,11 @@ func loadOrInitFormat(root, formatPath string) (storeFormat, error) {
 	if os.Getenv("ZEROS3_MANIFEST_BINARY") != "off" {
 		format.ManifestBinary = journalSealAuto
 	}
+	if !packWriteV1() {
+		// DF52: a new store writes pack format 2 from the start, so maintenance
+		// never moves its format; older builds refuse it.
+		format.Features = append(format.Features, packHeaderV2Feature)
+	}
 	data, err = json.MarshalIndent(format, "", "  ")
 	if err != nil {
 		return storeFormat{}, err
@@ -33785,9 +33875,10 @@ func (s *Store) computeStats(sel statsScope) (StatsResult, error) {
 	// from chunks; an unreferenced inline manifest counts as a dead record.
 	// The 16-byte header of an open segment is attributed to them as well.
 	inlineManifestBytes := int64(res.OpenSegments) * packHeaderSize
+	pst := s.packSnap()
 	for _, sha := range rr.ManifestSHA {
-		if loc, ok := s.packLookup(sha); ok {
-			inlineManifestBytes += int64(loc.stored) + packRecordHeaderSize
+		if loc, ok := pst.lookup(sha); ok {
+			inlineManifestBytes += int64(loc.stored) + pst.locEntry(sha, loc).recHdr()
 		}
 	}
 	res.LooseChunkCount = chunkScan.totalCount
@@ -35088,6 +35179,23 @@ type packBuilder struct {
 	done       bool
 	limitBytes int64
 	limitHit   bool
+	v2         bool // writes pack format 2 (16-byte record headers)
+}
+
+// packWriteV1 (ZEROS3_PACK_FORMAT=1) makes new stores keep pack format 1 and
+// every builder write format 1, which every build reads.
+func packWriteV1() bool { return os.Getenv("ZEROS3_PACK_FORMAT") == "1" }
+
+// packFormatV2 reports whether new packs of this store are format 2: the store
+// carries packHeaderV2Feature, recorded when the store was created or by an
+// explicit migration (`repack -pack-format 2`), never by routine maintenance.
+func (s *Store) packFormatV2() bool {
+	if packWriteV1() {
+		return false
+	}
+	s.formatMu.Lock()
+	defer s.formatMu.Unlock()
+	return slices.Contains(s.format.Features, packHeaderV2Feature)
 }
 
 // newPackBuilder creates the staging file in tier t's staging directory. comp
@@ -35101,9 +35209,9 @@ func (s *Store) newPackBuilder(t tier, comp *packCompressor, capacity int) (*pac
 	if err != nil {
 		return nil, err
 	}
-	b := &packBuilder{f: f, path: f.Name(), w: newPackWriter(f), comp: comp, entries: make([]packEntry, 0, capacity), off: packHeaderSize}
+	b := &packBuilder{f: f, path: f.Name(), w: newPackWriter(f), comp: comp, entries: make([]packEntry, 0, capacity), off: packHeaderSize, v2: s.packFormatV2()}
 	var hdr [packHeaderSize]byte
-	putPackHeader(hdr[:])
+	putPackHeaderV(hdr[:], b.v2)
 	b.w.Write(hdr[:])
 	return b, nil
 }
@@ -35118,15 +35226,16 @@ func (b *packBuilder) Add(sum [32]byte, data []byte) {
 // addEncoded appends a record whose payload is already encoded (data of
 // logical bytes, stored as payload under codec).
 func (b *packBuilder) addEncoded(sum [32]byte, logical int, payload []byte, codec byte) {
+	rh := packRecHdr(b.v2)
 	if b.limitBytes > 0 && int64(b.off)+int64(len(b.entries))*packIndexEntrySize+
-		int64(len(payload))+packRecordBytes+packFooterSize > b.limitBytes {
+		int64(len(payload))+rh+packIndexEntrySize+packFooterSize > b.limitBytes {
 		b.limitHit = true
 		return
 	}
-	e := packEntry{sha: sum, off: b.off + packRecordHeaderSize, stored: uint32(len(payload)), logical: uint32(logical), codec: codec}
+	e := packEntry{sha: sum, off: b.off + uint64(rh), stored: uint32(len(payload)), logical: uint32(logical), codec: codec, v2: b.v2}
 	var rec [packRecordHeaderSize]byte
 	putPackRecordHeader(rec[:], e)
-	b.w.Write(rec[:])
+	b.w.Write(rec[:rh])
 	b.w.Write(payload)
 	b.entries = append(b.entries, e)
 	b.off = e.off + uint64(e.stored)
@@ -35138,7 +35247,7 @@ func (b *packBuilder) addEncoded(sum [32]byte, logical int, payload []byte, code
 // LogicalBytes counts record headers too, the unit pack targets use.
 func (b *packBuilder) Records() int { return len(b.entries) }
 func (b *packBuilder) LogicalBytes() int64 {
-	return b.logical + int64(len(b.entries))*packRecordHeaderSize
+	return b.logical + int64(len(b.entries))*packRecHdr(b.v2)
 }
 
 // Finish appends the index and footer, fsyncs and closes the file, and
@@ -35163,7 +35272,7 @@ func (b *packBuilder) Finish() (string, []packEntry, error) {
 	b.w.close()
 	b.sum = bodySHA
 	var ft [packFooterSize]byte
-	putPackFooter(ft[:], uint64(len(b.entries)), b.off, bodySHA, crc32.Checksum(index, packCRC))
+	putPackFooterV(ft[:], uint64(len(b.entries)), b.off, bodySHA, crc32.Checksum(index, packCRC), b.v2)
 	if _, err := b.f.Write(ft[:]); err != nil {
 		return fail(err)
 	}
@@ -35201,16 +35310,14 @@ func (b *packBuilder) readRecord(i int) ([]byte, error) {
 		return nil, err
 	}
 	e := b.entries[i]
-	buf := make([]byte, packRecordHeaderSize+int(e.stored))
-	if _, err := b.f.ReadAt(buf, int64(e.off)-packRecordHeaderSize); err != nil {
+	buf := make([]byte, e.recHdr()+int64(e.stored))
+	if _, err := b.f.ReadAt(buf, int64(e.off)-e.recHdr()); err != nil {
 		return nil, fmt.Errorf("pack: re-reading staged chunk %x: %w", e.sha, err)
 	}
-	var want [packRecordHeaderSize]byte
-	putPackRecordHeader(want[:], e)
-	if [packRecordHeaderSize]byte(buf[:packRecordHeaderSize]) != want {
+	if !packRecordHeaderOK(buf, e) {
 		return nil, fmt.Errorf("pack: staged record header for chunk %x is wrong", e.sha)
 	}
-	return decodePackPayloadD(e.codec, buf[packRecordHeaderSize:], e.logical, e.sha, nil, fileDictFunc(b.f, b.entries), true)
+	return decodePackPayloadD(e.codec, buf[e.recHdr():], e.logical, e.sha, nil, fileDictFunc(b.f, b.entries), true)
 }
 
 // stagePack writes one pack into tier t's staging directory from batch, fetching each record's
@@ -35758,6 +35865,12 @@ func (s *Store) publishCheckedPack(t tier, staged string, entries []packEntry, i
 		os.Remove(staged)
 		return info, fmt.Errorf("upgrading store format: %w", err)
 	}
+	if slices.ContainsFunc(entries, func(e packEntry) bool { return e.v2 }) {
+		if err := s.ensureFeature(packHeaderV2Feature); err != nil {
+			os.Remove(staged)
+			return info, fmt.Errorf("recording store feature %s: %w", packHeaderV2Feature, err)
+		}
+	}
 	if slices.ContainsFunc(entries, func(e packEntry) bool { return e.codec == packCodecNative || e.codec == packCodecNativeDict }) {
 		if err := s.ensureFeature(packNativeFeature); err != nil {
 			os.Remove(staged)
@@ -36057,6 +36170,10 @@ type repackOptions struct {
 	// recompression rewrites every pack holding any raw record, so placement
 	// after each optimization rewrites the whole store (DF20).
 	MinBenefit float64
+	// PackFormat 2 migrates the store to pack format 2 (DF52): it records
+	// packHeaderV2Feature before anything is written, then also selects every
+	// format 1 pack holding a live record. 0 keeps the store's format.
+	PackFormat int
 	// ConsolidateBelow and ConsolidateMin (0: off) also select every live
 	// pack smaller than ConsolidateBelow bytes once a tier holds at least
 	// ConsolidateMin of them, so they merge into one larger pack (DF21).
@@ -37621,6 +37738,15 @@ func (s *Store) repack(rr reachabilityResult, opt repackOptions) (RepackResult, 
 	if len(opt.Prefix) > packDictMaxBytes || len(opt.Prefix) > 0 && !opt.Compress {
 		return res, errors.New("repack: preset dictionaries require compression and at most 32 KiB of context")
 	}
+	if opt.PackFormat != 0 && (opt.PackFormat != 2 || packWriteV1()) {
+		return res, errors.New("repack: -pack-format accepts only 2 (and not with ZEROS3_PACK_FORMAT=1)")
+	}
+	if opt.PackFormat == 2 && !opt.DryRun {
+		// The fence is durable before the first format 2 pack is staged.
+		if err := s.ensureFeature(packHeaderV2Feature); err != nil {
+			return res, fmt.Errorf("repack: recording store feature %s: %w", packHeaderV2Feature, err)
+		}
+	}
 	if !opt.DryRun {
 		ag, err := s.agCompact(true)
 		if err != nil {
@@ -37633,6 +37759,17 @@ func (s *Store) repack(rr reachabilityResult, opt repackOptions) (RepackResult, 
 	sum := summarizePacks(us)
 	res.PackCount, res.PackedChunkCount, res.PackFileBytes = sum.PackCount, sum.PackedChunkCount, sum.PackFileBytes
 	sel := selectRepackPacks(us, opt.MaxLivePercent, opt.Compress && opt.Recompress)
+	if opt.PackFormat == 2 {
+		chosen := map[int32]bool{}
+		for _, u := range sel {
+			chosen[u.idx] = true
+		}
+		for _, u := range us {
+			if !u.v2 && u.LiveRecords > 0 && !chosen[u.idx] {
+				sel = append(sel, u)
+			}
+		}
+	}
 	if opt.Recompress && len(opt.Prefix) > 0 {
 		sel = slices.Clone(us)
 	} else if opt.Compress && opt.Recompress && opt.BlockLog > 0 {
@@ -37796,6 +37933,7 @@ func runRepack(args []string) {
 	blocksFlag := fs.String("record-blocks", "off", "restartable compressed records in rewritten packs: off, or the block size in KiB (research)")
 	presetFile := fs.String("preset-dictionary", "", "optional file of up to 32 KiB of authorized context for compressing small pack records (research)")
 	layoutName := fs.String("layout", "locality", "record order of rewritten packs: locality (keep the physical order) or recon (also relayout authority families by reconstruction co-access; research)")
+	packFormat := fs.Int("pack-format", 0, "2: migrate the store to pack format 2 (16-byte record headers; older builds then refuse the store) and rewrite every format 1 pack; 0 keeps the format")
 	fs.Parse(args)
 
 	compress, err := parseCompressionFlag(*compression)
@@ -37826,7 +37964,7 @@ func runRepack(args []string) {
 		fmt.Fprintf(os.Stderr, "zeros3: repack: %v\n", err)
 		os.Exit(2)
 	}
-	res, err := repackStore(*storeDir, repackOptions{Tier: *tierName, TargetBytes: *sizeMiB << 20, MaxLivePercent: *maxLive, MaxSourcePacks: *maxSourcePacks, DryRun: !*apply, Compress: compress, Recompress: *recompress, KeepUnchanged: *keepUnchanged, VerifiedRaw: *verifiedRaw, BlockLog: blockLog, Layout: layout, Prefix: prefix})
+	res, err := repackStore(*storeDir, repackOptions{Tier: *tierName, TargetBytes: *sizeMiB << 20, MaxLivePercent: *maxLive, MaxSourcePacks: *maxSourcePacks, DryRun: !*apply, Compress: compress, Recompress: *recompress, KeepUnchanged: *keepUnchanged, VerifiedRaw: *verifiedRaw, BlockLog: blockLog, Layout: layout, Prefix: prefix, PackFormat: *packFormat})
 	if err != nil {
 		switch {
 		case errors.Is(err, errGCStoreInUse):
@@ -44763,6 +44901,23 @@ func registerRemoteDir(root, dir string, ents []os.DirEntry) {
 
 var canonicalPackHeader = func() (h [packHeaderSize]byte) { putPackHeader(h[:]); return }()
 
+var canonicalPackHeaderV2 = func() (h [packHeaderSize]byte) { putPackHeaderV(h[:], true); return }()
+
+// stubPackHeader is the pack header a stub stands for: the stub keeps the
+// pack's header with the stub magic in place of the pack magic, so the format
+// version survives offload (format 1 stubs hold the format 1 header).
+func stubPackHeader(stub []byte) ([packHeaderSize]byte, error) {
+	if len(stub) < packHeaderSize || string(stub[:4]) != remoteStubMagic {
+		return [packHeaderSize]byte{}, errors.New("pack: remote stub header is malformed")
+	}
+	for _, h := range [][packHeaderSize]byte{canonicalPackHeader, canonicalPackHeaderV2} {
+		if bytes.Equal(stub[4:packHeaderSize], h[4:]) {
+			return h, nil
+		}
+	}
+	return [packHeaderSize]byte{}, errors.New("pack: remote stub names an unsupported pack format")
+}
+
 // readAt overlays the remote body on the local stub (see the section comment).
 func (b *remoteBody) readAt(local *os.File, p []byte, off int64, cached bool) (int, error) {
 	size := b.side.Size
@@ -44784,7 +44939,15 @@ func (b *remoteBody) readAt(local *os.File, p []byte, off int64, cached bool) (i
 		at, seg := off+int64(n), want[n:]
 		switch {
 		case at < packHeaderSize && !remoteIndexRemote:
-			n += copy(seg, canonicalPackHeader[at:])
+			var stub [packHeaderSize]byte
+			if _, err := local.ReadAt(stub[:], 0); err != nil {
+				return n, fmt.Errorf("pack %s: reading stub header: %w", b.side.ID, err)
+			}
+			h, err := stubPackHeader(stub[:])
+			if err != nil {
+				return n, fmt.Errorf("pack %s: %w", b.side.ID, err)
+			}
+			n += copy(seg, h[at:])
 		case at < remoteEnd:
 			k := min(int64(len(seg)), remoteEnd-at)
 			st, err := remoteStoreFor(b.root)
@@ -45817,7 +45980,13 @@ func writeRemoteStub(tmpDir string, src *os.File, side remoteSidecar, ri []byte)
 		os.Remove(f.Name())
 		return "", err
 	}
-	hdr := canonicalPackHeader
+	var hdr [packHeaderSize]byte
+	if _, err := src.ReadAt(hdr[:], 0); err != nil {
+		return fail(err)
+	}
+	if hdr != canonicalPackHeader && hdr != canonicalPackHeaderV2 {
+		return fail(errors.New("remote: pack header is not a supported pack format"))
+	}
 	copy(hdr[:4], remoteStubMagic)
 	if _, err := f.WriteAt(hdr[:], 0); err != nil {
 		return fail(err)
@@ -45873,11 +46042,11 @@ func checkRemoteStub(path string, body *remoteBody, want packIndexIdentity) erro
 	}
 	if len(entries) > 0 {
 		e := entries[0]
-		buf := make([]byte, packRecordHeaderSize+int(e.stored))
-		if _, err := pf.ReadAt(buf, int64(e.off)-packRecordHeaderSize); err != nil {
+		buf := make([]byte, e.recHdr()+int64(e.stored))
+		if _, err := pf.ReadAt(buf, int64(e.off)-e.recHdr()); err != nil {
 			return err
 		}
-		if _, err := decodePackPayload(e.codec, buf[packRecordHeaderSize:], e.logical, e.sha, nil); err != nil && e.codec != packCodecDict && e.codec != packCodecPreset {
+		if _, err := decodePackPayload(e.codec, buf[e.recHdr():], e.logical, e.sha, nil); err != nil && e.codec != packCodecDict && e.codec != packCodecPreset {
 			return fmt.Errorf("remote: first record of %s does not verify through the object: %w", body.side.ID, err)
 		}
 	}
@@ -49849,7 +50018,7 @@ func (m *manifestReader) prefetchRemote(i int) {
 			if off, end, ok := m.pr.st.remoteSpanRange(loc, b, lo, hi); ok && (lo > 0 || hi < length) {
 				m.plan.add(b, off, end)
 			} else {
-				m.plan.add(b, int64(loc.off)-packRecordHeaderSize, int64(loc.off)+int64(loc.stored))
+				m.plan.add(b, int64(loc.off)-m.pr.st.packs[loc.pack].recHdr(), int64(loc.off)+int64(loc.stored))
 			}
 		}
 	}
@@ -49912,18 +50081,19 @@ func (m *manifestReader) planRun(i int, sum [32]byte, chunkStart int64) bool {
 		return false
 	}
 	m.sums, m.locs = append(m.sums[:0], sum), append(m.locs[:0], first)
-	stored, logical := packRecordHeaderSize+int(first.stored), int(first.logical)
+	rh := int(m.pr.st.locEntry(sum, first).recHdr())
+	stored, logical := rh+int(first.stored), int(first.logical)
 	next := chunkStart + m.m.length(i) // start offset of chunk j
 	for j := i + 1; j < m.m.chunkCount() && next <= m.rng.end && len(m.locs) < packRunMaxRecords; j++ {
 		sj := m.m.sum(j)
 		l, ok := m.primary(sj, m.m.length(j))
 		prev := m.locs[len(m.locs)-1]
-		if !ok || l.pack != first.pack || int64(l.off)-packRecordHeaderSize != int64(prev.off)+int64(prev.stored) ||
-			stored+packRecordHeaderSize+int(l.stored) > cmp.Or(m.maxStored, packRunMaxStored) || logical+int(l.logical) > packRunMaxLogical {
+		if !ok || l.pack != first.pack || int64(l.off)-int64(rh) != int64(prev.off)+int64(prev.stored) ||
+			stored+rh+int(l.stored) > cmp.Or(m.maxStored, packRunMaxStored) || logical+int(l.logical) > packRunMaxLogical {
 			break
 		}
 		m.sums, m.locs = append(m.sums, sj), append(m.locs, l)
-		stored += packRecordHeaderSize + int(l.stored)
+		stored += rh + int(l.stored)
 		logical += int(l.logical)
 		next += m.m.length(j)
 	}
@@ -66981,7 +67151,7 @@ func (src *storeRepSource) note(sum [32]byte, data []byte, loc *packLoc) {
 	src.stats.Chunks++
 	src.stats.LogicalBytes += int64(len(data))
 	if loc != nil {
-		src.stats.StoredBytes += int64(loc.stored) + packRecordHeaderSize
+		src.stats.StoredBytes += int64(loc.stored) + src.snapshot().locEntry(sum, *loc).recHdr()
 		if src.stats.Packs == nil {
 			src.stats.Packs = map[int32]bool{}
 		}
@@ -67150,17 +67320,18 @@ func (src *storeRepSource) prefetchEnts(ents []repPrefetchEnt) {
 	for i := 0; i < len(ents) && src.preB < repPrefetchCap; {
 		first := ents[i].loc
 		rs, rl := [][32]byte{ents[i].sum}, []packLoc{first}
-		stored, logical := packRecordHeaderSize+int(first.stored), int(first.logical)
+		rh := int(src.snapshot().locEntry(ents[i].sum, first).recHdr())
+		stored, logical := rh+int(first.stored), int(first.logical)
 		j := i + 1
 		for ; j < len(ents) && len(rl) < packRunMaxRecords; j++ {
 			l := ents[j].loc
 			prev := rl[len(rl)-1]
-			if l.pack != first.pack || int64(l.off)-packRecordHeaderSize != int64(prev.off)+int64(prev.stored) ||
-				stored+packRecordHeaderSize+int(l.stored) > packRunMaxStored || logical+int(l.logical) > packRunMaxLogical {
+			if l.pack != first.pack || int64(l.off)-int64(rh) != int64(prev.off)+int64(prev.stored) ||
+				stored+rh+int(l.stored) > packRunMaxStored || logical+int(l.logical) > packRunMaxLogical {
 				break
 			}
 			rs, rl = append(rs, ents[j].sum), append(rl, l)
-			stored += packRecordHeaderSize + int(l.stored)
+			stored += rh + int(l.stored)
 			logical += int(l.logical)
 		}
 		if len(rl) > 1 {
@@ -91223,7 +91394,7 @@ func (s *Store) authLowerFloor() (int, error) {
 	// Journal-shape features (DF40) describe journal frames and history files, which a
 	// revert never rewrites: they stay too.
 	keep := slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool {
-		return x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature &&
+		return x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != packHeaderV2Feature &&
 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature
 	})
 	f.StoreFormatVersion, f.RequiredLevel, f.Features = max(f.RequiredLevel, storeFormatVersion), 0, keep
@@ -91375,7 +91546,7 @@ func (s *Store) authorityStorage(rr reachabilityResult) (AuthorityStorage, error
 			dep.ChunkBytes += size
 		}
 		for _, loc := range packs.appendLocs(locations[:0], sum) {
-			stored := int64(loc.stored) + packRecordHeaderSize
+			stored := int64(loc.stored) + packs.locEntry(sum, loc).recHdr()
 			if !packs.packs[loc.pack].open {
 				stored += packIndexEntrySize
 			}
@@ -91617,7 +91788,7 @@ func (s *Store) authorityRebase(ctx context.Context, bucket, key string, apply b
 				}
 				r.FreedRecordBytes += n
 				for _, l := range packs.appendLocs(locs[:0], sha) {
-					extent := int64(l.stored) + packRecordHeaderSize
+					extent := int64(l.stored) + packs.locEntry(sha, l).recHdr()
 					if !packs.packs[l.pack].open {
 						extent += packIndexEntrySize
 					}
@@ -119689,7 +119860,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature {
 			return x
 		}
 	}
@@ -119818,11 +119989,17 @@ func (s *Store) clearNativeJournalMarkers() error {
 		return errors.New("store: DF40 record forms are already in use")
 	}
 	s.writeCompactJournal, s.writeBinaryManifests = false, false
-	if s.format.JournalCompact == "" && s.format.JournalSeal == "" && s.format.ManifestBinary == "" {
+	// A store without packs may still drop the pack format 2 fence (DF52): the
+	// legacy copy writes only format 1 packs from here on.
+	dropPackV2 := slices.Contains(s.format.Features, packHeaderV2Feature) && len(s.packSnap().packs) == 0
+	if s.format.JournalCompact == "" && s.format.JournalSeal == "" && s.format.ManifestBinary == "" && !dropPackV2 {
 		return nil
 	}
 	f := s.format
 	f.JournalCompact, f.JournalSeal, f.ManifestBinary = "", "", ""
+	if dropPackV2 {
+		f.Features = slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool { return x == packHeaderV2Feature })
+	}
 	data, err := json.MarshalIndent(f, "", "  ")
 	if err != nil {
 		return err

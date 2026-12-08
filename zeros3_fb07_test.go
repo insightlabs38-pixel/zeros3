@@ -64,7 +64,7 @@ func TestFB07ScrubPhysicalDamageAndResume(t *testing.T) {
 		t.Fatalf("unexpected clean scrub: %+v", before)
 	}
 	fb07FlipPackByte(t, bad.path, int64(records[0].off))
-	fb07FlipPackByte(t, bad.path, int64(records[1].off)-packRecordHeaderSize)
+	fb07FlipPackByte(t, bad.path, int64(records[1].off)-records[1].recHdr())
 	fb07FlipPackByte(t, bad.path, int64(records[1].off)+11)
 	_, got, err := s.GetObject("b", "object")
 	mustOK(t, err)
@@ -128,7 +128,7 @@ func TestFB07TargetedPhysicalRepair(t *testing.T) {
 	mustOK(t, err)
 	fb07FlipPackByte(t, p.path, int64(records[0].off)+4)
 	fb07FlipPackByte(t, p.path, int64(records[1].off)+4)
-	fb07FlipPackByte(t, p.path, int64(records[2].off)-packRecordHeaderSize)
+	fb07FlipPackByte(t, p.path, int64(records[2].off)-records[2].recHdr())
 	plan, err := scrubSealedPacks(dir, s.formatSnapshot().StoreFormatVersion, 0, 2, "")
 	mustOK(t, err)
 	if plan.IssueCount != 4 {

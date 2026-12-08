@@ -97,16 +97,16 @@ import (
 //    30278    Packed CAS: pack format, mixed reads, compaction, crash points
 //    31400    Pack-aware gc and immutable repacking (`zeros3 repack`)
 //    32612    Adaptive pack compression (codec 1, DEFLATE)
-//    33674    Scalable packed-chunk locator (sorted immutable levels)
-//    34160    Z2-07: bulk logical-chunk transport (v2)
-//    35611    Hot/warm/cold physical pack tiers
-//    36397    Z2-09: consumer contract (GetBucketLocation, DeleteObjects, tier init, probe, golden vectors)
-//    37152    Z2-10: content-aware tier policy and rebalance
-//    38199    Z2-11: grouped loose-CAS publication (casBatch, publication barrier)
-//    38886    Z2-12: portable snapshot bundles (format, export/import, crash, lifecycle, scale)
-//    40339    Z2-13: pack locality (layout planner, maintenance order) and coalesced packed reads
-//    41693    Z2-14: delta (thin) snapshot bundles (format, planner, identity, chains, crash, lifecycle, scale)
-//    43116    Z2-15: stream-native direct pack ingest (pack writer, sink selection, tail, dedup, crash, multipart, tiers)
+//    33679    Scalable packed-chunk locator (sorted immutable levels)
+//    34165    Z2-07: bulk logical-chunk transport (v2)
+//    35616    Hot/warm/cold physical pack tiers
+//    36402    Z2-09: consumer contract (GetBucketLocation, DeleteObjects, tier init, probe, golden vectors)
+//    37157    Z2-10: content-aware tier policy and rebalance
+//    38204    Z2-11: grouped loose-CAS publication (casBatch, publication barrier)
+//    38891    Z2-12: portable snapshot bundles (format, export/import, crash, lifecycle, scale)
+//    40344    Z2-13: pack locality (layout planner, maintenance order) and coalesced packed reads
+//    41698    Z2-14: delta (thin) snapshot bundles (format, planner, identity, chains, crash, lifecycle, scale)
+//    43121    Z2-15: stream-native direct pack ingest (pack writer, sink selection, tail, dedup, crash, multipart, tiers)
 // =============================================================================
 
 // TestMain makes the whole suite hermetic against the
@@ -33317,17 +33317,22 @@ func TestPackCompression_PhysicalAccounting(t *testing.T) {
 		if u.LiveBytes != uLive || u.DeadBytes != uDead || u.LiveLogicalBytes != uLiveLogical {
 			t.Fatalf("pack %.8s: live=%d dead=%d liveLogical=%d, want %d/%d/%d", u.ID, u.LiveBytes, u.DeadBytes, u.LiveLogicalBytes, uLive, uDead, uLiveLogical)
 		}
+		// Framing per record follows the pack's own format (DF52: 16 or 44 B headers).
+		recordBytes := int64(packRecordBytes)
+		if len(entries) > 0 && entries[0].v2 {
+			recordBytes = packRecordHeaderSizeV2 + packIndexEntrySize
+		}
 		wantPhys := int64(0)
 		if u.LiveRecords > 0 {
-			wantPhys = packFixedBytes + uLive + int64(u.LiveRecords)*packRecordBytes
+			wantPhys = packFixedBytes + uLive + int64(u.LiveRecords)*recordBytes
 		}
-		if u.Reclaimable != u.Size-wantPhys || u.Size != packFixedBytes+uAll+int64(u.Records)*packRecordBytes {
+		if u.Reclaimable != u.Size-wantPhys || u.Size != packFixedBytes+uAll+int64(u.Records)*recordBytes {
 			t.Fatalf("pack %.8s: size=%d reclaimable=%d want physical %d", u.ID, u.Size, u.Reclaimable, wantPhys)
 		}
 		liveStored += uLive
 		deadStored += uDead
 		liveLogical += uLiveLogical
-		allRecords += int64(u.Records)
+		allRecords += int64(u.Records) * recordBytes
 	}
 	if sum.PackedLiveBytes != liveStored || sum.PackedDeadBytes != deadStored || sum.PackedLiveLogicalBytes != liveLogical {
 		t.Fatalf("summary %+v disagrees with per-record totals", sum)
@@ -33336,7 +33341,7 @@ func TestPackCompression_PhysicalAccounting(t *testing.T) {
 		t.Fatalf("want a mix of raw and compressed records: %+v", sum)
 	}
 	if sum.PackCompressionSaved != sum.PackedLogicalBytes-sum.PackedStoredBytes || sum.PackCompressionSaved <= 0 ||
-		sum.PackFileBytes != int64(sum.PackCount)*packFixedBytes+allRecords*packRecordBytes+sum.PackedStoredBytes {
+		sum.PackFileBytes != int64(sum.PackCount)*packFixedBytes+allRecords+sum.PackedStoredBytes {
 		t.Fatalf("physical/stored/logical identities broken: %+v", sum)
 	}
 	if want := float64(sum.PackedLogicalBytes) / float64(sum.PackedStoredBytes); sum.PackCompressionRatio != want || want <= 1 {
@@ -43198,6 +43203,18 @@ func dpPackSets(t *testing.T, dir string) [][][32]byte {
 }
 
 func TestDirectPack_BuilderEmitsSpecPackBytes(t *testing.T) {
+	// DF52: a new store writes pack format 2; with ZEROS3_PACK_FORMAT=1, format 1.
+	for _, v2 := range []bool{false, true} {
+		t.Run(fmt.Sprint("format-v2=", v2), func(t *testing.T) {
+			if !v2 {
+				t.Setenv("ZEROS3_PACK_FORMAT", "1")
+			}
+			directPackSpecBytes(t, v2)
+		})
+	}
+}
+
+func directPackSpecBytes(t *testing.T, v2 bool) {
 	s := newTestStore(t)
 	chunks := [][]byte{genRandomBytes(1, 5000), bytes.Repeat([]byte("a"), 3000), genRandomBytes(2, 17)}
 	b, err := s.newPackBuilder(tierHot, nil, len(chunks))
@@ -43207,7 +43224,11 @@ func TestDirectPack_BuilderEmitsSpecPackBytes(t *testing.T) {
 	for _, c := range chunks {
 		b.Add(sha256.Sum256(c), c)
 	}
-	if b.Records() != 3 || b.LogicalBytes() != 5000+3000+17+3*packRecordHeaderSize {
+	hdrSize, version := 44, byte(1)
+	if v2 {
+		hdrSize, version = 16, 2
+	}
+	if b.Records() != 3 || b.LogicalBytes() != int64(5000+3000+17+3*hdrSize) {
 		t.Fatalf("records=%d logical=%d", b.Records(), b.LogicalBytes())
 	}
 	path, _, err := b.Finish()
@@ -43216,18 +43237,25 @@ func TestDirectPack_BuilderEmitsSpecPackBytes(t *testing.T) {
 	}
 	got, _ := os.ReadFile(path)
 
-	// An independent encoding of the documented pack-v1 layout.
+	// An independent encoding of the documented pack layout (format 1, or format 2:
+	// 8-byte digest anchor, u24 logical, u24 stored, codec, zero byte).
 	var want bytes.Buffer
 	want.WriteString("ZSPK")
-	want.Write([]byte{1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0})
+	want.Write([]byte{version, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0})
 	var index bytes.Buffer
 	for _, c := range chunks {
 		sum := sha256.Sum256(c)
 		le32 := func(v uint32) []byte { return binary.LittleEndian.AppendUint32(nil, v) }
-		want.Write(sum[:])
-		want.Write(le32(uint32(len(c))))
-		want.Write(le32(uint32(len(c))))
-		want.Write([]byte{0, 0, 0, 0})
+		if v2 {
+			n := len(c)
+			want.Write(sum[:8])
+			want.Write([]byte{byte(n), byte(n >> 8), byte(n >> 16), byte(n), byte(n >> 8), byte(n >> 16), 0, 0})
+		} else {
+			want.Write(sum[:])
+			want.Write(le32(uint32(len(c))))
+			want.Write(le32(uint32(len(c))))
+			want.Write([]byte{0, 0, 0, 0})
+		}
 		index.Write(sum[:])
 		index.Write(binary.LittleEndian.AppendUint64(nil, uint64(want.Len())))
 		index.Write(le32(uint32(len(c))))
@@ -43240,7 +43268,7 @@ func TestDirectPack_BuilderEmitsSpecPackBytes(t *testing.T) {
 	body := sha256.Sum256(want.Bytes())
 	foot := make([]byte, 0, 64)
 	foot = append(foot, "ZSPF"...)
-	foot = append(foot, 1, 0, 0, 0)
+	foot = append(foot, version, 0, 0, 0)
 	foot = binary.LittleEndian.AppendUint64(foot, 3)
 	foot = binary.LittleEndian.AppendUint64(foot, uint64(indexOff))
 	foot = append(foot, body[:]...)
