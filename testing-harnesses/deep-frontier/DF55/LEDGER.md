@@ -80,3 +80,7 @@
   recall 4.78 s (0.056 of h55b INC median), restore 5.20 (0.061), verify -deep 4.01 (0.169), 9 / 14 GETs, every check exact: PASS.
   Root-qualify attempt 2 next. (lease until 2026-12-08T11:07:18Z)
 - 2026-12-08T10:24:38Z heartbeat: root-qualify attempt 2 running (engine a3d9dfa2, git 4d2544fb); IDEAS Q55-1 heap-fault row (lease until 2026-12-08T11:09:38Z)
+- 2026-12-08T10:33:27Z root-qualify attempt 2 PASS (raw/qual; command Q_OUT=testing-harnesses/deep-frontier/DF55/raw/qual T1_TIMEOUT=40m Q_UPDATE_COSTS=1
+  scripts/validate.sh root-qualify; git 4d2544fb, engine a3d9dfa2, test binary 9440cf3a, production 99b331f6): 2343 = 2095 pass + 248
+  policy skip, 0 failing, no acknowledgement; vs DF54 baseline +21 (20 TestDF55* + FuzzDF55QueryRefusal), none removed, no PASS->SKIP;
+  costs refreshed. Authority next. (lease until 2026-12-08T11:18:27Z)
