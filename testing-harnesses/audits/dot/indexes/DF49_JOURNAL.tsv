@@ -575,3 +575,4 @@ MA650	DF55_VERIFY_GATE	Added exact native Verify(true) under pressure with 1024 
 LR318	PLAN	Native ablation of persistent seed admission while retaining proof, warmed foreground read and physical budgets.
 MA650	FOCUSED_PASS	13 top-level exact focused and guard passes; failure-control skipped on tmpfs and passed when re-run with charged ext4 directory.
 MA652	PLAN	Measure warm tracked-map LRU victim work separately from inherited directory; optional eight-victim crossing cursor.
+MA648-MA650	DF55_PATCH_READY	Exact native utility tests, signed Verify under pressure, five races, ext4 failure accounting control, vet and single-file build passed; historical DF51 stack unchanged.

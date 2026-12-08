@@ -693,3 +693,7 @@ Native Loop emitted 193,665 offset positions but only 4,762 immediate per-kind r
 - **DF51-I02 | Offload report scan scaling (MA640–642):** documented one physical usage scan per attempted group plus one initial snapshot. At 768 files these represent at most 7.74% of total offload. First verify scaling against thousands of files. Consider only an independently proved exclusive path and exact final/partial report; cache reconciliation is not read-only telemetry. Do not batch away publication checks or concurrent resource accounting.
 - **DF51-I03 | Alternate historical base search (LR275, LR312, LR313):** no promotion for same-path changes or the qualified novel-key curl history at a fixed shortlist budget. Retest only on a corpus with real nonduplicate cross-path migrations and a strong measured default miss, using native graph, complete lifetime price and exact read validation. Not disproven for all backup workloads.
 - **DF51-I04 | Final partial miss duplicate locator (MA635–637):** guarded warm allocation optimization is already selected. A future benchmark may price the extra primary lookup only when the preset immutable snapshot produces a hot primary with unchanged length and there is a verified-cache miss. Do not reuse a non-hot decision that checks a possibly appearing loose copy or move any verification; profiles must first show meaningful native cost.
+
+## Closed DF55 follow-ups
+
+- [Ranked hypotheses](indexes/DF55_IDEAS.md): verified-fill admission, warm tracked victims, bounded segment experiment and physical accounting integration.

@@ -1,0 +1,11 @@
+# MA650 + MA648: qualified independent patch for closed DF55
+
+**EFFECTIVE (focused qualification).** Native persistent-cache startup reads exact blocks with less allocation (MA648); first eviction over files inherited from another process keeps one sorted directory snapshot per pressure invocation (MA650). Use the combined diff once against stock closed DF55 `32b1e8b7d51b6054752a5f858e02a30b01f0fd28`; never apply either component twice. No persistent format, API, signed read, verify, or publication changes.
+
+- Original stock source SHA-256 `7d13ee64d8d6f02cf86d4827bf2829b401d5989626232e4bdf01435ebd155116`
+- [Combined diff](ma650-df55-combined.patch) SHA-256 `9e7d6bf7bb38f91d9cb92a1905522d8d016a64f936c86723b3df768651fa1de3`; clean apply/gofmt reconstructed `d455ea8e20fa0fec71406c6961ad5c9d22f4d9ce7cc554098fddca1f1a74e048` before producer guard regeneration.
+- Exact selected source `3c18417eddc587d8e52ef128051c65dffaf93f0faa602d3ba8a02271f9fe9764`; standalone executable `c3bba34a3854a6790e8a7bce96eb0c153d77cbdff9415b5a2f4317d2700f486e`. Linux/amd64 Go 1.27.0, build flags/logs in qualification; ordinary producer check passes with update unset.
+- Thirteen focused tests pass, including actual whole remote verification under cache pressure, signed-backend offline offload/read/recall, cache reopen/eviction, native compressed range, and scanner window/budget. Five targeted race tests pass; vet and standalone build pass. Separate unlink refusal test skipped on tmpfs (directory accounts zero blocks), then failed stock exactly (16,384 B erroneously released with one reported eviction) and passed candidate on ext4. No full root suite, actual WAN, or power-loss experiment.
+- The real verification-pressure fixture began with 1,024 preexisting cache files and 20,971,520 physically observed bytes. It streamed and checked exact object payloads; 777 writes and 171 evictions were observed under tested cap. Its wall time is not a performance claim. Earlier reported timing is the isolated tmpfs write (pins 0/8), not whole verification or SSD throughput. The ext4 timing rerun is separate.
+
+The historical MA639 overlay stays an independent DF51 reference. No cherry-pick, upgrade or branch modification outside audit/dot; live DF56 must re-qualify any eventual application. [Reconstruct and verify](../reproduce/build-df55-qualified-overlay.sh).

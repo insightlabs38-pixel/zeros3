@@ -1,0 +1,2 @@
+# MA648: qualified as part of MA650
+Independent direct-stats experiment kept exact startup physical receipts and reduced allocation about 40% at 12,288 cache files. The eight A/A and candidate raw logs are preserved, separately from selection. Use the [tested combined DF55 patch](../MA650/SELECTED.md); the earlier streaming-name experiment is held. Standalone MA648 diff is kept for reuse; do not apply it to a source already containing the combined patch.
