@@ -1,0 +1,2 @@
+# MA673: qualify the measured native fill-scratch win
+Source-scope analysis changed only fallback-only closures and no persisted per-kind fingerprints, so refresh just the whole-source receipt before running the unchanged guard. Require real signed races and exact previous seed payloads, plus direct restart with a short/full/short alternation, checked zero aliasing with data already returned to readers. Vet and build the standalone file. Stay independent of cache budgeting and experimental reclaim; no production publication.
