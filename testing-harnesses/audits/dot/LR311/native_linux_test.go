@@ -17,7 +17,7 @@ func TestLR311NativePendingPage(t *testing.T) {
 	defer s.Close()
 	mustOK(t, s.CreateBucket("remote-packs"))
 	payload := genRandomBytes(311, int(4*remotePageBytes))
-	mustPutObject(t, s, "remote-packs", "owned", payload, "application/octet-stream", nil)
+	mustPutObject(t, s, "remote-packs", "scratch311/owned", payload, "application/octet-stream", nil)
 	srv, signer := newTestServerAndSignerFor(t, s)
 	t.Setenv("ZEROS3_REMOTE_ACCESS_KEY_ID", signer.accessKey)
 	t.Setenv("ZEROS3_REMOTE_SECRET_ACCESS_KEY", signer.secretKey)
@@ -34,7 +34,7 @@ func TestLR311NativePendingPage(t *testing.T) {
 	}))
 	defer h.Close()
 	defer release()
-	c := newRemoteStore(remoteConfig{Endpoint: h.URL, Bucket: "remote-packs", Region: "us-east-1"})
+	c := newRemoteStore(remoteConfig{Endpoint: h.URL, Bucket: "remote-packs", StoreID: "scratch311", Region: "us-east-1"})
 	defer c.http.CloseIdleConnections()
 	const N = 9
 	type result struct {

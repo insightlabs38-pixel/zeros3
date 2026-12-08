@@ -1,0 +1,6 @@
+=== RUN   TestMA635Controls
+    ma635_controls_linux_test.go:87: MA635 control=cache-disabled-final n=2000 ns=[74598 74706 75553 79260 79543] bytes=[616 616 616 616 618] objects=[12 12 12 12 12]
+    ma635_controls_linux_test.go:87: MA635 control=warm-cross-chunk n=25000 ns=[855 1199 2809 2959 5514] bytes=[400 400 400 400 400] objects=[4 4 4 4 4]
+    ma635_controls_linux_test.go:87: MA635 control=warm-complete-chunk n=12000 ns=[2610 2827 2835 3006 3063] bytes=[240 240 240 240 240] objects=[1 1 1 1 1]
+--- PASS: TestMA635Controls (1.31s)
+PASS

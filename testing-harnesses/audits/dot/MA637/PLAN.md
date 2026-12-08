@@ -1,0 +1,3 @@
+# MA637: explicit no-cache control for the final-range optimization
+
+MA635 cold/cache-disabled controls showed a timing increase at CPU 0, not clearly at CPU 8, with exact bytes and unchanged allocation. Narrow the defer path to readers that actually have an enabled verified chunk cache: with no cache the saved allocation cannot exist. Keep all other MA635 behavior unchanged. Run the same synthetic warm plus no-cache controls against the original two binaries (MA632 base, MA635 unconditional candidate) and a single new guard candidate on both CPU affinities with reordered arms. Check no-cache path explicitly reapplies eager reader/old snapshot at first span. If not able to qualify, do not silently substitute this build for MA635.
