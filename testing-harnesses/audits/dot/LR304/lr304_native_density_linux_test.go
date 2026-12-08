@@ -4,6 +4,7 @@ import (
 	"archive/tar"
 	"compress/gzip"
 	"crypto/sha256"
+	"encoding/binary"
 	"fmt"
 	"io"
 	"io/fs"
@@ -116,6 +117,15 @@ func TestLR304NativePackIndexBudget(t *testing.T) {
 			mustOK(t, e)
 			var packB, storeB, indexB, directB, physicalHeaders, payloadB, records, wide, small, manifestBytes int64
 			var checkB [3]int64
+			var manifestExport *os.File
+			var exportedManifestRows int64
+			if out := os.Getenv("LR304_EXPORT"); out != "" {
+				mustOK(t, os.MkdirAll(out, 0755))
+				var e error
+				manifestExport, e = os.Create(filepath.Join(out, row.family+".rows"))
+				mustOK(t, e)
+				defer manifestExport.Close()
+			}
 			var codecs [256]int64
 			var sizeBins [6]int64
 			var inlineRows, inlineStored int64
@@ -141,12 +151,33 @@ func TestLR304NativePackIndexBudget(t *testing.T) {
 				for i, k := range caps {
 					checkB[i] += 41*n + int64((len(rows)+k-1)/k)*8 + 16
 				}
+				var input *os.File
+				if manifestExport != nil {
+					input, e = os.Open(f.path)
+					mustOK(t, e)
+				}
 				for i, r := range rows {
 					payloadB += int64(r.stored)
 					codecs[r.codec]++
 					if live.hasManifest(r.sha) {
 						inlineRows++
 						inlineStored += int64(r.stored)
+						if manifestExport != nil && r.codec == packCodecRaw {
+							v := make([]byte, r.stored)
+							n, e := input.ReadAt(v, int64(r.off))
+							mustOK(t, e)
+							if n != len(v) || sha256.Sum256(v) != r.sha {
+								t.Fatal("wrong exact inline manifest bytes in research export")
+							}
+							var head [36]byte
+							binary.LittleEndian.PutUint32(head[:4], r.stored)
+							copy(head[4:], r.sha[:])
+							_, e = manifestExport.Write(head[:])
+							mustOK(t, e)
+							_, e = manifestExport.Write(v)
+							mustOK(t, e)
+							exportedManifestRows++
+						}
 					}
 					j := 0
 					for j < len(ends) && r.stored > ends[j] {
@@ -175,6 +206,12 @@ func TestLR304NativePackIndexBudget(t *testing.T) {
 						}
 					}
 				}
+				if input != nil {
+					mustOK(t, input.Close())
+				}
+			}
+			if manifestExport != nil {
+				mustOK(t, manifestExport.Sync())
 			}
 			e = filepath.WalkDir(dir, func(p string, d fs.DirEntry, e error) error {
 				if e != nil || d.IsDir() {
@@ -203,7 +240,7 @@ func TestLR304NativePackIndexBudget(t *testing.T) {
 					codecParts = append(codecParts, fmt.Sprintf("%d:%d", k, v))
 				}
 			}
-			t.Logf("LR304 nativeRows family=%s codecs=%s inclusiveSizeBins128_512_2K_8K_64K_big=%v inlineManifestRows=%d inlineManifestStored=%d", row.family, strings.Join(codecParts, ","), sizeBins, inlineRows, inlineStored)
+			t.Logf("LR304 nativeRows family=%s codecs=%s inclusiveSizeBins128_512_2K_8K_64K_big=%v inlineManifestRows=%d inlineManifestStored=%d exportedManifestRows=%d", row.family, strings.Join(codecParts, ","), sizeBins, inlineRows, inlineStored, exportedManifestRows)
 			t.Logf("LR304 family=%s first=%d latest=%d writes=%d/%d packs=%d wide=%d records=%d storedLE512=%d packB=%d storeB=%d payloadB=%d headerB=%d separateManifestB=%d indexB=%d directB=%d checkpoint16B=%d checkpoint32B=%d checkpoint64B=%d offsets=exact", row.family, len(old), len(newest), n0, n1, len(files), wide, records, small, packB, storeB, payloadB, physicalHeaders, manifestBytes, indexB, directB, checkB[0], checkB[1], checkB[2])
 		})
 	}
