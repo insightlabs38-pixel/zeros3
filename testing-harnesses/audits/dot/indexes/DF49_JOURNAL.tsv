@@ -704,3 +704,4 @@ MA686	FORCED_GC_SMALL_LIVENESS_INCONCLUSIVE	64 exact complete warms. Forced samp
 MA687	RUN_NEXT	Check actual stock stack map and compare separately built forced-sample binaries without callbacks.
 MA687	NO_MATERIAL_HEAP_DELTA	12 exact warm CLI plans; stackmap names not proof of reachability; explicit KeepAlive 10–11 vs stock 11MiB TypeBox, Vue 4 both.
 MA688	RUN_NEXT	Migration-ready alternative exact MA675+MA679 composition, original producer identity and race/cache/remote checks.
+LR344	RUN_NEXT	Actual optimizer-retained native rows; checksum exact live bitmap binding to pack index, verify every retained byte and retired miss, charge physical metadata.
