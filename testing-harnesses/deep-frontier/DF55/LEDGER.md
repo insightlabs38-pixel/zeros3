@@ -79,3 +79,4 @@
   heap fault DF54 test binary 7/80, DF55 8/80: pre-existing, unchanged. R8 on the final binary f65392ec (engine a3d9dfa2; raw/r8): b80
   recall 4.78 s (0.056 of h55b INC median), restore 5.20 (0.061), verify -deep 4.01 (0.169), 9 / 14 GETs, every check exact: PASS.
   Root-qualify attempt 2 next. (lease until 2026-12-08T11:07:18Z)
+- 2026-12-08T10:24:38Z heartbeat: root-qualify attempt 2 running (engine a3d9dfa2, git 4d2544fb); IDEAS Q55-1 heap-fault row (lease until 2026-12-08T11:09:38Z)
