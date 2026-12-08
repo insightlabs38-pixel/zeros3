@@ -137,3 +137,32 @@ func TestDF55DeepVerifyPayloadColdControl(t *testing.T) {
 		t.Fatalf("cold verify -deep reported %d corrupt chunks for %d damaged remote records (%v)", chunks, damaged, err)
 	}
 }
+
+// TestDF55DeepVerifySeedsDiskCache: when the offloaded packs exceed the memory page cache, the streamed
+// proof still leaves the whole-object pass nothing to fetch: seeded pages also go to the disk cache.
+func TestDF55DeepVerifySeedsDiskCache(t *testing.T) {
+	dir, _, _ := df23DiskStore(t, 64<<20)
+	old := remoteCacheBytes
+	remoteCacheBytes = 64 << 10 // far below the offloaded bytes
+	t.Cleanup(func() { remoteCacheBytes = old })
+	s, rs := df23Restart(t, dir)
+	defer s.Close()
+	packs, bytes := 0, int64(0)
+	for _, p := range s.packSnap().packs {
+		if remoteBodyAt(p.path) != nil {
+			packs++
+			bytes += p.size
+		}
+	}
+	res, err := s.Verify(true)
+	if err != nil || !res.OK() {
+		t.Fatalf("deep verify: %+v %v", res, err)
+	}
+	st := rs.snapshot()
+	t.Logf("%d packs, %d bytes: %d GETs (%d bytes), %d disk hits", packs, bytes, st.Gets, st.GetBytes, st.DiskHits)
+	// Each pack is fetched once (its windows plus its dictionary records); without the disk seed the
+	// whole-object pass fetched the evicted pages a second time.
+	if st.GetBytes > bytes*11/10 || st.Gets > int64(4*packs) || st.DiskHits == 0 {
+		t.Fatalf("%d GETs, %d bytes for %d packs of %d bytes (disk hits %d)", st.Gets, st.GetBytes, packs, bytes, st.DiskHits)
+	}
+}

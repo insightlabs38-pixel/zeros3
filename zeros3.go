@@ -96,56 +96,56 @@ import (
 //      606    Content-defined chunking (CDC)
 //      793    Content-addressed chunk storage (CAS)
 //     2674    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    10658    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    13694    Small-object segments (inline manifests, store level 11)
-//    15069    Manifests (immutable, JSON)
-//    16266    Visibility journal (append-only, checksummed)
-//    18443    Store: format, namespace, and object CRUD
-//    19213    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    25230    Version history/restore, history pruning, ListObjectsV2
-//    25854    SigV4 authentication (header and presigned-URL)
-//    26925    Request payload checksums and S3-shaped XML error/response types
-//    27388    HTTP routing and S3 operation handlers
-//    28092    Conditional operations (PUT/GET/HEAD preconditions)
-//    29259    CopyObject
-//    29561    Multipart upload
-//    31017    Stats and reachability scanning
-//    33936    Verify
-//    34152    Store locking and safe offline GC
-//    34480    Offline compaction (`zeros3 compact`)
-//    36097    Pack reclamation and repacking (`zeros3 repack`)
-//    37998    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    38458    Online maintenance: epochs, pins, live GC and repack (B4)
-//    41235    Optimization scheduling: dirty families, bounded slices (DF27)
-//    41747    Physical tiers: status and pack movement (`zeros3 tier`)
-//    42260    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    43471    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    46693    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    49205    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    50163    Delta sync client, credentials, and parallel transfer
-//    53415    Bulk logical-chunk transport (v2)
-//    54327    Recursive directory sync
-//    54632    Remote replication (`zeros3 replicate`)
-//    55743    Peer-assisted corruption repair (`zeros3 repair`)
-//    56445    Namespace (prefix/bucket) replication
-//    58475    Copy-on-write namespace fork (`zeros3 fork`)
-//    58683    Snapshots and restore
-//    60175    Structural diff and inspect (introspection)
-//    62652    Portable snapshot bundles (`zeros3 bundle`)
-//    63893    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    64765    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    84016    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    95386    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   102285    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   103371    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   104503    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   105679    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   106623    Verified decoded-window cache (B9)
-//   108909    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   110199    Windowed and estimated similarity deltas (extracted dcore)
-//   112280    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   120396    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   126668    CLI dispatch, HTTP server/startup, and main
+//    10738    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    13784    Small-object segments (inline manifests, store level 11)
+//    15169    Manifests (immutable, JSON)
+//    16368    Visibility journal (append-only, checksummed)
+//    18545    Store: format, namespace, and object CRUD
+//    19315    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    25332    Version history/restore, history pruning, ListObjectsV2
+//    25956    SigV4 authentication (header and presigned-URL)
+//    27027    Request payload checksums and S3-shaped XML error/response types
+//    27490    HTTP routing and S3 operation handlers
+//    28348    Conditional operations (PUT/GET/HEAD preconditions)
+//    29559    CopyObject
+//    29861    Multipart upload
+//    31317    Stats and reachability scanning
+//    34319    Verify
+//    34535    Store locking and safe offline GC
+//    34866    Offline compaction (`zeros3 compact`)
+//    36483    Pack reclamation and repacking (`zeros3 repack`)
+//    38431    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    38891    Online maintenance: epochs, pins, live GC and repack (B4)
+//    41670    Optimization scheduling: dirty families, bounded slices (DF27)
+//    42182    Physical tiers: status and pack movement (`zeros3 tier`)
+//    42695    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    43906    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    47313    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    49836    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    50794    Delta sync client, credentials, and parallel transfer
+//    54046    Bulk logical-chunk transport (v2)
+//    54958    Recursive directory sync
+//    55263    Remote replication (`zeros3 replicate`)
+//    56374    Peer-assisted corruption repair (`zeros3 repair`)
+//    57076    Namespace (prefix/bucket) replication
+//    59106    Copy-on-write namespace fork (`zeros3 fork`)
+//    59314    Snapshots and restore
+//    60806    Structural diff and inspect (introspection)
+//    63287    Portable snapshot bundles (`zeros3 bundle`)
+//    64528    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    65400    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    84651    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    96021    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   102920    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   104006    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   105138    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   106314    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   107258    Verified decoded-window cache (B9)
+//   109544    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   110834    Windowed and estimated similarity deltas (extracted dcore)
+//   112915    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   121031    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   127303    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -44657,12 +44657,12 @@ func (r *remoteStore) acquire(key string, first, last int64) ([]*remotePage, []i
 // remoteSeedKey marks a scan window's context whose bytes seed the page cache.
 type remoteSeedKey struct{}
 
-// seed offers bytes just fetched at off of key to the memory page cache: every
+// seed offers bytes just fetched at off of key to the page caches: every
 // whole page they cover that is not cached yet is published (a final partial
 // page only when it ends the object). Cached pages are checked by every reader
 // exactly like fetched ones (record header and digest; a failure invalidates
 // and refetches), so a seeded page is trusted no more than a fetched one. The
-// disk cache is not written.
+// disk cache is written as by fill, within its bound and the space floor.
 func (r *remoteStore) seed(key string, size, off int64, data []byte) {
 	if remoteCacheBytes <= 0 || len(data) == 0 {
 		return
@@ -44677,11 +44677,18 @@ func (r *remoteStore) seed(key string, size, off int64, data []byte) {
 		return
 	}
 	pages, owned := r.acquire(key, first, last)
+	name := r.diskName(key)
 	var done []*remotePage
 	for _, idx := range owned {
 		p := pages[idx-first]
 		start := idx * remotePageBytes
 		p.data = append([]byte(nil), data[start-off:min(start+remotePageBytes, end)-off]...)
+		if name != "" {
+			// Like fill: a deep verify's whole-object pass, which follows the
+			// stream of every pack, reads these pages again; the memory cache
+			// alone holds less than one large store's offloaded packs.
+			r.disk.put(name, idx, p.data)
+		}
 		done = append(done, p)
 	}
 	if len(done) > 0 {
@@ -45513,6 +45520,7 @@ var (
 )
 
 type scanWindow struct {
+	charge int64 // budget bytes this window holds
 	off    int64
 	data   []byte
 	buf    *[]byte
@@ -45530,21 +45538,25 @@ func (w *scanWindow) covers(pos int64) bool {
 // Every byte still passes getInto's status, Content-Range and length checks,
 // and the scan's caller verifies the records exactly as before.
 func (f *packFile) startWindow(off int64) *scanWindow {
-	size := min(remoteScanWindow, f.body.side.Size-off)
-	if size <= 0 || remoteScanHeld.Add(remoteScanWindow) > remoteScanBudget {
-		remoteScanHeld.Add(-remoteScanWindow)
+	win := remoteScanWindow
+	size := min(win, f.body.side.Size-off)
+	if size <= 0 {
+		return nil
+	}
+	if remoteScanHeld.Add(win) > remoteScanBudget {
+		remoteScanHeld.Add(-win)
 		return nil
 	}
 	buf, _ := remoteScanBufs.Get().(*[]byte)
-	if buf == nil || int64(cap(*buf)) != remoteScanWindow {
-		b := make([]byte, remoteScanWindow)
+	if buf == nil || int64(cap(*buf)) != win {
+		b := make([]byte, win)
 		buf = &b
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	if f.seed {
 		ctx = context.WithValue(ctx, remoteSeedKey{}, true)
 	}
-	w := &scanWindow{off: off, data: (*buf)[:size], buf: buf, done: make(chan struct{}), cancel: cancel}
+	w := &scanWindow{charge: win, off: off, data: (*buf)[:size], buf: buf, done: make(chan struct{}), cancel: cancel}
 	go func() {
 		defer close(w.done)
 		n, err := f.body.readAtCtx(ctx, f.File, w.data, off, false)
@@ -45568,7 +45580,7 @@ func (w *scanWindow) release() {
 		remoteScanBufs.Put(w.buf)
 	}
 	w.buf, w.data = nil, nil
-	remoteScanHeld.Add(-remoteScanWindow)
+	remoteScanHeld.Add(-w.charge)
 }
 
 func (f *packFile) dropWindows() {
