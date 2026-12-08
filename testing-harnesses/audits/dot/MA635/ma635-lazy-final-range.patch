@@ -1,0 +1,107 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -53766,10 +53766,11 @@
+ 		if m.rng.end < m.offset-1 {
+ 			hi = m.rng.end - chunkStart + 1
+ 		}
+-		if part, ok := m.span(i, sum, lo, hi); ok {
++		part, ok, initial := m.span(i, sum, lo, hi)
++		if ok {
+ 			return part, nil
+ 		}
+-		data, err := m.chunk(i, sum, chunkStart)
++		data, err := m.chunk(i, sum, chunkStart, initial)
+ 		if err != nil {
+ 			m.close()
+ 			return nil, fmt.Errorf("chunk read failed: %w", err)
+@@ -53789,7 +53790,7 @@
+ 
+ // chunk returns chunk i's verified bytes: from the current run, from a new
+ // run starting at i, or through the ordinary copy selection.
+-func (m *manifestReader) chunk(i int, sum [32]byte, chunkStart int64) ([]byte, error) {
++func (m *manifestReader) chunk(i int, sum [32]byte, chunkStart int64, initial *packState) ([]byte, error) {
+ 	if m.s.chunkRetired(sum) {
+ 		return nil, &fs.PathError{Op: "open", Path: m.s.chunkPath(sum), Err: fs.ErrNotExist}
+ 	}
+@@ -53800,7 +53801,7 @@
+ 		if data, ok := m.cc.get(&sum); ok && int64(len(data)) == m.m.length(i) {
+ 			return data, nil
+ 		}
+-		if m.planRun(i, sum, chunkStart) {
++		if m.planRunInitial(i, sum, chunkStart, initial) {
+ 			m.prefetchRemote(i)
+ 			m.fetchRun(i)
+ 		}
+@@ -53878,30 +53879,45 @@
+ 
+ // span serves [lo, hi) of chunk i, a part of it, from the blocks of a restartable
+ // primary record (codec 2); ok is false when the chunk is read whole as before.
+-func (m *manifestReader) span(i int, sum [32]byte, lo, hi int64) ([]byte, bool) {
++// initial preserves the original lookup snapshot when creation of a pack run
++// can wait until there is a verified-cache miss.
++func (m *manifestReader) span(i int, sum [32]byte, lo, hi int64) (part []byte, ok bool, initial *packState) {
+ 	length := m.m.length(i)
+ 	if lo == 0 && hi == length || m.qh < len(m.q) {
+-		return nil, false
++		return nil, false, nil
+ 	}
+-	if m.pr == nil {
+-		if st := m.s.packSnap(); len(st.packs) > 0 {
++	var st *packState
++	if m.pr != nil {
++		st = m.pr.st
++	} else {
++		st = m.s.packSnap()
++		if len(st.packs) == 0 {
++			return nil, false, nil
++		}
++		// Before the final chunk, even a cache hit must keep this pack
++		// snapshot available to the next chunk of the same request.
++		if m.offset <= m.rng.end {
+ 			m.pr = newPackRunReader(st, m.s.packTrace, &m.s.fds)
+-		} else {
+-			return nil, false
+ 		}
+ 	}
+-	if loc, ok := m.primary(sum, length); !ok || !m.pr.st.spanReadable(loc) {
+-		return nil, false
++	if loc, found := packPrimary(m.s, st, m.bad, sum, length); !found || !st.spanReadable(loc) {
++		if m.pr == nil {
++			return nil, false, st
++		}
++		return nil, false, nil
++	}
++	if m.pr == nil {
++		m.pr = newPackRunReader(st, m.s.packTrace, &m.s.fds)
+ 	}
+ 	if _, ok := m.cc.get(&sum); ok || m.admit && m.cc.repeat(&sum) {
+-		return nil, false // cached, or read recently: the whole read lets the cache admit it
++		return nil, false, nil // cached, or read recently: the whole read lets the cache admit it
+ 	}
+ 	m.prefetchRemote(i) // the range's other chunks travel with this one
+ 	data, at, partial := m.s.tryCasReadSpan362(sum, length, lo, hi-lo, nil)
+ 	if !partial || at > lo || at+int64(len(data)) < hi {
+-		return nil, false // the whole-chunk path decides, and reports any failure
++		return nil, false, nil // the whole-chunk path decides, and reports any failure
+ 	}
+-	return data[lo-at : hi-at], true
++	return data[lo-at : hi-at], true, nil
+ }
+ 
+ // primary is the packed record casRead would serve for sum if it verifies:
+@@ -53916,8 +53932,14 @@
+ // pack, within the run bounds. It reports false when chunk i is not served
+ // from a pack.
+ func (m *manifestReader) planRun(i int, sum [32]byte, chunkStart int64) bool {
++	return m.planRunInitial(i, sum, chunkStart, nil)
++}
++
++func (m *manifestReader) planRunInitial(i int, sum [32]byte, chunkStart int64, st *packState) bool {
+ 	if m.pr == nil {
+-		st := m.s.packSnap()
++		if st == nil {
++			st = m.s.packSnap()
++		}
+ 		if len(st.packs) == 0 {
+ 			return false
+ 		}
