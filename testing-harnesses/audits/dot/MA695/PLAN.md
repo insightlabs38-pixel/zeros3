@@ -1,0 +1,2 @@
+# MA695: test split-kind lifecycle against loose and all-packed evidence
+Repeat the real MA694 flow in three fresh matched layouts per family: loose, pack everything except R, pack everything except R/E. Preserve stock writes, probes and scoped/complete exact logical membership; check packed+loose initial file block accounting and that the R/E split has no same-key replacement outside those known mutable kinds in this test. No assumption of safety under pressure, crash, or multiple processes; this is the next evidence for selecting a simpler persistent layout to test.
