@@ -259,7 +259,6 @@ func TestDF55ForwardReaderAnyOrder(t *testing.T) {
 	}
 }
 
-
 // TestDF55ScanBudgetBounded: with a budget of one window, concurrent scans still read exactly (those
 // without a window read directly) and every window's budget is returned.
 func TestDF55ScanBudgetBounded(t *testing.T) {
