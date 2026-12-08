@@ -1,0 +1,44 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -46077,14 +46077,21 @@
+ 	}
+ 	var pending []packKey
+ 	var pendingLive int64
++	lastRewriteReloaded := false
++	moved := false
+ 	flush := func() error {
+ 		if len(pending) == 0 {
+ 			return nil
+ 		}
+-		if err := s.reloadPacks(); err != nil {
+-			return err
+-		}
+ 		cur := s.packSnap()
++		// A successful retirement refreshes the canonical resident locator.
++		// Whole moves leave their old physical source indexed until a reload.
++		if !lastRewriteReloaded || moved || locFixedPrefix(cur.levels) != 0 || s.locRunWork(cur) {
++			if err := s.reloadPacks(); err != nil {
++				return err
++			}
++			cur = s.packSnap()
++		}
+ 		var doomed []packUsage
+ 		for _, k := range pending {
+ 			for i, p := range cur.packs {
+@@ -46097,6 +46104,8 @@
+ 		if err := s.replacePacksTo(doomed, rr.live(), dest, opt.TargetBytes, packEncoding{Compress: opt.Compress}, &rep); err != nil {
+ 			return err
+ 		}
++		// A no-deletion early return does not prove that carry reloaded.
++		lastRewriteReloaded = rep.PacksDeleted != 0
+ 		res.PacksWritten += rep.PacksWritten
+ 		res.PacksDeleted += rep.PacksDeleted
+ 		res.BytesWritten += rep.BytesWritten
+@@ -46111,7 +46120,6 @@
+ 		pending, pendingLive = nil, 0
+ 		return nil
+ 	}
+-	moved := false
+ 	for _, step := range steps {
+ 		cur := s.packSnap()
+ 		var t tier
