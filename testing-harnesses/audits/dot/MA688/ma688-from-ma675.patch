@@ -1,0 +1,125 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -101347,16 +101347,16 @@
+ // BEGIN rgProducerSums
+ var rgProducerSums = map[byte]string{
+ 	'C': "dfa0a338dac0c6870ff7924f498b08039570985382a14e6f518529518f9a77be",
+-	'D': "36e5ee5968fb84064424c39eff429457a45d74c986e68b74bb6dfe06c389495c",
+-	'E': "36e5ee5968fb84064424c39eff429457a45d74c986e68b74bb6dfe06c389495c",
++	'D': "fb9c57d2c47be63e3180cdbb4d72dc3e6c55b6484e2c2520e6d85cc25d55a693",
++	'E': "fb9c57d2c47be63e3180cdbb4d72dc3e6c55b6484e2c2520e6d85cc25d55a693",
+ 	'F': "",
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "9e65b5b1cd878679f11b53f5a3c92588ddbeca93cc9940e040e8c1616ca02423",
+-	'P': "9e65b5b1cd878679f11b53f5a3c92588ddbeca93cc9940e040e8c1616ca02423",
+-	'R': "2a0e74e62ceb332ec670bd7f2025cc0e82cc14d6bb39e7d9470d81f9f6b73023",
+-	'S': "7a69ee1bafe5470185b7059e3d1f7330ace4754a70a265ef837ce28d305af055",
++	'O': "3b733f05e5aeffa9eb1e7693f282a2d9f95afaa75e29b17a8665cc31b002fca1",
++	'P': "3b733f05e5aeffa9eb1e7693f282a2d9f95afaa75e29b17a8665cc31b002fca1",
++	'R': "81c256f84c4119855c72ac65dfcbd39e35b25444df9358f4722ca3f0a00fd22d",
++	'S': "6cb0dffb633dbd8eb667a3ff5aa08480ff2c089010638ea31aa39403c7068ea0",
+ }
+ 
+ // END rgProducerSums
+@@ -101365,7 +101365,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "0e30dc4f556871ec694c18d20ee7b321e6f5055171532bfef55ce8f97d0083b5"
++const rgProducerSource = "fad1eef8a8d13b9511947a37abb01fcc0211352c570e07b2b8cd9ca8220ba350"
+ 
+ // END rgProducerSource
+ 
+@@ -101599,6 +101599,31 @@
+ 	return 0
+ }
+ 
++type rgPlanInflator struct {
++	src bytes.Reader
++	rd  io.ReadCloser
++}
++
++var rgPlanInflatorPool = sync.Pool{New: func() any {
++	p := &rgPlanInflator{}
++	p.rd = flate.NewReader(&p.src)
++	return p
++}}
++
++func rgPlanInflate(payload []byte) ([]byte, error) {
++	p := rgPlanInflatorPool.Get().(*rgPlanInflator)
++	p.src.Reset(payload)
++	if err := p.rd.(flate.Resetter).Reset(&p.src, nil); err != nil {
++		p.src.Reset(nil)
++		return nil, err
++	}
++	data, err := io.ReadAll(io.LimitReader(p.rd, rgPlanCacheEntry+1))
++	_ = p.rd.Close()
++	p.src.Reset(nil)
++	rgPlanInflatorPool.Put(p)
++	return data, err
++}
++
+ // get returns an entry's payload, or nil. A file that does not carry its own key and a valid CRC is
+ // removed: the next pass recomputes and rewrites it.
+ func (c *rgPlanCache) get(kind byte, k [32]byte) []byte {
+@@ -101611,7 +101636,7 @@
+ 	f.Close()
+ 	payload, ok := rgPlanCacheOpen(b, kind, k)
+ 	if ok && err == nil {
+-		payload, err = io.ReadAll(io.LimitReader(flate.NewReader(bytes.NewReader(payload)), rgPlanCacheEntry+1))
++		payload, err = rgPlanInflate(payload)
+ 		ok = len(payload) <= rgPlanCacheEntry
+ 	}
+ 	if err != nil || !ok {
+@@ -101638,16 +101663,44 @@
+ 	return b[hdr : len(b)-4], true
+ }
+ 
++// The plan-cache writer uses a detachable destination so no payload is
++// retained solely by a pooled encoder.
++type rgPlanDeflator struct {
++	dst *bytes.Buffer
++	w   *flate.Writer
++}
++
++func (p *rgPlanDeflator) Write(b []byte) (int, error) {
++	if p.dst == nil {
++		return 0, io.ErrClosedPipe
++	}
++	return p.dst.Write(b)
++}
++
++var rgPlanDeflatorPool = sync.Pool{New: func() any {
++	p := &rgPlanDeflator{}
++	p.w, _ = flate.NewWriter(p, flate.BestSpeed)
++	return p
++}}
++
++func rgPlanDeflate(raw []byte) []byte {
++	var z bytes.Buffer
++	p := rgPlanDeflatorPool.Get().(*rgPlanDeflator)
++	p.dst = &z
++	p.w.Reset(p)
++	p.w.Write(raw)
++	p.w.Close()
++	p.dst = nil
++	rgPlanDeflatorPool.Put(p)
++	return z.Bytes()
++}
++
+ // put writes an entry without fsync: a lost or torn entry is a miss.
+ func (c *rgPlanCache) put(kind byte, k [32]byte, raw []byte) {
+ 	if len(raw) > rgPlanCacheEntry {
+ 		return
+ 	}
+-	var z bytes.Buffer
+-	zw, _ := flate.NewWriter(&z, flate.BestSpeed)
+-	zw.Write(raw)
+-	zw.Close()
+-	payload := z.Bytes()
++	payload := rgPlanDeflate(raw)
+ 	if len(payload) > rgPlanCacheEntry-64 || !c.room(kind, int64(len(payload)+45)) {
+ 		return
+ 	}

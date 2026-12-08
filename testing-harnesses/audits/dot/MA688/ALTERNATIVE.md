@@ -1,0 +1,6 @@
+# MA688: qualified joined alternate for an intentional plan-cache refresh
+**Migration-ready DF55 audit alternative; [MA675](../MA675/SELECTED.md) remains the recommendation for established warm stores.** Apply the [sealed exact delta](ma688-from-ma675.patch) on MA675 reconstructed source sha256 6447a76ce30a1157efd4e10db0c859e9767ec2ea5e5c7bee94d5de5632d0a520. It adds only native plan cache codec reuse as in [MA679](../MA679/RESULT.md), not experimental packing/budget/metadata policies.
+
+All seven focused race lanes passed: original producer identity guard, concurrent exact codec generation and malformed/valid reset, cache damage control, exact native partial-tail retirement, scratch reuse without alias and verified seeding/pressure. Vet and standalone standard-library build passed. The generated producer table changes D/E/O/P/R/S and keeps explicit fingerprints for all formerly explicit kinds. It therefore carries [MA681's measured one-time existing-cache rebuild](../MA681/RESULT.md), not a warm compatibility guarantee.
+
+The candidate does not change data/pack format or native cache payload semantics. Prove the exact tested audit build via raw/checksums.txt. No protected branch changes, new flags, or actual use of an existing deployment.
