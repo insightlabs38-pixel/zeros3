@@ -709,3 +709,4 @@ MA688	QUALIFIED_MIGRATION_ALTERNATIVE	Exact MA675+MA679 audit stack, seven race 
 LR344	EXACT_LIVE_OVERLAY	24 ext4 cells, 3444 exact retained hits and 7440 retired misses; corrupt/mismatched masks rejected; physically charged overlay does not remove cohort split.
 LR345	GLOBAL_METADATA_WINS_SCOPED	24 exact matched ext4 pairs; separate per-segment sidecars never smaller and often replace more visibility bytes.
 LR346	INLINE_REWRITE_TRADE	48 exact scratch layouts; inline recovers density but full replacements write much more, in-place durability unqualified.
+LR347	SCRATCH_PUBLICATION_CUTS_PASSED	28 owned SIGKILL cutpoints exact, 4 pre-dir-sync old-subset and lease cases; no actual power-loss or native lease guarantee.
