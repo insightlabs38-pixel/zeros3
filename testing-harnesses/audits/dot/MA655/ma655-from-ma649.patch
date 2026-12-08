@@ -1,0 +1,84 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -3534,7 +3534,16 @@
+ // verifyPackFileSeed is verifyPackFileReport whose scan of an offloaded pack
+ // also offers the fetched body pages to the remote page cache (seed), for a
+ // deep verify whose later whole-object pass reads the same records.
++type verifyPackScratch struct {
++	reader       *bufio.Reader
++	raw, decoded []byte
++}
++
+ func verifyPackFileSeed(path string, accept func(packEntry, []byte, []byte) bool, damaged func(string, int, packEntry, error), seed bool) (packInfo, []packEntry, error) {
++	return verifyPackFileSeedWithScratch(path, accept, damaged, seed, nil)
++}
++
++func verifyPackFileSeedWithScratch(path string, accept func(packEntry, []byte, []byte) bool, damaged func(string, int, packEntry, error), seed bool, wk *verifyPackScratch) (packInfo, []packEntry, error) {
+ 	info, entries, err := statPackFile(path)
+ 	if err != nil {
+ 		if damaged != nil {
+@@ -3553,7 +3562,24 @@
+ 	defer f.Close()
+ 	body := sha256.New()
+ 	dicts := fileDictFunc(f, entries)
+-	r := bufio.NewReaderSize(io.TeeReader(io.LimitReader(f, info.size-packFooterSize), body), 1<<20)
++	bodyBytes := info.size - packFooterSize
++	// The structural pass proved the body extent. Small packs cannot use
++	// the full scanner buffer, while large packs retain the same read size.
++	readSize := int(min(bodyBytes, 1<<20))
++	stream := io.TeeReader(io.LimitReader(f, bodyBytes), body)
++	var r *bufio.Reader
++	if wk == nil {
++		r = bufio.NewReaderSize(stream, readSize)
++	} else {
++		r = wk.reader
++		if r == nil || r.Size() < readSize {
++			r = bufio.NewReaderSize(stream, readSize)
++			wk.reader = r
++		} else {
++			r.Reset(stream)
++		}
++		defer r.Reset(nil)
++	}
+ 	if _, err := io.CopyN(io.Discard, r, packHeaderSize); err != nil {
+ 		if damaged != nil {
+ 			damaged("pack-read", -1, packEntry{}, err)
+@@ -3561,8 +3587,15 @@
+ 		return info, nil, fmt.Errorf("pack: reading header: %w", err)
+ 	}
+ 	var want, got [packRecordHeaderSize]byte
+-	payload := make([]byte, maxPackedChunkBytes)
+-	var decoded []byte
++	var payload, decoded []byte
++	if wk == nil {
++		payload = make([]byte, maxPackedChunkBytes)
++	} else {
++		if wk.raw == nil {
++			wk.raw = make([]byte, maxPackedChunkBytes)
++		}
++		payload, decoded = wk.raw, wk.decoded
++	}
+ 	var firstDamage error
+ 	for i, e := range entries {
+ 		putPackRecordHeader(want[:], e)
+@@ -3592,6 +3625,9 @@
+ 		}
+ 		if e.codec != packCodecRaw && decoded == nil {
+ 			decoded = make([]byte, maxPackedChunkBytes)
++			if wk != nil {
++				wk.decoded = decoded
++			}
+ 		}
+ 		logical, err := decodePackPayloadD(e.codec, buf, e.logical, e.sha, decoded, dicts, true)
+ 		if err != nil {
+@@ -33658,8 +33694,8 @@
+ 	}
+ 	packs := slices.Sorted(maps.Keys(holds))
+ 	errs := make([]error, len(packs))
+-	parallelFor(len(packs), min(maintWorkers(), 4), 1, func(k int) {
+-		_, _, errs[k] = verifyPackFileSeed(st.packs[packs[k]].path, nil, nil, true)
++	parallelForState(len(packs), min(maintWorkers(), 4), 1, func() *verifyPackScratch { return &verifyPackScratch{} }, func(*verifyPackScratch) {}, func(wk *verifyPackScratch, k int) {
++		_, _, errs[k] = verifyPackFileSeedWithScratch(st.packs[packs[k]].path, nil, nil, true, wk)
+ 	})
+ 	proven := make([]bool, n)
+ 	remote := make(map[string]error, len(packs))

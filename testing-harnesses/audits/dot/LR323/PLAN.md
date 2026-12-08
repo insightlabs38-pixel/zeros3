@@ -1,0 +1,5 @@
+# LR323: one bounded global prefix plus local suffixes
+
+LR322's 16 KiB cap preserves only 59% of unbounded nginx broad dictionary gain; disjoint 16 KiB clusters preserve fast cold reads at higher storage. Test sharing popular chunks in one global 4 or 8 KiB core and spending the remainder of the same 16 KiB per-read cap on a smaller cluster suffix. Exclude core chunks from every suffix; evaluate core-only, suffix-only, concatenated and independent choices, exact native LZRC for all modes. Charge each actually used component once with 64 B overhead, 12 B for one root reference, 20 B for two, and both compressed components on a cold read. Count all dependencies remaining after the deterministic deletion shadow.
+
+This is a follow-on lab design screen on LR322 cohorts, not a fresh holdout, physical store, or format proposal. Before production consider native delta optimizer incumbent, group ownership and DF47 live coverage, real prune/rebuild costs, in-use cache residency and full framing/digest/proof bytes.

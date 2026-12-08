@@ -1,0 +1,5 @@
+# MA655: independently test the combined DF55 patch surface
+
+The exact regenerated MA649 source already includes MA648/650 runtime cache changes and its own validated ownership optimization. MA653 and MA654 work on separate pack proof functions and worker state. Do not claim that a clean merge or separate earlier tests qualify their composition. Apply both reader scratch changes over known MA649 and prove the actual combined source. This is a separate branch-only candidate; no port to active DF56. Require regeneration and ordinary producer guard, signed exact apply and verified seeding, cache restart/pressure receipts, legacy/v2 pack proof, normal/race and standalone/vet. Preserve a compact delta over exact MA649 rather than making users reconstruct or cherry-pick the audit history.
+
+MA652 warmed victim sorting and LR320 policy are **not** part of this composition. Neither are experimental dictionary layouts. This gate includes no production default, format change, full root suite or WAN claim.
