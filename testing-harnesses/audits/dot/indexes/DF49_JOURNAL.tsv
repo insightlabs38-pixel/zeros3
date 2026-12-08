@@ -750,3 +750,5 @@ MA699	RUN_NEXT	Check interrupted native DF55 emergency-ballast staging on actual
 MA698	PATH_ALLOCATION_GUARD_HOLD	34816 exact pathnames; 4 to 2 allocations, noisy CPU; six identities change so hold.
 LR360	BATCH_SUPERSESSION_PROOF	48 crash cuts and 25396 exact full-key comparisons; TypeBox 57 changed records, 40960B batch vs 233472B separate.
 MA700	CONDITIONAL_NEXT	Only after MA699 result: keep/release advisory staging inode safety and actual orphan recovery test.
+MA699	CONFIRMED_ORPHAN_BALLAST_SPACE	Owned process kill before rename leaves 64KiB or 2MiB charged; low-space restart fails to reclaim, while ordinary post-rename controls pass.
+MA700	RUN_NEXT	Prove low-space orphan release through actual cuts while keeping live pre-rename stage untouched.
