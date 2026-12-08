@@ -1,0 +1,15 @@
+=== RUN   TestMA636SignedCorpus
+=== RUN   TestMA636SignedCorpus/jq
+    ma636_corpus_linux_test.go:125: MA636 family=jq partial=true keys=256 structuralEligible=256 ns=[11465 11566 11591 11748 12372] bytes=[5495 5495 5495 5495 5495] objects=[96 96 96 96 96]
+    ma636_corpus_linux_test.go:125: MA636 family=jq partial=false keys=256 structuralEligible=256 ns=[15610 15769 15869 16325 18285] bytes=[14138 14138 14138 14138 14138] objects=[84 84 84 84 84]
+=== RUN   TestMA636SignedCorpus/nginx
+    ma636_corpus_linux_test.go:125: MA636 family=nginx partial=true keys=256 structuralEligible=256 ns=[12111 12238 12430 12783 14689] bytes=[5503 5503 5503 5503 5503] objects=[97 97 97 97 97]
+    ma636_corpus_linux_test.go:125: MA636 family=nginx partial=false keys=256 structuralEligible=256 ns=[24813 24934 25588 26085 26759] bytes=[25784 25784 25784 25784 25784] objects=[85 85 85 85 85]
+=== RUN   TestMA636SignedCorpus/curl
+    ma636_corpus_linux_test.go:125: MA636 family=curl partial=true keys=256 structuralEligible=256 ns=[11883 12298 12679 12766 61958] bytes=[5462 5462 5462 5462 5462] objects=[96 96 96 96 96]
+    ma636_corpus_linux_test.go:125: MA636 family=curl partial=false keys=256 structuralEligible=256 ns=[15744 15874 15898 16716 17743] bytes=[9133 9133 9133 9133 9186] objects=[84 84 84 84 84]
+--- PASS: TestMA636SignedCorpus (3.96s)
+    --- PASS: TestMA636SignedCorpus/jq (0.88s)
+    --- PASS: TestMA636SignedCorpus/nginx (1.50s)
+    --- PASS: TestMA636SignedCorpus/curl (1.58s)
+PASS
