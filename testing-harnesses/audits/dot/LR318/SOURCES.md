@@ -1,0 +1,5 @@
+# LR318 primary sources
+
+- [StreamCache, USENIX ATC 2024](https://www.usenix.org/conference/atc24/presentation/li-zhiyue): public publisher text on scan-aware page cache organization. The native ZeroS3 test isolates a single admission path, not the paper's filesystem mechanism.
+- [Apache Doris File Cache Internals](https://doris.apache.org/docs/dev/compute-storage-decoupled/file-cache/file-cache-internals/) and [file-cache configuration](https://doris.apache.org/docs/dev/compute-storage-decoupled/file-cache/), updated Oct 16, 2026: full documentation; multi-queue ordinary/disposable separation and query footprint vs total admitted-byte limits have distinct effects. Direct test of the latter idea would require per-Verify accounting.
+- [SlateDB RFC 34](https://slatedb.io/rfcs/0034-local-object-mirroring/): full proposal, read/write routing and restart recovery sections. Whole-object mirror and manifest warmup are counterexamples to treating all scan-fill traffic as disposable. ZeroS3 must retain both current byte proofs and ordinary range access; no local mirror assumption imported.

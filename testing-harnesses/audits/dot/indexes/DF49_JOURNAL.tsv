@@ -578,3 +578,5 @@ MA652	PLAN	Measure warm tracked-map LRU victim work separately from inherited di
 MA648-MA650	DF55_PATCH_READY	Exact native utility tests, signed Verify under pressure, five races, ext4 failure accounting control, vet and single-file build passed; historical DF51 stack unchanged.
 MA651	CLOSE_NO_BENEFIT	144 exact native proof checks; 135–1093 visits filtered to 0/71; schedule <=0.144% wall, no production patch.
 MA653	PLAN	Independent bounded reader and validated record scratch sizing inside pack verification; preserve every proof.
+LR318	CLOSE_NO_DEFAULT	36 exact verifies; 4MiB ~48% fewer writes with same remote traffic, but 96MiB almost doubles bytes and adds 457 GETs; hot reads unchanged.
+LR319	PLAN	Validate undersized-admission signal on independent native pack mixes before choosing a policy.

@@ -1,0 +1,23 @@
+=== RUN   TestLR318NativeScanAdmission
+=== RUN   TestLR318NativeScanAdmission/4
+    lr318_linux_test.go:80: LR318 disk=4194304 bypass=false proofNS=346437186 proofGET=582 proofBytes=69523796 writes=4223 evicts=67 warmNS=1649660 warmGET=4 warmBytes=65536 hits=2 exact=true
+=== RUN   TestLR318NativeScanAdmission/16
+    lr318_linux_test.go:80: LR318 disk=16777216 bypass=false proofNS=285630027 proofGET=431 proofBytes=58956116 writes=3578 evicts=41 warmNS=957003 warmGET=4 warmBytes=65536 hits=2 exact=true
+=== RUN   TestLR318NativeScanAdmission/96
+    lr318_linux_test.go:80: LR318 disk=100663296 bypass=false proofNS=252827008 proofGET=96 proofBytes=34429268 writes=2081 evicts=0 warmNS=574951 warmGET=0 warmBytes=0 hits=6 exact=true
+--- PASS: TestLR318NativeScanAdmission (3.57s)
+    --- PASS: TestLR318NativeScanAdmission/4 (1.24s)
+    --- PASS: TestLR318NativeScanAdmission/16 (1.19s)
+    --- PASS: TestLR318NativeScanAdmission/96 (1.14s)
+=== RUN   TestLR318NativeScanAdmission
+=== RUN   TestLR318NativeScanAdmission/4
+    lr318_linux_test.go:80: LR318 disk=4194304 bypass=false proofNS=406387465 proofGET=578 proofBytes=69294420 writes=4209 evicts=68 warmNS=1372185 warmGET=4 warmBytes=65536 hits=2 exact=true
+=== RUN   TestLR318NativeScanAdmission/16
+    lr318_linux_test.go:80: LR318 disk=16777216 bypass=false proofNS=332333856 proofGET=412 proofBytes=57530708 writes=3491 evicts=39 warmNS=1860759 warmGET=4 warmBytes=65536 hits=2 exact=true
+=== RUN   TestLR318NativeScanAdmission/96
+    lr318_linux_test.go:80: LR318 disk=100663296 bypass=false proofNS=238294804 proofGET=96 proofBytes=34429268 writes=2081 evicts=0 warmNS=308383 warmGET=0 warmBytes=0 hits=6 exact=true
+--- PASS: TestLR318NativeScanAdmission (3.92s)
+    --- PASS: TestLR318NativeScanAdmission/4 (1.28s)
+    --- PASS: TestLR318NativeScanAdmission/16 (1.45s)
+    --- PASS: TestLR318NativeScanAdmission/96 (1.18s)
+PASS
