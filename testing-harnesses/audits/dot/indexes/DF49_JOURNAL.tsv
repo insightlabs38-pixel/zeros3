@@ -710,3 +710,6 @@ LR344	EXACT_LIVE_OVERLAY	24 ext4 cells, 3444 exact retained hits and 7440 retire
 LR345	GLOBAL_METADATA_WINS_SCOPED	24 exact matched ext4 pairs; separate per-segment sidecars never smaller and often replace more visibility bytes.
 LR346	INLINE_REWRITE_TRADE	48 exact scratch layouts; inline recovers density but full replacements write much more, in-place durability unqualified.
 LR347	SCRATCH_PUBLICATION_CUTS_PASSED	28 owned SIGKILL cutpoints exact, 4 pre-dir-sync old-subset and lease cases; no actual power-loss or native lease guarantee.
+LR348	PROCESS_LEASE_PROOF	8 exact schedules; old readers prevent reclaim, scoped lease frees old segments with new reader active, stale snapshot retries.
+LR349	COPY_FORWARD_PROOF	8 exact old/new/stale reads across actual offset changes and cleanup; data-only accounting.
+LR350	INDEXED_STORAGE_SPLIT	8 exact compact-index copy-forward cells; TypeBox/Svelte still strong after metadata; Babel loses, Vue parity requires rewrite.
