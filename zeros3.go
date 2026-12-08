@@ -95702,6 +95702,7 @@ type rgGraph struct {
 	preEst      map[[2]int32]rgPreEst           // DF28: (target, base) programs verified ahead, base-major
 	preOps      map[rgPreKey][]dwDcoreOp        // DF43: (target, base, locality) trial programs matched ahead, base-major
 	preTaken    int                             // DF43: trial programs memOptsPar took from preOps (tests)
+	preFor      map[int32][]int32               // DF53: target -> bases with trial programs in preOps
 	progBytes   int64                           // DF53: bytes of retained option programs (rgProgBudget)
 	preJobs     atomic.Int64                    // DF43: memOptsPar jobs that needed no index (tests)
 	plans       map[[32]byte][]byte             // bounded native envelopes for this optimizer invocation
@@ -98286,6 +98287,14 @@ func (g *rgGraph) memOptsPar(ctx context.Context, m *authMigrator, v int32, cs r
 			}
 		}
 	}
+	// DF53: programs matched ahead for bases this target did not take (a predicted single it did not pick) are
+	// dropped with the target: nothing else would take them, and they hold the target's bytes.
+	for _, u := range g.preFor[v] {
+		for l := range g.pol.Locality {
+			delete(g.preOps, rgPreKey{v, u, int32(l)})
+		}
+	}
+	delete(g.preFor, v)
 	rgParallel(len(run), workers, func(i int) {
 		j := run[i]
 		var xs [][]byte
@@ -102711,11 +102720,12 @@ func (g *rgGraph) warmVerify(m *authMigrator, block []int32, byKey map[string][]
 		g.preRank, g.preEst = map[int32][]rsCand{}, map[[2]int32]rgPreEst{}
 	}
 	if g.preOps == nil {
-		g.preOps = map[rgPreKey][]dwDcoreOp{}
+		g.preOps, g.preFor = map[rgPreKey][]dwDcoreOp{}, map[int32][]int32{}
 	}
 	var bases []int32
 	need := map[int32][]int32{}
 	trial := map[int32][]int32{} // DF43: base -> targets whose memOptsPar trials are matched here
+	var long []rgLongTarget      // DF53: targets whose singles verifyShortlist will choose
 	for _, v := range block {
 		nd := g.nodes[v]
 		cands := g.regionRank(v, byKey)
@@ -102743,6 +102753,7 @@ func (g *rgGraph) warmVerify(m *authMigrator, block []int32, byKey map[string][]
 			}
 			est = g.estimates(v)
 		}
+		long = append(long, rgLongTarget{v, cands, est})
 		for _, c := range cands[:min(len(cands), max(g.rs.p.Verify, g.pol.Candidates))] {
 			if est != nil {
 				if _, ok := est.m[g.estKey([]int32{c.u})]; ok {
@@ -102767,6 +102778,87 @@ func (g *rgGraph) warmVerify(m *authMigrator, block []int32, byKey map[string][]
 	prm := dwDcoreDefaultParams()
 	locs := g.pol.Locality
 	tables := &dwDcoreTables{keep: g.planWorkers(), budget: rgIndexScratchBytes}
+	g.warmPass(m, prm, tables, bases, need, trial)
+	// DF53 (D43-I4): a long ranking's singles are verifyShortlist's choice, a pure function of the ranking and of
+	// estimates the pass above made (rgPickSingles). Predict them, then match their trials base-major in a second
+	// pass, one index per base, instead of one per target through the shared cache. A prediction is a work plan
+	// only: memOptsPar matches any trial it does not find, so a wrong one costs work, never a different option.
+	if len(long) == 0 || g.pol.WorkBudget > 0 || len(locs) == 0 {
+		return
+	}
+	var bases2 []int32
+	trial2 := map[int32][]int32{}
+	for _, lt := range long {
+		for _, u := range g.predictSingles(m, lt) {
+			if g.nodes[u].size > xdMaxObject || g.pairCached(lt.v, u) {
+				continue
+			}
+			if trial2[u] == nil {
+				bases2 = append(bases2, u)
+			}
+			trial2[u] = append(trial2[u], lt.v)
+		}
+	}
+	g.warmPass(m, prm, tables, bases2, nil, trial2)
+}
+
+// rgLongTarget is a block target whose ranking is longer than Candidates and whose shortlist will be verified.
+type rgLongTarget struct {
+	v     int32
+	cands []rsCand
+	est   *rgEstimates
+}
+
+// predictSingles returns the singles verifyShortlist will pick for a long-ranking target, from the plan cache's
+// estimates and the estimates warmVerify made, without side effects; nil when an estimate it needs is unknown.
+func (g *rgGraph) predictSingles(m *authMigrator, lt rgLongTarget) []int32 {
+	nd := g.nodes[lt.v]
+	n := rgVerifyWidth(len(lt.cands), g.rs.p.Verify, g.pol.Candidates)
+	est := make([]int64, len(lt.cands))
+	for k := range n {
+		u := lt.cands[k].u
+		if lt.est != nil {
+			if e, ok := lt.est.m[g.estKey([]int32{u})]; ok {
+				est[k] = e
+				continue
+			}
+		}
+		if g.nodes[u].size > xdMaxObject {
+			est[k] = math.MaxInt64
+			continue
+		}
+		pe, ok := g.preEst[[2]int32{lt.v, u}]
+		if !ok {
+			return nil
+		}
+		est[k] = pe.est
+	}
+	var e0 int64
+	ok := false
+	if lt.est != nil {
+		e0, ok = lt.est.m[g.estKey(nil)]
+	}
+	if !ok {
+		target, _, err := m.load(nd.obj.man)
+		if err != nil {
+			return nil
+		}
+		e0 = dwDcoreEstimateProgram([]dwDcoreOp{{N: int64(len(target)), Base: -1, Lit: target}}, dwDcoreEstimateOpts{}).Est
+	}
+	_, picked := rgPickSingles(lt.cands, est, e0, true, g.rs.p.Verify, g.pol.Candidates)
+	us := make([]int32, len(picked))
+	for i, k := range picked {
+		us[i] = lt.cands[k].u
+	}
+	return us
+}
+
+// warmPass builds each base's index once, privately, estimates the verify programs of need[base] and matches
+// every locality's trial program of trial[base]; then records them (preEst, preOps) in base order. A loc-0 trial
+// whose verify program the graph holds reuses it (Match is MatchLocal at locality 0).
+func (g *rgGraph) warmPass(m *authMigrator, prm dwDcoreParams, tables *dwDcoreTables, bases []int32, need, trial map[int32][]int32) {
+	locs := g.pol.Locality
+
 	res := make([][]rgPreEst, len(bases))
 	ok := make([][]bool, len(bases))
 	tri := make([][][]dwDcoreOp, len(bases))
@@ -102816,7 +102908,12 @@ func (g *rgGraph) warmVerify(m *authMigrator, block []int32, byKey map[string][]
 				continue
 			}
 			for l, loc := range locs {
-				ops := x.MatchLocal(target, loc)
+				var ops []dwDcoreOp
+				if pe, ok := g.preEst[[2]int32{v, u}]; ok && loc == 0 && need == nil {
+					ops = pe.ops // pass 2: the verify program of pass 1 (read only while workers run)
+				} else {
+					ops = x.MatchLocal(target, loc)
+				}
 				tri[i][k*len(locs)+l] = ops
 				if loc == 0 {
 					triEst[i][k] = dwDcoreEstimateProgram(ops, dwDcoreEstimateOpts{}).Est
@@ -102841,6 +102938,9 @@ func (g *rgGraph) warmVerify(m *authMigrator, block []int32, byKey map[string][]
 					continue
 				}
 				g.preOps[rgPreKey{v, u, int32(l)}] = ops
+				if l == 0 {
+					g.preFor[v] = append(g.preFor[v], u)
+				}
 				if _, ok := g.preEst[[2]int32{v, u}]; !ok && loc == 0 {
 					g.preEst[[2]int32{v, u}] = rgPreEst{triEst[i][k], ops}
 				}
@@ -102932,6 +103032,59 @@ func (g *rgGraph) pairCached(v, u int32) bool {
 	return err == nil
 }
 
+// rgVerifyWidth is how many of a long ranking's candidates verifyShortlist estimates.
+func rgVerifyWidth(n, verify, candidates int) int { return min(n, max(verify, candidates)) }
+
+// rgPickSingles is verifyShortlist's choice of singles, a pure function of the ranking, the estimates of the first
+// rgVerifyWidth candidates of a long ranking (math.MaxInt64: not usable) and the no-base estimate e0. It returns the
+// diverse leads and the picked singles (indexes into cands). DF53: warmVerify predicts shortlists with it.
+func rgPickSingles(cands []rsCand, est []int64, e0 int64, long bool, verify, candidates int) (lead, picked []int) {
+	order := make([]int, len(cands))
+	for k := range order {
+		order[k] = k
+	}
+	// Order by share-discounted coverage (an estimate counts bytes deduplicated chunks already share),
+	// interleaved with the verified estimate; verification drops bases that would not beat standalone.
+	if long {
+		order = order[:rgVerifyWidth(len(cands), verify, candidates)]
+		order = slices.DeleteFunc(order, func(k int) bool { return est[k] >= e0*98/100 })
+		// interleave the coverage order with the estimate order: the encode budget covers the bases that
+		// free the most unshared bytes and the bases giving the smallest programs
+		byEst := slices.Clone(order)
+		slices.SortStableFunc(byEst, func(a, b int) int { return cmp.Compare(est[a], est[b]) })
+		var mixed []int
+		for i := range order {
+			for _, k := range []int{order[i], byEst[i]} {
+				if !slices.Contains(mixed, k) {
+					mixed = append(mixed, k)
+				}
+			}
+		}
+		order = mixed
+	}
+	// diversity: a single whose fingerprints an earlier single (nearly) all holds, and vice versa, goes last
+	var late []int
+	for _, k := range order {
+		if est[k] == math.MaxInt64 {
+			continue
+		}
+		dup := false
+		for _, j := range lead {
+			if cands[k].overlap(&cands[j]) >= 0.98 && cands[j].overlap(&cands[k]) >= 0.98 {
+				dup = true
+				break
+			}
+		}
+		if dup {
+			late = append(late, k)
+		} else {
+			lead = append(lead, k)
+		}
+	}
+	all := append(slices.Clone(lead), late...)
+	return lead, all[:min(len(all), candidates)]
+}
+
 // verifyShortlist matches an in-memory target's shortlisted bases exactly and keeps the singles and
 // complementary sets worth encoding.
 func (g *rgGraph) verifyShortlist(m *authMigrator, v int32, cands []rsCand) rgCandSet {
@@ -103014,15 +103167,11 @@ func (g *rgGraph) verifyShortlist(m *authMigrator, v int32, cands []rsCand) rgCa
 		}
 		return est[k]
 	}
-	order := make([]int, len(cands))
-	for k := range order {
-		order[k] = k
-	}
-	// Order by share-discounted coverage (an estimate counts bytes deduplicated chunks already share),
-	// interleaved with the verified estimate; verification drops bases that would not beat standalone.
-	if len(cands) > g.pol.Candidates && p.Verify > 0 {
-		order = order[:min(len(cands), max(p.Verify, g.pol.Candidates))]
-		e0, ok := est0.get(g)
+	long := len(cands) > g.pol.Candidates && p.Verify > 0
+	var e0 int64
+	if long {
+		var ok bool
+		e0, ok = est0.get(g)
 		if !ok {
 			if !g.spend(m, nd.size) || !tgt() {
 				return rgCandSet{}
@@ -103030,41 +103179,12 @@ func (g *rgGraph) verifyShortlist(m *authMigrator, v int32, cands []rsCand) rgCa
 			e0 = dwDcoreEstimateProgram([]dwDcoreOp{{N: int64(len(target)), Base: -1, Lit: target}}, dwDcoreEstimateOpts{}).Est
 			est0.set(g, e0)
 		}
-		order = slices.DeleteFunc(order, func(k int) bool { return estimate(k) >= e0*98/100 })
-		// interleave the coverage order with the estimate order: the encode budget covers the bases that
-		// free the most unshared bytes and the bases giving the smallest programs
-		byEst := slices.Clone(order)
-		slices.SortStableFunc(byEst, func(a, b int) int { return cmp.Compare(est[a], est[b]) })
-		var mixed []int
-		for i := range order {
-			for _, k := range []int{order[i], byEst[i]} {
-				if !slices.Contains(mixed, k) {
-					mixed = append(mixed, k)
-				}
-			}
-		}
-		order = mixed
-	}
-	// diversity: a single whose fingerprints an earlier single (nearly) all holds, and vice versa, goes last
-	var lead, late []int
-	for _, k := range order {
-		if est[k] == math.MaxInt64 {
-			continue
-		}
-		dup := false
-		for _, j := range lead {
-			if cands[k].overlap(&cands[j]) >= 0.98 && cands[j].overlap(&cands[k]) >= 0.98 {
-				dup = true
-				break
-			}
-		}
-		if dup {
-			late = append(late, k)
-		} else {
-			lead = append(lead, k)
+		for k := range rgVerifyWidth(len(cands), p.Verify, g.pol.Candidates) {
+			estimate(k) // in ranking order, as the selection reads them
 		}
 	}
-	for _, k := range append(lead, late...)[:min(len(lead)+len(late), g.pol.Candidates)] {
+	lead, picked := rgPickSingles(cands, est, e0, long, p.Verify, g.pol.Candidates)
+	for _, k := range picked {
 		cs.singles = append(cs.singles, cands[k].u)
 	}
 	ds.Singles += len(cs.singles)

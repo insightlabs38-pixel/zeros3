@@ -8,3 +8,4 @@
 ## Milestones
 - 2026-12-08T02:55:31Z claim (lease until 2026-12-08T03:40:31Z)
 - 2026-12-08T03:02:39Z Phase A: DF39 integrated optimize, index builds 54% of CPU, apply re-indexing ~24% (D43-I7). Checkpoint: retained option programs (engine da5fca6a), apply 1.31-1.65 s -> 0.52-0.61 s, same outcome (lease until 2026-12-08T03:47:39Z)
+- 2026-12-08T03:15:15Z checkpoint: D43-I4 predicted long-ranking singles matched base-major (warmPass pass 2); dev npm histories optimize CPU 29.0 -> 22.2 s, same outcome; engine c53d30f5 (lease until 2026-12-08T04:00:15Z)

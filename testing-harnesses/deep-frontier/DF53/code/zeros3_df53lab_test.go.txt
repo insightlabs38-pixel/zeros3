@@ -1,0 +1,86 @@
+//go:build df53lab
+
+package main
+
+// DF53 optimizer first-pass lab (research harness; copied into the repository root for a run, never committed
+// there). DF53_MANIFEST = fetch53.py manifest: every listed file version is PUT as the next version of its key
+// (release order), then the serving optimizer runs once on a fresh process with no plan cache. Prints CPU
+// (user+sys of the optimize call), wall, report counters and the outcome digest; then reads every current object
+// and deep-verifies the store (history included).
+
+import (
+	"fmt"
+	"os"
+	"runtime/pprof"
+	"slices"
+	"strconv"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func df53CPU() time.Duration {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
+}
+
+func TestDF53OptLab(t *testing.T) {
+	mf := os.Getenv("DF53_MANIFEST")
+	if mf == "" {
+		t.Skip("set DF53_MANIFEST")
+	}
+	raw, err := os.ReadFile(mf)
+	mustOK(t, err)
+	type row struct {
+		key, path string
+		vi        int
+	}
+	var rows []row
+	for _, l := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
+		f := strings.Split(l, "\t")
+		vi, _ := strconv.Atoi(f[1])
+		rows = append(rows, row{f[0], f[5], vi})
+	}
+	slices.SortStableFunc(rows, func(a, b row) int { return a.vi - b.vi })
+	dir := t.TempDir()
+	if d := os.Getenv("DF53_KEEP"); d != "" {
+		dir = d
+	}
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	cur := map[string][]byte{}
+	var logical int64
+	for _, r := range rows {
+		b, err := os.ReadFile(r.path)
+		mustOK(t, err)
+		if prev, ok := cur[r.key]; ok && string(prev) == string(b) {
+			continue // an unchanged file is not a new version
+		}
+		cur[r.key] = b
+		logical += int64(len(b))
+		_, err = s.PutObject("b", r.key, b, "application/octet-stream", nil)
+		mustOK(t, err)
+	}
+	pol := defaultServeOptimizePolicy()
+	if p := os.Getenv("DF53_PROF"); p != "" {
+		f, _ := os.Create(p)
+		pprof.StartCPUProfile(f)
+		defer f.Close()
+	}
+	c0, w0 := df53CPU(), time.Now()
+	rep, err := s.AuthorityOptimize(t.Context(), pol)
+	cpu, wall := df53CPU()-c0, time.Since(w0)
+	if os.Getenv("DF53_PROF") != "" {
+		pprof.StopCPUProfile()
+	}
+	mustOK(t, err)
+	out := df39Outcome(t, s)
+	fmt.Printf("DF53OPT\tlogical=%d\tobjs=%d\tcpu=%.3f\twall=%.3f\tcand=%.3f\tapply=%.3f\tapplied=%d\tfailed=%d\twritten=%d\tstore=%d\toutcome=%s\n",
+		logical, len(cur), cpu.Seconds(), wall.Seconds(), rep.CandidateSeconds, rep.ApplySeconds, rep.Applied, rep.Failed, rep.Written, dirBytes(t, dir), strings.ReplaceAll(out, " ", "_"))
+	b4Check(t, s, cur)
+	mustOK(t, s.Close())
+	b4Verify(t, dir, cur)
+}
