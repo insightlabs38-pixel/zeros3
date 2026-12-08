@@ -20,6 +20,7 @@ import (
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"io/fs"
 	"os"
@@ -48,6 +49,10 @@ func f25Policy(name string) OptimizePolicy {
 	case "deep": // more bases and depth within the hard limits
 		p.Profile = "archive"
 		p.MaxDepth, p.MaxBases, p.Candidates, p.MinSaving = 4, 4, 8, 0.02
+	case "deepsmall": // deep with small objects eligible as delta targets and bases (MinObject 256 instead of 4096)
+		p.Profile = "archive"
+		p.MaxDepth, p.MaxBases, p.Candidates, p.MinSaving = 4, 4, 8, 0.02
+		p.MinObject = 256
 	case "strong": // deep + native canonical / executable / deep-stream paths
 		p.Profile = "archive"
 		p.MaxDepth, p.MaxBases, p.Candidates, p.MinSaving = 4, 4, 8, 0.02
@@ -112,6 +117,14 @@ func TestF25Lab(t *testing.T) {
 		rep, err := s.AuthorityOptimize(t.Context(), pol)
 		mustOK(t, err)
 		fmt.Printf("F25STAGE\toptimize\tcpu=%.3f\twall=%.3f\tapplied=%d\tfailed=%d\twritten=%d\tpolicy=%s\n", (f25CPU() - c0).Seconds(), time.Since(w0).Seconds(), rep.Applied, rep.Failed, rep.Written, os.Getenv("F25_POLICY"))
+		if os.Getenv("F25_OPTREP") != "" {
+			j, _ := json.Marshal(struct {
+				Nodes, Live, Options, Components, Skipped int
+				Discovery                                 *DiscoveryStats
+				CDCOnly, Planned                          OptimizeState
+			}{rep.Nodes, rep.Live, rep.Options, rep.Components, rep.SkippedTargets, rep.Discovery, rep.CDCOnly, rep.Planned})
+			fmt.Printf("F25OPTREP\t%s\n", j)
+		}
 	}
 	if strings.Contains(stages, "g") { // the maintenance chain: collect what the optimizer superseded, repack
 		c0, w0 := f25CPU(), time.Now()

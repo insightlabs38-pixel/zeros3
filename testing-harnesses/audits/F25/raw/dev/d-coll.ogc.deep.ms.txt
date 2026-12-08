@@ -1,0 +1,25 @@
+F25STAGE	put	cpu=0.226	wall=0.508	keys=1170	versions=1170	logical=11667567	distinct=1031
+F25STAGE	optimize	cpu=5.130	wall=2.495	applied=42	failed=0	written=109489	policy=deep
+F25OPTREP	{"Nodes":1031,"Live":1031,"Options":2610,"Components":2819,"Skipped":0,"Discovery":{"method":"region","contents":322,"features":58060,"index_bytes":788035,"extract_seconds":0.183200116,"rank_seconds":0.012264431999999999,"verify_seconds":0.6823941859999999,"verified_matches":196,"singles":611,"multi_sets":26,"multi_estimated_gain":21234,"windowed_second_cover":0},"CDCOnly":{"name":"cdc","bytes":2755347,"component_bytes":2755347,"meta_bytes":0,"logical_component_bytes":9024083,"components":1078,"cold_4k_us":339.40928768186217,"cold_64k_us":351.92034529582935,"sparse_us":345.6648164888457,"whole_us":543.2252151309408,"records_4k":1.004364694471387,"decoded_4k":7168.194228903977,"max_depth":0,"mean_depth":0,"max_fanout":0,"deltas":0,"local_deltas":0,"reps":0,"pins":0,"cdc":1031,"required_nodes":1031,"write_bytes":0,"objective":2755347,"survivor_bytes":2755347,"survivors":1031,"survivor_pinned":0},"Planned":{"name":"global","bytes":2289353,"component_bytes":2084553,"meta_bytes":204800,"logical_component_bytes":6148746,"components":1057,"cold_4k_us":375.65910162463604,"cold_64k_us":397.9074920465567,"sparse_us":386.78329683559605,"whole_us":630.551740446169,"records_4k":1.0975994180407371,"decoded_4k":8209.348690591658,"max_depth":4,"mean_depth":0.09311348205625607,"max_fanout":4,"deltas":42,"local_deltas":17,"reps":0,"pins":8,"cdc":981,"required_nodes":1031,"write_bytes":299351,"objective":2319288.1,"survivor_bytes":2289353,"survivors":1031,"survivor_pinned":0}}
+F25STAGE	maint	cpu=0.012	wall=0.007
+F25STAGE	cold	cpu=2.292	wall=0.955
+F25META	chunk_refs=1256
+F25ROW	role=cdc	n=991	stored=1025344	logical=4828680	phys=1092732	cold_stored=1025344
+F25ROW	role=delta	n=45	stored=109469	logical=109489	phys=112529	cold_stored=109469
+F25ROW	role=manifest	n=1170	stored=171587	logical=331722	phys=251147	cold_stored=0
+F25ROW	role=other	n=4	stored=202502	logical=557056	phys=202774	cold_stored=169730
+F25ROW	role=pin	n=20	stored=261384	logical=1197118	phys=262744	cold_stored=261384
+F25OTHER	map[4k-64k_n:2 4k-64k_stored:32772 gt64k_n:2 gt64k_stored:169730]
+F25ROW	role=packframe	file=1922166	records=1921926	frame=240	alloc=1929216
+F25ROW	role=file:FORMAT.json	size=405	alloc=4096
+F25ROW	role=file:LOCK	size=0	alloc=0
+F25ROW	role=file:TIER_POLICY.json	size=163	alloc=4096
+F25ROW	role=file:bodies	size=11674	alloc=204800
+F25ROW	role=file:journal	size=179603	alloc=188416
+F25ROW	role=file:plan-cache	size=1922899	alloc=5758976
+F25ROW	role=file:segments.lock	size=0	alloc=0
+F25ROW	role=file:tiers	size=208	alloc=8192
+F25TOTAL	file=4037118	alloc=8097792	forms=map[delta:42 pin:8]
+F25CHECK	reads=1170	exact=1170	verify_deep=ok	heap_sys=204832768
+PASS
+F25RU	wall=4.392	user=7.073	sys=1.212	maxrss_kib=212324	exit=0

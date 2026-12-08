@@ -1,0 +1,32 @@
+F25STAGE	put	cpu=0.039	wall=0.048	keys=4	versions=31	logical=5770000	distinct=31
+F25STAGE	optimize	cpu=1.112	wall=0.637	applied=26	failed=0	written=7248	policy=deep
+F25STAGE	maint	cpu=0.002	wall=0.002
+F25STAGE	cold	cpu=0.412	wall=0.267
+F25META	chunk_refs=79
+F25ROW	role=cdc	n=4	stored=29423	logical=197682	phys=29695	cold_stored=29423
+F25ROW	role=delta	n=26	stored=7248	logical=7248	phys=9016	cold_stored=7248
+F25ROW	role=manifest	n=31	stored=9371	logical=10438	phys=11479	cold_stored=0
+F25ROW	role=other	n=2	stored=27752	logical=93796	phys=27888	cold_stored=27752
+F25ROW	role=pin	n=7	stored=92108	logical=552668	phys=92584	cold_stored=92108
+F25OTHER	map[4k-64k_n:2 4k-64k_stored:27752]
+F25ROW	role=packframe	file=170902	records=170662	frame=240	alloc=176128
+F25ROW	role=file:FORMAT.json	size=373	alloc=4096
+F25ROW	role=file:LOCK	size=0	alloc=0
+F25ROW	role=file:TIER_POLICY.json	size=163	alloc=4096
+F25ROW	role=file:bodies	size=6813	alloc=118784
+F25ROW	role=file:journal	size=13172	alloc=20480
+F25ROW	role=file:plan-cache	size=715619	alloc=1654784
+F25ROW	role=file:segments.lock	size=0	alloc=0
+F25ROW	role=file:tiers	size=208	alloc=8192
+F25TOTAL	file=907250	alloc=1986560	forms=map[delta:26 pin:3]
+F25XL	frames=46	span=4855640	engine=5010	xl_hull=8623	xl_prop=8627	xl_full=0	pick=5010	picked=0	hull_dict=7637600	prop_dict=7252159	full_dict=0	engine_copy_read=4854338	enc_hull_s=0.108	dec_hull_s=0.004	enc_full_s=0.000	dec_engine_prog_s=0.000	fail=0
+F25XLB	best_of=4310	candidate_T=4379	tight_dict=4993848	tight_w=1024
+F25XLT	L=16	bytes=4571	enc_s=0.019	dec_s=0.002
+F25XLT	L=256	bytes=4668	enc_s=0.025	dec_s=0.002
+F25XLT	L=1024	bytes=4904	enc_s=0.026	dec_s=0.002
+F25XLH	L=16	bytes=4667	long_copies=676	enc_s=0.026	dec_s=0.002
+F25XLH	L=256	bytes=4846	long_copies=320	enc_s=0.033	dec_s=0.002
+F25XLH	L=1024	bytes=5095	long_copies=217	enc_s=0.033	dec_s=0.002
+F25CHECK	reads=31	exact=31	verify_deep=ok	heap_sys=87326720
+PASS
+F25RU	wall=1.539	user=1.828	sys=0.402	maxrss_kib=101116	exit=0

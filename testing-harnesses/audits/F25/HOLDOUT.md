@@ -19,3 +19,12 @@ decode and encode CPU of the hybrid frames vs engine program decode, dictionary 
 Predeclared success: candidate_T at least 5% below engine on at least 2 of the 4 families, every read exact, verify -deep
 ok. A family whose deep store holds no delta records counts as not supporting. Repetitions: 3 runs per family, family
 order rotated per round (interleaved); sizes must be identical across runs, times reported as median and range.
+
+## Addendum A (frozen before the holdout runs it governs)
+Written after the F25-I001 holdout runs (raw/holdout/) and before any record-group run on holdout. Disclosure: the
+deep holdout stores have been dissected (sizes by role), so the holdout is no longer blind to store shape.
+Candidate F25-I002: the existing opt-in record groups (ZEROS3_RECORD_GROUPS=1) under the deep policy, same lab binary
+family and stages ogc; no other change. Metric: physical bytes = pack record bytes + bodies allocation + journal
+allocation (plan-cache excluded: a disposable cache, reported separately). Baseline: the same runs without the variable.
+Predeclared success: at least 5% fewer physical bytes on at least 2 of the 4 families, every read exact, verify -deep
+ok. 3 rounds, baseline and candidate interleaved per family, family order rotated per round.

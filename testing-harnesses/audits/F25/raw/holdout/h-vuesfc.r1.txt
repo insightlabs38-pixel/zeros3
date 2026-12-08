@@ -1,0 +1,32 @@
+F25STAGE	put	cpu=0.140	wall=0.142	keys=3	versions=21	logical=18116719	distinct=21
+F25STAGE	optimize	cpu=4.971	wall=1.869	applied=14	failed=0	written=19951	policy=deep
+F25STAGE	maint	cpu=0.018	wall=0.022
+F25STAGE	cold	cpu=0.898	wall=0.721
+F25META	chunk_refs=175
+F25ROW	role=cdc	n=5	stored=9160	logical=87039	phys=9500	cold_stored=9160
+F25ROW	role=delta	n=14	stored=19929	logical=19951	phys=20881	cold_stored=19929
+F25ROW	role=manifest	n=21	stored=11120	logical=11444	phys=12548	cold_stored=0
+F25ROW	role=other	n=2	stored=22508	logical=65540	phys=22644	cold_stored=22508
+F25ROW	role=pin	n=22	stored=467550	logical=2263859	phys=469046	cold_stored=467550
+F25OTHER	map[4k-64k_n:2 4k-64k_stored:22508]
+F25ROW	role=packframe	file=534859	records=534619	frame=240	alloc=544768
+F25ROW	role=file:FORMAT.json	size=355	alloc=4096
+F25ROW	role=file:LOCK	size=0	alloc=0
+F25ROW	role=file:TIER_POLICY.json	size=163	alloc=4096
+F25ROW	role=file:bodies	size=4327	alloc=65536
+F25ROW	role=file:journal	size=10386	alloc=16384
+F25ROW	role=file:plan-cache	size=2383042	alloc=2879488
+F25ROW	role=file:segments.lock	size=0	alloc=0
+F25ROW	role=file:tiers	size=208	alloc=8192
+F25TOTAL	file=2933340	alloc=3522560	forms=map[delta:14 pin:2]
+F25XL	frames=71	span=15765821	engine=18487	xl_hull=24533	xl_prop=24130	xl_full=0	pick=18001	picked=6	hull_dict=44104211	prop_dict=22921872	full_dict=0	engine_copy_read=15744759	enc_hull_s=0.507	dec_hull_s=0.029	enc_full_s=0.000	dec_engine_prog_s=0.002	fail=0
+F25XLB	best_of=14931	candidate_T=15270	tight_dict=16228865	tight_w=1024
+F25XLT	L=16	bytes=15826	enc_s=0.079	dec_s=0.008
+F25XLT	L=256	bytes=16052	enc_s=0.089	dec_s=0.009
+F25XLT	L=1024	bytes=17061	enc_s=0.095	dec_s=0.007
+F25XLH	L=16	bytes=15624	long_copies=2066	enc_s=0.193	dec_s=0.015
+F25XLH	L=256	bytes=16349	long_copies=814	enc_s=0.215	dec_s=0.010
+F25XLH	L=1024	bytes=17564	long_copies=537	enc_s=0.206	dec_s=0.011
+F25CHECK	reads=21	exact=21	verify_deep=ok	heap_sys=251035648
+PASS
+F25RU	wall=4.956	user=7.691	sys=0.897	maxrss_kib=261492	exit=0
