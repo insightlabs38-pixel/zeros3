@@ -28,3 +28,11 @@ family and stages ogc; no other change. Metric: physical bytes = pack record byt
 allocation (plan-cache excluded: a disposable cache, reported separately). Baseline: the same runs without the variable.
 Predeclared success: at least 5% fewer physical bytes on at least 2 of the 4 families, every read exact, verify -deep
 ok. 3 rounds, baseline and candidate interleaved per family, family order rotated per round.
+
+## Addendum B (frozen before the holdout runs it governs)
+Written after addendum A's runs; no component has been built from holdout data. Candidate F25-I003: the deep (no record
+groups) holdout dumps' root contents, each coded by the engine's LZRC primed with one component (code/comp, chunks of
+average 128 B shared by at least 2 roots, no cap), the component charged once LZRC-coded (TestF25Comp, lab53k).
+Baseline: the same stores' engine root record bytes (pin + cdc roles, F25ROW, raw/holdout/h-*.base.r1.txt).
+Predeclared success: component total at least 5% below the baseline on at least 2 of the 3 text families (spdx is
+excluded: gzip members). Sizes are deterministic (one run, checked by a second run).

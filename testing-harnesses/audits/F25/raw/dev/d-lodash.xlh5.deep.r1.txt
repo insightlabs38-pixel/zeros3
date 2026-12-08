@@ -1,0 +1,32 @@
+F25STAGE	put	cpu=0.096	wall=0.164	keys=194	versions=269	logical=7164738	distinct=269
+F25STAGE	optimize	cpu=2.765	wall=1.340	applied=24	failed=0	written=46274	policy=deep
+F25STAGE	maint	cpu=0.006	wall=0.004
+F25STAGE	cold	cpu=0.513	wall=0.275
+F25META	chunk_refs=315
+F25ROW	role=cdc	n=242	stored=102831	logical=602048	phys=119287	cold_stored=102831
+F25ROW	role=delta	n=24	stored=46274	logical=46274	phys=47906	cold_stored=46274
+F25ROW	role=manifest	n=269	stored=60922	logical=77210	phys=79214	cold_stored=0
+F25ROW	role=other	n=2	stored=39676	logical=131076	phys=39812	cold_stored=39676
+F25ROW	role=pin	n=9	stored=120341	logical=733070	phys=120953	cold_stored=120341
+F25OTHER	map[4k-64k_n:1 4k-64k_stored:19836 gt64k_n:1 gt64k_stored:19840]
+F25ROW	role=packframe	file=407412	records=407172	frame=240	alloc=413696
+F25ROW	role=file:FORMAT.json	size=373	alloc=4096
+F25ROW	role=file:LOCK	size=0	alloc=0
+F25ROW	role=file:TIER_POLICY.json	size=163	alloc=4096
+F25ROW	role=file:bodies	size=6456	alloc=110592
+F25ROW	role=file:journal	size=52050	alloc=61440
+F25ROW	role=file:plan-cache	size=1055924	alloc=2547712
+F25ROW	role=file:segments.lock	size=0	alloc=0
+F25ROW	role=file:tiers	size=208	alloc=8192
+F25TOTAL	file=1522586	alloc=3149824	forms=map[delta:24 pin:3]
+F25XL	frames=37	span=5829620	engine=44155	xl_hull=34869	xl_prop=34889	xl_full=0	pick=32566	picked=9	hull_dict=9440914	prop_dict=8133916	full_dict=0	engine_copy_read=5793023	enc_hull_s=0.172	dec_hull_s=0.007	enc_full_s=0.000	dec_engine_prog_s=0.004	fail=0
+F25XLB	best_of=31813	candidate_T=32036	tight_dict=6000082	tight_w=1024
+F25XLT	L=16	bytes=42301	enc_s=0.052	dec_s=0.006
+F25XLT	L=256	bytes=32776	enc_s=0.071	dec_s=0.005
+F25XLT	L=1024	bytes=32219	enc_s=0.080	dec_s=0.005
+F25XLH	L=16	bytes=42278	long_copies=5226	enc_s=0.063	dec_s=0.006
+F25XLH	L=256	bytes=32872	long_copies=304	enc_s=0.083	dec_s=0.005
+F25XLH	L=1024	bytes=32322	long_copies=122	enc_s=0.083	dec_s=0.005
+F25CHECK	reads=269	exact=269	verify_deep=ok	heap_sys=175472640
+PASS
+F25RU	wall=2.837	user=3.725	sys=0.867	maxrss_kib=177344	exit=0

@@ -732,3 +732,61 @@ var f25TightW = func() int64 {
 	}
 	return n
 }()
+
+// ---- F25-I003 screen: LZRC roots primed with a shared component -----------------------------------------
+// TestF25Comp codes every root content of a dump (F25_COMPDUMP) with the engine's LZRC coder, alone and primed
+// with each component file (F25_COMPS, comma separated; raw bytes, e.g. shared CDC chunks from f25comp). The
+// component is charged once, LZRC coded. A read of one root must hold the whole component (cacheable).
+// Every primed payload is decoded and compared.
+func TestF25Comp(t *testing.T) {
+	dump := os.Getenv("F25_COMPDUMP")
+	if dump == "" {
+		t.Skip("F25_COMPDUMP unset")
+	}
+	idx, err := os.ReadFile(filepath.Join(dump, "index.tsv"))
+	mustOK(t, err)
+	var roots [][]byte
+	for _, l := range strings.Split(string(idx), "\n") {
+		f := strings.Split(l, "\t")
+		if len(f) >= 2 && f[0] == "root" {
+			b, err := os.ReadFile(filepath.Join(dump, "root", f[1]))
+			mustOK(t, err)
+			roots = append(roots, b)
+		}
+	}
+	code := func(b, dict []byte) int {
+		if len(b) == 0 {
+			return 0
+		}
+		z := xdLZRCPayload(b, dict, 1<<30)
+		if z == nil {
+			return len(b) + 4
+		}
+		back, err := xdLZRCDecode(z, dict, int64(len(b)))
+		if err != nil || !bytes.Equal(back, b) {
+			t.Fatalf("LZRC round trip failed")
+		}
+		return len(z)
+	}
+	var logical, alone int64
+	c0 := time.Now()
+	for _, b := range roots {
+		logical += int64(len(b))
+		alone += int64(code(b, nil))
+	}
+	fmt.Printf("F25COMP\tvariant=alone\troots=%d\tlogical=%d\tbytes=%d\tcomp=0\ts=%.2f\n", len(roots), logical, alone, time.Since(c0).Seconds())
+	for _, p := range strings.Split(os.Getenv("F25_COMPS"), ",") {
+		if p == "" {
+			continue
+		}
+		comp, err := os.ReadFile(p)
+		mustOK(t, err)
+		c0 := time.Now()
+		var primed int64
+		for _, b := range roots {
+			primed += int64(code(b, comp))
+		}
+		cc := int64(code(comp, nil))
+		fmt.Printf("F25COMP\tvariant=%s\troots=%d\tlogical=%d\tbytes=%d\tcomp=%d\tcomp_raw=%d\ttotal=%d\ts=%.2f\n", filepath.Base(p), len(roots), logical, primed, cc, len(comp), primed+cc, time.Since(c0).Seconds())
+	}
+}

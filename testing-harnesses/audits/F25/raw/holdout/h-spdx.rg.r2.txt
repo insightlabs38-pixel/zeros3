@@ -1,0 +1,21 @@
+F25STAGE	put	cpu=0.134	wall=0.132	keys=1	versions=8	logical=18693752	distinct=8
+F25STAGE	optimize	cpu=1.607	wall=0.894	applied=0	failed=0	written=0	policy=deep
+F25OPTREP	{"Nodes":8,"Live":8,"Options":22,"Components":1263,"Skipped":0,"Discovery":{"method":"region","contents":8,"features":81004,"index_bytes":1103324,"extract_seconds":0.124459584,"rank_seconds":0.005347517,"verify_seconds":0.005353667,"verified_matches":0,"singles":0,"root_candidates":7,"multi_sets":0,"multi_estimated_gain":0,"windowed_second_cover":0},"CDCOnly":{"name":"cdc","bytes":18661507,"component_bytes":18661507,"meta_bytes":0,"logical_component_bytes":18644300,"components":282,"cold_4k_us":473.863803125,"cold_64k_us":714.5243125,"sparse_us":594.1940578125,"whole_us":12211.958125000001,"records_4k":1.046875,"decoded_4k":96791.890625,"max_depth":0,"mean_depth":0,"max_fanout":0,"deltas":0,"local_deltas":0,"reps":0,"pins":0,"cdc":8,"required_nodes":8,"write_bytes":0,"objective":18661507,"survivor_bytes":2530689,"survivors":1,"survivor_pinned":0},"Planned":{"name":"global","bytes":18661507,"component_bytes":18661507,"meta_bytes":0,"logical_component_bytes":18644300,"components":282,"cold_4k_us":473.863803125,"cold_64k_us":714.5243125,"sparse_us":594.1940578125,"whole_us":12211.958125000001,"records_4k":1.046875,"decoded_4k":96791.890625,"max_depth":0,"mean_depth":0,"max_fanout":0,"deltas":0,"local_deltas":0,"reps":0,"pins":0,"cdc":8,"required_nodes":8,"write_bytes":0,"objective":18661507,"survivor_bytes":2530689,"survivors":1,"survivor_pinned":0}}
+F25STAGE	maint	cpu=0.001	wall=0.001
+F25STAGE	cold	cpu=0.044	wall=0.076
+F25META	chunk_refs=283
+F25ROW	role=cdc	n=282	stored=18644300	logical=18644300	phys=18663476	cold_stored=18644300
+F25ROW	role=manifest	n=8	stored=12147	logical=12147	phys=12915	cold_stored=0
+F25OTHER	map[]
+F25ROW	role=packframe	file=18677111	records=18676391	frame=720	alloc=18698240
+F25ROW	role=file:FORMAT.json	size=304	alloc=4096
+F25ROW	role=file:LOCK	size=0	alloc=0
+F25ROW	role=file:TIER_POLICY.json	size=163	alloc=4096
+F25ROW	role=file:journal	size=6706	alloc=12288
+F25ROW	role=file:plan-cache	size=1130748	alloc=1167360
+F25ROW	role=file:segments.lock	size=0	alloc=0
+F25ROW	role=file:tiers	size=208	alloc=8192
+F25TOTAL	file=19815240	alloc=19894272	forms=map[]
+F25CHECK	reads=8	exact=8	verify_deep=ok	heap_sys=163053568
+PASS
+F25RU	wall=1.243	user=1.711	sys=0.253	maxrss_kib=182452	exit=0
