@@ -27829,6 +27829,86 @@ type spaceGate struct {
 	refused  atomic.Int64
 	statfs   func(string) (avail, total int64, err error) // tests
 	idle     time.Time                                    // the last plan-cache trim freed nothing: none until then
+	ballast  bool                                         // keep a space ballast (serve with the floor off, DF55)
+}
+
+// ---- space ballast (DF55, F24-003) ----------------------------------------------
+//
+// With the free-space floor off (serve -reserve-free-mib 0) PUTs may fill the
+// filesystem to its last byte. Deletes then fail (their journal frames need
+// space) and maintenance cannot seal or collect, so nothing can be reclaimed
+// (F24-003: 38 of 126 deletes failed, free space stayed 0, gc exited 0). Such a
+// server keeps SPACE-BALLAST, a file of spaceBallastBytes nothing else uses. A
+// delete that meets ENOSPC releases it and retries once; a maintenance pass,
+// online or offline, releases it first when less than its size is free; a
+// pass recreates it once four times its size is free again. A store with the
+// floor on never creates one; a ballast left by such a server is released by
+// any later pass that needs the space.
+const (
+	spaceBallastName  = "SPACE-BALLAST"
+	spaceBallastBytes = 2 << 20
+)
+
+// keepBallast creates the ballast when this server keeps one, it is missing
+// and the filesystem has room for it four times over.
+func (s *Store) keepBallast() {
+	if !s.space.ballast {
+		return
+	}
+	p := filepath.Join(s.root, spaceBallastName)
+	if _, err := os.Lstat(p); err == nil {
+		return
+	}
+	if avail, _, err := s.space.stat(s.root); err != nil || avail < 4*spaceBallastBytes {
+		return
+	}
+	tmp := p + ".tmp"
+	err := func() error {
+		f, err := os.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o600)
+		if err != nil {
+			return err
+		}
+		zero := make([]byte, 64<<10)
+		for n := 0; n < spaceBallastBytes && err == nil; n += len(zero) {
+			_, err = f.Write(zero)
+		}
+		if err == nil {
+			err = f.Sync()
+		}
+		if cerr := f.Close(); err == nil {
+			err = cerr
+		}
+		if err == nil {
+			err = os.Rename(tmp, p)
+		}
+		if err == nil {
+			err = syncDir(s.root)
+		}
+		return err
+	}()
+	if err != nil {
+		os.Remove(tmp)
+		log.Printf("zeros3: space ballast not kept: %v", err)
+	}
+}
+
+// releaseBallast removes the ballast and reports whether there was one.
+func (s *Store) releaseBallast(why string) bool {
+	p := filepath.Join(s.root, spaceBallastName)
+	if os.Remove(p) != nil {
+		return false
+	}
+	syncDir(s.root)
+	log.Printf("zeros3: released the %d-byte space ballast: %s", spaceBallastBytes, why)
+	return true
+}
+
+// relieveSpace releases the ballast before reclaiming work when less than its
+// size is free.
+func (s *Store) relieveSpace() {
+	if avail, _, err := s.space.stat(s.root); err == nil && avail < spaceBallastBytes {
+		s.releaseBallast("maintenance needs room to seal and collect")
+	}
 }
 
 // spaceFloorAuto is 1% of the filesystem, at least 4 MiB and at most 256
@@ -29165,7 +29245,11 @@ func (srv *Server) handleHeadObject(w http.ResponseWriter, r *http.Request, buck
 }
 
 func (srv *Server) handleDeleteObject(w http.ResponseWriter, bucket, key string) {
-	if err := srv.store.DeleteObject(bucket, key); err != nil {
+	err := srv.store.DeleteObject(bucket, key)
+	if errors.Is(err, syscall.ENOSPC) && srv.store.releaseBallast("a delete met a full filesystem") {
+		err = srv.store.DeleteObject(bucket, key)
+	}
+	if err != nil {
 		writeBucketOrInternalError(w, err, "/"+bucket+"/"+key)
 		return
 	}
@@ -29257,6 +29341,22 @@ func (srv *Server) handleDeleteObjects(w http.ResponseWriter, bucket string, bod
 		}
 	}
 	srv.store.submitRootCommits(mutations)
+	var retry []*rootCommitReq
+	for _, m := range mutations {
+		if errors.Is(m.err, syscall.ENOSPC) {
+			retry = append(retry, m)
+		}
+	}
+	if len(retry) > 0 && srv.store.releaseBallast("a delete met a full filesystem") {
+		again := make([]*rootCommitReq, len(retry))
+		for i, m := range retry {
+			again[i] = &rootCommitReq{bucket: m.bucket, key: m.key, deleteRoot: true}
+		}
+		srv.store.submitRootCommits(again)
+		for i, m := range retry {
+			m.err = again[i].err
+		}
+	}
 	out := deleteResultXML{}
 	accepted := 0
 	for _, o := range req.Objects {
@@ -34582,6 +34682,9 @@ func gcCollect(storeDir string, apply bool) (res GCResult, err error) {
 
 // gcOffline requires exclusive ownership, also held across archive finalization.
 func (store *Store) gcOffline(apply bool) (GCResult, error) {
+	if apply {
+		store.relieveSpace()
+	}
 	store.sealSegments() // maintenance sees sealed packs only (section 4d)
 	rr, err := store.reachabilityScan(false, nil)
 	if err != nil {
@@ -38028,7 +38131,9 @@ func repackStore(storeDir string, opt repackOptions) (_ RepackResult, err error)
 		return RepackResult{}, err
 	}
 	defer closeOfflineMaintenance(store, "repack", &err)
-
+	if !opt.DryRun {
+		store.relieveSpace()
+	}
 	store.sealSegments() // maintenance sees sealed packs only (section 4d)
 	rr, err := store.reachabilityScan(false, nil)
 	if err != nil {
@@ -39910,7 +40015,9 @@ func (s *Store) maintainOnline(ctx context.Context, opt MaintOptions) (rep Maint
 			s.graphDrop()
 		}
 	}()
+	s.relieveSpace()
 	rep, err = s.maintainPass(ctx, opt)
+	defer s.keepBallast()
 	tg := rep.tg
 	rep.tg = nil
 	if err == nil && rep.Deferred == "" && tg != nil && ctx.Err() == nil {
@@ -62485,6 +62592,10 @@ func runServe(args []string) {
 		store.writeBinaryManifests = true
 	}
 	store.writeMetadataPages = *metadataPages
+	if *reserveFree == 0 {
+		store.space.ballast = true
+		store.keepBallast()
+	}
 	if *reserveFree >= 0 {
 		store.space.floor = *reserveFree << 20
 	}

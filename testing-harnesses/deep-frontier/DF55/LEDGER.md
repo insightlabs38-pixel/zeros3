@@ -36,3 +36,5 @@
 - R6 h80 proxy GETs (median): recall <= 0.05x, verifydeep <= 0.10x.  R7 peak RSS median per lane and regime: CAND <= INC + 64 MiB.
 - R8 any later engine change: one h80 rep of all lanes on the final binary, R1 exact and R2/R3 thresholds, before close.
 (lease until 2026-12-08T09:25:40Z)
+- 2026-12-08T08:47:59Z h55 lanes started 08:41:31Z (conf.sh h55.plan, background). Light work only meanwhile; one 45 s fuzz (FuzzDF55QueryRefusal, PASS) overlapped h80-r1-INC tiermove/scrub (noted).
+- 2026-12-08T08:47:59Z D55-B F24-003 ballast (engine after the frozen CAND: R8 spot check required): serve -reserve-free-mib 0 keeps SPACE-BALLAST (2 MiB, when >= 8 MiB free); delete ENOSPC releases + retries once; passes (online, offline gc/repack apply) release it when < 2 MiB free, recreate when >= 8 MiB. 32 MiB tmpfs wedge (code/wedge.sh, raw/wedge): DF54 69/507 deletes, 0 B free, PUT 507, gc rc 0 with failed seal; candidate 475/475 deletes, PUT 200, gc rc 0, keep-versions 0 -> 33.2 MB free after gc. TestDF55SpaceBallastLifecycle. (lease until 2026-12-08T09:32:59Z)

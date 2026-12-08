@@ -211,3 +211,81 @@ func TestDF55AbandonedPackStagingRemovedAtOpen(t *testing.T) {
 		t.Fatalf("object: %q %v", data, err)
 	}
 }
+
+// TestDF55SpaceBallastLifecycle (F24-003): a server with the floor off keeps a ballast while there is room,
+// a pass on a nearly full filesystem releases it first, and it comes back once there is room again. A
+// store without the ballast setting never creates one.
+func TestDF55SpaceBallastLifecycle(t *testing.T) {
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	defer s.Close()
+	p := filepath.Join(dir, spaceBallastName)
+	avail := int64(1 << 30)
+	s.space.statfs = func(string) (int64, int64, error) { return avail, 1 << 40, nil }
+	s.keepBallast()
+	if _, err := os.Stat(p); !os.IsNotExist(err) {
+		t.Fatalf("ballast created without the setting: %v", err)
+	}
+	s.space.ballast = true
+	s.keepBallast()
+	if fi, err := os.Stat(p); err != nil || fi.Size() != spaceBallastBytes {
+		t.Fatalf("ballast: %v %v", fi, err)
+	}
+	s.relieveSpace() // plenty free: kept
+	if _, err := os.Stat(p); err != nil {
+		t.Fatalf("ballast released with room to spare: %v", err)
+	}
+	avail = spaceBallastBytes - 1
+	s.relieveSpace()
+	if _, err := os.Stat(p); !os.IsNotExist(err) {
+		t.Fatalf("ballast kept on a full filesystem: %v", err)
+	}
+	s.keepBallast() // still too little room: not recreated
+	if _, err := os.Stat(p); !os.IsNotExist(err) {
+		t.Fatalf("ballast recreated without room: %v", err)
+	}
+	if s.releaseBallast("again") {
+		t.Fatal("released a ballast that is not there")
+	}
+	avail = 4 * spaceBallastBytes
+	s.keepBallast()
+	if _, err := os.Stat(p); err != nil {
+		t.Fatalf("ballast not recreated: %v", err)
+	}
+	if left, _ := filepath.Glob(p + ".tmp"); len(left) != 0 {
+		t.Fatalf("staging left: %v", left)
+	}
+}
+
+// FuzzDF55QueryRefusal: for any raw query, an object request that names a version other than a single
+// "null", or carries an unsupported subresource, or does not parse, is refused; nothing panics.
+func FuzzDF55QueryRefusal(f *testing.F) {
+	for _, seed := range []string{"", "versionId=null", "versionId=v1", "versionId=null&versionId=null", "tagging", "x-id=GetObject",
+		"uploadId=u&partNumber=2", "partNumber=1", "versionId=%zz", "a=1;versionId=x", "versionId=nul%6c"} {
+		f.Add(seed, true)
+		f.Add(seed, false)
+	}
+	f.Fuzz(func(t *testing.T, raw string, object bool) {
+		key := ""
+		if object {
+			key = "k"
+		}
+		q, err := url.ParseQuery(raw)
+		code, _ := refuseUnsupportedQuery(key, q, err)
+		switch {
+		case err != nil:
+			if code != "InvalidArgument" {
+				t.Fatalf("%q: malformed query not refused (%q)", raw, code)
+			}
+		case object && q.Has("versionId") && (len(q["versionId"]) != 1 || q["versionId"][0] != "null"):
+			if code != "InvalidArgument" {
+				t.Fatalf("%q: version named but %q", raw, code)
+			}
+		case object && q.Has("tagging"), !object && q.Has("versioning"):
+			if code == "" {
+				t.Fatalf("%q: subresource dispatched", raw)
+			}
+		}
+	})
+}
