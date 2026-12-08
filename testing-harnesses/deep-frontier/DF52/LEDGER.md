@@ -41,3 +41,4 @@
   reproduced base 6/20, cand 3/20 under ZEROS3_G1_RETIRE_ALL, 0/10 normal (raw/fb03), ack prepared. Test binary
   changed, so root-qualify and authority rerun on the new identity (lease until 2026-12-08T02:47:00Z)
 - 2026-12-08T02:12:29Z root-qualify attempt 2 (test binary c43e3da9): 2066 + 248 + 1 fail, TestOrdinaryOpenUsesNamespaceCheckpoint (DF46 flake signature; 0/40 base and cand, raw/nsflake); resume with ack after authority (lease until 2026-12-08T02:57:29Z)
+- 2026-12-08T02:16:19Z container restart killed authority attempt 2 (no receipt); resuming root-qualify with ack, then authority again (lease until 2026-12-08T03:01:19Z)
