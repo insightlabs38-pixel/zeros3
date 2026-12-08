@@ -46,6 +46,12 @@ Engine `zeros3.go` `2be3f56d…`; DF52 `b79f37c7…`. [Design](DESIGN.md) · [Me
 - Plan-cache producer kinds C D E O P R S change identity (DF45 table regenerated). Upgrading costs one cold plan.
 - Root attempt 1 failed `TestDF45ProducerMutations`: a P-key builder inside `verifyShortlist` coupled the shortlist
   kinds to the encoder. That was fixed, and the failed evidence is kept in raw/qual-attempt1-90cf37a0.
-- Final engine 2be3f56d: fast PASS; strict root-qualify PASS 2320 = 2072 pass + 248 policy skip (+5 DF53, none
-  removed, no status change); authority, race and static: see LEDGER.
+- Final engine 2be3f56d (test binary 02e2e80c, production 1e53b49d): fast PASS; strict root-qualify PASS
+  2320 = 2072 pass + 248 policy skip (+5 DF53, none removed, no status change; costs and baseline refreshed);
+  authority PASS with no acknowledgement (hook 1963 + 237, native 109 + 11); G1 ledger exit 0 (316 tests,
+  36 invariants); targeted race 65: 60 pass + 5 skip, 0 races; static PASS (gofmt, vet, stdlib only, no new
+  imports, reproducible build 6072857f, source maps, identity, 0 trailers).
+- The h53b candidate was 8b2a78ed. The final engine differs from it only in test hooks, the regenerated producer
+  table, the source map and the removed P-key check. Post-holdout outcome digests of the final engine (raw/post-holdout.txt) equal the frozen runs on DF39 seed 1, dev,
+  markdown-it and d3.
 - NOT RUN: fuzz (no parser or format), SIGKILL (no durable change), real cloud/WAN, multi-hour lab, full race.

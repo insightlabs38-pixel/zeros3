@@ -1,0 +1,67 @@
+# t1run t1run-v4 mode=race scope=subset strict=false run=20261208T050355Z-481bf25addaa identity=60a3c1b8ce430d097c57da4e test_binary=06f70eee1cfa9fe0e0746706a15d79021a1ffc52416bcfca125697ebe5168b4c production_binary=1e53b49d583476d44748c14c0cc5de37b0d19898db4c93f44148a7fda2674110 git=bbafec8e200045464e30d9be97cc401bf19689ac selection=bd80db926fa1537b exit=0
+# status	test	seconds	attempts	run	skip_rule	skip_reason
+pass	TestB7ComplementaryRetrieval	0.27	1	20261208T050355Z-481bf25addaa		
+pass	TestB7DiscoveryDeterministic	4.49	1	20261208T050355Z-481bf25addaa		
+pass	TestB7FeaturesBounded	1.37	1	20261208T050355Z-481bf25addaa		
+pass	TestB7FeaturesDeterministic	7.01	1	20261208T050355Z-481bf25addaa		
+pass	TestB7IndexReference	1.09	1	20261208T050355Z-481bf25addaa		
+pass	TestB7LazyRepCandidates	33.00	1	20261208T050355Z-481bf25addaa		
+pass	TestB7NegativeControls	1.12	1	20261208T050355Z-481bf25addaa		
+pass	TestB7OptimizeMultiBase	15.82	1	20261208T050355Z-481bf25addaa		
+pass	TestB7UnionProgramsExact	1.87	1	20261208T050355Z-481bf25addaa		
+pass	TestDF24IncrementalLifecycle	32.91	1	20261208T050355Z-481bf25addaa		
+pass	TestDF24PlanCacheApplyEquivalent	8.15	1	20261208T050355Z-481bf25addaa		
+pass	TestDF24PlanCacheCannotHideRot	7.53	1	20261208T050355Z-481bf25addaa		
+pass	TestDF24PlanCacheDamage	10.83	1	20261208T050355Z-481bf25addaa		
+pass	TestDF24PlanCacheEvict	6.75	1	20261208T050355Z-481bf25addaa		
+pass	TestDF24PlanCacheExact	23.32	1	20261208T050355Z-481bf25addaa		
+pass	TestDF24PlanCacheIncremental	15.95	1	20261208T050355Z-481bf25addaa		
+pass	TestDF24PlanCacheParams	7.72	1	20261208T050355Z-481bf25addaa		
+pass	TestDF24PlanCacheRestart	4.58	1	20261208T050355Z-481bf25addaa		
+skip	TestDF24Scale	0.00	1	20261208T050355Z-481bf25addaa		set ZEROS3_DF24_SCALE
+pass	TestDF24WorkBudget	11.09	1	20261208T050355Z-481bf25addaa		
+pass	TestDF28PlanCacheRetention	15.73	1	20261208T050355Z-481bf25addaa		
+pass	TestDF28PlanCacheScopedKeeps	11.05	1	20261208T050355Z-481bf25addaa		
+pass	TestDF28PlanCacheUpgrade	44.80	1	20261208T050355Z-481bf25addaa		
+skip	TestDF28PlanCacheYieldsToPayload	0.00	1	20261208T050355Z-481bf25addaa		set ZEROS3_DF26_FULL to an empty small filesystem
+pass	TestDF28RSIndexExact	0.14	1	20261208T050355Z-481bf25addaa		
+skip	TestDF28Scale	0.00	1	20261208T050355Z-481bf25addaa		set ZEROS3_DF28_SCALE
+pass	TestDF28SpaceGateTrimsPlanCache	0.00	1	20261208T050355Z-481bf25addaa		
+pass	TestDF28WarmVerifyExact	54.76	1	20261208T050355Z-481bf25addaa		
+pass	TestDF32OnlineSerial	0.00	1	20261208T050355Z-481bf25addaa		
+pass	TestDF32ParallelApplyExact	39.03	1	20261208T050355Z-481bf25addaa		
+pass	TestDF32ParallelCancel	2.42	1	20261208T050355Z-481bf25addaa		
+pass	TestDF32ParallelGenerateExact	211.97	1	20261208T050355Z-481bf25addaa		
+skip	TestDF32Profile	0.00	1	20261208T050355Z-481bf25addaa		set ZEROS3_DF32_PROFILE_STORE to a scratch store
+pass	TestDF32ResidualCopyBound	0.00	1	20261208T050355Z-481bf25addaa		
+pass	TestDF32SoftLimitPolicy	0.00	1	20261208T050355Z-481bf25addaa		
+pass	TestDF39BatchedIndexEqualsSerial	1.43	1	20261208T050355Z-481bf25addaa		
+skip	TestDF39IntegratedProfile	0.00	1	20261208T050355Z-481bf25addaa		set ZEROS3_DF39_PROFILE=seed[,scale] for the integrated profile
+pass	TestDF39OrphanBodyReusedDuringPass	1.70	1	20261208T050355Z-481bf25addaa		
+pass	TestDF39_G1HookKeepsChunksOfCDCAuthoritativeVersions	0.64	1	20261208T050355Z-481bf25addaa		
+pass	TestDF39_G1HookOracleSequence	19.08	1	20261208T050355Z-481bf25addaa		
+pass	TestDF39_NativeWireChooserBudget	0.03	1	20261208T050355Z-481bf25addaa		
+pass	TestDF39_PublishJoinsOverlappedFlushOnCrash	0.36	1	20261208T050355Z-481bf25addaa		
+pass	TestDF41PruneNotes	2.10	1	20261208T050355Z-481bf25addaa		
+pass	TestDF41ReleaseAfterCollection	1.73	1	20261208T050355Z-481bf25addaa		
+pass	TestDF41ReleaseRules	0.00	1	20261208T050355Z-481bf25addaa		
+pass	TestDF41SharedOpenAfterFormatRaise	0.02	1	20261208T050355Z-481bf25addaa		
+pass	TestDF43BaseMajorCanceled	105.73	1	20261208T050355Z-481bf25addaa		
+pass	TestDF43BaseMajorTrialsExact	37.74	1	20261208T050355Z-481bf25addaa		
+pass	TestDF43OptimizeOutcomeExact	14.26	1	20261208T050355Z-481bf25addaa		
+pass	TestDF43ProtectedMergeOracle	2.36	1	20261208T050355Z-481bf25addaa		
+pass	TestDF43ProtectedSetValidatesEveryRoot	0.00	1	20261208T050355Z-481bf25addaa		
+pass	TestDF43RecycledIndexEqualsFresh	0.98	1	20261208T050355Z-481bf25addaa		
+pass	TestDF43TableAdmission	0.91	1	20261208T050355Z-481bf25addaa		
+pass	TestDF45ModifiedBuildFallsBack	5.20	1	20261208T050355Z-481bf25addaa		
+pass	TestDF45PolicyDefaults	1.19	1	20261208T050355Z-481bf25addaa		
+pass	TestDF45ProducerChangeInvalidates	7.19	1	20261208T050355Z-481bf25addaa		
+pass	TestDF45ProducerIdentity	30.34	1	20261208T050355Z-481bf25addaa		
+pass	TestDF45ProducerMutations	138.16	1	20261208T050355Z-481bf25addaa		
+pass	TestDF45UpgradeKeepsProducerKinds	10.85	1	20261208T050355Z-481bf25addaa		
+pass	TestDF45ValueAdmission	0.16	1	20261208T050355Z-481bf25addaa		
+pass	TestDF53PredictedTrialsExact	53.49	1	20261208T050355Z-481bf25addaa		
+pass	TestDF53ProgOpsBounds	0.00	1	20261208T050355Z-481bf25addaa		
+pass	TestDF53ProgramBudget	0.00	1	20261208T050355Z-481bf25addaa		
+pass	TestDF53ProgramReuseExact	17.12	1	20261208T050355Z-481bf25addaa		
+pass	TestDF53TamperedProgramFallsBack	29.66	1	20261208T050355Z-481bf25addaa		

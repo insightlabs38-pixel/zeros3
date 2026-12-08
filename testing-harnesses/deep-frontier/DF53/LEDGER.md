@@ -35,3 +35,13 @@
 - 2026-12-08T04:45:26Z root-qualify strict PASS on 2be3f56d: 2320 = 2072 pass + 248 policy skip (+5 TestDF53*, none removed, no status change; test binary 02e2e80c, production 1e53b49d); costs and baseline refreshed; authority next (lease until 2026-12-08T05:30:26Z)
 - 2026-12-08T04:56:02Z heartbeat (authority running); README/HANDOFF drafted (lease until 2026-12-08T05:41:02Z)
 - 2026-12-08T05:03:47Z authority PASS without acknowledgement on 2be3f56d (test binary 02e2e80c): hook 1963 + 237, native 109 + 11 (109 reused from the same binary identity); G1 ledger exit 0 (316 tests, 36 invariants; raw/authority/g1-ledger.txt); targeted race next (lease until 2026-12-08T05:48:47Z)
+- 2026-12-08T05:10:30Z targeted race (t1run -mode race, 9 optimizer families incl. TestDF53/43/45/39/B7, 30m per test): 65 selected,
+  60 pass + 5 skip, 0 failing, 0 DATA RACE (raw/race); static PASS (raw/static.txt: gofmt, vet, stdlib only, no new
+  imports vs DF52, CGO_ENABLED=0 -trimpath build ebf2db98, reproducible 6072857f, source maps, identity 14 commits, 0 trailers)
+- 2026-12-08T05:10:30Z close: DF53_PARTIAL (lease released). Final engine 2be3f56d, test binary 02e2e80c, production 1e53b49d.
+
+## Final identities
+- zeros3.go 2be3f56dada3d82e65cd23263fbb9f14a2eaa34dcdd52c5deaafd40c4e456001; zeros3_df53_test.go 8b7832fa
+- h53 candidate ab52d650 (FAIL R4), h53b candidate 8b2a78ed (FAIL R7 only); incumbent b79f37c7
+- NOT RUN: fuzz (no new parser/format), SIGKILL/ENOSPC (no durable change), real cloud/WAN, multi-hour lab, full race;
+  nested reconstruction (D42-I5) and canonical paths not remeasured.
