@@ -1,0 +1,5 @@
+# MA660: private concurrent physical receipt prototype
+
+MA658 validated the stock signed-cache cap issue and a serialized reference. Candidate here reserves conservative filesystem blocks under the cache mutex, pins only the writing descriptor/entry, performs its data write and block receipt outside the global mutex while holding a per-file lock, then commits physical accounting. Eviction and handle reuse exclude pinned writers; close excludes new adds and waits for existing reservations; forgetting serializes with the affected entry. Ordinary code remains present as a matched control through a private test-only switch. This is not a selected production patch.
+
+Require actual concurrent signed range payload exactness, independent ext4 per-cap receipts and repeat traffic. Add explicit descriptor-pressure, forget/reopen and shutdown while writes are active to show that no handle is closed under a receipt, the budget does not leak, and races are clean. The cap is a measured ext4 guarantee on test paths, not blanket safe guarantees for all filesystem extent metadata strategies. Full cache paths need separate failure injection before a port.

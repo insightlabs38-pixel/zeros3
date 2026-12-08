@@ -1,0 +1,3 @@
+# Rebuild experimental MA660
+
+Start from exact regenerated MA655 as recorded in its selection. Generate MA658 experimental reference (MA658/prepare.py), then add private read-ahead diagnostic switch (MA657/prepare.py), then MA660/prepare.py and Go 1.27.0 gofmt. The first screened source hash is 629c3b0657494e21d0c0068626b6003d451689b83446070e4e610b6168094079. Test inputs: official stock DF55 root tests plus the two MA660 files and MA656's test-only ext4 census. MA660_MODE selects base, receipt, concurrent or alias inside the experiment, not the product API. MA660 t-only descriptor pause hook enables lifecycle checks; don't ship test switches. Run MA660/run.sh in the isolated rolling workspace.

@@ -1,0 +1,29 @@
+=== RUN   TestMA659ConcurrentPhysicalCapacity
+=== RUN   TestMA659ConcurrentPhysicalCapacity/458752-scatter
+    ma659_native_linux_test.go:122: MA659 cap=458752 pattern=scatter physicalMode=false requests=576 files=3 charged=393408 actual=360448 writes=656 evicts=91 GET=325 transfer=11133387 ns=136762342 exact=true
+=== RUN   TestMA659ConcurrentPhysicalCapacity/524288-scatter
+    ma659_native_linux_test.go:122: MA659 cap=524288 pattern=scatter physicalMode=false requests=576 files=3 charged=377016 actual=380928 writes=666 evicts=77 GET=324 transfer=11133387 ns=96529232 exact=true
+=== RUN   TestMA659ConcurrentPhysicalCapacity/3145728-scatter
+    ma659_native_linux_test.go:122: MA659 cap=3145728 pattern=scatter physicalMode=false requests=576 files=4 charged=2934168 actual=3018752 writes=590 evicts=11 GET=313 transfer=9661017 ns=101273677 exact=true
+=== RUN   TestMA659ConcurrentPhysicalCapacity/4194304-scatter
+    ma659_native_linux_test.go:122: MA659 cap=4194304 pattern=scatter physicalMode=false requests=576 files=5 charged=3819336 actual=3919872 writes=547 evicts=5 GET=287 transfer=8956505 ns=89426477 exact=true
+--- PASS: TestMA659ConcurrentPhysicalCapacity (2.01s)
+    --- PASS: TestMA659ConcurrentPhysicalCapacity/458752-scatter (0.67s)
+    --- PASS: TestMA659ConcurrentPhysicalCapacity/524288-scatter (0.47s)
+    --- PASS: TestMA659ConcurrentPhysicalCapacity/3145728-scatter (0.45s)
+    --- PASS: TestMA659ConcurrentPhysicalCapacity/4194304-scatter (0.42s)
+=== RUN   TestMA659ConcurrentPhysicalCapacity
+=== RUN   TestMA659ConcurrentPhysicalCapacity/458752-scatter
+    ma659_native_linux_test.go:122: MA659 cap=458752 pattern=scatter physicalMode=false requests=576 files=3 charged=426192 actual=446464 writes=658 evicts=73 GET=324 transfer=11100619 ns=99620309 exact=true
+=== RUN   TestMA659ConcurrentPhysicalCapacity/524288-scatter
+    ma659_native_linux_test.go:122: MA659 cap=524288 pattern=scatter physicalMode=false requests=576 files=2 charged=147528 actual=155648 writes=661 evicts=73 GET=322 transfer=11084235 ns=107636046 exact=true
+=== RUN   TestMA659ConcurrentPhysicalCapacity/3145728-scatter
+    ma659_native_linux_test.go:122: MA659 cap=3145728 pattern=scatter physicalMode=false requests=576 files=4 charged=2671896 actual=2744320 writes=565 evicts=10 GET=298 transfer=9251417 ns=113313883 exact=true
+=== RUN   TestMA659ConcurrentPhysicalCapacity/4194304-scatter
+    ma659_native_linux_test.go:122: MA659 cap=4194304 pattern=scatter physicalMode=false requests=576 files=5 charged=3819336 actual=3919872 writes=547 evicts=5 GET=287 transfer=8956505 ns=111243047 exact=true
+--- PASS: TestMA659ConcurrentPhysicalCapacity (1.96s)
+    --- PASS: TestMA659ConcurrentPhysicalCapacity/458752-scatter (0.42s)
+    --- PASS: TestMA659ConcurrentPhysicalCapacity/524288-scatter (0.64s)
+    --- PASS: TestMA659ConcurrentPhysicalCapacity/3145728-scatter (0.44s)
+    --- PASS: TestMA659ConcurrentPhysicalCapacity/4194304-scatter (0.45s)
+PASS
