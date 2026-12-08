@@ -78,6 +78,25 @@ def main():
         rng = random.Random(2399)
         for i in range(2):
             emit(out, "rand/h%d" % i, rng.randbytes(6 << 20), man)
+    elif name == "h55":
+        # DF55 holdout (rule frozen in DF55/LEDGER.md before this set was first built): the three largest
+        # regular lib*.so.* files of /usr/lib/x86_64-linux-gnu not used by F23, USTAR tars of five Python 3.13
+        # stdlib packages, two 6 MiB incompressible objects of a new seed.
+        lib = "/usr/lib/x86_64-linux-gnu"
+        used = {"libavcodec.so.60.31.102", "libx265.so.199", "libicudata.so.74.2", "libasan.so.8.0.0"}
+        cands = []
+        for fn in os.listdir(lib):
+            p = os.path.join(lib, fn)
+            if fn.startswith("lib") and ".so." in fn and fn not in used and os.path.isfile(p) and not os.path.islink(p):
+                cands.append((os.path.getsize(p), fn))
+        for _, fn in sorted(cands, reverse=True)[:3]:
+            emit(out, "lib/" + fn, open(os.path.join(lib, fn), "rb").read(), man)
+        base = "/usr/lib/python3.13"
+        for d in ("asyncio", "concurrent", "logging", "importlib", "unittest"):
+            emit(out, "py313/" + d + ".tar", tar_dir(os.path.join(base, d), base), man)
+        rng = random.Random(5501)
+        for i in range(2):
+            emit(out, "rand/q%d" % i, rng.randbytes(6 << 20), man)
     else:
         sys.exit("unknown set " + name)
     with open(os.path.join(out, "manifest.jsonl"), "w") as f:

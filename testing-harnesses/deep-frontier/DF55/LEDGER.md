@@ -18,3 +18,21 @@
 - 2026-12-08T08:32:55Z cost map (DF54 dd7524ab, ext4-on-virtio, raw/costmap): 1 KiB PUT 19.7 KB device writes, 4.1 write syscalls (durable publication: DF56); 4 MB PUT rchar 2.0x logical (one publication-gate read-back, kept); r4k GET rchar 122 KB (30x, whole-chunk digest: format/DF56+); tiny GET opened the segment once per request for its manifest record.
 - 2026-12-08T08:32:55Z D55-F serving manifest reads borrow descriptors from the pack FD cache (packHandles.fds): 400 tiny GETs openat 437 -> 42; p50 0.27 -> 0.26 ms (4 interleaved reps, within noise: syscall-only win).
 - 2026-12-08T08:32:55Z dev lanes (F23 harness, dev set, r0 + r80) running; INC r80 recall 119.9 s / 1379 GETs, verify -deep 33.2 s / 1126 GETs (lease until 2026-12-08T09:17:55Z)
+- 2026-12-08T08:40:40Z dev lanes (dev set 15 objects 95.7 MB, real serve backend + netproxy + loadgen, raw/dev): r80 INC->CAND recall 119.9->6.8 s
+  (GETs 1379->13), tier move 9.6->6.9, scrub 7.1->4.8, verify -deep 33.2->5.3 s (GETs 1126->22, 84.8->45.2 MB), restore local
+  120.4->7.3 s; all checks exact; peak RSS recall 20->36 MB, verify -deep 120->159 MB, restore 27->51 MB. First CAND run used a
+  stale binary (built before D55-R; kept as conf-stalecand, not evidence). r0 unshaped parity.
+
+## Frozen h55 (committed before the set or any h55 store exists)
+- INC = DF54 dd7524ab, binary sha256 117df56c2f4d0561; CAND = zeros3.go a73edb6d, binary 56f2f272045b9839 (CGO_ENABLED=0 -trimpath).
+  Tools: netproxy 90e8167127f1f525, loadgen 7bae98eecef3fbff (F23 code at 50ec6ae2, code/lanes).
+- Set h55 = code/lanes/data/mkset.py "h55" (rule in the code: 3 largest unused lib*.so.*, 5 Python 3.13 package tars, 2 x 6 MiB seed 5501).
+  Store built and offloaded by INC via setup_store.sh (ENC lzrc), unshaped; every lane starts from the same snapshot pair.
+- Plan code/lanes/h55.plan: h80 (80 ms, 100/100 Mbit) 3 reps alternating order; h0 unshaped 3 reps; hj (40 +-10 ms, 200 Mbit) 1 rep.
+  Lanes recall, tiermove, scrub, verifydeep, backup, restore (-mode local). Medians of 3, no outlier removal, failures kept.
+- R1 exact: every lane rc 0; every check bad=0 read_rc=0 verify_rc=0 corrupt=missing=invalid=0 (both arms).
+- R2 h80 median wall CAND/INC: recall <= 0.20, restore <= 0.25.  R3 h80 verifydeep <= 0.50.  R4 h80 tiermove, scrub <= 0.90.
+- R5 h0 every lane <= 1.15; hj recall, verifydeep, restore <= 1.00 (one rep, reported).
+- R6 h80 proxy GETs (median): recall <= 0.05x, verifydeep <= 0.10x.  R7 peak RSS median per lane and regime: CAND <= INC + 64 MiB.
+- R8 any later engine change: one h80 rep of all lanes on the final binary, R1 exact and R2/R3 thresholds, before close.
+(lease until 2026-12-08T09:25:40Z)
