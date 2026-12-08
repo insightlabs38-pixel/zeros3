@@ -1,0 +1,3 @@
+# LR316: challenge demand-only layout result under native read-ahead
+
+LR315 showed narrow physically measured layout gains, far below synthetic LR314, with prefetch deliberately off. Run the identical fixed scatter/cluster public release requests with actual native default read-ahead and identical paid geometry replays. Wait for native completed-fill counters and verify no pending reservation before reading final cache bytes/rows. Preserve every response check, count speculation and record its physical cache occupancy separately. No averaged subset of favorable results. If the real default path also stays below the 10% guard in at least two families, close the cache-stripe branch with reusable geometry tools but no native format trial.

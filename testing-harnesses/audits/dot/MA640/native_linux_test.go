@@ -8,7 +8,7 @@ import (
 )
 
 func TestMA640OffloadSnapshotCost(t *testing.T) {
-	useLooseLayout(t, "force an ordinary chunk-only offload workload distinct from live manifest packs")
+	useProductionLayout(t)
 	for _, count := range []int{8, 24} {
 		for _, tracked := range []int{96, 768} {
 			t.Run(fmt.Sprintf("versions-%d/tracked-%d", count, tracked), func(t *testing.T) {

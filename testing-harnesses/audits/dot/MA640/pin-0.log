@@ -1,0 +1,29 @@
+=== RUN   TestMA640OffloadSnapshotCost
+=== RUN   TestMA640OffloadSnapshotCost/versions-8/tracked-96
+    ma640_native_linux_test.go:62: MA640 versions=8 tracked=96 packs=8 groups=8 scans=9 visits=864 uploadVerifyBytes=8699212 diskBytes=1966080 nativeNS=103347828 reconcileNS=621287 exact=true
+=== RUN   TestMA640OffloadSnapshotCost/versions-8/tracked-768
+    ma640_native_linux_test.go:62: MA640 versions=8 tracked=768 packs=8 groups=8 scans=9 visits=6912 uploadVerifyBytes=8699212 diskBytes=15728640 nativeNS=105057740 reconcileNS=6836454 exact=true
+=== RUN   TestMA640OffloadSnapshotCost/versions-24/tracked-96
+    ma640_native_linux_test.go:62: MA640 versions=24 tracked=96 packs=24 groups=24 scans=25 visits=2400 uploadVerifyBytes=25591089 diskBytes=1966080 nativeNS=277205657 reconcileNS=1402403 exact=true
+=== RUN   TestMA640OffloadSnapshotCost/versions-24/tracked-768
+    ma640_native_linux_test.go:62: MA640 versions=24 tracked=768 packs=24 groups=24 scans=25 visits=19200 uploadVerifyBytes=25591089 diskBytes=15728640 nativeNS=458848632 reconcileNS=29480228 exact=true
+--- PASS: TestMA640OffloadSnapshotCost (2.00s)
+    --- PASS: TestMA640OffloadSnapshotCost/versions-8/tracked-96 (0.24s)
+    --- PASS: TestMA640OffloadSnapshotCost/versions-8/tracked-768 (0.28s)
+    --- PASS: TestMA640OffloadSnapshotCost/versions-24/tracked-96 (0.62s)
+    --- PASS: TestMA640OffloadSnapshotCost/versions-24/tracked-768 (0.86s)
+=== RUN   TestMA640OffloadSnapshotCost
+=== RUN   TestMA640OffloadSnapshotCost/versions-8/tracked-96
+    ma640_native_linux_test.go:62: MA640 versions=8 tracked=96 packs=8 groups=8 scans=9 visits=864 uploadVerifyBytes=8699212 diskBytes=1966080 nativeNS=93623683 reconcileNS=427246 exact=true
+=== RUN   TestMA640OffloadSnapshotCost/versions-8/tracked-768
+    ma640_native_linux_test.go:62: MA640 versions=8 tracked=768 packs=8 groups=8 scans=9 visits=6912 uploadVerifyBytes=8699212 diskBytes=15728640 nativeNS=101470796 reconcileNS=6486232 exact=true
+=== RUN   TestMA640OffloadSnapshotCost/versions-24/tracked-96
+    ma640_native_linux_test.go:62: MA640 versions=24 tracked=96 packs=24 groups=24 scans=25 visits=2400 uploadVerifyBytes=25591089 diskBytes=1966080 nativeNS=272425454 reconcileNS=1818298 exact=true
+=== RUN   TestMA640OffloadSnapshotCost/versions-24/tracked-768
+    ma640_native_linux_test.go:62: MA640 versions=24 tracked=768 packs=24 groups=24 scans=25 visits=19200 uploadVerifyBytes=25591089 diskBytes=15728640 nativeNS=293166006 reconcileNS=20841461 exact=true
+--- PASS: TestMA640OffloadSnapshotCost (1.76s)
+    --- PASS: TestMA640OffloadSnapshotCost/versions-8/tracked-96 (0.22s)
+    --- PASS: TestMA640OffloadSnapshotCost/versions-8/tracked-768 (0.26s)
+    --- PASS: TestMA640OffloadSnapshotCost/versions-24/tracked-96 (0.61s)
+    --- PASS: TestMA640OffloadSnapshotCost/versions-24/tracked-768 (0.67s)
+PASS

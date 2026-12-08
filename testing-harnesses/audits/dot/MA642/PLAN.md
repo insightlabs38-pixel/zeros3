@@ -1,0 +1,3 @@
+# MA642: compare native offload snapshot cost at larger actual cache sets
+
+MA640's checked 768-file case put full physical reconciliation at 5.85–7.74% of offload wall time. Do not propose a stateful shortcut based on that alone. Reuse the fixed native signed and exact proof, same 8/24 unbundled cold shapes, but increase tracked actual physical cache to 4,096 and 12,288 objects, still below the real filesystem/cache budget. No special filesystem bypass. Measure all physical observations on both affinities while records remain intact and compare the best theoretical eliminated-scan share before considering an exclusive-path change. Check availability and do not run if free disposable storage <1 GiB. No offload behavior change.

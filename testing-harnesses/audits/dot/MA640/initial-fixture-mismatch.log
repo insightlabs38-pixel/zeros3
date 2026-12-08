@@ -1,0 +1,29 @@
+=== RUN   TestMA640OffloadSnapshotCost
+=== RUN   TestMA640OffloadSnapshotCost/versions-8/tracked-96
+    ma640_native_linux_test.go:47: dry is not a many-group control: scans=0 {DryRun:true KeptMetadata:0 Packs:0 Objects:0 Bundles:0 PackBytes:0 ObjectBytes:0 VerifyBytes:0 StubBytes:0 PendingPacks:0 PendingBytes:0 Remote:{Gets:0 GetBytes:0 Puts:0 PutBytes:0 Heads:0 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:0 LinkMBps:0 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0}}
+=== RUN   TestMA640OffloadSnapshotCost/versions-8/tracked-768
+    ma640_native_linux_test.go:47: dry is not a many-group control: scans=0 {DryRun:true KeptMetadata:0 Packs:0 Objects:0 Bundles:0 PackBytes:0 ObjectBytes:0 VerifyBytes:0 StubBytes:0 PendingPacks:0 PendingBytes:0 Remote:{Gets:0 GetBytes:0 Puts:0 PutBytes:0 Heads:0 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:0 LinkMBps:0 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0}}
+=== RUN   TestMA640OffloadSnapshotCost/versions-24/tracked-96
+    ma640_native_linux_test.go:47: dry is not a many-group control: scans=0 {DryRun:true KeptMetadata:0 Packs:0 Objects:0 Bundles:0 PackBytes:0 ObjectBytes:0 VerifyBytes:0 StubBytes:0 PendingPacks:0 PendingBytes:0 Remote:{Gets:0 GetBytes:0 Puts:0 PutBytes:0 Heads:0 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:0 LinkMBps:0 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0}}
+=== RUN   TestMA640OffloadSnapshotCost/versions-24/tracked-768
+    ma640_native_linux_test.go:47: dry is not a many-group control: scans=0 {DryRun:true KeptMetadata:0 Packs:0 Objects:0 Bundles:0 PackBytes:0 ObjectBytes:0 VerifyBytes:0 StubBytes:0 PendingPacks:0 PendingBytes:0 Remote:{Gets:0 GetBytes:0 Puts:0 PutBytes:0 Heads:0 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:0 LinkMBps:0 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0}}
+--- FAIL: TestMA640OffloadSnapshotCost (0.75s)
+    --- FAIL: TestMA640OffloadSnapshotCost/versions-8/tracked-96 (0.09s)
+    --- FAIL: TestMA640OffloadSnapshotCost/versions-8/tracked-768 (0.15s)
+    --- FAIL: TestMA640OffloadSnapshotCost/versions-24/tracked-96 (0.24s)
+    --- FAIL: TestMA640OffloadSnapshotCost/versions-24/tracked-768 (0.27s)
+=== RUN   TestMA640OffloadSnapshotCost
+=== RUN   TestMA640OffloadSnapshotCost/versions-8/tracked-96
+    ma640_native_linux_test.go:47: dry is not a many-group control: scans=0 {DryRun:true KeptMetadata:0 Packs:0 Objects:0 Bundles:0 PackBytes:0 ObjectBytes:0 VerifyBytes:0 StubBytes:0 PendingPacks:0 PendingBytes:0 Remote:{Gets:0 GetBytes:0 Puts:0 PutBytes:0 Heads:0 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:0 LinkMBps:0 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0}}
+=== RUN   TestMA640OffloadSnapshotCost/versions-8/tracked-768
+    ma640_native_linux_test.go:47: dry is not a many-group control: scans=0 {DryRun:true KeptMetadata:0 Packs:0 Objects:0 Bundles:0 PackBytes:0 ObjectBytes:0 VerifyBytes:0 StubBytes:0 PendingPacks:0 PendingBytes:0 Remote:{Gets:0 GetBytes:0 Puts:0 PutBytes:0 Heads:0 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:0 LinkMBps:0 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0}}
+=== RUN   TestMA640OffloadSnapshotCost/versions-24/tracked-96
+    ma640_native_linux_test.go:47: dry is not a many-group control: scans=0 {DryRun:true KeptMetadata:0 Packs:0 Objects:0 Bundles:0 PackBytes:0 ObjectBytes:0 VerifyBytes:0 StubBytes:0 PendingPacks:0 PendingBytes:0 Remote:{Gets:0 GetBytes:0 Puts:0 PutBytes:0 Heads:0 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:0 LinkMBps:0 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0}}
+=== RUN   TestMA640OffloadSnapshotCost/versions-24/tracked-768
+    ma640_native_linux_test.go:47: dry is not a many-group control: scans=0 {DryRun:true KeptMetadata:0 Packs:0 Objects:0 Bundles:0 PackBytes:0 ObjectBytes:0 VerifyBytes:0 StubBytes:0 PendingPacks:0 PendingBytes:0 Remote:{Gets:0 GetBytes:0 Puts:0 PutBytes:0 Heads:0 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:0 LinkMBps:0 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0}}
+--- FAIL: TestMA640OffloadSnapshotCost (1.13s)
+    --- FAIL: TestMA640OffloadSnapshotCost/versions-8/tracked-96 (0.09s)
+    --- FAIL: TestMA640OffloadSnapshotCost/versions-8/tracked-768 (0.12s)
+    --- FAIL: TestMA640OffloadSnapshotCost/versions-24/tracked-96 (0.24s)
+    --- FAIL: TestMA640OffloadSnapshotCost/versions-24/tracked-768 (0.68s)
+FAIL
