@@ -657,3 +657,5 @@ LR335	NATIVE_RECLAIM_HELD	31104 exact signed reads; fewer whole-file evictions u
 LR337	RUN_NEXT	Exact F25 npm manifests; compare layout-only regroup, active replanning and separate files before/after actual prune and timed signed reopen reads.
 MA670	ALLOC_WIN_HELD	320 native-payload cache entries per arm, exact bytes/readback; 265.2MB to 5.63–6.45MB write allocations; producer guard held.
 MA673	RUN_NEXT	Follow-up on MA668 after independent source receipt; signed race and partial/full reuse without aliasing.
+LR337	CORPUS_VERIFIED	All 522 pinned npm input rows reacquired with wire SHA-512 and member SHA-256, including known negative control.
+MA674	RUN_NEXT	Concrete destination restores six specific checked producer types; measure old/new warm cache transition, no guard bypass.

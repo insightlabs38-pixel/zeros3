@@ -1,5 +1,6 @@
 # Audit checkpoint
-- Status active; owner 5eced915-f85b-414f-b053-88a1e9284d20; heartbeat 2026-12-08T22:00:31Z; lease until 2026-12-08T22:45:31Z.
-- [MA655](MA655/SELECTED.md) is the joined, tested stock-DF55 selection, audit branch only. Historical [MA639 on DF51](RECENT_DF51.md) is independent.
-- [LR332](LR332/RESULT.md) disqualified previously promising common dictionaries after real native history prune/repack on all three archive holdouts.
-- [MA660](MA660/RESULT.md), [MA661](MA661/RESULT.md), [MA662](MA662/RESULT.md) are physical-accounting diagnostics, not production selections. Next: [MA663](MA663/PLAN.md) partial invalidation and controlled low-space/write failure paths.
+- Status active; owner 5eced915-f85b-414f-b053-88a1e9284d20; heartbeat 2026-12-08T22:17:51Z; lease until 2026-12-08T23:02:51Z.
+- Closed engine pin: DF55 32b1e8b7d51b6054752a5f858e02a30b01f0fd28; DF56 is active, latest inspected 09b674d75a64a4fdc65dfc4948ad959121277ef0. No protected-branch writes.
+- Last focused selections: [MA655 joined stack](MA655/SELECTED.md), [MA666 independent stock tail fix](MA666/RESULT.md). [MA672](MA672/PLAN.md) refreshes the source-only token receipt and retests their composition.
+- Completed screens: [LR335](LR335/RESULT.md) held extent reclaim policy, [LR336](LR336/RESULT.md) repriced 90 publication traces, [MA670](MA670/RESULT.md) kept the strong allocation prototype unselected due to cache identity. [MA674](MA674/PLAN.md) quantifies migration cost without changing the guard.
+- Next evidence: [LR337](LR337/PLAN.md) exact F25 regroup/replan, plus [MA673](MA673/PLAN.md) race-qualifying native fill scratch.

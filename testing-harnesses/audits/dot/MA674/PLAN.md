@@ -1,0 +1,4 @@
+# MA674: keep the pooled writer typed, then price the warm-cache transition
+MA670 left the output destination an io.Writer field. DF45 conservatively judged the dependency unreviewed and moved D/E/O/P/R/S to executable identity. Restrict the temporary destination to a concrete *bytes.Buffer, detach it after compression, and rerun the unchanged closure analyzer. This restores specific fingerprints for all six kinds, but those digests legitimately differ from DF55. Do not weaken the guard or promise reuse of old entries.
+
+Next run existing-cache versus all-new and warm repeated optimizer passes under both old and new exact producer identities; validate equal actual optimized graphs and account for reads, writes, allocations and missed entries. Compare savings in native plan-cache writes against the one-time rebuild. Production selection requires unmodified producer guard, race, cache damage checks and durable evidence, not the type change alone.
