@@ -3528,6 +3528,13 @@ func verifyPackFileWhile(path string, accept func(packEntry, []byte, []byte) boo
 // and physical scrub. Scrub can continue after damage when the validated index
 // still establishes the next record boundary.
 func verifyPackFileReport(path string, accept func(packEntry, []byte, []byte) bool, damaged func(string, int, packEntry, error)) (packInfo, []packEntry, error) {
+	return verifyPackFileSeed(path, accept, damaged, false)
+}
+
+// verifyPackFileSeed is verifyPackFileReport whose scan of an offloaded pack
+// also offers the fetched body pages to the remote page cache (seed), for a
+// deep verify whose later whole-object pass reads the same records.
+func verifyPackFileSeed(path string, accept func(packEntry, []byte, []byte) bool, damaged func(string, int, packEntry, error), seed bool) (packInfo, []packEntry, error) {
 	info, entries, err := statPackFile(path)
 	if err != nil {
 		if damaged != nil {
@@ -3542,6 +3549,7 @@ func verifyPackFileReport(path string, accept func(packEntry, []byte, []byte) bo
 		}
 		return info, nil, err
 	}
+	f.seed = seed
 	defer f.Close()
 	body := sha256.New()
 	dicts := fileDictFunc(f, entries)
@@ -9344,7 +9352,12 @@ func (st *packState) readPacked(sum [32]byte, loc packLoc) ([]byte, error) {
 // is only a way to read bytes: every record is still checked against its header
 // and digest, and the cache drops every handle whenever the pack snapshot changes.
 type packHandles struct {
-	st   *packState
+	st *packState
+	// fds: a serving read borrows descriptors from the store's cache
+	// (section 4c) instead of opening its own (DF55: a GET whose manifest is a
+	// segment record opened and closed the segment every time).
+	fds  *packFDCache
+	held []*packFD
 	n    int // handles in use
 	next int // the slot replaced next when all are in use
 	ents [packHandleSlots]struct {
@@ -9360,6 +9373,14 @@ func (h *packHandles) close() {
 	if h == nil {
 		return
 	}
+	for _, d := range h.held {
+		h.fds.put(d)
+	}
+	h.held = h.held[:0]
+	if h.fds != nil {
+		h.n, h.next, h.st = 0, 0, nil
+		return
+	}
 	for i := range h.n {
 		h.ents[i].f.Close()
 		h.ents[i].f = nil
@@ -9368,6 +9389,19 @@ func (h *packHandles) close() {
 }
 
 func (h *packHandles) open(st *packState, pack int32) (*packFile, error) {
+	if h.fds != nil {
+		for _, d := range h.held {
+			if d.path == st.packs[pack].path {
+				return d.f, nil
+			}
+		}
+		d, err := h.fds.get(st.packs[pack].path)
+		if err != nil {
+			return nil, err
+		}
+		h.held = append(h.held, d)
+		return d.f, nil
+	}
 	if h.st == st {
 		for i := range h.n {
 			if h.ents[i].pack == pack {
@@ -9444,9 +9478,10 @@ func (st *packState) readPackedRecord(sum [32]byte, loc packLoc, h *packHandles,
 		return buf[rh:], nil // only a private pack builder may consume these bytes
 	}
 	// Maintenance and verification read through handles and also prove a blocked record's table.
-	data, err := decodePackPayloadD(loc.codec, buf[rh:], loc.logical, sum, nil, st.dictFor(loc.pack), h != nil)
+	maint := h != nil && h.fds == nil
+	data, err := decodePackPayloadD(loc.codec, buf[rh:], loc.logical, sum, nil, st.dictFor(loc.pack), maint)
 	if err != nil && f.refetch(buf, int64(loc.off)-rh, func() bool {
-		data, err = decodePackPayloadD(loc.codec, buf[rh:], loc.logical, sum, nil, st.dictFor(loc.pack), h != nil)
+		data, err = decodePackPayloadD(loc.codec, buf[rh:], loc.logical, sum, nil, st.dictFor(loc.pack), maint)
 		return err == nil
 	}) {
 		err = nil
@@ -15831,7 +15866,9 @@ func parseServedManifest(data []byte, id string, sha [32]byte) (*servedManifest,
 // hash to wantSHA (the digest the journal recorded), and decodes it. It never
 // consults the cache and is what a cache miss runs.
 func (s *Store) loadServedManifest(id string, wantSHA [32]byte) (*servedManifest, error) {
-	data, err := s.loadManifestBytes(id, wantSHA)
+	h := &packHandles{fds: &s.fds}
+	data, err := s.loadManifestBytesH(id, wantSHA, h)
+	h.close()
 	if err != nil {
 		return nil, manifestUnavailable(err)
 	}
@@ -33449,7 +33486,7 @@ func (s *Store) checkChunksParallel(tbl *digestTable, deep bool) []chunkFailure 
 func (s *Store) checkChunksProven(tbl *digestTable, deep bool) ([]chunkFailure, map[string]error) {
 	var proven []bool
 	var remote map[string]error
-	if deep && remoteBodyCount.Load() > 0 {
+	if deep && remoteDeepStream && remoteBodyCount.Load() > 0 {
 		proven, remote = s.proveRemotePacks(tbl)
 	}
 	n := tbl.len()
@@ -33495,6 +33532,10 @@ func (s *Store) checkChunksProven(tbl *digestTable, deep bool) ([]chunkFailure, 
 	return bad, remote
 }
 
+// remoteDeepStream: deep checks prove offloaded packs by streaming them
+// (DF55). false is the pre-DF55 per-chunk walk through the caches (a control).
+var remoteDeepStream = true
+
 // proveRemotePacks verifies whole every offloaded pack that holds a copy of a
 // chunk of tbl, streaming it from the object (never the caches), and marks the
 // chunks with a copy in a pack that passed. A chunk not retired, of the
@@ -33518,7 +33559,7 @@ func (s *Store) proveRemotePacks(tbl *digestTable) ([]bool, map[string]error) {
 	packs := slices.Sorted(maps.Keys(holds))
 	errs := make([]error, len(packs))
 	parallelFor(len(packs), min(maintWorkers(), 4), 1, func(k int) {
-		_, _, errs[k] = verifyPackFile(st.packs[packs[k]].path)
+		_, _, errs[k] = verifyPackFileSeed(st.packs[packs[k]].path, nil, nil, true)
 	})
 	proven := make([]bool, n)
 	remote := make(map[string]error, len(packs))
@@ -44506,6 +44547,41 @@ func (r *remoteStore) acquire(key string, first, last int64) ([]*remotePage, []i
 	return pages, owned
 }
 
+// remoteSeedKey marks a scan window's context whose bytes seed the page cache.
+type remoteSeedKey struct{}
+
+// seed offers bytes just fetched at off of key to the memory page cache: every
+// whole page they cover that is not cached yet is published (a final partial
+// page only when it ends the object). Cached pages are checked by every reader
+// exactly like fetched ones (record header and digest; a failure invalidates
+// and refetches), so a seeded page is trusted no more than a fetched one. The
+// disk cache is not written.
+func (r *remoteStore) seed(key string, size, off int64, data []byte) {
+	if remoteCacheBytes <= 0 || len(data) == 0 {
+		return
+	}
+	first := (off + remotePageBytes - 1) / remotePageBytes
+	end := off + int64(len(data))
+	last := end/remotePageBytes - 1
+	if end == size {
+		last = (end - 1) / remotePageBytes
+	}
+	if last < first {
+		return
+	}
+	pages, owned := r.acquire(key, first, last)
+	var done []*remotePage
+	for _, idx := range owned {
+		p := pages[idx-first]
+		start := idx * remotePageBytes
+		p.data = append([]byte(nil), data[start-off:min(start+remotePageBytes, end)-off]...)
+		done = append(done, p)
+	}
+	if len(done) > 0 {
+		r.settle(done, nil)
+	}
+}
+
 // settle publishes fetched (or failed) pages and evicts down to the bound.
 func (r *remoteStore) settle(pages []*remotePage, err error) {
 	r.mu.Lock()
@@ -45276,6 +45352,9 @@ func (b *remoteBody) readAtCtx(ctx context.Context, local *os.File, p []byte, of
 			if err == nil {
 				st.noteObject(b.side)
 				err = st.readAtCtx(ctx, b.side.Key, b.side.ObjectSize, seg[:k], b.side.Offset+at, cached)
+				if err == nil && !cached && ctx.Value(remoteSeedKey{}) != nil {
+					st.seed(b.side.Key, b.side.ObjectSize, b.side.Offset+at, seg[:k])
+				}
 			}
 			if err != nil {
 				return n, fmt.Errorf("pack %s: %w", b.side.ID, err)
@@ -45303,6 +45382,7 @@ type packFile struct {
 	// overlaid pack (DF55, F23-P1 bounded): cur serves the caller, next is
 	// fetched meanwhile. Nil when no window is held.
 	cur, next *scanWindow
+	seed      bool // windows offer their pages to the page cache (deep verify)
 }
 
 // remoteScanWindow is the window of a sequential whole-pack scan (recall,
@@ -45354,6 +45434,9 @@ func (f *packFile) startWindow(off int64) *scanWindow {
 		buf = &b
 	}
 	ctx, cancel := context.WithCancel(context.Background())
+	if f.seed {
+		ctx = context.WithValue(ctx, remoteSeedKey{}, true)
+	}
 	w := &scanWindow{off: off, data: (*buf)[:size], buf: buf, done: make(chan struct{}), cancel: cancel}
 	go func() {
 		defer close(w.done)
