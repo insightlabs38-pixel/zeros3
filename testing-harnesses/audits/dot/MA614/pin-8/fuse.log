@@ -1,0 +1,27 @@
+=== RUN   TestMA614NativeTierClassify
+=== RUN   TestMA614NativeTierClassify/256
+    ma614_tier_classify_linux_test.go:212: MA614 n=256 mode=fuse disk=false sample=0 packs=9 keep=138 moved=161 dead=192 redundant=53 iterations=8 cpuNS=560000 wallNS=559692 allocB=0 convertCPU=25000 convertAlloc=18472
+    ma614_tier_classify_linux_test.go:212: MA614 n=256 mode=fuse disk=false sample=1 packs=9 keep=138 moved=161 dead=192 redundant=53 iterations=8 cpuNS=731000 wallNS=730893 allocB=0 convertCPU=25000 convertAlloc=18472
+    ma614_tier_classify_linux_test.go:212: MA614 n=256 mode=fuse disk=false sample=2 packs=9 keep=138 moved=161 dead=192 redundant=53 iterations=8 cpuNS=653000 wallNS=653244 allocB=0 convertCPU=25000 convertAlloc=18472
+    ma614_tier_classify_linux_test.go:212: MA614 n=256 mode=fuse disk=false sample=3 packs=9 keep=138 moved=161 dead=192 redundant=53 iterations=8 cpuNS=1077000 wallNS=1076769 allocB=0 convertCPU=25000 convertAlloc=18472
+    ma614_tier_classify_linux_test.go:212: MA614 n=256 mode=fuse disk=false sample=4 packs=9 keep=138 moved=161 dead=192 redundant=53 iterations=8 cpuNS=611000 wallNS=610730 allocB=0 convertCPU=25000 convertAlloc=18472
+    ma614_tier_classify_linux_test.go:212: MA614 n=256 mode=fuse disk=true sample=0 packs=9 keep=138 moved=161 dead=192 redundant=53 iterations=4 cpuNS=1006000 wallNS=1005731 allocB=458944 convertCPU=25000 convertAlloc=18472
+    ma614_tier_classify_linux_test.go:212: MA614 n=256 mode=fuse disk=true sample=1 packs=9 keep=138 moved=161 dead=192 redundant=53 iterations=4 cpuNS=861000 wallNS=861612 allocB=458944 convertCPU=25000 convertAlloc=18472
+    ma614_tier_classify_linux_test.go:212: MA614 n=256 mode=fuse disk=true sample=2 packs=9 keep=138 moved=161 dead=192 redundant=53 iterations=4 cpuNS=598000 wallNS=598592 allocB=458944 convertCPU=25000 convertAlloc=18472
+    ma614_tier_classify_linux_test.go:212: MA614 n=256 mode=fuse disk=true sample=3 packs=9 keep=138 moved=161 dead=192 redundant=53 iterations=4 cpuNS=984000 wallNS=984059 allocB=458944 convertCPU=25000 convertAlloc=18472
+    ma614_tier_classify_linux_test.go:212: MA614 n=256 mode=fuse disk=true sample=4 packs=9 keep=138 moved=161 dead=192 redundant=53 iterations=4 cpuNS=697000 wallNS=696651 allocB=458944 convertCPU=25000 convertAlloc=18472
+=== RUN   TestMA614NativeTierClassify/4096
+    ma614_tier_classify_linux_test.go:212: MA614 n=4096 mode=fuse disk=false sample=0 packs=69 keep=1418 moved=2721 dead=192 redundant=53 iterations=8 cpuNS=5910000 wallNS=5910338 allocB=0 convertCPU=802000 convertAlloc=328000
+    ma614_tier_classify_linux_test.go:212: MA614 n=4096 mode=fuse disk=false sample=1 packs=69 keep=1418 moved=2721 dead=192 redundant=53 iterations=8 cpuNS=4756000 wallNS=4755820 allocB=0 convertCPU=802000 convertAlloc=328000
+    ma614_tier_classify_linux_test.go:212: MA614 n=4096 mode=fuse disk=false sample=2 packs=69 keep=1418 moved=2721 dead=192 redundant=53 iterations=8 cpuNS=4606000 wallNS=4605872 allocB=0 convertCPU=802000 convertAlloc=328000
+    ma614_tier_classify_linux_test.go:212: MA614 n=4096 mode=fuse disk=false sample=3 packs=69 keep=1418 moved=2721 dead=192 redundant=53 iterations=8 cpuNS=4506000 wallNS=4513081 allocB=0 convertCPU=802000 convertAlloc=328000
+    ma614_tier_classify_linux_test.go:212: MA614 n=4096 mode=fuse disk=false sample=4 packs=69 keep=1418 moved=2721 dead=192 redundant=53 iterations=8 cpuNS=4517000 wallNS=4517068 allocB=0 convertCPU=802000 convertAlloc=328000
+    ma614_tier_classify_linux_test.go:212: MA614 n=4096 mode=fuse disk=true sample=0 packs=69 keep=1418 moved=2721 dead=192 redundant=53 iterations=4 cpuNS=7153000 wallNS=7153210 allocB=3692224 convertCPU=802000 convertAlloc=328000
+    ma614_tier_classify_linux_test.go:212: MA614 n=4096 mode=fuse disk=true sample=1 packs=69 keep=1418 moved=2721 dead=192 redundant=53 iterations=4 cpuNS=5623000 wallNS=5624454 allocB=3692224 convertCPU=802000 convertAlloc=328000
+    ma614_tier_classify_linux_test.go:212: MA614 n=4096 mode=fuse disk=true sample=2 packs=69 keep=1418 moved=2721 dead=192 redundant=53 iterations=4 cpuNS=5587000 wallNS=5587837 allocB=3692224 convertCPU=802000 convertAlloc=328000
+    ma614_tier_classify_linux_test.go:212: MA614 n=4096 mode=fuse disk=true sample=3 packs=69 keep=1418 moved=2721 dead=192 redundant=53 iterations=4 cpuNS=5964000 wallNS=5963819 allocB=3692224 convertCPU=802000 convertAlloc=328000
+    ma614_tier_classify_linux_test.go:212: MA614 n=4096 mode=fuse disk=true sample=4 packs=69 keep=1418 moved=2721 dead=192 redundant=53 iterations=4 cpuNS=5542000 wallNS=5542829 allocB=3692224 convertCPU=802000 convertAlloc=328000
+--- PASS: TestMA614NativeTierClassify (0.54s)
+    --- PASS: TestMA614NativeTierClassify/256 (0.05s)
+    --- PASS: TestMA614NativeTierClassify/4096 (0.49s)
+PASS

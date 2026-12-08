@@ -1,0 +1,6 @@
+package main
+func ma616Observe(s *Store, rs tierResolver) (reachabilityResult,*tierTargets,error) {
+  tg:=&tierTargets{raw616:map[[32]byte]chunkWant{}}
+  rr,e:=s.tierPlacementScan616(tg,rs)
+  return rr,tg,e
+}

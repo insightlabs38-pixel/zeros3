@@ -1,0 +1,6 @@
+package main
+func ma616Observe(s *Store, rs tierResolver) (reachabilityResult,*tierTargets,error) {
+  tg:=&tierTargets{want:map[string]chunkWant{}}
+  rr,e:=s.computeReachabilityObserved(false,tg.observer(rs))
+  return rr,tg,e
+}

@@ -1,0 +1,166 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -33724,6 +33724,10 @@
+ // walking them a second time.
+ type rootObserver func(scope rootScope, bucket, key string, chunks []chunkRef)
+ 
++// rootObserver616 borrows already validated digest rows for a synchronous
++// observer only. It does not replace the public reporting/closure path.
++type rootObserver616 func(scope rootScope, bucket, key string, m *reachManifest, refs []chunkRef)
++
+ // computeReachabilityObserved is computeReachability that also reports every
+ // live root to obs (nil observes nothing).
+ //
+@@ -35147,8 +35151,9 @@
+ 
+ // reachOpts selects what a scan reports beyond the live sets.
+ type reachOpts struct {
+-	deep bool
+-	obs  rootObserver
++	deep   bool
++	obs    rootObserver
++	raw616 rootObserver616
+ 	// cur, when set, hears about every current root once, after its manifest was
+ 	// judged: m is the decoded manifest when the root is sound, nil with a reason
+ 	// when its manifest could not be read, did not match the recorded digest or
+@@ -35441,6 +35446,9 @@
+ 			if obs != nil {
+ 				obs(scope, bucket, key, m.chunkRefs())
+ 			}
++			if o.raw616 != nil {
++				o.raw616(scope, bucket, key, m, nil)
++			}
+ 			return
+ 		}
+ 		for _, c := range refs {
+@@ -35451,6 +35459,9 @@
+ 		if obs != nil {
+ 			obs(scope, bucket, key, refs)
+ 		}
++		if o.raw616 != nil {
++			o.raw616(scope, bucket, key, nil, refs)
++		}
+ 	}
+ 	mergeSteps := func(lo, hi int) {
+ 		for si := lo; si < hi; si++ {
+@@ -45196,7 +45207,10 @@
+ 
+ // tierTargets is the derived chunk -> effective tier map. It is rebuilt from
+ // policy and live roots on every use and never persisted.
+-type tierTargets struct{ want map[string]chunkWant }
++type tierTargets struct {
++	want   map[string]chunkWant
++	raw616 map[[32]byte]chunkWant
++}
+ 
+ // observer folds each root's requested tier into its chunks. The effective
+ // tier is the hottest (numerically lowest) request, so the result does not
+@@ -45217,6 +45231,53 @@
+ 	}
+ }
+ 
++// observer616 folds only canonical digest names into the binary policy
++// table. The old observer kept noncanonical multipart strings separate:
++// preserve their old reporting behavior rather than retargeting a record.
++func (tt *tierTargets) observer616(rs tierResolver) rootObserver616 {
++	return func(scope rootScope, bucket, key string, m *reachManifest, refs []chunkRef) {
++		t := rs.resolve(scope, bucket, key)
++		fold := func(w chunkWant, ok bool) chunkWant {
++			if !ok {
++				w.t = t
++			}
++			w.t = min(w.t, t)
++			w.mask |= 1 << t
++			return w
++		}
++		add := func(sum [32]byte) {
++			w, ok := tt.raw616[sum]
++			tt.raw616[sum] = fold(w, ok)
++		}
++		if m != nil {
++			for i := range m.ends {
++				add([32]byte(m.sums[i*32 : i*32+32]))
++			}
++			return
++		}
++		for _, c := range refs {
++			if sum, ok := hexDigest(c.SHA256); ok {
++				add(sum)
++			} else {
++				if tt.want == nil {
++					tt.want = make(map[string]chunkWant)
++				}
++				w, ok := tt.want[c.SHA256]
++				tt.want[c.SHA256] = fold(w, ok)
++			}
++		}
++	}
++}
++
++func (s *Store) tierPlacementScan616(tg *tierTargets, rs tierResolver) (reachabilityResult, error) {
++	res, err := s.reachabilityScanOpts(reachOpts{raw616: tg.observer616(rs)})
++	if err != nil {
++		return res, err
++	}
++	res.materializeChunkMaps()
++	return res, nil
++}
++
+ // dest is the tier a carried record goes to; one no root names goes hot.
+ func (tt *tierTargets) dest(sum [32]byte) tier {
+ 	if w, ok := tt.of(sum); ok {
+@@ -45226,6 +45287,10 @@
+ }
+ 
+ func (tt *tierTargets) of(sum [32]byte) (chunkWant, bool) {
++	if tt.raw616 != nil {
++		w, ok := tt.raw616[sum]
++		return w, ok
++	}
+ 	var hx [64]byte
+ 	hex.Encode(hx[:], sum[:])
+ 	w, ok := tt.want[string(hx[:])]
+@@ -45669,9 +45734,9 @@
+ 	for t := range numTiers {
+ 		res.ChunksByTarget[t.String()], res.LogicalBytesByTarget[t.String()], res.ChunksRequested[t.String()] = 0, 0, 0
+ 	}
+-	for sha, w := range tg.want {
++	count := func(w chunkWant, n int64) {
+ 		res.ChunksByTarget[w.t.String()]++
+-		res.LogicalBytesByTarget[w.t.String()] += rr.ChunkLength[sha]
++		res.LogicalBytesByTarget[w.t.String()] += n
+ 		for t := range numTiers {
+ 			if w.mask&(1<<t) != 0 {
+ 				res.ChunksRequested[t.String()]++
+@@ -45681,6 +45746,20 @@
+ 			res.ChunksPromotedBySharing++
+ 		}
+ 	}
++	for sha, w := range tg.want {
++		count(w, rr.ChunkLength[sha])
++	}
++	for sha, w := range tg.raw616 {
++		n := int64(0)
++		if rr.tbl != nil {
++			if i := rr.tbl.find(sha); i >= 0 {
++				n = rr.tbl.lens[i]
++			}
++		} else {
++			n = rr.ChunkLength[hex.EncodeToString(sha[:])]
++		}
++		count(w, n)
++	}
+ }
+ 
+ // rebalance converges physical placement toward tg. Dry-run only classifies;
+@@ -45991,8 +46070,8 @@
+ 			}
+ 		}
+ 	}
+-	tg := &tierTargets{want: map[string]chunkWant{}}
+-	rr, err := s.computeReachabilityObserved(false, tg.observer(pol.resolver()))
++	tg := &tierTargets{raw616: map[[32]byte]chunkWant{}}
++	rr, err := s.tierPlacementScan616(tg, pol.resolver())
+ 	if err != nil {
+ 		return RebalanceResult{}, err
+ 	}
