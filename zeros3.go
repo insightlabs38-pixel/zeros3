@@ -3743,6 +3743,43 @@ func verifyPackExact(path string, entries []packEntry, bodySHA [32]byte) (packIn
 	return info, firstErr
 }
 
+// forwardReader serves ReadAt calls that move forward through an overlaid
+// pack from its sequential Read (the scan windows), discarding the bytes it
+// skips. A read behind its position goes to the pack's ReadAt (an uncached
+// ranged GET), so it is correct for any order, and fast for file order.
+type forwardReader struct {
+	f   *packFile
+	pos int64
+}
+
+func (r *forwardReader) ReadAt(p []byte, off int64) (int, error) {
+	if off < r.pos {
+		return r.f.ReadAt(p, off)
+	}
+	if off-r.pos > remoteScanWindow && !r.f.cur.covers(off) && !r.f.next.covers(off) {
+		// A gap wider than a window: one small GET beats fetching a window
+		// for a header (large records); the stream resumes after it.
+		n, err := r.f.ReadAt(p, off)
+		r.pos = off + int64(n)
+		if _, serr := r.f.Seek(r.pos, io.SeekStart); err == nil {
+			err = serr
+		}
+		return n, err
+	}
+	if off > r.pos {
+		if _, err := r.f.Seek(off, io.SeekStart); err != nil {
+			return 0, err
+		}
+		r.pos = off
+	}
+	n, err := io.ReadFull(r.f, p)
+	r.pos += int64(n)
+	if err == io.ErrUnexpectedEOF || err == io.EOF && n > 0 {
+		err = io.EOF
+	}
+	return n, err
+}
+
 // checkPackRecords confirms every record header in a published pack still
 // repeats its index entry. casRead proves referenced chunk payloads;
 // the two preset copies are checked here because neither is indexed by CAS.
@@ -3768,6 +3805,14 @@ func checkPackRecords(path string) error {
 	var win []byte
 	var wlo, whi int64
 	var want, got [packRecordHeaderSize]byte
+	// An offloaded pack is read forward through its scan windows (DF55,
+	// F23-P1): the records are visited in file order, so one stream of large
+	// ranged GETs replaces a GET per header window. A read behind the stream
+	// (a header straddling the previous window) still goes to ReadAt.
+	readAt := f.ReadAt
+	if f.body != nil && remoteScanWindow > 0 {
+		readAt = (&forwardReader{f: f}).ReadAt
+	}
 	firstBad, firstErr := int32(-1), error(nil)
 	fail := func(i int32, err error) {
 		if firstBad < 0 || i < firstBad {
@@ -3779,7 +3824,7 @@ func checkPackRecords(path string) error {
 		if e.codec == packCodecPresetDict || e.codec == packCodecDict || e.codec == packCodecNativeDict {
 			// Dictionary records are no chunk's copy, so the chunk walk never reads them.
 			data := make([]byte, e.stored)
-			if _, err := f.ReadAt(data, int64(e.off)); err != nil {
+			if _, err := readAt(data, int64(e.off)); err != nil {
 				fail(oi, fmt.Errorf("pack: reading dictionary record %d: %w", oi, err))
 			} else if e.codec == packCodecNativeDict {
 				if _, err := decodeNativeDict(data, e.logical, e.sha); err != nil {
@@ -3801,14 +3846,14 @@ func checkPackRecords(path string) error {
 				if win == nil {
 					win = make([]byte, window)
 				}
-				n, rerr := f.ReadAt(win, hdr)
+				n, rerr := readAt(win, hdr)
 				if rerr != nil && rerr != io.EOF || int64(n) < h {
 					fail(oi, fmt.Errorf("pack: reading record %d header: %w", oi, cmp.Or(rerr, io.ErrUnexpectedEOF)))
 					continue
 				}
 				wlo, whi = hdr, hdr+int64(n)
 			} else {
-				if _, rerr := f.ReadAt(got[:h], hdr); rerr != nil {
+				if _, rerr := readAt(got[:h], hdr); rerr != nil {
 					fail(oi, fmt.Errorf("pack: reading record %d header: %w", oi, rerr))
 					continue
 				}
@@ -13641,6 +13686,13 @@ func selectNativeDictKeep(batch []compactCandidate, read func([32]byte) ([]byte,
 // failed validation at open, contradictory duplicate records, and a fresh
 // structural (basic) or record-header (deep) check of every indexed pack.
 func (s *Store) verifyPacks(deep bool, res *VerifyResult) {
+	s.verifyPacksProven(deep, res, nil)
+}
+
+// verifyPacksProven is verifyPacks reusing the verdicts of offloaded packs the
+// deep chunk pass already verified whole (a superset of checkPackRecords), so
+// such a pack is streamed from the remote object once per deep verify.
+func (s *Store) verifyPacksProven(deep bool, res *VerifyResult, proven map[string]error) {
 	st := s.packSnap()
 	if err := s.checkTierRoots(); err != nil {
 		res.addIssue("corrupt", "tiers", err.Error())
@@ -13664,6 +13716,9 @@ func (s *Store) verifyPacks(deep bool, res *VerifyResult) {
 				return checkOpenSegment(p.path, deep)
 			}
 			if deep {
+				if err, ok := proven[p.path]; ok {
+					return err
+				}
 				return checkPackRecords(p.path)
 			}
 			_, _, err = loadPackFile(p.path)
@@ -31403,6 +31458,8 @@ type VerifyIssue struct {
 // resolving them. See the section 12a doc comment above for what each set
 // means and why "referenced" and "valid" are kept separate.
 type reachabilityResult struct {
+	// remotePacks: offloaded packs a deep chunk pass verified whole (by path, nil = passed).
+	remotePacks map[string]error
 	issueTracker
 
 	JournalFramesChecked int
@@ -33311,7 +33368,8 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 	// One unified chunk existence/integrity pass over every distinct referenced
 	// digest, regardless of which root category claimed it.
 	res.ChunksChecked = tbl.len()
-	bad := s.checkChunksParallel(tbl, deep)
+	bad, remote := s.checkChunksProven(tbl, deep)
+	res.remotePacks = remote
 	res.invalidChunks = make([]uint32, 0, len(bad))
 	for _, b := range bad {
 		res.addIssue(b.kind, "chunk "+hex.EncodeToString(tbl.keys[b.idx][:]), b.detail)
@@ -33370,6 +33428,30 @@ func (s *Store) checkChunk(sum [32]byte, length int64, deep bool, h *packHandles
 // digests in physical order (pack, then offset) so each worker streams
 // through neighbouring records instead of seeking.
 func (s *Store) checkChunksParallel(tbl *digestTable, deep bool) []chunkFailure {
+	bad, _ := s.checkChunksProven(tbl, deep)
+	return bad
+}
+
+// checkChunksProven is checkChunksParallel that also returns, for a deep
+// check, the verdict of every offloaded pack it proved whole (by path).
+//
+// A deep check must prove the remote objects themselves (DF55). Read through
+// the remote page and disk caches, a chunk was proved against cached pages:
+// with the cache warm, damage to the remote object went unreported (2 of 6
+// damaged records in TestDF55DeepVerifyPayloadIndependentOfRemoteCache), and
+// a cold walk paid one round trip per chunk (F23: 31.5 s at 80 ms RTT). Each
+// offloaded pack holding a referenced chunk is now streamed once, uncached,
+// through its scan windows and verified whole (verifyPackFile: body digest,
+// every record header and every decoded digest). A chunk with a copy in a
+// pack proved that way is proved; a pack that fails has its cached pages
+// dropped, so its chunks are read again from the object and reported one by
+// one exactly as before.
+func (s *Store) checkChunksProven(tbl *digestTable, deep bool) ([]chunkFailure, map[string]error) {
+	var proven []bool
+	var remote map[string]error
+	if deep && remoteBodyCount.Load() > 0 {
+		proven, remote = s.proveRemotePacks(tbl)
+	}
 	n := tbl.len()
 	order := make([]uint32, n)
 	for i := range order {
@@ -33400,6 +33482,9 @@ func (s *Store) checkChunksParallel(tbl *digestTable, deep bool) []chunkFailure 
 	parallelForState(n, maintWorkers(), block, func() *packHandles { return &packHandles{} }, (*packHandles).close,
 		func(h *packHandles, k int) {
 			i := order[k]
+			if proven != nil && proven[i] {
+				return
+			}
 			if kind, detail := s.checkChunk(tbl.keys[i], tbl.lens[i], deep, h); kind != "" {
 				mu.Lock()
 				bad = append(bad, chunkFailure{i, kind, detail})
@@ -33407,7 +33492,56 @@ func (s *Store) checkChunksParallel(tbl *digestTable, deep bool) []chunkFailure 
 			}
 		})
 	slices.SortFunc(bad, func(a, b chunkFailure) int { return cmp.Compare(a.idx, b.idx) })
-	return bad
+	return bad, remote
+}
+
+// proveRemotePacks verifies whole every offloaded pack that holds a copy of a
+// chunk of tbl, streaming it from the object (never the caches), and marks the
+// chunks with a copy in a pack that passed. A chunk not retired, of the
+// referenced length, whose record in a verified pack carries its digest has a
+// correct readable copy, which is what the per-chunk deep read proves.
+func (s *Store) proveRemotePacks(tbl *digestTable) ([]bool, map[string]error) {
+	st := s.packSnap()
+	n := tbl.len()
+	holds := map[int32][]uint32{}
+	var locs [4]packLoc
+	for i := range n {
+		for _, loc := range st.appendLocs(locs[:0], tbl.keys[i]) {
+			if int(loc.pack) < len(st.packs) && !st.packs[loc.pack].open && int64(loc.logical) == tbl.lens[i] && remoteBodyAt(st.packs[loc.pack].path) != nil {
+				holds[loc.pack] = append(holds[loc.pack], uint32(i))
+			}
+		}
+	}
+	if len(holds) == 0 {
+		return nil, nil
+	}
+	packs := slices.Sorted(maps.Keys(holds))
+	errs := make([]error, len(packs))
+	parallelFor(len(packs), min(maintWorkers(), 4), 1, func(k int) {
+		_, _, errs[k] = verifyPackFile(st.packs[packs[k]].path)
+	})
+	proven := make([]bool, n)
+	remote := make(map[string]error, len(packs))
+	for k, pack := range packs {
+		path := st.packs[pack].path
+		remote[path] = errs[k]
+		if errs[k] != nil {
+			// Read the chunks again from the object, not the pages that
+			// passed the per-record check earlier.
+			if b := remoteBodyAt(path); b != nil {
+				if rs, err := remoteStoreFor(b.root); err == nil {
+					rs.invalidate(b.side.Key, b.side.Offset, b.side.Size)
+				}
+			}
+			continue
+		}
+		for _, i := range holds[pack] {
+			if !s.chunkRetired(tbl.keys[i]) {
+				proven[i] = true
+			}
+		}
+	}
+	return proven, remote
 }
 
 // materializeChunkMaps fills the hex-keyed sets that most consumers use from the
@@ -34148,7 +34282,7 @@ func (s *Store) Verify(deep bool) (VerifyResult, error) {
 	res.AuthorityBodies = len(rr.AuthLive)
 	res.AuthorityOrphans = len(rr.AuthOrphans)
 	res.AuthorityUnavailable = rr.AuthFaults
-	s.verifyPacks(deep, &res)
+	s.verifyPacksProven(deep, &res, rr.remotePacks)
 	s.agVerify(&res)
 
 	// --- Deep only: whole-object digest ---
@@ -44451,6 +44585,11 @@ func (r *remoteStore) fill(key string, size int64, pages []*remotePage, owned []
 // readAt reads p at off of key (an object of size bytes) through the page
 // cache, or with direct ranged GETs when cached is false or the cache is off.
 func (r *remoteStore) readAt(key string, size int64, p []byte, off int64, cached bool) error {
+	return r.readAtCtx(context.Background(), key, size, p, off, cached)
+}
+
+// readAtCtx is readAt whose uncached GETs end when ctx does (scan windows).
+func (r *remoteStore) readAtCtx(ctx context.Context, key string, size int64, p []byte, off int64, cached bool) error {
 	if len(p) == 0 {
 		return nil
 	}
@@ -44460,7 +44599,7 @@ func (r *remoteStore) readAt(key string, size int64, p []byte, off int64, cached
 	if !cached || remoteCacheBytes <= 0 {
 		for done := int64(0); done < int64(len(p)); {
 			n := min(int64(len(p))-done, remoteMaxGetBytes)
-			if err := r.getInto(context.Background(), key, size, off+done, [][]byte{p[done : done+n]}, nil); err != nil {
+			if err := r.getInto(ctx, key, size, off+done, [][]byte{p[done : done+n]}, nil); err != nil {
 				return err
 			}
 			done += n
@@ -45099,6 +45238,10 @@ func stubPackHeader(stub []byte) ([packHeaderSize]byte, error) {
 
 // readAt overlays the remote body on the local stub (see the section comment).
 func (b *remoteBody) readAt(local *os.File, p []byte, off int64, cached bool) (int, error) {
+	return b.readAtCtx(context.Background(), local, p, off, cached)
+}
+
+func (b *remoteBody) readAtCtx(ctx context.Context, local *os.File, p []byte, off int64, cached bool) (int, error) {
 	size := b.side.Size
 	if off < 0 {
 		return 0, errors.New("pack: negative offset")
@@ -45132,7 +45275,7 @@ func (b *remoteBody) readAt(local *os.File, p []byte, off int64, cached bool) (i
 			st, err := remoteStoreFor(b.root)
 			if err == nil {
 				st.noteObject(b.side)
-				err = st.readAt(b.side.Key, b.side.ObjectSize, seg[:k], b.side.Offset+at, cached)
+				err = st.readAtCtx(ctx, b.side.Key, b.side.ObjectSize, seg[:k], b.side.Offset+at, cached)
 			}
 			if err != nil {
 				return n, fmt.Errorf("pack %s: %w", b.side.ID, err)
@@ -45156,6 +45299,129 @@ type packFile struct {
 	body   *remoteBody
 	cached bool  // body reads use the page cache (false for whole-pack scans)
 	pos    int64 // Read/Seek position of an overlaid file
+	// cur and next are the scan windows of a sequential uncached Read of an
+	// overlaid pack (DF55, F23-P1 bounded): cur serves the caller, next is
+	// fetched meanwhile. Nil when no window is held.
+	cur, next *scanWindow
+}
+
+// remoteScanWindow is the window of a sequential whole-pack scan (recall,
+// restore -mode local, tier move, scrub, verify -deep's header pass). Before
+// DF55 every caller buffer was its own serial ranged GET: io.Copy's 32 KiB in
+// a recall, so one round trip per 32 KiB (F23: 1,144 GETs and 101 s for one
+// recall at 80 ms). A window is one ranged GET (at most remoteMaxGetBytes) and
+// a scan holds at most two. 0 disables windows (the pre-DF55 path, a control).
+var remoteScanWindow int64 = 4 << 20
+
+// remoteScanBudget bounds the bytes held by the scan windows of the whole
+// process (F23's windows were unbounded per reader: memory grew with every
+// concurrent scanner). A scan that cannot take a window from the budget reads
+// straight into its caller's buffer as before DF55, so the budget never
+// blocks or deadlocks a scan; it only limits how many scans run windowed.
+var remoteScanBudget int64 = 64 << 20
+
+var (
+	remoteScanHeld atomic.Int64 // bytes of windows currently held
+	remoteScanBufs sync.Pool    // *[]byte of cap remoteScanWindow
+)
+
+type scanWindow struct {
+	off    int64
+	data   []byte
+	buf    *[]byte
+	err    error
+	done   chan struct{}
+	cancel context.CancelFunc
+}
+
+func (w *scanWindow) covers(pos int64) bool {
+	return w != nil && pos >= w.off && pos < w.off+int64(len(w.data))
+}
+
+// startWindow fetches [off, off+remoteScanWindow) of the overlaid pack, clipped
+// to its size, in the background, or returns nil when the budget is spent.
+// Every byte still passes getInto's status, Content-Range and length checks,
+// and the scan's caller verifies the records exactly as before.
+func (f *packFile) startWindow(off int64) *scanWindow {
+	size := min(remoteScanWindow, f.body.side.Size-off)
+	if size <= 0 || remoteScanHeld.Add(remoteScanWindow) > remoteScanBudget {
+		remoteScanHeld.Add(-remoteScanWindow)
+		return nil
+	}
+	buf, _ := remoteScanBufs.Get().(*[]byte)
+	if buf == nil || int64(cap(*buf)) != remoteScanWindow {
+		b := make([]byte, remoteScanWindow)
+		buf = &b
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	w := &scanWindow{off: off, data: (*buf)[:size], buf: buf, done: make(chan struct{}), cancel: cancel}
+	go func() {
+		defer close(w.done)
+		n, err := f.body.readAtCtx(ctx, f.File, w.data, off, false)
+		if err == io.EOF && n == len(w.data) {
+			err = nil
+		}
+		w.err = err
+	}()
+	return w
+}
+
+// release cancels the window's GET if still running, waits for it, and
+// returns its buffer and budget: no request, buffer or goroutine outlives it.
+func (w *scanWindow) release() {
+	if w == nil {
+		return
+	}
+	w.cancel()
+	<-w.done
+	if int64(cap(*w.buf)) == remoteScanWindow {
+		remoteScanBufs.Put(w.buf)
+	}
+	w.buf, w.data = nil, nil
+	remoteScanHeld.Add(-remoteScanWindow)
+}
+
+func (f *packFile) dropWindows() {
+	f.cur.release()
+	f.next.release()
+	f.cur, f.next = nil, nil
+}
+
+// scanRead serves a sequential Read from the windows. A seek outside them, a
+// failed window or a spent budget drops them; without a window the read goes
+// straight to the object as before DF55.
+func (f *packFile) scanRead(p []byte) (int, error) {
+	if !f.cur.covers(f.pos) {
+		if f.next.covers(f.pos) {
+			f.cur.release()
+			f.cur, f.next = f.next, nil
+		} else {
+			f.dropWindows()
+			f.cur = f.startWindow(f.pos)
+		}
+	}
+	w := f.cur
+	if w == nil {
+		return f.directRead(p)
+	}
+	<-w.done
+	if w.err != nil {
+		err := w.err
+		f.dropWindows()
+		return 0, err
+	}
+	if end := w.off + int64(len(w.data)); f.next == nil && end < f.body.side.Size {
+		f.next = f.startWindow(end)
+	}
+	n := copy(p, w.data[f.pos-w.off:])
+	f.pos += int64(n)
+	return n, nil
+}
+
+// Close drops any scan windows, then closes the file.
+func (f *packFile) Close() error {
+	f.dropWindows()
+	return f.File.Close()
 }
 
 // openPack opens a pack for record reads; openPackScan for reading it whole.
@@ -45209,6 +45475,13 @@ func (f *packFile) Read(p []byte) (int, error) {
 	if len(p) > 0 && f.pos >= f.body.side.Size {
 		return 0, io.EOF
 	}
+	if !f.cached && remoteScanWindow > 0 && len(p) > 0 {
+		return f.scanRead(p)
+	}
+	return f.directRead(p)
+}
+
+func (f *packFile) directRead(p []byte) (int, error) {
 	n, err := f.ReadAt(p, f.pos)
 	f.pos += int64(n)
 	if err == io.EOF && n > 0 {
