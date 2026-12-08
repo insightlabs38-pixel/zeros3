@@ -53,3 +53,4 @@
   scrub 0.738; R5 PASS h0 all lanes (0.74-1.05), hj recall 0.083, restore 0.095, hj verify -deep FAIL 69.38/47.41 = 1.463; R6 recall PASS
   24/2606 GETs, verify -deep FAIL 1280/3045; R7 PASS everywhere (max +55.2 MiB, h0 verify -deep). Verdict for 56f2f272: PARTIAL (verify
   -deep rules failed; cause: seeded pages evicted from the 64 MiB memory cache before the whole-object pass). Revision D55-D2 goes to h55b. (lease until 2026-12-08T10:20:17Z)
+- 2026-12-08T09:41:48Z heartbeat: h55b lanes running since 09:35:35Z (set 10 objects 62.4 MB, 31 MB offloaded: below the 64 MiB memory cache, so h55b does not exercise the eviction case; a labelled development rerun on the h55 store follows) (lease until 2026-12-08T10:26:48Z)
