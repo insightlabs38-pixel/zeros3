@@ -1,0 +1,7 @@
+# MA647 continuation: two scopes, not a transferable performance claim
+
+The published MA644/645 experiments were inside the exact MA639 overlay, including MA202's physical reconciliation. Their evidence still stands for that stack. The actual maintenance entry-point test output was not durable when the prior executor stopped. Do not count it as a pass or ship the candidate.
+
+Read-only comparison across the official DF51, DF52, DF53, DF54 and DF55 closures shows stock `remoteDiskCache.bytes()` takes the cache mutex and returns `c.used`; it has no `reconcileAll` call. The previous bottleneck is introduced by the audit overlay, not by a new official DF55 regression. Applying the MA644 report-cadence candidate to stock DF55 would skip cheap reads, not metadata scans. No native DF55 offload patch is justified by MA644. The exact historical candidate remains in this unit's plan and MA644. Reconstruct the historical selected tree only for future overlay qualification; do not use its costs as a proxy for stock DF55.
+
+DF55 now seeds the ephemeral disk cache when independently verifying remote packs. Its stock startup still enumerates files and sums actual blocks; the one-time path is a distinct live opportunity tracked in MA648. Recheck physical cache accounting under DF55's actual new verified-fill workload as a separate integration question before reintroducing the full physical-accounting overlay.
