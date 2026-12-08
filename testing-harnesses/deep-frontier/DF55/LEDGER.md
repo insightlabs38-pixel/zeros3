@@ -67,3 +67,6 @@
   M15 (download wide gaps) survives: equivalent in practice (needs a record wider than a 4 MiB window). Final engine 06fcfb4f = 29211977
   + source-map digits (code/tocfix.py from DF54's map); binary 23c0becc differs from the confirmed a5335428 only in the embedded build
   IDs (cmp: 152 bytes, same size). (lease until 2026-12-08T10:47:56Z)
+- 2026-12-08T10:08:19Z fast PASS on 06fcfb4f (1742 + 247 skip; raw/fast.log). Authority-lane premise check (raw/authority-premise): three payload-damage
+  deep-verify tests failed under retire-all (damaged CDC records are retired, not live): classified g1CDCSpecific "corruption" with a
+  DF55 G1 ledger rule (verify-deep-finds-corruption, damage-fails-closed), then PASS under the hook. Root-qualify next. (lease until 2026-12-08T10:53:19Z)

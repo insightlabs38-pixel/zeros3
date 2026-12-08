@@ -92,6 +92,9 @@ RULES = [
  # DF49: the live graph serves only stores without authority bodies or representation roots (under the hook every
  # manifest has a body, so the graph is never admitted and the full scan marks); its tests run CDC-authoritative
  (r"^(DF49Graph|DF49UsageFollowsFlips$|DF49ExplicitAuditCatchesDrift$)", ["gc-counts-components", "damage-fails-closed"]),
+ # DF55: verify -deep proves offloaded CDC pack records from the remote object, not the caches; the tests damage the
+ # payload of one live CDC record per offloaded pack (retired under the hook, so they run CDC-authoritative)
+ (r"^DF55DeepVerify(PayloadIndependentOfRemoteCache|PayloadColdControl|WarmMemoryCache)$", ["verify-deep-finds-corruption", "damage-fails-closed"]),
 ]
 # the classes of the g1CDCSpecific labels, for the report
 # cdcbaseline (DF39): the test's premise is a CDC-authoritative store that the optimizer or migration admits from.

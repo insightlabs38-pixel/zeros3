@@ -92,6 +92,7 @@ func df55DamagePayloads(t *testing.T, s *Store, r *df22Remote) int {
 // TestDF55DeepVerifyPayloadIndependentOfRemoteCache: as above, but only record payload bytes are damaged,
 // so the header pass cannot see it: every damaged record must still be reported by the chunk pass.
 func TestDF55DeepVerifyPayloadIndependentOfRemoteCache(t *testing.T) {
+	g1CDCSpecific(t, "corruption") // DF55: damages the payload of a CDC pack record, which retire-all leaves unreferenced
 	dir, bodies, r := df23DiskStore(t, 64<<20)
 	s, rs := df23Restart(t, dir)
 	df22ReadAll(t, s, bodies)
@@ -124,6 +125,7 @@ func df55CorruptChunks(res VerifyResult) int {
 // TestDF55DeepVerifyPayloadColdControl: the same damage with the disk cache emptied before verify; every
 // damaged record is reported (the control for the cache-independence test).
 func TestDF55DeepVerifyPayloadColdControl(t *testing.T) {
+	g1CDCSpecific(t, "corruption") // DF55: damages the payload of a CDC pack record, which retire-all leaves unreferenced
 	dir, bodies, r := df23DiskStore(t, 64<<20)
 	s, _ := df23Restart(t, dir)
 	df22ReadAll(t, s, bodies)
@@ -171,6 +173,7 @@ func TestDF55DeepVerifySeedsDiskCache(t *testing.T) {
 // a pack whose remote object was damaged since, the failing stream drops those pages, so the damaged
 // chunks are reported instead of being proven against the stale cached copies.
 func TestDF55DeepVerifyWarmMemoryCache(t *testing.T) {
+	g1CDCSpecific(t, "corruption") // DF55: damages the payload of a CDC pack record, which retire-all leaves unreferenced
 	dir, bodies, r := df23DiskStore(t, 64<<20)
 	s, _ := df23Restart(t, dir)
 	defer s.Close()
