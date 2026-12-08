@@ -1,0 +1,30 @@
+=== RUN   TestLR302ActualApplyCosts
+=== RUN   TestLR302ActualApplyCosts/compliant/1048576
+    lr302_reload_linux_test.go:91: LR302 work=compliant target=1048576 cpuNS=15180000 wallNS=15180598 reload=1 openedIndexes=36 inventoryNS=451995 before=0 after=0 moveDirty=0 preNS=0 postNS=0 carryNS=0 final=0 finalNS=0 whole=0 removed=0 writtenB=0
+=== RUN   TestLR302ActualApplyCosts/compliant/262144
+    lr302_reload_linux_test.go:91: LR302 work=compliant target=262144 cpuNS=15503000 wallNS=15502759 reload=1 openedIndexes=105 inventoryNS=664232 before=0 after=0 moveDirty=0 preNS=0 postNS=0 carryNS=0 final=0 finalNS=0 whole=0 removed=0 writtenB=0
+=== RUN   TestLR302ActualApplyCosts/compliant/65536
+    lr302_reload_linux_test.go:91: LR302 work=compliant target=65536 cpuNS=16606000 wallNS=16606346 reload=1 openedIndexes=288 inventoryNS=1741599 before=0 after=0 moveDirty=0 preNS=0 postNS=0 carryNS=0 final=0 finalNS=0 whole=0 removed=0 writtenB=0
+=== RUN   TestLR302ActualApplyCosts/moved-and-mixed/1048576
+    lr302_reload_linux_test.go:91: LR302 work=moved-and-mixed target=1048576 cpuNS=154763000 wallNS=154822907 reload=25 openedIndexes=1582 inventoryNS=16187421 before=12 after=12 moveDirty=10 preNS=11773030 postNS=9873155 carryNS=84043222 final=0 finalNS=0 whole=10 removed=70 writtenB=15239962
+=== RUN   TestLR302ActualApplyCosts/moved-and-mixed/262144
+    lr302_reload_linux_test.go:91: LR302 work=moved-and-mixed target=262144 cpuNS=538054000 wallNS=539190966 reload=71 openedIndexes=6905 inventoryNS=94676739 before=35 after=35 moveDirty=10 preNS=50437256 postNS=88747281 carryNS=248036590 final=0 finalNS=0 whole=10 removed=70 writtenB=15245482
+=== RUN   TestLR302ActualApplyCosts/moved-and-mixed/65536
+    lr302_reload_linux_test.go:91: LR302 work=moved-and-mixed target=65536 cpuNS=552304000 wallNS=552883058 reload=141 openedIndexes=26670 inventoryNS=207189033 before=70 after=70 moveDirty=10 preNS=159478506 postNS=156972353 carryNS=108227921 final=0 finalNS=0 whole=10 removed=70 writtenB=15260122
+=== RUN   TestLR302ActualApplyCosts/mixed/1048576
+    lr302_reload_linux_test.go:91: LR302 work=mixed target=1048576 cpuNS=130890000 wallNS=130900821 reload=25 openedIndexes=1332 inventoryNS=11940532 before=12 after=12 moveDirty=0 preNS=7521106 postNS=8973394 carryNS=82327242 final=0 finalNS=0 whole=0 removed=70 writtenB=14244602
+=== RUN   TestLR302ActualApplyCosts/mixed/262144
+    lr302_reload_linux_test.go:91: LR302 work=mixed target=262144 cpuNS=207689000 wallNS=207715084 reload=71 openedIndexes=6195 inventoryNS=46339067 before=35 after=35 moveDirty=0 preNS=32038599 postNS=34992319 carryNS=80124924 final=0 finalNS=0 whole=0 removed=70 writtenB=14250122
+=== RUN   TestLR302ActualApplyCosts/mixed/65536
+    lr302_reload_linux_test.go:91: LR302 work=mixed target=65536 cpuNS=478974000 wallNS=479174014 reload=141 openedIndexes=25260 inventoryNS=175044873 before=70 after=70 moveDirty=0 preNS=126457506 postNS=143453359 carryNS=107060735 final=0 finalNS=0 whole=0 removed=70 writtenB=14264762
+--- PASS: TestLR302ActualApplyCosts (5.71s)
+    --- PASS: TestLR302ActualApplyCosts/compliant/1048576 (0.71s)
+    --- PASS: TestLR302ActualApplyCosts/compliant/262144 (0.42s)
+    --- PASS: TestLR302ActualApplyCosts/compliant/65536 (0.70s)
+    --- PASS: TestLR302ActualApplyCosts/moved-and-mixed/1048576 (0.40s)
+    --- PASS: TestLR302ActualApplyCosts/moved-and-mixed/262144 (0.80s)
+    --- PASS: TestLR302ActualApplyCosts/moved-and-mixed/65536 (0.84s)
+    --- PASS: TestLR302ActualApplyCosts/mixed/1048576 (0.39s)
+    --- PASS: TestLR302ActualApplyCosts/mixed/262144 (0.76s)
+    --- PASS: TestLR302ActualApplyCosts/mixed/65536 (0.70s)
+PASS
