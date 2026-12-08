@@ -1,0 +1,47 @@
+var punch335 bool
+var reclaimed335 atomic.Int64
+var punches335 atomic.Int64
+
+type receiptPage335 struct {age, width int64}
+
+// reclaim335 runs only in the ext4 experiment. c.mu is held. A file pinned by
+// an in-flight pwrite is excluded; no lifecycle or descriptor state changes.
+func(c *remoteDiskCache) reclaim335(keep string,keepIndex,target int64){
+	for try:=0;try<4&&c.used>target;try++{
+		var victim *remoteDiskFile
+		var base int64
+		var oldest receiptPage335
+		for name,f:=range c.files {
+			if f.f==nil||f.writing660 {continue}
+			for idx,p:=range f.heat335 {
+				if name==keep&&idx==keepIndex {continue}
+				if victim==nil||p.age<oldest.age {victim,base,oldest=f,idx,p}
+			}
+		}
+		if victim==nil {return}
+		lo,hi:=base,base+1
+		limit:=oldest.age+8
+		for hi-lo<8 {
+			if p,ok:=victim.heat335[hi];ok&&p.age<limit&&!(c.files[keep]==victim&&hi==keepIndex){
+				hi++;continue
+			}
+			if p,ok:=victim.heat335[lo-1];ok&&p.age<limit&&!(c.files[keep]==victim&&lo-1==keepIndex){
+				lo--;continue
+			}
+			break
+		}
+		width:=(hi-lo-1)*c.slot()+victim.heat335[hi-1].width+8
+		punches335.Add(1)
+		if err:=syscall.Fallocate(int(victim.f.Fd()),3,lo*c.slot(),width);err!=nil {return}
+		for i:=lo;i<hi;i++ {delete(victim.heat335,i)}
+		info,err:=victim.f.Stat()
+		if err!=nil {return}
+		st,ok:=info.Sys().(*syscall.Stat_t)
+		if !ok {return}
+		actual:=st.Blocks*512
+		reclaimed335.Add(max(int64(0),victim.base-actual))
+		c.used+=actual-victim.base
+		victim.base=actual
+	}
+}
+
