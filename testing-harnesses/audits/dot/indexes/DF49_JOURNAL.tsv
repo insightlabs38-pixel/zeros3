@@ -573,3 +573,5 @@ MA651	PLAN	DF55 proveRemotePacks then checkChunksProven redundantly schedules al
 MA649	DF55_DRY_EXACT	1440 matching dry reports; combined 8.36–11.06% fewer allocs; unlike DF51 overlay latest A/A clears; pending live apply.
 MA650	DF55_VERIFY_GATE	Added exact native Verify(true) under pressure with 1024 actual persistent seed files.
 LR318	PLAN	Native ablation of persistent seed admission while retaining proof, warmed foreground read and physical budgets.
+MA650	FOCUSED_PASS	13 top-level exact focused and guard passes; failure-control skipped on tmpfs and passed when re-run with charged ext4 directory.
+MA652	PLAN	Measure warm tracked-map LRU victim work separately from inherited directory; optional eight-victim crossing cursor.

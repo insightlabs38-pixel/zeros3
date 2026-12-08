@@ -1,0 +1,3 @@
+# MA652: distinct tracked-file pressure after MA650
+
+MA650 removes repeated sorted directory enumeration for files inherited from a previous process. A wholly live cache takes a different path: it scans c.files for the oldest eligible file on every warm eviction. Attribute actual map work separately; verify that a touched early file stays hot and surviving payload CRCs are exact. Report measured scale before choosing a data structure. A one-call, on-demand sorted victim list may help a 10%-of-cache eviction without adding any resident state; it must not penalize ordinary single-victim cases or alter clock ordering. The unopened directory fallback remains separate.

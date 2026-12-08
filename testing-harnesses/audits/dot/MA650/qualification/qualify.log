@@ -1,0 +1,73 @@
+=== RUN   TestMA650FailedRemovalKeepsCharge
+    coverage_linux_test.go:23: fixture directory has no physical blocks
+--- SKIP: TestMA650FailedRemovalKeepsCharge (0.00s)
+=== RUN   TestMA648NativeStartupStatParity
+--- PASS: TestMA648NativeStartupStatParity (0.00s)
+=== RUN   TestMA650ReopenedEvictionClean
+=== RUN   TestMA650ReopenedEvictionClean/128
+=== RUN   TestMA650ReopenedEvictionClean/1024
+=== RUN   TestMA650ReopenedEvictionClean/4096
+--- PASS: TestMA650ReopenedEvictionClean (0.18s)
+    --- PASS: TestMA650ReopenedEvictionClean/128 (0.00s)
+    --- PASS: TestMA650ReopenedEvictionClean/1024 (0.05s)
+    --- PASS: TestMA650ReopenedEvictionClean/4096 (0.13s)
+=== RUN   TestMA650VerifyFillsReopenedCacheAtPressure
+    ma650_verify_linux_test.go:59: MA650 real verify: duration=67.682793ms remote=12790400 before=20971520 cached=20137128 writes=777 evictions=171 exact=true
+--- PASS: TestMA650VerifyFillsReopenedCacheAtPressure (0.31s)
+=== RUN   TestDF22RemoteOffloadReadRecallCollect
+    zeros3_df22_remote_test.go:156: offload: {DryRun:false KeptMetadata:1 Packs:16 Objects:10 Bundles:4 PackBytes:16917531 ObjectBytes:16918681 VerifyBytes:16918681 StubBytes:131072 PendingPacks:0 PendingBytes:0 Remote:{Gets:26 GetBytes:18072508 Puts:10 PutBytes:16918681 Heads:10 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:0.5731597879649365 LinkMBps:1051.30766758076 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0}}
+--- PASS: TestDF22RemoteOffloadReadRecallCollect (0.55s)
+=== RUN   TestDF23NativeRemoteSpans
+    zeros3_df23_codec_test.go:373: LZRC 4 KiB range: 26112 remote bytes per read
+--- PASS: TestDF23NativeRemoteSpans (2.24s)
+=== RUN   TestDF23DiskCacheRestart
+    zeros3_df23_test.go:508: cold: 7 GETs, 2420006 bytes; warm restart: 149 disk hits, 0 GETs
+--- PASS: TestDF23DiskCacheRestart (0.45s)
+=== RUN   TestDF23DiskCacheEviction
+--- PASS: TestDF23DiskCacheEviction (0.22s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: P: 532 declarations, digest 9e65b5b1cd878679, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: N: 3437 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: S: 149 declarations, digest 7a69ee1bafe54701, escapes []
+    zeros3_df45_test.go:152: C: 119 declarations, digest dfa0a338dac0c687, escapes []
+    zeros3_df45_test.go:152: K: 3417 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: F: 3941 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: E: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: L: 3417 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: O: 531 declarations, digest 9e65b5b1cd878679, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: D: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: R: 63 declarations, digest 2a0e74e62ceb332e, escapes []
+--- PASS: TestDF45ProducerIdentity (3.66s)
+=== RUN   TestDF55DeepVerifySeedsDiskCache
+    zeros3_df55_remote_test.go:164: 6 packs, 6750426 bytes: 18 GETs (6875776 bytes), 434 disk hits
+--- PASS: TestDF55DeepVerifySeedsDiskCache (0.25s)
+=== RUN   TestDF55ScanWindowRecallExactAndFewGets
+=== RUN   TestDF55ScanWindowRecallExactAndFewGets/pre-DF55
+    zeros3_df55_scan_test.go:89: window 0: 8 packs, 17667217 bytes, 544 GETs, 17652381 GET bytes
+=== RUN   TestDF55ScanWindowRecallExactAndFewGets/window-8MiB
+    zeros3_df55_scan_test.go:89: window 8388608: 8 packs, 17667217 bytes, 8 GETs, 17652381 GET bytes
+=== RUN   TestDF55ScanWindowRecallExactAndFewGets/window-4MiB
+    zeros3_df55_scan_test.go:89: window 4194304: 8 packs, 17667217 bytes, 8 GETs, 17652381 GET bytes
+=== RUN   TestDF55ScanWindowRecallExactAndFewGets/window-1MiB
+    zeros3_df55_scan_test.go:89: window 1048576: 8 packs, 17667217 bytes, 22 GETs, 17652381 GET bytes
+--- PASS: TestDF55ScanWindowRecallExactAndFewGets (2.72s)
+    --- PASS: TestDF55ScanWindowRecallExactAndFewGets/pre-DF55 (0.84s)
+    --- PASS: TestDF55ScanWindowRecallExactAndFewGets/window-8MiB (0.57s)
+    --- PASS: TestDF55ScanWindowRecallExactAndFewGets/window-4MiB (0.56s)
+    --- PASS: TestDF55ScanWindowRecallExactAndFewGets/window-1MiB (0.76s)
+=== RUN   TestDF55ForwardReaderAnyOrder
+--- PASS: TestDF55ForwardReaderAnyOrder (0.15s)
+=== RUN   TestDF55ScanBudgetBounded
+--- PASS: TestDF55ScanBudgetBounded (0.30s)
+=== RUN   TestDF55DeepVerifyFewGetsAndExact
+=== RUN   TestDF55DeepVerifyFewGetsAndExact/pre-DF55
+    zeros3_df55_scan_test.go:324: pre-DF55: 273 chunks, 9 packs, 333 GETs, 31854551 GET bytes
+=== RUN   TestDF55DeepVerifyFewGetsAndExact/stream-direct
+    zeros3_df55_scan_test.go:324: stream-direct: 273 chunks, 9 packs, 293 GETs, 35319598 GET bytes
+=== RUN   TestDF55DeepVerifyFewGetsAndExact/stream-windows
+    zeros3_df55_scan_test.go:324: stream-windows: 273 chunks, 9 packs, 24 GETs, 17887022 GET bytes
+--- PASS: TestDF55DeepVerifyFewGetsAndExact (1.90s)
+    --- PASS: TestDF55DeepVerifyFewGetsAndExact/pre-DF55 (0.53s)
+    --- PASS: TestDF55DeepVerifyFewGetsAndExact/stream-direct (0.62s)
+    --- PASS: TestDF55DeepVerifyFewGetsAndExact/stream-windows (0.74s)
+PASS
