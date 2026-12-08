@@ -1,0 +1,3 @@
+# LR326: middle-cap locality on native surviving roots
+
+Freeze a further screening grid after LR325: max group size 4 or 8, shared-state cap 32 or 64 KiB per root, and global 128/256 KiB anchors. Same actual post-deep roots, same native stand-alone/capped measurements, charged routed bytes and prune-shadow accounting. Key question: can any moderate per-read cap actually beat the native allocated-root *payload denominator*, instead of only a weak standalone experimental codec? Capped early results lost on native storage, but large global helped changed curl at a high cold-read/dependency cost. Report all sizes, do not tune against this screen, and require a separate holdout before betting on an integrated feature.

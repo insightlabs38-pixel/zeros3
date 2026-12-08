@@ -1,0 +1,15 @@
+=== RUN   TestLR321BoundedNativeComponents
+    storage_linux_test.go:98: LR321 lane=plain roots=130 logical=1790525 full=493533 shared=0 maxDecoded=0 maxEncoded=0 coldWorst=21625 survivor=329039 survivorShared=0 encodeNS=727862060 exact=true
+    storage_linux_test.go:98: LR321 lane=shared roots=130 logical=1790525 full=271605 shared=115632 maxDecoded=524296 maxEncoded=115568 coldWorst=135786 survivor=224455 survivorShared=115632 encodeNS=1489100592 exact=true
+    storage_linux_test.go:98: LR321 lane=global16 roots=130 logical=1790525 full=432139 shared=4337 maxDecoded=16383 maxEncoded=4273 coldWorst=25592 survivor=290212 survivorShared=4337 encodeNS=697356786 exact=true
+    storage_linux_test.go:98: LR321 lane=global64 roots=130 logical=1790525 full=407115 shared=14802 maxDecoded=65532 maxEncoded=14738 coldWorst=35791 survivor=277647 survivorShared=14802 encodeNS=986255311 exact=true
+    storage_linux_test.go:98: LR321 lane=cluster16 roots=130 logical=1790525 full=377025 shared=81380 maxDecoded=16384 maxEncoded=5497 coldWorst=21625 survivor=278485 survivorShared=77951 encodeNS=873126425 exact=true
+--- PASS: TestLR321BoundedNativeComponents (4.78s)
+=== RUN   TestLR321BoundedNativeComponents
+    storage_linux_test.go:98: LR321 lane=plain roots=130 logical=1790525 full=493533 shared=0 maxDecoded=0 maxEncoded=0 coldWorst=21625 survivor=329039 survivorShared=0 encodeNS=730697648 exact=true
+    storage_linux_test.go:98: LR321 lane=shared roots=130 logical=1790525 full=271605 shared=115632 maxDecoded=524296 maxEncoded=115568 coldWorst=135786 survivor=224455 survivorShared=115632 encodeNS=1489281267 exact=true
+    storage_linux_test.go:98: LR321 lane=global16 roots=130 logical=1790525 full=432139 shared=4337 maxDecoded=16383 maxEncoded=4273 coldWorst=25592 survivor=290212 survivorShared=4337 encodeNS=714510966 exact=true
+    storage_linux_test.go:98: LR321 lane=global64 roots=130 logical=1790525 full=407115 shared=14802 maxDecoded=65532 maxEncoded=14738 coldWorst=35791 survivor=277647 survivorShared=14802 encodeNS=1137851049 exact=true
+    storage_linux_test.go:98: LR321 lane=cluster16 roots=130 logical=1790525 full=377025 shared=81380 maxDecoded=16384 maxEncoded=5497 coldWorst=21625 survivor=278485 survivorShared=77951 encodeNS=757950458 exact=true
+--- PASS: TestLR321BoundedNativeComponents (4.83s)
+PASS

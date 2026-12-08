@@ -1,0 +1,22 @@
+=== RUN   TestF25Lab
+F25STAGE	put	cpu=0.023	wall=0.018	keys=240	versions=240	logical=1565929	distinct=240
+F25STAGE	optimize	cpu=0.517	wall=0.361	applied=0	failed=0	written=0	policy=strong
+F25STAGE	maint	cpu=0.003	wall=0.002
+F25STAGE	cold	cpu=1.133	wall=0.775
+F25META	chunk_refs=242
+F25ROW	role=cdc	n=242	stored=305878	logical=1565929	phys=322334	cold_stored=305878
+F25ROW	role=manifest	n=240	stored=52120	logical=67490	phys=68440	cold_stored=0
+F25ROW	role=other	n=2	stored=66994	logical=195744	phys=67130	cold_stored=66994
+F25OTHER	map[gt64k_n:2 gt64k_stored:66994]
+F25ROW	role=packframe	file=458064	records=457904	frame=160	alloc=462848
+F25ROW	role=file:FORMAT.json	size=338	alloc=4096
+F25ROW	role=file:LOCK	size=0	alloc=0
+F25ROW	role=file:TIER_POLICY.json	size=163	alloc=4096
+F25ROW	role=file:journal	size=41022	alloc=45056
+F25ROW	role=file:plan-cache	size=160789	alloc=655360
+F25ROW	role=file:segments.lock	size=0	alloc=0
+F25ROW	role=file:tiers	size=208	alloc=8192
+F25TOTAL	file=660584	alloc=1179648	forms=map[]
+F25CHECK	reads=240	exact=240	verify_deep=ok	heap_sys=49872896
+--- PASS: TestF25Lab (1.22s)
+PASS

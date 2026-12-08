@@ -1,0 +1,5 @@
+# LR325: price bounded dictionary only on native surviving roots
+
+LR324 provides the actual retained root versus delta split under current stock deep policy. Instead of treating both changed versions as independent, reconstruct exact native lab dumps (hash each root), discard roots already represented by a native delta, then repeat bounded/unbounded LZRC on that actual root set. Preselect the deep policy (strong still reported as separate denominator in LR324); don't choose after seeing most flattering layout.
+
+Compare the new model against its own exact independent-LZRC control and against native role-attributed encoded root bytes (pin, live CAS). Report ambiguity where root and delta chunks physically share pack records, and never multiply a lab factor into total store bytes. Cold objects, metadata, routing, component retention and physical allocation must be qualified before any engine recommendation. This recovers the right surviving-root input; it is not production-format integration.
