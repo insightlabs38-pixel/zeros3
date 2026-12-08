@@ -95,3 +95,4 @@
   after a panic unwound through addEncoded with the next window still in flight: the cause of the Q55-1 heap faults. D55-S fix: a
   deferred wait for the in-flight window on every exit (error paths already waited explicitly). Fixed test binary under -race: PASS,
   no DATA RACE. Engine changes again: requalification (root, authority, race) and R8 follow. (lease until 2026-12-08T11:48:48Z)
+- 2026-12-08T11:05:48Z source map (tocfix from DF54's map) and producer table regenerated after D55-S: engine 7d13ee64 (lease until 2026-12-08T11:50:48Z)
