@@ -1,0 +1,27 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -46077,6 +46077,7 @@
+ 	}
+ 	var pending []packKey
+ 	var pendingLive int64
++	var carryLive *liveSet
+ 	flush := func() error {
+ 		if len(pending) == 0 {
+ 			return nil
+@@ -46094,8 +46095,14 @@
+ 			}
+ 		}
+ 		var rep RepackResult
+-		if err := s.replacePacksTo(doomed, rr.live(), dest, opt.TargetBytes, packEncoding{Compress: opt.Compress}, &rep); err != nil {
+-			return err
++		if len(doomed) != 0 {
++			// Liveness is fixed for this exclusive apply; only pack locations change.
++			if carryLive == nil {
++				carryLive = rr.liveSet()
++			}
++			if err := s.replacePacksToLive(doomed, carryLive, dest, opt.TargetBytes, packEncoding{Compress: opt.Compress}, &rep); err != nil {
++				return err
++			}
+ 		}
+ 		res.PacksWritten += rep.PacksWritten
+ 		res.PacksDeleted += rep.PacksDeleted
