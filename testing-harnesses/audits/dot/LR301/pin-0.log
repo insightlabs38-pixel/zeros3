@@ -1,0 +1,26 @@
+=== RUN   TestLR301GateExact
+--- PASS: TestLR301GateExact (0.04s)
+=== RUN   TestLR301WideArchiveResearch
+    lr301_wide_linux_test.go:146: LR301 frozen w=1 window=65536 canonicalDiscoveryChunks=392 absoluteDifference=47
+    lr301_wide_linux_test.go:146: LR301 frozen w=2 window=57344 canonicalDiscoveryChunks=392 absoluteDifference=16
+    lr301_wide_linux_test.go:146: LR301 frozen w=4 window=49152 canonicalDiscoveryChunks=392 absoluteDifference=4
+=== RUN   TestLR301WideArchiveResearch/curl
+    lr301_wide_linux_test.go:215: LR301 family=curl width=0 window=0 logical=51691520 chunks=412 unique=401 uniquePayload=50752642 paid=50801058 packs=124 medianScanCPU=23331000
+    lr301_wide_linux_test.go:215: LR301 family=curl width=1 window=65536 logical=51691520 chunks=453 unique=446 uniquePayload=51022183 paid=51074759 packs=122 medianScanCPU=37126000
+    lr301_wide_linux_test.go:215: LR301 family=curl width=2 window=57344 logical=51691520 chunks=411 unique=404 uniquePayload=50900970 paid=50949594 packs=123 medianScanCPU=39653000
+    lr301_wide_linux_test.go:215: LR301 family=curl width=4 window=49152 logical=51691520 chunks=418 unique=408 uniquePayload=50824480 paid=50873728 packs=126 medianScanCPU=45008000
+=== RUN   TestLR301WideArchiveResearch/nginx
+    lr301_wide_linux_test.go:215: LR301 family=nginx width=0 window=0 logical=31050240 chunks=233 unique=206 uniquePayload=29470545 paid=29496241 packs=74 medianScanCPU=14022000
+    lr301_wide_linux_test.go:215: LR301 family=nginx width=1 window=65536 logical=31050240 chunks=237 unique=234 uniquePayload=30811563 paid=30839627 packs=70 medianScanCPU=21509000
+    lr301_wide_linux_test.go:215: LR301 family=nginx width=2 window=57344 logical=31050240 chunks=212 unique=195 uniquePayload=30192681 paid=30217321 packs=74 medianScanCPU=22945000
+    lr301_wide_linux_test.go:215: LR301 family=nginx width=4 window=49152 logical=31050240 chunks=223 unique=201 uniquePayload=29739443 paid=29764579 packs=73 medianScanCPU=23972000
+=== RUN   TestLR301WideArchiveResearch/jq
+    lr301_wide_linux_test.go:215: LR301 family=jq width=0 window=0 logical=19517440 chunks=234 unique=155 uniquePayload=14029129 paid=14046409 packs=30 medianScanCPU=8089000
+    lr301_wide_linux_test.go:215: LR301 family=jq width=1 window=65536 logical=19517440 chunks=160 unique=105 uniquePayload=14527269 paid=14540149 packs=35 medianScanCPU=13765000
+    lr301_wide_linux_test.go:215: LR301 family=jq width=2 window=57344 logical=19517440 chunks=154 unique=103 uniquePayload=14741690 paid=14754458 packs=36 medianScanCPU=14956000
+    lr301_wide_linux_test.go:215: LR301 family=jq width=4 window=49152 logical=19517440 chunks=157 unique=100 uniquePayload=14731721 paid=14744201 packs=36 medianScanCPU=15587000
+--- PASS: TestLR301WideArchiveResearch (3.25s)
+    --- PASS: TestLR301WideArchiveResearch/curl (1.32s)
+    --- PASS: TestLR301WideArchiveResearch/nginx (0.62s)
+    --- PASS: TestLR301WideArchiveResearch/jq (0.40s)
+PASS
