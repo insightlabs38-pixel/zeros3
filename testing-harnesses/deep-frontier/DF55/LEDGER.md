@@ -75,3 +75,7 @@
   (rgProducerSource stale after DF55's producer-code edits; regenerated with ZEROS3_PRODUCER_UPDATE=1: one constant, engine now
   a3d9dfa2); TestP3_RepackCrashPointsWithPipelinedStaging: Go runtime "marked free object in span" (the known
   Go 1.27.0 P3 heap-corruption flake, Z4-P8 root_race attempt 2). Measuring its rate on DF54 vs DF55 test binaries (code/flake.sh). (lease until 2026-12-08T11:02:18Z)
+- 2026-12-08T10:22:18Z flake rate (code/flake.sh, 4 concurrent, 2 x 40 per binary, raw/flakes): TestP3_RepackCrashPointsWithPipelinedStaging Go runtime
+  heap fault DF54 test binary 7/80, DF55 8/80: pre-existing, unchanged. R8 on the final binary f65392ec (engine a3d9dfa2; raw/r8): b80
+  recall 4.78 s (0.056 of h55b INC median), restore 5.20 (0.061), verify -deep 4.01 (0.169), 9 / 14 GETs, every check exact: PASS.
+  Root-qualify attempt 2 next. (lease until 2026-12-08T11:07:18Z)
