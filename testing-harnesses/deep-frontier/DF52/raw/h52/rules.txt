@@ -1,0 +1,8 @@
+R1 exactness                     PASS  
+R2 saving >= 0.8 x predicted     PASS  H52-bin 102400/103180; H52-go 32768/30604; H52-inc 245760/241556; H52-json 1122304/1120056; H52-mime 49152/52360; H52-rnd 278528/280056; H52-tz 28672/25508
+R3 bytes                         PASS  agg 0.9763 maint {'H52-bin': 0.9991, 'H52-go': 0.9718, 'H52-inc': 0.9792, 'H52-json': 0.8895, 'H52-mime': 0.9688, 'H52-rnd': 0.9632, 'H52-tz': 0.9426} cold {'H52-bin': 0.9804, 'H52-go': 0.9729, 'H52-inc': 0.9747, 'H52-json': 0.8991, 'H52-mime': 0.9565, 'H52-rnd': 0.9632, 'H52-tz': 0.9478}
+R4 CPU                           PASS  {'maint_cpu_s': 0.9643, 'cold_cpu_s': 0.9689, 'put_cpu_s': 0.9968}
+R5 GET p50                       PASS  {'read_after_maint': 1.0362, 'read_after_cold': 1.018}
+R6 controls                      PASS  bin 0.9991/0.9804 rnd 0.9632
+R7 open                          PASS  1.0295
+ALL PASS

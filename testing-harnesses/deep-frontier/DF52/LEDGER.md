@@ -12,3 +12,4 @@
 - 2026-12-08T00:50:29Z checkpoint: pack format 2 native (engine 5932a586), fast PASS; full suite discovery next (lease until 2026-12-08T01:35:29Z)
 - 2026-12-08T01:12:44Z checkpoint: explicit per-store admission (new stores, repack -pack-format 2), estimates, migration crash matrix (15 SIGKILL cuts), remote stub format; engine b79f37c7 (lease until 2026-12-08T01:57:44Z)
 - 2026-12-08T01:18:43Z mutants 9/10 killed, M7 survivor killed by a new test; h52 holdout running (lease until 2026-12-08T02:03:43Z)
+- 2026-12-08T01:27:08Z h52 R1-R7 PASS (raw/h52/rules.txt); final qualification on engine b79f37c7 next (lease until 2026-12-08T02:12:08Z)
