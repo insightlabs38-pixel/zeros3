@@ -14,3 +14,5 @@
   - R5: split device bytes/op within +-10% of DF55 on h1c1, h1c16, h2 (default path unchanged).
   - R6: `verify` (not deep) wall on the stopped h1c1 store: txn <= 1.25 x DF55 + 0.05 s (reopen with unit scan).
   - Correctness lanes (not perf rules): kill lane, redo cases, mutants, fuzz, old-binary refusal, remote backup/restore under txn.
+- h56 attempt 1 aborted before any measurement: SIGPIPE (exit 141) from `find|sort|head` under pipefail in the corpus listing; fixed with `|| true` (h1.files kept, 1500 paths). No rule changed.
+- h56 (engine 28ac049a, binary f5291225; raw/h56, eval.txt): R1 PASS (all acks exact, 15/15 deep verify OK), R2 **FAIL** (txn/DF55 device bytes: h1c1 0.727, h1c16 0.791, h2 **0.951**, h3 0.595; h2 carries ~64.6 KB payload/op, so 0.80 was unreachable by construction — kept as frozen), R3 PASS (p50 h1c1 0.819; p99 0.95–1.07), R4 PASS (wall 0.80–0.98), R5 PASS (split 0.998–1.002), R6 PASS (verify 0.018 vs 0.019 s). Evaluator parse fix after the run (bc prints `.018`; JSON tolerance only, no rule change).

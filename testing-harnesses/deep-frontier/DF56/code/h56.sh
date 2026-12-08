@@ -5,7 +5,7 @@ B=$1 OUT=$2 S=$3
 mkdir -p "$OUT" "$S"
 GOROOT_SRC=$(go env GOROOT)/src
 # H1 corpus: regular files <=256 KiB under GOROOT/src, sorted by path, first 1500 (selected after the freeze)
-[ -f "$OUT/h1.files" ] || find "$GOROOT_SRC" -type f -size -257k | LC_ALL=C sort | head -1500 > "$OUT/h1.files"
+[ -f "$OUT/h1.files" ] || find "$GOROOT_SRC" -type f -size -257k | LC_ALL=C sort | head -1500 > "$OUT/h1.files" || true
 arm() { # arm name -> binary + env
   case $1 in df55) echo "$B/zeros3-df55|";; split) echo "$B/zeros3-df56|";; txn) echo "$B/zeros3-df56|ZEROS3_PUBLICATION=txn";; esac; }
 cohort() { # cohort rep arm
