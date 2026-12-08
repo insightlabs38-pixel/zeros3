@@ -1,4 +1,4 @@
 # Audit checkpoint
-- Status active; owner bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-08T01:02:00Z; lease until 2026-12-08T01:47:00Z.
-- Canonical [MA627 on closed DF51](RECENT_DF51.md), exact 72ad4a76b95ae7e815bf71ca6b38a25654bf82ffce428a385dfdd9b8e6016e5d. Development branches untouched and DF52 not ported while active.
-- [MA628](MA628/PLAN.md) single guarded index-rebuild reuse; [MA629](MA629/PLAN.md) selected policy stress recheck; [Journal](indexes/DF49_JOURNAL.tsv).
+- Status active; owner bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-08T01:14:05Z; lease until 2026-12-08T01:59:05Z.
+- Canonical [MA628 on closed DF51](RECENT_DF51.md), exact dbbb6466f0f3463f07f6405c094b06a4f2288d06c7f1b674749e64a89ba4edd2. DF52 remains active upstream and unported. No protected branch writes.
+- [MA630](MA630/PLAN.md) tests the narrow length-diverse policy guard in native dry runs. [MA631](MA631/PLAN.md) tests remaining healthy-Apply allocation. [Journal](indexes/DF49_JOURNAL.tsv).

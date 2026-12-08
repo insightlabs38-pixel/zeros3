@@ -1,0 +1,33 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -45990,11 +45990,10 @@
+ 	}
+ 	var loose map[[32]byte]int64
+ 	var err error
+-	if !opt.Apply && rr.ReferencedChunks == nil && rr.tbl != nil && tg.raw616 != nil {
++	if rr.ReferencedChunks == nil && rr.tbl != nil && tg.raw616 != nil &&
++		(!opt.Apply || rr.manTbl != nil && len(tg.want) == 0) {
+ 		loose, err = s.scanLooseLive618(rr.tbl)
+ 	} else {
+-		// Apply retains the old report/retirement representation even
+-		// if called with an already scanned binary result.
+ 		if opt.Apply && rr.ReferencedChunks == nil && rr.tbl != nil && tg.raw616 != nil {
+ 			rr.materializeChunkMaps()
+ 		}
+@@ -46293,10 +46292,15 @@
+ 		}
+ 	}
+ 	tg := &tierTargets{raw616: map[[32]byte]chunkWant{}}
+-	rr, err := s.tierPlacementScan618(tg, pol.resolver(), opt.Apply)
++	rr, err := s.tierPlacementScan618(tg, pol.resolver(), false)
+ 	if err != nil {
+ 		return RebalanceResult{}, err
+ 	}
++	// Healthy Apply needs only the scanner's binary membership and
++	// manifest tags. Keep the old report backing for exceptional scans.
++	if opt.Apply && (!rr.OK() || len(tg.want) != 0 || rr.manTbl == nil) {
++		rr.materializeChunkMaps()
++	}
+ 	res, err := s.rebalance(rr, tg, opt)
+ 	res.PolicyRules = len(pol.rules)
+ 	if err != nil || rs == nil {

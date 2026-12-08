@@ -4,7 +4,7 @@ cd "$(dirname "$0")/..";r="$PWD";d=$(dirname "$r");o="$r/ma630";src="$r/ma627/co
 exec 9>"$d/.small-native-compiler.lock";flock 9
 export GOCACHE="$d/cache" GOMAXPROCS=2 GOGC=72 GOMEMLIMIT=2400MiB GOFLAGS="-p=1 -buildvcs=false" GOTOOLCHAIN=local PATH="$d/toolchain/go/bin:$PATH"
 (cd "$src";sha256sum -c "$r/ma627/composed-source.sha256")
-(cd "$gold";sha256sum -c gold.sha256) >"$o/old-gold-verify.log"
+(cd "$gold";sha256sum -c "$r/ma616/gold.sha256") >"$o/old-gold-verify.log"
 for a in base native;do
  mkdir -p "$o/$a";test -s "$o/$a/zeros3.go"||cp -al "$src/." "$o/$a/"
  cd "$o/$a";cp "$src/zeros3.go" tmp.go.bak;mv tmp.go.bak zeros3.go

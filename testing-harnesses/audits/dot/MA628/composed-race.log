@@ -1,0 +1,64 @@
+=== RUN   TestMA627ApplyPaired
+=== RUN   TestMA627ApplyPaired/loose
+    ma627_apply_linux_test.go:178: MA627 shape=loose sample=0 cpuNS=105322000 wallNS=82352124 allocB=17244112 flush=14 packs=52 report=ab0f05cfe27914c0c42ef27f129f14076bf0699ef5f383eb8a79cf61f524d234 fileSet=c520da8143f80a96cabe7e4ae32ee0b29d638a29b6637ff7ce6f50e923727823
+=== RUN   TestMA627ApplyPaired/production
+    ma627_apply_linux_test.go:178: MA627 shape=production sample=0 cpuNS=88252000 wallNS=72114153 allocB=13643080 flush=8 packs=38 report=5e94f661ab3f59779eb807850c4e4a4268d8765bf478e23262719effeda100ad fileSet=10c5d4f46f513ffa649a99a863bbf9925890518c3b6aa0def931f13537329c39
+--- PASS: TestMA627ApplyPaired (0.59s)
+    --- PASS: TestMA627ApplyPaired/loose (0.32s)
+    --- PASS: TestMA627ApplyPaired/production (0.28s)
+=== RUN   TestMA628SecondGroupCutpoint
+=== RUN   TestMA628SecondGroupCutpoint/rebalance-published
+=== RUN   TestMA628SecondGroupCutpoint/before-pack-delete
+=== RUN   TestMA628SecondGroupCutpoint/pack-after-dir-sync
+--- PASS: TestMA628SecondGroupCutpoint (6.43s)
+    --- PASS: TestMA628SecondGroupCutpoint/rebalance-published (2.14s)
+    --- PASS: TestMA628SecondGroupCutpoint/before-pack-delete (2.13s)
+    --- PASS: TestMA628SecondGroupCutpoint/pack-after-dir-sync (2.17s)
+=== RUN   TestP1C_TierMoveCarriesInlineManifests
+--- PASS: TestP1C_TierMoveCarriesInlineManifests (0.06s)
+=== RUN   TestTierRebalance_MixedPacksAreRewritten
+--- PASS: TestTierRebalance_MixedPacksAreRewritten (0.40s)
+=== RUN   TestTierRebalance_CrashPointsConverge
+=== RUN   TestTierRebalance_CrashPointsConverge/rebalance-before-stage#1_loose=false
+=== RUN   TestTierRebalance_CrashPointsConverge/pack-record-written#3_loose=false
+=== RUN   TestTierRebalance_CrashPointsConverge/pack-after-sync#1_loose=false
+=== RUN   TestTierRebalance_CrashPointsConverge/pack-validated#1_loose=false
+=== RUN   TestTierRebalance_CrashPointsConverge/pack-published#1_loose=false
+=== RUN   TestTierRebalance_CrashPointsConverge/rebalance-published#1_loose=false
+=== RUN   TestTierRebalance_CrashPointsConverge/before-pack-delete#1_loose=false
+=== RUN   TestTierRebalance_CrashPointsConverge/pack-deleted#1_loose=false
+=== RUN   TestTierRebalance_CrashPointsConverge/rebalance-done#1_loose=false
+=== RUN   TestTierRebalance_CrashPointsConverge/pack-record-written#2_loose=true
+=== RUN   TestTierRebalance_CrashPointsConverge/pack-validated#1_loose=true
+=== RUN   TestTierRebalance_CrashPointsConverge/pack-published#1_loose=true
+=== RUN   TestTierRebalance_CrashPointsConverge/before-loose-delete#1_loose=true
+=== RUN   TestTierRebalance_CrashPointsConverge/before-loose-delete#5_loose=true
+--- PASS: TestTierRebalance_CrashPointsConverge (8.35s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/rebalance-before-stage#1_loose=false (0.78s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/pack-record-written#3_loose=false (0.52s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/pack-after-sync#1_loose=false (0.51s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/pack-validated#1_loose=false (0.49s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/pack-published#1_loose=false (0.92s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/rebalance-published#1_loose=false (0.52s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/before-pack-delete#1_loose=false (0.51s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/pack-deleted#1_loose=false (0.56s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/rebalance-done#1_loose=false (1.06s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/pack-record-written#2_loose=true (0.40s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/pack-validated#1_loose=true (0.41s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/pack-published#1_loose=true (0.43s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/before-loose-delete#1_loose=true (0.41s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/before-loose-delete#5_loose=true (0.82s)
+=== RUN   TestTierRebalance_WholeMoveCrashConverges
+=== RUN   TestTierRebalance_WholeMoveCrashConverges/move-validated
+=== RUN   TestTierRebalance_WholeMoveCrashConverges/move-after-rename
+=== RUN   TestTierRebalance_WholeMoveCrashConverges/move-before-delete
+=== RUN   TestTierRebalance_WholeMoveCrashConverges/move-after-delete
+--- PASS: TestTierRebalance_WholeMoveCrashConverges (0.65s)
+    --- PASS: TestTierRebalance_WholeMoveCrashConverges/move-validated (0.16s)
+    --- PASS: TestTierRebalance_WholeMoveCrashConverges/move-after-rename (0.16s)
+    --- PASS: TestTierRebalance_WholeMoveCrashConverges/move-before-delete (0.17s)
+    --- PASS: TestTierRebalance_WholeMoveCrashConverges/move-after-delete (0.16s)
+=== RUN   TestTierRebalance_MultipartRootsStaySafe
+--- PASS: TestTierRebalance_MultipartRootsStaySafe (0.20s)
+PASS
+ok  	zeros3	17.743s

@@ -1,0 +1,154 @@
+=== RUN   TestMA626IndexedResolverMatchesOriginal
+--- PASS: TestMA626IndexedResolverMatchesOriginal (0.05s)
+=== RUN   TestMA627ApplyPaired
+=== RUN   TestMA627ApplyPaired/loose
+    ma627_apply_linux_test.go:178: MA627 shape=loose sample=0 cpuNS=70110000 wallNS=56695732 allocB=14541184 flush=14 packs=52 report=ab0f05cfe27914c0c42ef27f129f14076bf0699ef5f383eb8a79cf61f524d234 fileSet=c520da8143f80a96cabe7e4ae32ee0b29d638a29b6637ff7ce6f50e923727823
+=== RUN   TestMA627ApplyPaired/production
+    ma627_apply_linux_test.go:178: MA627 shape=production sample=0 cpuNS=46044000 wallNS=33634290 allocB=10998424 flush=8 packs=38 report=5e94f661ab3f59779eb807850c4e4a4268d8765bf478e23262719effeda100ad fileSet=10c5d4f46f513ffa649a99a863bbf9925890518c3b6aa0def931f13537329c39
+--- PASS: TestMA627ApplyPaired (0.37s)
+    --- PASS: TestMA627ApplyPaired/loose (0.20s)
+    --- PASS: TestMA627ApplyPaired/production (0.17s)
+=== RUN   TestMA628SecondGroupCutpoint
+=== RUN   TestMA628SecondGroupCutpoint/rebalance-published
+=== RUN   TestMA628SecondGroupCutpoint/before-pack-delete
+=== RUN   TestMA628SecondGroupCutpoint/pack-after-dir-sync
+--- PASS: TestMA628SecondGroupCutpoint (2.42s)
+    --- PASS: TestMA628SecondGroupCutpoint/rebalance-published (1.37s)
+    --- PASS: TestMA628SecondGroupCutpoint/before-pack-delete (0.57s)
+    --- PASS: TestMA628SecondGroupCutpoint/pack-after-dir-sync (0.49s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: C: 122 declarations, digest 1ca8784776468328, escapes []
+    zeros3_df45_test.go:152: L: 3500 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: P: 537 declarations, digest f64320545e9cb5db, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: O: 536 declarations, digest f64320545e9cb5db, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: S: 156 declarations, digest ddfaa284b00a8e62, escapes []
+    zeros3_df45_test.go:152: E: 154 declarations, digest c5a5dd253e33a497, escapes []
+    zeros3_df45_test.go:152: F: 4022 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: D: 154 declarations, digest c5a5dd253e33a497, escapes []
+    zeros3_df45_test.go:152: N: 3524 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: R: 70 declarations, digest d2bdfd5efeb6723c, escapes []
+    zeros3_df45_test.go:152: K: 3500 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+--- PASS: TestDF45ProducerIdentity (4.05s)
+=== RUN   TestDF51EncoderGolden
+--- PASS: TestDF51EncoderGolden (0.18s)
+=== RUN   TestP1C_TierMoveCarriesInlineManifests
+--- PASS: TestP1C_TierMoveCarriesInlineManifests (0.02s)
+=== RUN   TestTierPolicy_RuleResolution
+=== RUN   TestTierPolicy_RuleResolution/built-in_defaults
+=== RUN   TestTierPolicy_RuleResolution/scope-wide_override
+=== RUN   TestTierPolicy_RuleResolution/bucket-wide_beats_scope-wide
+=== RUN   TestTierPolicy_RuleResolution/short_and_longer_prefix
+=== RUN   TestTierPolicy_RuleResolution/prefix_beats_bucket-wide_beats_scope-wide
+=== RUN   TestTierPolicy_RuleResolution/same_prefix_in_different_scopes
+=== RUN   TestTierPolicy_RuleResolution/deleted_bucket_history
+--- PASS: TestTierPolicy_RuleResolution (0.00s)
+    --- PASS: TestTierPolicy_RuleResolution/built-in_defaults (0.00s)
+    --- PASS: TestTierPolicy_RuleResolution/scope-wide_override (0.00s)
+    --- PASS: TestTierPolicy_RuleResolution/bucket-wide_beats_scope-wide (0.00s)
+    --- PASS: TestTierPolicy_RuleResolution/short_and_longer_prefix (0.00s)
+    --- PASS: TestTierPolicy_RuleResolution/prefix_beats_bucket-wide_beats_scope-wide (0.00s)
+    --- PASS: TestTierPolicy_RuleResolution/same_prefix_in_different_scopes (0.00s)
+    --- PASS: TestTierPolicy_RuleResolution/deleted_bucket_history (0.00s)
+=== RUN   TestTierPolicy_Persistence
+--- PASS: TestTierPolicy_Persistence (0.00s)
+=== RUN   TestTierPolicy_MalformedFileOnlyBlocksAdministration
+=== RUN   TestTierPolicy_MalformedFileOnlyBlocksAdministration/bad_tier
+=== RUN   TestTierPolicy_MalformedFileOnlyBlocksAdministration/truncated
+=== RUN   TestTierPolicy_MalformedFileOnlyBlocksAdministration/trailing_data
+=== RUN   TestTierPolicy_MalformedFileOnlyBlocksAdministration/garbage
+=== RUN   TestTierPolicy_MalformedFileOnlyBlocksAdministration/unknown_field
+=== RUN   TestTierPolicy_MalformedFileOnlyBlocksAdministration/wrong_version
+=== RUN   TestTierPolicy_MalformedFileOnlyBlocksAdministration/duplicate
+--- PASS: TestTierPolicy_MalformedFileOnlyBlocksAdministration (0.19s)
+    --- PASS: TestTierPolicy_MalformedFileOnlyBlocksAdministration/bad_tier (0.03s)
+    --- PASS: TestTierPolicy_MalformedFileOnlyBlocksAdministration/truncated (0.03s)
+    --- PASS: TestTierPolicy_MalformedFileOnlyBlocksAdministration/trailing_data (0.03s)
+    --- PASS: TestTierPolicy_MalformedFileOnlyBlocksAdministration/garbage (0.02s)
+    --- PASS: TestTierPolicy_MalformedFileOnlyBlocksAdministration/unknown_field (0.03s)
+    --- PASS: TestTierPolicy_MalformedFileOnlyBlocksAdministration/wrong_version (0.03s)
+    --- PASS: TestTierPolicy_MalformedFileOnlyBlocksAdministration/duplicate (0.03s)
+=== RUN   TestTierPolicy_MutationNeedsExclusiveStore
+--- PASS: TestTierPolicy_MutationNeedsExclusiveStore (0.02s)
+=== RUN   TestTierPolicy_HottestReferenceWins
+=== RUN   TestTierPolicy_HottestReferenceWins/current+history:_shared_hot,_history-only_cold
+=== RUN   TestTierPolicy_HottestReferenceWins/history+snapshot:_shared_warm
+=== RUN   TestTierPolicy_HottestReferenceWins/current_cold_by_prefix_+_snapshot_warm:_shared_warm
+=== RUN   TestTierPolicy_HottestReferenceWins/multipart+history:_shared_hot
+--- PASS: TestTierPolicy_HottestReferenceWins (0.07s)
+    --- PASS: TestTierPolicy_HottestReferenceWins/current+history:_shared_hot,_history-only_cold (0.02s)
+    --- PASS: TestTierPolicy_HottestReferenceWins/history+snapshot:_shared_warm (0.02s)
+    --- PASS: TestTierPolicy_HottestReferenceWins/current_cold_by_prefix_+_snapshot_warm:_shared_warm (0.02s)
+    --- PASS: TestTierPolicy_HottestReferenceWins/multipart+history:_shared_hot (0.02s)
+=== RUN   TestTierPolicy_DeletedBucketHistoryKeepsPolicy
+--- PASS: TestTierPolicy_DeletedBucketHistoryKeepsPolicy (0.01s)
+=== RUN   TestTierRebalance_DryRunThenApplyOnLooseChunks
+--- PASS: TestTierRebalance_DryRunThenApplyOnLooseChunks (0.42s)
+=== RUN   TestTierRebalance_WholePackMoveKeepsBytes
+--- PASS: TestTierRebalance_WholePackMoveKeepsBytes (0.04s)
+=== RUN   TestTierRebalance_MixedPacksAreRewritten
+--- PASS: TestTierRebalance_MixedPacksAreRewritten (0.09s)
+=== RUN   TestTierRebalance_MinMisplacedDefersCostlyRewrites
+--- PASS: TestTierRebalance_MinMisplacedDefersCostlyRewrites (0.09s)
+=== RUN   TestTierRebalance_DriftAndDuplicatesConverge
+--- PASS: TestTierRebalance_DriftAndDuplicatesConverge (0.12s)
+=== RUN   TestTierRebalance_HistoryPruneChangesTargets
+--- PASS: TestTierRebalance_HistoryPruneChangesTargets (0.06s)
+=== RUN   TestTierRebalance_RefusesUnsafeStates
+=== RUN   TestTierRebalance_RefusesUnsafeStates/invalid_live_set_blocks_apply,_dry-run_reports_it
+=== RUN   TestTierRebalance_RefusesUnsafeStates/tier_roots_fail_closed
+=== RUN   TestTierRebalance_RefusesUnsafeStates/corrupt_source_record_keeps_every_source
+--- PASS: TestTierRebalance_RefusesUnsafeStates (0.11s)
+    --- PASS: TestTierRebalance_RefusesUnsafeStates/invalid_live_set_blocks_apply,_dry-run_reports_it (0.04s)
+    --- PASS: TestTierRebalance_RefusesUnsafeStates/tier_roots_fail_closed (0.03s)
+    --- PASS: TestTierRebalance_RefusesUnsafeStates/corrupt_source_record_keeps_every_source (0.04s)
+=== RUN   TestTierRebalance_CrashPointsConverge
+=== RUN   TestTierRebalance_CrashPointsConverge/rebalance-before-stage#1_loose=false
+=== RUN   TestTierRebalance_CrashPointsConverge/pack-record-written#3_loose=false
+=== RUN   TestTierRebalance_CrashPointsConverge/pack-after-sync#1_loose=false
+=== RUN   TestTierRebalance_CrashPointsConverge/pack-validated#1_loose=false
+=== RUN   TestTierRebalance_CrashPointsConverge/pack-published#1_loose=false
+=== RUN   TestTierRebalance_CrashPointsConverge/rebalance-published#1_loose=false
+=== RUN   TestTierRebalance_CrashPointsConverge/before-pack-delete#1_loose=false
+=== RUN   TestTierRebalance_CrashPointsConverge/pack-deleted#1_loose=false
+=== RUN   TestTierRebalance_CrashPointsConverge/rebalance-done#1_loose=false
+=== RUN   TestTierRebalance_CrashPointsConverge/pack-record-written#2_loose=true
+=== RUN   TestTierRebalance_CrashPointsConverge/pack-validated#1_loose=true
+=== RUN   TestTierRebalance_CrashPointsConverge/pack-published#1_loose=true
+=== RUN   TestTierRebalance_CrashPointsConverge/before-loose-delete#1_loose=true
+=== RUN   TestTierRebalance_CrashPointsConverge/before-loose-delete#5_loose=true
+--- PASS: TestTierRebalance_CrashPointsConverge (1.27s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/rebalance-before-stage#1_loose=false (0.09s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/pack-record-written#3_loose=false (0.11s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/pack-after-sync#1_loose=false (0.10s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/pack-validated#1_loose=false (0.10s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/pack-published#1_loose=false (0.10s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/rebalance-published#1_loose=false (0.11s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/before-pack-delete#1_loose=false (0.09s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/pack-deleted#1_loose=false (0.10s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/rebalance-done#1_loose=false (0.10s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/pack-record-written#2_loose=true (0.07s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/pack-validated#1_loose=true (0.07s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/pack-published#1_loose=true (0.07s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/before-loose-delete#1_loose=true (0.07s)
+    --- PASS: TestTierRebalance_CrashPointsConverge/before-loose-delete#5_loose=true (0.08s)
+=== RUN   TestTierRebalance_WholeMoveCrashConverges
+=== RUN   TestTierRebalance_WholeMoveCrashConverges/move-validated
+=== RUN   TestTierRebalance_WholeMoveCrashConverges/move-after-rename
+=== RUN   TestTierRebalance_WholeMoveCrashConverges/move-before-delete
+=== RUN   TestTierRebalance_WholeMoveCrashConverges/move-after-delete
+--- PASS: TestTierRebalance_WholeMoveCrashConverges (0.11s)
+    --- PASS: TestTierRebalance_WholeMoveCrashConverges/move-validated (0.03s)
+    --- PASS: TestTierRebalance_WholeMoveCrashConverges/move-after-rename (0.03s)
+    --- PASS: TestTierRebalance_WholeMoveCrashConverges/move-before-delete (0.03s)
+    --- PASS: TestTierRebalance_WholeMoveCrashConverges/move-after-delete (0.02s)
+=== RUN   TestTierRebalance_MultipartRootsStaySafe
+--- PASS: TestTierRebalance_MultipartRootsStaySafe (0.03s)
+=== RUN   TestTierRebalance_SharedCheckpointBlocksStayHot
+--- PASS: TestTierRebalance_SharedCheckpointBlocksStayHot (0.06s)
+=== RUN   TestTierRebalance_CLI
+--- PASS: TestTierRebalance_CLI (18.47s)
+=== RUN   TestLocality_RebalanceSplitKeepsSourceOrderPerTier
+--- PASS: TestLocality_RebalanceSplitKeepsSourceOrderPerTier (0.00s)
+=== RUN   TestDirectPackLife_TierRebalanceBundlesAndLogicalHistoryUnchanged
+--- PASS: TestDirectPackLife_TierRebalanceBundlesAndLogicalHistoryUnchanged (0.19s)
+PASS
