@@ -1,0 +1,28 @@
+=== RUN   TestMA654CleanWorkerScratch
+=== RUN   TestMA654CleanWorkerScratch/8
+    ma654_clean_linux_test.go:47: MA654 packs=8 bytes=8687772 GET=8 allocated=53675592 objects=6891 ns=159996156 inuse=38838272 exact=true
+    ma654_clean_linux_test.go:47: MA654 packs=8 bytes=8687772 GET=8 allocated=17488600 objects=2905 ns=65257090 inuse=49831936 exact=true
+    ma654_clean_linux_test.go:47: MA654 packs=8 bytes=8687772 GET=8 allocated=11922096 objects=2910 ns=50910550 inuse=40099840 exact=true
+    ma654_clean_linux_test.go:47: MA654 packs=8 bytes=8687772 GET=8 allocated=21988208 objects=2961 ns=65579801 inuse=37076992 exact=true
+    ma654_clean_linux_test.go:47: MA654 packs=8 bytes=8687772 GET=8 allocated=13547712 objects=2899 ns=49281744 inuse=43057152 exact=true
+=== RUN   TestMA654CleanWorkerScratch/24
+    ma654_clean_linux_test.go:47: MA654 packs=24 bytes=25556529 GET=24 allocated=125909072 objects=19876 ns=438482463 inuse=82567168 exact=true
+    ma654_clean_linux_test.go:47: MA654 packs=24 bytes=25556529 GET=24 allocated=63285816 objects=8845 ns=184249604 inuse=89088000 exact=true
+    ma654_clean_linux_test.go:47: MA654 packs=24 bytes=25556529 GET=24 allocated=46087120 objects=8774 ns=172630771 inuse=116416512 exact=true
+    ma654_clean_linux_test.go:47: MA654 packs=24 bytes=25556529 GET=24 allocated=39270800 objects=8777 ns=165165198 inuse=75063296 exact=true
+    ma654_clean_linux_test.go:47: MA654 packs=24 bytes=25556529 GET=24 allocated=40429032 objects=8830 ns=428878829 inuse=110772224 exact=true
+=== RUN   TestMA654CleanWorkerScratch/64
+    ma654_clean_linux_test.go:47: MA654 packs=64 bytes=66781244 GET=64 allocated=284650040 objects=51128 ns=1344348173 inuse=191938560 exact=true
+    ma654_clean_linux_test.go:47: MA654 packs=64 bytes=66781244 GET=64 allocated=136922824 objects=23777 ns=598699947 inuse=178577408 exact=true
+    ma654_clean_linux_test.go:47: MA654 packs=64 bytes=66781244 GET=64 allocated=121648272 objects=23604 ns=485805811 inuse=179290112 exact=true
+    ma654_clean_linux_test.go:47: MA654 packs=64 bytes=66781244 GET=64 allocated=135333856 objects=23651 ns=513984959 inuse=192430080 exact=true
+    ma654_clean_linux_test.go:47: MA654 packs=64 bytes=66781244 GET=64 allocated=132768368 objects=23636 ns=685505833 inuse=192512000 exact=true
+--- PASS: TestMA654CleanWorkerScratch (24.40s)
+    --- PASS: TestMA654CleanWorkerScratch/8 (2.16s)
+    --- PASS: TestMA654CleanWorkerScratch/24 (6.13s)
+    --- PASS: TestMA654CleanWorkerScratch/64 (16.11s)
+=== RUN   TestDF55DeepVerifySeedsDiskCache
+    zeros3_df55_remote_test.go:164: 6 packs, 6750426 bytes: 18 GETs (6875776 bytes), 434 disk hits
+--- PASS: TestDF55DeepVerifySeedsDiskCache (1.58s)
+PASS
+ok  	zeros3	27.024s
