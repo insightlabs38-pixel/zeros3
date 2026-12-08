@@ -570,3 +570,6 @@ LR317	RUN	Hash dir layout actual block pricing and path reads on ext4; flat A/A 
 MA650	DF55_SCREEN	54 exact native fixtures; 4096-file first eviction 411->1 ReadDir, 1.60m->4097 visits, 270–294 ms->2.10–2.13 ms; qualifying.
 LR317	CLOSE_NO_BENEFIT	Flat A/A matched exact bytes; 16-way 24k adds 9% directory blocks without stable scan/lookup win.
 MA651	PLAN	DF55 proveRemotePacks then checkChunksProven redundantly schedules already-proved digests; exact all-remote/mixed tests.
+MA649	DF55_DRY_EXACT	1440 matching dry reports; combined 8.36–11.06% fewer allocs; unlike DF51 overlay latest A/A clears; pending live apply.
+MA650	DF55_VERIFY_GATE	Added exact native Verify(true) under pressure with 1024 actual persistent seed files.
+LR318	PLAN	Native ablation of persistent seed admission while retaining proof, warmed foreground read and physical budgets.

@@ -1,0 +1,11 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -46379,7 +46379,7 @@
+ 	st := s.packSnap()
+ 	owners := map[int32]map[string]struct{}{}
+ 	rr, err := s.computeReachabilityObserved(false, func(scope rootScope, bucket, key string, chunks []chunkRef) {
+-		root := fmt.Sprint(scope) + "\x00" + bucket + "\x00" + key
++		root := scope.String() + "\x00" + bucket + "\x00" + key
+ 		for _, c := range chunks {
+ 			sum, err := decodeHexSHA256(c.SHA256)
+ 			if err != nil {
