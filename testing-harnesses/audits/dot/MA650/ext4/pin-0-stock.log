@@ -1,0 +1,34 @@
+=== RUN   TestMA650ReopenedEviction
+=== RUN   TestMA650ReopenedEviction/128
+    ma650_native_linux_test.go:88: MA650 entries=128 removed=14 scans=14 visits=1715 elapsedNS=1714422 bytes=234296 objects=3684 used=2351112 physical=2355200 exact=true
+=== RUN   TestMA650ReopenedEviction/1024
+    ma650_native_linux_test.go:88: MA650 entries=1024 removed=104 scans=104 visits=101244 elapsedNS=43218735 bytes=11937272 objects=204594 used=18857992 physical=18862080 exact=true
+=== RUN   TestMA650ReopenedEviction/4096
+    ma650_native_linux_test.go:88: MA650 entries=4096 removed=411 scans=411 visits=1599612 elapsedNS=928216656 bytes=227072952 objects=3209278 used=75485192 physical=75489280 exact=true
+--- PASS: TestMA650ReopenedEviction (1.72s)
+    --- PASS: TestMA650ReopenedEviction/128 (0.03s)
+    --- PASS: TestMA650ReopenedEviction/1024 (0.16s)
+    --- PASS: TestMA650ReopenedEviction/4096 (1.52s)
+=== RUN   TestMA650ReopenedEviction
+=== RUN   TestMA650ReopenedEviction/128
+    ma650_native_linux_test.go:88: MA650 entries=128 removed=14 scans=14 visits=1715 elapsedNS=1058522 bytes=234296 objects=3684 used=2351112 physical=2355200 exact=true
+=== RUN   TestMA650ReopenedEviction/1024
+    ma650_native_linux_test.go:88: MA650 entries=1024 removed=104 scans=104 visits=101244 elapsedNS=48375476 bytes=11937272 objects=204594 used=18857992 physical=18862080 exact=true
+=== RUN   TestMA650ReopenedEviction/4096
+    ma650_native_linux_test.go:88: MA650 entries=4096 removed=411 scans=411 visits=1599612 elapsedNS=1098913503 bytes=227073088 objects=3209280 used=75485192 physical=75489280 exact=true
+--- PASS: TestMA650ReopenedEviction (1.57s)
+    --- PASS: TestMA650ReopenedEviction/128 (0.02s)
+    --- PASS: TestMA650ReopenedEviction/1024 (0.15s)
+    --- PASS: TestMA650ReopenedEviction/4096 (1.39s)
+=== RUN   TestMA650ReopenedEviction
+=== RUN   TestMA650ReopenedEviction/128
+    ma650_native_linux_test.go:88: MA650 entries=128 removed=14 scans=14 visits=1715 elapsedNS=3364822 bytes=234296 objects=3684 used=2351112 physical=2355200 exact=true
+=== RUN   TestMA650ReopenedEviction/1024
+    ma650_native_linux_test.go:88: MA650 entries=1024 removed=104 scans=104 visits=101244 elapsedNS=43074874 bytes=11945488 objects=204596 used=18857992 physical=18862080 exact=true
+=== RUN   TestMA650ReopenedEviction/4096
+    ma650_native_linux_test.go:88: MA650 entries=4096 removed=411 scans=411 visits=1599612 elapsedNS=821436929 bytes=227073088 objects=3209280 used=75485192 physical=75489280 exact=true
+--- PASS: TestMA650ReopenedEviction (1.24s)
+    --- PASS: TestMA650ReopenedEviction/128 (0.02s)
+    --- PASS: TestMA650ReopenedEviction/1024 (0.14s)
+    --- PASS: TestMA650ReopenedEviction/4096 (1.08s)
+PASS
