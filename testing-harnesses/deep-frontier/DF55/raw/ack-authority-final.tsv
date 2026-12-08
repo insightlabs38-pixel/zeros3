@@ -1,0 +1,2 @@
+prior-failure	TestFB03_ConcurrentSinksLinearizable	hook-lane flake "chunk ... not readable outside the retired packs": DF55 same-batch under ZEROS3_G1_RETIRE_ALL=1 + 4-way load DF54 6/20 vs final 8/20 (raw/flakes/hook-df46-fb03.txt); DF53/DF54 recorded the same signature
+prior-failure	TestDF46ColdCarryRefusesDamage	hook-lane flake "intact dictionary not kept": DF55 same-batch under ZEROS3_G1_RETIRE_ALL=1 + 4-way load DF54 1/20 vs final 1/20 (raw/flakes/hook-df46-fb03.txt); passed in the DF55 authority run on engine a3d9dfa2

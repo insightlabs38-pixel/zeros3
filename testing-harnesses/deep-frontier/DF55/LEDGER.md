@@ -106,3 +106,8 @@
   heap fault; raw/qual-attempt3-run1); same command with Q_ACK=raw/ack-qual.tsv (one prior-failure, evidence raw/flakes): PASS 2343 =
   2095 pass + 248 skip (raw/qual); +21 vs DF54 baseline, none removed, no PASS->SKIP; costs refreshed. Authority next. (lease until 2026-12-08T12:08:14Z)
 - 2026-12-08T11:29:26Z heartbeat: authority on final engine running (lease until 2026-12-08T12:14:26Z)
+- 2026-12-08T11:49:57Z authority on final engine 7d13ee64 (test binary 6f11e545): run 1 hook 1984 + 237 + 2 fail (TestFB03_ConcurrentSinksLinearizable
+  "not readable outside the retired packs"; TestDF46ColdCarryRefusesDamage "intact dictionary not kept"; raw/authority-attempt3-run1),
+  native 109 + 11. Same-batch hook evidence (raw/flakes/hook-df46-fb03.txt, ZEROS3_G1_RETIRE_ALL=1, 4-way, 20 each): FB03 DF54 6/20
+  vs final 8/20, DF46 DF54 1/20 vs final 1/20. Same command with Q_ACK=raw/ack-authority-final.tsv (two prior-failure): PASS hook 1986
+  + 237, native 109 + 11. G1 ledger (both evidence files) exit 0. Targeted race next. (lease until 2026-12-08T12:34:57Z)
