@@ -10,3 +10,4 @@
 - 2026-12-08T00:29:36Z Phase A: synth 10k x 1 KiB after maint 8.45 MB, framing 1.92 MB (22.7%); heartbeat (lease until 2026-12-08T01:14:36Z)
 - 2026-12-08T00:37:43Z heartbeat: pack format 2 (16 B record header) implementation in progress (lease until 2026-12-08T01:22:43Z)
 - 2026-12-08T00:50:29Z checkpoint: pack format 2 native (engine 5932a586), fast PASS; full suite discovery next (lease until 2026-12-08T01:35:29Z)
+- 2026-12-08T01:12:44Z checkpoint: explicit per-store admission (new stores, repack -pack-format 2), estimates, migration crash matrix (15 SIGKILL cuts), remote stub format; engine b79f37c7 (lease until 2026-12-08T01:57:44Z)

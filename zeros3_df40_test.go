@@ -631,6 +631,7 @@ func TestDF40Compat(t *testing.T) {
 	if testing.Short() {
 		t.Skip("builds historical binaries")
 	}
+	t.Setenv("ZEROS3_PACK_FORMAT", "1") // DF52: the cells test DF40's fences; pack format 2 is DF52's (TestDF52OldBuildRefuses)
 	df39 := buildBinaryAt(t, "a87a40f288f58495b4ec8049522ff31cd2fb4d43")
 	prefeature := buildOldBinary(t)
 	type cell struct {
@@ -1157,4 +1158,5 @@ func df40LegacyForms(t *testing.T, why string) {
 	}
 	t.Setenv("ZEROS3_JOURNAL_COMPACT", "off")
 	t.Setenv("ZEROS3_MANIFEST_BINARY", "off")
+	t.Setenv("ZEROS3_PACK_FORMAT", "1") // DF52: pack format 2 (packhdr2) is likewise a form older builds refuse
 }

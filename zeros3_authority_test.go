@@ -559,6 +559,10 @@ func TestAuthHelperProcess(t *testing.T) {
 		if _, err := repackStore(dir, repackOptions{TargetBytes: defaultPackTargetBytes, MaxLivePercent: 100, Compress: true}); err != nil {
 			t.Fatal(err)
 		}
+	case "df52migrate": // DF52: pack format 2 migration, small replacement packs
+		if _, err := repackStore(dir, repackOptions{TargetBytes: 24 << 10, MaxLivePercent: 0, Compress: true, PackFormat: 2}); err != nil {
+			t.Fatal(err)
+		}
 	case "gc":
 		if _, err := gcCollect(dir, true); err != nil {
 			t.Fatal(err)

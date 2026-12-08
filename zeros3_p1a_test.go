@@ -279,8 +279,8 @@ func TestP1A_VerifyPackExactEquivalentToFull(t *testing.T) {
 		pos = append(pos, i)
 	}
 	for _, e := range entries {
-		hdr := int(e.off) - packRecordHeaderSize
-		for j := 0; j < packRecordHeaderSize; j++ {
+		hdr := int(e.off) - int(e.recHdr()) // DF52: 16 B in format 2, 44 B in format 1
+		for j := 0; j < int(e.recHdr()); j++ {
 			pos = append(pos, hdr+j)
 		}
 		pos = append(pos, int(e.off), int(e.off)+int(e.stored)/2, int(e.off)+int(e.stored)-1)
