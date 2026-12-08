@@ -136,16 +136,16 @@ import (
 //    64746    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //    83997    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
 //    95367    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   102097    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   103022    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   104154    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   105330    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   106274    Verified decoded-window cache (B9)
-//   108560    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   109850    Windowed and estimated similarity deltas (extracted dcore)
-//   111931    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   120047    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   126319    CLI dispatch, HTTP server/startup, and main
+//   102264    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   103364    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   104496    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   105672    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   106616    Verified decoded-window cache (B9)
+//   108902    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   110192    Windowed and estimated similarity deltas (extracted dcore)
+//   112273    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   120389    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   126661    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -100587,17 +100587,17 @@ type rgPlanCache struct {
 //
 // BEGIN rgProducerSums
 var rgProducerSums = map[byte]string{
-	'C': "e281f9f1fb972e00f0febffe9c30caf9a0255268de4ca41b09bc349c5907256f",
-	'D': "e185dc3f72c1c33416b75f8cb2c9a3ce1eb5cdecb0051ca12bc2bedc72a1100f",
-	'E': "e185dc3f72c1c33416b75f8cb2c9a3ce1eb5cdecb0051ca12bc2bedc72a1100f",
+	'C': "dfa0a338dac0c6870ff7924f498b08039570985382a14e6f518529518f9a77be",
+	'D': "c5f2db55cb702eb27432baaa6fc881944b5057d3432b4b2af12ea8c2e097f637",
+	'E': "c5f2db55cb702eb27432baaa6fc881944b5057d3432b4b2af12ea8c2e097f637",
 	'F': "",
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "319b2ff6c0ac9fd64a1d7a336bc6be196416b71fe8b4a7a1d0eded7cea35c149",
-	'P': "319b2ff6c0ac9fd64a1d7a336bc6be196416b71fe8b4a7a1d0eded7cea35c149",
-	'R': "7bff947689518612d287869fcb2eb2ee042ec5d1e965d5975bbb25a721a9ca47",
-	'S': "4c0a2fd1362c74219f1b69d38c99db2b6d6634775c69893d38c54031a9b0120d",
+	'O': "88dbbdef4d6b9f103b3241bd54d833e80eb517ff1c1ac57f9d502c12214ab7c7",
+	'P': "88dbbdef4d6b9f103b3241bd54d833e80eb517ff1c1ac57f9d502c12214ab7c7",
+	'R': "2a0e74e62ceb332ec670bd7f2025cc0e82cc14d6bb39e7d9470d81f9f6b73023",
+	'S': "7a69ee1bafe5470185b7059e3d1f7330ace4754a70a265ef837ce28d305af055",
 }
 
 // END rgProducerSums
@@ -100606,7 +100606,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "2565a16894e9f67113867fe504f2b1e5fd5286e101abfab8c285bee1bcca2d4a"
+const rgProducerSource = "1b4b1c22f0d1bc53cccfdc4dc64425d3c911a441c835b93984f6e5b87582ccd4"
 
 // END rgProducerSource
 
