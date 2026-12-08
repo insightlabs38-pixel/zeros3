@@ -1,0 +1,3 @@
+# MA696: authentic same-key old/new values and exact chronological reads
+
+Eight matching complete/scoped optimizer lifecycle cells passed, preserving the MA694 final and retained key identities within each family/matched build. Successful native renames produced same-key old/new E frames in all four families and an R pair in Vue core. Each original frame and new frame is checked natively for the surrounding run; LR355 additionally checks CRC-32C and exact embedded identity for the two frames it uses per chosen pair. Trace receipts count actual successful cache reads from packed vs loose code paths, separated by scoped, first post-prune and warm. Keep native captures local only; code and trace counts reproduce them.

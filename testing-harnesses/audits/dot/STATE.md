@@ -1,5 +1,6 @@
 # Audit checkpoint
-- Status active; owner 5eced915-f85b-414f-b053-88a1e9284d20; heartbeat 2026-12-08T23:05:05Z; lease until 2026-12-08T23:50:05Z.
-- Engine pin: closed DF55 32b1e8b7d51b6054752a5f858e02a30b01f0fd28. DF56 still active at 98b141bf09bff784c9c62e37e67d803959f483f7; read only.
-- Current focused recommendation: [MA675](MA675/SELECTED.md). [MA688](MA688/ALTERNATIVE.md) is a qualified alternative for an intentional cache refresh. Both patches stay on the audit branch.
-- Scratch packed cache: [LR351](LR351/RESULT.md) confirms competing-writer arbitration. [MA690](MA690/RESULT.md) demonstrates exact output and space savings but a material warm regression. [MA691](MA691/PLAN.md) is running to resolve whether path presence or packed transport caused it.
+- Status active; owner 5eced915-f85b-414f-b053-88a1e9284d20; heartbeat 2026-12-08T23:15:46Z; lease until 2026-12-09T00:00:46Z.
+- Engine pin: closed DF55 32b1e8b7d51b6054752a5f858e02a30b01f0fd28. DF56 active at 66edda87422b17d7cecef663b487459395187363; protected branches remain read only.
+- Focused [MA675](MA675/SELECTED.md) recommendation stands. [MA688](MA688/ALTERNATIVE.md) only for an intentional cache refresh.
+- [MA695](MA695/RESULT.md): real split optimizer lifecycle exact; [LR355](LR355/RESULT.md): scratch process-cut replacement; [LR357](LR357/RESULT.md): true staged physical cap; [LR358](LR358/RESULT.md): P+D grouping clears only scoped development gate.
+- Next: [LR359](LR359/PLAN.md) unchanged external-family qualification, [MA697](MA697/PLAN.md) exact source parameter hashing audit. Neither changes official engine source.

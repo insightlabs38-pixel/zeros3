@@ -1,0 +1,7 @@
+# LR355: same-key replace and tombstone are process-cut exact in scratch
+
+Five authentic native old/new frame pairs: E for Babel, Svelte, TypeBox, Vue core and R for Vue core. All have matching full embedded keys, valid native CRC-32C and differing bytes. Prior value begins in an immutable scratch pack; each new publish receives a generation-specific incarnation, not a reused file name. A hash-bound CURRENT publication selects exact contents, or a tombstone, and does not infer fallback from presence of an older physical frame.
+
+60 actual writer SIGKILL cutpoints (eight at put and four at retire across five), plus 10 complete writer controls, all checked by reopening metadata and bytes. Before publish, exact older incarnation remains selected; after process-observed rename, new or absent selection is exact. Five groups also confirmed stale writer rejection, a later second incarnation without precommit visibility, and refusal to resurrect an older packed frame on missing/corrupt newer contents or malformed CURRENT. Actual bytes of prior physical file are checked across cuts. Manifest file 150–220 logical bytes, 4 KiB blocks per key in this unbatched prototype; production design must avoid one manifest/fsync per entry, especially TypeBox.
+
+No physical power-loss, multi-key atomicity, cache-pressure or true engine integration claim. Existing LR351 writer arbitration and LR348 lease proofs are separate. Next design should batch ordered overrides behind one generation and charge peak footprint.
