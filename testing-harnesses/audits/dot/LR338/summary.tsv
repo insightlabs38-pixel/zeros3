@@ -1,0 +1,13 @@
+family	mode	deltas	before	after	signed50us	post50us	optimize_ns	plan_repeats_equal	retention_floor_met
+typebox	replan	100..100	421888..425984	409600..413696	727..1010	937..1009	1224533462..1868465571	True	False
+typebox	read	2..2	454656..454656	385024..385024	534..883	415..571	1044765095..1916037102	True	True
+typebox	survivor	100..100	425984..425984	405504..405504	919..1259	822..1248	1191943228..1243732964	True	True
+typebox	both	2..2	454656..454656	385024..385024	443..1092	904..973	1059204776..1379956908	True	True
+# TypeBox reductions only if both timings beat both archive replicates signed50us ('read', False) ('survivor', False) ('both', False)
+# TypeBox reductions only if both timings beat both archive replicates post50us ('read', True) ('survivor', False) ('both', False)
+vuecore	replan	27..27	286720..286720	278528..278528	1356..1392	1178..1276	710213913..759515478	True	True
+vuecore	read	22..22	335872..335872	278528..278528	1338..1586	1259..1320	754751745..803845676	True	True
+vuecore	survivor	27..27	286720..286720	278528..278528	1176..1477	1285..1313	709865070..1037077255	True	True
+vuecore	both	22..22	335872..335872	278528..278528	1211..1242	1245..1296	1013841605..1033631966	True	True
+# Vue first-read trade signed50us ('read', False) ('survivor', False) ('both', True)
+# Vue first-read trade post50us ('read', False) ('survivor', False) ('both', False)
