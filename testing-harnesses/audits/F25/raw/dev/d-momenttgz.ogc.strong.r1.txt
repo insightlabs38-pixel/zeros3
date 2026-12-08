@@ -1,0 +1,22 @@
+F25STAGE	put	cpu=0.047	wall=0.052	keys=1	versions=11	logical=6778296	distinct=11
+F25STAGE	optimize	cpu=26.336	wall=10.074	applied=16	failed=0	written=168395	policy=strong
+F25STAGE	maint	cpu=0.022	wall=0.018
+F25STAGE	cold	cpu=1.577	wall=0.912
+F25ROW	role=cdc	n=21	stored=1245245	logical=1245245	phys=1246673	cold_stored=1245245
+F25ROW	role=delta	n=22	stored=168395	logical=168395	phys=169891	cold_stored=168395
+F25ROW	role=other	n=13	stored=147089	logical=530759	phys=147973	cold_stored=140614
+F25ROW	role=pin	n=68	stored=738004	logical=7367317	phys=742628	cold_stored=738004
+F25ROW	role=rep	n=656	stored=145045	logical=147926	phys=189653	cold_stored=145045
+F25ROW	role=packframe	file=2497058	records=2496818	frame=240	alloc=2502656
+F25ROW	role=file:FORMAT.json	size=400	alloc=4096
+F25ROW	role=file:LOCK	size=0	alloc=0
+F25ROW	role=file:TIER_POLICY.json	size=163	alloc=4096
+F25ROW	role=file:bodies	size=7905	alloc=73728
+F25ROW	role=file:journal	size=7367	alloc=12288
+F25ROW	role=file:plan-cache	size=794987	alloc=913408
+F25ROW	role=file:segments.lock	size=0	alloc=0
+F25ROW	role=file:tiers	size=208	alloc=8192
+F25TOTAL	file=3308088	alloc=3518464	forms=map[delta:7 pin:2 rep:9]
+F25CHECK	reads=11	exact=11	verify_deep=ok	heap_sys=892108800
+PASS
+F25RU	wall=13.804	user=30.717	sys=2.670	maxrss_kib=897220	exit=0
