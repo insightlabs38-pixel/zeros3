@@ -86,3 +86,4 @@
   unchanged), cross-binary rewrite (above).
 - Duet at close: audit/df-f7-f14 50ec6ae2 (F24 close LIMITED), unchanged since claim; nothing imported.
   main 2ac9caba untouched.
+- 2026-12-08T00:14:54Z close: DF51_PARTIAL (lease released)
