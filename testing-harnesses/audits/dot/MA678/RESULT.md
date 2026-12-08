@@ -1,0 +1,2 @@
+# MA678: actual plan-cache block receipts
+DF55 generated the same graph digest with and without cache. All captured native frames passed identity and CRC checks (1,212 TypeBox, 217 Vue runtime, 75 Babel, 262 Svelte). On ext4 those files allocated 5,042,176 / 1,388,544 / 348,160 / 1,085,440 bytes, versus encoded 790,595 / 674,698 / 93,001 / 186,278 bytes. These are actual files and kernel st_blocks; individual raw frames are intentionally not published. Reproduce from the exact pinned LR337 and LR339 corpora. MA678 did not change the engine.
