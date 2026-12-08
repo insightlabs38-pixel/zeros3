@@ -1,0 +1,27 @@
+=== RUN   TestMA651ExactNativeSchedule
+=== RUN   TestMA651ExactNativeSchedule/cold-8
+=== RUN   TestMA651ExactNativeSchedule/cold-8/hot-0
+    ma651_linux_test.go:71: MA651 cold=8 hot=0 refs=135 pending=0 visits=0 packs=8 GETs=8 remoteBytes=8687772 scheduleNS=[391 461 491 510] checkNS=[20503145 25599944 27657477 76304197] exact=true
+=== RUN   TestMA651ExactNativeSchedule/cold-8/hot-4
+    ma651_linux_test.go:71: MA651 cold=8 hot=4 refs=206 pending=71 visits=71 packs=8 GETs=8 remoteBytes=8687772 scheduleNS=[13189 13270 13891 15403] checkNS=[23975208 25952021 26829967 40290268] exact=true
+=== RUN   TestMA651ExactNativeSchedule/cold-24
+=== RUN   TestMA651ExactNativeSchedule/cold-24/hot-0
+    ma651_linux_test.go:71: MA651 cold=24 hot=0 refs=408 pending=0 visits=0 packs=24 GETs=24 remoteBytes=25556529 scheduleNS=[491 521 611 741] checkNS=[65039667 65993987 82553353 100612456] exact=true
+=== RUN   TestMA651ExactNativeSchedule/cold-24/hot-4
+    ma651_linux_test.go:71: MA651 cold=24 hot=4 refs=479 pending=71 visits=71 packs=24 GETs=24 remoteBytes=25556529 scheduleNS=[12799 13630 14091 14992] checkNS=[65088129 65881227 67070841 115052004] exact=true
+=== RUN   TestMA651ExactNativeSchedule/cold-64
+=== RUN   TestMA651ExactNativeSchedule/cold-64/hot-0
+    ma651_linux_test.go:71: MA651 cold=64 hot=0 refs=1022 pending=0 visits=0 packs=64 GETs=64 remoteBytes=66781244 scheduleNS=[952 971 981 1002] checkNS=[160554619 166908998 200166649 270151875] exact=true
+=== RUN   TestMA651ExactNativeSchedule/cold-64/hot-4
+    ma651_linux_test.go:71: MA651 cold=64 hot=4 refs=1093 pending=71 visits=71 packs=64 GETs=64 remoteBytes=66781244 scheduleNS=[14772 15663 31387 39939] checkNS=[197125755 206567914 300566692 445064163] exact=true
+--- PASS: TestMA651ExactNativeSchedule (9.63s)
+    --- PASS: TestMA651ExactNativeSchedule/cold-8 (1.26s)
+        --- PASS: TestMA651ExactNativeSchedule/cold-8/hot-0 (0.86s)
+        --- PASS: TestMA651ExactNativeSchedule/cold-8/hot-4 (0.41s)
+    --- PASS: TestMA651ExactNativeSchedule/cold-24 (2.26s)
+        --- PASS: TestMA651ExactNativeSchedule/cold-24/hot-0 (1.00s)
+        --- PASS: TestMA651ExactNativeSchedule/cold-24/hot-4 (1.26s)
+    --- PASS: TestMA651ExactNativeSchedule/cold-64 (6.11s)
+        --- PASS: TestMA651ExactNativeSchedule/cold-64/hot-0 (2.91s)
+        --- PASS: TestMA651ExactNativeSchedule/cold-64/hot-4 (3.20s)
+PASS
