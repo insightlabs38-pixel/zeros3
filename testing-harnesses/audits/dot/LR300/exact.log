@@ -1,0 +1,48 @@
+=== RUN   TestLR300ExtractNativeRetentionRows
+=== RUN   TestLR300ExtractNativeRetentionRows/curl
+    lr300_native_rows_linux_test.go:311: LR297F family=curl files=456 updates=1120 chunks=1233
+    lr300_native_rows_linux_test.go:135: LR297 order=arrival stage=0 packs=58 ingest=27596259 dead=0 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr300_native_rows_linux_test.go:135: LR297 order=birth stage=0 packs=59 ingest=27596339 dead=0 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr300_native_rows_linux_test.go:135: LR297 order=oracle stage=0 packs=59 ingest=27596339 dead=0 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr300_native_rows_linux_test.go:135: LR297 order=arrival stage=1 packs=58 ingest=27596259 dead=0 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr300_native_rows_linux_test.go:135: LR297 order=birth stage=1 packs=59 ingest=27596339 dead=0 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr300_native_rows_linux_test.go:135: LR297 order=oracle stage=1 packs=59 ingest=27596339 dead=0 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr300_native_rows_linux_test.go:135: LR297 order=arrival stage=2 packs=58 ingest=27596259 dead=5756117 payload4=5132288 payload16=3555328 eligible=13 reclaim=5542117 carry=858582 reclaim8=3615193 carry8=363520
+    lr300_native_rows_linux_test.go:135: LR297 order=birth stage=2 packs=59 ingest=27596339 dead=5756117 payload4=5132288 payload16=3555328 eligible=14 reclaim=5770885 carry=931196 reclaim8=3615193 carry8=363520
+    lr300_native_rows_linux_test.go:135: LR297 order=oracle stage=2 packs=59 ingest=27596339 dead=5756117 payload4=5107712 payload16=3506176 eligible=13 reclaim=5771845 carry=0 reclaim8=4025115 carry8=0
+    lr300_native_rows_linux_test.go:135: LR297 order=arrival stage=3 packs=58 ingest=27596259 dead=12453094 payload4=10805248 payload16=7307264 eligible=29 reclaim=12263062 carry=1680489 reclaim8=3871613 carry8=171315
+    lr300_native_rows_linux_test.go:135: LR297 order=birth stage=3 packs=59 ingest=27596339 dead=12453094 payload4=10805248 payload16=7307264 eligible=31 reclaim=12491830 carry=1768639 reclaim8=3871613 carry8=171315
+    lr300_native_rows_linux_test.go:135: LR297 order=oracle stage=3 packs=59 ingest=27596339 dead=12453094 payload4=10780672 payload16=7225344 eligible=27 reclaim=12493750 carry=0 reclaim8=4147914 carry8=0
+=== RUN   TestLR300ExtractNativeRetentionRows/nginx
+    lr300_native_rows_linux_test.go:311: LR297F family=nginx files=406 updates=432 chunks=440
+    lr300_native_rows_linux_test.go:135: LR297 order=arrival stage=0 packs=15 ingest=7278762 dead=0 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr300_native_rows_linux_test.go:135: LR297 order=birth stage=0 packs=17 ingest=7278922 dead=0 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr300_native_rows_linux_test.go:135: LR297 order=oracle stage=0 packs=17 ingest=7278922 dead=0 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr300_native_rows_linux_test.go:135: LR297 order=arrival stage=1 packs=15 ingest=7278762 dead=0 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr300_native_rows_linux_test.go:135: LR297 order=birth stage=1 packs=17 ingest=7278922 dead=0 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr300_native_rows_linux_test.go:135: LR297 order=oracle stage=1 packs=17 ingest=7278922 dead=0 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr300_native_rows_linux_test.go:135: LR297 order=arrival stage=2 packs=15 ingest=7278762 dead=476 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr300_native_rows_linux_test.go:135: LR297 order=birth stage=2 packs=17 ingest=7278922 dead=476 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr300_native_rows_linux_test.go:135: LR297 order=oracle stage=2 packs=17 ingest=7278922 dead=476 payload4=0 payload16=0 eligible=1 reclaim=652 carry=0 reclaim8=652 carry8=0
+    lr300_native_rows_linux_test.go:135: LR297 order=arrival stage=3 packs=15 ingest=7278762 dead=206450 payload4=192512 payload16=163840 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr300_native_rows_linux_test.go:135: LR297 order=birth stage=3 packs=17 ingest=7278922 dead=206450 payload4=192512 payload16=163840 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr300_native_rows_linux_test.go:135: LR297 order=oracle stage=3 packs=17 ingest=7278922 dead=206450 payload4=192512 payload16=147456 eligible=2 reclaim=207090 carry=0 reclaim8=207090 carry8=0
+=== RUN   TestLR300ExtractNativeRetentionRows/jq
+    lr300_native_rows_linux_test.go:311: LR297F family=jq files=45 updates=98 chunks=110
+    lr300_native_rows_linux_test.go:135: LR297 order=arrival stage=0 packs=5 ingest=2147960 dead=0 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr300_native_rows_linux_test.go:135: LR297 order=birth stage=0 packs=7 ingest=2148120 dead=0 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr300_native_rows_linux_test.go:135: LR297 order=oracle stage=0 packs=6 ingest=2148040 dead=0 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr300_native_rows_linux_test.go:135: LR297 order=arrival stage=1 packs=5 ingest=2147960 dead=0 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr300_native_rows_linux_test.go:135: LR297 order=birth stage=1 packs=7 ingest=2148120 dead=0 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr300_native_rows_linux_test.go:135: LR297 order=oracle stage=1 packs=6 ingest=2148040 dead=0 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr300_native_rows_linux_test.go:135: LR297 order=arrival stage=2 packs=5 ingest=2147960 dead=66729 payload4=49152 payload16=16384 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr300_native_rows_linux_test.go:135: LR297 order=birth stage=2 packs=7 ingest=2148120 dead=66729 payload4=53248 payload16=16384 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr300_native_rows_linux_test.go:135: LR297 order=oracle stage=2 packs=6 ingest=2148040 dead=66729 payload4=53248 payload16=16384 eligible=1 reclaim=67097 carry=0 reclaim8=67097 carry8=0
+    lr300_native_rows_linux_test.go:135: LR297 order=arrival stage=3 packs=5 ingest=2147960 dead=615117 payload4=516096 payload16=294912 eligible=2 reclaim=590898 carry=447071 reclaim8=590898 carry8=447071
+    lr300_native_rows_linux_test.go:135: LR297 order=birth stage=3 packs=7 ingest=2148120 dead=615117 payload4=520192 payload16=294912 eligible=2 reclaim=550404 carry=239986 reclaim8=550404 carry8=239986
+    lr300_native_rows_linux_test.go:135: LR297 order=oracle stage=3 packs=6 ingest=2148040 dead=615117 payload4=520192 payload16=262144 eligible=3 reclaim=617661 carry=0 reclaim8=617661 carry8=0
+--- PASS: TestLR300ExtractNativeRetentionRows (1.54s)
+    --- PASS: TestLR300ExtractNativeRetentionRows/curl (0.79s)
+    --- PASS: TestLR300ExtractNativeRetentionRows/nginx (0.61s)
+    --- PASS: TestLR300ExtractNativeRetentionRows/jq (0.14s)
+PASS

@@ -1,0 +1,19 @@
+=== RUN   TestMA618DryPlanNativeExact
+=== RUN   TestMA618DryPlanNativeExact/256
+=== RUN   TestMA618DryPlanNativeExact/4096
+--- PASS: TestMA618DryPlanNativeExact (2.13s)
+    --- PASS: TestMA618DryPlanNativeExact/256 (0.13s)
+    --- PASS: TestMA618DryPlanNativeExact/4096 (2.00s)
+=== RUN   TestDF49GraphConcurrentWrites
+    zeros3_df49_test.go:57: pack usages: 30 incremental, verified against the full walk
+--- PASS: TestDF49GraphConcurrentWrites (0.74s)
+=== RUN   TestTierRebalance_DryRunThenApplyOnLooseChunks
+--- PASS: TestTierRebalance_DryRunThenApplyOnLooseChunks (0.27s)
+=== RUN   TestTierRebalance_MixedPacksAreRewritten
+--- PASS: TestTierRebalance_MixedPacksAreRewritten (0.35s)
+=== RUN   TestTierRebalance_MultipartRootsStaySafe
+--- PASS: TestTierRebalance_MultipartRootsStaySafe (0.16s)
+=== RUN   TestTierRebalance_SharedCheckpointBlocksStayHot
+--- PASS: TestTierRebalance_SharedCheckpointBlocksStayHot (0.13s)
+PASS
+ok  	zeros3	4.804s
