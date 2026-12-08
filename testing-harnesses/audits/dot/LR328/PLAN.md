@@ -1,0 +1,5 @@
+# LR328: can coalescing rescue exact dictionary slice demand?
+
+Use LR327's observed decoder dependency pages and independent poisoned-decode proof. Model slices packed contiguously in one immutable remote component object, index preloaded. For each root, merge adjacent requested intervals exactly when the intervening stored gap costs less to transfer than another sequential round trip. Under a linear bytes/bandwidth + per-GET latency objective this is the optimum for each gap independently; it is not true in general for parallel requests or constrained concurrency.
+
+Report actual requested compressed bytes and request counts over the same exact trace at 0.1/1/10/80 ms and 1 Gbit or 100 Mbit. Compare one fetch of the original monolithic compressed component. No replay assumes existing Go decoder can consume sparse pages, and no physical layout/signed-store implementation is proposed. Index reads, per-slice hashes, parallelism, full data proof and cached components can shift absolute timings. If the robust win disappears under nontrivial latency, prefer grouping smaller components; revisit selective pages only after meaningful native link calibration.

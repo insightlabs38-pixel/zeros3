@@ -1,0 +1,5 @@
+# LR329: lifetime of exact dictionary pages after root churn
+
+The obvious concern with F25's unbounded shared component is that the whole thing is pinned if any dependent root survives. Use LR328's checked native dependency lists to see whether a page-oriented model at 1/4/16 KiB changes that. Deterministically remove 0%, one-third, half, 75%, 90% and 99% of roots by two stable orderings (hash/rank and numeric ID); neither is an observed time/prune distribution. For each, union the pages required by surviving exact routes and charge encoded payload, offset/size/SHA index and sharing. Report logical/encoded upper-bound page reclamation if framing supports it, not a real physical hole-punch/prune test.
+
+This is about retention, not latency or layout adoption. Surviving pages can contain unreferenced bytes, so scoped liveness does not prove all bytes originating in dead objects have been removed. Merge this with observed signed range costs and actual packed mutation rules before any implementation.

@@ -1,0 +1,3 @@
+# LR329: exact shared pages stay live despite heavy root churn
+
+On the same checked changed-curl tapes, both deterministic half-drop orderings leave all 129 of the 4 KiB slices and all 33 of the 16 KiB slices referenced. After dropping 90%, the 4 KiB variant releases only 3,160–3,315 B of 180,773 B encoded split payload, and 16 KiB still releases none. Two surviving roots leave all 16 KiB slices in one ordering and 28/33 in the other. This is dependency coverage in two synthetic deletion orders, not actual prune performance or assurance that data from removed roots disappears. At large remaining slices, pinning outweighs the appeal of smaller retirable units. Prefer moderate independently owned groups until a real workload gives stronger page-lifetime separation.

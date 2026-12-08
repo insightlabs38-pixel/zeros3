@@ -1,0 +1,23 @@
+=== RUN   TestLR327NativeDictDemand
+=== RUN   TestLR327NativeDictDemand/1024
+    lr327_linux_test.go:107: LR327 page=1024 roots=130 raw=524296 fullDict=115568 splitOverhead=152599 fullModel=271605 slicedModel=424204 loadP50=21400 loadP95=139976 loadMax=158047 spansP50=27 spansP95=89 exact=true
+=== RUN   TestLR327NativeDictDemand/4096
+    lr327_linux_test.go:107: LR327 page=4096 roots=130 raw=524296 fullDict=115568 splitOverhead=74733 fullModel=271605 slicedModel=346338 loadP50=40151 loadP95=155994 loadMax=166637 spansP50=16 spansP95=26 exact=true
+=== RUN   TestLR327NativeDictDemand/16384
+    lr327_linux_test.go:107: LR327 page=16384 roots=130 raw=524296 fullDict=115568 splitOverhead=36507 fullModel=271605 slicedModel=308112 loadP50=80409 loadP95=148532 loadMax=148543 spansP50=6 spansP95=8 exact=true
+--- PASS: TestLR327NativeDictDemand (3.96s)
+    --- PASS: TestLR327NativeDictDemand/1024 (1.30s)
+    --- PASS: TestLR327NativeDictDemand/4096 (1.09s)
+    --- PASS: TestLR327NativeDictDemand/16384 (1.41s)
+=== RUN   TestLR327NativeDictDemand
+=== RUN   TestLR327NativeDictDemand/1024
+    lr327_linux_test.go:107: LR327 page=1024 roots=130 raw=524296 fullDict=115568 splitOverhead=152599 fullModel=271605 slicedModel=424204 loadP50=21400 loadP95=139976 loadMax=158047 spansP50=27 spansP95=89 exact=true
+=== RUN   TestLR327NativeDictDemand/4096
+    lr327_linux_test.go:107: LR327 page=4096 roots=130 raw=524296 fullDict=115568 splitOverhead=74733 fullModel=271605 slicedModel=346338 loadP50=40151 loadP95=155994 loadMax=166637 spansP50=16 spansP95=26 exact=true
+=== RUN   TestLR327NativeDictDemand/16384
+    lr327_linux_test.go:107: LR327 page=16384 roots=130 raw=524296 fullDict=115568 splitOverhead=36507 fullModel=271605 slicedModel=308112 loadP50=80409 loadP95=148532 loadMax=148543 spansP50=6 spansP95=8 exact=true
+--- PASS: TestLR327NativeDictDemand (4.05s)
+    --- PASS: TestLR327NativeDictDemand/1024 (1.08s)
+    --- PASS: TestLR327NativeDictDemand/4096 (1.41s)
+    --- PASS: TestLR327NativeDictDemand/16384 (1.44s)
+PASS

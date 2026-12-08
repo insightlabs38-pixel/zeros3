@@ -1,0 +1,23 @@
+=== RUN   TestLR327NativeDictDemand
+=== RUN   TestLR327NativeDictDemand/1024
+    lr327_linux_test.go:107: LR327 page=1024 roots=240 raw=76919 fullDict=15012 splitOverhead=28725 fullModel=432165 slicedModel=460890 loadP50=18435 loadP95=26663 loadMax=28615 spansP50=14 spansP95=18 exact=true
+=== RUN   TestLR327NativeDictDemand/4096
+    lr327_linux_test.go:107: LR327 page=4096 roots=240 raw=76919 fullDict=15012 splitOverhead=12695 fullModel=432165 slicedModel=444860 loadP50=21708 loadP95=22944 loadMax=22944 spansP50=2 spansP95=6 exact=true
+=== RUN   TestLR327NativeDictDemand/16384
+    lr327_linux_test.go:107: LR327 page=16384 roots=240 raw=76919 fullDict=15012 splitOverhead=4769 fullModel=432165 slicedModel=436934 loadP50=18386 loadP95=18386 loadMax=18386 spansP50=1 spansP95=1 exact=true
+--- PASS: TestLR327NativeDictDemand (3.94s)
+    --- PASS: TestLR327NativeDictDemand/1024 (1.20s)
+    --- PASS: TestLR327NativeDictDemand/4096 (1.57s)
+    --- PASS: TestLR327NativeDictDemand/16384 (1.14s)
+=== RUN   TestLR327NativeDictDemand
+=== RUN   TestLR327NativeDictDemand/1024
+    lr327_linux_test.go:107: LR327 page=1024 roots=240 raw=76919 fullDict=15012 splitOverhead=28725 fullModel=432165 slicedModel=460890 loadP50=18435 loadP95=26663 loadMax=28615 spansP50=14 spansP95=18 exact=true
+=== RUN   TestLR327NativeDictDemand/4096
+    lr327_linux_test.go:107: LR327 page=4096 roots=240 raw=76919 fullDict=15012 splitOverhead=12695 fullModel=432165 slicedModel=444860 loadP50=21708 loadP95=22944 loadMax=22944 spansP50=2 spansP95=6 exact=true
+=== RUN   TestLR327NativeDictDemand/16384
+    lr327_linux_test.go:107: LR327 page=16384 roots=240 raw=76919 fullDict=15012 splitOverhead=4769 fullModel=432165 slicedModel=436934 loadP50=18386 loadP95=18386 loadMax=18386 spansP50=1 spansP95=1 exact=true
+--- PASS: TestLR327NativeDictDemand (3.99s)
+    --- PASS: TestLR327NativeDictDemand/1024 (1.41s)
+    --- PASS: TestLR327NativeDictDemand/4096 (1.35s)
+    --- PASS: TestLR327NativeDictDemand/16384 (1.21s)
+PASS

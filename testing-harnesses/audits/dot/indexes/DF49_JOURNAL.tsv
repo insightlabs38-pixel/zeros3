@@ -610,3 +610,7 @@ LR325	BOUNDED_NO_WIN	610 exact retained roots; bounded cases larger than native;
 LR326	SCREEN_NEXT	Fixed 32/64KiB local moderate-cap tradeoffs, 128/256KiB anchors on native surviving roots.
 LR326	SCOPED_LAB_WIN	130 changed native non-delta roots: cluster8×64KiB 325171B vs native 352909B payload, 56KiB max decoded dependency; broad loses; retention unresolved.
 LR327	RUN_NEXT	Measure exact native LZRC dictionary offsets with poisoned unused pages and independently priced slice plans; no lazy decoder claim.
+LR327	EXACT_DEPENDENCIES	poisoned decodes exact; 16KiB slices save median changed cold bytes but increase p95 and read runs; broad cases lose.
+LR328	NO_MEDIAN_WIN	Exact tape, serial range coalescing sweep: monolithic component better in each median; observed fewer group users win.
+LR329	NO_PRACTICAL_RECLAIM	Half-drop keeps all relevant 4/16KiB slices; after 90% >98% of 4KiB encoded slices still pinned, 16KiB all.
+LR330	FROZEN	Three disjoint version-pair generators and fixed eight-root ≤64KiB lane against native survivors. No threshold tuning.
