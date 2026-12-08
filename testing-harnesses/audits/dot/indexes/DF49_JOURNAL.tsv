@@ -591,3 +591,5 @@ MA649	DF55_COMPOSED_SELECTED	5 clean tests, two focused race, vet, job-guard and
 MA652	GUARD_EXACT	144 single-victim cases and 12 mixed fallback exact; timing of first small batch remains noisy, no selected patch.
 LR321	RUN_NEXT	From read-only F25 close, test bounded native LZRC components on different source sets, with cold cost and retention accounting.
 LR320	CLOSE_NO_DEFAULT	96 exact native verifies; mixed active writes -30–50% at matched traffic, but archives 1MiB pin0 +7.6% remote violates frozen gate. Preserve candidate; no default swap.
+MA653	FOCUSED_PASS	Six clean focused, guard, both pack formats, empty and abort, owned truncation and signed remote proof passed; race/build pending.
+MA654	RUN_NEXT	Per-worker proof scratch over independent reader-only source, no global pool. Native exact proof traffic and allocation vs A/A.
