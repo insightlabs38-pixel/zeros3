@@ -1,0 +1,95 @@
+=== RUN   TestMA619PolicyResolverParity
+--- PASS: TestMA619PolicyResolverParity (0.00s)
+=== RUN   TestMA619NativeRootPolicyCosts
+=== RUN   TestMA619NativeRootPolicyCosts/ordinary
+    ma619_policy_index_linux_test.go:227: MA619 shape=ordinary arm=alias sample=0 rules=3 roots=8229 repeats=64 cpuNS=9968000 allocB=0 indexCPU=2000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=ordinary arm=alias sample=1 rules=3 roots=8229 repeats=64 cpuNS=8182000 allocB=0 indexCPU=2000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=ordinary arm=alias sample=2 rules=3 roots=8229 repeats=64 cpuNS=8729000 allocB=0 indexCPU=2000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=ordinary arm=alias sample=3 rules=3 roots=8229 repeats=64 cpuNS=8460000 allocB=0 indexCPU=2000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=ordinary arm=alias sample=4 rules=3 roots=8229 repeats=64 cpuNS=8080000 allocB=0 indexCPU=2000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=ordinary arm=alias sample=5 rules=3 roots=8229 repeats=64 cpuNS=8612000 allocB=0 indexCPU=2000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=ordinary arm=alias sample=6 rules=3 roots=8229 repeats=64 cpuNS=8179000 allocB=0 indexCPU=2000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=ordinary arm=length sample=0 rules=3 roots=8229 repeats=64 cpuNS=11855000 allocB=0 indexCPU=7000 indexB=1184
+    ma619_policy_index_linux_test.go:227: MA619 shape=ordinary arm=length sample=1 rules=3 roots=8229 repeats=64 cpuNS=11431000 allocB=0 indexCPU=7000 indexB=1184
+    ma619_policy_index_linux_test.go:227: MA619 shape=ordinary arm=length sample=2 rules=3 roots=8229 repeats=64 cpuNS=11352000 allocB=0 indexCPU=7000 indexB=1184
+    ma619_policy_index_linux_test.go:227: MA619 shape=ordinary arm=length sample=3 rules=3 roots=8229 repeats=64 cpuNS=11539000 allocB=0 indexCPU=7000 indexB=1184
+    ma619_policy_index_linux_test.go:227: MA619 shape=ordinary arm=length sample=4 rules=3 roots=8229 repeats=64 cpuNS=11676000 allocB=0 indexCPU=7000 indexB=1184
+    ma619_policy_index_linux_test.go:227: MA619 shape=ordinary arm=length sample=5 rules=3 roots=8229 repeats=64 cpuNS=11998000 allocB=0 indexCPU=7000 indexB=1184
+    ma619_policy_index_linux_test.go:227: MA619 shape=ordinary arm=length sample=6 rules=3 roots=8229 repeats=64 cpuNS=11730000 allocB=0 indexCPU=7000 indexB=1184
+    ma619_policy_index_linux_test.go:227: MA619 shape=ordinary arm=bucket sample=0 rules=3 roots=8229 repeats=64 cpuNS=9179000 allocB=0 indexCPU=6000 indexB=880
+    ma619_policy_index_linux_test.go:227: MA619 shape=ordinary arm=bucket sample=1 rules=3 roots=8229 repeats=64 cpuNS=9486000 allocB=0 indexCPU=6000 indexB=880
+    ma619_policy_index_linux_test.go:227: MA619 shape=ordinary arm=bucket sample=2 rules=3 roots=8229 repeats=64 cpuNS=9362000 allocB=0 indexCPU=6000 indexB=880
+    ma619_policy_index_linux_test.go:227: MA619 shape=ordinary arm=bucket sample=3 rules=3 roots=8229 repeats=64 cpuNS=9045000 allocB=0 indexCPU=6000 indexB=880
+    ma619_policy_index_linux_test.go:227: MA619 shape=ordinary arm=bucket sample=4 rules=3 roots=8229 repeats=64 cpuNS=8999000 allocB=0 indexCPU=6000 indexB=880
+    ma619_policy_index_linux_test.go:227: MA619 shape=ordinary arm=bucket sample=5 rules=3 roots=8229 repeats=64 cpuNS=9748000 allocB=0 indexCPU=6000 indexB=880
+    ma619_policy_index_linux_test.go:227: MA619 shape=ordinary arm=bucket sample=6 rules=3 roots=8229 repeats=64 cpuNS=8966000 allocB=0 indexCPU=6000 indexB=880
+    ma619_policy_index_linux_test.go:227: MA619 shape=ordinary arm=base sample=0 rules=3 roots=8229 repeats=64 cpuNS=8313000 allocB=0 indexCPU=1000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=ordinary arm=base sample=1 rules=3 roots=8229 repeats=64 cpuNS=8780000 allocB=0 indexCPU=1000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=ordinary arm=base sample=2 rules=3 roots=8229 repeats=64 cpuNS=8369000 allocB=0 indexCPU=1000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=ordinary arm=base sample=3 rules=3 roots=8229 repeats=64 cpuNS=8271000 allocB=0 indexCPU=1000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=ordinary arm=base sample=4 rules=3 roots=8229 repeats=64 cpuNS=8289000 allocB=0 indexCPU=1000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=ordinary arm=base sample=5 rules=3 roots=8229 repeats=64 cpuNS=8254000 allocB=0 indexCPU=1000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=ordinary arm=base sample=6 rules=3 roots=8229 repeats=64 cpuNS=7867000 allocB=0 indexCPU=1000 indexB=0
+=== RUN   TestMA619NativeRootPolicyCosts/wide
+    ma619_policy_index_linux_test.go:227: MA619 shape=wide arm=alias sample=0 rules=3075 roots=8229 repeats=8 cpuNS=170897000 allocB=0 indexCPU=1000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=wide arm=alias sample=1 rules=3075 roots=8229 repeats=8 cpuNS=175994000 allocB=0 indexCPU=1000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=wide arm=alias sample=2 rules=3075 roots=8229 repeats=8 cpuNS=181121000 allocB=0 indexCPU=1000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=wide arm=alias sample=3 rules=3075 roots=8229 repeats=8 cpuNS=212814000 allocB=0 indexCPU=1000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=wide arm=alias sample=4 rules=3075 roots=8229 repeats=8 cpuNS=180742000 allocB=0 indexCPU=1000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=wide arm=alias sample=5 rules=3075 roots=8229 repeats=8 cpuNS=171827000 allocB=0 indexCPU=1000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=wide arm=alias sample=6 rules=3075 roots=8229 repeats=8 cpuNS=174893000 allocB=0 indexCPU=1000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=wide arm=length sample=0 rules=3075 roots=8229 repeats=8 cpuNS=1684000 allocB=0 indexCPU=4641000 indexB=494968
+    ma619_policy_index_linux_test.go:227: MA619 shape=wide arm=length sample=1 rules=3075 roots=8229 repeats=8 cpuNS=1653000 allocB=0 indexCPU=4641000 indexB=494968
+    ma619_policy_index_linux_test.go:227: MA619 shape=wide arm=length sample=2 rules=3075 roots=8229 repeats=8 cpuNS=1621000 allocB=0 indexCPU=4641000 indexB=494968
+    ma619_policy_index_linux_test.go:227: MA619 shape=wide arm=length sample=3 rules=3075 roots=8229 repeats=8 cpuNS=1773000 allocB=0 indexCPU=4641000 indexB=494968
+    ma619_policy_index_linux_test.go:227: MA619 shape=wide arm=length sample=4 rules=3075 roots=8229 repeats=8 cpuNS=1702000 allocB=0 indexCPU=4641000 indexB=494968
+    ma619_policy_index_linux_test.go:227: MA619 shape=wide arm=length sample=5 rules=3075 roots=8229 repeats=8 cpuNS=1886000 allocB=0 indexCPU=4641000 indexB=494968
+    ma619_policy_index_linux_test.go:227: MA619 shape=wide arm=length sample=6 rules=3075 roots=8229 repeats=8 cpuNS=1886000 allocB=0 indexCPU=4641000 indexB=494968
+    ma619_policy_index_linux_test.go:227: MA619 shape=wide arm=bucket sample=0 rules=3075 roots=8229 repeats=8 cpuNS=1250000 allocB=0 indexCPU=671000 indexB=584776
+    ma619_policy_index_linux_test.go:227: MA619 shape=wide arm=bucket sample=1 rules=3075 roots=8229 repeats=8 cpuNS=1397000 allocB=0 indexCPU=671000 indexB=584776
+    ma619_policy_index_linux_test.go:227: MA619 shape=wide arm=bucket sample=2 rules=3075 roots=8229 repeats=8 cpuNS=1427000 allocB=0 indexCPU=671000 indexB=584776
+    ma619_policy_index_linux_test.go:227: MA619 shape=wide arm=bucket sample=3 rules=3075 roots=8229 repeats=8 cpuNS=1468000 allocB=0 indexCPU=671000 indexB=584776
+    ma619_policy_index_linux_test.go:227: MA619 shape=wide arm=bucket sample=4 rules=3075 roots=8229 repeats=8 cpuNS=1323000 allocB=0 indexCPU=671000 indexB=584776
+    ma619_policy_index_linux_test.go:227: MA619 shape=wide arm=bucket sample=5 rules=3075 roots=8229 repeats=8 cpuNS=1257000 allocB=0 indexCPU=671000 indexB=584776
+    ma619_policy_index_linux_test.go:227: MA619 shape=wide arm=bucket sample=6 rules=3075 roots=8229 repeats=8 cpuNS=1255000 allocB=0 indexCPU=671000 indexB=584776
+    ma619_policy_index_linux_test.go:227: MA619 shape=wide arm=base sample=0 rules=3075 roots=8229 repeats=8 cpuNS=180650000 allocB=0 indexCPU=1000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=wide arm=base sample=1 rules=3075 roots=8229 repeats=8 cpuNS=194744000 allocB=0 indexCPU=1000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=wide arm=base sample=2 rules=3075 roots=8229 repeats=8 cpuNS=173104000 allocB=0 indexCPU=1000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=wide arm=base sample=3 rules=3075 roots=8229 repeats=8 cpuNS=171031000 allocB=0 indexCPU=1000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=wide arm=base sample=4 rules=3075 roots=8229 repeats=8 cpuNS=190370000 allocB=0 indexCPU=1000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=wide arm=base sample=5 rules=3075 roots=8229 repeats=8 cpuNS=169925000 allocB=0 indexCPU=1000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=wide arm=base sample=6 rules=3075 roots=8229 repeats=8 cpuNS=190367000 allocB=0 indexCPU=1000 indexB=0
+=== RUN   TestMA619NativeRootPolicyCosts/dense
+    ma619_policy_index_linux_test.go:227: MA619 shape=dense arm=alias sample=0 rules=1539 roots=8229 repeats=8 cpuNS=308341000 allocB=0 indexCPU=1000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=dense arm=alias sample=1 rules=1539 roots=8229 repeats=8 cpuNS=309125000 allocB=0 indexCPU=1000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=dense arm=alias sample=2 rules=1539 roots=8229 repeats=8 cpuNS=333038000 allocB=0 indexCPU=1000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=dense arm=alias sample=3 rules=1539 roots=8229 repeats=8 cpuNS=303994000 allocB=0 indexCPU=1000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=dense arm=alias sample=4 rules=1539 roots=8229 repeats=8 cpuNS=308584000 allocB=0 indexCPU=1000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=dense arm=alias sample=5 rules=1539 roots=8229 repeats=8 cpuNS=316736000 allocB=0 indexCPU=1000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=dense arm=alias sample=6 rules=1539 roots=8229 repeats=8 cpuNS=349655000 allocB=0 indexCPU=1000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=dense arm=length sample=0 rules=1539 roots=8229 repeats=8 cpuNS=1886000 allocB=0 indexCPU=1459000 indexB=149464
+    ma619_policy_index_linux_test.go:227: MA619 shape=dense arm=length sample=1 rules=1539 roots=8229 repeats=8 cpuNS=1902000 allocB=0 indexCPU=1459000 indexB=149464
+    ma619_policy_index_linux_test.go:227: MA619 shape=dense arm=length sample=2 rules=1539 roots=8229 repeats=8 cpuNS=1887000 allocB=0 indexCPU=1459000 indexB=149464
+    ma619_policy_index_linux_test.go:227: MA619 shape=dense arm=length sample=3 rules=1539 roots=8229 repeats=8 cpuNS=3932000 allocB=0 indexCPU=1459000 indexB=149464
+    ma619_policy_index_linux_test.go:227: MA619 shape=dense arm=length sample=4 rules=1539 roots=8229 repeats=8 cpuNS=1845000 allocB=0 indexCPU=1459000 indexB=149464
+    ma619_policy_index_linux_test.go:227: MA619 shape=dense arm=length sample=5 rules=1539 roots=8229 repeats=8 cpuNS=1896000 allocB=0 indexCPU=1459000 indexB=149464
+    ma619_policy_index_linux_test.go:227: MA619 shape=dense arm=length sample=6 rules=1539 roots=8229 repeats=8 cpuNS=1862000 allocB=0 indexCPU=1459000 indexB=149464
+    ma619_policy_index_linux_test.go:227: MA619 shape=dense arm=bucket sample=0 rules=1539 roots=8229 repeats=8 cpuNS=120396000 allocB=0 indexCPU=1006000 indexB=213520
+    ma619_policy_index_linux_test.go:227: MA619 shape=dense arm=bucket sample=1 rules=1539 roots=8229 repeats=8 cpuNS=119349000 allocB=0 indexCPU=1006000 indexB=213520
+    ma619_policy_index_linux_test.go:227: MA619 shape=dense arm=bucket sample=2 rules=1539 roots=8229 repeats=8 cpuNS=115842000 allocB=0 indexCPU=1006000 indexB=213520
+    ma619_policy_index_linux_test.go:227: MA619 shape=dense arm=bucket sample=3 rules=1539 roots=8229 repeats=8 cpuNS=117216000 allocB=0 indexCPU=1006000 indexB=213520
+    ma619_policy_index_linux_test.go:227: MA619 shape=dense arm=bucket sample=4 rules=1539 roots=8229 repeats=8 cpuNS=114085000 allocB=0 indexCPU=1006000 indexB=213520
+    ma619_policy_index_linux_test.go:227: MA619 shape=dense arm=bucket sample=5 rules=1539 roots=8229 repeats=8 cpuNS=115668000 allocB=0 indexCPU=1006000 indexB=213520
+    ma619_policy_index_linux_test.go:227: MA619 shape=dense arm=bucket sample=6 rules=1539 roots=8229 repeats=8 cpuNS=115546000 allocB=0 indexCPU=1006000 indexB=213520
+    ma619_policy_index_linux_test.go:227: MA619 shape=dense arm=base sample=0 rules=1539 roots=8229 repeats=8 cpuNS=307993000 allocB=0 indexCPU=1000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=dense arm=base sample=1 rules=1539 roots=8229 repeats=8 cpuNS=304068000 allocB=0 indexCPU=1000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=dense arm=base sample=2 rules=1539 roots=8229 repeats=8 cpuNS=341715000 allocB=0 indexCPU=1000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=dense arm=base sample=3 rules=1539 roots=8229 repeats=8 cpuNS=383714000 allocB=0 indexCPU=1000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=dense arm=base sample=4 rules=1539 roots=8229 repeats=8 cpuNS=348687000 allocB=0 indexCPU=1000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=dense arm=base sample=5 rules=1539 roots=8229 repeats=8 cpuNS=363937000 allocB=0 indexCPU=1000 indexB=0
+    ma619_policy_index_linux_test.go:227: MA619 shape=dense arm=base sample=6 rules=1539 roots=8229 repeats=8 cpuNS=327105000 allocB=0 indexCPU=1000 indexB=0
+--- PASS: TestMA619NativeRootPolicyCosts (9.32s)
+    --- PASS: TestMA619NativeRootPolicyCosts/ordinary (0.29s)
+    --- PASS: TestMA619NativeRootPolicyCosts/wide (2.76s)
+    --- PASS: TestMA619NativeRootPolicyCosts/dense (5.81s)
+PASS
