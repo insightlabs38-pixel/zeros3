@@ -8,11 +8,11 @@ test -d "$LR302_SEED/packs"
 (cd "$src";sha256sum -c "$r/ma621/native.source.sha256")
 python "$r/lr302/instrument.py" "$src/zeros3.go" "$o/instrument.raw"
 python "$o/probe.py" "$o/instrument.raw" "$o/base.raw"
-for a in base alias native clean;do
+for a in base native clean;do
  mkdir -p "$o/$a";test -s "$o/$a/zeros3.go" || cp -al "$src/." "$o/$a/"
  cd "$o/$a"
  case "$a" in
- base|alias) cp "$o/base.raw" tmp.go.bak;;
+ base) cp "$o/base.raw" tmp.go.bak;;
  native) python "$o/prepare.py" "$o/base.raw" tmp.go.bak probe;;
  clean) python "$o/prepare.py" "$src/zeros3.go" tmp.go.bak;;
  esac
@@ -30,9 +30,11 @@ for i in 0 1;do
  mkdir -p "$o/pin-${cpus[i]}"
  order=(base native alias);if test "$i" = 1;then order=(alias native base);fi
  for a in "${order[@]}";do
-  cd "$o/$a"
-  expect=0;if test "$a" = native;then expect=1;fi
-  GOMAXPROCS=1 MA628_EXPECT_SKIP=$expect MA627_REVERSE=$i taskset -c "${cpus[i]}" "$o/$a.test" -test.v -test.run '^TestMA628ActualApply$' >"$o/pin-${cpus[i]}/$a.log" 2>&1
+  # An alias is a separate process of the unchanged baseline binary.
+  v=$a;test "$v" != alias || v=base
+  cd "$o/$v"
+  expect=0;if test "$v" = native;then expect=1;fi
+  GOMAXPROCS=1 MA628_EXPECT_SKIP=$expect MA627_REVERSE=$i taskset -c "${cpus[i]}" "$o/$v.test" -test.v -test.run '^TestMA628ActualApply$' >"$o/pin-${cpus[i]}/$a.log" 2>&1
  done
 done
 for a in base native;do

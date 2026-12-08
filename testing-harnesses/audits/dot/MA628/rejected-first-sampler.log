@@ -1,0 +1,30 @@
+=== RUN   TestMA628ActualApply
+=== RUN   TestMA628ActualApply/mixed/65536
+    ma628_reload_linux_test.go:77: missing repeated native groups: [72 12844 160058611 1 70 0 714255 283815715 313286607 0 0 69 0]
+=== RUN   TestMA628ActualApply/mixed/262144
+    ma628_reload_linux_test.go:77: missing repeated native groups: [37 3220 29202817 1 35 0 879109 40613536 91863099 0 0 34 0]
+=== RUN   TestMA628ActualApply/mixed/1048576
+    ma628_reload_linux_test.go:77: missing repeated native groups: [14 754 8164888 1 12 0 754452 10053213 82678548 0 0 11 0]
+=== RUN   TestMA628ActualApply/moved-and-mixed/65536
+    ma628_reload_linux_test.go:116: MA628 work=moved-and-mixed target=65536 cpuNS=407141000 wallNS=407460593 reload=82 openedIndexes=15354 inventoryNS=110574826 before=11 after=70 moveDirty=10 preNS=23284903 postNS=148747977 carryNS=110230002 final=0 finalNS=0 whole=10 removed=70 writtenB=15260122 skip=59 fixed=0 report=e4fafaacf623a28383de8a71cd27a41994e5cc665169a081c7278ba42285a08b fileSet=0ea31467166c4979fa118db9ffe98bc99100ae461036170f773505edd9645ffc
+=== RUN   TestMA628ActualApply/moved-and-mixed/262144
+    ma628_reload_linux_test.go:116: MA628 work=moved-and-mixed target=262144 cpuNS=208356000 wallNS=208472053 reload=46 openedIndexes=4465 inventoryNS=35309487 before=10 after=35 moveDirty=10 preNS=12245974 postNS=39861765 carryNS=84162996 final=0 finalNS=0 whole=10 removed=70 writtenB=15245482 skip=25 fixed=0 report=01700b8a7761ea36711f345e9634741a26aed991e147775c2fdff4cef5245efe fileSet=5e188870e279b25126ca746b6e2464d85854e6c9a7c84e5c191ce6c5fa245628
+=== RUN   TestMA628ActualApply/moved-and-mixed/1048576
+    ma628_reload_linux_test.go:116: MA628 work=moved-and-mixed target=1048576 cpuNS=156533000 wallNS=156783823 reload=23 openedIndexes=1469 inventoryNS=14819452 before=10 after=12 moveDirty=10 preNS=8753407 postNS=11600213 carryNS=92965264 final=0 finalNS=0 whole=10 removed=70 writtenB=15239962 skip=2 fixed=0 report=37df1ca5038cd0ef060b66b3cd0dc1c6de11873aefd6e686119df152a4b338ed fileSet=e4ad53fa19a4232f306bd6b1674649d45bb241297a6e7ed5c87152e0771eb423
+=== RUN   TestMA628ActualApply/compliant/65536
+    ma628_reload_linux_test.go:116: MA628 work=compliant target=65536 cpuNS=17274000 wallNS=17277503 reload=1 openedIndexes=288 inventoryNS=1716088 before=0 after=0 moveDirty=0 preNS=0 postNS=0 carryNS=0 final=0 finalNS=0 whole=0 removed=0 writtenB=0 skip=0 fixed=0 report=e3a2bebc9ada52b62614b061d4ee126473dafa267c92f454cb43d37d0a775a7d fileSet=5327c92fda2db0cecb68af145deeff7f333691023517ca4c64626affd0e58dd1
+=== RUN   TestMA628ActualApply/compliant/262144
+    ma628_reload_linux_test.go:116: MA628 work=compliant target=262144 cpuNS=15475000 wallNS=15477566 reload=1 openedIndexes=105 inventoryNS=832452 before=0 after=0 moveDirty=0 preNS=0 postNS=0 carryNS=0 final=0 finalNS=0 whole=0 removed=0 writtenB=0 skip=0 fixed=0 report=d1ba4172f6890aea3b5f6f0c9d1521d1df89561eea616818b4ccbb9ad7d88acc fileSet=ed245b6aeeb436a40b9e57bfe8aa5ba3798b7c6f20f775979befe4aaef2c5fe6
+=== RUN   TestMA628ActualApply/compliant/1048576
+    ma628_reload_linux_test.go:116: MA628 work=compliant target=1048576 cpuNS=18353000 wallNS=18357256 reload=1 openedIndexes=36 inventoryNS=611034 before=0 after=0 moveDirty=0 preNS=0 postNS=0 carryNS=0 final=0 finalNS=0 whole=0 removed=0 writtenB=0 skip=0 fixed=0 report=cc1fca3ec3fb8502bf4bc0725f866bce219b39e1cfbccdfaa00d70028395e80f fileSet=835dbbd149c03a6a38c2b4e658661db83db2575b3b5b69f5c3fbec48025ab327
+--- FAIL: TestMA628ActualApply (4.74s)
+    --- FAIL: TestMA628ActualApply/mixed/65536 (0.91s)
+    --- FAIL: TestMA628ActualApply/mixed/262144 (0.32s)
+    --- FAIL: TestMA628ActualApply/mixed/1048576 (0.19s)
+    --- PASS: TestMA628ActualApply/moved-and-mixed/65536 (0.72s)
+    --- PASS: TestMA628ActualApply/moved-and-mixed/262144 (0.46s)
+    --- PASS: TestMA628ActualApply/moved-and-mixed/1048576 (0.72s)
+    --- PASS: TestMA628ActualApply/compliant/65536 (0.61s)
+    --- PASS: TestMA628ActualApply/compliant/262144 (0.49s)
+    --- PASS: TestMA628ActualApply/compliant/1048576 (0.33s)
+FAIL

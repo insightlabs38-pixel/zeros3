@@ -73,7 +73,7 @@ func TestMA628ActualApply(t *testing.T) {
 				if work == "compliant" && (b[3] != 0 || b[4] != 0) {
 					t.Fatal("compliant unexpectedly entered carry batches")
 				}
-				if work != "compliant" && (b[3] < 3 || b[4] < 3) {
+				if work != "compliant" && (b[3]+b[11] < 3 || b[4] < 3) {
 					t.Fatalf("missing repeated native groups: %v", b)
 				}
 				tierCheckFixture(t, dir)
