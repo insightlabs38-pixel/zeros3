@@ -1,0 +1,4 @@
+=== RUN   TestMA680ObservedPlanKeyLifetime
+MA680 keys=64 versions=93 pruned=29 cold_written=&{0 93 0 56 0 73 0 101 0 0 0 0 97 0 282 189957 0 0 1167360 282} final_written=&{64 0 6 5 1 1 11 4 0 0 3 64 0 0 12 3544 192 0 421888 101} prior_entries=282 reused_entries=90 final_entries=101 lifetime=map[68:[56 6] 69:[12 5] 70:[93 64] 80:[101 11] 82:[1 1] 83:[19 3]] exact=true
+--- PASS: TestMA680ObservedPlanKeyLifetime (1.00s)
+PASS
