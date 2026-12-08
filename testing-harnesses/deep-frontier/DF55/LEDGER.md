@@ -96,3 +96,8 @@
   deferred wait for the in-flight window on every exit (error paths already waited explicitly). Fixed test binary under -race: PASS,
   no DATA RACE. Engine changes again: requalification (root, authority, race) and R8 follow. (lease until 2026-12-08T11:48:48Z)
 - 2026-12-08T11:05:48Z source map (tocfix from DF54's map) and producer table regenerated after D55-S: engine 7d13ee64 (lease until 2026-12-08T11:50:48Z)
+- 2026-12-08T11:11:49Z D55-S effect (raw/flakes): non-race heap faults 4/120 after the fix vs 15/160 before (DF54 7/80, DF55-pre 8/80); 12 -race runs
+  0 DATA RACE, 0 faults. Residual faults are sweeper "found pointer to free object" with orphaned packWriter goroutines of earlier
+  simulated crashes alive; no unsafe in zeros3.go; cause open (IDEAS Q55-1). R8 on final engine 7d13ee64 (binary 09168c9f, raw/r8):
+  recall 4.78 s (0.056), restore 5.14 (0.060), verify -deep 4.02 (0.170), all checks exact: PASS. Earlier qual/authority evidence of
+  engine a3d9dfa2 kept as raw/*-attempt2-engine-a3d9dfa2. Root-qualify attempt 3 next. (lease until 2026-12-08T11:56:49Z)
