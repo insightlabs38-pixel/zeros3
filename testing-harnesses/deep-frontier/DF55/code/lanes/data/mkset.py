@@ -97,6 +97,25 @@ def main():
         rng = random.Random(5501)
         for i in range(2):
             emit(out, "rand/q%d" % i, rng.randbytes(6 << 20), man)
+    elif name == "h55b":
+        # DF55 fresh confirmation of revision D55-D2 (rule frozen in DF55/LEDGER.md before this set was first
+        # built): ranks 4-6 by size of the same library rule as h55, USTAR tars of five other Python 3.13
+        # stdlib packages, two 6 MiB incompressible objects of seed 5502.
+        lib = "/usr/lib/x86_64-linux-gnu"
+        used = {"libavcodec.so.60.31.102", "libx265.so.199", "libicudata.so.74.2", "libasan.so.8.0.0"}
+        cands = []
+        for fn in os.listdir(lib):
+            p = os.path.join(lib, fn)
+            if fn.startswith("lib") and ".so." in fn and fn not in used and os.path.isfile(p) and not os.path.islink(p):
+                cands.append((os.path.getsize(p), fn))
+        for _, fn in sorted(cands, reverse=True)[3:6]:
+            emit(out, "lib/" + fn, open(os.path.join(lib, fn), "rb").read(), man)
+        base = "/usr/lib/python3.13"
+        for d in ("email", "json", "http", "urllib", "xml"):
+            emit(out, "py313/" + d + ".tar", tar_dir(os.path.join(base, d), base), man)
+        rng = random.Random(5502)
+        for i in range(2):
+            emit(out, "rand/b%d" % i, rng.randbytes(6 << 20), man)
     else:
         sys.exit("unknown set " + name)
     with open(os.path.join(out, "manifest.jsonl"), "w") as f:

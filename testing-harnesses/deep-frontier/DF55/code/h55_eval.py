@@ -31,19 +31,20 @@ out = []
 def rule(name, ok, detail):
     out.append("%s %s %s" % (name, "PASS" if ok else "FAIL", detail))
 rule("R1", not fails, "exact: %d lane receipts; failures: %s" % (sum(len(v) for v in M.values()), fails or "none"))
-for reg, lane, lim, name in [("h80", "recall", .20, "R2"), ("h80", "restore", .25, "R2"), ("h80", "verifydeep", .50, "R3"),
-                             ("h80", "tiermove", .90, "R4"), ("h80", "scrub", .90, "R4")]:
+H80 = os.environ.get("R80", "h80"); H0 = os.environ.get("R0", "h0"); HJ = os.environ.get("RJ", "hj")
+for reg, lane, lim, name in [(H80, "recall", .20, "R2"), (H80, "restore", .25, "R2"), (H80, "verifydeep", .50, "R3"),
+                             (H80, "tiermove", .90, "R4"), (H80, "scrub", .90, "R4")]:
     c, i, r = ratio(reg, lane, 1)
     rule(name, r is not None and r <= lim, "%s %s wall CAND %.2f s / INC %.2f s = %.3f (<= %.2f)" % (reg, lane, c or 0, i or 0, r or 0, lim))
 for lane in ("recall", "tiermove", "scrub", "verifydeep", "backup", "restore"):
-    c, i, r = ratio("h0", lane, 1)
-    rule("R5", r is not None and r <= 1.15, "h0 %s wall %.2f / %.2f = %.3f (<= 1.15)" % (lane, c or 0, i or 0, r or 0))
-for lane in ("recall", "verifydeep", "restore"):
-    c, i, r = ratio("hj", lane, 1)
-    rule("R5", r is not None and r <= 1.00, "hj %s wall %.2f / %.2f = %.3f (<= 1.00, one rep)" % (lane, c or 0, i or 0, r or 0))
+    c, i, r = ratio(H0, lane, 1)
+    rule("R5", r is not None and r <= 1.15, H0 + " %s wall %.2f / %.2f = %.3f (<= 1.15)" % (lane, c or 0, i or 0, r or 0))
+for lane in (("recall", "verifydeep", "restore") if HJ else ()):
+    c, i, r = ratio(HJ, lane, 1)
+    rule("R5", r is not None and r <= 1.00, HJ + " %s wall %.2f / %.2f = %.3f (<= 1.00, one rep)" % (lane, c or 0, i or 0, r or 0))
 for lane, lim in (("recall", .05), ("verifydeep", .10)):
-    c, i, r = ratio("h80", lane, 4)
-    rule("R6", r is not None and r <= lim, "h80 %s GETs %s / %s = %.4f (<= %.2f)" % (lane, c, i, r or 0, lim))
+    c, i, r = ratio(H80, lane, 4)
+    rule("R6", r is not None and r <= lim, H80 + " %s GETs %s / %s = %.4f (<= %.2f)" % (lane, c, i, r or 0, lim))
 for (reg, lane, var) in sorted(M):
     if var != "CAND": continue
     c, i, r = ratio(reg, lane, 2)
