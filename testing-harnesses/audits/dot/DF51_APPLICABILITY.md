@@ -1,0 +1,3 @@
+# Closed DF51 applicability
+The named-function source comparison lists the exact changed body regions and their overlay dispositions. All three observed upstream-changed function bodies (LZRC parse, native encode, dictionary select) match the chosen MA621 approval byte-for-byte. This report covers named functions; generated identity, types, constants and tests are separately checked by the MA621 port recipe and focused suites. Old DF50 line references remain historical. The new tier cumulative audit is outside these upstream scopes; experimental patches still require requalification after each port.
+[Source spans](indexes/source-spans.tsv) · [Reproducer](indexes/spans.py) · [MA621 reproduction](RECENT_DF51.md).

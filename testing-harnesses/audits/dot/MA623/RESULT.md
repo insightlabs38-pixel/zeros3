@@ -1,0 +1,2 @@
+# MA623 limited: staged keep protection still lacks a native discriminating fixture
+The compiled bounded deterministic fixture search did not reach the prerequisite where the real full selector chooses keep while stage zero would eliminate it. This is a test coverage gap, not a detected native correctness violation or evidence the guard is unnecessary. Exact source and initial failed [test receipt](witness.log) retained. MA625 uses an encoded repeated kept dictionary and adds explicit prerequisite diagnostics; no producer change or weakened assertion.

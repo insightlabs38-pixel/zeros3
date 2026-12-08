@@ -1,0 +1,36 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -45268,7 +45268,7 @@
+ // tierResolver maps one root (scope, bucket, key) to its requested tier.
+ type tierResolver struct {
+ 	rules    [numScopes][]resolvedRule
+-	index620 [numScopes]*tierScopeIndex620
++	index620 *[numScopes]*tierScopeIndex620
+ }
+ 
+ type tierBucketIndex620 struct {
+@@ -45343,6 +45343,9 @@
+ 	}
+ 	for sc, rules := range rs.rules {
+ 		if len(rules) > 32 {
++			if rs.index620 == nil {
++				rs.index620 = new([numScopes]*tierScopeIndex620)
++			}
+ 			rs.index620[sc] = buildTierScope620(rootScope(sc), rules)
+ 			rs.rules[sc] = nil
+ 		}
+@@ -45353,9 +45356,11 @@
+ // resolve applies the most specific matching rule of the root's scope. Two
+ // matching rules cannot share a rank (that would be one selector), so the
+ // choice is deterministic.
+-func (rs tierResolver) resolve(scope rootScope, bucket, key string) tier {
+-	if x := rs.index620[scope]; x != nil {
+-		return x.resolve(bucket, key)
++func (rs *tierResolver) resolve(scope rootScope, bucket, key string) tier {
++	if rs.index620 != nil {
++		if x := rs.index620[scope]; x != nil {
++			return x.resolve(bucket, key)
++		}
+ 	}
+ 	best, bestRank := builtinScopeTiers[scope], [2]int{-1, -1}
+ 	for _, r := range rs.rules[scope] {
