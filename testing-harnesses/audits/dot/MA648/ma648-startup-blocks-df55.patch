@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -44950,11 +44950,27 @@
+ 			os.Remove(filepath.Join(dir, e.Name()))
+ 			continue
+ 		}
+-		c.used += allocatedBytes(filepath.Join(dir, e.Name()))
++		c.used += remoteCacheStartupBlocks(filepath.Join(dir, e.Name()))
+ 	}
+ 	return c
+ }
+ 
++// remoteCacheStartupBlocks reads the same allocated-block receipt as
++// allocatedBytes without constructing FileInfo for every cache file.
++func remoteCacheStartupBlocks(path string) int64 {
++	var st syscall.Stat_t
++	for {
++		err := syscall.Stat(path, &st)
++		if err == syscall.EINTR {
++			continue
++		}
++		if err != nil {
++			return 0
++		}
++		return st.Blocks * 512
++	}
++}
++
+ func (c *remoteDiskCache) bytes() int64 {
+ 	if c == nil {
+ 		return 0

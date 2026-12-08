@@ -1,0 +1,5 @@
+# LR317: is application directory sharding useful for cache files?
+
+[Linux ext4 directory documentation](https://docs.kernel.org/filesystems/ext4/directory.html) distinguishes indexed per-name lookup from full traversal. A second application-level hash tree is not automatically an improvement. The [MOST FAST'26 paper](https://research.cs.wisc.edu/adsl/Publications/most-fast26.pdf) Section 3.3 prices metadata compactly at segment granularity; this is a pressure comparison, not a proposal to copy its local multi-device load balancing into a client/server store. A format-free flat layout is the incumbent.
+
+Compare flat vs flat A/A, 16-way and 256-way shards, from 512 to 24,576 hash-named one-slot files. Same data placement width (16 KiB + 8), identical deterministic byte checks, independent payload/directory allocated blocks, two CPU affinities and reversed order, five warm scan and checked open/pread repetitions. Keep actual file and metadata-only results separate from a native patch claim.

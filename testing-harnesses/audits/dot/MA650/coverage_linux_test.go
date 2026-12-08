@@ -1,0 +1,33 @@
+package main
+
+import (
+	"bytes"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func TestMA650FailedRemovalKeepsCharge(t *testing.T) {
+	dir := t.TempDir()
+	blocked := filepath.Join(dir, "a-blocked.rpc")
+	mustOK(t, os.Mkdir(blocked, 0700))
+	mustOK(t, os.WriteFile(filepath.Join(blocked, "sentinel"), []byte("preserve"), 0600))
+	var stats remoteStats
+	c := openRemoteDiskCache(dir, 1<<20, &stats)
+	if c == nil {
+		t.Fatal("owned cache did not open")
+	}
+	defer c.close()
+	charge := c.used
+	c.mu.Lock()
+	c.evictTo("", -1)
+	c.mu.Unlock()
+	if c.used != charge || stats.DiskEvictions.Load() != 0 {
+		t.Fatalf("failed removal changed receipts: %d->%d, removals %d", charge, c.used, stats.DiskEvictions.Load())
+	}
+	b, err := os.ReadFile(filepath.Join(blocked, "sentinel"))
+	mustOK(t, err)
+	if !bytes.Equal(b, []byte("preserve")) {
+		t.Fatal("nonempty entry unexpectedly modified")
+	}
+}
