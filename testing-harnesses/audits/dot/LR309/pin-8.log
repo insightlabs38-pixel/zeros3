@@ -1,0 +1,45 @@
+=== RUN   TestLR309HotPackLocality
+=== RUN   TestLR309HotPackLocality/curl
+=== RUN   TestLR309HotPackLocality/curl/selective-raw-hot-large
+    lr309_native_linux_test.go:206: LR309 trace family=curl arm=selective-raw-hot-large queries=256 multiPack=0 pairs=256 samePack=256 within4KiB=214 within64KiB=254 missing=0
+    lr309_native_linux_test.go:210: LR309 family=curl arm=selective-raw-hot-large rawB=39134174 actualB=29448094 hotB=25015220 warmB=0 coldB=2312037 hotRaw=9979 hotCompressed=0 hotLogical=22534948 coldLogical=11909487 writtenB=25876837 moved=0 rewritten=2 dictionaries=0 applyNS=3575637491 rawRows=9979 deflateRows=0 nativeRows=925 queries=768 fullP95NS=31808 rangeP95NS=3365 fullCheckedCPU=8272000 rangeCheckedCPU=1602000 exact=true
+=== RUN   TestLR309HotPackLocality/curl/selective-raw-hot
+    lr309_native_linux_test.go:206: LR309 trace family=curl arm=selective-raw-hot queries=256 multiPack=0 pairs=256 samePack=256 within4KiB=214 within64KiB=254 missing=0
+    lr309_native_linux_test.go:210: LR309 family=curl arm=selective-raw-hot rawB=39134174 actualB=29533147 hotB=25015620 warmB=0 coldB=2396690 hotRaw=9979 hotCompressed=0 hotLogical=22534948 coldLogical=11909487 writtenB=25961890 moved=0 rewritten=2 dictionaries=0 applyNS=4256340911 rawRows=9979 deflateRows=0 nativeRows=925 queries=768 fullP95NS=24547 rangeP95NS=4497 fullCheckedCPU=8723000 rangeCheckedCPU=1726000 exact=true
+=== RUN   TestLR309HotPackLocality/curl/raw
+    lr309_native_linux_test.go:206: LR309 trace family=curl arm=raw queries=256 multiPack=0 pairs=256 samePack=256 within4KiB=214 within64KiB=254 missing=0
+    lr309_native_linux_test.go:210: LR309 family=curl arm=raw rawB=39134174 actualB=39134174 hotB=37013587 warmB=0 coldB=0 hotRaw=10904 hotCompressed=0 hotLogical=0 coldLogical=0 writtenB=0 moved=0 rewritten=0 dictionaries=0 applyNS=0 rawRows=10904 deflateRows=0 nativeRows=0 queries=768 fullP95NS=22584 rangeP95NS=4447 fullCheckedCPU=7696000 rangeCheckedCPU=1856000 exact=true
+=== RUN   TestLR309HotPackLocality/nginx
+=== RUN   TestLR309HotPackLocality/nginx/selective-raw-hot-large
+    lr309_native_linux_test.go:206: LR309 trace family=nginx arm=selective-raw-hot-large queries=256 multiPack=0 pairs=256 samePack=256 within4KiB=119 within64KiB=247 missing=0
+    lr309_native_linux_test.go:210: LR309 family=nginx arm=selective-raw-hot-large rawB=8693581 actualB=7998554 hotB=7629185 warmB=0 coldB=144860 hotRaw=1026 hotCompressed=0 hotLogical=7386131 coldLogical=838679 writtenB=7774045 moved=0 rewritten=1 dictionaries=0 applyNS=504313629 rawRows=1026 deflateRows=1 nativeRows=14 queries=768 fullP95NS=52228 rangeP95NS=7561 fullCheckedCPU=21966000 rangeCheckedCPU=2759000 exact=true
+=== RUN   TestLR309HotPackLocality/nginx/selective-raw-hot
+    lr309_native_linux_test.go:206: LR309 trace family=nginx arm=selective-raw-hot queries=256 multiPack=0 pairs=256 samePack=256 within4KiB=119 within64KiB=247 missing=0
+    lr309_native_linux_test.go:210: LR309 family=nginx arm=selective-raw-hot rawB=8693581 actualB=7998634 hotB=7629265 warmB=0 coldB=144860 hotRaw=1026 hotCompressed=0 hotLogical=7386131 coldLogical=838679 writtenB=7774125 moved=0 rewritten=1 dictionaries=0 applyNS=452525952 rawRows=1026 deflateRows=1 nativeRows=14 queries=768 fullP95NS=67472 rangeP95NS=5078 fullCheckedCPU=24128000 rangeCheckedCPU=2400000 exact=true
+=== RUN   TestLR309HotPackLocality/nginx/raw
+    lr309_native_linux_test.go:206: LR309 trace family=nginx arm=raw queries=256 multiPack=0 pairs=256 samePack=256 within4KiB=119 within64KiB=247 missing=0
+    lr309_native_linux_test.go:210: LR309 family=nginx arm=raw rawB=8693581 actualB=8693581 hotB=8469304 warmB=0 coldB=0 hotRaw=1041 hotCompressed=0 hotLogical=0 coldLogical=0 writtenB=0 moved=0 rewritten=0 dictionaries=0 applyNS=0 rawRows=1041 deflateRows=0 nativeRows=0 queries=768 fullP95NS=61633 rangeP95NS=5679 fullCheckedCPU=21806000 rangeCheckedCPU=2898000 exact=true
+=== RUN   TestLR309HotPackLocality/jq
+=== RUN   TestLR309HotPackLocality/jq/selective-raw-hot-large
+    lr309_native_linux_test.go:206: LR309 trace family=jq arm=selective-raw-hot-large queries=256 multiPack=0 pairs=256 samePack=256 within4KiB=233 within64KiB=250 missing=0
+    lr309_native_linux_test.go:210: LR309 family=jq arm=selective-raw-hot-large rawB=6716522 actualB=5603242 hotB=4948862 warmB=0 coldB=442824 hotRaw=992 hotCompressed=0 hotLogical=4692476 coldLogical=1539170 writtenB=3973208 moved=0 rewritten=1 dictionaries=0 applyNS=658715643 rawRows=992 deflateRows=109 nativeRows=70 queries=768 fullP95NS=32018 rangeP95NS=19639 fullCheckedCPU=13057000 rangeCheckedCPU=3376000 exact=true
+=== RUN   TestLR309HotPackLocality/jq/selective-raw-hot
+    lr309_native_linux_test.go:206: LR309 trace family=jq arm=selective-raw-hot queries=256 multiPack=0 pairs=256 samePack=256 within4KiB=233 within64KiB=250 missing=0
+    lr309_native_linux_test.go:210: LR309 family=jq arm=selective-raw-hot rawB=6716522 actualB=5603242 hotB=4948862 warmB=0 coldB=442824 hotRaw=992 hotCompressed=0 hotLogical=4692476 coldLogical=1539170 writtenB=3973208 moved=0 rewritten=1 dictionaries=0 applyNS=629108973 rawRows=992 deflateRows=109 nativeRows=70 queries=768 fullP95NS=19770 rangeP95NS=3035 fullCheckedCPU=8497000 rangeCheckedCPU=1498000 exact=true
+=== RUN   TestLR309HotPackLocality/jq/raw
+    lr309_native_linux_test.go:206: LR309 trace family=jq arm=raw queries=256 multiPack=0 pairs=256 samePack=256 within4KiB=233 within64KiB=250 missing=0
+    lr309_native_linux_test.go:210: LR309 family=jq arm=raw rawB=6716522 actualB=6716522 hotB=6505216 warmB=0 coldB=0 hotRaw=1171 hotCompressed=0 hotLogical=0 coldLogical=0 writtenB=0 moved=0 rewritten=0 dictionaries=0 applyNS=0 rawRows=1171 deflateRows=0 nativeRows=0 queries=768 fullP95NS=11016 rangeP95NS=1763 fullCheckedCPU=7785000 rangeCheckedCPU=1138000 exact=true
+--- PASS: TestLR309HotPackLocality (32.76s)
+    --- PASS: TestLR309HotPackLocality/curl (29.00s)
+        --- PASS: TestLR309HotPackLocality/curl/selective-raw-hot-large (9.13s)
+        --- PASS: TestLR309HotPackLocality/curl/selective-raw-hot (9.47s)
+        --- PASS: TestLR309HotPackLocality/curl/raw (4.92s)
+    --- PASS: TestLR309HotPackLocality/nginx (1.66s)
+        --- PASS: TestLR309HotPackLocality/nginx/selective-raw-hot-large (0.67s)
+        --- PASS: TestLR309HotPackLocality/nginx/selective-raw-hot (0.62s)
+        --- PASS: TestLR309HotPackLocality/nginx/raw (0.14s)
+    --- PASS: TestLR309HotPackLocality/jq (2.10s)
+        --- PASS: TestLR309HotPackLocality/jq/selective-raw-hot-large (0.96s)
+        --- PASS: TestLR309HotPackLocality/jq/selective-raw-hot (0.82s)
+        --- PASS: TestLR309HotPackLocality/jq/raw (0.11s)
+PASS
