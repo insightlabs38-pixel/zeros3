@@ -1,0 +1,17 @@
+from pathlib import Path
+from sys import argv
+s=Path(argv[1]).read_text().replace('MA690','MA691').replace('Pack690','Pack691')
+s=s.replace('"encoding/hex"','"encoding/hex"\n"encoding/json"')
+s=s.replace('read, counts, closePack, packBytes, looseBytes := newTestPlanPack691(t, seed.pc.dir, os.Getenv("MA691_MODE") == "migrated")','mode := os.Getenv("MA691_MODE")\n read, counts, closePack, packBytes, looseBytes := newTestPlanPack691(t, seed.pc.dir, mode)')
+s=s.replace('if os.Getenv("MA691_MODE") == "migrated" {','if mode != "base" {')
+s=s.replace('counts.Store(0)','for i := range counts {counts[i].Store(0)}')
+s=s.replace('var ns int64','var ns int64\n var stats []PlanReuse')
+s=s.replace('ns += time.Since(start).Nanoseconds()','ns += time.Since(start).Nanoseconds()\n stats=append(stats,g.pc.st)')
+s=s.replace('t.Logf("MA691','var hits int64\n byKind:=map[string]int64{}\n for i :=range counts {if n:=counts[i].Load();n!=0 {byKind[string(byte(i))]=n;hits+=n}}\n reuse,e:=json.Marshal(stats);mustOK(t,e)\n kindStats,e:=json.Marshal(byKind);mustOK(t,e)\n t.Logf("reuse=%s reads_by_kind=%s",reuse,kindStats)\n t.Logf("MA691')
+s=s.replace('counts.Load(), looseBytes','hits, looseBytes')
+s=s.replace('migrate bool) (func(string) ([]byte, error), *atomic.Int64,','mode string) (func(string) ([]byte, error), *[256]atomic.Int64,')
+s=s.replace('if migrate {\n\t\t\tmustOK(t, os.Remove(filepath.Join(src, n)))\n\t\t}', 'switch mode {case "migrated": mustOK(t,os.Remove(filepath.Join(src,n))); case "stub": mustOK(t,os.Truncate(filepath.Join(src,n),0)); case "base","duplicate": default: t.Fatal("unrecognized mode")}')
+s=s.replace('var hits atomic.Int64','var hits [256]atomic.Int64')
+s=s.replace('l, ok := indexMap[filepath.Base(path)]','name:=filepath.Base(path)\n l, ok := indexMap[name]')
+s=s.replace('hits.Add(1)','hits[name[0]].Add(1)')
+Path(argv[2]).write_text(s)

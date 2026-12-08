@@ -1,0 +1,3 @@
+# MA691: isolate warm packed migration's cause
+
+Use the exact MA690 source, authentic manifests and loaded serialized index in all arms: native loose (unused bundle), packed with loose data retained, packed with loose files unlinked, and packed with zero-length loose stubs. Compare full graph against no cache, require option hits and zero writes, measure wall and process allocations, report all PlanReuse counters and exact bundle hits by kind. Set stock source hook with MA682 prepare.py; copy this test file into that DF55 root with the standard test fixtures; MA690's run.sh provides the template for scratch layout and environment. Do not treat a stub as a proposed format: this is only an intervention to isolate path presence from bytes and callback behavior.
