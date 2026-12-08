@@ -1,0 +1,15 @@
+=== RUN   TestLR304NativePackIndexBudget
+=== RUN   TestLR304NativePackIndexBudget/curl
+    lr304_native_density_linux_test.go:243: LR304 nativeRows family=curl codecs=0:10904 inclusiveSizeBins128_512_2K_8K_64K_big=[8 5771 2934 1448 662 81] inlineManifestRows=5404 inlineManifestStored=1522074 exportedManifestRows=5404
+    lr304_native_density_linux_test.go:244: LR304 family=curl first=4406 latest=4515 writes=4406/998 packs=4 wide=0 records=10904 storedLE512=5779 packB=37013613 storeB=39134964 payloadB=35966509 headerB=479776 separateManifestB=0 indexB=567008 directB=490744 checkpoint16B=452592 checkpoint32B=449872 checkpoint64B=448512 offsets=exact
+=== RUN   TestLR304NativePackIndexBudget/nginx
+    lr304_native_density_linux_test.go:243: LR304 nativeRows family=nginx codecs=0:1041 inclusiveSizeBins128_512_2K_8K_64K_big=[5 553 124 141 193 25] inlineManifestRows=511 inlineManifestStored=144471 exportedManifestRows=511
+    lr304_native_density_linux_test.go:244: LR304 family=nginx first=496 latest=497 writes=496/15 packs=1 wide=0 records=1041 storedLE512=558 packB=8469297 storeB=8693562 payloadB=8369281 headerB=45804 separateManifestB=0 indexB=54132 directB=46861 checkpoint16B=43225 checkpoint32B=42961 checkpoint64B=42833 offsets=exact
+=== RUN   TestLR304NativePackIndexBudget/jq
+    lr304_native_density_linux_test.go:243: LR304 nativeRows family=jq codecs=0:1171 inclusiveSizeBins128_512_2K_8K_64K_big=[31 592 366 53 101 28] inlineManifestRows=567 inlineManifestStored=160996 exportedManifestRows=567
+    lr304_native_density_linux_test.go:244: LR304 family=jq first=359 latest=393 writes=359/208 packs=2 wide=0 records=1171 storedLE512=623 packB=6505218 storeB=6716524 payloadB=6392642 headerB=51524 separateManifestB=0 indexB=60892 directB=52727 checkpoint16B=48635 checkpoint32B=48339 checkpoint64B=48195 offsets=exact
+--- PASS: TestLR304NativePackIndexBudget (1.10s)
+    --- PASS: TestLR304NativePackIndexBudget/curl (0.76s)
+    --- PASS: TestLR304NativePackIndexBudget/nginx (0.18s)
+    --- PASS: TestLR304NativePackIndexBudget/jq (0.16s)
+PASS
