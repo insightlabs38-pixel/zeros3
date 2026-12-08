@@ -2,11 +2,15 @@ package main
 
 import (
 	"errors"
+	"fmt"
+	"io/fs"
 	"net/http"
+	"net/http/httptest"
 	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -288,4 +292,50 @@ func FuzzDF55QueryRefusal(f *testing.F) {
 			}
 		}
 	})
+}
+
+// TestDF55ResourceLimitNotCorruption (F24-005): a descriptor or memory limit on a manifest read stays
+// matchable and is answered 503 SlowDown; other causes keep their old flattened form.
+func TestDF55ResourceLimitNotCorruption(t *testing.T) {
+	emfile := &os.PathError{Op: "open", Path: "segments/x.seg", Err: syscall.EMFILE}
+	err := manifestUnavailable(fmt.Errorf("pack: %w", emfile))
+	if !errors.Is(err, errManifestUnavailable) || !errors.Is(err, syscall.EMFILE) || !isResourceLimit(err) {
+		t.Fatalf("resource cause lost: %v", err)
+	}
+	missing := manifestUnavailable(&os.PathError{Op: "open", Path: "m", Err: fs.ErrNotExist})
+	if !errors.Is(missing, errManifestUnavailable) || errors.Is(missing, fs.ErrNotExist) || isResourceLimit(missing) {
+		t.Fatalf("non-resource cause changed: %v", missing)
+	}
+	for _, write := range []func(http.ResponseWriter){
+		func(w http.ResponseWriter) { writeGetObjectError(w, "b", "k", err) },
+		func(w http.ResponseWriter) { writeInternalError(w, err, "/b/k") },
+	} {
+		rec := httptest.NewRecorder()
+		write(rec)
+		if rec.Code != http.StatusServiceUnavailable || !strings.Contains(rec.Body.String(), "SlowDown") || strings.Contains(rec.Body.String(), "corrupt") {
+			t.Fatalf("resource limit answered %d %q", rec.Code, rec.Body.String())
+		}
+	}
+}
+
+// TestDF55ManifestReadsReuseDescriptors (D55-F): GETs of small objects whose manifests are segment
+// records borrow the cached descriptor instead of opening the segment per request.
+func TestDF55ManifestReadsReuseDescriptors(t *testing.T) {
+	store, ts, signer := z209Server(t, "us-east-1")
+	mustOK(t, store.CreateBucket("b"))
+	const n = 40
+	for i := range n {
+		_, err := store.PutObject("b", fmt.Sprintf("k%d", i), []byte(fmt.Sprintf("small object %d", i)), "", nil)
+		mustOK(t, err)
+	}
+	store.mcache = newManifestCache(manifestCacheBytes()) // cold manifest cache: every GET loads its manifest
+	before := packOpens.Load()
+	for i := range n {
+		if code, body := z209Do(t, ts, signer, http.MethodGet, fmt.Sprintf("/b/k%d", i), nil); code != 200 || body != fmt.Sprintf("small object %d", i) {
+			t.Fatalf("GET k%d: %d %q", i, code, body)
+		}
+	}
+	if opens := packOpens.Load() - before; opens > 4 {
+		t.Fatalf("%d descriptor opens for %d GETs", opens, n)
+	}
 }

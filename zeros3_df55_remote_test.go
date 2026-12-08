@@ -105,9 +105,20 @@ func TestDF55DeepVerifyPayloadIndependentOfRemoteCache(t *testing.T) {
 	res, err := s.Verify(true)
 	st := rs.snapshot()
 	t.Logf("damaged %d records; verify -deep: ok=%v corrupt=%d chunks=%d; remote GETs %d, disk hits %d", damaged, err == nil && res.OK(), res.Corrupt, res.ChunksChecked, st.Gets, st.DiskHits)
-	if err != nil || res.Corrupt < damaged {
-		t.Fatalf("verify -deep reported %d corrupt chunks for %d damaged remote records (%v)", res.Corrupt, damaged, err)
+	if chunks := df55CorruptChunks(res); err != nil || chunks < damaged {
+		t.Fatalf("verify -deep reported %d corrupt chunks for %d damaged remote records (%v)", chunks, damaged, err)
 	}
+}
+
+// df55CorruptChunks counts the corrupt-chunk issues (not pack issues) a verify reported.
+func df55CorruptChunks(res VerifyResult) int {
+	n := 0
+	for _, is := range res.Issues {
+		if is.Kind == "corrupt" && strings.HasPrefix(is.Subject, "chunk ") {
+			n++
+		}
+	}
+	return n
 }
 
 // TestDF55DeepVerifyPayloadColdControl: the same damage with the disk cache emptied before verify; every
@@ -122,7 +133,7 @@ func TestDF55DeepVerifyPayloadColdControl(t *testing.T) {
 	s, _ = df23Restart(t, dir)
 	defer s.Close()
 	res, err := s.Verify(true)
-	if err != nil || res.Corrupt < damaged {
-		t.Fatalf("cold verify -deep reported %d corrupt chunks for %d damaged remote records (%v)", res.Corrupt, damaged, err)
+	if chunks := df55CorruptChunks(res); err != nil || chunks < damaged {
+		t.Fatalf("cold verify -deep reported %d corrupt chunks for %d damaged remote records (%v)", chunks, damaged, err)
 	}
 }

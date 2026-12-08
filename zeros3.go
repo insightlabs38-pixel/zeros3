@@ -45618,7 +45618,11 @@ func (f *packFile) Close() error {
 func openPack(path string) (*packFile, error)     { return openPackMode(path, true) }
 func openPackScan(path string) (*packFile, error) { return openPackMode(path, false) }
 
+// packOpens counts pack and segment files opened by openPackMode (tests).
+var packOpens atomic.Int64
+
 func openPackMode(path string, cached bool) (*packFile, error) {
+	packOpens.Add(1)
 	f, err := os.Open(path)
 	if err != nil {
 		return nil, err
