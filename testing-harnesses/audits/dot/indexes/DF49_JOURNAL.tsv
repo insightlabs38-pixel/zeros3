@@ -702,3 +702,5 @@ MA685	SCAN_SECONDARY	12 full native warms exact; TypeBox 1235-entry scan 2.75–
 MA686	RUN_NEXT	Test whether forced-collection heap reporting retains the live graph as documented; no-force only ceiling.
 MA686	FORCED_GC_SMALL_LIVENESS_INCONCLUSIVE	64 exact complete warms. Forced sample ~0.4–1.9ms; callback itself can change liveness, native split next.
 MA687	RUN_NEXT	Check actual stock stack map and compare separately built forced-sample binaries without callbacks.
+MA687	NO_MATERIAL_HEAP_DELTA	12 exact warm CLI plans; stackmap names not proof of reachability; explicit KeepAlive 10–11 vs stock 11MiB TypeBox, Vue 4 both.
+MA688	RUN_NEXT	Migration-ready alternative exact MA675+MA679 composition, original producer identity and race/cache/remote checks.

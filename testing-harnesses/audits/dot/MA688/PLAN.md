@@ -1,0 +1,4 @@
+# MA688: migration-ready alternative joins both qualified paths
+Assemble the exact MA675 native tail/signed-fill scratch stack and flag-free MA679 optimizer cache codecs through the original generators. Rebuild the source and per-kind production fingerprint table natively, then re-run separate race checks of producer identity, corrupt cache handling, concurrent exact compressed frame reset/reuse, tail receipts, retained scratch ownership, signed pressure and verified-stream seeding. Vet and standalone build.
+
+Even if this composition qualifies, MA675 remains the default audit recommendation for established warm caches. This is an alternative candidate for an intentional cache refresh or new deployment. Keep the explicit MA681 migration receipts; no live release or protected-branch changes.

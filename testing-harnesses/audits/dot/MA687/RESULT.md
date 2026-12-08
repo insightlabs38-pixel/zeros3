@@ -1,0 +1,4 @@
+# MA687: separate binaries do not show larger heap from keeping the graph live
+The stock DF55 compiler output at the exact forced-GC call did not name the graph variable among live roots. It did list compiler temporaries, so the names alone do not establish whether the graph remains reachable indirectly. Unlike the MA686 hook, neither measured binary passed the graph into a callback. The alternative added only an explicit KeepAlive after the sample, plus refreshed the generated source receipt.
+
+All 12 observed warm CLI plans and option-hit counts stayed exact. TypeBox stock reported 11 MiB in every run; explicit hold reported 10–11 MiB. Vue reported 4 MiB in both arms. This does not show a material undercount fixed by KeepAlive, so no metric or default collection change is selected. Do not reinterpret this post-GC heap sample as peak memory.
