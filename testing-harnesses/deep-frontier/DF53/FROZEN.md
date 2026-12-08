@@ -22,3 +22,17 @@
   - R6 store bytes: every family |ratio - 1| <= 0.002.
   - R7 warm second pass CPU: every family ratio <= 1.05.
 - Noise basis: dev (lodash/moment/jquery, DF39 seed 1) cand/base CPU 0.73-0.79, run-to-run spread about +-5%.
+
+## h53 outcome (raw/h53/rules.txt): FAIL on R4 only
+three peak RSS 1.058 > 1.05 (R1-R3, R5-R7 PASS; CPU geomean 0.661). Retained as failed evidence; not adopted as is.
+
+# h53b: fresh confirmation of revision D53-R1 (written before any h53b input was fetched or run)
+- Revision D53-R1 (designed on dev + post-holdout three, labelled): pass-2 predicted trials kept compact
+  (16 B/op, literals re-derived from the target) within 32 MiB per block; programs of unselected options dropped
+  after the solve. Candidate: zeros3.go 8b2a78ed (commit carrying this section). Incumbent unchanged (b79f37c7).
+- Holdout (fetch53.py set `holdout2`, never fetched before this commit): react-dom 16.8.0-16.14.0 (umd/,
+  >= 64 KiB), bootstrap 5.0.0-5.3.0 (dist/, >= 32 KiB), axios 1.0.0-1.7.0 (dist/, >= 16 KiB), rxjs 7.0.0-7.8.0
+  (dist/bundles/, >= 64 KiB), markdown-it 12.0.0-13.0.2 (dist/, >= 32 KiB). Synthetic DF39 seeds 5311,1 5312,1
+  5313,2; 5314,1 at GOMAXPROCS=1; 5315,1 at GOMEMLIMIT=400MiB.
+- Procedure, metrics and rules R1-R7: identical to h53 (code/h53.sh with SET=holdout2, FAMS, SPECS, P1, ML;
+  code/rules53.py OUT "react-dom bootstrap axios rxjs markdown-it").

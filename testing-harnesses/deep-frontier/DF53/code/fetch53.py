@@ -18,8 +18,14 @@ SETS = {
               ("chart.js", ["3.%d.0" % i for i in range(3, 10)], 32 << 10),
               ("d3", ["7.%d.0" % i for i in range(0, 9)], 32 << 10),
               ("handlebars", ["4.%d.0" % i for i in range(1, 8)], 16 << 10)],
+  # holdout2 h53b (named in FROZEN.md before any fetch; after the h53 R4 failure and revision D53-R1)
+  "holdout2": [("react-dom", ["16.8.0", "16.8.6", "16.9.0", "16.10.2", "16.11.0", "16.12.0", "16.13.0", "16.13.1", "16.14.0"], 64 << 10),
+               ("bootstrap", ["5.0.0", "5.0.1", "5.0.2", "5.1.0", "5.1.1", "5.1.2", "5.1.3", "5.2.0", "5.2.1", "5.2.2", "5.2.3", "5.3.0"], 32 << 10),
+               ("axios", ["1.%d.0" % i for i in range(0, 8)], 16 << 10),
+               ("rxjs", ["7.%d.0" % i for i in range(0, 9)], 64 << 10),
+               ("markdown-it", ["12.0.0", "12.0.4", "12.1.0", "12.2.0", "12.3.0", "13.0.0", "13.0.1", "13.0.2"], 32 << 10)],
 }
-PREFIX = {"three": "build/"}
+PREFIX = {"three": "build/", "rxjs": "dist/bundles/", "react-dom": "umd/", "bootstrap": "dist/", "axios": "dist/", "markdown-it": "dist/"}
 def curl(url):
     return subprocess.run(["curl", "-fsSL", "--retry", "3", "--max-time", "600", url], stdout=subprocess.PIPE, check=True).stdout
 def tgz(pkg, ver):

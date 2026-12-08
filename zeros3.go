@@ -95589,21 +95589,33 @@ func (g *rgGraph) keepProg(o *rgOpt, ops []dwDcoreOp) {
 	if len(ops) == 0 || g.progBytes+n > rgProgBudget {
 		return
 	}
-	p := make([]rgProgOp, len(ops))
-	for i, op := range ops {
-		if op.N <= 0 || op.N > math.MaxUint32 || op.Base > math.MaxInt32 {
-			return
-		}
-		p[i] = rgProgOp{off: op.Off, n: uint32(op.N), base: int32(op.Base)}
-		if op.Base < 0 {
-			p[i].off = 0
-		}
+	p := rgCompact(ops)
+	if p == nil {
+		return
 	}
 	if rgProgTamper != nil {
 		rgProgTamper(p)
 	}
 	g.progBytes += n
 	o.prog = p
+}
+
+// rgPredictBytes bounds the compact predicted trials one warmVerify block holds (DF53 pass 2).
+const rgPredictBytes = 32 << 20
+
+// rgCompact is a program's compact form (nil when an operation does not fit it).
+func rgCompact(ops []dwDcoreOp) []rgProgOp {
+	p := make([]rgProgOp, len(ops))
+	for i, op := range ops {
+		if op.N <= 0 || op.N > math.MaxUint32 || op.Base > math.MaxInt32 {
+			return nil
+		}
+		p[i] = rgProgOp{n: uint32(op.N), base: int32(op.Base)}
+		if op.Base >= 0 {
+			p[i].off = op.Off
+		}
+	}
+	return p
 }
 
 // progOps expands a retained program over the target's verified bytes: literals become slices of target.
@@ -95703,6 +95715,7 @@ type rgGraph struct {
 	preOps      map[rgPreKey][]dwDcoreOp           // DF43: (target, base, locality) trial programs matched ahead, base-major
 	preTaken    int                                // DF43: trial programs memOptsPar took from preOps (tests)
 	preFor      map[int32][]int32                  // DF53: target -> bases with trial programs in preOps
+	preProg     map[rgPreKey][]rgProgOp            // DF53: predicted trials (locality > 0), compact (rgProgOps expands them)
 	preUnion    map[int32]map[string][][]dwDcoreOp // DF53: union trial programs verifyShortlist matched, by target and base list
 	unionTaken  int                                // DF53: union jobs that took them (tests)
 	progBytes   int64                              // DF53: bytes of retained option programs (rgProgBudget)
@@ -97754,6 +97767,8 @@ func (g *rgGraph) generate(ctx context.Context) error {
 				clear(g.preRank)
 				clear(g.preEst)
 				clear(g.preOps)
+				clear(g.preProg)
+				clear(g.preFor)
 				g.warmVerify(m, block, byKey)
 			}
 			var sparse []int32
@@ -98273,6 +98288,7 @@ func (g *rgGraph) memOptsPar(ctx context.Context, m *authMigrator, v int32, cs r
 	workers := g.planWorkers()
 	// DF43: the programs warmVerify matched ahead for this target, by job and locality (nil: match here).
 	pre := make([][][]dwDcoreOp, len(run))
+	preP := make([][][]rgProgOp, len(run)) // DF53: compact predicted trials, expanded over the job's bytes
 	for i, j := range run {
 		if j.sub == 'u' {
 			if p := g.preUnion[v][g.estKey(j.bases)]; p != nil {
@@ -98293,6 +98309,13 @@ func (g *rgGraph) memOptsPar(ctx context.Context, m *authMigrator, v int32, cs r
 				pre[i][l] = ops
 				delete(g.preOps, k)
 				g.preTaken++
+			} else if p, ok := g.preProg[k]; ok {
+				if preP[i] == nil {
+					preP[i] = make([][]rgProgOp, len(g.pol.Locality))
+				}
+				preP[i][l] = p
+				delete(g.preProg, k)
+				g.preTaken++
 			}
 		}
 	}
@@ -98301,6 +98324,7 @@ func (g *rgGraph) memOptsPar(ctx context.Context, m *authMigrator, v int32, cs r
 	for _, u := range g.preFor[v] {
 		for l := range g.pol.Locality {
 			delete(g.preOps, rgPreKey{v, u, int32(l)})
+			delete(g.preProg, rgPreKey{v, u, int32(l)})
 		}
 	}
 	delete(g.preFor, v)
@@ -98319,6 +98343,14 @@ func (g *rgGraph) memOptsPar(ctx context.Context, m *authMigrator, v int32, cs r
 			j.srcs, xs = append(j.srcs, xdSrc{g.nodes[u].sha, b}), append(xs, b)
 		}
 		j.tr = make([]rgTrial, len(g.pol.Locality))
+		for l, p := range preP[i] {
+			if p != nil && pre[i] != nil && pre[i][l] == nil {
+				pre[i][l] = rgProgOps(p, target, xs) // nil (not expandable): matched below
+			} else if p != nil && pre[i] == nil {
+				pre[i] = make([][]dwDcoreOp, len(g.pol.Locality))
+				pre[i][l] = rgProgOps(p, target, xs)
+			}
+		}
 		if pre[i] != nil && !slices.ContainsFunc(pre[i], func(o []dwDcoreOp) bool { return o == nil }) {
 			j.pre = pre[i]
 			g.preJobs.Add(1)
@@ -101595,7 +101627,18 @@ func (g *rgGraph) decodeOptions(nd *rgNode, b []byte) ([]*rgOpt, bool) {
 // Every record is proven against the durable store first; a node that fails keeps its current record, and
 // anything planned on it waits for a base record that satisfies (a) or fails too.
 func (g *rgGraph) apply(ctx context.Context, e *rgEval, rep *OptimizeReport) error {
-	g.readMemo = rgReadMemo{} // publication can materialize options the cached closures read
+	g.readMemo = rgReadMemo{}    // publication can materialize options the cached closures read
+	for v, nd := range g.nodes { // DF53: only selected options are encoded again
+		if v >= len(e.sel) || len(nd.opts) == 0 {
+			continue
+		}
+		sel := e.opt(int32(v))
+		for _, o := range nd.opts {
+			if o != sel {
+				o.prog = nil
+			}
+		}
+	}
 	s := g.s
 	files, err := s.authFiles()
 	if err != nil {
@@ -102731,7 +102774,7 @@ func (g *rgGraph) warmVerify(m *authMigrator, block []int32, byKey map[string][]
 		g.preRank, g.preEst = map[int32][]rsCand{}, map[[2]int32]rgPreEst{}
 	}
 	if g.preOps == nil {
-		g.preOps, g.preFor = map[rgPreKey][]dwDcoreOp{}, map[int32][]int32{}
+		g.preOps, g.preFor, g.preProg = map[rgPreKey][]dwDcoreOp{}, map[int32][]int32{}, map[rgPreKey][]rgProgOp{}
 	}
 	var bases []int32
 	need := map[int32][]int32{}
@@ -102873,6 +102916,8 @@ func (g *rgGraph) warmPass(m *authMigrator, prm dwDcoreParams, tables *dwDcoreTa
 	res := make([][]rgPreEst, len(bases))
 	ok := make([][]bool, len(bases))
 	tri := make([][][]dwDcoreOp, len(bases))
+	triP := make([][][]rgProgOp, len(bases)) // DF53 pass 2: locality > 0 trials, compact
+	var triBytes atomic.Int64
 	triEst := make([][]int64, len(bases)) // estimates of the locality-0 trials (verifyShortlist's refinement asks for the best)
 	gaps := make([]int, len(bases))
 	rgParallel(len(bases), g.planWorkers(), func(i int) {
@@ -102931,6 +102976,23 @@ func (g *rgGraph) warmPass(m *authMigrator, prm dwDcoreParams, tables *dwDcoreTa
 				}
 			}
 		}
+		if need != nil {
+			return
+		}
+		// Pass 2 holds a block's predicted trials until their targets are planned: compact them (16 bytes per
+		// operation, no literal bytes) and keep at most rgPredictBytes of them; past that a base's trials are
+		// dropped and its targets match their own (as before DF53). Only the work done depends on which.
+		triP[i] = make([][]rgProgOp, len(tri[i]))
+		var n int64
+		for q, ops := range tri[i] {
+			if ops != nil && locs[q%len(locs)] != 0 {
+				triP[i][q], tri[i][q] = rgCompact(ops), nil
+				n += int64(len(triP[i][q])) * 16
+			}
+		}
+		if triBytes.Add(n) > rgPredictBytes {
+			tri[i], triP[i] = nil, nil
+		}
 	})
 	for i, u := range bases {
 		m.gaps += gaps[i]
@@ -102944,6 +103006,10 @@ func (g *rgGraph) warmPass(m *authMigrator, prm dwDcoreParams, tables *dwDcoreTa
 		}
 		for k, v := range trial[u] {
 			for l, loc := range locs {
+				if triP[i] != nil && triP[i][k*len(locs)+l] != nil {
+					g.preProg[rgPreKey{v, u, int32(l)}] = triP[i][k*len(locs)+l]
+					continue
+				}
 				ops := tri[i][k*len(locs)+l]
 				if ops == nil {
 					continue

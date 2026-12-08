@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """DF53 frozen rules (FROZEN.md). usage: rules53.py OUT  -> prints rule table, exit 1 on any FAIL."""
 import glob, json, math, re, statistics as st, sys
-out = sys.argv[1]; fams = ["three", "vue", "chart.js", "d3", "handlebars"]
+out = sys.argv[1]; fams = sys.argv[2].split() if len(sys.argv) > 2 else ["three", "vue", "chart.js", "d3", "handlebars"]
 def kv(line): return dict(x.split("=", 1) for x in line.split("\t")[1:] if "=" in x)
 def gm(xs): return math.exp(sum(math.log(x) for x in xs) / len(xs))
 res = []; ok_all = True
