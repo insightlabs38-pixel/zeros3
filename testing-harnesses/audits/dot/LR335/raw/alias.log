@@ -1,0 +1,59 @@
+=== RUN   TestLR335ReclaimSigned
+=== RUN   TestLR335ReclaimSigned/524288-scatter
+    lr335_signed_linux_test.go:139: LR335 cap=524288 pattern=scatter mode=alias requests=576 files=3 charged=499712 actual=499712 writes=649 evicts=74 GET=325 transfer=11117003 ns=121551509 alloc=86493464 punches=0 reclaimed=0 exact=true
+=== RUN   TestLR335ReclaimSigned/524288-cluster
+    lr335_signed_linux_test.go:139: LR335 cap=524288 pattern=cluster mode=alias requests=576 files=3 charged=356352 actual=356352 writes=253 evicts=31 GET=99 transfer=4177920 ns=65679685 alloc=47920368 punches=0 reclaimed=0 exact=true
+=== RUN   TestLR335ReclaimSigned/524288-scanmix
+    lr335_signed_linux_test.go:139: LR335 cap=524288 pattern=scanmix mode=alias requests=576 files=2 charged=471040 actual=471040 writes=679 evicts=77 GET=374 transfer=11118955 ns=101915772 alloc=88820056 punches=0 reclaimed=0 exact=true
+=== RUN   TestLR335ReclaimSigned/4194304-scatter
+    lr335_signed_linux_test.go:139: LR335 cap=4194304 pattern=scatter mode=alias requests=576 files=5 charged=3727360 actual=3727360 writes=553 evicts=7 GET=288 transfer=9054809 ns=96087689 alloc=82032312 punches=0 reclaimed=0 exact=true
+=== RUN   TestLR335ReclaimSigned/4194304-cluster
+    lr335_signed_linux_test.go:139: LR335 cap=4194304 pattern=cluster mode=alias requests=576 files=6 charged=3379200 actual=3379200 writes=201 evicts=0 GET=75 transfer=3293184 ns=84713060 alloc=48856840 punches=0 reclaimed=0 exact=true
+=== RUN   TestLR335ReclaimSigned/4194304-scanmix
+    lr335_signed_linux_test.go:139: LR335 cap=4194304 pattern=scanmix mode=alias requests=576 files=4 charged=3301376 actual=3301376 writes=576 evicts=10 GET=326 transfer=9431403 ns=102173744 alloc=86948536 punches=0 reclaimed=0 exact=true
+=== RUN   TestLR335ReclaimSigned/8388608-scatter
+    lr335_signed_linux_test.go:139: LR335 cap=8388608 pattern=scatter mode=alias requests=576 files=5 charged=7286784 actual=7286784 writes=510 evicts=1 GET=272 transfer=8350297 ns=95182174 alloc=83446496 punches=0 reclaimed=0 exact=true
+=== RUN   TestLR335ReclaimSigned/8388608-cluster
+    lr335_signed_linux_test.go:139: LR335 cap=8388608 pattern=cluster mode=alias requests=576 files=6 charged=3379200 actual=3379200 writes=201 evicts=0 GET=75 transfer=3293184 ns=60312247 alloc=45974352 punches=0 reclaimed=0 exact=true
+=== RUN   TestLR335ReclaimSigned/8388608-scanmix
+    lr335_signed_linux_test.go:139: LR335 cap=8388608 pattern=scanmix mode=alias requests=576 files=6 charged=8159232 actual=8159232 writes=571 evicts=1 GET=323 transfer=9349483 ns=97158025 alloc=87081672 punches=0 reclaimed=0 exact=true
+--- PASS: TestLR335ReclaimSigned (4.64s)
+    --- PASS: TestLR335ReclaimSigned/524288-scatter (0.90s)
+    --- PASS: TestLR335ReclaimSigned/524288-cluster (0.43s)
+    --- PASS: TestLR335ReclaimSigned/524288-scanmix (0.45s)
+    --- PASS: TestLR335ReclaimSigned/4194304-scatter (0.43s)
+    --- PASS: TestLR335ReclaimSigned/4194304-cluster (0.67s)
+    --- PASS: TestLR335ReclaimSigned/4194304-scanmix (0.51s)
+    --- PASS: TestLR335ReclaimSigned/8388608-scatter (0.43s)
+    --- PASS: TestLR335ReclaimSigned/8388608-cluster (0.39s)
+    --- PASS: TestLR335ReclaimSigned/8388608-scanmix (0.44s)
+=== RUN   TestLR335ReclaimSigned
+=== RUN   TestLR335ReclaimSigned/524288-scatter
+    lr335_signed_linux_test.go:139: LR335 cap=524288 pattern=scatter mode=alias requests=576 files=3 charged=397312 actual=397312 writes=648 evicts=78 GET=325 transfer=11067851 ns=142784308 alloc=85905424 punches=0 reclaimed=0 exact=true
+=== RUN   TestLR335ReclaimSigned/524288-cluster
+    lr335_signed_linux_test.go:139: LR335 cap=524288 pattern=cluster mode=alias requests=576 files=3 charged=356352 actual=356352 writes=254 evicts=29 GET=98 transfer=4161536 ns=68555486 alloc=47525560 punches=0 reclaimed=0 exact=true
+=== RUN   TestLR335ReclaimSigned/524288-scanmix
+    lr335_signed_linux_test.go:139: LR335 cap=524288 pattern=scanmix mode=alias requests=576 files=2 charged=155648 actual=155648 writes=676 evicts=79 GET=379 transfer=11118955 ns=105937339 alloc=89272160 punches=0 reclaimed=0 exact=true
+=== RUN   TestLR335ReclaimSigned/4194304-scatter
+    lr335_signed_linux_test.go:139: LR335 cap=4194304 pattern=scatter mode=alias requests=576 files=5 charged=2895872 actual=2895872 writes=570 evicts=8 GET=297 transfer=9333337 ns=97078586 alloc=82877664 punches=0 reclaimed=0 exact=true
+=== RUN   TestLR335ReclaimSigned/4194304-cluster
+    lr335_signed_linux_test.go:139: LR335 cap=4194304 pattern=cluster mode=alias requests=576 files=6 charged=3379200 actual=3379200 writes=201 evicts=0 GET=74 transfer=3293184 ns=67191218 alloc=46024632 punches=0 reclaimed=0 exact=true
+=== RUN   TestLR335ReclaimSigned/4194304-scanmix
+    lr335_signed_linux_test.go:139: LR335 cap=4194304 pattern=scanmix mode=alias requests=576 files=4 charged=3366912 actual=3366912 writes=576 evicts=9 GET=326 transfer=9431403 ns=99706296 alloc=85167920 punches=0 reclaimed=0 exact=true
+=== RUN   TestLR335ReclaimSigned/8388608-scatter
+    lr335_signed_linux_test.go:139: LR335 cap=8388608 pattern=scatter mode=alias requests=576 files=5 charged=7286784 actual=7286784 writes=510 evicts=1 GET=272 transfer=8350297 ns=100163282 alloc=82235496 punches=0 reclaimed=0 exact=true
+=== RUN   TestLR335ReclaimSigned/8388608-cluster
+    lr335_signed_linux_test.go:139: LR335 cap=8388608 pattern=cluster mode=alias requests=576 files=6 charged=3379200 actual=3379200 writes=201 evicts=0 GET=75 transfer=3293184 ns=63706787 alloc=47244952 punches=0 reclaimed=0 exact=true
+=== RUN   TestLR335ReclaimSigned/8388608-scanmix
+    lr335_signed_linux_test.go:139: LR335 cap=8388608 pattern=scanmix mode=alias requests=576 files=6 charged=8159232 actual=8159232 writes=571 evicts=1 GET=323 transfer=9349483 ns=99843315 alloc=85639560 punches=0 reclaimed=0 exact=true
+--- PASS: TestLR335ReclaimSigned (4.41s)
+    --- PASS: TestLR335ReclaimSigned/524288-scatter (0.71s)
+    --- PASS: TestLR335ReclaimSigned/524288-cluster (0.40s)
+    --- PASS: TestLR335ReclaimSigned/524288-scanmix (0.43s)
+    --- PASS: TestLR335ReclaimSigned/4194304-scatter (0.43s)
+    --- PASS: TestLR335ReclaimSigned/4194304-cluster (0.39s)
+    --- PASS: TestLR335ReclaimSigned/4194304-scanmix (0.74s)
+    --- PASS: TestLR335ReclaimSigned/8388608-scatter (0.45s)
+    --- PASS: TestLR335ReclaimSigned/8388608-cluster (0.39s)
+    --- PASS: TestLR335ReclaimSigned/8388608-scanmix (0.46s)
+PASS

@@ -1,0 +1,47 @@
+=== RUN   TestMA668GroupSigned
+=== RUN   TestMA668GroupSigned/4194304-scatter
+    ma668_signed_linux_test.go:133: MA668 cap=4194304 pattern=scatter requests=576 files=5 charged=3819336 actual=3919872 writes=547 evicts=5 GET=287 transfer=8956505 ns=112836745 alloc=78160872 exact=true
+=== RUN   TestMA668GroupSigned/4194304-cluster
+    ma668_signed_linux_test.go:133: MA668 cap=4194304 pattern=cluster requests=576 files=6 charged=3294792 actual=3379200 writes=201 evicts=0 GET=75 transfer=3293184 ns=67857283 alloc=43619112 exact=true
+=== RUN   TestMA668GroupSigned/4194304-scanmix
+    ma668_signed_linux_test.go:133: MA668 cap=4194304 pattern=scanmix requests=576 files=5 charged=3671808 actual=3698688 writes=586 evicts=7 GET=326 transfer=9595243 ns=101611936 alloc=82541496 exact=true
+=== RUN   TestMA668GroupSigned/16777216-scatter
+    ma668_signed_linux_test.go:133: MA668 cap=16777216 pattern=scatter requests=576 files=6 charged=8359920 actual=8503296 writes=510 evicts=0 GET=272 transfer=8350297 ns=105780093 alloc=74748224 exact=true
+=== RUN   TestMA668GroupSigned/16777216-cluster
+    ma668_signed_linux_test.go:133: MA668 cap=16777216 pattern=cluster requests=576 files=6 charged=3294792 actual=3379200 writes=201 evicts=0 GET=74 transfer=3293184 ns=64504386 alloc=45943600 exact=true
+=== RUN   TestMA668GroupSigned/16777216-scanmix
+    ma668_signed_linux_test.go:133: MA668 cap=16777216 pattern=scanmix requests=576 files=6 charged=9327048 actual=9359360 writes=569 evicts=0 GET=322 transfer=9316715 ns=103135696 alloc=82115904 exact=true
+--- PASS: TestMA668GroupSigned (3.02s)
+    --- PASS: TestMA668GroupSigned/4194304-scatter (0.49s)
+    --- PASS: TestMA668GroupSigned/4194304-cluster (0.41s)
+    --- PASS: TestMA668GroupSigned/4194304-scanmix (0.45s)
+    --- PASS: TestMA668GroupSigned/16777216-scatter (0.84s)
+    --- PASS: TestMA668GroupSigned/16777216-cluster (0.40s)
+    --- PASS: TestMA668GroupSigned/16777216-scanmix (0.43s)
+=== RUN   TestDF55DeepVerifySeedsDiskCache
+    zeros3_df55_remote_test.go:164: 6 packs, 6750426 bytes: 18 GETs (6875776 bytes), 434 disk hits
+--- PASS: TestDF55DeepVerifySeedsDiskCache (0.28s)
+=== RUN   TestMA668GroupSigned
+=== RUN   TestMA668GroupSigned/4194304-scatter
+    ma668_signed_linux_test.go:133: MA668 cap=4194304 pattern=scatter requests=576 files=5 charged=3819336 actual=3919872 writes=547 evicts=5 GET=287 transfer=8956505 ns=108236615 alloc=81073480 exact=true
+=== RUN   TestMA668GroupSigned/4194304-cluster
+    ma668_signed_linux_test.go:133: MA668 cap=4194304 pattern=cluster requests=576 files=6 charged=3294792 actual=3379200 writes=201 evicts=0 GET=75 transfer=3293184 ns=69335668 alloc=46246968 exact=true
+=== RUN   TestMA668GroupSigned/4194304-scanmix
+    ma668_signed_linux_test.go:133: MA668 cap=4194304 pattern=scanmix requests=576 files=4 charged=3147264 actual=3174400 writes=577 evicts=9 GET=327 transfer=9447787 ns=105138024 alloc=82152584 exact=true
+=== RUN   TestMA668GroupSigned/16777216-scatter
+    ma668_signed_linux_test.go:133: MA668 cap=16777216 pattern=scatter requests=576 files=6 charged=8359920 actual=8503296 writes=510 evicts=0 GET=272 transfer=8350297 ns=102223031 alloc=79852432 exact=true
+=== RUN   TestMA668GroupSigned/16777216-cluster
+    ma668_signed_linux_test.go:133: MA668 cap=16777216 pattern=cluster requests=576 files=6 charged=3294792 actual=3379200 writes=201 evicts=0 GET=75 transfer=3293184 ns=68070563 alloc=46256952 exact=true
+=== RUN   TestMA668GroupSigned/16777216-scanmix
+    ma668_signed_linux_test.go:133: MA668 cap=16777216 pattern=scanmix requests=576 files=6 charged=9327048 actual=9359360 writes=569 evicts=0 GET=322 transfer=9316715 ns=109379733 alloc=82797088 exact=true
+--- PASS: TestMA668GroupSigned (3.20s)
+    --- PASS: TestMA668GroupSigned/4194304-scatter (0.45s)
+    --- PASS: TestMA668GroupSigned/4194304-cluster (0.78s)
+    --- PASS: TestMA668GroupSigned/4194304-scanmix (0.46s)
+    --- PASS: TestMA668GroupSigned/16777216-scatter (0.45s)
+    --- PASS: TestMA668GroupSigned/16777216-cluster (0.41s)
+    --- PASS: TestMA668GroupSigned/16777216-scanmix (0.67s)
+=== RUN   TestDF55DeepVerifySeedsDiskCache
+    zeros3_df55_remote_test.go:164: 6 packs, 6750426 bytes: 18 GETs (6875776 bytes), 434 disk hits
+--- PASS: TestDF55DeepVerifySeedsDiskCache (0.29s)
+PASS

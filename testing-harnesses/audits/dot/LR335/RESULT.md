@@ -1,0 +1,6 @@
+# LR335: local extent reclaim does not justify native policy changes
+**Held on signed workload.** 31,104 exact signed payloads across six authentic archive bodies, three access shapes and three physical ext4 caps. Every compared settled receipt matched actual file blocks and stayed within the assigned cap. The bounded page-heat and extent-punch candidate used the same MA665 accounting path and whole-file fallback as both control modes.
+
+At 512 KiB and mixed scan/reuse, 399–407 punches reclaimed 9.58–9.68 MB cumulatively, reducing whole-file evictions from 77–81 to 13–18. Despite that local win, it fetched 1.47–1.92% more wire bytes and the allocation brackets were about 92.2–92.4 MB versus 87.7–89.3 MB. At 512 KiB clustered reuse it also regressed bytes. At 4 MiB scatter, 9.19 MB was inside the A/A range (9.05–9.53 MB). Both 8 MiB scatter and clustered workloads were wire-flat. The small per-page heat map and extra syscalls earned no robust wire benefit; do not ship this policy or infer kernel behavior on other filesystems.
+
+This does not invalidate the LR334 physical mechanism under a different workload. It prefers keeping the proven file layout and qualified native tail invalidation over adopting an expensive retention scheme on these cases.
