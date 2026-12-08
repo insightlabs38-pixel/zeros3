@@ -62,3 +62,8 @@
   h55b store, 3 interleaved reps: INC 1.06/0.99/0.99, c3 (no disk seed) 1.20/1.24/1.17, c5 1.29/1.11/1.10 s: the cost is the whole-pack
   stream (pack digest, every record decoded), not the disk seed. c5 on the h55 store: verify -deep 11.7 s / 36 GETs at 80 ms (INC 78.1,
   c3 76.1) and 7.9 s at 40+-10 ms (INC 47.4, c3 69.4). (lease until 2026-12-08T10:37:54Z)
+- 2026-12-08T10:02:56Z mutants (code/mutants.sh, raw/mutants/results.txt): 14/15 killed. M9 (no invalidation of a failing pack) first survived: the
+  restart test's stream seeding replaced the stale pages; TestDF55DeepVerifyWarmMemoryCache (same process, warm memory pages) kills it.
+  M15 (download wide gaps) survives: equivalent in practice (needs a record wider than a 4 MiB window). Final engine 06fcfb4f = 29211977
+  + source-map digits (code/tocfix.py from DF54's map); binary 23c0becc differs from the confirmed a5335428 only in the embedded build
+  IDs (cmp: 152 bytes, same size). (lease until 2026-12-08T10:47:56Z)

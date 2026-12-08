@@ -24,7 +24,7 @@ mut M5-emfile-as-internal 'TestDF55ResourceLimitNotCorruption' '	return errors.I
 mut M6-release-not-idempotent 'TestDF38ReleaseAndInitCrashes' '		if _, released := slices.BinarySearchFunc(g.Released, id,' '		if _, released := slices.BinarySearchFunc(g.Released[:0], id,'
 mut M7-staging-no-age 'TestDF55AbandonedPackStagingRemovedAtOpen' 'fi.Mode().IsRegular() && fi.ModTime().Before(cutoff) &&' 'fi.Mode().IsRegular() &&'
 mut M8-prove-without-verify 'TestDF55DeepVerifyPayloadIndependentOfRemoteCache' '		_, _, errs[k] = verifyPackFileSeed(st.packs[packs[k]].path, nil, nil, true)' '		_ = k'
-mut M9-no-invalidate 'TestDF55DeepVerifyPayloadIndependentOfRemoteCache' '					rs.invalidate(b.side.Key, b.side.Offset, b.side.Size)' '					_ = rs'
+mut M9-no-invalidate 'TestDF55DeepVerifyPayloadIndependentOfRemoteCache|TestDF55DeepVerifyWarmMemoryCache' '					rs.invalidate(b.side.Key, b.side.Offset, b.side.Size)' '					_ = rs'
 mut M10-budget-leak 'TestDF55ScanBudgetBounded' '	remoteScanHeld.Add(-w.charge)' '	remoteScanHeld.Add(-w.charge + 1)'
 mut M11-no-seed 'TestDF55DeepVerifyFewGetsAndExact' '					st.seed(b.side.Key, b.side.ObjectSize, b.side.Offset+at, seg[:k])' '					_ = st'
 mut M12-no-disk-seed 'TestDF55DeepVerifySeedsDiskCache' '			r.disk.put(name, idx, p.data)' '			_ = name'

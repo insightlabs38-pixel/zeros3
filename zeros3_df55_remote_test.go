@@ -166,3 +166,18 @@ func TestDF55DeepVerifySeedsDiskCache(t *testing.T) {
 		t.Fatalf("%d GETs, %d bytes for %d packs of %d bytes (disk hits %d)", st.Gets, st.GetBytes, packs, bytes, st.DiskHits)
 	}
 }
+
+// TestDF55DeepVerifyWarmMemoryCache: in one process whose memory page cache already holds good pages of
+// a pack whose remote object was damaged since, the failing stream drops those pages, so the damaged
+// chunks are reported instead of being proven against the stale cached copies.
+func TestDF55DeepVerifyWarmMemoryCache(t *testing.T) {
+	dir, bodies, r := df23DiskStore(t, 64<<20)
+	s, _ := df23Restart(t, dir)
+	defer s.Close()
+	df22ReadAll(t, s, bodies) // memory and disk caches warm with good pages
+	damaged := df55DamagePayloads(t, s, r)
+	res, err := s.Verify(true)
+	if chunks := df55CorruptChunks(res); err != nil || chunks < damaged {
+		t.Fatalf("verify -deep with a warm memory cache reported %d corrupt chunks for %d damaged remote records (%v)", chunks, damaged, err)
+	}
+}
