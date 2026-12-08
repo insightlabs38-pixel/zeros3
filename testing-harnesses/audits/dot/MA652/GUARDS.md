@@ -1,0 +1,3 @@
+# MA652 clean mixed and single-victim controls
+
+Clean candidate preserved 341 exact victims and 13,987,840 charged bytes across twelve mixed ext4 receipts. The fixture evicts tracked entries and then an inherited file using the MA650 cursor in one invocation, respects the kept hot file, and verifies its payload. All 144 single-victim calls also removed the exact LRU victim. Small-victim timing remains inconclusive: per-pin pooled A/A medians 41.1/44.2 and 44.5/76.3 us, candidate 46.4 and 62.0 us; the late second runs were 15–19 us across arms. Jitter is as large as apparent differences. Do not promote under a universal no-regression claim. The candidate is archived with native bulk results; clean production race/producer integration is still open.

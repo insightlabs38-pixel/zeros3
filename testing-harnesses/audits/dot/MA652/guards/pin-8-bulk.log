@@ -1,0 +1,17 @@
+=== RUN   TestMA652OneVictimAndMixedFallback
+=== RUN   TestMA652OneVictimAndMixedFallback/one
+    guard_linux_test.go:47: MA652 one ns=[93320 73921 85158 66951 62544 46430 61612 87652 72199 113671 62464 144968] exact=true
+=== RUN   TestMA652OneVictimAndMixedFallback/mixed
+    guard_linux_test.go:89: MA652 mixed removed=341 blocks=13987840 exact=true
+--- PASS: TestMA652OneVictimAndMixedFallback (0.11s)
+    --- PASS: TestMA652OneVictimAndMixedFallback/one (0.06s)
+    --- PASS: TestMA652OneVictimAndMixedFallback/mixed (0.05s)
+=== RUN   TestMA652OneVictimAndMixedFallback
+=== RUN   TestMA652OneVictimAndMixedFallback/one
+    guard_linux_test.go:47: MA652 one ns=[37256 20481 17557 15793 15504 20912 94733 17817 14973 67612 17126 13991] exact=true
+=== RUN   TestMA652OneVictimAndMixedFallback/mixed
+    guard_linux_test.go:89: MA652 mixed removed=341 blocks=13987840 exact=true
+--- PASS: TestMA652OneVictimAndMixedFallback (0.08s)
+    --- PASS: TestMA652OneVictimAndMixedFallback/one (0.04s)
+    --- PASS: TestMA652OneVictimAndMixedFallback/mixed (0.05s)
+PASS
