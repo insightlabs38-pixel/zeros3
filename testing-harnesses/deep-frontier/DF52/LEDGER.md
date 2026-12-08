@@ -33,3 +33,4 @@
 - TestDF52MigrationCrashMatrix: 15 real SIGKILL cuts (fence, record written, before/after sync, validated,
   before publish, after rename, published, before source delete x2, deleted, repack done), all recover.
 - 2026-12-08T01:37:48Z fast PASS on b79f37c7; root-qualify running (lease until 2026-12-08T02:22:48Z)
+- 2026-12-08T01:38:36Z root-qualify strict PASS on b79f37c7: 2315 = 2067 pass + 248 policy skip, +8 DF52 tests, none removed, no status change (raw/qual; test binary 1520d319, production 24176c15); costs and baseline refreshed; authority running (lease until 2026-12-08T02:23:36Z)
