@@ -95600,8 +95600,11 @@ func (g *rgGraph) keepProg(o *rgOpt, ops []dwDcoreOp) {
 	o.prog = p
 }
 
-// rgPredictBytes bounds the compact predicted trials one warmVerify block holds (DF53 pass 2).
-const rgPredictBytes = 32 << 20
+// rgPredictBytes bounds the compact predicted trials one warmVerify block holds (DF53 pass 2; tests lower it).
+var rgPredictBytes int64 = 32 << 20
+
+// rgPredictTamper (tests) replaces a long-ranking target's predicted singles.
+var rgPredictTamper func(v int32, us []int32) []int32
 
 // rgCompact is a program's compact form (nil when an operation does not fit it).
 func rgCompact(ops []dwDcoreOp) []rgProgOp {
@@ -95716,6 +95719,7 @@ type rgGraph struct {
 	preTaken    int                                // DF43: trial programs memOptsPar took from preOps (tests)
 	preFor      map[int32][]int32                  // DF53: target -> bases with trial programs in preOps
 	preProg     map[rgPreKey][]rgProgOp            // DF53: predicted trials (locality > 0), compact (rgProgOps expands them)
+	preDropped  int                                // DF53: predicted trials dropped untaken (tests: a wrong prediction)
 	preUnion    map[int32]map[string][][]dwDcoreOp // DF53: union trial programs verifyShortlist matched, by target and base list
 	unionTaken  int                                // DF53: union jobs that took them (tests)
 	progBytes   int64                              // DF53: bytes of retained option programs (rgProgBudget)
@@ -98323,8 +98327,12 @@ func (g *rgGraph) memOptsPar(ctx context.Context, m *authMigrator, v int32, cs r
 	// dropped with the target: nothing else would take them, and they hold the target's bytes.
 	for _, u := range g.preFor[v] {
 		for l := range g.pol.Locality {
-			delete(g.preOps, rgPreKey{v, u, int32(l)})
-			delete(g.preProg, rgPreKey{v, u, int32(l)})
+			k := rgPreKey{v, u, int32(l)}
+			if _, ok := g.preProg[k]; ok {
+				g.preDropped++
+			}
+			delete(g.preOps, k)
+			delete(g.preProg, k)
 		}
 	}
 	delete(g.preFor, v)
@@ -102843,7 +102851,11 @@ func (g *rgGraph) warmVerify(m *authMigrator, block []int32, byKey map[string][]
 	var bases2 []int32
 	trial2 := map[int32][]int32{}
 	for _, lt := range long {
-		for _, u := range g.predictSingles(m, lt) {
+		us := g.predictSingles(m, lt)
+		if rgPredictTamper != nil {
+			us = rgPredictTamper(lt.v, us)
+		}
+		for _, u := range us {
 			if g.nodes[u].size > xdMaxObject || g.pairCached(lt.v, u) {
 				continue
 			}

@@ -5,6 +5,8 @@ package main
 import (
 	"bytes"
 	"fmt"
+	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -137,5 +139,71 @@ func TestDF53ProgramBudget(t *testing.T) {
 	g.keepProg(o2, ops)
 	if o1.prog == nil || o2.prog != nil || g.progBytes != rgProgBudget {
 		t.Fatalf("kept %v %v bytes %d", o1.prog != nil, o2.prog != nil, g.progBytes)
+	}
+}
+
+// TestDF53PredictedTrialsExact: long rankings (more versions than Candidates) have their singles predicted and
+// their trials matched base-major; the graph (every option of every node, in order) is the control's (no
+// warmVerify at all) with exact, wrong and empty predictions and with a predicted-trial budget too small to hold
+// any. Predicted trials the planner did not take are dropped with their targets.
+func TestDF53PredictedTrialsExact(t *testing.T) {
+	l := newAuthLab(t)
+	for fam := range 3 {
+		v := b5Text(uint64(5330+fam), 90<<10+fam*5<<10)
+		if fam == 2 {
+			v = genRandomBytes(5332, 100<<10)
+		}
+		for i := range 9 {
+			l.put(fmt.Sprintf("fam%d/k", fam), v)
+			v = b5Mutate(v, uint64(fam*100+i), 6)
+		}
+	}
+	l.reclaim()
+	pol := func() OptimizePolicy { return df24NoCache(OptimizePolicy{}) }
+	ctl := pol()
+	ctl.noWarmVerify = true
+	ref := df24Graph(t, l.s, ctl)
+	exact := df24Graph(t, l.s, pol())
+	if df24Sig(exact) != df24Sig(ref) {
+		t.Fatal("predicted trials changed the graph")
+	}
+	if exact.preTaken == 0 || exact.preJobs.Load() == 0 || len(exact.preOps)+len(exact.preProg) != 0 || exact.preDropped != 0 {
+		t.Fatalf("taken %d jobs %d left %d/%d dropped %d", exact.preTaken, exact.preJobs.Load(), len(exact.preOps), len(exact.preProg), exact.preDropped)
+	}
+	t.Cleanup(func() { rgPredictTamper = nil })
+	orig := rgPredictBytes
+	t.Cleanup(func() { rgPredictBytes = orig })
+	for name, tamper := range map[string]func(int32, []int32) []int32{
+		"none": func(int32, []int32) []int32 { return nil },
+		"wrong": func(v int32, us []int32) []int32 {
+			return append(us[len(us)/2:], us[:len(us)/2]...)[:max(0, len(us)-1)]
+		},
+		"foreign": func(v int32, us []int32) []int32 { return append(us, v) },
+	} {
+		rgPredictTamper = tamper
+		if g := df24Graph(t, l.s, pol()); df24Sig(g) != df24Sig(ref) || len(g.preOps)+len(g.preProg) != 0 {
+			t.Fatalf("%s prediction: graph differs or %d/%d trials left", name, len(g.preOps), len(g.preProg))
+		}
+	}
+	rgPredictTamper, rgPredictBytes = nil, 1
+	if g := df24Graph(t, l.s, pol()); df24Sig(g) != df24Sig(ref) {
+		t.Fatal("budget-limited prediction changed the graph")
+	}
+	// With the plan cache: a pass whose shortlists are gone but whose estimates are cached predicts from them.
+	rgPredictBytes = orig
+	cdir := filepath.Join(l.s.root, rgPlanCacheDir)
+	os.RemoveAll(cdir)
+	cref := df24Graph(t, l.s, OptimizePolicy{noWarmVerify: true})
+	ds, _ := filepath.Glob(filepath.Join(cdir, "D*"))
+	ps, _ := filepath.Glob(filepath.Join(cdir, "P*"))
+	if len(ds) == 0 || len(ps) == 0 {
+		t.Fatalf("plan cache holds %d shortlists, %d option lists", len(ds), len(ps))
+	}
+	for _, f := range append(ds, ps...) {
+		mustOK(t, os.Remove(f))
+	}
+	g := df24Graph(t, l.s, OptimizePolicy{})
+	if df24Sig(g) != df24Sig(cref) || g.preTaken == 0 || g.preDropped != 0 {
+		t.Fatalf("cached estimates: equal=%v taken %d dropped %d", df24Sig(g) == df24Sig(cref), g.preTaken, g.preDropped)
 	}
 }
