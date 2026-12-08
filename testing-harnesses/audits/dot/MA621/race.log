@@ -1,0 +1,23 @@
+=== RUN   TestMA611ManifestReadCases
+--- PASS: TestMA611ManifestReadCases (0.06s)
+=== RUN   TestMA611ManifestFreshAndOwned
+--- PASS: TestMA611ManifestFreshAndOwned (0.01s)
+=== RUN   TestMA618DryPlanNativeExact
+=== RUN   TestMA618DryPlanNativeExact/256
+=== RUN   TestMA618DryPlanNativeExact/4096
+--- PASS: TestMA618DryPlanNativeExact (2.17s)
+    --- PASS: TestMA618DryPlanNativeExact/256 (0.12s)
+    --- PASS: TestMA618DryPlanNativeExact/4096 (2.04s)
+=== RUN   TestDF49GraphConcurrentWrites
+    zeros3_df49_test.go:57: pack usages: 30 incremental, verified against the full walk
+--- PASS: TestDF49GraphConcurrentWrites (0.73s)
+=== RUN   TestDF50ConcurrentPurge
+--- PASS: TestDF50ConcurrentPurge (0.17s)
+=== RUN   TestDF51TrialReuseExact
+--- PASS: TestDF51TrialReuseExact (50.23s)
+=== RUN   TestDF51StagedTrials
+--- PASS: TestDF51StagedTrials (48.41s)
+=== RUN   TestDF51EncoderGolden
+--- PASS: TestDF51EncoderGolden (2.32s)
+PASS
+ok  	zeros3	105.160s

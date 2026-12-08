@@ -1,0 +1,103 @@
+=== RUN   TestMA611ManifestReadCases
+--- PASS: TestMA611ManifestReadCases (0.01s)
+=== RUN   TestMA611ManifestFreshAndOwned
+--- PASS: TestMA611ManifestFreshAndOwned (0.00s)
+=== RUN   TestMA618DryPlanNativeExact
+=== RUN   TestMA618DryPlanNativeExact/256
+=== RUN   TestMA618DryPlanNativeExact/4096
+--- PASS: TestMA618DryPlanNativeExact (0.76s)
+    --- PASS: TestMA618DryPlanNativeExact/256 (0.09s)
+    --- PASS: TestMA618DryPlanNativeExact/4096 (0.67s)
+=== RUN   TestC2StructuredDeltaBasesUseNativeRanges
+=== RUN   TestC2StructuredDeltaBasesUseNativeRanges/testing-harnesses/z3/parquetz3/testdata/pa_snappy_v1.parquet
+=== RUN   TestC2StructuredDeltaBasesUseNativeRanges/testdata/p7/rocksdb_lz4_small.sst
+--- PASS: TestC2StructuredDeltaBasesUseNativeRanges (0.04s)
+    --- PASS: TestC2StructuredDeltaBasesUseNativeRanges/testing-harnesses/z3/parquetz3/testdata/pa_snappy_v1.parquet (0.03s)
+    --- PASS: TestC2StructuredDeltaBasesUseNativeRanges/testdata/p7/rocksdb_lz4_small.sst (0.01s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: D: 154 declarations, digest c5a5dd253e33a497, escapes []
+    zeros3_df45_test.go:152: C: 122 declarations, digest 1ca8784776468328, escapes []
+    zeros3_df45_test.go:152: K: 3500 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: F: 4022 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: N: 3524 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: R: 70 declarations, digest d2bdfd5efeb6723c, escapes []
+    zeros3_df45_test.go:152: P: 537 declarations, digest f64320545e9cb5db, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: O: 536 declarations, digest f64320545e9cb5db, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: S: 156 declarations, digest ddfaa284b00a8e62, escapes []
+    zeros3_df45_test.go:152: L: 3500 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: E: 154 declarations, digest c5a5dd253e33a497, escapes []
+--- PASS: TestDF45ProducerIdentity (3.70s)
+=== RUN   TestDF46ColdCarryTransports
+=== RUN   TestDF46ColdCarryTransports/carry=true,heavy=false
+=== RUN   TestDF46ColdCarryTransports/carry=false,heavy=false
+=== RUN   TestDF46ColdCarryTransports/carry=true,heavy=true
+--- PASS: TestDF46ColdCarryTransports (2.03s)
+    --- PASS: TestDF46ColdCarryTransports/carry=true,heavy=false (0.54s)
+    --- PASS: TestDF46ColdCarryTransports/carry=false,heavy=false (0.93s)
+    --- PASS: TestDF46ColdCarryTransports/carry=true,heavy=true (0.57s)
+=== RUN   TestDF46ColdCarryRefusesDamage
+--- PASS: TestDF46ColdCarryRefusesDamage (0.32s)
+=== RUN   TestDF46SelectKeep
+--- PASS: TestDF46SelectKeep (1.83s)
+=== RUN   TestDF47PlainCarry
+=== RUN   TestDF47PlainCarry/carry
+=== RUN   TestDF47PlainCarry/recompress
+=== RUN   TestDF47PlainCarry/off
+--- PASS: TestDF47PlainCarry (0.24s)
+    --- PASS: TestDF47PlainCarry/carry (0.07s)
+    --- PASS: TestDF47PlainCarry/recompress (0.08s)
+    --- PASS: TestDF47PlainCarry/off (0.09s)
+=== RUN   TestDF47PresetKeep
+--- PASS: TestDF47PresetKeep (0.22s)
+=== RUN   TestDF47CtxCover
+--- PASS: TestDF47CtxCover (0.00s)
+=== RUN   TestDF49GraphMatchesFullScan
+    zeros3_df49_test.go:57: pack usages: 374 incremental, verified against the full walk
+--- PASS: TestDF49GraphMatchesFullScan (1.06s)
+=== RUN   TestDF49GraphRebuildsOnBrokenPremise
+    zeros3_df49_test.go:57: pack usages: 0 incremental, verified against the full walk
+--- PASS: TestDF49GraphRebuildsOnBrokenPremise (0.00s)
+=== RUN   TestDF49GraphDamageWithinRotation
+--- PASS: TestDF49GraphDamageWithinRotation (0.02s)
+=== RUN   TestDF49GraphLooseChunkCheckedEveryMark
+--- PASS: TestDF49GraphLooseChunkCheckedEveryMark (0.01s)
+=== RUN   TestDF49GraphSnapshotDelete
+    zeros3_df49_test.go:57: pack usages: 1 incremental, verified against the full walk
+--- PASS: TestDF49GraphSnapshotDelete (0.00s)
+=== RUN   TestDF49GraphTransientRoots
+    zeros3_df49_test.go:57: pack usages: 1 incremental, verified against the full walk
+--- PASS: TestDF49GraphTransientRoots (0.00s)
+=== RUN   TestDF49GraphConcurrentWrites
+    zeros3_df49_test.go:57: pack usages: 29 incremental, verified against the full walk
+--- PASS: TestDF49GraphConcurrentWrites (0.13s)
+=== RUN   TestDF50PrecisePurgeOnPrune
+=== RUN   TestDF50PrecisePurgeOnPrune/precise
+=== RUN   TestDF50PrecisePurgeOnPrune/wholesale
+--- PASS: TestDF50PrecisePurgeOnPrune (0.04s)
+    --- PASS: TestDF50PrecisePurgeOnPrune/precise (0.02s)
+    --- PASS: TestDF50PrecisePurgeOnPrune/wholesale (0.02s)
+=== RUN   TestDF50SourceDigest
+--- PASS: TestDF50SourceDigest (0.63s)
+=== RUN   TestDF50ConcurrentPurge
+--- PASS: TestDF50ConcurrentPurge (0.03s)
+=== RUN   TestDF50GuardFallsBack
+--- PASS: TestDF50GuardFallsBack (0.37s)
+=== RUN   TestDF51TrialReuseExact
+--- PASS: TestDF51TrialReuseExact (3.54s)
+=== RUN   TestDF51StagedTrials
+--- PASS: TestDF51StagedTrials (3.36s)
+=== RUN   TestDF51EncoderGolden
+--- PASS: TestDF51EncoderGolden (0.18s)
+=== RUN   TestE2E_FullLifecycle
+--- PASS: TestE2E_FullLifecycle (0.01s)
+=== RUN   TestSnapshotRestore_DeepVerifyGreenAfterRestore
+--- PASS: TestSnapshotRestore_DeepVerifyGreenAfterRestore (0.02s)
+=== RUN   TestTierRebalance_DryRunThenApplyOnLooseChunks
+--- PASS: TestTierRebalance_DryRunThenApplyOnLooseChunks (0.26s)
+=== RUN   TestTierRebalance_MixedPacksAreRewritten
+--- PASS: TestTierRebalance_MixedPacksAreRewritten (0.12s)
+=== RUN   TestTierRebalance_MultipartRootsStaySafe
+--- PASS: TestTierRebalance_MultipartRootsStaySafe (0.04s)
+=== RUN   TestTierRebalance_SharedCheckpointBlocksStayHot
+--- PASS: TestTierRebalance_SharedCheckpointBlocksStayHot (0.02s)
+PASS
