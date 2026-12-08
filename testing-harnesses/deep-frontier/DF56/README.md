@@ -6,7 +6,7 @@ It ships **opt-in** (`ZEROS3_PUBLICATION=txn`), for two reasons:
 - frozen rules failed in both confirmations (below);
 - the fence stops DF55 builds from opening the store, and there is no downgrade command yet.
 
-Source: DF55 close `32b1e8b7` (engine 7d13ee64). The earlier DF56 claim had expired unrenewed and was reclaimed (LEDGER). The final engine is `zeros3.go` a3a3d758.
+Source: DF55 close `32b1e8b7` (engine 7d13ee64). The earlier DF56 claim had expired unrenewed and was reclaimed (LEDGER). The final engine is `zeros3.go` fa4a44c3.
 
 ## Design (zeros3.go 4e; [LEDGER](LEDGER.md) holds every decision)
 - **Live cost (DF55, F22 barrier map).** A 1 KiB PUT paid two barriers: the segment fsync for the chunk and manifest, then the journal fsync for the frame. Both files grew, so each fsync was also an ext4 metadata commit. On this host that came to about 20 KB of device writes per PUT. Fsync issues no device FLUSH here, so flush counts cannot be measured.
@@ -20,6 +20,9 @@ Source: DF55 close `32b1e8b7` (engine 7d13ee64). The earlier DF56 claim had expi
 - **Faults.**
   - An out-of-space segment write is durably cut back and reported transient.
   - A failed segment fsync poisons the journal until reopen, as a failed journal fsync did.
+  - A panic between a unit's placement and its frame write releases the segment, to recovery only. Before that fix, the exploratory txn race lane hung in TestP1C_CrashMatrix_Segments.
+- **Read-only views.** A shared open cannot restore units, so it dry-runs redo. If any unit is pending, `OpenStoreShared` refuses as degraded and `OpenStoreSharedPrefix` flags the view. Before this fix, a txn-mode kill test showed a shared view missing an object that had been acknowledged through its unit after its frame write failed.
+  - Cost: after a crash, shared opens fail closed until an owner open (IDEAS D56-V).
 - **Scope.** Only object-root commit groups use units: PUT, overwrite, copy and delete. Multipart parts and completion, buckets, prune and snapshots keep the journal fsync.
 
 ## Confirmation (rules frozen before inputs; medians of 3, interleaved; DF55 vs txn)
@@ -49,5 +52,9 @@ Source: DF55 close `32b1e8b7` (engine 7d13ee64). The earlier DF56 claim had expi
 - **Compatibility lane:** see Compatibility above (raw/compat).
 - **Not run:** real power loss. This host cannot emulate it; process kills plus persistence-subset images are the evidence.
 
-## Qualification
-See the LEDGER qualification entries: fast, strict root-qualify, authority and targeted race on the final engine. An exploratory root-qualify under the txn writer is listed there as run or not run.
+## Qualification (final engine fa4a44c3; QUAL_PLACEHOLDER)
+- **Earlier engine 2dcbdee0.** Root-qualify and authority passed on it (raw/qual-engine-2dcbdee0, raw/authority-engine-2dcbdee0). They were rerun because the txn-mode fixes changed the binary.
+- **Exploratory txn lane (not a gate).** A race lane under `ZEROS3_PUBLICATION=txn` found the hang above. Its 13 other failures are triaged in the LEDGER:
+  - FB-01R tests expect refusals that units now repair;
+  - P1C tests assert the two-barrier layout;
+  - TestP1C_CrashStateModel's "as-written" snapshot refuses with a unit gap. Its model copies the journal before segments and packs, an image the txn seal binding makes unreachable; the open fails closed (IDEAS D56-Q).
