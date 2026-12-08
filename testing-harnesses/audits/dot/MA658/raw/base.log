@@ -1,0 +1,41 @@
+=== RUN   TestMA658PhysicalReferenceSigned
+=== RUN   TestMA658PhysicalReferenceSigned/524288-scatter
+    ma658_native_linux_test.go:99: MA658 cap=524288 pattern=scatter physicalMode=false requests=192 files=4 charged=491760 actual=561152 writes=403 evicts=55 GET=228 transfer=6600562 ns=89066225 exact=true
+=== RUN   TestMA658PhysicalReferenceSigned/524288-cluster
+    ma658_native_linux_test.go:99: MA658 cap=524288 pattern=cluster physicalMode=false requests=192 files=3 charged=491760 actual=507904 writes=52 evicts=4 GET=17 transfer=851968 ns=32061685 exact=true
+=== RUN   TestMA658PhysicalReferenceSigned/2097152-scatter
+    ma658_native_linux_test.go:99: MA658 cap=2097152 pattern=scatter physicalMode=false requests=192 files=5 charged=1950648 actual=2097152 writes=403 evicts=12 GET=228 transfer=6600562 ns=100025949 exact=true
+=== RUN   TestMA658PhysicalReferenceSigned/2097152-cluster
+    ma658_native_linux_test.go:99: MA658 cap=2097152 pattern=cluster physicalMode=false requests=192 files=6 charged=852384 actual=876544 writes=52 evicts=0 GET=17 transfer=851968 ns=30669642 exact=true
+=== RUN   TestMA658PhysicalReferenceSigned/4194304-scatter
+    ma658_native_linux_test.go:99: MA658 cap=4194304 pattern=scatter physicalMode=false requests=192 files=5 charged=4098000 actual=4284416 writes=403 evicts=3 GET=228 transfer=6600562 ns=111665144 exact=true
+=== RUN   TestMA658PhysicalReferenceSigned/4194304-cluster
+    ma658_native_linux_test.go:99: MA658 cap=4194304 pattern=cluster physicalMode=false requests=192 files=6 charged=852384 actual=876544 writes=52 evicts=0 GET=17 transfer=851968 ns=30396502 exact=true
+--- PASS: TestMA658PhysicalReferenceSigned (3.21s)
+    --- PASS: TestMA658PhysicalReferenceSigned/524288-scatter (0.49s)
+    --- PASS: TestMA658PhysicalReferenceSigned/524288-cluster (0.38s)
+    --- PASS: TestMA658PhysicalReferenceSigned/2097152-scatter (0.47s)
+    --- PASS: TestMA658PhysicalReferenceSigned/2097152-cluster (0.40s)
+    --- PASS: TestMA658PhysicalReferenceSigned/4194304-scatter (0.77s)
+    --- PASS: TestMA658PhysicalReferenceSigned/4194304-cluster (0.71s)
+=== RUN   TestMA658PhysicalReferenceSigned
+=== RUN   TestMA658PhysicalReferenceSigned/524288-scatter
+    ma658_native_linux_test.go:99: MA658 cap=524288 pattern=scatter physicalMode=false requests=192 files=4 charged=491760 actual=561152 writes=403 evicts=55 GET=228 transfer=6600562 ns=94417381 exact=true
+=== RUN   TestMA658PhysicalReferenceSigned/524288-cluster
+    ma658_native_linux_test.go:99: MA658 cap=524288 pattern=cluster physicalMode=false requests=192 files=3 charged=491760 actual=507904 writes=52 evicts=4 GET=17 transfer=851968 ns=37355930 exact=true
+=== RUN   TestMA658PhysicalReferenceSigned/2097152-scatter
+    ma658_native_linux_test.go:99: MA658 cap=2097152 pattern=scatter physicalMode=false requests=192 files=5 charged=1950648 actual=2097152 writes=403 evicts=12 GET=228 transfer=6600562 ns=91772146 exact=true
+=== RUN   TestMA658PhysicalReferenceSigned/2097152-cluster
+    ma658_native_linux_test.go:99: MA658 cap=2097152 pattern=cluster physicalMode=false requests=192 files=6 charged=852384 actual=876544 writes=52 evicts=0 GET=17 transfer=851968 ns=27760410 exact=true
+=== RUN   TestMA658PhysicalReferenceSigned/4194304-scatter
+    ma658_native_linux_test.go:99: MA658 cap=4194304 pattern=scatter physicalMode=false requests=192 files=5 charged=4098000 actual=4284416 writes=403 evicts=3 GET=228 transfer=6600562 ns=92398783 exact=true
+=== RUN   TestMA658PhysicalReferenceSigned/4194304-cluster
+    ma658_native_linux_test.go:99: MA658 cap=4194304 pattern=cluster physicalMode=false requests=192 files=6 charged=852384 actual=876544 writes=52 evicts=0 GET=17 transfer=851968 ns=27297767 exact=true
+--- PASS: TestMA658PhysicalReferenceSigned (3.04s)
+    --- PASS: TestMA658PhysicalReferenceSigned/524288-scatter (0.76s)
+    --- PASS: TestMA658PhysicalReferenceSigned/524288-cluster (0.66s)
+    --- PASS: TestMA658PhysicalReferenceSigned/2097152-scatter (0.46s)
+    --- PASS: TestMA658PhysicalReferenceSigned/2097152-cluster (0.37s)
+    --- PASS: TestMA658PhysicalReferenceSigned/4194304-scatter (0.43s)
+    --- PASS: TestMA658PhysicalReferenceSigned/4194304-cluster (0.36s)
+PASS
