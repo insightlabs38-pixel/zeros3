@@ -48,3 +48,8 @@
 - Rules R1-R7 exactly as h55 with b80 for h80 and b0 for h0 (no jitter regime); evaluator code/h55_eval.py with R80=b80 R0=b0 RJ=.
 - h55 results stay as evidence for the frozen CAND 56f2f272 whatever h55b shows. (lease until 2026-12-08T09:49:21Z)
 - 2026-12-08T09:13:47Z heartbeat: h55 rep 3 INC lanes; README/IDEAS drafts; code/mutants.sh prepared (lease until 2026-12-08T09:58:47Z)
+- 2026-12-08T09:35:17Z h55 RESULT for frozen CAND 56f2f272 (raw/h55/rules.txt; set 10 objects 317 MB, 82 MB offloaded): R1 PASS (72 receipts exact),
+  R2 PASS recall 15.00/228.63 s = 0.066, restore 16.41/230.35 = 0.071; R3 FAIL verify -deep 76.05/78.06 = 0.974; R4 PASS tier move 0.742,
+  scrub 0.738; R5 PASS h0 all lanes (0.74-1.05), hj recall 0.083, restore 0.095, hj verify -deep FAIL 69.38/47.41 = 1.463; R6 recall PASS
+  24/2606 GETs, verify -deep FAIL 1280/3045; R7 PASS everywhere (max +55.2 MiB, h0 verify -deep). Verdict for 56f2f272: PARTIAL (verify
+  -deep rules failed; cause: seeded pages evicted from the 64 MiB memory cache before the whole-object pass). Revision D55-D2 goes to h55b. (lease until 2026-12-08T10:20:17Z)
