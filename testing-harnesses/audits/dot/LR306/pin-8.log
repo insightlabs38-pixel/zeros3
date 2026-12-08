@@ -1,0 +1,36 @@
+=== RUN   TestLR306NativeSelectiveCold
+=== RUN   TestLR306NativeSelectiveCold/curl
+=== RUN   TestLR306NativeSelectiveCold/curl/cold-reference
+    lr306_native_eligibility_linux_test.go:197: LR306 family=curl arm=cold-reference rawB=39134070 actualB=10829466 hotB=1374890 warmB=0 coldB=7333742 hotLogical=0 coldLogical=34444435 writtenB=8708632 moved=0 rewritten=4 dictionaries=0 applyNS=11351482198 rawRows=0 deflateRows=54 nativeRows=5492 queries=768 fullP95NS=121764 rangeP95NS=19960 fullCheckedCPU=24302000 rangeCheckedCPU=6637000 exact=true
+=== RUN   TestLR306NativeSelectiveCold/curl/selective-cold
+    lr306_native_eligibility_linux_test.go:197: LR306 family=curl arm=selective-cold rawB=39134070 actualB=13162671 hotB=8645233 warmB=0 coldB=2396690 hotLogical=22534948 coldLogical=11909487 writtenB=9591505 moved=0 rewritten=2 dictionaries=0 applyNS=4958056160 rawRows=98 deflateRows=827 nativeRows=925 queries=768 fullP95NS=57016 rangeP95NS=9544 fullCheckedCPU=19602000 rangeCheckedCPU=3387000 exact=true
+=== RUN   TestLR306NativeSelectiveCold/curl/raw
+    lr306_native_eligibility_linux_test.go:197: LR306 family=curl arm=raw rawB=39134070 actualB=39134070 hotB=37013593 warmB=0 coldB=0 hotLogical=0 coldLogical=0 writtenB=0 moved=0 rewritten=0 dictionaries=0 applyNS=0 rawRows=10904 deflateRows=0 nativeRows=0 queries=768 fullP95NS=23175 rangeP95NS=9835 fullCheckedCPU=7231000 rangeCheckedCPU=2641000 exact=true
+=== RUN   TestLR306NativeSelectiveCold/nginx
+=== RUN   TestLR306NativeSelectiveCold/nginx/cold-reference
+    lr306_native_eligibility_linux_test.go:197: LR306 family=nginx arm=cold-reference rawB=8693578 actualB=1751233 hotB=161234 warmB=0 coldB=1365386 hotLogical=0 coldLogical=8224810 writtenB=1526620 moved=0 rewritten=1 dictionaries=0 applyNS=3067470479 rawRows=5 deflateRows=534 nativeRows=502 queries=768 fullP95NS=309087 rangeP95NS=43876 fullCheckedCPU=69246000 rangeCheckedCPU=12050000 exact=true
+=== RUN   TestLR306NativeSelectiveCold/nginx/selective-cold
+    lr306_native_eligibility_linux_test.go:197: LR306 family=nginx arm=selective-cold rawB=8693578 actualB=2037313 hotB=1667944 warmB=0 coldB=144860 hotLogical=7386131 coldLogical=838679 writtenB=1812804 moved=0 rewritten=1 dictionaries=0 applyNS=542956313 rawRows=5 deflateRows=1022 nativeRows=14 queries=768 fullP95NS=106551 rangeP95NS=14592 fullCheckedCPU=29963000 rangeCheckedCPU=3388000 exact=true
+=== RUN   TestLR306NativeSelectiveCold/nginx/raw
+    lr306_native_eligibility_linux_test.go:197: LR306 family=nginx arm=raw rawB=8693578 actualB=8693578 hotB=8469301 warmB=0 coldB=0 hotLogical=0 coldLogical=0 writtenB=0 moved=0 rewritten=0 dictionaries=0 applyNS=0 rawRows=1041 deflateRows=0 nativeRows=0 queries=768 fullP95NS=41863 rangeP95NS=3505 fullCheckedCPU=18225000 rangeCheckedCPU=1670000 exact=true
+=== RUN   TestLR306NativeSelectiveCold/jq
+=== RUN   TestLR306NativeSelectiveCold/jq/cold-reference
+    lr306_native_eligibility_linux_test.go:197: LR306 family=jq arm=cold-reference rawB=6716522 actualB=2232519 hotB=179832 warmB=0 coldB=1841045 hotLogical=0 coldLogical=6231646 writtenB=2020877 moved=0 rewritten=2 dictionaries=0 applyNS=2033585708 rawRows=31 deflateRows=890 nativeRows=250 queries=768 fullP95NS=56736 rangeP95NS=13440 fullCheckedCPU=26280000 rangeCheckedCPU=4527000 exact=true
+=== RUN   TestLR306NativeSelectiveCold/jq/selective-cold
+    lr306_native_eligibility_linux_test.go:197: LR306 family=jq arm=selective-cold rawB=6716522 actualB=3244142 hotB=2589741 warmB=0 coldB=442824 hotLogical=4692476 coldLogical=1539170 writtenB=1614087 moved=0 rewritten=1 dictionaries=0 applyNS=775031781 rawRows=37 deflateRows=204 nativeRows=70 queries=768 fullP95NS=30937 rangeP95NS=4677 fullCheckedCPU=12309000 rangeCheckedCPU=1881000 exact=true
+=== RUN   TestLR306NativeSelectiveCold/jq/raw
+    lr306_native_eligibility_linux_test.go:197: LR306 family=jq arm=raw rawB=6716522 actualB=6716522 hotB=6505216 warmB=0 coldB=0 hotLogical=0 coldLogical=0 writtenB=0 moved=0 rewritten=0 dictionaries=0 applyNS=0 rawRows=1171 deflateRows=0 nativeRows=0 queries=768 fullP95NS=12840 rangeP95NS=3425 fullCheckedCPU=7483000 rangeCheckedCPU=1206000 exact=true
+--- PASS: TestLR306NativeSelectiveCold (47.32s)
+    --- PASS: TestLR306NativeSelectiveCold/curl (39.03s)
+        --- PASS: TestLR306NativeSelectiveCold/curl/cold-reference (17.52s)
+        --- PASS: TestLR306NativeSelectiveCold/curl/selective-cold (10.69s)
+        --- PASS: TestLR306NativeSelectiveCold/curl/raw (5.29s)
+    --- PASS: TestLR306NativeSelectiveCold/nginx (4.59s)
+        --- PASS: TestLR306NativeSelectiveCold/nginx/cold-reference (3.49s)
+        --- PASS: TestLR306NativeSelectiveCold/nginx/selective-cold (0.75s)
+        --- PASS: TestLR306NativeSelectiveCold/nginx/raw (0.12s)
+    --- PASS: TestLR306NativeSelectiveCold/jq (3.70s)
+        --- PASS: TestLR306NativeSelectiveCold/jq/cold-reference (2.39s)
+        --- PASS: TestLR306NativeSelectiveCold/jq/selective-cold (1.02s)
+        --- PASS: TestLR306NativeSelectiveCold/jq/raw (0.11s)
+PASS

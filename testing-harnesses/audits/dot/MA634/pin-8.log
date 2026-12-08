@@ -1,0 +1,11 @@
+=== RUN   TestMA634NativeWholeMoveProofSpan
+=== RUN   TestMA634NativeWholeMoveProofSpan/curl
+    ma634_move_profile_linux_test.go:103: MA634 family=curl target=8388608 moves=5 writtenB=34972835 wallNS=144533887 copyToUnlinkNS=80167641 targetProofUpperNS=6204338 exact=true
+    ma634_move_profile_linux_test.go:103: MA634 family=curl target=262144 moves=120 writtenB=34982035 wallNS=194899007 copyToUnlinkNS=125449164 targetProofUpperNS=19180046 exact=true
+=== RUN   TestMA634NativeWholeMoveProofSpan/jq
+    ma634_move_profile_linux_test.go:103: MA634 family=jq target=8388608 moves=1 writtenB=6289710 wallNS=23213034 copyToUnlinkNS=15654559 targetProofUpperNS=1346697 exact=true
+    ma634_move_profile_linux_test.go:103: MA634 family=jq target=262144 moves=22 writtenB=6291390 wallNS=33299213 copyToUnlinkNS=23944130 targetProofUpperNS=1316949 exact=true
+--- PASS: TestMA634NativeWholeMoveProofSpan (15.57s)
+    --- PASS: TestMA634NativeWholeMoveProofSpan/curl (14.90s)
+    --- PASS: TestMA634NativeWholeMoveProofSpan/jq (0.67s)
+PASS
