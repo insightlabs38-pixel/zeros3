@@ -1,0 +1,9 @@
+# LR322: bounded dictionaries buy locality, with a capacity-dependent price
+
+5 real archive-member cohorts, 726 distinct roots, 7,260 exact native LZRC root checks across 5 layouts and two identical output runs. Separate broad single-release comparisons from changed-only adjacent source versions; the latter are an upper bound under independent root retention, not competition against native signed-store delta optimization.
+
+- Curl broad, 240 roots: independent 497,199 B; global 382,273 B, 16 KiB bound 394,210 B. Cap retained 89.6% of the full shared reduction, with maximum cold-file transfer 26,266 B vs 27,985 global and 21,625 independent.
+- Nginx broad, 240 roots: 525,447 B independent; 432,649 global, 437,870 at 64 KiB, 471,067 at 16 KiB. The 64 KiB cap retains 94.4% of savings but worst cold-file transfer is 21,120 B vs 9,133 independent; 16 KiB is 12,666 B. Jq broad remains naturally below 16 KiB.
+- Changed curl and jq: unbounded components ballooned to 941,633 B and 287,586 B decoded. Clustering capped each at 16 KiB and lowered pre-deletion charged bytes 22.0–23.1% vs independent, with worst cold-file transfer only 2.2–5.3% higher. But the unbounded path saves ~47–54%; the capped clusters leave a large gap. They also introduce 51–100 KB in component bytes still pinned after the one-third deletion shadow. Remaining savings vs independent in that shadow only ~8–14%.
+
+**Promising representation tradeoff, no engine patch.** Shared entropy can be usefully bounded, but component ownership and actual survivor disposal matter. Future qualification should compare against optimized native pinned roots under exact peak memory and physical block charges, and test dependency coverage, component rebuild decisions and real prune. Do not simply add these hypothetical savings to F25's optimizer or other component results.

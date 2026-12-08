@@ -1,0 +1,47 @@
+=== RUN   TestMA654NativeVerificationScratch
+=== RUN   TestMA654NativeVerificationScratch/8
+    ma654_linux_test.go:50: MA654 packs=8 bytes=8687772 GET=8 reuse=false allocated=51153040 objects=6708 ns=47720869 inuse=39526400 exact=true
+    ma654_linux_test.go:50: MA654 packs=8 bytes=8687772 GET=8 reuse=false allocated=12224960 objects=2752 ns=19126409 inuse=46260224 exact=true
+    ma654_linux_test.go:50: MA654 packs=8 bytes=8687772 GET=8 reuse=false allocated=16396272 objects=2766 ns=21185916 inuse=35495936 exact=true
+    ma654_linux_test.go:50: MA654 packs=8 bytes=8687772 GET=8 reuse=false allocated=20411728 objects=2803 ns=21910392 inuse=42606592 exact=true
+    ma654_linux_test.go:50: MA654 packs=8 bytes=8687772 GET=8 reuse=false allocated=12191696 objects=2746 ns=19264677 inuse=46243840 exact=true
+=== RUN   TestMA654NativeVerificationScratch/24
+    ma654_linux_test.go:50: MA654 packs=24 bytes=25556529 GET=24 reuse=false allocated=121680248 objects=19254 ns=112805659 inuse=80502784 exact=true
+    ma654_linux_test.go:50: MA654 packs=24 bytes=25556529 GET=24 reuse=false allocated=36891568 objects=8343 ns=67138527 inuse=108126208 exact=true
+    ma654_linux_test.go:50: MA654 packs=24 bytes=25556529 GET=24 reuse=false allocated=36400072 objects=8291 ns=60129731 inuse=108240896 exact=true
+    ma654_linux_test.go:50: MA654 packs=24 bytes=25556529 GET=24 reuse=false allocated=36241616 objects=8288 ns=66859309 inuse=108224512 exact=true
+    ma654_linux_test.go:50: MA654 packs=24 bytes=25556529 GET=24 reuse=false allocated=36299032 objects=8287 ns=62821967 inuse=108322816 exact=true
+=== RUN   TestMA654NativeVerificationScratch/64
+    ma654_linux_test.go:50: MA654 packs=64 bytes=66781244 GET=64 reuse=false allocated=289392992 objects=49556 ns=551569270 inuse=198483968 exact=true
+    ma654_linux_test.go:50: MA654 packs=64 bytes=66781244 GET=64 reuse=false allocated=109237832 objects=22517 ns=190094000 inuse=165724160 exact=true
+    ma654_linux_test.go:50: MA654 packs=64 bytes=66781244 GET=64 reuse=false allocated=103696720 objects=22443 ns=196835135 inuse=154419200 exact=true
+    ma654_linux_test.go:50: MA654 packs=64 bytes=66781244 GET=64 reuse=false allocated=104170392 objects=22414 ns=170476534 inuse=153247744 exact=true
+    ma654_linux_test.go:50: MA654 packs=64 bytes=66781244 GET=64 reuse=false allocated=106554808 objects=22380 ns=171168722 inuse=155205632 exact=true
+--- PASS: TestMA654NativeVerificationScratch (4.95s)
+    --- PASS: TestMA654NativeVerificationScratch/8 (0.45s)
+    --- PASS: TestMA654NativeVerificationScratch/24 (1.39s)
+    --- PASS: TestMA654NativeVerificationScratch/64 (3.11s)
+=== RUN   TestMA654NativeVerificationScratch
+=== RUN   TestMA654NativeVerificationScratch/8
+    ma654_linux_test.go:50: MA654 packs=8 bytes=8687772 GET=8 reuse=false allocated=54031392 objects=6689 ns=79897662 inuse=49029120 exact=true
+    ma654_linux_test.go:50: MA654 packs=8 bytes=8687772 GET=8 reuse=false allocated=16414576 objects=2750 ns=18853710 inuse=51298304 exact=true
+    ma654_linux_test.go:50: MA654 packs=8 bytes=8687772 GET=8 reuse=false allocated=12280848 objects=2726 ns=18231487 inuse=47202304 exact=true
+    ma654_linux_test.go:50: MA654 packs=8 bytes=8687772 GET=8 reuse=false allocated=12190240 objects=2723 ns=17928304 inuse=47218688 exact=true
+    ma654_linux_test.go:50: MA654 packs=8 bytes=8687772 GET=8 reuse=false allocated=12198816 objects=2727 ns=18491468 inuse=47202304 exact=true
+=== RUN   TestMA654NativeVerificationScratch/24
+    ma654_linux_test.go:50: MA654 packs=24 bytes=25556529 GET=24 reuse=false allocated=125717504 objects=19264 ns=120887318 inuse=76972032 exact=true
+    ma654_linux_test.go:50: MA654 packs=24 bytes=25556529 GET=24 reuse=false allocated=41015792 objects=8378 ns=70985681 inuse=74506240 exact=true
+    ma654_linux_test.go:50: MA654 packs=24 bytes=25556529 GET=24 reuse=false allocated=38973768 objects=8345 ns=63005017 inuse=73965568 exact=true
+    ma654_linux_test.go:50: MA654 packs=24 bytes=25556529 GET=24 reuse=false allocated=38953104 objects=8331 ns=59511662 inuse=73990144 exact=true
+    ma654_linux_test.go:50: MA654 packs=24 bytes=25556529 GET=24 reuse=false allocated=39108632 objects=8330 ns=62303896 inuse=109780992 exact=true
+=== RUN   TestMA654NativeVerificationScratch/64
+    ma654_linux_test.go:50: MA654 packs=64 bytes=66781244 GET=64 reuse=false allocated=285149320 objects=49466 ns=312496918 inuse=187179008 exact=true
+    ma654_linux_test.go:50: MA654 packs=64 bytes=66781244 GET=64 reuse=false allocated=105935368 objects=22456 ns=188196534 inuse=159875072 exact=true
+    ma654_linux_test.go:50: MA654 packs=64 bytes=66781244 GET=64 reuse=false allocated=106405080 objects=22452 ns=178651522 inuse=159571968 exact=true
+    ma654_linux_test.go:50: MA654 packs=64 bytes=66781244 GET=64 reuse=false allocated=107233784 objects=22432 ns=400959048 inuse=164839424 exact=true
+    ma654_linux_test.go:50: MA654 packs=64 bytes=66781244 GET=64 reuse=false allocated=103177736 objects=22368 ns=206403520 inuse=157597696 exact=true
+--- PASS: TestMA654NativeVerificationScratch (4.90s)
+    --- PASS: TestMA654NativeVerificationScratch/8 (0.63s)
+    --- PASS: TestMA654NativeVerificationScratch/24 (1.10s)
+    --- PASS: TestMA654NativeVerificationScratch/64 (3.17s)
+PASS
