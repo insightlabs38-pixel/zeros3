@@ -4,3 +4,5 @@
 - [MA622](MA622/RESULT.md) large scopes confirmed; [MA626](MA626/PLAN.md) refines tiny receiver. [MA624](MA624/RESULT.md) orphan coverage complete. [MA625](MA625/PLAN.md) bounded coverage correction. [Journal](indexes/DF49_JOURNAL.tsv).
 
 MA627 started: packed apply flush liveness membership and exact owned-store rebalance parity. MA625 and MA626 qualification in progress.
+
+Current closed DF51 audit source is MA626 ca40ad5eefcb06cb7b6ad2f2a887097a8c1b1ba13304cb33f33bce42b0fc2d93. MA625 failed to meet the frozen witness precondition. MA627 native actual Apply is in progress independently over MA621; LR302 will measure real rebuild costs before considering pack carry scheduling. No development branch updated.
