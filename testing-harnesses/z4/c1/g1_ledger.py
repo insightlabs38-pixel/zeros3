@@ -78,6 +78,8 @@ RULES = [
  (r"^DF42VerifyIgnoresProgramCache$", ["verify-deep-finds-corruption", "damage-fails-closed"]),
  # DF44: GF7's translated-authority fixture at native small-record prices (no block translates; exact read back)
  (r"^DF44TranslationAtNativePrices$", ["rep-lifecycle-exact", "rep-shared-components", "missing-component-refused"]),
+ # DF52: pack format 2 migration counts and rewrites CDC packs (mixed formats, SIGKILL cuts of the migration)
+ (r"^DF52Migration(MixedPacks|CrashMatrix)$", ["layout-compact-tier-repack-exact", "format-level-moves-with-records", "maintenance-crash-converges"]),
  # DF46: cold carry and cold layout tests assert physical cold packs, records and dictionaries; the kill test
  # also cuts a carry at four publication points
  (r"^DF46(ColdCarryTransports|ColdLayoutDeterministic|ConsolidationNotSplit)$", ["layout-compact-tier-repack-exact"]),

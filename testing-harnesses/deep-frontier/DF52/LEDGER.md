@@ -35,3 +35,8 @@
 - 2026-12-08T01:37:48Z fast PASS on b79f37c7; root-qualify running (lease until 2026-12-08T02:22:48Z)
 - 2026-12-08T01:38:36Z root-qualify strict PASS on b79f37c7: 2315 = 2067 pass + 248 policy skip, +8 DF52 tests, none removed, no status change (raw/qual; test binary 1520d319, production 24176c15); costs and baseline refreshed; authority running (lease until 2026-12-08T02:23:36Z)
 - 2026-12-08T01:49:03Z heartbeat (authority running) (lease until 2026-12-08T02:34:03Z)
+- 2026-12-08T02:02:00Z authority attempt 1 (test binary 1520d319, raw/authority-attempt1): native 109 + 11 PASS; hook 1955 + 237 + 3 fail:
+  TestDF52MigrationMixedPacks / CrashMatrix (fixture counts CDC packs; under the hook fewer packs exist) -> classified
+  g1CDCSpecific "layout" + G1 ledger rule (D52-D6); TestFB03_ConcurrentSinksLinearizable = DF40-DF49 hook flake,
+  reproduced base 6/20, cand 3/20 under ZEROS3_G1_RETIRE_ALL, 0/10 normal (raw/fb03), ack prepared. Test binary
+  changed, so root-qualify and authority rerun on the new identity (lease until 2026-12-08T02:47:00Z)

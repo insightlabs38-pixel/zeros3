@@ -248,6 +248,7 @@ func TestDF52NewStoreWritesFormat2(t *testing.T) {
 // 1 and format 2 packs side by side; reads, verify -deep, reopen (canonical
 // and locator-generation open) and a later full migration stay exact.
 func TestDF52MigrationMixedPacks(t *testing.T) {
+	g1CDCSpecific(t, "layout") // counts and rewrites CDC packs
 	dir := t.TempDir()
 	t.Setenv("ZEROS3_PACK_FORMAT", "1")
 	s := b4OpenMaint(t, dir)
@@ -524,6 +525,7 @@ func TestDF52OldBuildRefuses(t *testing.T) {
 // the bodies written before the migration), verify -deep passes, the fence is
 // present iff the cut came after it, and a rerun completes the migration.
 func TestDF52MigrationCrashMatrix(t *testing.T) {
+	g1CDCSpecific(t, "layout") // counts and rewrites CDC packs
 	if testing.Short() {
 		t.Skip("subprocess crash matrix")
 	}
