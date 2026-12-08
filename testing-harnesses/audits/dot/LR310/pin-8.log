@@ -1,0 +1,57 @@
+=== RUN   TestLR310SignedHotRaw
+=== RUN   TestLR310SignedHotRaw/curl
+=== RUN   TestLR310SignedHotRaw/curl/raw-alias
+    lr310_native_linux_test.go:205: LR310 signed family=curl arm=raw-alias requests=1024 fullP95NS=100974 rangeP95NS=141926 verifiedCPU=65194000 exact=true
+    lr310_native_linux_test.go:207: LR310 family=curl arm=raw-alias rawB=39134138 actualB=39134138 hotB=37013589 warmB=0 coldB=0 hotRaw=10904 hotCompressed=0 hotLogical=0 coldLogical=0 writtenB=0 moved=0 rewritten=0 dictionaries=0 applyNS=0 rawRows=10904 deflateRows=0 nativeRows=0 queries=768 fullP95NS=21463 rangeP95NS=8202 fullCheckedCPU=7179000 rangeCheckedCPU=2836000 exact=true
+=== RUN   TestLR310SignedHotRaw/curl/selective-raw-hot
+    lr310_native_linux_test.go:205: LR310 signed family=curl arm=selective-raw-hot requests=1024 fullP95NS=84518 rangeP95NS=81474 verifiedCPU=59566000 exact=true
+    lr310_native_linux_test.go:207: LR310 family=curl arm=selective-raw-hot rawB=39134138 actualB=29533111 hotB=25015622 warmB=0 coldB=2396690 hotRaw=9979 hotCompressed=0 hotLogical=22534948 coldLogical=11909487 writtenB=25961888 moved=0 rewritten=2 dictionaries=0 applyNS=4344968827 rawRows=9979 deflateRows=0 nativeRows=925 queries=768 fullP95NS=37767 rangeP95NS=3425 fullCheckedCPU=9526000 rangeCheckedCPU=1677000 exact=true
+=== RUN   TestLR310SignedHotRaw/curl/selective-cold
+    lr310_native_linux_test.go:205: LR310 signed family=curl arm=selective-cold requests=1024 fullP95NS=96997 rangeP95NS=106713 verifiedCPU=67095000 exact=true
+    lr310_native_linux_test.go:207: LR310 family=curl arm=selective-cold rawB=39134138 actualB=13148842 hotB=8631332 warmB=0 coldB=2396690 hotRaw=98 hotCompressed=9893 hotLogical=22534948 coldLogical=11909487 writtenB=9577598 moved=0 rewritten=2 dictionaries=0 applyNS=5031949939 rawRows=98 deflateRows=828 nativeRows=925 queries=768 fullP95NS=54564 rangeP95NS=9014 fullCheckedCPU=13931000 rangeCheckedCPU=2484000 exact=true
+=== RUN   TestLR310SignedHotRaw/curl/raw
+    lr310_native_linux_test.go:205: LR310 signed family=curl arm=raw requests=1024 fullP95NS=120824 rangeP95NS=135506 verifiedCPU=64268000 exact=true
+    lr310_native_linux_test.go:207: LR310 family=curl arm=raw rawB=39134138 actualB=39134138 hotB=37013589 warmB=0 coldB=0 hotRaw=10904 hotCompressed=0 hotLogical=0 coldLogical=0 writtenB=0 moved=0 rewritten=0 dictionaries=0 applyNS=0 rawRows=10904 deflateRows=0 nativeRows=0 queries=768 fullP95NS=51459 rangeP95NS=4918 fullCheckedCPU=12890000 rangeCheckedCPU=2121000 exact=true
+=== RUN   TestLR310SignedHotRaw/nginx
+=== RUN   TestLR310SignedHotRaw/nginx/raw-alias
+    lr310_native_linux_test.go:205: LR310 signed family=nginx arm=raw-alias requests=1024 fullP95NS=126502 rangeP95NS=125841 verifiedCPU=66879000 exact=true
+    lr310_native_linux_test.go:207: LR310 family=nginx arm=raw-alias rawB=8693570 actualB=8693570 hotB=8469307 warmB=0 coldB=0 hotRaw=1041 hotCompressed=0 hotLogical=0 coldLogical=0 writtenB=0 moved=0 rewritten=0 dictionaries=0 applyNS=0 rawRows=1041 deflateRows=0 nativeRows=0 queries=768 fullP95NS=62775 rangeP95NS=6950 fullCheckedCPU=21397000 rangeCheckedCPU=3260000 exact=true
+=== RUN   TestLR310SignedHotRaw/nginx/selective-raw-hot
+    lr310_native_linux_test.go:205: LR310 signed family=nginx arm=selective-raw-hot requests=1024 fullP95NS=146123 rangeP95NS=114664 verifiedCPU=66261000 exact=true
+    lr310_native_linux_test.go:207: LR310 family=nginx arm=selective-raw-hot rawB=8693570 actualB=7998623 hotB=7629268 warmB=0 coldB=144860 hotRaw=1026 hotCompressed=0 hotLogical=7386131 coldLogical=838679 writtenB=7774128 moved=0 rewritten=1 dictionaries=0 applyNS=423148795 rawRows=1026 deflateRows=1 nativeRows=14 queries=768 fullP95NS=65420 rangeP95NS=3996 fullCheckedCPU=20029000 rangeCheckedCPU=1861000 exact=true
+=== RUN   TestLR310SignedHotRaw/nginx/selective-cold
+    lr310_native_linux_test.go:205: LR310 signed family=nginx arm=selective-cold requests=1024 fullP95NS=161646 rangeP95NS=141645 verifiedCPU=71823000 exact=true
+    lr310_native_linux_test.go:207: LR310 family=nginx arm=selective-cold rawB=8693570 actualB=2037331 hotB=1667976 warmB=0 coldB=144860 hotRaw=5 hotCompressed=1021 hotLogical=7386131 coldLogical=838679 writtenB=1812836 moved=0 rewritten=1 dictionaries=0 applyNS=537074366 rawRows=5 deflateRows=1022 nativeRows=14 queries=768 fullP95NS=97188 rangeP95NS=10957 fullCheckedCPU=28200000 rangeCheckedCPU=2885000 exact=true
+=== RUN   TestLR310SignedHotRaw/nginx/raw
+    lr310_native_linux_test.go:205: LR310 signed family=nginx arm=raw requests=1024 fullP95NS=142557 rangeP95NS=104239 verifiedCPU=67335000 exact=true
+    lr310_native_linux_test.go:207: LR310 family=nginx arm=raw rawB=8693570 actualB=8693570 hotB=8469307 warmB=0 coldB=0 hotRaw=1041 hotCompressed=0 hotLogical=0 coldLogical=0 writtenB=0 moved=0 rewritten=0 dictionaries=0 applyNS=0 rawRows=1041 deflateRows=0 nativeRows=0 queries=768 fullP95NS=61223 rangeP95NS=4207 fullCheckedCPU=20744000 rangeCheckedCPU=1914000 exact=true
+=== RUN   TestLR310SignedHotRaw/jq
+=== RUN   TestLR310SignedHotRaw/jq/raw-alias
+    lr310_native_linux_test.go:205: LR310 signed family=jq arm=raw-alias requests=1024 fullP95NS=141105 rangeP95NS=150199 verifiedCPU=63949000 exact=true
+    lr310_native_linux_test.go:207: LR310 family=jq arm=raw-alias rawB=6716522 actualB=6716522 hotB=6505216 warmB=0 coldB=0 hotRaw=1171 hotCompressed=0 hotLogical=0 coldLogical=0 writtenB=0 moved=0 rewritten=0 dictionaries=0 applyNS=0 rawRows=1171 deflateRows=0 nativeRows=0 queries=768 fullP95NS=12479 rangeP95NS=3946 fullCheckedCPU=7890000 rangeCheckedCPU=1889000 exact=true
+=== RUN   TestLR310SignedHotRaw/jq/selective-raw-hot
+    lr310_native_linux_test.go:205: LR310 signed family=jq arm=selective-raw-hot requests=1024 fullP95NS=148796 rangeP95NS=125291 verifiedCPU=62545000 exact=true
+    lr310_native_linux_test.go:207: LR310 family=jq arm=selective-raw-hot rawB=6716522 actualB=5603242 hotB=4948862 warmB=0 coldB=442824 hotRaw=992 hotCompressed=0 hotLogical=4692476 coldLogical=1539170 writtenB=3973208 moved=0 rewritten=1 dictionaries=0 applyNS=604490793 rawRows=992 deflateRows=109 nativeRows=70 queries=768 fullP95NS=10475 rangeP95NS=2323 fullCheckedCPU=7799000 rangeCheckedCPU=1412000 exact=true
+=== RUN   TestLR310SignedHotRaw/jq/selective-cold
+    lr310_native_linux_test.go:205: LR310 signed family=jq arm=selective-cold requests=1024 fullP95NS=126192 rangeP95NS=143949 verifiedCPU=60020000 exact=true
+    lr310_native_linux_test.go:207: LR310 family=jq arm=selective-cold rawB=6716522 actualB=3245150 hotB=2590749 warmB=0 coldB=442824 hotRaw=33 hotCompressed=961 hotLogical=4692476 coldLogical=1539170 writtenB=1615095 moved=0 rewritten=1 dictionaries=0 applyNS=740851438 rawRows=33 deflateRows=204 nativeRows=70 queries=768 fullP95NS=20572 rangeP95NS=6490 fullCheckedCPU=11638000 rangeCheckedCPU=2207000 exact=true
+=== RUN   TestLR310SignedHotRaw/jq/raw
+    lr310_native_linux_test.go:205: LR310 signed family=jq arm=raw requests=1024 fullP95NS=140113 rangeP95NS=126472 verifiedCPU=60371000 exact=true
+    lr310_native_linux_test.go:207: LR310 family=jq arm=raw rawB=6716522 actualB=6716522 hotB=6505216 warmB=0 coldB=0 hotRaw=1171 hotCompressed=0 hotLogical=0 coldLogical=0 writtenB=0 moved=0 rewritten=0 dictionaries=0 applyNS=0 rawRows=1171 deflateRows=0 nativeRows=0 queries=768 fullP95NS=13451 rangeP95NS=3686 fullCheckedCPU=7593000 rangeCheckedCPU=1669000 exact=true
+--- PASS: TestLR310SignedHotRaw (40.14s)
+    --- PASS: TestLR310SignedHotRaw/curl (35.32s)
+        --- PASS: TestLR310SignedHotRaw/curl/raw-alias (4.77s)
+        --- PASS: TestLR310SignedHotRaw/curl/selective-raw-hot (9.71s)
+        --- PASS: TestLR310SignedHotRaw/curl/selective-cold (10.52s)
+        --- PASS: TestLR310SignedHotRaw/curl/raw (4.83s)
+    --- PASS: TestLR310SignedHotRaw/nginx (2.28s)
+        --- PASS: TestLR310SignedHotRaw/nginx/raw-alias (0.23s)
+        --- PASS: TestLR310SignedHotRaw/nginx/selective-raw-hot (0.67s)
+        --- PASS: TestLR310SignedHotRaw/nginx/selective-cold (0.85s)
+        --- PASS: TestLR310SignedHotRaw/nginx/raw (0.30s)
+    --- PASS: TestLR310SignedHotRaw/jq (2.54s)
+        --- PASS: TestLR310SignedHotRaw/jq/raw-alias (0.20s)
+        --- PASS: TestLR310SignedHotRaw/jq/selective-raw-hot (0.88s)
+        --- PASS: TestLR310SignedHotRaw/jq/selective-cold (1.05s)
+        --- PASS: TestLR310SignedHotRaw/jq/raw (0.20s)
+PASS
