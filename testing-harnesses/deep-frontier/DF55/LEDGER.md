@@ -102,3 +102,6 @@
   recall 4.78 s (0.056), restore 5.14 (0.060), verify -deep 4.02 (0.170), all checks exact: PASS. Earlier qual/authority evidence of
   engine a3d9dfa2 kept as raw/*-attempt2-engine-a3d9dfa2. Root-qualify attempt 3 next. (lease until 2026-12-08T11:56:49Z)
 - 2026-12-08T11:20:01Z heartbeat: root-qualify attempt 3 running on 7d13ee64; residual P3 heap fault once at ~150 (lease until 2026-12-08T12:05:01Z)
+- 2026-12-08T11:23:14Z root-qualify attempt 3 on final engine 7d13ee64: run 1 2094 + 248 + 1 fail (TestP3_RepackCrashPointsWithPipelinedStaging, runtime
+  heap fault; raw/qual-attempt3-run1); same command with Q_ACK=raw/ack-qual.tsv (one prior-failure, evidence raw/flakes): PASS 2343 =
+  2095 pass + 248 skip (raw/qual); +21 vs DF54 baseline, none removed, no PASS->SKIP; costs refreshed. Authority next. (lease until 2026-12-08T12:08:14Z)
