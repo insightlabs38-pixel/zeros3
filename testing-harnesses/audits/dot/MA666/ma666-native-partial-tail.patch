@@ -1,0 +1,75 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -33671,7 +33671,7 @@
+ 			// passed the per-record check earlier.
+ 			if b := remoteBodyAt(path); b != nil {
+ 				if rs, err := remoteStoreFor(b.root); err == nil {
+-					rs.invalidate(b.side.Key, b.side.Offset, b.side.Size)
++					rs.invalidate(b.side.Key, b.side.Offset, b.side.Size, b.side.ObjectSize)
+ 				}
+ 			}
+ 			continue
+@@ -44820,7 +44820,7 @@
+ 
+ // invalidate drops the ready cached pages of key covering [off, off+n), so the
+ // next read fetches them again (bytes that failed verification).
+-func (r *remoteStore) invalidate(key string, off, n int64) {
++func (r *remoteStore) invalidate(key string, off, n, objectSize int64) {
+ 	if n <= 0 {
+ 		return
+ 	}
+@@ -44835,7 +44835,9 @@
+ 			r.stats.Invalidated.Add(1)
+ 		}
+ 		if name := r.diskName(key); name != "" {
+-			r.disk.drop(name, i)
++			if width := min(remotePageBytes, objectSize-i*remotePageBytes); width > 0 {
++				r.disk.drop(name, i, width)
++			}
+ 		}
+ 	}
+ }
+@@ -45086,7 +45088,7 @@
+ 	}
+ 	if binary.LittleEndian.Uint32(t[4:]) != remoteDiskCRC(idx, buf[:n]) {
+ 		c.stats.DiskCorrupt.Add(1)
+-		c.drop(name, idx)
++		c.drop(name, idx, int64(n))
+ 		return nil, false
+ 	}
+ 	c.stats.DiskHits.Add(1)
+@@ -45139,16 +45141,16 @@
+ 	c.evict(name)
+ }
+ 
+-// drop clears page idx of name so it reads as a miss.
+-func (c *remoteDiskCache) drop(name string, idx int64) {
+-	if f, fh := c.file(name, false); f != nil {
+-		fh.WriteAt(make([]byte, 8), idx*c.slot()+remotePageBytes)
+-		c.mu.Lock()
+-		if f.slots[idx] {
+-			delete(f.slots, idx)
+-			c.used -= c.slot()
++// drop clears an existing page trailer so the page reads as a miss.
++// Keep any slot charge until file eviction: the page blocks were not freed.
++func (c *remoteDiskCache) drop(name string, idx, width int64) {
++	if _, fh := c.file(name, false); fh != nil {
++		off := idx*c.slot() + width
++		var tr [8]byte
++		if _, err := fh.ReadAt(tr[:], off); err == nil && string(tr[:4]) == remoteDiskMagic {
++			clear(tr[:])
++			_, _ = fh.WriteAt(tr[:], off)
+ 		}
+-		c.mu.Unlock()
+ 	}
+ }
+ 
+@@ -45675,7 +45677,7 @@
+ 		return
+ 	}
+ 	if st, err := remoteStoreFor(f.body.root); err == nil {
+-		st.invalidate(f.body.side.Key, f.body.side.Offset+off, n)
++		st.invalidate(f.body.side.Key, f.body.side.Offset+off, n, f.body.side.ObjectSize)
+ 	}
+ }
+ 

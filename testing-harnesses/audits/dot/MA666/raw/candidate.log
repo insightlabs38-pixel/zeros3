@@ -1,0 +1,20 @@
+=== RUN   TestMA666TailChargeInNativeStock
+    ma666_native_linux_test.go:29: MA666 before=24576 after=24576 paid=32784 charge=32784 tail_hit=false
+--- PASS: TestMA666TailChargeInNativeStock (0.00s)
+=== RUN   TestDF23DiskCacheRestart
+    zeros3_df23_test.go:508: cold: 3 GETs, 2420006 bytes; warm restart: 149 disk hits, 0 GETs
+--- PASS: TestDF23DiskCacheRestart (1.55s)
+=== RUN   TestDF55DeepVerifySeedsDiskCache
+    zeros3_df55_remote_test.go:164: 6 packs, 6750426 bytes: 18 GETs (6875776 bytes), 434 disk hits
+--- PASS: TestDF55DeepVerifySeedsDiskCache (1.71s)
+=== RUN   TestMA666TailChargeInNativeStock
+    ma666_native_linux_test.go:29: MA666 before=24576 after=24576 paid=32784 charge=32784 tail_hit=false
+--- PASS: TestMA666TailChargeInNativeStock (0.00s)
+=== RUN   TestDF23DiskCacheRestart
+    zeros3_df23_test.go:508: cold: 3 GETs, 2420006 bytes; warm restart: 149 disk hits, 0 GETs
+--- PASS: TestDF23DiskCacheRestart (1.31s)
+=== RUN   TestDF55DeepVerifySeedsDiskCache
+    zeros3_df55_remote_test.go:164: 6 packs, 6750426 bytes: 18 GETs (6875776 bytes), 434 disk hits
+--- PASS: TestDF55DeepVerifySeedsDiskCache (1.59s)
+PASS
+ok  	zeros3	7.207s
