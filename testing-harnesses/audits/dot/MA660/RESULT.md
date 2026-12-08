@@ -1,0 +1,7 @@
+# MA660: per-file receipt prototype passes its first lifecycle gates
+
+Private candidate on the qualified MA655 baseline, deliberately unselected. All 18,432 exact signed 4 KiB reads across four budgets, six concurrent clients, warm repeat patterns and four A/A/reference/candidate arms returned the expected bytes. Independent ext4 census exactly matches the per-file receipt in all candidate settled cases; every candidate case stays below its assigned physical cap. Descriptor-limit probe keeps an in-flight handle pinned; concurrent forget/close waits for release, and no reservation or handle leaks. Three clean deterministic runs and two race runs of that lifecycle gate passed.
+
+The 4 MiB candidate retains 3,244,032 physical bytes with 306 GETs / 9.53 MB, while A/A retains 3.67–3.92 MB with 287 GETs / 8.96 MB. The serialized receipt controls use only 2.64–2.99 MB and 297–306 GETs, so these are not equal effective capacities and do not establish a throughput cost from the descriptor call. Timings sit in the wide A/A range. Native requests and bytes, not imagined user latency, are preserved in raw files.
+
+**Promising correctness prototype.** [MA661](../MA661/PLAN.md) extends actual signed races and existing cache/proof behavior. The prototype's low-space cleanup and partial-tail invalidation behavior still need deliberate tests before an integration choice. [MA662](../MA662/PLAN.md) isolates whether early headroom causes the lower cache occupancy. Do not treat this instrumentation file as a selected production patch.

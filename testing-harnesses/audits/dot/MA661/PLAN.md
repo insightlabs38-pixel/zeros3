@@ -1,0 +1,3 @@
+# MA661: exercise the per-file receipt prototype under actual signed race traffic
+
+The private MA660 prototype reserves conservative charged quota, allows per-file asynchronous writes, and retains its counted receipt at close/forget boundaries. Only advance if existing native disk restart, eviction and DF55 independent proof-seeding behaviors stay correct in the experimental arm, and the three compiled race controls include real six-client signed ranges, not just a lifecycle microfixture. Hold if any backend bytes fail, cost/charge changes remain unexplained, or existing coverage does not exercise tail invalidation/failed writes. This is scoped qualification of a candidate, not authority to ship the prototype flags.

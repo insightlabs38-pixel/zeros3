@@ -1,0 +1,3 @@
+# MA662: separate receipt work from eviction headroom
+
+Once the MA660 per-file receipt path completes lifecycle and signed-race gates, compare its existing 90% eviction target versus "just enough for this reservation" under the same assigned physical cap. All actual file removals and extent receipts stay identical algorithms; no estimate replaces the quota. Cold and repeated signed requests must remain exact. Check occupancy, misses/bytes, evictions, pending reservations and event-level timing. This probes whether lower effective cache size, not Fstat cost, explains the reference's repeated-read penalty. Repeatedly evicting at exact target may increase churn; preserve A/A and do not select until proof/pressure/low-disk and partial invalidation behavior qualify.

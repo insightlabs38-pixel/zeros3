@@ -625,3 +625,5 @@ MA658	EXACT_REFERENCE	6912 signed ranges; descriptor receipt closes observed ext
 MA659	RUN_NEXT	Repeat signed six-client ranges, tight RAM cap, physical occupancy brackets for fair baseline. No default changes.
 MA659	REPEAT_WORKLOAD_EXACT	13824 signed responses. Physical budgeting changes retention and repeat transfer under equal nominal caps; matched occupancy does not yet establish a regression.
 MA660	PRIVATE_CANDIDATE	Per-file pinned receipt path, concurrent scope, descriptor pressure/forget/close controls, no production selection.
+MA660	EXACT_PROTOTYPE	18432 signed exact client reads, per-file settled receipts match ext4 cap, descriptor/forget/close race gate passed. No production selection.
+MA661	RUN_NEXT	Actual signed-client race and old cache restart/eviction/deep seeding in private concurrent mode.

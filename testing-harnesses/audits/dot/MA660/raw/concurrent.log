@@ -1,0 +1,29 @@
+=== RUN   TestMA660RealSignedCapacity
+=== RUN   TestMA660RealSignedCapacity/458752-scatter
+    ma660_signed_linux_test.go:124: MA660 cap=458752 pattern=scatter mode=concurrent requests=576 files=2 charged=155648 actual=155648 writes=651 evicts=85 GET=323 transfer=11133387 ns=120681716 exact=true
+=== RUN   TestMA660RealSignedCapacity/524288-scatter
+    ma660_signed_linux_test.go:124: MA660 cap=524288 pattern=scatter mode=concurrent requests=576 files=3 charged=241664 actual=241664 writes=662 evicts=77 GET=322 transfer=11182539 ns=135045324 exact=true
+=== RUN   TestMA660RealSignedCapacity/3145728-scatter
+    ma660_signed_linux_test.go:124: MA660 cap=3145728 pattern=scatter mode=concurrent requests=576 files=3 charged=2023424 actual=2023424 writes=582 evicts=14 GET=304 transfer=9529945 ns=128758376 exact=true
+=== RUN   TestMA660RealSignedCapacity/4194304-scatter
+    ma660_signed_linux_test.go:124: MA660 cap=4194304 pattern=scatter mode=concurrent requests=576 files=5 charged=3244032 actual=3244032 writes=582 evicts=7 GET=306 transfer=9529945 ns=121411868 exact=true
+--- PASS: TestMA660RealSignedCapacity (2.63s)
+    --- PASS: TestMA660RealSignedCapacity/458752-scatter (0.93s)
+    --- PASS: TestMA660RealSignedCapacity/524288-scatter (0.60s)
+    --- PASS: TestMA660RealSignedCapacity/3145728-scatter (0.60s)
+    --- PASS: TestMA660RealSignedCapacity/4194304-scatter (0.50s)
+=== RUN   TestMA660RealSignedCapacity
+=== RUN   TestMA660RealSignedCapacity/458752-scatter
+    ma660_signed_linux_test.go:124: MA660 cap=458752 pattern=scatter mode=concurrent requests=576 files=3 charged=176128 actual=176128 writes=647 evicts=84 GET=327 transfer=11166155 ns=103661262 exact=true
+=== RUN   TestMA660RealSignedCapacity/524288-scatter
+    ma660_signed_linux_test.go:124: MA660 cap=524288 pattern=scatter mode=concurrent requests=576 files=3 charged=241664 actual=241664 writes=659 evicts=77 GET=322 transfer=11133387 ns=103855610 exact=true
+=== RUN   TestMA660RealSignedCapacity/3145728-scatter
+    ma660_signed_linux_test.go:124: MA660 cap=3145728 pattern=scatter mode=concurrent requests=576 files=3 charged=2412544 actual=2412544 writes=591 evicts=12 GET=312 transfer=9677401 ns=110154587 exact=true
+=== RUN   TestMA660RealSignedCapacity/4194304-scatter
+    ma660_signed_linux_test.go:124: MA660 cap=4194304 pattern=scatter mode=concurrent requests=576 files=5 charged=3244032 actual=3244032 writes=582 evicts=7 GET=306 transfer=9529945 ns=99579386 exact=true
+--- PASS: TestMA660RealSignedCapacity (2.17s)
+    --- PASS: TestMA660RealSignedCapacity/458752-scatter (0.83s)
+    --- PASS: TestMA660RealSignedCapacity/524288-scatter (0.45s)
+    --- PASS: TestMA660RealSignedCapacity/3145728-scatter (0.45s)
+    --- PASS: TestMA660RealSignedCapacity/4194304-scatter (0.45s)
+PASS
