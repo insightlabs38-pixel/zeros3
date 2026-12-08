@@ -1,0 +1,4 @@
+# MA685: complete warm optimizer metadata is a secondary cost
+All 12 complete native plan-only passes matched cache-off planned state and choices, with zero option misses or cache writes. In TypeBox the 1,235-record final scan took 2.75–3.69 ms; complete finish, including that scan, took 2.82–3.92 ms of 61–79 ms instrumented warm optimizer time. Native cache get (including decode and recency) took 24.7–33.7 ms summed over 1,084 calls. In Vue the 218-record scan took 0.54–1.71 ms, with complete warm time mostly 48–55 ms. The remaining Vue repetition ran 306 ms; the untouched raw outlier is not evidence for any candidate.
+
+These are instrumented times; finish contains scan and must not be added to it. An allocation-free stat may help large directories, but the measurements give it a small local upper bound compared with native read/decode work. No patch selected for scan and no hardware cold-cache claim.

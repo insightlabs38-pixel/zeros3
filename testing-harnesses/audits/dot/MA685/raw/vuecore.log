@@ -1,0 +1,11 @@
+=== RUN   TestMA685CompleteWarmOptimizerBreakdown
+    ma685_complete_linux_test.go:91: MA685 rep=0 keys=4 elapsed_ns=306310326 get_n=189 get_sum_ns=57841464 scan_n=1 scan_records=218 scan_sum_ns=789556 finish_n=1 finish_sum_ns=809867 option_hits=124 exact=true
+    ma685_complete_linux_test.go:91: MA685 rep=1 keys=4 elapsed_ns=54555098 get_n=189 get_sum_ns=7262970 scan_n=1 scan_records=218 scan_sum_ns=601153 finish_n=1 finish_sum_ns=626181 option_hits=124 exact=true
+    ma685_complete_linux_test.go:91: MA685 rep=2 keys=4 elapsed_ns=47978627 get_n=189 get_sum_ns=6878270 scan_n=1 scan_records=218 scan_sum_ns=535755 finish_n=1 finish_sum_ns=546321 option_hits=124 exact=true
+--- PASS: TestMA685CompleteWarmOptimizerBreakdown (1.56s)
+=== RUN   TestMA685CompleteWarmOptimizerBreakdown
+    ma685_complete_linux_test.go:91: MA685 rep=0 keys=4 elapsed_ns=53490684 get_n=189 get_sum_ns=7721393 scan_n=1 scan_records=218 scan_sum_ns=1708712 finish_n=1 finish_sum_ns=1735553 option_hits=124 exact=true
+    ma685_complete_linux_test.go:91: MA685 rep=1 keys=4 elapsed_ns=50668319 get_n=189 get_sum_ns=8440084 scan_n=1 scan_records=218 scan_sum_ns=549025 finish_n=1 finish_sum_ns=564668 option_hits=124 exact=true
+    ma685_complete_linux_test.go:91: MA685 rep=2 keys=4 elapsed_ns=52581839 get_n=189 get_sum_ns=7686551 scan_n=1 scan_records=218 scan_sum_ns=594944 finish_n=1 finish_sum_ns=610638 option_hits=124 exact=true
+--- PASS: TestMA685CompleteWarmOptimizerBreakdown (1.22s)
+PASS
