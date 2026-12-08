@@ -104,12 +104,22 @@ func TestLR304NativePackIndexBudget(t *testing.T) {
 					t.Fatalf("native current object changed %s", k)
 				}
 			}
+			roots, e := s.computeReachability(false)
+			mustOK(t, e)
+			if !roots.OK() {
+				t.Fatalf("closed native liveness not exact: %v", roots.Issues)
+			}
+			live := roots.liveSet()
 			format := s.formatSnapshot().StoreFormatVersion
 			mustOK(t, s.Close())
 			files, e := listPackInventory(dir, format)
 			mustOK(t, e)
 			var packB, storeB, indexB, directB, physicalHeaders, payloadB, records, wide, small, manifestBytes int64
 			var checkB [3]int64
+			var codecs [256]int64
+			var sizeBins [6]int64
+			var inlineRows, inlineStored int64
+			ends := [5]uint32{128, 512, 2048, 8192, 65536}
 			caps := [3]int{16, 32, 64}
 			for _, f := range files {
 				info, rows, e := loadPackFile(f.path)
@@ -133,6 +143,16 @@ func TestLR304NativePackIndexBudget(t *testing.T) {
 				}
 				for i, r := range rows {
 					payloadB += int64(r.stored)
+					codecs[r.codec]++
+					if live.hasManifest(r.sha) {
+						inlineRows++
+						inlineStored += int64(r.stored)
+					}
+					j := 0
+					for j < len(ends) && r.stored > ends[j] {
+						j++
+					}
+					sizeBins[j]++
 					if r.stored <= 512 {
 						small++
 					}
@@ -177,6 +197,13 @@ func TestLR304NativePackIndexBudget(t *testing.T) {
 			if records < 100 || len(files) == 0 || packB == 0 || storeB < packB || small < 10 {
 				t.Fatalf("native sealed population unexpectedly rare: records=%d small=%d packs=%d", records, small, len(files))
 			}
+			var codecParts []string
+			for k, v := range codecs {
+				if v != 0 {
+					codecParts = append(codecParts, fmt.Sprintf("%d:%d", k, v))
+				}
+			}
+			t.Logf("LR304 nativeRows family=%s codecs=%s inclusiveSizeBins128_512_2K_8K_64K_big=%v inlineManifestRows=%d inlineManifestStored=%d", row.family, strings.Join(codecParts, ","), sizeBins, inlineRows, inlineStored)
 			t.Logf("LR304 family=%s first=%d latest=%d writes=%d/%d packs=%d wide=%d records=%d storedLE512=%d packB=%d storeB=%d payloadB=%d headerB=%d separateManifestB=%d indexB=%d directB=%d checkpoint16B=%d checkpoint32B=%d checkpoint64B=%d offsets=exact", row.family, len(old), len(newest), n0, n1, len(files), wide, records, small, packB, storeB, payloadB, physicalHeaders, manifestBytes, indexB, directB, checkB[0], checkB[1], checkB[2])
 		})
 	}

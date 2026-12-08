@@ -1,0 +1,40 @@
+=== RUN   TestMA626IndexedResolverMatchesOriginal
+--- PASS: TestMA626IndexedResolverMatchesOriginal (0.23s)
+=== RUN   TestMA627ApplyPaired
+=== RUN   TestMA627ApplyPaired/loose
+    ma627_apply_linux_test.go:178: MA627 shape=loose sample=0 cpuNS=98839000 wallNS=79484234 allocB=17587728 flush=14 packs=52 report=ab0f05cfe27914c0c42ef27f129f14076bf0699ef5f383eb8a79cf61f524d234 fileSet=c520da8143f80a96cabe7e4ae32ee0b29d638a29b6637ff7ce6f50e923727823
+=== RUN   TestMA627ApplyPaired/production
+    ma627_apply_linux_test.go:178: MA627 shape=production sample=0 cpuNS=93319000 wallNS=75265596 allocB=14759984 flush=8 packs=38 report=5e94f661ab3f59779eb807850c4e4a4268d8765bf478e23262719effeda100ad fileSet=10c5d4f46f513ffa649a99a863bbf9925890518c3b6aa0def931f13537329c39
+--- PASS: TestMA627ApplyPaired (0.58s)
+    --- PASS: TestMA627ApplyPaired/loose (0.30s)
+    --- PASS: TestMA627ApplyPaired/production (0.28s)
+=== RUN   TestMA630StemResolverExact
+--- PASS: TestMA630StemResolverExact (1.30s)
+=== RUN   TestTierPolicy_RuleResolution
+=== RUN   TestTierPolicy_RuleResolution/built-in_defaults
+=== RUN   TestTierPolicy_RuleResolution/scope-wide_override
+=== RUN   TestTierPolicy_RuleResolution/bucket-wide_beats_scope-wide
+=== RUN   TestTierPolicy_RuleResolution/short_and_longer_prefix
+=== RUN   TestTierPolicy_RuleResolution/prefix_beats_bucket-wide_beats_scope-wide
+=== RUN   TestTierPolicy_RuleResolution/same_prefix_in_different_scopes
+=== RUN   TestTierPolicy_RuleResolution/deleted_bucket_history
+--- PASS: TestTierPolicy_RuleResolution (0.00s)
+    --- PASS: TestTierPolicy_RuleResolution/built-in_defaults (0.00s)
+    --- PASS: TestTierPolicy_RuleResolution/scope-wide_override (0.00s)
+    --- PASS: TestTierPolicy_RuleResolution/bucket-wide_beats_scope-wide (0.00s)
+    --- PASS: TestTierPolicy_RuleResolution/short_and_longer_prefix (0.00s)
+    --- PASS: TestTierPolicy_RuleResolution/prefix_beats_bucket-wide_beats_scope-wide (0.00s)
+    --- PASS: TestTierPolicy_RuleResolution/same_prefix_in_different_scopes (0.00s)
+    --- PASS: TestTierPolicy_RuleResolution/deleted_bucket_history (0.00s)
+=== RUN   TestTierPolicy_HottestReferenceWins
+=== RUN   TestTierPolicy_HottestReferenceWins/current+history:_shared_hot,_history-only_cold
+=== RUN   TestTierPolicy_HottestReferenceWins/history+snapshot:_shared_warm
+=== RUN   TestTierPolicy_HottestReferenceWins/current_cold_by_prefix_+_snapshot_warm:_shared_warm
+=== RUN   TestTierPolicy_HottestReferenceWins/multipart+history:_shared_hot
+--- PASS: TestTierPolicy_HottestReferenceWins (0.57s)
+    --- PASS: TestTierPolicy_HottestReferenceWins/current+history:_shared_hot,_history-only_cold (0.13s)
+    --- PASS: TestTierPolicy_HottestReferenceWins/history+snapshot:_shared_warm (0.15s)
+    --- PASS: TestTierPolicy_HottestReferenceWins/current_cold_by_prefix_+_snapshot_warm:_shared_warm (0.15s)
+    --- PASS: TestTierPolicy_HottestReferenceWins/multipart+history:_shared_hot (0.15s)
+PASS
+ok  	zeros3	3.749s
