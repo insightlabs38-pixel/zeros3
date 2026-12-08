@@ -1,0 +1,101 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -3528,13 +3528,13 @@
+ // and physical scrub. Scrub can continue after damage when the validated index
+ // still establishes the next record boundary.
+ func verifyPackFileReport(path string, accept func(packEntry, []byte, []byte) bool, damaged func(string, int, packEntry, error)) (packInfo, []packEntry, error) {
+-	return verifyPackFileSeed(path, accept, damaged, false)
++	return verifyPackFileSeed(path, accept, damaged, 0)
+ }
+ 
+ // verifyPackFileSeed is verifyPackFileReport whose scan of an offloaded pack
+ // also offers the fetched body pages to the remote page cache (seed), for a
+ // deep verify whose later whole-object pass reads the same records.
+-func verifyPackFileSeed(path string, accept func(packEntry, []byte, []byte) bool, damaged func(string, int, packEntry, error), seed bool) (packInfo, []packEntry, error) {
++func verifyPackFileSeed(path string, accept func(packEntry, []byte, []byte) bool, damaged func(string, int, packEntry, error), seedMinDiskBytes int64) (packInfo, []packEntry, error) {
+ 	info, entries, err := statPackFile(path)
+ 	if err != nil {
+ 		if damaged != nil {
+@@ -3549,7 +3549,7 @@
+ 		}
+ 		return info, nil, err
+ 	}
+-	f.seed = seed
++	f.seedMinDiskBytes = seedMinDiskBytes
+ 	defer f.Close()
+ 	body := sha256.New()
+ 	dicts := fileDictFunc(f, entries)
+@@ -33658,8 +33658,19 @@
+ 	}
+ 	packs := slices.Sorted(maps.Keys(holds))
+ 	errs := make([]error, len(packs))
++	var streamBytes int64
++	for _, k := range packs {
++		n := st.packs[k].size
++		if n > 0 {
++			streamBytes += min(n, math.MaxInt64-streamBytes)
++		}
++	}
++	// When the full verified stream dwarfs the disk cache, seeding the
++	// stream can churn most pages before the later whole-object pass.
++	// The memory seed, independent pack proof, and all demand fills remain.
++	minDiskBytes := max(int64(1), streamBytes/4)
+ 	parallelFor(len(packs), min(maintWorkers(), 4), 1, func(k int) {
+-		_, _, errs[k] = verifyPackFileSeed(st.packs[packs[k]].path, nil, nil, true)
++		_, _, errs[k] = verifyPackFileSeed(st.packs[packs[k]].path, nil, nil, minDiskBytes)
+ 	})
+ 	proven := make([]bool, n)
+ 	remote := make(map[string]error, len(packs))
+@@ -44668,7 +44679,7 @@
+ // exactly like fetched ones (record header and digest; a failure invalidates
+ // and refetches), so a seeded page is trusted no more than a fetched one. The
+ // disk cache is written as by fill, within its bound and the space floor.
+-func (r *remoteStore) seed(key string, size, off int64, data []byte) {
++func (r *remoteStore) seed(key string, size, off int64, data []byte, minDiskBytes int64) {
+ 	if remoteCacheBytes <= 0 || len(data) == 0 {
+ 		return
+ 	}
+@@ -44688,7 +44699,7 @@
+ 		p := pages[idx-first]
+ 		start := idx * remotePageBytes
+ 		p.data = append([]byte(nil), data[start-off:min(start+remotePageBytes, end)-off]...)
+-		if name != "" {
++		if name != "" && r.disk.limit >= minDiskBytes {
+ 			// Like fill: a deep verify's whole-object pass, which follows the
+ 			// stream of every pack, reads these pages again; the memory cache
+ 			// alone holds less than one large store's offloaded packs.
+@@ -45471,8 +45482,10 @@
+ 			if err == nil {
+ 				st.noteObject(b.side)
+ 				err = st.readAtCtx(ctx, b.side.Key, b.side.ObjectSize, seg[:k], b.side.Offset+at, cached)
+-				if err == nil && !cached && ctx.Value(remoteSeedKey{}) != nil {
+-					st.seed(b.side.Key, b.side.ObjectSize, b.side.Offset+at, seg[:k])
++				if err == nil && !cached {
++					if floor, ok := ctx.Value(remoteSeedKey{}).(int64); ok {
++						st.seed(b.side.Key, b.side.ObjectSize, b.side.Offset+at, seg[:k], floor)
++					}
+ 				}
+ 			}
+ 			if err != nil {
+@@ -45500,8 +45513,8 @@
+ 	// cur and next are the scan windows of a sequential uncached Read of an
+ 	// overlaid pack (DF55, F23-P1 bounded): cur serves the caller, next is
+ 	// fetched meanwhile. Nil when no window is held.
+-	cur, next *scanWindow
+-	seed      bool // windows offer their pages to the page cache (deep verify)
++	cur, next        *scanWindow
++	seedMinDiskBytes int64 // zero disables seeding; positive always seeds memory
+ }
+ 
+ // remoteScanWindow is the window of a sequential whole-pack scan (recall,
+@@ -45558,8 +45571,8 @@
+ 		buf = &b
+ 	}
+ 	ctx, cancel := context.WithCancel(context.Background())
+-	if f.seed {
+-		ctx = context.WithValue(ctx, remoteSeedKey{}, true)
++	if f.seedMinDiskBytes > 0 {
++		ctx = context.WithValue(ctx, remoteSeedKey{}, f.seedMinDiskBytes)
+ 	}
+ 	w := &scanWindow{charge: win, off: off, data: (*buf)[:size], buf: buf, done: make(chan struct{}), cancel: cancel}
+ 	go func() {

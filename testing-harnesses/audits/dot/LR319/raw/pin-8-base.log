@@ -1,0 +1,53 @@
+=== RUN   TestLR319NativeDifferentPackMix
+=== RUN   TestLR319NativeDifferentPackMix/archives/2
+    lr319_linux_test.go:123: LR319 family=archives disk=2097152 remoteSpan=14243856 bypass=false proofGET=224 proofBytes=28474901 writes=1185 evicts=16 limitUsed=1442496 warmGET=6 warmBytes=98015 hits=3 exact=true
+=== RUN   TestLR319NativeDifferentPackMix/archives/4
+    lr319_linux_test.go:123: LR319 family=archives disk=4194304 remoteSpan=14243856 bypass=false proofGET=224 proofBytes=28474901 writes=1693 evicts=14 limitUsed=4147176 warmGET=3 warmBytes=49152 hits=6 exact=true
+=== RUN   TestLR319NativeDifferentPackMix/archives/8
+    lr319_linux_test.go:123: LR319 family=archives disk=8388608 remoteSpan=14243856 bypass=false proofGET=221 proofBytes=28261909 writes=1717 evicts=8 limitUsed=5376576 warmGET=3 warmBytes=49152 hits=6 exact=true
+=== RUN   TestLR319NativeDifferentPackMix/archives/16
+    lr319_linux_test.go:123: LR319 family=archives disk=16777216 remoteSpan=14243856 bypass=false proofGET=15 proofBytes=14319414 writes=866 evicts=0 limitUsed=14379792 warmGET=0 warmBytes=0 hits=9 exact=true
+=== RUN   TestLR319NativeDifferentPackMix/mixed/2
+    lr319_linux_test.go:123: LR319 family=mixed disk=2097152 remoteSpan=24325916 bypass=false proofGET=378 proofBytes=48673988 writes=2680 evicts=43 limitUsed=1475280 warmGET=6 warmBytes=111224 hits=0 exact=true
+=== RUN   TestLR319NativeDifferentPackMix/mixed/4
+    lr319_linux_test.go:123: LR319 family=mixed disk=4194304 remoteSpan=24325916 bypass=false proofGET=378 proofBytes=48641220 writes=2952 evicts=25 limitUsed=1409712 warmGET=6 warmBytes=111224 hits=0 exact=true
+=== RUN   TestLR319NativeDifferentPackMix/mixed/8
+    lr319_linux_test.go:123: LR319 family=mixed disk=8388608 remoteSpan=24325916 bypass=false proofGET=334 proofBytes=45855940 writes=2783 evicts=20 limitUsed=6868248 warmGET=6 warmBytes=111224 hits=0 exact=true
+=== RUN   TestLR319NativeDifferentPackMix/mixed/16
+    lr319_linux_test.go:123: LR319 family=mixed disk=16777216 remoteSpan=24325916 bypass=false proofGET=282 proofBytes=41858244 writes=2539 evicts=14 limitUsed=14998680 warmGET=3 warmBytes=55476 hits=4 exact=true
+--- PASS: TestLR319NativeDifferentPackMix (5.75s)
+    --- PASS: TestLR319NativeDifferentPackMix/archives/2 (0.42s)
+    --- PASS: TestLR319NativeDifferentPackMix/archives/4 (0.67s)
+    --- PASS: TestLR319NativeDifferentPackMix/archives/8 (0.42s)
+    --- PASS: TestLR319NativeDifferentPackMix/archives/16 (0.38s)
+    --- PASS: TestLR319NativeDifferentPackMix/mixed/2 (1.02s)
+    --- PASS: TestLR319NativeDifferentPackMix/mixed/4 (0.86s)
+    --- PASS: TestLR319NativeDifferentPackMix/mixed/8 (0.90s)
+    --- PASS: TestLR319NativeDifferentPackMix/mixed/16 (1.07s)
+=== RUN   TestLR319NativeDifferentPackMix
+=== RUN   TestLR319NativeDifferentPackMix/archives/2
+    lr319_linux_test.go:123: LR319 family=archives disk=2097152 remoteSpan=14243856 bypass=false proofGET=224 proofBytes=28474901 writes=1365 evicts=16 limitUsed=1442496 warmGET=6 warmBytes=98015 hits=3 exact=true
+=== RUN   TestLR319NativeDifferentPackMix/archives/4
+    lr319_linux_test.go:123: LR319 family=archives disk=4194304 remoteSpan=14243856 bypass=false proofGET=221 proofBytes=28261909 writes=1684 evicts=13 limitUsed=4130784 warmGET=3 warmBytes=49152 hits=6 exact=true
+=== RUN   TestLR319NativeDifferentPackMix/archives/8
+    lr319_linux_test.go:123: LR319 family=archives disk=8388608 remoteSpan=14243856 bypass=false proofGET=221 proofBytes=28261909 writes=1717 evicts=8 limitUsed=5376576 warmGET=3 warmBytes=49152 hits=6 exact=true
+=== RUN   TestLR319NativeDifferentPackMix/archives/16
+    lr319_linux_test.go:123: LR319 family=archives disk=16777216 remoteSpan=14243856 bypass=false proofGET=15 proofBytes=14319414 writes=866 evicts=0 limitUsed=14379792 warmGET=0 warmBytes=0 hits=9 exact=true
+=== RUN   TestLR319NativeDifferentPackMix/mixed/2
+    lr319_linux_test.go:123: LR319 family=mixed disk=2097152 remoteSpan=24325916 bypass=false proofGET=378 proofBytes=48723140 writes=2734 evicts=36 limitUsed=1835904 warmGET=6 warmBytes=111224 hits=0 exact=true
+=== RUN   TestLR319NativeDifferentPackMix/mixed/4
+    lr319_linux_test.go:123: LR319 family=mixed disk=4194304 remoteSpan=24325916 bypass=false proofGET=378 proofBytes=48624836 writes=2952 evicts=25 limitUsed=2803032 warmGET=6 warmBytes=111224 hits=0 exact=true
+=== RUN   TestLR319NativeDifferentPackMix/mixed/8
+    lr319_linux_test.go:123: LR319 family=mixed disk=8388608 remoteSpan=24325916 bypass=false proofGET=334 proofBytes=45855940 writes=2783 evicts=19 limitUsed=8130432 warmGET=3 warmBytes=55476 hits=4 exact=true
+=== RUN   TestLR319NativeDifferentPackMix/mixed/16
+    lr319_linux_test.go:123: LR319 family=mixed disk=16777216 remoteSpan=24325916 bypass=false proofGET=265 proofBytes=40629444 writes=2464 evicts=13 limitUsed=14998680 warmGET=3 warmBytes=55476 hits=4 exact=true
+--- PASS: TestLR319NativeDifferentPackMix (5.87s)
+    --- PASS: TestLR319NativeDifferentPackMix/archives/2 (0.44s)
+    --- PASS: TestLR319NativeDifferentPackMix/archives/4 (0.42s)
+    --- PASS: TestLR319NativeDifferentPackMix/archives/8 (0.69s)
+    --- PASS: TestLR319NativeDifferentPackMix/archives/16 (0.41s)
+    --- PASS: TestLR319NativeDifferentPackMix/mixed/2 (0.85s)
+    --- PASS: TestLR319NativeDifferentPackMix/mixed/4 (1.10s)
+    --- PASS: TestLR319NativeDifferentPackMix/mixed/8 (0.91s)
+    --- PASS: TestLR319NativeDifferentPackMix/mixed/16 (1.03s)
+PASS

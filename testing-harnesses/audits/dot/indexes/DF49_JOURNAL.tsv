@@ -584,3 +584,5 @@ MA650	EXT4_RECHECK	54 native ext4 matched runs; 4096 live inherited files first 
 MA649	LIVE_EXACT	Two signed applies per arm, 24 groups and 25.58MB verified, 6 exact payloads with all four roots; production composition pending.
 LR319	NATIVE_INPUTS	Two held-out geometries (real release archives and mixed synthetic) and 2/4/8/16MiB A/A matrix preserved.
 MA652	MEASURED	4096 warm tracked files, 410 victims, 1.596m->36837 visits, 22–23->4.3–6.2ms exact; preserve candidate, need one-victim and clean gate.
+LR319	HELDOUT_EXACT	96 native verifies; archive and mixed 2/4MiB reduce ~half page writes, similar remote bytes; 8/16MiB warns against blanket bypass.
+LR320	FROZEN	Native scope/no flag candidate with a conservative per-Verify quarter-span rule, disjoint confirmation and explicit A/A traffic gate.
