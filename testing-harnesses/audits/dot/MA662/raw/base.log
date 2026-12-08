@@ -1,0 +1,29 @@
+=== RUN   TestMA662HeadroomSigned
+=== RUN   TestMA662HeadroomSigned/458752-scatter
+    ma662_linux_test.go:124: MA662 cap=458752 pattern=scatter mode=base requests=576 files=3 charged=208896 actual=208896 writes=651 evicts=82 GET=325 transfer=11149771 ns=117106512 exact=true
+=== RUN   TestMA662HeadroomSigned/524288-scatter
+    ma662_linux_test.go:124: MA662 cap=524288 pattern=scatter mode=base requests=576 files=3 charged=212992 actual=212992 writes=659 evicts=73 GET=326 transfer=11133387 ns=98950955 exact=true
+=== RUN   TestMA662HeadroomSigned/3145728-scatter
+    ma662_linux_test.go:124: MA662 cap=3145728 pattern=scatter mode=base requests=576 files=5 charged=2744320 actual=2744320 writes=582 evicts=11 GET=304 transfer=9529945 ns=102836494 exact=true
+=== RUN   TestMA662HeadroomSigned/4194304-scatter
+    ma662_linux_test.go:124: MA662 cap=4194304 pattern=scatter mode=base requests=576 files=5 charged=3244032 actual=3244032 writes=582 evicts=7 GET=306 transfer=9529945 ns=112079680 exact=true
+--- PASS: TestMA662HeadroomSigned (2.28s)
+    --- PASS: TestMA662HeadroomSigned/458752-scatter (0.59s)
+    --- PASS: TestMA662HeadroomSigned/524288-scatter (0.45s)
+    --- PASS: TestMA662HeadroomSigned/3145728-scatter (0.44s)
+    --- PASS: TestMA662HeadroomSigned/4194304-scatter (0.80s)
+=== RUN   TestMA662HeadroomSigned
+=== RUN   TestMA662HeadroomSigned/458752-scatter
+    ma662_linux_test.go:124: MA662 cap=458752 pattern=scatter mode=base requests=576 files=4 charged=413696 actual=413696 writes=663 evicts=87 GET=325 transfer=11215307 ns=104010523 exact=true
+=== RUN   TestMA662HeadroomSigned/524288-scatter
+    ma662_linux_test.go:124: MA662 cap=524288 pattern=scatter mode=base requests=576 files=3 charged=241664 actual=241664 writes=663 evicts=78 GET=321 transfer=11149771 ns=95276862 exact=true
+=== RUN   TestMA662HeadroomSigned/3145728-scatter
+    ma662_linux_test.go:124: MA662 cap=3145728 pattern=scatter mode=base requests=576 files=5 charged=2592768 actual=2592768 writes=592 evicts=12 GET=310 transfer=9693785 ns=97410488 exact=true
+=== RUN   TestMA662HeadroomSigned/4194304-scatter
+    ma662_linux_test.go:124: MA662 cap=4194304 pattern=scatter mode=base requests=576 files=4 charged=2990080 actual=2990080 writes=582 evicts=8 GET=306 transfer=9529945 ns=404011796 exact=true
+--- PASS: TestMA662HeadroomSigned (2.04s)
+    --- PASS: TestMA662HeadroomSigned/458752-scatter (0.45s)
+    --- PASS: TestMA662HeadroomSigned/524288-scatter (0.43s)
+    --- PASS: TestMA662HeadroomSigned/3145728-scatter (0.43s)
+    --- PASS: TestMA662HeadroomSigned/4194304-scatter (0.73s)
+PASS

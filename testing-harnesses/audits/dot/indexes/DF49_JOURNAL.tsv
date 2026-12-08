@@ -627,3 +627,6 @@ MA659	REPEAT_WORKLOAD_EXACT	13824 signed responses. Physical budgeting changes r
 MA660	PRIVATE_CANDIDATE	Per-file pinned receipt path, concurrent scope, descriptor pressure/forget/close controls, no production selection.
 MA660	EXACT_PROTOTYPE	18432 signed exact client reads, per-file settled receipts match ext4 cap, descriptor/forget/close race gate passed. No production selection.
 MA661	RUN_NEXT	Actual signed-client race and old cache restart/eviction/deep seeding in private concurrent mode.
+MA661	RACE_COMPATIBLE	2304 exact signed range responses and pinned lifecycle; existing DF23 restart/eviction and DF55 proof seeding passed under race.
+MA662	HEADROOM_SCREENED	13824 signed responses and exact ext4 receipts; just-enough lowered transfer on repeated 4MiB reference, one A/A control converged, no selection.
+MA663	RUN_NEXT	Partial final-page invalidation must use actual page width without allocating a sparse hole.

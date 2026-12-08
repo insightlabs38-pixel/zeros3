@@ -1,0 +1,3 @@
+# MA663: make partial-page invalidation explicit before selecting receipts
+
+MA660 holds production selection partly because its drop routine uses the full-page width even for shorter final pages. Native callers have the object size, and the get CRC path uniquely knows that page's true width. Carry width to invalidation and keep the existing receipt prototype's "read before zeroing marker" guard: already missing sparse slots must not allocate storage, and a known partial tail must become a miss without changing unrelated data or physical charge. Ordinary owned-cache test, no external deployment, no exploit. Keep independent until signed-live/race and compatibility support the wider physical accounting patch.

@@ -1,0 +1,27 @@
+=== RUN   TestMA660PinnedWriterForgetsAndCloses
+--- PASS: TestMA660PinnedWriterForgetsAndCloses (0.00s)
+=== RUN   TestMA660RealSignedCapacity
+=== RUN   TestMA660RealSignedCapacity/458752-scatter
+    ma660_signed_linux_test.go:124: MA660 cap=458752 pattern=scatter mode=concurrent requests=576 files=2 charged=155648 actual=155648 writes=657 evicts=77 GET=324 transfer=11166155 ns=592663573 exact=true
+=== RUN   TestMA660RealSignedCapacity/524288-scatter
+    ma660_signed_linux_test.go:124: MA660 cap=524288 pattern=scatter mode=concurrent requests=576 files=3 charged=499712 actual=499712 writes=653 evicts=74 GET=321 transfer=11149771 ns=577722939 exact=true
+=== RUN   TestMA660RealSignedCapacity/3145728-scatter
+    ma660_signed_linux_test.go:124: MA660 cap=3145728 pattern=scatter mode=concurrent requests=576 files=5 charged=3043328 actual=3043328 writes=572 evicts=10 GET=298 transfer=9366105 ns=680512153 exact=true
+=== RUN   TestMA660RealSignedCapacity/4194304-scatter
+    ma660_signed_linux_test.go:124: MA660 cap=4194304 pattern=scatter mode=concurrent requests=576 files=4 charged=3506176 actual=3506176 writes=553 evicts=8 GET=289 transfer=9054809 ns=724465113 exact=true
+--- PASS: TestMA660RealSignedCapacity (7.34s)
+    --- PASS: TestMA660RealSignedCapacity/458752-scatter (1.88s)
+    --- PASS: TestMA660RealSignedCapacity/524288-scatter (1.76s)
+    --- PASS: TestMA660RealSignedCapacity/3145728-scatter (1.80s)
+    --- PASS: TestMA660RealSignedCapacity/4194304-scatter (1.90s)
+=== RUN   TestMA661CompatibilityAcrossReceipts
+=== RUN   TestMA661CompatibilityAcrossReceipts/persistent-restart
+    zeros3_df23_test.go:508: cold: 4 GETs, 2420006 bytes; warm restart: 149 disk hits, 0 GETs
+=== RUN   TestMA661CompatibilityAcrossReceipts/native-eviction
+=== RUN   TestMA661CompatibilityAcrossReceipts/proof-seeding
+    zeros3_df55_remote_test.go:164: 6 packs, 6750426 bytes: 18 GETs (6875776 bytes), 434 disk hits
+--- PASS: TestMA661CompatibilityAcrossReceipts (4.29s)
+    --- PASS: TestMA661CompatibilityAcrossReceipts/persistent-restart (1.40s)
+    --- PASS: TestMA661CompatibilityAcrossReceipts/native-eviction (1.50s)
+    --- PASS: TestMA661CompatibilityAcrossReceipts/proof-seeding (1.39s)
+PASS
