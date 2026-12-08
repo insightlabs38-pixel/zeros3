@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"sort"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -102,13 +103,22 @@ func TestMA628ActualApply(t *testing.T) {
 					Tier, ID string
 					Sum      [32]byte
 				}
-				var proof []packProof
-				for _, p := range s.packSnap().packs {
+				format := s.formatSnapshot().StoreFormatVersion
+				mustOK(t, s.Close())
+				files, e := listPackInventory(dir, format)
+				mustOK(t, e)
+				proof := make([]packProof, 0, len(files))
+				for _, p := range files {
 					data, e := os.ReadFile(p.path)
 					mustOK(t, e)
-					proof = append(proof, packProof{p.tier.String(), p.id, sha256.Sum256(data)})
+					proof = append(proof, packProof{p.t.String(), p.name, sha256.Sum256(data)})
 				}
-				mustOK(t, s.Close())
+				sort.Slice(proof, func(i, j int) bool {
+					if proof[i].Tier != proof[j].Tier {
+						return proof[i].Tier < proof[j].Tier
+					}
+					return proof[i].ID < proof[j].ID
+				})
 				rj, e := json.Marshal(res)
 				mustOK(t, e)
 				pj, e := json.Marshal(proof)
