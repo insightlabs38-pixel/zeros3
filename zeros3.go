@@ -137,15 +137,15 @@ import (
 //    83997    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
 //    95367    Global representation-graph optimization: closure cost, search, transitions (B6)
 //   102264    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   103364    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   104496    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   105672    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   106616    Verified decoded-window cache (B9)
-//   108902    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   110192    Windowed and estimated similarity deltas (extracted dcore)
-//   112273    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   120389    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   126661    CLI dispatch, HTTP server/startup, and main
+//   103350    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   104482    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   105658    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   106602    Verified decoded-window cache (B9)
+//   108888    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   110178    Windowed and estimated similarity deltas (extracted dcore)
+//   112259    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   120375    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   126647    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -100588,14 +100588,14 @@ type rgPlanCache struct {
 // BEGIN rgProducerSums
 var rgProducerSums = map[byte]string{
 	'C': "dfa0a338dac0c6870ff7924f498b08039570985382a14e6f518529518f9a77be",
-	'D': "c5f2db55cb702eb27432baaa6fc881944b5057d3432b4b2af12ea8c2e097f637",
-	'E': "c5f2db55cb702eb27432baaa6fc881944b5057d3432b4b2af12ea8c2e097f637",
+	'D': "36e5ee5968fb84064424c39eff429457a45d74c986e68b74bb6dfe06c389495c",
+	'E': "36e5ee5968fb84064424c39eff429457a45d74c986e68b74bb6dfe06c389495c",
 	'F': "",
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "88dbbdef4d6b9f103b3241bd54d833e80eb517ff1c1ac57f9d502c12214ab7c7",
-	'P': "88dbbdef4d6b9f103b3241bd54d833e80eb517ff1c1ac57f9d502c12214ab7c7",
+	'O': "9e65b5b1cd878679f11b53f5a3c92588ddbeca93cc9940e040e8c1616ca02423",
+	'P': "9e65b5b1cd878679f11b53f5a3c92588ddbeca93cc9940e040e8c1616ca02423",
 	'R': "2a0e74e62ceb332ec670bd7f2025cc0e82cc14d6bb39e7d9470d81f9f6b73023",
 	'S': "7a69ee1bafe5470185b7059e3d1f7330ace4754a70a265ef837ce28d305af055",
 }
@@ -100606,7 +100606,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "1b4b1c22f0d1bc53cccfdc4dc64425d3c911a441c835b93984f6e5b87582ccd4"
+const rgProducerSource = "a5575e0c6d8cd3065dce22f0e005ce3f172321fd840d1dfc99c0954e10fd7a83"
 
 // END rgProducerSource
 
@@ -103109,20 +103109,6 @@ func (t *dwDcoreTables) give(b []uint64) {
 // rgPreKey names a trial program matched ahead: target, base and the index of its locality in the policy.
 type rgPreKey struct{ v, u, loc int32 }
 
-// pairCachedSet is pairCached for a union job over bases.
-func (g *rgGraph) pairCachedSet(v int32, bases []int32) bool {
-	nd := g.nodes[v]
-	if g.pc == nil || nd.canon != nil || nd.deep {
-		return false
-	}
-	parts := [][]byte{{'u'}, rgSizeKey(nd.sha, nd.size)}
-	for _, b := range bases {
-		parts = append(parts, rgSizeKey(g.nodes[b].sha, g.nodes[b].size))
-	}
-	_, err := os.Stat(g.pc.path('P', g.pc.key('P', parts...)))
-	return err == nil
-}
-
 // pairCached reports whether the plan cache holds the single-base options of (v, u), as pairBegin would find them
 // (a trial matched ahead for such a pair would never be taken).
 func (g *rgGraph) pairCached(v, u int32) bool {
@@ -103338,7 +103324,7 @@ func (g *rgGraph) verifyShortlist(m *authMigrator, v int32, cands []rsCand) rgCa
 		cs.multi = append(cs.multi, bases)
 		// DF53: memOptsPar matches this set's union trials over the same index (same bases, same order, same
 		// parameters): match them here while the index exists, instead of building it again.
-		if x != nil && !g.pairCachedSet(v, bases) {
+		if x != nil { // (a cached option list for the set makes these unused; they are dropped with the target)
 			pre := make([][]dwDcoreOp, len(g.pol.Locality))
 			for l, loc := range g.pol.Locality {
 				if loc == 0 {

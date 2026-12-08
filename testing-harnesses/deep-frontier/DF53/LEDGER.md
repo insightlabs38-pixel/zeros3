@@ -16,3 +16,19 @@
 - 2026-12-08T03:59:24Z h53b: R1-R6 PASS (CPU 0.755, wall 0.814, RSS 0.806, synthetic 0.740), R7 FAIL (markdown-it warm 1.345: GC pacing, equal work, equal with GOGC=off; raw/h53b/r7-diagnosis.txt). Adopted as a qualified tradeoff -> PARTIAL. Qualification next (lease until 2026-12-08T04:44:24Z)
 - 2026-12-08T04:15:37Z final engine 010d6850 = h53b candidate 8b2a78ed + test hooks (rgPredictBytes var, rgPredictTamper, preDropped counter); mutants 10/10 killed (raw/mutants.txt); qualification next (lease until 2026-12-08T05:00:37Z)
 - 2026-12-08T04:21:22Z engine 90cf37a0: source map shifted (toc_check PASS); DF45 producer table regenerated (C D E O P R S change identity: one cold plan on upgrade); fast PASS (raw/fast); root-qualify started (lease until 2026-12-08T05:06:22Z)
+
+## Decisions
+- D53-D1 adopt retained option programs (apply re-encodes from the trial's program over fresh bytes; envelope
+  digest + decode proof decide). Alternatives: retain trial blobs (DF39 RetainDeltaPlans: memory per option,
+  trusts the trial's bytes), keep planning tables until apply (16-32 MiB per base).
+- D53-D2 adopt predicted long-ranking trials (D43-I4) with shared pure selection `rgPickSingles`. Alternative:
+  speculative trials for every verified base (up to 2x MatchLocal work); larger LRU budget (memory).
+- D53-D3 adopt union trials over verifyShortlist's index.
+- D53-R1 (after h53 R4 FAIL) compact pass-2 trials (16 B/op) within 32 MiB per block; unselected programs dropped at
+  apply. Fresh confirmation h53b.
+- R7 (h53b) FAIL retained as a qualified tradeoff: GC pacing in the in-process warm pass (raw/h53b/r7-diagnosis.txt).
+- Not selected: cold LZRC (DF51 residual is the coder itself), D42-I5 nested reads (not remeasured), canonical paths.
+
+## Dispositions
+- D43-I4 resolved by D53-D2 (rankings > Candidates). D43-I7 resolved by D53-D1. D51-I3/I6, D42-I5 carried (IDEAS).
+- 2026-12-08T04:36:08Z root-qualify attempt 1 on 90cf37a0 FAIL: TestDF45ProducerMutations (encoder edit moved kinds D/E: verifyShortlist called pairCachedSet, a P-key root). Fixed by dropping that check (union trials are matched only on an estimate miss); table regenerated (D E O P move vs incumbent C D E O P R S); engine 2be3f56d fast PASS; root-qualify attempt 2 (raw/qual-attempt1-90cf37a0 kept) (lease until 2026-12-08T05:21:08Z)
