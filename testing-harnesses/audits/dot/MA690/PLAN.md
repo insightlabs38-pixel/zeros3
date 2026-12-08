@@ -1,0 +1,4 @@
+# MA690: test actual native warm graph with no duplicate loose plan frames
+MA682 showed that native frame lookup alone was modest when keeping the original files. In a new owned, seeded DF55 fixture, write exact current warm cache frames to 128 KiB scratch packs, write and validate an actual binary index, and then remove only the copied loose frames. Compare warm graph exactness, option hits, disk block footprint and timing to original and A/A. Keep ordinary payload CRC and decode. No fallback output may come from duplicate loose frame files in the migrated mode. Missing-path stock recency updates and non-native index accounting are important limitations; this is graph/read migration evidence, not a completed native cache writer or eviction protocol.
+
+Source generation uses the unchanged MA682 prepare.py on pinned stock DF55; the included test generator transforms the MA682-style warm driver before constructing the read-only physically packed cache.

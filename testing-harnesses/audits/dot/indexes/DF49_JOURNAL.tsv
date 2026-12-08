@@ -713,3 +713,5 @@ LR347	SCRATCH_PUBLICATION_CUTS_PASSED	28 owned SIGKILL cutpoints exact, 4 pre-di
 LR348	PROCESS_LEASE_PROOF	8 exact schedules; old readers prevent reclaim, scoped lease frees old segments with new reader active, stale snapshot retries.
 LR349	COPY_FORWARD_PROOF	8 exact old/new/stale reads across actual offset changes and cleanup; data-only accounting.
 LR350	INDEXED_STORAGE_SPLIT	8 exact compact-index copy-forward cells; TypeBox/Svelte still strong after metadata; Babel loses, Vue parity requires rewrite.
+LR351	LOCAL_WRITER_ARBITRATION_PASS	12 actual prepared competing writer schedules, exactly one winner, loser stale-no-overwrite, fresh current-subset rebase exact.
+MA690	RUN_NEXT	Native warm read migration on real cache frames with actual duplicate loose files removed; staged index and headline exactness/physical receipts.
