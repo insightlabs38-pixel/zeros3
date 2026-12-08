@@ -1,0 +1,7 @@
+R1 exactness	PASS	all outcomes equal, deep verify and reads PASS
+R2 first-pass optimize CPU	PASS	geomean 0.661; three=0.635 vue=0.659 chart.js=0.788 d3=0.619 handlebars=0.617
+R3 first-pass optimize wall	PASS	geomean 0.716; three=0.732 vue=0.748 chart.js=0.784 d3=0.662 handlebars=0.661
+R4 peak RSS	FAIL	geomean 0.835; three=1.058 vue=0.909 chart.js=0.924 d3=0.681 handlebars=0.770 ml:5305,1=0.996 p1:5304,1=0.769 syn:5302,1=0.711 syn:5301,1=0.796 syn:5303,2=0.813
+R5 synthetic DF39 lanes CPU	PASS	geomean 0.722; ml:5305,1=0.631 p1:5304,1=0.796 syn:5302,1=0.731 syn:5301,1=0.731 syn:5303,2=0.729
+R6 store bytes	PASS	three=1.000 vue=1.000 chart.js=1.000 d3=1.000 handlebars=1.000
+R7 warm second pass CPU	PASS	geomean 1.002; three=1.028 vue=0.984 chart.js=1.002 d3=1.028 handlebars=0.972

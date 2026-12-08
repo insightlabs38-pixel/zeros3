@@ -1,0 +1,49 @@
+File: z.test
+Build ID: 813cffe4d6e01b92962040a808c57d74e9cd877e
+Type: cpu
+Time: 2026-12-08 02:56:57 UTC
+Duration: 6.40s, Total samples = 11.93s (186.49%)
+Showing nodes accounting for 7.66s, 64.21% of 11.93s total
+Dropped 422 nodes (cum <= 0.06s)
+Showing top 40 nodes out of 197
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      7.62s 63.87%  zeros3.rgParallel.func1
+         0     0%     0%      6.39s 53.56%  zeros3.dwDcoreBuildIndexInto
+     0.60s  5.03%  5.03%      6.09s 51.05%  zeros3.(*dwDcoreIndex).indexBase
+     1.86s 15.59% 20.62%      4.73s 39.65%  zeros3.(*dwDcoreIndex).insertMixed
+         0     0% 20.62%      3.90s 32.69%  zeros3.(*rgGraph).warmVerify.func2
+         0     0% 20.62%      3.41s 28.58%  zeros3.(*rgGraph).encodeBlob
+         0     0% 20.62%      3.41s 28.58%  zeros3.(*rgGraph).prepareDeltas.func1
+         0     0% 20.62%      3.16s 26.49%  zeros3.dwDcoreBuildIndex (inline)
+         0     0% 20.62%      3.07s 25.73%  testing.tRunner
+         0     0% 20.62%      3.04s 25.48%  zeros3.TestDF39IntegratedProfile
+         0     0% 20.62%      3.04s 25.48%  zeros3.TestDF39IntegratedProfile.func1
+         0     0% 20.62%      2.94s 24.64%  sync.(*Once).Do (inline)
+         0     0% 20.62%      2.94s 24.64%  sync.(*Once).doSlow
+     2.87s 24.06% 44.68%      2.87s 24.06%  zeros3.(*dwDcoreIndex).insertM
+         0     0% 44.68%      2.84s 23.81%  zeros3.(*authIdxCache).get
+         0     0% 44.68%      2.84s 23.81%  zeros3.(*authIdxCache).get.func1
+         0     0% 44.68%      2.84s 23.81%  zeros3.(*rgGraph).encodeBlob.func1
+         0     0% 44.68%      1.84s 15.42%  zeros3.(*Store).AuthorityOptimize
+         0     0% 44.68%      1.84s 15.42%  zeros3.TestDF39IntegratedProfile.func7
+         0     0% 44.68%      0.93s  7.80%  zeros3.(*rgGraph).generate
+     0.01s 0.084% 44.76%      0.89s  7.46%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0% 44.76%      0.87s  7.29%  crypto/internal/fips140/sha256.block
+     0.87s  7.29% 52.05%      0.87s  7.29%  crypto/internal/fips140/sha256.blockSHANI
+     0.01s 0.084% 52.14%      0.73s  6.12%  zeros3.(*dwDcoreIndex).MatchLocal
+         0     0% 52.14%      0.65s  5.45%  compress/flate.(*compressor).deflateFast
+         0     0% 52.14%      0.65s  5.45%  zeros3.(*Store).rgBuild
+     0.56s  4.69% 56.83%      0.56s  4.69%  internal/runtime/syscall/linux.Syscall6
+         0     0% 56.83%      0.56s  4.69%  syscall.RawSyscall6
+         0     0% 56.83%      0.55s  4.61%  zeros3.(*Store).PutObject (inline)
+         0     0% 56.83%      0.55s  4.61%  zeros3.(*Store).PutObjectChecked
+         0     0% 56.83%      0.54s  4.53%  zeros3.(*Store).contentPrice
+         0     0% 56.83%      0.54s  4.53%  zeros3.(*Store).physChunk
+         0     0% 56.83%      0.54s  4.53%  zeros3.(*rgGraph).addCurrent
+         0     0% 56.83%      0.54s  4.53%  zeros3.(*rgGraph).cdcOpt
+     0.18s  1.51% 58.34%      0.52s  4.36%  zeros3.(*dwDcoreIndex).bestNear
+         0     0% 58.34%      0.52s  4.36%  zeros3.packPriceLen
+         0     0% 58.34%      0.51s  4.27%  zeros3.(*Store).ingestStream
+     0.47s  3.94% 62.28%      0.51s  4.27%  zeros3.dwDcore_commonPrefix (inline)
+         0     0% 62.28%      0.51s  4.27%  zeros3.xdDeflateLen
+     0.23s  1.93% 64.21%      0.50s  4.19%  compress/flate.(*fastEncL6).encode
