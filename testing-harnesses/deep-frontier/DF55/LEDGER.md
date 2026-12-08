@@ -111,3 +111,38 @@
   native 109 + 11. Same-batch hook evidence (raw/flakes/hook-df46-fb03.txt, ZEROS3_G1_RETIRE_ALL=1, 4-way, 20 each): FB03 DF54 6/20
   vs final 8/20, DF46 DF54 1/20 vs final 1/20. Same command with Q_ACK=raw/ack-authority-final.tsv (two prior-failure): PASS hook 1986
   + 237, native 109 + 11. G1 ledger (both evidence files) exit 0. Targeted race next. (lease until 2026-12-08T12:34:57Z)
+- 2026-12-08T11:54:16Z targeted race PASS (raw/race; 48 tests incl. P3/Repack/PackCompression crash points, DF46 cold carry: 48 pass, 0 DATA RACE);
+  static PASS (raw/static.txt: gofmt, vet, stdlib only, no new imports, cgo 0, go.mod without require, reproducible build 060bfef9,
+  production build 09168c9f, source maps, identity 31 commits). baseline-normal.tsv refreshed from raw/qual/summary.tsv. Close
+  DF55_PARTIAL, lease released.
+
+## Decisions
+| ID | decision | evidence |
+|---|---|---|
+| D55-V | adopted: refuse versionId / malformed query / unsupported subresources before dispatch (F24-001 class) | raw/dispatch, TestDF55*Refused, fuzz |
+| D55-O | adopted: F24-004 seal failures fail offline gc/repack; 005 resource limits 503; 006 idempotent release; 008 stale staging | raw/emfile, TestDF55*, DF38 crash test |
+| D55-B | adopted: space ballast with the floor off (F24-003) | raw/wedge, TestDF55SpaceBallastLifecycle |
+| D55-R | adopted: bounded scan windows (F23-P1 rebased) | h55/h55b R2/R4/R6, TestDF55Scan* |
+| D55-D/D2 | adopted with PARTIAL: streamed remote proof + page-cache seed (supersedes F23-P2); unshaped verify -deep 1.256x | h55 R3/R6 FAIL, h55b R3 PASS R5 FAIL |
+| D55-F | adopted: serving manifest reads use the FD cache (syscalls only) | raw/costmap |
+| D55-S | adopted: wait for the staging window on panic (race lane) | raw/race-attempt1, raw/flakes |
+| defer | F23-P3, F22-P1 presize, F24-007, F24-002 memory, sub-chunk digests, durable publication | IDEAS.md |
+
+## Identities
+Final zeros3.go 7d13ee64 (git f96fc176 and later docs); production binary 09168c9f; test binary 6f11e545 (root, authority); race binary
+483b27e7. h55 CAND 56f2f272 (zeros3.go a73edb6d); h55b CAND a5335428 (29211977); INC DF54 117df56c. Tools: netproxy 90e81671, loadgen 7bae98ee.
+
+## Reproduce (Linux amd64, Go 1.27.0, python3; scratch outside Git)
+```sh
+D=testing-harnesses/deep-frontier/DF55; w=/tmp/df55; mkdir -p $w/bin
+git show cab7cb4d:zeros3.go > $w/inc.go && (cd $w && CGO_ENABLED=0 go build -trimpath -o bin/zeros3-df54 inc.go)
+CGO_ENABLED=0 go build -trimpath -o $w/bin/zeros3-cand zeros3.go
+(cd $D/code/lanes/netproxy && go build -o $w/bin/netproxy .) && (cd $D/code/lanes/loadgen && go build -o $w/bin/loadgen .)
+python3 -I $D/code/lanes/data/mkset.py h55b $w/sets/h55b
+export W=$w/h55b BIN=$w/bin ZBIN=$w/bin/zeros3-df54; . $D/code/lanes/f23lib.sh; start_backend; start_proxy; setnet idle 0 0 0
+bash $D/code/lanes/setup_store.sh $w/sets/h55b
+SET=$w/sets/h55b INC=$w/bin/zeros3-df54 CAND=$w/bin/zeros3-cand bash $D/code/lanes/conf.sh $D/code/lanes/h55b.plan
+R80=b80 R0=b0 RJ= python3 -I $D/code/h55_eval.py $W/conf            # frozen rules R1-R7
+# defects on DF54 vs candidate: code/repro_dispatch.sh, code/sdk_replay.sh (boto3 1.35.36), code/emfile.sh, code/wedge.sh (tmpfs)
+go test -count=1 -run '^(TestDF55|TestDF38ReleaseAndInitCrashes)' . && bash $D/code/mutants.sh /tmp/mutants.txt
+```
