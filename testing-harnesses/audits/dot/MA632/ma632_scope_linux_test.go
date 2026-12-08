@@ -26,13 +26,38 @@ func ma632CheckStore(t *testing.T, dir string) {
 	if !r0.OK() || !r1.OK() {
 		t.Fatalf("owned healthy fixture rejected: %v %v", r0.Issues, r1.Issues)
 	}
-	if !slices.Equal(r0.tbl.keys, r1.tbl.keys) || !slices.Equal(r0.tbl.lens, r1.tbl.lens) || !reflect.DeepEqual(r0.ManifestSHA, r1.ManifestSHA) || !reflect.DeepEqual(a.want, b.want) {
-		t.Fatal("ordinal variant changed authoritative occurrence order, lengths, manifests, or legacy targets")
+	if !reflect.DeepEqual(r0.ManifestSHA, r1.ManifestSHA) || !reflect.DeepEqual(a.want, b.want) {
+		t.Fatalf("manifest or textual targets differ: legacy old=%v new=%v", a.want, b.want)
+	}
+	if r0.tbl.len() != r1.tbl.len() {
+		t.Fatalf("membership cardinality differs: %d vs %d", r0.tbl.len(), r1.tbl.len())
+	}
+	// Independently reopened/mapped uploads can enumerate differently even
+	// with both old scans. Compare the exact authoritative association by
+	// digest; each column must point to its own scan's actual ordinals.
+	if !slices.Equal(r0.tbl.keys, r1.tbl.keys) {
+		t.Log("independent upload enumeration changed ordinal order; checking exact membership by digest")
+	}
+	if b.ord632.table != r1.tbl {
+		t.Fatal("policy column does not reference its authoritative table")
+	}
+	assigned := 0
+	for _, mask := range b.ord632.requested {
+		if mask != 0 {
+			assigned++
+		}
+	}
+	if assigned != len(a.raw616) {
+		t.Fatalf("nonempty ordinal targets differ: %d vs %d", assigned, len(a.raw616))
 	}
 	if len(a.raw616) < 2 || len(b.ord632.requested) < 2 {
 		t.Fatal("typed differential vacuous")
 	}
 	for i, k := range r0.tbl.keys {
+		at := r1.tbl.find(k)
+		if at < 0 || r0.tbl.lens[i] != r1.tbl.lens[at] {
+			t.Fatalf("authoritative length or membership changed at %x", k)
+		}
 		u, ok := a.of(k)
 		v, other := b.of(k)
 		if u != v || ok != other {
