@@ -1,0 +1,4 @@
+# MA682: carry packed raw reads through the actual warm graph without touching policy
+Use the same TypeBox and Vue manifests and existing DF55 graph construction. Build an owned scratch pack of existing CRC-valid plans and expose only the encoded file read through it. Keep all original files and their native timestamp, admission, fallback and accounting behavior; this isolates native decode/search and point-read overhead without introducing a disk format. No physical size claim in this test.
+
+Compare baseline, packed and unchanged A/A across eight warm passes per repetition. Require identical cache-off graph, same option hits, zero writes or misses, exact native verification and a recorded number of packed reads. Report process allocation and wall brackets; include setup/index in a separate claim only if actually measured. Prototype callback and file format are test-only; never use the generated code in an engine branch.
