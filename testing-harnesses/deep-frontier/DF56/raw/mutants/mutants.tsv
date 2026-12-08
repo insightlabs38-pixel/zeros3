@@ -1,14 +1,14 @@
 mutant	verdict	failing
-M1-frames-before-unit	KILLED	--- FAIL: TestDF56KillDuringPuts (0.55s);--- FAIL: TestDF56KillDuringPuts/seg-before-write@40 (0.05s);--- FAIL: TestDF56KillDuringPuts/seg-seal-synced@1 (0.05s);--- FAIL: TestDF56KillDuringPuts/seg-before-rename@1 (0.05s);--- FAIL: TestDF56SegmentFaults (0.02s)
-M2-seal-ignores-pending-units	SURVIVED	
-M3-no-journal-sync-before-seal	KILLED	--- FAIL: TestDF56SealBinding (0.07s);--- FAIL: TestDF56KillDuringPuts (0.86s);--- FAIL: TestDF56KillDuringPuts/seg-before-write@40 (0.09s);--- FAIL: TestDF56KillDuringPuts/seg-before-sync@55 (0.10s);--- FAIL: TestDF56KillDuringPuts/seg-after-sync@70 (0.33s);--- FAIL: TestDF56KillDuringPuts/after-jo
-M4-no-predecessor-check	KILLED	--- FAIL: TestDF56RefusesInconsistentJournal (0.18s)
-M5-no-chain-check	SURVIVED	
-M6-no-mac	KILLED	
-M7-unit-not-pinned	KILLED	--- FAIL: TestDF56SealWaitsForFrames (0.04s)
-M8-no-open-sync	SURVIVED	
-M9-redo-never-writes	KILLED	--- FAIL: TestDF56RedoLostJournal (0.32s);--- FAIL: TestDF56RedoLostJournal/lost (0.01s);--- FAIL: TestDF56RedoLostJournal/torn (0.01s);--- FAIL: TestDF56RedoLostJournal/zeros (0.03s);--- FAIL: TestDF56RedoLostJournal/holes (0.06s);--- FAIL: TestDF56TornInflightUnit (0.01s);--- FAIL: TestDF56Refuses
-M10-unwritten-frames-sealable	SURVIVED	
-M11-unit-before-records	KILLED	--- FAIL: TestDF56TornInflightUnit (0.21s);--- FAIL: TestDF56KillDuringPuts (1.65s);--- FAIL: TestDF56KillDuringPuts/seg-seal-synced@1 (0.13s);--- FAIL: TestDF56KillDuringPuts/seg-before-rename@1 (0.13s)
-M12-no-fence	KILLED	--- FAIL: TestDF56OneBarrier (0.22s);--- FAIL: TestDF56OneBarrier/txn=true (0.11s);--- FAIL: TestDF56RedoLostJournal (0.21s);--- FAIL: TestDF56RedoLostJournal/lost (0.01s);--- FAIL: TestDF56RedoLostJournal/torn (0.01s);--- FAIL: TestDF56RedoLostJournal/zeros (0.01s);--- FAIL: TestDF56RedoLostJournal
-M13-redo-ignores-tail-past-chain	KILLED	--- FAIL: TestDF56RedoLostJournal (0.45s);--- FAIL: TestDF56RedoLostJournal/zeros (0.02s);--- FAIL: TestDF56SplitReopenSealSyncs (0.10s)
+M1-frames-before-unit	KILLED	--- FAIL: TestDF56KillDuringPuts (0.93s);--- FAIL: TestDF56KillDuringPuts/seg-before-write@40 (0.08s);--- FAIL: TestDF56KillDuringPuts/seg-seal-synced@1 (0.06s);--- FAIL: TestDF56KillDuringPuts/seg-before-rename@1 (0.05s);--- FAIL: TestDF56SegmentFaults (0.02s)
+M2-seal-ignores-pending-units	KILLED	--- FAIL: TestDF56SealWaitsForFrames (0.02s)
+M3-no-journal-sync-before-seal	KILLED	--- FAIL: TestDF56SealBinding (0.09s);--- FAIL: TestDF56KillDuringPuts (1.12s);--- FAIL: TestDF56KillDuringPuts/seg-before-write@40 (0.16s);--- FAIL: TestDF56KillDuringPuts/seg-before-sync@55 (0.26s);--- FAIL: TestDF56KillDuringPuts/seg-after-sync@70 (0.29s);--- FAIL: TestDF56KillDuringPuts/after-jo
+M4-no-predecessor-check	KILLED	--- FAIL: TestDF56RefusesInconsistentJournal (0.09s)
+M5-no-chain-check	KILLED	--- FAIL: TestDF56RedoRefusesGap (0.14s)
+M6-no-mac	KILLED	--- FAIL: TestDF56UnitCodec (0.00s);--- FAIL: TestDF56ForgedUnitIgnored (0.02s)
+M7-unit-not-pinned	KILLED	--- FAIL: TestDF56SealWaitsForFrames (0.02s);--- FAIL: TestDF56FrameWriteFailure (0.02s)
+M8-seal-sync-only-with-writer	KILLED	--- FAIL: TestDF56SplitReopenSealSyncs (0.13s)
+M9-redo-never-writes	KILLED	--- FAIL: TestDF56RedoLostJournal (0.23s);--- FAIL: TestDF56RedoLostJournal/lost (0.01s);--- FAIL: TestDF56RedoLostJournal/torn (0.01s);--- FAIL: TestDF56RedoLostJournal/zeros (0.01s);--- FAIL: TestDF56RedoLostJournal/holes (0.01s);--- FAIL: TestDF56TornInflightUnit (0.03s);--- FAIL: TestDF56Refuses
+M10-unwritten-frames-sealable	KILLED	--- FAIL: TestDF56FrameWriteFailure (0.02s)
+M11-unit-before-records	KILLED	--- FAIL: TestDF56TornInflightUnit (0.05s)
+M12-no-fence	KILLED	--- FAIL: TestDF56OneBarrier (0.06s);--- FAIL: TestDF56OneBarrier/txn=true (0.04s);--- FAIL: TestDF56RedoLostJournal (0.19s);--- FAIL: TestDF56RedoLostJournal/lost (0.01s);--- FAIL: TestDF56RedoLostJournal/torn (0.01s);--- FAIL: TestDF56RedoLostJournal/zeros (0.01s);--- FAIL: TestDF56RedoLostJournal
+M13-redo-ignores-tail-past-chain	KILLED	--- FAIL: TestDF56RedoLostJournal (0.42s);--- FAIL: TestDF56RedoLostJournal/zeros (0.01s)
