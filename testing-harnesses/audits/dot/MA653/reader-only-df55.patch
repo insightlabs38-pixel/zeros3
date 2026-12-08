@@ -1,0 +1,14 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -3553,7 +3553,10 @@
+ 	defer f.Close()
+ 	body := sha256.New()
+ 	dicts := fileDictFunc(f, entries)
+-	r := bufio.NewReaderSize(io.TeeReader(io.LimitReader(f, info.size-packFooterSize), body), 1<<20)
++	bodyBytes := info.size - packFooterSize
++	// The structural pass proved the body extent. Small packs cannot use
++	// the full scanner buffer, while large packs retain the same read size.
++	r := bufio.NewReaderSize(io.TeeReader(io.LimitReader(f, bodyBytes), body), int(min(bodyBytes, 1<<20)))
+ 	if _, err := io.CopyN(io.Discard, r, packHeaderSize); err != nil {
+ 		if damaged != nil {
+ 			damaged("pack-read", -1, packEntry{}, err)
