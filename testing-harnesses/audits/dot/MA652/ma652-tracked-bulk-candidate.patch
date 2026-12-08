@@ -1,0 +1,53 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -45184,11 +45184,38 @@
+ func (c *remoteDiskCache) evictTo(keep string, target int64) {
+ 	var prior []os.DirEntry
+ 	var scannedPrior bool
++	type candidate struct {
++		name string
++		last int64
++	}
++	var byAge []candidate
++	sorted, victims := false, 0
+ 	for c.used > target {
+-		victim, oldest := "", int64(math.MaxInt64)
+-		for n, f := range c.files {
+-			if n != keep && f.last < oldest {
+-				victim, oldest = n, f.last
++		victim := ""
++		if !sorted && victims >= 8 && len(c.files) >= 256 {
++			// Pay the list and sort only once an actual bulk eviction
++			// crossed the small linear-scan regime.
++			byAge = make([]candidate, 0, len(c.files)-1)
++
++			for n, f := range c.files {
++				if n != keep {
++					byAge = append(byAge, candidate{n, f.last})
++				}
++			}
++			slices.SortFunc(byAge, func(a, b candidate) int { return cmp.Compare(a.last, b.last) })
++			sorted = true
++		}
++		if sorted {
++			if len(byAge) > 0 {
++				victim, byAge = byAge[0].name, byAge[1:]
++			}
++		} else {
++			oldest := int64(math.MaxInt64)
++
++			for n, f := range c.files {
++				if n != keep && f.last < oldest {
++					victim, oldest = n, f.last
++				}
+ 			}
+ 		}
+ 		if victim == "" {
+@@ -45223,6 +45250,7 @@
+ 		c.used -= f.base + int64(len(f.slots))*c.slot()
+ 		delete(c.files, victim)
+ 		c.stats.DiskEvictions.Add(1)
++		victims++
+ 	}
+ }
+ 

@@ -1,0 +1,34 @@
+=== RUN   TestMA652TrackedEvictionCost
+=== RUN   TestMA652TrackedEvictionCost/128
+    ma652_linux_test.go:80: MA652 entries=128 removed=13 scans=13 visits=1599 elapsedNS=180412 exact=true
+=== RUN   TestMA652TrackedEvictionCost/1024
+    ma652_linux_test.go:80: MA652 entries=1024 removed=103 scans=103 visits=100322 elapsedNS=2141819 exact=true
+=== RUN   TestMA652TrackedEvictionCost/4096
+    ma652_linux_test.go:80: MA652 entries=4096 removed=410 scans=410 visits=1595925 elapsedNS=23161854 exact=true
+--- PASS: TestMA652TrackedEvictionCost (0.24s)
+    --- PASS: TestMA652TrackedEvictionCost/128 (0.01s)
+    --- PASS: TestMA652TrackedEvictionCost/1024 (0.06s)
+    --- PASS: TestMA652TrackedEvictionCost/4096 (0.17s)
+=== RUN   TestMA652TrackedEvictionCost
+=== RUN   TestMA652TrackedEvictionCost/128
+    ma652_linux_test.go:80: MA652 entries=128 removed=13 scans=13 visits=1599 elapsedNS=177107 exact=true
+=== RUN   TestMA652TrackedEvictionCost/1024
+    ma652_linux_test.go:80: MA652 entries=1024 removed=103 scans=103 visits=100322 elapsedNS=1795076 exact=true
+=== RUN   TestMA652TrackedEvictionCost/4096
+    ma652_linux_test.go:80: MA652 entries=4096 removed=410 scans=410 visits=1595925 elapsedNS=23311920 exact=true
+--- PASS: TestMA652TrackedEvictionCost (0.22s)
+    --- PASS: TestMA652TrackedEvictionCost/128 (0.00s)
+    --- PASS: TestMA652TrackedEvictionCost/1024 (0.04s)
+    --- PASS: TestMA652TrackedEvictionCost/4096 (0.17s)
+=== RUN   TestMA652TrackedEvictionCost
+=== RUN   TestMA652TrackedEvictionCost/128
+    ma652_linux_test.go:80: MA652 entries=128 removed=13 scans=13 visits=1599 elapsedNS=2938501 exact=true
+=== RUN   TestMA652TrackedEvictionCost/1024
+    ma652_linux_test.go:80: MA652 entries=1024 removed=103 scans=103 visits=100322 elapsedNS=2121468 exact=true
+=== RUN   TestMA652TrackedEvictionCost/4096
+    ma652_linux_test.go:80: MA652 entries=4096 removed=410 scans=410 visits=1595925 elapsedNS=25230593 exact=true
+--- PASS: TestMA652TrackedEvictionCost (0.50s)
+    --- PASS: TestMA652TrackedEvictionCost/128 (0.02s)
+    --- PASS: TestMA652TrackedEvictionCost/1024 (0.22s)
+    --- PASS: TestMA652TrackedEvictionCost/4096 (0.26s)
+PASS
