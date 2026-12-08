@@ -1,0 +1,2 @@
+# MA683: native syscall tracing is unavailable on this sandbox
+The owned TypeBox fixture seeded and a stock cold pass wrote its cache, but ordinary strace was stopped at PTRACE_TRACEME / SETOPTIONS by the environment. No warm syscall counts were obtained, and permissions were not changed. This does not block engine or literature work. MA684 substitutes narrow source-site measurements on the exact native optimizer, without claiming to have traced the kernel.

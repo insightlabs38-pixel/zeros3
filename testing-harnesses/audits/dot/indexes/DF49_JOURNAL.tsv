@@ -693,3 +693,6 @@ LR343	RUN_NEXT	Exact native plan frame point I/O: external index startup, stock 
 MA681	REAL_BINARY_TRANSITION	Both exact native standalone binaries planned identically; upgrade recovers warm hits after rewriting 1623/321 entries; warm CLI no robust speed or RSS claim.
 LR343	PACKED_POINT_IO_WIN	393216 exact raw reads; 128KiB packed 1–7 vs4096 opens, TypeBox p50 ~2.5–3.0 to0.42–0.48us; no optimizer or retention claim.
 MA682	RUN_NEXT	Actual warm graph packed encoded reads, keep original loose cache and timestamps so strictly isolates lookup cost.
+MA682	MARGINAL_NATIVE_LOOKUP	96 exact warmed graphs, packed actual 16944/2976 reads; full graph alloc -1.7/-3.3pct, much smaller than raw-only speedup.
+MA683	TRACE_BLOCKED_ONLY	PTRACE_TRACEME denied on owned stock fixture; no elevated permissions requested. Independent source instrumentation continues.
+MA684	RUN_NEXT	Count real Go Chtimes callsites per warm plan and time test-only suppression controls without changing used-set correctness.
