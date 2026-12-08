@@ -165,7 +165,9 @@ func TestLR338GroupsSignedAfterPrune(t *testing.T) {
 		pol.SurvivorWeight, pol.SurvivorKeep = 1, 0
 	}
 
+	startOpt := time.Now()
 	rep, e := s.AuthorityOptimize(t.Context(), pol)
+	optNS := time.Since(startOpt).Nanoseconds()
 	mustOK(t, e)
 	if rep.Failed != 0 {
 		t.Fatal("partial optimizer apply")
@@ -267,5 +269,5 @@ func TestLR338GroupsSignedAfterPrune(t *testing.T) {
 	mustOK(t, s.Close())
 	post, postDisp, postFiles := groupBytes338(t, dir)
 	post50, post95 := groupSigned338(t, dir, history, keys)
-	t.Logf("LR338 mode=%s keys=%d versions=%d deltas=%d graph=%s moved=%d before=%d disposable=%d files=%d signed50us=%d signed95us=%d pruned=%d pack_writes=%d survivors_delta=%d after=%d disposable_after=%d files_after=%d post50us=%d post95us=%d exact=true", mode, len(keys), versions, delta, selected, moved, total, disp, fileCount, pre50.Microseconds(), pre95.Microseconds(), pr.VersionsPruned, pack.PacksWritten, remainingDeltas, post, postDisp, postFiles, post50.Microseconds(), post95.Microseconds())
+	t.Logf("LR338 mode=%s optimize_ns=%d keys=%d versions=%d deltas=%d graph=%s moved=%d before=%d disposable=%d files=%d signed50us=%d signed95us=%d pruned=%d pack_writes=%d survivors_delta=%d after=%d disposable_after=%d files_after=%d post50us=%d post95us=%d exact=true", mode, optNS, len(keys), versions, delta, selected, moved, total, disp, fileCount, pre50.Microseconds(), pre95.Microseconds(), pr.VersionsPruned, pack.PacksWritten, remainingDeltas, post, postDisp, postFiles, post50.Microseconds(), post95.Microseconds())
 }
