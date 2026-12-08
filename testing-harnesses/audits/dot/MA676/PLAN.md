@@ -1,0 +1,4 @@
+# MA676: measure steady warm optimizer read allocations
+The cold writer prototype cannot help an established cache that writes zero entries per pass. Test the other side of the same native format: reuse the DEFLATE reader state on successful existing-entry reads, using a bounded input reader that is detached from compressed data before returning to the pool. Keep the original bounded Inflate, CRC-open, timestamps and decoded output ownership unchanged.
+
+Compare the stock path, pooled path and unchanged A/A from one test build on the actual warm optimizer graph. Repeated 20-pass loops must keep the full graph digest, no option misses, no cache writes and identical readback. Exercise 64 pairs of truncated/valid streams through the proposed reader to verify that a failed decode cannot stain the next output. Record allocation and wall ranges and separately leave the unchanged producer guard's finding visible. No release selection from this screen alone.
