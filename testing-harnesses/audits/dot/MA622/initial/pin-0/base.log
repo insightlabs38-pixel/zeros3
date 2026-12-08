@@ -1,0 +1,36 @@
+=== RUN   TestMA620FullDryRunPaired
+=== RUN   TestMA620FullDryRunPaired/ordinary
+    ma620_full_tier_linux_test.go:75: MA620 shape=ordinary rules=3 sample=0 reps=2 cpuNS=141527000 wallNS=141609493 allocB=60225648 report=dc49c699f8042717ab2a9bf8464ba9c68a832a6666683dd158ddd36e3e1eefd8
+    ma620_full_tier_linux_test.go:75: MA620 shape=ordinary rules=3 sample=1 reps=2 cpuNS=152445000 wallNS=152520790 allocB=60220840 report=dc49c699f8042717ab2a9bf8464ba9c68a832a6666683dd158ddd36e3e1eefd8
+    ma620_full_tier_linux_test.go:75: MA620 shape=ordinary rules=3 sample=2 reps=2 cpuNS=141604000 wallNS=141674418 allocB=60233952 report=dc49c699f8042717ab2a9bf8464ba9c68a832a6666683dd158ddd36e3e1eefd8
+    ma620_full_tier_linux_test.go:75: MA620 shape=ordinary rules=3 sample=3 reps=2 cpuNS=393519000 wallNS=393630378 allocB=60225576 report=dc49c699f8042717ab2a9bf8464ba9c68a832a6666683dd158ddd36e3e1eefd8
+    ma620_full_tier_linux_test.go:75: MA620 shape=ordinary rules=3 sample=4 reps=2 cpuNS=154248000 wallNS=154435552 allocB=60234104 report=dc49c699f8042717ab2a9bf8464ba9c68a832a6666683dd158ddd36e3e1eefd8
+    ma620_full_tier_linux_test.go:75: MA620 shape=ordinary rules=3 sample=5 reps=2 cpuNS=152345000 wallNS=152415372 allocB=60233952 report=dc49c699f8042717ab2a9bf8464ba9c68a832a6666683dd158ddd36e3e1eefd8
+    ma620_full_tier_linux_test.go:75: MA620 shape=ordinary rules=3 sample=6 reps=2 cpuNS=159406000 wallNS=159476878 allocB=60225576 report=dc49c699f8042717ab2a9bf8464ba9c68a832a6666683dd158ddd36e3e1eefd8
+    ma620_full_tier_linux_test.go:75: MA620 shape=ordinary rules=3 sample=7 reps=2 cpuNS=149755000 wallNS=149938540 allocB=60220152 report=dc49c699f8042717ab2a9bf8464ba9c68a832a6666683dd158ddd36e3e1eefd8
+    ma620_full_tier_linux_test.go:75: MA620 shape=ordinary rules=3 sample=8 reps=2 cpuNS=147191000 wallNS=147372596 allocB=60234104 report=dc49c699f8042717ab2a9bf8464ba9c68a832a6666683dd158ddd36e3e1eefd8
+=== RUN   TestMA620FullDryRunPaired/wide
+    ma620_full_tier_linux_test.go:75: MA620 shape=wide rules=3075 sample=0 reps=2 cpuNS=209110000 wallNS=209114299 allocB=66211952 report=f223f3b0b3facf9215408bc66f49fe510263b7f5812748c625aa868eba078178
+    ma620_full_tier_linux_test.go:75: MA620 shape=wide rules=3075 sample=1 reps=2 cpuNS=205110000 wallNS=205134513 allocB=66198104 report=f223f3b0b3facf9215408bc66f49fe510263b7f5812748c625aa868eba078178
+    ma620_full_tier_linux_test.go:75: MA620 shape=wide rules=3075 sample=2 reps=2 cpuNS=200365000 wallNS=200411836 allocB=66211936 report=f223f3b0b3facf9215408bc66f49fe510263b7f5812748c625aa868eba078178
+    ma620_full_tier_linux_test.go:75: MA620 shape=wide rules=3075 sample=3 reps=2 cpuNS=414391000 wallNS=414398862 allocB=66204072 report=f223f3b0b3facf9215408bc66f49fe510263b7f5812748c625aa868eba078178
+    ma620_full_tier_linux_test.go:75: MA620 shape=wide rules=3075 sample=4 reps=2 cpuNS=216518000 wallNS=216522305 allocB=66211464 report=f223f3b0b3facf9215408bc66f49fe510263b7f5812748c625aa868eba078178
+    ma620_full_tier_linux_test.go:75: MA620 shape=wide rules=3075 sample=5 reps=2 cpuNS=219659000 wallNS=220201692 allocB=66212096 report=f223f3b0b3facf9215408bc66f49fe510263b7f5812748c625aa868eba078178
+    ma620_full_tier_linux_test.go:75: MA620 shape=wide rules=3075 sample=6 reps=2 cpuNS=239428000 wallNS=239431380 allocB=66198232 report=f223f3b0b3facf9215408bc66f49fe510263b7f5812748c625aa868eba078178
+    ma620_full_tier_linux_test.go:75: MA620 shape=wide rules=3075 sample=7 reps=2 cpuNS=220046000 wallNS=220050025 allocB=66211928 report=f223f3b0b3facf9215408bc66f49fe510263b7f5812748c625aa868eba078178
+    ma620_full_tier_linux_test.go:75: MA620 shape=wide rules=3075 sample=8 reps=2 cpuNS=234185000 wallNS=234187532 allocB=66198080 report=f223f3b0b3facf9215408bc66f49fe510263b7f5812748c625aa868eba078178
+=== RUN   TestMA620FullDryRunPaired/dense
+    ma620_full_tier_linux_test.go:75: MA620 shape=dense rules=1539 sample=0 reps=2 cpuNS=663402000 wallNS=663708679 allocB=62733344 report=e383eadf9bac1ec14b9c08cf6325b9e406fb4fc9cfa4a4c6de1b1fbacced5936
+    ma620_full_tier_linux_test.go:75: MA620 shape=dense rules=1539 sample=1 reps=2 cpuNS=285620000 wallNS=285625927 allocB=62740784 report=e383eadf9bac1ec14b9c08cf6325b9e406fb4fc9cfa4a4c6de1b1fbacced5936
+    ma620_full_tier_linux_test.go:75: MA620 shape=dense rules=1539 sample=2 reps=2 cpuNS=241149000 wallNS=241154127 allocB=62724224 report=e383eadf9bac1ec14b9c08cf6325b9e406fb4fc9cfa4a4c6de1b1fbacced5936
+    ma620_full_tier_linux_test.go:75: MA620 shape=dense rules=1539 sample=3 reps=2 cpuNS=229947000 wallNS=229950625 allocB=62724224 report=e383eadf9bac1ec14b9c08cf6325b9e406fb4fc9cfa4a4c6de1b1fbacced5936
+    ma620_full_tier_linux_test.go:75: MA620 shape=dense rules=1539 sample=4 reps=2 cpuNS=289625000 wallNS=289708988 allocB=62724576 report=e383eadf9bac1ec14b9c08cf6325b9e406fb4fc9cfa4a4c6de1b1fbacced5936
+    ma620_full_tier_linux_test.go:75: MA620 shape=dense rules=1539 sample=5 reps=2 cpuNS=285875000 wallNS=285879880 allocB=62732432 report=e383eadf9bac1ec14b9c08cf6325b9e406fb4fc9cfa4a4c6de1b1fbacced5936
+    ma620_full_tier_linux_test.go:75: MA620 shape=dense rules=1539 sample=6 reps=2 cpuNS=283113000 wallNS=283117572 allocB=62732424 report=e383eadf9bac1ec14b9c08cf6325b9e406fb4fc9cfa4a4c6de1b1fbacced5936
+    ma620_full_tier_linux_test.go:75: MA620 shape=dense rules=1539 sample=7 reps=2 cpuNS=299737000 wallNS=299725728 allocB=62746368 report=e383eadf9bac1ec14b9c08cf6325b9e406fb4fc9cfa4a4c6de1b1fbacced5936
+    ma620_full_tier_linux_test.go:75: MA620 shape=dense rules=1539 sample=8 reps=2 cpuNS=286253000 wallNS=286327409 allocB=62737720 report=e383eadf9bac1ec14b9c08cf6325b9e406fb4fc9cfa4a4c6de1b1fbacced5936
+--- PASS: TestMA620FullDryRunPaired (8.38s)
+    --- PASS: TestMA620FullDryRunPaired/ordinary (2.30s)
+    --- PASS: TestMA620FullDryRunPaired/wide (2.61s)
+    --- PASS: TestMA620FullDryRunPaired/dense (3.48s)
+PASS
