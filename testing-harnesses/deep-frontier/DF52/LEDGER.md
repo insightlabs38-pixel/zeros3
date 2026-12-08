@@ -40,3 +40,4 @@
   g1CDCSpecific "layout" + G1 ledger rule (D52-D6); TestFB03_ConcurrentSinksLinearizable = DF40-DF49 hook flake,
   reproduced base 6/20, cand 3/20 under ZEROS3_G1_RETIRE_ALL, 0/10 normal (raw/fb03), ack prepared. Test binary
   changed, so root-qualify and authority rerun on the new identity (lease until 2026-12-08T02:47:00Z)
+- 2026-12-08T02:12:29Z root-qualify attempt 2 (test binary c43e3da9): 2066 + 248 + 1 fail, TestOrdinaryOpenUsesNamespaceCheckpoint (DF46 flake signature; 0/40 base and cand, raw/nsflake); resume with ack after authority (lease until 2026-12-08T02:57:29Z)
