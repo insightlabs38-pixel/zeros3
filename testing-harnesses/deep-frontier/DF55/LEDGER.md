@@ -70,3 +70,4 @@
 - 2026-12-08T10:08:19Z fast PASS on 06fcfb4f (1742 + 247 skip; raw/fast.log). Authority-lane premise check (raw/authority-premise): three payload-damage
   deep-verify tests failed under retire-all (damaged CDC records are retired, not live): classified g1CDCSpecific "corruption" with a
   DF55 G1 ledger rule (verify-deep-finds-corruption, damage-fails-closed), then PASS under the hook. Root-qualify next. (lease until 2026-12-08T10:53:19Z)
+- 2026-12-08T10:13:00Z heartbeat: root-qualify running (Q_OUT=raw/qual T1_TIMEOUT=40m Q_UPDATE_COSTS=1, git e640d7a3); README/IDEAS drafts (lease until 2026-12-08T10:58:00Z)
