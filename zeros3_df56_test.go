@@ -680,3 +680,214 @@ func df56Child(t *testing.T, dir string) {
 	}()
 	wg.Wait()
 }
+
+// TestDF56SegmentFaults: an out-of-space segment write is durably undone and
+// transient (the next PUT succeeds without a reopen); a failed segment fsync
+// leaves the unit's durability unknown, so the journal is poisoned and the
+// next open resolves it either way, consistently.
+func TestDF56SegmentFaults(t *testing.T) {
+	df56Writer(t, true)
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	mustOK2(s.PutObject("b", "a", []byte("first"), "", nil))
+	oldW, oldS := segWriteAt, segSync
+	defer func() { segWriteAt, segSync = oldW, oldS }()
+	segWriteAt = func(f *os.File, b []byte, off int64) (int, error) {
+		n, _ := f.WriteAt(b[:len(b)/2], off)
+		return n, syscall.ENOSPC
+	}
+	if _, err := s.PutObject("b", "full", []byte("no space"), "", nil); !errors.Is(err, syscall.ENOSPC) {
+		t.Fatalf("want ENOSPC, got %v", err)
+	}
+	segWriteAt = oldW
+	mustOK2(s.PutObject("b", "after", []byte("space again"), "", nil))
+	segSync = func(f *os.File) error { return syscall.EIO }
+	if _, err := s.PutObject("b", "eio", []byte("unknown"), "", nil); err == nil {
+		t.Fatal("a failed fsync acknowledged")
+	}
+	segSync = oldS
+	if _, err := s.PutObject("b", "later", []byte("x"), "", nil); err == nil || !strings.Contains(err.Error(), "poisoned") {
+		t.Fatalf("journal not poisoned after an uncertain unit: %v", err)
+	}
+	mustOK(t, s.Close())
+	for range 2 {
+		s := df56Check(t, dir, map[string][]byte{"a": []byte("first"), "after": []byte("space again"), "full": nil, "later": nil})
+		if vr, err := s.Verify(true); err != nil || !vr.OK() {
+			t.Fatalf("verify -deep: %v %+v", err, vr.Issues)
+		}
+		mustOK2(s.PutObject("b", "reopened", []byte("ok"), "", nil))
+		mustOK(t, s.Close())
+	}
+}
+
+// FuzzDF56Unit: decoding never panics, accepts only canonical encodings under
+// the right key and store, and a flipped byte of a valid unit is refused.
+func FuzzDF56Unit(f *testing.F) {
+	key := bytes.Repeat([]byte{3}, 32)
+	tag := txnStoreTag("fuzz")
+	f.Add(encodeTxnUnit(key, tag, txnUnit{off: 100, first: 9, n: 1, tail: []byte("0123456789abcdef0123456789abcdef"), frames: []byte("frame")}), uint16(5))
+	f.Add(encodeTxnUnit(key, tag, txnUnit{off: 0, first: 1, n: 3, frames: bytes.Repeat([]byte{0}, 300)}), uint16(0))
+	f.Add([]byte("ZTXN"), uint16(1))
+	f.Fuzz(func(t *testing.T, b []byte, flip uint16) {
+		u, ok := decodeTxnUnit(key, tag, b)
+		if !ok {
+			return
+		}
+		if !bytes.Equal(encodeTxnUnit(key, tag, u), b) {
+			t.Fatal("accepted a non-canonical unit")
+		}
+		c := slices.Clone(b)
+		c[int(flip)%len(c)] ^= 1
+		if _, ok := decodeTxnUnit(key, tag, c); ok {
+			t.Fatal("accepted a damaged unit")
+		}
+	})
+}
+
+// TestDF56SealWaitsForFrames: a seal that starts while a durable unit's frames
+// are still unwritten waits for them, so the journal fsync it makes covers the
+// unit before the unit stops being an open-segment record.
+func TestDF56SealWaitsForFrames(t *testing.T) {
+	df56Writer(t, true)
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	mustOK2(s.PutObject("b", "warm", []byte("warm"), "", nil))
+	reached, proceed := make(chan struct{}), make(chan struct{})
+	var once sync.Once
+	testHook = func(point string) {
+		if point == hookTxnUnitDurable {
+			once.Do(func() { close(reached); <-proceed })
+		}
+	}
+	defer func() { testHook = nil }()
+	var mu sync.Mutex
+	var synced []int64
+	testJournalFault = func(point string, _ int) (int, error) {
+		if point == faultJournalSync {
+			mu.Lock()
+			synced = append(synced, df56JournalSize(t, dir))
+			mu.Unlock()
+		}
+		return 0, nil
+	}
+	defer func() { testJournalFault = nil }()
+	putDone := make(chan error, 1)
+	go func() { _, err := s.PutObject("b", "x", []byte("acknowledged"), "", nil); putDone <- err }()
+	<-reached
+	sealDone := make(chan struct{})
+	go func() { s.sealSegments(); close(sealDone) }()
+	select {
+	case <-sealDone:
+	case <-time.After(200 * time.Millisecond):
+	}
+	close(proceed)
+	mustOK(t, <-putDone)
+	<-sealDone
+	mu.Lock()
+	if len(synced) == 0 {
+		t.Fatal("no journal fsync before the seal")
+	}
+	cut := synced[0]
+	mu.Unlock()
+	img := df56Image(t, dir, cut)
+	s.Close()
+	df56Check(t, img, map[string][]byte{"warm": []byte("warm"), "x": []byte("acknowledged")}).Close()
+}
+
+// df56AddUnitSegment writes an extra open segment holding one authenticated unit.
+func df56AddUnitSegment(t *testing.T, dir string, s *Store, u txnUnit, seq uint64) {
+	t.Helper()
+	data := encodeTxnUnit(s.txnKey, s.txnTag, u)
+	b := make([]byte, packHeaderSize+packRecordHeaderSize)
+	putPackHeader(b)
+	putPackRecordHeader(b[packHeaderSize:], packEntry{sha: sha256.Sum256(data), logical: uint32(len(data)), stored: uint32(len(data)), codec: packCodecRaw})
+	mustOK(t, os.WriteFile(segPath(dir, seq), append(b, data...), 0o644))
+}
+
+// TestDF56RedoRefusesGap: units that do not form one contiguous chain from the
+// first missing one (an acknowledged unit lost) refuse the open before the
+// journal is touched.
+func TestDF56RedoRefusesGap(t *testing.T) {
+	df56Writer(t, true)
+	dir, durable, _, s := df56Populate(t, 6)
+	img := df56Image(t, dir, durable)
+	// a unit far past the chain: the units between are missing
+	end := df56JournalSize(t, dir)
+	tail, err := s.journal.tailBefore(end)
+	mustOK(t, err)
+	df56AddUnitSegment(t, img, s, txnUnit{off: end + 4096, first: s.journal.nextSeq + 5, n: 1, tail: tail, frames: []byte("ZSJ1 later frame")}, 1<<40)
+	s.Close()
+	before := df56Read(t, filepath.Join(img, "journal", "visibility.log"))
+	if s2, err := OpenStore(img); err == nil {
+		s2.Close()
+		t.Fatal("opened with a gap in the units")
+	} else if !strings.Contains(err.Error(), "missing") {
+		t.Fatalf("unexpected refusal: %v", err)
+	}
+	if !bytes.Equal(df56Read(t, filepath.Join(img, "journal", "visibility.log")), before) {
+		t.Fatal("the refused open changed the journal")
+	}
+}
+
+// TestDF56SplitReopenSealSyncs: a txnpub store reopened with the split writer
+// still makes the journal durable before it seals a segment that holds units.
+func TestDF56SplitReopenSealSyncs(t *testing.T) {
+	df56Writer(t, true)
+	dir, _, want, s := df56Populate(t, 7)
+	img := df56Image(t, dir, -1) // a kill: unsynced journal pages survive
+	s.Close()
+	txnPublicationDefault = false
+	s2 := df56Check(t, img, want)
+	defer s2.Close()
+	var syncs atomic.Int64
+	testJournalFault = func(point string, _ int) (int, error) {
+		if point == faultJournalSync {
+			syncs.Add(1)
+		}
+		return 0, nil
+	}
+	defer func() { testJournalFault = nil }()
+	s2.sealSegments()
+	if syncs.Load() == 0 {
+		t.Fatal("sealed units without a journal fsync")
+	}
+}
+
+// TestDF56FrameWriteFailure: when the frames of a durable unit cannot be
+// written to visibility.log, the PUT is acknowledged (it is durable), the
+// journal is poisoned, the unit's segment is never sealed in this process, and
+// the next open restores the frames from the unit.
+func TestDF56FrameWriteFailure(t *testing.T) {
+	df56Writer(t, true)
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	mustOK2(s.PutObject("b", "a", []byte("before"), "", nil))
+	testJournalFault = func(point string, _ int) (int, error) {
+		if point == faultJournalWrite {
+			return 0, syscall.EIO
+		}
+		return 0, nil
+	}
+	_, err = s.PutObject("b", "x", []byte("durable through its unit"), "", nil)
+	testJournalFault = nil
+	mustOK(t, err)
+	if _, err := s.PutObject("b", "y", []byte("no"), "", nil); err == nil {
+		t.Fatal("journal not poisoned")
+	}
+	s.sealSegments()
+	img := df56Image(t, dir, -1)
+	s.Close()
+	for range 2 {
+		s2 := df56Check(t, img, map[string][]byte{"a": []byte("before"), "x": []byte("durable through its unit"), "y": nil})
+		if vr, err := s2.Verify(true); err != nil || !vr.OK() {
+			t.Fatalf("verify -deep: %v %+v", err, vr.Issues)
+		}
+		mustOK(t, s2.Close())
+	}
+}

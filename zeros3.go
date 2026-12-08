@@ -14176,8 +14176,9 @@ func (m *segMgr) rotate(accept func(seq uint64, entries []packEntry, size int64)
 func (m *segMgr) runRotate(r *segReq) error {
 	m.mu.Lock()
 	seg := m.active
+	noSeal := seg != nil && seg.noSeal
 	m.mu.Unlock()
-	if seg == nil || len(seg.entries) == 0 || seg.noSeal || !r.rotate(seg.seq, seg.entries, seg.size) {
+	if seg == nil || len(seg.entries) == 0 || noSeal || !r.rotate(seg.seq, seg.entries, seg.size) {
 		return nil
 	}
 	m.mu.Lock()
@@ -14326,7 +14327,13 @@ func (m *segMgr) runBatch(batch []*segReq) error {
 	}
 	fireTestHook(hookSegBeforeWrite)
 	if _, err := segWriteAt(seg.f, buf, seg.size); err != nil {
-		return m.failActive(seg, fmt.Errorf("segments: write: %w", err))
+		cut, cause := m.failActiveCut(seg, fmt.Errorf("segments: write: %w", err))
+		if cut && segSync(seg.f) == nil {
+			// The cut back to the last durable record is itself durable: nothing
+			// of this batch can reappear after a crash (section 4e, ENOSPC).
+			return &segWriteUndone{cause}
+		}
+		return cause
 	}
 	fireTestHook(hookSegAfterWrite)
 	fireTestHook(hookSegBeforeSync)
@@ -14356,10 +14363,17 @@ func (m *segMgr) runBatch(batch []*segReq) error {
 // cut back to its last durable size, retired and sealed in the background. It is
 // never fsynced again to claim the failed batch.
 func (m *segMgr) failActive(seg *segment, cause error) error {
-	if terr := seg.f.Truncate(seg.size); terr != nil {
+	_, err := m.failActiveCut(seg, cause)
+	return err
+}
+
+// failActiveCut is failActive also reporting whether the tail was cut back.
+func (m *segMgr) failActiveCut(seg *segment, cause error) (bool, error) {
+	terr := seg.f.Truncate(seg.size)
+	m.mu.Lock()
+	if terr != nil {
 		seg.noSeal = true
 	}
-	m.mu.Lock()
 	if m.active == seg {
 		m.active = nil
 	}
@@ -14368,7 +14382,7 @@ func (m *segMgr) failActive(seg *segment, cause error) error {
 	m.nFails.Add(1)
 	m.activeBytes.Store(0)
 	m.activeRecords.Store(0)
-	return cause
+	return terr == nil, cause
 }
 
 // roll replaces the active segment by a fresh one and seals the old one in the
@@ -15353,7 +15367,7 @@ func (s *Store) enableTxnPublication() error {
 	if err := s.ensureFeature(txnPubFeature); err != nil {
 		return err
 	}
-	s.txnKey, s.txnTag = key, txnStoreTag(s.format.StoreID)
+	s.txnKey, s.txnTag, s.txnFenced = key, txnStoreTag(s.format.StoreID), true
 	return nil
 }
 
@@ -15385,11 +15399,19 @@ func (s *Store) commitTxn(recs []segRecord, frames []byte, off int64, first uint
 		m.mu.Unlock()
 	}
 	if err := m.commit(all); err != nil {
-		release(false)
+		var undone *segWriteUndone
+		release(errors.As(err, &undone))
 		return nil, err
 	}
 	return release, nil
 }
+
+// segWriteUndone is a segment write failure whose batch was durably cut away:
+// no record of the batch, unit included, exists or can reappear.
+type segWriteUndone struct{ err error }
+
+func (e *segWriteUndone) Error() string { return e.err.Error() + " (the batch was durably removed)" }
+func (e *segWriteUndone) Unwrap() error { return e.err }
 
 // segUnitRef ties a publication unit to the segment that holds it until its
 // frames are written to visibility.log.
@@ -15399,7 +15421,7 @@ type segUnitRef struct{ seg *segment }
 // units stops being an open segment. It takes no journal lock: a commit holds
 // that lock while it waits for segment leadership.
 func (s *Store) txnBeforeSeal() error {
-	if s.txnKey == nil || s.journal == nil {
+	if !s.txnFenced || s.journal == nil {
 		return nil
 	}
 	if err := s.journal.syncFile(); err != nil {
@@ -17667,6 +17689,11 @@ func (j *Journal) publishUnit(recs []journalFrameIn, frames []byte, first uint64
 	}
 	written, err := commit(frames, j.writeOffset, first, len(recs), tail)
 	if err != nil {
+		var undone *segWriteUndone
+		if errors.As(err, &undone) {
+			// Durably absent (an out-of-space write, say): transient, as for the journal.
+			return 0, fmt.Errorf("journal: publication unit not written: %w", err)
+		}
 		// The unit may be durable: no other frame may take its offset in this process.
 		j.poisoned = fmt.Errorf("journal: publication unit failed: %w", err)
 		return 0, j.poisoned
@@ -19182,6 +19209,7 @@ type Store struct {
 	// writes units, units written, and units this open redid into the journal.
 	txnKey    []byte
 	txnTag    [16]byte
+	txnFenced bool // the store carries txnpub: units may sit in open segments
 	txnUnits  atomic.Int64
 	txnRedone int
 
@@ -19595,13 +19623,7 @@ func openStoreLocked(root string, ownSegments, useCheckpoint, locatorCache, loca
 		return nil, fmt.Errorf("store: journal replay failed: %w", applyErr)
 	}
 	s.journal = j
-	if txnStore && ownSegments {
-		// Frames whose units sit in segments this open may seal are made durable here.
-		if err := j.f.Sync(); err != nil {
-			j.close()
-			return nil, fmt.Errorf("store: syncing the journal: %w", err)
-		}
-	}
+	s.txnFenced = txnStore
 	if err := s.checkTierRoots(); err != nil {
 		j.close()
 		return nil, err

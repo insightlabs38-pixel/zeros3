@@ -18,15 +18,10 @@ M = {
    """		if _, err := jl.ReadAt(got, u.off-int64(len(u.tail))); err != nil {"""),
  "M5-no-chain-check": ("""		if units[i].off != units[i-1].end() || units[i].first != units[i-1].first+uint64(units[i-1].n) {""",
    """		if false {"""),
- "M6-no-mac": ("""	if !hmac.Equal(mac.Sum(nil), sum) {
-		return t, false
-	}""", ""),
+ "M6-no-mac": ("""	if !hmac.Equal(mac.Sum(nil), sum) {""", """	if false && !hmac.Equal(mac.Sum(nil), sum) {"""),
  "M7-unit-not-pinned": ("""				rec.unit.seg = seg
 				seg.units++""", ""),
- "M8-no-open-sync": ("""		if err := j.f.Sync(); err != nil {
-			j.close()
-			return nil, fmt.Errorf("store: syncing the journal: %w", err)
-		}""", ""),
+ "M8-seal-sync-only-with-writer": ("""	if !s.txnFenced || s.journal == nil {""", """	if s.txnKey == nil || s.journal == nil {"""),
  "M9-redo-never-writes": ("""		k = i
 		break
 	}
@@ -51,17 +46,23 @@ M = {
 	}""", ""),
 }
 src = open(os.path.join(repo, "zeros3.go")).read()
-rows = []
-for name, (old, new) in M.items():
+for name, (old, _) in M.items():
     assert src.count(old) == 1, name
+from concurrent.futures import ThreadPoolExecutor
+def one(item):
+    name, (old, new) = item
     d = os.path.join(work, name)
     shutil.rmtree(d, ignore_errors=True)
     shutil.copytree(repo, d, ignore=shutil.ignore_patterns(".git", "testing-harnesses"))
     open(os.path.join(d, "zeros3.go"), "w").write(src.replace(old, new))
     p = subprocess.run(["go", "test", "-count=1", "-run", "^TestDF56", "-timeout", "10m", "."], cwd=d, capture_output=True, text=True)
     fails = [l.strip() for l in p.stdout.splitlines() if l.strip().startswith("--- FAIL")]
-    verdict = "KILLED" if p.returncode != 0 else "SURVIVED"
-    rows.append(f"{name}\t{verdict}\t{';'.join(fails)[:300]}")
-    print(rows[-1], flush=True)
+    build = "build failed" in p.stdout + p.stderr or "[build failed]" in p.stdout
+    verdict = "BUILD-ERROR" if build else ("KILLED" if p.returncode != 0 else "SURVIVED")
+    row = f"{name}\t{verdict}\t{';'.join(fails)[:300]}"
+    print(row, flush=True)
     shutil.rmtree(d, ignore_errors=True)
+    return row
+with ThreadPoolExecutor(3) as ex:
+    rows = list(ex.map(one, M.items()))
 open(out, "w").write("mutant\tverdict\tfailing\n" + "\n".join(rows) + "\n")
