@@ -1,0 +1,53 @@
+=== RUN   TestLR320NativeDifferentPackMix
+=== RUN   TestLR320NativeDifferentPackMix/archives/1
+    lr320_linux_test.go:124: LR320 family=archives disk=1048576 remoteSpan=6795055 active=false proofGET=99 proofBytes=13584930 writes=374 evicts=7 limitUsed=1032696 warmGET=9 warmBytes=175919 hits=0 exact=true
+=== RUN   TestLR320NativeDifferentPackMix/archives/2
+    lr320_linux_test.go:124: LR320 family=archives disk=2097152 remoteSpan=6795055 active=false proofGET=71 proofBytes=11538807 writes=433 evicts=4 limitUsed=1327752 warmGET=6 warmBytes=112573 hits=4 exact=true
+=== RUN   TestLR320NativeDifferentPackMix/archives/4
+    lr320_linux_test.go:124: LR320 family=archives disk=4194304 remoteSpan=6795055 active=false proofGET=39 proofBytes=9441655 writes=561 evicts=3 limitUsed=2573544 warmGET=3 warmBytes=63659 hits=7 exact=true
+=== RUN   TestLR320NativeDifferentPackMix/archives/64
+    lr320_linux_test.go:124: LR320 family=archives disk=67108864 remoteSpan=6795055 active=false proofGET=4 proofBytes=6789875 writes=409 evicts=0 limitUsed=6917320 warmGET=0 warmBytes=0 hits=11 exact=true
+=== RUN   TestLR320NativeDifferentPackMix/mixed/1
+    lr320_linux_test.go:124: LR320 family=mixed disk=1048576 remoteSpan=30181796 active=false proofGET=468 proofBytes=60483296 writes=2294 evicts=55 limitUsed=1032696 warmGET=9 warmBytes=225796 hits=0 exact=true
+=== RUN   TestLR320NativeDifferentPackMix/mixed/2
+    lr320_linux_test.go:124: LR320 family=mixed disk=2097152 remoteSpan=30181796 active=false proofGET=468 proofBytes=60384992 writes=3203 evicts=42 limitUsed=1557240 warmGET=8 warmBytes=200136 hits=2 exact=true
+=== RUN   TestLR320NativeDifferentPackMix/mixed/4
+    lr320_linux_test.go:124: LR320 family=mixed disk=4194304 remoteSpan=30181796 active=false proofGET=468 proofBytes=60352224 writes=3668 evicts=33 limitUsed=1590024 warmGET=8 warmBytes=183752 hits=3 exact=true
+=== RUN   TestLR320NativeDifferentPackMix/mixed/64
+    lr320_linux_test.go:124: LR320 family=mixed disk=67108864 remoteSpan=30181796 active=false proofGET=25 proofBytes=30340316 writes=1838 evicts=0 limitUsed=30386544 warmGET=0 warmBytes=0 hits=15 exact=true
+--- PASS: TestLR320NativeDifferentPackMix (5.39s)
+    --- PASS: TestLR320NativeDifferentPackMix/archives/1 (0.23s)
+    --- PASS: TestLR320NativeDifferentPackMix/archives/2 (0.20s)
+    --- PASS: TestLR320NativeDifferentPackMix/archives/4 (0.20s)
+    --- PASS: TestLR320NativeDifferentPackMix/archives/64 (0.32s)
+    --- PASS: TestLR320NativeDifferentPackMix/mixed/1 (1.05s)
+    --- PASS: TestLR320NativeDifferentPackMix/mixed/2 (1.25s)
+    --- PASS: TestLR320NativeDifferentPackMix/mixed/4 (1.07s)
+    --- PASS: TestLR320NativeDifferentPackMix/mixed/64 (1.07s)
+=== RUN   TestLR320NativeDifferentPackMix
+=== RUN   TestLR320NativeDifferentPackMix/archives/1
+    lr320_linux_test.go:124: LR320 family=archives disk=1048576 remoteSpan=6795055 active=false proofGET=99 proofBytes=13568546 writes=438 evicts=9 limitUsed=1032696 warmGET=9 warmBytes=175919 hits=0 exact=true
+=== RUN   TestLR320NativeDifferentPackMix/archives/2
+    lr320_linux_test.go:124: LR320 family=archives disk=2097152 remoteSpan=6795055 active=false proofGET=99 proofBytes=13568546 writes=560 evicts=7 limitUsed=1327752 warmGET=6 warmBytes=112573 hits=4 exact=true
+=== RUN   TestLR320NativeDifferentPackMix/archives/4
+    lr320_linux_test.go:124: LR320 family=archives disk=4194304 remoteSpan=6795055 active=false proofGET=39 proofBytes=9441655 writes=561 evicts=3 limitUsed=2573544 warmGET=3 warmBytes=63659 hits=7 exact=true
+=== RUN   TestLR320NativeDifferentPackMix/archives/64
+    lr320_linux_test.go:124: LR320 family=archives disk=67108864 remoteSpan=6795055 active=false proofGET=4 proofBytes=6789875 writes=409 evicts=0 limitUsed=6917320 warmGET=0 warmBytes=0 hits=11 exact=true
+=== RUN   TestLR320NativeDifferentPackMix/mixed/1
+    lr320_linux_test.go:124: LR320 family=mixed disk=1048576 remoteSpan=30181796 active=false proofGET=468 proofBytes=60466912 writes=2432 evicts=63 limitUsed=524544 warmGET=8 warmBytes=200136 hits=2 exact=true
+=== RUN   TestLR320NativeDifferentPackMix/mixed/2
+    lr320_linux_test.go:124: LR320 family=mixed disk=2097152 remoteSpan=30181796 active=false proofGET=468 proofBytes=60450528 writes=3174 evicts=44 limitUsed=2049000 warmGET=8 warmBytes=200136 hits=2 exact=true
+=== RUN   TestLR320NativeDifferentPackMix/mixed/4
+    lr320_linux_test.go:124: LR320 family=mixed disk=4194304 remoteSpan=30181796 active=false proofGET=468 proofBytes=60352224 writes=3626 evicts=30 limitUsed=2393232 warmGET=6 warmBytes=150984 hits=5 exact=true
+=== RUN   TestLR320NativeDifferentPackMix/mixed/64
+    lr320_linux_test.go:124: LR320 family=mixed disk=67108864 remoteSpan=30181796 active=false proofGET=25 proofBytes=30340316 writes=1838 evicts=0 limitUsed=30386544 warmGET=0 warmBytes=0 hits=15 exact=true
+--- PASS: TestLR320NativeDifferentPackMix (5.18s)
+    --- PASS: TestLR320NativeDifferentPackMix/archives/1 (0.21s)
+    --- PASS: TestLR320NativeDifferentPackMix/archives/2 (0.22s)
+    --- PASS: TestLR320NativeDifferentPackMix/archives/4 (0.21s)
+    --- PASS: TestLR320NativeDifferentPackMix/archives/64 (0.19s)
+    --- PASS: TestLR320NativeDifferentPackMix/mixed/1 (1.23s)
+    --- PASS: TestLR320NativeDifferentPackMix/mixed/2 (1.04s)
+    --- PASS: TestLR320NativeDifferentPackMix/mixed/4 (1.08s)
+    --- PASS: TestLR320NativeDifferentPackMix/mixed/64 (0.99s)
+PASS
