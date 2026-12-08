@@ -71,3 +71,7 @@
   deep-verify tests failed under retire-all (damaged CDC records are retired, not live): classified g1CDCSpecific "corruption" with a
   DF55 G1 ledger rule (verify-deep-finds-corruption, damage-fails-closed), then PASS under the hook. Root-qualify next. (lease until 2026-12-08T10:53:19Z)
 - 2026-12-08T10:13:00Z heartbeat: root-qualify running (Q_OUT=raw/qual T1_TIMEOUT=40m Q_UPDATE_COSTS=1, git e640d7a3); README/IDEAS drafts (lease until 2026-12-08T10:58:00Z)
+- 2026-12-08T10:17:18Z root-qualify attempt 1 (test binary of git e640d7a3) stopped at ~85/2343 (raw/qual-attempt1): TestDF45ProducerIdentity FAIL
+  (rgProducerSource stale after DF55's producer-code edits; regenerated with ZEROS3_PRODUCER_UPDATE=1: one constant, engine now
+  a3d9dfa2); TestP3_RepackCrashPointsWithPipelinedStaging: Go runtime "marked free object in span" (the known
+  Go 1.27.0 P3 heap-corruption flake, Z4-P8 root_race attempt 2). Measuring its rate on DF54 vs DF55 test binaries (code/flake.sh). (lease until 2026-12-08T11:02:18Z)
