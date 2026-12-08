@@ -46,3 +46,11 @@
 - 2026-12-08T02:41:40Z authority PASS on b79f37c7 / test binary c43e3da9 without acknowledgement (FB03 passed): hook 1958 + 237,
   native 109 + 11; G1 ledger exit 0 (316 CDC-specific tests, 36 invariants; raw/authority/g1-ledger.txt).
   Baseline refreshed from raw/qual (+8 DF52 tests, none removed, no status change); costs refreshed. (lease until 2026-12-08T03:26:40Z)
+- 2026-12-08T02:48:38Z targeted race 134 selected: 128 pass + 6 skip, 0 races (raw/race); fuzz FuzzDF52PackLayout 149k execs
+  (raw/fuzz.txt); static PASS (raw/static.txt: reproducible 452bb165, stdlib only, 16 commits by
+  insightlabs38-pixel, 0 trailers).
+
+## Close
+- Verdict DF52_PARTIAL: pack format 2 adopted (D52-D1..D6), h52 R1-R7 PASS, all mandatory gates PASS on engine
+  b79f37c7 / test binary c43e3da9. Unresolved: inline manifests, journal facts, index v3, format 2 segments.
+- Lease released at close (2026-12-08T02:48:38Z). Successor not launched; main and audit refs untouched.

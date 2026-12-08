@@ -1,10 +1,11 @@
 # DF52 · Compact physical framing and unified metadata architecture
 
-**Verdict: see LEDGER close.** One native persistent-format mechanism is adopted: **pack format 2**, a 16-byte
+**Verdict: DF52_PARTIAL.** One native persistent-format mechanism is adopted: **pack format 2**, a 16-byte
 record header (8-byte digest anchor, u24 lengths, codec) in place of the 44-byte header that repeated the full
 SHA-256 already stored in the index. On a fresh frozen holdout, small-object stores after maintenance shrink by
 2.1-11% (authentic aggregate 0.976x, framing 0.708x in every family) with no CPU, read or open regression.
-The wider metadata question (inline single-chunk manifests, journal/manifest facts, index v3) is not answered.
+PARTIAL because the wider metadata question is not answered: inline single-chunk manifests, journal/manifest
+facts, index v3 and format 2 segments were not attempted (IDEAS D52-I1..I5).
 Engine `zeros3.go` `b79f37c7…`; DF51 `e240c249…`.
 [Design](DESIGN.md) · [Method](METHOD.md) · [Frozen rules](FROZEN.md) · [Ledger](LEDGER.md) · [Ideas](IDEAS.md) ·
 [Reproduce](REPRODUCE.md) · [Handoff](HANDOFF.md)
@@ -40,4 +41,12 @@ Realized saving = 28 B x records within allocation rounding in every family (R2)
   (canonical and locator-generation open); header/index/payload damage and resealed wrong anchors, lengths and
   mappings; DF51 binary refusal; 15 real SIGKILL cuts of the migration; remote stub; locator run entry; fuzz.
 - Mutants: 10/10 killed (M7 after adding a test). Old-binary tests pin format 1 like their DF40 pins.
-- root-qualify strict PASS 2315 = 2067 + 248 (+8 DF52 tests, none removed, no status change).
+- Final engine b79f37c7 (= frozen candidate), test binary c43e3da9, production 24176c15. fast PASS (on test binary 1520d319, before the G1 class edit);
+  root-qualify strict PASS 2315 = 2067 + 248 (+8 DF52 tests, none removed, no status change; one prior-failure
+  ack: TestOrdinaryOpenUsesNamespaceCheckpoint, DF46's flake, 0/40 base and cand); authority PASS with no ack:
+  hook 1958 + 237, native 109 + 11; G1 ledger exit 0 (316 tests, 36 invariants); targeted race 134: 128 + 6
+  skip, 0 races; fuzz 149k execs; static PASS (reproducible 452bb165, stdlib only, identities, 0 trailers).
+- Attempt 1 of authority (raw/authority-attempt1) failed two DF52 fixtures under the hook (CDC pack counts ->
+  `g1CDCSpecific("layout")` + ledger rule) and FB03 (DF40-DF49 hook flake, base 6/20, cand 3/20).
+- NOT RUN: real cloud / WAN (local signed remote lane via existing tests only), multi-hour lab, full race,
+  ENOSPC lanes specific to format 2 (the builder path is unchanged apart from header bytes).

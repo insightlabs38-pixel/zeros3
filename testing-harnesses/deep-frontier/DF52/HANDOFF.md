@@ -19,7 +19,7 @@
   `format-stable-under-maintenance`; replaced by creation-time + explicit migration fence (D52-D2).
 
 ## Qualification debt
-See README / LEDGER for final lanes. Old-binary tests pin ZEROS3_PACK_FORMAT=1 (as they pin DF40 forms);
+Final lanes all PASS (README). Two flakes stay pre-existing (FB03 hook, namespace checkpoint). Old-binary tests pin ZEROS3_PACK_FORMAT=1 (as they pin DF40 forms);
 format 2 old-build refusal has its own test. No index-rebuild production command (D52-I6).
 
 ## Next discriminating experiments
