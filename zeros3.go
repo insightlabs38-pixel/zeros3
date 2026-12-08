@@ -95436,6 +95436,7 @@ type OptimizePolicy struct {
 	survivorCDC    bool    // DF17 ablation: survivors keep CDC (the newest-order rule applied to the survivor set)
 	noPlanCache    bool    // DF24 control: recompute every analysis
 	noWarmVerify   bool    // DF28 control: verify shortlists target by target
+	noProgReuse    bool    // DF53 control: match every selected delta again at apply
 	noRootCand     bool    // DF34 control: discovery without the key's forced root (F18-010)
 	// WorkBudget bounds the content bytes a pass analyses afresh (features, estimates, encodings; 0: no
 	// bound). Work past it is deferred: the pass plans with what it has, and since finished work is cached,
@@ -95550,15 +95551,85 @@ type rgOpt struct {
 	compiled    *compiledAuthCandidate
 	compiledCPU []float64
 	cur         bool
-	structured  bool     // legacy Parquet or SST: large requests materialize a delta base
-	chunky      bool     // pieces are CDC chunks (restartable blocks apply)
-	replay      byte     // B8 read model: the codec a read of this option replays
-	plain       int64    // decoded plaintext size of a replayed container
-	canon       bool     // a canonical wrapper: its base is the container's stream
-	splice      bool     // B10: a deep-stream representation (kind 16) over its base
-	rfix        float64  // B10: modeled fixed replay of a sparse read (µs, splice)
-	segs        []rgSeg  // B10: the splice table, for the read model
-	id          [32]byte // DF24: identity of the option's immutable part (zero: unknown)
+	structured  bool       // legacy Parquet or SST: large requests materialize a delta base
+	chunky      bool       // pieces are CDC chunks (restartable blocks apply)
+	replay      byte       // B8 read model: the codec a read of this option replays
+	plain       int64      // decoded plaintext size of a replayed container
+	canon       bool       // a canonical wrapper: its base is the container's stream
+	splice      bool       // B10: a deep-stream representation (kind 16) over its base
+	rfix        float64    // B10: modeled fixed replay of a sparse read (µs, splice)
+	segs        []rgSeg    // B10: the splice table, for the read model
+	id          [32]byte   // DF24: identity of the option's immutable part (zero: unknown)
+	prog        []rgProgOp // DF53: the trial's program (no literal bytes), so apply need not re-match; nil: match
+}
+
+// rgProgOp is one operation of a delta option's retained program: a copy of n bytes from base slot base at off,
+// or (base < 0) n literal bytes, which are the target's own bytes at that position and are taken from the
+// freshly read target when the program is encoded again. 16 bytes per operation, whatever the literal size.
+type rgProgOp struct {
+	off  int64
+	n    uint32
+	base int32
+}
+
+// rgProgBudget bounds the bytes of retained programs per optimizer pass. A program past the budget is not kept
+// and its option is matched again at apply, as before DF53; which programs are kept never changes an output.
+const rgProgBudget = 32 << 20
+
+// rgProgHits and rgProgMisses count apply encodes that reused a retained program and programs that did not
+// reproduce their envelope (process totals; tests). rgProgTamper (tests) alters each program as it is kept.
+var (
+	rgProgHits, rgProgMisses atomic.Int64
+	rgProgTamper             func([]rgProgOp)
+)
+
+// keepProg retains ops as o's program when the pass budget allows (called serially, after the trial encoded).
+func (g *rgGraph) keepProg(o *rgOpt, ops []dwDcoreOp) {
+	n := int64(len(ops)) * 16 // sizeof(rgProgOp)
+	if len(ops) == 0 || g.progBytes+n > rgProgBudget {
+		return
+	}
+	p := make([]rgProgOp, len(ops))
+	for i, op := range ops {
+		if op.N <= 0 || op.N > math.MaxUint32 || op.Base > math.MaxInt32 {
+			return
+		}
+		p[i] = rgProgOp{off: op.Off, n: uint32(op.N), base: int32(op.Base)}
+		if op.Base < 0 {
+			p[i].off = 0
+		}
+	}
+	if rgProgTamper != nil {
+		rgProgTamper(p)
+	}
+	g.progBytes += n
+	o.prog = p
+}
+
+// progOps expands a retained program over the target's verified bytes: literals become slices of target.
+// A program that does not tile the target or reads outside a base is refused (nil): the caller matches again.
+func rgProgOps(p []rgProgOp, target []byte, bases [][]byte) []dwDcoreOp {
+	ops := make([]dwDcoreOp, len(p))
+	var pos int64
+	for i, q := range p {
+		n := int64(q.n)
+		if pos+n > int64(len(target)) {
+			return nil
+		}
+		ops[i] = dwDcoreOp{TPos: pos, N: n, Base: int(q.base)}
+		if q.base < 0 {
+			ops[i].Base, ops[i].Lit = -1, target[pos:pos+n]
+		} else if int(q.base) >= len(bases) || q.off < 0 || q.off+n > int64(len(bases[q.base])) {
+			return nil
+		} else {
+			ops[i].Off = q.off
+		}
+		pos += n
+	}
+	if pos != int64(len(target)) {
+		return nil
+	}
+	return ops
 }
 
 // rgSeg is one splice segment as the read model sees it: output and deep-stream spans and its replay.
@@ -95631,6 +95702,7 @@ type rgGraph struct {
 	preEst      map[[2]int32]rgPreEst           // DF28: (target, base) programs verified ahead, base-major
 	preOps      map[rgPreKey][]dwDcoreOp        // DF43: (target, base, locality) trial programs matched ahead, base-major
 	preTaken    int                             // DF43: trial programs memOptsPar took from preOps (tests)
+	progBytes   int64                           // DF53: bytes of retained option programs (rgProgBudget)
 	preJobs     atomic.Int64                    // DF43: memOptsPar jobs that needed no index (tests)
 	plans       map[[32]byte][]byte             // bounded native envelopes for this optimizer invocation
 	prep        map[*rgOpt]rgPrepared           // DF32: selected in-memory deltas encoded ahead of publication
@@ -98085,6 +98157,7 @@ type rgTrial struct {
 	refs []xdBaseRef
 	err  error
 	ns   int64
+	ops  []dwDcoreOp // DF53: the program encoded (retained compactly on the option)
 }
 
 // pairBegin is pairOpts up to its encoder: a plan cache hit, or the work spent for a miss.
@@ -98273,17 +98346,19 @@ func (g *rgGraph) memOptsPar(ctx context.Context, m *authMigrator, v int32, cs r
 		tr := &j.tr[k]
 		tr.blob, tr.refs, tr.err = xdEncodeOpsPol(j.srcs, xdFromDw(ops), target, nd.sha, opts)
 		tr.ns = time.Since(t0).Nanoseconds()
+		tr.ops = ops
 	})
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	add := func(o *rgOpt) {
+	add := func(o *rgOpt) bool {
 		for _, p := range nd.opts {
 			if p.kind == rgDelta && p.sum == o.sum {
-				return
+				return false
 			}
 		}
 		nd.opts = append(nd.opts, o)
+		return true
 	}
 	for _, j := range jobs {
 		for _, o := range j.hit {
@@ -98318,7 +98393,9 @@ func (g *rgGraph) memOptsPar(ctx context.Context, m *authMigrator, v int32, cs r
 				o.id = g.pc.key('O', j.key[:], []byte{byte(len(raw)), byte(len(raw) >> 8)})
 			}
 			raw = append(raw, o)
-			add(o)
+			if add(o) {
+				g.keepProg(o, tr.ops)
+			}
 		}
 		if j.cache && j.gaps == 0 {
 			if b, ok := g.encodeOptions(raw); ok {
@@ -98379,7 +98456,11 @@ func (g *rgGraph) memOpts(ctx context.Context, m *authMigrator, v int32, cs rgCa
 			return nil
 		}
 		o.enc, o.union = bases, union
+		n := len(nd.opts)
 		emit(o)
+		if len(nd.opts) > n && nd.opts[n] == o { // added, not a duplicate envelope
+			g.keepProg(o, ops)
+		}
 		return nil
 	}
 	// The single-base refinement below needs every single's index and program, so that path is not cached.
@@ -102036,6 +102117,21 @@ func (g *rgGraph) encodeBlob(ctx context.Context, nd *rgNode, o *rgOpt, rep *Opt
 		return dwDcoreBuildIndex(xs[k:k+1], prm)
 	}
 	var ops []dwDcoreOp
+	// DF53: the trial's retained program, expanded over the fresh target bytes, is encoded again in place of a
+	// new index and match. It is a search result only: the envelope must still equal the planned one, and the
+	// record is proved by decoding before it is published. A program that does not reproduce the envelope is
+	// dropped and the option is matched again, as without one.
+	if o.prog != nil && !g.pol.noProgReuse {
+		if ops = rgProgOps(o.prog, target, xs); ops != nil {
+			blob, _, err := xdEncodeOpsPol(srcs, xdFromDw(ops), target, nd.sha, g.pol.xdOpts())
+			if err == nil && sha256.Sum256(blob) == o.sum {
+				rgProgHits.Add(1)
+				return g.pol.xdPublish(blob, srcs, g.pol.WholeWeight, g.pol.ReadWeight), nil
+			}
+			rgProgMisses.Add(1)
+			ops = nil
+		}
+	}
 	if len(srcs) == 1 || o.union {
 		var x *dwDcoreIndex
 		if len(srcs) == 1 {

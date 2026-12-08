@@ -7,3 +7,4 @@
 
 ## Milestones
 - 2026-12-08T02:55:31Z claim (lease until 2026-12-08T03:40:31Z)
+- 2026-12-08T03:02:39Z Phase A: DF39 integrated optimize, index builds 54% of CPU, apply re-indexing ~24% (D43-I7). Checkpoint: retained option programs (engine da5fca6a), apply 1.31-1.65 s -> 0.52-0.61 s, same outcome (lease until 2026-12-08T03:47:39Z)
