@@ -1,0 +1,11 @@
+=== RUN   TestMA676WarmNativePlans
+    ma676_plan_read_linux_test.go:40: MA676 mode=alias plan=fc0ce8de7a6da2b33937e4e8f5dea25cd56f833f7ddefbae2d647709e60eb2b8 trials=20 option_hits_each=18 alloc=108920784 objects=130791 ns=94143194 exact=true
+--- PASS: TestMA676WarmNativePlans (0.56s)
+=== RUN   TestMA676PooledInflateResetsAfterFailure
+--- PASS: TestMA676PooledInflateResetsAfterFailure (0.04s)
+=== RUN   TestMA676WarmNativePlans
+    ma676_plan_read_linux_test.go:40: MA676 mode=alias plan=fc0ce8de7a6da2b33937e4e8f5dea25cd56f833f7ddefbae2d647709e60eb2b8 trials=20 option_hits_each=18 alloc=108926888 objects=130872 ns=104007520 exact=true
+--- PASS: TestMA676WarmNativePlans (0.44s)
+=== RUN   TestMA676PooledInflateResetsAfterFailure
+--- PASS: TestMA676PooledInflateResetsAfterFailure (0.04s)
+PASS
