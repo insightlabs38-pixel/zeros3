@@ -13875,6 +13875,10 @@ const (
 	hookSegSealed          = "seg-sealed"
 	hookSegRecovered       = "seg-recovered"
 	hookSegReadOnlyScanned = "seg-read-only-scanned"
+	hookTxnRedoBeforeWrite = "txn-redo-before-write"
+	hookTxnUnitDurable     = "txn-unit-durable"
+	hookTxnJournalSynced   = "txn-journal-synced"
+	hookTxnRedone          = "txn-redone"
 )
 
 var errSegClosed = errors.New("segments: store is closed")
@@ -13884,6 +13888,7 @@ var errSegClosed = errors.New("segments: store is closed")
 type segRecord struct {
 	sum  [32]byte
 	data []byte
+	unit *segUnitRef // a publication unit (section 4e): the segment is pinned until its frames are written
 }
 
 type segReq struct {
@@ -13908,6 +13913,7 @@ type segment struct {
 	entries []packEntry
 	h       hash.Hash // SHA-256 over bytes [0,size)
 	noSeal  bool      // the tail could not be cut back: only recovery may seal it
+	units   int       // publication units whose frames are not yet written (under segMgr.mu)
 }
 
 func segID(seq uint64) string { return fmt.Sprintf("seg-%016x", seq) }
@@ -14302,6 +14308,12 @@ func (m *segMgr) runBatch(batch []*segReq) error {
 			buf = append(append(buf, hdr[:]...), rec.data...)
 			off = e.off + uint64(e.stored)
 			placed = append(placed, e)
+			if rec.unit != nil {
+				m.mu.Lock()
+				rec.unit.seg = seg
+				seg.units++
+				m.mu.Unlock()
+			}
 			if pend != nil {
 				pend[rec.sum] = struct{}{}
 			}
@@ -14531,8 +14543,17 @@ func (m *segMgr) seal(seg *segment) error {
 
 func (m *segMgr) sealOnce(seg *segment) error {
 	s := m.s
-	if seg.noSeal {
+	m.mu.Lock()
+	for seg.units > 0 {
+		m.cond.Wait() // a unit's frames are being written (section 4e)
+	}
+	noSeal := seg.noSeal
+	m.mu.Unlock()
+	if noSeal {
 		return errors.New("segment tail could not be cut back; left for recovery")
+	}
+	if err := s.txnBeforeSeal(); err != nil {
+		return fmt.Errorf("syncing the journal before sealing: %w", err)
 	}
 	dir := filepath.Join(s.root, segDirName)
 	if len(seg.entries) == 0 {
@@ -15163,6 +15184,426 @@ func (k *segSink) commitWith(extra ...segRecord) error {
 	recs := append(k.recs, extra...)
 	k.recs, k.bytes = nil, 0
 	return k.s.segs.commit(recs)
+}
+
+// =============================================================================
+// 4e. Unified publication units (DF56)
+//
+// Without them a small PUT pays two barriers: the segment fsync that makes its
+// chunk and manifest records durable, then the journal fsync that makes its
+// visibility frame durable (F22 BARRIERS.md). Both files grow, so each fsync is
+// also an ext4 journal commit. With the txnpub feature an object-root commit
+// group is published as ONE segment commit: the chunk and manifest records of
+// every member, followed by a publication unit (a pack record like any other,
+// raw codec, named by the SHA-256 of its bytes) that carries the exact bytes
+// the group appends to visibility.log, their offset and first sequence, the 32
+// bytes of the journal that precede them, and an HMAC-SHA256 under a store key
+// (journal/txn.key, never exported). The frames are written to visibility.log
+// before the segment commit but are not fsynced there: the one barrier is the
+// segment fsync, and the acknowledgement follows it.
+//
+// Invariants:
+//   - Record order: a unit follows every record its frames reference in the same
+//     write; segment recovery keeps only the longest re-hashed prefix, so a
+//     durable unit implies its records are durable (or were durable before).
+//   - Journal order: units are written under the journal mutex in offset order,
+//     each after the previous unit's fsync, so a durable unit implies every
+//     earlier unit was durable.
+//   - Redo (txnRedo, at an owner open, before the journal is opened): every
+//     authenticated unit of an unsealed segment is compared byte for byte with
+//     the logical journal (sealed history included). From the first unit that is
+//     missing, the units must form one contiguous chain, the first one's 32-byte
+//     predecessor must match, and the chain is rewritten and fsynced; the bytes
+//     it replaces are quarantined first. Anything else refuses the open.
+//   - Retirement: a segment is sealed (and its units turned into dead pack
+//     records) only after visibility.log is fsynced (txnBeforeSeal), so a unit
+//     disappears only once its frames are durable where every reader looks.
+//   - Fence: the key is written durably, then FORMAT.json gains "txnpub" (an
+//     older build refuses the store), before the first unit is written.
+//   - Authentication: user content can be byte-identical to a unit only with the
+//     key, so no uploaded object can inject a journal frame at redo.
+//
+// ZEROS3_PUBLICATION=txn enables the writer on stores this process owns;
+// =split keeps the two-barrier writer. A store that carries the feature is
+// always redone at open, whatever the writer mode.
+// =============================================================================
+
+const (
+	txnPubFeature = "txnpub"
+	txnMagic      = "ZTXN"
+	txnVersion    = uint16(1)
+	txnKeyName    = "txn.key"
+	txnTailBytes  = 32
+	txnFixedBytes = 4 + 2 + 2 + 16 + 8 + 8 + 4 + 1 + 4 + sha256.Size
+)
+
+// txnPublicationDefault is the writer mode for stores this build owns.
+var txnPublicationDefault = func() bool {
+	switch strings.ToLower(strings.TrimSpace(os.Getenv("ZEROS3_PUBLICATION"))) {
+	case "txn", "unified", "on":
+		return true
+	}
+	return false
+}()
+
+// txnUnit is one decoded publication unit.
+type txnUnit struct {
+	off    int64
+	first  uint64
+	n      uint32
+	tail   []byte
+	frames []byte
+}
+
+func (t *txnUnit) end() int64 { return t.off + int64(len(t.frames)) }
+
+func txnStoreTag(storeID string) (tag [16]byte) {
+	sum := sha256.Sum256([]byte("zeros3-txn-store\x00" + storeID))
+	copy(tag[:], sum[:16])
+	return
+}
+
+func encodeTxnUnit(key []byte, store [16]byte, t txnUnit) []byte {
+	b := make([]byte, 0, txnFixedBytes+len(t.tail)+len(t.frames))
+	b = append(b, txnMagic...)
+	b = binary.BigEndian.AppendUint16(b, txnVersion)
+	b = binary.BigEndian.AppendUint16(b, 0)
+	b = append(b, store[:]...)
+	b = binary.BigEndian.AppendUint64(b, uint64(t.off))
+	b = binary.BigEndian.AppendUint64(b, t.first)
+	b = binary.BigEndian.AppendUint32(b, t.n)
+	b = append(b, byte(len(t.tail)))
+	b = append(b, t.tail...)
+	b = binary.BigEndian.AppendUint32(b, uint32(len(t.frames)))
+	b = append(b, t.frames...)
+	mac := hmac.New(sha256.New, key)
+	mac.Write(b)
+	return mac.Sum(b)
+}
+
+// decodeTxnUnit returns the unit b encodes, or false when b is not a unit of
+// this store under key (ordinary content, or another store's unit).
+func decodeTxnUnit(key []byte, store [16]byte, b []byte) (txnUnit, bool) {
+	var t txnUnit
+	if len(b) < txnFixedBytes || string(b[:4]) != txnMagic {
+		return t, false
+	}
+	body, sum := b[:len(b)-sha256.Size], b[len(b)-sha256.Size:]
+	mac := hmac.New(sha256.New, key)
+	mac.Write(body)
+	if !hmac.Equal(mac.Sum(nil), sum) {
+		return t, false
+	}
+	if binary.BigEndian.Uint16(body[4:6]) != txnVersion || binary.BigEndian.Uint16(body[6:8]) != 0 || !bytes.Equal(body[8:24], store[:]) {
+		return t, false
+	}
+	p := body[24:]
+	off := int64(binary.BigEndian.Uint64(p[0:8]))
+	t.first = binary.BigEndian.Uint64(p[8:16])
+	t.n = binary.BigEndian.Uint32(p[16:20])
+	tl := int(p[20])
+	p = p[21:]
+	if off < 0 || tl > txnTailBytes || len(p) < tl+4 || int64(tl) > off {
+		return t, false
+	}
+	t.off = off
+	t.tail = p[:tl]
+	p = p[tl:]
+	fl := binary.BigEndian.Uint32(p[0:4])
+	p = p[4:]
+	if uint64(fl) != uint64(len(p)) || fl == 0 || t.n == 0 {
+		return t, false
+	}
+	t.frames = p
+	return t, true
+}
+
+func txnKeyPath(root string) string { return filepath.Join(root, "journal", txnKeyName) }
+
+func loadTxnKey(root string) ([]byte, error) {
+	k, err := os.ReadFile(txnKeyPath(root))
+	if err != nil {
+		return nil, fmt.Errorf("store: the txnpub feature needs %s: %w", txnKeyName, err)
+	}
+	if len(k) != 32 {
+		return nil, fmt.Errorf("store: %s holds %d bytes, want 32", txnKeyName, len(k))
+	}
+	return k, nil
+}
+
+// enableTxnPublication makes this owner write publication units: the key is
+// durable before the fence, and the fence before the first unit.
+func (s *Store) enableTxnPublication() error {
+	key, err := os.ReadFile(txnKeyPath(s.root))
+	if err != nil || len(key) != 32 {
+		if err != nil && !os.IsNotExist(err) {
+			return err
+		}
+		key = make([]byte, 32)
+		if _, err := cryptorand.Read(key); err != nil {
+			return err
+		}
+		if err := writeFileDurable(filepath.Join(s.root, "tmp"), txnKeyPath(s.root), key); err != nil {
+			return err
+		}
+		if err := syncDir(filepath.Join(s.root, "journal")); err != nil {
+			return err
+		}
+	}
+	if err := s.ensureFeature(txnPubFeature); err != nil {
+		return err
+	}
+	s.txnKey, s.txnTag = key, txnStoreTag(s.format.StoreID)
+	return nil
+}
+
+// txnOn reports whether object-root commits are published as units.
+func (s *Store) txnOn() bool {
+	return s.txnKey != nil && s.segmentsEnabled() && !pubAblate.serialCommit
+}
+
+// commitTxn writes recs and the unit for frames in one segment commit. The
+// returned function releases the unit's segment for sealing (section 4e).
+func (s *Store) commitTxn(recs []segRecord, frames []byte, off int64, first uint64, n int, tail []byte) (func(bool), error) {
+	data := encodeTxnUnit(s.txnKey, s.txnTag, txnUnit{off: off, first: first, n: uint32(n), tail: tail, frames: frames})
+	all := make([]segRecord, 0, len(recs)+1)
+	all = append(all, recs...)
+	ref := &segUnitRef{}
+	all = append(all, segRecord{sum: sha256.Sum256(data), data: data, unit: ref})
+	s.txnUnits.Add(1)
+	m := s.segs
+	release := func(ok bool) {
+		m.mu.Lock()
+		if seg := ref.seg; seg != nil {
+			if !ok {
+				seg.noSeal = true
+			}
+			seg.units--
+			ref.seg = nil
+		}
+		m.cond.Broadcast()
+		m.mu.Unlock()
+	}
+	if err := m.commit(all); err != nil {
+		release(false)
+		return nil, err
+	}
+	return release, nil
+}
+
+// segUnitRef ties a publication unit to the segment that holds it until its
+// frames are written to visibility.log.
+type segUnitRef struct{ seg *segment }
+
+// txnBeforeSeal makes visibility.log durable before a segment that may hold
+// units stops being an open segment. It takes no journal lock: a commit holds
+// that lock while it waits for segment leadership.
+func (s *Store) txnBeforeSeal() error {
+	if s.txnKey == nil || s.journal == nil {
+		return nil
+	}
+	if err := s.journal.syncFile(); err != nil {
+		return err
+	}
+	fireTestHook(hookTxnJournalSynced)
+	return nil
+}
+
+// prepareDeferred marshals man and takes over the records a small request has
+// not written yet; they are written with the root commit's unit. ok is false
+// when the manifest is too large to be a record (the caller publishes as before).
+func (s *Store) prepareDeferred(man manifestV1, ing *ingestResult) (id string, sum [32]byte, recs []segRecord, ok bool, err error) {
+	data, err := s.marshalManifest(man)
+	if err != nil {
+		return "", sum, nil, false, err
+	}
+	if len(data) > segInlineManifestMax {
+		return "", sum, nil, false, nil
+	}
+	sum = sha256.Sum256(data)
+	if ing != nil {
+		if ss := ing.seg; ss != nil {
+			ing.seg, ing.finish = nil, nil
+			recs = append(recs, ss.recs...)
+			ss.recs, ss.bytes = nil, 0
+		} else if err := ing.finishIngest(); err != nil {
+			return "", sum, nil, false, err
+		}
+	}
+	s.mpinManifest(man.ManifestUUID, sum, man.ObjectSHA256)
+	recs = append(recs, segRecord{sum: sum, data: data})
+	return man.ManifestUUID, sum, recs, true, nil
+}
+
+// txnRedo runs at an owner open of a txnpub store, before the journal is
+// opened (section 4e). It returns the number of units whose frames it wrote.
+func txnRedo(root string, format storeFormat) (int, error) {
+	key, err := loadTxnKey(root)
+	if err != nil {
+		return 0, err
+	}
+	tag := txnStoreTag(format.StoreID)
+	dir := filepath.Join(root, segDirName)
+	ents, err := os.ReadDir(dir)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return 0, nil
+		}
+		return 0, err
+	}
+	var units []txnUnit
+	for _, de := range ents {
+		name, ok := strings.CutSuffix(de.Name(), segFileSuffix)
+		if !ok || de.IsDir() || len(name) != 16 {
+			continue
+		}
+		path := filepath.Join(dir, de.Name())
+		sc, err := scanSegmentFile(path)
+		if err != nil {
+			return 0, fmt.Errorf("txn redo: scanning %s: %w", de.Name(), err)
+		}
+		if sc.sealed || sc.badHdr {
+			continue // a sealed segment's units were made durable in the journal first
+		}
+		us, err := readTxnUnits(path, sc.entries, key, tag)
+		if err != nil {
+			return 0, fmt.Errorf("txn redo: reading %s: %w", de.Name(), err)
+		}
+		units = append(units, us...)
+	}
+	if len(units) == 0 {
+		return 0, nil
+	}
+	slices.SortFunc(units, func(a, b txnUnit) int { return cmp.Compare(a.off, b.off) })
+	uniq := units[:1]
+	for _, u := range units[1:] {
+		p := &uniq[len(uniq)-1]
+		if u.off == p.off && bytes.Equal(u.frames, p.frames) {
+			continue
+		}
+		if u.off < p.end() {
+			return 0, fmt.Errorf("txn redo: units at journal offsets %d and %d overlap", p.off, u.off)
+		}
+		uniq = append(uniq, u)
+	}
+	units = uniq
+	jl, err := openJournalLog(root, format.StoreID)
+	if err != nil {
+		return 0, fmt.Errorf("txn redo: %w", err)
+	}
+	defer jl.Close()
+	fi, err := jl.Stat()
+	if err != nil {
+		return 0, err
+	}
+	size, sealed := fi.Size(), jl.sealedEnd()
+	k := -1
+	for i := range units {
+		u := &units[i]
+		if u.end() <= sealed {
+			continue
+		}
+		if u.off < sealed {
+			return 0, fmt.Errorf("txn redo: unit at %d crosses the sealed journal end %d", u.off, sealed)
+		}
+		if u.end() <= size {
+			got := make([]byte, len(u.frames))
+			if _, err := jl.ReadAt(got, u.off); err != nil {
+				return 0, err
+			}
+			if bytes.Equal(got, u.frames) {
+				continue
+			}
+		}
+		k = i
+		break
+	}
+	if k < 0 {
+		return 0, nil
+	}
+	for i := k + 1; i < len(units); i++ {
+		if units[i].off != units[i-1].end() || units[i].first != units[i-1].first+uint64(units[i-1].n) {
+			return 0, fmt.Errorf("txn redo: acknowledged journal frames are missing between offsets %d and %d", units[i-1].end(), units[i].off)
+		}
+	}
+	u := units[k]
+	if u.off > size {
+		return 0, fmt.Errorf("txn redo: the journal ends at %d, before the first missing unit at %d", size, u.off)
+	}
+	if len(u.tail) > 0 {
+		got := make([]byte, len(u.tail))
+		if _, err := jl.ReadAt(got, u.off-int64(len(u.tail))); err != nil || !bytes.Equal(got, u.tail) {
+			return 0, fmt.Errorf("txn redo: the journal before offset %d is not the one the unit continues", u.off)
+		}
+	}
+	var chain []byte
+	for _, v := range units[k:] {
+		chain = append(chain, v.frames...)
+	}
+	jdir := filepath.Join(root, "journal")
+	f, err := os.OpenFile(filepath.Join(jdir, "visibility.log"), os.O_RDWR, 0)
+	if err != nil {
+		return 0, err
+	}
+	defer f.Close()
+	if size > u.off {
+		old, err := readRange(f, u.off, size-u.off)
+		if err != nil {
+			return 0, err
+		}
+		q := filepath.Join(jdir, "quarantine", fmt.Sprintf("txn-redo-%d-%d", u.off, time.Now().UnixNano()))
+		if err := os.MkdirAll(q, 0o755); err != nil {
+			return 0, err
+		}
+		if err := writeFileDurable(q, filepath.Join(q, "visibility.tail"), old); err != nil {
+			return 0, err
+		}
+		if err := syncDir(filepath.Dir(q)); err != nil {
+			return 0, err
+		}
+	}
+	fireTestHook(hookTxnRedoBeforeWrite)
+	if _, err := f.WriteAt(chain, u.off); err != nil {
+		return 0, err
+	}
+	if err := f.Truncate(u.off + int64(len(chain))); err != nil {
+		return 0, err
+	}
+	if err := f.Sync(); err != nil {
+		return 0, err
+	}
+	fireTestHook(hookTxnRedone)
+	return len(units) - k, nil
+}
+
+// readTxnUnits returns the authenticated units among a segment's valid records.
+func readTxnUnits(path string, entries []packEntry, key []byte, tag [16]byte) ([]txnUnit, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	var out []txnUnit
+	var magic [4]byte
+	for _, e := range entries {
+		if e.stored < txnFixedBytes {
+			continue
+		}
+		if _, err := f.ReadAt(magic[:], int64(e.off)); err != nil {
+			return nil, err
+		}
+		if string(magic[:]) != txnMagic {
+			continue
+		}
+		data := make([]byte, e.stored)
+		if _, err := f.ReadAt(data, int64(e.off)); err != nil {
+			return nil, err
+		}
+		if u, ok := decodeTxnUnit(key, tag, data); ok {
+			out = append(out, u)
+		}
+	}
+	return out, nil
 }
 
 // =============================================================================
@@ -16821,6 +17262,28 @@ type Journal struct {
 	tailProven   bool
 	lastFrameOff int64
 	lastCRC      uint32
+
+	// prevTail holds the journal's last bytes before tailAt (section 4e).
+	prevTail []byte
+	tailAt   int64
+}
+
+// tailBefore returns the up to txnTailBytes journal bytes that end at off.
+func (j *Journal) tailBefore(off int64) ([]byte, error) {
+	if j.tailAt == off && j.prevTail != nil {
+		return j.prevTail, nil
+	}
+	n := min(off, txnTailBytes)
+	b := make([]byte, n)
+	var r io.ReaderAt = j.f
+	if j.log != nil {
+		r = j.log
+	}
+	if _, err := r.ReadAt(b, off-n); err != nil {
+		return nil, err
+	}
+	j.prevTail, j.tailAt = b, off
+	return b, nil
 }
 
 // checkpointKind is the kind of a *checkpointProblem in err, or "".
@@ -17181,6 +17644,68 @@ func openGroupedJournal(f *os.File, path string, o journalOpenOpts) (*Journal, e
 // failure poisons the journal exactly as for a single frame, and none of the
 // frames may be considered committed by the caller.
 func (j *Journal) appendFrames(recs []journalFrameIn) (uint64, error) {
+	return j.appendFramesWith(recs, nil)
+}
+
+// txnCommitFunc makes frames durable through a publication unit (section 4e)
+// instead of a journal fsync: frames start at off with sequence first, and tail
+// is the journal's last bytes before off. On success it returns written, which
+// the caller must call once the frames are in visibility.log (ok) or could not
+// be written (!ok): until then the unit's segment may not be sealed.
+type txnCommitFunc func(frames []byte, off int64, first uint64, n int, tail []byte) (written func(ok bool), err error)
+
+// publishUnit is appendFramesWith's unit path, called with j.mu held. The unit
+// is durable before a single frame byte reaches visibility.log, so the journal
+// never holds a frame whose records may be missing, after a kill or otherwise;
+// and no frame is ever written at an offset a possibly durable unit names
+// unless it is that unit's own bytes (any failure poisons).
+func (j *Journal) publishUnit(recs []journalFrameIn, frames []byte, first uint64, lastStart int, lastCRC uint32, next journalGroupPos, commit txnCommitFunc) (uint64, error) {
+	tail, err := j.tailBefore(j.writeOffset)
+	if err != nil {
+		j.poisoned = fmt.Errorf("journal: reading the unit predecessor: %w", err)
+		return 0, j.poisoned
+	}
+	written, err := commit(frames, j.writeOffset, first, len(recs), tail)
+	if err != nil {
+		// The unit may be durable: no other frame may take its offset in this process.
+		j.poisoned = fmt.Errorf("journal: publication unit failed: %w", err)
+		return 0, j.poisoned
+	}
+	fireTestHook(hookTxnUnitDurable)
+	n, werr := j.writeFrames(frames)
+	if werr == nil && n != len(frames) {
+		werr = io.ErrShortWrite
+	}
+	written(werr == nil)
+	fireTestHook(hookAfterJournalWriteBeforeSync)
+	t := append(append(j.prevTail[:0:0], j.prevTail...), frames...)
+	j.prevTail = t[max(0, len(t)-txnTailBytes):]
+	j.tailAt = j.writeOffset + int64(len(frames))
+	j.lastFrameOff = j.writeOffset + int64(lastStart)
+	j.writeOffset += int64(len(frames))
+	j.nextSeq = first + uint64(len(recs))
+	j.lastCRC = lastCRC
+	if j.group != nil {
+		*j.group = next
+	}
+	if werr != nil {
+		// Durable through the unit, which the next owner open restores; the
+		// segment holding it is kept unsealed for that open.
+		j.poisoned = fmt.Errorf("journal: writing the frames of a durable publication unit failed (restored at the next open): %w", werr)
+		return first, nil
+	}
+	if err := j.advanceWatermark(); err != nil {
+		return 0, err
+	}
+	fireTestHook(hookAfterJournalSync)
+	return first, nil
+}
+
+// appendFramesWith is appendFrames whose durability barrier is commit when it
+// is non-nil. A failed commit is treated as a failed sync: the written frames
+// are cut and the journal is poisoned, so no other frame can ever be written
+// at an offset a possibly durable unit names.
+func (j *Journal) appendFramesWith(recs []journalFrameIn, commit txnCommitFunc) (uint64, error) {
 	total := 0
 	for _, r := range recs {
 		if len(r.payload) > maxJournalPayload {
@@ -17234,6 +17759,9 @@ func (j *Journal) appendFrames(recs []journalFrameIn) (uint64, error) {
 		if cap(frames) <= 256<<10 {
 			j.groupBuffer = frames[:0]
 		}
+	}
+	if commit != nil {
+		return j.publishUnit(recs, frames, first, lastStart, lastCRC, next, commit)
 	}
 	if n, err := j.writeFrames(frames); err != nil {
 		// The caller gets the rollback's outcome too: whether the journal on
@@ -18650,6 +19178,13 @@ type Store struct {
 	writeMultipartAdopt   bool
 	writeSnapshotPages    bool
 
+	// Section 4e (DF56): the publication-unit key and store tag when this owner
+	// writes units, units written, and units this open redid into the journal.
+	txnKey    []byte
+	txnTag    [16]byte
+	txnUnits  atomic.Int64
+	txnRedone int
+
 	canon    canonOverlay // B8 planning: decoded canonical streams served for synthetic manifests
 	replayIn *strIntern   // journal replay only: shared bucket/content-type strings
 	root     string
@@ -19025,6 +19560,26 @@ func openStoreLocked(root string, ownSegments, useCheckpoint, locatorCache, loca
 		s.xdprogs.retired = &s.retired
 	}
 	s.replayIn = &strIntern{m: map[string]string{}}
+	txnStore := slices.Contains(format.Features, txnPubFeature)
+	if txnStore && ownSegments {
+		// Section 4e: restore acknowledged frames from publication units before the
+		// journal is validated. Only the segment owner may write the journal.
+		release, owner, err := acquireSegWriter(root)
+		if err != nil {
+			return nil, fmt.Errorf("store: %w", err)
+		}
+		if owner {
+			defer release()
+			n, err := txnRedo(root, format)
+			if err != nil {
+				return nil, fmt.Errorf("store: restoring publication units: %w", err)
+			}
+			if n > 0 {
+				log.Printf("zeros3: restored %d publication unit(s) into the journal", n)
+			}
+			s.txnRedone = n
+		}
+	}
 	opts := journalOpenOpts{readOnly: !ownSegments, apply: s.applyRecord, witness: s.checkpointWitness,
 		storeID: format.StoreID, grouped: slices.Contains(format.Features, journalGroupFeature)}
 	if useCheckpoint {
@@ -19040,6 +19595,13 @@ func openStoreLocked(root string, ownSegments, useCheckpoint, locatorCache, loca
 		return nil, fmt.Errorf("store: journal replay failed: %w", applyErr)
 	}
 	s.journal = j
+	if txnStore && ownSegments {
+		// Frames whose units sit in segments this open may seal are made durable here.
+		if err := j.f.Sync(); err != nil {
+			j.close()
+			return nil, fmt.Errorf("store: syncing the journal: %w", err)
+		}
+	}
 	if err := s.checkTierRoots(); err != nil {
 		j.close()
 		return nil, err
@@ -19091,6 +19653,12 @@ func openStoreLocked(root string, ownSegments, useCheckpoint, locatorCache, loca
 			s.ordinalLocatorFile.Close()
 		}
 		return nil, fmt.Errorf("store: recovering segments: %w", err)
+	}
+	if txnPublicationDefault && s.segmentsEnabled() && j.group == nil {
+		if err := s.enableTxnPublication(); err != nil {
+			s.Close()
+			return nil, fmt.Errorf("store: enabling publication units: %w", err)
+		}
 	}
 	return s.finishOpen()
 }
@@ -24806,6 +25374,29 @@ func (s *Store) publishNew(i publicationIntent, alreadyOrdered bool) (*objectEnt
 	var id string
 	var sum [32]byte
 	var err error
+	if !alreadyOrdered && i.upload == "" && s.txnOn() {
+		// Section 4e: the manifest and the request's pending records are written with the root
+		// commit's publication unit, behind one barrier.
+		var recs []segRecord
+		var ok bool
+		id, sum, recs, ok, err = s.prepareDeferred(i.man, i.ingested)
+		if err != nil {
+			return nil, fmt.Errorf("manifest publish failed: %w", err)
+		}
+		if ok {
+			fireTestHook(hookAfterManifestPublished)
+			if i.prepare != nil {
+				i.prepare()
+			}
+			r := &rootCommitReq{bucket: i.bucket, key: i.key, manUUID: id, manSHA: sum, man: i.man, check: i.check, seg: recs}
+			s.submitRootCommit(r)
+			if r.err != nil {
+				return nil, r.err
+			}
+			fireTestHook(hookAfterApplyBeforeResponse)
+			return r.entry, nil
+		}
+	}
 	if i.ingested != nil {
 		id, sum, err = s.publishManifestJoined(i.man, i.ingested)
 	} else {
@@ -24906,6 +25497,7 @@ type rootCommitReq struct {
 	check                func(cur *objectEntry, exists bool) error
 	deleteRoot           bool
 	serial               func() error
+	seg                  []segRecord // records published with the group's unit (section 4e)
 	entry                *objectEntry
 	err                  error
 	done                 chan struct{}
@@ -25124,7 +25716,25 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
 	if len(recs) == 0 {
 		return
 	}
-	first, err := s.journal.appendFrames(recs) // mu is NOT held: readers proceed during the fsync
+	var segRecs []segRecord
+	for _, it := range items {
+		segRecs = append(segRecs, it.r.seg...)
+	}
+	var first uint64
+	var err error
+	if s.txnOn() {
+		// One barrier: the members' records and the unit, in one segment commit (section 4e).
+		first, err = s.journal.appendFramesWith(recs, func(frames []byte, off int64, seq uint64, n int, tail []byte) (func(bool), error) {
+			return s.commitTxn(segRecs, frames, off, seq, n, tail)
+		})
+	} else {
+		if len(segRecs) > 0 {
+			err = s.segs.commit(segRecs)
+		}
+		if err == nil {
+			first, err = s.journal.appendFrames(recs) // mu is NOT held: readers proceed during the fsync
+		}
+	}
 	if err != nil {
 		for _, req := range batch {
 			// A condition or duplicate delete may have observed a
@@ -120868,7 +121478,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != txnPubFeature {
 			return x
 		}
 	}
