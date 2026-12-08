@@ -36160,6 +36160,17 @@ func (s *Store) stageRecordsParallel(b *packBuilder, batch []compactCandidate, r
 		return ch
 	}
 	var pending <-chan window
+	// Every exit waits for the window being prepared, a panic unwinding
+	// through addEncoded included (DF55): its workers read tmpl, batch and
+	// the store, which the callers' deferred restores and cleanup change.
+	// Before, a panic left the window running: the race detector reports
+	// the deferred restore of tmpl against a worker's read, and the P3
+	// crash-point test failed with a runtime heap fault in 7-8 of 80 runs.
+	defer func() {
+		if pending != nil {
+			<-pending
+		}
+	}()
 	if len(batch) > 0 {
 		pending = start(0)
 	}
@@ -36182,18 +36193,12 @@ func (s *Store) stageRecordsParallel(b *packBuilder, batch []compactCandidate, r
 			c := batch[w.lo+k]
 			if r.err != nil {
 				if serr := skip(c, r.err); serr != nil {
-					if pending != nil {
-						<-pending // let the prepared window finish before the caller removes the staging file
-					}
-					return serr
+					return serr // the deferred wait lets the prepared window finish before the caller removes the staging file
 				}
 				continue
 			}
 			b.addEncoded(c.sum, r.logical, r.payload, r.codec)
 			if b.limitHit {
-				if pending != nil {
-					<-pending
-				}
 				return errMaintStageBudget
 			}
 		}

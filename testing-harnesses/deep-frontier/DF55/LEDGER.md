@@ -90,3 +90,8 @@
   with Q_ACK=raw/ack-authority.tsv (one prior-failure, evidence raw/flakes): PASS hook 1986 + 237, native 109 + 11. G1 ledger
   (g1_ledger.py --evidence authority.json authority-native.json): exit 0, 319 tests, 36 invariants (a first call with the native file
   only exited 1 for two hook-lane declarations; kept as g1-ledger-native-only.txt). Targeted race next. (lease until 2026-12-08T11:43:20Z)
+- 2026-12-08T11:03:48Z targeted race attempt 1 (raw/race-attempt1; 43 tests): 42 pass, TestP3_RepackCrashPointsWithPipelinedStaging DATA RACE:
+  stagePackWithin's deferred restore of the template compressor (zeros3.go 35754) vs a stageRecordsParallel window worker (36125),
+  after a panic unwound through addEncoded with the next window still in flight: the cause of the Q55-1 heap faults. D55-S fix: a
+  deferred wait for the in-flight window on every exit (error paths already waited explicitly). Fixed test binary under -race: PASS,
+  no DATA RACE. Engine changes again: requalification (root, authority, race) and R8 follow. (lease until 2026-12-08T11:48:48Z)
