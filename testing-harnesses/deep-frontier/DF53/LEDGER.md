@@ -33,3 +33,4 @@
 - D43-I4 resolved by D53-D2 (rankings > Candidates). D43-I7 resolved by D53-D1. D51-I3/I6, D42-I5 carried (IDEAS).
 - 2026-12-08T04:36:08Z root-qualify attempt 1 on 90cf37a0 FAIL: TestDF45ProducerMutations (encoder edit moved kinds D/E: verifyShortlist called pairCachedSet, a P-key root). Fixed by dropping that check (union trials are matched only on an estimate miss); table regenerated (D E O P move vs incumbent C D E O P R S); engine 2be3f56d fast PASS; root-qualify attempt 2 (raw/qual-attempt1-90cf37a0 kept) (lease until 2026-12-08T05:21:08Z)
 - 2026-12-08T04:45:26Z root-qualify strict PASS on 2be3f56d: 2320 = 2072 pass + 248 policy skip (+5 TestDF53*, none removed, no status change; test binary 02e2e80c, production 1e53b49d); costs and baseline refreshed; authority next (lease until 2026-12-08T05:30:26Z)
+- 2026-12-08T04:56:02Z heartbeat (authority running); README/HANDOFF drafted (lease until 2026-12-08T05:41:02Z)
