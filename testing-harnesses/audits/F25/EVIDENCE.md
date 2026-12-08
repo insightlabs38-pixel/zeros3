@@ -18,7 +18,8 @@ SHA-256 (whole and range), OpenStore + Verify(deep) ok (F25CHECK rows). Sizes we
 | Record bodies allocation | raw/dev/d-jquery.ogc.deep.{meta,rg}.txt | 17 KB of data in 287 KB; with record groups 25 KB |
 | F25-I002 holdout, frozen A | raw/holdout/phys_rg.txt, *.base.r*.txt, *.rg.r*.txt | physical 338.2K->304.0K, 305.2K->193.2K, 612.2K->547.6K, spdx equal |
 | F25-I002 dev | raw/dev/phys_rg_dev.txt | jquery 987K->716K, lodash 542K->430K, coll 2164K->1919K |
-| F25-I003 roots screen | raw/dev/comp.dev.txt | see IDEAS.md; dev only |
+| F25-I003 roots, dev | raw/dev/comp.dev.txt | vs engine roots: jquery -26%, lodash -7%, coll +4% |
+| F25-I003 holdout, frozen B | raw/holdout/comp.holdout.txt | 477K->374K, 122K->80K, 150K->104K (engine roots -> component total) |
 | F25-I004 MinObject | raw/dev/*.deepsmall.*.txt | no extra delta without record groups |
 | Holdout root share | raw/holdout/h-*.ana.txt | roots indep xz 426K/177K/342K vs solid 333K/66K/68K |
 

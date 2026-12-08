@@ -16,10 +16,13 @@ format-fence decision (older builds refuse a `recgroup` store). Planner-modelled
 vuesfc, -5% vuecore (model only, not measured).
 
 F25-I003 Component-primed roots. Roots (pins and never-delta CDC objects) dominate every holdout store (pins 469K of
-523K on vuesfc). One LZRC component of chunks shared by two or more roots primes each root. Dev vs LZRC-alone: lodash
-365K -> 208K, jquery 368K -> 247K, coll 1732K -> 1333K; vs the engine's own roots: jquery -26%, lodash -7%, coll +4%.
-Not holdout-tested. A read must hold the component (cacheable). The largest remaining gap: holdout pack bytes are
-1.5-2.9x solid xz -9e even with record groups, nearly all in roots.
+523K on vuesfc). One LZRC component of the chunks shared by two or more roots (average 128 B) primes each root; the
+component is charged once. Frozen holdout (addendum B) vs the engine's root record bytes: vuesfc 477K -> 374K (-21.5%),
+vuecore 122K -> 80K (-34.0%), typebox 150K -> 104K (-30.5%); exact, identical on a second run. Dev vs the engine's
+roots: jquery -26%, lodash -7%, coll +4% (a heterogeneous collection shares little). Missing for production: a read must
+hold the decoded component (206-475 KB here; cacheable); a component pins bytes for every root that uses it, so it
+needs rebuild-on-delete under DF47's live-cover contract and per-store scope (no cross-tenant sharing); format, fence,
+bounded decode, fuzz, planner pricing. This is the largest lever found.
 
 F25-I004 Small-object eligibility is not the limit. MinObject 4096 excludes 216 of 269 lodash contents from
 discovery, but lowering it to 256 selects no extra delta while records cost a 4 KiB file; with record groups it adds

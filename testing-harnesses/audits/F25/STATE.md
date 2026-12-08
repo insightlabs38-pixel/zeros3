@@ -1,14 +1,13 @@
 # F25 state
 
-Status: ACTIVE (claimed 2026-12-08T06:14:52Z). Run token d85dc64539b360a57369904408610ea4. Lease until 2026-12-08T07:48:11Z (45 min, renewed every 10-15 min; correction: the first claim commit 184af684 carried an empty Run line because the token tool was missing; this re-claim commit carries the real token and supersedes it).
-Owner: F25 thread session (Duet). Audit branch audit/df-f7-f14, directory testing-harnesses/audits/F25 only.
-Parent: F24 close 50ec6ae2ac2ee6e21ce1f1a253560faa081ee832 (LIMITED, explicitly closed, lease released).
-Source pin (planned): DF53 close 8d660e0d (latest closed development batch at claim). research/next at claim
-5267a0af (DF54 active, provisional only). main 2ac9caba (reference only, must stay untouched).
-Toolchain: go.mod pins go 1.27.0; local go is 1.24.7, so GOTOOLCHAIN fetched go1.27.0 from the official Go
-proxy on first use (sumdb-verified). All builds afterwards run with GOTOOLCHAIN=go1.27.0 GOPROXY=off.
+Status: CLOSED 2026-12-08T07:03:49Z, verdict LIMITED. Lease released (no lease held after this commit). No successor launched.
+Run token d85dc64539b360a57369904408610ea4 (the first claim commit 184af684 carried an empty Run line; the re-claim
+4e66ead8 carried this token). Owner: F25 thread session. Audit branch audit/df-f7-f14, directory testing-harnesses/audits/F25.
+Parent: F24 close 50ec6ae2 (LIMITED). Source: DF53 close 8d660e0d. main 2ac9caba untouched.
+Toolchain: go1.27.0 per go.mod, GOTOOLCHAIN=go1.27.0 GOPROXY=off after a first automatic fetch (disclosed in EVIDENCE.md).
 
-Last completed experiment: F25-I001 holdout (3 interleaved rounds, sizes identical): delta payload -17.4% vuesfc,
--12.6% vuecore, -17.0% typebox, spdx has no deltas; criterion met (3 of 4). Store share small (0.2-0.6% of pack bytes):
-holdout stores are dominated by roots. Dev: record groups (opt-in) also change planner pricing; lodash physical -23%.
-Next step: Addendum A record-group holdout runs (frozen in HOLDOUT.md), then synthesis and close.
+Last completed experiment: holdout addendum B (component-primed roots, -21.5/-34.0/-30.5%), after addendum A (record
+groups, physical -10.1/-36.7/-10.5%) and the F25-I001 holdout (delta payload -17.4/-12.6/-17.0%). All exact.
+Resume notes (if ever reopened): lab harness code/zeros3_f25lab_test.go.txt into a detached 8d660e0d tree, build with
+-tags f25lab; corpora by code/fetch25.py (dev d-*, holdout h-*). Open: native XD frame mode for I001, component
+lifecycle under DF47 for I003, measured (not modelled) read costs for I002.
