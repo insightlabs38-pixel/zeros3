@@ -1,0 +1,29 @@
+=== RUN   TestMA643OffloadCachePhase
+=== RUN   TestMA643OffloadCachePhase/versions-8/live-false
+    ma643_native_linux_test.go:79: MA643 versions=8 live=false tracked=0 groups=8 visits=0 scans=9 reportDisk=83886080 nativeNS=98840678 scanNS=881 exact=true
+=== RUN   TestMA643OffloadCachePhase/versions-8/live-true
+    ma643_native_linux_test.go:79: MA643 versions=8 live=true tracked=4096 groups=8 visits=36864 scans=9 reportDisk=83886080 nativeNS=148827642 scanNS=44521739 exact=true
+=== RUN   TestMA643OffloadCachePhase/versions-24/live-false
+    ma643_native_linux_test.go:79: MA643 versions=24 live=false tracked=0 groups=24 visits=0 scans=25 reportDisk=83886080 nativeNS=272145333 scanNS=2395 exact=true
+=== RUN   TestMA643OffloadCachePhase/versions-24/live-true
+    ma643_native_linux_test.go:79: MA643 versions=24 live=true tracked=4096 groups=24 visits=102400 scans=25 reportDisk=83886080 nativeNS=532795468 scanNS=133974640 exact=true
+--- PASS: TestMA643OffloadCachePhase (3.25s)
+    --- PASS: TestMA643OffloadCachePhase/versions-8/live-false (0.44s)
+    --- PASS: TestMA643OffloadCachePhase/versions-8/live-true (0.85s)
+    --- PASS: TestMA643OffloadCachePhase/versions-24/live-false (0.83s)
+    --- PASS: TestMA643OffloadCachePhase/versions-24/live-true (1.11s)
+=== RUN   TestMA643OffloadCachePhase
+=== RUN   TestMA643OffloadCachePhase/versions-8/live-false
+    ma643_native_linux_test.go:79: MA643 versions=8 live=false tracked=0 groups=8 visits=0 scans=9 reportDisk=83886080 nativeNS=96915889 scanNS=942 exact=true
+=== RUN   TestMA643OffloadCachePhase/versions-8/live-true
+    ma643_native_linux_test.go:79: MA643 versions=8 live=true tracked=4096 groups=8 visits=36864 scans=9 reportDisk=83886080 nativeNS=137387827 scanNS=38476447 exact=true
+=== RUN   TestMA643OffloadCachePhase/versions-24/live-false
+    ma643_native_linux_test.go:79: MA643 versions=24 live=false tracked=0 groups=24 visits=0 scans=25 reportDisk=83886080 nativeNS=516372567 scanNS=2877 exact=true
+=== RUN   TestMA643OffloadCachePhase/versions-24/live-true
+    ma643_native_linux_test.go:79: MA643 versions=24 live=true tracked=4096 groups=24 visits=102400 scans=25 reportDisk=83886080 nativeNS=416250560 scanNS=122051629 exact=true
+--- PASS: TestMA643OffloadCachePhase (3.03s)
+    --- PASS: TestMA643OffloadCachePhase/versions-8/live-false (0.44s)
+    --- PASS: TestMA643OffloadCachePhase/versions-8/live-true (0.47s)
+    --- PASS: TestMA643OffloadCachePhase/versions-24/live-false (1.12s)
+    --- PASS: TestMA643OffloadCachePhase/versions-24/live-true (0.99s)
+PASS

@@ -1,0 +1,29 @@
+=== RUN   TestMA644OnlineReportCadence
+=== RUN   TestMA644OnlineReportCadence/versions-8/live-false
+    ma644_native_linux_test.go:85: MA644 versions=8 live=false tracked=0 groups=8 visits=0 scans=9 reportDisk=83886080 nativeNS=107283971 scanNS=982 exact=true
+=== RUN   TestMA644OnlineReportCadence/versions-8/live-true
+    ma644_native_linux_test.go:85: MA644 versions=8 live=true tracked=4096 groups=8 visits=8192 scans=2 reportDisk=83886080 nativeNS=113987253 scanNS=12795593 exact=true
+=== RUN   TestMA644OnlineReportCadence/versions-24/live-false
+    ma644_native_linux_test.go:85: MA644 versions=24 live=false tracked=0 groups=24 visits=0 scans=25 reportDisk=83886080 nativeNS=290473875 scanNS=26093 exact=true
+=== RUN   TestMA644OnlineReportCadence/versions-24/live-true
+    ma644_native_linux_test.go:85: MA644 versions=24 live=true tracked=4096 groups=24 visits=8192 scans=2 reportDisk=83886080 nativeNS=302627082 scanNS=10066563 exact=true
+--- PASS: TestMA644OnlineReportCadence (3.68s)
+    --- PASS: TestMA644OnlineReportCadence/versions-8/live-false (1.07s)
+    --- PASS: TestMA644OnlineReportCadence/versions-8/live-true (0.49s)
+    --- PASS: TestMA644OnlineReportCadence/versions-24/live-false (0.91s)
+    --- PASS: TestMA644OnlineReportCadence/versions-24/live-true (1.20s)
+=== RUN   TestMA644OnlineReportCadence
+=== RUN   TestMA644OnlineReportCadence/versions-8/live-false
+    ma644_native_linux_test.go:85: MA644 versions=8 live=false tracked=0 groups=8 visits=0 scans=9 reportDisk=83886080 nativeNS=101477817 scanNS=1151 exact=true
+=== RUN   TestMA644OnlineReportCadence/versions-8/live-true
+    ma644_native_linux_test.go:85: MA644 versions=8 live=true tracked=4096 groups=8 visits=8192 scans=2 reportDisk=83886080 nativeNS=114500258 scanNS=11025372 exact=true
+=== RUN   TestMA644OnlineReportCadence/versions-24/live-false
+    ma644_native_linux_test.go:85: MA644 versions=24 live=false tracked=0 groups=24 visits=0 scans=25 reportDisk=83886080 nativeNS=289193630 scanNS=3075 exact=true
+=== RUN   TestMA644OnlineReportCadence/versions-24/live-true
+    ma644_native_linux_test.go:85: MA644 versions=24 live=true tracked=4096 groups=24 visits=8192 scans=2 reportDisk=83886080 nativeNS=291119461 scanNS=10720245 exact=true
+--- PASS: TestMA644OnlineReportCadence (3.02s)
+    --- PASS: TestMA644OnlineReportCadence/versions-8/live-false (0.45s)
+    --- PASS: TestMA644OnlineReportCadence/versions-8/live-true (0.48s)
+    --- PASS: TestMA644OnlineReportCadence/versions-24/live-false (1.25s)
+    --- PASS: TestMA644OnlineReportCadence/versions-24/live-true (0.84s)
+PASS
