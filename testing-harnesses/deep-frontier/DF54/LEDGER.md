@@ -24,3 +24,7 @@
   load-sensitive, DF43 ack; isolated hook 0/20 both). Native lane PASS 109 + 11. Requalifying (lease until 2026-12-08T07:54:06Z)
 - 2026-12-08T07:18:57Z root-qualify attempt 2 PASS (test binary 0a5be05c, production b48d0d1d, git 5568a460): 2322 = 2074 + 248;
   costs refreshed; authority attempt 2 running (lease until 2026-12-08T08:03:57Z)
+- 2026-12-08T07:41:06Z authority attempt 2 (test binary 0a5be05c): hook 1964 + 237 + 1 fail TestB4InFlightPutAcrossPass (b4_test.go:354,
+  known hook timing flake; DF53 3/60, DF54 4/60 under hook + load, raw/flakes/b4.txt; run 1 evidence raw/authority-attempt2-run1);
+  same command rerun with Q_ACK=raw/ack-authority.tsv (one prior-failure): PASS hook 1965 + 237, native 109 + 11;
+  G1 ledger exit 0 (316 tests, 36 invariants). Targeted race next (lease until 2026-12-08T08:26:06Z)
