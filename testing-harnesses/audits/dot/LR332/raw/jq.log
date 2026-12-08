@@ -1,0 +1,42 @@
+=== RUN   TestLR332NativePrune
+F25STAGE	put	cpu=0.021	wall=0.073	keys=25	versions=50	logical=854001	distinct=50
+F25STAGE	optimize	cpu=0.228	wall=0.205	applied=4	failed=0	written=4231	policy=deep
+F25STAGE	maint	cpu=0.001	wall=0.001
+F25STAGE	cold	cpu=0.385	wall=0.300
+F25META	chunk_refs=54
+F25ROW	role=cdc	n=42	stored=89878	logical=460812	phys=92734	cold_stored=89878
+F25ROW	role=delta	n=4	stored=4231	logical=4231	phys=4503	cold_stored=4231
+F25ROW	role=manifest	n=50	stored=11108	logical=14189	phys=14508	cold_stored=0
+F25ROW	role=other	n=2	stored=22936	logical=65540	phys=23072	cold_stored=22936
+F25ROW	role=pin	n=6	stored=40644	logical=200005	phys=41052	cold_stored=40644
+F25OTHER	map[4k-64k_n:2 4k-64k_stored:22936]
+F25ROW	role=packframe	file=176109	records=175869	frame=240	alloc=184320
+F25ROW	role=file:FORMAT.json	size=355	alloc=4096
+F25ROW	role=file:LOCK	size=0	alloc=0
+F25ROW	role=file:TIER_POLICY.json	size=163	alloc=4096
+F25ROW	role=file:bodies	size=1398	alloc=32768
+F25ROW	role=file:journal	size=14484	alloc=20480
+F25ROW	role=file:plan-cache	size=85822	alloc=323584
+F25ROW	role=file:segments.lock	size=0	alloc=0
+F25ROW	role=file:tiers	size=208	alloc=8192
+F25TOTAL	file=278539	alloc=577536	forms=map[delta:4 pin:4]
+F25CHECK	reads=50	exact=50	verify_deep=ok	heap_sys=45580288
+LR332POST	pruned=25	keys=25	packWrites=1 exact=true
+F25META	chunk_refs=27
+F25ROW	role=cdc	n=21	stored=56227	logical=237125	phys=57655	cold_stored=56227
+F25ROW	role=manifest	n=25	stored=5557	logical=7095	phys=7257	cold_stored=0
+F25ROW	role=other	n=27	stored=13299	logical=25530	phys=15135	cold_stored=7748
+F25ROW	role=pin	n=6	stored=44082	logical=200005	phys=44490	cold_stored=44082
+F25OTHER	map[4k-64k_n:2 4k-64k_stored:7748 le4k_n:25 le4k_stored:5551]
+F25ROW	role=packframe	file=124697	records=124537	frame=160	alloc=126976
+F25ROW	role=file:FORMAT.json	size=355	alloc=4096
+F25ROW	role=file:LOCK	size=0	alloc=0
+F25ROW	role=file:TIER_POLICY.json	size=163	alloc=4096
+F25ROW	role=file:bodies	size=1398	alloc=32768
+F25ROW	role=file:journal	size=16809	alloc=20480
+F25ROW	role=file:plan-cache	size=85822	alloc=323584
+F25ROW	role=file:segments.lock	size=0	alloc=0
+F25ROW	role=file:tiers	size=208	alloc=8192
+F25TOTAL	file=229452	alloc=520192	forms=map[delta:4 pin:4]
+--- PASS: TestLR332NativePrune (0.84s)
+PASS

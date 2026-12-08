@@ -1,0 +1,41 @@
+=== RUN   TestMA657ExactSignedCachePricing
+=== RUN   TestMA657ExactSignedCachePricing/524288-scatter
+    ma657_linux_test.go:97: MA657 cap=524288 pattern=scatter demand=true requests=192 files=4 charged=491760 actual=561152 writes=403 evicts=55 GET=165 transfer=6600562 exact=true
+=== RUN   TestMA657ExactSignedCachePricing/524288-cluster
+    ma657_linux_test.go:97: MA657 cap=524288 pattern=cluster demand=true requests=192 files=3 charged=491760 actual=507904 writes=52 evicts=4 GET=17 transfer=851968 exact=true
+=== RUN   TestMA657ExactSignedCachePricing/2097152-scatter
+    ma657_linux_test.go:97: MA657 cap=2097152 pattern=scatter demand=true requests=192 files=5 charged=1950648 actual=2097152 writes=403 evicts=12 GET=165 transfer=6600562 exact=true
+=== RUN   TestMA657ExactSignedCachePricing/2097152-cluster
+    ma657_linux_test.go:97: MA657 cap=2097152 pattern=cluster demand=true requests=192 files=6 charged=852384 actual=876544 writes=52 evicts=0 GET=17 transfer=851968 exact=true
+=== RUN   TestMA657ExactSignedCachePricing/4194304-scatter
+    ma657_linux_test.go:97: MA657 cap=4194304 pattern=scatter demand=true requests=192 files=5 charged=4098000 actual=4284416 writes=403 evicts=3 GET=165 transfer=6600562 exact=true
+=== RUN   TestMA657ExactSignedCachePricing/4194304-cluster
+    ma657_linux_test.go:97: MA657 cap=4194304 pattern=cluster demand=true requests=192 files=6 charged=852384 actual=876544 writes=52 evicts=0 GET=17 transfer=851968 exact=true
+--- PASS: TestMA657ExactSignedCachePricing (3.08s)
+    --- PASS: TestMA657ExactSignedCachePricing/524288-scatter (0.80s)
+    --- PASS: TestMA657ExactSignedCachePricing/524288-cluster (0.40s)
+    --- PASS: TestMA657ExactSignedCachePricing/2097152-scatter (0.45s)
+    --- PASS: TestMA657ExactSignedCachePricing/2097152-cluster (0.38s)
+    --- PASS: TestMA657ExactSignedCachePricing/4194304-scatter (0.43s)
+    --- PASS: TestMA657ExactSignedCachePricing/4194304-cluster (0.61s)
+=== RUN   TestMA657ExactSignedCachePricing
+=== RUN   TestMA657ExactSignedCachePricing/524288-scatter
+    ma657_linux_test.go:97: MA657 cap=524288 pattern=scatter demand=true requests=192 files=4 charged=491760 actual=561152 writes=403 evicts=55 GET=165 transfer=6600562 exact=true
+=== RUN   TestMA657ExactSignedCachePricing/524288-cluster
+    ma657_linux_test.go:97: MA657 cap=524288 pattern=cluster demand=true requests=192 files=3 charged=491760 actual=507904 writes=52 evicts=4 GET=17 transfer=851968 exact=true
+=== RUN   TestMA657ExactSignedCachePricing/2097152-scatter
+    ma657_linux_test.go:97: MA657 cap=2097152 pattern=scatter demand=true requests=192 files=5 charged=1950648 actual=2097152 writes=403 evicts=12 GET=165 transfer=6600562 exact=true
+=== RUN   TestMA657ExactSignedCachePricing/2097152-cluster
+    ma657_linux_test.go:97: MA657 cap=2097152 pattern=cluster demand=true requests=192 files=6 charged=852384 actual=876544 writes=52 evicts=0 GET=17 transfer=851968 exact=true
+=== RUN   TestMA657ExactSignedCachePricing/4194304-scatter
+    ma657_linux_test.go:97: MA657 cap=4194304 pattern=scatter demand=true requests=192 files=5 charged=4098000 actual=4284416 writes=403 evicts=3 GET=165 transfer=6600562 exact=true
+=== RUN   TestMA657ExactSignedCachePricing/4194304-cluster
+    ma657_linux_test.go:97: MA657 cap=4194304 pattern=cluster demand=true requests=192 files=6 charged=852384 actual=876544 writes=52 evicts=0 GET=17 transfer=851968 exact=true
+--- PASS: TestMA657ExactSignedCachePricing (2.84s)
+    --- PASS: TestMA657ExactSignedCachePricing/524288-scatter (0.43s)
+    --- PASS: TestMA657ExactSignedCachePricing/524288-cluster (0.37s)
+    --- PASS: TestMA657ExactSignedCachePricing/2097152-scatter (0.45s)
+    --- PASS: TestMA657ExactSignedCachePricing/2097152-cluster (0.39s)
+    --- PASS: TestMA657ExactSignedCachePricing/4194304-scatter (0.77s)
+    --- PASS: TestMA657ExactSignedCachePricing/4194304-cluster (0.44s)
+PASS
