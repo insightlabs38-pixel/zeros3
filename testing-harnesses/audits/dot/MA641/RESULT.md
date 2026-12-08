@@ -1,0 +1,5 @@
+# MA641: PATCH_READY test-only physical disk accounting
+
+The inherited F12 handle-bound test compared physical bytes against logical slot sizes. On this 4 KiB filesystem both unchanged MA637 and MA639 charged 40,960,000 exact allocated bytes for 2,000 intact pages, but the old assertion expected 32,784,000 logical bytes. These measurements describe two different metrics, not a native regression.
+
+The test-only patch independently walks the cache directory and sums each regular .rpc file's filesystem block count. It checks exact entry cardinality before and after forgetting half, retains the cap on open file handles, verifies every readback after the churn, and still requires zero descriptors after close. It does not use the engine's byte arithmetic helper or soften the exact equality. On both exact source arms both F12 tests passed twice; the composed F12 FD bound and MA639 receipt tests also passed with the race detector. The diff clean-applies and matches the tested hash. No production source or disk layout changed.
