@@ -1,0 +1,2 @@
+# MA671: understand the ranked cursor's producer dependency before selection
+Run the existing DF45 analyzer as a separate executable over the original and candidate source, and enumerate exact changed declarations by kind. Decide whether the warm-cache identity invalidation is necessary, quantify it instead of hiding it, and verify genuine plan payloads remain equal. Do not bypass the guard or regenerate it merely to turn a new check green.
