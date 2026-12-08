@@ -1,0 +1,12 @@
+=== RUN   TestMA663InvalidatePartialTailWithoutAllocating
+--- PASS: TestMA663InvalidatePartialTailWithoutAllocating (0.00s)
+=== RUN   TestDF23DiskCacheRestart
+    zeros3_df23_test.go:508: cold: 3 GETs, 2420006 bytes; warm restart: 149 disk hits, 0 GETs
+--- PASS: TestDF23DiskCacheRestart (1.19s)
+=== RUN   TestMA663InvalidatePartialTailWithoutAllocating
+--- PASS: TestMA663InvalidatePartialTailWithoutAllocating (0.00s)
+=== RUN   TestDF23DiskCacheRestart
+    zeros3_df23_test.go:508: cold: 5 GETs, 2420006 bytes; warm restart: 149 disk hits, 0 GETs
+--- PASS: TestDF23DiskCacheRestart (1.59s)
+PASS
+ok  	zeros3	3.803s

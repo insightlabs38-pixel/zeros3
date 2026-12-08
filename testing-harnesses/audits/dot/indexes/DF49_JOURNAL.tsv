@@ -630,3 +630,7 @@ MA661	RUN_NEXT	Actual signed-client race and old cache restart/eviction/deep see
 MA661	RACE_COMPATIBLE	2304 exact signed range responses and pinned lifecycle; existing DF23 restart/eviction and DF55 proof seeding passed under race.
 MA662	HEADROOM_SCREENED	13824 signed responses and exact ext4 receipts; just-enough lowered transfer on repeated 4MiB reference, one A/A control converged, no selection.
 MA663	RUN_NEXT	Partial final-page invalidation must use actual page width without allocating a sparse hole.
+MA663	GATE_PASSED	Repeated race tests clear actual 91-byte tail, leave holes free and preserve neighboring bytes and physical charge; stock restart passes.
+MA664	RUN_NEXT	Restore cache floor cleanup on controlled failures and test actual partial writes with simulated ENOSPC and missing descriptor receipts.
+LR333	RUN_NEXT	Compare same physically budgeted native signed remote path with whole-object versus 4/16-page eviction units and repeated A/A controls.
+MA664	FAULT_GATE_PASSED	Both controlled low-space outcomes and actual partial ext4 write with injected ENOSPC/stat error pass twice under race; prototype still held.

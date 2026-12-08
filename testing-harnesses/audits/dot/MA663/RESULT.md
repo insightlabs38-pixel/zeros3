@@ -1,0 +1,4 @@
+# MA663: final-page invalidation
+**Gate passed on the private MA660 experiment.** With 64 KiB native pages, a fixture populated page zero and the actual 91-byte tail at page two. Invalidating the intervening hole and that tail made both read as misses, left page zero byte-exact, and left ext4 allocated bytes equal to the original settled cache charge. Race-detector repetitions passed, and the unchanged stock restart test continued to report 149 disk hits and no backend GETs on its warm pass. This test is not a substitute for low-space and I/O fault qualification; the full physical-accounting path remains unselected.
+
+Production invalidation callsites already have the immutable object size. The patch carries the width to the trailer operation and keeps the prototype's read-before-write guard. It adds no network operation and changes no serialized format.
