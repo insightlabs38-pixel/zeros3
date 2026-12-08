@@ -17,7 +17,9 @@ restart. `maintRunner.passWith` now calls `optSched.sweepDue()` when the pass de
 bodies: the whole store becomes due after the settle time, and that slice is a complete pass that evicts the
 entries it did not use, i.e. those of removed contents. Warm, the sweep costs a lookup per live content (raw/dev:
 the sweeps replaced the epoch's family slices at equal CPU and evicted 109 and 75 dead entries). Stores without
-removals never sweep. `GET /_zeros3/v1/maintenance` reports `optimize.sweeps`.
+removals never sweep. A pass that collects authority bodies an optimizer slice replaced also counts (the
+counters do not tell a pruned content from a replaced representation); that sweep is a warm lookup pass and also
+evicts entries for superseded base lists. `GET /_zeros3/v1/maintenance` reports `optimize.sweeps`.
 
 ## Contracts kept
 - Plan-cache entries hold digests, lengths, sketches and layout only, no payload; a hit is never proof:

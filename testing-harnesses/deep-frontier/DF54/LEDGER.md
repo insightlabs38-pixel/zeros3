@@ -22,3 +22,5 @@
   store first, invariant kept, 5/5 under hook, mutants 4/4), TestFB03_ConcurrentSinksLinearizable (known hook flake:
   DF53 5/20, DF54 8/20 same signature and chunks, normal 0/20; raw/flakes), TestFB10JournalCursorAndBenignX14 (known
   load-sensitive, DF43 ack; isolated hook 0/20 both). Native lane PASS 109 + 11. Requalifying (lease until 2026-12-08T07:54:06Z)
+- 2026-12-08T07:18:57Z root-qualify attempt 2 PASS (test binary 0a5be05c, production b48d0d1d, git 5568a460): 2322 = 2074 + 248;
+  costs refreshed; authority attempt 2 running (lease until 2026-12-08T08:03:57Z)
