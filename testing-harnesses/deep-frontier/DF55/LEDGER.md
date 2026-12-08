@@ -84,3 +84,4 @@
   scripts/validate.sh root-qualify; git 4d2544fb, engine a3d9dfa2, test binary 9440cf3a, production 99b331f6): 2343 = 2095 pass + 248
   policy skip, 0 failing, no acknowledgement; vs DF54 baseline +21 (20 TestDF55* + FuzzDF55QueryRefusal), none removed, no PASS->SKIP;
   costs refreshed. Authority next. (lease until 2026-12-08T11:18:27Z)
+- 2026-12-08T10:43:05Z heartbeat: authority running (hook lane); TestP3_RepackCrashPointsWithPipelinedStaging failed 0.00 s at ~54 (signature check after the stage) (lease until 2026-12-08T11:28:05Z)
