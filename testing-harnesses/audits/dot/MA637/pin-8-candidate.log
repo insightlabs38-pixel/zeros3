@@ -1,0 +1,10 @@
+=== RUN   TestMA635Controls
+    ma635_controls_linux_test.go:87: MA635 control=warm-complete-chunk n=12000 ns=[2209 2253 2255 2260 2303] bytes=[240 240 240 240 240] objects=[1 1 1 1 1]
+    ma635_controls_linux_test.go:87: MA635 control=warm-cross-chunk n=25000 ns=[666 684 689 699 722] bytes=[400 400 400 400 400] objects=[4 4 4 4 4]
+    ma635_controls_linux_test.go:87: MA635 control=cache-disabled-final n=2000 ns=[63944 65065 65555 65622 66090] bytes=[616 616 616 618 751] objects=[12 12 12 12 12]
+--- PASS: TestMA635Controls (0.90s)
+=== RUN   TestMA635WarmRange
+    ma635_native_linux_test.go:130: MA635 native n=200000 ns=[321 323 327 329 337] bytes=[240 240 240 240 240] objects=[1 1 1 1 1]
+    ma635_native_linux_test.go:130: MA635 signed-handler n=30000 ns=[9469 9489 9548 9604 13800] bytes=[4848 4848 4848 4848 4848] objects=[81 81 81 81 81]
+--- PASS: TestMA635WarmRange (1.90s)
+PASS

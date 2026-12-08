@@ -1,0 +1,11 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -53896,7 +53896,7 @@
+ 		}
+ 		// Before the final chunk, even a cache hit must keep this pack
+ 		// snapshot available to the next chunk of the same request.
+-		if m.offset <= m.rng.end {
++		if m.cc == nil || m.offset <= m.rng.end {
+ 			m.pr = newPackRunReader(st, m.s.packTrace, &m.s.fds)
+ 		}
+ 	}
