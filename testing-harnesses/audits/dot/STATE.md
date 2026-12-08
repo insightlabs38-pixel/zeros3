@@ -1,4 +1,4 @@
 # Audit checkpoint
-- Status active; owner bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-08T01:26:09Z; lease until 2026-12-08T02:11:09Z.
-- Canonical [MA630 on closed DF51](RECENT_DF51.md), exact 11002740fc6d427b2c57a0c6e98e0d242a021682c99a335a87bae3ef918700a0. No development branch updates; DF52 not ported while active.
-- MA631 held. [MA632](MA632/PLAN.md) exact ordinal target benchmark, [MA633](MA633/PLAN.md) narrowly removes only the second map, and [LR304](LR304/PLAN.md) real released-source pack-density study. [Journal](indexes/DF49_JOURNAL.tsv).
+- Status active; owner bbb4cf9ed8a0f4d4be4418a7; heartbeat 2026-12-08T01:52:23Z; lease until 2026-12-08T02:37:23Z.
+- Canonical [MA632 on closed DF51](RECENT_DF51.md), exact e293f781077aeea7df76a1927100c5c8a52db79b718cce813a9c43a8b17a5c43. No development branch updates; DF52 not ported while active.
+- [LR307](LR307/RESULT.md) scoped raw-hot experiment, [LR308](LR308/RESULT.md) existing threshold tested and held, and [LR309](LR309/PLAN.md) same-codec physical geometry in progress. [Journal](indexes/DF49_JOURNAL.tsv).

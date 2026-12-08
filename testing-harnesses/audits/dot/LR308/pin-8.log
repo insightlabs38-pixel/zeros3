@@ -1,0 +1,63 @@
+=== RUN   TestLR308NativeMoveThreshold
+=== RUN   TestLR308NativeMoveThreshold/curl
+=== RUN   TestLR308NativeMoveThreshold/curl/raw-alias
+    lr308_native_linux_test.go:204: LR308 family=curl arm=raw-alias rawB=39134185 actualB=39134185 hotB=37013607 warmB=0 coldB=0 hotLogical=0 coldLogical=0 writtenB=0 moved=0 rewritten=0 minPct=0 deferred=0 remainingRecords=0 remainingLogical=0 dictionaries=0 applyNS=0 rawRows=10904 deflateRows=0 nativeRows=0 queries=768 fullP95NS=25878 rangeP95NS=11487 fullCheckedCPU=8233000 rangeCheckedCPU=3359000 exact=true
+=== RUN   TestLR308NativeMoveThreshold/curl/min50
+    lr308_native_linux_test.go:204: LR308 family=curl arm=min50 rawB=39134185 actualB=37881979 hotB=35654011 warmB=0 coldB=107158 hotLogical=22534948 coldLogical=11909487 writtenB=193680 moved=0 rewritten=1 minPct=50 deferred=1 remainingRecords=919 remainingLogical=10927732 dictionaries=0 applyNS=356282619 rawRows=10894 deflateRows=4 nativeRows=6 queries=768 fullP95NS=34231 rangeP95NS=5117 fullCheckedCPU=9488000 rangeCheckedCPU=2166000 exact=true
+=== RUN   TestLR308NativeMoveThreshold/curl/min25
+    lr308_native_linux_test.go:204: LR308 family=curl arm=min25 rawB=39134185 actualB=13150338 hotB=8632799 warmB=0 coldB=2396690 hotLogical=22534948 coldLogical=11909487 writtenB=9579068 moved=0 rewritten=2 minPct=25 deferred=0 remainingRecords=0 remainingLogical=0 dictionaries=0 applyNS=5323642770 rawRows=98 deflateRows=828 nativeRows=925 queries=768 fullP95NS=59489 rangeP95NS=21151 fullCheckedCPU=14686000 rangeCheckedCPU=4188000 exact=true
+=== RUN   TestLR308NativeMoveThreshold/curl/min10
+    lr308_native_linux_test.go:204: LR308 family=curl arm=min10 rawB=39134185 actualB=13150338 hotB=8632799 warmB=0 coldB=2396690 hotLogical=22534948 coldLogical=11909487 writtenB=9579068 moved=0 rewritten=2 minPct=10 deferred=0 remainingRecords=0 remainingLogical=0 dictionaries=0 applyNS=5337949165 rawRows=98 deflateRows=828 nativeRows=925 queries=768 fullP95NS=52558 rangeP95NS=13239 fullCheckedCPU=13707000 rangeCheckedCPU=3308000 exact=true
+=== RUN   TestLR308NativeMoveThreshold/curl/min0
+    lr308_native_linux_test.go:204: LR308 family=curl arm=min0 rawB=39134185 actualB=13150338 hotB=8632799 warmB=0 coldB=2396690 hotLogical=22534948 coldLogical=11909487 writtenB=9579068 moved=0 rewritten=2 minPct=0 deferred=0 remainingRecords=0 remainingLogical=0 dictionaries=0 applyNS=5317779891 rawRows=98 deflateRows=828 nativeRows=925 queries=768 fullP95NS=46690 rangeP95NS=14752 fullCheckedCPU=12262000 rangeCheckedCPU=3799000 exact=true
+=== RUN   TestLR308NativeMoveThreshold/curl/raw
+    lr308_native_linux_test.go:204: LR308 family=curl arm=raw rawB=39134185 actualB=39134185 hotB=37013607 warmB=0 coldB=0 hotLogical=0 coldLogical=0 writtenB=0 moved=0 rewritten=0 minPct=0 deferred=0 remainingRecords=0 remainingLogical=0 dictionaries=0 applyNS=0 rawRows=10904 deflateRows=0 nativeRows=0 queries=768 fullP95NS=47611 rangeP95NS=4217 fullCheckedCPU=10643000 rangeCheckedCPU=2093000 exact=true
+=== RUN   TestLR308NativeMoveThreshold/nginx
+=== RUN   TestLR308NativeMoveThreshold/nginx/raw-alias
+    lr308_native_linux_test.go:204: LR308 family=nginx arm=raw-alias rawB=8693549 actualB=8693549 hotB=8469286 warmB=0 coldB=0 hotLogical=0 coldLogical=0 writtenB=0 moved=0 rewritten=0 minPct=0 deferred=0 remainingRecords=0 remainingLogical=0 dictionaries=0 applyNS=0 rawRows=1041 deflateRows=0 nativeRows=0 queries=768 fullP95NS=62914 rangeP95NS=4356 fullCheckedCPU=21652000 rangeCheckedCPU=1993000 exact=true
+=== RUN   TestLR308NativeMoveThreshold/nginx/min50
+    lr308_native_linux_test.go:204: LR308 family=nginx arm=min50 rawB=8693549 actualB=8693765 hotB=8469286 warmB=0 coldB=0 hotLogical=7386131 coldLogical=838679 writtenB=0 moved=0 rewritten=0 minPct=50 deferred=1 remainingRecords=15 remainingLogical=838679 dictionaries=0 applyNS=5364981 rawRows=1041 deflateRows=0 nativeRows=0 queries=768 fullP95NS=75593 rangeP95NS=7531 fullCheckedCPU=20854000 rangeCheckedCPU=2821000 exact=true
+=== RUN   TestLR308NativeMoveThreshold/nginx/min25
+    lr308_native_linux_test.go:204: LR308 family=nginx arm=min25 rawB=8693549 actualB=8693765 hotB=8469286 warmB=0 coldB=0 hotLogical=7386131 coldLogical=838679 writtenB=0 moved=0 rewritten=0 minPct=25 deferred=1 remainingRecords=15 remainingLogical=838679 dictionaries=0 applyNS=4866696 rawRows=1041 deflateRows=0 nativeRows=0 queries=768 fullP95NS=59890 rangeP95NS=3636 fullCheckedCPU=19928000 rangeCheckedCPU=1773000 exact=true
+=== RUN   TestLR308NativeMoveThreshold/nginx/min10
+    lr308_native_linux_test.go:204: LR308 family=nginx arm=min10 rawB=8693549 actualB=2037298 hotB=1667943 warmB=0 coldB=144860 hotLogical=7386131 coldLogical=838679 writtenB=1812803 moved=0 rewritten=1 minPct=10 deferred=0 remainingRecords=0 remainingLogical=0 dictionaries=0 applyNS=607946588 rawRows=5 deflateRows=1022 nativeRows=14 queries=768 fullP95NS=103926 rangeP95NS=14922 fullCheckedCPU=29417000 rangeCheckedCPU=3151000 exact=true
+=== RUN   TestLR308NativeMoveThreshold/nginx/min0
+    lr308_native_linux_test.go:204: LR308 family=nginx arm=min0 rawB=8693549 actualB=2037298 hotB=1667943 warmB=0 coldB=144860 hotLogical=7386131 coldLogical=838679 writtenB=1812803 moved=0 rewritten=1 minPct=0 deferred=0 remainingRecords=0 remainingLogical=0 dictionaries=0 applyNS=531672620 rawRows=5 deflateRows=1022 nativeRows=14 queries=768 fullP95NS=89974 rangeP95NS=14332 fullCheckedCPU=29542000 rangeCheckedCPU=3372000 exact=true
+=== RUN   TestLR308NativeMoveThreshold/nginx/raw
+    lr308_native_linux_test.go:204: LR308 family=nginx arm=raw rawB=8693549 actualB=8693549 hotB=8469286 warmB=0 coldB=0 hotLogical=0 coldLogical=0 writtenB=0 moved=0 rewritten=0 minPct=0 deferred=0 remainingRecords=0 remainingLogical=0 dictionaries=0 applyNS=0 rawRows=1041 deflateRows=0 nativeRows=0 queries=768 fullP95NS=60210 rangeP95NS=5679 fullCheckedCPU=22773000 rangeCheckedCPU=2261000 exact=true
+=== RUN   TestLR308NativeMoveThreshold/jq
+=== RUN   TestLR308NativeMoveThreshold/jq/raw-alias
+    lr308_native_linux_test.go:204: LR308 family=jq arm=raw-alias rawB=6716534 actualB=6716534 hotB=6505228 warmB=0 coldB=0 hotLogical=0 coldLogical=0 writtenB=0 moved=0 rewritten=0 minPct=0 deferred=0 remainingRecords=0 remainingLogical=0 dictionaries=0 applyNS=0 rawRows=1171 deflateRows=0 nativeRows=0 queries=768 fullP95NS=15353 rangeP95NS=2283 fullCheckedCPU=7403000 rangeCheckedCPU=1136000 exact=true
+=== RUN   TestLR308NativeMoveThreshold/jq/min50
+    lr308_native_linux_test.go:204: LR308 family=jq arm=min50 rawB=6716534 actualB=6716750 hotB=6505228 warmB=0 coldB=0 hotLogical=4692476 coldLogical=1539170 writtenB=0 moved=0 rewritten=0 minPct=50 deferred=1 remainingRecords=179 remainingLogical=1539170 dictionaries=0 applyNS=4765945 rawRows=1171 deflateRows=0 nativeRows=0 queries=768 fullP95NS=25458 rangeP95NS=2404 fullCheckedCPU=8959000 rangeCheckedCPU=1162000 exact=true
+=== RUN   TestLR308NativeMoveThreshold/jq/min25
+    lr308_native_linux_test.go:204: LR308 family=jq arm=min25 rawB=6716534 actualB=3242677 hotB=2588276 warmB=0 coldB=442824 hotLogical=4692476 coldLogical=1539170 writtenB=1612622 moved=0 rewritten=1 minPct=25 deferred=0 remainingRecords=0 remainingLogical=0 dictionaries=0 applyNS=743809356 rawRows=35 deflateRows=196 nativeRows=70 queries=768 fullP95NS=20240 rangeP95NS=5438 fullCheckedCPU=11235000 rangeCheckedCPU=1535000 exact=true
+=== RUN   TestLR308NativeMoveThreshold/jq/min10
+    lr308_native_linux_test.go:204: LR308 family=jq arm=min10 rawB=6716534 actualB=3242677 hotB=2588276 warmB=0 coldB=442824 hotLogical=4692476 coldLogical=1539170 writtenB=1612622 moved=0 rewritten=1 minPct=10 deferred=0 remainingRecords=0 remainingLogical=0 dictionaries=0 applyNS=686955740 rawRows=35 deflateRows=196 nativeRows=70 queries=768 fullP95NS=18938 rangeP95NS=3435 fullCheckedCPU=10824000 rangeCheckedCPU=1561000 exact=true
+=== RUN   TestLR308NativeMoveThreshold/jq/min0
+    lr308_native_linux_test.go:204: LR308 family=jq arm=min0 rawB=6716534 actualB=3242677 hotB=2588276 warmB=0 coldB=442824 hotLogical=4692476 coldLogical=1539170 writtenB=1612622 moved=0 rewritten=1 minPct=0 deferred=0 remainingRecords=0 remainingLogical=0 dictionaries=0 applyNS=727619249 rawRows=35 deflateRows=196 nativeRows=70 queries=768 fullP95NS=26670 rangeP95NS=7401 fullCheckedCPU=12070000 rangeCheckedCPU=1632000 exact=true
+=== RUN   TestLR308NativeMoveThreshold/jq/raw
+    lr308_native_linux_test.go:204: LR308 family=jq arm=raw rawB=6716534 actualB=6716534 hotB=6505228 warmB=0 coldB=0 hotLogical=0 coldLogical=0 writtenB=0 moved=0 rewritten=0 minPct=0 deferred=0 remainingRecords=0 remainingLogical=0 dictionaries=0 applyNS=0 rawRows=1171 deflateRows=0 nativeRows=0 queries=768 fullP95NS=14823 rangeP95NS=2304 fullCheckedCPU=7273000 rangeCheckedCPU=1139000 exact=true
+--- PASS: TestLR308NativeMoveThreshold (62.97s)
+    --- PASS: TestLR308NativeMoveThreshold/curl (57.29s)
+        --- PASS: TestLR308NativeMoveThreshold/curl/raw-alias (5.06s)
+        --- PASS: TestLR308NativeMoveThreshold/curl/min50 (5.74s)
+        --- PASS: TestLR308NativeMoveThreshold/curl/min25 (11.76s)
+        --- PASS: TestLR308NativeMoveThreshold/curl/min10 (11.43s)
+        --- PASS: TestLR308NativeMoveThreshold/curl/min0 (11.48s)
+        --- PASS: TestLR308NativeMoveThreshold/curl/raw (5.13s)
+    --- PASS: TestLR308NativeMoveThreshold/nginx (2.35s)
+        --- PASS: TestLR308NativeMoveThreshold/nginx/raw-alias (0.13s)
+        --- PASS: TestLR308NativeMoveThreshold/nginx/min50 (0.15s)
+        --- PASS: TestLR308NativeMoveThreshold/nginx/min25 (0.14s)
+        --- PASS: TestLR308NativeMoveThreshold/nginx/min10 (0.81s)
+        --- PASS: TestLR308NativeMoveThreshold/nginx/min0 (0.74s)
+        --- PASS: TestLR308NativeMoveThreshold/nginx/raw (0.12s)
+    --- PASS: TestLR308NativeMoveThreshold/jq (3.33s)
+        --- PASS: TestLR308NativeMoveThreshold/jq/raw-alias (0.10s)
+        --- PASS: TestLR308NativeMoveThreshold/jq/min50 (0.11s)
+        --- PASS: TestLR308NativeMoveThreshold/jq/min25 (0.96s)
+        --- PASS: TestLR308NativeMoveThreshold/jq/min10 (0.90s)
+        --- PASS: TestLR308NativeMoveThreshold/jq/min0 (0.94s)
+        --- PASS: TestLR308NativeMoveThreshold/jq/raw (0.10s)
+PASS
