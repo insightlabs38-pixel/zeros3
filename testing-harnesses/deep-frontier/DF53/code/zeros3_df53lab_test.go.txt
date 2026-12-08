@@ -83,4 +83,15 @@ func TestDF53OptLab(t *testing.T) {
 	b4Check(t, s, cur)
 	mustOK(t, s.Close())
 	b4Verify(t, dir, cur)
+	if os.Getenv("DF53_WARM") != "" { // a second pass on the reopened store: plan cache warm, nothing left to change
+		s, err := openStoreWith(dir, true, true, true)
+		mustOK(t, err)
+		c0, w0 := df53CPU(), time.Now()
+		rep, err := s.AuthorityOptimize(t.Context(), pol)
+		cpu, wall := df53CPU()-c0, time.Since(w0)
+		mustOK(t, err)
+		fmt.Printf("DF53WARM\tcpu=%.3f\twall=%.3f\tapplied=%d\tfailed=%d\toutcome=%s\n", cpu.Seconds(), wall.Seconds(), rep.Applied, rep.Failed, strings.ReplaceAll(df39Outcome(t, s), " ", "_"))
+		b4Check(t, s, cur)
+		mustOK(t, s.Close())
+	}
 }

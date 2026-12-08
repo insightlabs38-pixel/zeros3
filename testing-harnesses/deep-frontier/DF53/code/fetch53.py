@@ -13,12 +13,13 @@ SETS = {
           ("moment", ["2.%d.0" % i for i in range(20, 31)], 16 << 10),
           ("jquery", ["3.%d.%d" % v for v in ((0, 0), (1, 0), (1, 1), (2, 1), (3, 1), (4, 0), (4, 1), (5, 0), (5, 1), (6, 0), (7, 0), (7, 1))], 32 << 10)],
   # holdout (named in FROZEN.md before any fetch)
-  "holdout": [("three", ["0.%d.0" % i for i in range(150, 162)], 64 << 10),
+  "holdout": [("three", ["0.%d.0" % i for i in range(150, 162)], 64 << 10),  # build/ only (PREFIX)
               ("vue", ["2.6.%d" % i for i in range(5, 15)], 48 << 10),
               ("chart.js", ["3.%d.0" % i for i in range(3, 10)], 32 << 10),
               ("d3", ["7.%d.0" % i for i in range(0, 9)], 32 << 10),
               ("handlebars", ["4.%d.0" % i for i in range(1, 8)], 16 << 10)],
 }
+PREFIX = {"three": "build/"}
 def curl(url):
     return subprocess.run(["curl", "-fsSL", "--retry", "3", "--max-time", "600", url], stdout=subprocess.PIPE, check=True).stdout
 def tgz(pkg, ver):
@@ -34,6 +35,8 @@ for pkg, vers, minsize in SETS[WHICH]:
         with tarfile.open(fileobj=io.BytesIO(tgz(pkg, ver)), mode="r:gz") as t:
             for m in sorted(t.getmembers(), key=lambda m: m.name):
                 if not m.isfile() or m.size < minsize or m.size > (16 << 20):
+                    continue
+                if pkg in PREFIX and not m.name.split("/", 1)[-1].startswith(PREFIX[pkg]):
                     continue
                 b = t.extractfile(m).read(); h = hashlib.sha256(b).hexdigest()
                 p = d / "obj" / h[:2] / h; p.parent.mkdir(parents=True, exist_ok=True)
