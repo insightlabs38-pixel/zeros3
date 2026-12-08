@@ -27975,7 +27975,15 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// real S3 uses -- so they are checked first, ahead of the ordinary
 	// dispatch below, exactly the same way handlePutObject already checks
 	// for x-amz-copy-source before falling through to an ordinary PUT.
-	mpQuery, _ := url.ParseQuery(rawQuery)
+	mpQuery, qerr := url.ParseQuery(rawQuery)
+	if code, msg := refuseUnsupportedQuery(key, mpQuery, qerr); code != "" {
+		if r.Method == http.MethodHead {
+			writeS3ErrorStatusOnly(w, code)
+		} else {
+			writeS3Error(w, code, msg, rawPath)
+		}
+		return
+	}
 	_, hasUploads := mpQuery["uploads"]
 	_, hasLocation := mpQuery["location"]
 	_, hasDelete := mpQuery["delete"]
@@ -28027,6 +28035,68 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	default:
 		writeS3Error(w, "MethodNotAllowed", "unsupported operation for this path", rawPath)
 	}
+}
+
+// unsupportedObjectSubresources and unsupportedBucketSubresources are S3
+// subresource query parameters that select a different operation on the
+// same path and method (GetObjectTagging, DeleteObjectTagging,
+// PutObjectAcl, DeleteBucketCors, PutBucketVersioning, ListObjectVersions,
+// ...). ZeroS3 implements none of them. Dispatching on method and path
+// alone would silently reinterpret each as the plain object or bucket
+// operation: DELETE ?tagging deleted the object, PUT ?acl replaced its
+// bytes with the ACL document, DELETE ?cors deleted an empty bucket and
+// PUT ?versioning or ?object-lock reported success (DF55, F24-001's class).
+var unsupportedObjectSubresources = []string{
+	"acl", "attributes", "legal-hold", "renameObject", "restore",
+	"retention", "select", "select-type", "tagging", "torrent",
+}
+
+var unsupportedBucketSubresources = []string{
+	"accelerate", "acl", "analytics", "cors", "encryption", "intelligent-tiering",
+	"inventory", "lifecycle", "logging", "metadataConfiguration", "metadataTable",
+	"metrics", "notification", "object-lock", "ownershipControls", "policy",
+	"policyStatus", "publicAccessBlock", "replication", "requestPayment",
+	"session", "tagging", "versioning", "versions", "website",
+}
+
+// refuseUnsupportedQuery is checked before any bucket or object operation
+// dispatches, so a refused request never reads or mutates state. It returns
+// an S3 error code and message, or "" when the request may proceed.
+//
+// ZeroS3 keeps native history but not the S3 Versioning API (section 7c).
+// An object request naming a version is refused, never served from or
+// applied to the current object (F24-001: DELETE ?versionId=<old> deleted
+// the current object, permanently once history was pruned). The only
+// accepted value is a single "null", the version id of an object in an
+// unversioned bucket, which is the current object, exactly as
+// handleDeleteObjects treats it. An empty value is refused as AWS does. A
+// query that does not parse is refused rather than dispatched on the pairs
+// that did, since a malformed pair may be the one that names a version.
+func refuseUnsupportedQuery(key string, q url.Values, parseErr error) (code, msg string) {
+	if parseErr != nil {
+		return "InvalidArgument", "malformed query string: " + parseErr.Error()
+	}
+	names := unsupportedBucketSubresources
+	if key != "" {
+		names = unsupportedObjectSubresources
+		if vs, ok := q["versionId"]; ok {
+			if len(vs) != 1 || vs[0] != "null" {
+				return "InvalidArgument", "ZeroS3 does not support addressing a specific object version (versionId); history is read with `zeros3 versions` and restored with `zeros3 restore`"
+			}
+		}
+		// UploadPart and UploadPartCopy carry partNumber with uploadId;
+		// without one it is GetObject/HeadObject's part selector, which
+		// would otherwise be ignored and the whole object served.
+		if q.Has("partNumber") && !q.Has("uploadId") {
+			return "NotImplemented", "the \"partNumber\" selector without an uploadId is not supported by ZeroS3; the request was not applied"
+		}
+	}
+	for _, name := range names {
+		if _, ok := q[name]; ok {
+			return "NotImplemented", fmt.Sprintf("the %q subresource is not supported by ZeroS3; the request was not applied", name)
+		}
+	}
+	return "", ""
 }
 
 func (srv *Server) handleCreateBucket(w http.ResponseWriter, bucket string) {

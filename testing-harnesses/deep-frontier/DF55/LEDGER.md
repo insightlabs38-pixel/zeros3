@@ -7,3 +7,5 @@
 
 ## Milestones
 - 2026-12-08T08:02:16Z claim (lease until 2026-12-08T08:47:16Z)
+- 2026-12-08T08:06:10Z D55-V: F24-001 reproduces on DF54 dd7524ab via real signed requests (raw/dispatch/repro-df54-dd7524ab.txt): DELETE ?versionId=<never issued> -> 204, current deleted, gone after keep-versions-0 passes. Same class found in dispatch: DELETE ?tagging deletes object, PUT ?tagging replaces bytes with XML, DELETE /b?cors deletes empty bucket, PUT ?versioning -> 200. Batch DeleteObjects already refuses per-key VersionId; copy source already refuses versionId.
+- 2026-12-08T08:06:10Z D55-V implemented: refuseUnsupportedQuery before dispatch (malformed query 400, non-"null" versionId 400, unsupported subresources and partNumber-without-uploadId 501); tests TestDF55* (lease until 2026-12-08T08:51:10Z)
