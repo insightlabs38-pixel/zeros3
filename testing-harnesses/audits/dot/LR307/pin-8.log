@@ -1,0 +1,36 @@
+=== RUN   TestLR307NativeRawHotSelective
+=== RUN   TestLR307NativeRawHotSelective/curl
+=== RUN   TestLR307NativeRawHotSelective/curl/selective-raw-hot
+    lr307_native_linux_test.go:205: LR307 family=curl arm=selective-raw-hot rawB=39134913 actualB=29533886 hotB=25015596 warmB=0 coldB=2396690 hotRaw=9979 hotCompressed=0 hotLogical=22534948 coldLogical=11909487 writtenB=25961866 moved=0 rewritten=2 dictionaries=0 applyNS=4442575205 rawRows=9979 deflateRows=0 nativeRows=925 queries=768 fullP95NS=58968 rangeP95NS=9414 fullCheckedCPU=13458000 rangeCheckedCPU=3446000 exact=true
+=== RUN   TestLR307NativeRawHotSelective/curl/selective-cold
+    lr307_native_linux_test.go:205: LR307 family=curl arm=selective-cold rawB=39134913 actualB=13141111 hotB=8622800 warmB=0 coldB=2396690 hotRaw=98 hotCompressed=9893 hotLogical=22534948 coldLogical=11909487 writtenB=9569070 moved=0 rewritten=2 dictionaries=0 applyNS=5043910467 rawRows=98 deflateRows=828 nativeRows=925 queries=768 fullP95NS=45108 rangeP95NS=19019 fullCheckedCPU=11879000 rangeCheckedCPU=3782000 exact=true
+=== RUN   TestLR307NativeRawHotSelective/curl/raw
+    lr307_native_linux_test.go:205: LR307 family=curl arm=raw rawB=39134913 actualB=39134913 hotB=37013563 warmB=0 coldB=0 hotRaw=10904 hotCompressed=0 hotLogical=0 coldLogical=0 writtenB=0 moved=0 rewritten=0 dictionaries=0 applyNS=0 rawRows=10904 deflateRows=0 nativeRows=0 queries=768 fullP95NS=37806 rangeP95NS=6700 fullCheckedCPU=9174000 rangeCheckedCPU=2889000 exact=true
+=== RUN   TestLR307NativeRawHotSelective/nginx
+=== RUN   TestLR307NativeRawHotSelective/nginx/selective-raw-hot
+    lr307_native_linux_test.go:205: LR307 family=nginx arm=selective-raw-hot rawB=8693563 actualB=7998616 hotB=7629261 warmB=0 coldB=144860 hotRaw=1026 hotCompressed=0 hotLogical=7386131 coldLogical=838679 writtenB=7774121 moved=0 rewritten=1 dictionaries=0 applyNS=417677537 rawRows=1026 deflateRows=1 nativeRows=14 queries=768 fullP95NS=45478 rangeP95NS=5388 fullCheckedCPU=19606000 rangeCheckedCPU=2299000 exact=true
+=== RUN   TestLR307NativeRawHotSelective/nginx/selective-cold
+    lr307_native_linux_test.go:205: LR307 family=nginx arm=selective-cold rawB=8693563 actualB=2037312 hotB=1667957 warmB=0 coldB=144860 hotRaw=5 hotCompressed=1021 hotLogical=7386131 coldLogical=838679 writtenB=1812817 moved=0 rewritten=1 dictionaries=0 applyNS=513134709 rawRows=5 deflateRows=1022 nativeRows=14 queries=768 fullP95NS=112809 rangeP95NS=12910 fullCheckedCPU=36112000 rangeCheckedCPU=5447000 exact=true
+=== RUN   TestLR307NativeRawHotSelective/nginx/raw
+    lr307_native_linux_test.go:205: LR307 family=nginx arm=raw rawB=8693563 actualB=8693563 hotB=8469300 warmB=0 coldB=0 hotRaw=1041 hotCompressed=0 hotLogical=0 coldLogical=0 writtenB=0 moved=0 rewritten=0 dictionaries=0 applyNS=0 rawRows=1041 deflateRows=0 nativeRows=0 queries=768 fullP95NS=48012 rangeP95NS=6690 fullCheckedCPU=21569000 rangeCheckedCPU=2518000 exact=true
+=== RUN   TestLR307NativeRawHotSelective/jq
+=== RUN   TestLR307NativeRawHotSelective/jq/selective-raw-hot
+    lr307_native_linux_test.go:205: LR307 family=jq arm=selective-raw-hot rawB=6716525 actualB=5603245 hotB=4948865 warmB=0 coldB=442824 hotRaw=992 hotCompressed=0 hotLogical=4692476 coldLogical=1539170 writtenB=3973211 moved=0 rewritten=1 dictionaries=0 applyNS=743156911 rawRows=992 deflateRows=109 nativeRows=70 queries=768 fullP95NS=13821 rangeP95NS=2504 fullCheckedCPU=8277000 rangeCheckedCPU=1604000 exact=true
+=== RUN   TestLR307NativeRawHotSelective/jq/selective-cold
+    lr307_native_linux_test.go:205: LR307 family=jq arm=selective-cold rawB=6716525 actualB=3244200 hotB=2589799 warmB=0 coldB=442824 hotRaw=34 hotCompressed=960 hotLogical=4692476 coldLogical=1539170 writtenB=1614145 moved=0 rewritten=1 dictionaries=0 applyNS=708652404 rawRows=34 deflateRows=200 nativeRows=70 queries=768 fullP95NS=35904 rangeP95NS=6239 fullCheckedCPU=12325000 rangeCheckedCPU=1549000 exact=true
+=== RUN   TestLR307NativeRawHotSelective/jq/raw
+    lr307_native_linux_test.go:205: LR307 family=jq arm=raw rawB=6716525 actualB=6716525 hotB=6505219 warmB=0 coldB=0 hotRaw=1171 hotCompressed=0 hotLogical=0 coldLogical=0 writtenB=0 moved=0 rewritten=0 dictionaries=0 applyNS=0 rawRows=1171 deflateRows=0 nativeRows=0 queries=768 fullP95NS=15513 rangeP95NS=2544 fullCheckedCPU=7409000 rangeCheckedCPU=1289000 exact=true
+--- PASS: TestLR307NativeRawHotSelective (35.91s)
+    --- PASS: TestLR307NativeRawHotSelective/curl (32.08s)
+        --- PASS: TestLR307NativeRawHotSelective/curl/selective-raw-hot (10.19s)
+        --- PASS: TestLR307NativeRawHotSelective/curl/selective-cold (10.88s)
+        --- PASS: TestLR307NativeRawHotSelective/curl/raw (5.18s)
+    --- PASS: TestLR307NativeRawHotSelective/nginx (1.64s)
+        --- PASS: TestLR307NativeRawHotSelective/nginx/selective-raw-hot (0.57s)
+        --- PASS: TestLR307NativeRawHotSelective/nginx/selective-cold (0.72s)
+        --- PASS: TestLR307NativeRawHotSelective/nginx/raw (0.12s)
+    --- PASS: TestLR307NativeRawHotSelective/jq (2.18s)
+        --- PASS: TestLR307NativeRawHotSelective/jq/selective-raw-hot (0.94s)
+        --- PASS: TestLR307NativeRawHotSelective/jq/selective-cold (0.93s)
+        --- PASS: TestLR307NativeRawHotSelective/jq/raw (0.11s)
+PASS
