@@ -1,0 +1,15 @@
+=== RUN   TestLR321BoundedNativeComponents
+    storage_linux_test.go:98: LR321 lane=plain roots=64 logical=355812 full=116605 shared=0 maxDecoded=0 maxEncoded=0 coldWorst=14043 survivor=71132 survivorShared=0 encodeNS=143379722 exact=true
+    storage_linux_test.go:98: LR321 lane=shared roots=64 logical=355812 full=96306 shared=936 maxDecoded=1885 maxEncoded=872 coldWorst=14511 survivor=57554 survivorShared=936 encodeNS=132441624 exact=true
+    storage_linux_test.go:98: LR321 lane=global16 roots=64 logical=355812 full=96306 shared=936 maxDecoded=1885 maxEncoded=872 coldWorst=14511 survivor=57554 survivorShared=936 encodeNS=134285036 exact=true
+    storage_linux_test.go:98: LR321 lane=global64 roots=64 logical=355812 full=96306 shared=936 maxDecoded=1885 maxEncoded=872 coldWorst=14511 survivor=57554 survivorShared=936 encodeNS=134247009 exact=true
+    storage_linux_test.go:98: LR321 lane=cluster16 roots=64 logical=355812 full=106526 shared=2651 maxDecoded=1107 maxEncoded=552 coldWorst=14199 survivor=64830 survivorShared=2651 encodeNS=133158869 exact=true
+--- PASS: TestLR321BoundedNativeComponents (0.68s)
+=== RUN   TestLR321BoundedNativeComponents
+    storage_linux_test.go:98: LR321 lane=plain roots=64 logical=355812 full=116605 shared=0 maxDecoded=0 maxEncoded=0 coldWorst=14043 survivor=71132 survivorShared=0 encodeNS=147874552 exact=true
+    storage_linux_test.go:98: LR321 lane=shared roots=64 logical=355812 full=96306 shared=936 maxDecoded=1885 maxEncoded=872 coldWorst=14511 survivor=57554 survivorShared=936 encodeNS=137084776 exact=true
+    storage_linux_test.go:98: LR321 lane=global16 roots=64 logical=355812 full=96306 shared=936 maxDecoded=1885 maxEncoded=872 coldWorst=14511 survivor=57554 survivorShared=936 encodeNS=134698916 exact=true
+    storage_linux_test.go:98: LR321 lane=global64 roots=64 logical=355812 full=96306 shared=936 maxDecoded=1885 maxEncoded=872 coldWorst=14511 survivor=57554 survivorShared=936 encodeNS=133378781 exact=true
+    storage_linux_test.go:98: LR321 lane=cluster16 roots=64 logical=355812 full=106526 shared=2651 maxDecoded=1107 maxEncoded=552 coldWorst=14199 survivor=64830 survivorShared=2651 encodeNS=136020547 exact=true
+--- PASS: TestLR321BoundedNativeComponents (0.69s)
+PASS
