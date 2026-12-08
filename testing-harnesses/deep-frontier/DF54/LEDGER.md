@@ -15,3 +15,5 @@
 - 2026-12-08T06:24:42Z h54 R1-R7 PASS (raw/h54/rules.txt): maint CPU 0.423, auth bytes 1.0000, RSS 0.881, byte-time 1.055 (lease until 2026-12-08T07:09:42Z)
 - 2026-12-08T06:33:14Z dev14 matched lane (raw/dev/dev14-*.jsonl): maint CPU 173.1 vs 240.9; final engine dd7524ab = 8380f482 + source map
   line numbers only; fast PASS (raw/fast); root-qualify next (lease until 2026-12-08T07:18:14Z)
+- 2026-12-08T06:53:18Z root-qualify PASS on dd7524ab (git 9d2fd646; test binary 22025d3e, production b48d0d1d): 2322 = 2074 pass +
+  248 policy skip; +2 TestDF54*, none removed, no status change; costs refreshed (Q_UPDATE_COSTS=1); authority running (lease until 2026-12-08T07:38:18Z)
