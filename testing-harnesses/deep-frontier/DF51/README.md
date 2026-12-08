@@ -1,10 +1,11 @@
 # DF51 · Long-lived compression contexts and cold computational efficiency
 
 **Verdict: DF51_PARTIAL.** Three native first-pass mechanisms are adopted and confirmed on a fresh frozen
-holdout. The principal lifetime question has a measured negative answer: under DF47's live-cover contract,
+holdout (first cold pass 0.905x CPU, churn maintenance 0.862x, cold packs byte-identical). The principal lifetime question has a measured negative answer: under DF47's live-cover contract,
 no context-selection change tested makes cold dictionaries survive churn at an acceptable byte price. No
 format change, no persistence, no new retention.
-Engine `zeros3.go` `a9881da2…` (= frozen h51 candidate); DF50 `de677b0e…`.
+Engine `zeros3.go` `e240c249…` = frozen h51 candidate `a9881da2…` + a data-race fix found by the race lane
+(same output; post-holdout packs identical in 7/7 families); DF50 `de677b0e…`.
 [Design](DESIGN.md) · [Method](METHOD.md) · [Frozen rules](FROZEN.md) · [Ledger](LEDGER.md) · [Ideas](IDEAS.md) ·
 [Reproduce](REPRODUCE.md) · [Handoff](HANDOFF.md)
 
@@ -42,4 +43,13 @@ shared dictionary by design, so each refusal pays the exact live-cover pass (20%
 - Tests `TestDF51*`: reuse == fresh coding (incl. another block size), staged choices deterministic and within
   1% of full trials' actual stored bytes, LZRC golden digest = DF50. Mutants: 3 killed, 2 equivalent, 1 survived
   (kept-dictionary staging protection; coverage gap).
-- Fast PASS. Root-qualify, authority, race, static, compat: LEDGER.
+- Race lane attempt 1 on a9881da2 found a real data race in staged trials (two nil candidates shared one
+  codings list; identical bytes written). Fixed by keying codings by candidate index (e240c249); rerun clean.
+- At e240c249 (test binary `b09ae43d…`, production `71401617…`): fast PASS; strict root-qualify PASS 2307 =
+  2059 pass + 248 policy skip (+3 DF51 tests, none removed, no status change; costs and baseline refreshed);
+  authority PASS without acknowledgement: hook 1950 + 237, native 109 + 11; G1 ledger exit 0 (314
+  tests, 36 invariants); targeted race 66: 55 pass + 11 skip, 0 races; static PASS (gofmt, vet, stdlib only, imports unchanged,
+  reproducible build `472269e2…`, source maps, identity, 0 trailers). DF50 and DF51 binaries deep-verify each
+  other's cold LZRC stores; cross `repack -recompress` selected no pack, so cross-rewrite is not exercised.
+- NOT RUN: fuzz (no new parser or format), SIGKILL (no new durable state or publication boundary), full race,
+  multi-hour lab, remote/WAN and real cloud (remote paths unchanged).

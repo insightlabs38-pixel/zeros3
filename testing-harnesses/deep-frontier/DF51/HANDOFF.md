@@ -20,6 +20,11 @@ formats, retention, deletion. Upgrade cost: plan-cache producers O and P change 
   costs 2-27% first-pass bytes; the bounded hybrid seldom wins and loses the dead-first screen (1.03-1.80x CPU).
 - Proxy-ranked trials: shallow match finders do not make trials cheap (parse dominates).
 
+## Qualification debt
+Final engine e240c249 qualified (fast, root, authority + G1, targeted race, static). Mutant M6 (kept-dictionary
+protection in staging) survives: no fixture makes stage-0 and full rankings of a kept dictionary disagree.
+Cross-binary cold rewrite not exercised (compat). D47-I7 (TestDF35 test-only race) still open.
+
 ## Next discriminating experiments
 1. DF52 (format): region-scoped cold dictionaries (D51-I1) so one dead window retires a region, not the family;
    needs fence, old-reader refusal, repair and remote stub evidence. Measure keep survival over 8 epochs and

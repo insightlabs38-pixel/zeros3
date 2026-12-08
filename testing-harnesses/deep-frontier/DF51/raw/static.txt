@@ -1,0 +1,43 @@
+# DF51 static checks 2026-12-08T00:13:39Z at 5b51848022cbe03b8ba77fd7ec7125de9c12b968
+go: go version go1.27.0 linux/amd64
+zeros3.go sha256: e240c2497f73b294fac33b661842226c760f05e733b799ead4fe6c2ea3b76f56
+zeros3_df51_test.go sha256: b876bb9f0e6c5afeb7c5fb13b57b3d4949b802d0898edf9b22c5de2bf71694f6
+zeros3_df45_test.go sha256: bf6cb71951e50d9f2d1350b9fd332b1961dcab8af2384ac840cd7e0447398f0b
+== gofmt -l (root *.go)
+exit 0
+== go vet .
+exit 0
+== imports of zeros3.go (non-stdlib = contains a dot in first path element)
+non-stdlib count: 0
+/tmp/df50z.go:100160:12: pattern zeros3.go: no matching files found
+new imports vs DF50: bufio bytes cmp compress/flate compress/gzip container/heap container/list context crypto/hmac crypto/md5 crypto/rand crypto/sha1 crypto/sha256 crypto/sha3 crypto/sha512 crypto/subtle embed encoding encoding/base64 encoding/binary encoding/gob encoding/hex encoding/json encoding/xml errors flag fmt go/scanner go/token hash hash/adler32 hash/crc32 io io/fs iter log maps math math/bits math/rand math/rand/v2 net net/http net/url os os/signal path/filepath reflect runtime runtime/debug runtime/metrics slices sort strconv strings sync sync/atomic syscall time unicode/utf8 uuid 
+== cgo
+0
+== go.mod
+module zeros3
+
+go 1.27.0
+require lines: 0
+== CGO_ENABLED=0 go build -trimpath zeros3.go
+exit 0
+b1d2cbe839c83c3dfa88d3c0b1f4449e885910d80e8dc25a22fec9b5f0db2044
+size 31106543
+== scripts/reproducible_build.sh
+Go toolchain: go version go1.27.0 linux/amd64
+Building copy A (/tmp/tmp.jeQkLpB0pc/src-a) -> /tmp/tmp.jeQkLpB0pc/out-a/zeros3
+Building copy B (/tmp/tmp.jeQkLpB0pc/src-b) -> /tmp/tmp.jeQkLpB0pc/out-b/zeros3
+
+SHA-256 (copy A): 472269e204c9b9fa6a64d7a455a0f0fbdb3f00fdc620635e26010a219111b60c
+SHA-256 (copy B): 472269e204c9b9fa6a64d7a455a0f0fbdb3f00fdc620635e26010a219111b60c
+
+REPRODUCIBLE: both builds are byte-for-byte identical.
+exit 0
+== source map
+PASS: Source map in ../zeros3.go -- all 54 entries point at their claimed lines
+PASS: Test map in ../zeros3_test.go -- all 40 entries point at their claimed lines
+exit 0
+== scripts/check_identity.sh 75e1846b (DF51 range)
+identity ok: 17 commits in 75e1846b..HEAD by insightlabs38-pixel <insightlabs38@gmail.com>
+exit 0
+commits in range: 17
+trailers in range: 0

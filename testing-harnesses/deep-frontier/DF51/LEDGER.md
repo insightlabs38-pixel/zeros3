@@ -70,3 +70,19 @@
 - 2026-12-07T23:47:54Z root-qualify strict PASS on e240c249: 2307 = 2059 + 248, +3 DF51 tests vs DF50, none removed, no status change (raw/qual; test binary b09ae43d); costs and baseline refreshed; authority running. lease until 2026-12-08T00:32:54Z
 - 2026-12-07T23:58:05Z heartbeat (authority hook lane running on e240c249) lease until 2026-12-08T00:43:05Z
 - 2026-12-08T00:08:35Z authority run on e240c249 interrupted by this session's job time limit (exit 130: 1928 pass, 220 skip, 39 canceled, 0 failing; raw/authority-interrupted); resumed with the same identity and output. lease until 2026-12-08T00:53:35Z
+- 2026-12-08T00:14:41Z authority PASS on e240c249 without acknowledgement (resumed run): hook 1950 + 237 (332 fresh, 1855
+  reused from the same binary identity), native 109 + 11; G1 ledger exit 0, 314 tests, 36 invariants
+  (raw/authority). Static PASS (raw/static.txt, raw/static-imports.txt): gofmt, vet, stdlib only, import block
+  identical to DF50, CGO_ENABLED=0 -trimpath build, reproducible 472269e2, source and test maps, identity of 17
+  commits in 75e1846b..HEAD, 0 trailers. Compat (raw/compat, H51-perl): DF50 and DF51 binaries deep-verify
+  each other's cold LZRC stores (8/8 steps ok); the cross repack -recompress steps rewrote no pack (not
+  exercised).
+- Qualification at final source e240c249 (zeros3_df51_test.go b876bb9f; test binary b09ae43d, production
+  binary 71401617): fast PASS (raw/fast); root-qualify strict PASS 2307 = 2059 + 248 (raw/qual); authority
+  PASS (raw/authority); targeted race 66: 55 pass + 11 skip, 0 races (raw/race; TestDF35 excluded: D47-I7
+  test-only race, path unchanged); mutants raw/mutants.txt (on a9881da2; M5 pattern updated for e240c249).
+- NOT RUN: fuzz (no new parser, frame or format), SIGKILL (no new durable state or publication boundary; DF46/
+  DF47 kill tests pass in the root suite), full race, multi-hour lab, remote/WAN and real cloud (remote code
+  unchanged), cross-binary rewrite (above).
+- Duet at close: audit/df-f7-f14 50ec6ae2 (F24 close LIMITED), unchanged since claim; nothing imported.
+  main 2ac9caba untouched.
