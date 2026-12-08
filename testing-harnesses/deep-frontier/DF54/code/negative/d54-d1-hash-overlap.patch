@@ -1,0 +1,152 @@
+diff --git a/zeros3.go b/zeros3.go
+index c3d9a412..2dd7e3fa 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -88397,6 +88397,9 @@ func (c *authCountWriter) Write(p []byte) (int, error) { c.n += int64(len(p)); r
+ 
+ const authReadPiece = 256 << 10
+ 
++// authHashOverlap enables D54-D1 (tests compare both paths).
++var authHashOverlap = true
++
+ type authObjReader struct {
+ 	ctx   *authCtx
+ 	body  authBody
+@@ -88407,6 +88410,61 @@ type authObjReader struct {
+ 	want  [32]byte
+ 	buf   []byte
+ 	done  bool
++	hp    *authHashPipe // DF54: whole-read digest overlapped with the next piece (nil: inline)
++}
++
++// authHashPipe (D54-D1) moves the whole-read digest off the request's critical path: piece k is hashed by one
++// goroutine, in order, while piece k+1 is produced. Two buffers alternate, so a buffer is reused only after the
++// caller has asked for the following piece and its digest has finished. The proof is unchanged: every served byte
++// is hashed, and the read ends with errAuthMismatch instead of io.EOF unless the digest equals the record's.
++type authHashPipe struct {
++	in   chan []byte
++	done chan struct{}
++	bufs [2][]byte
++	slot int
++	pend int
++}
++
++func newAuthHashPipe(h hash.Hash) *authHashPipe {
++	p := &authHashPipe{in: make(chan []byte, 2), done: make(chan struct{}, 2)}
++	go func() {
++		for b := range p.in {
++			h.Write(b)
++			p.done <- struct{}{}
++		}
++	}()
++	return p
++}
++
++// buffer returns the next free buffer of n bytes: the older of the two outstanding digests (FIFO) has finished.
++func (p *authHashPipe) buffer(n int) []byte {
++	if p.pend == 2 {
++		<-p.done
++		p.pend--
++	}
++	b := p.bufs[p.slot]
++	if cap(b) < n {
++		b = make([]byte, n)
++		p.bufs[p.slot] = b
++	}
++	p.slot ^= 1
++	return b[:n]
++}
++
++func (p *authHashPipe) push(b []byte) { p.in <- b; p.pend++ }
++
++// drain waits for every outstanding digest.
++func (p *authHashPipe) drain() {
++	for ; p.pend > 0; p.pend-- {
++		<-p.done
++	}
++}
++
++func (p *authHashPipe) stop() {
++	if p.in != nil {
++		close(p.in)
++		p.in = nil
++	}
+ }
+ 
+ func (r *authObjReader) next() ([]byte, error) {
+@@ -88416,6 +88474,10 @@ func (r *authObjReader) next() ([]byte, error) {
+ 	if r.off > r.end {
+ 		r.done = true
+ 		if r.whole {
++			if r.hp != nil {
++				r.hp.drain()
++				r.hp.stop()
++			}
+ 			var got [32]byte
+ 			copy(got[:], r.h.Sum(nil))
+ 			if got != r.want {
+@@ -88428,11 +88490,16 @@ func (r *authObjReader) next() ([]byte, error) {
+ 	if pf, ok := r.body.(authPrefetcher); ok {
+ 		pf.prefetch(r.off, min(2*authReadPiece, r.end+1-r.off)) // this step and the next
+ 	}
+-	if cap(r.buf) < n {
+-		// n only shrinks after the first piece, so a short range allocates what it returns, not a whole piece.
+-		r.buf = make([]byte, n)
++	var buf []byte
++	if r.hp != nil {
++		buf = r.hp.buffer(n)
++	} else {
++		if cap(r.buf) < n {
++			// n only shrinks after the first piece, so a short range allocates what it returns, not a whole piece.
++			r.buf = make([]byte, n)
++		}
++		buf = r.buf[:n]
+ 	}
+-	buf := r.buf[:n]
+ 	if k, err := r.body.ReadAt(buf, r.off); k != n {
+ 		if err == nil || err == io.EOF {
+ 			err = fmt.Errorf("%w: short read", errAuthMismatch)
+@@ -88440,13 +88507,20 @@ func (r *authObjReader) next() ([]byte, error) {
+ 		return nil, err
+ 	}
+ 	r.off += int64(n)
+-	if r.whole {
++	if r.hp != nil {
++		r.hp.push(buf)
++	} else if r.whole {
+ 		r.h.Write(buf)
+ 	}
+ 	return buf, nil
+ }
+ 
+-func (r *authObjReader) close() { r.ctx.close() }
++func (r *authObjReader) close() {
++	if r.hp != nil {
++		r.hp.stop() // the goroutine finishes queued pieces (at most two) and exits
++	}
++	r.ctx.close()
++}
+ 
+ // authOpenReader serves a manifest's bytes from its committed body record.
+ // (nil, nil) means the content has no record. Errors before the first byte let
+@@ -88523,6 +88597,9 @@ func (s *Store) authOpenServed(man manifestV1, tag [32]byte, rng byteRange) (obj
+ 		wb.reqEnd = rng.end + 1 // frames the request covers whole are reconstructed and digest-checked
+ 	}
+ 	rd := &authObjReader{ctx: ctx, body: body, off: rng.start, end: rng.end, whole: whole, h: sha256.New(), want: sha}
++	if whole && ctx.prefetch && authHashOverlap && rng.end-rng.start+1 > authReadPiece {
++		rd.hp = newAuthHashPipe(rd.h)
++	}
+ 	first, err := rd.next()
+ 	if err != nil && err != io.EOF {
+ 		rd.close()
+@@ -100354,7 +100431,9 @@ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (Opti
+ 	}
+ 	if g.pc != nil {
+ 		g.saveReadTab()
+-		g.pc.finish(g.pol.Bucket == "" && g.pol.Prefix == "" && g.pol.MaxTargets == 0 && g.deferred == 0)
++		// DF54 (D54-D2): a family-scoped slice (pol.scopes, DF27) is scoped like Bucket/Prefix: it cannot tell
++		// dead entries from other families' live ones, so it is never complete.
++		g.pc.finish(g.pol.Bucket == "" && g.pol.Prefix == "" && len(g.pol.scopes) == 0 && g.pol.MaxTargets == 0 && g.deferred == 0)
+ 		st := g.pc.st
+ 		rep.Reuse = &st
+ 	}

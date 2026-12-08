@@ -1,0 +1,6 @@
+host: 4 vCPU, 15 GiB RAM, 6.18.44-fc-v1362, filesystem ext4; Go 1.27.0
+zeros3 base binary sha256 ebf2db9877542984 (engine 2be3f56d)
+rustfs 1.0.6 rustfs-linux-x86_64-gnu-latest.zip sha256 4f0bf3fecbe861467427ff506aee22c302cfd5ac8b7dcbde71714f8e5e680dea (= DF28 pin; binary 250be6671ba447e9); Apache-2.0; github.com/rustfs/rustfs release 1.0.6
+restic 0.17.3 restic_0.17.3_linux_amd64.bz2 sha256 5097faeda6aa13167aae6e36efdba636637f8741fed89bbf015678334632d4d3 (matches the release SHA256SUMS and DF28); BSD-2
+corpus: DF20/fetch.py (all hashes checked against DF20/fixtures.tsv)
+MinIO: NOT RUN (DF28: binaries return HTTP 410). borg/zstd CLI: not installed, NOT RUN.

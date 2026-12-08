@@ -40892,6 +40892,9 @@ func (r *maintRunner) passWith(ctx context.Context, scheduled bool) {
 	opt.reuse = scheduled
 	rep, err := r.s.maintainOnline(ctx, opt)
 	if q := r.sched; q != nil && err == nil {
+		if rep.ManifestsDeleted > 0 || rep.AuthBodiesDeleted > 0 {
+			q.sweepDue()
+		}
 		q.release(func(sha [32]byte) (bool, error) {
 			rec, err := r.s.authLoad(sha)
 			return rec == nil && err == nil, err
@@ -41336,6 +41339,7 @@ type OptSchedStatus struct {
 	Failures       uint64          `json:"failures"`
 	SpaceDeferred  uint64          `json:"space_deferred"`     // slices skipped at the free-space floor
 	Overflows      uint64          `json:"overflows"`          // dirty-table collapses into the whole store
+	Sweeps         uint64          `json:"sweeps,omitempty"`   // DF54: whole-store slices made due by a pass that removed contents
 	Blocked        int             `json:"blocked,omitempty"`  // DF41: outside records holding back a plan
 	Released       uint64          `json:"released,omitempty"` // DF41: families made due again when collection removed them
 	MaxWaited      float64         `json:"max_waited_seconds"`
@@ -41368,6 +41372,21 @@ func newOptSched(pol OptimizePolicy, settle, maxDelay time.Duration, duty int) *
 }
 
 // wake makes the runner recompute when the next slice is due.
+// sweepDue (D54-D3) makes the whole store due after a pass that removed contents (manifests or authority
+// bodies). Family slices are scoped and never evict another family's plan-cache entries (D54-D2), so the
+// entries of removed contents are evicted by the next complete pass: this whole-store slice, which looks up
+// every live content's analysis (cheap when warm) and evicts the entries it did not use.
+func (q *optSched) sweepDue() {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	if q.all == nil {
+		now := q.now()
+		q.all = &optFamily{first: now, last: now}
+		q.st.Sweeps++
+		q.wake()
+	}
+}
+
 func (q *optSched) wake() {
 	select {
 	case q.poke <- struct{}{}:
@@ -100354,7 +100373,9 @@ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (Opti
 	}
 	if g.pc != nil {
 		g.saveReadTab()
-		g.pc.finish(g.pol.Bucket == "" && g.pol.Prefix == "" && g.pol.MaxTargets == 0 && g.deferred == 0)
+		// DF54 (D54-D2): a family-scoped slice (pol.scopes, DF27) is scoped like Bucket/Prefix: it cannot tell
+		// dead entries from other families' live ones, so it is never complete.
+		g.pc.finish(g.pol.Bucket == "" && g.pol.Prefix == "" && len(g.pol.scopes) == 0 && g.pol.MaxTargets == 0 && g.deferred == 0)
 		st := g.pc.st
 		rep.Reuse = &st
 	}
@@ -100606,7 +100627,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "a5575e0c6d8cd3065dce22f0e005ce3f172321fd840d1dfc99c0954e10fd7a83"
+const rgProducerSource = "c22f6d1267bed3ca14f0e687efc1620e94c58f5b3ef8c3d82e45f5f79e7e5b54"
 
 // END rgProducerSource
 
