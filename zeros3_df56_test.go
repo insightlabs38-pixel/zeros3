@@ -642,9 +642,13 @@ func df56Child(t *testing.T, dir string) {
 			syscall.Kill(os.Getpid(), syscall.SIGKILL)
 		}
 	}
+	var nAcks atomic.Int64
 	rec := func(kind, key, st string) {
 		if _, err := fmt.Fprintf(acks, "%s %s %s\n", kind, key, st); err != nil {
 			panic(err)
+		}
+		if kind == "A" {
+			nAcks.Add(1)
 		}
 	}
 	var wg sync.WaitGroup
@@ -672,7 +676,10 @@ func df56Child(t *testing.T, dir string) {
 			}
 		}()
 	}
-	go func() { // a seal now and then, as maintenance does
+	go func() { // a seal now and then, as maintenance does, once acknowledged state exists
+		for nAcks.Load() < 60 {
+			time.Sleep(time.Millisecond)
+		}
 		for {
 			time.Sleep(20 * time.Millisecond)
 			s.sealSegments()
