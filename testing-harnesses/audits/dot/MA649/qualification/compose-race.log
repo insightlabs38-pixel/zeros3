@@ -1,0 +1,8 @@
+=== RUN   TestMA649LiveOffloadOwnership
+    ma649_live_linux_test.go:95: MA649 live groups=24 packs=24 verified=25579665 current=6 history=18 snapshot=6 multipart=1 payloads=6 exact=true
+--- PASS: TestMA649LiveOffloadOwnership (2.23s)
+=== RUN   TestMA650VerifyFillsReopenedCacheAtPressure
+    ma650_verify_linux_test.go:59: MA650 real verify: duration=259.512054ms remote=12790400 before=20971520 cached=20178088 writes=777 evictions=169 exact=true
+--- PASS: TestMA650VerifyFillsReopenedCacheAtPressure (1.87s)
+PASS
+ok  	zeros3	5.133s
