@@ -1,0 +1,2 @@
+# MA678: capture exact native plan-cache frame geometry
+Generate each graph through stock DF55 on four independently acquired npm families. Verify cache-on graph equals cache-off and re-open every actual plan record through its native identity and CRC parser. Capture metadata/frames only into owned scratch for LR340; publish counts, exact hashes, reproduction and storage experiment evidence, not full corpus files. Bounds: at most 64 MiB of captured payload per family; no use of deployment or real-store data.
