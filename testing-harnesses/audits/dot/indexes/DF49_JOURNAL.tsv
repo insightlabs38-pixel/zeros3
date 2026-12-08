@@ -696,3 +696,5 @@ MA682	RUN_NEXT	Actual warm graph packed encoded reads, keep original loose cache
 MA682	MARGINAL_NATIVE_LOOKUP	96 exact warmed graphs, packed actual 16944/2976 reads; full graph alloc -1.7/-3.3pct, much smaller than raw-only speedup.
 MA683	TRACE_BLOCKED_ONLY	PTRACE_TRACEME denied on owned stock fixture; no elevated permissions requested. Independent source instrumentation continues.
 MA684	RUN_NEXT	Count real Go Chtimes callsites per warm plan and time test-only suppression controls without changing used-set correctness.
+MA684	STAMP_DEDUPE_HELD	128 exact warm graphs, 9904/1736 stamp attempts per 8 passes, zero repeats of successful keys; skipping all valid read stamps not robust speed.
+MA685	RUN_NEXT	Complete native optimize with real cache scan/finish timing and cache-off exact output gates.
