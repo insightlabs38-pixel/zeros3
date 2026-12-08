@@ -1,0 +1,4 @@
+=== RUN   TestLR338GroupsSignedAfterPrune
+    lr338_pricing_linux_test.go:272: LR338 mode=replan optimize_ns=609392707 keys=64 versions=93 deltas=31 graph=83b4d10b32acc4c585492a343b6269c700e594a8629155ce91ac51e13355eac4 moved=0 before=364544 disposable=925696 files=12 signed50us=930 signed95us=1981 pruned=29 pack_writes=1 survivors_delta=31 after=360448 disposable_after=925696 files_after=12 post50us=1146 post95us=1687 exact=true
+--- PASS: TestLR338GroupsSignedAfterPrune (1.39s)
+PASS

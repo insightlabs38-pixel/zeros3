@@ -1,0 +1,6 @@
+# LR339: the TypeBox timing win did not transfer to new npm families
+**Hold broader adoption.** The predeclared read price versus grouped archive ran twice each on fresh Babel and Svelte release files, with full npm SHA-512 and member SHA-256 receipts. All 288 signed ranges, 756 exact whole reads, 16 deep verifications and 156 actual history prunes passed.
+
+Babel's post-prune storage was unchanged (163,840 B), even though read pricing selected one delta instead of nine. Keeping history cost 200,704 instead of 167,936 B (+19.5%). After-prune signed medians were 983–1,036 µs with read pricing versus 860–1,048 µs on archive.
+
+Svelte's retained allocation dropped to 348,160–352,256 B versus 360,448 B (2.3–3.4%), while keeping history cost 413,696 instead of 364,544 B (+13.5%). Read pricing traded 31 deltas for one. Signed post-prune medians were 874–1,229 µs versus 1,025–1,146 µs, with clear overlap. The TypeBox timing win is therefore not general across these cohorts; smaller retained representations alone are not a read-latency proxy. Use actual retention workload and keep the previous no-preset verdict. This was engine-cold reopen against a warmable host filesystem, not a cold-device or WAN result.
