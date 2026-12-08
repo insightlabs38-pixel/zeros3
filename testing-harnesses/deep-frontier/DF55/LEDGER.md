@@ -101,3 +101,4 @@
   simulated crashes alive; no unsafe in zeros3.go; cause open (IDEAS Q55-1). R8 on final engine 7d13ee64 (binary 09168c9f, raw/r8):
   recall 4.78 s (0.056), restore 5.14 (0.060), verify -deep 4.02 (0.170), all checks exact: PASS. Earlier qual/authority evidence of
   engine a3d9dfa2 kept as raw/*-attempt2-engine-a3d9dfa2. Root-qualify attempt 3 next. (lease until 2026-12-08T11:56:49Z)
+- 2026-12-08T11:20:01Z heartbeat: root-qualify attempt 3 running on 7d13ee64; residual P3 heap fault once at ~150 (lease until 2026-12-08T12:05:01Z)
