@@ -69,3 +69,4 @@
   a9881da2 receipts kept as raw/*-a9881da2. root-qualify next. lease until 2026-12-08T00:22:45Z
 - 2026-12-07T23:47:54Z root-qualify strict PASS on e240c249: 2307 = 2059 + 248, +3 DF51 tests vs DF50, none removed, no status change (raw/qual; test binary b09ae43d); costs and baseline refreshed; authority running. lease until 2026-12-08T00:32:54Z
 - 2026-12-07T23:58:05Z heartbeat (authority hook lane running on e240c249) lease until 2026-12-08T00:43:05Z
+- 2026-12-08T00:08:35Z authority run on e240c249 interrupted by this session's job time limit (exit 130: 1928 pass, 220 skip, 39 canceled, 0 failing; raw/authority-interrupted); resumed with the same identity and output. lease until 2026-12-08T00:53:35Z
