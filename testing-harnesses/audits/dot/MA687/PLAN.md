@@ -1,0 +1,4 @@
+# MA687: use the real stock compiler stack map and separate executables
+The dynamic GC observation hook in MA686 can itself extend the graph's lifetime. Check the stock DF55 compiler's liveness map at AuthorityOptimize's exact forced-GC call, then compare the ordinary stock executable to a separately built variant with just runtime.KeepAlive(g) after ReadMemStats. No conditional diagnostic callback participates in either measured binary. Refresh the generated whole-source receipt of the owned candidate only; inspect per-kind metadata if any differs.
+
+Run warmed isolated TypeBox and Vue stores with exact identical planned selections and no option misses/writes. Report the heap field, not process peak RSS, and treat any difference as metric semantics rather than a memory regression. No proposed default collection change, and no work on real stores.

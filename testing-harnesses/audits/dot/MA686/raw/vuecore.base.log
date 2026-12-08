@@ -1,0 +1,13 @@
+=== RUN   TestMA686ReportHeapBoundary
+    ma686_heap_linux_test.go:97: MA686 mode=base rep=0 keys=4 elapsed_ns=52997268 force_ns=1279360 stats_ns=12509 heap=9949640 reported_mib=9 total_alloc=30945384 collections=5 pause_ns=388002 exact=true
+    ma686_heap_linux_test.go:97: MA686 mode=base rep=1 keys=4 elapsed_ns=46354100 force_ns=423746 stats_ns=13320 heap=9950248 reported_mib=9 total_alloc=30945112 collections=6 pause_ns=290857 exact=true
+    ma686_heap_linux_test.go:97: MA686 mode=base rep=2 keys=4 elapsed_ns=47831804 force_ns=663586 stats_ns=14422 heap=9950168 reported_mib=9 total_alloc=30944368 collections=6 pause_ns=368513 exact=true
+    ma686_heap_linux_test.go:97: MA686 mode=base rep=3 keys=4 elapsed_ns=46915870 force_ns=487071 stats_ns=10136 heap=9950280 reported_mib=9 total_alloc=30945112 collections=7 pause_ns=372418 exact=true
+--- PASS: TestMA686ReportHeapBoundary (1.44s)
+=== RUN   TestMA686ReportHeapBoundary
+    ma686_heap_linux_test.go:97: MA686 mode=base rep=0 keys=4 elapsed_ns=49840124 force_ns=472885 stats_ns=10416 heap=9957624 reported_mib=9 total_alloc=30946128 collections=5 pause_ns=315533 exact=true
+    ma686_heap_linux_test.go:97: MA686 mode=base rep=1 keys=4 elapsed_ns=48682086 force_ns=563846 stats_ns=9344 heap=9958504 reported_mib=9 total_alloc=30952584 collections=6 pause_ns=384290 exact=true
+    ma686_heap_linux_test.go:97: MA686 mode=base rep=2 keys=4 elapsed_ns=48716853 force_ns=892349 stats_ns=12508 heap=9955336 reported_mib=9 total_alloc=30952600 collections=6 pause_ns=392318 exact=true
+    ma686_heap_linux_test.go:97: MA686 mode=base rep=3 keys=4 elapsed_ns=48506962 force_ns=596084 stats_ns=13600 heap=9957368 reported_mib=9 total_alloc=30944800 collections=7 pause_ns=533360 exact=true
+--- PASS: TestMA686ReportHeapBoundary (1.30s)
+PASS
