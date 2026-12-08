@@ -707,3 +707,5 @@ MA688	RUN_NEXT	Migration-ready alternative exact MA675+MA679 composition, origin
 LR344	RUN_NEXT	Actual optimizer-retained native rows; checksum exact live bitmap binding to pack index, verify every retained byte and retired miss, charge physical metadata.
 MA688	QUALIFIED_MIGRATION_ALTERNATIVE	Exact MA675+MA679 audit stack, seven race gates vet/build; six specific producer IDs changed, retain MA675 for established warm.
 LR344	EXACT_LIVE_OVERLAY	24 ext4 cells, 3444 exact retained hits and 7440 retired misses; corrupt/mismatched masks rejected; physically charged overlay does not remove cohort split.
+LR345	GLOBAL_METADATA_WINS_SCOPED	24 exact matched ext4 pairs; separate per-segment sidecars never smaller and often replace more visibility bytes.
+LR346	INLINE_REWRITE_TRADE	48 exact scratch layouts; inline recovers density but full replacements write much more, in-place durability unqualified.
