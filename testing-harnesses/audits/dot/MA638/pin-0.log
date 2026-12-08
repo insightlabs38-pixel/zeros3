@@ -1,0 +1,43 @@
+=== RUN   TestMA638RemoteDiskPressure
+=== RUN   TestMA638RemoteDiskPressure/files-48/pressure-false
+    ma638_native_linux_test.go:59: MA638 profile files=48 pressure=false writes=384 evicted=0 scans=0 trackedVisits=0 unsettledVisits=0 putNS=26963588 scanNS=0 finalBytes=8847360 exact=true
+=== RUN   TestMA638RemoteDiskPressure/files-48/pressure-true
+    ma638_native_linux_test.go:59: MA638 profile files=48 pressure=true writes=384 evicted=385 scans=77 trackedVisits=3773 unsettledVisits=0 putNS=9744881 scanNS=1336971 finalBytes=962560 exact=true
+=== RUN   TestMA638RemoteDiskPressure/files-768/pressure-false
+    ma638_native_linux_test.go:59: MA638 profile files=768 pressure=false writes=384 evicted=0 scans=0 trackedVisits=0 unsettledVisits=0 putNS=6360593 scanNS=0 finalBytes=23592960 exact=true
+=== RUN   TestMA638RemoteDiskPressure/files-768/pressure-true
+    ma638_native_linux_test.go:59: MA638 profile files=768 pressure=true writes=384 evicted=385 scans=5 trackedVisits=3845 unsettledVisits=0 putNS=51978987 scanNS=3651710 finalBytes=15708160 exact=true
+--- PASS: TestMA638RemoteDiskPressure (0.48s)
+    --- PASS: TestMA638RemoteDiskPressure/files-48/pressure-false (0.05s)
+    --- PASS: TestMA638RemoteDiskPressure/files-48/pressure-true (0.03s)
+    --- PASS: TestMA638RemoteDiskPressure/files-768/pressure-false (0.06s)
+    --- PASS: TestMA638RemoteDiskPressure/files-768/pressure-true (0.33s)
+=== RUN   TestMA638RemoteDiskPressure
+=== RUN   TestMA638RemoteDiskPressure/files-48/pressure-false
+    ma638_native_linux_test.go:59: MA638 profile files=48 pressure=false writes=384 evicted=0 scans=0 trackedVisits=0 unsettledVisits=0 putNS=13648779 scanNS=0 finalBytes=8847360 exact=true
+=== RUN   TestMA638RemoteDiskPressure/files-48/pressure-true
+    ma638_native_linux_test.go:59: MA638 profile files=48 pressure=true writes=384 evicted=385 scans=77 trackedVisits=3773 unsettledVisits=0 putNS=7515568 scanNS=1385133 finalBytes=962560 exact=true
+=== RUN   TestMA638RemoteDiskPressure/files-768/pressure-false
+    ma638_native_linux_test.go:59: MA638 profile files=768 pressure=false writes=384 evicted=0 scans=0 trackedVisits=0 unsettledVisits=0 putNS=21076971 scanNS=0 finalBytes=23592960 exact=true
+=== RUN   TestMA638RemoteDiskPressure/files-768/pressure-true
+    ma638_native_linux_test.go:59: MA638 profile files=768 pressure=true writes=384 evicted=385 scans=5 trackedVisits=3845 unsettledVisits=0 putNS=11368128 scanNS=3200690 finalBytes=15708160 exact=true
+--- PASS: TestMA638RemoteDiskPressure (0.21s)
+    --- PASS: TestMA638RemoteDiskPressure/files-48/pressure-false (0.04s)
+    --- PASS: TestMA638RemoteDiskPressure/files-48/pressure-true (0.02s)
+    --- PASS: TestMA638RemoteDiskPressure/files-768/pressure-false (0.08s)
+    --- PASS: TestMA638RemoteDiskPressure/files-768/pressure-true (0.07s)
+=== RUN   TestMA638RemoteDiskPressure
+=== RUN   TestMA638RemoteDiskPressure/files-48/pressure-false
+    ma638_native_linux_test.go:59: MA638 profile files=48 pressure=false writes=384 evicted=0 scans=0 trackedVisits=0 unsettledVisits=0 putNS=5792328 scanNS=0 finalBytes=8847360 exact=true
+=== RUN   TestMA638RemoteDiskPressure/files-48/pressure-true
+    ma638_native_linux_test.go:59: MA638 profile files=48 pressure=true writes=384 evicted=385 scans=77 trackedVisits=3773 unsettledVisits=0 putNS=6967642 scanNS=1185467 finalBytes=962560 exact=true
+=== RUN   TestMA638RemoteDiskPressure/files-768/pressure-false
+    ma638_native_linux_test.go:59: MA638 profile files=768 pressure=false writes=384 evicted=0 scans=0 trackedVisits=0 unsettledVisits=0 putNS=5242962 scanNS=0 finalBytes=23592960 exact=true
+=== RUN   TestMA638RemoteDiskPressure/files-768/pressure-true
+    ma638_native_linux_test.go:59: MA638 profile files=768 pressure=true writes=384 evicted=385 scans=5 trackedVisits=3845 unsettledVisits=0 putNS=10454158 scanNS=2988770 finalBytes=15708160 exact=true
+--- PASS: TestMA638RemoteDiskPressure (0.17s)
+    --- PASS: TestMA638RemoteDiskPressure/files-48/pressure-false (0.02s)
+    --- PASS: TestMA638RemoteDiskPressure/files-48/pressure-true (0.02s)
+    --- PASS: TestMA638RemoteDiskPressure/files-768/pressure-false (0.06s)
+    --- PASS: TestMA638RemoteDiskPressure/files-768/pressure-true (0.07s)
+PASS
