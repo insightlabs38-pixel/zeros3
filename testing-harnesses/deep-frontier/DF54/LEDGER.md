@@ -9,3 +9,4 @@
 - 2026-12-08T05:38:56Z claim (lease until 2026-12-08T06:23:56Z)
 - 2026-12-08T05:43:16Z heartbeat: Phase A signed-S3 lane running (engine 2be3f56d, RustFS 1.0.6 gnu zip 4f0bf3fe, restic 0.17.3 5097faed) (lease until 2026-12-08T06:28:16Z)
 - 2026-12-08T05:53:44Z heartbeat: Phase A DF28 lane + 14-epoch lifecycle lane done (raw pending); attributing online maintenance (lease until 2026-12-08T06:38:44Z)
+- 2026-12-08T06:07:47Z heartbeat: candidate D54-D2 (scoped slices never complete for plan-cache eviction) screening; D54-D1 dropped (lease until 2026-12-08T06:52:47Z)
