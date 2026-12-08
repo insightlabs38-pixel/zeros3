@@ -1,0 +1,13 @@
+=== RUN   TestLR331RetentionClasses
+    lr331_linux_test.go:111: LR331 lane=plain roots=24 logical=636248 full=103393 shared=0 maxDecoded=0 maxEncoded=0 coldWorst=7881 survivor=51787 survivorShared=0 encodeNS=244800898 exact=true
+    lr331_linux_test.go:111: LR331 lane=mixed roots=24 logical=636248 full=64861 shared=34714 maxDecoded=65536 maxEncoded=10865 coldWorst=14111 survivor=50186 survivorShared=34714 encodeNS=369275381 exact=true
+    lr331_linux_test.go:111: LR331 lane=separated roots=24 logical=636248 full=102471 shared=1858 maxDecoded=2325 maxEncoded=706 coldWorst=7881 survivor=51379 survivorShared=979 encodeNS=253756975 exact=true
+    lr331_linux_test.go:111: LR331 lane=mixed-live-cover roots=24 logical=636248 full=64861 shared=34714 maxDecoded=65536 maxEncoded=10865 coldWorst=14111 survivor=50186 survivorShared=34714 encodeNS=200545467 exact=true
+--- PASS: TestLR331RetentionClasses (1.07s)
+=== RUN   TestLR331RetentionClasses
+    lr331_linux_test.go:111: LR331 lane=plain roots=24 logical=636248 full=103393 shared=0 maxDecoded=0 maxEncoded=0 coldWorst=7881 survivor=51787 survivorShared=0 encodeNS=214157397 exact=true
+    lr331_linux_test.go:111: LR331 lane=mixed roots=24 logical=636248 full=64861 shared=34714 maxDecoded=65536 maxEncoded=10865 coldWorst=14111 survivor=50186 survivorShared=34714 encodeNS=192539859 exact=true
+    lr331_linux_test.go:111: LR331 lane=separated roots=24 logical=636248 full=102471 shared=1858 maxDecoded=2325 maxEncoded=706 coldWorst=7881 survivor=51379 survivorShared=979 encodeNS=214866663 exact=true
+    lr331_linux_test.go:111: LR331 lane=mixed-live-cover roots=24 logical=636248 full=64861 shared=34714 maxDecoded=65536 maxEncoded=10865 coldWorst=14111 survivor=50186 survivorShared=34714 encodeNS=195637024 exact=true
+--- PASS: TestLR331RetentionClasses (0.82s)
+PASS

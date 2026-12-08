@@ -1,0 +1,5 @@
+# LR332: compare local-dictionary lifetime models to real native prune
+
+LR330 fixed local moderate dictionary gained encoded-root space on two of three real version pairs. LR331 separated current/history group ownership and showed that almost every shared chunk is already covered by a current root in its model, yet history expiry retained substantial shared overhead. The missing denominator is actual stock DF55 once the same histories expire.
+
+Run the exact F25 harness with the LR330 manifests, deep/maint/cold baseline and full exact replay. Append an owned prune-keep-zero gate, real cold repack with explicit <=99% live selection, and independent open + Verify with exact current payloads and no older versions. Separate pre/post native root payload and allocated pack blocks. Compare downselected lab group survivors as a representation model, not a hypothetical replacement to total allocated bytes. No native dictionary code or production storage action. Use the original F25 pinned harness plus this minimal test-only generator.

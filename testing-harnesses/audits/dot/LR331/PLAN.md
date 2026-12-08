@@ -1,0 +1,5 @@
+# LR331: compare group retention and component live cover
+
+LR330's fixed eight-root/64 KiB model beat native encoded root payload on two held-out changed-version families, but arbitrary deletion left most components pinned. Reuse exact opted non-delta roots, match SHA-256 to LR330 native-version manifests, and freeze a meaningful shadow: retain each key's actual latest version, drop all historical versions. Root identities with a current reference remain eligible if bytes version-share.
+
+Compare unchanged mixed grouping, group-separation by current vs historical, and mixed grouping with dictionary pieces eligible only if exact content covered by a retained current root. Same cap, cost accounting, native payload coding/decoding. Report raw storage tradeoff plus hypothetical survivor bytes and retained component charges; no physical reclaim or native DF47 proof. The exact chunk-live cover score is a possible constraint, not permission to expose data from deleted versions. Do not infer general applicability from a follow-up on the same input sets.

@@ -1,0 +1,3 @@
+# MA657: do actual signed demand reads expose MA656's sparse charge gap?
+
+MA656 stock DF55 ext4 pressure reveals 18–19% physical cap overshoot on synthetic sparse placements, while dense verified-stream fills already count conservatively. Use exact native signed 4 KiB ranges on six official release blobs (LR330 pin), 512 KiB / 2 MiB / 4 MiB disk caps, separately cold scatter and cluster. Compare ordinary default read-ahead to a demand-only diagnostic ablation; do not present the latter as a default workload. Settle all ahead work before independent st_blocks and compare exact reports, limits, bytes, writes and evictions. No public exposure or production fix in the attribution phase. Only revisit MA202 accounting with actual evidence on this later code path.

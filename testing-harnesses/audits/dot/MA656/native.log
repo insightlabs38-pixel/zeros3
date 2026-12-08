@@ -1,0 +1,81 @@
+=== RUN   TestMA656NativeSparseAndDensePressure
+=== RUN   TestMA656NativeSparseAndDensePressure/one-page-per-file/4
+    ma656_linux_test.go:66: MA656 mode=one-page-per-file cap=4194304 logical=3999648 physical=4997120 reopen=4997120 files=244 writes=319 evictions=75 exact=true
+=== RUN   TestMA656NativeSparseAndDensePressure/one-page-per-file/16
+    ma656_linux_test.go:66: MA656 mode=one-page-per-file cap=16777216 logical=15949416 physical=19927040 reopen=19927040 files=973 writes=1279 evictions=306 exact=true
+=== RUN   TestMA656NativeSparseAndDensePressure/one-page-per-file/64
+    ma656_linux_test.go:66: MA656 mode=one-page-per-file cap=67108864 logical=63715704 physical=79605760 reopen=79605760 files=3887 writes=5117 evictions=1230 exact=true
+=== RUN   TestMA656NativeSparseAndDensePressure/many-pages-per-file/4
+    ma656_linux_test.go:66: MA656 mode=many-pages-per-file cap=4194304 logical=3130872 physical=3141632 reopen=3141632 files=3 writes=319 evictions=2 exact=true
+=== RUN   TestMA656NativeSparseAndDensePressure/many-pages-per-file/16
+    ma656_linux_test.go:66: MA656 mode=many-pages-per-file cap=16777216 logical=14670840 physical=14721024 reopen=14721024 files=14 writes=1279 evictions=6 exact=true
+=== RUN   TestMA656NativeSparseAndDensePressure/many-pages-per-file/64
+    ma656_linux_test.go:66: MA656 mode=many-pages-per-file cap=67108864 logical=61847016 physical=62058496 reopen=62058496 files=59 writes=5117 evictions=21 exact=true
+=== RUN   TestMA656NativeSparseAndDensePressure/stride-four-pages/4
+    ma656_linux_test.go:66: MA656 mode=stride-four-pages cap=4194304 logical=3130872 physical=3911680 reopen=3911680 files=3 writes=319 evictions=2 exact=true
+=== RUN   TestMA656NativeSparseAndDensePressure/stride-four-pages/16
+    ma656_linux_test.go:66: MA656 mode=stride-four-pages cap=16777216 logical=14670840 physical=18329600 reopen=18329600 files=14 writes=1279 evictions=6 exact=true
+=== RUN   TestMA656NativeSparseAndDensePressure/stride-four-pages/64
+    ma656_linux_test.go:66: MA656 mode=stride-four-pages cap=67108864 logical=61847016 physical=77271040 reopen=77271040 files=59 writes=5117 evictions=21 exact=true
+--- PASS: TestMA656NativeSparseAndDensePressure (0.96s)
+    --- PASS: TestMA656NativeSparseAndDensePressure/one-page-per-file/4 (0.04s)
+    --- PASS: TestMA656NativeSparseAndDensePressure/one-page-per-file/16 (0.07s)
+    --- PASS: TestMA656NativeSparseAndDensePressure/one-page-per-file/64 (0.30s)
+    --- PASS: TestMA656NativeSparseAndDensePressure/many-pages-per-file/4 (0.01s)
+    --- PASS: TestMA656NativeSparseAndDensePressure/many-pages-per-file/16 (0.02s)
+    --- PASS: TestMA656NativeSparseAndDensePressure/many-pages-per-file/64 (0.42s)
+    --- PASS: TestMA656NativeSparseAndDensePressure/stride-four-pages/4 (0.01s)
+    --- PASS: TestMA656NativeSparseAndDensePressure/stride-four-pages/16 (0.02s)
+    --- PASS: TestMA656NativeSparseAndDensePressure/stride-four-pages/64 (0.08s)
+=== RUN   TestMA656NativeSignedVerifyPressure
+=== RUN   TestMA656NativeSignedVerifyPressure/4
+    ma656_linux_test.go:102: MA656 signed cap=4194304 charged=3852120 physical=3739648 files=24 writes=1577 evicts=21 remote=53369042 exact=true
+=== RUN   TestMA656NativeSignedVerifyPressure/16
+    ma656_linux_test.go:102: MA656 signed cap=16777216 charged=16408392 physical=16236544 files=24 writes=1577 evicts=8 remote=53369042 exact=true
+=== RUN   TestMA656NativeSignedVerifyPressure/64
+    ma656_linux_test.go:102: MA656 signed cap=67108864 charged=25850184 physical=25640960 files=24 writes=1577 evicts=0 remote=53369042 exact=true
+--- PASS: TestMA656NativeSignedVerifyPressure (4.96s)
+    --- PASS: TestMA656NativeSignedVerifyPressure/4 (2.33s)
+    --- PASS: TestMA656NativeSignedVerifyPressure/16 (1.32s)
+    --- PASS: TestMA656NativeSignedVerifyPressure/64 (1.31s)
+=== RUN   TestMA656NativeSparseAndDensePressure
+=== RUN   TestMA656NativeSparseAndDensePressure/one-page-per-file/4
+    ma656_linux_test.go:66: MA656 mode=one-page-per-file cap=4194304 logical=3999648 physical=4997120 reopen=4997120 files=244 writes=319 evictions=75 exact=true
+=== RUN   TestMA656NativeSparseAndDensePressure/one-page-per-file/16
+    ma656_linux_test.go:66: MA656 mode=one-page-per-file cap=16777216 logical=15949416 physical=19927040 reopen=19927040 files=973 writes=1279 evictions=306 exact=true
+=== RUN   TestMA656NativeSparseAndDensePressure/one-page-per-file/64
+    ma656_linux_test.go:66: MA656 mode=one-page-per-file cap=67108864 logical=63715704 physical=79605760 reopen=79605760 files=3887 writes=5117 evictions=1230 exact=true
+=== RUN   TestMA656NativeSparseAndDensePressure/many-pages-per-file/4
+    ma656_linux_test.go:66: MA656 mode=many-pages-per-file cap=4194304 logical=3130872 physical=3141632 reopen=3141632 files=3 writes=319 evictions=2 exact=true
+=== RUN   TestMA656NativeSparseAndDensePressure/many-pages-per-file/16
+    ma656_linux_test.go:66: MA656 mode=many-pages-per-file cap=16777216 logical=14670840 physical=14721024 reopen=14721024 files=14 writes=1279 evictions=6 exact=true
+=== RUN   TestMA656NativeSparseAndDensePressure/many-pages-per-file/64
+    ma656_linux_test.go:66: MA656 mode=many-pages-per-file cap=67108864 logical=61847016 physical=62058496 reopen=62058496 files=59 writes=5117 evictions=21 exact=true
+=== RUN   TestMA656NativeSparseAndDensePressure/stride-four-pages/4
+    ma656_linux_test.go:66: MA656 mode=stride-four-pages cap=4194304 logical=3130872 physical=3911680 reopen=3911680 files=3 writes=319 evictions=2 exact=true
+=== RUN   TestMA656NativeSparseAndDensePressure/stride-four-pages/16
+    ma656_linux_test.go:66: MA656 mode=stride-four-pages cap=16777216 logical=14670840 physical=18329600 reopen=18329600 files=14 writes=1279 evictions=6 exact=true
+=== RUN   TestMA656NativeSparseAndDensePressure/stride-four-pages/64
+    ma656_linux_test.go:66: MA656 mode=stride-four-pages cap=67108864 logical=61847016 physical=77271040 reopen=77271040 files=59 writes=5117 evictions=21 exact=true
+--- PASS: TestMA656NativeSparseAndDensePressure (0.64s)
+    --- PASS: TestMA656NativeSparseAndDensePressure/one-page-per-file/4 (0.01s)
+    --- PASS: TestMA656NativeSparseAndDensePressure/one-page-per-file/16 (0.07s)
+    --- PASS: TestMA656NativeSparseAndDensePressure/one-page-per-file/64 (0.32s)
+    --- PASS: TestMA656NativeSparseAndDensePressure/many-pages-per-file/4 (0.01s)
+    --- PASS: TestMA656NativeSparseAndDensePressure/many-pages-per-file/16 (0.02s)
+    --- PASS: TestMA656NativeSparseAndDensePressure/many-pages-per-file/64 (0.09s)
+    --- PASS: TestMA656NativeSparseAndDensePressure/stride-four-pages/4 (0.01s)
+    --- PASS: TestMA656NativeSparseAndDensePressure/stride-four-pages/16 (0.02s)
+    --- PASS: TestMA656NativeSparseAndDensePressure/stride-four-pages/64 (0.09s)
+=== RUN   TestMA656NativeSignedVerifyPressure
+=== RUN   TestMA656NativeSignedVerifyPressure/4
+    ma656_linux_test.go:102: MA656 signed cap=4194304 charged=3852120 physical=3739648 files=24 writes=1577 evicts=21 remote=53369042 exact=true
+=== RUN   TestMA656NativeSignedVerifyPressure/16
+    ma656_linux_test.go:102: MA656 signed cap=16777216 charged=16408392 physical=16236544 files=24 writes=1577 evicts=8 remote=53369042 exact=true
+=== RUN   TestMA656NativeSignedVerifyPressure/64
+    ma656_linux_test.go:102: MA656 signed cap=67108864 charged=25850184 physical=25640960 files=24 writes=1577 evicts=0 remote=53369042 exact=true
+--- PASS: TestMA656NativeSignedVerifyPressure (3.72s)
+    --- PASS: TestMA656NativeSignedVerifyPressure/4 (1.34s)
+    --- PASS: TestMA656NativeSignedVerifyPressure/16 (1.15s)
+    --- PASS: TestMA656NativeSignedVerifyPressure/64 (1.23s)
+PASS
