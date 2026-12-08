@@ -1,0 +1,40 @@
+=== RUN   TestMA627ApplyPaired
+=== RUN   TestMA627ApplyPaired/loose
+    ma627_apply_linux_test.go:178: MA627 shape=loose sample=0 cpuNS=128555000 wallNS=102028551 allocB=17537928 flush=14 packs=52 report=ab0f05cfe27914c0c42ef27f129f14076bf0699ef5f383eb8a79cf61f524d234 fileSet=c520da8143f80a96cabe7e4ae32ee0b29d638a29b6637ff7ce6f50e923727823
+=== RUN   TestMA627ApplyPaired/production
+    ma627_apply_linux_test.go:178: MA627 shape=production sample=0 cpuNS=105049000 wallNS=87857719 allocB=14400840 flush=8 packs=38 report=5e94f661ab3f59779eb807850c4e4a4268d8765bf478e23262719effeda100ad fileSet=10c5d4f46f513ffa649a99a863bbf9925890518c3b6aa0def931f13537329c39
+--- PASS: TestMA627ApplyPaired (0.63s)
+    --- PASS: TestMA627ApplyPaired/loose (0.33s)
+    --- PASS: TestMA627ApplyPaired/production (0.30s)
+=== RUN   TestMA628SecondGroupCutpoint
+=== RUN   TestMA628SecondGroupCutpoint/rebalance-published
+=== RUN   TestMA628SecondGroupCutpoint/before-pack-delete
+=== RUN   TestMA628SecondGroupCutpoint/pack-after-dir-sync
+--- PASS: TestMA628SecondGroupCutpoint (6.90s)
+    --- PASS: TestMA628SecondGroupCutpoint/rebalance-published (2.29s)
+    --- PASS: TestMA628SecondGroupCutpoint/before-pack-delete (2.38s)
+    --- PASS: TestMA628SecondGroupCutpoint/pack-after-dir-sync (2.23s)
+=== RUN   TestMA630StemResolverExact
+--- PASS: TestMA630StemResolverExact (1.24s)
+=== RUN   TestMA632ExactOwnedScanner
+=== RUN   TestMA632ExactOwnedScanner/loose
+=== RUN   TestMA632ExactOwnedScanner/production
+--- PASS: TestMA632ExactOwnedScanner (0.09s)
+    --- PASS: TestMA632ExactOwnedScanner/loose (0.06s)
+    --- PASS: TestMA632ExactOwnedScanner/production (0.03s)
+=== RUN   TestMA632CanonicalLegacyPartRoots
+--- PASS: TestMA632CanonicalLegacyPartRoots (0.01s)
+=== RUN   TestMA632ExactPromotedAuthority
+--- PASS: TestMA632ExactPromotedAuthority (1.95s)
+=== RUN   TestTierPolicy_HottestReferenceWins
+=== RUN   TestTierPolicy_HottestReferenceWins/current+history:_shared_hot,_history-only_cold
+=== RUN   TestTierPolicy_HottestReferenceWins/history+snapshot:_shared_warm
+=== RUN   TestTierPolicy_HottestReferenceWins/current_cold_by_prefix_+_snapshot_warm:_shared_warm
+=== RUN   TestTierPolicy_HottestReferenceWins/multipart+history:_shared_hot
+--- PASS: TestTierPolicy_HottestReferenceWins (0.48s)
+    --- PASS: TestTierPolicy_HottestReferenceWins/current+history:_shared_hot,_history-only_cold (0.11s)
+    --- PASS: TestTierPolicy_HottestReferenceWins/history+snapshot:_shared_warm (0.11s)
+    --- PASS: TestTierPolicy_HottestReferenceWins/current_cold_by_prefix_+_snapshot_warm:_shared_warm (0.12s)
+    --- PASS: TestTierPolicy_HottestReferenceWins/multipart+history:_shared_hot (0.14s)
+PASS
+ok  	zeros3	12.334s
