@@ -1,0 +1,7 @@
+# MA653: qualified independent DF55 reader bound
+
+**EFFECTIVE on measured small packs.** [Reader-only patch](reader-only-df55.patch), SHA-256 e4c82a5a5951921333684672110ee52029c4699ef9cce0aaa00e434c35911058. Clean applies to exact stock closed DF55 32b1e8b7d51b6054752a5f858e02a30b01f0fd28. Run Go 1.27.0 gofmt; pre-generation SHA-256 5ab11167df1cc6aba0c5e41bb0806dc2214ba6539cc12dd8ba5a576bcd3d4af8. Regenerate the producer guard, verify SHA-256 87c36b8dc750d91c279958473bd8bc33c64effcac36054fc64b533893aec6bd7 and run the guard again without update. Standalone binary f8a347653b039484d55bca50d8b1dd4fd6cd5d0074e56cb7489cb5cc0d27d9c9.
+
+Six focused tests, two targeted race checks, static vet and clean one-file build passed. Coverage includes actual legacy and v2 packed fixtures with 0/3/24 records, owned truncation rejection, unchanged caller abort behavior, signed-backend offload/read/recall, DF55 verified disk seeding and bounded native window scans. Native [A/A buffer attribution](RESULT.md) keeps 37–64% fewer allocation bytes in tested small shapes; large-pack read size unchanged. Don't ship combined record-bound variant based on these results; the timing is mixed.
+
+Independent patch, not silently composed into MA649. No format, API, authentication, or storage policy change. Full suite, provider latency and full-store throughput were not tested. Review against the next official closed release before applying upstream.

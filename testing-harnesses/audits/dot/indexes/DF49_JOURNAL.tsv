@@ -593,3 +593,4 @@ LR321	RUN_NEXT	From read-only F25 close, test bounded native LZRC components on 
 LR320	CLOSE_NO_DEFAULT	96 exact native verifies; mixed active writes -30–50% at matched traffic, but archives 1MiB pin0 +7.6% remote violates frozen gate. Preserve candidate; no default swap.
 MA653	FOCUSED_PASS	Six clean focused, guard, both pack formats, empty and abort, owned truncation and signed remote proof passed; race/build pending.
 MA654	RUN_NEXT	Per-worker proof scratch over independent reader-only source, no global pool. Native exact proof traffic and allocation vs A/A.
+MA653	DF55_PATCH_READY	Six focused/two race plus producer/vet/build; legacy and v2 0/3/24 cases and remote proofs exact. Small-reader only selected independently.

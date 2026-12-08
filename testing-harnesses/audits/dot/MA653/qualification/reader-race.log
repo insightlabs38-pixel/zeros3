@@ -1,0 +1,23 @@
+=== RUN   TestMA653WholePackReaderContracts
+=== RUN   TestMA653WholePackReaderContracts/legacy-false
+=== RUN   TestMA653WholePackReaderContracts/legacy-false/records-0
+=== RUN   TestMA653WholePackReaderContracts/legacy-false/records-3
+=== RUN   TestMA653WholePackReaderContracts/legacy-false/records-24
+=== RUN   TestMA653WholePackReaderContracts/legacy-true
+=== RUN   TestMA653WholePackReaderContracts/legacy-true/records-0
+=== RUN   TestMA653WholePackReaderContracts/legacy-true/records-3
+=== RUN   TestMA653WholePackReaderContracts/legacy-true/records-24
+--- PASS: TestMA653WholePackReaderContracts (3.08s)
+    --- PASS: TestMA653WholePackReaderContracts/legacy-false (1.41s)
+        --- PASS: TestMA653WholePackReaderContracts/legacy-false/records-0 (0.02s)
+        --- PASS: TestMA653WholePackReaderContracts/legacy-false/records-3 (0.17s)
+        --- PASS: TestMA653WholePackReaderContracts/legacy-false/records-24 (1.22s)
+    --- PASS: TestMA653WholePackReaderContracts/legacy-true (1.67s)
+        --- PASS: TestMA653WholePackReaderContracts/legacy-true/records-0 (0.01s)
+        --- PASS: TestMA653WholePackReaderContracts/legacy-true/records-3 (0.25s)
+        --- PASS: TestMA653WholePackReaderContracts/legacy-true/records-24 (1.38s)
+=== RUN   TestDF55DeepVerifySeedsDiskCache
+    zeros3_df55_remote_test.go:164: 6 packs, 6750426 bytes: 18 GETs (6875776 bytes), 434 disk hits
+--- PASS: TestDF55DeepVerifySeedsDiskCache (1.56s)
+PASS
+ok  	zeros3	5.665s
