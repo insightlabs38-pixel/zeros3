@@ -1,0 +1,25 @@
+=== RUN   TestMA615ExportNativeSeeds
+=== RUN   TestMA615ExportNativeSeeds/512
+=== RUN   TestMA615ExportNativeSeeds/512/loose
+    ma615_export_seed_linux_test.go:138: MA615 seed n=512 kind=loose exported
+=== RUN   TestMA615ExportNativeSeeds/512/arrival
+    ma615_export_seed_linux_test.go:138: MA615 seed n=512 kind=arrival exported
+=== RUN   TestMA615ExportNativeSeeds/512/stripe
+    ma615_export_seed_linux_test.go:138: MA615 seed n=512 kind=stripe exported
+=== RUN   TestMA615ExportNativeSeeds/4096
+=== RUN   TestMA615ExportNativeSeeds/4096/loose
+    ma615_export_seed_linux_test.go:138: MA615 seed n=4096 kind=loose exported
+=== RUN   TestMA615ExportNativeSeeds/4096/arrival
+    ma615_export_seed_linux_test.go:138: MA615 seed n=4096 kind=arrival exported
+=== RUN   TestMA615ExportNativeSeeds/4096/stripe
+    ma615_export_seed_linux_test.go:138: MA615 seed n=4096 kind=stripe exported
+--- PASS: TestMA615ExportNativeSeeds (2.64s)
+    --- PASS: TestMA615ExportNativeSeeds/512 (0.31s)
+        --- PASS: TestMA615ExportNativeSeeds/512/loose (0.09s)
+        --- PASS: TestMA615ExportNativeSeeds/512/arrival (0.08s)
+        --- PASS: TestMA615ExportNativeSeeds/512/stripe (0.07s)
+    --- PASS: TestMA615ExportNativeSeeds/4096 (2.33s)
+        --- PASS: TestMA615ExportNativeSeeds/4096/loose (0.56s)
+        --- PASS: TestMA615ExportNativeSeeds/4096/arrival (0.48s)
+        --- PASS: TestMA615ExportNativeSeeds/4096/stripe (0.78s)
+PASS
