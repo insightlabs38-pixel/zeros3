@@ -42,3 +42,4 @@
   changed, so root-qualify and authority rerun on the new identity (lease until 2026-12-08T02:47:00Z)
 - 2026-12-08T02:12:29Z root-qualify attempt 2 (test binary c43e3da9): 2066 + 248 + 1 fail, TestOrdinaryOpenUsesNamespaceCheckpoint (DF46 flake signature; 0/40 base and cand, raw/nsflake); resume with ack after authority (lease until 2026-12-08T02:57:29Z)
 - 2026-12-08T02:16:19Z container restart killed authority attempt 2 (no receipt); resuming root-qualify with ack, then authority again (lease until 2026-12-08T03:01:19Z)
+- 2026-12-08T02:35:22Z root-qualify resume PASS (c43e3da9): 2315 = 2067 + 248 with the acknowledged namespace flake; authority running (lease until 2026-12-08T03:20:22Z)
