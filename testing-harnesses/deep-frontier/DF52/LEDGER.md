@@ -13,3 +13,23 @@
 - 2026-12-08T01:12:44Z checkpoint: explicit per-store admission (new stores, repack -pack-format 2), estimates, migration crash matrix (15 SIGKILL cuts), remote stub format; engine b79f37c7 (lease until 2026-12-08T01:57:44Z)
 - 2026-12-08T01:18:43Z mutants 9/10 killed, M7 survivor killed by a new test; h52 holdout running (lease until 2026-12-08T02:03:43Z)
 - 2026-12-08T01:27:08Z h52 R1-R7 PASS (raw/h52/rules.txt); final qualification on engine b79f37c7 next (lease until 2026-12-08T02:12:08Z)
+
+## Decisions
+- D52-D1 adopt pack format 2 (16 B record header, index unchanged). Alternatives: header without any anchor
+  (12 B; loses cheap wrong-mapping detection and lost-record naming), index without digest (open would read
+  every record header), index v3 (locator generation and stub formats; deferred D52-I1).
+- D52-D2 fence at store creation + explicit `repack -pack-format 2`. Original hypothesis (lazy fence at the
+  first format 2 publication, as DF40) rejected by discovery run 1: G1 TestAuthorityEquivMaintenanceKeepsFormat.
+- D52-D3 old-binary tests keep their premise via ZEROS3_PACK_FORMAT=1 in df40LegacyForms and TestDF40Compat,
+  TestB9OldBinaryRefuses (same mechanism as their DF40 pins); TestDF52OldBuildRefuses covers format 2.
+- D52-D4 layout-premise test updates: FB07 header offsets, P1A header byte positions, DirectPack spec bytes
+  (now both formats), PhysicalAccounting framing per pack, DF18 run harness pack format (df52PackV2).
+- D52-D5 producer table regenerated (DF45/DF50 guard); source maps renumbered.
+
+## Evidence
+- Discovery runs (scratch, not qualification): root 2307 -> 11 fail + 1 unexpected skip on 5932a586, triaged above.
+- Dev d1 (raw/dev): synth 10k x 1 KiB alloc after maint 0.941, cold 0.935; D52-enc 0.996, D52-doc 0.988.
+- h52 (raw/h52/rules.txt): R1-R7 PASS. Fuzz FuzzDF52PackLayout 47k execs (dev run). Mutants raw/mutants*.txt.
+- TestDF52MigrationCrashMatrix: 15 real SIGKILL cuts (fence, record written, before/after sync, validated,
+  before publish, after rename, published, before source delete x2, deleted, repack done), all recover.
+- 2026-12-08T01:37:48Z fast PASS on b79f37c7; root-qualify running (lease until 2026-12-08T02:22:48Z)
