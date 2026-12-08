@@ -1,0 +1,33 @@
+=== RUN   TestMA615PairedExactRotation
+=== RUN   TestMA615PairedExactRotation/512/loose
+    ma615_pair_linux_test.go:66: MA615 n=512 kind=loose rep=0 reads=32768 marks=512 cpuNS=226497000 wallNS=226512311 allocB=95538872
+    ma615_pair_linux_test.go:66: MA615 n=512 kind=loose rep=1 reads=32768 marks=512 cpuNS=235691000 wallNS=235778341 allocB=95525064
+    ma615_pair_linux_test.go:66: MA615 n=512 kind=loose rep=2 reads=32768 marks=512 cpuNS=254143000 wallNS=254270726 allocB=95525448
+=== RUN   TestMA615PairedExactRotation/512/arrival
+    ma615_pair_linux_test.go:66: MA615 n=512 kind=arrival rep=0 reads=32768 marks=512 cpuNS=368096000 wallNS=400691589 allocB=95046480
+    ma615_pair_linux_test.go:66: MA615 n=512 kind=arrival rep=1 reads=32768 marks=512 cpuNS=142313000 wallNS=142324974 allocB=95045432
+    ma615_pair_linux_test.go:66: MA615 n=512 kind=arrival rep=2 reads=32768 marks=512 cpuNS=136210000 wallNS=136289783 allocB=95045464
+=== RUN   TestMA615PairedExactRotation/512/stripe
+    ma615_pair_linux_test.go:66: MA615 n=512 kind=stripe rep=0 reads=32768 marks=512 cpuNS=129612000 wallNS=129645042 allocB=95680568
+    ma615_pair_linux_test.go:66: MA615 n=512 kind=stripe rep=1 reads=32768 marks=512 cpuNS=177556000 wallNS=177629666 allocB=95680832
+    ma615_pair_linux_test.go:66: MA615 n=512 kind=stripe rep=2 reads=32768 marks=512 cpuNS=136751000 wallNS=136790564 allocB=95680480
+=== RUN   TestMA615PairedExactRotation/4096/loose
+    ma615_pair_linux_test.go:66: MA615 n=4096 kind=loose rep=0 reads=131072 marks=256 cpuNS=1301201000 wallNS=1319606312 allocB=346327848
+    ma615_pair_linux_test.go:66: MA615 n=4096 kind=loose rep=1 reads=131072 marks=256 cpuNS=1051091000 wallNS=1051140814 allocB=346327296
+    ma615_pair_linux_test.go:66: MA615 n=4096 kind=loose rep=2 reads=131072 marks=256 cpuNS=1134239000 wallNS=1145085037 allocB=346319056
+=== RUN   TestMA615PairedExactRotation/4096/arrival
+    ma615_pair_linux_test.go:66: MA615 n=4096 kind=arrival rep=0 reads=131072 marks=256 cpuNS=544412000 wallNS=544429877 allocB=350187152
+    ma615_pair_linux_test.go:66: MA615 n=4096 kind=arrival rep=1 reads=131072 marks=256 cpuNS=551059000 wallNS=559471773 allocB=350195360
+    ma615_pair_linux_test.go:66: MA615 n=4096 kind=arrival rep=2 reads=131072 marks=256 cpuNS=504247000 wallNS=504270199 allocB=350187264
+=== RUN   TestMA615PairedExactRotation/4096/stripe
+    ma615_pair_linux_test.go:66: MA615 n=4096 kind=stripe rep=0 reads=131072 marks=256 cpuNS=486955000 wallNS=486991110 allocB=348220688
+    ma615_pair_linux_test.go:66: MA615 n=4096 kind=stripe rep=1 reads=131072 marks=256 cpuNS=665708000 wallNS=685845015 allocB=348221392
+    ma615_pair_linux_test.go:66: MA615 n=4096 kind=stripe rep=2 reads=131072 marks=256 cpuNS=528246000 wallNS=528269939 allocB=348228584
+--- PASS: TestMA615PairedExactRotation (10.41s)
+    --- PASS: TestMA615PairedExactRotation/512/loose (0.80s)
+    --- PASS: TestMA615PairedExactRotation/512/arrival (0.73s)
+    --- PASS: TestMA615PairedExactRotation/512/stripe (0.50s)
+    --- PASS: TestMA615PairedExactRotation/4096/loose (4.36s)
+    --- PASS: TestMA615PairedExactRotation/4096/arrival (1.97s)
+    --- PASS: TestMA615PairedExactRotation/4096/stripe (2.04s)
+PASS
