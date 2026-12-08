@@ -43,6 +43,16 @@ On the matched development lane (DF20, retention 3, raw/dev/dev14-*), maintenanc
 ## Correctness and qualification (LEDGER)
 - `TestDF54ScopedSliceKeepsOtherFamilies` fails on DF53 (26 entries evicted). `TestDF54SweepAfterRemoval` covers
   sweep, settle, and no sweep without removal. Mutants: 4/4 killed. Focused DF24/27/28/37/41/45/49/50 families PASS.
-- QUAL_PLACEHOLDER
+- Final engine dd7524ab (production binary b48d0d1d, test binary 0a5be05c): fast PASS. Strict root-qualify PASS:
+  2322 = 2074 pass + 248 policy skip (+2 DF54, none removed, no status change; costs and baseline refreshed).
+  Authority PASS: hook 1965 + 237, native 109 + 11, G1 ledger exit 0 (316 tests, 36 invariants).
+  This took one exact `prior-failure` acknowledgement: `TestB4InFlightPutAcrossPass`, the known hook timing flake (DF41/DF44).
+  Under the hook with load it fails 3/60 on DF53 and 4/60 on DF54, with the same signature (raw/flakes).
+- Authority attempt 1 (an earlier test binary) failed in the hook lane, and its evidence is kept. Fixed: my test's premise. Under
+  retire-all, the first pass collects replaced bodies, which is a removal. Two known flakes also occurred: FB03, which fails 5/20 on DF53
+  and 8/20 on DF54 under the hook and 0/20 in normal mode, and FB10, 0/20 isolated on both.
+- Targeted race (t1run -mode race, families TestDF54/27/28/37/41/45/49/50/B4, 30m per test): 73 selected, 68 pass + 5
+  skip, 0 failing, 0 DATA RACE. Static PASS: gofmt, vet, stdlib only, no new imports, reproducible build, source maps,
+  identity (11 commits), 0 trailers (raw/static.txt).
 - NOT RUN: fuzz (no parser/format), SIGKILL/ENOSPC (no durable change), WAN/shaped link and remote backup churn,
   MinIO (unavailable), borg/zstd CLI, real provider, power loss, multi-hour lab.
