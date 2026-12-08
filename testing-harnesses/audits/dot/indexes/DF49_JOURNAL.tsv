@@ -717,3 +717,5 @@ LR351	LOCAL_WRITER_ARBITRATION_PASS	12 actual prepared competing writer schedule
 MA690	RUN_NEXT	Native warm read migration on real cache frames with actual duplicate loose files removed; staged index and headline exactness/physical receipts.
 MA690	EXACT_SPACE_WALL_REGRESSION	Packed-only saves 83%/50% ext4 cache blocks, but exact warm graphs 3.6–5.2x slower; cause unresolved.
 MA691	RUN_NEXT	Four exact controls share one serialized index and report every native hit/miss category.
+MA691	ROOT_CAUSE_PATH_PRESENCE	Empty loose inode markers alone restore exact graphs and remove 1,216/248 needless E reads; two native D/P probes bypass the packed reader.
+MA692	RUN_NEXT	Rewire both native presence probes to the exact index and independently ablate validated-hit recency.
