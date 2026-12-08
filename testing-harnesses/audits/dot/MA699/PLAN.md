@@ -1,0 +1,3 @@
+# MA699: revisit actual process death before emergency ballast publish
+
+Review all DF55 keep/release/relieve call sites and the existing lifecycle test. Hypothesis: process death after writing a staging ballast but before renaming it strands already allocated blocks, and a pressured restart sees neither its emergency reserve nor a way to release staging. Check five actual owned writer SIGKILL boundaries before/after native file and directory sync, using real ext4 allocation and an injected low-space statfs result; do not fill the host disk or claim physical power-loss proof. Verify exact unrelated native object after fresh open and run original DF55 ballast control. Preserve negative results and test code; investigate mitigation only if confirmed.

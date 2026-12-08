@@ -1,0 +1,3 @@
+# LR360: publish all actual same-key overwrites as one immutable batch
+
+LR355 protects one key at a time, but observed TypeBox rewrites demand a batch. Use real old/new frame pairs from MA696, preserving changed and unchanged keys. Under one generation lock, stage/fsync one new immutable segment, publish one full-key manifest binding absolute offsets/lengths and each exact value digest; batch retire every other changed key without reviving older native frames. Check real writer kill cuts, exact unaffected hits and explicit tombstones, a sequenced stale writer, physical bytes and fsync calls versus actual separate files. Scratch only; no API data, deployment, production patch or power-loss claim.

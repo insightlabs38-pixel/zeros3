@@ -1,0 +1,46 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -101261,16 +101261,16 @@
+ // BEGIN rgProducerSums
+ var rgProducerSums = map[byte]string{
+ 	'C': "dfa0a338dac0c6870ff7924f498b08039570985382a14e6f518529518f9a77be",
+-	'D': "36e5ee5968fb84064424c39eff429457a45d74c986e68b74bb6dfe06c389495c",
+-	'E': "36e5ee5968fb84064424c39eff429457a45d74c986e68b74bb6dfe06c389495c",
++	'D': "46a22f4e7394429c16ee9b2fe049d8bc95309a51398e0d5335e4cf7e0b2b1c61",
++	'E': "46a22f4e7394429c16ee9b2fe049d8bc95309a51398e0d5335e4cf7e0b2b1c61",
+ 	'F': "",
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "9e65b5b1cd878679f11b53f5a3c92588ddbeca93cc9940e040e8c1616ca02423",
+-	'P': "9e65b5b1cd878679f11b53f5a3c92588ddbeca93cc9940e040e8c1616ca02423",
+-	'R': "2a0e74e62ceb332ec670bd7f2025cc0e82cc14d6bb39e7d9470d81f9f6b73023",
+-	'S': "7a69ee1bafe5470185b7059e3d1f7330ace4754a70a265ef837ce28d305af055",
++	'O': "ac96e68350a0a04e2ed8ffc7ef15f36a476a96501642f60cce412426ac6dbd76",
++	'P': "ac96e68350a0a04e2ed8ffc7ef15f36a476a96501642f60cce412426ac6dbd76",
++	'R': "05f6114a3853562965e30d39751407afccadfca990e36a0617a2cafd591f0a7a",
++	'S': "0e246aaf52e91c77a71885f0ea8545fac1572dfc3b7cffbca035088f6c4741ec",
+ }
+ 
+ // END rgProducerSums
+@@ -101279,7 +101279,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "df4cc7592ad5774ff2dfe6386459b0d9477520556386e6d531ed72c3fe210706"
++const rgProducerSource = "740faa22d2f40142521817880045b253641695624691370a7bc8cd91063157ce"
+ 
+ // END rgProducerSource
+ 
+@@ -101490,7 +101490,10 @@
+ 
+ // path names an entry by its kind letter and key, so a scan knows each entry's kind without reading it.
+ func (c *rgPlanCache) path(kind byte, k [32]byte) string {
+-	return filepath.Join(c.dir, string(rune(kind))+hex.EncodeToString(k[:]))
++	var name [utf8.UTFMax + 2*sha256.Size]byte
++	n := utf8.EncodeRune(name[:], rune(kind))
++	hex.Encode(name[n:], k[:])
++	return filepath.Join(c.dir, string(name[:n+2*sha256.Size]))
+ }
+ 
+ // rgPlanCacheRank orders the kinds by the regeneration CPU an entry's bytes save (F20 dev ablations, F20-I008):

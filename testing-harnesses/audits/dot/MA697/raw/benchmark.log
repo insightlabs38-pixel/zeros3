@@ -1,0 +1,21 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA697Params/false/old-2         	     694	    239492 ns/op	   98321 B/op	    2304 allocs/op
+BenchmarkMA697Params/false/old-2         	     121	   1157544 ns/op	   98332 B/op	    2304 allocs/op
+BenchmarkMA697Params/false/old-2         	     100	   1369071 ns/op	   98335 B/op	    2304 allocs/op
+BenchmarkMA697Params/false/old-2         	     615	    238008 ns/op	   98328 B/op	    2304 allocs/op
+BenchmarkMA697Params/false/one-2         	  169293	       934.2 ns/op	     800 B/op	       2 allocs/op
+BenchmarkMA697Params/false/one-2         	  187106	       991.0 ns/op	     800 B/op	       2 allocs/op
+BenchmarkMA697Params/false/one-2         	  170955	       934.1 ns/op	     800 B/op	       2 allocs/op
+BenchmarkMA697Params/false/one-2         	  180898	      1005 ns/op	     800 B/op	       2 allocs/op
+BenchmarkMA697Params/true/old-2          	     568	    236162 ns/op	   98880 B/op	    2311 allocs/op
+BenchmarkMA697Params/true/old-2          	     703	    233238 ns/op	   98876 B/op	    2311 allocs/op
+BenchmarkMA697Params/true/old-2          	     714	    220363 ns/op	   98878 B/op	    2311 allocs/op
+BenchmarkMA697Params/true/old-2          	     672	    219108 ns/op	   98888 B/op	    2311 allocs/op
+BenchmarkMA697Params/true/one-2          	   42782	      3608 ns/op	     800 B/op	       2 allocs/op
+BenchmarkMA697Params/true/one-2          	   44605	      3542 ns/op	     800 B/op	       2 allocs/op
+BenchmarkMA697Params/true/one-2          	   41820	      3560 ns/op	     800 B/op	       2 allocs/op
+BenchmarkMA697Params/true/one-2          	   40734	      6034 ns/op	     800 B/op	       2 allocs/op
+PASS

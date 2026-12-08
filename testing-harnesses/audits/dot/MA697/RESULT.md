@@ -1,0 +1,7 @@
+# MA697: redundant hashing eliminated, but source guard still implies a refresh
+
+DF55 (32b1e8b7d51b6054752a5f858e02a30b01f0fd28) `newPlanCache` built/hashes fallback bytes for most of the 256 possible kinds every pass. The sealed change hashes the shared executable fallback once, fills the complete fixed array, and recomputes only explicit producer entries under the existing trust guard. Four measured repeats per branch: trusted setup fell from 219–236 µs / 98.9 kB / 2,311 allocations to 3.5–6.0 µs / 800 B / 2 allocations. Unknown executable fallback alone ~0.93–1.01 µs; its baseline ranges 238 µs–1.37 ms with outliers. These are isolated parameter-setup CPU samples, not an end-to-end optimizer gain.
+
+The executable control and all 256 digests matched the pinned reference for 128 deterministic cases, both producer-trusted and executable-only (65,536 comparisons). Root producer guard, damage and admission tests, clean stdlib build and vet passed; the included patch reconstructs the tested source byte-exact.
+
+**Hold for a planned cache refresh.** The generator conservatively binds closure source dependencies: the table changes C, D, E, O, P, R and S producer identities even though the parameter calculation matches for the same identity inputs. No exclusions, fallback changes or manual identity substitutions. This does not replace MA675 or MA688. No claim about end-to-end time or net production upgrade cost.

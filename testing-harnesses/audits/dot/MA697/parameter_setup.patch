@@ -1,0 +1,93 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -101260,17 +101260,17 @@
+ //
+ // BEGIN rgProducerSums
+ var rgProducerSums = map[byte]string{
+-	'C': "dfa0a338dac0c6870ff7924f498b08039570985382a14e6f518529518f9a77be",
+-	'D': "36e5ee5968fb84064424c39eff429457a45d74c986e68b74bb6dfe06c389495c",
+-	'E': "36e5ee5968fb84064424c39eff429457a45d74c986e68b74bb6dfe06c389495c",
++	'C': "7622a4ecbdfdcc10696877768d51c999faff1dffd291da03e331719f6e96397a",
++	'D': "2c9e23b355b83fc279edb9ec2fa98c3c9674b514a7d7f0e06f99f6b0e9b3f732",
++	'E': "2c9e23b355b83fc279edb9ec2fa98c3c9674b514a7d7f0e06f99f6b0e9b3f732",
+ 	'F': "",
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "9e65b5b1cd878679f11b53f5a3c92588ddbeca93cc9940e040e8c1616ca02423",
+-	'P': "9e65b5b1cd878679f11b53f5a3c92588ddbeca93cc9940e040e8c1616ca02423",
+-	'R': "2a0e74e62ceb332ec670bd7f2025cc0e82cc14d6bb39e7d9470d81f9f6b73023",
+-	'S': "7a69ee1bafe5470185b7059e3d1f7330ace4754a70a265ef837ce28d305af055",
++	'O': "bd1398c20dad588d3f345719bea81862a7a96407a3b014d57a389d8fd25260a3",
++	'P': "bd1398c20dad588d3f345719bea81862a7a96407a3b014d57a389d8fd25260a3",
++	'R': "5008a2104655d9698e808cb3e2f1e9735887f63de0c935566efc335cb6ed6634",
++	'S': "23d035e4da2f2c239407e2a20a5d52de69009371074c6491500ada495f21fad4",
+ }
+ 
+ // END rgProducerSums
+@@ -101279,7 +101279,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "df4cc7592ad5774ff2dfe6386459b0d9477520556386e6d531ed72c3fe210706"
++const rgProducerSource = "1f6c9415efa45fff5faef830b33df549187a6b3bcda815aadc52f4ccf7a86f53"
+ 
+ // END rgProducerSource
+ 
+@@ -101461,18 +101461,47 @@
+ 		c.budget = n << 20
+ 	}
+ 	exeIdent := os.Getenv("ZEROS3_PLAN_CACHE_IDENTITY") == "exe" // A/B control: the DF24-DF44 identity
+-	for k := range c.params {
+-		ident := fmt.Sprintf("exe %x", exe)
+-		if sum := rgProducerSums[byte(k)]; sum != "" && trusted && !exeIdent {
+-			ident = "producer " + sum
+-		}
+-		h := sha256.New()
+-		fmt.Fprintf(h, "%s\x00%s\x00%s\x00%s\x00%s\x00", rgPlanCacheVersion, ident, build, js, sw)
+-		copy(c.params[k][:], h.Sum(nil))
+-	}
++	c.params = rgPlanParamSet(exe, build, js, sw, trusted && !exeIdent)
+ 	return c
+ }
+ 
++// rgPlanParamSet hashes the common executable identity once, not once for
++// each possible kind. Explicit producer identities retain the same bytes.
++func rgPlanParamSet(exe [32]byte, build string, js, sw []byte, trusted bool) (params [256][32]byte) {
++	end := make([]byte, 0, len(build)+len(js)+len(sw)+3)
++	end = append(end, build...)
++	end = append(end, 0)
++	end = append(end, js...)
++	end = append(end, 0)
++	end = append(end, sw...)
++	end = append(end, 0)
++	base := make([]byte, 0, len(rgPlanCacheVersion)+1+9+2*sha256.Size+1+len(end))
++	base = append(base, rgPlanCacheVersion...)
++	base = append(base, 0)
++	n := len(base)
++	data := append(base, "exe "...)
++	data = hex.AppendEncode(data, exe[:])
++	data = append(data, 0)
++	data = append(data, end...)
++	fallback := sha256.Sum256(data)
++	for k := range params {
++		params[k] = fallback
++	}
++	if trusted {
++		for k, producer := range rgProducerSums {
++			if producer == "" {
++				continue
++			}
++			data = append(base[:n], "producer "...)
++			data = append(data, producer...)
++			data = append(data, 0)
++			data = append(data, end...)
++			params[k] = sha256.Sum256(data)
++		}
++	}
++	return params
++}
++
+ // key binds the cache parameters, an entry kind and the entry's inputs.
+ func (c *rgPlanCache) key(kind byte, parts ...[]byte) [32]byte {
+ 	h := sha256.New()

@@ -1,0 +1,3 @@
+# MA698: reduce repeated construction of the exact same on-disk cache path
+
+Check the DF55 cache get/touch/put/predict membership layout as one complete hot path. The known byte prefix and fixed digest permit a small stack name with the same path join semantics; preserve encoding even outside ASCII because tests and future kinds can pass generic values. Exact comparison for 34,816 paths across roots, prefixes and data; guard/affected tests and direct allocation result. If useful without changed producer ids, match stock/candidate warm graph in one test-only diagnostic binary and store a separate uninstrumented diff. Do not claim wall gains from CPU naming microbench alone or change cache file layout.
