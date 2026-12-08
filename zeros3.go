@@ -95697,16 +95697,18 @@ type rgGraph struct {
 	score       map[int32]int // candidate scoring scratch
 	rs          *rsIndex      // B7 region fingerprints (discovery region)
 	disc        *DiscoveryStats
-	vops        map[int32]map[int32][]dwDcoreOp // plain programs discovery verified (target -> base), reused by the encoder
-	preRank     map[int32][]rsCand              // DF28: shortlists ranked ahead by warmVerify, taken by regionCands
-	preEst      map[[2]int32]rgPreEst           // DF28: (target, base) programs verified ahead, base-major
-	preOps      map[rgPreKey][]dwDcoreOp        // DF43: (target, base, locality) trial programs matched ahead, base-major
-	preTaken    int                             // DF43: trial programs memOptsPar took from preOps (tests)
-	preFor      map[int32][]int32               // DF53: target -> bases with trial programs in preOps
-	progBytes   int64                           // DF53: bytes of retained option programs (rgProgBudget)
-	preJobs     atomic.Int64                    // DF43: memOptsPar jobs that needed no index (tests)
-	plans       map[[32]byte][]byte             // bounded native envelopes for this optimizer invocation
-	prep        map[*rgOpt]rgPrepared           // DF32: selected in-memory deltas encoded ahead of publication
+	vops        map[int32]map[int32][]dwDcoreOp    // plain programs discovery verified (target -> base), reused by the encoder
+	preRank     map[int32][]rsCand                 // DF28: shortlists ranked ahead by warmVerify, taken by regionCands
+	preEst      map[[2]int32]rgPreEst              // DF28: (target, base) programs verified ahead, base-major
+	preOps      map[rgPreKey][]dwDcoreOp           // DF43: (target, base, locality) trial programs matched ahead, base-major
+	preTaken    int                                // DF43: trial programs memOptsPar took from preOps (tests)
+	preFor      map[int32][]int32                  // DF53: target -> bases with trial programs in preOps
+	preUnion    map[int32]map[string][][]dwDcoreOp // DF53: union trial programs verifyShortlist matched, by target and base list
+	unionTaken  int                                // DF53: union jobs that took them (tests)
+	progBytes   int64                              // DF53: bytes of retained option programs (rgProgBudget)
+	preJobs     atomic.Int64                       // DF43: memOptsPar jobs that needed no index (tests)
+	plans       map[[32]byte][]byte                // bounded native envelopes for this optimizer invocation
+	prep        map[*rgOpt]rgPrepared              // DF32: selected in-memory deltas encoded ahead of publication
 	planBytes   int
 	bestPlan    map[[32]byte][32]byte // smallest retained envelope of each target
 	planTight   bool
@@ -98272,6 +98274,13 @@ func (g *rgGraph) memOptsPar(ctx context.Context, m *authMigrator, v int32, cs r
 	// DF43: the programs warmVerify matched ahead for this target, by job and locality (nil: match here).
 	pre := make([][][]dwDcoreOp, len(run))
 	for i, j := range run {
+		if j.sub == 'u' {
+			if p := g.preUnion[v][g.estKey(j.bases)]; p != nil {
+				pre[i] = p
+				g.unionTaken++
+			}
+			continue
+		}
 		if j.sub != 'm' || len(g.preOps) == 0 {
 			continue
 		}
@@ -98295,6 +98304,7 @@ func (g *rgGraph) memOptsPar(ctx context.Context, m *authMigrator, v int32, cs r
 		}
 	}
 	delete(g.preFor, v)
+	delete(g.preUnion, v)
 	rgParallel(len(run), workers, func(i int) {
 		j := run[i]
 		var xs [][]byte
@@ -98424,6 +98434,7 @@ func (g *rgGraph) memOpts(ctx context.Context, m *authMigrator, v int32, cs rgCa
 	if !(cs.multi == nil && len(cands) > 1 && g.pol.MaxBases >= 2 && g.pol.Discovery != "region") {
 		return g.memOptsPar(ctx, m, v, cs, comp)
 	}
+	delete(g.preUnion, v) // DF53: this path matches its own programs
 	// The target is read only when an encoder runs: cached options need none of its bytes.
 	var target []byte
 	var terr error
@@ -103020,6 +103031,20 @@ func (t *dwDcoreTables) give(b []uint64) {
 // rgPreKey names a trial program matched ahead: target, base and the index of its locality in the policy.
 type rgPreKey struct{ v, u, loc int32 }
 
+// pairCachedSet is pairCached for a union job over bases.
+func (g *rgGraph) pairCachedSet(v int32, bases []int32) bool {
+	nd := g.nodes[v]
+	if g.pc == nil || nd.canon != nil || nd.deep {
+		return false
+	}
+	parts := [][]byte{{'u'}, rgSizeKey(nd.sha, nd.size)}
+	for _, b := range bases {
+		parts = append(parts, rgSizeKey(g.nodes[b].sha, g.nodes[b].size))
+	}
+	_, err := os.Stat(g.pc.path('P', g.pc.key('P', parts...)))
+	return err == nil
+}
+
 // pairCached reports whether the plan cache holds the single-base options of (v, u), as pairBegin would find them
 // (a trial matched ahead for such a pair would never be taken).
 func (g *rgGraph) pairCached(v, u int32) bool {
@@ -103204,6 +103229,8 @@ func (g *rgGraph) verifyShortlist(m *authMigrator, v int32, cands []rsCand) rgCa
 			bases = append(bases, cands[k].u)
 		}
 		e, ok := est0.get(g, bases...)
+		var x *dwDcoreIndex
+		var ops0 []dwDcoreOp
 		if !ok {
 			var xs [][]byte
 			for _, u := range bases {
@@ -103214,11 +103241,13 @@ func (g *rgGraph) verifyShortlist(m *authMigrator, v int32, cands []rsCand) rgCa
 			if len(xs) != n || !g.spend(m, nd.size+setBytes(g, bases)) || !tgt() {
 				break
 			}
-			x, err := dwDcoreBuildIndex(xs, prm)
+			var err error
+			x, err = dwDcoreBuildIndex(xs, prm)
 			if err != nil {
 				break
 			}
-			e = dwDcoreEstimateProgram(x.Match(target), dwDcoreEstimateOpts{}).Est
+			ops0 = x.Match(target)
+			e = dwDcoreEstimateProgram(ops0, dwDcoreEstimateOpts{}).Est
 			ds.Verified++
 			est0.set(g, e, bases...)
 		}
@@ -103229,6 +103258,25 @@ func (g *rgGraph) verifyShortlist(m *authMigrator, v int32, cands []rsCand) rgCa
 		ds.MultiGain += gain
 		cur = e
 		cs.multi = append(cs.multi, bases)
+		// DF53: memOptsPar matches this set's union trials over the same index (same bases, same order, same
+		// parameters): match them here while the index exists, instead of building it again.
+		if x != nil && !g.pairCachedSet(v, bases) {
+			pre := make([][]dwDcoreOp, len(g.pol.Locality))
+			for l, loc := range g.pol.Locality {
+				if loc == 0 {
+					pre[l] = ops0
+				} else {
+					pre[l] = x.MatchLocal(target, loc)
+				}
+			}
+			if g.preUnion == nil {
+				g.preUnion = map[int32]map[string][][]dwDcoreOp{}
+			}
+			if g.preUnion[v] == nil {
+				g.preUnion[v] = map[string][][]dwDcoreOp{}
+			}
+			g.preUnion[v][g.estKey(bases)] = pre
+		}
 	}
 	ds.Multi += len(cs.multi)
 	return cs
