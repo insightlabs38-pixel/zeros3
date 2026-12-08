@@ -54,3 +54,11 @@
   24/2606 GETs, verify -deep FAIL 1280/3045; R7 PASS everywhere (max +55.2 MiB, h0 verify -deep). Verdict for 56f2f272: PARTIAL (verify
   -deep rules failed; cause: seeded pages evicted from the 64 MiB memory cache before the whole-object pass). Revision D55-D2 goes to h55b. (lease until 2026-12-08T10:20:17Z)
 - 2026-12-08T09:41:48Z heartbeat: h55b lanes running since 09:35:35Z (set 10 objects 62.4 MB, 31 MB offloaded: below the 64 MiB memory cache, so h55b does not exercise the eviction case; a labelled development rerun on the h55 store follows) (lease until 2026-12-08T10:26:48Z)
+- 2026-12-08T09:52:54Z h55b RESULT for final CAND a5335428 (raw/h55b/rules.txt; set 10 objects 62.4 MB, 31 MB offloaded): R1 PASS (72 exact), R2 PASS
+  recall 4.87/85.30 = 0.057, restore 5.11/85.58 = 0.060; R3 PASS verify -deep 4.02/23.66 = 0.170; R4 PASS tier move 0.702, scrub 0.701;
+  R5 b0 PASS except verify -deep FAIL 1.23/0.98 = 1.256 (> 1.15); R6 PASS recall 9/980, verify -deep 14/783 GETs; R7 PASS (max +41.9 MiB).
+  R8 (final binary) covered by h55b. Verdict for the final engine: PARTIAL (one frozen rule failed: unshaped verify -deep regression).
+- 2026-12-08T09:52:54Z development diagnostics after h55b (not confirmation; reused inputs; raw/h55b/diag.log, raw/dev-after): unshaped verify -deep on the
+  h55b store, 3 interleaved reps: INC 1.06/0.99/0.99, c3 (no disk seed) 1.20/1.24/1.17, c5 1.29/1.11/1.10 s: the cost is the whole-pack
+  stream (pack digest, every record decoded), not the disk seed. c5 on the h55 store: verify -deep 11.7 s / 36 GETs at 80 ms (INC 78.1,
+  c3 76.1) and 7.9 s at 40+-10 ms (INC 47.4, c3 69.4). (lease until 2026-12-08T10:37:54Z)

@@ -1,0 +1,52 @@
+R1 PASS exact: 72 lane receipts; failures: none
+R2 PASS b80 recall wall CAND 4.87 s / INC 85.30 s = 0.057 (<= 0.20)
+R2 PASS b80 restore wall CAND 5.11 s / INC 85.58 s = 0.060 (<= 0.25)
+R3 PASS b80 verifydeep wall CAND 4.02 s / INC 23.66 s = 0.170 (<= 0.50)
+R4 PASS b80 tiermove wall CAND 4.83 s / INC 6.88 s = 0.702 (<= 0.90)
+R4 PASS b80 scrub wall CAND 3.35 s / INC 4.78 s = 0.701 (<= 0.90)
+R5 PASS b0 recall wall 0.79 / 1.38 = 0.569 (<= 1.15)
+R5 PASS b0 tiermove wall 0.81 / 0.81 = 0.999 (<= 1.15)
+R5 PASS b0 scrub wall 0.73 / 0.72 = 1.011 (<= 1.15)
+R5 FAIL b0 verifydeep wall 1.23 / 0.98 = 1.256 (<= 1.15)
+R5 PASS b0 backup wall 0.12 / 0.12 = 0.997 (<= 1.15)
+R5 PASS b0 restore wall 1.13 / 1.65 = 0.682 (<= 1.15)
+R6 PASS b80 recall GETs 9 / 980 = 0.0092 (<= 0.05)
+R6 PASS b80 verifydeep GETs 14 / 783 = 0.0179 (<= 0.10)
+R7 PASS b0 backup peak RSS CAND 30.9 MiB / INC 31.7 MiB (+-0.8, <= +64)
+R7 PASS b0 recall peak RSS CAND 33.6 MiB / INC 20.2 MiB (+13.4, <= +64)
+R7 PASS b0 restore peak RSS CAND 38.3 MiB / INC 26.2 MiB (+12.1, <= +64)
+R7 PASS b0 scrub peak RSS CAND 42.2 MiB / INC 21.4 MiB (+20.8, <= +64)
+R7 PASS b0 tiermove peak RSS CAND 33.6 MiB / INC 20.5 MiB (+13.0, <= +64)
+R7 PASS b0 verifydeep peak RSS CAND 128.3 MiB / INC 86.4 MiB (+41.9, <= +64)
+R7 PASS b80 backup peak RSS CAND 31.9 MiB / INC 32.7 MiB (+-0.8, <= +64)
+R7 PASS b80 recall peak RSS CAND 30.6 MiB / INC 20.3 MiB (+10.3, <= +64)
+R7 PASS b80 restore peak RSS CAND 39.7 MiB / INC 25.9 MiB (+13.8, <= +64)
+R7 PASS b80 scrub peak RSS CAND 41.7 MiB / INC 22.0 MiB (+19.7, <= +64)
+R7 PASS b80 tiermove peak RSS CAND 36.1 MiB / INC 20.6 MiB (+15.5, <= +64)
+R7 PASS b80 verifydeep peak RSS CAND 121.5 MiB / INC 86.9 MiB (+34.6, <= +64)
+
+per lane medians (wall s, peak RSS MiB, GETs, GET MB):
+b0   backup     CAND n=3 wall     0.12 rss   30.9 gets 5 bytes 32.1  walls=[0.13, 0.12, 0.1]
+b0   backup     INC  n=3 wall     0.12 rss   31.7 gets 5 bytes 32.1  walls=[0.11, 0.12, 0.13]
+b0   recall     CAND n=3 wall     0.79 rss   33.6 gets 9 bytes 32.0  walls=[0.77, 0.79, 0.79]
+b0   recall     INC  n=3 wall     1.38 rss   20.2 gets 980 bytes 32.0  walls=[1.4, 1.38, 1.22]
+b0   restore    CAND n=3 wall     1.13 rss   38.3 gets 9 bytes 32.0  walls=[1.13, 1.13, 1.07]
+b0   restore    INC  n=3 wall     1.65 rss   26.2 gets 980 bytes 32.0  walls=[1.65, 1.53, 1.76]
+b0   scrub      CAND n=3 wall     0.73 rss   42.2 gets 10 bytes 32.2  walls=[0.74, 0.73, 0.66]
+b0   scrub      INC  n=3 wall     0.72 rss   21.4 gets 34 bytes 32.2  walls=[0.77, 0.72, 0.7]
+b0   tiermove   CAND n=3 wall     0.81 rss   33.6 gets 9 bytes 32.0  walls=[0.81, 0.81, 0.77]
+b0   tiermove   INC  n=3 wall     0.81 rss   20.5 gets 33 bytes 32.0  walls=[0.85, 0.75, 0.81]
+b0   verifydeep CAND n=3 wall     1.23 rss  128.3 gets 14 bytes 32.2  walls=[1.32, 1.23, 1.11]
+b0   verifydeep INC  n=3 wall     0.98 rss   86.4 gets 783 bytes 59.7  walls=[0.98, 0.99, 0.98]
+b80  backup     CAND n=3 wall     3.37 rss   31.9 gets 5 bytes 32.1  walls=[3.37, 3.38, 3.35]
+b80  backup     INC  n=3 wall     3.37 rss   32.7 gets 5 bytes 32.1  walls=[3.37, 3.36, 3.37]
+b80  recall     CAND n=3 wall     4.87 rss   30.6 gets 9 bytes 32.0  walls=[4.77, 4.87, 4.91]
+b80  recall     INC  n=3 wall    85.30 rss   20.3 gets 980 bytes 32.0  walls=[85.3, 85.3, 85.18]
+b80  restore    CAND n=3 wall     5.11 rss   39.7 gets 9 bytes 32.0  walls=[5.25, 5.08, 5.11]
+b80  restore    INC  n=3 wall    85.58 rss   25.9 gets 980 bytes 32.0  walls=[85.58, 85.6, 85.56]
+b80  scrub      CAND n=3 wall     3.35 rss   41.7 gets 10 bytes 32.2  walls=[3.35, 3.34, 3.36]
+b80  scrub      INC  n=3 wall     4.78 rss   22.0 gets 34 bytes 32.2  walls=[4.78, 4.93, 4.66]
+b80  tiermove   CAND n=3 wall     4.83 rss   36.1 gets 9 bytes 32.0  walls=[4.83, 4.88, 4.79]
+b80  tiermove   INC  n=3 wall     6.88 rss   20.6 gets 33 bytes 32.0  walls=[6.88, 6.85, 6.96]
+b80  verifydeep CAND n=3 wall     4.02 rss  121.5 gets 14 bytes 32.2  walls=[4.1, 4.01, 4.02]
+b80  verifydeep INC  n=3 wall    23.66 rss   86.9 gets 783 bytes 59.7  walls=[23.71, 23.66, 23.65]
