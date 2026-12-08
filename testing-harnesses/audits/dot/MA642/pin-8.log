@@ -1,0 +1,29 @@
+=== RUN   TestMA642LargeOffloadSnapshotCost
+=== RUN   TestMA642LargeOffloadSnapshotCost/versions-8/tracked-4096
+    ma642_native_linux_test.go:62: MA642 versions=8 tracked=4096 packs=8 groups=8 scans=9 visits=36864 uploadVerifyBytes=8699212 diskBytes=83886080 nativeNS=164101683 reconcileNS=57081177 exact=true
+=== RUN   TestMA642LargeOffloadSnapshotCost/versions-8/tracked-12288
+    ma642_native_linux_test.go:62: MA642 versions=8 tracked=12288 packs=8 groups=8 scans=9 visits=110592 uploadVerifyBytes=8699212 diskBytes=251658240 nativeNS=358580467 reconcileNS=191879733 exact=true
+=== RUN   TestMA642LargeOffloadSnapshotCost/versions-24/tracked-4096
+    ma642_native_linux_test.go:62: MA642 versions=24 tracked=4096 packs=24 groups=24 scans=25 visits=102400 uploadVerifyBytes=25591089 diskBytes=83886080 nativeNS=452943310 reconcileNS=148759733 exact=true
+=== RUN   TestMA642LargeOffloadSnapshotCost/versions-24/tracked-12288
+    ma642_native_linux_test.go:62: MA642 versions=24 tracked=12288 packs=24 groups=24 scans=25 visits=307200 uploadVerifyBytes=25591089 diskBytes=251658240 nativeNS=860880074 reconcileNS=528202701 exact=true
+--- PASS: TestMA642LargeOffloadSnapshotCost (5.49s)
+    --- PASS: TestMA642LargeOffloadSnapshotCost/versions-8/tracked-4096 (0.55s)
+    --- PASS: TestMA642LargeOffloadSnapshotCost/versions-8/tracked-12288 (1.48s)
+    --- PASS: TestMA642LargeOffloadSnapshotCost/versions-24/tracked-4096 (1.08s)
+    --- PASS: TestMA642LargeOffloadSnapshotCost/versions-24/tracked-12288 (2.38s)
+=== RUN   TestMA642LargeOffloadSnapshotCost
+=== RUN   TestMA642LargeOffloadSnapshotCost/versions-8/tracked-4096
+    ma642_native_linux_test.go:62: MA642 versions=8 tracked=4096 packs=8 groups=8 scans=9 visits=36864 uploadVerifyBytes=8699212 diskBytes=83886080 nativeNS=180283826 reconcileNS=49622528 exact=true
+=== RUN   TestMA642LargeOffloadSnapshotCost/versions-8/tracked-12288
+    ma642_native_linux_test.go:62: MA642 versions=8 tracked=12288 packs=8 groups=8 scans=9 visits=110592 uploadVerifyBytes=8699212 diskBytes=251658240 nativeNS=316220444 reconcileNS=205831772 exact=true
+=== RUN   TestMA642LargeOffloadSnapshotCost/versions-24/tracked-4096
+    ma642_native_linux_test.go:62: MA642 versions=24 tracked=4096 packs=24 groups=24 scans=25 visits=102400 uploadVerifyBytes=25591089 diskBytes=83886080 nativeNS=579013210 reconcileNS=178563492 exact=true
+=== RUN   TestMA642LargeOffloadSnapshotCost/versions-24/tracked-12288
+    ma642_native_linux_test.go:62: MA642 versions=24 tracked=12288 packs=24 groups=24 scans=25 visits=307200 uploadVerifyBytes=25591089 diskBytes=251658240 nativeNS=1237072917 reconcileNS=653567944 exact=true
+--- PASS: TestMA642LargeOffloadSnapshotCost (5.93s)
+    --- PASS: TestMA642LargeOffloadSnapshotCost/versions-8/tracked-4096 (0.72s)
+    --- PASS: TestMA642LargeOffloadSnapshotCost/versions-8/tracked-12288 (1.20s)
+    --- PASS: TestMA642LargeOffloadSnapshotCost/versions-24/tracked-4096 (1.51s)
+    --- PASS: TestMA642LargeOffloadSnapshotCost/versions-24/tracked-12288 (2.50s)
+PASS

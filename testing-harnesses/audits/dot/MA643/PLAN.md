@@ -1,0 +1,3 @@
+# MA643: distinguish fresh command from live cache during actual offload
+
+MA642 proves wide resident-cache snapshot overhead but not that the ordinary CLI ever holds thousands of tracked files in memory. Explicitly compare a reopened persistent cache directory (actual previous bytes, no opened handles/entries) with the same physical cache already tracked by a long-lived store using the native online lease. Measure exact offload 8/24 packs at 4,096 cached files; all full object and report verification remain real. Determine which entry point has the potential rate cost before prototyping lower-cadence reporting. Only profile signed loopback and locally owned synthetic bytes; no public engine changes.

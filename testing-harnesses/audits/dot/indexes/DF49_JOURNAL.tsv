@@ -547,3 +547,8 @@ MA640	COMPLETE_PROFILE	16 exact actual loopback offloads, 19.2k authoritative vi
 MA642	ACTIVE	Repeat actual offload with 4096/12288 physically tracked cache files, prove scale before changing report path
 LR315	COMPLETE_NEGATIVE	576 exact native reads, 565 actual demand cache pages, stripe max 5.90% scatter and cluster zero across release families
 LR316	ACTIVE	Repeat exact pinned cohorts with default native prefetch and record same physical geometry
+MA642	COMPLETE_PROFILE	16 exact large offload arms, 4096 visits 24.6–35.6% and 12288 visits 52.8–65.2% wall; applicability diagnostic needed
+MA643	ACTIVE	Compare actual warm tracked online lease vs same physically resident freshly reopened cache
+MA644	ACTIVE	Private online final-disk-report cadence trial, preserving native verification/accounting and cancel tests
+LR316	COMPLETE_NEGATIVE	Default prefetch fills 4–91 pages per cell but final tracked sets equal demand-only; physical alignment max 5.90 scatter and cluster zero
+MA643	COMPLETE_PROFILE	16 exact, fresh reopen preserves bytes but tracks zero; online registered cache visits 36.9k/102.4k per equivalent offload
