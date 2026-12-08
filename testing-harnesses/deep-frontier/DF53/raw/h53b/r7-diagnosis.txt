@@ -1,0 +1,10 @@
+R7 (warm second pass CPU) FAIL on markdown-it only: 1.345 (base warm 0.238-0.243 s, cand 0.272-0.346 s; applied 7 both).
+Post-holdout diagnosis (labelled dev; markdown-it manifest, in-process first + warm pass as in the lab):
+- index builds in the warm pass: base 1 cache + 0 pass, cand 1 cache + 0 pass; encodeBlob/xdPublish calls equal (20/20 cumulative);
+  retained program hits 0 in the warm pass (cached options), misses 0.
+- GOGC=100: base 0.220 0.231 0.225 | cand 0.278 0.281 0.296
+- GOGC=off: base 0.184 0.177 0.185 | cand 0.181 0.174 0.180
+=> equal engine work; the difference is garbage-collector pacing: the candidate's first pass no longer allocates
+   ~hundreds of MiB of transient index tables, so the warm pass starts from a smaller heap goal and collects more often.
+Invalid lane noted: a warm pass by a different binary misses the whole plan cache (rgBuildIdentOf keys it), so
+cross-binary warm-only comparisons measure a cold plan, not a warm one.
