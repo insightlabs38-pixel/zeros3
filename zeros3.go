@@ -15399,11 +15399,19 @@ func (s *Store) commitTxn(recs []segRecord, frames []byte, off int64, first uint
 		m.cond.Broadcast()
 		m.mu.Unlock()
 	}
+	handed := false
+	defer func() {
+		if !handed { // a panic (a simulated crash, or a fault) unwinds through the commit
+			release(false)
+		}
+	}()
 	if err := m.commit(all); err != nil {
 		var undone *segWriteUndone
+		handed = true
 		release(errors.As(err, &undone))
 		return nil, err
 	}
+	handed = true
 	return release, nil
 }
 
@@ -15460,7 +15468,10 @@ func (s *Store) prepareDeferred(man manifestV1, ing *ingestResult) (id string, s
 
 // txnRedo runs at an owner open of a txnpub store, before the journal is
 // opened (section 4e). It returns the number of units whose frames it wrote.
-func txnRedo(root string, format storeFormat) (int, error) {
+func txnRedo(root string, format storeFormat) (int, error) { return txnRedoMode(root, format, false) }
+
+// txnRedoMode with dry set only counts the units an owner open would restore.
+func txnRedoMode(root string, format storeFormat, dry bool) (int, error) {
 	key, err := loadTxnKey(root)
 	if err != nil {
 		return 0, err
@@ -15558,6 +15569,9 @@ func txnRedo(root string, format storeFormat) (int, error) {
 		if _, err := jl.ReadAt(got, u.off-int64(len(u.tail))); err != nil || !bytes.Equal(got, u.tail) {
 			return 0, fmt.Errorf("txn redo: the journal before offset %d is not the one the unit continues", u.off)
 		}
+	}
+	if dry {
+		return len(units) - k, nil
 	}
 	var chain []byte
 	for _, v := range units[k:] {
@@ -17699,11 +17713,18 @@ func (j *Journal) publishUnit(recs []journalFrameIn, frames []byte, first uint64
 		j.poisoned = fmt.Errorf("journal: publication unit failed: %w", err)
 		return 0, j.poisoned
 	}
+	released := false
+	defer func() {
+		if !released { // unwinding: whether the frames were written is unknown
+			written(false)
+		}
+	}()
 	fireTestHook(hookTxnUnitDurable)
 	n, werr := j.writeFrames(frames)
 	if werr == nil && n != len(frames) {
 		werr = io.ErrShortWrite
 	}
+	released = true
 	written(werr == nil)
 	fireTestHook(hookAfterJournalWriteBeforeSync)
 	t := append(append(j.prevTail[:0:0], j.prevTail...), frames...)
@@ -19208,11 +19229,12 @@ type Store struct {
 
 	// Section 4e (DF56): the publication-unit key and store tag when this owner
 	// writes units, units written, and units this open redid into the journal.
-	txnKey    []byte
-	txnTag    [16]byte
-	txnFenced bool // the store carries txnpub: units may sit in open segments
-	txnUnits  atomic.Int64
-	txnRedone int
+	txnKey     []byte
+	txnTag     [16]byte
+	txnFenced  bool // the store carries txnpub: units may sit in open segments
+	txnPending int  // a read-only open: units whose frames the journal lacks (the view is a prefix)
+	txnUnits   atomic.Int64
+	txnRedone  int
 
 	canon    canonOverlay // B8 planning: decoded canonical streams served for synthetic manifests
 	replayIn *strIntern   // journal replay only: shared bucket/content-type strings
@@ -19423,6 +19445,9 @@ func (e *degradedView) Error() string {
 // prefix, past which a tail was not accounted for, or nil for a complete or
 // consistent view.
 func (s *Store) Degraded() error {
+	if s.txnPending != 0 {
+		return fmt.Errorf("%w: %d publication unit(s) in open segments are not yet in the journal (section 4e); acknowledged mutations are missing from this read-only view until an owner open restores them", errStoreDegraded, s.txnPending)
+	}
 	if s.journal == nil || s.journal.tail == nil || s.journal.tailProven {
 		return nil
 	}
@@ -19607,6 +19632,15 @@ func openStoreLocked(root string, ownSegments, useCheckpoint, locatorCache, loca
 				log.Printf("zeros3: restored %d publication unit(s) into the journal", n)
 			}
 			s.txnRedone = n
+		}
+	}
+	if txnStore && !ownSegments {
+		// A read-only view cannot restore units; it reports itself degraded instead.
+		if n, err := txnRedoMode(root, format, true); err != nil {
+			log.Printf("zeros3: checking publication units: %v", err)
+			s.txnPending = -1
+		} else {
+			s.txnPending = n
 		}
 	}
 	opts := journalOpenOpts{readOnly: !ownSegments, apply: s.applyRecord, witness: s.checkpointWitness,

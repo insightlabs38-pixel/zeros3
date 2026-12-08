@@ -898,3 +898,90 @@ func TestDF56FrameWriteFailure(t *testing.T) {
 		mustOK(t, s2.Close())
 	}
 }
+
+// TestDF56PanicReleasesSegment: a panic (a simulated crash) after a unit was
+// placed and before its frames were written leaves the segment sealable by
+// recovery only, never pinned: a seal and Close return and the next open is exact.
+func TestDF56PanicReleasesSegment(t *testing.T) {
+	df56Writer(t, true)
+	for _, point := range []string{hookSegBeforeSync, hookSegAfterSync, hookTxnUnitDurable} {
+		t.Run(point, func(t *testing.T) {
+			dir := t.TempDir()
+			s, err := OpenStore(dir)
+			mustOK(t, err)
+			mustOK(t, s.CreateBucket("b"))
+			mustOK2(s.PutObject("b", "a", []byte("acknowledged"), "", nil))
+			testHook = func(p string) {
+				if p == point {
+					panic("simulated crash at " + p)
+				}
+			}
+			func() {
+				defer func() { recover() }()
+				s.PutObject("b", "x", []byte("in flight"), "", nil)
+			}()
+			testHook = nil
+			closed := make(chan struct{})
+			go func() { s.sealSegments(); s.Close(); close(closed) }()
+			select {
+			case <-closed:
+			case <-time.After(20 * time.Second):
+				t.Fatal("seal or Close hangs on a pinned segment")
+			}
+			s2 := df56Check(t, dir, map[string][]byte{"a": []byte("acknowledged")})
+			if vr, err := s2.Verify(true); err != nil || !vr.OK() {
+				t.Fatalf("verify -deep: %v %+v", err, vr.Issues)
+			}
+			mustOK(t, s2.Close())
+		})
+	}
+}
+
+// TestDF56SharedViewDegraded: a read-only view cannot restore units, so while an
+// acknowledged unit's frames are missing from the journal (here its frame write
+// failed) it reports itself degraded; after an owner open restores them it is
+// complete again.
+func TestDF56SharedViewDegraded(t *testing.T) {
+	df56Writer(t, true)
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	want := map[string][]byte{"a": []byte("before"), "x": []byte("acknowledged through its unit")}
+	mustOK2(s.PutObject("b", "a", want["a"], "", nil))
+	testJournalFault = func(point string, _ int) (int, error) {
+		if point == faultJournalWrite {
+			return 0, syscall.EIO
+		}
+		return 0, nil
+	}
+	_, err = s.PutObject("b", "x", want["x"], "", nil)
+	testJournalFault = nil
+	mustOK(t, err)
+	img := df56Image(t, dir, -1)
+	s.Close()
+	if sh, err := OpenStoreShared(img); err == nil || !errors.Is(err, errStoreDegraded) {
+		if sh != nil {
+			sh.Close()
+		}
+		t.Fatalf("shared open with a pending unit not refused as degraded: %v", err)
+	}
+	sh, err := OpenStoreSharedPrefix(img)
+	mustOK(t, err)
+	if err := sh.Degraded(); err == nil || !errors.Is(err, errStoreDegraded) {
+		t.Fatalf("prefix view with a pending unit not degraded: %v", err)
+	}
+	mustOK(t, sh.Close())
+	df56Check(t, img, want).Close() // owner open restores
+	sh, err = OpenStoreShared(img)
+	mustOK(t, err)
+	defer sh.Close()
+	if err := sh.Degraded(); err != nil {
+		t.Fatalf("degraded after the owner restored the units: %v", err)
+	}
+	for k, body := range want {
+		if _, got, err := sh.GetObject("b", k); err != nil || !bytes.Equal(got, body) {
+			t.Fatalf("%s: shared view inexact (%v)", k, err)
+		}
+	}
+}

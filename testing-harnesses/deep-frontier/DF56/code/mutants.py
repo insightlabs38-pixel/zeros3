@@ -3,6 +3,7 @@
 runs the DF56 tests on a copy of the tree. Usage: mutants.py REPO WORKDIR OUT.tsv"""
 import os, shutil, subprocess, sys
 repo, work, out = sys.argv[1:4]
+only = set(sys.argv[4].split(",")) if len(sys.argv) > 4 else None
 M = {
  "M1-frames-before-unit": ("""	written, err := commit(frames, j.writeOffset, first, len(recs), tail)""",
    """	j.writeFrames(frames)
@@ -44,6 +45,12 @@ M = {
  "M13-redo-ignores-tail-past-chain": ("""	if err := f.Truncate(u.off + int64(len(chain))); err != nil {
 		return 0, err
 	}""", ""),
+ "M14-panic-pins-segment": ("""		if !handed { // a panic (a simulated crash, or a fault) unwinds through the commit
+			release(false)
+		}""", """		_ = handed"""),
+ "M15-panic-pins-segment-after-unit": ("""		if !released { // unwinding: whether the frames were written is unknown
+			written(false)
+		}""", """		_ = released"""),
 }
 src = open(os.path.join(repo, "zeros3.go")).read()
 for name, (old, _) in M.items():
@@ -64,5 +71,5 @@ def one(item):
     shutil.rmtree(d, ignore_errors=True)
     return row
 with ThreadPoolExecutor(3) as ex:
-    rows = list(ex.map(one, M.items()))
+    rows = list(ex.map(one, [it for it in M.items() if only is None or it[0] in only]))
 open(out, "w").write("mutant\tverdict\tfailing\n" + "\n".join(rows) + "\n")
