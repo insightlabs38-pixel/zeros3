@@ -7,3 +7,4 @@
 
 ## Milestones
 - 2026-12-08T00:26:22Z claim (lease until 2026-12-08T01:11:22Z)
+- 2026-12-08T00:29:36Z Phase A: synth 10k x 1 KiB after maint 8.45 MB, framing 1.92 MB (22.7%); heartbeat (lease until 2026-12-08T01:14:36Z)
