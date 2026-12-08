@@ -1,0 +1,25 @@
+=== RUN   TestMA635WarmRange
+--- PASS: TestMA635WarmRange (0.04s)
+=== RUN   TestMA635InitialSnapshotOnMiss
+--- PASS: TestMA635InitialSnapshotOnMiss (0.03s)
+=== RUN   TestMA637DisabledRetainsEagerSnapshot
+--- PASS: TestMA637DisabledRetainsEagerSnapshot (0.04s)
+=== RUN   TestDF23RemoteSpanRaw
+    zeros3_df23_test.go:120: 4 KiB range: 28672 remote bytes per read with the read index, 88064 without
+--- PASS: TestDF23RemoteSpanRaw (1.12s)
+=== RUN   TestPackCompression_MixedObjectReadsAndRanges
+--- PASS: TestPackCompression_MixedObjectReadsAndRanges (0.91s)
+=== RUN   TestPackRun_RangesMatchOrdinaryReads
+=== RUN   TestPackRun_RangesMatchOrdinaryReads/digest/compress=false
+=== RUN   TestPackRun_RangesMatchOrdinaryReads/digest/compress=true
+=== RUN   TestPackRun_RangesMatchOrdinaryReads/locality/compress=false
+=== RUN   TestPackRun_RangesMatchOrdinaryReads/locality/compress=true
+--- PASS: TestPackRun_RangesMatchOrdinaryReads (1.05s)
+    --- PASS: TestPackRun_RangesMatchOrdinaryReads/digest/compress=false (0.22s)
+    --- PASS: TestPackRun_RangesMatchOrdinaryReads/digest/compress=true (0.31s)
+    --- PASS: TestPackRun_RangesMatchOrdinaryReads/locality/compress=false (0.21s)
+    --- PASS: TestPackRun_RangesMatchOrdinaryReads/locality/compress=true (0.31s)
+=== RUN   TestPackRun_ConcurrentReadersAndHTTP
+--- PASS: TestPackRun_ConcurrentReadersAndHTTP (1.16s)
+PASS
+ok  	zeros3	5.378s
