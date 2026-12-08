@@ -47,3 +47,4 @@
   seed 5502), built and offloaded by INC as h55. Plan code/lanes/h55b.plan: b80 3 reps, b0 3 reps, alternating order, all six lanes.
 - Rules R1-R7 exactly as h55 with b80 for h80 and b0 for h0 (no jitter regime); evaluator code/h55_eval.py with R80=b80 R0=b0 RJ=.
 - h55 results stay as evidence for the frozen CAND 56f2f272 whatever h55b shows. (lease until 2026-12-08T09:49:21Z)
+- 2026-12-08T09:13:47Z heartbeat: h55 rep 3 INC lanes; README/IDEAS drafts; code/mutants.sh prepared (lease until 2026-12-08T09:58:47Z)
