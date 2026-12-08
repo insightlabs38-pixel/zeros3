@@ -4,8 +4,11 @@ import (
 	"errors"
 	"net/http"
 	"net/url"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 // TestDF55ObjectVersionIDRefused (F24-001): a single-object request naming a version, or carrying a
@@ -133,5 +136,78 @@ func TestDF55MalformedQueryRefused(t *testing.T) {
 		if code, _ := refuseUnsupportedQuery(tc.key, q, err); code != tc.want {
 			t.Fatalf("key %q query %q: code %q, want %q", tc.key, tc.raw, code, tc.want)
 		}
+	}
+}
+
+// TestDF55OfflineSealFailureFails (F24-004): an offline maintenance command that could not seal a segment
+// reports errMaintenanceIncomplete instead of succeeding; the records stay readable and the next open
+// maintains them.
+func TestDF55OfflineSealFailureFails(t *testing.T) {
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	_, err = s.PutObject("b", "small", []byte("segment-resident"), "", nil)
+	mustOK(t, err)
+	if !s.segmentsEnabled() {
+		t.Skip("segments disabled in this build")
+	}
+	s.segs.mu.Lock()
+	act := s.segs.active
+	s.segs.mu.Unlock()
+	if act == nil {
+		t.Fatal("no active segment after a small PUT")
+	}
+	act.noSeal = true // the seal fails, as it does on a full filesystem
+	s.sealSegments()
+	var cerr error
+	closeOfflineMaintenance(s, "gc", &cerr)
+	if !errors.Is(cerr, errMaintenanceIncomplete) {
+		t.Fatalf("close after a failed seal: %v", cerr)
+	}
+	res, err := gcCollect(dir, true)
+	if err != nil {
+		t.Fatalf("gc after reopen: %v (%+v)", err, res)
+	}
+	s2, err := OpenStore(dir)
+	mustOK(t, err)
+	defer s2.Close()
+	if _, data, err := s2.GetObject("b", "small"); err != nil || string(data) != "segment-resident" {
+		t.Fatalf("object after failed seal and gc: %q %v", data, err)
+	}
+}
+
+// TestDF55AbandonedPackStagingRemovedAtOpen (F24-008): a pack staging file older than stalePackStagingAge
+// is removed when a process takes segment ownership; a fresh one (a writer of another process) is kept.
+func TestDF55AbandonedPackStagingRemovedAtOpen(t *testing.T) {
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	_, err = s.PutObject("b", "k", []byte("x"), "", nil)
+	mustOK(t, err)
+	mustOK(t, s.Close())
+	tmp := filepath.Join(dir, "tmp")
+	old, fresh := filepath.Join(tmp, "pack-1.tmp"), filepath.Join(tmp, "pack-2.tmp")
+	other := filepath.Join(tmp, "cas-1.tmp")
+	for _, p := range []string{old, fresh, other} {
+		mustOK(t, os.WriteFile(p, []byte("staged"), 0o600))
+	}
+	past := time.Now().Add(-2 * stalePackStagingAge)
+	mustOK(t, os.Chtimes(old, past, past))
+	mustOK(t, os.Chtimes(other, past, past))
+	s2, err := OpenStore(dir)
+	mustOK(t, err)
+	defer s2.Close()
+	if _, err := os.Stat(old); !os.IsNotExist(err) {
+		t.Fatalf("abandoned staging file kept: %v", err)
+	}
+	for _, p := range []string{fresh, other} {
+		if _, err := os.Stat(p); err != nil {
+			t.Fatalf("%s removed: %v", p, err)
+		}
+	}
+	if _, data, err := s2.GetObject("b", "k"); err != nil || string(data) != "x" {
+		t.Fatalf("object: %q %v", data, err)
 	}
 }

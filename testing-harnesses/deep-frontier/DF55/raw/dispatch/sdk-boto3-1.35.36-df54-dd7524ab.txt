@@ -1,0 +1,19 @@
+historical version id: 01a254b1-1936-7d42-a866-ecd48815a050
+get_object VersionId=hist          OK {'ContentLength': 240, 'Body': '240 bytes'}
+head_object VersionId=hist         OK {'ContentLength': 240}
+delete_object VersionId=hist       OK {}
+delete_objects VersionId=hist      OK {'Errors': [{'Key': 'k1', 'Code': 'InvalidArgument', 'Message': 'ZeroS3 does not support deleting specific object versions'}]}
+copy_object CopySource VersionId   400 InvalidArgument
+put_object_tagging                 OK {}
+get_object_tagging                 OK {'TagSet': [{'Key': 'a', 'Value': 'b'}]}
+delete_object_tagging              OK {}
+put_object_acl                     OK {}
+list_object_versions               400 InvalidArgument
+put_bucket_versioning              OK {}
+delete_bucket_cors (empty bucket)  OK {}
+head_bucket eb                     404 404
+get_object VersionId=null          404 NoSuchKey
+  state k1 NoSuchKey
+  state k2 123 bytes
+  state k3 NoSuchKey
+  state k4 0 bytes

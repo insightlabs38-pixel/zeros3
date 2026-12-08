@@ -13849,6 +13849,7 @@ type segMgr struct {
 	// counters (read by stats/tests without the lock)
 	nBatches, nMembers, nRecords, nBytes, nRolls, nSeals, nFails atomic.Int64
 	nRotations                                                   atomic.Int64
+	nSealFails                                                   atomic.Int64 // seals that failed (the segment stays readable)
 	activeBytes, activeRecords                                   atomic.Int64
 	bufs                                                         sync.Pool
 }
@@ -14431,6 +14432,14 @@ func (s *Store) segReplaceInfo(oldID string, info packInfo) error {
 // no records is removed. The only copy of a record is never removed: the pack
 // name is a hard link to the very file the locator already reads.
 func (m *segMgr) seal(seg *segment) error {
+	err := m.sealOnce(seg)
+	if err != nil {
+		m.nSealFails.Add(1)
+	}
+	return err
+}
+
+func (m *segMgr) sealOnce(seg *segment) error {
 	s := m.s
 	if seg.noSeal {
 		return errors.New("segment tail could not be cut back; left for recovery")
@@ -14891,6 +14900,7 @@ func (s *Store) openSegments() error {
 			m.unlock = nil
 			return err
 		}
+		s.removeAbandonedPackStaging(time.Now().Add(-stalePackStagingAge))
 		return nil
 	}
 	m.readOnly = true
@@ -15768,14 +15778,14 @@ func parseServedManifest(data []byte, id string, sha [32]byte) (*servedManifest,
 func (s *Store) loadServedManifest(id string, wantSHA [32]byte) (*servedManifest, error) {
 	data, err := s.loadManifestBytes(id, wantSHA)
 	if err != nil {
-		return nil, fmt.Errorf("%w: %v", errManifestUnavailable, err)
+		return nil, manifestUnavailable(err)
 	}
 	if sha256.Sum256(data) != wantSHA {
 		return nil, fmt.Errorf("%w: manifest %s hash mismatch", errManifestUnavailable, id)
 	}
 	sm, err := parseServedManifest(data, id, wantSHA)
 	if err != nil {
-		return nil, fmt.Errorf("%w: %v", errManifestUnavailable, err)
+		return nil, manifestUnavailable(err)
 	}
 	return sm, nil
 }
@@ -25180,7 +25190,7 @@ func (s *Store) lookupObject(bucket, key string) (*objectEntry, error) {
 func (s *Store) readVerifiedManifest(id string, wantSHA [32]byte) (manifestV1, error) {
 	man, manBytes, err := s.readManifestSHA(id, wantSHA)
 	if err != nil {
-		return manifestV1{}, fmt.Errorf("%w: %v", errManifestUnavailable, err)
+		return manifestV1{}, manifestUnavailable(err)
 	}
 	if gotSum := sha256.Sum256(manBytes); gotSum != wantSHA {
 		return manifestV1{}, fmt.Errorf("%w: manifest %s hash mismatch", errManifestUnavailable, id)
@@ -27695,6 +27705,10 @@ func (g *slotGate) acquire(ctx context.Context) (func(), error) {
 // InsufficientStorage (SDKs do not resend the body; a delete or collection
 // must free space first), anything else 500 InternalError.
 func writeInternalError(w http.ResponseWriter, err error, resource string) {
+	if isResourceLimit(err) {
+		writeResourceLimit(w, err, resource)
+		return
+	}
 	if errors.Is(err, errSlowDown) {
 		writeS3Error(w, "SlowDown", err.Error(), resource)
 		return
@@ -28372,9 +28386,33 @@ func writeGetObjectError(w http.ResponseWriter, bucket, key string, err error) {
 		writeS3Error(w, "NoSuchBucket", "the specified bucket does not exist", "/"+bucket+"/"+key)
 	case errors.Is(err, errNoSuchKey):
 		writeS3Error(w, "NoSuchKey", "the specified key does not exist", "/"+bucket+"/"+key)
+	case isResourceLimit(err):
+		writeResourceLimit(w, err, "/"+bucket+"/"+key)
 	default:
 		writeS3Error(w, "InternalError", err.Error(), "/"+bucket+"/"+key)
 	}
+}
+
+// manifestUnavailable wraps a manifest read failure. Only a resource-limit
+// cause stays matchable (errors.Is); other causes are flattened to text as
+// before, so a missing file does not newly satisfy fs.ErrNotExist checks.
+func manifestUnavailable(err error) error {
+	if isResourceLimit(err) {
+		return fmt.Errorf("%w: %w", errManifestUnavailable, err)
+	}
+	return fmt.Errorf("%w: %v", errManifestUnavailable, err)
+}
+
+// isResourceLimit reports a process or system descriptor or memory limit. A
+// read that fails on one is retryable and says nothing about the stored data,
+// so it is not reported as an unavailable or corrupt manifest (F24-005).
+func isResourceLimit(err error) bool {
+	return errors.Is(err, syscall.EMFILE) || errors.Is(err, syscall.ENFILE) || errors.Is(err, syscall.ENOMEM)
+}
+
+func writeResourceLimit(w http.ResponseWriter, err error, resource string) {
+	log.Printf("zeros3: request refused at a resource limit (retryable; stored data unaffected): %v", err)
+	writeS3Error(w, "SlowDown", "the server is at a resource limit (open files or memory); retry the request", resource)
 }
 
 // =============================================================================
@@ -34341,7 +34379,7 @@ type GCResult struct {
 // exclusive ownership, scan for reachability, report, and -- only if apply
 // is true and the live root set is fully valid -- delete every genuinely
 // unreachable chunk/manifest file plus stale tmp/ staging files.
-func gcCollect(storeDir string, apply bool) (GCResult, error) {
+func gcCollect(storeDir string, apply bool) (res GCResult, err error) {
 	lock, err := acquireStoreLock(storeDir, true)
 	if err != nil {
 		return GCResult{}, err
@@ -34352,8 +34390,8 @@ func gcCollect(storeDir string, apply bool) (GCResult, error) {
 	if err != nil {
 		return GCResult{}, err
 	}
-	defer store.Close()
-	res, err := store.gcOffline(apply)
+	defer closeOfflineMaintenance(store, "gc", &err)
+	res, err = store.gcOffline(apply)
 	if err == nil && apply {
 		// Offline maintenance seals journal history too (DF40).
 		sr, serr := store.maintainJournalSeal(sealMinBytes)
@@ -36346,6 +36384,32 @@ func (s *Store) removeStalePackStaging() {
 	}
 }
 
+// stalePackStagingAge: a staging file untouched this long belongs to no
+// running writer (writers append and sync continuously).
+const stalePackStagingAge = 15 * time.Minute
+
+// removeAbandonedPackStaging removes pack staging files last modified before
+// cutoff (F24-008: leftovers of an ENOSPC PUT or a failed recall survived every
+// reopen until a later maintenance pass). It runs when the process takes
+// segment ownership. A staging file is never referenced before its rename
+// publishes it, so removing one can only fail the operation that abandoned it;
+// the age bound keeps an operation of another process that shares the store
+// lock (repair) from losing its in-progress file.
+func (s *Store) removeAbandonedPackStaging(cutoff time.Time) (removed int) {
+	for _, dir := range s.tmpDirs() {
+		stale, _ := filepath.Glob(filepath.Join(dir, "pack-*.tmp"))
+		for _, p := range stale {
+			if fi, err := os.Lstat(p); err == nil && fi.Mode().IsRegular() && fi.ModTime().Before(cutoff) && os.Remove(p) == nil {
+				removed++
+			}
+		}
+	}
+	if removed > 0 {
+		log.Printf("zeros3: removed %d abandoned pack staging file(s)", removed)
+	}
+	return removed
+}
+
 // selectRepackPacks picks packs with no live record, plus partly dead packs
 // whose live share is below maxLivePercent, in pack order.
 func selectRepackPacks(us []packUsage, maxLivePercent int, recompress bool) []packUsage {
@@ -37777,7 +37841,7 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 }
 
 // repackStore opens storeDir under exclusive ownership and repacks it.
-func repackStore(storeDir string, opt repackOptions) (RepackResult, error) {
+func repackStore(storeDir string, opt repackOptions) (_ RepackResult, err error) {
 	lock, err := acquireStoreLock(storeDir, true)
 	if err != nil {
 		return RepackResult{}, err
@@ -37788,7 +37852,7 @@ func repackStore(storeDir string, opt repackOptions) (RepackResult, error) {
 	if err != nil {
 		return RepackResult{}, err
 	}
-	defer store.Close()
+	defer closeOfflineMaintenance(store, "repack", &err)
 
 	store.sealSegments() // maintenance sees sealed packs only (section 4d)
 	rr, err := store.reachabilityScan(false, nil)
@@ -37796,6 +37860,25 @@ func repackStore(storeDir string, opt repackOptions) (RepackResult, error) {
 		return RepackResult{}, err
 	}
 	return store.repack(rr, opt)
+}
+
+// errMaintenanceIncomplete marks an offline maintenance command whose own work
+// succeeded but which could not seal every segment (F24-004: on a full
+// filesystem gc and repack logged the failed seal and exited 0). Nothing is
+// lost: an unsealed segment stays readable and is sealed by a later pass.
+var errMaintenanceIncomplete = errors.New("maintenance incomplete")
+
+// closeOfflineMaintenance closes the store of an offline maintenance command
+// and turns any segment seal that failed during the command, including the
+// final one at close, into the command's error.
+func closeOfflineMaintenance(store *Store, what string, err *error) {
+	m := store.segs
+	store.Close()
+	if *err == nil && m != nil {
+		if n := m.nSealFails.Load(); n > 0 {
+			*err = fmt.Errorf("%s: %w: %d segment seal(s) failed (see the log above); the segments stay readable and are sealed by the next maintenance or open once space is available", what, errMaintenanceIncomplete, n)
+		}
+	}
 }
 
 func (s *Store) repack(rr reachabilityResult, opt repackOptions) (RepackResult, error) {
@@ -48901,6 +48984,8 @@ type RemoteBackupReleaseReport struct {
 	Generation uint64 `json:"registry_generation"`
 	Remaining  int    `json:"remaining_roots"`
 	Objects    int64  `json:"objects"`
+	// AlreadyReleased: the id was released before (a retried release).
+	AlreadyReleased bool `json:"already_released,omitempty"`
 }
 
 // RemoteBackupRelease removes one root from the registry (explicitly; roots
@@ -48934,6 +49019,15 @@ func RemoteBackupRelease(root, id string, apply bool) (RemoteBackupReleaseReport
 	}
 	ref, ok := g.root(id)
 	if !ok {
+		// A retry after a lost acknowledgement finds the id among the
+		// release tombstones: the release is already durable (F24-006).
+		if _, released := slices.BinarySearchFunc(g.Released, id, func(r remoteReleased, id string) int { return strings.Compare(r.ID, id) }); released {
+			rep.AlreadyReleased, rep.Remaining, rep.Generation = true, len(g.Roots), g.Generation
+			if apply {
+				rs.delMeta(ctx, remoteRootPrefix+id+remoteRootSuffix)
+			}
+			return rep, nil
+		}
 		return rep, fmt.Errorf("backup release: the repository lists no backup %s", id)
 	}
 	rep.Objects, rep.Remaining, rep.Generation = ref.Objects, len(g.Roots)-1, g.Generation
@@ -62954,7 +63048,7 @@ func (b *bundleHashWriter) Write(p []byte) (int, error) {
 func (s *Store) readBundleManifest(r bundleManifestRef) ([]byte, manifestV1, error) {
 	m, data, err := s.readManifestSHA(r.uuid, r.sha)
 	if err != nil {
-		return nil, m, fmt.Errorf("%w: %v", errManifestUnavailable, err)
+		return nil, m, manifestUnavailable(err)
 	}
 	if len(data) > maxBundleManifest {
 		return nil, m, bundleErr("manifest %s of %d bytes is too large for a bundle", r.uuid, len(data))

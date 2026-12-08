@@ -903,8 +903,12 @@ func TestDF38ReleaseAndInitCrashes(t *testing.T) {
 				if _, err := RemoteBackupRelease(dir, b.Backup, true); err != nil {
 					t.Fatal(err)
 				}
-			} else if _, err := RemoteBackupRelease(dir, b.Backup, true); err == nil {
-				t.Fatal("released twice")
+			} else if rep, err := RemoteBackupRelease(dir, b.Backup, true); err != nil || !rep.AlreadyReleased {
+				// DF55 (F24-006): a retry after a lost acknowledgement is recognised as already
+				// released and changes nothing; before, it failed "lists no backup".
+				t.Fatalf("retried release: %+v %v", rep, err)
+			} else if again, err := RemoteBackupRelease(dir, b.Backup, true); err != nil || again.Generation != rep.Generation {
+				t.Fatalf("a retried release changed the registry: %+v -> %+v %v", rep, again, err)
 			}
 			if _, err := df38Collect(t, dir); err != nil {
 				t.Fatal(err)
