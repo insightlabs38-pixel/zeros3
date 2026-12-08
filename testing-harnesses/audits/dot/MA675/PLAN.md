@@ -1,0 +1,2 @@
+# MA675: join independent native scratch onto MA672
+Apply only independently qualified MA673 fill scratch to immutable MA672. The closure analyzer shows no persisted producer identity change from this join; regenerate only the whole-source token receipt. Rerun signed exact ranges, short-tail accounting, pressure, seed and restart together under race plus the unchanged producer guard. Vet and standalone build. Do not include MA670 or MA674 optimizer cache experiments, physical-accounting prototype or LR338 pricing.

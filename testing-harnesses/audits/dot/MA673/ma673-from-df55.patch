@@ -1,0 +1,72 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -44684,6 +44684,7 @@
+ 	pages, owned := r.acquire(key, first, last)
+ 	name := r.diskName(key)
+ 	var done []*remotePage
++	var scratch []byte
+ 	for _, idx := range owned {
+ 		p := pages[idx-first]
+ 		start := idx * remotePageBytes
+@@ -44692,7 +44693,7 @@
+ 			// Like fill: a deep verify's whole-object pass, which follows the
+ 			// stream of every pack, reads these pages again; the memory cache
+ 			// alone holds less than one large store's offloaded packs.
+-			r.disk.put(name, idx, p.data)
++			r.disk.putWithScratch(name, idx, p.data, &scratch)
+ 		}
+ 		done = append(done, p)
+ 	}
+@@ -44761,9 +44762,10 @@
+ 		go func() {
+ 			defer wg.Done()
+ 			done := 0 // pages are published as they arrive, so a reader need not wait for the whole GET
++			var scratch []byte
+ 			err := r.getInto(context.Background(), key, size, run[0].k.idx*remotePageBytes, dst, func(i int) {
+ 				if name != "" {
+-					r.disk.put(name, run[i].k.idx, run[i].data)
++					r.disk.putWithScratch(name, run[i].k.idx, run[i].data, &scratch)
+ 				}
+ 				r.settle(run[i:i+1], nil)
+ 				done = i + 1
+@@ -45095,6 +45097,12 @@
+ 
+ // put stores page idx of the object cached as name (best effort).
+ func (c *remoteDiskCache) put(name string, idx int64, data []byte) {
++	c.putWithScratch(name, idx, data, nil)
++}
++
++// scratch is private to the caller's sequential write loop, and only
++// its bytes are copied before the synchronous WriteAt returns.
++func (c *remoteDiskCache) putWithScratch(name string, idx int64, data []byte, scratch *[]byte) {
+ 	f, fh := c.file(name, true)
+ 	if f == nil {
+ 		return
+@@ -45122,7 +45130,17 @@
+ 			return
+ 		}
+ 	}
+-	buf := make([]byte, len(data)+8)
++	sz := len(data) + 8
++	var buf []byte
++	if scratch == nil {
++		buf = make([]byte, sz)
++	} else {
++		if cap(*scratch) < sz {
++			// A full page can follow a short final page within a seed call.
++			*scratch = make([]byte, c.slot())
++		}
++		buf = (*scratch)[:sz]
++	}
+ 	copy(buf, data)
+ 	copy(buf[len(data):], remoteDiskMagic)
+ 	binary.LittleEndian.PutUint32(buf[len(data)+4:], remoteDiskCRC(idx, data))
+@@ -101279,7 +101297,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "df4cc7592ad5774ff2dfe6386459b0d9477520556386e6d531ed72c3fe210706"
++const rgProducerSource = "746eba738583dce13159010d1712d907164d3633b484e649297002bb3697dde1"
+ 
+ // END rgProducerSource
+ 
