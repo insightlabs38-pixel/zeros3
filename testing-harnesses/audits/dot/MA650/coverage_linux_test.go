@@ -19,8 +19,11 @@ func TestMA650FailedRemovalKeepsCharge(t *testing.T) {
 	}
 	defer c.close()
 	charge := c.used
+	if charge == 0 {
+		t.Skip("fixture directory has no physical blocks")
+	}
 	c.mu.Lock()
-	c.evictTo("", -1)
+	c.evictTo("", 0)
 	c.mu.Unlock()
 	if c.used != charge || stats.DiskEvictions.Load() != 0 {
 		t.Fatalf("failed removal changed receipts: %d->%d, removals %d", charge, c.used, stats.DiskEvictions.Load())
