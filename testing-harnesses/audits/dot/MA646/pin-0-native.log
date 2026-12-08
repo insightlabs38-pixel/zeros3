@@ -1,0 +1,21 @@
+=== RUN   TestMA646DryOwnership
+=== RUN   TestMA646DryOwnership/curl/hot
+    ma646_native_linux_test.go:123: MA646 family=curl shape=hot packs=0 cohort=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 report=c0020032591a6df9cf5c0a072705e82f39c8c2ca6d46002c6d7a2848158005fa ns=[34675696 36020913 36208456 36887486 39677990] bytes=[26701986 26702030 26702040 26702044 26703014] objects=[156541 156542 156542 156542 156543] exact=true
+=== RUN   TestMA646DryOwnership/curl/mixed
+    ma646_native_linux_test.go:123: MA646 family=curl shape=mixed packs=4 cohort=561c6a8d4f68476358458e4cce034a4811f3830e64f79e42ed361dec2e95f7e5 report=97ee2631a1d2048fdf2d94d3b3f5f5341d336326bd9846a6364b97ac082eadf1 ns=[49520532 50188866 50278761 56892417 111698842] bytes=[29413066 29413112 29413114 29413181 29413340] objects=[183854 183855 183855 183855 183857] exact=true
+=== RUN   TestMA646DryOwnership/nginx/hot
+    ma646_native_linux_test.go:123: MA646 family=nginx shape=hot packs=0 cohort=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 report=c0020032591a6df9cf5c0a072705e82f39c8c2ca6d46002c6d7a2848158005fa ns=[3511144 3511374 3578325 3644619 3688806] bytes=[2458246 2458817 2459634 2459646 2459733] objects=[15723 15723 15724 15724 15725] exact=true
+=== RUN   TestMA646DryOwnership/nginx/mixed
+    ma646_native_linux_test.go:123: MA646 family=nginx shape=mixed packs=2 cohort=742acb20c6be15224d4eb46a8c54ab43371775700bf980d866d28a52da239d89 report=f75b47c1c50218575a6307cc3600a859b0b31aed6ba19eb71d3de8decbc53b10 ns=[4300219 4315387 4439597 5491900 9599377] bytes=[2742960 2742960 2742970 2742986 2743040] objects=[18485 18485 18485 18485 18485] exact=true
+=== RUN   TestMA646DryOwnership/jq/hot
+    ma646_native_linux_test.go:123: MA646 family=jq shape=hot packs=0 cohort=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 report=c0020032591a6df9cf5c0a072705e82f39c8c2ca6d46002c6d7a2848158005fa ns=[3632847 3675127 3885970 3886433 3910602] bytes=[2474017 2483133 2483196 2490864 2492232] objects=[16194 16195 16196 16196 16196] exact=true
+=== RUN   TestMA646DryOwnership/jq/mixed
+    ma646_native_linux_test.go:123: MA646 family=jq shape=mixed packs=3 cohort=284d791ab1cfea2cc0a9c21541c7da85b109cd9bfbae031f7096985bb04b276e report=63555079e1c1d1d26fb59ac976c1340eff38e0439b172c063b079aaf808312bf ns=[4560008 4703721 4705108 4748934 4756485] bytes=[2807130 2808000 2808028 2808028 2808077] objects=[19253 19255 19255 19255 19255] exact=true
+--- PASS: TestMA646DryOwnership (3.81s)
+    --- PASS: TestMA646DryOwnership/curl/hot (1.22s)
+    --- PASS: TestMA646DryOwnership/curl/mixed (1.99s)
+    --- PASS: TestMA646DryOwnership/nginx/hot (0.13s)
+    --- PASS: TestMA646DryOwnership/nginx/mixed (0.18s)
+    --- PASS: TestMA646DryOwnership/jq/hot (0.13s)
+    --- PASS: TestMA646DryOwnership/jq/mixed (0.15s)
+PASS

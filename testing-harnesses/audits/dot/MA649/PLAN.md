@@ -1,0 +1,3 @@
+# MA649: separate direct root string formatting from lazy ownership
+
+MA646 kept exact native group order and reduced allocation count 8.5–11.4% in three release families, but mixed timing (jq hot CPU8 +28–33% vs two same-code anchors). Don't select combined change yet. Match exact same existing seeds, control binaries and full proof but compare a narrower independent variant that replaces fmt.Sprint(scope) with the exact Stringer implementation at the same time and location, no new branch in the per-record loop. Alternate base, direct, combined, and alias starts on both affinities. Keep actual scope and bytes identical, and require no repeated timing loss before recommending either alternative.
