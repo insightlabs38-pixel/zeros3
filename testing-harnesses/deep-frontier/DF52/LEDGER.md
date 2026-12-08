@@ -11,3 +11,4 @@
 - 2026-12-08T00:37:43Z heartbeat: pack format 2 (16 B record header) implementation in progress (lease until 2026-12-08T01:22:43Z)
 - 2026-12-08T00:50:29Z checkpoint: pack format 2 native (engine 5932a586), fast PASS; full suite discovery next (lease until 2026-12-08T01:35:29Z)
 - 2026-12-08T01:12:44Z checkpoint: explicit per-store admission (new stores, repack -pack-format 2), estimates, migration crash matrix (15 SIGKILL cuts), remote stub format; engine b79f37c7 (lease until 2026-12-08T01:57:44Z)
+- 2026-12-08T01:18:43Z mutants 9/10 killed, M7 survivor killed by a new test; h52 holdout running (lease until 2026-12-08T02:03:43Z)

@@ -655,3 +655,23 @@ func TestDF52RemoteStubKeepsFormat(t *testing.T) {
 		t.Fatal("a stub of an unknown pack format was accepted")
 	}
 }
+
+// TestDF52LocatorRunKeepsFormat: a locator run's pack entry records the pack
+// format (byte 2) and rejects any other value there, so a run-loaded locator
+// reads format 2 records at their 16-byte headers.
+func TestDF52LocatorRunKeepsFormat(t *testing.T) {
+	for _, v2 := range []bool{false, true} {
+		p := locRunPack{info: packInfo{id: strings.Repeat("ab", 32), tier: tierCold, size: 4096, records: 3, stored: 100, logical: 200, v2: v2}, indexCRC: 7, rows: 3}
+		buf := make([]byte, locRunPackEntry)
+		mustOK(t, putLocRunPack(buf, &p))
+		got, err := getLocRunPack(buf)
+		mustOK(t, err)
+		if got.info.v2 != v2 || got.info.recHdr() != packRecHdr(v2) {
+			t.Fatalf("v2=%v: run entry decoded as v2=%v", v2, got.info.v2)
+		}
+		buf[2] = 2
+		if _, err := getLocRunPack(buf); err == nil {
+			t.Fatal("run entry with an unknown format byte accepted")
+		}
+	}
+}
