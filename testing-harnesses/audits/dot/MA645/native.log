@@ -1,0 +1,18 @@
+=== RUN   TestMA645OnlineReportDuringSignedReads
+=== RUN   TestMA645OnlineReportDuringSignedReads/defer-false
+    ma645_native_linux_test.go:177: MA645 exact defer=false requests=256 groups=8 reportDisk=7733248 actualFinal=7733248 writes=449 evictions=41
+=== RUN   TestMA645OnlineReportDuringSignedReads/defer-true
+    ma645_native_linux_test.go:177: MA645 exact defer=true requests=256 groups=8 reportDisk=7753728 actualFinal=7753728 writes=449 evictions=40
+--- PASS: TestMA645OnlineReportDuringSignedReads (1.38s)
+    --- PASS: TestMA645OnlineReportDuringSignedReads/defer-false (0.96s)
+    --- PASS: TestMA645OnlineReportDuringSignedReads/defer-true (0.42s)
+=== RUN   TestMA645OnlineReportDuringSignedReads
+=== RUN   TestMA645OnlineReportDuringSignedReads/defer-false
+    ma645_native_linux_test.go:177: MA645 exact defer=false requests=256 groups=8 reportDisk=7753728 actualFinal=7753728 writes=449 evictions=40
+=== RUN   TestMA645OnlineReportDuringSignedReads/defer-true
+    ma645_native_linux_test.go:177: MA645 exact defer=true requests=256 groups=8 reportDisk=7753728 actualFinal=7753728 writes=449 evictions=40
+--- PASS: TestMA645OnlineReportDuringSignedReads (0.84s)
+    --- PASS: TestMA645OnlineReportDuringSignedReads/defer-false (0.43s)
+    --- PASS: TestMA645OnlineReportDuringSignedReads/defer-true (0.41s)
+PASS
+ok  	zeros3	2.231s

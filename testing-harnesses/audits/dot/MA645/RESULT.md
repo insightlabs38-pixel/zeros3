@@ -1,0 +1,7 @@
+# MA645: online report trial remains exact with signed reads under pressure
+
+The MA644 trial and unchanged cadence share a private, producer-guard-pinned MA639 derivative. Each arm offloaded eight new mid-sized groups while the actual signed server served verified 4 KiB ranges from already offloaded objects. The cache was intentionally close to a native 8 MiB physical budget and forced real evictions. Six runs (two normal repeats and race, both cadence settings) checked 1,536 signed bodies and range responses, and validated upload/readback and independent disk byte totals. No race failures.
+
+All arms wrote 449 pages total and ended at a measured 7,733,248 or 7,753,728 physical bytes; one unchanged repeat evicted 41 rather than 40 files. Both absolute totals match their own independent filesystem census and reported physical usage. The one-page occupancy difference is retained rather than normalized. This test is not a timing claim and does not establish atomic cross-field telemetry during concurrent requests.
+
+The separately pinned [cancellation qualification](../MA644/abort-qualified.log) passed all eight cases: cancel before first attempt returns zero outcome; cancel after the first durable stub returns its verified upload, published stub bytes, and actual cache accounting, while all original logical objects remain readable. No integrity or disk-budget check was removed. MA647 next verifies the actual automatic maintenance caller; no public code has been activated in this checkpoint.
