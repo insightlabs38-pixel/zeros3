@@ -1,0 +1,25 @@
+=== RUN   TestF25Lab
+F25STAGE	put	cpu=0.035	wall=0.032	keys=70	versions=140	logical=1657738	distinct=140
+F25STAGE	optimize	cpu=0.856	wall=0.585	applied=7	failed=0	written=5919	policy=deep
+F25STAGE	maint	cpu=0.004	wall=0.003
+F25STAGE	cold	cpu=0.714	wall=0.457
+F25META	chunk_refs=142
+F25ROW	role=cdc	n=126	stored=194746	logical=1012122	phys=203314	cold_stored=194746
+F25ROW	role=delta	n=7	stored=5919	logical=5919	phys=6395	cold_stored=5919
+F25ROW	role=manifest	n=140	stored=30453	logical=39391	phys=39973	cold_stored=0
+F25ROW	role=other	n=2	stored=24948	logical=65540	phys=25084	cold_stored=24948
+F25ROW	role=pin	n=8	stored=79522	logical=317732	phys=80066	cold_stored=79522
+F25OTHER	map[4k-64k_n:2 4k-64k_stored:24948]
+F25ROW	role=packframe	file=355072	records=354832	frame=240	alloc=360448
+F25ROW	role=file:FORMAT.json	size=355	alloc=4096
+F25ROW	role=file:LOCK	size=0	alloc=0
+F25ROW	role=file:TIER_POLICY.json	size=163	alloc=4096
+F25ROW	role=file:bodies	size=2359	alloc=57344
+F25ROW	role=file:journal	size=33556	alloc=40960
+F25ROW	role=file:plan-cache	size=180552	alloc=970752
+F25ROW	role=file:segments.lock	size=0	alloc=0
+F25ROW	role=file:tiers	size=208	alloc=8192
+F25TOTAL	file=572265	alloc=1445888	forms=map[delta:7 pin:7]
+F25CHECK	reads=140	exact=140	verify_deep=ok	heap_sys=37289984
+--- PASS: TestF25Lab (1.16s)
+PASS

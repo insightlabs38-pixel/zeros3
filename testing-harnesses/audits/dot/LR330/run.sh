@@ -8,6 +8,9 @@ while read -r fam old new;do
  if ! test -s "lr330/$fam-changed/corp.tsv";then echo "missing changed cohort $fam";continue;fi
  python3 lr324/manifest.py "lr330/$fam-changed" "lr330/$fam.manifest"
  (cd lr324/source; F25_MANIFEST="$r/lr330/$fam.manifest" F25_STAGES=ogc F25_POLICY=deep F25_DUMP="$r/lr330/$fam-native" ../native.test -test.v -test.run '^TestF25Lab$' -test.count=1) >"lr330/$fam-native.log" 2>&1
+ native_roots=$(awk -F '	' '$1 == "root" { n++ } END { print n+0 }' "lr330/$fam-native/index.tsv")
+ if test "$native_roots" -lt 20; then printf '%s	%s
+' "$fam" "$native_roots" >> lr330/missing-native.tsv; continue; fi
  python3 lr325/from_native.py "lr330/$fam-native" "lr330/$fam-exact"
  python3 lr326/build.py "lr330/$fam-exact" "lr330/$fam-screen"
  # Freeze comparison lanes before native coding. No selection among alternative caps.
