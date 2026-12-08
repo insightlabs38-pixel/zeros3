@@ -38,7 +38,7 @@ Source: DF55 close `32b1e8b7` (engine 7d13ee64). The earlier DF56 claim had expi
 - **h2 failure.** The mixed-size cohort carries about 64.6 KB of payload per op, so the 0.80 bound was unreachable by construction; it is kept as frozen.
 - **What R2 measured.** Even so, structural bytes per op fell by 3.0–8.7 KB, and device writes per op went from 1.48 to 0.56 (h2) and from 4.07 to 2.04 (h1c1).
 
-## Correctness lanes (final source)
+## Correctness lanes (DF56 tests rerun on the final engine in root-qualify)
 - **Kill lane.** Real SIGKILL at 7 transitions, with 16 writers putting, overwriting and deleting. Acknowledgements were recorded outside the engine.
   - Each image was recovered as it was, and again with every journal byte after the last returned journal fsync dropped.
   - Every acknowledged state was exact, verify -deep was clean, and a second recovery gave an identical namespace and history.
@@ -46,13 +46,27 @@ Source: DF55 close `32b1e8b7` (engine 7d13ee64). The earlier DF56 claim had expi
   - Lost, torn, zero-extended and out-of-order journal pages, plus a torn in-flight unit.
   - Refusals of an inconsistent predecessor and of a gap.
   - A unit forged under the wrong key, a mixed split/txn store, seal binding, out-of-space and EIO segment faults, and a failed frame write.
-- **Mutants:** 13 of 13 killed.
+- **Mutants:** 15 of 15 killed (13 on the pre-fix source, plus M14 and M15 for the panic release).
 - **Fuzz:** `FuzzDF56Unit`, 237k execs.
-- **Remote:** 36 remote backup/restore, replication and collect tests pass under `ZEROS3_PUBLICATION=txn`.
+- **Remote:** 36 remote backup/restore, replication and collect tests pass under `ZEROS3_PUBLICATION=txn`. This lane, the compatibility lane and fuzz ran on earlier engine 58e6e3de; only txn failure paths changed after it.
 - **Compatibility lane:** see Compatibility above (raw/compat).
-- **Not run:** real power loss. This host cannot emulate it; process kills plus persistence-subset images are the evidence.
+- **Not run:**
+  - real power loss: this host cannot emulate it, so process kills plus persistence-subset images are the evidence;
+  - F24 d4 ENOSPC cut lanes;
+  - a full root-qualify under the txn writer;
+  - a real cloud provider or MinIO;
+  - the 1 Gbit lane.
 
-## Qualification (final engine fa4a44c3; QUAL_PLACEHOLDER)
+## Qualification (final engine fa4a44c3; test binary d62a8ec1; production binary 4a43858d, reproducible)
+- **fast:** PASS. It first failed on a stale producer table, which was regenerated.
+- **Strict root-qualify:** PASS, 2360 = 2112 pass + 248 policy skip. That is +17 DF56 tests, none removed, no status change. No acknowledgement; costs and baseline refreshed.
+- **Earlier root-qualify attempt:** on engine 2dcbdee0, it failed only on the kill test's own precondition under load; the test was fixed.
+- **Authority:** PASS, hook lane 2003 + 237, native lane 109 + 11; G1 ledger exit 0, 319 tests, 36 invariants. There are two prior-failure acknowledgements, each backed by this batch's own runs under the hook at 4-way load (DF55 vs DF56 test binary):
+  - FB03: 12/40 vs 8/40;
+  - DF46ColdCarryRefusesDamage: 4/60 vs 2/60.
+- **Targeted race:** 79 selected: 75 pass, 4 skip, 0 DATA RACE.
+- **Txn race subset:** the crash matrix and concurrency tests, 2 of 2 pass.
+- **Static:** gofmt, vet, standard library only, imports unchanged, source map and identity (17 commits, no attribution trailers).
 - **Earlier engine 2dcbdee0.** Root-qualify and authority passed on it (raw/qual-engine-2dcbdee0, raw/authority-engine-2dcbdee0). They were rerun because the txn-mode fixes changed the binary.
 - **Exploratory txn lane (not a gate).** A race lane under `ZEROS3_PUBLICATION=txn` found the hang above. Its 13 other failures are triaged in the LEDGER:
   - FB-01R tests expect refusals that units now repair;
