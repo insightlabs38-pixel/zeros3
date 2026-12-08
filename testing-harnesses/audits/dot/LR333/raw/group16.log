@@ -1,0 +1,59 @@
+=== RUN   TestLR333GroupSigned
+=== RUN   TestLR333GroupSigned/524288-scatter
+    lr333_signed_linux_test.go:143: LR333 cap=524288 pattern=scatter group=16 requests=576 files=8 charged=507904 actual=507904 writes=684 evicts=184 GET=325 transfer=11198923 ns=108329762 alloc=80222648 exact=true
+=== RUN   TestLR333GroupSigned/524288-cluster
+    lr333_signed_linux_test.go:143: LR333 cap=524288 pattern=cluster group=16 requests=576 files=3 charged=356352 actual=356352 writes=254 evicts=55 GET=100 transfer=4161536 ns=76017330 alloc=45867640 exact=true
+=== RUN   TestLR333GroupSigned/524288-scanmix
+    lr333_signed_linux_test.go:143: LR333 cap=524288 pattern=scanmix group=16 requests=576 files=4 charged=360448 actual=360448 writes=677 evicts=121 GET=376 transfer=11086187 ns=121346051 alloc=85813688 exact=true
+=== RUN   TestLR333GroupSigned/4194304-scatter
+    lr333_signed_linux_test.go:143: LR333 cap=4194304 pattern=scatter group=16 requests=576 files=28 charged=3821568 actual=3821568 writes=566 evicts=63 GET=296 transfer=9267801 ns=173337637 alloc=80479192 exact=true
+=== RUN   TestLR333GroupSigned/4194304-cluster
+    lr333_signed_linux_test.go:143: LR333 cap=4194304 pattern=cluster group=16 requests=576 files=24 charged=3411968 actual=3411968 writes=201 evicts=0 GET=75 transfer=3293184 ns=67156914 alloc=48130928 exact=true
+=== RUN   TestLR333GroupSigned/4194304-scanmix
+    lr333_signed_linux_test.go:143: LR333 cap=4194304 pattern=scanmix group=16 requests=576 files=20 charged=3928064 actual=3928064 writes=587 evicts=23 GET=326 transfer=9611627 ns=126782260 alloc=86253464 exact=true
+=== RUN   TestLR333GroupSigned/8388608-scatter
+    lr333_signed_linux_test.go:143: LR333 cap=8388608 pattern=scatter group=16 requests=576 files=48 charged=7737344 actual=7737344 writes=510 evicts=6 GET=272 transfer=8350297 ns=128227285 alloc=78497288 exact=true
+=== RUN   TestLR333GroupSigned/8388608-cluster
+    lr333_signed_linux_test.go:143: LR333 cap=8388608 pattern=cluster group=16 requests=576 files=24 charged=3411968 actual=3411968 writes=201 evicts=0 GET=75 transfer=3293184 ns=65670269 alloc=48531328 exact=true
+=== RUN   TestLR333GroupSigned/8388608-scanmix
+    lr333_signed_linux_test.go:143: LR333 cap=8388608 pattern=scanmix group=16 requests=576 files=33 charged=7573504 actual=7573504 writes=580 evicts=8 GET=323 transfer=9496939 ns=105495281 alloc=85166520 exact=true
+--- PASS: TestLR333GroupSigned (4.70s)
+    --- PASS: TestLR333GroupSigned/524288-scatter (0.48s)
+    --- PASS: TestLR333GroupSigned/524288-cluster (0.44s)
+    --- PASS: TestLR333GroupSigned/524288-scanmix (0.46s)
+    --- PASS: TestLR333GroupSigned/4194304-scatter (0.68s)
+    --- PASS: TestLR333GroupSigned/4194304-cluster (0.46s)
+    --- PASS: TestLR333GroupSigned/4194304-scanmix (0.49s)
+    --- PASS: TestLR333GroupSigned/8388608-scatter (0.49s)
+    --- PASS: TestLR333GroupSigned/8388608-cluster (0.44s)
+    --- PASS: TestLR333GroupSigned/8388608-scanmix (0.75s)
+=== RUN   TestLR333GroupSigned
+=== RUN   TestLR333GroupSigned/524288-scatter
+    lr333_signed_linux_test.go:143: LR333 cap=524288 pattern=scatter group=16 requests=576 files=8 charged=507904 actual=507904 writes=682 evicts=181 GET=324 transfer=11166155 ns=108772010 alloc=77120688 exact=true
+=== RUN   TestLR333GroupSigned/524288-cluster
+    lr333_signed_linux_test.go:143: LR333 cap=524288 pattern=cluster group=16 requests=576 files=4 charged=425984 actual=425984 writes=253 evicts=56 GET=98 transfer=4145152 ns=70921388 alloc=48922128 exact=true
+=== RUN   TestLR333GroupSigned/524288-scanmix
+    lr333_signed_linux_test.go:143: LR333 cap=524288 pattern=scanmix group=16 requests=576 files=2 charged=319488 actual=319488 writes=675 evicts=123 GET=375 transfer=11053419 ns=104721468 alloc=85845232 exact=true
+=== RUN   TestLR333GroupSigned/4194304-scatter
+    lr333_signed_linux_test.go:143: LR333 cap=4194304 pattern=scatter group=16 requests=576 files=28 charged=3801088 actual=3801088 writes=569 evicts=64 GET=299 transfer=9316953 ns=123205570 alloc=80621528 exact=true
+=== RUN   TestLR333GroupSigned/4194304-cluster
+    lr333_signed_linux_test.go:143: LR333 cap=4194304 pattern=cluster group=16 requests=576 files=24 charged=3411968 actual=3411968 writes=201 evicts=0 GET=75 transfer=3293184 ns=63098393 alloc=48200624 exact=true
+=== RUN   TestLR333GroupSigned/4194304-scanmix
+    lr333_signed_linux_test.go:143: LR333 cap=4194304 pattern=scanmix group=16 requests=576 files=20 charged=3928064 actual=3928064 writes=587 evicts=23 GET=326 transfer=9611627 ns=94046986 alloc=84474248 exact=true
+=== RUN   TestLR333GroupSigned/8388608-scatter
+    lr333_signed_linux_test.go:143: LR333 cap=8388608 pattern=scatter group=16 requests=576 files=48 charged=7737344 actual=7737344 writes=510 evicts=6 GET=272 transfer=8350297 ns=96408873 alloc=80457528 exact=true
+=== RUN   TestLR333GroupSigned/8388608-cluster
+    lr333_signed_linux_test.go:143: LR333 cap=8388608 pattern=cluster group=16 requests=576 files=24 charged=3411968 actual=3411968 writes=201 evicts=0 GET=74 transfer=3293184 ns=79846813 alloc=46709328 exact=true
+=== RUN   TestLR333GroupSigned/8388608-scanmix
+    lr333_signed_linux_test.go:143: LR333 cap=8388608 pattern=scanmix group=16 requests=576 files=33 charged=7573504 actual=7573504 writes=580 evicts=8 GET=323 transfer=9496939 ns=102836894 alloc=86280512 exact=true
+--- PASS: TestLR333GroupSigned (4.38s)
+    --- PASS: TestLR333GroupSigned/524288-scatter (0.46s)
+    --- PASS: TestLR333GroupSigned/524288-cluster (0.47s)
+    --- PASS: TestLR333GroupSigned/524288-scanmix (0.46s)
+    --- PASS: TestLR333GroupSigned/4194304-scatter (0.69s)
+    --- PASS: TestLR333GroupSigned/4194304-cluster (0.39s)
+    --- PASS: TestLR333GroupSigned/4194304-scanmix (0.44s)
+    --- PASS: TestLR333GroupSigned/8388608-scatter (0.47s)
+    --- PASS: TestLR333GroupSigned/8388608-cluster (0.54s)
+    --- PASS: TestLR333GroupSigned/8388608-scanmix (0.46s)
+PASS

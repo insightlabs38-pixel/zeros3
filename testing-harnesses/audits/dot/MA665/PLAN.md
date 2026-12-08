@@ -1,0 +1,2 @@
+# MA665: reject uncacheable fills before creating empty files
+Test whether 4,096 individually denied disposable-cache fills leave zero-charge inodes because the receipt prototype opens each new filename before checking budget and free space. Compare the MA664 reference with the same path moving only those independent checks before file creation; check both a refused small budget and simulated persistently unavailable filesystem floor. Preserve prior write/accounting/lifecycle tests. No real disk filling.

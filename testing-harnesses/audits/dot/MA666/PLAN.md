@@ -1,0 +1,2 @@
+# MA666: isolate MA663 partial invalidation from the prototype
+Stock DF55 should not leave a short tail readable after invalidation, write trailers into already absent slots, or subtract bytes that have not physically been reclaimed. Carry actual page width, guard original trailer magic and keep a charged slot until its file truly leaves the cache; a refill must not pay twice. Compare exact native control and separate patch, verify neighboring content, race/restart/verified seeding and standalone build. Qualify the small patch independently of MA658–665.

@@ -634,3 +634,7 @@ MA663	GATE_PASSED	Repeated race tests clear actual 91-byte tail, leave holes fre
 MA664	RUN_NEXT	Restore cache floor cleanup on controlled failures and test actual partial writes with simulated ENOSPC and missing descriptor receipts.
 LR333	RUN_NEXT	Compare same physically budgeted native signed remote path with whole-object versus 4/16-page eviction units and repeated A/A controls.
 MA664	FAULT_GATE_PASSED	Both controlled low-space outcomes and actual partial ext4 write with injected ENOSPC/stat error pass twice under race; prototype still held.
+LR333	GROUPING_HELD	41472 exact signed reads and settled ext4 caps; modest traffic gains do not justify up to 27.4x surviving files, higher evictions, and mixed-scan regression.
+MA665	RUN_NEXT	Check and remove zero-charge inode creation for denied fills in the experimental receipt path.
+MA666	RUN_NEXT	Isolate native partial tail and true retained slot charges from physical-accounting prototype.
+MA667	RUN_NEXT	Evaluate exact lower-rank scan prefix cursor in native optimizer plan cache.
