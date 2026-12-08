@@ -1,0 +1,86 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -45270,12 +45270,15 @@
+ }
+ 
+ func (s *Store) tierPlacementScan616(tg *tierTargets, rs tierResolver) (reachabilityResult, error) {
++	return s.tierPlacementScan618(tg, rs, true)
++}
++
++func (s *Store) tierPlacementScan618(tg *tierTargets, rs tierResolver, materialize bool) (reachabilityResult, error) {
+ 	res, err := s.reachabilityScanOpts(reachOpts{raw616: tg.observer616(rs)})
+-	if err != nil {
+-		return res, err
++	if err == nil && materialize {
++		res.materializeChunkMaps()
+ 	}
+-	res.materializeChunkMaps()
+-	return res, nil
++	return res, err
+ }
+ 
+ // dest is the tier a carried record goes to; one no root names goes hot.
+@@ -45728,6 +45731,34 @@
+ 	return out, err
+ }
+ 
++// scanLooseLive618 keeps exactly the same lowercase digest names that a
++// materialized ReferencedChunks map would contain, without constructing it.
++func (s *Store) scanLooseLive618(refs *digestTable) (map[[32]byte]int64, error) {
++	out := map[[32]byte]int64{}
++	err := filepath.WalkDir(filepath.Join(s.root, "chunks"), func(path string, d fs.DirEntry, err error) error {
++		if err != nil {
++			if os.IsNotExist(err) {
++				return nil
++			}
++			return err
++		}
++		if d.IsDir() {
++			return nil
++		}
++		sum, ok := hexDigest(d.Name())
++		if !ok || !refs.has(sum) {
++			return nil
++		}
++		info, err := d.Info()
++		if err != nil {
++			return err
++		}
++		out[sum] = info.Size()
++		return nil
++	})
++	return out, err
++}
++
+ func (s *Store) summarizeTargets(rr reachabilityResult, tg *tierTargets, res *RebalanceResult) {
+ 	res.RootCounts = map[string]int{"current": rr.CurrentRootCount, "history": rr.HistoricalRootCount, "snapshot": rr.SnapshotRootCount, "multipart": rr.MultipartRootCount}
+ 	res.ChunksByTarget, res.LogicalBytesByTarget, res.ChunksRequested = map[string]int64{}, map[string]int64{}, map[string]int64{}
+@@ -45784,7 +45815,18 @@
+ 		}
+ 		s.removeStalePackStaging()
+ 	}
+-	loose, err := s.scanLooseLive(rr.ReferencedChunks)
++	var loose map[[32]byte]int64
++	var err error
++	if !opt.Apply && rr.ReferencedChunks == nil && rr.tbl != nil && tg.raw616 != nil {
++		loose, err = s.scanLooseLive618(rr.tbl)
++	} else {
++		// Apply retains the old report/retirement representation even
++		// if called with an already scanned binary result.
++		if opt.Apply && rr.ReferencedChunks == nil && rr.tbl != nil && tg.raw616 != nil {
++			rr.materializeChunkMaps()
++		}
++		loose, err = s.scanLooseLive(rr.ReferencedChunks)
++	}
+ 	if err != nil {
+ 		return res, fmt.Errorf("tier rebalance: scanning chunks: %w", err)
+ 	}
+@@ -46071,7 +46113,7 @@
+ 		}
+ 	}
+ 	tg := &tierTargets{raw616: map[[32]byte]chunkWant{}}
+-	rr, err := s.tierPlacementScan616(tg, pol.resolver())
++	rr, err := s.tierPlacementScan618(tg, pol.resolver(), opt.Apply)
+ 	if err != nil {
+ 		return RebalanceResult{}, err
+ 	}

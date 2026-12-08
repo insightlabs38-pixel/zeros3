@@ -1,0 +1,39 @@
+=== RUN   TestMA616WholeOfflineDry
+=== RUN   TestMA616WholeOfflineDry/256
+    ma616_native_tier_linux_test.go:138: MA616 n=256 full=false sample=0 reps=4 cpuNS=9251000 wallNS=9258864 allocB=5359840
+    ma616_native_tier_linux_test.go:138: MA616 n=256 full=false sample=1 reps=4 cpuNS=8734000 wallNS=8778936 allocB=5340888
+    ma616_native_tier_linux_test.go:138: MA616 n=256 full=false sample=2 reps=4 cpuNS=9150000 wallNS=9151584 allocB=5340888
+    ma616_native_tier_linux_test.go:138: MA616 n=256 full=false sample=3 reps=4 cpuNS=8655000 wallNS=8655891 allocB=5340840
+    ma616_native_tier_linux_test.go:138: MA616 n=256 full=false sample=4 reps=4 cpuNS=8606000 wallNS=8605396 allocB=5340840
+    ma616_native_tier_linux_test.go:138: MA616 n=256 full=false sample=5 reps=4 cpuNS=8736000 wallNS=8735850 allocB=5340840
+    ma616_native_tier_linux_test.go:138: MA616 n=256 full=false sample=6 reps=4 cpuNS=8776000 wallNS=8776792 allocB=5340840
+    ma616_native_tier_linux_test.go:138: MA616 n=256 full=false sample=7 reps=4 cpuNS=8642000 wallNS=8642631 allocB=5340840
+    ma616_native_tier_linux_test.go:138: MA616 n=256 full=true sample=0 reps=4 cpuNS=18154000 wallNS=18156206 allocB=7665624
+    ma616_native_tier_linux_test.go:138: MA616 n=256 full=true sample=1 reps=4 cpuNS=17226000 wallNS=17227425 allocB=7657776
+    ma616_native_tier_linux_test.go:138: MA616 n=256 full=true sample=2 reps=4 cpuNS=17159000 wallNS=17159633 allocB=7657408
+    ma616_native_tier_linux_test.go:138: MA616 n=256 full=true sample=3 reps=4 cpuNS=17661000 wallNS=17660194 allocB=7657408
+    ma616_native_tier_linux_test.go:138: MA616 n=256 full=true sample=4 reps=4 cpuNS=16562000 wallNS=16563480 allocB=7657088
+    ma616_native_tier_linux_test.go:138: MA616 n=256 full=true sample=5 reps=4 cpuNS=16872000 wallNS=16885974 allocB=7650872
+    ma616_native_tier_linux_test.go:138: MA616 n=256 full=true sample=6 reps=4 cpuNS=18223000 wallNS=18224289 allocB=7657392
+    ma616_native_tier_linux_test.go:138: MA616 n=256 full=true sample=7 reps=4 cpuNS=17510000 wallNS=17509597 allocB=7656832
+=== RUN   TestMA616WholeOfflineDry/4096
+    ma616_native_tier_linux_test.go:138: MA616 n=4096 full=false sample=0 reps=4 cpuNS=160548000 wallNS=160604532 allocB=82085480
+    ma616_native_tier_linux_test.go:138: MA616 n=4096 full=false sample=1 reps=4 cpuNS=158882000 wallNS=158886148 allocB=81877928
+    ma616_native_tier_linux_test.go:138: MA616 n=4096 full=false sample=2 reps=4 cpuNS=258081000 wallNS=262741873 allocB=81878328
+    ma616_native_tier_linux_test.go:138: MA616 n=4096 full=false sample=3 reps=4 cpuNS=202792000 wallNS=203616205 allocB=81878448
+    ma616_native_tier_linux_test.go:138: MA616 n=4096 full=false sample=4 reps=4 cpuNS=156964000 wallNS=156983055 allocB=81878488
+    ma616_native_tier_linux_test.go:138: MA616 n=4096 full=false sample=5 reps=4 cpuNS=153879000 wallNS=153891613 allocB=81877784
+    ma616_native_tier_linux_test.go:138: MA616 n=4096 full=false sample=6 reps=4 cpuNS=152320000 wallNS=152324114 allocB=81877960
+    ma616_native_tier_linux_test.go:138: MA616 n=4096 full=false sample=7 reps=4 cpuNS=152745000 wallNS=152757745 allocB=81878192
+    ma616_native_tier_linux_test.go:138: MA616 n=4096 full=true sample=0 reps=4 cpuNS=273256000 wallNS=273261907 allocB=111307880
+    ma616_native_tier_linux_test.go:138: MA616 n=4096 full=true sample=1 reps=4 cpuNS=264736000 wallNS=264761529 allocB=111308160
+    ma616_native_tier_linux_test.go:138: MA616 n=4096 full=true sample=2 reps=4 cpuNS=262563000 wallNS=262603626 allocB=111299816
+    ma616_native_tier_linux_test.go:138: MA616 n=4096 full=true sample=3 reps=4 cpuNS=292527000 wallNS=292541613 allocB=111300224
+    ma616_native_tier_linux_test.go:138: MA616 n=4096 full=true sample=4 reps=4 cpuNS=534092000 wallNS=548212235 allocB=111316520
+    ma616_native_tier_linux_test.go:138: MA616 n=4096 full=true sample=5 reps=4 cpuNS=291478000 wallNS=291483422 allocB=111300176
+    ma616_native_tier_linux_test.go:138: MA616 n=4096 full=true sample=6 reps=4 cpuNS=284567000 wallNS=284581550 allocB=111299648
+    ma616_native_tier_linux_test.go:138: MA616 n=4096 full=true sample=7 reps=4 cpuNS=323251000 wallNS=323306858 allocB=111308528
+--- PASS: TestMA616WholeOfflineDry (4.50s)
+    --- PASS: TestMA616WholeOfflineDry/256 (0.24s)
+    --- PASS: TestMA616WholeOfflineDry/4096 (4.26s)
+PASS
