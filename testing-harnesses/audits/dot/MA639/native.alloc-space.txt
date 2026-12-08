@@ -1,0 +1,27 @@
+File: native.test
+Build ID: 2d982620b2b781a9ce20d1227b97e4d777da63c1
+Type: alloc_space
+Time: 2026-12-07 21:16:01 EST
+Active filters:
+   focus=reconcile(All|File)
+Showing nodes accounting for 1141504B, 3.29% of 34728272B total
+      flat  flat%   sum%        cum   cum%
+   452608B  1.30%  1.30%    452608B  1.30%  os.(*File).Stat
+   344448B  0.99%  2.30%    344448B  0.99%  internal/bytealg.MakeNoZero
+   344448B  0.99%  3.29%    344448B  0.99%  syscall.ByteSliceFromString
+         0     0%  3.29%    344448B  0.99%  path/filepath.Join (inline)
+         0     0%  3.29%    344448B  0.99%  path/filepath.join
+         0     0%  3.29%    344448B  0.99%  strings.(*Builder).Grow
+         0     0%  3.29%    344448B  0.99%  strings.(*Builder).grow
+         0     0%  3.29%    344448B  0.99%  strings.Join
+         0     0%  3.29%    344448B  0.99%  syscall.BytePtrFromString (inline)
+         0     0%  3.29%    344448B  0.99%  syscall.Stat (inline)
+         0     0%  3.29%    344448B  0.99%  syscall.fstatat
+         0     0%  3.29%   1141504B  3.29%  testing.tRunner
+         0     0%  3.29%    302912B  0.87%  zeros3.(*remoteDiskCache).bytes
+         0     0%  3.29%    838592B  2.41%  zeros3.(*remoteDiskCache).put
+         0     0%  3.29%     79872B  0.23%  zeros3.(*remoteDiskCache).receipt
+         0     0%  3.29%   1061632B  3.06%  zeros3.(*remoteDiskCache).reconcileAll
+         0     0%  3.29%   1141504B  3.29%  zeros3.(*remoteDiskCache).reconcileFile
+         0     0%  3.29%    758720B  2.18%  zeros3.(*remoteDiskCache).reserveWrite
+         0     0%  3.29%   1141504B  3.29%  zeros3.TestMA638RemoteDiskPressure.func1

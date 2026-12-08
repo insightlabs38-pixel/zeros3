@@ -1,0 +1,24 @@
+=== RUN   TestLR313NewKeyPricing
+=== RUN   TestLR313NewKeyPricing/curl
+    lr313_corpus_linux_test.go:232: LR313 family=curl mode=neutral files=32 injected=6 distinctEncodes=190 self=55708 retained=34148 pruneAware=41844 oldDependency=6 trialSlots=125 elapsedNS=55593664 exact=true
+    lr313_corpus_linux_test.go:232: LR313 family=curl mode=reserve-cross files=32 injected=6 distinctEncodes=190 self=55708 retained=34179 pruneAware=41875 oldDependency=6 trialSlots=125 elapsedNS=55658993 exact=true
+    lr313_corpus_linux_test.go:232: LR313 family=curl mode=prior-only files=32 injected=6 distinctEncodes=190 self=55708 retained=36371 pruneAware=49759 oldDependency=23 trialSlots=125 elapsedNS=55669499 exact=true
+    lr313_corpus_linux_test.go:232: LR313 family=curl mode=same-key files=32 injected=6 distinctEncodes=190 self=55708 retained=55708 pruneAware=55708 oldDependency=0 trialSlots=0 elapsedNS=55674847 exact=true
+=== RUN   TestLR313NewKeyPricing/nginx
+    lr313_corpus_linux_test.go:228: LR313 limited family=nginx eligible=1 sampled=1 need=12
+    lr313_corpus_linux_test.go:232: LR313 family=nginx mode=neutral files=1 injected=0 distinctEncodes=0 self=12585 retained=12585 pruneAware=12585 oldDependency=0 trialSlots=0 elapsedNS=117146 exact=true
+    lr313_corpus_linux_test.go:232: LR313 family=nginx mode=reserve-cross files=1 injected=0 distinctEncodes=0 self=12585 retained=12585 pruneAware=12585 oldDependency=0 trialSlots=0 elapsedNS=125779 exact=true
+    lr313_corpus_linux_test.go:232: LR313 family=nginx mode=prior-only files=1 injected=0 distinctEncodes=0 self=12585 retained=12585 pruneAware=12585 oldDependency=0 trialSlots=0 elapsedNS=130807 exact=true
+    lr313_corpus_linux_test.go:232: LR313 family=nginx mode=same-key files=1 injected=0 distinctEncodes=0 self=12585 retained=12585 pruneAware=12585 oldDependency=0 trialSlots=0 elapsedNS=135283 exact=true
+=== RUN   TestLR313NewKeyPricing/jq
+    lr313_corpus_linux_test.go:228: LR313 limited family=jq eligible=5 sampled=5 need=12
+    lr313_corpus_linux_test.go:232: LR313 family=jq mode=neutral files=5 injected=0 distinctEncodes=3 self=6972 retained=6972 pruneAware=6972 oldDependency=0 trialSlots=3 elapsedNS=561906 exact=true
+    lr313_corpus_linux_test.go:232: LR313 family=jq mode=reserve-cross files=5 injected=0 distinctEncodes=3 self=6972 retained=6972 pruneAware=6972 oldDependency=0 trialSlots=3 elapsedNS=571370 exact=true
+    lr313_corpus_linux_test.go:232: LR313 family=jq mode=prior-only files=5 injected=0 distinctEncodes=3 self=6972 retained=6972 pruneAware=6972 oldDependency=0 trialSlots=2 elapsedNS=575155 exact=true
+    lr313_corpus_linux_test.go:232: LR313 family=jq mode=same-key files=5 injected=0 distinctEncodes=3 self=6972 retained=6972 pruneAware=6972 oldDependency=0 trialSlots=0 elapsedNS=578270 exact=true
+--- PASS: TestLR313NewKeyPricing (0.86s)
+    --- PASS: TestLR313NewKeyPricing/curl (0.62s)
+    --- PASS: TestLR313NewKeyPricing/nginx (0.16s)
+    --- PASS: TestLR313NewKeyPricing/jq (0.07s)
+PASS
+ok  	zeros3	0.866s

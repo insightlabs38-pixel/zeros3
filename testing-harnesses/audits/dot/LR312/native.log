@@ -1,0 +1,20 @@
+=== RUN   TestLR312CrossReleasePricing
+=== RUN   TestLR312CrossReleasePricing/curl
+    lr312_corpus_linux_test.go:230: LR312 family=curl mode=neutral files=32 injected=5 distinctEncodes=151 self=118027 retained=13566 pruneAware=91327 oldDependency=31 trialSlots=121 elapsedNS=90523702 exact=true
+    lr312_corpus_linux_test.go:230: LR312 family=curl mode=reserve-cross files=32 injected=5 distinctEncodes=151 self=118027 retained=13566 pruneAware=91345 oldDependency=31 trialSlots=121 elapsedNS=90600960 exact=true
+    lr312_corpus_linux_test.go:230: LR312 family=curl mode=prior-only files=32 injected=5 distinctEncodes=151 self=118027 retained=13997 pruneAware=102310 oldDependency=32 trialSlots=119 elapsedNS=90608231 exact=true
+    lr312_corpus_linux_test.go:230: LR312 family=curl mode=same-key files=32 injected=5 distinctEncodes=151 self=118027 retained=13997 pruneAware=118027 oldDependency=32 trialSlots=32 elapsedNS=90611576 exact=true
+=== RUN   TestLR312CrossReleasePricing/nginx
+    lr312_corpus_linux_test.go:226: too few versioned held files
+=== RUN   TestLR312CrossReleasePricing/jq
+    lr312_corpus_linux_test.go:230: LR312 family=jq mode=neutral files=30 injected=1 distinctEncodes=89 self=173099 retained=34614 pruneAware=172885 oldDependency=30 trialSlots=78 elapsedNS=379207817 exact=true
+    lr312_corpus_linux_test.go:230: LR312 family=jq mode=reserve-cross files=30 injected=1 distinctEncodes=89 self=173099 retained=34614 pruneAware=172885 oldDependency=30 trialSlots=78 elapsedNS=380225342 exact=true
+    lr312_corpus_linux_test.go:230: LR312 family=jq mode=prior-only files=30 injected=1 distinctEncodes=89 self=173099 retained=34614 pruneAware=173099 oldDependency=30 trialSlots=67 elapsedNS=380242698 exact=true
+    lr312_corpus_linux_test.go:230: LR312 family=jq mode=same-key files=30 injected=1 distinctEncodes=89 self=173099 retained=34614 pruneAware=173099 oldDependency=30 trialSlots=30 elapsedNS=380249148 exact=true
+--- FAIL: TestLR312CrossReleasePricing (1.39s)
+    --- PASS: TestLR312CrossReleasePricing/curl (0.70s)
+    --- FAIL: TestLR312CrossReleasePricing/nginx (0.23s)
+    --- PASS: TestLR312CrossReleasePricing/jq (0.46s)
+FAIL
+FAIL	zeros3	1.409s
+FAIL
