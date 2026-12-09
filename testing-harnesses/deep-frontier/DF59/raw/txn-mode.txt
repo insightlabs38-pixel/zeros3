@@ -1,0 +1,82 @@
+# DF56 opt-in debt vs DF59: full root suite under ZEROS3_PUBLICATION=txn on the final engine (validate.sh test, non-strict, all fresh):
+#   2381 = 2053 pass + 251 skip + 77 fail. Each failure rerun alone under txn on DF56 f8b0db08 (88a480c6), DF58 a040e351 (a7dd19d1), DF59 final (5e7b73a9) test binaries.
+# outcome (DF56, DF58, DF59): {('fail', 'fail', 'fail'): 75, ('pass', 'pass', 'pass'): 1, ('fail', 'pass', 'pass'): 1}
+# fail/fail/fail = DF56 debt (identical assertion lines on DF58 and DF59); fail/pass/pass = fixed since DF56; pass/pass/pass = load in the full run. No test passes on DF56 or DF58 and fails on DF59.
+# DF56	DF58	DF59	test	DF59 first assertion
+fail	fail	fail	FuzzRepDecoders	zeros3_rep_test.go:4003: root 01a25a93-c83d-7135-9fe8-cc2d87cd6375: open /tmp/FuzzRepDecoders2192178054/001/representations/roots/01a25a93-c83d-7
+fail	fail	fail	TestAuthorityHardCodecsFeatureLifecycle	zeros3_authority_test.go:7127: git show b1d5e555c03ade67671bc16e3e89c906cf25f1af:zeros3.go: exit status 128
+fail	fail	fail	TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds	zeros3_authority_test.go:7261: git show d0391eb203b939ceb26fd9009d859abaaa5ae045:zeros3.go: exit status 128
+fail	fail	fail	TestB9OldBinaryRefuses	zeros3_b9_test.go:666: git show 1e261c299e52478f736ba88b803c53eed8298489:zeros3.go: exit status 128
+fail	fail	fail	TestCopyObject_MetadataDirectiveReplaceUsesNewMetadataZeroNewChunkBytes	
+fail	fail	fail	TestCrash_AfterJournalWriteBeforeSync	
+fail	fail	fail	TestCrash_SyncFailureRecoveryIsHonest	
+fail	fail	fail	TestDF26InsufficientStorage	zeros3_df26_test.go:230: journal ENOSPC: 200 
+fail	fail	fail	TestDF40Compat	zeros3_df40_test.go:635: git show a87a40f288f58495b4ec8049522ff31cd2fb4d43:zeros3.go: exit status 128
+fail	fail	fail	TestDF40ReopenReadsLittle	zeros3_df40_test.go:881: checkpoint open inflated 2 of 4 sealed blocks
+fail	fail	fail	TestDF40SealDamageRefuses	zeros3_df40_test.go:512: descriptor-bitflip: unexpected refusal store: restoring publication units: txn redo: sealed journal history: descriptor 
+fail	fail	fail	TestDF49UsageFollowsFlips	zeros3_df49_test.go:599: round 0: deletes changed the locator levels
+fail	fail	fail	TestDF52OldBuildRefuses	zeros3_df52_test.go:469: git show e4958a4f35ee7c9386f7c76e807488dd503b74d1:zeros3.go: exit status 128
+fail	fail	fail	TestDedup_IdenticalObjectReuseAcrossKeys	
+fail	fail	fail	TestDeleteObjects_Table	
+fail	fail	fail	TestFB01ConflictingCheckpoint	zeros3_fb01_recovery_test.go:319: M-A1-checkpoint | checkpoint body bit flip | shared checkpoint=true: OK readable=30/30 lost=0 journal 3474->347
+fail	fail	fail	TestFB01FlipSweep	zeros3_fb01_recovery_test.go:230: header byte 84 bit 0: owner changed a journal it accepted
+fail	fail	fail	TestFB01PartialMultiframeGroup	zeros3_fb01_recovery_test.go:400: M-A1-partial-group | cut at 3320 inside group 3313..3985 | shared: REFUSE readable=0/13 lost=0 journal 3320->33
+fail	fail	fail	TestFB01RDegradedViews	zeros3_fb01r_test.go:788: a proven tail: store: degraded read-only view: 1 publication unit(s) in open segments are not yet in the journal (secti
+fail	fail	fail	TestFB01RInterruptedGroupMatrix	zeros3_fb01r_test.go:464: shared open refused: store: degraded read-only view: 1 publication unit(s) in open segments are not yet in the journal 
+fail	fail	fail	TestFB01RKill	zeros3_fb01r_kill_test.go:268: round 2 (random): shared open after a kill: store: degraded read-only view: 1 publication unit(s) in open segments
+fail	fail	fail	TestFB01RKillWithoutWatermark	zeros3_fb01r_kill_test.go:321: v1 alone: want a refusal of the torn tail, got <nil>
+fail	fail	fail	TestFB01RTailDiscardInterrupted	zeros3_fb01r_test.go:699: an interrupted discard: <nil>, journal changed true
+fail	fail	fail	TestFB01RWithoutWatermark	zeros3_fb01r_test.go:505: want FB-01's refusal, got <nil>
+fail	fail	fail	TestFB01RX14Engine	zeros3_fb01r_x14_test.go:220: S0 process kill: final group cut at any byte               same boot     owner  OK   4 RECOVER   0 REFUSE   0 (belo
+fail	fail	fail	TestFB01SharedOpenDuringWrites	zeros3_fb01_recovery_test.go:697: store: degraded read-only view: 1 publication unit(s) in open segments are not yet in the journal (section 4e);
+fail	fail	fail	TestFB01WriterRollback	zeros3_fb01_recovery_test.go:527: the faulted put was acknowledged
+fail	fail	fail	TestFB01X14Engine	zeros3_fb01_x14_test.go:413: S1 crash: torn final group | strict owner | trial 0: the strict open changed the journal
+fail	fail	fail	TestFB04DeleteGroupPublication	zeros3_fb04_test.go:71: DeleteObjects did not reach sync: status=200 body="<?xml version=\"1.0\" encoding=\"UTF-8\"?>
+fail	fail	fail	TestFB04X_FaultMatrix	zeros3_fb04_check_fault_test.go:166: ENOSPC: a faulted op was acknowledged
+fail	fail	fail	TestFB04X_NoJournalFsyncUnderStoreMu	zeros3_fb04_check_lock_test.go:177: PutObject finished without a journal fsync: <nil>
+fail	fail	fail	TestFB04_DeleteObjectsSyncCount	zeros3_fb04_bench_test.go:94: DeleteObjects: 200 <?xml version="1.0" encoding="UTF-8"?>
+fail	fail	fail	TestFB06GenerationRoundTripAndFallback	zeros3_fb06_test.go:154: locator generation hit=false, want true
+fail	fail	fail	TestFB07SealedRawCarry	zeros3_fb07_test.go:300: raw carry hash accounting: {RawCarryWriterSHABytes:8472 RawCarrySealSHABytes:8472 RawCarryFallback:false BenefitSkipped:
+fail	fail	fail	TestFB09LegacyCopy	zeros3_fb09_test.go:57: legacy copy changed bucket metadata or published a new feature
+fail	fail	fail	TestFBJ2IncompleteWatermarkEvidence	zeros3_fbj2_test.go:69: owner accepted uncertain recovery: <nil>
+fail	fail	fail	TestFork_OneObject_ZeroPayload	
+fail	fail	fail	TestFork_SeveralObjectsSharingChunks_ZeroPayload	
+fail	fail	fail	TestFork_UnrelatedObjects_ZeroPayload	
+fail	fail	fail	TestJournal_PoisonedAfterWriteFailure	
+fail	fail	fail	TestNamespaceCheckpointRejectsInvalidFramesAndPrefix	zeros3_checkpoint_test.go:253: checkpoint=true: a journal cut below the damaged generation's binding was not refused: store: restoring publicatio
+fail	fail	fail	TestNamespaceGenerationBlockHashes	zeros3_b3_test.go:681: checkpoint masked journal damage
+fail	fail	fail	TestP1B_GroupCommit_JournalFailureFailsWholeBatch	zeros3_p1b_test.go:534: a commit was acknowledged although the journal write failed
+fail	fail	fail	TestP1C_BatchFailureLeavesAcknowledgedDataAndNoPartialState	zeros3_p1c_test.go:342: journal append failed: journal: poisoned by a prior durability failure, refusing further mutations until the store is reo
+fail	fail	fail	TestP1C_CLIReadersAgainstALiveServer	zeros3_p1c_test.go:880: failed to build zeros3 binary: exit status 1
+fail	pass	pass	TestP1C_CrashStateModel	
+fail	fail	fail	TestP1C_DuplicateContentWrittenOnce	zeros3_p1c_test.go:292: records = 15, want 13 (1 distinct chunks written once + 12 manifests)
+fail	fail	fail	TestP1C_FailedBatchFailsEveryMemberAndOnlyThem	zeros3_p1c_test.go:410: 8 of 8 requests failed: a failed batch must fail its members and spare the next batch
+fail	fail	fail	TestP1C_MaintenanceRefusesCorruptLiveRecord	zeros3_p1c_test.go:1004: repack rewrote packs over a corrupt live chunk: {RawCarryWriterSHABytes:0 RawCarrySealSHABytes:0 RawCarryFallback:false 
+pass	pass	pass	TestP1C_SharedOpenerNeverDisturbsALiveWriter	
+fail	fail	fail	TestP3_ReadOnlyToolsAgainstALiveWriterNeverLoseAcknowledgedFrames	zeros3_p3_test.go:1192: shared open: store: degraded read-only view: 1 publication unit(s) in open segments are not yet in the journal (section 4
+fail	fail	fail	TestP4DeferredBuildsAfterAcknowledgement	zeros3_p4_test.go:113: root 01a25a94-08b1-73f8-93bf-fad1a8153df4: open /tmp/TestP4DeferredBuildsAfterAcknowledgementshadow2748066691/002/represen
+fail	fail	fail	TestP4SmallObjectComponentsShareTheSegmentAndSurviveMaintenance	zeros3_p4_test.go:833: roots = 0
+fail	fail	fail	TestPrune_PackedHistoryReclaimedByRepack	
+fail	fail	fail	TestRepCodecAnalysisDepth	zeros3_codec_test.go:386: root 01a25a94-0a40-7fb4-aa99-ab6f7c8bc86a: open /tmp/TestRepCodecAnalysisDepth2922831418/001/representations/roots/01a2
+fail	fail	fail	TestRepCodecCrashAndOptionalFailure	zeros3_codec_test.go:329: open testing-harnesses/testdata/i1b-codecs/nested.tar: no such file or directory
+fail	fail	fail	TestRepCodecMissingChildFailsClosed	zeros3_codec_test.go:295: open testing-harnesses/testdata/i1b-codecs/nested.tar: no such file or directory
+fail	fail	fail	TestRepCodecNestedProduction	zeros3_codec_test.go:120: open testing-harnesses/testdata/i1b-codecs/nested.tar: no such file or directory
+fail	fail	fail	TestRepConcurrentPutsAndReads	zeros3_rep_test.go:2745: direct decoder db2: <nil>
+fail	fail	fail	TestRepConcurrentReadsMixedTiers	zeros3_rep_test.go:2680: direct decoder db: <nil>
+fail	fail	fail	TestRepELFSectionsPreserveGapsAndOverlaps	zeros3_rep_test.go:1316: root 01a25a94-0ac1-7605-aefc-7d1271e58b7b: open /tmp/TestRepELFSectionsPreserveGapsAndOverlaps1200475545/001/representat
+fail	fail	fail	TestRepKindLifecycleMatrix	zeros3_rep_test.go:3663: loose: 2 of 9 representations verified
+fail	fail	fail	TestRepKindMatrixRoundTrip	zeros3_rep_test.go:391: sqlite-4k: no root
+fail	fail	fail	TestRepMerkleRevisionChainSections	zeros3_rep_test.go:2256: first revision stored 0 of 326342 bytes
+fail	fail	fail	TestRepModesAndFallbackCounters	zeros3_rep_test.go:1915: open /tmp/TestRepModesAndFallbackCounters2493066035/001/representations/roots/01a25a94-0ca0-7e98-929d-88a8cf50b144.root:
+fail	fail	fail	TestRepOffModeMaintenanceKeepsRoots	zeros3_rep_test.go:3134: gc: 0 representations survive
+fail	fail	fail	TestRepSharedChildAcrossFormatsAndRootLifecycle	zeros3_rep_test.go:1994: root 01a25a94-0d18-74e2-801f-c612d8d5beec: open /tmp/TestRepSharedChildAcrossFormatsAndRootLifecycle2076939469/001/repre
+fail	fail	fail	TestRepSharedVirtualComponentAcrossRoots	zeros3_rep_test.go:2190: root 01a25a94-0d1d-7bf4-93f4-a597fe324fdc: open /tmp/TestRepSharedVirtualComponentAcrossRoots699773063/001/representatio
+fail	fail	fail	TestRepSnapshotRetainsRepresentation	zeros3_rep_test.go:2344: snapshot-retained manifest lost its representation root
+fail	fail	fail	TestRepStatsFields	zeros3_rep_test.go:1974: {ScopeBucket: ScopePrefix: ScopeKey: BucketCount:1 CurrentObjectCount:2 VersionCount:2 LogicalCurrentBytes:1421681 Logic
+fail	fail	fail	TestRepStructuredFallbackAndLifecycle	zeros3_structured_test.go:124: open testing-harnesses/z3/sstz3/testdata/pebble-v7.sst: no such file or directory
+fail	fail	fail	TestRepTempFilesAreNeverRootsOrLiveness	zeros3_rep_test.go:1948: roots=0 orphans=[]
+fail	fail	fail	TestRepZ4ModelBaseSurvivesRootRetirement	zeros3_model_port_test.go:257: root 01a25a94-0d8d-751b-9267-6ab4f6936950: open /tmp/TestRepZ4ModelBaseSurvivesRootRetirement1810189596/001/repres
+fail	fail	fail	TestRepZ4ModelGGUFAndUnsupportedModel	zeros3_model_port_test.go:145: open testing-harnesses/z4/testdata/a2-model/model.gguf: no such file or directory
+fail	fail	fail	TestRepZ4ModelStreamingModelLifecycle	zeros3_model_port_test.go:100: root 01a25a94-0da7-75c5-ae22-76cb6a0c96fd: open /tmp/TestRepZ4ModelStreamingModelLifecycle3789750847/001/represent
+fail	fail	fail	TestSnapshotRestore_ZeroNewCASPayload	
+fail	fail	fail	TestStats_ExactSharingArrangement	

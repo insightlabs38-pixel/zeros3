@@ -14,8 +14,7 @@ Standard-library SHA-256 runs at 1.87 GB/s and MD5 at 0.84 GB/s. Ingest makes th
 - **Redundant hashing.** Sync chunk upload and virtual-chunk materialisation no longer re-hash verified bytes (`casWriteSum`). Legacy copy batches each object's verified chunks (MA27-005: D59-W).
 - **Bounded peer reads.** `readPeerBody` reads into doubling chunks capped at limit+1, allocates a declared length exactly (sync chunk fetches) and copies a complete answer once. Refusing an endless answer drops from 158 MB to 65 MB (315 MB to 65 MB in race builds). This was the deterministic race-lane failure of TestFB02 since FB-02; the first full authority-race lane found it (D59-T).
 
-## Evidence (interleaved 5-round A/B, medians, DF58 incumbent → final; raw/ab-confirm-ingest-put.txt, A/A raw/aa-incumbent.txt)
-Measured on engine 379fdd27; the final engine differs only in `readPeerBody`, which no ingest or PUT lane calls.
+## Evidence (interleaved 5-round A/B, medians, DF58 incumbent → final; raw/ab-confirm-ingest-put.txt, A/A raw/aa-incumbent.txt; engine 379fdd27, which differs from the final one only in `readPeerBody`, called by no lane here)
 | Lane | wall | CPU/op | B/op |
 |---|---|---|---|
 | seg repeat 4 KiB / 64 KiB / 768 KiB | **0.70 / 0.71 / 0.90** | **0.58 / 0.63 / 0.83** | 5176 → 424; 74 KB → 424; **1.05 MB → 2.6 KB** |
@@ -36,12 +35,16 @@ Adopted: MA273 (generalised), MA1-002 (equivalent form), MA27-005. Already integ
 §2.1/2.6–2.7: interleaved A/B with A/A controls, rerunning an apparent regression until it resolved into noise, profiles one level deeper. §8.1–8.3: bytes allocated vs held vs retained, hidden zeroing (memclr) and GC cost of per-request buffers, pooling by size class. §9.1: llvm-mca shows both digests chain-bound, which is why removing a pass beats rescheduling one. Ch. 13: shard-local epochs under existing shard locks (no new shared line), and pipeline scaling at 1/2/4 clients.
 
 ## Qualification (final engine)
-QUALIFICATION_PENDING
+- **Root-qualify (strict):** PASS, 2381 = 2130 pass + 251 policy skip. That is the DF56 baseline (2112 + 248) plus 21 DF57–DF59 tests, with no status change. `validate.sh fast` PASS; costs and baseline refreshed (raw/qual-root.txt).
+- **Authority lanes, all tests fresh, no acknowledgement used (raw/authority):** authority hook 2021 + 240, native 109 + 11; authority-race hook 2021 + 240, native 109 + 11. This was the first full race lane since 2026-11-19.
+- **Authority attempt 1 (engine 379fdd27):** 1 + 5 hook-lane failures (raw/authority-attempt1/failures.txt). Same-batch DF58 vs DF59 under the hook + 2 hogs (raw/flakes, code/flake.sh): B4 10/100 vs 6/100, FB03 11/40 vs 11/40, DF55 scan (race) 9/40 vs 5/40, DF46 8/220 vs 16/220 (p = 0.14, watch D59-K). FB02 failed in every race build since DF56; fixed in the engine (D59-T). The acks prepared in raw/ack-authority.tsv were not needed on the final engine.
+- **Targeted `-race`** (DF57–DF59, segment, sync, CAS, peer, ingest, publication tests): 347 pass + 12 skip (raw/race-targeted.txt). Mutants were killed for buffer recycling (D59-O) and the peer reader (D59-T).
+- **Static (raw/static.txt):** gofmt, vet, stdlib-only with imports unchanged, reproducible build, source/test maps and producer identity (sums unchanged; `rgProducerSource` regenerated). The standalone build passes on linux amd64/arm64; darwin, windows and 386 fail identically on DF58. Every DF59 commit is by insightlabs38-pixel, with no trailers.
+- **DF56 opt-in txn debt vs DF59 (raw/txn-mode.txt):** the full suite under `ZEROS3_PUBLICATION=txn` has 77 failures. Rerun alone on DF56/DF58/DF59, 75 fail on all three with identical assertions (DF56 debt), 1 fails only on DF56 and 1 was load. None is a DF59 regression.
 
 ## Reproduce
 ```
 go test -c -o cand.test .   # incumbent: a040e351 + zeros3_df59_bench_test.go (DF56 panel: f8b0db08 + it + zeros3_df57_test.go)
 testing-harnesses/deep-frontier/DF59/code/ab.sh inc.test cand.test 5 'DF59(Ingest|Put)$' 1s
-DF59_MEMORY=256 ./cand.test -test.run 'TestDF59Memory$'; ./cand.test -test.run 'TestDF59' -test.v
-ZEROS3_INGEST_ABLATE=pipemin=1 ./cand.test -test.run '^$' -test.bench 'DF59IngestPar'   # D59-P
+DF59_MEMORY=256 ./cand.test -test.run 'TestDF59'; ZEROS3_INGEST_ABLATE=pipemin=1 ./cand.test -test.run '^$' -test.bench 'DF59IngestPar'  # D59-P
 ```
