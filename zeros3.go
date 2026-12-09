@@ -447,6 +447,17 @@ func writeFileDurable(tmpDir, finalPath string, data []byte) error {
 	return nil
 }
 
+// newSectionReader buffers [off, off+n) of f in a buffer no larger than the
+// section (at least 4 KiB, at most limit), so a scan of a short journal suffix
+// or a small segment does not allocate the full scan buffer.
+func newSectionReader(f io.ReaderAt, off, n int64, limit int) *bufio.Reader {
+	return bufio.NewReaderSize(io.NewSectionReader(f, off, n), scanBufSize(n, limit))
+}
+
+func scanBufSize(n int64, limit int) int {
+	return int(min(max(n, 4<<10), int64(limit)))
+}
+
 // =============================================================================
 // Test-only failure injection seam.
 //
@@ -3554,7 +3565,7 @@ func verifyPackFileSeed(path string, accept func(packEntry, []byte, []byte) bool
 	defer f.Close()
 	body := sha256.New()
 	dicts := fileDictFunc(f, entries)
-	r := bufio.NewReaderSize(io.TeeReader(io.LimitReader(f, info.size-packFooterSize), body), 1<<20)
+	r := bufio.NewReaderSize(io.TeeReader(io.LimitReader(f, info.size-packFooterSize), body), scanBufSize(info.size, 1<<20))
 	if _, err := io.CopyN(io.Discard, r, packHeaderSize); err != nil {
 		if damaged != nil {
 			damaged("pack-read", -1, packEntry{}, err)
@@ -5796,7 +5807,7 @@ func openLocRun(dir, name string, stats *locRunStats, cache *locRowCache) (*locR
 	}
 	r := &locRun{id: locRunIDs.Add(1), cache: cache, name: name, f: f, count: int(count), distinct: int(distinct), nb: nb, bytes: size, stats: stats}
 	nbk := 1 << nb
-	br := bufio.NewReaderSize(io.NewSectionReader(f, locRunHeader+int64(count)*locRunRow, size), 1<<20)
+	br := newSectionReader(f, locRunHeader+int64(count)*locRunRow, size, 1<<20)
 	raw := make([]byte, int(count)*2+nbk*4)
 	if _, err := io.ReadFull(br, raw); err != nil {
 		return fail(err)
@@ -14846,8 +14857,8 @@ func scanSegmentFile(path string) (segScan, error) {
 	sc.h = sha256.New()
 	sc.h.Write(hdr[:])
 	sc.valid = packHeaderSize
-	r := bufio.NewReaderSize(io.NewSectionReader(f, packHeaderSize, sc.size-packHeaderSize), 1<<20)
-	payload := make([]byte, maxPackedChunkBytes)
+	r := newSectionReader(f, packHeaderSize, sc.size-packHeaderSize, 1<<20)
+	payload := make([]byte, min(maxPackedChunkBytes, sc.size)) // a record is never larger than the file
 	seen := map[[32]byte]struct{}{}
 	for {
 		var rh [packRecordHeaderSize]byte
@@ -15841,7 +15852,8 @@ func decodeBinaryManifestCore(data []byte, refs bool) (manifestV1, []byte, error
 	if err := m.CreatedAt.UnmarshalText([]byte(stamp)); err != nil || m.ManifestUUID == "" {
 		return m, nil, errors.New("manifest binary: invalid identity or creation time")
 	}
-	if canonical, _ := m.CreatedAt.MarshalText(); string(canonical) != stamp {
+	var scratch [64]byte
+	if canonical, _ := m.CreatedAt.AppendText(scratch[:0]); string(canonical) != stamp {
 		return m, nil, errors.New("manifest binary: noncanonical creation time")
 	}
 	if flags&4 != 0 {
@@ -15867,8 +15879,17 @@ func decodeBinaryManifestCore(data []byte, refs bool) (manifestV1, []byte, error
 	if len(r.rest) != 0 || !bytes.Equal(clid[:], claimed) || flags&1 != 0 && n != 0 || flags&2 != 0 && nm != 0 {
 		return m, nil, errors.New("manifest binary: chunk-list identity, flags, or length mismatch")
 	}
+	var digests string        // every chunk's hex digest, one allocation sliced per row
 	if refs && flags&1 == 0 { // flags&1: a nil chunk list (n != 0 was refused above)
 		m.Chunks = make([]chunkRef, n)
+		var text strings.Builder
+		text.Grow(n * 2 * sha256.Size)
+		for i := range n {
+			var h [2 * sha256.Size]byte
+			hex.Encode(h[:], rows[i*manifestBinChunk:i*manifestBinChunk+sha256.Size])
+			text.Write(h[:])
+		}
+		digests = text.String()
 	}
 	var total int64
 	for i := range n {
@@ -15878,7 +15899,7 @@ func decodeBinaryManifestCore(data []byte, refs bool) (manifestV1, []byte, error
 			return m, nil, errors.New("manifest binary: invalid chunk length")
 		}
 		if refs {
-			m.Chunks[i] = chunkRef{SHA256: hex.EncodeToString(row[:32]), Length: length}
+			m.Chunks[i] = chunkRef{SHA256: digests[i*2*sha256.Size : (i+1)*2*sha256.Size], Length: length}
 		}
 		total += length
 	}
@@ -16320,6 +16341,23 @@ func scanCanonicalChunks(data []byte) (pre, post, sums []byte, ends []int64, ok 
 // caller) into their served form, with a streaming fast path for the chunk
 // list and encoding/json for everything else.
 func parseServedManifest(data []byte, id string, sha [32]byte) (*servedManifest, error) {
+	if bytes.HasPrefix(data, []byte(manifestBinMagic)) {
+		// The validated rows are copied straight into the index: no hex round trip.
+		man, rows, err := decodeBinaryManifestRows(data, false)
+		if err != nil {
+			return nil, fmt.Errorf("manifest %s is corrupt: %w", id, err)
+		}
+		n := len(rows) / manifestBinChunk
+		sm := &servedManifest{man: man, sha: sha, sums: make([]byte, n*sha256.Size), ends: make([]int64, n)}
+		var total int64
+		for i := range n {
+			row := rows[i*manifestBinChunk:]
+			copy(sm.sums[i*sha256.Size:], row[:sha256.Size])
+			total += int64(binary.LittleEndian.Uint32(row[sha256.Size:]))
+			sm.ends[i] = total
+		}
+		return sm, sm.check()
+	}
 	if pre, post, sums, ends, ok := scanCanonicalChunks(data); ok {
 		spliced := make([]byte, 0, len(pre)+2+len(post))
 		spliced = append(append(append(spliced, pre...), '[', ']'), post...)
@@ -16345,12 +16383,12 @@ func parseServedManifest(data []byte, id string, sha [32]byte) (*servedManifest,
 // consults the cache and is what a cache miss runs.
 func (s *Store) loadServedManifest(id string, wantSHA [32]byte) (*servedManifest, error) {
 	h := &packHandles{fds: &s.fds}
-	data, err := s.loadManifestBytesH(id, wantSHA, h)
+	data, proven, err := s.loadManifestBytesV(id, wantSHA, h)
 	h.close()
 	if err != nil {
 		return nil, manifestUnavailable(err)
 	}
-	if sha256.Sum256(data) != wantSHA {
+	if !proven && sha256.Sum256(data) != wantSHA {
 		return nil, fmt.Errorf("%w: manifest %s hash mismatch", errManifestUnavailable, id)
 	}
 	sm, err := parseServedManifest(data, id, wantSHA)
@@ -17551,7 +17589,7 @@ func scanJournalGroups(f io.ReaderAt, start, end int64, seq uint64, keep bool, a
 	}
 	var applyErr error
 	var group []byte
-	r := bufio.NewReaderSize(io.NewSectionReader(f, pos.end, end-pos.end), journalReadBuffer)
+	r := newSectionReader(f, pos.end, end-pos.end, journalReadBuffer)
 	for pos.end < end {
 		h, err := r.Peek(journalGroupBegin)
 		if err != nil && err != io.EOF {
@@ -18550,7 +18588,7 @@ var journalProbeBudget int64 = 256 << 20
 // validate, describing it in Damage. err is only for I/O failures. Reads never
 // allocate more than the range holds.
 func scanJournalRange(f io.ReaderAt, start, end int64, previous uint64, keep bool, apply func(journalRecord) error) (sc journalScan, applyErr, err error) {
-	r := bufio.NewReaderSize(io.NewSectionReader(f, start, end-start), journalReadBuffer)
+	r := newSectionReader(f, start, end-start, journalReadBuffer)
 	offset, lastSeq := start, previous
 	sc.Size = end
 	var hdr [journalHeaderSize]byte
@@ -23547,7 +23585,7 @@ func (s *Store) writeSealSegment(dir string, store [16]byte, start int64, prevSe
 	if _, err := tmp.Write(make([]byte, sealSegHeaderSize)); err != nil {
 		return m, err
 	}
-	r := bufio.NewReaderSize(io.NewSectionReader(src, start, limit-start), journalReadBuffer)
+	r := newSectionReader(src, start, limit-start, journalReadBuffer)
 	m = sealSegMeta{Start: start, FirstSeq: prevSeq + 1}
 	var idx []sealIndexEntry
 	var block bytes.Buffer
@@ -24218,7 +24256,7 @@ func (s *Store) loadNamespaceCheckpointLayoutAt(journal journalReader, compactHi
 	if _, err := f.ReadAt(want[:], end); err != nil || !bytes.Equal(want[:], hash.Sum(nil)) {
 		return 0, 0, errors.New("checkpoint: checksum mismatch")
 	}
-	input := bufio.NewReaderSize(io.NewSectionReader(f, 0, end), journalReadBuffer)
+	input := newSectionReader(f, 0, end, journalReadBuffer)
 	var magic [len(namespaceCheckpointMagic)]byte
 	if _, err := io.ReadFull(input, magic[:]); err != nil || string(magic[:]) != wantMagic {
 		return 0, 0, errors.New("checkpoint: unrecognized format")
@@ -25947,11 +25985,28 @@ func (s *Store) lookupObject(bucket, key string) (*objectEntry, error) {
 // root was committed), so a corrupted or substituted manifest file is
 // detected here rather than trusted blindly.
 func (s *Store) readVerifiedManifest(id string, wantSHA [32]byte) (manifestV1, error) {
-	man, manBytes, err := s.readManifestSHA(id, wantSHA)
+	return s.readVerifiedManifestH(id, wantSHA, nil, true)
+}
+
+// readVerifiedManifestH is readVerifiedManifest reading a packed record through
+// h. A record read already proved its bytes hash to wantSHA, so only a manifest
+// file is hashed again. With refs false a binary manifest's chunk list is
+// validated but not materialised (Chunks stays nil).
+func (s *Store) readVerifiedManifestH(id string, wantSHA [32]byte, h *packHandles, refs bool) (manifestV1, error) {
+	data, proven, err := s.loadManifestBytesV(id, wantSHA, h)
 	if err != nil {
 		return manifestV1{}, manifestUnavailable(err)
 	}
-	if gotSum := sha256.Sum256(manBytes); gotSum != wantSHA {
+	var man manifestV1
+	if bytes.HasPrefix(data, []byte(manifestBinMagic)) {
+		man, _, err = decodeBinaryManifestRows(data, refs)
+	} else {
+		err = json.Unmarshal(data, &man)
+	}
+	if err != nil {
+		return manifestV1{}, manifestUnavailable(fmt.Errorf("manifest %s is corrupt: %w", id, err))
+	}
+	if !proven && sha256.Sum256(data) != wantSHA {
 		return manifestV1{}, fmt.Errorf("%w: manifest %s hash mismatch", errManifestUnavailable, id)
 	}
 	return man, nil
@@ -25959,12 +26014,14 @@ func (s *Store) readVerifiedManifest(id string, wantSHA [32]byte) (manifestV1, e
 
 // manifestCreatedAt is an object's creation time, which only its manifest
 // records. A listing visits many manifests once, so it uses a cached entry when
-// there is one but never inserts: a scan must not evict the working set.
-func (s *Store) manifestCreatedAt(obj *objectEntry) (time.Time, error) {
+// there is one but never inserts: a scan must not evict the working set. h
+// (serving descriptors, reusable across calls) is released before returning.
+func (s *Store) manifestCreatedAt(obj *objectEntry, h *packHandles) (time.Time, error) {
 	if sm := s.mcache.peek(obj.manifestSHA256, obj.manifestUUID); sm != nil {
 		return sm.man.CreatedAt, nil
 	}
-	man, err := s.readVerifiedManifest(obj.manifestUUID, obj.manifestSHA256)
+	man, err := s.readVerifiedManifestH(obj.manifestUUID, obj.manifestSHA256, h, false)
+	h.close()
 	return man.CreatedAt, err
 }
 
@@ -26744,15 +26801,45 @@ func isUnreservedByte(b byte) bool {
 // function, which is exactly why canonical-URI construction operates on
 // already-'/'-split segments rather than the whole path.
 func sigv4EncodeBytes(raw []byte) string {
-	var sb strings.Builder
-	for _, b := range raw {
-		if isUnreservedByte(b) {
-			sb.WriteByte(b)
-		} else {
-			fmt.Fprintf(&sb, "%%%02X", b)
-		}
+	return string(sigv4AppendEncoded(make([]byte, 0, len(raw)+len(raw)/2), raw))
+}
+
+const upperHexDigits = "0123456789ABCDEF"
+
+// sigv4AppendEncoded appends sigv4EncodeBytes(raw) to dst.
+func sigv4AppendEncoded[T string | []byte](dst []byte, raw T) []byte {
+	for i := 0; i < len(raw); i++ {
+		dst = sigv4AppendEncodedByte(dst, raw[i])
 	}
-	return sb.String()
+	return dst
+}
+
+func sigv4AppendEncodedByte(dst []byte, b byte) []byte {
+	if isUnreservedByte(b) {
+		return append(dst, b)
+	}
+	return append(dst, '%', upperHexDigits[b>>4], upperHexDigits[b&15])
+}
+
+// sigv4AppendReencoded appends the SigV4 encoding of s after percent-decoding
+// it exactly as percentDecodeToBytes does, failing with the same error.
+func sigv4AppendReencoded(dst []byte, s string) ([]byte, error) {
+	for i := 0; i < len(s); i++ {
+		b := s[i]
+		if b == '%' {
+			if i+2 >= len(s) {
+				return dst, fmt.Errorf("invalid percent-encoding in %q", s)
+			}
+			hi, lo := hexVal(s[i+1]), hexVal(s[i+2])
+			if hi < 0 || lo < 0 {
+				return dst, fmt.Errorf("invalid percent-encoding in %q", s)
+			}
+			b = byte(hi<<4 | lo)
+			i += 2
+		}
+		dst = sigv4AppendEncodedByte(dst, b)
+	}
+	return dst, nil
 }
 
 func hexVal(c byte) int {
@@ -26802,18 +26889,23 @@ func percentDecodeToBytes(s string) ([]byte, error) {
 // never special-cases '/'. Path segments are never resolved ("." / "..")
 // or collapsed ("//" stays "//").
 func sigv4CanonicalURI(rawPath string) (string, error) {
+	out, err := sigv4AppendCanonicalURI(nil, rawPath)
+	return string(out), err
+}
+
+func sigv4AppendCanonicalURI(dst []byte, rawPath string) ([]byte, error) {
 	if rawPath == "" {
 		rawPath = "/"
 	}
-	segs := strings.Split(rawPath, "/")
-	for i, seg := range segs {
-		decoded, err := percentDecodeToBytes(seg)
-		if err != nil {
-			return "", err
+	for {
+		seg, rest, more := strings.Cut(rawPath, "/")
+		var err error
+		if dst, err = sigv4AppendReencoded(dst, seg); err != nil || !more {
+			return dst, err
 		}
-		segs[i] = sigv4EncodeBytes(decoded)
+		dst = append(dst, '/')
+		rawPath = rest
 	}
-	return strings.Join(segs, "/"), nil
 }
 
 type queryPair struct{ k, v string }
@@ -26837,40 +26929,47 @@ func sigv4CanonicalQueryExcluding(rawQuery, excludeKey string) (string, error) {
 	if rawQuery == "" {
 		return "", nil
 	}
-	parts := strings.Split(rawQuery, "&")
-	pairs := make([]queryPair, 0, len(parts))
-	for _, p := range parts {
+	// Encoded pairs are laid out in buf: name buf[k:v], value buf[v:e].
+	type span struct{ k, v, e int }
+	var bufArr [256]byte
+	var spanArr [16]span
+	buf, spans := bufArr[:0], spanArr[:0]
+	for p := range strings.SplitSeq(rawQuery, "&") {
 		if p == "" {
 			continue
 		}
-		rawK, rawV := p, ""
-		if idx := strings.IndexByte(p, '='); idx >= 0 {
-			rawK, rawV = p[:idx], p[idx+1:]
-		}
-		dk, err := percentDecodeToBytes(rawK)
-		if err != nil {
+		rawK, rawV, _ := strings.Cut(p, "=")
+		k := len(buf)
+		var err error
+		if buf, err = sigv4AppendReencoded(buf, rawK); err != nil {
 			return "", err
 		}
-		if excludeKey != "" && string(dk) == excludeKey {
-			continue
+		if excludeKey != "" {
+			if dk, _ := percentDecodeToBytes(rawK); string(dk) == excludeKey {
+				buf = buf[:k]
+				continue
+			}
 		}
-		dv, err := percentDecodeToBytes(rawV)
-		if err != nil {
+		v := len(buf)
+		if buf, err = sigv4AppendReencoded(buf, rawV); err != nil {
 			return "", err
 		}
-		pairs = append(pairs, queryPair{k: sigv4EncodeBytes(dk), v: sigv4EncodeBytes(dv)})
+		spans = append(spans, span{k, v, len(buf)})
 	}
-	sort.Slice(pairs, func(i, j int) bool {
-		if pairs[i].k != pairs[j].k {
-			return pairs[i].k < pairs[j].k
+	slices.SortFunc(spans, func(a, b span) int {
+		if c := bytes.Compare(buf[a.k:a.v], buf[b.k:b.v]); c != 0 {
+			return c
 		}
-		return pairs[i].v < pairs[j].v
+		return bytes.Compare(buf[a.v:a.e], buf[b.v:b.e])
 	})
-	out := make([]string, len(pairs))
-	for i, p := range pairs {
-		out[i] = p.k + "=" + p.v
+	out := make([]byte, 0, len(buf)+2*len(spans))
+	for i, sp := range spans {
+		if i > 0 {
+			out = append(out, '&')
+		}
+		out = append(append(append(out, buf[sp.k:sp.v]...), '='), buf[sp.v:sp.e]...)
 	}
-	return strings.Join(out, "&"), nil
+	return string(out), nil
 }
 
 type sigv4Auth struct {
@@ -26891,7 +26990,7 @@ func parseAuthorizationHeader(h string) (*sigv4Auth, error) {
 		return nil, fmt.Errorf("unsupported authorization scheme")
 	}
 	var credential, signedHeaders, signature string
-	for _, p := range strings.Split(strings.TrimPrefix(h, prefix), ",") {
+	for p := range strings.SplitSeq(strings.TrimPrefix(h, prefix), ",") {
 		p = strings.TrimSpace(p)
 		switch {
 		case strings.HasPrefix(p, "Credential="):
@@ -26905,8 +27004,15 @@ func parseAuthorizationHeader(h string) (*sigv4Auth, error) {
 	if credential == "" || signedHeaders == "" || signature == "" {
 		return nil, fmt.Errorf("malformed authorization header")
 	}
-	cp := strings.Split(credential, "/")
-	if len(cp) != 5 || cp[4] != "aws4_request" {
+	var cp [5]string
+	rest, n := credential, 0
+	for ; n < len(cp); n++ {
+		var more bool
+		if cp[n], rest, more = strings.Cut(rest, "/"); !more {
+			break
+		}
+	}
+	if n != 4 || cp[4] != "aws4_request" { // exactly five '/'-separated fields
 		return nil, fmt.Errorf("malformed credential scope %q", credential)
 	}
 	return &sigv4Auth{
@@ -26937,48 +27043,166 @@ func collapseWhitespace(s string) string {
 }
 
 // sigv4CanonicalHeaders builds the "name:value\n" block for exactly the
-// signed headers, sorted by lowercase name. "host" is special-cased
-// because net/http moves it out of r.Header into r.Host.
+// signed headers, in the byte order of the names as signed, each name
+// lowercased. "host" is special-cased because net/http moves it out of
+// r.Header into r.Host.
 func sigv4CanonicalHeaders(r *http.Request, signed []string) (string, error) {
-	names := append([]string{}, signed...)
-	sort.Strings(names)
-	var sb strings.Builder
-	for _, name := range names {
-		var value string
-		if strings.EqualFold(name, "host") {
-			value = r.Host
-		} else {
-			vals := r.Header.Values(http.CanonicalHeaderKey(name))
-			if len(vals) == 0 {
-				return "", fmt.Errorf("missing signed header %q", name)
-			}
-			trimmed := make([]string, len(vals))
-			for i, v := range vals {
-				trimmed[i] = collapseWhitespace(strings.TrimSpace(v))
-			}
-			value = strings.Join(trimmed, ",")
-		}
-		sb.WriteString(strings.ToLower(name))
-		sb.WriteByte(':')
-		sb.WriteString(value)
-		sb.WriteByte('\n')
+	out, err := sigv4AppendCanonicalHeaders(nil, r, signed)
+	return string(out), err
+}
+
+func sigv4AppendCanonicalHeaders(dst []byte, r *http.Request, signed []string) ([]byte, error) {
+	names := signed
+	if !slices.IsSorted(names) {
+		names = slices.Clone(signed)
+		slices.Sort(names)
 	}
-	return sb.String(), nil
+	for _, name := range names {
+		dst = appendLowerASCII(dst, name)
+		dst = append(dst, ':')
+		if strings.EqualFold(name, "host") {
+			dst = append(dst, r.Host...)
+		} else {
+			vals := headerValuesFor(r.Header, name)
+			if len(vals) == 0 {
+				return dst, fmt.Errorf("missing signed header %q", name)
+			}
+			for i, v := range vals {
+				if i > 0 {
+					dst = append(dst, ',')
+				}
+				dst = appendCanonicalHeaderValue(dst, v)
+			}
+		}
+		dst = append(dst, '\n')
+	}
+	return dst, nil
+}
+
+// appendCanonicalHeaderValue appends collapseWhitespace(strings.TrimSpace(v)),
+// copying v directly when it is ASCII with no tab or double space.
+func appendCanonicalHeaderValue(dst []byte, v string) []byte {
+	v = strings.TrimSpace(v)
+	for i := 0; i < len(v); i++ {
+		if c := v[i]; c >= utf8.RuneSelf || c == '\t' || c == ' ' && i > 0 && v[i-1] == ' ' {
+			return append(dst, collapseWhitespace(v)...)
+		}
+	}
+	return append(dst, v...)
+}
+
+// appendLowerASCII appends strings.ToLower(s) without allocating for ASCII s.
+func appendLowerASCII(dst []byte, s string) []byte {
+	for i := 0; i < len(s); i++ {
+		if s[i] >= utf8.RuneSelf {
+			return append(dst, strings.ToLower(s)...)
+		}
+	}
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		if 'A' <= c && c <= 'Z' {
+			c += 'a' - 'A'
+		}
+		dst = append(dst, c)
+	}
+	return dst
+}
+
+// headerValuesFor is h.Values(name) without allocating for an ordinary name.
+func headerValuesFor(h http.Header, name string) []string {
+	var buf [64]byte
+	if key, ok := canonicalHeaderKeyInto(&buf, name); ok {
+		return h[string(key)]
+	}
+	return h[http.CanonicalHeaderKey(name)]
+}
+
+// canonicalHeaderKeyInto writes http.CanonicalHeaderKey(name) to buf when name
+// holds only letters, digits and '-' (textproto's rule for such a name: upper
+// case first and after each '-', lower case elsewhere); otherwise it reports false.
+func canonicalHeaderKeyInto(buf *[64]byte, name string) ([]byte, bool) {
+	if len(name) > len(buf) {
+		return nil, false
+	}
+	upper := true
+	for i := 0; i < len(name); i++ {
+		c := name[i]
+		switch {
+		case 'a' <= c && c <= 'z':
+			if upper {
+				c -= 'a' - 'A'
+			}
+		case 'A' <= c && c <= 'Z':
+			if !upper {
+				c += 'a' - 'A'
+			}
+		case '0' <= c && c <= '9' || c == '-':
+		default:
+			return nil, false
+		}
+		buf[i] = c
+		upper = c == '-'
+	}
+	return buf[:len(name)], true
 }
 
 func sigv4SignedHeadersList(signed []string) string {
-	names := make([]string, len(signed))
-	for i, n := range signed {
-		names[i] = strings.ToLower(n)
+	return string(sigv4AppendSignedHeaders(nil, signed))
+}
+
+// sigv4AppendSignedHeaders appends the lowercased signed header names, sorted
+// and joined by ';'.
+func sigv4AppendSignedHeaders(dst []byte, signed []string) []byte {
+	lowerSorted := slices.IsSorted(signed)
+	for _, n := range signed {
+		for i := 0; i < len(n) && lowerSorted; i++ {
+			lowerSorted = n[i] < utf8.RuneSelf && !('A' <= n[i] && n[i] <= 'Z')
+		}
 	}
-	sort.Strings(names)
-	return strings.Join(names, ";")
+	names := signed
+	if !lowerSorted {
+		names = make([]string, len(signed))
+		for i, n := range signed {
+			names[i] = strings.ToLower(n)
+		}
+		slices.Sort(names)
+	}
+	for i, n := range names {
+		if i > 0 {
+			dst = append(dst, ';')
+		}
+		dst = append(dst, n...)
+	}
+	return dst
 }
 
 func hmacSHA256(key []byte, data string) []byte {
-	h := hmac.New(sha256.New, key)
-	h.Write([]byte(data))
-	return h.Sum(nil)
+	sum := hmacSHA256Sum(key, data)
+	return sum[:]
+}
+
+// hmacSHA256Sum is HMAC-SHA256 (RFC 2104). A key of at most one block and a
+// short message are hashed from stack buffers; anything else goes to crypto/hmac.
+func hmacSHA256Sum[T string | []byte](key []byte, msg T) (out [sha256.Size]byte) {
+	const block = 64
+	var inner [block + 448]byte
+	if len(key) > block || len(msg) > len(inner)-block {
+		h := hmac.New(sha256.New, key)
+		h.Write([]byte(msg))
+		h.Sum(out[:0])
+		return out
+	}
+	var outer [block + sha256.Size]byte
+	copy(inner[:], key)
+	copy(outer[:], key)
+	for i := range block {
+		inner[i] ^= 0x36
+		outer[i] ^= 0x5c
+	}
+	n := copy(inner[block:], msg)
+	ih := sha256.Sum256(inner[:block+n])
+	copy(outer[block:], ih[:])
+	return sha256.Sum256(outer[:])
 }
 
 // sigv4KeyCache holds the most recently derived signing key. The derivation is a
@@ -27074,36 +27298,38 @@ func (srv *Server) sigv4VerifyCore(r *http.Request, rawPath, canonicalQuery stri
 		return &authError{code: "InvalidAccessKeyId", msg: "unknown access key"}
 	}
 
-	canonicalURI, err := sigv4CanonicalURI(rawPath)
+	// The canonical request is built in one buffer, then the string to sign
+	// in the same buffer once the request's hash is taken.
+	var scratch [1024]byte
+	cr := append(append(scratch[:0], r.Method...), '\n')
+	cr, err := sigv4AppendCanonicalURI(cr, rawPath)
 	if err != nil {
 		return &authError{code: "InvalidURI", msg: err.Error()}
 	}
-	canonicalHeaders, err := sigv4CanonicalHeaders(r, auth.signedHeaders)
-	if err != nil {
+	cr = append(append(append(cr, '\n'), canonicalQuery...), '\n')
+	if cr, err = sigv4AppendCanonicalHeaders(cr, r, auth.signedHeaders); err != nil {
 		return &authError{code: scopeErrCode, msg: err.Error()}
 	}
-	signedHeadersList := sigv4SignedHeadersList(auth.signedHeaders)
+	cr = sigv4AppendSignedHeaders(append(cr, '\n'), auth.signedHeaders)
+	cr = append(append(cr, '\n'), hashedPayload...)
+	crHash := sha256.Sum256(cr)
 
-	canonicalRequest := strings.Join([]string{
-		r.Method,
-		canonicalURI,
-		canonicalQuery,
-		canonicalHeaders,
-		signedHeadersList,
-		hashedPayload,
-	}, "\n")
-	crHash := sha256.Sum256([]byte(canonicalRequest))
-	credentialScope := fmt.Sprintf("%s/%s/%s/aws4_request", auth.date, auth.region, auth.service)
-	stringToSign := strings.Join([]string{
-		"AWS4-HMAC-SHA256",
-		amzDate,
-		credentialScope,
-		hex.EncodeToString(crHash[:]),
-	}, "\n")
+	sts := append(scratch[:0], "AWS4-HMAC-SHA256\n"...)
+	sts = append(append(sts, amzDate...), '\n')
+	sts = append(append(append(append(append(sts, auth.date...), '/'), auth.region...), '/'), auth.service...)
+	sts = hex.AppendEncode(append(sts, "/aws4_request\n"...), crHash[:])
 
 	signingKey := sigv4SigningKey(srv.creds.SecretAccessKey, auth.date, auth.region, auth.service)
-	expectedSig := hex.EncodeToString(hmacSHA256(signingKey, stringToSign))
-	if subtle.ConstantTimeCompare([]byte(expectedSig), []byte(strings.ToLower(auth.signature))) != 1 {
+	expected := hmacSHA256Sum(signingKey, sts)
+	// The signature is hex in either case: decode it and compare the digests.
+	var got [sha256.Size]byte
+	ok := len(auth.signature) == 2*sha256.Size
+	for i := 0; ok && i < sha256.Size; i++ {
+		hi, lo := hexVal(auth.signature[2*i]), hexVal(auth.signature[2*i+1])
+		ok = hi >= 0 && lo >= 0
+		got[i] = byte(hi<<4 | lo)
+	}
+	if !ok || subtle.ConstantTimeCompare(expected[:], got[:]) != 1 {
 		return &authError{code: "SignatureDoesNotMatch", msg: "signature mismatch"}
 	}
 	return nil
@@ -27139,7 +27365,8 @@ func (srv *Server) authenticateHeader(r *http.Request, rawPath, rawQuery string)
 	if err != nil {
 		return signedPayload{}, &authError{code: "AccessDenied", msg: "invalid X-Amz-Date"}
 	}
-	if t.Format("20060102") != auth.date {
+	// The layout is fixed-width, so a parsed value's first eight bytes are its date.
+	if amzDate[:8] != auth.date {
 		return signedPayload{}, &authError{code: "AccessDenied", msg: "credential date does not match X-Amz-Date"}
 	}
 	if diff := sigv4Now().Sub(t); diff > requestSkewWindow || diff < -requestSkewWindow {
@@ -27834,13 +28061,19 @@ var checksumValueHeaders = map[string]bool{"mode": true, "type": true, "algorith
 // x-amz-sdk-checksum-algorithm must name it.
 func parsePayloadCheck(r *http.Request, signedSHA256 string) (payloadCheck, error) {
 	c := payloadCheck{sha256: signedSHA256, signed: signedSHA256 != ""}
-	multiple := &authError{code: "InvalidRequest", msg: "Expecting a single x-amz-checksum- header. Multiple checksum Types are not allowed."}
+	const multipleMsg = "Expecting a single x-amz-checksum- header. Multiple checksum Types are not allowed."
+	multiple := func() error { return &authError{code: "InvalidRequest", msg: multipleMsg} }
 	unsupported := func(what string) error {
 		return &authError{code: "NotImplemented", msg: fmt.Sprintf("%s is not supported by ZeroS3", what)}
 	}
+	const checksumPrefix = "x-amz-checksum-"
 	for name, vals := range r.Header {
+		// Only a name with the prefix (in any case) is lowered.
+		if len(name) < len(checksumPrefix) || !strings.EqualFold(name[:len(checksumPrefix)], checksumPrefix) {
+			continue
+		}
 		lower := strings.ToLower(name)
-		short, ok := strings.CutPrefix(lower, "x-amz-checksum-")
+		short, ok := strings.CutPrefix(lower, checksumPrefix)
 		if !ok || checksumValueHeaders[short] {
 			continue
 		}
@@ -27849,7 +28082,7 @@ func parsePayloadCheck(r *http.Request, signedSHA256 string) (payloadCheck, erro
 			return payloadCheck{}, unsupported("checksum header " + lower)
 		}
 		if c.algo != checksumNone {
-			return payloadCheck{}, multiple
+			return payloadCheck{}, multiple()
 		}
 		invalid := &authError{code: "InvalidRequest", msg: fmt.Sprintf("Value for %s header is invalid.", lower)}
 		if len(vals) != 1 {
@@ -27864,10 +28097,10 @@ func parsePayloadCheck(r *http.Request, signedSHA256 string) (payloadCheck, erro
 			return payloadCheck{}, invalid
 		}
 	}
-	if h := r.Header.Values("x-amz-trailer"); len(h) > 0 {
+	if h := r.Header.Values("X-Amz-Trailer"); len(h) > 0 {
 		names := strings.Split(strings.Join(h, ","), ",")
 		if len(names) != 1 {
-			return payloadCheck{}, multiple
+			return payloadCheck{}, multiple()
 		}
 		short, ok := strings.CutPrefix(strings.ToLower(strings.TrimSpace(names[0])), "x-amz-checksum-")
 		algo, known := checksumAlgoNamed(short)
@@ -27875,11 +28108,11 @@ func parsePayloadCheck(r *http.Request, signedSHA256 string) (payloadCheck, erro
 			return payloadCheck{}, unsupported("x-amz-trailer " + strings.TrimSpace(names[0]))
 		}
 		if c.algo != checksumNone {
-			return payloadCheck{}, multiple
+			return payloadCheck{}, multiple()
 		}
 		c.algo, c.trailer = algo, &checksumTrailer{algo: algo}
 	}
-	if h := r.Header.Get("x-amz-sdk-checksum-algorithm"); h != "" {
+	if h := r.Header.Get("X-Amz-Sdk-Checksum-Algorithm"); h != "" {
 		algo, known := checksumAlgoNamed(h)
 		switch {
 		case !known:
@@ -27890,7 +28123,7 @@ func parsePayloadCheck(r *http.Request, signedSHA256 string) (payloadCheck, erro
 			return payloadCheck{}, &authError{code: "InvalidRequest", msg: "Value for x-amz-sdk-checksum-algorithm header is invalid."}
 		}
 	}
-	if h := r.Header.Get("Content-MD5"); h != "" {
+	if h := r.Header.Get("Content-Md5"); h != "" {
 		declared, err := base64.StdEncoding.DecodeString(h)
 		if err != nil {
 			return payloadCheck{}, &authError{code: "InvalidDigest", msg: "the Content-MD5 you specified is not valid base64"}
@@ -29196,7 +29429,7 @@ func (srv *Server) handlePutObject(w http.ResponseWriter, r *http.Request, bucke
 		writeBucketOrInternalError(w, err, resource)
 		return
 	}
-	w.Header().Set("ETag", `"`+entry.etag+`"`)
+	w.Header().Set("Etag", `"`+entry.etag+`"`)
 	w.WriteHeader(http.StatusOK)
 	fireTestHook(hookAfterAck)
 }
@@ -29205,15 +29438,15 @@ func (srv *Server) handlePutObject(w http.ResponseWriter, r *http.Request, bucke
 // namespace fields (Content-Type/ETag/Content-Length) plus the metadata
 // and creation time carried in the object's manifest.
 func writeObjectHeaders(w http.ResponseWriter, entry *objectEntry, man manifestV1) {
+	h := w.Header()
+	// Header.Set with canonical keys, the values sharing one backing array.
+	v := []string{entry.contentType, `"` + entry.etag + `"`, strconv.FormatInt(entry.size, 10), man.CreatedAt.UTC().Format(http.TimeFormat), "bytes"}
 	if entry.contentType != "" {
-		w.Header().Set("Content-Type", entry.contentType)
+		h["Content-Type"] = v[0:1:1]
 	}
-	w.Header().Set("ETag", `"`+entry.etag+`"`)
-	w.Header().Set("Content-Length", strconv.FormatInt(entry.size, 10))
-	w.Header().Set("Last-Modified", man.CreatedAt.UTC().Format(http.TimeFormat))
-	w.Header().Set("Accept-Ranges", "bytes")
+	h["Etag"], h["Content-Length"], h["Last-Modified"], h["Accept-Ranges"] = v[1:2:2], v[2:3:3], v[3:4:4], v[4:5:5]
 	for _, kv := range man.Metadata {
-		w.Header().Set("x-amz-meta-"+kv.Key, kv.Value)
+		h.Set("x-amz-meta-"+kv.Key, kv.Value)
 	}
 }
 
@@ -30202,8 +30435,9 @@ func (srv *Server) handleListObjectsV2(w http.ResponseWriter, bucket, rawQuery s
 	if page.truncated {
 		result.NextContinuationToken = encodeContinuationToken(page.lastConsumedKey)
 	}
+	h := &packHandles{fds: &srv.store.fds}
 	for _, obj := range page.contents {
-		createdAt, merr := srv.store.manifestCreatedAt(obj.entry)
+		createdAt, merr := srv.store.manifestCreatedAt(obj.entry, h)
 		if merr != nil {
 			writeS3Error(w, "InternalError", merr.Error(), "/"+bucket)
 			return
@@ -30425,10 +30659,8 @@ func lenientPercentDecode(s string) string {
 	b.Grow(len(s))
 	for i := 0; i < len(s); i++ {
 		if s[i] == '%' && i+2 < len(s) {
-			hi, hiOK := hexDigitValue(s[i+1])
-			lo, loOK := hexDigitValue(s[i+2])
-			if hiOK && loOK {
-				b.WriteByte(hi<<4 | lo)
+			if hi, lo := hexVal(s[i+1]), hexVal(s[i+2]); hi >= 0 && lo >= 0 {
+				b.WriteByte(byte(hi<<4 | lo))
 				i += 2
 				continue
 			}
@@ -30436,20 +30668,6 @@ func lenientPercentDecode(s string) string {
 		b.WriteByte(s[i])
 	}
 	return b.String()
-}
-
-// hexDigitValue reports the 4-bit value of a single ASCII hex digit.
-func hexDigitValue(c byte) (byte, bool) {
-	switch {
-	case c >= '0' && c <= '9':
-		return c - '0', true
-	case c >= 'a' && c <= 'f':
-		return c - 'a' + 10, true
-	case c >= 'A' && c <= 'F':
-		return c - 'A' + 10, true
-	default:
-		return 0, false
-	}
 }
 
 func (srv *Server) handleCopyObject(w http.ResponseWriter, r *http.Request, dstBucket, dstKey, copySource string) {
@@ -31762,7 +31980,7 @@ func (srv *Server) handleUploadPart(w http.ResponseWriter, r *http.Request, buck
 		writeMultipartError(w, err, "/"+bucket+"/"+key)
 		return
 	}
-	w.Header().Set("ETag", `"`+etag+`"`)
+	w.Header().Set("Etag", `"`+etag+`"`)
 	w.WriteHeader(http.StatusOK)
 	fireTestHook(hookAfterAck)
 }
@@ -45208,7 +45426,7 @@ func (r *remoteStore) put(ctx context.Context, key, query string, data []byte) (
 		if resp.StatusCode != http.StatusOK {
 			return remoteStatusError(resp)
 		}
-		etag = resp.Header.Get("ETag")
+		etag = resp.Header.Get("Etag")
 		return nil
 	})
 	if err == nil {
@@ -48574,7 +48792,7 @@ func (r *remoteStore) getMeta(ctx context.Context, key string, limit int64) ([]b
 		if resp.ContentLength >= 0 && int64(len(b)) != resp.ContentLength {
 			return remoteRetryable{fmt.Errorf("%s: body ended after %d of %d bytes", key, len(b), resp.ContentLength)}
 		}
-		data, etag = b, resp.Header.Get("ETag")
+		data, etag = b, resp.Header.Get("Etag")
 		return nil
 	})
 	r.stats.Gets.Add(1)
@@ -54243,7 +54461,7 @@ func headSyncDestination(cfg syncClientConfig) (exists bool, etag string, err er
 	}
 	switch resp.StatusCode {
 	case http.StatusOK:
-		return true, strings.Trim(resp.Header.Get("ETag"), `"`), nil
+		return true, strings.Trim(resp.Header.Get("Etag"), `"`), nil
 	case http.StatusNotFound:
 		return false, "", nil
 	default:
