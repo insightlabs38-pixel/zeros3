@@ -1,0 +1,792 @@
+//go:build f25lab
+
+package main
+
+// F25 store-dissection lab (research harness; copied into a disposable worktree root for a build, never
+// committed to the engine tree). F25_MANIFEST = fetch25.py manifest: every listed file version is PUT as the
+// next version of its key (version order; unchanged bytes are not a new version). Then, by F25_STAGES:
+//   o  authority optimize with the policy F25_POLICY (default | archive | deep | strong)
+//   g  two online maintenance passes (gc + repack), collecting what the optimizer superseded
+//   c  every scope to the cold tier and a compressing rebalance (LZRC + DF33 pack dictionaries)
+// The store is then dissected (F25ROW lines): every pack record is attributed to the role its digest plays
+// (delta envelope piece, pin piece, rep chunk, manifest-referenced data chunk, other), plus pack framing and
+// every non-pack file by top directory; allocation counts st_blocks. Every current and historical version is
+// read back and compared with the original bytes (SHA-256), and verify -deep must pass.
+// F25_DUMP=dir writes, per delta record, the decoded frame programs (copy ops, literal and residual streams)
+// for offline analysis, plus the root contents (pin / CDC-only objects).
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strconv"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func f25CPU() time.Duration {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
+}
+
+func f25Policy(name string) OptimizePolicy {
+	p := defaultServeOptimizePolicy()
+	switch name {
+	case "", "default":
+	case "archive":
+		p.Profile = "archive"
+	case "deep": // more bases and depth within the hard limits
+		p.Profile = "archive"
+		p.MaxDepth, p.MaxBases, p.Candidates, p.MinSaving = 4, 4, 8, 0.02
+	case "deepsmall": // deep with small objects eligible as delta targets and bases (MinObject 256 instead of 4096)
+		p.Profile = "archive"
+		p.MaxDepth, p.MaxBases, p.Candidates, p.MinSaving = 4, 4, 8, 0.02
+		p.MinObject = 256
+	case "strong": // deep + native canonical / executable / deep-stream paths
+		p.Profile = "archive"
+		p.MaxDepth, p.MaxBases, p.Candidates, p.MinSaving = 4, 4, 8, 0.02
+		p.Canonical, p.Executables, p.Splice = true, true, true
+	default:
+		panic("policy " + name)
+	}
+	return p
+}
+
+type f25Row struct {
+	key, path string
+	vi        int
+}
+
+func TestF25Lab(t *testing.T) {
+	mf := os.Getenv("F25_MANIFEST")
+	if mf == "" {
+		t.Skip("set F25_MANIFEST")
+	}
+	raw, err := os.ReadFile(mf)
+	mustOK(t, err)
+	var rows []f25Row
+	for _, l := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
+		f := strings.Split(l, "\t")
+		vi, _ := strconv.Atoi(f[1])
+		rows = append(rows, f25Row{f[0], f[5], vi})
+	}
+	slices.SortStableFunc(rows, func(a, b f25Row) int { return a.vi - b.vi })
+	dir := t.TempDir()
+	if d := os.Getenv("F25_KEEP"); d != "" {
+		dir = d
+	}
+	stages := os.Getenv("F25_STAGES")
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	hist := map[string][][]byte{} // key -> versions in order
+	byContent := map[[32]byte][]byte{}
+	var logical int64
+	c0, w0 := f25CPU(), time.Now()
+	for _, r := range rows {
+		b, err := os.ReadFile(r.path)
+		mustOK(t, err)
+		if h := hist[r.key]; len(h) > 0 && bytes.Equal(h[len(h)-1], b) {
+			continue
+		}
+		hist[r.key] = append(hist[r.key], b)
+		byContent[sha256.Sum256(b)] = b
+		logical += int64(len(b))
+		_, err = s.PutObject("b", r.key, b, "application/octet-stream", nil)
+		mustOK(t, err)
+	}
+	nver := 0
+	for _, h := range hist {
+		nver += len(h)
+	}
+	fmt.Printf("F25STAGE\tput\tcpu=%.3f\twall=%.3f\tkeys=%d\tversions=%d\tlogical=%d\tdistinct=%d\n", (f25CPU() - c0).Seconds(), time.Since(w0).Seconds(), len(hist), nver, logical, len(byContent))
+	if strings.Contains(stages, "o") {
+		pol := f25Policy(os.Getenv("F25_POLICY"))
+		c0, w0 := f25CPU(), time.Now()
+		rep, err := s.AuthorityOptimize(t.Context(), pol)
+		mustOK(t, err)
+		fmt.Printf("F25STAGE\toptimize\tcpu=%.3f\twall=%.3f\tapplied=%d\tfailed=%d\twritten=%d\tpolicy=%s\n", (f25CPU() - c0).Seconds(), time.Since(w0).Seconds(), rep.Applied, rep.Failed, rep.Written, os.Getenv("F25_POLICY"))
+		if os.Getenv("F25_OPTREP") != "" {
+			j, _ := json.Marshal(struct {
+				Nodes, Live, Options, Components, Skipped int
+				Discovery                                 *DiscoveryStats
+				CDCOnly, Planned                          OptimizeState
+			}{rep.Nodes, rep.Live, rep.Options, rep.Components, rep.SkippedTargets, rep.Discovery, rep.CDCOnly, rep.Planned})
+			fmt.Printf("F25OPTREP\t%s\n", j)
+		}
+	}
+	if strings.Contains(stages, "g") { // the maintenance chain: collect what the optimizer superseded, repack
+		c0, w0 := f25CPU(), time.Now()
+		for i := 0; i < 2; i++ {
+			_, err := s.maintainOnline(t.Context(), defaultMaintOptions())
+			mustOK(t, err)
+		}
+		fmt.Printf("F25STAGE\tmaint\tcpu=%.3f\twall=%.3f\n", (f25CPU() - c0).Seconds(), time.Since(w0).Seconds())
+	}
+	mustOK(t, s.Close())
+	if strings.Contains(stages, "c") {
+		_, err := tierInit(dir, tierCold)
+		mustOK(t, err)
+		for _, sc := range []string{"current", "history"} {
+			_, err := tierPolicySet(dir, tierPolicyRule{Scope: sc, Tier: "cold"})
+			mustOK(t, err)
+		}
+		c0, w0 := f25CPU(), time.Now()
+		_, err = tierRebalance(dir, rebalanceOptions{Apply: true, TargetBytes: defaultPackTargetBytes, Compress: true})
+		mustOK(t, err)
+		fmt.Printf("F25STAGE\tcold\tcpu=%.3f\twall=%.3f\n", (f25CPU() - c0).Seconds(), time.Since(w0).Seconds())
+	}
+	var ms runtime.MemStats
+	runtime.ReadMemStats(&ms)
+	s, err = openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	f25Dissect(t, s, dir, hist, byContent)
+	// exact reads: current and every historical version
+	nread := 0
+	for key, vs := range hist {
+		_, got, err := s.GetObject("b", key)
+		mustOK(t, err)
+		if sha256.Sum256(got) != sha256.Sum256(vs[len(vs)-1]) {
+			t.Fatalf("%s: current differs", key)
+		}
+		nread++
+		old, _, err := s.ListVersions("b", key)
+		mustOK(t, err)
+		if len(old) != len(vs)-1 {
+			t.Fatalf("%s: %d historical versions, want %d", key, len(old), len(vs)-1)
+		}
+		for i, v := range old {
+			man, err := s.readVerifiedManifest(v.manifestUUID, v.manifestSHA256)
+			mustOK(t, err)
+			b, err := s.readManifestRange(man, byteRange{0, man.TotalLength - 1})
+			mustOK(t, err)
+			if sha256.Sum256(b) != sha256.Sum256(vs[i]) {
+				t.Fatalf("%s: historical version %d differs", key, i)
+			}
+			nread++
+		}
+	}
+	mustOK(t, s.Close())
+	s, err = OpenStore(dir)
+	mustOK(t, err)
+	v, err := s.Verify(true)
+	mustOK(t, err)
+	if !v.OK() {
+		t.Fatalf("verify -deep: %+v", v.Issues)
+	}
+	mustOK(t, s.Close())
+	fmt.Printf("F25CHECK\treads=%d\texact=%d\tverify_deep=ok\theap_sys=%d\n", nread, nread, ms.HeapSys)
+}
+
+type f25Rec struct {
+	stored, logical int64
+	codec           byte
+	pack            string
+	cold            bool
+	hdr             int64
+}
+
+func f25Dissect(t *testing.T, s *Store, dir string, hist map[string][][]byte, byContent map[[32]byte][]byte) {
+	recs := map[[32]byte]f25Rec{}
+	var packFile, packRec, packAlloc int64
+	other := map[string][2]int64{}
+	err := filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		var st syscall.Stat_t
+		mustOK(t, syscall.Stat(p, &st))
+		rel, _ := filepath.Rel(dir, p)
+		if strings.HasSuffix(p, ".pack") {
+			f, err := os.Open(p)
+			mustOK(t, err)
+			es, _, err := readPackLayout(f, st.Size)
+			f.Close()
+			if err != nil {
+				other["badpack"] = [2]int64{other["badpack"][0] + st.Size, other["badpack"][1] + st.Blocks*512}
+				return nil
+			}
+			packFile += st.Size
+			packAlloc += st.Blocks * 512
+			for _, e := range es {
+				h := e.recHdr() + packIndexEntrySize
+				recs[e.sha] = f25Rec{int64(e.stored), int64(e.logical), e.codec, rel, strings.Contains(rel, "cold"), h}
+				packRec += int64(e.stored) + h
+			}
+			return nil
+		}
+		top := strings.SplitN(rel, string(filepath.Separator), 2)[0]
+		if strings.HasPrefix(top, "cas") && !strings.Contains(rel, string(filepath.Separator)) {
+			top = "cas"
+		}
+		o := other[top]
+		other[top] = [2]int64{o[0] + st.Size, o[1] + st.Blocks*512}
+		return nil
+	})
+	mustOK(t, err)
+	role := map[[32]byte]string{}
+	files, err := s.authFiles()
+	mustOK(t, err)
+	forms := map[string]int{}
+	dump := os.Getenv("F25_DUMP")
+	var deltas []*authRecord
+	for _, f := range files {
+		r, err := s.authLoad(f)
+		mustOK(t, err)
+		if r == nil {
+			continue
+		}
+		fn := [...]string{"", "pin", "rep", "delta"}[r.Form]
+		forms[fn]++
+		cs, err := s.authRecordChunks(r)
+		mustOK(t, err)
+		for _, c := range cs {
+			sum, _ := decodeHexSHA256(c.SHA256)
+			if _, ok := role[sum]; !ok {
+				role[sum] = fn
+			}
+		}
+		if r.Form == authFormDelta {
+			deltas = append(deltas, r)
+		}
+	}
+	// manifest-referenced chunks of every version
+	nchunkRefs := 0
+	for key, vs := range hist {
+		var mans []manifestV1
+		oe, cur, err := s.HeadObject("b", key)
+		if err == nil {
+			mans = append(mans, cur)
+			role[oe.manifestSHA256] = "manifest"
+			nchunkRefs += len(cur.Chunks)
+		}
+		old, _, err := s.ListVersions("b", key)
+		mustOK(t, err)
+		for _, v := range old {
+			role[v.manifestSHA256] = "manifest"
+			man, err := s.readVerifiedManifest(v.manifestUUID, v.manifestSHA256)
+			mustOK(t, err)
+			mans = append(mans, man)
+			nchunkRefs += len(man.Chunks)
+		}
+		_ = vs
+		for _, m := range mans {
+			for _, c := range m.Chunks {
+				sum, _ := decodeHexSHA256(c.SHA256)
+				if _, ok := role[sum]; !ok {
+					role[sum] = "cdc"
+				}
+			}
+		}
+	}
+	fmt.Printf("F25META\tchunk_refs=%d\n", nchunkRefs)
+	otherSizes := map[string]int64{}
+	type acc struct{ n, stored, logical, phys, cold int64 }
+	by := map[string]*acc{}
+	for sum, r := range recs {
+		k := role[sum]
+		if k == "" {
+			k = "other"
+			sz := "le4k"
+			switch {
+			case r.logical > 64<<10:
+				sz = "gt64k"
+			case r.logical > 4<<10:
+				sz = "4k-64k"
+			}
+			otherSizes[sz+"_n"]++
+			otherSizes[sz+"_stored"] += r.stored
+		}
+		a := by[k]
+		if a == nil {
+			a = &acc{}
+			by[k] = a
+		}
+		a.n++
+		a.stored += r.stored
+		a.logical += r.logical
+		a.phys += r.stored + r.hdr
+		if r.cold {
+			a.cold += r.stored
+		}
+	}
+	keys := slices.Sorted(func(yield func(string) bool) {
+		for k := range by {
+			if !yield(k) {
+				return
+			}
+		}
+	})
+	for _, k := range keys {
+		a := by[k]
+		fmt.Printf("F25ROW\trole=%s\tn=%d\tstored=%d\tlogical=%d\tphys=%d\tcold_stored=%d\n", k, a.n, a.stored, a.logical, a.phys, a.cold)
+	}
+	fmt.Printf("F25OTHER\t%v\n", otherSizes)
+	fmt.Printf("F25ROW\trole=packframe\tfile=%d\trecords=%d\tframe=%d\talloc=%d\n", packFile, packRec, packFile-packRec, packAlloc)
+	var oF, oA int64
+	for _, k := range slices.Sorted(func(yield func(string) bool) {
+		for k := range other {
+			if !yield(k) {
+				return
+			}
+		}
+	}) {
+		fmt.Printf("F25ROW\trole=file:%s\tsize=%d\talloc=%d\n", k, other[k][0], other[k][1])
+		oF += other[k][0]
+		oA += other[k][1]
+	}
+	fmt.Printf("F25TOTAL\tfile=%d\talloc=%d\tforms=%v\n", packFile+oF, packAlloc+oA, forms)
+	if dump == "" {
+		return
+	}
+	mustOK(t, os.MkdirAll(filepath.Join(dump, "delta"), 0o755))
+	mustOK(t, os.MkdirAll(filepath.Join(dump, "root"), 0o755))
+	// roots: contents that are not delta targets (pin, rep, or never optimized)
+	isDelta := map[[32]byte]bool{}
+	var idx bytes.Buffer
+	var xl *f25XL
+	if os.Getenv("F25_XL") != "" {
+		xl = &f25XL{full: os.Getenv("F25_XL") == "full"}
+		defer xl.report()
+	}
+	for _, r := range deltas {
+		isDelta[r.SHA] = true
+		blob := f25Blob(t, s, r)
+		h, more, err := xdParseHeader(blob)
+		if err != nil || more || h.total != int64(len(blob)) {
+			fmt.Fprintf(&idx, "unparsed\t%s\t%d\t%d\n", hex.EncodeToString(r.SHA[:]), r.Size, len(blob))
+			continue
+		}
+		var lits, res, ops bytes.Buffer
+		nops, ncopy, primed, failed := 0, 0, 0, 0
+		var stored int64
+		for _, p := range r.Pieces {
+			stored += recs[p.SHA].stored
+		}
+		for i, f := range h.frames {
+			payload := blob[f.poff : f.poff+f.plen]
+			fd0 := time.Now()
+			fo, err := xdDecodeFrameWith(&h, i, payload, func(segs []xdDictSeg) ([]byte, error) {
+				primed++
+				var d []byte
+				for _, sg := range segs {
+					b := byContent[h.bases[sg.base].SHA]
+					if b == nil || sg.off+sg.n > int64(len(b)) {
+						return nil, errDelta
+					}
+					d = append(d, b[sg.off:sg.off+sg.n]...)
+				}
+				return d, nil
+			})
+			if err != nil {
+				failed++
+				continue
+			}
+			if xl != nil {
+				xl.decEng += time.Since(fd0)
+				xl.frame(t, byContent[r.SHA], &h, f, fo, byContent)
+			}
+			for _, o := range fo {
+				nops++
+				// op record: tpos delta-free fields as varints (base+1 or 0 literal), off, n
+				ops.Write(binary.AppendUvarint(nil, uint64(o.base+1)))
+				ops.Write(binary.AppendUvarint(nil, uint64(o.off)))
+				ops.Write(binary.AppendUvarint(nil, uint64(o.n)))
+				if len(o.lit) > 0 {
+					lits.Write(o.lit)
+				} else {
+					ncopy++
+				}
+				res.Write(o.res)
+			}
+		}
+		name := hex.EncodeToString(r.SHA[:])
+		mustOK(t, os.WriteFile(filepath.Join(dump, "delta", name+".lit"), lits.Bytes(), 0o644))
+		mustOK(t, os.WriteFile(filepath.Join(dump, "delta", name+".res"), res.Bytes(), 0o644))
+		mustOK(t, os.WriteFile(filepath.Join(dump, "delta", name+".ops"), ops.Bytes(), 0o644))
+		var bases []string
+		for _, b := range h.bases {
+			bases = append(bases, hex.EncodeToString(b.SHA[:]))
+		}
+		fmt.Fprintf(&idx, "delta\t%s\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%s\n", name, r.Size, r.Depth, stored, len(blob), len(h.frames), nops, ncopy, lits.Len(), res.Len(), primed, strings.Join(bases, ","))
+		if failed > 0 {
+			fmt.Fprintf(&idx, "framefail\t%s\t%d\n", name, failed)
+		}
+	}
+	for sum, b := range byContent {
+		if isDelta[sum] {
+			continue
+		}
+		name := hex.EncodeToString(sum[:])
+		mustOK(t, os.WriteFile(filepath.Join(dump, "root", name), b, 0o644))
+		fmt.Fprintf(&idx, "root\t%s\t%d\n", name, len(b))
+	}
+	mustOK(t, os.WriteFile(filepath.Join(dump, "index.tsv"), idx.Bytes(), 0o644))
+}
+
+// f25Blob reassembles a delta record's envelope from its pieces.
+func f25Blob(t *testing.T, s *Store, r *authRecord) []byte {
+	var b []byte
+	for _, p := range r.Pieces {
+		c, err := s.casRead(p.SHA)
+		mustOK(t, err)
+		b = append(b, c...)
+	}
+	return b
+}
+
+// ---- F25-I001 screen: base-primed LZRC frames ("XL frames") -------------------------------------------
+// For each engine delta frame, the same target span is coded directly as an LZRC stream primed with base
+// bytes (no copy-op program): dict "hull" = per base, the hull of the base ranges the engine frame's copies
+// read, widened by 64 KiB (a frame with no copies uses the proportional window); "prop" = the proportional
+// base window only; "full" (F25_XL=full) = every base whole. Each payload is decoded back and compared.
+// "pick" is a per-frame encoder choice min(engine payload, hull payload + descriptor).
+
+type f25XL struct {
+	full                                            bool
+	frames, span, eng, hull, prop, all, pick, pickN int64
+	hullDict, propDict, allDict, engRead            int64
+	encHull, decHull, decEng, encAll                time.Duration
+	best, bestT, tightDict                          int64
+	hybT, encT, decT                                [8]int64
+	hyb, hybOps, encHyb, decHyb                     [8]int64
+	fail                                            int
+}
+
+func f25Window(b []byte, lo, hi int64) (int64, int64) {
+	lo, hi = max(lo, 0), min(hi, int64(len(b)))
+	if hi < lo {
+		hi = lo
+	}
+	return lo, hi
+}
+
+func (x *f25XL) code(t *testing.T, tgt, dict []byte) (int, time.Duration, time.Duration) {
+	c0 := time.Now()
+	z := xdLZRCPayload(tgt, dict, 1<<30)
+	enc := time.Since(c0)
+	if z == nil {
+		return len(tgt) + 8, enc, 0
+	}
+	d0 := time.Now()
+	back, err := xdLZRCDecode(z, dict, int64(len(tgt)))
+	dec := time.Since(d0)
+	if err != nil || !bytes.Equal(back, tgt) {
+		x.fail++
+		return len(tgt) + 8, enc, dec
+	}
+	return len(z), enc, dec
+}
+
+func (x *f25XL) frame(t *testing.T, target []byte, h *xdHeader, f xdFrame, ops []xdOp, byContent map[[32]byte][]byte) {
+	if target == nil {
+		x.fail++
+		return
+	}
+	tgt := target[f.tpos : f.tpos+f.span]
+	type rg struct{ lo, hi int64 }
+	hulls := map[int]rg{}
+	for _, o := range ops {
+		if len(o.lit) > 0 {
+			continue
+		}
+		x.engRead += o.n
+		r, ok := hulls[o.base]
+		if !ok {
+			r = rg{o.off, o.off + o.n}
+		}
+		r.lo, r.hi = min(r.lo, o.off), max(r.hi, o.off+o.n)
+		hulls[o.base] = r
+	}
+	const m = 64 << 10
+	var hd, pd, ad []byte
+	nseg := 0
+	for bi, br := range h.bases {
+		b := byContent[br.SHA]
+		if b == nil {
+			x.fail++
+			return
+		}
+		T := max(int64(len(target)), 1)
+		plo := f.tpos * int64(len(b)) / T
+		lo, hi := f25Window(b, plo-m, plo+f.span*int64(len(b))/T+m)
+		pd = append(pd, b[lo:hi]...)
+		if r, ok := hulls[bi]; ok {
+			lo, hi = f25Window(b, r.lo-m, r.hi+m)
+			hd = append(hd, b[lo:hi]...)
+			nseg++
+		}
+		if x.full {
+			ad = append(ad, b...)
+		}
+	}
+	if nseg == 0 {
+		hd, nseg = pd, len(h.bases)
+	}
+	desc := int64(2 + 8*nseg)
+	hz, he, hdc := x.code(t, tgt, hd)
+	pz, _, _ := x.code(t, tgt, pd)
+	// tight: the merged copy source ranges widened by f25TightW, concatenated (read ~ the engine's own reads)
+	type sr struct {
+		base   int
+		lo, hi int64
+	}
+	var rs []sr
+	for _, o := range ops {
+		if len(o.lit) > 0 {
+			continue
+		}
+		b := byContent[h.bases[o.base].SHA]
+		lo, hi := f25Window(b, o.off-f25TightW, o.off+o.n+f25TightW)
+		rs = append(rs, sr{o.base, lo, hi})
+	}
+	slices.SortFunc(rs, func(a, b sr) int {
+		if a.base != b.base {
+			return a.base - b.base
+		}
+		return int(a.lo - b.lo)
+	})
+	var merged []sr
+	for _, r := range rs {
+		if n := len(merged); n > 0 && merged[n-1].base == r.base && r.lo <= merged[n-1].hi {
+			merged[n-1].hi = max(merged[n-1].hi, r.hi)
+			continue
+		}
+		merged = append(merged, r)
+	}
+	var td []byte
+	for _, r := range merged {
+		td = append(td, byContent[h.bases[r.base].SHA][r.lo:r.hi]...)
+	}
+	tdesc := int64(2 + 4*len(merged))
+	x.tightDict += int64(len(td))
+	best := f.plen
+	for k, L := range f25HybL {
+		z, _, e, d := x.hybrid(t, tgt, f.tpos, ops, h, byContent, td, L)
+		x.hybT[k] += z + tdesc
+		x.encT[k] += int64(e)
+		x.decT[k] += int64(d)
+		best = min(best, z+tdesc)
+	}
+	x.bestT += best
+	for k, L := range f25HybL {
+		z, nops, e, d := x.hybrid(t, tgt, f.tpos, ops, h, byContent, hd, L)
+		best = min(best, z+desc)
+		x.hyb[k] += z + desc
+		x.hybOps[k] += nops
+		x.encHyb[k] += int64(e)
+		x.decHyb[k] += int64(d)
+	}
+	best = min(best, int64(hz)+desc)
+	x.best += best
+	x.frames++
+	x.span += f.span
+	x.eng += f.plen
+	x.hull += int64(hz) + desc
+	x.prop += int64(pz) + desc
+	x.hullDict += int64(len(hd))
+	x.propDict += int64(len(pd))
+	x.encHull += he
+	x.decHull += hdc
+	if int64(hz)+desc < f.plen {
+		x.pick += int64(hz) + desc
+		x.pickN++
+	} else {
+		x.pick += f.plen
+	}
+	if x.full {
+		az, ae, _ := x.code(t, tgt, ad)
+		x.all += int64(az) + desc
+		x.allDict += int64(len(ad))
+		x.encAll += ae
+	}
+}
+
+func (x *f25XL) report() {
+	fmt.Printf("F25XL	frames=%d	span=%d	engine=%d	xl_hull=%d	xl_prop=%d	xl_full=%d	pick=%d	picked=%d	hull_dict=%d	prop_dict=%d	full_dict=%d	engine_copy_read=%d	enc_hull_s=%.3f	dec_hull_s=%.3f	enc_full_s=%.3f	dec_engine_prog_s=%.3f	fail=%d\n",
+		x.frames, x.span, x.eng, x.hull, x.prop, x.all, x.pick, x.pickN, x.hullDict, x.propDict, x.allDict, x.engRead, x.encHull.Seconds(), x.decHull.Seconds(), x.encAll.Seconds(), x.decEng.Seconds(), x.fail)
+	fmt.Printf("F25XLB\tbest_of=%d\tcandidate_T=%d\ttight_dict=%d\ttight_w=%d\n", x.best, x.bestT, x.tightDict, f25TightW)
+	for k, L := range f25HybL {
+		fmt.Printf("F25XLT\tL=%d\tbytes=%d\tenc_s=%.3f\tdec_s=%.3f\n", L, x.hybT[k], time.Duration(x.encT[k]).Seconds(), time.Duration(x.decT[k]).Seconds())
+	}
+	for k, L := range f25HybL {
+		fmt.Printf("F25XLH\tL=%d\tbytes=%d\tlong_copies=%d\tenc_s=%.3f\tdec_s=%.3f\n", L, x.hyb[k], x.hybOps[k], time.Duration(x.encHyb[k]).Seconds(), time.Duration(x.decHyb[k]).Seconds())
+	}
+}
+
+// hybrid keeps the engine frame's pure copies of at least L bytes as copy operations (uvarint gap, base,
+// offset, length) and codes every other target byte as one LZRC stream primed with dict. The payload is
+// rebuilt from the operations and the decoded stream and compared with the target span.
+func (x *f25XL) hybrid(t *testing.T, tgt []byte, tpos int64, ops []xdOp, h *xdHeader, byContent map[[32]byte][]byte, dict []byte, L int64) (int64, int64, time.Duration, time.Duration) {
+	var prog, gaps []byte
+	var keep []xdOp
+	cur := int64(0)
+	expect := map[int]int64{}
+	for _, o := range ops {
+		if len(o.lit) > 0 || len(o.res) > 0 || o.n < L {
+			continue
+		}
+		rel := o.tpos - tpos
+		if rel < cur || rel+o.n > int64(len(tgt)) {
+			continue
+		}
+		gaps = append(gaps, tgt[cur:rel]...)
+		prog = binary.AppendUvarint(prog, uint64(rel-cur))
+		prog = binary.AppendUvarint(prog, uint64(o.base))
+		prog = binary.AppendVarint(prog, o.off-(expect[o.base]+(rel-cur)))
+		expect[o.base] = o.off + o.n
+		prog = binary.AppendUvarint(prog, uint64(o.n))
+		keep = append(keep, o)
+		cur = rel + o.n
+	}
+	gaps = append(gaps, tgt[cur:]...)
+	c0 := time.Now()
+	var z []byte
+	raw := false
+	if len(gaps) > 0 {
+		if z = xdLZRCPayload(gaps, dict, 1<<30); z == nil {
+			z, raw = append(binary.AppendUvarint(nil, uint64(len(gaps))), gaps...), true
+		}
+	}
+	zp := xdLZRCPayload(prog, nil, len(prog))
+	enc := time.Since(c0)
+	d0 := time.Now()
+	var back []byte
+	if len(gaps) > 0 {
+		if raw {
+			_, w := binary.Uvarint(z)
+			back = z[w:]
+		} else {
+			var err error
+			if back, err = xdLZRCDecode(z, dict, int64(len(gaps))); err != nil {
+				x.fail++
+				return int64(len(tgt)), 0, enc, 0
+			}
+		}
+	}
+	out := make([]byte, 0, len(tgt))
+	p, g := prog, 0
+	if zp != nil {
+		var err error
+		if p, err = xdLZRCDecode(zp, nil, int64(len(prog))); err != nil {
+			x.fail++
+			return int64(len(tgt)), 0, enc, 0
+		}
+	}
+	dexp := map[uint64]int64{}
+	for range keep {
+		gap, w := binary.Uvarint(p)
+		p = p[w:]
+		bi, w := binary.Uvarint(p)
+		p = p[w:]
+		do, w := binary.Varint(p)
+		p = p[w:]
+		n, w := binary.Uvarint(p)
+		p = p[w:]
+		off := dexp[bi] + int64(gap) + do
+		dexp[bi] = off + int64(n)
+		out = append(out, back[g:g+int(gap)]...)
+		g += int(gap)
+		b := byContent[h.bases[bi].SHA]
+		out = append(out, b[off:off+int64(n)]...)
+	}
+	out = append(out, back[g:]...)
+	dec := time.Since(d0)
+	if !bytes.Equal(out, tgt) {
+		x.fail++
+	}
+	pl := len(prog)
+	if zp != nil {
+		pl = len(zp)
+	}
+	return int64(len(z) + pl + len(binary.AppendUvarint(nil, uint64(pl)))), int64(len(keep)), enc, dec
+}
+
+var f25HybL = func() []int64 {
+	v := []int64{512, 2048, 8192}
+	if e := os.Getenv("F25_XLH_L"); e != "" {
+		v = v[:0]
+		for _, f := range strings.Split(e, ",") {
+			n, _ := strconv.ParseInt(f, 10, 64)
+			v = append(v, n)
+		}
+	}
+	return v
+}()
+
+var f25TightW = func() int64 {
+	n, err := strconv.ParseInt(os.Getenv("F25_XLW"), 10, 64)
+	if err != nil {
+		return 1024
+	}
+	return n
+}()
+
+// ---- F25-I003 screen: LZRC roots primed with a shared component -----------------------------------------
+// TestF25Comp codes every root content of a dump (F25_COMPDUMP) with the engine's LZRC coder, alone and primed
+// with each component file (F25_COMPS, comma separated; raw bytes, e.g. shared CDC chunks from f25comp). The
+// component is charged once, LZRC coded. A read of one root must hold the whole component (cacheable).
+// Every primed payload is decoded and compared.
+func TestF25Comp(t *testing.T) {
+	dump := os.Getenv("F25_COMPDUMP")
+	if dump == "" {
+		t.Skip("F25_COMPDUMP unset")
+	}
+	idx, err := os.ReadFile(filepath.Join(dump, "index.tsv"))
+	mustOK(t, err)
+	var roots [][]byte
+	for _, l := range strings.Split(string(idx), "\n") {
+		f := strings.Split(l, "\t")
+		if len(f) >= 2 && f[0] == "root" {
+			b, err := os.ReadFile(filepath.Join(dump, "root", f[1]))
+			mustOK(t, err)
+			roots = append(roots, b)
+		}
+	}
+	code := func(b, dict []byte) int {
+		if len(b) == 0 {
+			return 0
+		}
+		z := xdLZRCPayload(b, dict, 1<<30)
+		if z == nil {
+			return len(b) + 4
+		}
+		back, err := xdLZRCDecode(z, dict, int64(len(b)))
+		if err != nil || !bytes.Equal(back, b) {
+			t.Fatalf("LZRC round trip failed")
+		}
+		return len(z)
+	}
+	var logical, alone int64
+	c0 := time.Now()
+	for _, b := range roots {
+		logical += int64(len(b))
+		alone += int64(code(b, nil))
+	}
+	fmt.Printf("F25COMP\tvariant=alone\troots=%d\tlogical=%d\tbytes=%d\tcomp=0\ts=%.2f\n", len(roots), logical, alone, time.Since(c0).Seconds())
+	for _, p := range strings.Split(os.Getenv("F25_COMPS"), ",") {
+		if p == "" {
+			continue
+		}
+		comp, err := os.ReadFile(p)
+		mustOK(t, err)
+		c0 := time.Now()
+		var primed int64
+		for _, b := range roots {
+			primed += int64(code(b, comp))
+		}
+		cc := int64(code(comp, nil))
+		fmt.Printf("F25COMP\tvariant=%s\troots=%d\tlogical=%d\tbytes=%d\tcomp=%d\tcomp_raw=%d\ttotal=%d\ts=%.2f\n", filepath.Base(p), len(roots), logical, primed, cc, len(comp), primed+cc, time.Since(c0).Seconds())
+	}
+}

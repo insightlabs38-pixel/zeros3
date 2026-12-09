@@ -1,0 +1,28 @@
+=== RUN   TestF25BCold
+F25BPACK	pack=0	variant=none	recs=274	stored=3959977	dict=0	dict_len=0	total=3959977	build_s=0.000	enc_s=0.088
+F25BPACK	pack=0	variant=engine	recs=274	stored=3959977	dict=0	dict_len=0	total=3959977	build_s=0.001	enc_s=0.062
+F25BPACK	pack=0	variant=cover64	recs=274	stored=3959977	dict=0	dict_len=0	total=3959977	build_s=0.031	enc_s=0.056
+F25BPACK	pack=0	variant=cover128	recs=274	stored=3959977	dict=0	dict_len=0	total=3959977	build_s=0.032	enc_s=0.083
+F25BPACK	pack=0	variant=shared64	recs=274	stored=3959977	dict=0	dict_len=0	total=3959977	build_s=0.019	enc_s=0.081
+F25BPACK	pack=0	variant=shared128	recs=274	stored=3959977	dict=0	dict_len=0	total=3959977	build_s=0.014	enc_s=0.057
+F25BPACK	pack=0	variant=shared252	recs=274	stored=3959977	dict=0	dict_len=0	total=3959977	build_s=0.015	enc_s=0.063
+F25BPACK	pack=0	variant=hyb252	recs=274	stored=3959977	dict=0	dict_len=0	total=3959977	build_s=0.049	enc_s=0.063
+F25BPACK	pack=1	variant=none	recs=104	stored=3593490	dict=0	dict_len=0	total=3593490	build_s=0.000	enc_s=2.756
+F25BPACK	pack=1	variant=engine	recs=104	stored=3417868	dict=129706	dict_len=131072	total=3547574	build_s=1.096	enc_s=2.715
+F25BPACK	pack=1	variant=cover64	recs=104	stored=3459390	dict=61128	dict_len=65536	total=3520518	build_s=0.260	enc_s=3.158
+F25BPACK	pack=1	variant=cover128	recs=104	stored=3421556	dict=123340	dict_len=131072	total=3544896	build_s=0.271	enc_s=2.758
+F25BPACK	pack=1	variant=shared64	recs=104	stored=3575365	dict=1606	dict_len=2434	total=3576971	build_s=0.037	enc_s=2.617
+F25BPACK	pack=1	variant=shared128	recs=104	stored=3575365	dict=1606	dict_len=2434	total=3576971	build_s=0.051	enc_s=2.723
+F25BPACK	pack=1	variant=shared252	recs=104	stored=3575365	dict=1606	dict_len=2434	total=3576971	build_s=0.045	enc_s=2.913
+F25BPACK	pack=1	variant=hyb252	recs=104	stored=3344443	dict=240602	dict_len=258048	total=3585045	build_s=0.462	enc_s=4.372
+F25BENG	packs=2	recs=378	logical=13561001	stored=7377845	dict=129710	hdr_index=25840	total=7507555
+F25BVAR	variant=none	stored=7553467	dict=0	dict_len=0	total=7553467	total_c1=7553467	vs_engine=1.0061	format_change=false	cpu_s=2.844	read4k_warm_us=932.5	dict_miss_ms_sum=0.00
+F25BVAR	variant=engine	stored=7377845	dict=129706	dict_len=131072	total=7507551	total_c1=7442698	vs_engine=1.0000	format_change=false	cpu_s=3.873	read4k_warm_us=884.1	dict_miss_ms_sum=5.42
+F25BVAR	variant=cover64	stored=7419367	dict=61128	dict_len=65536	total=7480495	total_c1=7449931	vs_engine=0.9964	format_change=false	cpu_s=3.505	read4k_warm_us=897.2	dict_miss_ms_sum=2.60
+F25BVAR	variant=cover128	stored=7381533	dict=123340	dict_len=131072	total=7504873	total_c1=7443203	vs_engine=0.9996	format_change=false	cpu_s=3.145	read4k_warm_us=870.0	dict_miss_ms_sum=4.83
+F25BVAR	variant=shared64	stored=7535342	dict=1606	dict_len=2434	total=7536948	total_c1=7536145	vs_engine=1.0039	format_change=false	cpu_s=2.754	read4k_warm_us=935.7	dict_miss_ms_sum=0.05
+F25BVAR	variant=shared128	stored=7535342	dict=1606	dict_len=2434	total=7536948	total_c1=7536145	vs_engine=1.0039	format_change=false	cpu_s=2.846	read4k_warm_us=1037.0	dict_miss_ms_sum=0.06
+F25BVAR	variant=shared252	stored=7535342	dict=1606	dict_len=2434	total=7536948	total_c1=7536145	vs_engine=1.0039	format_change=false	cpu_s=3.036	read4k_warm_us=974.1	dict_miss_ms_sum=0.05
+F25BVAR	variant=hyb252	stored=7304420	dict=240602	dict_len=258048	total=7545022	total_c1=7424721	vs_engine=1.0050	format_change=false	cpu_s=4.946	read4k_warm_us=879.3	dict_miss_ms_sum=8.52
+--- PASS: TestF25BCold (58.80s)
+PASS

@@ -1,0 +1,16 @@
+=== RUN   TestF25BRoots
+F25BROOTDICT	build_s=0.40	shared=2115428	shared252=262140
+F25BROOT	unit=cdc	ctx=none	units=23	logical=7397473	coded=279034	dict_coded=0	total_c1=279034	total_c2=279034	dict_len=0	s=0.33
+F25BROOT	unit=cdc	ctx=shared252	units=23	logical=7397473	coded=228258	dict_coded=23021	total_c1=251279	total_c2=274300	dict_len=262140	s=0.34
+F25BROOT	unit=cdc	ctx=shared	units=23	logical=7397473	coded=81599	dict_coded=198325	total_c1=279924	total_c2=478249	dict_len=2115428	s=0.37
+F25BROOT	unit=blk64	ctx=none	units=114	logical=7397473	coded=658422	dict_coded=0	total_c1=658422	total_c2=658422	dict_len=0	s=0.73
+F25BROOT	unit=blk64	ctx=shared252	units=114	logical=7397473	coded=468124	dict_coded=23021	total_c1=491145	total_c2=514166	dict_len=262140	s=0.93
+F25BROOT	unit=blk64	ctx=shared	units=114	logical=7397473	coded=166818	dict_coded=198325	total_c1=365143	total_c2=563468	dict_len=2115428	s=2.15
+F25BROOT	unit=blk256	ctx=none	units=30	logical=7397473	coded=518649	dict_coded=0	total_c1=518649	total_c2=518649	dict_len=0	s=0.68
+F25BROOT	unit=blk256	ctx=shared252	units=30	logical=7397473	coded=436746	dict_coded=23021	total_c1=459767	total_c2=482788	dict_len=262140	s=0.89
+F25BROOT	unit=blk256	ctx=shared	units=30	logical=7397473	coded=149695	dict_coded=198325	total_c1=348020	total_c2=546345	dict_len=2115428	s=0.72
+F25BROOT	unit=whole	ctx=none	units=2	logical=7397473	coded=433155	dict_coded=0	total_c1=433155	total_c2=433155	dict_len=0	s=0.79
+F25BROOT	unit=whole	ctx=shared252	units=2	logical=7397473	coded=408291	dict_coded=23021	total_c1=431312	total_c2=454333	dict_len=262140	s=0.66
+F25BROOT	unit=whole	ctx=shared	units=2	logical=7397473	coded=149059	dict_coded=198325	total_c1=347384	total_c2=545709	dict_len=2115428	s=0.43
+--- PASS: TestF25BRoots (9.44s)
+PASS

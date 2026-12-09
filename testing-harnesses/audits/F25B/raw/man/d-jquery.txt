@@ -1,0 +1,18 @@
+=== RUN   TestF25BCold
+F25BPACK	pack=0	variant=none	recs=79	stored=23789	dict=0	dict_len=0	total=23789	build_s=0.000	enc_s=0.010
+F25BPACK	pack=0	variant=engine	recs=79	stored=23789	dict=0	dict_len=0	total=23789	build_s=0.030	enc_s=0.013
+F25BPACK	pack=0	variant=cover32	recs=79	stored=8461	dict=28048	dict_len=23552	total=36509	build_s=0.017	enc_s=0.004
+F25BPACK	pack=0	variant=cover64	recs=79	stored=8461	dict=28048	dict_len=23552	total=36509	build_s=0.023	enc_s=0.004
+F25BPACK	pack=0	variant=shared32	recs=79	stored=23789	dict=0	dict_len=0	total=23789	build_s=0.000	enc_s=0.008
+F25BPACK	pack=0	variant=shared64	recs=79	stored=23789	dict=0	dict_len=0	total=23789	build_s=0.000	enc_s=0.008
+F25BPACK	pack=0	variant=hyb64	recs=79	stored=8461	dict=28048	dict_len=23552	total=36509	build_s=0.024	enc_s=0.005
+F25BENG	packs=1	recs=79	logical=26435	stored=23789	dict=0	hdr_index=5372	total=23789
+F25BVAR	variant=none	stored=23789	dict=0	dict_len=0	total=23789	total_c1=23789	vs_engine=1.0000	format_change=false	cpu_s=0.010	read4k_warm_us=3.6	dict_miss_ms_sum=0.00
+F25BVAR	variant=engine	stored=23789	dict=0	dict_len=0	total=23789	total_c1=23789	vs_engine=1.0000	format_change=false	cpu_s=0.043	read4k_warm_us=3.0	dict_miss_ms_sum=0.00
+F25BVAR	variant=cover32	stored=8461	dict=28048	dict_len=23552	total=36509	total_c1=22485	vs_engine=1.5347	format_change=false	cpu_s=0.021	read4k_warm_us=3.6	dict_miss_ms_sum=0.85
+F25BVAR	variant=cover64	stored=8461	dict=28048	dict_len=23552	total=36509	total_c1=22485	vs_engine=1.5347	format_change=false	cpu_s=0.028	read4k_warm_us=2.6	dict_miss_ms_sum=0.76
+F25BVAR	variant=shared32	stored=23789	dict=0	dict_len=0	total=23789	total_c1=23789	vs_engine=1.0000	format_change=false	cpu_s=0.008	read4k_warm_us=2.1	dict_miss_ms_sum=0.00
+F25BVAR	variant=shared64	stored=23789	dict=0	dict_len=0	total=23789	total_c1=23789	vs_engine=1.0000	format_change=false	cpu_s=0.008	read4k_warm_us=2.0	dict_miss_ms_sum=0.00
+F25BVAR	variant=hyb64	stored=8461	dict=28048	dict_len=23552	total=36509	total_c1=22485	vs_engine=1.5347	format_change=false	cpu_s=0.029	read4k_warm_us=3.3	dict_miss_ms_sum=0.83
+--- PASS: TestF25BCold (0.25s)
+PASS

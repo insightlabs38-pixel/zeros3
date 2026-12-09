@@ -1,0 +1,599 @@
+//go:build f25b
+
+package main
+
+// F25B cold-context lab (research harness; copied into a disposable worktree of the pinned engine, never part of
+// the engine). TestF25BCold opens a store that TestF25Lab left (F25_KEEP, stages ogc), and for every cold pack
+// recodes the pack's own batch of data records with the engine's cold record coder (packCompressor.encode, native
+// LZRC 64 KiB restartable blocks) under alternative pack dictionaries. Every recoded record is decoded back through
+// decodePackPayloadD and compared by SHA-256. A variant's bytes are the sum of its records' stored payloads plus
+// its dictionary charged as the engine charges it (two LZRC streams); record headers and index entries are equal
+// across variants and reported once.
+// Dictionary variants (F25B_VARIANTS, comma list; default all):
+//   none        no dictionary
+//   engine      selectNativeDict as the engine runs it (reproduces the store; checked against the pack)
+//   coverK      COVER (coverPackDict) of K KiB without the engine's total/16 cap
+//   sharedK     fragments (gear CDC, average F25B_FRAG bytes, default 128) that occur in >= 2 distinct records,
+//               the most valuable ((records-1)*len) chosen up to K KiB, emitted in first-occurrence order
+//   hybK        sharedK's selection, then COVER fill to K KiB (shared runs last: nearest)
+// K above 252 (the engine's record cap, nativeDictMaxBytes) is a format change and is reported as such.
+// F25B_READS=n times n random 4 KiB range reads per variant: block decode with the dictionary model cached
+// (warm) and the dictionary decode a cache miss adds (cold dictionary).
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"io/fs"
+	"math/rand/v2"
+	"os"
+	"path/filepath"
+	"slices"
+	"sort"
+	"strconv"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+var f25bGear [256]uint64
+
+func init() {
+	x := uint64(0x9e3779b97f4a7c15)
+	for i := range f25bGear {
+		x ^= x << 13
+		x ^= x >> 7
+		x ^= x << 17
+		f25bGear[i] = x
+	}
+}
+
+func f25bCuts(b []byte, avg int) []int {
+	mask := uint64(avg - 1)
+	minL, maxL := avg/4, avg*8
+	var out []int
+	var h uint64
+	start := 0
+	for i := 0; i < len(b); i++ {
+		h = (h << 1) + f25bGear[b[i]]
+		n := i + 1 - start
+		if (n >= minL && h&mask == 0) || n >= maxL {
+			out = append(out, i+1)
+			start, h = i+1, 0
+		}
+	}
+	if start < len(b) {
+		out = append(out, len(b))
+	}
+	return out
+}
+
+// f25bShared returns the shared-fragment dictionary of recs: fragments occurring in >= minRec distinct records,
+// selected by (records-1)*len up to budget bytes, emitted in first-occurrence order. fill, when not nil, is
+// prepended (oldest, farthest) up to the budget.
+func f25bShared(recs [][]byte, avg, minRec, budget int) []byte {
+	type occ struct {
+		objs, last, first, n int
+		b                    []byte
+	}
+	seen := map[[32]byte]*occ{}
+	var order []*occ
+	for ri, b := range recs {
+		prev := 0
+		for _, c := range f25bCuts(b, avg) {
+			s := sha256.Sum256(b[prev:c])
+			o := seen[s]
+			if o == nil {
+				o = &occ{last: -1, first: len(order), n: c - prev, b: b[prev:c]}
+				seen[s] = o
+				order = append(order, o)
+			}
+			if o.last != ri {
+				o.objs++
+				o.last = ri
+			}
+			prev = c
+		}
+	}
+	var keep []*occ
+	for _, o := range order {
+		if o.objs >= minRec {
+			keep = append(keep, o)
+		}
+	}
+	sort.SliceStable(keep, func(a, b int) bool {
+		return (keep[a].objs-1)*keep[a].n > (keep[b].objs-1)*keep[b].n
+	})
+	var sel []*occ
+	sz := 0
+	for _, o := range keep {
+		if sz+o.n > budget {
+			continue
+		}
+		sz += o.n
+		sel = append(sel, o)
+	}
+	sort.Slice(sel, func(a, b int) bool { return sel[a].first < sel[b].first })
+	var d []byte
+	for _, o := range sel {
+		d = append(d, o.b...)
+	}
+	return d
+}
+
+type f25bRec struct {
+	sum  [32]byte
+	data []byte
+}
+
+type f25bPack struct {
+	path                       string
+	recs                       []f25bRec
+	engStored, engDict, engHdr int64 // engine payload bytes of data records, of dictionary records, headers+index
+	engDictLen                 int
+}
+
+func f25bLoadCold(t *testing.T, s *Store, dir string) []f25bPack {
+	var packs []f25bPack
+	err := filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() || !strings.HasSuffix(p, ".pack") || !strings.Contains(p, "cold") {
+			return err
+		}
+		var st syscall.Stat_t
+		mustOK(t, syscall.Stat(p, &st))
+		f, err := os.Open(p)
+		mustOK(t, err)
+		es, _, err := readPackLayout(f, st.Size)
+		f.Close()
+		mustOK(t, err)
+		pk := f25bPack{path: p}
+		for _, e := range es {
+			pk.engHdr += e.recHdr() + packIndexEntrySize
+			if e.codec == packCodecNativeDict {
+				pk.engDict += int64(e.stored)
+				pk.engDictLen = int(e.logical)
+				continue
+			}
+			pk.engStored += int64(e.stored)
+			data, err := s.casRead(e.sha)
+			mustOK(t, err)
+			pk.recs = append(pk.recs, f25bRec{e.sha, data})
+		}
+		packs = append(packs, pk)
+		return nil
+	})
+	mustOK(t, err)
+	return packs
+}
+
+// f25bLoadManifests is every live manifest record of the store as one batch (F25B_SRC=manifest): engStored is
+// what the engine stores for them now (hot packs, one record each, no dictionary).
+func f25bLoadManifests(t *testing.T, s *Store, dir string) []f25bPack {
+	keys, err := s.listAllKeysF25B("b")
+	mustOK(t, err)
+	want := map[[32]byte]bool{}
+	var pk f25bPack
+	for _, key := range keys {
+		var shas [][32]byte
+		if oe, _, err := s.HeadObject("b", key); err == nil {
+			shas = append(shas, oe.manifestSHA256)
+		}
+		old, _, err := s.ListVersions("b", key)
+		mustOK(t, err)
+		for _, v := range old {
+			shas = append(shas, v.manifestSHA256)
+		}
+		for _, sum := range shas {
+			if want[sum] {
+				continue
+			}
+			want[sum] = true
+			b, err := s.casRead(sum)
+			mustOK(t, err)
+			pk.recs = append(pk.recs, f25bRec{sum, b})
+		}
+	}
+	seen := map[[32]byte]bool{}
+	err = filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() || !strings.HasSuffix(p, ".pack") {
+			return err
+		}
+		var st syscall.Stat_t
+		mustOK(t, syscall.Stat(p, &st))
+		f, err := os.Open(p)
+		mustOK(t, err)
+		es, _, err := readPackLayout(f, st.Size)
+		f.Close()
+		mustOK(t, err)
+		for _, e := range es {
+			if want[e.sha] && !seen[e.sha] {
+				seen[e.sha] = true
+				pk.engStored += int64(e.stored)
+				pk.engHdr += e.recHdr() + packIndexEntrySize
+			}
+		}
+		return nil
+	})
+	mustOK(t, err)
+	if len(seen) != len(want) {
+		t.Fatalf("manifests: %d in packs of %d", len(seen), len(want))
+	}
+	return []f25bPack{pk}
+}
+
+type f25bResult struct {
+	name                   string
+	stored, dict, dictLen  int64
+	encS                   time.Duration
+	readWarm, readDictMiss time.Duration
+	reads                  int
+	format                 bool // needs a format change (dictionary over nativeDictMaxBytes)
+}
+
+// f25bCode codes every record of pk with dictionary d (nil: none) exactly as the engine's cold coder would and
+// checks each decode. Returns stored payload bytes and the dictionary charge.
+func f25bCode(t *testing.T, pk f25bPack, d *packDict, reads int, rng *rand.Rand) f25bResult {
+	var r f25bResult
+	c := newPackCompressor()
+	c.native, c.blockLog, c.blk = true, nativeBlockLog, d
+	type coded struct {
+		codec  byte
+		stored []byte
+		sum    [32]byte
+		n      int
+	}
+	cs := make([]coded, 0, len(pk.recs))
+	t0 := time.Now()
+	for _, rec := range pk.recs {
+		out, codec := c.encode(rec.data)
+		cs = append(cs, coded{codec, bytes.Clone(out), rec.sum, len(rec.data)})
+		r.stored += int64(len(out))
+	}
+	r.encS = time.Since(t0)
+	var dv packDictValue
+	if d != nil {
+		r.dict = 2 * int64(len(d.stream))
+		r.dictLen = int64(len(d.data))
+		dv = packDictValue{data: d.data, model: d.model, wins: newDictWins(d.data)}
+	}
+	dictFn := func(sha [32]byte) (packDictValue, error) {
+		if d == nil || sha != d.sha {
+			return packDictValue{}, fmt.Errorf("unknown dictionary %x", sha[:6])
+		}
+		return dv, nil
+	}
+	for _, x := range cs {
+		got, err := decodePackPayloadD(x.codec, x.stored, uint32(x.n), x.sum, nil, dictFn, true)
+		mustOK(t, err)
+		if sha256.Sum256(got) != x.sum {
+			t.Fatalf("decode mismatch %x", x.sum[:6])
+		}
+	}
+	// random 4 KiB range reads: decode the record (blocked records decode the covering blocks only through the
+	// engine's reader; here the whole record, an upper bound for records of one block, which CDC chunks are).
+	if reads > 0 && len(cs) > 0 {
+		dst := make([]byte, 0, 1<<17)
+		t0 := time.Now()
+		for range reads {
+			x := cs[rng.IntN(len(cs))]
+			got, err := decodePackPayloadD(x.codec, x.stored, uint32(x.n), x.sum, dst[:0], dictFn, false)
+			mustOK(t, err)
+			_ = got
+		}
+		r.readWarm = time.Since(t0) / time.Duration(reads)
+		r.reads = reads
+		if d != nil {
+			t0 := time.Now()
+			for range 20 {
+				m := new(lzrcModel)
+				m.reset()
+				win := make([]byte, len(d.data))
+				mustOK(t, lzrcDecode(win, 0, d.stream, m))
+			}
+			r.readDictMiss = time.Since(t0) / 20
+		}
+	}
+	return r
+}
+
+func TestF25BCold(t *testing.T) {
+	dir := os.Getenv("F25B_STORE")
+	if dir == "" {
+		t.Skip("set F25B_STORE")
+	}
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	defer s.Close()
+	var packs []f25bPack
+	if os.Getenv("F25B_SRC") == "manifest" {
+		packs = f25bLoadManifests(t, s, dir)
+	} else {
+		packs = f25bLoadCold(t, s, dir)
+	}
+	frag := 128
+	if v := os.Getenv("F25B_FRAG"); v != "" {
+		frag, _ = strconv.Atoi(v)
+	}
+	reads, _ := strconv.Atoi(os.Getenv("F25B_READS"))
+	vars := strings.Split(os.Getenv("F25B_VARIANTS"), ",")
+	if os.Getenv("F25B_VARIANTS") == "" {
+		vars = []string{"none", "engine", "cover32", "cover64", "cover128", "cover252", "shared64", "shared128", "shared252", "hyb252", "shared1024", "shared4096", "cover1024"}
+	}
+	tot := map[string]*f25bResult{}
+	var engStored, engDict, engHdr, logical int64
+	var nrec int
+	for pi, pk := range packs {
+		engStored += pk.engStored
+		engDict += pk.engDict
+		engHdr += pk.engHdr
+		nrec += len(pk.recs)
+		var datas [][]byte
+		batch := make([]compactCandidate, 0, len(pk.recs))
+		byS := map[[32]byte][]byte{}
+		for _, r := range pk.recs {
+			datas = append(datas, r.data)
+			logical += int64(len(r.data))
+			batch = append(batch, compactCandidate{sum: r.sum, size: int64(len(r.data))})
+			byS[r.sum] = r.data
+		}
+		read := func(sum [32]byte) ([]byte, error) { return byS[sum], nil }
+		var cover []byte // largest COVER selection, suffixes for smaller sizes
+		coverOf := func(k int) []byte {
+			if len(cover) < k {
+				sample := min(32<<20, max(4<<20, 64*k))
+				cover = coverPackDict(nativeDictSample(batch, read, sample), k)
+			}
+			if len(cover) > k {
+				return cover[len(cover)-k:]
+			}
+			return cover
+		}
+		for _, v := range vars {
+			var d *packDict
+			var t0 = time.Now()
+			name := v
+			switch {
+			case v == "none":
+			case v == "engine":
+				d = selectNativeDict(batch, read, nativeDictMaxBytes)
+			case strings.HasPrefix(v, "cover"):
+				k, _ := strconv.Atoi(v[5:])
+				if k<<10 > nativeDictMaxBytes {
+					d = f25bDict(t, coverOf(k<<10))
+				} else {
+					d = newNativeDict(coverOf(k<<10), batch)
+				}
+			case strings.HasPrefix(v, "shared"):
+				k, _ := strconv.Atoi(v[6:])
+				if k<<10 > nativeDictMaxBytes {
+					d = f25bDict(t, f25bShared(datas, frag, 2, k<<10))
+				} else {
+					d = newNativeDict(f25bShared(datas, frag, 2, k<<10), batch)
+				}
+			case strings.HasPrefix(v, "hyb"):
+				k, _ := strconv.Atoi(v[3:])
+				sh := f25bShared(datas, frag, 2, k<<10)
+				fill := coverOf(k << 10)
+				if room := (k << 10) - len(sh); room > 0 {
+					sh = append(bytes.Clone(fill[max(0, len(fill)-room):]), sh...)
+				}
+				d = newNativeDict(sh, batch)
+			default:
+				t.Fatalf("variant %s", v)
+			}
+			build := time.Since(t0)
+			r := f25bCode(t, pk, d, reads, rand.New(rand.NewPCG(uint64(pi), 7)))
+			r.name = name
+			if d != nil && len(d.data) > nativeDictMaxBytes {
+				r.format = true
+			}
+			fmt.Printf("F25BPACK\tpack=%d\tvariant=%s\trecs=%d\tstored=%d\tdict=%d\tdict_len=%d\ttotal=%d\tbuild_s=%.3f\tenc_s=%.3f\n", pi, name, len(pk.recs), r.stored, r.dict, r.dictLen, r.stored+r.dict, build.Seconds(), r.encS.Seconds())
+			a := tot[name]
+			if a == nil {
+				a = &f25bResult{name: name}
+				tot[name] = a
+			}
+			a.stored += r.stored
+			a.dict += r.dict
+			a.dictLen += r.dictLen
+			a.encS += r.encS + build
+			a.readWarm += r.readWarm * time.Duration(r.reads)
+			a.readDictMiss += r.readDictMiss
+			a.reads += r.reads
+			a.format = a.format || r.format
+		}
+	}
+	fmt.Printf("F25BENG\tpacks=%d\trecs=%d\tlogical=%d\tstored=%d\tdict=%d\thdr_index=%d\ttotal=%d\n", len(packs), nrec, logical, engStored, engDict, engHdr, engStored+engDict)
+	for _, v := range vars {
+		a := tot[v]
+		warm := time.Duration(0)
+		if a.reads > 0 {
+			warm = a.readWarm / time.Duration(a.reads)
+		}
+		fmt.Printf("F25BVAR\tvariant=%s\tstored=%d\tdict=%d\tdict_len=%d\ttotal=%d\ttotal_c1=%d\tvs_engine=%.4f\tformat_change=%v\tcpu_s=%.3f\tread4k_warm_us=%.1f\tdict_miss_ms_sum=%.2f\n", v, a.stored, a.dict, a.dictLen, a.stored+a.dict, a.stored+a.dict/2, float64(a.stored+a.dict)/float64(max(1, engStored+engDict)), a.format, a.encS.Seconds(), float64(warm.Nanoseconds())/1e3, float64(a.readDictMiss.Nanoseconds())/1e6)
+	}
+	_ = slices.Sort[[]int]
+}
+
+// TestF25BMeta dumps the manifest records of every version (F25B_STORE, F25B_MANDUMP dir) for metadata analysis.
+func TestF25BMeta(t *testing.T) {
+	dir, out := os.Getenv("F25B_STORE"), os.Getenv("F25B_MANDUMP")
+	if dir == "" || out == "" {
+		t.Skip("set F25B_STORE and F25B_MANDUMP")
+	}
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	defer s.Close()
+	mustOK(t, os.MkdirAll(out, 0o755))
+	keys, err := s.listAllKeysF25B("b")
+	mustOK(t, err)
+	n := 0
+	var tot int64
+	for _, key := range keys {
+		var shas [][32]byte
+		if oe, _, err := s.HeadObject("b", key); err == nil {
+			shas = append(shas, oe.manifestSHA256)
+		}
+		old, _, err := s.ListVersions("b", key)
+		mustOK(t, err)
+		for _, v := range old {
+			shas = append(shas, v.manifestSHA256)
+		}
+		for _, sum := range shas {
+			b, err := s.casRead(sum)
+			mustOK(t, err)
+			mustOK(t, os.WriteFile(filepath.Join(out, fmt.Sprintf("%05d", n)), b, 0o644))
+			n++
+			tot += int64(len(b))
+		}
+	}
+	fmt.Printf("F25BMETA\tmanifests=%d\tbytes=%d\n", n, tot)
+}
+
+func (s *Store) listAllKeysF25B(bucket string) ([]string, error) {
+	var keys []string
+	after := ""
+	for {
+		p, err := s.ListObjectsV2(bucket, "", "", after, 1000)
+		if err != nil {
+			return nil, err
+		}
+		for _, o := range p.contents {
+			keys = append(keys, o.key)
+		}
+		if !p.truncated || len(p.contents) == 0 {
+			return keys, nil
+		}
+		after = p.contents[len(p.contents)-1].key
+	}
+}
+
+// f25bDict builds an LZRC dictionary of any size: its coded stream and the model its decode leaves (the engine's
+// newNativeDict without the record-size cap).
+func f25bDict(t *testing.T, data []byte) *packDict {
+	if len(data) < 1<<10 {
+		return nil
+	}
+	stream, ok := newLZRCEncoder().encodeBlock(nil, data, len(data)-1)
+	if !ok {
+		stream = nil
+	}
+	m := new(lzrcModel)
+	m.reset()
+	win := make([]byte, len(data))
+	if stream == nil || lzrcDecode(win, 0, stream, m) != nil || !bytes.Equal(win, data) {
+		t.Fatalf("dictionary stream does not round trip")
+	}
+	return &packDict{sha: sha256.Sum256(data), data: data, stream: stream, model: m}
+}
+
+// f25bLZ codes b alone, primed with d (nil: none), and checks the decode. Returns the coded size (raw size when
+// coding does not shrink it).
+func f25bLZ(t *testing.T, e *lzrcEncoder, d *packDict, b []byte) int {
+	if len(b) == 0 {
+		return 0
+	}
+	if d != nil {
+		e.setDict(d.data, d.model)
+	} else {
+		e.setDict(nil, nil)
+	}
+	out, ok := e.encodeBlock(nil, b, len(b)-1)
+	if !ok {
+		return len(b)
+	}
+	m := new(lzrcModel)
+	var win []byte
+	start := 0
+	if d != nil {
+		*m = *d.model
+		win = append(append(make([]byte, 0, len(d.data)+len(b)), d.data...), make([]byte, len(b))...)
+		start = len(d.data)
+	} else {
+		m.reset()
+		win = make([]byte, len(b))
+	}
+	if err := lzrcDecode(win, start, out, m); err != nil || !bytes.Equal(win[start:], b) {
+		t.Fatalf("LZRC round trip failed (%v)", err)
+	}
+	return len(out)
+}
+
+// TestF25BRoots decomposes the root (pin and CDC-only) bytes of a store dump (F25B_ROOTS = TestF25Lab F25_DUMP
+// dir/root) by granularity and context. Granularities: cdc (the engine's CDC chunks, deduplicated by digest:
+// the engine's unit), blk64/blk256 (fixed blocks of each root, no dedup), whole (one stream per root, F25-I003's
+// unit). Contexts: none, shared (fragments in >= 2 roots, F25B_FRAG average, every one, any size: F25-I003's
+// component), shared252 (capped at the engine's dictionary record size). Dictionaries are charged once (c1,
+// F25-I003's charge) and twice (c2, the engine's two stored copies). Every coding is decoded and compared.
+func TestF25BRoots(t *testing.T) {
+	rd := os.Getenv("F25B_ROOTS")
+	if rd == "" {
+		t.Skip("set F25B_ROOTS")
+	}
+	ents, err := os.ReadDir(rd)
+	mustOK(t, err)
+	var roots [][]byte
+	var logical int64
+	for _, e := range ents {
+		b, err := os.ReadFile(filepath.Join(rd, e.Name()))
+		mustOK(t, err)
+		roots = append(roots, b)
+		logical += int64(len(b))
+	}
+	frag := 128
+	if v := os.Getenv("F25B_FRAG"); v != "" {
+		frag, _ = strconv.Atoi(v)
+	}
+	units := map[string][][]byte{}
+	seen := map[[32]byte]bool{}
+	for _, b := range roots {
+		for off := 0; off < len(b); {
+			n := findCDCBoundary(b[off:])
+			c := b[off : off+n]
+			if s := sha256.Sum256(c); !seen[s] {
+				seen[s] = true
+				units["cdc"] = append(units["cdc"], c)
+			}
+			off += n
+		}
+		for _, bs := range []int{64 << 10, 256 << 10} {
+			k := "blk64"
+			if bs == 256<<10 {
+				k = "blk256"
+			}
+			for i := 0; i < len(b); i += bs {
+				units[k] = append(units[k], b[i:min(len(b), i+bs)])
+			}
+		}
+		units["whole"] = append(units["whole"], b)
+	}
+	dicts := map[string]*packDict{"none": nil}
+	t0 := time.Now()
+	dicts["shared"] = f25bDict(t, f25bShared(roots, frag, 2, 1<<40))
+	dicts["shared252"] = f25bDict(t, f25bShared(roots, frag, 2, nativeDictMaxBytes))
+	fmt.Printf("F25BROOTDICT\tbuild_s=%.2f\tshared=%d\tshared252=%d\n", time.Since(t0).Seconds(), f25bLen(dicts["shared"]), f25bLen(dicts["shared252"]))
+	e := newLZRCEncoder()
+	for _, g := range []string{"cdc", "blk64", "blk256", "whole"} {
+		for _, dn := range []string{"none", "shared252", "shared"} {
+			d := dicts[dn]
+			t0 := time.Now()
+			var tot int64
+			for _, u := range units[g] {
+				tot += int64(f25bLZ(t, e, d, u))
+			}
+			var ds int64
+			if d != nil {
+				ds = int64(len(d.stream))
+			}
+			fmt.Printf("F25BROOT\tunit=%s\tctx=%s\tunits=%d\tlogical=%d\tcoded=%d\tdict_coded=%d\ttotal_c1=%d\ttotal_c2=%d\tdict_len=%d\ts=%.2f\n", g, dn, len(units[g]), logical, tot, ds, tot+ds, tot+2*ds, f25bLen(d), time.Since(t0).Seconds())
+		}
+	}
+}
+
+func f25bLen(d *packDict) int {
+	if d == nil {
+		return 0
+	}
+	return len(d.data)
+}
