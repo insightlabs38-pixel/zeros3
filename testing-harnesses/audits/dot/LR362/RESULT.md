@@ -1,0 +1,3 @@
+# LR362: physical reserve, less payload writing on ext4
+
+24 randomized within-round comparisons per arm. Named staging, file fsync, rename and directory fsync unchanged; compare two explicit-zero A/A arms with same-length fallocate. Every trial charged exactly 2 MiB and read back the entire zero range exactly. A/A medians 2.59/2.82 ms wall, 335/378 µs thread CPU, 2 MiB and 32 writes by process accounting. Allocation median 1.61 ms and 99 µs, no attributed payload writes or write syscalls. Process counters do not count physical metadata I/O. This is one filesystem and a 2 MiB reserve, not an application benchmark. Keep preallocation separate from the qualified recovery fix until compatibility and explicit fallback are proven.

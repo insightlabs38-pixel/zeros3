@@ -1,0 +1,3 @@
+# MA705: signed delete recovers when only the abandoned reserve exists
+
+On closed DF60, two repeats each of stock and fixed source exercised normal versus staging-only reserve and single versus three-key delete (16 cells). A native journal short write returned injected ENOSPC while the real 2 MiB reserve was still allocated. On the staged-only fixture stock single returned 507 and stock batch reported three per-object errors, with none removed. Fixed single returned 204 and fixed batch returned three successful deletes after one journal retry. Both arms succeeded with a normal published reserve. Exact reopened objects and native deep verification passed throughout. No actual full-filesystem or physical power-loss claim.

@@ -1,0 +1,62 @@
+=== RUN   TestMA700BallastProcessCuts
+=== RUN   TestMA700BallastProcessCuts/partial
+2026/12/09 14:25:28 zeros3: released space ballast storage: maintenance needs room to seal and collect
+    ma700_test.go:94: MA700 cut=partial final_before=0 staging_before=65536 final_after=0 staging_after=0 exact=true
+=== RUN   TestMA700BallastProcessCuts/written
+2026/12/09 14:25:28 zeros3: released space ballast storage: maintenance needs room to seal and collect
+    ma700_test.go:94: MA700 cut=written final_before=0 staging_before=2097152 final_after=0 staging_after=0 exact=true
+=== RUN   TestMA700BallastProcessCuts/file-sync
+2026/12/09 14:25:28 zeros3: released space ballast storage: maintenance needs room to seal and collect
+    ma700_test.go:94: MA700 cut=file-sync final_before=0 staging_before=2097152 final_after=0 staging_after=0 exact=true
+=== RUN   TestMA700BallastProcessCuts/renamed
+2026/12/09 14:25:28 zeros3: released space ballast storage: maintenance needs room to seal and collect
+    ma700_test.go:94: MA700 cut=renamed final_before=2097152 staging_before=0 final_after=0 staging_after=0 exact=true
+=== RUN   TestMA700BallastProcessCuts/directory-sync
+2026/12/09 14:25:28 zeros3: released space ballast storage: maintenance needs room to seal and collect
+    ma700_test.go:94: MA700 cut=directory-sync final_before=2097152 staging_before=0 final_after=0 staging_after=0 exact=true
+--- PASS: TestMA700BallastProcessCuts (0.22s)
+    --- PASS: TestMA700BallastProcessCuts/partial (0.05s)
+    --- PASS: TestMA700BallastProcessCuts/written (0.04s)
+    --- PASS: TestMA700BallastProcessCuts/file-sync (0.04s)
+    --- PASS: TestMA700BallastProcessCuts/renamed (0.04s)
+    --- PASS: TestMA700BallastProcessCuts/directory-sync (0.05s)
+=== RUN   TestMA700LiveStagingLease
+2026/12/09 14:25:28 zeros3: released space ballast storage: abandoned after writer exited
+--- PASS: TestMA700LiveStagingLease (0.03s)
+=== RUN   TestMA700SpecialFileIsNotOrphan
+--- PASS: TestMA700SpecialFileIsNotOrphan (0.01s)
+=== RUN   TestDF55SpaceBallastLifecycle
+2026/12/09 14:25:28 zeros3: released space ballast storage: maintenance needs room to seal and collect
+--- PASS: TestDF55SpaceBallastLifecycle (0.01s)
+=== RUN   TestMA700BallastProcessCuts
+=== RUN   TestMA700BallastProcessCuts/partial
+2026/12/09 14:25:28 zeros3: released space ballast storage: maintenance needs room to seal and collect
+    ma700_test.go:94: MA700 cut=partial final_before=0 staging_before=65536 final_after=0 staging_after=0 exact=true
+=== RUN   TestMA700BallastProcessCuts/written
+2026/12/09 14:25:28 zeros3: released space ballast storage: maintenance needs room to seal and collect
+    ma700_test.go:94: MA700 cut=written final_before=0 staging_before=2097152 final_after=0 staging_after=0 exact=true
+=== RUN   TestMA700BallastProcessCuts/file-sync
+2026/12/09 14:25:28 zeros3: released space ballast storage: maintenance needs room to seal and collect
+    ma700_test.go:94: MA700 cut=file-sync final_before=0 staging_before=2097152 final_after=0 staging_after=0 exact=true
+=== RUN   TestMA700BallastProcessCuts/renamed
+2026/12/09 14:25:28 zeros3: released space ballast storage: maintenance needs room to seal and collect
+    ma700_test.go:94: MA700 cut=renamed final_before=2097152 staging_before=0 final_after=0 staging_after=0 exact=true
+=== RUN   TestMA700BallastProcessCuts/directory-sync
+2026/12/09 14:25:28 zeros3: released space ballast storage: maintenance needs room to seal and collect
+    ma700_test.go:94: MA700 cut=directory-sync final_before=2097152 staging_before=0 final_after=0 staging_after=0 exact=true
+--- PASS: TestMA700BallastProcessCuts (0.21s)
+    --- PASS: TestMA700BallastProcessCuts/partial (0.04s)
+    --- PASS: TestMA700BallastProcessCuts/written (0.04s)
+    --- PASS: TestMA700BallastProcessCuts/file-sync (0.04s)
+    --- PASS: TestMA700BallastProcessCuts/renamed (0.05s)
+    --- PASS: TestMA700BallastProcessCuts/directory-sync (0.04s)
+=== RUN   TestMA700LiveStagingLease
+2026/12/09 14:25:28 zeros3: released space ballast storage: abandoned after writer exited
+--- PASS: TestMA700LiveStagingLease (0.08s)
+=== RUN   TestMA700SpecialFileIsNotOrphan
+--- PASS: TestMA700SpecialFileIsNotOrphan (0.01s)
+=== RUN   TestDF55SpaceBallastLifecycle
+2026/12/09 14:25:28 zeros3: released space ballast storage: maintenance needs room to seal and collect
+--- PASS: TestDF55SpaceBallastLifecycle (0.01s)
+PASS
+ok  	zeros3	1.615s
