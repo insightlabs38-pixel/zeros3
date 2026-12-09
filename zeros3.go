@@ -3941,8 +3941,9 @@ func verifyPackFileSeed(path string, accept func(packEntry, []byte, []byte) bool
 // writer meant to emit, which is what verifyPackFile's body re-hash proves
 // for such a pack, while hashing each payload once instead of twice:
 //
-//   - header, index and footer are compared with encodings rebuilt from the
-//     in-memory entries and the writer's body digest;
+//   - the index is parsed and must equal the in-memory entries; header and
+//     footer are compared with encodings rebuilt from them and the writer's
+//     body digest;
 //   - every record header is compared with the encoding of its entry;
 //   - every payload is read back and must hash to the digest that names it.
 //
@@ -3953,42 +3954,67 @@ func verifyPackFileSeed(path string, accept func(packEntry, []byte, []byte) bool
 // other codec must use verifyPackFile. Payload runs are checked on several
 // goroutines. Memory is one read buffer per goroutine.
 func verifyPackExact(path string, entries []packEntry, bodySHA [32]byte) (packInfo, error) {
-	info, got, err := statPackFile(path)
-	if err != nil {
-		return info, err
-	}
-	if len(got) != len(entries) || info.id != hex.EncodeToString(bodySHA[:]) {
-		return info, errors.New("pack: staged index disagrees with the records written")
-	}
-	for i := range got {
-		if got[i] != entries[i] || entries[i].codec != packCodecRaw {
-			return info, errors.New("pack: staged index disagrees with the records written")
-		}
-	}
 	f, err := openPackScan(path)
 	if err != nil {
-		return info, err
+		return packInfo{}, err
 	}
 	defer f.Close()
+	st, err := f.Stat()
+	if err != nil {
+		return packInfo{}, err
+	}
+	// The file's own index is validated as readPackLayout would and compared
+	// with entries as it is read, so it is not materialized a second time.
+	disagree := errors.New("pack: staged index disagrees with the records written")
+	var seen packDigestSet
+	n := 0
+	footerSHA, err := scanPackLayout(f, st.Size(), nil, func(c uint64) { seen.reset(c) }, func(i uint64, e *packEntry) error {
+		if i >= uint64(len(entries)) || *e != entries[i] || e.codec != packCodecRaw {
+			return disagree
+		}
+		seen.add(&e.sha)
+		n++
+		return nil
+	})
+	if err == nil {
+		err = seen.check(n, func(i int) *[32]byte { return &entries[i].sha })
+	}
+	if err != nil {
+		return packInfo{}, err
+	}
+	if n != len(entries) || footerSHA != bodySHA {
+		return packInfo{}, disagree
+	}
+	info := newPackInfo(hex.EncodeToString(bodySHA[:]), path, st.Size(), entries)
 
-	// Fixed regions.
+	// Fixed regions. The index is not read again: the scan checked it
+	// against the footer's checksum and found it equal to entries field by
+	// field (reserved bytes zero), which fixes every index byte. Header and
+	// footer are compared whole.
 	indexOff := uint64(packHeaderSize)
 	if n := len(entries); n > 0 {
 		indexOff = entries[n-1].off + uint64(entries[n-1].stored)
 	}
-	index := make([]byte, len(entries)*packIndexEntrySize)
-	for i, e := range entries {
-		putPackIndexEntry(index[i*packIndexEntrySize:], e)
+	indexCRC := uint32(0)
+	var rows [64 * packIndexEntrySize]byte
+	for lo := 0; lo < len(entries); lo += 64 {
+		n := 0
+		for _, e := range entries[lo:min(lo+64, len(entries))] {
+			putPackIndexEntry(rows[n:], e)
+			n += packIndexEntrySize
+		}
+		indexCRC = crc32.Update(indexCRC, packCRC, rows[:n])
 	}
+	footerOff := int64(indexOff) + int64(len(entries))*packIndexEntrySize
 	fixed := []struct {
 		name string
 		off  int64
 		want []byte
-	}{{"header", 0, make([]byte, packHeaderSize)}, {"index", int64(indexOff), index}, {"footer", int64(indexOff) + int64(len(index)), make([]byte, packFooterSize)}}
+	}{{"header", 0, make([]byte, packHeaderSize)}, {"footer", footerOff, make([]byte, packFooterSize)}}
 	v2 := len(entries) > 0 && entries[0].v2
 	putPackHeaderV(fixed[0].want, v2)
-	putPackFooterV(fixed[2].want, uint64(len(entries)), indexOff, bodySHA, crc32.Checksum(index, packCRC), v2)
-	if info.size != fixed[2].off+packFooterSize {
+	putPackFooterV(fixed[1].want, uint64(len(entries)), indexOff, bodySHA, indexCRC, v2)
+	if info.size != footerOff+packFooterSize {
 		return info, errors.New("pack: staged file length is wrong")
 	}
 	for _, r := range fixed {

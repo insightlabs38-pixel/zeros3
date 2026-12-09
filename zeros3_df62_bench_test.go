@@ -181,3 +181,23 @@ func TestDF62Native(t *testing.T) {
 		(ms1.TotalAlloc-ms0.TotalAlloc)/uint64(reps), (ms1.Mallocs-ms0.Mallocs)/uint64(reps), ms2.HeapAlloc, hwm)
 	mustOK(t, s.Close())
 }
+
+func BenchmarkDF62VerifyExact(b *testing.B) {
+	n, size := 32768, 1024
+	if v, err := strconv.Atoi(os.Getenv("ZEROS3_DF62_N")); err == nil {
+		n = v
+	}
+	if v, err := strconv.Atoi(os.Getenv("ZEROS3_DF62_SIZE")); err == nil {
+		size = v
+	}
+	path, entries := df62Pack(b, b.TempDir(), n, size)
+	var body [32]byte
+	hex.Decode(body[:], []byte(filepath.Base(path)[:64]))
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		if _, err := verifyPackExact(path, entries, body); err != nil {
+			b.Fatal(err)
+		}
+	}
+	b.ReportMetric(float64(b.Elapsed())/float64(b.N*n), "ns/rec")
+}

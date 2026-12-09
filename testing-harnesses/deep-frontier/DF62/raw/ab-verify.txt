@@ -1,0 +1,33 @@
+# BenchmarkDF62VerifyExact 32768 x 1 KiB raw records, alternating; cols bench bin ns/rec B/op
+BenchmarkDF62VerifyExact-4 inc 479.3 8408619
+BenchmarkDF62VerifyExact-4 c4 309.4 591233
+BenchmarkDF62VerifyExact-4 inc2 499.4 8694228
+BenchmarkDF62VerifyExact-4 inc 534.9 8469559
+BenchmarkDF62VerifyExact-4 c4 310.3 585190
+BenchmarkDF62VerifyExact-4 inc2 527.6 8642866
+BenchmarkDF62VerifyExact-4 inc 506.5 8626786
+BenchmarkDF62VerifyExact-4 c4 290.7 582405
+BenchmarkDF62VerifyExact-4 inc2 550.7 8647711
+BenchmarkDF62VerifyExact-4 inc 507.1 8600889
+BenchmarkDF62VerifyExact-4 c4 300.6 596670
+BenchmarkDF62VerifyExact-4 inc2 550.7 8656216
+BenchmarkDF62VerifyExact-4 inc 484.4 8175687
+BenchmarkDF62VerifyExact-4 c4 294.9 584430
+BenchmarkDF62VerifyExact-4 inc2 478.9 8618133
+BenchmarkDF62VerifyExact-4 inc 502.3 8640914
+BenchmarkDF62VerifyExact-4 c4 290.6 582650
+BenchmarkDF62VerifyExact-4 inc2 510.7 8683784
+# BenchmarkDF62VerifyExact-4 inc med 504.4 (n=6) ratio 1.000  c4 med 297.8 (n=6) ratio 0.590  inc2 med 519.1 (n=6) ratio 1.029
+# c3 vs c2 (drop index re-read only)
+BenchmarkDF62VerifyExact-4 c2 358.5 5821966
+BenchmarkDF62VerifyExact-4 c3 341.8 2420901
+BenchmarkDF62VerifyExact-4 c2 342.3 5821785
+BenchmarkDF62VerifyExact-4 c3 337.7 2420887
+BenchmarkDF62VerifyExact-4 c2 347.6 5830199
+BenchmarkDF62VerifyExact-4 c3 325.4 2432744
+BenchmarkDF62VerifyExact-4 c2 365.9 5824237
+BenchmarkDF62VerifyExact-4 c3 336.6 2431206
+BenchmarkDF62VerifyExact-4 c2 365.5 5825212
+BenchmarkDF62VerifyExact-4 c3 329.1 2430635
+BenchmarkDF62VerifyExact-4 c2 365.8 5824841
+BenchmarkDF62VerifyExact-4 c3 347.6 2430600
