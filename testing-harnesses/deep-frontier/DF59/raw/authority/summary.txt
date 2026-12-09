@@ -1,0 +1,10 @@
+t1run authority (subset, strict): 2261 selected of 2381, 2261 fresh, 0 reused: 2021 pass, 240 skip; 0 unexpected skips, 0 failing; build 1.8s wall 1472.4s (test wall 12254s, cpu 5709s = 97% of 4 jobs, idle slots 0s, peak rss 2643 MiB, scratch 1877 MiB) bin=5e7b73a9a1ad id=921a741a run=20261209T080004Z-65bdd7b7ebbc
+t1run authority-race (subset, strict): 2261 selected of 2381, 2261 fresh, 0 reused: 2021 pass, 240 skip; 0 unexpected skips, 0 failing; build 52.9s wall 9680.0s (test wall 34676s, cpu 34347s = 89% of 4 jobs, idle slots 0s, peak rss 5563 MiB, scratch 1317 MiB) bin=c642ae26e4dd id=912a6ae0 run=20261209T082438Z-82ef53ff21ec
+t1run normal (subset, strict): 120 selected of 2381, 11 fresh, 109 reused: 109 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.1s wall 0.7s (test wall 0s, cpu 0s = 0% of 4 jobs, idle slots 0s, peak rss 0 MiB, scratch 0 MiB) bin=5e7b73a9a1ad id=3e687645 run=20261209T082437Z-0debe650f2ff
+t1run race (subset, strict): 120 selected of 2381, 120 fresh, 0 reused: 109 pass, 11 skip; 0 unexpected skips, 0 failing; build 2.4s wall 358.4s (test wall 1797s, cpu 1354s = 95% of 4 jobs, idle slots 0s, peak rss 2172 MiB, scratch 235 MiB) bin=c642ae26e4dd id=07d11d51 run=20261209T110558Z-3ea2e1b1abf3
+t1run: 1011 of 2261 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-race.json (refresh: -update-costs on a full run)
+t1run: 53 of 120 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-race.json (refresh: -update-costs on a full run)
+== summary
+  PASS  1474s  authority
+  PASS  10038s  authority-race
+== all requested stages passed
