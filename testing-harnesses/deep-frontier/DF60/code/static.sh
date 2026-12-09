@@ -1,6 +1,6 @@
 #!/bin/sh
 # DF60 static checks (repository root). usage: S=scratch testing-harnesses/deep-frontier/DF60/code/static.sh > .../DF60/raw/static.txt
-S=${S:-/tmp}; BASE=${BASE:-1c40934a}  # DF59 tip (incumbent)
+S=${S:-/tmp}; BASE=${BASE:-9fae41d3}  # DF59 close (incumbent)
 echo "# DF60 static checks $(date -u +%FT%TZ) at $(git rev-parse HEAD)"
 echo "go: $(go version)"
 for f in zeros3.go zeros3_df60_test.go zeros3_df60_bench_test.go; do echo "$f sha256: $(sha256sum $f | cut -d' ' -f1)"; done

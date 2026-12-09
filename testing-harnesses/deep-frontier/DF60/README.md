@@ -1,6 +1,6 @@
 # DF60 · Pipelined ingest: scheduling, buffers and execution efficiency
 
-**Source:** `research/next` DF59_TIP (DF59 close); incumbent engine = DF59 final (`zeros3.go` dbfb305b…, measured at 1c40934a). **Final engine:** `zeros3.go` sha256 FINAL_SHA…. CDC, digests, chunk/object identities, ETags, checksums, sinks, publication order and durability barriers are unchanged.
+**Source:** `research/next` 9fae41d3 (DF59 close); incumbent engine = DF59 final (`zeros3.go` dbfb305b…, measured at 1c40934a). **Final engine:** `zeros3.go` sha256 d24a489d…. CDC, digests, chunk/object identities, ETags, checksums, sinks, publication order and durability barriers are unchanged.
 Host: 4 vCPU Xeon @2.3 GHz (Granite Rapids, SHA-NI), KVM guest, Go 1.27.0. No PMU (DF59 checked); evidence is process CPU per op (`cpu-ns/op`, user+sys, all goroutines), wall, B/op, pprof. Reference: perf-book c880e39 (§2.6–2.7, §8.1, ch. 13 cache coherence and scaling).
 
 ## Cost map (raw/costmap-incumbent.txt)
@@ -13,7 +13,7 @@ Compute-only (CDC + chunk SHA + object SHA + MD5, discard sink). Serial: 404 MB/
 - **Lazy buffers (D60-L).** A pipeline takes pool buffers only when none of its own is free, up to six: a short or paused body holds only what it has filled.
 - Cleanup: the MD5 channel and per-pipe consumer count are gone (every batch has two holders: stream worker and writer).
 
-## Evidence (raw/ab-confirm-final.txt: incumbent vs final, 3 interleaved rounds; A/A in raw/ab-fused-pipeline.txt ±2–13%)
+## Evidence (raw/ab-confirm-final.txt: incumbent vs candidate b59d2d8e = final without lazy buffers, which measured 0.90–1.04 against it; 3 interleaved rounds; A/A in raw/ab-fused-pipeline.txt ±2–13%)
 | Lane | wall | CPU/op |
 |---|---|---|
 | Store 2 MiB novel / repeat, 1 client | **0.54 / 0.53** | 0.82 / 1.08 |
@@ -31,7 +31,7 @@ Compute-only (CDC + chunk SHA + object SHA + MD5, discard sink). Serial: 404 MB/
 MA275 (fusing SHA with MD5: negative) tested a different pairing; D60-F pairs object SHA with chunk SHA, below the MD5 lane (IDEAS D60-M). No other dot finding covers the pipeline; no Duet evidence. Book: §2.6–2.7 (interleaved A/B with A/A, focused reruns for ambiguous lanes), §8.1 (bytes moved per consumer), ch. 13 (coherence traffic from producer→consumer sharing; scaling at 1/2/4/8 clients; frequency effect ruled out by co-runner test).
 
 ## Qualification
-QUAL
+Final engine (raw/qual-root.txt, raw/race.txt, raw/static.txt): validate.sh fast PASS; strict root-qualify PASS (2,131 pass, 252 skip; `TestDF60Memory` added to the env-gated skip policy); `-race` over the pipeline, ingest, direct-pack, multipart and DF58–60 tests PASS with no race; gofmt, vet, no new imports, standalone linux amd64/arm64 (darwin, windows, 386 fail identically on DF59), reproducible build, source/test maps, producer identity (sums unchanged, `rgProducerSource` regenerated), commit identity. New Q1 coverage: TestDF60PipelineKnownSpans (serial/pipelined parity of chunks, object SHA, MD5 on/off, staged set, known spans present/absent, 3 read fragmentations); TestDirectPackLife body-failure test now covers both routes. Existing P1A tests cover cancellation, sink failure, premature EOF, slow/erroring readers, panics and concurrency. No fuzz: the cut loop is unchanged (DF58 FuzzDF58Cut) and the new branch is covered by the differential test. Full authority lanes not rerun (no format, durability or authority change; DF59 ran them on the same tree minus these changes). TestP3_RepackCrashPointsWithPipelinedStaging failed once in attempt 1 with a pre-existing Go heap fault (IDEAS Q60-1).
 
 ## Reproduce
 ```
