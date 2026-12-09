@@ -132,7 +132,28 @@ func TestDF62Native(t *testing.T) {
 	if dir == "" {
 		t.Skip("set ZEROS3_DF62_STORE")
 	}
-	if spec := os.Getenv("ZEROS3_DF62_BUILD"); spec != "" {
+	if spec := os.Getenv("ZEROS3_DF62_BUILD"); strings.HasPrefix(spec, "packs:") {
+		// <packs> packs of <records> raw 256 B records each, written and
+		// published by the engine's pack builder (unreferenced chunks).
+		var packs, records int
+		fmt.Sscanf(spec, "packs:%d:%d", &packs, &records)
+		s, err := OpenStore(dir)
+		mustOK(t, err)
+		for p := range packs {
+			b, err := s.newPackBuilder(tierHot, nil, records)
+			mustOK(t, err)
+			for r := range records {
+				d := p1cBody(p*records+r, 256)
+				b.Add(sha256.Sum256(d), d)
+			}
+			staged, entries, err := b.Finish()
+			mustOK(t, err)
+			_, err = s.publishPackExact(tierHot, staged, entries, &b.sum)
+			mustOK(t, err)
+		}
+		mustOK(t, s.Close())
+		return
+	} else if spec != "" {
 		var n, size int
 		fmt.Sscanf(spec, "%d:%d", &n, &size)
 		s, err := OpenStore(dir)

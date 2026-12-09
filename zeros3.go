@@ -6794,9 +6794,9 @@ func (rs *locRunSet) loadState(files []packInventoryFile) (*packState, error) {
 	if err := rs.pruneManifest(st); err != nil {
 		return nil, err
 	}
+	hintPackRecords(uncovered)
 	if rs.writable && locResidentRecords > 0 {
 		hint := 0
-		parallelFor(len(uncovered), maintWorkers(), 16, func(i int) { uncovered[i].hint = packRecordHint(uncovered[i].path) })
 		for _, f := range uncovered {
 			hint += f.hint
 		}
@@ -6806,6 +6806,7 @@ func (rs *locRunSet) loadState(files []packInventoryFile) (*packState, error) {
 			} else if st, uncovered, err = rs.bind(files); err != nil {
 				return nil, err
 			}
+			hintPackRecords(uncovered)
 		}
 	}
 	rest, err := loadPackInventoryAfter(uncovered, st.packs)
@@ -9054,17 +9055,23 @@ func buildLocatorGeneration(root string, format storeFormat) (int, error) {
 }
 
 func loadPackInventory(files []packInventoryFile) (*packState, error) {
+	hintPackRecords(files)
 	return loadPackInventoryAfter(files, nil)
 }
 
-// loadPackInventoryAfter indexes files as the packs that follow base, whose
-// descriptors it keeps and whose records some other level indexes.
+// hintPackRecords sets each file's record hint from its footer.
+func hintPackRecords(files []packInventoryFile) {
+	parallelFor(len(files), maintWorkers(), 16, func(i int) { files[i].hint = packRecordHint(files[i].path) })
+}
+
+// loadPackInventoryAfter indexes files, whose record hints hintPackRecords
+// has set, as the packs that follow base, whose descriptors it keeps and
+// whose records some other level indexes.
 func loadPackInventoryAfter(files []packInventoryFile, base []packInfo) (*packState, error) {
 	// Lean open (section 4c): one footer read per pack sizes one record array;
 	// each pack's index is then parsed straight into its slice of it, with no
 	// per-pack entry list or digest map, and the failed packs' slices and the
 	// pack-local dictionary records are squeezed out in place.
-	parallelFor(len(files), maintWorkers(), 16, func(i int) { files[i].hint = packRecordHint(files[i].path) })
 	hint := 0
 	for i := range files {
 		files[i].base = hint
@@ -46952,11 +46959,22 @@ var packOpens atomic.Int64
 
 func openPackMode(path string, cached bool) (*packFile, error) {
 	packOpens.Add(1)
-	f, err := os.Open(path)
-	if err != nil {
-		return nil, err
+	// A raw open wrapped by os.NewFile skips os.Open's attempt to register a
+	// regular file with the poller (a failing epoll_ctl and four fcntl calls
+	// per open), a quarter of an open's CPU for a store of many small packs.
+	// Reads of a regular file block either way.
+	var fd int
+	var err error
+	for {
+		fd, err = syscall.Open(path, syscall.O_RDONLY|syscall.O_CLOEXEC, 0)
+		if err != syscall.EINTR {
+			break
+		}
 	}
-	return &packFile{File: f, body: remoteBodyAt(path), cached: cached}, nil
+	if err != nil {
+		return nil, &os.PathError{Op: "open", Path: path, Err: err}
+	}
+	return &packFile{File: os.NewFile(uintptr(fd), path), body: remoteBodyAt(path), cached: cached}, nil
 }
 
 func (f *packFile) ReadAt(p []byte, off int64) (int, error) {

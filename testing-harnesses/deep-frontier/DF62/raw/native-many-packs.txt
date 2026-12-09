@@ -1,0 +1,90 @@
+# TestDF62Native reload: 2000 packs x 64 x 256 B (packBuilder+publishPackExact), 10 reloadPacks/process, 6 alternating rounds
+# c5 = single hint pass; c6 = c5 + raw open in openPackMode
+inc DF62NATIVE mode=reload records=128000 cpu_us=85180 wall_us=36110 alloc_B=12709793 mallocs=46127 heap_after_gc_B=8351816 vmhwm=55556kB
+c4 DF62NATIVE mode=reload records=128000 cpu_us=83354 wall_us=37509 alloc_B=12575802 mallocs=44147 heap_after_gc_B=8361080 vmhwm=62812kB
+c5 DF62NATIVE mode=reload records=128000 cpu_us=63631 wall_us=27820 alloc_B=11869290 mallocs=34137 heap_after_gc_B=8345896 vmhwm=57588kB
+inc2 DF62NATIVE mode=reload records=128000 cpu_us=81552 wall_us=33068 alloc_B=12710068 mallocs=46126 heap_after_gc_B=8347608 vmhwm=55352kB
+inc DF62NATIVE mode=reload records=128000 cpu_us=92842 wall_us=38582 alloc_B=12711760 mallocs=46126 heap_after_gc_B=8348296 vmhwm=56484kB
+c4 DF62NATIVE mode=reload records=128000 cpu_us=80431 wall_us=33294 alloc_B=12576000 mallocs=44147 heap_after_gc_B=8361272 vmhwm=61148kB
+c5 DF62NATIVE mode=reload records=128000 cpu_us=69464 wall_us=32222 alloc_B=11870152 mallocs=34138 heap_after_gc_B=8352840 vmhwm=57380kB
+inc2 DF62NATIVE mode=reload records=128000 cpu_us=88493 wall_us=36617 alloc_B=12710352 mallocs=46126 heap_after_gc_B=8350472 vmhwm=56036kB
+inc DF62NATIVE mode=reload records=128000 cpu_us=88003 wall_us=36424 alloc_B=12711903 mallocs=46127 heap_after_gc_B=8350024 vmhwm=59060kB
+c4 DF62NATIVE mode=reload records=128000 cpu_us=87744 wall_us=37553 alloc_B=12574620 mallocs=44147 heap_after_gc_B=8349528 vmhwm=56100kB
+c5 DF62NATIVE mode=reload records=128000 cpu_us=68750 wall_us=29585 alloc_B=11871376 mallocs=34138 heap_after_gc_B=8352104 vmhwm=63760kB
+inc2 DF62NATIVE mode=reload records=128000 cpu_us=81068 wall_us=33344 alloc_B=12712048 mallocs=46128 heap_after_gc_B=8354376 vmhwm=57272kB
+inc DF62NATIVE mode=reload records=128000 cpu_us=88550 wall_us=36577 alloc_B=12711017 mallocs=46127 heap_after_gc_B=8351448 vmhwm=54328kB
+c4 DF62NATIVE mode=reload records=128000 cpu_us=86869 wall_us=36119 alloc_B=12575052 mallocs=44147 heap_after_gc_B=8352760 vmhwm=56292kB
+c5 DF62NATIVE mode=reload records=128000 cpu_us=71192 wall_us=31749 alloc_B=11869804 mallocs=34138 heap_after_gc_B=8351096 vmhwm=58300kB
+inc2 DF62NATIVE mode=reload records=128000 cpu_us=97222 wall_us=40858 alloc_B=12710692 mallocs=46127 heap_after_gc_B=8354696 vmhwm=56096kB
+inc DF62NATIVE mode=reload records=128000 cpu_us=88205 wall_us=35981 alloc_B=12712942 mallocs=46128 heap_after_gc_B=8355144 vmhwm=56556kB
+c4 DF62NATIVE mode=reload records=128000 cpu_us=78760 wall_us=33483 alloc_B=12575728 mallocs=44147 heap_after_gc_B=8361728 vmhwm=61592kB
+c5 DF62NATIVE mode=reload records=128000 cpu_us=68082 wall_us=29719 alloc_B=11869778 mallocs=34137 heap_after_gc_B=8342896 vmhwm=57864kB
+inc2 DF62NATIVE mode=reload records=128000 cpu_us=87350 wall_us=36598 alloc_B=12710076 mallocs=46127 heap_after_gc_B=8355592 vmhwm=56580kB
+inc DF62NATIVE mode=reload records=128000 cpu_us=90795 wall_us=37628 alloc_B=12711276 mallocs=46127 heap_after_gc_B=8352376 vmhwm=56492kB
+c4 DF62NATIVE mode=reload records=128000 cpu_us=88901 wall_us=38001 alloc_B=12576031 mallocs=44147 heap_after_gc_B=8354976 vmhwm=54260kB
+c5 DF62NATIVE mode=reload records=128000 cpu_us=74518 wall_us=32099 alloc_B=11870528 mallocs=34137 heap_after_gc_B=8348296 vmhwm=57484kB
+inc2 DF62NATIVE mode=reload records=128000 cpu_us=87491 wall_us=36625 alloc_B=12710651 mallocs=46126 heap_after_gc_B=8349128 vmhwm=56240kB
+## round 2
+inc DF62NATIVE mode=reload records=128000 cpu_us=97304 wall_us=40169 alloc_B=12711092 mallocs=46126 heap_after_gc_B=8349800 vmhwm=57848kB
+c5 DF62NATIVE mode=reload records=128000 cpu_us=77106 wall_us=33144 alloc_B=11871650 mallocs=34138 heap_after_gc_B=8343992 vmhwm=58760kB
+c6 DF62NATIVE mode=reload records=128000 cpu_us=65363 wall_us=29851 alloc_B=11873128 mallocs=34139 heap_after_gc_B=8352040 vmhwm=57532kB
+inc2 DF62NATIVE mode=reload records=128000 cpu_us=87231 wall_us=36403 alloc_B=12712032 mallocs=46128 heap_after_gc_B=8353448 vmhwm=56356kB
+inc DF62NATIVE mode=reload records=128000 cpu_us=85631 wall_us=35108 alloc_B=12711405 mallocs=46127 heap_after_gc_B=8346664 vmhwm=59260kB
+c5 DF62NATIVE mode=reload records=128000 cpu_us=68181 wall_us=30254 alloc_B=11867943 mallocs=34137 heap_after_gc_B=8349160 vmhwm=58148kB
+c6 DF62NATIVE mode=reload records=128000 cpu_us=65473 wall_us=29589 alloc_B=11869679 mallocs=34137 heap_after_gc_B=8347064 vmhwm=63144kB
+inc2 DF62NATIVE mode=reload records=128000 cpu_us=83679 wall_us=35979 alloc_B=12712058 mallocs=46127 heap_after_gc_B=8351720 vmhwm=55380kB
+inc DF62NATIVE mode=reload records=128000 cpu_us=84898 wall_us=35194 alloc_B=12712116 mallocs=46126 heap_after_gc_B=8345576 vmhwm=56848kB
+c5 DF62NATIVE mode=reload records=128000 cpu_us=65375 wall_us=29056 alloc_B=11868365 mallocs=34137 heap_after_gc_B=8350760 vmhwm=57876kB
+c6 DF62NATIVE mode=reload records=128000 cpu_us=62490 wall_us=27940 alloc_B=11870172 mallocs=34136 heap_after_gc_B=8338288 vmhwm=57720kB
+inc2 DF62NATIVE mode=reload records=128000 cpu_us=91796 wall_us=37710 alloc_B=12710200 mallocs=46127 heap_after_gc_B=8358080 vmhwm=53212kB
+inc DF62NATIVE mode=reload records=128000 cpu_us=92190 wall_us=38606 alloc_B=12710621 mallocs=46127 heap_after_gc_B=8353240 vmhwm=57184kB
+c5 DF62NATIVE mode=reload records=128000 cpu_us=85767 wall_us=39652 alloc_B=11869699 mallocs=34137 heap_after_gc_B=8347448 vmhwm=58252kB
+c6 DF62NATIVE mode=reload records=128000 cpu_us=73783 wall_us=34387 alloc_B=11871883 mallocs=34140 heap_after_gc_B=8355560 vmhwm=57436kB
+inc2 DF62NATIVE mode=reload records=128000 cpu_us=92586 wall_us=38351 alloc_B=12712581 mallocs=46128 heap_after_gc_B=8356504 vmhwm=57656kB
+inc DF62NATIVE mode=reload records=128000 cpu_us=89293 wall_us=37182 alloc_B=12710021 mallocs=46126 heap_after_gc_B=8348888 vmhwm=56692kB
+c5 DF62NATIVE mode=reload records=128000 cpu_us=75993 wall_us=34264 alloc_B=11870425 mallocs=34138 heap_after_gc_B=8349816 vmhwm=59216kB
+c6 DF62NATIVE mode=reload records=128000 cpu_us=62405 wall_us=28224 alloc_B=11869309 mallocs=34137 heap_after_gc_B=8346536 vmhwm=61960kB
+inc2 DF62NATIVE mode=reload records=128000 cpu_us=81339 wall_us=35222 alloc_B=12711070 mallocs=46127 heap_after_gc_B=8352680 vmhwm=55932kB
+inc DF62NATIVE mode=reload records=128000 cpu_us=91279 wall_us=36983 alloc_B=12710003 mallocs=46127 heap_after_gc_B=8355928 vmhwm=57772kB
+c5 DF62NATIVE mode=reload records=128000 cpu_us=76219 wall_us=32861 alloc_B=11870136 mallocs=34136 heap_after_gc_B=8343160 vmhwm=58176kB
+c6 DF62NATIVE mode=reload records=128000 cpu_us=66034 wall_us=29767 alloc_B=11869484 mallocs=34138 heap_after_gc_B=8348744 vmhwm=57604kB
+inc2 DF62NATIVE mode=reload records=128000 cpu_us=86620 wall_us=35344 alloc_B=12711619 mallocs=46128 heap_after_gc_B=8356040 vmhwm=56256kB
+## strace -c (11 loads x 2000 packs): inc
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ------------------
+ 40.38   29.037270        2237     12979       174 futex
+ 16.88   12.139773          45    264044           fcntl
+ 14.40   10.352812         173     59563         1 nanosleep
+  7.76    5.579008          50    110005           pread64
+  5.23    3.761530          56     66039        10 openat
+  4.49    3.230830          48     66027           close
+  4.26    3.063605          46     66012     66009 epoll_ctl
+  4.26    3.062631          46     66001         1 lseek
+  2.10    1.512790        1012      1494           epoll_pwait
+  0.07    0.051739          71       719           tgkill
+## c5
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ------------------
+ 37.07   17.985585        1909      9417        78 futex
+ 17.17    8.328451          47    176044           fcntl
+ 15.08    7.318358         175     41772           nanosleep
+  9.33    4.525438          51     88005           pread64
+  5.31    2.574065          58     44039        10 openat
+  4.43    2.149501          48     44027           close
+  4.29    2.083828          47     44012     44009 epoll_ctl
+  4.28    2.078503          47     44001         1 lseek
+  2.78    1.346593        1260      1068           epoll_pwait
+  0.08    0.041119          77       529           tgkill
+## c6
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ------------------
+ 31.28    9.094248        1533      5930        97 futex
+ 16.00    4.652032         183     25315           nanosleep
+ 15.97    4.643355          52     88005           pread64
+  8.88    2.580793          58     44039        10 openat
+  7.72    2.242925          50     44027           close
+  7.45    2.165342          49     44001         1 lseek
+  7.31    2.126575          48     44044           fcntl
+  4.94    1.436472        2394       600           epoll_pwait
+  0.14    0.040126          75       529           tgkill
+  0.11    0.032069          60       531           getpid
