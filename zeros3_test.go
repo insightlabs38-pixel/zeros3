@@ -43851,25 +43851,35 @@ func TestDirectPackLife_CrashMatrixConverges(t *testing.T) {
 }
 
 func TestDirectPackLife_BodyReadFailureCleansStagingKeepsPublishedPacks(t *testing.T) {
-	setDirectPack(t, 1<<20, 1<<20, false)
-	s, dir := dpOpenStore(t)
-	body := genRandomBytes(81, 3<<20)
-	boom := errors.New("client went away")
-	_, err := s.ingestStream(io.MultiReader(bytes.NewReader(body[:2<<20+100<<10]), iotest.ErrReader(boom)), true, ingestOptions{size: int64(len(body))})
-	if !errors.Is(err, boom) {
-		t.Fatalf("error %v", err)
+	// The pipelined route writes a batch or two behind its reads, so its body
+	// fails later for a pack to have completed by then.
+	old := ingestAblate.noPipe
+	t.Cleanup(func() { ingestAblate.noPipe = old })
+	for _, route := range []struct {
+		pipe       bool
+		size, fail int
+	}{{false, 3 << 20, 2<<20 + 100<<10}, {true, 6 << 20, 4<<20 + 100<<10}} {
+		ingestAblate.noPipe = !route.pipe
+		setDirectPack(t, 1<<20, 1<<20, false)
+		s, dir := dpOpenStore(t)
+		body := genRandomBytes(81, route.size)
+		boom := errors.New("client went away")
+		_, err := s.ingestStream(io.MultiReader(bytes.NewReader(body[:route.fail]), iotest.ErrReader(boom)), true, ingestOptions{size: int64(len(body))})
+		if !errors.Is(err, boom) {
+			t.Fatalf("pipe=%v: error %v", route.pipe, err)
+		}
+		if m, _ := filepath.Glob(filepath.Join(dir, "tmp", "*")); len(m) != 0 {
+			t.Fatalf("pipe=%v: unfinished pack staging left behind: %v", route.pipe, m)
+		}
+		if _, packs := dpCounts(t, dir); packs == 0 {
+			t.Fatalf("pipe=%v: packs completed before the failure should stay published", route.pipe)
+		}
+		dpVerify(t, s, "body failure")
+		if _, err := s.PutObject("b", "k", body, "", nil); err != nil {
+			t.Fatal(err)
+		}
+		dpVerify(t, s, "retry")
 	}
-	if m, _ := filepath.Glob(filepath.Join(dir, "tmp", "*")); len(m) != 0 {
-		t.Fatalf("unfinished pack staging left behind: %v", m)
-	}
-	if _, packs := dpCounts(t, dir); packs == 0 {
-		t.Fatal("packs completed before the failure should stay published")
-	}
-	dpVerify(t, s, "body failure")
-	if _, err := s.PutObject("b", "k", body, "", nil); err != nil {
-		t.Fatal(err)
-	}
-	dpVerify(t, s, "retry")
 }
 
 func TestDirectPackLife_RequestFailuresPublishNoObjectAndOrphansAreGCSafe(t *testing.T) {

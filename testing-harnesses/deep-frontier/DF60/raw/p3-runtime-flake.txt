@@ -1,0 +1,5 @@
+# TestP3_RepackCrashPointsWithPipelinedStaging fatal GC errors (pre-existing, DF55 Q55-1)
+default GOGC: incumbent 1c40934a 0/26, candidate 2/26 (one 'found bad pointer in Go heap' in root-qualify attempt 1, one 'found pointer to free object' in 20 isolated runs)
+GOGC=5 incumbent: 12/15 fatal ('found pointer to free object' x10, 'found bad pointer in Go heap' x2)
+-race candidate: 0 races in 3+8 runs
+The failing run's stack: verifyRepresentationsDeep/loadRepRoot while orphaned newPackWriter goroutines from the simulated-crash repack remain; no ingest code runs in this test (segment-route setup, repack only).
