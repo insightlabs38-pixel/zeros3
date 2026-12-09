@@ -1,0 +1,44 @@
+=== RUN   TestMA705SignedReserveRetry
+=== RUN   TestMA705SignedReserveRetry/staged=false/batch=false
+2026/12/09 15:41:24 zeros3: released space ballast storage: a delete met a full filesystem
+    ma705_test.go:122: staged=false batch=false recovered=true true_blocks=2097152 fault_attempts=1 journal_attempts=2 status=204 reopen_exact=true
+=== RUN   TestMA705SignedReserveRetry/staged=false/batch=true
+2026/12/09 15:41:24 zeros3: released space ballast storage: a delete met a full filesystem
+    ma705_test.go:122: staged=false batch=true recovered=true true_blocks=2097152 fault_attempts=1 journal_attempts=2 status=200 reopen_exact=true
+=== RUN   TestMA705SignedReserveRetry/staged=true/batch=false
+2026/12/09 15:41:24 zeros3: released space ballast storage: a delete met a full filesystem
+    ma705_test.go:122: staged=true batch=false recovered=true true_blocks=2097152 fault_attempts=1 journal_attempts=2 status=204 reopen_exact=true
+=== RUN   TestMA705SignedReserveRetry/staged=true/batch=true
+2026/12/09 15:41:24 zeros3: released space ballast storage: a delete met a full filesystem
+    ma705_test.go:122: staged=true batch=true recovered=true true_blocks=2097152 fault_attempts=1 journal_attempts=2 status=200 reopen_exact=true
+--- PASS: TestMA705SignedReserveRetry (0.14s)
+    --- PASS: TestMA705SignedReserveRetry/staged=false/batch=false (0.04s)
+    --- PASS: TestMA705SignedReserveRetry/staged=false/batch=true (0.04s)
+    --- PASS: TestMA705SignedReserveRetry/staged=true/batch=false (0.03s)
+    --- PASS: TestMA705SignedReserveRetry/staged=true/batch=true (0.03s)
+=== RUN   TestDF55SpaceBallastLifecycle
+2026/12/09 15:41:24 zeros3: released space ballast storage: maintenance needs room to seal and collect
+--- PASS: TestDF55SpaceBallastLifecycle (0.01s)
+=== RUN   TestMA705SignedReserveRetry
+=== RUN   TestMA705SignedReserveRetry/staged=false/batch=false
+2026/12/09 15:41:24 zeros3: released space ballast storage: a delete met a full filesystem
+    ma705_test.go:122: staged=false batch=false recovered=true true_blocks=2097152 fault_attempts=1 journal_attempts=2 status=204 reopen_exact=true
+=== RUN   TestMA705SignedReserveRetry/staged=false/batch=true
+2026/12/09 15:41:24 zeros3: released space ballast storage: a delete met a full filesystem
+    ma705_test.go:122: staged=false batch=true recovered=true true_blocks=2097152 fault_attempts=1 journal_attempts=2 status=200 reopen_exact=true
+=== RUN   TestMA705SignedReserveRetry/staged=true/batch=false
+2026/12/09 15:41:24 zeros3: released space ballast storage: a delete met a full filesystem
+    ma705_test.go:122: staged=true batch=false recovered=true true_blocks=2097152 fault_attempts=1 journal_attempts=2 status=204 reopen_exact=true
+=== RUN   TestMA705SignedReserveRetry/staged=true/batch=true
+2026/12/09 15:41:24 zeros3: released space ballast storage: a delete met a full filesystem
+    ma705_test.go:122: staged=true batch=true recovered=true true_blocks=2097152 fault_attempts=1 journal_attempts=2 status=200 reopen_exact=true
+--- PASS: TestMA705SignedReserveRetry (0.14s)
+    --- PASS: TestMA705SignedReserveRetry/staged=false/batch=false (0.04s)
+    --- PASS: TestMA705SignedReserveRetry/staged=false/batch=true (0.03s)
+    --- PASS: TestMA705SignedReserveRetry/staged=true/batch=false (0.03s)
+    --- PASS: TestMA705SignedReserveRetry/staged=true/batch=true (0.03s)
+=== RUN   TestDF55SpaceBallastLifecycle
+2026/12/09 15:41:24 zeros3: released space ballast storage: maintenance needs room to seal and collect
+--- PASS: TestDF55SpaceBallastLifecycle (0.01s)
+PASS
+wall_s=0.309 user_s=0.036 sys_s=0.037
