@@ -1,0 +1,8 @@
+# go test -race -count=1 -run 'DF57|SigV4|ListObjects|AuthorityConcurrent|B8ConcurrentReads|B10SpliceConcurrentReads|NamespaceConcurrent|Journal.*Concurrent|Seal' .
+ok  	zeros3	332.281s
+
+real	7m39.256s
+user	17m20.303s
+sys	3m1.638s
+EXIT 0
+DATA RACE reports: 0

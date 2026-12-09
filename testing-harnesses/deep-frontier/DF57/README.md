@@ -1,6 +1,6 @@
 # DF57 · Shared computational foundations and engine hygiene
 
-**Source:** `research/next` f8b0db08 (DF56 close). **Final engine:** `zeros3.go` at the DF57 close commit.
+**Source:** `research/next` f8b0db08 (DF56 close). **Final engine:** `zeros3.go` 79e67522 (sha256 b2c6e8b4…), unchanged through the close.
 Native changes are confined to shared request, digest, manifest and I/O primitives. No format, identity, durability or error-text change.
 
 ## Changes (zeros3.go)
@@ -32,21 +32,19 @@ Native changes are confined to shared request, digest, manifest and I/O primitiv
 
 ## Qualification (final candidate)
 - **Generated data and static checks.** `scripts/validate.sh fast` passed: gofmt, vet, toc_check (55 entries), and root tests at most 1 s (raw/fast.txt). `gofmt -l` and `go vet` are clean.
-- **Standalone build.** `zeros3.go` built alone with `CGO_ENABLED=0` and the standard library only.
+- **Standalone build.** `zeros3.go` (with only a go.mod) built alone with `CGO_ENABLED=0` and the standard library only.
 - **Differential tests** (`zeros3_df57_diff_test.go`) against verbatim incumbent copies:
   - SigV4 canonical URI, query, headers and signed list, plus `headerValuesFor`: 20k random cases.
   - HMAC against `crypto/hmac`.
   - Binary manifest decode, rows-only decode, and the served projection, compared both with `newServedManifest` and with the JSON form.
   - 256 corrupt or truncated inputs, whose error text must match the incumbent's.
 - **Fuzz.** `FuzzDF57BinaryManifest` ran 9.6M execs and `FuzzDF57SigV4Canonical` ran 7.8M execs, both clean (raw/fuzz.txt).
-- **Targeted families.** QUAL_PLACEHOLDER
-- **Race.** RACE_PLACEHOLDER
+- **Targeted families.** The final test binary ran SigV4, Presign, Auth, Manifest, List, Head, Checksum, Copy, History, Version, Replicat, Repair, Sync, Bundle, Journal, Seal, Checkpoint, Segment, P1C, Recover, Locator, Pack, Conditional and Producer tests: 927 passed, 33 skipped (env-gated lanes), 0 failed, 9m39s (raw/qual.txt).
+- **Race.** `-race` on DF57, SigV4, ListObjects, concurrent authority/reads/namespace/journal and Seal tests: ok, no reports (raw/race.txt).
 - **Deferred to DF59.** The full root-qualify and authority lanes: durability and authority paths are unchanged apart from scan buffer sizes.
 
 ## Handoffs (IDEAS.md)
-- **Namespace and S3-response batches.** LIST creation time carried in the namespace row; a direct XML writer (D57-L).
-- **DF59.** Open-time segment re-hash and journal replay (D57-O); small-chunk copy and stat (D57-C); `verifyPackExact` re-read (D57-V).
-- **Manifest batch.** Binary chunk refs (D57-H).
+LIST creation time in the namespace row and a direct XML writer (D57-L); open-time segment re-hash and journal replay, small-chunk copy/stat and `verifyPackExact` re-read to DF59 (D57-O/C/V); binary chunk refs to the manifest batch (D57-H).
 
 ## Reproduce
 ```
