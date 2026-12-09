@@ -9,8 +9,10 @@ import (
 	"crypto/md5"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
+	"net/http"
 	"path/filepath"
 	"sync"
 	"testing"
@@ -232,4 +234,53 @@ func TestDF59PubQuiet(t *testing.T) {
 	if e2, q := r.quiet(k); !q || e2 == e1 {
 		t.Fatalf("release: quiet=%v epoch %d->%d", q, e1, e2)
 	}
+}
+
+// TestDF59ReadPeerBody: the bounded peer reader (D59-T) returns exactly what
+// io.ReadAll over a limit+1 LimitReader returned, for declared, absent and wrong
+// lengths, bodies around the limit and every read pattern, including errors.
+func TestDF59ReadPeerBody(t *testing.T) {
+	ref := func(resp *http.Response, limit int64) ([]byte, error) {
+		if resp.ContentLength > limit {
+			return nil, fmt.Errorf("%w (%d > %d bytes)", errPeerResponseTooLarge, resp.ContentLength, limit)
+		}
+		data, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))
+		if err != nil {
+			return nil, err
+		}
+		if int64(len(data)) > limit {
+			return nil, fmt.Errorf("%w (%d bytes)", errPeerResponseTooLarge, limit)
+		}
+		return data, nil
+	}
+	boom := errors.New("peer reset")
+	readers := map[string]func([]byte) io.Reader{
+		"whole":    func(b []byte) io.Reader { return bytes.NewReader(b) },
+		"one-byte": func(b []byte) io.Reader { return iotest.OneByteReader(bytes.NewReader(b)) },
+		"half":     func(b []byte) io.Reader { return iotest.HalfReader(bytes.NewReader(b)) },
+		"data-eof": func(b []byte) io.Reader { return iotest.DataErrReader(bytes.NewReader(b)) },
+		"err-mid":  func(b []byte) io.Reader { return io.MultiReader(bytes.NewReader(b[:len(b)/2]), iotest.ErrReader(boom)) },
+	}
+	n := 0
+	for _, limit := range []int64{0, 1, 100, 511, 512, 4096, 70000} {
+		for _, size := range []int64{0, 1, 99, 100, 101, 511, 512, 513, 1000, 4095, 4096, 4097, 69999, 70000, 70001, 200000} {
+			body := genRandomBytes(int64(size)+limit, int(size))
+			for _, cl := range []int64{-1, size, size - 1, size + 1, 0} {
+				if cl < -1 {
+					continue
+				}
+				for name, mk := range readers {
+					resp := &http.Response{ContentLength: cl, Body: io.NopCloser(mk(body))}
+					want, wantErr := ref(resp, limit)
+					resp = &http.Response{ContentLength: cl, Body: io.NopCloser(mk(body))}
+					got, gotErr := readPeerBody(resp, limit)
+					if (wantErr == nil) != (gotErr == nil) || wantErr != nil && wantErr.Error() != gotErr.Error() || !bytes.Equal(got, want) || (got == nil) != (want == nil) {
+						t.Fatalf("limit %d size %d cl %d %s: got (%d bytes, %v) want (%d bytes, %v)", limit, size, cl, name, len(got), gotErr, len(want), wantErr)
+					}
+					n++
+				}
+			}
+		}
+	}
+	t.Logf("%d cases", n)
 }

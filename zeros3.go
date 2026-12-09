@@ -124,29 +124,29 @@ import (
 //    48449    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
 //    50972    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
 //    51930    Delta sync client, credentials, and parallel transfer
-//    55183    Bulk logical-chunk transport (v2)
-//    56095    Recursive directory sync
-//    56400    Remote replication (`zeros3 replicate`)
-//    57511    Peer-assisted corruption repair (`zeros3 repair`)
-//    58213    Namespace (prefix/bucket) replication
-//    60243    Copy-on-write namespace fork (`zeros3 fork`)
-//    60451    Snapshots and restore
-//    61943    Structural diff and inspect (introspection)
-//    64436    Portable snapshot bundles (`zeros3 bundle`)
-//    65677    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    66549    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    85802    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    97172    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   104071    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   105157    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   106290    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   107466    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   108410    Verified decoded-window cache (B9)
-//   110696    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   111986    Windowed and estimated similarity deltas (extracted dcore)
-//   114067    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   122183    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   128455    CLI dispatch, HTTP server/startup, and main
+//    55212    Bulk logical-chunk transport (v2)
+//    56124    Recursive directory sync
+//    56429    Remote replication (`zeros3 replicate`)
+//    57540    Peer-assisted corruption repair (`zeros3 repair`)
+//    58242    Namespace (prefix/bucket) replication
+//    60272    Copy-on-write namespace fork (`zeros3 fork`)
+//    60480    Snapshots and restore
+//    61972    Structural diff and inspect (introspection)
+//    64465    Portable snapshot bundles (`zeros3 bundle`)
+//    65706    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    66578    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    85831    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    97201    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   104100    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   105186    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   106319    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   107495    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   108439    Verified decoded-window cache (B9)
+//   110725    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   112015    Windowed and estimated similarity deltas (extracted dcore)
+//   114096    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   122212    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   128484    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -54527,14 +54527,43 @@ func readPeerBody(resp *http.Response, limit int64) ([]byte, error) {
 	if resp.ContentLength > limit {
 		return nil, fmt.Errorf("%w (%d > %d bytes)", errPeerResponseTooLarge, resp.ContentLength, limit)
 	}
-	data, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))
-	if err != nil {
-		return nil, err
+	// DF59 (D59-T): chunks that double up to the bound, at most limit+1 bytes in
+	// all, so a refused answer costs about the limit and is never concatenated; a
+	// complete answer is copied once into an exact slice (a single chunk, such as
+	// a declared length with its spare byte for EOF, is returned as is).
+	// io.ReadAll over a LimitReader allocated about 2.4x the limit to refuse an
+	// endless answer (4.9x in race builds).
+	size := int64(512)
+	if resp.ContentLength >= 0 {
+		size = resp.ContentLength + 1
 	}
-	if int64(len(data)) > limit {
-		return nil, fmt.Errorf("%w (%d bytes)", errPeerResponseTooLarge, limit)
+	var chunks [][]byte
+	var total int64 // bytes in chunks
+	b := make([]byte, 0, min(size, limit+1))
+	for {
+		if len(b) == cap(b) {
+			chunks, total = append(chunks, b), total+int64(len(b))
+			b = make([]byte, 0, min(2*int64(cap(b)), limit+1-total))
+		}
+		n, err := resp.Body.Read(b[len(b):cap(b)])
+		b = b[:len(b)+n]
+		if err != nil && err != io.EOF {
+			return nil, err
+		}
+		if total+int64(len(b)) > limit {
+			return nil, fmt.Errorf("%w (%d bytes)", errPeerResponseTooLarge, limit)
+		}
+		if err == io.EOF {
+			if chunks == nil {
+				return b, nil
+			}
+			out := make([]byte, 0, total+int64(len(b)))
+			for _, c := range chunks {
+				out = append(out, c...)
+			}
+			return append(out, b...), nil
+		}
 	}
-	return data, nil
 }
 
 // signAndDoStream is signAndDo without reading the response: the caller
@@ -102413,7 +102442,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "6effdad82e0527bbee150df67f0320cadbe5d606f4dad343787f804cddb1bb81"
+const rgProducerSource = "ab7851a687b3246a3153646b2a697e175f19054726fe34864520b191af138659"
 
 // END rgProducerSource
 
