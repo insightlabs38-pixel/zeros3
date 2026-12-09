@@ -650,12 +650,28 @@ func TestF25BReads(t *testing.T) {
 		}
 		return 0
 	}
-	for _, regime := range []string{"warm", "fresh"} {
+	regimes := []string{"warm", "fresh"}
+	if os.Getenv("F25B_DROP") == "1" {
+		// cold: the page cache is dropped and the dictionary cache cleared before every read, and the
+		// timed span covers the manifest read and decode as well as the range read.
+		regimes = []string{"cold"}
+	}
+	for _, regime := range regimes {
 		rng := rand.New(rand.NewPCG(25, 2))
 		lat := make([]time.Duration, 0, n)
 		var bytesRead, served int64
 		for range n {
 			v := vs[rng.IntN(len(vs))]
+			var r0 int64
+			var t0 time.Time
+			if regime == "cold" {
+				packDicts.Lock()
+				clear(packDicts.m)
+				packDicts.order = nil
+				packDicts.Unlock()
+				mustOK(t, os.WriteFile("/proc/sys/vm/drop_caches", []byte("1"), 0))
+				r0, t0 = rchar(), time.Now()
+			}
 			man, err := s.readVerifiedManifest(v.id, v.sum)
 			mustOK(t, err)
 			if man.TotalLength == 0 {
@@ -669,7 +685,9 @@ func TestF25BReads(t *testing.T) {
 				packDicts.order = nil
 				packDicts.Unlock()
 			}
-			r0, t0 := rchar(), time.Now()
+			if regime != "cold" {
+				r0, t0 = rchar(), time.Now()
+			}
 			b, err := s.readManifestRange(man, byteRange{o, e})
 			d := time.Since(t0)
 			bytesRead += rchar() - r0

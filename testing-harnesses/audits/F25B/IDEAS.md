@@ -22,11 +22,12 @@ Each entry gives the measured size of the opportunity, its cost, and a dispositi
   - So P entries carry the value, and the current eviction under a small budget keeps the wrong ones.
   - Disposition: IDEA. Admit P first, cap the cache relative to physical (for example 1×), and measure the replan
     CPU that the cap costs.
-- **F25B-I005: record groups read tradeoff.** Physical −0.2 to −33%, but reads are 2.1–3.3× slower at p50 on
-  small-file families.
-  - Disposition: keep it opt-in.
-  - A per-family switch on measured read share would take the bytes where reads are rare. The next audit should measure
-    with the page cache dropped, which needs root access to drop_caches. That access was not used here.
+- **F25B-I005: record groups read tradeoff.** Physical −0.2 to −33%.
+  - Warm page cache: reads are 2.1–3.3× slower at p50 on small-file families (more decode per read).
+  - Cold page cache: reads are 0.32–0.80× deep at p50 and read 27–72% fewer file bytes (raw/reads/cold_ratio.tsv).
+  - Disposition: keep it opt-in, but the read objection is regime-specific. Record groups suit stores whose working set
+    does not stay cached. A per-family switch on measured cache residency, or cheaper in-group decode for the warm
+    path, is the next step.
 - **F25B-I006: delta frames (F25-I001).** These are bounded by the delta share of the gap, which dominates only jquery,
   esbuild and wheelbin.
   - Disposition: low priority. The 1.13–1.14 physical/solid ratio on binary families leaves at most 13% to win.
@@ -36,6 +37,5 @@ Each entry gives the measured size of the opportunity, its cost, and a dispositi
 - **F25-I003 reconciliation.** The F25 component gain came from charging the shared component once. As engine bytes it
   is −3.6% on jquery and worse on pyreq, cratesrc, coll and gomod. Disposition: CLOSED, folded into I003 above.
 - **Not reached:**
-  - Cold-start reads with the page cache dropped (needs root drop_caches).
   - PMU cycle counts (no PMU on this host).
   - A go1.27 build (not installed; no download was made).
