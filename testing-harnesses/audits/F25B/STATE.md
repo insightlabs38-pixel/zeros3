@@ -1,7 +1,7 @@
 # F25B state
 
 Status: ACTIVE (claimed 2026-12-09T07:15:40Z). Run token b32421496e61776fca414dc6d7b64c00.
-Lease until: 2026-12-09T08:28:41Z (45 min, renewed at each checkpoint, at most every 15 min).
+Lease until: 2026-12-09T08:44:54Z (45 min, renewed at each checkpoint, at most every 15 min).
 Owner: F25B thread session (Duet). Audit branch audit/df-f7-f14, directory testing-harnesses/audits/F25B only.
 Parent: F25 close 8cff2716 (LIMITED, lease released). F25 is preserved unchanged.
 Engine pin: DF58 close da792220 (DF58_COMPLETE), zeros3.go sha256 89cf5738. research/next at claim 0f9627af (DF59 active,
