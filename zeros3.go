@@ -5914,75 +5914,10 @@ func getLocRunPack(src []byte) (locRunPack, error) {
 	return p, nil
 }
 
-// locRowCache holds recently read run rows, checked, in run numbering: a
-// set-associative table of locRowWays-entry sets, each under its own lock,
-// replacing round-robin within a set. Its memory is fixed at creation
-// (ZEROS3_LOCATOR_ROW_CACHE_KIB, default 4096; 0 disables it).
-type locRowCache struct {
-	sets []locRowSet
-	mask uint64
-}
-
-const locRowWays = 4
-
-type locRowSet struct {
-	mu   sync.Mutex
-	next uint8
-	key  [locRowWays]uint64 // run id << 32 | row + 1; 0 marks a free way
-	rec  [locRowWays]locRec
-}
-
-var locRowCacheBytes = func() int {
-	if v, err := strconv.Atoi(os.Getenv("ZEROS3_LOCATOR_ROW_CACHE_KIB")); err == nil && v >= 0 {
-		return v << 10
-	}
-	return 4 << 20
-}()
-
-func newLocRowCache(bytes int) *locRowCache {
-	sets := bytes / 256 // a set: lock, counter, four keys and four rows
-
-	if sets < 1 {
-		return nil
-	}
-	sets = 1 << (bits.Len(uint(sets)) - 1)
-	return &locRowCache{sets: make([]locRowSet, sets), mask: uint64(sets - 1)}
-}
-
-func (c *locRowCache) set(key uint64) *locRowSet {
-	return &c.sets[(key*0x9e3779b97f4a7c15)>>20&c.mask]
-}
-
-func (c *locRowCache) get(key uint64, rec *locRec) bool {
-	set := c.set(key)
-	set.mu.Lock()
-	defer set.mu.Unlock()
-	for w := range locRowWays {
-		if set.key[w] == key {
-			*rec = set.rec[w]
-			return true
-		}
-	}
-	return false
-}
-
-func (c *locRowCache) put(key uint64, rec *locRec) {
-	set := c.set(key)
-	set.mu.Lock()
-	w := set.next % locRowWays
-	set.next++
-	set.key[w], set.rec[w] = key, *rec
-	set.mu.Unlock()
-}
-
-// locRunIDs numbers open runs for the row cache.
-var locRunIDs atomic.Uint32
-
-// locRun is one open run. The rows stay on disk; fps, tbl and packs are
-// resident and immutable.
+// locRun is one open run. The rows stay on disk, mapped read-only (rows)
+// when the mapping succeeds and read through f otherwise; fps, tbl and packs
+// are resident and immutable.
 type locRun struct {
-	id       uint32
-	cache    *locRowCache
 	name     string
 	f        *os.File
 	count    int
@@ -5993,6 +5928,40 @@ type locRun struct {
 	packs    []locRunPack
 	bytes    int64 // file size
 	stats    *locRunStats
+	rows     []byte // the row section, mapped; nil to read through f
+}
+
+// mapRows maps r's row section. The page cache serves the rows: a positive
+// lookup is a load, not a pread and a copy (DF63). The mapping is released
+// when r is collected, like its descriptor; a snapshot still naming a
+// superseded run therefore keeps reading the unlinked file.
+func (r *locRun) mapRows() {
+	n := locRunHeader + r.count*locRunRow
+	if r.count == 0 || int64(n) > r.bytes {
+		return
+	}
+	mem, err := syscall.Mmap(int(r.f.Fd()), 0, n, syscall.PROT_READ, syscall.MAP_SHARED)
+	if err != nil {
+		return
+	}
+	syscall.Madvise(mem, syscall.MADV_RANDOM) // a lookup reads one row: no read-around
+	r.rows = mem[locRunHeader:]
+	runtime.AddCleanup(r, func(mem []byte) { syscall.Munmap(mem) }, mem)
+}
+
+// copyRow copies mapped row i into dst. A file cut short under the mapping
+// faults; that is an error (the run then answers from its rebuilt level),
+// not a crash.
+func (r *locRun) copyRow(dst []byte, i uint32) (err error) {
+	defer debug.SetPanicOnFault(debug.SetPanicOnFault(true))
+	defer func() {
+		if recover() != nil {
+			err = errors.New("locator run: row unreadable")
+		}
+	}()
+	copy(dst, r.rows[int(i)*locRunRow:][:locRunRow])
+	runtime.KeepAlive(r) // the mapping lives as long as r
+	return nil
 }
 
 func (r *locRun) residentBytes() int64 {
@@ -6079,7 +6048,7 @@ func (w *locRunWriter) abort() {
 // finish writes the resident sections and the header, fsyncs and renames the
 // file to name in dir, and returns it opened for lookups with the resident
 // sections it already holds. The caller publishes it in the manifest.
-func (w *locRunWriter) finish(dir, name string, stats *locRunStats, cache *locRowCache) (*locRun, error) {
+func (w *locRunWriter) finish(dir, name string, stats *locRunStats) (*locRun, error) {
 	defer w.abort()
 	for i := 1; i < len(w.tbl); i++ {
 		w.tbl[i] += w.tbl[i-1]
@@ -6155,7 +6124,8 @@ func (w *locRunWriter) finish(dir, name string, stats *locRunStats, cache *locRo
 		return nil, err
 	}
 	// The staging descriptor serves the lookups: it is the renamed file.
-	r := &locRun{id: locRunIDs.Add(1), cache: cache, name: name, f: w.f, count: w.count, distinct: w.distinct, nb: w.nb, tbl: w.tbl, fps: slices.Clip(w.fps), packs: w.packs, bytes: size, stats: stats}
+	r := &locRun{name: name, f: w.f, count: w.count, distinct: w.distinct, nb: w.nb, tbl: w.tbl, fps: slices.Clip(w.fps), packs: w.packs, bytes: size, stats: stats}
+	r.mapRows()
 	w.f = nil
 	stats.RowsWritten.Add(int64(r.count))
 	stats.BytesWritten.Add(size)
@@ -6168,7 +6138,7 @@ const hookLocRunBeforeRename = "locator-run-before-rename"
 
 // openLocRun reads a run's resident sections and validates them; the rows
 // are checked as they are read.
-func openLocRun(dir, name string, stats *locRunStats, cache *locRowCache) (*locRun, error) {
+func openLocRun(dir, name string, stats *locRunStats) (*locRun, error) {
 	f, err := os.Open(filepath.Join(dir, name))
 	if err != nil {
 		return nil, err
@@ -6197,7 +6167,7 @@ func openLocRun(dir, name string, stats *locRunStats, cache *locRowCache) (*locR
 		uint64(size) != locRunHeader+count*locRunRow+count*2+(1<<nb)*4+np*locRunPackEntry {
 		return fail(errors.New("bad geometry"))
 	}
-	r := &locRun{id: locRunIDs.Add(1), cache: cache, name: name, f: f, count: int(count), distinct: int(distinct), nb: nb, bytes: size, stats: stats}
+	r := &locRun{name: name, f: f, count: int(count), distinct: int(distinct), nb: nb, bytes: size, stats: stats}
 	nbk := 1 << nb
 	br := newSectionReader(f, locRunHeader+int64(count)*locRunRow, size, 1<<20)
 	raw := make([]byte, int(count)*2+nbk*4)
@@ -6243,6 +6213,7 @@ func openLocRun(dir, name string, stats *locRunStats, cache *locRowCache) (*locR
 	if uint64(rows) != count+clashed {
 		return fail(errors.New("pack table does not account for the rows"))
 	}
+	r.mapRows()
 	return r, nil
 }
 
@@ -6263,25 +6234,19 @@ func (r *locRun) span(sum *[32]byte) (uint32, uint32) {
 // fingerprint its position claims, and that it names a pack of the run in
 // that pack's tier within that pack's bounds.
 func (r *locRun) readRow(i uint32, rec *locRec) error {
-	key := uint64(r.id)<<32 | uint64(i+1)
-	if r.cache != nil && r.cache.get(key, rec) {
-		return nil
-	}
 	var row [locRunRow]byte
-	if _, err := r.f.ReadAt(row[:], locRunHeader+int64(i)*locRunRow); err != nil {
+	if r.rows != nil {
+		if err := r.copyRow(row[:], i); err != nil {
+			return err
+		}
+	} else if _, err := r.f.ReadAt(row[:], locRunHeader+int64(i)*locRunRow); err != nil {
 		return err
 	}
 	r.stats.RowsRead.Add(1)
 	if err := getLocRunRow(row[:], rec); err != nil {
 		return err
 	}
-	if err := r.checkRow(i, rec); err != nil {
-		return err
-	}
-	if r.cache != nil {
-		r.cache.put(key, rec)
-	}
-	return nil
+	return r.checkRow(i, rec)
 }
 
 func (r *locRun) checkRow(i uint32, rec *locRec) error {
@@ -6661,15 +6626,6 @@ type locRunSet struct {
 	// segment seals or opens (background goroutine only).
 	noSpill     *locIndex
 	noSpillOpen int
-	// cache is the row cache, made with the first run: a store whose
-	// locator stays resident never allocates it.
-	cache     *locRowCache
-	cacheOnce sync.Once
-}
-
-func (rs *locRunSet) rowCache() *locRowCache {
-	rs.cacheOnce.Do(func() { rs.cache = newLocRowCache(locRowCacheBytes) })
-	return rs.cache
 }
 
 func newLocRunSet(root, storeID string, writable bool) *locRunSet {
@@ -6781,7 +6737,7 @@ func (rs *locRunSet) runAt(name string) (*locRun, error) {
 	if r := rs.open[name]; r != nil {
 		return r, nil
 	}
-	r, err := openLocRun(rs.dir, name, &rs.stats, rs.rowCache())
+	r, err := openLocRun(rs.dir, name, &rs.stats)
 	if err != nil {
 		return nil, err
 	}
@@ -7087,7 +7043,7 @@ func (rs *locRunSet) writeRun(name string, bound int, packs []locRunPack, rows f
 	}
 	w.packs = packs
 	w.hook = true
-	run, err := w.finish(rs.dir, name, &rs.stats, rs.rowCache())
+	run, err := w.finish(rs.dir, name, &rs.stats)
 	if err != nil {
 		return nil, err
 	}
@@ -7498,7 +7454,7 @@ func (s *Store) writeLocRunOp(st *packState, op locRunOp, rng []*locIndex) (*loc
 		return nil, nil
 	}
 	w.packs = np.packs
-	run, err := w.finish(rs.dir, name, &rs.stats, rs.rowCache())
+	run, err := w.finish(rs.dir, name, &rs.stats)
 	if err != nil {
 		return nil, err
 	}

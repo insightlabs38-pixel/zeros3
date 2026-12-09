@@ -610,7 +610,7 @@ func TestDF21LocatorRunsHostilePrefixes(t *testing.T) {
 		mustOK(t, w.add(&ix.recs[i]))
 	}
 	w.packs = []locRunPack{{info: packInfo{id: fmt.Sprintf("%064x", 7), size: 1 << 20, records: len(ix.recs)}, rows: len(ix.recs)}}
-	run, err := w.finish(dir, "r0000000000000001.zlr", &stats, nil)
+	run, err := w.finish(dir, "r0000000000000001.zlr", &stats)
 	mustOK(t, err)
 	lv := &locRunLevel{run: run, bind: []uint32{0}, paths: []string{""}}
 	for i := range ix.recs {
@@ -654,7 +654,7 @@ func FuzzDF21LocatorRun(f *testing.F) {
 		}
 	}
 	w.packs = []locRunPack{{info: packInfo{id: fmt.Sprintf("%064x", 1), size: 1 << 20, records: len(recs)}, rows: len(recs)}}
-	if _, err := w.finish(dir, "r0000000000000001.zlr", &stats, nil); err != nil {
+	if _, err := w.finish(dir, "r0000000000000001.zlr", &stats); err != nil {
 		f.Fatal(err)
 	}
 	valid, err := os.ReadFile(filepath.Join(dir, "r0000000000000001.zlr"))
@@ -671,7 +671,7 @@ func FuzzDF21LocatorRun(f *testing.F) {
 		// One file per worker process, rewritten each time: a directory per
 		// execution would spend the budget on setup, not on the target.
 		mustOK(t, os.WriteFile(filepath.Join(dir, "r0000000000000002.zlr"), data, 0o644))
-		run, err := openLocRun(dir, "r0000000000000002.zlr", &stats, nil)
+		run, err := openLocRun(dir, "r0000000000000002.zlr", &stats)
 		if err != nil {
 			return
 		}

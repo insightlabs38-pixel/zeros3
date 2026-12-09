@@ -2,6 +2,8 @@ package main
 
 import (
 	"math/rand"
+	"os"
+	"path/filepath"
 	"slices"
 	"testing"
 )
@@ -50,5 +52,33 @@ func TestDF63GroupLocRecs(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+// TestDF63LocatorRunTruncatedUnderMapping cuts a run's file short while an
+// open store has its rows mapped: lookups that touch the lost pages fault,
+// which must make the run answer from its rebuilt level, exactly, not crash.
+func TestDF63LocatorRunTruncatedUnderMapping(t *testing.T) {
+	const n, per = 20000, 500
+	dir := t.TempDir()
+	df18Fixture(t, dir, df18Spec{Records: n, PackRecords: per, DupPermille: 60, Seed: 63})
+	want := df21Native(t, dir)
+	df21Resident(t, 3000)
+	s := df21Open(t, dir)
+	defer s.Close()
+	st := s.packSnap()
+	var run *locRun
+	for _, ix := range st.levels {
+		if ix.run != nil && (run == nil || ix.run.run.count > run.count) {
+			run = ix.run.run
+		}
+	}
+	if run == nil || run.rows == nil {
+		t.Fatal("no mapped run")
+	}
+	mustOK(t, os.Truncate(filepath.Join(dir, locRunDirName, run.name), locRunHeader+locRunRow))
+	df21Exact(t, want, st, n)
+	if s.locRuns.stats.Fallbacks.Load() == 0 {
+		t.Fatal("the truncated run was not detected")
 	}
 }

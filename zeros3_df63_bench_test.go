@@ -1,12 +1,15 @@
 package main
 
 import (
+	"crypto/sha256"
 	"encoding/binary"
 	"fmt"
 	"math/rand"
 	"os"
 	"strconv"
+	"sync"
 	"testing"
+	"time"
 )
 
 // df63N reads ZEROS3_DF63_N (records), default def.
@@ -143,4 +146,123 @@ func BenchmarkDF63Lookup(b *testing.B) {
 	}
 }
 
-var _ = binary.BigEndian
+// BenchmarkDF63Publish times withPack of 4096-record packs (1/64 repeats of
+// indexed chunks) onto a resident snapshot of ZEROS3_DF63_N records.
+func BenchmarkDF63Publish(b *testing.B) {
+	n := df63N(400000)
+	st0, members := df63State(b, n, 0, 0)
+	rng := rand.New(rand.NewSource(9))
+	packs := make([][]packEntry, 64)
+	for i := range packs {
+		packs[i] = df63Entries(rng, 4096, 64, members)
+	}
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		st := st0
+		for p, es := range packs {
+			var err error
+			if st, err = st.withPack(packInfo{id: fmt.Sprint("p", i, "-", p), tier: tierHot}, es); err != nil {
+				b.Fatal(err)
+			}
+		}
+	}
+	b.ReportMetric(float64(b.Elapsed())/float64(b.N*len(packs)*4096), "ns/rec")
+}
+
+// df63Body is the payload of record i of a TestDF63Native store.
+func df63Body(i, size int) []byte {
+	d := make([]byte, size)
+	binary.LittleEndian.PutUint64(d, uint64(i)*0x9e3779b97f4a7c15+63)
+	return d
+}
+
+// TestDF63Native builds or probes a native store's locator.
+// ZEROS3_DF63_STORE=<dir>; ZEROS3_DF63_BUILD=<packs>:<records>:<size> fills
+// it through the pack builder. Otherwise the store is opened and probed with
+// ZEROS3_DF63_PROBES lookups (default 200000) per hit mix, single-threaded
+// (best and bestMany) and from 4 concurrent readers.
+func TestDF63Native(t *testing.T) {
+	dir := os.Getenv("ZEROS3_DF63_STORE")
+	if dir == "" {
+		t.Skip("set ZEROS3_DF63_STORE")
+	}
+	if spec := os.Getenv("ZEROS3_DF63_BUILD"); spec != "" {
+		var packs, records, size int
+		fmt.Sscanf(spec, "%d:%d:%d", &packs, &records, &size)
+		s, err := OpenStore(dir)
+		mustOK(t, err)
+		for p := range packs {
+			b, err := s.newPackBuilder(tierHot, nil, records)
+			mustOK(t, err)
+			for r := range records {
+				d := df63Body(p*records+r, size)
+				b.Add(sha256.Sum256(d), d)
+			}
+			staged, entries, err := b.Finish()
+			mustOK(t, err)
+			_, err = s.publishPackExact(tierHot, staged, entries, &b.sum)
+			mustOK(t, err)
+		}
+		s.locMergeWait()
+		t.Logf("DF63BUILD %+v", s.LocatorStats())
+		mustOK(t, s.Close())
+		return
+	}
+	c0, w0 := df61CPU(), time.Now()
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	t.Logf("DF63OPEN cpu_us=%d wall_us=%d", (df61CPU() - c0).Microseconds(), time.Since(w0).Microseconds())
+	defer s.Close()
+	s.locMergeWait()
+	_, records, _ := s.packTotals()
+	m := 200000
+	if v, err := strconv.Atoi(os.Getenv("ZEROS3_DF63_PROBES")); err == nil && v > 0 {
+		m = v
+	}
+	st := s.packSnap()
+	ls := s.LocatorStats()
+	rng := rand.New(rand.NewSource(int64(os.Getpid())))
+	for _, hit := range []int{0, 30, 100} {
+		probes := make([][32]byte, m)
+		for i := range probes {
+			if rng.Intn(100) < hit {
+				probes[i] = sha256.Sum256(df63Body(rng.Intn(records), 64))
+			} else {
+				rng.Read(probes[i][:])
+			}
+		}
+		rows0 := s.LocatorStats().RowsRead
+		c0, w0 = df61CPU(), time.Now()
+		found := 0
+		for i := range probes {
+			if st.best(&probes[i]) != nil {
+				found++
+			}
+		}
+		cpu, wall := df61CPU()-c0, time.Since(w0)
+		rows1 := s.LocatorStats().RowsRead
+		out := make([]*locRec, 64)
+		c0, w0 = df61CPU(), time.Now()
+		for i := 0; i+64 <= len(probes); i += 64 {
+			st.bestMany(probes[i:i+64], out)
+		}
+		mcpu, mwall := df61CPU()-c0, time.Since(w0)
+		var wg sync.WaitGroup
+		w0 = time.Now()
+		for g := range 4 {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				for i := g; i < len(probes); i += 4 {
+					st.best(&probes[i])
+				}
+			}()
+		}
+		wg.Wait()
+		pwall := time.Since(w0)
+		t.Logf("DF63LOOKUP records=%d levels=%d runs=%d hit=%d found=%d best_ns=%.0f best_cpu_ns=%.0f rows_per=%.3f many_ns=%.0f many_cpu_ns=%.0f par4_ns=%.0f",
+			records, ls.Levels, ls.Runs, hit, found, float64(wall)/float64(m), float64(cpu)/float64(m), float64(rows1-rows0)/float64(m),
+			float64(mwall)/float64(m), float64(mcpu)/float64(m), float64(pwall)/float64(m))
+	}
+}
