@@ -7,9 +7,12 @@ import (
 	"bytes"
 	"crypto/hmac"
 	"crypto/sha256"
+	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"math"
 	"math/rand/v2"
 	"net/http"
 	"reflect"
@@ -297,6 +300,69 @@ func mustAuthRequest(t *testing.T, signer testSigner) *http.Request {
 	return req
 }
 
+// df57RefDecodeBinary is the incumbent (f8b0db08) decodeBinaryManifestCore.
+func df57RefDecodeBinary(data []byte, refs bool) (manifestV1, []byte, error) {
+	m := manifestV1{ManifestFormatVersion: manifestFormatVersion, CDCFormatVersion: cdcFormatVersion, HashAlgorithm: "sha256"}
+	if len(data) < manifestBinHeader || len(data) > maxManifestBin || string(data[:4]) != manifestBinMagic ||
+		data[4]&^15 != 0 || !allZero(data[5:8]) || binary.LittleEndian.Uint64(data[8:]) > math.MaxInt64 {
+		return m, nil, errors.New("manifest binary: invalid header")
+	}
+	flags := data[4]
+	m.VerifiedIngest = flags&8 != 0
+	m.TotalLength = int64(binary.LittleEndian.Uint64(data[8:]))
+	r := binaryManifestReader{rest: data[manifestBinHeader:]}
+	m.ManifestUUID, m.VersionID, m.ContentType, m.ETag = r.text(), r.text(), r.text(), r.text()
+	stamp := r.text()
+	if err := m.CreatedAt.UnmarshalText([]byte(stamp)); err != nil || m.ManifestUUID == "" {
+		return m, nil, errors.New("manifest binary: invalid identity or creation time")
+	}
+	if canonical, _ := m.CreatedAt.MarshalText(); string(canonical) != stamp {
+		return m, nil, errors.New("manifest binary: noncanonical creation time")
+	}
+	if flags&4 != 0 {
+		m.ObjectSHA256 = hex.EncodeToString(r.take(sha256.Size))
+	}
+	nm := r.count(min(len(r.rest)/2, 1<<20))
+	if flags&2 == 0 || nm != 0 {
+		m.Metadata = make([]metadataKV, nm)
+	}
+	for i := range m.Metadata {
+		m.Metadata[i] = metadataKV{Key: r.text(), Value: r.text()}
+		if i > 0 && m.Metadata[i-1].Key >= m.Metadata[i].Key {
+			return m, nil, errors.New("manifest binary: unordered metadata")
+		}
+	}
+	n := r.count(len(r.rest) / manifestBinChunk)
+	rows := r.take(n * manifestBinChunk)
+	claimed := r.take(sha256.Size)
+	if r.err != nil {
+		return m, nil, r.err
+	}
+	clid := manifestChunkListID(rows)
+	if len(r.rest) != 0 || !bytes.Equal(clid[:], claimed) || flags&1 != 0 && n != 0 || flags&2 != 0 && nm != 0 {
+		return m, nil, errors.New("manifest binary: chunk-list identity, flags, or length mismatch")
+	}
+	if refs && flags&1 == 0 { // flags&1: a nil chunk list (n != 0 was refused above)
+		m.Chunks = make([]chunkRef, n)
+	}
+	var total int64
+	for i := range n {
+		row := rows[i*manifestBinChunk:]
+		length := int64(binary.LittleEndian.Uint32(row[32:]))
+		if length == 0 || length > cdcMaxChunkSize {
+			return m, nil, errors.New("manifest binary: invalid chunk length")
+		}
+		if refs {
+			m.Chunks[i] = chunkRef{SHA256: hex.EncodeToString(row[:32]), Length: length}
+		}
+		total += length
+	}
+	if total != m.TotalLength {
+		return m, nil, errors.New("manifest binary: chunk lengths disagree with total")
+	}
+	return m, rows, nil
+}
+
 func df57Manifest(r *rand.Rand, chunks int) manifestV1 {
 	m := manifestV1{
 		ManifestFormatVersion: manifestFormatVersion, CDCFormatVersion: cdcFormatVersion, HashAlgorithm: "sha256",
@@ -366,10 +432,22 @@ func TestDF57BinaryManifestDifferential(t *testing.T) {
 		if err != nil || !reflect.DeepEqual(smj.sums, sm.sums) || !reflect.DeepEqual(smj.ends, sm.ends) {
 			t.Fatalf("n=%d: JSON and binary served projections differ: %v", n, err)
 		}
-		// Every corruption of the binary form fails both decoders alike.
-		for k := range 64 {
+		// Corrupt and truncated forms: same result and error text as the
+		// incumbent decoder, and the served projection fails alike.
+		for k := range 256 {
 			bad := bytes.Clone(bin)
-			bad[r.IntN(len(bad))] ^= byte(1 + k)
+			if k%4 == 3 {
+				bad = bad[:r.IntN(len(bad))]
+			} else {
+				bad[r.IntN(len(bad))] ^= byte(1 + k%255)
+			}
+			for _, refs := range []bool{true, false} {
+				g, grows, e1 := decodeBinaryManifestCore(bad, refs)
+				w, wrows, e0 := df57RefDecodeBinary(bad, refs)
+				if df57ErrText(e1) != df57ErrText(e0) || e0 == nil && (!reflect.DeepEqual(g, w) || !bytes.Equal(grows, wrows)) {
+					t.Fatalf("n=%d refs=%v: corrupt input: got %v, incumbent %v", n, refs, e1, e0)
+				}
+			}
 			_, e1 := decodeBinaryManifest(bad)
 			_, e2 := parseServedManifest(bad, m.ManifestUUID, sha)
 			if (e1 == nil) != (e2 == nil) {
@@ -377,4 +455,58 @@ func TestDF57BinaryManifestDifferential(t *testing.T) {
 			}
 		}
 	}
+}
+
+func FuzzDF57BinaryManifest(f *testing.F) {
+	r := rand.New(rand.NewPCG(57, 4))
+	for _, n := range []int{0, 1, 3} {
+		bin, _ := encodeBinaryManifest(df57Manifest(r, n))
+		f.Add(bin)
+	}
+	f.Fuzz(func(t *testing.T, data []byte) {
+		for _, refs := range []bool{true, false} {
+			g, grows, e1 := decodeBinaryManifestCore(data, refs)
+			w, wrows, e0 := df57RefDecodeBinary(data, refs)
+			if df57ErrText(e1) != df57ErrText(e0) || e0 == nil && (!reflect.DeepEqual(g, w) || !bytes.Equal(grows, wrows)) {
+				t.Fatalf("refs=%v: got %v, incumbent %v", refs, e1, e0)
+			}
+		}
+		if bytes.HasPrefix(data, []byte(manifestBinMagic)) {
+			sm, err := parseServedManifest(data, "id", [32]byte{})
+			m, merr := decodeBinaryManifest(data)
+			if (err == nil) != (merr == nil) {
+				t.Fatalf("served %v, decode %v", err, merr)
+			}
+			if err == nil {
+				ref, rerr := newServedManifest(m, [32]byte{})
+				if rerr != nil || !reflect.DeepEqual(sm, ref) {
+					t.Fatalf("served projection differs: %v", rerr)
+				}
+			}
+		}
+	})
+}
+
+func FuzzDF57SigV4Canonical(f *testing.F) {
+	f.Add("/bkt/a%2Fb/c d", "list-type=2&prefix=a%20b&x", " a\tb  c ")
+	f.Fuzz(func(t *testing.T, path, query, value string) {
+		got, gerr := sigv4CanonicalURI(path)
+		want, werr := df57RefCanonicalURI(path)
+		if got != want && werr == nil || df57ErrText(gerr) != df57ErrText(werr) {
+			t.Fatalf("uri %q: %q %v vs %q %v", path, got, gerr, want, werr)
+		}
+		for _, ex := range []string{"", "X-Amz-Signature"} {
+			got, gerr := sigv4CanonicalQueryExcluding(query, ex)
+			want, werr := df57RefCanonicalQuery(query, ex)
+			if got != want && werr == nil || df57ErrText(gerr) != df57ErrText(werr) {
+				t.Fatalf("query %q: %q %v vs %q %v", query, got, gerr, want, werr)
+			}
+		}
+		if g, w := string(appendCanonicalHeaderValue(nil, value)), collapseWhitespace(strings.TrimSpace(value)); g != w {
+			t.Fatalf("value %q: %q vs %q", value, g, w)
+		}
+		if g, w := sigv4EncodeBytes([]byte(value)), df57RefEncodeBytes([]byte(value)); g != w {
+			t.Fatalf("encode %q", value)
+		}
+	})
 }

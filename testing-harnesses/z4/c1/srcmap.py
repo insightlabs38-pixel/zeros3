@@ -22,6 +22,7 @@ ents = [
  ("Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)", "// 4b. Packed CAS"),
  ("LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)", "// 4b2. LZRC"),
  ("Small-object segments (inline manifests, store level 11)", "// 4d. Small-object segments"),
+ ("Unified publication units: one-barrier commit groups, journal redo (DF56)", "// 4e. Unified publication units"),
  ("Manifests (immutable, JSON)", "// 5. Manifests"),
  ("Visibility journal (append-only, checksummed)", "// 6. Visibility journal"),
  ("Store: format, namespace, and object CRUD", "// 7. Store: format metadata"),
