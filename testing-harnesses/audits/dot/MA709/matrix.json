@@ -1,0 +1,468 @@
+[
+  {
+    "policy": "stock",
+    "owners": [
+      0,
+      0
+    ],
+    "persistent": false,
+    "reserve": true,
+    "states": 37,
+    "terminal": 6,
+    "allRecovered": 4,
+    "oldNotRetried": 0,
+    "wrongScopedRetry": 0,
+    "maxRetries": 1,
+    "outcomes": [
+      "01",
+      "10",
+      "11"
+    ]
+  },
+  {
+    "policy": "stock",
+    "owners": [
+      0,
+      0
+    ],
+    "persistent": true,
+    "reserve": true,
+    "states": 37,
+    "terminal": 4,
+    "allRecovered": 0,
+    "oldNotRetried": 0,
+    "wrongScopedRetry": 0,
+    "maxRetries": 1,
+    "outcomes": [
+      "00"
+    ]
+  },
+  {
+    "policy": "stock",
+    "owners": [
+      0,
+      0
+    ],
+    "persistent": true,
+    "reserve": false,
+    "states": 16,
+    "terminal": 1,
+    "allRecovered": 0,
+    "oldNotRetried": 1,
+    "wrongScopedRetry": 0,
+    "maxRetries": 0,
+    "outcomes": [
+      "00"
+    ]
+  },
+  {
+    "policy": "stock",
+    "owners": [
+      0,
+      1
+    ],
+    "persistent": false,
+    "reserve": true,
+    "states": 29,
+    "terminal": 4,
+    "allRecovered": 2,
+    "oldNotRetried": 0,
+    "wrongScopedRetry": 0,
+    "maxRetries": 1,
+    "outcomes": [
+      "01",
+      "10",
+      "11"
+    ]
+  },
+  {
+    "policy": "stock",
+    "owners": [
+      0,
+      1
+    ],
+    "persistent": true,
+    "reserve": true,
+    "states": 25,
+    "terminal": 2,
+    "allRecovered": 0,
+    "oldNotRetried": 0,
+    "wrongScopedRetry": 0,
+    "maxRetries": 1,
+    "outcomes": [
+      "00"
+    ]
+  },
+  {
+    "policy": "stock",
+    "owners": [
+      0,
+      1
+    ],
+    "persistent": true,
+    "reserve": false,
+    "states": 16,
+    "terminal": 1,
+    "allRecovered": 0,
+    "oldNotRetried": 1,
+    "wrongScopedRetry": 0,
+    "maxRetries": 0,
+    "outcomes": [
+      "00"
+    ]
+  },
+  {
+    "policy": "stock",
+    "owners": [
+      0,
+      0,
+      0
+    ],
+    "persistent": false,
+    "reserve": true,
+    "states": 321,
+    "terminal": 27,
+    "allRecovered": 12,
+    "oldNotRetried": 0,
+    "wrongScopedRetry": 0,
+    "maxRetries": 1,
+    "outcomes": [
+      "001",
+      "010",
+      "011",
+      "100",
+      "101",
+      "110",
+      "111"
+    ]
+  },
+  {
+    "policy": "stock",
+    "owners": [
+      0,
+      0,
+      0
+    ],
+    "persistent": true,
+    "reserve": true,
+    "states": 321,
+    "terminal": 12,
+    "allRecovered": 0,
+    "oldNotRetried": 0,
+    "wrongScopedRetry": 0,
+    "maxRetries": 1,
+    "outcomes": [
+      "000"
+    ]
+  },
+  {
+    "policy": "stock",
+    "owners": [
+      0,
+      0,
+      0
+    ],
+    "persistent": true,
+    "reserve": false,
+    "states": 64,
+    "terminal": 1,
+    "allRecovered": 0,
+    "oldNotRetried": 1,
+    "wrongScopedRetry": 0,
+    "maxRetries": 0,
+    "outcomes": [
+      "000"
+    ]
+  },
+  {
+    "policy": "stock",
+    "owners": [
+      0,
+      1,
+      0
+    ],
+    "persistent": false,
+    "reserve": true,
+    "states": 217,
+    "terminal": 16,
+    "allRecovered": 5,
+    "oldNotRetried": 0,
+    "wrongScopedRetry": 0,
+    "maxRetries": 1,
+    "outcomes": [
+      "001",
+      "010",
+      "011",
+      "100",
+      "101",
+      "110",
+      "111"
+    ]
+  },
+  {
+    "policy": "stock",
+    "owners": [
+      0,
+      1,
+      0
+    ],
+    "persistent": true,
+    "reserve": true,
+    "states": 171,
+    "terminal": 5,
+    "allRecovered": 0,
+    "oldNotRetried": 0,
+    "wrongScopedRetry": 0,
+    "maxRetries": 1,
+    "outcomes": [
+      "000"
+    ]
+  },
+  {
+    "policy": "stock",
+    "owners": [
+      0,
+      1,
+      0
+    ],
+    "persistent": true,
+    "reserve": false,
+    "states": 64,
+    "terminal": 1,
+    "allRecovered": 0,
+    "oldNotRetried": 1,
+    "wrongScopedRetry": 0,
+    "maxRetries": 0,
+    "outcomes": [
+      "000"
+    ]
+  },
+  {
+    "policy": "epoch",
+    "owners": [
+      0,
+      0
+    ],
+    "persistent": false,
+    "reserve": true,
+    "states": 37,
+    "terminal": 5,
+    "allRecovered": 5,
+    "oldNotRetried": 0,
+    "wrongScopedRetry": 0,
+    "maxRetries": 1,
+    "outcomes": [
+      "11"
+    ]
+  },
+  {
+    "policy": "epoch",
+    "owners": [
+      0,
+      0
+    ],
+    "persistent": true,
+    "reserve": true,
+    "states": 37,
+    "terminal": 3,
+    "allRecovered": 0,
+    "oldNotRetried": 0,
+    "wrongScopedRetry": 0,
+    "maxRetries": 1,
+    "outcomes": [
+      "00"
+    ]
+  },
+  {
+    "policy": "epoch",
+    "owners": [
+      0,
+      0
+    ],
+    "persistent": true,
+    "reserve": false,
+    "states": 16,
+    "terminal": 1,
+    "allRecovered": 0,
+    "oldNotRetried": 1,
+    "wrongScopedRetry": 0,
+    "maxRetries": 0,
+    "outcomes": [
+      "00"
+    ]
+  },
+  {
+    "policy": "epoch",
+    "owners": [
+      0,
+      1
+    ],
+    "persistent": false,
+    "reserve": true,
+    "states": 29,
+    "terminal": 4,
+    "allRecovered": 2,
+    "oldNotRetried": 0,
+    "wrongScopedRetry": 0,
+    "maxRetries": 1,
+    "outcomes": [
+      "01",
+      "10",
+      "11"
+    ]
+  },
+  {
+    "policy": "epoch",
+    "owners": [
+      0,
+      1
+    ],
+    "persistent": true,
+    "reserve": true,
+    "states": 25,
+    "terminal": 2,
+    "allRecovered": 0,
+    "oldNotRetried": 0,
+    "wrongScopedRetry": 0,
+    "maxRetries": 1,
+    "outcomes": [
+      "00"
+    ]
+  },
+  {
+    "policy": "epoch",
+    "owners": [
+      0,
+      1
+    ],
+    "persistent": true,
+    "reserve": false,
+    "states": 16,
+    "terminal": 1,
+    "allRecovered": 0,
+    "oldNotRetried": 1,
+    "wrongScopedRetry": 0,
+    "maxRetries": 0,
+    "outcomes": [
+      "00"
+    ]
+  },
+  {
+    "policy": "epoch",
+    "owners": [
+      0,
+      0,
+      0
+    ],
+    "persistent": false,
+    "reserve": true,
+    "states": 323,
+    "terminal": 19,
+    "allRecovered": 19,
+    "oldNotRetried": 0,
+    "wrongScopedRetry": 0,
+    "maxRetries": 1,
+    "outcomes": [
+      "111"
+    ]
+  },
+  {
+    "policy": "epoch",
+    "owners": [
+      0,
+      0,
+      0
+    ],
+    "persistent": true,
+    "reserve": true,
+    "states": 323,
+    "terminal": 7,
+    "allRecovered": 0,
+    "oldNotRetried": 0,
+    "wrongScopedRetry": 0,
+    "maxRetries": 1,
+    "outcomes": [
+      "000"
+    ]
+  },
+  {
+    "policy": "epoch",
+    "owners": [
+      0,
+      0,
+      0
+    ],
+    "persistent": true,
+    "reserve": false,
+    "states": 64,
+    "terminal": 1,
+    "allRecovered": 0,
+    "oldNotRetried": 1,
+    "wrongScopedRetry": 0,
+    "maxRetries": 0,
+    "outcomes": [
+      "000"
+    ]
+  },
+  {
+    "policy": "epoch",
+    "owners": [
+      0,
+      1,
+      0
+    ],
+    "persistent": false,
+    "reserve": true,
+    "states": 217,
+    "terminal": 14,
+    "allRecovered": 6,
+    "oldNotRetried": 0,
+    "wrongScopedRetry": 0,
+    "maxRetries": 1,
+    "outcomes": [
+      "010",
+      "011",
+      "101",
+      "110",
+      "111"
+    ]
+  },
+  {
+    "policy": "epoch",
+    "owners": [
+      0,
+      1,
+      0
+    ],
+    "persistent": true,
+    "reserve": true,
+    "states": 171,
+    "terminal": 4,
+    "allRecovered": 0,
+    "oldNotRetried": 0,
+    "wrongScopedRetry": 0,
+    "maxRetries": 1,
+    "outcomes": [
+      "000"
+    ]
+  },
+  {
+    "policy": "epoch",
+    "owners": [
+      0,
+      1,
+      0
+    ],
+    "persistent": true,
+    "reserve": false,
+    "states": 64,
+    "terminal": 1,
+    "allRecovered": 0,
+    "oldNotRetried": 1,
+    "wrongScopedRetry": 0,
+    "maxRetries": 0,
+    "outcomes": [
+      "000"
+    ]
+  }
+]
