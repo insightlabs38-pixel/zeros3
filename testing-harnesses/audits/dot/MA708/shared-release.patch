@@ -1,0 +1,84 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -29052,13 +29052,15 @@
+ // so near the floor a write that would fit after dedup can be refused; an
+ // unknown length is admitted while the floor holds.
+ type spaceGate struct {
+-	mu       sync.Mutex
+-	floor    int64        // -1: automatic (set on first use); 0: no gate
+-	inflight atomic.Int64 // admitted bytes not yet read
+-	refused  atomic.Int64
+-	statfs   func(string) (avail, total int64, err error) // tests
+-	idle     time.Time                                    // the last plan-cache trim freed nothing: none until then
+-	ballast  bool                                         // keep a space ballast (serve with the floor off, DF55)
++	ballastReleaseMu sync.Mutex
++	ballastReleases  atomic.Uint64
++	mu               sync.Mutex
++	floor            int64        // -1: automatic (set on first use); 0: no gate
++	inflight         atomic.Int64 // admitted bytes not yet read
++	refused          atomic.Int64
++	statfs           func(string) (avail, total int64, err error) // tests
++	idle             time.Time                                    // the last plan-cache trim freed nothing: none until then
++	ballast          bool                                         // keep a space ballast (serve with the floor off, DF55)
+ }
+ 
+ // ---- space ballast (DF55, F24-003) ----------------------------------------------
+@@ -29166,6 +29168,8 @@
+ // inode. A live staging writer retains its lock; never unlink it solely in
+ // response to low space, because its descriptor would still pin the blocks.
+ func (s *Store) releaseBallast(why string) bool {
++	s.space.ballastReleaseMu.Lock()
++	defer s.space.ballastReleaseMu.Unlock()
+ 	p := filepath.Join(s.root, spaceBallastName)
+ 	staged := releaseStagedBallast(p + ".tmp")
+ 	complete := os.Remove(p) == nil
+@@ -29173,10 +29177,21 @@
+ 		return false
+ 	}
+ 	syncDir(s.root)
++	s.space.ballastReleases.Add(1)
+ 	log.Printf("zeros3: released space ballast storage: %s", why)
+ 	return true
+ }
+ 
++// retryDeleteAfterBallast succeeds for a local release in the lifetime of
++// this attempt, even if another handler did the removal. No stale release
++// from before the first attempt or from an unrelated process grants a retry.
++func (s *Store) retryDeleteAfterBallast(before uint64) bool {
++	if s.releaseBallast("a delete met a full filesystem") {
++		return true
++	}
++	return s.space.ballastReleases.Load() != before
++}
++
+ // relieveSpace releases the ballast before reclaiming work when less than its
+ // size is free.
+ func (s *Store) relieveSpace() {
+@@ -30519,8 +30534,9 @@
+ }
+ 
+ func (srv *Server) handleDeleteObject(w http.ResponseWriter, bucket, key string) {
++	before := srv.store.space.ballastReleases.Load()
+ 	err := srv.store.DeleteObject(bucket, key)
+-	if errors.Is(err, syscall.ENOSPC) && srv.store.releaseBallast("a delete met a full filesystem") {
++	if errors.Is(err, syscall.ENOSPC) && srv.store.retryDeleteAfterBallast(before) {
+ 		err = srv.store.DeleteObject(bucket, key)
+ 	}
+ 	if err != nil {
+@@ -30614,6 +30630,7 @@
+ 			mutations = append(mutations, &rootCommitReq{bucket: bucket, key: *o.Key, deleteRoot: true})
+ 		}
+ 	}
++	before := srv.store.space.ballastReleases.Load()
+ 	srv.store.submitRootCommits(mutations)
+ 	var retry []*rootCommitReq
+ 	for _, m := range mutations {
+@@ -30621,7 +30638,7 @@
+ 			retry = append(retry, m)
+ 		}
+ 	}
+-	if len(retry) > 0 && srv.store.releaseBallast("a delete met a full filesystem") {
++	if len(retry) > 0 && srv.store.retryDeleteAfterBallast(before) {
+ 		again := make([]*rootCommitReq, len(retry))
+ 		for i, m := range retry {
+ 			again[i] = &rootCommitReq{bucket: m.bucket, key: m.key, deleteRoot: true}

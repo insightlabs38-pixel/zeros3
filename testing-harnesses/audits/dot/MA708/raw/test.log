@@ -1,0 +1,54 @@
+=== RUN   TestMA705SignedReserveRetry
+=== RUN   TestMA705SignedReserveRetry/staged=false/batch=false
+2026/12/09 15:42:36 zeros3: released space ballast storage: a delete met a full filesystem
+    ma705_test.go:122: staged=false batch=false recovered=true true_blocks=2097152 fault_attempts=1 journal_attempts=2 status=204 reopen_exact=true
+=== RUN   TestMA705SignedReserveRetry/staged=false/batch=true
+2026/12/09 15:42:36 zeros3: released space ballast storage: a delete met a full filesystem
+    ma705_test.go:122: staged=false batch=true recovered=true true_blocks=2097152 fault_attempts=1 journal_attempts=2 status=200 reopen_exact=true
+=== RUN   TestMA705SignedReserveRetry/staged=true/batch=false
+2026/12/09 15:42:36 zeros3: released space ballast storage: a delete met a full filesystem
+    ma705_test.go:122: staged=true batch=false recovered=true true_blocks=2097152 fault_attempts=1 journal_attempts=2 status=204 reopen_exact=true
+=== RUN   TestMA705SignedReserveRetry/staged=true/batch=true
+2026/12/09 15:42:36 zeros3: released space ballast storage: a delete met a full filesystem
+    ma705_test.go:122: staged=true batch=true recovered=true true_blocks=2097152 fault_attempts=1 journal_attempts=2 status=200 reopen_exact=true
+--- PASS: TestMA705SignedReserveRetry (0.15s)
+    --- PASS: TestMA705SignedReserveRetry/staged=false/batch=false (0.03s)
+    --- PASS: TestMA705SignedReserveRetry/staged=false/batch=true (0.04s)
+    --- PASS: TestMA705SignedReserveRetry/staged=true/batch=false (0.03s)
+    --- PASS: TestMA705SignedReserveRetry/staged=true/batch=true (0.05s)
+=== RUN   TestMA708SharedRelease
+2026/12/09 15:42:36 zeros3: released space ballast storage: a delete met a full filesystem
+    ma708_test.go:95: signed responses 204/204, faulted journal writes 2, both independently retried the first failure
+--- PASS: TestMA708SharedRelease (0.03s)
+=== RUN   TestMA708ReleaseDoesNotLeakToLaterRequests
+2026/12/09 15:42:36 zeros3: released space ballast storage: test prior release
+2026/12/09 15:42:36 zeros3: released space ballast storage: a delete met a full filesystem
+--- PASS: TestMA708ReleaseDoesNotLeakToLaterRequests (0.04s)
+=== RUN   TestMA705SignedReserveRetry
+=== RUN   TestMA705SignedReserveRetry/staged=false/batch=false
+2026/12/09 15:42:36 zeros3: released space ballast storage: a delete met a full filesystem
+    ma705_test.go:122: staged=false batch=false recovered=true true_blocks=2097152 fault_attempts=1 journal_attempts=2 status=204 reopen_exact=true
+=== RUN   TestMA705SignedReserveRetry/staged=false/batch=true
+2026/12/09 15:42:36 zeros3: released space ballast storage: a delete met a full filesystem
+    ma705_test.go:122: staged=false batch=true recovered=true true_blocks=2097152 fault_attempts=1 journal_attempts=2 status=200 reopen_exact=true
+=== RUN   TestMA705SignedReserveRetry/staged=true/batch=false
+2026/12/09 15:42:36 zeros3: released space ballast storage: a delete met a full filesystem
+    ma705_test.go:122: staged=true batch=false recovered=true true_blocks=2097152 fault_attempts=1 journal_attempts=2 status=204 reopen_exact=true
+=== RUN   TestMA705SignedReserveRetry/staged=true/batch=true
+2026/12/09 15:42:36 zeros3: released space ballast storage: a delete met a full filesystem
+    ma705_test.go:122: staged=true batch=true recovered=true true_blocks=2097152 fault_attempts=1 journal_attempts=2 status=200 reopen_exact=true
+--- PASS: TestMA705SignedReserveRetry (0.16s)
+    --- PASS: TestMA705SignedReserveRetry/staged=false/batch=false (0.04s)
+    --- PASS: TestMA705SignedReserveRetry/staged=false/batch=true (0.04s)
+    --- PASS: TestMA705SignedReserveRetry/staged=true/batch=false (0.04s)
+    --- PASS: TestMA705SignedReserveRetry/staged=true/batch=true (0.04s)
+=== RUN   TestMA708SharedRelease
+2026/12/09 15:42:36 zeros3: released space ballast storage: a delete met a full filesystem
+    ma708_test.go:95: signed responses 204/204, faulted journal writes 2, both independently retried the first failure
+--- PASS: TestMA708SharedRelease (0.04s)
+=== RUN   TestMA708ReleaseDoesNotLeakToLaterRequests
+2026/12/09 15:42:36 zeros3: released space ballast storage: test prior release
+2026/12/09 15:42:36 zeros3: released space ballast storage: a delete met a full filesystem
+--- PASS: TestMA708ReleaseDoesNotLeakToLaterRequests (0.04s)
+PASS
+wall_s=0.460
