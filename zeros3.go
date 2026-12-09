@@ -757,42 +757,76 @@ type cdcChunker struct {
 	scan       int // cdcCut resume offset from start, with hash
 	hash       uint64
 	eof        bool
-	owned      bool // chunks are never overwritten: callers may keep them
-	pooled     *[]byte
+	owned      bool      // chunks are never overwritten: callers may keep them
+	pooled     *[]byte   // the first buffer; returned by release
+	more       []*[]byte // an owned chunker's further buffers
 }
 
-// cdcBufPool recycles the reusable chunker buffers (streams of unknown or large
-// size; small known-size bodies use an owned buffer of their own size instead).
-// A buffer holds no state between uses: only [start,end) is ever read.
-var cdcBufPool = sync.Pool{New: func() any { b := make([]byte, 2*cdcMaxChunkSize); return &b }}
+// Chunker buffers are recycled by size class: 1 KiB, then eight classes per
+// doubling up to 2*cdcMaxChunkSize, the reusable buffer of unknown or large
+// streams. Rounding up costs at most 1/8 of a request's buffer. A buffer
+// holds no state between uses: only [start,end) is ever read.
+const cdcBufClassCount = 73 // cdcBufClass(2*cdcMaxChunkSize) is the last
+
+var cdcBufPools [cdcBufClassCount]sync.Pool
+
+// cdcBufClass returns the size class holding n bytes and its length.
+func cdcBufClass(n int) (int, int) {
+	if n <= 1<<10 {
+		return 0, 1 << 10
+	}
+	e := bits.Len(uint(n-1)) - 4 // n-1 < 2^(e+4): m = ceil(n/2^e) is 9..16
+	m := (n-1)>>e + 1
+	return 1 + (e-7)*8 + m - 9, m << e
+}
+
+// getCDCBuf returns a buffer of at least n <= 2*cdcMaxChunkSize bytes.
+func getCDCBuf(n int) *[]byte {
+	i, size := cdcBufClass(n)
+	if !ingestAblate.noChunkPool {
+		if bp, ok := cdcBufPools[i].Get().(*[]byte); ok {
+			return bp
+		}
+	}
+	b := make([]byte, size)
+	return &b
+}
+
+func putCDCBuf(bp *[]byte) {
+	if i, size := cdcBufClass(cap(*bp)); size == cap(*bp) && !ingestAblate.noChunkPool {
+		*bp = (*bp)[:size]
+		cdcBufPools[i].Put(bp)
+	}
+}
 
 func newCDCChunker(r io.Reader) *cdcChunker {
-	if ingestAblate.noChunkPool {
-		return &cdcChunker{r: r, buf: make([]byte, 2*cdcMaxChunkSize)}
-	}
-	bp := cdcBufPool.Get().(*[]byte)
+	bp := getCDCBuf(2 * cdcMaxChunkSize)
 	return &cdcChunker{r: r, buf: *bp, pooled: bp}
 }
 
 // newOwnedCDCChunker returns a chunker whose chunks stay valid and unchanged
-// for as long as the caller keeps them, sized for a stream of the given
-// length. The length is a hint: the first buffer is never larger than a
-// reusable one, and further input continues in fresh buffers, allocated as
-// it arrives, never over emitted bytes. One spare byte lets an exact-length
-// source report EOF without a second buffer.
+// until release, sized for a stream of the given length. The length is a
+// hint: the first buffer is never larger than a reusable one, and further
+// input continues in fresh buffers, taken as it arrives, never over emitted
+// bytes. One spare byte lets an exact-length source report EOF without a
+// second buffer.
 func newOwnedCDCChunker(r io.Reader, size int) *cdcChunker {
-	return &cdcChunker{r: r, buf: make([]byte, min(max(size, 0)+1, 2*cdcMaxChunkSize)), owned: true}
+	bp := getCDCBuf(min(max(size, 0)+1, 2*cdcMaxChunkSize))
+	return &cdcChunker{r: r, buf: *bp, pooled: bp, owned: true}
 }
 
-// release hands the buffer back; views returned by nextView are invalid
-// afterwards unless the chunker is owned. Chunker users call it once they no
-// longer touch any view.
+// release hands the buffers back to the pool; every view nextView returned is
+// invalid afterwards, owned or not. A chunker's user calls it once no view is
+// read any more (for owned chunks: after their last consumer has finished);
+// a chunker that is never released is simply collected.
 func (c *cdcChunker) release() {
 	if c.pooled != nil {
-		bp := c.pooled
-		c.pooled, c.buf = nil, nil
-		cdcBufPool.Put(bp)
+		putCDCBuf(c.pooled)
 	}
+	for _, bp := range c.more {
+		putCDCBuf(bp)
+	}
+	c.pooled, c.more, c.buf = nil, nil, nil
 }
 
 // nextView returns the next content-defined chunk as a view into the
@@ -840,7 +874,9 @@ func (c *cdcChunker) nextView() ([]byte, error) {
 func (c *cdcChunker) makeRoom() {
 	tail := c.buf[c.start:c.end]
 	if c.owned {
-		c.buf = make([]byte, 2*cdcMaxChunkSize)
+		bp := getCDCBuf(2 * cdcMaxChunkSize)
+		c.more = append(c.more, bp)
+		c.buf = *bp
 	}
 	c.end = copy(c.buf, tail)
 	c.start = 0
@@ -860,9 +896,28 @@ func (c *cdcChunker) makeRoom() {
 // chunkPath returns the two-level sharded path for a chunk's digest. The
 // digest -- not any caller-supplied name -- is the only thing that
 // determines this path.
+//
+// It equals filepath.Join(s.root, "chunks", h[0:2], h[2:4], h): Join cleans
+// its result, and appending clean names (hex never holds a separator, "." or
+// "..") to a cleaned directory other than "/" is already clean, so only the
+// directory needs Join (s.chunksDir, set at open; computed here otherwise).
 func (s *Store) chunkPath(sum [32]byte) string {
-	h := hex.EncodeToString(sum[:])
-	return filepath.Join(s.root, "chunks", h[0:2], h[2:4], h)
+	dir := s.chunksDir
+	if dir == "" {
+		dir = filepath.Join(s.root, "chunks")
+	}
+	var h [64]byte
+	hex.Encode(h[:], sum[:])
+	var b strings.Builder
+	b.Grow(len(dir) + 3 + 3 + 1 + 64)
+	b.WriteString(dir)
+	b.WriteByte(filepath.Separator)
+	b.Write(h[0:2])
+	b.WriteByte(filepath.Separator)
+	b.Write(h[2:4])
+	b.WriteByte(filepath.Separator)
+	b.Write(h[:])
+	return b.String()
 }
 
 // CAS publication barrier. A loose chunk becomes visible to casStat, casRead
@@ -968,9 +1023,10 @@ const pubShardCount = 64
 type pubClaim struct{ done chan struct{} }
 
 type pubShard struct {
-	mu sync.Mutex
-	m  map[[32]byte]*pubClaim
-	_  [40]byte // keep shards on separate cache lines
+	mu    sync.Mutex
+	m     map[[32]byte]*pubClaim
+	epoch uint64   // claims and releases in this shard so far
+	_     [40]byte // keep shards on separate cache lines
 }
 
 type pubRegistry struct{ sh [pubShardCount]pubShard }
@@ -993,6 +1049,7 @@ func (r *pubRegistry) tryClaim(k [32]byte) (*pubClaim, bool) {
 	}
 	c := &pubClaim{done: make(chan struct{})}
 	sh.m[k] = c
+	sh.epoch++
 	sh.mu.Unlock()
 	return c, true
 }
@@ -1004,8 +1061,21 @@ func (r *pubRegistry) release(k [32]byte, c *pubClaim) {
 	if sh.m[k] == c {
 		delete(sh.m, k)
 	}
+	sh.epoch++
 	sh.mu.Unlock()
 	close(c.done)
+}
+
+// quiet returns k's shard epoch and whether no claim on k is held now.
+// Unchanged epochs from a quiet probe to a later one prove that no
+// publication of k was in flight at any moment between them.
+func (r *pubRegistry) quiet(k [32]byte) (uint64, bool) {
+	sh := r.shard(k)
+	sh.mu.Lock()
+	_, held := sh.m[k]
+	e := sh.epoch
+	sh.mu.Unlock()
+	return e, !held
 }
 
 // inFlight returns the claim currently held on k, or nil.
@@ -1663,12 +1733,17 @@ func (s *Store) casStat(sum [32]byte) (int64, error) {
 	if s.chunkRetired(sum) {
 		return 0, &fs.PathError{Op: "stat", Path: s.chunkPath(sum), Err: fs.ErrNotExist}
 	}
+	p := ""
 	for {
 		if loc, ok := s.packLookup(sum); ok {
 			return int64(loc.logical), nil
 		}
-		p := s.chunkPath(sum)
-		if _, err := os.Stat(p); err != nil {
+		if p == "" {
+			p = s.chunkPath(sum)
+		}
+		e0, quiet := s.pub.quiet(sum)
+		info, err := os.Stat(p)
+		if err != nil {
 			if !os.IsNotExist(err) {
 				return 0, err
 			}
@@ -1679,12 +1754,18 @@ func (s *Store) casStat(sum [32]byte) (int64, error) {
 			}
 			return 0, err
 		}
+		if e1, _ := s.pub.quiet(sum); quiet && e1 == e0 {
+			// No publication of this digest ran from before the stat to after
+			// it (its shard saw no claim or release), so the file is not one
+			// whose publication could still fail: present and durable.
+			return info.Size(), nil
+		}
 		c, mine := s.pub.tryClaim(sum)
 		if !mine {
 			<-c.done
 			continue
 		}
-		info, err := os.Stat(p)
+		info, err = os.Stat(p)
 		s.pub.release(sum, c)
 		if err == nil {
 			return info.Size(), nil
@@ -2292,7 +2373,7 @@ func (s *Store) ingestStream(r io.Reader, withMD5 bool, opt ingestOptions) (inge
 		// straight into a buffer sized for the object and hand it the views.
 		c = newOwnedCDCChunker(r, int(opt.size))
 		k := s.newSegSink()
-		k.keep = true
+		k.own = c
 		sink = k
 	case s.packFor(opt):
 		pack := s.newPackSink(opt.size)
@@ -2324,8 +2405,18 @@ func (s *Store) ingestStream(r io.Reader, withMD5 bool, opt ingestOptions) (inge
 		if opt.known != nil {
 			sum, verified = opt.known(res.size, int64(len(chunk)))
 		}
+		objWritten := false
 		if !verified {
-			sum = sha256.Sum256(chunk)
+			if res.size == 0 {
+				// The object digest has consumed exactly the first chunk, so its
+				// current state, finalised, is that chunk's SHA-256 (Sum does not
+				// change the state): one pass over these bytes, not two.
+				objSum.Write(chunk)
+				objSum.Sum(sum[:0])
+				objWritten = true
+			} else {
+				sum = sha256.Sum256(chunk)
+			}
 		}
 		if !verified || !s.knownPresent(sum, len(chunk)) {
 			if err := sink.Put(sum, chunk); err != nil {
@@ -2334,7 +2425,9 @@ func (s *Store) ingestStream(r io.Reader, withMD5 bool, opt ingestOptions) (inge
 		}
 		res.chunks = append(res.chunks, chunkRef{SHA256: hex.EncodeToString(sum[:]), Length: int64(len(chunk))})
 		res.size += int64(len(chunk))
-		objSum.Write(chunk)
+		if !objWritten {
+			objSum.Write(chunk)
+		}
 		if etagSum != nil {
 			etagSum.Write(chunk)
 		}
@@ -2342,6 +2435,9 @@ func (s *Store) ingestStream(r io.Reader, withMD5 bool, opt ingestOptions) (inge
 	objSum.Sum(res.objSHA256[:0])
 	if opt.expected != nil && (res.size != opt.expected.Size || res.objSHA256 != opt.expected.SHA) {
 		return ingestResult{}, errAuthMismatch
+	}
+	if ss, ok := sink.(*segSink); ok {
+		ss.free() // every chunk deduplicated: nothing reads the views
 	}
 	if etagSum != nil {
 		etagSum.Sum(res.etagMD5[:0])
@@ -15228,7 +15324,10 @@ type segSink struct {
 	recs  []segRecord
 	seen  map[[32]byte]struct{}
 	bytes int
-	keep  bool // Put's chunks are immutable for the sink's life: keep, not copy
+	// own, when set, is the owned chunker whose views Put receives: they are
+	// kept, not copied, and its buffers go back to the pool once the last
+	// commit or Abort has finished with them (free).
+	own *cdcChunker
 }
 
 func (s *Store) newSegSink() *segSink {
@@ -15252,7 +15351,7 @@ func (k *segSink) Put(sum [32]byte, chunk []byte) error {
 		return fmt.Errorf("request body exceeds its declared size by more than %d bytes", segSinkMaxBytes)
 	}
 	k.seen[sum] = struct{}{}
-	if !k.keep {
+	if k.own == nil {
 		chunk = append([]byte(nil), chunk...)
 	}
 	k.recs = append(k.recs, segRecord{sum: sum, data: chunk})
@@ -15265,17 +15364,42 @@ func (k *segSink) Put(sum [32]byte, chunk []byte) error {
 func (k *segSink) Flush() error {
 	recs := k.recs
 	k.recs, k.bytes = nil, 0
-	return k.s.segs.commit(recs)
+	err := k.s.segs.commit(recs)
+	k.free()
+	return err
 }
 
-func (k *segSink) Abort() { k.recs, k.bytes = nil, 0 }
+func (k *segSink) Abort() {
+	k.recs, k.bytes = nil, 0
+	k.free()
+}
 
 // commitWith writes the pending chunks together with extra records (the
 // manifest) in one group commit.
 func (k *segSink) commitWith(extra ...segRecord) error {
 	recs := append(k.recs, extra...)
 	k.recs, k.bytes = nil, 0
-	return k.s.segs.commit(recs)
+	err := k.s.segs.commit(recs)
+	k.free()
+	return err
+}
+
+// free recycles the owned chunk buffers. segMgr.commit has copied every record
+// into its batch buffer before any member returns, so after the sink's last
+// commit (or with no record pending) no reader of the views remains.
+func (k *segSink) free() {
+	if c := k.own; c != nil && len(k.recs) == 0 {
+		k.own = nil
+		c.release()
+	}
+}
+
+// disown hands the pending records, views included, to the caller; the owned
+// buffers are then left to the collector instead of being recycled.
+func (k *segSink) disown() []segRecord {
+	recs := k.recs
+	k.recs, k.bytes, k.own = nil, 0, nil
+	return recs
 }
 
 // =============================================================================
@@ -15532,8 +15656,7 @@ func (s *Store) prepareDeferred(man manifestV1, ing *ingestResult) (id string, s
 	if ing != nil {
 		if ss := ing.seg; ss != nil {
 			ing.seg, ing.finish = nil, nil
-			recs = append(recs, ss.recs...)
-			ss.recs, ss.bytes = nil, 0
+			recs = append(recs, ss.disown()...)
 		} else if err := ing.finishIngest(); err != nil {
 			return "", sum, nil, false, err
 		}
@@ -19348,6 +19471,7 @@ type multipartUpload struct {
 }
 
 type Store struct {
+	chunksDir             string      // filepath.Join(root, "chunks"); "" when not set at open
 	locatorFromGeneration atomic.Bool // a destructive pass first reloads authoritative pack indexes
 	writeBinaryManifests  bool
 	writeMetadataPages    bool
@@ -19721,13 +19845,14 @@ func openStoreLocked(root string, ownSegments, useCheckpoint, locatorCache, loca
 
 	journalPath := filepath.Join(root, "journal", "visibility.log")
 	s := &Store{
-		root:    root,
-		format:  format,
-		buckets: map[string]*bucketEntry{},
-		uploads: map[string]*multipartUpload{},
-		mcache:  newManifestCache(manifestCacheBytes()),
-		ccache:  newChunkCache(chunkCacheBytes()),
-		xdprogs: newXDProgCache(xdProgCacheBytes()),
+		root:      root,
+		chunksDir: filepath.Join(root, "chunks"),
+		format:    format,
+		buckets:   map[string]*bucketEntry{},
+		uploads:   map[string]*multipartUpload{},
+		mcache:    newManifestCache(manifestCacheBytes()),
+		ccache:    newChunkCache(chunkCacheBytes()),
+		xdprogs:   newXDProgCache(xdProgCacheBytes()),
 	}
 	s.space.floor = -1
 	s.ns.init()
