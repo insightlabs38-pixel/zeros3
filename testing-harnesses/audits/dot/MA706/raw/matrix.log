@@ -1,0 +1,10 @@
+=== RUN   TestMA706ConcurrentFailedDeletes
+2026/12/09 15:24:13 zeros3: released the 2097152-byte space ballast: a delete met a full filesystem
+    ma706_test.go:95: signed responses 204/507, faulted journal writes 2, one failed delete retained
+--- PASS: TestMA706ConcurrentFailedDeletes (0.04s)
+=== RUN   TestMA706ConcurrentFailedDeletes
+2026/12/09 15:24:13 zeros3: released the 2097152-byte space ballast: a delete met a full filesystem
+    ma706_test.go:95: signed responses 204/507, faulted journal writes 2, one failed delete retained
+--- PASS: TestMA706ConcurrentFailedDeletes (0.04s)
+PASS
+ok  	zeros3	0.094s
