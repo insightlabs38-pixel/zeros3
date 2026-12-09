@@ -3486,8 +3486,9 @@ func (d *packDigestSet) check(n int, sum func(i int) *[32]byte) error {
 }
 
 // scanPackLayout validates a pack's header, footer and index, calling visit
-// for each index entry in order once the entry itself is valid; visit adds
-// the checks that need the earlier entries (a repeated digest). start, when
+// for each index entry in order once the entry itself is valid; the caller
+// adds the check that needs the earlier entries (a repeated digest, with
+// packDigestSet). start, when
 // set, is called with the record count before the first entry. br, when set,
 // is reused to read the index. Every structural rule of the pack format is
 // here, so a lean open and a full load agree on which packs are valid.
@@ -4512,10 +4513,12 @@ type locRec struct {
 
 const _ = uint(1<<24 - 1 - maxPackedChunkBytes)
 
-func mkLocRec(e *packEntry, pack uint32, t tier) locRec {
-	return locRec{sum: e.sha, pack: uint32(t)<<packIdxBits | pack, stored: e.stored, lc: e.logical | uint32(e.codec)<<24, offLo: uint32(e.off), offHi: uint32(e.off >> 32)}
+func mkLocRec(e *packEntry, pack uint32, t tier) (r locRec) {
+	r.set(e, pack, t)
+	return r
 }
 
+// set makes r the record of index entry e of pack (tier t), in place.
 func (r *locRec) set(e *packEntry, pack uint32, t tier) {
 	r.sum = e.sha
 	r.pack = uint32(t)<<packIdxBits | pack
@@ -102653,7 +102656,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "3eef328667bd2e00529a7b2e41179f2769c567bd9f82fce31e3d1b3dc438e6c6"
+const rgProducerSource = "a86371a8dc69159f86f04d135e809864a55ace88afcecaba4aa4da0c7a7c5b56"
 
 // END rgProducerSource
 

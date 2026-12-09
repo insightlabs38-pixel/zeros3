@@ -8,8 +8,10 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"runtime/metrics"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -175,15 +177,32 @@ func TestDF62Native(t *testing.T) {
 	mustOK(t, err)
 	cpu, wall := df61CPU()-c0, time.Since(w0)
 	reps := 1
+	var peak atomic.Uint64 // heap object bytes (live and not yet collected), sampled
 	if mode == "reload" {
 		reps = 10
 		runtime.GC()
 		runtime.ReadMemStats(&ms0)
+		done := make(chan struct{})
+		go func() {
+			sample := []metrics.Sample{{Name: "/memory/classes/heap/objects:bytes"}}
+			for {
+				select {
+				case <-done:
+					return
+				case <-time.After(100 * time.Microsecond):
+				}
+				metrics.Read(sample)
+				if v := sample[0].Value.Uint64(); v > peak.Load() {
+					peak.Store(v)
+				}
+			}
+		}()
 		c0, w0 = df61CPU(), time.Now()
 		for range reps {
 			mustOK(t, s.reloadPacks())
 		}
 		cpu, wall = df61CPU()-c0, time.Since(w0)
+		close(done)
 	}
 	runtime.ReadMemStats(&ms1)
 	_, records, _ := s.packTotals()
@@ -197,9 +216,9 @@ func TestDF62Native(t *testing.T) {
 			hwm = strings.Join(strings.Fields(l)[1:], "")
 		}
 	}
-	t.Logf("DF62NATIVE mode=%s records=%d cpu_us=%d wall_us=%d alloc_B=%d mallocs=%d heap_after_gc_B=%d vmhwm=%s",
+	t.Logf("DF62NATIVE mode=%s records=%d cpu_us=%d wall_us=%d alloc_B=%d mallocs=%d heap_peak_B=%d heap_after_gc_B=%d vmhwm=%s",
 		mode, records, cpu.Microseconds()/int64(reps), wall.Microseconds()/int64(reps),
-		(ms1.TotalAlloc-ms0.TotalAlloc)/uint64(reps), (ms1.Mallocs-ms0.Mallocs)/uint64(reps), ms2.HeapAlloc, hwm)
+		(ms1.TotalAlloc-ms0.TotalAlloc)/uint64(reps), (ms1.Mallocs-ms0.Mallocs)/uint64(reps), peak.Load(), ms2.HeapAlloc, hwm)
 	mustOK(t, s.Close())
 }
 
