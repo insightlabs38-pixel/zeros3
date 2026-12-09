@@ -250,3 +250,6 @@
 *	TestDF32Profile	set ZEROS3_DF32_PROFILE_STORE to a scratch store	ZEROS3_DF32_PROFILE_ARGS,ZEROS3_DF32_PROFILE_OUT,ZEROS3_DF32_PROFILE_STORE (zeros3_df32_test.go)
 *	TestDF39IntegratedProfile	set ZEROS3_DF39_PROFILE=seed[,scale] for the integrated profile	ZEROS3_DF39_PROFILE (zeros3_df39_test.go)
 *	TestDF40IntegratedProfile	set DF40_PROFILE to an input for the integrated A/B profile	DF40_PROFILE,DF40_PROFILE_SEED,DF40_PROFILE_OUT,DF40_PROFILE_DIR (zeros3_df40_profile_test.go)
+*	TestDF58InflightMemory	DF58_INFLIGHT unset	DF58_INFLIGHT (zeros3_df58_bench_test.go)
+*	TestDF58BoundaryDigest	DF58_DIGEST unset	DF58_DIGEST (zeros3_df58_bench_test.go)
+*	TestDF59Memory	DF59_MEMORY unset	DF59_MEMORY (zeros3_df59_bench_test.go)

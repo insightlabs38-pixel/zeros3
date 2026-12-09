@@ -121,7 +121,7 @@ func TestDF59IngestDigests(t *testing.T) {
 func TestDF59SegBuffersRecycledAfterCommit(t *testing.T) {
 	s, _ := newBucketStore(t)
 	if !s.segFor(ingestOptions{size: 64 << 10}) {
-		t.Skip("segments disabled")
+		t.Fatal("small objects do not use segments on a default store")
 	}
 	const size = 64 << 10
 	base := df57Body(5959, size)

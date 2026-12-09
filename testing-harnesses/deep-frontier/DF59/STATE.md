@@ -4,4 +4,4 @@
 - Source: research/next da792220 (DF58 close: DF58_COMPLETE)
 - Lease-until: 2026-12-09T10:06:46Z
 - Status: active
-- Checkpoint: final engine candidate; confirmation, A/A, DF56 panel receipts; qualification next
+- Checkpoint: README drafted; strict root-qualify running on final engine 379fdd27; authority lanes next
