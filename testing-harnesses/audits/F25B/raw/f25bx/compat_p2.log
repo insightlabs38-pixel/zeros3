@@ -1,0 +1,77 @@
+=== RUN   TestF25BXOldBuildsRefuseZMF3Store
+    zeros3_f25bx_compat_test.go:199: mixed: format 11 features [packhdr2 manifestbin journalcompact manifestbin3]
+    zeros3_f25bx_compat_test.go:199: zmf3: format 11 features [packhdr2 manifestbin manifestbin3 journalcompact]
+    zeros3_f25bx_compat_test.go:199: packed: format 11 features [packhdr2 manifestbin journalcompact manifestbin3]
+    zeros3_f25bx_compat_test.go:199: control: format 11 features [packhdr2 manifestbin journalcompact]
+    zeros3_f25bx_compat_test.go:372: B8 refused:feature:packhdr2              75
+    zeros3_f25bx_compat_test.go:372: B8 refused:pack-format                   1
+    zeros3_f25bx_compat_test.go:372: B8 usage                                 48
+    zeros3_f25bx_compat_test.go:372: DF29 offline-tool,fence-kept,reads-exact 3
+    zeros3_f25bx_compat_test.go:372: DF29 offline-tool:changed,fence-kept,reads-exact 3
+    zeros3_f25bx_compat_test.go:372: DF29 offline-tool:changed,fence-kept,reads-exact-but-1-dropped-by-salvage 3
+    zeros3_f25bx_compat_test.go:372: DF29 refused:feature:packhdr2            105
+    zeros3_f25bx_compat_test.go:372: DF29 refused:pack-format                 1
+    zeros3_f25bx_compat_test.go:372: DF29 usage                               9
+    zeros3_f25bx_compat_test.go:372: DF39 offline-tool,fence-kept,reads-exact 3
+    zeros3_f25bx_compat_test.go:372: DF39 offline-tool:changed,fence-kept,reads-exact 3
+    zeros3_f25bx_compat_test.go:372: DF39 offline-tool:changed,fence-kept,reads-exact-but-1-dropped-by-salvage 3
+    zeros3_f25bx_compat_test.go:372: DF39 refused:feature:packhdr2            105
+    zeros3_f25bx_compat_test.go:372: DF39 refused:pack-format                 1
+    zeros3_f25bx_compat_test.go:372: DF39 usage                               9
+    zeros3_f25bx_compat_test.go:372: DF51 offline-tool,fence-kept,reads-exact 3
+    zeros3_f25bx_compat_test.go:372: DF51 offline-tool:changed,fence-kept,reads-exact 6
+    zeros3_f25bx_compat_test.go:372: DF51 offline-tool:changed,fence-kept,reads-exact-but-1-dropped-by-salvage 3
+    zeros3_f25bx_compat_test.go:372: DF51 refused:feature:packhdr2            111
+    zeros3_f25bx_compat_test.go:372: DF51 refused:pack-format                 1
+    zeros3_f25bx_compat_test.go:372: DF52 offline-tool,fence-kept,reads-exact 4
+    zeros3_f25bx_compat_test.go:372: DF52 offline-tool:changed,fence-kept,reads-exact 6
+    zeros3_f25bx_compat_test.go:372: DF52 offline-tool:changed,fence-kept,reads-exact-but-1-dropped-by-salvage 3
+    zeros3_f25bx_compat_test.go:372: DF52 refused:manifestbin3                111
+    zeros3_f25bx_compat_test.go:372: DF57 offline-tool,fence-kept,reads-exact 4
+    zeros3_f25bx_compat_test.go:372: DF57 offline-tool:changed,fence-kept,reads-exact 6
+    zeros3_f25bx_compat_test.go:372: DF57 offline-tool:changed,fence-kept,reads-exact-but-1-dropped-by-salvage 3
+    zeros3_f25bx_compat_test.go:372: DF57 refused:manifestbin3                111
+    zeros3_f25bx_compat_test.go:372: DF58 offline-tool,fence-kept,reads-exact 4
+    zeros3_f25bx_compat_test.go:372: DF58 offline-tool:changed,fence-kept,reads-exact 6
+    zeros3_f25bx_compat_test.go:372: DF58 offline-tool:changed,fence-kept,reads-exact-but-1-dropped-by-salvage 3
+    zeros3_f25bx_compat_test.go:372: DF58 refused:manifestbin3                111
+    zeros3_f25bx_compat_test.go:372: T1 refused:feature:packhdr2              72
+    zeros3_f25bx_compat_test.go:372: T1 usage                                 52
+    zeros3_f25bx_compat_test.go:372: Z4-C1 refused:feature:packhdr2           72
+    zeros3_f25bx_compat_test.go:372: Z4-C1 usage                              52
+    zeros3_f25bx_compat_test.go:372: Z4-P3 refused:journal-replay-failed      63
+    zeros3_f25bx_compat_test.go:372: Z4-P3 usage                              61
+    zeros3_f25bx_compat_test.go:372: Z4-P7 refused:journal-replay-failed      63
+    zeros3_f25bx_compat_test.go:372: Z4-P7 usage                              61
+    zeros3_f25bx_compat_test.go:372: ZW2-B1 refused:feature:packhdr2          75
+    zeros3_f25bx_compat_test.go:372: ZW2-B1 refused:pack-format               1
+    zeros3_f25bx_compat_test.go:372: ZW2-B1 usage                             48
+--- PASS: TestF25BXOldBuildsRefuseZMF3Store (9.42s)
+=== RUN   TestF25BXControlZMF2StoreOpensInDF58
+--- PASS: TestF25BXControlZMF2StoreOpensInDF58 (0.08s)
+=== RUN   TestF25BXBundleToOldBuilds
+    zeros3_f25bx_compat_test.go:421: bundle 808838 bytes, 7 objects, ZMF3 magics in file 7, ZMF2 0
+    zeros3_f25bx_compat_test.go:483: map[build:DF58 commit:da792220 existing_unchanged:true import:zeros3: bundle import failed: bundle is invalid: manifest 01a25c4d-674a-746c-babb-6e16f5fcbaa8 is malformed: invalid character 'Z' looking for beginning of value import_exit:1 import_into_existing:zeros3: bundle import failed: bundle is invalid: manifest 01a25c4d-674a-746c-babb-6e16f5fcbaa8 is malformed: invalid character 'Z' looking for beginning of value import_into_existing_exit:1 inspect:bundle parsed (format v1) inspect_exit:0]
+    zeros3_f25bx_compat_test.go:483: map[build:DF57 commit:6b7c494c existing_unchanged:true import:zeros3: bundle import failed: bundle is invalid: manifest 01a25c4d-674a-746c-babb-6e16f5fcbaa8 is malformed: invalid character 'Z' looking for beginning of value import_exit:1 import_into_existing:zeros3: bundle import failed: bundle is invalid: manifest 01a25c4d-674a-746c-babb-6e16f5fcbaa8 is malformed: invalid character 'Z' looking for beginning of value import_into_existing_exit:1 inspect:bundle parsed (format v1) inspect_exit:0]
+    zeros3_f25bx_compat_test.go:483: map[build:DF52 commit:804fa8ab existing_unchanged:true import:zeros3: bundle import failed: bundle is invalid: manifest 01a25c4d-674a-746c-babb-6e16f5fcbaa8 is malformed: invalid character 'Z' looking for beginning of value import_exit:1 import_into_existing:zeros3: bundle import failed: bundle is invalid: manifest 01a25c4d-674a-746c-babb-6e16f5fcbaa8 is malformed: invalid character 'Z' looking for beginning of value import_into_existing_exit:1 inspect:bundle parsed (format v1) inspect_exit:0]
+    zeros3_f25bx_compat_test.go:483: map[build:DF51 commit:e4958a4f import:zeros3: bundle import failed: bundle is invalid: manifest 01a25c4d-674a-746c-babb-6e16f5fcbaa8 is malformed: invalid character 'Z' looking for beginning of value import_exit:1 import_into_existing:skipped: this build cannot open the ZMF2 control store inspect:bundle parsed (format v1) inspect_exit:0]
+    zeros3_f25bx_compat_test.go:483: map[build:DF39 commit:a87a40f2 import:zeros3: bundle import failed: bundle is invalid: manifest 01a25c4d-674a-746c-babb-6e16f5fcbaa8 is malformed: invalid character 'Z' looking for beginning of value import_exit:1 import_into_existing:skipped: this build cannot open the ZMF2 control store inspect:bundle parsed (format v1) inspect_exit:0]
+    zeros3_f25bx_compat_test.go:483: map[build:DF29 commit:89cf2f4a import:zeros3: bundle import failed: bundle is invalid: manifest 01a25c4d-674a-746c-babb-6e16f5fcbaa8 is malformed: invalid character 'Z' looking for beginning of value import_exit:1 import_into_existing:skipped: this build cannot open the ZMF2 control store inspect:bundle parsed (format v1) inspect_exit:0]
+    zeros3_f25bx_compat_test.go:483: map[build:B8 commit:1e261c29 import:zeros3: bundle import failed: bundle is invalid: manifest 01a25c4d-674a-746c-babb-6e16f5fcbaa8 is malformed: invalid character 'Z' looking for beginning of value import_exit:1 import_into_existing:skipped: this build cannot open the ZMF2 control store inspect:bundle parsed (format v1) inspect_exit:0]
+    zeros3_f25bx_compat_test.go:483: map[build:ZW2-B1 commit:b2cde270 import:zeros3: bundle import failed: bundle is invalid: manifest 01a25c4d-674a-746c-babb-6e16f5fcbaa8 is malformed: invalid character 'Z' looking for beginning of value import_exit:1 import_into_existing:skipped: this build cannot open the ZMF2 control store inspect:bundle parsed (format v1) inspect_exit:0]
+    zeros3_f25bx_compat_test.go:483: map[build:T1 commit:d0391eb2 import:zeros3: bundle import failed: bundle is invalid: manifest 01a25c4d-674a-746c-babb-6e16f5fcbaa8 is malformed: invalid character 'Z' looking for beginning of value import_exit:1 import_into_existing:skipped: this build cannot open the ZMF2 control store inspect:bundle parsed (format v1) inspect_exit:0]
+    zeros3_f25bx_compat_test.go:483: map[build:Z4-C1 commit:b1d5e555 import:zeros3: bundle import failed: bundle is invalid: manifest 01a25c4d-674a-746c-babb-6e16f5fcbaa8 is malformed: invalid character 'Z' looking for beginning of value import_exit:1 import_into_existing:skipped: this build cannot open the ZMF2 control store inspect:bundle parsed (format v1) inspect_exit:0]
+    zeros3_f25bx_compat_test.go:483: map[build:Z4-P7 commit:dfbbc8b9 import:zeros3: bundle import failed: bundle is invalid: manifest 01a25c4d-674a-746c-babb-6e16f5fcbaa8 is malformed: invalid character 'Z' looking for beginning of value import_exit:1 import_into_existing:skipped: this build cannot open the ZMF2 control store inspect:bundle parsed (format v1) inspect_exit:0]
+    zeros3_f25bx_compat_test.go:483: map[build:Z4-P3 commit:68b25937 import:zeros3: bundle import failed: bundle is invalid: manifest 01a25c4d-674a-746c-babb-6e16f5fcbaa8 is malformed: invalid character 'Z' looking for beginning of value import_exit:1 import_into_existing:skipped: this build cannot open the ZMF2 control store inspect:bundle parsed (format v1) inspect_exit:0]
+--- PASS: TestF25BXBundleToOldBuilds (0.37s)
+=== RUN   TestF25BXReplicateToOldDestination
+    zeros3_f25bx_compat_test.go:610: map[build:DF58 commit:da792220 dest_features:[packhdr2 manifestbin journalcompact] exact:7 objects:7 old_verify_deep:ZeroS3 verify (deep) old_verify_deep_exit:0]
+    zeros3_f25bx_compat_test.go:610: map[build:DF57 commit:6b7c494c dest_features:[packhdr2 manifestbin journalcompact] exact:7 objects:7 old_verify_deep:ZeroS3 verify (deep) old_verify_deep_exit:0]
+    zeros3_f25bx_compat_test.go:610: map[build:DF52 commit:804fa8ab dest_features:[packhdr2 manifestbin journalcompact] exact:7 objects:7 old_verify_deep:ZeroS3 verify (deep) old_verify_deep_exit:0]
+    zeros3_f25bx_compat_test.go:610: map[build:DF51 commit:e4958a4f dest_features:[manifestbin journalcompact] exact:7 objects:7 old_verify_deep:ZeroS3 verify (deep) old_verify_deep_exit:0]
+--- PASS: TestF25BXReplicateToOldDestination (0.48s)
+=== RUN   TestF25BXKeepStores
+    zeros3_f25bx_compat_test.go:621: F25BX_KEEP not set
+--- SKIP: TestF25BXKeepStores (0.00s)
+PASS
+ok  	zeros3	10.347s

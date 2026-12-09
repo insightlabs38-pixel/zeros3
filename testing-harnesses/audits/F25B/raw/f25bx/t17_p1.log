@@ -1,0 +1,74 @@
+# tree=p1 commit=da792220ec1425b42bd2203f9610422e2a2f6865 zeros3.go=c7cfe8cedef8b7bb2c7769ccac4f31f9ef54d7e7d037ec9869968b1a809429ff go version go1.27.5 linux/amd64 2026-12-09T19:20:59Z
+=== RUN   TestAuthorityOldBinaryRefusesAndLeavesStoreUntouched
+--- PASS: TestAuthorityOldBinaryRefusesAndLeavesStoreUntouched (0.32s)
+=== RUN   TestAuthorityBundleExportToOldBinary
+    zeros3_authority_test.go:1173: bundle 3787006 bytes for 4 objects
+--- PASS: TestAuthorityBundleExportToOldBinary (0.40s)
+=== RUN   TestAuthorityClosureSyncReplication
+    zeros3_authority_test.go:1376: native upload 15968 bytes, missing CDC payload 1001856
+--- PASS: TestAuthorityClosureSyncReplication (0.37s)
+=== RUN   TestAuthorityReplicationToNewAndOldDestinations
+--- PASS: TestAuthorityReplicationToNewAndOldDestinations (0.59s)
+=== RUN   TestAuthorityRevertAllLowersFloorAndOldBinaryReopens
+--- PASS: TestAuthorityRevertAllLowersFloorAndOldBinaryReopens (0.59s)
+=== RUN   TestAuthorityHardCodecsFeatureLifecycle
+--- PASS: TestAuthorityHardCodecsFeatureLifecycle (0.67s)
+=== RUN   TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds
+=== RUN   TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds/hardstream
+=== RUN   TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds/zn7iq3s
+=== RUN   TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds/zw2
+=== RUN   TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds/zw3
+=== RUN   TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds/cxseek
+--- PASS: TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds (9.06s)
+    --- PASS: TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds/hardstream (0.60s)
+    --- PASS: TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds/zn7iq3s (7.06s)
+    --- PASS: TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds/zw2 (0.37s)
+    --- PASS: TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds/zw3 (0.38s)
+    --- PASS: TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds/cxseek (0.62s)
+=== RUN   TestB10IncumbentNoWorse
+    zeros3_b10_test.go:990: identical-jar/archive: objective 470831 -> 470831
+    zeros3_b10_test.go:990: identical-jar/mixed: objective 512093 -> 512093
+    zeros3_b10_test.go:990: small/archive: objective 778154 -> 626705
+    zeros3_b10_test.go:990: small/mixed: objective 1057719 -> 1057719
+--- PASS: TestB10IncumbentNoWorse (8.37s)
+=== RUN   TestB9OldBinaryRefuses
+--- PASS: TestB9OldBinaryRefuses (0.09s)
+=== RUN   TestDF2CompactBasis
+--- PASS: TestDF2CompactBasis (0.01s)
+=== RUN   TestDF2CompactAuthorityEdges
+DF2RELATIVE {"estimated_program_payload_change":-5,"family":"qualification","mode":2,"oversized_frames_rescued":0,"target":"target"}
+DF2BASIS {"coalesced_regions":1,"compact_bytes":119,"compacted":true,"coverage_bytes":101,"family":"qualification","recipe_bytes":2163,"source_bytes":4451,"target":"target"}
+--- PASS: TestDF2CompactAuthorityEdges (0.10s)
+=== RUN   TestDF40Compat
+=== RUN   TestDF40Compat/fresh-no-puts
+=== RUN   TestDF40Compat/compact
+=== RUN   TestDF40Compat/compact-sealed
+=== RUN   TestDF40Compat/json-sealed
+=== RUN   TestDF40Compat/off
+--- PASS: TestDF40Compat (0.34s)
+    --- PASS: TestDF40Compat/fresh-no-puts (0.02s)
+    --- PASS: TestDF40Compat/compact (0.06s)
+    --- PASS: TestDF40Compat/compact-sealed (0.06s)
+    --- PASS: TestDF40Compat/json-sealed (0.08s)
+    --- PASS: TestDF40Compat/off (0.07s)
+=== RUN   TestDF40PrefeatureBinaryManifests
+--- PASS: TestDF40PrefeatureBinaryManifests (0.05s)
+=== RUN   TestDF52OldBuildRefuses
+--- PASS: TestDF52OldBuildRefuses (0.18s)
+=== RUN   TestFB02_PeerResponsesAreBounded
+=== RUN   TestFB02_PeerResponsesAreBounded/declared-length-refused-before-reading
+=== RUN   TestFB02_PeerResponsesAreBounded/endless-stream-stops-at-limit
+=== RUN   TestFB02_PeerResponsesAreBounded/chunk-fetch-bound-is-one-chunk
+=== RUN   TestFB02_PeerResponsesAreBounded/limit-is-inclusive
+--- PASS: TestFB02_PeerResponsesAreBounded (0.40s)
+    --- PASS: TestFB02_PeerResponsesAreBounded/declared-length-refused-before-reading (0.00s)
+    --- PASS: TestFB02_PeerResponsesAreBounded/endless-stream-stops-at-limit (0.40s)
+    --- PASS: TestFB02_PeerResponsesAreBounded/chunk-fetch-bound-is-one-chunk (0.00s)
+    --- PASS: TestFB02_PeerResponsesAreBounded/limit-is-inclusive (0.00s)
+=== RUN   TestGF7TranslatedAuthority
+--- PASS: TestGF7TranslatedAuthority (0.10s)
+=== RUN   TestP4_PreP4BinaryUnderstandsDeferredStore
+--- PASS: TestP4_PreP4BinaryUnderstandsDeferredStore (1.74s)
+PASS
+ok  	zeros3	23.391s
+# exit=0 2026-12-09T19:21:53Z

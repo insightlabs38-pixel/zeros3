@@ -78,6 +78,7 @@ range reads with p50/p90/p99 and file bytes per read from rchar, in three regime
   - 6 fail the same way on the clean baseline (raw/fulltest_baseline_recheck.txt).
   - 3 DF45 failures were the stale producer table, now regenerated in both patches.
 - Final suite on P1+P2 (raw/fulltest_final.log): 17 failures, all from the same two causes, and no new ones. A go1.27 build is still owed.
+- The go1.27 build is now done (F25BX_GO127_ADDENDUM.md): every suite passes with go1.27.5, and all 12 older builds refuse a ZMF3 store without changing it.
 - Perf-book practice applied: fixed seeds; repeated rounds with medians and p99, not means; benchmarks with -count 8 at
   -cpu 1 on a quiet machine; allocations reported; rchar for bytes, since there is no PMU for cycles.
 

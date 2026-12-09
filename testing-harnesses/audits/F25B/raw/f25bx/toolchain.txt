@@ -1,0 +1,14 @@
+# Go toolchain used by the F25B addendum (F25BX), 2026-12-09
+go.mod at da792220: go 1.27.0 (no toolchain line, no requirements)
+direct archive https://go.dev/dl/go1.27.5.linux-amd64.tar.gz -> dl.google.com refused by this host's egress proxy (HTTP 403); not used
+downloaded instead with Go's own toolchain mechanism from proxy.golang.org, checked against sum.golang.org by the go command:
+  cmd: GOMODCACHE=<dir> GOTOOLCHAIN=go1.27.5 go version   (bootstrap: local go1.24.7)
+  module: golang.org/toolchain v0.0.1-go1.27.5.linux-amd64
+  ziphash: h1:sPYjVmg/vHAi/rEghTfQ5CSKqd8QbAv6L5gH4KGPkms=
+  zip sha256: 4759eb3a2fe575e774414e1d470f4ba6306dabcd41721064d788ef09836a1476
+  sum.golang.org lookup: golang.org/toolchain v0.0.1-go1.27.5.linux-amd64 h1:sPYjVmg/vHAi/rEghTfQ5CSKqd8QbAv6L5gH4KGPkms=
+  go.dev/dl lists go1.27.5 (stable) as the newest 1.27 release; 1.27.5 was chosen as the current patch of the version go.mod names
+build env: GOROOT=<toolchain> GOTOOLCHAIN=local GOPROXY=off CGO_ENABLED=0 GOFLAGS= ZEROS3_BINCACHE=<dir>
+no uuid stand-in and no go.mod edit: the go1.27.5 std package uuid is used as is
+go version: go version go1.27.5 linux/amd64
+host: 4 vCPU, Intel(R) Xeon(R) Processor @ 2.10GHz, 15 GiB, kernel 6.18.44-fc-v1422

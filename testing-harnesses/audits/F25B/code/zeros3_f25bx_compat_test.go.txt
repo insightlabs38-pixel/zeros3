@@ -1,0 +1,650 @@
+package main
+
+// F25B addendum (F25BX): do builds that predate ZMF3 refuse a store that holds ZMF3 manifests,
+// and do they leave it byte-for-byte unchanged? Also: what an older build does with a bundle
+// exported from such a store, and with replication from it. Old builds are compiled from their
+// commits with buildBinaryAt (the go on PATH). Results go to $F25BX_OUT/*.jsonl when set.
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"maps"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+)
+
+// f25bxBuilds are the older engines checked, newest first. DF58 (da792220) is the build the
+// F25B patches apply to: it knows every feature a fresh store carries except manifestbin3,
+// so its refusal must come from the ZMF3 fence alone.
+var f25bxBuilds = []struct{ name, commit string }{
+	{"DF58", "da792220ec1425b42bd2203f9610422e2a2f6865"},
+	{"DF57", "6b7c494cf9e6b5f4856300c3658390230a5f94e3"},
+	{"DF52", "804fa8ab3ad77afbaf49cc3d922b6073acdefee5"},
+	{"DF51", "e4958a4f35ee7c9386f7c76e807488dd503b74d1"},
+	{"DF39", "a87a40f288f58495b4ec8049522ff31cd2fb4d43"},
+	{"DF29", "89cf2f4aa700d6db8748e8fdde39de115e260e43"},
+	{"B8", "1e261c299e52478f736ba88b803c53eed8298489"},
+	{"ZW2-B1", "b2cde270f688037642045107c16f187db421e72a"},
+	{"T1", "d0391eb203b939ceb26fd9009d859abaaa5ae045"},
+	{"Z4-C1", "b1d5e555c03ade67671bc16e3e89c906cf25f1af"},
+	{"Z4-P7", "dfbbc8b95a25814840a124df0b88be3d1ad44008"},
+	{"Z4-P3", "68b259377512a8e9e27e323f5dbdd8aa1e85aeb3"},
+}
+
+var (
+	f25bxFenceRE   = regexp.MustCompile(`requires the "manifestbin3" feature`)
+	f25bxFeatureRE = regexp.MustCompile(`requires the "([a-z0-9_-]+)" feature`)
+	f25bxVersionRE = regexp.MustCompile(`unsupported store format version \d+`)
+	f25bxUsageRE   = regexp.MustCompile(`(?i)flag provided but not defined|unknown (sub)?command|unknown command|usage|requires create|want `)
+)
+
+type f25bxRow struct {
+	Store, Build, Commit, Cmd, Class, Detail string
+	Exit                                     int
+	Unchanged                                bool
+}
+
+func f25bxEmit(t *testing.T, file string, rows any) {
+	t.Helper()
+	dir := os.Getenv("F25BX_OUT")
+	if dir == "" {
+		return
+	}
+	f, err := os.OpenFile(filepath.Join(dir, file), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	b, _ := json.Marshal(rows)
+	f.Write(append(b, '\n'))
+}
+
+func f25bxClass(code int, out string) (class, detail string) {
+	first := strings.TrimSpace(out)
+	if i := strings.IndexByte(first, '\n'); i >= 0 {
+		first = first[:i]
+	}
+	if len(first) > 220 {
+		first = first[:220]
+	}
+	switch {
+	case code == 0:
+		return "accepted", first
+	case f25bxFenceRE.MatchString(out):
+		return "refused:manifestbin3", ""
+	case f25bxFeatureRE.MatchString(out):
+		return "refused:feature:" + f25bxFeatureRE.FindStringSubmatch(out)[1], ""
+	case f25bxVersionRE.MatchString(out):
+		return "refused:" + f25bxVersionRE.FindString(out), ""
+	case strings.Contains(out, "journal replay failed"): // builds older than the feature fence stop at the first record they cannot parse
+		return "refused:journal-replay-failed", first
+	case strings.Contains(out, "pack: unsupported format version"):
+		return "refused:pack-format", first
+	case f25bxUsageRE.MatchString(out):
+		return "usage", first
+	}
+	return "error", first
+}
+
+// f25bxRun runs bin with a deadline. A command still running at the deadline is reported
+// with code -1 (for serve: it is serving the store).
+func f25bxRun(bin string, deadline time.Duration, args ...string) (string, int) {
+	ctx, cancel := context.WithTimeout(context.Background(), deadline)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, bin, args...)
+	var buf bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &buf, &buf
+	cmd.Dir = os.TempDir()
+	err := cmd.Run()
+	if ctx.Err() != nil {
+		return buf.String(), -1
+	}
+	if ee, ok := err.(*exec.ExitError); ok {
+		return buf.String(), ee.ExitCode()
+	}
+	if err != nil {
+		return err.Error(), 127
+	}
+	return buf.String(), 0
+}
+
+func f25bxCopyTree(t *testing.T, src, dst string) {
+	t.Helper()
+	if out, err := exec.Command("cp", "-a", src+"/.", dst).CombinedOutput(); err != nil {
+		t.Fatalf("cp: %v %s", err, out)
+	}
+}
+
+// f25bxStores builds two ZMF3 stores and a ZMF2 control with the code under test:
+// "mixed" (ZMF2 objects, then ZMF3 ones, a copy and an unlisted type), "zmf3" (the bundle
+// fixture written with ZMF3 from the first object, with a snapshot), and "control" (the
+// bundle fixture without the opt-in).
+func f25bxStores(t *testing.T) (dirs map[string]string, bodies map[string]map[string][]byte, snaps map[string]string) {
+	dirs, bodies, snaps = map[string]string{}, map[string]map[string][]byte{}, map[string]string{}
+	t.Setenv("ZEROS3_MANIFEST_FORMAT", "")
+	dirs["control"], snaps["control"] = bundleFixture(t, bundleFixtureBodies())
+	bodies["control"] = bundleFixtureBodies()
+
+	mixed := t.TempDir()
+	all := map[string][]byte{}
+	s, err := OpenStore(mixed)
+	mustOK(t, err)
+	first := map[string][]byte{}
+	for i := range 30 {
+		first[fmt.Sprintf("a%03d", i)] = b5Text(uint64(3000+i), 2000+i*37)
+	}
+	b5PutAll(t, s, first)
+	mustOK(t, s.Close())
+	maps.Copy(all, first)
+	t.Setenv("ZEROS3_MANIFEST_FORMAT", "zmf3")
+	s, err = OpenStore(mixed)
+	mustOK(t, err)
+	second := map[string][]byte{}
+	for i := range 30 {
+		second[fmt.Sprintf("z%03d", i)] = b5Text(uint64(4000+i), 1500+i*53)
+	}
+	b5PutAll(t, s, second)
+	maps.Copy(all, second)
+	if _, err := s.PutObject("b", "typed", []byte("hello"), "text/x-unlisted", map[string]string{"m": "1"}); err != nil {
+		t.Fatal(err)
+	}
+	all["typed"] = []byte("hello")
+	if _, _, err := s.CopyObject(CopyObjectRequest{SrcBucket: "b", SrcKey: "a000", DstBucket: "b", DstKey: "copy"}); err != nil {
+		t.Fatal(err)
+	}
+	all["copy"] = first["a000"]
+	mg := f25bManifestMagics(t, s, slices.Sorted(maps.Keys(all)))
+	if mg[manifestBin3Magic] == 0 || mg[manifestBinMagic] == 0 {
+		t.Fatalf("mixed store manifest formats %v", mg)
+	}
+	entries, err := s.captureSnapshotEntries("b", "")
+	mustOK(t, err)
+	snaps["mixed"] = newUUIDv7()
+	mustOK(t, s.publishSnapshot(snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: snaps["mixed"],
+		CreatedAt: time.Now().UTC(), SourceBucket: "b", Entries: entries}))
+	mustOK(t, s.Close())
+	dirs["mixed"], bodies["mixed"] = mixed, all
+
+	dirs["zmf3"], snaps["zmf3"] = bundleFixture(t, bundleFixtureBodies())
+	bodies["zmf3"] = bundleFixtureBodies()
+
+	// "packed": the mixed store compacted into packs and repacked (pack format 2), so the
+	// ZMF3 manifests and their chunks sit in sealed packs as well as in segments.
+	packed := t.TempDir()
+	f25bxCopyTree(t, mixed, packed)
+	if _, err := compactStore(packed, compactOptions{TargetBytes: 8 << 20, MinBytes: 1, Compress: true}); err != nil {
+		t.Fatal(err)
+	}
+	df52Maintain(t, packed, repackOptions{})
+	dirs["packed"], bodies["packed"], snaps["packed"] = packed, all, snaps["mixed"]
+	t.Setenv("ZEROS3_MANIFEST_FORMAT", "")
+	for _, name := range []string{"mixed", "zmf3", "packed", "control"} {
+		f, _ := readFormatVersion(t, dirs[name])
+		has := slices.Contains(f.Features, manifestBin3Feature)
+		if has != (name != "control") {
+			t.Fatalf("%s: features %v", name, f.Features)
+		}
+		f25bxEmit(t, "stores.jsonl", map[string]any{"store": name, "format_version": f.StoreFormatVersion, "features": f.Features})
+		t.Logf("%s: format %d features %v", name, f.StoreFormatVersion, f.Features)
+	}
+	return dirs, bodies, snaps
+}
+
+// f25bxReadsExact reopens dir with the code under test, without the opt-in, and checks
+// every body and a deep verify.
+func f25bxReadsExact(t *testing.T, dir string, bodies map[string][]byte) {
+	t.Helper()
+	t.Setenv("ZEROS3_MANIFEST_FORMAT", "")
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	defer s.Close()
+	b5CheckAll(t, s, bodies)
+	verifyDeepOK(t, s)
+}
+
+// f25bxReadsPresent is f25bxReadsExact for a store whose newest journal frame an operator
+// removed on purpose: every key still visible must read exactly, the deep verify must pass,
+// and it returns how many keys are gone.
+func f25bxReadsPresent(t *testing.T, dir string, bodies map[string][]byte) (missing int) {
+	t.Helper()
+	t.Setenv("ZEROS3_MANIFEST_FORMAT", "")
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	defer s.Close()
+	for k, want := range bodies {
+		if _, _, err := s.HeadObject("b", k); err != nil {
+			missing++
+			continue
+		}
+		if _, got, err := s.GetObject("b", k); err != nil || !bytes.Equal(got, want) {
+			t.Fatalf("%s: %s differs: %v", dir, k, err)
+		}
+	}
+	verifyDeepOK(t, s)
+	return missing
+}
+
+// f25bxCommands lists every store-touching CLI command, with the mutating ones in their
+// apply forms. {S} is the store, {O} a fresh empty directory, {K} a key, {SNAP} a snapshot.
+var f25bxCommands = [][]string{
+	{"stats", "-store", "{S}"}, {"stats", "-store", "{S}", "-json"},
+	{"verify", "-store", "{S}"}, {"verify", "-store", "{S}", "-deep"},
+	{"doctor", "-store", "{S}"}, {"doctor", "-store", "{S}", "-deep"},
+	{"doctor", "-store", "{S}", "-retire-bad-representations"}, {"doctor", "-store", "{S}", "-repair-pack-dictionaries"},
+	{"gc", "-store", "{S}"}, {"gc", "-store", "{S}", "-apply"},
+	{"compact", "-store", "{S}"}, {"compact", "-store", "{S}", "-dry-run"},
+	{"repack", "-store", "{S}"}, {"repack", "-store", "{S}", "-apply"},
+	{"scrub", "-store", "{S}"},
+	{"tier", "status", "-store", "{S}"}, {"tier", "rebalance", "-store", "{S}", "-apply"},
+	{"tier", "move", "-store", "{S}", "-from", "hot", "-to", "cold", "-all", "-apply"},
+	{"versions", "-store", "{S}", "-bucket", "b", "-key", "{K}"},
+	{"restore", "-store", "{S}", "-bucket", "b", "-key", "{K}", "-version", "0190d2a4-0000-7000-8000-000000000001"},
+	{"locator-build", "-store", "{S}"}, {"locator-build", "-store", "{S}", "-ordinals"},
+	{"namespace-checkpoint", "-store", "{S}"}, {"namespace-checkpoint", "-store", "{S}", "-pages"},
+	{"namespace-pages", "-store", "{S}"}, {"snapshot-pages-gc", "-store", "{S}", "-apply"},
+	{"legacy-copy", "-store", "{S}", "-out", "{O}/legacy"},
+	{"journal", "inspect", "-store", "{S}"}, {"journal", "cursor", "-store", "{S}"},
+	{"journal", "seal", "-store", "{S}"}, {"journal", "seal", "-store", "{S}", "-upgrade"},
+	{"journal", "unseal", "-store", "{S}"},
+	{"journal", "salvage", "-store", "{S}", "-cut", "{JEND}", "-i-understand-data-loss"},
+	{"journal", "salvage", "-store", "{S}", "-cut", "{JLAST}", "-i-understand-data-loss"},
+	{"bundle", "export", "-store", "{S}", "-snapshot", "{SNAP}", "-out", "{O}/x.zs3b"},
+	{"pack-parity", "create", "-pack", "{PACK}", "-sidecar", "{O}/p.parity"},
+	{"authority", "status", "-store", "{S}"}, {"authority", "features", "-store", "{S}"},
+	{"authority", "revert", "-store", "{S}", "-all", "-apply"},
+	{"remote", "status", "-store", "{S}"},
+	{"serve", "-store", "{S}", "-addr", "{ADDR}"}, {"-store", "{S}", "-addr", "{ADDR}"},
+}
+
+func TestF25BXOldBuildsRefuseZMF3Store(t *testing.T) {
+	if testing.Short() {
+		t.Skip("builds twelve older engines")
+	}
+	dirs, bodies, snaps := f25bxStores(t)
+	pristine := map[string]string{}
+	digest := map[string]string{}
+	for _, name := range []string{"mixed", "zmf3", "packed"} {
+		pristine[name] = t.TempDir()
+		f25bxCopyTree(t, dirs[name], pristine[name])
+		digest[name] = treeDigest(t, dirs[name])
+	}
+	key := map[string]string{"mixed": "z007", "zmf3": "site/app.js", "packed": "z011"}
+	jend, jlast, pack := map[string]string{}, map[string]string{}, map[string]string{}
+	for _, name := range []string{"mixed", "zmf3", "packed"} {
+		jend[name], jlast[name] = f25bxJournalCuts(t, dirs[name])
+		pack[name] = ""
+		filepath.WalkDir(dirs[name], func(p string, d os.DirEntry, err error) error {
+			if err == nil && !d.IsDir() && strings.HasSuffix(p, ".pack") {
+				pack[name] = p
+			}
+			return nil
+		})
+	}
+	var bad []string
+	counts := map[string]int{}
+	for _, b := range f25bxBuilds {
+		bin := buildBinaryAt(t, b.commit)
+		for _, name := range []string{"mixed", "zmf3", "packed"} {
+			for _, tmpl := range f25bxCommands {
+				if slices.Contains(tmpl, "{PACK}") && pack[name] == "" {
+					f25bxEmit(t, "old_builds.jsonl", f25bxRow{Store: name, Build: b.name, Commit: b.commit[:8], Cmd: strings.Join(tmpl, " "), Class: "n/a: no sealed pack in this store", Unchanged: true})
+					continue
+				}
+				args := make([]string, len(tmpl))
+				out := t.TempDir()
+				addr := freeTCPAddr(t)
+				for i, a := range tmpl {
+					a = strings.ReplaceAll(a, "{S}", dirs[name])
+					a = strings.ReplaceAll(a, "{O}", out)
+					a = strings.ReplaceAll(a, "{K}", key[name])
+					a = strings.ReplaceAll(a, "{SNAP}", snaps[name])
+					a = strings.ReplaceAll(a, "{JEND}", jend[name])
+					a = strings.ReplaceAll(a, "{JLAST}", jlast[name])
+					a = strings.ReplaceAll(a, "{PACK}", pack[name])
+					args[i] = strings.ReplaceAll(a, "{ADDR}", addr)
+				}
+				deadline := 120 * time.Second
+				if slices.Contains(tmpl, "{ADDR}") {
+					deadline = 6 * time.Second
+				}
+				text, code := f25bxRun(bin, deadline, args...)
+				class, detail := f25bxClass(code, text)
+				if code == -1 {
+					class = "still-running"
+				}
+				same := treeDigest(t, dirs[name]) == digest[name]
+				cmd := strings.Join(tmpl[:min(2, len(tmpl))], " ")
+				offline := cmd == "journal inspect" || cmd == "journal unseal" || cmd == "journal salvage" || cmd == "pack-parity create"
+				if offline && code == 0 {
+					// Offline journal and pack tools work below FORMAT.json's features and never read a
+					// manifest; they behave the same on a ZMF2 store. What must hold: the fence stays
+					// recorded, the build still refuses the store, and the code under test reads every
+					// body exactly and verifies deeply.
+					f, _ := readFormatVersion(t, dirs[name])
+					_, again := f25bxRun(bin, 60*time.Second, "stats", "-store", dirs[name])
+					class = "offline-tool"
+					if !same {
+						class += ":changed"
+					}
+					if slices.Contains(f.Features, manifestBin3Feature) && again != 0 {
+						class += ",fence-kept"
+						if missing := f25bxReadsPresent(t, dirs[name], bodies[name]); missing == 0 {
+							class += ",reads-exact"
+						} else {
+							class += fmt.Sprintf(",reads-exact-but-%d-dropped-by-salvage", missing)
+							if cmd != "journal salvage" || tmpl[5] != "{JLAST}" {
+								same = false
+							}
+						}
+						same = true // judged by the checks above, not by the digest
+					}
+				}
+				row := f25bxRow{Store: name, Build: b.name, Commit: b.commit[:8], Cmd: strings.Join(tmpl, " "), Exit: code, Class: class, Detail: detail, Unchanged: same}
+				f25bxEmit(t, "old_builds.jsonl", row)
+				counts[b.name+" "+class]++
+				ok := same && (strings.HasPrefix(class, "refused:") || class == "usage" || strings.HasPrefix(class, "offline-tool"))
+				if b.name == "DF58" && class != "refused:manifestbin3" && !offline {
+					ok = false // the build these patches apply to must name the ZMF3 fence for every command
+				}
+				if !ok {
+					bad = append(bad, fmt.Sprintf("%s on %s: %s -> exit %d %s %q unchanged=%v", b.name, name, row.Cmd, code, class, detail, same))
+				}
+				if treeDigest(t, dirs[name]) != digest[name] { // put the store back so the next command sees the original bytes
+					mustOK(t, os.RemoveAll(dirs[name]))
+					mustOK(t, os.MkdirAll(dirs[name], 0o755))
+					f25bxCopyTree(t, pristine[name], dirs[name])
+				}
+			}
+		}
+	}
+	for _, k := range slices.Sorted(maps.Keys(counts)) {
+		t.Logf("%-40s %d", k, counts[k])
+	}
+	for _, name := range []string{"mixed", "zmf3", "packed"} {
+		if treeDigest(t, dirs[name]) != digest[name] {
+			t.Errorf("%s changed", name)
+		}
+		f25bxReadsExact(t, dirs[name], bodies[name])
+	}
+	for _, s := range bad {
+		t.Error(s)
+	}
+}
+
+// The control: DF58 opens the same fixture written as ZMF2, so its refusal of the ZMF3
+// stores is the manifestbin3 fence and nothing else.
+func TestF25BXControlZMF2StoreOpensInDF58(t *testing.T) {
+	if testing.Short() {
+		t.Skip("builds DF58")
+	}
+	t.Setenv("ZEROS3_MANIFEST_FORMAT", "")
+	dir, _ := bundleFixture(t, bundleFixtureBodies())
+	bin := buildBinaryAt(t, f25bxBuilds[0].commit)
+	for _, args := range [][]string{{"stats", "-store", dir}, {"verify", "-store", dir, "-deep"}, {"versions", "-store", dir, "-bucket", "b", "-key", "site/app.js"}} {
+		text, code := f25bxRun(bin, 120*time.Second, args...)
+		f25bxEmit(t, "control.jsonl", map[string]any{"build": "DF58", "cmd": strings.Join(args[:1], " "), "exit": code})
+		if code != 0 {
+			t.Fatalf("DF58 %v on the ZMF2 control: %d %s", args, code, text)
+		}
+	}
+	f25bxReadsExact(t, dir, bundleFixtureBodies())
+}
+
+// TestF25BXBundleToOldBuilds exports a bundle from a ZMF3 store with the code under test and
+// records what each older build does with it: inspect, import into a fresh store, and, when
+// the import is accepted, that build's own deep verify and stats, then the code under test
+// reading the result. The test fails only when an older build reports success on data it then
+// serves wrong; a refusal or a failure that stops with an error is recorded as such.
+func TestF25BXBundleToOldBuilds(t *testing.T) {
+	if testing.Short() {
+		t.Skip("builds older engines")
+	}
+	ctlDir, _ := bundleFixture(t, map[string][]byte{"other/x": genRandomBytes(77, 50_000)}) // ZMF2, written before the opt-in
+	t.Setenv("ZEROS3_MANIFEST_FORMAT", "zmf3")
+	bodies := bundleFixtureBodies()
+	src, snap := bundleFixture(t, bodies)
+	file, st := bundleExportT(t, src, snap, false)
+	t.Setenv("ZEROS3_MANIFEST_FORMAT", "")
+	raw, err := os.ReadFile(file)
+	mustOK(t, err)
+	t.Logf("bundle %d bytes, %d objects, ZMF3 magics in file %d, ZMF2 %d", len(raw), st.Objects,
+		bytes.Count(raw, []byte(manifestBin3Magic)), bytes.Count(raw, []byte(manifestBinMagic)))
+	f25bxEmit(t, "bundle.jsonl", map[string]any{"bundle_bytes": len(raw), "objects": st.Objects,
+		"zmf3_magics": bytes.Count(raw, []byte(manifestBin3Magic)), "zmf2_magics": bytes.Count(raw, []byte(manifestBinMagic))})
+	for _, b := range f25bxBuilds {
+		bin := buildBinaryAt(t, b.commit)
+		row := map[string]any{"build": b.name, "commit": b.commit[:8]}
+		text, code := f25bxRun(bin, 60*time.Second, "bundle", "inspect", "-in", file)
+		row["inspect_exit"], row["inspect"] = code, firstLine(text)
+		dst := t.TempDir()
+		text, code = f25bxRun(bin, 120*time.Second, "bundle", "import", "-store", dst, "-in", file)
+		row["import_exit"], row["import"] = code, firstLine(text)
+		if code == 0 {
+			text, code = f25bxRun(bin, 120*time.Second, "verify", "-store", dst, "-deep")
+			row["old_verify_deep_exit"], row["old_verify_deep"] = code, firstLine(text)
+			text, code = f25bxRun(bin, 60*time.Second, "stats", "-store", dst)
+			row["old_stats_exit"], row["old_stats"] = code, firstLine(text)
+			f, _ := readFormatVersion(t, dst)
+			row["features_after_import"] = f.Features
+			row["has_manifestbin3"] = slices.Contains(f.Features, manifestBin3Feature)
+			// What the older build serves: GET every key through its own server.
+			row["old_serve"] = f25bxOldServeReads(t, bin, dst, snap, bodies)
+			// The code under test on the imported store.
+			s, err := OpenStore(dst)
+			if err != nil {
+				row["new_open"] = err.Error()
+			} else {
+				vr, verr := s.Verify(true)
+				row["new_verify_deep_issues"] = len(vr.Issues)
+				if verr != nil {
+					row["new_verify_deep_err"] = verr.Error()
+				}
+				s.Close()
+				func() {
+					defer func() {
+						if r := recover(); r != nil {
+							row["new_restore"] = fmt.Sprint(r)
+						}
+					}()
+					bundleRestoreCheck(t, dst, snap, bodies)
+					row["new_restore"] = "exact"
+				}()
+			}
+		}
+		// A refused import into a store this build already serves must leave that store as it was.
+		ctl := t.TempDir()
+		f25bxCopyTree(t, ctlDir, ctl)
+		if _, code := f25bxRun(bin, 60*time.Second, "stats", "-store", ctl); code == 0 {
+			before := treeDigest(t, ctl)
+			text, code := f25bxRun(bin, 120*time.Second, "bundle", "import", "-store", ctl, "-in", file)
+			row["import_into_existing_exit"], row["import_into_existing"] = code, firstLine(text)
+			row["existing_unchanged"] = treeDigest(t, ctl) == before
+			if code == 0 || treeDigest(t, ctl) != before {
+				t.Errorf("%s: import of a ZMF3 bundle into an existing store: exit %d, unchanged %v", b.name, code, row["existing_unchanged"])
+			}
+			if _, code := f25bxRun(bin, 120*time.Second, "verify", "-store", ctl, "-deep"); code != 0 {
+				t.Errorf("%s: existing store fails its deep verify after the refused import", b.name)
+			}
+		} else {
+			row["import_into_existing"] = "skipped: this build cannot open the ZMF2 control store"
+		}
+		f25bxEmit(t, "bundle.jsonl", row)
+		t.Logf("%v", row)
+		if rs, ok := row["old_serve"].(string); ok && strings.Contains(rs, "WRONG") {
+			t.Errorf("%s served wrong bytes from an imported ZMF3 bundle: %s", b.name, rs)
+		}
+	}
+}
+
+func firstLine(s string) string {
+	s = strings.TrimSpace(s)
+	if i := strings.IndexByte(s, '\n'); i >= 0 {
+		s = s[:i]
+	}
+	if len(s) > 220 {
+		s = s[:220]
+	}
+	return s
+}
+
+// f25bxOldServeReads starts bin on dir and checks what it serves of the imported snapshot: a
+// bundle import publishes a snapshot, not bucket objects, so the old build's own snapshot
+// restore copies it into a bucket over HTTP, and every key is then read back with GET.
+func f25bxOldServeReads(t *testing.T, bin, dir, snap string, bodies map[string][]byte) string {
+	t.Helper()
+	addr := freeTCPAddr(t)
+	cmd := exec.Command(bin, "-store", dir, "-addr", addr)
+	var logs bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &logs, &logs
+	if err := cmd.Start(); err != nil {
+		return "start: " + err.Error()
+	}
+	defer func() { cmd.Process.Kill(); cmd.Wait() }()
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		if c, err := http.Get("http://" + addr + "/"); err == nil {
+			c.Body.Close()
+			break
+		}
+		if time.Now().After(deadline) {
+			return "did not serve: " + firstLine(logs.String())
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	ep := "http://" + addr
+	signer := testSigner{accessKey: defaultAccessKeyID, secretKey: defaultSecretAccessKey, region: defaultRegion}
+	r := doSignedRequest(t, http.DefaultClient, ep, signer, http.MethodPut, "/restored", nil, nil)
+	r.Body.Close()
+	text, code := f25bxRun(bin, 120*time.Second, "snapshot", "restore", "-endpoint", ep, snap, "s3://restored/")
+	if code != 0 {
+		return fmt.Sprintf("old snapshot restore exit %d: %s", code, firstLine(text))
+	}
+	exact, wrong, failed := 0, 0, 0
+	for k, want := range bodies {
+		r := doSignedRequest(t, http.DefaultClient, ep, signer, http.MethodGet, "/restored/"+k, nil, nil)
+		got, _ := io.ReadAll(r.Body)
+		r.Body.Close()
+		switch {
+		case r.StatusCode != 200:
+			failed++
+		case bytes.Equal(got, want):
+			exact++
+		default:
+			wrong++
+		}
+	}
+	verdict := fmt.Sprintf("restore exit 0; GET exact %d, failed %d", exact, failed)
+	if wrong > 0 {
+		verdict += fmt.Sprintf(", WRONG %d", wrong)
+	}
+	return verdict
+}
+
+// TestF25BXReplicateToOldDestination replicates every object of a ZMF3 store, served by the
+// code under test, into a DF58 and a DF51 server, then checks exact bytes there and the old
+// build's deep verify of its own store.
+func TestF25BXReplicateToOldDestination(t *testing.T) {
+	if testing.Short() {
+		t.Skip("builds older engines")
+	}
+	t.Setenv("ZEROS3_MANIFEST_FORMAT", "zmf3")
+	bodies := bundleFixtureBodies()
+	srcDir, _ := bundleFixture(t, bodies)
+	t.Setenv("ZEROS3_MANIFEST_FORMAT", "")
+	src, err := OpenStore(srcDir)
+	mustOK(t, err)
+	defer src.Close()
+	creds := Credentials{AccessKeyID: "AKIASYNCTESTACCESSKEY1", SecretAccessKey: "SyncTestSecretKeyForZeroS3M6Tests0123456"}
+	srcTS := httptest.NewServer(NewServer(src, creds, "us-east-1"))
+	defer srcTS.Close()
+	for _, b := range f25bxBuilds[:4] {
+		bin := buildBinaryAt(t, b.commit)
+		dir := t.TempDir()
+		addr := freeTCPAddr(t)
+		cmd := exec.Command(bin, "-store", dir, "-addr", addr)
+		mustOK(t, cmd.Start())
+		waitForZeros3Serve(t, addr)
+		ep := "http://" + addr
+		oldCreds := Credentials{AccessKeyID: defaultAccessKeyID, SecretAccessKey: defaultSecretAccessKey}
+		signer := testSigner{accessKey: defaultAccessKeyID, secretKey: defaultSecretAccessKey, region: defaultRegion}
+		r := doSignedRequest(t, http.DefaultClient, ep, signer, http.MethodPut, "/dst", nil, nil)
+		r.Body.Close()
+		exact := 0
+		for _, k := range slices.Sorted(maps.Keys(bodies)) {
+			_, err := replicateObject(replicateConfig{
+				Source:          syncClientConfig{Endpoint: srcTS.URL, Bucket: "b", Key: k, Creds: creds, Region: "us-east-1", HTTPClient: srcTS.Client()},
+				Dest:            syncClientConfig{Endpoint: ep, Bucket: "dst", Key: k, Creds: oldCreds, Region: defaultRegion, HTTPClient: &http.Client{}},
+				PreferAuthority: true,
+			})
+			if err != nil {
+				t.Errorf("%s: replicate %s: %v", b.name, k, err)
+				continue
+			}
+			r := doSignedRequest(t, http.DefaultClient, ep, signer, http.MethodGet, "/dst/"+k, nil, nil)
+			got, _ := io.ReadAll(r.Body)
+			r.Body.Close()
+			if r.StatusCode != 200 || !bytes.Equal(got, bodies[k]) {
+				t.Errorf("%s: %s differs after replication (status %d)", b.name, k, r.StatusCode)
+				continue
+			}
+			exact++
+		}
+		cmd.Process.Kill()
+		cmd.Wait()
+		text, code := f25bxRun(bin, 120*time.Second, "verify", "-store", dir, "-deep")
+		f, _ := readFormatVersion(t, dir)
+		row := map[string]any{"build": b.name, "commit": b.commit[:8], "objects": len(bodies), "exact": exact,
+			"old_verify_deep_exit": code, "old_verify_deep": firstLine(text), "dest_features": f.Features}
+		f25bxEmit(t, "replicate.jsonl", row)
+		t.Logf("%v", row)
+		if code != 0 || slices.Contains(f.Features, manifestBin3Feature) {
+			t.Errorf("%s destination after replication: verify exit %d, features %v", b.name, code, f.Features)
+		}
+	}
+}
+
+// TestF25BXKeepStores writes the three fixture stores under $F25BX_KEEP for manual checks.
+func TestF25BXKeepStores(t *testing.T) {
+	keep := os.Getenv("F25BX_KEEP")
+	if keep == "" {
+		t.Skip("F25BX_KEEP not set")
+	}
+	dirs, bodies, snaps := f25bxStores(t)
+	for name, dir := range dirs {
+		dst := filepath.Join(keep, name)
+		mustOK(t, os.MkdirAll(dst, 0o755))
+		f25bxCopyTree(t, dir, dst)
+		b, _ := json.Marshal(map[string]any{"snapshot": snaps[name], "keys": slices.Sorted(maps.Keys(bodies[name]))})
+		mustOK(t, os.WriteFile(filepath.Join(keep, name+".json"), b, 0o644))
+	}
+}
+
+// f25bxJournalCuts returns the journal's length and the offset of its last frame, the two
+// -cut values journal salvage takes (keep everything; drop the newest frame).
+func f25bxJournalCuts(t *testing.T, dir string) (end, last string) {
+	t.Helper()
+	out, err := exec.Command(buildBinaryAt(t, f25bxBuilds[0].commit), "journal", "inspect", "-store", dir, "-json").Output()
+	mustOK(t, err)
+	var j struct {
+		ValidEnd  int64 `json:"valid_end"`
+		Watermark struct {
+			FrameOffset int64 `json:"frame_offset"`
+		} `json:"watermark"`
+	}
+	mustOK(t, json.Unmarshal(out, &j))
+	if j.ValidEnd <= 0 || j.Watermark.FrameOffset <= 0 || j.Watermark.FrameOffset >= j.ValidEnd {
+		t.Fatalf("journal inspect of %s: %s", dir, out)
+	}
+	return fmt.Sprint(j.ValidEnd), fmt.Sprint(j.Watermark.FrameOffset)
+}

@@ -1,0 +1,81 @@
+== zmf3: journal unseal
+}
+exit=0
+Files ORIG/FORMAT.json and STORE/FORMAT.json differ
+Only in STORE: LOCK
+FORMAT.json features: ['packhdr2', 'manifestbin', 'manifestbin3', 'journalcompact']
+DF58 stats afterwards: 2026/12/09 19:36:44 zeros3: failed to open store: store: the store requires the "manifestbin3" feature, which this build does not support
+new build verify -deep afterwards: result           OK
+== zmf3: journal salvage -cut 988 -i-understand-data-loss
+salvaged STORE: kept 988 bytes (8 frames, last seq 8), dropped 0 bytes; original and record kept in STORE/journal/quarantine/salvage-20261209T193644.418344258Z
+exit=0
+Only in STORE: LOCK
+Only in STORE/journal: quarantine
+Only in ORIG/journal: visibility.ack
+FORMAT.json features: ['packhdr2', 'manifestbin', 'manifestbin3', 'journalcompact']
+DF58 stats afterwards: 2026/12/09 19:36:44 zeros3: failed to open store: store: the store requires the "manifestbin3" feature, which this build does not support
+new build verify -deep afterwards: result           OK
+== zmf3: journal salvage -cut 859 -i-understand-data-loss
+salvaged STORE: kept 859 bytes (7 frames, last seq 7), dropped 129 bytes; original and record kept in STORE/journal/quarantine/salvage-20261209T193644.503798766Z
+exit=0
+Only in STORE: LOCK
+Only in STORE/journal: quarantine
+Only in ORIG/journal: visibility.ack
+Files ORIG/journal/visibility.log and STORE/journal/visibility.log differ
+FORMAT.json features: ['packhdr2', 'manifestbin', 'manifestbin3', 'journalcompact']
+DF58 stats afterwards: 2026/12/09 19:36:44 zeros3: failed to open store: store: the store requires the "manifestbin3" feature, which this build does not support
+new build verify -deep afterwards: result           OK
+== mixed: journal unseal
+}
+exit=0
+Files ORIG/FORMAT.json and STORE/FORMAT.json differ
+Only in STORE: LOCK
+FORMAT.json features: ['packhdr2', 'manifestbin', 'journalcompact', 'manifestbin3']
+DF58 stats afterwards: 2026/12/09 19:36:44 zeros3: failed to open store: store: the store requires the "manifestbin3" feature, which this build does not support
+new build verify -deep afterwards: result           OK
+== mixed: journal salvage -cut 8011 -i-understand-data-loss
+salvaged STORE: kept 8011 bytes (63 frames, last seq 63), dropped 0 bytes; original and record kept in STORE/journal/quarantine/salvage-20261209T193644.667869655Z
+exit=0
+Only in STORE: LOCK
+Only in STORE/journal: quarantine
+Only in ORIG/journal: visibility.ack
+FORMAT.json features: ['packhdr2', 'manifestbin', 'journalcompact', 'manifestbin3']
+DF58 stats afterwards: 2026/12/09 19:36:44 zeros3: failed to open store: store: the store requires the "manifestbin3" feature, which this build does not support
+new build verify -deep afterwards: result           OK
+== mixed: journal salvage -cut 7883 -i-understand-data-loss
+salvaged STORE: kept 7883 bytes (62 frames, last seq 62), dropped 128 bytes; original and record kept in STORE/journal/quarantine/salvage-20261209T193644.727418359Z
+exit=0
+Only in STORE: LOCK
+Only in STORE/journal: quarantine
+Only in ORIG/journal: visibility.ack
+Files ORIG/journal/visibility.log and STORE/journal/visibility.log differ
+FORMAT.json features: ['packhdr2', 'manifestbin', 'journalcompact', 'manifestbin3']
+DF58 stats afterwards: 2026/12/09 19:36:44 zeros3: failed to open store: store: the store requires the "manifestbin3" feature, which this build does not support
+new build verify -deep afterwards: result           OK
+== control: journal unseal
+}
+exit=0
+Files ORIG/FORMAT.json and STORE/FORMAT.json differ
+Only in STORE: LOCK
+FORMAT.json features: ['packhdr2', 'manifestbin', 'journalcompact']
+DF58 stats afterwards: actual/reclaim   1266 bytes actual | 0 bytes reclaimable
+new build verify -deep afterwards: result           OK
+== control: journal salvage -cut 988 -i-understand-data-loss
+salvaged STORE: kept 988 bytes (8 frames, last seq 8), dropped 0 bytes; original and record kept in STORE/journal/quarantine/salvage-20261209T193644.899519098Z
+exit=0
+Only in STORE: LOCK
+Only in STORE/journal: quarantine
+Only in ORIG/journal: visibility.ack
+FORMAT.json features: ['packhdr2', 'manifestbin', 'journalcompact']
+DF58 stats afterwards: actual/reclaim   1292 bytes actual | 0 bytes reclaimable
+new build verify -deep afterwards: result           OK
+== control: journal salvage -cut 859 -i-understand-data-loss
+salvaged STORE: kept 859 bytes (7 frames, last seq 7), dropped 129 bytes; original and record kept in STORE/journal/quarantine/salvage-20261209T193644.969011309Z
+exit=0
+Only in STORE: LOCK
+Only in STORE/journal: quarantine
+Only in ORIG/journal: visibility.ack
+Files ORIG/journal/visibility.log and STORE/journal/visibility.log differ
+FORMAT.json features: ['packhdr2', 'manifestbin', 'journalcompact']
+DF58 stats afterwards: actual/reclaim   1163 bytes actual | 0 bytes reclaimable
+new build verify -deep afterwards: result           OK
