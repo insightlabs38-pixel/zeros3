@@ -1,0 +1,7 @@
+# go test -race -count=1 -run 'TestP1C|TestDF52|TestDF56|TestDF61|TestP3_' .
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/asm_amd64.s:1264 +0x1 fp=0xc00032efe8 sp=0xc00032efe0 pc=0x4ceb21
+created by zeros3.newPackWriter in goroutine 13358
+	/home/user/zeros3/zeros3.go:36631 +0x465
+FAIL	zeros3	121.392s
+FAIL
+race exit 1
