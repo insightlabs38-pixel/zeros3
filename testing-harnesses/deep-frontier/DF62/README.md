@@ -56,12 +56,16 @@ random probes into a table of digests. §8.3 and §8.5: avoid per-verify materia
 or a syscall count rather than reported bare. Chapter 13: load parallelism is unchanged (bounded `maintWorkers`). The many-pack
 lane is syscall-bound, not CPU-parallel-bound.
 
-## Qualification (final engine 898d1b10…)
-See raw/qual.txt. `validate.sh fast` PASS. The strict root-qualify (raw/qual-root.txt) covers the DF40 pre-feature, authority
-old-binary, DF52 and DF61 format/upgrade, P1A exact-verify bit-flip, P1C crash and recovery tests. Targeted `-race` and fuzz
-(`FuzzDF62IndexParsers`, `FuzzDF52PackLayout`, `FuzzDF23ReadIndex`) results are in raw/qual.txt, plus static checks.
-`TestDF62IndexParsers` compares `readPackLayout` and the worker (default and 104/163 B buffers) with an independent reference
-parser: equal prefixes and set tags, repeats across slab boundaries, and truncation.
+## Qualification (final engine 898d1b10…; raw/qual.txt, qual-root.txt, static.txt)
+- `validate.sh fast` PASS. Strict root-qualify PASS: 2,136 pass, 255 skip, 0 unexpected. It covers the DF40 pre-feature and
+  authority old-binary tests, DF52/DF61 format and upgrade, P1A exact-verify bit flips (every index/footer bit), and the P1C crash
+  matrix. Attempt 1 failed the strict gate only on two unexpected skips: the env-gated DF62 harness tests, now in the skip policy.
+- `-race` over the DF62, FB03, Locator_, P1A, P1C, DF21, DF52, DF61, Seal and Pack_ tests: PASS, 0 races.
+- Fuzz: `FuzzDF62IndexParsers` 120 s (247k execs), `FuzzDF52PackLayout` 60 s, `FuzzDF23ReadIndex` 60 s: PASS.
+- `TestDF62IndexParsers` compares `readPackLayout` and the worker (default and 104/163 B buffers) with an independent reference
+  parser: equal prefixes and set tags, repeats across slab boundaries, and truncation.
+- Static: gofmt, vet, imports unchanged, standalone linux amd64/arm64, reproducible build, source/test maps (line numbers
+  regenerated), `rgProducerSource` regenerated (producer sums unchanged), commit identity.
 
 ## Reproduce
 `ZEROS3_DF62_COSTMAP=1 ZEROS3_DF62_N=<n> [ZEROS3_DF62_SIZE=<b>] go test -run TestDF62CostMap -v .` gives the per-phase cost map.

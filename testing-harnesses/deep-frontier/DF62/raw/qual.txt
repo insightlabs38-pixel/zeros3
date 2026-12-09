@@ -1,0 +1,22 @@
+# DF62 qualification, final engine 898d1b10…
+== validate.sh fast: PASS (127s)
+== root-qualify strict: PASS, 2136 pass 255 skip 0 unexpected (raw/qual-root.txt)
+== -race: TestDF62|TestFB03|TestLocator_|TestP1A|TestP1C|TestDF21|TestDF52|TestDF61|Seal|TestPack_
+data races: 0
+PASS
+exit=0
+== fuzz
+== FuzzDF62IndexParsers 120s
+fuzz: elapsed: 2m0s, execs: 246575 (0/sec), new interesting: 1 (total: 42)
+PASS
+ok  	zeros3	120.107s
+== FuzzDF52PackLayout 60s
+fuzz: elapsed: 1m0s, execs: 171985 (0/sec), new interesting: 4 (total: 7)
+PASS
+ok  	zeros3	60.205s
+== FuzzDF23ReadIndex 60s
+fuzz: elapsed: 1m0s, execs: 633294 (0/sec), new interesting: 6 (total: 7)
+PASS
+ok  	zeros3	60.112s
+== focused non-race (c6 candidate binary, same index code): Pack|Loc|Seal|Seg|DF14|DF18|DF21|DF52|DF55|DF61|DF62|FB03|Verify|Repack|Compact|P1A|Remote|Tier|Open|FD|Descriptor: PASS
+== static: raw/static.txt
