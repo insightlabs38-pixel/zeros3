@@ -3409,53 +3409,80 @@ func readPackLayout(f io.ReaderAt, size int64) ([]packEntry, [32]byte, error) {
 		entries = make([]packEntry, 0, n)
 		seen.reset(n)
 	}, func(i uint64, e *packEntry) error {
-		if seen.add(&e.sha, uint32(i), func(j uint32) bool { return entries[j].sha == e.sha }) {
-			return fmt.Errorf("pack: index entry %d repeats chunk %x", i, e.sha)
-		}
+		seen.add(&e.sha)
 		entries = append(entries, *e)
 		return nil
 	})
+	if err == nil {
+		err = seen.check(len(entries), func(i int) *[32]byte { return &entries[i].sha })
+	}
 	if err != nil {
 		return nil, bodySHA, err
 	}
 	return entries, bodySHA, nil
 }
 
-// packDigestSet is the repeat check of one pack index: an open-addressing
-// table of digest prefixes (load 1/4 to 1/2) whose slots hold entry numbers,
-// so the full digests stay with the caller's entries. It costs 16-32 B per
-// entry against about 90 B for a map of digests.
+// packDigestSet is the repeat check of one pack index, in two passes. add
+// sets one bit per digest in a table of 16 to 32 bits per entry (it stays in
+// cache, where a table of digests would miss on every entry) and notes the
+// bits that were already set. Only entries on such bits can repeat; check
+// then compares exactly those digests. The cost is linear even when every
+// digest shares its prefix.
 type packDigestSet struct {
-	slots []uint64 // digest bits 0-31 above entry number + 1; 0 is empty
+	bits, again []uint64
+	shift       uint
+	hits        int // adds that found their bit set
+	seen        map[[32]byte]struct{}
 }
 
 // reset sizes the set for n entries, keeping its storage when it fits.
 func (d *packDigestSet) reset(n uint64) {
-	slots := 1 << bits.Len(uint(max(2*n, 1)-1))
-	if cap(d.slots) < slots {
-		d.slots = make([]uint64, slots)
+	lg := bits.Len64(max(16*n, 64) - 1)
+	words := 1 << (lg - 6)
+	if cap(d.bits) < words {
+		d.bits, d.again = make([]uint64, words), make([]uint64, words)
 	}
-	d.slots = d.slots[:slots]
-	clear(d.slots)
+	d.bits, d.again = d.bits[:words], d.again[:words]
+	clear(d.bits)
+	clear(d.again)
+	d.shift, d.hits = uint(64-lg), 0
 }
 
-// add inserts entry i with digest sum and reports whether an earlier entry
-// has the same digest; same(j) compares the full digest of entry j, called
-// only when the prefixes are equal.
-func (d *packDigestSet) add(sum *[32]byte, i uint32, same func(j uint32) bool) bool {
-	pre := binary.BigEndian.Uint64(sum[:8])
-	tag := pre &^ (1<<32 - 1)
-	mask := uint64(len(d.slots) - 1)
-	for k := (pre * 0x9e3779b97f4a7c15) >> 1 & mask; ; k = (k + 1) & mask {
-		slot := d.slots[k]
-		if slot == 0 {
-			d.slots[k] = tag | uint64(i+1)
-			return false
-		}
-		if slot&^(1<<32-1) == tag && same(uint32(slot)-1) {
-			return true
-		}
+func (d *packDigestSet) slot(sum *[32]byte) (int, uint64) {
+	k := binary.BigEndian.Uint64(sum[:8]) * 0x9e3779b97f4a7c15 >> d.shift
+	return int(k >> 6), 1 << (k & 63)
+}
+
+func (d *packDigestSet) add(sum *[32]byte) {
+	w, b := d.slot(sum)
+	if d.bits[w]&b != 0 {
+		d.again[w] |= b
+		d.hits++
 	}
+	d.bits[w] |= b
+}
+
+// check reports the first of the n added entries whose digest (sum(i))
+// repeats an earlier entry's.
+func (d *packDigestSet) check(n int, sum func(i int) *[32]byte) error {
+	if d.hits == 0 {
+		return nil
+	}
+	if d.seen == nil {
+		d.seen = make(map[[32]byte]struct{}, 2*d.hits)
+	}
+	defer clear(d.seen)
+	for i := range n {
+		s := sum(i)
+		if w, b := d.slot(s); d.again[w]&b == 0 {
+			continue
+		}
+		if _, dup := d.seen[*s]; dup {
+			return fmt.Errorf("pack: index entry %d repeats chunk %x", i, *s)
+		}
+		d.seen[*s] = struct{}{}
+	}
+	return nil
 }
 
 // scanPackLayout validates a pack's header, footer and index, calling visit
@@ -9111,12 +9138,17 @@ func (w *packIndexWorker) load(path string, dst []locRec, idx uint32, t tier) (p
 		// Written field by field in place: a whole-record copy would reload
 		// e's just-written fields with wider loads, stalling store forwarding.
 		recs[i].set(e, idx, t)
-		if w.seen.add(&e.sha, uint32(i), func(j uint32) bool { return recs[j].sum == e.sha }) {
-			return fmt.Errorf("pack: index entry %d repeats chunk %x", i, e.sha)
-		}
+		w.seen.add(&e.sha)
 		info.count(e)
 		return nil
 	})
+	if err == nil {
+		recs := out
+		if recs == nil {
+			recs = w.tmp
+		}
+		err = w.seen.check(info.records, func(i int) *[32]byte { return &recs[i].sum })
+	}
 	if err != nil {
 		return packInfo{}, 0, 0, err
 	}

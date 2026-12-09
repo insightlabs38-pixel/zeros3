@@ -4,10 +4,12 @@ import (
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/hex"
+	"fmt"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 )
@@ -119,4 +121,63 @@ func BenchmarkDF62StatPack(b *testing.B) {
 		}
 	}
 	b.ReportMetric(float64(b.Elapsed())/float64(b.N*n), "ns/rec")
+}
+
+// TestDF62Native measures native store opens. ZEROS3_DF62_STORE=<dir>;
+// ZEROS3_DF62_BUILD=<objects>:<size> instead fills a fresh store there.
+// ZEROS3_DF62_OPEN=open|reload measures one OpenStore, or ten reloadPacks
+// (the default open's pack index scan and locator build) on an open store.
+func TestDF62Native(t *testing.T) {
+	dir := os.Getenv("ZEROS3_DF62_STORE")
+	if dir == "" {
+		t.Skip("set ZEROS3_DF62_STORE")
+	}
+	if spec := os.Getenv("ZEROS3_DF62_BUILD"); spec != "" {
+		var n, size int
+		fmt.Sscanf(spec, "%d:%d", &n, &size)
+		s, err := OpenStore(dir)
+		mustOK(t, err)
+		mustOK(t, s.CreateBucket("b"))
+		for i := range n {
+			_, err := s.PutObject("b", fmt.Sprintf("s/%07d", i), p1cBody(i, size), "application/octet-stream", nil)
+			mustOK(t, err)
+		}
+		mustOK(t, s.Close())
+		return
+	}
+	mode := os.Getenv("ZEROS3_DF62_OPEN")
+	var ms0, ms1 runtime.MemStats
+	runtime.GC()
+	runtime.ReadMemStats(&ms0)
+	c0, w0 := df61CPU(), time.Now()
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	cpu, wall := df61CPU()-c0, time.Since(w0)
+	reps := 1
+	if mode == "reload" {
+		reps = 10
+		runtime.GC()
+		runtime.ReadMemStats(&ms0)
+		c0, w0 = df61CPU(), time.Now()
+		for range reps {
+			mustOK(t, s.reloadPacks())
+		}
+		cpu, wall = df61CPU()-c0, time.Since(w0)
+	}
+	runtime.ReadMemStats(&ms1)
+	_, records, _ := s.packTotals()
+	runtime.GC()
+	var ms2 runtime.MemStats
+	runtime.ReadMemStats(&ms2)
+	status, _ := os.ReadFile("/proc/self/status")
+	hwm := ""
+	for _, l := range strings.Split(string(status), "\n") {
+		if strings.HasPrefix(l, "VmHWM:") {
+			hwm = strings.Join(strings.Fields(l)[1:], "")
+		}
+	}
+	t.Logf("DF62NATIVE mode=%s records=%d cpu_us=%d wall_us=%d alloc_B=%d mallocs=%d heap_after_gc_B=%d vmhwm=%s",
+		mode, records, cpu.Microseconds()/int64(reps), wall.Microseconds()/int64(reps),
+		(ms1.TotalAlloc-ms0.TotalAlloc)/uint64(reps), (ms1.Mallocs-ms0.Mallocs)/uint64(reps), ms2.HeapAlloc, hwm)
+	mustOK(t, s.Close())
 }
