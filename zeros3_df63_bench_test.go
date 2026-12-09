@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"math/rand"
 	"os"
+	"path/filepath"
+	"runtime"
 	"strconv"
 	"sync"
 	"testing"
@@ -216,6 +218,30 @@ func TestDF63Native(t *testing.T) {
 	defer s.Close()
 	s.locMergeWait()
 	_, records, _ := s.packTotals()
+	if os.Getenv("ZEROS3_DF63_MERGE") != "" {
+		// One merge of every run, as the background would write it; the
+		// output is discarded (the manifest never names it).
+		st := s.packSnap()
+		nr := 0
+		for nr < len(st.levels) && st.levels[nr].run != nil {
+			nr++
+		}
+		rows0 := 0
+		for _, ix := range st.levels[:nr] {
+			rows0 += ix.size()
+		}
+		var ms0, ms1 runtime.MemStats
+		runtime.ReadMemStats(&ms0)
+		c0, w0 := df61CPU(), time.Now()
+		out, err := s.writeLocRunOp(st, locRunOp{kind: "merge", a: 0, b: nr - 1}, st.levels[:nr])
+		mustOK(t, err)
+		cpu, wall := df61CPU()-c0, time.Since(w0)
+		runtime.ReadMemStats(&ms1)
+		t.Logf("DF63MERGE runs=%d rows=%d cpu_ns_per_row=%.0f wall_ns_per_row=%.0f alloc_B=%d", nr, rows0,
+			float64(cpu)/float64(rows0), float64(wall)/float64(rows0), ms1.TotalAlloc-ms0.TotalAlloc)
+		mustOK(t, os.Remove(filepath.Join(s.locRuns.dir, out.run.name)))
+		return
+	}
 	m := 200000
 	if v, err := strconv.Atoi(os.Getenv("ZEROS3_DF63_PROBES")); err == nil && v > 0 {
 		m = v
@@ -265,4 +291,24 @@ func TestDF63Native(t *testing.T) {
 			records, ls.Levels, ls.Runs, hit, found, float64(wall)/float64(m), float64(cpu)/float64(m), float64(rows1-rows0)/float64(m),
 			float64(mwall)/float64(m), float64(mcpu)/float64(m), float64(pwall)/float64(m))
 	}
+	// Publication onto the loaded snapshot: 16 packs of 4096 new records
+	// (1/64 repeats of indexed chunks), clash probes and publish merges.
+	prng := rand.New(rand.NewSource(5))
+	var pubs [][]packEntry
+	for range 16 {
+		es := df63Entries(prng, 4096, 0, nil)
+		for i := 63; i < len(es); i += 64 {
+			es[i].sha = sha256.Sum256(df63Body(prng.Intn(records), 64))
+			es[i].logical, es[i].stored = 64, 64
+		}
+		pubs = append(pubs, es)
+	}
+	c0, w0 = df61CPU(), time.Now()
+	for p, es := range pubs {
+		if st, err = st.withPack(packInfo{id: fmt.Sprint("df63-", p), tier: tierHot}, es); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Logf("DF63PUBLISH records=%d pub_ns_per_rec=%.0f pub_cpu_ns_per_rec=%.0f", records,
+		float64(time.Since(w0))/float64(16*4096), float64(df61CPU()-c0)/float64(16*4096))
 }

@@ -5319,7 +5319,15 @@ func (st *packState) bestMany(sums [][32]byte, out []*locRec) {
 			}
 			if ix.run != nil {
 				ix.run.run.stats.RowBatches.Add(1)
+				var lo, end [locBatch]uint32
+				spans := ix.run.fallback.Load() == nil
+				if spans {
+					ix.run.run.spanN(keys[:m], lo[:m], end[:m])
+				}
 				for q := range m {
+					if spans && lo[q] == end[q] {
+						continue // no fingerprint matches: certainly absent
+					}
 					if r := st.runFind(ix.run, keys[q]); r != nil {
 						if k := which[q]; best[k] == nil || r.tier() < best[k].tier() {
 							best[k] = r
@@ -5485,16 +5493,27 @@ func (st *packState) addRecords(next *packState, idx uint32, t tier, entries []p
 	if total >= math.MaxUint32 {
 		return nil, errors.New("pack locator is full: too many packed records")
 	}
-	for i := range entries {
-		if entries[i].codec == packCodecPresetDict {
-			continue
+	// The clash probes run locBatch digests at a time (bestMany): a publish
+	// mostly probes new digests, whose misses then overlap.
+	var sums [64][32]byte
+	var prev [64]*locRec
+	for base := 0; base < len(entries); base += len(sums) {
+		chunk := entries[base:min(base+len(sums), len(entries))]
+		for i := range chunk {
+			sums[i] = chunk[i].sha
 		}
-		r := mkLocRec(&entries[i], idx, t)
-		if prev := st.best(&r.sum); prev != nil && prev.logical() != r.logical() {
-			onClash(prev, &r)
-			continue
+		st.bestMany(sums[:len(chunk)], prev[:])
+		for i := range chunk {
+			if chunk[i].codec == packCodecPresetDict {
+				continue
+			}
+			r := mkLocRec(&chunk[i], idx, t)
+			if p := prev[i]; p != nil && p.logical() != r.logical() {
+				onClash(p, &r)
+				continue
+			}
+			recs = append(recs, r)
 		}
-		recs = append(recs, r)
 	}
 	if len(recs) == 0 {
 		return next, nil
@@ -6217,12 +6236,44 @@ func openLocRun(dir, name string, stats *locRunStats) (*locRun, error) {
 	return r, nil
 }
 
+// spanN is span for each of up to locBatch digests (lo[k], hi[k]), in
+// lockstep: the bucket table reads of all digests, then their fingerprint
+// searches, so the cache misses of different digests overlap.
+func (r *locRun) spanN(sums []*[32]byte, lo, hi []uint32) {
+	var fps [locBatch]uint16
+	for k, sum := range sums {
+		b, fp := locRunSplit(sum, r.nb)
+		lo[k], hi[k], fps[k] = r.tbl[b], r.tbl[b+1], fp
+	}
+	for k := range sums {
+		lo[k], hi[k] = r.spanIn(lo[k], hi[k], fps[k])
+	}
+}
+
 // span is the rows of r whose fingerprint matches sum's: [lo, hi).
 func (r *locRun) span(sum *[32]byte) (uint32, uint32) {
 	b, fp := locRunSplit(sum, r.nb)
-	lo, end := r.tbl[b], r.tbl[b+1]
-	at, _ := slices.BinarySearch(r.fps[lo:end], fp)
-	lo += uint32(at)
+	return r.spanIn(r.tbl[b], r.tbl[b+1], fp)
+}
+
+// spanIn is the rows of fps[lo:end], a bucket, that match fp.
+func (r *locRun) spanIn(lo, end uint32, fp uint16) (uint32, uint32) {
+	if end-lo <= 32 {
+		// A bucket holds about eight rows: counting the smaller ones without
+		// branching on them beats a binary search's mispredictions.
+		at := lo
+		for _, f := range r.fps[lo:end] {
+			lt := uint32(0)
+			if f < fp {
+				lt = 1
+			}
+			at += lt
+		}
+		lo = at
+	} else {
+		at, _ := slices.BinarySearch(r.fps[lo:end], fp)
+		lo += uint32(at)
+	}
 	hi := lo
 	for hi < end && r.fps[hi] == fp {
 		hi++
@@ -6412,6 +6463,7 @@ type runCursor struct {
 	next uint32 // rows consumed from the file
 	head []locRec
 	pend locRec // the first row of the next digest, read ahead
+	row  [locRunRow]byte
 	have bool
 	// last is the digest of the previous group, once started.
 	last    [32]byte
@@ -6426,15 +6478,15 @@ func newRunCursor(lv *locRunLevel) *runCursor {
 }
 
 func (c *runCursor) read() bool {
-	var row [locRunRow]byte
+	row := c.row[:]
 	for c.next < uint32(c.lv.run.count) {
 		i := c.next
 		c.next++
-		if _, err := io.ReadFull(c.br, row[:]); err != nil {
+		if _, err := io.ReadFull(c.br, row); err != nil {
 			c.err = err
 			return false
 		}
-		if err := getLocRunRow(row[:], &c.pend); err != nil {
+		if err := getLocRunRow(row, &c.pend); err != nil {
 			c.err = err
 			return false
 		}
@@ -7054,21 +7106,21 @@ func (rs *locRunSet) writeRun(name string, bound int, packs []locRunPack, rows f
 // locRunPacks numbers the packs of an output run in order of first use and
 // counts their rows; describe supplies a pack's descriptor and index CRC.
 type locRunPacks struct {
-	local    map[uint32]uint32 // packState pack -> run pack
+	local    []uint32 // packState pack -> run pack + 1 (0: not yet numbered)
 	packs    []locRunPack
 	describe func(idx uint32) (locRunPack, error)
 }
 
 func (p *locRunPacks) number(r *locRec) (locRec, error) {
 	idx := r.packIdx()
-	k, ok := p.local[idx]
-	if !ok {
+	k := p.local[idx] - 1
+	if p.local[idx] == 0 {
 		d, err := p.describe(idx)
 		if err != nil {
 			return locRec{}, err
 		}
 		k = uint32(len(p.packs))
-		p.local[idx] = k
+		p.local[idx] = k + 1
 		p.packs = append(p.packs, d)
 	}
 	p.packs[k].rows++
@@ -7335,7 +7387,7 @@ func (s *Store) writeLocRunOp(st *packState, op locRunOp, rng []*locIndex) (*loc
 			}
 		}
 	}
-	np := &locRunPacks{local: map[uint32]uint32{}, describe: func(idx uint32) (locRunPack, error) {
+	np := &locRunPacks{local: make([]uint32, len(st.packs)), describe: func(idx uint32) (locRunPack, error) {
 		if p, ok := known[idx]; ok {
 			return p, nil
 		}
@@ -7461,8 +7513,10 @@ func (s *Store) writeLocRunOp(st *packState, op locRunOp, rng []*locIndex) (*loc
 	atomicMax(&rs.stats.MaxWriteNS, time.Since(t0).Nanoseconds())
 	lv := &locRunLevel{run: run, bind: make([]uint32, len(np.packs)), paths: make([]string, len(np.packs))}
 	for idx, k := range np.local {
-		lv.bind[k] = idx
-		lv.paths[k] = st.packs[idx].path
+		if k > 0 {
+			lv.bind[k-1] = uint32(idx)
+			lv.paths[k-1] = st.packs[idx].path
+		}
 	}
 	return &locRunOut{run: run, level: lv, clash: clash, rest: restLevel}, nil
 }
