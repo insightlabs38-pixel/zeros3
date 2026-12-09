@@ -1,6 +1,6 @@
 # Audit checkpoint
-- Status active; owner 5eced915-f85b-414f-b053-88a1e9284d20; heartbeat 2026-12-08T23:15:46Z; lease until 2026-12-09T00:00:46Z.
-- Engine pin: closed DF55 32b1e8b7d51b6054752a5f858e02a30b01f0fd28. DF56 active at 66edda87422b17d7cecef663b487459395187363; protected branches remain read only.
-- Focused [MA675](MA675/SELECTED.md) recommendation stands. [MA688](MA688/ALTERNATIVE.md) only for an intentional cache refresh.
-- [MA695](MA695/RESULT.md): real split optimizer lifecycle exact; [LR355](LR355/RESULT.md): scratch process-cut replacement; [LR357](LR357/RESULT.md): true staged physical cap; [LR358](LR358/RESULT.md): P+D grouping clears only scoped development gate.
-- Next: [LR359](LR359/PLAN.md) unchanged external-family qualification, [MA697](MA697/PLAN.md) exact source parameter hashing audit. Neither changes official engine source.
+- Status active; owner 5eced915-f85b-414f-b053-88a1e9284d20; heartbeat 2026-12-09T06:52:57.850Z; lease until 2026-12-09T07:37:57.850Z.
+- Engine pin: closed DF58 da792220ec1425b42bd2203f9610422e2a2f6865, source SHA-256 89cf57384bab749827bbd4aaf92f3a4c8b3eabe1661b96247efe368d24b32a7f. DF59 is active; read-only.
+- [MA699](MA699/RESULT.md) reproduces a 2 MiB interrupted emergency reserve that remains charged after low-space restart on DF55. Old local receipts were unavailable after interruption; new run starts from the published harness.
+- Current unit MA703: replay the stock process kills and MA700 candidate on DF58, then qualify race, producer identities, and downstream storage behavior.
+- Previous DF55 selections remain separately scoped: [MA675](MA675/SELECTED.md) focused stack, [MA688](MA688/ALTERNATIVE.md) only for planned cache refresh. These are not yet DF58 recommendations.
