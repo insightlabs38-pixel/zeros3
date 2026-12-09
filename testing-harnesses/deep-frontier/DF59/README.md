@@ -1,6 +1,6 @@
 # DF59 · Content-addressed storage and digest execution (Q2: DF57–DF59)
 
-**Source:** `research/next` da792220 (DF58 close); incumbent = claim a040e351. **Final engine:** `zeros3.go` sha256 379fdd27…. No format, identity (object SHA-256, ETag, checksums, chunk digests), error text, publication order or durability barrier changed.
+**Source:** `research/next` da792220 (DF58 close); incumbent = claim a040e351. **Final engine:** `zeros3.go` sha256 dbfb305b…. No format, identity (object SHA-256, ETag, checksums, chunk digests), error text, publication order or durability barrier changed.
 Host: 4 vCPU Xeon @2.3 GHz (SHA-NI, AVX-512) Firecracker guest, Go 1.27.0. No CPU PMU (software events only, checked once): evidence is process CPU time per op (`cpu-ns/op`, all goroutines, user+sys), wall time, B/op, allocs, held/retained heap, pprof CPU/alloc profiles and llvm-mca models of the built digest loops (raw/llvm-mca-digests.txt). Reference: perf-book c880e39.
 
 ## Cost map (raw/costmap-incumbent.txt)
@@ -12,8 +12,10 @@ Standard-library SHA-256 runs at 1.87 GB/s and MD5 at 0.84 GB/s. Ingest makes th
 - **Presence.** `casStat` uses one stat for a present loose chunk when the digest's publication shard saw no claim or release meanwhile; otherwise the claimed re-stat runs as before (D59-Q). `chunkPath` keeps exact `filepath.Join` semantics with one allocation, appending clean hex names to a joined chunks directory (MA1-002 revisited: D59-J).
 - **Verification buffers.** `verifyPackExact` run buffers are pooled and sized to the longest run. The pack-index reader is sized to the index (D57-V, D59-V); the readback itself is unchanged.
 - **Redundant hashing.** Sync chunk upload and virtual-chunk materialisation no longer re-hash verified bytes (`casWriteSum`). Legacy copy batches each object's verified chunks (MA27-005: D59-W).
+- **Bounded peer reads.** `readPeerBody` reads into doubling chunks capped at limit+1, allocates a declared length exactly (sync chunk fetches) and copies a complete answer once. Refusing an endless answer drops from 158 MB to 65 MB (315 MB to 65 MB in race builds). This was the deterministic race-lane failure of TestFB02 since FB-02; the first full authority-race lane found it (D59-T).
 
 ## Evidence (interleaved 5-round A/B, medians, DF58 incumbent → final; raw/ab-confirm-ingest-put.txt, A/A raw/aa-incumbent.txt)
+Measured on engine 379fdd27; the final engine differs only in `readPeerBody`, which no ingest or PUT lane calls.
 | Lane | wall | CPU/op | B/op |
 |---|---|---|---|
 | seg repeat 4 KiB / 64 KiB / 768 KiB | **0.70 / 0.71 / 0.90** | **0.58 / 0.63 / 0.83** | 5176 → 424; 74 KB → 424; **1.05 MB → 2.6 KB** |
