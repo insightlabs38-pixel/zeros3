@@ -1,0 +1,28 @@
+# strict root-qualify on final engine (zeros3.go sha256 379fdd2767241094); validate.sh root-qualify, Q_UPDATE_COSTS=1
+# t1run t1run-v4 mode=normal scope=full strict=true run=20261209T040917Z-7632b7d32967 identity=4c4a6a51bbf8a8ef0255eed7 test_binary=08648a700e3c5b29bb6dbdbc0c8f5583a1da9a391cbc44a085845e288fc0fd51 production_binary=0db2cd2c057c78f21828db5062497c0ad7d3614d1136931b545dcfe49988b700 git=fdf3807cb4b1a4369f0887d8c6a668291a2a9aec selection=44c5b4a3a9386e36 exit=0
+== root-qualify: PASS (533s)
+== all requested stages passed
+# status counts
+   2129 pass
+    251 skip
+# vs DF56 baseline (2112 pass + 248 skip): status changes of existing tests: none; new tests:
+pass	FuzzDF57BinaryManifest	
+pass	FuzzDF57SigV4Canonical	
+pass	FuzzDF58Cut	
+pass	TestDF57BinaryManifestDifferential	
+pass	TestDF57HMACMatchesCryptoHMAC	
+pass	TestDF57ParseAuthorizationHeader	
+pass	TestDF57SigV4CanonicalDifferential	
+pass	TestDF57SignatureCaseAndLength	
+skip	TestDF58BoundaryDigest	DF58_DIGEST unset
+pass	TestDF58ExactBoundaries	
+skip	TestDF58InflightMemory	DF58_INFLIGHT unset
+pass	TestDF58IngestPaths	
+pass	TestDF58ReaderEdges	
+pass	TestDF58ResumeState	
+pass	TestDF59BufClasses	
+pass	TestDF59ChunkPathJoin	
+pass	TestDF59IngestDigests	
+skip	TestDF59Memory	DF59_MEMORY unset
+pass	TestDF59PubQuiet	
+pass	TestDF59SegBuffersRecycledAfterCommit	
