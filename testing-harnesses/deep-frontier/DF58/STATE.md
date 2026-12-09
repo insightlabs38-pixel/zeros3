@@ -5,5 +5,5 @@
 - Lease-until: 2026-12-09T03:22:17Z
 - Status: active
 - Checkpoint: final source zeros3.go sha256 89cf57384bab7498…; README, IDEAS, receipts in raw/;
-  Q1 qualification (families from repo root, race, fuzz) running.
+  Q1 families pass (raw/qual.txt); race and fuzz running.
 - Next: qualification receipts, close.
