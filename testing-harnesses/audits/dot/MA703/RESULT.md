@@ -1,0 +1,5 @@
+# MA703: the interrupted reserve still needs explicit recovery on DF58
+
+Closed DF58 `da792220ec1425b42bd2203f9610422e2a2f6865` (source SHA-256 `89cf57384bab749827bbd4aaf92f3a4c8b3eabe1661b96247efe368d24b32a7f`). Stock leaves 65,536 bytes after a cut following the first write and 2,097,152 bytes after all writes or file fsync but before rename. Fresh open, normal post-publication reclaim and unrelated stored bytes were exact. The candidate reclaimed every abandoned stage on both race-detector repeats, with active writer, special-file, and ordinary lifecycle controls passing. The harness injects the low-space reading; the ext4 allocation and writer kills are real.
+
+The uninstrumented source patch is byte-exact on reconstruction (`6494550092d30c63970497776b0cae06c44dbfc14d6207d2a8e538af0c1dbb8d`). The producer regeneration completed with no reported identity differences; clean injected-space test passed. The final clean guard/build stage was interrupted and is **not** counted as complete here. Retest the patch on closed DF60, including signed single and batch deletes. Nothing changed on the development branch.
