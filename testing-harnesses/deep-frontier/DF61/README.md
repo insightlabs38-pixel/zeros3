@@ -30,6 +30,10 @@ reject torn or foreign bytes (2^-64).
   mismatch ends the valid prefix, as before.
 - Fence: a DF52–DF60 build knows `packhdr2`, but it would delete a format 2 segment as a "bad header", losing
   acknowledged objects. The new name makes those builds refuse the store unchanged (tested against the DF58 build).
+- File name `<seq>.sg2`, locator id `sg2-<seq>`. A build that predates FORMAT features (dfbbc8b9) ignores every fence
+  and deleted a format 2 `.seg` as a bad header. The first candidate failed `TestDF40PrefeatureBinaryManifests` and
+  `TestAuthorityOldBinary…` this way. That build lists only `.seg`, so it now fails closed (stats/gc refuse) and
+  every object still reads exactly afterwards. Its own `.seg` with the same sequence number cannot alias (distinct id).
 - Upgrade is explicit only: `repack -pack-format 2` records both fences. Routine maintenance never moves the format.
   A store without `seghdr2` keeps writing format 1 segments, and stores with mixed formats read exactly.
 - The legacy copy (`clearNativeJournalMarkers`) drops both fences only if the store has no pack and no active segment.
@@ -52,6 +56,11 @@ The +7% PUT CPU seen on the first (pre-DF60) screen was noise: the 16-sample rer
 - Planner pricing still charges 96 B (D61-P).
 - Sealed raw segments are never compressed online (D61-R).
 - A narrower format 2 header is dominated by these (D61-N1).
+
+## Audit search
+dot `INDEX.md`, `FINDINGS.tsv`, `IDEAS.md` and unit reports searched by function names (`scanSegmentFile`,
+`putPackRecordHeader`, `packRecordHeaderOK`, record header). Relevant: I-005 (index row repeats the offset = D61-I,
+out of scope) and LR192 (a validated ledger determines every pack byte, design evidence only). No framing patch is pending.
 
 ## Book application (perf-book c880e39)
 - §8.2 "Packing the data": packing pays when the extra bit work is cheaper than the memory or I/O it saves. Here the
