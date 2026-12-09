@@ -1,6 +1,6 @@
 # DF62 state
 
-- Owner token: 
+- Owner token: f26030942d671f1ea03980e71d7f0d2e
 - Source: research/next c4525522 (DF61 close: DF61_COMPLETE); incumbent engine zeros3.go 8068e977…
 - Lease-until: 2026-12-09T23:21:32Z
 - Status: active
