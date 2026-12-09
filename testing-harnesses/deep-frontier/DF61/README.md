@@ -1,6 +1,6 @@
 # DF61 · Packed CAS record framing
 
-**Source:** `research/next` d2351551 (DF60 close); incumbent engine `zeros3.go` d24a489d…. **Final engine:** see STATE / Qualification.
+**Source:** `research/next` d2351551 (DF60 close); incumbent engine `zeros3.go` d24a489d…. **Final engine:** `zeros3.go` 8068e977… (Qualification).
 Host: 4 vCPU Xeon @2.3 GHz Firecracker guest, Go 1.27.0; no CPU PMU (DF58/59 check, not repeated). Evidence: allocated bytes
 (st_blocks), per-term byte accounting, process CPU (rusage), wall time.
 
@@ -70,7 +70,16 @@ out of scope) and LR192 (a validated ledger determines every pack byte, design e
   instead of branching field by field. The scanner now uses the same pattern for both formats.
 
 ## Qualification
-Pending (STATE).
+Final engine `zeros3.go` 8068e977… (raw/qual-root.txt, race.txt, fuzz.txt, static.txt):
+- `validate.sh fast` PASS. Strict root-qualify PASS: 2,134 pass, 253 skip, all fresh. That suite includes the P1C
+  segment crash matrix, DF52 format/migration, the DF40 pre-feature and authority old-binary tests, and the DF58
+  refusal. Attempt 1 failed only on the stale `rgProducerSource`. Regenerated: producer sums C/O/P/S change because
+  their reachable source includes segment code, so those plan-cache kinds miss once.
+- `-race` over the P1C, DF52, DF56, DF61 and P3 tests: 0 races in 8 runs. Two runs failed. One was the Go heap fault in
+  `TestP3_RepackCrashPointsWithPipelinedStaging` (Q60-1). That fault is pre-existing: 5/8 on the incumbent and 5/8 on
+  DF61 at GOGC=5. The other run's output was not kept.
+- `FuzzDF61SegmentScan` 120 s (217k execs). gofmt, vet, imports unchanged, standalone linux amd64/arm64, reproducible
+  build, source/test maps, commit identity.
 
 ## Reproduce
 `ZEROS3_DF61_CORPUS=<dir>|synth:<n>:<size> [ZEROS3_DF61_N=6000] [ZEROS3_DF61_MAINT=1] go test -run TestDF61CostMap -v .`
