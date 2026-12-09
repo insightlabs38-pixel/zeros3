@@ -1,0 +1,5 @@
+# go test -run '^$' -fuzz FuzzDF58Cut -fuzztime 120s .
+fuzz: elapsed: 2m0s, execs: 967163 (7572/sec), new interesting: 10 (total: 11)
+fuzz: elapsed: 2m0s, execs: 967163 (0/sec), new interesting: 10 (total: 11)
+PASS
+ok  	zeros3	120.116s
