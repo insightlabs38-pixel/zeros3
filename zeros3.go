@@ -762,16 +762,17 @@ type cdcChunker struct {
 	more       []*[]byte // an owned chunker's further buffers
 }
 
-// Chunker buffers are recycled by size class: 1 KiB, then eight classes per
-// doubling up to 2*cdcMaxChunkSize, the reusable buffer of unknown or large
-// streams. Rounding up costs at most 1/8 of a request's buffer. A buffer
-// holds no state between uses: only [start,end) is ever read.
-const cdcBufClassCount = 73 // cdcBufClass(2*cdcMaxChunkSize) is the last
+// Byte buffers of the chunker and of pack verification are recycled by size
+// class: 1 KiB, then eight classes per doubling up to 2*cdcMaxChunkSize, the
+// reusable chunker buffer of unknown or large streams. Rounding up costs at
+// most 1/8 of a buffer. A recycled buffer holds stale bytes: users read only
+// what they have written (the chunker reads only [start,end)).
+const bufClassCount = 73 // bufClass(2*cdcMaxChunkSize) is the last
 
-var cdcBufPools [cdcBufClassCount]sync.Pool
+var bufPools [bufClassCount]sync.Pool
 
-// cdcBufClass returns the size class holding n bytes and its length.
-func cdcBufClass(n int) (int, int) {
+// bufClass returns the size class holding n bytes and its length.
+func bufClass(n int) (int, int) {
 	if n <= 1<<10 {
 		return 0, 1 << 10
 	}
@@ -780,11 +781,16 @@ func cdcBufClass(n int) (int, int) {
 	return 1 + (e-7)*8 + m - 9, m << e
 }
 
-// getCDCBuf returns a buffer of at least n <= 2*cdcMaxChunkSize bytes.
-func getCDCBuf(n int) *[]byte {
-	i, size := cdcBufClass(n)
+// getClassBuf returns a buffer of at least n bytes, pooled when n <=
+// 2*cdcMaxChunkSize. Return it with putClassBuf once nothing reads it.
+func getClassBuf(n int) *[]byte {
+	if n > 2*cdcMaxChunkSize {
+		b := make([]byte, n)
+		return &b
+	}
+	i, size := bufClass(n)
 	if !ingestAblate.noChunkPool {
-		if bp, ok := cdcBufPools[i].Get().(*[]byte); ok {
+		if bp, ok := bufPools[i].Get().(*[]byte); ok {
 			return bp
 		}
 	}
@@ -792,15 +798,18 @@ func getCDCBuf(n int) *[]byte {
 	return &b
 }
 
-func putCDCBuf(bp *[]byte) {
-	if i, size := cdcBufClass(cap(*bp)); size == cap(*bp) && !ingestAblate.noChunkPool {
+func putClassBuf(bp *[]byte) {
+	if c := cap(*bp); c > 2*cdcMaxChunkSize || ingestAblate.noChunkPool {
+		return
+	}
+	if i, size := bufClass(cap(*bp)); size == cap(*bp) {
 		*bp = (*bp)[:size]
-		cdcBufPools[i].Put(bp)
+		bufPools[i].Put(bp)
 	}
 }
 
 func newCDCChunker(r io.Reader) *cdcChunker {
-	bp := getCDCBuf(2 * cdcMaxChunkSize)
+	bp := getClassBuf(2 * cdcMaxChunkSize)
 	return &cdcChunker{r: r, buf: *bp, pooled: bp}
 }
 
@@ -811,7 +820,7 @@ func newCDCChunker(r io.Reader) *cdcChunker {
 // bytes. One spare byte lets an exact-length source report EOF without a
 // second buffer.
 func newOwnedCDCChunker(r io.Reader, size int) *cdcChunker {
-	bp := getCDCBuf(min(max(size, 0)+1, 2*cdcMaxChunkSize))
+	bp := getClassBuf(min(max(size, 0)+1, 2*cdcMaxChunkSize))
 	return &cdcChunker{r: r, buf: *bp, pooled: bp, owned: true}
 }
 
@@ -821,10 +830,10 @@ func newOwnedCDCChunker(r io.Reader, size int) *cdcChunker {
 // a chunker that is never released is simply collected.
 func (c *cdcChunker) release() {
 	if c.pooled != nil {
-		putCDCBuf(c.pooled)
+		putClassBuf(c.pooled)
 	}
 	for _, bp := range c.more {
-		putCDCBuf(bp)
+		putClassBuf(bp)
 	}
 	c.pooled, c.more, c.buf = nil, nil, nil
 }
@@ -874,7 +883,7 @@ func (c *cdcChunker) nextView() ([]byte, error) {
 func (c *cdcChunker) makeRoom() {
 	tail := c.buf[c.start:c.end]
 	if c.owned {
-		bp := getCDCBuf(2 * cdcMaxChunkSize)
+		bp := getClassBuf(2 * cdcMaxChunkSize)
 		c.more = append(c.more, bp)
 		c.buf = *bp
 	}
@@ -1708,10 +1717,14 @@ func (s *Store) casFlushFiles(files []casStaged) error {
 // content-addressed chunks are safe to dedup this way); its content is
 // re-verified on read instead of on every dedup'd write.
 func (s *Store) casWrite(data []byte) ([32]byte, error) {
+	return s.casWriteSum(sha256.Sum256(data), data)
+}
+
+// casWriteSum is casWrite for bytes the caller has just verified to hash to sum.
+func (s *Store) casWriteSum(sum [32]byte, data []byte) ([32]byte, error) {
 	b := s.newCASBatch()
 	defer b.Abort()
-	sum, err := b.Add(data)
-	if err != nil {
+	if _, err := b.add(sum, data); err != nil {
 		return sum, err
 	}
 	return sum, b.Flush()
@@ -2509,10 +2522,10 @@ func (s *Store) ingestStream(r io.Reader, withMD5 bool, opt ingestOptions) (inge
 // =============================================================================
 
 const (
-	// pipeMinBytes is the known size from which ingest uses the pipeline
-	// (direct-pack sizes always do). Below it the work is bound by loose-file
-	// syscalls and the hand-offs cost about 13% more CPU for no wall-clock
-	// gain (P1A measurements).
+	// pipeMinBytes is the known size from which ingest uses the pipeline.
+	// Below it the hand-offs cost CPU (P1A: about 13% on loose ingest; DF59:
+	// 10-18% on 1-16 MiB direct-pack repeats) for wall-clock gains only while
+	// cores are idle (DF59 IDEAS D59-P).
 	pipeMinBytes   = 32 << 20
 	pipeBatchBytes = 512 << 10
 	pipeBufBytes   = pipeBatchBytes + cdcMaxChunkSize
@@ -3438,7 +3451,7 @@ func scanPackLayout(f io.ReaderAt, size int64, br *bufio.Reader, start func(n ui
 	}
 	sec := io.NewSectionReader(f, int64(indexOff), int64(indexLen))
 	if br == nil {
-		br = bufio.NewReaderSize(sec, 256<<10)
+		br = bufio.NewReaderSize(sec, scanBufSize(int64(indexLen), 256<<10))
 	} else {
 		br.Reset(sec)
 	}
@@ -3864,6 +3877,7 @@ func verifyPackExact(path string, entries []packEntry, bodySHA [32]byte) (packIn
 	const verifyRunBytes = 256 << 10
 	type run struct{ lo, hi int }
 	var runs []run
+	longest := 0
 	for lo := 0; lo < len(entries); {
 		hi, sz := lo, 0
 		for hi < len(entries) && sz < verifyRunBytes {
@@ -3871,6 +3885,7 @@ func verifyPackExact(path string, entries []packEntry, bodySHA [32]byte) (packIn
 			hi++
 		}
 		runs = append(runs, run{lo, hi})
+		longest = max(longest, sz)
 		lo = hi
 	}
 	var next atomic.Int64
@@ -3879,7 +3894,9 @@ func verifyPackExact(path string, entries []packEntry, bodySHA [32]byte) (packIn
 	var errOnce sync.Once
 	fail := func(err error) { errOnce.Do(func() { firstErr = err }); failed.Store(true) }
 	check := func() {
-		buf := make([]byte, verifyRunBytes+maxPackedChunkBytes+packRecordHeaderSize)
+		bp := getClassBuf(longest)
+		defer putClassBuf(bp)
+		buf := *bp
 		for !failed.Load() {
 			ri := int(next.Add(1)) - 1
 			if ri >= len(runs) {
@@ -53499,7 +53516,7 @@ func (srv *Server) handleSyncChunkUpload(w http.ResponseWriter, hexDigest string
 		return
 	}
 	fireTestHook(hookBeforeChunkWrite)
-	if _, err := srv.store.casWrite(body); err != nil {
+	if _, err := srv.store.casWriteSum(sum, body); err != nil {
 		writeSyncError(w, http.StatusInternalServerError, "InternalError", err.Error())
 		return
 	}
@@ -53557,7 +53574,7 @@ func (srv *Server) commitSyncRequest(w http.ResponseWriter, req syncCommitReques
 		srv.store.mpin(sum) // uploaded or negotiated earlier: pinned before it is read
 		data, virtual, err := srv.store.casReadOrVirtual(sum)
 		if err == nil && virtual { // a chunk served from an authoritative body becomes a physical one
-			_, err = srv.store.casWrite(data)
+			_, err = srv.store.casWriteSum(sum, data) // verified by casReadOrVirtual
 		}
 		if err != nil {
 			writeSyncError(w, http.StatusConflict, "MissingChunk", fmt.Sprintf("chunk %s is not available or corrupt: %v", norm, err))
@@ -63433,24 +63450,8 @@ func (s *Store) copyLegacyRoots(dst *Store) error {
 		if m.TotalLength != e.size || m.ETag != e.etag || m.ContentType != e.contentType {
 			return errors.New("legacy copy source manifest disagrees with its namespace root")
 		}
-		h := sha256.New()
-		for _, chunk := range m.Chunks {
-			// The exact reference was parsed and validated by readBundleManifest.
-			sum, _ := decodeHexSHA256(chunk.SHA256)
-			body, err := s.casRead(sum)
-			if err != nil {
-				return err
-			}
-			if int64(len(body)) != chunk.Length {
-				return errors.New("legacy copy chunk length differs from its manifest")
-			}
-			h.Write(body)
-			if _, err := dst.casWrite(body); err != nil {
-				return err
-			}
-		}
-		if hex.EncodeToString(h.Sum(nil)) != m.ObjectSHA256 {
-			return errors.New("legacy copy source whole-object SHA-256 mismatch")
+		if err := s.copyLegacyChunks(dst, m); err != nil {
+			return err
 		}
 		m.VerifiedIngest = false // omit the research provenance in a legacy copy
 		id, digest, err := dst.publishManifest(m)
@@ -63462,6 +63463,34 @@ func (s *Store) copyLegacyRoots(dst *Store) error {
 		}
 	}
 	return view.err
+}
+
+// copyLegacyChunks copies m's chunks into dst in bounded CAS batches (MA27-005),
+// staging each under the digest casRead has just verified it against; they are
+// durable before the caller publishes the manifest.
+func (s *Store) copyLegacyChunks(dst *Store, m manifestV1) error {
+	batch := dst.newCASBatch()
+	defer batch.Abort()
+	h := sha256.New()
+	for _, chunk := range m.Chunks {
+		// The exact reference was parsed and validated by readBundleManifest.
+		sum, _ := decodeHexSHA256(chunk.SHA256)
+		body, err := s.casRead(sum)
+		if err != nil {
+			return err
+		}
+		if int64(len(body)) != chunk.Length {
+			return errors.New("legacy copy chunk length differs from its manifest")
+		}
+		h.Write(body)
+		if _, err := batch.add(sum, body); err != nil {
+			return err
+		}
+	}
+	if hex.EncodeToString(h.Sum(nil)) != m.ObjectSHA256 {
+		return errors.New("legacy copy source whole-object SHA-256 mismatch")
+	}
+	return batch.Flush()
 }
 
 func runLegacyCopy(args []string) {

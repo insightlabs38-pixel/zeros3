@@ -18,17 +18,17 @@ import (
 )
 
 func TestDF59BufClasses(t *testing.T) {
-	last, size := cdcBufClass(2 * cdcMaxChunkSize)
-	if last != cdcBufClassCount-1 || size != 2*cdcMaxChunkSize {
+	last, size := bufClass(2 * cdcMaxChunkSize)
+	if last != bufClassCount-1 || size != 2*cdcMaxChunkSize {
 		t.Fatalf("last class %d size %d", last, size)
 	}
 	prev := -1
 	for n := 1; n <= 2*cdcMaxChunkSize; n++ {
-		i, size := cdcBufClass(n)
-		if size < n || i < prev || i < 0 || i >= cdcBufClassCount || (n > 1<<10 && size > n+n/8) {
+		i, size := bufClass(n)
+		if size < n || i < prev || i < 0 || i >= bufClassCount || (n > 1<<10 && size > n+n/8) {
 			t.Fatalf("n=%d: class %d size %d", n, i, size)
 		}
-		if j, s2 := cdcBufClass(size); j != i || s2 != size {
+		if j, s2 := bufClass(size); j != i || s2 != size {
 			t.Fatalf("n=%d: class %d size %d is not its own class (%d %d)", n, i, size, j, s2)
 		}
 		prev = i

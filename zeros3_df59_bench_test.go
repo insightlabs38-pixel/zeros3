@@ -15,8 +15,13 @@ import (
 	"crypto/md5"
 	"crypto/sha256"
 	"fmt"
+	"io"
 	"net/http"
+	"os"
+	"runtime"
 	"strconv"
+	"sync"
+	"sync/atomic"
 	"syscall"
 	"testing"
 )
@@ -153,6 +158,147 @@ func BenchmarkDF59Put(b *testing.B) {
 				}
 				b.ReportMetric(float64(df59CPU()-c0)/float64(b.N), "cpu-ns/op")
 			})
+		}
+	}
+}
+
+// BenchmarkDF59IngestPar: GOMAXPROCS concurrent ingests of distinct (novel)
+// or identical (repeat) known-size bodies; throughput under load.
+func BenchmarkDF59IngestPar(b *testing.B) {
+	for _, size := range []int{4 << 20, 8 << 20} {
+		for _, mode := range []string{"novel", "repeat"} {
+			b.Run(fmt.Sprintf("%dKiB/%s", size>>10, mode), func(b *testing.B) {
+				store, err := OpenStore(b.TempDir())
+				if err != nil {
+					b.Fatal(err)
+				}
+				defer store.Close()
+				ring := min(b.N, max(8, (512<<20)/size))
+				bodies := make([][]byte, ring)
+				for i := range bodies {
+					seed := uint64(size)<<8 | uint64(i)
+					if mode == "repeat" {
+						seed = uint64(size) << 8
+					}
+					bodies[i] = df57Body(seed, size)
+				}
+				opt := ingestOptions{size: int64(size)}
+				if mode == "repeat" {
+					store.ingestStream(bytes.NewReader(bodies[0]), true, opt)
+				}
+				var next atomic.Int64
+				b.SetBytes(int64(size))
+				b.ReportAllocs()
+				b.ResetTimer()
+				c0 := df59CPU()
+				b.RunParallel(func(pb *testing.PB) {
+					for pb.Next() {
+						i := int(next.Add(1)-1) % ring
+						if _, err := store.ingestStream(bytes.NewReader(bodies[i]), true, opt); err != nil {
+							b.Error(err)
+							return
+						}
+					}
+				})
+				b.ReportMetric(float64(df59CPU()-c0)/float64(b.N), "cpu-ns/op")
+			})
+		}
+	}
+}
+
+// df59Gate delivers half of its body, then blocks until the gate opens (as
+// df58Gate, which the DF56 engine's tests lack).
+type df59Gate struct {
+	data []byte
+	half bool
+	gate chan struct{}
+	held *sync.WaitGroup
+}
+
+func (g *df59Gate) Read(p []byte) (int, error) {
+	if len(g.data) == 0 {
+		return 0, io.EOF
+	}
+	if !g.half {
+		g.half = true
+		n := copy(p, g.data[:len(g.data)/2])
+		g.data = g.data[n:]
+		return n, nil
+	}
+	if g.held != nil {
+		g.held.Done()
+		g.held = nil
+		<-g.gate
+	}
+	n := copy(p, g.data)
+	g.data = g.data[n:]
+	return n, nil
+}
+
+// TestDF59Memory (DF59_MEMORY=N) reports, per size and data mode, the heap
+// held by N concurrent segment-route ingests paused mid-body, the bytes
+// allocated per request, and the heap still in use after they all finish
+// (one and two collections later: sync.Pool keeps a victim generation).
+func TestDF59Memory(t *testing.T) {
+	n, _ := strconv.Atoi(os.Getenv("DF59_MEMORY"))
+	if n == 0 {
+		t.Skip("DF59_MEMORY unset")
+	}
+	for _, size := range []int{4 << 10, 64 << 10, 768 << 10} {
+		for _, mode := range []string{"repeat", "edit", "novel"} {
+			store, err := OpenStore(t.TempDir())
+			if err != nil {
+				t.Fatal(err)
+			}
+			base := df57Body(uint64(size)^0x59, size)
+			if _, err := store.ingestStream(bytes.NewReader(base), true, ingestOptions{size: int64(size)}); err != nil {
+				t.Fatal(err)
+			}
+			bodies := make([][]byte, n)
+			for i := range bodies {
+				switch mode {
+				case "repeat":
+					bodies[i] = base
+				case "edit":
+					bodies[i] = df59Edit(base, i)
+				default:
+					bodies[i] = df57Body(uint64(i)<<20|uint64(size), size)
+				}
+			}
+			runtime.GC()
+			runtime.GC()
+			var before, during, after1, after2 runtime.MemStats
+			runtime.ReadMemStats(&before)
+			var held, done sync.WaitGroup
+			gate := make(chan struct{})
+			held.Add(n)
+			done.Add(n)
+			for i := range n {
+				go func() {
+					defer done.Done()
+					ing, err := store.ingestStream(&df59Gate{data: bodies[i], gate: gate, held: &held}, true, ingestOptions{size: int64(size)})
+					if err == nil && ing.seg != nil {
+						err = ing.seg.Flush()
+					}
+					if err != nil {
+						t.Error(err)
+					}
+				}()
+			}
+			held.Wait()
+			runtime.ReadMemStats(&during)
+			close(gate)
+			done.Wait()
+			runtime.ReadMemStats(&after1)
+			alloc := after1.TotalAlloc - before.TotalAlloc
+			runtime.GC()
+			runtime.ReadMemStats(&after1)
+			runtime.GC()
+			runtime.ReadMemStats(&after2)
+			kib := func(a, b uint64) float64 { return float64(int64(a)-int64(b)) / float64(n) / 1024 }
+			fmt.Printf("memory n=%d size=%dKiB %-6s held %8.1f KiB/req  alloc %8.1f KiB/req  inuse after 1 GC %8.1f, 2 GC %8.1f KiB/req\n",
+				n, size>>10, mode, kib(during.HeapInuse, before.HeapInuse), float64(alloc)/float64(n)/1024, kib(after1.HeapInuse, before.HeapInuse), kib(after2.HeapInuse, before.HeapInuse))
+			store.Close()
 		}
 	}
 }
