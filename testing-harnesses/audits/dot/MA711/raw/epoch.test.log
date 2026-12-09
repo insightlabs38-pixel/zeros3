@@ -1,0 +1,56 @@
+=== RUN   TestMA711MixedRelease
+=== RUN   TestMA711MixedRelease/staged=false/batchFirst=false
+2026/12/09 16:41:26 zeros3: released space ballast storage: a delete met a full filesystem
+    ma711_test.go:161: epoch=true staged=false first_batch=false single=204 batch_deleted=3 batch_errors=0 first_fault_writes=2 reopened_exact=true
+=== RUN   TestMA711MixedRelease/staged=false/batchFirst=true
+2026/12/09 16:41:26 zeros3: released space ballast storage: a delete met a full filesystem
+    ma711_test.go:161: epoch=true staged=false first_batch=true single=204 batch_deleted=3 batch_errors=0 first_fault_writes=2 reopened_exact=true
+=== RUN   TestMA711MixedRelease/staged=true/batchFirst=false
+2026/12/09 16:41:26 zeros3: released space ballast storage: a delete met a full filesystem
+    ma711_test.go:161: epoch=true staged=true first_batch=false single=204 batch_deleted=3 batch_errors=0 first_fault_writes=2 reopened_exact=true
+=== RUN   TestMA711MixedRelease/staged=true/batchFirst=true
+2026/12/09 16:41:26 zeros3: released space ballast storage: a delete met a full filesystem
+    ma711_test.go:161: epoch=true staged=true first_batch=true single=204 batch_deleted=3 batch_errors=0 first_fault_writes=2 reopened_exact=true
+--- PASS: TestMA711MixedRelease (0.19s)
+    --- PASS: TestMA711MixedRelease/staged=false/batchFirst=false (0.05s)
+    --- PASS: TestMA711MixedRelease/staged=false/batchFirst=true (0.05s)
+    --- PASS: TestMA711MixedRelease/staged=true/batchFirst=false (0.05s)
+    --- PASS: TestMA711MixedRelease/staged=true/batchFirst=true (0.04s)
+=== RUN   TestMA711MixedRelease
+=== RUN   TestMA711MixedRelease/staged=false/batchFirst=false
+2026/12/09 16:41:26 zeros3: released space ballast storage: a delete met a full filesystem
+    ma711_test.go:161: epoch=true staged=false first_batch=false single=204 batch_deleted=3 batch_errors=0 first_fault_writes=2 reopened_exact=true
+=== RUN   TestMA711MixedRelease/staged=false/batchFirst=true
+2026/12/09 16:41:26 zeros3: released space ballast storage: a delete met a full filesystem
+    ma711_test.go:161: epoch=true staged=false first_batch=true single=204 batch_deleted=3 batch_errors=0 first_fault_writes=2 reopened_exact=true
+=== RUN   TestMA711MixedRelease/staged=true/batchFirst=false
+2026/12/09 16:41:26 zeros3: released space ballast storage: a delete met a full filesystem
+    ma711_test.go:161: epoch=true staged=true first_batch=false single=204 batch_deleted=3 batch_errors=0 first_fault_writes=2 reopened_exact=true
+=== RUN   TestMA711MixedRelease/staged=true/batchFirst=true
+2026/12/09 16:41:26 zeros3: released space ballast storage: a delete met a full filesystem
+    ma711_test.go:161: epoch=true staged=true first_batch=true single=204 batch_deleted=3 batch_errors=0 first_fault_writes=2 reopened_exact=true
+--- PASS: TestMA711MixedRelease (0.20s)
+    --- PASS: TestMA711MixedRelease/staged=false/batchFirst=false (0.04s)
+    --- PASS: TestMA711MixedRelease/staged=false/batchFirst=true (0.04s)
+    --- PASS: TestMA711MixedRelease/staged=true/batchFirst=false (0.07s)
+    --- PASS: TestMA711MixedRelease/staged=true/batchFirst=true (0.05s)
+=== RUN   TestMA711MixedRelease
+=== RUN   TestMA711MixedRelease/staged=false/batchFirst=false
+2026/12/09 16:41:26 zeros3: released space ballast storage: a delete met a full filesystem
+    ma711_test.go:161: epoch=true staged=false first_batch=false single=204 batch_deleted=3 batch_errors=0 first_fault_writes=2 reopened_exact=true
+=== RUN   TestMA711MixedRelease/staged=false/batchFirst=true
+2026/12/09 16:41:26 zeros3: released space ballast storage: a delete met a full filesystem
+    ma711_test.go:161: epoch=true staged=false first_batch=true single=204 batch_deleted=3 batch_errors=0 first_fault_writes=2 reopened_exact=true
+=== RUN   TestMA711MixedRelease/staged=true/batchFirst=false
+2026/12/09 16:41:26 zeros3: released space ballast storage: a delete met a full filesystem
+    ma711_test.go:161: epoch=true staged=true first_batch=false single=204 batch_deleted=3 batch_errors=0 first_fault_writes=2 reopened_exact=true
+=== RUN   TestMA711MixedRelease/staged=true/batchFirst=true
+2026/12/09 16:41:26 zeros3: released space ballast storage: a delete met a full filesystem
+    ma711_test.go:161: epoch=true staged=true first_batch=true single=204 batch_deleted=3 batch_errors=0 first_fault_writes=2 reopened_exact=true
+--- PASS: TestMA711MixedRelease (0.20s)
+    --- PASS: TestMA711MixedRelease/staged=false/batchFirst=false (0.06s)
+    --- PASS: TestMA711MixedRelease/staged=false/batchFirst=true (0.05s)
+    --- PASS: TestMA711MixedRelease/staged=true/batchFirst=false (0.04s)
+    --- PASS: TestMA711MixedRelease/staged=true/batchFirst=true (0.05s)
+PASS
+wall_s=1.616
