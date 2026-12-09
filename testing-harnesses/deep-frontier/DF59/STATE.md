@@ -4,4 +4,4 @@
 - Source: research/next da792220 (DF58 close: DF58_COMPLETE)
 - Lease-until: 2026-12-09T10:06:46Z
 - Status: active
-- Checkpoint: root-qualify PASS; authority attempt 1: native lanes pass, hook lanes 1+5 known-signature or load failures (raw/authority-attempt1); DF58-vs-DF59 flake comparison running, then Q_ACK rerun
+- Checkpoint: root-qualify PASS; flake comparison DF58 vs DF59 done (raw/flakes), 5 evidence-backed acks; authority rerun with Q_ACK running
