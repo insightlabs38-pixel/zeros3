@@ -316,6 +316,12 @@ func TestF25BCold(t *testing.T) {
 		frag, _ = strconv.Atoi(v)
 	}
 	reads, _ := strconv.Atoi(os.Getenv("F25B_READS"))
+	if os.Getenv("F25B_SHARED") == "0" {
+		nativeDictSharedCands = false // the DF33 candidate set (the engine at da792220)
+	}
+	if os.Getenv("F25B_EXACT") == "0" {
+		nativeDictExact = false // the DF33 probe
+	}
 	vars := strings.Split(os.Getenv("F25B_VARIANTS"), ",")
 	if os.Getenv("F25B_VARIANTS") == "" {
 		vars = []string{"none", "engine", "cover32", "cover64", "cover128", "cover252", "shared64", "shared128", "shared252", "hyb252", "shared1024", "shared4096", "cover1024"}
@@ -596,4 +602,84 @@ func f25bLen(d *packDict) int {
 		return 0
 	}
 	return len(d.data)
+}
+
+// TestF25BReads measures real reads of a kept store (F25B_STORE): F25B_READS (default 2000) random 4 KiB range reads
+// over every version (current and historical, uniform over versions), each through readManifestRange exactly as a
+// ranged GET. Two regimes: warm (one open store, dictionary and page caches as the reads leave them) and fresh
+// (every read after clearing the process's pack dictionary cache: a dictionary decode on each dictionary read). Per
+// read: latency, and bytes this process read from files (/proc/self/io rchar: pread/read syscall bytes, page cache
+// hits included, so it counts what the engine asks the file system for, not device I/O).
+func TestF25BReads(t *testing.T) {
+	dir := os.Getenv("F25B_STORE")
+	if dir == "" {
+		t.Skip("set F25B_STORE")
+	}
+	n := 2000
+	if v := os.Getenv("F25B_READS"); v != "" {
+		n, _ = strconv.Atoi(v)
+	}
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	defer s.Close()
+	keys, err := s.listAllKeysF25B("b")
+	mustOK(t, err)
+	type ver struct {
+		id  string
+		sum [32]byte
+	}
+	var vs []ver
+	for _, key := range keys {
+		if oe, _, err := s.HeadObject("b", key); err == nil {
+			vs = append(vs, ver{oe.manifestUUID, oe.manifestSHA256})
+		}
+		old, _, err := s.ListVersions("b", key)
+		mustOK(t, err)
+		for _, v := range old {
+			vs = append(vs, ver{v.manifestUUID, v.manifestSHA256})
+		}
+	}
+	rchar := func() int64 {
+		b, err := os.ReadFile("/proc/self/io")
+		mustOK(t, err)
+		for _, l := range strings.Split(string(b), "\n") {
+			if v, ok := strings.CutPrefix(l, "rchar: "); ok {
+				x, _ := strconv.ParseInt(v, 10, 64)
+				return x
+			}
+		}
+		return 0
+	}
+	for _, regime := range []string{"warm", "fresh"} {
+		rng := rand.New(rand.NewPCG(25, 2))
+		lat := make([]time.Duration, 0, n)
+		var bytesRead, served int64
+		for range n {
+			v := vs[rng.IntN(len(vs))]
+			man, err := s.readVerifiedManifest(v.id, v.sum)
+			mustOK(t, err)
+			if man.TotalLength == 0 {
+				continue
+			}
+			o := rng.Int64N(max(1, man.TotalLength-4096+1))
+			e := min(man.TotalLength-1, o+4095)
+			if regime == "fresh" {
+				packDicts.Lock()
+				clear(packDicts.m)
+				packDicts.order = nil
+				packDicts.Unlock()
+			}
+			r0, t0 := rchar(), time.Now()
+			b, err := s.readManifestRange(man, byteRange{o, e})
+			d := time.Since(t0)
+			bytesRead += rchar() - r0
+			mustOK(t, err)
+			served += int64(len(b))
+			lat = append(lat, d)
+		}
+		slices.Sort(lat)
+		q := func(p float64) float64 { return float64(lat[int(p*float64(len(lat)-1))].Nanoseconds()) / 1e3 }
+		fmt.Printf("F25BREAD\tregime=%s\tversions=%d\treads=%d\tp50_us=%.1f\tp90_us=%.1f\tp99_us=%.1f\tfile_bytes_per_read=%.0f\tserved_per_read=%.0f\n",
+			regime, len(vs), len(lat), q(0.5), q(0.9), q(0.99), float64(bytesRead)/float64(len(lat)), float64(served)/float64(len(lat)))
+	}
 }

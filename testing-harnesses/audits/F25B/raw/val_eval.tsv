@@ -1,0 +1,16 @@
+F25BVAL	group=validation	fam=v-alpine	cold_df33=191540	cold_f25b=191540	vs=1.0	read_ratio=0.9682	phys_base=262144	phys_patch=262144	phys_ratio=1.0	cold_cpu_ratio=1.8585	checks=True
+F25BVAL	group=validation	fam=v-pako	cold_df33=174124	cold_f25b=163855	vs=0.941	read_ratio=0.8181	phys_base=249856	phys_patch=237568	phys_ratio=0.9508	cold_cpu_ratio=1.6438	checks=True
+F25BVAL	group=validation	fam=v-flask	cold_df33=854461	cold_f25b=837110	vs=0.9797	read_ratio=0.9729	phys_base=1122304	phys_patch=1105920	phys_ratio=0.9854	cold_cpu_ratio=3.04	checks=True
+F25BVAL	group=validation	fam=v-xterm	cold_df33=18403	cold_f25b=18403	vs=1.0	read_ratio=0.9526	phys_base=65536	phys_patch=65536	phys_ratio=1.0	cold_cpu_ratio=1.2609	checks=True
+F25BVAL	group=validation	fam=v-serdejson	cold_df33=186106	cold_f25b=186106	vs=1.0	read_ratio=0.8033	phys_base=376832	phys_patch=376832	phys_ratio=1.0	cold_cpu_ratio=2.1321	checks=True
+F25BVAL	group=validation	fam=v-pillowbin	cold_df33=4889753	cold_f25b=4889753	vs=1.0	read_ratio=1.0182	phys_base=5017600	phys_patch=5017600	phys_ratio=1.0	cold_cpu_ratio=1.2598	checks=True
+F25BRULE	families=6	median_vs=1.0000	a=False	b=True	c=True	d=False	(e: tests, reported apart)
+F25BVAL	group=dev	fam=d-jquery	cold_df33=647683	cold_f25b=643289	vs=0.9932	read_ratio=0.8772	phys_base=770048	phys_patch=765952	phys_ratio=0.9947	cold_cpu_ratio=3.346	checks=True
+F25BVAL	group=dev	fam=d-lodash	cold_df33=291703	cold_f25b=287685	vs=0.9862	read_ratio=0.7442	phys_base=491520	phys_patch=487424	phys_ratio=0.9917	cold_cpu_ratio=3.1959	checks=True
+F25BVAL	group=dev	fam=d-coll	cold_df33=1482811	cold_f25b=1482811	vs=1.0	read_ratio=1.2764	phys_base=2088960	phys_patch=2093056	phys_ratio=1.002	cold_cpu_ratio=1.0049	checks=True
+F25BVAL	group=dev	fam=d-pyreq	cold_df33=265010	cold_f25b=265010	vs=1.0	read_ratio=1.0496	phys_base=434176	phys_patch=438272	phys_ratio=1.0094	cold_cpu_ratio=1.5742	checks=True
+F25BVAL	group=dev	fam=d-gomod	cold_df33=137303	cold_f25b=134410	vs=0.9789	read_ratio=1.1583	phys_base=229376	phys_patch=225280	phys_ratio=0.9821	cold_cpu_ratio=1.132	checks=True
+F25BVAL	group=dev	fam=d-cratesrc	cold_df33=508508	cold_f25b=489299	vs=0.9622	read_ratio=1.0524	phys_base=778240	phys_patch=757760	phys_ratio=0.9737	cold_cpu_ratio=3.0602	checks=True
+F25BVAL	group=dev	fam=d-wheelbin	cold_df33=2273751	cold_f25b=2273751	vs=1.0	read_ratio=1.2386	phys_base=2330624	phys_patch=2330624	phys_ratio=1.0	cold_cpu_ratio=1.2712	checks=True
+F25BVAL	group=dev	fam=d-caniuse	cold_df33=440347	cold_f25b=440347	vs=1.0	read_ratio=0.8814	phys_base=520192	phys_patch=520192	phys_ratio=1.0	cold_cpu_ratio=0.9896	checks=True
+F25BVAL	group=dev	fam=d-esbuild	cold_df33=7507551	cold_f25b=7507551	vs=1.0	read_ratio=1.0425	phys_base=7618560	phys_patch=7618560	phys_ratio=1.0	cold_cpu_ratio=1.0227	checks=True

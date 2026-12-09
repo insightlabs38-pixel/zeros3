@@ -1,0 +1,10 @@
+=== RUN   TestF25BCold
+F25BPACK	pack=0	variant=none	recs=53	stored=147012	dict=0	dict_len=0	total=147012	build_s=0.000	enc_s=0.184
+F25BPACK	pack=0	variant=engine	recs=53	stored=118559	dict=11014	dict_len=15941	total=129573	build_s=0.146	enc_s=0.083
+F25BPACK	pack=1	variant=none	recs=32	stored=4837	dict=0	dict_len=0	total=4837	build_s=0.000	enc_s=0.002
+F25BPACK	pack=1	variant=engine	recs=32	stored=4837	dict=0	dict_len=0	total=4837	build_s=0.005	enc_s=0.004
+F25BENG	packs=2	recs=85	logical=515684	stored=113343	dict=23964	hdr_index=5916	total=137307
+F25BVAR	variant=none	stored=151849	dict=0	dict_len=0	total=151849	total_c1=151849	vs_engine=1.1059	format_change=false	cpu_s=0.186	read4k_warm_us=84.4	dict_miss_ms_sum=0.00
+F25BVAR	variant=engine	stored=123396	dict=11014	dict_len=15941	total=134410	total_c1=128903	vs_engine=0.9789	format_change=false	cpu_s=0.237	read4k_warm_us=79.6	dict_miss_ms_sum=0.38
+--- PASS: TestF25BCold (1.12s)
+PASS

@@ -1,0 +1,302 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+// f25bSharedObjects: n objects, each six snippets (180 to 700 bytes) of 40 shared
+// templates at varying offsets, with 400 bytes of its own text between them: the
+// structure the shared-fragment candidates exist for (F25B).
+func f25bSharedObjects(n int) map[string][]byte {
+	tmpl := make([][]byte, 40)
+	for i := range tmpl {
+		tmpl[i] = b5Text(uint64(900+i), 1400)
+	}
+	objs := map[string][]byte{}
+	for i := range n {
+		var b []byte
+		for j := range 6 {
+			t := tmpl[(i*11+j*7)%40]
+			o := (i*37 + j*101) % 700
+			b = append(b, t[o:o+180+(i+j)%5*130]...)
+			b = append(b, b5Text(uint64(7000+i*6+j), 400)...)
+		}
+		objs[fmt.Sprintf("s%04d", i)] = b
+	}
+	return objs
+}
+
+// f25bCodedTotal is what a cold pack stores for recs with dictionary d: every
+// record coded as the cold coder codes it, plus both stored dictionary streams.
+func f25bCodedTotal(t *testing.T, recs [][]byte, d *packDict) int64 {
+	t.Helper()
+	c := newPackCompressor()
+	c.native, c.blockLog, c.blk = true, nativeBlockLog, d
+	var n int64
+	for _, r := range recs {
+		out, _ := c.encode(r)
+		n += int64(len(out))
+	}
+	if d != nil {
+		n += 2 * int64(len(d.stream))
+	}
+	return n
+}
+
+// TestF25BNativeDictShared: shared-fragment dictionaries hold only bytes that
+// recur in two or more records, stay within each budget, grow with the budget,
+// skip a budget that selects nothing new, and are deterministic; inputs with no
+// cross-record repeat (none, one record, empty or tiny records, distinct text)
+// yield nothing.
+func TestF25BNativeDictShared(t *testing.T) {
+	budgets := []int{1 << 10, 4 << 10, 64 << 10, nativeDictMaxBytes}
+	for name, recs := range map[string][][]byte{
+		"nil":      nil,
+		"one":      {b5Text(1, 50<<10)},
+		"empty":    {{}, {}, {}},
+		"tiny":     {{1}, {1}, []byte("ab"), []byte("ab")},
+		"distinct": {b5Text(2, 8<<10), b5Text(3, 8<<10), genRandomBytes(4, 8<<10)},
+	} {
+		if d := nativeDictShared(recs, budgets); len(d) != 0 {
+			t.Fatalf("%s: %d dictionaries", name, len(d))
+		}
+	}
+	recs := df33Values(f25bSharedObjects(120))
+	d1, d2 := nativeDictShared(recs, budgets), nativeDictShared(recs, budgets)
+	if len(d1) == 0 || len(d1) != len(d2) {
+		t.Fatalf("shared objects: %d and %d dictionaries", len(d1), len(d2))
+	}
+	prev := 0
+	for i, d := range d1 {
+		if !bytes.Equal(d, d2[i]) {
+			t.Fatal("not deterministic")
+		}
+		if len(d) <= prev || len(d) > budgets[len(budgets)-1] {
+			t.Fatalf("dictionary %d: %d bytes after %d", i, len(d), prev)
+		}
+		prev = len(d)
+	}
+	// every 16-byte window of the largest dictionary that lies inside one
+	// fragment (fragments are 32 bytes or more) recurs in two or more records;
+	// windows crossing a fragment boundary need not, so require three in four
+	all := d1[len(d1)-1]
+	var in2, n int
+	for o := 0; o+16 <= len(all); o += 16 {
+		w, k := all[o:o+16], 0
+		for _, r := range recs {
+			if bytes.Contains(r, w) {
+				k++
+			}
+		}
+		n++
+		if k >= 2 {
+			in2++
+		}
+	}
+	if in2*4 < n*3 {
+		t.Fatalf("only %d of %d dictionary windows recur in two records", in2, n)
+	}
+	// a large repeated run: bounded fragments, no panic, within budget
+	big := bytes.Repeat([]byte{'x'}, 3<<20)
+	for _, d := range nativeDictShared([][]byte{big, big}, budgets) {
+		if len(d) > nativeDictMaxBytes {
+			t.Fatalf("%d bytes over the bound", len(d))
+		}
+	}
+}
+
+// TestF25BExactSelectionNeverWorse: for batches within the probe bound the
+// selection codes every block, so adding candidates can only lower what the
+// pack stores (records plus both dictionary streams); the F25B selection is
+// never above the DF33 one, and finds a dictionary for shared fragments.
+func TestF25BExactSelectionNeverWorse(t *testing.T) {
+	defer func(s, e bool) { nativeDictSharedCands, nativeDictExact = s, e }(nativeDictSharedCands, nativeDictExact)
+	var rnd [][]byte
+	for i := range 40 {
+		rnd = append(rnd, genRandomBytes(int64(800+i), 16<<10))
+	}
+	for name, recs := range map[string][][]byte{
+		"shared": df33Values(f25bSharedObjects(240)),
+		"small":  df33Values(df33SmallObjects(300)),
+		"random": rnd,
+		"mixed":  append(df33Values(f25bSharedObjects(60)), rnd[:10]...),
+	} {
+		b, read := df33Batch(recs)
+		nativeDictSharedCands, nativeDictExact = false, false
+		old := selectNativeDict(b, read, nativeDictMaxBytes)
+		nativeDictSharedCands, nativeDictExact = true, true
+		cur := selectNativeDict(b, read, nativeDictMaxBytes)
+		t0, t1 := f25bCodedTotal(t, recs, old), f25bCodedTotal(t, recs, cur)
+		if t1 > t0 {
+			t.Fatalf("%s: F25B selection stores %d bytes, DF33 %d", name, t1, t0)
+		}
+		if name == "shared" && cur == nil {
+			t.Fatalf("%s: no dictionary", name)
+		}
+		if name == "random" && cur != nil {
+			t.Fatalf("%s: a %d-byte dictionary for random records", name, len(cur.data))
+		}
+		t.Logf("%s: DF33 %d, F25B %d", name, t0, t1)
+	}
+}
+
+// TestF25BSharedDictLifecycle: a cold store whose dictionaries come from the
+// F25B selection reads exact, verifies deep, survives a dictionary cache reset
+// and reopen, and after deleting half the objects, pruning, collecting and
+// repacking the cold tier still reads the rest exact, refuses the deleted ones
+// and verifies deep.
+func TestF25BSharedDictLifecycle(t *testing.T) {
+	g1CDCSpecific(t, "layout")
+	objs := f25bSharedObjects(400)
+	dir := df23Native(t, objs)
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if lens, _ := df33Dicts(s); len(lens) == 0 {
+		t.Fatal("no cold dictionary")
+	}
+	b5CheckAll(t, s, objs)
+	if vr, err := s.Verify(true); err != nil || len(vr.Issues) != 0 {
+		t.Fatalf("verify -deep: %v %v", err, vr.Issues)
+	}
+	s.Close()
+	df33ResetDicts()
+	s, err = OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b5CheckAll(t, s, objs)
+	deleted := map[string]bool{}
+	for k := range objs {
+		if k[len(k)-1]%2 == 1 {
+			if err := s.DeleteObject("b", k); err != nil {
+				t.Fatal(err)
+			}
+			deleted[k] = true
+		}
+	}
+	for k := range deleted {
+		delete(objs, k)
+	}
+	s.maintPruneHistory(0)
+	s.Close()
+	if _, err := gcCollect(dir, true); err != nil {
+		t.Fatal(err)
+	}
+	b5Repack(t, dir, repackOptions{Tier: "cold"})
+	df33ResetDicts()
+	s, err = OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	b5CheckAll(t, s, objs)
+	for k := range deleted {
+		if _, _, err := s.GetObject("b", k); err == nil {
+			t.Fatalf("%s still readable after delete", k)
+		}
+	}
+	if vr, err := s.Verify(true); err != nil || len(vr.Issues) != 0 {
+		t.Fatalf("verify -deep after delete, prune, gc and repack: %v %v", err, vr.Issues)
+	}
+}
+
+// TestF25BSharedDictDamage: with an F25B-selected dictionary, one damaged copy is
+// served from the other (every read exact); a pack truncated at any of several
+// points never serves wrong bytes and verify reports it.
+func TestF25BSharedDictDamage(t *testing.T) {
+	g1CDCSpecific(t, "corruption")
+	objs := f25bSharedObjects(400)
+	dictPack := func(dir string) (string, []packEntry) {
+		ps, _ := filepath.Glob(filepath.Join(tierPackDir(dir, tierCold), "*.pack"))
+		for _, p := range ps {
+			if _, es, err := loadPackFile(p); err == nil && len(es) > 2 && es[0].codec == packCodecNativeDict {
+				return p, es
+			}
+		}
+		t.Fatal("no cold pack with a dictionary")
+		return "", nil
+	}
+	check := func(t *testing.T, dir string, wantAll bool) {
+		df33ResetDicts()
+		s, err := OpenStore(dir)
+		if err != nil {
+			if wantAll {
+				t.Fatal(err)
+			}
+			return // refusing to open a damaged store serves no wrong bytes
+		}
+		defer s.Close()
+		for k, want := range objs {
+			_, got, err := s.GetObject("b", k)
+			if err == nil && !bytes.Equal(got, want) {
+				t.Fatalf("wrong bytes for %s", k)
+			}
+			if err != nil && wantAll {
+				t.Fatalf("%s: %v", k, err)
+			}
+		}
+		if !wantAll {
+			if vr, err := s.Verify(true); err == nil && len(vr.Issues) == 0 {
+				t.Fatal("verify -deep found nothing in a truncated pack")
+			}
+		}
+	}
+	t.Run("dict1", func(t *testing.T) {
+		dir := df23Native(t, objs)
+		p, es := dictPack(dir)
+		b5Flip(t, p, int64(es[0].off)+int64(es[0].stored)/2)
+		check(t, dir, true)
+	})
+	for _, frac := range []int{1, 2, 3} {
+		t.Run(fmt.Sprintf("truncate%d", frac), func(t *testing.T) {
+			dir := df23Native(t, objs)
+			p, _ := dictPack(dir)
+			fi, err := os.Stat(p)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := os.Truncate(p, fi.Size()*int64(frac)/4); err != nil {
+				t.Fatal(err)
+			}
+			check(t, dir, false)
+		})
+	}
+}
+
+// FuzzF25BNativeDictShared: any records and budgets: no panic, every dictionary
+// within the largest budget, strictly growing, deterministic.
+func FuzzF25BNativeDictShared(f *testing.F) {
+	f.Add([]byte("{\"id\": 1, \"name\": \"alpha\"}"), uint8(12), uint16(3000), uint16(2048))
+	f.Add(b5Text(9, 5000), uint8(3), uint16(60000), uint16(65535))
+	f.Fuzz(func(t *testing.T, seed []byte, n uint8, size, budget uint16) {
+		if len(seed) == 0 {
+			return
+		}
+		var recs [][]byte
+		for i := range int(n%32) + 1 {
+			r := make([]byte, int(size)%30000)
+			for j := range r {
+				r[j] = seed[(j+i*5)%len(seed)] ^ byte(j/(len(seed)+i))
+			}
+			recs = append(recs, r)
+		}
+		bs := []int{int(budget) / 4, int(budget)}
+		d1, d2 := nativeDictShared(recs, bs), nativeDictShared(recs, bs)
+		if len(d1) != len(d2) {
+			t.Fatal("not deterministic")
+		}
+		prev := 0
+		for i, d := range d1 {
+			if !bytes.Equal(d, d2[i]) || len(d) > int(budget) || len(d) <= prev {
+				t.Fatalf("dictionary %d: %d bytes (budget %d, previous %d)", i, len(d), budget, prev)
+			}
+			prev = len(d)
+		}
+	})
+}
