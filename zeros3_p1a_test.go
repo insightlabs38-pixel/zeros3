@@ -79,7 +79,7 @@ func TestP1A_CDCBoundaryMatchesReference(t *testing.T) {
 			off, cuts := 0, 0
 			for off < len(data) {
 				w := data[off:min(len(data), off+cdcMaxChunkSize)]
-				want, got := refFindCDCBoundary(w, eof), findCDCBoundary(w, eof)
+				want, got := refFindCDCBoundary(w, eof), findCDCBoundary(w)
 				if want != got {
 					t.Fatalf("%s eof=%v offset %d: cut %d, reference %d", name, eof, off, got, want)
 				}
@@ -103,7 +103,7 @@ func TestP1A_CDCBoundaryMatchesReference(t *testing.T) {
 				continue
 			}
 			w := buf[start : start+l]
-			if want, got := refFindCDCBoundary(w, true), findCDCBoundary(w, true); want != got {
+			if want, got := refFindCDCBoundary(w, true), findCDCBoundary(w); want != got {
 				t.Fatalf("window len %d start %d: cut %d, reference %d", l, start, got, want)
 			}
 		}
@@ -115,7 +115,7 @@ func BenchmarkP1A_CDCBoundary(b *testing.B) {
 	for _, impl := range []struct {
 		name string
 		f    func([]byte, bool) int
-	}{{"reference", refFindCDCBoundary}, {"current", findCDCBoundary}} {
+	}{{"reference", refFindCDCBoundary}, {"current", func(d []byte, _ bool) int { return findCDCBoundary(d) }}} {
 		b.Run(impl.name, func(b *testing.B) {
 			b.SetBytes(int64(len(data)))
 			for i := 0; i < b.N; i++ {

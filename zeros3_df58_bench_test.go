@@ -11,6 +11,7 @@ package main
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"fmt"
 	"io"
 	"net/http"
@@ -69,7 +70,7 @@ func BenchmarkDF58Scan(b *testing.B) {
 			b.SetBytes(int64(len(data)))
 			for range b.N {
 				for off := 0; off < len(data); {
-					off += findCDCBoundary(data[off:], true)
+					off += df58Cut(data[off:])
 				}
 			}
 		})
@@ -251,5 +252,42 @@ func TestDF58InflightMemory(t *testing.T) {
 		fmt.Printf("inflight n=%d size=%d heapinuse_delta=%d B (%.1f KiB/request) total_alloc_delta=%d B\n", n, size,
 			int64(during.HeapInuse)-int64(before.HeapInuse), float64(int64(during.HeapInuse)-int64(before.HeapInuse))/float64(n)/1024,
 			during.TotalAlloc-before.TotalAlloc)
+	}
+}
+
+// TestDF58BoundaryDigest prints one digest of every corpus's boundary
+// sequence through the scanner and through the streaming chunker under three
+// read patterns; identical output from the incumbent and candidate binaries is
+// the A/B boundary differential (DF58_DIGEST=1).
+func TestDF58BoundaryDigest(t *testing.T) {
+	if os.Getenv("DF58_DIGEST") == "" {
+		t.Skip("DF58_DIGEST unset")
+	}
+	corp := df58Corpus()
+	for _, name := range []string{"exe", "periodic", "random", "source", "zeros"} {
+		data := corp[name]
+		h := sha256.New()
+		for off := 0; off < len(data); {
+			off += df58Cut(data[off:])
+			fmt.Fprintln(h, off)
+		}
+		for _, frag := range []int{0, 1, 4093, 100003} {
+			d := data
+			if frag == 1 {
+				d = d[:1<<20]
+			}
+			c := newCDCChunker(&df58Reader{r: bytes.NewReader(d), n: frag})
+			off := 0
+			for {
+				v, err := c.nextView()
+				if err != nil {
+					break
+				}
+				off += len(v)
+				fmt.Fprintln(h, frag, off)
+			}
+			c.release()
+		}
+		fmt.Printf("boundaries %-8s %x\n", name, h.Sum(nil))
 	}
 }

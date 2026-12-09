@@ -19,7 +19,7 @@ import (
 func fb10AlignedPart(seed int) []byte {
 	data := b4Body(seed, minMultipartPartSize+2*cdcMaxChunkSize)
 	for at := 0; at < len(data); {
-		at += findCDCBoundary(data[at:], false)
+		at += findCDCBoundary(data[at:])
 		if at >= minMultipartPartSize {
 			return data[:at]
 		}

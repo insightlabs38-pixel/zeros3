@@ -1,0 +1,17 @@
+# DF58 ideas, handoffs and negative findings
+
+| ID | Finding | Status | Next |
+|---|---|---|---|
+| D58-S | Selected scanner: four-byte exact reassociation (h_k = hash<<(k+1) + t_k, one shift+add carried per four bytes) indexed from zero below len-3, so every load is proven in bounds and the call offset is not live in the loop. MA276 alone was .85–.88x of the incumbent in the lab; with bounds-check elimination .56–.69x (lab variant F/Fr). | ADOPTED | none |
+| D58-G | Serial chain with the same bounds-check elimination (lab G) is 1.0x: the incumbent was chain-bound, MA276's arithmetic and BCE are only effective together. | NEGATIVE | none |
+| D58-I | Fewer operations, chain hash→h2→h3 (lab I, three fewer ALU ops per group): 1.07–1.10x of F. Static uop counts do not predict this host. | NEGATIVE | none |
+| D58-K | Two F groups per iteration (8 bytes, shared loop control; not MA277's widened chain): 0.94–0.99x of F in two lab runs, at twice the loop code; under 1% of ingest CPU. | NOT ADOPTED (marginal) | Revisit if scanning becomes the dominant ingest cost. |
+| D58-M | LR1 generalised: test (hash<<4)+u_k against mask<<(3-k) with shifted tables G·2/4/8 (prefix sum off the chain; ~19 vs ~25 fused uops per group, also with one [4][256] table and constant masks). Mixed: 1.04–1.08x of F in one run, 0.92–1.07x in the next; Go rematerialises each table address (LEAQ per load) and spills, so the uop saving does not materialise. 6 KiB more tables. | NOT ADOPTED | Only with a compiler that folds global base+displacement. |
+| D58-J/D | Hoisted table pointer (J): neutral. 16-bit truncation test for maskS (D): neutral to slower. | NEGATIVE | none |
+| D58-P | Low-entropy inputs (constant, period 2/4/5, two-symbol) scan ~1.3–1.5x slower per byte than random, for incumbent and candidate; fresh and untouched buffers alike, and the period-divides-4 pattern of a first probe did not reproduce (raw/lab-variants.txt). Cause unconfirmed: no PMU. | OPEN | PMU host: memory-ordering and load-port events on repeated same-address table loads. MA431/MA432 run skipping stays rejected. |
+| D58-T | Owned segment-path buffer allocates the object size (≤512 KiB first buffer) even when every chunk dedupes; incumbent then allocated nothing (pooled 512 KiB, copies only new chunks). seg/768KiB exact repeat B/op 110 KB → ~1 MB; time fsync-bound and unchanged. In-flight memory falls 88x at 4 KiB. | ACCEPTED TRADEOFF | Size-class pool returning the buffer when the sink kept nothing, if repeat-heavy small PUTs matter. |
+| D58-H1 | After DF58, serial repeat ingest is SHA-256 37% (object + chunk passes), MD5 34%, cdcScan 14%, memmove 4% (reader copy). | HANDOFF DF59 | Digest execution. |
+| D58-H2 | D57-C remainder: segSink still stats the loose CAS path per new chunk (copy now removed by ownership transfer). | HANDOFF DF59 | Locator-first existence check. |
+| D58-R | repManagedLabChunkScaled is a verbatim, provenance-tracked lab port with scaled masks (serial per-byte loop, own gear table), checked against production by its own test; not an engine path. | UNCHANGED | Port owner may delegate to cdcCut for t = 64 KiB. |
+| D58-X | Remaining copies: pooled chunker moves only the unfinished chunk on compaction (0.09–0.19 B/B); the pipelined path copies the same partial tail per 512 KiB batch. Further reduction needs non-contiguous chunks (hash/scan over two segments). | DIMINISHING | none |
+| D58-L | LR215/LR301 hashless and wide CDC change cut points (format change); MA301/LR174 multipart alignment is placement policy. | OUT OF SCOPE | none |

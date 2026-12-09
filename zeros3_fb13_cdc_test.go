@@ -26,7 +26,7 @@ type fb13Series struct {
 
 func fb13Cut(raw []byte, target int) int {
 	if target == cdcTargetChunkSize {
-		return findCDCBoundary(raw, true)
+		return findCDCBoundary(raw)
 	}
 	raw = raw[:min(len(raw), target*4)]
 	start := target/4 - cdcMaskLookback

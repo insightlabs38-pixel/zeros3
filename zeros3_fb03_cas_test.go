@@ -213,7 +213,7 @@ func TestFB03_PresenceWaitsForPublication(t *testing.T) {
 		body := genRandomBytes(9001, 2<<20)
 		sums := map[[32]byte]bool{}
 		for pos := 0; pos < len(body); {
-			n := findCDCBoundary(body[pos:], true)
+			n := findCDCBoundary(body[pos:])
 			sums[sha256.Sum256(body[pos:pos+n])] = true
 			pos += n
 		}

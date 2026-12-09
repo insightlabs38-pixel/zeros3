@@ -111,7 +111,7 @@ func fb12BaseAllocation(t *testing.T, base []byte) int64 {
 	t.Helper()
 	var chunks [][]byte
 	for len(base) > 0 {
-		n := findCDCBoundary(base, true)
+		n := findCDCBoundary(base)
 		chunks, base = append(chunks, base[:n]), base[n:]
 	}
 	_, n := fb12PackAllocation(t, chunks)

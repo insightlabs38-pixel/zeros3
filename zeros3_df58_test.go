@@ -109,7 +109,7 @@ func TestDF58ExactBoundaries(t *testing.T) {
 		}
 		var got []int
 		for off := 0; off < len(data); {
-			off += findCDCBoundary(data[off:], true)
+			off += findCDCBoundary(data[off:])
 			got = append(got, off)
 		}
 		if !equalInts(got, want) {
@@ -178,6 +178,17 @@ func TestDF58ResumeState(t *testing.T) {
 		}
 		if want := df58Oracle(d); n0 != want && !(n0 == 0 && want == len(d)) {
 			t.Fatalf("trial %d: cut %d oracle %d", trial, n0, want)
+		}
+		// With no cut the state is the full 64-bit roll from min-lookback, as
+		// the incumbent scan returned it.
+		if n0 == 0 && len(d) >= cdcMinChunkSize {
+			var roll uint64
+			for _, b := range d[cdcMinChunkSize-cdcMaskLookback:] {
+				roll = roll<<1 + gearTable[b]
+			}
+			if h0 != roll || i0 != len(d) {
+				t.Fatalf("trial %d: state %x at %d, roll %x", trial, h0, i0, roll)
+			}
 		}
 	}
 }
@@ -284,4 +295,32 @@ func TestDF58IngestPaths(t *testing.T) {
 			}
 		}
 	}
+}
+
+// df58Cut is the scanner entry point the shared benchmarks time.
+func df58Cut(d []byte) int { return findCDCBoundary(d) }
+
+// FuzzDF58Cut: arbitrary bytes, split anywhere, resumed search equals the
+// oracle (go test -run '^$' -fuzz FuzzDF58Cut).
+func FuzzDF58Cut(f *testing.F) {
+	f.Add([]byte{1, 2, 3}, uint16(1), uint32(0))
+	f.Fuzz(func(t *testing.T, seed []byte, split uint16, n uint32) {
+		if len(seed) == 0 {
+			return
+		}
+		// Stretch the seed past min so cuts are reachable; n picks the length.
+		d := bytes.Repeat(seed, cdcMaxChunkSize/len(seed)+2)[:int(n%(cdcMaxChunkSize+2))]
+		want := df58Oracle(d)
+		at := min(len(d), int(split)*8)
+		got, i, h := cdcCut(d[:at], 0, 0)
+		if got == 0 {
+			got, _, _ = cdcCut(d, i, h)
+		}
+		if got == 0 {
+			got = len(d)
+		}
+		if got != want {
+			t.Fatalf("len %d split %d: cut %d oracle %d", len(d), at, got, want)
+		}
+	})
 }

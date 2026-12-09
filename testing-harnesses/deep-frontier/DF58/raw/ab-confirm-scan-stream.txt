@@ -1,0 +1,30 @@
+## A/B incumbent(6ee7ae05) vs candidate, 8 rounds
+# medians (ns/op, B/op, allocs/op) and B/A
+BenchmarkDF58Scan/exe                    A      4041593 B      2579040  B/A 0.638  B/op 0->0  allocs 0->0  n=8
+BenchmarkDF58Scan/periodic               A      4084739 B      3465975  B/A 0.849  B/op 0->0  allocs 0->0  n=8
+BenchmarkDF58Scan/random                 A      4062388 B      2320716  B/A 0.571  B/op 0->0  allocs 0->0  n=8
+BenchmarkDF58Scan/source                 A      4093487 B      2549191  B/A 0.623  B/op 0->0  allocs 0->0  n=8
+BenchmarkDF58Scan/zeros                  A      4564563 B      3129614  B/A 0.686  B/op 0->0  allocs 0->0  n=8
+BenchmarkDF58Stream/random/read0         A      4400060 B      2510294  B/A 0.571  B/op 43896->219  allocs 3->3  n=8
+BenchmarkDF58Stream/random/read1024      A      4590768 B      4108306  B/A 0.895  B/op 43896->43912  allocs 3->3  n=8
+BenchmarkDF58Stream/random/read16384     A      4363143 B      3653628  B/A 0.837  B/op 203->219  allocs 3->3  n=8
+BenchmarkDF58Stream/random/read65536     A      3934418 B      2588222  B/A 0.658  B/op 203->43912  allocs 3->3  n=8
+BenchmarkDF58Stream/source/read0         A      4759488 B      3361832  B/A 0.706  B/op 43896->43912  allocs 3->3  n=8
+BenchmarkDF58Stream/source/read1024      A      4562750 B      2663441  B/A 0.584  B/op 43896->43912  allocs 3->3  n=8
+BenchmarkDF58Stream/source/read16384     A      4702066 B      2567540  B/A 0.546  B/op 43896->43912  allocs 3->3  n=8
+BenchmarkDF58Stream/source/read65536     A      4652083 B      3463932  B/A 0.745  B/op 43896->219  allocs 3->3  n=8
+## A/A incumbent vs incumbent, 6 rounds
+# medians (ns/op, B/op, allocs/op) and B/A
+BenchmarkDF58Scan/exe                    A      4149405 B      4065620  B/A 0.980  B/op 0->0  allocs 0->0  n=6
+BenchmarkDF58Scan/periodic               A      4051511 B      4129438  B/A 1.019  B/op 0->0  allocs 0->0  n=6
+BenchmarkDF58Scan/random                 A      3652314 B      4071076  B/A 1.115  B/op 1->0  allocs 0->0  n=6
+BenchmarkDF58Scan/source                 A      4044858 B      4572584  B/A 1.130  B/op 0->0  allocs 0->0  n=6
+BenchmarkDF58Scan/zeros                  A      4894736 B      4568038  B/A 0.933  B/op 0->0  allocs 0->0  n=6
+BenchmarkDF58Stream/random/read0         A      4428490 B      4523776  B/A 1.022  B/op 204->43896  allocs 3->3  n=6
+BenchmarkDF58Stream/random/read1024      A      4347220 B      4170692  B/A 0.959  B/op 43896->43896  allocs 3->3  n=6
+BenchmarkDF58Stream/random/read16384     A      4057744 B      4151094  B/A 1.023  B/op 203->203  allocs 3->3  n=6
+BenchmarkDF58Stream/random/read65536     A      4281080 B      4187214  B/A 0.978  B/op 203->43896  allocs 3->3  n=6
+BenchmarkDF58Stream/source/read0         A      4645779 B      4611146  B/A 0.993  B/op 43896->203  allocs 3->3  n=6
+BenchmarkDF58Stream/source/read1024      A      4292126 B      4421056  B/A 1.030  B/op 43896->43896  allocs 3->3  n=6
+BenchmarkDF58Stream/source/read16384     A      4203292 B      4294605  B/A 1.022  B/op 43896->43896  allocs 3->3  n=6
+BenchmarkDF58Stream/source/read65536     A      4452098 B      4398492  B/A 0.988  B/op 203->203  allocs 3->3  n=6

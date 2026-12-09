@@ -630,7 +630,7 @@ func b7Chunkers() map[string]func([]byte) []int {
 		"cdcv1": func(b []byte) []int {
 			var out []int
 			for len(b) > 0 {
-				n := findCDCBoundary(b, true)
+				n := findCDCBoundary(b)
 				out = append(out, n)
 				b = b[n:]
 			}
