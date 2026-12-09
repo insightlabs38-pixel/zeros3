@@ -109,8 +109,8 @@ func TestDF61SegmentFormat2(t *testing.T) {
 // TestDF61MixedSegmentsAndUpgrade: a DF52-DF60 store (packhdr2 without seghdr2)
 // keeps writing format 1 segments; `repack -pack-format 2` records seghdr2, after
 // which new segments are format 2. Open, sealed and repacked records of both
-// formats read exactly, and the DF58 build refuses the upgraded store by name
-// without changing it.
+// formats read exactly, the DF58 build refuses the upgraded store by name
+// without changing it, and a pre-feature build leaves its format 2 segment alone.
 func TestDF61MixedSegmentsAndUpgrade(t *testing.T) {
 	useProductionLayout(t)
 	dir := t.TempDir()
@@ -168,6 +168,15 @@ func TestDF61MixedSegmentsAndUpgrade(t *testing.T) {
 	if treeDigest(t, dir) != before {
 		t.Fatal("the DF58 binary changed a store it refused")
 	}
+	// A build that predates FORMAT features cannot refuse by name. It must not
+	// list the ".sg2" segment, which it would delete as a bad header.
+	if _, _, code := runZeros3CLI(t, buildOldBinary(t), "stats", "-store", dir); code == 0 {
+		t.Fatal("the pre-feature build served a store whose objects it cannot read")
+	}
+	s = p1cReopen(t, dir)
+	p1cCheck(t, s, old)
+	p1cCheck(t, s, fresh)
+	mustOK(t, s.Close())
 }
 
 // FuzzDF61SegmentScan: the segment scanner never panics and accepts exactly a
@@ -192,7 +201,8 @@ func FuzzDF61SegmentScan(f *testing.F) {
 		}
 		valid := int64(len(b))
 		b = append(b, tail...)
-		p := filepath.Join(t.TempDir(), "0000000000000001.seg")
+		p := segPath(t.TempDir(), 1, v2)
+		mustOK(t, os.MkdirAll(filepath.Dir(p), 0o755))
 		mustOK(t, os.WriteFile(p, b, 0o644))
 		sc, err := scanSegmentFile(p)
 		mustOK(t, err)

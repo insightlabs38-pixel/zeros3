@@ -299,7 +299,7 @@ func TestDF56TornInflightUnit(t *testing.T) {
 		want[k] = df56Body(r, 2000)
 		mustOK2(s.PutObject("b", k, want[k], "", nil))
 	}
-	segs, _ := filepath.Glob(filepath.Join(dir, segDirName, "*"+segFileSuffix))
+	segs := segGlob(dir)
 	if len(segs) != 1 {
 		t.Fatalf("segments: %v", segs)
 	}
@@ -812,7 +812,7 @@ func df56AddUnitSegment(t *testing.T, dir string, s *Store, u txnUnit, seq uint6
 	b := make([]byte, packHeaderSize+packRecordHeaderSize)
 	putPackHeader(b)
 	putPackRecordHeader(b[packHeaderSize:], packEntry{sha: sha256.Sum256(data), logical: uint32(len(data)), stored: uint32(len(data)), codec: packCodecRaw})
-	mustOK(t, os.WriteFile(segPath(dir, seq), append(b, data...), 0o644))
+	mustOK(t, os.WriteFile(segPath(dir, seq, false), append(b, data...), 0o644))
 }
 
 // TestDF56RedoRefusesGap: units that do not form one contiguous chain from the

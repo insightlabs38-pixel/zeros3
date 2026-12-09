@@ -635,7 +635,7 @@ func TestFB03Scale_Growth(t *testing.T) {
 	t0 := time.Now()
 	for c := 0; c*k < m; c++ {
 		if inSeg >= segRecs {
-			seg = &segment{seq: uint64(segs), id: segID(uint64(segs)), path: filepath.Join(t.TempDir(), segID(uint64(segs))+".seg")}
+			seg = &segment{seq: uint64(segs), id: segID(uint64(segs), false), path: filepath.Join(t.TempDir(), segID(uint64(segs), false)+".seg")}
 			inSeg, segs = 0, segs+1
 		}
 		es := make([]packEntry, 0, k)

@@ -23,10 +23,15 @@ import (
 
 func segFiles(t *testing.T, root string) []string {
 	t.Helper()
-	m, err := filepath.Glob(filepath.Join(root, segDirName, "*"+segFileSuffix))
-	if err != nil {
-		t.Fatal(err)
-	}
+	return segGlob(root)
+}
+
+// segGlob lists the segment files of both formats (".seg", DF61 ".sg2") in name order.
+func segGlob(root string) []string {
+	a, _ := filepath.Glob(filepath.Join(root, segDirName, "*"+segFileSuffix))
+	b, _ := filepath.Glob(filepath.Join(root, segDirName, "*"+segFileSuffixV2))
+	m := append(a, b...)
+	sort.Strings(m)
 	return m
 }
 
@@ -491,11 +496,14 @@ func TestP1C_RecoveryDropsUnusedAndBadSegments(t *testing.T) {
 	putPackHeader(hdr)
 	bad := append([]byte(nil), hdr...)
 	bad[0] = 'X'
+	hdrV2 := canonicalPackHeaderV2[:]
 	files := map[string][]byte{
 		"00000000000000f1.seg": nil,         // created, never written
 		"00000000000000f2.seg": hdr[:5],     // torn header
 		"00000000000000f3.seg": hdr,         // header only
 		"00000000000000f4.seg": bad,         // wrong magic
+		"00000000000000f6.sg2": hdr,         // format 1 header under the format 2 name
+		"00000000000000f7.sg2": hdrV2,       // format 2 header only
 		"not-a-segment.txt":    []byte("x"), // ignored
 		"00000000000000f5.tmp": []byte("x"), // ignored
 	}
@@ -513,7 +521,7 @@ func TestP1C_RecoveryDropsUnusedAndBadSegments(t *testing.T) {
 	}
 	sort.Strings(names)
 	for _, n := range names {
-		if strings.HasPrefix(n, "00000000000000f") && strings.HasSuffix(n, ".seg") {
+		if strings.HasPrefix(n, "00000000000000f") && !strings.HasSuffix(n, ".tmp") {
 			t.Fatalf("unusable segment %s survived recovery: %v", n, names)
 		}
 	}

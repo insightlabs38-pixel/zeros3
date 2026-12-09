@@ -1104,9 +1104,9 @@ func TestDF40SealWriteFault(t *testing.T) {
 // TestDF40PrefeatureBinaryManifests (Phase C evidence): a build that predates
 // FORMAT features, given a store whose journal is JSON but whose manifests are
 // binary, fails stats and refuses gc ("refusing to delete anything"); every
-// object still reads exactly afterwards. (That build converts the small-object
-// segment file into a pack when it opens a store: pre-existing, content-preserving,
-// and the same for stores without binary manifests.)
+// object still reads exactly afterwards. (That build converts format 1 segment
+// files into packs when it opens a store, content-preserving; it never lists DF61
+// format 2 segments, which it would delete as bad headers under the ".seg" name.)
 func TestDF40PrefeatureBinaryManifests(t *testing.T) {
 	g1CDCSpecific(t, "storelevel") // DF40: asserts the manifestbin refusal; body records raise the format level above the old build
 	if testing.Short() {

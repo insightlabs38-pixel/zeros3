@@ -117,7 +117,7 @@ func p4Walk(root string) (files int, bytes int64, loose, packs, segs, tmp int, p
 		case strings.HasSuffix(p, ".pack"):
 			packs++
 			packB += fi.Size()
-		case strings.HasSuffix(p, ".seg"):
+		case strings.HasSuffix(p, segFileSuffix) || strings.HasSuffix(p, segFileSuffixV2):
 			segs++
 		case strings.HasPrefix(rel, "chunks") || strings.HasPrefix(rel, "cas"):
 			loose++

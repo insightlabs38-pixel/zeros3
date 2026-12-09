@@ -247,7 +247,7 @@ func TestP1C_CrashStateModel(t *testing.T) {
 	}
 	mutateSegs := func(name string, f func(path string, size, durable int64) []byte) variant {
 		return variant{name, func(t *testing.T, dir string, snap crashSnapshot) {
-			files, _ := filepath.Glob(filepath.Join(dir, segDirName, "*"+segFileSuffix))
+			files := segGlob(dir)
 			for _, p := range files {
 				b, err := os.ReadFile(p)
 				if err != nil {
@@ -275,7 +275,7 @@ func TestP1C_CrashStateModel(t *testing.T) {
 		{"as-written", func(*testing.T, string, crashSnapshot) {}},
 		mutateSegs("volatile-dropped", func(p string, size, d int64) []byte { return []byte{} }),
 		{"volatile-torn-midway", func(t *testing.T, dir string, snap crashSnapshot) {
-			files, _ := filepath.Glob(filepath.Join(dir, segDirName, "*"+segFileSuffix))
+			files := segGlob(dir)
 			for _, p := range files {
 				b, _ := os.ReadFile(p)
 				d := int64(-1)
@@ -290,7 +290,7 @@ func TestP1C_CrashStateModel(t *testing.T) {
 			}
 		}},
 		{"zero-hole-before-later-bytes", func(t *testing.T, dir string, snap crashSnapshot) {
-			files, _ := filepath.Glob(filepath.Join(dir, segDirName, "*"+segFileSuffix))
+			files := segGlob(dir)
 			for _, p := range files {
 				b, _ := os.ReadFile(p)
 				d := int64(-1)
@@ -311,7 +311,7 @@ func TestP1C_CrashStateModel(t *testing.T) {
 		}},
 		{"new-segment-dirent-lost", func(t *testing.T, dir string, snap crashSnapshot) {
 			// a segment created but whose directory entry was not yet durable
-			files, _ := filepath.Glob(filepath.Join(dir, segDirName, "*"+segFileSuffix))
+			files := segGlob(dir)
 			sort.Strings(files)
 			if len(files) > 0 {
 				if fi, _ := os.Stat(files[len(files)-1]); fi != nil && fi.Size() <= packHeaderSize {
@@ -321,7 +321,7 @@ func TestP1C_CrashStateModel(t *testing.T) {
 		}},
 		{"seal-link-not-durable", func(t *testing.T, dir string, snap crashSnapshot) {
 			// the new pack name was not persisted although the segment file already carried its footer
-			segs, _ := filepath.Glob(filepath.Join(dir, segDirName, "*"+segFileSuffix))
+			segs := segGlob(dir)
 			for _, sp := range segs {
 				if footerDataEnd(sp) < 0 {
 					continue

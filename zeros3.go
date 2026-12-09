@@ -96,57 +96,57 @@ import (
 //      618    Content-defined chunking (CDC)
 //      895    Content-addressed chunk storage (CAS)
 //     2901    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    10969    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    14015    Small-object segments (inline manifests, store level 11)
-//    15467    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    15908    Manifests (immutable, JSON)
-//    17160    Visibility journal (append-only, checksummed)
-//    19436    Store: format, namespace, and object CRUD
-//    20256    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    26334    Version history/restore, history pruning, ListObjectsV2
-//    26958    SigV4 authentication (header and presigned-URL)
-//    28199    Request payload checksums and S3-shaped XML error/response types
-//    28668    HTTP routing and S3 operation handlers
-//    29526    Conditional operations (PUT/GET/HEAD preconditions)
-//    30738    CopyObject
-//    31024    Multipart upload
-//    32480    Stats and reachability scanning
-//    35482    Verify
-//    35698    Store locking and safe offline GC
-//    36029    Offline compaction (`zeros3 compact`)
-//    37651    Pack reclamation and repacking (`zeros3 repack`)
-//    39599    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    40059    Online maintenance: epochs, pins, live GC and repack (B4)
-//    42838    Optimization scheduling: dirty families, bounded slices (DF27)
-//    43350    Physical tiers: status and pack movement (`zeros3 tier`)
-//    43863    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    45074    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    48493    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    51016    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    51974    Delta sync client, credentials, and parallel transfer
-//    55256    Bulk logical-chunk transport (v2)
-//    56168    Recursive directory sync
-//    56473    Remote replication (`zeros3 replicate`)
-//    57584    Peer-assisted corruption repair (`zeros3 repair`)
-//    58286    Namespace (prefix/bucket) replication
-//    60316    Copy-on-write namespace fork (`zeros3 fork`)
-//    60524    Snapshots and restore
-//    62016    Structural diff and inspect (introspection)
-//    64509    Portable snapshot bundles (`zeros3 bundle`)
-//    65750    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    66622    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    85875    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    97245    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   104144    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   105230    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   106363    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   107539    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   108483    Verified decoded-window cache (B9)
-//   110769    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   112059    Windowed and estimated similarity deltas (extracted dcore)
-//   114140    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   122256    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   128528    CLI dispatch, HTTP server/startup, and main
+//    10974    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    14020    Small-object segments (inline manifests, store level 11)
+//    15519    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    15959    Manifests (immutable, JSON)
+//    17211    Visibility journal (append-only, checksummed)
+//    19487    Store: format, namespace, and object CRUD
+//    20307    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    26385    Version history/restore, history pruning, ListObjectsV2
+//    27009    SigV4 authentication (header and presigned-URL)
+//    28250    Request payload checksums and S3-shaped XML error/response types
+//    28719    HTTP routing and S3 operation handlers
+//    29577    Conditional operations (PUT/GET/HEAD preconditions)
+//    30789    CopyObject
+//    31075    Multipart upload
+//    32531    Stats and reachability scanning
+//    35533    Verify
+//    35749    Store locking and safe offline GC
+//    36080    Offline compaction (`zeros3 compact`)
+//    37702    Pack reclamation and repacking (`zeros3 repack`)
+//    39652    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    40112    Online maintenance: epochs, pins, live GC and repack (B4)
+//    42891    Optimization scheduling: dirty families, bounded slices (DF27)
+//    43403    Physical tiers: status and pack movement (`zeros3 tier`)
+//    43916    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    45127    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    48546    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    51069    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    52027    Delta sync client, credentials, and parallel transfer
+//    55309    Bulk logical-chunk transport (v2)
+//    56221    Recursive directory sync
+//    56526    Remote replication (`zeros3 replicate`)
+//    57637    Peer-assisted corruption repair (`zeros3 repair`)
+//    58339    Namespace (prefix/bucket) replication
+//    60369    Copy-on-write namespace fork (`zeros3 fork`)
+//    60577    Snapshots and restore
+//    62069    Structural diff and inspect (introspection)
+//    64562    Portable snapshot bundles (`zeros3 bundle`)
+//    65803    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    66675    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    85928    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    97298    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   104197    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   105283    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   106416    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   107592    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   108536    Verified decoded-window cache (B9)
+//   110822    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   112112    Windowed and estimated similarity deltas (extracted dcore)
+//   114193    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   122314    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   128586    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -14048,8 +14048,12 @@ func (s *Store) verifyPacksProven(deep bool, res *VerifyResult, proven map[strin
 // =============================================================================
 
 const (
-	segDirName                 = "segments"
-	segFileSuffix              = ".seg"
+	segDirName    = "segments"
+	segFileSuffix = ".seg"
+	// segFileSuffixV2 names format 2 segments (DF61). Builds that predate FORMAT
+	// features ignore the seghdr2 fence and would delete a format 2 ".seg" as a
+	// bad header; they never list this suffix, so they fail closed on its objects.
+	segFileSuffixV2            = ".sg2"
 	storeFormatVersionSegments = 11 // level 10 is reserved by the unmerged representation-authority draft
 	segMaxBatchBytes           = 8 << 20
 	segMaxBatchReqs            = 256
@@ -14153,10 +14157,37 @@ type segment struct {
 	v2      bool      // pack format 2: 16-byte record headers (seghdr2)
 }
 
-func segID(seq uint64) string { return fmt.Sprintf("seg-%016x", seq) }
+// segID names a segment in the locator. Format 2 ids differ so that a format 1
+// segment a pre-feature build creates with the same sequence number never aliases one.
+func segID(seq uint64, v2 bool) string {
+	if v2 {
+		return fmt.Sprintf("sg2-%016x", seq)
+	}
+	return fmt.Sprintf("seg-%016x", seq)
+}
 
-func segPath(root string, seq uint64) string {
-	return filepath.Join(root, segDirName, fmt.Sprintf("%016x%s", seq, segFileSuffix))
+func segPath(root string, seq uint64, v2 bool) string {
+	suffix := segFileSuffix
+	if v2 {
+		suffix = segFileSuffixV2
+	}
+	return filepath.Join(root, segDirName, fmt.Sprintf("%016x%s", seq, suffix))
+}
+
+// parseSegName returns the sequence number and format of a segment file name.
+func parseSegName(name string) (seq uint64, v2, ok bool) {
+	base, ok := strings.CutSuffix(name, segFileSuffix)
+	if !ok {
+		if base, ok = strings.CutSuffix(name, segFileSuffixV2); !ok {
+			return 0, false, false
+		}
+		v2 = true
+	}
+	if len(base) != 16 {
+		return 0, false, false
+	}
+	seq, err := strconv.ParseUint(base, 16, 64)
+	return seq, v2, err == nil
 }
 
 type segMgr struct {
@@ -14707,7 +14738,8 @@ func (m *segMgr) newSegment() (*segment, error) {
 	seq := m.nextSeq
 	m.nextSeq++
 	m.mu.Unlock()
-	path := segPath(s.root, seq)
+	v2 := slices.Contains(s.formatSnapshot().Features, segHeaderV2Feature)
+	path := segPath(s.root, seq, v2)
 	f, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_RDWR, 0o644)
 	if err != nil {
 		return nil, err
@@ -14717,7 +14749,6 @@ func (m *segMgr) newSegment() (*segment, error) {
 		os.Remove(path)
 		return nil, err
 	}
-	v2 := slices.Contains(s.formatSnapshot().Features, segHeaderV2Feature)
 	hdr := make([]byte, packHeaderSize)
 	putPackHeaderV(hdr, v2)
 	if _, err := f.WriteAt(hdr, 0); err != nil {
@@ -14731,7 +14762,7 @@ func (m *segMgr) newSegment() (*segment, error) {
 		return fail(err)
 	}
 	fireTestHook(hookSegDirSynced)
-	seg := &segment{seq: seq, id: segID(seq), path: path, f: f, size: packHeaderSize, h: sha256.New(), v2: v2}
+	seg := &segment{seq: seq, id: segID(seq, v2), path: path, f: f, size: packHeaderSize, h: sha256.New(), v2: v2}
 	seg.h.Write(hdr)
 	return seg, nil
 }
@@ -15076,11 +15107,13 @@ func scanSegmentFile(path string) (segScan, error) {
 	if _, err := f.ReadAt(hdr[:], 0); err != nil {
 		return sc, err
 	}
-	switch hdr {
-	case canonicalPackHeader:
-	case canonicalPackHeaderV2:
-		sc.v2 = true
-	default:
+	// The file name fixes the format: a format 2 header under ".seg" is as bad as any other.
+	sc.v2 = strings.HasSuffix(path, segFileSuffixV2)
+	want := canonicalPackHeader
+	if sc.v2 {
+		want = canonicalPackHeaderV2
+	}
+	if hdr != want {
 		sc.badHdr = true
 		return sc, nil
 	}
@@ -15161,12 +15194,8 @@ func (s *Store) recoverSegments() error {
 	}
 	var cands []cand
 	for _, de := range ents {
-		name, ok := strings.CutSuffix(de.Name(), segFileSuffix)
-		if !ok || de.IsDir() || len(name) != 16 {
-			continue
-		}
-		seq, err := strconv.ParseUint(name, 16, 64)
-		if err != nil {
+		seq, _, ok := parseSegName(de.Name())
+		if !ok || de.IsDir() {
 			continue
 		}
 		if seq >= m.nextSeq {
@@ -15236,7 +15265,7 @@ func (s *Store) recoverSegments() error {
 				return err
 			}
 		}
-		seg := &segment{seq: seq, id: segID(seq), path: path, f: f, size: sc.valid, entries: sc.entries, h: sc.h, v2: sc.v2}
+		seg := &segment{seq: seq, id: segID(seq, sc.v2), path: path, f: f, size: sc.valid, entries: sc.entries, h: sc.h, v2: sc.v2}
 		if err := s.segPublish(seg, seg.entries); err != nil {
 			f.Close()
 			return err
@@ -15309,12 +15338,8 @@ func (s *Store) loadSegmentsReadOnly() error {
 	}
 	var segments []openPack
 	for _, de := range ents {
-		name, ok := strings.CutSuffix(de.Name(), segFileSuffix)
-		if !ok || de.IsDir() || len(name) != 16 {
-			continue
-		}
-		seq, err := strconv.ParseUint(name, 16, 64)
-		if err != nil {
+		seq, _, ok := parseSegName(de.Name())
+		if !ok || de.IsDir() {
 			continue
 		}
 		path := filepath.Join(dir, de.Name())
@@ -15327,7 +15352,7 @@ func (s *Store) loadSegmentsReadOnly() error {
 		}
 		if len(sc.entries) != 0 {
 			segments = append(segments, openPack{
-				info:   packInfo{id: segID(seq), tier: tierHot, path: path, open: true, v2: sc.v2},
+				info:   packInfo{id: segID(seq, sc.v2), tier: tierHot, path: path, open: true, v2: sc.v2},
 				packID: sc.packID, entries: sc.entries,
 			})
 		}
@@ -15775,8 +15800,7 @@ func txnRedoMode(root string, format storeFormat, dry bool) (int, error) {
 	}
 	var units []txnUnit
 	for _, de := range ents {
-		name, ok := strings.CutSuffix(de.Name(), segFileSuffix)
-		if !ok || de.IsDir() || len(name) != 16 {
+		if _, _, ok := parseSegName(de.Name()); !ok || de.IsDir() {
 			continue
 		}
 		path := filepath.Join(dir, de.Name())

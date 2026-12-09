@@ -59,8 +59,8 @@ func df61Measure(t *testing.T, dir string) df61Costs {
 		rel, _ := filepath.Rel(dir, p)
 		top := strings.SplitN(rel, "/", 2)[0]
 		switch {
-		case strings.HasSuffix(p, packFileSuffix) || strings.HasSuffix(p, segFileSuffix):
-			if strings.HasSuffix(p, segFileSuffix) {
+		case strings.HasSuffix(p, packFileSuffix) || strings.HasSuffix(p, segFileSuffix) || strings.HasSuffix(p, segFileSuffixV2):
+			if !strings.HasSuffix(p, packFileSuffix) {
 				c.segs++
 				sc, err := scanSegmentFile(p)
 				mustOK(t, err)
