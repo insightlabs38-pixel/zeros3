@@ -1,0 +1,823 @@
+diff --git a/zeros3.go b/zeros3.go
+index cd34727..6806404 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -15763,8 +15763,131 @@ const (
+ 	manifestBinHeader  = 16
+ 	manifestBinChunk   = 36
+ 	maxManifestBin     = 256 << 20
++
++	// F25B: ZMF3 is ZMF2 with compact identity fields, written only when a store opts in
++	// (ZEROS3_MANIFEST_FORMAT=zmf3) and fenced by its own feature. Header byte 5 says which
++	// of the five text fields take their fixed-width form; every other byte keeps ZMF2's
++	// layout and rules. The forms are canonical: a field takes its compact form exactly
++	// when it can, so each manifest has one encoding.
++	manifestBin3Feature = "manifestbin3"
++	manifestBin3Magic   = "ZMF3"
++	zmf3UUID            = 1  // ManifestUUID is lowercase 8-4-4-4-12 hex: 16 bytes
++	zmf3SameVersion     = 2  // VersionID equals ManifestUUID: omitted
++	zmf3Type            = 4  // ContentType is in manifestContentTypes: its index as a uvarint
++	zmf3ETag            = 8  // ETag is 32 lowercase hex digits: 16 bytes
++	zmf3Time            = 16 // CreatedAt is UTC with a Unix nanosecond count: 8 bytes, little-endian
++	zmf3Fields          = 31
+ )
+ 
++// manifestContentTypes is part of the ZMF3 format: entries are only ever appended.
++var manifestContentTypes = [...]string{
++	"application/octet-stream", "binary/octet-stream", "text/plain", "text/plain; charset=utf-8", "text/html",
++	"text/css", "text/csv", "text/javascript", "application/javascript", "application/json", "application/xml",
++	"application/gzip", "application/x-gzip", "application/x-tar", "application/zip", "application/pdf",
++	"image/png", "image/jpeg", "image/gif", "image/svg+xml", "image/webp", "",
++}
++
++// isBinaryManifest reports whether data starts like a ZMF2 or ZMF3 manifest (anything else is JSON).
++func isBinaryManifest(data []byte) bool {
++	return bytes.HasPrefix(data, []byte(manifestBinMagic)) || bytes.HasPrefix(data, []byte(manifestBin3Magic))
++}
++
++// canonicalUUIDText returns the 16 bytes of a lowercase 8-4-4-4-12 hex UUID.
++func canonicalUUIDText(text string) (raw [16]byte, ok bool) {
++	if len(text) != 36 || text[8] != '-' || text[13] != '-' || text[18] != '-' || text[23] != '-' {
++		return raw, false
++	}
++	var digits [32]byte
++	n := 0
++	for i := 0; i < 36; i++ {
++		if i == 8 || i == 13 || i == 18 || i == 23 {
++			continue
++		}
++		c := text[i]
++		if !('0' <= c && c <= '9' || 'a' <= c && c <= 'f') {
++			return raw, false
++		}
++		digits[n] = c
++		n++
++	}
++	_, err := hex.Decode(raw[:], digits[:])
++	return raw, err == nil
++}
++
++func uuidText(raw []byte) string {
++	var b [36]byte
++	hex.Encode(b[0:8], raw[0:4])
++	hex.Encode(b[9:13], raw[4:6])
++	hex.Encode(b[14:18], raw[6:8])
++	hex.Encode(b[19:23], raw[8:10])
++	hex.Encode(b[24:36], raw[10:16])
++	b[8], b[13], b[18], b[23] = '-', '-', '-', '-'
++	return string(b[:])
++}
++
++func lowerHex32(text string) bool {
++	if len(text) != 32 {
++		return false
++	}
++	for i := 0; i < len(text); i++ {
++		if c := text[i]; !('0' <= c && c <= '9' || 'a' <= c && c <= 'f') {
++			return false
++		}
++	}
++	return true
++}
++
++func manifestContentType(text string) int {
++	for i, t := range manifestContentTypes {
++		if t == text {
++			return i
++		}
++	}
++	return -1
++}
++
++// zmf3TimeNanos is the compact creation time when at, the ZMF2 text form of t, is a UTC stamp
++// ("Z") and the Unix nanosecond count holds the same instant (it then prints the same stamp).
++func zmf3TimeNanos(t time.Time, at []byte) (int64, bool) {
++	if len(at) == 0 || at[len(at)-1] != 'Z' {
++		return 0, false
++	}
++	n := t.UnixNano()
++	return n, time.Unix(0, n).Equal(t)
++}
++
++// zmf3Bits lists the fields of m that take their compact form.
++func zmf3Bits(m manifestV1) byte {
++	at, err := m.CreatedAt.MarshalText()
++	if err != nil {
++		at = nil
++	}
++	return zmf3BitsAt(m, at)
++}
++
++func zmf3BitsAt(m manifestV1, at []byte) (bits byte) {
++	if _, ok := canonicalUUIDText(m.ManifestUUID); ok {
++		bits |= zmf3UUID
++	}
++	if m.VersionID == m.ManifestUUID {
++		bits |= zmf3SameVersion
++	}
++	if manifestContentType(m.ContentType) >= 0 {
++		bits |= zmf3Type
++	}
++	if lowerHex32(m.ETag) {
++		bits |= zmf3ETag
++	}
++	if _, ok := zmf3TimeNanos(m.CreatedAt, at); ok {
++		bits |= zmf3Time
++	}
++	return bits
++}
++
++// encodeCompactManifest writes m as ZMF3: the ZMF2 encoding with the five text fields replaced
++// by their canonical compact forms.
++func encodeCompactManifest(m manifestV1) ([]byte, error) { return encodeManifestBin(m, true) }
++
+ func appendManifestString(out []byte, text string) []byte {
+ 	out = binary.AppendUvarint(out, uint64(len(text)))
+ 	return append(out, text...)
+@@ -15778,7 +15901,9 @@ func manifestChunkListID(rows []byte) (clid [32]byte) {
+ 	return
+ }
+ 
+-func encodeBinaryManifest(m manifestV1) ([]byte, error) {
++func encodeBinaryManifest(m manifestV1) ([]byte, error) { return encodeManifestBin(m, false) }
++
++func encodeManifestBin(m manifestV1, compact bool) ([]byte, error) {
+ 	if m.ManifestFormatVersion != manifestFormatVersion || m.CDCFormatVersion != cdcFormatVersion ||
+ 		m.HashAlgorithm != "sha256" || m.TotalLength < 0 || m.ManifestUUID == "" ||
+ 		len(m.Metadata) > 1<<20 || len(m.Chunks) > maxManifestBin/manifestBinChunk {
+@@ -15790,6 +15915,9 @@ func encodeBinaryManifest(m manifestV1) ([]byte, error) {
+ 	}
+ 	out := make([]byte, manifestBinHeader, manifestBinHeader+len(m.Chunks)*manifestBinChunk+256)
+ 	copy(out, manifestBinMagic)
++	if compact {
++		copy(out, manifestBin3Magic)
++	}
+ 	if m.Chunks == nil {
+ 		out[4] |= 1
+ 	}
+@@ -15807,7 +15935,38 @@ func encodeBinaryManifest(m manifestV1) ([]byte, error) {
+ 		if !utf8.ValidString(text) {
+ 			return nil, errors.New("manifest binary: invalid UTF-8")
+ 		}
+-		out = appendManifestString(out, text)
++		if !compact {
++			out = appendManifestString(out, text)
++		}
++	}
++	if compact {
++		bits := zmf3BitsAt(m, at)
++		out[5] = bits
++		if raw, ok := canonicalUUIDText(m.ManifestUUID); ok {
++			out = append(out, raw[:]...)
++		} else {
++			out = appendManifestString(out, m.ManifestUUID)
++		}
++		if bits&zmf3SameVersion == 0 {
++			out = appendManifestString(out, m.VersionID)
++		}
++		if i := manifestContentType(m.ContentType); i >= 0 {
++			out = binary.AppendUvarint(out, uint64(i))
++		} else {
++			out = appendManifestString(out, m.ContentType)
++		}
++		if bits&zmf3ETag != 0 {
++			var raw [16]byte
++			hex.Decode(raw[:], []byte(m.ETag))
++			out = append(out, raw[:]...)
++		} else {
++			out = appendManifestString(out, m.ETag)
++		}
++		if n, ok := zmf3TimeNanos(m.CreatedAt, at); ok {
++			out = binary.LittleEndian.AppendUint64(out, uint64(n))
++		} else {
++			out = append(binary.AppendUvarint(out, uint64(len(at))), at...)
++		}
+ 	}
+ 	if m.ObjectSHA256 != "" {
+ 		sum, err := decodeHexSHA256(m.ObjectSHA256)
+@@ -15908,24 +16067,67 @@ func decodeBinaryManifestRows(data []byte, refs bool) (manifestV1, []byte, error
+ 
+ func decodeBinaryManifestCore(data []byte, refs bool) (manifestV1, []byte, error) {
+ 	m := manifestV1{ManifestFormatVersion: manifestFormatVersion, CDCFormatVersion: cdcFormatVersion, HashAlgorithm: "sha256"}
+-	if len(data) < manifestBinHeader || len(data) > maxManifestBin || string(data[:4]) != manifestBinMagic ||
+-		data[4]&^15 != 0 || !allZero(data[5:8]) || binary.LittleEndian.Uint64(data[8:]) > math.MaxInt64 {
++	zmf3 := len(data) >= manifestBinHeader && string(data[:4]) == manifestBin3Magic
++	if len(data) < manifestBinHeader || len(data) > maxManifestBin || string(data[:4]) != manifestBinMagic && !zmf3 ||
++		data[4]&^15 != 0 || data[5]&^zmf3Fields != 0 || !zmf3 && data[5] != 0 || !allZero(data[6:8]) ||
++		binary.LittleEndian.Uint64(data[8:]) > math.MaxInt64 {
+ 		return m, nil, errors.New("manifest binary: invalid header")
+ 	}
+-	flags := data[4]
++	flags, bits := data[4], data[5]
+ 	m.VerifiedIngest = flags&8 != 0
+ 	m.TotalLength = int64(binary.LittleEndian.Uint64(data[8:]))
+ 	// The text fields are read in place and become strings through one
+ 	// conversion of the region that holds them (str), once it is validated.
+ 	r := binaryManifestReader{rest: data[manifestBinHeader:]}
+-	uuid, version, ctype, etag, stamp := r.textBytes(), r.textBytes(), r.textBytes(), r.textBytes(), r.textBytes()
+-	// A read error leaves stamp empty, so it is reported as an invalid time.
+-	if err := m.CreatedAt.UnmarshalText(stamp); err != nil || len(uuid) == 0 {
+-		return m, nil, errors.New("manifest binary: invalid identity or creation time")
++	var uuid, version, ctype, etag, stamp []byte
++	var fixed [4]string // ZMF3 compact fields, decoded (UUID, version, type, ETag)
++	var isFixed [4]bool
++	if !zmf3 {
++		uuid, version, ctype, etag, stamp = r.textBytes(), r.textBytes(), r.textBytes(), r.textBytes(), r.textBytes()
++	} else {
++		if bits&zmf3UUID != 0 {
++			if raw := r.take(16); r.err == nil {
++				fixed[0], isFixed[0] = uuidText(raw), true
++			}
++		} else {
++			uuid = r.textBytes()
++		}
++		if bits&zmf3SameVersion == 0 {
++			version = r.textBytes()
++		}
++		if bits&zmf3Type != 0 {
++			if i := r.uvarint(uint64(len(manifestContentTypes) - 1)); r.err == nil {
++				fixed[2], isFixed[2] = manifestContentTypes[i], true
++			}
++		} else {
++			ctype = r.textBytes()
++		}
++		if bits&zmf3ETag != 0 {
++			if raw := r.take(16); r.err == nil {
++				fixed[3], isFixed[3] = hex.EncodeToString(raw), true
++			}
++		} else {
++			etag = r.textBytes()
++		}
++		if bits&zmf3Time != 0 {
++			if raw := r.take(8); r.err == nil {
++				m.CreatedAt = time.Unix(0, int64(binary.LittleEndian.Uint64(raw))).UTC()
++			}
++		} else {
++			stamp = r.textBytes()
++		}
+ 	}
+-	var scratch [64]byte
+-	if canonical, _ := m.CreatedAt.AppendText(scratch[:0]); !bytes.Equal(canonical, stamp) {
+-		return m, nil, errors.New("manifest binary: noncanonical creation time")
++	if !zmf3 || bits&zmf3Time == 0 {
++		// A read error leaves stamp empty, so it is reported as an invalid time.
++		if err := m.CreatedAt.UnmarshalText(stamp); err != nil || len(uuid) == 0 && !isFixed[0] {
++			return m, nil, errors.New("manifest binary: invalid identity or creation time")
++		}
++		var scratch [64]byte
++		if canonical, _ := m.CreatedAt.AppendText(scratch[:0]); !bytes.Equal(canonical, stamp) {
++			return m, nil, errors.New("manifest binary: noncanonical creation time")
++		}
++	} else if r.err != nil || len(uuid) == 0 && !isFixed[0] {
++		return m, nil, errors.New("manifest binary: invalid identity or creation time")
+ 	}
+ 	var objectSum []byte
+ 	if flags&4 != 0 {
+@@ -15951,7 +16153,41 @@ func decodeBinaryManifestCore(data []byte, refs bool) (manifestV1, []byte, error
+ 		off := cap(data) - cap(b) - manifestBinHeader
+ 		return region[off : off+len(b)]
+ 	}
+-	m.ManifestUUID, m.VersionID, m.ContentType, m.ETag = str(uuid), str(version), str(ctype), str(etag)
++	pick := func(i int, b []byte) string {
++		if isFixed[i] {
++			return fixed[i]
++		}
++		return str(b)
++	}
++	m.ManifestUUID, m.ContentType, m.ETag = pick(0, uuid), pick(2, ctype), pick(3, etag)
++	if zmf3 && bits&zmf3SameVersion != 0 {
++		m.VersionID = m.ManifestUUID
++	} else {
++		m.VersionID = str(version)
++	}
++	if zmf3 {
++		// A compact form always decodes to a field that qualifies for it, so only the text
++		// fields need the canonical check: none may be one that has a compact form.
++		compactable := func(bit byte) bool {
++			switch bit {
++			case zmf3UUID:
++				_, ok := canonicalUUIDText(m.ManifestUUID)
++				return ok
++			case zmf3SameVersion:
++				return m.VersionID == m.ManifestUUID
++			case zmf3Type:
++				return manifestContentType(m.ContentType) >= 0
++			case zmf3ETag:
++				return lowerHex32(m.ETag)
++			}
++			_, ok := zmf3TimeNanos(m.CreatedAt, stamp)
++			return ok
++		}
++		if bits != zmf3Fields && slices.ContainsFunc([]byte{zmf3UUID, zmf3SameVersion, zmf3Type, zmf3ETag, zmf3Time},
++			func(bit byte) bool { return bits&bit == 0 && compactable(bit) }) {
++			return m, nil, errors.New("manifest binary: noncanonical compact field")
++		}
++	}
+ 	if objectSum != nil {
+ 		m.ObjectSHA256 = hex.EncodeToString(objectSum)
+ 	}
+@@ -16002,7 +16238,7 @@ func decodeBinaryManifestCore(data []byte, refs bool) (manifestV1, []byte, error
+ }
+ 
+ func unmarshalManifest(data []byte, dest *manifestV1) error {
+-	if !bytes.HasPrefix(data, []byte(manifestBinMagic)) {
++	if !isBinaryManifest(data) {
+ 		return json.Unmarshal(data, dest)
+ 	}
+ 	man, err := decodeBinaryManifest(data)
+@@ -16016,13 +16252,22 @@ func (s *Store) marshalManifest(man manifestV1) ([]byte, error) {
+ 	if !s.writeBinaryManifests {
+ 		return json.Marshal(man)
+ 	}
+-	data, err := encodeBinaryManifest(man)
++	encode, feature := encodeBinaryManifest, manifestBinFeature
++	if s.writeCompactManifests {
++		encode, feature = encodeCompactManifest, manifestBin3Feature
++	}
++	data, err := encode(man)
+ 	if err != nil {
+ 		return json.Marshal(man)
+ 	}
+ 	if err := s.ensureFeature(manifestBinFeature); err != nil {
+ 		return nil, err
+ 	}
++	if feature != manifestBinFeature {
++		if err := s.ensureFeature(feature); err != nil {
++			return nil, err
++		}
++	}
+ 	return data, nil
+ }
+ 
+@@ -16353,7 +16598,7 @@ var servedHexVal = func() (t [256]byte) {
+ // other fields, uppercase hex, leading zeros, huge numbers): the caller then
+ // decodes the whole document with encoding/json, which defines the meaning.
+ func scanCanonicalChunks(data []byte) (pre, post, sums []byte, ends []int64, ok bool) {
+-	if bytes.HasPrefix(data, []byte(manifestBinMagic)) {
++	if isBinaryManifest(data) {
+ 		return
+ 	}
+ 	k := bytes.Index(data, servedChunksKey)
+@@ -16433,7 +16678,7 @@ func scanCanonicalChunks(data []byte) (pre, post, sums []byte, ends []int64, ok
+ // caller) into their served form, with a streaming fast path for the chunk
+ // list and encoding/json for everything else.
+ func parseServedManifest(data []byte, id string, sha [32]byte) (*servedManifest, error) {
+-	if bytes.HasPrefix(data, []byte(manifestBinMagic)) {
++	if isBinaryManifest(data) {
+ 		// The validated rows are copied straight into the index: no hex round trip.
+ 		man, rows, err := decodeBinaryManifestRows(data, false)
+ 		if err != nil {
+@@ -19350,6 +19595,7 @@ type multipartUpload struct {
+ type Store struct {
+ 	locatorFromGeneration atomic.Bool // a destructive pass first reloads authoritative pack indexes
+ 	writeBinaryManifests  bool
++	writeCompactManifests bool // F25B: write ZMF3 (ZEROS3_MANIFEST_FORMAT=zmf3); only with writeBinaryManifests
+ 	writeMetadataPages    bool
+ 	writeBinaryJournal    bool
+ 	writeCompactJournal   bool // DF40: compact PUT payloads in v1 frames
+@@ -19675,6 +19921,7 @@ func openStoreWithFeatures(root string, ownSegments, useCheckpoint, maintain, lo
+ 	if ownSegments && s.formatSnapshot().ManifestBinary == journalSealAuto {
+ 		s.writeBinaryManifests = true
+ 	}
++	s.writeCompactManifests = os.Getenv("ZEROS3_MANIFEST_FORMAT") == "zmf3"
+ 	if research.binary {
+ 		if err := s.ensureFeature(journalBinFeature); err != nil {
+ 			s.Close()
+@@ -26090,7 +26337,7 @@ func (s *Store) readVerifiedManifestH(id string, wantSHA [32]byte, h *packHandle
+ 		return manifestV1{}, manifestUnavailable(err)
+ 	}
+ 	var man manifestV1
+-	if bytes.HasPrefix(data, []byte(manifestBinMagic)) {
++	if isBinaryManifest(data) {
+ 		man, _, err = decodeBinaryManifestRows(data, refs)
+ 	} else {
+ 		err = json.Unmarshal(data, &man)
+@@ -33978,7 +34225,7 @@ func (s *Store) analyzeManifest(uuid string, sha [32]byte, h *packHandles) *reac
+ 
+ 	var man manifestV1
+ 	fast := false
+-	if bytes.HasPrefix(data, []byte(manifestBinMagic)) {
++	if isBinaryManifest(data) {
+ 		// DF48: the binary rules of decodeBinaryManifest, reading the validated rows directly.
+ 		bm, rows, err := decodeBinaryManifestRows(data, false)
+ 		if err != nil {
+@@ -34009,7 +34256,7 @@ func (s *Store) analyzeManifest(uuid string, sha [32]byte, h *packHandles) *reac
+ 	if !fast {
+ 		if uerr := unmarshalManifest(data, &man); uerr != nil {
+ 			format := "json"
+-			if bytes.HasPrefix(data, []byte(manifestBinMagic)) {
++			if isBinaryManifest(data) {
+ 				format = "binary"
+ 			}
+ 			bad("manifest " + format + " does not parse: " + uerr.Error())
+@@ -65084,6 +65331,7 @@ type stagedManifest struct{ uuid, tmp string }
+ // durable with the snapshot descriptor strictly last.
+ type bundleImporter struct {
+ 	binaryManifests    bool
++	compactManifests   bool
+ 	ingestProvenance   bool
+ 	descriptorForPages snapshotDescriptorV1
+ 	s                  *Store
+@@ -65140,8 +65388,9 @@ func (im *bundleImporter) descriptor(d snapshotDescriptorV1, f []byte) error {
+ }
+ 
+ func (im *bundleImporter) manifest(uuid string, data []byte) error {
+-	if bytes.HasPrefix(data, []byte(manifestBinMagic)) {
++	if isBinaryManifest(data) {
+ 		im.binaryManifests = true
++		im.compactManifests = im.compactManifests || bytes.HasPrefix(data, []byte(manifestBin3Magic))
+ 		im.ingestProvenance = im.ingestProvenance || len(data) >= manifestBinHeader && data[4]&8 != 0
+ 	}
+ 	path := filepath.Join(im.s.root, "manifests", uuid+".json")
+@@ -65201,6 +65450,11 @@ func (im *bundleImporter) publish() (BundleImportResult, error) {
+ 			return *res, err
+ 		}
+ 	}
++	if im.compactManifests {
++		if err := s.ensureFeature(manifestBin3Feature); err != nil {
++			return *res, err
++		}
++	}
+ 	if im.ingestProvenance {
+ 		if err := s.ensureFeature(multipartAdoptFeature); err != nil {
+ 			return *res, err
+@@ -102259,7 +102513,7 @@ var rgProducerSums = map[byte]string{
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "19af42eac2e37fc3b34094856aaeded76a7f0c670d551d338f3bbb6a9364ba96"
++const rgProducerSource = "2ac763f0828bb539ab766a948b95c82338fd8744ad239c0f4588d6415a182c24"
+ 
+ // END rgProducerSource
+ 
+@@ -121849,7 +122103,7 @@ func pieceTotal(ps []authPiece) (n int64) {
+ // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
+ func (f storeFormat) unknownFeature() string {
+ 	for _, x := range f.Features {
+-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != txnPubFeature {
++		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != manifestBin3Feature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != txnPubFeature {
+ 			return x
+ 		}
+ 	}
+@@ -121974,10 +122228,10 @@ func (s *Store) clearNativeJournalMarkers() error {
+ 	s.formatMu.Lock()
+ 	defer s.formatMu.Unlock()
+ 	if slices.Contains(s.format.Features, journalCompactFeature) || slices.Contains(s.format.Features, journalSealFeature) ||
+-		slices.Contains(s.format.Features, manifestBinFeature) {
++		slices.Contains(s.format.Features, manifestBinFeature) || slices.Contains(s.format.Features, manifestBin3Feature) {
+ 		return errors.New("store: DF40 record forms are already in use")
+ 	}
+-	s.writeCompactJournal, s.writeBinaryManifests = false, false
++	s.writeCompactJournal, s.writeBinaryManifests, s.writeCompactManifests = false, false, false
+ 	// A store without packs may still drop the pack format 2 fence (DF52): the
+ 	// legacy copy writes only format 1 packs from here on.
+ 	dropPackV2 := slices.Contains(s.format.Features, packHeaderV2Feature) && len(s.packSnap().packs) == 0
+diff --git a/zeros3_f25b_zmf3_test.go b/zeros3_f25b_zmf3_test.go
+new file mode 100644
+index 0000000..4107e5d
+--- /dev/null
++++ b/zeros3_f25b_zmf3_test.go
+@@ -0,0 +1,343 @@
++package main
++
++import (
++	"bytes"
++	"crypto/sha256"
++	"encoding/binary"
++	"encoding/hex"
++	"fmt"
++	"reflect"
++	"slices"
++	"testing"
++	"time"
++)
++
++// F25B: ZMF3 compact manifests (opt-in, ZEROS3_MANIFEST_FORMAT=zmf3, feature manifestbin3).
++
++func f25bManifests() []manifestV1 {
++	base := func(uuid string, chunks int) manifestV1 {
++		m := manifestV1{ManifestFormatVersion: manifestFormatVersion, CDCFormatVersion: cdcFormatVersion, HashAlgorithm: "sha256",
++			ManifestUUID: uuid, VersionID: uuid, ContentType: "application/octet-stream", ETag: "bfd4e9560e4d42bc246c45bd3a60abc2",
++			CreatedAt: time.Date(2026, 12, 9, 7, 25, 9, 392523309, time.UTC), Metadata: []metadataKV{}, Chunks: []chunkRef{}}
++		for i := range chunks {
++			sum := sha256.Sum256([]byte{byte(i)})
++			m.Chunks = append(m.Chunks, chunkRef{SHA256: hex.EncodeToString(sum[:]), Length: int64(100 + i)})
++			m.TotalLength += int64(100 + i)
++		}
++		return m
++	}
++	const id = "01a259b1-1d90-7f79-9cef-6c709f982e3f"
++	ms := []manifestV1{base(id, 0), base(id, 3)}
++	add := func(f func(*manifestV1)) {
++		m := base(id, 2)
++		f(&m)
++		ms = append(ms, m)
++	}
++	add(func(m *manifestV1) { m.ManifestUUID = "01A259B1-1D90-7F79-9CEF-6C709F982E3F" }) // uppercase: text, version differs
++	add(func(m *manifestV1) { m.ManifestUUID, m.VersionID = "not-a-uuid", "not-a-uuid" })
++	add(func(m *manifestV1) { m.VersionID = "" })
++	add(func(m *manifestV1) { m.VersionID = "01a259b1-1d90-7f79-9cef-6c709f982e40" })
++	add(func(m *manifestV1) { m.ContentType = "" })
++	add(func(m *manifestV1) { m.ContentType = "text/plain; charset=utf-8" })
++	add(func(m *manifestV1) { m.ContentType = "application/x-unlisted" })
++	add(func(m *manifestV1) { m.ETag = "0123456789abcdef0123456789abcdef-3" })
++	add(func(m *manifestV1) { m.ETag = "BFD4E9560E4D42BC246C45BD3A60ABC2" })
++	add(func(m *manifestV1) { m.ETag = "" })
++	add(func(m *manifestV1) { m.CreatedAt = time.Date(2026, 12, 9, 7, 25, 9, 0, time.UTC) })
++	add(func(m *manifestV1) { m.CreatedAt = time.Date(2026, 12, 9, 2, 25, 9, 5, time.FixedZone("x", -5*3600)) })
++	add(func(m *manifestV1) { m.CreatedAt = time.Date(1600, 1, 1, 0, 0, 0, 1, time.UTC) }) // outside int64 nanoseconds
++	add(func(m *manifestV1) { m.CreatedAt = time.Date(2262, 4, 12, 0, 0, 0, 0, time.UTC) })
++	add(func(m *manifestV1) { m.CreatedAt = time.Time{} })
++	add(func(m *manifestV1) {
++		m.Metadata = []metadataKV{{"a", "1"}, {"b", ""}, {"k", "é"}}
++		m.ObjectSHA256 = m.Chunks[0].SHA256
++		m.VerifiedIngest = true
++	})
++	add(func(m *manifestV1) { m.Metadata, m.Chunks, m.TotalLength = nil, nil, 0 })
++	return ms
++}
++
++func TestF25BZMF3RoundTrip(t *testing.T) {
++	for i, m := range f25bManifests() {
++		v2, err := encodeBinaryManifest(m)
++		if err != nil {
++			t.Fatalf("%d: zmf2: %v", i, err)
++		}
++		v3, err := encodeCompactManifest(m)
++		if err != nil {
++			t.Fatalf("%d: zmf3: %v", i, err)
++		}
++		if string(v3[:4]) != manifestBin3Magic || v3[5] != zmf3Bits(m) || len(v3) > len(v2) || !isBinaryManifest(v3) {
++			t.Fatalf("%d: zmf3 header %x bits %x, %d bytes vs zmf2 %d", i, v3[:8], zmf3Bits(m), len(v3), len(v2))
++		}
++		want, wrows, err := decodeBinaryManifestCore(v2, true)
++		if err != nil {
++			t.Fatalf("%d: zmf2 decode: %v", i, err)
++		}
++		got, grows, err := decodeBinaryManifestCore(v3, true)
++		if err != nil {
++			t.Fatalf("%d: zmf3 decode: %v", i, err)
++		}
++		if !reflect.DeepEqual(got, want) || !bytes.Equal(grows, wrows) {
++			t.Fatalf("%d: zmf3 decodes differently:\n got %+v\nwant %+v", i, got, want)
++		}
++		if _, _, err := decodeBinaryManifestCore(v3, false); err != nil {
++			t.Fatalf("%d: zmf3 decode without refs: %v", i, err)
++		}
++		again, err := encodeCompactManifest(got)
++		if err != nil || !bytes.Equal(again, v3) {
++			t.Fatalf("%d: zmf3 re-encoding differs: %v", i, err)
++		}
++	}
++	// The common case: every field compact (16+0+1+16+8 bytes in place of 37+37+25+33+31).
++	m := f25bManifests()[1]
++	v2, _ := encodeBinaryManifest(m)
++	v3, _ := encodeCompactManifest(m)
++	if zmf3Bits(m) != zmf3Fields || len(v2)-len(v3) != 122 {
++		t.Fatalf("compact case: bits %x, saving %d bytes", zmf3Bits(m), len(v2)-len(v3))
++	}
++}
++
++func TestF25BZMF3Refusals(t *testing.T) {
++	m := f25bManifests()[1]
++	v2, _ := encodeBinaryManifest(m)
++	v3, _ := encodeCompactManifest(m)
++	mutate := func(name string, data []byte, f func([]byte) []byte) {
++		t.Helper()
++		b := f(bytes.Clone(data))
++		if _, _, err := decodeBinaryManifestCore(b, true); err == nil {
++			t.Fatalf("%s: accepted", name)
++		}
++	}
++	mutate("zmf2 with compact bits", v2, func(b []byte) []byte { b[5] = 1; return b })
++	mutate("unknown compact bit", v3, func(b []byte) []byte { b[5] |= 32; return b })
++	mutate("reserved header byte", v3, func(b []byte) []byte { b[6] = 1; return b })
++	mutate("zmf3 magic on text fields that could be compact", v2, func(b []byte) []byte { copy(b, manifestBin3Magic); return b })
++	mutate("content type index out of range", v3, func(b []byte) []byte {
++		b[manifestBinHeader+16] = byte(len(manifestContentTypes))
++		return b
++	})
++	mutate("dropped compact flag", v3, func(b []byte) []byte { b[5] &^= zmf3SameVersion; return b })
++	for n := range len(v3) {
++		if _, _, err := decodeBinaryManifestCore(v3[:n], true); err == nil {
++			t.Fatalf("truncation to %d bytes accepted", n)
++		}
++	}
++	for i := range len(v3) {
++		for _, bit := range []byte{1, 0x80} {
++			b := bytes.Clone(v3)
++			b[i] ^= bit
++			got, _, err := decodeBinaryManifestCore(b, true)
++			if err != nil {
++				continue
++			}
++			// A flip inside a compact digest-free field (UUID, ETag, time) is a different, valid manifest:
++			// it must still be canonical and must not be the original.
++			if again, eerr := encodeCompactManifest(got); eerr != nil || !bytes.Equal(again, b) {
++				t.Fatalf("flip at %d decodes to a manifest that re-encodes differently", i)
++			}
++			if i >= manifestBinHeader+16+1+16+8 && i < len(b)-sha256.Size {
++				t.Fatalf("flip at %d in metadata, rows or count was accepted", i)
++			}
++		}
++	}
++	// ZMF3 with no compact field is accepted only when no field could be compact.
++	plain := f25bManifests()[3]
++	plain.VersionID, plain.ContentType, plain.ETag = "v", "x/y", "e"
++	plain.CreatedAt = plain.CreatedAt.In(time.FixedZone("x", 3600))
++	v3p, _ := encodeCompactManifest(plain)
++	v2p, _ := encodeBinaryManifest(plain)
++	if v3p[5] != 0 || !bytes.Equal(v3p[4:], v2p[4:]) {
++		t.Fatalf("all-text zmf3 differs from zmf2 beyond the magic")
++	}
++}
++
++func FuzzF25BZMF3(f *testing.F) {
++	for _, m := range f25bManifests() {
++		v3, _ := encodeCompactManifest(m)
++		f.Add(v3)
++		f.Add(v3[:len(v3)/2])
++	}
++	f.Add([]byte(manifestBin3Magic))
++	f.Fuzz(func(t *testing.T, data []byte) {
++		m, rows, err := decodeBinaryManifestCore(data, true)
++		if err != nil {
++			return
++		}
++		again, err := encodeCompactManifest(m)
++		if string(data[:4]) == manifestBin3Magic && (err != nil || !bytes.Equal(again, data)) {
++			t.Fatalf("accepted zmf3 is not canonical: %v", err)
++		}
++		if n := binary.LittleEndian.Uint64(data[8:]); int64(n) != m.TotalLength || len(rows)%manifestBinChunk != 0 {
++			t.Fatal("total or rows inconsistent")
++		}
++	})
++}
++
++// f25bManifestMagics counts the formats of the manifests that keys in bucket b read.
++func f25bManifestMagics(t *testing.T, s *Store, keys []string) map[string]int {
++	t.Helper()
++	out := map[string]int{}
++	for _, k := range keys {
++		e, _, err := s.HeadObject("b", k)
++		if err != nil {
++			t.Fatal(err)
++		}
++		data, _, err := s.loadManifestBytesV(e.manifestUUID, e.manifestSHA256, nil)
++		if err != nil {
++			t.Fatal(err)
++		}
++		out[string(data[:4])]++
++	}
++	return out
++}
++
++func TestF25BZMF3StoreLifecycle(t *testing.T) {
++	dir := t.TempDir()
++	first := map[string][]byte{}
++	for i := range 40 {
++		first[fmt.Sprintf("a%03d", i)] = b5Text(uint64(3000+i), 2000+i*37)
++	}
++	s, err := OpenStore(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	b5PutAll(t, s, first) // ZMF2 (the default)
++	s.Close()
++
++	t.Setenv("ZEROS3_MANIFEST_FORMAT", "zmf3")
++	second := map[string][]byte{}
++	for i := range 40 {
++		second[fmt.Sprintf("z%03d", i)] = b5Text(uint64(4000+i), 1500+i*53)
++	}
++	second["empty"] = nil
++	s, err = OpenStore(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	b5PutAll(t, s, second)
++	if _, err := s.PutObject("b", "typed", []byte("hello"), "text/x-unlisted", map[string]string{"m": "1"}); err != nil {
++		t.Fatal(err)
++	}
++	second["typed"] = []byte("hello")
++	if _, _, err := s.CopyObject(CopyObjectRequest{SrcBucket: "b", SrcKey: "a000", DstBucket: "b", DstKey: "copy"}); err != nil {
++		t.Fatal(err)
++	}
++	second["copy"] = first["a000"]
++	f := s.formatSnapshot().Features
++	if !slices.Contains(f, manifestBin3Feature) || !slices.Contains(f, manifestBinFeature) {
++		t.Fatalf("features %v", f)
++	}
++	if err := s.clearNativeJournalMarkers(); err == nil {
++		t.Fatal("markers cleared on a store with zmf3 manifests")
++	}
++	all := map[string][]byte{}
++	for k, v := range first {
++		all[k] = v
++	}
++	for k, v := range second {
++		all[k] = v
++	}
++	mg := f25bManifestMagics(t, s, slices.Sorted(func(yield func(string) bool) {
++		for k := range all {
++			if !yield(k) {
++				return
++			}
++		}
++	}))
++	if mg[manifestBinMagic] != len(first) || mg[manifestBin3Magic] != len(second) {
++		t.Fatalf("manifest formats %v", mg)
++	}
++	b5CheckAll(t, s, all)
++	if _, m, err := s.HeadObject("b", "typed"); err != nil || m.ContentType != "text/x-unlisted" || len(m.Metadata) != 1 {
++		t.Fatalf("typed object: %v %+v", err, m)
++	}
++	if vr, err := s.Verify(true); err != nil || len(vr.Issues) != 0 {
++		t.Fatalf("verify -deep, mixed formats: %v %v", err, vr.Issues)
++	}
++	for k := range all {
++		if k[len(k)-1]%2 == 1 {
++			if err := s.DeleteObject("b", k); err != nil {
++				t.Fatal(err)
++			}
++			delete(all, k)
++		}
++	}
++	s.maintPruneHistory(0)
++	s.Close()
++	if _, err := gcCollect(dir, true); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := tierMove(dir, tierMoveOptions{From: tierHot, To: tierCold, All: true, Apply: true}); err != nil {
++		t.Fatal(err)
++	}
++	b5Repack(t, dir, repackOptions{Tier: "cold"})
++
++	t.Setenv("ZEROS3_MANIFEST_FORMAT", "") // readers need no opt-in
++	s, err = OpenStore(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer s.Close()
++	b5CheckAll(t, s, all)
++	if vr, err := s.Verify(true); err != nil || len(vr.Issues) != 0 {
++		t.Fatalf("verify -deep after delete, prune, gc, tier move and repack: %v %v", err, vr.Issues)
++	}
++}
++
++func TestF25BZMF3Bundle(t *testing.T) {
++	t.Setenv("ZEROS3_MANIFEST_FORMAT", "zmf3")
++	bodies := bundleFixtureBodies()
++	dir, snap := bundleFixture(t, bodies)
++	out, _ := bundleExportT(t, dir, snap, false)
++	t.Setenv("ZEROS3_MANIFEST_FORMAT", "")
++	dst := t.TempDir()
++	bundleImportT(t, dst, out)
++	bundleRestoreCheck(t, dst, snap, bodies)
++	s, err := OpenStore(dst)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer s.Close()
++	if !slices.Contains(s.formatSnapshot().Features, manifestBin3Feature) {
++		t.Fatalf("bundle import did not raise %s: %v", manifestBin3Feature, s.formatSnapshot().Features)
++	}
++}
++
++func BenchmarkF25BManifestDecode(b *testing.B) {
++	for _, n := range []int{1, 3, 1000} {
++		m := f25bManifests()[0]
++		for i := range n {
++			sum := sha256.Sum256([]byte{byte(i), byte(i >> 8)})
++			m.Chunks = append(m.Chunks, chunkRef{SHA256: hex.EncodeToString(sum[:]), Length: 4096})
++			m.TotalLength += 4096
++		}
++		for _, f := range []struct {
++			name string
++			enc  func(manifestV1) ([]byte, error)
++		}{{"zmf2", encodeBinaryManifest}, {"zmf3", encodeCompactManifest}} {
++			data, _ := f.enc(m)
++			b.Run(fmt.Sprintf("%s/chunks=%d/decode", f.name, n), func(b *testing.B) {
++				for range b.N {
++					if _, _, err := decodeBinaryManifestCore(data, true); err != nil {
++						b.Fatal(err)
++					}
++				}
++			})
++			b.Run(fmt.Sprintf("%s/chunks=%d/rows", f.name, n), func(b *testing.B) {
++				for range b.N {
++					if _, _, err := decodeBinaryManifestCore(data, false); err != nil {
++						b.Fatal(err)
++					}
++				}
++			})
++			b.Run(fmt.Sprintf("%s/chunks=%d/encode", f.name, n), func(b *testing.B) {
++				for range b.N {
++					if _, err := f.enc(m); err != nil {
++						b.Fatal(err)
++					}
++				}
++			})
++		}
++	}
++}

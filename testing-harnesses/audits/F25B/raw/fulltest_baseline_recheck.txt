@@ -1,0 +1,16 @@
+--- FAIL: TestAuthorityClosureSyncReplication (0.58s)
+    zeros3_authority_test.go:1376: native upload 15968 bytes, missing CDC payload 1001856
+    zeros3_authority_test.go:1040: building dfbbc8b95a25814840a124df0b88be3d1ad44008: exit status 1
+--- FAIL: TestB10IncumbentNoWorse (2.71s)
+    zeros3_b10_test.go:988: identical-jar/archive: deep streams planned 469559, without 443083
+--- FAIL: TestDF2CompactBasis (0.02s)
+    zeros3_df2_basis_linux_test.go:252: fixture did not compact usable reference bytes: 0 18 5200
+--- FAIL: TestDF2CompactAuthorityEdges (0.06s)
+    zeros3_df2_basis_linux_test.go:326: fixture did not exercise compact basis and relative replay together
+--- FAIL: TestFB02_PeerResponsesAreBounded (0.57s)
+        zeros3_fb02_checksum_test.go:799: reading an endless answer allocated 393578096 bytes
+--- FAIL: TestGF7TranslatedAuthority (0.05s)
+    zeros3_gf7_test.go:178: authority fixture did not translate a block
+FAIL
+FAIL	zeros3	8.825s
+FAIL

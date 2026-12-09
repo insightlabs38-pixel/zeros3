@@ -683,3 +683,24 @@ func TestF25BReads(t *testing.T) {
 			regime, len(vs), len(lat), q(0.5), q(0.9), q(0.99), float64(bytesRead)/float64(len(lat)), float64(served)/float64(len(lat)))
 	}
 }
+
+// TestF25BCodeDir codes every file of F25B_DIR alone with the cold record coder and no dictionary (native LZRC
+// blocks) and prints the payload total: the stored size of records that are coded one by one, as manifests are.
+func TestF25BCodeDir(t *testing.T) {
+	dir := os.Getenv("F25B_DIR")
+	if dir == "" {
+		t.Skip("set F25B_DIR")
+	}
+	ents, err := os.ReadDir(dir)
+	mustOK(t, err)
+	var pk f25bPack
+	var logical int64
+	for _, e := range ents {
+		b, err := os.ReadFile(filepath.Join(dir, e.Name()))
+		mustOK(t, err)
+		pk.recs = append(pk.recs, f25bRec{sha256.Sum256(b), b})
+		logical += int64(len(b))
+	}
+	r := f25bCode(t, pk, nil, 0, nil)
+	fmt.Printf("F25BCODEDIR\tdir=%s\tfiles=%d\tlogical=%d\tstored=%d\n", filepath.Base(dir), len(pk.recs), logical, r.stored)
+}

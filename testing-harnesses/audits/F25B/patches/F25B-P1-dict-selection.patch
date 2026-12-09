@@ -1,5 +1,5 @@
 diff --git a/zeros3.go b/zeros3.go
-index cd34727e..bb507446 100644
+index cd34727..14bf2b0 100644
 --- a/zeros3.go
 +++ b/zeros3.go
 @@ -13583,6 +13583,75 @@ func nativeDictSample(batch []compactCandidate, read func([32]byte) ([]byte, err
@@ -173,9 +173,18 @@ index cd34727e..bb507446 100644
  // plainCarryEnabled lets a carry copy self-contained DEFLATE records and keep
  // small-record contexts (DF47); off only in experiments.
  var plainCarryEnabled = true
+@@ -102259,7 +102374,7 @@ var rgProducerSums = map[byte]string{
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "19af42eac2e37fc3b34094856aaeded76a7f0c670d551d338f3bbb6a9364ba96"
++const rgProducerSource = "4574070125d8f8254405e2ca7089aac34cf87fb9e0656eb9e6b4c53ba1e5553b"
+ 
+ // END rgProducerSource
+ 
 diff --git a/zeros3_f25b_dict_test.go b/zeros3_f25b_dict_test.go
 new file mode 100644
-index 00000000..325833c8
+index 0000000..325833c
 --- /dev/null
 +++ b/zeros3_f25b_dict_test.go
 @@ -0,0 +1,302 @@
