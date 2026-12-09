@@ -4,5 +4,5 @@
 - Source: research/next 9fae41d3 (DF59 close: DF59_COMPLETE); incumbent engine zeros3.go dbfb305b…
 - Lease-until: 2026-12-09T15:39:03Z
 - Status: active
-- Checkpoint: claim. Candidate engine prepared on the pre-close tip (no engine change since): fused pipeline stages, known spans, 2 MiB pipeline threshold, lazy buffers.
+- Checkpoint: candidate engine committed (zeros3.go d24a489d38535c7b…); final qualification running.
 - Remaining: commit candidate and evidence; requalify final source (fast, root-qualify, race lane, static); README/IDEAS final; close.

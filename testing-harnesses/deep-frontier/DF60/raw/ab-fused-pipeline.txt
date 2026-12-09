@@ -1,0 +1,89 @@
+# A/B incumbent (A) vs fused candidate (B), pipelined compute lanes
+## round 1: fuse-all (one chunk worker also without MD5), 3 rounds
+# medians: ns/op (B/A), cpu-ns/op (B/A), B/op A->B, allocs/op A->B
+BenchmarkDF60Compute/128MiB/md5=false/c1/pipe ns    94497591   104555300 1.106 | cpu   244639417   243297600 0.995 | B/op 330214->417652 allocs 4572->4572 n=3
+BenchmarkDF60Compute/128MiB/md5=true/c1/pipe ns   161850925   169562723 1.048 | cpu   422501714   388180857 0.919 | B/op 333508->442757 allocs 4758->4573 n=3
+BenchmarkDF60Compute/2MiB/md5=false/c1/pipe  ns     1783458     1909876 1.071 | cpu     3603414     3761480 1.044 | B/op 8514->9667 allocs 105->104 n=3
+BenchmarkDF60Compute/2MiB/md5=false/c2/pipe  ns      939779      985463 1.049 | cpu     3357873     3470761 1.034 | B/op 9289->8519 allocs 105->104 n=3
+BenchmarkDF60Compute/2MiB/md5=false/c4/pipe  ns      739772      747042 1.010 | cpu     2949114     2977963 1.010 | B/op 8513->8513 allocs 105->104 n=3
+BenchmarkDF60Compute/2MiB/md5=true/c1/pipe   ns     2950812     2847578 0.965 | cpu     6470649     5843952 0.903 | B/op 10841->8617 allocs 112->105 n=3
+BenchmarkDF60Compute/2MiB/md5=true/c2/pipe   ns     1705444     1544049 0.905 | cpu     6453937     5663252 0.877 | B/op 8902->8620 allocs 112->105 n=3
+BenchmarkDF60Compute/2MiB/md5=true/c4/pipe   ns     1341238     1325620 0.988 | cpu     5336987     5280202 0.989 | B/op 8866->8610 allocs 112->105 n=3
+BenchmarkDF60Compute/32MiB/md5=false/c1/pipe ns    21209987    22464327 1.059 | cpu    54102909    54442635 1.006 | B/op 127860->127860 allocs 1269->1268 n=3
+BenchmarkDF60Compute/32MiB/md5=false/c2/pipe ns    13695183    14875656 1.086 | cpu    52103425    55469188 1.065 | B/op 114056->123313 allocs 1269->1268 n=3
+BenchmarkDF60Compute/32MiB/md5=false/c4/pipe ns    11817951    11999776 1.015 | cpu    46824892    47719051 1.019 | B/op 114059->114064 allocs 1269->1268 n=3
+BenchmarkDF60Compute/32MiB/md5=true/c1/pipe  ns    40532855    38848690 0.958 | cpu    99602000    90533179 0.909 | B/op 144256->142291 allocs 1319->1269 n=3
+BenchmarkDF60Compute/32MiB/md5=true/c2/pipe  ns    22807785    22802685 1.000 | cpu    89763400    87439176 0.974 | B/op 115109->114180 allocs 1319->1269 n=3
+BenchmarkDF60Compute/32MiB/md5=true/c4/pipe  ns    21764862    21448539 0.985 | cpu    86710596    85033164 0.981 | B/op 115115->114165 allocs 1319->1269 n=3
+BenchmarkDF60Compute/8MiB/md5=false/c1/pipe  ns     5470231     5739355 1.049 | cpu    13243665    12970164 0.979 | B/op 30788->34245 allocs 377->376 n=3
+BenchmarkDF60Compute/8MiB/md5=false/c2/pipe  ns     3490004     3376246 0.967 | cpu    12983107    12367298 0.953 | B/op 33461->32921 allocs 377->376 n=3
+BenchmarkDF60Compute/8MiB/md5=false/c4/pipe  ns     2885308     2803593 0.972 | cpu    11359435    11190876 0.985 | B/op 30749->30758 allocs 377->376 n=3
+BenchmarkDF60Compute/8MiB/md5=true/c1/pipe   ns    10532626    10383347 0.986 | cpu    24568310    23372570 0.951 | B/op 39117->38802 allocs 393->377 n=3
+BenchmarkDF60Compute/8MiB/md5=true/c2/pipe   ns     5588807     5655027 1.012 | cpu    21604857    21955682 1.016 | B/op 31272->34521 allocs 393->377 n=3
+BenchmarkDF60Compute/8MiB/md5=true/c4/pipe   ns     5487938     5284543 0.963 | cpu    21145044    21083078 0.997 | B/op 31249->30850 allocs 393->377 n=3
+## fuse only beside MD5 (adopted), 5 rounds
+# medians: ns/op (B/A), cpu-ns/op (B/A), B/op A->B, allocs/op A->B
+BenchmarkDF60Compute/128MiB/md5=false/c1/pipe ns    92953458    89673614 0.965 | cpu   236162167   227505143 0.963 | B/op 386389->386422 allocs 4572->4572 n=5
+BenchmarkDF60Compute/128MiB/md5=true/c1/pipe ns   157852141   164421129 1.042 | cpu   379801857   381549857 1.005 | B/op 445834->442732 allocs 4758->4573 n=5
+BenchmarkDF60Compute/2MiB/md5=false/c1/pipe  ns     1787972     1727715 0.966 | cpu     3593583     3510017 0.977 | B/op 9747->9695 allocs 105->105 n=5
+BenchmarkDF60Compute/2MiB/md5=false/c2/pipe  ns      891274      907982 1.019 | cpu     3220002     3287407 1.021 | B/op 9191->9148 allocs 105->105 n=5
+BenchmarkDF60Compute/2MiB/md5=true/c1/pipe   ns     2942063     2989825 1.016 | cpu     6314374     6117901 0.969 | B/op 10770->10454 allocs 112->105 n=5
+BenchmarkDF60Compute/2MiB/md5=true/c2/pipe   ns     1572578     1549575 0.985 | cpu     5923771     5759610 0.972 | B/op 8920->9617 allocs 112->105 n=5
+BenchmarkDF60Compute/32MiB/md5=false/c1/pipe ns    21880578    20963374 0.958 | cpu    55317018    53498750 0.967 | B/op 114064->126381 allocs 1269->1269 n=5
+BenchmarkDF60Compute/32MiB/md5=false/c2/pipe ns    13944183    14055962 1.008 | cpu    53075314    52712163 0.993 | B/op 132346->122044 allocs 1269->1269 n=5
+BenchmarkDF60Compute/32MiB/md5=true/c1/pipe  ns    40119279    39186639 0.977 | cpu   100835000    88307481 0.876 | B/op 144257->114185 allocs 1319->1269 n=5
+BenchmarkDF60Compute/32MiB/md5=true/c2/pipe  ns    23206872    22629067 0.975 | cpu    91132820    87480596 0.960 | B/op 145355->128726 allocs 1319->1269 n=5
+BenchmarkDF60Compute/8MiB/md5=false/c1/pipe  ns     6165275     5179802 0.840 | cpu    14495300    12598138 0.869 | B/op 34450->34413 allocs 377->377 n=5
+BenchmarkDF60Compute/8MiB/md5=false/c2/pipe  ns     3528730     3301847 0.936 | cpu    13400624    12527469 0.935 | B/op 33034->33005 allocs 377->377 n=5
+BenchmarkDF60Compute/8MiB/md5=true/c1/pipe   ns    10322147    10120388 0.980 | cpu    23789150    22761150 0.957 | B/op 31270->38718 allocs 393->377 n=5
+BenchmarkDF60Compute/8MiB/md5=true/c2/pipe   ns     5793971     5825492 1.005 | cpu    22406325    22390764 0.999 | B/op 39274->34627 allocs 393->377 n=5
+## A/A incumbent vs copy, 3 rounds
+# medians: ns/op (B/A), cpu-ns/op (B/A), B/op A->B, allocs/op A->B
+BenchmarkDF60Compute/128MiB/md5=false/c1/pipe ns    84263887    82965844 0.985 | cpu   219750929   213966733 0.974 | B/op 390718->330208 allocs 4573->4572 n=3
+BenchmarkDF60Compute/128MiB/md5=true/c1/pipe ns   158857868   157996709 0.995 | cpu   384258571   378660714 0.985 | B/op 445834->333508 allocs 4758->4758 n=3
+BenchmarkDF60Compute/2MiB/md5=false/c1/pipe  ns     1761539     1559098 0.885 | cpu     3560325     3283936 0.922 | B/op 9603->9559 allocs 105->105 n=3
+BenchmarkDF60Compute/2MiB/md5=false/c2/pipe  ns      892911      873605 0.978 | cpu     3229187     3215055 0.996 | B/op 9092->9074 allocs 105->105 n=3
+BenchmarkDF60Compute/2MiB/md5=true/c1/pipe   ns     2870586     2943527 1.025 | cpu     5904614     6137986 1.040 | B/op 10704->10761 allocs 112->112 n=3
+BenchmarkDF60Compute/2MiB/md5=true/c2/pipe   ns     1526490     1531534 1.003 | cpu     5679159     5696433 1.003 | B/op 10932->9927 allocs 112->112 n=3
+BenchmarkDF60Compute/32MiB/md5=false/c1/pipe ns    21503835    20572221 0.957 | cpu    55688745    53060608 0.953 | B/op 125798->114068 allocs 1269->1269 n=3
+BenchmarkDF60Compute/32MiB/md5=false/c2/pipe ns    13383994    13241175 0.989 | cpu    50849805    50406000 0.991 | B/op 122424->122993 allocs 1269->1269 n=3
+BenchmarkDF60Compute/32MiB/md5=true/c1/pipe  ns    39299499    39287775 1.000 | cpu    95536964    93949600 0.983 | B/op 143214->143214 allocs 1319->1319 n=3
+BenchmarkDF60Compute/32MiB/md5=true/c2/pipe  ns    22599051    22273073 0.986 | cpu    88941660    87634963 0.985 | B/op 129776->129741 allocs 1319->1319 n=3
+BenchmarkDF60Compute/8MiB/md5=false/c1/pipe  ns     5302185     5202184 0.981 | cpu    12790119    12587245 0.984 | B/op 34562->34116 allocs 377->377 n=3
+BenchmarkDF60Compute/8MiB/md5=false/c2/pipe  ns     3723240     3222943 0.866 | cpu    13988012    12209970 0.873 | B/op 32873->32785 allocs 377->377 n=3
+BenchmarkDF60Compute/8MiB/md5=true/c1/pipe   ns    10037846    10246857 1.021 | cpu    23295640    23295750 1.000 | B/op 39117->39117 allocs 393->393 n=3
+BenchmarkDF60Compute/8MiB/md5=true/c2/pipe   ns     5687812     5564811 0.978 | cpu    22178883    21694514 0.978 | B/op 31246->38770 allocs 393->393 n=3
+## focused MD5 lanes, 10 rounds x 2s
+# medians: ns/op (B/A), cpu-ns/op (B/A), B/op A->B, allocs/op A->B
+BenchmarkDF60Compute/128MiB/md5=true/c1/pipe ns   163318823   163160081 0.999 | cpu   422015000   379990714 0.900 | B/op 389589->330311 allocs 4757->4572 n=10
+BenchmarkDF60Compute/32MiB/md5=true/c1/pipe  ns    41312822    40297684 0.975 | cpu   102179400    93485978 0.915 | B/op 128234->127745 allocs 1319->1269 n=10
+BenchmarkDF60Compute/8MiB/md5=true/c1/pipe   ns    10305430    10430698 1.012 | cpu    24681548    23424263 0.949 | B/op 34611->30855 allocs 393->377 n=10
+## batch/buffer sweep on fused (KiB buffers; 2 runs each, 10x)
+512 6     BenchmarkDF60Compute/128MiB/md5=true/c1/pipe-4   808.52 MB/s   385366700 cpu
+512 6     BenchmarkDF60Compute/128MiB/md5=false/c1/pipe-4  1779.18 MB/s   197606400 cpu
+512 6     BenchmarkDF60Compute/128MiB/md5=true/c1/pipe-4   815.51 MB/s   371452600 cpu
+512 6     BenchmarkDF60Compute/128MiB/md5=false/c1/pipe-4  1632.13 MB/s   208751300 cpu
+256 6     BenchmarkDF60Compute/128MiB/md5=true/c1/pipe-4   821.60 MB/s   381879600 cpu
+256 6     BenchmarkDF60Compute/128MiB/md5=false/c1/pipe-4  1380.99 MB/s   232140200 cpu
+256 6     BenchmarkDF60Compute/128MiB/md5=true/c1/pipe-4   826.65 MB/s   381118000 cpu
+256 6     BenchmarkDF60Compute/128MiB/md5=false/c1/pipe-4  1321.65 MB/s   240842200 cpu
+128 8     BenchmarkDF60Compute/128MiB/md5=true/c1/pipe-4   831.79 MB/s   376706500 cpu
+128 8     BenchmarkDF60Compute/128MiB/md5=false/c1/pipe-4  1254.90 MB/s   235378500 cpu
+128 8     BenchmarkDF60Compute/128MiB/md5=true/c1/pipe-4   846.79 MB/s   372612100 cpu
+128 8     BenchmarkDF60Compute/128MiB/md5=false/c1/pipe-4  1190.78 MB/s   248578300 cpu
+256 4     BenchmarkDF60Compute/128MiB/md5=true/c1/pipe-4   800.11 MB/s   386513300 cpu
+256 4     BenchmarkDF60Compute/128MiB/md5=false/c1/pipe-4  1509.34 MB/s   215197300 cpu
+256 4     BenchmarkDF60Compute/128MiB/md5=true/c1/pipe-4   804.01 MB/s   391600400 cpu
+256 4     BenchmarkDF60Compute/128MiB/md5=false/c1/pipe-4  1316.30 MB/s   241382400 cpu
+512 4     BenchmarkDF60Compute/128MiB/md5=true/c1/pipe-4   836.75 MB/s   380497800 cpu
+512 4     BenchmarkDF60Compute/128MiB/md5=false/c1/pipe-4  1352.72 MB/s   239077500 cpu
+512 4     BenchmarkDF60Compute/128MiB/md5=true/c1/pipe-4   798.68 MB/s   387133300 cpu
+512 4     BenchmarkDF60Compute/128MiB/md5=false/c1/pipe-4  1400.10 MB/s   231895900 cpu
+1024 4    BenchmarkDF60Compute/128MiB/md5=true/c1/pipe-4   816.70 MB/s   376241100 cpu
+1024 4    BenchmarkDF60Compute/128MiB/md5=false/c1/pipe-4  1329.88 MB/s   236169400 cpu
+1024 4    BenchmarkDF60Compute/128MiB/md5=true/c1/pipe-4   821.34 MB/s   384999100 cpu
+1024 4    BenchmarkDF60Compute/128MiB/md5=false/c1/pipe-4  1206.94 MB/s   247916600 cpu
+128 4     BenchmarkDF60Compute/128MiB/md5=true/c1/pipe-4   786.84 MB/s   406625300 cpu
+128 4     BenchmarkDF60Compute/128MiB/md5=false/c1/pipe-4  1116.56 MB/s   272192500 cpu
+128 4     BenchmarkDF60Compute/128MiB/md5=true/c1/pipe-4   778.19 MB/s   405850200 cpu
+128 4     BenchmarkDF60Compute/128MiB/md5=false/c1/pipe-4  1149.21 MB/s   259328100 cpu

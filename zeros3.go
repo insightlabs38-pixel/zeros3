@@ -95,58 +95,58 @@ import (
 //        1    Package overview, imports, constants, and shared utilities
 //      618    Content-defined chunking (CDC)
 //      895    Content-addressed chunk storage (CAS)
-//     2857    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    10925    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    13971    Small-object segments (inline manifests, store level 11)
-//    15423    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    15864    Manifests (immutable, JSON)
-//    17116    Visibility journal (append-only, checksummed)
-//    19392    Store: format, namespace, and object CRUD
-//    20212    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    26290    Version history/restore, history pruning, ListObjectsV2
-//    26914    SigV4 authentication (header and presigned-URL)
-//    28155    Request payload checksums and S3-shaped XML error/response types
-//    28624    HTTP routing and S3 operation handlers
-//    29482    Conditional operations (PUT/GET/HEAD preconditions)
-//    30694    CopyObject
-//    30980    Multipart upload
-//    32436    Stats and reachability scanning
-//    35438    Verify
-//    35654    Store locking and safe offline GC
-//    35985    Offline compaction (`zeros3 compact`)
-//    37607    Pack reclamation and repacking (`zeros3 repack`)
-//    39555    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    40015    Online maintenance: epochs, pins, live GC and repack (B4)
-//    42794    Optimization scheduling: dirty families, bounded slices (DF27)
-//    43306    Physical tiers: status and pack movement (`zeros3 tier`)
-//    43819    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    45030    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    48449    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    50972    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    51930    Delta sync client, credentials, and parallel transfer
-//    55212    Bulk logical-chunk transport (v2)
-//    56124    Recursive directory sync
-//    56429    Remote replication (`zeros3 replicate`)
-//    57540    Peer-assisted corruption repair (`zeros3 repair`)
-//    58242    Namespace (prefix/bucket) replication
-//    60272    Copy-on-write namespace fork (`zeros3 fork`)
-//    60480    Snapshots and restore
-//    61972    Structural diff and inspect (introspection)
-//    64465    Portable snapshot bundles (`zeros3 bundle`)
-//    65706    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    66578    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    85831    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    97201    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   104100    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   105186    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   106319    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   107495    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   108439    Verified decoded-window cache (B9)
-//   110725    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   112015    Windowed and estimated similarity deltas (extracted dcore)
-//   114096    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   122212    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   128484    CLI dispatch, HTTP server/startup, and main
+//     2901    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    10969    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    14015    Small-object segments (inline manifests, store level 11)
+//    15467    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    15908    Manifests (immutable, JSON)
+//    17160    Visibility journal (append-only, checksummed)
+//    19436    Store: format, namespace, and object CRUD
+//    20256    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    26334    Version history/restore, history pruning, ListObjectsV2
+//    26958    SigV4 authentication (header and presigned-URL)
+//    28199    Request payload checksums and S3-shaped XML error/response types
+//    28668    HTTP routing and S3 operation handlers
+//    29526    Conditional operations (PUT/GET/HEAD preconditions)
+//    30738    CopyObject
+//    31024    Multipart upload
+//    32480    Stats and reachability scanning
+//    35482    Verify
+//    35698    Store locking and safe offline GC
+//    36029    Offline compaction (`zeros3 compact`)
+//    37651    Pack reclamation and repacking (`zeros3 repack`)
+//    39599    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    40059    Online maintenance: epochs, pins, live GC and repack (B4)
+//    42838    Optimization scheduling: dirty families, bounded slices (DF27)
+//    43350    Physical tiers: status and pack movement (`zeros3 tier`)
+//    43863    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    45074    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    48493    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    51016    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    51974    Delta sync client, credentials, and parallel transfer
+//    55256    Bulk logical-chunk transport (v2)
+//    56168    Recursive directory sync
+//    56473    Remote replication (`zeros3 replicate`)
+//    57584    Peer-assisted corruption repair (`zeros3 repair`)
+//    58286    Namespace (prefix/bucket) replication
+//    60316    Copy-on-write namespace fork (`zeros3 fork`)
+//    60524    Snapshots and restore
+//    62016    Structural diff and inspect (introspection)
+//    64509    Portable snapshot bundles (`zeros3 bundle`)
+//    65750    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    66622    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    85875    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    97245    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   104144    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   105230    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   106363    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   107539    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   108483    Verified decoded-window cache (B9)
+//   110769    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   112059    Windowed and estimated similarity deltas (extracted dcore)
+//   114140    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   122256    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   128528    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -2040,9 +2040,8 @@ type ingestOptions struct {
 	// CAS records: called in stream order with a chunk's offset and length, it
 	// returns the digest when exactly that span was read and checked against
 	// it. Such a chunk is neither hashed again nor staged; its presence is
-	// confirmed under a maintenance pin. Only the serial path consults it: a
-	// pipelined ingest hashes every chunk off the request goroutine, which at
-	// one client finished DF20's 57 MiB completions sooner than skipping work.
+	// confirmed under a maintenance pin. Both the serial and the pipelined
+	// path consult it, on the request goroutine.
 	known func(off, n int64) ([32]byte, bool)
 }
 
@@ -2364,7 +2363,7 @@ func (p *packSink) Abort() {
 // opt only picks the physical sink (loose files or direct packs); chunking,
 // hashing and the result are identical either way.
 func (s *Store) ingestStream(r io.Reader, withMD5 bool, opt ingestOptions) (ingestResult, error) {
-	if opt.size >= ingestAblate.pipeMin() && !ingestAblate.noPipe && runtime.GOMAXPROCS(0) > 1 {
+	if opt.size >= ingestAblate.pipeMin() && !ingestAblate.noPipe && !s.segFor(opt) && runtime.GOMAXPROCS(0) > 1 {
 		// Concurrent ingests already keep the cores busy, and a pipeline then
 		// only adds hand-off cost: beyond a few at once, run serially.
 		if release, ok := acquirePipeSlot(); ok {
@@ -2505,28 +2504,29 @@ func (s *Store) ingestStream(r io.Reader, withMD5 bool, opt ingestOptions) (inge
 // 4a. Pipelined ingest
 //
 // Large known-size bodies run the same CDC, chunk digests, whole-object
-// SHA-256 and single-part MD5 as ingestStream, but the three independent
-// digests run on their own goroutines while the request goroutine reads,
-// cuts and writes. The request goroutine alone calls the sink and the test
+// SHA-256 and single-part MD5 as ingestStream, but the digests run on worker
+// goroutines (newIngestPipe) while the request goroutine reads, cuts and
+// writes. The request goroutine alone calls the sink, opt.known and the test
 // hooks, so a sink never sees concurrent use and a simulated crash unwinds
 // the request as before.
 //
 // The body is read into batch buffers of about pipeBatchBytes. A batch holds
 // whole chunks only: the bytes after the last certain cut carry into the next
-// buffer, so the cut sequence is exactly the serial chunker's. Three
-// consumers share each buffer read-only (object SHA-256, MD5, chunk digests)
-// and the request goroutine is the fourth, writing chunks in order once their
-// digests are ready; the last to finish returns the buffer. A fixed buffer
-// count bounds memory and provides backpressure; every channel can hold all
-// buffers, so no send blocks and no stage can deadlock another.
+// buffer, so the cut sequence is exactly the serial chunker's. The stream
+// worker and the chunk-digest worker(s) read a batch's buffer; the request
+// goroutine writes its chunks in order once their digests are ready, and the
+// second of the stream worker and the writer to finish returns the buffer. A
+// fixed buffer count bounds memory and provides backpressure; every channel
+// can hold all buffers, so no send blocks and no stage can deadlock another.
 // =============================================================================
 
 const (
-	// pipeMinBytes is the known size from which ingest uses the pipeline.
-	// Below it the hand-offs cost CPU (P1A: about 13% on loose ingest; DF59:
-	// 10-18% on 1-16 MiB direct-pack repeats) for wall-clock gains only while
-	// cores are idle (DF59 IDEAS D59-P).
-	pipeMinBytes   = 32 << 20
+	// pipeMinBytes is the known size from which ingest uses the pipeline
+	// (smaller known sizes take the segment route). With one MD5 worker
+	// and one fused SHA-256 worker, 2-8 MiB ingests finish in 0.45-0.6x the
+	// time at one or two clients, for up to 12% more CPU on repeated content,
+	// and match the serial path at saturation (DF60).
+	pipeMinBytes   = 2 << 20
 	pipeBatchBytes = 512 << 10
 	pipeBufBytes   = pipeBatchBytes + cdcMaxChunkSize
 	pipeBuffers    = 6
@@ -2610,49 +2610,66 @@ type pipeBatch struct {
 	end   int // buf[:end] is covered by whole chunks
 	cuts  []int
 	sums  [][32]byte
+	known []bool // sums[i] came from opt.known: not hashed, staged only if absent
 	refs  atomic.Int32
 	ready chan struct{} // receives once sums are filled
 }
 
 type ingestPipe struct {
-	free     chan *pipeBatch
-	objCh    chan *pipeBatch
-	md5Ch    chan *pipeBatch
-	sumCh    chan *pipeBatch
+	free     chan *pipeBatch // returned batches; at most pipeBuffers are made
+	made     int
+	streamCh chan *pipeBatch // whole-stream digest: MD5, or the object SHA-256 without it
+	sumCh    chan *pipeBatch // chunk digests (and the object SHA-256 beside MD5)
 	wg       sync.WaitGroup
 	stopped  atomic.Bool
 	failed   atomic.Pointer[any]
-	hashers  sync.WaitGroup
+	streamWG sync.WaitGroup
 	finished bool
-	consume  int32 // consumers per batch, writer included
 }
 
+// newIngestPipe starts the digest stages. MD5 (about twice SHA-256's cost
+// per byte) has a worker of its own and is the pipeline's slowest lane; one
+// worker then computes the chunk digests and the object digest together,
+// reading each chunk while it is still in its cache, which is well under
+// MD5's time. Without MD5 the object digest is the lone stream and two
+// workers share the chunk digests.
 func newIngestPipe(objSum, etagSum hash.Hash) *ingestPipe {
 	p := &ingestPipe{
-		free:    make(chan *pipeBatch, pipeBuffers),
-		objCh:   make(chan *pipeBatch, pipeBuffers),
-		sumCh:   make(chan *pipeBatch, pipeBuffers),
-		consume: 2,
+		free:     make(chan *pipeBatch, pipeBuffers),
+		streamCh: make(chan *pipeBatch, pipeBuffers),
+		sumCh:    make(chan *pipeBatch, pipeBuffers),
 	}
-	for range pipeBuffers {
-		pb := pipeBufPool.Get().(*[]byte)
-		p.free <- &pipeBatch{pb: pb, buf: *pb, ready: make(chan struct{}, 1)}
-	}
-	p.hashers.Add(1)
-	go p.hashWorker(objSum, p.objCh)
+	stream, obj, workers := objSum, hash.Hash(nil), pipeSumWorkers
 	if etagSum != nil {
-		p.md5Ch = make(chan *pipeBatch, pipeBuffers)
-		p.consume = 3
-		p.hashers.Add(1)
-		go p.hashWorker(etagSum, p.md5Ch)
+		stream, obj, workers = etagSum, objSum, 1 // one worker keeps obj in order
 	}
-	for range pipeSumWorkers {
+	p.streamWG.Add(1)
+	go p.streamWorker(stream)
+	for range workers {
 		p.wg.Add(1)
-		go p.sumWorker()
+		go p.sumWorker(obj)
 	}
 	return p
 }
 
+// get returns a free batch, taking a new buffer from the pool only while
+// none is free and fewer than pipeBuffers exist: a short or paused body
+// holds only the buffers it has filled.
+func (p *ingestPipe) get() *pipeBatch {
+	select {
+	case b := <-p.free:
+		return b
+	default:
+	}
+	if p.made < pipeBuffers {
+		p.made++
+		pb := pipeBufPool.Get().(*[]byte)
+		return &pipeBatch{pb: pb, buf: *pb, ready: make(chan struct{}, 1)}
+	}
+	return <-p.free
+}
+
+// release drops one of a batch's two holders (stream worker and writer).
 func (p *ingestPipe) release(b *pipeBatch) {
 	if b.refs.Add(-1) == 0 {
 		p.free <- b
@@ -2671,9 +2688,9 @@ func (p *ingestPipe) guard(f func()) {
 	f()
 }
 
-func (p *ingestPipe) hashWorker(h hash.Hash, ch <-chan *pipeBatch) {
-	defer p.hashers.Done()
-	for b := range ch {
+func (p *ingestPipe) streamWorker(h hash.Hash) {
+	defer p.streamWG.Done()
+	for b := range p.streamCh {
 		p.guard(func() {
 			if !p.stopped.Load() {
 				h.Write(b.buf[:b.end])
@@ -2683,8 +2700,12 @@ func (p *ingestPipe) hashWorker(h hash.Hash, ch <-chan *pipeBatch) {
 	}
 }
 
-func (p *ingestPipe) sumWorker() {
+// sumWorker fills each batch's chunk digests, skipping known ones; with obj
+// (a single worker) it also feeds the object digest in stream order, whose
+// state after the first chunk is that chunk's SHA-256.
+func (p *ingestPipe) sumWorker(obj hash.Hash) {
 	defer p.wg.Done()
+	first := true
 	for b := range p.sumCh {
 		p.guard(func() {
 			if p.stopped.Load() {
@@ -2692,24 +2713,37 @@ func (p *ingestPipe) sumWorker() {
 			}
 			start := 0
 			for i, c := range b.cuts {
-				b.sums[i] = sha256.Sum256(b.buf[start:c])
+				d := b.buf[start:c]
 				start = c
+				switch {
+				case obj == nil:
+					if !b.known[i] {
+						b.sums[i] = sha256.Sum256(d)
+					}
+				case first && !b.known[i]:
+					obj.Write(d)
+					obj.Sum(b.sums[i][:0])
+				default:
+					if !b.known[i] {
+						b.sums[i] = sha256.Sum256(d)
+					}
+					obj.Write(d)
+				}
+				first = false
 			}
 		})
 		b.ready <- struct{}{}
 	}
 }
 
-// finish waits for the digest stages to consume everything dispatched.
+// finish waits for the stream digest to consume everything dispatched (the
+// writer has already received every batch's chunk digests).
 func (p *ingestPipe) finish() {
 	if !p.finished {
 		p.finished = true
-		close(p.objCh)
-		if p.md5Ch != nil {
-			close(p.md5Ch)
-		}
+		close(p.streamCh)
 	}
-	p.hashers.Wait()
+	p.streamWG.Wait()
 }
 
 // close stops every stage, waits for it and returns the buffers. It is safe
@@ -2764,8 +2798,10 @@ func (s *Store) ingestPipelinedTo(r io.Reader, withMD5 bool, opt ingestOptions, 
 			start = c
 			fireTestHook(hookBeforeChunkWrite)
 			sum := b.sums[i]
-			if err := sink.Put(sum, chunk); err != nil {
-				return fmt.Errorf("cas write failed: %w", err)
+			if !b.known[i] || !s.knownPresent(sum, len(chunk)) {
+				if err := sink.Put(sum, chunk); err != nil {
+					return fmt.Errorf("cas write failed: %w", err)
+				}
 			}
 			res.chunks = append(res.chunks, chunkRef{SHA256: hex.EncodeToString(sum[:]), Length: int64(len(chunk))})
 			res.size += int64(len(chunk))
@@ -2775,10 +2811,11 @@ func (s *Store) ingestPipelinedTo(r io.Reader, withMD5 bool, opt ingestOptions, 
 	}
 
 	var tail []byte // the unfinished chunk after the previous batch's last cut
+	var base int64  // stream offset of the next batch's first byte
 	scan, hash := 0, uint64(0)
 	eof := false
 	for !eof || len(tail) > 0 {
-		b := <-p.free
+		b := p.get()
 		filled := copy(b.buf, tail)
 		for !eof && filled < len(b.buf) {
 			n, err := r.Read(b.buf[filled:])
@@ -2810,11 +2847,18 @@ func (s *Store) ingestPipelinedTo(r io.Reader, withMD5 bool, opt ingestOptions, 
 			continue
 		}
 		b.sums = slices.Grow(b.sums[:0], len(b.cuts))[:len(b.cuts)]
-		b.refs.Store(p.consume)
-		p.objCh <- b
-		if p.md5Ch != nil {
-			p.md5Ch <- b
+		b.known = slices.Grow(b.known[:0], len(b.cuts))[:len(b.cuts)]
+		start := 0
+		for i, c := range b.cuts {
+			b.known[i] = false
+			if opt.known != nil {
+				b.sums[i], b.known[i] = opt.known(base+int64(start), int64(c-start))
+			}
+			start = c
 		}
+		base += int64(b.end)
+		b.refs.Store(2)
+		p.streamCh <- b
 		p.sumCh <- b
 		queue = append(queue, b)
 		if len(queue) > pipeWriteLag {
@@ -102442,7 +102486,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "ab7851a687b3246a3153646b2a697e175f19054726fe34864520b191af138659"
+const rgProducerSource = "175becf8636b2c9602dba074061714380d4050c4c7b931dadd10d65038c640b1"
 
 // END rgProducerSource
 
