@@ -1,0 +1,17 @@
+normal named rename 2097152
+kill named data 2097152 0
+kill named file-sync 2097152 0
+kill named publication 0 2097152
+kill named directory-sync 0 2097152
+normal anonymous empty-path 2097152
+kill anonymous data 0 0
+kill anonymous file-sync 0 0
+kill anonymous publication 0 2097152
+kill anonymous directory-sync 0 2097152
+conflict anonymous unchanged
+normal allocate empty-path 2097152
+kill allocate data 0 0
+kill allocate file-sync 0 0
+kill allocate publication 0 2097152
+kill allocate directory-sync 0 2097152
+conflict allocate unchanged
