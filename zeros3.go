@@ -3404,15 +3404,14 @@ func allZero(b []byte) bool {
 // arithmetically before it is used to size an allocation or a read.
 func readPackLayout(f io.ReaderAt, size int64) ([]packEntry, [32]byte, error) {
 	var entries []packEntry
-	var seen map[[32]byte]struct{}
+	var seen packDigestSet
 	bodySHA, err := scanPackLayout(f, size, nil, func(n uint64) {
 		entries = make([]packEntry, 0, n)
-		seen = make(map[[32]byte]struct{}, n)
+		seen.reset(n)
 	}, func(i uint64, e *packEntry) error {
-		if _, dup := seen[e.sha]; dup {
+		if seen.add(&e.sha, uint32(i), func(j uint32) bool { return entries[j].sha == e.sha }) {
 			return fmt.Errorf("pack: index entry %d repeats chunk %x", i, e.sha)
 		}
-		seen[e.sha] = struct{}{}
 		entries = append(entries, *e)
 		return nil
 	})
@@ -3420,6 +3419,43 @@ func readPackLayout(f io.ReaderAt, size int64) ([]packEntry, [32]byte, error) {
 		return nil, bodySHA, err
 	}
 	return entries, bodySHA, nil
+}
+
+// packDigestSet is the repeat check of one pack index: an open-addressing
+// table of digest prefixes (load 1/4 to 1/2) whose slots hold entry numbers,
+// so the full digests stay with the caller's entries. It costs 16-32 B per
+// entry against about 90 B for a map of digests.
+type packDigestSet struct {
+	slots []uint64 // digest bits 0-31 above entry number + 1; 0 is empty
+}
+
+// reset sizes the set for n entries, keeping its storage when it fits.
+func (d *packDigestSet) reset(n uint64) {
+	slots := 1 << bits.Len(uint(max(2*n, 1)-1))
+	if cap(d.slots) < slots {
+		d.slots = make([]uint64, slots)
+	}
+	d.slots = d.slots[:slots]
+	clear(d.slots)
+}
+
+// add inserts entry i with digest sum and reports whether an earlier entry
+// has the same digest; same(j) compares the full digest of entry j, called
+// only when the prefixes are equal.
+func (d *packDigestSet) add(sum *[32]byte, i uint32, same func(j uint32) bool) bool {
+	pre := binary.BigEndian.Uint64(sum[:8])
+	tag := pre &^ (1<<32 - 1)
+	mask := uint64(len(d.slots) - 1)
+	for k := (pre * 0x9e3779b97f4a7c15) >> 1 & mask; ; k = (k + 1) & mask {
+		slot := d.slots[k]
+		if slot == 0 {
+			d.slots[k] = tag | uint64(i+1)
+			return false
+		}
+		if slot&^(1<<32-1) == tag && same(uint32(slot)-1) {
+			return true
+		}
+	}
 }
 
 // scanPackLayout validates a pack's header, footer and index, calling visit
@@ -3499,26 +3535,42 @@ func scanPackLayout(f io.ReaderAt, size int64, br *bufio.Reader, start func(n ui
 		start(count)
 	}
 	sec := io.NewSectionReader(f, int64(indexOff), int64(indexLen))
-	if br == nil {
+	if br == nil || br.Size() < packIndexEntrySize {
 		br = bufio.NewReaderSize(sec, scanBufSize(int64(indexLen), 256<<10))
 	} else {
 		br.Reset(sec)
 	}
-	// buf and e escape (the reader and visit see them), so they are made once
-	// per pack, not once per entry: an open reads every index entry, and a
-	// per-entry allocation would make the open's peak heap several times the
-	// locator it builds. visit copies what it keeps.
-	buf := make([]byte, packIndexEntrySize)
+	// The index is read and checksummed a buffered slab of rows at a time,
+	// and each row is decoded in place from the slab. e escapes (visit sees
+	// it), so it is made once per pack; visit copies what it keeps.
 	e := new(packEntry)
+	rows := uint64(br.Size() / packIndexEntrySize)
+	var slab []byte
+	var readErr error
+	pending := 0
 	crc := uint32(0)
 	next := uint64(packHeaderSize)
 	presetMembers, presetCopies := 0, 0
-	var first, last packEntry
+	// The preset layout rule needs only the first and last codec and length;
+	// a whole-entry copy per row would stall on e's just-written fields.
+	var firstCodec, lastCodec byte
+	var firstLogical, lastLogical uint32
 	for i := uint64(0); i < count; i++ {
-		if _, err := io.ReadFull(br, buf); err != nil {
+		if len(slab) == 0 && readErr == nil {
+			br.Discard(pending)
+			slab, readErr = br.Peek(int(min(rows, count-i)) * packIndexEntrySize)
+			pending = len(slab)
+			crc = crc32.Update(crc, packCRC, slab)
+		}
+		if len(slab) < packIndexEntrySize {
+			err := readErr
+			if len(slab) > 0 && err == io.EOF {
+				err = io.ErrUnexpectedEOF
+			}
 			return bodySHA, fmt.Errorf("pack: reading index entry %d: %w", i, err)
 		}
-		crc = crc32.Update(crc, packCRC, buf)
+		buf := slab[:packIndexEntrySize:packIndexEntrySize]
+		slab = slab[packIndexEntrySize:]
 		*e = packEntry{v2: identity.v2}
 		copy(e.sha[:], buf[0:32])
 		e.off = binary.LittleEndian.Uint64(buf[32:40])
@@ -3548,9 +3600,9 @@ func scanPackLayout(f io.ReaderAt, size int64, br *bufio.Reader, start func(n ui
 			return bodySHA, err
 		}
 		if i == 0 {
-			first = *e
+			firstCodec, firstLogical = e.codec, e.logical
 		}
-		last = *e
+		lastCodec, lastLogical = e.codec, e.logical
 	}
 	if next != indexOff {
 		return bodySHA, errors.New("pack: records do not end at the index")
@@ -3560,8 +3612,8 @@ func scanPackLayout(f io.ReaderAt, size int64, br *bufio.Reader, start func(n ui
 	}
 	if presetMembers > 0 || presetCopies > 0 {
 		if presetMembers == 0 || presetCopies != 2 || count < 3 ||
-			first.codec != packCodecPresetDict || last.codec != packCodecPresetDict ||
-			first.logical > packDictMaxBytes || last.logical != first.logical+uint32(len(packDictCopyMagic)) {
+			firstCodec != packCodecPresetDict || lastCodec != packCodecPresetDict ||
+			firstLogical > packDictMaxBytes || lastLogical != firstLogical+uint32(len(packDictCopyMagic)) {
 			return bodySHA, errors.New("pack: invalid pack-local preset layout")
 		}
 	}
@@ -4409,6 +4461,13 @@ const _ = uint(1<<24 - 1 - maxPackedChunkBytes)
 
 func mkLocRec(e *packEntry, pack uint32, t tier) locRec {
 	return locRec{sum: e.sha, pack: uint32(t)<<packIdxBits | pack, stored: e.stored, lc: e.logical | uint32(e.codec)<<24, offLo: uint32(e.off), offHi: uint32(e.off >> 32)}
+}
+
+func (r *locRec) set(e *packEntry, pack uint32, t tier) {
+	r.sum = e.sha
+	r.pack = uint32(t)<<packIdxBits | pack
+	r.stored, r.lc = e.stored, e.logical|uint32(e.codec)<<24
+	r.offLo, r.offHi = uint32(e.off), uint32(e.off>>32)
 }
 
 func (r *locRec) logical() uint32 { return r.lc & (1<<24 - 1) }
@@ -9013,8 +9072,7 @@ func loadPackInventoryAfter(files []packInventoryFile, base []packInfo) (*packSt
 // packIndexWorker parses pack indexes for loadPackState; one per goroutine.
 type packIndexWorker struct {
 	br   *bufio.Reader
-	keys []uint64 // open-addressing set of digest prefixes, for the repeat check
-	vals []uint32 // entry number + 1; 0 marks an empty slot
+	seen packDigestSet
 	tmp  []locRec // a pack whose index outgrows its footer hint (never valid)
 }
 
@@ -9042,39 +9100,19 @@ func (w *packIndexWorker) load(path string, dst []locRec, idx uint32, t tier) (p
 			w.tmp = slices.Grow(w.tmp[:0], int(min(n, 1<<24)))[:0]
 			out = nil
 		}
-		slots := 1 << bits.Len(uint(2*n))
-		if cap(w.keys) < slots {
-			w.keys, w.vals = make([]uint64, slots), make([]uint32, slots)
-		}
-		w.keys, w.vals = w.keys[:slots], w.vals[:slots]
-		clear(w.vals)
+		w.seen.reset(n)
 	}, func(i uint64, e *packEntry) error {
 		info.v2 = e.v2
-		rec := mkLocRec(e, idx, t)
-		pre := binary.BigEndian.Uint64(e.sha[:8])
-		mask := uint64(len(w.keys) - 1)
-		for k := (pre * 0x9e3779b97f4a7c15) >> 1 & mask; ; k = (k + 1) & mask {
-			if w.vals[k] == 0 {
-				w.keys[k], w.vals[k] = pre, uint32(i)+1
-				break
-			}
-			if w.keys[k] == pre {
-				j := int(w.vals[k] - 1)
-				var prev *locRec
-				if out != nil {
-					prev = &out[j]
-				} else {
-					prev = &w.tmp[j]
-				}
-				if prev.sum == e.sha {
-					return fmt.Errorf("pack: index entry %d repeats chunk %x", i, e.sha)
-				}
-			}
+		recs := out
+		if recs == nil {
+			w.tmp = append(w.tmp, locRec{})
+			recs = w.tmp
 		}
-		if out != nil {
-			out[i] = rec
-		} else {
-			w.tmp = append(w.tmp, rec)
+		// Written field by field in place: a whole-record copy would reload
+		// e's just-written fields with wider loads, stalling store forwarding.
+		recs[i].set(e, idx, t)
+		if w.seen.add(&e.sha, uint32(i), func(j uint32) bool { return recs[j].sum == e.sha }) {
+			return fmt.Errorf("pack: index entry %d repeats chunk %x", i, e.sha)
 		}
 		info.count(e)
 		return nil
