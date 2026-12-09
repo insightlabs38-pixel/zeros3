@@ -94,59 +94,59 @@ import (
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
 //      618    Content-defined chunking (CDC)
-//      805    Content-addressed chunk storage (CAS)
-//     2686    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    10750    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    13796    Small-object segments (inline manifests, store level 11)
-//    15216    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    15658    Manifests (immutable, JSON)
-//    16910    Visibility journal (append-only, checksummed)
-//    19186    Store: format, namespace, and object CRUD
-//    20004    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    26082    Version history/restore, history pruning, ListObjectsV2
-//    26706    SigV4 authentication (header and presigned-URL)
-//    27947    Request payload checksums and S3-shaped XML error/response types
-//    28416    HTTP routing and S3 operation handlers
-//    29274    Conditional operations (PUT/GET/HEAD preconditions)
-//    30486    CopyObject
-//    30772    Multipart upload
-//    32228    Stats and reachability scanning
-//    35230    Verify
-//    35446    Store locking and safe offline GC
-//    35777    Offline compaction (`zeros3 compact`)
-//    37399    Pack reclamation and repacking (`zeros3 repack`)
-//    39347    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    39807    Online maintenance: epochs, pins, live GC and repack (B4)
-//    42586    Optimization scheduling: dirty families, bounded slices (DF27)
-//    43098    Physical tiers: status and pack movement (`zeros3 tier`)
-//    43611    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    44822    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    48241    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    50764    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    51722    Delta sync client, credentials, and parallel transfer
-//    54974    Bulk logical-chunk transport (v2)
-//    55886    Recursive directory sync
-//    56191    Remote replication (`zeros3 replicate`)
-//    57302    Peer-assisted corruption repair (`zeros3 repair`)
-//    58004    Namespace (prefix/bucket) replication
-//    60034    Copy-on-write namespace fork (`zeros3 fork`)
-//    60242    Snapshots and restore
-//    61734    Structural diff and inspect (introspection)
-//    64215    Portable snapshot bundles (`zeros3 bundle`)
-//    65456    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    66328    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    85579    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    96949    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   103848    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   104934    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   106066    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   107242    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   108186    Verified decoded-window cache (B9)
-//   110472    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   111762    Windowed and estimated similarity deltas (extracted dcore)
-//   113843    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   121959    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   128231    CLI dispatch, HTTP server/startup, and main
+//      851    Content-addressed chunk storage (CAS)
+//     2749    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    10813    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    13859    Small-object segments (inline manifests, store level 11)
+//    15283    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    15725    Manifests (immutable, JSON)
+//    16977    Visibility journal (append-only, checksummed)
+//    19253    Store: format, namespace, and object CRUD
+//    20071    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    26149    Version history/restore, history pruning, ListObjectsV2
+//    26773    SigV4 authentication (header and presigned-URL)
+//    28014    Request payload checksums and S3-shaped XML error/response types
+//    28483    HTTP routing and S3 operation handlers
+//    29341    Conditional operations (PUT/GET/HEAD preconditions)
+//    30553    CopyObject
+//    30839    Multipart upload
+//    32295    Stats and reachability scanning
+//    35297    Verify
+//    35513    Store locking and safe offline GC
+//    35844    Offline compaction (`zeros3 compact`)
+//    37466    Pack reclamation and repacking (`zeros3 repack`)
+//    39414    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    39874    Online maintenance: epochs, pins, live GC and repack (B4)
+//    42653    Optimization scheduling: dirty families, bounded slices (DF27)
+//    43165    Physical tiers: status and pack movement (`zeros3 tier`)
+//    43678    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    44889    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    48308    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    50831    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    51789    Delta sync client, credentials, and parallel transfer
+//    55042    Bulk logical-chunk transport (v2)
+//    55954    Recursive directory sync
+//    56259    Remote replication (`zeros3 replicate`)
+//    57370    Peer-assisted corruption repair (`zeros3 repair`)
+//    58072    Namespace (prefix/bucket) replication
+//    60102    Copy-on-write namespace fork (`zeros3 fork`)
+//    60310    Snapshots and restore
+//    61802    Structural diff and inspect (introspection)
+//    64283    Portable snapshot bundles (`zeros3 bundle`)
+//    65524    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    66396    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    85649    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    97019    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   103918    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   105004    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   106137    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   107313    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   108257    Verified decoded-window cache (B9)
+//   110543    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   111833    Windowed and estimated similarity deltas (extracted dcore)
+//   113914    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   122030    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   128302    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -640,70 +640,100 @@ func buildGearTable() [256]uint64 {
 	return t
 }
 
-// findCDCBoundary scans data (which begins at a chunk start) for the next
-// content-defined cut point and returns its length. eof indicates no more
-// bytes are available from the source, so a short final chunk (even
-// shorter than cdcMinChunkSize) is acceptable at the very end of an
-// object.
+// findCDCBoundary returns the length of the chunk that begins at data[0]: the
+// first content-defined cut, a forced cut at cdcMaxChunkSize, or all of data
+// when no cut is found. A short result is final only when the caller knows
+// no bytes follow data (eof); streaming callers use cdcCut to resume instead.
 func findCDCBoundary(data []byte, eof bool) int {
-	limit := min(len(data), cdcMaxChunkSize)
-	d := data[:limit]
-	// hash = (hash<<1)+gear[b] keeps byte j positions back only in bits >= j,
-	// so the masked low bits (cdcMaskS, cdcMaskL) depend on the last
-	// cdcMaskLookback bytes alone: nothing before min-cdcMaskLookback can
-	// change a cut decision, and no cut is possible below min. Skipping that
-	// prefix and splitting the scan by mask removes per-byte branches while
-	// returning exactly the frozen CDC v1 boundary.
-	i := cdcMinChunkSize - cdcMaskLookback
-	if i >= len(d) {
-		return len(d)
+	d := data[:min(len(data), cdcMaxChunkSize)]
+	if n, _, _ := cdcCut(d, 0, 0); n > 0 {
+		return n
 	}
-	var hash uint64
-	for ; i < cdcMinChunkSize-1 && i < len(d); i++ {
-		hash = (hash << 1) + gearTable[d[i]]
-	}
-	pos, hash := cdcScan(d, i, min(cdcTargetChunkSize-1, len(d)), hash, cdcMaskS)
-	if pos >= 0 {
-		return pos + 1
-	}
-	if pos, _ = cdcScan(d, -pos-1, len(d), hash, cdcMaskL); pos >= 0 {
-		return pos + 1
-	}
-	return len(d) // forced cut at the max, or the short final chunk.
+	return len(d) // the short final chunk
 }
 
-// cdcScan rolls the gear hash over d[i:end] and returns the index of the
-// first byte after which hash&mask == 0. With no cut it returns -(end+1) and
-// the final hash. Four bytes per step keep the rare-hit test off the
-// dependency chain; a hit inside a step is located byte by byte.
-func cdcScan(d []byte, i, end int, hash uint64, mask uint64) (int, uint64) {
-	for ; i+4 <= end; i += 4 {
-		b := d[i : i+4 : i+4]
-		h0 := (hash << 1) + gearTable[b[0]]
-		h1 := (h0 << 1) + gearTable[b[1]]
-		h2 := (h1 << 1) + gearTable[b[2]]
-		h3 := (h2 << 1) + gearTable[b[3]]
+// cdcCut continues the boundary search of a chunk that begins at d[0], where d
+// holds its bytes seen so far (at most cdcMaxChunkSize), from offset i with
+// rolled state hash; a new chunk starts at i = 0. It returns the cut length
+// (content-defined, or cdcMaxChunkSize when d is full), or 0 with the offset
+// and state to resume from once more bytes follow; cuts do not depend on how
+// the chunk's bytes arrived.
+//
+// hash = (hash<<1)+gear[b] keeps byte j positions back only in bits >= j, so
+// the masked low bits depend on the last cdcMaskLookback bytes alone: nothing
+// before min-cdcMaskLookback can change a decision and no cut is possible
+// below min, so the roll starts there from zero (high bits differ from a roll
+// from the chunk start; no decision reads them).
+func cdcCut(d []byte, i int, hash uint64) (int, int, uint64) {
+	if len(d) <= i {
+		return 0, i, hash
+	}
+	if i < cdcMinChunkSize-cdcMaskLookback {
+		if len(d) < cdcMinChunkSize {
+			return 0, i, hash
+		}
+		i, hash = cdcMinChunkSize-cdcMaskLookback, 0
+		for ; i < cdcMinChunkSize-1; i++ {
+			hash = hash<<1 + gearTable[d[i]]
+		}
+	}
+	if i < cdcTargetChunkSize-1 {
+		end := min(len(d), cdcTargetChunkSize-1)
+		j, h := cdcScan(d[i:end], hash, cdcMaskS)
+		if j >= 0 {
+			return i + j + 1, 0, 0
+		}
+		i, hash = end, h
+	}
+	j, h := cdcScan(d[i:], hash, cdcMaskL)
+	if j >= 0 {
+		return i + j + 1, 0, 0
+	}
+	if len(d) == cdcMaxChunkSize {
+		return len(d), 0, 0
+	}
+	return 0, len(d), h
+}
+
+// cdcScan rolls the gear hash over p and returns the index of the first byte
+// after which hash&mask == 0 with that state, or -1 and the final state.
+// Each four-byte step derives every state from the carried hash by exact
+// modulo-2^64 reassociation (h_k = hash<<(k+1) + t_k, t_k from the step's own
+// bytes), so the loop-carried chain is one shift and one add per four bytes
+// instead of four dependent shift-adds; indexing from zero below len(p)-3
+// proves every load in bounds.
+func cdcScan(p []byte, hash, mask uint64) (int, uint64) {
+	j := 0
+	for ; j < len(p)-3; j += 4 {
+		g0, g1, g2, g3 := gearTable[p[j]], gearTable[p[j+1]], gearTable[p[j+2]], gearTable[p[j+3]]
+		t1 := g0<<1 + g1
+		t2 := t1<<1 + g2
+		t3 := t2<<1 + g3
+		h0 := hash<<1 + g0
+		h1 := hash<<2 + t1
+		h2 := hash<<3 + t2
+		h3 := hash<<4 + t3
 		if h0&mask == 0 {
-			return i, h0
+			return j, h0
 		}
 		if h1&mask == 0 {
-			return i + 1, h1
+			return j + 1, h1
 		}
 		if h2&mask == 0 {
-			return i + 2, h2
+			return j + 2, h2
 		}
 		if h3&mask == 0 {
-			return i + 3, h3
+			return j + 3, h3
 		}
 		hash = h3
 	}
-	for ; i < end; i++ {
-		hash = (hash << 1) + gearTable[d[i]]
+	for ; j < len(p); j++ {
+		hash = hash<<1 + gearTable[p[j]]
 		if hash&mask == 0 {
-			return i, hash
+			return j, hash
 		}
 	}
-	return -(end + 1), hash
+	return -1, hash
 }
 
 // cdcMaskLookback is how many trailing bytes can influence the low bits the
@@ -715,14 +745,19 @@ const (
 	_ = uint(1<<cdcMaskLookback - 1 - cdcMaskL)
 )
 
-// cdcChunker turns a byte stream into a sequence of content-defined
-// chunks. Its single 2*cdcMaxChunkSize read buffer bounds memory use
-// regardless of object size or how the source fragments its reads.
+// cdcChunker turns a byte stream into content-defined chunks. It reads only
+// when the bytes it holds contain no cut, and resumes the search where it
+// stopped, so a chunk is scanned once however the source fragments and only
+// its uncut tail is ever moved. Memory is bounded by the buffer: at most one
+// unfinished chunk (< cdcMaxChunkSize) plus read space.
 type cdcChunker struct {
 	r          io.Reader
 	buf        []byte
-	start, end int
+	start, end int // unconsumed bytes buf[start:end]
+	scan       int // cdcCut resume offset from start, with hash
+	hash       uint64
 	eof        bool
+	owned      bool // chunks are never overwritten: callers may keep them
 	pooled     *[]byte
 }
 
@@ -740,8 +775,19 @@ func newCDCChunker(r io.Reader) *cdcChunker {
 	return &cdcChunker{r: r, buf: *bp, pooled: bp}
 }
 
-// release hands the buffer back; views returned by next/nextView are invalid
-// afterwards. Chunker users call it once they no longer touch any view.
+// newOwnedCDCChunker returns a chunker whose chunks stay valid and unchanged
+// for as long as the caller keeps them, sized for a stream of the given
+// length. The length is a hint: the first buffer is never larger than a
+// reusable one, and further input continues in fresh buffers, allocated as
+// it arrives, never over emitted bytes. One spare byte lets an exact-length
+// source report EOF without a second buffer.
+func newOwnedCDCChunker(r io.Reader, size int) *cdcChunker {
+	return &cdcChunker{r: r, buf: make([]byte, min(max(size, 0)+1, 2*cdcMaxChunkSize)), owned: true}
+}
+
+// release hands the buffer back; views returned by nextView are invalid
+// afterwards unless the chunker is owned. Chunker users call it once they no
+// longer touch any view.
 func (c *cdcChunker) release() {
 	if c.pooled != nil {
 		bp := c.pooled
@@ -750,55 +796,55 @@ func (c *cdcChunker) release() {
 	}
 }
 
-// fill reads until at least cdcMaxChunkSize unconsumed bytes are buffered
-// or the source is exhausted, compacting only when the tail is too short.
-func (c *cdcChunker) fill() error {
-	if c.end-c.start >= cdcMaxChunkSize || c.eof {
-		return nil
-	}
-	if len(c.buf)-c.end < cdcMaxChunkSize-(c.end-c.start) {
-		c.end = copy(c.buf, c.buf[c.start:c.end])
-		c.start = 0
-	}
-	for !c.eof && c.end-c.start < cdcMaxChunkSize {
-		n, err := c.r.Read(c.buf[c.end:])
-		c.end += n
-		if err == io.EOF {
+// nextView returns the next content-defined chunk as a view into the
+// chunker's buffer, valid only until the following call unless the chunker is
+// owned, or io.EOF once the source is fully consumed (an empty object yields
+// zero chunks).
+func (c *cdcChunker) nextView() ([]byte, error) {
+	for empty := 0; ; {
+		d := c.buf[c.start:min(c.end, c.start+cdcMaxChunkSize)]
+		n, scan, hash := cdcCut(d, c.scan, c.hash)
+		if n == 0 && c.eof {
+			if len(d) == 0 {
+				return nil, io.EOF
+			}
+			n, scan = len(d), 0 // the short final chunk
+		}
+		c.scan, c.hash = scan, hash
+		if n > 0 {
+			c.start += n
+			return d[:n:n], nil
+		}
+		if c.end == len(c.buf) {
+			c.makeRoom()
+		}
+		m, err := c.r.Read(c.buf[c.end:])
+		c.end += m
+		switch {
+		case err == io.EOF:
 			c.eof = true
-		} else if err != nil {
-			return err
+		case err != nil:
+			return nil, err
+		case m > 0:
+			empty = 0
+		case empty == 99: // as bufio: a source that never progresses is an error
+			return nil, io.ErrNoProgress
+		default:
+			empty++
 		}
 	}
-	return nil
 }
 
-// nextView returns the next content-defined chunk as a view into the
-// chunker's buffer, valid only until the following call, or io.EOF once
-// the source is fully consumed (an empty object yields zero chunks).
-func (c *cdcChunker) nextView() ([]byte, error) {
-	if err := c.fill(); err != nil {
-		return nil, err
+// makeRoom frees read space after the unfinished chunk buf[start:end]
+// (shorter than cdcMaxChunkSize): a reusable buffer moves it to the front; an
+// owned one leaves every emitted chunk in place and continues in a new buffer.
+func (c *cdcChunker) makeRoom() {
+	tail := c.buf[c.start:c.end]
+	if c.owned {
+		c.buf = make([]byte, 2*cdcMaxChunkSize)
 	}
-	if c.end == c.start {
-		return nil, io.EOF
-	}
-	window := c.buf[c.start:c.end]
-	if len(window) > cdcMaxChunkSize {
-		window = window[:cdcMaxChunkSize]
-	}
-	n := findCDCBoundary(window, c.eof)
-	chunk := c.buf[c.start : c.start+n : c.start+n]
-	c.start += n
-	return chunk, nil
-}
-
-// next is nextView returning a caller-owned copy.
-func (c *cdcChunker) next() ([]byte, error) {
-	chunk, err := c.nextView()
-	if err != nil {
-		return nil, err
-	}
-	return append([]byte(nil), chunk...), nil
+	c.end = copy(c.buf, tail)
+	c.start = 0
 }
 
 // =============================================================================
@@ -2233,24 +2279,32 @@ func (s *Store) ingestStream(r io.Reader, withMD5 bool, opt ingestOptions) (inge
 			return s.ingestPipelined(r, withMD5, opt)
 		}
 	}
-	c := newCDCChunker(r)
-	defer c.release()
 	res := ingestResult{chunks: []chunkRef{}}
 	objSum := sha256.New()
 	var etagSum hash.Hash
 	if withMD5 {
 		etagSum = md5.New() //nolint:gosec // S3-compatible single-part ETag, not a security use of MD5.
 	}
+	c := (*cdcChunker)(nil)
 	var sink chunkSink
 	switch {
 	case s.segFor(opt):
-		sink = s.newSegSink()
+		// The segment sink keeps every new chunk until the commit: chunk
+		// straight into a buffer sized for the object and hand it the views.
+		c = newOwnedCDCChunker(r, int(opt.size))
+		k := s.newSegSink()
+		k.keep = true
+		sink = k
 	case s.packFor(opt):
 		pack := s.newPackSink(opt.size)
 		pack.hold = opt.expected != nil
 		sink = pack
 	default:
 		sink = looseSink{s.newCASBatch()}
+	}
+	if c == nil {
+		c = newCDCChunker(r)
+		defer c.release()
 	}
 	overlapped := false
 	defer func() {
@@ -2612,7 +2666,8 @@ func (s *Store) ingestPipelinedTo(r io.Reader, withMD5 bool, opt ingestOptions, 
 		return nil
 	}
 
-	var tail []byte // uncut bytes after the previous batch's last cut
+	var tail []byte // the unfinished chunk after the previous batch's last cut
+	scan, hash := 0, uint64(0)
 	eof := false
 	for !eof || len(tail) > 0 {
 		b := <-p.free
@@ -2628,8 +2683,16 @@ func (s *Store) ingestPipelinedTo(r io.Reader, withMD5 bool, opt ingestOptions, 
 		}
 		b.cuts = b.cuts[:0]
 		off := 0
-		for off < filled && (eof || filled-off >= cdcMaxChunkSize) {
-			off += findCDCBoundary(b.buf[off:min(filled, off+cdcMaxChunkSize)], eof)
+		for off < filled {
+			d := b.buf[off:min(filled, off+cdcMaxChunkSize)]
+			var n int
+			if n, scan, hash = cdcCut(d, scan, hash); n == 0 {
+				if !eof {
+					break // resumed at scan in the next batch
+				}
+				n, scan = len(d), 0
+			}
+			off += n
 			b.cuts = append(b.cuts, off)
 		}
 		b.end = off
@@ -15166,6 +15229,7 @@ type segSink struct {
 	recs  []segRecord
 	seen  map[[32]byte]struct{}
 	bytes int
+	keep  bool // Put's chunks are immutable for the sink's life: keep, not copy
 }
 
 func (s *Store) newSegSink() *segSink {
@@ -15189,7 +15253,10 @@ func (k *segSink) Put(sum [32]byte, chunk []byte) error {
 		return fmt.Errorf("request body exceeds its declared size by more than %d bytes", segSinkMaxBytes)
 	}
 	k.seen[sum] = struct{}{}
-	k.recs = append(k.recs, segRecord{sum: sum, data: append([]byte(nil), chunk...)})
+	if !k.keep {
+		chunk = append([]byte(nil), chunk...)
+	}
+	k.recs = append(k.recs, segRecord{sum: sum, data: chunk})
 	k.bytes += len(chunk)
 	return nil
 }
@@ -54520,9 +54587,10 @@ func scanLocalFileForSync(path string) (chunks []syncLocalChunk, total int64, er
 	}
 	defer f.Close()
 	c := newCDCChunker(f)
+	defer c.release()
 	var offset int64
 	for {
-		chunk, err := c.next()
+		chunk, err := c.nextView()
 		if err == io.EOF {
 			break
 		}
@@ -71419,6 +71487,7 @@ func (b *repBuilder) putStream(r io.Reader, size int64) ([32]byte, error) {
 	h := sha256.New()
 	d := &repDesc{Size: size}
 	c := newCDCChunker(io.LimitReader(r, size))
+	defer c.release()
 	for {
 		chunk, err := c.nextView()
 		if err == io.EOF {
@@ -71448,6 +71517,7 @@ func (b *repBuilder) putStream(r io.Reader, size int64) ([32]byte, error) {
 // (each at most repDirectMax), reporting each in order.
 func (b *repBuilder) putCDC(r io.Reader, each func(sum [32]byte, n int64)) error {
 	c := newCDCChunker(r)
+	defer c.release()
 	for {
 		chunk, err := c.nextView()
 		if err == io.EOF {
@@ -102190,7 +102260,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "54f09f6ba4230eff425de3d4b2ff916c35fb8b8e3ec7b80e11d9df8adc9547f9"
+const rgProducerSource = "d168331f408f6877d2e6fa6560981e1b86a08e02e2153cf9ec1f839b4054bba5"
 
 // END rgProducerSource
 
@@ -105312,6 +105382,7 @@ func (g *rgGraph) canonAttach(nd, wrap *rgNode, c *repCanon) error {
 		TotalLength: c.Size, CreatedAt: wrap.obj.t}
 	h := sha256.New()
 	ch := newCDCChunker(io.NewSectionReader(c.File, 0, c.Size))
+	defer ch.release()
 	for {
 		chunk, err := ch.nextView()
 		if err == io.EOF {

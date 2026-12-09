@@ -68,45 +68,45 @@ import (
 //   Lines    Area
 //   -----    ----
 //      144    Test helpers, fixtures, and TestMain
-//      278    Storage engine core: format, CDC, CAS, UUIDs, manifests, journal
-//     1309    SigV4 authentication (header and payload-mode)
-//     1705    Checksums: CRC32 and Content-MD5
-//     2218    End-to-end HTTP and crash/recovery tests
-//     2908    M2: bucket/object/listing/journal protocol compatibility
-//     4132    M3: CDC/dedup evidence, stats, verify
-//     5262    M3: CopyObject
-//     5810    M3: single-range GET
-//     6011    M5-B: multipart upload
-//     7289    Presigned URLs and virtual-hosted-style addressing
-//     8318    M5-C: version history, restore, GC, storage-efficiency proof
-//     9798    Z2-08: history retention (prune)
-//    10929    M5-D/P2: ListParts and ListMultipartUploads pagination
-//    12648    M6: delta sync (`zeros3 sync`)
-//    14390    M6C: recursive directory sync
-//    15450    M8A: remote-to-remote delta replication (`zeros3 replicate`)
-//    16816    M8B: peer-assisted corruption repair (`zeros3 repair`)
-//    18175    M8C: namespace (prefix/bucket) replication
-//    19216    M8D: copy-on-write namespace fork (`zeros3 fork`)
-//    20311    M8E: durable namespace snapshots and restore
-//    22390    M8F: conditional operations (Put/Get/Copy preconditions)
-//    23800    M8G: introspection (dry-run planning, diff, inspect)
-//    25752    M8H: bounded parallel chunk transfer
-//    27163    P1: environment credentials, HTTP hardening/shutdown, TLS
-//    28479    Streaming ingest: PutObject/UploadPart, CDC golden, large objects
-//    29419    Streaming reads and aws-chunked SigV4
-//    30278    Packed CAS: pack format, mixed reads, compaction, crash points
-//    31400    Pack-aware gc and immutable repacking (`zeros3 repack`)
-//    32612    Adaptive pack compression (codec 1, DEFLATE)
-//    33679    Scalable packed-chunk locator (sorted immutable levels)
-//    34165    Z2-07: bulk logical-chunk transport (v2)
-//    35616    Hot/warm/cold physical pack tiers
-//    36402    Z2-09: consumer contract (GetBucketLocation, DeleteObjects, tier init, probe, golden vectors)
-//    37157    Z2-10: content-aware tier policy and rebalance
-//    38204    Z2-11: grouped loose-CAS publication (casBatch, publication barrier)
-//    38891    Z2-12: portable snapshot bundles (format, export/import, crash, lifecycle, scale)
-//    40344    Z2-13: pack locality (layout planner, maintenance order) and coalesced packed reads
-//    41698    Z2-14: delta (thin) snapshot bundles (format, planner, identity, chains, crash, lifecycle, scale)
-//    43121    Z2-15: stream-native direct pack ingest (pack writer, sink selection, tail, dedup, crash, multipart, tiers)
+//      279    Storage engine core: format, CDC, CAS, UUIDs, manifests, journal
+//     1310    SigV4 authentication (header and payload-mode)
+//     1706    Checksums: CRC32 and Content-MD5
+//     2219    End-to-end HTTP and crash/recovery tests
+//     2909    M2: bucket/object/listing/journal protocol compatibility
+//     4133    M3: CDC/dedup evidence, stats, verify
+//     5263    M3: CopyObject
+//     5811    M3: single-range GET
+//     6012    M5-B: multipart upload
+//     7290    Presigned URLs and virtual-hosted-style addressing
+//     8319    M5-C: version history, restore, GC, storage-efficiency proof
+//     9799    Z2-08: history retention (prune)
+//    10930    M5-D/P2: ListParts and ListMultipartUploads pagination
+//    12649    M6: delta sync (`zeros3 sync`)
+//    14391    M6C: recursive directory sync
+//    15451    M8A: remote-to-remote delta replication (`zeros3 replicate`)
+//    16817    M8B: peer-assisted corruption repair (`zeros3 repair`)
+//    18176    M8C: namespace (prefix/bucket) replication
+//    19217    M8D: copy-on-write namespace fork (`zeros3 fork`)
+//    20312    M8E: durable namespace snapshots and restore
+//    22391    M8F: conditional operations (Put/Get/Copy preconditions)
+//    23801    M8G: introspection (dry-run planning, diff, inspect)
+//    25753    M8H: bounded parallel chunk transfer
+//    27164    P1: environment credentials, HTTP hardening/shutdown, TLS
+//    28480    Streaming ingest: PutObject/UploadPart, CDC golden, large objects
+//    29420    Streaming reads and aws-chunked SigV4
+//    30279    Packed CAS: pack format, mixed reads, compaction, crash points
+//    31401    Pack-aware gc and immutable repacking (`zeros3 repack`)
+//    32613    Adaptive pack compression (codec 1, DEFLATE)
+//    33680    Scalable packed-chunk locator (sorted immutable levels)
+//    34166    Z2-07: bulk logical-chunk transport (v2)
+//    35617    Hot/warm/cold physical pack tiers
+//    36403    Z2-09: consumer contract (GetBucketLocation, DeleteObjects, tier init, probe, golden vectors)
+//    37158    Z2-10: content-aware tier policy and rebalance
+//    38205    Z2-11: grouped loose-CAS publication (casBatch, publication barrier)
+//    38892    Z2-12: portable snapshot bundles (format, export/import, crash, lifecycle, scale)
+//    40345    Z2-13: pack locality (layout planner, maintenance order) and coalesced packed reads
+//    41699    Z2-14: delta (thin) snapshot bundles (format, planner, identity, chains, crash, lifecycle, scale)
+//    43122    Z2-15: stream-native direct pack ingest (pack writer, sink selection, tail, dedup, crash, multipart, tiers)
 // =============================================================================
 
 // TestMain makes the whole suite hermetic against the
@@ -152,16 +152,17 @@ type chunkPiece struct {
 
 func chunkData(r io.Reader) ([]chunkPiece, error) {
 	c := newCDCChunker(r)
+	defer c.release()
 	var pieces []chunkPiece
 	for {
-		chunk, err := c.next()
+		chunk, err := c.nextView()
 		if err == io.EOF {
 			return pieces, nil
 		}
 		if err != nil {
 			return nil, err
 		}
-		pieces = append(pieces, chunkPiece{data: chunk, sha: sha256.Sum256(chunk)})
+		pieces = append(pieces, chunkPiece{data: bytes.Clone(chunk), sha: sha256.Sum256(chunk)})
 	}
 }
 

@@ -37,12 +37,13 @@ func fb13Cut(raw []byte, target int) int {
 	for ; start < target/4-1 && start < len(raw); start++ {
 		h = (h << 1) + gearTable[raw[start]]
 	}
-	pos, h := cdcScan(raw, start, min(target-1, len(raw)), h, uint64(target-1))
+	end := max(start, min(target-1, len(raw)))
+	pos, h := cdcScan(raw[start:end], h, uint64(target-1))
 	if pos >= 0 {
-		return pos + 1
+		return start + pos + 1
 	}
-	if pos, _ = cdcScan(raw, -pos-1, len(raw), h, uint64(target/2-1)); pos >= 0 {
-		return pos + 1
+	if pos, _ = cdcScan(raw[end:], h, uint64(target/2-1)); pos >= 0 {
+		return end + pos + 1
 	}
 	return len(raw)
 }
