@@ -1,0 +1,43 @@
+--- FAIL: TestAuthorityOldBinaryRefusesAndLeavesStoreUntouched (0.03s)
+    zeros3_authority_test.go:1040: building dfbbc8b95a25814840a124df0b88be3d1ad44008: exit status 1
+--- FAIL: TestAuthorityBundleExportToOldBinary (0.03s)
+    zeros3_authority_test.go:1040: building dfbbc8b95a25814840a124df0b88be3d1ad44008: exit status 1
+--- FAIL: TestAuthorityClosureSyncReplication (0.55s)
+    zeros3_authority_test.go:1376: native upload 15968 bytes, missing CDC payload 1001856
+    zeros3_authority_test.go:1040: building dfbbc8b95a25814840a124df0b88be3d1ad44008: exit status 1
+--- FAIL: TestAuthorityReplicationToNewAndOldDestinations (0.04s)
+    zeros3_authority_test.go:1040: building dfbbc8b95a25814840a124df0b88be3d1ad44008: exit status 1
+--- FAIL: TestAuthorityRevertAllLowersFloorAndOldBinaryReopens (0.03s)
+    zeros3_authority_test.go:1040: building dfbbc8b95a25814840a124df0b88be3d1ad44008: exit status 1
+--- FAIL: TestAuthorityHardCodecsFeatureLifecycle (0.05s)
+    zeros3_authority_test.go:7127: building b1d5e555c03ade67671bc16e3e89c906cf25f1af: exit status 1
+--- FAIL: TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds (0.35s)
+        zeros3_authority_test.go:7261: building d0391eb203b939ceb26fd9009d859abaaa5ae045: exit status 1
+        zeros3_authority_test.go:7261: building d0391eb203b939ceb26fd9009d859abaaa5ae045: exit status 1
+        zeros3_authority_test.go:7261: building d0391eb203b939ceb26fd9009d859abaaa5ae045: exit status 1
+        zeros3_authority_test.go:7261: building 89cf2f4aa700d6db8748e8fdde39de115e260e43: exit status 1
+        zeros3_authority_test.go:7261: building b2cde270f688037642045107c16f187db421e72a: exit status 1
+--- FAIL: TestB10IncumbentNoWorse (2.29s)
+    zeros3_b10_test.go:988: identical-jar/archive: deep streams planned 469559, without 443083
+--- FAIL: TestB9OldBinaryRefuses (0.13s)
+    zeros3_b9_test.go:666: building 1e261c299e52478f736ba88b803c53eed8298489: exit status 1
+--- FAIL: TestDF2CompactBasis (0.03s)
+    zeros3_df2_basis_linux_test.go:252: fixture did not compact usable reference bytes: 0 18 5200
+--- FAIL: TestDF2CompactAuthorityEdges (0.06s)
+    zeros3_df2_basis_linux_test.go:326: fixture did not exercise compact basis and relative replay together
+--- FAIL: TestDF40Compat (0.09s)
+    zeros3_df40_test.go:635: building a87a40f288f58495b4ec8049522ff31cd2fb4d43: exit status 1
+--- FAIL: TestDF40PrefeatureBinaryManifests (0.04s)
+    zeros3_authority_test.go:1040: building dfbbc8b95a25814840a124df0b88be3d1ad44008: exit status 1
+--- FAIL: TestDF52OldBuildRefuses (0.10s)
+    zeros3_df52_test.go:469: building e4958a4f35ee7c9386f7c76e807488dd503b74d1: exit status 1
+--- FAIL: TestFB02_PeerResponsesAreBounded (0.48s)
+        zeros3_fb02_checksum_test.go:799: reading an endless answer allocated 393570704 bytes
+--- FAIL: TestGF7TranslatedAuthority (0.04s)
+    zeros3_gf7_test.go:178: authority fixture did not translate a block
+--- FAIL: TestP4_PreP4BinaryUnderstandsDeferredStore (1.28s)
+    zeros3_p4_test.go:960: building 68b259377512a8e9e27e323f5dbdd8aa1e85aeb3: exit status 1
+FAIL
+FAIL	zeros3	2016.769s
+FAIL
+EXIT=1
