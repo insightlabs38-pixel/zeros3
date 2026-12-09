@@ -2946,16 +2946,21 @@ const (
 	packFormatV2           = uint16(2)
 	packRecordHeaderSizeV2 = 16
 	packHeaderV2Feature    = "packhdr2"
-	packFooterSize         = 64
-	packCodecRaw           = byte(0)
-	packCodecDeflate       = byte(1)
-	packCodecBlocked       = byte(2)
-	packCodecDict          = byte(3)
-	packCodecPreset        = byte(4)
-	packCodecPresetDict    = byte(5) // local preset context, absent from the logical CAS locator
-	packCodecNative        = byte(6) // restartable LZRC record (DF23)
-	packCodecNativeDict    = byte(7) // LZRC pack dictionary (DF23)
-	packFileSuffix         = ".pack"
+	// segHeaderV2Feature (DF61) makes new segments format 2 as well: their
+	// records carry the 16-byte header and they seal into format 2 packs.
+	// Builds from DF52 to DF60 know packhdr2 but would discard a format 2
+	// segment as a bad header, so this separate fence makes them refuse.
+	segHeaderV2Feature  = "seghdr2"
+	packFooterSize      = 64
+	packCodecRaw        = byte(0)
+	packCodecDeflate    = byte(1)
+	packCodecBlocked    = byte(2)
+	packCodecDict       = byte(3)
+	packCodecPreset     = byte(4)
+	packCodecPresetDict = byte(5) // local preset context, absent from the logical CAS locator
+	packCodecNative     = byte(6) // restartable LZRC record (DF23)
+	packCodecNativeDict = byte(7) // LZRC pack dictionary (DF23)
+	packFileSuffix      = ".pack"
 	// maxPackedChunkBytes bounds one record's logical length; it matches
 	// the largest chunk CDC v1 can emit, so no valid record is rejected.
 	maxPackedChunkBytes = cdcMaxChunkSize
@@ -14101,6 +14106,7 @@ type segment struct {
 	h       hash.Hash // SHA-256 over bytes [0,size)
 	noSeal  bool      // the tail could not be cut back: only recovery may seal it
 	units   int       // publication units whose frames are not yet written (under segMgr.mu)
+	v2      bool      // pack format 2: 16-byte record headers (seghdr2)
 }
 
 func segID(seq uint64) string { return fmt.Sprintf("seg-%016x", seq) }
@@ -14433,10 +14439,11 @@ func (m *segMgr) runBatch(batch []*segReq) error {
 	if err != nil {
 		return err
 	}
+	rh := packRecHdr(seg.v2)
 	est := int64(0)
 	for _, r := range batch {
 		for _, rec := range r.recs {
-			est += packRecordHeaderSize + int64(len(rec.data))
+			est += rh + int64(len(rec.data))
 		}
 	}
 	if seg.size+est > segHardMax() && len(seg.entries) > 0 {
@@ -14490,10 +14497,10 @@ func (m *segMgr) runBatch(batch []*segReq) error {
 			if len(rec.data) > maxPackedChunkBytes {
 				return fmt.Errorf("segments: record of %d bytes exceeds the pack record limit", len(rec.data))
 			}
-			e := packEntry{sha: rec.sum, off: off + packRecordHeaderSize, stored: uint32(len(rec.data)), logical: uint32(len(rec.data)), codec: packCodecRaw}
+			e := packEntry{sha: rec.sum, off: off + uint64(rh), stored: uint32(len(rec.data)), logical: uint32(len(rec.data)), codec: packCodecRaw, v2: seg.v2}
 			var hdr [packRecordHeaderSize]byte
 			putPackRecordHeader(hdr[:], e)
-			buf = append(append(buf, hdr[:]...), rec.data...)
+			buf = append(append(buf, hdr[:rh]...), rec.data...)
 			off = e.off + uint64(e.stored)
 			placed = append(placed, e)
 			if rec.unit != nil {
@@ -14666,8 +14673,9 @@ func (m *segMgr) newSegment() (*segment, error) {
 		os.Remove(path)
 		return nil, err
 	}
+	v2 := slices.Contains(s.formatSnapshot().Features, segHeaderV2Feature)
 	hdr := make([]byte, packHeaderSize)
-	putPackHeader(hdr)
+	putPackHeaderV(hdr, v2)
 	if _, err := f.WriteAt(hdr, 0); err != nil {
 		return fail(err)
 	}
@@ -14679,7 +14687,7 @@ func (m *segMgr) newSegment() (*segment, error) {
 		return fail(err)
 	}
 	fireTestHook(hookSegDirSynced)
-	seg := &segment{seq: seq, id: segID(seq), path: path, f: f, size: packHeaderSize, h: sha256.New()}
+	seg := &segment{seq: seq, id: segID(seq), path: path, f: f, size: packHeaderSize, h: sha256.New(), v2: v2}
 	seg.h.Write(hdr)
 	return seg, nil
 }
@@ -14700,7 +14708,7 @@ func (s *Store) segPublish(seg *segment, entries []packEntry) error {
 		// First durable records of this segment: it joins the locator now, so a
 		// segment that never held a record never appears in it.
 		var err error
-		if st, err = st.withPackF(packInfo{id: seg.id, tier: tierHot, path: seg.path, open: true}, nil, s.loc.frozen); err != nil {
+		if st, err = st.withPackF(packInfo{id: seg.id, tier: tierHot, path: seg.path, open: true, v2: seg.v2}, nil, s.loc.frozen); err != nil {
 			return err
 		}
 		idx = len(st.packs) - 1
@@ -14773,7 +14781,7 @@ func (m *segMgr) sealOnce(seg *segment) error {
 	var bodySHA [32]byte
 	h.Sum(bodySHA[:0])
 	var ft [packFooterSize]byte
-	putPackFooter(ft[:], uint64(len(seg.entries)), uint64(seg.size), bodySHA, crc32.Checksum(index, packCRC))
+	putPackFooterV(ft[:], uint64(len(seg.entries)), uint64(seg.size), bodySHA, crc32.Checksum(index, packCRC), seg.v2)
 	tail := append(index, ft[:]...)
 	if _, err := segWriteAt(seg.f, tail, seg.size); err != nil {
 		return err
@@ -14991,9 +14999,10 @@ type segScan struct {
 	valid   int64 // end of the valid prefix
 	entries []packEntry
 	h       hash.Hash // SHA-256 over the valid prefix
-	sealed  bool      // the file is a complete, verified pack-v1
+	sealed  bool      // the file is a complete, verified pack
 	packID  string
 	badHdr  bool
+	v2      bool // pack format 2 header (seghdr2)
 }
 
 // scanSegmentFile validates a segment from the start. Every length is checked
@@ -15012,7 +15021,7 @@ func scanSegmentFile(path string) (segScan, error) {
 	}
 	sc.size = st.Size()
 	if info, entries, perr := verifyPackFile(path); perr == nil {
-		sc.sealed, sc.packID, sc.entries = true, info.id, entries
+		sc.sealed, sc.packID, sc.entries, sc.v2 = true, info.id, entries, len(entries) > 0 && entries[0].v2
 		return sc, nil
 	}
 	var hdr [packHeaderSize]byte
@@ -15023,9 +15032,11 @@ func scanSegmentFile(path string) (segScan, error) {
 	if _, err := f.ReadAt(hdr[:], 0); err != nil {
 		return sc, err
 	}
-	var want [packHeaderSize]byte
-	putPackHeader(want[:])
-	if hdr != want {
+	switch hdr {
+	case canonicalPackHeader:
+	case canonicalPackHeaderV2:
+		sc.v2 = true
+	default:
 		sc.badHdr = true
 		return sc, nil
 	}
@@ -15035,38 +15046,54 @@ func scanSegmentFile(path string) (segScan, error) {
 	r := newSectionReader(f, packHeaderSize, sc.size-packHeaderSize, 1<<20)
 	payload := make([]byte, min(maxPackedChunkBytes, sc.size)) // a record is never larger than the file
 	seen := map[[32]byte]struct{}{}
+	rh := packRecHdr(sc.v2)
+	var hb [packRecordHeaderSize]byte
 	for {
-		var rh [packRecordHeaderSize]byte
-		if _, err := io.ReadFull(r, rh[:]); err != nil {
+		if _, err := io.ReadFull(r, hb[:rh]); err != nil {
 			break
 		}
-		var e packEntry
-		copy(e.sha[:], rh[0:32])
-		e.logical = binary.LittleEndian.Uint32(rh[32:36])
-		e.stored = binary.LittleEndian.Uint32(rh[36:40])
-		e.codec = rh[40]
-		if e.codec != packCodecRaw || e.logical != e.stored || e.logical > maxPackedChunkBytes || !allZero(rh[41:44]) {
+		e := packEntry{v2: sc.v2}
+		if sc.v2 {
+			e.logical, e.stored, e.codec = getU24(hb[8:11]), getU24(hb[11:14]), hb[14]
+		} else {
+			copy(e.sha[:], hb[0:32])
+			e.logical = binary.LittleEndian.Uint32(hb[32:36])
+			e.stored = binary.LittleEndian.Uint32(hb[36:40])
+			e.codec = hb[40]
+		}
+		// The writer's header for these fields, reserved bytes zero, must be
+		// reproduced exactly; a format 2 anchor is checked after hashing.
+		if e.codec != packCodecRaw || e.logical != e.stored || e.logical > maxPackedChunkBytes {
 			break
 		}
-		if int64(e.stored) > sc.size-sc.valid-packRecordHeaderSize {
+		if int64(e.stored) > sc.size-sc.valid-rh {
 			break
 		}
 		buf := payload[:e.stored]
 		if _, err := io.ReadFull(r, buf); err != nil {
 			break
 		}
-		if sha256.Sum256(buf) != e.sha {
+		sum := sha256.Sum256(buf)
+		if sc.v2 {
+			e.sha = sum
+		}
+		if sum != e.sha {
 			break
+		}
+		var want [packRecordHeaderSize]byte
+		putPackRecordHeader(want[:], e)
+		if hb != want {
+			break // a reserved byte or (format 2) the digest anchor disagrees
 		}
 		if _, dup := seen[e.sha]; dup {
 			break // a pack index cannot repeat a digest; the writer never emits one
 		}
 		seen[e.sha] = struct{}{}
-		e.off = uint64(sc.valid) + packRecordHeaderSize
-		sc.h.Write(rh[:])
+		e.off = uint64(sc.valid) + uint64(rh)
+		sc.h.Write(hb[:rh])
 		sc.h.Write(buf)
 		sc.entries = append(sc.entries, e)
-		sc.valid += packRecordHeaderSize + int64(e.stored)
+		sc.valid += rh + int64(e.stored)
 	}
 	return sc, nil
 }
@@ -15165,7 +15192,7 @@ func (s *Store) recoverSegments() error {
 				return err
 			}
 		}
-		seg := &segment{seq: seq, id: segID(seq), path: path, f: f, size: sc.valid, entries: sc.entries, h: sc.h}
+		seg := &segment{seq: seq, id: segID(seq), path: path, f: f, size: sc.valid, entries: sc.entries, h: sc.h, v2: sc.v2}
 		if err := s.segPublish(seg, seg.entries); err != nil {
 			f.Close()
 			return err
@@ -15256,7 +15283,7 @@ func (s *Store) loadSegmentsReadOnly() error {
 		}
 		if len(sc.entries) != 0 {
 			segments = append(segments, openPack{
-				info:   packInfo{id: segID(seq), tier: tierHot, path: path, open: true},
+				info:   packInfo{id: segID(seq), tier: tierHot, path: path, open: true, v2: sc.v2},
 				packID: sc.packID, entries: sc.entries,
 			})
 		}
@@ -24734,8 +24761,8 @@ func loadOrInitFormat(root, formatPath string) (storeFormat, error) {
 	}
 	if !packWriteV1() {
 		// DF52: a new store writes pack format 2 from the start, so maintenance
-		// never moves its format; older builds refuse it.
-		format.Features = append(format.Features, packHeaderV2Feature)
+		// never moves its format; older builds refuse it. DF61: its segments too.
+		format.Features = append(format.Features, packHeaderV2Feature, segHeaderV2Feature)
 	}
 	data, err = json.MarshalIndent(format, "", "  ")
 	if err != nil {
@@ -39306,8 +39333,10 @@ func (s *Store) repack(rr reachabilityResult, opt repackOptions) (RepackResult, 
 	}
 	if opt.PackFormat == 2 && !opt.DryRun {
 		// The fence is durable before the first format 2 pack is staged.
-		if err := s.ensureFeature(packHeaderV2Feature); err != nil {
-			return res, fmt.Errorf("repack: recording store feature %s: %w", packHeaderV2Feature, err)
+		for _, f := range []string{packHeaderV2Feature, segHeaderV2Feature} {
+			if err := s.ensureFeature(f); err != nil {
+				return res, fmt.Errorf("repack: recording store feature %s: %w", f, err)
+			}
 		}
 		fireTestHook(hookPackFormatFence)
 	}
@@ -93235,7 +93264,7 @@ func (s *Store) authLowerFloor() (int, error) {
 	// Journal-shape features (DF40) describe journal frames and history files, which a
 	// revert never rewrites: they stay too.
 	keep := slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool {
-		return x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != packHeaderV2Feature &&
+		return x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature &&
 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature
 	})
 	f.StoreFormatVersion, f.RequiredLevel, f.Features = max(f.RequiredLevel, storeFormatVersion), 0, keep
@@ -122032,7 +122061,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != txnPubFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != txnPubFeature {
 			return x
 		}
 	}
@@ -122161,16 +122190,21 @@ func (s *Store) clearNativeJournalMarkers() error {
 		return errors.New("store: DF40 record forms are already in use")
 	}
 	s.writeCompactJournal, s.writeBinaryManifests = false, false
-	// A store without packs may still drop the pack format 2 fence (DF52): the
-	// legacy copy writes only format 1 packs from here on.
+	// A store without packs or segments may still drop the pack format 2 fences
+	// (DF52, DF61): the legacy copy writes only format 1 packs from here on.
 	dropPackV2 := slices.Contains(s.format.Features, packHeaderV2Feature) && len(s.packSnap().packs) == 0
+	if m := s.segs; dropPackV2 && m != nil {
+		m.mu.Lock()
+		dropPackV2 = m.active == nil // an empty active segment already has its format
+		m.mu.Unlock()
+	}
 	if s.format.JournalCompact == "" && s.format.JournalSeal == "" && s.format.ManifestBinary == "" && !dropPackV2 {
 		return nil
 	}
 	f := s.format
 	f.JournalCompact, f.JournalSeal, f.ManifestBinary = "", "", ""
 	if dropPackV2 {
-		f.Features = slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool { return x == packHeaderV2Feature })
+		f.Features = slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool { return x == packHeaderV2Feature || x == segHeaderV2Feature })
 	}
 	data, err := json.MarshalIndent(f, "", "  ")
 	if err != nil {
