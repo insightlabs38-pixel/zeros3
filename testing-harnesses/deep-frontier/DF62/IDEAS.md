@@ -1,0 +1,14 @@
+# DF62 ideas and negative findings (stable IDs)
+
+| ID | mechanism | evidence | risk / dependency | next step | owner |
+|---|---|---|---|---|---|
+| D62-L | Fold the within-pack repeat check into the locator's digest sort (equal digests are adjacent after `groupLocRecs`; a same-pack pair invalidates that pack) | after DF62 the locator sort and group is ~55% of native reload CPU (raw/native-reload.txt profile); the per-pack bitmap is now small | moves pack validity into the global locator build; a bad pack needs a filter-and-rebuild path; error order | prototype with the locator batch; measure reload CPU and peak heap | DF63 |
+| D62-H | One open per pack at load: fold the footer hint pass into the load | many-pack reload: still 2 opens, 2 lseek, 4 preads per pack (raw/native-many-packs.txt strace) | the hint sizes one shared record array; bounded per-worker staging must not double peak heap | prototype with a per-worker ring and measure 2000/20000-pack reload | pack/index or DF63 |
+| D62-T | Tail prefetch: one pread for footer and index (and header) of small packs | saves 1–2 preads per pack below ~4 KiB of index; ~1 µs each here | adds a ReaderAt wrapper over `scanPackLayout` | only with D62-H; measure many-pack reload | pack/index |
+| D62-O | Raw `syscall.Open` in `openPackMode` also serves record reads (GET, maintenance) | 4 fewer syscalls per pack open; only open/reload were measured | none known (Linux-only engine) | measure cold-descriptor GET paths | DF64 |
+| D62-I | Negative (= D61-I): 39 B index row (implicit offset, u24 lengths, no reserved bytes) | at most 13 B/record: 1.6% of a 1 KiB-object store, 0.25% of /usr/include (DF61 cost map); the index is not retained in RAM; scan is CPU-, not I/O-bound | breaks the ordinal locator's random 52 B row read (`resolveOrdinal`), locator generation rows and run guards; needs a pack format 3 and a file-name fence (D61-F) | none unless ordinal/generation interfaces change (DF63) | - |
+| D62-N1 | Negative: open-addressing digest tables (12 B split, 16 B interleaved, 8 B tagged slots) | interleaving moved the miss rather than removing it; tagged 8 B slots 0.66× vs bitmap 0.41× at 262k (raw/ab-c1.txt, ab-c2.txt) | - | none | - |
+| D62-N2 | Negative: streaming the writer's index encoding (packBuilder.Finish, segment seal) | 52 B/record transient, 1.7 MB per 32 MiB segment; writing costs dominate | - | none | - |
+| D62-N3 | Negative: compact writer `packEntry` (56 B; per-entry v2 flag) | removing the flag does not shrink the struct (padding); entries are bounded by segment size | - | none | - |
+| MA4-003 | dot: specialize ordinal spill merge root sift | opt-in DF14 ordinal locator (global, across packs) | outside the per-pack boundary | revalidate in the locator batch | DF63 |
+| LR2-001 | dot: Elias–Fano residual offsets | reused negative (20 B beyond FOR on 1.37 MB pack) | - | none | - |
