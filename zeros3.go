@@ -4618,7 +4618,9 @@ func buildLocIndexF(recs []locRec, onClash func(prim, rep *locRec), filter bool)
 			}
 			continue
 		}
-		recs[w] = *r
+		if w != i {
+			recs[w] = *r
+		}
 		w++
 	}
 	if cap(recs)-w > w/16+64 {
@@ -4628,30 +4630,55 @@ func buildLocIndexF(recs []locRec, onClash func(prim, rep *locRec), filter bool)
 	return finishLocIndex(ix, filter)
 }
 
-// locGroupBits is how many leading digest bits groupLocRecs splits on. Few
-// enough groups that the permutation streams through cache, so a group is
-// sorted while still resident.
-const locGroupBits = 12
+// locGroupBits is how many leading digest bits groupLocRecs splits on: few
+// enough write streams for the permutation to stay within the TLB and cache
+// (12 bits measured 1.3-1.5x slower from 400k to 4M records), and groups
+// that sortLocGroup buckets again in cache.
+const locGroupBits = 8
 
 // groupLocRecs sorts recs by cmpLocRec in place: one counting pass and an
 // in-place permutation group the records by the top nb digest bits, then
-// each group is sorted. Digests are uniform, so groups are even and this is
+// each group, small enough to stay in cache, is grouped again by the next
+// bits (sortLocGroup). Digests are uniform, so groups are even and this is
 // near linear; any other input is still sorted correctly, only slower.
 func groupLocRecs(recs []locRec, nb int) {
-	shift := uint(32 - nb)
-	top := func(r *locRec) int { return int(binary.BigEndian.Uint32(r.sum[:4]) >> shift) }
 	end := make([]uint32, 1<<nb+1)
+	bucketLocRecs(recs, 0, uint(nb), end)
+	sortGroup := func(b int) { sortLocGroup(recs[end[b]:end[b+1]], uint(nb)) }
+	if len(recs) < 1<<16 {
+		for b := range 1 << nb {
+			sortGroup(b)
+		}
+		return
+	}
+	parallelFor(1<<nb, maintWorkers(), max(1, 1<<nb/64), sortGroup)
+}
+
+// bucketLocRecs permutes recs in place so that they ascend by the nb digest
+// bits that follow the first skip bits, and sets end[b+1] to the end of
+// bucket b (len(end) == 1<<nb+1, zeroed; skip+nb <= 64).
+func bucketLocRecs(recs []locRec, skip, nb uint, end []uint32) {
+	key := func(r *locRec) uint32 { return uint32(binary.BigEndian.Uint64(r.sum[:8]) << skip >> (64 - nb)) }
+	if nb == 0 {
+		end[1] = uint32(len(recs))
+		return
+	}
 	for i := range recs {
-		end[top(&recs[i])+1]++
+		end[key(&recs[i])+1]++
 	}
 	for b := 1; b < len(end); b++ {
 		end[b] += end[b-1]
 	}
-	next := slices.Clone(end[:1<<nb])
-	for b := range 1 << nb {
+	var small [1<<locSubBits + 1]uint32
+	next := small[:0]
+	if len(end) > len(small) {
+		next = make([]uint32, 0, len(end))
+	}
+	next = append(next, end[:1<<nb]...)
+	for b := range uint32(1 << nb) {
 		for next[b] < end[b+1] {
 			i := next[b]
-			if d := top(&recs[i]); d != b {
+			if d := key(&recs[i]); d != b {
 				recs[i], recs[next[d]] = recs[next[d]], recs[i]
 				next[d]++
 			} else {
@@ -4659,21 +4686,47 @@ func groupLocRecs(recs []locRec, nb int) {
 			}
 		}
 	}
-	// Every bucket now holds exactly its records: order each (a total order, so
-	// the result does not depend on which goroutine sorts which bucket).
-	sortGroup := func(b int) {
-		if g := recs[end[b]:end[b+1]]; len(g) > 1 {
-			slices.SortFunc(g, func(a, b locRec) int { return cmpLocRec(&a, &b) })
-		}
+}
+
+// locSubBits bounds the second-level buckets of sortLocGroup.
+const locSubBits = 10
+
+// sortLocGroup sorts g, whose records share their first skip digest bits, by
+// cmpLocRec: it buckets them by about log2(len(g)) further bits in cache,
+// leaving about one record per bucket, then insertion-sorts each bucket. A
+// crowded bucket is bucketed again, and one whose records share all 64
+// leading bits (copies of one chunk) is sorted by comparison, so no input is
+// quadratic.
+func sortLocGroup(g []locRec, skip uint) {
+	if len(g) > locInsertionMax && skip >= 64 {
+		slices.SortFunc(g, func(a, b locRec) int { return cmpLocRec(&a, &b) })
+		return
 	}
-	if len(recs) < 1<<16 {
+	if len(g) > locInsertionMax {
+		var end [1<<locSubBits + 1]uint32
+		nb := min(uint(bits.Len(uint(len(g)))), locSubBits, 64-skip)
+		bucketLocRecs(g, skip, nb, end[:1<<nb+1])
 		for b := range 1 << nb {
-			sortGroup(b)
+			sortLocGroup(g[end[b]:end[b+1]], skip+nb)
 		}
 		return
 	}
-	parallelFor(1<<nb, maintWorkers(), 256, sortGroup)
+	for i := 1; i < len(g); i++ {
+		if cmpLocRec(&g[i-1], &g[i]) <= 0 {
+			continue
+		}
+		x := g[i]
+		j := i
+		for j > 0 && cmpLocRec(&g[j-1], &x) > 0 {
+			g[j] = g[j-1]
+			j--
+		}
+		g[j] = x
+	}
 }
+
+// locInsertionMax is the largest bucket sortLocGroup insertion-sorts.
+const locInsertionMax = 16
 
 func mergeLocIndex(a, b *locIndex, onClash func(prim, rep *locRec)) *locIndex {
 	return mergeLevels([]*locIndex{a, b}, nil, false, onClash)
