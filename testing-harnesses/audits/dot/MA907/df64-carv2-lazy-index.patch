@@ -1,0 +1,39 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -71115,11 +71115,10 @@
+ 	if err != nil {
+ 		return err
+ 	}
+-	var pre, idx []byte
++	var pre []byte
+ 	if rep.v2 {
+ 		hdr := rep.v2Header()
+ 		pre = append(append(append(pre, carV2Pragma...), hdr[:]...), rep.padBefore...)
+-		idx = rep.indexBytesOrRebuilt()
+ 	}
+ 	head := append(pre, binary.AppendUvarint(nil, uint64(len(rep.header)))...)
+ 	head = append(head, rep.header...)
+@@ -71167,8 +71166,12 @@
+ 		if err := emit(rep.padAfter); err != nil {
+ 			return err
+ 		}
+-		if err := emit(idx); err != nil {
+-			return err
++		// The index is an independent suffix. Do not materialize a derived
++		// index when the requested bytes ended in the payload or its padding.
++		if rep.v2 && pos < end {
++			if err := emit(rep.indexBytesOrRebuilt()); err != nil {
++				return err
++			}
+ 		}
+ 	}
+ 	if end > pos {
+@@ -102757,7 +102760,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "69b33a4fc39cf78927640b758087524f234df64bbb3d93fadf8280702dd41453"
++const rgProducerSource = "25fad530fae9b424805d6ac2bb6000e203f89c450d6388cfef4c85b999c970da"
+ 
+ // END rgProducerSource
+ 
