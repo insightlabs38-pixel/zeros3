@@ -6,3 +6,8 @@ Pinned integration: DF65/66 `097a411a83bf7e7a323ddc16d3c9f05e929b0b40`. These im
 - [MA1108](MA1108/RESULT.md) confirmed actual signed serving at the same 8 MiB budget. Typed memo cut wide mixed process CPU 27–42% and allocation about 64–65%, with 33/36 hits. All data and fetch validation remain in place. [MA1112](MA1112/PLAN.md) qualifies the clean typed-only patch.
 - Dense extra prefixes are not selected: they cost 131 KB per wide recipe. [LR416](LR416/RESULT.md) captures the allocation benefit with 2–4 KiB sparse indexes; modest CPU not robust. It remains separate.
 - Separate research: small typed SST retention via [LR417](LR417/PLAN.md) and actual Parquet+SST shared-cap effects via [MA1113](MA1113/PLAN.md). Neither is needed to use the typed-only candidate.
+### Integration choices
+
+- [MA1112](MA1112/RESULT.md) is the independently applicable, zero-fuzz SST typed-only patch, qualified on integrated DF65/66 with strict producer identity, exact signed reads and race checks. No sidecar.
+- [MA1113](MA1113/RESULT.md) shows why the 8–12 MiB combined success does not justify enabling that composition down to 4 MiB.
+- [MA1114](MA1114/RESULT.md) preserves the compact SST + sparse index experiment with all three SST entries resident at 4 MiB. Its reflection-based diagnostic accounting is not a production implementation.

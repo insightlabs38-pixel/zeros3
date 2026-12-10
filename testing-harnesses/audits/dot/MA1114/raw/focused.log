@@ -1,0 +1,28 @@
+=== RUN   TestMA1114SSTSignedPrepared
+    ma1114_test.go:136: keys=1 r=0 m=0 hit=0 miss=0 reject=0 no_cache=0 n=0 charge=0 total=822196 cpu=57759000 ns=47437591 alloc=104964288
+    ma1114_test.go:136: keys=3 r=0 m=0 hit=0 miss=0 reject=0 no_cache=0 n=0 charge=0 total=1686868 cpu=46817000 ns=38618870 alloc=82308680
+    ma1114_test.go:136: keys=1 r=0 m=1 hit=0 miss=36 reject=36 no_cache=0 n=0 charge=0 total=822196 cpu=79278000 ns=68617777 alloc=102299464
+    ma1114_test.go:136: keys=3 r=0 m=1 hit=11 miss=25 reject=24 no_cache=0 n=1 charge=21456 total=1708324 cpu=72574000 ns=61184577 alloc=79753824
+    ma1114_test.go:136: keys=1 r=0 m=2 hit=35 miss=1 reject=0 no_cache=0 n=1 charge=807736 total=1629932 cpu=21678000 ns=19708955 alloc=23257248
+    ma1114_test.go:136: keys=3 r=0 m=2 hit=33 miss=3 reject=0 no_cache=0 n=3 charge=1635808 total=3322676 cpu=27071000 ns=22705005 alloc=27709768
+    ma1114_test.go:136: keys=1 r=0 m=0 hit=0 miss=0 reject=0 no_cache=0 n=0 charge=0 total=822196 cpu=60435000 ns=48657754 alloc=104448160
+    ma1114_test.go:136: keys=3 r=0 m=0 hit=0 miss=0 reject=0 no_cache=0 n=0 charge=0 total=1686868 cpu=48682000 ns=41506584 alloc=81980536
+    ma1114_test.go:136: keys=1 r=1 m=2 hit=35 miss=1 reject=0 no_cache=0 n=1 charge=807736 total=1629932 cpu=20232000 ns=16297289 alloc=23335600
+    ma1114_test.go:136: keys=3 r=1 m=2 hit=33 miss=3 reject=0 no_cache=0 n=3 charge=1635808 total=3322676 cpu=26609000 ns=22658505 alloc=28208248
+    ma1114_test.go:136: keys=1 r=1 m=0 hit=0 miss=0 reject=0 no_cache=0 n=0 charge=0 total=822196 cpu=58631000 ns=48435405 alloc=105006776
+    ma1114_test.go:136: keys=3 r=1 m=0 hit=0 miss=0 reject=0 no_cache=0 n=0 charge=0 total=1686868 cpu=66687000 ns=53928268 alloc=81458992
+    ma1114_test.go:136: keys=1 r=1 m=1 hit=0 miss=36 reject=36 no_cache=0 n=0 charge=0 total=822196 cpu=567056000 ns=487654052 alloc=102104104
+    ma1114_test.go:136: keys=3 r=1 m=1 hit=11 miss=25 reject=24 no_cache=0 n=1 charge=21456 total=1708324 cpu=107815000 ns=93037192 alloc=79412152
+    ma1114_test.go:136: keys=1 r=1 m=0 hit=0 miss=0 reject=0 no_cache=0 n=0 charge=0 total=822196 cpu=71303000 ns=61937826 alloc=104664528
+    ma1114_test.go:136: keys=3 r=1 m=0 hit=0 miss=0 reject=0 no_cache=0 n=0 charge=0 total=1686868 cpu=60175000 ns=49810655 alloc=80622576
+    ma1114_test.go:136: keys=1 r=2 m=0 hit=0 miss=0 reject=0 no_cache=0 n=0 charge=0 total=822196 cpu=63410000 ns=51809293 alloc=104365328
+    ma1114_test.go:136: keys=3 r=2 m=0 hit=0 miss=0 reject=0 no_cache=0 n=0 charge=0 total=1686868 cpu=68188000 ns=54884318 alloc=82926688
+    ma1114_test.go:136: keys=1 r=2 m=2 hit=35 miss=1 reject=0 no_cache=0 n=1 charge=807736 total=1629932 cpu=16769000 ns=13846194 alloc=23332136
+    ma1114_test.go:136: keys=3 r=2 m=2 hit=33 miss=3 reject=0 no_cache=0 n=3 charge=1635808 total=3322676 cpu=27929000 ns=24025588 alloc=28056232
+    ma1114_test.go:136: keys=1 r=2 m=1 hit=0 miss=36 reject=36 no_cache=0 n=0 charge=0 total=822196 cpu=85403000 ns=74080400 alloc=101767552
+    ma1114_test.go:136: keys=3 r=2 m=1 hit=11 miss=25 reject=24 no_cache=0 n=1 charge=21456 total=1708324 cpu=70636000 ns=61174942 alloc=80153672
+    ma1114_test.go:136: keys=1 r=2 m=0 hit=0 miss=0 reject=0 no_cache=0 n=0 charge=0 total=822196 cpu=61459000 ns=50953616 alloc=104772560
+    ma1114_test.go:136: keys=3 r=2 m=0 hit=0 miss=0 reject=0 no_cache=0 n=0 charge=0 total=1686868 cpu=66361000 ns=53623234 alloc=82091264
+--- PASS: TestMA1114SSTSignedPrepared (2.13s)
+PASS
+ok  	zeros3	2.136s

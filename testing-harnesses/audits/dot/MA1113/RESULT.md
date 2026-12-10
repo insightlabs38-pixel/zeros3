@@ -1,6 +1,6 @@
 # MA1113: six-root Parquet + SST serving matrix
 
-**Do not enable both at all cache sizes based on isolated wins.** Compared disabled, Parquet-only, SST-only, and both on two wide Parquet, a real Brotli V2 Parquet, two wide SST, and a RocksDB LZ4HC SST. Same six authority roots, authenticated 4 KiB ranges, source byte receipt, LRU budget and general-cache policy in one instrumented binary (not unmodified upstream). Runs used three rotations and duplicate disabled controls (median across all matching trials). 2,160 exact signed ranges in each of focused and race. No web-service latency claim.
+**Do not enable both at all cache sizes based on isolated wins.** Compared disabled, Parquet-only, SST-only, and both on two wide Parquet, a real Brotli V2 Parquet, two wide SST, and a RocksDB LZ4HC SST. Same six authority roots, authenticated 4 KiB ranges, source byte receipt, insertion-order FIFO budget and general-cache policy in one instrumented binary (not unmodified upstream). Runs used three rotations and duplicate disabled controls (median across all matching trials). 2,160 exact signed ranges in each of focused and race. No web-service latency claim.
 
 | Shared cap | Parquet CPU / alloc | SST CPU / alloc | Both CPU / alloc | Final charged both |
 |---|---:|---:|---:|---:|
