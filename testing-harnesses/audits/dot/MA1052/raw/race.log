@@ -1,0 +1,22 @@
+=== RUN   TestMA1035RefineExact
+--- PASS: TestMA1035RefineExact (0.54s)
+=== RUN   TestMA1035GraphExact
+    ma1035_test.go:134: MA1035 f=jq-1.8.1.tar.gz apply=false bytes=138377584 allocs=544550 ns=2820577061 hash=ffbd204ccc190b0c803b4d480b6a92a51fd18c9b598ff3600bb00bc8e883e190
+    ma1035_test.go:134: MA1035 f=jq-1.8.1.tar.gz apply=true bytes=123152944 allocs=19235 ns=1775228917 hash=7bf8d824d1cef8637216cb1060739848052e51d02d1e409f2fc7209ab0fd323f
+    ma1035_test.go:134: MA1035 f=release-1.29.4.tar.gz apply=false bytes=103707912 allocs=15170 ns=1420804989 hash=c3ddc62e925d0ddc9ce10c6fbfcc705f529e3de1b4b68666c3417065c23e7220
+    ma1035_test.go:134: MA1035 f=release-1.29.4.tar.gz apply=true bytes=131979808 allocs=19253 ns=1763499679 hash=9f29a48d4e06123d7ecca8ca2a0e0320d80810fdfb0cf9f288f13f56bd8094da
+    ma1035_test.go:134: MA1035 f=curl-8_17_0.tar.gz apply=false bytes=100207904 allocs=15087 ns=1860176771 hash=c9bf136acc5006ce7a88ab9e578bcc4d4af8b2467283b64362c142fe50fa2c88
+    ma1035_test.go:134: MA1035 f=curl-8_17_0.tar.gz apply=true bytes=117036632 allocs=19075 ns=1911980866 hash=efe995e87df95e47d3082b02d13f1cd0650e016534e3f93d45751535fbc8a98e
+--- PASS: TestMA1035GraphExact (12.18s)
+=== RUN   TestMA1046Exact
+--- PASS: TestMA1046Exact (0.40s)
+=== RUN   TestMA1050SparseRecord
+--- PASS: TestMA1050SparseRecord (15.92s)
+=== RUN   TestAuthorityWindowedDelta
+    zeros3_authority_test.go:3425: windowed=3 cdc=9439440 final=3447863 (0.365x)
+--- PASS: TestAuthorityWindowedDelta (4.83s)
+=== RUN   TestFB12WindowedDryAllocationMatchesPublication
+    zeros3_fb12_delta_test.go:368: dry writer predicted exactly 65536 local allocated bytes across 3 independent aligned pieces
+--- PASS: TestFB12WindowedDryAllocationMatchesPublication (0.02s)
+PASS
+ok  	zeros3	34.951s

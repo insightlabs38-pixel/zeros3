@@ -1,0 +1,35 @@
+=== RUN   TestMA1031EstimatorExact
+    ma1031_test.go:118: jq-1.8.1.tar.gz ops=259 stats={Copies:131 Lits:128 CopyBytes:524160 LitBytes:128 CopyProg:909 LitProg:384 Bases:1}
+    ma1031_test.go:118: release-1.29.4.tar.gz ops=259 stats={Copies:131 Lits:128 CopyBytes:524160 LitBytes:128 CopyProg:909 LitProg:384 Bases:1}
+    ma1031_test.go:118: curl-8_17_0.tar.gz ops=259 stats={Copies:131 Lits:128 CopyBytes:524160 LitBytes:128 CopyProg:909 LitProg:384 Bases:1}
+--- PASS: TestMA1031EstimatorExact (0.10s)
+=== RUN   TestMA1035RefineExact
+--- PASS: TestMA1035RefineExact (0.02s)
+=== RUN   TestMA1035GraphExact
+    ma1035_test.go:134: MA1035 f=jq-1.8.1.tar.gz apply=false bytes=87914080 allocs=412211 ns=273546807 hash=ffbd204ccc190b0c803b4d480b6a92a51fd18c9b598ff3600bb00bc8e883e190
+    ma1035_test.go:134: MA1035 f=jq-1.8.1.tar.gz apply=true bytes=71057960 allocs=16600 ns=159506770 hash=7bf8d824d1cef8637216cb1060739848052e51d02d1e409f2fc7209ab0fd323f
+    ma1035_test.go:134: MA1035 f=release-1.29.4.tar.gz apply=false bytes=60901136 allocs=12988 ns=119453523 hash=c3ddc62e925d0ddc9ce10c6fbfcc705f529e3de1b4b68666c3417065c23e7220
+    ma1035_test.go:134: MA1035 f=release-1.29.4.tar.gz apply=true bytes=73006888 allocs=16677 ns=148115558 hash=9f29a48d4e06123d7ecca8ca2a0e0320d80810fdfb0cf9f288f13f56bd8094da
+    ma1035_test.go:134: MA1035 f=curl-8_17_0.tar.gz apply=false bytes=63788432 allocs=12989 ns=124912053 hash=c9bf136acc5006ce7a88ab9e578bcc4d4af8b2467283b64362c142fe50fa2c88
+    ma1035_test.go:134: MA1035 f=curl-8_17_0.tar.gz apply=true bytes=71355416 allocs=16622 ns=180811000 hash=efe995e87df95e47d3082b02d13f1cd0650e016534e3f93d45751535fbc8a98e
+--- PASS: TestMA1035GraphExact (1.16s)
+=== RUN   TestMA1046Exact
+--- PASS: TestMA1046Exact (0.05s)
+=== RUN   TestMA1050Exact
+--- PASS: TestMA1050Exact (2.64s)
+=== RUN   TestMA1050SparseRecord
+--- PASS: TestMA1050SparseRecord (1.10s)
+=== RUN   TestAuthorityWindowedDelta
+    zeros3_authority_test.go:3425: windowed=3 cdc=9439442 final=3447865 (0.365x)
+--- PASS: TestAuthorityWindowedDelta (0.64s)
+=== RUN   TestC14SparseXDInNativeGraph
+--- PASS: TestC14SparseXDInNativeGraph (0.48s)
+=== RUN   TestDF30WindowedLifecycle
+--- PASS: TestDF30WindowedLifecycle (5.72s)
+=== RUN   TestDF42WindowedShared
+--- PASS: TestDF42WindowedShared (5.75s)
+=== RUN   TestFB12WindowedDryAllocationMatchesPublication
+    zeros3_fb12_delta_test.go:368: dry writer predicted exactly 65536 local allocated bytes across 3 independent aligned pieces
+--- PASS: TestFB12WindowedDryAllocationMatchesPublication (0.01s)
+PASS
+ok  	zeros3	17.686s

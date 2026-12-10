@@ -1,0 +1,482 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -92772,14 +92772,32 @@
+ // authRefine re-matches the literals of a program against another base (which joins the program as base number
+ // newBase) and returns the program and the literal bytes it no longer carries.
+ func authRefine(ops []dwDcoreOp, x *dwDcoreIndex, newBase int) ([]dwDcoreOp, int64) {
+-	out := make([]dwDcoreOp, 0, len(ops))
++	if len(ops) == 0 {
++		return []dwDcoreOp{}, 0
++	}
++	var out []dwDcoreOp
++	var inline [8]dwDcoreOp
++	buf := inline[:0]
+ 	var saved int64
+-	for _, op := range ops {
++	for i, op := range ops {
+ 		if op.Base >= 0 || op.N < int64(x.p.Window+x.p.MinCopy) {
+-			out = append(out, op)
++			if out != nil {
++				out = append(out, op)
++			}
+ 			continue
+ 		}
+-		for _, r := range x.Match(op.Lit) {
++		buf = x.matchLocalInto(op.Lit, 0, buf[:0])
++		// A single literal is unchanged only for the canonical input shape.
++		if len(buf) == 1 && buf[0].Base < 0 && op.Base == -1 && op.Off == 0 && op.N == buf[0].N {
++			if out != nil {
++				out = append(out, op)
++			}
++			continue
++		}
++		if out == nil {
++			out = append(make([]dwDcoreOp, 0, len(ops)), ops[:i]...)
++		}
++		for _, r := range buf {
+ 			if r.Base >= 0 {
+ 				out = append(out, dwDcoreOp{TPos: op.TPos + r.TPos, N: r.N, Base: newBase, Off: r.Off})
+ 				saved += r.N
+@@ -92788,6 +92806,9 @@
+ 			}
+ 		}
+ 	}
++	if out == nil {
++		return ops, saved
++	}
+ 	return out, saved
+ }
+ 
+@@ -100712,11 +100733,11 @@
+ 	}
+ 	prm := dwDcoreDefaultParams()
+ 	type single struct {
+-		u   int32
+-		src xdSrc
+-		x   *dwDcoreIndex
+-		ops []dwDcoreOp
+-		est int64
++		u        int32
++		src      xdSrc
++		x        *dwDcoreIndex
++		ops      []dwDcoreOp
++		est, lit int64
+ 	}
+ 	var singles []single
+ 	enc := func(emit func(*rgOpt), srcs []xdSrc, bases []int32, ops []dwDcoreOp, loc int, union bool) error {
+@@ -100788,7 +100809,8 @@
+ 				if best == nil {
+ 					best = x.MatchLocal(target, g.pol.Locality[0])
+ 				}
+-				singles = append(singles, single{u, xdSrc{un.sha, b}, x, best, dwDcoreEstimateProgram(best, dwDcoreEstimateOpts{}).Est})
++				e := dwDcoreEstimateProgram(best, dwDcoreEstimateOpts{})
++				singles = append(singles, single{u, xdSrc{un.sha, b}, x, best, e.Est, e.Stats.LitBytes})
+ 			}
+ 			return nil
+ 		})
+@@ -100844,7 +100866,7 @@
+ 		}
+ 		slices.SortStableFunc(singles, func(a, b single) int { return cmp.Compare(a.est, b.est) })
+ 		ops := singles[0].ops
+-		lit := dwDcoreEstimateProgram(ops, dwDcoreEstimateOpts{}).Stats.LitBytes
++		lit := singles[0].lit
+ 		srcs, bases := []xdSrc{singles[0].src}, []int32{singles[0].u}
+ 		for _, sg := range singles[1:] {
+ 			if len(srcs) >= g.pol.MaxBases {
+@@ -112491,23 +112513,52 @@
+ 
+ // Stats computes ProgStats without serializing.
+ func dwDcoreStats(ops []dwDcoreOp) dwDcoreProgStats {
+-	remap, order := dwDcore_usedBases(ops)
+ 	var s dwDcoreProgStats
+-	s.Bases = len(order)
++	var small [8]int
++	var overflow map[int]int
+ 	for _, o := range ops {
+ 		if o.Base < 0 {
+-			for n := o.N; n > 0; {
+-				k := min(n, dwDcoreLitSplit)
+-				s.Lits++
+-				s.LitBytes += k
+-				s.LitProg += 1 + int64(dwDcore_uvLen(uint64(k))) + k
+-				n -= k
++			if n := o.N; n > 0 {
++				s.LitBytes += n
++				full, tail := n/dwDcoreLitSplit, n%dwDcoreLitSplit
++				s.Lits += int(full)
++				s.LitProg += full * (dwDcoreLitSplit + 1 + 4)
++				if tail != 0 {
++					s.Lits++
++					s.LitProg += tail + 1 + int64(dwDcore_uvLen(uint64(tail)))
++				}
+ 			}
+ 			continue
+ 		}
++		var ord int
++		if overflow != nil {
++			var exists bool
++			ord, exists = overflow[o.Base]
++			if !exists {
++				ord = s.Bases
++				overflow[o.Base] = ord
++				s.Bases++
++			}
++		} else {
++			for ord < s.Bases && small[ord] != o.Base {
++				ord++
++			}
++			if ord == s.Bases {
++				if ord < len(small) {
++					small[ord] = o.Base
++				} else {
++					overflow = make(map[int]int, len(small)*2)
++					for i, x := range small {
++						overflow[x] = i
++					}
++					overflow[o.Base] = ord
++				}
++				s.Bases++
++			}
++		}
+ 		s.Copies++
+ 		s.CopyBytes += o.N
+-		s.CopyProg += 1 + int64(dwDcore_uvLen(uint64(remap[o.Base]))+dwDcore_uvLen(uint64(o.Off))+dwDcore_uvLen(uint64(o.N)))
++		s.CopyProg += 1 + int64(dwDcore_uvLen(uint64(ord))+dwDcore_uvLen(uint64(o.Off))+dwDcore_uvLen(uint64(o.N)))
+ 	}
+ 	return s
+ }
+@@ -112612,9 +112663,22 @@
+ // sampleLiterals concatenates evenly spaced slices of the literal stream.
+ func dwDcore_sampleLiterals(ops []dwDcoreOp, total int64, o dwDcoreEstimateOpts) []byte {
+ 	if total <= int64(o.SampleBytes) {
+-		out := make([]byte, 0, total)
++		// Estimation consumes the sample synchronously and never mutates it.
++		// Keep the first borrowed span if the entire sample is contiguous.
++		var out []byte
++		var owned bool
+ 		for _, op := range ops {
+-			if op.Base < 0 {
++			if op.Base >= 0 || len(op.Lit) == 0 {
++				continue
++			}
++			if out == nil {
++				out = op.Lit
++			} else {
++				if !owned {
++					b := make([]byte, 0, total)
++					out = append(b, out...)
++					owned = true
++				}
+ 				out = append(out, op.Lit...)
+ 			}
+ 		}
+@@ -112987,8 +113051,11 @@
+ // offsets that continue the previous COPY (aligned and resumed), takes a near match unless a far one is
+ // loc bytes longer, and drops far matches shorter than loc. loc = 0 is Match exactly.
+ func (x *dwDcoreIndex) MatchLocal(t []byte, loc int) []dwDcoreOp {
++	return x.matchLocalInto(t, loc, nil)
++}
++
++func (x *dwDcoreIndex) matchLocalInto(t []byte, loc int, ops []dwDcoreOp) []dwDcoreOp {
+ 	w := x.p.Window
+-	var ops []dwDcoreOp
+ 	start := 0
+ 	emitLit := func(end int) {
+ 		if end > start {
+@@ -113255,9 +113322,26 @@
+ 	Anchors    int64
+ }
+ 
+-// BuildWIndex indexes base with `workers` parallel range scanners and hashes
+-// it in one concurrent sequential pass. Peak memory: the table plus
+-// workers*2*chunk bytes of read buffers.
++// BuildWIndex indexes and hashes a ReaderAt base. Each scanner owns one
++// reusable chunk of anchors until the ordered inserter consumes it.
++type dwDcore_wBuildError struct{ err error }
++type dwDcore_wBuildChunk struct {
++	h           []uint64
++	pos         []uint32
++	start, read int64
++}
++type dwDcore_wBuildLane struct {
++	ready  chan dwDcore_wBuildChunk
++	reused chan struct{}
++}
++
++var dwDcore_rollOut16 = func() (tab [256]uint64) {
++	for i, v := range dwDcore_bzT {
++		tab[i] = bits.RotateLeft64(v, 16)
++	}
++	return
++}()
++
+ func dwDcoreBuildWIndex(base io.ReaderAt, size int64, p dwDcoreParams, workers int, known *[32]byte) (*dwDcoreWIndex, error) {
+ 	if !p.valid() || workers < 1 || workers > 256 {
+ 		return nil, dwDcoreErrParams
+@@ -113270,105 +113354,170 @@
+ 	}
+ 	est := int(size>>x.nbits) + 64
+ 	tbits := uint(4)
+-	for 1<<tbits < est*3/2 { // load factor up to 2/3: a 1 GiB base needs a 16 MiB table, not 32
++	for 1<<tbits < est*3/2 {
+ 		tbits++
+ 	}
+ 	x.table = make([]uint64, 1<<tbits)
+ 	x.tmask = 1<<tbits - 1
+ 	x.tshift = 64 - tbits
+ 
+-	const chunk = 1 << 20 // per-worker scan buffer: workers*(1 MiB+window) rather than workers*4 MiB
+-	var wg sync.WaitGroup
+-	var firstErr atomic.Value
+-	var reads atomic.Int64
++	const chunk = 1 << 20
++	w := int64(p.Window)
++	rotate16 := w == 16
+ 	nchunks := (size + chunk - 1) / chunk
+-	var next atomic.Int64
+-	// Workers hash chunks in any order but only collect the sampled anchors; one pass inserts them in chunk order,
+-	// so the table (and every match made with it) is the same on every run whatever the scheduling.
+-	found := make([]dwDcore_chunkAnchors, nchunks)
+-	for w := 0; w < workers; w++ {
+-		wg.Add(1)
+-		go func() {
+-			defer wg.Done()
+-			buf := make([]byte, chunk+p.Window-1)
+-			for {
+-				c := next.Add(1) - 1
+-				if c >= nchunks || firstErr.Load() != nil {
+-					return
+-				}
+-				start := c * chunk
+-				// Positions i in [start, min(start+chunk, size-Window+1)) own their window.
+-				end := min(start+chunk+int64(p.Window)-1, size)
+-				b := buf[:end-start]
+-				if _, err := dwDcore_readFull(base, b, start); err != nil {
+-					firstErr.CompareAndSwap(nil, err)
+-					return
+-				}
+-				reads.Add(int64(len(b)))
+-				if len(b) < p.Window {
+-					continue
+-				}
+-				h := dwDcore_rollInit(b[:p.Window])
+-				owned := min(int64(chunk), size-int64(p.Window)+1-start)
+-				ca := &found[c]
+-				for i := int64(0); i < owned; i++ {
+-					if x.sampled(h) {
+-						ca.h, ca.off = append(ca.h, h), append(ca.off, start+i)
+-					}
+-					if i+1 < owned {
+-						h = dwDcore_rollNext(h, b[i], b[i+int64(p.Window)], p.Window)
++	nworkers := min(workers, int(nchunks))
++	var first atomic.Pointer[dwDcore_wBuildError]
++	done := make(chan struct{})
++	fail := func(err error) {
++		if first.CompareAndSwap(nil, &dwDcore_wBuildError{err}) {
++			close(done)
++		}
++	}
++	scan := func(c int64, buf []byte, a *dwDcore_wBuildChunk) error {
++		start := c * chunk
++		end := min(start+chunk+w-1, size)
++		b := buf[:end-start]
++		if _, err := dwDcore_readFull(base, b, start); err != nil {
++			return err
++		}
++		a.h = a.h[:0]
++		a.pos = a.pos[:0]
++		a.start = start
++		a.read = int64(len(b))
++		if int64(len(b)) < w {
++			return nil
++		}
++		h := dwDcore_rollInit(b[:w])
++		owned := min(int64(chunk), size-w+1-start)
++		if len(b) >= 256 {
++			c := b[0]
++			if c == b[1] && c == b[63] && c == b[len(b)/2] && c == b[len(b)-1] && bytes.Count(b, b[:1]) == len(b) {
++				// Each of these windows has the same full hash. After Slots
++				// attempts at its home/tag, the insert-only probe cannot admit it
++				// again; a full probe range or exhausted tag limit never reopens.
++				if x.sampled(h) {
++					for i := range min(owned, int64(p.Slots)) {
++						a.h = append(a.h, h)
++						a.pos = append(a.pos, uint32(i))
+ 					}
+ 				}
++				return nil
+ 			}
+-		}()
++		}
++		for i := int64(0); i < owned; i++ {
++			if x.sampled(h) {
++				a.h = append(a.h, h)
++				a.pos = append(a.pos, uint32(i))
++			}
++			if i+1 < owned {
++				if rotate16 {
++					h = bits.RotateLeft64(h, 1) ^ dwDcore_rollOut16[b[i]] ^ dwDcore_bzT[b[i+w]]
++				} else {
++					h = dwDcore_rollNext(h, b[i], b[i+w], p.Window)
++				}
++			}
++		}
++		return nil
++	}
++	ingest := func(a *dwDcore_wBuildChunk) {
++		x.BuildReads += a.read
++		for i, h := range a.h {
++			if x.insertSeq(h, a.start+int64(a.pos[i])) {
++				x.Anchors++
++			}
++		}
+ 	}
+-	// Sequential hashing pass, concurrent with indexing. A caller that already knows the base's
+-	// SHA-256 (the manifest's object digest, over chunks that were each verified when read) skips
+-	// the second full read; the proof decode of the finished record checks the target against it.
++
++	var wg sync.WaitGroup
+ 	if known != nil {
+ 		x.SHA = *known
+ 	} else {
++		// Hashing is independent of match discovery. The known digest path does
++		// not perform the extra pass; published output still verifies by decode.
+ 		wg.Add(1)
+ 		go func() {
+ 			defer wg.Done()
+ 			hh := sha256.New()
+-			buf := make([]byte, 1<<20)
++			buf := make([]byte, chunk)
+ 			for off := int64(0); off < size; {
+-				n := int64(len(buf))
+-				if size-off < n {
+-					n = size - off
++				if first.Load() != nil {
++					return
+ 				}
++				n := min(int64(len(buf)), size-off)
+ 				if _, err := dwDcore_readFull(base, buf[:n], off); err != nil {
+-					firstErr.CompareAndSwap(nil, err)
++					fail(err)
+ 					return
+ 				}
+ 				hh.Write(buf[:n])
+ 				off += n
+ 			}
+-			copy(x.SHA[:], hh.Sum(nil))
++			hh.Sum(x.SHA[:0])
+ 		}()
+ 	}
+-	wg.Wait()
+-	if e := firstErr.Load(); e != nil {
+-		return nil, e.(error)
+-	}
+-	x.BuildReads = reads.Load()
+-	for c := range found {
+-		for k, h := range found[c].h {
+-			if x.insertSeq(h, found[c].off[k]) {
+-				x.Anchors++
++	if nworkers == 1 {
++		buf := make([]byte, chunk+p.Window-1)
++		var a dwDcore_wBuildChunk
++		for c := int64(0); c < nchunks && first.Load() == nil; c++ {
++			if err := scan(c, buf, &a); err != nil {
++				fail(err)
++				break
+ 			}
++			ingest(&a)
+ 		}
+-		found[c] = dwDcore_chunkAnchors{}
++	} else if nworkers > 1 {
++		lanes := make([]dwDcore_wBuildLane, nworkers)
++		for j := range lanes {
++			lane := dwDcore_wBuildLane{make(chan dwDcore_wBuildChunk), make(chan struct{})}
++			lanes[j] = lane
++			wg.Add(1)
++			go func() {
++				defer wg.Done()
++				buf := make([]byte, chunk+p.Window-1)
++				var a dwDcore_wBuildChunk
++				for c := int64(j); c < nchunks && first.Load() == nil; c += int64(nworkers) {
++					if err := scan(c, buf, &a); err != nil {
++						fail(err)
++						return
++					}
++					select {
++					case lane.ready <- a:
++					case <-done:
++						return
++					}
++					select {
++					case <-lane.reused:
++					case <-done:
++						return
++					}
++				}
++			}()
++		}
++		// Preserve absolute input order, including ties and a full probe budget.
++		// Do not let a fast scanner overwrite its storage before insertion.
++	outer:
++		for c := int64(0); c < nchunks; c++ {
++			lane := lanes[int(c)%nworkers]
++			var a dwDcore_wBuildChunk
++			select {
++			case a = <-lane.ready:
++			case <-done:
++				break outer
++			}
++			ingest(&a)
++			select {
++			case lane.reused <- struct{}{}:
++			case <-done:
++				break outer
++			}
++		}
++	}
++	wg.Wait()
++	if e := first.Load(); e != nil {
++		return nil, e.err
+ 	}
+ 	return x, nil
+ }
+ 
+-type dwDcore_chunkAnchors struct {
+-	h   []uint64
+-	off []int64
+-}
+-
+ func dwDcore_readFull(r io.ReaderAt, b []byte, off int64) (int, error) {
+ 	n, err := r.ReadAt(b, off)
+ 	if n == len(b) {
+@@ -113782,7 +113931,11 @@
+ // writeTable writes a windowed record's frame table (base identity, target identity, frames) and trailer;
+ // the frame payloads end at offset. It returns the bytes written.
+ func dwDcore_writeTable(dst io.Writer, al dwDcore_aligner, trailer string, baseSHA [32]byte, bsize, tsize int64, sum [32]byte, recs []dwDcore_frameRec, offset int64) (int64, error) {
+-	var tbl []byte
++	length := 64 + dwDcore_uvLen(uint64(bsize)) + dwDcore_uvLen(uint64(tsize)) + dwDcore_uvLen(uint64(len(recs)))
++	for _, r := range recs {
++		length += 33 + dwDcore_uvLen(uint64(r.tlen)) + dwDcore_uvLen(uint64(r.plen))
++	}
++	tbl := make([]byte, 0, length)
+ 	tbl = append(tbl, baseSHA[:]...)
+ 	tbl = binary.AppendUvarint(tbl, uint64(bsize))
+ 	tbl = binary.AppendUvarint(tbl, uint64(tsize))
+@@ -114091,6 +114244,17 @@
+ 	if c.err != nil || n != count || rec.BaseSize < 0 || rec.Size < 0 {
+ 		return nil, dwDcoreErrWindowFormat
+ 	}
++	if n != 0 {
++		// Each frame record contains two nonempty varints, one mode byte,
++		// and a 32-byte digest. Size indexes only after the checked table.
++		if n > uint64(len(c.b))/35 {
++			return nil, dwDcoreErrWindowFormat
++		}
++		k := int(n)
++		rec.frames = make([]dwDcore_frameRec, 0, k)
++		offsets := make([]int64, 2*k)
++		rec.tstart, rec.pstart = offsets[:0:k], offsets[k:k:2*k]
++	}
+ 	var tpos int64
+ 	ppos := int64(len(dwDcore_wMagic))
+ 	for i := uint64(0); i < n; i++ {
