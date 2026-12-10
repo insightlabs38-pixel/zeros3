@@ -1,0 +1,12 @@
+== vectors: running (log /tmp/zeros3-validate/vectors.log)
+== vectors: PASS (3s)
+== summary
+  PASS  3s  vectors
+== all requested stages passed
+
+real	0m2.289s
+user	0m1.529s
+sys	0m1.191s
+# go test -count=1 -run 'TestVectors_|TestGetBucketLocation|TestDeleteObjects_|TestProbe|TestListObjectsV2_' -v: 18 PASS, 0 FAIL/SKIP
+ok  	zeros3	0.815s
+ok
