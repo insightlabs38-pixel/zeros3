@@ -1,0 +1,94 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -81116,6 +81116,9 @@
+ // newMatchModel returns nil when the window is too large for the model; such frames
+ // keep the explicit coding.
+ func repZSnewMatchModel(window int64) *repZSmatchModel {
++	return repZSnewMatchModelSpan(window, 0)
++}
++func repZSnewMatchModelSpan(window, span int64) *repZSmatchModel {
+ 	if window <= 0 || window > repZSmodelMaxWindow {
+ 		return nil
+ 	}
+@@ -81124,7 +81127,11 @@
+ 		hb++
+ 	}
+ 	size := uint32(1)
+-	for int64(size) < window+2*repZSmaxBlock {
++	ring := window + 2*repZSmaxBlock
++	if span > 0 {
++		ring = min(ring, span)
++	}
++	for int64(size) < ring {
+ 		size <<= 1
+ 	}
+ 	return &repZSmatchModel{window: window, hbits: hb, head: make([]uint32, 1<<hb), prev: make([]uint32, size), mask: size - 1, lo: math.MaxInt64}
+@@ -84465,19 +84472,52 @@
+ 			return nil, err
+ 		}
+ 	}
+-	for j := sg.block; j < len(f.Blocks); j++ {
++	lo, span := sg.plain, int64(0)
++	modelEnd := len(f.Blocks)
++	// A proven reach table lets a request that stops before any modeled
++	// block omit the model; its prior window would otherwise be empty.
++	if z.reach != nil {
++		modelEnd = min(modelEnd, sg.block+last-at)
++	}
++	for j := sg.block; j < modelEnd; j++ {
+ 		if f.Blocks[j].Model {
+-			rf.model = repZSnewMatchModel(fh.window)
++			if sg.plain > fplain {
++				lo = z.windowStart(f, fh, sg, at, last, fplain)
++			}
++			if z.reach != nil {
++				// Include every touched block in this frame, including the
++				// entire final block even when the output clips its bytes.
++				hi := sg.plain
++				for i := at; i < min(last, len(z.segs)) && z.segs[i].frame == sg.frame; i++ {
++					g := z.segs[i]
++					if g.block >= 0 {
++						hi = g.plain + int64(f.Blocks[g.block].DecLen)
++					}
++				}
++				span = hi - lo
++			}
++			rf.model = repZSnewMatchModelSpan(fh.window, span)
+ 			break
+ 		}
+ 	}
+ 	rf.hist.total = sg.plain - fplain
+-	if rf.model != nil && sg.plain > fplain {
+-		wb, err := pw.at(z.windowStart(f, fh, sg, at, last, fplain), sg.plain)
+-		if err != nil {
+-			return nil, err
++	if rf.model != nil {
++		var wb []byte
++		if sg.plain > fplain {
++			var err error
++			wb, err = pw.at(lo, sg.plain)
++			if err != nil {
++				return nil, err
++			}
++		}
++		// Short verified reads can own the seed and space for all later
++		// appended plaintext in one allocation, without borrowing from pw.
++		if span > int64(len(wb)) && span <= 1<<20 {
++			rf.hist.buf = make([]byte, len(wb), int(span))
++			copy(rf.hist.buf, wb)
++		} else {
++			rf.hist.buf = append([]byte(nil), wb...)
+ 		}
+-		rf.hist.buf = append([]byte(nil), wb...)
+ 	}
+ 	return rf, nil
+ }
+@@ -102719,7 +102759,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ab9119125dd5a36e40f14e099d91704efa1aa62cde6da87fecca9ac044afd90e"
++const rgProducerSource = "030c31595ee916c81f76780bfc5a6a0ae4a47e0e937fad10fa5ace5c036688f5"
+ 
+ // END rgProducerSource
+ 
