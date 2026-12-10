@@ -1,0 +1,196 @@
+=== RUN   TestMA888DF64MixedFormatSSTCachePressure
+=== RUN   TestMA888DF64MixedFormatSSTCachePressure/8/mixed
+    ma888_test.go:139: MA888 cap=8 lane=mixed r=0 arm=0 hits=0 misses=0 swaps=0 cpu=48898 wall=45116 B=94662608 N=78478 other=32 peer_us=17176 plan=0 total=7363292 reps=22
+    ma888_test.go:139: MA888 cap=8 lane=mixed r=0 arm=1 hits=5 misses=27 swaps=0 cpu=45562 wall=42559 B=92268528 N=78429 other=32 peer_us=16311 plan=958656 total=8321948 reps=22
+    ma888_test.go:139: MA888 cap=8 lane=mixed r=1 arm=1 hits=4 misses=28 swaps=0 cpu=45709 wall=42782 B=91009296 N=68699 other=32 peer_us=15217 plan=958656 total=8321948 reps=22
+    ma888_test.go:139: MA888 cap=8 lane=mixed r=1 arm=0 hits=0 misses=0 swaps=0 cpu=48489 wall=45382 B=91453296 N=68732 other=32 peer_us=15672 plan=0 total=7363292 reps=22
+    ma888_test.go:139: MA888 cap=8 lane=mixed r=2 arm=0 hits=0 misses=0 swaps=0 cpu=45415 wall=42162 B=88366608 N=62646 other=32 peer_us=13610 plan=0 total=7363292 reps=22
+    ma888_test.go:139: MA888 cap=8 lane=mixed r=2 arm=1 hits=4 misses=28 swaps=0 cpu=42470 wall=39544 B=87111808 N=62612 other=32 peer_us=13156 plan=958656 total=8321948 reps=22
+    ma888_test.go:139: MA888 cap=8 lane=mixed r=3 arm=1 hits=3 misses=29 swaps=0 cpu=42319 wall=39471 B=86888360 N=62626 other=32 peer_us=12397 plan=958656 total=8321948 reps=22
+    ma888_test.go:139: MA888 cap=8 lane=mixed r=3 arm=0 hits=0 misses=0 swaps=0 cpu=46945 wall=42673 B=88060312 N=62639 other=32 peer_us=13274 plan=0 total=7363292 reps=22
+    ma888_test.go:139: MA888 cap=8 lane=mixed r=4 arm=0 hits=0 misses=0 swaps=0 cpu=45739 wall=41920 B=87957680 N=62868 other=32 peer_us=13177 plan=0 total=7363292 reps=22
+    ma888_test.go:139: MA888 cap=8 lane=mixed r=4 arm=1 hits=3 misses=29 swaps=0 cpu=48004 wall=43776 B=86515040 N=62850 other=32 peer_us=14836 plan=958656 total=8321948 reps=22
+    ma888_test.go:139: MA888 cap=8 lane=mixed r=5 arm=1 hits=3 misses=29 swaps=0 cpu=49574 wall=43552 B=86705984 N=62302 other=32 peer_us=16755 plan=958656 total=8321948 reps=22
+    ma888_test.go:139: MA888 cap=8 lane=mixed r=5 arm=0 hits=0 misses=0 swaps=0 cpu=46784 wall=42528 B=88148448 N=62318 other=32 peer_us=15192 plan=0 total=7363292 reps=22
+    ma888_test.go:139: MA888 cap=8 lane=mixed r=6 arm=0 hits=0 misses=0 swaps=0 cpu=51082 wall=44140 B=87716576 N=62043 other=32 peer_us=16646 plan=0 total=7363292 reps=22
+    ma888_test.go:139: MA888 cap=8 lane=mixed r=6 arm=1 hits=4 misses=28 swaps=0 cpu=42412 wall=39449 B=86072656 N=62011 other=32 peer_us=13146 plan=958656 total=8321948 reps=22
+=== RUN   TestMA888DF64MixedFormatSSTCachePressure/8/post-scan
+    ma888_test.go:139: MA888 cap=8 lane=post-scan r=0 arm=0 hits=0 misses=0 swaps=0 cpu=55248 wall=51272 B=100717104 N=78736 other=34 peer_us=19640 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=8 lane=post-scan r=0 arm=1 hits=28 misses=2 swaps=1 cpu=23715 wall=23400 B=53672536 N=78228 other=34 peer_us=15818 plan=1733568 total=4916940 reps=16
+    ma888_test.go:139: MA888 cap=8 lane=post-scan r=1 arm=1 hits=28 misses=2 swaps=1 cpu=323319 wall=319597 B=50310264 N=64039 other=34 peer_us=205063 plan=1733568 total=4916940 reps=16
+    ma888_test.go:139: MA888 cap=8 lane=post-scan r=1 arm=0 hits=0 misses=0 swaps=0 cpu=62966 wall=58905 B=97354736 N=64547 other=34 peer_us=19813 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=8 lane=post-scan r=2 arm=0 hits=0 misses=0 swaps=0 cpu=46233 wall=43088 B=94568952 N=64523 other=34 peer_us=13723 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=8 lane=post-scan r=2 arm=1 hits=28 misses=2 swaps=1 cpu=23742 wall=21787 B=47254064 N=64014 other=34 peer_us=12714 plan=1733568 total=4916940 reps=16
+    ma888_test.go:139: MA888 cap=8 lane=post-scan r=3 arm=1 hits=28 misses=2 swaps=1 cpu=21168 wall=19808 B=46915872 N=54954 other=34 peer_us=11705 plan=1733568 total=4916940 reps=16
+    ma888_test.go:139: MA888 cap=8 lane=post-scan r=3 arm=0 hits=0 misses=0 swaps=0 cpu=50740 wall=45361 B=93960344 N=55462 other=34 peer_us=13574 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=8 lane=post-scan r=4 arm=0 hits=0 misses=0 swaps=0 cpu=44026 wall=41393 B=94846448 N=64739 other=34 peer_us=12685 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=8 lane=post-scan r=4 arm=1 hits=28 misses=2 swaps=1 cpu=21431 wall=20546 B=47531544 N=64230 other=34 peer_us=12493 plan=1733568 total=4916940 reps=16
+    ma888_test.go:139: MA888 cap=8 lane=post-scan r=5 arm=1 hits=28 misses=2 swaps=1 cpu=27449 wall=25994 B=46888528 N=55485 other=34 peer_us=16997 plan=1733568 total=4916940 reps=16
+    ma888_test.go:139: MA888 cap=8 lane=post-scan r=5 arm=0 hits=0 misses=0 swaps=0 cpu=49278 wall=44368 B=93933048 N=55994 other=34 peer_us=13570 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=8 lane=post-scan r=6 arm=0 hits=0 misses=0 swaps=0 cpu=46245 wall=43286 B=94431624 N=64326 other=34 peer_us=12030 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=8 lane=post-scan r=6 arm=1 hits=28 misses=2 swaps=1 cpu=26875 wall=25214 B=47387056 N=63818 other=34 peer_us=13847 plan=1733568 total=4916940 reps=16
+=== RUN   TestMA888DF64MixedFormatSSTCachePressure/8/changing
+    ma888_test.go:139: MA888 cap=8 lane=changing r=0 arm=0 hits=0 misses=0 swaps=0 cpu=63398 wall=59191 B=124883752 N=53839 other=18 peer_us=11188 plan=0 total=3079926 reps=11
+    ma888_test.go:139: MA888 cap=8 lane=changing r=0 arm=1 hits=41 misses=5 swaps=2 cpu=23592 wall=22285 B=55997776 N=53097 other=18 peer_us=9730 plan=1725376 total=4805302 reps=11
+    ma888_test.go:139: MA888 cap=8 lane=changing r=1 arm=1 hits=41 misses=5 swaps=2 cpu=21529 wall=20237 B=50525248 N=39411 other=18 peer_us=6781 plan=1725376 total=4839088 reps=12
+    ma888_test.go:139: MA888 cap=8 lane=changing r=1 arm=0 hits=0 misses=0 swaps=0 cpu=59556 wall=54702 B=119411240 N=40153 other=18 peer_us=7104 plan=0 total=3113712 reps=12
+    ma888_test.go:139: MA888 cap=8 lane=changing r=2 arm=0 hits=0 misses=0 swaps=0 cpu=48594 wall=44752 B=113113504 N=21775 other=18 peer_us=2438 plan=0 total=3114756 reps=13
+    ma888_test.go:139: MA888 cap=8 lane=changing r=2 arm=1 hits=41 misses=5 swaps=2 cpu=17226 wall=15942 B=43686856 N=21031 other=18 peer_us=2636 plan=1725376 total=4840132 reps=13
+    ma888_test.go:139: MA888 cap=8 lane=changing r=3 arm=1 hits=41 misses=5 swaps=2 cpu=33864 wall=32446 B=44239920 N=23160 other=18 peer_us=5696 plan=1725376 total=4872874 reps=13
+    ma888_test.go:139: MA888 cap=8 lane=changing r=3 arm=0 hits=0 misses=0 swaps=0 cpu=50243 wall=46641 B=113394168 N=23902 other=18 peer_us=2579 plan=0 total=3147498 reps=13
+    ma888_test.go:139: MA888 cap=8 lane=changing r=4 arm=0 hits=0 misses=0 swaps=0 cpu=49982 wall=45628 B=113112992 N=21732 other=18 peer_us=2967 plan=0 total=3114756 reps=13
+    ma888_test.go:139: MA888 cap=8 lane=changing r=4 arm=1 hits=41 misses=5 swaps=2 cpu=20897 wall=19373 B=43956680 N=20989 other=18 peer_us=3450 plan=1725376 total=4840132 reps=13
+    ma888_test.go:139: MA888 cap=8 lane=changing r=5 arm=1 hits=41 misses=5 swaps=2 cpu=21328 wall=19728 B=44230296 N=23129 other=18 peer_us=3449 plan=1725376 total=4872874 reps=13
+    ma888_test.go:139: MA888 cap=8 lane=changing r=5 arm=0 hits=0 misses=0 swaps=0 cpu=55879 wall=50485 B=113114208 N=23870 other=18 peer_us=2926 plan=0 total=3147498 reps=13
+    ma888_test.go:139: MA888 cap=8 lane=changing r=6 arm=0 hits=0 misses=0 swaps=0 cpu=54154 wall=49995 B=119567360 N=35926 other=18 peer_us=6398 plan=0 total=3113712 reps=12
+    ma888_test.go:139: MA888 cap=8 lane=changing r=6 arm=1 hits=41 misses=5 swaps=2 cpu=23542 wall=22117 B=50140696 N=35182 other=18 peer_us=6976 plan=1725376 total=4839088 reps=12
+=== RUN   TestMA888DF64MixedFormatSSTCachePressure/8/other-only
+    ma888_test.go:139: MA888 cap=8 lane=other-only r=0 arm=0 hits=0 misses=0 swaps=0 cpu=28776 wall=26742 B=52237576 N=110917 other=64 peer_us=26706 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=8 lane=other-only r=0 arm=1 hits=0 misses=0 swaps=0 cpu=26285 wall=24986 B=52236648 N=110915 other=64 peer_us=24950 plan=1725376 total=4908748 reps=16
+    ma888_test.go:139: MA888 cap=8 lane=other-only r=1 arm=1 hits=0 misses=0 swaps=0 cpu=34109 wall=32602 B=49741744 N=107028 other=64 peer_us=32555 plan=1725376 total=4908748 reps=16
+    ma888_test.go:139: MA888 cap=8 lane=other-only r=1 arm=0 hits=0 misses=0 swaps=0 cpu=27538 wall=26054 B=49742672 N=107030 other=64 peer_us=26008 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=8 lane=other-only r=2 arm=0 hits=0 misses=0 swaps=0 cpu=27055 wall=25603 B=49385792 N=104638 other=64 peer_us=25560 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=8 lane=other-only r=2 arm=1 hits=0 misses=0 swaps=0 cpu=25355 wall=23537 B=49384848 N=104636 other=64 peer_us=23498 plan=1725376 total=4908748 reps=16
+    ma888_test.go:139: MA888 cap=8 lane=other-only r=3 arm=1 hits=0 misses=0 swaps=0 cpu=24712 wall=23407 B=49404784 N=103506 other=64 peer_us=23361 plan=1725376 total=4908748 reps=16
+    ma888_test.go:139: MA888 cap=8 lane=other-only r=3 arm=0 hits=0 misses=0 swaps=0 cpu=27014 wall=25537 B=49405712 N=103508 other=64 peer_us=25491 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=8 lane=other-only r=4 arm=0 hits=0 misses=0 swaps=0 cpu=25055 wall=23615 B=46132712 N=97102 other=64 peer_us=23569 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=8 lane=other-only r=4 arm=1 hits=0 misses=0 swaps=0 cpu=25609 wall=23558 B=46131784 N=97100 other=64 peer_us=23514 plan=1725376 total=4908748 reps=16
+    ma888_test.go:139: MA888 cap=8 lane=other-only r=5 arm=1 hits=0 misses=0 swaps=0 cpu=26964 wall=25466 B=49128392 N=104918 other=64 peer_us=25420 plan=1725376 total=4908748 reps=16
+    ma888_test.go:139: MA888 cap=8 lane=other-only r=5 arm=0 hits=0 misses=0 swaps=0 cpu=26723 wall=25299 B=49129304 N=104920 other=64 peer_us=25255 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=8 lane=other-only r=6 arm=0 hits=0 misses=0 swaps=0 cpu=27997 wall=26628 B=49922904 N=105690 other=64 peer_us=26587 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=8 lane=other-only r=6 arm=1 hits=0 misses=0 swaps=0 cpu=27294 wall=25859 B=49921976 N=105688 other=64 peer_us=25815 plan=1725376 total=4908748 reps=16
+=== RUN   TestMA888DF64MixedFormatSSTCachePressure/16/mixed
+    ma888_test.go:139: MA888 cap=16 lane=mixed r=0 arm=0 hits=0 misses=0 swaps=0 cpu=561089 wall=542461 B=94393392 N=78480 other=32 peer_us=190076 plan=0 total=7363292 reps=22
+    ma888_test.go:139: MA888 cap=16 lane=mixed r=0 arm=1 hits=11 misses=21 swaps=0 cpu=48473 wall=44692 B=80076936 N=78286 other=32 peer_us=18967 plan=3933944 total=11297236 reps=22
+    ma888_test.go:139: MA888 cap=16 lane=mixed r=1 arm=1 hits=11 misses=21 swaps=0 cpu=40813 wall=37708 B=76867288 N=68537 other=32 peer_us=15439 plan=3933944 total=11297236 reps=22
+    ma888_test.go:139: MA888 cap=16 lane=mixed r=1 arm=0 hits=0 misses=0 swaps=0 cpu=45808 wall=42329 B=91453296 N=68732 other=32 peer_us=13844 plan=0 total=7363292 reps=22
+    ma888_test.go:139: MA888 cap=16 lane=mixed r=2 arm=0 hits=0 misses=0 swaps=0 cpu=45525 wall=41579 B=88366624 N=62646 other=32 peer_us=11941 plan=0 total=7363292 reps=22
+    ma888_test.go:139: MA888 cap=16 lane=mixed r=2 arm=1 hits=11 misses=21 swaps=0 cpu=39985 wall=35980 B=72969912 N=62452 other=32 peer_us=14244 plan=3933944 total=11297236 reps=22
+    ma888_test.go:139: MA888 cap=16 lane=mixed r=3 arm=1 hits=11 misses=21 swaps=0 cpu=41386 wall=37537 B=73204096 N=62445 other=32 peer_us=14221 plan=3933944 total=11297236 reps=22
+    ma888_test.go:139: MA888 cap=16 lane=mixed r=3 arm=0 hits=0 misses=0 swaps=0 cpu=44963 wall=40746 B=88060312 N=62639 other=32 peer_us=12533 plan=0 total=7363292 reps=22
+    ma888_test.go:139: MA888 cap=16 lane=mixed r=4 arm=0 hits=0 misses=0 swaps=0 cpu=47773 wall=43235 B=87957680 N=62868 other=32 peer_us=13418 plan=0 total=7363292 reps=22
+    ma888_test.go:139: MA888 cap=16 lane=mixed r=4 arm=1 hits=11 misses=21 swaps=0 cpu=43234 wall=38765 B=73101320 N=62672 other=32 peer_us=14111 plan=3933944 total=11297236 reps=22
+    ma888_test.go:139: MA888 cap=16 lane=mixed r=5 arm=1 hits=11 misses=21 swaps=0 cpu=40572 wall=36515 B=73021912 N=62123 other=32 peer_us=13864 plan=3933944 total=11297236 reps=22
+    ma888_test.go:139: MA888 cap=16 lane=mixed r=5 arm=0 hits=0 misses=0 swaps=0 cpu=50218 wall=44041 B=87878112 N=62317 other=32 peer_us=17220 plan=0 total=7363292 reps=22
+    ma888_test.go:139: MA888 cap=16 lane=mixed r=6 arm=0 hits=0 misses=0 swaps=0 cpu=43987 wall=40373 B=87986928 N=62044 other=32 peer_us=13835 plan=0 total=7363292 reps=22
+    ma888_test.go:139: MA888 cap=16 lane=mixed r=6 arm=1 hits=11 misses=21 swaps=0 cpu=39735 wall=35840 B=72835816 N=61849 other=32 peer_us=12440 plan=3942600 total=11305892 reps=22
+=== RUN   TestMA888DF64MixedFormatSSTCachePressure/16/post-scan
+    ma888_test.go:139: MA888 cap=16 lane=post-scan r=0 arm=0 hits=0 misses=0 swaps=0 cpu=59620 wall=55159 B=100717120 N=78736 other=34 peer_us=21257 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=16 lane=post-scan r=0 arm=1 hits=30 misses=0 swaps=0 cpu=27069 wall=25515 B=50312296 N=78192 other=34 peer_us=17079 plan=3458944 total=6642316 reps=16
+    ma888_test.go:139: MA888 cap=16 lane=post-scan r=1 arm=1 hits=30 misses=0 swaps=0 cpu=24821 wall=23333 B=46950024 N=64003 other=34 peer_us=15112 plan=3458944 total=6642316 reps=16
+    ma888_test.go:139: MA888 cap=16 lane=post-scan r=1 arm=0 hits=0 misses=0 swaps=0 cpu=52142 wall=47849 B=97354752 N=64547 other=34 peer_us=16567 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=16 lane=post-scan r=2 arm=0 hits=0 misses=0 swaps=0 cpu=48570 wall=44361 B=94298632 N=64522 other=34 peer_us=13639 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=16 lane=post-scan r=2 arm=1 hits=30 misses=0 swaps=0 cpu=22889 wall=21369 B=43893824 N=63978 other=34 peer_us=13384 plan=3458944 total=6642316 reps=16
+    ma888_test.go:139: MA888 cap=16 lane=post-scan r=3 arm=1 hits=30 misses=0 swaps=0 cpu=27594 wall=27199 B=43555632 N=54918 other=34 peer_us=15747 plan=3458944 total=6642316 reps=16
+    ma888_test.go:139: MA888 cap=16 lane=post-scan r=3 arm=0 hits=0 misses=0 swaps=0 cpu=85913 wall=82162 B=93960360 N=55462 other=34 peer_us=18699 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=16 lane=post-scan r=4 arm=0 hits=0 misses=0 swaps=0 cpu=45192 wall=41522 B=94846448 N=64739 other=34 peer_us=12481 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=16 lane=post-scan r=4 arm=1 hits=30 misses=0 swaps=0 cpu=20833 wall=19528 B=44171304 N=64194 other=34 peer_us=12614 plan=3458944 total=6642316 reps=16
+    ma888_test.go:139: MA888 cap=16 lane=post-scan r=5 arm=1 hits=30 misses=0 swaps=0 cpu=55185 wall=54384 B=43528304 N=55449 other=34 peer_us=37674 plan=3458944 total=6642316 reps=16
+    ma888_test.go:139: MA888 cap=16 lane=post-scan r=5 arm=0 hits=0 misses=0 swaps=0 cpu=48371 wall=43006 B=93933000 N=55993 other=34 peer_us=12454 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=16 lane=post-scan r=6 arm=0 hits=0 misses=0 swaps=0 cpu=44530 wall=41573 B=94701944 N=64327 other=34 peer_us=12389 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=16 lane=post-scan r=6 arm=1 hits=30 misses=0 swaps=0 cpu=20774 wall=19468 B=44026800 N=63782 other=34 peer_us=12540 plan=3458944 total=6642316 reps=16
+=== RUN   TestMA888DF64MixedFormatSSTCachePressure/16/changing
+    ma888_test.go:139: MA888 cap=16 lane=changing r=0 arm=0 hits=0 misses=0 swaps=0 cpu=67421 wall=62579 B=125424424 N=53841 other=18 peer_us=12413 plan=0 total=3079926 reps=11
+    ma888_test.go:139: MA888 cap=16 lane=changing r=0 arm=1 hits=46 misses=0 swaps=0 cpu=20615 wall=19463 B=47867536 N=53008 other=18 peer_us=10094 plan=3458944 total=6538870 reps=11
+    ma888_test.go:139: MA888 cap=16 lane=changing r=1 arm=1 hits=46 misses=0 swaps=0 cpu=17713 wall=16483 B=41854320 N=39320 other=18 peer_us=6537 plan=3458944 total=6572656 reps=12
+    ma888_test.go:139: MA888 cap=16 lane=changing r=1 arm=0 hits=0 misses=0 swaps=0 cpu=62297 wall=56399 B=119411224 N=40153 other=18 peer_us=7646 plan=0 total=3113712 reps=12
+    ma888_test.go:139: MA888 cap=16 lane=changing r=2 arm=0 hits=0 misses=0 swaps=0 cpu=48376 wall=45076 B=112572848 N=21773 other=18 peer_us=3267 plan=0 total=3114756 reps=13
+    ma888_test.go:139: MA888 cap=16 lane=changing r=2 arm=1 hits=46 misses=0 swaps=0 cpu=11994 wall=11721 B=35288328 N=20942 other=18 peer_us=2162 plan=3458944 total=6573700 reps=13
+    ma888_test.go:139: MA888 cap=16 lane=changing r=3 arm=1 hits=46 misses=0 swaps=0 cpu=12923 wall=11697 B=35839344 N=23070 other=18 peer_us=2362 plan=3458944 total=6606442 reps=13
+    ma888_test.go:139: MA888 cap=16 lane=changing r=3 arm=0 hits=0 misses=0 swaps=0 cpu=50120 wall=48022 B=113394184 N=23902 other=18 peer_us=3416 plan=0 total=3147498 reps=13
+    ma888_test.go:139: MA888 cap=16 lane=changing r=4 arm=0 hits=0 misses=0 swaps=0 cpu=333751 wall=319670 B=113113008 N=21732 other=18 peer_us=30787 plan=0 total=3114756 reps=13
+    ma888_test.go:139: MA888 cap=16 lane=changing r=4 arm=1 hits=46 misses=0 swaps=0 cpu=13931 wall=12672 B=35287816 N=20899 other=18 peer_us=2830 plan=3458944 total=6573700 reps=13
+    ma888_test.go:139: MA888 cap=16 lane=changing r=5 arm=1 hits=46 misses=0 swaps=0 cpu=13190 wall=12944 B=35829688 N=23039 other=18 peer_us=2932 plan=3458944 total=6606442 reps=13
+    ma888_test.go:139: MA888 cap=16 lane=changing r=5 arm=0 hits=0 misses=0 swaps=0 cpu=55304 wall=50878 B=113114224 N=23870 other=18 peer_us=3174 plan=0 total=3147498 reps=13
+    ma888_test.go:139: MA888 cap=16 lane=changing r=6 arm=0 hits=0 misses=0 swaps=0 cpu=56299 wall=51695 B=119297008 N=35925 other=18 peer_us=6821 plan=0 total=3113712 reps=12
+    ma888_test.go:139: MA888 cap=16 lane=changing r=6 arm=1 hits=46 misses=0 swaps=0 cpu=20163 wall=18685 B=42010456 N=35093 other=18 peer_us=6777 plan=3458944 total=6572656 reps=12
+=== RUN   TestMA888DF64MixedFormatSSTCachePressure/16/other-only
+    ma888_test.go:139: MA888 cap=16 lane=other-only r=0 arm=0 hits=0 misses=0 swaps=0 cpu=28649 wall=27155 B=52237576 N=110917 other=64 peer_us=27114 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=16 lane=other-only r=0 arm=1 hits=0 misses=0 swaps=0 cpu=29322 wall=27793 B=52236648 N=110915 other=64 peer_us=27749 plan=3458944 total=6642316 reps=16
+    ma888_test.go:139: MA888 cap=16 lane=other-only r=1 arm=1 hits=0 misses=0 swaps=0 cpu=28025 wall=26527 B=49741744 N=107028 other=64 peer_us=26482 plan=3458944 total=6642316 reps=16
+    ma888_test.go:139: MA888 cap=16 lane=other-only r=1 arm=0 hits=0 misses=0 swaps=0 cpu=26825 wall=25382 B=49742672 N=107030 other=64 peer_us=25340 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=16 lane=other-only r=2 arm=0 hits=0 misses=0 swaps=0 cpu=24793 wall=23453 B=49385776 N=104638 other=64 peer_us=23414 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=16 lane=other-only r=2 arm=1 hits=0 misses=0 swaps=0 cpu=24956 wall=23620 B=49384864 N=104636 other=64 peer_us=23576 plan=3458944 total=6642316 reps=16
+    ma888_test.go:139: MA888 cap=16 lane=other-only r=3 arm=1 hits=0 misses=0 swaps=0 cpu=25140 wall=23833 B=49404832 N=103507 other=64 peer_us=23797 plan=3458944 total=6642316 reps=16
+    ma888_test.go:139: MA888 cap=16 lane=other-only r=3 arm=0 hits=0 misses=0 swaps=0 cpu=24630 wall=23346 B=49405712 N=103508 other=64 peer_us=23305 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=16 lane=other-only r=4 arm=0 hits=0 misses=0 swaps=0 cpu=22289 wall=20952 B=46132712 N=97102 other=64 peer_us=20914 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=16 lane=other-only r=4 arm=1 hits=0 misses=0 swaps=0 cpu=21629 wall=21326 B=46131784 N=97100 other=64 peer_us=21283 plan=3458944 total=6642316 reps=16
+    ma888_test.go:139: MA888 cap=16 lane=other-only r=5 arm=1 hits=0 misses=0 swaps=0 cpu=23035 wall=22712 B=49128376 N=104918 other=64 peer_us=22677 plan=3458944 total=6642316 reps=16
+    ma888_test.go:139: MA888 cap=16 lane=other-only r=5 arm=0 hits=0 misses=0 swaps=0 cpu=25030 wall=23624 B=49129304 N=104920 other=64 peer_us=23584 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=16 lane=other-only r=6 arm=0 hits=0 misses=0 swaps=0 cpu=25413 wall=23620 B=49922920 N=105690 other=64 peer_us=23578 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=16 lane=other-only r=6 arm=1 hits=0 misses=0 swaps=0 cpu=24789 wall=23490 B=49921976 N=105688 other=64 peer_us=23453 plan=3458944 total=6642316 reps=16
+=== RUN   TestMA888DF64MixedFormatSSTCachePressure/96/mixed
+    ma888_test.go:139: MA888 cap=96 lane=mixed r=0 arm=0 hits=0 misses=0 swaps=0 cpu=49399 wall=45673 B=94932960 N=78478 other=32 peer_us=17040 plan=0 total=7363292 reps=22
+    ma888_test.go:139: MA888 cap=96 lane=mixed r=0 arm=1 hits=26 misses=6 swaps=0 cpu=34569 wall=33180 B=66426144 N=77998 other=32 peer_us=17764 plan=8258064 total=15621356 reps=22
+    ma888_test.go:139: MA888 cap=96 lane=mixed r=1 arm=1 hits=26 misses=6 swaps=0 cpu=30862 wall=29510 B=64027696 N=68254 other=32 peer_us=14103 plan=8258064 total=15621356 reps=22
+    ma888_test.go:139: MA888 cap=96 lane=mixed r=1 arm=0 hits=0 misses=0 swaps=0 cpu=46396 wall=42672 B=91723440 N=68731 other=32 peer_us=14029 plan=0 total=7363292 reps=22
+    ma888_test.go:139: MA888 cap=96 lane=mixed r=2 arm=0 hits=0 misses=0 swaps=0 cpu=46160 wall=42170 B=88096288 N=62645 other=32 peer_us=13482 plan=0 total=7363292 reps=22
+    ma888_test.go:139: MA888 cap=96 lane=mixed r=2 arm=1 hits=26 misses=6 swaps=0 cpu=32672 wall=31296 B=60129984 N=62165 other=32 peer_us=13616 plan=8258064 total=15621356 reps=22
+    ma888_test.go:139: MA888 cap=96 lane=mixed r=3 arm=1 hits=26 misses=6 swaps=0 cpu=30517 wall=29156 B=60094184 N=62161 other=32 peer_us=12496 plan=8258064 total=15621356 reps=22
+    ma888_test.go:139: MA888 cap=96 lane=mixed r=3 arm=0 hits=0 misses=0 swaps=0 cpu=46106 wall=41952 B=88060312 N=62639 other=32 peer_us=12734 plan=0 total=7363292 reps=22
+    ma888_test.go:139: MA888 cap=96 lane=mixed r=4 arm=0 hits=0 misses=0 swaps=0 cpu=42158 wall=38892 B=87957504 N=62866 other=32 peer_us=12172 plan=0 total=7363292 reps=22
+    ma888_test.go:139: MA888 cap=96 lane=mixed r=4 arm=1 hits=26 misses=6 swaps=0 cpu=28212 wall=26385 B=60261712 N=62389 other=32 peer_us=11892 plan=8258064 total=15621356 reps=22
+    ma888_test.go:139: MA888 cap=96 lane=mixed r=5 arm=1 hits=26 misses=6 swaps=0 cpu=30129 wall=28663 B=60182176 N=61838 other=32 peer_us=12643 plan=8258064 total=15621356 reps=22
+    ma888_test.go:139: MA888 cap=96 lane=mixed r=5 arm=0 hits=0 misses=0 swaps=0 cpu=51620 wall=46593 B=88418784 N=62319 other=32 peer_us=17319 plan=0 total=7363292 reps=22
+    ma888_test.go:139: MA888 cap=96 lane=mixed r=6 arm=0 hits=0 misses=0 swaps=0 cpu=49395 wall=44582 B=87716576 N=62043 other=32 peer_us=14843 plan=0 total=7363292 reps=22
+    ma888_test.go:139: MA888 cap=96 lane=mixed r=6 arm=1 hits=26 misses=6 swaps=0 cpu=37507 wall=34567 B=59750480 N=61565 other=32 peer_us=12654 plan=8258064 total=15621356 reps=22
+=== RUN   TestMA888DF64MixedFormatSSTCachePressure/96/post-scan
+    ma888_test.go:139: MA888 cap=96 lane=post-scan r=0 arm=0 hits=0 misses=0 swaps=0 cpu=56260 wall=51006 B=100987440 N=78737 other=34 peer_us=17621 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=96 lane=post-scan r=0 arm=1 hits=30 misses=0 swaps=0 cpu=27444 wall=25383 B=50312296 N=78192 other=34 peer_us=17599 plan=3458944 total=6642316 reps=16
+    ma888_test.go:139: MA888 cap=96 lane=post-scan r=1 arm=1 hits=30 misses=0 swaps=0 cpu=24248 wall=22742 B=46950024 N=64003 other=34 peer_us=14538 plan=3458944 total=6642316 reps=16
+    ma888_test.go:139: MA888 cap=96 lane=post-scan r=1 arm=0 hits=0 misses=0 swaps=0 cpu=55959 wall=49341 B=97354736 N=64547 other=34 peer_us=16213 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=96 lane=post-scan r=2 arm=0 hits=0 misses=0 swaps=0 cpu=51697 wall=46039 B=94298616 N=64522 other=34 peer_us=13302 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=96 lane=post-scan r=2 arm=1 hits=30 misses=0 swaps=0 cpu=22557 wall=21092 B=43893824 N=63978 other=34 peer_us=12843 plan=3458944 total=6642316 reps=16
+    ma888_test.go:139: MA888 cap=96 lane=post-scan r=3 arm=1 hits=30 misses=0 swaps=0 cpu=20374 wall=19905 B=43555632 N=54918 other=34 peer_us=12241 plan=3458944 total=6642316 reps=16
+    ma888_test.go:139: MA888 cap=96 lane=post-scan r=3 arm=0 hits=0 misses=0 swaps=0 cpu=52482 wall=46595 B=93960344 N=55462 other=34 peer_us=13283 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=96 lane=post-scan r=4 arm=0 hits=0 misses=0 swaps=0 cpu=48379 wall=44204 B=95116784 N=64740 other=34 peer_us=13418 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=96 lane=post-scan r=4 arm=1 hits=30 misses=0 swaps=0 cpu=19411 wall=18187 B=44171304 N=64194 other=34 peer_us=11825 plan=3458944 total=6642316 reps=16
+    ma888_test.go:139: MA888 cap=96 lane=post-scan r=5 arm=1 hits=30 misses=0 swaps=0 cpu=18326 wall=18017 B=43528304 N=55449 other=34 peer_us=11582 plan=3458944 total=6642316 reps=16
+    ma888_test.go:139: MA888 cap=96 lane=post-scan r=5 arm=0 hits=0 misses=0 swaps=0 cpu=531964 wall=483546 B=93933016 N=55993 other=34 peer_us=205350 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=96 lane=post-scan r=6 arm=0 hits=0 misses=0 swaps=0 cpu=49937 wall=45981 B=94701944 N=64327 other=34 peer_us=14157 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=96 lane=post-scan r=6 arm=1 hits=30 misses=0 swaps=0 cpu=19869 wall=18596 B=44026800 N=63782 other=34 peer_us=11882 plan=3458944 total=6642316 reps=16
+=== RUN   TestMA888DF64MixedFormatSSTCachePressure/96/changing
+    ma888_test.go:139: MA888 cap=96 lane=changing r=0 arm=0 hits=0 misses=0 swaps=0 cpu=59967 wall=56454 B=125154088 N=53840 other=18 peer_us=10638 plan=0 total=3079926 reps=11
+    ma888_test.go:139: MA888 cap=96 lane=changing r=0 arm=1 hits=46 misses=0 swaps=0 cpu=20709 wall=19427 B=47597200 N=53007 other=18 peer_us=10186 plan=3458944 total=6538870 reps=11
+    ma888_test.go:139: MA888 cap=96 lane=changing r=1 arm=1 hits=46 misses=0 swaps=0 cpu=18223 wall=16918 B=42124656 N=39321 other=18 peer_us=7302 plan=3458944 total=6572656 reps=12
+    ma888_test.go:139: MA888 cap=96 lane=changing r=1 arm=0 hits=0 misses=0 swaps=0 cpu=60045 wall=55025 B=119681576 N=40154 other=18 peer_us=6462 plan=0 total=3113712 reps=12
+    ma888_test.go:139: MA888 cap=96 lane=changing r=2 arm=0 hits=0 misses=0 swaps=0 cpu=49403 wall=46078 B=113113520 N=21775 other=18 peer_us=2638 plan=0 total=3114756 reps=13
+    ma888_test.go:139: MA888 cap=96 lane=changing r=2 arm=1 hits=46 misses=0 swaps=0 cpu=12094 wall=11861 B=35288328 N=20942 other=18 peer_us=2289 plan=3458944 total=6573700 reps=13
+    ma888_test.go:139: MA888 cap=96 lane=changing r=3 arm=1 hits=46 misses=0 swaps=0 cpu=14636 wall=13400 B=35569008 N=23069 other=18 peer_us=3107 plan=3458944 total=6606442 reps=13
+    ma888_test.go:139: MA888 cap=96 lane=changing r=3 arm=0 hits=0 misses=0 swaps=0 cpu=51039 wall=49295 B=113123848 N=23901 other=18 peer_us=2968 plan=0 total=3147498 reps=13
+    ma888_test.go:139: MA888 cap=96 lane=changing r=4 arm=0 hits=0 misses=0 swaps=0 cpu=49654 wall=46365 B=113113008 N=21732 other=18 peer_us=2827 plan=0 total=3114756 reps=13
+    ma888_test.go:139: MA888 cap=96 lane=changing r=4 arm=1 hits=46 misses=0 swaps=0 cpu=16693 wall=16224 B=35287928 N=20900 other=18 peer_us=2808 plan=3458944 total=6573700 reps=13
+    ma888_test.go:139: MA888 cap=96 lane=changing r=5 arm=1 hits=46 misses=0 swaps=0 cpu=13995 wall=12743 B=35559352 N=23038 other=18 peer_us=2495 plan=3458944 total=6606442 reps=13
+    ma888_test.go:139: MA888 cap=96 lane=changing r=5 arm=0 hits=0 misses=0 swaps=0 cpu=56721 wall=52374 B=113114224 N=23870 other=18 peer_us=3011 plan=0 total=3147498 reps=13
+    ma888_test.go:139: MA888 cap=96 lane=changing r=6 arm=0 hits=0 misses=0 swaps=0 cpu=53344 wall=49909 B=119567328 N=35926 other=18 peer_us=6139 plan=0 total=3113712 reps=12
+    ma888_test.go:139: MA888 cap=96 lane=changing r=6 arm=1 hits=46 misses=0 swaps=0 cpu=17049 wall=15740 B=41740120 N=35092 other=18 peer_us=6278 plan=3458944 total=6572656 reps=12
+=== RUN   TestMA888DF64MixedFormatSSTCachePressure/96/other-only
+    ma888_test.go:139: MA888 cap=96 lane=other-only r=0 arm=0 hits=0 misses=0 swaps=0 cpu=29185 wall=27675 B=52237576 N=110917 other=64 peer_us=27632 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=96 lane=other-only r=0 arm=1 hits=0 misses=0 swaps=0 cpu=28905 wall=27576 B=52236760 N=110916 other=64 peer_us=27530 plan=3458944 total=6642316 reps=16
+    ma888_test.go:139: MA888 cap=96 lane=other-only r=1 arm=1 hits=0 misses=0 swaps=0 cpu=26240 wall=24911 B=49741760 N=107028 other=64 peer_us=24876 plan=3458944 total=6642316 reps=16
+    ma888_test.go:139: MA888 cap=96 lane=other-only r=1 arm=0 hits=0 misses=0 swaps=0 cpu=25448 wall=24136 B=49742672 N=107030 other=64 peer_us=24094 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=96 lane=other-only r=2 arm=0 hits=0 misses=0 swaps=0 cpu=25131 wall=23803 B=49385888 N=104639 other=64 peer_us=23762 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=96 lane=other-only r=2 arm=1 hits=0 misses=0 swaps=0 cpu=27137 wall=25171 B=49384848 N=104636 other=64 peer_us=25128 plan=3458944 total=6642316 reps=16
+    ma888_test.go:139: MA888 cap=96 lane=other-only r=3 arm=1 hits=0 misses=0 swaps=0 cpu=26272 wall=24421 B=49404784 N=103506 other=64 peer_us=24383 plan=3458944 total=6642316 reps=16
+    ma888_test.go:139: MA888 cap=96 lane=other-only r=3 arm=0 hits=0 misses=0 swaps=0 cpu=26787 wall=25470 B=49405712 N=103508 other=64 peer_us=25427 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=96 lane=other-only r=4 arm=0 hits=0 misses=0 swaps=0 cpu=22953 wall=21629 B=46132712 N=97102 other=64 peer_us=21590 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=96 lane=other-only r=4 arm=1 hits=0 misses=0 swaps=0 cpu=23464 wall=23137 B=46131784 N=97100 other=64 peer_us=23095 plan=3458944 total=6642316 reps=16
+    ma888_test.go:139: MA888 cap=96 lane=other-only r=5 arm=1 hits=0 misses=0 swaps=0 cpu=25568 wall=25234 B=49128392 N=104918 other=64 peer_us=25194 plan=3458944 total=6642316 reps=16
+    ma888_test.go:139: MA888 cap=96 lane=other-only r=5 arm=0 hits=0 misses=0 swaps=0 cpu=25170 wall=23340 B=49129304 N=104920 other=64 peer_us=23302 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=96 lane=other-only r=6 arm=0 hits=0 misses=0 swaps=0 cpu=26482 wall=25092 B=49922904 N=105690 other=64 peer_us=25054 plan=0 total=3183372 reps=16
+    ma888_test.go:139: MA888 cap=96 lane=other-only r=6 arm=1 hits=0 misses=0 swaps=0 cpu=24944 wall=23664 B=49921976 N=105688 other=64 peer_us=23628 plan=3458944 total=6642316 reps=16
+--- PASS: TestMA888DF64MixedFormatSSTCachePressure (14.38s)
+    --- PASS: TestMA888DF64MixedFormatSSTCachePressure/8/mixed (0.79s)
+    --- PASS: TestMA888DF64MixedFormatSSTCachePressure/8/post-scan (1.03s)
+    --- PASS: TestMA888DF64MixedFormatSSTCachePressure/8/changing (0.72s)
+    --- PASS: TestMA888DF64MixedFormatSSTCachePressure/8/other-only (0.58s)
+    --- PASS: TestMA888DF64MixedFormatSSTCachePressure/16/mixed (1.25s)
+    --- PASS: TestMA888DF64MixedFormatSSTCachePressure/16/post-scan (0.75s)
+    --- PASS: TestMA888DF64MixedFormatSSTCachePressure/16/changing (0.93s)
+    --- PASS: TestMA888DF64MixedFormatSSTCachePressure/16/other-only (0.54s)
+    --- PASS: TestMA888DF64MixedFormatSSTCachePressure/96/mixed (0.71s)
+    --- PASS: TestMA888DF64MixedFormatSSTCachePressure/96/post-scan (1.11s)
+    --- PASS: TestMA888DF64MixedFormatSSTCachePressure/96/changing (0.65s)
+    --- PASS: TestMA888DF64MixedFormatSSTCachePressure/96/other-only (0.54s)
+PASS
+ok  	zeros3	14.391s

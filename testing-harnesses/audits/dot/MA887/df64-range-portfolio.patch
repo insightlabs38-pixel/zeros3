@@ -1,0 +1,312 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -74287,18 +74287,20 @@
+ // to the HTTP handler a verified piece at a time. Closing it cancels the
+ // producer, which stops at its next write.
+ type repStreamReader struct {
+-	ch     chan []byte
+-	done   chan struct{}
+-	cancel atomic.Bool
+-	err    error
+-	src    *storeRepSource
++	ch       chan []byte
++	done     chan struct{}
++	cancel   atomic.Bool
++	err      error
++	src      *storeRepSource
++	expected int64 // zero means unknown; controls capacity, never proof or emission
+ }
+ 
+ // repChanWriter batches the decoder's small writes into pieces of up to
+ // repStreamPiece bytes before handing them to the consumer.
+ type repChanWriter struct {
+-	r   *repStreamReader
+-	buf []byte
++	r    *repStreamReader
++	buf  []byte
++	sent int64
+ }
+ 
+ const repStreamPiece = 256 << 10
+@@ -74310,12 +74312,22 @@
+ 	n := len(p)
+ 	for len(p) > 0 {
+ 		if w.buf == nil {
+-			w.buf = make([]byte, 0, repStreamPiece)
++			capacity := repStreamPiece
++			if left := w.r.expected - w.sent; left > 0 && left < repStreamPiece && int64(len(p)) <= left {
++				capacity = int(left)
++			}
++			w.buf = make([]byte, 0, capacity)
++		} else if cap(w.buf) < repStreamPiece && len(p) > cap(w.buf)-len(w.buf) {
++			// Even when a caller's size hint proves too small, preserve
++			// the original full-piece flush boundary and proof timing.
++			old := w.buf
++			w.buf = make([]byte, len(old), repStreamPiece)
++			copy(w.buf, old)
+ 		}
+ 		c := copy(w.buf[len(w.buf):cap(w.buf)], p)
+ 		w.buf = w.buf[:len(w.buf)+c]
+ 		p = p[c:]
+-		if len(w.buf) == cap(w.buf) {
++		if len(w.buf) == repStreamPiece {
+ 			if err := w.flush(); err != nil {
+ 				return 0, err
+ 			}
+@@ -74332,6 +74344,7 @@
+ 	w.buf = nil
+ 	select {
+ 	case w.r.ch <- piece:
++		w.sent += int64(len(piece))
+ 		return nil
+ 	case <-w.r.done:
+ 		return errRepCanceled
+@@ -74340,7 +74353,11 @@
+ 
+ // startRepStream runs produce(w) on a goroutine and streams its writes.
+ func startRepStream(src *storeRepSource, produce func(w io.Writer) error) *repStreamReader {
+-	r := &repStreamReader{ch: make(chan []byte, 4), done: make(chan struct{}), src: src}
++	return startRepStreamSized(src, produce, 0)
++}
++
++func startRepStreamSized(src *storeRepSource, produce func(w io.Writer) error, expected int64) *repStreamReader {
++	r := &repStreamReader{ch: make(chan []byte, 4), done: make(chan struct{}), src: src, expected: expected}
+ 	go func() {
+ 		defer close(r.ch)
+ 		w := &repChanWriter{r: r}
+@@ -74645,7 +74662,13 @@
+ 	}
+ 	inner := produce
+ 	produce = func(w io.Writer) error { defer done(); return inner(w) }
+-	rd := startRepStream(src, produce)
++	// Prefer the existing batching policy for whole or large reads.
++	// A short verified range can allocate only its expected output.
++	hint := int64(0)
++	if n := rng.end - rng.start + 1; !whole && n > 0 && n < repStreamPiece {
++		hint = n
++	}
++	rd := startRepStreamSized(src, produce, hint)
+ 	first, err := rd.next()
+ 	if err != nil && err != io.EOF {
+ 		rd.close()
+@@ -102757,7 +102780,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "69b33a4fc39cf78927640b758087524f234df64bbb3d93fadf8280702dd41453"
++const rgProducerSource = "267f9f57535130059e0ee13ceb8e0edab4ce2982d17dc063ea69a64d0048fec4"
+ 
+ // END rgProducerSource
+ 
+@@ -131375,6 +131398,12 @@
+ 	if err != nil {
+ 		return st, err
+ 	}
++	return repSSdecodeParsedRange(w, rec, get, off, n, lim)
++}
++
++func repSSdecodeParsedRange(w io.Writer, rec *repSSRecipe, get repSSGetter, off, n int64, lim repSSLimits) (repSSRangeStats, error) {
++	var st repSSRangeStats
++	lim = lim.norm()
+ 	if off < 0 || off > rec.Size {
+ 		return st, repSSErrLimit
+ 	}
+@@ -132517,8 +132546,17 @@
+ // ParseRecipe parses and bounds-checks a serialized recipe (head and digests). It
+ // allocates nothing from a declared count beyond what the remaining bytes could hold.
+ func repSSParseRecipe(b []byte, lim repSSLimits) (*repSSRecipe, error) {
++	return repSSParseRecipeParts(b, nil, lim)
++}
++
++// A stored native object already holds the digest roster separately. When
++// members is non-nil, parse only the immutable head, while charging the same
++// wire byte limit and checking the same roster count.
++func repSSParseRecipeParts(b []byte, members []repMember, lim repSSLimits) (*repSSRecipe, error) {
++	wireLen := len(b) + 32*len(members)
++
+ 	lim = lim.norm()
+-	if int64(len(b)) > lim.MaxRecipe {
++	if int64(wireLen) > lim.MaxRecipe {
+ 		return nil, repSSErrLimit
+ 	}
+ 	if len(b) < 2 || b[0] != repSSrecipeVersion && b[0] != repSSrecipeVersionHard {
+@@ -132574,7 +132612,7 @@
+ 			}
+ 		}
+ 		if bl.Trailer[0] == repSSCompSnappy {
+-			n := r.uv(uint64(len(b)) + 3)
++			n := r.uv(uint64(wireLen) + 3)
+ 			if n < 3 {
+ 				bl.Pred = uint8(n) + 1
+ 			} else {
+@@ -132625,6 +132663,16 @@
+ 		return nil, repSSrecipeErr("blocks (%d) and tail (%d) do not add up to the size %d", totalSize, rec.TailLen, rec.Size)
+ 	}
+ 	n := rec.members()
++	if members != nil {
++		if r.pos != len(b) || len(members) != n {
++			return nil, repSSErrLimit
++		}
++		rec.Digests = make([]repSSID, n)
++		for i := range members {
++			rec.Digests[i] = members[i].SHA
++		}
++		return rec, nil
++	}
+ 	if uint64(len(b)-r.pos) != 32*uint64(n) {
+ 		return nil, repSSrecipeErr("%d digest bytes, expected %d", len(b)-r.pos, 32*n)
+ 	}
+@@ -134566,6 +134614,10 @@
+ 	if err != nil {
+ 		return err
+ 	}
++	return repPQcomponentsParsed(rec, get, emit)
++}
++
++func repPQcomponentsParsed(rec *repPQRecipe, get repPQGetter, emit func(repPQID)) error {
+ 	for ci := range rec.Cols {
+ 		for _, st := range []*repPQstreamRef{&rec.Cols[ci].V, &rec.Cols[ci].L} {
+ 			for _, nr := range st.nodes {
+@@ -138839,24 +138891,31 @@
+ 
+ // Port source: zeros3-z3/repz3/kinds/parquet.go
+ func repSCparquetRecipe(c *repCall) ([]byte, error) {
++	raw, _, err := repSCparseParquetRecipe(c)
++	return raw, err
++}
++
++// repSCparseParquetRecipe assembles and validates the existing native member
++// table once. Its parsed view is private to this operation.
++func repSCparseParquetRecipe(c *repCall) ([]byte, *repPQRecipe, error) {
+ 	if len(c.Rep.Members) > 1<<18 || len(c.Rep.Recipe) > 16<<20 {
+-		return nil, errRepLimit
++		return nil, nil, errRepLimit
+ 	}
+ 	rec := append([]byte(nil), c.Rep.Recipe...)
+ 	for i := range c.Rep.Members {
+ 		if c.Rep.Members[i].Role != repStored {
+-			return nil, fmt.Errorf("%w: Parquet member %d is not a stored component", errRepCorrupt, i)
++			return nil, nil, fmt.Errorf("%w: Parquet member %d is not a stored component", errRepCorrupt, i)
+ 		}
+ 		rec = append(rec, c.Rep.Members[i].SHA[:]...)
+ 	}
+ 	parsed, err := repPQParseRecipe(rec, repStructuredParquetLimits())
+ 	if err != nil {
+-		return nil, err
++		return nil, nil, err
+ 	}
+ 	if parsed.Size != c.Rep.Size {
+-		return nil, errRepCorrupt
++		return nil, nil, errRepCorrupt
+ 	}
+-	return rec, nil
++	return rec, parsed, nil
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/parquet.go
+@@ -138871,11 +138930,11 @@
+ // Port source: zeros3-z3/repz3/kinds/parquet.go
+ // Expand names the leaf groups (the members are listed; the groups are only in the nodes).
+ func (repSCparquetDecoder) Expand(c *repCall, emit func([32]byte)) error {
+-	rec, err := repSCparquetRecipe(c)
++	_, rec, err := repSCparseParquetRecipe(c)
+ 	if err != nil {
+ 		return err
+ 	}
+-	return repPQComponents(rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, repStructuredParquetLimits(), func(id repPQID) { emit(id) })
++	return repPQcomponentsParsed(rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, func(id repPQID) { emit(id) })
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/parquet.go
+@@ -138894,11 +138953,11 @@
+ 	if c.Rep.Kind != repKindParquet {
+ 		return repPQRangeStats{}, errors.New("kinds: not a Parquet representation")
+ 	}
+-	rec, err := repSCparquetRecipe(c)
++	_, parsed, err := repSCparseParquetRecipe(c)
+ 	if err != nil {
+ 		return repPQRangeStats{}, err
+ 	}
+-	return repPQDecodeRange(w, rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredParquetLimits())
++	return repPQdecodeRange(w, parsed, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredParquetLimits())
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/sst.go
+@@ -138906,24 +138965,31 @@
+ 
+ // Port source: zeros3-z3/repz3/kinds/sst.go
+ func repSCsstRecipe(c *repCall) ([]byte, error) {
++	b, _, err := repSCparseSSTRecipe(c)
++	return b, err
++}
++
++// The decoded native recipe has already passed the same member and size
++// checks. Keep it only for the current operation.
++func repSCparseSSTRecipe(c *repCall) ([]byte, *repSSRecipe, error) {
+ 	if len(c.Rep.Members) > 1<<18 || len(c.Rep.Recipe) > 16<<20 {
+-		return nil, errRepLimit
++		return nil, nil, errRepLimit
+ 	}
+ 	rec := append([]byte(nil), c.Rep.Recipe...)
+ 	for i := range c.Rep.Members {
+ 		if c.Rep.Members[i].Role != repStored {
+-			return nil, fmt.Errorf("%w: SST member %d is not a stored component", errRepCorrupt, i)
++			return nil, nil, fmt.Errorf("%w: SST member %d is not a stored component", errRepCorrupt, i)
+ 		}
+ 		rec = append(rec, c.Rep.Members[i].SHA[:]...)
+ 	}
+ 	parsed, err := repSSParseRecipe(rec, repStructuredSSTLimits())
+ 	if err != nil {
+-		return nil, err
++		return nil, nil, err
+ 	}
+ 	if parsed.Size != c.Rep.Size {
+-		return nil, errRepCorrupt
++		return nil, nil, errRepCorrupt
+ 	}
+-	return rec, nil
++	return rec, parsed, nil
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/sst.go
+@@ -138952,15 +139018,38 @@
+ 	if c.Rep.Kind != repKindSST {
+ 		return nil, repSSRangeStats{}, errors.New("kinds: not an SST representation")
+ 	}
+-	rec, err := repSCsstRecipe(c)
++	parsed, err := repSCparseSSTRangeRecipe(c)
+ 	if err != nil {
+ 		return nil, repSSRangeStats{}, err
+ 	}
+ 	var out bytes.Buffer
+-	st, err := repSSDecodeRange(&out, rec, func(id repSSID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredSSTLimits())
++	st, err := repSSdecodeParsedRange(&out, parsed, func(id repSSID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredSSTLimits())
+ 	return out.Bytes(), st, err
+ }
+ 
++func repSCparseSSTRangeRecipe(c *repCall) (*repSSRecipe, error) {
++	head, members := c.Rep.Recipe, c.Rep.Members
++	if len(members) > 0 && len(members) <= 1<<18 && len(head) <= 16<<20 {
++		stored := true
++		for i := range members {
++			if members[i].Role != repStored {
++				stored = false
++				break
++			}
++		}
++		if stored {
++			parsed, err := repSSParseRecipeParts(head, members, repStructuredSSTLimits())
++			if err == nil && parsed.Size == c.Rep.Size {
++				return parsed, nil
++			}
++		}
++	}
++	// Preserve the serialized parser's exact compatibility and failures for
++	// any input not eligible for the split representation.
++	_, parsed, err := repSCparseSSTRecipe(c)
++	return parsed, err
++}
++
+ // Structured policy bounds stored components, metadata and per-page scratch.
+ func repStructuredSSTLimits() repSSLimits {
+ 	return repSSLimits{MaxBlocks: 65536, MaxBlockBytes: 16 << 20, MaxDecoded: 16 << 20, MaxEntries: 262144, MaxMeta: 16 << 20, MaxTail: 16 << 20, MaxRecordBytes: 1 << 20, MaxRecipe: 16 << 20}

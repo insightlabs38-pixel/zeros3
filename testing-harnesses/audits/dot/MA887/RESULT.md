@@ -1,0 +1,6 @@
+# MA887: optional tested DF64 portfolio for short, Parquet and SST ranges
+One exact reusable patch for closed DF64 3089901d308b78e293f0abfff2a24fd3626db12c. Combines MA865's short-only stream sizing and checked Parquet range/leaf expansion with MA879's native SST range-only recipe reuse. Removed each old source stamp, combined at zero fuzz, regenerated exactly one source stamp and reapplied the full result byte for byte. No whole rebuild optimization, cached typed plans, DF64 reader rewrite or file-format change.
+
+Ten initial race groups passed, including signed native SST/Parquet, shared-leaf reclaim+reopen, deep SST range counters, original producer identity, and both DF64 descriptor controls. The eleventh never reached its assertion because its known synthetic Git fixture wasn't present in the upstream source archive; the original receipt is retained. Restored the exact previously tested MA820 synthetic asset, verified its digest, and ran just that missing race group on unchanged source. It passed. Both Linux architectures built, arm64 cross-build only. No other tests or producer work were repeated.
+
+The intentionally separate MA852, MA858, MA873 and MA884 evidence describes individual benefits. This artifact has compatibility and qualification evidence only, not additive timing or production integration.
