@@ -1,0 +1,3 @@
+# Follow-up: count follower wait separately
+
+The [NSDI 2026 delayed-hit study](https://www.usenix.org/system/files/nsdi26-keren.pdf) separates a resident hit from a request waiting on someone else's miss. It studied real storage traces but does not establish that one-flight is useful for a small local descriptor parse. After the sized-read change, re-measure the duplicate-parse overhead under wider CPU concurrency before adding any keyed wait or reporting a hit-rate win. Compare caller CPU, file reads, wall time to first byte and follower wait distributions. A trial must preserve the same manifest file-generation proof and keep unrelated roots and deep Verify independent. No one-flight added in MA1142.

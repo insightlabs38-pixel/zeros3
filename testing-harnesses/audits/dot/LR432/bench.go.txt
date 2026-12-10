@@ -1,0 +1,63 @@
+ const total=4<<20
+ for _,span:=range []int{2,5}{
+  for round,order:=range [3][3]int{{0,1,2},{1,2,0},{2,0,1}}{
+   for _,policy:=range order{
+    c.purge()
+    l.s.SetWindowCache(0)
+    var ws int64=-1
+    startBudget:=func(next int64){
+     if next==ws{return}
+     setMeta:=func(){c.mu.Lock();c.max=total-next;c.evictLocked();c.mu.Unlock()}
+     if next>ws{setMeta();l.s.SetWindowCache(next)} else {l.s.SetWindowCache(next);setMeta()}
+     ws=next
+    }
+    if policy==1{startBudget(1<<20)}else {startBudget(0)}
+    runtime.GC()
+    var a,b runtime.MemStats
+    var nwHits,ndecode uint64
+    totalSigned:=0
+    baseline := lr426CPU()
+    for phase:=0;phase<4;phase++{
+     isWindow:=phase%2==1
+     previous := l.s.WindowCacheStats()
+     if policy==2{
+      next:=int64(0)
+      if isWindow{next=1<<20}
+      if next!=ws{startBudget(next);previous=l.s.WindowCacheStats()}
+     }
+     nSigned:=0
+     t0:=lr426CPU()
+     for sweep:=0;sweep<span;sweep++{
+      roots,recipes,archives:=12,18,0
+      if isWindow{roots,recipes,archives=4,6,20}
+      for i,x:=range aux[:roots]{
+       p:=(29+round*541+i*21731+sweep*41537+phase*77)%(len(x.source)-4096)
+       if got:=read(x.key,p,4096);!bytes.Equal(got,x.source[p:p+4096]){t.Fatal("root read differs")}
+       nSigned++
+      }
+      for i:=0;i<recipes;i++{
+       j:=i%len(set);b:=data[j]
+       p:=(31+i*5811+sweep*19661+phase*6619)%(len(b)-4096)
+       if got:=read(fmt.Sprintf("m%d.%s",j,set[j].ext),p,4096);!bytes.Equal(got,b[p:p+4096]){t.Fatal("recipe read differs")}
+       nSigned++
+      }
+      for i:=0;i<archives;i++{
+       key:=gzipNames[i%2];b:=l.want[key]
+       p:=1024+16384*((i/2+round*3)%20)
+       if got:=read(key,p,4096);!bytes.Equal(got,b[p:p+4096]){t.Fatal("archive differs")}
+       nSigned++
+      }
+     }
+     after:=l.s.WindowCacheStats()
+     c.mu.Lock();metadata:=c.cost;c.mu.Unlock()
+     if metadata+after.Bytes>total{t.Fatal("phase budget exceeded")}
+     nwHits+=uint64(after.Hits-previous.Hits)
+     ndecode+=uint64(after.DecodedBytes-previous.DecodedBytes)
+     totalSigned+=nSigned
+     t.Logf("span=%d phase=%d round=%d policy=%d responses=%d cpu=%d window_hits=%d decoded=%d",span,phase,round,policy,nSigned,lr426CPU()-t0,after.Hits-previous.Hits,after.DecodedBytes-previous.DecodedBytes)
+    }
+    runtime.ReadMemStats(&b)
+    t.Logf("span=%d round=%d policy=%d signed=%d cpu=%d alloc=%d winhits=%d decoded=%d",span,round,policy,totalSigned,lr426CPU()-baseline,b.TotalAlloc-a.TotalAlloc,nwHits,ndecode)
+   }
+  }
+ }

@@ -20,6 +20,7 @@ s=s[:a]+'''gzipNames:=[]string{"curl-8.14.1.tar.gz","nginx-1.28.0.tar.gz"}
   call,e:=(&repEnv{Src:src,Limits:repProdLimits}).open(rec.Root.Rep)
   src.close();mustOK(t,e)
   if call.Rep.Kind!=repKindGzip{t.Fatal("not routed to gzip",key)}
+  t.Logf("geometry gzip=%s descriptors=%d",key,len(rec.Root.Descs))
  }
  '''+s[b:]
 for a,b in [
@@ -46,4 +47,7 @@ s=s[:a]+'''key:=gzipNames[j%2]
    p:=1024+slot*16384
    if p+4096>len(want){t.Fatal("holdout is too short",key,len(want),p)}
    '''+s[b:]
+tag='if c.Rep.Kind != f.kind {'
+assert s.count(tag)==1
+s=s.replace(tag,'t.Logf("geometry stable_route=%d descriptors=%d",i,len(root.Descs))\n '+tag,1)
 (p/'src/lr430_test.go').write_text(s)
