@@ -1,0 +1,32 @@
+package main
+
+import (
+	"bytes"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func TestMA777OrdinarySizeDrift(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "one")
+	b := bytes.Repeat([]byte("zero"), 24<<10)
+	mustOK(t, os.WriteFile(path, b[:32<<10], 0600))
+	old, e := os.Stat(path)
+	mustOK(t, e)
+	for _, n := range []int{20 << 10, 32 << 10, 42 << 10, 96 << 10} {
+		mustOK(t, os.WriteFile(path, b[:n], 0600))
+		for _, cap := range []int64{24 << 10, 40 << 10, 100 << 10} {
+			oldWay, e := readBoundedFile(path, cap)
+			mustOK(t, e)
+			newWay, e := readSnapshotBoundedFromStat(path, old, cap)
+			mustOK(t, e)
+			if !bytes.Equal(oldWay, newWay) {
+				t.Fatal("bounded read differs with size drift")
+			}
+		}
+	}
+	mustOK(t, os.Remove(path))
+	if _, e = readSnapshotBoundedFromStat(path, old, 100<<10); !os.IsNotExist(e) {
+		t.Fatal("missing read differs")
+	}
+}

@@ -1,0 +1,56 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -61561,6 +61561,35 @@
+ 	return d, data, err
+ }
+ 
++// readSnapshotBoundedFromStat uses the existing snapshot stat only as a
++// bounded allocation hint. EOF and the read limit still govern the bytes.
++func readSnapshotBoundedFromStat(path string, info os.FileInfo, limit int64) ([]byte, error) {
++	hint := info.Size()
++	if !info.Mode().IsRegular() || hint < 16<<10 || hint > 4<<20 || hint >= limit {
++		return readBoundedFile(path, limit)
++	}
++	f, err := os.Open(path)
++	if err != nil {
++		return nil, err
++	}
++	defer f.Close()
++	body := make([]byte, int(hint)+1)
++	n := 0
++	for n < len(body) {
++		k, e := f.Read(body[n:])
++		n += k
++		if e == io.EOF {
++			return body[:n], nil
++		}
++		if e != nil {
++			return body[:n], e
++		}
++	}
++	// If the hint was stale or rounded, retain the same one-extra-byte limit.
++	tail, e := io.ReadAll(io.LimitReader(f, limit+1-int64(n)))
++	return append(body[:n], tail...), e
++}
++
+ func (s *Store) readSnapshotFrameStat(id string, wantPortable bool) (snapshotDescriptorV1, []byte, os.FileInfo, error) {
+ 	if !validSnapshotID(id) {
+ 		return snapshotDescriptorV1{}, nil, nil, fmt.Errorf("%w: %q", errInvalidSnapshot, id)
+@@ -61571,7 +61600,7 @@
+ 	fi, err := os.Stat(path)
+ 	var data []byte
+ 	if err == nil {
+-		data, err = readBoundedFile(path, maxSnapshotPayload+snapshotHeaderSize+4)
++		data, err = readSnapshotBoundedFromStat(path, fi, maxSnapshotPayload+snapshotHeaderSize+4)
+ 	}
+ 	if err != nil {
+ 		if os.IsNotExist(err) {
+@@ -102763,7 +102792,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "23aedafb6c3e0d008dda83d124ecb6f51976d548830e9deb904105f2cd3f12b9"
++const rgProducerSource = "6da8b1b8e58119c19a65024933ad1a4236ae75600d644a57fa5fb69b2efe4da3"
+ 
+ // END rgProducerSource
+ 
