@@ -1,6 +1,6 @@
 # Audit checkpoint
-- Status active; owner 5eced915-f85b-414f-b053-88a1e9284d20; heartbeat 2026-12-10T06:25:00.000Z; lease until 2026-12-10T07:10:00.000Z.
-- Closed read-only DF63 `ed7845dbe22cbea82ff60203d6208f77333a4e24`, engine SHA-256 `e137843626b324328c956f558a4ed58688935976419c7b8b9aba12062610bc8d`. DF64 still explicitly active on local packed reads. Audit publication only.
+- Status active; owner 5eced915-f85b-414f-b053-88a1e9284d20; heartbeat 2026-12-10T06:32:00.000Z; lease until 2026-12-10T07:17:00.000Z.000Z.
+- Closed read-only DF63 `ed7845dbe22cbea82ff60203d6208f77333a4e24`, engine SHA-256 `e137843626b324328c956f558a4ed58688935976419c7b8b9aba12062610bc8d`. DF64 is closed at `3089901d308b78e293f0abfff2a24fd3626db12c`; active tests pin its pristine source. Audit publication only.
 - [MA745 namespace/reachability base](MA745/RESULT.md) plus [MA749 optional checkpoint projection](MA749/RESULT.md) remains separate from [MA764 snapshot+graph portfolio](MA764/RESULT.md). MA764 composes MA750/752/754/759/760; 12 scoped amd64 race tests, exact reapplication and standalone amd64/arm64 builds passed. No decoded memo, serving-pack changes, full-suite claim or production integration.
 - [MA761](MA761/RESULT.md) key allocation missed real-name threshold. [MA762](MA762/RESULT.md) delayed memo missed incremental spread gate. [MA763](MA763/RESULT.md) adjacent memo met shared allocation gates but failed wide retained heap (+437 KiB, zero hits). Do not default any memo from these runs.
 - [MA765](MA765/RESULT.md) validated parity but held: only the regrouped 32-record lane reduced allocations substantially. [LR369](LR369/RESULT.md) assesses why replacing the self-contained replay projection with a pointer is premature.
@@ -85,3 +85,6 @@
 
 - [MA898](MA898/RESULT.md) independently qualified the adaptive exact SST predictor gate after nine held-out native roots; no combined predictor/scratch claim. [MA899](MA899/RESULT.md) signed SQLite short-read tests confirmed one page allocation saved for verified body-side reads; [MA902](MA902/RESULT.md) qualified only the narrow large-page subset. [MA900](MA900/RESULT.md) held the roster rewrite after modest wide memory improvements and mixed controls.
 - [MA901](MA901/RESULT.md) observed 18–21% lower allocated bytes on long/whole mixed large-page SQLite, but broader plain controls were not neutral. [MA904](MA904/PLAN.md) tests a once-per-operation gate plus large ordinary controls. [MA903](MA903/PLAN.md) is running a real SQLite version-snapshot price model before considering any new field-level stored layout. No scope or branch publication change.
+
+- [MA903](MA903/RESULTS.md) and [MA904](MA904/RESULTS.md) are complete; held SQLite first-page splitting and long-read reuse. MA902 remains the independent short-read patch.
+- [MA905](MA905/RESULT.md) demonstrated avoidable first-read native CARv2 index rebuilds; standalone lazy-only MA907 is qualifying. MA906 investigates remaining derived-tail rebuild cost independently. Keep format and whole replay unchanged. Hosted CARv2 literature/offset review continues during native validation.
