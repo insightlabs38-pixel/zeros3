@@ -1,0 +1,2 @@
+# MA839: validate narrow REF optimization at two scopes
+Compare frozen stamped MA833 vs MA838. Replay MA834 native construction on both real histories x both delta encodings with seven fresh process pairs, verified authoritative readback and exact representation identity. Independently rerun the 12-object SHA1/SHA256 OFS/REF controls using 13 fresh paired processes; 16 warm-ups and 384 resolver loops per process with exact final object ID receipts. The latter addresses the suspicious one-set SHA1 OFS regression in MA836 without relying on its instrumented build.
