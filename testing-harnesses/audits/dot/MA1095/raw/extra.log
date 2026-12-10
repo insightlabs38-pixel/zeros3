@@ -1,0 +1,21 @@
+=== RUN   TestAuthorityHardCodecsAdmissionAndExactness
+    zeros3_authority_test.go:7095: pa_lz4_raw.parquet         140103 bytes: components     2764 bytes (0.02x)
+    zeros3_authority_test.go:7095: rocksdb_lz4_small.sst       51702 bytes: components    29076 bytes (0.56x)
+    zeros3_authority_test.go:7095: rocksdb_lz4hc_small.sst     49592 bytes: components    29688 bytes (0.60x)
+    zeros3_authority_test.go:7095: pa_brotli.parquet          111014 bytes: components     2760 bytes (0.02x)
+    zeros3_authority_test.go:7095: pa_brotli_q6.parquet       111010 bytes: components   102280 bytes (0.92x)
+--- PASS: TestAuthorityHardCodecsAdmissionAndExactness (1.57s)
+=== RUN   TestAuthorityTierGateOnHardCodecs
+=== RUN   TestAuthorityTierGateOnHardCodecs/hot-lift-false
+=== RUN   TestAuthorityTierGateOnHardCodecs/warm-lift-false
+=== RUN   TestAuthorityTierGateOnHardCodecs/cold-lift-false
+=== RUN   TestAuthorityTierGateOnHardCodecs/archive-lift-false
+=== RUN   TestAuthorityTierGateOnHardCodecs/hot-lift-true
+--- PASS: TestAuthorityTierGateOnHardCodecs (3.61s)
+    --- PASS: TestAuthorityTierGateOnHardCodecs/hot-lift-false (0.70s)
+    --- PASS: TestAuthorityTierGateOnHardCodecs/warm-lift-false (0.70s)
+    --- PASS: TestAuthorityTierGateOnHardCodecs/cold-lift-false (1.30s)
+    --- PASS: TestAuthorityTierGateOnHardCodecs/archive-lift-false (0.44s)
+    --- PASS: TestAuthorityTierGateOnHardCodecs/hot-lift-true (0.47s)
+PASS
+ok  	zeros3	5.203s

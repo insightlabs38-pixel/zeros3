@@ -1,0 +1,3 @@
+# MA1096: typed metadata reuse through the actual signed serving cache (staged)
+
+The current reader already has a verified digest-keyed derived-object cache. Test a lab-only typed Parquet adapter through that cache instead of adding a separate production cache. Compare 8 MiB and 2 MiB shared budgets; the existing per-entry one-quarter limit may reject a 1.47 MB wide recipe at 2 MiB. Do not change the shared limit in this experiment. Require exact signed ranges, actual candidate hits, total/derived charge accounting, and deep verification independently of the serving cache before attributing any timing.

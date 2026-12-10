@@ -1,0 +1,172 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102834,7 +102834,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "e89711e6d8d7c71b1b4cfaa1b89c7ca2daacd280664665e15400b5265ea9e243"
++const rgProducerSource = "506ec62783cdecf32dc27e9dc4b2adb77275d0389084d087dc8d4153c8adc99c"
+ 
+ // END rgProducerSource
+ 
+@@ -123836,8 +123836,23 @@
+ 		bstart := len(out)
+ 		if !last && r.bits(1) == 1 { // uncompressed
+ 			r.alignByte()
+-			for i := 0; i < mlen && !r.bad; i++ {
+-				out = append(out, byte(r.bits(8)))
++			if !r.bad && mlen <= int(r.nacc>>3)+len(r.b)-r.pos {
++				// After alignment, consume complete buffered bytes before the
++				// contiguous span in the backing input.
++				n := min(mlen, int(r.nacc>>3))
++				for i := 0; i < n; i++ {
++					out = append(out, byte(r.acc))
++					r.acc >>= 8
++					r.nacc -= 8
++				}
++				if left := mlen - n; left > 0 {
++					out = append(out, r.b[r.pos:r.pos+left]...)
++					r.pos += left
++				}
++			} else {
++				for i := 0; i < mlen && !r.bad; i++ {
++					out = append(out, byte(r.bits(8)))
++				}
+ 			}
+ 			tr.Blocks = append(tr.Blocks, hcBrotliz3TraceBlock{bstart, len(out), true, false})
+ 			continue
+@@ -123887,6 +123902,11 @@
+ 				return nil, hcBrotliz3ErrCorrupt
+ 			}
+ 		}
++		// The compressed block tables and the output bound already passed.
++		// Cap speculative growth to ordinary block sizes.
++		if mlen >= 1024 && mlen <= 1<<20 && cap(out)-len(out) < mlen {
++			out = slices.Grow(out, mlen)
++		}
+ 		end := len(out) + mlen
+ 		for len(out) < end && !r.bad {
+ 			if bi.count == 0 {
+@@ -134259,6 +134279,30 @@
+ // Port source: zeros3-z3/parquetz3/decode.go
+ func (d *repPQdecoder) readValues(cs *repPQcolState, k int) (repPQrecs, error) {
+ 	r := repPQnewRecs(cs.spec)
++	if k >= 32 && r.fixed > 0 && cs.spec.Phys != repPQTBoolean && cs.spec.Phys != repPQTByteArr &&
++		k <= 1<<20/r.fixed && int64(k) <= d.lim.MaxPage/int64(r.fixed) {
++		for r.n < k {
++			// Let next validate the first record and handle each group transition.
++			rec, _, err := cs.v.next()
++			if errors.Is(err, io.EOF) {
++				return r, repPQrecipeErr("the value stream ends before the page does")
++			}
++			if err != nil {
++				return r, err
++			}
++			r.add(rec)
++			// Fixed-width non-boolean values need only a length check. Preserve a
++			// short tail for next rather than consuming a partial record.
++			take := min(k-r.n, (len(cs.v.grp)-cs.v.gp)/r.fixed)
++			end := cs.v.gp + take*r.fixed
++			r.buf = append(r.buf, cs.v.grp[cs.v.gp:end]...)
++			cs.v.gp = end
++			r.n += take
++		}
++		cs.vnext += uint64(k)
++		return r, nil
++	}
++
+ 	for i := 0; i < k; i++ {
+ 		rec, _, err := cs.v.next()
+ 		if errors.Is(err, io.EOF) {
+@@ -134466,7 +134510,14 @@
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		payload = append(append(make([]byte, 0, len(levels)+len(v)), levels...), v...)
++		n := len(levels) + len(v)
++		if int64(n) != int64(pg.Comp) {
++			return nil, repPQrecipeErr("page payload is %d bytes, its header says %d", n, pg.Comp)
++		}
++		out := make([]byte, 0, len(s.Hdr)+n)
++		out = append(out, s.Hdr...)
++		out = append(out, levels...)
++		return append(out, v...), nil
+ 	} else {
+ 		body := values
+ 		if len(levels) > 0 {
+@@ -134643,6 +134694,10 @@
+ 	if err != nil {
+ 		return err
+ 	}
++	return repPQcomponentsParsed(rec, get, emit)
++}
++
++func repPQcomponentsParsed(rec *repPQRecipe, get repPQGetter, emit func(repPQID)) error {
+ 	for ci := range rec.Cols {
+ 		for _, st := range []*repPQstreamRef{&rec.Cols[ci].V, &rec.Cols[ci].L} {
+ 			for _, nr := range st.nodes {
+@@ -138916,24 +138971,31 @@
+ 
+ // Port source: zeros3-z3/repz3/kinds/parquet.go
+ func repSCparquetRecipe(c *repCall) ([]byte, error) {
++	raw, _, err := repSCparseParquetRecipe(c)
++	return raw, err
++}
++
++// repSCparseParquetRecipe assembles and validates the existing native member
++// table once. Its parsed view is private to this operation.
++func repSCparseParquetRecipe(c *repCall) ([]byte, *repPQRecipe, error) {
+ 	if len(c.Rep.Members) > 1<<18 || len(c.Rep.Recipe) > 16<<20 {
+-		return nil, errRepLimit
++		return nil, nil, errRepLimit
+ 	}
+ 	rec := append([]byte(nil), c.Rep.Recipe...)
+ 	for i := range c.Rep.Members {
+ 		if c.Rep.Members[i].Role != repStored {
+-			return nil, fmt.Errorf("%w: Parquet member %d is not a stored component", errRepCorrupt, i)
++			return nil, nil, fmt.Errorf("%w: Parquet member %d is not a stored component", errRepCorrupt, i)
+ 		}
+ 		rec = append(rec, c.Rep.Members[i].SHA[:]...)
+ 	}
+ 	parsed, err := repPQParseRecipe(rec, repStructuredParquetLimits())
+ 	if err != nil {
+-		return nil, err
++		return nil, nil, err
+ 	}
+ 	if parsed.Size != c.Rep.Size {
+-		return nil, errRepCorrupt
++		return nil, nil, errRepCorrupt
+ 	}
+-	return rec, nil
++	return rec, parsed, nil
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/parquet.go
+@@ -138948,11 +139010,11 @@
+ // Port source: zeros3-z3/repz3/kinds/parquet.go
+ // Expand names the leaf groups (the members are listed; the groups are only in the nodes).
+ func (repSCparquetDecoder) Expand(c *repCall, emit func([32]byte)) error {
+-	rec, err := repSCparquetRecipe(c)
++	_, rec, err := repSCparseParquetRecipe(c)
+ 	if err != nil {
+ 		return err
+ 	}
+-	return repPQComponents(rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, repStructuredParquetLimits(), func(id repPQID) { emit(id) })
++	return repPQcomponentsParsed(rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, func(id repPQID) { emit(id) })
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/parquet.go
+@@ -138971,11 +139033,11 @@
+ 	if c.Rep.Kind != repKindParquet {
+ 		return repPQRangeStats{}, errors.New("kinds: not a Parquet representation")
+ 	}
+-	rec, err := repSCparquetRecipe(c)
++	_, parsed, err := repSCparseParquetRecipe(c)
+ 	if err != nil {
+ 		return repPQRangeStats{}, err
+ 	}
+-	return repPQDecodeRange(w, rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredParquetLimits())
++	return repPQdecodeRange(w, parsed, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredParquetLimits())
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/sst.go
