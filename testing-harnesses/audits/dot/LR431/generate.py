@@ -44,4 +44,15 @@ for a,b in [
 ]:
  assert t.count(a)==1,a
  t=t.replace(a,b,1)
+key='src.close()'
+assert t.count(key)==1
+t=t.replace(key,'''if f.kind==repKindSST{
+  raw,r,e:=repSCparseSSTRecipe(c);mustOK(t,e)
+  repSSTPrepareServing(r)
+  t.Logf("census sst=%d raw=%d charge=%d rows=%d sides=%d groups=%d trailers=%d digests=%d",i,len(raw),repSSTRetainedCharge(r,raw),len(r.rangeRows)+len(r.Blocks),len(r.rangeExtras),len(r.Groups),len(r.Trailers),len(r.Digests))
+ } else {
+  raw,r,e:=repSCparseParquetLayout(c,true)
+  if e==nil{t.Logf("census parquet=%d raw=%d charge=%d rows=%d cols=%d digests=%d",i,len(raw),repPQProjectedCharge(r),len(r.projectedRows),len(r.Cols),len(r.Digests))}else{t.Logf("census parquet=%d compact unavailable: %v",i,e)}
+ }
+ src.close()''',1)
 (p/'src/lr431_test.go').write_text(t)

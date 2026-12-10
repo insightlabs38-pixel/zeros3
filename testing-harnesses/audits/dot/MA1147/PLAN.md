@@ -1,0 +1,5 @@
+# MA1147: serving-only sparse offsets + scoped pricing/FIFO + fast root read
+
+Compose only three previously qualified alternatives against bare DF67/68: MA1132 scoped pricing + live-incarnation FIFO, MA1140 post-open sparse promotion, and MA1145 bounded sized root read. Drop only the three original whole-source generated stamp hunks, apply each with zero fuzz, then regenerate the combined stamp. Keep the existing producer keys and format unchanged. This is **not** the global MA1137 sparse alternative or a stack to apply on top of any of the three components.
+
+The cache computed the conservative dense price before eviction and later sparse promotion; pointer replacement must retain the entry charge, signature and FIFO placement. Verify native 37,200-byte same-UUID replacement, all modes preserve exact bytes and old immutable map, 128-ref root charge remains 8,804 B. Include small/dense and large controls, prior bounded-read tests, exact packed signed range/whole, deep Verify, producer identity, race and full-patch zero-fuzz reapplication. No production integration or inferred combined speedup.
