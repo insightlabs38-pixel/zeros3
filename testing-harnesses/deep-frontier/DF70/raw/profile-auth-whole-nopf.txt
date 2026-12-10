@@ -1,0 +1,34 @@
+File: c1pf.test
+Build ID: ce22709f5046d77a58c98a8631b284670a7f9315
+Type: cpu
+Time: 2026-12-10 22:38:40 UTC
+Duration: 6.94s, Total samples = 7.17s (103.33%)
+Showing nodes accounting for 6.63s, 92.47% of 7.17s total
+Dropped 232 nodes (cum <= 0.04s)
+Showing top 25 nodes out of 109
+      flat  flat%   sum%        cum   cum%
+     4.86s 67.78% 67.78%      4.86s 67.78%  crypto/internal/fips140/sha256.blockSHANI
+     0.81s 11.30% 79.08%      0.81s 11.30%  runtime.memmove
+     0.26s  3.63% 82.71%      0.26s  3.63%  runtime.memclrNoHeapPointers
+     0.16s  2.23% 84.94%      0.16s  2.23%  internal/runtime/syscall/linux.Syscall6
+     0.13s  1.81% 86.75%      0.21s  2.93%  zeros3.(*dwDcoreIndex).insertMixed
+     0.08s  1.12% 87.87%      0.08s  1.12%  zeros3.(*dwDcoreIndex).insertM
+     0.06s  0.84% 88.70%      0.14s  1.95%  zeros3.authFeatures.func1
+     0.05s   0.7% 89.40%      0.05s   0.7%  crypto/md5.block
+     0.05s   0.7% 90.10%      0.05s   0.7%  runtime.futex
+     0.05s   0.7% 90.79%      0.05s   0.7%  zeros3.(*dwDcoreIndex).sampled (inline)
+     0.05s   0.7% 91.49%      0.05s   0.7%  zeros3.xdMix (inline)
+     0.04s  0.56% 92.05%      0.36s  5.02%  zeros3.(*dwDcoreIndex).indexBase
+     0.01s  0.14% 92.19%      0.08s  1.12%  internal/poll.(*FD).Pread
+     0.01s  0.14% 92.33%      0.60s  8.37%  zeros3.(*authCtx).readPiece
+     0.01s  0.14% 92.47%      0.16s  2.23%  zeros3.(*authMigrator).process
+         0     0% 92.47%      4.86s 67.78%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0% 92.47%      4.86s 67.78%  crypto/internal/fips140/sha256.block
+         0     0% 92.47%      0.05s   0.7%  crypto/md5.(*digest).Write
+         0     0% 92.47%      0.47s  6.56%  crypto/sha256.Sum256
+         0     0% 92.47%      0.07s  0.98%  internal/poll.(*FD).Pread.func1 (inline)
+         0     0% 92.47%      0.07s  0.98%  internal/poll.ignoringEINTR2[go.shape.int] (inline)
+         0     0% 92.47%      0.08s  1.12%  os.(*File).ReadAt
+         0     0% 92.47%      0.08s  1.12%  os.(*File).pread (inline)
+         0     0% 92.47%      0.04s  0.56%  os.OpenFile
+         0     0% 92.47%      0.06s  0.84%  os.ReadFile
