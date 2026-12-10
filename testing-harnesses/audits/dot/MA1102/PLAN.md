@@ -1,0 +1,3 @@
+# MA1102: delay retention for one-pass signed reads (staged)
+
+Twelve producer-written wide files share value data but have genuinely distinct footer metadata and verified metadata roots. At the same 4 MiB shared cache size, compare no typed memo, direct compact with immediate admission, and direct compact with second recent observation. A test-only fixed 128-slot ring tracks full digest and per-cache identity; a collision forgets a sighting rather than incorrectly matching another digest. Require exact signed reads, charge/eviction behavior, no admission on one-pass and normal/race qualification. Keep policy separate from the compact decoder.

@@ -1,0 +1,3 @@
+# LR414: project unused header fields out of verified typed memo (staged)
+
+LR413's 96-byte segment keeps an independent parsed Page object and a slice header per frame. A slimmer proof stores offsets into the same retained verified raw buffer and projects only fields needed by native replay. Full grammar, physical size and digest validation still happen first. Confirm actual retained capacity and GC-held heap, exact whole/range bytes and fetch stats on native producer files including V2+Brotli. Inflation is for equivalence in this first pass, not evidence of request-time performance. Check whether the smaller charge crosses the existing 512 KiB per-entry threshold at a 2 MiB shared cap, then separately test aggregate cache competition.
