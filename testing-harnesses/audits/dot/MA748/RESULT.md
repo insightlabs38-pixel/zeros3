@@ -1,0 +1,4 @@
+# MA748: Exact graph fingerprint staging passed the component gate
+- Snapshot read back from native storage, 1,440 real names, plus empty, 16-entry, and long/embedded-separator controls. All byte stream results produced exact SHA-256. Nine rotated four-arm comparisons.
+- A 256-byte stack buffer delivered native CPU 0.368 and wall 0.456, 9/9. CPU controls empty 0.540; short 0.379; long 0.497. Native allocated bytes fell to less than 0.1% of baseline. The larger buffers changed little on large vectors and were less favorable on empty inputs, so freeze the smallest bound for native full-cycle qualification.
+- Component result only. Next isolate actual native incremental graph mark work (snapshot decode, journal, roots, live sets and pack usages) so a fast hash loop is not mistaken for the same full-cycle gain.
