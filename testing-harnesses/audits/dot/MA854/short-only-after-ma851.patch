@@ -1,0 +1,26 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -74629,7 +74629,13 @@
+ 	}
+ 	inner := produce
+ 	produce = func(w io.Writer) error { defer done(); return inner(w) }
+-	rd := startRepStreamSized(src, produce, rng.end-rng.start+1)
++	// Prefer the existing batching policy for whole or large reads.
++	// A short verified range can allocate only its expected output.
++	hint := int64(0)
++	if n := rng.end - rng.start + 1; !whole && n > 0 && n < repStreamPiece {
++		hint = n
++	}
++	rd := startRepStreamSized(src, produce, hint)
+ 	first, err := rd.next()
+ 	if err != nil && err != io.EOF {
+ 		rd.close()
+@@ -102736,7 +102742,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "77c5e8ed6a1c236b6d303e8f6b64f99964c2deb58e3a65d3fd5ce297f01203ba"
++const rgProducerSource = "670dc0afd026aa4f714c003c2aab5a43e25ced6c98088a0187fd045055fa40f5"
+ 
+ // END rgProducerSource
+ 

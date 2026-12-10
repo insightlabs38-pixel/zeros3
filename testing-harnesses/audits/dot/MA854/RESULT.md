@@ -1,0 +1,6 @@
+# MA854: qualified short-only representation stream sizing
+Use the [standalone pristine DF63 patch](df63-short-stream-sized.patch) for an independent cherry-pick. The [increment](short-only-after-ma851.patch) is only for exact stamped MA851. Both reproduce one final source stamp with zero fuzz, with the per-kind fingerprints unchanged. This does not install a Git sparse reader or change any verification setting.
+
+- The known output length is used only for a positive **partial range below 256 KiB**. Whole, threshold and larger reads retain the ordinary buffer allocation behavior. Underestimated hints retain original flush/proof timing. Unsupported Git ranges still take the incumbent fallback.
+- Seven scoped race-enabled groups passed, including actual hint inspection across SQLite/CARv2/Git outputs, proof-error invisibility, full-queue cancellation, signed transcript parity, strict identity, and exact native whole/short bytes. Linux amd64 compiled, Linux arm64 cross-compiled. [Digests](raw/SHA256SUMS).
+- The gate follows [MA852 signed evidence](../MA852/RESULT.md): tested SQLite/CARv2 4 KiB allocated about **80–81% less** with sizing, whereas whole hinted CPU/wall results were unfavorable. No additional claim of whole throughput or automatic integration. Independent of [the Git read portfolio](../DF63-GIT-PACK-REVIEW.md).
