@@ -1,0 +1,5 @@
+# MA1142: duplicate served root parse cost during bursts
+
+On bare closed DF67/68, count every production legacy manifest serving load and peak overlap on identical roots. Publish packed 128- and 8,192-reference stored Concat roots. Repeated cold root/wrapper purges keep underlying packs warm; warm controls seed the same root and must report no additional loads. Each six-run arm releases 1, 4 or 16 signed 4 KiB reads of distinct offsets at once. Check exact bytes, native packed routing, no fallback, deep verification and race. Compare load counts, total allocated bytes and burst wall time, not steady-state response p95.
+
+If multiple duplicate parses recur for wide signed traffic, compare (1) preserving an incumbent for same signature to avoid repeated FIFO insertion and (2) per-root/per-signature one-flight coalescing. Direct Verify must never join a serving flight. Do not serialize unrelated roots, and preserve owner retirement and replacement behavior. Include one-client and multi-root warm controls for any candidate. Do not port if the end-to-end burden is immaterial.
