@@ -83,9 +83,13 @@ flushes, no PMU). Toolchain go1.27.5. Verdict and qualification status: see STAT
   record type stops the open with `unknown-record-type` damage; a torn copy of the same group still opens. Test
   TestF27J2SealedUnknownRecordTypeFailsClosed fails on the pin (journal 426 -> 260 bytes), passes patched. This is a
   behavior change (refuse instead of truncate) and needs the compatibility decision the brief reserves.
+- **P5 one pack-usage builder**: `packUsagesForState` becomes `usagesFromCounts(st, usageCountsFull(st, live))`, removing
+  the second copy (-35 lines of logic). Same output by construction (open packs' counts are ignored in both); the DF49
+  incremental-vs-full check now compares two count paths through one builder. On top of P3, take P5's version of that
+  function. Pack, usage (DF49 verify on), repack and stats tests pass.
 Applied together they need the source map (`testing-harnesses/z4/c1/srcmap.py zeros3.go`) and producer table
 (`ZEROS3_PRODUCER_UPDATE=1 go test -run TestDF45ProducerIdentity`) regenerated once. Producer sums do not move in any
-of the four; only the whole-file digest does.
+of the five; only the whole-file digest does.
 
 ## Qualification (raw/qual)
 validate.sh fast passed on P1, P2 and P3 each and on P1+P2+P3 together. root-qualify (full, strict) on P1+P2+P3:
