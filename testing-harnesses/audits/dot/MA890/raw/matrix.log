@@ -1,0 +1,24 @@
+=== RUN   TestMA890SSTFailurePrefixDistribution
+=== RUN   TestMA890SSTFailurePrefixDistribution/wide_snappy
+    ma890_test.go:51: MA890 name=wide_snappy pred=1 attempts=8192 matched=5411 failed=2781 failure_produced=915780 failure_prefix=441357 lt16=0 lt32=0 lt64=554 lt128=1094 lt256=2308
+    ma890_test.go:51: MA890 name=wide_snappy pred=2 attempts=2781 matched=1564 failed=1217 failure_produced=401089 failure_prefix=204478 lt16=0 lt32=0 lt64=174 lt128=419 lt256=975
+    ma890_test.go:51: MA890 name=wide_snappy pred=3 attempts=1217 matched=1217 failed=0 failure_produced=0 failure_prefix=0 lt16=0 lt32=0 lt64=0 lt128=0 lt256=0
+=== RUN   TestMA890SSTFailurePrefixDistribution/curl_curl-8_15_0_4096
+    ma890_test.go:51: MA890 name=curl_curl-8_15_0_4096 pred=1 attempts=4860 matched=117 failed=4743 failure_produced=8620667 failure_prefix=1933926 lt16=165 lt32=183 lt64=216 lt128=380 lt256=1253
+    ma890_test.go:51: MA890 name=curl_curl-8_15_0_4096 pred=2 attempts=4743 matched=55 failed=4688 failure_produced=8580243 failure_prefix=2262054 lt16=39 lt32=52 lt64=85 lt128=215 lt256=786
+    ma890_test.go:51: MA890 name=curl_curl-8_15_0_4096 pred=3 attempts=4688 matched=4688 failed=0 failure_produced=0 failure_prefix=0 lt16=0 lt32=0 lt64=0 lt128=0 lt256=0
+=== RUN   TestMA890SSTFailurePrefixDistribution/jq_jq-1.7_16384
+    ma890_test.go:51: MA890 name=jq_jq-1.7_16384 pred=1 attempts=178 matched=0 failed=178 failure_produced=1263596 failure_prefix=195010 lt16=0 lt32=0 lt64=0 lt128=3 lt256=6
+    ma890_test.go:51: MA890 name=jq_jq-1.7_16384 pred=2 attempts=178 matched=1 failed=177 failure_produced=1263054 failure_prefix=194646 lt16=0 lt32=0 lt64=0 lt128=3 lt256=6
+    ma890_test.go:51: MA890 name=jq_jq-1.7_16384 pred=3 attempts=177 matched=177 failed=0 failure_produced=0 failure_prefix=0 lt16=0 lt32=0 lt64=0 lt128=0 lt256=0
+=== RUN   TestMA890SSTFailurePrefixDistribution/nginx_release-1.28.0_16384
+    ma890_test.go:51: MA890 name=nginx_release-1.28.0_16384 pred=1 attempts=487 matched=5 failed=482 failure_produced=2612536 failure_prefix=496658 lt16=0 lt32=0 lt64=0 lt128=1 lt256=19
+    ma890_test.go:51: MA890 name=nginx_release-1.28.0_16384 pred=2 attempts=482 matched=0 failed=482 failure_produced=2612536 failure_prefix=496658 lt16=0 lt32=0 lt64=0 lt128=1 lt256=19
+    ma890_test.go:51: MA890 name=nginx_release-1.28.0_16384 pred=3 attempts=482 matched=482 failed=0 failure_produced=0 failure_prefix=0 lt16=0 lt32=0 lt64=0 lt128=0 lt256=0
+--- PASS: TestMA890SSTFailurePrefixDistribution (3.17s)
+    --- PASS: TestMA890SSTFailurePrefixDistribution/wide_snappy (0.81s)
+    --- PASS: TestMA890SSTFailurePrefixDistribution/curl_curl-8_15_0_4096 (1.30s)
+    --- PASS: TestMA890SSTFailurePrefixDistribution/jq_jq-1.7_16384 (0.22s)
+    --- PASS: TestMA890SSTFailurePrefixDistribution/nginx_release-1.28.0_16384 (0.84s)
+PASS
+ok  	zeros3	3.176s

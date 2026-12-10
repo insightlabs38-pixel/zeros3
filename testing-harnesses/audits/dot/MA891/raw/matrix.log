@@ -1,0 +1,148 @@
+=== RUN   TestMA891DF64SignedSSTPeerLatency
+=== RUN   TestMA891DF64SignedSSTPeerLatency/8/cyclic
+    ma891_test.go:191: MA891 cap=8 lane=cyclic r=0 arm=0 cpu=79818 wall=43983 B=146808896 N=155980 sst=48 peers=48 sst50=888 sst95=1756 peer50=206 peer95=4142 hits=0 plan=0 reps=22
+    ma891_test.go:191: MA891 cap=8 lane=cyclic r=0 arm=1 cpu=80174 wall=43164 B=142734592 N=155711 sst=48 peers=48 sst50=873 sst95=1788 peer50=160 peer95=3016 hits=9 plan=958656 reps=22
+    ma891_test.go:191: MA891 cap=8 lane=cyclic r=1 arm=1 cpu=72684 wall=44297 B=133303304 N=109628 sst=48 peers=48 sst50=875 sst95=1832 peer50=220 peer95=2332 hits=8 plan=958656 reps=22
+    ma891_test.go:191: MA891 cap=8 lane=cyclic r=1 arm=0 cpu=74275 wall=44995 B=136227208 N=109745 sst=48 peers=48 sst50=913 sst95=1766 peer50=239 peer95=2685 hits=0 plan=0 reps=22
+    ma891_test.go:191: MA891 cap=8 lane=cyclic r=2 arm=0 cpu=74978 wall=43678 B=138701136 N=122945 sst=48 peers=48 sst50=856 sst95=1747 peer50=237 peer95=2236 hits=0 plan=0 reps=22
+    ma891_test.go:191: MA891 cap=8 lane=cyclic r=2 arm=1 cpu=78924 wall=46997 B=136084936 N=122854 sst=48 peers=48 sst50=897 sst95=2534 peer50=223 peer95=2371 hits=8 plan=958656 reps=22
+    ma891_test.go:191: MA891 cap=8 lane=cyclic r=3 arm=1 cpu=73338 wall=45489 B=132689352 N=109238 sst=48 peers=48 sst50=918 sst95=1668 peer50=215 peer95=2369 hits=7 plan=958656 reps=22
+    ma891_test.go:191: MA891 cap=8 lane=cyclic r=3 arm=0 cpu=97923 wall=58296 B=136036880 N=109324 sst=48 peers=48 sst50=980 sst95=3130 peer50=240 peer95=3780 hits=0 plan=0 reps=22
+    ma891_test.go:191: MA891 cap=8 lane=cyclic r=4 arm=0 cpu=81638 wall=47116 B=134865120 N=114884 sst=48 peers=48 sst50=906 sst95=1791 peer50=188 peer95=2825 hits=0 plan=0 reps=22
+    ma891_test.go:191: MA891 cap=8 lane=cyclic r=4 arm=1 cpu=70539 wall=43118 B=131827200 N=114811 sst=48 peers=48 sst50=887 sst95=1881 peer50=223 peer95=2119 hits=7 plan=958656 reps=22
+    ma891_test.go:191: MA891 cap=8 lane=cyclic r=5 arm=1 cpu=73804 wall=45207 B=134312680 N=119653 sst=48 peers=48 sst50=922 sst95=1931 peer50=223 peer95=2259 hits=7 plan=958656 reps=22
+    ma891_test.go:191: MA891 cap=8 lane=cyclic r=5 arm=0 cpu=73595 wall=44383 B=137659728 N=119743 sst=48 peers=48 sst50=878 sst95=1606 peer50=208 peer95=2155 hits=0 plan=0 reps=22
+    ma891_test.go:191: MA891 cap=8 lane=cyclic r=6 arm=0 cpu=84260 wall=47222 B=143738104 N=147816 sst=48 peers=48 sst50=950 sst95=1950 peer50=214 peer95=3450 hits=0 plan=0 reps=22
+    ma891_test.go:191: MA891 cap=8 lane=cyclic r=6 arm=1 cpu=111298 wall=60628 B=139849776 N=147704 sst=48 peers=48 sst50=1009 sst95=3017 peer50=209 peer95=6039 hits=8 plan=958656 reps=22
+=== RUN   TestMA891DF64SignedSSTPeerLatency/8/changing
+    ma891_test.go:191: MA891 cap=8 lane=changing r=0 arm=0 cpu=109553 wall=62551 B=165600944 N=155372 sst=48 peers=48 sst50=1025 sst95=2250 peer50=210 peer95=4810 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=8 lane=changing r=0 arm=1 cpu=55703 wall=36583 B=93623840 N=154573 sst=48 peers=48 sst50=258 sst95=1064 peer50=298 peer95=2580 hits=43 plan=1725376 reps=16
+    ma891_test.go:191: MA891 cap=8 lane=changing r=1 arm=1 cpu=50324 wall=29915 B=82222592 N=108413 sst=48 peers=48 sst50=248 sst95=1205 peer50=269 peer95=2700 hits=43 plan=1725376 reps=16
+    ma891_test.go:191: MA891 cap=8 lane=changing r=1 arm=0 cpu=107601 wall=64184 B=154467944 N=109197 sst=48 peers=48 sst50=1080 sst95=2600 peer50=233 peer95=2783 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=8 lane=changing r=2 arm=0 cpu=93841 wall=57290 B=157145296 N=122605 sst=48 peers=48 sst50=1050 sst95=2097 peer50=252 peer95=2319 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=8 lane=changing r=2 arm=1 cpu=54784 wall=33654 B=84895720 N=121812 sst=48 peers=48 sst50=268 sst95=899 peer50=287 peer95=2303 hits=43 plan=1725376 reps=16
+    ma891_test.go:191: MA891 cap=8 lane=changing r=3 arm=1 cpu=60193 wall=35166 B=82175184 N=108151 sst=48 peers=48 sst50=324 sst95=1502 peer50=305 peer95=3641 hits=43 plan=1725376 reps=16
+    ma891_test.go:191: MA891 cap=8 lane=changing r=3 arm=0 cpu=93352 wall=58813 B=154422688 N=108934 sst=48 peers=48 sst50=1074 sst95=1908 peer50=223 peer95=2799 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=8 lane=changing r=4 arm=0 cpu=90911 wall=59328 B=154563432 N=114409 sst=48 peers=48 sst50=1097 sst95=2165 peer50=203 peer95=2434 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=8 lane=changing r=4 arm=1 cpu=48760 wall=29486 B=81773184 N=113622 sst=48 peers=48 sst50=245 sst95=965 peer50=260 peer95=2372 hits=43 plan=1725376 reps=16
+    ma891_test.go:191: MA891 cap=8 lane=changing r=5 arm=1 cpu=64253 wall=38071 B=84045912 N=118575 sst=48 peers=48 sst50=328 sst95=1483 peer50=287 peer95=3760 hits=43 plan=1725376 reps=16
+    ma891_test.go:191: MA891 cap=8 lane=changing r=5 arm=0 cpu=85282 wall=55364 B=156566368 N=119371 sst=48 peers=48 sst50=1032 sst95=1557 peer50=212 peer95=2746 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=8 lane=changing r=6 arm=0 cpu=90985 wall=54280 B=162565504 N=147482 sst=48 peers=48 sst50=988 sst95=1944 peer50=228 peer95=3886 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=8 lane=changing r=6 arm=1 cpu=622000 wall=368442 B=90591040 N=146706 sst=48 peers=48 sst50=757 sst95=31705 peer50=2972 peer95=25999 hits=43 plan=1725376 reps=16
+=== RUN   TestMA891DF64SignedSSTPeerLatency/8/peer-only
+    ma891_test.go:191: MA891 cap=8 lane=peer-only r=0 arm=0 cpu=52263 wall=50155 B=55247632 N=143808 sst=0 peers=48 sst50=0 sst95=0 peer50=358 peer95=5147 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=8 lane=peer-only r=0 arm=1 cpu=38507 wall=35874 B=55317488 N=143823 sst=0 peers=48 sst50=0 sst95=0 peer50=265 peer95=2500 hits=0 plan=1725376 reps=16
+    ma891_test.go:191: MA891 cap=8 lane=peer-only r=1 arm=1 cpu=30764 wall=28211 B=44186904 N=97659 sst=0 peers=48 sst50=0 sst95=0 peer50=275 peer95=2345 hits=0 plan=1725376 reps=16
+    ma891_test.go:191: MA891 cap=8 lane=peer-only r=1 arm=0 cpu=34013 wall=31138 B=44188512 N=97669 sst=0 peers=48 sst50=0 sst95=0 peer50=280 peer95=2737 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=8 lane=peer-only r=2 arm=0 cpu=40942 wall=37861 B=46865040 N=111087 sst=0 peers=48 sst50=0 sst95=0 peer50=306 peer95=3500 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=8 lane=peer-only r=2 arm=1 cpu=33743 wall=30870 B=46862224 N=111065 sst=0 peers=48 sst50=0 sst95=0 peer50=278 peer95=2290 hits=0 plan=1725376 reps=16
+    ma891_test.go:191: MA891 cap=8 lane=peer-only r=3 arm=1 cpu=32261 wall=29355 B=44142416 N=97409 sst=0 peers=48 sst50=0 sst95=0 peer50=282 peer95=2252 hits=0 plan=1725376 reps=16
+    ma891_test.go:191: MA891 cap=8 lane=peer-only r=3 arm=0 cpu=31554 wall=28777 B=44143328 N=97410 sst=0 peers=48 sst50=0 sst95=0 peer50=285 peer95=2245 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=8 lane=peer-only r=4 arm=0 cpu=31281 wall=28614 B=43741784 N=102886 sst=0 peers=48 sst50=0 sst95=0 peer50=248 peer95=2214 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=8 lane=peer-only r=4 arm=1 cpu=33099 wall=29912 B=43740408 N=102880 sst=0 peers=48 sst50=0 sst95=0 peer50=278 peer95=2235 hits=0 plan=1725376 reps=16
+    ma891_test.go:191: MA891 cap=8 lane=peer-only r=5 arm=1 cpu=33419 wall=30706 B=46013176 N=107837 sst=0 peers=48 sst50=0 sst95=0 peer50=299 peer95=2563 hits=0 plan=1725376 reps=16
+    ma891_test.go:191: MA891 cap=8 lane=peer-only r=5 arm=0 cpu=33319 wall=31788 B=46015512 N=107851 sst=0 peers=48 sst50=0 sst95=0 peer50=303 peer95=2844 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=8 lane=peer-only r=6 arm=0 cpu=41038 wall=37889 B=52286728 N=135958 sst=0 peers=48 sst50=0 sst95=0 peer50=330 peer95=2706 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=8 lane=peer-only r=6 arm=1 cpu=38394 wall=35398 B=52284776 N=135945 sst=0 peers=48 sst50=0 sst95=0 peer50=283 peer95=2556 hits=0 plan=1725376 reps=16
+=== RUN   TestMA891DF64SignedSSTPeerLatency/16/cyclic
+    ma891_test.go:191: MA891 cap=16 lane=cyclic r=0 arm=0 cpu=91144 wall=50756 B=147032648 N=155829 sst=48 peers=48 sst50=896 sst95=2085 peer50=186 peer95=5870 hits=0 plan=0 reps=22
+    ma891_test.go:191: MA891 cap=16 lane=cyclic r=0 arm=1 cpu=69131 wall=36504 B=124169664 N=155513 sst=48 peers=48 sst50=591 sst95=1866 peer50=261 peer95=3277 hits=17 plan=3933944 reps=22
+    ma891_test.go:191: MA891 cap=16 lane=cyclic r=1 arm=1 cpu=58918 wall=32345 B=113707192 N=109457 sst=48 peers=48 sst50=583 sst95=1571 peer50=200 peer95=2358 hits=17 plan=3933944 reps=22
+    ma891_test.go:191: MA891 cap=16 lane=cyclic r=1 arm=0 cpu=76011 wall=45034 B=136229104 N=109759 sst=48 peers=48 sst50=867 sst95=1721 peer50=219 peer95=2148 hits=0 plan=0 reps=22
+    ma891_test.go:191: MA891 cap=16 lane=cyclic r=2 arm=0 cpu=78111 wall=43696 B=138396584 N=122942 sst=48 peers=48 sst50=830 sst95=1655 peer50=252 peer95=2094 hits=0 plan=0 reps=22
+    ma891_test.go:191: MA891 cap=16 lane=cyclic r=2 arm=1 cpu=63495 wall=33221 B=115876896 N=122641 sst=48 peers=48 sst50=540 sst95=1632 peer50=242 peer95=2202 hits=17 plan=3933944 reps=22
+    ma891_test.go:191: MA891 cap=16 lane=cyclic r=3 arm=1 cpu=57668 wall=32385 B=113171800 N=109006 sst=48 peers=48 sst50=576 sst95=1584 peer50=205 peer95=2134 hits=17 plan=3933944 reps=22
+    ma891_test.go:191: MA891 cap=16 lane=cyclic r=3 arm=0 cpu=70819 wall=44215 B=136033496 N=109318 sst=48 peers=48 sst50=851 sst95=1843 peer50=221 peer95=2687 hits=0 plan=0 reps=22
+    ma891_test.go:191: MA891 cap=16 lane=cyclic r=4 arm=0 cpu=74894 wall=46611 B=135173680 N=114899 sst=48 peers=48 sst50=919 sst95=1659 peer50=217 peer95=2224 hits=0 plan=0 reps=22
+    ma891_test.go:191: MA891 cap=16 lane=cyclic r=4 arm=1 cpu=64665 wall=37414 B=112655744 N=114606 sst=48 peers=48 sst50=658 sst95=2050 peer50=185 peer95=2611 hits=17 plan=3933944 reps=22
+    ma891_test.go:191: MA891 cap=16 lane=cyclic r=5 arm=1 cpu=60088 wall=33029 B=114799264 N=119428 sst=48 peers=48 sst50=573 sst95=1653 peer50=201 peer95=2466 hits=17 plan=3933944 reps=22
+    ma891_test.go:191: MA891 cap=16 lane=cyclic r=5 arm=0 cpu=97476 wall=57082 B=137662824 N=119738 sst=48 peers=48 sst50=1150 sst95=2328 peer50=253 peer95=3517 hits=0 plan=0 reps=22
+    ma891_test.go:191: MA891 cap=16 lane=cyclic r=6 arm=0 cpu=84663 wall=47103 B=143740512 N=147824 sst=48 peers=48 sst50=864 sst95=2151 peer50=243 peer95=3849 hits=0 plan=0 reps=22
+    ma891_test.go:191: MA891 cap=16 lane=cyclic r=6 arm=1 cpu=64949 wall=32855 B=120867232 N=147503 sst=48 peers=48 sst50=628 sst95=1650 peer50=230 peer95=2305 hits=17 plan=3942600 reps=22
+=== RUN   TestMA891DF64SignedSSTPeerLatency/16/changing
+    ma891_test.go:191: MA891 cap=16 lane=changing r=0 arm=0 cpu=91213 wall=52895 B=165669736 N=155388 sst=48 peers=48 sst50=987 sst95=1461 peer50=236 peer95=2182 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=16 lane=changing r=0 arm=1 cpu=49930 wall=34645 B=84951288 N=154477 sst=48 peers=48 sst50=231 sst95=346 peer50=236 peer95=3301 hits=48 plan=3458944 reps=16
+    ma891_test.go:191: MA891 cap=16 lane=changing r=1 arm=1 cpu=42410 wall=27548 B=73819840 N=108316 sst=48 peers=48 sst50=232 sst95=492 peer50=227 peer95=2595 hits=48 plan=3458944 reps=16
+    ma891_test.go:191: MA891 cap=16 lane=changing r=1 arm=0 cpu=90879 wall=58205 B=154471440 N=109204 sst=48 peers=48 sst50=1036 sst95=2321 peer50=227 peer95=2407 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=16 lane=changing r=2 arm=0 cpu=81913 wall=50840 B=157143576 N=122607 sst=48 peers=48 sst50=977 sst95=1484 peer50=189 peer95=2300 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=16 lane=changing r=2 arm=1 cpu=48564 wall=31580 B=76497536 N=121727 sst=48 peers=48 sst50=236 sst95=300 peer50=281 peer95=2386 hits=48 plan=3458944 reps=16
+    ma891_test.go:191: MA891 cap=16 lane=changing r=3 arm=1 cpu=46353 wall=29410 B=73776800 N=108061 sst=48 peers=48 sst50=242 sst95=386 peer50=259 peer95=3370 hits=48 plan=3458944 reps=16
+    ma891_test.go:191: MA891 cap=16 lane=changing r=3 arm=0 cpu=662600 wall=514653 B=154695864 N=108945 sst=48 peers=48 sst50=4790 sst95=51873 peer50=488 peer95=6655 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=16 lane=changing r=4 arm=0 cpu=97227 wall=61327 B=154022688 N=114407 sst=48 peers=48 sst50=1100 sst95=2738 peer50=289 peer95=3518 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=16 lane=changing r=4 arm=1 cpu=50434 wall=33086 B=73645056 N=113535 sst=48 peers=48 sst50=255 sst95=549 peer50=262 peer95=2860 hits=48 plan=3458944 reps=16
+    ma891_test.go:191: MA891 cap=16 lane=changing r=5 arm=1 cpu=47510 wall=31092 B=75647416 N=118483 sst=48 peers=48 sst50=236 sst95=313 peer50=272 peer95=3410 hits=48 plan=3458944 reps=16
+    ma891_test.go:191: MA891 cap=16 lane=changing r=5 arm=0 cpu=92562 wall=58488 B=156566008 N=119369 sst=48 peers=48 sst50=1114 sst95=2051 peer50=218 peer95=3581 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=16 lane=changing r=6 arm=0 cpu=95771 wall=58122 B=162567576 N=147484 sst=48 peers=48 sst50=1129 sst95=1855 peer50=257 peer95=3225 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=16 lane=changing r=6 arm=1 cpu=63420 wall=42561 B=81920392 N=146592 sst=48 peers=48 sst50=239 sst95=975 peer50=346 peer95=3330 hits=48 plan=3458944 reps=16
+=== RUN   TestMA891DF64SignedSSTPeerLatency/16/peer-only
+    ma891_test.go:191: MA891 cap=16 lane=peer-only r=0 arm=0 cpu=44717 wall=41482 B=55248064 N=143809 sst=0 peers=48 sst50=0 sst95=0 peer50=298 peer95=2887 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=16 lane=peer-only r=0 arm=1 cpu=45316 wall=42283 B=55317504 N=143823 sst=0 peers=48 sst50=0 sst95=0 peer50=320 peer95=3571 hits=0 plan=3458944 reps=16
+    ma891_test.go:191: MA891 cap=16 lane=peer-only r=1 arm=1 cpu=32610 wall=28883 B=44187136 N=97663 sst=0 peers=48 sst50=0 sst95=0 peer50=278 peer95=2602 hits=0 plan=3458944 reps=16
+    ma891_test.go:191: MA891 cap=16 lane=peer-only r=1 arm=0 cpu=34257 wall=31182 B=44187896 N=97661 sst=0 peers=48 sst50=0 sst95=0 peer50=314 peer95=2677 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=16 lane=peer-only r=2 arm=0 cpu=34121 wall=31436 B=46863600 N=111068 sst=0 peers=48 sst50=0 sst95=0 peer50=279 peer95=2540 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=16 lane=peer-only r=2 arm=1 cpu=36294 wall=33148 B=46862160 N=111065 sst=0 peers=48 sst50=0 sst95=0 peer50=324 peer95=2574 hits=0 plan=3458944 reps=16
+    ma891_test.go:191: MA891 cap=16 lane=peer-only r=3 arm=1 cpu=34015 wall=31020 B=44142048 N=97405 sst=0 peers=48 sst50=0 sst95=0 peer50=290 peer95=2499 hits=0 plan=3458944 reps=16
+    ma891_test.go:191: MA891 cap=16 lane=peer-only r=3 arm=0 cpu=30829 wall=28174 B=44143280 N=97407 sst=0 peers=48 sst50=0 sst95=0 peer50=294 peer95=2258 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=16 lane=peer-only r=4 arm=0 cpu=36554 wall=33204 B=43740536 N=102873 sst=0 peers=48 sst50=0 sst95=0 peer50=316 peer95=2838 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=16 lane=peer-only r=4 arm=1 cpu=31202 wall=29349 B=43668760 N=102853 sst=0 peers=48 sst50=0 sst95=0 peer50=305 peer95=2581 hits=0 plan=3458944 reps=16
+    ma891_test.go:191: MA891 cap=16 lane=peer-only r=5 arm=1 cpu=37029 wall=33369 B=46012648 N=107832 sst=0 peers=48 sst50=0 sst95=0 peer50=321 peer95=2501 hits=0 plan=3458944 reps=16
+    ma891_test.go:191: MA891 cap=16 lane=peer-only r=5 arm=0 cpu=34114 wall=31342 B=46013368 N=107830 sst=0 peers=48 sst50=0 sst95=0 peer50=299 peer95=2687 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=16 lane=peer-only r=6 arm=0 cpu=40484 wall=37480 B=52285320 N=135944 sst=0 peers=48 sst50=0 sst95=0 peer50=291 peer95=2862 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=16 lane=peer-only r=6 arm=1 cpu=40225 wall=37182 B=52284648 N=135946 sst=0 peers=48 sst50=0 sst95=0 peer50=303 peer95=2489 hits=0 plan=3458944 reps=16
+=== RUN   TestMA891DF64SignedSSTPeerLatency/96/cyclic
+    ma891_test.go:191: MA891 cap=96 lane=cyclic r=0 arm=0 cpu=98633 wall=54387 B=147034960 N=155834 sst=48 peers=48 sst50=964 sst95=2213 peer50=248 peer95=3199 hits=0 plan=0 reps=22
+    ma891_test.go:191: MA891 cap=96 lane=cyclic r=0 arm=1 cpu=64960 wall=38385 B=102319632 N=155021 sst=48 peers=48 sst50=366 sst95=2056 peer50=281 peer95=4743 hits=42 plan=8258064 reps=22
+    ma891_test.go:191: MA891 cap=96 lane=cyclic r=1 arm=1 cpu=62924 wall=33870 B=91516792 N=108965 sst=48 peers=48 sst50=390 sst95=1946 peer50=322 peer95=3222 hits=42 plan=8258064 reps=22
+    ma891_test.go:191: MA891 cap=96 lane=cyclic r=1 arm=0 cpu=82981 wall=51089 B=135885768 N=109721 sst=48 peers=48 sst50=898 sst95=2036 peer50=222 peer95=3434 hits=0 plan=0 reps=22
+    ma891_test.go:191: MA891 cap=96 lane=cyclic r=2 arm=0 cpu=101572 wall=58757 B=138705712 N=122958 sst=48 peers=48 sst50=1204 sst95=2361 peer50=279 peer95=3395 hits=0 plan=0 reps=22
+    ma891_test.go:191: MA891 cap=96 lane=cyclic r=2 arm=1 cpu=62893 wall=34379 B=94330784 N=122167 sst=48 peers=48 sst50=356 sst95=2248 peer50=271 peer95=3237 hits=42 plan=8258064 reps=22
+    ma891_test.go:191: MA891 cap=96 lane=cyclic r=3 arm=1 cpu=58005 wall=31857 B=91323216 N=108544 sst=48 peers=48 sst50=349 sst95=1756 peer50=247 peer95=2808 hits=42 plan=8258064 reps=22
+    ma891_test.go:191: MA891 cap=96 lane=cyclic r=3 arm=0 cpu=103411 wall=60183 B=135692328 N=109303 sst=48 peers=48 sst50=1069 sst95=2593 peer50=278 peer95=3590 hits=0 plan=0 reps=22
+    ma891_test.go:191: MA891 cap=96 lane=cyclic r=4 arm=0 cpu=98375 wall=57722 B=135447944 N=114914 sst=48 peers=48 sst50=1180 sst95=2361 peer50=204 peer95=3366 hits=0 plan=0 reps=22
+    ma891_test.go:191: MA891 cap=96 lane=cyclic r=4 arm=1 cpu=53545 wall=28359 B=90500200 N=114128 sst=48 peers=48 sst50=351 sst95=1627 peer50=221 peer95=2170 hits=42 plan=8258064 reps=22
+    ma891_test.go:191: MA891 cap=96 lane=cyclic r=5 arm=1 cpu=55845 wall=28986 B=92950064 N=118964 sst=48 peers=48 sst50=359 sst95=1622 peer50=199 peer95=2527 hits=42 plan=8258064 reps=22
+    ma891_test.go:191: MA891 cap=96 lane=cyclic r=5 arm=0 cpu=72699 wall=44450 B=138199904 N=119738 sst=48 peers=48 sst50=929 sst95=1679 peer50=169 peer95=2159 hits=0 plan=0 reps=22
+    ma891_test.go:191: MA891 cap=96 lane=cyclic r=6 arm=0 cpu=95767 wall=56320 B=143738624 N=147823 sst=48 peers=48 sst50=980 sst95=2625 peer50=237 peer95=2397 hits=0 plan=0 reps=22
+    ma891_test.go:191: MA891 cap=96 lane=cyclic r=6 arm=1 cpu=471224 wall=236565 B=99026200 N=147027 sst=48 peers=48 sst50=511 sst95=21737 peer50=474 peer95=27360 hits=42 plan=8258064 reps=22
+=== RUN   TestMA891DF64SignedSSTPeerLatency/96/changing
+    ma891_test.go:191: MA891 cap=96 lane=changing r=0 arm=0 cpu=123327 wall=69838 B=165598792 N=155369 sst=48 peers=48 sst50=1455 sst95=2060 peer50=324 peer95=3884 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=96 lane=changing r=0 arm=1 cpu=53363 wall=36067 B=84952480 N=154478 sst=48 peers=48 sst50=242 sst95=439 peer50=244 peer95=3597 hits=48 plan=3458944 reps=16
+    ma891_test.go:191: MA891 cap=96 lane=changing r=1 arm=1 cpu=50117 wall=31236 B=73821968 N=108318 sst=48 peers=48 sst50=246 sst95=544 peer50=257 peer95=2599 hits=48 plan=3458944 reps=16
+    ma891_test.go:191: MA891 cap=96 lane=changing r=1 arm=0 cpu=93010 wall=58059 B=154469936 N=109195 sst=48 peers=48 sst50=979 sst95=1881 peer50=216 peer95=2670 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=96 lane=changing r=2 arm=0 cpu=87629 wall=53635 B=157413512 N=122604 sst=48 peers=48 sst50=962 sst95=1949 peer50=223 peer95=2285 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=96 lane=changing r=2 arm=1 cpu=47620 wall=31196 B=76497256 N=121724 sst=48 peers=48 sst50=231 sst95=437 peer50=249 peer95=2628 hits=48 plan=3458944 reps=16
+    ma891_test.go:191: MA891 cap=96 lane=changing r=3 arm=1 cpu=42749 wall=27857 B=73776744 N=108060 sst=48 peers=48 sst50=233 sst95=487 peer50=228 peer95=2474 hits=48 plan=3458944 reps=16
+    ma891_test.go:191: MA891 cap=96 lane=changing r=3 arm=0 cpu=86615 wall=55823 B=154728208 N=108942 sst=48 peers=48 sst50=965 sst95=2194 peer50=229 peer95=2519 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=96 lane=changing r=4 arm=0 cpu=83678 wall=53963 B=154293360 N=114412 sst=48 peers=48 sst50=1019 sst95=1732 peer50=219 peer95=2094 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=96 lane=changing r=4 arm=1 cpu=45578 wall=29215 B=73374640 N=113531 sst=48 peers=48 sst50=236 sst95=382 peer50=264 peer95=2315 hits=48 plan=3458944 reps=16
+    ma891_test.go:191: MA891 cap=96 lane=changing r=5 arm=1 cpu=44481 wall=28768 B=75647464 N=118486 sst=48 peers=48 sst50=234 sst95=490 peer50=248 peer95=2200 hits=48 plan=3458944 reps=16
+    ma891_test.go:191: MA891 cap=96 lane=changing r=5 arm=0 cpu=93721 wall=57606 B=156295680 N=119368 sst=48 peers=48 sst50=1023 sst95=1738 peer50=225 peer95=3277 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=96 lane=changing r=6 arm=0 cpu=100997 wall=60868 B=162838456 N=147489 sst=48 peers=48 sst50=1096 sst95=1947 peer50=222 peer95=3596 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=96 lane=changing r=6 arm=1 cpu=54340 wall=36616 B=82189808 N=146596 sst=48 peers=48 sst50=239 sst95=467 peer50=296 peer95=2496 hits=48 plan=3458944 reps=16
+=== RUN   TestMA891DF64SignedSSTPeerLatency/96/peer-only
+    ma891_test.go:191: MA891 cap=96 lane=peer-only r=0 arm=0 cpu=41010 wall=37981 B=55247600 N=143808 sst=0 peers=48 sst50=0 sst95=0 peer50=286 peer95=2522 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=96 lane=peer-only r=0 arm=1 cpu=40606 wall=37645 B=55317440 N=143823 sst=0 peers=48 sst50=0 sst95=0 peer50=288 peer95=2803 hits=0 plan=3458944 reps=16
+    ma891_test.go:191: MA891 cap=96 lane=peer-only r=1 arm=1 cpu=32504 wall=29584 B=44186920 N=97659 sst=0 peers=48 sst50=0 sst95=0 peer50=304 peer95=2412 hits=0 plan=3458944 reps=16
+    ma891_test.go:191: MA891 cap=96 lane=peer-only r=1 arm=0 cpu=31174 wall=28375 B=44188048 N=97665 sst=0 peers=48 sst50=0 sst95=0 peer50=290 peer95=2251 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=96 lane=peer-only r=2 arm=0 cpu=34520 wall=31449 B=46863376 N=111071 sst=0 peers=48 sst50=0 sst95=0 peer50=277 peer95=2266 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=96 lane=peer-only r=2 arm=1 cpu=34051 wall=31402 B=46862080 N=111064 sst=0 peers=48 sst50=0 sst95=0 peer50=303 peer95=2365 hits=0 plan=3458944 reps=16
+    ma891_test.go:191: MA891 cap=96 lane=peer-only r=3 arm=1 cpu=31456 wall=28623 B=44141712 N=97400 sst=0 peers=48 sst50=0 sst95=0 peer50=284 peer95=2292 hits=0 plan=3458944 reps=16
+    ma891_test.go:191: MA891 cap=96 lane=peer-only r=3 arm=0 cpu=34501 wall=31498 B=44142816 N=97406 sst=0 peers=48 sst50=0 sst95=0 peer50=301 peer95=2520 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=96 lane=peer-only r=4 arm=0 cpu=33513 wall=30566 B=43740744 N=102877 sst=0 peers=48 sst50=0 sst95=0 peer50=283 peer95=2510 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=96 lane=peer-only r=4 arm=1 cpu=29613 wall=27826 B=43668824 N=102854 sst=0 peers=48 sst50=0 sst95=0 peer50=254 peer95=2239 hits=0 plan=3458944 reps=16
+    ma891_test.go:191: MA891 cap=96 lane=peer-only r=5 arm=1 cpu=30790 wall=28954 B=45941656 N=107811 sst=0 peers=48 sst50=0 sst95=0 peer50=275 peer95=2338 hits=0 plan=3458944 reps=16
+    ma891_test.go:191: MA891 cap=96 lane=peer-only r=5 arm=0 cpu=35085 wall=32074 B=46013576 N=107834 sst=0 peers=48 sst50=0 sst95=0 peer50=289 peer95=2645 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=96 lane=peer-only r=6 arm=0 cpu=41122 wall=37889 B=52285400 N=135944 sst=0 peers=48 sst50=0 sst95=0 peer50=329 peer95=2481 hits=0 plan=0 reps=16
+    ma891_test.go:191: MA891 cap=96 lane=peer-only r=6 arm=1 cpu=40716 wall=37572 B=52284648 N=135946 sst=0 peers=48 sst50=0 sst95=0 peer50=318 peer95=2297 hits=0 plan=3458944 reps=16
+--- PASS: TestMA891DF64SignedSSTPeerLatency (13.35s)
+    --- PASS: TestMA891DF64SignedSSTPeerLatency/8/cyclic (0.88s)
+    --- PASS: TestMA891DF64SignedSSTPeerLatency/8/changing (1.22s)
+    --- PASS: TestMA891DF64SignedSSTPeerLatency/8/peer-only (0.83s)
+    --- PASS: TestMA891DF64SignedSSTPeerLatency/16/cyclic (0.77s)
+    --- PASS: TestMA891DF64SignedSSTPeerLatency/16/changing (1.29s)
+    --- PASS: TestMA891DF64SignedSSTPeerLatency/16/peer-only (0.69s)
+    --- PASS: TestMA891DF64SignedSSTPeerLatency/96/cyclic (1.31s)
+    --- PASS: TestMA891DF64SignedSSTPeerLatency/96/changing (0.81s)
+    --- PASS: TestMA891DF64SignedSSTPeerLatency/96/peer-only (0.67s)
+PASS
+ok  	zeros3	13.367s
