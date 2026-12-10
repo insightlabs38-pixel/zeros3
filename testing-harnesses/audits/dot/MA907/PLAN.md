@@ -1,0 +1,2 @@
+# MA907: qualify standalone CARv2 lazy derived-index patch
+Prerequisite: MA905 independently measured deferring unused derived index builds. Preserve CARv1, no-index, opaque-exact/partial index, whole-object and wrapper bytes. Do not include the studied payload-size memo, bitmap/stride ideas, or alternate derived-index encoder. Target pristine DF64 and validate signed ranges, whole replay, direct cached index lifecycle, affected representation checks, race and both Linux standalone builds.

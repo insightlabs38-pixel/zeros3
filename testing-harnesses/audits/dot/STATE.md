@@ -1,5 +1,5 @@
 # Audit checkpoint
-- Status active; owner 5eced915-f85b-414f-b053-88a1e9284d20; heartbeat 2026-12-10T06:32:00.000Z; lease until 2026-12-10T07:17:00.000Z.000Z.
+- Status active; owner 5eced915-f85b-414f-b053-88a1e9284d20; heartbeat 2026-12-10T06:35:00.000Z; lease until 2026-12-10T07:20:00.000Z.
 - Closed read-only DF63 `ed7845dbe22cbea82ff60203d6208f77333a4e24`, engine SHA-256 `e137843626b324328c956f558a4ed58688935976419c7b8b9aba12062610bc8d`. DF64 is closed at `3089901d308b78e293f0abfff2a24fd3626db12c`; active tests pin its pristine source. Audit publication only.
 - [MA745 namespace/reachability base](MA745/RESULT.md) plus [MA749 optional checkpoint projection](MA749/RESULT.md) remains separate from [MA764 snapshot+graph portfolio](MA764/RESULT.md). MA764 composes MA750/752/754/759/760; 12 scoped amd64 race tests, exact reapplication and standalone amd64/arm64 builds passed. No decoded memo, serving-pack changes, full-suite claim or production integration.
 - [MA761](MA761/RESULT.md) key allocation missed real-name threshold. [MA762](MA762/RESULT.md) delayed memo missed incremental spread gate. [MA763](MA763/RESULT.md) adjacent memo met shared allocation gates but failed wide retained heap (+437 KiB, zero hits). Do not default any memo from these runs.
@@ -88,3 +88,5 @@
 
 - [MA903](MA903/RESULTS.md) and [MA904](MA904/RESULTS.md) are complete; held SQLite first-page splitting and long-read reuse. MA902 remains the independent short-read patch.
 - [MA905](MA905/RESULT.md) demonstrated avoidable first-read native CARv2 index rebuilds; standalone lazy-only MA907 is qualifying. MA906 investigates remaining derived-tail rebuild cost independently. Keep format and whole replay unchanged. Hosted CARv2 literature/offset review continues during native validation.
+
+- [MA906](MA906/RESULT.md) exact owned index construction cleared local CPU/bytes; borrow-SHA experiment held on wide controls. MA909 qualifies owned index changes independently. [MA908](MA908/PLAN.md) separates varint-size arithmetic from recipe size precomputation. [CAR literature](CAR-RANGE-LITERATURE.md) motivates [MA910](MA910/PLAN.md), a separately gated offset-directory experiment on verified bytes. No writes to any source branch.
