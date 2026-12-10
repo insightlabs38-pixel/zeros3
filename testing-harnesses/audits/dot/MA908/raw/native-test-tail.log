@@ -1,0 +1,10 @@
+    ma908_test.go:143: MA908 fixture=carv1 lane=late cold=false round=4 arm=3 counts=8 ix=0 scans=0 cpu=4289 wall=2638 B=2421784 N=2795
+--- PASS: TestMA908NativeCAR (29.33s)
+    --- PASS: TestMA908NativeCAR/derived-narrow (1.13s)
+    --- PASS: TestMA908NativeCAR/derived-wide-padded (27.68s)
+    --- PASS: TestMA908NativeCAR/no-index (0.25s)
+    --- PASS: TestMA908NativeCAR/carv1 (0.27s)
+=== RUN   TestMA908VarintWidth
+--- PASS: TestMA908VarintWidth (0.00s)
+PASS
+ok  	zeros3	29.342s
