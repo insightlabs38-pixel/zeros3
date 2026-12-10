@@ -1,0 +1,3 @@
+# MA1019: quantify complete authority-candidate preparation after target filtering
+
+MA1009/1014 timed `gf2PrepareNativePatch` directly. The real `prepareCompiledAuthority` also hashes and verifies the original manifests/chunks, records members, parses the candidate and profiles frame replay. Measure the whole candidate preparation call on real jq and curl archives brought through native `PutObject`, comparing stock, selected gate, and stock A/A. Compare exact retained record bodies and root, logical frame-dependency identities, and source contents; exclude the deliberately time-varying replay-cost estimates from identity. This is not optimizer-wide choice, end-to-end ingest, request serving, pack pruning or WAN timing.

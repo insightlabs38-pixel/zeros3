@@ -1,0 +1,70 @@
+=== RUN   TestMA1016DenserBitPatch
+=== RUN   TestMA1016DenserBitPatch/jq
+    ma1016_test.go:73: MA1016 corpus=jq round=0 arm=0 stride=4 cpu=1099299 wall=1097207 B=79289168 index=2523712 own=1154869 wire=1152886 copied=284930 record=6abc9c65a6b214988f4291cbb49eac49793f4c03bb88ed9fa5ce192be043638f
+    ma1016_test.go:73: MA1016 corpus=jq round=0 arm=1 stride=4 cpu=87535 wall=83228 B=12375408 index=119610 own=1154869 wire=1152886 copied=284930 record=6abc9c65a6b214988f4291cbb49eac49793f4c03bb88ed9fa5ce192be043638f
+    ma1016_test.go:73: MA1016 corpus=jq round=0 arm=2 stride=2 cpu=143451 wall=134266 B=21036672 index=238372 own=1150751 wire=1146431 copied=294843 record=ec9f098cf916aa1219edc001e95ec6fcae8456a3998b00e8c47ecc97090da0c8
+    ma1016_test.go:73: MA1016 corpus=jq round=0 arm=3 stride=1 cpu=286845 wall=277842 B=38364192 index=474490 own=1146953 wire=1142633 copied=300953 record=17d380bec388fb51cf44016e5d761120598bd8b3bfd5d303a67ad66e6eb529aa
+    ma1016_test.go:73: MA1016 corpus=jq round=0 arm=4 stride=4 cpu=495190 wall=489921 B=79289280 index=2523712 own=1154869 wire=1152886 copied=284930 record=6abc9c65a6b214988f4291cbb49eac49793f4c03bb88ed9fa5ce192be043638f
+    ma1016_test.go:73: MA1016 corpus=jq round=1 arm=1 stride=4 cpu=95347 wall=91049 B=12338496 index=119610 own=1154869 wire=1152886 copied=284930 record=6abc9c65a6b214988f4291cbb49eac49793f4c03bb88ed9fa5ce192be043638f
+    ma1016_test.go:73: MA1016 corpus=jq round=1 arm=2 stride=2 cpu=185254 wall=175532 B=21147456 index=238372 own=1150751 wire=1146431 copied=294843 record=ec9f098cf916aa1219edc001e95ec6fcae8456a3998b00e8c47ecc97090da0c8
+    ma1016_test.go:73: MA1016 corpus=jq round=1 arm=3 stride=1 cpu=947366 wall=906417 B=38105696 index=474490 own=1146953 wire=1142633 copied=300953 record=17d380bec388fb51cf44016e5d761120598bd8b3bfd5d303a67ad66e6eb529aa
+    ma1016_test.go:73: MA1016 corpus=jq round=1 arm=4 stride=4 cpu=518616 wall=509408 B=79289056 index=2523712 own=1154869 wire=1152886 copied=284930 record=6abc9c65a6b214988f4291cbb49eac49793f4c03bb88ed9fa5ce192be043638f
+    ma1016_test.go:73: MA1016 corpus=jq round=1 arm=0 stride=4 cpu=457453 wall=449597 B=79289056 index=2523712 own=1154869 wire=1152886 copied=284930 record=6abc9c65a6b214988f4291cbb49eac49793f4c03bb88ed9fa5ce192be043638f
+    ma1016_test.go:73: MA1016 corpus=jq round=2 arm=2 stride=2 cpu=154592 wall=147784 B=20999744 index=238372 own=1150751 wire=1146431 copied=294843 record=ec9f098cf916aa1219edc001e95ec6fcae8456a3998b00e8c47ecc97090da0c8
+    ma1016_test.go:73: MA1016 corpus=jq round=2 arm=3 stride=1 cpu=325756 wall=312511 B=38031952 index=474490 own=1146953 wire=1142633 copied=300953 record=17d380bec388fb51cf44016e5d761120598bd8b3bfd5d303a67ad66e6eb529aa
+    ma1016_test.go:73: MA1016 corpus=jq round=2 arm=4 stride=4 cpu=1030124 wall=1011561 B=79289056 index=2523712 own=1154869 wire=1152886 copied=284930 record=6abc9c65a6b214988f4291cbb49eac49793f4c03bb88ed9fa5ce192be043638f
+    ma1016_test.go:73: MA1016 corpus=jq round=2 arm=0 stride=4 cpu=506451 wall=499269 B=79289056 index=2523712 own=1154869 wire=1152886 copied=284930 record=6abc9c65a6b214988f4291cbb49eac49793f4c03bb88ed9fa5ce192be043638f
+    ma1016_test.go:73: MA1016 corpus=jq round=2 arm=1 stride=4 cpu=99098 wall=94735 B=12264608 index=119610 own=1154869 wire=1152886 copied=284930 record=6abc9c65a6b214988f4291cbb49eac49793f4c03bb88ed9fa5ce192be043638f
+    ma1016_test.go:73: MA1016 corpus=jq round=3 arm=3 stride=1 cpu=303505 wall=290831 B=38548832 index=474490 own=1146953 wire=1142633 copied=300953 record=17d380bec388fb51cf44016e5d761120598bd8b3bfd5d303a67ad66e6eb529aa
+    ma1016_test.go:73: MA1016 corpus=jq round=3 arm=4 stride=4 cpu=465970 wall=461176 B=79289056 index=2523712 own=1154869 wire=1152886 copied=284930 record=6abc9c65a6b214988f4291cbb49eac49793f4c03bb88ed9fa5ce192be043638f
+    ma1016_test.go:73: MA1016 corpus=jq round=3 arm=0 stride=4 cpu=1062485 wall=1044961 B=79289056 index=2523712 own=1154869 wire=1152886 copied=284930 record=6abc9c65a6b214988f4291cbb49eac49793f4c03bb88ed9fa5ce192be043638f
+    ma1016_test.go:73: MA1016 corpus=jq round=3 arm=1 stride=4 cpu=93634 wall=89150 B=12190752 index=119610 own=1154869 wire=1152886 copied=284930 record=6abc9c65a6b214988f4291cbb49eac49793f4c03bb88ed9fa5ce192be043638f
+    ma1016_test.go:73: MA1016 corpus=jq round=3 arm=2 stride=2 cpu=137832 wall=129651 B=21073600 index=238372 own=1150751 wire=1146431 copied=294843 record=ec9f098cf916aa1219edc001e95ec6fcae8456a3998b00e8c47ecc97090da0c8
+=== RUN   TestMA1016DenserBitPatch/nginx
+    ma1016_test.go:73: MA1016 corpus=nginx round=0 arm=0 stride=4 cpu=472644 wall=467389 B=79827904 index=2481060 own=1126026 wire=1122090 copied=216711 record=774ee8547d1bbb888caa126e6d810b2903470bcd6a6e4fdb892cb34ce2e209e7
+    ma1016_test.go:73: MA1016 corpus=nginx round=0 arm=1 stride=4 cpu=71360 wall=67961 B=8628288 index=83282 own=1126026 wire=1122090 copied=216711 record=774ee8547d1bbb888caa126e6d810b2903470bcd6a6e4fdb892cb34ce2e209e7
+    ma1016_test.go:73: MA1016 corpus=nginx round=0 arm=2 stride=2 cpu=147172 wall=137831 B=13262752 index=166182 own=1112572 wire=1108636 copied=237086 record=f29534d1b09a895617035fb8d32751c17cafa6ff395c0171dd702faf891275e5
+    ma1016_test.go:73: MA1016 corpus=nginx round=0 arm=3 stride=1 cpu=214455 wall=205106 B=22721056 index=331582 own=1105828 wire=1101892 copied=247997 record=b047072488f71e3ee3365467afd267813501b350fca2cbacf22e566d67ca4c42
+    ma1016_test.go:73: MA1016 corpus=nginx round=0 arm=4 stride=4 cpu=461959 wall=455943 B=79828016 index=2481060 own=1126026 wire=1122090 copied=216711 record=774ee8547d1bbb888caa126e6d810b2903470bcd6a6e4fdb892cb34ce2e209e7
+    ma1016_test.go:73: MA1016 corpus=nginx round=1 arm=1 stride=4 cpu=86534 wall=83329 B=8628288 index=83282 own=1126026 wire=1122090 copied=216711 record=774ee8547d1bbb888caa126e6d810b2903470bcd6a6e4fdb892cb34ce2e209e7
+    ma1016_test.go:73: MA1016 corpus=nginx round=1 arm=2 stride=2 cpu=578489 wall=563353 B=13262752 index=166182 own=1112572 wire=1108636 copied=237086 record=f29534d1b09a895617035fb8d32751c17cafa6ff395c0171dd702faf891275e5
+    ma1016_test.go:73: MA1016 corpus=nginx round=1 arm=3 stride=1 cpu=277819 wall=267296 B=22721056 index=331582 own=1105828 wire=1101892 copied=247997 record=b047072488f71e3ee3365467afd267813501b350fca2cbacf22e566d67ca4c42
+    ma1016_test.go:73: MA1016 corpus=nginx round=1 arm=4 stride=4 cpu=558252 wall=552035 B=79827904 index=2481060 own=1126026 wire=1122090 copied=216711 record=774ee8547d1bbb888caa126e6d810b2903470bcd6a6e4fdb892cb34ce2e209e7
+    ma1016_test.go:73: MA1016 corpus=nginx round=1 arm=0 stride=4 cpu=613144 wall=607937 B=79827904 index=2481060 own=1126026 wire=1122090 copied=216711 record=774ee8547d1bbb888caa126e6d810b2903470bcd6a6e4fdb892cb34ce2e209e7
+    ma1016_test.go:73: MA1016 corpus=nginx round=2 arm=2 stride=2 cpu=131800 wall=127305 B=13262752 index=166182 own=1112572 wire=1108636 copied=237086 record=f29534d1b09a895617035fb8d32751c17cafa6ff395c0171dd702faf891275e5
+    ma1016_test.go:73: MA1016 corpus=nginx round=2 arm=3 stride=1 cpu=233534 wall=224545 B=22721056 index=331582 own=1105828 wire=1101892 copied=247997 record=b047072488f71e3ee3365467afd267813501b350fca2cbacf22e566d67ca4c42
+    ma1016_test.go:73: MA1016 corpus=nginx round=2 arm=4 stride=4 cpu=1166160 wall=1142356 B=79827904 index=2481060 own=1126026 wire=1122090 copied=216711 record=774ee8547d1bbb888caa126e6d810b2903470bcd6a6e4fdb892cb34ce2e209e7
+    ma1016_test.go:73: MA1016 corpus=nginx round=2 arm=0 stride=4 cpu=453970 wall=447704 B=79828128 index=2481060 own=1126026 wire=1122090 copied=216711 record=774ee8547d1bbb888caa126e6d810b2903470bcd6a6e4fdb892cb34ce2e209e7
+    ma1016_test.go:73: MA1016 corpus=nginx round=2 arm=1 stride=4 cpu=83663 wall=79490 B=8628288 index=83282 own=1126026 wire=1122090 copied=216711 record=774ee8547d1bbb888caa126e6d810b2903470bcd6a6e4fdb892cb34ce2e209e7
+    ma1016_test.go:73: MA1016 corpus=nginx round=3 arm=3 stride=1 cpu=274235 wall=261806 B=22721056 index=331582 own=1105828 wire=1101892 copied=247997 record=b047072488f71e3ee3365467afd267813501b350fca2cbacf22e566d67ca4c42
+    ma1016_test.go:73: MA1016 corpus=nginx round=3 arm=4 stride=4 cpu=483894 wall=477622 B=79828016 index=2481060 own=1126026 wire=1122090 copied=216711 record=774ee8547d1bbb888caa126e6d810b2903470bcd6a6e4fdb892cb34ce2e209e7
+    ma1016_test.go:73: MA1016 corpus=nginx round=3 arm=0 stride=4 cpu=1168701 wall=1118562 B=79828016 index=2481060 own=1126026 wire=1122090 copied=216711 record=774ee8547d1bbb888caa126e6d810b2903470bcd6a6e4fdb892cb34ce2e209e7
+    ma1016_test.go:73: MA1016 corpus=nginx round=3 arm=1 stride=4 cpu=98892 wall=93625 B=8628400 index=83282 own=1126026 wire=1122090 copied=216711 record=774ee8547d1bbb888caa126e6d810b2903470bcd6a6e4fdb892cb34ce2e209e7
+    ma1016_test.go:73: MA1016 corpus=nginx round=3 arm=2 stride=2 cpu=169051 wall=162163 B=13262752 index=166182 own=1112572 wire=1108636 copied=237086 record=f29534d1b09a895617035fb8d32751c17cafa6ff395c0171dd702faf891275e5
+=== RUN   TestMA1016DenserBitPatch/curl
+    ma1016_test.go:73: MA1016 corpus=curl round=0 arm=0 stride=4 cpu=2447983 wall=2447854 B=163404000 index=6784894 own=3491907 wire=3481539 copied=13854 record=26d0255c0dd53a84f4352e6575c48bc3e978f964f61d7d3a3fa539d9fd2fbe87
+    ma1016_test.go:73: MA1016 corpus=curl round=0 arm=1 stride=4 cpu=355438 wall=343835 B=28671520 index=239333 own=3491907 wire=3481539 copied=13854 record=26d0255c0dd53a84f4352e6575c48bc3e978f964f61d7d3a3fa539d9fd2fbe87
+    ma1016_test.go:73: MA1016 corpus=curl round=0 arm=2 stride=2 cpu=581890 wall=569571 B=46126592 index=476299 own=3490326 wire=3479958 copied=16705 record=11b543f5cdb189b6f41730a171241c4124781bdcc92459e88ae7bcb5ec171a8e
+    ma1016_test.go:73: MA1016 corpus=curl round=0 arm=3 stride=1 cpu=1617264 wall=1571602 B=80684320 index=948252 own=3489032 wire=3478664 copied=19189 record=5f771265e2d140019b7f04f9a28412e3729adaca77f0be7ae15b12cfe607c646
+    ma1016_test.go:73: MA1016 corpus=curl round=0 arm=4 stride=4 cpu=2326514 wall=2312067 B=163367072 index=6784894 own=3491907 wire=3481539 copied=13854 record=26d0255c0dd53a84f4352e6575c48bc3e978f964f61d7d3a3fa539d9fd2fbe87
+    ma1016_test.go:73: MA1016 corpus=curl round=1 arm=1 stride=4 cpu=290544 wall=280116 B=28634704 index=239333 own=3491907 wire=3481539 copied=13854 record=26d0255c0dd53a84f4352e6575c48bc3e978f964f61d7d3a3fa539d9fd2fbe87
+    ma1016_test.go:73: MA1016 corpus=curl round=1 arm=2 stride=2 cpu=550957 wall=539210 B=46680512 index=476299 own=3490326 wire=3479958 copied=16705 record=11b543f5cdb189b6f41730a171241c4124781bdcc92459e88ae7bcb5ec171a8e
+    ma1016_test.go:73: MA1016 corpus=curl round=1 arm=3 stride=1 cpu=1352426 wall=1325178 B=81275168 index=948252 own=3489032 wire=3478664 copied=19189 record=5f771265e2d140019b7f04f9a28412e3729adaca77f0be7ae15b12cfe607c646
+    ma1016_test.go:73: MA1016 corpus=curl round=1 arm=4 stride=4 cpu=2214866 wall=2194051 B=163367184 index=6784894 own=3491907 wire=3481539 copied=13854 record=26d0255c0dd53a84f4352e6575c48bc3e978f964f61d7d3a3fa539d9fd2fbe87
+    ma1016_test.go:73: MA1016 corpus=curl round=1 arm=0 stride=4 cpu=1904487 wall=1897769 B=163588640 index=6784894 own=3491907 wire=3481539 copied=13854 record=26d0255c0dd53a84f4352e6575c48bc3e978f964f61d7d3a3fa539d9fd2fbe87
+    ma1016_test.go:73: MA1016 corpus=curl round=2 arm=2 stride=2 cpu=465174 wall=453629 B=46495872 index=476299 own=3490326 wire=3479958 copied=16705 record=11b543f5cdb189b6f41730a171241c4124781bdcc92459e88ae7bcb5ec171a8e
+    ma1016_test.go:73: MA1016 corpus=curl round=2 arm=3 stride=1 cpu=889641 wall=870242 B=80610464 index=948252 own=3489032 wire=3478664 copied=19189 record=5f771265e2d140019b7f04f9a28412e3729adaca77f0be7ae15b12cfe607c646
+    ma1016_test.go:73: MA1016 corpus=curl round=2 arm=4 stride=4 cpu=2055896 wall=2032465 B=163810208 index=6784894 own=3491907 wire=3481539 copied=13854 record=26d0255c0dd53a84f4352e6575c48bc3e978f964f61d7d3a3fa539d9fd2fbe87
+    ma1016_test.go:73: MA1016 corpus=curl round=2 arm=0 stride=4 cpu=2055044 wall=2032353 B=163441040 index=6784894 own=3491907 wire=3481539 copied=13854 record=26d0255c0dd53a84f4352e6575c48bc3e978f964f61d7d3a3fa539d9fd2fbe87
+    ma1016_test.go:73: MA1016 corpus=curl round=2 arm=1 stride=4 cpu=260677 wall=253438 B=28708448 index=239333 own=3491907 wire=3481539 copied=13854 record=26d0255c0dd53a84f4352e6575c48bc3e978f964f61d7d3a3fa539d9fd2fbe87
+    ma1016_test.go:73: MA1016 corpus=curl round=3 arm=3 stride=1 cpu=1221161 wall=1198249 B=80130400 index=948252 own=3489032 wire=3478664 copied=19189 record=5f771265e2d140019b7f04f9a28412e3729adaca77f0be7ae15b12cfe607c646
+    ma1016_test.go:73: MA1016 corpus=curl round=3 arm=4 stride=4 cpu=1940270 wall=1920873 B=163440928 index=6784894 own=3491907 wire=3481539 copied=13854 record=26d0255c0dd53a84f4352e6575c48bc3e978f964f61d7d3a3fa539d9fd2fbe87
+    ma1016_test.go:73: MA1016 corpus=curl round=3 arm=0 stride=4 cpu=1629725 wall=1625031 B=163367184 index=6784894 own=3491907 wire=3481539 copied=13854 record=26d0255c0dd53a84f4352e6575c48bc3e978f964f61d7d3a3fa539d9fd2fbe87
+    ma1016_test.go:73: MA1016 corpus=curl round=3 arm=1 stride=4 cpu=286407 wall=277461 B=28782304 index=239333 own=3491907 wire=3481539 copied=13854 record=26d0255c0dd53a84f4352e6575c48bc3e978f964f61d7d3a3fa539d9fd2fbe87
+    ma1016_test.go:73: MA1016 corpus=curl round=3 arm=2 stride=2 cpu=438140 wall=427370 B=46975936 index=476299 own=3490326 wire=3479958 copied=16705 record=11b543f5cdb189b6f41730a171241c4124781bdcc92459e88ae7bcb5ec171a8e
+--- PASS: TestMA1016DenserBitPatch (40.78s)
+    --- PASS: TestMA1016DenserBitPatch/jq (8.41s)
+    --- PASS: TestMA1016DenserBitPatch/nginx (7.67s)
+    --- PASS: TestMA1016DenserBitPatch/curl (24.70s)
+PASS
+ok  	zeros3	40.799s
