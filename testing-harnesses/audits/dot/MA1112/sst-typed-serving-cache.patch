@@ -1,0 +1,113 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102834,7 +102834,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "e89711e6d8d7c71b1b4cfaa1b89c7ca2daacd280664665e15400b5265ea9e243"
++const rgProducerSource = "83a979359e9dbca0163946989baf9c7d583de243c77374e42b8ee36f95d6ad15"
+ 
+ // END rgProducerSource
+ 
+@@ -131452,6 +131452,12 @@
+ 	if err != nil {
+ 		return st, err
+ 	}
++	return repSSdecodeParsedRange(w, rec, get, off, n, lim)
++}
++
++func repSSdecodeParsedRange(w io.Writer, rec *repSSRecipe, get repSSGetter, off, n int64, lim repSSLimits) (repSSRangeStats, error) {
++	var st repSSRangeStats
++	lim = lim.norm()
+ 	if off < 0 || off > rec.Size {
+ 		return st, repSSErrLimit
+ 	}
+@@ -138983,24 +138989,31 @@
+ 
+ // Port source: zeros3-z3/repz3/kinds/sst.go
+ func repSCsstRecipe(c *repCall) ([]byte, error) {
++	b, _, err := repSCparseSSTRecipe(c)
++	return b, err
++}
++
++// The decoded native recipe has already passed the same member and size
++// checks. Keep it only for the current operation.
++func repSCparseSSTRecipe(c *repCall) ([]byte, *repSSRecipe, error) {
+ 	if len(c.Rep.Members) > 1<<18 || len(c.Rep.Recipe) > 16<<20 {
+-		return nil, errRepLimit
++		return nil, nil, errRepLimit
+ 	}
+ 	rec := append([]byte(nil), c.Rep.Recipe...)
+ 	for i := range c.Rep.Members {
+ 		if c.Rep.Members[i].Role != repStored {
+-			return nil, fmt.Errorf("%w: SST member %d is not a stored component", errRepCorrupt, i)
++			return nil, nil, fmt.Errorf("%w: SST member %d is not a stored component", errRepCorrupt, i)
+ 		}
+ 		rec = append(rec, c.Rep.Members[i].SHA[:]...)
+ 	}
+ 	parsed, err := repSSParseRecipe(rec, repStructuredSSTLimits())
+ 	if err != nil {
+-		return nil, err
++		return nil, nil, err
+ 	}
+ 	if parsed.Size != c.Rep.Size {
+-		return nil, errRepCorrupt
++		return nil, nil, errRepCorrupt
+ 	}
+-	return rec, nil
++	return rec, parsed, nil
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/sst.go
+@@ -139029,15 +139042,49 @@
+ 	if c.Rep.Kind != repKindSST {
+ 		return nil, repSSRangeStats{}, errors.New("kinds: not an SST representation")
+ 	}
+-	rec, err := repSCsstRecipe(c)
++	parsed, err := repSCSSTReadPlan(c)
+ 	if err != nil {
+ 		return nil, repSSRangeStats{}, err
+ 	}
+ 	var out bytes.Buffer
+-	st, err := repSSDecodeRange(&out, rec, func(id repSSID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredSSTLimits())
++	st, err := repSSdecodeParsedRange(&out, parsed, func(id repSSID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredSSTLimits())
+ 	return out.Bytes(), st, err
+ }
+ 
++var repSSTChargeSizes = struct{ recipe, block, explicit int64 }{
++	int64(reflect.TypeOf(repSSRecipe{}).Size()),
++	int64(reflect.TypeOf(repSSBlockRec{}).Size()),
++	int64(reflect.TypeOf(repSSExplicit{}).Size()),
++}
++
++func repSSTRetainedCharge(r *repSSRecipe, raw []byte) int64 {
++	sizes := repSSTChargeSizes
++	// Codec recipe fragments alias raw. Account for its allocation once.
++	n := sizes.recipe + int64(cap(raw)) + int64(cap(r.Blocks))*sizes.block
++	n += 4*int64(cap(r.Groups)) + 8*int64(cap(r.Trailers)) + 32*int64(cap(r.Digests))
++	for i := range r.Blocks {
++		if e := r.Blocks[i].Explicit; e != nil {
++			n += sizes.explicit + 4*int64(cap(e.Restarts)+cap(e.Shared))
++		}
++	}
++	return n + 4096
++}
++func repSCSSTReadPlan(c *repCall) (*repSSRecipe, error) {
++	if cache := c.env.Cache; cache != nil && !c.env.noVerify {
++		if r, ok := cache.getDerived(c.ID).(*repSSRecipe); ok {
++			return r, nil
++		}
++		raw, r, e := repSCparseSSTRecipe(c)
++		if e != nil {
++			return nil, e
++		}
++		cache.putDerived(c.ID, r, repSSTRetainedCharge(r, raw))
++		return r, nil
++	}
++	_, r, e := repSCparseSSTRecipe(c)
++	return r, e
++}
++
+ // Structured policy bounds stored components, metadata and per-page scratch.
+ func repStructuredSSTLimits() repSSLimits {
+ 	return repSSLimits{MaxBlocks: 65536, MaxBlockBytes: 16 << 20, MaxDecoded: 16 << 20, MaxEntries: 262144, MaxMeta: 16 << 20, MaxTail: 16 << 20, MaxRecordBytes: 1 << 20, MaxRecipe: 16 << 20}
