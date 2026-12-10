@@ -1,0 +1,11 @@
+--- a/zeros3.go	2026-12-10 06:36:11.292106635 +0000
++++ b/zeros3.go	2026-12-10 06:36:11.292106635 +0000
+@@ -60246,7 +60246,7 @@
+ 				}
+ 				return nil
+ 			}
+-			if linkMbit > 0 && linkMbit < nativeWireFastMbit {
++			if linkMbit >= 0 && linkMbit < nativeWireFastMbit {
+ 				release, err := bulkBudget.acquire(ctx, length)
+ 				if err != nil {
+ 					return err

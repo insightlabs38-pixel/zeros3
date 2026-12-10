@@ -1,0 +1,13 @@
+--- a/zeros3.go	2026-12-10 05:57:01.646517726 +0000
++++ b/zeros3.go	2026-12-10 05:57:01.666842384 +0000
+@@ -48427,6 +48427,10 @@
+ 	// The protected roots, read after the live set and under the owner's
+ 	// lock: the registry against the owner's fence, then every manifest.
+ 	prot, reg, err := s.remoteCollectAuthority(context.Background(), rs)
++	if err != nil && strings.Contains(err.Error(), "digest mismatch") {
++		// F24 mutant M4: a registry whose digest does not match is read as one that protects nothing
++		prot, reg, err = &remoteProtectedSet{}, &remoteRegistry{}, nil
++	}
+ 	if err != nil {
+ 		return rep, fmt.Errorf("remote collect: %w; nothing deleted", err)
+ 	}

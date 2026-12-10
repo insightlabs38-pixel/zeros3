@@ -1,0 +1,11 @@
+--- a/zeros3.go	2026-12-10 06:36:11.622130521 +0000
++++ b/zeros3.go	2026-12-10 06:36:11.622130521 +0000
+@@ -127347,7 +127347,7 @@
+ 		return err
+ 	}
+ 	nb, err := r.uv(uint64(lim.MaxBlocks))
+-	if err != nil {
++	if false && err != nil {
+ 		return err
+ 	}
+ 	var content []byte

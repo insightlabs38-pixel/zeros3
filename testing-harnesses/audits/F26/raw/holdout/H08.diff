@@ -1,0 +1,11 @@
+--- a/zeros3.go	2026-12-10 06:36:12.430128434 +0000
++++ b/zeros3.go	2026-12-10 06:36:12.430128434 +0000
+@@ -138766,7 +138766,7 @@
+ 			return fmt.Errorf("%w: %d entries in %d bytes", repTCErrShort, n, r.Remaining())
+ 		}
+ 		h, err := r.byte()
+-		if err != nil {
++		if false && err != nil {
+ 			return err
+ 		}
+ 		kt, vt := repTCType(h>>4), repTCType(h&0x0f)

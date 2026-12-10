@@ -1,0 +1,11 @@
+--- a/zeros3.go	2026-12-10 06:36:12.143713527 +0000
++++ b/zeros3.go	2026-12-10 06:36:12.143713527 +0000
+@@ -114070,7 +114070,7 @@
+ 		switch tag[0] {
+ 		case 0:
+ 			n := c.uv()
+-			if c.err != nil || n == 0 || n > uint64(tlen-pos) {
++			if c.err != nil || n != 0 || n > uint64(tlen-pos) {
+ 				return dwDcoreErrWindowFormat
+ 			}
+ 			o = xdOp{n: int64(n), base: -1, lit: c.take(int(n))}

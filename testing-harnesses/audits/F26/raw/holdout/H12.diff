@@ -1,0 +1,11 @@
+--- a/zeros3.go	2026-12-10 06:36:13.060595786 +0000
++++ b/zeros3.go	2026-12-10 06:36:13.060595786 +0000
+@@ -57297,7 +57297,7 @@
+ 	}
+ 	if result.StatusCode != http.StatusOK {
+ 		var problem syncErrorBody
+-		if result.StatusCode == http.StatusConflict && json.Unmarshal(ack, &problem) == nil && (problem.Code == "MissingAuthorityDependency" || p.cfg.AuthorityBaseKey != "" && problem.Code == "ClosureRejected") {
++		if !(result.StatusCode == http.StatusConflict && json.Unmarshal(ack, &problem) == nil && (problem.Code == "MissingAuthorityDependency" || p.cfg.AuthorityBaseKey != "" && problem.Code == "ClosureRejected")) {
+ 			return syncStats{UploadedBytes: total, AuthorityBytes: total, AuthorityProbeBytes: n}, false, nil
+ 		}
+ 		return stats, false, fmt.Errorf("replicate: authority import status %d: %s", result.StatusCode, ack)

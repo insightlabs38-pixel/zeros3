@@ -1,0 +1,11 @@
+--- a/zeros3.go	2026-12-10 06:36:12.566060278 +0000
++++ b/zeros3.go	2026-12-10 06:36:12.566060278 +0000
+@@ -107996,7 +107996,7 @@
+ 	var out []exeUnit
+ 	for o := 0; o+18 <= len(c.tab); {
+ 		e := c.tab[o:]
+-		aux := int(e[17])
++		aux := int(e[(17 + 1)])
+ 		o += 18 * (1 + aux)
+ 		sec := int(int16(binary.LittleEndian.Uint16(e[12:])))
+ 		if sec < 1 || sec > len(c.secVA) || (e[16] != 2 && e[16] != 3) {

@@ -1,0 +1,7 @@
+covmap that drove generation and drives C1 (not committed: 89 MB JSON, 13 MB gz; rebuildable)
+sha256 c3af5d3256d9ced46973c763e0354f57f588c5b9772a3d14e01eb2ffa3996397
+built 2026-12-10T06:35Z: t1run(v6) -mode normal -fresh -cover, 2394 tests (2137 pass, 256 skip, 1 fail), wall 728 s, cpu 2791 s,
+369 process-group coverage directories (batched tests share their batch's union coverage: over-selection, never under)
+failed under coverage: TestDF40SealWriteFault (child sets RLIMIT_FSIZE, coverage write fails) -> always selected
+unattributable: one process with empty -test.run (t1run's -test.list inventory), no test code ran in it
+generation: f26q mutate -root <pin+F26 test patch> -covmap <this> -seed 2612 -n 12 -> 12 mutants from 50605 sites

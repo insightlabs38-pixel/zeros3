@@ -1,0 +1,12 @@
+--- a/zeros3.go	2026-12-10 05:57:01.756634449 +0000
++++ b/zeros3.go	2026-12-10 05:57:01.774842388 +0000
+@@ -42714,7 +42714,8 @@
+ 		r.s.maintPruneHistory(r.keepLast)
+ 	}
+ 	opt := r.opt
+-	opt.reuse = scheduled
++	opt.reuse = true // F24 mutant M5: an explicit pass reuses the previous mark like a scheduled one
++	_ = scheduled
+ 	rep, err := r.s.maintainOnline(ctx, opt)
+ 	if q := r.sched; q != nil && err == nil {
+ 		if rep.ManifestsDeleted > 0 || rep.AuthBodiesDeleted > 0 {

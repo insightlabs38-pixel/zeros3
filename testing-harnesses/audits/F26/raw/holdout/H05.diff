@@ -1,0 +1,11 @@
+--- a/zeros3.go	2026-12-10 06:36:11.969367458 +0000
++++ b/zeros3.go	2026-12-10 06:36:11.969367458 +0000
+@@ -2877,7 +2877,7 @@
+ 		if r := p.failed.Load(); r != nil {
+ 			panic(*r)
+ 		}
+-		objSum.Sum(res.objSHA256[:0])
++		_ = 0 // F26 mutant: deleted call
+ 		if res.size != opt.expected.Size || res.objSHA256 != opt.expected.SHA {
+ 			return ingestResult{}, errAuthMismatch
+ 		}

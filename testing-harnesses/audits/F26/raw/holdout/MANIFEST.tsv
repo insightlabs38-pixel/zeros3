@@ -1,0 +1,13 @@
+# seed 2612 skip 0: 50605 candidate sites in executed functions; name, operator, function, site, edit
+H01	relflip	func relayNativeStreams	zeros3.go:60249	> -> >=
+H02	negate	method rgGraph.canonCached	zeros3.go:106020	negated: err != nil || root.ObjSHA != nd.sha || root.ObjSize != nd.size || e.Size <= 0
+H03	errdrop	func hcLz4z3_replayFrame	zeros3.go:127350	error check never fires: err != nil
+H04	offbyone	method ncNumcore_ransEnc.finish	zeros3.go:120311	1 -> 1+1
+H05	calldel	method Store.ingestPipelinedTo	zeros3.go:2880	deleted call: objSum.Sum(res.objSHA256[:0])
+H06	relflip	method dwDcoreWRecord.parseOps	zeros3.go:114073	== -> !=
+H07	negate	func repIRblockPredicted	zeros3.go:79746	negated: b.Kind == repDFStored
+H08	errdrop	method repTCReader.Skip	zeros3.go:138769	error check never fires: err != nil
+H09	offbyone	method exeCOFF.units	zeros3.go:107999	17 -> 17+1
+H10	calldel	func main	zeros3.go:128878	deleted call: runAuthority(args)
+H11	relflip	func repSSreadTrailers	zeros3.go:132633	< -> <=
+H12	negate	func tryReplicateAuthority	zeros3.go:57300	negated: result.StatusCode == http.StatusConflict && json.Unmarshal(ack, &problem) == nil && (problem.Code == "MissingAuthorityDependency" || p.cfg.AuthorityBaseKey != "" && problem.Code == "ClosureRejected")

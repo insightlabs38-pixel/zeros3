@@ -1,0 +1,11 @@
+--- a/zeros3.go	2026-12-10 06:36:11.788308015 +0000
++++ b/zeros3.go	2026-12-10 06:36:11.788308015 +0000
+@@ -120308,7 +120308,7 @@
+ 		x := e.x[l]
+ 		s := append([]byte(nil), e.out[l]...)
+ 		s = append(s, byte(x), byte(x>>8), byte(x>>16), byte(x>>24))
+-		for i, j := 0, len(s)-1; i < j; i, j = i+1, j-1 {
++		for i, j := 0, len(s)-1; i < j; i, j = i+(1 + 1), j-1 {
+ 			s[i], s[j] = s[j], s[i]
+ 		}
+ 		b = binary.AppendUvarint(b, uint64(len(s)))

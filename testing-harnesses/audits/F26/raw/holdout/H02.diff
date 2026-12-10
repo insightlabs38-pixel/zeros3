@@ -1,0 +1,11 @@
+--- a/zeros3.go	2026-12-10 06:36:11.444375981 +0000
++++ b/zeros3.go	2026-12-10 06:36:11.444375981 +0000
+@@ -106017,7 +106017,7 @@
+ 	if err == nil {
+ 		root, err = unmarshalRepRoot(e.Root)
+ 	}
+-	if err != nil || root.ObjSHA != nd.sha || root.ObjSize != nd.size || e.Size <= 0 {
++	if !(err != nil || root.ObjSHA != nd.sha || root.ObjSize != nd.size || e.Size <= 0) {
+ 		g.pc.st.Corrupt++
+ 		return nil, nil, nil, nil, false
+ 	}

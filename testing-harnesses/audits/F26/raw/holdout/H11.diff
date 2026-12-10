@@ -1,0 +1,11 @@
+--- a/zeros3.go	2026-12-10 06:36:12.866431923 +0000
++++ b/zeros3.go	2026-12-10 06:36:12.866431923 +0000
+@@ -132630,7 +132630,7 @@
+ 		z := r.uv(math.MaxUint64)
+ 		d := int64(z>>1) ^ -int64(z&1)
+ 		prev += d
+-		if prev < 0 || prev >= 1<<56 {
++		if prev <= 0 || prev >= 1<<56 {
+ 			r.fail("sequence number")
+ 			return nil
+ 		}

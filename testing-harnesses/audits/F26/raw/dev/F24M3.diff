@@ -1,0 +1,27 @@
+--- a/zeros3.go	2026-12-10 05:57:01.517908879 +0000
++++ b/zeros3.go	2026-12-10 05:57:01.542842380 +0000
+@@ -18346,6 +18346,12 @@
+ 	if commit != nil {
+ 		return j.publishUnit(recs, frames, first, lastStart, lastCRC, next, commit)
+ 	}
++	// F24 mutant M3: the fsync that should follow this group's write runs before it, so it only makes
++	// the previous group durable; this group is acknowledged before any fsync covers it.
++	if err := j.syncFile(); err != nil {
++		j.poisoned = fmt.Errorf("journal: sync failed: %w", err)
++		return 0, j.poisoned
++	}
+ 	if n, err := j.writeFrames(frames); err != nil {
+ 		// The caller gets the rollback's outcome too: whether the journal on
+ 		// disk still ends at the last acknowledged frame decides what the next
+@@ -18360,11 +18366,6 @@
+ 		}
+ 		return 0, rerr
+ 	}
+-	fireTestHook(hookAfterJournalWriteBeforeSync)
+-	if err := j.syncFile(); err != nil {
+-		j.poisoned, _ = j.rollback(fmt.Errorf("journal: sync failed: %w", err), len(frames))
+-		return 0, j.poisoned
+-	}
+ 	// The frames are durable: advance the cursor before anything else can run
+ 	// (a panic in the hook below must not leave the cursor behind durable
+ 	// bytes, or the next append would overwrite them).

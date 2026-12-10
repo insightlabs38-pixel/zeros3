@@ -1,0 +1,11 @@
+--- a/zeros3.go	2026-12-10 06:36:12.304572508 +0000
++++ b/zeros3.go	2026-12-10 06:36:12.304572508 +0000
+@@ -79743,7 +79743,7 @@
+ // Port source: zeros3-z3/ir/ztrees.go
+ // blockPredicted reports whether zlibBlock reproduces the block's kind and header.
+ func repIRblockPredicted(b *repDFBlock) bool {
+-	if b.Kind == repDFStored {
++	if !(b.Kind == repDFStored) {
+ 		return false
+ 	}
+ 	kind, m, ok := repIRzlibBlock(b.Tokens, b.PlainLen)

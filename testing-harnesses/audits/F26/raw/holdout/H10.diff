@@ -1,0 +1,11 @@
+--- a/zeros3.go	2026-12-10 06:36:12.714543793 +0000
++++ b/zeros3.go	2026-12-10 06:36:12.714543793 +0000
+@@ -128875,7 +128875,7 @@
+ 	case "bundle":
+ 		runBundle(args)
+ 	case "authority":
+-		runAuthority(args)
++		_ = 0 // F26 mutant: deleted call
+ 	default:
+ 		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, locator-build, scrub, tier, probe, doctor, sync, replicate, repair, fork, snapshot, bundle, diff, inspect, or authority)\n", cmd)
+ 		os.Exit(2)
