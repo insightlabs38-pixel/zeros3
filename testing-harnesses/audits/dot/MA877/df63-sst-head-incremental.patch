@@ -1,0 +1,95 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102719,7 +102719,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "b03543db0353b041d91ba727deb6253d813aac81e929c1ab79edd9627a9beffc"
++const rgProducerSource = "974b0f6d2e244e1f707efae7209bd606896ca4ab9b19137f6718fd8e6006baf6"
+ 
+ // END rgProducerSource
+ 
+@@ -132485,8 +132485,17 @@
+ // ParseRecipe parses and bounds-checks a serialized recipe (head and digests). It
+ // allocates nothing from a declared count beyond what the remaining bytes could hold.
+ func repSSParseRecipe(b []byte, lim repSSLimits) (*repSSRecipe, error) {
++	return repSSParseRecipeParts(b, nil, lim)
++}
++
++// A stored native object already holds the digest roster separately. When
++// members is non-nil, parse only the immutable head, while charging the same
++// wire byte limit and checking the same roster count.
++func repSSParseRecipeParts(b []byte, members []repMember, lim repSSLimits) (*repSSRecipe, error) {
++	wireLen := len(b) + 32*len(members)
++
+ 	lim = lim.norm()
+-	if int64(len(b)) > lim.MaxRecipe {
++	if int64(wireLen) > lim.MaxRecipe {
+ 		return nil, repSSErrLimit
+ 	}
+ 	if len(b) < 2 || b[0] != repSSrecipeVersion && b[0] != repSSrecipeVersionHard {
+@@ -132542,7 +132551,7 @@
+ 			}
+ 		}
+ 		if bl.Trailer[0] == repSSCompSnappy {
+-			n := r.uv(uint64(len(b)) + 3)
++			n := r.uv(uint64(wireLen) + 3)
+ 			if n < 3 {
+ 				bl.Pred = uint8(n) + 1
+ 			} else {
+@@ -132593,6 +132602,16 @@
+ 		return nil, repSSrecipeErr("blocks (%d) and tail (%d) do not add up to the size %d", totalSize, rec.TailLen, rec.Size)
+ 	}
+ 	n := rec.members()
++	if members != nil {
++		if r.pos != len(b) || len(members) != n {
++			return nil, repSSErrLimit
++		}
++		rec.Digests = make([]repSSID, n)
++		for i := range members {
++			rec.Digests[i] = members[i].SHA
++		}
++		return rec, nil
++	}
+ 	if uint64(len(b)-r.pos) != 32*uint64(n) {
+ 		return nil, repSSrecipeErr("%d digest bytes, expected %d", len(b)-r.pos, 32*n)
+ 	}
+@@ -138927,7 +138946,7 @@
+ 	if c.Rep.Kind != repKindSST {
+ 		return nil, repSSRangeStats{}, errors.New("kinds: not an SST representation")
+ 	}
+-	_, parsed, err := repSCparseSSTRecipe(c)
++	parsed, err := repSCparseSSTRangeRecipe(c)
+ 	if err != nil {
+ 		return nil, repSSRangeStats{}, err
+ 	}
+@@ -138936,6 +138955,29 @@
+ 	return out.Bytes(), st, err
+ }
+ 
++func repSCparseSSTRangeRecipe(c *repCall) (*repSSRecipe, error) {
++	head, members := c.Rep.Recipe, c.Rep.Members
++	if len(members) > 0 && len(members) <= 1<<18 && len(head) <= 16<<20 {
++		stored := true
++		for i := range members {
++			if members[i].Role != repStored {
++				stored = false
++				break
++			}
++		}
++		if stored {
++			parsed, err := repSSParseRecipeParts(head, members, repStructuredSSTLimits())
++			if err == nil && parsed.Size == c.Rep.Size {
++				return parsed, nil
++			}
++		}
++	}
++	// Preserve the serialized parser's exact compatibility and failures for
++	// any input not eligible for the split representation.
++	_, parsed, err := repSCparseSSTRecipe(c)
++	return parsed, err
++}
++
+ // Structured policy bounds stored components, metadata and per-page scratch.
+ func repStructuredSSTLimits() repSSLimits {
+ 	return repSSLimits{MaxBlocks: 65536, MaxBlockBytes: 16 << 20, MaxDecoded: 16 << 20, MaxEntries: 262144, MaxMeta: 16 << 20, MaxTail: 16 << 20, MaxRecordBytes: 1 << 20, MaxRecipe: 16 << 20}
