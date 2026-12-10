@@ -1,0 +1,4 @@
+# MA837: independent staging and index branches after MA833
+Follow the native constructor rather than Resolve-only. Independently test bounded compressed-component read scratch (64 KiB, identical logical-section reads and synchronous scratch-capable sinks), and direct Git index emission from already-aligned verified pack/part entries rather than a redundant name-to-part map. Width and duplicate checks are retained and pack bytes/authority are not changed.
+- Fresh process per arm on 2 real independent histories x both OFS and REF. 7 interleaved rounds across control, scratch only, direct index only, both. Exact rep IDs and full readback. Pinned SHA-256 pack verifies the direct index width; small fixture output is a control, not a benchmark claim.
+- Both are independent of MA835/836. Require a reproducible native evidence gate before promotion. Review loose, segment, pack, planning-memory sink ownership before any patch release.
