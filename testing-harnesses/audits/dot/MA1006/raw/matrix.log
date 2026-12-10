@@ -1,0 +1,154 @@
+=== RUN   TestMA1006CompactOccupancy
+    ma999_test.go:131: MA1006 admitted budget=5242880 round=0 arm=0 elf=0 pe=0
+    ma999_test.go:132: MA999 mixed budget=5242880 round=0 arm=0 parse=80 entries=15 exe=15 flat=0 charge=4927407 B=60560200 heap=4593816 wall=82784360
+    ma999_test.go:131: MA1006 admitted budget=20971520 round=0 arm=0 elf=0 pe=0
+    ma999_test.go:132: MA999 mixed budget=20971520 round=0 arm=0 parse=20 entries=20 exe=20 flat=0 charge=6633900 B=38787848 heap=4545816 wall=64681884
+    ma999_test.go:145: MA999 wide file=link-linux round=0 arm=0 n0=13551914 n1=13673914 n2=10707568 n3=11776572
+    ma999_test.go:145: MA999 wide file=asm-windows.exe round=0 arm=0 n0=13061354 n1=14105551 n2=12591570 n3=11662760
+    ma999_test.go:131: MA1006 admitted budget=5242880 round=0 arm=1 elf=7 pe=0
+    ma999_test.go:132: MA999 mixed budget=5242880 round=0 arm=1 parse=80 entries=15 exe=15 flat=7 charge=4927407 B=49343992 heap=1823960 wall=84302535
+    ma999_test.go:131: MA1006 admitted budget=20971520 round=0 arm=1 elf=10 pe=0
+    ma999_test.go:132: MA999 mixed budget=20971520 round=0 arm=1 parse=20 entries=20 exe=20 flat=10 charge=6633900 B=37309944 heap=2410520 wall=62066589
+    ma999_test.go:145: MA999 wide file=link-linux round=0 arm=1 n0=12063801 n1=12757260 n2=10986965 n3=11717370
+    ma999_test.go:145: MA999 wide file=asm-windows.exe round=0 arm=1 n0=10782646 n1=12828426 n2=13000447 n3=11227368
+    ma999_test.go:131: MA1006 admitted budget=5242880 round=0 arm=5 elf=7 pe=0
+    ma999_test.go:132: MA999 mixed budget=5242880 round=0 arm=5 parse=80 entries=15 exe=15 flat=7 charge=4927407 B=49669768 heap=1878872 wall=201743089
+    ma999_test.go:131: MA1006 admitted budget=20971520 round=0 arm=5 elf=10 pe=0
+    ma999_test.go:132: MA999 mixed budget=20971520 round=0 arm=5 parse=20 entries=20 exe=20 flat=10 charge=6633900 B=37390616 heap=2490984 wall=327958926
+    ma999_test.go:145: MA999 wide file=link-linux round=0 arm=5 n0=21242505 n1=24384561 n2=11998413 n3=16187811
+    ma999_test.go:145: MA999 wide file=asm-windows.exe round=0 arm=5 n0=18509207 n1=14638581 n2=10589419 n3=13212452
+    ma999_test.go:131: MA1006 admitted budget=5242880 round=0 arm=6 elf=7 pe=8
+    ma999_test.go:132: MA999 mixed budget=5242880 round=0 arm=6 parse=80 entries=15 exe=15 flat=15 charge=4927407 B=44448104 heap=1379712 wall=66319809
+    ma999_test.go:131: MA1006 admitted budget=20971520 round=0 arm=6 elf=10 pe=10
+    ma999_test.go:132: MA999 mixed budget=20971520 round=0 arm=6 parse=20 entries=20 exe=20 flat=20 charge=6633900 B=36077256 heap=1833304 wall=60919932
+    ma999_test.go:145: MA999 wide file=link-linux round=0 arm=6 n0=11703763 n1=13943446 n2=10710462 n3=12334030
+    ma999_test.go:145: MA999 wide file=asm-windows.exe round=0 arm=6 n0=10169245 n1=11473619 n2=11235215 n3=11082454
+    ma999_test.go:131: MA1006 admitted budget=5242880 round=0 arm=8 elf=0 pe=0
+    ma999_test.go:132: MA999 mixed budget=5242880 round=0 arm=8 parse=80 entries=15 exe=15 flat=0 charge=4927407 B=55298144 heap=3352768 wall=75040906
+    ma999_test.go:131: MA1006 admitted budget=20971520 round=0 arm=8 elf=0 pe=0
+    ma999_test.go:132: MA999 mixed budget=20971520 round=0 arm=8 parse=20 entries=20 exe=20 flat=0 charge=6633900 B=38786168 heap=4544648 wall=62210837
+    ma999_test.go:145: MA999 wide file=link-linux round=0 arm=8 n0=11620273 n1=13770678 n2=12899981 n3=11324054
+    ma999_test.go:145: MA999 wide file=asm-windows.exe round=0 arm=8 n0=10773207 n1=12104241 n2=10582397 n3=12229941
+    ma999_test.go:131: MA1006 admitted budget=5242880 round=1 arm=1 elf=7 pe=0
+    ma999_test.go:132: MA999 mixed budget=5242880 round=1 arm=1 parse=80 entries=15 exe=15 flat=7 charge=4927407 B=49379568 heap=1857648 wall=76234817
+    ma999_test.go:131: MA1006 admitted budget=20971520 round=1 arm=1 elf=10 pe=0
+    ma999_test.go:132: MA999 mixed budget=20971520 round=1 arm=1 parse=20 entries=20 exe=20 flat=10 charge=6633900 B=37307016 heap=2408648 wall=59291421
+    ma999_test.go:145: MA999 wide file=link-linux round=1 arm=1 n0=16909684 n1=13706846 n2=10363927 n3=11147027
+    ma999_test.go:145: MA999 wide file=asm-windows.exe round=1 arm=1 n0=11592906 n1=16820363 n2=12014691 n3=13706751
+    ma999_test.go:131: MA1006 admitted budget=5242880 round=1 arm=5 elf=7 pe=0
+    ma999_test.go:132: MA999 mixed budget=5242880 round=1 arm=5 parse=80 entries=15 exe=15 flat=7 charge=4927407 B=49705416 heap=1913608 wall=75903614
+    ma999_test.go:131: MA1006 admitted budget=20971520 round=1 arm=5 elf=10 pe=0
+    ma999_test.go:132: MA999 mixed budget=20971520 round=1 arm=5 parse=20 entries=20 exe=20 flat=10 charge=6633900 B=37391560 heap=2491416 wall=57327703
+    ma999_test.go:145: MA999 wide file=link-linux round=1 arm=5 n0=11297620 n1=15492895 n2=11166951 n3=12497385
+    ma999_test.go:145: MA999 wide file=asm-windows.exe round=1 arm=5 n0=14702904 n1=12401410 n2=13171015 n3=12648074
+    ma999_test.go:131: MA1006 admitted budget=5242880 round=1 arm=6 elf=7 pe=8
+    ma999_test.go:132: MA999 mixed budget=5242880 round=1 arm=6 parse=80 entries=15 exe=15 flat=15 charge=4927407 B=44445944 heap=1380160 wall=64970882
+    ma999_test.go:131: MA1006 admitted budget=20971520 round=1 arm=6 elf=10 pe=10
+    ma999_test.go:132: MA999 mixed budget=20971520 round=1 arm=6 parse=20 entries=20 exe=20 flat=20 charge=6633900 B=36076472 heap=1832696 wall=58000842
+    ma999_test.go:145: MA999 wide file=link-linux round=1 arm=6 n0=12419929 n1=15899074 n2=10259464 n3=11912381
+    ma999_test.go:145: MA999 wide file=asm-windows.exe round=1 arm=6 n0=11204412 n1=11504097 n2=10539296 n3=11298912
+    ma999_test.go:131: MA1006 admitted budget=5242880 round=1 arm=8 elf=0 pe=0
+    ma999_test.go:132: MA999 mixed budget=5242880 round=1 arm=8 parse=80 entries=15 exe=15 flat=0 charge=4927407 B=55298064 heap=3353928 wall=74283973
+    ma999_test.go:131: MA1006 admitted budget=20971520 round=1 arm=8 elf=0 pe=0
+    ma999_test.go:132: MA999 mixed budget=20971520 round=1 arm=8 parse=20 entries=20 exe=20 flat=0 charge=6633900 B=38790408 heap=4544824 wall=62989176
+    ma999_test.go:145: MA999 wide file=link-linux round=1 arm=8 n0=13077213 n1=13565927 n2=10563313 n3=12401411
+    ma999_test.go:145: MA999 wide file=asm-windows.exe round=1 arm=8 n0=10647837 n1=11141913 n2=12128848 n3=11487145
+    ma999_test.go:131: MA1006 admitted budget=5242880 round=1 arm=0 elf=0 pe=0
+    ma999_test.go:132: MA999 mixed budget=5242880 round=1 arm=0 parse=80 entries=15 exe=15 flat=0 charge=4927407 B=55299216 heap=3353280 wall=72992849
+    ma999_test.go:131: MA1006 admitted budget=20971520 round=1 arm=0 elf=0 pe=0
+    ma999_test.go:132: MA999 mixed budget=20971520 round=1 arm=0 parse=20 entries=20 exe=20 flat=0 charge=6633900 B=38789032 heap=4544696 wall=66341020
+    ma999_test.go:145: MA999 wide file=link-linux round=1 arm=0 n0=12146260 n1=13686656 n2=11491012 n3=12065913
+    ma999_test.go:145: MA999 wide file=asm-windows.exe round=1 arm=0 n0=11182541 n1=12255549 n2=10803141 n3=11484351
+    ma999_test.go:131: MA1006 admitted budget=5242880 round=2 arm=5 elf=7 pe=0
+    ma999_test.go:132: MA999 mixed budget=5242880 round=2 arm=5 parse=80 entries=15 exe=15 flat=7 charge=4927407 B=49712024 heap=1883120 wall=74855227
+    ma999_test.go:131: MA1006 admitted budget=20971520 round=2 arm=5 elf=10 pe=0
+    ma999_test.go:132: MA999 mixed budget=20971520 round=2 arm=5 parse=20 entries=20 exe=20 flat=10 charge=6633900 B=37392664 heap=2490936 wall=246922871
+    ma999_test.go:145: MA999 wide file=link-linux round=2 arm=5 n0=24823532 n1=18571459 n2=11426741 n3=10654146
+    ma999_test.go:145: MA999 wide file=asm-windows.exe round=2 arm=5 n0=16143409 n1=12931628 n2=10913578 n3=13623419
+    ma999_test.go:131: MA1006 admitted budget=5242880 round=2 arm=6 elf=7 pe=8
+    ma999_test.go:132: MA999 mixed budget=5242880 round=2 arm=6 parse=80 entries=15 exe=15 flat=15 charge=4927407 B=44448104 heap=1380080 wall=64933310
+    ma999_test.go:131: MA1006 admitted budget=20971520 round=2 arm=6 elf=10 pe=10
+    ma999_test.go:132: MA999 mixed budget=20971520 round=2 arm=6 parse=20 entries=20 exe=20 flat=20 charge=6633900 B=36076504 heap=1832328 wall=57685920
+    ma999_test.go:145: MA999 wide file=link-linux round=2 arm=6 n0=14953403 n1=12409472 n2=10032715 n3=11870688
+    ma999_test.go:145: MA999 wide file=asm-windows.exe round=2 arm=6 n0=10874983 n1=10485186 n2=10467622 n3=11215645
+    ma999_test.go:131: MA1006 admitted budget=5242880 round=2 arm=8 elf=0 pe=0
+    ma999_test.go:132: MA999 mixed budget=5242880 round=2 arm=8 parse=80 entries=15 exe=15 flat=0 charge=4927407 B=55299168 heap=3353264 wall=71716787
+    ma999_test.go:131: MA1006 admitted budget=20971520 round=2 arm=8 elf=0 pe=0
+    ma999_test.go:132: MA999 mixed budget=20971520 round=2 arm=8 parse=20 entries=20 exe=20 flat=0 charge=6633900 B=38788296 heap=4545016 wall=57286006
+    ma999_test.go:145: MA999 wide file=link-linux round=2 arm=8 n0=13816752 n1=15848277 n2=10535144 n3=11088234
+    ma999_test.go:145: MA999 wide file=asm-windows.exe round=2 arm=8 n0=10943123 n1=11469059 n2=11282477 n3=11154863
+    ma999_test.go:131: MA1006 admitted budget=5242880 round=2 arm=0 elf=0 pe=0
+    ma999_test.go:132: MA999 mixed budget=5242880 round=2 arm=0 parse=80 entries=15 exe=15 flat=0 charge=4927407 B=55301504 heap=3353152 wall=70244999
+    ma999_test.go:131: MA1006 admitted budget=20971520 round=2 arm=0 elf=0 pe=0
+    ma999_test.go:132: MA999 mixed budget=20971520 round=2 arm=0 parse=20 entries=20 exe=20 flat=0 charge=6633900 B=38788200 heap=4547352 wall=60785943
+    ma999_test.go:145: MA999 wide file=link-linux round=2 arm=0 n0=12638268 n1=20583715 n2=14083542 n3=13237399
+    ma999_test.go:145: MA999 wide file=asm-windows.exe round=2 arm=0 n0=12438351 n1=12987077 n2=11022728 n3=11610073
+    ma999_test.go:131: MA1006 admitted budget=5242880 round=2 arm=1 elf=7 pe=0
+    ma999_test.go:132: MA999 mixed budget=5242880 round=2 arm=1 parse=80 entries=15 exe=15 flat=7 charge=4927407 B=49379552 heap=1857472 wall=76791893
+    ma999_test.go:131: MA1006 admitted budget=20971520 round=2 arm=1 elf=10 pe=0
+    ma999_test.go:132: MA999 mixed budget=20971520 round=2 arm=1 parse=20 entries=20 exe=20 flat=10 charge=6633900 B=37308264 heap=2409016 wall=61646030
+    ma999_test.go:145: MA999 wide file=link-linux round=2 arm=1 n0=12014435 n1=13947601 n2=11665516 n3=13346651
+    ma999_test.go:145: MA999 wide file=asm-windows.exe round=2 arm=1 n0=11310139 n1=12039015 n2=11362173 n3=13423007
+    ma999_test.go:131: MA1006 admitted budget=5242880 round=3 arm=6 elf=7 pe=8
+    ma999_test.go:132: MA999 mixed budget=5242880 round=3 arm=6 parse=80 entries=15 exe=15 flat=15 charge=4927407 B=44447632 heap=1344584 wall=78434053
+    ma999_test.go:131: MA1006 admitted budget=20971520 round=3 arm=6 elf=10 pe=10
+    ma999_test.go:132: MA999 mixed budget=20971520 round=3 arm=6 parse=20 entries=20 exe=20 flat=20 charge=6633900 B=36078072 heap=1832328 wall=56444302
+    ma999_test.go:145: MA999 wide file=link-linux round=3 arm=6 n0=11092720 n1=13488305 n2=10100027 n3=10787989
+    ma999_test.go:145: MA999 wide file=asm-windows.exe round=3 arm=6 n0=10646645 n1=11806860 n2=11813941 n3=11771316
+    ma999_test.go:131: MA1006 admitted budget=5242880 round=3 arm=8 elf=0 pe=0
+    ma999_test.go:132: MA999 mixed budget=5242880 round=3 arm=8 parse=80 entries=15 exe=15 flat=0 charge=4927407 B=55299768 heap=3351544 wall=70545665
+    ma999_test.go:131: MA1006 admitted budget=20971520 round=3 arm=8 elf=0 pe=0
+    ma999_test.go:132: MA999 mixed budget=20971520 round=3 arm=8 parse=20 entries=20 exe=20 flat=0 charge=6633900 B=38790904 heap=4545016 wall=59964509
+    ma999_test.go:145: MA999 wide file=link-linux round=3 arm=8 n0=10236503 n1=11868853 n2=10641076 n3=11546546
+    ma999_test.go:145: MA999 wide file=asm-windows.exe round=3 arm=8 n0=10530739 n1=10924535 n2=10267130 n3=11338501
+    ma999_test.go:131: MA1006 admitted budget=5242880 round=3 arm=0 elf=0 pe=0
+    ma999_test.go:132: MA999 mixed budget=5242880 round=3 arm=0 parse=80 entries=15 exe=15 flat=0 charge=4927407 B=55299072 heap=3353008 wall=71450433
+    ma999_test.go:131: MA1006 admitted budget=20971520 round=3 arm=0 elf=0 pe=0
+    ma999_test.go:132: MA999 mixed budget=20971520 round=3 arm=0 parse=20 entries=20 exe=20 flat=0 charge=6633900 B=38786856 heap=4545016 wall=71544852
+    ma999_test.go:145: MA999 wide file=link-linux round=3 arm=0 n0=48610164 n1=17596770 n2=13047785 n3=11257943
+    ma999_test.go:145: MA999 wide file=asm-windows.exe round=3 arm=0 n0=11577631 n1=12392962 n2=11473958 n3=13958676
+    ma999_test.go:131: MA1006 admitted budget=5242880 round=3 arm=1 elf=7 pe=0
+    ma999_test.go:132: MA999 mixed budget=5242880 round=3 arm=1 parse=80 entries=15 exe=15 flat=7 charge=4927407 B=49379760 heap=1857648 wall=101387156
+    ma999_test.go:131: MA1006 admitted budget=20971520 round=3 arm=1 elf=10 pe=0
+    ma999_test.go:132: MA999 mixed budget=20971520 round=3 arm=1 parse=20 entries=20 exe=20 flat=10 charge=6633900 B=37309864 heap=2409208 wall=596941908
+    ma999_test.go:145: MA999 wide file=link-linux round=3 arm=1 n0=35573428 n1=23617304 n2=11721394 n3=16639944
+    ma999_test.go:145: MA999 wide file=asm-windows.exe round=3 arm=1 n0=18941855 n1=14612560 n2=11014616 n3=13333136
+    ma999_test.go:131: MA1006 admitted budget=5242880 round=3 arm=5 elf=7 pe=0
+    ma999_test.go:132: MA999 mixed budget=5242880 round=3 arm=5 parse=80 entries=15 exe=15 flat=7 charge=4927407 B=49708720 heap=1914576 wall=77779886
+    ma999_test.go:131: MA1006 admitted budget=20971520 round=3 arm=5 elf=10 pe=0
+    ma999_test.go:132: MA999 mixed budget=20971520 round=3 arm=5 parse=20 entries=20 exe=20 flat=10 charge=6633900 B=37388088 heap=2490568 wall=65641518
+    ma999_test.go:145: MA999 wide file=link-linux round=3 arm=5 n0=15529579 n1=12443188 n2=10732881 n3=16864655
+    ma999_test.go:145: MA999 wide file=asm-windows.exe round=3 arm=5 n0=10918855 n1=11128173 n2=11529573 n3=11076049
+    ma999_test.go:131: MA1006 admitted budget=5242880 round=4 arm=8 elf=0 pe=0
+    ma999_test.go:132: MA999 mixed budget=5242880 round=4 arm=8 parse=80 entries=15 exe=15 flat=0 charge=4927407 B=55298224 heap=3352672 wall=72692309
+    ma999_test.go:131: MA1006 admitted budget=20971520 round=4 arm=8 elf=0 pe=0
+    ma999_test.go:132: MA999 mixed budget=20971520 round=4 arm=8 parse=20 entries=20 exe=20 flat=0 charge=6633900 B=38788264 heap=4544824 wall=61780252
+    ma999_test.go:145: MA999 wide file=link-linux round=4 arm=8 n0=11378209 n1=13730002 n2=11026759 n3=11578547
+    ma999_test.go:145: MA999 wide file=asm-windows.exe round=4 arm=8 n0=10547952 n1=12216295 n2=10931080 n3=13278134
+    ma999_test.go:131: MA1006 admitted budget=5242880 round=4 arm=0 elf=0 pe=0
+    ma999_test.go:132: MA999 mixed budget=5242880 round=4 arm=0 parse=80 entries=15 exe=15 flat=0 charge=4927407 B=55296016 heap=3352704 wall=72551697
+    ma999_test.go:131: MA1006 admitted budget=20971520 round=4 arm=0 elf=0 pe=0
+    ma999_test.go:132: MA999 mixed budget=20971520 round=4 arm=0 parse=20 entries=20 exe=20 flat=0 charge=6633900 B=38786696 heap=4545016 wall=64273432
+    ma999_test.go:145: MA999 wide file=link-linux round=4 arm=0 n0=12122734 n1=12589288 n2=10430019 n3=11299246
+    ma999_test.go:145: MA999 wide file=asm-windows.exe round=4 arm=0 n0=10646780 n1=12235967 n2=10713981 n3=11191523
+    ma999_test.go:131: MA1006 admitted budget=5242880 round=4 arm=1 elf=7 pe=0
+    ma999_test.go:132: MA999 mixed budget=5242880 round=4 arm=1 parse=80 entries=15 exe=15 flat=7 charge=4927407 B=49379488 heap=1857216 wall=70412001
+    ma999_test.go:131: MA1006 admitted budget=20971520 round=4 arm=1 elf=10 pe=0
+    ma999_test.go:132: MA999 mixed budget=20971520 round=4 arm=1 parse=20 entries=20 exe=20 flat=10 charge=6633900 B=37308968 heap=2409016 wall=61339672
+    ma999_test.go:145: MA999 wide file=link-linux round=4 arm=1 n0=12606440 n1=12749996 n2=11293141 n3=11586614
+    ma999_test.go:145: MA999 wide file=asm-windows.exe round=4 arm=1 n0=10514527 n1=11050154 n2=11039083 n3=11558372
+    ma999_test.go:131: MA1006 admitted budget=5242880 round=4 arm=5 elf=7 pe=0
+    ma999_test.go:132: MA999 mixed budget=5242880 round=4 arm=5 parse=80 entries=15 exe=15 flat=7 charge=4927407 B=49705272 heap=1913608 wall=69537415
+    ma999_test.go:131: MA1006 admitted budget=20971520 round=4 arm=5 elf=10 pe=0
+    ma999_test.go:132: MA999 mixed budget=20971520 round=4 arm=5 parse=20 entries=20 exe=20 flat=10 charge=6633900 B=37390888 heap=2490568 wall=57994657
+    ma999_test.go:145: MA999 wide file=link-linux round=4 arm=5 n0=10862522 n1=12069048 n2=10033024 n3=10706771
+    ma999_test.go:145: MA999 wide file=asm-windows.exe round=4 arm=5 n0=10366748 n1=11410443 n2=10786492 n3=11755349
+    ma999_test.go:131: MA1006 admitted budget=5242880 round=4 arm=6 elf=7 pe=8
+    ma999_test.go:132: MA999 mixed budget=5242880 round=4 arm=6 parse=80 entries=15 exe=15 flat=15 charge=4927407 B=44449632 heap=1379840 wall=62514562
+    ma999_test.go:131: MA1006 admitted budget=20971520 round=4 arm=6 elf=10 pe=10
+    ma999_test.go:132: MA999 mixed budget=20971520 round=4 arm=6 parse=20 entries=20 exe=20 flat=20 charge=6633900 B=36073800 heap=1832696 wall=69356869
+    ma999_test.go:145: MA999 wide file=link-linux round=4 arm=6 n0=11473014 n1=13397343 n2=10668618 n3=11834199
+    ma999_test.go:145: MA999 wide file=asm-windows.exe round=4 arm=6 n0=11070071 n1=12974645 n2=10483224 n3=11507354
+--- PASS: TestMA1006CompactOccupancy (10.59s)
+PASS
+ok  	zeros3	10.599s

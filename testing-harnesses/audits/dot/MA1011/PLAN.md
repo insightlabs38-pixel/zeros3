@@ -1,0 +1,3 @@
+# MA1011: qualify exact join sizing for cross-source bit-patch COPY
+
+Allocate the verified cross-member join buffer at its existing bounded request size, only when the first source slice cannot serve the whole COPY. Keep the direct single-member view, current read/cache counts, frame verification, writer behavior, output and stored bytes. Do not include sparse memo, wide shifts, or planner changes. Test held-out PE and ELF tool bytes with both shifted and aligned valid programs spanning multiple verified source records, exact signed reads, scoped race checks, producer and descriptor contracts, exact reapplication and both builds.
