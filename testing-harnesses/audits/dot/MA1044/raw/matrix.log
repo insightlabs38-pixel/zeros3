@@ -1,0 +1,133 @@
+=== RUN   TestMA1044Exact
+--- PASS: TestMA1044Exact (4.10s)
+=== RUN   TestMA1044Exact
+--- PASS: TestMA1044Exact (4.36s)
+=== RUN   TestMA1044Exact
+--- PASS: TestMA1044Exact (4.32s)
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1044
+BenchmarkMA1044/real/0-mode-1
+BenchmarkMA1044/real/0-mode-1-2         	       2	  76634392 ns/op	 437.85 MB/s	    684745 anchors	27998576 B/op	     202 allocs/op
+BenchmarkMA1044/real/0-mode-1-2         	       2	  75483714 ns/op	 444.53 MB/s	    684745 anchors	27998576 B/op	     202 allocs/op
+BenchmarkMA1044/real/0-mode-1-2         	       2	  70808674 ns/op	 473.87 MB/s	    684745 anchors	27998576 B/op	     202 allocs/op
+BenchmarkMA1044/real/1-mode1
+BenchmarkMA1044/real/1-mode1-2          	       2	  81482919 ns/op	 411.80 MB/s	    684745 anchors	27998576 B/op	     202 allocs/op
+BenchmarkMA1044/real/1-mode1-2          	       2	  78500090 ns/op	 427.44 MB/s	    684745 anchors	27998576 B/op	     202 allocs/op
+BenchmarkMA1044/real/1-mode1-2          	       2	  82145714 ns/op	 408.47 MB/s	    684745 anchors	27998576 B/op	     202 allocs/op
+BenchmarkMA1044/real/2-mode2
+BenchmarkMA1044/real/2-mode2-2          	       2	  81887975 ns/op	 409.76 MB/s	    684745 anchors	27998576 B/op	     202 allocs/op
+BenchmarkMA1044/real/2-mode2-2          	       1	 302350112 ns/op	 110.98 MB/s	    684745 anchors	27998576 B/op	     202 allocs/op
+BenchmarkMA1044/real/2-mode2-2          	       2	  89531764 ns/op	 374.78 MB/s	    684745 anchors	27998576 B/op	     202 allocs/op
+BenchmarkMA1044/real/3-mode3
+BenchmarkMA1044/real/3-mode3-2          	       2	  81995382 ns/op	 409.22 MB/s	    684745 anchors	27998576 B/op	     202 allocs/op
+BenchmarkMA1044/real/3-mode3-2          	       2	  82735718 ns/op	 405.56 MB/s	    684745 anchors	27998576 B/op	     202 allocs/op
+BenchmarkMA1044/real/3-mode3-2          	       2	  89291296 ns/op	 375.79 MB/s	    684745 anchors	27998576 B/op	     202 allocs/op
+BenchmarkMA1044/real/4-mode-1
+BenchmarkMA1044/real/4-mode-1-2         	       2	  76556986 ns/op	 438.29 MB/s	    684745 anchors	27998576 B/op	     202 allocs/op
+BenchmarkMA1044/real/4-mode-1-2         	       2	  80169118 ns/op	 418.55 MB/s	    684745 anchors	27998576 B/op	     202 allocs/op
+BenchmarkMA1044/real/4-mode-1-2         	       2	  78794742 ns/op	 425.85 MB/s	    684745 anchors	27998576 B/op	     202 allocs/op
+BenchmarkMA1044/uniform/0-mode-1
+BenchmarkMA1044/uniform/0-mode-1-2      	       1	 344323101 ns/op	  97.45 MB/s	         4.000 anchors	272103792 B/op	     320 allocs/op
+BenchmarkMA1044/uniform/0-mode-1-2      	       1	 229390236 ns/op	 146.28 MB/s	         4.000 anchors	272103792 B/op	     320 allocs/op
+BenchmarkMA1044/uniform/0-mode-1-2      	       1	 439650086 ns/op	  76.32 MB/s	         4.000 anchors	272103792 B/op	     320 allocs/op
+BenchmarkMA1044/uniform/1-mode1
+BenchmarkMA1044/uniform/1-mode1-2       	      21	   5854241 ns/op	5731.65 MB/s	         4.000 anchors	21006576 B/op	      44 allocs/op
+BenchmarkMA1044/uniform/1-mode1-2       	      34	   4161332 ns/op	8063.39 MB/s	         4.000 anchors	21006576 B/op	      44 allocs/op
+BenchmarkMA1044/uniform/1-mode1-2       	      28	   4070754 ns/op	8242.81 MB/s	         4.000 anchors	21006576 B/op	      44 allocs/op
+BenchmarkMA1044/uniform/2-mode2
+BenchmarkMA1044/uniform/2-mode2-2       	       2	  78738740 ns/op	 426.15 MB/s	         4.000 anchors	35748208 B/op	     224 allocs/op
+BenchmarkMA1044/uniform/2-mode2-2       	       2	  79004072 ns/op	 424.72 MB/s	         4.000 anchors	35748208 B/op	     224 allocs/op
+BenchmarkMA1044/uniform/2-mode2-2       	       2	  74695106 ns/op	 449.22 MB/s	         4.000 anchors	35748208 B/op	     224 allocs/op
+BenchmarkMA1044/uniform/3-mode3
+BenchmarkMA1044/uniform/3-mode3-2       	      32	   3819076 ns/op	8786.01 MB/s	         4.000 anchors	21006576 B/op	      44 allocs/op
+BenchmarkMA1044/uniform/3-mode3-2       	      38	   3955574 ns/op	8482.82 MB/s	         4.000 anchors	21006576 B/op	      44 allocs/op
+BenchmarkMA1044/uniform/3-mode3-2       	      31	   4039426 ns/op	8306.73 MB/s	         4.000 anchors	21006576 B/op	      44 allocs/op
+BenchmarkMA1044/uniform/4-mode-1
+BenchmarkMA1044/uniform/4-mode-1-2      	       1	 298014346 ns/op	 112.59 MB/s	         4.000 anchors	272103792 B/op	     320 allocs/op
+BenchmarkMA1044/uniform/4-mode-1-2      	       1	 242792207 ns/op	 138.20 MB/s	         4.000 anchors	272103792 B/op	     320 allocs/op
+BenchmarkMA1044/uniform/4-mode-1-2      	       1	 373679329 ns/op	  89.79 MB/s	         4.000 anchors	272103792 B/op	     320 allocs/op
+BenchmarkMA1044/nearly/0-mode-1
+BenchmarkMA1044/nearly/0-mode-1-2       	       1	 235426717 ns/op	 142.53 MB/s	       108.0 anchors	272103792 B/op	     320 allocs/op
+BenchmarkMA1044/nearly/0-mode-1-2       	       1	 251205674 ns/op	 133.57 MB/s	       108.0 anchors	272103792 B/op	     320 allocs/op
+BenchmarkMA1044/nearly/0-mode-1-2       	       1	 240868657 ns/op	 139.31 MB/s	       108.0 anchors	272103792 B/op	     320 allocs/op
+BenchmarkMA1044/nearly/1-mode1
+BenchmarkMA1044/nearly/1-mode1-2        	       1	 265382303 ns/op	 126.44 MB/s	       108.0 anchors	272103792 B/op	     320 allocs/op
+BenchmarkMA1044/nearly/1-mode1-2        	       1	 259300018 ns/op	 129.40 MB/s	       108.0 anchors	272103792 B/op	     320 allocs/op
+BenchmarkMA1044/nearly/1-mode1-2        	       1	 250451553 ns/op	 133.98 MB/s	       108.0 anchors	272103792 B/op	     320 allocs/op
+BenchmarkMA1044/nearly/2-mode2
+BenchmarkMA1044/nearly/2-mode2-2        	       2	  75872922 ns/op	 442.25 MB/s	       108.0 anchors	35748208 B/op	     224 allocs/op
+BenchmarkMA1044/nearly/2-mode2-2        	       2	  76477047 ns/op	 438.75 MB/s	       108.0 anchors	35748208 B/op	     224 allocs/op
+BenchmarkMA1044/nearly/2-mode2-2        	       1	 141624901 ns/op	 236.92 MB/s	       108.0 anchors	35748208 B/op	     224 allocs/op
+BenchmarkMA1044/nearly/3-mode3
+BenchmarkMA1044/nearly/3-mode3-2        	       1	 130389378 ns/op	 257.34 MB/s	       108.0 anchors	35748208 B/op	     224 allocs/op
+BenchmarkMA1044/nearly/3-mode3-2        	       2	  93955210 ns/op	 357.13 MB/s	       108.0 anchors	35748208 B/op	     224 allocs/op
+BenchmarkMA1044/nearly/3-mode3-2        	       2	  76419255 ns/op	 439.08 MB/s	       108.0 anchors	35748208 B/op	     224 allocs/op
+BenchmarkMA1044/nearly/4-mode-1
+BenchmarkMA1044/nearly/4-mode-1-2       	       1	 259212168 ns/op	 129.45 MB/s	       108.0 anchors	272103792 B/op	     320 allocs/op
+BenchmarkMA1044/nearly/4-mode-1-2       	       1	 263660543 ns/op	 127.26 MB/s	       108.0 anchors	272103792 B/op	     320 allocs/op
+BenchmarkMA1044/nearly/4-mode-1-2       	       1	 289373002 ns/op	 115.96 MB/s	       108.0 anchors	272103792 B/op	     320 allocs/op
+BenchmarkMA1044/mixed/0-mode-1
+BenchmarkMA1044/mixed/0-mode-1-2        	       1	 215150488 ns/op	 155.96 MB/s	     12017 anchors	272103792 B/op	     320 allocs/op
+BenchmarkMA1044/mixed/0-mode-1-2        	       1	 204672189 ns/op	 163.94 MB/s	     12017 anchors	272103792 B/op	     320 allocs/op
+BenchmarkMA1044/mixed/0-mode-1-2        	       1	 227205157 ns/op	 147.68 MB/s	     12017 anchors	272103792 B/op	     320 allocs/op
+BenchmarkMA1044/mixed/1-mode1
+BenchmarkMA1044/mixed/1-mode1-2         	       1	 304930609 ns/op	 110.04 MB/s	     12017 anchors	272103792 B/op	     320 allocs/op
+BenchmarkMA1044/mixed/1-mode1-2         	       1	 330062471 ns/op	 101.66 MB/s	     12017 anchors	272103792 B/op	     320 allocs/op
+BenchmarkMA1044/mixed/1-mode1-2         	       1	 216619320 ns/op	 154.90 MB/s	     12017 anchors	272103792 B/op	     320 allocs/op
+BenchmarkMA1044/mixed/2-mode2
+BenchmarkMA1044/mixed/2-mode2-2         	       2	  96548736 ns/op	 347.54 MB/s	     12017 anchors	35748208 B/op	     224 allocs/op
+BenchmarkMA1044/mixed/2-mode2-2         	       2	  73418946 ns/op	 457.03 MB/s	     12017 anchors	35748208 B/op	     224 allocs/op
+BenchmarkMA1044/mixed/2-mode2-2         	       2	  85802028 ns/op	 391.07 MB/s	     12017 anchors	35748208 B/op	     224 allocs/op
+BenchmarkMA1044/mixed/3-mode3
+BenchmarkMA1044/mixed/3-mode3-2         	       2	  87904654 ns/op	 381.71 MB/s	     12017 anchors	35748208 B/op	     224 allocs/op
+BenchmarkMA1044/mixed/3-mode3-2         	       2	  73114613 ns/op	 458.93 MB/s	     12017 anchors	35748208 B/op	     224 allocs/op
+BenchmarkMA1044/mixed/3-mode3-2         	       2	  71839572 ns/op	 467.07 MB/s	     12017 anchors	35748208 B/op	     224 allocs/op
+BenchmarkMA1044/mixed/4-mode-1
+BenchmarkMA1044/mixed/4-mode-1-2        	       1	 293988774 ns/op	 114.14 MB/s	     12017 anchors	272103792 B/op	     320 allocs/op
+BenchmarkMA1044/mixed/4-mode-1-2        	       1	 496378999 ns/op	  67.60 MB/s	     12017 anchors	272103792 B/op	     320 allocs/op
+BenchmarkMA1044/mixed/4-mode-1-2        	       1	 257861649 ns/op	 130.13 MB/s	     12017 anchors	272103792 B/op	     320 allocs/op
+BenchmarkMA1044/random/0-mode-1
+BenchmarkMA1044/random/0-mode-1-2       	       2	  68212026 ns/op	 491.91 MB/s	   1049178 anchors	28342640 B/op	     204 allocs/op
+BenchmarkMA1044/random/0-mode-1-2       	       2	  69758476 ns/op	 481.01 MB/s	   1049178 anchors	28342640 B/op	     204 allocs/op
+BenchmarkMA1044/random/0-mode-1-2       	       2	  77749162 ns/op	 431.57 MB/s	   1049178 anchors	28342640 B/op	     204 allocs/op
+BenchmarkMA1044/random/1-mode1
+BenchmarkMA1044/random/1-mode1-2        	       1	 115483906 ns/op	 290.56 MB/s	   1049178 anchors	28342640 B/op	     204 allocs/op
+BenchmarkMA1044/random/1-mode1-2        	       2	  72612197 ns/op	 462.10 MB/s	   1049178 anchors	28342640 B/op	     204 allocs/op
+BenchmarkMA1044/random/1-mode1-2        	       2	  80199470 ns/op	 418.39 MB/s	   1049178 anchors	28342640 B/op	     204 allocs/op
+BenchmarkMA1044/random/2-mode2
+BenchmarkMA1044/random/2-mode2-2        	       2	  80283232 ns/op	 417.95 MB/s	   1049178 anchors	28342640 B/op	     204 allocs/op
+BenchmarkMA1044/random/2-mode2-2        	       2	  78764367 ns/op	 426.01 MB/s	   1049178 anchors	28342640 B/op	     204 allocs/op
+BenchmarkMA1044/random/2-mode2-2        	       2	  89938048 ns/op	 373.08 MB/s	   1049178 anchors	28342640 B/op	     204 allocs/op
+BenchmarkMA1044/random/3-mode3
+BenchmarkMA1044/random/3-mode3-2        	       2	  77008495 ns/op	 435.72 MB/s	   1049178 anchors	28342640 B/op	     204 allocs/op
+BenchmarkMA1044/random/3-mode3-2        	       1	 318900457 ns/op	 105.22 MB/s	   1049178 anchors	28342640 B/op	     204 allocs/op
+BenchmarkMA1044/random/3-mode3-2        	       2	  89512660 ns/op	 374.86 MB/s	   1049178 anchors	28342640 B/op	     204 allocs/op
+BenchmarkMA1044/random/4-mode-1
+BenchmarkMA1044/random/4-mode-1-2       	       2	  71692559 ns/op	 468.03 MB/s	   1049178 anchors	28342640 B/op	     204 allocs/op
+BenchmarkMA1044/random/4-mode-1-2       	       2	  67502340 ns/op	 497.09 MB/s	   1049178 anchors	28342640 B/op	     204 allocs/op
+BenchmarkMA1044/random/4-mode-1-2       	       2	  69196094 ns/op	 484.92 MB/s	   1049178 anchors	28342640 B/op	     204 allocs/op
+BenchmarkMA1044/zero/0-mode-1
+BenchmarkMA1044/zero/0-mode-1-2         	       4	  33913757 ns/op	 989.40 MB/s	         0 anchors	21006256 B/op	      24 allocs/op
+BenchmarkMA1044/zero/0-mode-1-2         	       4	  34723358 ns/op	 966.34 MB/s	         0 anchors	21006256 B/op	      24 allocs/op
+BenchmarkMA1044/zero/0-mode-1-2         	       4	  33361328 ns/op	1005.79 MB/s	         0 anchors	21006256 B/op	      24 allocs/op
+BenchmarkMA1044/zero/1-mode1
+BenchmarkMA1044/zero/1-mode1-2          	      52	   3071880 ns/op	10923.09 MB/s	         0 anchors	21006256 B/op	      24 allocs/op
+BenchmarkMA1044/zero/1-mode1-2          	      49	   3061038 ns/op	10961.78 MB/s	         0 anchors	21006256 B/op	      24 allocs/op
+BenchmarkMA1044/zero/1-mode1-2          	      57	   3037134 ns/op	11048.06 MB/s	         0 anchors	21006256 B/op	      24 allocs/op
+BenchmarkMA1044/zero/2-mode2
+BenchmarkMA1044/zero/2-mode2-2          	       3	  44679439 ns/op	 751.00 MB/s	         0 anchors	21006256 B/op	      24 allocs/op
+BenchmarkMA1044/zero/2-mode2-2          	       3	  44570351 ns/op	 752.84 MB/s	         0 anchors	21006256 B/op	      24 allocs/op
+BenchmarkMA1044/zero/2-mode2-2          	       3	  46740517 ns/op	 717.89 MB/s	         0 anchors	21006256 B/op	      24 allocs/op
+BenchmarkMA1044/zero/3-mode3
+BenchmarkMA1044/zero/3-mode3-2          	      40	   9694659 ns/op	3461.13 MB/s	         0 anchors	21006256 B/op	      24 allocs/op
+BenchmarkMA1044/zero/3-mode3-2          	      58	   3060607 ns/op	10963.32 MB/s	         0 anchors	21006275 B/op	      24 allocs/op
+BenchmarkMA1044/zero/3-mode3-2          	      46	   3226187 ns/op	10400.65 MB/s	         0 anchors	21006256 B/op	      24 allocs/op
+BenchmarkMA1044/zero/4-mode-1
+BenchmarkMA1044/zero/4-mode-1-2         	       2	  60482054 ns/op	 554.78 MB/s	         0 anchors	21006256 B/op	      24 allocs/op
+BenchmarkMA1044/zero/4-mode-1-2         	       3	  37609218 ns/op	 892.19 MB/s	         0 anchors	21006256 B/op	      24 allocs/op
+BenchmarkMA1044/zero/4-mode-1-2         	       4	  34095494 ns/op	 984.13 MB/s	         0 anchors	21006256 B/op	      24 allocs/op
+PASS
+ok  	zeros3	30.721s

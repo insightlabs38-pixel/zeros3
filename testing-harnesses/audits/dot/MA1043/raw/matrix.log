@@ -1,0 +1,343 @@
+=== RUN   TestMA1043Table
+--- PASS: TestMA1043Table (0.16s)
+=== RUN   TestMA1043Native
+    ma1043_test.go:120: MA1043 fixture=43 m=0 native=3 responses=12 bytes=1530872 alloc=4371 ns=4723378
+    ma1043_test.go:120: MA1043 fixture=43 m=1 native=3 responses=12 bytes=1424824 alloc=4079 ns=4166689
+    ma1043_test.go:120: MA1043 fixture=43 m=2 native=3 responses=12 bytes=1459160 alloc=4324 ns=3510421
+    ma1043_test.go:120: MA1043 fixture=43 m=4 native=3 responses=12 bytes=1458792 alloc=4321 ns=4333239
+    ma1043_test.go:120: MA1043 fixture=43 m=7 native=3 responses=12 bytes=1423504 alloc=4072 ns=7107713
+    ma1043_test.go:120: MA1043 fixture=43 m=0 native=3 responses=12 bytes=1457880 alloc=4314 ns=4397947
+    ma1043_test.go:120: MA1043 fixture=87 m=0 native=3 responses=12 bytes=1480576 alloc=4304 ns=3357962
+    ma1043_test.go:120: MA1043 fixture=87 m=1 native=3 responses=12 bytes=1446664 alloc=4067 ns=5809866
+    ma1043_test.go:120: MA1043 fixture=87 m=2 native=3 responses=12 bytes=1460880 alloc=4314 ns=3810413
+    ma1043_test.go:120: MA1043 fixture=87 m=4 native=3 responses=12 bytes=1480168 alloc=4306 ns=3576631
+    ma1043_test.go:120: MA1043 fixture=87 m=7 native=3 responses=12 bytes=1446376 alloc=4067 ns=3860969
+    ma1043_test.go:120: MA1043 fixture=87 m=0 native=3 responses=12 bytes=1480152 alloc=4302 ns=6963626
+--- PASS: TestMA1043Native (6.71s)
+=== RUN   TestMA1043Table
+--- PASS: TestMA1043Table (0.22s)
+=== RUN   TestMA1043Native
+    ma1043_test.go:120: MA1043 fixture=43 m=0 native=3 responses=12 bytes=1458912 alloc=4321 ns=7551986
+    ma1043_test.go:120: MA1043 fixture=43 m=1 native=3 responses=12 bytes=1424520 alloc=4076 ns=6777276
+    ma1043_test.go:120: MA1043 fixture=43 m=2 native=3 responses=12 bytes=1456168 alloc=4306 ns=3815510
+    ma1043_test.go:120: MA1043 fixture=43 m=4 native=3 responses=12 bytes=1457616 alloc=4314 ns=4138916
+    ma1043_test.go:120: MA1043 fixture=43 m=7 native=3 responses=12 bytes=1424184 alloc=4071 ns=3902546
+    ma1043_test.go:120: MA1043 fixture=43 m=0 native=3 responses=12 bytes=1457464 alloc=4308 ns=4237524
+    ma1043_test.go:120: MA1043 fixture=87 m=0 native=3 responses=12 bytes=1478216 alloc=4295 ns=3299299
+    ma1043_test.go:120: MA1043 fixture=87 m=1 native=3 responses=12 bytes=1424184 alloc=4059 ns=4184595
+    ma1043_test.go:120: MA1043 fixture=87 m=2 native=3 responses=12 bytes=1480352 alloc=4302 ns=3621248
+    ma1043_test.go:120: MA1043 fixture=87 m=4 native=3 responses=12 bytes=1479968 alloc=4308 ns=3381026
+    ma1043_test.go:120: MA1043 fixture=87 m=7 native=3 responses=12 bytes=1446272 alloc=4066 ns=3569610
+    ma1043_test.go:120: MA1043 fixture=87 m=0 native=3 responses=12 bytes=1479152 alloc=4302 ns=3837943
+--- PASS: TestMA1043Native (6.50s)
+=== RUN   TestMA1043Table
+--- PASS: TestMA1043Table (0.23s)
+=== RUN   TestMA1043Native
+    ma1043_test.go:120: MA1043 fixture=43 m=0 native=3 responses=12 bytes=1458880 alloc=4323 ns=3808790
+    ma1043_test.go:120: MA1043 fixture=43 m=1 native=3 responses=12 bytes=1423784 alloc=4075 ns=3362135
+    ma1043_test.go:120: MA1043 fixture=43 m=2 native=3 responses=12 bytes=1456416 alloc=4308 ns=4365758
+    ma1043_test.go:120: MA1043 fixture=43 m=4 native=3 responses=12 bytes=1456736 alloc=4308 ns=4194351
+    ma1043_test.go:120: MA1043 fixture=43 m=7 native=3 responses=12 bytes=1423504 alloc=4075 ns=5720700
+    ma1043_test.go:120: MA1043 fixture=43 m=0 native=3 responses=12 bytes=1456872 alloc=4306 ns=4008951
+    ma1043_test.go:120: MA1043 fixture=87 m=0 native=3 responses=12 bytes=1457616 alloc=4301 ns=3911320
+    ma1043_test.go:120: MA1043 fixture=87 m=1 native=3 responses=12 bytes=1445928 alloc=4062 ns=4028546
+    ma1043_test.go:120: MA1043 fixture=87 m=2 native=3 responses=12 bytes=1478896 alloc=4302 ns=3564820
+    ma1043_test.go:120: MA1043 fixture=87 m=4 native=3 responses=12 bytes=1478920 alloc=4297 ns=4785514
+    ma1043_test.go:120: MA1043 fixture=87 m=7 native=3 responses=12 bytes=1446200 alloc=4066 ns=4385939
+    ma1043_test.go:120: MA1043 fixture=87 m=0 native=3 responses=12 bytes=1478960 alloc=4304 ns=10355194
+--- PASS: TestMA1043Native (6.19s)
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1043
+BenchmarkMA1043/open/4/0-m0
+BenchmarkMA1043/open/4/0-m0-2         	   53778	      1093 ns/op	     968 B/op	      13 allocs/op
+BenchmarkMA1043/open/4/0-m0-2         	   71466	      1039 ns/op	     968 B/op	      13 allocs/op
+BenchmarkMA1043/open/4/0-m0-2         	   99574	       820.9 ns/op	     968 B/op	      13 allocs/op
+BenchmarkMA1043/write/4/0-m0
+BenchmarkMA1043/write/4/0-m0-2        	  256694	       321.6 ns/op	     512 B/op	       5 allocs/op
+BenchmarkMA1043/write/4/0-m0-2        	  249434	       304.1 ns/op	     512 B/op	       5 allocs/op
+BenchmarkMA1043/write/4/0-m0-2        	  262951	       342.3 ns/op	     512 B/op	       5 allocs/op
+BenchmarkMA1043/lookup/4/0-m0
+BenchmarkMA1043/lookup/4/0-m0-2       	17580272	         4.881 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/4/0-m0-2       	13674558	         4.136 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/4/0-m0-2       	19067830	         3.417 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/open/4/1-m1
+BenchmarkMA1043/open/4/1-m1-2         	  106390	       623.4 ns/op	     740 B/op	       6 allocs/op
+BenchmarkMA1043/open/4/1-m1-2         	  113454	       622.2 ns/op	     740 B/op	       6 allocs/op
+BenchmarkMA1043/open/4/1-m1-2         	  117740	       603.7 ns/op	     740 B/op	       6 allocs/op
+BenchmarkMA1043/write/4/1-m1
+BenchmarkMA1043/write/4/1-m1-2        	  182494	       449.3 ns/op	     512 B/op	       5 allocs/op
+BenchmarkMA1043/write/4/1-m1-2        	  268364	       350.7 ns/op	     512 B/op	       5 allocs/op
+BenchmarkMA1043/write/4/1-m1-2        	  214834	       405.0 ns/op	     512 B/op	       5 allocs/op
+BenchmarkMA1043/lookup/4/1-m1
+BenchmarkMA1043/lookup/4/1-m1-2       	19641307	         3.548 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/4/1-m1-2       	18399591	         3.513 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/4/1-m1-2       	18216896	         3.641 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/open/4/2-m2
+BenchmarkMA1043/open/4/2-m2-2         	   90248	       852.4 ns/op	     968 B/op	      13 allocs/op
+BenchmarkMA1043/open/4/2-m2-2         	   74907	       875.3 ns/op	     968 B/op	      13 allocs/op
+BenchmarkMA1043/open/4/2-m2-2         	   86337	       726.0 ns/op	     968 B/op	      13 allocs/op
+BenchmarkMA1043/write/4/2-m2
+BenchmarkMA1043/write/4/2-m2-2        	  253113	       336.9 ns/op	     512 B/op	       5 allocs/op
+BenchmarkMA1043/write/4/2-m2-2        	  251167	       323.6 ns/op	     512 B/op	       5 allocs/op
+BenchmarkMA1043/write/4/2-m2-2        	  203659	       332.8 ns/op	     512 B/op	       5 allocs/op
+BenchmarkMA1043/lookup/4/2-m2
+BenchmarkMA1043/lookup/4/2-m2-2       	16502322	         4.164 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/4/2-m2-2       	16027722	         6.766 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/4/2-m2-2       	15753060	         4.314 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/open/4/3-m4
+BenchmarkMA1043/open/4/3-m4-2         	   52077	      1202 ns/op	     968 B/op	      13 allocs/op
+BenchmarkMA1043/open/4/3-m4-2         	   99627	       785.4 ns/op	     968 B/op	      13 allocs/op
+BenchmarkMA1043/open/4/3-m4-2         	   80440	       860.3 ns/op	     968 B/op	      13 allocs/op
+BenchmarkMA1043/write/4/3-m4
+BenchmarkMA1043/write/4/3-m4-2        	  358834	       246.3 ns/op	     256 B/op	       2 allocs/op
+BenchmarkMA1043/write/4/3-m4-2        	  276135	       254.9 ns/op	     256 B/op	       2 allocs/op
+BenchmarkMA1043/write/4/3-m4-2        	  293734	       290.8 ns/op	     256 B/op	       2 allocs/op
+BenchmarkMA1043/lookup/4/3-m4
+BenchmarkMA1043/lookup/4/3-m4-2       	18171770	         3.684 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/4/3-m4-2       	18445197	         3.504 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/4/3-m4-2       	18678099	         3.462 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/open/4/4-m7
+BenchmarkMA1043/open/4/4-m7-2         	   99050	       695.3 ns/op	     740 B/op	       6 allocs/op
+BenchmarkMA1043/open/4/4-m7-2         	   84651	       692.0 ns/op	     740 B/op	       6 allocs/op
+BenchmarkMA1043/open/4/4-m7-2         	  100114	       625.5 ns/op	     740 B/op	       6 allocs/op
+BenchmarkMA1043/write/4/4-m7
+BenchmarkMA1043/write/4/4-m7-2        	  325803	       224.9 ns/op	     256 B/op	       2 allocs/op
+BenchmarkMA1043/write/4/4-m7-2        	  337143	       199.3 ns/op	     256 B/op	       2 allocs/op
+BenchmarkMA1043/write/4/4-m7-2        	  393566	       192.6 ns/op	     256 B/op	       2 allocs/op
+BenchmarkMA1043/lookup/4/4-m7
+BenchmarkMA1043/lookup/4/4-m7-2       	17067758	         3.959 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/4/4-m7-2       	17071824	         4.040 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/4/4-m7-2       	16955164	         3.941 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/open/4/5-m0
+BenchmarkMA1043/open/4/5-m0-2         	   98390	       671.4 ns/op	     968 B/op	      13 allocs/op
+BenchmarkMA1043/open/4/5-m0-2         	   81760	       766.3 ns/op	     968 B/op	      13 allocs/op
+BenchmarkMA1043/open/4/5-m0-2         	   75075	       868.4 ns/op	     968 B/op	      13 allocs/op
+BenchmarkMA1043/write/4/5-m0
+BenchmarkMA1043/write/4/5-m0-2        	  194089	       326.5 ns/op	     512 B/op	       5 allocs/op
+BenchmarkMA1043/write/4/5-m0-2        	  219526	       321.5 ns/op	     512 B/op	       5 allocs/op
+BenchmarkMA1043/write/4/5-m0-2        	  229105	       360.3 ns/op	     512 B/op	       5 allocs/op
+BenchmarkMA1043/lookup/4/5-m0
+BenchmarkMA1043/lookup/4/5-m0-2       	17731387	         3.830 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/4/5-m0-2       	18824178	         3.442 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/4/5-m0-2       	15480903	         3.803 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/open/128/0-m0
+BenchmarkMA1043/open/128/0-m0-2       	    3376	     17289 ns/op	   25512 B/op	      28 allocs/op
+BenchmarkMA1043/open/128/0-m0-2       	    1456	    178974 ns/op	   25512 B/op	      28 allocs/op
+BenchmarkMA1043/open/128/0-m0-2       	    3811	     18173 ns/op	   25512 B/op	      28 allocs/op
+BenchmarkMA1043/write/128/0-m0
+BenchmarkMA1043/write/128/0-m0-2      	    8208	     12381 ns/op	   17920 B/op	      12 allocs/op
+BenchmarkMA1043/write/128/0-m0-2      	   10000	     10345 ns/op	   17920 B/op	      12 allocs/op
+BenchmarkMA1043/write/128/0-m0-2      	   10000	     10678 ns/op	   17920 B/op	      12 allocs/op
+BenchmarkMA1043/lookup/128/0-m0
+BenchmarkMA1043/lookup/128/0-m0-2     	 9023282	         7.989 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/128/0-m0-2     	 9793741	         8.717 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/128/0-m0-2     	 7927632	         8.241 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/open/128/1-m1
+BenchmarkMA1043/open/128/1-m1-2       	    7598	      9783 ns/op	   15844 B/op	       6 allocs/op
+BenchmarkMA1043/open/128/1-m1-2       	   10000	      9749 ns/op	   15844 B/op	       6 allocs/op
+BenchmarkMA1043/open/128/1-m1-2       	   10000	      9088 ns/op	   15844 B/op	       6 allocs/op
+BenchmarkMA1043/write/128/1-m1
+BenchmarkMA1043/write/128/1-m1-2      	   10000	      9526 ns/op	   17920 B/op	      12 allocs/op
+BenchmarkMA1043/write/128/1-m1-2      	    8650	      9149 ns/op	   17920 B/op	      12 allocs/op
+BenchmarkMA1043/write/128/1-m1-2      	   10000	     10020 ns/op	   17920 B/op	      12 allocs/op
+BenchmarkMA1043/lookup/128/1-m1
+BenchmarkMA1043/lookup/128/1-m1-2     	 8868208	         7.507 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/128/1-m1-2     	 9441540	         7.767 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/128/1-m1-2     	 9619910	         7.317 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/open/128/2-m2
+BenchmarkMA1043/open/128/2-m2-2       	    4330	     17749 ns/op	   25512 B/op	      28 allocs/op
+BenchmarkMA1043/open/128/2-m2-2       	    4926	     15855 ns/op	   25512 B/op	      28 allocs/op
+BenchmarkMA1043/open/128/2-m2-2       	    6009	     18225 ns/op	   25512 B/op	      28 allocs/op
+BenchmarkMA1043/write/128/2-m2
+BenchmarkMA1043/write/128/2-m2-2      	   10000	      9449 ns/op	   17920 B/op	      12 allocs/op
+BenchmarkMA1043/write/128/2-m2-2      	    8091	      9671 ns/op	   17920 B/op	      12 allocs/op
+BenchmarkMA1043/write/128/2-m2-2      	   10000	      9945 ns/op	   17920 B/op	      12 allocs/op
+BenchmarkMA1043/lookup/128/2-m2
+BenchmarkMA1043/lookup/128/2-m2-2     	16566002	         3.991 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/128/2-m2-2     	16616715	         5.026 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/128/2-m2-2     	13835302	         4.888 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/open/128/3-m4
+BenchmarkMA1043/open/128/3-m4-2       	     670	     84481 ns/op	   25512 B/op	      28 allocs/op
+BenchmarkMA1043/open/128/3-m4-2       	    4242	     19840 ns/op	   25512 B/op	      28 allocs/op
+BenchmarkMA1043/open/128/3-m4-2       	    6538	     15449 ns/op	   25512 B/op	      28 allocs/op
+BenchmarkMA1043/write/128/3-m4
+BenchmarkMA1043/write/128/3-m4-2      	   17593	      3821 ns/op	    5408 B/op	       2 allocs/op
+BenchmarkMA1043/write/128/3-m4-2      	   17286	      3858 ns/op	    5408 B/op	       2 allocs/op
+BenchmarkMA1043/write/128/3-m4-2      	   17229	      4246 ns/op	    5408 B/op	       2 allocs/op
+BenchmarkMA1043/lookup/128/3-m4
+BenchmarkMA1043/lookup/128/3-m4-2     	10166726	         6.853 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/128/3-m4-2     	 9049971	         6.972 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/128/3-m4-2     	10015201	         7.016 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/open/128/4-m7
+BenchmarkMA1043/open/128/4-m7-2       	    7640	     11748 ns/op	   15844 B/op	       6 allocs/op
+BenchmarkMA1043/open/128/4-m7-2       	   10000	      9077 ns/op	   15844 B/op	       6 allocs/op
+BenchmarkMA1043/open/128/4-m7-2       	   10000	      9630 ns/op	   15844 B/op	       6 allocs/op
+BenchmarkMA1043/write/128/4-m7
+BenchmarkMA1043/write/128/4-m7-2      	   15616	      4283 ns/op	    5408 B/op	       2 allocs/op
+BenchmarkMA1043/write/128/4-m7-2      	   14947	      4438 ns/op	    5408 B/op	       2 allocs/op
+BenchmarkMA1043/write/128/4-m7-2      	   15067	      4374 ns/op	    5408 B/op	       2 allocs/op
+BenchmarkMA1043/lookup/128/4-m7
+BenchmarkMA1043/lookup/128/4-m7-2     	16986387	         3.945 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/128/4-m7-2     	16726497	         3.908 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/128/4-m7-2     	16944021	         3.884 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/open/128/5-m0
+BenchmarkMA1043/open/128/5-m0-2       	    3538	     17190 ns/op	   25512 B/op	      28 allocs/op
+BenchmarkMA1043/open/128/5-m0-2       	    3912	     20247 ns/op	   25512 B/op	      28 allocs/op
+BenchmarkMA1043/open/128/5-m0-2       	    3302	     19744 ns/op	   25512 B/op	      28 allocs/op
+BenchmarkMA1043/write/128/5-m0
+BenchmarkMA1043/write/128/5-m0-2      	    5892	     10186 ns/op	   17920 B/op	      12 allocs/op
+BenchmarkMA1043/write/128/5-m0-2      	   10000	      9135 ns/op	   17920 B/op	      12 allocs/op
+BenchmarkMA1043/write/128/5-m0-2      	   10000	      9774 ns/op	   17920 B/op	      12 allocs/op
+BenchmarkMA1043/lookup/128/5-m0
+BenchmarkMA1043/lookup/128/5-m0-2     	 8248158	         8.026 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/128/5-m0-2     	 9855906	         7.273 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/128/5-m0-2     	 8666438	         7.137 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/open/4096/0-m0
+BenchmarkMA1043/open/4096/0-m0-2      	     100	   2660418 ns/op	 1181869 B/op	      51 allocs/op
+BenchmarkMA1043/open/4096/0-m0-2      	     100	    952352 ns/op	 1181868 B/op	      51 allocs/op
+BenchmarkMA1043/open/4096/0-m0-2      	     100	    876637 ns/op	 1181868 B/op	      51 allocs/op
+BenchmarkMA1043/write/4096/0-m0
+BenchmarkMA1043/write/4096/0-m0-2     	     160	    473671 ns/op	  686848 B/op	      24 allocs/op
+BenchmarkMA1043/write/4096/0-m0-2     	     135	    473815 ns/op	  686848 B/op	      24 allocs/op
+BenchmarkMA1043/write/4096/0-m0-2     	     162	    385113 ns/op	  686848 B/op	      24 allocs/op
+BenchmarkMA1043/lookup/4096/0-m0
+BenchmarkMA1043/lookup/4096/0-m0-2    	 6731246	         9.876 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/4096/0-m0-2    	 6429474	         9.890 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/4096/0-m0-2    	 6457262	        10.07 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/open/4096/1-m1
+BenchmarkMA1043/open/4096/1-m1-2      	     194	    332981 ns/op	  458982 B/op	       6 allocs/op
+BenchmarkMA1043/open/4096/1-m1-2      	     184	    378126 ns/op	  458982 B/op	       6 allocs/op
+BenchmarkMA1043/open/4096/1-m1-2      	     259	    311343 ns/op	  458981 B/op	       6 allocs/op
+BenchmarkMA1043/write/4096/1-m1
+BenchmarkMA1043/write/4096/1-m1-2     	     175	    356969 ns/op	  686848 B/op	      24 allocs/op
+BenchmarkMA1043/write/4096/1-m1-2     	     186	    359478 ns/op	  686848 B/op	      24 allocs/op
+BenchmarkMA1043/write/4096/1-m1-2     	     193	    348245 ns/op	  686848 B/op	      24 allocs/op
+BenchmarkMA1043/lookup/4096/1-m1
+BenchmarkMA1043/lookup/4096/1-m1-2    	 6622515	         9.691 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/4096/1-m1-2    	 6556111	         9.854 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/4096/1-m1-2    	 6135578	        10.29 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/open/4096/2-m2
+BenchmarkMA1043/open/4096/2-m2-2      	     100	    624772 ns/op	 1181868 B/op	      51 allocs/op
+BenchmarkMA1043/open/4096/2-m2-2      	     100	    829271 ns/op	 1181868 B/op	      51 allocs/op
+BenchmarkMA1043/open/4096/2-m2-2      	     127	    535370 ns/op	 1181867 B/op	      51 allocs/op
+BenchmarkMA1043/write/4096/2-m2
+BenchmarkMA1043/write/4096/2-m2-2     	     199	    324354 ns/op	  686848 B/op	      24 allocs/op
+BenchmarkMA1043/write/4096/2-m2-2     	     200	    332799 ns/op	  686848 B/op	      24 allocs/op
+BenchmarkMA1043/write/4096/2-m2-2     	     157	    415975 ns/op	  686848 B/op	      24 allocs/op
+BenchmarkMA1043/lookup/4096/2-m2
+BenchmarkMA1043/lookup/4096/2-m2-2    	15875199	         3.960 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/4096/2-m2-2    	16027780	         3.965 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/4096/2-m2-2    	16228524	         4.109 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/open/4096/3-m4
+BenchmarkMA1043/open/4096/3-m4-2      	     100	    643733 ns/op	 1181868 B/op	      51 allocs/op
+BenchmarkMA1043/open/4096/3-m4-2      	     100	    552659 ns/op	 1181867 B/op	      51 allocs/op
+BenchmarkMA1043/open/4096/3-m4-2      	     100	   1452807 ns/op	 1181868 B/op	      51 allocs/op
+BenchmarkMA1043/write/4096/3-m4
+BenchmarkMA1043/write/4096/3-m4-2     	     176	    525838 ns/op	  163872 B/op	       2 allocs/op
+BenchmarkMA1043/write/4096/3-m4-2     	      38	   1558878 ns/op	  163872 B/op	       2 allocs/op
+BenchmarkMA1043/write/4096/3-m4-2     	     427	    145230 ns/op	  163872 B/op	       2 allocs/op
+BenchmarkMA1043/lookup/4096/3-m4
+BenchmarkMA1043/lookup/4096/3-m4-2    	 6357783	        14.72 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/4096/3-m4-2    	 6563306	        10.24 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/4096/3-m4-2    	 6440767	        10.02 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/open/4096/4-m7
+BenchmarkMA1043/open/4096/4-m7-2      	     177	    366791 ns/op	  458982 B/op	       6 allocs/op
+BenchmarkMA1043/open/4096/4-m7-2      	     145	    394241 ns/op	  458981 B/op	       6 allocs/op
+BenchmarkMA1043/open/4096/4-m7-2      	     217	    311550 ns/op	  458982 B/op	       6 allocs/op
+BenchmarkMA1043/write/4096/4-m7
+BenchmarkMA1043/write/4096/4-m7-2     	     458	    141897 ns/op	  163872 B/op	       2 allocs/op
+BenchmarkMA1043/write/4096/4-m7-2     	     478	    135668 ns/op	  163872 B/op	       2 allocs/op
+BenchmarkMA1043/write/4096/4-m7-2     	     469	    140106 ns/op	  163872 B/op	       2 allocs/op
+BenchmarkMA1043/lookup/4096/4-m7
+BenchmarkMA1043/lookup/4096/4-m7-2    	16434631	         3.898 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/4096/4-m7-2    	16105597	         3.941 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/4096/4-m7-2    	16987874	         3.881 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/open/4096/5-m0
+BenchmarkMA1043/open/4096/5-m0-2      	      78	    747594 ns/op	 1181867 B/op	      51 allocs/op
+BenchmarkMA1043/open/4096/5-m0-2      	     100	    756916 ns/op	 1181867 B/op	      51 allocs/op
+BenchmarkMA1043/open/4096/5-m0-2      	     100	    673409 ns/op	 1181867 B/op	      51 allocs/op
+BenchmarkMA1043/write/4096/5-m0
+BenchmarkMA1043/write/4096/5-m0-2     	     183	    361496 ns/op	  686848 B/op	      24 allocs/op
+BenchmarkMA1043/write/4096/5-m0-2     	     180	    371050 ns/op	  686848 B/op	      24 allocs/op
+BenchmarkMA1043/write/4096/5-m0-2     	     140	    461171 ns/op	  686848 B/op	      24 allocs/op
+BenchmarkMA1043/lookup/4096/5-m0
+BenchmarkMA1043/lookup/4096/5-m0-2    	 6400856	         9.831 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/4096/5-m0-2    	 6698412	         9.944 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/4096/5-m0-2    	 6652042	         9.696 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/open/32768/0-m0
+BenchmarkMA1043/open/32768/0-m0-2     	      10	   5807018 ns/op	13371568 B/op	      74 allocs/op
+BenchmarkMA1043/open/32768/0-m0-2     	      13	   4422320 ns/op	13371568 B/op	      74 allocs/op
+BenchmarkMA1043/open/32768/0-m0-2     	      14	   4111657 ns/op	13371568 B/op	      74 allocs/op
+BenchmarkMA1043/write/32768/0-m0
+BenchmarkMA1043/write/32768/0-m0-2    	      26	   2132543 ns/op	 6642432 B/op	      33 allocs/op
+BenchmarkMA1043/write/32768/0-m0-2    	      30	   2095067 ns/op	 6642432 B/op	      33 allocs/op
+BenchmarkMA1043/write/32768/0-m0-2    	      30	   2268928 ns/op	 6642432 B/op	      33 allocs/op
+BenchmarkMA1043/lookup/32768/0-m0
+BenchmarkMA1043/lookup/32768/0-m0-2   	 5192920	        12.28 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/32768/0-m0-2   	 5372887	        15.61 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/32768/0-m0-2   	 5470550	        13.01 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/open/32768/1-m1
+BenchmarkMA1043/open/32768/1-m1-2     	      31	   1887896 ns/op	 3612904 B/op	       6 allocs/op
+BenchmarkMA1043/open/32768/1-m1-2     	      46	   1253699 ns/op	 3612904 B/op	       6 allocs/op
+BenchmarkMA1043/open/32768/1-m1-2     	      56	   1121996 ns/op	 3612904 B/op	       6 allocs/op
+BenchmarkMA1043/write/32768/1-m1
+BenchmarkMA1043/write/32768/1-m1-2    	      21	   3025554 ns/op	 6642432 B/op	      33 allocs/op
+BenchmarkMA1043/write/32768/1-m1-2    	      25	   2723410 ns/op	 6642432 B/op	      33 allocs/op
+BenchmarkMA1043/write/32768/1-m1-2    	      26	   2395593 ns/op	 6642432 B/op	      33 allocs/op
+BenchmarkMA1043/lookup/32768/1-m1
+BenchmarkMA1043/lookup/32768/1-m1-2   	 5444666	        12.55 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/32768/1-m1-2   	 5607148	        12.59 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/32768/1-m1-2   	 5619068	        11.97 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/open/32768/2-m2
+BenchmarkMA1043/open/32768/2-m2-2     	      10	   5638469 ns/op	13371568 B/op	      74 allocs/op
+BenchmarkMA1043/open/32768/2-m2-2     	      13	   4446702 ns/op	13371568 B/op	      74 allocs/op
+BenchmarkMA1043/open/32768/2-m2-2     	      13	   4831656 ns/op	13371568 B/op	      74 allocs/op
+BenchmarkMA1043/write/32768/2-m2
+BenchmarkMA1043/write/32768/2-m2-2    	      33	   2304143 ns/op	 6642432 B/op	      33 allocs/op
+BenchmarkMA1043/write/32768/2-m2-2    	      20	   3049678 ns/op	 6642432 B/op	      33 allocs/op
+BenchmarkMA1043/write/32768/2-m2-2    	      26	   3102884 ns/op	 6642432 B/op	      33 allocs/op
+BenchmarkMA1043/lookup/32768/2-m2
+BenchmarkMA1043/lookup/32768/2-m2-2   	15658994	         4.171 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/32768/2-m2-2   	14766394	         4.068 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/32768/2-m2-2   	14475210	         4.504 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/open/32768/3-m4
+BenchmarkMA1043/open/32768/3-m4-2     	      12	   5458521 ns/op	13371568 B/op	      74 allocs/op
+BenchmarkMA1043/open/32768/3-m4-2     	      15	   4494899 ns/op	13371568 B/op	      74 allocs/op
+BenchmarkMA1043/open/32768/3-m4-2     	      13	   4526857 ns/op	13371568 B/op	      74 allocs/op
+BenchmarkMA1043/write/32768/3-m4
+BenchmarkMA1043/write/32768/3-m4-2    	      96	    738801 ns/op	 1253408 B/op	       2 allocs/op
+BenchmarkMA1043/write/32768/3-m4-2    	     100	    821009 ns/op	 1253408 B/op	       2 allocs/op
+BenchmarkMA1043/write/32768/3-m4-2    	      84	    850280 ns/op	 1253408 B/op	       2 allocs/op
+BenchmarkMA1043/lookup/32768/3-m4
+BenchmarkMA1043/lookup/32768/3-m4-2   	 5615955	        11.88 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/32768/3-m4-2   	 5545909	        11.92 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/32768/3-m4-2   	 5041152	        12.39 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/open/32768/4-m7
+BenchmarkMA1043/open/32768/4-m7-2     	      40	   1598703 ns/op	 3612904 B/op	       6 allocs/op
+BenchmarkMA1043/open/32768/4-m7-2     	      13	   7477772 ns/op	 3612904 B/op	       6 allocs/op
+BenchmarkMA1043/open/32768/4-m7-2     	      14	  11719184 ns/op	 3612905 B/op	       6 allocs/op
+BenchmarkMA1043/write/32768/4-m7
+BenchmarkMA1043/write/32768/4-m7-2    	      69	    895333 ns/op	 1253408 B/op	       2 allocs/op
+BenchmarkMA1043/write/32768/4-m7-2    	      93	    855027 ns/op	 1253408 B/op	       2 allocs/op
+BenchmarkMA1043/write/32768/4-m7-2    	      92	    773667 ns/op	 1253408 B/op	       2 allocs/op
+BenchmarkMA1043/lookup/32768/4-m7
+BenchmarkMA1043/lookup/32768/4-m7-2   	16396480	         4.009 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/32768/4-m7-2   	16275600	         4.110 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/32768/4-m7-2   	16409166	         4.097 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/open/32768/5-m0
+BenchmarkMA1043/open/32768/5-m0-2     	      12	   5061907 ns/op	13371568 B/op	      74 allocs/op
+BenchmarkMA1043/open/32768/5-m0-2     	       9	   6381938 ns/op	13371568 B/op	      74 allocs/op
+BenchmarkMA1043/open/32768/5-m0-2     	       8	   9019568 ns/op	13371568 B/op	      74 allocs/op
+BenchmarkMA1043/write/32768/5-m0
+BenchmarkMA1043/write/32768/5-m0-2    	      18	   3105486 ns/op	 6642432 B/op	      33 allocs/op
+BenchmarkMA1043/write/32768/5-m0-2    	      36	   2789175 ns/op	 6642432 B/op	      33 allocs/op
+BenchmarkMA1043/write/32768/5-m0-2    	      42	   2243585 ns/op	 6642432 B/op	      33 allocs/op
+BenchmarkMA1043/lookup/32768/5-m0
+BenchmarkMA1043/lookup/32768/5-m0-2   	 5303462	        12.18 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/32768/5-m0-2   	 5751652	        11.72 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1043/lookup/32768/5-m0-2   	 5682320	        11.71 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	zeros3	36.557s
