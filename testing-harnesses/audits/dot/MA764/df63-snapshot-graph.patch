@@ -1,0 +1,190 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -33701,7 +33701,8 @@
+ 	if r.odd != "" {
+ 		return r.odd
+ 	}
+-	return string(nsAppendUUID(nil, r.uuid[:]))
++	var text [36]byte
++	return string(nsAppendUUID(text[:0], r.uuid[:]))
+ }
+ 
+ // graphSnapRootCap bounds the snapshot roots one graph keeps (about 64 B each).
+@@ -33720,7 +33721,7 @@
+ 			return gs
+ 		}
+ 		roots[i].sha = sum
+-		if u, ok := nsParseUUID(e.ManifestUUID); ok && string(nsAppendUUID(nil, u[:])) == e.ManifestUUID {
++		if u, ok := nsParseUUID(e.ManifestUUID); ok {
+ 			roots[i].uuid = u
+ 		} else {
+ 			roots[i].odd = strings.Clone(e.ManifestUUID)
+@@ -33735,8 +33736,21 @@
+ 
+ // graphSnapPrint fingerprints a snapshot's roots.
+ func graphSnapPrint(sn *snapshotDescriptorV1) [32]byte {
++	var storage [256]byte
++	buf := storage[:]
+ 	h := sha256.New()
+-	w := func(s string) { h.Write([]byte(s)); h.Write([]byte{0}) }
++	n := 0
++	w := func(s string) {
++		for len(s) >= len(buf)-n {
++			k := copy(buf[n:], s)
++			h.Write(buf)
++			s = s[k:]
++			n = 0
++		}
++		n += copy(buf[n:], s)
++		buf[n] = 0
++		n++
++	}
+ 	w(sn.SnapshotID)
+ 	w(sn.SourceBucket)
+ 	for _, e := range sn.Entries {
+@@ -33744,6 +33758,9 @@
+ 		w(e.ManifestUUID)
+ 		w(e.ManifestSHA256)
+ 	}
++	if n != 0 {
++		h.Write(buf[:n])
++	}
+ 	return [32]byte(h.Sum(nil))
+ }
+ 
+@@ -60981,6 +60998,20 @@
+ // identical -- json.Marshal of a fixed-field-order struct with a
+ // pre-sorted slice is deterministic, no canonicalization pass needed.
+ func encodeSnapshotDescriptor(d snapshotDescriptorV1) ([]byte, error) {
++	payload, err := snapshotDescriptorPayload(d)
++	if err != nil {
++		return nil, err
++	}
++	header := snapshotFrameHeader(len(payload))
++	frame := make([]byte, snapshotHeaderSize, snapshotHeaderSize+len(payload)+4)
++	copy(frame, header[:])
++	frame = append(frame, payload...)
++	return binary.BigEndian.AppendUint32(frame, crc32.Checksum(frame, castagnoliTable)), nil
++}
++
++// snapshotDescriptorPayload is the same canonical representation for both
++// the materialized portable frame and its validation-only digest.
++func snapshotDescriptorPayload(d snapshotDescriptorV1) ([]byte, error) {
+ 	payload, err := json.Marshal(d)
+ 	if err != nil {
+ 		return nil, err
+@@ -60988,15 +61019,15 @@
+ 	if len(payload) > maxSnapshotPayload {
+ 		return nil, fmt.Errorf("snapshot descriptor payload of %d bytes exceeds max %d", len(payload), maxSnapshotPayload)
+ 	}
+-	frame := make([]byte, snapshotHeaderSize, snapshotHeaderSize+len(payload)+4)
+-	copy(frame[0:4], snapshotMagic)
+-	binary.BigEndian.PutUint16(frame[4:6], snapshotFormatVersion)
+-	binary.BigEndian.PutUint32(frame[6:10], uint32(len(payload)))
+-	frame = append(frame, payload...)
+-	crc := crc32.Checksum(frame, castagnoliTable)
+-	crcBytes := make([]byte, 4)
+-	binary.BigEndian.PutUint32(crcBytes, crc)
+-	return append(frame, crcBytes...), nil
++	return payload, nil
++}
++
++func snapshotFrameHeader(length int) [snapshotHeaderSize]byte {
++	var header [snapshotHeaderSize]byte
++	copy(header[:4], snapshotMagic)
++	binary.BigEndian.PutUint16(header[4:6], snapshotFormatVersion)
++	binary.BigEndian.PutUint32(header[6:10], uint32(length))
++	return header
+ }
+ 
+ // decodeSnapshotDescriptor parses and fully structurally validates one
+@@ -61253,7 +61284,30 @@
+ 	return encodeSnapshotPageIndex(snapshotPageIndex{root: root.sum, legacy: sha256.Sum256(legacy), rows: root.rows, head: head}), nil
+ }
+ 
++// snapshotDescriptorDigest hashes the exact framed bytes without allocating the frame.
++func snapshotDescriptorDigest(d snapshotDescriptorV1) ([32]byte, error) {
++	var out [32]byte
++	payload, e := snapshotDescriptorPayload(d)
++	if e != nil {
++		return out, e
++	}
++	header := snapshotFrameHeader(len(payload))
++	crc := crc32.Update(crc32.Checksum(header[:], castagnoliTable), castagnoliTable, payload)
++	var trailer [4]byte
++	binary.BigEndian.PutUint32(trailer[:], crc)
++	h := sha256.New()
++	h.Write(header[:])
++	h.Write(payload)
++	h.Write(trailer[:])
++	h.Sum(out[:0])
++	return out, nil
++}
++
+ func (s *Store) decodeStoredSnapshot(data []byte, notePage func([32]byte)) (snapshotDescriptorV1, []byte, error) {
++	return s.decodeStoredSnapshotMode(data, notePage, true)
++}
++
++func (s *Store) decodeStoredSnapshotMode(data []byte, notePage func([32]byte), wantPortable bool) (snapshotDescriptorV1, []byte, error) {
+ 	if !bytes.HasPrefix(data, []byte(snapshotPagesMagic)) {
+ 		d, err := decodeSnapshotDescriptor(data)
+ 		return d, data, err
+@@ -61271,11 +61325,25 @@
+ 		return d, nil, fmt.Errorf("%w: invalid paged snapshot metadata", errSnapshotCorrupt)
+ 	}
+ 	dir := filepath.Join(s.root, snapshotPagesDir)
++	// A bounded hint only: the page tree still proves the complete row count.
++	if i.rows != 0 {
++		d.Entries = make([]snapshotEntryV1, 0, min(int(i.rows), 2048))
++	}
++	// The walker consumes raw bytes before its next read; decoded metadata owns its data.
++	var pageScratch bytes.Buffer
+ 	rows, _, err := walkMetadataTree(i.root, func(sum [32]byte) ([]byte, error) {
+ 		if notePage != nil {
+ 			notePage(sum)
+ 		}
+-		return readBoundedFile(filepath.Join(dir, hex.EncodeToString(sum[:])), metaPageLimit)
++		path := filepath.Join(dir, hex.EncodeToString(sum[:]))
++		f, e := os.Open(path)
++		if e != nil {
++			return nil, e
++		}
++		defer f.Close()
++		pageScratch.Reset()
++		_, e = pageScratch.ReadFrom(io.LimitReader(f, metaPageLimit+1))
++		return pageScratch.Bytes(), e
+ 	}, func(key []byte, entry *objectEntry) error {
+ 		if uint64(len(d.Entries)) >= i.rows || !validSnapshotUUID(entry.manifestUUID) || entry.seq != 0 {
+ 			return errors.New("invalid snapshot page row")
+@@ -61287,6 +61355,13 @@
+ 	if err != nil || rows != i.rows {
+ 		return d, nil, fmt.Errorf("%w: invalid snapshot page tree: %v", errSnapshotCorrupt, err)
+ 	}
++	if !wantPortable {
++		digest, e := snapshotDescriptorDigest(d)
++		if e != nil || digest != i.legacy {
++			return d, nil, fmt.Errorf("%w: paged snapshot disagrees with its portable identity", errSnapshotCorrupt)
++		}
++		return d, nil, nil
++	}
+ 	legacy, err := encodeSnapshotDescriptor(d)
+ 	if err != nil || sha256.Sum256(legacy) != i.legacy {
+ 		return d, nil, fmt.Errorf("%w: paged snapshot disagrees with its portable identity", errSnapshotCorrupt)
+@@ -61366,7 +61441,7 @@
+ 			issues = append(issues, VerifyIssue{Kind: "missing", Subject: "snapshot:" + id, Detail: rerr.Error()})
+ 			continue
+ 		}
+-		d, _, derr := s.decodeStoredSnapshot(data, notePage)
++		d, _, derr := s.decodeStoredSnapshotMode(data, notePage, false)
+ 		if derr != nil {
+ 			issues = append(issues, VerifyIssue{Kind: "corrupt", Subject: "snapshot:" + id, Detail: derr.Error()})
+ 			continue
+@@ -102719,7 +102794,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ab9119125dd5a36e40f14e099d91704efa1aa62cde6da87fecca9ac044afd90e"
++const rgProducerSource = "250af55ac8f1d9911b4fe717643f1a16516c99bd9f8fcee5e384430981521a05"
+ 
+ // END rgProducerSource
+ 

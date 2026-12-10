@@ -1,0 +1,32 @@
+=== RUN   TestMA750GraphCanonicalRootIdentity
+--- PASS: TestMA750GraphCanonicalRootIdentity (0.00s)
+=== RUN   TestMA752GraphDigestExact
+--- PASS: TestMA752GraphDigestExact (0.32s)
+=== RUN   TestMA754PortableDigest
+--- PASS: TestMA754PortableDigest (0.02s)
+=== RUN   TestMA759EmptyAndNonemptyPagedCapacity
+--- PASS: TestMA759EmptyAndNonemptyPagedCapacity (0.12s)
+=== RUN   TestMA760OwnedScratchPages
+--- PASS: TestMA760OwnedScratchPages (1.19s)
+=== RUN   TestDF49GraphMatchesFullScan
+    zeros3_df49_test.go:57: pack usages: 374 incremental, verified against the full walk
+--- PASS: TestDF49GraphMatchesFullScan (7.31s)
+=== RUN   TestDF49GraphSnapshotDelete
+    zeros3_df49_test.go:57: pack usages: 1 incremental, verified against the full walk
+--- PASS: TestDF49GraphSnapshotDelete (0.10s)
+=== RUN   TestDF49GraphTransientRoots
+    zeros3_df49_test.go:57: pack usages: 1 incremental, verified against the full walk
+--- PASS: TestDF49GraphTransientRoots (0.06s)
+=== RUN   TestDF49GraphConcurrentWrites
+    zeros3_df49_test.go:57: pack usages: 30 incremental, verified against the full walk
+--- PASS: TestDF49GraphConcurrentWrites (0.53s)
+=== RUN   TestFB11SnapshotPageIndexGolden
+--- PASS: TestFB11SnapshotPageIndexGolden (0.00s)
+=== RUN   TestFB11SnapshotPagesAndPortableCompatibility
+    zeros3_fb11_test.go:181: reused 5 of 7 original pages and preserved exact portable bytes; corrupted page blocked GC
+--- PASS: TestFB11SnapshotPagesAndPortableCompatibility (1.59s)
+=== RUN   TestFB11SnapshotPageSweepRandomized
+    zeros3_fb11_test.go:340: 12 randomized snapshots, 432 mutations, 1135 exact retained roots; swept 13 orphan pages, kept 27
+--- PASS: TestFB11SnapshotPageSweepRandomized (0.76s)
+PASS
+ok  	zeros3	13.045s
