@@ -1,0 +1,241 @@
+=== RUN   TestMA1079CutterStateExact
+--- PASS: TestMA1079CutterStateExact (0.07s)
+=== RUN   TestMA1079NativeEncode
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=4096 r=0 m=0 ns=242263118 emitted=857 recipe=28b5e47c8a2306a0afd932e67c2d34e0d3d1c6b9ba05a6eb676396c28ac7b88c
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=4096 r=0 m=1 ns=124105516 emitted=857 recipe=28b5e47c8a2306a0afd932e67c2d34e0d3d1c6b9ba05a6eb676396c28ac7b88c
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=4096 r=0 m=2 ns=134691761 emitted=857 recipe=28b5e47c8a2306a0afd932e67c2d34e0d3d1c6b9ba05a6eb676396c28ac7b88c
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=4096 r=0 m=3 ns=114308749 emitted=857 recipe=28b5e47c8a2306a0afd932e67c2d34e0d3d1c6b9ba05a6eb676396c28ac7b88c
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=4096 r=0 m=0 ns=128093228 emitted=857 recipe=28b5e47c8a2306a0afd932e67c2d34e0d3d1c6b9ba05a6eb676396c28ac7b88c
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=4096 r=1 m=3 ns=128520167 emitted=857 recipe=28b5e47c8a2306a0afd932e67c2d34e0d3d1c6b9ba05a6eb676396c28ac7b88c
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=4096 r=1 m=0 ns=139285731 emitted=857 recipe=28b5e47c8a2306a0afd932e67c2d34e0d3d1c6b9ba05a6eb676396c28ac7b88c
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=4096 r=1 m=1 ns=133382521 emitted=857 recipe=28b5e47c8a2306a0afd932e67c2d34e0d3d1c6b9ba05a6eb676396c28ac7b88c
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=4096 r=1 m=0 ns=106709916 emitted=857 recipe=28b5e47c8a2306a0afd932e67c2d34e0d3d1c6b9ba05a6eb676396c28ac7b88c
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=4096 r=1 m=2 ns=121751643 emitted=857 recipe=28b5e47c8a2306a0afd932e67c2d34e0d3d1c6b9ba05a6eb676396c28ac7b88c
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=4096 r=2 m=0 ns=115323417 emitted=857 recipe=28b5e47c8a2306a0afd932e67c2d34e0d3d1c6b9ba05a6eb676396c28ac7b88c
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=4096 r=2 m=2 ns=140224570 emitted=857 recipe=28b5e47c8a2306a0afd932e67c2d34e0d3d1c6b9ba05a6eb676396c28ac7b88c
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=4096 r=2 m=3 ns=107915961 emitted=857 recipe=28b5e47c8a2306a0afd932e67c2d34e0d3d1c6b9ba05a6eb676396c28ac7b88c
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=4096 r=2 m=1 ns=106304685 emitted=857 recipe=28b5e47c8a2306a0afd932e67c2d34e0d3d1c6b9ba05a6eb676396c28ac7b88c
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=4096 r=2 m=0 ns=589393589 emitted=857 recipe=28b5e47c8a2306a0afd932e67c2d34e0d3d1c6b9ba05a6eb676396c28ac7b88c
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=19001 r=0 m=0 ns=153649658 emitted=225 recipe=9e854ab23da8ed8cd6fc393d7d31c7fecc6216c933b618854cf620fbec82da1e
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=19001 r=0 m=1 ns=125106933 emitted=225 recipe=9e854ab23da8ed8cd6fc393d7d31c7fecc6216c933b618854cf620fbec82da1e
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=19001 r=0 m=2 ns=115732752 emitted=225 recipe=9e854ab23da8ed8cd6fc393d7d31c7fecc6216c933b618854cf620fbec82da1e
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=19001 r=0 m=3 ns=155941599 emitted=225 recipe=9e854ab23da8ed8cd6fc393d7d31c7fecc6216c933b618854cf620fbec82da1e
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=19001 r=0 m=0 ns=120077953 emitted=225 recipe=9e854ab23da8ed8cd6fc393d7d31c7fecc6216c933b618854cf620fbec82da1e
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=19001 r=1 m=3 ns=113123865 emitted=225 recipe=9e854ab23da8ed8cd6fc393d7d31c7fecc6216c933b618854cf620fbec82da1e
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=19001 r=1 m=0 ns=113247482 emitted=225 recipe=9e854ab23da8ed8cd6fc393d7d31c7fecc6216c933b618854cf620fbec82da1e
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=19001 r=1 m=1 ns=113875322 emitted=225 recipe=9e854ab23da8ed8cd6fc393d7d31c7fecc6216c933b618854cf620fbec82da1e
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=19001 r=1 m=0 ns=137383814 emitted=225 recipe=9e854ab23da8ed8cd6fc393d7d31c7fecc6216c933b618854cf620fbec82da1e
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=19001 r=1 m=2 ns=109697402 emitted=225 recipe=9e854ab23da8ed8cd6fc393d7d31c7fecc6216c933b618854cf620fbec82da1e
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=19001 r=2 m=0 ns=107190530 emitted=225 recipe=9e854ab23da8ed8cd6fc393d7d31c7fecc6216c933b618854cf620fbec82da1e
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=19001 r=2 m=2 ns=104016691 emitted=225 recipe=9e854ab23da8ed8cd6fc393d7d31c7fecc6216c933b618854cf620fbec82da1e
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=19001 r=2 m=3 ns=107858692 emitted=225 recipe=9e854ab23da8ed8cd6fc393d7d31c7fecc6216c933b618854cf620fbec82da1e
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=19001 r=2 m=1 ns=128728244 emitted=225 recipe=9e854ab23da8ed8cd6fc393d7d31c7fecc6216c933b618854cf620fbec82da1e
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=19001 r=2 m=0 ns=124951656 emitted=225 recipe=9e854ab23da8ed8cd6fc393d7d31c7fecc6216c933b618854cf620fbec82da1e
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=32768 r=0 m=0 ns=669861306 emitted=158 recipe=b056a472089bcf4fa16cdddaa6a48bffa48fa9a3ed401a3b966940b44e19ed00
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=32768 r=0 m=1 ns=148398980 emitted=158 recipe=b056a472089bcf4fa16cdddaa6a48bffa48fa9a3ed401a3b966940b44e19ed00
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=32768 r=0 m=2 ns=159601635 emitted=158 recipe=b056a472089bcf4fa16cdddaa6a48bffa48fa9a3ed401a3b966940b44e19ed00
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=32768 r=0 m=3 ns=144889082 emitted=158 recipe=b056a472089bcf4fa16cdddaa6a48bffa48fa9a3ed401a3b966940b44e19ed00
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=32768 r=0 m=0 ns=158990535 emitted=158 recipe=b056a472089bcf4fa16cdddaa6a48bffa48fa9a3ed401a3b966940b44e19ed00
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=32768 r=1 m=3 ns=146569992 emitted=158 recipe=b056a472089bcf4fa16cdddaa6a48bffa48fa9a3ed401a3b966940b44e19ed00
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=32768 r=1 m=0 ns=121279356 emitted=158 recipe=b056a472089bcf4fa16cdddaa6a48bffa48fa9a3ed401a3b966940b44e19ed00
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=32768 r=1 m=1 ns=115868314 emitted=158 recipe=b056a472089bcf4fa16cdddaa6a48bffa48fa9a3ed401a3b966940b44e19ed00
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=32768 r=1 m=0 ns=168310923 emitted=158 recipe=b056a472089bcf4fa16cdddaa6a48bffa48fa9a3ed401a3b966940b44e19ed00
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=32768 r=1 m=2 ns=137196695 emitted=158 recipe=b056a472089bcf4fa16cdddaa6a48bffa48fa9a3ed401a3b966940b44e19ed00
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=32768 r=2 m=0 ns=141464711 emitted=158 recipe=b056a472089bcf4fa16cdddaa6a48bffa48fa9a3ed401a3b966940b44e19ed00
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=32768 r=2 m=2 ns=161315663 emitted=158 recipe=b056a472089bcf4fa16cdddaa6a48bffa48fa9a3ed401a3b966940b44e19ed00
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=32768 r=2 m=3 ns=133913289 emitted=158 recipe=b056a472089bcf4fa16cdddaa6a48bffa48fa9a3ed401a3b966940b44e19ed00
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=32768 r=2 m=1 ns=147763669 emitted=158 recipe=b056a472089bcf4fa16cdddaa6a48bffa48fa9a3ed401a3b966940b44e19ed00
+    ma1079_test.go:77: native file=ma863/data/wide_snappy.parquet t=32768 r=2 m=0 ns=748099913 emitted=158 recipe=b056a472089bcf4fa16cdddaa6a48bffa48fa9a3ed401a3b966940b44e19ed00
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=4096 r=0 m=0 ns=118720436 emitted=857 recipe=56761734fbf985f049bb9ff944c5a53fffbc8be579f8da006f73255fc39e2fae
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=4096 r=0 m=1 ns=105856570 emitted=857 recipe=56761734fbf985f049bb9ff944c5a53fffbc8be579f8da006f73255fc39e2fae
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=4096 r=0 m=2 ns=90395198 emitted=857 recipe=56761734fbf985f049bb9ff944c5a53fffbc8be579f8da006f73255fc39e2fae
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=4096 r=0 m=3 ns=101451944 emitted=857 recipe=56761734fbf985f049bb9ff944c5a53fffbc8be579f8da006f73255fc39e2fae
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=4096 r=0 m=0 ns=76463997 emitted=857 recipe=56761734fbf985f049bb9ff944c5a53fffbc8be579f8da006f73255fc39e2fae
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=4096 r=1 m=3 ns=85740444 emitted=857 recipe=56761734fbf985f049bb9ff944c5a53fffbc8be579f8da006f73255fc39e2fae
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=4096 r=1 m=0 ns=90327837 emitted=857 recipe=56761734fbf985f049bb9ff944c5a53fffbc8be579f8da006f73255fc39e2fae
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=4096 r=1 m=1 ns=83857121 emitted=857 recipe=56761734fbf985f049bb9ff944c5a53fffbc8be579f8da006f73255fc39e2fae
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=4096 r=1 m=0 ns=85111508 emitted=857 recipe=56761734fbf985f049bb9ff944c5a53fffbc8be579f8da006f73255fc39e2fae
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=4096 r=1 m=2 ns=68292006 emitted=857 recipe=56761734fbf985f049bb9ff944c5a53fffbc8be579f8da006f73255fc39e2fae
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=4096 r=2 m=0 ns=81785283 emitted=857 recipe=56761734fbf985f049bb9ff944c5a53fffbc8be579f8da006f73255fc39e2fae
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=4096 r=2 m=2 ns=79802089 emitted=857 recipe=56761734fbf985f049bb9ff944c5a53fffbc8be579f8da006f73255fc39e2fae
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=4096 r=2 m=3 ns=86049354 emitted=857 recipe=56761734fbf985f049bb9ff944c5a53fffbc8be579f8da006f73255fc39e2fae
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=4096 r=2 m=1 ns=100373591 emitted=857 recipe=56761734fbf985f049bb9ff944c5a53fffbc8be579f8da006f73255fc39e2fae
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=4096 r=2 m=0 ns=106258151 emitted=857 recipe=56761734fbf985f049bb9ff944c5a53fffbc8be579f8da006f73255fc39e2fae
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=19001 r=0 m=0 ns=140453219 emitted=225 recipe=0bbc1540c47e30536cf9eba9f62cd1f4b59f3b3268c0bc423c708da76f24c3d7
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=19001 r=0 m=1 ns=146291884 emitted=225 recipe=0bbc1540c47e30536cf9eba9f62cd1f4b59f3b3268c0bc423c708da76f24c3d7
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=19001 r=0 m=2 ns=83662873 emitted=225 recipe=0bbc1540c47e30536cf9eba9f62cd1f4b59f3b3268c0bc423c708da76f24c3d7
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=19001 r=0 m=3 ns=404811179 emitted=225 recipe=0bbc1540c47e30536cf9eba9f62cd1f4b59f3b3268c0bc423c708da76f24c3d7
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=19001 r=0 m=0 ns=351417803 emitted=225 recipe=0bbc1540c47e30536cf9eba9f62cd1f4b59f3b3268c0bc423c708da76f24c3d7
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=19001 r=1 m=3 ns=110433055 emitted=225 recipe=0bbc1540c47e30536cf9eba9f62cd1f4b59f3b3268c0bc423c708da76f24c3d7
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=19001 r=1 m=0 ns=103983371 emitted=225 recipe=0bbc1540c47e30536cf9eba9f62cd1f4b59f3b3268c0bc423c708da76f24c3d7
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=19001 r=1 m=1 ns=85976523 emitted=225 recipe=0bbc1540c47e30536cf9eba9f62cd1f4b59f3b3268c0bc423c708da76f24c3d7
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=19001 r=1 m=0 ns=93083596 emitted=225 recipe=0bbc1540c47e30536cf9eba9f62cd1f4b59f3b3268c0bc423c708da76f24c3d7
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=19001 r=1 m=2 ns=88295713 emitted=225 recipe=0bbc1540c47e30536cf9eba9f62cd1f4b59f3b3268c0bc423c708da76f24c3d7
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=19001 r=2 m=0 ns=95885508 emitted=225 recipe=0bbc1540c47e30536cf9eba9f62cd1f4b59f3b3268c0bc423c708da76f24c3d7
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=19001 r=2 m=2 ns=86598178 emitted=225 recipe=0bbc1540c47e30536cf9eba9f62cd1f4b59f3b3268c0bc423c708da76f24c3d7
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=19001 r=2 m=3 ns=86522965 emitted=225 recipe=0bbc1540c47e30536cf9eba9f62cd1f4b59f3b3268c0bc423c708da76f24c3d7
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=19001 r=2 m=1 ns=87320220 emitted=225 recipe=0bbc1540c47e30536cf9eba9f62cd1f4b59f3b3268c0bc423c708da76f24c3d7
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=19001 r=2 m=0 ns=78699539 emitted=225 recipe=0bbc1540c47e30536cf9eba9f62cd1f4b59f3b3268c0bc423c708da76f24c3d7
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=32768 r=0 m=0 ns=80646224 emitted=158 recipe=17df4d2e7f06c9c45bd33dc6fc19aaed85933482625cc6a559d27df04f842be0
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=32768 r=0 m=1 ns=83801710 emitted=158 recipe=17df4d2e7f06c9c45bd33dc6fc19aaed85933482625cc6a559d27df04f842be0
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=32768 r=0 m=2 ns=80775134 emitted=158 recipe=17df4d2e7f06c9c45bd33dc6fc19aaed85933482625cc6a559d27df04f842be0
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=32768 r=0 m=3 ns=94622287 emitted=158 recipe=17df4d2e7f06c9c45bd33dc6fc19aaed85933482625cc6a559d27df04f842be0
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=32768 r=0 m=0 ns=78030343 emitted=158 recipe=17df4d2e7f06c9c45bd33dc6fc19aaed85933482625cc6a559d27df04f842be0
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=32768 r=1 m=3 ns=85987569 emitted=158 recipe=17df4d2e7f06c9c45bd33dc6fc19aaed85933482625cc6a559d27df04f842be0
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=32768 r=1 m=0 ns=89830083 emitted=158 recipe=17df4d2e7f06c9c45bd33dc6fc19aaed85933482625cc6a559d27df04f842be0
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=32768 r=1 m=1 ns=96644511 emitted=158 recipe=17df4d2e7f06c9c45bd33dc6fc19aaed85933482625cc6a559d27df04f842be0
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=32768 r=1 m=0 ns=94662322 emitted=158 recipe=17df4d2e7f06c9c45bd33dc6fc19aaed85933482625cc6a559d27df04f842be0
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=32768 r=1 m=2 ns=85884829 emitted=158 recipe=17df4d2e7f06c9c45bd33dc6fc19aaed85933482625cc6a559d27df04f842be0
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=32768 r=2 m=0 ns=88978443 emitted=158 recipe=17df4d2e7f06c9c45bd33dc6fc19aaed85933482625cc6a559d27df04f842be0
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=32768 r=2 m=2 ns=513630238 emitted=158 recipe=17df4d2e7f06c9c45bd33dc6fc19aaed85933482625cc6a559d27df04f842be0
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=32768 r=2 m=3 ns=118200140 emitted=158 recipe=17df4d2e7f06c9c45bd33dc6fc19aaed85933482625cc6a559d27df04f842be0
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=32768 r=2 m=1 ns=88419306 emitted=158 recipe=17df4d2e7f06c9c45bd33dc6fc19aaed85933482625cc6a559d27df04f842be0
+    ma1079_test.go:77: native file=ma863/data/wide_plain.parquet t=32768 r=2 m=0 ns=62058156 emitted=158 recipe=17df4d2e7f06c9c45bd33dc6fc19aaed85933482625cc6a559d27df04f842be0
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=4096 r=0 m=0 ns=11058272 emitted=76 recipe=21ba4efc6d1bd065edfcae2aecd29e1129333780b24a469b956cc05786100db9
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=4096 r=0 m=1 ns=8129747 emitted=76 recipe=21ba4efc6d1bd065edfcae2aecd29e1129333780b24a469b956cc05786100db9
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=4096 r=0 m=2 ns=7934224 emitted=76 recipe=21ba4efc6d1bd065edfcae2aecd29e1129333780b24a469b956cc05786100db9
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=4096 r=0 m=3 ns=7014905 emitted=76 recipe=21ba4efc6d1bd065edfcae2aecd29e1129333780b24a469b956cc05786100db9
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=4096 r=0 m=0 ns=8413149 emitted=76 recipe=21ba4efc6d1bd065edfcae2aecd29e1129333780b24a469b956cc05786100db9
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=4096 r=1 m=3 ns=8047103 emitted=76 recipe=21ba4efc6d1bd065edfcae2aecd29e1129333780b24a469b956cc05786100db9
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=4096 r=1 m=0 ns=7551287 emitted=76 recipe=21ba4efc6d1bd065edfcae2aecd29e1129333780b24a469b956cc05786100db9
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=4096 r=1 m=1 ns=7341241 emitted=76 recipe=21ba4efc6d1bd065edfcae2aecd29e1129333780b24a469b956cc05786100db9
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=4096 r=1 m=0 ns=17908044 emitted=76 recipe=21ba4efc6d1bd065edfcae2aecd29e1129333780b24a469b956cc05786100db9
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=4096 r=1 m=2 ns=10905166 emitted=76 recipe=21ba4efc6d1bd065edfcae2aecd29e1129333780b24a469b956cc05786100db9
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=4096 r=2 m=0 ns=10090993 emitted=76 recipe=21ba4efc6d1bd065edfcae2aecd29e1129333780b24a469b956cc05786100db9
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=4096 r=2 m=2 ns=9748997 emitted=76 recipe=21ba4efc6d1bd065edfcae2aecd29e1129333780b24a469b956cc05786100db9
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=4096 r=2 m=3 ns=8861754 emitted=76 recipe=21ba4efc6d1bd065edfcae2aecd29e1129333780b24a469b956cc05786100db9
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=4096 r=2 m=1 ns=10088047 emitted=76 recipe=21ba4efc6d1bd065edfcae2aecd29e1129333780b24a469b956cc05786100db9
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=4096 r=2 m=0 ns=11821155 emitted=76 recipe=21ba4efc6d1bd065edfcae2aecd29e1129333780b24a469b956cc05786100db9
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=19001 r=0 m=0 ns=14244755 emitted=39 recipe=0c0a8dc9a45b654fc201ed57a13dae8fd62c8a2890e88b1d03a48e390d0fa5b1
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=19001 r=0 m=1 ns=10147893 emitted=39 recipe=0c0a8dc9a45b654fc201ed57a13dae8fd62c8a2890e88b1d03a48e390d0fa5b1
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=19001 r=0 m=2 ns=8934558 emitted=39 recipe=0c0a8dc9a45b654fc201ed57a13dae8fd62c8a2890e88b1d03a48e390d0fa5b1
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=19001 r=0 m=3 ns=9115660 emitted=39 recipe=0c0a8dc9a45b654fc201ed57a13dae8fd62c8a2890e88b1d03a48e390d0fa5b1
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=19001 r=0 m=0 ns=8804953 emitted=39 recipe=0c0a8dc9a45b654fc201ed57a13dae8fd62c8a2890e88b1d03a48e390d0fa5b1
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=19001 r=1 m=3 ns=9095660 emitted=39 recipe=0c0a8dc9a45b654fc201ed57a13dae8fd62c8a2890e88b1d03a48e390d0fa5b1
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=19001 r=1 m=0 ns=9973620 emitted=39 recipe=0c0a8dc9a45b654fc201ed57a13dae8fd62c8a2890e88b1d03a48e390d0fa5b1
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=19001 r=1 m=1 ns=10231489 emitted=39 recipe=0c0a8dc9a45b654fc201ed57a13dae8fd62c8a2890e88b1d03a48e390d0fa5b1
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=19001 r=1 m=0 ns=10210567 emitted=39 recipe=0c0a8dc9a45b654fc201ed57a13dae8fd62c8a2890e88b1d03a48e390d0fa5b1
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=19001 r=1 m=2 ns=9510204 emitted=39 recipe=0c0a8dc9a45b654fc201ed57a13dae8fd62c8a2890e88b1d03a48e390d0fa5b1
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=19001 r=2 m=0 ns=8835759 emitted=39 recipe=0c0a8dc9a45b654fc201ed57a13dae8fd62c8a2890e88b1d03a48e390d0fa5b1
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=19001 r=2 m=2 ns=8554586 emitted=39 recipe=0c0a8dc9a45b654fc201ed57a13dae8fd62c8a2890e88b1d03a48e390d0fa5b1
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=19001 r=2 m=3 ns=9357830 emitted=39 recipe=0c0a8dc9a45b654fc201ed57a13dae8fd62c8a2890e88b1d03a48e390d0fa5b1
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=19001 r=2 m=1 ns=9574550 emitted=39 recipe=0c0a8dc9a45b654fc201ed57a13dae8fd62c8a2890e88b1d03a48e390d0fa5b1
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=19001 r=2 m=0 ns=9751516 emitted=39 recipe=0c0a8dc9a45b654fc201ed57a13dae8fd62c8a2890e88b1d03a48e390d0fa5b1
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=32768 r=0 m=0 ns=10116666 emitted=36 recipe=2c7f22778b241ac3959b2836ff71c8a0be06e139fb552c62c0f82b51fc6305b6
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=32768 r=0 m=1 ns=9158545 emitted=36 recipe=2c7f22778b241ac3959b2836ff71c8a0be06e139fb552c62c0f82b51fc6305b6
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=32768 r=0 m=2 ns=9741141 emitted=36 recipe=2c7f22778b241ac3959b2836ff71c8a0be06e139fb552c62c0f82b51fc6305b6
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=32768 r=0 m=3 ns=8159091 emitted=36 recipe=2c7f22778b241ac3959b2836ff71c8a0be06e139fb552c62c0f82b51fc6305b6
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=32768 r=0 m=0 ns=7456635 emitted=36 recipe=2c7f22778b241ac3959b2836ff71c8a0be06e139fb552c62c0f82b51fc6305b6
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=32768 r=1 m=3 ns=8616855 emitted=36 recipe=2c7f22778b241ac3959b2836ff71c8a0be06e139fb552c62c0f82b51fc6305b6
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=32768 r=1 m=0 ns=7282343 emitted=36 recipe=2c7f22778b241ac3959b2836ff71c8a0be06e139fb552c62c0f82b51fc6305b6
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=32768 r=1 m=1 ns=8468457 emitted=36 recipe=2c7f22778b241ac3959b2836ff71c8a0be06e139fb552c62c0f82b51fc6305b6
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=32768 r=1 m=0 ns=8043698 emitted=36 recipe=2c7f22778b241ac3959b2836ff71c8a0be06e139fb552c62c0f82b51fc6305b6
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=32768 r=1 m=2 ns=7888526 emitted=36 recipe=2c7f22778b241ac3959b2836ff71c8a0be06e139fb552c62c0f82b51fc6305b6
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=32768 r=2 m=0 ns=7217245 emitted=36 recipe=2c7f22778b241ac3959b2836ff71c8a0be06e139fb552c62c0f82b51fc6305b6
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=32768 r=2 m=2 ns=9099787 emitted=36 recipe=2c7f22778b241ac3959b2836ff71c8a0be06e139fb552c62c0f82b51fc6305b6
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=32768 r=2 m=3 ns=8707866 emitted=36 recipe=2c7f22778b241ac3959b2836ff71c8a0be06e139fb552c62c0f82b51fc6305b6
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=32768 r=2 m=1 ns=8056377 emitted=36 recipe=2c7f22778b241ac3959b2836ff71c8a0be06e139fb552c62c0f82b51fc6305b6
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_lz4_raw.parquet t=32768 r=2 m=0 ns=7217345 emitted=36 recipe=2c7f22778b241ac3959b2836ff71c8a0be06e139fb552c62c0f82b51fc6305b6
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=4096 r=0 m=0 ns=88407766 emitted=76 recipe=34df73c146f5a5643f9f78855cafcc88bf12ec0a760dd40b0482870c811272b2
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=4096 r=0 m=1 ns=79572553 emitted=76 recipe=34df73c146f5a5643f9f78855cafcc88bf12ec0a760dd40b0482870c811272b2
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=4096 r=0 m=2 ns=47881710 emitted=76 recipe=34df73c146f5a5643f9f78855cafcc88bf12ec0a760dd40b0482870c811272b2
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=4096 r=0 m=3 ns=36177406 emitted=76 recipe=34df73c146f5a5643f9f78855cafcc88bf12ec0a760dd40b0482870c811272b2
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=4096 r=0 m=0 ns=38990362 emitted=76 recipe=34df73c146f5a5643f9f78855cafcc88bf12ec0a760dd40b0482870c811272b2
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=4096 r=1 m=3 ns=36670484 emitted=76 recipe=34df73c146f5a5643f9f78855cafcc88bf12ec0a760dd40b0482870c811272b2
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=4096 r=1 m=0 ns=32440055 emitted=76 recipe=34df73c146f5a5643f9f78855cafcc88bf12ec0a760dd40b0482870c811272b2
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=4096 r=1 m=1 ns=29899585 emitted=76 recipe=34df73c146f5a5643f9f78855cafcc88bf12ec0a760dd40b0482870c811272b2
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=4096 r=1 m=0 ns=32232623 emitted=76 recipe=34df73c146f5a5643f9f78855cafcc88bf12ec0a760dd40b0482870c811272b2
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=4096 r=1 m=2 ns=31213210 emitted=76 recipe=34df73c146f5a5643f9f78855cafcc88bf12ec0a760dd40b0482870c811272b2
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=4096 r=2 m=0 ns=29702894 emitted=76 recipe=34df73c146f5a5643f9f78855cafcc88bf12ec0a760dd40b0482870c811272b2
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=4096 r=2 m=2 ns=32410857 emitted=76 recipe=34df73c146f5a5643f9f78855cafcc88bf12ec0a760dd40b0482870c811272b2
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=4096 r=2 m=3 ns=31844093 emitted=76 recipe=34df73c146f5a5643f9f78855cafcc88bf12ec0a760dd40b0482870c811272b2
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=4096 r=2 m=1 ns=33754928 emitted=76 recipe=34df73c146f5a5643f9f78855cafcc88bf12ec0a760dd40b0482870c811272b2
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=4096 r=2 m=0 ns=35256476 emitted=76 recipe=34df73c146f5a5643f9f78855cafcc88bf12ec0a760dd40b0482870c811272b2
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=19001 r=0 m=0 ns=29374700 emitted=39 recipe=87d1e6501a7376b0d9e9b8d3d403243eeb7d1f307477cd9be1e3c966d636b48b
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=19001 r=0 m=1 ns=30757220 emitted=39 recipe=87d1e6501a7376b0d9e9b8d3d403243eeb7d1f307477cd9be1e3c966d636b48b
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=19001 r=0 m=2 ns=31659616 emitted=39 recipe=87d1e6501a7376b0d9e9b8d3d403243eeb7d1f307477cd9be1e3c966d636b48b
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=19001 r=0 m=3 ns=30330308 emitted=39 recipe=87d1e6501a7376b0d9e9b8d3d403243eeb7d1f307477cd9be1e3c966d636b48b
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=19001 r=0 m=0 ns=33149723 emitted=39 recipe=87d1e6501a7376b0d9e9b8d3d403243eeb7d1f307477cd9be1e3c966d636b48b
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=19001 r=1 m=3 ns=31089885 emitted=39 recipe=87d1e6501a7376b0d9e9b8d3d403243eeb7d1f307477cd9be1e3c966d636b48b
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=19001 r=1 m=0 ns=30098244 emitted=39 recipe=87d1e6501a7376b0d9e9b8d3d403243eeb7d1f307477cd9be1e3c966d636b48b
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=19001 r=1 m=1 ns=33465548 emitted=39 recipe=87d1e6501a7376b0d9e9b8d3d403243eeb7d1f307477cd9be1e3c966d636b48b
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=19001 r=1 m=0 ns=39625853 emitted=39 recipe=87d1e6501a7376b0d9e9b8d3d403243eeb7d1f307477cd9be1e3c966d636b48b
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=19001 r=1 m=2 ns=34736109 emitted=39 recipe=87d1e6501a7376b0d9e9b8d3d403243eeb7d1f307477cd9be1e3c966d636b48b
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=19001 r=2 m=0 ns=36841230 emitted=39 recipe=87d1e6501a7376b0d9e9b8d3d403243eeb7d1f307477cd9be1e3c966d636b48b
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=19001 r=2 m=2 ns=35332501 emitted=39 recipe=87d1e6501a7376b0d9e9b8d3d403243eeb7d1f307477cd9be1e3c966d636b48b
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=19001 r=2 m=3 ns=33438768 emitted=39 recipe=87d1e6501a7376b0d9e9b8d3d403243eeb7d1f307477cd9be1e3c966d636b48b
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=19001 r=2 m=1 ns=30228960 emitted=39 recipe=87d1e6501a7376b0d9e9b8d3d403243eeb7d1f307477cd9be1e3c966d636b48b
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=19001 r=2 m=0 ns=29790765 emitted=39 recipe=87d1e6501a7376b0d9e9b8d3d403243eeb7d1f307477cd9be1e3c966d636b48b
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=32768 r=0 m=0 ns=29419443 emitted=36 recipe=c40a0840f75b11a7a8d5cbc53dc3274ec4089cdc08c56e0ee15e2756fc921487
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=32768 r=0 m=1 ns=29469518 emitted=36 recipe=c40a0840f75b11a7a8d5cbc53dc3274ec4089cdc08c56e0ee15e2756fc921487
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=32768 r=0 m=2 ns=32661879 emitted=36 recipe=c40a0840f75b11a7a8d5cbc53dc3274ec4089cdc08c56e0ee15e2756fc921487
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=32768 r=0 m=3 ns=37527942 emitted=36 recipe=c40a0840f75b11a7a8d5cbc53dc3274ec4089cdc08c56e0ee15e2756fc921487
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=32768 r=0 m=0 ns=33569264 emitted=36 recipe=c40a0840f75b11a7a8d5cbc53dc3274ec4089cdc08c56e0ee15e2756fc921487
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=32768 r=1 m=3 ns=35818362 emitted=36 recipe=c40a0840f75b11a7a8d5cbc53dc3274ec4089cdc08c56e0ee15e2756fc921487
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=32768 r=1 m=0 ns=520904050 emitted=36 recipe=c40a0840f75b11a7a8d5cbc53dc3274ec4089cdc08c56e0ee15e2756fc921487
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=32768 r=1 m=1 ns=97034873 emitted=36 recipe=c40a0840f75b11a7a8d5cbc53dc3274ec4089cdc08c56e0ee15e2756fc921487
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=32768 r=1 m=0 ns=29920340 emitted=36 recipe=c40a0840f75b11a7a8d5cbc53dc3274ec4089cdc08c56e0ee15e2756fc921487
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=32768 r=1 m=2 ns=35040542 emitted=36 recipe=c40a0840f75b11a7a8d5cbc53dc3274ec4089cdc08c56e0ee15e2756fc921487
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=32768 r=2 m=0 ns=30826774 emitted=36 recipe=c40a0840f75b11a7a8d5cbc53dc3274ec4089cdc08c56e0ee15e2756fc921487
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=32768 r=2 m=2 ns=33494667 emitted=36 recipe=c40a0840f75b11a7a8d5cbc53dc3274ec4089cdc08c56e0ee15e2756fc921487
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=32768 r=2 m=3 ns=33495208 emitted=36 recipe=c40a0840f75b11a7a8d5cbc53dc3274ec4089cdc08c56e0ee15e2756fc921487
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=32768 r=2 m=1 ns=31719432 emitted=36 recipe=c40a0840f75b11a7a8d5cbc53dc3274ec4089cdc08c56e0ee15e2756fc921487
+    ma1079_test.go:77: native file=ma863/source/testdata/p7/pa_brotli_q6.parquet t=32768 r=2 m=0 ns=33774001 emitted=36 recipe=c40a0840f75b11a7a8d5cbc53dc3274ec4089cdc08c56e0ee15e2756fc921487
+--- PASS: TestMA1079NativeEncode (15.42s)
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1079FixedWidths
+BenchmarkMA1079FixedWidths/w1/0-m0
+BenchmarkMA1079FixedWidths/w1/0-m0-2         	     924	    141265 ns/op	 231.96 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1079FixedWidths/w1/1-m1
+BenchmarkMA1079FixedWidths/w1/1-m1-2         	    1026	    126468 ns/op	 259.10 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1079FixedWidths/w1/2-m2
+BenchmarkMA1079FixedWidths/w1/2-m2-2         	     909	    136463 ns/op	 240.12 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1079FixedWidths/w1/3-m3
+BenchmarkMA1079FixedWidths/w1/3-m3-2         	     955	    130873 ns/op	 250.38 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1079FixedWidths/w1/4-m0
+BenchmarkMA1079FixedWidths/w1/4-m0-2         	     916	    135910 ns/op	 241.10 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1079FixedWidths/w4/0-m0
+BenchmarkMA1079FixedWidths/w4/0-m0-2         	     500	    259752 ns/op	 504.60 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1079FixedWidths/w4/1-m1
+BenchmarkMA1079FixedWidths/w4/1-m1-2         	     403	    330023 ns/op	 397.16 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1079FixedWidths/w4/2-m2
+BenchmarkMA1079FixedWidths/w4/2-m2-2         	     475	    277077 ns/op	 473.05 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1079FixedWidths/w4/3-m3
+BenchmarkMA1079FixedWidths/w4/3-m3-2         	     355	    348653 ns/op	 375.94 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1079FixedWidths/w4/4-m0
+BenchmarkMA1079FixedWidths/w4/4-m0-2         	     476	    268191 ns/op	 488.73 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1079FixedWidths/w8/0-m0
+BenchmarkMA1079FixedWidths/w8/0-m0-2         	     258	    503916 ns/op	 520.21 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1079FixedWidths/w8/1-m1
+BenchmarkMA1079FixedWidths/w8/1-m1-2         	     201	    653120 ns/op	 401.37 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1079FixedWidths/w8/2-m2
+BenchmarkMA1079FixedWidths/w8/2-m2-2         	     126	    981008 ns/op	 267.22 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1079FixedWidths/w8/3-m3
+BenchmarkMA1079FixedWidths/w8/3-m3-2         	     182	    682124 ns/op	 384.31 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1079FixedWidths/w8/4-m0
+BenchmarkMA1079FixedWidths/w8/4-m0-2         	     254	    512629 ns/op	 511.37 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1079FixedWidths/w23/0-m0
+BenchmarkMA1079FixedWidths/w23/0-m0-2        	      91	   1431992 ns/op	 526.30 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1079FixedWidths/w23/1-m1
+BenchmarkMA1079FixedWidths/w23/1-m1-2        	      90	   1400032 ns/op	 538.32 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1079FixedWidths/w23/2-m2
+BenchmarkMA1079FixedWidths/w23/2-m2-2        	      90	   1386069 ns/op	 543.74 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1079FixedWidths/w23/3-m3
+BenchmarkMA1079FixedWidths/w23/3-m3-2        	      98	   1445356 ns/op	 521.44 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1079FixedWidths/w23/4-m0
+BenchmarkMA1079FixedWidths/w23/4-m0-2        	      97	   1500078 ns/op	 502.42 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1079FixedWidths/w101/0-m0
+BenchmarkMA1079FixedWidths/w101/0-m0-2       	      20	   5782978 ns/op	 572.29 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1079FixedWidths/w101/1-m1
+BenchmarkMA1079FixedWidths/w101/1-m1-2       	      31	   4195973 ns/op	 788.75 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1079FixedWidths/w101/2-m2
+BenchmarkMA1079FixedWidths/w101/2-m2-2       	      22	   5627688 ns/op	 588.09 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1079FixedWidths/w101/3-m3
+BenchmarkMA1079FixedWidths/w101/3-m3-2       	      33	   3946444 ns/op	 838.62 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1079FixedWidths/w101/4-m0
+BenchmarkMA1079FixedWidths/w101/4-m0-2       	      22	   5736698 ns/op	 576.91 MB/s	       0 B/op	       0 allocs/op
+PASS
+ok  	zeros3	19.301s

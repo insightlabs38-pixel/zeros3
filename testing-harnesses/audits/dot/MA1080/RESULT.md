@@ -1,0 +1,5 @@
+# MA1080: byte-stream stripes and V2 page allocation
+
+Pinned actual [Apache Parquet fixtures](https://github.com/apache/parquet-testing/tree/18d17540097fca7c40be3d42c167e6bfad90763c/data). Two native Zstd stripe pages and seven Gzip producer stripe pages kept identical decoded bits and encodings. Gzip used an offline standard-library inflater for the comparison; it was not admitted as a native codec. All five Snappy V2 pages and an upstream empty Zstd V2 page kept exact full bytes when header, levels and compressed payload were joined into one allocation.
+
+On 32,768-value microbenchmarks, 2-byte specialization took 0.53× encode and 0.51× decode; 4-byte and 8-byte decode took 0.65× and 0.53× the first unchanged arm, with low to moderate related A/A variation. Some encode pilots and tiled width-12/16 arms were much noisier (e.g., unchanged width-8 encode differed 9.6×), so no general speedup or defaults. MA1089 measures actual large Arrow-written stripes and independent wide typed data. No format change.

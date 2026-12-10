@@ -1,0 +1,5 @@
+# LR407: fractional reciprocal wins the isolated arithmetic screen
+
+One million exact integer comparisons (1–65,536 exhaustively as divisors plus 34,464 pseudorandom 32-bit divisors, boundary and random numerators) and 300,000 stock-history records across six targets. Both [fractional reciprocal](https://arxiv.org/pdf/1902.01961) and modular inverse/rotate made the same divisibility decisions and reproduced identical cutter state and boundaries. Literal specializations also matched at the supported targets.
+
+At width 43, the fractional reciprocal isolated kernel took 0.52–0.54× stock median across all three targets. At width eight it took 0.60–0.77×. The inverse variant was generally slower than the reciprocal; compile-time special cases were close without the generality. The larger native MA1079 smoke did not establish a dependable wall gain for inverse/rotate and does not test this reciprocal. MA1090 will compare it end to end on actual Parquet and use process CPU alongside same-input unchanged repeats. No production changes.

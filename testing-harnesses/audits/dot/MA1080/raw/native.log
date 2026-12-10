@@ -1,0 +1,163 @@
+=== RUN   TestMA1080ActualStripesAndV2
+    ma1080_test.go:122: file=byte_stream_split.zstd.parquet pages=2 native=2 input=64df58cf9a13672749cf8c852840553301f48cc45604c68b62ea8dc9437671b5
+    ma1080_test.go:122: file=byte_stream_split_extended.gzip.parquet pages=7 native=0 input=86a96259c2c82e50aa2826b91d6de9514e538235343eed9c2a98318424b46cd8
+    ma1080_test.go:122: file=datapage_v2.snappy.parquet pages=5 native=5 input=44f29191b5fa8cfe0ab848495bd8ef89344ac0d8f87b3dff12e267631e2b5c03
+    ma1080_test.go:122: file=page_v2_empty_compressed.parquet pages=1 native=1 input=5d56ca84e4fc4e77fdc713dbb9aff6f3a6c4727083628945ea5cfcb39b56aa65
+--- PASS: TestMA1080ActualStripesAndV2 (0.01s)
+=== RUN   TestMA1080ActualStripesAndV2
+    ma1080_test.go:122: file=byte_stream_split.zstd.parquet pages=2 native=2 input=64df58cf9a13672749cf8c852840553301f48cc45604c68b62ea8dc9437671b5
+    ma1080_test.go:122: file=byte_stream_split_extended.gzip.parquet pages=7 native=0 input=86a96259c2c82e50aa2826b91d6de9514e538235343eed9c2a98318424b46cd8
+    ma1080_test.go:122: file=datapage_v2.snappy.parquet pages=5 native=5 input=44f29191b5fa8cfe0ab848495bd8ef89344ac0d8f87b3dff12e267631e2b5c03
+    ma1080_test.go:122: file=page_v2_empty_compressed.parquet pages=1 native=1 input=5d56ca84e4fc4e77fdc713dbb9aff6f3a6c4727083628945ea5cfcb39b56aa65
+--- PASS: TestMA1080ActualStripesAndV2 (0.01s)
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1080Transpose
+BenchmarkMA1080Transpose/w2/d0/0-m0
+BenchmarkMA1080Transpose/w2/d0/0-m0-2         	    1136	     73572 ns/op	 890.78 MB/s	   65536 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w2/d0/0-m0-2         	    1080	     69801 ns/op	 938.90 MB/s	   65536 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w2/d0/1-m1
+BenchmarkMA1080Transpose/w2/d0/1-m1-2         	    2162	     38243 ns/op	1713.68 MB/s	   65536 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w2/d0/1-m1-2         	    2048	     38089 ns/op	1720.62 MB/s	   65536 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w2/d0/2-m2
+BenchmarkMA1080Transpose/w2/d0/2-m2-2         	    1279	     58898 ns/op	1112.69 MB/s	   65536 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w2/d0/2-m2-2         	    1224	     59081 ns/op	1109.25 MB/s	   65536 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w2/d0/3-m0
+BenchmarkMA1080Transpose/w2/d0/3-m0-2         	    1081	     71233 ns/op	 920.03 MB/s	   65536 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w2/d0/3-m0-2         	    1074	     81404 ns/op	 805.08 MB/s	   65536 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w2/d1/0-m0
+BenchmarkMA1080Transpose/w2/d1/0-m0-2         	    1017	     76165 ns/op	 860.45 MB/s	   65536 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w2/d1/0-m0-2         	    1003	     72597 ns/op	 902.73 MB/s	   65536 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w2/d1/1-m1
+BenchmarkMA1080Transpose/w2/d1/1-m1-2         	    1837	     38682 ns/op	1694.23 MB/s	   65536 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w2/d1/1-m1-2         	    2041	     37283 ns/op	1757.80 MB/s	   65536 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w2/d1/2-m2
+BenchmarkMA1080Transpose/w2/d1/2-m2-2         	    1500	     54669 ns/op	1198.78 MB/s	   65536 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w2/d1/2-m2-2         	    1293	     60092 ns/op	1090.59 MB/s	   65536 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w2/d1/3-m0
+BenchmarkMA1080Transpose/w2/d1/3-m0-2         	    1051	     74913 ns/op	 874.83 MB/s	   65536 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w2/d1/3-m0-2         	    1069	     72401 ns/op	 905.18 MB/s	   65536 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w4/d0/0-m0
+BenchmarkMA1080Transpose/w4/d0/0-m0-2         	     568	    118732 ns/op	1103.94 MB/s	  131072 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w4/d0/0-m0-2         	     636	    115933 ns/op	1130.58 MB/s	  131072 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w4/d0/1-m1
+BenchmarkMA1080Transpose/w4/d0/1-m1-2         	    1033	     78746 ns/op	1664.48 MB/s	  131072 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w4/d0/1-m1-2         	    1088	     87536 ns/op	1497.35 MB/s	  131072 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w4/d0/2-m2
+BenchmarkMA1080Transpose/w4/d0/2-m2-2         	     100	   1043970 ns/op	 125.55 MB/s	  131072 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w4/d0/2-m2-2         	     247	    619698 ns/op	 211.51 MB/s	  131072 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w4/d0/3-m0
+BenchmarkMA1080Transpose/w4/d0/3-m0-2         	     235	    292234 ns/op	 448.52 MB/s	  131072 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w4/d0/3-m0-2         	     603	    124260 ns/op	1054.82 MB/s	  131072 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w4/d1/0-m0
+BenchmarkMA1080Transpose/w4/d1/0-m0-2         	     542	    120552 ns/op	1087.27 MB/s	  131072 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w4/d1/0-m0-2         	     583	    117455 ns/op	1115.93 MB/s	  131072 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w4/d1/1-m1
+BenchmarkMA1080Transpose/w4/d1/1-m1-2         	    1365	     82798 ns/op	1583.02 MB/s	  131072 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w4/d1/1-m1-2         	    1046	     71413 ns/op	1835.42 MB/s	  131072 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w4/d1/2-m2
+BenchmarkMA1080Transpose/w4/d1/2-m2-2         	     613	    124385 ns/op	1053.76 MB/s	  131072 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w4/d1/2-m2-2         	     583	    122051 ns/op	1073.91 MB/s	  131072 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w4/d1/3-m0
+BenchmarkMA1080Transpose/w4/d1/3-m0-2         	     619	    122906 ns/op	1066.44 MB/s	  131072 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w4/d1/3-m0-2         	     584	    126100 ns/op	1039.43 MB/s	  131072 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w5/d0/0-m0
+BenchmarkMA1080Transpose/w5/d0/0-m0-2         	     441	    170352 ns/op	 961.77 MB/s	  163840 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w5/d0/0-m0-2         	     483	    171014 ns/op	 958.05 MB/s	  163840 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w5/d0/1-m1
+BenchmarkMA1080Transpose/w5/d0/1-m1-2         	     470	    164433 ns/op	 996.40 MB/s	  163840 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w5/d0/1-m1-2         	     439	    172726 ns/op	 948.56 MB/s	  163840 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w5/d0/2-m2
+BenchmarkMA1080Transpose/w5/d0/2-m2-2         	     459	    158775 ns/op	1031.90 MB/s	  163840 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w5/d0/2-m2-2         	     586	    140061 ns/op	1169.78 MB/s	  163840 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w5/d0/3-m0
+BenchmarkMA1080Transpose/w5/d0/3-m0-2         	     442	    185660 ns/op	 882.47 MB/s	  163840 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w5/d0/3-m0-2         	     444	    180600 ns/op	 907.20 MB/s	  163840 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w5/d1/0-m0
+BenchmarkMA1080Transpose/w5/d1/0-m0-2         	     446	    150119 ns/op	1091.40 MB/s	  163840 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w5/d1/0-m0-2         	     464	    160090 ns/op	1023.42 MB/s	  163840 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w5/d1/1-m1
+BenchmarkMA1080Transpose/w5/d1/1-m1-2         	     504	    155581 ns/op	1053.09 MB/s	  163840 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w5/d1/1-m1-2         	     525	    149455 ns/op	1096.25 MB/s	  163840 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w5/d1/2-m2
+BenchmarkMA1080Transpose/w5/d1/2-m2-2         	     513	    155450 ns/op	1053.97 MB/s	  163840 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w5/d1/2-m2-2         	     378	    181751 ns/op	 901.45 MB/s	  163840 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w5/d1/3-m0
+BenchmarkMA1080Transpose/w5/d1/3-m0-2         	     534	    144533 ns/op	1133.58 MB/s	  163840 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w5/d1/3-m0-2         	     547	    146855 ns/op	1115.66 MB/s	  163840 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w8/d0/0-m0
+BenchmarkMA1080Transpose/w8/d0/0-m0-2         	     100	   1387454 ns/op	 188.94 MB/s	  262144 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w8/d0/0-m0-2         	      15	   4421385 ns/op	  59.29 MB/s	  262144 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w8/d0/1-m1
+BenchmarkMA1080Transpose/w8/d0/1-m1-2         	     108	    610846 ns/op	 429.15 MB/s	  262145 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w8/d0/1-m1-2         	     208	    346658 ns/op	 756.20 MB/s	  262145 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w8/d0/2-m2
+BenchmarkMA1080Transpose/w8/d0/2-m2-2         	     279	    259296 ns/op	1010.98 MB/s	  262144 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w8/d0/2-m2-2         	     308	    243028 ns/op	1078.66 MB/s	  262144 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w8/d0/3-m0
+BenchmarkMA1080Transpose/w8/d0/3-m0-2         	     272	    321991 ns/op	 814.13 MB/s	  262144 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w8/d0/3-m0-2         	     268	    285441 ns/op	 918.38 MB/s	  262144 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w8/d1/0-m0
+BenchmarkMA1080Transpose/w8/d1/0-m0-2         	     273	    273098 ns/op	 959.89 MB/s	  262144 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w8/d1/0-m0-2         	     319	    263054 ns/op	 996.54 MB/s	  262144 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w8/d1/1-m1
+BenchmarkMA1080Transpose/w8/d1/1-m1-2         	     550	    141907 ns/op	1847.30 MB/s	  262144 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w8/d1/1-m1-2         	     541	    139862 ns/op	1874.30 MB/s	  262144 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w8/d1/2-m2
+BenchmarkMA1080Transpose/w8/d1/2-m2-2         	     306	    251719 ns/op	1041.41 MB/s	  262144 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w8/d1/2-m2-2         	     315	    247371 ns/op	1059.72 MB/s	  262144 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w8/d1/3-m0
+BenchmarkMA1080Transpose/w8/d1/3-m0-2         	     332	    240445 ns/op	1090.25 MB/s	  262144 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w8/d1/3-m0-2         	     326	    236755 ns/op	1107.24 MB/s	  262144 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w12/d0/0-m0
+BenchmarkMA1080Transpose/w12/d0/0-m0-2        	      56	   1338341 ns/op	 293.81 MB/s	  393216 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w12/d0/0-m0-2        	      64	   1264087 ns/op	 311.07 MB/s	  393216 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w12/d0/1-m1
+BenchmarkMA1080Transpose/w12/d0/1-m1-2        	      70	   1156930 ns/op	 339.88 MB/s	  393216 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w12/d0/1-m1-2        	      70	   1139627 ns/op	 345.04 MB/s	  393216 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w12/d0/2-m2
+BenchmarkMA1080Transpose/w12/d0/2-m2-2        	     213	    369641 ns/op	1063.78 MB/s	  393216 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w12/d0/2-m2-2        	     211	    373036 ns/op	1054.10 MB/s	  393216 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w12/d0/3-m0
+BenchmarkMA1080Transpose/w12/d0/3-m0-2        	      66	   1274975 ns/op	 308.41 MB/s	  393216 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w12/d0/3-m0-2        	      64	   1267067 ns/op	 310.34 MB/s	  393216 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w12/d1/0-m0
+BenchmarkMA1080Transpose/w12/d1/0-m0-2        	     150	    502278 ns/op	 782.86 MB/s	  393217 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w12/d1/0-m0-2        	     154	    491035 ns/op	 800.79 MB/s	  393217 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w12/d1/1-m1
+BenchmarkMA1080Transpose/w12/d1/1-m1-2        	     177	    382514 ns/op	1027.98 MB/s	  393216 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w12/d1/1-m1-2        	     156	    455489 ns/op	 863.28 MB/s	  393216 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w12/d1/2-m2
+BenchmarkMA1080Transpose/w12/d1/2-m2-2        	     224	    625557 ns/op	 628.59 MB/s	  393216 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w12/d1/2-m2-2        	     100	   2257848 ns/op	 174.16 MB/s	  393216 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w12/d1/3-m0
+BenchmarkMA1080Transpose/w12/d1/3-m0-2        	     128	    597256 ns/op	 658.37 MB/s	  393216 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w12/d1/3-m0-2        	     148	    532981 ns/op	 737.77 MB/s	  393216 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w16/d0/0-m0
+BenchmarkMA1080Transpose/w16/d0/0-m0-2        	      48	   1903491 ns/op	 275.43 MB/s	  524288 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w16/d0/0-m0-2        	      42	   1764182 ns/op	 297.18 MB/s	  524288 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w16/d0/1-m1
+BenchmarkMA1080Transpose/w16/d0/1-m1-2        	      49	   1705677 ns/op	 307.38 MB/s	  524288 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w16/d0/1-m1-2        	      48	   1658880 ns/op	 316.05 MB/s	  524288 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w16/d0/2-m2
+BenchmarkMA1080Transpose/w16/d0/2-m2-2        	     154	    523876 ns/op	1000.79 MB/s	  524288 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w16/d0/2-m2-2        	     153	    492744 ns/op	1064.02 MB/s	  524288 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w16/d0/3-m0
+BenchmarkMA1080Transpose/w16/d0/3-m0-2        	      43	   1914319 ns/op	 273.88 MB/s	  524288 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w16/d0/3-m0-2        	      44	   1790013 ns/op	 292.90 MB/s	  524288 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w16/d1/0-m0
+BenchmarkMA1080Transpose/w16/d1/0-m0-2        	      82	   1178376 ns/op	 444.92 MB/s	  524288 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w16/d1/0-m0-2        	      72	   1130190 ns/op	 463.89 MB/s	  524288 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w16/d1/1-m1
+BenchmarkMA1080Transpose/w16/d1/1-m1-2        	     100	    801876 ns/op	 653.83 MB/s	  524288 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w16/d1/1-m1-2        	     122	    625402 ns/op	 838.32 MB/s	  524288 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w16/d1/2-m2
+BenchmarkMA1080Transpose/w16/d1/2-m2-2        	     151	    507378 ns/op	1033.33 MB/s	  524288 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w16/d1/2-m2-2        	     160	    472741 ns/op	1109.04 MB/s	  524289 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w16/d1/3-m0
+BenchmarkMA1080Transpose/w16/d1/3-m0-2        	      80	   1206049 ns/op	 434.72 MB/s	  524288 B/op	       1 allocs/op
+BenchmarkMA1080Transpose/w16/d1/3-m0-2        	      84	   1065510 ns/op	 492.05 MB/s	  524289 B/op	       1 allocs/op
+PASS
+ok  	zeros3	8.070s
