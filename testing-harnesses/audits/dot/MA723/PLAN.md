@@ -1,0 +1,3 @@
+# MA723: pre-size materialized history only for a simple replay view
+
+MA719 found seal was a minority of full history materialization. In the same replay fixture count remaining versions across already immutable sorted blocks if there is exactly one layer and no base table. Use that count only as a slice capacity hint, not an alternate view or validation path; no change for checkpoint or multi-layer views. Compare complete exact namespace/history state, end-to-end first snapshot CPU/wall and allocated bytes on both history depths. Keep first ordered list as unchanged control. This is diagnostic only pending copy-on-write/compatibility/source-guard qualification.

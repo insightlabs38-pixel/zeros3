@@ -1,0 +1,3 @@
+# MA722: end-to-end local checkpoint-list comparator screen
+
+Closed DF62 without new production configuration. One diagnostic binary, stock scalar or word check only for at least 24 bytes with common first byte. Valid published checkpoint, 1,800 keys each of lengths 7 and 107 (common 96-byte path component), exact first-page results before timing. Warm local ListObjectsV2 with page sizes 1 and 20, nine alternating triples, every run traverses the same keys. Confirm exact counts in timed lanes. Cost report must distinguish no-allocation micro comparator from whole-list effects. No default change.
