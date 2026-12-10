@@ -1,0 +1,3 @@
+# MA713: sealed DF61 combined ballast patch
+
+Stock `c4525522e59d7de5ab7f4be8dc58f009ffb0bf51` with MA700 reclaim and MA708 process-local bounded retry. MA711 qualified the mixed paths with a test-only barrier. The clean combined source now reconstructs exactly from the sealed diff; original generated producer identities were unchanged, standard source guard passed, signed reserve controls and original lifecycle passed, and vet and standalone Linux build passed. Exact SHA receipts included. This is an audit candidate, not merged. Stop-before-upgrade remains the supported sequence; neither mixed-version writers nor multiple-process retry are qualified. No full root suite or DF62 portability claim.

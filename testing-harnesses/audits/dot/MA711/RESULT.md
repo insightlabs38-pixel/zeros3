@@ -1,0 +1,3 @@
+# MA711: signed single and batch retries, either order
+
+Closed DF61. Both normal and staged reserves, both release orders, three repeats each, under Go's race detector. The baseline with orphan recovery but without the shared counter recovered only the first handler: single 204 and three batch per-key errors, or single 507 and three batch successes, depending on order. The epoch candidate returned single 204 and three successful batch keys in every cell. Signed response keys, actual first journal failure count, reopened content and native deep verify matched. No race report. Injected pressure on owned scratch, not a real full-device run.

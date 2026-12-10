@@ -1,0 +1,174 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -29052,13 +29052,15 @@
+ // so near the floor a write that would fit after dedup can be refused; an
+ // unknown length is admitted while the floor holds.
+ type spaceGate struct {
+-	mu       sync.Mutex
+-	floor    int64        // -1: automatic (set on first use); 0: no gate
+-	inflight atomic.Int64 // admitted bytes not yet read
+-	refused  atomic.Int64
+-	statfs   func(string) (avail, total int64, err error) // tests
+-	idle     time.Time                                    // the last plan-cache trim freed nothing: none until then
+-	ballast  bool                                         // keep a space ballast (serve with the floor off, DF55)
++	ballastReleaseMu sync.Mutex
++	ballastReleases  atomic.Uint64
++	mu               sync.Mutex
++	floor            int64        // -1: automatic (set on first use); 0: no gate
++	inflight         atomic.Int64 // admitted bytes not yet read
++	refused          atomic.Int64
++	statfs           func(string) (avail, total int64, err error) // tests
++	idle             time.Time                                    // the last plan-cache trim freed nothing: none until then
++	ballast          bool                                         // keep a space ballast (serve with the floor off, DF55)
+ }
+ 
+ // ---- space ballast (DF55, F24-003) ----------------------------------------------
+@@ -29093,10 +29095,29 @@
+ 	}
+ 	tmp := p + ".tmp"
+ 	err := func() error {
+-		f, err := os.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o600)
++		f, err := os.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0o600)
+ 		if err != nil {
+ 			return err
+ 		}
++		// The descriptor itself serializes use/removal of this staging
++		// inode across owners. Recheck both names after acquisition.
++		defer f.Close()
++		if err = syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
++			return err
++		}
++		if !spaceBallastRegularAt(f, tmp) {
++			return fmt.Errorf("ballast staging inode changed")
++		}
++		if _, err := os.Lstat(p); err == nil {
++			return nil
++		}
++		if avail, _, err := s.space.stat(s.root); err != nil || avail < 4*spaceBallastBytes {
++			return nil
++		}
++		if err := f.Truncate(0); err != nil {
++			return err
++		}
++		// Keep the descriptor's lock through rename and root directory sync.
+ 		zero := make([]byte, 64<<10)
+ 		for n := 0; n < spaceBallastBytes && err == nil; n += len(zero) {
+ 			_, err = f.Write(zero)
+@@ -29104,34 +29125,73 @@
+ 		if err == nil {
+ 			err = f.Sync()
+ 		}
+-		if cerr := f.Close(); err == nil {
+-			err = cerr
+-		}
+ 		if err == nil {
+ 			err = os.Rename(tmp, p)
+ 		}
+ 		if err == nil {
+ 			err = syncDir(s.root)
+ 		}
++		if err != nil && spaceBallastRegularAt(f, tmp) {
++			_ = os.Remove(tmp)
++		}
+ 		return err
+ 	}()
+ 	if err != nil {
+-		os.Remove(tmp)
+ 		log.Printf("zeros3: space ballast not kept: %v", err)
+ 	}
+ }
+ 
+-// releaseBallast removes the ballast and reports whether there was one.
++// spaceBallastRegularAt confirms that the owned staging inode still
++// occupies its reserved filename, not a replacement or a special file.
++func spaceBallastRegularAt(f *os.File, p string) bool {
++	opened, err := f.Stat()
++	if err != nil || !opened.Mode().IsRegular() {
++		return false
++	}
++	named, err := os.Lstat(p)
++	return err == nil && named.Mode().IsRegular() && os.SameFile(opened, named)
++}
++
++func releaseStagedBallast(path string) bool {
++	f, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
++	if err != nil {
++		return false
++	}
++	defer f.Close()
++	if syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB) != nil || !spaceBallastRegularAt(f, path) {
++		return false
++	}
++	return os.Remove(path) == nil
++}
++
++// releaseBallast removes the complete reserve and any abandoned staging
++// inode. A live staging writer retains its lock; never unlink it solely in
++// response to low space, because its descriptor would still pin the blocks.
+ func (s *Store) releaseBallast(why string) bool {
++	s.space.ballastReleaseMu.Lock()
++	defer s.space.ballastReleaseMu.Unlock()
+ 	p := filepath.Join(s.root, spaceBallastName)
+-	if os.Remove(p) != nil {
++	staged := releaseStagedBallast(p + ".tmp")
++	complete := os.Remove(p) == nil
++	if !staged && !complete {
+ 		return false
+ 	}
+ 	syncDir(s.root)
+-	log.Printf("zeros3: released the %d-byte space ballast: %s", spaceBallastBytes, why)
++	s.space.ballastReleases.Add(1)
++	log.Printf("zeros3: released space ballast storage: %s", why)
+ 	return true
+ }
+ 
++// retryDeleteAfterBallast succeeds for a local release in the lifetime of
++// this attempt, even if another handler did the removal. No stale release
++// from before the first attempt or from an unrelated process grants a retry.
++func (s *Store) retryDeleteAfterBallast(before uint64) bool {
++	if s.releaseBallast("a delete met a full filesystem") {
++		return true
++	}
++	return s.space.ballastReleases.Load() != before
++}
++
+ // relieveSpace releases the ballast before reclaiming work when less than its
+ // size is free.
+ func (s *Store) relieveSpace() {
+@@ -30474,8 +30534,9 @@
+ }
+ 
+ func (srv *Server) handleDeleteObject(w http.ResponseWriter, bucket, key string) {
++	before := srv.store.space.ballastReleases.Load()
+ 	err := srv.store.DeleteObject(bucket, key)
+-	if errors.Is(err, syscall.ENOSPC) && srv.store.releaseBallast("a delete met a full filesystem") {
++	if errors.Is(err, syscall.ENOSPC) && srv.store.retryDeleteAfterBallast(before) {
+ 		err = srv.store.DeleteObject(bucket, key)
+ 	}
+ 	if err != nil {
+@@ -30569,6 +30630,7 @@
+ 			mutations = append(mutations, &rootCommitReq{bucket: bucket, key: *o.Key, deleteRoot: true})
+ 		}
+ 	}
++	before := srv.store.space.ballastReleases.Load()
+ 	srv.store.submitRootCommits(mutations)
+ 	var retry []*rootCommitReq
+ 	for _, m := range mutations {
+@@ -30576,7 +30638,7 @@
+ 			retry = append(retry, m)
+ 		}
+ 	}
+-	if len(retry) > 0 && srv.store.releaseBallast("a delete met a full filesystem") {
++	if len(retry) > 0 && srv.store.retryDeleteAfterBallast(before) {
+ 		again := make([]*rootCommitReq, len(retry))
+ 		for i, m := range retry {
+ 			again[i] = &rootCommitReq{bucket: m.bucket, key: m.key, deleteRoot: true}
+@@ -102539,7 +102601,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3eef328667bd2e00529a7b2e41179f2769c567bd9f82fce31e3d1b3dc438e6c6"
++const rgProducerSource = "8b77170648e577884e6a6d6cb233165a6bb26073038032be231471aa57768c2d"
+ 
+ // END rgProducerSource
+ 
