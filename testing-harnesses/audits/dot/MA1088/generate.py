@@ -52,6 +52,7 @@ n='''		pc := repPQpageContent{n: n, present: s.Present}
 		if col.MaxDef > 0 {
             if directLevels {
                 levels,pc.present,err=cs.l.encodeStandard(n,pg,cs.spec)
+                ma1088FastPages.Add(1);ma1088Rows.Add(int64(n))
                 if err!=nil{return nil,err}
             }else{
                 if pc.defs,err=cs.l.read(n);err!=nil{return nil,err}

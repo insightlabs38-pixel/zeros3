@@ -1,0 +1,5 @@
+# MA1088: emit native standard definition runs without expanding them
+
+Replay the existing Arrow-compatible standard predictor from canonical runs, emit prior short/literal transitions through the unchanged predictor, then advance counts only after its established repeat threshold. Explicit layouts never enter the shortcut. Generated checks covered four legal definition maxima, varied run lengths, V1/V2, and partial starts across actual group boundaries. Native exact output/fetch and race receipts passed.
+
+The wide files each exercised 1,728 direct pages and 221,184 definition rows. Whole allocations fell about 1.11 MB, roughly 1% of total. For the two hard-codec files only 24 pages entered the direct lane. CPU direction was not robust across whole and short ranges: wide Snappy whole ratios 0.97, 0.91, 1.05; its 4 KiB slice was slower despite saving 3.2 KB allocation. Keep this experimental, not in the typed/fixed replay patch. Short page streams and producer exceptions limit the gain.

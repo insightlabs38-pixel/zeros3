@@ -5,12 +5,13 @@ import(
  "crypto/sha256"
  "os"
  "runtime"
+ "syscall"
  "sync/atomic"
  "testing"
  "time"
 )
 
-var ma1088Mode atomic.Int64
+var ma1088Mode,ma1088FastPages,ma1088Rows atomic.Int64
 
 func TestMA1088NativeRead(t *testing.T){
  t.Setenv("ZEROS3_PQ_WORKERS","4")
@@ -31,14 +32,14 @@ func TestMA1088NativeRead(t *testing.T){
     rec,e:=repSCparquetRecipe(c);mustOK(t,e)
     var a,b runtime.MemStats
     for k,x:=range cases{
-     runtime.ReadMemStats(&a);st:=time.Now();h:=sha256.New()
+     runtime.ReadMemStats(&a);st:=time.Now();cpu0:=ma1088CPU();h:=sha256.New();ma1088FastPages.Store(0);ma1088Rows.Store(0)
      s,e:=repPQDecodeRange(h,rec,func(id repPQID)([]byte,error){return c.structuredGet(id)},x[0],x[1],repStructuredParquetLimits())
-     elapsed:=time.Since(st).Nanoseconds();runtime.ReadMemStats(&b);mustOK(t,e)
+     elapsed:=time.Since(st).Nanoseconds();cpu:=ma1088CPU()-cpu0;runtime.ReadMemStats(&b);mustOK(t,e)
      exact:=sha256.Sum256(f[x[0]:x[0]+x[1]])
      if !bytes.Equal(h.Sum(nil),exact[:]){t.Fatal("exact bytes change")}
      if j==0&&mode==0&&stats[k]==(repPQRangeStats{}){stats[k]=s}
      if s!=stats[k]{t.Fatalf("fetches change m=%d k=%d: %v %v",mode,k,s,stats[k])}
-     t.Logf("m=%d r=%d k=%d file=%s ns=%d alloc=%d pages=%d",mode,j,k,file,elapsed,b.TotalAlloc-a.TotalAlloc,s.Pages)
+     t.Logf("m=%d r=%d k=%d file=%s ns=%d cpu=%d alloc=%d pages=%d direct=%d rows=%d",mode,j,k,file,elapsed,cpu,b.TotalAlloc-a.TotalAlloc,s.Pages,ma1088FastPages.Load(),ma1088Rows.Load())
     }
     src.close()
     if (j==0&&mode==0)|| (j==2&&mode==1){l.exact("native range and whole")}
@@ -87,4 +88,10 @@ func TestMA1088ExactRuns(t *testing.T) {
    }
   }
  }
+}
+
+func ma1088CPU() int64 {
+ var r syscall.Rusage
+ if syscall.Getrusage(syscall.RUSAGE_SELF,&r)!=nil{return 0}
+ return int64(r.Utime.Sec+r.Stime.Sec)*1e9+int64(r.Utime.Usec+r.Stime.Usec)*1000
 }
