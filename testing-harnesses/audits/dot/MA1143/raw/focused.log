@@ -1,0 +1,42 @@
+=== RUN   TestMA1143BoundedReadShape
+--- PASS: TestMA1143BoundedReadShape (0.00s)
+=== RUN   TestMA1143KnownSizeSigned
+    ma1143_test.go:137: shape=0 round=0 variant=false exact=24 cpu=8066000 alloc=9927656
+    ma1143_test.go:137: shape=0 round=0 variant=true exact=24 cpu=5945000 alloc=9128472
+    ma1143_test.go:137: shape=0 round=1 variant=true exact=24 cpu=5200000 alloc=9129496
+    ma1143_test.go:137: shape=0 round=1 variant=false exact=24 cpu=5731000 alloc=9281048
+    ma1143_test.go:137: shape=0 round=2 variant=false exact=24 cpu=5626000 alloc=9281944
+    ma1143_test.go:137: shape=0 round=2 variant=true exact=24 cpu=5224000 alloc=9129800
+    ma1143_test.go:137: shape=0 round=3 variant=true exact=24 cpu=5090000 alloc=9129080
+    ma1143_test.go:137: shape=0 round=3 variant=false exact=24 cpu=4617000 alloc=9279768
+    ma1143_test.go:137: shape=0 round=4 variant=false exact=24 cpu=5235000 alloc=9279736
+    ma1143_test.go:137: shape=0 round=4 variant=true exact=24 cpu=5106000 alloc=9128584
+    ma1143_test.go:137: shape=0 round=5 variant=true exact=24 cpu=4953000 alloc=9129400
+    ma1143_test.go:137: shape=0 round=5 variant=false exact=24 cpu=4820000 alloc=9279528
+    ma1143_test.go:137: shape=1 round=0 variant=false exact=24 cpu=8928000 alloc=15498864
+    ma1143_test.go:137: shape=1 round=0 variant=true exact=24 cpu=7144000 alloc=13734872
+    ma1143_test.go:137: shape=1 round=1 variant=true exact=24 cpu=6749000 alloc=13734488
+    ma1143_test.go:137: shape=1 round=1 variant=false exact=24 cpu=8098000 alloc=15476120
+    ma1143_test.go:137: shape=1 round=2 variant=false exact=24 cpu=6713000 alloc=15476856
+    ma1143_test.go:137: shape=1 round=2 variant=true exact=24 cpu=5921000 alloc=13734904
+    ma1143_test.go:137: shape=1 round=3 variant=true exact=24 cpu=6258000 alloc=13734392
+    ma1143_test.go:137: shape=1 round=3 variant=false exact=24 cpu=6655000 alloc=15476792
+    ma1143_test.go:137: shape=1 round=4 variant=false exact=24 cpu=7045000 alloc=15476792
+    ma1143_test.go:137: shape=1 round=4 variant=true exact=24 cpu=6326000 alloc=13734824
+    ma1143_test.go:137: shape=1 round=5 variant=true exact=24 cpu=6987000 alloc=13734344
+    ma1143_test.go:137: shape=1 round=5 variant=false exact=24 cpu=6650000 alloc=15477336
+    ma1143_test.go:137: shape=2 round=0 variant=false exact=24 cpu=35691000 alloc=37244464
+    ma1143_test.go:137: shape=2 round=0 variant=true exact=24 cpu=17956000 alloc=28339480
+    ma1143_test.go:137: shape=2 round=1 variant=true exact=24 cpu=14652000 alloc=28339000
+    ma1143_test.go:137: shape=2 round=1 variant=false exact=24 cpu=15800000 alloc=37162464
+    ma1143_test.go:137: shape=2 round=2 variant=false exact=24 cpu=17048000 alloc=37160672
+    ma1143_test.go:137: shape=2 round=2 variant=true exact=24 cpu=14136000 alloc=28678760
+    ma1143_test.go:137: shape=2 round=3 variant=true exact=24 cpu=12251000 alloc=28338712
+    ma1143_test.go:137: shape=2 round=3 variant=false exact=24 cpu=16193000 alloc=37160752
+    ma1143_test.go:137: shape=2 round=4 variant=false exact=24 cpu=18161000 alloc=37162800
+    ma1143_test.go:137: shape=2 round=4 variant=true exact=24 cpu=16387000 alloc=28339272
+    ma1143_test.go:137: shape=2 round=5 variant=true exact=24 cpu=14839000 alloc=28338776
+    ma1143_test.go:137: shape=2 round=5 variant=false exact=24 cpu=16424000 alloc=37431024
+--- PASS: TestMA1143KnownSizeSigned (0.95s)
+PASS
+ok  	zeros3	0.959s

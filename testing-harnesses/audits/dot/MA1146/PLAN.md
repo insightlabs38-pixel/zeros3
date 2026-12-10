@@ -1,0 +1,3 @@
+# MA1146: separate root-read allocation from descriptor parsing
+
+Four toggled modes in one diagnostic binary against closed DF67/68: stock, sized file read, fused verified descriptor parse, both. Preserve all existing accepted-input validation, parsed bytes and object wire. Replay the same 128/2,048/8,192-reference native packed signed lanes, cold engine metadata per request and warm backing files. Eight counterbalanced rotations, 24 exact 4 KiB requests per cohort, normal and race plus deep Verify. This qualification depends on the separate clean sized patch. Hold fused parser if incremental CPU/allocated bytes don't justify maintaining checked parse invariants in two paths.
