@@ -1,0 +1,5 @@
+# MA998: qualify restart metadata construction without retaining rewritten spans
+
+Keep the original code clone, pointer lookup, canonical write layout and all accepted bytes unchanged. Merge only overlapping open movement intervals and preserve the existing parser's forward cursor across 64 KiB block boundaries, including equality within the boundary and 16-bit clipping on a long chain. Emit offsets for the first boundary that intersects each merged interval, as the stock cursor consumes that interval before examining the next boundary. Keep the stock calculator as the independent oracle used by existing and new tests.
+
+Standalone patch against integrated DF65/DF66, tested on Go CLI ELF and gofmt PE held out from MA996. Derive exact canonical bytes/digests and verify signed native boundaries. Add equivalence of restart descriptors on deterministic ordered normal spans, nearly adjacent overlaps, and block-spanning dense intervals; maintain existing B9 replay and producer/DF64 descriptor qualification.

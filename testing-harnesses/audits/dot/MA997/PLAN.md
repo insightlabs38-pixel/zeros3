@@ -1,0 +1,5 @@
+# MA997: validate compact executable read metadata against full fresh/warm request costs
+
+Use the MA994 qualified single-map engine as baseline. Compare stock vs exact 8-byte open addressing (1), exact upper-bit fanout (2), and separate stock A/A (8). Builders consume the identical validated member bytes, retain full keys, and do not use the ordered row copy. Both fall back to the incumbent for a wide address span; probes and radix bucket lengths are bounded with a fallback, and unsupported or invalid bytes still go through stock validation. Cache cost, format and read verification do not change.
+
+Record parsed allocation and the cache charge separately. Require actual compact construction on each fixture arm (do not credit fallback), and exact map hits/misses, reconstructed whole bytes, and native signed range bytes/headers. Test fresh and warm raw/code/pointer/wide ranges. Use baseline A/A drift to judge timing; prioritize repeatable allocated-byte savings over noisy wall time. No production or on-disk promotion from an isolated trace loop.
