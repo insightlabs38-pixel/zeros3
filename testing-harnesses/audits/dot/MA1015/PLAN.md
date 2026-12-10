@@ -1,0 +1,3 @@
+# MA1015: residual bit-patch planner allocation after target filtering
+
+Hold MA1009's simple two-probe filter fixed to price remaining assembly independently. (1) Determine the exact encoded tail cost before materializing an already losing final literal run; return precisely the incumbent raw form if it cannot win. (2) Reserve the known bounded frame roster/program and hash recipe capacity rather than growing. Include separate and combined arms and A/A. Check exact programs and restored gzip release pairs plus shifted positive control. No persisted bytes or source choice change; do not claim filtered-plan gains for these residual mechanisms.

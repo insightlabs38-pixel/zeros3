@@ -1,0 +1,236 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102834,7 +102834,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "e89711e6d8d7c71b1b4cfaa1b89c7ca2daacd280664665e15400b5265ea9e243"
++const rgProducerSource = "56f583a103f7276c4489a40b55ba700b0c6e466c8e01a41f1bb17cd1688dccc7"
+ 
+ // END rgProducerSource
+ 
+@@ -108353,18 +108353,18 @@
+ 
+ // exeTables is the per-object decoding state.
+ type exeTables struct {
++	compact  *exeCompactUnitTable
+ 	regions  []exeRegion
+ 	restart  [][]uint16 // per region, per block: restart point minus the block start
+ 	except   map[int64]bool
+ 	units    map[uint32]uint64
+-	hashes   []exeUnit // address order (the unit table of the canonical stream)
+-	unitOff  int64     // the unit table's offset in the canonical stream (the original size)
++	unitOff  int64 // the unit table's offset in the canonical stream (the original size)
+ 	unitSize int64
+ }
+ 
+ // exeNormalize rewrites b (the whole file) in place into the canonical payload and returns the tables.
+ func exeNormalize(b []byte, im *exeImage) (*exeTables, error) {
+-	t := &exeTables{regions: im.regions, except: map[int64]bool{}, units: make(map[uint32]uint64, len(im.units)), hashes: im.units, unitOff: int64(len(b))}
++	t := &exeTables{regions: im.regions, except: map[int64]bool{}, units: make(map[uint32]uint64, len(im.units)), unitOff: int64(len(b))}
+ 	byVA := make(map[uint64]uint32, len(im.units))
+ 	for _, u := range im.units {
+ 		t.units[u.hash] = u.va
+@@ -108438,7 +108438,7 @@
+ 		if w&^0xffffffff != exeTag || t.except[r.off+o] {
+ 			continue
+ 		}
+-		if va, ok := t.units[uint32(w)]; ok {
++		if va, ok := t.lookupUnit(uint32(w)); ok {
+ 			binary.LittleEndian.PutUint64(buf[o-base:], va)
+ 		}
+ 	}
+@@ -108480,7 +108480,7 @@
+ 		}
+ 		s := buf[slot-base:]
+ 		v := binary.LittleEndian.Uint32(s)
+-		va, unit := t.units[v]
++		va, unit := t.lookupUnit(v)
+ 		if !unit || t.except[r.off+slot] {
+ 			i++
+ 			continue
+@@ -108505,12 +108505,21 @@
+ }
+ 
+ func exeParseUnits(b []byte) ([]exeUnit, map[uint32]uint64, error) {
++	return exeParseUnitsMode(b, true)
++}
++
++// exeParseUnitsMode validates all rows and builds the replay lookup. Only callers
++// that need the canonical address-ordered listing allocate its second copy.
++func exeParseUnitsMode(b []byte, keepOrder bool) ([]exeUnit, map[uint32]uint64, error) {
+ 	n, k := binary.Uvarint(b)
+ 	if k <= 0 || n > exeMaxUnits || n > uint64(len(b)) {
+ 		return nil, nil, errExe
+ 	}
+ 	b = b[k:]
+-	units := make([]exeUnit, 0, n)
++	var units []exeUnit
++	if keepOrder {
++		units = make([]exeUnit, 0, n)
++	}
+ 	m := make(map[uint32]uint64, n)
+ 	va := uint64(0)
+ 	for i := uint64(0); i < n; i++ {
+@@ -108525,7 +108534,9 @@
+ 			return nil, nil, errExe
+ 		}
+ 		m[h] = va
+-		units = append(units, exeUnit{va, h})
++		if keepOrder {
++			units = append(units, exeUnit{va, h})
++		}
+ 	}
+ 	if len(b) != 0 {
+ 		return nil, nil, errExe
+@@ -108533,6 +108544,114 @@
+ 	return units, m, nil
+ }
+ 
++// Most executable addresses are in one 4 GiB band. Use a full key and an
++// exact address offset there; otherwise the ordinary map handles the input.
++type exeCompactUnitRow struct{ key, off uint32 }
++type exeCompactUnitTable struct {
++	rows    []exeCompactUnitRow
++	base    uint64
++	count   int
++	zero    uint32
++	hasZero bool
++}
++
++const exeCompactUnitProbes = 96
++
++func exeCompactUnitSlot(key uint32, n int) int {
++	key ^= key >> 16
++	key *= 0x7feb352d
++	key ^= key >> 15
++	key *= 0x846ca68b
++	key ^= key >> 16
++	return int(uint64(key) * uint64(n) >> 32)
++}
++func (t *exeTables) lookupUnit(key uint32) (uint64, bool) {
++	d := t.compact
++	if d == nil {
++		v, ok := t.units[key]
++		return v, ok
++	}
++	if key == 0 {
++		if d.hasZero {
++			return d.base + uint64(d.zero), true
++		}
++		return 0, false
++	}
++	j := exeCompactUnitSlot(key, len(d.rows))
++	for range exeCompactUnitProbes {
++		v := d.rows[j]
++		if v.key == key {
++			return d.base + uint64(v.off), true
++		}
++		if v.key == 0 {
++			return 0, false
++		}
++		j++
++		if j == len(d.rows) {
++			j = 0
++		}
++	}
++	return 0, false
++}
++
++// A nil result delegates interpretation to the existing table parser. Do not
++// retain an attempted table that failed validation or exceeded its probe cap.
++func exeCompactUnits(b []byte) *exeCompactUnitTable {
++	n, k := binary.Uvarint(b)
++	if k <= 0 || n < 256 || n > exeMaxUnits || n > uint64(len(b)) {
++		return nil
++	}
++	b = b[k:]
++	d := &exeCompactUnitTable{rows: make([]exeCompactUnitRow, (n*3+1)/2+1), count: int(n)}
++	var va uint64
++	for i := range n {
++		gap, k := binary.Uvarint(b)
++		if k <= 0 || len(b) < k+4 || (i > 0 && gap == 0) {
++			return nil
++		}
++		va += gap
++		if i == 0 {
++			d.base = va
++		}
++		if va < d.base || va-d.base > 0xffffffff {
++			return nil
++		}
++		off := uint32(va - d.base)
++		key := binary.LittleEndian.Uint32(b[k:])
++		b = b[k+4:]
++		if key == 0 {
++			if d.hasZero {
++				return nil
++			}
++			d.zero, d.hasZero = off, true
++			continue
++		}
++		j := exeCompactUnitSlot(key, len(d.rows))
++		inserted := false
++		for range exeCompactUnitProbes {
++			if d.rows[j].key == key {
++				return nil
++			}
++			if d.rows[j].key == 0 {
++				d.rows[j] = exeCompactUnitRow{key, off}
++				inserted = true
++				break
++			}
++			j++
++			if j == len(d.rows) {
++				j = 0
++			}
++		}
++		if !inserted {
++			return nil
++		}
++	}
++	if len(b) != 0 {
++		return nil
++	}
++	return d
++}
++
+ // ---- representation (kind 15): table members, then the canonical stream as a BODY -------------------------
+ 
+ func (t *exeTables) marshal() []byte {
+@@ -108713,12 +108832,21 @@
+ 	if err := repReadFullAt(body, ub, t.unitOff); err != nil {
+ 		return nil, nil, err
+ 	}
+-	if t.hashes, t.units, err = exeParseUnits(ub); err != nil {
+-		return nil, nil, repCorrupt("executable unit table")
++
++	t.compact = exeCompactUnits(ub)
++	var unitCount int
++	if t.compact == nil {
++		if _, t.units, err = exeParseUnitsMode(ub, false); err != nil {
++			return nil, nil, repCorrupt("executable unit table")
++		}
++		unitCount = len(t.units)
++	} else {
++		unitCount = t.compact.count
+ 	}
+ 	if c.env.Cache != nil {
+-		c.env.Cache.putDerived(c.ID, t, int64(len(t.units))*48+int64(len(t.except))*40+int64(len(tb))+1024)
++		c.env.Cache.putDerived(c.ID, t, int64(unitCount)*48+int64(len(t.except))*40+int64(len(tb))+1024)
+ 	}
++
+ 	return t, body, nil
+ }
+ 
+--- a/zeros3_b9_test.go
++++ b/zeros3_b9_test.go
+@@ -774,7 +774,7 @@
+ 			}
+ 			t2, err := exeParseTables(tb.marshal(), int64(len(raw)))
+ 			mustOK(t, err)
+-			t2.units, t2.hashes = m, units
++			t2.units = m
+ 			if bytes.Equal(canon, raw) {
+ 				t.Fatalf("%s v%d: nothing normalized", goos, v)
+ 			}

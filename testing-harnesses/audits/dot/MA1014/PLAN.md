@@ -1,0 +1,3 @@
+# MA1014: held-out validation of exact target-side bit seed indexing
+
+Confirm MA1009's two-probe membership gate without any prior source-word hoist. Use actual larger curl releases, a deliberately low-overlap public archive pair, related gzip STORED text (many repeated/content-aligned seeds), and small valid gzip. Compare ungated two probes and explicit stock fallback below 128 KiB, with independent stock A/A. All variants preserve the full exact map at all target-reachable keys, representation id, copied bytes and final output. Examine CPU, allocated bytes and candidate rows before choosing an audit-only clean patch. Test no format, graph, resource cap or planner-selection change.

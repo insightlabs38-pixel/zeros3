@@ -1,0 +1,20 @@
+=== RUN   TestMA1010ExecutableReplay
+=== RUN   TestMA1010ExecutableReplay/go-linux
+    ma1010_test.go:83: MA1010 units fixture=go-linux n=20751 canonical=84f8d0aedaec45c8069dcaeacc9ec30a8e9a62c37c2bcc4e474af5940357b89f
+=== RUN   TestMA1010ExecutableReplay/gofmt-windows.exe
+    ma1010_test.go:83: MA1010 units fixture=gofmt-windows.exe n=4546 canonical=69f85dc85d827984bfb12a220ba382ac9a2a165f2181427bd9ac5c3548a82f13
+=== RUN   TestMA1010ExecutableReplay/link-linux
+    ma1010_test.go:83: MA1010 units fixture=link-linux n=7873 canonical=686798021b56ad5bccf75f22d9544878bc32b0b565276690b049b57944c8542a
+=== RUN   TestMA1010ExecutableReplay/asm-windows.exe
+    ma1010_test.go:83: MA1010 units fixture=asm-windows.exe n=5871 canonical=396daa7a94c00a99f393096d1e0ac1f68494e9cd14ab69f94138e66bec47476a
+--- PASS: TestMA1010ExecutableReplay (14.28s)
+    --- PASS: TestMA1010ExecutableReplay/go-linux (4.93s)
+    --- PASS: TestMA1010ExecutableReplay/gofmt-windows.exe (2.45s)
+    --- PASS: TestMA1010ExecutableReplay/link-linux (3.64s)
+    --- PASS: TestMA1010ExecutableReplay/asm-windows.exe (3.26s)
+=== RUN   TestMA1010LookupControls
+--- PASS: TestMA1010LookupControls (0.00s)
+=== RUN   TestB9ExeRestoreEdges
+--- PASS: TestB9ExeRestoreEdges (0.00s)
+PASS
+ok  	zeros3	15.350s
