@@ -1,0 +1,59 @@
+
+var ma1143Reserve atomic.Bool
+func ma1143CPU()int64{
+ var r syscall.Rusage
+ if syscall.Getrusage(syscall.RUSAGE_SELF,&r)!=nil{return 0}
+ return int64(r.Utime.Sec+r.Stime.Sec)*1e9+int64(r.Utime.Usec+r.Stime.Usec)*1000
+}
+type ma1143Terminal struct{ err error }
+func (r ma1143Terminal) Read(p []byte)(int,error){
+ for i:=range p {p[i]=42}
+ return len(p),r.err
+}
+func TestMA1143BoundedReadShape(t *testing.T){
+ e0:=errors.New("invalid terminal read")
+ if _,e:=ma1143ReadKnown(ma1143Terminal{e0},1,129);!errors.Is(e,e0){t.Fatal("lost terminal error",e)}
+ if b,e:=ma1143ReadKnown(ma1143Terminal{io.EOF},1,129);e!=nil||!bytes.Equal(b,[]byte{42,42}){t.Fatal("lost terminal data",b,e)}
+
+ for _,n:=range []int{0,1,31,32,33,67,127,128,129,131,512}{
+  data:=make([]byte,n)
+  for i:=range data{data[i]=byte(i*37)}
+  for _,expected:=range []int64{0,1,30,32,128}{
+   base,e:=io.ReadAll(io.LimitReader(bytes.NewReader(data),129));mustOK(t,e)
+   out,e:=ma1143ReadKnown(bytes.NewReader(data),expected,129);mustOK(t,e)
+   if !bytes.Equal(out,base){t.Fatal("bounded bytes differ",n,expected)}
+  }
+ }
+}
+func TestMA1143KnownSizeSigned(t *testing.T){
+ useLooseLayout(t,"actual native manifest root serving")
+ l:=newAuthLab(t);defer l.close()
+ l.s.setRepMode(repModePrefer)
+ bank:=[]ma1143Case{ma1143Publish(t,l.s,128),ma1143Publish(t,l.s,2048),ma1143Publish(t,l.s,8192)}
+ l.reclaim();l.s.setRepMode(repModePrefer)
+ ps:=l.s.newRepSource(nil,nil);packs:=len(ps.snapshot().packs);ps.close()
+ if packs==0{t.Fatal("fixture lost packs")}
+ read:=gf2SignedReader(t,l)
+ c:=l.s.repCache()
+ before:=l.s.rep.fallbacks.Load()
+ defer ma1143Reserve.Store(false)
+ for z,x:=range bank{
+  for rep,order:=range [6][2]bool{{false,true},{true,false},{false,true},{true,false},{false,true},{true,false}}{
+   for _,v:=range order{
+    ma1143Reserve.Store(v)
+    runtime.GC()
+    var a,b runtime.MemStats;runtime.ReadMemStats(&a)
+    cpu:=ma1143CPU()
+    for j:=0;j<24;j++{
+     c.purge();p:=(17+j*207031+rep*5627)%(len(x.data)-4096)
+     if bb:=read(x.key,p,4096);!bytes.Equal(bb,x.data[p:p+4096]){t.Fatal("signed bytes differ")}
+    }
+    cpu=ma1143CPU()-cpu
+    runtime.ReadMemStats(&b)
+    t.Logf("shape=%d round=%d variant=%v exact=24 cpu=%d alloc=%d",z,rep,v,cpu,b.TotalAlloc-a.TotalAlloc)
+   }
+  }
+ }
+ if l.s.rep.fallbacks.Load()!=before{t.Fatal("manifest reader fell back")}
+ l.verifyOK("exact known-size root reads")
+}

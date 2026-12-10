@@ -1,0 +1,5 @@
+# MA1143: bound root-read growth allocations with the stat already available
+
+MA1142 confirmed large-root first-use cost even with one client. The incumbent opens the file, obtains size, and then repeatedly grows a slice through ReadAll. Compare a single size+1 reservation after the same stat for 4 KiB–4 MiB roots, retaining the old maximum, the short/growing-file handling, the same parser and the same identity checks. Large and tiny files remain stock. This is an instrumented split, not a proposed public patch until paired tests land.
+
+Compare stock vs reserved buffer in one binary, 128/2,048/8,192 reference roots, per-request root-cache purge, 24 signed 4 KiB responses per cohort × six counterbalanced rotations. Report allocations/CPU, separately from race. Test exact source bytes for shorter/longer than the observed size, terminal read errors preserved even when bytes accompany them, and the hard read limit. No reduction of any verification, no disk-format change, and no claims for SSD latency.
