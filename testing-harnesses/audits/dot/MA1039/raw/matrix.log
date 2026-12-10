@@ -1,0 +1,211 @@
+=== RUN   TestMA1039Records
+    ma1039_test.go:95: MA1039 exact git.tar.gz win=98304 c=1 bytes=424844 stats={Frames:75 TargetBytes:7340032 RecordBytes:424844 LiteralBytes:617186 CopyBytes:6722846 BaseReadBytes:14680154 IndexAnchors:92909 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact git.tar.gz win=98304 c=2 bytes=432100 stats={Frames:75 TargetBytes:7340032 RecordBytes:432100 LiteralBytes:617186 CopyBytes:6722846 BaseReadBytes:14680154 IndexAnchors:92909 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact git.tar.gz win=98304 c=3 bytes=226915 stats={Frames:75 TargetBytes:7340032 RecordBytes:226915 LiteralBytes:617186 CopyBytes:6722846 BaseReadBytes:14680154 IndexAnchors:92909 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact git.tar.gz win=786432 c=1 bytes=398918 stats={Frames:10 TargetBytes:7340032 RecordBytes:398918 LiteralBytes:615632 CopyBytes:6724400 BaseReadBytes:14680154 IndexAnchors:92909 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact git.tar.gz win=786432 c=2 bytes=428800 stats={Frames:10 TargetBytes:7340032 RecordBytes:428800 LiteralBytes:615632 CopyBytes:6724400 BaseReadBytes:14680154 IndexAnchors:92909 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact git.tar.gz win=786432 c=3 bytes=223485 stats={Frames:10 TargetBytes:7340032 RecordBytes:223485 LiteralBytes:615632 CopyBytes:6724400 BaseReadBytes:14680154 IndexAnchors:92909 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact libarchive.tar.gz win=98304 c=1 bytes=434565 stats={Frames:75 TargetBytes:7340032 RecordBytes:434565 LiteralBytes:625337 CopyBytes:6714695 BaseReadBytes:14680154 IndexAnchors:72655 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact libarchive.tar.gz win=98304 c=2 bytes=446152 stats={Frames:75 TargetBytes:7340032 RecordBytes:446152 LiteralBytes:625337 CopyBytes:6714695 BaseReadBytes:14680154 IndexAnchors:72655 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact libarchive.tar.gz win=98304 c=3 bytes=232835 stats={Frames:75 TargetBytes:7340032 RecordBytes:232835 LiteralBytes:625337 CopyBytes:6714695 BaseReadBytes:14680154 IndexAnchors:72655 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact libarchive.tar.gz win=786432 c=1 bytes=405987 stats={Frames:10 TargetBytes:7340032 RecordBytes:405987 LiteralBytes:623984 CopyBytes:6716048 BaseReadBytes:14680154 IndexAnchors:72655 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact libarchive.tar.gz win=786432 c=2 bytes=442432 stats={Frames:10 TargetBytes:7340032 RecordBytes:442432 LiteralBytes:623984 CopyBytes:6716048 BaseReadBytes:14680154 IndexAnchors:72655 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact libarchive.tar.gz win=786432 c=3 bytes=229084 stats={Frames:10 TargetBytes:7340032 RecordBytes:229084 LiteralBytes:623984 CopyBytes:6716048 BaseReadBytes:14680154 IndexAnchors:72655 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact unrelated win=98304 c=1 bytes=7343366 stats={Frames:75 TargetBytes:7340032 RecordBytes:7343366 LiteralBytes:7340032 CopyBytes:0 BaseReadBytes:7340122 IndexAnchors:114791 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact unrelated win=98304 c=2 bytes=7348000 stats={Frames:75 TargetBytes:7340032 RecordBytes:7348000 LiteralBytes:7340032 CopyBytes:0 BaseReadBytes:7340122 IndexAnchors:114791 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact unrelated win=98304 c=3 bytes=7348000 stats={Frames:75 TargetBytes:7340032 RecordBytes:7348000 LiteralBytes:7340032 CopyBytes:0 BaseReadBytes:7340122 IndexAnchors:114791 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact unrelated win=786432 c=1 bytes=7340571 stats={Frames:10 TargetBytes:7340032 RecordBytes:7340571 LiteralBytes:7340032 CopyBytes:0 BaseReadBytes:7340122 IndexAnchors:114791 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact unrelated win=786432 c=2 bytes=7345344 stats={Frames:10 TargetBytes:7340032 RecordBytes:7345344 LiteralBytes:7340032 CopyBytes:0 BaseReadBytes:7340122 IndexAnchors:114791 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact unrelated win=786432 c=3 bytes=7345344 stats={Frames:10 TargetBytes:7340032 RecordBytes:7345344 LiteralBytes:7340032 CopyBytes:0 BaseReadBytes:7340122 IndexAnchors:114791 PeakWindows:0}
+--- PASS: TestMA1039Records (5.63s)
+=== RUN   TestMA1039Records
+    ma1039_test.go:95: MA1039 exact git.tar.gz win=98304 c=1 bytes=424844 stats={Frames:75 TargetBytes:7340032 RecordBytes:424844 LiteralBytes:617186 CopyBytes:6722846 BaseReadBytes:14680154 IndexAnchors:92909 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact git.tar.gz win=98304 c=2 bytes=432100 stats={Frames:75 TargetBytes:7340032 RecordBytes:432100 LiteralBytes:617186 CopyBytes:6722846 BaseReadBytes:14680154 IndexAnchors:92909 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact git.tar.gz win=98304 c=3 bytes=226915 stats={Frames:75 TargetBytes:7340032 RecordBytes:226915 LiteralBytes:617186 CopyBytes:6722846 BaseReadBytes:14680154 IndexAnchors:92909 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact git.tar.gz win=786432 c=1 bytes=398918 stats={Frames:10 TargetBytes:7340032 RecordBytes:398918 LiteralBytes:615632 CopyBytes:6724400 BaseReadBytes:14680154 IndexAnchors:92909 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact git.tar.gz win=786432 c=2 bytes=428800 stats={Frames:10 TargetBytes:7340032 RecordBytes:428800 LiteralBytes:615632 CopyBytes:6724400 BaseReadBytes:14680154 IndexAnchors:92909 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact git.tar.gz win=786432 c=3 bytes=223485 stats={Frames:10 TargetBytes:7340032 RecordBytes:223485 LiteralBytes:615632 CopyBytes:6724400 BaseReadBytes:14680154 IndexAnchors:92909 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact libarchive.tar.gz win=98304 c=1 bytes=434565 stats={Frames:75 TargetBytes:7340032 RecordBytes:434565 LiteralBytes:625337 CopyBytes:6714695 BaseReadBytes:14680154 IndexAnchors:72655 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact libarchive.tar.gz win=98304 c=2 bytes=446152 stats={Frames:75 TargetBytes:7340032 RecordBytes:446152 LiteralBytes:625337 CopyBytes:6714695 BaseReadBytes:14680154 IndexAnchors:72655 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact libarchive.tar.gz win=98304 c=3 bytes=232835 stats={Frames:75 TargetBytes:7340032 RecordBytes:232835 LiteralBytes:625337 CopyBytes:6714695 BaseReadBytes:14680154 IndexAnchors:72655 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact libarchive.tar.gz win=786432 c=1 bytes=405987 stats={Frames:10 TargetBytes:7340032 RecordBytes:405987 LiteralBytes:623984 CopyBytes:6716048 BaseReadBytes:14680154 IndexAnchors:72655 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact libarchive.tar.gz win=786432 c=2 bytes=442432 stats={Frames:10 TargetBytes:7340032 RecordBytes:442432 LiteralBytes:623984 CopyBytes:6716048 BaseReadBytes:14680154 IndexAnchors:72655 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact libarchive.tar.gz win=786432 c=3 bytes=229084 stats={Frames:10 TargetBytes:7340032 RecordBytes:229084 LiteralBytes:623984 CopyBytes:6716048 BaseReadBytes:14680154 IndexAnchors:72655 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact unrelated win=98304 c=1 bytes=7343366 stats={Frames:75 TargetBytes:7340032 RecordBytes:7343366 LiteralBytes:7340032 CopyBytes:0 BaseReadBytes:7340122 IndexAnchors:114791 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact unrelated win=98304 c=2 bytes=7348000 stats={Frames:75 TargetBytes:7340032 RecordBytes:7348000 LiteralBytes:7340032 CopyBytes:0 BaseReadBytes:7340122 IndexAnchors:114791 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact unrelated win=98304 c=3 bytes=7348000 stats={Frames:75 TargetBytes:7340032 RecordBytes:7348000 LiteralBytes:7340032 CopyBytes:0 BaseReadBytes:7340122 IndexAnchors:114791 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact unrelated win=786432 c=1 bytes=7340571 stats={Frames:10 TargetBytes:7340032 RecordBytes:7340571 LiteralBytes:7340032 CopyBytes:0 BaseReadBytes:7340122 IndexAnchors:114791 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact unrelated win=786432 c=2 bytes=7345344 stats={Frames:10 TargetBytes:7340032 RecordBytes:7345344 LiteralBytes:7340032 CopyBytes:0 BaseReadBytes:7340122 IndexAnchors:114791 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact unrelated win=786432 c=3 bytes=7345344 stats={Frames:10 TargetBytes:7340032 RecordBytes:7345344 LiteralBytes:7340032 CopyBytes:0 BaseReadBytes:7340122 IndexAnchors:114791 PeakWindows:0}
+--- PASS: TestMA1039Records (5.80s)
+=== RUN   TestMA1039Records
+    ma1039_test.go:95: MA1039 exact git.tar.gz win=98304 c=1 bytes=424844 stats={Frames:75 TargetBytes:7340032 RecordBytes:424844 LiteralBytes:617186 CopyBytes:6722846 BaseReadBytes:14680154 IndexAnchors:92909 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact git.tar.gz win=98304 c=2 bytes=432100 stats={Frames:75 TargetBytes:7340032 RecordBytes:432100 LiteralBytes:617186 CopyBytes:6722846 BaseReadBytes:14680154 IndexAnchors:92909 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact git.tar.gz win=98304 c=3 bytes=226915 stats={Frames:75 TargetBytes:7340032 RecordBytes:226915 LiteralBytes:617186 CopyBytes:6722846 BaseReadBytes:14680154 IndexAnchors:92909 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact git.tar.gz win=786432 c=1 bytes=398918 stats={Frames:10 TargetBytes:7340032 RecordBytes:398918 LiteralBytes:615632 CopyBytes:6724400 BaseReadBytes:14680154 IndexAnchors:92909 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact git.tar.gz win=786432 c=2 bytes=428800 stats={Frames:10 TargetBytes:7340032 RecordBytes:428800 LiteralBytes:615632 CopyBytes:6724400 BaseReadBytes:14680154 IndexAnchors:92909 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact git.tar.gz win=786432 c=3 bytes=223485 stats={Frames:10 TargetBytes:7340032 RecordBytes:223485 LiteralBytes:615632 CopyBytes:6724400 BaseReadBytes:14680154 IndexAnchors:92909 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact libarchive.tar.gz win=98304 c=1 bytes=434565 stats={Frames:75 TargetBytes:7340032 RecordBytes:434565 LiteralBytes:625337 CopyBytes:6714695 BaseReadBytes:14680154 IndexAnchors:72655 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact libarchive.tar.gz win=98304 c=2 bytes=446152 stats={Frames:75 TargetBytes:7340032 RecordBytes:446152 LiteralBytes:625337 CopyBytes:6714695 BaseReadBytes:14680154 IndexAnchors:72655 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact libarchive.tar.gz win=98304 c=3 bytes=232835 stats={Frames:75 TargetBytes:7340032 RecordBytes:232835 LiteralBytes:625337 CopyBytes:6714695 BaseReadBytes:14680154 IndexAnchors:72655 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact libarchive.tar.gz win=786432 c=1 bytes=405987 stats={Frames:10 TargetBytes:7340032 RecordBytes:405987 LiteralBytes:623984 CopyBytes:6716048 BaseReadBytes:14680154 IndexAnchors:72655 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact libarchive.tar.gz win=786432 c=2 bytes=442432 stats={Frames:10 TargetBytes:7340032 RecordBytes:442432 LiteralBytes:623984 CopyBytes:6716048 BaseReadBytes:14680154 IndexAnchors:72655 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact libarchive.tar.gz win=786432 c=3 bytes=229084 stats={Frames:10 TargetBytes:7340032 RecordBytes:229084 LiteralBytes:623984 CopyBytes:6716048 BaseReadBytes:14680154 IndexAnchors:72655 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact unrelated win=98304 c=1 bytes=7343366 stats={Frames:75 TargetBytes:7340032 RecordBytes:7343366 LiteralBytes:7340032 CopyBytes:0 BaseReadBytes:7340122 IndexAnchors:114791 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact unrelated win=98304 c=2 bytes=7348000 stats={Frames:75 TargetBytes:7340032 RecordBytes:7348000 LiteralBytes:7340032 CopyBytes:0 BaseReadBytes:7340122 IndexAnchors:114791 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact unrelated win=98304 c=3 bytes=7348000 stats={Frames:75 TargetBytes:7340032 RecordBytes:7348000 LiteralBytes:7340032 CopyBytes:0 BaseReadBytes:7340122 IndexAnchors:114791 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact unrelated win=786432 c=1 bytes=7340571 stats={Frames:10 TargetBytes:7340032 RecordBytes:7340571 LiteralBytes:7340032 CopyBytes:0 BaseReadBytes:7340122 IndexAnchors:114791 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact unrelated win=786432 c=2 bytes=7345344 stats={Frames:10 TargetBytes:7340032 RecordBytes:7345344 LiteralBytes:7340032 CopyBytes:0 BaseReadBytes:7340122 IndexAnchors:114791 PeakWindows:0}
+    ma1039_test.go:95: MA1039 exact unrelated win=786432 c=3 bytes=7345344 stats={Frames:10 TargetBytes:7340032 RecordBytes:7345344 LiteralBytes:7340032 CopyBytes:0 BaseReadBytes:7340122 IndexAnchors:114791 PeakWindows:0}
+--- PASS: TestMA1039Records (5.98s)
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1039
+BenchmarkMA1039/git.tar.gz/c1/0-m0
+BenchmarkMA1039/git.tar.gz/c1/0-m0-2         	       4	  25129522 ns/op	 292.09 MB/s	14555592 B/op	    1488 allocs/op
+BenchmarkMA1039/git.tar.gz/c1/0-m0-2         	       4	  27064346 ns/op	 271.21 MB/s	13748508 B/op	    1478 allocs/op
+BenchmarkMA1039/git.tar.gz/c1/0-m0-2         	       4	  25480392 ns/op	 288.07 MB/s	14017464 B/op	    1481 allocs/op
+BenchmarkMA1039/git.tar.gz/c1/1-m1
+BenchmarkMA1039/git.tar.gz/c1/1-m1-2         	       4	  24723471 ns/op	 296.89 MB/s	14017712 B/op	    1481 allocs/op
+BenchmarkMA1039/git.tar.gz/c1/1-m1-2         	       4	  26493342 ns/op	 277.05 MB/s	14017472 B/op	    1481 allocs/op
+BenchmarkMA1039/git.tar.gz/c1/1-m1-2         	       5	  23839321 ns/op	 307.90 MB/s	13694691 B/op	    1477 allocs/op
+BenchmarkMA1039/git.tar.gz/c1/2-m2
+BenchmarkMA1039/git.tar.gz/c1/2-m2-2         	       4	  24416200 ns/op	 300.62 MB/s	12803372 B/op	    1149 allocs/op
+BenchmarkMA1039/git.tar.gz/c1/2-m2-2         	       4	  26391927 ns/op	 278.12 MB/s	13121446 B/op	    1152 allocs/op
+BenchmarkMA1039/git.tar.gz/c1/2-m2-2         	       4	  27484290 ns/op	 267.06 MB/s	13072328 B/op	    1152 allocs/op
+BenchmarkMA1039/git.tar.gz/c1/3-m4
+BenchmarkMA1039/git.tar.gz/c1/3-m4-2         	       4	  26666954 ns/op	 275.25 MB/s	14017428 B/op	    1480 allocs/op
+BenchmarkMA1039/git.tar.gz/c1/3-m4-2         	       4	  26699340 ns/op	 274.91 MB/s	14286388 B/op	    1484 allocs/op
+BenchmarkMA1039/git.tar.gz/c1/3-m4-2         	       4	  26514661 ns/op	 276.83 MB/s	14017420 B/op	    1480 allocs/op
+BenchmarkMA1039/git.tar.gz/c1/4-m7
+BenchmarkMA1039/git.tar.gz/c1/4-m7-2         	       4	  26512190 ns/op	 276.85 MB/s	12803372 B/op	    1149 allocs/op
+BenchmarkMA1039/git.tar.gz/c1/4-m7-2         	       4	  25829573 ns/op	 284.17 MB/s	12803328 B/op	    1148 allocs/op
+BenchmarkMA1039/git.tar.gz/c1/4-m7-2         	       4	  25564988 ns/op	 287.11 MB/s	12583574 B/op	    1146 allocs/op
+BenchmarkMA1039/git.tar.gz/c1/5-m0
+BenchmarkMA1039/git.tar.gz/c1/5-m0-2         	       4	  24043395 ns/op	 305.28 MB/s	14017472 B/op	    1481 allocs/op
+BenchmarkMA1039/git.tar.gz/c1/5-m0-2         	       4	  74780267 ns/op	  98.15 MB/s	14017464 B/op	    1481 allocs/op
+BenchmarkMA1039/git.tar.gz/c1/5-m0-2         	       4	  26556604 ns/op	 276.39 MB/s	14017424 B/op	    1480 allocs/op
+BenchmarkMA1039/git.tar.gz/c3/0-m0
+BenchmarkMA1039/git.tar.gz/c3/0-m0-2         	       2	  74717792 ns/op	  98.24 MB/s	37168740 B/op	   50388 allocs/op
+BenchmarkMA1039/git.tar.gz/c3/0-m0-2         	       2	  72278664 ns/op	 101.55 MB/s	37706652 B/op	   50395 allocs/op
+BenchmarkMA1039/git.tar.gz/c3/0-m0-2         	       2	  75036058 ns/op	  97.82 MB/s	36631088 B/op	   50384 allocs/op
+BenchmarkMA1039/git.tar.gz/c3/1-m1
+BenchmarkMA1039/git.tar.gz/c3/1-m1-2         	       2	  77660870 ns/op	  94.51 MB/s	37136004 B/op	   49925 allocs/op
+BenchmarkMA1039/git.tar.gz/c3/1-m1-2         	       2	  76031712 ns/op	  96.54 MB/s	36060068 B/op	   49911 allocs/op
+BenchmarkMA1039/git.tar.gz/c3/1-m1-2         	       2	  74569130 ns/op	  98.43 MB/s	37135812 B/op	   49923 allocs/op
+BenchmarkMA1039/git.tar.gz/c3/2-m2
+BenchmarkMA1039/git.tar.gz/c3/2-m2-2         	       2	  74277526 ns/op	  98.82 MB/s	35416804 B/op	   50051 allocs/op
+BenchmarkMA1039/git.tar.gz/c3/2-m2-2         	       2	  73860559 ns/op	  99.38 MB/s	35416732 B/op	   50050 allocs/op
+BenchmarkMA1039/git.tar.gz/c3/2-m2-2         	       2	  73818958 ns/op	  99.43 MB/s	34878892 B/op	   50044 allocs/op
+BenchmarkMA1039/git.tar.gz/c3/3-m4
+BenchmarkMA1039/git.tar.gz/c3/3-m4-2         	       2	  72862092 ns/op	 100.74 MB/s	36093068 B/op	   50377 allocs/op
+BenchmarkMA1039/git.tar.gz/c3/3-m4-2         	       2	  71732486 ns/op	 102.33 MB/s	36630812 B/op	   50382 allocs/op
+BenchmarkMA1039/git.tar.gz/c3/3-m4-2         	       2	  73827344 ns/op	  99.42 MB/s	36631240 B/op	   50385 allocs/op
+BenchmarkMA1039/git.tar.gz/c3/4-m7
+BenchmarkMA1039/git.tar.gz/c3/4-m7-2         	       1	 286114063 ns/op	  25.65 MB/s	35384096 B/op	   49588 allocs/op
+BenchmarkMA1039/git.tar.gz/c3/4-m7-2         	       2	  74362568 ns/op	  98.71 MB/s	34944208 B/op	   49579 allocs/op
+BenchmarkMA1039/git.tar.gz/c3/4-m7-2         	       2	  93543546 ns/op	  78.47 MB/s	35383812 B/op	   49585 allocs/op
+BenchmarkMA1039/git.tar.gz/c3/5-m0
+BenchmarkMA1039/git.tar.gz/c3/5-m0-2         	       2	  82241858 ns/op	  89.25 MB/s	36630884 B/op	   50383 allocs/op
+BenchmarkMA1039/git.tar.gz/c3/5-m0-2         	       2	  73856718 ns/op	  99.38 MB/s	36092900 B/op	   50375 allocs/op
+BenchmarkMA1039/git.tar.gz/c3/5-m0-2         	       2	  72844244 ns/op	 100.76 MB/s	36630812 B/op	   50382 allocs/op
+BenchmarkMA1039/libarchive.tar.gz/c1/0-m0
+BenchmarkMA1039/libarchive.tar.gz/c1/0-m0-2  	       4	  27337444 ns/op	 268.50 MB/s	14208356 B/op	    1507 allocs/op
+BenchmarkMA1039/libarchive.tar.gz/c1/0-m0-2  	       4	  26096806 ns/op	 281.26 MB/s	14208312 B/op	    1506 allocs/op
+BenchmarkMA1039/libarchive.tar.gz/c1/0-m0-2  	       4	  29080034 ns/op	 252.41 MB/s	13670436 B/op	    1500 allocs/op
+BenchmarkMA1039/libarchive.tar.gz/c1/1-m1
+BenchmarkMA1039/libarchive.tar.gz/c1/1-m1-2  	       4	  25102567 ns/op	 292.40 MB/s	14208556 B/op	    1507 allocs/op
+BenchmarkMA1039/libarchive.tar.gz/c1/1-m1-2  	       4	  28793524 ns/op	 254.92 MB/s	13939444 B/op	    1504 allocs/op
+BenchmarkMA1039/libarchive.tar.gz/c1/1-m1-2  	       3	  40140907 ns/op	 182.86 MB/s	14387602 B/op	    1509 allocs/op
+BenchmarkMA1039/libarchive.tar.gz/c1/2-m2
+BenchmarkMA1039/libarchive.tar.gz/c1/2-m2-2  	       4	  30825096 ns/op	 238.12 MB/s	12830428 B/op	    1170 allocs/op
+BenchmarkMA1039/libarchive.tar.gz/c1/2-m2-2  	       4	  25274621 ns/op	 290.41 MB/s	12610662 B/op	    1168 allocs/op
+BenchmarkMA1039/libarchive.tar.gz/c1/2-m2-2  	       4	  25649751 ns/op	 286.16 MB/s	13099376 B/op	    1173 allocs/op
+BenchmarkMA1039/libarchive.tar.gz/c1/3-m4
+BenchmarkMA1039/libarchive.tar.gz/c1/3-m4-2  	       2	 159174452 ns/op	  46.11 MB/s	14208736 B/op	    1507 allocs/op
+BenchmarkMA1039/libarchive.tar.gz/c1/3-m4-2  	       3	  32897899 ns/op	 223.12 MB/s	14029037 B/op	    1505 allocs/op
+BenchmarkMA1039/libarchive.tar.gz/c1/3-m4-2  	       4	  25854084 ns/op	 283.90 MB/s	14208352 B/op	    1507 allocs/op
+BenchmarkMA1039/libarchive.tar.gz/c1/4-m7
+BenchmarkMA1039/libarchive.tar.gz/c1/4-m7-2  	       4	  23768511 ns/op	 308.81 MB/s	12561428 B/op	    1166 allocs/op
+BenchmarkMA1039/libarchive.tar.gz/c1/4-m7-2  	       4	  27833768 ns/op	 263.71 MB/s	13099336 B/op	    1173 allocs/op
+BenchmarkMA1039/libarchive.tar.gz/c1/4-m7-2  	       4	  26814142 ns/op	 273.74 MB/s	12830416 B/op	    1170 allocs/op
+BenchmarkMA1039/libarchive.tar.gz/c1/5-m0
+BenchmarkMA1039/libarchive.tar.gz/c1/5-m0-2  	       4	  25347621 ns/op	 289.57 MB/s	13988554 B/op	    1504 allocs/op
+BenchmarkMA1039/libarchive.tar.gz/c1/5-m0-2  	       4	  28997372 ns/op	 253.13 MB/s	14477450 B/op	    1511 allocs/op
+BenchmarkMA1039/libarchive.tar.gz/c1/5-m0-2  	       4	  27829192 ns/op	 263.75 MB/s	13939440 B/op	    1504 allocs/op
+BenchmarkMA1039/libarchive.tar.gz/c3/0-m0
+BenchmarkMA1039/libarchive.tar.gz/c3/0-m0-2  	       2	  86804208 ns/op	  84.56 MB/s	37451576 B/op	   50122 allocs/op
+BenchmarkMA1039/libarchive.tar.gz/c3/0-m0-2  	       2	  79263598 ns/op	  92.60 MB/s	36375728 B/op	   50109 allocs/op
+BenchmarkMA1039/libarchive.tar.gz/c3/0-m0-2  	       2	  80975130 ns/op	  90.65 MB/s	36375548 B/op	   50108 allocs/op
+BenchmarkMA1039/libarchive.tar.gz/c3/1-m1
+BenchmarkMA1039/libarchive.tar.gz/c3/1-m1-2  	       2	  73605678 ns/op	  99.72 MB/s	36885808 B/op	   49650 allocs/op
+BenchmarkMA1039/libarchive.tar.gz/c3/1-m1-2  	       2	  79388496 ns/op	  92.46 MB/s	36347808 B/op	   49642 allocs/op
+BenchmarkMA1039/libarchive.tar.gz/c3/1-m1-2  	       2	  80760624 ns/op	  90.89 MB/s	37961576 B/op	   49662 allocs/op
+BenchmarkMA1039/libarchive.tar.gz/c3/2-m2
+BenchmarkMA1039/libarchive.tar.gz/c3/2-m2-2  	       2	 137686748 ns/op	  53.31 MB/s	35535452 B/op	   49777 allocs/op
+BenchmarkMA1039/libarchive.tar.gz/c3/2-m2-2  	       1	 116218215 ns/op	  63.16 MB/s	36611416 B/op	   49791 allocs/op
+BenchmarkMA1039/libarchive.tar.gz/c3/2-m2-2  	       2	  74693460 ns/op	  98.27 MB/s	34997620 B/op	   49771 allocs/op
+BenchmarkMA1039/libarchive.tar.gz/c3/3-m4
+BenchmarkMA1039/libarchive.tar.gz/c3/3-m4-2  	       2	  81115305 ns/op	  90.49 MB/s	36913388 B/op	   50114 allocs/op
+BenchmarkMA1039/libarchive.tar.gz/c3/3-m4-2  	       2	  75755976 ns/op	  96.89 MB/s	37451308 B/op	   50120 allocs/op
+BenchmarkMA1039/libarchive.tar.gz/c3/3-m4-2  	       2	  76240056 ns/op	  96.28 MB/s	36375468 B/op	   50107 allocs/op
+BenchmarkMA1039/libarchive.tar.gz/c3/4-m7
+BenchmarkMA1039/libarchive.tar.gz/c3/4-m7-2  	       2	  76437366 ns/op	  96.03 MB/s	35507524 B/op	   49310 allocs/op
+BenchmarkMA1039/libarchive.tar.gz/c3/4-m7-2  	       2	  77990850 ns/op	  94.11 MB/s	34969764 B/op	   49305 allocs/op
+BenchmarkMA1039/libarchive.tar.gz/c3/4-m7-2  	       2	  76465642 ns/op	  95.99 MB/s	34969596 B/op	   49303 allocs/op
+BenchmarkMA1039/libarchive.tar.gz/c3/5-m0
+BenchmarkMA1039/libarchive.tar.gz/c3/5-m0-2  	       2	  82441178 ns/op	  89.03 MB/s	36913664 B/op	   50116 allocs/op
+BenchmarkMA1039/libarchive.tar.gz/c3/5-m0-2  	       2	  82205608 ns/op	  89.29 MB/s	36913648 B/op	   50116 allocs/op
+BenchmarkMA1039/libarchive.tar.gz/c3/5-m0-2  	       2	  80390882 ns/op	  91.30 MB/s	36913396 B/op	   50114 allocs/op
+BenchmarkMA1039/unrelated/c1/0-m0
+BenchmarkMA1039/unrelated/c1/0-m0-2          	       2	  50679652 ns/op	 144.83 MB/s	28718324 B/op	     521 allocs/op
+BenchmarkMA1039/unrelated/c1/0-m0-2          	       2	  50351223 ns/op	 145.78 MB/s	28180136 B/op	     512 allocs/op
+BenchmarkMA1039/unrelated/c1/0-m0-2          	       2	 160900359 ns/op	  45.62 MB/s	28816744 B/op	     523 allocs/op
+BenchmarkMA1039/unrelated/c1/1-m1
+BenchmarkMA1039/unrelated/c1/1-m1-2          	       2	  62178958 ns/op	 118.05 MB/s	28180712 B/op	     514 allocs/op
+BenchmarkMA1039/unrelated/c1/1-m1-2          	       2	  53543059 ns/op	 137.09 MB/s	28718420 B/op	     522 allocs/op
+BenchmarkMA1039/unrelated/c1/1-m1-2          	       2	  53744804 ns/op	 136.57 MB/s	28180500 B/op	     515 allocs/op
+BenchmarkMA1039/unrelated/c1/2-m2
+BenchmarkMA1039/unrelated/c1/2-m2-2          	       2	  52811038 ns/op	 138.99 MB/s	28178276 B/op	     478 allocs/op
+BenchmarkMA1039/unrelated/c1/2-m2-2          	       2	  49556244 ns/op	 148.12 MB/s	28178132 B/op	     478 allocs/op
+BenchmarkMA1039/unrelated/c1/2-m2-2          	       2	  49376212 ns/op	 148.66 MB/s	28177776 B/op	     475 allocs/op
+BenchmarkMA1039/unrelated/c1/3-m4
+BenchmarkMA1039/unrelated/c1/3-m4-2          	       2	  53694966 ns/op	 136.70 MB/s	28816352 B/op	     484 allocs/op
+BenchmarkMA1039/unrelated/c1/3-m4-2          	       2	  55438195 ns/op	 132.40 MB/s	28180948 B/op	     479 allocs/op
+BenchmarkMA1039/unrelated/c1/3-m4-2          	       2	  49810260 ns/op	 147.36 MB/s	28718108 B/op	     484 allocs/op
+BenchmarkMA1039/unrelated/c1/4-m7
+BenchmarkMA1039/unrelated/c1/4-m7-2          	       2	  52205099 ns/op	 140.60 MB/s	27737964 B/op	     433 allocs/op
+BenchmarkMA1039/unrelated/c1/4-m7-2          	       2	  51700644 ns/op	 141.97 MB/s	28715660 B/op	     446 allocs/op
+BenchmarkMA1039/unrelated/c1/4-m7-2          	       2	  50353803 ns/op	 145.77 MB/s	28715668 B/op	     446 allocs/op
+BenchmarkMA1039/unrelated/c1/5-m0
+BenchmarkMA1039/unrelated/c1/5-m0-2          	       2	  49304676 ns/op	 148.87 MB/s	28180144 B/op	     512 allocs/op
+BenchmarkMA1039/unrelated/c1/5-m0-2          	       2	  50885173 ns/op	 144.25 MB/s	28278452 B/op	     513 allocs/op
+BenchmarkMA1039/unrelated/c1/5-m0-2          	       2	  53876400 ns/op	 136.24 MB/s	29256252 B/op	     527 allocs/op
+BenchmarkMA1039/unrelated/c3/0-m0
+BenchmarkMA1039/unrelated/c3/0-m0-2          	       2	  67542882 ns/op	 108.67 MB/s	91352476 B/op	   11019 allocs/op
+BenchmarkMA1039/unrelated/c3/0-m0-2          	       2	  69005012 ns/op	 106.37 MB/s	92428308 B/op	   11032 allocs/op
+BenchmarkMA1039/unrelated/c3/0-m0-2          	       2	 166149568 ns/op	  44.18 MB/s	91890476 B/op	   11027 allocs/op
+BenchmarkMA1039/unrelated/c3/1-m1
+BenchmarkMA1039/unrelated/c3/1-m1-2          	       2	  73861646 ns/op	  99.38 MB/s	90787000 B/op	   10633 allocs/op
+BenchmarkMA1039/unrelated/c3/1-m1-2          	       2	  67582320 ns/op	 108.61 MB/s	92401148 B/op	   10655 allocs/op
+BenchmarkMA1039/unrelated/c3/1-m1-2          	       2	  67804010 ns/op	 108.25 MB/s	91862848 B/op	   10646 allocs/op
+BenchmarkMA1039/unrelated/c3/2-m2
+BenchmarkMA1039/unrelated/c3/2-m2-2          	       2	  65699973 ns/op	 111.72 MB/s	91349928 B/op	   10981 allocs/op
+BenchmarkMA1039/unrelated/c3/2-m2-2          	       2	  65816114 ns/op	 111.52 MB/s	90910228 B/op	   10975 allocs/op
+BenchmarkMA1039/unrelated/c3/2-m2-2          	       2	  68462690 ns/op	 107.21 MB/s	91349672 B/op	   10978 allocs/op
+BenchmarkMA1039/unrelated/c3/3-m4
+BenchmarkMA1039/unrelated/c3/3-m4-2          	       2	  73506714 ns/op	  99.86 MB/s	90814112 B/op	   11009 allocs/op
+BenchmarkMA1039/unrelated/c3/3-m4-2          	       2	  66811446 ns/op	 109.86 MB/s	92966076 B/op	   11037 allocs/op
+BenchmarkMA1039/unrelated/c3/3-m4-2          	       2	  63309588 ns/op	 115.94 MB/s	91352120 B/op	   11016 allocs/op
+BenchmarkMA1039/unrelated/c3/4-m7
+BenchmarkMA1039/unrelated/c3/4-m7-2          	       2	  61700124 ns/op	 118.96 MB/s	91322552 B/op	   10602 allocs/op
+BenchmarkMA1039/unrelated/c3/4-m7-2          	       2	  62850206 ns/op	 116.79 MB/s	91322560 B/op	   10602 allocs/op
+BenchmarkMA1039/unrelated/c3/4-m7-2          	       2	  61954822 ns/op	 118.47 MB/s	91322576 B/op	   10602 allocs/op
+BenchmarkMA1039/unrelated/c3/5-m0
+BenchmarkMA1039/unrelated/c3/5-m0-2          	       2	  65151070 ns/op	 112.66 MB/s	91352112 B/op	   11016 allocs/op
+BenchmarkMA1039/unrelated/c3/5-m0-2          	       2	  62715997 ns/op	 117.04 MB/s	91352208 B/op	   11017 allocs/op
+BenchmarkMA1039/unrelated/c3/5-m0-2          	       2	 135903358 ns/op	  54.01 MB/s	91352048 B/op	   11015 allocs/op
+PASS
+ok  	zeros3	32.589s
