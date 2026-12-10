@@ -1,0 +1,5 @@
+# MA752: Qualified byte-identical staged graph snapshot fingerprint
+- Closed DF63. The 256-byte bounded stack stage feeds the same complete sequence of strings and NUL separators to SHA-256. No metadata normalization, alternate digest, cache, persisted format, locator or graph-policy change.
+- MA751’s unchanged-binary native repeat reduced whole delta-mark allocated bytes **12.7%** at twelve snapshots and **10.1%** at one, with no allocation change at zero. Exact reachability/multiplicity and no sweep. Initial timing was noisy; the later medians are not a general CPU promise.
+- Six focused Go 1.27 amd64 race tests passed (independent concatenation oracle including long/separator control; full graph parity; snapshot deletion; transient roots; concurrent writes; FB11 compatibility). Vet, static standalone build, unchanged per-kind producer hashes and exact pristine patch reconstruction passed. No full suite or integration.
+- Keep as a separate candidate from MA750 and the namespace portfolio. Apply the patch to pristine DF63; the corresponding direct exactness test and native test selection are provided.

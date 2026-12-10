@@ -1,0 +1,44 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -33735,8 +33735,21 @@
+ 
+ // graphSnapPrint fingerprints a snapshot's roots.
+ func graphSnapPrint(sn *snapshotDescriptorV1) [32]byte {
++	var storage [256]byte
++	buf := storage[:]
+ 	h := sha256.New()
+-	w := func(s string) { h.Write([]byte(s)); h.Write([]byte{0}) }
++	n := 0
++	w := func(s string) {
++		for len(s) >= len(buf)-n {
++			k := copy(buf[n:], s)
++			h.Write(buf)
++			s = s[k:]
++			n = 0
++		}
++		n += copy(buf[n:], s)
++		buf[n] = 0
++		n++
++	}
+ 	w(sn.SnapshotID)
+ 	w(sn.SourceBucket)
+ 	for _, e := range sn.Entries {
+@@ -33744,6 +33757,9 @@
+ 		w(e.ManifestUUID)
+ 		w(e.ManifestSHA256)
+ 	}
++	if n != 0 {
++		h.Write(buf[:n])
++	}
+ 	return [32]byte(h.Sum(nil))
+ }
+ 
+@@ -102719,7 +102735,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ab9119125dd5a36e40f14e099d91704efa1aa62cde6da87fecca9ac044afd90e"
++const rgProducerSource = "52df072c9e4f2e96fe7d90e60d51b3d1c6a6cf46e98eb9cf328e08a99bc6fae2"
+ 
+ // END rgProducerSource
+ 
