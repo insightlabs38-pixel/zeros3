@@ -442,11 +442,14 @@ func TestDF57BinaryManifestDifferential(t *testing.T) {
 				bad[r.IntN(len(bad))] ^= byte(1 + k%255)
 			}
 			for _, refs := range []bool{true, false} {
-				g, grows, e1 := decodeBinaryManifestCore(bad, refs)
+				g, grows, e1 := decodeBinaryManifestCore(bad, refs, true)
 				w, wrows, e0 := df57RefDecodeBinary(bad, refs)
 				if df57ErrText(e1) != df57ErrText(e0) || e0 == nil && (!reflect.DeepEqual(g, w) || !bytes.Equal(grows, wrows)) {
 					t.Fatalf("n=%d refs=%v: corrupt input: got %v, incumbent %v", n, refs, e1, e0)
 				}
+			}
+			if err := df66CheckValidateOnly(bad); err != nil {
+				t.Fatalf("n=%d: corrupt input: %v", n, err)
 			}
 			_, e1 := decodeBinaryManifest(bad)
 			_, e2 := parseServedManifest(bad, m.ManifestUUID, sha)
@@ -465,11 +468,14 @@ func FuzzDF57BinaryManifest(f *testing.F) {
 	}
 	f.Fuzz(func(t *testing.T, data []byte) {
 		for _, refs := range []bool{true, false} {
-			g, grows, e1 := decodeBinaryManifestCore(data, refs)
+			g, grows, e1 := decodeBinaryManifestCore(data, refs, true)
 			w, wrows, e0 := df57RefDecodeBinary(data, refs)
 			if df57ErrText(e1) != df57ErrText(e0) || e0 == nil && (!reflect.DeepEqual(g, w) || !bytes.Equal(grows, wrows)) {
 				t.Fatalf("refs=%v: got %v, incumbent %v", refs, e1, e0)
 			}
+		}
+		if err := df66CheckValidateOnly(data); err != nil {
+			t.Fatal(err)
 		}
 		if bytes.HasPrefix(data, []byte(manifestBinMagic)) {
 			sm, err := parseServedManifest(data, "id", [32]byte{})
@@ -509,4 +515,21 @@ func FuzzDF57SigV4Canonical(f *testing.F) {
 			t.Fatalf("encode %q", value)
 		}
 	})
+}
+
+// df66CheckValidateOnly: decodeBinaryManifestCore with text false accepts and
+// refuses exactly what the incumbent decoder does, with the same error text,
+// and returns the same numeric fields, creation time and rows (DF66).
+func df66CheckValidateOnly(data []byte) error {
+	g, grows, e1 := decodeBinaryManifestCore(data, false, false)
+	w, wrows, e0 := df57RefDecodeBinary(data, false)
+	if df57ErrText(e1) != df57ErrText(e0) {
+		return fmt.Errorf("validate-only: got %v, incumbent %v", e1, e0)
+	}
+	if e0 == nil && (!g.CreatedAt.Equal(w.CreatedAt) || g.CreatedAt.String() != w.CreatedAt.String() ||
+		g.TotalLength != w.TotalLength || g.VerifiedIngest != w.VerifiedIngest || !bytes.Equal(grows, wrows) ||
+		g.ManifestUUID != "" || g.ObjectSHA256 != "" || g.Metadata != nil || g.Chunks != nil) {
+		return fmt.Errorf("validate-only: fields differ from the incumbent")
+	}
+	return nil
 }

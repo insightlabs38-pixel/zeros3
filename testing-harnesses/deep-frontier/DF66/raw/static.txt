@@ -1,0 +1,11 @@
+# static, DF66 candidate 141b39577
+gofmt -l: []
+go vet: ok
+standalone linux/amd64: ok
+standalone linux/arm64: ok
+PASS: Source map in ../zeros3.go -- all 55 entries point at their claimed lines
+PASS: Test map in ../zeros3_test.go -- all 40 entries point at their claimed lines
+ok  	zeros3	3.459s
+rgProducerSums vs 3089901d: 0 entry lines changed (only rgProducerSource regenerated)
+fuzz: FuzzDF57BinaryManifest (incl. validate-only mode) 60 s, 675k execs, PASS
+engine sha256: 82a2b00ac822cd4a
