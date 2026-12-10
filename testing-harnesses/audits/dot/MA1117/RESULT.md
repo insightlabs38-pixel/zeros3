@@ -1,0 +1,5 @@
+# MA1117: charge large verified Parquet wrappers by owned capacities
+
+The independent add-on applies to the exact MA1116 source, requires no format or cap change, and passed zero-fuzz reapplication. Cold opened wrappers with at least 64 KiB of recipe data are charged by allocated recipe/member/index/prefix capacities plus headroom; other kinds and small recipes keep the original heuristic. Cached wrappers remain the same verified immutable values.
+
+On pinned wide plain, wide Snappy and real V2+Brotli (all three original file hashes matched after recovery), both focused and race verified 36 signed ranges and found all three projected recipes and all three wrappers resident within 2 MiB. The typed charge was 977,208 B and total charged residency 1,382,942 B. Deep Verify bypass and strict producer identity passed in both modes. Do not infer native timing or physical heap from this qualification. MA1109 measured the separate wrapper-only benefit; MA1118 describes mixed charge behavior, not this patch in isolation.

@@ -1,0 +1,42 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -67721,8 +67721,29 @@
+ 	return nil
+ }
+ 
++var repCacheObjectSizes = struct{ object, member, index int64 }{
++	int64(reflect.TypeOf(repObject{}).Size()),
++	int64(reflect.TypeOf(repMember{}).Size()),
++	int64(reflect.TypeOf(repIndex{}).Size()),
++}
++
++// A large Parquet wrapper mostly holds an opaque recipe byte array.
++// Charge its owned capacities explicitly. The existing conservative
++// heuristic still governs other kinds and the small-object range.
++func repCachedObjectCharge(rep *repObject, size int64) int64 {
++	if rep.Kind != repKindParquet || len(rep.Recipe) < 64<<10 {
++		return 4*size + 256
++	}
++	t := repCacheObjectSizes
++	n := t.object + int64(cap(rep.Recipe)) + int64(cap(rep.Members))*t.member + int64(cap(rep.Indexes))*t.index
++	for i := range rep.Members {
++		n += int64(cap(rep.Members[i].Frame.Prefix))
++	}
++	return n + max(4096, n/8)
++}
++
+ func (c *repReadCache) putRep(id [32]byte, rep *repObject, size int64) {
+-	cost := 4*size + 256 // parsed members are several times their wire size
++	cost := repCachedObjectCharge(rep, size)
+ 	c.mu.Lock()
+ 	defer c.mu.Unlock()
+ 	if cost > c.max/4 {
+@@ -102834,7 +102855,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3ef43aa3f0618063495c3cad6ab0b8cfcd3154acdf93a67581630683547dd7eb"
++const rgProducerSource = "35d47a9103f5ccf3d47ce696b606520b2987b908af8bf3437f0b6a6afc54b195"
+ 
+ // END rgProducerSource
+ 
