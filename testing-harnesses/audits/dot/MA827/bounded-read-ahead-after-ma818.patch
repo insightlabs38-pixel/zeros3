@@ -1,0 +1,59 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -83791,13 +83791,14 @@
+ // repPlainWin reads the semantic plaintext from the derived child by range, keeping the latest window so the
+ // overlapping warm-up windows of consecutive units are read once. Returned slices are valid until the next call.
+ type repPlainWin struct {
+-	c      *repCall
+-	body   io.ReaderAt // B8: the plaintext is a body reference
+-	size   int64
+-	lo     int64
+-	buf    []byte
+-	tr     *repCodecTrace
+-	narrow bool // request-scoped explicit plaintext extents
++	prefetchEnd int64 // verified requested plaintext end; zero keeps unbounded read-ahead
++	c           *repCall
++	body        io.ReaderAt // B8: the plaintext is a body reference
++	size        int64
++	lo          int64
++	buf         []byte
++	tr          *repCodecTrace
++	narrow      bool // request-scoped explicit plaintext extents
+ }
+ 
+ const (
+@@ -83820,6 +83821,9 @@
+ 		end := to
+ 		if !p.narrow {
+ 			end = min(p.size, max(to, hi+repPlainAhead))
++			if p.prefetchEnd > 0 {
++				end = min(end, max(to, p.prefetchEnd))
++			}
+ 		}
+ 		if p.body != nil {
+ 			n := int(end - hi)
+@@ -84418,6 +84422,15 @@
+ 				if err != nil {
+ 					return err
+ 				}
++				// Preserve batching inside the requested plaintext, including
++				// all of the final touched block even when the output clips it.
++				for j := last - 1; j >= i; j-- {
++					tail := z.segs[j]
++					if tail.block >= 0 {
++						pw.prefetchEnd = tail.plain + int64(z.s.Frames[tail.frame].Blocks[tail.block].DecLen)
++						break
++					}
++				}
+ 			}
+ 			if rf == nil {
+ 				if rf, err = z.enter(c, pw, sg, i, last); err != nil {
+@@ -102759,7 +102772,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "030c31595ee916c81f76780bfc5a6a0ae4a47e0e937fad10fa5ace5c036688f5"
++const rgProducerSource = "d5b0fc265a7e762d98482deed5b16ec4d48af389993146a3d5dff40fbcc14070"
+ 
+ // END rgProducerSource
+ 

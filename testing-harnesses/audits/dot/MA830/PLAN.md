@@ -1,0 +1,2 @@
+# MA830: cost map after verified Git inflater reuse
+Once exact MA829 is qualified, profile parse-only and resolve-only separately on independent full Git OFS and Libarchive REF fixtures, with warmed private reader pool and exact 1,024-entry receipts. Preserve stable raw CPU/allocator totals and sampled function profiles separately, then target the strongest remaining cost instead of optimizing small branch tests by guess. The fixed published source and no altered standard-library behavior are mandatory. Profile data stays local; only text summaries go on audit/dot.

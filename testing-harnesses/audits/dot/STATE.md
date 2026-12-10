@@ -37,3 +37,5 @@
 - [MA818](MA818/RESULT.md) combined exact playbook patch now verified. [MA823](MA823/PLAN.md) native read-ahead trace and CPU profile now running; MA819 cold seeker and MA820 Git resolver are queued serially. Upstream is still DF64 active, authority-race comparison, no writes or repin.
 
 - [MA823](MA823/RESULT.md) measured exact physical-source/decoded spans, same derived role, and short CPU profiles dominated by model allocation/runtime rather than a routing switch. [MA824](MA824/PLAN.md) will reprice after qualified MA818, queued after MA819 and MA820. No default read-ahead patch.
+
+- [MA827](MA827/RESULT.md) exact-ending read-ahead qualified only after MA818, no unstacked default. MA828 restart vector candidate validating; MA829 Git decoder reuse scoped gate and MA830 post-inflater profiles following serially. No product branches changed.

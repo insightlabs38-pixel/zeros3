@@ -1,0 +1,142 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -81116,6 +81116,9 @@
+ // newMatchModel returns nil when the window is too large for the model; such frames
+ // keep the explicit coding.
+ func repZSnewMatchModel(window int64) *repZSmatchModel {
++	return repZSnewMatchModelSpan(window, 0)
++}
++func repZSnewMatchModelSpan(window, span int64) *repZSmatchModel {
+ 	if window <= 0 || window > repZSmodelMaxWindow {
+ 		return nil
+ 	}
+@@ -81124,7 +81127,11 @@
+ 		hb++
+ 	}
+ 	size := uint32(1)
+-	for int64(size) < window+2*repZSmaxBlock {
++	ring := window + 2*repZSmaxBlock
++	if span > 0 {
++		ring = min(ring, span)
++	}
++	for int64(size) < ring {
+ 		size <<= 1
+ 	}
+ 	return &repZSmatchModel{window: window, hbits: hb, head: make([]uint32, 1<<hb), prev: make([]uint32, size), mask: size - 1, lo: math.MaxInt64}
+@@ -83784,13 +83791,14 @@
+ // repPlainWin reads the semantic plaintext from the derived child by range, keeping the latest window so the
+ // overlapping warm-up windows of consecutive units are read once. Returned slices are valid until the next call.
+ type repPlainWin struct {
+-	c      *repCall
+-	body   io.ReaderAt // B8: the plaintext is a body reference
+-	size   int64
+-	lo     int64
+-	buf    []byte
+-	tr     *repCodecTrace
+-	narrow bool // request-scoped explicit plaintext extents
++	prefetchEnd int64 // verified requested plaintext end; zero keeps unbounded read-ahead
++	c           *repCall
++	body        io.ReaderAt // B8: the plaintext is a body reference
++	size        int64
++	lo          int64
++	buf         []byte
++	tr          *repCodecTrace
++	narrow      bool // request-scoped explicit plaintext extents
+ }
+ 
+ const (
+@@ -83813,6 +83821,9 @@
+ 		end := to
+ 		if !p.narrow {
+ 			end = min(p.size, max(to, hi+repPlainAhead))
++			if p.prefetchEnd > 0 {
++				end = min(end, max(to, p.prefetchEnd))
++			}
+ 		}
+ 		if p.body != nil {
+ 			n := int(end - hi)
+@@ -84411,6 +84422,15 @@
+ 				if err != nil {
+ 					return err
+ 				}
++				// Preserve batching inside the requested plaintext, including
++				// all of the final touched block even when the output clips it.
++				for j := last - 1; j >= i; j-- {
++					tail := z.segs[j]
++					if tail.block >= 0 {
++						pw.prefetchEnd = tail.plain + int64(z.s.Frames[tail.frame].Blocks[tail.block].DecLen)
++						break
++					}
++				}
+ 			}
+ 			if rf == nil {
+ 				if rf, err = z.enter(c, pw, sg, i, last); err != nil {
+@@ -84465,19 +84485,52 @@
+ 			return nil, err
+ 		}
+ 	}
+-	for j := sg.block; j < len(f.Blocks); j++ {
++	lo, span := sg.plain, int64(0)
++	modelEnd := len(f.Blocks)
++	// A proven reach table lets a request that stops before any modeled
++	// block omit the model; its prior window would otherwise be empty.
++	if z.reach != nil {
++		modelEnd = min(modelEnd, sg.block+last-at)
++	}
++	for j := sg.block; j < modelEnd; j++ {
+ 		if f.Blocks[j].Model {
+-			rf.model = repZSnewMatchModel(fh.window)
++			if sg.plain > fplain {
++				lo = z.windowStart(f, fh, sg, at, last, fplain)
++			}
++			if z.reach != nil {
++				// Include every touched block in this frame, including the
++				// entire final block even when the output clips its bytes.
++				hi := sg.plain
++				for i := at; i < min(last, len(z.segs)) && z.segs[i].frame == sg.frame; i++ {
++					g := z.segs[i]
++					if g.block >= 0 {
++						hi = g.plain + int64(f.Blocks[g.block].DecLen)
++					}
++				}
++				span = hi - lo
++			}
++			rf.model = repZSnewMatchModelSpan(fh.window, span)
+ 			break
+ 		}
+ 	}
+ 	rf.hist.total = sg.plain - fplain
+-	if rf.model != nil && sg.plain > fplain {
+-		wb, err := pw.at(z.windowStart(f, fh, sg, at, last, fplain), sg.plain)
+-		if err != nil {
+-			return nil, err
++	if rf.model != nil {
++		var wb []byte
++		if sg.plain > fplain {
++			var err error
++			wb, err = pw.at(lo, sg.plain)
++			if err != nil {
++				return nil, err
++			}
++		}
++		// Short verified reads can own the seed and space for all later
++		// appended plaintext in one allocation, without borrowing from pw.
++		if span > int64(len(wb)) && span <= 1<<20 {
++			rf.hist.buf = make([]byte, len(wb), int(span))
++			copy(rf.hist.buf, wb)
++		} else {
++			rf.hist.buf = append([]byte(nil), wb...)
+ 		}
+-		rf.hist.buf = append([]byte(nil), wb...)
+ 	}
+ 	return rf, nil
+ }
+@@ -102719,7 +102772,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ab9119125dd5a36e40f14e099d91704efa1aa62cde6da87fecca9ac044afd90e"
++const rgProducerSource = "d5b0fc265a7e762d98482deed5b16ec4d48af389993146a3d5dff40fbcc14070"
+ 
+ // END rgProducerSource
+ 

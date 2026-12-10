@@ -11,3 +11,5 @@ MA806 now carries the verified DF63 source stamp. Do not stack independently sta
 - [MA817](MA817/RESULT.md) is a separate table-immutability correction with exact concurrent replay, strict source identity and two builds. Not part of the ring/history performance ratios. Regenerate one producer source stamp if combining them.
 
 - [MA818](MA818/RESULT.md) is the reviewed 3-change combined patch, verified engine source stamp, scoped authority/race checks and both Linux builds. Independent correctness MA817 and experimental read-ahead not mixed in.
+
+- [MA827](MA827/RESULT.md) qualifies the exact read-ahead cap only after MA818. Tests and CPU gate differ from the held original-base experiment, so keep it as a distinct optional add-on. [MA824](MA824/RESULT.md) records the post-stack effect.

@@ -1,0 +1,44 @@
+package main
+
+import (
+ "bytes"
+ "os"
+ "runtime"
+ "runtime/pprof"
+ "syscall"
+ "testing"
+ "time"
+)
+func ma830CPU()int64{var u syscall.Rusage;if e:=syscall.Getrusage(syscall.RUSAGE_SELF,&u);e!=nil{panic(e)};return (u.Utime.Sec+u.Stime.Sec)*1000000+u.Utime.Usec+u.Stime.Usec}
+func TestMA830GitPostInflaterProfile(t *testing.T){
+ path,name,mode:=os.Getenv("MA830_PATH"),os.Getenv("MA830_FIXTURE"),os.Getenv("MA830_MODE")
+ if path==""{t.Skip("profile invocation only")}
+ b,e:=os.ReadFile("testing-harnesses/z3/gitz3/testdata/"+name+".pack");mustOK(t,e)
+ parse:=func()*repGTPack{
+  p,e:=repGTParsePackAt(bytes.NewReader(b),int64(len(b)),repGTSHA1,repGTDefaultLimits());mustOK(t,e)
+  if len(p.Entries)!=1024{t.Fatal("wrong exact corpus")}
+  return p
+ }
+ base:=parse()
+ _,e=base.Resolve();mustOK(t,e)
+ clean:=parse()
+ resolve:=func(){
+  p:=*clean;p.Entries=append([]repGTEntry(nil),clean.Entries...)
+  s,e:=p.Resolve();mustOK(t,e)
+  if s.Full+s.Delta!=1024||!bytes.Equal(p.Entries[0].ID,base.Entries[0].ID)||!bytes.Equal(p.Entries[1023].ID,base.Entries[1023].ID){t.Fatal("profile receipt changed")}
+ }
+ drive:=func(){
+  if mode=="parse"{p:=parse();if p.Entries[0].CRC!=base.Entries[0].CRC||p.Entries[1023].CRC!=base.Entries[1023].CRC{t.Fatal("profile crc changed")}}else{resolve()}
+ }
+ for range 5{drive()}
+ f,e:=os.Create(path);mustOK(t,e);defer f.Close()
+ runtime.GC()
+ var a,z runtime.MemStats;runtime.ReadMemStats(&a)
+ mustOK(t,pprof.StartCPUProfile(f))
+ start,c:=time.Now(),ma830CPU()
+ for range 40{drive()}
+ wall,cpu:=time.Since(start),ma830CPU()-c
+ pprof.StopCPUProfile()
+ runtime.ReadMemStats(&z)
+ t.Logf("COST fixture=%s mode=%s rounds=40 cpu_us=%d wall_us=%d allocated=%d mallocs=%d",name,mode,cpu,wall.Microseconds(),z.TotalAlloc-a.TotalAlloc,z.Mallocs-a.Mallocs)
+}
