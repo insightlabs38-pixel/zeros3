@@ -1,0 +1,61 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"strings"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+// F27 probe (not a patch): how often a refusing shared open (zeros3 verify, bundle export, remote backup)
+// fails against a live writer, split vs txn.
+func TestF27SharedOpenAgainstLiveWriter(t *testing.T) {
+	for _, txn := range []bool{false, true} {
+		for _, writers := range []int{1, 8} {
+			t.Run(fmt.Sprintf("txn=%v/w=%d", txn, writers), func(t *testing.T) {
+				useProductionLayout(t)
+				setSmallObjectPolicyForTest(t, true)
+				df56Writer(t, txn)
+				s, dir := p1cOpen(t)
+				var stop atomic.Bool
+				var puts atomic.Int64
+				done := make(chan struct{}, writers)
+				for w := range writers {
+					go func() {
+						defer func() { done <- struct{}{} }()
+						for i := 0; !stop.Load(); i++ {
+							if _, err := s.PutObject("b", fmt.Sprintf("w%d/%06d", w, i), p1cBody(i, 3000), "", nil); err != nil {
+								t.Error(err)
+								return
+							}
+							puts.Add(1)
+						}
+					}()
+				}
+				ok, degraded, other := 0, 0, 0
+				deadline := time.Now().Add(5 * time.Second)
+				for time.Now().Before(deadline) {
+					ro, err := OpenStoreShared(dir)
+					switch {
+					case err == nil:
+						ok++
+						ro.Close()
+					case strings.Contains(err.Error(), "degraded read-only view"):
+						degraded++
+					default:
+						other++
+						t.Logf("other: %v", err)
+					}
+					time.Sleep(20 * time.Millisecond)
+				}
+				stop.Store(true)
+				for range writers {
+					<-done
+				}
+				fmt.Fprintf(os.Stderr, "F27RO txn=%v writers=%d puts=%d opens=%d ok=%d degraded=%d other=%d\n", txn, writers, puts.Load(), ok+degraded+other, ok, degraded, other)
+			})
+		}
+	}
+}

@@ -25,7 +25,8 @@ flushes, no PMU). Toolchain go1.27.5. Verdict and qualification status: see STAT
      tests then wait for units that never come (the two hangs). P2 reports it at open.
    - Under txn, read-only tools against a live writer fail: `OpenStoreShared` refuses as degraded whenever a unit is
      between its segment write and its frame write (TestP3_ReadOnlyTools..., TestP1C_SharedOpener...). DF56 recorded
-     this cost only after a crash (IDEAS D56-V); here it happens in normal operation.
+     this cost only after a crash (IDEAS D56-V); here it happens in normal operation. Measured (raw/ro-live-shared-open.txt,
+     3 runs of 5 s, 3 KB PUTs, a shared open every 20 ms): txn refused 2 of 297 opens, split 0 of 511.
    - Under txn, a failed segment fsync fails every later batch until reopen (TestP1C_FailedBatchFailsEveryMemberAndOnlyThem),
      a wider failure scope than split (documented by DF56 as intended).
    J2 also lacks fail-closed coverage: the unknown-record and torn-frame tests hand-craft J1 frames, so they test
