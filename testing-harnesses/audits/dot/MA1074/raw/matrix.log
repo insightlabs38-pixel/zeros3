@@ -1,0 +1,109 @@
+=== RUN   TestMA1074Exact
+--- PASS: TestMA1074Exact (0.06s)
+=== RUN   TestMA1074Exact
+--- PASS: TestMA1074Exact (0.05s)
+=== RUN   TestMA1074Exact
+--- PASS: TestMA1074Exact (0.05s)
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1074
+BenchmarkMA1074/0/build/0-m0
+BenchmarkMA1074/0/build/0-m0-2         	    1000	    132023 ns/op	5956.80 MB/s	 1196032 B/op	       2 allocs/op
+BenchmarkMA1074/0/build/0-m0-2         	     856	    133963 ns/op	5870.50 MB/s	 1196032 B/op	       2 allocs/op
+BenchmarkMA1074/0/build/0-m0-2         	    1107	    116141 ns/op	6771.37 MB/s	 1196032 B/op	       2 allocs/op
+BenchmarkMA1074/0/build/1-m1
+BenchmarkMA1074/0/build/1-m1-2         	    1750	     74609 ns/op	10540.70 MB/s	  794624 B/op	       1 allocs/op
+BenchmarkMA1074/0/build/1-m1-2         	    1464	     75515 ns/op	10414.20 MB/s	  794624 B/op	       1 allocs/op
+BenchmarkMA1074/0/build/1-m1-2         	    1465	     80155 ns/op	9811.35 MB/s	  794624 B/op	       1 allocs/op
+BenchmarkMA1074/0/build/2-m2
+BenchmarkMA1074/0/build/2-m2-2         	     962	    127719 ns/op	6157.50 MB/s	 1196032 B/op	       2 allocs/op
+BenchmarkMA1074/0/build/2-m2-2         	     969	    170475 ns/op	4613.19 MB/s	 1196032 B/op	       2 allocs/op
+BenchmarkMA1074/0/build/2-m2-2         	     926	    164525 ns/op	4780.02 MB/s	 1196032 B/op	       2 allocs/op
+BenchmarkMA1074/0/build/3-m3
+BenchmarkMA1074/0/build/3-m3-2         	    1044	    116948 ns/op	6724.64 MB/s	  794624 B/op	       1 allocs/op
+BenchmarkMA1074/0/build/3-m3-2         	    1248	     97709 ns/op	8048.73 MB/s	  794624 B/op	       1 allocs/op
+BenchmarkMA1074/0/build/3-m3-2         	    1652	     78873 ns/op	9970.91 MB/s	  794624 B/op	       1 allocs/op
+BenchmarkMA1074/0/build/4-m0
+BenchmarkMA1074/0/build/4-m0-2         	    1330	    264679 ns/op	2971.26 MB/s	 1196032 B/op	       2 allocs/op
+BenchmarkMA1074/0/build/4-m0-2         	     817	    148847 ns/op	5283.49 MB/s	 1196032 B/op	       2 allocs/op
+BenchmarkMA1074/0/build/4-m0-2         	     985	    128234 ns/op	6132.79 MB/s	 1196032 B/op	       2 allocs/op
+BenchmarkMA1074/0/decode/0-fastfalse
+BenchmarkMA1074/0/decode/0-fastfalse-2 	    1356	     92124 ns/op	8536.67 MB/s	  786456 B/op	       2 allocs/op
+BenchmarkMA1074/0/decode/0-fastfalse-2 	    1399	    102357 ns/op	7683.23 MB/s	  786456 B/op	       2 allocs/op
+BenchmarkMA1074/0/decode/0-fastfalse-2 	    1441	     83024 ns/op	9472.30 MB/s	  786456 B/op	       2 allocs/op
+BenchmarkMA1074/0/decode/1-fasttrue
+BenchmarkMA1074/0/decode/1-fasttrue-2  	    1699	     79093 ns/op	9943.09 MB/s	  786456 B/op	       2 allocs/op
+BenchmarkMA1074/0/decode/1-fasttrue-2  	    1107	    123984 ns/op	6343.00 MB/s	  786456 B/op	       2 allocs/op
+BenchmarkMA1074/0/decode/1-fasttrue-2  	     985	    127641 ns/op	6161.30 MB/s	  786456 B/op	       2 allocs/op
+BenchmarkMA1074/0/decode/2-fastfalse
+BenchmarkMA1074/0/decode/2-fastfalse-2 	    1633	     78173 ns/op	10060.12 MB/s	  786456 B/op	       2 allocs/op
+BenchmarkMA1074/0/decode/2-fastfalse-2 	    1579	     80719 ns/op	9742.85 MB/s	  786456 B/op	       2 allocs/op
+BenchmarkMA1074/0/decode/2-fastfalse-2 	    1579	     80323 ns/op	9790.90 MB/s	  786456 B/op	       2 allocs/op
+BenchmarkMA1074/1/build/0-m0
+BenchmarkMA1074/1/build/0-m0-2         	     170	    803084 ns/op	 979.26 MB/s	  401408 B/op	       1 allocs/op
+BenchmarkMA1074/1/build/0-m0-2         	     166	    783911 ns/op	1003.22 MB/s	  401408 B/op	       1 allocs/op
+BenchmarkMA1074/1/build/0-m0-2         	     172	    759241 ns/op	1035.81 MB/s	  401409 B/op	       1 allocs/op
+BenchmarkMA1074/1/build/1-m1
+BenchmarkMA1074/1/build/1-m1-2         	     123	   1063605 ns/op	 739.40 MB/s	    3200 B/op	       1 allocs/op
+BenchmarkMA1074/1/build/1-m1-2         	     100	   1234526 ns/op	 637.03 MB/s	    3200 B/op	       1 allocs/op
+BenchmarkMA1074/1/build/1-m1-2         	      94	   1290357 ns/op	 609.47 MB/s	    3200 B/op	       1 allocs/op
+BenchmarkMA1074/1/build/2-m2
+BenchmarkMA1074/1/build/2-m2-2         	     103	   1189646 ns/op	 661.06 MB/s	  401408 B/op	       1 allocs/op
+BenchmarkMA1074/1/build/2-m2-2         	     100	   1114947 ns/op	 705.35 MB/s	  401408 B/op	       1 allocs/op
+BenchmarkMA1074/1/build/2-m2-2         	     126	   1039178 ns/op	 756.78 MB/s	  401408 B/op	       1 allocs/op
+BenchmarkMA1074/1/build/3-m3
+BenchmarkMA1074/1/build/3-m3-2         	     141	    925334 ns/op	 849.89 MB/s	    3200 B/op	       1 allocs/op
+BenchmarkMA1074/1/build/3-m3-2         	     141	    934588 ns/op	 841.47 MB/s	    3200 B/op	       1 allocs/op
+BenchmarkMA1074/1/build/3-m3-2         	     141	    926405 ns/op	 848.91 MB/s	    3200 B/op	       1 allocs/op
+BenchmarkMA1074/1/build/4-m0
+BenchmarkMA1074/1/build/4-m0-2         	     154	    821623 ns/op	 957.17 MB/s	  401408 B/op	       1 allocs/op
+BenchmarkMA1074/1/build/4-m0-2         	     154	    839080 ns/op	 937.25 MB/s	  401408 B/op	       1 allocs/op
+BenchmarkMA1074/1/build/4-m0-2         	     156	    835783 ns/op	 940.95 MB/s	  401408 B/op	       1 allocs/op
+BenchmarkMA1074/1/decode/0-fastfalse
+BenchmarkMA1074/1/decode/0-fastfalse-2 	     198	    642677 ns/op	1223.68 MB/s	  786504 B/op	       3 allocs/op
+BenchmarkMA1074/1/decode/0-fastfalse-2 	     182	    681899 ns/op	1153.30 MB/s	  786504 B/op	       3 allocs/op
+BenchmarkMA1074/1/decode/0-fastfalse-2 	     178	    691178 ns/op	1137.81 MB/s	  786504 B/op	       3 allocs/op
+BenchmarkMA1074/1/decode/1-fasttrue
+BenchmarkMA1074/1/decode/1-fasttrue-2  	     204	    635290 ns/op	1237.91 MB/s	  786504 B/op	       3 allocs/op
+BenchmarkMA1074/1/decode/1-fasttrue-2  	     198	    646715 ns/op	1216.04 MB/s	  786504 B/op	       3 allocs/op
+BenchmarkMA1074/1/decode/1-fasttrue-2  	     214	    622482 ns/op	1263.38 MB/s	  786504 B/op	       3 allocs/op
+BenchmarkMA1074/1/decode/2-fastfalse
+BenchmarkMA1074/1/decode/2-fastfalse-2 	     100	   2376277 ns/op	 330.95 MB/s	  786504 B/op	       3 allocs/op
+BenchmarkMA1074/1/decode/2-fastfalse-2 	      64	   2198523 ns/op	 357.71 MB/s	  786504 B/op	       3 allocs/op
+BenchmarkMA1074/1/decode/2-fastfalse-2 	     206	    632968 ns/op	1242.45 MB/s	  786504 B/op	       3 allocs/op
+BenchmarkMA1074/2/build/0-m0
+BenchmarkMA1074/2/build/0-m0-2         	    1141	    118937 ns/op	6612.19 MB/s	  401408 B/op	       1 allocs/op
+BenchmarkMA1074/2/build/0-m0-2         	     936	    124304 ns/op	6326.70 MB/s	  401408 B/op	       1 allocs/op
+BenchmarkMA1074/2/build/0-m0-2         	    1011	    144326 ns/op	5449.00 MB/s	  401408 B/op	       1 allocs/op
+BenchmarkMA1074/2/build/1-m1
+BenchmarkMA1074/2/build/1-m1-2         	     355	    338232 ns/op	2325.13 MB/s	  606208 B/op	       2 allocs/op
+BenchmarkMA1074/2/build/1-m1-2         	     601	    213755 ns/op	3679.12 MB/s	  606208 B/op	       2 allocs/op
+BenchmarkMA1074/2/build/1-m1-2         	     654	    241071 ns/op	3262.24 MB/s	  606208 B/op	       2 allocs/op
+BenchmarkMA1074/2/build/2-m2
+BenchmarkMA1074/2/build/2-m2-2         	    1298	     98723 ns/op	7966.06 MB/s	  401408 B/op	       1 allocs/op
+BenchmarkMA1074/2/build/2-m2-2         	    1342	    110261 ns/op	7132.46 MB/s	  401408 B/op	       1 allocs/op
+BenchmarkMA1074/2/build/2-m2-2         	    1230	     98746 ns/op	7964.18 MB/s	  401408 B/op	       1 allocs/op
+BenchmarkMA1074/2/build/3-m3
+BenchmarkMA1074/2/build/3-m3-2         	     500	    262170 ns/op	2999.71 MB/s	  606208 B/op	       2 allocs/op
+BenchmarkMA1074/2/build/3-m3-2         	     741	    229635 ns/op	3424.70 MB/s	  606208 B/op	       2 allocs/op
+BenchmarkMA1074/2/build/3-m3-2         	     558	    209618 ns/op	3751.73 MB/s	  606208 B/op	       2 allocs/op
+BenchmarkMA1074/2/build/4-m0
+BenchmarkMA1074/2/build/4-m0-2         	    1273	     95872 ns/op	8202.92 MB/s	  401408 B/op	       1 allocs/op
+BenchmarkMA1074/2/build/4-m0-2         	    1447	    326409 ns/op	2409.35 MB/s	  401408 B/op	       1 allocs/op
+BenchmarkMA1074/2/build/4-m0-2         	    1034	    124814 ns/op	6300.86 MB/s	  401408 B/op	       1 allocs/op
+BenchmarkMA1074/2/decode/0-fastfalse
+BenchmarkMA1074/2/decode/0-fastfalse-2 	     676	    185180 ns/op	4246.85 MB/s	  792552 B/op	       9 allocs/op
+BenchmarkMA1074/2/decode/0-fastfalse-2 	     825	    179967 ns/op	4369.86 MB/s	  792552 B/op	       9 allocs/op
+BenchmarkMA1074/2/decode/0-fastfalse-2 	     962	    157125 ns/op	5005.12 MB/s	  792552 B/op	       9 allocs/op
+BenchmarkMA1074/2/decode/1-fasttrue
+BenchmarkMA1074/2/decode/1-fasttrue-2  	     876	    127805 ns/op	6153.37 MB/s	  792552 B/op	       9 allocs/op
+BenchmarkMA1074/2/decode/1-fasttrue-2  	    1160	    133466 ns/op	5892.38 MB/s	  792552 B/op	       9 allocs/op
+BenchmarkMA1074/2/decode/1-fasttrue-2  	    1011	    131974 ns/op	5959.00 MB/s	  792552 B/op	       9 allocs/op
+BenchmarkMA1074/2/decode/2-fastfalse
+BenchmarkMA1074/2/decode/2-fastfalse-2 	    1032	    124377 ns/op	6322.97 MB/s	  792552 B/op	       9 allocs/op
+BenchmarkMA1074/2/decode/2-fastfalse-2 	     979	    142503 ns/op	5518.69 MB/s	  792552 B/op	       9 allocs/op
+BenchmarkMA1074/2/decode/2-fastfalse-2 	    1104	    143098 ns/op	5495.76 MB/s	  792552 B/op	       9 allocs/op
+PASS
+ok  	zeros3	10.388s
