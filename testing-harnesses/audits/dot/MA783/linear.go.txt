@@ -1,0 +1,90 @@
+var ma783Enabled bool
+var ma783Fallbacks atomic.Int64
+
+func verifyMetadataArchive(path string,gen *nsGen)(metadataArchiveReport,error){
+ if ma783Enabled{
+  if r,e:=ma783Linear(path,gen);e==nil{return r,nil}
+  ma783Fallbacks.Add(1)
+ }
+ return ma783Baseline(path,gen)
+}
+
+type ma783Sum struct{
+ level uint8
+ first string
+ lo,hi,rows uint64
+}
+
+func ma783Linear(path string,gen *nsGen)(metadataArchiveReport,error){
+ var report metadataArchiveReport
+ reject:=errors.New("not admitted to linear archive scan")
+ f,e:=os.Open(path);if e!=nil{return report,e};defer f.Close()
+ info,e:=f.Stat();if e!=nil{return report,e}
+ report.Bytes=info.Size()
+ var magic [len(metadataArchiveMagic)]byte
+ if _,e=f.ReadAt(magic[:],0);e!=nil||string(magic[:])!=metadataArchiveMagic||info.Size()<int64(len(magic)+metadataArchiveFooter){return report,reject}
+ limit:=info.Size()-metadataArchiveFooter
+ var end [metadataArchiveFooter]byte
+ if _,e=f.ReadAt(end[:],limit);e!=nil{return report,reject}
+ bind:=metadataCheckpointBinding(gen.meta)
+ if !bytes.Equal(end[40:],bind[:]){return report,reject}
+ root:=([32]byte)(end[:32])
+ expected:=binary.LittleEndian.Uint64(end[32:40])
+ report.Root=hex.EncodeToString(root[:])
+ table,_:=gen.tables()
+ it:=table.iter("")
+ front:=map[[32]byte]ma783Sum{}
+ seen:=map[[32]byte]bool{}
+ var keyBytes uint64
+ var header [4]byte
+ raw:=make([]byte,metaPageLimit)
+ var leaves uint64
+ branch:=false
+ for at:=int64(len(magic));at<limit;{
+  if _,e=f.ReadAt(header[:],at);e!=nil{return report,e}
+  at+=4
+  n:=int(binary.LittleEndian.Uint32(header[:]))
+  if n<metaPageHeader||n>metaPageLimit||int64(n)>limit-at{return report,reject}
+  body:=raw[:n:n]
+  if _,e=f.ReadAt(body,at);e!=nil{return report,e}
+  at+=int64(n)
+  h:=sha256.Sum256(body)
+  if seen[h]||len(seen)>=32768{return report,reject}
+  seen[h]=true
+  lvl,rows,e:=decodeMetadataPage(body)
+  if e!=nil{return report,e}
+  var here ma783Sum
+  here.level=lvl
+  if len(rows)>0 {here.first=string(rows[0].key)}
+  if lvl==0{
+   if branch{return report,reject}
+   here.lo,here.hi,here.rows=leaves,leaves+1,uint64(len(rows));leaves++
+   for _,r:=range rows{
+    if !it.ok||!bytes.Equal(r.key,it.key){return report,reject}
+    canonical,e:=gen.decodeObject(it.payload)
+    if e!=nil||*canonical!=*r.object{return report,reject}
+    it.next()
+   }
+  }else{
+   branch=true
+   for i,r:=range rows{
+    child,ok:=front[r.child]
+    if !ok||int(child.level)+1!=int(lvl)||child.rows!=r.count||child.first!=string(r.key){return report,reject}
+    if i==0 {here.lo=child.lo}else if here.hi!=child.lo{return report,reject}
+    if child.rows>math.MaxUint64-here.rows{return report,reject}
+    here.hi=child.hi;here.rows+=child.rows
+    keyBytes-=uint64(len(child.first))
+    delete(front,r.child)
+   }
+  }
+  if len(front)>=8192 || keyBytes+uint64(len(here.first))>4<<20{return report,reject}
+  front[h]=here
+  keyBytes+=uint64(len(here.first))
+  report.Pages++
+ }
+ r,ok:=front[root]
+ if !ok||len(front)!=1||r.lo!=0||r.hi!=leaves||r.rows!=expected||it.ok||it.err!=nil{return report,reject}
+ report.Rows=r.rows
+ return report,nil
+}
+
