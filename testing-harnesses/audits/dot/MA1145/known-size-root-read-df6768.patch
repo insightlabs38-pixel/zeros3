@@ -1,0 +1,57 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -69633,7 +69633,12 @@
+ 		return nil, fmt.Errorf("%w: root length %d", errRepDescriptor, info.Size())
+ 	}
+ 	// Bound the read too: a damaged file may grow after Stat.
+-	data, err := io.ReadAll(io.LimitReader(f, repMaxRootSize+1))
++	var data []byte
++	if info.Size() >= 4096 && info.Size() <= 4<<20 {
++		data, err = repReadRootKnownSize(f, info.Size(), repMaxRootSize+1)
++	} else {
++		data, err = io.ReadAll(io.LimitReader(f, repMaxRootSize+1))
++	}
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -69647,6 +69652,31 @@
+ 	return r, nil
+ }
+ 
++// Read at most limit bytes, reserving one byte beyond the observed descriptor
++// size to distinguish EOF from a file which grew. Growth keeps the old cap.
++func repReadRootKnownSize(r io.Reader, size, limit int64) ([]byte, error) {
++	data := make([]byte, size+1)
++	n := 0
++	for n < len(data) {
++		got, err := r.Read(data[n:])
++		n += got
++		if err == io.EOF {
++			return data[:n], nil
++		}
++		if err != nil {
++			return nil, err
++		}
++	}
++	if int64(n) == limit {
++		return data, nil
++	}
++	tail, err := io.ReadAll(io.LimitReader(r, limit-int64(n)))
++	if err != nil {
++		return nil, err
++	}
++	return append(data, tail...), nil
++}
++
+ // retireRepRoot atomically stops considering a manifest's root live. The
+ // manifest, the CDC chunks and the namespace are untouched; representation-only
+ // content becomes collectible by the next gc.
+@@ -103341,7 +103371,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1d1f73d1892b9a09b68d7e3c4a16f5a3778713697cefd26ba8e5dcd2a3be0038"
++const rgProducerSource = "56dff030d26b926faff4962ec0c3800cc1880a27acecf7ea8135542df6430a0a"
+ 
+ // END rgProducerSource
+ 
