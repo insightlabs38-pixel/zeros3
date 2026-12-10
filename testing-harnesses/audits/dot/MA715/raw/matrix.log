@@ -1,0 +1,50 @@
+=== RUN   TestMA715NamespaceOpen
+=== RUN   TestMA715NamespaceOpen/history_0
+    ma715_test.go:82: MA715 history=0 round=0 slot=0 checkpoint=false cpu_us=1239 wall_us=1237 alloc_B=1680920 packs=2 records=3002 pack_bytes=1009903
+    ma715_test.go:82: MA715 history=0 round=0 slot=1 checkpoint=true cpu_us=1843 wall_us=1322 alloc_B=2916792 packs=2 records=3002 pack_bytes=1009903
+    ma715_test.go:82: MA715 history=0 round=0 slot=2 checkpoint=false cpu_us=1430 wall_us=1398 alloc_B=1680920 packs=2 records=3002 pack_bytes=1009903
+    ma715_test.go:82: MA715 history=0 round=1 slot=0 checkpoint=true cpu_us=1251 wall_us=1024 alloc_B=2934840 packs=2 records=3002 pack_bytes=1009903
+    ma715_test.go:82: MA715 history=0 round=1 slot=1 checkpoint=false cpu_us=1191 wall_us=1187 alloc_B=1680920 packs=2 records=3002 pack_bytes=1009903
+    ma715_test.go:82: MA715 history=0 round=1 slot=2 checkpoint=true cpu_us=1129 wall_us=861 alloc_B=2916200 packs=2 records=3002 pack_bytes=1009903
+    ma715_test.go:82: MA715 history=0 round=2 slot=0 checkpoint=false cpu_us=1222 wall_us=1219 alloc_B=1680920 packs=2 records=3002 pack_bytes=1009903
+    ma715_test.go:82: MA715 history=0 round=2 slot=1 checkpoint=true cpu_us=1108 wall_us=826 alloc_B=2916680 packs=2 records=3002 pack_bytes=1009903
+    ma715_test.go:82: MA715 history=0 round=2 slot=2 checkpoint=false cpu_us=1197 wall_us=1169 alloc_B=1680920 packs=2 records=3002 pack_bytes=1009903
+    ma715_test.go:82: MA715 history=0 round=3 slot=0 checkpoint=true cpu_us=1162 wall_us=818 alloc_B=2903168 packs=2 records=3002 pack_bytes=1009903
+    ma715_test.go:82: MA715 history=0 round=3 slot=1 checkpoint=false cpu_us=1260 wall_us=1257 alloc_B=1680920 packs=2 records=3002 pack_bytes=1009903
+    ma715_test.go:82: MA715 history=0 round=3 slot=2 checkpoint=true cpu_us=1186 wall_us=882 alloc_B=2917160 packs=2 records=3002 pack_bytes=1009903
+    ma715_test.go:82: MA715 history=0 round=4 slot=0 checkpoint=false cpu_us=1175 wall_us=1172 alloc_B=1680920 packs=2 records=3002 pack_bytes=1009903
+    ma715_test.go:82: MA715 history=0 round=4 slot=1 checkpoint=true cpu_us=1204 wall_us=909 alloc_B=2902688 packs=2 records=3002 pack_bytes=1009903
+    ma715_test.go:82: MA715 history=0 round=4 slot=2 checkpoint=false cpu_us=1176 wall_us=1171 alloc_B=1680920 packs=2 records=3002 pack_bytes=1009903
+    ma715_test.go:82: MA715 history=0 round=5 slot=0 checkpoint=true cpu_us=1120 wall_us=827 alloc_B=2902688 packs=2 records=3002 pack_bytes=1009903
+    ma715_test.go:82: MA715 history=0 round=5 slot=1 checkpoint=false cpu_us=1151 wall_us=1148 alloc_B=1680920 packs=2 records=3002 pack_bytes=1009903
+    ma715_test.go:82: MA715 history=0 round=5 slot=2 checkpoint=true cpu_us=1060 wall_us=794 alloc_B=2902688 packs=2 records=3002 pack_bytes=1009903
+    ma715_test.go:82: MA715 history=0 round=6 slot=0 checkpoint=false cpu_us=1272 wall_us=1269 alloc_B=1680920 packs=2 records=3002 pack_bytes=1009903
+    ma715_test.go:82: MA715 history=0 round=6 slot=1 checkpoint=true cpu_us=1328 wall_us=964 alloc_B=2916200 packs=2 records=3002 pack_bytes=1009903
+    ma715_test.go:82: MA715 history=0 round=6 slot=2 checkpoint=false cpu_us=1211 wall_us=1208 alloc_B=1680920 packs=2 records=3002 pack_bytes=1009903
+=== RUN   TestMA715NamespaceOpen/history_3
+    ma715_test.go:82: MA715 history=3 round=0 slot=0 checkpoint=false cpu_us=8112 wall_us=8060 alloc_B=8441176 packs=2 records=12002 pack_bytes=4037827
+    ma715_test.go:82: MA715 history=3 round=0 slot=1 checkpoint=true cpu_us=3781 wall_us=2695 alloc_B=3634784 packs=2 records=12002 pack_bytes=4037827
+    ma715_test.go:82: MA715 history=3 round=0 slot=2 checkpoint=false cpu_us=12107 wall_us=12062 alloc_B=8441176 packs=2 records=12002 pack_bytes=4037827
+    ma715_test.go:82: MA715 history=3 round=1 slot=0 checkpoint=true cpu_us=4000 wall_us=2807 alloc_B=3616352 packs=2 records=12002 pack_bytes=4037827
+    ma715_test.go:82: MA715 history=3 round=1 slot=1 checkpoint=false cpu_us=8572 wall_us=8299 alloc_B=8441176 packs=2 records=12002 pack_bytes=4037827
+    ma715_test.go:82: MA715 history=3 round=1 slot=2 checkpoint=true cpu_us=3758 wall_us=2587 alloc_B=3616240 packs=2 records=12002 pack_bytes=4037827
+    ma715_test.go:82: MA715 history=3 round=2 slot=0 checkpoint=false cpu_us=11626 wall_us=11576 alloc_B=8441176 packs=2 records=12002 pack_bytes=4037827
+    ma715_test.go:82: MA715 history=3 round=2 slot=1 checkpoint=true cpu_us=3766 wall_us=2593 alloc_B=3634672 packs=2 records=12002 pack_bytes=4037827
+    ma715_test.go:82: MA715 history=3 round=2 slot=2 checkpoint=false cpu_us=13378 wall_us=13274 alloc_B=8441176 packs=2 records=12002 pack_bytes=4037827
+    ma715_test.go:82: MA715 history=3 round=3 slot=0 checkpoint=true cpu_us=3876 wall_us=2671 alloc_B=3629424 packs=2 records=12002 pack_bytes=4037827
+    ma715_test.go:82: MA715 history=3 round=3 slot=1 checkpoint=false cpu_us=13289 wall_us=12519 alloc_B=8441176 packs=2 records=12002 pack_bytes=4037827
+    ma715_test.go:82: MA715 history=3 round=3 slot=2 checkpoint=true cpu_us=3746 wall_us=2575 alloc_B=3634784 packs=2 records=12002 pack_bytes=4037827
+    ma715_test.go:82: MA715 history=3 round=4 slot=0 checkpoint=false cpu_us=9881 wall_us=9543 alloc_B=8441176 packs=2 records=12002 pack_bytes=4037827
+    ma715_test.go:82: MA715 history=3 round=4 slot=1 checkpoint=true cpu_us=3654 wall_us=2501 alloc_B=3629424 packs=2 records=12002 pack_bytes=4037827
+    ma715_test.go:82: MA715 history=3 round=4 slot=2 checkpoint=false cpu_us=7157 wall_us=7111 alloc_B=8441176 packs=2 records=12002 pack_bytes=4037827
+    ma715_test.go:82: MA715 history=3 round=5 slot=0 checkpoint=true cpu_us=3584 wall_us=2457 alloc_B=3634672 packs=2 records=12002 pack_bytes=4037827
+    ma715_test.go:82: MA715 history=3 round=5 slot=1 checkpoint=false cpu_us=17794 wall_us=17682 alloc_B=8441176 packs=2 records=12002 pack_bytes=4037827
+    ma715_test.go:82: MA715 history=3 round=5 slot=2 checkpoint=true cpu_us=3748 wall_us=2565 alloc_B=3611216 packs=2 records=12002 pack_bytes=4037827
+    ma715_test.go:82: MA715 history=3 round=6 slot=0 checkpoint=false cpu_us=13341 wall_us=13289 alloc_B=8441176 packs=2 records=12002 pack_bytes=4037827
+    ma715_test.go:82: MA715 history=3 round=6 slot=1 checkpoint=true cpu_us=3650 wall_us=2502 alloc_B=3611104 packs=2 records=12002 pack_bytes=4037827
+    ma715_test.go:82: MA715 history=3 round=6 slot=2 checkpoint=false cpu_us=7215 wall_us=7211 alloc_B=8441176 packs=2 records=12002 pack_bytes=4037827
+--- PASS: TestMA715NamespaceOpen (13.98s)
+    --- PASS: TestMA715NamespaceOpen/history_0 (3.56s)
+    --- PASS: TestMA715NamespaceOpen/history_3 (10.41s)
+PASS
+wall_s=13.983
