@@ -1,0 +1,24 @@
+covmap v1 (shared fixture images) vs v2 (none): union of executed declarations
+v1 4453  v2 4453  only-v1 0  only-v2 0
+only-v1: []
+only-v2: []
+tests whose map grew in v2: 72; shrank: 10
+  TestTier_MoveCrashPoints +88
+  TestPack_CompactCrashPoints +87
+  TestTier_CompactIntoColdCrashPoints +87
+  TestDF33BigDictPublicationKill +8
+  TestAuthorityMultiBasePortfolioEconomics +5
+  TestDF31OnlinePlacementLifecycle +5
+  TestDF27OnlineOptimizeChurn +4
+  TestP1B_RealKill_AckedObjectsSurviveConcurrentKill +4
+tests whose map shrank in v2 (declarations seen in v1 only):
+  TestAuthorityConcurrentRangedReadsSharedCaches: ['method chunkCacheShard.adapt']
+  TestAuthorityMixedLifecycle: ['method Store.agTailLocked']
+  TestB8CanonicalCrossFormat: ['method chunkCache.repeat']
+  TestDF27OnlineOptimizeChurn: ['func restoreSel']
+  TestDF30WindowedLifecycle: ['func coverPackDict', 'func decodeNativeDict', 'func legacyNativeDict', 'func nativeDictSample', 'func newDictWins', 'func newNativeDict', 'func trainPackDict']
+  TestDF31OffloadCuts: ['func infBuild', 'func infCopy', 'func infDistEntry', 'func infFixed', 'func infLitEntry', 'func infRoom', 'func inflateExact', 'func inflateInto', 'func pdCanon', 'method coldCarry.decodeCarried', 'method coldCarry.readCarried', 'method infBits.overrun', 'method infBits.refill', 'method infBits.sym', 'method infBits.take', 'method pdBits.flush', 'method pdBits.put', 'method pdBits.reset', 'var infPool']
+  TestDF37RotateActiveSegmentPlacesHistory: ['func parseSegName']
+  TestFB01SharedOpenDuringWrites: ['method Store.refreshSharedFormat']
+  TestP4_RealKill_DeferredBuildsNeverHurtAcknowledgedData: ['func fileDictFunc', 'func sameLocatorRecord', 'method Store.addPack', 'method Store.addPackFromFile', 'method packFile.Read']
+  TestRepLifecycleChain: ['func coverPackDict', 'func legacyNativeDict', 'func lenPriceTable', 'func lzrcCommon', 'func lzrcH3', 'func lzrcH4', 'func lzrcLitState', 'func lzrcMatchState', 'func lzrcRepState', 'func lzrcShortState', 'func lzrcSlot', 'func lzrcWorthTrying', 'func nativeDictSample', 'func newLZRCEncoder', 'func newNativeDict', 'func rcPrice', 'func rcPrice0', 'func rcPrice1', 'func rcReversePrice', 'func rcTreePrice', 'func rcTreePrices', 'func selectNativeDict', 'func selectNativeDictKeep', 'func stageNativeDict', 'func trainPackDict', 'method coldCarry.keepDict', 'method coldCarry.transport', 'method lzrcEncoder.distPrice', 'method lzrcEncoder.emit', 'method lzrcEncoder.encodeBlock', 'method lzrcEncoder.encodeLit', 'method lzrcEncoder.find', 'method lzrcEncoder.headPos', 'method lzrcEncoder.insert', 'method lzrcEncoder.litPrice', 'method lzrcEncoder.parse', 'method lzrcEncoder.repLen', 'method lzrcEncoder.repSelPrice', 'method lzrcEncoder.reset', 'method lzrcEncoder.restore', 'method lzrcEncoder.setDict', 'method lzrcEncoder.updatePrices', 'method lzrcModel.reset', 'method packCompressor.encodeNative', 'method rcEnc.bit', 'method rcEnc.finish', 'method rcEnc.length', 'method rcEnc.reset', 'method rcEnc.reverse', 'method rcEnc.shiftLow', 'method rcEnc.tree']

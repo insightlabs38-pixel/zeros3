@@ -43,5 +43,10 @@
   "covmap_change": "t1run -cover no longer shares fixture images across processes (a test reusing another process's image did not cover the code that built it); the covmap is rebuilt (v2) and used by C1. Generation already happened with v1: its candidate set is the union of executed functions; v1 and v2 unions are compared and reported",
   "mutant_normalization": "after applying a mutant, its tree regenerates rgProducerSums/rgProducerSource (ZEROS3_PRODUCER_UPDATE=1 TestDF45ProducerIdentity), as a developer's commit must; without it every edit is 'detected' by the stale-table check whatever it does. Applied to both suites alike",
   "dev_status": "F24 M2 ran before this amendment (C1 detected, 16 failures); M3-M5 were stopped and rerun under the amended procedure"
+ },
+ "amendment_2": {
+  "registered": "2026-12-10T07:08Z, before any holdout mutant was run",
+  "found_on": "comparing covmap v1 and v2 (raw/holdout/covmap-v1-v2.txt): identical union of executed declarations (4453), so the generation candidate set is unchanged; 72 tests grew in v2 (fixture images now built in their own process, up to +88 declarations), 10 tests shrank (declarations seen in v1 only: batch-mate unions or coverage that varies from run to run)",
+  "change": "C1 uses the per-test union of v1 and v2 (covmap sha256 edf46687...): coverage that varies between runs is absorbed by more runs, never by fewer. One more run per qualified commit is the price; README reports it"
  }
 }
