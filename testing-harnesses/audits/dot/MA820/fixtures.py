@@ -18,7 +18,7 @@ for name in ('libarchive','git'):
     off=(v*991)%(len(payload)-16)
     p=payload[:off]+f'/* version {i:02d}-{v:02d} */'.encode()+payload[off+16:]
     dig=hashlib.sha1(b'blob '+str(len(p)).encode()+b'\0'+p).hexdigest()
-    want.append(f'{dig} dirs/{i:03d}/version-{v:02d}.{e.name.rsplit(".",1)[-1]}\n')
+    want.append(f'{dig} dirs/{i:03d}/stable.{e.name.rsplit(".",1)[-1]}\n')
     blobs.write(f'blob\ndata {len(p)}\n'.encode()+p+b'\n')
   blobs.write(b'done\n')
  subprocess.run(['git','-C',repo,'fast-import','--quiet','--done'],input=blobs.getvalue(),check=True)

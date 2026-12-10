@@ -5,9 +5,9 @@ import (
 	"os"
 
 	"runtime"
- "runtime/pprof"
- "strconv"
+	"runtime/pprof"
 	"slices"
+	"strconv"
 	"syscall"
 	"testing"
 	"time"
@@ -90,9 +90,15 @@ func TestMA823NativeSetup(t *testing.T) {
 						if check {
 							repSourceObserver = func(st repReadStats, tr repCodecTrace) { traces = append(traces, tr); stats = append(stats, st) }
 						}
-						if check{ma823Trace=nil;ma823Observe=true}
-      b, e := seekRead(t, l.s, root, p.off, p.n)
-      if check{ma823Observe=false;t.Logf("INTERVAL lane=%s mode=%d item=%d %v",lane,ma823Mode,j,ma823Trace)}
+						if check {
+							ma823Trace = nil
+							ma823Observe = true
+						}
+						b, e := seekRead(t, l.s, root, p.off, p.n)
+						if check {
+							ma823Observe = false
+							t.Logf("INTERVAL lane=%s mode=%d item=%d %v", lane, ma823Mode, j, ma823Trace)
+						}
 						repSourceObserver = nil
 						mustOK(t, e)
 						if !bytes.Equal(b, data[p.off:p.off+p.n]) {
@@ -125,7 +131,7 @@ func TestMA823NativeSetup(t *testing.T) {
 				}
 				for r := range 7 {
 					for j := range 4 {
-						m := (j+r)%4
+						m := (j + r) % 4
 						ma823Mode = m
 						runtime.GC()
 						var a, b runtime.MemStats
@@ -145,27 +151,51 @@ func TestMA823NativeSetup(t *testing.T) {
 	}
 }
 
-func TestMA823FixedEarlyProfile(t *testing.T){
- loc:=os.Getenv("MA823_PROFILE_PATH");if loc==""{t.Skip("profile invocation only")}
- mo,e:=strconv.Atoi(os.Getenv("MA823_PROFILE_MODE"));mustOK(t,e)
- name:="reach.l19.zst"
- dat,e:=os.ReadFile("testing-harnesses/testdata/b2-seek/"+name);mustOK(t,e)
- l:=newAuthLab(t);l.put(name,dat);root,_:=reachRoot(t,l,name);z:=seekOf(t,l.s,root).(*zsSeek)
- var positions []int64
- for _,g:=range z.segs {
-  if g.block>=0 && z.s.Frames[g.frame].Blocks[g.block].Model{
-   positions=append(positions,g.off)
-   if len(positions)==2{break}
-  }
- }
- if len(positions)!=2{t.Fatal("profile requires two modeled starts")}
- ma823Mode=mo
- one:=func(){for _,off:=range positions{n:=min(int64(4096),int64(len(dat))-off);got,e:=seekRead(t,l.s,root,off,n);mustOK(t,e);if !bytes.Equal(got,dat[off:off+n]){t.Fatal("profile proof bytes")}}}
- one()
- f,e:=os.Create(loc);mustOK(t,e)
- defer f.Close()
- mustOK(t,pprof.StartCPUProfile(f))
- defer pprof.StopCPUProfile()
- for range 120{one()}
- ma823Mode=0
+func TestMA823FixedEarlyProfile(t *testing.T) {
+	loc := os.Getenv("MA823_PROFILE_PATH")
+	if loc == "" {
+		t.Skip("profile invocation only")
+	}
+	mo, e := strconv.Atoi(os.Getenv("MA823_PROFILE_MODE"))
+	mustOK(t, e)
+	name := "reach.l19.zst"
+	dat, e := os.ReadFile("testing-harnesses/testdata/b2-seek/" + name)
+	mustOK(t, e)
+	l := newAuthLab(t)
+	l.put(name, dat)
+	root, _ := reachRoot(t, l, name)
+	z := seekOf(t, l.s, root).(*zsSeek)
+	var positions []int64
+	for _, g := range z.segs {
+		if g.block >= 0 && z.s.Frames[g.frame].Blocks[g.block].Model {
+			positions = append(positions, g.off)
+			if len(positions) == 2 {
+				break
+			}
+		}
+	}
+	if len(positions) != 2 {
+		t.Fatal("profile requires two modeled starts")
+	}
+	ma823Mode = mo
+	one := func() {
+		for _, off := range positions {
+			n := min(int64(4096), int64(len(dat))-off)
+			got, e := seekRead(t, l.s, root, off, n)
+			mustOK(t, e)
+			if !bytes.Equal(got, dat[off:off+n]) {
+				t.Fatal("profile proof bytes")
+			}
+		}
+	}
+	one()
+	f, e := os.Create(loc)
+	mustOK(t, e)
+	defer f.Close()
+	mustOK(t, pprof.StartCPUProfile(f))
+	defer pprof.StopCPUProfile()
+	for range 120 {
+		one()
+	}
+	ma823Mode = 0
 }

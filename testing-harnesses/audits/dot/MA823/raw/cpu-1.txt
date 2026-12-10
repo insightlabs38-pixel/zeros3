@@ -1,0 +1,28 @@
+File: screen.test
+Build ID: 8fd8dec2f0de861a54b2484c391286ccbbe42e8b
+Type: cpu
+Time: 2026-12-09 22:41:00 EST
+Duration: 997.16ms, Total samples = 1.48s (148.42%)
+Showing nodes accounting for 1.45s, 97.97% of 1.48s total
+Showing top 20 nodes out of 115
+      flat  flat%   sum%        cum   cum%
+     0.73s 49.32% 49.32%      0.73s 49.32%  runtime.memclrNoHeapPointers
+     0.16s 10.81% 60.14%      0.16s 10.81%  runtime.procyieldAsm
+     0.13s  8.78% 68.92%      0.15s 10.14%  zeros3.(*repZSmatchModel).advance
+     0.11s  7.43% 76.35%      0.11s  7.43%  runtime.tgkill
+     0.06s  4.05% 80.41%      0.06s  4.05%  runtime.madvise
+     0.05s  3.38% 83.78%      0.05s  3.38%  runtime.nanotime
+     0.03s  2.03% 85.81%      0.03s  2.03%  runtime.tryDeferToSpanScan
+     0.02s  1.35% 87.16%      0.02s  1.35%  runtime.castogscanstatus
+     0.02s  1.35% 88.51%      0.07s  4.73%  runtime.scanObject
+     0.02s  1.35% 89.86%      0.02s  1.35%  runtime.typePointers.next
+     0.02s  1.35% 91.22%      0.02s  1.35%  zeros3.(*repZSmatchModel).hash (inline)
+     0.02s  1.35% 92.57%      0.02s  1.35%  zeros3.(*repZSmatchModel).walk
+     0.01s  0.68% 93.24%      0.01s  0.68%  runtime.(*lfstack).pop
+     0.01s  0.68% 93.92%      0.01s  0.68%  runtime.(*pageAlloc).find
+     0.01s  0.68% 94.59%      0.01s  0.68%  runtime.(*spanSet).pop
+     0.01s  0.68% 95.27%      0.02s  1.35%  runtime.(*spanSet).push
+     0.01s  0.68% 95.95%      0.01s  0.68%  runtime.findObject
+     0.01s  0.68% 96.62%      0.01s  0.68%  runtime.futex
+     0.01s  0.68% 97.30%      0.01s  0.68%  runtime.markrootSpans
+     0.01s  0.68% 97.97%      0.01s  0.68%  runtime.memmove

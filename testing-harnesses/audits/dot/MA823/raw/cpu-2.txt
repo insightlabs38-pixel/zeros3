@@ -1,0 +1,28 @@
+File: screen.test
+Build ID: 8fd8dec2f0de861a54b2484c391286ccbbe42e8b
+Type: cpu
+Time: 2026-12-09 22:41:01 EST
+Duration: 665.88ms, Total samples = 890ms (133.66%)
+Showing nodes accounting for 840ms, 94.38% of 890ms total
+Showing top 20 nodes out of 144
+      flat  flat%   sum%        cum   cum%
+     350ms 39.33% 39.33%      350ms 39.33%  runtime.memclrNoHeapPointers
+     120ms 13.48% 52.81%      130ms 14.61%  zeros3.(*repZSmatchModel).advance
+      50ms  5.62% 58.43%       50ms  5.62%  runtime.tgkill
+      40ms  4.49% 62.92%       40ms  4.49%  crypto/internal/fips140/sha256.blockSHANI
+      40ms  4.49% 67.42%       40ms  4.49%  runtime.futex
+      40ms  4.49% 71.91%       40ms  4.49%  runtime.madvise
+      20ms  2.25% 74.16%       20ms  2.25%  runtime.osyield
+      20ms  2.25% 76.40%       20ms  2.25%  runtime.procyieldAsm
+      20ms  2.25% 78.65%       70ms  7.87%  runtime.scanObject
+      20ms  2.25% 80.90%       40ms  4.49%  runtime.typePointers.next
+      20ms  2.25% 83.15%       20ms  2.25%  runtime.typePointers.nextFast (inline)
+      20ms  2.25% 85.39%       20ms  2.25%  zeros3.(*repZSfseTable).initEnc.func1
+      10ms  1.12% 86.52%       10ms  1.12%  runtime.(*spanSet).push
+      10ms  1.12% 87.64%       10ms  1.12%  runtime.findObject
+      10ms  1.12% 88.76%       10ms  1.12%  runtime.findfunc
+      10ms  1.12% 89.89%       30ms  3.37%  runtime.forEachPInternal
+      10ms  1.12% 91.01%       10ms  1.12%  runtime.step
+      10ms  1.12% 92.13%       10ms  1.12%  runtime.stkbucket
+      10ms  1.12% 93.26%       10ms  1.12%  runtime.tryDeferToSpanScan
+      10ms  1.12% 94.38%       30ms  3.37%  sort.insertionSort_func

@@ -1,0 +1,28 @@
+File: screen.test
+Build ID: 8fd8dec2f0de861a54b2484c391286ccbbe42e8b
+Type: cpu
+Time: 2026-12-09 22:40:53 EST
+Duration: 1.20s, Total samples = 1.46s (121.40%)
+Showing nodes accounting for 1.32s, 90.41% of 1.46s total
+Showing top 20 nodes out of 185
+      flat  flat%   sum%        cum   cum%
+     0.57s 39.04% 39.04%      0.57s 39.04%  runtime.memclrNoHeapPointers
+     0.35s 23.97% 63.01%      0.35s 23.97%  zeros3.(*repZSmatchModel).advance
+     0.07s  4.79% 67.81%      0.07s  4.79%  runtime.madvise
+     0.06s  4.11% 71.92%      0.06s  4.11%  crypto/internal/fips140/sha256.blockSHANI
+     0.05s  3.42% 75.34%      0.07s  4.79%  runtime.tryDeferToSpanScan
+     0.03s  2.05% 77.40%      0.03s  2.05%  runtime.tgkill
+     0.03s  2.05% 79.45%      0.03s  2.05%  zeros3.(*repZSrevWriter).write
+     0.02s  1.37% 80.82%      0.02s  1.37%  runtime.futex
+     0.02s  1.37% 82.19%      0.02s  1.37%  runtime.heapArenaOf (inline)
+     0.02s  1.37% 83.56%      0.02s  1.37%  runtime.memmove
+     0.01s  0.68% 84.25%      0.01s  0.68%  bufio.(*Reader).ReadByte
+     0.01s  0.68% 84.93%      0.01s  0.68%  cmpbody
+     0.01s  0.68% 85.62%      0.01s  0.68%  internal/runtime/atomic.(*UnsafePointer).Load
+     0.01s  0.68% 86.30%      0.01s  0.68%  internal/runtime/gc/scan.scanSpanPackedAVX512
+     0.01s  0.68% 86.99%      0.01s  0.68%  internal/runtime/syscall/linux.Syscall6
+     0.01s  0.68% 87.67%      0.01s  0.68%  runtime.(*gcControllerState).markWorkerStop
+     0.01s  0.68% 88.36%      0.01s  0.68%  runtime.(*mcache).releaseAll
+     0.01s  0.68% 89.04%      0.01s  0.68%  runtime.(*pageAlloc).alloc
+     0.01s  0.68% 89.73%      0.01s  0.68%  runtime.(*pageBits).clearRange
+     0.01s  0.68% 90.41%      0.01s  0.68%  runtime.(*spanSet).pop
