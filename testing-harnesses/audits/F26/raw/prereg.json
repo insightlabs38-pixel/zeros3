@@ -55,5 +55,12 @@
   "change": "a changed struct's field names propagate only to declarations that use them as a selector (x.f) or composite-literal key (T{f: v}); type, var and const names still propagate through identifiers. Unit test TestImpactFieldPropagation",
   "known_coarseness": "the test-code closure is still by name: a changed test helper or a field name shared with a test type's selector can select every test (DF64 still selects all: 'test code changed'). Coverage alone puts DF64 at 2321 tests / 90% of CPU because it changed the descriptor cache and read path every test executes"
  },
- "holdout_frozen": "commit 85f2a3620, 2026-12-10T06:36:25Z (raw/holdout/)"
+ "holdout_frozen": "commit 85f2a3620, 2026-12-10T06:36:25Z (raw/holdout/)",
+ "amendment_4": {
+  "registered": "in the commit that adds this entry, during dev mutant F24M3 and before any holdout mutant was run (no holdout outcome exists)",
+  "found_on": "development set: F24M3 makes journal tests hang; each hung process waits the 30 min per-process timeout and t1run reruns the rest of a timed-out batch, so one mutant ran 72 min with more hung batches pending",
+  "rule": "a C1 or complement run that has passed CAP=2700 s of wall and has already recorded a FAIL or TIMEOUT line is interrupted (SIGTERM, t1run writes its evidence). The detection stands: a strict incumbent run is a superset and fails on the same test. Tests the interruption canceled or never started are not counted as detections. Cost for such a run is a lower bound and marked capped=1 in result.tsv; the incumbent's cost on that mutant would also be dominated by the same 30 min timeouts",
+  "unchanged": "selection logic, covmap, generator, mutants, test timeout (30m), strict gate, claim rule. A run with no failure is never interrupted",
+  "dev_F24M3": "interrupted by hand at the time of this commit for the same reason (dev only, not part of any claim)"
+ }
 }

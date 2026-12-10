@@ -29,23 +29,37 @@ fi
 	-out "$out/c1.txt" -json "$out/impact.json" > /dev/null
 nsel=$(grep -c . "$out/c1.txt" || true)
 run() { # run LIST TAG
-	if [ ! -s "$1" ]; then echo "0 0 0 0"; return; fi
-	(cd "$work" && "$T1RUN" -mode normal -strict -root "$work" -cache "$CACHE" -tests "$1" -evidence "$out/$2-ev.json" \
-		-summary "$out/$2.tsv" > "$out/$2.log" 2>&1)
-	python3 -I - "$out/$2-ev.json" <<'EOF'
+	if [ ! -s "$1" ]; then echo "0 0 0 - 0"; return; fi
+	(cd "$work" && exec "$T1RUN" -mode normal -strict -root "$work" -cache "$CACHE" -tests "$1" -evidence "$out/$2-ev.json" \
+		-summary "$out/$2.tsv" > "$out/$2.log" 2>&1) &
+	local pid=$! t0=$SECONDS capped=0
+	# amendment 4 (raw/prereg.json): a run past CAP seconds that has already failed or timed out a test is
+	# interrupted; the detection stands, its cost is a lower bound (capped=1)
+	while kill -0 $pid 2>/dev/null; do
+		sleep 20
+		if [ $capped = 0 ] && [ $((SECONDS - t0)) -ge "${CAP:-2700}" ] && grep -qE '^(FAIL|TIMEOUT)[[:space:]]' "$out/$2.log"; then
+			kill -TERM $pid; capped=1
+		fi
+	done
+	wait $pid
+	python3 -I - "$out/$2-ev.json" $capped <<'EOF'
 import json,sys
 ev=json.load(open(sys.argv[1]))
-fails=sorted(set(ev.get('failed') or []))
-print(len(fails), round(ev.get('process_cpu_seconds',0)), round(ev.get('wall_seconds',0)), ",".join(fails[:5]) or "-")
+fails=set(ev.get('failed') or [])
+if sys.argv[2] == '1':  # interrupted by the cap: tests it canceled or never started are not detections
+    cut={r['test'] for r in ev.get('results') or [] if r.get('status') in ('canceled','notrun')}
+    fails-=cut
+fails=sorted(fails)
+print(len(fails), round(ev.get('process_cpu_seconds',0)), round(ev.get('wall_seconds',0)), ",".join(fails[:5]) or "-", sys.argv[2])
 EOF
 }
-read c1f c1cpu c1wall c1which < <(run "$out/c1.txt" c1)
-compf=- compcpu=0 compwall=0 compwhich=-
+read c1f c1cpu c1wall c1which c1cap < <(run "$out/c1.txt" c1)
+compf=- compcpu=0 compwall=0 compwhich=- compcap=0
 if [ "$c1f" = 0 ]; then
 	comm -23 <(sort "$TESTS") <(sort "$out/c1.txt") > "$out/complement.txt"
-	read compf compcpu compwall compwhich < <(run "$out/complement.txt" comp)
+	read compf compcpu compwall compwhich compcap < <(run "$out/complement.txt" comp)
 fi
 verdict=UNDETECTED
 if [ "$c1f" != 0 ]; then verdict=BOTH; elif [ "$compf" != - ] && [ "$compf" != 0 ]; then verdict=C1_MISS; fi
-echo -e "$name\t$verdict\tc1_selected=$nsel\tc1_fail=$c1f\tc1_cpu=$c1cpu\tc1_wall=$c1wall\tc1_fails=$c1which\tcomp_fail=$compf\tcomp_cpu=$compcpu\tcomp_wall=$compwall\tcomp_fails=$compwhich" > "$out/result.tsv"
+echo -e "$name\t$verdict\tc1_selected=$nsel\tc1_fail=$c1f\tc1_cpu=$c1cpu\tc1_wall=$c1wall\tc1_fails=$c1which\tc1_capped=$c1cap\tcomp_fail=$compf\tcomp_cpu=$compcpu\tcomp_wall=$compwall\tcomp_fails=$compwhich\tcomp_capped=$compcap" > "$out/result.tsv"
 cat "$out/result.tsv"
