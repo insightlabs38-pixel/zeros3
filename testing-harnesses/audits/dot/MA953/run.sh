@@ -16,7 +16,7 @@ for arm in minimal full;do
  cp ma879/pristine/{go.mod,zeros3.go} ma953/"$arm"/
  cp ma953/ma953_test.go ma953/"$arm"/
  if [ "$arm" = full ];then cp ma879/pristine/*_test.go ma953/"$arm"/;fi
- (cd ma953/"$arm";/usr/bin/time -f 'wall=%e user=%U sys=%S maxrss_kib=%M' go test -c -o "../$arm.test")>"ma953/raw/$arm.build.log" 2>&1
+ (cd ma953/"$arm";python3 ../measure.py go test -c -o "../$arm.test")>"ma953/raw/$arm.build.log" 2>&1
  (cd ma953/"$arm";"../$arm.test" -test.v -test.run '^TestMA953NativeGitDigest$' -test.short)>"ma953/raw/$arm.test.log" 2>&1
  printf 'arm=%s artifact=%s testfiles=%s stagedtestbytes=%s\n' "$arm" "$(stat -c %s "ma953/$arm.test")" "$(find "ma953/$arm" -maxdepth 1 -name '*_test.go'|wc -l)" "$(find "ma953/$arm" -maxdepth 1 -name '*_test.go' -printf '%s\n'|awk '{n+=$1} END{print n}')" >"ma953/raw/$arm.cost.pending"
  grep 'MA953 name=' "ma953/raw/$arm.test.log" |sed -E 's/^.*MA953 name=/MA953 name=/' >"ma953/raw/$arm.proof.txt"
