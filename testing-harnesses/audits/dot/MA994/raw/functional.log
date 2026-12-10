@@ -1,0 +1,20 @@
+=== RUN   TestMA994ExecutableReplay
+=== RUN   TestMA994ExecutableReplay/go-linux
+    ma994_test.go:75: MA994 units fixture=go-linux n=20751 canonical=84f8d0aedaec45c8069dcaeacc9ec30a8e9a62c37c2bcc4e474af5940357b89f
+=== RUN   TestMA994ExecutableReplay/gofmt-windows.exe
+    ma994_test.go:75: MA994 units fixture=gofmt-windows.exe n=4546 canonical=69f85dc85d827984bfb12a220ba382ac9a2a165f2181427bd9ac5c3548a82f13
+--- PASS: TestMA994ExecutableReplay (7.51s)
+    --- PASS: TestMA994ExecutableReplay/go-linux (5.13s)
+    --- PASS: TestMA994ExecutableReplay/gofmt-windows.exe (2.38s)
+=== RUN   TestB9ExeNormalizeExact
+    zeros3_b9_test.go:760: go build unavailable: exit status 1 error obtaining VCS status: exit status 128
+        	Use -buildvcs=false to disable VCS stamping.
+--- SKIP: TestB9ExeNormalizeExact (0.02s)
+=== RUN   TestB9ExeRepresentation
+    zeros3_b9_test.go:893: go build unavailable: exit status 1 error obtaining VCS status: exit status 128
+        	Use -buildvcs=false to disable VCS stamping.
+--- SKIP: TestB9ExeRepresentation (0.02s)
+=== RUN   TestB9ExeRestoreEdges
+--- PASS: TestB9ExeRestoreEdges (0.00s)
+PASS
+ok  	zeros3	8.584s

@@ -1,0 +1,8 @@
+trace=link-linux units=7873 queries=140672 hit=80646 pointer=12845 crc32=35afdc91
+trace=asm-windows.exe units=5871 queries=115760 hit=55526 pointer=3389 crc32=bcf7dee0
+asm-windows.exe build | arm=0 ns=135822 ratio=1.000 B=147824 B_rel=1.000 | arm=1 ns=482734 ratio=3.177 B=54016 B_rel=0.365 | arm=2 ns=42934 ratio=0.282 B=65584 B_rel=0.444 
+asm-windows.exe lookup0 | arm=0 ns=8791636 ratio=1.000 | arm=1 ns=6580326 ratio=0.698 | arm=2 ns=8941968 ratio=1.032 
+asm-windows.exe lookup1 | arm=0 ns=10388745 ratio=1.000 | arm=1 ns=9207061 ratio=0.866 | arm=2 ns=9813772 ratio=0.938 
+link-linux build | arm=0 ns=213326 ratio=1.000 B=295600 B_rel=1.000 | arm=1 ns=637566 ratio=3.278 B=70400 B_rel=0.238 | arm=2 ns=56689 ratio=0.251 B=81968 B_rel=0.277 
+link-linux lookup0 | arm=0 ns=9669184 ratio=1.000 | arm=1 ns=9019552 ratio=0.905 | arm=2 ns=10773300 ratio=1.102 
+link-linux lookup1 | arm=0 ns=10715969 ratio=1.000 | arm=1 ns=11475918 ratio=1.082 | arm=2 ns=11858920 ratio=1.112 
