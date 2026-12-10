@@ -1,0 +1,172 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -104771,19 +104771,74 @@
+ 		s int64
+ 	}
+ 	top := func(m map[int32]int64, k int) []int32 {
+-		var all []sc
++		order := func(a, b sc) int { return cmp.Or(cmp.Compare(b.s, a.s), cmp.Compare(a.u, b.u)) }
++		if k < 1 || len(m) < 128 || len(m)/2 <= k {
++			var all []sc
++			for u, s := range m {
++				if ok(u) {
++					all = append(all, sc{u, s})
++				}
++			}
++			slices.SortFunc(all, order)
++			var out []int32
++			for _, c := range all[:min(len(all), k)] {
++				out = append(out, c.u)
++			}
++			return out
++		}
++		// Root is the worst retained candidate by the same total order.
++		var buf [32]sc
++		all := buf[:0]
++		if k > len(buf) {
++			all = make([]sc, 0, k)
++		}
++		down := func(i int) {
++			for {
++				left := 2*i + 1
++				if left >= len(all) {
++					return
++				}
++				if right := left + 1; right < len(all) && order(all[right], all[left]) > 0 {
++					left = right
++				}
++				if order(all[i], all[left]) >= 0 {
++					return
++				}
++				all[i], all[left] = all[left], all[i]
++				i = left
++			}
++		}
+ 		for u, s := range m {
+-			if ok(u) {
+-				all = append(all, sc{u, s})
++			if !ok(u) {
++				continue
++			}
++			a := sc{u, s}
++			if len(all) < k {
++				all = append(all, a)
++				for i := len(all) - 1; i > 0; {
++					j := (i - 1) >> 1
++					if order(all[j], all[i]) >= 0 {
++						break
++					}
++					all[i], all[j] = all[j], all[i]
++					i = j
++				}
++			} else if order(a, all[0]) < 0 {
++				all[0] = a
++				down(0)
+ 			}
+ 		}
+-		slices.SortFunc(all, func(a, b sc) int { return cmp.Or(cmp.Compare(b.s, a.s), cmp.Compare(a.u, b.u)) })
+-		var out []int32
+-		for _, c := range all[:min(len(all), k)] {
+-			out = append(out, c.u)
++		slices.SortFunc(all, order)
++		if len(all) == 0 {
++			return nil
++		}
++		out := make([]int32, len(all))
++		for i, c := range all {
++			out[i] = c.u
+ 		}
+ 		return out
+ 	}
++
+ 	short := top(rare, x.p.Short)
+ 	short = append(short, top(common, max(2, x.p.Short/6))...)
+ 	for _, u := range extra {
+@@ -104794,20 +104849,78 @@
+ 	slices.Sort(short)
+ 	short = slices.Compact(short)
+ 	var out []rsCand
+-	for _, u := range short {
+-		l := max(lt, x.lvl[u])
+-		c := rsCand{u: u, bits: make([]uint64, (len(tf)+63)/64), w: int64(1) << l, lvl: l, share: share}
++	// Candidate-centric binary search is preferable for ubiquitous postings.
++	// Only invert when the short lists avoid at least half of the lookups.
++	invert := false
++	if len(short) >= 8 && len(tf) >= 64 {
++		avoided := 0
++		for _, ps := range pl {
++			avoided += max(0, len(short)-2*len(ps))
++		}
++		invert = avoided >= len(short)*len(tf)/2
++	}
++	if !invert {
++
++		for _, u := range short {
++			l := max(lt, x.lvl[u])
++			c := rsCand{u: u, bits: make([]uint64, (len(tf)+63)/64), w: int64(1) << l, lvl: l, share: share}
++			for i, f := range tf {
++				if f.lvl >= l && rsHolds(pl[i], u) {
++					c.bits[i/64] |= 1 << (i % 64)
++					c.cov += c.weight(i)
++				}
++			}
++			c.cov = min(c.cov, size)
++			if c.cov > 0 {
++				out = append(out, c)
++			}
++		}
++	} else {
++		out = make([]rsCand, len(short))
++		words := (len(tf) + 63) / 64
++		for i, u := range short {
++			l := max(lt, x.lvl[u])
++			out[i] = rsCand{u: u, w: int64(1) << l, lvl: l, share: share}
++		}
++		set := func(i, j int) {
++			c := &out[j]
++			if c.bits == nil {
++				c.bits = make([]uint64, words)
++			}
++			c.bits[i/64] |= 1 << (i % 64)
++			c.cov += c.weight(i)
++		}
+ 		for i, f := range tf {
+-			if f.lvl >= l && rsHolds(pl[i], u) {
+-				c.bits[i/64] |= 1 << (i % 64)
+-				c.cov += c.weight(i)
++			ps := pl[i]
++			if len(ps) < (len(short)+1)/2 {
++				var prev int32 = -1
++				for _, u := range ps {
++					if u == prev {
++						continue
++					}
++					prev = u
++					if j, ok := slices.BinarySearch(short, u); ok && f.lvl >= out[j].lvl {
++						set(i, j)
++					}
++				}
++			} else {
++				for j := range out {
++					c := &out[j]
++					if f.lvl >= c.lvl && rsHolds(ps, c.u) {
++						set(i, j)
++					}
++				}
+ 			}
+ 		}
+-		c.cov = min(c.cov, size)
+-		if c.cov > 0 {
+-			out = append(out, c)
++		for i := range out {
++			out[i].cov = min(size, out[i].cov)
++		}
++		out = slices.DeleteFunc(out, func(c rsCand) bool { return c.cov <= 0 })
++		if len(out) == 0 {
++			return nil
+ 		}
+ 	}
++
+ 	slices.SortFunc(out, func(a, b rsCand) int { return cmp.Or(cmp.Compare(b.cov, a.cov), cmp.Compare(a.u, b.u)) })
+ 	return out
+ }

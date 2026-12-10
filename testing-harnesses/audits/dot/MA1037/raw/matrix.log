@@ -1,0 +1,99 @@
+=== RUN   TestMA1037Exact
+--- PASS: TestMA1037Exact (2.65s)
+=== RUN   TestMA1037Memory
+    receipt_test.go:174: MA1037 cohort=git work=1 mode=-1 ns=159115853 bytes=65866520 allocs=1942 peak_delta=48578936 table=16777216 anchors=497196 reads=50332353
+    receipt_test.go:174: MA1037 cohort=git work=1 mode=0 ns=162487391 bytes=19156680 allocs=59 peak_delta=19156680 table=16777216 anchors=497196 reads=50332353
+    receipt_test.go:174: MA1037 cohort=git work=1 mode=1 ns=180705217 bytes=18768264 allocs=58 peak_delta=18768264 table=16777216 anchors=497196 reads=50332353
+    receipt_test.go:174: MA1037 cohort=git work=1 mode=3 ns=176233902 bytes=18768200 allocs=57 peak_delta=18768200 table=16777216 anchors=497196 reads=50332353
+    receipt_test.go:174: MA1037 cohort=git work=1 mode=-1 ns=161338346 bytes=65866488 allocs=1941 peak_delta=48508560 table=16777216 anchors=497196 reads=50332353
+    receipt_test.go:174: MA1037 cohort=git work=4 mode=-1 ns=114285335 bytes=69037272 allocs=1947 peak_delta=54288112 table=16777216 anchors=497196 reads=50332353
+    receipt_test.go:174: MA1037 cohort=git work=4 mode=0 ns=88590086 bytes=26292616 allocs=198 peak_delta=26292616 table=16777216 anchors=497196 reads=50332353
+    receipt_test.go:174: MA1037 cohort=git work=4 mode=1 ns=96338268 bytes=24738696 allocs=190 peak_delta=24738696 table=16777216 anchors=497196 reads=50332353
+    receipt_test.go:174: MA1037 cohort=git work=4 mode=3 ns=79846825 bytes=24738696 allocs=190 peak_delta=24738696 table=16777216 anchors=497196 reads=50332353
+    receipt_test.go:174: MA1037 cohort=git work=4 mode=-1 ns=117469942 bytes=69037272 allocs=1947 peak_delta=53579632 table=16777216 anchors=497196 reads=50332353
+    receipt_test.go:174: MA1037 cohort=random work=1 mode=-1 ns=346935969 bytes=73353976 allocs=1985 peak_delta=62226376 table=16777216 anchors=786321 reads=50332353
+    receipt_test.go:174: MA1037 cohort=random work=1 mode=0 ns=199926765 bytes=19156680 allocs=59 peak_delta=19156680 table=16777216 anchors=786321 reads=50332353
+    receipt_test.go:174: MA1037 cohort=random work=1 mode=1 ns=166024482 bytes=18768200 allocs=57 peak_delta=18768200 table=16777216 anchors=786321 reads=50332353
+    receipt_test.go:174: MA1037 cohort=random work=1 mode=3 ns=162809793 bytes=18768200 allocs=57 peak_delta=18768200 table=16777216 anchors=786321 reads=50332353
+    receipt_test.go:174: MA1037 cohort=random work=1 mode=-1 ns=170917515 bytes=73353976 allocs=1985 peak_delta=62225648 table=16777216 anchors=786321 reads=50332353
+    receipt_test.go:174: MA1037 cohort=random work=4 mode=-1 ns=110845568 bytes=76524760 allocs=1991 peak_delta=67725392 table=16777216 anchors=786321 reads=50332353
+    receipt_test.go:174: MA1037 cohort=random work=4 mode=0 ns=113047868 bytes=26292616 allocs=198 peak_delta=26292616 table=16777216 anchors=786321 reads=50332353
+    receipt_test.go:174: MA1037 cohort=random work=4 mode=1 ns=89089676 bytes=24738696 allocs=190 peak_delta=24738696 table=16777216 anchors=786321 reads=50332353
+    receipt_test.go:174: MA1037 cohort=random work=4 mode=3 ns=99389480 bytes=24738696 allocs=190 peak_delta=24738696 table=16777216 anchors=786321 reads=50332353
+    receipt_test.go:174: MA1037 cohort=random work=4 mode=-1 ns=105229073 bytes=76524760 allocs=1991 peak_delta=67949264 table=16777216 anchors=786321 reads=50332353
+--- PASS: TestMA1037Memory (3.62s)
+=== RUN   TestMA1037Exact
+--- PASS: TestMA1037Exact (2.60s)
+=== RUN   TestMA1037Memory
+    receipt_test.go:174: MA1037 cohort=git work=1 mode=-1 ns=196335190 bytes=65866488 allocs=1941 peak_delta=47395432 table=16777216 anchors=497196 reads=50332353
+    receipt_test.go:174: MA1037 cohort=git work=1 mode=0 ns=179837276 bytes=19156680 allocs=59 peak_delta=19156680 table=16777216 anchors=497196 reads=50332353
+    receipt_test.go:174: MA1037 cohort=git work=1 mode=1 ns=168606247 bytes=18768200 allocs=57 peak_delta=18768200 table=16777216 anchors=497196 reads=50332353
+    receipt_test.go:174: MA1037 cohort=git work=1 mode=3 ns=163943775 bytes=18768200 allocs=57 peak_delta=18768200 table=16777216 anchors=497196 reads=50332353
+    receipt_test.go:174: MA1037 cohort=git work=1 mode=-1 ns=162460349 bytes=65866488 allocs=1941 peak_delta=47394736 table=16777216 anchors=497196 reads=50332353
+    receipt_test.go:174: MA1037 cohort=git work=4 mode=-1 ns=114809712 bytes=69037272 allocs=1947 peak_delta=52988560 table=16777216 anchors=497196 reads=50332353
+    receipt_test.go:174: MA1037 cohort=git work=4 mode=0 ns=83596918 bytes=26292728 allocs=199 peak_delta=26292728 table=16777216 anchors=497196 reads=50332353
+    receipt_test.go:174: MA1037 cohort=git work=4 mode=1 ns=84239742 bytes=24739032 allocs=193 peak_delta=24739032 table=16777216 anchors=497196 reads=50332353
+    receipt_test.go:174: MA1037 cohort=git work=4 mode=3 ns=84572230 bytes=24738696 allocs=190 peak_delta=24738696 table=16777216 anchors=497196 reads=50332353
+    receipt_test.go:174: MA1037 cohort=git work=4 mode=-1 ns=98445635 bytes=69037272 allocs=1947 peak_delta=53197440 table=16777216 anchors=497196 reads=50332353
+    receipt_test.go:174: MA1037 cohort=random work=1 mode=-1 ns=162262236 bytes=73353976 allocs=1985 peak_delta=61511128 table=16777216 anchors=786321 reads=50332353
+    receipt_test.go:174: MA1037 cohort=random work=1 mode=0 ns=165190639 bytes=19156792 allocs=60 peak_delta=19156792 table=16777216 anchors=786321 reads=50332353
+    receipt_test.go:174: MA1037 cohort=random work=1 mode=1 ns=166896369 bytes=18768200 allocs=57 peak_delta=18768200 table=16777216 anchors=786321 reads=50332353
+    receipt_test.go:174: MA1037 cohort=random work=1 mode=3 ns=359455392 bytes=18768424 allocs=59 peak_delta=18768424 table=16777216 anchors=786321 reads=50332353
+    receipt_test.go:174: MA1037 cohort=random work=1 mode=-1 ns=168166743 bytes=73353976 allocs=1985 peak_delta=61313568 table=16777216 anchors=786321 reads=50332353
+    receipt_test.go:174: MA1037 cohort=random work=4 mode=-1 ns=109262363 bytes=76524872 allocs=1992 peak_delta=67235408 table=16777216 anchors=786321 reads=50332353
+    receipt_test.go:174: MA1037 cohort=random work=4 mode=0 ns=87247141 bytes=26292952 allocs=201 peak_delta=26292952 table=16777216 anchors=786321 reads=50332353
+    receipt_test.go:174: MA1037 cohort=random work=4 mode=1 ns=84115280 bytes=24738920 allocs=192 peak_delta=24738920 table=16777216 anchors=786321 reads=50332353
+    receipt_test.go:174: MA1037 cohort=random work=4 mode=3 ns=84261762 bytes=24738696 allocs=190 peak_delta=24738696 table=16777216 anchors=786321 reads=50332353
+    receipt_test.go:174: MA1037 cohort=random work=4 mode=-1 ns=99163670 bytes=76524760 allocs=1991 peak_delta=67143072 table=16777216 anchors=786321 reads=50332353
+--- PASS: TestMA1037Memory (3.54s)
+=== RUN   TestMA1037Exact
+--- PASS: TestMA1037Exact (2.45s)
+=== RUN   TestMA1037Memory
+    receipt_test.go:174: MA1037 cohort=git work=1 mode=-1 ns=171088878 bytes=65866488 allocs=1941 peak_delta=48258136 table=16777216 anchors=497196 reads=50332353
+    receipt_test.go:174: MA1037 cohort=git work=1 mode=0 ns=190795597 bytes=19156680 allocs=59 peak_delta=19156680 table=16777216 anchors=497196 reads=50332353
+    receipt_test.go:174: MA1037 cohort=git work=1 mode=1 ns=429439692 bytes=18768200 allocs=57 peak_delta=18768200 table=16777216 anchors=497196 reads=50332353
+    receipt_test.go:174: MA1037 cohort=git work=1 mode=3 ns=182150672 bytes=18768200 allocs=57 peak_delta=18768200 table=16777216 anchors=497196 reads=50332353
+    receipt_test.go:174: MA1037 cohort=git work=1 mode=-1 ns=186200597 bytes=65866488 allocs=1941 peak_delta=48257440 table=16777216 anchors=497196 reads=50332353
+    receipt_test.go:174: MA1037 cohort=git work=4 mode=-1 ns=102521908 bytes=69037272 allocs=1947 peak_delta=53462400 table=16777216 anchors=497196 reads=50332353
+    receipt_test.go:174: MA1037 cohort=git work=4 mode=0 ns=122116021 bytes=26292616 allocs=198 peak_delta=26292616 table=16777216 anchors=497196 reads=50332353
+    receipt_test.go:174: MA1037 cohort=git work=4 mode=1 ns=112321627 bytes=24738920 allocs=192 peak_delta=24738920 table=16777216 anchors=497196 reads=50332353
+    receipt_test.go:174: MA1037 cohort=git work=4 mode=3 ns=93436199 bytes=24738696 allocs=190 peak_delta=24738696 table=16777216 anchors=497196 reads=50332353
+    receipt_test.go:174: MA1037 cohort=git work=4 mode=-1 ns=97630682 bytes=69037272 allocs=1947 peak_delta=52993424 table=16777216 anchors=497196 reads=50332353
+    receipt_test.go:174: MA1037 cohort=random work=1 mode=-1 ns=191294625 bytes=73353976 allocs=1985 peak_delta=61235432 table=16777216 anchors=786321 reads=50332353
+    receipt_test.go:174: MA1037 cohort=random work=1 mode=0 ns=173360483 bytes=19156680 allocs=59 peak_delta=19156680 table=16777216 anchors=786321 reads=50332353
+    receipt_test.go:174: MA1037 cohort=random work=1 mode=1 ns=161879433 bytes=18768200 allocs=57 peak_delta=18768200 table=16777216 anchors=786321 reads=50332353
+    receipt_test.go:174: MA1037 cohort=random work=1 mode=3 ns=173880107 bytes=18768200 allocs=57 peak_delta=18768200 table=16777216 anchors=786321 reads=50332353
+    receipt_test.go:174: MA1037 cohort=random work=1 mode=-1 ns=436819000 bytes=73354024 allocs=1985 peak_delta=61365840 table=16777216 anchors=786321 reads=50332353
+    receipt_test.go:174: MA1037 cohort=random work=4 mode=-1 ns=129483398 bytes=76524984 allocs=1993 peak_delta=67056848 table=16777216 anchors=786321 reads=50332353
+    receipt_test.go:174: MA1037 cohort=random work=4 mode=0 ns=99612175 bytes=26293400 allocs=205 peak_delta=26293400 table=16777216 anchors=786321 reads=50332353
+    receipt_test.go:174: MA1037 cohort=random work=4 mode=1 ns=82800453 bytes=24738696 allocs=190 peak_delta=24738696 table=16777216 anchors=786321 reads=50332353
+    receipt_test.go:174: MA1037 cohort=random work=4 mode=3 ns=90904235 bytes=24738696 allocs=190 peak_delta=24738696 table=16777216 anchors=786321 reads=50332353
+    receipt_test.go:174: MA1037 cohort=random work=4 mode=-1 ns=164260453 bytes=76524760 allocs=1991 peak_delta=67111136 table=16777216 anchors=786321 reads=50332353
+--- PASS: TestMA1037Memory (4.02s)
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1037File
+BenchmarkMA1037File/0-mode-1
+BenchmarkMA1037File/0-mode-1-2         	       2	  71053772 ns/op	 383.69 MB/s	39062192 B/op	    1060 allocs/op
+BenchmarkMA1037File/0-mode-1-2         	       2	  66700486 ns/op	 408.74 MB/s	39062192 B/op	    1060 allocs/op
+BenchmarkMA1037File/0-mode-1-2         	       2	  73943764 ns/op	 368.70 MB/s	39062192 B/op	    1060 allocs/op
+BenchmarkMA1037File/1-mode0
+BenchmarkMA1037File/1-mode0-2          	       2	  67447244 ns/op	 404.21 MB/s	17559424 B/op	     189 allocs/op
+BenchmarkMA1037File/1-mode0-2          	       3	  51654259 ns/op	 527.80 MB/s	17559424 B/op	     189 allocs/op
+BenchmarkMA1037File/1-mode0-2          	       2	  77735718 ns/op	 350.71 MB/s	17559592 B/op	     190 allocs/op
+BenchmarkMA1037File/2-mode1
+BenchmarkMA1037File/2-mode1-2          	       3	  47401964 ns/op	 575.14 MB/s	16177685 B/op	     183 allocs/op
+BenchmarkMA1037File/2-mode1-2          	       2	 101224066 ns/op	 269.33 MB/s	16177648 B/op	     183 allocs/op
+BenchmarkMA1037File/2-mode1-2          	       3	  59749134 ns/op	 456.29 MB/s	16177536 B/op	     182 allocs/op
+BenchmarkMA1037File/3-mode3
+BenchmarkMA1037File/3-mode3-2          	       3	  49245438 ns/op	 553.61 MB/s	16177685 B/op	     183 allocs/op
+BenchmarkMA1037File/3-mode3-2          	       3	  51080301 ns/op	 533.73 MB/s	16177610 B/op	     182 allocs/op
+BenchmarkMA1037File/3-mode3-2          	       3	  45628239 ns/op	 597.50 MB/s	16177610 B/op	     182 allocs/op
+BenchmarkMA1037File/4-mode-1
+BenchmarkMA1037File/4-mode-1-2         	       3	  56385872 ns/op	 483.51 MB/s	39062192 B/op	    1060 allocs/op
+BenchmarkMA1037File/4-mode-1-2         	       3	  54849698 ns/op	 497.05 MB/s	39062192 B/op	    1060 allocs/op
+BenchmarkMA1037File/4-mode-1-2         	       3	  56481688 ns/op	 482.69 MB/s	39062192 B/op	    1060 allocs/op
+PASS
+ok  	zeros3	21.426s

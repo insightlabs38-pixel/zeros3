@@ -1,0 +1,3 @@
+# MA1037: bounded ordered anchor streaming
+
+Windowed index construction retains all chunk anchors before inserting any. Try deterministic concurrent streaming with per-worker reusable buffers and a strict bound on ready-but-uninserted chunks. Test 32-bit local positions and pre-rotated default rolling hash independently. Keep complete known/unknown digest and returned read counts, exact table occupancy/order/ops/bytes, and well-defined early cancellation for normal I/O failures. Compare next to unmodified A/A on in-memory and file-backed real corpus; no recommendation from a synthetic peak alone.

@@ -1,0 +1,40 @@
+=== RUN   TestMA1036NativeRegion
+    ma1036_test.go:106: MA1036 fixture=libarchive.tar.gz round=0 arm=0 apply=false ranks=16 gated=0 bytes=233491600 allocs=432061 ns=816991749 hash=933072e9fe3a8622f35a6e93d80c4d219a017328ddf64d5e51ea36d7de160426
+    ma1036_test.go:106: MA1036 fixture=libarchive.tar.gz round=0 arm=0 apply=true ranks=16 gated=0 bytes=84191176 allocs=25179 ns=260391267 hash=43453d64dbc7cb69ef53df5d75c251c3a9a350906416fa2037e3fc5bf9bd278e
+    ma1036_test.go:106: MA1036 fixture=libarchive.tar.gz round=0 arm=1 apply=false ranks=16 gated=1 bytes=208192168 allocs=32946 ns=344222490 hash=933072e9fe3a8622f35a6e93d80c4d219a017328ddf64d5e51ea36d7de160426
+    ma1036_test.go:106: MA1036 fixture=libarchive.tar.gz round=0 arm=1 apply=true ranks=16 gated=1 bytes=85482520 allocs=25168 ns=244981444 hash=43453d64dbc7cb69ef53df5d75c251c3a9a350906416fa2037e3fc5bf9bd278e
+    ma1036_test.go:106: MA1036 fixture=libarchive.tar.gz round=0 arm=0 apply=false ranks=16 gated=0 bytes=209949232 allocs=32977 ns=323495344 hash=933072e9fe3a8622f35a6e93d80c4d219a017328ddf64d5e51ea36d7de160426
+    ma1036_test.go:106: MA1036 fixture=libarchive.tar.gz round=0 arm=0 apply=true ranks=16 gated=0 bytes=85910656 allocs=25138 ns=236773964 hash=43453d64dbc7cb69ef53df5d75c251c3a9a350906416fa2037e3fc5bf9bd278e
+    ma1036_test.go:106: MA1036 fixture=libarchive.tar.gz round=1 arm=1 apply=false ranks=16 gated=1 bytes=208319592 allocs=32945 ns=624352637 hash=933072e9fe3a8622f35a6e93d80c4d219a017328ddf64d5e51ea36d7de160426
+    ma1036_test.go:106: MA1036 fixture=libarchive.tar.gz round=1 arm=1 apply=true ranks=16 gated=1 bytes=84639520 allocs=25152 ns=330361462 hash=43453d64dbc7cb69ef53df5d75c251c3a9a350906416fa2037e3fc5bf9bd278e
+    ma1036_test.go:106: MA1036 fixture=libarchive.tar.gz round=1 arm=0 apply=false ranks=16 gated=0 bytes=209457568 allocs=32966 ns=314065554 hash=933072e9fe3a8622f35a6e93d80c4d219a017328ddf64d5e51ea36d7de160426
+    ma1036_test.go:106: MA1036 fixture=libarchive.tar.gz round=1 arm=0 apply=true ranks=16 gated=0 bytes=84533160 allocs=25144 ns=247612113 hash=43453d64dbc7cb69ef53df5d75c251c3a9a350906416fa2037e3fc5bf9bd278e
+    ma1036_test.go:106: MA1036 fixture=libarchive.tar.gz round=1 arm=0 apply=false ranks=16 gated=0 bytes=206098200 allocs=32914 ns=321593560 hash=933072e9fe3a8622f35a6e93d80c4d219a017328ddf64d5e51ea36d7de160426
+    ma1036_test.go:106: MA1036 fixture=libarchive.tar.gz round=1 arm=0 apply=true ranks=16 gated=0 bytes=84891792 allocs=25136 ns=255212182 hash=43453d64dbc7cb69ef53df5d75c251c3a9a350906416fa2037e3fc5bf9bd278e
+    ma1036_test.go:106: MA1036 fixture=libarchive.tar.gz round=2 arm=0 apply=false ranks=16 gated=0 bytes=210545696 allocs=32971 ns=675416555 hash=933072e9fe3a8622f35a6e93d80c4d219a017328ddf64d5e51ea36d7de160426
+    ma1036_test.go:106: MA1036 fixture=libarchive.tar.gz round=2 arm=0 apply=true ranks=16 gated=0 bytes=82710088 allocs=25142 ns=256723716 hash=43453d64dbc7cb69ef53df5d75c251c3a9a350906416fa2037e3fc5bf9bd278e
+    ma1036_test.go:106: MA1036 fixture=libarchive.tar.gz round=2 arm=0 apply=false ranks=16 gated=0 bytes=205957656 allocs=32905 ns=306058040 hash=933072e9fe3a8622f35a6e93d80c4d219a017328ddf64d5e51ea36d7de160426
+    ma1036_test.go:106: MA1036 fixture=libarchive.tar.gz round=2 arm=0 apply=true ranks=16 gated=0 bytes=82503304 allocs=25149 ns=764896543 hash=43453d64dbc7cb69ef53df5d75c251c3a9a350906416fa2037e3fc5bf9bd278e
+    ma1036_test.go:106: MA1036 fixture=libarchive.tar.gz round=2 arm=1 apply=false ranks=16 gated=1 bytes=207842680 allocs=32929 ns=732262378 hash=933072e9fe3a8622f35a6e93d80c4d219a017328ddf64d5e51ea36d7de160426
+    ma1036_test.go:106: MA1036 fixture=libarchive.tar.gz round=2 arm=1 apply=true ranks=16 gated=1 bytes=84350120 allocs=25121 ns=274415294 hash=43453d64dbc7cb69ef53df5d75c251c3a9a350906416fa2037e3fc5bf9bd278e
+    ma1036_test.go:106: MA1036 fixture=git.tar.gz round=0 arm=0 apply=false ranks=16 gated=0 bytes=235893672 allocs=33995 ns=371841979 hash=06bb9d6d2ecc2d757200b338f2c613311be6c33781209f5b5d1af626c178f467
+    ma1036_test.go:106: MA1036 fixture=git.tar.gz round=0 arm=0 apply=true ranks=16 gated=0 bytes=85256040 allocs=26142 ns=241099104 hash=b74462b5e9fe50f2562864b90af65436b932f4f98f21d3367337fbdf43b8704d
+    ma1036_test.go:106: MA1036 fixture=git.tar.gz round=0 arm=1 apply=false ranks=16 gated=1 bytes=237560344 allocs=33994 ns=364446824 hash=06bb9d6d2ecc2d757200b338f2c613311be6c33781209f5b5d1af626c178f467
+    ma1036_test.go:106: MA1036 fixture=git.tar.gz round=0 arm=1 apply=true ranks=16 gated=1 bytes=86081744 allocs=26141 ns=226098102 hash=b74462b5e9fe50f2562864b90af65436b932f4f98f21d3367337fbdf43b8704d
+    ma1036_test.go:106: MA1036 fixture=git.tar.gz round=0 arm=0 apply=false ranks=16 gated=0 bytes=237033752 allocs=33998 ns=698601617 hash=06bb9d6d2ecc2d757200b338f2c613311be6c33781209f5b5d1af626c178f467
+    ma1036_test.go:106: MA1036 fixture=git.tar.gz round=0 arm=0 apply=true ranks=16 gated=0 bytes=86107128 allocs=26142 ns=274161518 hash=b74462b5e9fe50f2562864b90af65436b932f4f98f21d3367337fbdf43b8704d
+    ma1036_test.go:106: MA1036 fixture=git.tar.gz round=1 arm=1 apply=false ranks=16 gated=1 bytes=235276960 allocs=33964 ns=355729187 hash=06bb9d6d2ecc2d757200b338f2c613311be6c33781209f5b5d1af626c178f467
+    ma1036_test.go:106: MA1036 fixture=git.tar.gz round=1 arm=1 apply=true ranks=16 gated=1 bytes=84113808 allocs=26140 ns=244317220 hash=b74462b5e9fe50f2562864b90af65436b932f4f98f21d3367337fbdf43b8704d
+    ma1036_test.go:106: MA1036 fixture=git.tar.gz round=1 arm=0 apply=false ranks=16 gated=0 bytes=237230304 allocs=33995 ns=385145952 hash=06bb9d6d2ecc2d757200b338f2c613311be6c33781209f5b5d1af626c178f467
+    ma1036_test.go:106: MA1036 fixture=git.tar.gz round=1 arm=0 apply=true ranks=16 gated=0 bytes=84311632 allocs=26134 ns=227998593 hash=b74462b5e9fe50f2562864b90af65436b932f4f98f21d3367337fbdf43b8704d
+    ma1036_test.go:106: MA1036 fixture=git.tar.gz round=1 arm=0 apply=false ranks=16 gated=0 bytes=234349024 allocs=33968 ns=413015653 hash=06bb9d6d2ecc2d757200b338f2c613311be6c33781209f5b5d1af626c178f467
+    ma1036_test.go:106: MA1036 fixture=git.tar.gz round=1 arm=0 apply=true ranks=16 gated=0 bytes=84263328 allocs=26133 ns=224409277 hash=b74462b5e9fe50f2562864b90af65436b932f4f98f21d3367337fbdf43b8704d
+    ma1036_test.go:106: MA1036 fixture=git.tar.gz round=2 arm=0 apply=false ranks=16 gated=0 bytes=235875640 allocs=33964 ns=321327666 hash=06bb9d6d2ecc2d757200b338f2c613311be6c33781209f5b5d1af626c178f467
+    ma1036_test.go:106: MA1036 fixture=git.tar.gz round=2 arm=0 apply=true ranks=16 gated=0 bytes=84218824 allocs=26111 ns=236518384 hash=b74462b5e9fe50f2562864b90af65436b932f4f98f21d3367337fbdf43b8704d
+    ma1036_test.go:106: MA1036 fixture=git.tar.gz round=2 arm=0 apply=false ranks=16 gated=0 bytes=233188696 allocs=33941 ns=368076347 hash=06bb9d6d2ecc2d757200b338f2c613311be6c33781209f5b5d1af626c178f467
+    ma1036_test.go:106: MA1036 fixture=git.tar.gz round=2 arm=0 apply=true ranks=16 gated=0 bytes=84187200 allocs=26125 ns=229953525 hash=b74462b5e9fe50f2562864b90af65436b932f4f98f21d3367337fbdf43b8704d
+    ma1036_test.go:106: MA1036 fixture=git.tar.gz round=2 arm=1 apply=false ranks=16 gated=1 bytes=237433544 allocs=33992 ns=392593222 hash=06bb9d6d2ecc2d757200b338f2c613311be6c33781209f5b5d1af626c178f467
+    ma1036_test.go:106: MA1036 fixture=git.tar.gz round=2 arm=1 apply=true ranks=16 gated=1 bytes=84293448 allocs=26126 ns=221921741 hash=b74462b5e9fe50f2562864b90af65436b932f4f98f21d3367337fbdf43b8704d
+--- PASS: TestMA1036NativeRegion (15.18s)
+PASS
+ok  	zeros3	15.190s

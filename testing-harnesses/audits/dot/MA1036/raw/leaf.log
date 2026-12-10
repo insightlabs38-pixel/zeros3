@@ -1,0 +1,141 @@
+=== RUN   TestMA1036HoldoutLeaf
+--- PASS: TestMA1036HoldoutLeaf (0.26s)
+=== RUN   TestMA1036HoldoutLeaf
+--- PASS: TestMA1036HoldoutLeaf (0.24s)
+=== RUN   TestMA1036HoldoutLeaf
+--- PASS: TestMA1036HoldoutLeaf (0.27s)
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1036
+BenchmarkMA1036/libarchive.tar.gz/v0/0
+BenchmarkMA1036/libarchive.tar.gz/v0/0-2         	     202	    370381 ns/op	         0 invert	   57520 B/op	      55 allocs/op
+BenchmarkMA1036/libarchive.tar.gz/v0/0-2         	     232	    333149 ns/op	         0 invert	   57520 B/op	      55 allocs/op
+BenchmarkMA1036/libarchive.tar.gz/v0/0-2         	     248	    330649 ns/op	         0 invert	   57521 B/op	      55 allocs/op
+BenchmarkMA1036/libarchive.tar.gz/v0/1
+BenchmarkMA1036/libarchive.tar.gz/v0/1-2         	     217	    340185 ns/op	         0 invert	   57522 B/op	      55 allocs/op
+BenchmarkMA1036/libarchive.tar.gz/v0/1-2         	     244	    350561 ns/op	         0 invert	   57520 B/op	      55 allocs/op
+BenchmarkMA1036/libarchive.tar.gz/v0/1-2         	     153	    954481 ns/op	         0 invert	   57521 B/op	      55 allocs/op
+BenchmarkMA1036/libarchive.tar.gz/v0/2
+BenchmarkMA1036/libarchive.tar.gz/v0/2-2         	      96	   1378710 ns/op	         0 invert	   57520 B/op	      55 allocs/op
+BenchmarkMA1036/libarchive.tar.gz/v0/2-2         	     184	    414489 ns/op	         0 invert	   57520 B/op	      55 allocs/op
+BenchmarkMA1036/libarchive.tar.gz/v0/2-2         	     229	    377238 ns/op	         0 invert	   57520 B/op	      55 allocs/op
+BenchmarkMA1036/libarchive.tar.gz/v0/3
+BenchmarkMA1036/libarchive.tar.gz/v0/3-2         	     210	    371407 ns/op	         0 invert	   57520 B/op	      55 allocs/op
+BenchmarkMA1036/libarchive.tar.gz/v0/3-2         	     192	    391343 ns/op	         0 invert	   57521 B/op	      55 allocs/op
+BenchmarkMA1036/libarchive.tar.gz/v0/3-2         	     177	    392323 ns/op	         0 invert	   57520 B/op	      55 allocs/op
+BenchmarkMA1036/libarchive.tar.gz/v21/0
+BenchmarkMA1036/libarchive.tar.gz/v21/0-2        	     170	    458819 ns/op	         0 invert	   50304 B/op	      58 allocs/op
+BenchmarkMA1036/libarchive.tar.gz/v21/0-2        	     100	    752226 ns/op	         0 invert	   50304 B/op	      58 allocs/op
+BenchmarkMA1036/libarchive.tar.gz/v21/0-2        	     142	    498272 ns/op	         0 invert	   50304 B/op	      58 allocs/op
+BenchmarkMA1036/libarchive.tar.gz/v21/1
+BenchmarkMA1036/libarchive.tar.gz/v21/1-2        	     150	    492115 ns/op	         0 invert	   50304 B/op	      58 allocs/op
+BenchmarkMA1036/libarchive.tar.gz/v21/1-2        	     156	    495146 ns/op	         0 invert	   50304 B/op	      58 allocs/op
+BenchmarkMA1036/libarchive.tar.gz/v21/1-2        	     172	    486769 ns/op	         0 invert	   50304 B/op	      58 allocs/op
+BenchmarkMA1036/libarchive.tar.gz/v21/2
+BenchmarkMA1036/libarchive.tar.gz/v21/2-2        	     162	    468902 ns/op	         0 invert	   50304 B/op	      58 allocs/op
+BenchmarkMA1036/libarchive.tar.gz/v21/2-2        	     100	    723650 ns/op	         0 invert	   50304 B/op	      58 allocs/op
+BenchmarkMA1036/libarchive.tar.gz/v21/2-2        	     144	    510358 ns/op	         0 invert	   50304 B/op	      58 allocs/op
+BenchmarkMA1036/libarchive.tar.gz/v21/3
+BenchmarkMA1036/libarchive.tar.gz/v21/3-2        	     180	    448010 ns/op	         0 invert	   50304 B/op	      58 allocs/op
+BenchmarkMA1036/libarchive.tar.gz/v21/3-2        	     156	    747684 ns/op	         0 invert	   50304 B/op	      58 allocs/op
+BenchmarkMA1036/libarchive.tar.gz/v21/3-2        	     100	    671419 ns/op	         0 invert	   50304 B/op	      58 allocs/op
+BenchmarkMA1036/git.tar.gz/v0/0
+BenchmarkMA1036/git.tar.gz/v0/0-2                	     177	    407591 ns/op	         0 invert	   50656 B/op	      43 allocs/op
+BenchmarkMA1036/git.tar.gz/v0/0-2                	     212	    342156 ns/op	         0 invert	   50656 B/op	      43 allocs/op
+BenchmarkMA1036/git.tar.gz/v0/0-2                	     255	    319008 ns/op	         0 invert	   50656 B/op	      43 allocs/op
+BenchmarkMA1036/git.tar.gz/v0/1
+BenchmarkMA1036/git.tar.gz/v0/1-2                	     248	    306890 ns/op	         0 invert	   50656 B/op	      43 allocs/op
+BenchmarkMA1036/git.tar.gz/v0/1-2                	     211	    366960 ns/op	         0 invert	   50656 B/op	      43 allocs/op
+BenchmarkMA1036/git.tar.gz/v0/1-2                	     249	    299003 ns/op	         0 invert	   50656 B/op	      43 allocs/op
+BenchmarkMA1036/git.tar.gz/v0/2
+BenchmarkMA1036/git.tar.gz/v0/2-2                	     237	    414832 ns/op	         0 invert	   50656 B/op	      43 allocs/op
+BenchmarkMA1036/git.tar.gz/v0/2-2                	      78	    999744 ns/op	         0 invert	   50656 B/op	      43 allocs/op
+BenchmarkMA1036/git.tar.gz/v0/2-2                	     133	    535598 ns/op	         0 invert	   50656 B/op	      43 allocs/op
+BenchmarkMA1036/git.tar.gz/v0/3
+BenchmarkMA1036/git.tar.gz/v0/3-2                	     201	    351013 ns/op	         0 invert	   50656 B/op	      43 allocs/op
+BenchmarkMA1036/git.tar.gz/v0/3-2                	     267	    289272 ns/op	         0 invert	   50656 B/op	      43 allocs/op
+BenchmarkMA1036/git.tar.gz/v0/3-2                	     265	    289662 ns/op	         0 invert	   50658 B/op	      43 allocs/op
+BenchmarkMA1036/git.tar.gz/v21/0
+BenchmarkMA1036/git.tar.gz/v21/0-2               	     190	    407435 ns/op	         0 invert	   49200 B/op	      59 allocs/op
+BenchmarkMA1036/git.tar.gz/v21/0-2               	     186	    417370 ns/op	         0 invert	   49201 B/op	      59 allocs/op
+BenchmarkMA1036/git.tar.gz/v21/0-2               	     192	    411132 ns/op	         0 invert	   49200 B/op	      59 allocs/op
+BenchmarkMA1036/git.tar.gz/v21/1
+BenchmarkMA1036/git.tar.gz/v21/1-2               	     199	    386752 ns/op	         0 invert	   49200 B/op	      59 allocs/op
+BenchmarkMA1036/git.tar.gz/v21/1-2               	     201	    387908 ns/op	         0 invert	   49202 B/op	      59 allocs/op
+BenchmarkMA1036/git.tar.gz/v21/1-2               	     150	    474947 ns/op	         0 invert	   49200 B/op	      59 allocs/op
+BenchmarkMA1036/git.tar.gz/v21/2
+BenchmarkMA1036/git.tar.gz/v21/2-2               	     198	    385889 ns/op	         0 invert	   49201 B/op	      59 allocs/op
+BenchmarkMA1036/git.tar.gz/v21/2-2               	     196	    396029 ns/op	         0 invert	   49200 B/op	      59 allocs/op
+BenchmarkMA1036/git.tar.gz/v21/2-2               	     169	    440113 ns/op	         0 invert	   49200 B/op	      59 allocs/op
+BenchmarkMA1036/git.tar.gz/v21/3
+BenchmarkMA1036/git.tar.gz/v21/3-2               	     195	    396289 ns/op	         0 invert	   49200 B/op	      59 allocs/op
+BenchmarkMA1036/git.tar.gz/v21/3-2               	     196	    391064 ns/op	         0 invert	   49202 B/op	      59 allocs/op
+BenchmarkMA1036/git.tar.gz/v21/3-2               	     199	    388931 ns/op	         0 invert	   49202 B/op	      59 allocs/op
+BenchmarkMA1036/synthetic-common/v0/0
+BenchmarkMA1036/synthetic-common/v0/0-2          	     199	    393107 ns/op	         0 invert	   58904 B/op	      34 allocs/op
+BenchmarkMA1036/synthetic-common/v0/0-2          	     192	    393382 ns/op	         0 invert	   58904 B/op	      34 allocs/op
+BenchmarkMA1036/synthetic-common/v0/0-2          	     204	    430568 ns/op	         0 invert	   58904 B/op	      34 allocs/op
+BenchmarkMA1036/synthetic-common/v0/1
+BenchmarkMA1036/synthetic-common/v0/1-2          	     240	    348837 ns/op	         0 invert	   42584 B/op	      26 allocs/op
+BenchmarkMA1036/synthetic-common/v0/1-2          	     206	    356513 ns/op	         0 invert	   42584 B/op	      26 allocs/op
+BenchmarkMA1036/synthetic-common/v0/1-2          	     188	    384134 ns/op	         0 invert	   42584 B/op	      26 allocs/op
+BenchmarkMA1036/synthetic-common/v0/2
+BenchmarkMA1036/synthetic-common/v0/2-2          	     202	    379489 ns/op	         0 invert	   58904 B/op	      34 allocs/op
+BenchmarkMA1036/synthetic-common/v0/2-2          	     210	    371229 ns/op	         0 invert	   58904 B/op	      34 allocs/op
+BenchmarkMA1036/synthetic-common/v0/2-2          	     206	    383326 ns/op	         0 invert	   58904 B/op	      34 allocs/op
+BenchmarkMA1036/synthetic-common/v0/3
+BenchmarkMA1036/synthetic-common/v0/3-2          	     100	   3229729 ns/op	         0 invert	   42584 B/op	      26 allocs/op
+BenchmarkMA1036/synthetic-common/v0/3-2          	     140	    546316 ns/op	         0 invert	   42584 B/op	      26 allocs/op
+BenchmarkMA1036/synthetic-common/v0/3-2          	     172	    455470 ns/op	         0 invert	   42584 B/op	      26 allocs/op
+BenchmarkMA1036/synthetic-common/v21/0
+BenchmarkMA1036/synthetic-common/v21/0-2         	     867	     76223 ns/op	         0 invert	   16872 B/op	      32 allocs/op
+BenchmarkMA1036/synthetic-common/v21/0-2         	    1591	     66592 ns/op	         0 invert	   16872 B/op	      32 allocs/op
+BenchmarkMA1036/synthetic-common/v21/0-2         	    1444	     48785 ns/op	         0 invert	   16872 B/op	      32 allocs/op
+BenchmarkMA1036/synthetic-common/v21/1
+BenchmarkMA1036/synthetic-common/v21/1-2         	    1443	     46080 ns/op	         0 invert	   16872 B/op	      32 allocs/op
+BenchmarkMA1036/synthetic-common/v21/1-2         	    1794	     45299 ns/op	         0 invert	   16872 B/op	      32 allocs/op
+BenchmarkMA1036/synthetic-common/v21/1-2         	    1844	     46646 ns/op	         0 invert	   16872 B/op	      32 allocs/op
+BenchmarkMA1036/synthetic-common/v21/2
+BenchmarkMA1036/synthetic-common/v21/2-2         	    1557	     47302 ns/op	         0 invert	   16872 B/op	      32 allocs/op
+BenchmarkMA1036/synthetic-common/v21/2-2         	    1797	     46694 ns/op	         0 invert	   16872 B/op	      32 allocs/op
+BenchmarkMA1036/synthetic-common/v21/2-2         	    1738	     45458 ns/op	         0 invert	   16872 B/op	      32 allocs/op
+BenchmarkMA1036/synthetic-common/v21/3
+BenchmarkMA1036/synthetic-common/v21/3-2         	    1812	     46568 ns/op	         0 invert	   16872 B/op	      32 allocs/op
+BenchmarkMA1036/synthetic-common/v21/3-2         	    1710	     48345 ns/op	         0 invert	   16872 B/op	      32 allocs/op
+BenchmarkMA1036/synthetic-common/v21/3-2         	    1552	     46319 ns/op	         0 invert	   16872 B/op	      32 allocs/op
+BenchmarkMA1036/synthetic-rare/v0/0
+BenchmarkMA1036/synthetic-rare/v0/0-2            	     192	    434473 ns/op	         0 invert	   59160 B/op	      36 allocs/op
+BenchmarkMA1036/synthetic-rare/v0/0-2            	     178	    431732 ns/op	         0 invert	   59160 B/op	      36 allocs/op
+BenchmarkMA1036/synthetic-rare/v0/0-2            	     176	    412052 ns/op	         0 invert	   59160 B/op	      36 allocs/op
+BenchmarkMA1036/synthetic-rare/v0/1
+BenchmarkMA1036/synthetic-rare/v0/1-2            	     238	    348482 ns/op	         0 invert	   42840 B/op	      28 allocs/op
+BenchmarkMA1036/synthetic-rare/v0/1-2            	     200	    374783 ns/op	         0 invert	   42840 B/op	      28 allocs/op
+BenchmarkMA1036/synthetic-rare/v0/1-2            	     207	    402757 ns/op	         0 invert	   42840 B/op	      28 allocs/op
+BenchmarkMA1036/synthetic-rare/v0/2
+BenchmarkMA1036/synthetic-rare/v0/2-2            	     202	    385544 ns/op	         0 invert	   59160 B/op	      36 allocs/op
+BenchmarkMA1036/synthetic-rare/v0/2-2            	     198	    403227 ns/op	         0 invert	   59160 B/op	      36 allocs/op
+BenchmarkMA1036/synthetic-rare/v0/2-2            	     169	    428399 ns/op	         0 invert	   59160 B/op	      36 allocs/op
+BenchmarkMA1036/synthetic-rare/v0/3
+BenchmarkMA1036/synthetic-rare/v0/3-2            	     225	    399584 ns/op	         0 invert	   42840 B/op	      28 allocs/op
+BenchmarkMA1036/synthetic-rare/v0/3-2            	      18	  10971784 ns/op	         0 invert	   42840 B/op	      28 allocs/op
+BenchmarkMA1036/synthetic-rare/v0/3-2            	     183	    432284 ns/op	         0 invert	   42840 B/op	      28 allocs/op
+BenchmarkMA1036/synthetic-rare/v21/0
+BenchmarkMA1036/synthetic-rare/v21/0-2           	     663	    119669 ns/op	         0 invert	   30472 B/op	      35 allocs/op
+BenchmarkMA1036/synthetic-rare/v21/0-2           	    1094	     66529 ns/op	         0 invert	   30472 B/op	      35 allocs/op
+BenchmarkMA1036/synthetic-rare/v21/0-2           	    1174	     79844 ns/op	         0 invert	   30472 B/op	      35 allocs/op
+BenchmarkMA1036/synthetic-rare/v21/1
+BenchmarkMA1036/synthetic-rare/v21/1-2           	    1423	     52157 ns/op	         0 invert	   22344 B/op	      28 allocs/op
+BenchmarkMA1036/synthetic-rare/v21/1-2           	    1780	     49242 ns/op	         0 invert	   22344 B/op	      28 allocs/op
+BenchmarkMA1036/synthetic-rare/v21/1-2           	    1582	     53372 ns/op	         0 invert	   22344 B/op	      28 allocs/op
+BenchmarkMA1036/synthetic-rare/v21/2
+BenchmarkMA1036/synthetic-rare/v21/2-2           	    1194	     68258 ns/op	         0 invert	   30472 B/op	      35 allocs/op
+BenchmarkMA1036/synthetic-rare/v21/2-2           	    1171	     71134 ns/op	         0 invert	   30472 B/op	      35 allocs/op
+BenchmarkMA1036/synthetic-rare/v21/2-2           	    1045	     72607 ns/op	         0 invert	   30472 B/op	      35 allocs/op
+BenchmarkMA1036/synthetic-rare/v21/3
+BenchmarkMA1036/synthetic-rare/v21/3-2           	    1768	     44691 ns/op	         0 invert	   22344 B/op	      28 allocs/op
+BenchmarkMA1036/synthetic-rare/v21/3-2           	    1850	     42812 ns/op	         0 invert	   22344 B/op	      28 allocs/op
+BenchmarkMA1036/synthetic-rare/v21/3-2           	    1827	     50518 ns/op	         0 invert	   22344 B/op	      28 allocs/op
+PASS
+ok  	zeros3	9.371s
