@@ -1,7 +1,7 @@
 # F26 state
 
 Status: COMPLETE (F26_COMPLETE). Claimed 2026-12-10T05:12:56Z. Run token 01ea565ccecb7b3fb9e29099bdffddc6.
-Lease until: 2026-12-10T14:46:25Z (45 min, renewed at each checkpoint, at most every 15 min).
+Lease until: released at close (F26_COMPLETE); this run makes no further checkpoints.
 Owner: F26 thread session (Duet). Branch audit/f26-qualification (from audit/df-f7-f14 71678f1d), directory testing-harnesses/audits/F26 only.
 Engine pin: DF63 close ed7845db (DF63_COMPLETE, root-qualify only), zeros3.go sha256 e1378436. Latest fully qualified
 at claim (root + authority + authority-race): DF59 close 9fae41d3. After the claim, DF64 closed at 3089901d
