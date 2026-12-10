@@ -1,0 +1,72 @@
+package main
+import("bytes";"crypto/sha256";"os";"testing")
+
+func TestMA1149FlushTrailerHoldout(t *testing.T){
+ useLooseLayout(t,"native SST with nonconstant internal sequence")
+ l:=newAuthLab(t);defer l.close()
+ l.s.rep.hardCodecs.Store(true)
+ keys:=[]string{"flush-plain.sst","flush-snappy.sst"}
+ for _,key:=range keys{
+  d,e:=os.ReadFile("../inputs/"+key);mustOK(t,e);l.put(key,d)
+  root,_,e:=l.s.repConstructAt(l.man(key),nil,nil,0,true);mustOK(t,e)
+  src:=l.s.newRepSource(root.Descs,nil)
+  call,e:=(&repEnv{Src:src,Limits:repProdLimits}).open(root.Rep);mustOK(t,e)
+  if call.Rep.Kind!=repKindSST{t.Fatal("not an SST",key)}
+  raw,r,e:=repSCparseSSTRecipe(call);mustOK(t,e)
+  src.close()
+  tr:=append([]uint64(nil),r.Trailers...)
+  if len(tr)<128{t.Fatal("not a wide set of trailers",key,len(tr))}
+  lo,hi:=tr[0],tr[0]
+  for _,v:=range tr[1:]{lo=min(lo,v);hi=max(hi,v)}
+  if lo==hi{t.Fatal("holdout trailers are uniform",key)}
+  oldWire,_:=r.Marshal()
+  ma1148Compact.Store(false);repSSTPrepareServing(r);oldCharge:=repSSTRetainedCharge(r,raw)
+  r.ma1148CompactTrailers();newCharge:=repSSTRetainedCharge(r,raw)
+  if r.ma1148TrailerCount()!=len(tr)||len(r.servTrailer32)==0{t.Fatal("no nonuniform compact lane",key,hi-lo)}
+  if oldCharge-newCharge!=4*int64(len(tr)){t.Fatal("incorrect charge",oldCharge,newCharge)}
+  for i,v:=range tr{if r.ma1148Trailer(i)!=v{t.Fatal("trailer changed",key,i)}}
+  // Marshal expects regular Blocks: construct a fresh validated recipe
+  // for the wire control and project just the trailer column.
+  s2:=l.s.newRepSource(root.Descs,nil)
+  c2,e:=(&repEnv{Src:s2,Limits:repProdLimits}).open(root.Rep);mustOK(t,e)
+  _,r2,e:=repSCparseSSTRecipe(c2);mustOK(t,e);s2.close()
+  r2.ma1148CompactTrailers()
+  restored,_:=r2.Marshal()
+  if !bytes.Equal(oldWire,restored){t.Fatal("trailer wire changed",key)}
+  t.Logf("holdout=%s trailers=%d min=%d max=%d charge_before=%d charge_after=%d",key,len(tr),lo,hi,oldCharge,newCharge)
+  mustOK(t,l.s.authPublish(&authRecord{SHA:sha256.Sum256(d),Size:int64(len(d)),Gen:1,Form:authFormRep,Root:root,Sketch:make([]uint64,16)}))
+ }
+ l.reclaim();l.s.setRepMode(repModePrefer)
+ read:=gf2SignedReader(t,l)
+ c:=l.s.repCache()
+ c.mu.Lock();c.max=2<<20;c.mu.Unlock()
+ fallback:=l.s.rep.fallbacks.Load()
+ for r,order:=range [4][2]bool{{false,true},{true,false},{false,true},{true,false}}{
+  for _,pack:=range order{
+   ma1148Compact.Store(pack)
+   lr426Mode.Store(7)
+   c.purge()
+   for j:=0;j<64;j++{
+    k:=keys[j%2];d:=l.want[k]
+    n:=4096;if j%10==0{n=65536}
+    off:=(j*21739+r*7417)%(len(d)-n)
+    if b:=read(k,off,n);!bytes.Equal(b,d[off:off+n]){t.Fatal("signed bytes changed",pack,k,off,n)}
+   }
+   c.mu.Lock()
+   seen:=0
+   for _,entry:=range c.derived{
+    if v,ok:=entry.v.(*repSSRecipe);ok{
+     seen++
+     if (v.servTrailerN>0)!=pack{c.mu.Unlock();t.Fatal("wrong trailer path",pack)}
+    }
+   }
+   c.mu.Unlock()
+   if seen!=len(keys){t.Fatal("no cached recipe",seen,pack)}
+  }
+ }
+ for _,k:=range keys{if b:=read(k,0,0);!bytes.Equal(b,l.want[k]){t.Fatal("whole read changed",k)}}
+ if l.s.rep.fallbacks.Load()!=fallback{t.Fatal("signed fallback")}
+ ma1148Compact.Store(false);lr426Mode.Store(0)
+ l.verifyOK("actual DB flush SST trailer compacting")
+ t.Log("signed_ranges=512 signed_whole=2")
+}
