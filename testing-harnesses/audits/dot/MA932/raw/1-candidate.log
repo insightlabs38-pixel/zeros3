@@ -1,0 +1,21 @@
+=== RUN   TestMA932Stack
+=== RUN   TestMA932Stack/legacy
+    ma932_test.go:116: MA932 roster fixture=legacy nativeRoot=40c976f6f58c5a849c34bfc512be5680f1c593d356814b4cf14fd4dd48dd39c2 rowSize=40 refCap=1024
+    ma932_test.go:168: MA932 name=legacy lane=warm-mixed refs=719 wire=105932 digest=df355607557a9c6a952e1115c9cc4560c3949c3d7a20783a93b95413b930c11e requests=64 cpu=168064 wall=123564 B=19874752 N=20852
+=== RUN   TestMA932Stack/no-index
+    ma932_test.go:116: MA932 roster fixture=no-index nativeRoot=d13c5ca66dfbf497c3c4fa71a5b64dd2cb80ac916adfd06c9e5ee93f7221c416 rowSize=40 refCap=1024
+    ma932_test.go:168: MA932 name=no-index lane=warm-mixed refs=823 wire=123074 digest=ac9a19f8525f95ba5aaa67d7b9753ec7ae7dc8c0fe323cbc011b32b1ec76f693 requests=64 cpu=29250 wall=22218 B=20077472 N=20666
+=== RUN   TestMA932Stack/wide-release
+    ma932_test.go:116: MA932 roster fixture=wide-release nativeRoot=05a8e67e80b8a55da0d82357031bcc643267ccb04afd0a4cefa5f9c01553a044 rowSize=40 refCap=12793
+    ma932_test.go:168: MA932 name=wide-release lane=warm-mixed refs=12793 wire=2403907 digest=e318e5105da1d1aac6953a64d191d97d15b5e6f187448d9c7abb884190b90cbc requests=64 cpu=18958 wall=15430 B=18287488 N=19427
+    ma932_test.go:168: MA932 name=wide-release lane=cache-fresh-body refs=12793 wire=2403907 digest=e318e5105da1d1aac6953a64d191d97d15b5e6f187448d9c7abb884190b90cbc requests=8 cpu=19832 wall=15728 B=40375000 N=105817
+=== RUN   TestMA932Stack/wide-mixed
+    ma932_test.go:116: MA932 roster fixture=wide-mixed nativeRoot=365d2e271ab0f126f1e55c3c7063def453706e94cb489d75470155d6d28e7085 rowSize=40 refCap=8371
+    ma932_test.go:168: MA932 name=wide-mixed lane=warm-mixed refs=8371 wire=1648246 digest=7c0ff9bfa43a28426080677cd967decebbf79010ad3ea1635cd883c832f92890 requests=64 cpu=18997 wall=14959 B=18550448 N=18945
+    ma932_test.go:168: MA932 name=wide-mixed lane=cache-fresh-body refs=8371 wire=1648246 digest=7c0ff9bfa43a28426080677cd967decebbf79010ad3ea1635cd883c832f92890 requests=8 cpu=15814 wall=12007 B=26725264 N=74237
+--- PASS: TestMA932Stack (1.02s)
+    --- PASS: TestMA932Stack/legacy (0.41s)
+    --- PASS: TestMA932Stack/no-index (0.08s)
+    --- PASS: TestMA932Stack/wide-release (0.32s)
+    --- PASS: TestMA932Stack/wide-mixed (0.20s)
+PASS

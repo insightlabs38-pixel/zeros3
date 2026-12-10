@@ -1,0 +1,14 @@
+=== RUN   TestLRGitSemantic
+=== RUN   TestLRGitSemantic/nginx
+    lrgitsem_test.go:99: LRGITSEM path=../../lr-git-path/data/nginx-0-ordinary.pack rawBytes=1320512 entries=554 digest=032f9030c2a5c7c44a1252159aa23701da0590f9cde5f99a4b4cf344eb3a57fb sampled=277 exactGoEncoder=0
+    lrgitsem_test.go:99: LRGITSEM path=../../lr-git-path/data/nginx-1-ordinary.pack rawBytes=1368155 entries=665 digest=f07829c5da797b9744ef6fc0763141154276b880f55b5cbe9c85e6b3cf3bb143 sampled=222 exactGoEncoder=0
+    lrgitsem_test.go:99: LRGITSEM path=../../lr-git-path/data/nginx-2-ordinary.pack rawBytes=1412735 entries=798 digest=d5e795682f33608b1aa08bea770f2c4a031d4839c2cd65ec1105e8c3b94aeb06 sampled=200 exactGoEncoder=0
+    lrgitsem_test.go:99: LRGITSEM path=../data/nginx-lvl1.pack rawBytes=1743041 entries=798 digest=bcf8de31503f6699823cf8c78565302bb8a409309a9e3fb908a31a919bca882d sampled=200 exactGoEncoder=0
+    lrgitsem_test.go:99: LRGITSEM path=../data/nginx-lvl9.pack rawBytes=1394106 entries=798 digest=7196fad069edf7867bb85943544dc6716248edb236ae09de7f29aaf51e8d911d sampled=200 exactGoEncoder=0
+    lrgitsem_test.go:148: LRGITSEM family=nginx cohort=0 native=2735101 idealized=2606310 nativeChunks=1032 semanticChunks=1043 aliasGroups=0 aliasVariants=0
+    lrgitsem_test.go:148: LRGITSEM family=nginx cohort=1 native=4766288 idealized=1542493 nativeChunks=2394 semanticChunks=807 aliasGroups=798 aliasVariants=2394
+    lrgitsem_test.go:148: LRGITSEM family=nginx cohort=2 native=1486566 idealized=1542493 nativeChunks=798 semanticChunks=807 aliasGroups=0 aliasVariants=0
+--- PASS: TestLRGitSemantic (3.37s)
+    --- PASS: TestLRGitSemantic/nginx (3.37s)
+PASS
+ok  	zeros3	3.378s

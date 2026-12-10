@@ -1,0 +1,14 @@
+=== RUN   TestLRGitSemantic
+=== RUN   TestLRGitSemantic/curl
+    lrgitsem_test.go:99: LRGITSEM path=../../lr-git-path/data/curl-0-ordinary.pack rawBytes=4882221 entries=4026 digest=8469ddc02643dbe2b61ae5d40135428278bb711f0c6e72c64a3be9b80992ab2a sampled=202 exactGoEncoder=0
+    lrgitsem_test.go:99: LRGITSEM path=../../lr-git-path/data/curl-1-ordinary.pack rawBytes=6048164 entries=6624 digest=3e09cb50a82146bafa97241361986449f8552c860c436ccea1d68d8c0c22f0b2 sampled=195 exactGoEncoder=0
+    lrgitsem_test.go:99: LRGITSEM path=../../lr-git-path/data/curl-2-ordinary.pack rawBytes=6796323 entries=9576 digest=dcee0154942d9fd5f154699ec006e6bcd6113cbbe25a60232ee4e74b2612d3c4 sampled=196 exactGoEncoder=0
+    lrgitsem_test.go:99: LRGITSEM path=../data/curl-lvl1.pack rawBytes=7420913 entries=9576 digest=103f78acf5a3ab0f29b31790a0fcbb2b79791a923fadbe278451961a39a52726 sampled=196 exactGoEncoder=0
+    lrgitsem_test.go:99: LRGITSEM path=../data/curl-lvl9.pack rawBytes=6780029 entries=9576 digest=5cd814f5c1d78e0f282a3d62c6d5f114447135825b24503b44604c186ea6b49c sampled=196 exactGoEncoder=0
+    lrgitsem_test.go:148: LRGITSEM family=curl cohort=0 native=13336151 idealized=13456785 nativeChunks=13562 semanticChunks=13561 aliasGroups=0 aliasVariants=0
+    lrgitsem_test.go:148: LRGITSEM family=curl cohort=1 native=23622760 idealized=7719221 nativeChunks=28635 semanticChunks=9544 aliasGroups=9545 aliasVariants=28635
+    lrgitsem_test.go:148: LRGITSEM family=curl cohort=2 native=7671681 idealized=7719221 nativeChunks=9545 semanticChunks=9544 aliasGroups=0 aliasVariants=0
+--- PASS: TestLRGitSemantic (6.94s)
+    --- PASS: TestLRGitSemantic/curl (6.94s)
+PASS
+ok  	zeros3	6.953s
