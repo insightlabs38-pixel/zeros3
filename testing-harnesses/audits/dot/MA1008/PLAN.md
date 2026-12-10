@@ -1,0 +1,5 @@
+# MA1008: four bit-patch planner hot paths without changing chosen programs
+
+On already supported bit-patch source/target shapes: (1) read a seed's overlapping 9 bytes once across alignment variants; (2) do not evaluate the same earliest/latest seed offset twice; (4) use the first changed little-endian byte of a differing 64-bit word to finish a match; (8) return the exact raw fallback as soon as the program prefix is at least as expensive as the full raw form. Preserve every source position, candidate order/tie, budget and frame hash. No hash-width, policy or storage-format changes.
+
+Native planner/replayer experiment uses actual jq and nginx gzip release pairs, plus a controlled shifted-offset working set derived from a real source. Interleave isolated arms, combined, and A/A. Check complete proposed record and every frame program/boundary and independently restore all three target blobs from the actual programs. Report complete prepare time and owned bytes without calling model savings real packed storage.

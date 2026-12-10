@@ -1,0 +1,70 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102834,7 +102834,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "e89711e6d8d7c71b1b4cfaa1b89c7ca2daacd280664665e15400b5265ea9e243"
++const rgProducerSource = "bbdf27d6d9f66c9950409afac2ad842fa80f2c4f8a1e1e5aefe6b3a0b5d85422"
+ 
+ // END rgProducerSource
+ 
+@@ -108159,22 +108159,29 @@
+ // exeUniqueUnits keeps one unit per address (the same function from two tables) and drops every hash that
+ // names more than one address.
+ func exeUniqueUnits(us []exeUnit) []exeUnit {
+-	slices.SortFunc(us, func(a, b exeUnit) int { return cmp.Or(cmp.Compare(a.va, b.va), cmp.Compare(a.hash, b.hash)) })
++	slices.SortFunc(us, func(a, b exeUnit) int {
++		if order := cmp.Compare(a.va, b.va); order != 0 {
++			return order
++		}
++		return cmp.Compare(a.hash, b.hash)
++	})
+ 	us = slices.Compact(us)
+-	at := map[uint32]uint64{}
+-	bad := map[uint32]bool{}
+-	byVA := map[uint64]bool{}
++
++	// Identical address/hash pairs are gone, so a repeated hash names
++	// distinct addresses. Saturate at two; the precise count is not needed.
++	counts := map[uint32]uint8{}
+ 	for _, u := range us {
+-		if v, ok := at[u.hash]; ok && v != u.va {
+-			bad[u.hash] = true
++		if count := counts[u.hash]; count < 2 {
++			counts[u.hash] = count + 1
+ 		}
+-		at[u.hash] = u.va
+ 	}
++	var lastVA uint64
++	var haveVA bool
+ 	return slices.DeleteFunc(us, func(u exeUnit) bool {
+-		if bad[u.hash] || byVA[u.va] {
+-			return true // a second name at one address keeps the first only
++		if counts[u.hash] > 1 || (haveVA && lastVA == u.va) {
++			return true
+ 		}
+-		byVA[u.va] = true
++		lastVA, haveVA = u.va, true
+ 		return false
+ 	})
+ }
+@@ -108222,7 +108229,6 @@
+ 		return nil, errExe
+ 	}
+ 	ft := p[pclnOff:]
+-	seen := map[uint32]int{}
+ 	units := make([]exeUnit, 0, nfunc)
+ 	prev := uint64(0)
+ 	for i := uint64(0); i < nfunc; i++ {
+@@ -108249,10 +108255,8 @@
+ 			return nil, errExe
+ 		}
+ 		h := exeFNV(name[:k])
+-		seen[h]++
+ 		units = append(units, exeUnit{va, h})
+ 	}
+-	_ = seen
+ 	return units, nil
+ }
+ 
