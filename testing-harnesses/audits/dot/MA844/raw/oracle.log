@@ -1,0 +1,60 @@
+=== RUN   TestMA844NativeProofOnlyGitSpanOracle
+=== RUN   TestMA844NativeProofOnlyGitSpanOracle/git-ofs
+    ma844_test.go:170: WINDOW git-ofs n=53 width=1 verified_p50=3639 verified_p95=27070 source_bytes=423955
+    ma844_test.go:170: WINDOW git-ofs n=53 width=1024 verified_p50=12113 verified_p95=27884 source_bytes=624675
+    ma844_test.go:170: WINDOW git-ofs n=53 width=4096 verified_p50=10211 verified_p95=29429 source_bytes=700524
+    ma844_test.go:170: WINDOW git-ofs n=53 width=65536 verified_p50=73668 verified_p95=91131 source_bytes=3999321
+    ma844_test.go:176: MA844 fixture=git-ofs pack=436765 rep=cf5ec5293b8fc0e45289d97f9f0fb157499543f3f62f104d7fc74dc830cd7412 samples=212 exact_part_reads=9198 exact_part_bytes=5814000 full_part_bytes=432689 compile_source_bytes=37991 suffix_existing_path=1
+=== RUN   TestMA844NativeProofOnlyGitSpanOracle/git-ref
+    ma844_test.go:170: WINDOW git-ref n=53 width=1 verified_p50=4761 verified_p95=29429 source_bytes=503356
+    ma844_test.go:170: WINDOW git-ref n=53 width=1024 verified_p50=4359 verified_p95=27070 source_bytes=436529
+    ma844_test.go:170: WINDOW git-ref n=53 width=4096 verified_p50=11144 verified_p95=29429 source_bytes=727032
+    ma844_test.go:170: WINDOW git-ref n=53 width=65536 verified_p50=70516 verified_p95=91131 source_bytes=3859919
+    ma844_test.go:176: MA844 fixture=git-ref pack=454033 rep=6af8601ef6092e929a37f6335f8585e74facc4db5822a0fa9d1a7a89567833c4 samples=212 exact_part_reads=9212 exact_part_bytes=5586849 full_part_bytes=432689 compile_source_bytes=56232 suffix_existing_path=1
+=== RUN   TestMA844NativeProofOnlyGitSpanOracle/libarchive-ofs
+    ma844_test.go:170: WINDOW libarchive-ofs n=53 width=1 verified_p50=3192 verified_p95=19680 source_bytes=412181
+    ma844_test.go:170: WINDOW libarchive-ofs n=53 width=1024 verified_p50=3900 verified_p95=19680 source_bytes=445663
+    ma844_test.go:170: WINDOW libarchive-ofs n=53 width=4096 verified_p50=10505 verified_p95=22125 source_bytes=592109
+    ma844_test.go:170: WINDOW libarchive-ofs n=53 width=65536 verified_p50=69962 verified_p95=91140 source_bytes=3879321
+    ma844_test.go:176: MA844 fixture=libarchive-ofs pack=326343 rep=f1f2b29151a9ba264e0f1801f2cb01516c119ca43c31e657b10a1751722f37dc samples=212 exact_part_reads=11400 exact_part_bytes=5464929 full_part_bytes=322288 compile_source_bytes=37992 suffix_existing_path=1
+=== RUN   TestMA844NativeProofOnlyGitSpanOracle/libarchive-ref
+    ma844_test.go:170: WINDOW libarchive-ref n=53 width=1 verified_p50=2556 verified_p95=19680 source_bytes=347236
+    ma844_test.go:170: WINDOW libarchive-ref n=53 width=1024 verified_p50=3370 verified_p95=19588 source_bytes=383361
+    ma844_test.go:170: WINDOW libarchive-ref n=53 width=4096 verified_p50=10505 verified_p95=24121 source_bytes=649516
+    ma844_test.go:170: WINDOW libarchive-ref n=53 width=65536 verified_p50=66819 verified_p95=76698 source_bytes=3554066
+    ma844_test.go:176: MA844 fixture=libarchive-ref pack=343672 rep=c1ccdc7fc6b3c899d314c0937912f61e171fb1e8d09dc68f14c42d42c8615870 samples=212 exact_part_reads=11305 exact_part_bytes=5055985 full_part_bytes=322288 compile_source_bytes=56262 suffix_existing_path=1
+=== RUN   TestMA844NativeProofOnlyGitSpanOracle/git-h256-ofs
+    ma844_test.go:170: WINDOW git-h256-ofs n=53 width=1 verified_p50=3639 verified_p95=27070 source_bytes=423955
+    ma844_test.go:170: WINDOW git-h256-ofs n=53 width=1024 verified_p50=12113 verified_p95=27884 source_bytes=624675
+    ma844_test.go:170: WINDOW git-h256-ofs n=53 width=4096 verified_p50=10211 verified_p95=29429 source_bytes=700524
+    ma844_test.go:170: WINDOW git-h256-ofs n=53 width=65536 verified_p50=73668 verified_p95=91131 source_bytes=3999321
+    ma844_test.go:176: MA844 fixture=git-h256-ofs pack=436777 rep=d18e7cb952c6f730687084a319bdfbde58a82e895b59a6fa7101b25fe20b4126 samples=212 exact_part_reads=9198 exact_part_bytes=5814000 full_part_bytes=432689 compile_source_bytes=37991 suffix_existing_path=1
+=== RUN   TestMA844NativeProofOnlyGitSpanOracle/git-h256-ref
+    ma844_test.go:170: WINDOW git-h256-ref n=53 width=1 verified_p50=4111 verified_p95=23231 source_bytes=425135
+    ma844_test.go:170: WINDOW git-h256-ref n=53 width=1024 verified_p50=6713 verified_p95=27070 source_bytes=479081
+    ma844_test.go:170: WINDOW git-h256-ref n=53 width=4096 verified_p50=15997 verified_p95=29429 source_bytes=692067
+    ma844_test.go:170: WINDOW git-h256-ref n=53 width=65536 verified_p50=66403 verified_p95=85215 source_bytes=3674845
+    ma844_test.go:176: MA844 fixture=git-h256-ref pack=465565 rep=2141c15e389a29d694ce34e49124e3e90558160ed1d3283073d82dc43efe47c3 samples=212 exact_part_reads=8605 exact_part_bytes=5474622 full_part_bytes=432689 compile_source_bytes=67752 suffix_existing_path=1
+=== RUN   TestMA844NativeProofOnlyGitSpanOracle/libarchive-h256-ofs
+    ma844_test.go:170: WINDOW libarchive-h256-ofs n=53 width=1 verified_p50=3192 verified_p95=19680 source_bytes=412181
+    ma844_test.go:170: WINDOW libarchive-h256-ofs n=53 width=1024 verified_p50=3900 verified_p95=19680 source_bytes=445663
+    ma844_test.go:170: WINDOW libarchive-h256-ofs n=53 width=4096 verified_p50=10505 verified_p95=22125 source_bytes=592109
+    ma844_test.go:170: WINDOW libarchive-h256-ofs n=53 width=65536 verified_p50=69962 verified_p95=91140 source_bytes=3879321
+    ma844_test.go:176: MA844 fixture=libarchive-h256-ofs pack=326355 rep=3bbda2c7d864b932083341fc172d0f0cdc05d6c32e507b4b523323d657371649 samples=212 exact_part_reads=11400 exact_part_bytes=5464929 full_part_bytes=322288 compile_source_bytes=37992 suffix_existing_path=1
+=== RUN   TestMA844NativeProofOnlyGitSpanOracle/libarchive-h256-ref
+    ma844_test.go:170: WINDOW libarchive-h256-ref n=53 width=1 verified_p50=2377 verified_p95=23601 source_bytes=278625
+    ma844_test.go:170: WINDOW libarchive-h256-ref n=53 width=1024 verified_p50=4280 verified_p95=23601 source_bytes=415956
+    ma844_test.go:170: WINDOW libarchive-h256-ref n=53 width=4096 verified_p50=10505 verified_p95=23601 source_bytes=551761
+    ma844_test.go:170: WINDOW libarchive-h256-ref n=53 width=65536 verified_p50=66611 verified_p95=80972 source_bytes=3544241
+    ma844_test.go:176: MA844 fixture=libarchive-h256-ref pack=355228 rep=bd9df1f46c31946a4b9e6900f4fa5fbe20a561f2365ed201eaf0933d173092a8 samples=212 exact_part_reads=10758 exact_part_bytes=4935398 full_part_bytes=322288 compile_source_bytes=67806 suffix_existing_path=1
+--- PASS: TestMA844NativeProofOnlyGitSpanOracle (5.44s)
+    --- PASS: TestMA844NativeProofOnlyGitSpanOracle/git-ofs (0.58s)
+    --- PASS: TestMA844NativeProofOnlyGitSpanOracle/git-ref (0.59s)
+    --- PASS: TestMA844NativeProofOnlyGitSpanOracle/libarchive-ofs (0.95s)
+    --- PASS: TestMA844NativeProofOnlyGitSpanOracle/libarchive-ref (0.55s)
+    --- PASS: TestMA844NativeProofOnlyGitSpanOracle/git-h256-ofs (0.65s)
+    --- PASS: TestMA844NativeProofOnlyGitSpanOracle/git-h256-ref (0.94s)
+    --- PASS: TestMA844NativeProofOnlyGitSpanOracle/libarchive-h256-ofs (0.58s)
+    --- PASS: TestMA844NativeProofOnlyGitSpanOracle/libarchive-h256-ref (0.58s)
+PASS
+ok  	zeros3	5.448s
