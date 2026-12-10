@@ -1,0 +1,34 @@
+=== RUN   TestMA1122ParquetSingleColumn
+    ma1122_test.go:74: fixture=c512-snappy cols=512 page_samples=80 boundary_samples=16
+    ma1122_test.go:74: fixture=c768-none cols=768 page_samples=80 boundary_samples=16
+    ma1122_test.go:74: fixture=c12-snappy cols=12 page_samples=16 boundary_samples=16
+    ma1122_test.go:109: i=0 r=0 single=false hit=0 alloc=29283584 cpu=30249000
+    ma1122_test.go:109: i=0 r=0 single=true hit=64 alloc=25804016 cpu=22978000
+    ma1122_test.go:109: i=0 r=0 single=false hit=0 alloc=28671544 cpu=28691000
+    ma1122_test.go:109: i=0 r=1 single=true hit=64 alloc=26005760 cpu=30831000
+    ma1122_test.go:109: i=0 r=1 single=false hit=0 alloc=28870136 cpu=29741000
+    ma1122_test.go:109: i=0 r=1 single=true hit=64 alloc=26274232 cpu=24378000
+    ma1122_test.go:109: i=0 r=2 single=false hit=0 alloc=28633160 cpu=28399000
+    ma1122_test.go:109: i=0 r=2 single=true hit=64 alloc=26102568 cpu=29592000
+    ma1122_test.go:109: i=0 r=2 single=false hit=0 alloc=29517112 cpu=27379000
+    ma1122_test.go:109: i=1 r=0 single=false hit=0 alloc=26862976 cpu=37012000
+    ma1122_test.go:109: i=1 r=0 single=true hit=64 alloc=23146640 cpu=28604000
+    ma1122_test.go:109: i=1 r=0 single=false hit=0 alloc=26523320 cpu=75250000
+    ma1122_test.go:109: i=1 r=1 single=true hit=64 alloc=23159376 cpu=1041226000
+    ma1122_test.go:109: i=1 r=1 single=false hit=0 alloc=26261576 cpu=57399000
+    ma1122_test.go:109: i=1 r=1 single=true hit=64 alloc=22612496 cpu=36813000
+    ma1122_test.go:109: i=1 r=2 single=false hit=0 alloc=26795640 cpu=35486000
+    ma1122_test.go:109: i=1 r=2 single=true hit=64 alloc=22604880 cpu=24141000
+    ma1122_test.go:109: i=1 r=2 single=false hit=0 alloc=26253016 cpu=32251000
+    ma1122_test.go:109: i=2 r=0 single=false hit=0 alloc=22745152 cpu=34046000
+    ma1122_test.go:109: i=2 r=0 single=true hit=0 alloc=23290520 cpu=33330000
+    ma1122_test.go:109: i=2 r=0 single=false hit=0 alloc=23053136 cpu=26048000
+    ma1122_test.go:109: i=2 r=1 single=true hit=0 alloc=23292024 cpu=31289000
+    ma1122_test.go:109: i=2 r=1 single=false hit=0 alloc=23291000 cpu=36744000
+    ma1122_test.go:109: i=2 r=1 single=true hit=0 alloc=23628504 cpu=31001000
+    ma1122_test.go:109: i=2 r=2 single=false hit=0 alloc=22745768 cpu=28296000
+    ma1122_test.go:109: i=2 r=2 single=true hit=0 alloc=23355096 cpu=35295000
+    ma1122_test.go:109: i=2 r=2 single=false hit=0 alloc=23288992 cpu=27191000
+--- PASS: TestMA1122ParquetSingleColumn (2.45s)
+PASS
+ok  	zeros3	2.458s
