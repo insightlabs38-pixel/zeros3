@@ -1,0 +1,6 @@
+# MA896: requiring a hot streak for first admission does not protect the mixed workload
+13,824 exact signed 206 native reads, including independently generated SQLite/CAR peers. At 8 and 16 MiB, compared disabled, existing spare/streak prototype, and the stricter rule requiring three consecutive SST accesses before any admission. Respect same scheduled absolute offers, explicit queue delay and unchanged total allocation limits.
+
+The stricter mode admitted no typed SST in cyclic lanes. It retained strong changing-hot gains over disabled but frequently lost the weaker useful reuse in other sequences. Worst tested 16 MiB / 1 ms cyclic control: stricter vs disabled CPU 1.127× and peer offered-time p95 1.617× (median 1.830×, 0/6 wins), versus prior spare/streak CPU .836× and peer p95 .832× in the same lane. The 8 MiB/3 ms cyclic peer p95 also grew to 1.373×. The original spare/streak is not universal either: the newly generated 8 MiB/1 ms cyclic peers showed 1.325× p95 versus disabled.
+
+Do not select either typed cache default; the original exact range-only adapter remains usable without shared cache policy. These are tightly scoped control outcomes, not proposed changes to libc scheduling or general production guarantees.

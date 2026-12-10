@@ -154,7 +154,7 @@ func TestMA896DF64DemandAdmission(t *testing.T) {
 		sort.Slice(a, func(i, j int) bool { return a[i] < a[j] })
 		return a[(p*len(a)+99)/100-1]
 	}
-	for _, capMiB := range []int{8,16} {
+	for _, capMiB := range []int{8, 16} {
 		for _, gap := range []int{1, 3} {
 			for _, lane := range []string{"changing", "cyclic"} {
 				t.Run(fmt.Sprintf("%d/%dms/%s", capMiB, gap, lane), func(t *testing.T) {
