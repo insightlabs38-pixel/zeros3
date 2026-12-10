@@ -2178,6 +2178,14 @@ type packSink struct {
 	// flushMin is the least new content for which Flush publishes the last
 	// partial pack; below it the chunks go loose.
 	flushMin int64
+	// stream is the declared length of the CDC stream ingestStream feeds the
+	// sink (0: not such a stream); offered counts the bytes offered to Put.
+	// Once no record is staged and what remains of the stream cannot reach
+	// flushMin, its new chunks go to tail, loose, directly: Flush would store
+	// them loose anyway, after writing them into a staging pack and reading
+	// them back.
+	stream, offered int64
+	tail            *casBatch
 }
 
 // packJob is one full pack finishing in the background (fsync, validation,
@@ -2204,6 +2212,8 @@ func (s *Store) newPackSink(size int64) *packSink {
 }
 
 func (p *packSink) Put(sum [32]byte, chunk []byte) error {
+	rest := p.stream - p.offered
+	p.offered += int64(len(chunk))
 	if _, ok := p.pending[sum]; ok {
 		return nil
 	}
@@ -2211,6 +2221,13 @@ func (p *packSink) Put(sum [32]byte, chunk []byte) error {
 		if _, ok := j.digests[sum]; ok {
 			return nil
 		}
+	}
+	if p.tail != nil || p.cur == nil && p.tailLoose(rest) {
+		if p.tail == nil {
+			p.tail = p.s.newCASBatch()
+		}
+		_, err := p.tail.add(sum, chunk)
+		return err
 	}
 	p.s.mpin(sum)
 	if _, err := p.s.casStat(sum); err == nil {
@@ -2232,6 +2249,15 @@ func (p *packSink) Put(sum [32]byte, chunk []byte) error {
 		return p.publish()
 	}
 	return nil
+}
+
+// tailLoose reports whether the rest bytes still to come of the declared
+// stream are certain to go loose at Flush: at most rest bytes of new chunks,
+// all but the last at least cdcMinChunkSize long, whose LogicalBytes (record
+// headers included) stay below flushMin.
+func (p *packSink) tailLoose(rest int64) bool {
+	return p.stream > 0 && !p.hold && rest >= 0 &&
+		rest+(rest/cdcMinChunkSize+1)*packRecordHeaderSize < p.flushMin
 }
 
 // publish hands the current pack to a background job that makes it durable
@@ -2303,6 +2329,12 @@ func (p *packSink) waitJobs() (err error) {
 }
 
 func (p *packSink) Flush() error {
+	if p.tail != nil {
+		if err := p.tail.Flush(); err != nil {
+			p.waitJobs()
+			return err
+		}
+	}
 	b := p.cur
 	if b == nil {
 		return p.waitJobs()
@@ -2344,6 +2376,10 @@ func (p *packSink) Flush() error {
 // a pack is ordinary unreachable CAS content, like one published before a
 // later failure.
 func (p *packSink) Abort() {
+	if p.tail != nil {
+		p.tail.Abort()
+		p.tail = nil
+	}
 	if p.cur != nil {
 		p.cur.Abort()
 		p.cur = nil
@@ -2390,6 +2426,7 @@ func (s *Store) ingestStream(r io.Reader, withMD5 bool, opt ingestOptions) (inge
 	case s.packFor(opt):
 		pack := s.newPackSink(opt.size)
 		pack.hold = opt.expected != nil
+		pack.stream = opt.size
 		sink = pack
 	default:
 		sink = looseSink{s.newCASBatch()}
@@ -2766,6 +2803,7 @@ func (s *Store) ingestPipelined(r io.Reader, withMD5 bool, opt ingestOptions) (i
 	if s.packFor(opt) {
 		pack := s.newPackSink(opt.size)
 		pack.hold = opt.expected != nil
+		pack.stream = opt.size
 		sink = pack
 	} else {
 		sink = looseSink{s.newCASBatch()}
@@ -36771,14 +36809,17 @@ func (s *Store) readLoose(sum [32]byte) ([]byte, error) {
 // consumers that run beside the request goroutine: one writes it to the file,
 // the other feeds the body SHA-256 (the pack's identity). Both see the buffers
 // in order and the buffer is reused when both are done, so the SHA-256 and the
-// write syscalls cost the producer nothing. Errors are sticky and reported by
-// Flush, exactly as bufio.Writer did. With one CPU, or when ablated, it
-// degrades to inline writes with the same bytes and the same hash.
+// write syscalls cost the producer nothing. A buffer is taken from the pool
+// only when none is free, so a writer holds the buffers its consumers lag by
+// (at most packWriteBufs), not packWriteBufs for every pack. Errors are sticky
+// and reported by Flush, exactly as bufio.Writer did. With one CPU, or when
+// ablated, it degrades to inline writes with the same bytes and the same hash.
 type packWriter struct {
 	f        *os.File
 	body     hash.Hash
 	cur      *packWBuf
 	async    bool
+	bufs     int // buffers taken from the pool, cur included
 	free     chan *packWBuf
 	wch, hch chan *packWBuf
 	wg       sync.WaitGroup // consumer goroutines
@@ -36812,7 +36853,7 @@ type packWBuf struct {
 var packWBufPool = sync.Pool{New: func() any { return &packWBuf{b: make([]byte, packWriteBufBytes)} }}
 
 func newPackWriter(f *os.File) *packWriter {
-	w := &packWriter{f: f, body: sha256.New(), async: runtime.GOMAXPROCS(0) > 1 && !ingestAblate.syncWrite}
+	w := &packWriter{f: f, body: sha256.New(), async: runtime.GOMAXPROCS(0) > 1 && !ingestAblate.syncWrite, bufs: 1}
 	w.cur = packWBufPool.Get().(*packWBuf)
 	if !w.async {
 		return w
@@ -36820,9 +36861,6 @@ func newPackWriter(f *os.File) *packWriter {
 	w.free = make(chan *packWBuf, packWriteBufs)
 	w.wch = make(chan *packWBuf, packWriteBufs)
 	w.hch = make(chan *packWBuf, packWriteBufs)
-	for range packWriteBufs - 1 {
-		w.free <- packWBufPool.Get().(*packWBuf)
-	}
 	w.syncCh = make(chan struct{}, 1)
 	w.wg.Add(2)
 	w.syncExit.Add(1)
@@ -36904,7 +36942,16 @@ func (w *packWriter) submit() {
 	w.pend.Add(1)
 	w.wch <- b
 	w.hch <- b
-	w.cur = <-w.free
+	select {
+	case w.cur = <-w.free:
+	default:
+		if w.bufs < packWriteBufs {
+			w.cur = packWBufPool.Get().(*packWBuf)
+			w.bufs++
+		} else {
+			w.cur = <-w.free
+		}
+	}
 }
 
 func (w *packWriter) Write(p []byte) (int, error) {
@@ -37660,12 +37707,26 @@ func (s *Store) publishPackExact(t tier, staged string, entries []packEntry, bod
 // already verified the sealed body and all expected records.
 func (s *Store) publishCheckedPack(t tier, staged string, entries []packEntry, info packInfo, proof os.FileInfo) (packInfo, error) {
 	fireTestHook(hookPackValidated)
+	// One pass finds the store format version and the features the records
+	// need; the features are then recorded in a fixed order.
 	need := storeFormatVersionPacked
+	var v2, native, bigDict, blocked, preset bool
 	for _, e := range entries {
-		if e.codec != packCodecRaw {
-			need = storeFormatVersionCompressed
-			break
+		v2 = v2 || e.v2
+		switch e.codec {
+		case packCodecRaw:
+			continue
+		case packCodecNative:
+			native = true
+		case packCodecNativeDict:
+			native = true
+			bigDict = bigDict || e.logical > packDictMaxBytes+uint32(len(nativeDictCopyMagic))
+		case packCodecBlocked:
+			blocked = true
+		case packCodecPreset, packCodecPresetDict:
+			preset = true
 		}
+		need = storeFormatVersionCompressed
 	}
 	if t != tierHot {
 		need = max(need, storeFormatVersionTiers)
@@ -37674,36 +37735,16 @@ func (s *Store) publishCheckedPack(t tier, staged string, entries []packEntry, i
 		os.Remove(staged)
 		return info, fmt.Errorf("upgrading store format: %w", err)
 	}
-	if slices.ContainsFunc(entries, func(e packEntry) bool { return e.v2 }) {
-		if err := s.ensureFeature(packHeaderV2Feature); err != nil {
-			os.Remove(staged)
-			return info, fmt.Errorf("recording store feature %s: %w", packHeaderV2Feature, err)
+	for _, f := range []struct {
+		on   bool
+		name string
+	}{{v2, packHeaderV2Feature}, {native, packNativeFeature}, {bigDict, nativeDictFeature}, {blocked, packBlockedFeature}, {preset, packPresetFeature}} {
+		if !f.on {
+			continue
 		}
-	}
-	if slices.ContainsFunc(entries, func(e packEntry) bool { return e.codec == packCodecNative || e.codec == packCodecNativeDict }) {
-		if err := s.ensureFeature(packNativeFeature); err != nil {
+		if err := s.ensureFeature(f.name); err != nil {
 			os.Remove(staged)
-			return info, fmt.Errorf("recording store feature %s: %w", packNativeFeature, err)
-		}
-	}
-	if slices.ContainsFunc(entries, func(e packEntry) bool {
-		return e.codec == packCodecNativeDict && e.logical > packDictMaxBytes+uint32(len(nativeDictCopyMagic))
-	}) {
-		if err := s.ensureFeature(nativeDictFeature); err != nil {
-			os.Remove(staged)
-			return info, fmt.Errorf("recording store feature %s: %w", nativeDictFeature, err)
-		}
-	}
-	if slices.ContainsFunc(entries, func(e packEntry) bool { return e.codec == packCodecBlocked }) {
-		if err := s.ensureFeature(packBlockedFeature); err != nil {
-			os.Remove(staged)
-			return info, fmt.Errorf("recording store feature %s: %w", packBlockedFeature, err)
-		}
-	}
-	if slices.ContainsFunc(entries, func(e packEntry) bool { return e.codec == packCodecPreset || e.codec == packCodecPresetDict }) {
-		if err := s.ensureFeature(packPresetFeature); err != nil {
-			os.Remove(staged)
-			return info, fmt.Errorf("recording store feature %s: %w", packPresetFeature, err)
+			return info, fmt.Errorf("recording store feature %s: %w", f.name, err)
 		}
 	}
 
@@ -37735,15 +37776,16 @@ func (s *Store) publishCheckedPack(t tier, staged string, entries []packEntry, i
 		return info, fmt.Errorf("syncing packs dir: %w", err)
 	}
 	fireTestHook(hookPackAfterDirSync)
-	pub, pubEntries, err := loadPackFile(final)
-	if err != nil || len(pubEntries) != len(entries) {
-		return info, fmt.Errorf("published pack is not readable (%v)", err)
-	}
-	if proof != nil && (!sameSealedPack(final, proof) || !slices.Equal(pubEntries, entries)) {
+	// The renamed file is the staged file just verified (header, footer and
+	// every index row against entries, every record against its digest) and
+	// owned by this process since it was created, so its index is not read
+	// again: the locator takes the verified entries.
+	if proof != nil && !sameSealedPack(final, proof) {
 		return info, errors.New("published pack differs from the verified sealed replacement")
 	}
-	pub.tier = t
-	if err := s.addPack(pub, pubEntries); err != nil {
+	pub := info
+	pub.path, pub.tier = final, t
+	if err := s.addPack(pub, entries); err != nil {
 		return info, err
 	}
 	fireTestHook(hookPackPublished)
