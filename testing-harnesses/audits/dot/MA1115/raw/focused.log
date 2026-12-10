@@ -1,0 +1,78 @@
+=== RUN   TestMA1115SignedSharedCache
+    ma1115_test.go:152: keys=1 r=0 m=0 budget=2097152 typed=0 charge=0 total=0 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=90195000 wall=78253533 alloc=81513760
+    ma1115_test.go:152: keys=2 r=0 m=0 budget=2097152 typed=0 charge=0 total=0 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=83604000 wall=70118894 alloc=85570152
+    ma1115_test.go:152: keys=4 r=0 m=0 budget=2097152 typed=0 charge=0 total=81380 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=57081000 wall=47857562 alloc=55905872
+    ma1115_test.go:152: keys=1 r=0 m=2 budget=2097152 typed=1 charge=478784 total=478784 hit=31 miss=1 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=33892000 wall=27868919 alloc=35942984
+    ma1115_test.go:152: keys=2 r=0 m=2 budget=2097152 typed=2 charge=957568 total=957568 hit=30 miss=2 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=40318000 wall=33267468 alloc=40446984
+    ma1115_test.go:152: keys=4 r=0 m=2 budget=2097152 typed=4 charge=1012264 total=1093644 hit=28 miss=4 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=38577000 wall=32669728 alloc=33851816
+    ma1115_test.go:152: keys=1 r=0 m=3 budget=2097152 typed=1 charge=478784 total=478784 hit=31 miss=1 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=38304000 wall=32802929 alloc=33984096
+    ma1115_test.go:152: keys=2 r=0 m=3 budget=2097152 typed=2 charge=957568 total=957568 hit=30 miss=2 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=53573000 wall=45834758 alloc=39012920
+    ma1115_test.go:152: keys=4 r=0 m=3 budget=2097152 typed=4 charge=1012264 total=1093644 hit=28 miss=4 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=46698000 wall=38592786 alloc=32699608
+    ma1115_test.go:152: keys=1 r=0 m=0 budget=2097152 typed=0 charge=0 total=0 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=87351000 wall=72239199 alloc=82674136
+    ma1115_test.go:152: keys=2 r=0 m=0 budget=2097152 typed=0 charge=0 total=0 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=84224000 wall=71715286 alloc=85840280
+    ma1115_test.go:152: keys=4 r=0 m=0 budget=2097152 typed=0 charge=0 total=81380 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=87768000 wall=74260108 alloc=57370248
+    ma1115_test.go:152: keys=1 r=1 m=3 budget=2097152 typed=1 charge=478784 total=478784 hit=31 miss=1 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=41161000 wall=33709710 alloc=34015376
+    ma1115_test.go:152: keys=2 r=1 m=3 budget=2097152 typed=2 charge=957568 total=957568 hit=30 miss=2 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=56695000 wall=49076556 alloc=38884888
+    ma1115_test.go:152: keys=4 r=1 m=3 budget=2097152 typed=4 charge=1012264 total=1093644 hit=28 miss=4 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=44011000 wall=37099892 alloc=31758136
+    ma1115_test.go:152: keys=1 r=1 m=0 budget=2097152 typed=0 charge=0 total=0 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=129134000 wall=99669910 alloc=83677272
+    ma1115_test.go:152: keys=2 r=1 m=0 budget=2097152 typed=0 charge=0 total=0 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=99284000 wall=84386910 alloc=86280360
+    ma1115_test.go:152: keys=4 r=1 m=0 budget=2097152 typed=0 charge=0 total=81380 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=76319000 wall=60607189 alloc=57235648
+    ma1115_test.go:152: keys=1 r=1 m=0 budget=2097152 typed=0 charge=0 total=0 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=724065000 wall=600908187 alloc=82793928
+    ma1115_test.go:152: keys=2 r=1 m=0 budget=2097152 typed=0 charge=0 total=0 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=96599000 wall=83969345 alloc=86444952
+    ma1115_test.go:152: keys=4 r=1 m=0 budget=2097152 typed=0 charge=0 total=81380 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=68326000 wall=59437886 alloc=55749616
+    ma1115_test.go:152: keys=1 r=1 m=2 budget=2097152 typed=1 charge=478784 total=478784 hit=31 miss=1 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=38892000 wall=32088312 alloc=35663856
+    ma1115_test.go:152: keys=2 r=1 m=2 budget=2097152 typed=2 charge=957568 total=957568 hit=30 miss=2 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=48443000 wall=41159388 alloc=40862192
+    ma1115_test.go:152: keys=4 r=1 m=2 budget=2097152 typed=4 charge=1012264 total=1093644 hit=28 miss=4 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=39622000 wall=32410862 alloc=34170272
+    ma1115_test.go:152: keys=1 r=2 m=0 budget=2097152 typed=0 charge=0 total=0 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=101598000 wall=87193320 alloc=82118288
+    ma1115_test.go:152: keys=2 r=2 m=0 budget=2097152 typed=0 charge=0 total=0 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=84994000 wall=72830974 alloc=86242296
+    ma1115_test.go:152: keys=4 r=2 m=0 budget=2097152 typed=0 charge=0 total=81380 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=69054000 wall=54832603 alloc=56629200
+    ma1115_test.go:152: keys=1 r=2 m=3 budget=2097152 typed=1 charge=478784 total=478784 hit=31 miss=1 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=69209000 wall=53937281 alloc=34346848
+    ma1115_test.go:152: keys=2 r=2 m=3 budget=2097152 typed=2 charge=957568 total=957568 hit=30 miss=2 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=42386000 wall=36445943 alloc=39150992
+    ma1115_test.go:152: keys=4 r=2 m=3 budget=2097152 typed=4 charge=1012264 total=1093644 hit=28 miss=4 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=34009000 wall=28089617 alloc=33066880
+    ma1115_test.go:152: keys=1 r=2 m=2 budget=2097152 typed=1 charge=478784 total=478784 hit=31 miss=1 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=33522000 wall=27847777 alloc=35389312
+    ma1115_test.go:152: keys=2 r=2 m=2 budget=2097152 typed=2 charge=957568 total=957568 hit=30 miss=2 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=39449000 wall=33258978 alloc=40310496
+    ma1115_test.go:152: keys=4 r=2 m=2 budget=2097152 typed=4 charge=1012264 total=1093644 hit=28 miss=4 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=38079000 wall=31118018 alloc=34479408
+    ma1115_test.go:152: keys=1 r=2 m=0 budget=2097152 typed=0 charge=0 total=0 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=97956000 wall=81691959 alloc=81877120
+    ma1115_test.go:152: keys=2 r=2 m=0 budget=2097152 typed=0 charge=0 total=0 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=89198000 wall=74325873 alloc=86373936
+    ma1115_test.go:152: keys=4 r=2 m=0 budget=2097152 typed=0 charge=0 total=81380 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=63233000 wall=51485508 alloc=57878984
+--- PASS: TestMA1115SignedSharedCache (4.28s)
+=== RUN   TestMA1115ColdProjected
+    ma1115_test.go:209: parse file=ma863/data/wide_plain.parquet r=0 mode=0 cpu=47369000 ns=39131132 alloc=46756048
+    ma1115_test.go:209: parse file=ma863/data/wide_plain.parquet r=0 mode=1 cpu=37909000 ns=33509164 alloc=24408160
+    ma1115_test.go:209: parse file=ma863/data/wide_plain.parquet r=0 mode=2 cpu=37751000 ns=35731773 alloc=23646304
+    ma1115_test.go:209: parse file=ma863/data/wide_plain.parquet r=0 mode=0 cpu=56239000 ns=45236853 alloc=46755936
+    ma1115_test.go:209: parse file=ma863/data/wide_plain.parquet r=1 mode=2 cpu=37409000 ns=33389794 alloc=23646304
+    ma1115_test.go:209: parse file=ma863/data/wide_plain.parquet r=1 mode=0 cpu=41752000 ns=35135432 alloc=46756048
+    ma1115_test.go:209: parse file=ma863/data/wide_plain.parquet r=1 mode=1 cpu=35075000 ns=31340252 alloc=24408272
+    ma1115_test.go:209: parse file=ma863/data/wide_plain.parquet r=1 mode=0 cpu=41159000 ns=34649745 alloc=46755936
+    ma1115_test.go:209: parse file=ma863/data/wide_plain.parquet r=2 mode=0 cpu=32177000 ns=28742229 alloc=46755936
+    ma1115_test.go:209: parse file=ma863/data/wide_plain.parquet r=2 mode=2 cpu=83172000 ns=67319017 alloc=23646304
+    ma1115_test.go:209: parse file=ma863/data/wide_plain.parquet r=2 mode=1 cpu=454476000 ns=360487881 alloc=24408160
+    ma1115_test.go:209: parse file=ma863/data/wide_plain.parquet r=2 mode=0 cpu=154757000 ns=118412345 alloc=46755936
+    ma1115_test.go:209: parse file=ma863/data/wide_snappy.parquet r=0 mode=0 cpu=43809000 ns=36828759 alloc=46755936
+    ma1115_test.go:209: parse file=ma863/data/wide_snappy.parquet r=0 mode=1 cpu=34022000 ns=31240166 alloc=24408160
+    ma1115_test.go:209: parse file=ma863/data/wide_snappy.parquet r=0 mode=2 cpu=35811000 ns=32938902 alloc=23646304
+    ma1115_test.go:209: parse file=ma863/data/wide_snappy.parquet r=0 mode=0 cpu=47165000 ns=39680143 alloc=46755936
+    ma1115_test.go:209: parse file=ma863/data/wide_snappy.parquet r=1 mode=2 cpu=35810000 ns=32847599 alloc=23646304
+    ma1115_test.go:209: parse file=ma863/data/wide_snappy.parquet r=1 mode=0 cpu=44979000 ns=38863194 alloc=46755936
+    ma1115_test.go:209: parse file=ma863/data/wide_snappy.parquet r=1 mode=1 cpu=40112000 ns=36555217 alloc=24408160
+    ma1115_test.go:209: parse file=ma863/data/wide_snappy.parquet r=1 mode=0 cpu=41155000 ns=34206409 alloc=46755936
+    ma1115_test.go:209: parse file=ma863/data/wide_snappy.parquet r=2 mode=0 cpu=38118000 ns=32247486 alloc=46755936
+    ma1115_test.go:209: parse file=ma863/data/wide_snappy.parquet r=2 mode=2 cpu=66346000 ns=51888745 alloc=23646304
+    ma1115_test.go:209: parse file=ma863/data/wide_snappy.parquet r=2 mode=1 cpu=37661000 ns=34327775 alloc=24408160
+    ma1115_test.go:209: parse file=ma863/data/wide_snappy.parquet r=2 mode=0 cpu=53792000 ns=44799560 alloc=46755936
+    ma1115_test.go:209: parse file=ma1095/fixture/v2-brotli.parquet r=0 mode=0 cpu=971000 ns=975267 alloc=1207264
+    ma1115_test.go:209: parse file=ma1095/fixture/v2-brotli.parquet r=0 mode=1 cpu=2339000 ns=1291723 alloc=850144
+    ma1115_test.go:209: parse file=ma1095/fixture/v2-brotli.parquet r=0 mode=2 cpu=655000 ns=653754 alloc=850144
+    ma1115_test.go:209: parse file=ma1095/fixture/v2-brotli.parquet r=0 mode=0 cpu=646000 ns=644029 alloc=1207264
+    ma1115_test.go:209: parse file=ma1095/fixture/v2-brotli.parquet r=1 mode=2 cpu=791000 ns=788687 alloc=850144
+    ma1115_test.go:209: parse file=ma1095/fixture/v2-brotli.parquet r=1 mode=0 cpu=683000 ns=680344 alloc=1207264
+    ma1115_test.go:209: parse file=ma1095/fixture/v2-brotli.parquet r=1 mode=1 cpu=848000 ns=844841 alloc=850144
+    ma1115_test.go:209: parse file=ma1095/fixture/v2-brotli.parquet r=1 mode=0 cpu=1215000 ns=1213005 alloc=1207264
+    ma1115_test.go:209: parse file=ma1095/fixture/v2-brotli.parquet r=2 mode=0 cpu=2439000 ns=1350992 alloc=1207264
+    ma1115_test.go:209: parse file=ma1095/fixture/v2-brotli.parquet r=2 mode=2 cpu=621000 ns=617680 alloc=850144
+    ma1115_test.go:209: parse file=ma1095/fixture/v2-brotli.parquet r=2 mode=1 cpu=632000 ns=629858 alloc=850144
+    ma1115_test.go:209: parse file=ma1095/fixture/v2-brotli.parquet r=2 mode=0 cpu=624000 ns=621856 alloc=1207264
+--- PASS: TestMA1115ColdProjected (2.26s)
+PASS
+ok  	zeros3	6.554s
