@@ -2,7 +2,7 @@
 
 - Owner token: a1a8aeed7024e6428fd4610dbfe560c5
 - Source: research/next 9e8b6d6d (DF62 close: DF62_COMPLETE); incumbent engine zeros3.go 898d1b10…
-- Lease-until: 2026-12-10T02:07:14Z
-- Status: active
-- Checkpoint: final source zeros3.go e137843626b32432… (c10 + comment, source map, rgProducerSource). Cold check equal (raw/native-cold.txt).
-- Remaining: Q1: (fast PASS) root-qualify strict; -race (DF63, DF21, DF18, FB03, Locator, P1A, P1C, DF62, Pack, Seal, Seg); static; README/IDEAS; close.
+- Lease: released
+- Status: closed, DF63_COMPLETE
+- Result: final engine zeros3.go sha256 e1378436…: two-level radix locator sort, mapped run rows (row cache removed, faults -> rebuilt level), batched run spans and publish clash probes, garbage-free run merge cursor. No format change. Q1: fast, strict root-qualify, targeted race, runs-forced lane, index-scale, static PASS.
+- Next: IDEAS.md handoffs (D63-T/B/P/A locator, D63-M cgroup lane, D62-H pack/index).

@@ -1,0 +1,22 @@
+# DF63 static checks 2026-12-10T00:29:32Z at e78b07ea
+go version go1.27.0 linux/amd64
+zeros3.go sha256: e137843626b324328c956f558a4ed58688935976419c7b8b9aba12062610bc8d
+== gofmt -l
+exit 0
+== go vet .
+exit 0
+== imports vs 9e8b6d6d
+imports unchanged
+== go.mod require lines: 0
+standalone linux/amd64 OK
+standalone linux/arm64 OK
+== reproducible build
+
+REPRODUCIBLE: both builds are byte-for-byte identical.
+== toc
+PASS: Source map in ../zeros3.go -- all 55 entries point at their claimed lines
+PASS: Test map in ../zeros3_test.go -- all 40 entries point at their claimed lines
+== identity
+identity ok: 8 commits in 9e8b6d6d..HEAD by insightlabs38-pixel <insightlabs38@gmail.com>
+trailers:
+0
