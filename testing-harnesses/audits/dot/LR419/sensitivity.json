@@ -1,0 +1,770 @@
+{
+  "summary": {
+    "modes": [
+      "FIFO",
+      "clock",
+      "defer",
+      "partition"
+    ],
+    "caseCount": 486,
+    "summary": [
+      [
+        "six-cycle",
+        3,
+        {
+          "best": 1,
+          "median": 1,
+          "worst": 1,
+          "win": 0,
+          "lose": 0
+        },
+        {
+          "best": 0.556,
+          "median": 1.005,
+          "worst": 1.005,
+          "win": 9,
+          "lose": 0
+        },
+        {
+          "best": 1,
+          "median": 1,
+          "worst": 1,
+          "win": 0,
+          "lose": 0
+        }
+      ],
+      [
+        "six-cycle",
+        4,
+        {
+          "best": 1,
+          "median": 1,
+          "worst": 1,
+          "win": 0,
+          "lose": 0
+        },
+        {
+          "best": 0.501,
+          "median": 0.501,
+          "worst": 1.286,
+          "win": 18,
+          "lose": 9
+        },
+        {
+          "best": 0.337,
+          "median": 1,
+          "worst": 171.571,
+          "win": 9,
+          "lose": 9
+        }
+      ],
+      [
+        "six-cycle",
+        8,
+        {
+          "best": 1,
+          "median": 1,
+          "worst": 1,
+          "win": 0,
+          "lose": 0
+        },
+        {
+          "best": 1,
+          "median": 1,
+          "worst": 1,
+          "win": 0,
+          "lose": 0
+        },
+        {
+          "best": 1,
+          "median": 1,
+          "worst": 1,
+          "win": 0,
+          "lose": 0
+        }
+      ],
+      [
+        "eight-uniform",
+        3,
+        {
+          "best": 0.918,
+          "median": 0.963,
+          "worst": 1.038,
+          "win": 24,
+          "lose": 3
+        },
+        {
+          "best": 0.989,
+          "median": 1.002,
+          "worst": 1.008,
+          "win": 3,
+          "lose": 6
+        },
+        {
+          "best": 0.737,
+          "median": 0.978,
+          "worst": 1.089,
+          "win": 18,
+          "lose": 4
+        }
+      ],
+      [
+        "eight-uniform",
+        4,
+        {
+          "best": 0.923,
+          "median": 0.949,
+          "worst": 1.004,
+          "win": 26,
+          "lose": 0
+        },
+        {
+          "best": 0.989,
+          "median": 1.004,
+          "worst": 1.007,
+          "win": 3,
+          "lose": 9
+        },
+        {
+          "best": 0.467,
+          "median": 0.95,
+          "worst": 1.213,
+          "win": 20,
+          "lose": 6
+        }
+      ],
+      [
+        "eight-uniform",
+        8,
+        {
+          "best": 1,
+          "median": 1,
+          "worst": 1,
+          "win": 0,
+          "lose": 0
+        },
+        {
+          "best": 1,
+          "median": 1,
+          "worst": 1,
+          "win": 0,
+          "lose": 0
+        },
+        {
+          "best": 1,
+          "median": 1,
+          "worst": 1,
+          "win": 0,
+          "lose": 0
+        }
+      ],
+      [
+        "hot-scan",
+        3,
+        {
+          "best": 0.752,
+          "median": 0.829,
+          "worst": 0.879,
+          "win": 27,
+          "lose": 0
+        },
+        {
+          "best": 0.888,
+          "median": 0.929,
+          "worst": 0.957,
+          "win": 27,
+          "lose": 0
+        },
+        {
+          "best": 0.953,
+          "median": 0.994,
+          "worst": 1.004,
+          "win": 14,
+          "lose": 0
+        }
+      ],
+      [
+        "hot-scan",
+        4,
+        {
+          "best": 0.707,
+          "median": 0.723,
+          "worst": 0.77,
+          "win": 27,
+          "lose": 0
+        },
+        {
+          "best": 0.896,
+          "median": 0.91,
+          "worst": 0.947,
+          "win": 27,
+          "lose": 0
+        },
+        {
+          "best": 0.938,
+          "median": 1,
+          "worst": 1.132,
+          "win": 12,
+          "lose": 10
+        }
+      ],
+      [
+        "hot-scan",
+        8,
+        {
+          "best": 0.711,
+          "median": 0.737,
+          "worst": 0.772,
+          "win": 27,
+          "lose": 0
+        },
+        {
+          "best": 1,
+          "median": 1,
+          "worst": 1,
+          "win": 0,
+          "lose": 0
+        },
+        {
+          "best": 0.962,
+          "median": 0.997,
+          "worst": 1.066,
+          "win": 12,
+          "lose": 9
+        }
+      ],
+      [
+        "phase",
+        3,
+        {
+          "best": 0.796,
+          "median": 0.875,
+          "worst": 0.93,
+          "win": 27,
+          "lose": 0
+        },
+        {
+          "best": 0.955,
+          "median": 1.004,
+          "worst": 1.015,
+          "win": 7,
+          "lose": 13
+        },
+        {
+          "best": 0.757,
+          "median": 0.982,
+          "worst": 1.253,
+          "win": 15,
+          "lose": 11
+        }
+      ],
+      [
+        "phase",
+        4,
+        {
+          "best": 0.625,
+          "median": 0.8,
+          "worst": 0.924,
+          "win": 27,
+          "lose": 0
+        },
+        {
+          "best": 0.877,
+          "median": 1.002,
+          "worst": 1.063,
+          "win": 7,
+          "lose": 11
+        },
+        {
+          "best": 0.6,
+          "median": 0.965,
+          "worst": 2.019,
+          "win": 15,
+          "lose": 10
+        }
+      ],
+      [
+        "phase",
+        8,
+        {
+          "best": 1.012,
+          "median": 1.083,
+          "worst": 1.25,
+          "win": 0,
+          "lose": 27
+        },
+        {
+          "best": 1,
+          "median": 1,
+          "worst": 1,
+          "win": 0,
+          "lose": 0
+        },
+        {
+          "best": 1,
+          "median": 1,
+          "worst": 1,
+          "win": 0,
+          "lose": 0
+        }
+      ],
+      [
+        "cross-kind",
+        3,
+        {
+          "best": 0.674,
+          "median": 0.818,
+          "worst": 0.882,
+          "win": 27,
+          "lose": 0
+        },
+        {
+          "best": 0.982,
+          "median": 0.997,
+          "worst": 1.004,
+          "win": 9,
+          "lose": 0
+        },
+        {
+          "best": 0.627,
+          "median": 0.962,
+          "worst": 1.129,
+          "win": 21,
+          "lose": 5
+        }
+      ],
+      [
+        "cross-kind",
+        4,
+        {
+          "best": 0.435,
+          "median": 0.685,
+          "worst": 0.763,
+          "win": 27,
+          "lose": 0
+        },
+        {
+          "best": 0.915,
+          "median": 1.002,
+          "worst": 1.053,
+          "win": 12,
+          "lose": 12
+        },
+        {
+          "best": 0.685,
+          "median": 1.029,
+          "worst": 2.382,
+          "win": 12,
+          "lose": 15
+        }
+      ],
+      [
+        "cross-kind",
+        8,
+        {
+          "best": 1,
+          "median": 1,
+          "worst": 1,
+          "win": 0,
+          "lose": 0
+        },
+        {
+          "best": 1,
+          "median": 1,
+          "worst": 1,
+          "win": 0,
+          "lose": 0
+        },
+        {
+          "best": 1,
+          "median": 1,
+          "worst": 1,
+          "win": 0,
+          "lose": 0
+        }
+      ],
+      [
+        "burst",
+        3,
+        {
+          "best": 1.007,
+          "median": 1.044,
+          "worst": 1.082,
+          "win": 0,
+          "lose": 27
+        },
+        {
+          "best": 1.092,
+          "median": 1.119,
+          "worst": 1.133,
+          "win": 0,
+          "lose": 27
+        },
+        {
+          "best": 1,
+          "median": 1,
+          "worst": 1,
+          "win": 0,
+          "lose": 0
+        }
+      ],
+      [
+        "burst",
+        4,
+        {
+          "best": 1.113,
+          "median": 1.158,
+          "worst": 1.213,
+          "win": 0,
+          "lose": 27
+        },
+        {
+          "best": 1.12,
+          "median": 1.216,
+          "worst": 1.309,
+          "win": 0,
+          "lose": 27
+        },
+        {
+          "best": 1,
+          "median": 1,
+          "worst": 1,
+          "win": 0,
+          "lose": 0
+        }
+      ],
+      [
+        "burst",
+        8,
+        {
+          "best": 1.084,
+          "median": 1.098,
+          "worst": 1.103,
+          "win": 0,
+          "lose": 27
+        },
+        {
+          "best": 1,
+          "median": 1,
+          "worst": 1,
+          "win": 0,
+          "lose": 0
+        },
+        {
+          "best": 0.407,
+          "median": 0.873,
+          "worst": 1,
+          "win": 18,
+          "lose": 0
+        }
+      ]
+    ]
+  },
+  "controls": [
+    [
+      "six-cycle",
+      4,
+      32,
+      [
+        "FIFO",
+        30,
+        [
+          6,
+          6,
+          6
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "clock",
+        30,
+        [
+          6,
+          6,
+          6
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "defer",
+        36,
+        [
+          6,
+          6,
+          8
+        ],
+        [
+          0,
+          0,
+          2
+        ]
+      ],
+      [
+        "partition",
+        3612,
+        [
+          6,
+          6,
+          1200
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    ],
+    [
+      "six-cycle",
+      4,
+      128,
+      [
+        "FIFO",
+        6000,
+        [
+          1200,
+          1200,
+          1200
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "clock",
+        6000,
+        [
+          1200,
+          1200,
+          1200
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "defer",
+        3006,
+        [
+          600,
+          600,
+          602
+        ],
+        [
+          0,
+          0,
+          2
+        ]
+      ],
+      [
+        "partition",
+        3612,
+        [
+          6,
+          6,
+          1200
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    ],
+    [
+      "hot-scan",
+      4,
+      128,
+      [
+        "FIFO",
+        2715,
+        [
+          543,
+          543,
+          543
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "clock",
+        1960,
+        [
+          394,
+          393,
+          391
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "defer",
+        2438,
+        [
+          487,
+          487,
+          488
+        ],
+        [
+          0,
+          0,
+          121
+        ]
+      ],
+      [
+        "partition",
+        2721,
+        [
+          472,
+          467,
+          594
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    ],
+    [
+      "burst",
+      4,
+      128,
+      [
+        "FIFO",
+        500,
+        [
+          100,
+          100,
+          100
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "clock",
+        570,
+        [
+          122,
+          118,
+          110
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "defer",
+        608,
+        [
+          100,
+          100,
+          136
+        ],
+        [
+          0,
+          0,
+          36
+        ]
+      ],
+      [
+        "partition",
+        500,
+        [
+          100,
+          100,
+          100
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    ],
+    [
+      "phase",
+      8,
+      128,
+      [
+        "FIFO",
+        60,
+        [
+          12,
+          12,
+          12
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "clock",
+        70,
+        [
+          14,
+          14,
+          14
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "defer",
+        60,
+        [
+          12,
+          12,
+          12
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "partition",
+        60,
+        [
+          12,
+          12,
+          12
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    ]
+  ]
+}
