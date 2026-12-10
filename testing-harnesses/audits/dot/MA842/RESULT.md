@@ -8,5 +8,5 @@ Generated four 1,024-object packs using the same pinned archive content and offi
 | Git OFS | 1.043 | 1.082 | 1.000 | 3/11 |
 | Libarchive OFS | .956 | .961 | .999 | 9/11 |
 
-Both REF workloads saved allocated bytes in every pair; construction CPU improved about 12–15%. The new tiny SHA-256 control run (44 additional resolves over repeated processes) did not reproduce the earlier SHA-256 REF slowdown (CPU .939, near-identical allocations); the tiny OFS CPU was 1.006. Large Git OFS had an observed time regression again, unlike Libarchive OFS. Do not generalize the REF benefits to OFS.
+Both REF workloads saved allocated bytes in every pair; construction CPU improved about 12–15%. The new tiny SHA-256 control run (44 fresh process receipts, each with 384 measured resolves) did not reproduce the earlier SHA-256 REF slowdown (CPU .939, near-identical allocations); the tiny OFS CPU was 1.006. Large Git OFS had an observed time regression again, unlike Libarchive OFS. Do not generalize the REF benefits to OFS.
 [Fixture checksums](raw/fixtures.log), [summary](raw/summary.txt), [receipts](raw/receipts.txt). No changes beyond the audit branch.
