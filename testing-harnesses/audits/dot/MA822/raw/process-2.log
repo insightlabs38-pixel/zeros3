@@ -1,0 +1,263 @@
+=== RUN   TestMA815NativeSetup
+=== RUN   TestMA815NativeSetup/reach.l19.zst
+    ma815_test.go:61: FIXTURE reach.l19.zst segments=43 blocks=42 fallback=0 mixed=0 reach=true
+    ma815_test.go:109: SCOPE lane=late mode=1 item=0 plain=2353925:2157259 chunks=29:24 stored=2533674:2285883 logical=2533210:2285499
+    ma815_test.go:109: SCOPE lane=late mode=1 item=1 plain=2226520:2095448 chunks=24:23 stored=2372596:2265136 logical=2372212:2264768
+    ma815_test.go:109: SCOPE lane=late mode=1 item=2 plain=1962345:1831273 chunks=25:21 stored=2063096:1908350 logical=2062696:1908014
+    ma815_test.go:109: SCOPE lane=late mode=2 item=0 plain=2353925:2157259 chunks=29:24 stored=2533674:2285883 logical=2533210:2285499
+    ma815_test.go:109: SCOPE lane=late mode=2 item=1 plain=2226520:2095448 chunks=24:23 stored=2372596:2265136 logical=2372212:2264768
+    ma815_test.go:109: SCOPE lane=late mode=2 item=2 plain=1962345:1831273 chunks=25:21 stored=2063096:1908350 logical=2062696:1908014
+    ma815_test.go:133: MA815 shape=reach.l19.zst_late cp=true r=0 mode=0 cpu=173697 wall=143869 B=139139992 N=1394
+    ma815_test.go:133: MA815 shape=reach.l19.zst_late cp=true r=0 mode=1 cpu=83017 wall=72903 B=137787360 N=1344
+    ma815_test.go:133: MA815 shape=reach.l19.zst_late cp=true r=0 mode=2 cpu=87395 wall=74263 B=138057696 N=1345
+    ma815_test.go:133: MA815 shape=reach.l19.zst_late cp=true r=1 mode=1 cpu=84060 wall=73266 B=138057432 N=1343
+    ma815_test.go:133: MA815 shape=reach.l19.zst_late cp=true r=1 mode=2 cpu=77486 wall=66990 B=138057696 N=1345
+    ma815_test.go:133: MA815 shape=reach.l19.zst_late cp=true r=1 mode=0 cpu=84643 wall=71587 B=139140728 N=1396
+    ma815_test.go:133: MA815 shape=reach.l19.zst_late cp=true r=2 mode=2 cpu=83453 wall=73118 B=138057480 N=1344
+    ma815_test.go:133: MA815 shape=reach.l19.zst_late cp=true r=2 mode=0 cpu=95596 wall=81924 B=139140008 N=1394
+    ma815_test.go:133: MA815 shape=reach.l19.zst_late cp=true r=2 mode=1 cpu=96026 wall=86298 B=138057432 N=1343
+    ma815_test.go:133: MA815 shape=reach.l19.zst_late cp=true r=3 mode=0 cpu=88043 wall=77918 B=138869656 N=1393
+    ma815_test.go:133: MA815 shape=reach.l19.zst_late cp=true r=3 mode=1 cpu=90617 wall=78623 B=138057680 N=1345
+    ma815_test.go:133: MA815 shape=reach.l19.zst_late cp=true r=3 mode=2 cpu=105273 wall=87063 B=138057432 N=1343
+    ma815_test.go:133: MA815 shape=reach.l19.zst_late cp=true r=4 mode=1 cpu=156465 wall=108150 B=137787840 N=1345
+    ma815_test.go:133: MA815 shape=reach.l19.zst_late cp=true r=4 mode=2 cpu=88389 wall=73992 B=138057432 N=1343
+    ma815_test.go:133: MA815 shape=reach.l19.zst_late cp=true r=4 mode=0 cpu=119364 wall=91796 B=138869656 N=1393
+    ma815_test.go:133: MA815 shape=reach.l19.zst_late cp=true r=5 mode=2 cpu=89831 wall=74864 B=138057912 N=1344
+    ma815_test.go:133: MA815 shape=reach.l19.zst_late cp=true r=5 mode=0 cpu=85052 wall=73929 B=139139992 N=1394
+    ma815_test.go:133: MA815 shape=reach.l19.zst_late cp=true r=5 mode=1 cpu=137894 wall=113320 B=137787856 N=1345
+    ma815_test.go:133: MA815 shape=reach.l19.zst_late cp=true r=6 mode=0 cpu=102874 wall=88344 B=139139992 N=1394
+    ma815_test.go:133: MA815 shape=reach.l19.zst_late cp=true r=6 mode=1 cpu=86339 wall=74599 B=138058176 N=1346
+    ma815_test.go:133: MA815 shape=reach.l19.zst_late cp=true r=6 mode=2 cpu=76965 wall=67580 B=138058176 N=1346
+    ma815_test.go:109: SCOPE lane=mixed mode=1 item=0 plain=262144:21816 chunks=8:2 stored=389482:32587 logical=389354:32555
+    ma815_test.go:109: SCOPE lane=mixed mode=1 item=1 plain=262144:37811 chunks=5:3 stored=383879:199685 logical=383799:199637
+    ma815_test.go:109: SCOPE lane=mixed mode=2 item=0 plain=262144:21816 chunks=8:2 stored=389482:32587 logical=389354:32555
+    ma815_test.go:109: SCOPE lane=mixed mode=2 item=1 plain=262144:37811 chunks=5:3 stored=383879:199685 logical=383799:199637
+    ma815_test.go:133: MA815 shape=reach.l19.zst_mixed cp=true r=0 mode=0 cpu=12286 wall=9008 B=60194592 N=696
+    ma815_test.go:133: MA815 shape=reach.l19.zst_mixed cp=true r=0 mode=1 cpu=35250 wall=19840 B=57601144 N=656
+    ma815_test.go:133: MA815 shape=reach.l19.zst_mixed cp=true r=0 mode=2 cpu=14527 wall=10276 B=57658648 N=663
+    ma815_test.go:133: MA815 shape=reach.l19.zst_mixed cp=true r=1 mode=1 cpu=29524 wall=17197 B=57601144 N=656
+    ma815_test.go:133: MA815 shape=reach.l19.zst_mixed cp=true r=1 mode=2 cpu=15707 wall=10526 B=57388312 N=662
+    ma815_test.go:133: MA815 shape=reach.l19.zst_mixed cp=true r=1 mode=0 cpu=15710 wall=11262 B=59924256 N=695
+    ma815_test.go:133: MA815 shape=reach.l19.zst_mixed cp=true r=2 mode=2 cpu=14754 wall=10318 B=57658648 N=663
+    ma815_test.go:133: MA815 shape=reach.l19.zst_mixed cp=true r=2 mode=0 cpu=14606 wall=10413 B=60194592 N=696
+    ma815_test.go:133: MA815 shape=reach.l19.zst_mixed cp=true r=2 mode=1 cpu=14149 wall=9719 B=57330808 N=655
+    ma815_test.go:133: MA815 shape=reach.l19.zst_mixed cp=true r=3 mode=0 cpu=10847 wall=8412 B=60194592 N=696
+    ma815_test.go:133: MA815 shape=reach.l19.zst_mixed cp=true r=3 mode=1 cpu=12351 wall=8887 B=57330808 N=655
+    ma815_test.go:133: MA815 shape=reach.l19.zst_mixed cp=true r=3 mode=2 cpu=9497 wall=7095 B=57658648 N=663
+    ma815_test.go:133: MA815 shape=reach.l19.zst_mixed cp=true r=4 mode=1 cpu=42596 wall=23138 B=57330792 N=655
+    ma815_test.go:133: MA815 shape=reach.l19.zst_mixed cp=true r=4 mode=2 cpu=11978 wall=8836 B=57658648 N=663
+    ma815_test.go:133: MA815 shape=reach.l19.zst_mixed cp=true r=4 mode=0 cpu=17571 wall=12069 B=60194592 N=696
+    ma815_test.go:133: MA815 shape=reach.l19.zst_mixed cp=true r=5 mode=2 cpu=12272 wall=9056 B=57658648 N=663
+    ma815_test.go:133: MA815 shape=reach.l19.zst_mixed cp=true r=5 mode=0 cpu=30460 wall=18468 B=59924256 N=695
+    ma815_test.go:133: MA815 shape=reach.l19.zst_mixed cp=true r=5 mode=1 cpu=11215 wall=8258 B=57601144 N=656
+    ma815_test.go:133: MA815 shape=reach.l19.zst_mixed cp=true r=6 mode=0 cpu=12708 wall=9072 B=59924256 N=695
+    ma815_test.go:133: MA815 shape=reach.l19.zst_mixed cp=true r=6 mode=1 cpu=10853 wall=8263 B=57330808 N=655
+    ma815_test.go:133: MA815 shape=reach.l19.zst_mixed cp=true r=6 mode=2 cpu=11180 wall=8147 B=57658648 N=663
+    ma815_test.go:109: SCOPE lane=cross mode=1 item=0 plain=1048576:851586 chunks=26:22 stored=1700603:1508735 logical=1700187:1508383
+    ma815_test.go:109: SCOPE lane=cross mode=1 item=1 plain=1048576:917501 chunks=23:22 stored=1708022:1521673 logical=1707654:1521321
+    ma815_test.go:109: SCOPE lane=cross mode=2 item=0 plain=1048576:851586 chunks=26:28 stored=1700603:2203780 logical=1700187:2203332
+    ma815_test.go:109: SCOPE lane=cross mode=2 item=1 plain=1048576:917501 chunks=23:28 stored=1708022:2319828 logical=1707654:2319380
+    ma815_test.go:133: MA815 shape=reach.l19.zst_cross cp=true r=0 mode=0 cpu=67528 wall=62143 B=79421544 N=4059
+    ma815_test.go:133: MA815 shape=reach.l19.zst_cross cp=true r=0 mode=1 cpu=79417 wall=67515 B=76160872 N=4043
+    ma815_test.go:133: MA815 shape=reach.l19.zst_cross cp=true r=0 mode=2 cpu=69267 wall=65092 B=79755704 N=4153
+    ma815_test.go:133: MA815 shape=reach.l19.zst_cross cp=true r=1 mode=1 cpu=79143 wall=73001 B=76160872 N=4043
+    ma815_test.go:133: MA815 shape=reach.l19.zst_cross cp=true r=1 mode=2 cpu=63755 wall=59668 B=79755504 N=4154
+    ma815_test.go:133: MA815 shape=reach.l19.zst_cross cp=true r=1 mode=0 cpu=62304 wall=57302 B=79151472 N=4060
+    ma815_test.go:133: MA815 shape=reach.l19.zst_cross cp=true r=2 mode=2 cpu=81120 wall=76836 B=79755488 N=4154
+    ma815_test.go:133: MA815 shape=reach.l19.zst_cross cp=true r=2 mode=0 cpu=78955 wall=70354 B=79422304 N=4062
+    ma815_test.go:133: MA815 shape=reach.l19.zst_cross cp=true r=2 mode=1 cpu=82204 wall=71410 B=76161352 N=4044
+    ma815_test.go:133: MA815 shape=reach.l19.zst_cross cp=true r=3 mode=0 cpu=63983 wall=58278 B=79421544 N=4059
+    ma815_test.go:133: MA815 shape=reach.l19.zst_cross cp=true r=3 mode=1 cpu=65807 wall=60071 B=76160856 N=4043
+    ma815_test.go:133: MA815 shape=reach.l19.zst_cross cp=true r=3 mode=2 cpu=81393 wall=70518 B=79755224 N=4152
+    ma815_test.go:133: MA815 shape=reach.l19.zst_cross cp=true r=4 mode=1 cpu=68394 wall=63483 B=76160856 N=4043
+    ma815_test.go:133: MA815 shape=reach.l19.zst_cross cp=true r=4 mode=2 cpu=73248 wall=65635 B=79755240 N=4152
+    ma815_test.go:133: MA815 shape=reach.l19.zst_cross cp=true r=4 mode=0 cpu=68251 wall=63836 B=79421544 N=4059
+    ma815_test.go:133: MA815 shape=reach.l19.zst_cross cp=true r=5 mode=2 cpu=74265 wall=68595 B=79755240 N=4152
+    ma815_test.go:133: MA815 shape=reach.l19.zst_cross cp=true r=5 mode=0 cpu=66316 wall=60771 B=79421544 N=4059
+    ma815_test.go:133: MA815 shape=reach.l19.zst_cross cp=true r=5 mode=1 cpu=71399 wall=65293 B=76160856 N=4043
+    ma815_test.go:133: MA815 shape=reach.l19.zst_cross cp=true r=6 mode=0 cpu=74116 wall=66686 B=79421544 N=4059
+    ma815_test.go:133: MA815 shape=reach.l19.zst_cross cp=true r=6 mode=1 cpu=83062 wall=74984 B=76160856 N=4043
+    ma815_test.go:133: MA815 shape=reach.l19.zst_cross cp=true r=6 mode=2 cpu=69559 wall=64802 B=79755224 N=4152
+    ma815_test.go:109: SCOPE lane=coldLate mode=1 item=0 plain=2353925:2157259 chunks=29:27 stored=2533674:2291402 logical=2533210:2290970
+    ma815_test.go:109: SCOPE lane=coldLate mode=1 item=1 plain=2226520:2095448 chunks=27:26 stored=2378115:2270655 logical=2377683:2270239
+    ma815_test.go:109: SCOPE lane=coldLate mode=1 item=2 plain=1962345:1831273 chunks=28:24 stored=2068615:1913869 logical=2068167:1913485
+    ma815_test.go:109: SCOPE lane=coldLate mode=2 item=0 plain=2353925:2157259 chunks=29:27 stored=2533674:2291402 logical=2533210:2290970
+    ma815_test.go:109: SCOPE lane=coldLate mode=2 item=1 plain=2226520:2095448 chunks=27:26 stored=2378115:2270655 logical=2377683:2270239
+    ma815_test.go:109: SCOPE lane=coldLate mode=2 item=2 plain=1962345:1831273 chunks=28:24 stored=2068615:1913869 logical=2068167:1913485
+    ma815_test.go:133: MA815 shape=reach.l19.zst_coldLate cp=true r=0 mode=0 cpu=152497 wall=130638 B=139556736 N=4524
+    ma815_test.go:133: MA815 shape=reach.l19.zst_coldLate cp=true r=0 mode=1 cpu=103313 wall=90333 B=138474440 N=4475
+    ma815_test.go:133: MA815 shape=reach.l19.zst_coldLate cp=true r=0 mode=2 cpu=445973 wall=417628 B=138204120 N=4473
+    ma815_test.go:133: MA815 shape=reach.l19.zst_coldLate cp=true r=1 mode=1 cpu=107153 wall=93573 B=138203856 N=4471
+    ma815_test.go:133: MA815 shape=reach.l19.zst_coldLate cp=true r=1 mode=2 cpu=124689 wall=96098 B=138474440 N=4475
+    ma815_test.go:133: MA815 shape=reach.l19.zst_coldLate cp=true r=1 mode=0 cpu=84824 wall=73850 B=139556736 N=4524
+    ma815_test.go:133: MA815 shape=reach.l19.zst_coldLate cp=true r=2 mode=2 cpu=79319 wall=70266 B=138203856 N=4471
+    ma815_test.go:133: MA815 shape=reach.l19.zst_coldLate cp=true r=2 mode=0 cpu=92907 wall=80485 B=139286152 N=4520
+    ma815_test.go:133: MA815 shape=reach.l19.zst_coldLate cp=true r=2 mode=1 cpu=87468 wall=77055 B=138203856 N=4471
+    ma815_test.go:133: MA815 shape=reach.l19.zst_coldLate cp=true r=3 mode=0 cpu=101751 wall=91508 B=139556736 N=4524
+    ma815_test.go:133: MA815 shape=reach.l19.zst_coldLate cp=true r=3 mode=1 cpu=117491 wall=102060 B=138474440 N=4475
+    ma815_test.go:133: MA815 shape=reach.l19.zst_coldLate cp=true r=3 mode=2 cpu=98155 wall=87224 B=138203856 N=4471
+    ma815_test.go:133: MA815 shape=reach.l19.zst_coldLate cp=true r=4 mode=1 cpu=85784 wall=76957 B=138203856 N=4470
+    ma815_test.go:133: MA815 shape=reach.l19.zst_coldLate cp=true r=4 mode=2 cpu=95177 wall=80562 B=138474488 N=4476
+    ma815_test.go:133: MA815 shape=reach.l19.zst_coldLate cp=true r=4 mode=0 cpu=90729 wall=79527 B=139556736 N=4524
+    ma815_test.go:133: MA815 shape=reach.l19.zst_coldLate cp=true r=5 mode=2 cpu=102400 wall=90121 B=138474440 N=4475
+    ma815_test.go:133: MA815 shape=reach.l19.zst_coldLate cp=true r=5 mode=0 cpu=98342 wall=82317 B=139286152 N=4520
+    ma815_test.go:133: MA815 shape=reach.l19.zst_coldLate cp=true r=5 mode=1 cpu=95652 wall=83390 B=138203856 N=4471
+    ma815_test.go:133: MA815 shape=reach.l19.zst_coldLate cp=true r=6 mode=0 cpu=86646 wall=75324 B=139286152 N=4520
+    ma815_test.go:133: MA815 shape=reach.l19.zst_coldLate cp=true r=6 mode=1 cpu=91812 wall=80142 B=138203856 N=4471
+    ma815_test.go:133: MA815 shape=reach.l19.zst_coldLate cp=true r=6 mode=2 cpu=92663 wall=80923 B=138474440 N=4475
+    ma815_test.go:109: SCOPE lane=withoutReach mode=1 item=0 plain=262144:21816 chunks=5:2 stored=383963:32587 logical=383883:32555
+    ma815_test.go:109: SCOPE lane=withoutReach mode=1 item=1 plain=262144:37845 chunks=5:3 stored=383879:199685 logical=383799:199637
+    ma815_test.go:109: SCOPE lane=withoutReach mode=2 item=0 plain=262144:21816 chunks=5:2 stored=383963:32587 logical=383883:32555
+    ma815_test.go:109: SCOPE lane=withoutReach mode=2 item=1 plain=262144:37845 chunks=5:3 stored=383879:199685 logical=383799:199637
+    ma815_test.go:133: MA815 shape=reach.l19.zst_withoutReach cp=true r=0 mode=0 cpu=13203 wall=9439 B=60194592 N=696
+    ma815_test.go:133: MA815 shape=reach.l19.zst_withoutReach cp=true r=0 mode=1 cpu=25870 wall=15400 B=57601144 N=656
+    ma815_test.go:133: MA815 shape=reach.l19.zst_withoutReach cp=true r=0 mode=2 cpu=9971 wall=7399 B=57658648 N=663
+    ma815_test.go:133: MA815 shape=reach.l19.zst_withoutReach cp=true r=1 mode=1 cpu=9083 wall=6647 B=57330808 N=655
+    ma815_test.go:133: MA815 shape=reach.l19.zst_withoutReach cp=true r=1 mode=2 cpu=8771 wall=6566 B=57388312 N=662
+    ma815_test.go:133: MA815 shape=reach.l19.zst_withoutReach cp=true r=1 mode=0 cpu=10098 wall=7406 B=60194592 N=696
+    ma815_test.go:133: MA815 shape=reach.l19.zst_withoutReach cp=true r=2 mode=2 cpu=10977 wall=7820 B=57658648 N=663
+    ma815_test.go:133: MA815 shape=reach.l19.zst_withoutReach cp=true r=2 mode=0 cpu=10194 wall=7353 B=59924240 N=695
+    ma815_test.go:133: MA815 shape=reach.l19.zst_withoutReach cp=true r=2 mode=1 cpu=14037 wall=10141 B=57330808 N=655
+    ma815_test.go:133: MA815 shape=reach.l19.zst_withoutReach cp=true r=3 mode=0 cpu=21711 wall=14253 B=59924256 N=695
+    ma815_test.go:133: MA815 shape=reach.l19.zst_withoutReach cp=true r=3 mode=1 cpu=11436 wall=8163 B=57601144 N=656
+    ma815_test.go:133: MA815 shape=reach.l19.zst_withoutReach cp=true r=3 mode=2 cpu=9865 wall=7275 B=57658648 N=663
+    ma815_test.go:133: MA815 shape=reach.l19.zst_withoutReach cp=true r=4 mode=1 cpu=9580 wall=7145 B=57601144 N=656
+    ma815_test.go:133: MA815 shape=reach.l19.zst_withoutReach cp=true r=4 mode=2 cpu=9049 wall=6907 B=57658648 N=663
+    ma815_test.go:133: MA815 shape=reach.l19.zst_withoutReach cp=true r=4 mode=0 cpu=9505 wall=7419 B=60194592 N=696
+    ma815_test.go:133: MA815 shape=reach.l19.zst_withoutReach cp=true r=5 mode=2 cpu=11660 wall=8228 B=57388312 N=662
+    ma815_test.go:133: MA815 shape=reach.l19.zst_withoutReach cp=true r=5 mode=0 cpu=9955 wall=7113 B=59924240 N=695
+    ma815_test.go:133: MA815 shape=reach.l19.zst_withoutReach cp=true r=5 mode=1 cpu=16717 wall=12126 B=57330808 N=655
+    ma815_test.go:133: MA815 shape=reach.l19.zst_withoutReach cp=true r=6 mode=0 cpu=16564 wall=11721 B=60194592 N=696
+    ma815_test.go:133: MA815 shape=reach.l19.zst_withoutReach cp=true r=6 mode=1 cpu=43183 wall=23483 B=57330808 N=655
+    ma815_test.go:133: MA815 shape=reach.l19.zst_withoutReach cp=true r=6 mode=2 cpu=26451 wall=16075 B=57658648 N=663
+=== RUN   TestMA815NativeSetup/text.l19.zst
+    ma815_test.go:61: FIXTURE text.l19.zst segments=6 blocks=5 fallback=0 mixed=0 reach=true
+    ma815_test.go:109: SCOPE lane=late mode=1 item=0 plain=384775:331174 chunks=10:6 stored=395784:360634 logical=395624:360538
+    ma815_test.go:109: SCOPE lane=late mode=1 item=1 plain=393102:393102 chunks=7:7 stored=394921:394921 logical=394809:394809
+    ma815_test.go:109: SCOPE lane=late mode=2 item=0 plain=384775:331174 chunks=10:6 stored=395784:360634 logical=395624:360538
+    ma815_test.go:109: SCOPE lane=late mode=2 item=1 plain=393102:393102 chunks=7:7 stored=394921:394921 logical=394809:394809
+    ma815_test.go:133: MA815 shape=text.l19.zst_late cp=true r=0 mode=0 cpu=11489 wall=8637 B=21297432 N=775
+    ma815_test.go:133: MA815 shape=text.l19.zst_late cp=true r=0 mode=1 cpu=17619 wall=12818 B=21125528 N=770
+    ma815_test.go:133: MA815 shape=text.l19.zst_late cp=true r=0 mode=2 cpu=13349 wall=10570 B=21125264 N=768
+    ma815_test.go:133: MA815 shape=text.l19.zst_late cp=true r=1 mode=1 cpu=16531 wall=12509 B=21125264 N=768
+    ma815_test.go:133: MA815 shape=text.l19.zst_late cp=true r=1 mode=2 cpu=16851 wall=13107 B=21125512 N=770
+    ma815_test.go:133: MA815 shape=text.l19.zst_late cp=true r=1 mode=0 cpu=23205 wall=16561 B=21297432 N=775
+    ma815_test.go:133: MA815 shape=text.l19.zst_late cp=true r=2 mode=2 cpu=26470 wall=18456 B=21125264 N=768
+    ma815_test.go:133: MA815 shape=text.l19.zst_late cp=true r=2 mode=0 cpu=20197 wall=14613 B=21027624 N=778
+    ma815_test.go:133: MA815 shape=text.l19.zst_late cp=true r=2 mode=1 cpu=15945 wall=13066 B=21125264 N=768
+    ma815_test.go:133: MA815 shape=text.l19.zst_late cp=true r=3 mode=0 cpu=11158 wall=8616 B=21297432 N=775
+    ma815_test.go:133: MA815 shape=text.l19.zst_late cp=true r=3 mode=1 cpu=15332 wall=11601 B=21125264 N=768
+    ma815_test.go:133: MA815 shape=text.l19.zst_late cp=true r=3 mode=2 cpu=19171 wall=13500 B=21125264 N=768
+    ma815_test.go:133: MA815 shape=text.l19.zst_late cp=true r=4 mode=1 cpu=13443 wall=10792 B=21125264 N=768
+    ma815_test.go:133: MA815 shape=text.l19.zst_late cp=true r=4 mode=2 cpu=13271 wall=11722 B=21125528 N=770
+    ma815_test.go:133: MA815 shape=text.l19.zst_late cp=true r=4 mode=0 cpu=13188 wall=10068 B=21297432 N=775
+    ma815_test.go:133: MA815 shape=text.l19.zst_late cp=true r=5 mode=2 cpu=12193 wall=9370 B=21125264 N=768
+    ma815_test.go:133: MA815 shape=text.l19.zst_late cp=true r=5 mode=0 cpu=11001 wall=8686 B=21297432 N=775
+    ma815_test.go:133: MA815 shape=text.l19.zst_late cp=true r=5 mode=1 cpu=12456 wall=9678 B=21125264 N=768
+    ma815_test.go:133: MA815 shape=text.l19.zst_late cp=true r=6 mode=0 cpu=17900 wall=12685 B=21297432 N=775
+    ma815_test.go:133: MA815 shape=text.l19.zst_late cp=true r=6 mode=1 cpu=12539 wall=11155 B=21125528 N=770
+    ma815_test.go:133: MA815 shape=text.l19.zst_late cp=true r=6 mode=2 cpu=13989 wall=10350 B=21125264 N=768
+    ma815_test.go:109: SCOPE lane=mixed mode=1 item=0 plain=262144:78945 chunks=9:3 stored=361945:148961 logical=361801:148913
+    ma815_test.go:109: SCOPE lane=mixed mode=1 item=1 plain=262144:131061 chunks=6:3 stored=360466:148435 logical=360370:148387
+    ma815_test.go:109: SCOPE lane=mixed mode=2 item=0 plain=262144:78945 chunks=9:3 stored=361945:148961 logical=361801:148913
+    ma815_test.go:109: SCOPE lane=mixed mode=2 item=1 plain=262144:131061 chunks=6:3 stored=360466:148435 logical=360370:148387
+    ma815_test.go:133: MA815 shape=text.l19.zst_mixed cp=true r=0 mode=0 cpu=9392 wall=6738 B=18961416 N=667
+    ma815_test.go:133: MA815 shape=text.l19.zst_mixed cp=true r=0 mode=1 cpu=7140 wall=4904 B=16658632 N=620
+    ma815_test.go:133: MA815 shape=text.l19.zst_mixed cp=true r=0 mode=2 cpu=11589 wall=7236 B=17174888 N=628
+    ma815_test.go:133: MA815 shape=text.l19.zst_mixed cp=true r=1 mode=1 cpu=8908 wall=6678 B=16658744 N=621
+    ma815_test.go:133: MA815 shape=text.l19.zst_mixed cp=true r=1 mode=2 cpu=8314 wall=5655 B=16904552 N=627
+    ma815_test.go:133: MA815 shape=text.l19.zst_mixed cp=true r=1 mode=0 cpu=11349 wall=7404 B=18961512 N=668
+    ma815_test.go:133: MA815 shape=text.l19.zst_mixed cp=true r=2 mode=2 cpu=9136 wall=6773 B=16904664 N=628
+    ma815_test.go:133: MA815 shape=text.l19.zst_mixed cp=true r=2 mode=0 cpu=10062 wall=7120 B=18961400 N=667
+    ma815_test.go:133: MA815 shape=text.l19.zst_mixed cp=true r=2 mode=1 cpu=6443 wall=4812 B=16658744 N=621
+    ma815_test.go:133: MA815 shape=text.l19.zst_mixed cp=true r=3 mode=0 cpu=10633 wall=6911 B=18961400 N=667
+    ma815_test.go:133: MA815 shape=text.l19.zst_mixed cp=true r=3 mode=1 cpu=9012 wall=6376 B=16929672 N=624
+    ma815_test.go:133: MA815 shape=text.l19.zst_mixed cp=true r=3 mode=2 cpu=7521 wall=5053 B=16904664 N=628
+    ma815_test.go:133: MA815 shape=text.l19.zst_mixed cp=true r=4 mode=1 cpu=7088 wall=4904 B=16658632 N=620
+    ma815_test.go:133: MA815 shape=text.l19.zst_mixed cp=true r=4 mode=2 cpu=5846 wall=4305 B=16904552 N=627
+    ma815_test.go:133: MA815 shape=text.l19.zst_mixed cp=true r=4 mode=0 cpu=11693 wall=7710 B=18961416 N=667
+    ma815_test.go:133: MA815 shape=text.l19.zst_mixed cp=true r=5 mode=2 cpu=11850 wall=9502 B=16905144 N=629
+    ma815_test.go:133: MA815 shape=text.l19.zst_mixed cp=true r=5 mode=0 cpu=15365 wall=9754 B=18961992 N=669
+    ma815_test.go:133: MA815 shape=text.l19.zst_mixed cp=true r=5 mode=1 cpu=8995 wall=6299 B=16929448 N=622
+    ma815_test.go:133: MA815 shape=text.l19.zst_mixed cp=true r=6 mode=0 cpu=9177 wall=6500 B=18961416 N=667
+    ma815_test.go:133: MA815 shape=text.l19.zst_mixed cp=true r=6 mode=1 cpu=8815 wall=6555 B=16659224 N=622
+    ma815_test.go:133: MA815 shape=text.l19.zst_mixed cp=true r=6 mode=2 cpu=7183 wall=5181 B=16904552 N=627
+    ma815_test.go:109: SCOPE lane=cross mode=1 item=0 plain=393216:393216 chunks=15:12 stored=558902:557949 logical=558662:557757
+    ma815_test.go:109: SCOPE lane=cross mode=1 item=1 plain=393205:393205 chunks=11:11 stored=556072:556072 logical=555896:555896
+    ma815_test.go:109: SCOPE lane=cross mode=2 item=0 plain=393216:393216 chunks=15:15 stored=558902:962385 logical=558662:962145
+    ma815_test.go:109: SCOPE lane=cross mode=2 item=1 plain=393205:393205 chunks=11:13 stored=556072:835032 logical=555896:834824
+    ma815_test.go:133: MA815 shape=text.l19.zst_cross cp=true r=0 mode=0 cpu=17928 wall=13222 B=21908664 N=2256
+    ma815_test.go:133: MA815 shape=text.l19.zst_cross cp=true r=0 mode=1 cpu=14595 wall=11147 B=21908664 N=2256
+    ma815_test.go:133: MA815 shape=text.l19.zst_cross cp=true r=0 mode=2 cpu=14610 wall=11756 B=22646944 N=2302
+    ma815_test.go:133: MA815 shape=text.l19.zst_cross cp=true r=1 mode=1 cpu=12568 wall=10309 B=21909144 N=2257
+    ma815_test.go:133: MA815 shape=text.l19.zst_cross cp=true r=1 mode=2 cpu=16765 wall=12430 B=22646944 N=2302
+    ma815_test.go:133: MA815 shape=text.l19.zst_cross cp=true r=1 mode=0 cpu=17987 wall=13061 B=21908648 N=2256
+    ma815_test.go:133: MA815 shape=text.l19.zst_cross cp=true r=2 mode=2 cpu=18861 wall=13955 B=22647224 N=2304
+    ma815_test.go:133: MA815 shape=text.l19.zst_cross cp=true r=2 mode=0 cpu=26929 wall=17739 B=21909128 N=2257
+    ma815_test.go:133: MA815 shape=text.l19.zst_cross cp=true r=2 mode=1 cpu=16912 wall=13620 B=21908648 N=2256
+    ma815_test.go:133: MA815 shape=text.l19.zst_cross cp=true r=3 mode=0 cpu=12776 wall=10344 B=21908648 N=2256
+    ma815_test.go:133: MA815 shape=text.l19.zst_cross cp=true r=3 mode=1 cpu=12698 wall=10271 B=21908664 N=2256
+    ma815_test.go:133: MA815 shape=text.l19.zst_cross cp=true r=3 mode=2 cpu=15054 wall=11840 B=22646944 N=2302
+    ma815_test.go:133: MA815 shape=text.l19.zst_cross cp=true r=4 mode=1 cpu=17694 wall=12789 B=21908648 N=2256
+    ma815_test.go:133: MA815 shape=text.l19.zst_cross cp=true r=4 mode=2 cpu=14918 wall=11506 B=22647208 N=2304
+    ma815_test.go:133: MA815 shape=text.l19.zst_cross cp=true r=4 mode=0 cpu=13533 wall=11159 B=21908648 N=2256
+    ma815_test.go:133: MA815 shape=text.l19.zst_cross cp=true r=5 mode=2 cpu=20130 wall=15701 B=22646928 N=2302
+    ma815_test.go:133: MA815 shape=text.l19.zst_cross cp=true r=5 mode=0 cpu=14349 wall=11796 B=21908664 N=2256
+    ma815_test.go:133: MA815 shape=text.l19.zst_cross cp=true r=5 mode=1 cpu=16270 wall=12847 B=21908648 N=2256
+    ma815_test.go:133: MA815 shape=text.l19.zst_cross cp=true r=6 mode=0 cpu=16845 wall=11968 B=22179000 N=2257
+    ma815_test.go:133: MA815 shape=text.l19.zst_cross cp=true r=6 mode=1 cpu=14407 wall=12417 B=22178736 N=2255
+    ma815_test.go:133: MA815 shape=text.l19.zst_cross cp=true r=6 mode=2 cpu=16805 wall=13702 B=22647224 N=2304
+    ma815_test.go:109: SCOPE lane=coldLate mode=1 item=0 plain=384775:331174 chunks=10:9 stored=395784:361587 logical=395624:361443
+    ma815_test.go:109: SCOPE lane=coldLate mode=1 item=1 plain=393102:393102 chunks=10:10 stored=395874:395874 logical=395714:395714
+    ma815_test.go:109: SCOPE lane=coldLate mode=2 item=0 plain=384775:331174 chunks=10:9 stored=395784:361587 logical=395624:361443
+    ma815_test.go:109: SCOPE lane=coldLate mode=2 item=1 plain=393102:393102 chunks=10:10 stored=395874:395874 logical=395714:395714
+    ma815_test.go:133: MA815 shape=text.l19.zst_coldLate cp=true r=0 mode=0 cpu=22135 wall=16585 B=21087376 N=1296
+    ma815_test.go:133: MA815 shape=text.l19.zst_coldLate cp=true r=0 mode=1 cpu=13055 wall=10475 B=20914696 N=1288
+    ma815_test.go:133: MA815 shape=text.l19.zst_coldLate cp=true r=0 mode=2 cpu=10888 wall=8499 B=20643632 N=1283
+    ma815_test.go:133: MA815 shape=text.l19.zst_coldLate cp=true r=1 mode=1 cpu=11606 wall=9093 B=20914696 N=1288
+    ma815_test.go:133: MA815 shape=text.l19.zst_coldLate cp=true r=1 mode=2 cpu=20227 wall=13819 B=20643744 N=1284
+    ma815_test.go:133: MA815 shape=text.l19.zst_coldLate cp=true r=1 mode=0 cpu=24579 wall=16035 B=21086384 N=1294
+    ma815_test.go:133: MA815 shape=text.l19.zst_coldLate cp=true r=2 mode=2 cpu=16391 wall=12367 B=20914216 N=1287
+    ma815_test.go:133: MA815 shape=text.l19.zst_coldLate cp=true r=2 mode=0 cpu=14026 wall=10734 B=20815912 N=1291
+    ma815_test.go:133: MA815 shape=text.l19.zst_coldLate cp=true r=2 mode=1 cpu=20593 wall=16580 B=20643632 N=1283
+    ma815_test.go:133: MA815 shape=text.l19.zst_coldLate cp=true r=3 mode=0 cpu=18509 wall=12725 B=21086976 N=1296
+    ma815_test.go:133: MA815 shape=text.l19.zst_coldLate cp=true r=3 mode=1 cpu=18565 wall=13697 B=20914216 N=1287
+    ma815_test.go:133: MA815 shape=text.l19.zst_coldLate cp=true r=3 mode=2 cpu=22235 wall=17957 B=20914328 N=1288
+    ma815_test.go:133: MA815 shape=text.l19.zst_coldLate cp=true r=4 mode=1 cpu=17429 wall=13586 B=20914808 N=1289
+    ma815_test.go:133: MA815 shape=text.l19.zst_coldLate cp=true r=4 mode=2 cpu=15025 wall=12529 B=20914920 N=1290
+    ma815_test.go:133: MA815 shape=text.l19.zst_coldLate cp=true r=4 mode=0 cpu=12957 wall=10358 B=21086384 N=1294
+    ma815_test.go:133: MA815 shape=text.l19.zst_coldLate cp=true r=5 mode=2 cpu=15898 wall=12948 B=20643632 N=1283
+    ma815_test.go:133: MA815 shape=text.l19.zst_coldLate cp=true r=5 mode=0 cpu=11736 wall=9107 B=21086384 N=1294
+    ma815_test.go:133: MA815 shape=text.l19.zst_coldLate cp=true r=5 mode=1 cpu=13570 wall=9878 B=20914696 N=1288
+    ma815_test.go:133: MA815 shape=text.l19.zst_coldLate cp=true r=6 mode=0 cpu=21051 wall=14715 B=20816064 N=1292
+    ma815_test.go:133: MA815 shape=text.l19.zst_coldLate cp=true r=6 mode=1 cpu=22285 wall=15023 B=20643744 N=1283
+    ma815_test.go:133: MA815 shape=text.l19.zst_coldLate cp=true r=6 mode=2 cpu=15761 wall=11542 B=20914808 N=1289
+    ma815_test.go:109: SCOPE lane=withoutReach mode=1 item=0 plain=262144:78945 chunks=6:3 stored=360992:148961 logical=360896:148913
+    ma815_test.go:109: SCOPE lane=withoutReach mode=1 item=1 plain=262144:131072 chunks=6:3 stored=360466:148435 logical=360370:148387
+    ma815_test.go:109: SCOPE lane=withoutReach mode=2 item=0 plain=262144:78945 chunks=6:3 stored=360992:148961 logical=360896:148913
+    ma815_test.go:109: SCOPE lane=withoutReach mode=2 item=1 plain=262144:131072 chunks=6:3 stored=360466:148435 logical=360370:148387
+    ma815_test.go:133: MA815 shape=text.l19.zst_withoutReach cp=true r=0 mode=0 cpu=9496 wall=7176 B=18961416 N=667
+    ma815_test.go:133: MA815 shape=text.l19.zst_withoutReach cp=true r=0 mode=1 cpu=7155 wall=5161 B=16658632 N=620
+    ma815_test.go:133: MA815 shape=text.l19.zst_withoutReach cp=true r=0 mode=2 cpu=6086 wall=4535 B=16904552 N=627
+    ma815_test.go:133: MA815 shape=text.l19.zst_withoutReach cp=true r=1 mode=1 cpu=33048 wall=18368 B=16929560 N=623
+    ma815_test.go:133: MA815 shape=text.l19.zst_withoutReach cp=true r=1 mode=2 cpu=9562 wall=7000 B=16904552 N=627
+    ma815_test.go:133: MA815 shape=text.l19.zst_withoutReach cp=true r=1 mode=0 cpu=9743 wall=6845 B=18961416 N=667
+    ma815_test.go:133: MA815 shape=text.l19.zst_withoutReach cp=true r=2 mode=2 cpu=9156 wall=6380 B=17174904 N=628
+    ma815_test.go:133: MA815 shape=text.l19.zst_withoutReach cp=true r=2 mode=0 cpu=10454 wall=7393 B=18962008 N=669
+    ma815_test.go:133: MA815 shape=text.l19.zst_withoutReach cp=true r=2 mode=1 cpu=12968 wall=8304 B=16658744 N=621
+    ma815_test.go:133: MA815 shape=text.l19.zst_withoutReach cp=true r=3 mode=0 cpu=11787 wall=7920 B=18961400 N=667
+    ma815_test.go:133: MA815 shape=text.l19.zst_withoutReach cp=true r=3 mode=1 cpu=8340 wall=5702 B=16928984 N=621
+    ma815_test.go:133: MA815 shape=text.l19.zst_withoutReach cp=true r=3 mode=2 cpu=11364 wall=7321 B=16904552 N=627
+    ma815_test.go:133: MA815 shape=text.l19.zst_withoutReach cp=true r=4 mode=1 cpu=15560 wall=11045 B=16659112 N=621
+    ma815_test.go:133: MA815 shape=text.l19.zst_withoutReach cp=true r=4 mode=2 cpu=14165 wall=9358 B=17174888 N=628
+    ma815_test.go:133: MA815 shape=text.l19.zst_withoutReach cp=true r=4 mode=0 cpu=10180 wall=7331 B=18961416 N=667
+    ma815_test.go:133: MA815 shape=text.l19.zst_withoutReach cp=true r=5 mode=2 cpu=7892 wall=6218 B=16905032 N=628
+    ma815_test.go:133: MA815 shape=text.l19.zst_withoutReach cp=true r=5 mode=0 cpu=14913 wall=9393 B=18961400 N=667
+    ma815_test.go:133: MA815 shape=text.l19.zst_withoutReach cp=true r=5 mode=1 cpu=6688 wall=4668 B=16658632 N=620
+    ma815_test.go:133: MA815 shape=text.l19.zst_withoutReach cp=true r=6 mode=0 cpu=27804 wall=16698 B=18961416 N=667
+    ma815_test.go:133: MA815 shape=text.l19.zst_withoutReach cp=true r=6 mode=1 cpu=7264 wall=5286 B=16658632 N=620
+    ma815_test.go:133: MA815 shape=text.l19.zst_withoutReach cp=true r=6 mode=2 cpu=13827 wall=8466 B=16905032 N=628
+--- PASS: TestMA815NativeSetup (8.49s)
+    --- PASS: TestMA815NativeSetup/reach.l19.zst (7.16s)
+    --- PASS: TestMA815NativeSetup/text.l19.zst (1.33s)
+PASS

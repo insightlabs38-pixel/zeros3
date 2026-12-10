@@ -1,0 +1,171 @@
+package main
+
+import (
+	"bytes"
+	"os"
+
+	"runtime"
+ "runtime/pprof"
+ "strconv"
+	"slices"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func ma823CPU() int64 {
+	var u syscall.Rusage
+	if err := syscall.Getrusage(syscall.RUSAGE_SELF, &u); err != nil {
+		panic(err)
+	}
+	return (u.Utime.Sec+u.Stime.Sec)*1000000 + u.Utime.Usec + u.Stime.Usec
+}
+
+func TestMA823NativeSetup(t *testing.T) {
+	for _, name := range []string{"reach.l19.zst", "text.l19.zst"} {
+		t.Run(name, func(t *testing.T) {
+			l := newAuthLab(t)
+			data, e := os.ReadFile("testing-harnesses/testdata/b2-seek/" + name)
+			mustOK(t, e)
+			l.put(name, data)
+			root, _ := reachRoot(t, l, name)
+			z := seekOf(t, l.s, root).(*zsSeek)
+			type probe struct{ off, n int64 }
+			lanes := map[string][]probe{}
+			var total, fallback, mixed int
+			for _, f := range z.s.Frames {
+				for i, k := range f.Blocks {
+					total++
+					if k.Type == repZSBlockFallback {
+						fallback++
+					}
+					if !k.Model && slices.ContainsFunc(f.Blocks[i+1:], func(l repZSBlockRec) bool { return l.Model }) {
+						mixed++
+					}
+				}
+			}
+			for i, g := range z.segs {
+				if g.block < 0 {
+					continue
+				}
+				f := &z.s.Frames[g.frame]
+				n := min(g.n, 4096)
+				if g.block >= len(f.Blocks)*2/3 && len(lanes["late"]) < 3 {
+					lanes["late"] = append(lanes["late"], probe{g.off, n})
+				}
+				if f.Blocks[g.block].Model && len(lanes["mixed"]) < 2 {
+					lanes["mixed"] = append(lanes["mixed"], probe{g.off, n})
+					if i+1 < len(z.segs) && z.segs[i+1].n > 0 && len(lanes["cross"]) < 2 {
+						lanes["cross"] = append(lanes["cross"], probe{g.off, min(int64(192<<10), int64(len(data))-g.off)})
+					}
+				}
+			}
+			t.Logf("FIXTURE %s segments=%d blocks=%d fallback=%d mixed=%d reach=%t", name, len(z.segs), total, fallback, mixed, z.reach != nil)
+			for _, lane := range []string{"late", "mixed", "cross", "coldLate", "withoutReach"} {
+				ps := lanes[lane]
+				warmUp := false
+				if lane == "coldLate" {
+					ps = lanes["late"]
+				}
+				if lane == "withoutReach" {
+					ps = lanes["mixed"]
+					zsIgnoreReach = true
+					l.s.rep.rc.Store(nil)
+					warmUp = true
+				}
+				if len(ps) == 0 {
+					zsIgnoreReach = false
+					continue
+				}
+				var ctl []repCodecTrace
+				var baseStats []repReadStats
+				drive := func(check bool) {
+					for j, p := range ps {
+						if lane == "coldLate" {
+							l.s.purgeReadCaches()
+							l.s.rep.rc.Store(nil)
+						}
+						var traces []repCodecTrace
+						var stats []repReadStats
+						if check {
+							repSourceObserver = func(st repReadStats, tr repCodecTrace) { traces = append(traces, tr); stats = append(stats, st) }
+						}
+						if check{ma823Trace=nil;ma823Observe=true}
+      b, e := seekRead(t, l.s, root, p.off, p.n)
+      if check{ma823Observe=false;t.Logf("INTERVAL lane=%s mode=%d item=%d %v",lane,ma823Mode,j,ma823Trace)}
+						repSourceObserver = nil
+						mustOK(t, e)
+						if !bytes.Equal(b, data[p.off:p.off+p.n]) {
+							t.Fatal("native range changed")
+						}
+						if check && len(traces) != 1 {
+							t.Fatalf("expected native codec trace, have %d", len(traces))
+						}
+						if check {
+							if ma823Mode == 0 {
+								ctl = append(ctl, traces[0])
+								baseStats = append(baseStats, stats[0])
+							} else {
+								want, got := ctl[j], traces[0]
+								if got.Units != want.Units || got.UnitBytes != want.UnitBytes || got.Restarts != want.Restarts || got.OutBytes != want.OutBytes || got.PlainBytes > want.PlainBytes {
+									t.Fatalf("unexpected codec receipt: %+v vs %+v", want, got)
+								}
+								t.Logf("SCOPE lane=%s mode=%d item=%d plain=%d:%d chunks=%d:%d stored=%d:%d logical=%d:%d", lane, ma823Mode, j, want.PlainBytes, got.PlainBytes, baseStats[j].Chunks, stats[0].Chunks, baseStats[j].StoredBytes, stats[0].StoredBytes, baseStats[j].LogicalBytes, stats[0].LogicalBytes)
+							}
+						}
+					}
+				}
+				if warmUp {
+					ma823Mode = 0
+					drive(false)
+				}
+				for m := range 4 {
+					ma823Mode = m
+					drive(true)
+				}
+				for r := range 7 {
+					for j := range 4 {
+						m := (j+r)%4
+						ma823Mode = m
+						runtime.GC()
+						var a, b runtime.MemStats
+						runtime.ReadMemStats(&a)
+						w, c := time.Now(), ma823CPU()
+						drive(false)
+						wall, cpu := time.Since(w), ma823CPU()-c
+						runtime.ReadMemStats(&b)
+						t.Logf("MA823 shape=%s_%s cp=true r=%d mode=%d cpu=%d wall=%d B=%d N=%d", name, lane, r, m, cpu, wall.Microseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs)
+					}
+				}
+				ma823Mode = 0
+				zsIgnoreReach = false
+				l.s.rep.rc.Store(nil)
+			}
+		})
+	}
+}
+
+func TestMA823FixedEarlyProfile(t *testing.T){
+ loc:=os.Getenv("MA823_PROFILE_PATH");if loc==""{t.Skip("profile invocation only")}
+ mo,e:=strconv.Atoi(os.Getenv("MA823_PROFILE_MODE"));mustOK(t,e)
+ name:="reach.l19.zst"
+ dat,e:=os.ReadFile("testing-harnesses/testdata/b2-seek/"+name);mustOK(t,e)
+ l:=newAuthLab(t);l.put(name,dat);root,_:=reachRoot(t,l,name);z:=seekOf(t,l.s,root).(*zsSeek)
+ var positions []int64
+ for _,g:=range z.segs {
+  if g.block>=0 && z.s.Frames[g.frame].Blocks[g.block].Model{
+   positions=append(positions,g.off)
+   if len(positions)==2{break}
+  }
+ }
+ if len(positions)!=2{t.Fatal("profile requires two modeled starts")}
+ ma823Mode=mo
+ one:=func(){for _,off:=range positions{n:=min(int64(4096),int64(len(dat))-off);got,e:=seekRead(t,l.s,root,off,n);mustOK(t,e);if !bytes.Equal(got,dat[off:off+n]){t.Fatal("profile proof bytes")}}}
+ one()
+ f,e:=os.Create(loc);mustOK(t,e)
+ defer f.Close()
+ mustOK(t,pprof.StartCPUProfile(f))
+ defer pprof.StopCPUProfile()
+ for range 120{one()}
+ ma823Mode=0
+}
