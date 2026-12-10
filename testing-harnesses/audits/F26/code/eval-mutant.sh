@@ -10,7 +10,8 @@ mkdir -p "$out"
 work=$(mktemp -d /home/user/scratch/mutwt/XXXX)
 trap 'rm -rf "$work"' EXIT
 # copy only what the root suite reads: the package, testdata and the harness fixtures
-rsync -a --exclude .git --exclude 'testing-harnesses/audits' --exclude 'testing-harnesses/deep-frontier/*/raw' "$ENG/" "$work/"
+tar -C "$ENG" --exclude=./.git --exclude=./testing-harnesses/audits --exclude='./testing-harnesses/deep-frontier/*/raw' -cf - . | tar -C "$work" -xf - ||
+	{ echo -e "$name\tCOPY_FAILED" > "$out/result.tsv"; exit 1; }
 git -C "$work" init -q 2>/dev/null; git -C "$work" add -A >/dev/null 2>&1
 git -C "$work" -c user.name=f26 -c user.email=f26@invalid -c commit.gpgsign=false commit -qm pin >/dev/null 2>&1
 if ! patch -s -p1 -d "$work" < "$diff" >"$out/apply.txt" 2>&1; then
