@@ -17918,7 +17918,7 @@ func appendJournalBinRoot(b []byte, id, version, etag, contentType string, size 
 	return appendManifestString(b, contentType)
 }
 
-func readJournalBinRoot(r *binaryManifestReader, id, version, etag, contentType *string, size *int64) (digest [32]byte) {
+func readJournalBinRoot(r *binaryManifestReader, in *strIntern, id, version, etag, contentType *string, size *int64) (digest [32]byte) {
 	header := r.take(1 + 16 + sha256.Size)
 	if r.err != nil {
 		return digest
@@ -17948,7 +17948,7 @@ func readJournalBinRoot(r *binaryManifestReader, id, version, etag, contentType 
 			r.err = errors.New("journalbin: noncanonical ETag")
 		}
 	}
-	*contentType = r.text()
+	*contentType = in.get(r.textBytes())
 	return digest
 }
 
@@ -17983,17 +17983,44 @@ func encodeJournalBinPut(p journalPutPayloadV2, digest [32]byte) []byte {
 }
 
 func decodeJournalBinPut(b []byte, p *journalPutPayloadV2) ([32]byte, error) {
+	var prev journalArchivedVersionPayload
+	var prevSum [32]byte
+	digest, hasPrev, err := decodeJournalBinPutTo(b, p, &prev, &prevSum, nil, nil)
+	if hasPrev {
+		prev.ManifestSHA256 = hex.EncodeToString(prevSum[:])
+		p.Previous = &prev
+	}
+	return digest, err
+}
+
+// decodeJournalBinPutTo decodes a compact PUT into p, leaving p.Previous
+// alone: an archived predecessor goes to *prev with its digest in *prevSum and
+// prev.ManifestSHA256 unset, so replay needs no hex round trip. Bucket and
+// content type go through in (nil copies). A non-nil ck receives
+// nsKey(bucket, key) built in one allocation, and p.Key is its suffix.
+func decodeJournalBinPutTo(b []byte, p *journalPutPayloadV2, prev *journalArchivedVersionPayload, prevSum *[32]byte, in *strIntern, ck *string) (digest [32]byte, hasPrev bool, err error) {
 	if len(b) > maxJournalPayload || !bytes.HasPrefix(b, []byte(journalBinPut)) {
-		return [32]byte{}, errors.New("journalbin: invalid PUT payload")
+		return digest, false, errors.New("journalbin: invalid PUT payload")
 	}
 	r := binaryManifestReader{rest: b[len(journalBinPut):]}
-	p.Bucket, p.Key = r.text(), r.text()
-	digest := readJournalBinRoot(&r, &p.ManifestUUID, &p.VersionID, &p.ETag, &p.ContentType, &p.Size)
+	p.Bucket = in.get(r.textBytes())
+	if ck == nil {
+		p.Key = r.text()
+	} else {
+		key := r.textBytes()
+		var sb strings.Builder
+		sb.Grow(len(p.Bucket) + 1 + len(key))
+		sb.WriteString(p.Bucket)
+		sb.WriteByte(0)
+		sb.Write(key)
+		*ck = sb.String()
+		p.Key = (*ck)[len(p.Bucket)+1:]
+	}
+	digest = readJournalBinRoot(&r, in, &p.ManifestUUID, &p.VersionID, &p.ETag, &p.ContentType, &p.Size)
 	switch r.count(1) {
 	case 1:
-		prev := &journalArchivedVersionPayload{Reason: historyReasonOverwritten}
-		sum := readJournalBinRoot(&r, &prev.ManifestUUID, &prev.VersionID, &prev.ETag, &prev.ContentType, &prev.Size)
-		prev.ManifestSHA256 = hex.EncodeToString(sum[:])
+		*prev = journalArchivedVersionPayload{Reason: historyReasonOverwritten}
+		*prevSum = readJournalBinRoot(&r, in, &prev.ManifestUUID, &prev.VersionID, &prev.ETag, &prev.ContentType, &prev.Size)
 		encoded := r.uvarint(math.MaxUint64)
 		seconds := int64(encoded >> 1)
 		if encoded&1 != 0 {
@@ -18001,18 +18028,18 @@ func decodeJournalBinPut(b []byte, p *journalPutPayloadV2) ([32]byte, error) {
 		}
 		nano := r.count(999999999)
 		if seconds < -62167219200 || seconds > 253402300799 {
-			return digest, errors.New("journalbin: invalid archive timestamp")
+			return digest, false, errors.New("journalbin: invalid archive timestamp")
 		}
 		prev.ArchivedAt = time.Unix(seconds, int64(nano)).UTC()
-		p.Previous = prev
+		hasPrev = true
 	}
 	if r.err != nil {
-		return digest, r.err
+		return digest, hasPrev, r.err
 	}
 	if p.Bucket == "" || p.Key == "" || len(r.rest) != 0 {
-		return digest, errors.New("journalbin: invalid PUT keys or trailing payload")
+		return digest, hasPrev, errors.New("journalbin: invalid PUT keys or trailing payload")
 	}
-	return digest, nil
+	return digest, hasPrev, nil
 }
 
 func newStoreJournalCompact() bool { return os.Getenv("ZEROS3_JOURNAL_COMPACT") != "off" }
@@ -25496,7 +25523,8 @@ func decodeArchivedFast(b []byte, p *journalArchivedVersionPayload, in *strInter
 				return false
 			}
 			seen[6] = true
-			return p.ArchivedAt.UnmarshalJSON(append(append([]byte{'"'}, val...), '"')) == nil
+			var quoted [64]byte
+			return p.ArchivedAt.UnmarshalJSON(append(append(append(quoted[:0], '"'), val...), '"')) == nil
 		default:
 			return false
 		}
@@ -25507,6 +25535,19 @@ func decodeArchivedFast(b []byte, p *journalArchivedVersionPayload, in *strInter
 		*dst = string(val)
 		return true
 	})
+}
+
+// decodePutV2JSON decodes a JSON PUT v2 payload, by the fast scanner when it
+// accepts the payload and encoding/json otherwise, returning by value so a
+// replay caller's payload stays off the heap.
+func decodePutV2JSON(b []byte, in *strIntern) (journalPutPayloadV2, error) {
+	var p journalPutPayloadV2
+	if decodePutV2Fast(b, &p, in) {
+		return p, nil
+	}
+	var q journalPutPayloadV2
+	err := json.Unmarshal(b, &q)
+	return q, err
 }
 
 func decodePutV2Fast(b []byte, p *journalPutPayloadV2, in *strIntern) bool {
@@ -25572,6 +25613,17 @@ func decodePutV2Fast(b []byte, p *journalPutPayloadV2, in *strIntern) bool {
 	})
 }
 
+// decodeDeleteV2JSON is decodePutV2JSON for delete v2 payloads.
+func decodeDeleteV2JSON(b []byte, in *strIntern) (journalDeleteObjectPayloadV2, error) {
+	var p journalDeleteObjectPayloadV2
+	if decodeDeleteV2Fast(b, &p, in) {
+		return p, nil
+	}
+	var q journalDeleteObjectPayloadV2
+	err := json.Unmarshal(b, &q)
+	return q, err
+}
+
 func decodeDeleteV2Fast(b []byte, p *journalDeleteObjectPayloadV2, in *strIntern) bool {
 	var seen [3]bool
 	return jsonMembers(b, func(key []byte, kind byte, val []byte) bool {
@@ -25603,7 +25655,11 @@ func decodeDeleteV2Fast(b []byte, p *journalDeleteObjectPayloadV2, in *strIntern
 
 // objApply is objSet for replay, which has no earlier lookup to reuse.
 func (s *Store) objApply(bucket, key string, e *objectEntry) error {
-	ck := nsKey(bucket, key)
+	return s.objApplyCK(bucket, nsKey(bucket, key), e)
+}
+
+// objApplyCK is objApply for the namespace key ck = nsKey(bucket, key).
+func (s *Store) objApplyCK(bucket, ck string, e *objectEntry) error {
 	old, err := s.objFindCK(ck)
 	if err != nil {
 		return err
@@ -25739,21 +25795,24 @@ func (s *Store) applyRecord(rec journalRecord) error {
 		delete(s.uploads, p.UploadID)
 	case recordTypePutObjectRootV2:
 		var p journalPutPayloadV2
-		var sum [32]byte
+		var prev journalArchivedVersionPayload
+		var sum, prevSum [32]byte
 		var err error
+		var ck string
+		hasPrev, prevHex := false, false
 		if bytes.HasPrefix(rec.payload, []byte(journalBinPut)) {
-			if !s.formatSnapshot().compactPutAllowed() && !s.refreshSharedFormat() {
+			if !s.compactPutAllowedNow() && !s.refreshSharedFormat() {
 				return fmt.Errorf("seq %d: compact PUT lacks its required format markers", rec.seq)
 			}
-			sum, err = decodeJournalBinPut(rec.payload, &p)
+			sum, hasPrev, err = decodeJournalBinPutTo(rec.payload, &p, &prev, &prevSum, s.replayIn, &ck)
 		} else {
-			if !decodePutV2Fast(rec.payload, &p, s.replayIn) {
-				p = journalPutPayloadV2{}
-				if err := json.Unmarshal(rec.payload, &p); err != nil {
-					return fmt.Errorf("seq %d: %w", rec.seq, err)
-				}
+			if p, err = decodePutV2JSON(rec.payload, s.replayIn); err != nil {
+				return fmt.Errorf("seq %d: %w", rec.seq, err)
 			}
 			sum, err = decodeHexSHA256(p.ManifestSHA256)
+			if p.Previous != nil {
+				prev, hasPrev, prevHex = *p.Previous, true, true
+			}
 		}
 		if err != nil {
 			return fmt.Errorf("seq %d: %w", rec.seq, err)
@@ -25762,12 +25821,22 @@ func (s *Store) applyRecord(rec journalRecord) error {
 		if !ok {
 			return fmt.Errorf("seq %d: put-object-root-v2 for unknown bucket %q", rec.seq, p.Bucket)
 		}
-		if p.Previous != nil {
-			if err := s.archiveVersionLocked(p.Bucket, p.Key, rec.seq, *p.Previous); err != nil {
+		if ck == "" {
+			ck = nsKey(p.Bucket, p.Key)
+		}
+		if hasPrev {
+			if prevHex {
+				if prevSum, err = decodeHexSHA256(prev.ManifestSHA256); err != nil {
+					return fmt.Errorf("seq %d: %w", rec.seq, err)
+				}
+			}
+			h, err := s.histPrepareCK(ck, &prev, prevSum, nil, false)
+			if err != nil {
 				return fmt.Errorf("seq %d: %w", rec.seq, err)
 			}
+			h.apply(s, rec.seq)
 		}
-		if err := s.objApply(p.Bucket, p.Key, &objectEntry{
+		if err := s.objApplyCK(p.Bucket, ck, &objectEntry{
 			manifestUUID:   p.ManifestUUID,
 			manifestSHA256: sum,
 			size:           p.Size,
@@ -25810,21 +25879,25 @@ func (s *Store) applyRecord(rec journalRecord) error {
 		}
 		delete(s.uploads, p.UploadID)
 	case recordTypeDeleteObjectRootV2:
-		var p journalDeleteObjectPayloadV2
-		if !decodeDeleteV2Fast(rec.payload, &p, s.replayIn) {
-			p = journalDeleteObjectPayloadV2{}
-			if err := json.Unmarshal(rec.payload, &p); err != nil {
-				return fmt.Errorf("seq %d: %w", rec.seq, err)
-			}
+		p, err := decodeDeleteV2JSON(rec.payload, s.replayIn)
+		if err != nil {
+			return fmt.Errorf("seq %d: %w", rec.seq, err)
 		}
 		_, ok := s.buckets[p.Bucket]
 		if !ok {
 			return fmt.Errorf("seq %d: delete-object-root-v2 for unknown bucket %q", rec.seq, p.Bucket)
 		}
-		if err := s.archiveVersionLocked(p.Bucket, p.Key, rec.seq, p.Archived); err != nil {
+		ck := nsKey(p.Bucket, p.Key)
+		sum, err := decodeHexSHA256(p.Archived.ManifestSHA256)
+		if err != nil {
 			return fmt.Errorf("seq %d: %w", rec.seq, err)
 		}
-		if err := s.objApply(p.Bucket, p.Key, nil); err != nil {
+		h, err := s.histPrepareCK(ck, &p.Archived, sum, nil, false)
+		if err != nil {
+			return fmt.Errorf("seq %d: %w", rec.seq, err)
+		}
+		h.apply(s, rec.seq)
+		if err := s.objApplyCK(p.Bucket, ck, nil); err != nil {
 			return fmt.Errorf("seq %d: %w", rec.seq, err)
 		}
 	case recordTypePruneHistory:
@@ -25970,7 +26043,13 @@ func (s *Store) histPrepare(bucket, key string, p *journalArchivedVersionPayload
 	if err != nil {
 		return nil, err
 	}
-	ck := nsKey(bucket, key)
+	return s.histPrepareCK(nsKey(bucket, key), p, sum, prior, ok)
+}
+
+// histPrepareCK is histPrepare for the namespace key ck with the archived
+// manifest digest already decoded; p.ManifestSHA256 is not read.
+func (s *Store) histPrepareCK(ck string, p *journalArchivedVersionPayload, sum [32]byte, prior []*historyVersionEntry, ok bool) (*histPending, error) {
+	var err error
 	if !ok {
 		if prior, err = s.histFindCK(ck); err != nil {
 			return nil, err
@@ -37289,6 +37368,14 @@ func (s *Store) refreshSharedFormat() bool {
 	}
 	s.format = f
 	return true
+}
+
+// compactPutAllowedNow is formatSnapshot().compactPutAllowed() without
+// copying the format: replay asks once per compact PUT frame.
+func (s *Store) compactPutAllowedNow() bool {
+	s.formatMu.Lock()
+	defer s.formatMu.Unlock()
+	return s.format.compactPutAllowed()
 }
 
 func (s *Store) formatSnapshot() storeFormat {
