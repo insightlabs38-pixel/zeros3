@@ -1,0 +1,109 @@
+=== RUN   TestMA885NativeSSTEarlyAndDelayedRestart
+=== RUN   TestMA885NativeSSTEarlyAndDelayedRestart/curl_curl-8_15_0_16384
+    ma885_test.go:43: MA885 interval name=curl_curl-8_15_0_16384 restart=16 blocks=1142
+    ma885_test.go:91: MA885 name=curl_curl-8_15_0_16384 rep=9fb192ed07e38285b82e616e34fb69c1957bf6da2f4b96d34aa9c743dd1dffb8 r=0 arm=0 blocks=1142 members=4646 cpu=469110 wall=442153 B=430680184 N=75414 table=0 digest=0
+    ma885_test.go:91: MA885 name=curl_curl-8_15_0_16384 rep=9fb192ed07e38285b82e616e34fb69c1957bf6da2f4b96d34aa9c743dd1dffb8 r=0 arm=1 blocks=1142 members=4646 cpu=471721 wall=442519 B=430673600 N=75411 table=1 digest=1
+    ma885_test.go:91: MA885 name=curl_curl-8_15_0_16384 rep=9fb192ed07e38285b82e616e34fb69c1957bf6da2f4b96d34aa9c743dd1dffb8 r=1 arm=1 blocks=1142 members=4646 cpu=1087373 wall=965024 B=430677336 N=75440 table=1 digest=1
+    ma885_test.go:91: MA885 name=curl_curl-8_15_0_16384 rep=9fb192ed07e38285b82e616e34fb69c1957bf6da2f4b96d34aa9c743dd1dffb8 r=1 arm=0 blocks=1142 members=4646 cpu=488095 wall=457593 B=430680232 N=75415 table=0 digest=0
+    ma885_test.go:91: MA885 name=curl_curl-8_15_0_16384 rep=9fb192ed07e38285b82e616e34fb69c1957bf6da2f4b96d34aa9c743dd1dffb8 r=2 arm=0 blocks=1142 members=4646 cpu=467960 wall=437725 B=434875512 N=75423 table=0 digest=0
+    ma885_test.go:91: MA885 name=curl_curl-8_15_0_16384 rep=9fb192ed07e38285b82e616e34fb69c1957bf6da2f4b96d34aa9c743dd1dffb8 r=2 arm=1 blocks=1142 members=4646 cpu=489480 wall=454625 B=430675856 N=75433 table=1 digest=1
+    ma885_test.go:91: MA885 name=curl_curl-8_15_0_16384 rep=9fb192ed07e38285b82e616e34fb69c1957bf6da2f4b96d34aa9c743dd1dffb8 r=3 arm=1 blocks=1142 members=4646 cpu=1041273 wall=902408 B=434867832 N=75411 table=1 digest=1
+    ma885_test.go:91: MA885 name=curl_curl-8_15_0_16384 rep=9fb192ed07e38285b82e616e34fb69c1957bf6da2f4b96d34aa9c743dd1dffb8 r=3 arm=0 blocks=1142 members=4646 cpu=506339 wall=473314 B=434874736 N=75417 table=0 digest=0
+    ma885_test.go:91: MA885 name=curl_curl-8_15_0_16384 rep=9fb192ed07e38285b82e616e34fb69c1957bf6da2f4b96d34aa9c743dd1dffb8 r=4 arm=0 blocks=1142 members=4646 cpu=507020 wall=479707 B=434874736 N=75417 table=0 digest=0
+    ma885_test.go:91: MA885 name=curl_curl-8_15_0_16384 rep=9fb192ed07e38285b82e616e34fb69c1957bf6da2f4b96d34aa9c743dd1dffb8 r=4 arm=1 blocks=1142 members=4646 cpu=447164 wall=418186 B=426479304 N=75411 table=1 digest=1
+    ma885_test.go:91: MA885 name=curl_curl-8_15_0_16384 rep=9fb192ed07e38285b82e616e34fb69c1957bf6da2f4b96d34aa9c743dd1dffb8 r=5 arm=1 blocks=1142 members=4646 cpu=469028 wall=438697 B=430673872 N=75414 table=1 digest=1
+    ma885_test.go:91: MA885 name=curl_curl-8_15_0_16384 rep=9fb192ed07e38285b82e616e34fb69c1957bf6da2f4b96d34aa9c743dd1dffb8 r=5 arm=0 blocks=1142 members=4646 cpu=882262 wall=801951 B=426487320 N=75423 table=0 digest=0
+    ma885_test.go:91: MA885 name=curl_curl-8_15_0_16384 rep=9fb192ed07e38285b82e616e34fb69c1957bf6da2f4b96d34aa9c743dd1dffb8 r=6 arm=0 blocks=1142 members=4646 cpu=484177 wall=449289 B=430680168 N=75414 table=0 digest=0
+    ma885_test.go:91: MA885 name=curl_curl-8_15_0_16384 rep=9fb192ed07e38285b82e616e34fb69c1957bf6da2f4b96d34aa9c743dd1dffb8 r=6 arm=1 blocks=1142 members=4646 cpu=479912 wall=448532 B=430673608 N=75412 table=1 digest=1
+    ma885_test.go:91: MA885 name=curl_curl-8_15_0_16384 rep=9fb192ed07e38285b82e616e34fb69c1957bf6da2f4b96d34aa9c743dd1dffb8 r=7 arm=1 blocks=1142 members=4646 cpu=456653 wall=424711 B=430673968 N=75416 table=1 digest=1
+    ma885_test.go:91: MA885 name=curl_curl-8_15_0_16384 rep=9fb192ed07e38285b82e616e34fb69c1957bf6da2f4b96d34aa9c743dd1dffb8 r=7 arm=0 blocks=1142 members=4646 cpu=916196 wall=819674 B=430680776 N=75420 table=0 digest=0
+    ma885_test.go:91: MA885 name=curl_curl-8_15_0_16384 rep=9fb192ed07e38285b82e616e34fb69c1957bf6da2f4b96d34aa9c743dd1dffb8 r=8 arm=0 blocks=1142 members=4646 cpu=541651 wall=510533 B=430680168 N=75414 table=0 digest=0
+    ma885_test.go:91: MA885 name=curl_curl-8_15_0_16384 rep=9fb192ed07e38285b82e616e34fb69c1957bf6da2f4b96d34aa9c743dd1dffb8 r=8 arm=1 blocks=1142 members=4646 cpu=479753 wall=450562 B=426479032 N=75409 table=1 digest=1
+=== RUN   TestMA885NativeSSTEarlyAndDelayedRestart/jq_jq-1.7_16384
+    ma885_test.go:43: MA885 interval name=jq_jq-1.7_16384 restart=16 blocks=181
+    ma885_test.go:91: MA885 name=jq_jq-1.7_16384 rep=4bc2bf5fb99d3a5906bdea71b32dcc01dedeb74cf6734920f5ef362fa7070f9a r=0 arm=0 blocks=181 members=716 cpu=112668 wall=95444 B=71893320 N=12466 table=0 digest=0
+    ma885_test.go:91: MA885 name=jq_jq-1.7_16384 rep=4bc2bf5fb99d3a5906bdea71b32dcc01dedeb74cf6734920f5ef362fa7070f9a r=0 arm=1 blocks=181 members=716 cpu=108876 wall=89564 B=71887144 N=12464 table=1 digest=1
+    ma885_test.go:91: MA885 name=jq_jq-1.7_16384 rep=4bc2bf5fb99d3a5906bdea71b32dcc01dedeb74cf6734920f5ef362fa7070f9a r=1 arm=1 blocks=181 members=716 cpu=113207 wall=90304 B=71886800 N=12460 table=1 digest=1
+    ma885_test.go:91: MA885 name=jq_jq-1.7_16384 rep=4bc2bf5fb99d3a5906bdea71b32dcc01dedeb74cf6734920f5ef362fa7070f9a r=1 arm=0 blocks=181 members=716 cpu=108537 wall=89375 B=71892992 N=12462 table=0 digest=0
+    ma885_test.go:91: MA885 name=jq_jq-1.7_16384 rep=4bc2bf5fb99d3a5906bdea71b32dcc01dedeb74cf6734920f5ef362fa7070f9a r=2 arm=0 blocks=181 members=716 cpu=103650 wall=85808 B=71893320 N=12466 table=0 digest=0
+    ma885_test.go:91: MA885 name=jq_jq-1.7_16384 rep=4bc2bf5fb99d3a5906bdea71b32dcc01dedeb74cf6734920f5ef362fa7070f9a r=2 arm=1 blocks=181 members=716 cpu=110147 wall=91362 B=71886816 N=12460 table=1 digest=1
+    ma885_test.go:91: MA885 name=jq_jq-1.7_16384 rep=4bc2bf5fb99d3a5906bdea71b32dcc01dedeb74cf6734920f5ef362fa7070f9a r=3 arm=1 blocks=181 members=716 cpu=752188 wall=551241 B=71887888 N=12468 table=1 digest=1
+    ma885_test.go:91: MA885 name=jq_jq-1.7_16384 rep=4bc2bf5fb99d3a5906bdea71b32dcc01dedeb74cf6734920f5ef362fa7070f9a r=3 arm=0 blocks=181 members=716 cpu=129967 wall=108748 B=71892976 N=12462 table=0 digest=0
+    ma885_test.go:91: MA885 name=jq_jq-1.7_16384 rep=4bc2bf5fb99d3a5906bdea71b32dcc01dedeb74cf6734920f5ef362fa7070f9a r=4 arm=0 blocks=181 members=716 cpu=119228 wall=100636 B=71892976 N=12462 table=0 digest=0
+    ma885_test.go:91: MA885 name=jq_jq-1.7_16384 rep=4bc2bf5fb99d3a5906bdea71b32dcc01dedeb74cf6734920f5ef362fa7070f9a r=4 arm=1 blocks=181 members=716 cpu=123515 wall=104595 B=71886816 N=12460 table=1 digest=1
+    ma885_test.go:91: MA885 name=jq_jq-1.7_16384 rep=4bc2bf5fb99d3a5906bdea71b32dcc01dedeb74cf6734920f5ef362fa7070f9a r=5 arm=1 blocks=181 members=716 cpu=113126 wall=92652 B=71886800 N=12460 table=1 digest=1
+    ma885_test.go:91: MA885 name=jq_jq-1.7_16384 rep=4bc2bf5fb99d3a5906bdea71b32dcc01dedeb74cf6734920f5ef362fa7070f9a r=5 arm=0 blocks=181 members=716 cpu=112932 wall=93032 B=71893320 N=12466 table=0 digest=0
+    ma885_test.go:91: MA885 name=jq_jq-1.7_16384 rep=4bc2bf5fb99d3a5906bdea71b32dcc01dedeb74cf6734920f5ef362fa7070f9a r=6 arm=0 blocks=181 members=716 cpu=131699 wall=102534 B=71893320 N=12466 table=0 digest=0
+    ma885_test.go:91: MA885 name=jq_jq-1.7_16384 rep=4bc2bf5fb99d3a5906bdea71b32dcc01dedeb74cf6734920f5ef362fa7070f9a r=6 arm=1 blocks=181 members=716 cpu=102504 wall=84588 B=71886800 N=12460 table=1 digest=1
+    ma885_test.go:91: MA885 name=jq_jq-1.7_16384 rep=4bc2bf5fb99d3a5906bdea71b32dcc01dedeb74cf6734920f5ef362fa7070f9a r=7 arm=1 blocks=181 members=716 cpu=117496 wall=98568 B=71886800 N=12460 table=1 digest=1
+    ma885_test.go:91: MA885 name=jq_jq-1.7_16384 rep=4bc2bf5fb99d3a5906bdea71b32dcc01dedeb74cf6734920f5ef362fa7070f9a r=7 arm=0 blocks=181 members=716 cpu=117725 wall=95413 B=71893320 N=12466 table=0 digest=0
+    ma885_test.go:91: MA885 name=jq_jq-1.7_16384 rep=4bc2bf5fb99d3a5906bdea71b32dcc01dedeb74cf6734920f5ef362fa7070f9a r=8 arm=0 blocks=181 members=716 cpu=120807 wall=94825 B=71893320 N=12466 table=0 digest=0
+    ma885_test.go:91: MA885 name=jq_jq-1.7_16384 rep=4bc2bf5fb99d3a5906bdea71b32dcc01dedeb74cf6734920f5ef362fa7070f9a r=8 arm=1 blocks=181 members=716 cpu=127886 wall=102455 B=71887160 N=12464 table=1 digest=1
+=== RUN   TestMA885NativeSSTEarlyAndDelayedRestart/nginx_release-1.28.0_16384
+    ma885_test.go:43: MA885 interval name=nginx_release-1.28.0_16384 restart=16 blocks=487
+    ma885_test.go:91: MA885 name=nginx_release-1.28.0_16384 rep=6a09feb4b1c01a373165f44262d62cb97b0873930510435e1894bce4cf6659f7 r=0 arm=0 blocks=487 members=1966 cpu=235850 wall=203577 B=181376024 N=32375 table=0 digest=0
+    ma885_test.go:91: MA885 name=nginx_release-1.28.0_16384 rep=6a09feb4b1c01a373165f44262d62cb97b0873930510435e1894bce4cf6659f7 r=0 arm=1 blocks=487 members=1966 cpu=225210 wall=195636 B=181366176 N=32369 table=1 digest=1
+    ma885_test.go:91: MA885 name=nginx_release-1.28.0_16384 rep=6a09feb4b1c01a373165f44262d62cb97b0873930510435e1894bce4cf6659f7 r=1 arm=1 blocks=487 members=1966 cpu=783439 wall=648724 B=181368472 N=32387 table=1 digest=1
+    ma885_test.go:91: MA885 name=nginx_release-1.28.0_16384 rep=6a09feb4b1c01a373165f44262d62cb97b0873930510435e1894bce4cf6659f7 r=1 arm=0 blocks=487 members=1966 cpu=278159 wall=243958 B=181376024 N=32375 table=0 digest=0
+    ma885_test.go:91: MA885 name=nginx_release-1.28.0_16384 rep=6a09feb4b1c01a373165f44262d62cb97b0873930510435e1894bce4cf6659f7 r=2 arm=0 blocks=487 members=1966 cpu=244560 wall=205993 B=181376360 N=32378 table=0 digest=0
+    ma885_test.go:91: MA885 name=nginx_release-1.28.0_16384 rep=6a09feb4b1c01a373165f44262d62cb97b0873930510435e1894bce4cf6659f7 r=2 arm=1 blocks=487 members=1966 cpu=242176 wall=201490 B=181366744 N=32375 table=1 digest=1
+    ma885_test.go:91: MA885 name=nginx_release-1.28.0_16384 rep=6a09feb4b1c01a373165f44262d62cb97b0873930510435e1894bce4cf6659f7 r=3 arm=1 blocks=487 members=1966 cpu=231208 wall=195961 B=181366624 N=32373 table=1 digest=1
+    ma885_test.go:91: MA885 name=nginx_release-1.28.0_16384 rep=6a09feb4b1c01a373165f44262d62cb97b0873930510435e1894bce4cf6659f7 r=3 arm=0 blocks=487 members=1966 cpu=243053 wall=208281 B=181376136 N=32376 table=0 digest=0
+    ma885_test.go:91: MA885 name=nginx_release-1.28.0_16384 rep=6a09feb4b1c01a373165f44262d62cb97b0873930510435e1894bce4cf6659f7 r=4 arm=0 blocks=487 members=1966 cpu=270322 wall=235168 B=181376360 N=32378 table=0 digest=0
+    ma885_test.go:91: MA885 name=nginx_release-1.28.0_16384 rep=6a09feb4b1c01a373165f44262d62cb97b0873930510435e1894bce4cf6659f7 r=4 arm=1 blocks=487 members=1966 cpu=223891 wall=192706 B=181366520 N=32373 table=1 digest=1
+    ma885_test.go:91: MA885 name=nginx_release-1.28.0_16384 rep=6a09feb4b1c01a373165f44262d62cb97b0873930510435e1894bce4cf6659f7 r=5 arm=1 blocks=487 members=1966 cpu=239468 wall=203293 B=181366632 N=32374 table=1 digest=1
+    ma885_test.go:91: MA885 name=nginx_release-1.28.0_16384 rep=6a09feb4b1c01a373165f44262d62cb97b0873930510435e1894bce4cf6659f7 r=5 arm=0 blocks=487 members=1966 cpu=680413 wall=542530 B=181376584 N=32380 table=0 digest=0
+    ma885_test.go:91: MA885 name=nginx_release-1.28.0_16384 rep=6a09feb4b1c01a373165f44262d62cb97b0873930510435e1894bce4cf6659f7 r=6 arm=0 blocks=487 members=1966 cpu=432580 wall=371303 B=181376840 N=32381 table=0 digest=0
+    ma885_test.go:91: MA885 name=nginx_release-1.28.0_16384 rep=6a09feb4b1c01a373165f44262d62cb97b0873930510435e1894bce4cf6659f7 r=6 arm=1 blocks=487 members=1966 cpu=266634 wall=230742 B=181367640 N=32383 table=1 digest=1
+    ma885_test.go:91: MA885 name=nginx_release-1.28.0_16384 rep=6a09feb4b1c01a373165f44262d62cb97b0873930510435e1894bce4cf6659f7 r=7 arm=1 blocks=487 members=1966 cpu=242379 wall=209695 B=181366648 N=32374 table=1 digest=1
+    ma885_test.go:91: MA885 name=nginx_release-1.28.0_16384 rep=6a09feb4b1c01a373165f44262d62cb97b0873930510435e1894bce4cf6659f7 r=7 arm=0 blocks=487 members=1966 cpu=226210 wall=193990 B=181376144 N=32375 table=0 digest=0
+    ma885_test.go:91: MA885 name=nginx_release-1.28.0_16384 rep=6a09feb4b1c01a373165f44262d62cb97b0873930510435e1894bce4cf6659f7 r=8 arm=0 blocks=487 members=1966 cpu=244989 wall=204958 B=181376024 N=32375 table=0 digest=0
+    ma885_test.go:91: MA885 name=nginx_release-1.28.0_16384 rep=6a09feb4b1c01a373165f44262d62cb97b0873930510435e1894bce4cf6659f7 r=8 arm=1 blocks=487 members=1966 cpu=234150 wall=201441 B=181366520 N=32373 table=1 digest=1
+=== RUN   TestMA885NativeSSTEarlyAndDelayedRestart/dense_early
+    ma885_test.go:43: MA885 interval name=dense_early restart=16 blocks=365
+    ma885_test.go:91: MA885 name=dense_early rep=7d44a653d27fc47701526c66ff55993dd2639687f4a6187b02f2dc87a3e04b86 r=0 arm=0 blocks=365 members=390 cpu=16392 wall=15843 B=12564688 N=10127 table=0 digest=0
+    ma885_test.go:91: MA885 name=dense_early rep=7d44a653d27fc47701526c66ff55993dd2639687f4a6187b02f2dc87a3e04b86 r=0 arm=1 blocks=365 members=390 cpu=19717 wall=16404 B=12560560 N=10125 table=1 digest=1
+    ma885_test.go:91: MA885 name=dense_early rep=7d44a653d27fc47701526c66ff55993dd2639687f4a6187b02f2dc87a3e04b86 r=1 arm=1 blocks=365 members=390 cpu=18080 wall=15146 B=12560216 N=10121 table=1 digest=1
+    ma885_test.go:91: MA885 name=dense_early rep=7d44a653d27fc47701526c66ff55993dd2639687f4a6187b02f2dc87a3e04b86 r=1 arm=0 blocks=365 members=390 cpu=17273 wall=14861 B=12564688 N=10127 table=0 digest=0
+    ma885_test.go:91: MA885 name=dense_early rep=7d44a653d27fc47701526c66ff55993dd2639687f4a6187b02f2dc87a3e04b86 r=2 arm=0 blocks=365 members=390 cpu=18314 wall=15247 B=12565248 N=10131 table=0 digest=0
+    ma885_test.go:91: MA885 name=dense_early rep=7d44a653d27fc47701526c66ff55993dd2639687f4a6187b02f2dc87a3e04b86 r=2 arm=1 blocks=365 members=390 cpu=19846 wall=16399 B=12560560 N=10125 table=1 digest=1
+    ma885_test.go:91: MA885 name=dense_early rep=7d44a653d27fc47701526c66ff55993dd2639687f4a6187b02f2dc87a3e04b86 r=3 arm=1 blocks=365 members=390 cpu=19381 wall=15936 B=12560560 N=10125 table=1 digest=1
+    ma885_test.go:91: MA885 name=dense_early rep=7d44a653d27fc47701526c66ff55993dd2639687f4a6187b02f2dc87a3e04b86 r=3 arm=0 blocks=365 members=390 cpu=18900 wall=16042 B=12564688 N=10127 table=0 digest=0
+    ma885_test.go:91: MA885 name=dense_early rep=7d44a653d27fc47701526c66ff55993dd2639687f4a6187b02f2dc87a3e04b86 r=4 arm=0 blocks=365 members=390 cpu=17861 wall=15458 B=12564688 N=10127 table=0 digest=0
+    ma885_test.go:91: MA885 name=dense_early rep=7d44a653d27fc47701526c66ff55993dd2639687f4a6187b02f2dc87a3e04b86 r=4 arm=1 blocks=365 members=390 cpu=19804 wall=17168 B=12560232 N=10121 table=1 digest=1
+    ma885_test.go:91: MA885 name=dense_early rep=7d44a653d27fc47701526c66ff55993dd2639687f4a6187b02f2dc87a3e04b86 r=5 arm=1 blocks=365 members=390 cpu=28632 wall=23953 B=12560776 N=10125 table=1 digest=1
+    ma885_test.go:91: MA885 name=dense_early rep=7d44a653d27fc47701526c66ff55993dd2639687f4a6187b02f2dc87a3e04b86 r=5 arm=0 blocks=365 members=390 cpu=21565 wall=17782 B=12564688 N=10127 table=0 digest=0
+    ma885_test.go:91: MA885 name=dense_early rep=7d44a653d27fc47701526c66ff55993dd2639687f4a6187b02f2dc87a3e04b86 r=6 arm=0 blocks=365 members=390 cpu=19685 wall=16424 B=12564344 N=10123 table=0 digest=0
+    ma885_test.go:91: MA885 name=dense_early rep=7d44a653d27fc47701526c66ff55993dd2639687f4a6187b02f2dc87a3e04b86 r=6 arm=1 blocks=365 members=390 cpu=19701 wall=16461 B=12560216 N=10121 table=1 digest=1
+    ma885_test.go:91: MA885 name=dense_early rep=7d44a653d27fc47701526c66ff55993dd2639687f4a6187b02f2dc87a3e04b86 r=7 arm=1 blocks=365 members=390 cpu=25550 wall=21124 B=12560216 N=10121 table=1 digest=1
+    ma885_test.go:91: MA885 name=dense_early rep=7d44a653d27fc47701526c66ff55993dd2639687f4a6187b02f2dc87a3e04b86 r=7 arm=0 blocks=365 members=390 cpu=24190 wall=25720 B=12564904 N=10127 table=0 digest=0
+    ma885_test.go:91: MA885 name=dense_early rep=7d44a653d27fc47701526c66ff55993dd2639687f4a6187b02f2dc87a3e04b86 r=8 arm=0 blocks=365 members=390 cpu=18700 wall=17475 B=12564344 N=10123 table=0 digest=0
+    ma885_test.go:91: MA885 name=dense_early rep=7d44a653d27fc47701526c66ff55993dd2639687f4a6187b02f2dc87a3e04b86 r=8 arm=1 blocks=365 members=390 cpu=19616 wall=16999 B=12560232 N=10121 table=1 digest=1
+=== RUN   TestMA885NativeSSTEarlyAndDelayedRestart/dense_delayed
+    ma885_test.go:43: MA885 interval name=dense_delayed restart=16 blocks=444
+    ma885_test.go:91: MA885 name=dense_delayed rep=20be065d704c7f6a2ce1f547fa20688d1e5fd602db6a2df0a39d9018a8ae2787 r=0 arm=0 blocks=444 members=461 cpu=22669 wall=18300 B=15088576 N=12227 table=0 digest=0
+    ma885_test.go:91: MA885 name=dense_delayed rep=20be065d704c7f6a2ce1f547fa20688d1e5fd602db6a2df0a39d9018a8ae2787 r=0 arm=1 blocks=444 members=461 cpu=23301 wall=19931 B=14667488 N=12047 table=86 digest=1
+    ma885_test.go:91: MA885 name=dense_delayed rep=20be065d704c7f6a2ce1f547fa20688d1e5fd602db6a2df0a39d9018a8ae2787 r=1 arm=1 blocks=444 members=461 cpu=21918 wall=18343 B=14667832 N=12051 table=86 digest=1
+    ma885_test.go:91: MA885 name=dense_delayed rep=20be065d704c7f6a2ce1f547fa20688d1e5fd602db6a2df0a39d9018a8ae2787 r=1 arm=0 blocks=444 members=461 cpu=90637 wall=67323 B=15089464 N=12235 table=0 digest=0
+    ma885_test.go:91: MA885 name=dense_delayed rep=20be065d704c7f6a2ce1f547fa20688d1e5fd602db6a2df0a39d9018a8ae2787 r=2 arm=0 blocks=444 members=461 cpu=323618 wall=277238 B=15090616 N=12245 table=0 digest=0
+    ma885_test.go:91: MA885 name=dense_delayed rep=20be065d704c7f6a2ce1f547fa20688d1e5fd602db6a2df0a39d9018a8ae2787 r=2 arm=1 blocks=444 members=461 cpu=64855 wall=58688 B=14668032 N=12051 table=86 digest=1
+    ma885_test.go:91: MA885 name=dense_delayed rep=20be065d704c7f6a2ce1f547fa20688d1e5fd602db6a2df0a39d9018a8ae2787 r=3 arm=1 blocks=444 members=461 cpu=22514 wall=18719 B=14667488 N=12047 table=86 digest=1
+    ma885_test.go:91: MA885 name=dense_delayed rep=20be065d704c7f6a2ce1f547fa20688d1e5fd602db6a2df0a39d9018a8ae2787 r=3 arm=0 blocks=444 members=461 cpu=20302 wall=17652 B=15088920 N=12231 table=0 digest=0
+    ma885_test.go:91: MA885 name=dense_delayed rep=20be065d704c7f6a2ce1f547fa20688d1e5fd602db6a2df0a39d9018a8ae2787 r=4 arm=0 blocks=444 members=461 cpu=20956 wall=17911 B=15089464 N=12235 table=0 digest=0
+    ma885_test.go:91: MA885 name=dense_delayed rep=20be065d704c7f6a2ce1f547fa20688d1e5fd602db6a2df0a39d9018a8ae2787 r=4 arm=1 blocks=444 members=461 cpu=25198 wall=22400 B=14667832 N=12051 table=86 digest=1
+    ma885_test.go:91: MA885 name=dense_delayed rep=20be065d704c7f6a2ce1f547fa20688d1e5fd602db6a2df0a39d9018a8ae2787 r=5 arm=1 blocks=444 members=461 cpu=22119 wall=18578 B=14667832 N=12051 table=86 digest=1
+    ma885_test.go:91: MA885 name=dense_delayed rep=20be065d704c7f6a2ce1f547fa20688d1e5fd602db6a2df0a39d9018a8ae2787 r=5 arm=0 blocks=444 members=461 cpu=22795 wall=18267 B=15088920 N=12231 table=0 digest=0
+    ma885_test.go:91: MA885 name=dense_delayed rep=20be065d704c7f6a2ce1f547fa20688d1e5fd602db6a2df0a39d9018a8ae2787 r=6 arm=0 blocks=444 members=461 cpu=22211 wall=18686 B=15088936 N=12231 table=0 digest=0
+    ma885_test.go:91: MA885 name=dense_delayed rep=20be065d704c7f6a2ce1f547fa20688d1e5fd602db6a2df0a39d9018a8ae2787 r=6 arm=1 blocks=444 members=461 cpu=36503 wall=30767 B=14668376 N=12055 table=86 digest=1
+    ma885_test.go:91: MA885 name=dense_delayed rep=20be065d704c7f6a2ce1f547fa20688d1e5fd602db6a2df0a39d9018a8ae2787 r=7 arm=1 blocks=444 members=461 cpu=28688 wall=25468 B=14667832 N=12051 table=86 digest=1
+    ma885_test.go:91: MA885 name=dense_delayed rep=20be065d704c7f6a2ce1f547fa20688d1e5fd602db6a2df0a39d9018a8ae2787 r=7 arm=0 blocks=444 members=461 cpu=23211 wall=18754 B=15088576 N=12227 table=0 digest=0
+    ma885_test.go:91: MA885 name=dense_delayed rep=20be065d704c7f6a2ce1f547fa20688d1e5fd602db6a2df0a39d9018a8ae2787 r=8 arm=0 blocks=444 members=461 cpu=19372 wall=16683 B=15088624 N=12228 table=0 digest=0
+    ma885_test.go:91: MA885 name=dense_delayed rep=20be065d704c7f6a2ce1f547fa20688d1e5fd602db6a2df0a39d9018a8ae2787 r=8 arm=1 blocks=444 members=461 cpu=20993 wall=17437 B=14668392 N=12055 table=86 digest=1
+--- PASS: TestMA885NativeSSTEarlyAndDelayedRestart (19.62s)
+    --- PASS: TestMA885NativeSSTEarlyAndDelayedRestart/curl_curl-8_15_0_16384 (10.68s)
+    --- PASS: TestMA885NativeSSTEarlyAndDelayedRestart/jq_jq-1.7_16384 (2.41s)
+    --- PASS: TestMA885NativeSSTEarlyAndDelayedRestart/nginx_release-1.28.0_16384 (5.15s)
+    --- PASS: TestMA885NativeSSTEarlyAndDelayedRestart/dense_early (0.45s)
+    --- PASS: TestMA885NativeSSTEarlyAndDelayedRestart/dense_delayed (0.93s)
+PASS
+ok  	zeros3	19.626s

@@ -1,0 +1,120 @@
+2 burst
+  ratio mode 1 1.036 1.014 1.0 1.0 CPUwins 4
+  ratio mode 2 1.006 1.008 1.0 1.0 CPUwins 4
+  ratio mode 3 1.005 1.005 1.0 1.0 CPUwins 4
+  0 hits=0 misses=0 plan=0 cost=1260752 objects=3 roots=0 plans=0 swaps=0
+  1 hits=0 misses=64 plan=0 cost=1260752 objects=3 roots=0 plans=0 swaps=0
+  2 hits=0 misses=64 plan=0 cost=1260752 objects=3 roots=0 plans=0 swaps=0
+  3 hits=0 misses=64 plan=0 cost=1260752 objects=3 roots=0 plans=0 swaps=0
+2 mixed
+  ratio mode 1 0.966 0.967 1.0 1.0 CPUwins 5
+  ratio mode 2 1.051 1.038 1.0 1.0 CPUwins 3
+  ratio mode 3 1.026 1.026 0.999 1.0 CPUwins 3
+  0 hits=0 misses=0 plan=0 cost=1260752 objects=3 roots=0 plans=0 swaps=0
+  1 hits=0 misses=64 plan=0 cost=1260752 objects=3 roots=0 plans=0 swaps=0
+  2 hits=0 misses=64 plan=0 cost=1260752 objects=3 roots=0 plans=0 swaps=0
+  3 hits=0 misses=64 plan=0 cost=1260752 objects=3 roots=0 plans=0 swaps=0
+2 rotate
+  ratio mode 1 1.041 1.045 1.0 1.0 CPUwins 4
+  ratio mode 2 0.985 0.991 1.0 1.0 CPUwins 5
+  ratio mode 3 1.054 1.053 1.0 1.0 CPUwins 2
+  0 hits=0 misses=0 plan=0 cost=1260752 objects=3 roots=0 plans=0 swaps=0
+  1 hits=0 misses=64 plan=0 cost=1260752 objects=3 roots=0 plans=0 swaps=0
+  2 hits=0 misses=64 plan=0 cost=1260752 objects=3 roots=0 plans=0 swaps=0
+  3 hits=0 misses=64 plan=0 cost=1260752 objects=3 roots=0 plans=0 swaps=0
+2 skew
+  ratio mode 1 0.967 0.959 1.0 1.0 CPUwins 5
+  ratio mode 2 0.976 0.958 1.0 1.0 CPUwins 6
+  ratio mode 3 0.981 0.975 1.0 1.0 CPUwins 7
+  0 hits=0 misses=0 plan=0 cost=1260752 objects=3 roots=0 plans=0 swaps=0
+  1 hits=0 misses=64 plan=0 cost=1260752 objects=3 roots=0 plans=0 swaps=0
+  2 hits=0 misses=64 plan=0 cost=1260752 objects=3 roots=0 plans=0 swaps=0
+  3 hits=0 misses=64 plan=0 cost=1260752 objects=3 roots=0 plans=0 swaps=0
+2 solo
+  ratio mode 1 1.009 1.003 1.0 1.0 CPUwins 3
+  ratio mode 2 1.004 0.999 1.0 1.0 CPUwins 4
+  ratio mode 3 1.033 1.032 1.0 1.0 CPUwins 3
+  0 hits=0 misses=0 plan=0 cost=0 objects=0 roots=0 plans=0 swaps=0
+  1 hits=0 misses=64 plan=0 cost=0 objects=0 roots=0 plans=0 swaps=0
+  2 hits=0 misses=64 plan=0 cost=0 objects=0 roots=0 plans=0 swaps=0
+  3 hits=0 misses=64 plan=0 cost=0 objects=0 roots=0 plans=0 swaps=0
+8 burst
+  ratio mode 1 0.672 0.672 0.613 0.978 CPUwins 9
+  ratio mode 2 0.893 0.897 0.877 0.991 CPUwins 7
+  ratio mode 3 0.844 0.838 0.853 0.975 CPUwins 9
+  0 hits=0 misses=0 plan=0 cost=5857080 objects=8 roots=0 plans=0 swaps=0
+  1 hits=49 misses=15 plan=4376528 cost=7649880 objects=4 roots=0 plans=5 swaps=0
+  2 hits=8 misses=56 plan=1815488 cost=7672568 objects=8 roots=0 plans=1 swaps=0
+  3 hits=22 misses=42 plan=1692336 cost=7549416 objects=8 roots=0 plans=3 swaps=5
+8 mixed
+  ratio mode 1 1.69 1.829 1.554 1.145 CPUwins 0
+  ratio mode 2 0.945 0.939 0.879 0.991 CPUwins 7
+  ratio mode 3 0.892 0.896 0.878 0.991 CPUwins 8
+  0 hits=0 misses=0 plan=0 cost=5857080 objects=8 roots=0 plans=0 swaps=0
+  1 hits=2 misses=62 plan=5442312 cost=8121956 objects=4 roots=0 plans=5 swaps=0
+  2 hits=8 misses=56 plan=1815488 cost=7672568 objects=8 roots=0 plans=1 swaps=0
+  3 hits=8 misses=56 plan=1815488 cost=7672568 objects=8 roots=0 plans=1 swaps=0
+8 rotate
+  ratio mode 1 0.259 0.259 0.258 0.918 CPUwins 9
+  ratio mode 2 0.614 0.63 0.613 0.955 CPUwins 9
+  ratio mode 3 0.323 0.315 0.296 0.918 CPUwins 9
+  0 hits=0 misses=0 plan=0 cost=5857080 objects=8 roots=0 plans=0 swaps=0
+  1 hits=62 misses=2 plan=5331504 cost=8269416 objects=5 roots=0 plans=5 swaps=0
+  2 hits=32 misses=32 plan=1815488 cost=7672568 objects=8 roots=0 plans=1 swaps=0
+  3 hits=58 misses=6 plan=1815488 cost=7672568 objects=8 roots=0 plans=1 swaps=2
+8 skew
+  ratio mode 1 0.569 0.561 0.543 0.991 CPUwins 8
+  ratio mode 2 0.902 0.932 0.975 0.997 CPUwins 6
+  ratio mode 3 0.359 0.361 0.398 0.936 CPUwins 9
+  0 hits=0 misses=0 plan=0 cost=5857080 objects=8 roots=0 plans=0 swaps=0
+  1 hits=46 misses=18 plan=4876552 cost=7818420 objects=4 roots=0 plans=5 swaps=0
+  2 hits=2 misses=62 plan=1815488 cost=7672568 objects=8 roots=0 plans=1 swaps=0
+  3 hits=47 misses=17 plan=1823680 cost=7680760 objects=8 roots=0 plans=1 swaps=1
+8 solo
+  ratio mode 1 0.218 0.22 0.22 0.904 CPUwins 9
+  ratio mode 2 0.22 0.216 0.221 0.904 CPUwins 9
+  ratio mode 3 0.221 0.219 0.221 0.904 CPUwins 9
+  0 hits=0 misses=0 plan=0 cost=854964 objects=1 roots=0 plans=0 swaps=0
+  1 hits=64 misses=0 plan=1823680 cost=2678644 objects=1 roots=0 plans=1 swaps=0
+  2 hits=64 misses=0 plan=1823680 cost=2678644 objects=1 roots=0 plans=1 swaps=0
+  3 hits=64 misses=0 plan=1823680 cost=2678644 objects=1 roots=0 plans=1 swaps=0
+96 burst
+  ratio mode 1 0.397 0.405 0.31 0.925 CPUwins 9
+  ratio mode 2 0.395 0.39 0.309 0.925 CPUwins 9
+  ratio mode 3 0.387 0.388 0.308 0.925 CPUwins 9
+  0 hits=0 misses=0 plan=0 cost=5857080 objects=8 roots=0 plans=0 swaps=0
+  1 hits=64 misses=0 plan=9118224 cost=14975304 objects=8 roots=0 plans=8 swaps=0
+  2 hits=64 misses=0 plan=9118224 cost=14975304 objects=8 roots=0 plans=8 swaps=0
+  3 hits=64 misses=0 plan=9118224 cost=14975304 objects=8 roots=0 plans=8 swaps=0
+96 mixed
+  ratio mode 1 0.368 0.383 0.311 0.925 CPUwins 9
+  ratio mode 2 0.367 0.374 0.311 0.925 CPUwins 8
+  ratio mode 3 0.353 0.377 0.309 0.925 CPUwins 9
+  0 hits=0 misses=0 plan=0 cost=5857080 objects=8 roots=0 plans=0 swaps=0
+  1 hits=64 misses=0 plan=9118224 cost=14975304 objects=8 roots=0 plans=8 swaps=0
+  2 hits=64 misses=0 plan=9118224 cost=14975304 objects=8 roots=0 plans=8 swaps=0
+  3 hits=64 misses=0 plan=9118224 cost=14975304 objects=8 roots=0 plans=8 swaps=0
+96 rotate
+  ratio mode 1 0.218 0.221 0.222 0.909 CPUwins 9
+  ratio mode 2 0.222 0.236 0.222 0.909 CPUwins 9
+  ratio mode 3 0.216 0.232 0.221 0.909 CPUwins 9
+  0 hits=0 misses=0 plan=0 cost=5857080 objects=8 roots=0 plans=0 swaps=0
+  1 hits=64 misses=0 plan=9118224 cost=14975304 objects=8 roots=0 plans=8 swaps=0
+  2 hits=64 misses=0 plan=9118224 cost=14975304 objects=8 roots=0 plans=8 swaps=0
+  3 hits=64 misses=0 plan=9118224 cost=14975304 objects=8 roots=0 plans=8 swaps=0
+96 skew
+  ratio mode 1 0.259 0.265 0.24 0.91 CPUwins 9
+  ratio mode 2 0.255 0.262 0.24 0.91 CPUwins 9
+  ratio mode 3 0.232 0.238 0.239 0.91 CPUwins 9
+  0 hits=0 misses=0 plan=0 cost=5857080 objects=8 roots=0 plans=0 swaps=0
+  1 hits=64 misses=0 plan=9118224 cost=14975304 objects=8 roots=0 plans=8 swaps=0
+  2 hits=64 misses=0 plan=9118224 cost=14975304 objects=8 roots=0 plans=8 swaps=0
+  3 hits=64 misses=0 plan=9118224 cost=14975304 objects=8 roots=0 plans=8 swaps=0
+96 solo
+  ratio mode 1 0.248 0.245 0.221 0.904 CPUwins 9
+  ratio mode 2 0.22 0.215 0.221 0.904 CPUwins 9
+  ratio mode 3 0.217 0.204 0.221 0.904 CPUwins 9
+  0 hits=0 misses=0 plan=0 cost=854964 objects=1 roots=0 plans=0 swaps=0
+  1 hits=64 misses=0 plan=1823680 cost=2678644 objects=1 roots=0 plans=1 swaps=0
+  2 hits=64 misses=0 plan=1823680 cost=2678644 objects=1 roots=0 plans=1 swaps=0
+  3 hits=64 misses=0 plan=1823680 cost=2678644 objects=1 roots=0 plans=1 swaps=0
