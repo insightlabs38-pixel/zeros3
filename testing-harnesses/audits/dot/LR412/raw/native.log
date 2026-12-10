@@ -1,0 +1,133 @@
+=== RUN   TestLR412NativeTypedReuse
+    lr412_test.go:283: root=0 file=ma863/data/wide_plain.parquet wire=161981 charge=1470440 heap=1489861 segs=3458 parse_cpu_ns=1497500
+    lr412_test.go:283: root=1 file=ma863/data/wide_snappy.parquet wire=161980 charge=1470440 heap=1489861 segs=3458 parse_cpu_ns=1536750
+    lr412_test.go:283: root=2 file=ma863/data/pa_rg500.parquet wire=8870 charge=46472 heap=41588 segs=92 parse_cpu_ns=27250
+    lr412_test.go:283: root=3 file=ma863/source/testdata/p7/pa_brotli_q6.parquet wire=5431 charge=26992 heap=21433 segs=47 parse_cpu_ns=15666
+    lr412_test.go:283: root=4 file=ma863/source/testdata/p7/pa_lz4_raw.parquet wire=5436 charge=26992 heap=21437 segs=47 parse_cpu_ns=16416
+    lr412_test.go:283: root=5 file=ma1089/fixtures/wide-v2-snappy.parquet wire=11243 charge=57904 heap=42594 segs=110 parse_cpu_ns=54666
+    lr412_test.go:283: root=6 file=ma1080/fixtures/datapage_v2.snappy.parquet wire=1368 charge=7168 heap=1578 segs=10 parse_cpu_ns=4583
+    lr412_test.go:383: shape=one-pass round=0 mode=0 cap=0 n=7 hit=0 admit=0 evict=0 peak=0 cpu=8448000 elapsed=7096666 alloc=12174552 modeled_parse_ns=0
+    lr412_test.go:383: shape=one-pass round=0 mode=1 cap=2097152 n=7 hit=0 admit=7 evict=1 peak=1635968 cpu=6723000 elapsed=5859664 alloc=7644304 modeled_parse_ns=0
+    lr412_test.go:383: shape=one-pass round=0 mode=2 cap=2097152 n=7 hit=0 admit=0 evict=0 peak=0 cpu=5726000 elapsed=5310999 alloc=7512784 modeled_parse_ns=0
+    lr412_test.go:383: shape=one-pass round=0 mode=4 cap=2097152 n=7 hit=0 admit=0 evict=0 peak=0 cpu=6701000 elapsed=5795963 alloc=7914592 modeled_parse_ns=0
+    lr412_test.go:383: shape=one-pass round=0 mode=0 cap=0 n=7 hit=0 admit=0 evict=0 peak=0 cpu=5826000 elapsed=5386852 alloc=7987520 modeled_parse_ns=0
+    lr412_test.go:383: shape=one-pass round=1 mode=4 cap=2097152 n=7 hit=0 admit=0 evict=0 peak=0 cpu=5308000 elapsed=5042539 alloc=7513184 modeled_parse_ns=0
+    lr412_test.go:383: shape=one-pass round=1 mode=0 cap=0 n=7 hit=0 admit=0 evict=0 peak=0 cpu=6370000 elapsed=5524829 alloc=7987520 modeled_parse_ns=0
+    lr412_test.go:383: shape=one-pass round=1 mode=2 cap=2097152 n=7 hit=0 admit=0 evict=0 peak=0 cpu=4880000 elapsed=4671190 alloc=8045264 modeled_parse_ns=0
+    lr412_test.go:383: shape=one-pass round=1 mode=0 cap=0 n=7 hit=0 admit=0 evict=0 peak=0 cpu=6474000 elapsed=5406842 alloc=7373120 modeled_parse_ns=0
+    lr412_test.go:383: shape=one-pass round=1 mode=1 cap=2097152 n=7 hit=0 admit=7 evict=1 peak=1635968 cpu=5014000 elapsed=4763514 alloc=7373968 modeled_parse_ns=0
+    lr412_test.go:383: shape=one-pass round=2 mode=0 cap=0 n=7 hit=0 admit=0 evict=0 peak=0 cpu=6406000 elapsed=5458050 alloc=7373120 modeled_parse_ns=0
+    lr412_test.go:383: shape=one-pass round=2 mode=4 cap=2097152 n=7 hit=0 admit=0 evict=0 peak=0 cpu=6173000 elapsed=5748433 alloc=8045664 modeled_parse_ns=0
+    lr412_test.go:383: shape=one-pass round=2 mode=1 cap=2097152 n=7 hit=0 admit=7 evict=1 peak=1635968 cpu=5170000 elapsed=4896799 alloc=7914688 modeled_parse_ns=0
+    lr412_test.go:383: shape=one-pass round=2 mode=2 cap=2097152 n=7 hit=0 admit=0 evict=0 peak=0 cpu=6095000 elapsed=5111838 alloc=7373520 modeled_parse_ns=0
+    lr412_test.go:383: shape=one-pass round=2 mode=0 cap=0 n=7 hit=0 admit=0 evict=0 peak=0 cpu=4982000 elapsed=4763819 alloc=7512384 modeled_parse_ns=0
+    lr412_test.go:383: shape=one-hot round=0 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=223070000 elapsed=187962100 alloc=223665064 modeled_parse_ns=0
+    lr412_test.go:383: shape=one-hot round=0 mode=1 cap=2097152 n=96 hit=95 admit=1 evict=0 peak=1470440 cpu=345374000 elapsed=296418680 alloc=80641056 modeled_parse_ns=142262500
+    lr412_test.go:383: shape=one-hot round=0 mode=2 cap=2097152 n=96 hit=94 admit=1 evict=0 peak=1470440 cpu=83467000 elapsed=70895465 alloc=82149712 modeled_parse_ns=140765000
+    lr412_test.go:383: shape=one-hot round=0 mode=4 cap=2097152 n=96 hit=94 admit=1 evict=0 peak=1470440 cpu=61671000 elapsed=51669651 alloc=82150080 modeled_parse_ns=140765000
+    lr412_test.go:383: shape=one-hot round=0 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=210002000 elapsed=170206442 alloc=223654520 modeled_parse_ns=0
+    lr412_test.go:383: shape=one-hot round=1 mode=4 cap=2097152 n=96 hit=94 admit=1 evict=0 peak=1470440 cpu=73955000 elapsed=58181833 alloc=82150064 modeled_parse_ns=140765000
+    lr412_test.go:383: shape=one-hot round=1 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=222216000 elapsed=177935266 alloc=223654800 modeled_parse_ns=0
+    lr412_test.go:383: shape=one-hot round=1 mode=2 cap=2097152 n=96 hit=94 admit=1 evict=0 peak=1470440 cpu=58854000 elapsed=48718147 alloc=81879704 modeled_parse_ns=140765000
+    lr412_test.go:383: shape=one-hot round=1 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=184436000 elapsed=153060110 alloc=223654880 modeled_parse_ns=0
+    lr412_test.go:383: shape=one-hot round=1 mode=1 cap=2097152 n=96 hit=95 admit=1 evict=0 peak=1470440 cpu=60567000 elapsed=50569389 alloc=80911872 modeled_parse_ns=142262500
+    lr412_test.go:383: shape=one-hot round=2 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=207259000 elapsed=171254369 alloc=223654616 modeled_parse_ns=0
+    lr412_test.go:383: shape=one-hot round=2 mode=4 cap=2097152 n=96 hit=94 admit=1 evict=0 peak=1470440 cpu=61996000 elapsed=52819538 alloc=81879712 modeled_parse_ns=140765000
+    lr412_test.go:383: shape=one-hot round=2 mode=1 cap=2097152 n=96 hit=95 admit=1 evict=0 peak=1470440 cpu=68680000 elapsed=57411910 alloc=80641088 modeled_parse_ns=142262500
+    lr412_test.go:383: shape=one-hot round=2 mode=2 cap=2097152 n=96 hit=94 admit=1 evict=0 peak=1470440 cpu=63439000 elapsed=52846178 alloc=82149680 modeled_parse_ns=140765000
+    lr412_test.go:383: shape=one-hot round=2 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=211128000 elapsed=174966529 alloc=223654504 modeled_parse_ns=0
+    lr412_test.go:383: shape=skewed round=0 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=196986000 elapsed=159430179 alloc=218809208 modeled_parse_ns=0
+    lr412_test.go:383: shape=skewed round=0 mode=1 cap=2097152 n=96 hit=81 admit=15 evict=9 peak=1635968 cpu=75295000 elapsed=61243709 alloc=96702592 modeled_parse_ns=121297500
+    lr412_test.go:383: shape=skewed round=0 mode=2 cap=2097152 n=96 hit=82 admit=1 evict=0 peak=1470440 cpu=75428000 elapsed=61030639 alloc=96111784 modeled_parse_ns=122795000
+    lr412_test.go:383: shape=skewed round=0 mode=4 cap=2097152 n=96 hit=82 admit=1 evict=0 peak=1470440 cpu=80668000 elapsed=65423624 alloc=94990808 modeled_parse_ns=122795000
+    lr412_test.go:383: shape=skewed round=0 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=195195000 elapsed=160243669 alloc=218734584 modeled_parse_ns=0
+    lr412_test.go:383: shape=skewed round=1 mode=4 cap=2097152 n=96 hit=82 admit=1 evict=0 peak=1470440 cpu=81191000 elapsed=63748442 alloc=95908872 modeled_parse_ns=122795000
+    lr412_test.go:383: shape=skewed round=1 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=818704000 elapsed=670315976 alloc=221132944 modeled_parse_ns=0
+    lr412_test.go:383: shape=skewed round=1 mode=2 cap=2097152 n=96 hit=82 admit=1 evict=0 peak=1470440 cpu=125163000 elapsed=102524408 alloc=96447888 modeled_parse_ns=122795000
+    lr412_test.go:383: shape=skewed round=1 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=203674000 elapsed=166625922 alloc=219002496 modeled_parse_ns=0
+    lr412_test.go:383: shape=skewed round=1 mode=1 cap=2097152 n=96 hit=81 admit=15 evict=9 peak=1635968 cpu=95123000 elapsed=80855948 alloc=95159168 modeled_parse_ns=121297500
+    lr412_test.go:383: shape=skewed round=2 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=188699000 elapsed=156358415 alloc=219003488 modeled_parse_ns=0
+    lr412_test.go:383: shape=skewed round=2 mode=4 cap=2097152 n=96 hit=82 admit=1 evict=0 peak=1470440 cpu=74092000 elapsed=60384247 alloc=96513800 modeled_parse_ns=122795000
+    lr412_test.go:383: shape=skewed round=2 mode=1 cap=2097152 n=96 hit=81 admit=15 evict=9 peak=1635968 cpu=76405000 elapsed=61635461 alloc=97751920 modeled_parse_ns=121297500
+    lr412_test.go:383: shape=skewed round=2 mode=2 cap=2097152 n=96 hit=82 admit=1 evict=0 peak=1470440 cpu=78172000 elapsed=62435457 alloc=94383536 modeled_parse_ns=122795000
+    lr412_test.go:383: shape=skewed round=2 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=194079000 elapsed=158120108 alloc=219272400 modeled_parse_ns=0
+    lr412_test.go:383: shape=two-wide round=0 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=259751000 elapsed=206000245 alloc=262239056 modeled_parse_ns=0
+    lr412_test.go:383: shape=two-wide round=0 mode=1 cap=2097152 n=96 hit=15 admit=81 evict=80 peak=1528344 cpu=221342000 elapsed=165874696 alloc=260436832 modeled_parse_ns=23051250
+    lr412_test.go:383: shape=two-wide round=0 mode=2 cap=2097152 n=96 hit=47 admit=2 evict=1 peak=1470440 cpu=181923000 elapsed=142792396 alloc=223270784 modeled_parse_ns=72188000
+    lr412_test.go:383: shape=two-wide round=0 mode=4 cap=2097152 n=96 hit=47 admit=2 evict=1 peak=1470440 cpu=187470000 elapsed=141493575 alloc=225607472 modeled_parse_ns=72188000
+    lr412_test.go:383: shape=two-wide round=0 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=261832000 elapsed=195707109 alloc=278532360 modeled_parse_ns=0
+    lr412_test.go:383: shape=two-wide round=1 mode=4 cap=2097152 n=96 hit=47 admit=2 evict=1 peak=1470440 cpu=158473000 elapsed=126536558 alloc=224213008 modeled_parse_ns=72188000
+    lr412_test.go:383: shape=two-wide round=1 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=819541000 elapsed=676248630 alloc=299763384 modeled_parse_ns=0
+    lr412_test.go:383: shape=two-wide round=1 mode=2 cap=2097152 n=96 hit=47 admit=2 evict=1 peak=1470440 cpu=193778000 elapsed=145987081 alloc=210754160 modeled_parse_ns=72188000
+    lr412_test.go:383: shape=two-wide round=1 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=235928000 elapsed=187148749 alloc=311133672 modeled_parse_ns=0
+    lr412_test.go:383: shape=two-wide round=1 mode=1 cap=2097152 n=96 hit=15 admit=81 evict=80 peak=1528344 cpu=201294000 elapsed=159374266 alloc=238995728 modeled_parse_ns=23051250
+    lr412_test.go:383: shape=two-wide round=2 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=205757000 elapsed=164682847 alloc=297028440 modeled_parse_ns=0
+    lr412_test.go:383: shape=two-wide round=2 mode=4 cap=2097152 n=96 hit=47 admit=2 evict=1 peak=1470440 cpu=147802000 elapsed=116012114 alloc=225532680 modeled_parse_ns=72188000
+    lr412_test.go:383: shape=two-wide round=2 mode=1 cap=2097152 n=96 hit=15 admit=81 evict=80 peak=1528344 cpu=225496000 elapsed=175443566 alloc=274066744 modeled_parse_ns=23051250
+    lr412_test.go:383: shape=two-wide round=2 mode=2 cap=2097152 n=96 hit=47 admit=2 evict=1 peak=1470440 cpu=158495000 elapsed=124041803 alloc=206763768 modeled_parse_ns=72188000
+    lr412_test.go:383: shape=two-wide round=2 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=213591000 elapsed=171649164 alloc=277849720 modeled_parse_ns=0
+    lr412_test.go:383: shape=mixed round=0 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=147765000 elapsed=106447785 alloc=226116384 modeled_parse_ns=0
+    lr412_test.go:383: shape=mixed round=0 mode=1 cap=2097152 n=96 hit=0 admit=96 evict=92 peak=1635968 cpu=130416000 elapsed=101289529 alloc=205514808 modeled_parse_ns=0
+    lr412_test.go:383: shape=mixed round=0 mode=2 cap=2097152 n=96 hit=70 admit=6 evict=0 peak=1635968 cpu=118677000 elapsed=88045100 alloc=202930792 modeled_parse_ns=19333723
+    lr412_test.go:383: shape=mixed round=0 mode=4 cap=2097152 n=96 hit=70 admit=6 evict=0 peak=1635968 cpu=111848000 elapsed=84867782 alloc=199416936 modeled_parse_ns=19333723
+    lr412_test.go:383: shape=mixed round=0 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=124545000 elapsed=99172593 alloc=203450040 modeled_parse_ns=0
+    lr412_test.go:383: shape=mixed round=1 mode=4 cap=2097152 n=96 hit=70 admit=6 evict=0 peak=1635968 cpu=720497000 elapsed=467484796 alloc=234598712 modeled_parse_ns=19333723
+    lr412_test.go:383: shape=mixed round=1 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=137900000 elapsed=104237958 alloc=207596560 modeled_parse_ns=0
+    lr412_test.go:383: shape=mixed round=1 mode=2 cap=2097152 n=96 hit=70 admit=6 evict=0 peak=1635968 cpu=121340000 elapsed=87264871 alloc=165312640 modeled_parse_ns=19333723
+    lr412_test.go:383: shape=mixed round=1 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=155717000 elapsed=118595053 alloc=222360088 modeled_parse_ns=0
+    lr412_test.go:383: shape=mixed round=1 mode=1 cap=2097152 n=96 hit=0 admit=96 evict=92 peak=1635968 cpu=138536000 elapsed=106556363 alloc=245387544 modeled_parse_ns=0
+    lr412_test.go:383: shape=mixed round=2 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=126808000 elapsed=95329067 alloc=221752448 modeled_parse_ns=0
+    lr412_test.go:383: shape=mixed round=2 mode=4 cap=2097152 n=96 hit=70 admit=6 evict=0 peak=1635968 cpu=112532000 elapsed=82840133 alloc=196941064 modeled_parse_ns=19333723
+    lr412_test.go:383: shape=mixed round=2 mode=1 cap=2097152 n=96 hit=0 admit=96 evict=92 peak=1635968 cpu=125156000 elapsed=97061535 alloc=204697208 modeled_parse_ns=0
+    lr412_test.go:383: shape=mixed round=2 mode=2 cap=2097152 n=96 hit=70 admit=6 evict=0 peak=1635968 cpu=117456000 elapsed=86849210 alloc=217837896 modeled_parse_ns=19333723
+    lr412_test.go:383: shape=mixed round=2 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=137690000 elapsed=103078068 alloc=237406680 modeled_parse_ns=0
+    lr412_test.go:383: shape=shifting round=0 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=224864000 elapsed=173485079 alloc=256658072 modeled_parse_ns=0
+    lr412_test.go:383: shape=shifting round=0 mode=1 cap=2097152 n=96 hit=78 admit=18 evict=14 peak=1635968 cpu=116056000 elapsed=86917933 alloc=137274928 modeled_parse_ns=118335750
+    lr412_test.go:383: shape=shifting round=0 mode=2 cap=2097152 n=96 hit=57 admit=7 evict=1 peak=1635968 cpu=140945000 elapsed=110124219 alloc=174034320 modeled_parse_ns=83061832
+    lr412_test.go:383: shape=shifting round=0 mode=4 cap=2097152 n=96 hit=80 admit=7 evict=1 peak=1635968 cpu=101383000 elapsed=78539811 alloc=139074544 modeled_parse_ns=118407082
+    lr412_test.go:383: shape=shifting round=0 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=222716000 elapsed=175943745 alloc=256712792 modeled_parse_ns=0
+    lr412_test.go:383: shape=shifting round=1 mode=4 cap=2097152 n=96 hit=80 admit=7 evict=1 peak=1635968 cpu=114070000 elapsed=88767107 alloc=138664288 modeled_parse_ns=118407082
+    lr412_test.go:383: shape=shifting round=1 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=211860000 elapsed=168081249 alloc=257048960 modeled_parse_ns=0
+    lr412_test.go:383: shape=shifting round=1 mode=2 cap=2097152 n=96 hit=57 admit=7 evict=1 peak=1635968 cpu=136075000 elapsed=104145634 alloc=173755912 modeled_parse_ns=83061832
+    lr412_test.go:383: shape=shifting round=1 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=764850000 elapsed=627971389 alloc=256983224 modeled_parse_ns=0
+    lr412_test.go:383: shape=shifting round=1 mode=1 cap=2097152 n=96 hit=78 admit=18 evict=14 peak=1635968 cpu=118238000 elapsed=90145272 alloc=139133336 modeled_parse_ns=118335750
+    lr412_test.go:383: shape=shifting round=2 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=214465000 elapsed=168288980 alloc=257115624 modeled_parse_ns=0
+    lr412_test.go:383: shape=shifting round=2 mode=4 cap=2097152 n=96 hit=80 admit=7 evict=1 peak=1635968 cpu=113574000 elapsed=85144917 alloc=141400624 modeled_parse_ns=118407082
+    lr412_test.go:383: shape=shifting round=2 mode=1 cap=2097152 n=96 hit=78 admit=18 evict=14 peak=1635968 cpu=100142000 elapsed=76860710 alloc=139338840 modeled_parse_ns=118335750
+    lr412_test.go:383: shape=shifting round=2 mode=2 cap=2097152 n=96 hit=57 admit=7 evict=1 peak=1635968 cpu=141835000 elapsed=114317382 alloc=174165776 modeled_parse_ns=83061832
+    lr412_test.go:383: shape=shifting round=2 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=222860000 elapsed=181450951 alloc=256442816 modeled_parse_ns=0
+    lr412_test.go:383: shape=bursts round=0 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=196617000 elapsed=159204475 alloc=234105088 modeled_parse_ns=0
+    lr412_test.go:383: shape=bursts round=0 mode=1 cap=2097152 n=96 hit=61 admit=35 evict=32 peak=1608976 cpu=112445000 elapsed=90272083 alloc=141052248 modeled_parse_ns=92525000
+    lr412_test.go:383: shape=bursts round=0 mode=2 cap=2097152 n=96 hit=30 admit=18 evict=16 peak=1581984 cpu=212398000 elapsed=166542674 alloc=188144480 modeled_parse_ns=45199750
+    lr412_test.go:383: shape=bursts round=0 mode=4 cap=2097152 n=96 hit=49 admit=24 evict=22 peak=1581984 cpu=158637000 elapsed=126903478 alloc=160438320 modeled_parse_ns=74280250
+    lr412_test.go:383: shape=bursts round=0 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=200934000 elapsed=165161626 alloc=233760952 modeled_parse_ns=0
+    lr412_test.go:383: shape=bursts round=1 mode=4 cap=2097152 n=96 hit=49 admit=24 evict=22 peak=1581984 cpu=132751000 elapsed=106690777 alloc=159963048 modeled_parse_ns=74280250
+    lr412_test.go:383: shape=bursts round=1 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=211254000 elapsed=172732390 alloc=233016288 modeled_parse_ns=0
+    lr412_test.go:383: shape=bursts round=1 mode=2 cap=2097152 n=96 hit=30 admit=18 evict=16 peak=1581984 cpu=681796000 elapsed=562403378 alloc=187768048 modeled_parse_ns=45199750
+    lr412_test.go:383: shape=bursts round=1 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=222963000 elapsed=180455638 alloc=235685624 modeled_parse_ns=0
+    lr412_test.go:383: shape=bursts round=1 mode=1 cap=2097152 n=96 hit=61 admit=35 evict=32 peak=1608976 cpu=129438000 elapsed=105044981 alloc=138651360 modeled_parse_ns=92525000
+    lr412_test.go:383: shape=bursts round=2 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=225877000 elapsed=184452368 alloc=235014568 modeled_parse_ns=0
+    lr412_test.go:383: shape=bursts round=2 mode=4 cap=2097152 n=96 hit=49 admit=24 evict=22 peak=1581984 cpu=148480000 elapsed=120338617 alloc=158438840 modeled_parse_ns=74280250
+    lr412_test.go:383: shape=bursts round=2 mode=1 cap=2097152 n=96 hit=61 admit=35 evict=32 peak=1608976 cpu=121635000 elapsed=95725635 alloc=138718216 modeled_parse_ns=92525000
+    lr412_test.go:383: shape=bursts round=2 mode=2 cap=2097152 n=96 hit=30 admit=18 evict=16 peak=1581984 cpu=157003000 elapsed=126957154 alloc=189095816 modeled_parse_ns=45199750
+    lr412_test.go:383: shape=bursts round=2 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=226579000 elapsed=185033948 alloc=235350192 modeled_parse_ns=0
+    lr412_test.go:383: shape=scan-and-return round=0 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=204655000 elapsed=166850462 alloc=200142320 modeled_parse_ns=0
+    lr412_test.go:383: shape=scan-and-return round=0 mode=1 cap=2097152 n=96 hit=1 admit=95 evict=94 peak=1635968 cpu=197470000 elapsed=159045701 alloc=197074704 modeled_parse_ns=1497500
+    lr412_test.go:383: shape=scan-and-return round=0 mode=2 cap=2097152 n=96 hit=48 admit=6 evict=0 peak=1635968 cpu=147065000 elapsed=118855456 alloc=143038592 modeled_parse_ns=52725327
+    lr412_test.go:383: shape=scan-and-return round=0 mode=4 cap=2097152 n=96 hit=48 admit=6 evict=0 peak=1635968 cpu=143058000 elapsed=113598243 alloc=145038440 modeled_parse_ns=52725327
+    lr412_test.go:383: shape=scan-and-return round=0 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=206377000 elapsed=162831179 alloc=201321016 modeled_parse_ns=0
+    lr412_test.go:383: shape=scan-and-return round=1 mode=4 cap=2097152 n=96 hit=48 admit=6 evict=0 peak=1635968 cpu=157234000 elapsed=129569991 alloc=145046480 modeled_parse_ns=52725327
+    lr412_test.go:383: shape=scan-and-return round=1 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=744090000 elapsed=612222661 alloc=196372896 modeled_parse_ns=0
+    lr412_test.go:383: shape=scan-and-return round=1 mode=2 cap=2097152 n=96 hit=48 admit=6 evict=0 peak=1635968 cpu=150403000 elapsed=122352598 alloc=143513656 modeled_parse_ns=52725327
+    lr412_test.go:383: shape=scan-and-return round=1 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=189641000 elapsed=151879862 alloc=198976656 modeled_parse_ns=0
+    lr412_test.go:383: shape=scan-and-return round=1 mode=1 cap=2097152 n=96 hit=1 admit=95 evict=94 peak=1635968 cpu=191487000 elapsed=156946322 alloc=194927312 modeled_parse_ns=1497500
+    lr412_test.go:383: shape=scan-and-return round=2 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=181826000 elapsed=148781373 alloc=197789528 modeled_parse_ns=0
+    lr412_test.go:383: shape=scan-and-return round=2 mode=4 cap=2097152 n=96 hit=48 admit=6 evict=0 peak=1635968 cpu=150362000 elapsed=117990740 alloc=147242168 modeled_parse_ns=52725327
+    lr412_test.go:383: shape=scan-and-return round=2 mode=1 cap=2097152 n=96 hit=1 admit=95 evict=94 peak=1635968 cpu=171361000 elapsed=142359268 alloc=194993120 modeled_parse_ns=1497500
+    lr412_test.go:383: shape=scan-and-return round=2 mode=2 cap=2097152 n=96 hit=48 admit=6 evict=0 peak=1635968 cpu=136371000 elapsed=108941244 alloc=143252480 modeled_parse_ns=52725327
+    lr412_test.go:383: shape=scan-and-return round=2 mode=0 cap=0 n=96 hit=0 admit=0 evict=0 peak=0 cpu=204679000 elapsed=162977049 alloc=196994168 modeled_parse_ns=0
+--- PASS: TestLR412NativeTypedReuse (17.46s)
+=== RUN   TestLR412AliasAccounting
+--- PASS: TestLR412AliasAccounting (0.00s)
+PASS
+ok  	zeros3	17.472s

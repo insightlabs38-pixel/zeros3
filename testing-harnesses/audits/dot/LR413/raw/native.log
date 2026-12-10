@@ -1,0 +1,10 @@
+=== RUN   TestLR413Footprint
+    lr413_test.go:154: file=ma863/data/wide_plain.parquet nseg=3458 spill=0 wire=161981 base=1470376 compact=751112 base_heap=1503886 compact_heap=761605 struct_bytes=304 slim_bytes=96
+    lr413_test.go:154: file=ma863/data/wide_snappy.parquet nseg=3458 spill=0 wire=161980 base=1470376 compact=751112 base_heap=1503853 compact_heap=761605 struct_bytes=304 slim_bytes=96
+    lr413_test.go:154: file=ma863/data/pa_rg500.parquet nseg=92 spill=0 wire=8870 base=46408 compact=27272 base_heap=48061 compact_heap=27405 struct_bytes=304 slim_bytes=96
+    lr413_test.go:154: file=ma863/source/testdata/p7/pa_brotli_q6.parquet nseg=47 spill=0 wire=5431 base=26928 compact=17152 base_heap=0 compact_heap=17149 struct_bytes=304 slim_bytes=96
+    lr413_test.go:154: file=ma1089/fixtures/wide-v2-snappy.parquet nseg=110 spill=0 wire=11243 base=57840 compact=34960 base_heap=66301 compact_heap=34405 struct_bytes=304 slim_bytes=96
+    lr413_test.go:154: file=ma1095/fixture/v2-brotli.parquet nseg=50 spill=0 wire=7102 base=29800 compact=19400 base_heap=0 compact_heap=18813 struct_bytes=304 slim_bytes=96
+--- PASS: TestLR413Footprint (1.91s)
+PASS
+ok  	zeros3	1.940s
