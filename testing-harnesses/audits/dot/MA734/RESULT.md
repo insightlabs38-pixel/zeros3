@@ -1,0 +1,5 @@
+# MA734: DF63 replay gains were not wholly additive
+- Nine rotated four-arm blocks, exact page and full snapshot answers in checkpoint and replay. Grouped real paths and a short-name control; no timed page saw meaningful allocation growth.
+- Replay CPU versus stock: short/Go/ZeroS3 page-1 with both were 0.840/0.808/0.700; full replay snapshot 0.834. Replay-only snapshot was already 0.829 because it avoids comparing a selected overlay key to itself. Comparing both against word-only: Go page-1/page-20 0.834/0.852; ZeroS3 0.818/0.849.
+- Checkpoint tradeoff: both/word stayed within 5% except short page-1 (1.097); both/stock was 1.014 on that row. This misses the stricter incremental checkpoint gate versus the already-qualified comparator. Do not publish a combined clean replay/word patch from this matrix alone.
+- In checkpoint lanes the replay-only path is ineligible; A/A repeats on short keys and a source-shape control are better discriminators than treating the first apparent regression as fundamental. Neither experimental pagination optimization is required for the independently qualified history patch.
