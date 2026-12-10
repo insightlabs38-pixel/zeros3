@@ -1,0 +1,111 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -60981,6 +60981,20 @@
+ // identical -- json.Marshal of a fixed-field-order struct with a
+ // pre-sorted slice is deterministic, no canonicalization pass needed.
+ func encodeSnapshotDescriptor(d snapshotDescriptorV1) ([]byte, error) {
++	payload, err := snapshotDescriptorPayload(d)
++	if err != nil {
++		return nil, err
++	}
++	header := snapshotFrameHeader(len(payload))
++	frame := make([]byte, snapshotHeaderSize, snapshotHeaderSize+len(payload)+4)
++	copy(frame, header[:])
++	frame = append(frame, payload...)
++	return binary.BigEndian.AppendUint32(frame, crc32.Checksum(frame, castagnoliTable)), nil
++}
++
++// snapshotDescriptorPayload is the same canonical representation for both
++// the materialized portable frame and its validation-only digest.
++func snapshotDescriptorPayload(d snapshotDescriptorV1) ([]byte, error) {
+ 	payload, err := json.Marshal(d)
+ 	if err != nil {
+ 		return nil, err
+@@ -60988,15 +61002,15 @@
+ 	if len(payload) > maxSnapshotPayload {
+ 		return nil, fmt.Errorf("snapshot descriptor payload of %d bytes exceeds max %d", len(payload), maxSnapshotPayload)
+ 	}
+-	frame := make([]byte, snapshotHeaderSize, snapshotHeaderSize+len(payload)+4)
+-	copy(frame[0:4], snapshotMagic)
+-	binary.BigEndian.PutUint16(frame[4:6], snapshotFormatVersion)
+-	binary.BigEndian.PutUint32(frame[6:10], uint32(len(payload)))
+-	frame = append(frame, payload...)
+-	crc := crc32.Checksum(frame, castagnoliTable)
+-	crcBytes := make([]byte, 4)
+-	binary.BigEndian.PutUint32(crcBytes, crc)
+-	return append(frame, crcBytes...), nil
++	return payload, nil
++}
++
++func snapshotFrameHeader(length int) [snapshotHeaderSize]byte {
++	var header [snapshotHeaderSize]byte
++	copy(header[:4], snapshotMagic)
++	binary.BigEndian.PutUint16(header[4:6], snapshotFormatVersion)
++	binary.BigEndian.PutUint32(header[6:10], uint32(length))
++	return header
+ }
+ 
+ // decodeSnapshotDescriptor parses and fully structurally validates one
+@@ -61253,7 +61267,30 @@
+ 	return encodeSnapshotPageIndex(snapshotPageIndex{root: root.sum, legacy: sha256.Sum256(legacy), rows: root.rows, head: head}), nil
+ }
+ 
++// snapshotDescriptorDigest hashes the exact framed bytes without allocating the frame.
++func snapshotDescriptorDigest(d snapshotDescriptorV1) ([32]byte, error) {
++	var out [32]byte
++	payload, e := snapshotDescriptorPayload(d)
++	if e != nil {
++		return out, e
++	}
++	header := snapshotFrameHeader(len(payload))
++	crc := crc32.Update(crc32.Checksum(header[:], castagnoliTable), castagnoliTable, payload)
++	var trailer [4]byte
++	binary.BigEndian.PutUint32(trailer[:], crc)
++	h := sha256.New()
++	h.Write(header[:])
++	h.Write(payload)
++	h.Write(trailer[:])
++	h.Sum(out[:0])
++	return out, nil
++}
++
+ func (s *Store) decodeStoredSnapshot(data []byte, notePage func([32]byte)) (snapshotDescriptorV1, []byte, error) {
++	return s.decodeStoredSnapshotMode(data, notePage, true)
++}
++
++func (s *Store) decodeStoredSnapshotMode(data []byte, notePage func([32]byte), wantPortable bool) (snapshotDescriptorV1, []byte, error) {
+ 	if !bytes.HasPrefix(data, []byte(snapshotPagesMagic)) {
+ 		d, err := decodeSnapshotDescriptor(data)
+ 		return d, data, err
+@@ -61287,6 +61324,13 @@
+ 	if err != nil || rows != i.rows {
+ 		return d, nil, fmt.Errorf("%w: invalid snapshot page tree: %v", errSnapshotCorrupt, err)
+ 	}
++	if !wantPortable {
++		digest, e := snapshotDescriptorDigest(d)
++		if e != nil || digest != i.legacy {
++			return d, nil, fmt.Errorf("%w: paged snapshot disagrees with its portable identity", errSnapshotCorrupt)
++		}
++		return d, nil, nil
++	}
+ 	legacy, err := encodeSnapshotDescriptor(d)
+ 	if err != nil || sha256.Sum256(legacy) != i.legacy {
+ 		return d, nil, fmt.Errorf("%w: paged snapshot disagrees with its portable identity", errSnapshotCorrupt)
+@@ -61366,7 +61410,7 @@
+ 			issues = append(issues, VerifyIssue{Kind: "missing", Subject: "snapshot:" + id, Detail: rerr.Error()})
+ 			continue
+ 		}
+-		d, _, derr := s.decodeStoredSnapshot(data, notePage)
++		d, _, derr := s.decodeStoredSnapshotMode(data, notePage, false)
+ 		if derr != nil {
+ 			issues = append(issues, VerifyIssue{Kind: "corrupt", Subject: "snapshot:" + id, Detail: derr.Error()})
+ 			continue
+@@ -102719,7 +102763,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ab9119125dd5a36e40f14e099d91704efa1aa62cde6da87fecca9ac044afd90e"
++const rgProducerSource = "55d0eb0ea47f67214a0e89966325879256ec7f8c8abc419a7a84e206af7875fb"
+ 
+ // END rgProducerSource
+ 
