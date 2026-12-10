@@ -53,7 +53,7 @@ func writeJSON(p string, v any) {
 
 func main() {
 	if len(os.Args) < 2 {
-		die("usage: f26q hookcond|authsel|impact|covmap|plan|receipt|aggregate ...")
+		die("usage: f26q hookcond|authsel|impact|covmap|plan|receipt|aggregate|mutate ...")
 	}
 	cmd, args := os.Args[1], os.Args[2:]
 	switch cmd {
@@ -71,6 +71,8 @@ func main() {
 		cmdReceipt(args)
 	case "aggregate":
 		cmdAggregate(args)
+	case "mutate":
+		cmdMutate(args)
 	default:
 		die("unknown command %q", cmd)
 	}
@@ -170,7 +172,7 @@ func cmdAuthsel(args []string) {
 			hc[s] = true
 		}
 	}
-	seen := map[string]int{}       // test -> processes observed with exit 0
+	seen := map[string]int{}        // test -> processes observed with exit 0
 	relevant := map[string]string{} // test -> why it is selected
 	for _, p := range shadowFiles {
 		for _, l := range readLines(p) {
@@ -221,3 +223,5 @@ func cmdAuthsel(args []string) {
 	}
 	writeJSON(*stats, map[string]any{"candidates": len(tests), "selected": len(sel), "inert": len(tests) - len(sel), "why": why})
 }
+
+func jsonUnmarshal(b []byte, v any) error { return json.Unmarshal(b, v) }

@@ -1,0 +1,29 @@
+{
+ "schema": "f26-prereg-1",
+ "registered": "2026-12-10T05:55Z, committed before any holdout mutant exists and before the coverage map that drives its generation is built",
+ "engine": "DF63 close ed7845dbe22cbea82ff60203d6208f77333a4e24 (zeros3.go sha256 e1378436...)",
+ "frozen_code": "F26/code/f26q at this commit: impact.go (selection), static.go (declaration model), mutate.go (generator), main.go (hookcond, authsel). Any change to selection logic after the holdout results are seen voids the holdout claim and is reported as such.",
+ "development_set": {
+  "mutants": "F24 M2, M3, M4, M5 ported to the pin with patch -F3 (M1 needs the F24-001 patch: excluded)",
+  "historical": [
+   "DF61 first candidate 8bfe45dc (format 2 segments) vs DF60 e4d55324: failed TestDF40PrefeatureBinaryManifests and TestAuthorityOldBinary* (DF61 README)",
+   "DF59 authority attempt 1 (engine 379fdd27): hook-lane failures B4InFlightPutAcrossPass, DF46ColdCarryRefusesDamage, DF55ScanWindowSeekAndCancel, FB02_PeerResponsesAreBounded (race build), FB03_ConcurrentSinksLinearizable (DF59 raw/authority-attempt1/failures.txt)"
+  ],
+  "use": "free to inspect while building and tuning selectors"
+ },
+ "holdout": {
+  "generator": "f26q mutate -root <pin> -covmap <pin covmap> -seed 2612 -n 12",
+  "covmap": "built at the pin from a default-mode -cover run of every root test (t1run -cover), before generation; it is the same map the impact selector uses",
+  "replacement": "a mutant whose tree fails go vet/compile is dropped and the next draw is used (generator order); recorded",
+  "equivalent_or_undetected": "a mutant the incumbent root suite does not detect counts for neither side and is reported as undetected"
+ },
+ "suites": {
+  "incumbent_root": "every root test, default mode, strict t1run (the root-qualify lane)",
+  "C1_impact_root": "f26q impact -base <pin> -head <pin+mutant> -covmap <pin covmap> -opaque <kill-opaque list>, then strict t1run -tests on the selection",
+  "authority_relevance": "evaluated on the development set and historical failures only (holdout mutants are not run through the hook lanes: cost)"
+ },
+ "procedure": "per mutant: run C1 first. If C1 fails a test, the incumbent (a superset) detects too. If C1 detects nothing, run the complement (incumbent minus C1) to learn whether the incumbent detects; a complement detection is a C1 MISS. Cost recorded per run (test CPU seconds and wall).",
+ "false_positives": "C1 and the incumbent on the unmutated pin: any failure in A/A runs is a false positive (flake) and reported with its rate",
+ "claim_rule": "C1 is reported safe at the routine level only if it misses no holdout mutant the incumbent detects. One miss: C1 is reported unsafe as built, with the cause.",
+ "metrics": ["detected (incumbent, C1)", "misses", "false positives", "selected tests and test CPU seconds per suite", "wall seconds"]
+}
