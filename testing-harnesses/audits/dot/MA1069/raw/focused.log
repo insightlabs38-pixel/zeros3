@@ -1,0 +1,55 @@
+=== RUN   TestMA1056RealRows
+--- PASS: TestMA1056RealRows (0.91s)
+=== RUN   TestMA1056Edges
+--- PASS: TestMA1056Edges (0.02s)
+=== RUN   TestMA1057Exact
+--- PASS: TestMA1057Exact (0.09s)
+=== RUN   TestMA1060ProxyExact
+--- PASS: TestMA1060ProxyExact (0.04s)
+=== RUN   TestMA1060NarrowExact
+--- PASS: TestMA1060NarrowExact (0.03s)
+=== RUN   TestMA1065ExactFPE
+--- PASS: TestMA1065ExactFPE (0.06s)
+=== RUN   TestMA1066RealZN7
+    ma1066_real_test.go:119: MA1066 step=1000 win=16384 round=0 mode=1 bytes=23810647 nrc=66 alloc=274636712 encode=314868587 decode=160301440 hash=c1cfa477c38c48e9c061eed6aa1800a027890076cf94262375ab5a0203f25898
+    ma1066_real_test.go:119: MA1066 step=1000 win=65536 round=0 mode=1 bytes=23768031 nrc=33 alloc=268723672 encode=199972853 decode=176523277 hash=8ceea507436a6ab6ca13de223e02b4d43072fcb024f10646f81b6367b9293d19
+    ma1066_real_test.go:119: MA1066 step=100000 win=16384 round=0 mode=1 bytes=17756805 nrc=908 alloc=316837088 encode=590006487 decode=281617358 hash=177d176cc968cb6cc9f12140301363b87dab4aa9e2b8129b92b3b885b7c67409
+    ma1066_real_test.go:119: MA1066 step=100000 win=65536 round=0 mode=1 bytes=17713593 nrc=272 alloc=306117440 encode=369669746 decode=201851173 hash=6089bd5805666937005fc0d7357e4ba24c1c787abe93b742e1dd55fb3c1bf847
+--- PASS: TestMA1066RealZN7 (2.58s)
+=== RUN   TestMA1066NarrowWindow
+--- PASS: TestMA1066NarrowWindow (0.00s)
+=== RUN   TestAuthorityZN7ModelHistory
+    zeros3_authority_test.go:6366: containers=3 cdc=8410339 final=3116870 (0.371x)
+2026/12/10 07:27:17 zeros3: authoritative body of manifest 01a25fec-1088-7499-a1f1-9f5de326b4c2 unreadable, trying its CDC chunk list: authority: reconstruction does not equal the object: pack: chunk a55d093e4db2c2c813a8c08672059da92587e451daa6b924e6b3d5d8bf3699bc is corrupt (content hash mismatch)
+--- PASS: TestAuthorityZN7ModelHistory (1.97s)
+=== RUN   TestAuthorityZN7BaseRetentionRevertAndFeature
+    zeros3_g1_test.go:32: G1 covered: rep-model-base-survives-retirement
+--- PASS: TestAuthorityZN7BaseRetentionRevertAndFeature (1.04s)
+=== RUN   TestAuthorityZN7LlamaCrossFormatAliases
+=== RUN   TestAuthorityZN7LlamaCrossFormatAliases/llama
+=== RUN   TestAuthorityZN7LlamaCrossFormatAliases/gptneox
+--- PASS: TestAuthorityZN7LlamaCrossFormatAliases (0.14s)
+    --- PASS: TestAuthorityZN7LlamaCrossFormatAliases/llama (0.09s)
+    --- PASS: TestAuthorityZN7LlamaCrossFormatAliases/gptneox (0.04s)
+=== RUN   TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive
+=== RUN   TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive/Q4_K
+=== RUN   TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive/IQ3_S
+=== RUN   TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive/IQ3_S-strict
+=== RUN   TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive/IQ4_XS
+--- PASS: TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive (24.82s)
+    --- PASS: TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive/Q4_K (2.54s)
+    --- PASS: TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive/IQ3_S (13.52s)
+    --- PASS: TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive/IQ3_S-strict (6.79s)
+    --- PASS: TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive/IQ4_XS (1.97s)
+=== RUN   TestZN7EncoderStoresNonportableWindowsAsBytes
+=== RUN   TestZN7EncoderStoresNonportableWindowsAsBytes/ordinary
+=== RUN   TestZN7EncoderStoresNonportableWindowsAsBytes/nonfinite_values
+=== RUN   TestZN7EncoderStoresNonportableWindowsAsBytes/nonfinite_imatrix
+=== RUN   TestZN7EncoderStoresNonportableWindowsAsBytes/nonfinite_derived_scale
+--- PASS: TestZN7EncoderStoresNonportableWindowsAsBytes (0.00s)
+    --- PASS: TestZN7EncoderStoresNonportableWindowsAsBytes/ordinary (0.00s)
+    --- PASS: TestZN7EncoderStoresNonportableWindowsAsBytes/nonfinite_values (0.00s)
+    --- PASS: TestZN7EncoderStoresNonportableWindowsAsBytes/nonfinite_imatrix (0.00s)
+    --- PASS: TestZN7EncoderStoresNonportableWindowsAsBytes/nonfinite_derived_scale (0.00s)
+PASS
+ok  	zeros3	31.712s

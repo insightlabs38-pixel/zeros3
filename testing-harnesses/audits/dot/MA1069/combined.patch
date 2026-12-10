@@ -1,0 +1,486 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -114585,6 +114585,43 @@
+ 	return mu
+ }
+ 
++var ncQcore_iq4Bins = func() (z [240]uint8) {
++	for i := range z {
++		x := float32(i - 127)
++		lo := ncQcore_bestIndexInt8(&ncQcore_kvaluesIQ4NL, x)
++		hi := ncQcore_bestIndexInt8(&ncQcore_kvaluesIQ4NL, math.Nextafter32(x+1, float32(math.Inf(-1))))
++
++		z[i] = uint8(lo) | uint8(hi)<<4
++	}
++	return
++}()
++
++func ncQcore_iq4Near(x float32) int {
++	if x <= -127 {
++		return 0
++	}
++	if !(x < 113) {
++		return 15
++	}
++	i := int(x)
++	if float32(i) > x {
++		i--
++	}
++	b := ncQcore_iq4Bins[i+127]
++	lo, hi := int(b&15), int(b>>4)
++	if lo == hi {
++		return lo
++	}
++	if hi != lo+1 {
++		return ncQcore_bestIndexInt8(&ncQcore_kvaluesIQ4NL, x)
++	}
++	v := &ncQcore_kvaluesIQ4NL
++	if x-float32(v[lo]) < float32(v[hi])-x {
++		return lo
++	}
++	return hi
++}
++
+ // quantize_iq4_nl (sbs 32; block: d qs[16]) and quantize_iq4_xs (sbs 256; block: d scales_h
+ // scales_l[4] qs[128]); ntry = 7 as in ggml_quantize_chunk. L persists across blocks as in C.
+ func ncQcore_rowIQ4(fm bool, x []float32, y []byte, qw []float32, sbs int) {
+@@ -114639,7 +114676,7 @@
+ 			id := 1 / d
+ 			var sumqx, sumq2 float32
+ 			for j := 0; j < 32; j++ {
+-				l := ncQcore_bestIndexInt8(v, ncQcore_mul(id, xb[j]))
++				l := ncQcore_iq4Near(ncQcore_mul(id, xb[j]))
+ 				Lb[j] = uint8(l)
+ 				q, w := float32(v[l]), weight[j]
+ 				sumqx = ncQcore_madd(fm, ncQcore_mul(w, q), xb[j], sumqx)
+@@ -114651,7 +114688,7 @@
+ 				id = float32(itry+int(v[0])) / max
+ 				sumqx, sumq2 = 0, 0
+ 				for j := 0; j < 32; j++ {
+-					q, w := float32(v[ncQcore_bestIndexInt8(v, ncQcore_mul(id, xb[j]))]), weight[j]
++					q, w := float32(v[ncQcore_iq4Near(ncQcore_mul(id, xb[j]))]), weight[j]
+ 					sumqx = ncQcore_madd(fm, ncQcore_mul(w, q), xb[j], sumqx)
+ 					sumq2 = ncQcore_madd(fm, ncQcore_mul(w, q), q, sumq2)
+ 				}
+@@ -114683,7 +114720,7 @@
+ 				}
+ 				xb, Lb := xs[ib*32:ib*32+32], L[ib*32:ib*32+32]
+ 				for j := 0; j < 32; j++ {
+-					Lb[j] = uint8(ncQcore_bestIndexInt8(v, ncQcore_mul(idl, xb[j])))
++					Lb[j] = uint8(ncQcore_iq4Near(ncQcore_mul(idl, xb[j])))
+ 				}
+ 				l += 32
+ 				ll, lh := uint8(l&0xf), uint16(l>>4)
+@@ -114702,7 +114739,7 @@
+ 				id = 1 / scales[0]
+ 			}
+ 			for j := 0; j < sbs; j++ {
+-				L[j] = uint8(ncQcore_bestIndexInt8(v, ncQcore_mul(id, xs[j])))
++				L[j] = uint8(ncQcore_iq4Near(ncQcore_mul(id, xs[j])))
+ 			}
+ 		}
+ 		ncQcore_put16(yb, dh)
+@@ -117773,6 +117810,55 @@
+ 	return (h + float64(raw)) / 8
+ }
+ 
++// nrcProxyKey computes the same small-sample score without materializing
++// temporary residual/exponent arrays. Wide structured trials keep their path.
++func ncNumcore_nrcProxyKey(d ncNumcoreDType, t, p []byte) float64 {
++	w := d.Width()
++	n := len(t) / w
++	if n > 8192 {
++		return ncNumcore_nrcProxy(d, ncNumcoreMakeResidual(ncNumcoreRKey, w, t, p), p)
++	}
++	sh, m := ncNumcore_expShiftMask(d)
++	emax := 0
++	for i := range n {
++		emax = max(emax, int(ncNumcoreLE(p, w, i)>>sh)&m)
++	}
++	eb := max(0, emax-63)
++	var cnt [ncNumcoreNRCSyms]int
++	raw := 0
++	switch w {
++	case 2:
++		for i := range n {
++			x := binary.LittleEndian.Uint16(t[2*i:])
++			y := binary.LittleEndian.Uint16(p[2*i:])
++			z := ncNumcore_zigzag2(ncNumcore_key2(x) - ncNumcore_key2(y))
++			s := ncNumcoreBitlen(uint32(z))
++			er := max(0, int(uint32(y)>>sh)&m-eb)
++			cnt[s+er]++
++			raw += max(s-1, 0)
++		}
++	case 4:
++		for i := range n {
++			x := binary.LittleEndian.Uint32(t[4*i:])
++			y := binary.LittleEndian.Uint32(p[4*i:])
++			z := ncNumcore_zigzag4(ncNumcore_key4(x) - ncNumcore_key4(y))
++			s := ncNumcoreBitlen(z)
++			er := max(0, int(y>>sh)&m-eb)
++			cnt[s+er]++
++			raw += max(s-1, 0)
++		}
++	default:
++		return ncNumcore_nrcProxy(d, ncNumcoreMakeResidual(ncNumcoreRKey, w, t, p), p)
++	}
++	h := 0.0
++	for _, c := range cnt {
++		if c > 0 {
++			h -= float64(c) * math.Log2(float64(c)/float64(n))
++		}
++	}
++	return (h + float64(raw)) / 8
++}
++
+ func (e *ncNumcore_encoder) readTarget(t *ncNumcoreTensor, lo int64, n int) ([]byte, error) {
+ 	w := int64(ncNumcore_unitOf(t.DT, false))
+ 	buf := make([]byte, int64(n)*w)
+@@ -117844,7 +117930,7 @@
+ 			if bytes.Equal(pred, tw) {
+ 				list[i].cost = 0
+ 			} else {
+-				list[i].cost = ncNumcore_nrcProxy(t.DT, ncNumcoreMakeResidual(ncNumcoreRKey, int(w), tw, pred), pred)
++				list[i].cost = ncNumcore_nrcProxyKey(t.DT, tw, pred)
+ 			}
+ 			e.st.CandEvals++
+ 		}
+@@ -119133,20 +119219,43 @@
+ 	var acc uint64
+ 	var nacc uint
+ 	lowMask := uint32(1)<<sh - 1
+-	for i := 0; i < n; i++ {
+-		v := ncNumcoreLE(words, w, i)
+-		e := (v >> sh) & (1<<eb - 1)
+-		syms[i] = uint8(e)
+-		cnt[e]++
+-		r := v&lowMask | (v>>(sh+eb))<<sh
+-		acc |= uint64(r) << nacc
+-		nacc += rawN
+-		for nacc >= 8 {
+-			raw = append(raw, byte(acc))
+-			acc >>= 8
+-			nacc -= 8
++	// Sign and mantissa bits occupy exactly one byte for BF16 and three
++	// for F32. Keep the existing accumulator for non-byte-aligned F16.
++	switch rawN {
++	case 8:
++		for i := range n {
++			v := uint32(binary.LittleEndian.Uint16(words[2*i:]))
++			e := (v >> 7) & 255
++			syms[i] = uint8(e)
++			cnt[e]++
++			raw = append(raw, byte(v&127|v>>8&128))
++		}
++	case 24:
++		for i := range n {
++			v := binary.LittleEndian.Uint32(words[4*i:])
++			e := (v >> 23) & 255
++			syms[i] = uint8(e)
++			cnt[e]++
++			raw = append(raw, byte(v), byte(v>>8), byte(v>>16&127|v>>24&128))
++		}
++	default:
++
++		for i := 0; i < n; i++ {
++			v := ncNumcoreLE(words, w, i)
++			e := (v >> sh) & (1<<eb - 1)
++			syms[i] = uint8(e)
++			cnt[e]++
++			r := v&lowMask | (v>>(sh+eb))<<sh
++			acc |= uint64(r) << nacc
++			nacc += rawN
++			for nacc >= 8 {
++				raw = append(raw, byte(acc))
++				acc >>= 8
++				nacc -= 8
++			}
+ 		}
+ 	}
++
+ 	if nacc > 0 {
+ 		raw = append(raw, byte(acc))
+ 	}
+@@ -119197,6 +119306,28 @@
+ 	}
+ 	raw := payload[pos:]
+ 	out := make([]byte, n*w)
++	if rawN == 8 {
++		for i, v := range raw {
++			e, err := dec.get(i&1, tab)
++			if err != nil {
++				return nil, err
++			}
++			binary.LittleEndian.PutUint16(out[i*2:], uint16(v&127)|uint16(e)<<7|uint16(v&128)<<8)
++		}
++		return out, nil
++	}
++	if rawN == 24 {
++		for i := range n {
++			e, err := dec.get(i&1, tab)
++			if err != nil {
++				return nil, err
++			}
++			j := 3 * i
++			v := uint32(raw[j]) | uint32(raw[j+1])<<8 | uint32(raw[j+2]&127)<<16 | uint32(raw[j+2]&128)<<24
++			binary.LittleEndian.PutUint32(out[4*i:], v|uint32(e)<<23)
++		}
++		return out, nil
++	}
+ 	lowMask := uint32(1)<<sh - 1
+ 	var bp uint64
+ 	for i := 0; i < n; i++ {
+@@ -119339,15 +119470,54 @@
+ 	return bitsTotal/8 + float64(tab)
+ }
+ 
++func ncNumcore_nrcScores(w int, r []byte, er []uint8, n int) [4]float64 {
++	const S = ncNumcoreNRCSyms
++	var h [2][4][S]int
++	var counts [4]int
++	raw := 0
++	for i := range n {
++		z := ncNumcoreBitlen(ncNumcoreLE(r, w, i))
++		e := int(er[i])
++		c := e >> 4
++		h[0][c][z+e]++
++		h[1][c][z]++
++		counts[c]++
++		raw += max(z-1, 0)
++	}
++	var score [4]float64
++	for j, c := range [...]ncNumcore_nrcCfg{{true, 1}, {false, 1}, {true, 4}, {false, 4}} {
++		idx := j % 2
++		bits, tab := float64(raw), 0
++		for i := range c.nc {
++			for k := range S {
++				v, tot := h[idx][i][k], counts[i]
++				if c.nc == 1 {
++					v += h[idx][1][k] + h[idx][2][k] + h[idx][3][k]
++					tot = n
++				}
++				if v > 0 {
++					bits -= float64(v) * math.Log2(float64(v)/float64(tot))
++					tab += 3
++				}
++			}
++		}
++		score[j] = bits/8 + float64(tab)
++	}
++	return score
++}
++
+ // NRCEncode codes residual words against prediction exponents with the best configuration.
+ func ncNumcoreNRCEncode(d ncNumcoreDType, resid, pred []byte) []byte {
+ 	w := d.Width()
+ 	n := len(resid) / w
+ 	er, eb := ncNumcoreExps(d, pred)
+ 	best, bestE := ncNumcore_nrcCfg{true, 1}, math.Inf(1)
+-	for _, c := range []ncNumcore_nrcCfg{{true, 1}, {false, 1}, {true, 4}, {false, 4}} {
+-		if e := ncNumcore_nrcEstimate(c, w, resid, er, n); e < bestE {
+-			best, bestE = c, e
++	// Sum the same histograms in the original order so that roundoff
++	// cannot change which configuration wins.
++	cfgs := [...]ncNumcore_nrcCfg{{true, 1}, {false, 1}, {true, 4}, {false, 4}}
++	for i, e := range ncNumcore_nrcScores(w, resid, er, n) {
++		if e < bestE {
++			best, bestE = cfgs[i], e
+ 		}
+ 	}
+ 	return ncNumcore_nrcEncodeCfg(best, w, resid, er, eb, n)
+@@ -119360,14 +119530,12 @@
+ 	}
+ 	var rawBits int
+ 	syms := make([]uint8, n)
+-	ctxAt := make([]uint8, n)
+ 	for i := 0; i < n; i++ {
+ 		r := ncNumcoreLE(resid, w, i)
+ 		s := ncNumcoreBitlen(r)
+ 		sy := ncNumcore_nrcSym(c, s, er[i])
+ 		syms[i] = uint8(sy)
+ 		x := ncNumcore_nrcCtx(c, er[i])
+-		ctxAt[i] = uint8(x)
+ 		cnt[x][sy]++
+ 		if s > 1 {
+ 			rawBits += s - 1
+@@ -119401,7 +119569,7 @@
+ 	}
+ 	enc := ncNumcore_newRansEnc()
+ 	for i := n - 1; i >= 0; i-- {
+-		t := tabs[ctxAt[i]]
++		t := tabs[ncNumcore_nrcCtx(c, er[i])]
+ 		sy := int(syms[i])
+ 		enc.put(i&1, uint32(t.freq[sy]), uint32(t.start[sy]))
+ 	}
+@@ -119431,13 +119599,22 @@
+ 			return nil, err
+ 		}
+ 		pos += k
+-		t, err := ncNumcore_newTab(f)
+-		if err != nil {
+-			return nil, err
++		slot := 0
++		for sy, n := range f {
++			if slot+int(n) > ncNumcore_ransM {
++				return nil, ncNumcoreErrCorrupt
++			}
++			for bias := range int(n) {
++				flat[i][slot+bias] = uint32(n)<<19 | uint32(bias)<<7 | uint32(sy)
++			}
++			slot += int(n)
+ 		}
+-		for slot := 0; slot < ncNumcore_ransM; slot++ {
+-			sy := uint32(t.dec[slot])
+-			flat[i][slot] = uint32(t.freq[sy])<<19 | (uint32(slot)-uint32(t.start[sy]))<<7 | sy
++		if slot == 0 {
++			for k := range flat[i] {
++				flat[i][k] = uint32(k) << 7
++			}
++		} else if slot != ncNumcore_ransM {
++			return nil, ncNumcoreErrCorrupt
+ 		}
+ 	}
+ 	rl, k := binary.Uvarint(payload[pos:])
+@@ -119699,27 +119876,56 @@
+ // tensor non-narrowable rather than approximate.
+ func ncNumcoreNarrow(src []byte, to ncNumcoreDType) (dst []byte, ok bool) {
+ 	n := len(src) / 4
+-	dst = make([]byte, 2*n)
+-	for i := 0; i < n; i++ {
+-		b := binary.LittleEndian.Uint32(src[4*i:])
+-		var h uint32
+-		if to == ncNumcoreDBF16 {
++	if n == 0 {
++		return make([]byte, 0), true
++	}
++	first := binary.LittleEndian.Uint32(src)
++	if to == ncNumcoreDBF16 {
++		if first&0xffff != 0 {
++			return nil, false
++		}
++		dst = make([]byte, 2*n)
++		for i := range n {
++			b := binary.LittleEndian.Uint32(src[4*i:])
+ 			if b&0xffff != 0 {
+ 				return nil, false
+ 			}
+-			h = b >> 16
+-		} else {
+-			x := math.Float32frombits(b)
+-			h = ncNumcoreF64ToF16(float64(x))
+-			if math.Float32bits(float32(ncNumcoreF16ToF64(h))) != b {
+-				return nil, false
+-			}
++			binary.LittleEndian.PutUint16(dst[2*i:], uint16(b>>16))
+ 		}
+-		binary.LittleEndian.PutUint16(dst[2*i:], uint16(h))
++		return dst, true
++	}
++	h, ok := ncNumcore_narrowHalf(first)
++	if !ok {
++		return nil, false
++	}
++	dst = make([]byte, 2*n)
++	binary.LittleEndian.PutUint16(dst, h)
++	for i := 1; i < n; i++ {
++		h, ok := ncNumcore_narrowHalf(binary.LittleEndian.Uint32(src[4*i:]))
++		if !ok {
++			return nil, false
++		}
++		binary.LittleEndian.PutUint16(dst[2*i:], h)
+ 	}
+ 	return dst, true
+ }
+ 
++func ncNumcore_narrowHalf(b uint32) (uint16, bool) {
++	e := (b >> 23) & 255
++	if e >= 113 && e <= 142 {
++		// A normal binary16 exponent is in range. Exactness is then exactly
++		// the 13 dropped mantissa bits being zero.
++		if b&8191 != 0 {
++			return 0, false
++		}
++		return uint16((b>>16)&0x8000 | ((e - 112) << 10) | (b>>13)&1023), true
++	}
++	// Unusual values, including subnormals and NaN payloads, retain the
++	// same legacy roundtrip test rather than changing narrowing choices.
++	h := ncNumcoreF64ToF16(float64(math.Float32frombits(b)))
++	return uint16(h), math.Float32bits(float32(ncNumcoreF16ToF64(h))) == b
++}
++
+ // Widen is the exact inverse of Narrow.
+ func ncNumcoreWiden(src []byte, from ncNumcoreDType) []byte {
+ 	n := len(src) / 2
+@@ -120017,6 +120223,11 @@
+ // ApplyResidual inverts MakeResidual.
+ func ncNumcoreApplyResidual(res ncNumcoreResidual, w int, resid, pred []byte) []byte {
+ 	out := make([]byte, len(resid))
++	ncNumcore_applyResidualInto(out, res, w, resid, pred)
++	return out
++}
++
++func ncNumcore_applyResidualInto(out []byte, res ncNumcoreResidual, w int, resid, pred []byte) {
+ 	switch w {
+ 	case 4:
+ 		for i := 0; i+4 <= len(resid); i += 4 {
+@@ -120061,7 +120272,26 @@
+ 			out[i] = byte(t)
+ 		}
+ 	}
+-	return out
++}
++
++func ncNumcore_applyKeyWidenInto(out []byte, cd ncNumcoreDType, r, p []byte) {
++	for i := 0; i < len(r)/2; i++ {
++		y := binary.LittleEndian.Uint16(p[2*i:])
++		z := binary.LittleEndian.Uint16(r[2*i:])
++		h := ncNumcore_unkey2(ncNumcore_key2(y) + ncNumcore_unzigzag2(z))
++		var b uint32
++		if cd == ncNumcoreDBF16 {
++			b = uint32(h) << 16
++		} else {
++			e := uint32(h>>10) & 31
++			if e > 0 && e < 31 {
++				b = uint32(h&0x8000)<<16 | (e+112)<<23 | uint32(h&1023)<<13
++			} else {
++				b = math.Float32bits(float32(ncNumcoreF16ToF64(uint32(h))))
++			}
++		}
++		binary.LittleEndian.PutUint32(out[4*i:], b)
++	}
+ }
+ 
+ func ncNumcore_key4(b uint32) uint32 {
+@@ -121506,12 +121736,13 @@
+ 	if b.n() != n {
+ 		return nil, ncNumcoreErrFormat7
+ 	}
++	if p == nil && b.DT == cd {
++		// This prediction borrows immutable reference bytes. Callers
++		// consume it read-only and copy any independently owned output.
++		return b.Data[:n*w], nil
++	}
+ 	out := make([]byte, n*w)
+ 	if p == nil {
+-		if b.DT == cd {
+-			copy(out, b.Data)
+-			return out, nil
+-		}
+ 		for i := 0; i < n; i++ {
+ 			ncNumcorePutLE(out, w, i, ncNumcore_idPred(cd, b, i))
+ 		}
+@@ -121642,6 +121873,14 @@
+ 					resid, err = ncNumcore_planesUnpack(payload, w, n)
+ 				}
+ 				if err == nil {
++					if wd.Narrow == 0 && len(resid) == len(dst) && len(pred) == len(dst) {
++						ncNumcore_applyResidualInto(dst, ncNumcoreRKey, w, resid, pred)
++						return nil
++					}
++					if (wd.Narrow == ncNumcoreDF16 || wd.Narrow == ncNumcoreDBF16) && w == 2 && len(resid) == n*w && len(pred) == n*w && len(dst) == n*4 {
++						ncNumcore_applyKeyWidenInto(dst, cd, resid, pred)
++						return nil
++					}
+ 					words = ncNumcoreApplyResidual(ncNumcoreRKey, w, resid, pred)
+ 				}
+ 			}
