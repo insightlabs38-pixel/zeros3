@@ -1,0 +1,3 @@
+# MA1013: qualify one read of each overlapping bit-patch seed group
+
+MA1008 replicated ~7–8% CPU savings on two archived release pairs and a shifted positive control. Qualify only hoisting the common seed word and following byte per aligned source start. Preserve every shifted value, candidate and first/latest occurrence, chunk order, program, and format. Keep the stock helper for unexpected nonstandard alignment counts. Compare full candidate source catalogs to a test-only extraction of the old routine, and the entire planner record and program to an independent stock compiler on held-out public gzip release pairs. Reconstruct exact targets and run the scoped race/producer/descriptor and both Linux builds. No wide-match, duplicate-probe or early-fallback change.
