@@ -1,0 +1,5 @@
+# MA758: Skipping only redundant decoding saved work on shared snapshot pages
+- All actual page callback counts and exact descriptors matched; every page still read and fully SHA-verified before lookup. Order, duplicates, child levels and counts, portable identity all remain checked by the original walker. Memo scope is one scan.
+- Bounded eager native allocated bytes 0.803 clustered / 0.864 scattered; CPU 0.812 / 0.849, each 8/9. Wide/one showed no median regression but wide retained ~2 MB by the conservative memo estimate despite zero hits; this is not a good default solely on the allocation metric.
+- Second-visit admission gave bytes 0.840 / 0.912; wide kept no decoded rows. One-snapshot bytes 1.071 in this run (wide variance) and no hits: bounded eligibility should bypass a known single descriptor. Memo estimates are not measured retained heap.
+- Preserve this prototype only, no clean source candidate. Compare delayed admission with independently measured raw buffer reuse and a retention measurement before choosing a default.
