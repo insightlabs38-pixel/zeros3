@@ -1,0 +1,71 @@
+=== RUN   TestMA954StoredRange
+=== RUN   TestMA954StoredRange/65536
+    ma954_test.go:179: MA954 target=65536 lane=stored-early round=0 arm=0 bytes=260916 calls=4 cpu=617 wall=1977 B=1692848 N=1199 packedBytes=87740 packedCalls=2
+    ma954_test.go:179: MA954 target=65536 lane=stored-early round=0 arm=2 bytes=260916 calls=4 cpu=0 wall=1522 B=1501888 N=1168 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=stored-early round=1 arm=2 bytes=260916 calls=4 cpu=0 wall=1285 B=1506112 N=1170 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=stored-early round=1 arm=0 bytes=260916 calls=4 cpu=1797 wall=1267 B=1472848 N=1168 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=stored-early round=2 arm=0 bytes=260916 calls=4 cpu=1168 wall=1419 B=1534288 N=1167 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=stored-early round=2 arm=2 bytes=260916 calls=4 cpu=2031 wall=1473 B=1541088 N=1192 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=stored-early round=3 arm=2 bytes=260916 calls=4 cpu=2257 wall=1564 B=1469136 N=1164 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=stored-early round=3 arm=0 bytes=260916 calls=4 cpu=1983 wall=1457 B=1534576 N=1169 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=stored-early round=4 arm=0 bytes=260916 calls=4 cpu=1696 wall=1185 B=1534080 N=1164 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=stored-early round=4 arm=2 bytes=260916 calls=4 cpu=1761 wall=1387 B=1473360 N=1172 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=stored-middle round=0 arm=0 bytes=131072 calls=4 cpu=0 wall=2256 B=1796528 N=1193 packedBytes=69702 packedCalls=2
+    ma954_test.go:179: MA954 target=65536 lane=stored-middle round=0 arm=2 bytes=131072 calls=4 cpu=694 wall=1410 B=1337824 N=1165 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=stored-middle round=1 arm=2 bytes=131072 calls=4 cpu=2149 wall=1232 B=1337536 N=1162 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=stored-middle round=1 arm=0 bytes=131072 calls=4 cpu=1788 wall=1179 B=1407280 N=1186 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=stored-middle round=2 arm=0 bytes=131072 calls=4 cpu=525 wall=1147 B=1337536 N=1162 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=stored-middle round=2 arm=2 bytes=131072 calls=4 cpu=0 wall=1436 B=1373640 N=1177 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=stored-middle round=3 arm=2 bytes=131072 calls=4 cpu=0 wall=1410 B=1403136 N=1165 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=stored-middle round=3 arm=0 bytes=131072 calls=4 cpu=2020 wall=1602 B=1337936 N=1168 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=stored-middle round=4 arm=0 bytes=131072 calls=4 cpu=610 wall=1223 B=1337984 N=1166 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=stored-middle round=4 arm=2 bytes=131072 calls=4 cpu=0 wall=1069 B=1342112 N=1169 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=header-to-stored round=0 arm=0 bytes=262144 calls=4 cpu=271 wall=1562 B=1471200 N=1162 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=header-to-stored round=0 arm=2 bytes=262144 calls=4 cpu=0 wall=1601 B=1468496 N=1158 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=header-to-stored round=1 arm=2 bytes=262144 calls=4 cpu=409 wall=1534 B=1503648 N=1164 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=header-to-stored round=1 arm=0 bytes=262144 calls=4 cpu=178 wall=1747 B=1504400 N=1172 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=header-to-stored round=2 arm=0 bytes=262144 calls=4 cpu=0 wall=1604 B=1543344 N=1191 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=header-to-stored round=2 arm=2 bytes=262144 calls=4 cpu=0 wall=1512 B=1540416 N=1185 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=header-to-stored round=3 arm=2 bytes=262144 calls=4 cpu=2312 wall=1376 B=1505544 N=1176 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=header-to-stored round=3 arm=0 bytes=262144 calls=4 cpu=0 wall=1654 B=1501264 N=1159 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=header-to-stored round=4 arm=0 bytes=262144 calls=4 cpu=0 wall=1386 B=1540424 N=1178 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=header-to-stored round=4 arm=2 bytes=262144 calls=4 cpu=0 wall=1749 B=1534032 N=1160 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=deflate round=0 arm=0 bytes=1048576 calls=4 cpu=0 wall=61098 B=24398208 N=2785 packedBytes=63965 packedCalls=4
+    ma954_test.go:179: MA954 target=65536 lane=deflate round=0 arm=2 bytes=1048576 calls=4 cpu=2707 wall=59272 B=23873240 N=2729 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=deflate round=1 arm=2 bytes=1048576 calls=4 cpu=22889 wall=61383 B=23906896 N=2739 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=deflate round=1 arm=0 bytes=1048576 calls=4 cpu=4104 wall=57491 B=23872192 N=2720 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=deflate round=2 arm=0 bytes=1048576 calls=4 cpu=4054 wall=57306 B=23474960 N=2722 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=deflate round=2 arm=2 bytes=1048576 calls=4 cpu=22402 wall=176960 B=23904560 N=2721 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=deflate round=3 arm=2 bytes=1048576 calls=4 cpu=1028635 wall=126842 B=23839096 N=2723 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=deflate round=3 arm=0 bytes=1048576 calls=4 cpu=27967 wall=65898 B=24275120 N=2738 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=deflate round=4 arm=0 bytes=1048576 calls=4 cpu=7840 wall=63743 B=24676648 N=2746 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=deflate round=4 arm=2 bytes=1048576 calls=4 cpu=5258 wall=61142 B=24676128 N=2739 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=raw-directory round=0 arm=0 bytes=0 calls=0 cpu=1151 wall=1000 B=1209784 N=1067 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=raw-directory round=0 arm=2 bytes=0 calls=0 cpu=136 wall=829 B=1212464 N=1089 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=raw-directory round=1 arm=2 bytes=0 calls=0 cpu=218 wall=855 B=1143752 N=1061 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=raw-directory round=1 arm=0 bytes=0 calls=0 cpu=1249 wall=1154 B=1180176 N=1074 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=raw-directory round=2 arm=0 bytes=0 calls=0 cpu=384 wall=831 B=1177392 N=1069 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=raw-directory round=2 arm=2 bytes=0 calls=0 cpu=133 wall=727 B=1210160 N=1070 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=raw-directory round=3 arm=2 bytes=0 calls=0 cpu=845 wall=810 B=1210160 N=1070 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=raw-directory round=3 arm=0 bytes=0 calls=0 cpu=123 wall=721 B=1210112 N=1069 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=raw-directory round=4 arm=0 bytes=0 calls=0 cpu=801 wall=733 B=1177440 N=1070 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=raw-directory round=4 arm=2 bytes=0 calls=0 cpu=588 wall=528 B=1176568 N=1063 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=tiny-stored round=0 arm=0 bytes=2016 calls=4 cpu=182 wall=1092 B=1221744 N=1136 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=tiny-stored round=0 arm=2 bytes=2016 calls=4 cpu=643 wall=576 B=1183880 N=1106 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=tiny-stored round=1 arm=2 bytes=2016 calls=4 cpu=673 wall=580 B=1218520 N=1126 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=tiny-stored round=1 arm=0 bytes=2016 calls=4 cpu=648 wall=586 B=1218520 N=1126 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=tiny-stored round=2 arm=0 bytes=2016 calls=4 cpu=130 wall=657 B=1218520 N=1126 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=tiny-stored round=2 arm=2 bytes=2016 calls=4 cpu=146 wall=754 B=1187688 N=1126 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=tiny-stored round=3 arm=2 bytes=2016 calls=4 cpu=0 wall=772 B=1220936 N=1130 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=tiny-stored round=3 arm=0 bytes=2016 calls=4 cpu=0 wall=624 B=1218520 N=1126 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=tiny-stored round=4 arm=0 bytes=2016 calls=4 cpu=0 wall=740 B=1219856 N=1121 packedBytes=0 packedCalls=0
+    ma954_test.go:179: MA954 target=65536 lane=tiny-stored round=4 arm=2 bytes=2016 calls=4 cpu=0 wall=829 B=1219968 N=1121 packedBytes=0 packedCalls=0
+=== RUN   TestMA954StoredRange/8388608
+    ma954_test.go:179: MA954 target=8388608 lane=stored-early round=0 arm=0 bytes=33553204 calls=4 cpu=6959 wall=18074 B=54368808 N=4288 packedBytes=10240930 packedCalls=159
+    ma954_test.go:174: expected actual packed reads
+--- FAIL: TestMA954StoredRange (1.93s)
+    --- PASS: TestMA954StoredRange/65536 (1.36s)
+    --- FAIL: TestMA954StoredRange/8388608 (0.57s)
+FAIL
+exit status 1
+FAIL	zeros3	1.944s
