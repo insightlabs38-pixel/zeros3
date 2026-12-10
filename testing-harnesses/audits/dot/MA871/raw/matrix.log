@@ -1,0 +1,100 @@
+=== RUN   TestMA871NativeSSTPlanResidency
+=== RUN   TestMA871NativeSSTPlanResidency/2MiB/solo
+    ma871_test.go:90: MA871 cap=2 lane=solo r=0 arm=0 hits=0 misses=0 cpu=118513 wall=110399 B=263279912 N=16881 plan=0 cost=0 objects=0 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=2 lane=solo r=0 arm=1 hits=0 misses=64 cpu=117912 wall=107944 B=263550176 N=16880 plan=0 cost=0 objects=0 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=2 lane=solo r=1 arm=1 hits=0 misses=64 cpu=127322 wall=117029 B=263280336 N=16885 plan=0 cost=0 objects=0 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=2 lane=solo r=1 arm=0 hits=0 misses=0 cpu=119636 wall=110102 B=263279912 N=16881 plan=0 cost=0 objects=0 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=2 lane=solo r=2 arm=0 hits=0 misses=0 cpu=195477 wall=175972 B=263010016 N=16884 plan=0 cost=0 objects=0 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=2 lane=solo r=2 arm=1 hits=0 misses=64 cpu=161468 wall=152192 B=263279560 N=16877 plan=0 cost=0 objects=0 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=2 lane=solo r=3 arm=1 hits=0 misses=64 cpu=118920 wall=109681 B=263550904 N=16885 plan=0 cost=0 objects=0 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=2 lane=solo r=3 arm=0 hits=0 misses=0 cpu=128155 wall=116844 B=263009664 N=16880 plan=0 cost=0 objects=0 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=2 lane=solo r=4 arm=0 hits=0 misses=0 cpu=132018 wall=120308 B=263279560 N=16877 plan=0 cost=0 objects=0 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=2 lane=solo r=4 arm=1 hits=0 misses=64 cpu=125344 wall=116337 B=263009664 N=16880 plan=0 cost=0 objects=0 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=2 lane=solo r=5 arm=1 hits=0 misses=64 cpu=116191 wall=107927 B=263279824 N=16879 plan=0 cost=0 objects=0 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=2 lane=solo r=5 arm=0 hits=0 misses=0 cpu=166587 wall=155382 B=263280568 N=16884 plan=0 cost=0 objects=0 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=2 lane=solo r=6 arm=0 hits=0 misses=0 cpu=123725 wall=114426 B=263009664 N=16880 plan=0 cost=0 objects=0 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=2 lane=solo r=6 arm=1 hits=0 misses=64 cpu=114974 wall=109789 B=263009488 N=16878 plan=0 cost=0 objects=0 roots=0 plans=0
+=== RUN   TestMA871NativeSSTPlanResidency/2MiB/mixed
+    ma871_test.go:90: MA871 cap=2 lane=mixed r=0 arm=0 hits=0 misses=0 cpu=92160 wall=85463 B=211275904 N=21639 plan=0 cost=1260752 objects=3 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=2 lane=mixed r=0 arm=1 hits=0 misses=64 cpu=88426 wall=82644 B=211275904 N=21639 plan=0 cost=1260752 objects=3 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=2 lane=mixed r=1 arm=1 hits=0 misses=64 cpu=129832 wall=122851 B=211846568 N=21563 plan=0 cost=1260752 objects=3 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=2 lane=mixed r=1 arm=0 hits=0 misses=0 cpu=94357 wall=86779 B=211846568 N=21563 plan=0 cost=1260752 objects=3 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=2 lane=mixed r=2 arm=0 hits=0 misses=0 cpu=100068 wall=91973 B=212174176 N=21463 plan=0 cost=1260752 objects=3 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=2 lane=mixed r=2 arm=1 hits=0 misses=64 cpu=100705 wall=92786 B=211633016 N=21457 plan=0 cost=1260752 objects=3 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=2 lane=mixed r=3 arm=1 hits=0 misses=64 cpu=584614 wall=543673 B=212351256 N=21469 plan=0 cost=1260752 objects=3 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=2 lane=mixed r=3 arm=0 hits=0 misses=0 cpu=119408 wall=108198 B=212351872 N=21475 plan=0 cost=1260752 objects=3 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=2 lane=mixed r=4 arm=0 hits=0 misses=0 cpu=110443 wall=101479 B=212058208 N=21609 plan=0 cost=1260752 objects=3 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=2 lane=mixed r=4 arm=1 hits=0 misses=64 cpu=96861 wall=89343 B=212058000 N=21607 plan=0 cost=1260752 objects=3 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=2 lane=mixed r=5 arm=1 hits=0 misses=64 cpu=97136 wall=88638 B=211793320 N=21614 plan=0 cost=1260752 objects=3 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=2 lane=mixed r=5 arm=0 hits=0 misses=0 cpu=99536 wall=92223 B=211793512 N=21616 plan=0 cost=1260752 objects=3 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=2 lane=mixed r=6 arm=0 hits=0 misses=0 cpu=104281 wall=95835 B=212261912 N=21507 plan=0 cost=1260752 objects=3 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=2 lane=mixed r=6 arm=1 hits=0 misses=64 cpu=112064 wall=105570 B=212261912 N=21507 plan=0 cost=1260752 objects=3 roots=0 plans=0
+=== RUN   TestMA871NativeSSTPlanResidency/8MiB/solo
+    ma871_test.go:90: MA871 cap=8 lane=solo r=0 arm=0 hits=0 misses=0 cpu=83325 wall=77127 B=185777832 N=14064 plan=0 cost=854964 objects=1 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=8 lane=solo r=0 arm=1 hits=64 misses=0 cpu=18444 wall=16946 B=41007768 N=12710 plan=1823680 cost=2678644 objects=1 roots=0 plans=1
+    ma871_test.go:90: MA871 cap=8 lane=solo r=1 arm=1 hits=64 misses=0 cpu=16574 wall=15202 B=41007752 N=12710 plan=1823680 cost=2678644 objects=1 roots=0 plans=1
+    ma871_test.go:90: MA871 cap=8 lane=solo r=1 arm=0 hits=0 misses=0 cpu=84519 wall=77332 B=185507512 N=14063 plan=0 cost=854964 objects=1 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=8 lane=solo r=2 arm=0 hits=0 misses=0 cpu=79543 wall=72062 B=185507496 N=14063 plan=0 cost=854964 objects=1 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=8 lane=solo r=2 arm=1 hits=64 misses=0 cpu=23241 wall=19404 B=41278560 N=12715 plan=1823680 cost=2678644 objects=1 roots=0 plans=1
+    ma871_test.go:90: MA871 cap=8 lane=solo r=3 arm=1 hits=64 misses=0 cpu=19509 wall=16432 B=41008032 N=12712 plan=1823680 cost=2678644 objects=1 roots=0 plans=1
+    ma871_test.go:90: MA871 cap=8 lane=solo r=3 arm=0 hits=0 misses=0 cpu=87201 wall=76242 B=185777832 N=14064 plan=0 cost=854964 objects=1 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=8 lane=solo r=4 arm=0 hits=0 misses=0 cpu=77985 wall=71414 B=185777848 N=14064 plan=0 cost=854964 objects=1 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=8 lane=solo r=4 arm=1 hits=64 misses=0 cpu=16713 wall=15389 B=41008016 N=12712 plan=1823680 cost=2678644 objects=1 roots=0 plans=1
+    ma871_test.go:90: MA871 cap=8 lane=solo r=5 arm=1 hits=64 misses=0 cpu=21577 wall=20110 B=41008032 N=12712 plan=1823680 cost=2678644 objects=1 roots=0 plans=1
+    ma871_test.go:90: MA871 cap=8 lane=solo r=5 arm=0 hits=0 misses=0 cpu=81940 wall=73837 B=185507512 N=14063 plan=0 cost=854964 objects=1 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=8 lane=solo r=6 arm=0 hits=0 misses=0 cpu=76753 wall=68723 B=185777832 N=14064 plan=0 cost=854964 objects=1 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=8 lane=solo r=6 arm=1 hits=64 misses=0 cpu=19668 wall=15956 B=41008032 N=12712 plan=1823680 cost=2678644 objects=1 roots=0 plans=1
+=== RUN   TestMA871NativeSSTPlanResidency/8MiB/mixed
+    ma871_test.go:90: MA871 cap=8 lane=mixed r=0 arm=0 hits=0 misses=0 cpu=72250 wall=66367 B=146873584 N=19651 plan=0 cost=5857080 objects=8 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=8 lane=mixed r=0 arm=1 hits=1 misses=63 cpu=100279 wall=93983 B=230988440 N=22539 plan=5442312 cost=8210984 objects=4 roots=0 plans=5
+    ma871_test.go:90: MA871 cap=8 lane=mixed r=1 arm=1 hits=3 misses=61 cpu=96847 wall=90481 B=225938264 N=22316 plan=5474448 cost=8119540 objects=4 roots=0 plans=5
+    ma871_test.go:90: MA871 cap=8 lane=mixed r=1 arm=0 hits=0 misses=0 cpu=508469 wall=486615 B=147985136 N=19583 plan=0 cost=5857080 objects=8 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=8 lane=mixed r=2 arm=0 hits=0 misses=0 cpu=69931 wall=63713 B=148312664 N=19487 plan=0 cost=5857080 objects=8 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=8 lane=mixed r=2 arm=1 hits=1 misses=63 cpu=142740 wall=134997 B=231213936 N=22357 plan=5504200 cost=8161084 objects=4 roots=0 plans=5
+    ma871_test.go:90: MA871 cap=8 lane=mixed r=3 arm=1 hits=5 misses=59 cpu=106036 wall=97430 B=220315960 N=22100 plan=5434120 cost=8072172 objects=4 roots=0 plans=5
+    ma871_test.go:90: MA871 cap=8 lane=mixed r=3 arm=0 hits=0 misses=0 cpu=68923 wall=62965 B=148219296 N=19486 plan=0 cost=5857080 objects=8 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=8 lane=mixed r=4 arm=0 hits=0 misses=0 cpu=66916 wall=61782 B=148466920 N=19627 plan=0 cost=5857080 objects=8 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=8 lane=mixed r=4 arm=1 hits=3 misses=61 cpu=117092 wall=105874 B=225880032 N=22369 plan=5499592 cost=7765804 objects=3 roots=0 plans=4
+    ma871_test.go:90: MA871 cap=8 lane=mixed r=5 arm=1 hits=2 misses=62 cpu=109623 wall=100007 B=229360472 N=22480 plan=4909968 cost=8121956 objects=4 roots=0 plans=4
+    ma871_test.go:90: MA871 cap=8 lane=mixed r=5 arm=0 hits=0 misses=0 cpu=59610 wall=53188 B=147391016 N=19626 plan=0 cost=5857080 objects=8 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=8 lane=mixed r=6 arm=0 hits=0 misses=0 cpu=58013 wall=53134 B=148130088 N=19522 plan=0 cost=5857080 objects=8 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=8 lane=mixed r=6 arm=1 hits=4 misses=60 cpu=104375 wall=98107 B=224069584 N=22216 plan=4900680 cost=8100876 objects=4 roots=0 plans=4
+=== RUN   TestMA871NativeSSTPlanResidency/96MiB/solo
+    ma871_test.go:90: MA871 cap=96 lane=solo r=0 arm=0 hits=0 misses=0 cpu=77038 wall=69525 B=185507496 N=14063 plan=0 cost=854964 objects=1 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=96 lane=solo r=0 arm=1 hits=64 misses=0 cpu=15461 wall=14193 B=41008016 N=12712 plan=1823680 cost=2678644 objects=1 roots=0 plans=1
+    ma871_test.go:90: MA871 cap=96 lane=solo r=1 arm=1 hits=64 misses=0 cpu=16220 wall=15892 B=41008016 N=12712 plan=1823680 cost=2678644 objects=1 roots=0 plans=1
+    ma871_test.go:90: MA871 cap=96 lane=solo r=1 arm=0 hits=0 misses=0 cpu=86214 wall=78782 B=185237160 N=14062 plan=0 cost=854964 objects=1 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=96 lane=solo r=2 arm=0 hits=0 misses=0 cpu=84160 wall=78333 B=185507512 N=14063 plan=0 cost=854964 objects=1 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=96 lane=solo r=2 arm=1 hits=64 misses=0 cpu=20058 wall=17412 B=41008032 N=12712 plan=1823680 cost=2678644 objects=1 roots=0 plans=1
+    ma871_test.go:90: MA871 cap=96 lane=solo r=3 arm=1 hits=64 misses=0 cpu=19800 wall=16852 B=41278560 N=12715 plan=1823680 cost=2678644 objects=1 roots=0 plans=1
+    ma871_test.go:90: MA871 cap=96 lane=solo r=3 arm=0 hits=0 misses=0 cpu=88415 wall=80108 B=185507496 N=14063 plan=0 cost=854964 objects=1 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=96 lane=solo r=4 arm=0 hits=0 misses=0 cpu=79188 wall=72663 B=185777832 N=14064 plan=0 cost=854964 objects=1 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=96 lane=solo r=4 arm=1 hits=64 misses=0 cpu=19958 wall=17132 B=41008032 N=12712 plan=1823680 cost=2678644 objects=1 roots=0 plans=1
+    ma871_test.go:90: MA871 cap=96 lane=solo r=5 arm=1 hits=64 misses=0 cpu=19591 wall=16741 B=41008032 N=12712 plan=1823680 cost=2678644 objects=1 roots=0 plans=1
+    ma871_test.go:90: MA871 cap=96 lane=solo r=5 arm=0 hits=0 misses=0 cpu=79870 wall=72537 B=185507496 N=14063 plan=0 cost=854964 objects=1 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=96 lane=solo r=6 arm=0 hits=0 misses=0 cpu=78507 wall=72290 B=185777832 N=14064 plan=0 cost=854964 objects=1 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=96 lane=solo r=6 arm=1 hits=64 misses=0 cpu=533491 wall=504151 B=41278560 N=12715 plan=1823680 cost=2678644 objects=1 roots=0 plans=1
+=== RUN   TestMA871NativeSSTPlanResidency/96MiB/mixed
+    ma871_test.go:90: MA871 cap=96 lane=mixed r=0 arm=0 hits=0 misses=0 cpu=73447 wall=64876 B=147414504 N=19655 plan=0 cost=5857080 objects=8 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=96 lane=mixed r=0 arm=1 hits=64 misses=0 cpu=27276 wall=26779 B=45343336 N=18185 plan=9118224 cost=14975304 objects=8 roots=0 plans=8
+    ma871_test.go:90: MA871 cap=96 lane=mixed r=1 arm=1 hits=64 misses=0 cpu=28167 wall=26715 B=46184552 N=18116 plan=9118224 cost=14975304 objects=8 roots=0 plans=8
+    ma871_test.go:90: MA871 cap=96 lane=mixed r=1 arm=0 hits=0 misses=0 cpu=71567 wall=64908 B=147985120 N=19583 plan=0 cost=5857080 objects=8 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=96 lane=mixed r=2 arm=0 hits=0 misses=0 cpu=60649 wall=56422 B=147231144 N=19481 plan=0 cost=5857080 objects=8 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=96 lane=mixed r=2 arm=1 hits=64 misses=0 cpu=21258 wall=19296 B=45430840 N=18016 plan=9118224 cost=14975304 objects=8 roots=0 plans=8
+    ma871_test.go:90: MA871 cap=96 lane=mixed r=3 arm=1 hits=64 misses=0 cpu=22153 wall=20423 B=45878512 N=18021 plan=9118224 cost=14975304 objects=8 roots=0 plans=8
+    ma871_test.go:90: MA871 cap=96 lane=mixed r=3 arm=0 hits=0 misses=0 cpu=64912 wall=57033 B=147948960 N=19485 plan=0 cost=5857080 objects=8 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=96 lane=mixed r=4 arm=0 hits=0 misses=0 cpu=65116 wall=58762 B=147655832 N=19623 plan=0 cost=5857080 objects=8 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=96 lane=mixed r=4 arm=1 hits=64 misses=0 cpu=22987 wall=22490 B=45855576 N=18159 plan=9118224 cost=14975304 objects=8 roots=0 plans=8
+    ma871_test.go:90: MA871 cap=96 lane=mixed r=5 arm=1 hits=64 misses=0 cpu=22808 wall=21259 B=45590448 N=18159 plan=9118224 cost=14975304 objects=8 roots=0 plans=8
+    ma871_test.go:90: MA871 cap=96 lane=mixed r=5 arm=0 hits=0 misses=0 cpu=62821 wall=57095 B=147391000 N=19626 plan=0 cost=5857080 objects=8 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=96 lane=mixed r=6 arm=0 hits=0 misses=0 cpu=69877 wall=64001 B=148130104 N=19522 plan=0 cost=5857080 objects=8 roots=0 plans=0
+    ma871_test.go:90: MA871 cap=96 lane=mixed r=6 arm=1 hits=64 misses=0 cpu=23386 wall=20448 B=46600120 N=18058 plan=9118224 cost=14975304 objects=8 roots=0 plans=8
+--- PASS: TestMA871NativeSSTPlanResidency (13.13s)
+    --- PASS: TestMA871NativeSSTPlanResidency/2MiB/solo (2.30s)
+    --- PASS: TestMA871NativeSSTPlanResidency/2MiB/mixed (1.97s)
+    --- PASS: TestMA871NativeSSTPlanResidency/8MiB/solo (0.75s)
+    --- PASS: TestMA871NativeSSTPlanResidency/8MiB/mixed (1.89s)
+    --- PASS: TestMA871NativeSSTPlanResidency/96MiB/solo (1.24s)
+    --- PASS: TestMA871NativeSSTPlanResidency/96MiB/mixed (0.82s)
+PASS
+ok  	zeros3	13.141s
