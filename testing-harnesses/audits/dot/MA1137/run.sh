@@ -8,7 +8,7 @@ test "$(cat ma1132/run.exit)" = 0
 test "$(cat ma1136/run.exit)" = 0
 cp "$base"/{go.mod,*.go} ma1137/src/
 cp ma1127/receipt_test.go ma1137/src/ma1127_helpers_test.go
-cp ma1132/receipt_test.go ma1137/src/ma1132_test.go
+sed -e "s/newer.cost!=8804/newer.cost!=8828/" -e "s/total!=37008/total!=37104/" ma1132/receipt_test.go >ma1137/src/ma1132_test.go
 python3 ma1137/generate.py
 export PATH="$d/toolchain/go/bin:$PATH" GOMAXPROCS=2 GOGC=72 GOMEMLIMIT=2400MiB GOFLAGS="-p=1 -buildvcs=false" GOTOOLCHAIN=local GOCACHE="$d/cache" TMPDIR="$PWD/ma1137/tmp"
 gofmt -w ma1137/src/{zeros3,ma1137_test,ma1127_helpers_test,ma1132_test}.go

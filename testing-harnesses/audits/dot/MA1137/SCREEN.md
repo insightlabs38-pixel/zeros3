@@ -1,0 +1,5 @@
+# MA1137 composition found a real charge-shape difference
+
+Do not silently turn this failed gate into a pass. The first forward composition preserved the 4 GiB seek and reproduced the exact 18-option rewarm with unchanged plans, but two tests expected the standalone 8,804 B price. The actual composed eligible root charged **8,828 B**. The sparse descriptor introduces one slice header in its type (24 B on the measured amd64 build); keeping dense-equivalent *offset* charging does not erase that additional header. The real root pressure test still held four roots under the same 37,200 B limit.
+
+Keep the conservative 24 B extra price and test its exact value. Do not subtract it to manufacture charge parity. The initial failure is preserved; normal and race qualification are pending the revised numeric evidence. Independent MA1130/MA1132 and MA1136 results are unchanged.

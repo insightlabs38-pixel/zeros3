@@ -25,6 +25,6 @@ src=(r/'ma1136/receipt_test.go').read_text()
 old='if !ok||entry.cost!=6*fi.Size()+512{'
 assert src.count(old)==1
 src=src.replace(old,'''expected:=6*fi.Size()+512
-  if x.n==128{expected=8804}
+  if x.n==128{expected=8828}
   if !ok||entry.cost!=expected{''',1).replace('ma1136','ma1137').replace('MA1136','MA1137')
 (p/'src/ma1137_test.go').write_text(src)
