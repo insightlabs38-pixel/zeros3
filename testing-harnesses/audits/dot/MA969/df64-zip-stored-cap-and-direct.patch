@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102757,7 +102757,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "69b33a4fc39cf78927640b758087524f234df64bbb3d93fadf8280702dd41453"
++const rgProducerSource = "a31f8ba2efddd99babae756e5a76bf9b06bce8f5f3109db13624ed9396fee904"
+ 
+ // END rgProducerSource
+ 
+@@ -106577,7 +106577,18 @@
+ 	var plain io.ReaderAt = body
+ 	if j > i {
+ 		last := &segs[j-1]
+-		plain = &zipAhead{ra: body, size: last.plain + last.plainLen} // never past what the range replays
++		limit := last.plain + last.plainLen
++		if last.kind == zipSegStored && last.plainLen >= 256<<10 {
++			// Stored bytes directly address plaintext. Do not read the otherwise
++			// untouched remainder of a large final stored entry for a short range.
++			limit = last.plain + min(last.plainLen, end-last.out)
++			if j == i+1 && n <= 1<<20 {
++				// The cap equals the sole request's end: the temporary window can
++				// only return those same verified bytes to zipWrite.
++				return zipWrite(last, body, off-last.out, end-last.out, w)
++			}
++		}
++		plain = &zipAhead{ra: body, size: limit}
+ 	}
+ 	clip := func(k int, w io.Writer) error {
+ 		s := &segs[k]
