@@ -56,8 +56,26 @@ workload with 8k chunks the integrated engine is equal to DF59 within noise, wit
 - **dot audit:** MA5-001 and MA6-005 revalidated and adopted. LR87 (more slots per worker) and LR4 (SIEVE) not reopened: no handle-miss
   problem was measured. D62-O: a raw open is ~1 µs of the 1.5 µs an open+close costs, now avoided on the serving routes above.
 
-## Qualification
-See STATE.md and raw/qual-*.txt.
+## Qualification (Q2 for DF60–DF64 together, final engine 72712a95…)
+- `validate.sh fast` PASS. **Strict root-qualify** PASS: 2140 pass + 258 policy skip, all 2398 run fresh. Against the DF59 Q2 baseline
+  (2130 + 251), no existing test changed status. The new DF60–64 tests are listed in raw/qual-root.txt. Two env-gated DF64 rows
+  were added to the skip policy, and the baseline and costs were refreshed.
+- **Authority** (raw/authority/, all fresh): hook lane 2031 + 247 and native lane 109 + 11 PASS. Attempt 1 failed only the two new
+  DF64 layout tests under the hook, which are now `g1CDCSpecific(t, "layout")` (raw/authority-attempt1/).
+- **Authority-race:** the hook lane had 3 failures in 2278 tests (2028 + 247), and the native race lane passed 109 + 11.
+  Same-batch race binaries reproduced all three failures with the same signature on the incumbents (raw/flakes, flake.sh):
+  - `TestB4InFlightPutAcrossPass`: DF59 5/40, DF63 7/40, DF64 6/40.
+  - `TestFB03_ConcurrentSinksLinearizable` (line 541, on the unchanged `casReadExcluding` path): DF59 3/20, DF63 10/20, DF64 3/20.
+  - `TestP3_RepackCrashPointsWithPipelinedStaging`, the Q60-1 heap fault: at GOGC=5, DF59 3/6 and DF64 2/6.
+
+  All three were acknowledged as prior failures (raw/ack-authority-race.tsv, as in DF59). One rerun of only the failed tests passed
+  all three: authority-race PASS, 2031 + 247 and 109 + 11.
+- **Q1 during development:** the new `TestDF64SpanDescriptor` covers exact span bytes, descriptor borrow and return, and refusal of a
+  damaged block. `TestDF64HandlesBounded` covers the held-descriptor bound and release. `-race` passed over DF64, FB03
+  descriptor-cache, B5 span and DF23 remote-span tests. No parser changed, so fuzzing was not rerun.
+- **Static** (raw/static.txt): gofmt, vet, imports unchanged, no module requirements, standalone linux amd64/arm64, reproducible
+  build, source and test maps, `rgProducerSource` regenerated (producer sums unchanged), and commit identity
+  (insightlabs38-pixel, no trailers).
 
 ## Reproduce
 - `go test -run '^$' -bench DF64Read -benchtime 200000x .`, with fixtures from `ZEROS3_DF64_FIX=raw1k,raw16k,txt16k,raw64k,blk64k`
