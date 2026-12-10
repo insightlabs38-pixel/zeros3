@@ -1,0 +1,4 @@
+# MA751: Stable delta marks saved memory, not a measured CPU gain
+- Native graph mark with zero, one or twelve saved snapshots over 720 real-name keys; full oracle compared exact live chunks/manifests, IDs, and multiplicities outside timing. All recorded operations used the exact delta path; no sweep was executed.
+- One snapshot: full-mark allocated bytes 0.900, mallocs 0.680. Twelve snapshots: bytes **0.873**, mallocs 0.602. Every paired block reduces memory. Median CPU 1.020/1.046; data do not support full-mark CPU gains. The no-snapshot control (no fingerprint work at all) fluctuated to 1.062, just beyond the 1.05 guard. No source qualification from this first run alone.
+- Exact unchanged binary recheck queued; no sample exclusions. Rebuild with MA748’s instrumented source (rename `ma748` symbols to `ma751` as in the reproduction script’s layout), apply MA751 test beside exact DF63 and use the authentic names source from MA724.
