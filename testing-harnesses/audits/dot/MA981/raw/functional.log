@@ -1,0 +1,48 @@
+=== RUN   TestMA962ZipParallel
+=== RUN   TestMA962ZipParallel/curl
+=== RUN   TestMA962ZipParallel/nginx
+--- PASS: TestMA962ZipParallel (5.76s)
+    --- PASS: TestMA962ZipParallel/curl (2.66s)
+    --- PASS: TestMA962ZipParallel/nginx (3.10s)
+=== RUN   TestMA965ZipFrontClip
+=== RUN   TestMA965ZipFrontClip/65536
+    ma965_test.go:86: MA965 fixture compaction packed=7 looseRemoved=7
+=== RUN   TestMA965ZipFrontClip/12582912
+    ma965_test.go:86: MA965 fixture compaction packed=9 looseRemoved=9
+--- PASS: TestMA965ZipFrontClip (7.18s)
+    --- PASS: TestMA965ZipFrontClip/65536 (3.33s)
+    --- PASS: TestMA965ZipFrontClip/12582912 (3.86s)
+=== RUN   TestMA969StoredRange
+=== RUN   TestMA969StoredRange/65536
+    ma969_test.go:169: target=65536 lane=stored-early signed=4 canonical=65229
+    ma969_test.go:169: target=65536 lane=stored-middle signed=4 canonical=32768
+    ma969_test.go:169: target=65536 lane=stored-64k signed=4 canonical=65504
+    ma969_test.go:169: target=65536 lane=stored-512k signed=4 canonical=65493
+    ma969_test.go:169: target=65536 lane=stored-window-upper signed=4 canonical=65463
+    ma969_test.go:169: target=65536 lane=header-to-stored signed=4 canonical=65536
+    ma969_test.go:169: target=65536 lane=deflate signed=4 canonical=262144
+    ma969_test.go:169: target=65536 lane=raw-directory signed=4 canonical=0
+    ma969_test.go:169: target=65536 lane=tiny-stored signed=4 canonical=504
+=== RUN   TestMA969StoredRange/4194304
+    ma969_test.go:169: target=4194304 lane=stored-early signed=4 canonical=4096
+    ma969_test.go:169: target=4194304 lane=stored-middle signed=4 canonical=4096
+    ma969_test.go:169: target=4194304 lane=stored-64k signed=4 canonical=65536
+    ma969_test.go:169: target=4194304 lane=stored-512k signed=4 canonical=524288
+    ma969_test.go:169: target=4194304 lane=stored-window-upper signed=4 canonical=1048599
+    ma969_test.go:169: target=4194304 lane=header-to-stored signed=4 canonical=4073
+    ma969_test.go:169: target=4194304 lane=deflate signed=4 canonical=262144
+    ma969_test.go:169: target=4194304 lane=raw-directory signed=4 canonical=0
+    ma969_test.go:169: target=4194304 lane=tiny-stored signed=4 canonical=504
+--- PASS: TestMA969StoredRange (6.20s)
+    --- PASS: TestMA969StoredRange/65536 (2.95s)
+    --- PASS: TestMA969StoredRange/4194304 (3.25s)
+=== RUN   TestMA974ShortSQLiteSigned
+=== RUN   TestMA974ShortSQLiteSigned/1024
+=== RUN   TestMA974ShortSQLiteSigned/4096
+--- PASS: TestMA974ShortSQLiteSigned (0.80s)
+    --- PASS: TestMA974ShortSQLiteSigned/1024 (0.51s)
+    --- PASS: TestMA974ShortSQLiteSigned/4096 (0.28s)
+=== RUN   TestMA974ProofBeforeVisible
+--- PASS: TestMA974ProofBeforeVisible (0.00s)
+PASS
+ok  	zeros3	20.976s
