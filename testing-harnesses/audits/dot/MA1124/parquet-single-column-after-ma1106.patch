@@ -1,0 +1,104 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102834,7 +102834,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "73a420e5c2cd7b9c59af3484e569ae6d974281b2d1d746a99b52e4b01cec809e"
++const rgProducerSource = "e6caeb8de0ede5ef2a2e54229f7161537400ed3f825de9ca2281ef4343b06ad4"
+ 
+ // END rgProducerSource
+ 
+@@ -134204,6 +134204,7 @@
+ 
+ // Port source: zeros3-z3/parquetz3/decode.go
+ type repPQdecoder struct {
++	colBase   int
+ 	rec       *repPQRecipe
+ 	get       repPQGetter
+ 	lim       repPQLimits
+@@ -134215,11 +134216,19 @@
+ 
+ // Port source: zeros3-z3/parquetz3/decode.go
+ func repPQnewDecoder(rec *repPQRecipe, get repPQGetter, lim repPQLimits) *repPQdecoder {
++	return repPQnewDecoderForSpan(rec, get, lim, -1)
++}
++func repPQnewDecoderForSpan(rec *repPQRecipe, get repPQGetter, lim repPQLimits, only int) *repPQdecoder {
+ 	d := &repPQdecoder{activeCol: -1, rec: rec, lim: lim.norm(), cp: repPQNewCompressor(repPQCodecNone, lim)}
+ 	d.get = get
+-	d.cols = make([]repPQcolState, len(rec.Cols))
+-	for i := range rec.Cols {
+-		c := &rec.Cols[i]
++	span := rec.Cols
++	if only >= 0 {
++		d.colBase = only
++		span = span[only : only+1]
++	}
++	d.cols = make([]repPQcolState, len(span))
++	for i := range span {
++		c := &span[i]
+ 		d.cols[i].spec = repPQcolSpec{Phys: c.Phys, TypeLen: c.TypeLen, MaxDef: c.MaxDef}
+ 		d.cols[i].dictSeg = -1
+ 	}
+@@ -134243,7 +134252,7 @@
+ // Port source: zeros3-z3/parquetz3/decode.go
+ // position makes the column's cursors read from the given item positions.
+ func (d *repPQdecoder) position(ci int, vpos, lpos uint64, needLevels bool) error {
+-	cs := &d.cols[ci]
++	cs := &d.cols[ci-d.colBase]
+ 	col := &d.rec.Cols[ci]
+ 	if cs.v == nil {
+ 		cs.v = repPQnewCursor(d.get, &col.V, cs.spec.valueParser(), &d.stats)
+@@ -134330,7 +134339,7 @@
+ 		return nil, nil
+ 	}
+ 	s := d.rec.segmentAt(si)
+-	cs := &d.cols[s.Col]
++	cs := &d.cols[s.Col-d.colBase]
+ 	if cs.dictSeg == si {
+ 		return cs.dict, nil
+ 	}
+@@ -134411,13 +134420,13 @@
+ 	s := d.rec.segmentAt(si)
+ 	if d.activeCol != s.Col {
+ 		if d.activeCol >= 0 {
+-			prev := &d.cols[d.activeCol]
++			prev := &d.cols[d.activeCol-d.colBase]
+ 			prev.dict = nil
+ 			prev.dictSeg = -1
+ 		}
+ 		d.activeCol = s.Col
+ 	}
+-	cs := &d.cols[s.Col]
++	cs := &d.cols[s.Col-d.colBase]
+ 	pg := s.Page
+ 	rec, err := d.compRec(s)
+ 	if err != nil {
+@@ -134580,7 +134589,7 @@
+ 	if off < 0 || n < 0 || off > rec.Size || n > rec.Size-off {
+ 		return repPQRangeStats{}, repPQrecipeErr("range [%d,+%d) outside the %d byte file", off, n, rec.Size)
+ 	}
+-	d := repPQnewDecoder(rec, get, lim)
++
+ 	end := off + n
+ 	// first overlapping segment by binary search over the derived offsets
+ 	lo, hi := 0, rec.segmentCount()
+@@ -134592,6 +134601,18 @@
+ 			hi = m
+ 		}
+ 	}
++	// One overlapping data/dictionary page references only its own
++	// column; the parser resolves DictSeg from that column's history.
++	// Cross-page and small schemas use the ordinary full decoder.
++	only := -1
++	if len(rec.Cols) >= 64 && n > 0 && lo < rec.segmentCount() && end <= rec.segmentEnd(lo) {
++		row := rec.segmentAt(lo)
++		if row.Kind == repPQSegDict || row.Kind == repPQSegData {
++			only = row.Col
++		}
++	}
++	d := repPQnewDecoderForSpan(rec, get, lim, only)
++
+ 	// Pages whose compression needs the exact Brotli or LZ4 replay are expensive and independent of one another:
+ 	// their replays run in a window of at most `workers` pages (the values of a page are still read in order), and
+ 	// the bytes leave in file order. A failing page ends the output exactly where the serial loop would have.
