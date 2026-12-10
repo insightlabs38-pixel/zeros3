@@ -1,0 +1,89 @@
+=== RUN   TestMA777OrdinarySizeDrift
+--- PASS: TestMA777OrdinarySizeDrift (0.00s)
+=== RUN   TestMA777NativeSnapshotSizeHint
+=== RUN   TestMA777NativeSnapshotSizeHint/small
+    ma777_test.go:99: FIXTURE small bytes=4790
+    ma777_test.go:117: MA777 shape=small cp=true r=0 mode=0 cpu=797 wall=795 B=383880 N=962
+    ma777_test.go:117: MA777 shape=small cp=true r=0 mode=1 cpu=641 wall=638 B=383880 N=962
+    ma777_test.go:117: MA777 shape=small cp=true r=1 mode=1 cpu=840 wall=741 B=391488 N=1018
+    ma777_test.go:117: MA777 shape=small cp=true r=1 mode=0 cpu=711 wall=709 B=383880 N=962
+    ma777_test.go:117: MA777 shape=small cp=true r=2 mode=0 cpu=610 wall=606 B=391488 N=1018
+    ma777_test.go:117: MA777 shape=small cp=true r=2 mode=1 cpu=692 wall=690 B=383880 N=962
+    ma777_test.go:117: MA777 shape=small cp=true r=3 mode=1 cpu=662 wall=659 B=391488 N=1018
+    ma777_test.go:117: MA777 shape=small cp=true r=3 mode=0 cpu=555 wall=554 B=383880 N=962
+    ma777_test.go:117: MA777 shape=small cp=true r=4 mode=0 cpu=556 wall=554 B=383880 N=962
+    ma777_test.go:117: MA777 shape=small cp=true r=4 mode=1 cpu=558 wall=555 B=383880 N=962
+    ma777_test.go:117: MA777 shape=small cp=true r=5 mode=1 cpu=564 wall=562 B=391488 N=1018
+    ma777_test.go:117: MA777 shape=small cp=true r=5 mode=0 cpu=1107 wall=1105 B=391488 N=1018
+    ma777_test.go:117: MA777 shape=small cp=true r=6 mode=0 cpu=614 wall=612 B=391488 N=1018
+    ma777_test.go:117: MA777 shape=small cp=true r=6 mode=1 cpu=565 wall=563 B=383880 N=962
+    ma777_test.go:117: MA777 shape=small cp=true r=7 mode=1 cpu=591 wall=589 B=383880 N=962
+    ma777_test.go:117: MA777 shape=small cp=true r=7 mode=0 cpu=551 wall=549 B=383880 N=962
+    ma777_test.go:117: MA777 shape=small cp=true r=8 mode=0 cpu=554 wall=551 B=383880 N=962
+    ma777_test.go:117: MA777 shape=small cp=true r=8 mode=1 cpu=556 wall=554 B=391488 N=1018
+=== RUN   TestMA777NativeSnapshotSizeHint/legacy960
+    ma777_test.go:99: FIXTURE legacy960 bytes=276002
+    ma777_test.go:117: MA777 shape=legacy960 cp=true r=0 mode=0 cpu=34908 wall=33147 B=27377736 N=93434
+    ma777_test.go:117: MA777 shape=legacy960 cp=true r=0 mode=1 cpu=24545 wall=24459 B=18562736 N=92962
+    ma777_test.go:117: MA777 shape=legacy960 cp=true r=1 mode=1 cpu=25558 wall=24463 B=18557448 N=92954
+    ma777_test.go:117: MA777 shape=legacy960 cp=true r=1 mode=0 cpu=26775 wall=26689 B=27377736 N=93434
+    ma777_test.go:117: MA777 shape=legacy960 cp=true r=2 mode=0 cpu=26630 wall=26531 B=27377736 N=93434
+    ma777_test.go:117: MA777 shape=legacy960 cp=true r=2 mode=1 cpu=26467 wall=26417 B=18562736 N=92962
+    ma777_test.go:117: MA777 shape=legacy960 cp=true r=3 mode=1 cpu=26599 wall=25504 B=18562736 N=92962
+    ma777_test.go:117: MA777 shape=legacy960 cp=true r=3 mode=0 cpu=27392 wall=27270 B=27377736 N=93434
+    ma777_test.go:117: MA777 shape=legacy960 cp=true r=4 mode=0 cpu=26692 wall=26590 B=27377736 N=93434
+    ma777_test.go:117: MA777 shape=legacy960 cp=true r=4 mode=1 cpu=27988 wall=27732 B=18562736 N=92962
+    ma777_test.go:117: MA777 shape=legacy960 cp=true r=5 mode=1 cpu=27534 wall=26415 B=18562736 N=92962
+    ma777_test.go:117: MA777 shape=legacy960 cp=true r=5 mode=0 cpu=30128 wall=29956 B=27383024 N=93442
+    ma777_test.go:117: MA777 shape=legacy960 cp=true r=6 mode=0 cpu=26668 wall=26573 B=27383024 N=93442
+    ma777_test.go:117: MA777 shape=legacy960 cp=true r=6 mode=1 cpu=25002 wall=24878 B=18562736 N=92962
+    ma777_test.go:117: MA777 shape=legacy960 cp=true r=7 mode=1 cpu=25396 wall=24275 B=18562736 N=92962
+    ma777_test.go:117: MA777 shape=legacy960 cp=true r=7 mode=0 cpu=29932 wall=29840 B=27383024 N=93442
+    ma777_test.go:117: MA777 shape=legacy960 cp=true r=8 mode=0 cpu=26695 wall=26599 B=27377736 N=93434
+    ma777_test.go:117: MA777 shape=legacy960 cp=true r=8 mode=1 cpu=62232 wall=61391 B=18562736 N=92962
+=== RUN   TestMA777NativeSnapshotSizeHint/legacy2880
+    ma777_test.go:99: FIXTURE legacy2880 bytes=827312
+    ma777_test.go:117: MA777 shape=legacy2880 cp=true r=0 mode=0 cpu=154622 wall=151033 B=86666640 N=278285
+    ma777_test.go:117: MA777 shape=legacy2880 cp=true r=0 mode=1 cpu=442027 wall=430374 B=58365872 N=277714
+    ma777_test.go:117: MA777 shape=legacy2880 cp=true r=1 mode=1 cpu=76404 wall=75139 B=58360584 N=277706
+    ma777_test.go:117: MA777 shape=legacy2880 cp=true r=1 mode=0 cpu=88975 wall=87713 B=86671856 N=278290
+    ma777_test.go:117: MA777 shape=legacy2880 cp=true r=2 mode=0 cpu=75964 wall=75711 B=86666568 N=278282
+    ma777_test.go:117: MA777 shape=legacy2880 cp=true r=2 mode=1 cpu=73753 wall=72911 B=58360584 N=277706
+    ma777_test.go:117: MA777 shape=legacy2880 cp=true r=3 mode=1 cpu=77216 wall=75962 B=58360584 N=277706
+    ma777_test.go:117: MA777 shape=legacy2880 cp=true r=3 mode=0 cpu=83706 wall=82337 B=86671856 N=278290
+    ma777_test.go:117: MA777 shape=legacy2880 cp=true r=4 mode=0 cpu=76975 wall=76788 B=86666568 N=278282
+    ma777_test.go:117: MA777 shape=legacy2880 cp=true r=4 mode=1 cpu=73299 wall=72998 B=58360584 N=277706
+    ma777_test.go:117: MA777 shape=legacy2880 cp=true r=5 mode=1 cpu=74387 wall=73140 B=58360584 N=277706
+    ma777_test.go:117: MA777 shape=legacy2880 cp=true r=5 mode=0 cpu=82856 wall=81592 B=86671856 N=278290
+    ma777_test.go:117: MA777 shape=legacy2880 cp=true r=6 mode=0 cpu=77639 wall=77383 B=86671856 N=278290
+    ma777_test.go:117: MA777 shape=legacy2880 cp=true r=6 mode=1 cpu=75300 wall=74992 B=58360584 N=277706
+    ma777_test.go:117: MA777 shape=legacy2880 cp=true r=7 mode=1 cpu=75160 wall=73869 B=58360584 N=277706
+    ma777_test.go:117: MA777 shape=legacy2880 cp=true r=7 mode=0 cpu=81788 wall=80415 B=86671856 N=278290
+    ma777_test.go:117: MA777 shape=legacy2880 cp=true r=8 mode=0 cpu=77975 wall=77678 B=86671856 N=278290
+    ma777_test.go:117: MA777 shape=legacy2880 cp=true r=8 mode=1 cpu=72735 wall=72501 B=58365872 N=277714
+=== RUN   TestMA777NativeSnapshotSizeHint/paged960
+    ma777_test.go:99: FIXTURE paged960 bytes=270
+    ma777_test.go:117: MA777 shape=paged960 cp=true r=0 mode=0 cpu=50808 wall=49703 B=31977944 N=169492
+    ma777_test.go:117: MA777 shape=paged960 cp=true r=0 mode=1 cpu=30814 wall=29676 B=31983144 N=169496
+    ma777_test.go:117: MA777 shape=paged960 cp=true r=1 mode=1 cpu=30623 wall=29513 B=33164840 N=169522
+    ma777_test.go:117: MA777 shape=paged960 cp=true r=1 mode=0 cpu=31567 wall=30466 B=31977944 N=169492
+    ma777_test.go:117: MA777 shape=paged960 cp=true r=2 mode=0 cpu=32238 wall=31086 B=31977944 N=169492
+    ma777_test.go:117: MA777 shape=paged960 cp=true r=2 mode=1 cpu=34028 wall=32889 B=31977944 N=169492
+    ma777_test.go:117: MA777 shape=paged960 cp=true r=3 mode=1 cpu=30227 wall=29816 B=33170040 N=169526
+    ma777_test.go:117: MA777 shape=paged960 cp=true r=3 mode=0 cpu=34460 wall=33513 B=33170040 N=169526
+    ma777_test.go:117: MA777 shape=paged960 cp=true r=4 mode=0 cpu=30295 wall=30186 B=33170040 N=169526
+    ma777_test.go:117: MA777 shape=paged960 cp=true r=4 mode=1 cpu=29999 wall=29883 B=31977944 N=169492
+    ma777_test.go:117: MA777 shape=paged960 cp=true r=5 mode=1 cpu=30236 wall=30125 B=33170040 N=169526
+    ma777_test.go:117: MA777 shape=paged960 cp=true r=5 mode=0 cpu=29802 wall=29709 B=33170040 N=169526
+    ma777_test.go:117: MA777 shape=paged960 cp=true r=6 mode=0 cpu=31832 wall=31745 B=33170040 N=169526
+    ma777_test.go:117: MA777 shape=paged960 cp=true r=6 mode=1 cpu=28045 wall=27942 B=31977944 N=169492
+    ma777_test.go:117: MA777 shape=paged960 cp=true r=7 mode=1 cpu=33946 wall=33813 B=33170040 N=169526
+    ma777_test.go:117: MA777 shape=paged960 cp=true r=7 mode=0 cpu=39297 wall=39170 B=33170040 N=169526
+    ma777_test.go:117: MA777 shape=paged960 cp=true r=8 mode=0 cpu=30097 wall=29984 B=31977944 N=169492
+    ma777_test.go:117: MA777 shape=paged960 cp=true r=8 mode=1 cpu=29850 wall=29725 B=31977944 N=169492
+--- PASS: TestMA777NativeSnapshotSizeHint (10.15s)
+    --- PASS: TestMA777NativeSnapshotSizeHint/small (0.05s)
+    --- PASS: TestMA777NativeSnapshotSizeHint/legacy960 (1.55s)
+    --- PASS: TestMA777NativeSnapshotSizeHint/legacy2880 (6.59s)
+    --- PASS: TestMA777NativeSnapshotSizeHint/paged960 (1.95s)
+PASS

@@ -1,0 +1,123 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"path/filepath"
+	"reflect"
+	"runtime"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func ma777CPU() int64 {
+	var r syscall.Rusage
+	if err := syscall.Getrusage(syscall.RUSAGE_SELF, &r); err != nil {
+		panic(err)
+	}
+	return (r.Utime.Sec+r.Stime.Sec)*1000000 + r.Utime.Usec + r.Stime.Usec
+}
+
+func TestMA777OrdinarySizeDrift(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "one")
+	b := bytes.Repeat([]byte("zero"), 24<<10)
+	mustOK(t, os.WriteFile(path, b[:32<<10], 0600))
+	old, e := os.Stat(path)
+	mustOK(t, e)
+	for _, n := range []int{20 << 10, 32 << 10, 42 << 10, 96 << 10} {
+		mustOK(t, os.WriteFile(path, b[:n], 0600))
+		for _, cap := range []int64{24 << 10, 40 << 10, 100 << 10} {
+			oldWay, e := readBoundedFile(path, cap)
+			mustOK(t, e)
+			newWay, e := ma777ReadHint(path, old, cap)
+			mustOK(t, e)
+			if !bytes.Equal(oldWay, newWay) {
+				t.Fatal("bounded read differs with size drift")
+			}
+		}
+	}
+	mustOK(t, os.Remove(path))
+	if _, e = ma777ReadHint(path, old, 100<<10); !os.IsNotExist(e) {
+		t.Fatal("missing read differs")
+	}
+}
+
+func TestMA777NativeSnapshotSizeHint(t *testing.T) {
+	raw, e := os.ReadFile(os.Getenv("MA777_NAMES"))
+	mustOK(t, e)
+	names := strings.Split(strings.TrimSpace(string(raw)), "\n")
+	if len(names) != 2880 {
+		t.Fatal("native names")
+	}
+	for _, sh := range []struct {
+		name  string
+		n     int
+		paged bool
+	}{{"small", 16, false}, {"legacy960", 960, false}, {"legacy2880", 2880, false}, {"paged960", 960, true}} {
+		t.Run(sh.name, func(t *testing.T) {
+			root := t.TempDir()
+			s, e := OpenStore(root)
+			mustOK(t, e)
+			mustOK(t, s.CreateBucket("b"))
+			for i := range sh.n {
+				_, e := s.PutObject("b", names[len(names)/sh.n*i], p1cBody(i, 153), "application/x-test", nil)
+				mustOK(t, e)
+			}
+			mustOK(t, s.Close())
+			secret := sha256.Sum256([]byte("MA777 archive fixture"))
+			mustOK(t, os.WriteFile(filepath.Join(root, "journal", "metadata-page-key"), secret[:], 0600))
+			s, e = openStoreWithFeatures(root, true, true, false, false, false, storeResearch{snapshotPages: sh.paged})
+			mustOK(t, e)
+			defer s.Close()
+			es, e := s.captureSnapshotEntries("b", "")
+			mustOK(t, e)
+			var ds []snapshotDescriptorV1
+			for j := range 3 {
+				id := fmt.Sprintf("0190a000-0000-7000-8000-%012d", 7770+j)
+				d := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: id, CreatedAt: time.Unix(1810000000+int64(j), 0).UTC(), SourceBucket: "b", Entries: es}
+				mustOK(t, s.publishSnapshot(d))
+				ds = append(ds, d)
+				want, e := encodeSnapshotDescriptor(d)
+				mustOK(t, e)
+				for _, fast := range []bool{false, true} {
+					ma777Hint = fast
+					out, port, fi, e := s.readSnapshotFrameStat(id, true)
+					mustOK(t, e)
+					f0, e := os.Stat(s.snapshotPath(id))
+					mustOK(t, e)
+					if !bytes.Equal(want, port) || !reflect.DeepEqual(out, d) || !os.SameFile(fi, f0) || fi.Size() != f0.Size() {
+						t.Fatal("exact native descriptor/frame metadata differs")
+					}
+				}
+			}
+			f, e := os.Stat(s.snapshotPath(ds[0].SnapshotID))
+			mustOK(t, e)
+			t.Logf("FIXTURE %s bytes=%d", sh.name, f.Size())
+			for r := range 9 {
+				for j := range 2 {
+					m := (r + j) % 2
+					ma777Hint = m == 1
+					runtime.GC()
+					var a, b runtime.MemStats
+					runtime.ReadMemStats(&a)
+					at, c := time.Now(), ma777CPU()
+					for k := range 24 {
+						d, e := s.readSnapshot(ds[k%3].SnapshotID)
+						mustOK(t, e)
+						if len(d.Entries) != sh.n {
+							t.Fatal("timed rows")
+						}
+					}
+					wall, cpu := time.Since(at), ma777CPU()-c
+					runtime.ReadMemStats(&b)
+					t.Logf("MA777 shape=%s cp=true r=%d mode=%d cpu=%d wall=%d B=%d N=%d", sh.name, r, m, cpu, wall.Microseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs)
+				}
+			}
+			ma777Hint = false
+		})
+	}
+}
