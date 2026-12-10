@@ -17,3 +17,15 @@ Each patch includes a separately generated stamp; don't combine stamps. Apply no
 - [MA955](MA955/RESULT.md) isolates the optional Git manifest window from combined-process carryover. Two manifest replay holdouts used 22%/14% less median CPU; explicit-file slowdowns did not reproduce consistently. Still optional.
 - [MA957](MA957/RESULT.md) found stable allocation savings from skipping worker goroutines only in warm raw/STORED fanout. [MA958](MA958/RESULT.md) measured the separate one-segment buffer-borrowing experiment. Neither result should be added to the MA954 timing.
 - [LR-ZIP-ORDER](LR-ZIP-ORDER/RESULT.md) rejected reordering normal archives, and [LR-ZIP-BOUNDARY](LR-ZIP-BOUNDARY/RESULT.md) reports the read-amplification/space tradeoff of changing chunk starts without changing canonical bytes. No ZIP layout recommendation.
+
+## ZIP qualification choices
+
+| Pick | Reuse guidance |
+|---|---|
+| [MA949](MA949/RESULT.md) | Minimal back cap; [MA954](MA954/RESULT.md) and [MA968](MA968/RESULT.md) prove pack-read savings with ordinary and known restartable records. |
+| [MA965](MA965/RESULT.md) | Standalone complementary start offset when a parallel range begins inside a large STORED entry; [MA956](MA956/RESULT.md) proves physical effect. Clip-budget extension was not selected. |
+| [MA969](MA969/RESULT.md) | Optional **replacement** for MA949 when also wanting the direct single-short-read guard. Do not apply it after MA949 unchanged, and do not stack it with MA958 buffer borrowing. |
+| [MA962](MA962/RESULT.md) | Independent STORED-only worker gate, qualified; mainly an allocation win on wide warm fanout. |
+| [MA960](MA960/RESULT.md) | Independent parsed-cache accounting correction. Does not change eviction policy, but can expose tighter effective capacity. |
+
+Apply one patch at a time first. No exact composed front/back/worker/accounting stack has been fully qualified together, and none of the timing or allocation ratios are additive. The branch intentionally keeps the clean patches and source experiments separate. [MA963](MA963/RESULT.md) rejected larger unit-index changes; [LR-ZIP-TABLE-LOWCUT](LR-ZIP-TABLE-LOWCUT/RESULT.md) keeps descriptor cuts as a model only.
