@@ -7,7 +7,7 @@ check that a committed summary came from a run of the pinned source with the sta
 """
 import hashlib, json, sys
 
-COLS = ["label", "evidence_sha256", "run_id", "mode", "scope", "strict", "source_hash", "test_binary_sha256",
+COLS = ["label", "schema", "evidence_sha256", "run_id", "mode", "scope", "strict", "source_hash", "test_binary_sha256",
         "identity", "selection_digest", "selected", "fresh", "reused", "statuses", "exit", "wall_s", "test_cpu_s"]
 
 def main(args):
@@ -16,10 +16,10 @@ def main(args):
         label, path = a.split("=", 1)
         raw = open(path, "rb").read()
         d = json.loads(raw)
-        if d.get("schema") != "t1run-v6":
-            sys.exit(f"{path}: not t1run-v6 evidence")
+        if d.get("schema") not in ("t1run-v5", "t1run-v6"):
+            sys.exit(f"{path}: not t1run evidence")
         st = ",".join(f"{k}:{v}" for k, v in sorted(d.get("statuses", {}).items()))
-        row = [label, hashlib.sha256(raw).hexdigest(), d["run_id"], d["mode"], d.get("selection_scope", ""),
+        row = [label, d["schema"], hashlib.sha256(raw).hexdigest(), d["run_id"], d["mode"], d.get("selection_scope", ""),
                str(d.get("strict")).lower(), d["source_hash"][:16], d["test_binary_sha256"][:16], d["identity"],
                d.get("selection_digest", "")[:16], str(d["selected"]), str(d["fresh"]), str(d["reused"]), st,
                str(d["exit"]), "%.1f" % d["wall_seconds"], "%.1f" % d["test_cpu_seconds"]]
