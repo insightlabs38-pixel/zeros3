@@ -48,7 +48,8 @@ flushes, no PMU). Toolchain go1.27.5. Verdict and qualification status: see STAT
    - J2 is not dominated under the frozen rule, only because on the 2 MiB control it is 0.02% lower on bytes and 0.9%
      lower on writes, inside the run-to-run range. On every small-object cohort it is equal or worse on all three
      metrics, writes 2.7-3.5x the journal bytes per object and is 2.4-10.7% larger. D1 had no noise margin; that
-     was a mistake in the rule, reported rather than changed.
+     was a mistake in the rule, reported rather than changed. J2 is also the only format with a verifiable journal
+     cursor (`readJournalCursor`), so it is a capability, not only a cost regime.
 5. **The same root identity is encoded three ways.** The compact journal root (DF40, `appendJournalBinRoot`) and the
    namespace checkpoint share `nsParseUUID`/`nsParseETag`: raw UUID, raw MD5, version elided when equal to the UUID.
    ZMF2 manifests store the same fields as text. Measured with the engine's own encoders (code/identity_bytes_test.go.txt):
@@ -63,8 +64,9 @@ flushes, no PMU). Toolchain go1.27.5. Verdict and qualification status: see STAT
 7. **Settings residue.** 50 `ZEROS3_*` variables (raw/settings.tsv): 8 independent cache budgets with no global
    memory budget, 2 ablation switches kept as measurement instruments (`INGEST_ABLATE`, `PUB_ABLATE`; DF20/DF59/DF60
    harnesses use them), and 6 knobs that no test or harness sets (`CAS_BATCH_MIB`, `CAS_SYNC_WORKERS`,
-   `NS_PAGE_CACHE_MIB`, `REMOTE_CACHE_MIB`, `REMOTE_DISK_CACHE_MIB`, `SERVING_PURGE`). Writer mode is per process while
-   the txn fence is per store, so a fenced store can be written in split mode.
+   `NS_PAGE_CACHE_MIB`, `REMOTE_CACHE_MIB`, `REMOTE_DISK_CACHE_MIB`, `SERVING_PURGE`). 15 CLI flags are labelled
+   "research" in their help text, e.g. `serve -binary-manifests`, which new stores already get by default. Writer mode
+   is per process while the txn fence is per store, so a fenced store can be written in split mode.
 
 ## Patches (patches/, each applies alone to 097a411a with `git apply`; source map and producer table regenerated)
 - **P1 dead code**: deletes 43 functions and 7 types (-907/+52 lines incl. the regenerated map). Producer digests

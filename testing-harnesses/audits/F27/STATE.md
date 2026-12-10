@@ -1,7 +1,7 @@
 # F27 state
 
 Status: ACTIVE (claimed 2026-12-10T14:24Z). Run token 4dbaca53bde8f78f649c33dab8c05200.
-Lease until: 2026-12-10T16:02:38Z (45 min, renewed at each checkpoint).
+Lease until: 2026-12-10T16:09:15Z (45 min, renewed at each checkpoint).
 Owner: F27 thread session (Duet). Branch audit/f27-consolidation (from audit/df-f7-f14 71678f1d), directory testing-harnesses/audits/F27 only.
 Engine pin: research/next 097a411a (DF65_COMPLETE DF66_COMPLETE DF65_DF66_INTEGRATED), zeros3.go sha256 971ed414.
 Integration qualification at that pin: validate.sh fast, joint regression, targeted race, static; strict root, authority
