@@ -1,0 +1,69 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102719,7 +102719,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ab9119125dd5a36e40f14e099d91704efa1aa62cde6da87fecca9ac044afd90e"
++const rgProducerSource = "9af7f7300a4e6531e858939e461300ffbcff4c15e87c4241c4c437007955bdd3"
+ 
+ // END rgProducerSource
+ 
+@@ -126570,6 +126570,9 @@
+ // DecodeH is Decode for a block that may reference up to 64 KiB of preceding history
+ // (linked frame blocks). The returned payload excludes the history.
+ func hcLz4z3DecodeH(block, hist []byte, want int, lim hcLz4z3Limits) ([]byte, []hcLz4z3Seq, error) {
++	return hcLz4z3DecodeMode(block, hist, want, lim, true)
++}
++func hcLz4z3DecodeMode(block, hist []byte, want int, lim hcLz4z3Limits, keep bool) ([]byte, []hcLz4z3Seq, error) {
+ 	lim = lim.norm()
+ 	if len(hist) > hcLz4z3_maxOff {
+ 		hist = hist[len(hist)-hcLz4z3_maxOff:]
+@@ -126581,6 +126584,7 @@
+ 	out := make([]byte, nh, nh+max(want, 0))
+ 	copy(out, hist)
+ 	var seqs []hcLz4z3Seq
++	count := 0
+ 	ip := 0
+ 	for {
+ 		if ip >= len(block) {
+@@ -126605,14 +126609,16 @@
+ 		}
+ 		out = append(out, block[ip:ip+lit]...)
+ 		ip += lit
+-		if len(seqs) >= lim.MaxSeqs {
++		if count >= lim.MaxSeqs {
+ 			return nil, nil, hcLz4z3ErrLimit
+ 		}
+ 		if ip == len(block) { // final literal-only sequence
+ 			if tok&15 != 0 {
+ 				return nil, nil, hcLz4z3_corrupt("final sequence carries a match nibble")
+ 			}
+-			seqs = append(seqs, hcLz4z3Seq{Lit: lit})
++			if keep {
++				seqs = append(seqs, hcLz4z3Seq{Lit: lit})
++			}
+ 			break
+ 		}
+ 		if len(block)-ip < 2 {
+@@ -126643,7 +126649,10 @@
+ 				out = append(out, out[len(out)-off])
+ 			}
+ 		}
+-		seqs = append(seqs, hcLz4z3Seq{Lit: lit, Match: ml, Off: off})
++		count++
++		if keep {
++			seqs = append(seqs, hcLz4z3Seq{Lit: lit, Match: ml, Off: off})
++		}
+ 	}
+ 	if want >= 0 && len(out)-nh != want {
+ 		return nil, nil, hcLz4z3_corrupt("decoded %d bytes, expected %d", len(out)-nh, want)
+@@ -132815,7 +132824,7 @@
+ 	if k <= 0 || n == 0 || n > uint64(lim.MaxDecoded) {
+ 		return nil, repSSunsupported("lz4 block decoded-size prefix")
+ 	}
+-	plain, _, err := hcLz4z3Decode(payload[k:], int(n), repSSlz4Limits(lim))
++	plain, _, err := hcLz4z3DecodeMode(payload[k:], nil, int(n), repSSlz4Limits(lim), false)
+ 	if err != nil {
+ 		return nil, repSScorrupt("lz4 block: %v", err)
+ 	}

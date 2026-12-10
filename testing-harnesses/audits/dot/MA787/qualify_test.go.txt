@@ -1,0 +1,69 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"os"
+	"testing"
+)
+
+func TestMA787NativeTablePayload(t *testing.T) {
+	for _, fixture := range []struct{ name, path string }{
+		{"lz4", "testdata/p7/rocksdb_lz4_small.sst"},
+		{"lz4hc", "testdata/p7/rocksdb_lz4hc_small.sst"},
+		{"zstd", "testing-harnesses/z3/sstz3/testdata/rocksdb-zstd.sst"},
+	} {
+		t.Run(fixture.name, func(t *testing.T) {
+			body, e := os.ReadFile(fixture.path)
+			mustOK(t, e)
+			lim := repStructuredSSTLimits()
+			lim.Hard = true
+			scan := func(sum bool) (n, lz int, got [32]byte) {
+				r := bytes.NewReader(body)
+				t0, e := repSSOpen(r, int64(len(body)), lim)
+				mustOK(t, e)
+				mustOK(t, t0.Reject())
+				var buf bytes.Buffer
+				for _, h := range t0.Blocks {
+					b, e := repSSReadBlock(r, int64(len(body)), h, t0.Footer.Checksum, true, lim)
+					mustOK(t, e)
+					if b.Comp() == repSSCompLZ4 || b.Comp() == repSSCompLZ4HC {
+						lz++
+						if sum {
+							plain, recipe, e := repSSanalyzeLZ4Block(b.Payload, lim, nil)
+							mustOK(t, e)
+							var wire bytes.Buffer
+							mustOK(t, repSSreplayLZ4Block(&wire, recipe, plain, lim))
+							if !bytes.Equal(wire.Bytes(), b.Payload) {
+								t.Fatal("recipe changed")
+							}
+						}
+					}
+					dec, _, e := repSSDecodeBlock(b, lim)
+					mustOK(t, e)
+					_, e = repSSWalkBlock(dec, lim, func(_ int, key, value []byte) error {
+						n++
+						if sum {
+							buf.Write(key)
+							buf.WriteByte(0)
+							buf.Write(value)
+							buf.WriteByte(0)
+						}
+						return nil
+					})
+					mustOK(t, e)
+				}
+				return n, lz, sha256.Sum256(buf.Bytes())
+			}
+			n, lz, want := scan(true)
+			if n == 0 || (lz == 0) != (fixture.name == "zstd") {
+				t.Fatal("path not exercised")
+			}
+			a, b, d := scan(true)
+			if n != a || lz != b || want != d {
+				t.Fatal("native table projection differs")
+			}
+			t.Logf("FIXTURE shape=%s rows=%d lz4_blocks=%d bytes=%d", fixture.name, n, lz, len(body))
+		})
+	}
+}
