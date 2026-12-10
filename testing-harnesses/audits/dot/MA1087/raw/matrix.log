@@ -1,0 +1,42 @@
+=== RUN   TestMA1087RealPages
+    ma1087_test.go:110: file=pa_brotli r=0 m=0 ns=79031912 cpu=81129000 alloc=21059752 pages=45
+    ma1087_test.go:110: file=pa_brotli r=0 m=1 ns=16056910 cpu=16132000 alloc=3129848 pages=45
+    ma1087_test.go:110: file=pa_brotli r=0 m=2 ns=15078215 cpu=15514000 alloc=3575304 pages=45
+    ma1087_test.go:110: file=pa_brotli r=0 m=4 ns=13323310 cpu=13454000 alloc=3475688 pages=45
+    ma1087_test.go:110: file=pa_brotli r=0 m=7 ns=16293131 cpu=16406000 alloc=3030232 pages=45
+    ma1087_test.go:110: file=pa_brotli r=0 m=0 ns=14120190 cpu=14195000 alloc=3575304 pages=45
+    ma1087_test.go:110: file=pa_brotli r=1 m=7 ns=20902949 cpu=22998000 alloc=19873584 pages=45
+    ma1087_test.go:110: file=pa_brotli r=1 m=0 ns=12920674 cpu=13472000 alloc=3575304 pages=45
+    ma1087_test.go:110: file=pa_brotli r=1 m=2 ns=14335115 cpu=17258000 alloc=3575568 pages=45
+    ma1087_test.go:110: file=pa_brotli r=1 m=0 ns=14268906 cpu=14325000 alloc=3575304 pages=45
+    ma1087_test.go:110: file=pa_brotli r=1 m=1 ns=13893739 cpu=16636000 alloc=3130128 pages=45
+    ma1087_test.go:110: file=pa_brotli r=1 m=4 ns=13485875 cpu=13519000 alloc=3475688 pages=45
+    ma1087_test.go:110: file=pa_brotli r=2 m=0 ns=14430218 cpu=15059000 alloc=3575600 pages=45
+    ma1087_test.go:110: file=pa_brotli r=2 m=4 ns=13521488 cpu=13564000 alloc=3475688 pages=45
+    ma1087_test.go:110: file=pa_brotli r=2 m=2 ns=15437286 cpu=14247000 alloc=3575584 pages=45
+    ma1087_test.go:110: file=pa_brotli r=2 m=1 ns=427920877 cpu=465986000 alloc=19972928 pages=45
+    ma1087_test.go:110: file=pa_brotli r=2 m=7 ns=17080984 cpu=17059000 alloc=3030232 pages=45
+    ma1087_test.go:110: file=pa_brotli r=2 m=0 ns=17622460 cpu=17693000 alloc=3575304 pages=45
+    ma1087_test.go:110: file=pa_brotli_q6 r=0 m=0 ns=36042326 cpu=37837000 alloc=41044352 pages=45
+    ma1087_test.go:110: file=pa_brotli_q6 r=0 m=1 ns=27309299 cpu=32056000 alloc=57441960 pages=45
+    ma1087_test.go:110: file=pa_brotli_q6 r=0 m=2 ns=37422993 cpu=42683000 alloc=57887416 pages=45
+    ma1087_test.go:110: file=pa_brotli_q6 r=0 m=4 ns=23068031 cpu=26825000 alloc=57787800 pages=45
+    ma1087_test.go:110: file=pa_brotli_q6 r=0 m=7 ns=19756250 cpu=23571000 alloc=57342344 pages=45
+    ma1087_test.go:110: file=pa_brotli_q6 r=0 m=0 ns=22533160 cpu=26833000 alloc=57887416 pages=45
+    ma1087_test.go:110: file=pa_brotli_q6 r=1 m=7 ns=27304512 cpu=32668000 alloc=57342344 pages=45
+    ma1087_test.go:110: file=pa_brotli_q6 r=1 m=0 ns=24056156 cpu=29688000 alloc=57887416 pages=45
+    ma1087_test.go:110: file=pa_brotli_q6 r=1 m=2 ns=27681160 cpu=32674000 alloc=57887416 pages=45
+    ma1087_test.go:110: file=pa_brotli_q6 r=1 m=0 ns=27347106 cpu=30056000 alloc=57887416 pages=45
+    ma1087_test.go:110: file=pa_brotli_q6 r=1 m=1 ns=20751009 cpu=24715000 alloc=57441960 pages=45
+    ma1087_test.go:110: file=pa_brotli_q6 r=1 m=4 ns=20295218 cpu=23599000 alloc=57787800 pages=45
+    ma1087_test.go:110: file=pa_brotli_q6 r=2 m=0 ns=23503824 cpu=27388000 alloc=57887416 pages=45
+    ma1087_test.go:110: file=pa_brotli_q6 r=2 m=4 ns=23997337 cpu=28119000 alloc=57787800 pages=45
+    ma1087_test.go:110: file=pa_brotli_q6 r=2 m=2 ns=20635415 cpu=23933000 alloc=57887416 pages=45
+    ma1087_test.go:110: file=pa_brotli_q6 r=2 m=1 ns=21274153 cpu=25376000 alloc=57441960 pages=45
+    ma1087_test.go:110: file=pa_brotli_q6 r=2 m=7 ns=18499721 cpu=21776000 alloc=57342344 pages=45
+    ma1087_test.go:110: file=pa_brotli_q6 r=2 m=0 ns=23683815 cpu=28360000 alloc=57887416 pages=45
+--- PASS: TestMA1087RealPages (1.73s)
+=== RUN   TestMA1087FiveShapes
+--- PASS: TestMA1087FiveShapes (0.26s)
+PASS
+ok  	zeros3	2.000s
