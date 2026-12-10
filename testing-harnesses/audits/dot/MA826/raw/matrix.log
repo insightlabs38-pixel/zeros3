@@ -1,0 +1,251 @@
+=== RUN   TestMA826ParseAndResolveRealPacks
+=== RUN   TestMA826ParseAndResolveRealPacks/sha1-ofs
+    ma826_test.go:41: PACK sha1-ofs entries=12 stored=1893 ofs=2 ref=0
+    ma826_test.go:87: MA826 shape=sha1-ofs cp=true r=0 mode=0 cpu=10357 wall=6799 B=16454576 N=5626
+    ma826_test.go:87: MA826 shape=sha1-ofs cp=true r=0 mode=1 cpu=2546 wall=1837 B=943272 N=4071
+    ma826_test.go:87: MA826 shape=sha1-ofs cp=true r=0 mode=2 cpu=11501 wall=7722 B=16370096 N=5242
+    ma826_test.go:87: MA826 shape=sha1-ofs cp=true r=0 mode=3 cpu=4750 wall=4195 B=863496 N=3690
+    ma826_test.go:87: MA826 shape=sha1-ofs cp=true r=1 mode=1 cpu=3018 wall=2935 B=943272 N=4071
+    ma826_test.go:87: MA826 shape=sha1-ofs cp=true r=1 mode=2 cpu=8012 wall=5518 B=16407440 N=5241
+    ma826_test.go:87: MA826 shape=sha1-ofs cp=true r=1 mode=3 cpu=4099 wall=3683 B=863480 N=3689
+    ma826_test.go:87: MA826 shape=sha1-ofs cp=true r=1 mode=0 cpu=7453 wall=5019 B=16449584 N=5621
+    ma826_test.go:87: MA826 shape=sha1-ofs cp=true r=2 mode=2 cpu=11281 wall=7081 B=16407424 N=5241
+    ma826_test.go:87: MA826 shape=sha1-ofs cp=true r=2 mode=3 cpu=1160 wall=1144 B=863400 N=3688
+    ma826_test.go:87: MA826 shape=sha1-ofs cp=true r=2 mode=0 cpu=8505 wall=5743 B=16449600 N=5621
+    ma826_test.go:87: MA826 shape=sha1-ofs cp=true r=2 mode=1 cpu=1373 wall=1369 B=943272 N=4071
+    ma826_test.go:87: MA826 shape=sha1-ofs cp=true r=3 mode=3 cpu=1127 wall=1124 B=863400 N=3688
+    ma826_test.go:87: MA826 shape=sha1-ofs cp=true r=3 mode=0 cpu=9460 wall=6492 B=16454480 N=5622
+    ma826_test.go:87: MA826 shape=sha1-ofs cp=true r=3 mode=1 cpu=1365 wall=1362 B=943272 N=4071
+    ma826_test.go:87: MA826 shape=sha1-ofs cp=true r=3 mode=2 cpu=10767 wall=6485 B=16369680 N=5238
+    ma826_test.go:87: MA826 shape=sha1-ofs cp=true r=4 mode=0 cpu=12644 wall=7201 B=16449696 N=5622
+    ma826_test.go:87: MA826 shape=sha1-ofs cp=true r=4 mode=1 cpu=1282 wall=1280 B=943272 N=4071
+    ma826_test.go:87: MA826 shape=sha1-ofs cp=true r=4 mode=2 cpu=10962 wall=6927 B=16369920 N=5240
+    ma826_test.go:87: MA826 shape=sha1-ofs cp=true r=4 mode=3 cpu=1239 wall=1237 B=863400 N=3688
+    ma826_test.go:87: MA826 shape=sha1-ofs cp=true r=5 mode=1 cpu=1198 wall=1195 B=943272 N=4071
+    ma826_test.go:87: MA826 shape=sha1-ofs cp=true r=5 mode=2 cpu=9873 wall=6555 B=16369664 N=5238
+    ma826_test.go:87: MA826 shape=sha1-ofs cp=true r=5 mode=3 cpu=1228 wall=1225 B=863400 N=3688
+    ma826_test.go:87: MA826 shape=sha1-ofs cp=true r=5 mode=0 cpu=10342 wall=6702 B=16449552 N=5621
+    ma826_test.go:87: MA826 shape=sha1-ofs cp=true r=6 mode=2 cpu=9253 wall=6406 B=16407344 N=5240
+    ma826_test.go:87: MA826 shape=sha1-ofs cp=true r=6 mode=3 cpu=2289 wall=1762 B=863400 N=3688
+    ma826_test.go:87: MA826 shape=sha1-ofs cp=true r=6 mode=0 cpu=7718 wall=5081 B=16449568 N=5621
+    ma826_test.go:87: MA826 shape=sha1-ofs cp=true r=6 mode=1 cpu=1520 wall=1517 B=943272 N=4071
+=== RUN   TestMA826ParseAndResolveRealPacks/sha1-ref
+    ma826_test.go:41: PACK sha1-ref entries=12 stored=1929 ofs=0 ref=2
+    ma826_test.go:87: MA826 shape=sha1-ref cp=true r=0 mode=0 cpu=8628 wall=5908 B=16451232 N=5686
+    ma826_test.go:87: MA826 shape=sha1-ref cp=true r=0 mode=1 cpu=1237 wall=1234 B=944808 N=4135
+    ma826_test.go:87: MA826 shape=sha1-ref cp=true r=0 mode=2 cpu=8087 wall=5296 B=16371248 N=5302
+    ma826_test.go:87: MA826 shape=sha1-ref cp=true r=0 mode=3 cpu=1551 wall=1575 B=864936 N=3752
+    ma826_test.go:87: MA826 shape=sha1-ref cp=true r=1 mode=1 cpu=1620 wall=1618 B=944808 N=4135
+    ma826_test.go:87: MA826 shape=sha1-ref cp=true r=1 mode=2 cpu=10968 wall=7699 B=16408864 N=5304
+    ma826_test.go:87: MA826 shape=sha1-ref cp=true r=1 mode=3 cpu=1214 wall=1212 B=864936 N=3752
+    ma826_test.go:87: MA826 shape=sha1-ref cp=true r=1 mode=0 cpu=9419 wall=6917 B=16451120 N=5685
+    ma826_test.go:87: MA826 shape=sha1-ref cp=true r=2 mode=2 cpu=9822 wall=7101 B=16446544 N=5306
+    ma826_test.go:87: MA826 shape=sha1-ref cp=true r=2 mode=3 cpu=1129 wall=1126 B=864936 N=3752
+    ma826_test.go:87: MA826 shape=sha1-ref cp=true r=2 mode=0 cpu=8756 wall=5850 B=16451216 N=5686
+    ma826_test.go:87: MA826 shape=sha1-ref cp=true r=2 mode=1 cpu=1228 wall=1225 B=944808 N=4135
+    ma826_test.go:87: MA826 shape=sha1-ref cp=true r=3 mode=3 cpu=1137 wall=1133 B=864936 N=3752
+    ma826_test.go:87: MA826 shape=sha1-ref cp=true r=3 mode=0 cpu=8553 wall=5544 B=16451104 N=5685
+    ma826_test.go:87: MA826 shape=sha1-ref cp=true r=3 mode=1 cpu=1129 wall=1127 B=944808 N=4135
+    ma826_test.go:87: MA826 shape=sha1-ref cp=true r=3 mode=2 cpu=7716 wall=5167 B=16371248 N=5302
+    ma826_test.go:87: MA826 shape=sha1-ref cp=true r=4 mode=0 cpu=7163 wall=4732 B=16451184 N=5685
+    ma826_test.go:87: MA826 shape=sha1-ref cp=true r=4 mode=1 cpu=1129 wall=1126 B=944808 N=4135
+    ma826_test.go:87: MA826 shape=sha1-ref cp=true r=4 mode=2 cpu=7707 wall=5020 B=16371232 N=5302
+    ma826_test.go:87: MA826 shape=sha1-ref cp=true r=4 mode=3 cpu=2441 wall=1787 B=864936 N=3752
+    ma826_test.go:87: MA826 shape=sha1-ref cp=true r=5 mode=1 cpu=1568 wall=1565 B=944808 N=4135
+    ma826_test.go:87: MA826 shape=sha1-ref cp=true r=5 mode=2 cpu=7586 wall=5009 B=16371264 N=5302
+    ma826_test.go:87: MA826 shape=sha1-ref cp=true r=5 mode=3 cpu=1834 wall=1368 B=864936 N=3752
+    ma826_test.go:87: MA826 shape=sha1-ref cp=true r=5 mode=0 cpu=7423 wall=4988 B=16451120 N=5685
+    ma826_test.go:87: MA826 shape=sha1-ref cp=true r=6 mode=2 cpu=8026 wall=5215 B=16371264 N=5302
+    ma826_test.go:87: MA826 shape=sha1-ref cp=true r=6 mode=3 cpu=1218 wall=1215 B=864936 N=3752
+    ma826_test.go:87: MA826 shape=sha1-ref cp=true r=6 mode=0 cpu=7731 wall=5102 B=16451136 N=5685
+    ma826_test.go:87: MA826 shape=sha1-ref cp=true r=6 mode=1 cpu=1178 wall=1175 B=944808 N=4135
+=== RUN   TestMA826ParseAndResolveRealPacks/sha256-ofs
+    ma826_test.go:41: PACK sha256-ofs entries=12 stored=2084 ofs=2 ref=0
+    ma826_test.go:87: MA826 shape=sha256-ofs cp=true r=0 mode=0 cpu=8250 wall=5550 B=16467760 N=5621
+    ma826_test.go:87: MA826 shape=sha256-ofs cp=true r=0 mode=1 cpu=1410 wall=1407 B=961448 N=4071
+    ma826_test.go:87: MA826 shape=sha256-ofs cp=true r=0 mode=2 cpu=9613 wall=7017 B=16379896 N=5236
+    ma826_test.go:87: MA826 shape=sha256-ofs cp=true r=0 mode=3 cpu=1453 wall=1450 B=873944 N=3689
+    ma826_test.go:87: MA826 shape=sha256-ofs cp=true r=1 mode=1 cpu=2125 wall=1541 B=961448 N=4071
+    ma826_test.go:87: MA826 shape=sha256-ofs cp=true r=1 mode=2 cpu=9313 wall=6400 B=16380240 N=5238
+    ma826_test.go:87: MA826 shape=sha256-ofs cp=true r=1 mode=3 cpu=2298 wall=1863 B=873896 N=3688
+    ma826_test.go:87: MA826 shape=sha256-ofs cp=true r=1 mode=0 cpu=7509 wall=4868 B=16467760 N=5621
+    ma826_test.go:87: MA826 shape=sha256-ofs cp=true r=2 mode=2 cpu=9270 wall=6033 B=16380176 N=5238
+    ma826_test.go:87: MA826 shape=sha256-ofs cp=true r=2 mode=3 cpu=1383 wall=1380 B=873896 N=3688
+    ma826_test.go:87: MA826 shape=sha256-ofs cp=true r=2 mode=0 cpu=10606 wall=6684 B=16468064 N=5624
+    ma826_test.go:87: MA826 shape=sha256-ofs cp=true r=2 mode=1 cpu=1430 wall=1428 B=961496 N=4072
+    ma826_test.go:87: MA826 shape=sha256-ofs cp=true r=3 mode=3 cpu=1258 wall=1255 B=873896 N=3688
+    ma826_test.go:87: MA826 shape=sha256-ofs cp=true r=3 mode=0 cpu=11161 wall=7073 B=16472624 N=5622
+    ma826_test.go:87: MA826 shape=sha256-ofs cp=true r=3 mode=1 cpu=1373 wall=1370 B=961448 N=4071
+    ma826_test.go:87: MA826 shape=sha256-ofs cp=true r=3 mode=2 cpu=10226 wall=6533 B=16380208 N=5238
+    ma826_test.go:87: MA826 shape=sha256-ofs cp=true r=4 mode=0 cpu=10435 wall=6573 B=16467952 N=5623
+    ma826_test.go:87: MA826 shape=sha256-ofs cp=true r=4 mode=1 cpu=2437 wall=1898 B=961448 N=4071
+    ma826_test.go:87: MA826 shape=sha256-ofs cp=true r=4 mode=2 cpu=11477 wall=7411 B=16380176 N=5238
+    ma826_test.go:87: MA826 shape=sha256-ofs cp=true r=4 mode=3 cpu=2426 wall=1874 B=873896 N=3688
+    ma826_test.go:87: MA826 shape=sha256-ofs cp=true r=5 mode=1 cpu=1363 wall=1361 B=961448 N=4071
+    ma826_test.go:87: MA826 shape=sha256-ofs cp=true r=5 mode=2 cpu=10511 wall=6570 B=16380192 N=5238
+    ma826_test.go:87: MA826 shape=sha256-ofs cp=true r=5 mode=3 cpu=1254 wall=1251 B=873896 N=3688
+    ma826_test.go:87: MA826 shape=sha256-ofs cp=true r=5 mode=0 cpu=10449 wall=6795 B=16468096 N=5624
+    ma826_test.go:87: MA826 shape=sha256-ofs cp=true r=6 mode=2 cpu=10480 wall=7107 B=16379928 N=5236
+    ma826_test.go:87: MA826 shape=sha256-ofs cp=true r=6 mode=3 cpu=1283 wall=1280 B=873896 N=3688
+    ma826_test.go:87: MA826 shape=sha256-ofs cp=true r=6 mode=0 cpu=10446 wall=5956 B=16472640 N=5622
+    ma826_test.go:87: MA826 shape=sha256-ofs cp=true r=6 mode=1 cpu=1953 wall=1397 B=961448 N=4071
+=== RUN   TestMA826ParseAndResolveRealPacks/sha256-ref
+    ma826_test.go:41: PACK sha256-ref entries=12 stored=2144 ofs=0 ref=2
+    ma826_test.go:87: MA826 shape=sha256-ref cp=true r=0 mode=0 cpu=10990 wall=6412 B=16474672 N=5686
+    ma826_test.go:87: MA826 shape=sha256-ref cp=true r=0 mode=1 cpu=2032 wall=1382 B=963640 N=4136
+    ma826_test.go:87: MA826 shape=sha256-ref cp=true r=0 mode=2 cpu=9585 wall=6038 B=16382272 N=5302
+    ma826_test.go:87: MA826 shape=sha256-ref cp=true r=0 mode=3 cpu=1238 wall=1235 B=875944 N=3752
+    ma826_test.go:87: MA826 shape=sha256-ref cp=true r=1 mode=1 cpu=1226 wall=1223 B=963496 N=4135
+    ma826_test.go:87: MA826 shape=sha256-ref cp=true r=1 mode=2 cpu=8482 wall=5583 B=16382240 N=5302
+    ma826_test.go:87: MA826 shape=sha256-ref cp=true r=1 mode=3 cpu=1214 wall=1212 B=875944 N=3752
+    ma826_test.go:87: MA826 shape=sha256-ref cp=true r=1 mode=0 cpu=7555 wall=5045 B=16469808 N=5685
+    ma826_test.go:87: MA826 shape=sha256-ref cp=true r=2 mode=2 cpu=7945 wall=5197 B=16382224 N=5302
+    ma826_test.go:87: MA826 shape=sha256-ref cp=true r=2 mode=3 cpu=1304 wall=1302 B=875944 N=3752
+    ma826_test.go:87: MA826 shape=sha256-ref cp=true r=2 mode=0 cpu=9439 wall=5999 B=16469824 N=5685
+    ma826_test.go:87: MA826 shape=sha256-ref cp=true r=2 mode=1 cpu=3423 wall=2540 B=963496 N=4135
+    ma826_test.go:87: MA826 shape=sha256-ref cp=true r=3 mode=3 cpu=1409 wall=1235 B=875944 N=3752
+    ma826_test.go:87: MA826 shape=sha256-ref cp=true r=3 mode=0 cpu=7483 wall=4817 B=16469776 N=5685
+    ma826_test.go:87: MA826 shape=sha256-ref cp=true r=3 mode=1 cpu=1413 wall=1410 B=963496 N=4135
+    ma826_test.go:87: MA826 shape=sha256-ref cp=true r=3 mode=2 cpu=7552 wall=5001 B=16420032 N=5306
+    ma826_test.go:87: MA826 shape=sha256-ref cp=true r=4 mode=0 cpu=6827 wall=4607 B=16474672 N=5686
+    ma826_test.go:87: MA826 shape=sha256-ref cp=true r=4 mode=1 cpu=1210 wall=1208 B=963496 N=4135
+    ma826_test.go:87: MA826 shape=sha256-ref cp=true r=4 mode=2 cpu=9075 wall=6234 B=16419856 N=5304
+    ma826_test.go:87: MA826 shape=sha256-ref cp=true r=4 mode=3 cpu=1209 wall=1207 B=875944 N=3752
+    ma826_test.go:87: MA826 shape=sha256-ref cp=true r=5 mode=1 cpu=1278 wall=1275 B=963496 N=4135
+    ma826_test.go:87: MA826 shape=sha256-ref cp=true r=5 mode=2 cpu=8778 wall=5924 B=16382368 N=5303
+    ma826_test.go:87: MA826 shape=sha256-ref cp=true r=5 mode=3 cpu=1314 wall=1312 B=875944 N=3752
+    ma826_test.go:87: MA826 shape=sha256-ref cp=true r=5 mode=0 cpu=7946 wall=5099 B=16469936 N=5686
+    ma826_test.go:87: MA826 shape=sha256-ref cp=true r=6 mode=2 cpu=7625 wall=5133 B=16420080 N=5306
+    ma826_test.go:87: MA826 shape=sha256-ref cp=true r=6 mode=3 cpu=1186 wall=1184 B=875944 N=3752
+    ma826_test.go:87: MA826 shape=sha256-ref cp=true r=6 mode=0 cpu=7593 wall=4911 B=16474672 N=5686
+    ma826_test.go:87: MA826 shape=sha256-ref cp=true r=6 mode=1 cpu=1477 wall=1475 B=963496 N=4135
+=== RUN   TestMA826ParseAndResolveRealPacks/git-ofs
+    ma826_test.go:41: PACK git-ofs entries=1024 stored=436765 ofs=960 ref=0
+    ma826_test.go:87: MA826 shape=git-ofs cp=true r=0 mode=0 cpu=79950 wall=56065 B=109046400 N=30710
+    ma826_test.go:87: MA826 shape=git-ofs cp=true r=0 mode=1 cpu=69555 wall=56590 B=26353632 N=22476
+    ma826_test.go:87: MA826 shape=git-ofs cp=true r=0 mode=2 cpu=568450 wall=413749 B=107309680 N=28674
+    ma826_test.go:87: MA826 shape=git-ofs cp=true r=0 mode=3 cpu=62251 wall=53128 B=24570448 N=20438
+    ma826_test.go:87: MA826 shape=git-ofs cp=true r=1 mode=1 cpu=56404 wall=46153 B=26489424 N=22489
+    ma826_test.go:87: MA826 shape=git-ofs cp=true r=1 mode=2 cpu=90659 wall=67547 B=107196016 N=28665
+    ma826_test.go:87: MA826 shape=git-ofs cp=true r=1 mode=3 cpu=50998 wall=39922 B=24414856 N=20432
+    ma826_test.go:87: MA826 shape=git-ofs cp=true r=1 mode=0 cpu=108134 wall=80202 B=109052016 N=30717
+    ma826_test.go:87: MA826 shape=git-ofs cp=true r=2 mode=2 cpu=103960 wall=79069 B=107195528 N=28662
+    ma826_test.go:87: MA826 shape=git-ofs cp=true r=2 mode=3 cpu=54744 wall=43748 B=24649592 N=20453
+    ma826_test.go:87: MA826 shape=git-ofs cp=true r=2 mode=0 cpu=95521 wall=74062 B=109023032 N=30712
+    ma826_test.go:87: MA826 shape=git-ofs cp=true r=2 mode=1 cpu=47333 wall=37627 B=26444648 N=22489
+    ma826_test.go:87: MA826 shape=git-ofs cp=true r=3 mode=3 cpu=42253 wall=34454 B=24415224 N=20435
+    ma826_test.go:87: MA826 shape=git-ofs cp=true r=3 mode=0 cpu=92696 wall=67413 B=109029008 N=30724
+    ma826_test.go:87: MA826 shape=git-ofs cp=true r=3 mode=1 cpu=53966 wall=43346 B=26353408 N=22474
+    ma826_test.go:87: MA826 shape=git-ofs cp=true r=3 mode=2 cpu=92265 wall=67128 B=107160920 N=28685
+    ma826_test.go:87: MA826 shape=git-ofs cp=true r=4 mode=0 cpu=79933 wall=56797 B=109030264 N=30694
+    ma826_test.go:87: MA826 shape=git-ofs cp=true r=4 mode=1 cpu=49746 wall=40188 B=26489264 N=22487
+    ma826_test.go:87: MA826 shape=git-ofs cp=true r=4 mode=2 cpu=78845 wall=56637 B=107233120 N=28663
+    ma826_test.go:87: MA826 shape=git-ofs cp=true r=4 mode=3 cpu=42075 wall=34589 B=24492464 N=20434
+    ma826_test.go:87: MA826 shape=git-ofs cp=true r=5 mode=1 cpu=46652 wall=38625 B=26489688 N=22491
+    ma826_test.go:87: MA826 shape=git-ofs cp=true r=5 mode=2 cpu=80369 wall=57006 B=107157984 N=28658
+    ma826_test.go:87: MA826 shape=git-ofs cp=true r=5 mode=3 cpu=46328 wall=38337 B=24258184 N=20416
+    ma826_test.go:87: MA826 shape=git-ofs cp=true r=5 mode=0 cpu=79365 wall=56290 B=109040360 N=30698
+    ma826_test.go:87: MA826 shape=git-ofs cp=true r=6 mode=2 cpu=84089 wall=59605 B=107156616 N=28648
+    ma826_test.go:87: MA826 shape=git-ofs cp=true r=6 mode=3 cpu=42516 wall=34724 B=24492584 N=20434
+    ma826_test.go:87: MA826 shape=git-ofs cp=true r=6 mode=0 cpu=88164 wall=61455 B=109025320 N=30693
+    ma826_test.go:87: MA826 shape=git-ofs cp=true r=6 mode=1 cpu=51133 wall=39587 B=26217152 N=22457
+=== RUN   TestMA826ParseAndResolveRealPacks/git-ref
+    ma826_test.go:41: PACK git-ref entries=1024 stored=454033 ofs=0 ref=960
+    ma826_test.go:87: MA826 shape=git-ref cp=true r=0 mode=0 cpu=96400 wall=64781 B=109057496 N=32604
+    ma826_test.go:87: MA826 shape=git-ref cp=true r=0 mode=1 cpu=51109 wall=38442 B=26355200 N=24387
+    ma826_test.go:87: MA826 shape=git-ref cp=true r=0 mode=2 cpu=90142 wall=62837 B=107204704 N=30576
+    ma826_test.go:87: MA826 shape=git-ref cp=true r=0 mode=3 cpu=41891 wall=34300 B=24461800 N=22348
+    ma826_test.go:87: MA826 shape=git-ref cp=true r=1 mode=1 cpu=46598 wall=37350 B=26400496 N=24392
+    ma826_test.go:87: MA826 shape=git-ref cp=true r=1 mode=2 cpu=81178 wall=57673 B=107167352 N=30575
+    ma826_test.go:87: MA826 shape=git-ref cp=true r=1 mode=3 cpu=50939 wall=42609 B=24383408 N=22340
+    ma826_test.go:87: MA826 shape=git-ref cp=true r=1 mode=0 cpu=96184 wall=68928 B=109078368 N=32620
+    ma826_test.go:87: MA826 shape=git-ref cp=true r=2 mode=2 cpu=612015 wall=471983 B=107357520 N=30599
+    ma826_test.go:87: MA826 shape=git-ref cp=true r=2 mode=3 cpu=65862 wall=54360 B=24618216 N=22362
+    ma826_test.go:87: MA826 shape=git-ref cp=true r=2 mode=0 cpu=98831 wall=75194 B=109078528 N=32623
+    ma826_test.go:87: MA826 shape=git-ref cp=true r=2 mode=1 cpu=66685 wall=51845 B=26402456 N=24409
+    ma826_test.go:87: MA826 shape=git-ref cp=true r=3 mode=3 cpu=59936 wall=43123 B=24385352 N=22357
+    ma826_test.go:87: MA826 shape=git-ref cp=true r=3 mode=0 cpu=100038 wall=70937 B=109078640 N=32623
+    ma826_test.go:87: MA826 shape=git-ref cp=true r=3 mode=1 cpu=54737 wall=44853 B=26491704 N=24405
+    ma826_test.go:87: MA826 shape=git-ref cp=true r=3 mode=2 cpu=91333 wall=65618 B=107168160 N=30581
+    ma826_test.go:87: MA826 shape=git-ref cp=true r=4 mode=0 cpu=106179 wall=80153 B=109078216 N=32618
+    ma826_test.go:87: MA826 shape=git-ref cp=true r=4 mode=1 cpu=61191 wall=46838 B=26401000 N=24396
+    ma826_test.go:87: MA826 shape=git-ref cp=true r=4 mode=2 cpu=121575 wall=86360 B=107092040 N=30570
+    ma826_test.go:87: MA826 shape=git-ref cp=true r=4 mode=3 cpu=50579 wall=41407 B=24540008 N=22355
+    ma826_test.go:87: MA826 shape=git-ref cp=true r=5 mode=1 cpu=55014 wall=44065 B=26355584 N=24390
+    ma826_test.go:87: MA826 shape=git-ref cp=true r=5 mode=2 cpu=85643 wall=60916 B=107280256 N=30581
+    ma826_test.go:87: MA826 shape=git-ref cp=true r=5 mode=3 cpu=60662 wall=47535 B=24305312 N=22334
+    ma826_test.go:87: MA826 shape=git-ref cp=true r=5 mode=0 cpu=106781 wall=73856 B=109086160 N=32647
+    ma826_test.go:87: MA826 shape=git-ref cp=true r=6 mode=2 cpu=100645 wall=73230 B=107281664 N=30594
+    ma826_test.go:87: MA826 shape=git-ref cp=true r=6 mode=3 cpu=60709 wall=47895 B=24540560 N=22360
+    ma826_test.go:87: MA826 shape=git-ref cp=true r=6 mode=0 cpu=104893 wall=70294 B=109068216 N=32614
+    ma826_test.go:87: MA826 shape=git-ref cp=true r=6 mode=1 cpu=51522 wall=39573 B=26400576 N=24392
+=== RUN   TestMA826ParseAndResolveRealPacks/libarchive-ofs
+    ma826_test.go:41: PACK libarchive-ofs entries=1024 stored=326343 ofs=962 ref=0
+    ma826_test.go:87: MA826 shape=libarchive-ofs cp=true r=0 mode=0 cpu=77253 wall=54558 B=105261368 N=30720
+    ma826_test.go:87: MA826 shape=libarchive-ofs cp=true r=0 mode=1 cpu=40559 wall=32506 B=22533960 N=22493
+    ma826_test.go:87: MA826 shape=libarchive-ofs cp=true r=0 mode=2 cpu=70092 wall=49619 B=103782680 N=28677
+    ma826_test.go:87: MA826 shape=libarchive-ofs cp=true r=0 mode=3 cpu=37232 wall=30173 B=20924520 N=20449
+    ma826_test.go:87: MA826 shape=libarchive-ofs cp=true r=1 mode=1 cpu=40577 wall=31952 B=22578680 N=22493
+    ma826_test.go:87: MA826 shape=libarchive-ofs cp=true r=1 mode=2 cpu=76786 wall=53624 B=103670960 N=28681
+    ma826_test.go:87: MA826 shape=libarchive-ofs cp=true r=1 mode=3 cpu=35264 wall=28685 B=20923368 N=20438
+    ma826_test.go:87: MA826 shape=libarchive-ofs cp=true r=1 mode=0 cpu=72901 wall=52582 B=105236008 N=30708
+    ma826_test.go:87: MA826 shape=libarchive-ofs cp=true r=2 mode=2 cpu=73135 wall=52426 B=103820376 N=28678
+    ma826_test.go:87: MA826 shape=libarchive-ofs cp=true r=2 mode=3 cpu=37890 wall=30429 B=21001592 N=20444
+    ma826_test.go:87: MA826 shape=libarchive-ofs cp=true r=2 mode=0 cpu=89915 wall=65459 B=105265488 N=30717
+    ma826_test.go:87: MA826 shape=libarchive-ofs cp=true r=2 mode=1 cpu=45216 wall=34055 B=22578768 N=22494
+    ma826_test.go:87: MA826 shape=libarchive-ofs cp=true r=3 mode=3 cpu=39576 wall=31936 B=21001624 N=20445
+    ma826_test.go:87: MA826 shape=libarchive-ofs cp=true r=3 mode=0 cpu=86836 wall=61406 B=105246664 N=30717
+    ma826_test.go:87: MA826 shape=libarchive-ofs cp=true r=3 mode=1 cpu=42875 wall=32721 B=22532984 N=22485
+    ma826_test.go:87: MA826 shape=libarchive-ofs cp=true r=3 mode=2 cpu=297830 wall=216680 B=103896384 N=28688
+    ma826_test.go:87: MA826 shape=libarchive-ofs cp=true r=4 mode=0 cpu=185286 wall=132233 B=105251272 N=30715
+    ma826_test.go:87: MA826 shape=libarchive-ofs cp=true r=4 mode=1 cpu=57564 wall=48271 B=22578392 N=22490
+    ma826_test.go:87: MA826 shape=libarchive-ofs cp=true r=4 mode=2 cpu=83218 wall=58681 B=103593856 N=28662
+    ma826_test.go:87: MA826 shape=libarchive-ofs cp=true r=4 mode=3 cpu=53947 wall=44661 B=21001528 N=20444
+    ma826_test.go:87: MA826 shape=libarchive-ofs cp=true r=5 mode=1 cpu=52136 wall=41672 B=22578112 N=22488
+    ma826_test.go:87: MA826 shape=libarchive-ofs cp=true r=5 mode=2 cpu=86812 wall=61535 B=103669888 N=28672
+    ma826_test.go:87: MA826 shape=libarchive-ofs cp=true r=5 mode=3 cpu=78180 wall=66342 B=21001464 N=20444
+    ma826_test.go:87: MA826 shape=libarchive-ofs cp=true r=5 mode=0 cpu=99410 wall=63712 B=105237320 N=30719
+    ma826_test.go:87: MA826 shape=libarchive-ofs cp=true r=6 mode=2 cpu=82171 wall=56832 B=103706976 N=28670
+    ma826_test.go:87: MA826 shape=libarchive-ofs cp=true r=6 mode=3 cpu=38272 wall=29383 B=20923960 N=20443
+    ma826_test.go:87: MA826 shape=libarchive-ofs cp=true r=6 mode=0 cpu=85834 wall=57919 B=105242176 N=30719
+    ma826_test.go:87: MA826 shape=libarchive-ofs cp=true r=6 mode=1 cpu=44696 wall=34682 B=22532688 N=22483
+=== RUN   TestMA826ParseAndResolveRealPacks/libarchive-ref
+    ma826_test.go:41: PACK libarchive-ref entries=1024 stored=343672 ofs=0 ref=962
+    ma826_test.go:87: MA826 shape=libarchive-ref cp=true r=0 mode=0 cpu=93838 wall=63544 B=105299232 N=32633
+    ma826_test.go:87: MA826 shape=libarchive-ref cp=true r=0 mode=1 cpu=44273 wall=33112 B=22627240 N=24414
+    ma826_test.go:87: MA826 shape=libarchive-ref cp=true r=0 mode=2 cpu=86590 wall=59530 B=103717752 N=30588
+    ma826_test.go:87: MA826 shape=libarchive-ref cp=true r=0 mode=3 cpu=39000 wall=30965 B=21206072 N=22376
+    ma826_test.go:87: MA826 shape=libarchive-ref cp=true r=1 mode=1 cpu=40459 wall=33379 B=22627352 N=24416
+    ma826_test.go:87: MA826 shape=libarchive-ref cp=true r=1 mode=2 cpu=69917 wall=50310 B=103718376 N=30592
+    ma826_test.go:87: MA826 shape=libarchive-ref cp=true r=1 mode=3 cpu=43862 wall=35156 B=21050376 N=22368
+    ma826_test.go:87: MA826 shape=libarchive-ref cp=true r=1 mode=0 cpu=89251 wall=60926 B=105319328 N=32641
+    ma826_test.go:87: MA826 shape=libarchive-ref cp=true r=2 mode=2 cpu=79248 wall=55481 B=103869136 N=30602
+    ma826_test.go:87: MA826 shape=libarchive-ref cp=true r=2 mode=3 cpu=41007 wall=32918 B=21284976 N=22388
+    ma826_test.go:87: MA826 shape=libarchive-ref cp=true r=2 mode=0 cpu=78413 wall=53791 B=105324272 N=32642
+    ma826_test.go:87: MA826 shape=libarchive-ref cp=true r=2 mode=1 cpu=38753 wall=30546 B=22581840 N=24409
+    ma826_test.go:87: MA826 shape=libarchive-ref cp=true r=3 mode=3 cpu=36198 wall=28802 B=21128872 N=22378
+    ma826_test.go:87: MA826 shape=libarchive-ref cp=true r=3 mode=0 cpu=77691 wall=55715 B=105318528 N=32637
+    ma826_test.go:87: MA826 shape=libarchive-ref cp=true r=3 mode=1 cpu=43748 wall=34321 B=22581616 N=24407
+    ma826_test.go:87: MA826 shape=libarchive-ref cp=true r=3 mode=2 cpu=77710 wall=56439 B=103755816 N=30594
+    ma826_test.go:87: MA826 shape=libarchive-ref cp=true r=4 mode=0 cpu=72820 wall=52250 B=105319328 N=32641
+    ma826_test.go:87: MA826 shape=libarchive-ref cp=true r=4 mode=1 cpu=44498 wall=35774 B=22581808 N=24409
+    ma826_test.go:87: MA826 shape=libarchive-ref cp=true r=4 mode=2 cpu=83841 wall=60406 B=103981336 N=30602
+    ma826_test.go:87: MA826 shape=libarchive-ref cp=true r=4 mode=3 cpu=41474 wall=32708 B=20972032 N=22360
+    ma826_test.go:87: MA826 shape=libarchive-ref cp=true r=5 mode=1 cpu=39629 wall=32124 B=22627272 N=24414
+    ma826_test.go:87: MA826 shape=libarchive-ref cp=true r=5 mode=2 cpu=71490 wall=50818 B=103793680 N=30598
+    ma826_test.go:87: MA826 shape=libarchive-ref cp=true r=5 mode=3 cpu=40540 wall=32507 B=20972064 N=22361
+    ma826_test.go:87: MA826 shape=libarchive-ref cp=true r=5 mode=0 cpu=73175 wall=51616 B=105319504 N=32643
+    ma826_test.go:87: MA826 shape=libarchive-ref cp=true r=6 mode=2 cpu=71353 wall=52105 B=104019640 N=30610
+    ma826_test.go:87: MA826 shape=libarchive-ref cp=true r=6 mode=3 cpu=36266 wall=29143 B=21050744 N=22372
+    ma826_test.go:87: MA826 shape=libarchive-ref cp=true r=6 mode=0 cpu=421392 wall=318592 B=105326072 N=32656
+    ma826_test.go:87: MA826 shape=libarchive-ref cp=true r=6 mode=1 cpu=139358 wall=105011 B=22582224 N=24411
+--- PASS: TestMA826ParseAndResolveRealPacks (8.43s)
+    --- PASS: TestMA826ParseAndResolveRealPacks/sha1-ofs (0.14s)
+    --- PASS: TestMA826ParseAndResolveRealPacks/sha1-ref (0.11s)
+    --- PASS: TestMA826ParseAndResolveRealPacks/sha256-ofs (0.13s)
+    --- PASS: TestMA826ParseAndResolveRealPacks/sha256-ref (0.11s)
+    --- PASS: TestMA826ParseAndResolveRealPacks/git-ofs (2.05s)
+    --- PASS: TestMA826ParseAndResolveRealPacks/git-ref (2.24s)
+    --- PASS: TestMA826ParseAndResolveRealPacks/libarchive-ofs (1.80s)
+    --- PASS: TestMA826ParseAndResolveRealPacks/libarchive-ref (1.84s)
+PASS

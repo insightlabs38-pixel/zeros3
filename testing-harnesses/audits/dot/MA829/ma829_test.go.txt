@@ -1,0 +1,52 @@
+package main
+
+import (
+ "bytes"
+ "compress/zlib"
+ "hash/crc32"
+ "os"
+ "reflect"
+ "sync"
+ "testing"
+)
+func TestMA829GitInflaterExactExtents(t *testing.T){
+ many:=[][]byte{bytes.Repeat([]byte("first native fixture"),128),bytes.Repeat([]byte("second stream, no dictionary"),219),{},[]byte("tail")}
+ var wire [][]byte
+ var packed []byte
+ for _,p:=range many{
+  var b bytes.Buffer
+  w:=zlib.NewWriter(&b);_,e:=w.Write(p);mustOK(t,e);mustOK(t,w.Close())
+  wire=append(wire,b.Bytes());packed=append(packed,b.Bytes()...)
+ }
+ r:=bytes.NewReader(packed)
+ z:=new(repGTzreader)
+ var off int64
+ for i,p:=range many{
+  var dst bytes.Buffer
+  z.reset(r,off,int64(len(packed)),0)
+  n,e:=repGTinflateZlibFrom(z,int64(len(p)),&dst);mustOK(t,e)
+  if n!=int64(len(wire[i]))||z.pos()!=off+n||z.crcSum()!=crc32.ChecksumIEEE(wire[i])||!bytes.Equal(p,dst.Bytes()){t.Fatal("reused decoder changed valid stream or consumed too far")}
+  off+=n
+ }
+}
+func TestMA829GitConcurrentNormalReplay(t *testing.T){
+ type expected struct{name string; src []byte; algo repGTAlgo; entries []repGTEntry}
+ var refs []expected
+ for _,cfg:=range []struct{name string; algo repGTAlgo}{{"git-ofs",repGTSHA1},{"libarchive-ref",repGTSHA1},{"sha256-ofs",repGTSHA256},{"sha256-ref",repGTSHA256}}{
+  b,e:=os.ReadFile("testing-harnesses/z3/gitz3/testdata/"+cfg.name+".pack");mustOK(t,e)
+  p,e:=repGTParsePackAt(bytes.NewReader(b),int64(len(b)),cfg.algo,repGTDefaultLimits());mustOK(t,e)
+  _,e=p.Resolve();mustOK(t,e)
+  refs=append(refs,expected{cfg.name,b,cfg.algo,p.Entries})
+ }
+ var wg sync.WaitGroup
+ for id:=range 4{wg.Add(1);go func(){
+  defer wg.Done()
+  for rep:=range 3{
+   f:=refs[(id+rep)%len(refs)]
+   p,e:=repGTParsePackAt(bytes.NewReader(f.src),int64(len(f.src)),f.algo,repGTDefaultLimits())
+   if e!=nil{t.Errorf("%s parse: %v",f.name,e);return}
+   if _,e=p.Resolve();e!=nil||!reflect.DeepEqual(f.entries,p.Entries){t.Errorf("%s concurrent metadata: %v",f.name,e);return}
+  }
+ }()}
+ wg.Wait()
+}

@@ -1,0 +1,158 @@
+=== RUN   TestMA825SeekResidentAndCuts
+=== RUN   TestMA825SeekResidentAndCuts/text.l19.zst
+    ma825_test.go:66: RESIDENT text.l19.zst segs=6 restarts=8:0 vectorBytes=448:384
+    ma825_test.go:135: MA825 shape=text.l19.zst cp=false r=0 mode=0 cpu=13714 wall=9182 B=28432752 N=781
+    ma825_test.go:135: MA825 shape=text.l19.zst cp=false r=0 mode=1 cpu=23003 wall=15437 B=28432288 N=779
+    ma825_test.go:135: MA825 shape=text.l19.zst cp=false r=1 mode=1 cpu=18722 wall=14450 B=28432304 N=779
+    ma825_test.go:135: MA825 shape=text.l19.zst cp=false r=1 mode=0 cpu=14129 wall=8928 B=28432768 N=780
+    ma825_test.go:135: MA825 shape=text.l19.zst cp=false r=2 mode=0 cpu=18736 wall=11629 B=28432288 N=779
+    ma825_test.go:135: MA825 shape=text.l19.zst cp=false r=2 mode=1 cpu=14534 wall=9497 B=28432256 N=779
+    ma825_test.go:135: MA825 shape=text.l19.zst cp=false r=3 mode=1 cpu=13974 wall=9735 B=28432304 N=779
+    ma825_test.go:135: MA825 shape=text.l19.zst cp=false r=3 mode=0 cpu=13660 wall=8826 B=28161952 N=778
+    ma825_test.go:135: MA825 shape=text.l19.zst cp=false r=4 mode=0 cpu=14336 wall=9269 B=28432256 N=779
+    ma825_test.go:135: MA825 shape=text.l19.zst cp=false r=4 mode=1 cpu=13609 wall=9041 B=28432304 N=779
+    ma825_test.go:135: MA825 shape=text.l19.zst cp=false r=5 mode=1 cpu=10985 wall=7951 B=28432304 N=779
+    ma825_test.go:135: MA825 shape=text.l19.zst cp=false r=5 mode=0 cpu=10099 wall=7219 B=28432256 N=779
+    ma825_test.go:135: MA825 shape=text.l19.zst cp=false r=6 mode=0 cpu=9767 wall=6901 B=28432304 N=779
+    ma825_test.go:135: MA825 shape=text.l19.zst cp=false r=6 mode=1 cpu=14943 wall=10009 B=28432256 N=779
+    ma825_test.go:135: MA825 shape=text.l19.zst cp=true r=0 mode=0 cpu=164 wall=163 B=373280 N=885
+    ma825_test.go:135: MA825 shape=text.l19.zst cp=true r=0 mode=1 cpu=624 wall=322 B=102200 N=864
+    ma825_test.go:135: MA825 shape=text.l19.zst cp=true r=1 mode=1 cpu=446 wall=268 B=372800 N=869
+    ma825_test.go:135: MA825 shape=text.l19.zst cp=true r=1 mode=0 cpu=141 wall=138 B=102680 N=880
+    ma825_test.go:135: MA825 shape=text.l19.zst cp=true r=2 mode=0 cpu=123 wall=122 B=102680 N=880
+    ma825_test.go:135: MA825 shape=text.l19.zst cp=true r=2 mode=1 cpu=122 wall=121 B=102248 N=865
+    ma825_test.go:135: MA825 shape=text.l19.zst cp=true r=3 mode=1 cpu=212 wall=209 B=372800 N=869
+    ma825_test.go:135: MA825 shape=text.l19.zst cp=true r=3 mode=0 cpu=140 wall=138 B=373280 N=885
+    ma825_test.go:135: MA825 shape=text.l19.zst cp=true r=4 mode=0 cpu=165 wall=163 B=373280 N=885
+    ma825_test.go:135: MA825 shape=text.l19.zst cp=true r=4 mode=1 cpu=139 wall=136 B=372800 N=869
+    ma825_test.go:135: MA825 shape=text.l19.zst cp=true r=5 mode=1 cpu=144 wall=142 B=372800 N=869
+    ma825_test.go:135: MA825 shape=text.l19.zst cp=true r=5 mode=0 cpu=135 wall=133 B=373280 N=885
+    ma825_test.go:135: MA825 shape=text.l19.zst cp=true r=6 mode=0 cpu=136 wall=134 B=373280 N=885
+    ma825_test.go:135: MA825 shape=text.l19.zst cp=true r=6 mode=1 cpu=141 wall=140 B=372800 N=869
+=== RUN   TestMA825SeekResidentAndCuts/reach.l3.zst
+    ma825_test.go:66: RESIDENT reach.l3.zst segs=33 restarts=32:0 vectorBytes=3328:3072
+    ma825_test.go:135: MA825 shape=reach.l3.zst cp=false r=0 mode=0 cpu=59308 wall=48905 B=115482464 N=1216
+    ma825_test.go:135: MA825 shape=reach.l3.zst cp=false r=0 mode=1 cpu=64757 wall=53321 B=115482448 N=1216
+    ma825_test.go:135: MA825 shape=reach.l3.zst cp=false r=1 mode=1 cpu=68974 wall=57766 B=115752784 N=1217
+    ma825_test.go:135: MA825 shape=reach.l3.zst cp=false r=1 mode=0 cpu=53647 wall=46508 B=115482448 N=1216
+    ma825_test.go:135: MA825 shape=reach.l3.zst cp=false r=2 mode=0 cpu=60898 wall=50540 B=115482928 N=1217
+    ma825_test.go:135: MA825 shape=reach.l3.zst cp=false r=2 mode=1 cpu=68512 wall=53951 B=115482928 N=1217
+    ma825_test.go:135: MA825 shape=reach.l3.zst cp=false r=3 mode=1 cpu=59311 wall=50919 B=115752784 N=1217
+    ma825_test.go:135: MA825 shape=reach.l3.zst cp=false r=3 mode=0 cpu=106538 wall=73875 B=115482448 N=1216
+    ma825_test.go:135: MA825 shape=reach.l3.zst cp=false r=4 mode=0 cpu=175405 wall=108460 B=115752896 N=1218
+    ma825_test.go:135: MA825 shape=reach.l3.zst cp=false r=4 mode=1 cpu=521796 wall=487389 B=115482560 N=1217
+    ma825_test.go:135: MA825 shape=reach.l3.zst cp=false r=5 mode=1 cpu=66260 wall=60085 B=115482448 N=1216
+    ma825_test.go:135: MA825 shape=reach.l3.zst cp=false r=5 mode=0 cpu=78828 wall=71083 B=115482448 N=1216
+    ma825_test.go:135: MA825 shape=reach.l3.zst cp=false r=6 mode=0 cpu=73296 wall=60979 B=115482200 N=1214
+    ma825_test.go:135: MA825 shape=reach.l3.zst cp=false r=6 mode=1 cpu=61340 wall=56052 B=115482448 N=1216
+    ma825_test.go:135: MA825 shape=reach.l3.zst cp=true r=0 mode=0 cpu=1724 wall=1353 B=1130304 N=4153
+    ma825_test.go:135: MA825 shape=reach.l3.zst cp=true r=0 mode=1 cpu=1391 wall=1071 B=857688 N=4124
+    ma825_test.go:135: MA825 shape=reach.l3.zst cp=true r=1 mode=1 cpu=1844 wall=1475 B=1128288 N=4129
+    ma825_test.go:135: MA825 shape=reach.l3.zst cp=true r=1 mode=0 cpu=1481 wall=1120 B=1130304 N=4153
+    ma825_test.go:135: MA825 shape=reach.l3.zst cp=true r=2 mode=0 cpu=1314 wall=1058 B=1130304 N=4153
+    ma825_test.go:135: MA825 shape=reach.l3.zst cp=true r=2 mode=1 cpu=1402 wall=1090 B=857688 N=4124
+    ma825_test.go:135: MA825 shape=reach.l3.zst cp=true r=3 mode=1 cpu=1298 wall=1096 B=1128288 N=4129
+    ma825_test.go:135: MA825 shape=reach.l3.zst cp=true r=3 mode=0 cpu=1499 wall=1085 B=1130304 N=4153
+    ma825_test.go:135: MA825 shape=reach.l3.zst cp=true r=4 mode=0 cpu=1678 wall=1290 B=859704 N=4148
+    ma825_test.go:135: MA825 shape=reach.l3.zst cp=true r=4 mode=1 cpu=2630 wall=1555 B=1128288 N=4129
+    ma825_test.go:135: MA825 shape=reach.l3.zst cp=true r=5 mode=1 cpu=1568 wall=1236 B=1128288 N=4129
+    ma825_test.go:135: MA825 shape=reach.l3.zst cp=true r=5 mode=0 cpu=2206 wall=1048 B=859704 N=4148
+    ma825_test.go:135: MA825 shape=reach.l3.zst cp=true r=6 mode=0 cpu=1511 wall=1174 B=859704 N=4148
+    ma825_test.go:135: MA825 shape=reach.l3.zst cp=true r=6 mode=1 cpu=1316 wall=1141 B=857688 N=4124
+=== RUN   TestMA825SeekResidentAndCuts/libarchive-source.l3.zst
+    ma825_test.go:66: RESIDENT libarchive-source.l3.zst segs=279 restarts=512:0 vectorBytes=28672:24576
+    ma825_test.go:135: MA825 shape=libarchive-source.l3.zst cp=false r=0 mode=0 cpu=49784 wall=40095 B=113372416 N=2840
+    ma825_test.go:135: MA825 shape=libarchive-source.l3.zst cp=false r=0 mode=1 cpu=47275 wall=38733 B=113372632 N=2839
+    ma825_test.go:135: MA825 shape=libarchive-source.l3.zst cp=false r=1 mode=1 cpu=48920 wall=41585 B=113372152 N=2838
+    ma825_test.go:135: MA825 shape=libarchive-source.l3.zst cp=false r=1 mode=0 cpu=48125 wall=41726 B=113372152 N=2838
+    ma825_test.go:135: MA825 shape=libarchive-source.l3.zst cp=false r=2 mode=0 cpu=51044 wall=46045 B=113642488 N=2839
+    ma825_test.go:135: MA825 shape=libarchive-source.l3.zst cp=false r=2 mode=1 cpu=59216 wall=49412 B=113642488 N=2839
+    ma825_test.go:135: MA825 shape=libarchive-source.l3.zst cp=false r=3 mode=1 cpu=51734 wall=43683 B=113372152 N=2838
+    ma825_test.go:135: MA825 shape=libarchive-source.l3.zst cp=false r=3 mode=0 cpu=154291 wall=97959 B=113372152 N=2838
+    ma825_test.go:135: MA825 shape=libarchive-source.l3.zst cp=false r=4 mode=0 cpu=69711 wall=57372 B=113372632 N=2839
+    ma825_test.go:135: MA825 shape=libarchive-source.l3.zst cp=false r=4 mode=1 cpu=47215 wall=41267 B=113372152 N=2838
+    ma825_test.go:135: MA825 shape=libarchive-source.l3.zst cp=false r=5 mode=1 cpu=48078 wall=41800 B=113642488 N=2839
+    ma825_test.go:135: MA825 shape=libarchive-source.l3.zst cp=false r=5 mode=0 cpu=50345 wall=42938 B=113642488 N=2839
+    ma825_test.go:135: MA825 shape=libarchive-source.l3.zst cp=false r=6 mode=0 cpu=90839 wall=66584 B=113642968 N=2840
+    ma825_test.go:135: MA825 shape=libarchive-source.l3.zst cp=false r=6 mode=1 cpu=386892 wall=347548 B=113642504 N=2839
+    ma825_test.go:135: MA825 shape=libarchive-source.l3.zst cp=true r=0 mode=0 cpu=12516 wall=11277 B=8125160 N=36107
+    ma825_test.go:135: MA825 shape=libarchive-source.l3.zst cp=true r=0 mode=1 cpu=13263 wall=10499 B=8092424 N=36067
+    ma825_test.go:135: MA825 shape=libarchive-source.l3.zst cp=true r=1 mode=1 cpu=14109 wall=11134 B=8092424 N=36067
+    ma825_test.go:135: MA825 shape=libarchive-source.l3.zst cp=true r=1 mode=0 cpu=11913 wall=10030 B=8125160 N=36107
+    ma825_test.go:135: MA825 shape=libarchive-source.l3.zst cp=true r=2 mode=0 cpu=11895 wall=10113 B=7854576 N=36102
+    ma825_test.go:135: MA825 shape=libarchive-source.l3.zst cp=true r=2 mode=1 cpu=11477 wall=10116 B=7821840 N=36063
+    ma825_test.go:135: MA825 shape=libarchive-source.l3.zst cp=true r=3 mode=1 cpu=12202 wall=10180 B=8092424 N=36067
+    ma825_test.go:135: MA825 shape=libarchive-source.l3.zst cp=true r=3 mode=0 cpu=12730 wall=10795 B=7854576 N=36103
+    ma825_test.go:135: MA825 shape=libarchive-source.l3.zst cp=true r=4 mode=0 cpu=12635 wall=10755 B=7854576 N=36102
+    ma825_test.go:135: MA825 shape=libarchive-source.l3.zst cp=true r=4 mode=1 cpu=12465 wall=10868 B=7821824 N=36062
+    ma825_test.go:135: MA825 shape=libarchive-source.l3.zst cp=true r=5 mode=1 cpu=11948 wall=10974 B=7821840 N=36062
+    ma825_test.go:135: MA825 shape=libarchive-source.l3.zst cp=true r=5 mode=0 cpu=10828 wall=9789 B=7854576 N=36103
+    ma825_test.go:135: MA825 shape=libarchive-source.l3.zst cp=true r=6 mode=0 cpu=10782 wall=9683 B=7854576 N=36103
+    ma825_test.go:135: MA825 shape=libarchive-source.l3.zst cp=true r=6 mode=1 cpu=10808 wall=9623 B=8092424 N=36067
+=== RUN   TestMA825SeekResidentAndCuts/git-source.l3.zst
+    ma825_test.go:66: RESIDENT git-source.l3.zst segs=505 restarts=512:0 vectorBytes=28672:24576
+    ma825_test.go:135: MA825 shape=git-source.l3.zst cp=false r=0 mode=0 cpu=445897 wall=411906 B=124810192 N=4335
+    ma825_test.go:135: MA825 shape=git-source.l3.zst cp=false r=0 mode=1 cpu=63112 wall=56243 B=124810192 N=4335
+    ma825_test.go:135: MA825 shape=git-source.l3.zst cp=false r=1 mode=1 cpu=64204 wall=56440 B=124810192 N=4335
+    ma825_test.go:135: MA825 shape=git-source.l3.zst cp=false r=1 mode=0 cpu=65131 wall=59113 B=124810192 N=4335
+    ma825_test.go:135: MA825 shape=git-source.l3.zst cp=false r=2 mode=0 cpu=65970 wall=60133 B=124810208 N=4335
+    ma825_test.go:135: MA825 shape=git-source.l3.zst cp=false r=2 mode=1 cpu=58978 wall=55879 B=124810672 N=4336
+    ma825_test.go:135: MA825 shape=git-source.l3.zst cp=false r=3 mode=1 cpu=63357 wall=56494 B=125080528 N=4336
+    ma825_test.go:135: MA825 shape=git-source.l3.zst cp=false r=3 mode=0 cpu=68125 wall=61149 B=125080528 N=4336
+    ma825_test.go:135: MA825 shape=git-source.l3.zst cp=false r=4 mode=0 cpu=59911 wall=55493 B=124810672 N=4336
+    ma825_test.go:135: MA825 shape=git-source.l3.zst cp=false r=4 mode=1 cpu=63917 wall=57120 B=125080528 N=4336
+    ma825_test.go:135: MA825 shape=git-source.l3.zst cp=false r=5 mode=1 cpu=66676 wall=61186 B=125080528 N=4336
+    ma825_test.go:135: MA825 shape=git-source.l3.zst cp=false r=5 mode=0 cpu=137571 wall=91190 B=125350880 N=4337
+    ma825_test.go:135: MA825 shape=git-source.l3.zst cp=false r=6 mode=0 cpu=66447 wall=60804 B=125080528 N=4336
+    ma825_test.go:135: MA825 shape=git-source.l3.zst cp=false r=6 mode=1 cpu=63759 wall=56682 B=124810208 N=4335
+    ma825_test.go:135: MA825 shape=git-source.l3.zst cp=true r=0 mode=0 cpu=32004 wall=28972 B=21678304 N=76661
+    ma825_test.go:135: MA825 shape=git-source.l3.zst cp=true r=0 mode=1 cpu=30299 wall=26168 B=21916152 N=76625
+    ma825_test.go:135: MA825 shape=git-source.l3.zst cp=true r=1 mode=1 cpu=30788 wall=26623 B=21916152 N=76625
+    ma825_test.go:135: MA825 shape=git-source.l3.zst cp=true r=1 mode=0 cpu=29432 wall=26412 B=21678304 N=76660
+    ma825_test.go:135: MA825 shape=git-source.l3.zst cp=true r=2 mode=0 cpu=27361 wall=25243 B=21949152 N=76669
+    ma825_test.go:135: MA825 shape=git-source.l3.zst cp=true r=2 mode=1 cpu=27880 wall=25666 B=21645816 N=76624
+    ma825_test.go:135: MA825 shape=git-source.l3.zst cp=true r=3 mode=1 cpu=29060 wall=26755 B=21645568 N=76620
+    ma825_test.go:135: MA825 shape=git-source.l3.zst cp=true r=3 mode=0 cpu=28931 wall=26628 B=21949136 N=76669
+    ma825_test.go:135: MA825 shape=git-source.l3.zst cp=true r=4 mode=0 cpu=27373 wall=25328 B=21678288 N=76660
+    ma825_test.go:135: MA825 shape=git-source.l3.zst cp=true r=4 mode=1 cpu=28298 wall=26079 B=21645816 N=76624
+    ma825_test.go:135: MA825 shape=git-source.l3.zst cp=true r=5 mode=1 cpu=28420 wall=26182 B=21645816 N=76624
+    ma825_test.go:135: MA825 shape=git-source.l3.zst cp=true r=5 mode=0 cpu=29020 wall=26823 B=21949152 N=76669
+    ma825_test.go:135: MA825 shape=git-source.l3.zst cp=true r=6 mode=0 cpu=27967 wall=25596 B=21678552 N=76664
+    ma825_test.go:135: MA825 shape=git-source.l3.zst cp=true r=6 mode=1 cpu=29725 wall=27409 B=21645568 N=76620
+=== RUN   TestMA825SeekResidentAndCuts/zeros3-source.l3.zst
+    ma825_test.go:66: RESIDENT zeros3-source.l3.zst segs=5754 restarts=7168:0 vectorBytes=376832:319488
+    ma825_test.go:135: MA825 shape=zeros3-source.l3.zst cp=false r=0 mode=0 cpu=17003 wall=14133 B=94520064 N=1885
+    ma825_test.go:135: MA825 shape=zeros3-source.l3.zst cp=false r=0 mode=1 cpu=15321 wall=12760 B=94520064 N=1885
+    ma825_test.go:135: MA825 shape=zeros3-source.l3.zst cp=false r=1 mode=1 cpu=16160 wall=14339 B=94520064 N=1885
+    ma825_test.go:135: MA825 shape=zeros3-source.l3.zst cp=false r=1 mode=0 cpu=14884 wall=12268 B=94790400 N=1886
+    ma825_test.go:135: MA825 shape=zeros3-source.l3.zst cp=false r=2 mode=0 cpu=15731 wall=13288 B=94520064 N=1885
+    ma825_test.go:135: MA825 shape=zeros3-source.l3.zst cp=false r=2 mode=1 cpu=20062 wall=16645 B=94520064 N=1885
+    ma825_test.go:135: MA825 shape=zeros3-source.l3.zst cp=false r=3 mode=1 cpu=17487 wall=13693 B=94790400 N=1886
+    ma825_test.go:135: MA825 shape=zeros3-source.l3.zst cp=false r=3 mode=0 cpu=19594 wall=16093 B=94520064 N=1885
+    ma825_test.go:135: MA825 shape=zeros3-source.l3.zst cp=false r=4 mode=0 cpu=13776 wall=11690 B=94520064 N=1885
+    ma825_test.go:135: MA825 shape=zeros3-source.l3.zst cp=false r=4 mode=1 cpu=16744 wall=13168 B=94520064 N=1885
+    ma825_test.go:135: MA825 shape=zeros3-source.l3.zst cp=false r=5 mode=1 cpu=16632 wall=13286 B=94790400 N=1886
+    ma825_test.go:135: MA825 shape=zeros3-source.l3.zst cp=false r=5 mode=0 cpu=18002 wall=14738 B=94520064 N=1885
+    ma825_test.go:135: MA825 shape=zeros3-source.l3.zst cp=false r=6 mode=0 cpu=16542 wall=13114 B=94790400 N=1886
+    ma825_test.go:135: MA825 shape=zeros3-source.l3.zst cp=false r=6 mode=1 cpu=18174 wall=14177 B=94520064 N=1885
+    ma825_test.go:135: MA825 shape=zeros3-source.l3.zst cp=true r=0 mode=0 cpu=85015 wall=83606 B=73708464 N=291907
+    ma825_test.go:135: MA825 shape=zeros3-source.l3.zst cp=true r=0 mode=1 cpu=81160 wall=79822 B=73236416 N=291841
+    ma825_test.go:135: MA825 shape=zeros3-source.l3.zst cp=true r=1 mode=1 cpu=79069 wall=77833 B=73236680 N=291843
+    ma825_test.go:135: MA825 shape=zeros3-source.l3.zst cp=true r=1 mode=0 cpu=92540 wall=89202 B=73979048 N=291911
+    ma825_test.go:135: MA825 shape=zeros3-source.l3.zst cp=true r=2 mode=0 cpu=89132 wall=87837 B=73708448 N=291906
+    ma825_test.go:135: MA825 shape=zeros3-source.l3.zst cp=true r=2 mode=1 cpu=87105 wall=85334 B=72966080 N=291838
+    ma825_test.go:135: MA825 shape=zeros3-source.l3.zst cp=true r=3 mode=1 cpu=79680 wall=78407 B=73236680 N=291843
+    ma825_test.go:135: MA825 shape=zeros3-source.l3.zst cp=true r=3 mode=0 cpu=83119 wall=80568 B=73708448 N=291906
+    ma825_test.go:135: MA825 shape=zeros3-source.l3.zst cp=true r=4 mode=0 cpu=81280 wall=79678 B=73979048 N=291911
+    ma825_test.go:135: MA825 shape=zeros3-source.l3.zst cp=true r=4 mode=1 cpu=79877 wall=78576 B=73236680 N=291843
+    ma825_test.go:135: MA825 shape=zeros3-source.l3.zst cp=true r=5 mode=1 cpu=79781 wall=78505 B=72966080 N=291838
+    ma825_test.go:135: MA825 shape=zeros3-source.l3.zst cp=true r=5 mode=0 cpu=279805 wall=273026 B=73979048 N=291911
+    ma825_test.go:135: MA825 shape=zeros3-source.l3.zst cp=true r=6 mode=0 cpu=109338 wall=107295 B=73708960 N=291914
+    ma825_test.go:135: MA825 shape=zeros3-source.l3.zst cp=true r=6 mode=1 cpu=82293 wall=81075 B=72966080 N=291838
+--- PASS: TestMA825SeekResidentAndCuts (35.38s)
+    --- PASS: TestMA825SeekResidentAndCuts/text.l19.zst (0.23s)
+    --- PASS: TestMA825SeekResidentAndCuts/reach.l3.zst (1.96s)
+    --- PASS: TestMA825SeekResidentAndCuts/libarchive-source.l3.zst (4.11s)
+    --- PASS: TestMA825SeekResidentAndCuts/git-source.l3.zst (10.32s)
+    --- PASS: TestMA825SeekResidentAndCuts/zeros3-source.l3.zst (18.75s)
+PASS

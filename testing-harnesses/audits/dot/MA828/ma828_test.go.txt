@@ -1,0 +1,26 @@
+package main
+
+import (
+ "os"
+ "sort"
+ "testing"
+)
+func TestMA828ExactRestartLowerBounds(t *testing.T){
+ for _,name:=range []string{"reach.l3.zst","reach.l19.zst","text.l19.zst","skip_concat.zst"}{
+  t.Run(name,func(t *testing.T){
+   dir:="testing-harnesses/testdata/b2-seek/"
+   if name=="skip_concat.zst"{dir="testing-harnesses/z3/zstdz3/testdata/"}
+   data,e:=os.ReadFile(dir+name);mustOK(t,e)
+   l:=newAuthLab(t);l.put(name,data);root,_:=reachRoot(t,l,name);z:=seekOf(t,l.s,root).(*zsSeek)
+   var want []int64
+   for _,g:=range z.segs{if g.block>=0{want=append(want,g.off)}}
+   for _,g:=range z.segs{
+    for _,q:=range []int64{g.off-1,g.off,g.off+1,g.off+g.n-1,g.off+g.n}{
+     i:=sort.Search(len(want),func(i int)bool{return want[i]>=q})
+     got,ok:=z.nextRestart(q)
+     if ok!=(i<len(want)) || ok&&got!=want[i]{t.Fatalf("restart at or after %d: %d/%t",q,got,ok)}
+    }
+   }
+  })
+ }
+}

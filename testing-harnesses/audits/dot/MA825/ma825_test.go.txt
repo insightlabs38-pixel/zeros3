@@ -1,0 +1,142 @@
+package main
+
+import (
+	"bytes"
+	"os"
+	"path/filepath"
+	"reflect"
+	"runtime"
+	"sync"
+	"syscall"
+	"testing"
+	"time"
+	"unsafe"
+)
+
+func ma825CPU() int64 {
+	var u syscall.Rusage
+	if e := syscall.Getrusage(syscall.RUSAGE_SELF, &u); e != nil {
+		panic(e)
+	}
+	return (u.Utime.Sec+u.Stime.Sec)*1000000 + u.Utime.Usec + u.Stime.Usec
+}
+func TestMA825SeekResidentAndCuts(t *testing.T) {
+	for _, name := range []string{"text.l19.zst", "reach.l3.zst", "libarchive-source.l3.zst", "git-source.l3.zst", "zeros3-source.l3.zst"} {
+		t.Run(name, func(t *testing.T) {
+			ma825Mode = 0
+			var data []byte
+			for _, d := range []string{"testing-harnesses/testdata/b2-seek", os.Getenv("MA825_NATURAL")} {
+				b, e := os.ReadFile(filepath.Join(d, name))
+				if e == nil {
+					data = b
+					break
+				} else if !os.IsNotExist(e) {
+					t.Fatal(e)
+				}
+			}
+			if len(data) == 0 {
+				t.Fatal("pinned file unavailable")
+			}
+			l := newAuthLab(t)
+			l.put(name, data)
+			root, _ := reachRoot(t, l, name)
+			open := func() *zsSeek {
+				src := l.s.newRepSource(root.Descs, nil)
+				defer src.close()
+				c, e := (&repEnv{Src: src, Limits: repProdLimits}).open(root.Rep)
+				mustOK(t, e)
+				nt, s, r, e := zstdRecipeReach(c.Rep)
+				mustOK(t, e)
+				z, e := newZsSeek(c, nt, s, r)
+				mustOK(t, e)
+				return z
+			}
+			base := open()
+			ma825Mode = 1
+			alt := open()
+			wantRs := base.rs
+			br, ar := cap(base.rs), cap(alt.rs)
+			base.rs = nil
+			if len(alt.rs) != 0 || !reflect.DeepEqual(base, alt) {
+				t.Fatal("unrelated seeker state changed")
+			}
+			base.rs = wantRs
+			baseBytes := uintptr(cap(base.segs))*unsafe.Sizeof(zsSeg{}) + uintptr(br)*unsafe.Sizeof(int64(0))
+			altBytes := uintptr(cap(alt.segs))*unsafe.Sizeof(zsSeg{}) + uintptr(ar)*unsafe.Sizeof(int64(0))
+			t.Logf("RESIDENT %s segs=%d restarts=%d:%d vectorBytes=%d:%d", name, len(base.segs), br, ar, baseBytes, altBytes)
+			checkCut := func(m int, off, n int64) [][]int64 {
+				var cuts [][]int64
+				var mu sync.Mutex
+				ma825Mode = m
+				l.s.rep.rc.Store(nil)
+				ma825Cuts = func(s []int64) {
+					mu.Lock()
+					defer mu.Unlock()
+					if len(cuts) == 0 {
+						cuts = append(cuts, append([]int64(nil), s...))
+					}
+				}
+				dataOut, e := seekRead(t, l.s, root, off, n)
+				ma825Cuts = nil
+				mustOK(t, e)
+				if !bytes.Equal(dataOut, data[off:off+n]) {
+					t.Fatal("seek changed bytes")
+				}
+				return cuts
+			}
+			testedLong := false
+			if len(data) > 2<<20 {
+				for _, off := range []int64{0, 123, 8191} {
+					a, b := checkCut(0, off, 1536<<10), checkCut(1, off, 1536<<10)
+					if !reflect.DeepEqual(a, b) {
+						t.Fatalf("long range cut differs: %v / %v", a, b)
+					}
+					testedLong = testedLong || len(a) > 0 && len(a[0]) > 2
+				}
+				if !testedLong {
+					t.Fatal("no parallel cut in long controls")
+				}
+			}
+			for _, cold := range []bool{false, true} {
+				for r := range 7 {
+					for j := range 2 {
+						mo := (r + j) % 2
+						ma825Mode = mo
+						l.s.rep.rc.Store(nil)
+						if !cold {
+							b, e := seekRead(t, l.s, root, 0, min(4096, int64(len(data))))
+							mustOK(t, e)
+							_ = b
+						}
+						runtime.GC()
+						var a, b runtime.MemStats
+						runtime.ReadMemStats(&a)
+						w, c := time.Now(), ma825CPU()
+						if cold {
+							for range 4 {
+								z := open()
+								if len(z.segs) != len(base.segs) {
+									t.Fatal("seeker size")
+								}
+							}
+						} else {
+							for step := range 3 {
+								off := int64(step) * int64(len(data)) / 3
+								n := min(4096, int64(len(data))-off)
+								got, e := seekRead(t, l.s, root, off, n)
+								mustOK(t, e)
+								if !bytes.Equal(got, data[off:off+n]) {
+									t.Fatal("timed bytes")
+								}
+							}
+						}
+						wall, cpu := time.Since(w), ma825CPU()-c
+						runtime.ReadMemStats(&b)
+						t.Logf("MA825 shape=%s cp=%t r=%d mode=%d cpu=%d wall=%d B=%d N=%d", name, cold, r, mo, cpu, wall.Microseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs)
+					}
+				}
+			}
+			ma825Mode = 0
+		})
+	}
+}
