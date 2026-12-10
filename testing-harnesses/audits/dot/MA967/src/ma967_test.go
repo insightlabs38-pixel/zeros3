@@ -60,7 +60,7 @@ func TestMA967SQLiteRange(t *testing.T) {
 				off, n int
 			}{
 				{"one-page", f.ps*117 + 45, 271}, {"node-crossing", f.ps*sqliteFanout - 14, 341},
-				{"spread-4k", f.ps*257 + 451, 4096}, {"wide-64k", f.ps*2001 + 721, 64 << 10},
+				{"spread-4k", f.ps*257 + 451, 4096}, {"wide-64k", min(2001, (len(data)-(64<<10)-721)/f.ps)*f.ps + 721, 64 << 10},
 			} {
 				for round := range 4 {
 					for j := range modes {
