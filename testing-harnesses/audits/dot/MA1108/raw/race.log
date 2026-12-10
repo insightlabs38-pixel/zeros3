@@ -1,0 +1,28 @@
+=== RUN   TestMA1108SSTSignedPrepared
+    ma1108_test.go:135: keys=1 r=0 m=0 hit=0 miss=0 reject=0 no_cache=0 n=0 charge=0 total=822196 cpu=522449000 ns=488020172 alloc=108586696
+    ma1108_test.go:135: keys=3 r=0 m=0 hit=0 miss=0 reject=0 no_cache=0 n=0 charge=0 total=1686868 cpu=478458000 ns=445916173 alloc=94687800
+    ma1108_test.go:135: keys=1 r=0 m=1 hit=35 miss=1 reject=0 no_cache=0 n=1 charge=1590016 total=2412212 cpu=106814000 ns=97944024 alloc=28929904
+    ma1108_test.go:135: keys=3 r=0 m=1 hit=33 miss=3 reject=0 no_cache=0 n=3 charge=3201400 total=4888268 cpu=217846000 ns=203479354 alloc=43075640
+    ma1108_test.go:135: keys=1 r=0 m=2 hit=35 miss=1 reject=0 no_cache=0 n=1 charge=1721104 total=2543300 cpu=88249000 ns=79761705 alloc=27774072
+    ma1108_test.go:135: keys=3 r=0 m=2 hit=33 miss=3 reject=0 no_cache=0 n=3 charge=3464792 total=5151660 cpu=200166000 ns=185940420 alloc=41310216
+    ma1108_test.go:135: keys=1 r=0 m=0 hit=0 miss=0 reject=0 no_cache=0 n=0 charge=0 total=822196 cpu=1055637000 ns=1005638697 alloc=107639568
+    ma1108_test.go:135: keys=3 r=0 m=0 hit=0 miss=0 reject=0 no_cache=0 n=0 charge=0 total=1686868 cpu=460794000 ns=424389026 alloc=95247104
+    ma1108_test.go:135: keys=1 r=1 m=2 hit=35 miss=1 reject=0 no_cache=0 n=1 charge=1721104 total=2543300 cpu=83171000 ns=75752341 alloc=27112344
+    ma1108_test.go:135: keys=3 r=1 m=2 hit=33 miss=3 reject=0 no_cache=0 n=3 charge=3464792 total=5151660 cpu=173944000 ns=163098661 alloc=38254768
+    ma1108_test.go:135: keys=1 r=1 m=0 hit=0 miss=0 reject=0 no_cache=0 n=0 charge=0 total=822196 cpu=522365000 ns=484090764 alloc=109366936
+    ma1108_test.go:135: keys=3 r=1 m=0 hit=0 miss=0 reject=0 no_cache=0 n=0 charge=0 total=1686868 cpu=1084085000 ns=1007801977 alloc=93927760
+    ma1108_test.go:135: keys=1 r=1 m=1 hit=35 miss=1 reject=0 no_cache=0 n=1 charge=1590016 total=2412212 cpu=114233000 ns=106709175 alloc=28818224
+    ma1108_test.go:135: keys=3 r=1 m=1 hit=33 miss=3 reject=0 no_cache=0 n=3 charge=3201400 total=4888268 cpu=223226000 ns=207143289 alloc=47005224
+    ma1108_test.go:135: keys=1 r=1 m=0 hit=0 miss=0 reject=0 no_cache=0 n=0 charge=0 total=822196 cpu=538014000 ns=501306797 alloc=108350344
+    ma1108_test.go:135: keys=3 r=1 m=0 hit=0 miss=0 reject=0 no_cache=0 n=0 charge=0 total=1686868 cpu=527066000 ns=490062917 alloc=95615232
+    ma1108_test.go:135: keys=1 r=2 m=0 hit=0 miss=0 reject=0 no_cache=0 n=0 charge=0 total=822196 cpu=1049996000 ns=981292378 alloc=107790552
+    ma1108_test.go:135: keys=3 r=2 m=0 hit=0 miss=0 reject=0 no_cache=0 n=0 charge=0 total=1686868 cpu=493432000 ns=459479355 alloc=96764896
+    ma1108_test.go:135: keys=1 r=2 m=2 hit=35 miss=1 reject=0 no_cache=0 n=1 charge=1721104 total=2543300 cpu=85011000 ns=78003656 alloc=27418496
+    ma1108_test.go:135: keys=3 r=2 m=2 hit=33 miss=3 reject=0 no_cache=0 n=3 charge=3464792 total=5151660 cpu=191699000 ns=180982332 alloc=42397936
+    ma1108_test.go:135: keys=1 r=2 m=1 hit=35 miss=1 reject=0 no_cache=0 n=1 charge=1590016 total=2412212 cpu=104640000 ns=93659797 alloc=30686344
+    ma1108_test.go:135: keys=3 r=2 m=1 hit=33 miss=3 reject=0 no_cache=0 n=3 charge=3201400 total=4888268 cpu=214118000 ns=198288823 alloc=44924176
+    ma1108_test.go:135: keys=1 r=2 m=0 hit=0 miss=0 reject=0 no_cache=0 n=0 charge=0 total=822196 cpu=507302000 ns=470748236 alloc=109819168
+    ma1108_test.go:135: keys=3 r=2 m=0 hit=0 miss=0 reject=0 no_cache=0 n=0 charge=0 total=1686868 cpu=892573000 ns=844980034 alloc=92541872
+--- PASS: TestMA1108SSTSignedPrepared (14.83s)
+PASS
+ok  	zeros3	15.885s

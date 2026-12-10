@@ -1,0 +1,52 @@
+=== RUN   TestLR416SSTTypedHotRanges
+    lr416_test.go:65: file=wide_plain.sst blocks=8192 groups=2065 wire=199310 dense_bytes=131088 sparse32=4096 sparse64=2048
+    lr416_test.go:152: file=wide_plain.sst r=0 m=2 ranges=36 ns=31112885 cpu=36684000 alloc=55327120
+    lr416_test.go:152: file=wide_plain.sst r=0 m=3 ranges=36 ns=31567509 cpu=36883000 alloc=52667600
+    lr416_test.go:152: file=wide_plain.sst r=0 m=4 ranges=36 ns=26205100 cpu=30856000 alloc=52667568
+    lr416_test.go:152: file=wide_plain.sst r=0 m=5 ranges=36 ns=27005974 cpu=29636000 alloc=52667320
+    lr416_test.go:152: file=wide_plain.sst r=0 m=2 ranges=36 ns=24797979 cpu=28292000 alloc=55592128
+    lr416_test.go:152: file=wide_plain.sst r=1 m=5 ranges=36 ns=26893835 cpu=30874000 alloc=52667320
+    lr416_test.go:152: file=wide_plain.sst r=1 m=2 ranges=36 ns=27110210 cpu=31642000 alloc=55321840
+    lr416_test.go:152: file=wide_plain.sst r=1 m=4 ranges=36 ns=25927547 cpu=30050000 alloc=52667584
+    lr416_test.go:152: file=wide_plain.sst r=1 m=2 ranges=36 ns=27241263 cpu=31416000 alloc=55321776
+    lr416_test.go:152: file=wide_plain.sst r=1 m=3 ranges=36 ns=25136548 cpu=28876000 alloc=52938480
+    lr416_test.go:152: file=wide_plain.sst r=2 m=2 ranges=36 ns=25176467 cpu=28083000 alloc=55321512
+    lr416_test.go:152: file=wide_plain.sst r=2 m=4 ranges=36 ns=24668590 cpu=28005000 alloc=52667600
+    lr416_test.go:152: file=wide_plain.sst r=2 m=3 ranges=36 ns=23750989 cpu=26339000 alloc=52667320
+    lr416_test.go:152: file=wide_plain.sst r=2 m=5 ranges=36 ns=24181317 cpu=28004000 alloc=52667584
+    lr416_test.go:152: file=wide_plain.sst r=2 m=2 ranges=36 ns=26706553 cpu=31386000 alloc=55321808
+    lr416_test.go:65: file=wide_snappy.sst blocks=8192 groups=2065 wire=207502 dense_bytes=131088 sparse32=4096 sparse64=2048
+    lr416_test.go:152: file=wide_snappy.sst r=0 m=2 ranges=36 ns=29873321 cpu=33941000 alloc=57097440
+    lr416_test.go:152: file=wide_snappy.sst r=0 m=3 ranges=36 ns=28445454 cpu=31695000 alloc=54167520
+    lr416_test.go:152: file=wide_snappy.sst r=0 m=4 ranges=36 ns=30570484 cpu=35989000 alloc=54167904
+    lr416_test.go:152: file=wide_snappy.sst r=0 m=5 ranges=36 ns=28232538 cpu=32293000 alloc=54167520
+    lr416_test.go:152: file=wide_snappy.sst r=0 m=2 ranges=36 ns=27584609 cpu=31400000 alloc=56822200
+    lr416_test.go:152: file=wide_snappy.sst r=1 m=5 ranges=36 ns=28683668 cpu=33027000 alloc=54167624
+    lr416_test.go:152: file=wide_snappy.sst r=1 m=2 ranges=36 ns=26683253 cpu=30080000 alloc=56821992
+    lr416_test.go:152: file=wide_snappy.sst r=1 m=4 ranges=36 ns=26236287 cpu=29498000 alloc=54167536
+    lr416_test.go:152: file=wide_snappy.sst r=1 m=2 ranges=36 ns=26456563 cpu=30941000 alloc=56821832
+    lr416_test.go:152: file=wide_snappy.sst r=1 m=3 ranges=36 ns=25759219 cpu=29885000 alloc=54167608
+    lr416_test.go:152: file=wide_snappy.sst r=2 m=2 ranges=36 ns=28574428 cpu=32304000 alloc=56822008
+    lr416_test.go:152: file=wide_snappy.sst r=2 m=4 ranges=36 ns=23971731 cpu=26980000 alloc=54167608
+    lr416_test.go:152: file=wide_snappy.sst r=2 m=3 ranges=36 ns=25444632 cpu=28341000 alloc=54167184
+    lr416_test.go:152: file=wide_snappy.sst r=2 m=5 ranges=36 ns=26731906 cpu=30733000 alloc=54167912
+    lr416_test.go:152: file=wide_snappy.sst r=2 m=2 ranges=36 ns=26223788 cpu=30318000 alloc=56821832
+    lr416_test.go:65: file=rocksdb_lz4hc_small.sst blocks=75 groups=16 wire=2299 dense_bytes=1216 sparse32=48 sparse64=32
+    lr416_test.go:152: file=rocksdb_lz4hc_small.sst r=0 m=2 ranges=36 ns=7598947 cpu=8022000 alloc=4569560
+    lr416_test.go:152: file=rocksdb_lz4hc_small.sst r=0 m=3 ranges=36 ns=7977906 cpu=8468000 alloc=4138680
+    lr416_test.go:152: file=rocksdb_lz4hc_small.sst r=0 m=4 ranges=36 ns=7698216 cpu=8307000 alloc=4139888
+    lr416_test.go:152: file=rocksdb_lz4hc_small.sst r=0 m=5 ranges=36 ns=7231103 cpu=7233000 alloc=4138680
+    lr416_test.go:152: file=rocksdb_lz4hc_small.sst r=0 m=2 ranges=36 ns=7769944 cpu=8399000 alloc=4695408
+    lr416_test.go:152: file=rocksdb_lz4hc_small.sst r=1 m=5 ranges=36 ns=7878226 cpu=7915000 alloc=4138680
+    lr416_test.go:152: file=rocksdb_lz4hc_small.sst r=1 m=2 ranges=36 ns=8486220 cpu=9213000 alloc=4162816
+    lr416_test.go:152: file=rocksdb_lz4hc_small.sst r=1 m=4 ranges=36 ns=7570394 cpu=7628000 alloc=4138680
+    lr416_test.go:152: file=rocksdb_lz4hc_small.sst r=1 m=2 ranges=36 ns=8291548 cpu=9048000 alloc=4629744
+    lr416_test.go:152: file=rocksdb_lz4hc_small.sst r=1 m=3 ranges=36 ns=7802752 cpu=7888000 alloc=4138680
+    lr416_test.go:152: file=rocksdb_lz4hc_small.sst r=2 m=2 ranges=36 ns=8471559 cpu=9319000 alloc=4162816
+    lr416_test.go:152: file=rocksdb_lz4hc_small.sst r=2 m=4 ranges=36 ns=8532750 cpu=8584000 alloc=4138680
+    lr416_test.go:152: file=rocksdb_lz4hc_small.sst r=2 m=3 ranges=36 ns=7822653 cpu=8529000 alloc=4672432
+    lr416_test.go:152: file=rocksdb_lz4hc_small.sst r=2 m=5 ranges=36 ns=9162919 cpu=9207000 alloc=4138680
+    lr416_test.go:152: file=rocksdb_lz4hc_small.sst r=2 m=2 ranges=36 ns=8305699 cpu=9013000 alloc=4162816
+--- PASS: TestLR416SSTTypedHotRanges (2.03s)
+PASS
+ok  	zeros3	2.043s
