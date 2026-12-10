@@ -1,0 +1,34 @@
+File: A.test
+Build ID: 19e2068ad6ab9b27adfbc1d359a8a70d2b66b805
+Type: cpu
+Time: 2026-12-10 06:14:45 UTC
+Duration: 3.85s, Total samples = 4.01s (104.15%)
+Showing nodes accounting for 3.94s, 98.25% of 4.01s total
+Dropped 89 nodes (cum <= 0.02s)
+Showing top 25 nodes out of 57
+      flat  flat%   sum%        cum   cum%
+     1.51s 37.66% 37.66%      1.51s 37.66%  crypto/internal/fips140/sha256.blockSHANI
+     1.28s 31.92% 69.58%      1.28s 31.92%  crypto/md5.block
+     0.35s  8.73% 78.30%      0.47s 11.72%  zeros3.df57Body
+     0.32s  7.98% 86.28%      0.32s  7.98%  zeros3.cdcScan
+     0.17s  4.24% 90.52%      0.17s  4.24%  runtime.memmove
+     0.16s  3.99% 94.51%      0.16s  3.99%  internal/runtime/syscall/linux.Syscall6
+     0.08s  2.00% 96.51%      0.11s  2.74%  math/rand/v2.(*PCG).Uint64
+     0.04s     1% 97.51%      0.04s     1%  runtime.futex
+     0.03s  0.75% 98.25%      0.03s  0.75%  math/rand/v2.(*PCG).next (inline)
+         0     0% 98.25%      0.03s  0.75%  _.goready.func1
+         0     0% 98.25%      1.51s 37.66%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0% 98.25%      1.51s 37.66%  crypto/internal/fips140/sha256.block
+         0     0% 98.25%      1.28s 31.92%  crypto/md5.(*digest).Write
+         0     0% 98.25%      0.69s 17.21%  crypto/sha256.Sum256
+         0     0% 98.25%      0.08s  2.00%  internal/poll.(*FD).Fsync
+         0     0% 98.25%      0.08s  2.00%  internal/poll.(*FD).Fsync.func1 (inline)
+         0     0% 98.25%      0.03s  0.75%  internal/poll.(*FD).Write
+         0     0% 98.25%      0.08s  2.00%  internal/poll.ignoringEINTR (inline)
+         0     0% 98.25%      0.03s  0.75%  internal/poll.ignoringEINTRIO (inline)
+         0     0% 98.25%      0.11s  2.74%  math/rand/v2.(*Rand).Uint64 (inline)
+         0     0% 98.25%      0.08s  2.00%  os.(*File).Sync
+         0     0% 98.25%      0.03s  0.75%  os.(*File).Write
+         0     0% 98.25%      0.03s  0.75%  os.(*File).write (inline)
+         0     0% 98.25%      0.04s     1%  os.ignoringEINTR
+         0     0% 98.25%      0.03s  0.75%  runtime.futexwakeup

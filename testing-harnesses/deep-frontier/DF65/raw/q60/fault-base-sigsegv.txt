@@ -1,0 +1,12 @@
+SIGSEGV: segmentation violation
+PC=0x42731d m=8 sigcode=128 addr=0x0
+
+goroutine 0 gp=0xf9dd2784f00 m=8 mp=0xf9dd2699008 [idle]:
+runtime.getGCMask(...)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/type.go:88
+runtime.(*mspan).typePointersOfUnchecked(0x0?, 0x0?)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mbitmap.go:166 +0x3d fp=0x7f7f337fdce0 sp=0x7f7f337fdcb0 pc=0x42731d
+runtime.scanObject(0xf9dd265b260?, 0xf9dd265b260)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mgcmark_greenteagc.go:1235 +0xc5 fp=0x7f7f337fdd80 sp=0x7f7f337fdce0 pc=0x439225
+runtime.gcDrain(0xf9dd265b260, 0x3)
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/runtime/mgcmark.go:1345 +0x2a6 fp=0x7f7f337fddf0 sp=0x7f7f337fdd80 pc=0x435c46

@@ -1,0 +1,11 @@
+# static, candidate e8b8ef33
+gofmt -l: []
+go vet: ok
+standalone linux/amd64: ok ELF 64-bit LSB executable, x86-64
+standalone linux/arm64: ok ELF 64-bit LSB executable, ARM aarch64
+go.mod requires: [0]
+PASS: Source map in ../zeros3.go -- all 55 entries point at their claimed lines
+PASS: Test map in ../zeros3_test.go -- all 40 entries point at their claimed lines
+ok  	zeros3	3.977s
+rgProducerSums vs 3089901d: 0 entry lines changed (only rgProducerSource regenerated)
+engine sha256: a8df57d904fc4989
