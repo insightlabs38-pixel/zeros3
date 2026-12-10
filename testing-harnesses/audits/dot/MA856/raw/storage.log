@@ -1,0 +1,30 @@
+=== RUN   TestMA856FreshGitRefOnlyAdmission
+=== RUN   TestMA856FreshGitRefOnlyAdmission/dual-width/ordinary
+    ma856_test.go:42: MA856 plan group=dual-width key=git-ref threshold=0.01 form=rep? cdc=435095 added=622406 group_cdc=1488473 group_added=1325615 group_saving=0.109413 group_members=4 group_admitted=true reason=plan only
+    ma856_test.go:42: MA856 plan group=dual-width key=git-h256-ref threshold=0.01 form=rep? cdc=427691 added=105109 group_cdc=1488473 group_added=1325615 group_saving=0.109413 group_members=4 group_admitted=true reason=plan only
+    ma856_test.go:42: MA856 plan group=dual-width key=libarchive-ref threshold=0.01 form=rep? cdc=306822 added=513232 group_cdc=1488473 group_added=1325615 group_saving=0.109413 group_members=4 group_admitted=true reason=plan only
+    ma856_test.go:42: MA856 plan group=dual-width key=libarchive-h256-ref threshold=0.01 form=rep? cdc=318865 added=84868 group_cdc=1488473 group_added=1325615 group_saving=0.109413 group_members=4 group_admitted=true reason=plan only
+    ma856_test.go:55: MA856 result group=dual-width threshold=0.01 dry=4 applied=4 rep=4 block_before=1650688 block_after=1413120 sizes_before=1628201 sizes_after=1368791
+=== RUN   TestMA856FreshGitRefOnlyAdmission/dual-width/stricter
+    ma856_test.go:42: MA856 plan group=dual-width key=git-ref threshold=0.05 form=rep? cdc=435095 added=622406 group_cdc=1488473 group_added=1325615 group_saving=0.109413 group_members=4 group_admitted=true reason=plan only
+    ma856_test.go:42: MA856 plan group=dual-width key=git-h256-ref threshold=0.05 form=rep? cdc=427691 added=105109 group_cdc=1488473 group_added=1325615 group_saving=0.109413 group_members=4 group_admitted=true reason=plan only
+    ma856_test.go:42: MA856 plan group=dual-width key=libarchive-ref threshold=0.05 form=rep? cdc=306822 added=513232 group_cdc=1488473 group_added=1325615 group_saving=0.109413 group_members=4 group_admitted=true reason=plan only
+    ma856_test.go:42: MA856 plan group=dual-width key=libarchive-h256-ref threshold=0.05 form=rep? cdc=318865 added=84868 group_cdc=1488473 group_added=1325615 group_saving=0.109413 group_members=4 group_admitted=true reason=plan only
+    ma856_test.go:55: MA856 result group=dual-width threshold=0.05 dry=4 applied=4 rep=4 block_before=1650688 block_after=1413120 sizes_before=1628201 sizes_after=1368791
+=== RUN   TestMA856FreshGitRefOnlyAdmission/natural-single-format/ordinary
+    ma856_test.go:42: MA856 plan group=natural-single-format key=natural-jq-ref threshold=0.01 form=cdc cdc=308587 added=0 group_cdc=5368809 group_added=6250092 group_saving=-0.164149 group_members=3 group_admitted=false reason=no admissible exact representation: its 3-member group priced 6250092 bytes against 5368809 (cdc), saving -0.164 below policy 0.010
+    ma856_test.go:42: MA856 plan group=natural-single-format key=natural-nginx-ref threshold=0.01 form=cdc cdc=972140 added=0 group_cdc=5368809 group_added=6250092 group_saving=-0.164149 group_members=3 group_admitted=false reason=no admissible exact representation: its 3-member group priced 6250092 bytes against 5368809 (cdc), saving -0.164 below policy 0.010
+    ma856_test.go:42: MA856 plan group=natural-single-format key=natural-curl-ref threshold=0.01 form=cdc cdc=4088082 added=0 group_cdc=5368809 group_added=6250092 group_saving=-0.164149 group_members=3 group_admitted=false reason=no admissible exact representation: its 3-member group priced 6250092 bytes against 5368809 (cdc), saving -0.164 below policy 0.010
+    ma856_test.go:55: MA856 result group=natural-single-format threshold=0.01 dry=0 applied=0 rep=0 block_before=5402624 block_after=5402624 sizes_before=5380974 sizes_after=5380974
+=== RUN   TestMA856FreshGitRefOnlyAdmission/natural-single-format/stricter
+    ma856_test.go:42: MA856 plan group=natural-single-format key=natural-jq-ref threshold=0.05 form=cdc cdc=308587 added=0 group_cdc=5368809 group_added=6250092 group_saving=-0.164149 group_members=3 group_admitted=false reason=no admissible exact representation: its 3-member group priced 6250092 bytes against 5368809 (cdc), saving -0.164 below policy 0.050
+    ma856_test.go:42: MA856 plan group=natural-single-format key=natural-nginx-ref threshold=0.05 form=cdc cdc=972140 added=0 group_cdc=5368809 group_added=6250092 group_saving=-0.164149 group_members=3 group_admitted=false reason=no admissible exact representation: its 3-member group priced 6250092 bytes against 5368809 (cdc), saving -0.164 below policy 0.050
+    ma856_test.go:42: MA856 plan group=natural-single-format key=natural-curl-ref threshold=0.05 form=cdc cdc=4088082 added=0 group_cdc=5368809 group_added=6250092 group_saving=-0.164149 group_members=3 group_admitted=false reason=no admissible exact representation: its 3-member group priced 6250092 bytes against 5368809 (cdc), saving -0.164 below policy 0.050
+    ma856_test.go:55: MA856 result group=natural-single-format threshold=0.05 dry=0 applied=0 rep=0 block_before=5402624 block_after=5402624 sizes_before=5380972 sizes_after=5380972
+--- PASS: TestMA856FreshGitRefOnlyAdmission (3.71s)
+    --- PASS: TestMA856FreshGitRefOnlyAdmission/dual-width/ordinary (1.04s)
+    --- PASS: TestMA856FreshGitRefOnlyAdmission/dual-width/stricter (0.54s)
+    --- PASS: TestMA856FreshGitRefOnlyAdmission/natural-single-format/ordinary (0.90s)
+    --- PASS: TestMA856FreshGitRefOnlyAdmission/natural-single-format/stricter (1.23s)
+PASS
+ok  	zeros3	3.721s
