@@ -1,0 +1,75 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -120017,6 +120017,11 @@
+ // ApplyResidual inverts MakeResidual.
+ func ncNumcoreApplyResidual(res ncNumcoreResidual, w int, resid, pred []byte) []byte {
+ 	out := make([]byte, len(resid))
++	ncNumcore_applyResidualInto(out, res, w, resid, pred)
++	return out
++}
++
++func ncNumcore_applyResidualInto(out []byte, res ncNumcoreResidual, w int, resid, pred []byte) {
+ 	switch w {
+ 	case 4:
+ 		for i := 0; i+4 <= len(resid); i += 4 {
+@@ -120061,7 +120066,26 @@
+ 			out[i] = byte(t)
+ 		}
+ 	}
+-	return out
++}
++
++func ncNumcore_applyKeyWidenInto(out []byte, cd ncNumcoreDType, r, p []byte) {
++	for i := 0; i < len(r)/2; i++ {
++		y := binary.LittleEndian.Uint16(p[2*i:])
++		z := binary.LittleEndian.Uint16(r[2*i:])
++		h := ncNumcore_unkey2(ncNumcore_key2(y) + ncNumcore_unzigzag2(z))
++		var b uint32
++		if cd == ncNumcoreDBF16 {
++			b = uint32(h) << 16
++		} else {
++			e := uint32(h>>10) & 31
++			if e > 0 && e < 31 {
++				b = uint32(h&0x8000)<<16 | (e+112)<<23 | uint32(h&1023)<<13
++			} else {
++				b = math.Float32bits(float32(ncNumcoreF16ToF64(uint32(h))))
++			}
++		}
++		binary.LittleEndian.PutUint32(out[4*i:], b)
++	}
+ }
+ 
+ func ncNumcore_key4(b uint32) uint32 {
+@@ -121506,12 +121530,13 @@
+ 	if b.n() != n {
+ 		return nil, ncNumcoreErrFormat7
+ 	}
++	if p == nil && b.DT == cd {
++		// This prediction borrows immutable reference bytes. Callers
++		// consume it read-only and copy any independently owned output.
++		return b.Data[:n*w], nil
++	}
+ 	out := make([]byte, n*w)
+ 	if p == nil {
+-		if b.DT == cd {
+-			copy(out, b.Data)
+-			return out, nil
+-		}
+ 		for i := 0; i < n; i++ {
+ 			ncNumcorePutLE(out, w, i, ncNumcore_idPred(cd, b, i))
+ 		}
+@@ -121642,6 +121667,14 @@
+ 					resid, err = ncNumcore_planesUnpack(payload, w, n)
+ 				}
+ 				if err == nil {
++					if wd.Narrow == 0 && len(resid) == len(dst) && len(pred) == len(dst) {
++						ncNumcore_applyResidualInto(dst, ncNumcoreRKey, w, resid, pred)
++						return nil
++					}
++					if (wd.Narrow == ncNumcoreDF16 || wd.Narrow == ncNumcoreDBF16) && w == 2 && len(resid) == n*w && len(pred) == n*w && len(dst) == n*4 {
++						ncNumcore_applyKeyWidenInto(dst, cd, resid, pred)
++						return nil
++					}
+ 					words = ncNumcoreApplyResidual(ncNumcoreRKey, w, resid, pred)
+ 				}
+ 			}

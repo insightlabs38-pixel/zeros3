@@ -1,0 +1,30 @@
+=== RUN   TestMA1066RealZN7
+    ma1066_real_test.go:119: MA1066 step=1000 win=16384 round=0 mode=1 bytes=23810647 nrc=66 alloc=277121176 encode=265429383 decode=197277454 hash=c1cfa477c38c48e9c061eed6aa1800a027890076cf94262375ab5a0203f25898
+    ma1066_real_test.go:119: MA1066 step=1000 win=65536 round=0 mode=1 bytes=23768031 nrc=33 alloc=270672944 encode=318621995 decode=511730424 hash=8ceea507436a6ab6ca13de223e02b4d43072fcb024f10646f81b6367b9293d19
+    ma1066_real_test.go:119: MA1066 step=100000 win=16384 round=0 mode=1 bytes=17756805 nrc=908 alloc=346244672 encode=431958836 decode=248077015 hash=177d176cc968cb6cc9f12140301363b87dab4aa9e2b8129b92b3b885b7c67409
+    ma1066_real_test.go:119: MA1066 step=100000 win=65536 round=0 mode=1 bytes=17713593 nrc=272 alloc=325251672 encode=375809143 decode=207648432 hash=6089bd5805666937005fc0d7357e4ba24c1c787abe93b742e1dd55fb3c1bf847
+--- PASS: TestMA1066RealZN7 (2.81s)
+=== RUN   TestMA1066NarrowWindow
+--- PASS: TestMA1066NarrowWindow (0.00s)
+=== RUN   TestAuthorityZN7ModelHistory
+    zeros3_authority_test.go:6366: containers=3 cdc=8410339 final=3116870 (0.371x)
+2026/12/10 07:20:00 zeros3: authoritative body of manifest 01a25fe5-6480-75d0-a336-f67efd602556 unreadable, trying its CDC chunk list: authority: reconstruction does not equal the object: pack: chunk a55d093e4db2c2c813a8c08672059da92587e451daa6b924e6b3d5d8bf3699bc is corrupt (content hash mismatch)
+--- PASS: TestAuthorityZN7ModelHistory (1.59s)
+=== RUN   TestAuthorityZN7LlamaCrossFormatAliases
+=== RUN   TestAuthorityZN7LlamaCrossFormatAliases/llama
+=== RUN   TestAuthorityZN7LlamaCrossFormatAliases/gptneox
+--- PASS: TestAuthorityZN7LlamaCrossFormatAliases (0.16s)
+    --- PASS: TestAuthorityZN7LlamaCrossFormatAliases/llama (0.10s)
+    --- PASS: TestAuthorityZN7LlamaCrossFormatAliases/gptneox (0.06s)
+=== RUN   TestZN7EncoderStoresNonportableWindowsAsBytes
+=== RUN   TestZN7EncoderStoresNonportableWindowsAsBytes/ordinary
+=== RUN   TestZN7EncoderStoresNonportableWindowsAsBytes/nonfinite_values
+=== RUN   TestZN7EncoderStoresNonportableWindowsAsBytes/nonfinite_imatrix
+=== RUN   TestZN7EncoderStoresNonportableWindowsAsBytes/nonfinite_derived_scale
+--- PASS: TestZN7EncoderStoresNonportableWindowsAsBytes (0.00s)
+    --- PASS: TestZN7EncoderStoresNonportableWindowsAsBytes/ordinary (0.00s)
+    --- PASS: TestZN7EncoderStoresNonportableWindowsAsBytes/nonfinite_values (0.00s)
+    --- PASS: TestZN7EncoderStoresNonportableWindowsAsBytes/nonfinite_imatrix (0.00s)
+    --- PASS: TestZN7EncoderStoresNonportableWindowsAsBytes/nonfinite_derived_scale (0.00s)
+PASS
+ok  	zeros3	4.572s

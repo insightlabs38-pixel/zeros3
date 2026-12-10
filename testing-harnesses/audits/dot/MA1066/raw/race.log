@@ -1,0 +1,14 @@
+=== RUN   TestMA1066NarrowWindow
+--- PASS: TestMA1066NarrowWindow (0.03s)
+=== RUN   TestAuthorityZN7ModelHistory
+    zeros3_authority_test.go:6366: containers=3 cdc=8410338 final=3116869 (0.371x)
+2026/12/10 07:21:27 zeros3: authoritative body of manifest 01a25fe6-811d-7741-94b8-c781e914534b unreadable, trying its CDC chunk list: authority: reconstruction does not equal the object: pack: chunk a55d093e4db2c2c813a8c08672059da92587e451daa6b924e6b3d5d8bf3699bc is corrupt (content hash mismatch)
+--- PASS: TestAuthorityZN7ModelHistory (17.79s)
+=== RUN   TestAuthorityZN7LlamaCrossFormatAliases
+=== RUN   TestAuthorityZN7LlamaCrossFormatAliases/llama
+=== RUN   TestAuthorityZN7LlamaCrossFormatAliases/gptneox
+--- PASS: TestAuthorityZN7LlamaCrossFormatAliases (0.62s)
+    --- PASS: TestAuthorityZN7LlamaCrossFormatAliases/llama (0.44s)
+    --- PASS: TestAuthorityZN7LlamaCrossFormatAliases/gptneox (0.16s)
+PASS
+ok  	zeros3	19.488s

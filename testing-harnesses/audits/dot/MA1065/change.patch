@@ -1,0 +1,87 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -119133,20 +119133,43 @@
+ 	var acc uint64
+ 	var nacc uint
+ 	lowMask := uint32(1)<<sh - 1
+-	for i := 0; i < n; i++ {
+-		v := ncNumcoreLE(words, w, i)
+-		e := (v >> sh) & (1<<eb - 1)
+-		syms[i] = uint8(e)
+-		cnt[e]++
+-		r := v&lowMask | (v>>(sh+eb))<<sh
+-		acc |= uint64(r) << nacc
+-		nacc += rawN
+-		for nacc >= 8 {
+-			raw = append(raw, byte(acc))
+-			acc >>= 8
+-			nacc -= 8
++	// Sign and mantissa bits occupy exactly one byte for BF16 and three
++	// for F32. Keep the existing accumulator for non-byte-aligned F16.
++	switch rawN {
++	case 8:
++		for i := range n {
++			v := uint32(binary.LittleEndian.Uint16(words[2*i:]))
++			e := (v >> 7) & 255
++			syms[i] = uint8(e)
++			cnt[e]++
++			raw = append(raw, byte(v&127|v>>8&128))
++		}
++	case 24:
++		for i := range n {
++			v := binary.LittleEndian.Uint32(words[4*i:])
++			e := (v >> 23) & 255
++			syms[i] = uint8(e)
++			cnt[e]++
++			raw = append(raw, byte(v), byte(v>>8), byte(v>>16&127|v>>24&128))
++		}
++	default:
++
++		for i := 0; i < n; i++ {
++			v := ncNumcoreLE(words, w, i)
++			e := (v >> sh) & (1<<eb - 1)
++			syms[i] = uint8(e)
++			cnt[e]++
++			r := v&lowMask | (v>>(sh+eb))<<sh
++			acc |= uint64(r) << nacc
++			nacc += rawN
++			for nacc >= 8 {
++				raw = append(raw, byte(acc))
++				acc >>= 8
++				nacc -= 8
++			}
+ 		}
+ 	}
++
+ 	if nacc > 0 {
+ 		raw = append(raw, byte(acc))
+ 	}
+@@ -119197,6 +119220,28 @@
+ 	}
+ 	raw := payload[pos:]
+ 	out := make([]byte, n*w)
++	if rawN == 8 {
++		for i, v := range raw {
++			e, err := dec.get(i&1, tab)
++			if err != nil {
++				return nil, err
++			}
++			binary.LittleEndian.PutUint16(out[i*2:], uint16(v&127)|uint16(e)<<7|uint16(v&128)<<8)
++		}
++		return out, nil
++	}
++	if rawN == 24 {
++		for i := range n {
++			e, err := dec.get(i&1, tab)
++			if err != nil {
++				return nil, err
++			}
++			j := 3 * i
++			v := uint32(raw[j]) | uint32(raw[j+1])<<8 | uint32(raw[j+2]&127)<<16 | uint32(raw[j+2]&128)<<24
++			binary.LittleEndian.PutUint32(out[4*i:], v|uint32(e)<<23)
++		}
++		return out, nil
++	}
+ 	lowMask := uint32(1)<<sh - 1
+ 	var bp uint64
+ 	for i := 0; i < n; i++ {

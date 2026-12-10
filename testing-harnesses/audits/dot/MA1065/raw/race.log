@@ -1,0 +1,8 @@
+=== RUN   TestMA1065ExactFPE
+--- PASS: TestMA1065ExactFPE (0.39s)
+=== RUN   TestAuthorityZN7ModelHistory
+    zeros3_authority_test.go:6366: containers=3 cdc=8410339 final=3116870 (0.371x)
+2026/12/10 07:18:27 zeros3: authoritative body of manifest 01a25fe3-bd35-743a-b540-ed1710f03114 unreadable, trying its CDC chunk list: authority: reconstruction does not equal the object: pack: chunk a55d093e4db2c2c813a8c08672059da92587e451daa6b924e6b3d5d8bf3699bc is corrupt (content hash mismatch)
+--- PASS: TestAuthorityZN7ModelHistory (19.01s)
+PASS
+ok  	zeros3	20.433s
