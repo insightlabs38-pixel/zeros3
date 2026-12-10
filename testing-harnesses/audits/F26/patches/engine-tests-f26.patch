@@ -1,0 +1,442 @@
+diff --git a/zeros3_authority_test.go b/zeros3_authority_test.go
+index 48bf916c4..ff1983ac8 100644
+--- a/zeros3_authority_test.go
++++ b/zeros3_authority_test.go
+@@ -424,7 +424,7 @@ func TestAuthHelperProcess(t *testing.T) {
+ 					time.Sleep(time.Duration(pause) * time.Millisecond)
+ 					return
+ 				}
+-				syscall.Kill(os.Getpid(), syscall.SIGKILL)
++				f26SelfKill()
+ 			}
+ 		}
+ 	}
+@@ -2825,7 +2825,10 @@ func g1RetireUnreachable(s *Store, cand []chunkRef) (int, error) {
+ 		}
+ 		return len(cand), nil
+ 	}
++	t0 := time.Now()
+ 	rr, err := s.computeReachability(false)
++	g1Probe.reachNS.Add(int64(time.Since(t0)))
++	g1Probe.reach.Add(1)
+ 	if err != nil {
+ 		return 0, err
+ 	}
+@@ -2848,7 +2851,7 @@ func g1RetireUnreachable(s *Store, cand []chunkRef) (int, error) {
+ var g1Exempt atomic.Bool
+ 
+ func g1CDCSpecific(t *testing.T, class string) {
+-	if authCommitHook == nil {
++	if authCommitHook == nil { // also under the shadow hook, which must see the same exemption
+ 		return
+ 	}
+ 	g1Exempt.Store(true)
+@@ -2858,8 +2861,11 @@ func g1CDCSpecific(t *testing.T, class string) {
+ func g1Install() {
+ 	retiredChunks.Store(&sync.Map{})
+ 	authCommitHook = g1Hook
++	g1Retiring = true
+ 	if os.Getenv("ZEROS3_G1_STACKS") != "" {
+ 		retiredNote = g1NoteStack
++	} else if os.Getenv("ZEROS3_G1_PROBE") != "" {
++		retiredNote = func(string) { g1Probe.touched.Add(1) }
+ 	}
+ }
+ 
+@@ -2929,10 +2935,16 @@ func g1Hook(s *Store, man manifestV1) {
+ 	st := g1For(s)
+ 	st.mu.Lock()
+ 	defer st.mu.Unlock()
++	g1Probe.calls.Add(1)
+ 	if g1Exempt.Load() || man.TotalLength < 64 || man.TotalLength > 32<<20 {
++		g1Probe.passive.Add(1)
+ 		return // stays in CDC: reachability keeps its chunks whatever later commits retire
+ 	}
++	g1Probe.active.Add(1)
++	t0 := time.Now()
++	defer func() { g1Probe.retireNS.Add(int64(time.Since(t0))) }()
+ 	if err := g1Retire(s, man); err != nil {
++		g1Probe.failed.Add(1)
+ 		log.Printf("g1: manifest %s stays CDC: %v", man.ManifestUUID, err)
+ 	}
+ }
+diff --git a/zeros3_c13_test.go b/zeros3_c13_test.go
+index bee05624d..839fc25f8 100644
+--- a/zeros3_c13_test.go
++++ b/zeros3_c13_test.go
+@@ -114,7 +114,7 @@ func TestC13PresetPackPublication(t *testing.T) {
+ 	if cut := os.Getenv("ZEROS3_C13_TEST_KILL"); cut != "" {
+ 		testHook = func(point string) {
+ 			if point == cut {
+-				mustOK(t, syscall.Kill(os.Getpid(), syscall.SIGKILL))
++				mustOK(t, f26SelfKill())
+ 			}
+ 		}
+ 		_, err := repackStore(os.Getenv("ZEROS3_C13_TEST_STORE"), opt)
+diff --git a/zeros3_c18_test.go b/zeros3_c18_test.go
+index 044554bb3..e6288ff7b 100644
+--- a/zeros3_c18_test.go
++++ b/zeros3_c18_test.go
+@@ -107,7 +107,7 @@ func TestC18PackDictionaryRepairCuts(t *testing.T) {
+ 		defer s.Close()
+ 		testHook = func(point string) {
+ 			if point == cut {
+-				mustOK(t, syscall.Kill(os.Getpid(), syscall.SIGKILL))
++				mustOK(t, f26SelfKill())
+ 			}
+ 		}
+ 		_, err = s.repairPackDictionaries()
+diff --git a/zeros3_df22_remote_test.go b/zeros3_df22_remote_test.go
+index 9dfbad3a6..4534f871e 100644
+--- a/zeros3_df22_remote_test.go
++++ b/zeros3_df22_remote_test.go
+@@ -88,7 +88,7 @@ func df22Store(t *testing.T, objects int, size int) (string, map[string][]byte)
+ 	}
+ 	// Under the retire-everything hook the live data are body pieces, written loose; pack them, as maintenance
+ 	// would, so the remote lanes hold live data in authority mode too (DF39: they held only dead CDC packs).
+-	if authCommitHook != nil && !g1Exempt.Load() {
++	if g1On() && !g1Exempt.Load() {
+ 		if _, err := compactStore(dir, authCompactOpts()); err != nil {
+ 			t.Fatal(err)
+ 		}
+diff --git a/zeros3_df33_test.go b/zeros3_df33_test.go
+index ef39d67bc..385bdd76c 100644
+--- a/zeros3_df33_test.go
++++ b/zeros3_df33_test.go
+@@ -511,7 +511,7 @@ func TestDF33BigDictPublicationKill(t *testing.T) {
+ 	if cut := os.Getenv("ZEROS3_DF33_KILL"); cut != "" {
+ 		testHook = func(point string) {
+ 			if point == cut {
+-				syscall.Kill(os.Getpid(), syscall.SIGKILL)
++				f26SelfKill()
+ 			}
+ 		}
+ 		_, err := repackStore(os.Getenv("ZEROS3_DF33_STORE"), opt)
+diff --git a/zeros3_df38_test.go b/zeros3_df38_test.go
+index 295608a9f..f120c7d11 100644
+--- a/zeros3_df38_test.go
++++ b/zeros3_df38_test.go
+@@ -65,7 +65,7 @@ func df38Store(t *testing.T, n int) (string, map[string][]byte) {
+ 	if err := s.Close(); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	if authCommitHook != nil && !g1Exempt.Load() { // the live body pieces are loose: pack them so they are offloaded (as df22Store)
++	if g1On() && !g1Exempt.Load() { // the live body pieces are loose: pack them so they are offloaded (as df22Store)
+ 		if _, err := compactStore(dir, authCompactOpts()); err != nil {
+ 			t.Fatal(err)
+ 		}
+diff --git a/zeros3_df39_test.go b/zeros3_df39_test.go
+index 3b6d8aaef..3dd8ccd58 100644
+--- a/zeros3_df39_test.go
++++ b/zeros3_df39_test.go
+@@ -67,12 +67,12 @@ func TestDF39_PublishJoinsOverlappedFlushOnCrash(t *testing.T) {
+ // g1ForTest installs the retire-everything hook for one test (it is already installed in the authority stage).
+ func g1ForTest(t *testing.T) {
+ 	t.Helper()
+-	if authCommitHook != nil {
++	if g1On() {
+ 		return
+ 	}
+-	old := retiredChunks.Load()
++	old, oldHook := retiredChunks.Load(), authCommitHook
+ 	g1Install()
+-	t.Cleanup(func() { authCommitHook = nil; retiredChunks.Store(old) })
++	t.Cleanup(func() { authCommitHook = oldHook; g1Retiring = false; retiredChunks.Store(old) })
+ }
+ 
+ // g1RetiredSet lists the retired chunks of s.
+diff --git a/zeros3_df40_test.go b/zeros3_df40_test.go
+index fd96d5d87..773674bea 100644
+--- a/zeros3_df40_test.go
++++ b/zeros3_df40_test.go
+@@ -765,7 +765,7 @@ func TestDF40SealKill(t *testing.T) {
+ 		testHook = func(point string) {
+ 			if point == cut {
+ 				os.WriteFile(os.Getenv("ZEROS3_DF40_STORE")+".reached", []byte(cut), 0o644)
+-				syscall.Kill(os.Getpid(), syscall.SIGKILL)
++				f26SelfKill()
+ 			}
+ 		}
+ 		var err error
+diff --git a/zeros3_df46_test.go b/zeros3_df46_test.go
+index 585462536..5b3ea8140 100644
+--- a/zeros3_df46_test.go
++++ b/zeros3_df46_test.go
+@@ -415,7 +415,7 @@ func TestDF46ColdCarryKill(t *testing.T) {
+ 		testHook = func(point string) {
+ 			if point == cut {
+ 				if n--; n <= 0 {
+-					syscall.Kill(os.Getpid(), syscall.SIGKILL)
++					f26SelfKill()
+ 				}
+ 			}
+ 		}
+diff --git a/zeros3_df47_test.go b/zeros3_df47_test.go
+index f6ded46a9..5534aac09 100644
+--- a/zeros3_df47_test.go
++++ b/zeros3_df47_test.go
+@@ -502,7 +502,7 @@ func TestDF47PlainCarryKill(t *testing.T) {
+ 		testHook = func(point string) {
+ 			if point == cut {
+ 				if n--; n <= 0 {
+-					syscall.Kill(os.Getpid(), syscall.SIGKILL)
++					f26SelfKill()
+ 				}
+ 			}
+ 		}
+diff --git a/zeros3_df56_test.go b/zeros3_df56_test.go
+index 08ac504d0..c4f68f171 100644
+--- a/zeros3_df56_test.go
++++ b/zeros3_df56_test.go
+@@ -639,7 +639,7 @@ func df56Child(t *testing.T, dir string) {
+ 			dmu.Unlock()
+ 		}
+ 		if point == cut && left.Add(-1) <= 0 {
+-			syscall.Kill(os.Getpid(), syscall.SIGKILL)
++			f26SelfKill()
+ 		}
+ 	}
+ 	var nAcks atomic.Int64
+diff --git a/zeros3_df5_crash_linux_test.go b/zeros3_df5_crash_linux_test.go
+index ba5861c37..df768fdcd 100644
+--- a/zeros3_df5_crash_linux_test.go
++++ b/zeros3_df5_crash_linux_test.go
+@@ -18,7 +18,7 @@ func TestDF5ScopedRepairProcessCuts(t *testing.T) {
+ 	if cut := os.Getenv("ZEROS3_DF5_REPAIR_CUT"); cut != "" {
+ 		withTestHook(t, func(point string) {
+ 			if point == cut {
+-				mustOK(t, syscall.Kill(os.Getpid(), syscall.SIGKILL))
++				mustOK(t, f26SelfKill())
+ 			}
+ 		})
+ 		runRepair([]string{"-store", os.Getenv("ZEROS3_DF5_TEST_STORE"),
+diff --git a/zeros3_f26cov_test.go b/zeros3_f26cov_test.go
+new file mode 100644
+index 000000000..876bf3179
+--- /dev/null
++++ b/zeros3_f26cov_test.go
+@@ -0,0 +1,50 @@
++package main
++
++import (
++	"crypto/sha256"
++	"encoding/hex"
++	"flag"
++	"os"
++	"path/filepath"
++	"runtime/coverage"
++	"syscall"
++)
++
++// f26CoverMark directs this process's coverage counters (a binary built with -cover) to a directory of its own
++// under $ZEROS3_COVROOT, named for the outermost test process's -test.run, so a per-test coverage map can be built
++// from a batched run. Child processes inherit the key and GOCOVERDIR and so add to the same directory.
++func f26CoverMark() {
++	root := os.Getenv("ZEROS3_COVROOT")
++	if root == "" {
++		return
++	}
++	key := os.Getenv("ZEROS3_COV_KEY")
++	if key == "" {
++		flag.Parse()
++		run := ""
++		if f := flag.Lookup("test.run"); f != nil {
++			run = f.Value.String()
++		}
++		sum := sha256.Sum256([]byte(run))
++		key = hex.EncodeToString(sum[:8])
++		os.Setenv("ZEROS3_COV_KEY", key)
++		os.MkdirAll(filepath.Join(root, key), 0o755)
++		os.WriteFile(filepath.Join(root, key, "RUN"), []byte(run+"\n"), 0o644)
++	}
++	dir := filepath.Join(root, key)
++	os.Setenv("GOCOVERDIR", dir)
++	if f := flag.Lookup("test.gocoverdir"); f != nil {
++		flag.Set("test.gocoverdir", dir)
++	}
++}
++
++// f26SelfKill is the helper processes' crash: SIGKILL to themselves. It first records what a SIGKILLed process
++// would otherwise lose: the G1 probe/shadow counts and, in a coverage build, the coverage counters.
++func f26SelfKill() error {
++	g1ProbeDump(-9) // the probe and shadow counts of a crash helper, which would otherwise be lost with it
++	if dir := os.Getenv("GOCOVERDIR"); dir != "" {
++		coverage.WriteMetaDir(dir)
++		coverage.WriteCountersDir(dir)
++	}
++	return syscall.Kill(os.Getpid(), syscall.SIGKILL)
++}
+diff --git a/zeros3_fb01r_kill_test.go b/zeros3_fb01r_kill_test.go
+index 4c0cb9a73..4f41d15c5 100644
+--- a/zeros3_fb01r_kill_test.go
++++ b/zeros3_fb01r_kill_test.go
+@@ -41,7 +41,7 @@ func TestFB01RKillHelper(t *testing.T) {
+ 		os.Exit(3)
+ 	}
+ 	var n atomic.Int64
+-	kill := func() { syscall.Kill(os.Getpid(), syscall.SIGKILL) }
++	kill := func() { f26SelfKill() }
+ 	switch point {
+ 	case "torn-write":
+ 		testJournalFault = func(p string, size int) (int, error) {
+diff --git a/zeros3_fb10_publication_test.go b/zeros3_fb10_publication_test.go
+index 088fc4fb9..f1dc8120c 100644
+--- a/zeros3_fb10_publication_test.go
++++ b/zeros3_fb10_publication_test.go
+@@ -161,7 +161,7 @@ func TestFB10MultipartCopyProvenance(t *testing.T) {
+ 				map[string]string{"X-Amz-Copy-Source": tc.source, "X-Amz-Copy-Source-Range": tc.rng})
+ 			// Under the retire-everything hook the verified source's chunks were replaced by its body, so adopting
+ 			// them without a read is impossible and the copy reads the body; exactness is asserted below either way.
+-			if n := reads.Load(); (n != 0) != tc.mustRead && !(authCommitHook != nil && n != 0) {
++			if n := reads.Load(); (n != 0) != tc.mustRead && !(g1On() && n != 0) {
+ 				t.Fatalf("read %d source chunks, want reader=%t", n, tc.mustRead)
+ 			}
+ 			parts, err := s.ListParts("b", tc.key, upload)
+diff --git a/zeros3_fixture_test.go b/zeros3_fixture_test.go
+index e007ef5b8..86c6d34ee 100644
+--- a/zeros3_fixture_test.go
++++ b/zeros3_fixture_test.go
+@@ -102,7 +102,7 @@ func fixtureImage(t testing.TB, dir, key string, build func(dir string)) {
+ 	t.Helper()
+ 	root := fixtureRoot()
+ 	// The retire-everything hook keeps per-store state in this process, which a cloned image would not carry.
+-	if ents, err := os.ReadDir(dir); root == "" || authCommitHook != nil || err != nil || len(ents) > 0 {
++	if ents, err := os.ReadDir(dir); root == "" || g1On() || err != nil || len(ents) > 0 {
+ 		build(dir) // no cache, the hook is installed, or the directory already holds something: build in place
+ 		return
+ 	}
+@@ -187,7 +187,7 @@ func TestFixtureImageEqualsBuildingInPlace(t *testing.T) {
+ 	t.Setenv("ZEROS3_FIXTURE_CACHE", root)
+ 	data := map[string][]byte{"a": genRandomBytes(1, 300_000), "b": genRandomBytes(2, 50_000)}
+ 	keys := []string{"a", "b"}
+-	if authCommitHook != nil { // the retire-everything hook is per store instance: nothing may be cached or cloned
++	if g1On() { // the retire-everything hook is per store instance: nothing may be cached or cloned
+ 		d := t.TempDir()
+ 		putPackTestObjects(t, d, data, keys...)
+ 		if ents, _ := os.ReadDir(root); len(ents) != 0 {
+diff --git a/zeros3_g1probe_test.go b/zeros3_g1probe_test.go
+new file mode 100644
+index 000000000..4334156d2
+--- /dev/null
++++ b/zeros3_g1probe_test.go
+@@ -0,0 +1,77 @@
++package main
++
++import (
++	"encoding/json"
++	"flag"
++	"os"
++	"sync/atomic"
++)
++
++// g1Probe counts what the retire-everything hook (ZEROS3_G1_RETIRE_ALL) actually did in this process. A test whose
++// process records no active hook call and no retired-chunk touch ran the same production code as without the hook:
++// the hook returned before changing any state, and every retired-chunk lookup missed an empty set.
++var g1Probe struct {
++	calls, passive, active, failed, touched, shadow atomic.Int64
++	reach, reachNS, retireNS                        atomic.Int64
++}
++
++// g1Retiring reports that the retire-everything hook is installed (the authority stage, or g1ForTest). Test code
++// that behaves differently under the hook asks g1On, not authCommitHook != nil, because the shadow hook below also
++// sets authCommitHook.
++var g1Retiring bool
++
++func g1On() bool { return g1Retiring }
++
++// g1Shadow is installed instead of g1Hook in a default-mode run with ZEROS3_G1_SHADOW set. It changes nothing:
++// it only counts the commits on which g1Hook would have acted (same exemption and size predicate). Until the first
++// such commit, a run with g1Hook installed follows exactly the same path as this one (g1Hook returns before
++// touching state on every other commit, and the empty retired set answers every lookup as the nil one does), so a
++// test whose default-mode run counts none here would run identically in the authority stage, unless its own code
++// asks g1On (static check in the F26 selector).
++func g1Shadow(s *Store, man manifestV1) {
++	g1Probe.calls.Add(1)
++	if g1Exempt.Load() || man.TotalLength < 64 || man.TotalLength > 32<<20 {
++		g1Probe.passive.Add(1)
++		return
++	}
++	g1Probe.shadow.Add(1)
++}
++
++// g1ProbeMark records the outermost test process's -test.run in the environment, so child processes that tests
++// spawn (crash helpers, re-execs) inherit it and their counts are attributed to the test that started them.
++func g1ProbeMark() {
++	if os.Getenv("ZEROS3_G1_PROBE")+os.Getenv("ZEROS3_G1_SHADOW") == "" || os.Getenv("ZEROS3_G1_PROBE_ROOT") != "" {
++		return
++	}
++	flag.Parse()
++	if f := flag.Lookup("test.run"); f != nil {
++		os.Setenv("ZEROS3_G1_PROBE_ROOT", f.Value.String())
++	}
++}
++
++// g1ProbeDump appends one JSON line per process to $ZEROS3_G1_PROBE (O_APPEND; lines are small enough to be atomic).
++func g1ProbeDump(code int) {
++	out := os.Getenv("ZEROS3_G1_PROBE")
++	if out == "" {
++		out = os.Getenv("ZEROS3_G1_SHADOW")
++	}
++	if out == "" {
++		return
++	}
++	run := ""
++	if f := flag.Lookup("test.run"); f != nil {
++		run = f.Value.String()
++	}
++	b, _ := json.Marshal(map[string]any{"run": run, "root": os.Getenv("ZEROS3_G1_PROBE_ROOT"), "pid": os.Getpid(),
++		"ppid": os.Getppid(), "exit": code, "hook": authCommitHook != nil,
++		"calls": g1Probe.calls.Load(), "passive": g1Probe.passive.Load(), "active": g1Probe.active.Load(),
++		"failed": g1Probe.failed.Load(), "touched": g1Probe.touched.Load(), "shadow": g1Probe.shadow.Load(),
++		"reach": g1Probe.reach.Load(), "reach_ns": g1Probe.reachNS.Load(), "retire_ns": g1Probe.retireNS.Load(),
++		"retiring": g1Retiring})
++	f, err := os.OpenFile(out, os.O_WRONLY|os.O_APPEND|os.O_CREATE, 0o644)
++	if err != nil {
++		return
++	}
++	f.Write(append(b, '\n'))
++	f.Close()
++}
+diff --git a/zeros3_similarity_test.go b/zeros3_similarity_test.go
+index 50880541b..4f209409b 100644
+--- a/zeros3_similarity_test.go
++++ b/zeros3_similarity_test.go
+@@ -605,7 +605,7 @@ func TestAuthoritySimilarityPublicationRecovery(t *testing.T) {
+ 		defer s.Close()
+ 		withTestHook(t, func(p string) {
+ 			if p == point {
+-				if err := syscall.Kill(os.Getpid(), syscall.SIGKILL); err != nil {
++				if err := f26SelfKill(); err != nil {
+ 					t.Fatal(err)
+ 				}
+ 			}
+diff --git a/zeros3_test.go b/zeros3_test.go
+index 5102fc7cc..df4936442 100644
+--- a/zeros3_test.go
++++ b/zeros3_test.go
+@@ -129,11 +129,16 @@ func TestMain(m *testing.M) {
+ 	os.Unsetenv(envAWSSecretAccessKey)
+ 	os.Unsetenv(envAWSRegion)
+ 	layoutObserver = observeLayoutForTests
++	g1ProbeMark()
++	f26CoverMark()
+ 	if os.Getenv("ZEROS3_G1_RETIRE_ALL") == "1" {
+ 		g1Install()
++	} else if os.Getenv("ZEROS3_G1_SHADOW") != "" {
++		authCommitHook = g1Shadow
+ 	}
+ 	code := m.Run()
+ 	g1DumpStacks()
++	g1ProbeDump(code)
+ 	if out := os.Getenv("ZEROS3_LAYOUT_MATRIX_OUT"); out != "" {
+ 		writeLayoutMatrix(out)
+ 	}
+@@ -30962,7 +30967,7 @@ func TestPack_ParityRestoresExactPackAndRefusesMultipleLoss(t *testing.T) {
+ 		mustOK(t, err)
+ 		withTestHook(t, func(point string) {
+ 			if point == "parity-install-after-backup" {
+-				mustOK(t, syscall.Kill(os.Getpid(), syscall.SIGKILL))
++				mustOK(t, f26SelfKill())
+ 			}
+ 		})
+ 		_, err = installPackParity(root, tierHot, id, os.Getenv("ZEROS3_PARITY_TEST_CUT_SIDECAR"))

@@ -1,0 +1,260 @@
+diff --git a/testing-harnesses/harness/t1run/cache.go b/testing-harnesses/harness/t1run/cache.go
+index 240d6ee6d..351262fe8 100644
+--- a/testing-harnesses/harness/t1run/cache.go
++++ b/testing-harnesses/harness/t1run/cache.go
+@@ -17,10 +17,11 @@ import (
+ )
+ 
+ // runnerVersion is part of every identity: a change of the result semantics invalidates older caches.
+-const runnerVersion = "t1run-v4"
++const runnerVersion = "t1run-v6"
+ 
+ func isRuntimeOnlyEnv(e string) bool {
+-	return strings.HasPrefix(e, "ZEROS3_TEST_BIN=") || strings.HasPrefix(e, "ZEROS3_BINCACHE=") || strings.HasPrefix(e, "ZEROS3_FIXTURE_CACHE=")
++	return strings.HasPrefix(e, "ZEROS3_TEST_BIN=") || strings.HasPrefix(e, "ZEROS3_BINCACHE=") || strings.HasPrefix(e, "ZEROS3_FIXTURE_CACHE=") ||
++		strings.HasPrefix(e, "ZEROS3_COVROOT=")
+ }
+ 
+ // identityOf hashes everything a cached result must have in common with the run that reuses it: both binaries, the
+@@ -28,7 +29,7 @@ func isRuntimeOnlyEnv(e string) bool {
+ // and the fixture files. Worker count and scheduling are not part of it: they do not change what a test checks.
+ func identityOf(binHash, prodHash, mode, extra, goVer, fixtures, inputs string, relEnv []string, timeout string) string {
+ 	h := sha256.New()
+-	fmt.Fprintf(h, "%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s/%s cpus=%d\n%s\n", runnerVersion, binHash, prodHash, mode, extra, goVer, fixtures, inputs, runtime.GOOS, runtime.GOARCH, runtime.NumCPU(), timeout)
++	fmt.Fprintf(h, "%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s/%s cpus=%d\n%s\nscratch=%s\n", runnerVersion, binHash, prodHash, mode, extra, goVer, fixtures, inputs, runtime.GOOS, runtime.GOARCH, runtime.NumCPU(), timeout, scratchFS)
+ 	for _, e := range relEnv {
+ 		fmt.Fprintln(h, e)
+ 	}
+@@ -223,3 +224,28 @@ func cleanStale(tmpRoot string) {
+ 		}
+ 	}
+ }
++
++// scratchFS names the filesystem type holding the test scratch directories (TMPDIR): the engine's durability and
++// space paths (fsync, fallocate hole punching, statfs) behave differently on tmpfs and on a disk filesystem, so
++// results are reused only on the same kind. Set by main before the identity is computed.
++var scratchFS = "unknown"
++
++func fsTypeOf(dir string) string {
++	var st syscall.Statfs_t
++	if err := syscall.Statfs(dir, &st); err != nil {
++		return "unknown"
++	}
++	switch uint64(st.Type) {
++	case 0x01021994:
++		return "tmpfs"
++	case 0xEF53:
++		return "ext4"
++	case 0x58465342:
++		return "xfs"
++	case 0x9123683E:
++		return "btrfs"
++	case 0x794c7630:
++		return "overlayfs"
++	}
++	return fmt.Sprintf("0x%x", uint64(st.Type))
++}
+diff --git a/testing-harnesses/harness/t1run/f26_test.go b/testing-harnesses/harness/t1run/f26_test.go
+new file mode 100644
+index 000000000..1a654e878
+--- /dev/null
++++ b/testing-harnesses/harness/t1run/f26_test.go
+@@ -0,0 +1,60 @@
++package main
++
++import (
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++)
++
++// F26: GORACE (TSAN options such as atexit_sleep_ms and halt_on_error change what a race run can report) and the
++// scratch filesystem (tmpfs and a disk filesystem differ in fsync, hole punching and statfs) are part of the
++// identity, and a coverage build never qualifies.
++func TestF26IdentityInputs(t *testing.T) {
++	base := t1(t, nil, "-fresh", "-run", "^TestOK$")
++	if base.code != 0 || base.ev.ScratchFS == "" || base.ev.ScratchFS == "unknown" {
++		t.Fatalf("baseline run: code %d scratch %q\n%s", base.code, base.ev.ScratchFS, base.out)
++	}
++	if r := t1(t, nil, "-run", "^TestOK$"); r.ev.Reused != 1 || r.ev.EnvHash != base.ev.EnvHash {
++		t.Fatalf("identical rerun not reused: %+v", r.ev)
++	}
++	if r := t1(t, []string{"GORACE=atexit_sleep_ms=0"}, "-run", "^TestOK$"); r.ev.Reused != 0 || r.ev.EnvHash == base.ev.EnvHash {
++		t.Fatalf("GORACE change reused a result: %+v", r.ev)
++	}
++	// the same tests with scratch on another filesystem type: a different identity
++	shm := "/dev/shm"
++	if fsTypeOf(shm) == base.ev.ScratchFS || fsTypeOf(shm) == "unknown" {
++		t.Skipf("no second filesystem type available (scratch is %s)", base.ev.ScratchFS)
++	}
++	d, err := os.MkdirTemp(shm, "t1f26")
++	if err != nil {
++		t.Skip(err)
++	}
++	defer os.RemoveAll(d)
++	r := t1(t, nil, "-cache", filepath.Join(d, "cache"), "-run", "^TestOK$")
++	if r.code != 0 || r.ev.ScratchFS != fsTypeOf(shm) || r.ev.EnvHash == base.ev.EnvHash {
++		t.Fatalf("tmpfs scratch: code %d fs %q identity %s (disk %s)\n%s", r.code, r.ev.ScratchFS, r.ev.EnvHash, base.ev.EnvHash, r.out)
++	}
++}
++
++func TestF26CoverRefusesStrict(t *testing.T) {
++	r := t1(t, nil, "-strict", "-cover", t.TempDir(), "-run", "^TestOK$")
++	if r.code == 0 || !strings.Contains(r.out, "-cover") {
++		t.Fatalf("a coverage build was accepted as a qualification:\n%s", r.out)
++	}
++}
++
++// A -cover binary prints its coverage summary after the final PASS: in a map-building run that must not make
++// every passing process look malformed; in any other run the trailer rule is unchanged.
++func TestF26CoverTrailer(t *testing.T) {
++	out := "=== RUN   TestA\n--- PASS: TestA (0.01s)\nPASS\ncoverage: 12.3% of statements\n"
++	defer func() { coverTrailer = false }()
++	coverTrailer = false
++	if f, _ := judge([]string{"TestA"}, out, outcome{}); f["TestA"].Status != stFail {
++		t.Fatalf("without -cover a trailing line after PASS must fail closed, got %s", f["TestA"].Status)
++	}
++	coverTrailer = true
++	if f, _ := judge([]string{"TestA"}, out, outcome{}); f["TestA"].Status != stPass {
++		t.Fatalf("-cover run: %s %s", f["TestA"].Status, f["TestA"].Output)
++	}
++}
+diff --git a/testing-harnesses/harness/t1run/identity.go b/testing-harnesses/harness/t1run/identity.go
+index bbeb5baf6..31e5a20cf 100644
+--- a/testing-harnesses/harness/t1run/identity.go
++++ b/testing-harnesses/harness/t1run/identity.go
+@@ -23,7 +23,7 @@ var (
+ 	envRef  = regexp.MustCompile(`(?:Getenv|LookupEnv|Setenv)\("([A-Za-z_][A-Za-z0-9_]*)"\)`)
+ 	toolRef = regexp.MustCompile(`(?:exec\.LookPath|exec\.Command|exec\.CommandContext\([^,]+,)\s*\(?"([A-Za-z0-9_.+-]+)"`)
+ 	// always part of the identity: variables of the Go runtime and toolchain and the locale
+-	goEnv = regexp.MustCompile(`^(GOARCH|GOOS|GOMAXPROCS|GODEBUG|GOGC|GOMEMLIMIT|GOFLAGS|GOEXPERIMENT|GOAMD64|CGO_ENABLED|TZ|LANG|LC_[A-Z]+)$`)
++	goEnv = regexp.MustCompile(`^(GOARCH|GOOS|GOMAXPROCS|GODEBUG|GOGC|GOMEMLIMIT|GOFLAGS|GOEXPERIMENT|GOAMD64|GORACE|CGO_ENABLED|TZ|LANG|LC_[A-Z]+)$`)
+ )
+ 
+ // sourceRefs returns the environment variable names and external tool names the root Go sources mention.
+diff --git a/testing-harnesses/harness/t1run/main.go b/testing-harnesses/harness/t1run/main.go
+index 7edd9802f..ae4ab4798 100644
+--- a/testing-harnesses/harness/t1run/main.go
++++ b/testing-harnesses/harness/t1run/main.go
+@@ -98,6 +98,7 @@ type evidence struct {
+ 	BinHash         string         `json:"test_binary_sha256"`
+ 	ProdBinHash     string         `json:"production_binary_sha256"`
+ 	EnvHash         string         `json:"identity"`
++	ScratchFS       string         `json:"scratch_fs,omitempty"`
+ 	Inventory       int            `json:"inventory"`
+ 	InventoryDigest string         `json:"inventory_digest"`
+ 	SelectionDigest string         `json:"selection_digest"`
+@@ -157,6 +158,7 @@ var (
+ 	batchSec    = flag.Float64("batch", 1.0, "tests costing less than this are batched")
+ 	batchMax    = flag.Float64("batch-max", 6.0, "maximum summed cost of a batch")
+ 	extraEnv    = flag.String("env", "", "extra KEY=VAL,KEY=VAL for the tests (part of the identity)")
++	coverDir    = flag.String("cover", "", "build both binaries with -cover and write per-process-group coverage under this directory (ZEROS3_COVROOT); a map-building run, never a qualification")
+ 	rootFlag    = flag.String("root", "", "module directory holding zeros3.go and the tests (default: the enclosing repository)")
+ 	measureDisk = flag.Bool("measure-disk", false, "sample each test's scratch usage (implied by -update-costs)")
+ 	allowSkip   = flag.String("allow-skip", "", "legacy: regexp of tests that may skip; any other skip fails (not with -strict)")
+@@ -242,9 +244,17 @@ func main() {
+ 	// needs the binary uses ZEROS3_TEST_BIN instead of invoking the compiler. A cached binary is reused only if its
+ 	// content still has the SHA-256 recorded when it was built.
+ 	bt := time.Now()
+-	tkey := buildKey(src, "test", raceTag(race))
+-	pkey := buildKey(src, "prod", "CGO_ENABLED=0")
+-	tbin := filepath.Join(*cacheDir, "bin", fmt.Sprintf("%s-%s.test", strings.TrimSuffix(*mode, "-race")+raceTag(race), tkey))
++	coverTag := ""
++	if *coverDir != "" {
++		coverTag = "-cover"
++		coverTrailer = true
++		if *strict {
++			die("-cover builds instrumented binaries: it maps coverage and never qualifies (-strict refused)")
++		}
++	}
++	tkey := buildKey(src, "test", raceTag(race)+coverTag)
++	pkey := buildKey(src, "prod", "CGO_ENABLED=0"+coverTag)
++	tbin := filepath.Join(*cacheDir, "bin", fmt.Sprintf("%s-%s.test", strings.TrimSuffix(*mode, "-race")+raceTag(race)+coverTag, tkey))
+ 	pbin := filepath.Join(*cacheDir, "bin", "zeros3-"+pkey)
+ 	var notes []string
+ 	n, err := buildOnce(tbin, func(tmp string) error {
+@@ -252,11 +262,17 @@ func main() {
+ 		if race {
+ 			args = append(args, "-race")
+ 		}
++		if coverTag != "" {
++			args = append(args, "-cover", "-covermode=set")
++		}
+ 		return runErr(root, nil, "go", append(args, ".")...)
+ 	})
+ 	must(err)
+ 	notes = append(notes, n...)
+ 	n, err = buildOnce(pbin, func(tmp string) error {
++		if coverTag != "" {
++			return runErr(root, []string{"CGO_ENABLED=0"}, "go", "build", "-cover", "-covermode=set", "-o", tmp, ".")
++		}
+ 		return runErr(root, []string{"CGO_ENABLED=0"}, "go", "build", "-o", tmp, "zeros3.go")
+ 	})
+ 	must(err)
+@@ -285,15 +301,27 @@ func main() {
+ 	if *extraEnv != "" {
+ 		env = append(env, strings.Split(*extraEnv, ",")...)
+ 	}
++	if *coverDir != "" {
++		cd, _ := filepath.Abs(*coverDir)
++		must(os.MkdirAll(cd, 0o755))
++		env = append(env, "ZEROS3_COVROOT="+cd)
++	}
+ 	must(os.MkdirAll(filepath.Join(*cacheDir, "oldbin"), 0o755))
++	must(os.MkdirAll(filepath.Join(*cacheDir, "tmp"), 0o755))
++	scratchFS = fsTypeOf(filepath.Join(*cacheDir, "tmp"))
++	ev.ScratchFS = scratchFS
+ 	envRefs, tools := sourceRefs(root)
+ 	relEnv := relevantEnv(env, envRefs)
+ 	ev.EnvNames = envNames(relEnv)
+ 	ev.Inputs, ev.InputsDesc = inputsIdentity(relEnv, tools)
+ 	ev.EnvHash = identityOf(ev.BinHash, ev.ProdBinHash, *mode, *extraEnv, goVer, ev.Fixtures, ev.Inputs, relEnv, testTO.String())
+-	// immutable fixture images are valid for exactly this test binary and environment
+-	env = append(env, "ZEROS3_FIXTURE_CACHE="+filepath.Join(*cacheDir, "fixtures", ev.EnvHash),
+-		"T1RUN_CACHE="+*cacheDir, "T1RUN_RUN="+rc.id)
++	// immutable fixture images are valid for exactly this test binary and environment. A coverage map run shares
++	// none: a test that reuses another process's image would not cover the code that built it, and a change to
++	// that code would not select it.
++	if *coverDir == "" {
++		env = append(env, "ZEROS3_FIXTURE_CACHE="+filepath.Join(*cacheDir, "fixtures", ev.EnvHash))
++	}
++	env = append(env, "T1RUN_CACHE="+*cacheDir, "T1RUN_RUN="+rc.id)
+ 	resDir := filepath.Join(*cacheDir, "results", ev.EnvHash)
+ 	must(os.MkdirAll(resDir, 0o755))
+ 
+@@ -668,6 +696,13 @@ func costRefreshRefusal(ev *evidence, scope string) string {
+ 	return ""
+ }
+ 
++// coverTrailer is set by -cover: a coverage-instrumented test binary prints "coverage: N% of statements" after
++// its final PASS/FAIL line, which must not hide the trailer. Never set in a qualification run (-cover refuses -strict).
++var (
++	coverTrailer bool
++	coverLine    = regexp.MustCompile(`^coverage: .*of statements`)
++)
++
+ func raceTag(r bool) string {
+ 	if r {
+ 		return "-race"
+diff --git a/testing-harnesses/harness/t1run/proc.go b/testing-harnesses/harness/t1run/proc.go
+index b549bf9fa..ed235b7eb 100644
+--- a/testing-harnesses/harness/t1run/proc.go
++++ b/testing-harnesses/harness/t1run/proc.go
+@@ -69,6 +69,7 @@ func parse(out string) parsed {
+ 	seen := map[string]bool{}
+ 	sc := bufio.NewScanner(strings.NewReader(out))
+ 	sc.Buffer(make([]byte, 1<<20), 64<<20)
++	// a -cover binary prints its coverage summary after the final PASS
+ 	var cur strings.Builder
+ 	last := ""
+ 	for sc.Scan() {
+@@ -81,7 +82,7 @@ func parse(out string) parsed {
+ 			cur.Reset()
+ 		}
+ 		cur.WriteString(line + "\n")
+-		if strings.TrimSpace(line) != "" {
++		if strings.TrimSpace(line) != "" && !(coverTrailer && coverLine.MatchString(line)) {
+ 			last = line
+ 		}
+ 		m := resLine.FindStringSubmatch(line)

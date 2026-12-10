@@ -1,0 +1,44 @@
+# F26 cost/coverage map. Lane rows: DF64 Q2 runs (research/next 3089901d raw/), 4 jobs on the same 4-CPU host class. Relevance: F26 authority probe at the DF63 pin (raw/authprobe/class.tsv) joined by test name (modeled across one engine step).
+# section	item	tests	wall_s	test_s	cpu_s	share_of_qualification_wall	note
+lane	root (normal strict)	2398	540.6	5330	2061	4.7%	DF64 qual-root
+lane	authority	2278	1211.1	9826	4669	10.4%	DF64 authority
+lane	authority-race	2278	9421.0	34187	31571	81.2%	DF64 attempt 1, all fresh
+lane	race native subset	120	426.8	2159	1265	3.7%	DF64
+lane	authority native subset	120	-	-	-	-	reused in DF64 Q2
+lane	qualification total	-	11599.5	-	-	100%	root+authority+authority-race+race native
+relevance	authority:active	508	-	7465	-	76.0% of lane test_s	inert = never acts under the retire-all hook at the pin; skippable in hook lanes (modeled)
+relevance	authority:inert	1661	-	1474	-	15.0% of lane test_s	inert = never acts under the retire-all hook at the pin; skippable in hook lanes (modeled)
+relevance	authority:active+hookcond	35	-	586	-	6.0% of lane test_s	inert = never acts under the retire-all hook at the pin; skippable in hook lanes (modeled)
+relevance	authority:opaque-inert	53	-	257	-	2.6% of lane test_s	inert = never acts under the retire-all hook at the pin; skippable in hook lanes (modeled)
+relevance	authority:hookcond	17	-	44	-	0.5% of lane test_s	inert = never acts under the retire-all hook at the pin; skippable in hook lanes (modeled)
+relevance	authority:unclassified	4	-	0	-	0.0% of lane test_s	inert = never acts under the retire-all hook at the pin; skippable in hook lanes (modeled)
+relevance	authority-race:active	508	-	27327	-	79.9% of lane test_s	inert = never acts under the retire-all hook at the pin; skippable in hook lanes (modeled)
+relevance	authority-race:inert	1661	-	5067	-	14.8% of lane test_s	inert = never acts under the retire-all hook at the pin; skippable in hook lanes (modeled)
+relevance	authority-race:active+hookcond	35	-	1282	-	3.7% of lane test_s	inert = never acts under the retire-all hook at the pin; skippable in hook lanes (modeled)
+relevance	authority-race:opaque-inert	53	-	401	-	1.2% of lane test_s	inert = never acts under the retire-all hook at the pin; skippable in hook lanes (modeled)
+relevance	authority-race:hookcond	17	-	107	-	0.3% of lane test_s	inert = never acts under the retire-all hook at the pin; skippable in hook lanes (modeled)
+relevance	authority-race:unclassified	4	-	3	-	0.0% of lane test_s	inert = never acts under the retire-all hook at the pin; skippable in hook lanes (modeled)
+top	root:TestB10SpliceCrashMatrix	1	-	727	-	12.8% of lane test_s	root row: F26 pin cover run
+top	root:TestB8CrashMatrix	1	-	527	-	9.3% of lane test_s	root row: F26 pin cover run
+top	root:TestRepCodecSeekableRanges	1	-	498	-	8.8% of lane test_s	root row: F26 pin cover run
+top	root:TestZstdReachRestartsAreExact	1	-	191	-	3.4% of lane test_s	root row: F26 pin cover run
+top	root:TestB10SpliceOptimize	1	-	135	-	2.4% of lane test_s	root row: F26 pin cover run
+top	root:TestFB02_LargePartsHTTP	1	-	107	-	1.9% of lane test_s	root row: F26 pin cover run
+top	authority:TestB10SpliceCrashMatrix	1	-	584	-	5.9% of lane test_s	
+top	authority:TestB8CrashMatrix	1	-	509	-	5.2% of lane test_s	
+top	authority:TestDF19YieldExactConcurrent	1	-	475	-	4.8% of lane test_s	
+top	authority:TestStreamingGet_Matrix	1	-	470	-	4.8% of lane test_s	
+top	authority:TestDF42PrimedAndResidualFrames	1	-	453	-	4.6% of lane test_s	
+top	authority:TestRepCodecSeekableRanges	1	-	438	-	4.5% of lane test_s	
+top	authority-race:TestB10SpliceCrashMatrix	1	-	3594	-	10.5% of lane test_s	
+top	authority-race:TestB8CrashMatrix	1	-	2967	-	8.7% of lane test_s	
+top	authority-race:TestDF19YieldExactConcurrent	1	-	2384	-	7.0% of lane test_s	
+top	authority-race:TestRepCodecSeekableRanges	1	-	1442	-	4.2% of lane test_s	
+top	authority-race:TestDF16NativePrimedLifecycle	1	-	1401	-	4.1% of lane test_s	
+top	authority-race:TestStreamingGet_Matrix	1	-	1380	-	4.0% of lane test_s	
+coverage	executed declarations at the pin	4453	-	-	-	-	pin covmap v1+v2 union, 2394 tests, 369 process groups
+coverage	selection share p10/p25/p50	-	-	-	-	0.3%/0.8%/2.9%	root test-seconds whose tests execute one declaration (coverage only, before static widening)
+coverage	selection share p75/p90/p95/p99	-	-	-	-	41.9%/80.6%/91.1%/100%	bimodal: 56.2% of declarations select <=5%, 18.1% select >50%
+coverage	widest single declarations	2394	-	-	-	100%	package vars read at init and the read path (packFDCache.get in 2306 tests, packHandles.open in 2311)
+cost	coverage map build	2394	728	-	2791	-	one instrumented full run (v1); v2 725 s / 2719 cpu; C1 needs both (amendment 2)
+cost	hook relevance probe	2274	-	-	-	-	authority-mode -batch 0 run with probe counters, once per engine
