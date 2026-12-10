@@ -1,0 +1,22 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -61308,6 +61308,10 @@
+ 		return d, nil, fmt.Errorf("%w: invalid paged snapshot metadata", errSnapshotCorrupt)
+ 	}
+ 	dir := filepath.Join(s.root, snapshotPagesDir)
++	// A bounded hint only: the page tree still proves the complete row count.
++	if i.rows != 0 {
++		d.Entries = make([]snapshotEntryV1, 0, min(int(i.rows), 2048))
++	}
+ 	rows, _, err := walkMetadataTree(i.root, func(sum [32]byte) ([]byte, error) {
+ 		if notePage != nil {
+ 			notePage(sum)
+@@ -102763,7 +102767,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "55d0eb0ea47f67214a0e89966325879256ec7f8c8abc419a7a84e206af7875fb"
++const rgProducerSource = "f41d47a842e811332dbde8bdf9b42fb448b63a2f719dc22bf967b3befcdab6a5"
+ 
+ // END rgProducerSource
+ 

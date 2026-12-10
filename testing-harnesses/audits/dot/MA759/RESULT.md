@@ -1,0 +1,5 @@
+# MA759: Qualified bounded paged entry capacity
+- **Base is the exact qualified MA754 source**, not pristine DF63. Initial capacity is at most 2,048 entries when the paged index declares a nonzero count. It is just a capacity hint; every page, actual count, constraints and portable identity are still validated. Preserve exact empty representation. No format, locator, or deletion change.
+- MA755 repeated native allocation ratios 0.842 and 0.888 at 960 and 6,144 entries beyond MA754; the legacy and empty controls stayed at 1.000 allocated bytes. 2,048 passed the repeated CPU gates while larger/smaller caps failed a memory threshold. No whole-system or peak heap claim.
+- Six focused race tests passed: empty/nonempty real paged snapshots, exact portable vs scan-only identities, pinned golden / FB11 compatibility and scratch sweep, and graph parity/deletion. Vet, static standalone Go build, unchanged per-kind producer hashes and exact patch reapplication passed.
+- Reproduce by applying MA754 to DF63, then this independent capacity add-on. Add the MA759 direct test and restore DF63's exact FB11 fixture.
