@@ -1,0 +1,127 @@
+=== RUN   TestMA765GroupedValidation
+=== RUN   TestMA765GroupedValidation/native
+    ma765_test.go:115: MA765 geometry=native fast=false stream_B=2967478 group_B=2967430 resident_B=0
+    ma765_test.go:115: MA765 geometry=native fast=true stream_B=2967478 group_B=2967430 resident_B=2965990
+    ma765_test.go:154: MA765 shape=native round=0 slot=0 fast=false cpu_us=81628 wall_us=74728 alloc_B=25422720
+    ma765_test.go:154: MA765 shape=native round=0 slot=1 fast=true cpu_us=81890 wall_us=72512 alloc_B=25196160
+    ma765_test.go:154: MA765 shape=native round=0 slot=2 fast=false cpu_us=79379 wall_us=73138 alloc_B=25422832
+    ma765_test.go:154: MA765 shape=native round=1 slot=0 fast=true cpu_us=75053 wall_us=68876 alloc_B=25196160
+    ma765_test.go:154: MA765 shape=native round=1 slot=1 fast=false cpu_us=76947 wall_us=71429 alloc_B=25422720
+    ma765_test.go:154: MA765 shape=native round=1 slot=2 fast=true cpu_us=70669 wall_us=65801 alloc_B=25196160
+    ma765_test.go:154: MA765 shape=native round=2 slot=0 fast=false cpu_us=100607 wall_us=93093 alloc_B=25422720
+    ma765_test.go:154: MA765 shape=native round=2 slot=1 fast=true cpu_us=491192 wall_us=391226 alloc_B=25196160
+    ma765_test.go:154: MA765 shape=native round=2 slot=2 fast=false cpu_us=91628 wall_us=79033 alloc_B=25422720
+    ma765_test.go:154: MA765 shape=native round=3 slot=0 fast=true cpu_us=82506 wall_us=72122 alloc_B=25196160
+    ma765_test.go:154: MA765 shape=native round=3 slot=1 fast=false cpu_us=75263 wall_us=68785 alloc_B=25422720
+    ma765_test.go:154: MA765 shape=native round=3 slot=2 fast=true cpu_us=87802 wall_us=74579 alloc_B=25196160
+    ma765_test.go:154: MA765 shape=native round=4 slot=0 fast=false cpu_us=76767 wall_us=69578 alloc_B=25422720
+    ma765_test.go:154: MA765 shape=native round=4 slot=1 fast=true cpu_us=74774 wall_us=68949 alloc_B=25196160
+    ma765_test.go:154: MA765 shape=native round=4 slot=2 fast=false cpu_us=77101 wall_us=71930 alloc_B=25422720
+    ma765_test.go:154: MA765 shape=native round=5 slot=0 fast=true cpu_us=70939 wall_us=66462 alloc_B=25196160
+    ma765_test.go:154: MA765 shape=native round=5 slot=1 fast=false cpu_us=83513 wall_us=76380 alloc_B=25422720
+    ma765_test.go:154: MA765 shape=native round=5 slot=2 fast=true cpu_us=77336 wall_us=72046 alloc_B=25196160
+    ma765_test.go:154: MA765 shape=native round=6 slot=0 fast=false cpu_us=74324 wall_us=69093 alloc_B=25422720
+    ma765_test.go:154: MA765 shape=native round=6 slot=1 fast=true cpu_us=75320 wall_us=69536 alloc_B=25196160
+    ma765_test.go:154: MA765 shape=native round=6 slot=2 fast=false cpu_us=72120 wall_us=66813 alloc_B=25422720
+    ma765_test.go:154: MA765 shape=native round=7 slot=0 fast=true cpu_us=70192 wall_us=65052 alloc_B=25196160
+    ma765_test.go:154: MA765 shape=native round=7 slot=1 fast=false cpu_us=74206 wall_us=69777 alloc_B=25422720
+    ma765_test.go:154: MA765 shape=native round=7 slot=2 fast=true cpu_us=75556 wall_us=70355 alloc_B=25196160
+    ma765_test.go:154: MA765 shape=native round=8 slot=0 fast=false cpu_us=74438 wall_us=69318 alloc_B=25422720
+    ma765_test.go:154: MA765 shape=native round=8 slot=1 fast=true cpu_us=83338 wall_us=75113 alloc_B=25196160
+    ma765_test.go:154: MA765 shape=native round=8 slot=2 fast=false cpu_us=78341 wall_us=73794 alloc_B=25422720
+=== RUN   TestMA765GroupedValidation/batch32
+    ma765_test.go:115: MA765 geometry=batch32 fast=false stream_B=2459574 group_B=2459526 resident_B=0
+    ma765_test.go:115: MA765 geometry=batch32 fast=true stream_B=2459574 group_B=2459526 resident_B=2420962
+    ma765_test.go:154: MA765 shape=batch32 round=0 slot=0 fast=false cpu_us=52438 wall_us=48468 alloc_B=28578432
+    ma765_test.go:154: MA765 shape=batch32 round=0 slot=1 fast=true cpu_us=51915 wall_us=47106 alloc_B=25663104
+    ma765_test.go:154: MA765 shape=batch32 round=0 slot=2 fast=false cpu_us=53013 wall_us=49271 alloc_B=28578432
+    ma765_test.go:154: MA765 shape=batch32 round=1 slot=0 fast=true cpu_us=51363 wall_us=46359 alloc_B=25663104
+    ma765_test.go:154: MA765 shape=batch32 round=1 slot=1 fast=false cpu_us=59438 wall_us=55216 alloc_B=28578432
+    ma765_test.go:154: MA765 shape=batch32 round=1 slot=2 fast=true cpu_us=56797 wall_us=49692 alloc_B=25663104
+    ma765_test.go:154: MA765 shape=batch32 round=2 slot=0 fast=false cpu_us=56444 wall_us=51436 alloc_B=28578432
+    ma765_test.go:154: MA765 shape=batch32 round=2 slot=1 fast=true cpu_us=52043 wall_us=46795 alloc_B=25663104
+    ma765_test.go:154: MA765 shape=batch32 round=2 slot=2 fast=false cpu_us=87188 wall_us=79296 alloc_B=28578432
+    ma765_test.go:154: MA765 shape=batch32 round=3 slot=0 fast=true cpu_us=427872 wall_us=321184 alloc_B=25663104
+    ma765_test.go:154: MA765 shape=batch32 round=3 slot=1 fast=false cpu_us=55303 wall_us=50421 alloc_B=28578432
+    ma765_test.go:154: MA765 shape=batch32 round=3 slot=2 fast=true cpu_us=50075 wall_us=45599 alloc_B=25663104
+    ma765_test.go:154: MA765 shape=batch32 round=4 slot=0 fast=false cpu_us=71398 wall_us=66498 alloc_B=28578432
+    ma765_test.go:154: MA765 shape=batch32 round=4 slot=1 fast=true cpu_us=62156 wall_us=56877 alloc_B=25663104
+    ma765_test.go:154: MA765 shape=batch32 round=4 slot=2 fast=false cpu_us=52163 wall_us=48590 alloc_B=28578432
+    ma765_test.go:154: MA765 shape=batch32 round=5 slot=0 fast=true cpu_us=49594 wall_us=44961 alloc_B=25663104
+    ma765_test.go:154: MA765 shape=batch32 round=5 slot=1 fast=false cpu_us=62103 wall_us=55465 alloc_B=28578432
+    ma765_test.go:154: MA765 shape=batch32 round=5 slot=2 fast=true cpu_us=50040 wall_us=45250 alloc_B=25663104
+    ma765_test.go:154: MA765 shape=batch32 round=6 slot=0 fast=false cpu_us=52267 wall_us=48057 alloc_B=28578544
+    ma765_test.go:154: MA765 shape=batch32 round=6 slot=1 fast=true cpu_us=61270 wall_us=56047 alloc_B=25663104
+    ma765_test.go:154: MA765 shape=batch32 round=6 slot=2 fast=false cpu_us=52540 wall_us=48721 alloc_B=28578544
+    ma765_test.go:154: MA765 shape=batch32 round=7 slot=0 fast=true cpu_us=51805 wall_us=46780 alloc_B=25663104
+    ma765_test.go:154: MA765 shape=batch32 round=7 slot=1 fast=false cpu_us=53252 wall_us=49473 alloc_B=28578432
+    ma765_test.go:154: MA765 shape=batch32 round=7 slot=2 fast=true cpu_us=52609 wall_us=47312 alloc_B=25663104
+    ma765_test.go:154: MA765 shape=batch32 round=8 slot=0 fast=false cpu_us=53295 wall_us=49881 alloc_B=28578432
+    ma765_test.go:154: MA765 shape=batch32 round=8 slot=1 fast=true cpu_us=52294 wall_us=47062 alloc_B=25663104
+    ma765_test.go:154: MA765 shape=batch32 round=8 slot=2 fast=false cpu_us=52562 wall_us=49096 alloc_B=28578432
+=== RUN   TestMA765GroupedValidation/over_buffer
+    ma765_test.go:115: MA765 geometry=over_buffer fast=false stream_B=2443318 group_B=2443270 resident_B=0
+    ma765_test.go:115: MA765 geometry=over_buffer fast=true stream_B=2443318 group_B=2443270 resident_B=482
+    ma765_test.go:154: MA765 shape=over_buffer round=0 slot=0 fast=false cpu_us=71698 wall_us=61950 alloc_B=83957376
+    ma765_test.go:154: MA765 shape=over_buffer round=0 slot=1 fast=true cpu_us=61399 wall_us=53107 alloc_B=83957376
+    ma765_test.go:154: MA765 shape=over_buffer round=0 slot=2 fast=false cpu_us=71369 wall_us=61808 alloc_B=83957376
+    ma765_test.go:154: MA765 shape=over_buffer round=1 slot=0 fast=true cpu_us=63892 wall_us=55554 alloc_B=83957376
+    ma765_test.go:154: MA765 shape=over_buffer round=1 slot=1 fast=false cpu_us=62311 wall_us=53847 alloc_B=83957376
+    ma765_test.go:154: MA765 shape=over_buffer round=1 slot=2 fast=true cpu_us=60606 wall_us=53109 alloc_B=83957376
+    ma765_test.go:154: MA765 shape=over_buffer round=2 slot=0 fast=false cpu_us=66278 wall_us=57225 alloc_B=83957376
+    ma765_test.go:154: MA765 shape=over_buffer round=2 slot=1 fast=true cpu_us=62746 wall_us=54531 alloc_B=83957376
+    ma765_test.go:154: MA765 shape=over_buffer round=2 slot=2 fast=false cpu_us=63547 wall_us=57482 alloc_B=83957488
+    ma765_test.go:154: MA765 shape=over_buffer round=3 slot=0 fast=true cpu_us=66051 wall_us=56677 alloc_B=83957376
+    ma765_test.go:154: MA765 shape=over_buffer round=3 slot=1 fast=false cpu_us=73130 wall_us=61495 alloc_B=83957376
+    ma765_test.go:154: MA765 shape=over_buffer round=3 slot=2 fast=true cpu_us=72452 wall_us=61654 alloc_B=83957376
+    ma765_test.go:154: MA765 shape=over_buffer round=4 slot=0 fast=false cpu_us=72223 wall_us=60386 alloc_B=83957376
+    ma765_test.go:154: MA765 shape=over_buffer round=4 slot=1 fast=true cpu_us=72813 wall_us=61282 alloc_B=83957376
+    ma765_test.go:154: MA765 shape=over_buffer round=4 slot=2 fast=false cpu_us=71539 wall_us=60766 alloc_B=83957376
+    ma765_test.go:154: MA765 shape=over_buffer round=5 slot=0 fast=true cpu_us=66804 wall_us=56701 alloc_B=83957376
+    ma765_test.go:154: MA765 shape=over_buffer round=5 slot=1 fast=false cpu_us=70076 wall_us=59798 alloc_B=83957376
+    ma765_test.go:154: MA765 shape=over_buffer round=5 slot=2 fast=true cpu_us=346046 wall_us=286229 alloc_B=83957376
+    ma765_test.go:154: MA765 shape=over_buffer round=6 slot=0 fast=false cpu_us=260888 wall_us=215196 alloc_B=83957376
+    ma765_test.go:154: MA765 shape=over_buffer round=6 slot=1 fast=true cpu_us=64954 wall_us=56072 alloc_B=83957376
+    ma765_test.go:154: MA765 shape=over_buffer round=6 slot=2 fast=false cpu_us=74132 wall_us=66287 alloc_B=83957376
+    ma765_test.go:154: MA765 shape=over_buffer round=7 slot=0 fast=true cpu_us=68082 wall_us=58840 alloc_B=83957376
+    ma765_test.go:154: MA765 shape=over_buffer round=7 slot=1 fast=false cpu_us=88816 wall_us=72529 alloc_B=83957376
+    ma765_test.go:154: MA765 shape=over_buffer round=7 slot=2 fast=true cpu_us=75011 wall_us=66248 alloc_B=83957488
+    ma765_test.go:154: MA765 shape=over_buffer round=8 slot=0 fast=false cpu_us=68383 wall_us=60338 alloc_B=83957376
+    ma765_test.go:154: MA765 shape=over_buffer round=8 slot=1 fast=true cpu_us=62612 wall_us=54807 alloc_B=83957376
+    ma765_test.go:154: MA765 shape=over_buffer round=8 slot=2 fast=false cpu_us=72354 wall_us=63240 alloc_B=83957376
+=== RUN   TestMA765GroupedValidation/flat
+    ma765_test.go:115: MA765 geometry=flat fast=false stream_B=2443014 group_B=0 resident_B=0
+    ma765_test.go:115: MA765 geometry=flat fast=true stream_B=2443014 group_B=0 resident_B=0
+    ma765_test.go:154: MA765 shape=flat round=0 slot=0 fast=false cpu_us=20153 wall_us=14742 alloc_B=25236016
+    ma765_test.go:154: MA765 shape=flat round=0 slot=1 fast=true cpu_us=18606 wall_us=14437 alloc_B=25235904
+    ma765_test.go:154: MA765 shape=flat round=0 slot=2 fast=false cpu_us=19907 wall_us=15442 alloc_B=25235904
+    ma765_test.go:154: MA765 shape=flat round=1 slot=0 fast=true cpu_us=19031 wall_us=14468 alloc_B=25235904
+    ma765_test.go:154: MA765 shape=flat round=1 slot=1 fast=false cpu_us=18105 wall_us=13850 alloc_B=25235904
+    ma765_test.go:154: MA765 shape=flat round=1 slot=2 fast=true cpu_us=19006 wall_us=14720 alloc_B=25235904
+    ma765_test.go:154: MA765 shape=flat round=2 slot=0 fast=false cpu_us=19137 wall_us=14528 alloc_B=25235904
+    ma765_test.go:154: MA765 shape=flat round=2 slot=1 fast=true cpu_us=20269 wall_us=15904 alloc_B=25235904
+    ma765_test.go:154: MA765 shape=flat round=2 slot=2 fast=false cpu_us=18880 wall_us=14551 alloc_B=25235904
+    ma765_test.go:154: MA765 shape=flat round=3 slot=0 fast=true cpu_us=18649 wall_us=14211 alloc_B=25235904
+    ma765_test.go:154: MA765 shape=flat round=3 slot=1 fast=false cpu_us=18675 wall_us=14313 alloc_B=25235904
+    ma765_test.go:154: MA765 shape=flat round=3 slot=2 fast=true cpu_us=18614 wall_us=14301 alloc_B=25235904
+    ma765_test.go:154: MA765 shape=flat round=4 slot=0 fast=false cpu_us=19581 wall_us=14876 alloc_B=25235904
+    ma765_test.go:154: MA765 shape=flat round=4 slot=1 fast=true cpu_us=19777 wall_us=15032 alloc_B=25235904
+    ma765_test.go:154: MA765 shape=flat round=4 slot=2 fast=false cpu_us=23127 wall_us=18385 alloc_B=25235904
+    ma765_test.go:154: MA765 shape=flat round=5 slot=0 fast=true cpu_us=18959 wall_us=14438 alloc_B=25235904
+    ma765_test.go:154: MA765 shape=flat round=5 slot=1 fast=false cpu_us=21017 wall_us=15804 alloc_B=25235904
+    ma765_test.go:154: MA765 shape=flat round=5 slot=2 fast=true cpu_us=23136 wall_us=17827 alloc_B=25235904
+    ma765_test.go:154: MA765 shape=flat round=6 slot=0 fast=false cpu_us=20083 wall_us=15523 alloc_B=25235904
+    ma765_test.go:154: MA765 shape=flat round=6 slot=1 fast=true cpu_us=20007 wall_us=14921 alloc_B=25235904
+    ma765_test.go:154: MA765 shape=flat round=6 slot=2 fast=false cpu_us=18708 wall_us=14341 alloc_B=25235904
+    ma765_test.go:154: MA765 shape=flat round=7 slot=0 fast=true cpu_us=21953 wall_us=16046 alloc_B=25235904
+    ma765_test.go:154: MA765 shape=flat round=7 slot=1 fast=false cpu_us=28285 wall_us=22176 alloc_B=25235904
+    ma765_test.go:154: MA765 shape=flat round=7 slot=2 fast=true cpu_us=23802 wall_us=18802 alloc_B=25235904
+    ma765_test.go:154: MA765 shape=flat round=8 slot=0 fast=false cpu_us=19011 wall_us=14718 alloc_B=25235904
+    ma765_test.go:154: MA765 shape=flat round=8 slot=1 fast=true cpu_us=17827 wall_us=14845 alloc_B=25235904
+    ma765_test.go:154: MA765 shape=flat round=8 slot=2 fast=false cpu_us=20906 wall_us=17117 alloc_B=25235904
+--- PASS: TestMA765GroupedValidation (12.99s)
+    --- PASS: TestMA765GroupedValidation/native (2.33s)
+    --- PASS: TestMA765GroupedValidation/batch32 (1.81s)
+    --- PASS: TestMA765GroupedValidation/over_buffer (2.08s)
+    --- PASS: TestMA765GroupedValidation/flat (0.55s)
+PASS
