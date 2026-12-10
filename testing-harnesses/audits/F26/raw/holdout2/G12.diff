@@ -1,0 +1,11 @@
+--- a/zeros3.go	2026-12-10 10:55:08.399521355 +0000
++++ b/zeros3.go	2026-12-10 10:55:08.399521355 +0000
+@@ -134496,7 +134496,7 @@
+ 		if err != nil {
+ 			return d.stats, err
+ 		}
+-		if int64(len(b)) != s.Total {
++		if int64(len(b)) == s.Total {
+ 			return d.stats, repPQrecipeErr("segment %d rebuilt as %d bytes, expected %d", si, len(b), s.Total)
+ 		}
+ 		if _, err := w.Write(b[a:z]); err != nil {

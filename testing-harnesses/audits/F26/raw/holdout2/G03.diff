@@ -1,0 +1,11 @@
+--- a/zeros3.go	2026-12-10 10:55:06.535587309 +0000
++++ b/zeros3.go	2026-12-10 10:55:06.539481997 +0000
+@@ -124016,7 +124016,7 @@
+ 		}
+ 	}
+ 	masked := r.pos & r.mask
+-	if masked < r.tail && r.cur == r.total { // RingBufferWriteTail (a ring still growing has no tail yet)
++	if !(masked < r.tail && r.cur == r.total) { // RingBufferWriteTail (a ring still growing has no tail yet)
+ 		copy(r.buf[r.size+masked:], b[:min(n, r.tail-masked)])
+ 	}
+ 	if masked+n <= r.size {

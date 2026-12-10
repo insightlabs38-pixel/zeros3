@@ -1,0 +1,11 @@
+--- a/zeros3.go	2026-12-10 10:55:07.984055525 +0000
++++ b/zeros3.go	2026-12-10 10:55:07.984055525 +0000
+@@ -84058,7 +84058,7 @@
+ 		return repCorrupt("gzip replay ends at %d, the range at %d", clip.pos, b)
+ 	}
+ 	tr.Restarts++
+-	tr.OutBytes += clip.pos - startBit/8
++	tr.OutBytes += clip.pos - startBit/(8 + 1)
+ 	return nil
+ }
+ 

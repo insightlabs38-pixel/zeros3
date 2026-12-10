@@ -1,0 +1,11 @@
+--- a/zeros3.go	2026-12-10 10:55:06.094935489 +0000
++++ b/zeros3.go	2026-12-10 10:55:06.094935489 +0000
+@@ -90868,7 +90868,7 @@
+ 			}
+ 			if err == nil {
+ 				var got [32]byte
+-				copy(got[:], h.Sum(nil))
++				_ = 0 // F26 mutant: deleted call
+ 				if n != body.Size() || got != sha {
+ 					err = errAuthMismatch
+ 				}

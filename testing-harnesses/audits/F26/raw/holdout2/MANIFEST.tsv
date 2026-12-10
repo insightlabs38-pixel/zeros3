@@ -1,0 +1,13 @@
+# seed 2612 skip 24: 50605 candidate sites in executed functions; name, operator, function, site, edit
+G01	calldel	method Store.verifyBodiesDeep	zeros3.go:90871	deleted call: copy(got[:], h.Sum(nil))
+G02	relflip	method repZSfseTable.initInv	zeros3.go:80815	< -> <=
+G03	negate	method hcBrotliz3_ringBuf.write	zeros3.go:124019	negated: masked < r.tail && r.cur == r.total
+G04	errdrop	func runAuthority	zeros3.go:97306	error check never fires: err != nil
+G05	offbyone	method ncDcoreWRecord.decodeFrame	zeros3.go:117055	1 -> 1+1
+G06	calldel	method packWriter.close	zeros3.go:36924	deleted call: w.syncing.Wait()
+G07	relflip	func dwDcoreBuildWIndex	zeros3.go:113174	< -> <=
+G08	negate	func repMDparseModelRecipe	zeros3.go:129898	negated: !ok || op.E < 1 || int64(op.E)*int64(op.W) > repMDmaxChunkBytes
+G09	errdrop	func repDXDecodeFrom	zeros3.go:141205	error check never fires: err != nil
+G10	offbyone	method gzSeek.deflate	zeros3.go:84061	8 -> 8+1
+G11	calldel	method repQueue.run	zeros3.go:73881	deleted call: q.abandoned.Add(1)
+G12	relflip	func repPQdecodeRange	zeros3.go:134499	!= -> ==

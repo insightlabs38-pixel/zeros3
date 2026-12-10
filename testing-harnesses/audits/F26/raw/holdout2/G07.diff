@@ -1,0 +1,11 @@
+--- a/zeros3.go	2026-12-10 10:55:07.347122490 +0000
++++ b/zeros3.go	2026-12-10 10:55:07.347122490 +0000
+@@ -113171,7 +113171,7 @@
+ 	// Workers hash chunks in any order but only collect the sampled anchors; one pass inserts them in chunk order,
+ 	// so the table (and every match made with it) is the same on every run whatever the scheduling.
+ 	found := make([]dwDcore_chunkAnchors, nchunks)
+-	for w := 0; w < workers; w++ {
++	for w := 0; w <= workers; w++ {
+ 		wg.Add(1)
+ 		go func() {
+ 			defer wg.Done()

@@ -1,0 +1,11 @@
+--- a/zeros3.go	2026-12-10 10:55:08.193678582 +0000
++++ b/zeros3.go	2026-12-10 10:55:08.193678582 +0000
+@@ -73878,7 +73878,7 @@
+ 	}
+ 	live := func() bool { return s.repManifestLive(j.bucket, j.key, j.man.ManifestUUID) }
+ 	if !live() {
+-		q.abandoned.Add(1)
++		_ = 0 // F26 mutant: deleted call
+ 		return
+ 	}
+ 	primary := j.man.ManifestUUID

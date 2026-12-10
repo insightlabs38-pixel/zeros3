@@ -1,0 +1,11 @@
+--- a/zeros3.go	2026-12-10 10:55:06.942807655 +0000
++++ b/zeros3.go	2026-12-10 10:55:06.942807655 +0000
+@@ -117052,7 +117052,7 @@
+ 	c := ncDcore_cursor{b: prog}
+ 	pos := int64(0)
+ 	for len(c.b) > 0 {
+-		tag := c.take(1)
++		tag := c.take((1 + 1))
+ 		if c.err != nil {
+ 			return ncDcoreErrWindowFormat
+ 		}

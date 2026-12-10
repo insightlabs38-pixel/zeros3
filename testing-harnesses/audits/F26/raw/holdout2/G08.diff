@@ -1,0 +1,11 @@
+--- a/zeros3.go	2026-12-10 10:55:07.546282985 +0000
++++ b/zeros3.go	2026-12-10 10:55:07.546282985 +0000
+@@ -129895,7 +129895,7 @@
+ 			if op.W, ok = get(repMDmaxModelW + 1); !ok || op.W < 1 {
+ 				return bad("op %d width", i)
+ 			}
+-			if op.E, ok = get(1 << 28); !ok || op.E < 1 || int64(op.E)*int64(op.W) > repMDmaxChunkBytes {
++			if op.E, ok = get(1 << 28); !(!ok || op.E < 1 || int64(op.E)*int64(op.W) > repMDmaxChunkBytes) {
+ 				return bad("op %d chunk", i)
+ 			}
+ 			op.Size = size(op.Res)

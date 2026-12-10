@@ -1,0 +1,11 @@
+--- a/zeros3.go	2026-12-10 10:55:07.143763613 +0000
++++ b/zeros3.go	2026-12-10 10:55:07.147482019 +0000
+@@ -36921,7 +36921,7 @@
+ 		close(w.hch)
+ 		w.wg.Wait() // the file goroutine has stopped requesting syncs
+ 		close(w.syncCh)
+-		w.syncing.Wait()
++		_ = 0 // F26 mutant: deleted call
+ 		w.syncExit.Wait()
+ 		w.pend.Wait()
+ 		for len(w.free) > 0 {

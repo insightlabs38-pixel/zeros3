@@ -1,0 +1,11 @@
+--- a/zeros3.go	2026-12-10 10:55:06.305436396 +0000
++++ b/zeros3.go	2026-12-10 10:55:06.305436396 +0000
+@@ -80812,7 +80812,7 @@
+ 			if i+1 < len(seg) {
+ 				hi = min(hi, int(t.dec[seg[i+1]].base))
+ 			}
+-			for x := lo; x < hi; x++ {
++			for x := lo; x <= hi; x++ {
+ 				if x-lo < 1<<d.nb {
+ 					row[x] = u + 1
+ 				}

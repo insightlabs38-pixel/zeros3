@@ -1,0 +1,11 @@
+--- a/zeros3.go	2026-12-10 10:55:07.794984849 +0000
++++ b/zeros3.go	2026-12-10 10:55:07.794984849 +0000
+@@ -141202,7 +141202,7 @@
+ 	if tb.ID[repDXSpType], err = repDXidentTypesAt(&repDXwalkSource{r: bytes.NewReader(buf), size: size, lo: -1}, f, tb.ID[repDXSpString]); err != nil {
+ 		return nil, err
+ 	}
+-	if err := resolve(repDXSpType); err != nil {
++	if err := resolve(repDXSpType); false && err != nil {
+ 		return nil, err
+ 	}
+ 	if tb.ID[repDXSpProto], err = repDXidentProtosAt(&repDXwalkSource{r: bytes.NewReader(buf), size: size, lo: -1}, f, tb.ID[repDXSpType]); err != nil {

@@ -1,0 +1,11 @@
+--- a/zeros3.go	2026-12-10 10:55:06.725420194 +0000
++++ b/zeros3.go	2026-12-10 10:55:06.725420194 +0000
+@@ -97303,7 +97303,7 @@
+ 			start := time.Now()
+ 			pol.similarity, err = store.openCurrentAuthSimilarityQuery()
+ 			similarityOpenNanos = time.Since(start).Nanoseconds()
+-			if err != nil {
++			if false && err != nil {
+ 				log.Printf("zeros3: similarity discovery using existing candidates: %v", err)
+ 			} else {
+ 				defer pol.similarity.close()
