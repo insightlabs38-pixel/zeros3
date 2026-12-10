@@ -1,0 +1,109 @@
+=== RUN   TestLRExeColumns
+=== RUN   TestLRExeColumns/zeros3-elf
+    lr_exe_columns_test.go:153: LRX fixture=zeros3-elf rev=0 sha=bc6b460a962c12933ff57c1c845cb84faebfc472c9873c2d0431d9316abf38a2 count=18777 row=104817 column=104820 block=104855
+    lr_exe_columns_test.go:168: LRX family=zeros3-elf rev=0 arm=0 chunks=376 raw=31572937 unique=376 distinct=31572937 flate=16443029
+    lr_exe_columns_test.go:168: LRX family=zeros3-elf rev=0 arm=1 chunks=377 raw=31572937 unique=377 distinct=31572937 flate=16444257
+    lr_exe_columns_test.go:168: LRX family=zeros3-elf rev=0 arm=2 chunks=376 raw=31572940 unique=376 distinct=31572940 flate=16431213
+    lr_exe_columns_test.go:168: LRX family=zeros3-elf rev=0 arm=3 chunks=376 raw=31572975 unique=376 distinct=31572975 flate=16432842
+    lr_exe_columns_test.go:168: LRX family=zeros3-elf rev=0 arm=4 chunks=3 raw=104817 unique=3 distinct=104817 flate=104817
+    lr_exe_columns_test.go:168: LRX family=zeros3-elf rev=0 arm=5 chunks=2 raw=104820 unique=2 distinct=104820 flate=91773
+    lr_exe_columns_test.go:168: LRX family=zeros3-elf rev=0 arm=6 chunks=2 raw=104855 unique=2 distinct=104855 flate=93402
+    lr_exe_columns_test.go:168: LRX family=zeros3-elf rev=0 arm=7 chunks=0 raw=0 unique=0 distinct=0 flate=0
+    lr_exe_columns_test.go:168: LRX family=zeros3-elf rev=0 arm=8 chunks=0 raw=0 unique=0 distinct=0 flate=0
+    lr_exe_columns_test.go:168: LRX family=zeros3-elf rev=0 arm=9 chunks=0 raw=0 unique=0 distinct=0 flate=0
+    lr_exe_columns_test.go:153: LRX fixture=zeros3-elf rev=1 sha=1355537221e2670caefbda65b39c6c0a9b303fe8f58899ddff09d09a704f6274 count=18779 row=104828 column=104831 block=104866
+    lr_exe_columns_test.go:168: LRX family=zeros3-elf rev=1 arm=0 chunks=750 raw=63153561 unique=677 distinct=57057130 flate=30696674
+    lr_exe_columns_test.go:168: LRX family=zeros3-elf rev=1 arm=1 chunks=752 raw=63153561 unique=678 distinct=56924371 flate=30676241
+    lr_exe_columns_test.go:168: LRX family=zeros3-elf rev=1 arm=2 chunks=750 raw=63153567 unique=676 distinct=56924377 flate=30650148
+    lr_exe_columns_test.go:168: LRX family=zeros3-elf rev=1 arm=3 chunks=750 raw=63153637 unique=676 distinct=56924447 flate=30653405
+    lr_exe_columns_test.go:168: LRX family=zeros3-elf rev=1 arm=4 chunks=6 raw=209645 unique=6 distinct=209645 flate=209645
+    lr_exe_columns_test.go:168: LRX family=zeros3-elf rev=1 arm=5 chunks=4 raw=209651 unique=4 distinct=209651 flate=183552
+    lr_exe_columns_test.go:168: LRX family=zeros3-elf rev=1 arm=6 chunks=4 raw=209721 unique=4 distinct=209721 flate=186809
+    lr_exe_columns_test.go:168: LRX family=zeros3-elf rev=1 arm=7 chunks=0 raw=0 unique=0 distinct=0 flate=0
+    lr_exe_columns_test.go:168: LRX family=zeros3-elf rev=1 arm=8 chunks=0 raw=0 unique=0 distinct=0 flate=0
+    lr_exe_columns_test.go:168: LRX family=zeros3-elf rev=1 arm=9 chunks=0 raw=0 unique=0 distinct=0 flate=0
+    lr_exe_columns_test.go:153: LRX fixture=zeros3-elf rev=2 sha=f81ab9806ddce71b45278879e123a464715ea08e217836d90909552c93ee7dc3 count=18779 row=104828 column=104831 block=104866
+    lr_exe_columns_test.go:168: LRX family=zeros3-elf rev=2 arm=0 chunks=1126 raw=94733185 unique=947 distinct=79646415 flate=43914398
+    lr_exe_columns_test.go:168: LRX family=zeros3-elf rev=2 arm=1 chunks=1129 raw=94733185 unique=948 distinct=79513656 flate=43893965
+    lr_exe_columns_test.go:168: LRX family=zeros3-elf rev=2 arm=2 chunks=1126 raw=94733194 unique=945 distinct=79516945 flate=43858100
+    lr_exe_columns_test.go:168: LRX family=zeros3-elf rev=2 arm=3 chunks=1126 raw=94733299 unique=946 distinct=79534618 flate=43880560
+    lr_exe_columns_test.go:168: LRX family=zeros3-elf rev=2 arm=4 chunks=9 raw=314473 unique=8 distinct=293625 flate=293625
+    lr_exe_columns_test.go:168: LRX family=zeros3-elf rev=2 arm=5 chunks=6 raw=314482 unique=5 distinct=296914 flate=257760
+    lr_exe_columns_test.go:168: LRX family=zeros3-elf rev=2 arm=6 chunks=6 raw=314587 unique=6 distinct=314587 flate=280220
+    lr_exe_columns_test.go:168: LRX family=zeros3-elf rev=2 arm=7 chunks=377 raw=31579624 unique=377 distinct=31579624 flate=16436510
+    lr_exe_columns_test.go:168: LRX family=zeros3-elf rev=2 arm=8 chunks=376 raw=31579627 unique=376 distinct=31579627 flate=16423458
+    lr_exe_columns_test.go:168: LRX family=zeros3-elf rev=2 arm=9 chunks=376 raw=31579662 unique=376 distinct=31579662 flate=16425093
+=== RUN   TestLRExeColumns/b9-elf
+    lr_exe_columns_test.go:153: LRX fixture=b9-elf rev=0 sha=9758a1287bd4052999123f728df2d5d0974a9875ec1f1a132b6199641168593b count=2518 row=13985 column=13987 block=13991
+    lr_exe_columns_test.go:168: LRX family=b9-elf rev=0 arm=0 chunks=24 raw=1672127 unique=24 distinct=1672127 flate=760444
+    lr_exe_columns_test.go:168: LRX family=b9-elf rev=0 arm=1 chunks=25 raw=1672127 unique=25 distinct=1672127 flate=759410
+    lr_exe_columns_test.go:168: LRX family=b9-elf rev=0 arm=2 chunks=25 raw=1672129 unique=25 distinct=1672129 flate=757879
+    lr_exe_columns_test.go:168: LRX family=b9-elf rev=0 arm=3 chunks=25 raw=1672133 unique=25 distinct=1672133 flate=757956
+    lr_exe_columns_test.go:168: LRX family=b9-elf rev=0 arm=4 chunks=1 raw=13985 unique=1 distinct=13985 flate=13985
+    lr_exe_columns_test.go:168: LRX family=b9-elf rev=0 arm=5 chunks=1 raw=13987 unique=1 distinct=13987 flate=12454
+    lr_exe_columns_test.go:168: LRX family=b9-elf rev=0 arm=6 chunks=1 raw=13991 unique=1 distinct=13991 flate=12531
+    lr_exe_columns_test.go:168: LRX family=b9-elf rev=0 arm=7 chunks=0 raw=0 unique=0 distinct=0 flate=0
+    lr_exe_columns_test.go:168: LRX family=b9-elf rev=0 arm=8 chunks=0 raw=0 unique=0 distinct=0 flate=0
+    lr_exe_columns_test.go:168: LRX family=b9-elf rev=0 arm=9 chunks=0 raw=0 unique=0 distinct=0 flate=0
+    lr_exe_columns_test.go:153: LRX fixture=b9-elf rev=1 sha=f1f22aa0bbbdf6b622c8a755802b96a94f982ea6dd56d624e5aa71934286c58b count=2519 row=13991 column=13993 block=13997
+    lr_exe_columns_test.go:168: LRX family=b9-elf rev=1 arm=0 chunks=49 raw=3344295 unique=44 distinct=3150923 flate=1392263
+    lr_exe_columns_test.go:168: LRX family=b9-elf rev=1 arm=1 chunks=51 raw=3344295 unique=46 distinct=3150923 flate=1390194
+    lr_exe_columns_test.go:168: LRX family=b9-elf rev=1 arm=2 chunks=51 raw=3344299 unique=46 distinct=3150927 flate=1387129
+    lr_exe_columns_test.go:168: LRX family=b9-elf rev=1 arm=3 chunks=51 raw=3344307 unique=46 distinct=3150935 flate=1387267
+    lr_exe_columns_test.go:168: LRX family=b9-elf rev=1 arm=4 chunks=2 raw=27976 unique=2 distinct=27976 flate=27976
+    lr_exe_columns_test.go:168: LRX family=b9-elf rev=1 arm=5 chunks=2 raw=27980 unique=2 distinct=27980 flate=24911
+    lr_exe_columns_test.go:168: LRX family=b9-elf rev=1 arm=6 chunks=2 raw=27988 unique=2 distinct=27988 flate=25049
+    lr_exe_columns_test.go:168: LRX family=b9-elf rev=1 arm=7 chunks=0 raw=0 unique=0 distinct=0 flate=0
+    lr_exe_columns_test.go:168: LRX family=b9-elf rev=1 arm=8 chunks=0 raw=0 unique=0 distinct=0 flate=0
+    lr_exe_columns_test.go:168: LRX family=b9-elf rev=1 arm=9 chunks=0 raw=0 unique=0 distinct=0 flate=0
+    lr_exe_columns_test.go:153: LRX fixture=b9-elf rev=2 sha=ce5c5b06b09aa7169a790db87bea74ca29240beff71ae2c0609a4087544d713a count=2520 row=13996 column=13998 block=14002
+    lr_exe_columns_test.go:168: LRX family=b9-elf rev=2 arm=0 chunks=75 raw=5016503 unique=66 distinct=4712121 flate=2077648
+    lr_exe_columns_test.go:168: LRX family=b9-elf rev=2 arm=1 chunks=78 raw=5016503 unique=69 distinct=4712121 flate=2074544
+    lr_exe_columns_test.go:168: LRX family=b9-elf rev=2 arm=2 chunks=78 raw=5016509 unique=69 distinct=4712127 flate=2069941
+    lr_exe_columns_test.go:168: LRX family=b9-elf rev=2 arm=3 chunks=78 raw=5016521 unique=69 distinct=4712139 flate=2070140
+    lr_exe_columns_test.go:168: LRX family=b9-elf rev=2 arm=4 chunks=3 raw=41972 unique=3 distinct=41972 flate=41972
+    lr_exe_columns_test.go:168: LRX family=b9-elf rev=2 arm=5 chunks=3 raw=41978 unique=3 distinct=41978 flate=37369
+    lr_exe_columns_test.go:168: LRX family=b9-elf rev=2 arm=6 chunks=3 raw=41990 unique=3 distinct=41990 flate=37568
+    lr_exe_columns_test.go:168: LRX family=b9-elf rev=2 arm=7 chunks=27 raw=1672208 unique=27 distinct=1672208 flate=760646
+    lr_exe_columns_test.go:168: LRX family=b9-elf rev=2 arm=8 chunks=27 raw=1672210 unique=27 distinct=1672210 flate=759108
+    lr_exe_columns_test.go:168: LRX family=b9-elf rev=2 arm=9 chunks=27 raw=1672214 unique=27 distinct=1672214 flate=759169
+=== RUN   TestLRExeColumns/b9-pe
+    lr_exe_columns_test.go:153: LRX fixture=b9-pe rev=0 sha=4c2f43d0a8b23a3a538ff3a47547e4e8592bf545713a00b392e1a45c535c9201 count=2641 row=14632 column=14634 block=14638
+    lr_exe_columns_test.go:168: LRX family=b9-pe rev=0 arm=0 chunks=19 raw=1806632 unique=19 distinct=1806632 flate=798830
+    lr_exe_columns_test.go:168: LRX family=b9-pe rev=0 arm=1 chunks=20 raw=1806632 unique=20 distinct=1806632 flate=797963
+    lr_exe_columns_test.go:168: LRX family=b9-pe rev=0 arm=2 chunks=20 raw=1806634 unique=20 distinct=1806634 flate=796342
+    lr_exe_columns_test.go:168: LRX family=b9-pe rev=0 arm=3 chunks=20 raw=1806638 unique=20 distinct=1806638 flate=796412
+    lr_exe_columns_test.go:168: LRX family=b9-pe rev=0 arm=4 chunks=1 raw=14632 unique=1 distinct=14632 flate=14632
+    lr_exe_columns_test.go:168: LRX family=b9-pe rev=0 arm=5 chunks=1 raw=14634 unique=1 distinct=14634 flate=13011
+    lr_exe_columns_test.go:168: LRX family=b9-pe rev=0 arm=6 chunks=1 raw=14638 unique=1 distinct=14638 flate=13081
+    lr_exe_columns_test.go:168: LRX family=b9-pe rev=0 arm=7 chunks=0 raw=0 unique=0 distinct=0 flate=0
+    lr_exe_columns_test.go:168: LRX family=b9-pe rev=0 arm=8 chunks=0 raw=0 unique=0 distinct=0 flate=0
+    lr_exe_columns_test.go:168: LRX family=b9-pe rev=0 arm=9 chunks=0 raw=0 unique=0 distinct=0 flate=0
+    lr_exe_columns_test.go:153: LRX fixture=b9-pe rev=1 sha=f382fb20c7ae0b183e4152f0a1a0e5dee3fb1a9f08effbe780d3cb7a54ce0b71 count=2642 row=14638 column=14640 block=14644
+    lr_exe_columns_test.go:168: LRX family=b9-pe rev=1 arm=0 chunks=38 raw=3613782 unique=34 distinct=3425432 flate=1471213
+    lr_exe_columns_test.go:168: LRX family=b9-pe rev=1 arm=1 chunks=40 raw=3613782 unique=36 distinct=3425432 flate=1469556
+    lr_exe_columns_test.go:168: LRX family=b9-pe rev=1 arm=2 chunks=40 raw=3613786 unique=36 distinct=3425436 flate=1466312
+    lr_exe_columns_test.go:168: LRX family=b9-pe rev=1 arm=3 chunks=40 raw=3613794 unique=36 distinct=3425444 flate=1466452
+    lr_exe_columns_test.go:168: LRX family=b9-pe rev=1 arm=4 chunks=2 raw=29270 unique=2 distinct=29270 flate=29270
+    lr_exe_columns_test.go:168: LRX family=b9-pe rev=1 arm=5 chunks=2 raw=29274 unique=2 distinct=29274 flate=26026
+    lr_exe_columns_test.go:168: LRX family=b9-pe rev=1 arm=6 chunks=2 raw=29282 unique=2 distinct=29282 flate=26166
+    lr_exe_columns_test.go:168: LRX family=b9-pe rev=1 arm=7 chunks=0 raw=0 unique=0 distinct=0 flate=0
+    lr_exe_columns_test.go:168: LRX family=b9-pe rev=1 arm=8 chunks=0 raw=0 unique=0 distinct=0 flate=0
+    lr_exe_columns_test.go:168: LRX family=b9-pe rev=1 arm=9 chunks=0 raw=0 unique=0 distinct=0 flate=0
+    lr_exe_columns_test.go:153: LRX fixture=b9-pe rev=2 sha=845f4a49421af05ff5e8696c37709ed970fba405c06d9125dd3d67eab7804df4 count=2643 row=14643 column=14645 block=14649
+    lr_exe_columns_test.go:168: LRX family=b9-pe rev=2 arm=0 chunks=58 raw=5421961 unique=51 distinct=5144000 flate=2208510
+    lr_exe_columns_test.go:168: LRX family=b9-pe rev=2 arm=1 chunks=61 raw=5421961 unique=54 distinct=5144000 flate=2205984
+    lr_exe_columns_test.go:168: LRX family=b9-pe rev=2 arm=2 chunks=61 raw=5421967 unique=54 distinct=5144006 flate=2201115
+    lr_exe_columns_test.go:168: LRX family=b9-pe rev=2 arm=3 chunks=61 raw=5421979 unique=54 distinct=5144018 flate=2201325
+    lr_exe_columns_test.go:168: LRX family=b9-pe rev=2 arm=4 chunks=3 raw=43913 unique=3 distinct=43913 flate=43913
+    lr_exe_columns_test.go:168: LRX family=b9-pe rev=2 arm=5 chunks=3 raw=43919 unique=3 distinct=43919 flate=39044
+    lr_exe_columns_test.go:168: LRX family=b9-pe rev=2 arm=6 chunks=3 raw=43931 unique=3 distinct=43931 flate=39254
+    lr_exe_columns_test.go:168: LRX family=b9-pe rev=2 arm=7 chunks=21 raw=1808179 unique=21 distinct=1808179 flate=797645
+    lr_exe_columns_test.go:168: LRX family=b9-pe rev=2 arm=8 chunks=21 raw=1808181 unique=21 distinct=1808181 flate=796020
+    lr_exe_columns_test.go:168: LRX family=b9-pe rev=2 arm=9 chunks=21 raw=1808185 unique=21 distinct=1808185 flate=796090
+LRX exact roster and native whole reconstruction
+--- PASS: TestLRExeColumns (7.32s)
+    --- PASS: TestLRExeColumns/zeros3-elf (5.43s)
+    --- PASS: TestLRExeColumns/b9-elf (0.40s)
+    --- PASS: TestLRExeColumns/b9-pe (0.44s)
+PASS

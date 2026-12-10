@@ -1,0 +1,10 @@
+=== RUN   TestMA999CompactResidency
+    ma999_test.go:127: MA999 mixed budget=5242880 round=0 arm=0 parse=80 entries=15 flat=0 charge=4927407 B=60559248 heap=4592472 wall=73199603
+    ma999_test.go:127: MA999 mixed budget=20971520 round=0 arm=0 parse=20 entries=20 flat=0 charge=6633900 B=38788776 heap=4545496 wall=61655092
+    ma999_test.go:137: MA999 wide file=link-linux round=0 arm=0 n0=13210021 n1=13027406 n2=11148562 n3=18074909
+    ma999_test.go:137: MA999 wide file=asm-windows.exe round=0 arm=0 n0=13849851 n1=12326914 n2=11367868 n3=10403353
+    ma999_test.go:125: unexpected cache admission/charge
+--- FAIL: TestMA999CompactResidency (3.99s)
+FAIL
+exit status 1
+FAIL	zeros3	4.007s
