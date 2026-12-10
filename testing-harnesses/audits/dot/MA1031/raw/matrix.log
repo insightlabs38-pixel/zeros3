@@ -1,0 +1,148 @@
+=== RUN   TestMA1031EstimatorExact
+    ma1031_test.go:118: jq-1.8.1.tar.gz ops=259 stats={Copies:131 Lits:128 CopyBytes:524160 LitBytes:128 CopyProg:909 LitProg:384 Bases:1}
+    ma1031_test.go:118: release-1.29.4.tar.gz ops=259 stats={Copies:131 Lits:128 CopyBytes:524160 LitBytes:128 CopyProg:909 LitProg:384 Bases:1}
+    ma1031_test.go:118: curl-8_17_0.tar.gz ops=259 stats={Copies:131 Lits:128 CopyBytes:524160 LitBytes:128 CopyProg:909 LitProg:384 Bases:1}
+--- PASS: TestMA1031EstimatorExact (0.10s)
+=== RUN   TestAuthorityWindowedDelta
+    zeros3_authority_test.go:3425: windowed=3 cdc=9439443 final=3447866 (0.365x)
+--- PASS: TestAuthorityWindowedDelta (0.74s)
+=== RUN   TestC14SparseXDInNativeGraph
+--- PASS: TestC14SparseXDInNativeGraph (0.94s)
+=== RUN   TestDF42WindowedShared
+--- PASS: TestDF42WindowedShared (5.76s)
+=== RUN   TestMA1031EstimatorExact
+    ma1031_test.go:118: jq-1.8.1.tar.gz ops=259 stats={Copies:131 Lits:128 CopyBytes:524160 LitBytes:128 CopyProg:909 LitProg:384 Bases:1}
+    ma1031_test.go:118: release-1.29.4.tar.gz ops=259 stats={Copies:131 Lits:128 CopyBytes:524160 LitBytes:128 CopyProg:909 LitProg:384 Bases:1}
+    ma1031_test.go:118: curl-8_17_0.tar.gz ops=259 stats={Copies:131 Lits:128 CopyBytes:524160 LitBytes:128 CopyProg:909 LitProg:384 Bases:1}
+--- PASS: TestMA1031EstimatorExact (0.09s)
+=== RUN   TestAuthorityWindowedDelta
+    zeros3_authority_test.go:3425: windowed=3 cdc=9439442 final=3447865 (0.365x)
+--- PASS: TestAuthorityWindowedDelta (1.14s)
+=== RUN   TestC14SparseXDInNativeGraph
+--- PASS: TestC14SparseXDInNativeGraph (0.36s)
+=== RUN   TestDF42WindowedShared
+--- PASS: TestDF42WindowedShared (5.58s)
+=== RUN   TestMA1031EstimatorExact
+    ma1031_test.go:118: jq-1.8.1.tar.gz ops=259 stats={Copies:131 Lits:128 CopyBytes:524160 LitBytes:128 CopyProg:909 LitProg:384 Bases:1}
+    ma1031_test.go:118: release-1.29.4.tar.gz ops=259 stats={Copies:131 Lits:128 CopyBytes:524160 LitBytes:128 CopyProg:909 LitProg:384 Bases:1}
+    ma1031_test.go:118: curl-8_17_0.tar.gz ops=259 stats={Copies:131 Lits:128 CopyBytes:524160 LitBytes:128 CopyProg:909 LitProg:384 Bases:1}
+--- PASS: TestMA1031EstimatorExact (0.10s)
+=== RUN   TestAuthorityWindowedDelta
+    zeros3_authority_test.go:3425: windowed=3 cdc=9439443 final=3447866 (0.365x)
+--- PASS: TestAuthorityWindowedDelta (0.92s)
+=== RUN   TestC14SparseXDInNativeGraph
+--- PASS: TestC14SparseXDInNativeGraph (0.36s)
+=== RUN   TestDF42WindowedShared
+--- PASS: TestDF42WindowedShared (5.47s)
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1031
+BenchmarkMA1031/copy-one
+BenchmarkMA1031/copy-one/stats-old
+BenchmarkMA1031/copy-one/stats-old-2         	   13924	     11137 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/copy-one/stats-old-2         	   14031	     11126 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/copy-one/stats-old-2         	   10000	     15130 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/copy-one/stats-new
+BenchmarkMA1031/copy-one/stats-new-2         	   21783	      6767 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/copy-one/stats-new-2         	   26982	      5685 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/copy-one/stats-new-2         	   26446	      5962 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/copy-one/estimate-old
+BenchmarkMA1031/copy-one/estimate-old-2      	   10482	     13355 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/copy-one/estimate-old-2      	   14734	     10608 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/copy-one/estimate-old-2      	   14731	     10581 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/copy-one/estimate-new
+BenchmarkMA1031/copy-one/estimate-new-2      	   27740	      5446 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/copy-one/estimate-new-2      	   30170	      5486 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/copy-one/estimate-new-2      	   28864	      5333 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/copy-one/lit-only
+BenchmarkMA1031/copy-one/lit-only-2          	  307424	       506.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/copy-one/lit-only-2          	  309541	       572.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/copy-one/lit-only-2          	  285007	       574.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/copy-four
+BenchmarkMA1031/copy-four/stats-old
+BenchmarkMA1031/copy-four/stats-old-2        	   10000	     14141 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/copy-four/stats-old-2        	   10000	     22081 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/copy-four/stats-old-2        	   10160	     15161 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/copy-four/stats-new
+BenchmarkMA1031/copy-four/stats-new-2        	   20670	      7549 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/copy-four/stats-new-2        	   22311	      7384 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/copy-four/stats-new-2        	   20228	      7934 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/copy-four/estimate-old
+BenchmarkMA1031/copy-four/estimate-old-2     	    2672	     52261 ns/op	    4683 B/op	       2 allocs/op
+BenchmarkMA1031/copy-four/estimate-old-2     	    4710	     32244 ns/op	    4155 B/op	       2 allocs/op
+BenchmarkMA1031/copy-four/estimate-old-2     	    5367	     32451 ns/op	    3919 B/op	       2 allocs/op
+BenchmarkMA1031/copy-four/estimate-new
+BenchmarkMA1031/copy-four/estimate-new-2     	    6412	     26659 ns/op	    4099 B/op	       2 allocs/op
+BenchmarkMA1031/copy-four/estimate-new-2     	    6944	     25607 ns/op	    4050 B/op	       2 allocs/op
+BenchmarkMA1031/copy-four/estimate-new-2     	    6954	     25614 ns/op	    3932 B/op	       2 allocs/op
+BenchmarkMA1031/copy-four/lit-only
+BenchmarkMA1031/copy-four/lit-only-2         	  211616	       728.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/copy-four/lit-only-2         	  246427	       671.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/copy-four/lit-only-2         	  237579	       931.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/many
+BenchmarkMA1031/many/stats-old
+BenchmarkMA1031/many/stats-old-2             	    4136	     33691 ns/op	   13384 B/op	      17 allocs/op
+BenchmarkMA1031/many/stats-old-2             	    4665	     32818 ns/op	   13384 B/op	      17 allocs/op
+BenchmarkMA1031/many/stats-old-2             	    6250	     31198 ns/op	   13384 B/op	      17 allocs/op
+BenchmarkMA1031/many/stats-new
+BenchmarkMA1031/many/stats-new-2             	    8798	     20149 ns/op	    9080 B/op	      10 allocs/op
+BenchmarkMA1031/many/stats-new-2             	    9399	     20897 ns/op	    9080 B/op	      10 allocs/op
+BenchmarkMA1031/many/stats-new-2             	    8490	     20138 ns/op	    9080 B/op	      10 allocs/op
+BenchmarkMA1031/many/estimate-old
+BenchmarkMA1031/many/estimate-old-2          	    2778	     53890 ns/op	   50268 B/op	      19 allocs/op
+BenchmarkMA1031/many/estimate-old-2          	    2876	     47205 ns/op	   50694 B/op	      19 allocs/op
+BenchmarkMA1031/many/estimate-old-2          	    3051	     45267 ns/op	   52301 B/op	      19 allocs/op
+BenchmarkMA1031/many/estimate-new
+BenchmarkMA1031/many/estimate-new-2          	    6433	     26486 ns/op	   10481 B/op	      11 allocs/op
+BenchmarkMA1031/many/estimate-new-2          	    7413	     25492 ns/op	   10077 B/op	      11 allocs/op
+BenchmarkMA1031/many/estimate-new-2          	    7755	     47840 ns/op	   10244 B/op	      11 allocs/op
+BenchmarkMA1031/many/lit-only
+BenchmarkMA1031/many/lit-only-2              	  280228	       581.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/many/lit-only-2              	  248071	       553.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/many/lit-only-2              	  290161	       632.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/fragmented
+BenchmarkMA1031/fragmented/stats-old
+BenchmarkMA1031/fragmented/stats-old-2       	   38970	      4076 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/fragmented/stats-old-2       	   37083	      4030 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/fragmented/stats-old-2       	   39555	      3976 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/fragmented/stats-new
+BenchmarkMA1031/fragmented/stats-new-2       	   58088	      2718 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/fragmented/stats-new-2       	   56796	      2720 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/fragmented/stats-new-2       	   58897	      2746 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/fragmented/estimate-old
+BenchmarkMA1031/fragmented/estimate-old-2    	    4561	     34411 ns/op	   28692 B/op	       2 allocs/op
+BenchmarkMA1031/fragmented/estimate-old-2    	    4881	     34544 ns/op	   28256 B/op	       2 allocs/op
+BenchmarkMA1031/fragmented/estimate-old-2    	    5085	     30538 ns/op	   28589 B/op	       2 allocs/op
+BenchmarkMA1031/fragmented/estimate-new
+BenchmarkMA1031/fragmented/estimate-new-2    	    5589	     56202 ns/op	   28373 B/op	       2 allocs/op
+BenchmarkMA1031/fragmented/estimate-new-2    	    4854	     32881 ns/op	   28109 B/op	       2 allocs/op
+BenchmarkMA1031/fragmented/estimate-new-2    	    4047	     33360 ns/op	   28810 B/op	       2 allocs/op
+BenchmarkMA1031/fragmented/lit-only
+BenchmarkMA1031/fragmented/lit-only-2        	  240726	       641.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/fragmented/lit-only-2        	  245992	       613.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/fragmented/lit-only-2        	  232063	       698.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/single-literal
+BenchmarkMA1031/single-literal/stats-old
+BenchmarkMA1031/single-literal/stats-old-2   	 5564004	        28.23 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/single-literal/stats-old-2   	 5680543	        28.84 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/single-literal/stats-old-2   	 5616229	        29.84 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/single-literal/stats-new
+BenchmarkMA1031/single-literal/stats-new-2   	 8748330	        18.12 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/single-literal/stats-new-2   	 8399800	        20.10 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/single-literal/stats-new-2   	 7763163	        19.03 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/single-literal/estimate-old
+BenchmarkMA1031/single-literal/estimate-old-2         	    7416	     24211 ns/op	   36182 B/op	       2 allocs/op
+BenchmarkMA1031/single-literal/estimate-old-2         	    2328	    130605 ns/op	   37674 B/op	       2 allocs/op
+BenchmarkMA1031/single-literal/estimate-old-2         	   10000	     17819 ns/op	   36198 B/op	       2 allocs/op
+BenchmarkMA1031/single-literal/estimate-new
+BenchmarkMA1031/single-literal/estimate-new-2         	   60428	      2461 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA1031/single-literal/estimate-new-2         	   55642	      3050 ns/op	      22 B/op	       1 allocs/op
+BenchmarkMA1031/single-literal/estimate-new-2         	   55797	      2533 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA1031/single-literal/lit-only
+BenchmarkMA1031/single-literal/lit-only-2             	92884604	         1.623 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/single-literal/lit-only-2             	96205435	         1.662 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1031/single-literal/lit-only-2             	99217958	         1.635 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	zeros3	34.483s

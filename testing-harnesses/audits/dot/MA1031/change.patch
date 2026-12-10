@@ -1,0 +1,112 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -100844,7 +100844,7 @@
+ 		}
+ 		slices.SortStableFunc(singles, func(a, b single) int { return cmp.Compare(a.est, b.est) })
+ 		ops := singles[0].ops
+-		lit := dwDcoreEstimateProgram(ops, dwDcoreEstimateOpts{}).Stats.LitBytes
++		lit := dwDcoreLiteralBytes(ops)
+ 		srcs, bases := []xdSrc{singles[0].src}, []int32{singles[0].u}
+ 		for _, sg := range singles[1:] {
+ 			if len(srcs) >= g.pol.MaxBases {
+@@ -112491,27 +112491,66 @@
+ 
+ // Stats computes ProgStats without serializing.
+ func dwDcoreStats(ops []dwDcoreOp) dwDcoreProgStats {
+-	remap, order := dwDcore_usedBases(ops)
+ 	var s dwDcoreProgStats
+-	s.Bases = len(order)
++	var small [8]int
++	var overflow map[int]int
+ 	for _, o := range ops {
+ 		if o.Base < 0 {
+-			for n := o.N; n > 0; {
+-				k := min(n, dwDcoreLitSplit)
+-				s.Lits++
+-				s.LitBytes += k
+-				s.LitProg += 1 + int64(dwDcore_uvLen(uint64(k))) + k
+-				n -= k
++			if n := o.N; n > 0 {
++				s.LitBytes += n
++				full, tail := n/dwDcoreLitSplit, n%dwDcoreLitSplit
++				s.Lits += int(full)
++				s.LitProg += full * (dwDcoreLitSplit + 1 + 4)
++				if tail != 0 {
++					s.Lits++
++					s.LitProg += tail + 1 + int64(dwDcore_uvLen(uint64(tail)))
++				}
+ 			}
+ 			continue
+ 		}
++		var ord int
++		if overflow != nil {
++			var exists bool
++			ord, exists = overflow[o.Base]
++			if !exists {
++				ord = s.Bases
++				overflow[o.Base] = ord
++				s.Bases++
++			}
++		} else {
++			for ord < s.Bases && small[ord] != o.Base {
++				ord++
++			}
++			if ord == s.Bases {
++				if ord < len(small) {
++					small[ord] = o.Base
++				} else {
++					overflow = make(map[int]int, len(small)*2)
++					for i, x := range small {
++						overflow[x] = i
++					}
++					overflow[o.Base] = ord
++				}
++				s.Bases++
++			}
++		}
+ 		s.Copies++
+ 		s.CopyBytes += o.N
+-		s.CopyProg += 1 + int64(dwDcore_uvLen(uint64(remap[o.Base]))+dwDcore_uvLen(uint64(o.Off))+dwDcore_uvLen(uint64(o.N)))
++		s.CopyProg += 1 + int64(dwDcore_uvLen(uint64(ord))+dwDcore_uvLen(uint64(o.Off))+dwDcore_uvLen(uint64(o.N)))
+ 	}
+ 	return s
+ }
+ 
++func dwDcoreLiteralBytes(ops []dwDcoreOp) int64 {
++	var n int64
++	for _, o := range ops {
++		if o.Base < 0 && o.N > 0 {
++			n += o.N
++		}
++	}
++	return n
++}
++
+ // RawProgramBytes is the exact uncompressed program length (an upper bound on
+ // any compressed frame payload).
+ func (s dwDcoreProgStats) RawProgramBytes() int64 { return s.CopyProg + s.LitProg }
+@@ -112612,9 +112651,22 @@
+ // sampleLiterals concatenates evenly spaced slices of the literal stream.
+ func dwDcore_sampleLiterals(ops []dwDcoreOp, total int64, o dwDcoreEstimateOpts) []byte {
+ 	if total <= int64(o.SampleBytes) {
+-		out := make([]byte, 0, total)
++		// Estimation consumes the sample synchronously and never mutates it.
++		// Keep the first borrowed span if the entire sample is contiguous.
++		var out []byte
++		var owned bool
+ 		for _, op := range ops {
+-			if op.Base < 0 {
++			if op.Base >= 0 || len(op.Lit) == 0 {
++				continue
++			}
++			if out == nil {
++				out = op.Lit
++			} else {
++				if !owned {
++					b := make([]byte, 0, total)
++					out = append(b, out...)
++					owned = true
++				}
+ 				out = append(out, op.Lit...)
+ 			}
+ 		}
