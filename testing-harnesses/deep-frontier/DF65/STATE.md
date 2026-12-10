@@ -1,6 +1,6 @@
 # DF65 state
 
-- Owner token: 
+- Owner token: 12ab82e3a5bd10a479e9c859c2b579ec
 - Baseline: research/next 3089901d (DF64 close: DF64_COMPLETE); engine zeros3.go 72712a95…
 - Lease until: 2026-12-10T06:36Z (UTC)
 - Status: active (claimed; DF65 development, then pair integration owner for DF65/DF66)
