@@ -1,0 +1,28 @@
+=== RUN   TestMA1139ServingColdWarmTradeoff
+    ma1139_test.go:154: cold=false r=0 sparse=false signed=60 cpu=75391000 alloc=29127104 wide_table=5128 extra_opens=0
+    ma1139_test.go:154: cold=false r=0 sparse=true signed=60 cpu=65448000 alloc=27933528 wide_table=160 extra_opens=0
+    ma1139_test.go:154: cold=false r=0 sparse=false signed=60 cpu=64781000 alloc=29255480 wide_table=5128 extra_opens=0
+    ma1139_test.go:154: cold=false r=1 sparse=true signed=60 cpu=66616000 alloc=28576968 wide_table=160 extra_opens=0
+    ma1139_test.go:154: cold=false r=1 sparse=false signed=60 cpu=71471000 alloc=30369360 wide_table=5128 extra_opens=0
+    ma1139_test.go:154: cold=false r=1 sparse=true signed=60 cpu=66346000 alloc=30685200 wide_table=160 extra_opens=0
+    ma1139_test.go:154: cold=false r=2 sparse=false signed=60 cpu=70648000 alloc=29379872 wide_table=5128 extra_opens=0
+    ma1139_test.go:154: cold=false r=2 sparse=true signed=60 cpu=64383000 alloc=29289400 wide_table=160 extra_opens=0
+    ma1139_test.go:154: cold=false r=2 sparse=false signed=60 cpu=61173000 alloc=31617128 wide_table=5128 extra_opens=0
+    ma1139_test.go:154: cold=false r=3 sparse=true signed=60 cpu=72356000 alloc=29141904 wide_table=160 extra_opens=0
+    ma1139_test.go:154: cold=false r=3 sparse=false signed=60 cpu=67663000 alloc=28897344 wide_table=5128 extra_opens=0
+    ma1139_test.go:154: cold=false r=3 sparse=true signed=60 cpu=67245000 alloc=30727288 wide_table=160 extra_opens=0
+    ma1139_test.go:154: cold=true r=0 sparse=false signed=60 cpu=80617000 alloc=34837752 wide_table=5128 extra_opens=0
+    ma1139_test.go:154: cold=true r=0 sparse=true signed=60 cpu=86686000 alloc=37798336 wide_table=160 extra_opens=40
+    ma1139_test.go:154: cold=true r=0 sparse=false signed=60 cpu=81064000 alloc=31616824 wide_table=5128 extra_opens=0
+    ma1139_test.go:154: cold=true r=1 sparse=true signed=60 cpu=90522000 alloc=39384808 wide_table=160 extra_opens=40
+    ma1139_test.go:154: cold=true r=1 sparse=false signed=60 cpu=312759000 alloc=32557432 wide_table=5128 extra_opens=0
+    ma1139_test.go:154: cold=true r=1 sparse=true signed=60 cpu=265608000 alloc=37111768 wide_table=160 extra_opens=40
+    ma1139_test.go:154: cold=true r=2 sparse=false signed=60 cpu=78529000 alloc=31016504 wide_table=5128 extra_opens=0
+    ma1139_test.go:154: cold=true r=2 sparse=true signed=60 cpu=79484000 alloc=36135920 wide_table=160 extra_opens=40
+    ma1139_test.go:154: cold=true r=2 sparse=false signed=60 cpu=89719000 alloc=34851208 wide_table=5128 extra_opens=0
+    ma1139_test.go:154: cold=true r=3 sparse=true signed=60 cpu=89429000 alloc=37393000 wide_table=160 extra_opens=40
+    ma1139_test.go:154: cold=true r=3 sparse=false signed=60 cpu=77771000 alloc=34831440 wide_table=5128 extra_opens=0
+    ma1139_test.go:154: cold=true r=3 sparse=true signed=60 cpu=74361000 alloc=38301168 wide_table=160 extra_opens=40
+--- PASS: TestMA1139ServingColdWarmTradeoff (5.93s)
+PASS
+ok  	zeros3	6.959s
