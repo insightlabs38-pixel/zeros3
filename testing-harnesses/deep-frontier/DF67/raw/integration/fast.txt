@@ -1,0 +1,10 @@
+== fast: running (log /tmp/df67/validate/fast.log)
+== fast: PASS (92s)
+== summary
+  PASS  92s  fast
+== all requested stages passed
+exit=0
+PASS: Source map in ../zeros3.go -- all 55 entries point at their claimed lines
+PASS: Test map in ../zeros3_test.go -- all 40 entries point at their claimed lines
+t1run: 16 of 2092 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run normal (subset, non-strict): 2092 selected of 2414, 2092 fresh, 0 reused: 1832 pass, 260 skip; 0 unexpected skips, 0 failing; build 11.6s wall 87.7s (test wall 297s, cpu 257s = 84% of 4 jobs, idle slots 0s, peak rss 1536 MiB, scratch 340 MiB) bin=446ad2ae5d9e id=bb038b78 run=20261210T215648Z-6f1098afdd20
