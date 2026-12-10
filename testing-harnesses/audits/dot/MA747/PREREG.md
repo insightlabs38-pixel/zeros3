@@ -1,0 +1,4 @@
+# MA747: Remove redundant graph snapshot UUID formatting
+Closed DF63’s `nsParseUUID` already enforces exact lowercase, length and dash positions and decodes all 32 digits. Check whether the round-trip formatting in `newGraphSnap` is unnecessary. Independently test fixed stack scratch when `graphSnapRoot.id` returns canonical text. No change to authoritativeness, graph generation, snapshot IDs, set ordering, file format, deletion or global locator.
+- Native persisted snapshot with actual path names, exact resulting retained root fingerprints/IDs and odd/uppercase fallback control. Counted cap must remain exact. Same-binary interleaving, construction and rematerialization priced separately.
+- Each edit advances only if relevant native component saves ≥10% allocations or CPU (≥5/7), rejects no valid roots and has no >5% CPU/byte regression in the control. Do not generalize component rates to maintenance until scoped real graph tests.
