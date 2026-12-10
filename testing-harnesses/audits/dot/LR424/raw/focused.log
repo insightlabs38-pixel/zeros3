@@ -1,0 +1,49 @@
+=== RUN   TestLR424SizeClassTransitions
+=== RUN   TestLR424SizeClassTransitions/d1x128
+    lr424_test.go:81: wire=4499 stock=27506 initial=8800 proposed=8800 roots=640 live_per=6622.6 scan_per=559.9 alloc_per=6624.0
+    lr424_test.go:81: wire=4499 stock=27506 initial=8800 proposed=8800 roots=640 live_per=6608.0 scan_per=559.2 alloc_per=6624.0
+    lr424_test.go:81: wire=4499 stock=27506 initial=8800 proposed=8800 roots=640 live_per=6608.0 scan_per=561.5 alloc_per=6624.0
+=== RUN   TestLR424SizeClassTransitions/d1x193
+    lr424_test.go:81: wire=6709 stock=40766 initial=12015 proposed=12271 roots=640 live_per=10576.4 scan_per=561.7 alloc_per=10592.4
+    lr424_test.go:81: wire=6709 stock=40766 initial=12015 proposed=12271 roots=640 live_per=10576.0 scan_per=559.9 alloc_per=10592.0
+    lr424_test.go:81: wire=6709 stock=40766 initial=12015 proposed=12271 roots=640 live_per=10576.2 scan_per=559.6 alloc_per=10592.2
+=== RUN   TestLR424SizeClassTransitions/d1x194
+    lr424_test.go:81: wire=6743 stock=40970 initial=12070 proposed=12326 roots=640 live_per=10576.0 scan_per=560.5 alloc_per=10592.0
+    lr424_test.go:81: wire=6743 stock=40970 initial=12070 proposed=12326 roots=640 live_per=10576.2 scan_per=560.1 alloc_per=10592.2
+    lr424_test.go:81: wire=6743 stock=40970 initial=12070 proposed=12326 roots=640 live_per=10576.2 scan_per=560.7 alloc_per=10592.2
+=== RUN   TestLR424SizeClassTransitions/d1x195
+    lr424_test.go:81: wire=6777 stock=41174 initial=12125 proposed=12381 roots=640 live_per=10576.2 scan_per=560.2 alloc_per=10592.2
+    lr424_test.go:81: wire=6777 stock=41174 initial=12125 proposed=12381 roots=640 live_per=10576.2 scan_per=561.8 alloc_per=10592.2
+    lr424_test.go:81: wire=6777 stock=41174 initial=12125 proposed=12381 roots=640 live_per=10576.4 scan_per=561.5 alloc_per=10592.4
+=== RUN   TestLR424SizeClassTransitions/d1x400
+    lr424_test.go:81: wire=13747 stock=82994 initial=23400 proposed=23656 roots=640 live_per=20432.3 scan_per=561.9 alloc_per=20448.3
+    lr424_test.go:81: wire=13747 stock=82994 initial=23400 proposed=23656 roots=640 live_per=20432.0 scan_per=561.5 alloc_per=20448.0
+    lr424_test.go:81: wire=13747 stock=82994 initial=23400 proposed=23656 roots=640 live_per=20432.0 scan_per=559.6 alloc_per=20448.0
+=== RUN   TestLR424SizeClassTransitions/d1x401
+    lr424_test.go:81: wire=13781 stock=83198 initial=23455 proposed=23711 roots=640 live_per=20432.0 scan_per=560.3 alloc_per=20448.0
+    lr424_test.go:81: wire=13781 stock=83198 initial=23455 proposed=23711 roots=640 live_per=20432.0 scan_per=560.0 alloc_per=20448.0
+    lr424_test.go:81: wire=13781 stock=83198 initial=23455 proposed=23711 roots=640 live_per=20432.0 scan_per=561.5 alloc_per=20448.0
+=== RUN   TestLR424SizeClassTransitions/d1x456
+    lr424_test.go:81: wire=15651 stock=94418 initial=26480 proposed=26736 roots=640 live_per=23120.0 scan_per=560.5 alloc_per=23136.0
+    lr424_test.go:81: wire=15651 stock=94418 initial=26480 proposed=26736 roots=640 live_per=23120.0 scan_per=561.0 alloc_per=23136.0
+    lr424_test.go:81: wire=15651 stock=94418 initial=26480 proposed=26736 roots=640 live_per=23120.0 scan_per=561.0 alloc_per=23136.0
+=== RUN   TestLR424SizeClassTransitions/d1x457
+    lr424_test.go:81: wire=15685 stock=94622 initial=26535 proposed=26791 roots=640 live_per=23120.0 scan_per=559.4 alloc_per=23136.0
+    lr424_test.go:81: wire=15685 stock=94622 initial=26535 proposed=26791 roots=640 live_per=23120.0 scan_per=559.5 alloc_per=23136.0
+    lr424_test.go:81: wire=15685 stock=94622 initial=26535 proposed=26791 roots=640 live_per=23120.2 scan_per=561.7 alloc_per=23136.2
+=== RUN   TestLR424SizeClassTransitions/d1x512
+    lr424_test.go:81: wire=17557 stock=105854 initial=29560 proposed=29816 roots=640 live_per=23888.0 scan_per=559.8 alloc_per=23904.0
+    lr424_test.go:81: wire=17557 stock=105854 initial=29560 proposed=29816 roots=640 live_per=23888.0 scan_per=559.5 alloc_per=23904.0
+    lr424_test.go:81: wire=17557 stock=105854 initial=29560 proposed=29816 roots=640 live_per=23888.0 scan_per=558.0 alloc_per=23904.0
+--- PASS: TestLR424SizeClassTransitions (0.25s)
+    --- PASS: TestLR424SizeClassTransitions/d1x128 (0.02s)
+    --- PASS: TestLR424SizeClassTransitions/d1x193 (0.02s)
+    --- PASS: TestLR424SizeClassTransitions/d1x194 (0.02s)
+    --- PASS: TestLR424SizeClassTransitions/d1x195 (0.02s)
+    --- PASS: TestLR424SizeClassTransitions/d1x400 (0.03s)
+    --- PASS: TestLR424SizeClassTransitions/d1x401 (0.03s)
+    --- PASS: TestLR424SizeClassTransitions/d1x456 (0.04s)
+    --- PASS: TestLR424SizeClassTransitions/d1x457 (0.03s)
+    --- PASS: TestLR424SizeClassTransitions/d1x512 (0.03s)
+PASS
+ok  	zeros3	0.255s

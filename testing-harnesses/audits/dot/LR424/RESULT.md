@@ -1,0 +1,5 @@
+# LR424: check the allocator transitions natively
+
+Model all 385 eligible reference counts with the checked Go 1.27.0 Linux amd64 size-class table. The owned ref array is 36 B per record and the owned offsets are 8 B per point. Fixed parsed-root overhead of about 592 B comes from the LR423 one-descriptor measurements, not a language or allocator guarantee. Seven modeled counts missed the preregistered 15% parsed-live margin before adding 256 B inside the fractional allowance; none did after.
+
+Native margin cases then retained 640 parsed roots per sample, repeated three times at counts 128, 193–195, 400–401, 456–457 and 512. The first formula was 12,015 B versus 10,576 B live at 193 and 26,480 B versus 23,120 B at 456. With the added allowance the prices were 12,271 and 26,736 B, respectively; the smallest measured margin was about **15.64%**. At 128 the allowance is still dominated by the same minimum, so MA1129's effective 8,804 B actual price and observed workload remain unchanged. No total memory or RSS bound is implied. MA1130 uses this narrower tested geometry.
