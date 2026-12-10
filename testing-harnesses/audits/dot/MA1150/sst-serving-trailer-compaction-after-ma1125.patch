@@ -1,0 +1,119 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102855,7 +102855,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "0c25aa92bf95606660c7c69d4ae510e6f6798eb18d1213378c38f579b5d2be71"
++const rgProducerSource = "a3912d96c21417260fe43d1126b5173110ce45b82566dd477f0bae93bf7e05a0"
+ 
+ // END rgProducerSource
+ 
+@@ -131442,10 +131442,17 @@
+ 		return
+ 	}
+ 	if c.rec.Form.trailersInRecipe() {
+-		if c.rix >= int64(len(c.rec.Trailers)) {
+-			return nil, 0, nil, repSSrecipeErr("trailer index")
++		if c.rec.servTrailerN == 0 {
++			if c.rix >= int64(len(c.rec.Trailers)) {
++				return nil, 0, nil, repSSrecipeErr("trailer index")
++			}
++			trailer = c.rec.Trailers[c.rix]
++		} else {
++			if c.rix >= int64(c.rec.servTrailerN) {
++				return nil, 0, nil, repSSrecipeErr("trailer index")
++			}
++			trailer = c.rec.servTrailer(int(c.rix))
+ 		}
+-		trailer = c.rec.Trailers[c.rix]
+ 	}
+ 	c.rix++
+ 	c.left--
+@@ -132510,6 +132517,7 @@
+ // A serving recipe is private until publication. A narrow recipe is
+ // already small; keep it as-is and avoid storing a sparse vector.
+ func repSSTPrepareServing(r *repSSRecipe) {
++	r.compactServingTrailers()
+ 	if len(r.Blocks) < 64 {
+ 		return
+ 	}
+@@ -132533,7 +132541,53 @@
+ 	r.Blocks = nil
+ }
+ 
++// Serving recipes can keep a checked fixed-width projection of trailer values.
++// The stored recipe and non-serving parser keep their original representation.
++func (r *repSSRecipe) servTrailer(i int) uint64 {
++	if r.servTrailerN == 0 {
++		return r.Trailers[i]
++	}
++	if r.servTrailer16 != nil {
++		return r.servTrailerBase + uint64(r.servTrailer16[i])
++	}
++	if r.servTrailer32 != nil {
++		return r.servTrailerBase + uint64(r.servTrailer32[i])
++	}
++	return r.servTrailerBase
++}
++func (r *repSSRecipe) compactServingTrailers() {
++	tr := r.Trailers
++	if len(tr) < 128 {
++		return
++	}
++	lo, hi := tr[0], tr[0]
++	for _, t := range tr[1:] {
++		lo = min(lo, t)
++		hi = max(hi, t)
++	}
++	switch delta := hi - lo; {
++	case delta == 0:
++	case delta <= uint64(^uint16(0)):
++		r.servTrailer16 = make([]uint16, len(tr))
++		for i, t := range tr {
++			r.servTrailer16[i] = uint16(t - lo)
++		}
++	case delta <= uint64(^uint32(0)):
++		r.servTrailer32 = make([]uint32, len(tr))
++		for i, t := range tr {
++			r.servTrailer32[i] = uint32(t - lo)
++		}
++	default:
++		return
++	}
++	r.servTrailerN, r.servTrailerBase, r.Trailers = len(tr), lo, nil
++}
++
+ type repSSRecipe struct {
++	servTrailerN    int
++	servTrailerBase uint64
++	servTrailer16   []uint16
++	servTrailer32   []uint32
+ 	rangeRows       []repSSRangeBlock
+ 	rangeExtras     []repSSRangeExtra
+ 	rangeIndex      *repSSRangeIndex
+@@ -132637,7 +132691,14 @@
+ 	}
+ 	if r.Form.trailersInRecipe() {
+ 		n0 := len(b)
+-		b = repSSappendTrailers(b, r.Trailers)
++		trailers := r.Trailers
++		if r.servTrailerN != 0 {
++			trailers = make([]uint64, r.servTrailerN)
++			for i := range trailers {
++				trailers[i] = r.servTrailer(i)
++			}
++		}
++		b = repSSappendTrailers(b, trailers)
+ 		s.Trailers = int64(len(b) - n0)
+ 	}
+ 	n0 := len(b)
+@@ -139423,7 +139484,7 @@
+ func repSSTRetainedCharge(r *repSSRecipe, raw []byte) int64 {
+ 	s, t := repSSTChargeSizes, repSSRangeChargeSizes
+ 	n := s.recipe + int64(cap(r.Blocks))*s.block + int64(cap(r.rangeRows))*t.block + int64(cap(r.rangeExtras))*t.extra +
+-		4*int64(cap(r.Groups)) + 8*int64(cap(r.Trailers)) + 32*int64(cap(r.Digests))
++		4*int64(cap(r.Groups)) + 8*int64(cap(r.Trailers)) + 2*int64(cap(r.servTrailer16)) + 4*int64(cap(r.servTrailer32)) + 32*int64(cap(r.Digests))
+ 	if i := r.rangeIndex; i != nil {
+ 		n += t.index + int64(cap(i.rows))*t.point
+ 	}
