@@ -48,5 +48,11 @@
   "registered": "2026-12-10T07:08Z, before any holdout mutant was run",
   "found_on": "comparing covmap v1 and v2 (raw/holdout/covmap-v1-v2.txt): identical union of executed declarations (4453), so the generation candidate set is unchanged; 72 tests grew in v2 (fixture images now built in their own process, up to +88 declarations), 10 tests shrank (declarations seen in v1 only: batch-mate unions or coverage that varies from run to run)",
   "change": "C1 uses the per-test union of v1 and v2 (covmap sha256 edf46687...): coverage that varies between runs is absorbed by more runs, never by fewer. One more run per qualified commit is the price; README reports it"
+ },
+ "amendment_3": {
+  "registered": "2026-12-10T07:20Z, before any holdout mutant was run",
+  "found_on": "replaying the real DF63->DF64 change (not a mutant): DF64 added field h to multipartReader and every bare identifier h in the package counted as a use, so every test was selected",
+  "change": "a changed struct's field names propagate only to declarations that use them as a selector (x.f) or composite-literal key (T{f: v}); type, var and const names still propagate through identifiers. Unit test TestImpactFieldPropagation",
+  "known_coarseness": "the test-code closure is still by name: a changed test helper or a field name shared with a test type's selector can select every test (DF64 still selects all: 'test code changed'). Coverage alone puts DF64 at 2321 tests / 90% of CPU because it changed the descriptor cache and read path every test executes"
  }
 }
