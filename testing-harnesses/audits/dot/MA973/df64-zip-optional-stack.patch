@@ -1,0 +1,107 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102757,7 +102757,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "69b33a4fc39cf78927640b758087524f234df64bbb3d93fadf8280702dd41453"
++const rgProducerSource = "bcfc901b1ad70a1e12206f3857eeac3e63cbd32678999bbb430ec7d7cf90702f"
+ 
+ // END rgProducerSource
+ 
+@@ -106412,6 +106412,9 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	// Raw, skeleton and unit slices point into the same allocated table.
++	// Charge that backing allocation once, not the lengths of selected views.
++	tableCap := cap(t)
+ 	bad := func(what string) error { return repCorrupt("zip table %s", what) }
+ 	uv := func() (int64, bool) {
+ 		v, k := binary.Uvarint(t)
+@@ -106426,7 +106429,7 @@
+ 		return nil, bad("count")
+ 	}
+ 	segs := make([]zipSeg, 0, n)
+-	var out, plain, cost int64
++	var out, plain, unitCap int64
+ 	for range n {
+ 		if len(t) == 0 {
+ 			return nil, bad("truncated")
+@@ -106477,14 +106480,18 @@
+ 			return nil, bad("segment type")
+ 		}
+ 		out, plain = out+s.outLen, plain+s.plainLen
+-		cost += int64(len(s.raw)+len(s.skel)) + 64
++		if c.env.Cache != nil {
++			unitCap += int64(cap(s.units))
++		}
+ 		segs = append(segs, s)
+ 	}
+ 	if len(t) != 0 || out != c.Rep.Size || plain != c.Rep.Members[nt].Size {
+ 		return nil, bad("totals")
+ 	}
+ 	if c.env.Cache != nil {
+-		c.env.Cache.putDerived(c.ID, segs, cost+int64(cap(segs))*120)
++		// 120 and 24 conservatively cover zipSeg and a []byte header on
++		// supported architectures, excluding allocator and cache bookkeeping.
++		c.env.Cache.putDerived(c.ID, segs, int64(tableCap)+int64(cap(segs))*120+unitCap*24)
+ 	}
+ 	return segs, nil
+ }
+@@ -106577,14 +106584,36 @@
+ 	var plain io.ReaderAt = body
+ 	if j > i {
+ 		last := &segs[j-1]
+-		plain = &zipAhead{ra: body, size: last.plain + last.plainLen} // never past what the range replays
++		limit := last.plain + last.plainLen
++		if last.kind == zipSegStored && last.plainLen >= 256<<10 {
++			// Stored bytes directly address plaintext. Do not read the otherwise
++			// untouched remainder of a large final stored entry for a short range.
++			limit = last.plain + min(last.plainLen, end-last.out)
++			if j == i+1 && n <= 1<<20 {
++				// The cap equals the sole request's end: the temporary window can
++				// only return those same verified bytes to zipWrite.
++				return zipWrite(last, body, off-last.out, end-last.out, w)
++			}
++		}
++		plain = &zipAhead{ra: body, size: limit}
+ 	}
+ 	clip := func(k int, w io.Writer) error {
+ 		s := &segs[k]
+ 		return zipWrite(s, plain, max(off, s.out)-s.out, min(end, s.out+s.outLen)-s.out, w)
+ 	}
+ 	workers := min(runtime.GOMAXPROCS(0), 4)
+-	if j-i < 8 || workers < 2 {
++	parallel := j-i >= 8 && workers >= 2
++	if parallel {
++		// Raw headers and STORED copies need no DEFLATE worker batch.
++		parallel = false
++		for k := i; k < j; k++ {
++			if segs[k].kind == zipSegDeflate {
++				parallel = true
++				break
++			}
++		}
++	}
++	if !parallel {
+ 		for k := i; k < j; k++ {
+ 			if err := clip(k, w); err != nil {
+ 				return err
+@@ -106601,7 +106630,15 @@
+ 		}
+ 		if za, ok := plain.(*zipAhead); ok && batch > 0 && segs[lo].plain < za.size {
+ 			var one [1]byte
+-			za.ReadAt(one[:], segs[lo].plain) // load the batch's span before its workers start
++			start := segs[lo].plain
++			if lo == i && segs[lo].kind == zipSegStored && segs[lo].plainLen >= 256<<10 && off > segs[lo].out {
++				// STORED bytes are directly addressable; the prefetched batch
++				// need not touch the portion preceding the first range byte.
++				start += off - segs[lo].out
++			}
++			if start < za.size {
++				za.ReadAt(one[:], start)
++			}
+ 		}
+ 		outs, errs := make([][]byte, hi-lo), make([]error, hi-lo)
+ 		var wg sync.WaitGroup
