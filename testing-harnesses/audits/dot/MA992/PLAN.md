@@ -1,0 +1,2 @@
+# MA992: qualify only consecutive executable body writes on integrated DF65/DF66
+Use independent legitimate standard Go linker ELF and cross-built Windows assembler PE fixtures. Compare canonical hash to the original concatenation rule, require exact native object IDs/whole/signed range bytes, and leave all table/address analysis unchanged. Race, producer identity, exact reapplication, amd64/arm64 builds. No alternate unit capacity behavior in this patch.
