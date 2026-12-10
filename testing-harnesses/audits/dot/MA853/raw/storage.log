@@ -1,0 +1,36 @@
+=== RUN   TestMA853GitReclaimedStorage
+=== RUN   TestMA853GitReclaimedStorage/hash-paired/cdc
+    ma853_test.go:91: MA853 group=hash-paired mode=cdc phase=initial-cdc live=8 input_B=3144738 files=8 file_bytes=2419025 block_bytes=2441216 chunk_file_bytes=2408851 author_records=0 selected_during_migration=0 forms=map[] wall_ms=13
+    ma853_test.go:91: MA853 group=hash-paired mode=cdc phase=all-reclaimed live=8 input_B=3144738 files=8 file_bytes=2419025 block_bytes=2441216 chunk_file_bytes=2408851 author_records=0 selected_during_migration=0 forms=map[] wall_ms=19
+    ma853_test.go:91: MA853 group=hash-paired mode=cdc phase=ref-only-reclaimed live=4 input_B=1618498 files=8 file_bytes=2420741 block_bytes=2441216 chunk_file_bytes=2408851 author_records=0 selected_during_migration=0 forms=map[] wall_ms=21
+=== RUN   TestMA853GitReclaimedStorage/hash-paired/native-policy
+    ma853_test.go:91: MA853 group=hash-paired mode=native-policy phase=initial-cdc live=8 input_B=3144738 files=8 file_bytes=2419026 block_bytes=2441216 chunk_file_bytes=2408851 author_records=0 selected_during_migration=0 forms=map[] wall_ms=11
+    ma853_test.go:100: MA853 policy hash-paired admitted=8 objects=8 cdc_basis=2248318 added=1474684
+    ma853_test.go:91: MA853 group=hash-paired mode=native-policy phase=all-reclaimed live=8 input_B=3144738 files=22 file_bytes=1461944 block_bytes=1531904 chunk_file_bytes=1449401 author_records=8 selected_during_migration=8 forms=map[rep:8] wall_ms=859
+    ma853_test.go:91: MA853 group=hash-paired mode=native-policy phase=ref-only-reclaimed live=4 input_B=1618498 files=22 file_bytes=1463660 block_bytes=1531904 chunk_file_bytes=1449401 author_records=8 selected_during_migration=8 forms=map[rep:8] wall_ms=162
+=== RUN   TestMA853GitReclaimedStorage/hash-paired/forced-proven
+    ma853_test.go:91: MA853 group=hash-paired mode=forced-proven phase=initial-cdc live=8 input_B=3144738 files=8 file_bytes=2419025 block_bytes=2441216 chunk_file_bytes=2408851 author_records=0 selected_during_migration=0 forms=map[] wall_ms=11
+    ma853_test.go:91: MA853 group=hash-paired mode=forced-proven phase=all-reclaimed live=8 input_B=3144738 files=22 file_bytes=1461943 block_bytes=1531904 chunk_file_bytes=1449401 author_records=8 selected_during_migration=8 forms=map[rep:8] wall_ms=512
+    ma853_test.go:91: MA853 group=hash-paired mode=forced-proven phase=ref-only-reclaimed live=4 input_B=1618498 files=22 file_bytes=1463659 block_bytes=1531904 chunk_file_bytes=1449401 author_records=8 selected_during_migration=8 forms=map[rep:8] wall_ms=124
+=== RUN   TestMA853GitReclaimedStorage/release-paired/cdc
+    ma853_test.go:91: MA853 group=release-paired mode=cdc phase=initial-cdc live=6 input_B=10673780 files=10 file_bytes=10652606 block_bytes=10678272 chunk_file_bytes=10639071 author_records=0 selected_during_migration=0 forms=map[] wall_ms=11
+    ma853_test.go:91: MA853 group=release-paired mode=cdc phase=all-reclaimed live=6 input_B=10673780 files=10 file_bytes=10652606 block_bytes=10678272 chunk_file_bytes=10639071 author_records=0 selected_during_migration=0 forms=map[] wall_ms=69
+    ma853_test.go:91: MA853 group=release-paired mode=cdc phase=ref-only-reclaimed live=3 input_B=5365705 files=10 file_bytes=10653902 block_bytes=10678272 chunk_file_bytes=10639071 author_records=0 selected_during_migration=0 forms=map[] wall_ms=61
+=== RUN   TestMA853GitReclaimedStorage/release-paired/native-policy
+    ma853_test.go:91: MA853 group=release-paired mode=native-policy phase=initial-cdc live=6 input_B=10673780 files=10 file_bytes=10652605 block_bytes=10678272 chunk_file_bytes=10639071 author_records=0 selected_during_migration=0 forms=map[] wall_ms=12
+    ma853_test.go:100: MA853 policy release-paired admitted=6 objects=6 cdc_basis=10634101 added=6348115
+    ma853_test.go:91: MA853 group=release-paired mode=native-policy phase=all-reclaimed live=6 input_B=10673780 files=19 file_bytes=6246766 block_bytes=6299648 chunk_file_bytes=6231446 author_records=6 selected_during_migration=6 forms=map[rep:6] wall_ms=1898
+    ma853_test.go:91: MA853 group=release-paired mode=native-policy phase=ref-only-reclaimed live=3 input_B=5365705 files=19 file_bytes=6248062 block_bytes=6299648 chunk_file_bytes=6231446 author_records=6 selected_during_migration=6 forms=map[rep:6] wall_ms=246
+=== RUN   TestMA853GitReclaimedStorage/release-paired/forced-proven
+    ma853_test.go:91: MA853 group=release-paired mode=forced-proven phase=initial-cdc live=6 input_B=10673780 files=10 file_bytes=10652606 block_bytes=10678272 chunk_file_bytes=10639071 author_records=0 selected_during_migration=0 forms=map[] wall_ms=11
+    ma853_test.go:91: MA853 group=release-paired mode=forced-proven phase=all-reclaimed live=6 input_B=10673780 files=19 file_bytes=6246767 block_bytes=6299648 chunk_file_bytes=6231446 author_records=6 selected_during_migration=6 forms=map[rep:6] wall_ms=1685
+    ma853_test.go:91: MA853 group=release-paired mode=forced-proven phase=ref-only-reclaimed live=3 input_B=5365705 files=19 file_bytes=6248063 block_bytes=6299648 chunk_file_bytes=6231446 author_records=6 selected_during_migration=6 forms=map[rep:6] wall_ms=299
+--- PASS: TestMA853GitReclaimedStorage (6.41s)
+    --- PASS: TestMA853GitReclaimedStorage/hash-paired/cdc (0.10s)
+    --- PASS: TestMA853GitReclaimedStorage/hash-paired/native-policy (1.07s)
+    --- PASS: TestMA853GitReclaimedStorage/hash-paired/forced-proven (0.69s)
+    --- PASS: TestMA853GitReclaimedStorage/release-paired/cdc (0.24s)
+    --- PASS: TestMA853GitReclaimedStorage/release-paired/native-policy (2.23s)
+    --- PASS: TestMA853GitReclaimedStorage/release-paired/forced-proven (2.07s)
+PASS
+ok  	zeros3	6.415s
