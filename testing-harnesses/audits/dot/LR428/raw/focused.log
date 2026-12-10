@@ -1,0 +1,22 @@
+=== RUN   TestLR428NoEligibleReplay
+    lr428_test.go:115: cap=4 regime=metadata-only round=0 window=0 signed=180 pqt=51 sst=51 roots=60 winhits=0 windecode=0 charges=3982840 cpu=143961000 alloc=111838016
+    lr428_test.go:115: cap=4 regime=metadata-only round=0 window=1 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 charges=2367400 cpu=153860000 alloc=193698304
+    lr428_test.go:115: cap=4 regime=metadata-only round=0 window=2 signed=180 pqt=0 sst=0 roots=0 winhits=0 windecode=0 charges=2067925 cpu=241265000 alloc=293544600
+    lr428_test.go:115: cap=4 regime=metadata-only round=1 window=1 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 charges=2367400 cpu=143737000 alloc=195874584
+    lr428_test.go:115: cap=4 regime=metadata-only round=1 window=2 signed=180 pqt=0 sst=0 roots=0 winhits=0 windecode=0 charges=2067925 cpu=600966000 alloc=292626144
+    lr428_test.go:115: cap=4 regime=metadata-only round=1 window=0 signed=180 pqt=51 sst=51 roots=60 winhits=0 windecode=0 charges=3982840 cpu=103971000 alloc=105780936
+    lr428_test.go:115: cap=4 regime=metadata-only round=2 window=2 signed=180 pqt=0 sst=0 roots=0 winhits=0 windecode=0 charges=2067925 cpu=229371000 alloc=288673504
+    lr428_test.go:115: cap=4 regime=metadata-only round=2 window=0 signed=180 pqt=51 sst=51 roots=60 winhits=0 windecode=0 charges=3982840 cpu=108289000 alloc=110954064
+    lr428_test.go:115: cap=4 regime=metadata-only round=2 window=1 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 charges=2367400 cpu=136642000 alloc=191847904
+    lr428_test.go:115: cap=8 regime=metadata-only round=0 window=0 signed=180 pqt=51 sst=51 roots=60 winhits=0 windecode=0 charges=3982840 cpu=109627000 alloc=106714704
+    lr428_test.go:115: cap=8 regime=metadata-only round=0 window=1 signed=180 pqt=51 sst=51 roots=60 winhits=0 windecode=0 charges=3982840 cpu=111916000 alloc=109281984
+    lr428_test.go:115: cap=8 regime=metadata-only round=0 window=2 signed=180 pqt=51 sst=51 roots=60 winhits=0 windecode=0 charges=3982840 cpu=118141000 alloc=105769672
+    lr428_test.go:115: cap=8 regime=metadata-only round=1 window=1 signed=180 pqt=51 sst=51 roots=60 winhits=0 windecode=0 charges=3982840 cpu=112852000 alloc=106459208
+    lr428_test.go:115: cap=8 regime=metadata-only round=1 window=2 signed=180 pqt=51 sst=51 roots=60 winhits=0 windecode=0 charges=3982840 cpu=103586000 alloc=108420824
+    lr428_test.go:115: cap=8 regime=metadata-only round=1 window=0 signed=180 pqt=51 sst=51 roots=60 winhits=0 windecode=0 charges=3982840 cpu=104948000 alloc=109359856
+    lr428_test.go:115: cap=8 regime=metadata-only round=2 window=2 signed=180 pqt=51 sst=51 roots=60 winhits=0 windecode=0 charges=3982840 cpu=117168000 alloc=111897024
+    lr428_test.go:115: cap=8 regime=metadata-only round=2 window=0 signed=180 pqt=51 sst=51 roots=60 winhits=0 windecode=0 charges=3982840 cpu=117680000 alloc=107229096
+    lr428_test.go:115: cap=8 regime=metadata-only round=2 window=1 signed=180 pqt=51 sst=51 roots=60 winhits=0 windecode=0 charges=3982840 cpu=130150000 alloc=107305192
+--- PASS: TestLR428NoEligibleReplay (11.02s)
+PASS
+ok  	zeros3	11.045s
