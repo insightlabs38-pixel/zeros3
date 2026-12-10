@@ -1,0 +1,16 @@
+=== RUN   TestMA909NativeCAROwnedIndex
+=== RUN   TestMA909NativeCAROwnedIndex/1024/731
+    ma909_test.go:109: codec=1024 refs=731 exact index bytes=30678 archive digest=6af61775559ea0d579121af6b2c09baf34f12e52d2b73fc2c02bdcbec876dd7d signed ranges=4
+=== RUN   TestMA909NativeCAROwnedIndex/1024/8192
+    ma909_test.go:109: codec=1024 refs=8192 exact index bytes=343550 archive digest=999af00507e4e01224bca8ae445183a3bd7882a9b95a52cc367c1438104c9b82 signed ranges=4
+=== RUN   TestMA909NativeCAROwnedIndex/1025/731
+    ma909_test.go:109: codec=1025 refs=731 exact index bytes=30702 archive digest=1f9d0d5f136d2b8b4095bf24bac428176ca9b6a5f81642faa5cdf2552025824b signed ranges=4
+=== RUN   TestMA909NativeCAROwnedIndex/1025/8192
+    ma909_test.go:109: codec=1025 refs=8192 exact index bytes=343574 archive digest=c6d030868d274d117d6f0ca032f9e6fecbf9dff6926693ce46f1c3a45161e5ab signed ranges=4
+--- PASS: TestMA909NativeCAROwnedIndex (2.55s)
+    --- PASS: TestMA909NativeCAROwnedIndex/1024/731 (0.10s)
+    --- PASS: TestMA909NativeCAROwnedIndex/1024/8192 (1.44s)
+    --- PASS: TestMA909NativeCAROwnedIndex/1025/731 (0.10s)
+    --- PASS: TestMA909NativeCAROwnedIndex/1025/8192 (0.90s)
+PASS
+ok  	zeros3	3.582s
