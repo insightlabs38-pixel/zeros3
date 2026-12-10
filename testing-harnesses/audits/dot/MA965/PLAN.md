@@ -1,0 +1,2 @@
+# MA965: qualify only the first large STORED prefill offset
+MA956 separated eliminating the irrelevant head of a large first STORED entry from charging clipped spans against the batch. Both reached the same actual local pack counters on the wide crossing, so qualify only the prefill offset on pristine DF64. Keep full first-DEFLATE validation and entire writer order; change neither batch geometry nor the MA949 terminal cap. Verify signed native ranges, whole replay, scoped races, producer identity, exact reapplication and Linux builds. Do not combine speedups across patches.
