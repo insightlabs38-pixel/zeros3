@@ -1,0 +1,159 @@
+=== RUN   TestMA800CheckpointRangeScratch
+=== RUN   TestMA800CheckpointRangeScratch/reach_true
+    ma800_test.go:61: FIXTURE reach model_mode=false cp=288182 blocks=2 window=0 plain=262144
+    ma800_test.go:79: MA800 shape=reach_true cp=true r=0 mode=0 cpu=9985 wall=8906 B=3630464 N=1309
+    ma800_test.go:79: MA800 shape=reach_true cp=true r=0 mode=1 cpu=8623 wall=8310 B=3237232 N=1306
+    ma800_test.go:79: MA800 shape=reach_true cp=true r=0 mode=2 cpu=8089 wall=7921 B=3630176 N=1299
+    ma800_test.go:79: MA800 shape=reach_true cp=true r=0 mode=3 cpu=8513 wall=8426 B=3236960 N=1296
+    ma800_test.go:79: MA800 shape=reach_true cp=true r=1 mode=1 cpu=7870 wall=7828 B=3237216 N=1305
+    ma800_test.go:79: MA800 shape=reach_true cp=true r=1 mode=2 cpu=7858 wall=7855 B=3630176 N=1299
+    ma800_test.go:79: MA800 shape=reach_true cp=true r=1 mode=3 cpu=7858 wall=7828 B=3236960 N=1296
+    ma800_test.go:79: MA800 shape=reach_true cp=true r=1 mode=0 cpu=8852 wall=8818 B=3630432 N=1308
+    ma800_test.go:79: MA800 shape=reach_true cp=true r=2 mode=2 cpu=8423 wall=8379 B=3630176 N=1299
+    ma800_test.go:79: MA800 shape=reach_true cp=true r=2 mode=3 cpu=8194 wall=8149 B=3236960 N=1296
+    ma800_test.go:79: MA800 shape=reach_true cp=true r=2 mode=0 cpu=7996 wall=7950 B=3630432 N=1308
+    ma800_test.go:79: MA800 shape=reach_true cp=true r=2 mode=1 cpu=8071 wall=8024 B=3237216 N=1305
+    ma800_test.go:79: MA800 shape=reach_true cp=true r=3 mode=3 cpu=7891 wall=7888 B=3236960 N=1296
+    ma800_test.go:79: MA800 shape=reach_true cp=true r=3 mode=0 cpu=8003 wall=7971 B=3630432 N=1308
+    ma800_test.go:79: MA800 shape=reach_true cp=true r=3 mode=1 cpu=8010 wall=7974 B=3237216 N=1305
+    ma800_test.go:79: MA800 shape=reach_true cp=true r=3 mode=2 cpu=7740 wall=7702 B=3630176 N=1299
+    ma800_test.go:79: MA800 shape=reach_true cp=true r=4 mode=0 cpu=7686 wall=7647 B=3630432 N=1308
+    ma800_test.go:79: MA800 shape=reach_true cp=true r=4 mode=1 cpu=7864 wall=7861 B=3237216 N=1305
+    ma800_test.go:79: MA800 shape=reach_true cp=true r=4 mode=2 cpu=7591 wall=7562 B=3630176 N=1299
+    ma800_test.go:79: MA800 shape=reach_true cp=true r=4 mode=3 cpu=7906 wall=7870 B=3236960 N=1296
+    ma800_test.go:79: MA800 shape=reach_true cp=true r=5 mode=1 cpu=7786 wall=7744 B=3237216 N=1305
+    ma800_test.go:79: MA800 shape=reach_true cp=true r=5 mode=2 cpu=7844 wall=7798 B=3630176 N=1299
+    ma800_test.go:79: MA800 shape=reach_true cp=true r=5 mode=3 cpu=7541 wall=7538 B=3236960 N=1296
+    ma800_test.go:79: MA800 shape=reach_true cp=true r=5 mode=0 cpu=7701 wall=7672 B=3630432 N=1308
+    ma800_test.go:79: MA800 shape=reach_true cp=true r=6 mode=2 cpu=7552 wall=7508 B=3630176 N=1299
+    ma800_test.go:79: MA800 shape=reach_true cp=true r=6 mode=3 cpu=7865 wall=7827 B=3236960 N=1296
+    ma800_test.go:79: MA800 shape=reach_true cp=true r=6 mode=0 cpu=7726 wall=7680 B=3630432 N=1308
+    ma800_test.go:79: MA800 shape=reach_true cp=true r=6 mode=1 cpu=7764 wall=7760 B=3237216 N=1305
+    ma800_test.go:79: MA800 shape=reach_true cp=true r=7 mode=3 cpu=7697 wall=7669 B=3236960 N=1296
+    ma800_test.go:79: MA800 shape=reach_true cp=true r=7 mode=0 cpu=7560 wall=7522 B=3630432 N=1308
+    ma800_test.go:79: MA800 shape=reach_true cp=true r=7 mode=1 cpu=7488 wall=7442 B=3237216 N=1305
+    ma800_test.go:79: MA800 shape=reach_true cp=true r=7 mode=2 cpu=7944 wall=7898 B=3630176 N=1299
+    ma800_test.go:79: MA800 shape=reach_true cp=true r=8 mode=0 cpu=8163 wall=8160 B=3630432 N=1308
+    ma800_test.go:79: MA800 shape=reach_true cp=true r=8 mode=1 cpu=7813 wall=7810 B=3237216 N=1305
+    ma800_test.go:79: MA800 shape=reach_true cp=true r=8 mode=2 cpu=7696 wall=7663 B=3630176 N=1299
+    ma800_test.go:79: MA800 shape=reach_true cp=true r=8 mode=3 cpu=7635 wall=7595 B=3236960 N=1296
+=== RUN   TestMA800CheckpointRangeScratch/reach_false
+    ma800_test.go:61: FIXTURE reach model_mode=true cp=288182 blocks=2 window=1310720 plain=262144
+    ma800_test.go:79: MA800 shape=reach_false cp=true r=0 mode=0 cpu=76468 wall=69966 B=95250048 N=1323
+    ma800_test.go:79: MA800 shape=reach_false cp=true r=0 mode=1 cpu=76604 wall=73134 B=94856832 N=1320
+    ma800_test.go:79: MA800 shape=reach_false cp=true r=0 mode=2 cpu=68709 wall=65925 B=95249792 N=1314
+    ma800_test.go:79: MA800 shape=reach_false cp=true r=0 mode=3 cpu=72657 wall=68901 B=94856576 N=1311
+    ma800_test.go:79: MA800 shape=reach_false cp=true r=1 mode=1 cpu=69331 wall=66761 B=94856832 N=1320
+    ma800_test.go:79: MA800 shape=reach_false cp=true r=1 mode=2 cpu=73512 wall=70750 B=95249792 N=1314
+    ma800_test.go:79: MA800 shape=reach_false cp=true r=1 mode=3 cpu=77410 wall=74507 B=94856592 N=1311
+    ma800_test.go:79: MA800 shape=reach_false cp=true r=1 mode=0 cpu=78608 wall=73795 B=95250064 N=1323
+    ma800_test.go:79: MA800 shape=reach_false cp=true r=2 mode=2 cpu=605758 wall=604783 B=95249808 N=1314
+    ma800_test.go:79: MA800 shape=reach_false cp=true r=2 mode=3 cpu=78871 wall=75398 B=94856688 N=1312
+    ma800_test.go:79: MA800 shape=reach_false cp=true r=2 mode=0 cpu=74768 wall=71832 B=95250064 N=1323
+    ma800_test.go:79: MA800 shape=reach_false cp=true r=2 mode=1 cpu=67794 wall=65017 B=94856832 N=1320
+    ma800_test.go:79: MA800 shape=reach_false cp=true r=3 mode=3 cpu=73611 wall=70530 B=94856576 N=1311
+    ma800_test.go:79: MA800 shape=reach_false cp=true r=3 mode=0 cpu=78750 wall=75046 B=95250048 N=1323
+    ma800_test.go:79: MA800 shape=reach_false cp=true r=3 mode=1 cpu=70935 wall=68071 B=94856848 N=1320
+    ma800_test.go:79: MA800 shape=reach_false cp=true r=3 mode=2 cpu=70892 wall=68109 B=95249792 N=1314
+    ma800_test.go:79: MA800 shape=reach_false cp=true r=4 mode=0 cpu=65321 wall=62435 B=95250048 N=1323
+    ma800_test.go:79: MA800 shape=reach_false cp=true r=4 mode=1 cpu=64819 wall=62184 B=94856832 N=1320
+    ma800_test.go:79: MA800 shape=reach_false cp=true r=4 mode=2 cpu=63918 wall=61153 B=95249792 N=1314
+    ma800_test.go:79: MA800 shape=reach_false cp=true r=4 mode=3 cpu=69923 wall=67056 B=94856576 N=1311
+    ma800_test.go:79: MA800 shape=reach_false cp=true r=5 mode=1 cpu=64210 wall=61684 B=94856832 N=1320
+    ma800_test.go:79: MA800 shape=reach_false cp=true r=5 mode=2 cpu=63909 wall=61103 B=95249792 N=1314
+    ma800_test.go:79: MA800 shape=reach_false cp=true r=5 mode=3 cpu=62702 wall=59989 B=94856576 N=1311
+    ma800_test.go:79: MA800 shape=reach_false cp=true r=5 mode=0 cpu=71047 wall=68130 B=95250048 N=1323
+    ma800_test.go:79: MA800 shape=reach_false cp=true r=6 mode=2 cpu=67545 wall=64458 B=95249792 N=1314
+    ma800_test.go:79: MA800 shape=reach_false cp=true r=6 mode=3 cpu=67052 wall=63961 B=94856592 N=1311
+    ma800_test.go:79: MA800 shape=reach_false cp=true r=6 mode=0 cpu=65686 wall=62851 B=95250048 N=1323
+    ma800_test.go:79: MA800 shape=reach_false cp=true r=6 mode=1 cpu=64506 wall=61815 B=94856832 N=1320
+    ma800_test.go:79: MA800 shape=reach_false cp=true r=7 mode=3 cpu=61244 wall=59669 B=94856576 N=1311
+    ma800_test.go:79: MA800 shape=reach_false cp=true r=7 mode=0 cpu=64897 wall=62075 B=95250048 N=1323
+    ma800_test.go:79: MA800 shape=reach_false cp=true r=7 mode=1 cpu=62744 wall=59787 B=94856832 N=1320
+    ma800_test.go:79: MA800 shape=reach_false cp=true r=7 mode=2 cpu=62682 wall=60121 B=95249808 N=1314
+    ma800_test.go:79: MA800 shape=reach_false cp=true r=8 mode=0 cpu=63831 wall=61159 B=95250048 N=1323
+    ma800_test.go:79: MA800 shape=reach_false cp=true r=8 mode=1 cpu=78994 wall=76702 B=94856832 N=1320
+    ma800_test.go:79: MA800 shape=reach_false cp=true r=8 mode=2 cpu=71751 wall=69572 B=95249792 N=1314
+    ma800_test.go:79: MA800 shape=reach_false cp=true r=8 mode=3 cpu=114945 wall=111234 B=94856576 N=1311
+=== RUN   TestMA800CheckpointRangeScratch/text_true
+    ma800_test.go:61: FIXTURE text model_mode=false cp=89411 blocks=11 window=0 plain=237568
+    ma800_test.go:79: MA800 shape=text_true cp=true r=0 mode=0 cpu=34239 wall=29508 B=1695560 N=5805
+    ma800_test.go:79: MA800 shape=text_true cp=true r=0 mode=1 cpu=6067 wall=4772 B=1427272 N=5782
+    ma800_test.go:79: MA800 shape=text_true cp=true r=0 mode=2 cpu=7691 wall=6778 B=1691976 N=5712
+    ma800_test.go:79: MA800 shape=text_true cp=true r=0 mode=3 cpu=103867 wall=87789 B=1421640 N=5688
+    ma800_test.go:79: MA800 shape=text_true cp=true r=1 mode=1 cpu=13981 wall=11684 B=1425224 N=5781
+    ma800_test.go:79: MA800 shape=text_true cp=true r=1 mode=2 cpu=4466 wall=4461 B=1691976 N=5712
+    ma800_test.go:79: MA800 shape=text_true cp=true r=1 mode=3 cpu=1876 wall=1834 B=1421640 N=5688
+    ma800_test.go:79: MA800 shape=text_true cp=true r=1 mode=0 cpu=4955 wall=3540 B=1695560 N=5805
+    ma800_test.go:79: MA800 shape=text_true cp=true r=2 mode=2 cpu=4094 wall=2827 B=1691976 N=5712
+    ma800_test.go:79: MA800 shape=text_true cp=true r=2 mode=3 cpu=3773 wall=2194 B=1421640 N=5688
+    ma800_test.go:79: MA800 shape=text_true cp=true r=2 mode=0 cpu=4244 wall=2664 B=1695560 N=5805
+    ma800_test.go:79: MA800 shape=text_true cp=true r=2 mode=1 cpu=4871 wall=2775 B=1425224 N=5781
+    ma800_test.go:79: MA800 shape=text_true cp=true r=3 mode=3 cpu=2140 wall=1782 B=1421640 N=5688
+    ma800_test.go:79: MA800 shape=text_true cp=true r=3 mode=0 cpu=4888 wall=3263 B=1695560 N=5805
+    ma800_test.go:79: MA800 shape=text_true cp=true r=3 mode=1 cpu=4731 wall=2818 B=1425224 N=5781
+    ma800_test.go:79: MA800 shape=text_true cp=true r=3 mode=2 cpu=3576 wall=2411 B=1691976 N=5712
+    ma800_test.go:79: MA800 shape=text_true cp=true r=4 mode=0 cpu=3620 wall=2567 B=1695560 N=5805
+    ma800_test.go:79: MA800 shape=text_true cp=true r=4 mode=1 cpu=1672 wall=1669 B=1425224 N=5781
+    ma800_test.go:79: MA800 shape=text_true cp=true r=4 mode=2 cpu=12481 wall=12131 B=1691976 N=5712
+    ma800_test.go:79: MA800 shape=text_true cp=true r=4 mode=3 cpu=2358 wall=2355 B=1421640 N=5688
+    ma800_test.go:79: MA800 shape=text_true cp=true r=5 mode=1 cpu=1720 wall=1717 B=1425224 N=5781
+    ma800_test.go:79: MA800 shape=text_true cp=true r=5 mode=2 cpu=1785 wall=1762 B=1691976 N=5712
+    ma800_test.go:79: MA800 shape=text_true cp=true r=5 mode=3 cpu=1755 wall=1753 B=1421640 N=5688
+    ma800_test.go:79: MA800 shape=text_true cp=true r=5 mode=0 cpu=1950 wall=1946 B=1695560 N=5805
+    ma800_test.go:79: MA800 shape=text_true cp=true r=6 mode=2 cpu=1716 wall=1713 B=1691976 N=5712
+    ma800_test.go:79: MA800 shape=text_true cp=true r=6 mode=3 cpu=1685 wall=1603 B=1421640 N=5688
+    ma800_test.go:79: MA800 shape=text_true cp=true r=6 mode=0 cpu=184 wall=1776 B=1695560 N=5805
+    ma800_test.go:79: MA800 shape=text_true cp=true r=6 mode=1 cpu=1703 wall=1699 B=1425224 N=5781
+    ma800_test.go:79: MA800 shape=text_true cp=true r=7 mode=3 cpu=1532 wall=1529 B=1421640 N=5688
+    ma800_test.go:79: MA800 shape=text_true cp=true r=7 mode=0 cpu=2036 wall=1803 B=1695560 N=5805
+    ma800_test.go:79: MA800 shape=text_true cp=true r=7 mode=1 cpu=8515 wall=7940 B=1425224 N=5781
+    ma800_test.go:79: MA800 shape=text_true cp=true r=7 mode=2 cpu=7234 wall=6743 B=1691976 N=5712
+    ma800_test.go:79: MA800 shape=text_true cp=true r=8 mode=0 cpu=3682 wall=3341 B=1695560 N=5805
+    ma800_test.go:79: MA800 shape=text_true cp=true r=8 mode=1 cpu=2140 wall=1821 B=1425224 N=5781
+    ma800_test.go:79: MA800 shape=text_true cp=true r=8 mode=2 cpu=1655 wall=1653 B=1691976 N=5712
+    ma800_test.go:79: MA800 shape=text_true cp=true r=8 mode=3 cpu=1618 wall=1616 B=1421640 N=5688
+=== RUN   TestMA800CheckpointRangeScratch/text_false
+    ma800_test.go:61: FIXTURE text model_mode=true cp=89411 blocks=11 window=155648 plain=237568
+    ma800_test.go:79: MA800 shape=text_false cp=true r=0 mode=0 cpu=19693 wall=18313 B=24305784 N=5820
+    ma800_test.go:79: MA800 shape=text_false cp=true r=0 mode=1 cpu=24609 wall=22625 B=24035448 N=5796
+    ma800_test.go:79: MA800 shape=text_false cp=true r=0 mode=2 cpu=12733 wall=11630 B=24302200 N=5727
+    ma800_test.go:79: MA800 shape=text_false cp=true r=0 mode=3 cpu=21328 wall=16139 B=24031864 N=5703
+    ma800_test.go:79: MA800 shape=text_false cp=true r=1 mode=1 cpu=13596 wall=11957 B=24035448 N=5796
+    ma800_test.go:79: MA800 shape=text_false cp=true r=1 mode=2 cpu=19107 wall=16250 B=24302200 N=5727
+    ma800_test.go:79: MA800 shape=text_false cp=true r=1 mode=3 cpu=17213 wall=15169 B=24031864 N=5703
+    ma800_test.go:79: MA800 shape=text_false cp=true r=1 mode=0 cpu=20570 wall=18695 B=24305768 N=5820
+    ma800_test.go:79: MA800 shape=text_false cp=true r=2 mode=2 cpu=20241 wall=18098 B=24302200 N=5727
+    ma800_test.go:79: MA800 shape=text_false cp=true r=2 mode=3 cpu=13708 wall=11796 B=24031864 N=5703
+    ma800_test.go:79: MA800 shape=text_false cp=true r=2 mode=0 cpu=13634 wall=11740 B=24305784 N=5820
+    ma800_test.go:79: MA800 shape=text_false cp=true r=2 mode=1 cpu=14611 wall=12105 B=24035448 N=5796
+    ma800_test.go:79: MA800 shape=text_false cp=true r=3 mode=3 cpu=13215 wall=11236 B=24031864 N=5703
+    ma800_test.go:79: MA800 shape=text_false cp=true r=3 mode=0 cpu=13514 wall=11475 B=24305784 N=5820
+    ma800_test.go:79: MA800 shape=text_false cp=true r=3 mode=1 cpu=13841 wall=11946 B=24035448 N=5796
+    ma800_test.go:79: MA800 shape=text_false cp=true r=3 mode=2 cpu=15321 wall=12840 B=24302200 N=5727
+    ma800_test.go:79: MA800 shape=text_false cp=true r=4 mode=0 cpu=13610 wall=11642 B=24305784 N=5820
+    ma800_test.go:79: MA800 shape=text_false cp=true r=4 mode=1 cpu=13760 wall=11893 B=24035448 N=5796
+    ma800_test.go:79: MA800 shape=text_false cp=true r=4 mode=2 cpu=14133 wall=12143 B=24302200 N=5727
+    ma800_test.go:79: MA800 shape=text_false cp=true r=4 mode=3 cpu=15268 wall=12817 B=24031864 N=5703
+    ma800_test.go:79: MA800 shape=text_false cp=true r=5 mode=1 cpu=16172 wall=14296 B=24035448 N=5796
+    ma800_test.go:79: MA800 shape=text_false cp=true r=5 mode=2 cpu=14052 wall=12097 B=24302200 N=5727
+    ma800_test.go:79: MA800 shape=text_false cp=true r=5 mode=3 cpu=14033 wall=11982 B=24031864 N=5703
+    ma800_test.go:79: MA800 shape=text_false cp=true r=5 mode=0 cpu=16561 wall=14903 B=24305784 N=5820
+    ma800_test.go:79: MA800 shape=text_false cp=true r=6 mode=2 cpu=16956 wall=14664 B=24302200 N=5727
+    ma800_test.go:79: MA800 shape=text_false cp=true r=6 mode=3 cpu=14016 wall=12116 B=24031864 N=5703
+    ma800_test.go:79: MA800 shape=text_false cp=true r=6 mode=0 cpu=16262 wall=13853 B=24305784 N=5820
+    ma800_test.go:79: MA800 shape=text_false cp=true r=6 mode=1 cpu=14867 wall=13239 B=24035448 N=5796
+    ma800_test.go:79: MA800 shape=text_false cp=true r=7 mode=3 cpu=16158 wall=14432 B=24031864 N=5703
+    ma800_test.go:79: MA800 shape=text_false cp=true r=7 mode=0 cpu=14940 wall=12626 B=24305784 N=5820
+    ma800_test.go:79: MA800 shape=text_false cp=true r=7 mode=1 cpu=13416 wall=11426 B=24035448 N=5796
+    ma800_test.go:79: MA800 shape=text_false cp=true r=7 mode=2 cpu=13944 wall=11973 B=24302200 N=5727
+    ma800_test.go:79: MA800 shape=text_false cp=true r=8 mode=0 cpu=13597 wall=11602 B=24305784 N=5820
+    ma800_test.go:79: MA800 shape=text_false cp=true r=8 mode=1 cpu=15495 wall=13201 B=24035448 N=5796
+    ma800_test.go:79: MA800 shape=text_false cp=true r=8 mode=2 cpu=14374 wall=12425 B=24302200 N=5727
+    ma800_test.go:79: MA800 shape=text_false cp=true r=8 mode=3 cpu=13978 wall=12005 B=24031864 N=5703
+--- PASS: TestMA800CheckpointRangeScratch (4.84s)
+    --- PASS: TestMA800CheckpointRangeScratch/reach_true (0.36s)
+    --- PASS: TestMA800CheckpointRangeScratch/reach_false (3.39s)
+    --- PASS: TestMA800CheckpointRangeScratch/text_true (0.44s)
+    --- PASS: TestMA800CheckpointRangeScratch/text_false (0.61s)
+PASS

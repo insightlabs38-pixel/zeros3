@@ -1,0 +1,86 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"io"
+	"os"
+	"reflect"
+	"runtime"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func ma800CPU() int64 {
+	var r syscall.Rusage
+	if err := syscall.Getrusage(syscall.RUSAGE_SELF, &r); err != nil {
+		panic(err)
+	}
+	return (r.Utime.Sec+r.Stime.Sec)*1000000 + r.Utime.Usec + r.Stime.Usec
+}
+func TestMA800CheckpointRangeScratch(t *testing.T) {
+	for _, file := range []struct{ name, path string }{{"reach", "testing-harnesses/testdata/b2-seek/reach.l3.zst"}, {"text", "testing-harnesses/testdata/b2-seek/text.l3.zst"}} {
+		data, e := os.ReadFile(file.path)
+		mustOK(t, e)
+		for _, explicit := range []bool{true, false} {
+			t.Run(fmt.Sprintf("%s_%t", file.name, explicit), func(t *testing.T) {
+				var plain, units bytes.Buffer
+				q, e := repZSParse(bytes.NewReader(data), &plain, &units, repZSOptions{repZSLimits: repZstdLimits(), NoSeqModel: explicit, CheckpointEvery: 2})
+				mustOK(t, e)
+				if len(q.Checkpoints) < 2 {
+					t.Fatal("no nonzero checkpoint")
+				}
+				cp := q.Checkpoints[len(q.Checkpoints)/3]
+				if cp.Block == 0 {
+					cp = q.Checkpoints[1]
+				}
+				if cp.CompOff == 0 {
+					t.Fatal("no checkpointed range fixture")
+				}
+				end := min(int64(len(data)), cp.CompOff+64<<10)
+				drive := func(w io.Writer) (repZSRangeStats, error) {
+					return repZSReplayFrom(w, q.Skeleton, &cp, bytes.NewReader(units.Bytes()[cp.UnitOff:]), bytes.NewReader(plain.Bytes()), end)
+				}
+				var old repZSRangeStats
+				for m := range 4 {
+					var b bytes.Buffer
+					ma800Mode = m
+					x, e := drive(&b)
+					mustOK(t, e)
+					hi := cp.CompOff + int64(b.Len())
+					if hi < end || hi > int64(len(data)) || !bytes.Equal(b.Bytes(), data[cp.CompOff:hi]) {
+						t.Fatal("exact compressed range differs")
+					}
+					if m == 0 {
+						old = x
+					} else if !reflect.DeepEqual(old, x) {
+						t.Fatal("checkpoint reach or accounting differs")
+					}
+				}
+				t.Logf("FIXTURE %s model_mode=%t cp=%d blocks=%d window=%d plain=%d", file.name, !explicit, cp.CompOff, old.Blocks, old.WindowBytes, old.PlainBytes)
+				for r := range 9 {
+					for j := range 4 {
+						m := (j + r) % 4
+						ma800Mode = m
+						runtime.GC()
+						var a, b runtime.MemStats
+						runtime.ReadMemStats(&a)
+						at, c := time.Now(), ma800CPU()
+						for range 3 {
+							x, e := drive(io.Discard)
+							mustOK(t, e)
+							if x.Out != old.Out || x.PlainBytes != old.PlainBytes {
+								t.Fatal("timed range scope")
+							}
+						}
+						wall, cpu := time.Since(at), ma800CPU()-c
+						runtime.ReadMemStats(&b)
+						t.Logf("MA800 shape=%s_%t cp=true r=%d mode=%d cpu=%d wall=%d B=%d N=%d", file.name, explicit, r, m, cpu, wall.Microseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs)
+					}
+				}
+				ma800Mode = 0
+			})
+		}
+	}
+}
