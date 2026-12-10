@@ -1,0 +1,2 @@
+# MA924: independently qualify CAR assembly capacity hint
+Pristine DF64 standalone candidate, without MA907, MA919 or any cache changes. When verifiable member sizes total between 128 KiB and 8 MiB with existing exact recipe head/tail, size the private buffer once using that sum. Treat the sum only as capacity; still verify and assemble every byte and perform the original bounds checks. Cover small and multi-member derived/partial-index holdouts and signed full/range, race and standalone. Warm/default adoption remains separate from MA920's limited cold performance evidence.

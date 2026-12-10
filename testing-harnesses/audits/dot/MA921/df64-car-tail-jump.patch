@@ -1,0 +1,40 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -71116,9 +71116,14 @@
+ 		return err
+ 	}
+ 	var pre, idx []byte
++	bodyEnd := int64(-1)
+ 	if rep.v2 {
+ 		hdr := rep.v2Header()
+ 		pre = append(append(append(pre, carV2Pragma...), hdr[:]...), rep.padBefore...)
++		if rep.hdrExact == nil {
++			// This field came from the recipe's exact section lengths, not a stored exceptional header.
++			bodyEnd = int64(len(pre)) + int64(binary.LittleEndian.Uint64(hdr[24:]))
++		}
+ 		idx = rep.indexBytesOrRebuilt()
+ 	}
+ 	head := append(pre, binary.AppendUvarint(nil, uint64(len(rep.header)))...)
+@@ -71139,7 +71144,12 @@
+ 		return err
+ 	}
+ 	var buf []byte
+-	for i := range rep.refs {
++	start := 0
++	if off >= bodyEnd && bodyEnd >= pos {
++		start = len(rep.refs)
++		pos = bodyEnd
++	}
++	for i := start; i < len(rep.refs); i++ {
+ 		r := &rep.refs[i]
+ 		secLen := rep.sectionLen(r)
+ 		if pos+secLen <= off || pos >= end {
+@@ -102757,7 +102767,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "69b33a4fc39cf78927640b758087524f234df64bbb3d93fadf8280702dd41453"
++const rgProducerSource = "44602d8df5cb6ba435d7c85ec8b57c0339db6a9f1bdd2fc0e78eb57b81469dd3"
+ 
+ // END rgProducerSource
+ 
