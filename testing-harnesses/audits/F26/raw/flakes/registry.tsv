@@ -2,6 +2,6 @@
 # test	lane	signature	rates (engine: failures/runs, conditions)	source
 TestFB03_ConcurrentSinksLinearizable	authority, authority-race	zeros3_fb03_cas_test.go:541 chunk not readable outside the retired packs	DF58 11/40, DF59 11/40 (hook + 2 hogs); race: DF59 3/20, DF63 10/20, DF64 3/20; F26 alone: pin 19/60, DF64 6/20, no hook 0/20 (raw/flakes/fb03-triage.txt); cause: G1 retire-all seam (test infrastructure)	DF59 README, DF64 README, F26 raw/authprobe
 TestB4InFlightPutAcrossPass	authority, authority-race	(not recorded)	DF58 10/100 vs DF59 6/100 (hook + 2 hogs); race: DF59 5/40, DF63 7/40, DF64 6/40	DF59 README, DF64 README
-TestP3_RepackCrashPointsWithPipelinedStaging	authority-race	Q60-1 heap fault	GOGC=5: DF59 3/6, DF64 2/6	DF64 README
+TestP3_RepackCrashPointsWithPipelinedStaging	authority-race, root	Q60-1 heap fault (runtime: found bad pointer in Go heap, fatal)	GOGC=5: DF59 3/6, DF64 2/6; F26 root normal mode, full runs: DF60 cover run 1/1, dev F24M5 complement 1/1 (not mutant-caused), pin full runs aa1/aa2/tmpfs/shadow/null 0/5; F26 alone at the pin: 0/20	DF64 README, F26 raw/flakes/p3-triage.tsv
 TestDF55ScanWindowSeekAndCancel	authority-race	(not recorded)	DF58 9/40 vs DF59 5/40	DF59 README
 TestDF46ColdCarryRefusesDamage	authority	(not recorded)	DF58 8/220 vs DF59 16/220 (p=0.14)	DF59 README
