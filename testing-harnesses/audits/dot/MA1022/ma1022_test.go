@@ -5,8 +5,8 @@ import (
 	"crypto/sha256"
 	"maps"
 	"os"
+	"reflect"
 	"runtime"
-	"slices"
 	"sync/atomic"
 	"syscall"
 	"testing"
@@ -72,7 +72,7 @@ func TestMA1022TranslationCatalog(t *testing.T) {
 					if round == 0 && arm == 0 {
 						ref, refMembers, refData, refStats = wire, members, staged, stats
 					}
-					if stats != refStats || !bytes.Equal(wire, ref) || !slices.Equal(members, refMembers) || !maps.EqualFunc(staged, refData, bytes.Equal) {
+					if stats != refStats || !bytes.Equal(wire, ref) || !reflect.DeepEqual(members, refMembers) || !maps.EqualFunc(staged, refData, bytes.Equal) {
 						t.Fatal("token filter changed native compiled output")
 					}
 					p, e := parseDeflateTranslate(wire)

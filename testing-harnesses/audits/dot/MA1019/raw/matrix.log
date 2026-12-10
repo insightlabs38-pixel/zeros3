@@ -1,0 +1,32 @@
+=== RUN   TestMA1019FullCandidate
+=== RUN   TestMA1019FullCandidate/jq
+    ma1019_test.go:56: MA1019 fixture=jq round=0 arm=0 cpu=518013 wall=513504 B=80486904 N=8818 keys=2523712 frames=44 records=62 profile_us=4233.855 rep=7e7cbb08928b32d41ab11bed9228b368b15fad6da8f7c8bfbc0defa9959956bc
+    ma1019_test.go:56: MA1019 fixture=jq round=0 arm=18 cpu=98308 wall=93547 B=13388600 N=1328 keys=119610 frames=44 records=62 profile_us=4233.855 rep=7e7cbb08928b32d41ab11bed9228b368b15fad6da8f7c8bfbc0defa9959956bc
+    ma1019_test.go:56: MA1019 fixture=jq round=0 arm=16 cpu=442253 wall=433774 B=80486920 N=8819 keys=2523712 frames=44 records=62 profile_us=4233.855 rep=7e7cbb08928b32d41ab11bed9228b368b15fad6da8f7c8bfbc0defa9959956bc
+    ma1019_test.go:56: MA1019 fixture=jq round=1 arm=18 cpu=95716 wall=90796 B=13610168 N=1352 keys=119610 frames=44 records=62 profile_us=4233.855 rep=7e7cbb08928b32d41ab11bed9228b368b15fad6da8f7c8bfbc0defa9959956bc
+    ma1019_test.go:56: MA1019 fixture=jq round=1 arm=16 cpu=1025015 wall=988626 B=80486904 N=8818 keys=2523712 frames=44 records=62 profile_us=4233.855 rep=7e7cbb08928b32d41ab11bed9228b368b15fad6da8f7c8bfbc0defa9959956bc
+    ma1019_test.go:56: MA1019 fixture=jq round=1 arm=0 cpu=422320 wall=416278 B=80486904 N=8818 keys=2523712 frames=44 records=62 profile_us=4233.855 rep=7e7cbb08928b32d41ab11bed9228b368b15fad6da8f7c8bfbc0defa9959956bc
+    ma1019_test.go:56: MA1019 fixture=jq round=2 arm=16 cpu=468347 wall=460511 B=80486904 N=8818 keys=2523712 frames=44 records=62 profile_us=4233.855 rep=7e7cbb08928b32d41ab11bed9228b368b15fad6da8f7c8bfbc0defa9959956bc
+    ma1019_test.go:56: MA1019 fixture=jq round=2 arm=0 cpu=453797 wall=445531 B=80486904 N=8818 keys=2523712 frames=44 records=62 profile_us=4233.855 rep=7e7cbb08928b32d41ab11bed9228b368b15fad6da8f7c8bfbc0defa9959956bc
+    ma1019_test.go:56: MA1019 fixture=jq round=2 arm=18 cpu=102653 wall=97839 B=13425528 N=1332 keys=119610 frames=44 records=62 profile_us=4233.855 rep=7e7cbb08928b32d41ab11bed9228b368b15fad6da8f7c8bfbc0defa9959956bc
+    ma1019_test.go:56: MA1019 fixture=jq round=3 arm=0 cpu=991893 wall=970473 B=80486904 N=8818 keys=2523712 frames=44 records=62 profile_us=4233.855 rep=7e7cbb08928b32d41ab11bed9228b368b15fad6da8f7c8bfbc0defa9959956bc
+    ma1019_test.go:56: MA1019 fixture=jq round=3 arm=18 cpu=94762 wall=90508 B=13647096 N=1356 keys=119610 frames=44 records=62 profile_us=4233.855 rep=7e7cbb08928b32d41ab11bed9228b368b15fad6da8f7c8bfbc0defa9959956bc
+    ma1019_test.go:56: MA1019 fixture=jq round=3 arm=16 cpu=442234 wall=435051 B=80486904 N=8818 keys=2523712 frames=44 records=62 profile_us=4233.855 rep=7e7cbb08928b32d41ab11bed9228b368b15fad6da8f7c8bfbc0defa9959956bc
+=== RUN   TestMA1019FullCandidate/curl
+    ma1019_test.go:56: MA1019 fixture=curl round=0 arm=0 cpu=2143117 wall=2141982 B=165508376 N=17749 keys=6784894 frames=107 records=165 profile_us=10434.735 rep=d9d274afd6f1f04b1a804dc373572ff8e65f416afa3136830e4009106b1bfbe0
+    ma1019_test.go:56: MA1019 fixture=curl round=0 arm=18 cpu=264189 wall=255492 B=31034392 N=2751 keys=239333 frames=107 records=165 profile_us=10434.735 rep=d9d274afd6f1f04b1a804dc373572ff8e65f416afa3136830e4009106b1bfbe0
+    ma1019_test.go:56: MA1019 fixture=curl round=0 arm=16 cpu=2242159 wall=2198771 B=165545304 N=17753 keys=6784894 frames=107 records=165 profile_us=10434.735 rep=d9d274afd6f1f04b1a804dc373572ff8e65f416afa3136830e4009106b1bfbe0
+    ma1019_test.go:56: MA1019 fixture=curl round=1 arm=18 cpu=267582 wall=259133 B=31145176 N=2763 keys=239333 frames=107 records=165 profile_us=10434.735 rep=d9d274afd6f1f04b1a804dc373572ff8e65f416afa3136830e4009106b1bfbe0
+    ma1019_test.go:56: MA1019 fixture=curl round=1 arm=16 cpu=1945867 wall=1943731 B=165951512 N=17797 keys=6784894 frames=107 records=165 profile_us=10434.735 rep=d9d274afd6f1f04b1a804dc373572ff8e65f416afa3136830e4009106b1bfbe0
+    ma1019_test.go:56: MA1019 fixture=curl round=1 arm=0 cpu=1966644 wall=1950153 B=165582232 N=17757 keys=6784894 frames=107 records=165 profile_us=10434.735 rep=d9d274afd6f1f04b1a804dc373572ff8e65f416afa3136830e4009106b1bfbe0
+    ma1019_test.go:56: MA1019 fixture=curl round=2 arm=16 cpu=2138191 wall=2107283 B=165766872 N=17777 keys=6784894 frames=107 records=165 profile_us=10434.735 rep=d9d274afd6f1f04b1a804dc373572ff8e65f416afa3136830e4009106b1bfbe0
+    ma1019_test.go:56: MA1019 fixture=curl round=2 arm=0 cpu=1652524 wall=1644814 B=165619160 N=17761 keys=6784894 frames=107 records=165 profile_us=10434.735 rep=d9d274afd6f1f04b1a804dc373572ff8e65f416afa3136830e4009106b1bfbe0
+    ma1019_test.go:56: MA1019 fixture=curl round=2 arm=18 cpu=834589 wall=811139 B=31108248 N=2759 keys=239333 frames=107 records=165 profile_us=10434.735 rep=d9d274afd6f1f04b1a804dc373572ff8e65f416afa3136830e4009106b1bfbe0
+    ma1019_test.go:56: MA1019 fixture=curl round=3 arm=0 cpu=2314870 wall=2290419 B=165877768 N=17790 keys=6784894 frames=107 records=165 profile_us=10434.735 rep=d9d274afd6f1f04b1a804dc373572ff8e65f416afa3136830e4009106b1bfbe0
+    ma1019_test.go:56: MA1019 fixture=curl round=3 arm=18 cpu=285056 wall=277448 B=31182104 N=2767 keys=239333 frames=107 records=165 profile_us=10434.735 rep=d9d274afd6f1f04b1a804dc373572ff8e65f416afa3136830e4009106b1bfbe0
+    ma1019_test.go:56: MA1019 fixture=curl round=3 arm=16 cpu=2158278 wall=2134500 B=166579288 N=17865 keys=6784894 frames=107 records=165 profile_us=10434.735 rep=d9d274afd6f1f04b1a804dc373572ff8e65f416afa3136830e4009106b1bfbe0
+--- PASS: TestMA1019FullCandidate (23.21s)
+    --- PASS: TestMA1019FullCandidate/jq (5.10s)
+    --- PASS: TestMA1019FullCandidate/curl (18.11s)
+PASS
+ok  	zeros3	23.232s
