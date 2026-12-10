@@ -2,7 +2,7 @@
 
 - Owner token: 12ab82e3a5bd10a479e9c859c2b579ec
 - Baseline: research/next 3089901d (DF64 close: DF64_COMPLETE); engine zeros3.go 72712a95…
-- Lease until: 2026-12-10T08:35Z (UTC)
+- Lease until: 2026-12-10T09:20Z (UTC)
 - Status: DF65_READY. Candidate: research/df65 at the commit carrying this line (code as of e8b8ef33; engine zeros3.go a8df57d9…)
 - Changes: direct-pack tail route (a provably loose tail skips the staging pack), verified-layout publish (no post-rename re-read, feature scans in one pass), lazy packWriter buffers, right-sized builder entries. No format, wire, policy or verification-contract change. Source map and rgProducerSource regenerated; producer sums unchanged.
 - Results (raw/ab3-summary.txt, A/E/A2): 70 MiB PUT wall −13%, CPU −6%, writes 1.086 → 1.001 B/B; 66/134 MiB −3/−4% wall; held heap per novel 2–8 MiB PUT −58%; publish and DF60Store lanes within the A/A band.
