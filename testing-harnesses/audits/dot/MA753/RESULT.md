@@ -1,0 +1,4 @@
+# MA753: Native paged snapshot scan no longer needs a second portable frame
+- Three native scratch snapshots with 960 real-path keys each, genuine paged format (checked on-disk marker) and legacy-only control. Both returned exact validated descriptors. The public portable interface still returned byte-for-byte equal frames. Independent empty/small/long/escaped JSON cases matched full-frame SHA.
+- Paged scan allocated bytes **0.829** (9/9), CPU median 0.875 and wall 0.884 (each 6/9, wide dispersion). Legacy allocation 1.000, CPU 1.009. The 17.1% memory saving is not a physical footprint or device I/O claim; all pages and checks are still read.
+- Passes gate. Qualify a clean variant that factors the frame header and JSON payload rules between materializing and digest-only callers. Keep all bundle/portable readers, CRC, page verification and callback coverage intact.

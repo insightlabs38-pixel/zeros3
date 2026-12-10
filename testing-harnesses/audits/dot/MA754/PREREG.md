@@ -1,0 +1,2 @@
+# MA754: Qualify digest-only paged snapshot scans independently
+Closed DF63. Share JSON payload and frame header helpers, produce exactly the old bytes for callers that request a portable frame, and select digest-only purely from scanSnapshotsWithPages. Native paged/legacy and portable compatibility, golden/index, graph/mixed snapshot reachability and scratch sweep race tests; exact SHA-256/producer identities and patch reapplication. No caching, new wire format or weakening full page validation.

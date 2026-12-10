@@ -1,0 +1,59 @@
+=== RUN   TestMA753PortableDigest
+--- PASS: TestMA753PortableDigest (0.01s)
+=== RUN   TestMA753NativeScanSnapshots
+    ma753_test.go:111: MA753 paged=false round=0 slot=0 fast=false cpu_us=70422 wall_us=53811 alloc_B=41188600 mallocs=140469
+    ma753_test.go:111: MA753 paged=false round=0 slot=1 fast=true cpu_us=64196 wall_us=49473 alloc_B=41190136 mallocs=140476
+    ma753_test.go:111: MA753 paged=false round=0 slot=2 fast=false cpu_us=82021 wall_us=66725 alloc_B=41181344 mallocs=140470
+    ma753_test.go:111: MA753 paged=false round=1 slot=0 fast=true cpu_us=69868 wall_us=51865 alloc_B=41200184 mallocs=140488
+    ma753_test.go:111: MA753 paged=false round=1 slot=1 fast=false cpu_us=76201 wall_us=55202 alloc_B=41209456 mallocs=140498
+    ma753_test.go:111: MA753 paged=false round=1 slot=2 fast=true cpu_us=83978 wall_us=60418 alloc_B=41195536 mallocs=140485
+    ma753_test.go:111: MA753 paged=false round=2 slot=0 fast=false cpu_us=65067 wall_us=50627 alloc_B=41180120 mallocs=140465
+    ma753_test.go:111: MA753 paged=false round=2 slot=1 fast=true cpu_us=69081 wall_us=52938 alloc_B=41219728 mallocs=140512
+    ma753_test.go:111: MA753 paged=false round=2 slot=2 fast=false cpu_us=65532 wall_us=49961 alloc_B=41214216 mallocs=140502
+    ma753_test.go:111: MA753 paged=false round=3 slot=0 fast=true cpu_us=77107 wall_us=56912 alloc_B=41203640 mallocs=140486
+    ma753_test.go:111: MA753 paged=false round=3 slot=1 fast=false cpu_us=66824 wall_us=50854 alloc_B=41195424 mallocs=140484
+    ma753_test.go:111: MA753 paged=false round=3 slot=2 fast=true cpu_us=66254 wall_us=50015 alloc_B=41203904 mallocs=140488
+    ma753_test.go:111: MA753 paged=false round=4 slot=0 fast=false cpu_us=67232 wall_us=50721 alloc_B=41206000 mallocs=140500
+    ma753_test.go:111: MA753 paged=false round=4 slot=1 fast=true cpu_us=103041 wall_us=77421 alloc_B=41208928 mallocs=140494
+    ma753_test.go:111: MA753 paged=false round=4 slot=2 fast=false cpu_us=436724 wall_us=319886 alloc_B=41195688 mallocs=140486
+    ma753_test.go:111: MA753 paged=false round=5 slot=0 fast=true cpu_us=91358 wall_us=70293 alloc_B=41206264 mallocs=140502
+    ma753_test.go:111: MA753 paged=false round=5 slot=1 fast=false cpu_us=70237 wall_us=53454 alloc_B=41211816 mallocs=140512
+    ma753_test.go:111: MA753 paged=false round=5 slot=2 fast=true cpu_us=95388 wall_us=72853 alloc_B=41204168 mallocs=140490
+    ma753_test.go:111: MA753 paged=false round=6 slot=0 fast=false cpu_us=85165 wall_us=64626 alloc_B=41188040 mallocs=140464
+    ma753_test.go:111: MA753 paged=false round=6 slot=1 fast=true cpu_us=67838 wall_us=51230 alloc_B=41214704 mallocs=140506
+    ma753_test.go:111: MA753 paged=false round=6 slot=2 fast=false cpu_us=77029 wall_us=56926 alloc_B=41204280 mallocs=140491
+    ma753_test.go:111: MA753 paged=false round=7 slot=0 fast=true cpu_us=69279 wall_us=51553 alloc_B=41188448 mallocs=140468
+    ma753_test.go:111: MA753 paged=false round=7 slot=1 fast=false cpu_us=68001 wall_us=51013 alloc_B=41205848 mallocs=140499
+    ma753_test.go:111: MA753 paged=false round=7 slot=2 fast=true cpu_us=98022 wall_us=69231 alloc_B=41209456 mallocs=140498
+    ma753_test.go:111: MA753 paged=false round=8 slot=0 fast=false cpu_us=92992 wall_us=67584 alloc_B=41193064 mallocs=140470
+    ma753_test.go:111: MA753 paged=false round=8 slot=1 fast=true cpu_us=88208 wall_us=62065 alloc_B=41206264 mallocs=140502
+    ma753_test.go:111: MA753 paged=false round=8 slot=2 fast=false cpu_us=93425 wall_us=67580 alloc_B=41195800 mallocs=140487
+    ma753_test.go:111: MA753 paged=true round=0 slot=0 fast=false cpu_us=100663 wall_us=71508 alloc_B=73501264 mallocs=255136
+    ma753_test.go:111: MA753 paged=true round=0 slot=1 fast=true cpu_us=102431 wall_us=74808 alloc_B=63478344 mallocs=255128
+    ma753_test.go:111: MA753 paged=true round=0 slot=2 fast=false cpu_us=101372 wall_us=72698 alloc_B=73464824 mallocs=255108
+    ma753_test.go:111: MA753 paged=true round=1 slot=0 fast=true cpu_us=93294 wall_us=67274 alloc_B=57558184 mallocs=254980
+    ma753_test.go:111: MA753 paged=true round=1 slot=1 fast=false cpu_us=675649 wall_us=504635 alloc_B=74689024 mallocs=255173
+    ma753_test.go:111: MA753 paged=true round=1 slot=2 fast=true cpu_us=114347 wall_us=84474 alloc_B=61099696 mallocs=255066
+    ma753_test.go:111: MA753 paged=true round=2 slot=0 fast=false cpu_us=102831 wall_us=72208 alloc_B=74693336 mallocs=255170
+    ma753_test.go:111: MA753 paged=true round=2 slot=1 fast=true cpu_us=97616 wall_us=72924 alloc_B=61088504 mallocs=255052
+    ma753_test.go:111: MA753 paged=true round=2 slot=2 fast=false cpu_us=127834 wall_us=92802 alloc_B=71117400 mallocs=255070
+    ma753_test.go:111: MA753 paged=true round=3 slot=0 fast=true cpu_us=101287 wall_us=72169 alloc_B=64671008 mallocs=255166
+    ma753_test.go:111: MA753 paged=true round=3 slot=1 fast=false cpu_us=97081 wall_us=69572 alloc_B=73490304 mallocs=255124
+    ma753_test.go:111: MA753 paged=true round=3 slot=2 fast=true cpu_us=98826 wall_us=71180 alloc_B=59912760 mallocs=255036
+    ma753_test.go:111: MA753 paged=true round=4 slot=0 fast=false cpu_us=99376 wall_us=72160 alloc_B=75885928 mallocs=255208
+    ma753_test.go:111: MA753 paged=true round=4 slot=1 fast=true cpu_us=99415 wall_us=70472 alloc_B=59901608 mallocs=255022
+    ma753_test.go:111: MA753 paged=true round=4 slot=2 fast=false cpu_us=107341 wall_us=75916 alloc_B=73485392 mallocs=255122
+    ma753_test.go:111: MA753 paged=true round=5 slot=0 fast=true cpu_us=98952 wall_us=69943 alloc_B=61078464 mallocs=255047
+    ma753_test.go:111: MA753 paged=true round=5 slot=1 fast=false cpu_us=112033 wall_us=81241 alloc_B=72271688 mallocs=255056
+    ma753_test.go:111: MA753 paged=true round=5 slot=2 fast=true cpu_us=97209 wall_us=69140 alloc_B=63477896 mallocs=255124
+    ma753_test.go:111: MA753 paged=true round=6 slot=0 fast=false cpu_us=96279 wall_us=69332 alloc_B=73480384 mallocs=255120
+    ma753_test.go:111: MA753 paged=true round=6 slot=1 fast=true cpu_us=88878 wall_us=64604 alloc_B=59916896 mallocs=255032
+    ma753_test.go:111: MA753 paged=true round=6 slot=2 fast=false cpu_us=117543 wall_us=85109 alloc_B=71121176 mallocs=255064
+    ma753_test.go:111: MA753 paged=true round=7 slot=0 fast=true cpu_us=109222 wall_us=76033 alloc_B=59911984 mallocs=255030
+    ma753_test.go:111: MA753 paged=true round=7 slot=1 fast=false cpu_us=105627 wall_us=75621 alloc_B=80639568 mallocs=255338
+    ma753_test.go:111: MA753 paged=true round=7 slot=2 fast=true cpu_us=123394 wall_us=83512 alloc_B=61099256 mallocs=255063
+    ma753_test.go:111: MA753 paged=true round=8 slot=0 fast=false cpu_us=107259 wall_us=75401 alloc_B=73496688 mallocs=255138
+    ma753_test.go:111: MA753 paged=true round=8 slot=1 fast=true cpu_us=91147 wall_us=65568 alloc_B=56371848 mallocs=254954
+    ma753_test.go:111: MA753 paged=true round=8 slot=2 fast=false cpu_us=103850 wall_us=74436 alloc_B=69908992 mallocs=255020
+--- PASS: TestMA753NativeScanSnapshots (6.92s)
+PASS
