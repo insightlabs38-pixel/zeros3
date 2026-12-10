@@ -1,0 +1,3 @@
+#!/bin/sh
+if [ "${1:-}" = build ];then shift;exec "$MA994_GO" build -buildvcs=false "$@";fi
+exec "$MA994_GO" "$@"

@@ -7,8 +7,9 @@ trap 'r=$?; echo "$r" >ma994/legacy.exit.tmp; mv ma994/legacy.exit.tmp ma994/leg
 test "$(cat ma994/qualify.exit)" = 0
 test -s ma994/df6566-executable-single-unit-map.patch
 export PATH="$d/toolchain/go/bin:$PATH" GOMAXPROCS=2 GOGC=72 GOMEMLIMIT=2400MiB GOFLAGS="-p=1 -buildvcs=false" GOTOOLCHAIN=local GOCACHE="$d/cache"
-# The legacy fixture clears GOFLAGS and creates a small module under TMPDIR.
-# Use the computer's ordinary /tmp outside any checkout to avoid VCS stamping.
+# The fixture explicitly sets GOFLAGS=, so use a probe-only Go shim.
+export MA994_GO="$d/toolchain/go/bin/go" PATH="$PWD/ma994/tools:$PATH"
 export TMPDIR=/tmp
-(cd ma994/source;go test -race -short -v -run '^(TestB9ExeNormalizeExact|TestB9ExeRepresentation)$' -count=1 -timeout=180s)>ma994/raw/legacy.log 2>&1
+binary="$PWD/ma994/tmp/legacy.test"
+(cd ma994/source; "$MA994_GO" test -race -c -o "$binary"; "$binary" -test.short -test.v -test.run '^(TestB9ExeNormalizeExact|TestB9ExeRepresentation)$' -test.count=1 -test.timeout=180s)>ma994/raw/legacy.log 2>&1
 ! grep -q '^--- SKIP:' ma994/raw/legacy.log

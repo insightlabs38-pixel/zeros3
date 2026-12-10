@@ -1,0 +1,3 @@
+# MA1002: portable integrated executable footprint portfolio
+
+Combine only the three qualified independent changes on integrated DF65/66: MA992 split canonical writes, MA994 validated single lookup map, and MA998 streamed restart metadata. No compact lookup/cache charge, deferred code write, pointer change, or roster-format experiment. Keep the exact optional component patches individually; regenerate one producer stamp for this portfolio and verify exact reapplication. Run two independent real ELF/PE fixture families and stock root checks; race and executable/producer/descriptor scopes only. The component measurements are not additive, and no wall-clock claim transfers from an isolated stage.

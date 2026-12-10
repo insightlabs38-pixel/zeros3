@@ -1,0 +1,8 @@
+# Sources and why they transfer only in part
+
+- [Benchmarking Content-Defined Chunking (October 2026 preprint)](https://arxiv.org/abs/2610.13704): compare workload shapes rather than using one corpus to justify chunking. Here chunking is fixed and the original rows split from the body are the boundary-effect control.
+- [Sort-enhanced read-only compression, FAST ’26](https://www.usenix.org/conference/fast26/presentation/huang): related data placement can help compression; this trial transposes an internal roster, not filesystem data, and checks whole-body cost.
+- [ZipLLM, NSDI ’26](https://www.usenix.org/conference/nsdi26/presentation/wang-zirui): separating model structure from the remaining content is an analogy for isolating redundancy. No model compressor or reported speedup transfers.
+- [S-Diff](https://suntong30.github.io/assets/pdf/TMC24_sdiff.pdf) and [LoopDelta, ACM ToS 2025](https://ranger.uta.edu/~jiang/publication/Journals/2025/ACM-ToS%28LoopDelta%29.pdf): deduplication and delta compression are distinct decisions; the trial only counts deduplicated CDC chunks and a common DEFLATE proxy. It cannot claim actual planner/delta/pack-byte savings.
+- [Mosaic, SESAME 2025](https://www.dpss.inesc-id.pt/~rbruno/papers/sivanenko-sesame25.pdf): decouple independently reusable packages; new members have their own costs, so a lane-only gain is not sufficient.
+- [Chromium Zucchini source documentation](https://github.com/chromium/chromium/blob/main/components/zucchini/README.md): existing reference for structural executable patch representation; no byte format, decoder or compatibility copied here.
