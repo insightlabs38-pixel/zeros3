@@ -1,0 +1,40 @@
+=== RUN   TestMA1107SignedSharedCache
+    ma1107_test.go:139: keys=1 r=0 m=0 budget=2097152 typed=0 charge=0 total=0 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=89556000 wall=75827611 alloc=82707776
+    ma1107_test.go:139: keys=2 r=0 m=0 budget=2097152 typed=0 charge=0 total=0 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=86391000 wall=71699004 alloc=85863752
+    ma1107_test.go:139: keys=4 r=0 m=0 budget=2097152 typed=0 charge=0 total=81380 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=59344000 wall=47767234 alloc=57525960
+    ma1107_test.go:139: keys=1 r=0 m=1 budget=2097152 typed=0 charge=0 total=0 hit=0 miss=32 no_read_cache=0 per_entry_reject=32 fallback=0 cpu=77627000 wall=69122875 alloc=59253224
+    ma1107_test.go:139: keys=2 r=0 m=1 budget=2097152 typed=0 charge=0 total=0 hit=0 miss=32 no_read_cache=0 per_entry_reject=32 fallback=0 cpu=75930000 wall=65535757 alloc=63732512
+    ma1107_test.go:139: keys=4 r=0 m=1 budget=2097152 typed=2 charge=70568 total=151948 hit=14 miss=18 no_read_cache=0 per_entry_reject=16 fallback=0 cpu=57562000 wall=50522909 alloc=44395088
+    ma1107_test.go:139: keys=1 r=0 m=2 budget=2097152 typed=1 charge=478784 total=478784 hit=31 miss=1 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=35120000 wall=29097408 alloc=34824792
+    ma1107_test.go:139: keys=2 r=0 m=2 budget=2097152 typed=2 charge=957568 total=957568 hit=30 miss=2 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=37857000 wall=31635847 alloc=40241848
+    ma1107_test.go:139: keys=4 r=0 m=2 budget=2097152 typed=4 charge=1012264 total=1093644 hit=28 miss=4 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=34891000 wall=29397671 alloc=34146048
+    ma1107_test.go:139: keys=1 r=0 m=0 budget=2097152 typed=0 charge=0 total=0 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=80733000 wall=65590059 alloc=82565056
+    ma1107_test.go:139: keys=2 r=0 m=0 budget=2097152 typed=0 charge=0 total=0 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=86517000 wall=69384243 alloc=84925792
+    ma1107_test.go:139: keys=4 r=0 m=0 budget=2097152 typed=0 charge=0 total=81380 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=64720000 wall=52323484 alloc=57007048
+    ma1107_test.go:139: keys=1 r=1 m=2 budget=2097152 typed=1 charge=478784 total=478784 hit=31 miss=1 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=33247000 wall=27333563 alloc=35424432
+    ma1107_test.go:139: keys=2 r=1 m=2 budget=2097152 typed=2 charge=957568 total=957568 hit=30 miss=2 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=38967000 wall=32661325 alloc=41407104
+    ma1107_test.go:139: keys=4 r=1 m=2 budget=2097152 typed=4 charge=1012264 total=1093644 hit=28 miss=4 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=34628000 wall=28463859 alloc=34815552
+    ma1107_test.go:139: keys=1 r=1 m=0 budget=2097152 typed=0 charge=0 total=0 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=79653000 wall=65845334 alloc=82727192
+    ma1107_test.go:139: keys=2 r=1 m=0 budget=2097152 typed=0 charge=0 total=0 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=77770000 wall=65085510 alloc=86276944
+    ma1107_test.go:139: keys=4 r=1 m=0 budget=2097152 typed=0 charge=0 total=81380 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=63751000 wall=51372968 alloc=56458280
+    ma1107_test.go:139: keys=1 r=1 m=0 budget=2097152 typed=0 charge=0 total=0 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=135383000 wall=119564266 alloc=82449440
+    ma1107_test.go:139: keys=2 r=1 m=0 budget=2097152 typed=0 charge=0 total=0 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=699796000 wall=588446373 alloc=86003928
+    ma1107_test.go:139: keys=4 r=1 m=0 budget=2097152 typed=0 charge=0 total=81380 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=64039000 wall=52716182 alloc=56158528
+    ma1107_test.go:139: keys=1 r=1 m=1 budget=2097152 typed=0 charge=0 total=0 hit=0 miss=32 no_read_cache=0 per_entry_reject=32 fallback=0 cpu=73356000 wall=63103680 alloc=59653720
+    ma1107_test.go:139: keys=2 r=1 m=1 budget=2097152 typed=0 charge=0 total=0 hit=0 miss=32 no_read_cache=0 per_entry_reject=32 fallback=0 cpu=80449000 wall=69926554 alloc=63641720
+    ma1107_test.go:139: keys=4 r=1 m=1 budget=2097152 typed=2 charge=70568 total=151948 hit=14 miss=18 no_read_cache=0 per_entry_reject=16 fallback=0 cpu=49094000 wall=42177651 alloc=44764672
+    ma1107_test.go:139: keys=1 r=2 m=0 budget=2097152 typed=0 charge=0 total=0 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=83466000 wall=71486624 alloc=83751624
+    ma1107_test.go:139: keys=2 r=2 m=0 budget=2097152 typed=0 charge=0 total=0 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=93278000 wall=77171926 alloc=86808256
+    ma1107_test.go:139: keys=4 r=2 m=0 budget=2097152 typed=0 charge=0 total=81380 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=62540000 wall=52404633 alloc=56212888
+    ma1107_test.go:139: keys=1 r=2 m=2 budget=2097152 typed=1 charge=478784 total=478784 hit=31 miss=1 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=35525000 wall=30108928 alloc=35693184
+    ma1107_test.go:139: keys=2 r=2 m=2 budget=2097152 typed=2 charge=957568 total=957568 hit=30 miss=2 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=43019000 wall=35816282 alloc=40554888
+    ma1107_test.go:139: keys=4 r=2 m=2 budget=2097152 typed=4 charge=1012264 total=1093644 hit=28 miss=4 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=40913000 wall=35510001 alloc=34452208
+    ma1107_test.go:139: keys=1 r=2 m=1 budget=2097152 typed=0 charge=0 total=0 hit=0 miss=32 no_read_cache=0 per_entry_reject=32 fallback=0 cpu=73700000 wall=63866943 alloc=59828720
+    ma1107_test.go:139: keys=2 r=2 m=1 budget=2097152 typed=0 charge=0 total=0 hit=0 miss=32 no_read_cache=0 per_entry_reject=32 fallback=0 cpu=77866000 wall=67626016 alloc=63053168
+    ma1107_test.go:139: keys=4 r=2 m=1 budget=2097152 typed=2 charge=70568 total=151948 hit=14 miss=18 no_read_cache=0 per_entry_reject=16 fallback=0 cpu=48391000 wall=41545089 alloc=45577144
+    ma1107_test.go:139: keys=1 r=2 m=0 budget=2097152 typed=0 charge=0 total=0 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=79212000 wall=65066936 alloc=83033808
+    ma1107_test.go:139: keys=2 r=2 m=0 budget=2097152 typed=0 charge=0 total=0 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=90445000 wall=74418939 alloc=86000880
+    ma1107_test.go:139: keys=4 r=2 m=0 budget=2097152 typed=0 charge=0 total=81380 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 fallback=0 cpu=56704000 wall=46724374 alloc=56363752
+--- PASS: TestMA1107SignedSharedCache (3.51s)
+PASS
+ok  	zeros3	3.524s
