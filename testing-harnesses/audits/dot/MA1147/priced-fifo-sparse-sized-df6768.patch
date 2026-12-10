@@ -1,0 +1,429 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -68178,21 +68178,24 @@
+ // work whose result cannot differ; every data chunk a read then touches is still
+ // read and SHA-256 verified, and deep verification never consults the cache.
+ type repReadCache struct {
+-	mu      sync.Mutex
+-	max     int64
+-	cost    int64
+-	reps    map[[32]byte]repCacheRep
+-	derived map[[32]byte]repCacheDerived
+-	roots   map[string]repCacheRoot
+-	order   []repCacheKey // insertion order: oldest first
+-	hits    atomic.Int64
+-	misses  atomic.Int64
++	mu             sync.Mutex
++	max            int64
++	cost           int64
++	reps           map[[32]byte]repCacheRep
++	derived        map[[32]byte]repCacheDerived
++	roots          map[string]repCacheRoot
++	order          []repCacheKey // insertion order: oldest first
++	rootGeneration uint64
++	orderHead      int
++	hits           atomic.Int64
++	misses         atomic.Int64
+ }
+ 
+ type repCacheKey struct {
+-	id      [32]byte
+-	uuid    string
+-	derived bool
++	id             [32]byte
++	uuid           string
++	derived        bool
++	rootGeneration uint64
+ }
+ 
+ type repCacheDerived struct {
+@@ -68206,9 +68209,10 @@
+ }
+ 
+ type repCacheRoot struct {
+-	root *repRoot
+-	cost int64
+-	sig  repFileSignature
++	root       *repRoot
++	cost       int64
++	sig        repFileSignature
++	generation uint64
+ }
+ 
+ const repReadCacheBytes = 96 << 20
+@@ -68297,8 +68301,30 @@
+ 	return nil
+ }
+ 
++var repRootChargeSizes = struct{ desc, ref int64 }{
++	int64(reflect.TypeOf(repDesc{}).Size()),
++	int64(reflect.TypeOf(repChunkRef{}).Size()),
++}
++
++// repCachedRootCharge accounts for the decoded descriptor's owned storage
++// only in the measured large, single-descriptor shape. Retain the broader
++// conservative wire heuristic for every other root.
++func repCachedRootCharge(r *repRoot, fileSize int64) int64 {
++	if len(r.Descs) == 1 && fileSize >= 4096 {
++		for _, d := range r.Descs {
++			if len(d.Refs) >= 128 && len(d.Refs) <= 512 && len(d.offs) == len(d.Refs)+1 {
++				// Include root/map/queue overhead and a conservative allocator margin.
++				n := 1024 + int64(len(r.ManifestUUID)) + repRootChargeSizes.desc +
++					int64(cap(d.Refs))*repRootChargeSizes.ref + int64(cap(d.offs))*8
++				return n + max(2048, n/4+256)
++			}
++		}
++	}
++	return 6*fileSize + 512
++}
++
+ func (c *repReadCache) putRoot(r *repRoot, fileSize int64, sig repFileSignature) {
+-	cost := 6*fileSize + 512
++	cost := repCachedRootCharge(r, fileSize)
+ 	c.mu.Lock()
+ 	defer c.mu.Unlock()
+ 	if cost > c.max/4 {
+@@ -68308,9 +68334,10 @@
+ 		c.cost -= old.cost
+ 		delete(c.roots, r.ManifestUUID)
+ 	}
+-	c.roots[r.ManifestUUID] = repCacheRoot{r, cost, sig}
++	c.rootGeneration++
++	c.roots[r.ManifestUUID] = repCacheRoot{r, cost, sig, c.rootGeneration}
+ 	c.cost += cost
+-	c.order = append(c.order, repCacheKey{uuid: r.ManifestUUID, id: [32]byte{1}})
++	c.order = append(c.order, repCacheKey{uuid: r.ManifestUUID, rootGeneration: c.rootGeneration})
+ 	c.evictLocked()
+ }
+ 
+@@ -68320,21 +68347,59 @@
+ 	if e, ok := c.roots[uuid]; ok {
+ 		c.cost -= e.cost
+ 		delete(c.roots, uuid)
++		c.compactOrderLocked()
++	}
++}
++
++// Replacement and retirement can leave obsolete root queue records even at a
++// low accounted cache cost. Keep queue work amortized and only evict the
++// incarnation named by that insertion record.
++func (c *repReadCache) compactOrderLocked() {
++	live := len(c.roots) + len(c.reps) + len(c.derived)
++	if live == 0 {
++		if cap(c.order) > 256 {
++			c.order = nil
++		} else {
++			clear(c.order)
++			c.order = c.order[:0]
++		}
++		c.orderHead = 0
++		return
++	}
++	if len(c.order) <= 2*live+256 && cap(c.order) <= 4*live+512 {
++		return
++	}
++	out := c.order[:0]
++	for _, k := range c.order[c.orderHead:] {
++		if k.uuid != "" {
++			if x, ok := c.roots[k.uuid]; !ok || x.generation != k.rootGeneration {
++				continue
++			}
++		}
++		out = append(out, k)
++	}
++	clear(c.order[len(out):])
++	c.order = out
++	c.orderHead = 0
++	if cap(c.order) > 4*live+512 {
++		c.order = slices.Clone(c.order)
+ 	}
+ }
+ 
+ func (c *repReadCache) purge() {
+ 	c.mu.Lock()
+ 	defer c.mu.Unlock()
++	c.orderHead = 0
+ 	c.reps, c.derived, c.roots, c.order, c.cost = map[[32]byte]repCacheRep{}, map[[32]byte]repCacheDerived{}, map[string]repCacheRoot{}, nil, 0
+ }
+ 
+ func (c *repReadCache) evictLocked() {
+-	for c.cost > c.max && len(c.order) > 0 {
+-		k := c.order[0]
+-		c.order = c.order[1:]
++	for c.cost > c.max && c.orderHead < len(c.order) {
++		k := c.order[c.orderHead]
++		c.order[c.orderHead] = repCacheKey{}
++		c.orderHead++
+ 		if k.uuid != "" {
+-			if e, ok := c.roots[k.uuid]; ok {
++			if e, ok := c.roots[k.uuid]; ok && e.generation == k.rootGeneration {
+ 				c.cost -= e.cost
+ 				delete(c.roots, k.uuid)
+ 			}
+@@ -68348,6 +68413,7 @@
+ 			delete(c.reps, k.id)
+ 		}
+ 	}
++	c.compactOrderLocked()
+ }
+ 
+ // repCache returns the store's read cache, creating it on first use.
+@@ -69633,7 +69699,12 @@
+ 		return nil, fmt.Errorf("%w: root length %d", errRepDescriptor, info.Size())
+ 	}
+ 	// Bound the read too: a damaged file may grow after Stat.
+-	data, err := io.ReadAll(io.LimitReader(f, repMaxRootSize+1))
++	var data []byte
++	if info.Size() >= 4096 && info.Size() <= 4<<20 {
++		data, err = repReadRootKnownSize(f, info.Size(), repMaxRootSize+1)
++	} else {
++		data, err = io.ReadAll(io.LimitReader(f, repMaxRootSize+1))
++	}
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -69647,6 +69718,31 @@
+ 	return r, nil
+ }
+ 
++// Read at most limit bytes, reserving one byte beyond the observed descriptor
++// size to distinguish EOF from a file which grew. Growth keeps the old cap.
++func repReadRootKnownSize(r io.Reader, size, limit int64) ([]byte, error) {
++	data := make([]byte, size+1)
++	n := 0
++	for n < len(data) {
++		got, err := r.Read(data[n:])
++		n += got
++		if err == io.EOF {
++			return data[:n], nil
++		}
++		if err != nil {
++			return nil, err
++		}
++	}
++	if int64(n) == limit {
++		return data, nil
++	}
++	tail, err := io.ReadAll(io.LimitReader(r, limit-int64(n)))
++	if err != nil {
++		return nil, err
++	}
++	return append(data, tail...), nil
++}
++
+ // retireRepRoot atomically stops considering a manifest's root live. The
+ // manifest, the CDC chunks and the namespace are untouched; representation-only
+ // content becomes collectible by the next gc.
+@@ -75164,18 +75260,181 @@
+ 	if hex.EncodeToString(root.ObjSHA[:]) != man.ObjectSHA256 || root.ObjSize != man.TotalLength {
+ 		return nil, fmt.Errorf("%w: root names a different object", errRepMismatch)
+ 	}
+-	return s.repOpenRootReader(root, rng)
++	return s.repOpenRootReaderMode(root, rng, true)
++}
++
++// In this experiment the original producer source and descriptor type do
++// not change. Only a root being loaded for Concat serving can store bands.
++type ma1138ServingSource struct{ *storeRepSource }
++
++const ma1138Stride = 32
++
++func ma1138HasPoints(d *repDesc) bool {
++	return d != nil && len(d.Refs) >= 128 && len(d.offs) == (len(d.Refs)+ma1138Stride-1)/ma1138Stride
++}
++func ma1138Seek(d *repDesc, off int64) (int, int64) {
++	pts := d.offs
++	j := sort.Search(len(pts), func(i int) bool { return pts[i] > off }) - 1
++	i, pos := j*ma1138Stride, pts[j]
++	for i < len(d.Refs) {
++		end := pos + int64(d.Refs[i].Len)
++		if end > off {
++			return i, pos
++		}
++		pos = end
++		i++
++	}
++	return i, pos
++}
++
++// Compact only a manifest-cache entry, and only after its ordinary range
++// open has established the eligible wrapper. Existing readers retain their
++// immutable descriptors; replacing the pointer does not touch FIFO or charge.
++func (c *repReadCache) ma1140Promote(r *repRoot, rep *repObject) bool {
++	if rep.Kind != repKindConcat || rep.Size != r.ObjSize {
++		return false
++	}
++	for _, m := range rep.Members {
++		if m.Role != repStored {
++			return false
++		}
++	}
++	// Bound the clone done under the shared cache lock. Larger roots
++	// keep the unmodified dense path in this experiment.
++	if len(r.Descs) > 16 {
++		return false
++	}
++	points := 0
++	for _, d := range r.Descs {
++		if len(d.Refs) < 128 || len(d.offs) != len(d.Refs)+1 {
++			continue
++		}
++		points += (len(d.Refs) + ma1138Stride - 1) / ma1138Stride
++		if points > 4096 {
++			return false
++		}
++	}
++	if points == 0 {
++		return false
++	}
++	c.mu.Lock()
++	defer c.mu.Unlock()
++	entry, ok := c.roots[r.ManifestUUID]
++	if !ok || entry.root != r {
++		return false
++	}
++	copyRoot := *r
++	copyRoot.Descs = make(map[[32]byte]*repDesc, len(r.Descs))
++	for id, d := range r.Descs {
++		if len(d.Refs) < 128 || len(d.offs) != len(d.Refs)+1 {
++			copyRoot.Descs[id] = d
++			continue
++		}
++		x := *d
++		x.offs = make([]int64, (len(d.Refs)+ma1138Stride-1)/ma1138Stride)
++		for i := range x.offs {
++			x.offs[i] = d.offs[i*ma1138Stride]
++		}
++		copyRoot.Descs[id] = &x
++	}
++	entry.root = &copyRoot
++	c.roots[r.ManifestUUID] = entry
++	return true
++}
++func (src *ma1138ServingSource) ReadAt(id [32]byte, p []byte, off int64) (int, error) {
++	src.mu.Lock()
++	defer src.mu.Unlock()
++	if len(p) == 0 {
++		return 0, nil
++	}
++	if off < 0 {
++		return 0, fmt.Errorf("representation: negative offset %d", off)
++	}
++	if id == repEmptySHA {
++		return 0, io.EOF
++	}
++	d := src.desc(id)
++	if d == nil {
++		data, err := src.chunk(id, -1)
++		if err != nil {
++			return 0, err
++		}
++		if off >= int64(len(data)) {
++			return 0, io.EOF
++		}
++		n := copy(p, data[off:])
++		if n < len(p) {
++			return n, io.EOF
++		}
++		return n, nil
++	}
++	if off >= d.Size {
++		return 0, io.EOF
++	}
++	if !ma1138HasPoints(d) {
++		return src.storeRepSource.ReadAt(id, p, off)
++	}
++	i, pos := ma1138Seek(d, off)
++	// Read ahead as far as the sequential run so far reaches: a scan coalesces whole pack runs, a random read
++	// fetches the chunks it covers.
++	span := int64(len(p))
++	if id == src.seqID && off == src.seqEnd {
++		span = max(span, src.seqRun)
++	} else {
++		src.seqRun = 0
++	}
++	src.seqID, src.seqRun = id, src.seqRun+int64(len(p))
++	n := 0
++	defer func() { src.seqEnd = off + int64(n) }()
++	for ; n < len(p) && i < len(d.Refs); i++ {
++		ref := d.Refs[i]
++		if _, cached := src.pre[ref.SHA]; !cached && !(src.lastD != nil && src.last == ref.SHA) {
++			// Fetch ahead along the descriptor: one coalesced read for several chunks.
++			var sums [][32]byte
++			var lens []int64
++			for k, at := i, pos; k < len(d.Refs) && k < i+packRunMaxRecords && at < off+int64(n)+span; k++ {
++				r := d.Refs[k]
++				sums, lens = append(sums, r.SHA), append(lens, int64(r.Len))
++				at += int64(r.Len)
++			}
++			src.prefetchSums(sums, lens)
++		}
++		data, err := src.chunk(ref.SHA, int64(ref.Len))
++		if err != nil {
++			return n, err
++		}
++		from := int64(0)
++		if off+int64(n) > pos {
++			from = off + int64(n) - pos
++		}
++		n += copy(p[n:], data[from:])
++		pos += int64(ref.Len)
++	}
++	if n < len(p) {
++		return n, io.EOF
++	}
++	return n, nil
+ }
+ 
+ // repOpenRootReader serves a range (or the whole object) from a trusted root.
+ func (s *Store) repOpenRootReader(root *repRoot, rng byteRange) (objectReader, error) {
++	return s.repOpenRootReaderMode(root, rng, false)
++}
++func (s *Store) repOpenRootReaderMode(root *repRoot, rng byteRange, manifestRoot bool) (objectReader, error) {
+ 	src := s.newRepSource(root.Descs, nil)
+-	return s.repOpenEnvReader(&repEnv{Src: src, Limits: repProdLimits, Cache: s.repCache()}, src, root, rng, nil)
++	var source repSource = src
++	for _, d := range root.Descs {
++		if ma1138HasPoints(d) {
++			source = &ma1138ServingSource{src}
++			break
++		}
++	}
++	return s.repOpenEnvReader(&repEnv{Src: source, Limits: repProdLimits, Cache: s.repCache()}, src, root, rng, nil, manifestRoot && source == src)
+ }
+ 
+ // repOpenEnvReader serves rng of root through env (B8: an environment that resolves body references);
+ // done, when set, runs once the stream has finished.
+-func (s *Store) repOpenEnvReader(env *repEnv, src *storeRepSource, root *repRoot, rng byteRange, done func()) (objectReader, error) {
++func (s *Store) repOpenEnvReader(env *repEnv, src *storeRepSource, root *repRoot, rng byteRange, done func(), manifestRoot bool) (objectReader, error) {
+ 	whole := rng.start == 0 && rng.end == root.ObjSize-1
+ 	if done == nil {
+ 		done = func() {}
+@@ -75226,6 +75485,9 @@
+ 		if wc := s.win.Load(); winCached(wc, call, rng.end-rng.start+1) {
+ 			produce = winRangeReader(wc, call, rng.start, rng.end-rng.start+1) // B9: decoded-window cache
+ 		}
++		if manifestRoot {
++			s.repCache().ma1140Promote(root, call.Rep)
++		}
+ 	}
+ 	inner := produce
+ 	produce = func(w io.Writer) error { defer done(); return inner(w) }
+@@ -91215,7 +91477,7 @@
+ 			ctx.structuredRange = structuredRange
+ 			src := s.newRepSource(rec.Root.Descs, nil)
+ 			rb := &authRepBody{c: ctx, rec: rec, depth: 1}
+-			rd, err = s.repOpenEnvReader(rb.env(src, s.repCache()), src, rec.Root, rng, ctx.close)
++			rd, err = s.repOpenEnvReader(rb.env(src, s.repCache()), src, rec.Root, rng, ctx.close, false)
+ 		}
+ 		if rd != nil || err != nil {
+ 			if whole {
+@@ -103341,7 +103603,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1d1f73d1892b9a09b68d7e3c4a16f5a3778713697cefd26ba8e5dcd2a3be0038"
++const rgProducerSource = "a12ee966266f5681ba18182033b78c7df1e3aeeb3603882586131ceb66564eae"
+ 
+ // END rgProducerSource
+ 
