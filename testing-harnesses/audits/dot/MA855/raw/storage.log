@@ -1,0 +1,52 @@
+=== RUN   TestMA855GitRetentionPrunedStorage
+=== RUN   TestMA855GitRetentionPrunedStorage/hash-paired/cdc
+    ma855_test.go:91: MA855 group=hash-paired mode=cdc phase=initial-cdc live=8 input_B=3144738 files=8 file_bytes=2419025 block_bytes=2441216 chunk_file_bytes=2408851 author_records=0 selected_during_migration=0 forms=map[] wall_ms=12
+    ma855_test.go:91: MA855 group=hash-paired mode=cdc phase=all-reclaimed live=8 input_B=3144738 files=8 file_bytes=2419025 block_bytes=2441216 chunk_file_bytes=2408851 author_records=0 selected_during_migration=0 forms=map[] wall_ms=18
+    ma855_test.go:91: MA855 group=hash-paired mode=cdc phase=after-delete-history-live live=4 input_B=1618498 files=8 file_bytes=2420740 block_bytes=2441216 chunk_file_bytes=2408851 author_records=0 selected_during_migration=0 forms=map[] wall_ms=18
+    ma855_test.go:149: MA855 pruned group=hash-paired mode=cdc versions=4
+    ma855_test.go:91: MA855 group=hash-paired mode=cdc phase=after-history-prune live=4 input_B=1618498 files=8 file_bytes=1498447 block_bytes=1515520 chunk_file_bytes=1488061 author_records=0 selected_during_migration=0 forms=map[] wall_ms=50
+=== RUN   TestMA855GitRetentionPrunedStorage/hash-paired/native-policy
+    ma855_test.go:91: MA855 group=hash-paired mode=native-policy phase=initial-cdc live=8 input_B=3144738 files=8 file_bytes=2419024 block_bytes=2441216 chunk_file_bytes=2408851 author_records=0 selected_during_migration=0 forms=map[] wall_ms=11
+    ma855_test.go:100: MA855 policy hash-paired admitted=8 objects=8 cdc_basis=2248318 added=1474684
+    ma855_test.go:91: MA855 group=hash-paired mode=native-policy phase=all-reclaimed live=8 input_B=3144738 files=22 file_bytes=1461942 block_bytes=1531904 chunk_file_bytes=1449401 author_records=8 selected_during_migration=8 forms=map[rep:8] wall_ms=611
+    ma855_test.go:126: MA855 digest name=git-ofs table=5c979d0f9eb46a091fa1e3653f07f0c053993e42f4bdac3b6c59f6cb932adf8b index=24f77c3d4608c6e9264fc8ef4dffdb19b5eab234cc22d7cc7364cf5a5c1b511e
+    ma855_test.go:126: MA855 digest name=git-ref table=9aa4336368c6598a207fce477b6e466dbf3e012eda71ad08debbd2eadb86488f index=24f77c3d4608c6e9264fc8ef4dffdb19b5eab234cc22d7cc7364cf5a5c1b511e
+    ma855_test.go:126: MA855 digest name=git-h256-ofs table=cb5539d309bb0d2d5988939d56962c0e3ea47960b499370c9a2badd2c7bda933 index=d49040f9b12d709faaa1ed23c1c3d7023f6b6241e6b06920e0d0127a6780ae3d
+    ma855_test.go:126: MA855 digest name=git-h256-ref table=09e53323be21316d0249ec82eee8a607efb6ae6b0e28057407d25c625811585d index=d49040f9b12d709faaa1ed23c1c3d7023f6b6241e6b06920e0d0127a6780ae3d
+    ma855_test.go:126: MA855 digest name=libarchive-ofs table=4133d49040a8cab98dde70b8f18b23306b54b67950dbe0e8b45c00857da89d9f index=584e8db66d8d09bd3924e2ba0483e83b38feaec1075e08c8fbe1eba4073461cc
+    ma855_test.go:126: MA855 digest name=libarchive-ref table=a1b663506c06c80f12af5264d29b08818799ba7f38d7935d3e3024b721085e0d index=584e8db66d8d09bd3924e2ba0483e83b38feaec1075e08c8fbe1eba4073461cc
+    ma855_test.go:126: MA855 digest name=libarchive-h256-ofs table=02259ad882ca285ceb71eb14e5342aa30d92bde6bc301d0d47e70ae7eb871761 index=4707be1da63da53357504d9a0086af3917be24e45d655f71b5ee9d1b669a1de9
+    ma855_test.go:126: MA855 digest name=libarchive-h256-ref table=025fc9b73ae3626783f4f1c1c0f6022b3caa73fe1c0119557c8a3ed94d44609f index=4707be1da63da53357504d9a0086af3917be24e45d655f71b5ee9d1b669a1de9
+    ma855_test.go:91: MA855 group=hash-paired mode=native-policy phase=after-delete-history-live live=4 input_B=1618498 files=22 file_bytes=1463657 block_bytes=1531904 chunk_file_bytes=1449401 author_records=8 selected_during_migration=8 forms=map[rep:8] wall_ms=126
+    ma855_test.go:149: MA855 pruned group=hash-paired mode=native-policy versions=4
+    ma855_test.go:91: MA855 group=hash-paired mode=native-policy phase=after-history-prune live=4 input_B=1618498 files=14 file_bytes=1280800 block_bytes=1318912 chunk_file_bytes=1269197 author_records=4 selected_during_migration=8 forms=map[rep:4] wall_ms=156
+    ma855_test.go:178: MA855 restored group=hash-paired roots=4
+    ma855_test.go:91: MA855 group=hash-paired mode=native-policy phase=after-explicit-revert live=4 input_B=1618498 files=9 file_bytes=1498572 block_bytes=1519616 chunk_file_bytes=1488141 author_records=0 selected_during_migration=8 forms=map[] wall_ms=88
+=== RUN   TestMA855GitRetentionPrunedStorage/release-paired/cdc
+    ma855_test.go:91: MA855 group=release-paired mode=cdc phase=initial-cdc live=6 input_B=10673780 files=10 file_bytes=10652606 block_bytes=10678272 chunk_file_bytes=10639071 author_records=0 selected_during_migration=0 forms=map[] wall_ms=11
+    ma855_test.go:91: MA855 group=release-paired mode=cdc phase=all-reclaimed live=6 input_B=10673780 files=10 file_bytes=10652606 block_bytes=10678272 chunk_file_bytes=10639071 author_records=0 selected_during_migration=0 forms=map[] wall_ms=60
+    ma855_test.go:91: MA855 group=release-paired mode=cdc phase=after-delete-history-live live=3 input_B=5365705 files=10 file_bytes=10653902 block_bytes=10678272 chunk_file_bytes=10639071 author_records=0 selected_during_migration=0 forms=map[] wall_ms=58
+    ma855_test.go:149: MA855 pruned group=release-paired mode=cdc versions=3
+    ma855_test.go:91: MA855 group=release-paired mode=cdc phase=after-history-prune live=3 input_B=5365705 files=9 file_bytes=5383014 block_bytes=5402624 chunk_file_bytes=5371597 author_records=0 selected_during_migration=0 forms=map[] wall_ms=52
+=== RUN   TestMA855GitRetentionPrunedStorage/release-paired/native-policy
+    ma855_test.go:91: MA855 group=release-paired mode=native-policy phase=initial-cdc live=6 input_B=10673780 files=10 file_bytes=10652605 block_bytes=10678272 chunk_file_bytes=10639071 author_records=0 selected_during_migration=0 forms=map[] wall_ms=12
+    ma855_test.go:100: MA855 policy release-paired admitted=6 objects=6 cdc_basis=10634101 added=6348115
+    ma855_test.go:91: MA855 group=release-paired mode=native-policy phase=all-reclaimed live=6 input_B=10673780 files=19 file_bytes=6246766 block_bytes=6299648 chunk_file_bytes=6231446 author_records=6 selected_during_migration=6 forms=map[rep:6] wall_ms=1679
+    ma855_test.go:126: MA855 digest name=natural-jq-ofs table=4854835c3860746db9278f86a9527d6c2d9012fae6ff91912bb62396f8699dcc index=68235f46716f35c697beafd442d05bb7ee696e0b706cec0c7d4efe168ef0bf61
+    ma855_test.go:126: MA855 digest name=natural-jq-ref table=42cd68f15d6534366777b68a2c3f2e9b785ef2c4d668edd2b7838ef96b9a2eb4 index=68235f46716f35c697beafd442d05bb7ee696e0b706cec0c7d4efe168ef0bf61
+    ma855_test.go:126: MA855 digest name=natural-nginx-ofs table=73203eb626b133fe58c9e3e976029231346938b40b7acb879be3d22fe908406c index=04cb5f819f5c5ded2e327553f154e6da7be114ae72e9d109620b2339fb2f4a6e
+    ma855_test.go:126: MA855 digest name=natural-nginx-ref table=928f3ddfa6fe2ef8c23e0c6ae819b31ace4b7bfc5f34ce91146a574c6e3f0780 index=04cb5f819f5c5ded2e327553f154e6da7be114ae72e9d109620b2339fb2f4a6e
+    ma855_test.go:126: MA855 digest name=natural-curl-ofs table=6519366aa8c7cc6827e4fc73fa9b84ce30ac1ed3af50d6b8ac999d70b0fdd736 index=a7ed8b4fbe9cd3de5ba1678bf05a096bf4a9183d568f65dbd499ab39b97a1eb3
+    ma855_test.go:126: MA855 digest name=natural-curl-ref table=cf6ad9043a7d299ae86df6b703fbabd22e3c964646861b3863eb3f48013fb45d index=a7ed8b4fbe9cd3de5ba1678bf05a096bf4a9183d568f65dbd499ab39b97a1eb3
+    ma855_test.go:91: MA855 group=release-paired mode=native-policy phase=after-delete-history-live live=3 input_B=5365705 files=19 file_bytes=6248062 block_bytes=6299648 chunk_file_bytes=6231446 author_records=6 selected_during_migration=6 forms=map[rep:6] wall_ms=269
+    ma855_test.go:149: MA855 pruned group=release-paired mode=native-policy versions=3
+    ma855_test.go:91: MA855 group=release-paired mode=native-policy phase=after-history-prune live=3 input_B=5365705 files=13 file_bytes=6138134 block_bytes=6172672 chunk_file_bytes=6125812 author_records=3 selected_during_migration=6 forms=map[rep:3] wall_ms=333
+    ma855_test.go:178: MA855 restored group=release-paired roots=3
+    ma855_test.go:91: MA855 group=release-paired mode=native-policy phase=after-explicit-revert live=3 input_B=5365705 files=9 file_bytes=5378270 block_bytes=5398528 chunk_file_bytes=5366829 author_records=0 selected_during_migration=6 forms=map[] wall_ms=176
+--- PASS: TestMA855GitRetentionPrunedStorage (3.97s)
+    --- PASS: TestMA855GitRetentionPrunedStorage/hash-paired/cdc (0.14s)
+    --- PASS: TestMA855GitRetentionPrunedStorage/hash-paired/native-policy (1.04s)
+    --- PASS: TestMA855GitRetentionPrunedStorage/release-paired/cdc (0.26s)
+    --- PASS: TestMA855GitRetentionPrunedStorage/release-paired/native-policy (2.54s)
+PASS
+ok  	zeros3	3.977s
