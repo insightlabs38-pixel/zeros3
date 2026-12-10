@@ -1,0 +1,38 @@
+=== RUN   TestMA716NamespaceFirstUse
+=== RUN   TestMA716NamespaceFirstUse/history_0
+    ma716_test.go:117: MA716 history=0 round=0 slot=0 checkpoint=false cpu_us=1178 open_us=1175 journal_us=756 inventory_us=329 first_get_us=161 first_list_us=699 cumulative_us=2036 open_alloc_B=1681088 packs=2 records=3002
+    ma716_test.go:117: MA716 history=0 round=0 slot=1 checkpoint=true cpu_us=1115 open_us=824 journal_us=413 inventory_us=302 first_get_us=268 first_list_us=92 cumulative_us=1185 open_alloc_B=2921616 packs=2 records=3002
+    ma716_test.go:117: MA716 history=0 round=0 slot=2 checkpoint=false cpu_us=1364 open_us=1360 journal_us=927 inventory_us=344 first_get_us=328 first_list_us=601 cumulative_us=2290 open_alloc_B=1681088 packs=2 records=3002
+    ma716_test.go:117: MA716 history=0 round=1 slot=0 checkpoint=true cpu_us=971 open_us=739 journal_us=348 inventory_us=297 first_get_us=326 first_list_us=13 cumulative_us=1080 open_alloc_B=2940416 packs=2 records=3002
+    ma716_test.go:117: MA716 history=0 round=1 slot=1 checkpoint=false cpu_us=1453 open_us=1449 journal_us=834 inventory_us=535 first_get_us=147 first_list_us=535 cumulative_us=2133 open_alloc_B=1681088 packs=2 records=3002
+    ma716_test.go:117: MA716 history=0 round=1 slot=2 checkpoint=true cpu_us=1486 open_us=1053 journal_us=598 inventory_us=351 first_get_us=331 first_list_us=11 cumulative_us=1395 open_alloc_B=2940416 packs=2 records=3002
+    ma716_test.go:117: MA716 history=0 round=2 slot=0 checkpoint=false cpu_us=1386 open_us=1382 journal_us=872 inventory_us=407 first_get_us=260 first_list_us=343 cumulative_us=1986 open_alloc_B=1681088 packs=2 records=3002
+    ma716_test.go:117: MA716 history=0 round=2 slot=1 checkpoint=true cpu_us=967 open_us=758 journal_us=335 inventory_us=338 first_get_us=330 first_list_us=15 cumulative_us=1104 open_alloc_B=2953600 packs=2 records=3002
+    ma716_test.go:117: MA716 history=0 round=2 slot=2 checkpoint=false cpu_us=1378 open_us=1295 journal_us=857 inventory_us=348 first_get_us=246 first_list_us=706 cumulative_us=2248 open_alloc_B=1681088 packs=2 records=3002
+    ma716_test.go:117: MA716 history=0 round=3 slot=0 checkpoint=true cpu_us=1297 open_us=1014 journal_us=507 inventory_us=417 first_get_us=451 first_list_us=30 cumulative_us=1497 open_alloc_B=2916848 packs=2 records=3002
+    ma716_test.go:117: MA716 history=0 round=3 slot=1 checkpoint=false cpu_us=1311 open_us=1281 journal_us=867 inventory_us=341 first_get_us=660 first_list_us=333 cumulative_us=2275 open_alloc_B=1681088 packs=2 records=3002
+    ma716_test.go:117: MA716 history=0 round=3 slot=2 checkpoint=true cpu_us=1375 open_us=1107 journal_us=673 inventory_us=340 first_get_us=341 first_list_us=32 cumulative_us=1482 open_alloc_B=2940784 packs=2 records=3002
+    ma716_test.go:117: MA716 history=0 round=4 slot=0 checkpoint=false cpu_us=1533 open_us=1529 journal_us=969 inventory_us=478 first_get_us=196 first_list_us=637 cumulative_us=2363 open_alloc_B=1681088 packs=2 records=3002
+    ma716_test.go:117: MA716 history=0 round=4 slot=1 checkpoint=true cpu_us=1008 open_us=776 journal_us=351 inventory_us=332 first_get_us=336 first_list_us=10 cumulative_us=1123 open_alloc_B=2940304 packs=2 records=3002
+    ma716_test.go:117: MA716 history=0 round=4 slot=2 checkpoint=false cpu_us=1446 open_us=1417 journal_us=961 inventory_us=377 first_get_us=145 first_list_us=605 cumulative_us=2169 open_alloc_B=1681088 packs=2 records=3002
+=== RUN   TestMA716NamespaceFirstUse/history_3
+    ma716_test.go:117: MA716 history=3 round=0 slot=0 checkpoint=false cpu_us=7685 open_us=7672 journal_us=5916 inventory_us=1642 first_get_us=496 first_list_us=213 cumulative_us=8382 open_alloc_B=8441296 packs=2 records=12002
+    ma716_test.go:117: MA716 history=3 round=0 slot=1 checkpoint=true cpu_us=3525 open_us=2494 journal_us=1215 inventory_us=1171 first_get_us=278 first_list_us=45 cumulative_us=2818 open_alloc_B=3648040 packs=2 records=12002
+    ma716_test.go:117: MA716 history=3 round=0 slot=2 checkpoint=false cpu_us=8073 open_us=8058 journal_us=6597 inventory_us=1364 first_get_us=442 first_list_us=216 cumulative_us=8717 open_alloc_B=8441296 packs=2 records=12002
+    ma716_test.go:117: MA716 history=3 round=1 slot=0 checkpoint=true cpu_us=3227 open_us=2318 journal_us=1107 inventory_us=1099 first_get_us=439 first_list_us=47 cumulative_us=2804 open_alloc_B=3647928 packs=2 records=12002
+    ma716_test.go:117: MA716 history=3 round=1 slot=1 checkpoint=false cpu_us=9130 open_us=8862 journal_us=7268 inventory_us=1311 first_get_us=336 first_list_us=333 cumulative_us=9532 open_alloc_B=8441296 packs=2 records=12002
+    ma716_test.go:117: MA716 history=3 round=1 slot=2 checkpoint=true cpu_us=3123 open_us=2219 journal_us=1027 inventory_us=1090 first_get_us=325 first_list_us=49 cumulative_us=2594 open_alloc_B=3667112 packs=2 records=12002
+    ma716_test.go:117: MA716 history=3 round=2 slot=0 checkpoint=false cpu_us=8188 open_us=8010 journal_us=6503 inventory_us=1314 first_get_us=367 first_list_us=385 cumulative_us=8763 open_alloc_B=8441296 packs=2 records=12002
+    ma716_test.go:117: MA716 history=3 round=2 slot=1 checkpoint=true cpu_us=3207 open_us=2242 journal_us=1085 inventory_us=1062 first_get_us=562 first_list_us=825 cumulative_us=3631 open_alloc_B=3685432 packs=2 records=12002
+    ma716_test.go:117: MA716 history=3 round=2 slot=2 checkpoint=false cpu_us=8824 open_us=8578 journal_us=6985 inventory_us=1342 first_get_us=536 first_list_us=298 cumulative_us=9413 open_alloc_B=8441296 packs=2 records=12002
+    ma716_test.go:117: MA716 history=3 round=3 slot=0 checkpoint=true cpu_us=3362 open_us=2338 journal_us=1167 inventory_us=1070 first_get_us=397 first_list_us=795 cumulative_us=3531 open_alloc_B=3685320 packs=2 records=12002
+    ma716_test.go:117: MA716 history=3 round=3 slot=1 checkpoint=false cpu_us=10407 open_us=10389 journal_us=7806 inventory_us=2419 first_get_us=425 first_list_us=362 cumulative_us=11176 open_alloc_B=8441296 packs=2 records=12002
+    ma716_test.go:117: MA716 history=3 round=3 slot=2 checkpoint=true cpu_us=3129 open_us=2204 journal_us=1040 inventory_us=1071 first_get_us=218 first_list_us=524 cumulative_us=2947 open_alloc_B=3648520 packs=2 records=12002
+    ma716_test.go:117: MA716 history=3 round=4 slot=0 checkpoint=false cpu_us=7307 open_us=7284 journal_us=5883 inventory_us=1317 first_get_us=467 first_list_us=233 cumulative_us=7984 open_alloc_B=8441296 packs=2 records=12002
+    ma716_test.go:117: MA716 history=3 round=4 slot=1 checkpoint=true cpu_us=3434 open_us=2511 journal_us=1178 inventory_us=1232 first_get_us=386 first_list_us=525 cumulative_us=3423 open_alloc_B=3647976 packs=2 records=12002
+    ma716_test.go:117: MA716 history=3 round=4 slot=2 checkpoint=false cpu_us=7526 open_us=7506 journal_us=6013 inventory_us=1402 first_get_us=293 first_list_us=309 cumulative_us=8109 open_alloc_B=8441296 packs=2 records=12002
+--- PASS: TestMA716NamespaceFirstUse (7.71s)
+    --- PASS: TestMA716NamespaceFirstUse/history_0 (1.36s)
+    --- PASS: TestMA716NamespaceFirstUse/history_3 (6.34s)
+PASS
+wall_s=7.711
