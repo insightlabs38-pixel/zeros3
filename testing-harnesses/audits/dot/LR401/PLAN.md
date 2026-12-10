@@ -1,0 +1,7 @@
+# LR401: parallel locality without reordered anchor decisions
+
+- [ParaSync, FAST 2026](https://www.usenix.org/system/files/fast26-zhang-zhihao-parasync.pdf): decouples independently computable stages in CDC synchronization. The transferable hypothesis is overlapping work with bounded in-flight items, not importing its wire protocol or claiming its speedup.
+- [CAMEL, EDBT 2026](https://www.openproceedings.org/2026/conf/edbt/paper-78.pdf): separates computing future bucket addresses and consuming them; its machine prefetch and direct-index bucket have a different cost than ZeroS3's Go loads and ordered linear probes. Test 16/64-address bounded batches after the already-qualified queue.
+- [Predictive Translation, SIGMOD 2026](https://db.in.tum.de/~zinsmeister/papers/predictive-translation.pdf): overlaps useful memory operations and verifies the selected result; unlike that page-cache setting, here speculative cache-line touches need never change a decision at all.
+- [Space-Efficient Lock-Free Linear-Probing Hash Table, DISC 2026](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.DISC.2026.26): compact concurrent metadata is interesting but does not give stock deterministic probe order. No concurrent table mutation in this pass.
+- Compare hot-file scans and an unrelated control with exact table/checksum/accepted-slot parity. Count changed read bytes from chunk-edge overlap separately, and insist on improvements beyond both unchanged controls. If only a small sampled kernel wins, do not claim an archive-native gain.

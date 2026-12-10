@@ -1,0 +1,39 @@
+=== RUN   TestMA1038Exact
+--- PASS: TestMA1038Exact (0.98s)
+=== RUN   TestMA1038Memory
+    ma1038_test.go:174: MA1038 cohort=git work=1 mode=-1 ns=323459456 bytes=64565368 allocs=3427 peak_delta=64565368 table=16777216 anchors=433777 reads=100664721
+    ma1038_test.go:174: MA1038 cohort=git work=1 mode=3 ns=246618026 bytes=18391112 allocs=53 peak_delta=18391112 table=16777216 anchors=433777 reads=100664721
+    ma1038_test.go:174: MA1038 cohort=git work=1 mode=-1 ns=280918405 bytes=64565432 allocs=3428 peak_delta=64565432 table=16777216 anchors=433777 reads=100664721
+    ma1038_test.go:174: MA1038 cohort=git work=4 mode=-1 ns=158142519 bytes=67738072 allocs=3437 peak_delta=67738072 table=16777216 anchors=433777 reads=100664721
+    ma1038_test.go:174: MA1038 cohort=git work=4 mode=3 ns=120518391 bytes=22863784 allocs=177 peak_delta=22863784 table=16777216 anchors=433777 reads=100664721
+    ma1038_test.go:174: MA1038 cohort=git work=4 mode=-1 ns=159423463 bytes=67738552 allocs=3438 peak_delta=67738552 table=16777216 anchors=433777 reads=100664721
+    ma1038_test.go:174: MA1038 cohort=random work=1 mode=-1 ns=303452212 bytes=67629656 allocs=3472 peak_delta=67629656 table=16777216 anchors=785625 reads=100664721
+    ma1038_test.go:174: MA1038 cohort=random work=1 mode=3 ns=567548591 bytes=18235432 allocs=50 peak_delta=18235432 table=16777216 anchors=785625 reads=100664721
+    ma1038_test.go:174: MA1038 cohort=random work=1 mode=-1 ns=292165838 bytes=67629176 allocs=3471 peak_delta=67629176 table=16777216 anchors=785625 reads=100664721
+    ma1038_test.go:174: MA1038 cohort=random work=4 mode=-1 ns=157041705 bytes=70800920 allocs=3479 peak_delta=70152984 table=16777216 anchors=785625 reads=100664721
+    ma1038_test.go:174: MA1038 cohort=random work=4 mode=3 ns=187643255 bytes=22609096 allocs=174 peak_delta=22609096 table=16777216 anchors=785625 reads=100664721
+    ma1038_test.go:174: MA1038 cohort=random work=4 mode=-1 ns=160619014 bytes=70800440 allocs=3478 peak_delta=69391688 table=16777216 anchors=785625 reads=100664721
+--- PASS: TestMA1038Memory (4.14s)
+=== RUN   TestAuthorityWindowedDelta
+    zeros3_authority_test.go:3425: windowed=3 cdc=9439443 final=3447866 (0.365x)
+--- PASS: TestAuthorityWindowedDelta (0.67s)
+=== RUN   TestDF30WindowedLifecycle
+--- PASS: TestDF30WindowedLifecycle (5.33s)
+=== RUN   TestDF42WindowedShared
+--- PASS: TestDF42WindowedShared (5.69s)
+=== RUN   TestFB12WindowedDryAllocationMatchesPublication
+    zeros3_fb12_delta_test.go:368: dry writer predicted exactly 65536 local allocated bytes across 3 independent aligned pieces
+--- PASS: TestFB12WindowedDryAllocationMatchesPublication (0.01s)
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1038File
+BenchmarkMA1038File/0-mode-1
+BenchmarkMA1038File/0-mode-1-2         	       2	 210015384 ns/op	 264.62 MB/s	38583424 B/op	    1900 allocs/op
+BenchmarkMA1038File/1-mode3
+BenchmarkMA1038File/1-mode3-2          	       2	  86465139 ns/op	 642.74 MB/s	14416464 B/op	     168 allocs/op
+BenchmarkMA1038File/2-mode-1
+BenchmarkMA1038File/2-mode-1-2         	       2	  87858514 ns/op	 632.55 MB/s	38583424 B/op	    1900 allocs/op
+PASS
+ok  	zeros3	18.094s

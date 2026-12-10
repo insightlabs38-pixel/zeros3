@@ -1,0 +1,254 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -113255,9 +113255,26 @@
+ 	Anchors    int64
+ }
+ 
+-// BuildWIndex indexes base with `workers` parallel range scanners and hashes
+-// it in one concurrent sequential pass. Peak memory: the table plus
+-// workers*2*chunk bytes of read buffers.
++// BuildWIndex indexes and hashes a ReaderAt base. Each scanner owns one
++// reusable chunk of anchors until the ordered inserter consumes it.
++type dwDcore_wBuildError struct{ err error }
++type dwDcore_wBuildChunk struct {
++	h           []uint64
++	pos         []uint32
++	start, read int64
++}
++type dwDcore_wBuildLane struct {
++	ready  chan dwDcore_wBuildChunk
++	reused chan struct{}
++}
++
++var dwDcore_rollOut16 = func() (tab [256]uint64) {
++	for i, v := range dwDcore_bzT {
++		tab[i] = bits.RotateLeft64(v, 16)
++	}
++	return
++}()
++
+ func dwDcoreBuildWIndex(base io.ReaderAt, size int64, p dwDcoreParams, workers int, known *[32]byte) (*dwDcoreWIndex, error) {
+ 	if !p.valid() || workers < 1 || workers > 256 {
+ 		return nil, dwDcoreErrParams
+@@ -113270,105 +113287,155 @@
+ 	}
+ 	est := int(size>>x.nbits) + 64
+ 	tbits := uint(4)
+-	for 1<<tbits < est*3/2 { // load factor up to 2/3: a 1 GiB base needs a 16 MiB table, not 32
++	for 1<<tbits < est*3/2 {
+ 		tbits++
+ 	}
+ 	x.table = make([]uint64, 1<<tbits)
+ 	x.tmask = 1<<tbits - 1
+ 	x.tshift = 64 - tbits
+ 
+-	const chunk = 1 << 20 // per-worker scan buffer: workers*(1 MiB+window) rather than workers*4 MiB
+-	var wg sync.WaitGroup
+-	var firstErr atomic.Value
+-	var reads atomic.Int64
++	const chunk = 1 << 20
++	w := int64(p.Window)
++	rotate16 := w == 16
+ 	nchunks := (size + chunk - 1) / chunk
+-	var next atomic.Int64
+-	// Workers hash chunks in any order but only collect the sampled anchors; one pass inserts them in chunk order,
+-	// so the table (and every match made with it) is the same on every run whatever the scheduling.
+-	found := make([]dwDcore_chunkAnchors, nchunks)
+-	for w := 0; w < workers; w++ {
+-		wg.Add(1)
+-		go func() {
+-			defer wg.Done()
+-			buf := make([]byte, chunk+p.Window-1)
+-			for {
+-				c := next.Add(1) - 1
+-				if c >= nchunks || firstErr.Load() != nil {
+-					return
+-				}
+-				start := c * chunk
+-				// Positions i in [start, min(start+chunk, size-Window+1)) own their window.
+-				end := min(start+chunk+int64(p.Window)-1, size)
+-				b := buf[:end-start]
+-				if _, err := dwDcore_readFull(base, b, start); err != nil {
+-					firstErr.CompareAndSwap(nil, err)
+-					return
+-				}
+-				reads.Add(int64(len(b)))
+-				if len(b) < p.Window {
+-					continue
+-				}
+-				h := dwDcore_rollInit(b[:p.Window])
+-				owned := min(int64(chunk), size-int64(p.Window)+1-start)
+-				ca := &found[c]
+-				for i := int64(0); i < owned; i++ {
+-					if x.sampled(h) {
+-						ca.h, ca.off = append(ca.h, h), append(ca.off, start+i)
+-					}
+-					if i+1 < owned {
+-						h = dwDcore_rollNext(h, b[i], b[i+int64(p.Window)], p.Window)
+-					}
++	nworkers := min(workers, int(nchunks))
++	var first atomic.Pointer[dwDcore_wBuildError]
++	done := make(chan struct{})
++	fail := func(err error) {
++		if first.CompareAndSwap(nil, &dwDcore_wBuildError{err}) {
++			close(done)
++		}
++	}
++	scan := func(c int64, buf []byte, a *dwDcore_wBuildChunk) error {
++		start := c * chunk
++		end := min(start+chunk+w-1, size)
++		b := buf[:end-start]
++		if _, err := dwDcore_readFull(base, b, start); err != nil {
++			return err
++		}
++		a.h = a.h[:0]
++		a.pos = a.pos[:0]
++		a.start = start
++		a.read = int64(len(b))
++		if int64(len(b)) < w {
++			return nil
++		}
++		h := dwDcore_rollInit(b[:w])
++		owned := min(int64(chunk), size-w+1-start)
++		for i := int64(0); i < owned; i++ {
++			if x.sampled(h) {
++				a.h = append(a.h, h)
++				a.pos = append(a.pos, uint32(i))
++			}
++			if i+1 < owned {
++				if rotate16 {
++					h = bits.RotateLeft64(h, 1) ^ dwDcore_rollOut16[b[i]] ^ dwDcore_bzT[b[i+w]]
++				} else {
++					h = dwDcore_rollNext(h, b[i], b[i+w], p.Window)
+ 				}
+ 			}
+-		}()
++		}
++		return nil
+ 	}
+-	// Sequential hashing pass, concurrent with indexing. A caller that already knows the base's
+-	// SHA-256 (the manifest's object digest, over chunks that were each verified when read) skips
+-	// the second full read; the proof decode of the finished record checks the target against it.
++	ingest := func(a *dwDcore_wBuildChunk) {
++		x.BuildReads += a.read
++		for i, h := range a.h {
++			if x.insertSeq(h, a.start+int64(a.pos[i])) {
++				x.Anchors++
++			}
++		}
++	}
++
++	var wg sync.WaitGroup
+ 	if known != nil {
+ 		x.SHA = *known
+ 	} else {
++		// Hashing is independent of match discovery. The known digest path does
++		// not perform the extra pass; published output still verifies by decode.
+ 		wg.Add(1)
+ 		go func() {
+ 			defer wg.Done()
+ 			hh := sha256.New()
+-			buf := make([]byte, 1<<20)
++			buf := make([]byte, chunk)
+ 			for off := int64(0); off < size; {
+-				n := int64(len(buf))
+-				if size-off < n {
+-					n = size - off
++				if first.Load() != nil {
++					return
+ 				}
++				n := min(int64(len(buf)), size-off)
+ 				if _, err := dwDcore_readFull(base, buf[:n], off); err != nil {
+-					firstErr.CompareAndSwap(nil, err)
++					fail(err)
+ 					return
+ 				}
+ 				hh.Write(buf[:n])
+ 				off += n
+ 			}
+-			copy(x.SHA[:], hh.Sum(nil))
++			hh.Sum(x.SHA[:0])
+ 		}()
+ 	}
+-	wg.Wait()
+-	if e := firstErr.Load(); e != nil {
+-		return nil, e.(error)
+-	}
+-	x.BuildReads = reads.Load()
+-	for c := range found {
+-		for k, h := range found[c].h {
+-			if x.insertSeq(h, found[c].off[k]) {
+-				x.Anchors++
++	if nworkers == 1 {
++		buf := make([]byte, chunk+p.Window-1)
++		var a dwDcore_wBuildChunk
++		for c := int64(0); c < nchunks && first.Load() == nil; c++ {
++			if err := scan(c, buf, &a); err != nil {
++				fail(err)
++				break
++			}
++			ingest(&a)
++		}
++	} else if nworkers > 1 {
++		lanes := make([]dwDcore_wBuildLane, nworkers)
++		for j := range lanes {
++			lane := dwDcore_wBuildLane{make(chan dwDcore_wBuildChunk), make(chan struct{})}
++			lanes[j] = lane
++			wg.Add(1)
++			go func() {
++				defer wg.Done()
++				buf := make([]byte, chunk+p.Window-1)
++				var a dwDcore_wBuildChunk
++				for c := int64(j); c < nchunks && first.Load() == nil; c += int64(nworkers) {
++					if err := scan(c, buf, &a); err != nil {
++						fail(err)
++						return
++					}
++					select {
++					case lane.ready <- a:
++					case <-done:
++						return
++					}
++					select {
++					case <-lane.reused:
++					case <-done:
++						return
++					}
++				}
++			}()
++		}
++		// Preserve absolute input order, including ties and a full probe budget.
++		// Do not let a fast scanner overwrite its storage before insertion.
++	outer:
++		for c := int64(0); c < nchunks; c++ {
++			lane := lanes[int(c)%nworkers]
++			var a dwDcore_wBuildChunk
++			select {
++			case a = <-lane.ready:
++			case <-done:
++				break outer
++			}
++			ingest(&a)
++			select {
++			case lane.reused <- struct{}{}:
++			case <-done:
++				break outer
+ 			}
+ 		}
+-		found[c] = dwDcore_chunkAnchors{}
++	}
++	wg.Wait()
++	if e := first.Load(); e != nil {
++		return nil, e.err
+ 	}
+ 	return x, nil
+ }
+ 
+-type dwDcore_chunkAnchors struct {
+-	h   []uint64
+-	off []int64
+-}
+-
+ func dwDcore_readFull(r io.ReaderAt, b []byte, off int64) (int, error) {
+ 	n, err := r.ReadAt(b, off)
+ 	if n == len(b) {
