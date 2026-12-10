@@ -1,0 +1,163 @@
+=== RUN   TestMA1030BudgetedTranslation
+=== RUN   TestMA1030BudgetedTranslation/jq-older
+    ma1030_test.go:222: MA1030 pool=jq-older round=0 arm=0 mix=0 spent=0 total=1679360 packs=1650688
+    ma1030_test.go:238: MA1030 ranges=jq-older round=0 arm=0 size=100 pack_calls=5 pack_bytes=244653 p95_time=2525582
+    ma1030_test.go:238: MA1030 ranges=jq-older round=0 arm=0 size=4096 pack_calls=7 pack_bytes=309302 p95_time=2653430
+    ma1030_test.go:238: MA1030 ranges=jq-older round=0 arm=0 size=65536 pack_calls=9 pack_bytes=366902 p95_time=3906681
+    ma1030_test.go:202: MA1030 selection=jq-older round=0 arm=1 ns=29898044
+    ma1030_test.go:222: MA1030 pool=jq-older round=0 arm=1 mix=5 spent=21779 total=1695744 packs=1667072
+    ma1030_test.go:238: MA1030 ranges=jq-older round=0 arm=1 size=100 pack_calls=5 pack_bytes=220531 p95_time=2185690
+    ma1030_test.go:238: MA1030 ranges=jq-older round=0 arm=1 size=4096 pack_calls=2 pack_bytes=86732 p95_time=1993751
+    ma1030_test.go:238: MA1030 ranges=jq-older round=0 arm=1 size=65536 pack_calls=7 pack_bytes=277209 p95_time=3429022
+    ma1030_test.go:222: MA1030 pool=jq-older round=0 arm=2 mix=0 spent=0 total=1716224 packs=1691648
+    ma1030_test.go:238: MA1030 ranges=jq-older round=0 arm=2 size=100 pack_calls=1 pack_bytes=105814 p95_time=305781
+    ma1030_test.go:238: MA1030 ranges=jq-older round=0 arm=2 size=4096 pack_calls=1 pack_bytes=16669 p95_time=290708
+    ma1030_test.go:238: MA1030 ranges=jq-older round=0 arm=2 size=65536 pack_calls=0 pack_bytes=0 p95_time=550979
+    ma1030_test.go:222: MA1030 pool=jq-older round=0 arm=3 mix=0 spent=0 total=1679360 packs=1650688
+    ma1030_test.go:238: MA1030 ranges=jq-older round=0 arm=3 size=100 pack_calls=5 pack_bytes=244653 p95_time=2398886
+    ma1030_test.go:238: MA1030 ranges=jq-older round=0 arm=3 size=4096 pack_calls=7 pack_bytes=309302 p95_time=2694246
+    ma1030_test.go:238: MA1030 ranges=jq-older round=0 arm=3 size=65536 pack_calls=9 pack_bytes=366902 p95_time=3620281
+    ma1030_test.go:202: MA1030 selection=jq-older round=1 arm=1 ns=17692895
+    ma1030_test.go:222: MA1030 pool=jq-older round=1 arm=1 mix=5 spent=21779 total=1695744 packs=1667072
+    ma1030_test.go:238: MA1030 ranges=jq-older round=1 arm=1 size=100 pack_calls=5 pack_bytes=220531 p95_time=2083331
+    ma1030_test.go:238: MA1030 ranges=jq-older round=1 arm=1 size=4096 pack_calls=2 pack_bytes=86732 p95_time=1354449
+    ma1030_test.go:238: MA1030 ranges=jq-older round=1 arm=1 size=65536 pack_calls=7 pack_bytes=277209 p95_time=3018905
+    ma1030_test.go:222: MA1030 pool=jq-older round=1 arm=2 mix=0 spent=0 total=1716224 packs=1691648
+    ma1030_test.go:238: MA1030 ranges=jq-older round=1 arm=2 size=100 pack_calls=1 pack_bytes=105814 p95_time=299601
+    ma1030_test.go:238: MA1030 ranges=jq-older round=1 arm=2 size=4096 pack_calls=1 pack_bytes=16669 p95_time=158688
+    ma1030_test.go:238: MA1030 ranges=jq-older round=1 arm=2 size=65536 pack_calls=0 pack_bytes=0 p95_time=343908
+    ma1030_test.go:222: MA1030 pool=jq-older round=1 arm=3 mix=0 spent=0 total=1679360 packs=1650688
+    ma1030_test.go:238: MA1030 ranges=jq-older round=1 arm=3 size=100 pack_calls=5 pack_bytes=244653 p95_time=23113786
+    ma1030_test.go:238: MA1030 ranges=jq-older round=1 arm=3 size=4096 pack_calls=7 pack_bytes=309302 p95_time=3498161
+    ma1030_test.go:238: MA1030 ranges=jq-older round=1 arm=3 size=65536 pack_calls=9 pack_bytes=366902 p95_time=3952961
+    ma1030_test.go:222: MA1030 pool=jq-older round=1 arm=0 mix=0 spent=0 total=1679360 packs=1650688
+    ma1030_test.go:238: MA1030 ranges=jq-older round=1 arm=0 size=100 pack_calls=5 pack_bytes=244653 p95_time=2763109
+    ma1030_test.go:238: MA1030 ranges=jq-older round=1 arm=0 size=4096 pack_calls=7 pack_bytes=309302 p95_time=2245470
+    ma1030_test.go:238: MA1030 ranges=jq-older round=1 arm=0 size=65536 pack_calls=9 pack_bytes=366902 p95_time=3519773
+    ma1030_test.go:222: MA1030 pool=jq-older round=2 arm=2 mix=0 spent=0 total=1716224 packs=1691648
+    ma1030_test.go:238: MA1030 ranges=jq-older round=2 arm=2 size=100 pack_calls=1 pack_bytes=105814 p95_time=304543
+    ma1030_test.go:238: MA1030 ranges=jq-older round=2 arm=2 size=4096 pack_calls=1 pack_bytes=16669 p95_time=153276
+    ma1030_test.go:238: MA1030 ranges=jq-older round=2 arm=2 size=65536 pack_calls=0 pack_bytes=0 p95_time=320873
+    ma1030_test.go:222: MA1030 pool=jq-older round=2 arm=3 mix=0 spent=0 total=1679360 packs=1650688
+    ma1030_test.go:238: MA1030 ranges=jq-older round=2 arm=3 size=100 pack_calls=5 pack_bytes=244653 p95_time=2145841
+    ma1030_test.go:238: MA1030 ranges=jq-older round=2 arm=3 size=4096 pack_calls=7 pack_bytes=309302 p95_time=2831271
+    ma1030_test.go:238: MA1030 ranges=jq-older round=2 arm=3 size=65536 pack_calls=9 pack_bytes=366902 p95_time=3863271
+    ma1030_test.go:222: MA1030 pool=jq-older round=2 arm=0 mix=0 spent=0 total=1679360 packs=1650688
+    ma1030_test.go:238: MA1030 ranges=jq-older round=2 arm=0 size=100 pack_calls=5 pack_bytes=244653 p95_time=3099615
+    ma1030_test.go:238: MA1030 ranges=jq-older round=2 arm=0 size=4096 pack_calls=7 pack_bytes=309302 p95_time=2545196
+    ma1030_test.go:238: MA1030 ranges=jq-older round=2 arm=0 size=65536 pack_calls=9 pack_bytes=366902 p95_time=3330022
+    ma1030_test.go:202: MA1030 selection=jq-older round=2 arm=1 ns=17039568
+    ma1030_test.go:222: MA1030 pool=jq-older round=2 arm=1 mix=5 spent=21779 total=1695744 packs=1667072
+    ma1030_test.go:238: MA1030 ranges=jq-older round=2 arm=1 size=100 pack_calls=5 pack_bytes=220531 p95_time=1901367
+    ma1030_test.go:238: MA1030 ranges=jq-older round=2 arm=1 size=4096 pack_calls=2 pack_bytes=86732 p95_time=881191
+    ma1030_test.go:238: MA1030 ranges=jq-older round=2 arm=1 size=65536 pack_calls=7 pack_bytes=277209 p95_time=2328324
+=== RUN   TestMA1030BudgetedTranslation/nginx-adjacent
+    ma1030_test.go:222: MA1030 pool=nginx-adjacent round=0 arm=0 mix=0 spent=0 total=1490944 packs=1462272
+    ma1030_test.go:238: MA1030 ranges=nginx-adjacent round=0 arm=0 size=100 pack_calls=13 pack_bytes=1056877 p95_time=3223456
+    ma1030_test.go:238: MA1030 ranges=nginx-adjacent round=0 arm=0 size=4096 pack_calls=15 pack_bytes=1069244 p95_time=4282887
+    ma1030_test.go:238: MA1030 ranges=nginx-adjacent round=0 arm=0 size=65536 pack_calls=17 pack_bytes=1188345 p95_time=6523129
+    ma1030_test.go:202: MA1030 selection=nginx-adjacent round=0 arm=1 ns=44237581
+    ma1030_test.go:222: MA1030 pool=nginx-adjacent round=0 arm=1 mix=0 spent=0 total=1490944 packs=1462272
+    ma1030_test.go:238: MA1030 ranges=nginx-adjacent round=0 arm=1 size=100 pack_calls=13 pack_bytes=1056877 p95_time=3048088
+    ma1030_test.go:238: MA1030 ranges=nginx-adjacent round=0 arm=1 size=4096 pack_calls=15 pack_bytes=1069244 p95_time=29936180
+    ma1030_test.go:238: MA1030 ranges=nginx-adjacent round=0 arm=1 size=65536 pack_calls=17 pack_bytes=1188345 p95_time=8355477
+    ma1030_test.go:222: MA1030 pool=nginx-adjacent round=0 arm=2 mix=0 spent=0 total=2539520 packs=2514944
+    ma1030_test.go:238: MA1030 ranges=nginx-adjacent round=0 arm=2 size=100 pack_calls=1 pack_bytes=135902 p95_time=463778
+    ma1030_test.go:238: MA1030 ranges=nginx-adjacent round=0 arm=2 size=4096 pack_calls=0 pack_bytes=0 p95_time=181949
+    ma1030_test.go:238: MA1030 ranges=nginx-adjacent round=0 arm=2 size=65536 pack_calls=0 pack_bytes=0 p95_time=581279
+    ma1030_test.go:222: MA1030 pool=nginx-adjacent round=0 arm=3 mix=0 spent=0 total=1490944 packs=1462272
+    ma1030_test.go:238: MA1030 ranges=nginx-adjacent round=0 arm=3 size=100 pack_calls=13 pack_bytes=1056877 p95_time=3500439
+    ma1030_test.go:238: MA1030 ranges=nginx-adjacent round=0 arm=3 size=4096 pack_calls=15 pack_bytes=1069244 p95_time=4303658
+    ma1030_test.go:238: MA1030 ranges=nginx-adjacent round=0 arm=3 size=65536 pack_calls=17 pack_bytes=1188345 p95_time=5405576
+    ma1030_test.go:202: MA1030 selection=nginx-adjacent round=1 arm=1 ns=42404277
+    ma1030_test.go:222: MA1030 pool=nginx-adjacent round=1 arm=1 mix=0 spent=0 total=1490944 packs=1462272
+    ma1030_test.go:238: MA1030 ranges=nginx-adjacent round=1 arm=1 size=100 pack_calls=13 pack_bytes=1056877 p95_time=72806353
+    ma1030_test.go:238: MA1030 ranges=nginx-adjacent round=1 arm=1 size=4096 pack_calls=15 pack_bytes=1069244 p95_time=4894362
+    ma1030_test.go:238: MA1030 ranges=nginx-adjacent round=1 arm=1 size=65536 pack_calls=17 pack_bytes=1188345 p95_time=7873275
+    ma1030_test.go:222: MA1030 pool=nginx-adjacent round=1 arm=2 mix=0 spent=0 total=2539520 packs=2514944
+    ma1030_test.go:238: MA1030 ranges=nginx-adjacent round=1 arm=2 size=100 pack_calls=1 pack_bytes=135902 p95_time=399256
+    ma1030_test.go:238: MA1030 ranges=nginx-adjacent round=1 arm=2 size=4096 pack_calls=0 pack_bytes=0 p95_time=220202
+    ma1030_test.go:238: MA1030 ranges=nginx-adjacent round=1 arm=2 size=65536 pack_calls=0 pack_bytes=0 p95_time=525355
+    ma1030_test.go:222: MA1030 pool=nginx-adjacent round=1 arm=3 mix=0 spent=0 total=1490944 packs=1462272
+    ma1030_test.go:238: MA1030 ranges=nginx-adjacent round=1 arm=3 size=100 pack_calls=13 pack_bytes=1056877 p95_time=3278250
+    ma1030_test.go:238: MA1030 ranges=nginx-adjacent round=1 arm=3 size=4096 pack_calls=15 pack_bytes=1069244 p95_time=4738493
+    ma1030_test.go:238: MA1030 ranges=nginx-adjacent round=1 arm=3 size=65536 pack_calls=17 pack_bytes=1188345 p95_time=7152981
+    ma1030_test.go:222: MA1030 pool=nginx-adjacent round=1 arm=0 mix=0 spent=0 total=1490944 packs=1462272
+    ma1030_test.go:238: MA1030 ranges=nginx-adjacent round=1 arm=0 size=100 pack_calls=13 pack_bytes=1056877 p95_time=12390145
+    ma1030_test.go:238: MA1030 ranges=nginx-adjacent round=1 arm=0 size=4096 pack_calls=15 pack_bytes=1069244 p95_time=4616849
+    ma1030_test.go:238: MA1030 ranges=nginx-adjacent round=1 arm=0 size=65536 pack_calls=17 pack_bytes=1188345 p95_time=7179083
+    ma1030_test.go:222: MA1030 pool=nginx-adjacent round=2 arm=2 mix=0 spent=0 total=2539520 packs=2514944
+    ma1030_test.go:238: MA1030 ranges=nginx-adjacent round=2 arm=2 size=100 pack_calls=1 pack_bytes=135902 p95_time=286795
+    ma1030_test.go:238: MA1030 ranges=nginx-adjacent round=2 arm=2 size=4096 pack_calls=0 pack_bytes=0 p95_time=108979
+    ma1030_test.go:238: MA1030 ranges=nginx-adjacent round=2 arm=2 size=65536 pack_calls=0 pack_bytes=0 p95_time=417726
+    ma1030_test.go:222: MA1030 pool=nginx-adjacent round=2 arm=3 mix=0 spent=0 total=1490944 packs=1462272
+    ma1030_test.go:238: MA1030 ranges=nginx-adjacent round=2 arm=3 size=100 pack_calls=13 pack_bytes=1056877 p95_time=3672371
+    ma1030_test.go:238: MA1030 ranges=nginx-adjacent round=2 arm=3 size=4096 pack_calls=15 pack_bytes=1069244 p95_time=4329110
+    ma1030_test.go:238: MA1030 ranges=nginx-adjacent round=2 arm=3 size=65536 pack_calls=17 pack_bytes=1188345 p95_time=5558464
+    ma1030_test.go:222: MA1030 pool=nginx-adjacent round=2 arm=0 mix=0 spent=0 total=1490944 packs=1462272
+    ma1030_test.go:238: MA1030 ranges=nginx-adjacent round=2 arm=0 size=100 pack_calls=13 pack_bytes=1056877 p95_time=5842630
+    ma1030_test.go:238: MA1030 ranges=nginx-adjacent round=2 arm=0 size=4096 pack_calls=15 pack_bytes=1069244 p95_time=5215410
+    ma1030_test.go:238: MA1030 ranges=nginx-adjacent round=2 arm=0 size=65536 pack_calls=17 pack_bytes=1188345 p95_time=7421195
+    ma1030_test.go:202: MA1030 selection=nginx-adjacent round=2 arm=1 ns=44465016
+    ma1030_test.go:222: MA1030 pool=nginx-adjacent round=2 arm=1 mix=0 spent=0 total=1490944 packs=1462272
+    ma1030_test.go:238: MA1030 ranges=nginx-adjacent round=2 arm=1 size=100 pack_calls=13 pack_bytes=1056877 p95_time=4944012
+    ma1030_test.go:238: MA1030 ranges=nginx-adjacent round=2 arm=1 size=4096 pack_calls=15 pack_bytes=1069244 p95_time=5519147
+    ma1030_test.go:238: MA1030 ranges=nginx-adjacent round=2 arm=1 size=65536 pack_calls=17 pack_bytes=1188345 p95_time=7374831
+=== RUN   TestMA1030BudgetedTranslation/curl-adjacent
+    ma1030_test.go:222: MA1030 pool=curl-adjacent round=0 arm=0 mix=0 spent=0 total=5566464 packs=5537792
+    ma1030_test.go:238: MA1030 ranges=curl-adjacent round=0 arm=0 size=100 pack_calls=25 pack_bytes=2236954 p95_time=5903445
+    ma1030_test.go:238: MA1030 ranges=curl-adjacent round=0 arm=0 size=4096 pack_calls=25 pack_bytes=2289091 p95_time=63568050
+    ma1030_test.go:238: MA1030 ranges=curl-adjacent round=0 arm=0 size=65536 pack_calls=37 pack_bytes=2939627 p95_time=12726325
+    ma1030_test.go:202: MA1030 selection=curl-adjacent round=0 arm=1 ns=250613183
+    ma1030_test.go:222: MA1030 pool=curl-adjacent round=0 arm=1 mix=8 spent=100718 total=5664768 packs=5636096
+    ma1030_test.go:238: MA1030 ranges=curl-adjacent round=0 arm=1 size=100 pack_calls=23 pack_bytes=2128266 p95_time=5762624
+    ma1030_test.go:238: MA1030 ranges=curl-adjacent round=0 arm=1 size=4096 pack_calls=25 pack_bytes=2219202 p95_time=6265184
+    ma1030_test.go:238: MA1030 ranges=curl-adjacent round=0 arm=1 size=65536 pack_calls=32 pack_bytes=2712116 p95_time=10892649
+    ma1030_test.go:222: MA1030 pool=curl-adjacent round=0 arm=2 mix=0 spent=0 total=7008256 packs=6983680
+    ma1030_test.go:238: MA1030 ranges=curl-adjacent round=0 arm=2 size=100 pack_calls=1 pack_bytes=123366 p95_time=502411
+    ma1030_test.go:238: MA1030 ranges=curl-adjacent round=0 arm=2 size=4096 pack_calls=1 pack_bytes=83421 p95_time=229795
+    ma1030_test.go:238: MA1030 ranges=curl-adjacent round=0 arm=2 size=65536 pack_calls=1 pack_bytes=119644 p95_time=392671
+    ma1030_test.go:222: MA1030 pool=curl-adjacent round=0 arm=3 mix=0 spent=0 total=5566464 packs=5537792
+    ma1030_test.go:238: MA1030 ranges=curl-adjacent round=0 arm=3 size=100 pack_calls=25 pack_bytes=2236954 p95_time=7778878
+    ma1030_test.go:238: MA1030 ranges=curl-adjacent round=0 arm=3 size=4096 pack_calls=25 pack_bytes=2289091 p95_time=5428606
+    ma1030_test.go:238: MA1030 ranges=curl-adjacent round=0 arm=3 size=65536 pack_calls=37 pack_bytes=2939627 p95_time=9558526
+    ma1030_test.go:202: MA1030 selection=curl-adjacent round=1 arm=1 ns=256137427
+    ma1030_test.go:222: MA1030 pool=curl-adjacent round=1 arm=1 mix=8 spent=100718 total=5664768 packs=5636096
+    ma1030_test.go:238: MA1030 ranges=curl-adjacent round=1 arm=1 size=100 pack_calls=23 pack_bytes=2128266 p95_time=17159417
+    ma1030_test.go:238: MA1030 ranges=curl-adjacent round=1 arm=1 size=4096 pack_calls=25 pack_bytes=2219202 p95_time=5196121
+    ma1030_test.go:238: MA1030 ranges=curl-adjacent round=1 arm=1 size=65536 pack_calls=32 pack_bytes=2712116 p95_time=7261299
+    ma1030_test.go:222: MA1030 pool=curl-adjacent round=1 arm=2 mix=0 spent=0 total=7008256 packs=6983680
+    ma1030_test.go:238: MA1030 ranges=curl-adjacent round=1 arm=2 size=100 pack_calls=1 pack_bytes=123366 p95_time=407478
+    ma1030_test.go:238: MA1030 ranges=curl-adjacent round=1 arm=2 size=4096 pack_calls=1 pack_bytes=83421 p95_time=189390
+    ma1030_test.go:238: MA1030 ranges=curl-adjacent round=1 arm=2 size=65536 pack_calls=1 pack_bytes=119644 p95_time=334894
+    ma1030_test.go:222: MA1030 pool=curl-adjacent round=1 arm=3 mix=0 spent=0 total=5566464 packs=5537792
+    ma1030_test.go:238: MA1030 ranges=curl-adjacent round=1 arm=3 size=100 pack_calls=25 pack_bytes=2236954 p95_time=4664522
+    ma1030_test.go:238: MA1030 ranges=curl-adjacent round=1 arm=3 size=4096 pack_calls=25 pack_bytes=2289091 p95_time=4765813
+    ma1030_test.go:238: MA1030 ranges=curl-adjacent round=1 arm=3 size=65536 pack_calls=37 pack_bytes=2939627 p95_time=9917608
+    ma1030_test.go:222: MA1030 pool=curl-adjacent round=1 arm=0 mix=0 spent=0 total=5566464 packs=5537792
+    ma1030_test.go:238: MA1030 ranges=curl-adjacent round=1 arm=0 size=100 pack_calls=25 pack_bytes=2236954 p95_time=5131309
+    ma1030_test.go:238: MA1030 ranges=curl-adjacent round=1 arm=0 size=4096 pack_calls=25 pack_bytes=2289091 p95_time=4675247
+    ma1030_test.go:238: MA1030 ranges=curl-adjacent round=1 arm=0 size=65536 pack_calls=37 pack_bytes=2939627 p95_time=8314715
+    ma1030_test.go:222: MA1030 pool=curl-adjacent round=2 arm=2 mix=0 spent=0 total=7008256 packs=6983680
+    ma1030_test.go:238: MA1030 ranges=curl-adjacent round=2 arm=2 size=100 pack_calls=1 pack_bytes=123366 p95_time=280773
+    ma1030_test.go:238: MA1030 ranges=curl-adjacent round=2 arm=2 size=4096 pack_calls=1 pack_bytes=83421 p95_time=252565
+    ma1030_test.go:238: MA1030 ranges=curl-adjacent round=2 arm=2 size=65536 pack_calls=1 pack_bytes=119644 p95_time=254729
+    ma1030_test.go:222: MA1030 pool=curl-adjacent round=2 arm=3 mix=0 spent=0 total=5566464 packs=5537792
+    ma1030_test.go:238: MA1030 ranges=curl-adjacent round=2 arm=3 size=100 pack_calls=25 pack_bytes=2236954 p95_time=5625273
+    ma1030_test.go:238: MA1030 ranges=curl-adjacent round=2 arm=3 size=4096 pack_calls=25 pack_bytes=2289091 p95_time=6288250
+    ma1030_test.go:238: MA1030 ranges=curl-adjacent round=2 arm=3 size=65536 pack_calls=37 pack_bytes=2939627 p95_time=10525648
+    ma1030_test.go:222: MA1030 pool=curl-adjacent round=2 arm=0 mix=0 spent=0 total=5566464 packs=5537792
+    ma1030_test.go:238: MA1030 ranges=curl-adjacent round=2 arm=0 size=100 pack_calls=25 pack_bytes=2236954 p95_time=6312830
+    ma1030_test.go:238: MA1030 ranges=curl-adjacent round=2 arm=0 size=4096 pack_calls=25 pack_bytes=2289091 p95_time=7940081
+    ma1030_test.go:238: MA1030 ranges=curl-adjacent round=2 arm=0 size=65536 pack_calls=37 pack_bytes=2939627 p95_time=10255978
+    ma1030_test.go:202: MA1030 selection=curl-adjacent round=2 arm=1 ns=243482414
+    ma1030_test.go:222: MA1030 pool=curl-adjacent round=2 arm=1 mix=8 spent=100718 total=5664768 packs=5636096
+    ma1030_test.go:238: MA1030 ranges=curl-adjacent round=2 arm=1 size=100 pack_calls=23 pack_bytes=2128266 p95_time=4703219
+    ma1030_test.go:238: MA1030 ranges=curl-adjacent round=2 arm=1 size=4096 pack_calls=25 pack_bytes=2219202 p95_time=5903626
+    ma1030_test.go:238: MA1030 ranges=curl-adjacent round=2 arm=1 size=65536 pack_calls=32 pack_bytes=2712116 p95_time=8588287
+--- PASS: TestMA1030BudgetedTranslation (40.99s)
+    --- PASS: TestMA1030BudgetedTranslation/jq-older (6.39s)
+    --- PASS: TestMA1030BudgetedTranslation/nginx-adjacent (10.72s)
+    --- PASS: TestMA1030BudgetedTranslation/curl-adjacent (23.87s)
+PASS
+ok  	zeros3	41.001s
