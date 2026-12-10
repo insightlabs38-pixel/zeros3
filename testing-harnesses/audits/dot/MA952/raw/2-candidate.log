@@ -1,0 +1,15 @@
+=== RUN   TestMA952GitConstruct
+=== RUN   TestMA952GitConstruct/git/manifest
+    ma952_test.go:79: MA952 name=git source=manifest input=12416523 digest=b6199e9d18a16db280d599edf5c9a18a770d7bac3489466ac4c82db3bf8f784f rep=c4954893cb68e911191508ca1beb7f0b41669d7f5ae499d22d7f24b9ac72b0f7 cpu=746507 wall=702169 B=192829152 N=235984 gc=13 backingCalls=0 backingBytes=0
+=== RUN   TestMA952GitConstruct/git/explicit-file
+    ma952_test.go:79: MA952 name=git source=explicit-file input=12416523 digest=b6199e9d18a16db280d599edf5c9a18a770d7bac3489466ac4c82db3bf8f784f rep=c4954893cb68e911191508ca1beb7f0b41669d7f5ae499d22d7f24b9ac72b0f7 cpu=1078963 wall=956418 B=181290216 N=232693 gc=18 backingCalls=27948 backingBytes=64924307
+=== RUN   TestMA952GitConstruct/libarchive/manifest
+    ma952_test.go:79: MA952 name=libarchive source=manifest input=5904037 digest=b37157bc627d40eb125c11641dbc5786a109f170b3534dff64b91d2574f1fdf3 rep=0cb2822d30b0bb17d011774c77eed295b807c7e61233f64eb6bf6fa4f171e838 cpu=299508 wall=278667 B=76983432 N=69853 gc=8 backingCalls=0 backingBytes=0
+=== RUN   TestMA952GitConstruct/libarchive/explicit-file
+    ma952_test.go:79: MA952 name=libarchive source=explicit-file input=5904037 digest=b37157bc627d40eb125c11641dbc5786a109f170b3534dff64b91d2574f1fdf3 rep=0cb2822d30b0bb17d011774c77eed295b807c7e61233f64eb6bf6fa4f171e838 cpu=255232 wall=236004 B=69090520 N=66130 gc=13 backingCalls=8887 backingBytes=27605848
+--- PASS: TestMA952GitConstruct (2.72s)
+    --- PASS: TestMA952GitConstruct/git/manifest (0.88s)
+    --- PASS: TestMA952GitConstruct/git/explicit-file (1.17s)
+    --- PASS: TestMA952GitConstruct/libarchive/manifest (0.37s)
+    --- PASS: TestMA952GitConstruct/libarchive/explicit-file (0.31s)
+PASS
