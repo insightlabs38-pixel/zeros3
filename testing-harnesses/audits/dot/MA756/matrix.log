@@ -1,0 +1,15 @@
+=== RUN   TestMA756SnapshotPageSharing
+=== RUN   TestMA756SnapshotPageSharing/copy
+    ma756_test.go:89: MA756 case=copy snapshots=6 keys=1440 visits=150 unique_pages=25 visit_B=796686 unique_B=132781 repeat_fraction=0.833333
+=== RUN   TestMA756SnapshotPageSharing/cluster
+    ma756_test.go:89: MA756 case=cluster snapshots=6 keys=1440 visits=150 unique_pages=37 visit_B=796686 unique_B=181717 repeat_fraction=0.771909
+=== RUN   TestMA756SnapshotPageSharing/spread
+    ma756_test.go:89: MA756 case=spread snapshots=6 keys=1440 visits=150 unique_pages=89 visit_B=796686 unique_B=468450 repeat_fraction=0.412002
+=== RUN   TestMA756SnapshotPageSharing/wide
+    ma756_test.go:89: MA756 case=wide snapshots=6 keys=1440 visits=150 unique_pages=150 visit_B=796686 unique_B=796686 repeat_fraction=0.000000
+--- PASS: TestMA756SnapshotPageSharing (9.36s)
+    --- PASS: TestMA756SnapshotPageSharing/copy (1.79s)
+    --- PASS: TestMA756SnapshotPageSharing/cluster (1.64s)
+    --- PASS: TestMA756SnapshotPageSharing/spread (2.10s)
+    --- PASS: TestMA756SnapshotPageSharing/wide (3.83s)
+PASS
