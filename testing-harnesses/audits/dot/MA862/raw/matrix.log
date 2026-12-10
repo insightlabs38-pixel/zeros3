@@ -1,0 +1,128 @@
+=== RUN   TestMA862NativeSSTPreparedRangeCost
+=== RUN   TestMA862NativeSSTPreparedRangeCost/pebble-v7
+    ma862_test.go:31: sstz3: unsupported table: footer: pebble table format 7; footer layout unknown
+=== RUN   TestMA862NativeSSTPreparedRangeCost/pebble-zstd
+    ma862_test.go:69: MA862 name=pebble-zstd rep=e7d3cc276e9dbc0033798b10aeb3e8e621a80e7597df9faf2306b1fa99e0f093 r=0 arm=0 recipe=1860 blocks=3 groups=5 members=6 calls=16 cpu=246114 wall=152845 B=1311994384 N=10420
+    ma862_test.go:69: MA862 name=pebble-zstd rep=e7d3cc276e9dbc0033798b10aeb3e8e621a80e7597df9faf2306b1fa99e0f093 r=0 arm=1 recipe=1860 blocks=3 groups=5 members=6 calls=16 cpu=207373 wall=132368 B=1311983912 N=10292
+    ma862_test.go:69: MA862 name=pebble-zstd rep=e7d3cc276e9dbc0033798b10aeb3e8e621a80e7597df9faf2306b1fa99e0f093 r=0 arm=2 recipe=1860 blocks=3 groups=5 members=6 calls=16 cpu=215931 wall=133348 B=1312257208 N=10404
+    ma862_test.go:69: MA862 name=pebble-zstd rep=e7d3cc276e9dbc0033798b10aeb3e8e621a80e7597df9faf2306b1fa99e0f093 r=0 arm=3 recipe=1860 blocks=3 groups=5 members=6 calls=16 cpu=186886 wall=119304 B=1312246608 N=10298
+    ma862_test.go:69: MA862 name=pebble-zstd rep=e7d3cc276e9dbc0033798b10aeb3e8e621a80e7597df9faf2306b1fa99e0f093 r=1 arm=1 recipe=1860 blocks=3 groups=5 members=6 calls=16 cpu=180405 wall=119345 B=1311970216 N=10289
+    ma862_test.go:69: MA862 name=pebble-zstd rep=e7d3cc276e9dbc0033798b10aeb3e8e621a80e7597df9faf2306b1fa99e0f093 r=1 arm=2 recipe=1860 blocks=3 groups=5 members=6 calls=16 cpu=184873 wall=118003 B=1311986344 N=10401
+    ma862_test.go:69: MA862 name=pebble-zstd rep=e7d3cc276e9dbc0033798b10aeb3e8e621a80e7597df9faf2306b1fa99e0f093 r=1 arm=3 recipe=1860 blocks=3 groups=5 members=6 calls=16 cpu=352688 wall=203043 B=1312241032 N=10291
+    ma862_test.go:69: MA862 name=pebble-zstd rep=e7d3cc276e9dbc0033798b10aeb3e8e621a80e7597df9faf2306b1fa99e0f093 r=1 arm=0 recipe=1860 blocks=3 groups=5 members=6 calls=16 cpu=183070 wall=122732 B=1312256792 N=10403
+    ma862_test.go:69: MA862 name=pebble-zstd rep=e7d3cc276e9dbc0033798b10aeb3e8e621a80e7597df9faf2306b1fa99e0f093 r=2 arm=2 recipe=1860 blocks=3 groups=5 members=6 calls=16 cpu=178025 wall=119690 B=1312256680 N=10402
+    ma862_test.go:69: MA862 name=pebble-zstd rep=e7d3cc276e9dbc0033798b10aeb3e8e621a80e7597df9faf2306b1fa99e0f093 r=2 arm=3 recipe=1860 blocks=3 groups=5 members=6 calls=16 cpu=248199 wall=149924 B=1312240664 N=10291
+    ma862_test.go:69: MA862 name=pebble-zstd rep=e7d3cc276e9dbc0033798b10aeb3e8e621a80e7597df9faf2306b1fa99e0f093 r=2 arm=0 recipe=1860 blocks=3 groups=5 members=6 calls=16 cpu=737915 wall=638783 B=1311986344 N=10401
+    ma862_test.go:69: MA862 name=pebble-zstd rep=e7d3cc276e9dbc0033798b10aeb3e8e621a80e7597df9faf2306b1fa99e0f093 r=2 arm=1 recipe=1860 blocks=3 groups=5 members=6 calls=16 cpu=176637 wall=116777 B=1312241288 N=10292
+    ma862_test.go:69: MA862 name=pebble-zstd rep=e7d3cc276e9dbc0033798b10aeb3e8e621a80e7597df9faf2306b1fa99e0f093 r=3 arm=3 recipe=1860 blocks=3 groups=5 members=6 calls=16 cpu=336421 wall=199796 B=1312241144 N=10292
+    ma862_test.go:69: MA862 name=pebble-zstd rep=e7d3cc276e9dbc0033798b10aeb3e8e621a80e7597df9faf2306b1fa99e0f093 r=3 arm=0 recipe=1860 blocks=3 groups=5 members=6 calls=16 cpu=240344 wall=147764 B=1312257160 N=10403
+    ma862_test.go:69: MA862 name=pebble-zstd rep=e7d3cc276e9dbc0033798b10aeb3e8e621a80e7597df9faf2306b1fa99e0f093 r=3 arm=1 recipe=1860 blocks=3 groups=5 members=6 calls=16 cpu=233212 wall=138912 B=1312240552 N=10290
+    ma862_test.go:69: MA862 name=pebble-zstd rep=e7d3cc276e9dbc0033798b10aeb3e8e621a80e7597df9faf2306b1fa99e0f093 r=3 arm=2 recipe=1860 blocks=3 groups=5 members=6 calls=16 cpu=169007 wall=111658 B=1311986344 N=10401
+    ma862_test.go:69: MA862 name=pebble-zstd rep=e7d3cc276e9dbc0033798b10aeb3e8e621a80e7597df9faf2306b1fa99e0f093 r=4 arm=0 recipe=1860 blocks=3 groups=5 members=6 calls=16 cpu=147369 wall=96992 B=1311986344 N=10401
+    ma862_test.go:69: MA862 name=pebble-zstd rep=e7d3cc276e9dbc0033798b10aeb3e8e621a80e7597df9faf2306b1fa99e0f093 r=4 arm=1 recipe=1860 blocks=3 groups=5 members=6 calls=16 cpu=174728 wall=112846 B=1312240552 N=10290
+    ma862_test.go:69: MA862 name=pebble-zstd rep=e7d3cc276e9dbc0033798b10aeb3e8e621a80e7597df9faf2306b1fa99e0f093 r=4 arm=2 recipe=1860 blocks=3 groups=5 members=6 calls=16 cpu=410377 wall=235345 B=1311986344 N=10401
+    ma862_test.go:69: MA862 name=pebble-zstd rep=e7d3cc276e9dbc0033798b10aeb3e8e621a80e7597df9faf2306b1fa99e0f093 r=4 arm=3 recipe=1860 blocks=3 groups=5 members=6 calls=16 cpu=291737 wall=177654 B=1312241032 N=10291
+    ma862_test.go:69: MA862 name=pebble-zstd rep=e7d3cc276e9dbc0033798b10aeb3e8e621a80e7597df9faf2306b1fa99e0f093 r=5 arm=1 recipe=1860 blocks=3 groups=5 members=6 calls=16 cpu=150994 wall=101457 B=1312240552 N=10290
+    ma862_test.go:69: MA862 name=pebble-zstd rep=e7d3cc276e9dbc0033798b10aeb3e8e621a80e7597df9faf2306b1fa99e0f093 r=5 arm=2 recipe=1860 blocks=3 groups=5 members=6 calls=16 cpu=172386 wall=118043 B=1312256680 N=10402
+    ma862_test.go:69: MA862 name=pebble-zstd rep=e7d3cc276e9dbc0033798b10aeb3e8e621a80e7597df9faf2306b1fa99e0f093 r=5 arm=3 recipe=1860 blocks=3 groups=5 members=6 calls=16 cpu=137113 wall=98781 B=1311970216 N=10289
+    ma862_test.go:69: MA862 name=pebble-zstd rep=e7d3cc276e9dbc0033798b10aeb3e8e621a80e7597df9faf2306b1fa99e0f093 r=5 arm=0 recipe=1860 blocks=3 groups=5 members=6 calls=16 cpu=160446 wall=111996 B=1312256680 N=10402
+    ma862_test.go:69: MA862 name=pebble-zstd rep=e7d3cc276e9dbc0033798b10aeb3e8e621a80e7597df9faf2306b1fa99e0f093 r=6 arm=2 recipe=1860 blocks=3 groups=5 members=6 calls=16 cpu=808499 wall=653897 B=1312256792 N=10403
+    ma862_test.go:69: MA862 name=pebble-zstd rep=e7d3cc276e9dbc0033798b10aeb3e8e621a80e7597df9faf2306b1fa99e0f093 r=6 arm=3 recipe=1860 blocks=3 groups=5 members=6 calls=16 cpu=163429 wall=112134 B=1312240664 N=10291
+    ma862_test.go:69: MA862 name=pebble-zstd rep=e7d3cc276e9dbc0033798b10aeb3e8e621a80e7597df9faf2306b1fa99e0f093 r=6 arm=0 recipe=1860 blocks=3 groups=5 members=6 calls=16 cpu=155404 wall=108174 B=1312256680 N=10402
+    ma862_test.go:69: MA862 name=pebble-zstd rep=e7d3cc276e9dbc0033798b10aeb3e8e621a80e7597df9faf2306b1fa99e0f093 r=6 arm=1 recipe=1860 blocks=3 groups=5 members=6 calls=16 cpu=104127 wall=76091 B=1312240552 N=10290
+=== RUN   TestMA862NativeSSTPreparedRangeCost/rocksdb-zstd
+    ma862_test.go:69: MA862 name=rocksdb-zstd rep=997de491cc4bfe393ccbdfc41fe56ac9da47973988f54315c909f5af4cebe4f9 r=0 arm=0 recipe=1914 blocks=3 groups=5 members=6 calls=16 cpu=101943 wall=58202 B=130330528 N=10295
+    ma862_test.go:69: MA862 name=rocksdb-zstd rep=997de491cc4bfe393ccbdfc41fe56ac9da47973988f54315c909f5af4cebe4f9 r=0 arm=1 recipe=1914 blocks=3 groups=5 members=6 calls=16 cpu=81465 wall=47541 B=130577176 N=10166
+    ma862_test.go:69: MA862 name=rocksdb-zstd rep=997de491cc4bfe393ccbdfc41fe56ac9da47973988f54315c909f5af4cebe4f9 r=0 arm=2 recipe=1914 blocks=3 groups=5 members=6 calls=16 cpu=101949 wall=56827 B=130322856 N=10276
+    ma862_test.go:69: MA862 name=rocksdb-zstd rep=997de491cc4bfe393ccbdfc41fe56ac9da47973988f54315c909f5af4cebe4f9 r=0 arm=3 recipe=1914 blocks=3 groups=5 members=6 calls=16 cpu=71965 wall=42681 B=130306696 N=10164
+    ma862_test.go:69: MA862 name=rocksdb-zstd rep=997de491cc4bfe393ccbdfc41fe56ac9da47973988f54315c909f5af4cebe4f9 r=1 arm=1 recipe=1914 blocks=3 groups=5 members=6 calls=16 cpu=69003 wall=40673 B=130577064 N=10165
+    ma862_test.go:69: MA862 name=rocksdb-zstd rep=997de491cc4bfe393ccbdfc41fe56ac9da47973988f54315c909f5af4cebe4f9 r=1 arm=2 recipe=1914 blocks=3 groups=5 members=6 calls=16 cpu=66822 wall=39414 B=130593192 N=10277
+    ma862_test.go:69: MA862 name=rocksdb-zstd rep=997de491cc4bfe393ccbdfc41fe56ac9da47973988f54315c909f5af4cebe4f9 r=1 arm=3 recipe=1914 blocks=3 groups=5 members=6 calls=16 cpu=69859 wall=41851 B=130577064 N=10165
+    ma862_test.go:69: MA862 name=rocksdb-zstd rep=997de491cc4bfe393ccbdfc41fe56ac9da47973988f54315c909f5af4cebe4f9 r=1 arm=0 recipe=1914 blocks=3 groups=5 members=6 calls=16 cpu=71350 wall=41845 B=130593192 N=10277
+    ma862_test.go:69: MA862 name=rocksdb-zstd rep=997de491cc4bfe393ccbdfc41fe56ac9da47973988f54315c909f5af4cebe4f9 r=2 arm=2 recipe=1914 blocks=3 groups=5 members=6 calls=16 cpu=64008 wall=38269 B=130322856 N=10276
+    ma862_test.go:69: MA862 name=rocksdb-zstd rep=997de491cc4bfe393ccbdfc41fe56ac9da47973988f54315c909f5af4cebe4f9 r=2 arm=3 recipe=1914 blocks=3 groups=5 members=6 calls=16 cpu=67104 wall=39328 B=130306728 N=10164
+    ma862_test.go:69: MA862 name=rocksdb-zstd rep=997de491cc4bfe393ccbdfc41fe56ac9da47973988f54315c909f5af4cebe4f9 r=2 arm=0 recipe=1914 blocks=3 groups=5 members=6 calls=16 cpu=56884 wall=34992 B=130322840 N=10276
+    ma862_test.go:69: MA862 name=rocksdb-zstd rep=997de491cc4bfe393ccbdfc41fe56ac9da47973988f54315c909f5af4cebe4f9 r=2 arm=1 recipe=1914 blocks=3 groups=5 members=6 calls=16 cpu=52904 wall=32093 B=130847368 N=10166
+    ma862_test.go:69: MA862 name=rocksdb-zstd rep=997de491cc4bfe393ccbdfc41fe56ac9da47973988f54315c909f5af4cebe4f9 r=3 arm=3 recipe=1914 blocks=3 groups=5 members=6 calls=16 cpu=71840 wall=40778 B=130577064 N=10165
+    ma862_test.go:69: MA862 name=rocksdb-zstd rep=997de491cc4bfe393ccbdfc41fe56ac9da47973988f54315c909f5af4cebe4f9 r=3 arm=0 recipe=1914 blocks=3 groups=5 members=6 calls=16 cpu=79772 wall=45874 B=130322856 N=10276
+    ma862_test.go:69: MA862 name=rocksdb-zstd rep=997de491cc4bfe393ccbdfc41fe56ac9da47973988f54315c909f5af4cebe4f9 r=3 arm=1 recipe=1914 blocks=3 groups=5 members=6 calls=16 cpu=84040 wall=48095 B=130306712 N=10164
+    ma862_test.go:69: MA862 name=rocksdb-zstd rep=997de491cc4bfe393ccbdfc41fe56ac9da47973988f54315c909f5af4cebe4f9 r=3 arm=2 recipe=1914 blocks=3 groups=5 members=6 calls=16 cpu=65953 wall=39134 B=130322856 N=10276
+    ma862_test.go:69: MA862 name=rocksdb-zstd rep=997de491cc4bfe393ccbdfc41fe56ac9da47973988f54315c909f5af4cebe4f9 r=4 arm=0 recipe=1914 blocks=3 groups=5 members=6 calls=16 cpu=85226 wall=49386 B=130593704 N=10278
+    ma862_test.go:69: MA862 name=rocksdb-zstd rep=997de491cc4bfe393ccbdfc41fe56ac9da47973988f54315c909f5af4cebe4f9 r=4 arm=1 recipe=1914 blocks=3 groups=5 members=6 calls=16 cpu=54161 wall=32911 B=130577048 N=10165
+    ma862_test.go:69: MA862 name=rocksdb-zstd rep=997de491cc4bfe393ccbdfc41fe56ac9da47973988f54315c909f5af4cebe4f9 r=4 arm=2 recipe=1914 blocks=3 groups=5 members=6 calls=16 cpu=66923 wall=39546 B=130593208 N=10277
+    ma862_test.go:69: MA862 name=rocksdb-zstd rep=997de491cc4bfe393ccbdfc41fe56ac9da47973988f54315c909f5af4cebe4f9 r=4 arm=3 recipe=1914 blocks=3 groups=5 members=6 calls=16 cpu=54272 wall=33460 B=130577016 N=10165
+    ma862_test.go:69: MA862 name=rocksdb-zstd rep=997de491cc4bfe393ccbdfc41fe56ac9da47973988f54315c909f5af4cebe4f9 r=5 arm=1 recipe=1914 blocks=3 groups=5 members=6 calls=16 cpu=89254 wall=50621 B=130577032 N=10165
+    ma862_test.go:69: MA862 name=rocksdb-zstd rep=997de491cc4bfe393ccbdfc41fe56ac9da47973988f54315c909f5af4cebe4f9 r=5 arm=2 recipe=1914 blocks=3 groups=5 members=6 calls=16 cpu=106957 wall=59884 B=130593672 N=10278
+    ma862_test.go:69: MA862 name=rocksdb-zstd rep=997de491cc4bfe393ccbdfc41fe56ac9da47973988f54315c909f5af4cebe4f9 r=5 arm=3 recipe=1914 blocks=3 groups=5 members=6 calls=16 cpu=87292 wall=49364 B=130577064 N=10165
+    ma862_test.go:69: MA862 name=rocksdb-zstd rep=997de491cc4bfe393ccbdfc41fe56ac9da47973988f54315c909f5af4cebe4f9 r=5 arm=0 recipe=1914 blocks=3 groups=5 members=6 calls=16 cpu=67405 wall=40437 B=130322856 N=10276
+    ma862_test.go:69: MA862 name=rocksdb-zstd rep=997de491cc4bfe393ccbdfc41fe56ac9da47973988f54315c909f5af4cebe4f9 r=6 arm=2 recipe=1914 blocks=3 groups=5 members=6 calls=16 cpu=157590 wall=84100 B=130593192 N=10277
+    ma862_test.go:69: MA862 name=rocksdb-zstd rep=997de491cc4bfe393ccbdfc41fe56ac9da47973988f54315c909f5af4cebe4f9 r=6 arm=3 recipe=1914 blocks=3 groups=5 members=6 calls=16 cpu=87465 wall=49938 B=130306856 N=10165
+    ma862_test.go:69: MA862 name=rocksdb-zstd rep=997de491cc4bfe393ccbdfc41fe56ac9da47973988f54315c909f5af4cebe4f9 r=6 arm=0 recipe=1914 blocks=3 groups=5 members=6 calls=16 cpu=82450 wall=48280 B=130593192 N=10277
+    ma862_test.go:69: MA862 name=rocksdb-zstd rep=997de491cc4bfe393ccbdfc41fe56ac9da47973988f54315c909f5af4cebe4f9 r=6 arm=1 recipe=1914 blocks=3 groups=5 members=6 calls=16 cpu=66387 wall=40298 B=130306712 N=10164
+=== RUN   TestMA862NativeSSTPreparedRangeCost/rocksdb_lz4_small
+    ma862_test.go:69: MA862 name=rocksdb_lz4_small rep=2a0291f4c5978fdb61aefe3326de19fe1e4d194fca2db83ea91996aef240801a r=0 arm=0 recipe=2284 blocks=74 groups=16 members=17 calls=16 cpu=5149 wall=4018 B=2543928 N=3180
+    ma862_test.go:69: MA862 name=rocksdb_lz4_small rep=2a0291f4c5978fdb61aefe3326de19fe1e4d194fca2db83ea91996aef240801a r=0 arm=1 recipe=2284 blocks=74 groups=16 members=17 calls=16 cpu=3646 wall=6362 B=2278888 N=3014
+    ma862_test.go:69: MA862 name=rocksdb_lz4_small rep=2a0291f4c5978fdb61aefe3326de19fe1e4d194fca2db83ea91996aef240801a r=0 arm=2 recipe=2284 blocks=74 groups=16 members=17 calls=16 cpu=4891 wall=3281 B=3062672 N=3148
+    ma862_test.go:69: MA862 name=rocksdb_lz4_small rep=2a0291f4c5978fdb61aefe3326de19fe1e4d194fca2db83ea91996aef240801a r=0 arm=3 recipe=2284 blocks=74 groups=16 members=17 calls=16 cpu=5650 wall=3782 B=2539000 N=2999
+    ma862_test.go:69: MA862 name=rocksdb_lz4_small rep=2a0291f4c5978fdb61aefe3326de19fe1e4d194fca2db83ea91996aef240801a r=1 arm=1 recipe=2284 blocks=74 groups=16 members=17 calls=16 cpu=5752 wall=3960 B=2549224 N=3015
+    ma862_test.go:69: MA862 name=rocksdb_lz4_small rep=2a0291f4c5978fdb61aefe3326de19fe1e4d194fca2db83ea91996aef240801a r=1 arm=2 recipe=2284 blocks=74 groups=16 members=17 calls=16 cpu=4537 wall=3339 B=2792304 N=3147
+    ma862_test.go:69: MA862 name=rocksdb_lz4_small rep=2a0291f4c5978fdb61aefe3326de19fe1e4d194fca2db83ea91996aef240801a r=1 arm=3 recipe=2284 blocks=74 groups=16 members=17 calls=16 cpu=3480 wall=2566 B=2538984 N=2999
+    ma862_test.go:69: MA862 name=rocksdb_lz4_small rep=2a0291f4c5978fdb61aefe3326de19fe1e4d194fca2db83ea91996aef240801a r=1 arm=0 recipe=2284 blocks=74 groups=16 members=17 calls=16 cpu=4142 wall=3235 B=2802376 N=3163
+    ma862_test.go:69: MA862 name=rocksdb_lz4_small rep=2a0291f4c5978fdb61aefe3326de19fe1e4d194fca2db83ea91996aef240801a r=2 arm=2 recipe=2284 blocks=74 groups=16 members=17 calls=16 cpu=5159 wall=3887 B=2791768 N=3143
+    ma862_test.go:69: MA862 name=rocksdb_lz4_small rep=2a0291f4c5978fdb61aefe3326de19fe1e4d194fca2db83ea91996aef240801a r=2 arm=3 recipe=2284 blocks=74 groups=16 members=17 calls=16 cpu=5345 wall=3805 B=2538984 N=2999
+    ma862_test.go:69: MA862 name=rocksdb_lz4_small rep=2a0291f4c5978fdb61aefe3326de19fe1e4d194fca2db83ea91996aef240801a r=2 arm=0 recipe=2284 blocks=74 groups=16 members=17 calls=16 cpu=5735 wall=4254 B=2876752 N=3165
+    ma862_test.go:69: MA862 name=rocksdb_lz4_small rep=2a0291f4c5978fdb61aefe3326de19fe1e4d194fca2db83ea91996aef240801a r=2 arm=1 recipe=2284 blocks=74 groups=16 members=17 calls=16 cpu=4957 wall=3671 B=2893464 N=3019
+    ma862_test.go:69: MA862 name=rocksdb_lz4_small rep=2a0291f4c5978fdb61aefe3326de19fe1e4d194fca2db83ea91996aef240801a r=3 arm=3 recipe=2284 blocks=74 groups=16 members=17 calls=16 cpu=4442 wall=3264 B=2268648 N=2998
+    ma862_test.go:69: MA862 name=rocksdb_lz4_small rep=2a0291f4c5978fdb61aefe3326de19fe1e4d194fca2db83ea91996aef240801a r=3 arm=0 recipe=2284 blocks=74 groups=16 members=17 calls=16 cpu=4084 wall=2986 B=2531672 N=3158
+    ma862_test.go:69: MA862 name=rocksdb_lz4_small rep=2a0291f4c5978fdb61aefe3326de19fe1e4d194fca2db83ea91996aef240801a r=3 arm=1 recipe=2284 blocks=74 groups=16 members=17 calls=16 cpu=4185 wall=3217 B=2549224 N=3015
+    ma862_test.go:69: MA862 name=rocksdb_lz4_small rep=2a0291f4c5978fdb61aefe3326de19fe1e4d194fca2db83ea91996aef240801a r=3 arm=2 recipe=2284 blocks=74 groups=16 members=17 calls=16 cpu=4530 wall=3248 B=3407216 N=3151
+    ma862_test.go:69: MA862 name=rocksdb_lz4_small rep=2a0291f4c5978fdb61aefe3326de19fe1e4d194fca2db83ea91996aef240801a r=4 arm=0 recipe=2284 blocks=74 groups=16 members=17 calls=16 cpu=3862 wall=2853 B=2802504 N=3160
+    ma862_test.go:69: MA862 name=rocksdb_lz4_small rep=2a0291f4c5978fdb61aefe3326de19fe1e4d194fca2db83ea91996aef240801a r=4 arm=1 recipe=2284 blocks=74 groups=16 members=17 calls=16 cpu=3754 wall=2690 B=2278888 N=3014
+    ma862_test.go:69: MA862 name=rocksdb_lz4_small rep=2a0291f4c5978fdb61aefe3326de19fe1e4d194fca2db83ea91996aef240801a r=4 arm=2 recipe=2284 blocks=74 groups=16 members=17 calls=16 cpu=3474 wall=3138 B=2792480 N=3149
+    ma862_test.go:69: MA862 name=rocksdb_lz4_small rep=2a0291f4c5978fdb61aefe3326de19fe1e4d194fca2db83ea91996aef240801a r=4 arm=3 recipe=2284 blocks=74 groups=16 members=17 calls=16 cpu=3763 wall=2884 B=2612728 N=3000
+    ma862_test.go:69: MA862 name=rocksdb_lz4_small rep=2a0291f4c5978fdb61aefe3326de19fe1e4d194fca2db83ea91996aef240801a r=5 arm=1 recipe=2284 blocks=74 groups=16 members=17 calls=16 cpu=3610 wall=2551 B=2549208 N=3015
+    ma862_test.go:69: MA862 name=rocksdb_lz4_small rep=2a0291f4c5978fdb61aefe3326de19fe1e4d194fca2db83ea91996aef240801a r=5 arm=2 recipe=2284 blocks=74 groups=16 members=17 calls=16 cpu=3674 wall=2741 B=2522088 N=3145
+    ma862_test.go:69: MA862 name=rocksdb_lz4_small rep=2a0291f4c5978fdb61aefe3326de19fe1e4d194fca2db83ea91996aef240801a r=5 arm=3 recipe=2284 blocks=74 groups=16 members=17 calls=16 cpu=3345 wall=2382 B=2268648 N=2998
+    ma862_test.go:69: MA862 name=rocksdb_lz4_small rep=2a0291f4c5978fdb61aefe3326de19fe1e4d194fca2db83ea91996aef240801a r=5 arm=0 recipe=2284 blocks=74 groups=16 members=17 calls=16 cpu=3653 wall=2740 B=2531672 N=3158
+    ma862_test.go:69: MA862 name=rocksdb_lz4_small rep=2a0291f4c5978fdb61aefe3326de19fe1e4d194fca2db83ea91996aef240801a r=6 arm=2 recipe=2284 blocks=74 groups=16 members=17 calls=16 cpu=3515 wall=2693 B=3062120 N=3144
+    ma862_test.go:69: MA862 name=rocksdb_lz4_small rep=2a0291f4c5978fdb61aefe3326de19fe1e4d194fca2db83ea91996aef240801a r=6 arm=3 recipe=2284 blocks=74 groups=16 members=17 calls=16 cpu=3303 wall=2556 B=2612712 N=3000
+    ma862_test.go:69: MA862 name=rocksdb_lz4_small rep=2a0291f4c5978fdb61aefe3326de19fe1e4d194fca2db83ea91996aef240801a r=6 arm=0 recipe=2284 blocks=74 groups=16 members=17 calls=16 cpu=3278 wall=2587 B=2802024 N=3159
+    ma862_test.go:69: MA862 name=rocksdb_lz4_small rep=2a0291f4c5978fdb61aefe3326de19fe1e4d194fca2db83ea91996aef240801a r=6 arm=1 recipe=2284 blocks=74 groups=16 members=17 calls=16 cpu=3359 wall=2497 B=2549240 N=3015
+=== RUN   TestMA862NativeSSTPreparedRangeCost/rocksdb_lz4hc_small
+    ma862_test.go:69: MA862 name=rocksdb_lz4hc_small rep=ead3bb47a35124204bf87648e4c1f815a2c1c541a79422296d5333e11e4f50d4 r=0 arm=0 recipe=2299 blocks=75 groups=16 members=17 calls=16 cpu=6560 wall=4971 B=3672616 N=3233
+    ma862_test.go:69: MA862 name=rocksdb_lz4hc_small rep=ead3bb47a35124204bf87648e4c1f815a2c1c541a79422296d5333e11e4f50d4 r=0 arm=1 recipe=2299 blocks=75 groups=16 members=17 calls=16 cpu=5183 wall=4137 B=2734320 N=3059
+    ma862_test.go:69: MA862 name=rocksdb_lz4hc_small rep=ead3bb47a35124204bf87648e4c1f815a2c1c541a79422296d5333e11e4f50d4 r=0 arm=2 recipe=2299 blocks=75 groups=16 members=17 calls=16 cpu=5042 wall=4003 B=2575456 N=3186
+    ma862_test.go:69: MA862 name=rocksdb_lz4hc_small rep=ead3bb47a35124204bf87648e4c1f815a2c1c541a79422296d5333e11e4f50d4 r=0 arm=3 recipe=2299 blocks=75 groups=16 members=17 calls=16 cpu=5956 wall=4456 B=2994936 N=3048
+    ma862_test.go:69: MA862 name=rocksdb_lz4hc_small rep=ead3bb47a35124204bf87648e4c1f815a2c1c541a79422296d5333e11e4f50d4 r=1 arm=1 recipe=2299 blocks=75 groups=16 members=17 calls=16 cpu=5790 wall=4300 B=3406616 N=3065
+    ma862_test.go:69: MA862 name=rocksdb_lz4hc_small rep=ead3bb47a35124204bf87648e4c1f815a2c1c541a79422296d5333e11e4f50d4 r=1 arm=2 recipe=2299 blocks=75 groups=16 members=17 calls=16 cpu=3850 wall=4112 B=2846344 N=3191
+    ma862_test.go:69: MA862 name=rocksdb_lz4hc_small rep=ead3bb47a35124204bf87648e4c1f815a2c1c541a79422296d5333e11e4f50d4 r=1 arm=3 recipe=2299 blocks=75 groups=16 members=17 calls=16 cpu=5793 wall=4482 B=2724632 N=3047
+    ma862_test.go:69: MA862 name=rocksdb_lz4hc_small rep=ead3bb47a35124204bf87648e4c1f815a2c1c541a79422296d5333e11e4f50d4 r=1 arm=0 recipe=2299 blocks=75 groups=16 members=17 calls=16 cpu=5099 wall=4117 B=3527808 N=3205
+    ma862_test.go:69: MA862 name=rocksdb_lz4hc_small rep=ead3bb47a35124204bf87648e4c1f815a2c1c541a79422296d5333e11e4f50d4 r=2 arm=2 recipe=2299 blocks=75 groups=16 members=17 calls=16 cpu=5430 wall=4183 B=2976864 N=3187
+    ma862_test.go:69: MA862 name=rocksdb_lz4hc_small rep=ead3bb47a35124204bf87648e4c1f815a2c1c541a79422296d5333e11e4f50d4 r=2 arm=3 recipe=2299 blocks=75 groups=16 members=17 calls=16 cpu=4848 wall=3880 B=3264752 N=3045
+    ma862_test.go:69: MA862 name=rocksdb_lz4hc_small rep=ead3bb47a35124204bf87648e4c1f815a2c1c541a79422296d5333e11e4f50d4 r=2 arm=0 recipe=2299 blocks=75 groups=16 members=17 calls=16 cpu=5780 wall=4513 B=2987640 N=3207
+    ma862_test.go:69: MA862 name=rocksdb_lz4hc_small rep=ead3bb47a35124204bf87648e4c1f815a2c1c541a79422296d5333e11e4f50d4 r=2 arm=1 recipe=2299 blocks=75 groups=16 members=17 calls=16 cpu=3770 wall=3859 B=2734872 N=3063
+    ma862_test.go:69: MA862 name=rocksdb_lz4hc_small rep=ead3bb47a35124204bf87648e4c1f815a2c1c541a79422296d5333e11e4f50d4 r=3 arm=3 recipe=2299 blocks=75 groups=16 members=17 calls=16 cpu=5298 wall=4079 B=2593528 N=3047
+    ma862_test.go:69: MA862 name=rocksdb_lz4hc_small rep=ead3bb47a35124204bf87648e4c1f815a2c1c541a79422296d5333e11e4f50d4 r=3 arm=0 recipe=2299 blocks=75 groups=16 members=17 calls=16 cpu=4268 wall=4176 B=2586232 N=3206
+    ma862_test.go:69: MA862 name=rocksdb_lz4hc_small rep=ead3bb47a35124204bf87648e4c1f815a2c1c541a79422296d5333e11e4f50d4 r=3 arm=1 recipe=2299 blocks=75 groups=16 members=17 calls=16 cpu=5359 wall=4197 B=3275528 N=3065
+    ma862_test.go:69: MA862 name=rocksdb_lz4hc_small rep=ead3bb47a35124204bf87648e4c1f815a2c1c541a79422296d5333e11e4f50d4 r=3 arm=2 recipe=2299 blocks=75 groups=16 members=17 calls=16 cpu=6662 wall=5117 B=2575456 N=3186
+    ma862_test.go:69: MA862 name=rocksdb_lz4hc_small rep=ead3bb47a35124204bf87648e4c1f815a2c1c541a79422296d5333e11e4f50d4 r=4 arm=0 recipe=2299 blocks=75 groups=16 members=17 calls=16 cpu=6048 wall=5828 B=2586232 N=3206
+    ma862_test.go:69: MA862 name=rocksdb_lz4hc_small rep=ead3bb47a35124204bf87648e4c1f815a2c1c541a79422296d5333e11e4f50d4 r=4 arm=1 recipe=2299 blocks=75 groups=16 members=17 calls=16 cpu=7860 wall=5847 B=2734856 N=3063
+    ma862_test.go:69: MA862 name=rocksdb_lz4hc_small rep=ead3bb47a35124204bf87648e4c1f815a2c1c541a79422296d5333e11e4f50d4 r=4 arm=2 recipe=2299 blocks=75 groups=16 members=17 calls=16 cpu=8519 wall=6247 B=3378824 N=3192
+    ma862_test.go:69: MA862 name=rocksdb_lz4hc_small rep=ead3bb47a35124204bf87648e4c1f815a2c1c541a79422296d5333e11e4f50d4 r=4 arm=3 recipe=2299 blocks=75 groups=16 members=17 calls=16 cpu=24481 wall=21160 B=3797784 N=3050
+    ma862_test.go:69: MA862 name=rocksdb_lz4hc_small rep=ead3bb47a35124204bf87648e4c1f815a2c1c541a79422296d5333e11e4f50d4 r=5 arm=1 recipe=2299 blocks=75 groups=16 members=17 calls=16 cpu=169508 wall=141710 B=4751176 N=3077
+    ma862_test.go:69: MA862 name=rocksdb_lz4hc_small rep=ead3bb47a35124204bf87648e4c1f815a2c1c541a79422296d5333e11e4f50d4 r=5 arm=2 recipe=2299 blocks=75 groups=16 members=17 calls=16 cpu=140050 wall=108276 B=3248464 N=3198
+    ma862_test.go:69: MA862 name=rocksdb_lz4hc_small rep=ead3bb47a35124204bf87648e4c1f815a2c1c541a79422296d5333e11e4f50d4 r=5 arm=3 recipe=2299 blocks=75 groups=16 members=17 calls=16 cpu=32452 wall=26551 B=3396376 N=3049
+    ma862_test.go:69: MA862 name=rocksdb_lz4hc_small rep=ead3bb47a35124204bf87648e4c1f815a2c1c541a79422296d5333e11e4f50d4 r=5 arm=0 recipe=2299 blocks=75 groups=16 members=17 calls=16 cpu=20393 wall=16487 B=3659416 N=3209
+    ma862_test.go:69: MA862 name=rocksdb_lz4hc_small rep=ead3bb47a35124204bf87648e4c1f815a2c1c541a79422296d5333e11e4f50d4 r=6 arm=2 recipe=2299 blocks=75 groups=16 members=17 calls=16 cpu=143628 wall=113639 B=3919992 N=3195
+    ma862_test.go:69: MA862 name=rocksdb_lz4hc_small rep=ead3bb47a35124204bf87648e4c1f815a2c1c541a79422296d5333e11e4f50d4 r=6 arm=3 recipe=2299 blocks=75 groups=16 members=17 calls=16 cpu=17951 wall=15150 B=3667848 N=3054
+    ma862_test.go:69: MA862 name=rocksdb_lz4hc_small rep=ead3bb47a35124204bf87648e4c1f815a2c1c541a79422296d5333e11e4f50d4 r=6 arm=0 recipe=2299 blocks=75 groups=16 members=17 calls=16 cpu=7977 wall=6390 B=3528328 N=3209
+    ma862_test.go:69: MA862 name=rocksdb_lz4hc_small rep=ead3bb47a35124204bf87648e4c1f815a2c1c541a79422296d5333e11e4f50d4 r=6 arm=1 recipe=2299 blocks=75 groups=16 members=17 calls=16 cpu=6303 wall=5225 B=2734320 N=3059
+--- FAIL: TestMA862NativeSSTPreparedRangeCost (6.92s)
+    --- FAIL: TestMA862NativeSSTPreparedRangeCost/pebble-v7 (0.02s)
+    --- PASS: TestMA862NativeSSTPreparedRangeCost/pebble-zstd (4.84s)
+    --- PASS: TestMA862NativeSSTPreparedRangeCost/rocksdb-zstd (1.32s)
+    --- PASS: TestMA862NativeSSTPreparedRangeCost/rocksdb_lz4_small (0.13s)
+    --- PASS: TestMA862NativeSSTPreparedRangeCost/rocksdb_lz4hc_small (0.61s)
+FAIL
+exit status 1
+FAIL	zeros3	6.931s

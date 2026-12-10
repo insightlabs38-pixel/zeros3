@@ -1,0 +1,16 @@
+pebble-zstd ('recipe', 1860) ('blocks', 3) ('groups', 5) ('members', 6) ('calls', 16)
+1 0.941 0.906 1.0 0.989 CPU wins 6
+2 1.01 0.961 1.0 1.0 CPU wins 3
+3 1.052 1.037 1.0 0.989 CPU wins 3
+rocksdb-zstd ('recipe', 1914) ('blocks', 3) ('groups', 5) ('members', 6) ('calls', 16)
+1 0.93 0.917 1.0 0.989 CPU wins 5
+2 1.0 0.976 1.0 1.0 CPU wins 3
+3 0.979 1.0 1.0 0.989 CPU wins 4
+rocksdb_lz4_small ('recipe', 2284) ('blocks', 74) ('groups', 16) ('members', 17) ('calls', 16)
+1 0.988 0.965 0.91 0.954 CPU wins 4
+2 1.006 1.032 0.996 0.995 CPU wins 3
+3 0.974 0.941 0.906 0.949 CPU wins 4
+rocksdb_lz4hc_small ('recipe', 2299) ('blocks', 75) ('groups', 16) ('members', 17) ('calls', 16)
+1 1.136 1.003 0.966 0.955 CPU wins 3
+2 1.409 1.072 0.996 0.996 CPU wins 3
+3 1.241 1.089 1.003 0.95 CPU wins 2
