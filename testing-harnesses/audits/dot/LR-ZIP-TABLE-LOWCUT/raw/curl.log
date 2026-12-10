@@ -1,0 +1,21 @@
+=== RUN   TestLRZipTable
+=== RUN   TestLRZipTable/curl
+    lrziptable_test.go:213: LRZT family=curl release=curl-8_10_1 arm=0 table=85272 cuts=0 members=2 sha=0325fb90c30dd351b1a17112a217ee6e847001fa3124fa5cd74122a5d98262d9
+    lrziptable_test.go:213: LRZT family=curl release=curl-8_10_1 arm=1 table=85272 cuts=22 members=23 sha=0325fb90c30dd351b1a17112a217ee6e847001fa3124fa5cd74122a5d98262d9
+    lrziptable_test.go:213: LRZT family=curl release=curl-8_10_1 arm=2 table=85272 cuts=6 members=7 sha=0325fb90c30dd351b1a17112a217ee6e847001fa3124fa5cd74122a5d98262d9
+    lrziptable_test.go:213: LRZT family=curl release=curl-8_15_0 arm=0 table=80374 cuts=0 members=2 sha=2aed6bd0436c655a599b59361accd71ec85b0b9a6de1144a9684269147f7380a
+    lrziptable_test.go:213: LRZT family=curl release=curl-8_15_0 arm=1 table=80374 cuts=14 members=15 sha=2aed6bd0436c655a599b59361accd71ec85b0b9a6de1144a9684269147f7380a
+    lrziptable_test.go:213: LRZT family=curl release=curl-8_15_0 arm=2 table=80374 cuts=8 members=10 sha=2aed6bd0436c655a599b59361accd71ec85b0b9a6de1144a9684269147f7380a
+    lrziptable_test.go:213: LRZT family=curl release=curl-8_17_0 arm=0 table=82938 cuts=0 members=1 sha=64a4df28c8060945831da9ec16f80f4e80b5f56b9469093117af76d2b98cf670
+    lrziptable_test.go:213: LRZT family=curl release=curl-8_17_0 arm=1 table=82938 cuts=16 members=17 sha=64a4df28c8060945831da9ec16f80f4e80b5f56b9469093117af76d2b98cf670
+    lrziptable_test.go:213: LRZT family=curl release=curl-8_17_0 arm=2 table=82938 cuts=4 members=5 sha=64a4df28c8060945831da9ec16f80f4e80b5f56b9469093117af76d2b98cf670
+    lrziptable_test.go:239: LRZT family=curl retain=1 arm=0 meta=65681 body=484805 overlap=0 total=550486 counts=3/18
+    lrziptable_test.go:239: LRZT family=curl retain=3 arm=0 meta=198360 body=1477120 overlap=0 total=1675480 counts=11/57
+    lrziptable_test.go:239: LRZT family=curl retain=1 arm=1 meta=68981 body=484805 overlap=0 total=553786 counts=19/18
+    lrziptable_test.go:239: LRZT family=curl retain=3 arm=1 meta=208010 body=1477120 overlap=0 total=1685130 counts=61/57
+    lrziptable_test.go:239: LRZT family=curl retain=1 arm=2 meta=66579 body=484805 overlap=0 total=551384 counts=7/18
+    lrziptable_test.go:239: LRZT family=curl retain=3 arm=2 meta=201585 body=1477120 overlap=0 total=1678705 counts=28/57
+--- PASS: TestLRZipTable (3.46s)
+    --- PASS: TestLRZipTable/curl (3.46s)
+PASS
+ok  	zeros3	3.469s

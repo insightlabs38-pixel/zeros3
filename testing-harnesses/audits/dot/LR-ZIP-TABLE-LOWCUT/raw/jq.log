@@ -1,0 +1,21 @@
+=== RUN   TestLRZipTable
+=== RUN   TestLRZipTable/jq
+    lrziptable_test.go:213: LRZT family=jq release=jq-1.6 arm=0 table=24457 cuts=0 members=1 sha=71d28ee12de1c8c178da028a7988d8977ae7d5d3f49725f3e5d96be8e7eb2cb8
+    lrziptable_test.go:213: LRZT family=jq release=jq-1.6 arm=1 table=24457 cuts=12 members=13 sha=71d28ee12de1c8c178da028a7988d8977ae7d5d3f49725f3e5d96be8e7eb2cb8
+    lrziptable_test.go:213: LRZT family=jq release=jq-1.6 arm=2 table=24457 cuts=6 members=7 sha=71d28ee12de1c8c178da028a7988d8977ae7d5d3f49725f3e5d96be8e7eb2cb8
+    lrziptable_test.go:213: LRZT family=jq release=jq-1.7 arm=0 table=50169 cuts=0 members=2 sha=5c2114c05538f9a2d826ce31363bfd1052b4d50d6e5cf7ccd5b5f452959b2755
+    lrziptable_test.go:213: LRZT family=jq release=jq-1.7 arm=1 table=50169 cuts=20 members=21 sha=5c2114c05538f9a2d826ce31363bfd1052b4d50d6e5cf7ccd5b5f452959b2755
+    lrziptable_test.go:213: LRZT family=jq release=jq-1.7 arm=2 table=50169 cuts=10 members=12 sha=5c2114c05538f9a2d826ce31363bfd1052b4d50d6e5cf7ccd5b5f452959b2755
+    lrziptable_test.go:213: LRZT family=jq release=jq-1.8.1 arm=0 table=28118 cuts=0 members=1 sha=e830bc93cbeb49d39b59401136a74ffe0dd152f5b5480d6560ec6a17d5f81baa
+    lrziptable_test.go:213: LRZT family=jq release=jq-1.8.1 arm=1 table=28118 cuts=14 members=15 sha=e830bc93cbeb49d39b59401136a74ffe0dd152f5b5480d6560ec6a17d5f81baa
+    lrziptable_test.go:213: LRZT family=jq release=jq-1.8.1 arm=2 table=28118 cuts=6 members=7 sha=e830bc93cbeb49d39b59401136a74ffe0dd152f5b5480d6560ec6a17d5f81baa
+    lrziptable_test.go:239: LRZT family=jq retain=1 arm=0 meta=24986 body=200209 overlap=0 total=225195 counts=3/10
+    lrziptable_test.go:239: LRZT family=jq retain=3 arm=0 meta=91075 body=706612 overlap=0 total=797687 counts=10/35
+    lrziptable_test.go:239: LRZT family=jq retain=1 arm=1 meta=27435 body=200209 overlap=0 total=227644 counts=17/10
+    lrziptable_test.go:239: LRZT family=jq retain=3 arm=1 meta=98743 body=706612 overlap=0 total=805355 counts=55/35
+    lrziptable_test.go:239: LRZT family=jq retain=1 arm=2 meta=26258 body=200209 overlap=0 total=226467 counts=9/10
+    lrziptable_test.go:239: LRZT family=jq retain=3 arm=2 meta=95181 body=706612 overlap=0 total=801793 counts=32/35
+--- PASS: TestLRZipTable (1.55s)
+    --- PASS: TestLRZipTable/jq (1.55s)
+PASS
+ok  	zeros3	1.556s
