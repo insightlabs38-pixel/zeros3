@@ -1,0 +1,2 @@
+# MA750: Qualify graph snapshot root ID changes independently
+Apply only MA747’s proven exact lowercase-roundtrip elimination and stack formatting for stored graph snapshot root IDs to closed DF63. Direct proof controls uppercase/inline/noncanonical fallback and cap; race tests check graph snapshot deletion, transient references, full-scan parity, and concurrent writes. Verify producer sum stability, standalone build, and exact patch reapplication. This is an audit branch patch, not deployment or a deletion-policy change.

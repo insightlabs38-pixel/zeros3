@@ -1,0 +1,5 @@
+# MA747: Exact graph snapshot IDs without the extra formatting
+- Native persisted/read-back snapshot, 1,440 real path names, same decoded graph roots/fingerprint/cap and output IDs. Synthetic mixed legacy/uppercase IDs tested promotion to the original literal fallback, not publication of modified descriptors.
+- Removing the parse-and-reformat check reduced graph construction allocated bytes **17.4%** on the native fixture, 13.2% on legacy mix; median CPU 0.987 / 0.842. `nsParseUUID` rejects uppercase and all noncanonical digits/positions, so its successful parse is already an inverse of the lowercase formatter.
+- Bounded stack scratch halved allocated bytes and allocations for canonical root ID materialization in both cohorts; component median CPU 0.620 native, 0.679 legacy mix (legacy IDs remain unchanged). Two independent seven-triple comparisons, not a claimed system-wide maintenance gain.
+- Both passed the allocation gate. Qualify a clean, narrow graph-root patch using exact graph snapshot delete and replay-parity tests; don't change locator or unrelated ID materialization.
