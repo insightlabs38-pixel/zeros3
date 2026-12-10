@@ -25,5 +25,23 @@
  "procedure": "per mutant: run C1 first. If C1 fails a test, the incumbent (a superset) detects too. If C1 detects nothing, run the complement (incumbent minus C1) to learn whether the incumbent detects; a complement detection is a C1 MISS. Cost recorded per run (test CPU seconds and wall).",
  "false_positives": "C1 and the incumbent on the unmutated pin: any failure in A/A runs is a false positive (flake) and reported with its rate",
  "claim_rule": "C1 is reported safe at the routine level only if it misses no holdout mutant the incumbent detects. One miss: C1 is reported unsafe as built, with the cause.",
- "metrics": ["detected (incumbent, C1)", "misses", "false positives", "selected tests and test CPU seconds per suite", "wall seconds"]
+ "metrics": [
+  "detected (incumbent, C1)",
+  "misses",
+  "false positives",
+  "selected tests and test CPU seconds per suite",
+  "wall seconds"
+ ],
+ "amendment_1": {
+  "registered": "2026-12-10T07:00Z, after the development set showed it and before any holdout mutant was run (no holdout outcome exists)",
+  "found_on": "development set: F24 M2 failed TestDF45ProducerChangeInvalidates, TestDF45UpgradeKeepsProducerKinds, TestDF50GuardFallsBack; reading them showed three ways the engine's behaviour depends on bytes, not declarations",
+  "selector_changes": [
+   "//go:embed vars change when their embedded files change (zeros3.go embeds itself as rgEmbeddedSource; rgSourceVerified, executed by 468 tests, reads it)",
+   "a declaration holding a string literal that names a file of the package directory (os.ReadFile(\"zeros3.go\")) is impacted when that file's bytes change",
+   "unit test TestImpactEmbedAndSourceReaders"
+  ],
+  "covmap_change": "t1run -cover no longer shares fixture images across processes (a test reusing another process's image did not cover the code that built it); the covmap is rebuilt (v2) and used by C1. Generation already happened with v1: its candidate set is the union of executed functions; v1 and v2 unions are compared and reported",
+  "mutant_normalization": "after applying a mutant, its tree regenerates rgProducerSums/rgProducerSource (ZEROS3_PRODUCER_UPDATE=1 TestDF45ProducerIdentity), as a developer's commit must; without it every edit is 'detected' by the stale-table check whatever it does. Applied to both suites alike",
+  "dev_status": "F24 M2 ran before this amendment (C1 detected, 16 failures); M3-M5 were stopped and rerun under the amended procedure"
+ }
 }

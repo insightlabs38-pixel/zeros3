@@ -321,3 +321,46 @@ func TestFixtureOnly(t *testing.T) { fixtureImage(t) }
 		t.Fatalf("hookcond = %q", out)
 	}
 }
+
+// The engine embeds its own source (//go:embed zeros3.go) and some tests read zeros3.go as data: a change that
+// touches no declaration they execute still changes their input. Both kinds are selected on any byte change of the
+// named file, including a comment-only one; an unrelated test is not.
+func TestImpactEmbedAndSourceReaders(t *testing.T) {
+	prod := strings.Replace(toyProd, "package main\n", "package main\n\nimport _ \"embed\"\n", 1) + `
+//go:embed zeros3.go
+var ownSource []byte
+
+func verified() bool { return len(ownSource) > 0 }
+`
+	tst := strings.Replace(toyTest, `import "testing"`, `import ("os"; "testing")`, 1) + `
+func TestTrust(t *testing.T)  { _ = verified() }
+func TestReader(t *testing.T) { b, _ := os.ReadFile("zeros3.go"); _ = b }
+func TestOther(t *testing.T)  { _ = helperA() }
+`
+	cm := covMap{Tests: map[string][]string{"TestTrust": {"func verified"}, "TestReader": {}, "TestOther": {"func helperA"},
+		"TestPut": {"method Store.Put"}, "TestGet": {"method Store.Get"}, "TestHelper": {"func helperA"}, "TestLimit": {}}}
+	p := filepath.Join(t.TempDir(), "cov.json")
+	b, _ := json.Marshal(cm)
+	os.WriteFile(p, b, 0o644)
+	base := writePkg(t, map[string]string{"zeros3.go": prod, "z_test.go": tst})
+	all := []string{"TestGet", "TestHelper", "TestLimit", "TestOther", "TestPut", "TestReader", "TestTrust"}
+	for _, edit := range []struct{ name, from, to string }{
+		{"code edit in unused()", "func unused()              {}", "func unused()              { _ = 1 }"},
+		{"comment only", "func main()                {}", "func main()                {} // note"},
+	} {
+		head := writePkg(t, map[string]string{"zeros3.go": strings.Replace(prod, edit.from, edit.to, 1), "z_test.go": tst})
+		r := impact(base, head, p, all, nil, nil)
+		if got, want := names(r), []string{"TestReader", "TestTrust"}; !reflect.DeepEqual(got, want) {
+			t.Fatalf("%s: selected %v, want %v (why %v, changed %v)", edit.name, got, want, r.Why, r.Changed)
+		}
+	}
+	// the source-literal model sees file names only as whole literals naming a file in the package directory
+	m, err := loadPkg(base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(m.Embed["ownSource"], []string{"zeros3.go"}) || !reflect.DeepEqual(m.byKey["func TestReader"].Files, []string{"zeros3.go"}) ||
+		len(m.byKey["func TestOther"].Files) != 0 {
+		t.Fatalf("embed %v files %v", m.Embed, m.byKey["func TestReader"].Files)
+	}
+}

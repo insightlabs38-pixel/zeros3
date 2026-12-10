@@ -312,6 +312,34 @@ func impact(baseDir, headDir, covFile string, tests, opaque []string, nongo []st
 			changed[k] = true
 		}
 	}
+	// files of the package directory whose bytes differ (read as data by code naming them, or embedded)
+	changedFiles := map[string]bool{}
+	for _, dir := range []string{baseDir, headDir} {
+		ents, _ := os.ReadDir(dir)
+		for _, e := range ents {
+			if !e.IsDir() && fileSHA(filepath.Join(baseDir, e.Name())) != fileSHA(filepath.Join(headDir, e.Name())) {
+				changedFiles[e.Name()] = true
+			}
+		}
+	}
+	// an embedded var changes with its files
+	for _, mdl := range []*pkgModel{bm, hm} {
+		for v, pats := range mdl.Embed {
+			for _, pat := range pats {
+				hb, _ := filepath.Glob(filepath.Join(headDir, pat))
+				bb, _ := filepath.Glob(filepath.Join(baseDir, pat))
+				hit := len(hb) != len(bb)
+				for _, f := range append(hb, bb...) {
+					if changedFiles[filepath.Base(f)] {
+						hit = true
+					}
+				}
+				if hit && mdl.byKey["var "+v] != nil {
+					changed["var "+v] = true
+				}
+			}
+		}
+	}
 	for k := range changed {
 		r.Changed = append(r.Changed, k)
 	}
@@ -377,10 +405,16 @@ func impact(baseDir, headDir, covFile string, tests, opaque []string, nongo []st
 			}
 		}
 	}
-	// referencers of a changed non-function declaration behave differently too
+	// referencers of a changed non-function declaration behave differently too, and so does code that names a
+	// changed file of the package directory (reads its own source as data)
 	for _, mdl := range []*pkgModel{hm} {
 		for _, d := range mdl.Decls {
 			hit := false
+			for _, f := range d.Files {
+				if changedFiles[f] {
+					hit = true
+				}
+			}
 			for _, n := range d.Refs {
 				if propNames[n] || (d.Test && propTestNames[n]) {
 					hit = true

@@ -17,6 +17,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 )
 
@@ -31,9 +32,12 @@ type decl struct {
 	Test  bool     `json:"test"` // declared in a _test.go file
 	Refs  []string `json:"-"`    // referenced names (deduplicated)
 	Field []string `json:"-"`    // struct field names (type decls)
+	Files []string `json:"-"`    // string literals naming a file of the package directory ("zeros3.go", "go.mod")
 }
 
 type pkgModel struct {
+	Dir    string
+	Embed  map[string][]string // var name -> //go:embed patterns (relative to Dir)
 	Decls  []*decl
 	byName map[string][]*decl // name -> decls (functions, methods, types, vars, consts) and struct fields' types
 	byKey  map[string]*decl
@@ -89,6 +93,49 @@ func refsOf(n ast.Node) []string {
 	return out
 }
 
+// fileLits returns the string literals in n that name a file of the package directory: code that reads its own
+// source or module file as data depends on that file's bytes, not on any declaration.
+func fileLits(n ast.Node, files map[string]bool) []string {
+	seen := map[string]bool{}
+	ast.Inspect(n, func(x ast.Node) bool {
+		if bl, ok := x.(*ast.BasicLit); ok && bl.Kind == token.STRING {
+			if v, err := strconv.Unquote(bl.Value); err == nil && files[filepath.Base(v)] && filepath.Base(v) == strings.TrimPrefix(v, "./") {
+				seen[filepath.Base(v)] = true
+			}
+		}
+		return true
+	})
+	var out []string
+	for k := range seen {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	return out
+}
+
+// embedDirectives records //go:embed patterns against the var declared on the next code line. The value of such a
+// var is the embedded files' bytes: a change to those files changes the var though its declaration text is equal.
+func embedDirectives(src []byte, out map[string][]string) {
+	lines := strings.Split(string(src), "\n")
+	for i, l := range lines {
+		l = strings.TrimSpace(l)
+		if !strings.HasPrefix(l, "//go:embed ") {
+			continue
+		}
+		pats := strings.Fields(strings.TrimPrefix(l, "//go:embed "))
+		for j := i + 1; j < len(lines); j++ {
+			n := strings.TrimSpace(lines[j])
+			if n == "" || strings.HasPrefix(n, "//") {
+				continue
+			}
+			if f := strings.Fields(n); len(f) >= 2 && f[0] == "var" {
+				out[f[1]] = append(out[f[1]], pats...)
+			}
+			break
+		}
+	}
+}
+
 // loadPkg parses every .go file directly in dir (no comments: a comment-only edit changes no hash).
 func loadPkg(dir string) (*pkgModel, error) {
 	fset := token.NewFileSet()
@@ -96,7 +143,13 @@ func loadPkg(dir string) (*pkgModel, error) {
 	if err != nil {
 		return nil, err
 	}
-	m := &pkgModel{byName: map[string][]*decl{}, byKey: map[string]*decl{}, field: map[string][]*decl{}}
+	m := &pkgModel{Dir: dir, Embed: map[string][]string{}, byName: map[string][]*decl{}, byKey: map[string]*decl{}, field: map[string][]*decl{}}
+	files := map[string]bool{}
+	for _, e := range ents {
+		if !e.IsDir() {
+			files[e.Name()] = true
+		}
+	}
 	for _, e := range ents {
 		name := e.Name()
 		if e.IsDir() || !strings.HasSuffix(name, ".go") {
@@ -110,12 +163,16 @@ func loadPkg(dir string) (*pkgModel, error) {
 			continue
 		}
 		test := strings.HasSuffix(name, "_test.go")
+		if src, err := os.ReadFile(filepath.Join(dir, name)); err == nil {
+			embedDirectives(src, m.Embed)
+		}
 		ninit := 0
 		add := func(d *decl, n ast.Node) {
 			d.File, d.Test = name, test
 			d.Start, d.End = fset.Position(n.Pos()).Line, fset.Position(n.End()).Line
 			d.Hash = nodeHash(fset, n)
 			d.Refs = refsOf(n)
+			d.Files = fileLits(n, files)
 			if prev := m.byKey[d.Key]; prev != nil { // duplicate key (should not happen in one package): merge
 				d.Key += fmt.Sprintf("@%s:%d", name, d.Start)
 			}

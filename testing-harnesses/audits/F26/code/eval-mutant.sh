@@ -1,6 +1,6 @@
 #!/bin/bash
 # eval-mutant.sh NAME DIFF OUTDIR
-# Detection run for one mutant, as pre-registered in raw/prereg.json: a disposable copy of the engine work tree
+# Detection run for one mutant, as pre-registered in raw/prereg.json (with its amendment 1): a disposable copy of the engine work tree
 # (pin + F26 test patch) gets the mutant; C1 (impact selection against the pin coverage map) runs first; only
 # when C1 detects nothing does the complement run, to learn whether the incumbent root suite detects it.
 # Env: ENG (pin + F26 test patch tree), F26Q, T1RUN, COVMAP, TESTS (all root tests), OPAQUE, CACHE.
@@ -19,6 +19,11 @@ if ! patch -s -p1 -d "$work" < "$diff" >"$out/apply.txt" 2>&1; then
 fi
 if ! (cd "$work" && go vet . >"$out/vet.txt" 2>&1); then
 	echo -e "$name\tDOES_NOT_COMPILE" > "$out/result.tsv"; exit 0
+fi
+# as a developer's commit would: regenerate the producer table and source digest (go generate step of DF45/DF50),
+# so tests that only check that the generated table matches the source do not fail trivially on every edit
+if ! (cd "$work" && ZEROS3_PRODUCER_UPDATE=1 go test -count=1 -run '^TestDF45ProducerIdentity$' . >"$out/regen.txt" 2>&1); then
+	echo -e "$name\tREGEN_FAILED" > "$out/result.tsv"; exit 0
 fi
 "$F26Q" impact -base "$ENG" -head "$work" -covmap "$COVMAP" -tests "$TESTS" -opaque "$OPAQUE" \
 	-out "$out/c1.txt" -json "$out/impact.json" > /dev/null
