@@ -1,0 +1,73 @@
+=== RUN   TestMA878CurrentAndRecompressedStorage
+=== RUN   TestMA878CurrentAndRecompressedStorage/jq/4096/cdc
+    ma878_test.go:89: MA878 family=jq block=4096 mode=cdc phase=baseline n=3 input=4125258 files=10 apparent=4138498 ext4=4161536 chunk=4129870 authority=0 raw=62 compressed=0 packed_live=4128224 packed_dead=0
+    ma878_test.go:89: MA878 family=jq block=4096 mode=cdc phase=full n=3 input=4125258 files=10 apparent=4138498 ext4=4161536 chunk=4129870 authority=0 raw=62 compressed=0 packed_live=4128224 packed_dead=0
+    ma878_test.go:103: MA878 recompress family=jq mode=cdc selected=3 rewritten=3 kept=0
+    ma878_test.go:89: MA878 family=jq block=4096 mode=cdc phase=cold n=3 input=4125258 files=8 apparent=3034625 ext4=3055616 chunk=3025997 authority=0 raw=1 compressed=61 packed_live=3024511 packed_dead=0
+    ma878_test.go:89: MA878 family=jq block=4096 mode=cdc phase=latest-cold n=1 input=1790996 files=8 apparent=1314110 ext4=1335296 chunk=1306140 authority=0 raw=1 compressed=28 packed_live=1305324 packed_dead=0
+=== RUN   TestMA878CurrentAndRecompressedStorage/jq/4096/future-price
+    ma878_test.go:89: MA878 family=jq block=4096 mode=future-price phase=baseline n=3 input=4125258 files=10 apparent=4138499 ext4=4161536 chunk=4129870 authority=0 raw=62 compressed=0 packed_live=4128225 packed_dead=0
+    ma878_test.go:94: MA878 policy family=jq block=4096 mode=future-price model=recompressed admitted=3 candidates=3 cdc=3027497 added=2939972
+    ma878_test.go:89: MA878 family=jq block=4096 mode=future-price phase=full n=3 input=4125258 files=14 apparent=8109564 ext4=8151040 chunk=8100032 authority=3 raw=1867 compressed=0 packed_live=7975567 packed_dead=0
+    ma878_test.go:103: MA878 recompress family=jq mode=future-price selected=4 rewritten=4 kept=0
+    ma878_test.go:89: MA878 family=jq block=4096 mode=future-price phase=cold n=3 input=4125258 files=11 apparent=2780767 ext4=2813952 chunk=2771214 authority=3 raw=3 compressed=1864 packed_live=2614081 packed_dead=0
+    ma878_test.go:89: MA878 family=jq block=4096 mode=future-price phase=latest-cold n=1 input=1790996 files=9 apparent=1268392 ext4=1290240 chunk=1260083 authority=1 raw=0 compressed=832 packed_live=1171756 packed_dead=0
+=== RUN   TestMA878CurrentAndRecompressedStorage/jq/4096/current-price
+    ma878_test.go:89: MA878 family=jq block=4096 mode=current-price phase=baseline n=3 input=4125258 files=10 apparent=4138499 ext4=4161536 chunk=4129870 authority=0 raw=62 compressed=0 packed_live=4128225 packed_dead=0
+    ma878_test.go:94: MA878 policy family=jq block=4096 mode=current-price model=current-packs admitted=0 candidates=3 cdc=4131210 added=0
+    ma878_test.go:89: MA878 family=jq block=4096 mode=current-price phase=full n=3 input=4125258 files=10 apparent=4138499 ext4=4161536 chunk=4129870 authority=0 raw=62 compressed=0 packed_live=4128225 packed_dead=0
+    ma878_test.go:103: MA878 recompress family=jq mode=current-price selected=3 rewritten=3 kept=0
+    ma878_test.go:89: MA878 family=jq block=4096 mode=current-price phase=cold n=3 input=4125258 files=8 apparent=3034626 ext4=3055616 chunk=3025997 authority=0 raw=1 compressed=61 packed_live=3024512 packed_dead=0
+    ma878_test.go:89: MA878 family=jq block=4096 mode=current-price phase=latest-cold n=1 input=1790996 files=8 apparent=1314111 ext4=1335296 chunk=1306140 authority=0 raw=1 compressed=28 packed_live=1305325 packed_dead=0
+=== RUN   TestMA878CurrentAndRecompressedStorage/nginx/4096/cdc
+    ma878_test.go:89: MA878 family=nginx block=4096 mode=cdc phase=baseline n=3 input=9751859 files=11 apparent=9645960 ext4=9674752 chunk=9634534 authority=0 raw=135 compressed=0 packed_live=9630617 packed_dead=0
+    ma878_test.go:89: MA878 family=nginx block=4096 mode=cdc phase=full n=3 input=9751859 files=11 apparent=9645960 ext4=9674752 chunk=9634534 authority=0 raw=135 compressed=0 packed_live=9630617 packed_dead=0
+    ma878_test.go:103: MA878 recompress family=nginx mode=cdc selected=4 rewritten=4 kept=0
+    ma878_test.go:89: MA878 family=nginx block=4096 mode=cdc phase=cold n=3 input=9751859 files=8 apparent=6932897 ext4=6955008 chunk=6921471 authority=0 raw=0 compressed=135 packed_live=6917794 packed_dead=0
+    ma878_test.go:89: MA878 family=nginx block=4096 mode=cdc phase=latest-cold n=1 input=3329083 files=8 apparent=2401500 ext4=2420736 chunk=2392787 authority=0 raw=0 compressed=48 packed_live=2391364 packed_dead=0
+=== RUN   TestMA878CurrentAndRecompressedStorage/nginx/4096/future-price
+    ma878_test.go:89: MA878 family=nginx block=4096 mode=future-price phase=baseline n=3 input=9751859 files=11 apparent=9645960 ext4=9674752 chunk=9634534 authority=0 raw=135 compressed=0 packed_live=9630617 packed_dead=0
+    ma878_test.go:94: MA878 policy family=nginx block=4096 mode=future-price model=recompressed admitted=3 candidates=3 cdc=6925015 added=4894231
+    ma878_test.go:89: MA878 family=nginx block=4096 mode=future-price phase=full n=3 input=9751859 files=14 apparent=16426324 ext4=16465920 chunk=16413989 authority=3 raw=3667 compressed=0 packed_live=16169896 packed_dead=0
+    ma878_test.go:103: MA878 recompress family=nginx mode=future-price selected=4 rewritten=4 kept=0
+    ma878_test.go:89: MA878 family=nginx block=4096 mode=future-price phase=cold n=3 input=9751859 files=11 apparent=4461127 ext4=4493312 chunk=4448771 authority=3 raw=0 compressed=3667 packed_live=4172010 packed_dead=0
+    ma878_test.go:89: MA878 family=nginx block=4096 mode=future-price phase=latest-cold n=1 input=3329083 files=9 apparent=2296899 ext4=2322432 chunk=2287846 authority=1 raw=0 compressed=2016 packed_live=2119691 packed_dead=0
+=== RUN   TestMA878CurrentAndRecompressedStorage/nginx/4096/current-price
+    ma878_test.go:89: MA878 family=nginx block=4096 mode=current-price phase=baseline n=3 input=9751859 files=11 apparent=9645960 ext4=9674752 chunk=9634534 authority=0 raw=135 compressed=0 packed_live=9630617 packed_dead=0
+    ma878_test.go:94: MA878 policy family=nginx block=4096 mode=current-price model=current-packs admitted=0 candidates=3 cdc=9540475 added=0
+    ma878_test.go:89: MA878 family=nginx block=4096 mode=current-price phase=full n=3 input=9751859 files=11 apparent=9645960 ext4=9674752 chunk=9634534 authority=0 raw=135 compressed=0 packed_live=9630617 packed_dead=0
+    ma878_test.go:103: MA878 recompress family=nginx mode=current-price selected=4 rewritten=4 kept=0
+    ma878_test.go:89: MA878 family=nginx block=4096 mode=current-price phase=cold n=3 input=9751859 files=8 apparent=6932897 ext4=6955008 chunk=6921471 authority=0 raw=0 compressed=135 packed_live=6917794 packed_dead=0
+    ma878_test.go:89: MA878 family=nginx block=4096 mode=current-price phase=latest-cold n=1 input=3329083 files=8 apparent=2401500 ext4=2420736 chunk=2392787 authority=0 raw=0 compressed=48 packed_live=2391364 packed_dead=0
+=== RUN   TestMA878CurrentAndRecompressedStorage/curl/4096/cdc
+    ma878_test.go:89: MA878 family=curl block=4096 mode=cdc phase=baseline n=3 input=26066268 files=11 apparent=26112262 ext4=26136576 chunk=26092312 authority=0 raw=376 compressed=0 packed_live=26080540 packed_dead=0
+    ma878_test.go:89: MA878 family=curl block=4096 mode=cdc phase=full n=3 input=26066268 files=11 apparent=26112262 ext4=26136576 chunk=26092312 authority=0 raw=376 compressed=0 packed_live=26080540 packed_dead=0
+    ma878_test.go:103: MA878 recompress family=curl mode=cdc selected=4 rewritten=4 kept=0
+    ma878_test.go:89: MA878 family=curl block=4096 mode=cdc phase=cold n=3 input=26066268 files=8 apparent=17346600 ext4=17367040 chunk=17326650 authority=0 raw=0 compressed=376 packed_live=17315118 packed_dead=0
+    ma878_test.go:89: MA878 family=curl block=4096 mode=cdc phase=latest-cold n=1 input=8681385 files=8 apparent=5819220 ext4=5840896 chunk=5807720 authority=0 raw=0 compressed=126 packed_live=5803801 packed_dead=0
+=== RUN   TestMA878CurrentAndRecompressedStorage/curl/4096/future-price
+    ma878_test.go:89: MA878 family=curl block=4096 mode=future-price phase=baseline n=3 input=26066268 files=11 apparent=26112262 ext4=26136576 chunk=26092312 authority=0 raw=376 compressed=0 packed_live=26080540 packed_dead=0
+    ma878_test.go:94: MA878 policy family=curl block=4096 mode=future-price model=recompressed admitted=0 candidates=3 cdc=17336942 added=0
+    ma878_test.go:89: MA878 family=curl block=4096 mode=future-price phase=full n=3 input=26066268 files=11 apparent=26112262 ext4=26136576 chunk=26092312 authority=0 raw=376 compressed=0 packed_live=26080540 packed_dead=0
+    ma878_test.go:103: MA878 recompress family=curl mode=future-price selected=4 rewritten=4 kept=0
+    ma878_test.go:89: MA878 family=curl block=4096 mode=future-price phase=cold n=3 input=26066268 files=8 apparent=17346600 ext4=17367040 chunk=17326650 authority=0 raw=0 compressed=376 packed_live=17315118 packed_dead=0
+    ma878_test.go:89: MA878 family=curl block=4096 mode=future-price phase=latest-cold n=1 input=8681385 files=8 apparent=5819220 ext4=5840896 chunk=5807720 authority=0 raw=0 compressed=126 packed_live=5803801 packed_dead=0
+=== RUN   TestMA878CurrentAndRecompressedStorage/curl/4096/current-price
+    ma878_test.go:89: MA878 family=curl block=4096 mode=current-price phase=baseline n=3 input=26066268 files=11 apparent=26112261 ext4=26136576 chunk=26092312 authority=0 raw=376 compressed=0 packed_live=26080539 packed_dead=0
+    ma878_test.go:94: MA878 policy family=curl block=4096 mode=current-price model=current-packs admitted=0 candidates=3 cdc=26102364 added=0
+    ma878_test.go:89: MA878 family=curl block=4096 mode=current-price phase=full n=3 input=26066268 files=11 apparent=26112261 ext4=26136576 chunk=26092312 authority=0 raw=376 compressed=0 packed_live=26080539 packed_dead=0
+    ma878_test.go:103: MA878 recompress family=curl mode=current-price selected=4 rewritten=4 kept=0
+    ma878_test.go:89: MA878 family=curl block=4096 mode=current-price phase=cold n=3 input=26066268 files=8 apparent=17346599 ext4=17367040 chunk=17326650 authority=0 raw=0 compressed=376 packed_live=17315117 packed_dead=0
+    ma878_test.go:89: MA878 family=curl block=4096 mode=current-price phase=latest-cold n=1 input=8681385 files=8 apparent=5819220 ext4=5840896 chunk=5807720 authority=0 raw=0 compressed=126 packed_live=5803801 packed_dead=0
+--- PASS: TestMA878CurrentAndRecompressedStorage (25.81s)
+    --- PASS: TestMA878CurrentAndRecompressedStorage/jq/4096/cdc (0.49s)
+    --- PASS: TestMA878CurrentAndRecompressedStorage/jq/4096/future-price (2.80s)
+    --- PASS: TestMA878CurrentAndRecompressedStorage/jq/4096/current-price (1.24s)
+    --- PASS: TestMA878CurrentAndRecompressedStorage/nginx/4096/cdc (0.78s)
+    --- PASS: TestMA878CurrentAndRecompressedStorage/nginx/4096/future-price (5.68s)
+    --- PASS: TestMA878CurrentAndRecompressedStorage/nginx/4096/current-price (2.32s)
+    --- PASS: TestMA878CurrentAndRecompressedStorage/curl/4096/cdc (2.24s)
+    --- PASS: TestMA878CurrentAndRecompressedStorage/curl/4096/future-price (6.05s)
+    --- PASS: TestMA878CurrentAndRecompressedStorage/curl/4096/current-price (4.23s)
+PASS
+ok  	zeros3	25.848s

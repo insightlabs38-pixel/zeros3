@@ -1,0 +1,30 @@
+curl
+  full CDC {'input': 26066268, 'n': 3, 'ext4': 26136576, 'chunk': 26092312, 'raw': 376, 'compressed': 0, 'packed_live': 26080540, 'packed_dead': 0, 'authority': 0}
+  future-price {'input': 26066268, 'n': 3, 'ext4': 26136576, 'chunk': 26092312, 'raw': 376, 'compressed': 0, 'packed_live': 26080540, 'packed_dead': 0, 'authority': 0} delta ext4 0.0 delta chunk 0.0
+  current-price {'input': 26066268, 'n': 3, 'ext4': 26136576, 'chunk': 26092312, 'raw': 376, 'compressed': 0, 'packed_live': 26080539, 'packed_dead': 0, 'authority': 0} delta ext4 0.0 delta chunk 0.0
+  cold CDC {'input': 26066268, 'n': 3, 'ext4': 17367040, 'chunk': 17326650, 'raw': 0, 'compressed': 376, 'packed_live': 17315118, 'packed_dead': 0, 'authority': 0}
+  future-price {'input': 26066268, 'n': 3, 'ext4': 17367040, 'chunk': 17326650, 'raw': 0, 'compressed': 376, 'packed_live': 17315118, 'packed_dead': 0, 'authority': 0} delta ext4 0.0 delta chunk 0.0
+  current-price {'input': 26066268, 'n': 3, 'ext4': 17367040, 'chunk': 17326650, 'raw': 0, 'compressed': 376, 'packed_live': 17315117, 'packed_dead': 0, 'authority': 0} delta ext4 0.0 delta chunk 0.0
+  latest-cold CDC {'input': 8681385, 'n': 1, 'ext4': 5840896, 'chunk': 5807720, 'raw': 0, 'compressed': 126, 'packed_live': 5803801, 'packed_dead': 0, 'authority': 0}
+  future-price {'input': 8681385, 'n': 1, 'ext4': 5840896, 'chunk': 5807720, 'raw': 0, 'compressed': 126, 'packed_live': 5803801, 'packed_dead': 0, 'authority': 0} delta ext4 0.0 delta chunk 0.0
+  current-price {'input': 8681385, 'n': 1, 'ext4': 5840896, 'chunk': 5807720, 'raw': 0, 'compressed': 126, 'packed_live': 5803801, 'packed_dead': 0, 'authority': 0} delta ext4 0.0 delta chunk 0.0
+jq
+  full CDC {'input': 4125258, 'n': 3, 'ext4': 4161536, 'chunk': 4129870, 'raw': 62, 'compressed': 0, 'packed_live': 4128224, 'packed_dead': 0, 'authority': 0}
+  future-price {'input': 4125258, 'n': 3, 'ext4': 8151040, 'chunk': 8100032, 'raw': 1867, 'compressed': 0, 'packed_live': 7975567, 'packed_dead': 0, 'authority': 3} delta ext4 0.9587 delta chunk 0.9613
+  current-price {'input': 4125258, 'n': 3, 'ext4': 4161536, 'chunk': 4129870, 'raw': 62, 'compressed': 0, 'packed_live': 4128225, 'packed_dead': 0, 'authority': 0} delta ext4 0.0 delta chunk 0.0
+  cold CDC {'input': 4125258, 'n': 3, 'ext4': 3055616, 'chunk': 3025997, 'raw': 1, 'compressed': 61, 'packed_live': 3024511, 'packed_dead': 0, 'authority': 0}
+  future-price {'input': 4125258, 'n': 3, 'ext4': 2813952, 'chunk': 2771214, 'raw': 3, 'compressed': 1864, 'packed_live': 2614081, 'packed_dead': 0, 'authority': 3} delta ext4 -0.0791 delta chunk -0.0842
+  current-price {'input': 4125258, 'n': 3, 'ext4': 3055616, 'chunk': 3025997, 'raw': 1, 'compressed': 61, 'packed_live': 3024512, 'packed_dead': 0, 'authority': 0} delta ext4 0.0 delta chunk 0.0
+  latest-cold CDC {'input': 1790996, 'n': 1, 'ext4': 1335296, 'chunk': 1306140, 'raw': 1, 'compressed': 28, 'packed_live': 1305324, 'packed_dead': 0, 'authority': 0}
+  future-price {'input': 1790996, 'n': 1, 'ext4': 1290240, 'chunk': 1260083, 'raw': 0, 'compressed': 832, 'packed_live': 1171756, 'packed_dead': 0, 'authority': 1} delta ext4 -0.0337 delta chunk -0.0353
+  current-price {'input': 1790996, 'n': 1, 'ext4': 1335296, 'chunk': 1306140, 'raw': 1, 'compressed': 28, 'packed_live': 1305325, 'packed_dead': 0, 'authority': 0} delta ext4 0.0 delta chunk 0.0
+nginx
+  full CDC {'input': 9751859, 'n': 3, 'ext4': 9674752, 'chunk': 9634534, 'raw': 135, 'compressed': 0, 'packed_live': 9630617, 'packed_dead': 0, 'authority': 0}
+  future-price {'input': 9751859, 'n': 3, 'ext4': 16465920, 'chunk': 16413989, 'raw': 3667, 'compressed': 0, 'packed_live': 16169896, 'packed_dead': 0, 'authority': 3} delta ext4 0.7019 delta chunk 0.7037
+  current-price {'input': 9751859, 'n': 3, 'ext4': 9674752, 'chunk': 9634534, 'raw': 135, 'compressed': 0, 'packed_live': 9630617, 'packed_dead': 0, 'authority': 0} delta ext4 0.0 delta chunk 0.0
+  cold CDC {'input': 9751859, 'n': 3, 'ext4': 6955008, 'chunk': 6921471, 'raw': 0, 'compressed': 135, 'packed_live': 6917794, 'packed_dead': 0, 'authority': 0}
+  future-price {'input': 9751859, 'n': 3, 'ext4': 4493312, 'chunk': 4448771, 'raw': 0, 'compressed': 3667, 'packed_live': 4172010, 'packed_dead': 0, 'authority': 3} delta ext4 -0.3539 delta chunk -0.3573
+  current-price {'input': 9751859, 'n': 3, 'ext4': 6955008, 'chunk': 6921471, 'raw': 0, 'compressed': 135, 'packed_live': 6917794, 'packed_dead': 0, 'authority': 0} delta ext4 0.0 delta chunk 0.0
+  latest-cold CDC {'input': 3329083, 'n': 1, 'ext4': 2420736, 'chunk': 2392787, 'raw': 0, 'compressed': 48, 'packed_live': 2391364, 'packed_dead': 0, 'authority': 0}
+  future-price {'input': 3329083, 'n': 1, 'ext4': 2322432, 'chunk': 2287846, 'raw': 0, 'compressed': 2016, 'packed_live': 2119691, 'packed_dead': 0, 'authority': 1} delta ext4 -0.0406 delta chunk -0.0439
+  current-price {'input': 3329083, 'n': 1, 'ext4': 2420736, 'chunk': 2392787, 'raw': 0, 'compressed': 48, 'packed_live': 2391364, 'packed_dead': 0, 'authority': 0} delta ext4 0.0 delta chunk 0.0
