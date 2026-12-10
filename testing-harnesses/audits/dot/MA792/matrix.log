@@ -1,0 +1,66 @@
+=== RUN   TestMA792ActualSealedShadow
+=== RUN   TestMA792ActualSealedShadow/insert
+    ma792_test.go:82: SIZE shape=insert raw=466253 real_sealed=248647 staged=270156 blocks=2
+    ma792_test.go:119: MA792 shape=insert cp=false r=0 mode=0 cpu=40101 wall=38367 B=39812880 N=117555
+    ma792_test.go:119: MA792 shape=insert cp=false r=0 mode=1 cpu=37943 wall=36671 B=39519872 N=117310
+    ma792_test.go:119: MA792 shape=insert cp=false r=1 mode=1 cpu=35118 wall=33706 B=39533816 N=117332
+    ma792_test.go:119: MA792 shape=insert cp=false r=1 mode=0 cpu=42115 wall=40375 B=39798720 N=117536
+    ma792_test.go:119: MA792 shape=insert cp=false r=2 mode=0 cpu=45124 wall=43793 B=39826392 N=117571
+    ma792_test.go:119: MA792 shape=insert cp=false r=2 mode=1 cpu=30160 wall=28921 B=39520056 N=117314
+    ma792_test.go:119: MA792 shape=insert cp=false r=3 mode=1 cpu=35730 wall=34420 B=39533752 N=117326
+    ma792_test.go:119: MA792 shape=insert cp=false r=3 mode=0 cpu=39658 wall=38295 B=39812648 N=117558
+    ma792_test.go:119: MA792 shape=insert cp=false r=4 mode=0 cpu=38365 wall=37078 B=39812648 N=117558
+    ma792_test.go:119: MA792 shape=insert cp=false r=4 mode=1 cpu=36636 wall=35097 B=39519872 N=117310
+    ma792_test.go:119: MA792 shape=insert cp=false r=5 mode=1 cpu=33540 wall=31981 B=39533552 N=117328
+    ma792_test.go:119: MA792 shape=insert cp=false r=5 mode=0 cpu=39169 wall=37731 B=39840184 N=117590
+    ma792_test.go:119: MA792 shape=insert cp=false r=6 mode=0 cpu=38812 wall=37599 B=39812400 N=117554
+    ma792_test.go:119: MA792 shape=insert cp=false r=6 mode=1 cpu=30747 wall=29629 B=39519912 N=117306
+    ma792_test.go:119: MA792 shape=insert cp=false r=7 mode=1 cpu=31677 wall=30369 B=39547976 N=117345
+    ma792_test.go:119: MA792 shape=insert cp=false r=7 mode=0 cpu=41342 wall=39613 B=39826920 N=117578
+    ma792_test.go:119: MA792 shape=insert cp=false r=8 mode=0 cpu=40009 wall=38799 B=39798608 N=117535
+    ma792_test.go:119: MA792 shape=insert cp=false r=8 mode=1 cpu=30883 wall=29610 B=39506216 N=117294
+=== RUN   TestMA792ActualSealedShadow/history
+    ma792_test.go:82: SIZE shape=history raw=934386 real_sealed=581114 staged=633002 blocks=4
+    ma792_test.go:119: MA792 shape=history cp=false r=0 mode=0 cpu=74900 wall=72250 B=67047648 N=343608
+    ma792_test.go:119: MA792 shape=history cp=false r=0 mode=1 cpu=54634 wall=51724 B=66520032 N=343243
+    ma792_test.go:119: MA792 shape=history cp=false r=1 mode=1 cpu=54655 wall=52210 B=66328728 N=343201
+    ma792_test.go:119: MA792 shape=history cp=false r=1 mode=0 cpu=74088 wall=71509 B=67047400 N=343604
+    ma792_test.go:119: MA792 shape=history cp=false r=2 mode=0 cpu=73692 wall=70542 B=66993640 N=343628
+    ma792_test.go:119: MA792 shape=history cp=false r=2 mode=1 cpu=60877 wall=55788 B=66424616 N=343225
+    ma792_test.go:119: MA792 shape=history cp=false r=3 mode=1 cpu=55496 wall=53013 B=66506240 N=343224
+    ma792_test.go:119: MA792 shape=history cp=false r=3 mode=0 cpu=77808 wall=74774 B=66883432 N=343596
+    ma792_test.go:119: MA792 shape=history cp=false r=4 mode=0 cpu=88318 wall=84543 B=67044648 N=343610
+    ma792_test.go:119: MA792 shape=history cp=false r=4 mode=1 cpu=56821 wall=54037 B=66519984 N=343237
+    ma792_test.go:119: MA792 shape=history cp=false r=5 mode=1 cpu=67878 wall=64933 B=66410712 N=343205
+    ma792_test.go:119: MA792 shape=history cp=false r=5 mode=0 cpu=85222 wall=82900 B=67047400 N=343604
+    ma792_test.go:119: MA792 shape=history cp=false r=6 mode=0 cpu=82411 wall=78420 B=67033856 N=343589
+    ma792_test.go:119: MA792 shape=history cp=false r=6 mode=1 cpu=59217 wall=55130 B=66492448 N=343205
+    ma792_test.go:119: MA792 shape=history cp=false r=7 mode=1 cpu=287168 wall=268595 B=66528544 N=343250
+    ma792_test.go:119: MA792 shape=history cp=false r=7 mode=0 cpu=320142 wall=314330 B=66971256 N=343619
+    ma792_test.go:119: MA792 shape=history cp=false r=8 mode=0 cpu=85343 wall=82332 B=67047400 N=343604
+    ma792_test.go:119: MA792 shape=history cp=false r=8 mode=1 cpu=62770 wall=59027 B=66410712 N=343205
+=== RUN   TestMA792ActualSealedShadow/json
+    ma792_test.go:82: SIZE shape=json raw=2466864 real_sealed=723428 staged=1210050 blocks=10
+    ma792_test.go:119: MA792 shape=json cp=false r=0 mode=0 cpu=133178 wall=104371 B=78101560 N=305414
+    ma792_test.go:119: MA792 shape=json cp=false r=0 mode=1 cpu=90729 wall=80410 B=77217520 N=300337
+    ma792_test.go:119: MA792 shape=json cp=false r=1 mode=1 cpu=88524 wall=77106 B=77134544 N=300330
+    ma792_test.go:119: MA792 shape=json cp=false r=1 mode=0 cpu=155730 wall=113711 B=78104008 N=305420
+    ma792_test.go:119: MA792 shape=json cp=false r=2 mode=0 cpu=136516 wall=103703 B=78163704 N=305400
+    ma792_test.go:119: MA792 shape=json cp=false r=2 mode=1 cpu=85792 wall=77889 B=77235056 N=300351
+    ma792_test.go:119: MA792 shape=json cp=false r=3 mode=1 cpu=94145 wall=83873 B=77153152 N=300347
+    ma792_test.go:119: MA792 shape=json cp=false r=3 mode=0 cpu=140113 wall=109254 B=78175224 N=305413
+    ma792_test.go:119: MA792 shape=json cp=false r=4 mode=0 cpu=139382 wall=110314 B=78109456 N=305410
+    ma792_test.go:119: MA792 shape=json cp=false r=4 mode=1 cpu=88322 wall=78430 B=77250400 N=300358
+    ma792_test.go:119: MA792 shape=json cp=false r=5 mode=1 cpu=91164 wall=81993 B=77233008 N=300339
+    ma792_test.go:119: MA792 shape=json cp=false r=5 mode=0 cpu=130284 wall=102374 B=78073144 N=305382
+    ma792_test.go:119: MA792 shape=json cp=false r=6 mode=0 cpu=420092 wall=349297 B=78098576 N=305406
+    ma792_test.go:119: MA792 shape=json cp=false r=6 mode=1 cpu=239411 wall=203152 B=77144064 N=300335
+    ma792_test.go:119: MA792 shape=json cp=false r=7 mode=1 cpu=118838 wall=107077 B=77226912 N=300344
+    ma792_test.go:119: MA792 shape=json cp=false r=7 mode=0 cpu=156764 wall=122910 B=78101048 N=305406
+    ma792_test.go:119: MA792 shape=json cp=false r=8 mode=0 cpu=145311 wall=114969 B=78163704 N=305400
+    ma792_test.go:119: MA792 shape=json cp=false r=8 mode=1 cpu=94399 wall=85177 B=77064880 N=300345
+--- PASS: TestMA792ActualSealedShadow (18.48s)
+    --- PASS: TestMA792ActualSealedShadow/insert (5.16s)
+    --- PASS: TestMA792ActualSealedShadow/history (6.24s)
+    --- PASS: TestMA792ActualSealedShadow/json (7.08s)
+PASS

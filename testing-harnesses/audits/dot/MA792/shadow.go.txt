@@ -1,0 +1,29 @@
+type ma792Block struct {
+ path string
+ off int64
+ size int
+}
+type ma792Address struct{
+ source string
+ at int64
+}
+type ma792Layout struct{
+ blocks map[ma792Address]ma792Block
+ reads atomic.Int64
+}
+var ma792Active atomic.Pointer[ma792Layout]
+
+func ma792Read(b ma792Block,e sealIndexEntry)([]byte,error){
+ f,err:=os.Open(b.path);if err!=nil{return nil,err};defer f.Close()
+ enc:=make([]byte,b.size)
+ if _,err=f.ReadAt(enc,b.off);err!=nil{return nil,err}
+ plain:=enc
+ if int64(b.size)!=e.logLen{
+  plain,_,err=hcLz4z3DecodeMode(enc,nil,int(e.logLen),hcLz4z3Limits{},false)
+  if err!=nil{return nil,err}
+ }
+ sealBlocksInflated.Add(1)
+ if crc32.Checksum(plain,castagnoliTable)!=e.crc{return nil,sealDamage("fixture sidecar differs at %d",e.logOff)}
+ return plain,nil
+}
+

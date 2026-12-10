@@ -1,0 +1,125 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func ma792CPU() int64 {
+	var r syscall.Rusage
+	if err := syscall.Getrusage(syscall.RUSAGE_SELF, &r); err != nil {
+		panic(err)
+	}
+	return (r.Utime.Sec+r.Stime.Sec)*1000000 + r.Utime.Usec + r.Stime.Usec
+}
+func TestMA792ActualSealedShadow(t *testing.T) {
+	f, e := os.ReadFile(os.Getenv("MA792_NAMES"))
+	mustOK(t, e)
+	names := strings.Split(strings.TrimSpace(string(f)), "\n")
+	if len(names) != 2880 {
+		t.Fatal("native fixture")
+	}
+	t.Setenv("ZEROS3_NAMESPACE_CHECKPOINT", "off")
+	t.Setenv("ZEROS3_JOURNAL_FORMAT", "j1")
+	for _, arm := range []struct {
+		name, compact string
+		n, depth      int
+	}{{"insert", "auto", 2880, 1}, {"history", "auto", 960, 4}, {"json", "off", 960, 4}} {
+		t.Run(arm.name, func(t *testing.T) {
+			t.Setenv("ZEROS3_JOURNAL_COMPACT", arm.compact)
+			root := t.TempDir()
+			s, e := OpenStore(root)
+			mustOK(t, e)
+			mustOK(t, s.CreateBucket("b"))
+			for r := range arm.depth {
+				for i := range arm.n {
+					_, e := s.PutObject("b", names[i*(len(names)/arm.n)], p1cBody(r*arm.n+i, 130), []string{"text/plain", "application/x-test", "application/json"}[i%3], nil)
+					mustOK(t, e)
+				}
+			}
+			want := nsDump(t, s)
+			d := filepath.Join(root, "journal")
+			raw, e := os.ReadFile(filepath.Join(d, "visibility.log"))
+			mustOK(t, e)
+			rr := df40Seal(t, s)
+			if !rr.Punched {
+				t.Fatal("stock history not sealed")
+			}
+			id := s.formatSnapshot().StoreID
+			mustOK(t, s.Close())
+			ss, e := loadSealState(d, id)
+			mustOK(t, e)
+			scratch := t.TempDir()
+			desc, e := os.Stat(filepath.Join(d, journalSealDesc))
+			mustOK(t, e)
+			flat := &ma792Layout{blocks: make(map[ma792Address]ma792Block)}
+			actual, stage := desc.Size(), desc.Size()
+			for _, seg := range ss.segs {
+				idx, e := seg.index(ss.desc.Store)
+				mustOK(t, e)
+				file := filepath.Join(scratch, filepath.Base(seg.path)+".fixture")
+				var compressed bytes.Buffer
+				for _, entry := range idx {
+					rawBlock := raw[entry.logOff : entry.logOff+entry.logLen]
+					payload, ok := hcLz4z3PredictBlock(hcLz4z3PredDefault, rawBlock, 1)
+					if !ok || len(payload) >= len(rawBlock) {
+						payload = rawBlock
+					}
+					flat.blocks[ma792Address{source: seg.path, at: entry.logOff}] = ma792Block{path: file, off: int64(compressed.Len()), size: len(payload)}
+					compressed.Write(payload)
+				}
+				mustOK(t, os.WriteFile(file, compressed.Bytes(), 0600))
+				actual += seg.meta.Size
+				stage += int64(compressed.Len() + sealSegHeaderSize + sha256.Size + len(idx)*sealIndexEntrySize)
+			}
+			t.Logf("SIZE shape=%s raw=%d real_sealed=%d staged=%d blocks=%d", arm.name, len(raw), actual, stage, len(flat.blocks))
+			for _, on := range []bool{false, true} {
+				start := flat.reads.Load()
+				if on {
+					ma792Active.Store(flat)
+				} else {
+					ma792Active.Store(nil)
+				}
+				v, e := openStore(root, false, false)
+				mustOK(t, e)
+				if nsDump(t, v) != want || v.ns.gen != nil {
+					t.Fatal("full sealed replay mismatch")
+				}
+				mustOK(t, v.Close())
+				if (flat.reads.Load() > start) != on {
+					t.Fatal("shadow read admission")
+				}
+			}
+			for j := range 9 {
+				for i := range 2 {
+					m := (i + j) % 2
+					if m == 1 {
+						ma792Active.Store(flat)
+					} else {
+						ma792Active.Store(nil)
+					}
+					runtime.GC()
+					var a, b runtime.MemStats
+					runtime.ReadMemStats(&a)
+					at, c := time.Now(), ma792CPU()
+					for range 5 {
+						v, e := openStore(root, false, false)
+						mustOK(t, e)
+						mustOK(t, v.Close())
+					}
+					wall, cpu := time.Since(at), ma792CPU()-c
+					runtime.ReadMemStats(&b)
+					t.Logf("MA792 shape=%s cp=false r=%d mode=%d cpu=%d wall=%d B=%d N=%d", arm.name, j, m, cpu, wall.Microseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs)
+				}
+			}
+			ma792Active.Store(nil)
+		})
+	}
+}
