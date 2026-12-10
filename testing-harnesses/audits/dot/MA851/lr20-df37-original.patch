@@ -1,0 +1,85 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -63879,18 +63879,20 @@
+ // to the HTTP handler a verified piece at a time. Closing it cancels the
+ // producer, which stops at its next write.
+ type repStreamReader struct {
+-	ch     chan []byte
+-	done   chan struct{}
+-	cancel atomic.Bool
+-	err    error
+-	src    *storeRepSource
++	ch       chan []byte
++	done     chan struct{}
++	cancel   atomic.Bool
++	err      error
++	src      *storeRepSource
++	expected int64 // zero means unknown; controls capacity, never proof or emission
+ }
+ 
+ // repChanWriter batches the decoder's small writes into pieces of up to
+ // repStreamPiece bytes before handing them to the consumer.
+ type repChanWriter struct {
+-	r   *repStreamReader
+-	buf []byte
++	r    *repStreamReader
++	buf  []byte
++	sent int64
+ }
+ 
+ const repStreamPiece = 256 << 10
+@@ -63902,12 +63904,22 @@
+ 	n := len(p)
+ 	for len(p) > 0 {
+ 		if w.buf == nil {
+-			w.buf = make([]byte, 0, repStreamPiece)
++			capacity := repStreamPiece
++			if left := w.r.expected - w.sent; left > 0 && left < repStreamPiece && int64(len(p)) <= left {
++				capacity = int(left)
++			}
++			w.buf = make([]byte, 0, capacity)
++		} else if cap(w.buf) < repStreamPiece && len(p) > cap(w.buf)-len(w.buf) {
++			// Even when a caller's size hint proves too small, preserve
++			// the original full-piece flush boundary and proof timing.
++			old := w.buf
++			w.buf = make([]byte, len(old), repStreamPiece)
++			copy(w.buf, old)
+ 		}
+ 		c := copy(w.buf[len(w.buf):cap(w.buf)], p)
+ 		w.buf = w.buf[:len(w.buf)+c]
+ 		p = p[c:]
+-		if len(w.buf) == cap(w.buf) {
++		if len(w.buf) == repStreamPiece {
+ 			if err := w.flush(); err != nil {
+ 				return 0, err
+ 			}
+@@ -63924,6 +63936,7 @@
+ 	w.buf = nil
+ 	select {
+ 	case w.r.ch <- piece:
++		w.sent += int64(len(piece))
+ 		return nil
+ 	case <-w.r.done:
+ 		return errRepCanceled
+@@ -63932,7 +63945,11 @@
+ 
+ // startRepStream runs produce(w) on a goroutine and streams its writes.
+ func startRepStream(src *storeRepSource, produce func(w io.Writer) error) *repStreamReader {
+-	r := &repStreamReader{ch: make(chan []byte, 4), done: make(chan struct{}), src: src}
++	return startRepStreamSized(src, produce, 0)
++}
++
++func startRepStreamSized(src *storeRepSource, produce func(w io.Writer) error, expected int64) *repStreamReader {
++	r := &repStreamReader{ch: make(chan []byte, 4), done: make(chan struct{}), src: src, expected: expected}
+ 	go func() {
+ 		defer close(r.ch)
+ 		w := &repChanWriter{r: r}
+@@ -64237,7 +64254,7 @@
+ 	}
+ 	inner := produce
+ 	produce = func(w io.Writer) error { defer done(); return inner(w) }
+-	rd := startRepStream(src, produce)
++	rd := startRepStreamSized(src, produce, rng.end-rng.start+1)
+ 	first, err := rd.next()
+ 	if err != nil && err != io.EOF {
+ 		rd.close()

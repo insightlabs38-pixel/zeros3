@@ -1,0 +1,6 @@
+# MA851: direct LR20 size hint qualified on exact DF63
+[Standalone patch](df63-stream-sized.patch) rebases the [earlier native LR20 design](../LR20/README.md) with zero patch fuzz and one updated whole-engine stamp. It is independent of the Git work. The known result length sets allocation capacity only; short verified output is held until the producer succeeds, the 256 KiB boundary is unchanged, and underestimated hints grow back to it. No buffer ownership/sharing or authority changes.
+
+- Six scoped race-enabled groups passed: split/underestimated/oversized-hint parity and failure boundaries, full-queue cancellation, native CARv2/SQLite/Git full and short body proofs, strict producer identity, existing SQLite round-trip, and native signed S3 transcript parity. Matches checked output/count, not just absence of a race.
+- Both Linux builds succeeded (amd64 local, arm64 cross-build), exact application/identity and [checksums](raw/SHA256SUMS) verified. Regeneration did not edit any per-kind fingerprints. Procedure compiled afresh on DF63; the only substantive source changes are the older tested hint approach.
+- Add-on candidate only. Specific current signed allocation/latency effects are being measured separately by MA852; do not transfer old native results as current measurements. No change to product branches.
