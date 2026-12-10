@@ -1,6 +1,6 @@
 # MA977: the qualified ZIP bundle has measurable composed behavior
 
-Four interleaved fresh-process pairs of pristine DF64 and the exact MA973 build. Actual signed mixed-method and all-STORED peer loops used the same independent release fixtures and all 576 timed responses returned exact content. Pack-file reads are measured separately from process allocation and signed loopback wall. Ratios are candidate/baseline; omitted narrow lanes are in receipts.
+Four interleaved fresh-process pairs of pristine DF64 and the exact MA973 build. Actual signed mixed-method and all-STORED peer loops used the same independent release fixtures and all 1,152 timed responses returned exact content. Pack-file reads are measured separately from process allocation and signed loopback wall. Ratios are candidate/baseline; omitted narrow lanes are in receipts.
 
 | Fixture width | Lane | Local pack bytes | Local pack calls | Allocated bytes | Wall |
 |---|---|---:|---:|---:|---:|
