@@ -1,0 +1,119 @@
+=== RUN   TestMA763SnapshotPageSharing
+=== RUN   TestMA763SnapshotPageSharing/one
+    ma763_test.go:135: MA763 case=one arm=1 round=0 slot=0 reads=200 hits=0 max_est_B=0 cpu_us=24991 wall_us=19021 alloc_B=17767528 retained_B=457784
+    ma763_test.go:135: MA763 case=one arm=3 round=0 slot=1 reads=200 hits=0 max_est_B=0 cpu_us=24462 wall_us=18595 alloc_B=17753952 retained_B=457088
+    ma763_test.go:135: MA763 case=one arm=5 round=0 slot=2 reads=200 hits=0 max_est_B=0 cpu_us=25622 wall_us=19267 alloc_B=19762400 retained_B=457088
+    ma763_test.go:135: MA763 case=one arm=3 round=1 slot=0 reads=200 hits=0 max_est_B=0 cpu_us=25001 wall_us=19310 alloc_B=17753952 retained_B=443096
+    ma763_test.go:135: MA763 case=one arm=5 round=1 slot=1 reads=200 hits=0 max_est_B=0 cpu_us=29630 wall_us=21785 alloc_B=23745232 retained_B=457088
+    ma763_test.go:135: MA763 case=one arm=1 round=1 slot=2 reads=200 hits=0 max_est_B=0 cpu_us=28101 wall_us=20746 alloc_B=21744448 retained_B=457088
+    ma763_test.go:135: MA763 case=one arm=5 round=2 slot=0 reads=200 hits=0 max_est_B=0 cpu_us=27761 wall_us=20689 alloc_B=23725616 retained_B=457088
+    ma763_test.go:135: MA763 case=one arm=1 round=2 slot=1 reads=200 hits=0 max_est_B=0 cpu_us=29463 wall_us=22044 alloc_B=21757184 retained_B=457104
+    ma763_test.go:135: MA763 case=one arm=3 round=2 slot=2 reads=200 hits=0 max_est_B=0 cpu_us=26703 wall_us=19980 alloc_B=19762736 retained_B=443208
+    ma763_test.go:135: MA763 case=one arm=1 round=3 slot=0 reads=200 hits=0 max_est_B=0 cpu_us=26973 wall_us=21182 alloc_B=21757576 retained_B=457088
+    ma763_test.go:135: MA763 case=one arm=3 round=3 slot=1 reads=200 hits=0 max_est_B=0 cpu_us=27001 wall_us=20500 alloc_B=19762776 retained_B=457104
+    ma763_test.go:135: MA763 case=one arm=5 round=3 slot=2 reads=200 hits=0 max_est_B=0 cpu_us=25387 wall_us=18982 alloc_B=17753952 retained_B=457088
+    ma763_test.go:135: MA763 case=one arm=3 round=4 slot=0 reads=200 hits=0 max_est_B=0 cpu_us=27781 wall_us=20536 alloc_B=21744184 retained_B=457104
+    ma763_test.go:135: MA763 case=one arm=5 round=4 slot=1 reads=200 hits=0 max_est_B=0 cpu_us=29969 wall_us=22561 alloc_B=21743624 retained_B=457104
+    ma763_test.go:135: MA763 case=one arm=1 round=4 slot=2 reads=200 hits=0 max_est_B=0 cpu_us=30345 wall_us=22250 alloc_B=25720656 retained_B=457088
+    ma763_test.go:135: MA763 case=one arm=5 round=5 slot=0 reads=200 hits=0 max_est_B=0 cpu_us=23895 wall_us=18696 alloc_B=15772168 retained_B=457088
+    ma763_test.go:135: MA763 case=one arm=1 round=5 slot=1 reads=200 hits=0 max_est_B=0 cpu_us=26694 wall_us=19348 alloc_B=15772168 retained_B=457104
+    ma763_test.go:135: MA763 case=one arm=3 round=5 slot=2 reads=200 hits=0 max_est_B=0 cpu_us=111442 wall_us=82866 alloc_B=23739432 retained_B=457088
+    ma763_test.go:135: MA763 case=one arm=1 round=6 slot=0 reads=200 hits=0 max_est_B=0 cpu_us=367654 wall_us=267242 alloc_B=21744448 retained_B=457088
+    ma763_test.go:135: MA763 case=one arm=3 round=6 slot=1 reads=200 hits=0 max_est_B=0 cpu_us=54034 wall_us=41148 alloc_B=25716504 retained_B=457088
+    ma763_test.go:135: MA763 case=one arm=5 round=6 slot=2 reads=200 hits=0 max_est_B=0 cpu_us=29169 wall_us=22732 alloc_B=17767416 retained_B=457088
+    ma763_test.go:135: MA763 case=one arm=3 round=7 slot=0 reads=200 hits=0 max_est_B=0 cpu_us=28918 wall_us=21317 alloc_B=25734680 retained_B=457088
+    ma763_test.go:135: MA763 case=one arm=5 round=7 slot=1 reads=200 hits=0 max_est_B=0 cpu_us=27861 wall_us=20992 alloc_B=21757088 retained_B=457088
+    ma763_test.go:135: MA763 case=one arm=1 round=7 slot=2 reads=200 hits=0 max_est_B=0 cpu_us=29243 wall_us=21227 alloc_B=15772400 retained_B=457088
+    ma763_test.go:135: MA763 case=one arm=5 round=8 slot=0 reads=200 hits=0 max_est_B=0 cpu_us=48072 wall_us=34455 alloc_B=21744448 retained_B=457088
+    ma763_test.go:135: MA763 case=one arm=1 round=8 slot=1 reads=200 hits=0 max_est_B=0 cpu_us=49925 wall_us=35838 alloc_B=15785320 retained_B=457088
+    ma763_test.go:135: MA763 case=one arm=3 round=8 slot=2 reads=200 hits=0 max_est_B=0 cpu_us=27777 wall_us=20644 alloc_B=19761824 retained_B=457104
+=== RUN   TestMA763SnapshotPageSharing/cluster
+    ma763_test.go:135: MA763 case=cluster arm=1 round=0 slot=0 reads=1200 hits=0 max_est_B=0 cpu_us=143426 wall_us=109997 alloc_B=98481592 retained_B=2752488
+    ma763_test.go:135: MA763 case=cluster arm=3 round=0 slot=1 reads=1200 hits=688 max_est_B=948108 cpu_us=568506 wall_us=419701 alloc_B=85857200 retained_B=2734400
+    ma763_test.go:135: MA763 case=cluster arm=5 round=0 slot=2 reads=1200 hits=912 max_est_B=856792 cpu_us=157443 wall_us=122211 alloc_B=79209176 retained_B=2122064
+    ma763_test.go:135: MA763 case=cluster arm=3 round=1 slot=0 reads=1200 hits=688 max_est_B=948108 cpu_us=157120 wall_us=118440 alloc_B=81888720 retained_B=2734400
+    ma763_test.go:135: MA763 case=cluster arm=5 round=1 slot=1 reads=1200 hits=912 max_est_B=856792 cpu_us=121204 wall_us=93257 alloc_B=79198272 retained_B=2559336
+    ma763_test.go:135: MA763 case=cluster arm=1 round=1 slot=2 reads=1200 hits=0 max_est_B=0 cpu_us=180538 wall_us=138303 alloc_B=98487296 retained_B=2746312
+    ma763_test.go:135: MA763 case=cluster arm=5 round=2 slot=0 reads=1200 hits=912 max_est_B=856792 cpu_us=116870 wall_us=91774 alloc_B=79182088 retained_B=2567632
+    ma763_test.go:135: MA763 case=cluster arm=1 round=2 slot=1 reads=1200 hits=0 max_est_B=0 cpu_us=150798 wall_us=114959 alloc_B=94507992 retained_B=2741144
+    ma763_test.go:135: MA763 case=cluster arm=3 round=2 slot=2 reads=1200 hits=688 max_est_B=948108 cpu_us=145001 wall_us=106652 alloc_B=89857032 retained_B=2728976
+    ma763_test.go:135: MA763 case=cluster arm=1 round=3 slot=0 reads=1200 hits=0 max_est_B=0 cpu_us=143379 wall_us=108684 alloc_B=102466512 retained_B=2751792
+    ma763_test.go:135: MA763 case=cluster arm=3 round=3 slot=1 reads=1200 hits=688 max_est_B=948108 cpu_us=131134 wall_us=100405 alloc_B=85888384 retained_B=2734344
+    ma763_test.go:135: MA763 case=cluster arm=5 round=3 slot=2 reads=1200 hits=912 max_est_B=856792 cpu_us=118369 wall_us=90654 alloc_B=81185008 retained_B=2564800
+    ma763_test.go:135: MA763 case=cluster arm=3 round=4 slot=0 reads=1200 hits=688 max_est_B=948108 cpu_us=120116 wall_us=92864 alloc_B=75935120 retained_B=2729096
+    ma763_test.go:135: MA763 case=cluster arm=5 round=4 slot=1 reads=1200 hits=912 max_est_B=856792 cpu_us=121083 wall_us=90869 alloc_B=77231832 retained_B=2556632
+    ma763_test.go:135: MA763 case=cluster arm=1 round=4 slot=2 reads=1200 hits=0 max_est_B=0 cpu_us=151584 wall_us=113273 alloc_B=106435344 retained_B=2751792
+    ma763_test.go:135: MA763 case=cluster arm=5 round=5 slot=0 reads=1200 hits=912 max_est_B=856792 cpu_us=140111 wall_us=101604 alloc_B=73225888 retained_B=2564800
+    ma763_test.go:135: MA763 case=cluster arm=1 round=5 slot=1 reads=1200 hits=0 max_est_B=0 cpu_us=160008 wall_us=118139 alloc_B=104448296 retained_B=2746272
+    ma763_test.go:135: MA763 case=cluster arm=3 round=5 slot=2 reads=1200 hits=688 max_est_B=948108 cpu_us=424128 wall_us=316194 alloc_B=85867864 retained_B=2734344
+    ma763_test.go:135: MA763 case=cluster arm=1 round=6 slot=0 reads=1200 hits=0 max_est_B=0 cpu_us=182547 wall_us=136293 alloc_B=102450920 retained_B=2298072
+    ma763_test.go:135: MA763 case=cluster arm=3 round=6 slot=1 reads=1200 hits=688 max_est_B=948108 cpu_us=137729 wall_us=107207 alloc_B=79917008 retained_B=2734344
+    ma763_test.go:135: MA763 case=cluster arm=5 round=6 slot=2 reads=1200 hits=912 max_est_B=856792 cpu_us=136670 wall_us=105532 alloc_B=69263120 retained_B=2564800
+    ma763_test.go:135: MA763 case=cluster arm=3 round=7 slot=0 reads=1200 hits=688 max_est_B=948108 cpu_us=147800 wall_us=114757 alloc_B=87849920 retained_B=2739864
+    ma763_test.go:135: MA763 case=cluster arm=5 round=7 slot=1 reads=1200 hits=912 max_est_B=856792 cpu_us=120189 wall_us=93835 alloc_B=75250584 retained_B=2570320
+    ma763_test.go:135: MA763 case=cluster arm=1 round=7 slot=2 reads=1200 hits=0 max_est_B=0 cpu_us=144127 wall_us=111274 alloc_B=98482144 retained_B=2746272
+    ma763_test.go:135: MA763 case=cluster arm=5 round=8 slot=0 reads=1200 hits=912 max_est_B=856792 cpu_us=138017 wall_us=108619 alloc_B=81206080 retained_B=2564840
+    ma763_test.go:135: MA763 case=cluster arm=1 round=8 slot=1 reads=1200 hits=0 max_est_B=0 cpu_us=144824 wall_us=113112 alloc_B=90554928 retained_B=2303536
+    ma763_test.go:135: MA763 case=cluster arm=3 round=8 slot=2 reads=1200 hits=688 max_est_B=948108 cpu_us=134043 wall_us=101417 alloc_B=81888712 retained_B=2739864
+=== RUN   TestMA763SnapshotPageSharing/spread
+    ma763_test.go:135: MA763 case=spread arm=1 round=0 slot=0 reads=1200 hits=0 max_est_B=0 cpu_us=155548 wall_us=118759 alloc_B=100452984 retained_B=2747024
+    ma763_test.go:135: MA763 case=spread arm=3 round=0 slot=1 reads=1200 hits=336 max_est_B=579988 cpu_us=149275 wall_us=113585 alloc_B=95594704 retained_B=2812272
+    ma763_test.go:135: MA763 case=spread arm=5 round=0 slot=2 reads=1200 hits=472 max_est_B=1042188 cpu_us=141107 wall_us=110565 alloc_B=88685128 retained_B=2915304
+    ma763_test.go:135: MA763 case=spread arm=3 round=1 slot=0 reads=1200 hits=336 max_est_B=579988 cpu_us=162342 wall_us=121000 alloc_B=91614648 retained_B=2812328
+    ma763_test.go:135: MA763 case=spread arm=5 round=1 slot=1 reads=1200 hits=472 max_est_B=1042188 cpu_us=155043 wall_us=116411 alloc_B=84689200 retained_B=2920824
+    ma763_test.go:135: MA763 case=spread arm=1 round=1 slot=2 reads=1200 hits=0 max_est_B=0 cpu_us=177197 wall_us=131361 alloc_B=96514888 retained_B=2298072
+    ma763_test.go:135: MA763 case=spread arm=5 round=2 slot=0 reads=1200 hits=472 max_est_B=1042188 cpu_us=135199 wall_us=104518 alloc_B=82703032 retained_B=2909824
+    ma763_test.go:135: MA763 case=spread arm=1 round=2 slot=1 reads=1200 hits=0 max_est_B=0 cpu_us=148467 wall_us=112368 alloc_B=108421792 retained_B=2746328
+    ma763_test.go:135: MA763 case=spread arm=3 round=2 slot=2 reads=1200 hits=336 max_est_B=579988 cpu_us=834881 wall_us=637972 alloc_B=93601736 retained_B=2812312
+    ma763_test.go:135: MA763 case=spread arm=1 round=3 slot=0 reads=1200 hits=0 max_est_B=0 cpu_us=171229 wall_us=130589 alloc_B=98498296 retained_B=2746272
+    ma763_test.go:135: MA763 case=spread arm=3 round=3 slot=1 reads=1200 hits=336 max_est_B=579988 cpu_us=162656 wall_us=123281 alloc_B=99546520 retained_B=2812272
+    ma763_test.go:135: MA763 case=spread arm=5 round=3 slot=2 reads=1200 hits=472 max_est_B=1042188 cpu_us=142135 wall_us=109090 alloc_B=84685104 retained_B=2915360
+    ma763_test.go:135: MA763 case=spread arm=3 round=4 slot=0 reads=1200 hits=336 max_est_B=579988 cpu_us=165529 wall_us=120449 alloc_B=93612624 retained_B=2806792
+    ma763_test.go:135: MA763 case=spread arm=5 round=4 slot=1 reads=1200 hits=472 max_est_B=1042188 cpu_us=162450 wall_us=117656 alloc_B=90635128 retained_B=2920824
+    ma763_test.go:135: MA763 case=spread arm=1 round=4 slot=2 reads=1200 hits=0 max_est_B=0 cpu_us=161548 wall_us=119873 alloc_B=100489912 retained_B=2746328
+    ma763_test.go:135: MA763 case=spread arm=5 round=5 slot=0 reads=1200 hits=472 max_est_B=1042188 cpu_us=157831 wall_us=113861 alloc_B=80741776 retained_B=2920824
+    ma763_test.go:135: MA763 case=spread arm=1 round=5 slot=1 reads=1200 hits=0 max_est_B=0 cpu_us=180384 wall_us=127710 alloc_B=100484736 retained_B=2740808
+    ma763_test.go:135: MA763 case=spread arm=3 round=5 slot=2 reads=1200 hits=336 max_est_B=579988 cpu_us=154893 wall_us=119878 alloc_B=91630032 retained_B=2806792
+    ma763_test.go:135: MA763 case=spread arm=1 round=6 slot=0 reads=1200 hits=0 max_est_B=0 cpu_us=145829 wall_us=111363 alloc_B=96509696 retained_B=2746328
+    ma763_test.go:135: MA763 case=spread arm=3 round=6 slot=1 reads=1200 hits=336 max_est_B=579988 cpu_us=144197 wall_us=108657 alloc_B=95620176 retained_B=2812312
+    ma763_test.go:135: MA763 case=spread arm=5 round=6 slot=2 reads=1200 hits=472 max_est_B=1042188 cpu_us=149866 wall_us=112320 alloc_B=86676976 retained_B=3352792
+    ma763_test.go:135: MA763 case=spread arm=3 round=7 slot=0 reads=1200 hits=336 max_est_B=579988 cpu_us=142038 wall_us=106223 alloc_B=95593840 retained_B=2812272
+    ma763_test.go:135: MA763 case=spread arm=5 round=7 slot=1 reads=1200 hits=472 max_est_B=1042188 cpu_us=407104 wall_us=326769 alloc_B=90650192 retained_B=2920824
+    ma763_test.go:135: MA763 case=spread arm=1 round=7 slot=2 reads=1200 hits=0 max_est_B=0 cpu_us=200596 wall_us=153196 alloc_B=92516504 retained_B=2746272
+    ma763_test.go:135: MA763 case=spread arm=5 round=8 slot=0 reads=1200 hits=472 max_est_B=1042188 cpu_us=143928 wall_us=110709 alloc_B=90639760 retained_B=2920824
+    ma763_test.go:135: MA763 case=spread arm=1 round=8 slot=1 reads=1200 hits=0 max_est_B=0 cpu_us=162512 wall_us=123419 alloc_B=96505288 retained_B=2298072
+    ma763_test.go:135: MA763 case=spread arm=3 round=8 slot=2 reads=1200 hits=336 max_est_B=579988 cpu_us=145927 wall_us=110451 alloc_B=89638376 retained_B=2806808
+=== RUN   TestMA763SnapshotPageSharing/wide
+    ma763_test.go:135: MA763 case=wide arm=1 round=0 slot=0 reads=1200 hits=0 max_est_B=0 cpu_us=141061 wall_us=109396 alloc_B=104431160 retained_B=2746976
+    ma763_test.go:135: MA763 case=wide arm=3 round=0 slot=1 reads=1200 hits=0 max_est_B=0 cpu_us=169863 wall_us=130760 alloc_B=96626784 retained_B=2761304
+    ma763_test.go:135: MA763 case=wide arm=5 round=0 slot=2 reads=1200 hits=0 max_est_B=1046556 cpu_us=170901 wall_us=125691 alloc_B=94583232 retained_B=3194832
+    ma763_test.go:135: MA763 case=wide arm=3 round=1 slot=0 reads=1200 hits=0 max_est_B=0 cpu_us=161020 wall_us=120721 alloc_B=96631768 retained_B=2750320
+    ma763_test.go:135: MA763 case=wide arm=5 round=1 slot=1 reads=1200 hits=0 max_est_B=1046556 cpu_us=143594 wall_us=111453 alloc_B=96575688 retained_B=3189368
+    ma763_test.go:135: MA763 case=wide arm=1 round=1 slot=2 reads=1200 hits=0 max_est_B=0 cpu_us=137490 wall_us=107270 alloc_B=96473016 retained_B=2746272
+    ma763_test.go:135: MA763 case=wide arm=5 round=2 slot=0 reads=1200 hits=0 max_est_B=1046556 cpu_us=136677 wall_us=105920 alloc_B=94577448 retained_B=3189368
+    ma763_test.go:135: MA763 case=wide arm=1 round=2 slot=1 reads=1200 hits=0 max_est_B=0 cpu_us=661973 wall_us=476874 alloc_B=94496224 retained_B=2746272
+    ma763_test.go:135: MA763 case=wide arm=3 round=2 slot=2 reads=1200 hits=0 max_est_B=0 cpu_us=245750 wall_us=183662 alloc_B=102576832 retained_B=2755784
+    ma763_test.go:135: MA763 case=wide arm=1 round=3 slot=0 reads=1200 hits=0 max_est_B=0 cpu_us=163142 wall_us=123717 alloc_B=98449632 retained_B=2298056
+    ma763_test.go:135: MA763 case=wide arm=3 round=3 slot=1 reads=1200 hits=0 max_est_B=0 cpu_us=139601 wall_us=108875 alloc_B=92647568 retained_B=3204040
+    ma763_test.go:135: MA763 case=wide arm=5 round=3 slot=2 reads=1200 hits=0 max_est_B=1046556 cpu_us=194158 wall_us=150590 alloc_B=102509784 retained_B=3194832
+    ma763_test.go:135: MA763 case=wide arm=3 round=4 slot=0 reads=1200 hits=0 max_est_B=0 cpu_us=171269 wall_us=125555 alloc_B=96637472 retained_B=2755840
+    ma763_test.go:135: MA763 case=wide arm=5 round=4 slot=1 reads=1200 hits=0 max_est_B=1046556 cpu_us=151263 wall_us=118208 alloc_B=90604528 retained_B=3189368
+    ma763_test.go:135: MA763 case=wide arm=1 round=4 slot=2 reads=1200 hits=0 max_est_B=0 cpu_us=150805 wall_us=116685 alloc_B=98470960 retained_B=2746272
+    ma763_test.go:135: MA763 case=wide arm=5 round=5 slot=0 reads=1200 hits=0 max_est_B=1046556 cpu_us=173096 wall_us=128210 alloc_B=100523376 retained_B=3194832
+    ma763_test.go:135: MA763 case=wide arm=1 round=5 slot=1 reads=1200 hits=0 max_est_B=0 cpu_us=165233 wall_us=120610 alloc_B=98486528 retained_B=2751904
+    ma763_test.go:135: MA763 case=wide arm=3 round=5 slot=2 reads=1200 hits=0 max_est_B=0 cpu_us=139262 wall_us=108337 alloc_B=100600608 retained_B=2755784
+    ma763_test.go:135: MA763 case=wide arm=1 round=6 slot=0 reads=1200 hits=0 max_est_B=0 cpu_us=165211 wall_us=122752 alloc_B=98475616 retained_B=2740792
+    ma763_test.go:135: MA763 case=wide arm=3 round=6 slot=1 reads=1200 hits=0 max_est_B=0 cpu_us=164519 wall_us=125499 alloc_B=104574504 retained_B=2761304
+    ma763_test.go:135: MA763 case=wide arm=5 round=6 slot=2 reads=1200 hits=0 max_est_B=1046556 cpu_us=139804 wall_us=108987 alloc_B=88596472 retained_B=3189368
+    ma763_test.go:135: MA763 case=wide arm=3 round=7 slot=0 reads=1200 hits=0 max_est_B=0 cpu_us=569045 wall_us=426191 alloc_B=94644712 retained_B=2755768
+    ma763_test.go:135: MA763 case=wide arm=5 round=7 slot=1 reads=1200 hits=0 max_est_B=1046556 cpu_us=152914 wall_us=119033 alloc_B=96564752 retained_B=3194888
+    ma763_test.go:135: MA763 case=wide arm=1 round=7 slot=2 reads=1200 hits=0 max_est_B=0 cpu_us=162550 wall_us=124948 alloc_B=106413184 retained_B=2746272
+    ma763_test.go:135: MA763 case=wide arm=5 round=8 slot=0 reads=1200 hits=0 max_est_B=1046556 cpu_us=154659 wall_us=120142 alloc_B=104491632 retained_B=3200352
+    ma763_test.go:135: MA763 case=wide arm=1 round=8 slot=1 reads=1200 hits=0 max_est_B=0 cpu_us=137756 wall_us=108305 alloc_B=92498816 retained_B=2740808
+    ma763_test.go:135: MA763 case=wide arm=3 round=8 slot=2 reads=1200 hits=0 max_est_B=0 cpu_us=133578 wall_us=103407 alloc_B=94645016 retained_B=2761304
+--- PASS: TestMA763SnapshotPageSharing (24.41s)
+    --- PASS: TestMA763SnapshotPageSharing/one (2.50s)
+    --- PASS: TestMA763SnapshotPageSharing/cluster (5.68s)
+    --- PASS: TestMA763SnapshotPageSharing/spread (6.74s)
+    --- PASS: TestMA763SnapshotPageSharing/wide (9.49s)
+PASS
