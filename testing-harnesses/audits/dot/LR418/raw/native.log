@@ -1,0 +1,11 @@
+=== RUN   TestLR418ParsedWrapperCharge
+    lr418_test.go:102: file=ma863/data/wide_plain.parquet kind=10 wire=162091 stock_charge=648620 physical=167512 heap=147519 members=32 recipe=160957 prefix=0
+    lr418_test.go:102: file=ma863/data/wide_snappy.parquet kind=10 wire=162089 stock_charge=648612 physical=167512 heap=113702 members=32 recipe=160956 prefix=0
+    lr418_test.go:102: file=ma866/data/wide_snappy.sst kind=9 wire=213677 stock_charge=854964 physical=378936 heap=357439 members=2066 recipe=141390 prefix=0
+    lr418_test.go:102: file=ma1095/fixture/v2-brotli.parquet kind=10 wire=7144 stock_charge=28832 physical=8104 heap=0 members=11 recipe=6750 prefix=0
+    lr418_test.go:102: file=ma1080/fixtures/datapage_v2.snappy.parquet kind=10 wire=1394 stock_charge=5832 physical=2024 heap=0 members=7 recipe=1144 prefix=0
+    lr418_test.go:102: file=ma808/inputs/libarchive.tar.gz kind=6 wire=1936 stock_charge=8000 physical=2360 heap=0 members=2 recipe=1815 prefix=0
+    lr418_test.go:102: file=native-tar kind=1 wire=615 stock_charge=2716 physical=1992 heap=0 members=17 recipe=0 prefix=0
+--- PASS: TestLR418ParsedWrapperCharge (2.85s)
+PASS
+ok  	zeros3	2.860s

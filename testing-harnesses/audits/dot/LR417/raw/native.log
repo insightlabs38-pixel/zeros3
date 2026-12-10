@@ -1,0 +1,7 @@
+=== RUN   TestLR417Footprint
+    lr417_test.go:123: file=wide_plain blocks=8192 exceptions=0 wire=199310 base=1585856 compact=799448 base_heap=1593473 compact_heap=749670 row=120 compact_row=24
+    lr417_test.go:123: file=wide_snappy blocks=8192 exceptions=0 wire=207502 base=1585856 compact=799448 base_heap=1593473 compact_heap=748851 row=120 compact_row=24
+    lr417_test.go:123: file=rocksdb_lz4hc_small blocks=75 exceptions=75 wire=2299 base=17224 compact=16128 base_heap=0 compact_heap=15973 row=120 compact_row=24
+--- PASS: TestLR417Footprint (0.59s)
+PASS
+ok  	zeros3	0.601s
