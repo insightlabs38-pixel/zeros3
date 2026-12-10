@@ -1,0 +1,345 @@
+=== RUN   TestMA1032Exact
+--- PASS: TestMA1032Exact (3.13s)
+=== RUN   TestMA1032Exact
+--- PASS: TestMA1032Exact (3.34s)
+=== RUN   TestMA1032Exact
+--- PASS: TestMA1032Exact (3.24s)
+=== RUN   TestMA1032Exact
+--- PASS: TestMA1032Exact (3.69s)
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1032
+BenchmarkMA1032/jq/build/base
+BenchmarkMA1032/jq/build/base-2         	      21	   5577225 ns/op	 390.71 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/jq/build/base-2         	      16	   5758741 ns/op	 378.39 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/jq/build/base-2         	      18	   5161012 ns/op	 422.22 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/jq/build/base-2         	      21	   4876409 ns/op	 446.86 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/jq/build/layout
+BenchmarkMA1032/jq/build/layout-2       	      21	   5273389 ns/op	 413.22 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/jq/build/layout-2       	      20	   5042546 ns/op	 432.14 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/jq/build/layout-2       	      21	   5675536 ns/op	 383.94 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/jq/build/layout-2       	      22	   4987742 ns/op	 436.89 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/jq/build/roll
+BenchmarkMA1032/jq/build/roll-2         	      20	   5050533 ns/op	 431.45 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/jq/build/roll-2         	      16	   6263563 ns/op	 347.90 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/jq/build/roll-2         	      20	   6235992 ns/op	 349.43 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/jq/build/roll-2         	      18	   5484089 ns/op	 397.34 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/jq/build/both
+BenchmarkMA1032/jq/build/both-2         	      19	   5341232 ns/op	 407.97 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/jq/build/both-2         	      19	   5212726 ns/op	 418.03 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/jq/build/both-2         	      20	   5300090 ns/op	 411.14 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/jq/build/both-2         	      19	   6310536 ns/op	 345.31 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/jq/build/aa
+BenchmarkMA1032/jq/build/aa-2           	       3	  32511974 ns/op	  67.02 MB/s	     186 B/op	       2 allocs/op
+BenchmarkMA1032/jq/build/aa-2           	      15	   6627249 ns/op	 328.80 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/jq/build/aa-2           	      21	   7619257 ns/op	 286.00 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/jq/build/aa-2           	      20	   5430278 ns/op	 401.28 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/jq/match/base
+BenchmarkMA1032/jq/match/base-2         	      14	   6873560 ns/op	 317.02 MB/s	  524112 B/op	      14 allocs/op
+BenchmarkMA1032/jq/match/base-2         	      21	   5368596 ns/op	 405.89 MB/s	  524112 B/op	      14 allocs/op
+BenchmarkMA1032/jq/match/base-2         	      18	   5341626 ns/op	 407.94 MB/s	  524112 B/op	      14 allocs/op
+BenchmarkMA1032/jq/match/base-2         	      18	   5242524 ns/op	 415.65 MB/s	  524112 B/op	      14 allocs/op
+BenchmarkMA1032/jq/match/roll
+BenchmarkMA1032/jq/match/roll-2         	      22	   4923459 ns/op	 442.59 MB/s	  524112 B/op	      14 allocs/op
+BenchmarkMA1032/jq/match/roll-2         	      21	   4698310 ns/op	 463.80 MB/s	  524112 B/op	      14 allocs/op
+BenchmarkMA1032/jq/match/roll-2         	      20	   4854680 ns/op	 448.86 MB/s	  524112 B/op	      14 allocs/op
+BenchmarkMA1032/jq/match/roll-2         	      19	   5061419 ns/op	 430.53 MB/s	  524112 B/op	      14 allocs/op
+BenchmarkMA1032/jq/match/guard
+BenchmarkMA1032/jq/match/guard-2        	      19	   5820648 ns/op	 374.37 MB/s	  524112 B/op	      14 allocs/op
+BenchmarkMA1032/jq/match/guard-2        	      20	   5065283 ns/op	 430.20 MB/s	  524112 B/op	      14 allocs/op
+BenchmarkMA1032/jq/match/guard-2        	      21	   4849579 ns/op	 449.33 MB/s	  524112 B/op	      14 allocs/op
+BenchmarkMA1032/jq/match/guard-2        	      20	   5796409 ns/op	 375.93 MB/s	  524112 B/op	      14 allocs/op
+BenchmarkMA1032/jq/match/aa
+BenchmarkMA1032/jq/match/aa-2           	      19	   4858947 ns/op	 448.47 MB/s	  524112 B/op	      14 allocs/op
+BenchmarkMA1032/jq/match/aa-2           	      21	   4780243 ns/op	 455.85 MB/s	  524112 B/op	      14 allocs/op
+BenchmarkMA1032/jq/match/aa-2           	      21	   4904534 ns/op	 444.30 MB/s	  524112 B/op	      14 allocs/op
+BenchmarkMA1032/jq/match/aa-2           	      21	   4879344 ns/op	 446.59 MB/s	  524112 B/op	      14 allocs/op
+BenchmarkMA1032/jq/windowbuild/base
+BenchmarkMA1032/jq/windowbuild/base-2   	      20	   6927537 ns/op	 314.55 MB/s	 4643755 B/op	     114 allocs/op
+BenchmarkMA1032/jq/windowbuild/base-2   	       8	  12367515 ns/op	 176.19 MB/s	 4643710 B/op	     114 allocs/op
+BenchmarkMA1032/jq/windowbuild/base-2   	      15	   6408210 ns/op	 340.04 MB/s	 4643696 B/op	     114 allocs/op
+BenchmarkMA1032/jq/windowbuild/base-2   	      19	   6115426 ns/op	 356.32 MB/s	 4643696 B/op	     114 allocs/op
+BenchmarkMA1032/jq/windowbuild/roll
+BenchmarkMA1032/jq/windowbuild/roll-2   	      19	   4867417 ns/op	 447.69 MB/s	 4643696 B/op	     114 allocs/op
+BenchmarkMA1032/jq/windowbuild/roll-2   	      33	   4279867 ns/op	 509.14 MB/s	 4643710 B/op	     114 allocs/op
+BenchmarkMA1032/jq/windowbuild/roll-2   	      32	   3579143 ns/op	 608.83 MB/s	 4643786 B/op	     114 allocs/op
+BenchmarkMA1032/jq/windowbuild/roll-2   	      25	   5607797 ns/op	 388.58 MB/s	 4643696 B/op	     114 allocs/op
+BenchmarkMA1032/jq/windowbuild/aa
+BenchmarkMA1032/jq/windowbuild/aa-2     	      19	   6129740 ns/op	 355.49 MB/s	 4643696 B/op	     114 allocs/op
+BenchmarkMA1032/jq/windowbuild/aa-2     	      16	   6088770 ns/op	 357.88 MB/s	 4643696 B/op	     114 allocs/op
+BenchmarkMA1032/jq/windowbuild/aa-2     	      18	   6176652 ns/op	 352.79 MB/s	 4643696 B/op	     114 allocs/op
+BenchmarkMA1032/jq/windowbuild/aa-2     	      19	   5335516 ns/op	 408.41 MB/s	 4643696 B/op	     114 allocs/op
+BenchmarkMA1032/nginx/build/base
+BenchmarkMA1032/nginx/build/base-2      	      20	   5345774 ns/op	 407.63 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/nginx/build/base-2      	      16	   5823567 ns/op	 374.18 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/nginx/build/base-2      	      20	   5247404 ns/op	 415.27 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/nginx/build/base-2      	      20	   5364697 ns/op	 406.19 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/nginx/build/layout
+BenchmarkMA1032/nginx/build/layout-2    	      15	   6546651 ns/op	 332.85 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/nginx/build/layout-2    	      19	   5554466 ns/op	 392.31 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/nginx/build/layout-2    	      18	   5480998 ns/op	 397.57 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/nginx/build/layout-2    	      15	   6782748 ns/op	 321.27 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/nginx/build/roll
+BenchmarkMA1032/nginx/build/roll-2      	      20	  10376170 ns/op	 210.01 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/nginx/build/roll-2      	      12	   8315110 ns/op	 262.06 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/nginx/build/roll-2      	      18	   5236068 ns/op	 416.17 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/nginx/build/roll-2      	      20	   5747630 ns/op	 379.13 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/nginx/build/both
+BenchmarkMA1032/nginx/build/both-2      	      20	   5397821 ns/op	 403.69 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/nginx/build/both-2      	      21	   5168150 ns/op	 421.63 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/nginx/build/both-2      	      19	   5522146 ns/op	 394.61 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/nginx/build/both-2      	      19	   5382518 ns/op	 404.84 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/nginx/build/aa
+BenchmarkMA1032/nginx/build/aa-2        	      21	   4757331 ns/op	 458.05 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/nginx/build/aa-2        	      19	   5074892 ns/op	 429.38 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/nginx/build/aa-2        	      19	   5024471 ns/op	 433.69 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/nginx/build/aa-2        	      21	   4918204 ns/op	 443.06 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/nginx/match/base
+BenchmarkMA1032/nginx/match/base-2      	      50	   1998007 ns/op	1090.62 MB/s	  212816 B/op	      12 allocs/op
+BenchmarkMA1032/nginx/match/base-2      	      68	   1583666 ns/op	1375.97 MB/s	  212816 B/op	      12 allocs/op
+BenchmarkMA1032/nginx/match/base-2      	      64	   1642590 ns/op	1326.61 MB/s	  212816 B/op	      12 allocs/op
+BenchmarkMA1032/nginx/match/base-2      	      68	   1940146 ns/op	1123.15 MB/s	  212816 B/op	      12 allocs/op
+BenchmarkMA1032/nginx/match/roll
+BenchmarkMA1032/nginx/match/roll-2      	      69	   1508298 ns/op	1444.72 MB/s	  212816 B/op	      12 allocs/op
+BenchmarkMA1032/nginx/match/roll-2      	      73	   1349122 ns/op	1615.18 MB/s	  212816 B/op	      12 allocs/op
+BenchmarkMA1032/nginx/match/roll-2      	      73	   1421200 ns/op	1533.26 MB/s	  212816 B/op	      12 allocs/op
+BenchmarkMA1032/nginx/match/roll-2      	      80	   1457949 ns/op	1494.61 MB/s	  212816 B/op	      12 allocs/op
+BenchmarkMA1032/nginx/match/guard
+BenchmarkMA1032/nginx/match/guard-2     	      60	   4629566 ns/op	 470.69 MB/s	  212816 B/op	      12 allocs/op
+BenchmarkMA1032/nginx/match/guard-2     	      56	   1834118 ns/op	1188.08 MB/s	  212816 B/op	      12 allocs/op
+BenchmarkMA1032/nginx/match/guard-2     	      69	   1509792 ns/op	1443.29 MB/s	  212816 B/op	      12 allocs/op
+BenchmarkMA1032/nginx/match/guard-2     	      70	   1501712 ns/op	1451.06 MB/s	  212816 B/op	      12 allocs/op
+BenchmarkMA1032/nginx/match/aa
+BenchmarkMA1032/nginx/match/aa-2        	      73	   1555207 ns/op	1401.15 MB/s	  212816 B/op	      12 allocs/op
+BenchmarkMA1032/nginx/match/aa-2        	      69	   1688215 ns/op	1290.76 MB/s	  212816 B/op	      12 allocs/op
+BenchmarkMA1032/nginx/match/aa-2        	      60	   1511486 ns/op	1441.68 MB/s	  212816 B/op	      12 allocs/op
+BenchmarkMA1032/nginx/match/aa-2        	      73	   1502762 ns/op	1450.04 MB/s	  212816 B/op	      12 allocs/op
+BenchmarkMA1032/nginx/windowbuild/base
+BenchmarkMA1032/nginx/windowbuild/base-2         	      26	   5070279 ns/op	 429.77 MB/s	 4672368 B/op	     116 allocs/op
+BenchmarkMA1032/nginx/windowbuild/base-2         	      16	   6178063 ns/op	 352.71 MB/s	 4672368 B/op	     116 allocs/op
+BenchmarkMA1032/nginx/windowbuild/base-2         	      32	   3587055 ns/op	 607.48 MB/s	 4672368 B/op	     116 allocs/op
+BenchmarkMA1032/nginx/windowbuild/base-2         	      33	   3701602 ns/op	 588.68 MB/s	 4672368 B/op	     116 allocs/op
+BenchmarkMA1032/nginx/windowbuild/roll
+BenchmarkMA1032/nginx/windowbuild/roll-2         	      28	   3540233 ns/op	 615.52 MB/s	 4672368 B/op	     116 allocs/op
+BenchmarkMA1032/nginx/windowbuild/roll-2         	      30	   3463447 ns/op	 629.16 MB/s	 4672368 B/op	     116 allocs/op
+BenchmarkMA1032/nginx/windowbuild/roll-2         	      31	   3774211 ns/op	 577.36 MB/s	 4672368 B/op	     116 allocs/op
+BenchmarkMA1032/nginx/windowbuild/roll-2         	      30	   4086510 ns/op	 533.24 MB/s	 4672368 B/op	     116 allocs/op
+BenchmarkMA1032/nginx/windowbuild/aa
+BenchmarkMA1032/nginx/windowbuild/aa-2           	      31	   4279628 ns/op	 509.17 MB/s	 4672491 B/op	     116 allocs/op
+BenchmarkMA1032/nginx/windowbuild/aa-2           	      21	   4639565 ns/op	 469.67 MB/s	 4672436 B/op	     116 allocs/op
+BenchmarkMA1032/nginx/windowbuild/aa-2           	      31	   4295861 ns/op	 507.25 MB/s	 4672482 B/op	     116 allocs/op
+BenchmarkMA1032/nginx/windowbuild/aa-2           	      12	  17475084 ns/op	 124.70 MB/s	 4672488 B/op	     116 allocs/op
+BenchmarkMA1032/curl/build/base
+BenchmarkMA1032/curl/build/base-2                	      20	   5441519 ns/op	 400.45 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/curl/build/base-2                	      21	   5307858 ns/op	 410.54 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/curl/build/base-2                	      18	   5685900 ns/op	 383.24 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/curl/build/base-2                	      19	   5044648 ns/op	 431.96 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/curl/build/layout
+BenchmarkMA1032/curl/build/layout-2              	      20	   5237441 ns/op	 416.06 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/curl/build/layout-2              	      21	   5035789 ns/op	 432.72 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/curl/build/layout-2              	      20	   4937235 ns/op	 441.35 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/curl/build/layout-2              	      22	   4793500 ns/op	 454.59 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/curl/build/roll
+BenchmarkMA1032/curl/build/roll-2                	      19	   5367613 ns/op	 405.97 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/curl/build/roll-2                	      20	   5307924 ns/op	 410.53 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/curl/build/roll-2                	      20	   5271522 ns/op	 413.37 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/curl/build/roll-2                	      19	   5320541 ns/op	 409.56 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/curl/build/both
+BenchmarkMA1032/curl/build/both-2                	      20	   5163192 ns/op	 422.04 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/curl/build/both-2                	      20	   5290725 ns/op	 411.87 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/curl/build/both-2                	      21	   5007817 ns/op	 435.13 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/curl/build/both-2                	      20	   4992910 ns/op	 436.43 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/curl/build/aa
+BenchmarkMA1032/curl/build/aa-2                  	      21	   4807382 ns/op	 453.28 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/curl/build/aa-2                  	      22	   4700995 ns/op	 463.53 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/curl/build/aa-2                  	      21	   5343829 ns/op	 407.77 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/curl/build/aa-2                  	       8	  18784296 ns/op	 116.00 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/curl/match/base
+BenchmarkMA1032/curl/match/base-2                	      18	   5622125 ns/op	 387.59 MB/s	 1474384 B/op	      17 allocs/op
+BenchmarkMA1032/curl/match/base-2                	      20	   4983124 ns/op	 437.29 MB/s	 1474384 B/op	      17 allocs/op
+BenchmarkMA1032/curl/match/base-2                	      28	   4641377 ns/op	 469.49 MB/s	 1474384 B/op	      17 allocs/op
+BenchmarkMA1032/curl/match/base-2                	      25	   4411420 ns/op	 493.96 MB/s	 1474384 B/op	      17 allocs/op
+BenchmarkMA1032/curl/match/roll
+BenchmarkMA1032/curl/match/roll-2                	      25	   3688580 ns/op	 590.76 MB/s	 1474384 B/op	      17 allocs/op
+BenchmarkMA1032/curl/match/roll-2                	      30	   3638831 ns/op	 598.84 MB/s	 1474384 B/op	      17 allocs/op
+BenchmarkMA1032/curl/match/roll-2                	      25	   3710599 ns/op	 587.26 MB/s	 1474384 B/op	      17 allocs/op
+BenchmarkMA1032/curl/match/roll-2                	      30	   4301577 ns/op	 506.58 MB/s	 1474384 B/op	      17 allocs/op
+BenchmarkMA1032/curl/match/guard
+BenchmarkMA1032/curl/match/guard-2               	      26	   3707855 ns/op	 587.69 MB/s	 1474384 B/op	      17 allocs/op
+BenchmarkMA1032/curl/match/guard-2               	      28	   3842209 ns/op	 567.14 MB/s	 1474384 B/op	      17 allocs/op
+BenchmarkMA1032/curl/match/guard-2               	      20	   4945212 ns/op	 440.64 MB/s	 1474384 B/op	      17 allocs/op
+BenchmarkMA1032/curl/match/guard-2               	      21	   4666406 ns/op	 466.97 MB/s	 1474384 B/op	      17 allocs/op
+BenchmarkMA1032/curl/match/aa
+BenchmarkMA1032/curl/match/aa-2                  	      27	   4005032 ns/op	 544.08 MB/s	 1474384 B/op	      17 allocs/op
+BenchmarkMA1032/curl/match/aa-2                  	      21	   4359431 ns/op	 499.85 MB/s	 1474384 B/op	      17 allocs/op
+BenchmarkMA1032/curl/match/aa-2                  	      26	   3941127 ns/op	 552.91 MB/s	 1474384 B/op	      17 allocs/op
+BenchmarkMA1032/curl/match/aa-2                  	      25	   4005542 ns/op	 544.01 MB/s	 1474384 B/op	      17 allocs/op
+BenchmarkMA1032/curl/windowbuild/base
+BenchmarkMA1032/curl/windowbuild/base-2          	      26	   5627417 ns/op	 387.22 MB/s	 4643696 B/op	     114 allocs/op
+BenchmarkMA1032/curl/windowbuild/base-2          	      16	   5820150 ns/op	 374.40 MB/s	 4643696 B/op	     114 allocs/op
+BenchmarkMA1032/curl/windowbuild/base-2          	      19	   6709012 ns/op	 324.80 MB/s	 4643696 B/op	     114 allocs/op
+BenchmarkMA1032/curl/windowbuild/base-2          	       5	  18632627 ns/op	 116.95 MB/s	 4643696 B/op	     114 allocs/op
+BenchmarkMA1032/curl/windowbuild/roll
+BenchmarkMA1032/curl/windowbuild/roll-2          	      19	   5020083 ns/op	 434.07 MB/s	 4643696 B/op	     114 allocs/op
+BenchmarkMA1032/curl/windowbuild/roll-2          	      25	   4289179 ns/op	 508.04 MB/s	 4643696 B/op	     114 allocs/op
+BenchmarkMA1032/curl/windowbuild/roll-2          	      28	   4438960 ns/op	 490.90 MB/s	 4643696 B/op	     114 allocs/op
+BenchmarkMA1032/curl/windowbuild/roll-2          	      30	   4185806 ns/op	 520.59 MB/s	 4643696 B/op	     114 allocs/op
+BenchmarkMA1032/curl/windowbuild/aa
+BenchmarkMA1032/curl/windowbuild/aa-2            	      26	   4603263 ns/op	 473.38 MB/s	 4643696 B/op	     114 allocs/op
+BenchmarkMA1032/curl/windowbuild/aa-2            	      25	   4636595 ns/op	 469.97 MB/s	 4643696 B/op	     114 allocs/op
+BenchmarkMA1032/curl/windowbuild/aa-2            	      25	   6044312 ns/op	 360.52 MB/s	 4643704 B/op	     114 allocs/op
+BenchmarkMA1032/curl/windowbuild/aa-2            	      24	   4605233 ns/op	 473.17 MB/s	 4643700 B/op	     114 allocs/op
+BenchmarkMA1032/different/build/base
+BenchmarkMA1032/different/build/base-2           	      18	   6334023 ns/op	 331.09 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/different/build/base-2           	      20	   5429452 ns/op	 386.25 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/different/build/base-2           	      19	   5926905 ns/op	 353.84 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/different/build/base-2           	      18	   5674869 ns/op	 369.55 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/different/build/layout
+BenchmarkMA1032/different/build/layout-2         	      20	   5230737 ns/op	 400.93 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/different/build/layout-2         	      20	   5366005 ns/op	 390.82 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/different/build/layout-2         	      19	   5254225 ns/op	 399.14 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/different/build/layout-2         	      20	   5210794 ns/op	 402.46 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/different/build/roll
+BenchmarkMA1032/different/build/roll-2           	      16	   5840858 ns/op	 359.05 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/different/build/roll-2           	      16	   6052272 ns/op	 346.51 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/different/build/roll-2           	       7	  19862213 ns/op	 105.59 MB/s	     185 B/op	       2 allocs/op
+BenchmarkMA1032/different/build/roll-2           	      18	   5884571 ns/op	 356.38 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/different/build/both
+BenchmarkMA1032/different/build/both-2           	      18	   5506083 ns/op	 380.88 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/different/build/both-2           	      19	   5463905 ns/op	 383.82 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/different/build/both-2           	      18	   5586594 ns/op	 375.39 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/different/build/both-2           	      19	   5597449 ns/op	 374.66 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/different/build/aa
+BenchmarkMA1032/different/build/aa-2             	      19	   5303373 ns/op	 395.44 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/different/build/aa-2             	      19	   5374205 ns/op	 390.23 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/different/build/aa-2             	      19	   5313172 ns/op	 394.71 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/different/build/aa-2             	      19	   5201398 ns/op	 403.19 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/different/match/base
+BenchmarkMA1032/different/match/base-2           	       7	  12862984 ns/op	 163.04 MB/s	      64 B/op	       1 allocs/op
+BenchmarkMA1032/different/match/base-2           	       8	  11845879 ns/op	 177.04 MB/s	      64 B/op	       1 allocs/op
+BenchmarkMA1032/different/match/base-2           	       8	  12995649 ns/op	 161.37 MB/s	      64 B/op	       1 allocs/op
+BenchmarkMA1032/different/match/base-2           	       8	  11911128 ns/op	 176.07 MB/s	      64 B/op	       1 allocs/op
+BenchmarkMA1032/different/match/roll
+BenchmarkMA1032/different/match/roll-2           	       8	  11992188 ns/op	 174.88 MB/s	      64 B/op	       1 allocs/op
+BenchmarkMA1032/different/match/roll-2           	       8	  11738521 ns/op	 178.66 MB/s	      64 B/op	       1 allocs/op
+BenchmarkMA1032/different/match/roll-2           	       9	  10949728 ns/op	 191.53 MB/s	      64 B/op	       1 allocs/op
+BenchmarkMA1032/different/match/roll-2           	       9	  11007425 ns/op	 190.52 MB/s	      64 B/op	       1 allocs/op
+BenchmarkMA1032/different/match/guard
+BenchmarkMA1032/different/match/guard-2          	       8	  12539548 ns/op	 167.24 MB/s	      64 B/op	       1 allocs/op
+BenchmarkMA1032/different/match/guard-2          	       8	  12072706 ns/op	 173.71 MB/s	      64 B/op	       1 allocs/op
+BenchmarkMA1032/different/match/guard-2          	       7	  13201912 ns/op	 158.85 MB/s	      64 B/op	       1 allocs/op
+BenchmarkMA1032/different/match/guard-2          	       7	  34865855 ns/op	  60.15 MB/s	      64 B/op	       1 allocs/op
+BenchmarkMA1032/different/match/aa
+BenchmarkMA1032/different/match/aa-2             	       7	  14601130 ns/op	 143.63 MB/s	      64 B/op	       1 allocs/op
+BenchmarkMA1032/different/match/aa-2             	       8	  12573708 ns/op	 166.79 MB/s	      64 B/op	       1 allocs/op
+BenchmarkMA1032/different/match/aa-2             	       8	  12392394 ns/op	 169.23 MB/s	      64 B/op	       1 allocs/op
+BenchmarkMA1032/different/match/aa-2             	       8	  11908314 ns/op	 176.11 MB/s	      64 B/op	       1 allocs/op
+BenchmarkMA1032/different/windowbuild/base
+BenchmarkMA1032/different/windowbuild/base-2     	      10	   9274098 ns/op	 226.13 MB/s	 7804507 B/op	     102 allocs/op
+BenchmarkMA1032/different/windowbuild/base-2     	      16	   6790134 ns/op	 308.85 MB/s	 7804503 B/op	     102 allocs/op
+BenchmarkMA1032/different/windowbuild/base-2     	      20	   5196149 ns/op	 403.60 MB/s	 7804496 B/op	     102 allocs/op
+BenchmarkMA1032/different/windowbuild/base-2     	      24	   5006689 ns/op	 418.87 MB/s	 7804500 B/op	     102 allocs/op
+BenchmarkMA1032/different/windowbuild/roll
+BenchmarkMA1032/different/windowbuild/roll-2     	      25	   5047864 ns/op	 415.45 MB/s	 7804496 B/op	     102 allocs/op
+BenchmarkMA1032/different/windowbuild/roll-2     	      24	   5162010 ns/op	 406.27 MB/s	 7804496 B/op	     102 allocs/op
+BenchmarkMA1032/different/windowbuild/roll-2     	      20	   5122020 ns/op	 409.44 MB/s	 7804496 B/op	     102 allocs/op
+BenchmarkMA1032/different/windowbuild/roll-2     	      22	   5088878 ns/op	 412.10 MB/s	 7804496 B/op	     102 allocs/op
+BenchmarkMA1032/different/windowbuild/aa
+BenchmarkMA1032/different/windowbuild/aa-2       	      16	   6304763 ns/op	 332.63 MB/s	 7804496 B/op	     102 allocs/op
+BenchmarkMA1032/different/windowbuild/aa-2       	      20	   5940429 ns/op	 353.03 MB/s	 7804496 B/op	     102 allocs/op
+BenchmarkMA1032/different/windowbuild/aa-2       	      19	   5909489 ns/op	 354.88 MB/s	 7804496 B/op	     102 allocs/op
+BenchmarkMA1032/different/windowbuild/aa-2       	      15	   7766618 ns/op	 270.02 MB/s	 7804496 B/op	     102 allocs/op
+BenchmarkMA1032/tiny/build/base
+BenchmarkMA1032/tiny/build/base-2                	   27666	      3885 ns/op	 131.78 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/tiny/build/base-2                	   27146	      4506 ns/op	 113.64 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/tiny/build/base-2                	   26972	      4063 ns/op	 126.01 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/tiny/build/base-2                	   27478	      3917 ns/op	 130.72 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/tiny/build/layout
+BenchmarkMA1032/tiny/build/layout-2              	   27982	      3957 ns/op	 129.38 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/tiny/build/layout-2              	   26761	      4005 ns/op	 127.83 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/tiny/build/layout-2              	   27774	      3912 ns/op	 130.86 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/tiny/build/layout-2              	   27381	      3903 ns/op	 131.20 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/tiny/build/roll
+BenchmarkMA1032/tiny/build/roll-2                	   28002	      3974 ns/op	 128.85 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/tiny/build/roll-2                	   23614	      4185 ns/op	 122.34 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/tiny/build/roll-2                	   26865	      4149 ns/op	 123.39 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/tiny/build/roll-2                	   25747	      4155 ns/op	 123.23 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/tiny/build/both
+BenchmarkMA1032/tiny/build/both-2                	   26858	      3986 ns/op	 128.45 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/tiny/build/both-2                	   24650	      4344 ns/op	 117.87 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/tiny/build/both-2                	   26926	      3967 ns/op	 129.07 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/tiny/build/both-2                	   26853	      4040 ns/op	 126.73 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/tiny/build/aa
+BenchmarkMA1032/tiny/build/aa-2                  	   26298	      4048 ns/op	 126.48 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/tiny/build/aa-2                  	   26245	      4063 ns/op	 126.00 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/tiny/build/aa-2                  	   25623	      4230 ns/op	 121.04 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/tiny/build/aa-2                  	   27140	      3972 ns/op	 128.90 MB/s	     184 B/op	       2 allocs/op
+BenchmarkMA1032/tiny/match/base
+BenchmarkMA1032/tiny/match/base-2                	  246046	       548.3 ns/op	 933.85 MB/s	     400 B/op	       3 allocs/op
+BenchmarkMA1032/tiny/match/base-2                	  236245	       441.5 ns/op	1159.81 MB/s	     400 B/op	       3 allocs/op
+BenchmarkMA1032/tiny/match/base-2                	  273483	       427.7 ns/op	1197.06 MB/s	     400 B/op	       3 allocs/op
+BenchmarkMA1032/tiny/match/base-2                	  263314	       430.7 ns/op	1188.87 MB/s	     400 B/op	       3 allocs/op
+BenchmarkMA1032/tiny/match/roll
+BenchmarkMA1032/tiny/match/roll-2                	  250467	       464.2 ns/op	1102.95 MB/s	     400 B/op	       3 allocs/op
+BenchmarkMA1032/tiny/match/roll-2                	  228602	       459.7 ns/op	1113.69 MB/s	     400 B/op	       3 allocs/op
+BenchmarkMA1032/tiny/match/roll-2                	  275089	       432.2 ns/op	1184.62 MB/s	     400 B/op	       3 allocs/op
+BenchmarkMA1032/tiny/match/roll-2                	  229850	       426.1 ns/op	1201.57 MB/s	     400 B/op	       3 allocs/op
+BenchmarkMA1032/tiny/match/guard
+BenchmarkMA1032/tiny/match/guard-2               	  253203	       441.0 ns/op	1160.92 MB/s	     400 B/op	       3 allocs/op
+BenchmarkMA1032/tiny/match/guard-2               	  220153	       455.1 ns/op	1125.06 MB/s	     400 B/op	       3 allocs/op
+BenchmarkMA1032/tiny/match/guard-2               	  226528	       472.8 ns/op	1083.01 MB/s	     400 B/op	       3 allocs/op
+BenchmarkMA1032/tiny/match/guard-2               	  181195	       609.1 ns/op	 840.64 MB/s	     400 B/op	       3 allocs/op
+BenchmarkMA1032/tiny/match/aa
+BenchmarkMA1032/tiny/match/aa-2                  	  217521	       493.7 ns/op	1036.99 MB/s	     400 B/op	       3 allocs/op
+BenchmarkMA1032/tiny/match/aa-2                  	  210500	       436.6 ns/op	1172.68 MB/s	     400 B/op	       3 allocs/op
+BenchmarkMA1032/tiny/match/aa-2                  	  262240	       439.7 ns/op	1164.35 MB/s	     400 B/op	       3 allocs/op
+BenchmarkMA1032/tiny/match/aa-2                  	  234756	       459.6 ns/op	1113.94 MB/s	     400 B/op	       3 allocs/op
+BenchmarkMA1032/empty/build/base
+BenchmarkMA1032/empty/build/base-2               	 1395184	        80.88 ns/op	     184 B/op	       2 allocs/op
+BenchmarkMA1032/empty/build/base-2               	 1270348	        84.14 ns/op	     184 B/op	       2 allocs/op
+BenchmarkMA1032/empty/build/base-2               	 1049378	       115.2 ns/op	     184 B/op	       2 allocs/op
+BenchmarkMA1032/empty/build/base-2               	 1227882	        86.94 ns/op	     184 B/op	       2 allocs/op
+BenchmarkMA1032/empty/build/layout
+BenchmarkMA1032/empty/build/layout-2             	 1255311	        84.75 ns/op	     184 B/op	       2 allocs/op
+BenchmarkMA1032/empty/build/layout-2             	 1316906	        81.61 ns/op	     184 B/op	       2 allocs/op
+BenchmarkMA1032/empty/build/layout-2             	 1247286	        84.93 ns/op	     184 B/op	       2 allocs/op
+BenchmarkMA1032/empty/build/layout-2             	 1000000	        90.71 ns/op	     184 B/op	       2 allocs/op
+BenchmarkMA1032/empty/build/roll
+BenchmarkMA1032/empty/build/roll-2               	 1371622	        79.50 ns/op	     184 B/op	       2 allocs/op
+BenchmarkMA1032/empty/build/roll-2               	 1283871	        87.81 ns/op	     184 B/op	       2 allocs/op
+BenchmarkMA1032/empty/build/roll-2               	 1351531	        79.80 ns/op	     184 B/op	       2 allocs/op
+BenchmarkMA1032/empty/build/roll-2               	 1296717	        82.64 ns/op	     184 B/op	       2 allocs/op
+BenchmarkMA1032/empty/build/both
+BenchmarkMA1032/empty/build/both-2               	 1315285	        80.87 ns/op	     184 B/op	       2 allocs/op
+BenchmarkMA1032/empty/build/both-2               	 1404998	        75.89 ns/op	     184 B/op	       2 allocs/op
+BenchmarkMA1032/empty/build/both-2               	 1372465	        78.01 ns/op	     184 B/op	       2 allocs/op
+BenchmarkMA1032/empty/build/both-2               	 1344118	        79.57 ns/op	     184 B/op	       2 allocs/op
+BenchmarkMA1032/empty/build/aa
+BenchmarkMA1032/empty/build/aa-2                 	 1289799	        85.55 ns/op	     184 B/op	       2 allocs/op
+BenchmarkMA1032/empty/build/aa-2                 	 1324104	        81.17 ns/op	     184 B/op	       2 allocs/op
+BenchmarkMA1032/empty/build/aa-2                 	 1335225	        80.11 ns/op	     184 B/op	       2 allocs/op
+BenchmarkMA1032/empty/build/aa-2                 	 1357800	        79.20 ns/op	     184 B/op	       2 allocs/op
+BenchmarkMA1032/empty/match/base
+BenchmarkMA1032/empty/match/base-2               	     133	    807219 ns/op	 126.86 MB/s	      64 B/op	       1 allocs/op
+BenchmarkMA1032/empty/match/base-2               	     132	    832893 ns/op	 122.94 MB/s	      64 B/op	       1 allocs/op
+BenchmarkMA1032/empty/match/base-2               	     132	    808284 ns/op	 126.69 MB/s	      64 B/op	       1 allocs/op
+BenchmarkMA1032/empty/match/base-2               	     132	    812746 ns/op	 125.99 MB/s	      64 B/op	       1 allocs/op
+BenchmarkMA1032/empty/match/roll
+BenchmarkMA1032/empty/match/roll-2               	     121	    885744 ns/op	 115.61 MB/s	      64 B/op	       1 allocs/op
+BenchmarkMA1032/empty/match/roll-2               	     100	    963204 ns/op	 106.31 MB/s	      64 B/op	       1 allocs/op
+BenchmarkMA1032/empty/match/roll-2               	     100	    950983 ns/op	 107.68 MB/s	      64 B/op	       1 allocs/op
+BenchmarkMA1032/empty/match/roll-2               	     100	    929744 ns/op	 110.14 MB/s	      64 B/op	       1 allocs/op
+BenchmarkMA1032/empty/match/guard
+BenchmarkMA1032/empty/match/guard-2              	 3123390	        33.02 ns/op	3100863.71 MB/s	      64 B/op	       1 allocs/op
+BenchmarkMA1032/empty/match/guard-2              	 4131589	        26.07 ns/op	3927672.56 MB/s	      64 B/op	       1 allocs/op
+BenchmarkMA1032/empty/match/guard-2              	 4139532	        26.72 ns/op	3832619.67 MB/s	      64 B/op	       1 allocs/op
+BenchmarkMA1032/empty/match/guard-2              	 4328710	        25.00 ns/op	4096682.05 MB/s	      64 B/op	       1 allocs/op
+BenchmarkMA1032/empty/match/aa
+BenchmarkMA1032/empty/match/aa-2                 	     129	    836218 ns/op	 122.46 MB/s	      64 B/op	       1 allocs/op
+BenchmarkMA1032/empty/match/aa-2                 	     130	    819264 ns/op	 124.99 MB/s	      64 B/op	       1 allocs/op
+BenchmarkMA1032/empty/match/aa-2                 	     121	    879907 ns/op	 116.38 MB/s	      64 B/op	       1 allocs/op
+BenchmarkMA1032/empty/match/aa-2                 	     100	    922915 ns/op	 110.95 MB/s	      64 B/op	       1 allocs/op
+PASS
+ok  	zeros3	42.772s
