@@ -1,0 +1,12 @@
+rocksdb_lz4hc_small ('recipe', 2299) ('blocks', 75) ('groups', 16) ('members', 17) ('calls', 16)
+1 0.955 0.931 0.872 0.955 CPU wins 6
+2 1.014 1.002 1.071 0.995 CPU wins 4
+3 0.952 0.947 0.818 0.949 CPU wins 5
+wide_plain ('recipe', 199310) ('blocks', 8192) ('groups', 2065) ('members', 2066) ('calls', 16)
+1 0.646 0.617 0.607 0.928 CPU wins 9
+2 0.953 0.966 0.979 0.996 CPU wins 7
+3 0.549 0.56 0.593 0.925 CPU wins 9
+wide_snappy ('recipe', 207502) ('blocks', 8192) ('groups', 2065) ('members', 2066) ('calls', 16)
+1 0.529 0.552 0.612 0.921 CPU wins 9
+2 0.93 0.91 0.983 0.996 CPU wins 8
+3 0.559 0.555 0.597 0.917 CPU wins 9
