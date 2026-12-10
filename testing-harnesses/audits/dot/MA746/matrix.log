@@ -1,0 +1,167 @@
+=== RUN   TestMA746ProjectedIdentities
+--- PASS: TestMA746ProjectedIdentities (0.00s)
+=== RUN   TestMA746NativeProjection
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=0 round=0 slot=0 fast=false projected=0 cpu_us=9409 wall_us=5736 alloc_B=4420712
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=0 round=0 slot=1 fast=true projected=0 cpu_us=9390 wall_us=5699 alloc_B=4412512
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=0 round=0 slot=2 fast=false projected=0 cpu_us=10628 wall_us=6578 alloc_B=4413088
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=0 round=1 slot=0 fast=true projected=0 cpu_us=8737 wall_us=5437 alloc_B=4412496
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=0 round=1 slot=1 fast=false projected=0 cpu_us=10073 wall_us=6096 alloc_B=4428928
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=0 round=1 slot=2 fast=true projected=0 cpu_us=12135 wall_us=7872 alloc_B=4420712
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=0 round=2 slot=0 fast=false projected=0 cpu_us=10503 wall_us=6350 alloc_B=4405464
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=0 round=2 slot=1 fast=true projected=0 cpu_us=11315 wall_us=6896 alloc_B=4404264
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=0 round=2 slot=2 fast=false projected=0 cpu_us=11220 wall_us=7423 alloc_B=4420728
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=0 round=3 slot=0 fast=true projected=0 cpu_us=10861 wall_us=6781 alloc_B=4412480
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=0 round=3 slot=1 fast=false projected=0 cpu_us=9714 wall_us=5955 alloc_B=4406200
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=0 round=3 slot=2 fast=true projected=0 cpu_us=9891 wall_us=5774 alloc_B=4414096
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=0 round=4 slot=0 fast=false projected=0 cpu_us=8834 wall_us=5484 alloc_B=4412976
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=0 round=4 slot=1 fast=true projected=0 cpu_us=9687 wall_us=6100 alloc_B=4412512
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=0 round=4 slot=2 fast=false projected=0 cpu_us=8283 wall_us=5018 alloc_B=4428944
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=0 round=5 slot=0 fast=true projected=0 cpu_us=10169 wall_us=6152 alloc_B=4420712
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=0 round=5 slot=1 fast=false projected=0 cpu_us=8795 wall_us=5389 alloc_B=4421672
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=0 round=5 slot=2 fast=true projected=0 cpu_us=9207 wall_us=5543 alloc_B=4421176
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=0 round=6 slot=0 fast=false projected=0 cpu_us=9759 wall_us=5907 alloc_B=4415152
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=0 round=6 slot=1 fast=true projected=0 cpu_us=9592 wall_us=5828 alloc_B=4421208
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=0 round=6 slot=2 fast=false projected=0 cpu_us=9685 wall_us=6078 alloc_B=4420728
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=0 round=7 slot=0 fast=true projected=0 cpu_us=9273 wall_us=5667 alloc_B=4412496
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=0 round=7 slot=1 fast=false projected=0 cpu_us=9674 wall_us=5971 alloc_B=4420712
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=0 round=7 slot=2 fast=true projected=0 cpu_us=9039 wall_us=5435 alloc_B=4412496
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=0 round=8 slot=0 fast=false projected=0 cpu_us=9647 wall_us=5663 alloc_B=4412496
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=0 round=8 slot=1 fast=true projected=0 cpu_us=8718 wall_us=5458 alloc_B=4420744
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=0 round=8 slot=2 fast=false projected=0 cpu_us=8904 wall_us=5515 alloc_B=4420712
+    ma746_test.go:69: MA746Open depth=6 round=0 slot=0 fast=false cpu_us=5761 wall_us=3856
+    ma746_test.go:69: MA746Open depth=6 round=0 slot=1 fast=true cpu_us=3345 wall_us=2705
+    ma746_test.go:69: MA746Open depth=6 round=0 slot=2 fast=false cpu_us=2773 wall_us=1941
+    ma746_test.go:69: MA746Open depth=6 round=1 slot=0 fast=true cpu_us=2316 wall_us=1646
+    ma746_test.go:69: MA746Open depth=6 round=1 slot=1 fast=false cpu_us=2617 wall_us=2011
+    ma746_test.go:69: MA746Open depth=6 round=1 slot=2 fast=true cpu_us=1990 wall_us=1419
+    ma746_test.go:69: MA746Open depth=6 round=2 slot=0 fast=false cpu_us=1934 wall_us=1392
+    ma746_test.go:69: MA746Open depth=6 round=2 slot=1 fast=true cpu_us=1974 wall_us=1463
+    ma746_test.go:69: MA746Open depth=6 round=2 slot=2 fast=false cpu_us=2521 wall_us=1775
+    ma746_test.go:69: MA746Open depth=6 round=3 slot=0 fast=true cpu_us=2019 wall_us=1505
+    ma746_test.go:69: MA746Open depth=6 round=3 slot=1 fast=false cpu_us=2042 wall_us=1427
+    ma746_test.go:69: MA746Open depth=6 round=3 slot=2 fast=true cpu_us=2276 wall_us=1681
+    ma746_test.go:69: MA746Open depth=6 round=4 slot=0 fast=false cpu_us=2619 wall_us=1886
+    ma746_test.go:69: MA746Open depth=6 round=4 slot=1 fast=true cpu_us=2245 wall_us=1611
+    ma746_test.go:69: MA746Open depth=6 round=4 slot=2 fast=false cpu_us=1919 wall_us=1378
+    ma746_test.go:69: MA746Open depth=6 round=5 slot=0 fast=true cpu_us=2170 wall_us=1580
+    ma746_test.go:69: MA746Open depth=6 round=5 slot=1 fast=false cpu_us=2194 wall_us=1530
+    ma746_test.go:69: MA746Open depth=6 round=5 slot=2 fast=true cpu_us=2731 wall_us=2050
+    ma746_test.go:69: MA746Open depth=6 round=6 slot=0 fast=false cpu_us=2107 wall_us=1548
+    ma746_test.go:69: MA746Open depth=6 round=6 slot=1 fast=true cpu_us=2175 wall_us=1631
+    ma746_test.go:69: MA746Open depth=6 round=6 slot=2 fast=false cpu_us=2201 wall_us=1589
+    ma746_test.go:69: MA746Open depth=6 round=7 slot=0 fast=true cpu_us=2174 wall_us=1526
+    ma746_test.go:69: MA746Open depth=6 round=7 slot=1 fast=false cpu_us=1872 wall_us=1341
+    ma746_test.go:69: MA746Open depth=6 round=7 slot=2 fast=true cpu_us=1877 wall_us=1326
+    ma746_test.go:69: MA746Open depth=6 round=8 slot=0 fast=false cpu_us=2951 wall_us=2172
+    ma746_test.go:69: MA746Open depth=6 round=8 slot=1 fast=true cpu_us=2373 wall_us=1684
+    ma746_test.go:69: MA746Open depth=6 round=8 slot=2 fast=false cpu_us=2468 wall_us=1789
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=6 round=0 slot=0 fast=false projected=0 cpu_us=61548 wall_us=37146 alloc_B=31133056
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=6 round=0 slot=1 fast=true projected=4 cpu_us=59169 wall_us=35385 alloc_B=27448576
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=6 round=0 slot=2 fast=false projected=0 cpu_us=62171 wall_us=37796 alloc_B=31133136
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=6 round=1 slot=0 fast=true projected=4 cpu_us=60293 wall_us=37253 alloc_B=27439928
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=6 round=1 slot=1 fast=false projected=0 cpu_us=68480 wall_us=40752 alloc_B=31188208
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=6 round=1 slot=2 fast=true projected=4 cpu_us=65008 wall_us=39993 alloc_B=27502800
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=6 round=2 slot=0 fast=false projected=0 cpu_us=101943 wall_us=58030 alloc_B=31188336
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=6 round=2 slot=1 fast=true projected=4 cpu_us=79367 wall_us=46778 alloc_B=27502784
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=6 round=2 slot=2 fast=false projected=0 cpu_us=87680 wall_us=53250 alloc_B=31133536
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=6 round=3 slot=0 fast=true projected=4 cpu_us=83034 wall_us=49736 alloc_B=27448032
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=6 round=3 slot=1 fast=false projected=0 cpu_us=68035 wall_us=40831 alloc_B=31188208
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=6 round=3 slot=2 fast=true projected=4 cpu_us=74441 wall_us=43331 alloc_B=27502704
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=6 round=4 slot=0 fast=false projected=0 cpu_us=78321 wall_us=46956 alloc_B=31133168
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=6 round=4 slot=1 fast=true projected=4 cpu_us=58181 wall_us=35107 alloc_B=27612752
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=6 round=4 slot=2 fast=false projected=0 cpu_us=75178 wall_us=44683 alloc_B=31187696
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=6 round=5 slot=0 fast=true projected=4 cpu_us=73709 wall_us=46037 alloc_B=27448528
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=6 round=5 slot=1 fast=false projected=0 cpu_us=90793 wall_us=56124 alloc_B=31187680
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=6 round=5 slot=2 fast=true projected=4 cpu_us=168359 wall_us=105076 alloc_B=27563376
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=6 round=6 slot=0 fast=false projected=0 cpu_us=588457 wall_us=376519 alloc_B=31134624
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=6 round=6 slot=1 fast=true projected=4 cpu_us=99111 wall_us=64008 alloc_B=27679136
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=6 round=6 slot=2 fast=false projected=0 cpu_us=109838 wall_us=66545 alloc_B=31357696
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=6 round=7 slot=0 fast=true projected=4 cpu_us=100936 wall_us=63673 alloc_B=27448560
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=6 round=7 slot=1 fast=false projected=0 cpu_us=113715 wall_us=69937 alloc_B=31187680
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=6 round=7 slot=2 fast=true projected=4 cpu_us=84456 wall_us=55920 alloc_B=27560720
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=6 round=8 slot=0 fast=false projected=0 cpu_us=99951 wall_us=58791 alloc_B=31133504
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=6 round=8 slot=1 fast=true projected=4 cpu_us=86302 wall_us=51498 alloc_B=27440328
+    ma746_test.go:159: MA746Scan lane=checkpoint depth=6 round=8 slot=2 fast=false projected=0 cpu_us=63187 wall_us=38080 alloc_B=31242384
+    ma746_test.go:159: MA746Scan lane=replay depth=6 round=0 slot=0 fast=false projected=0 cpu_us=59187 wall_us=35150 alloc_B=26346832
+    ma746_test.go:159: MA746Scan lane=replay depth=6 round=0 slot=1 fast=true projected=0 cpu_us=75995 wall_us=45379 alloc_B=26516848
+    ma746_test.go:159: MA746Scan lane=replay depth=6 round=0 slot=2 fast=false projected=0 cpu_us=60884 wall_us=36653 alloc_B=26461664
+    ma746_test.go:159: MA746Scan lane=replay depth=6 round=1 slot=0 fast=true projected=0 cpu_us=61140 wall_us=36842 alloc_B=26292176
+    ma746_test.go:159: MA746Scan lane=replay depth=6 round=1 slot=1 fast=false projected=0 cpu_us=59851 wall_us=36257 alloc_B=26292720
+    ma746_test.go:159: MA746Scan lane=replay depth=6 round=1 slot=2 fast=true projected=0 cpu_us=64160 wall_us=38628 alloc_B=26407024
+    ma746_test.go:159: MA746Scan lane=replay depth=6 round=2 slot=0 fast=false projected=0 cpu_us=62831 wall_us=38472 alloc_B=26292208
+    ma746_test.go:159: MA746Scan lane=replay depth=6 round=2 slot=1 fast=true projected=0 cpu_us=56512 wall_us=35204 alloc_B=26292688
+    ma746_test.go:159: MA746Scan lane=replay depth=6 round=2 slot=2 fast=false projected=0 cpu_us=57910 wall_us=35292 alloc_B=26292208
+    ma746_test.go:159: MA746Scan lane=replay depth=6 round=3 slot=0 fast=true projected=0 cpu_us=61635 wall_us=37932 alloc_B=26347144
+    ma746_test.go:159: MA746Scan lane=replay depth=6 round=3 slot=1 fast=false projected=0 cpu_us=66648 wall_us=42956 alloc_B=26516832
+    ma746_test.go:159: MA746Scan lane=replay depth=6 round=3 slot=2 fast=true projected=0 cpu_us=60677 wall_us=36949 alloc_B=26292224
+    ma746_test.go:159: MA746Scan lane=replay depth=6 round=4 slot=0 fast=false projected=0 cpu_us=64156 wall_us=38174 alloc_B=26292720
+    ma746_test.go:159: MA746Scan lane=replay depth=6 round=4 slot=1 fast=true projected=0 cpu_us=71124 wall_us=41446 alloc_B=26292208
+    ma746_test.go:159: MA746Scan lane=replay depth=6 round=4 slot=2 fast=false projected=0 cpu_us=65846 wall_us=40684 alloc_B=26407648
+    ma746_test.go:159: MA746Scan lane=replay depth=6 round=5 slot=0 fast=true projected=0 cpu_us=68317 wall_us=41447 alloc_B=26516544
+    ma746_test.go:159: MA746Scan lane=replay depth=6 round=5 slot=1 fast=false projected=0 cpu_us=73505 wall_us=45864 alloc_B=26347344
+    ma746_test.go:159: MA746Scan lane=replay depth=6 round=5 slot=2 fast=true projected=0 cpu_us=70780 wall_us=43703 alloc_B=26292848
+    ma746_test.go:159: MA746Scan lane=replay depth=6 round=6 slot=0 fast=false projected=0 cpu_us=56951 wall_us=33989 alloc_B=26292208
+    ma746_test.go:159: MA746Scan lane=replay depth=6 round=6 slot=1 fast=true projected=0 cpu_us=60154 wall_us=36162 alloc_B=26347392
+    ma746_test.go:159: MA746Scan lane=replay depth=6 round=6 slot=2 fast=false projected=0 cpu_us=56002 wall_us=33478 alloc_B=26292192
+    ma746_test.go:159: MA746Scan lane=replay depth=6 round=7 slot=0 fast=true projected=0 cpu_us=79023 wall_us=50485 alloc_B=26346896
+    ma746_test.go:159: MA746Scan lane=replay depth=6 round=7 slot=1 fast=false projected=0 cpu_us=70580 wall_us=42815 alloc_B=26292752
+    ma746_test.go:159: MA746Scan lane=replay depth=6 round=7 slot=2 fast=true projected=0 cpu_us=71182 wall_us=42169 alloc_B=26292208
+    ma746_test.go:159: MA746Scan lane=replay depth=6 round=8 slot=0 fast=false projected=0 cpu_us=78183 wall_us=44975 alloc_B=26402048
+    ma746_test.go:159: MA746Scan lane=replay depth=6 round=8 slot=1 fast=true projected=0 cpu_us=71590 wall_us=42154 alloc_B=26346848
+    ma746_test.go:159: MA746Scan lane=replay depth=6 round=8 slot=2 fast=false projected=0 cpu_us=69222 wall_us=42577 alloc_B=26347360
+    ma746_test.go:159: MA746Scan lane=unknown depth=6 round=0 slot=0 fast=false projected=0 cpu_us=83365 wall_us=48144 alloc_B=31187696
+    ma746_test.go:159: MA746Scan lane=unknown depth=6 round=0 slot=1 fast=true projected=0 cpu_us=80098 wall_us=47197 alloc_B=31243112
+    ma746_test.go:159: MA746Scan lane=unknown depth=6 round=0 slot=2 fast=false projected=0 cpu_us=142906 wall_us=88286 alloc_B=31133568
+    ma746_test.go:159: MA746Scan lane=unknown depth=6 round=1 slot=0 fast=true projected=0 cpu_us=767840 wall_us=474511 alloc_B=31249376
+    ma746_test.go:159: MA746Scan lane=unknown depth=6 round=1 slot=1 fast=false projected=0 cpu_us=98818 wall_us=60069 alloc_B=31193272
+    ma746_test.go:159: MA746Scan lane=unknown depth=6 round=1 slot=2 fast=true projected=0 cpu_us=79335 wall_us=46966 alloc_B=31357664
+    ma746_test.go:159: MA746Scan lane=unknown depth=6 round=2 slot=0 fast=false projected=0 cpu_us=69870 wall_us=43214 alloc_B=31302528
+    ma746_test.go:159: MA746Scan lane=unknown depth=6 round=2 slot=1 fast=true projected=0 cpu_us=92606 wall_us=53456 alloc_B=31357696
+    ma746_test.go:159: MA746Scan lane=unknown depth=6 round=2 slot=2 fast=false projected=0 cpu_us=70973 wall_us=42783 alloc_B=31187696
+    ma746_test.go:159: MA746Scan lane=unknown depth=6 round=3 slot=0 fast=true projected=0 cpu_us=96927 wall_us=61244 alloc_B=31133568
+    ma746_test.go:159: MA746Scan lane=unknown depth=6 round=3 slot=1 fast=false projected=0 cpu_us=79615 wall_us=49261 alloc_B=31302544
+    ma746_test.go:159: MA746Scan lane=unknown depth=6 round=3 slot=2 fast=true projected=0 cpu_us=99605 wall_us=66729 alloc_B=31133568
+    ma746_test.go:159: MA746Scan lane=unknown depth=6 round=4 slot=0 fast=false projected=0 cpu_us=90845 wall_us=52159 alloc_B=31133024
+    ma746_test.go:159: MA746Scan lane=unknown depth=6 round=4 slot=1 fast=true projected=0 cpu_us=78778 wall_us=48913 alloc_B=31133552
+    ma746_test.go:159: MA746Scan lane=unknown depth=6 round=4 slot=2 fast=false projected=0 cpu_us=83802 wall_us=51369 alloc_B=31133040
+    ma746_test.go:159: MA746Scan lane=unknown depth=6 round=5 slot=0 fast=true projected=0 cpu_us=78827 wall_us=48254 alloc_B=31188224
+    ma746_test.go:159: MA746Scan lane=unknown depth=6 round=5 slot=1 fast=false projected=0 cpu_us=83386 wall_us=51453 alloc_B=31133136
+    ma746_test.go:159: MA746Scan lane=unknown depth=6 round=5 slot=2 fast=true projected=0 cpu_us=86612 wall_us=51470 alloc_B=31133568
+    ma746_test.go:159: MA746Scan lane=unknown depth=6 round=6 slot=0 fast=false projected=0 cpu_us=97584 wall_us=62328 alloc_B=31133568
+    ma746_test.go:159: MA746Scan lane=unknown depth=6 round=6 slot=1 fast=true projected=0 cpu_us=91512 wall_us=56061 alloc_B=31417344
+    ma746_test.go:159: MA746Scan lane=unknown depth=6 round=6 slot=2 fast=false projected=0 cpu_us=103583 wall_us=63038 alloc_B=31242896
+    ma746_test.go:159: MA746Scan lane=unknown depth=6 round=7 slot=0 fast=true projected=0 cpu_us=93268 wall_us=56658 alloc_B=31242352
+    ma746_test.go:159: MA746Scan lane=unknown depth=6 round=7 slot=1 fast=false projected=0 cpu_us=84750 wall_us=50033 alloc_B=31188224
+    ma746_test.go:159: MA746Scan lane=unknown depth=6 round=7 slot=2 fast=true projected=0 cpu_us=85408 wall_us=48826 alloc_B=31133024
+    ma746_test.go:159: MA746Scan lane=unknown depth=6 round=8 slot=0 fast=false projected=0 cpu_us=66663 wall_us=39246 alloc_B=31188224
+    ma746_test.go:159: MA746Scan lane=unknown depth=6 round=8 slot=1 fast=true projected=0 cpu_us=68109 wall_us=40643 alloc_B=31133376
+    ma746_test.go:159: MA746Scan lane=unknown depth=6 round=8 slot=2 fast=false projected=0 cpu_us=71204 wall_us=42988 alloc_B=31133040
+    ma746_test.go:159: MA746Scan lane=tail depth=6 round=0 slot=0 fast=false projected=0 cpu_us=95726 wall_us=59152 alloc_B=31058192
+    ma746_test.go:159: MA746Scan lane=tail depth=6 round=0 slot=1 fast=true projected=0 cpu_us=74910 wall_us=44988 alloc_B=31168032
+    ma746_test.go:159: MA746Scan lane=tail depth=6 round=0 slot=2 fast=false projected=0 cpu_us=61345 wall_us=36851 alloc_B=31058176
+    ma746_test.go:159: MA746Scan lane=tail depth=6 round=1 slot=0 fast=true projected=0 cpu_us=65454 wall_us=38708 alloc_B=31337472
+    ma746_test.go:159: MA746Scan lane=tail depth=6 round=1 slot=1 fast=false projected=0 cpu_us=62914 wall_us=38004 alloc_B=31282336
+    ma746_test.go:159: MA746Scan lane=tail depth=6 round=1 slot=2 fast=true projected=0 cpu_us=107205 wall_us=68806 alloc_B=31113376
+    ma746_test.go:159: MA746Scan lane=tail depth=6 round=2 slot=0 fast=false projected=0 cpu_us=589278 wall_us=385650 alloc_B=31283856
+    ma746_test.go:159: MA746Scan lane=tail depth=6 round=2 slot=1 fast=true projected=0 cpu_us=95189 wall_us=62930 alloc_B=31167536
+    ma746_test.go:159: MA746Scan lane=tail depth=6 round=2 slot=2 fast=false projected=0 cpu_us=103545 wall_us=60672 alloc_B=31386672
+    ma746_test.go:159: MA746Scan lane=tail depth=6 round=3 slot=0 fast=true projected=0 cpu_us=87391 wall_us=50234 alloc_B=31167488
+    ma746_test.go:159: MA746Scan lane=tail depth=6 round=3 slot=1 fast=false projected=0 cpu_us=64060 wall_us=38100 alloc_B=31168048
+    ma746_test.go:159: MA746Scan lane=tail depth=6 round=3 slot=2 fast=true projected=0 cpu_us=66918 wall_us=40481 alloc_B=31331488
+    ma746_test.go:159: MA746Scan lane=tail depth=6 round=4 slot=0 fast=false projected=0 cpu_us=77851 wall_us=46726 alloc_B=31392144
+    ma746_test.go:159: MA746Scan lane=tail depth=6 round=4 slot=1 fast=true projected=0 cpu_us=73495 wall_us=44733 alloc_B=31391664
+    ma746_test.go:159: MA746Scan lane=tail depth=6 round=4 slot=2 fast=false projected=0 cpu_us=65252 wall_us=40442 alloc_B=31222160
+    ma746_test.go:159: MA746Scan lane=tail depth=6 round=5 slot=0 fast=true projected=0 cpu_us=62215 wall_us=37943 alloc_B=31282848
+    ma746_test.go:159: MA746Scan lane=tail depth=6 round=5 slot=1 fast=false projected=0 cpu_us=54991 wall_us=33479 alloc_B=31336976
+    ma746_test.go:159: MA746Scan lane=tail depth=6 round=5 slot=2 fast=true projected=0 cpu_us=62628 wall_us=37163 alloc_B=31277328
+    ma746_test.go:159: MA746Scan lane=tail depth=6 round=6 slot=0 fast=false projected=0 cpu_us=68313 wall_us=42705 alloc_B=31500944
+    ma746_test.go:159: MA746Scan lane=tail depth=6 round=6 slot=1 fast=true projected=0 cpu_us=86195 wall_us=53634 alloc_B=31167504
+    ma746_test.go:159: MA746Scan lane=tail depth=6 round=6 slot=2 fast=false projected=0 cpu_us=64407 wall_us=38349 alloc_B=31173520
+    ma746_test.go:159: MA746Scan lane=tail depth=6 round=7 slot=0 fast=true projected=0 cpu_us=70365 wall_us=43395 alloc_B=31277520
+    ma746_test.go:159: MA746Scan lane=tail depth=6 round=7 slot=1 fast=false projected=0 cpu_us=66884 wall_us=40378 alloc_B=31058928
+    ma746_test.go:159: MA746Scan lane=tail depth=6 round=7 slot=2 fast=true projected=0 cpu_us=63563 wall_us=38405 alloc_B=31112832
+    ma746_test.go:159: MA746Scan lane=tail depth=6 round=8 slot=0 fast=false projected=0 cpu_us=62556 wall_us=37738 alloc_B=31227632
+    ma746_test.go:159: MA746Scan lane=tail depth=6 round=8 slot=1 fast=true projected=0 cpu_us=62872 wall_us=37500 alloc_B=31113328
+    ma746_test.go:159: MA746Scan lane=tail depth=6 round=8 slot=2 fast=false projected=0 cpu_us=57961 wall_us=35015 alloc_B=31227680
+--- PASS: TestMA746NativeProjection (13.35s)
+PASS
