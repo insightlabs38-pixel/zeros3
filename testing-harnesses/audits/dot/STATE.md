@@ -27,3 +27,5 @@
 - [MA806](MA806/RESULT.md) source-stamped standalone artifact passes explicit producer identity, zero-fuzz comparison and both rebuilt Linux targets. Source compared byte-for-byte excluding only its generated stamp. MA809 independent add-on stamp still in progress; MA810 corrected fixture run queued.
 
 - [MA809](MA809/RESULT.md) source-stamped ring+history verified in exact standalone and incremental form. [MA810](MA810/PLAN.md) repaired fixture packaging rerun active; subsequent queued screens remain independent.
+
+- [MA810](MA810/RESULT.md) signed authority matrix verified all 1,920 requests; ring-only alloc reduction 20–30%, combined 23–33%. [MA821](MA821/PLAN.md) repeats the small store-purged CPU tradeoff. [MA819/820 and LR380](LR380/PLAN.md) are planned independent continuation, not deployed patches.
