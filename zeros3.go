@@ -1953,7 +1953,7 @@ func (s *Store) casReadSpan(sum [32]byte, logical, off, n int64, w *packWindows)
 	if !s.chunkRetired(sum) {
 		st := s.packSnap()
 		if loc, ok := packPrimary(s, st, nil, sum, logical); ok && st.spanReadable(loc) {
-			if data, at, err := st.readPackedSpan(sum, loc, off, n, s.packTrace, w); err == nil {
+			if data, at, err := st.readPackedSpan(sum, loc, off, n, s.packTrace, w, &s.fds); err == nil {
 				return data, at, false, nil
 			}
 		}
@@ -9804,6 +9804,10 @@ func (h *packHandles) open(st *packState, pack int32) (*packFile, error) {
 		if err != nil {
 			return nil, err
 		}
+		if len(h.held) == packHandleSlots { // records are copied out: an old pack's descriptor can go back
+			h.fds.put(h.held[0])
+			h.held = append(h.held[:0], h.held[1:]...)
+		}
 		h.held = append(h.held, d)
 		return d.f, nil
 	}
@@ -10438,7 +10442,7 @@ func fileDictFunc(f io.ReaderAt, entries []packEntry) packDictFunc {
 // readPackedSpan returns verified bytes covering [off, off+n) of the record at loc and their offset:
 // a restartable record reads its table, then only the covered blocks; a remote body reads its block
 // metadata from the local read index (readRemoteSpan); others are read whole.
-func (st *packState) readPackedSpan(sum [32]byte, loc packLoc, off, n int64, tr *packTrace, w *packWindows) ([]byte, int64, error) {
+func (st *packState) readPackedSpan(sum [32]byte, loc packLoc, off, n int64, tr *packTrace, w *packWindows, fds *packFDCache) ([]byte, int64, error) {
 	if int(loc.pack) < len(st.packs) {
 		if b := remoteBodyAt(st.packs[loc.pack].path); b != nil {
 			// a remote table is never trusted: no local read index, no partial read
@@ -10450,6 +10454,24 @@ func (st *packState) readPackedSpan(sum [32]byte, loc packLoc, off, n int64, tr 
 		return data, 0, err
 	}
 	path := st.packs[loc.pack].path
+	// Without windows, both reads (table, then blocks) go through one descriptor,
+	// borrowed from the store cache (fds) as a run's are.
+	var rd io.ReaderAt = packReader{w, path}
+	if w == nil && fds != nil {
+		d, err := fds.get(path)
+		if err != nil {
+			return nil, 0, fmt.Errorf("pack: %w", err)
+		}
+		defer fds.put(d)
+		rd = d.f
+	} else if w == nil {
+		f, err := openPack(path)
+		if err != nil {
+			return nil, 0, fmt.Errorf("pack: %w", err)
+		}
+		defer f.Close()
+		rd = f
+	}
 	var t0 time.Time
 	if tr != nil && tr.OnRecord != nil {
 		t0 = time.Now()
@@ -10459,7 +10481,7 @@ func (st *packState) readPackedSpan(sum [32]byte, loc packLoc, off, n int64, tr 
 	rh := int(e.recHdr())
 	head := make([]byte, rh+packBlockHeader+packBlockEntry*((int(loc.logical)>>packBlockMinLog)+1))
 	head = head[:min(len(head), rh+int(loc.stored))]
-	if err := w.readAt(path, head, int64(loc.off)-int64(rh)); err != nil {
+	if _, err := rd.ReadAt(head, int64(loc.off)-int64(rh)); err != nil {
 		return nil, 0, fmt.Errorf("pack: reading chunk %x: %w", sum, err)
 	}
 	if !packRecordHeaderOK(head, e) {
@@ -10473,7 +10495,7 @@ func (st *packState) readPackedSpan(sum [32]byte, loc packLoc, off, n int64, tr 
 	if off < 0 || n <= 0 || off >= end {
 		return nil, 0, fmt.Errorf("pack: span %d+%d outside chunk %x", off, n, sum)
 	}
-	return st.decodeSpan(sum, loc, b, off, end, packReader{w, path}, t0, tr)
+	return st.decodeSpan(sum, loc, b, off, end, rd, t0, tr)
 }
 
 // packReader reads a pack file by path, through a request's windows when set.
@@ -12439,8 +12461,10 @@ func (c *packFDCache) get(path string) (*packFD, error) {
 	c.initLocked()
 	if d := c.m[path]; d != nil {
 		d.refs++
-		c.unlink(d)
-		c.front(d)
+		if c.lru.next != d { // a hot descriptor is usually first already: no list writes
+			c.unlink(d)
+			c.front(d)
+		}
 		c.mu.Unlock()
 		return d, nil
 	}
@@ -32064,6 +32088,7 @@ func multipartETag(parts []*multipartPart) (string, error) {
 // than that.
 type multipartReader struct {
 	s        *Store
+	h        *packHandles // store descriptors for packed chunks; closed by its creator
 	parts    []*multipartPart
 	partIdx  int
 	chunkIdx int
@@ -32126,7 +32151,7 @@ func (m *multipartReader) Read(p []byte) (int, error) {
 		if err != nil {
 			return 0, err
 		}
-		data, err := m.s.casRead(sum)
+		data, err := m.s.casReadH(sum, nil, m.h)
 		if err != nil {
 			return 0, fmt.Errorf("multipart: reading part %d chunk: %w", part.partNumber, err)
 		}
@@ -32231,7 +32256,8 @@ func (s *Store) completeMultipartUpload(bucket, key, uploadID string, requested 
 		for _, p := range parts {
 			total += p.size
 		}
-		var src io.Reader = &multipartReader{s: s, parts: parts}
+		mr := &multipartReader{s: s, h: &packHandles{fds: &s.fds}, parts: parts}
+		var src io.Reader = mr
 		if ck != nil {
 			src = io.TeeReader(src, ck)
 		}
@@ -32240,6 +32266,7 @@ func (s *Store) completeMultipartUpload(bucket, key, uploadID string, requested 
 			opt.known = (&multipartSpans{parts: parts}).known
 		}
 		ing, err = s.ingestStream(src, false, opt)
+		mr.h.close()
 		if err != nil {
 			return nil, manifestV1{}, fmt.Errorf("multipart: assembling final object failed: %w", err)
 		}
@@ -53278,7 +53305,9 @@ func (srv *Server) handleSyncChunkDownload(w http.ResponseWriter, hexDigest stri
 		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", "invalid chunk digest")
 		return
 	}
-	data, _, err := srv.store.casReadOrVirtual(sum)
+	h := &packHandles{fds: &srv.store.fds}
+	data, _, err := srv.store.casReadOrVirtualH(sum, h)
+	h.close()
 	if err != nil {
 		writeSyncError(w, http.StatusNotFound, "NoSuchChunk", fmt.Sprintf("chunk %s is not available or corrupt: %v", hexDigest, err))
 		return
@@ -55861,7 +55890,9 @@ func (srv *Server) handleBulkFetch(w http.ResponseWriter, r *http.Request, rawPa
 		}
 		total += n
 	}
-	data, _, err := srv.store.casReadOrVirtual(recs[0].sum)
+	h := &packHandles{fds: &srv.store.fds}
+	defer h.close()
+	data, _, err := srv.store.casReadOrVirtualH(recs[0].sum, h)
 	if err != nil {
 		writeSyncError(w, http.StatusNotFound, "NoSuchChunk", fmt.Sprintf("chunk %x is not available or corrupt: %v", recs[0].sum, err))
 		return
@@ -55875,7 +55906,7 @@ func (srv *Server) handleBulkFetch(w http.ResponseWriter, r *http.Request, rawPa
 	}
 	for i, rec := range recs {
 		if i > 0 {
-			if data, _, err = srv.store.casReadOrVirtual(rec.sum); err != nil || len(data) != rec.length {
+			if data, _, err = srv.store.casReadOrVirtualH(rec.sum, h); err != nil || len(data) != rec.length {
 				log.Printf("zeros3: bulk fetch aborted mid-stream at chunk %x: %v", rec.sum, err)
 				return
 			}
@@ -95393,7 +95424,12 @@ func (s *Store) casStatOrVirtual(sum [32]byte) (int64, error) {
 // casReadOrVirtual is casRead that falls back to slicing the chunk out of the
 // authoritative body of a live object that lists it. virtual reports the fallback.
 func (s *Store) casReadOrVirtual(sum [32]byte) (data []byte, virtual bool, err error) {
-	data, err = s.casRead(sum)
+	return s.casReadOrVirtualH(sum, nil)
+}
+
+// casReadOrVirtualH is casReadOrVirtual reading packed copies through h.
+func (s *Store) casReadOrVirtualH(sum [32]byte, h *packHandles) (data []byte, virtual bool, err error) {
+	data, err = s.casReadH(sum, nil, h)
 	if err == nil || !s.authMay() {
 		return data, false, err
 	}

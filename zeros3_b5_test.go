@@ -157,7 +157,7 @@ func TestB5BlockedRoundTrip(t *testing.T) {
 			if sp[1] = min(sp[1], int64(loc.logical)-sp[0]); sp[1] <= 0 {
 				continue
 			}
-			data, at, err := st.readPackedSpan(sums[i], loc, sp[0], sp[1], nil, nil)
+			data, at, err := st.readPackedSpan(sums[i], loc, sp[0], sp[1], nil, nil, nil)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -265,7 +265,7 @@ func TestB5BlockedCorruption(t *testing.T) {
 			}
 			defer s.Close()
 			loc, _ := s.packLookup(e.sha)
-			_, _, spanErr := s.packSnap().readPackedSpan(e.sha, loc, 0, 100, nil, nil)
+			_, _, spanErr := s.packSnap().readPackedSpan(e.sha, loc, 0, 100, nil, nil, nil)
 			_, wholeErr := s.casRead(e.sha)
 			if where == "table" {
 				if spanErr == nil || wholeErr != nil {

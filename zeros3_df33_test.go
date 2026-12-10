@@ -349,7 +349,7 @@ func TestDF33BigDictDamage(t *testing.T) {
 			defer s.Close()
 			// a damaged block digest in the table fails only the block-verified span read
 			loc, _ := s.packLookup(e.sha)
-			_, _, spanErr := s.packSnap().readPackedSpan(e.sha, loc, 0, 100, nil, nil)
+			_, _, spanErr := s.packSnap().readPackedSpan(e.sha, loc, 0, 100, nil, nil, nil)
 			_, wholeErr := s.casRead(e.sha)
 			if where == "table" && spanErr == nil {
 				t.Fatal("table damage: a span read was served")
