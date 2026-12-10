@@ -1,0 +1,32 @@
+('mixed16k', 'mixed64') pages 86 split 78 page 16384
+1 0.91 0.885 0.949 1.0 CPU wins 6 nodes 20 bodies 0
+2 0.894 0.938 0.948 0.998 CPU wins 5 nodes 0 bodies 3
+3 0.966 0.973 0.985 0.999 CPU wins 4 nodes 20 bodies 3
+('mixed16k', 'short-body') pages 86 split 78 page 16384
+1 1.233 0.927 1.197 1.002 CPU wins 3 nodes 16 bodies 0
+2 0.925 0.926 0.775 0.991 CPU wins 4 nodes 0 bodies 16
+3 0.804 0.887 0.74 0.991 CPU wins 4 nodes 16 bodies 16
+('mixed4k', 'mixed64') pages 87 split 78 page 4096
+1 0.938 0.972 0.994 1.0 CPU wins 4 nodes 21 bodies 0
+2 1.055 1.173 0.998 0.999 CPU wins 1 nodes 0 bodies 3
+3 1.046 1.043 1.04 0.999 CPU wins 3 nodes 21 bodies 3
+('mixed4k', 'short-body') pages 87 split 78 page 4096
+1 1.016 1.025 1.31 1.0 CPU wins 3 nodes 16 bodies 0
+2 0.902 0.886 0.939 0.991 CPU wins 5 nodes 0 bodies 15
+3 0.87 0.863 0.899 0.991 CPU wins 4 nodes 16 bodies 15
+('mixed64k', 'mixed64') pages 86 split 78 page 65536
+1 1.064 1.14 0.994 1.0 CPU wins 2 nodes 19 bodies 0
+2 1.077 1.018 0.974 0.999 CPU wins 2 nodes 0 bodies 3
+3 1.086 1.044 0.968 0.999 CPU wins 2 nodes 19 bodies 3
+('mixed64k', 'short-body') pages 86 split 78 page 65536
+1 0.913 0.944 0.99 0.999 CPU wins 5 nodes 16 bodies 0
+2 0.926 0.771 0.737 0.995 CPU wins 6 nodes 0 bodies 16
+3 0.842 0.766 0.727 0.995 CPU wins 6 nodes 16 bodies 16
+('plain4k', 'mixed64') pages 26 split 0 page 4096
+1 0.981 0.962 0.998 1.0 CPU wins 4 nodes 16 bodies 0
+2 0.943 0.915 1.0 1.0 CPU wins 5 nodes 0 bodies 0
+3 0.97 0.979 0.998 1.0 CPU wins 5 nodes 16 bodies 0
+('plain4k', 'short-body') pages 26 split 0 page 4096
+1 0.972 0.94 0.971 1.0 CPU wins 5 nodes 16 bodies 0
+2 1.001 0.993 1.0 1.0 CPU wins 3 nodes 0 bodies 0
+3 0.908 0.888 0.948 0.999 CPU wins 6 nodes 16 bodies 0

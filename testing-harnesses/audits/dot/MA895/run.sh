@@ -9,6 +9,7 @@ export PATH="$d/toolchain/go/bin:$PATH" GOMAXPROCS=2 GOGC=72 GOMEMLIMIT=2400MiB 
 cp ma879/pristine/{go.mod,*_test.go} ma895/src/
 cp ma886/data/*.sst ma895/data/
 cp ma885/data/dense_{early,delayed}.sst ma895/data/
+cp ma869/data/{curl_curl-8_17_0_16384,jq_jq-1.8.1_4096,nginx_release-1.29.4_4096}.sst ma895/data/
 sha256sum ma895/data/*.sst >ma895/raw/fixtures.txt
 python ma895/generate.py
 python ma895/make-test.py
