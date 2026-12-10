@@ -21,7 +21,7 @@ func repCachedRootCharge(r *repRoot,fileSize int64)int64{
     // Include root/map/queue overhead and a conservative allocator margin.
     n:=1024+int64(len(r.ManifestUUID))+repRootChargeSizes.desc+
        int64(cap(d.Refs))*repRootChargeSizes.ref+int64(cap(d.offs))*8
-    return n+max(2048,n/4)
+    return n+max(2048,n/4+256)
    }
   }
  }
