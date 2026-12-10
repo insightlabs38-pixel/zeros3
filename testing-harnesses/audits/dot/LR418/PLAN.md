@@ -1,0 +1,3 @@
+# LR418: measure the shared parsed representation charge (staged)
+
+Each generic wrapper currently costs four serialized bytes to the shared cache budget for every byte on disk. Native retained size depends on member/index rows and opaque recipe bytes, not just input size. Measure actual verified wide Parquet, SST, TAR and available native codec wrapper shapes. Compare logical capacity and independent GC-held allocations against the present charge. A more accurate charge may let a tight shared cache retain both compact metadata and their general wrappers; do not change policy until actual signed competition is tested.

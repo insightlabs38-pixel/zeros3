@@ -1,5 +1,7 @@
 # Parquet audit handoff
 
+**If you want one patch, choose [MA1106](MA1106/RESULT.md).** It includes the qualified replay and compact serving paths, but not optional admission. Apply it to pristine DF65/66; do not also apply its components.
+
 Base: integrated DF65/66 `097a411a83bf7e7a323ddc16d3c9f05e929b0b40`. Reuse patch files, not the whole audit branch. All results preserve existing producer bytes and persistent formats unless marked otherwise.
 
 1. **Qualified stack:** [MA1085 patch](MA1085/typed-parquet-replay.patch) already includes [MA1081](MA1081/RESULT.md) fixed-width transfer and the earlier parse-once ranges and typed leaf expansion. Do not reapply those on top. The final wide range receipts reduced process CPU 38–45% and allocated bytes 41–43% against the same bulk-read baseline. Scoped race, strict identity and signed reads were checked. No HTTP timing claim.
