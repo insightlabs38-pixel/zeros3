@@ -10,4 +10,4 @@ Baseline `3089901d308b78e293f0abfff2a24fd3626db12c`, pristine `zeros3.go` Git bl
 | Structural read windows | [MA934](MA934/RESULT.md), [MA938](MA938/RESULT.md) | Single window reread more bytes; two pages prevent that, but warm-file CPU not reliably improved. Keep below original budget meter. |
 | Storage research | [Path grouping](LR-GIT-PATH/RESULT.md) and [exact header splitting](LR-GIT-HEADER/RESULT.md) | Recent Git path grouping saves under 0.81% modeled price; header split only pays for deliberate producer drift, not natural history. |
 
-Each independent patch includes a producer stamp. Do not stack stamps; remove generated hunks and regenerate one stamp on the exact source. [MA943](MA943/PLAN.md) qualifies the two changes together without optional hints or new format policy.
+Each independent patch includes a producer stamp. Do not stack stamps; remove generated hunks and regenerate one stamp on the exact source. [MA943](MA943/RESULT.md) is the qualified reusable two-change stack, without optional hints or new format policy.
