@@ -1,0 +1,44 @@
+package main
+
+import (
+	"fmt"
+	"testing"
+)
+
+func TestMA790SmallSealsCheckpointFree(t *testing.T) {
+	t.Setenv("ZEROS3_NAMESPACE_CHECKPOINT", "off")
+	t.Setenv("ZEROS3_JOURNAL_FORMAT", "j1")
+	root := t.TempDir()
+	s, e := OpenStore(root)
+	mustOK(t, e)
+	mustOK(t, s.CreateBucket("b"))
+	for j := range 4 {
+		for i := range 96 {
+			_, e := s.PutObject("b", fmt.Sprintf("wave/%02d/record/%04d", j, i), p1cBody(j*96+i, 177), "application/octet-stream", nil)
+			mustOK(t, e)
+		}
+		r := df40Seal(t, s)
+		if !r.Punched {
+			t.Fatal("expected a native sealed segment")
+		}
+	}
+	want := nsDump(t, s)
+	st := s.journal.log.st.Load()
+	if st == nil || len(st.segs) != 4 {
+		t.Fatal("missing small archived segments")
+	}
+	for _, seg := range st.segs {
+		if seg.meta.Size >= 1<<20 {
+			t.Fatal("small fixture exceeds cap")
+		}
+	}
+	mustOK(t, s.Close())
+	for range 4 {
+		r, e := openStore(root, false, false)
+		mustOK(t, e)
+		if r.ns.gen != nil || nsDump(t, r) != want {
+			t.Fatal("full small-seal replay differs")
+		}
+		mustOK(t, r.Close())
+	}
+}

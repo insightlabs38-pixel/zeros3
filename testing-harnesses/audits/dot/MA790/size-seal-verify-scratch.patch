@@ -1,0 +1,33 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -23720,15 +23720,20 @@
+ // checks it against the descriptor, then parses each header and index.
+ func (st *sealState) verifySegments() error {
+ 	todo := make(chan *sealSegRef, len(st.segs))
++	var largest int64
+ 	for _, s := range st.segs {
+ 		todo <- s
++		largest = max(largest, s.meta.Size)
+ 	}
++	// The descriptor is an allocation hint only, bounded by the old
++	// cap; verify still checks actual size and both digests.
++	bufLen := int(max(1, min(1<<20, largest)))
+ 	close(todo)
+ 	var wg sync.WaitGroup
+ 	errs := make([]error, 8)
+ 	for w := range min(runtime.GOMAXPROCS(0), 8, len(st.segs)) {
+ 		wg.Go(func() {
+-			buf := make([]byte, 1<<20)
++			buf := make([]byte, bufLen)
+ 			for s := range todo {
+ 				if errs[w] = s.verify(buf); errs[w] != nil {
+ 					return
+@@ -102719,7 +102724,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ab9119125dd5a36e40f14e099d91704efa1aa62cde6da87fecca9ac044afd90e"
++const rgProducerSource = "7656cc067d7446f0c3a5b9b7dcfc907b2844fc11999d09112fec17468dfab397"
+ 
+ // END rgProducerSource
+ 
