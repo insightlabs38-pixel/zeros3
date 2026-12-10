@@ -1,0 +1,48 @@
+('curl-level1', 'explicit-file') pack 7420913 root ab62d94eef0b6c03a49214422ea05b26cd8aabaf916c4c780ae53dec9c4cf995
+cpu medians 486370 502158 paired 1.024 wins 1
+wall medians 447988 461599 paired 1.017 wins 2
+B medians 163078020 163144280 paired 1.0 wins 0
+N medians 431499 431508 paired 1.0 wins 1
+gc medians 22 22 paired 1.0 wins 0
+backingCalls medians 49380 29819 paired 0.604 wins 4
+backingBytes medians 64612479 29628204 paired 0.459 wins 4
+('curl-level1', 'manifest') pack 7420913 root ab62d94eef0b6c03a49214422ea05b26cd8aabaf916c4c780ae53dec9c4cf995
+cpu medians 1358234 876904 paired 0.674 wins 3
+wall medians 1289050 777569 paired 0.658 wins 4
+B medians 195415904 193096632 paired 0.981 wins 3
+N medians 478462 472259 paired 0.987 wins 4
+gc medians 14 14 paired 1.0 wins 0
+backingCalls medians 0 0 paired None wins 0
+backingBytes medians 0 0 paired None wins 0
+('nginx-level9', 'explicit-file') pack 1394106 root b5cc1c1d652c26ecb15f35626bb3592b4690270a9f748c4cccb1afaf65505957
+cpu medians 116232 114538 paired 1.047 wins 1
+wall medians 99585 97836 paired 1.029 wins 1
+B medians 38341056 38293344 paired 0.999 wins 3
+N medians 39931 39926 paired 1.0 wins 3
+gc medians 22 23 paired 1.023 wins 1
+backingCalls medians 4384 2657 paired 0.606 wins 4
+backingBytes medians 8147664 5590816 paired 0.686 wins 4
+('nginx-level9', 'manifest') pack 1394106 root b5cc1c1d652c26ecb15f35626bb3592b4690270a9f748c4cccb1afaf65505957
+cpu medians 119131 117155 paired 1.042 wins 1
+wall medians 102567 100327 paired 1.015 wins 1
+B medians 42425760 41677156 paired 0.983 wins 3
+N medians 43564 43169 paired 0.991 wins 4
+gc medians 15 14 paired 0.904 wins 3
+backingCalls medians 0 0 paired None wins 0
+backingBytes medians 0 0 paired None wins 0
+('sha256-ofs', 'explicit-file') pack 2084 root a93552b6177f121583ae7ec881613d3da70f9dbf93da10390d51c97262d6cc14
+cpu medians 853 664 paired 0.899 wins 4
+wall medians 1456 1353 paired 0.949 wins 4
+B medians 1066040 996444 paired 0.935 wins 3
+N medians 762 761 paired 1.0 wins 1
+gc medians 0 0 paired None wins 0
+backingCalls medians 69 69 paired 1.0 wins 0
+backingBytes medians 21014 21014 paired 1.0 wins 0
+('sha256-ofs', 'manifest') pack 2084 root a93552b6177f121583ae7ec881613d3da70f9dbf93da10390d51c97262d6cc14
+cpu medians 563 880 paired 1.191 wins 1
+wall medians 1319 1357 paired 1.075 wins 1
+B medians 728344 863560 paired 1.0 wins 1
+N medians 806 807 paired 1.001 wins 0
+gc medians 0 0 paired None wins 0
+backingCalls medians 0 0 paired None wins 0
+backingBytes medians 0 0 paired None wins 0

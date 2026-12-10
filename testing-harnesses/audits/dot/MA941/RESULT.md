@@ -1,0 +1,4 @@
+# MA941: bounded Git parse window helps a large manifest-backed constructor, not both providers
+Separate exact MA939 and window binaries, 48 native constructions, four paired runs, exact native representation IDs and original full data. Two bounded pages apply to structural parse only, below the existing logical inspection meter. Resolver stays on ordinary reads.
+
+7.42 MB curl, native manifest-backed CPU .674 and wall .658, winning 3/4 CPU and 4/4 wall. The explicit-file arm uses .604 read calls and .459 bytes versus baseline but CPU 1.024; no CPU claim when not reading from the native manifest. Nginx 1.39 MB explicit bytes .686 but CPU 1.047; manifest CPU 1.042. Tiny Git pack is inert by threshold; timer jitter remains. Keep a large-input native manifest-only gate if qualifying, preserve stop and budget behavior. No blanket ReaderAt or remote read-ahead recommendation.

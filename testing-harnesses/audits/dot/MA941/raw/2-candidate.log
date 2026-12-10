@@ -1,0 +1,21 @@
+=== RUN   TestMA941GitConstruct
+=== RUN   TestMA941GitConstruct/curl-level1/manifest
+    ma941_test.go:80: MA941 name=curl-level1 source=manifest input=7420913 digest=103f78acf5a3ab0f29b31790a0fcbb2b79791a923fadbe278451961a39a52726 rep=ab62d94eef0b6c03a49214422ea05b26cd8aabaf916c4c780ae53dec9c4cf995 cpu=1153920 wall=1061011 B=188952424 N=472279 gc=14 backingCalls=0 backingBytes=0
+=== RUN   TestMA941GitConstruct/curl-level1/explicit-file
+    ma941_test.go:80: MA941 name=curl-level1 source=explicit-file input=7420913 digest=103f78acf5a3ab0f29b31790a0fcbb2b79791a923fadbe278451961a39a52726 rep=ab62d94eef0b6c03a49214422ea05b26cd8aabaf916c4c780ae53dec9c4cf995 cpu=489953 wall=445261 B=163235928 N=431519 gc=22 backingCalls=29819 backingBytes=29628204
+=== RUN   TestMA941GitConstruct/nginx-level9/manifest
+    ma941_test.go:80: MA941 name=nginx-level9 source=manifest input=1394106 digest=7196fad069edf7867bb85943544dc6716248edb236ae09de7f29aaf51e8d911d rep=b5cc1c1d652c26ecb15f35626bb3592b4690270a9f748c4cccb1afaf65505957 cpu=112544 wall=96311 B=41699912 N=43172 gc=14 backingCalls=0 backingBytes=0
+=== RUN   TestMA941GitConstruct/nginx-level9/explicit-file
+    ma941_test.go:80: MA941 name=nginx-level9 source=explicit-file input=1394106 digest=7196fad069edf7867bb85943544dc6716248edb236ae09de7f29aaf51e8d911d rep=b5cc1c1d652c26ecb15f35626bb3592b4690270a9f748c4cccb1afaf65505957 cpu=110410 wall=95498 B=38318104 N=39933 gc=23 backingCalls=2657 backingBytes=5590816
+=== RUN   TestMA941GitConstruct/sha256-ofs/manifest
+    ma941_test.go:80: MA941 name=sha256-ofs source=manifest input=2084 digest=0747085f71a44c9e3e431429e30e4ea9cecb435dafa58db87509cd61447862b3 rep=a93552b6177f121583ae7ec881613d3da70f9dbf93da10390d51c97262d6cc14 cpu=522 wall=1291 B=728392 N=807 gc=0 backingCalls=0 backingBytes=0
+=== RUN   TestMA941GitConstruct/sha256-ofs/explicit-file
+    ma941_test.go:80: MA941 name=sha256-ofs source=explicit-file input=2084 digest=0747085f71a44c9e3e431429e30e4ea9cecb435dafa58db87509cd61447862b3 rep=a93552b6177f121583ae7ec881613d3da70f9dbf93da10390d51c97262d6cc14 cpu=956 wall=1271 B=1066088 N=763 gc=0 backingCalls=69 backingBytes=21014
+--- PASS: TestMA941GitConstruct (2.05s)
+    --- PASS: TestMA941GitConstruct/curl-level1/manifest (1.19s)
+    --- PASS: TestMA941GitConstruct/curl-level1/explicit-file (0.57s)
+    --- PASS: TestMA941GitConstruct/nginx-level9/manifest (0.14s)
+    --- PASS: TestMA941GitConstruct/nginx-level9/explicit-file (0.13s)
+    --- PASS: TestMA941GitConstruct/sha256-ofs/manifest (0.02s)
+    --- PASS: TestMA941GitConstruct/sha256-ofs/explicit-file (0.02s)
+PASS
