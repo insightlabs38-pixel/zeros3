@@ -1,0 +1,125 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func ma785CPU() int64 {
+	var r syscall.Rusage
+	if err := syscall.Getrusage(syscall.RUSAGE_SELF, &r); err != nil {
+		panic(err)
+	}
+	return (r.Utime.Sec+r.Stime.Sec)*1000000 + r.Utime.Usec + r.Stime.Usec
+}
+func TestMA785NativeLinearArchive(t *testing.T) {
+	file, e := os.ReadFile(os.Getenv("MA785_NAMES"))
+	mustOK(t, e)
+	names := strings.Split(strings.TrimSpace(string(file)), "\n")
+	if len(names) != 2880 {
+		t.Fatal("native names")
+	}
+	for _, n := range []int{0, 960, 2880} {
+		t.Run(fmt.Sprintf("rows_%d", n), func(t *testing.T) {
+			root := t.TempDir()
+			s, e := OpenStore(root)
+			mustOK(t, e)
+			defer s.Close()
+			width := 1
+			if n == 2880 {
+				width = 32
+			}
+			buckets := make([]string, width)
+			for i := range buckets {
+				buckets[i] = fmt.Sprintf("dataset-%03d", i)
+				mustOK(t, s.CreateBucket(buckets[i]))
+			}
+			k := sha256.Sum256([]byte("linear archive receipt"))
+			mustOK(t, os.WriteFile(filepath.Join(root, "journal", "metadata-page-key"), k[:], 0600))
+			s.writeMetadataPages = true
+			for i := range n {
+				_, e := s.PutObject(buckets[i%width], names[(len(names)/n)*i], p1cBody(i, 153), "application/x-test", nil)
+				mustOK(t, e)
+			}
+			mustOK(t, s.nsConsolidate(true))
+			ma785Enabled = false
+			want, e := s.verifyMetadataPages()
+			mustOK(t, e)
+			ma785Enabled = true
+			f0 := ma785Fallbacks.Load()
+			got, e := s.verifyMetadataPages()
+			mustOK(t, e)
+			if got != want || ma785Fallbacks.Load() != f0 || want.Rows != uint64(n) {
+				t.Fatal("native report or eligibility differs")
+			}
+			if n == 0 {
+				return
+			}
+			path := filepath.Join(root, "journal", metadataArchiveName)
+			original, e := os.ReadFile(path)
+			mustOK(t, e)
+			end := len(original) - metadataArchiveFooter
+			var frames [][]byte
+			for at := len(metadataArchiveMagic); at < end; {
+				m := int(binary.LittleEndian.Uint32(original[at : at+4]))
+				frames = append(frames, original[at:at+4+m])
+				at += 4 + m
+			}
+			slices.Reverse(frames)
+			altered := bytes.Clone(original[:len(metadataArchiveMagic)])
+			for _, f := range frames {
+				altered = append(altered, f...)
+			}
+			altered = append(altered, original[end:]...)
+			mustOK(t, os.WriteFile(path, altered, 0600))
+			nfail := ma785Fallbacks.Load()
+			reordered, e := s.verifyMetadataPages()
+			mustOK(t, e)
+			if reordered != want || ma785Fallbacks.Load() != nfail+1 {
+				t.Fatal("valid reordered archive was not handled by exact fallback")
+			}
+			mustOK(t, os.WriteFile(path, original, 0600))
+			for _, sh := range []string{"producer", "reordered"} {
+				if sh == "reordered" {
+					mustOK(t, os.WriteFile(path, altered, 0600))
+				}
+				for round := range 9 {
+					for j := range 2 {
+						m := (j + round) % 2
+						ma785Enabled = m == 1
+						runtime.GC()
+						before := ma785Fallbacks.Load()
+						var a, b runtime.MemStats
+						runtime.ReadMemStats(&a)
+						t0, c := time.Now(), ma785CPU()
+						for range 32 {
+							r, e := s.verifyMetadataPages()
+							mustOK(t, e)
+							if r != want {
+								t.Fatal("timed receipt changed")
+							}
+						}
+						wall, cpu := time.Since(t0), ma785CPU()-c
+						runtime.ReadMemStats(&b)
+						fall := ma785Fallbacks.Load() - before
+						if sh == "producer" && fall != 0 || sh == "reordered" && m == 1 && fall != 32 {
+							t.Fatal("timed admission differs")
+						}
+						t.Logf("MA785 shape=%s%d cp=true r=%d mode=%d cpu=%d wall=%d B=%d N=%d fallback=%d", sh, n, round, m, cpu, wall.Microseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs, fall)
+					}
+				}
+			}
+			ma785Enabled = false
+		})
+	}
+}

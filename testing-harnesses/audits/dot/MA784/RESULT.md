@@ -1,0 +1,5 @@
+# MA784 — Payload-only LZ4 beats the isolated decode budget
+
+Exact DF63, same native journal classes and framing as MA779/782. The standard reader still returns exact descriptions for recipe construction; experiment counts and bounds all sequences but omits their storage when only payload is requested. Optional replay scratch is preallocated per fixture in the isolated test. Raw byte recovery and unchanged native reopen state matched.
+
+For 256 KiB blocks, flat compact history produced 0.678× framed bytes and grouped produced 0.625×. The standard decoder and copy consumed 0.264× / 0.270× native reopen CPU. Payload-only with an owned output used 0.065× / 0.115×; direct decode into supplied output used 0.037× / 0.068×. Results are seven interleaved trials of three operations per arm and are additive-cost proxies, not a full compressed replay benchmark. Both compact histories clear the isolated 25% size / 15% decode budget now. [MA786](../MA786/PLAN.md) tests complete native read-only replay; [MA787](../MA787/PLAN.md) tests an existing SST consumer that already throws sequence descriptions away. No writer or format change.

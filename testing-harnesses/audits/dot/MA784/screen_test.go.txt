@@ -1,0 +1,130 @@
+package main
+
+import (
+	"bytes"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func ma784CPU() int64 {
+	var r syscall.Rusage
+	if err := syscall.Getrusage(syscall.RUSAGE_SELF, &r); err != nil {
+		panic(err)
+	}
+	return (r.Utime.Sec+r.Stime.Sec)*1000000 + r.Utime.Usec + r.Stime.Usec
+}
+
+func ma784Encode(raw []byte, sz, accel int) (blocks [][]byte, err error) {
+	for part := range slices.Chunk(raw, sz) {
+		encoded, ok := hcLz4z3PredictBlock(hcLz4z3PredDefault, part, accel)
+		if !ok || len(encoded) >= len(part) {
+			encoded = bytes.Clone(part)
+		}
+		blocks = append(blocks, encoded)
+	}
+	return blocks, nil
+}
+func ma784Decode(dst []byte, blocks [][]byte, sz, mode int) error {
+	for i, code := range blocks {
+		x := dst[i*sz : min(len(dst), (i+1)*sz)]
+		if len(code) == len(x) {
+			copy(x, code)
+			continue
+		}
+		var scratch []byte
+		if mode == 3 {
+			scratch = x[:len(x):len(x)]
+		}
+		y, _, err := ma784DecodeMode(code, nil, len(x), hcLz4z3Limits{}, scratch, mode == 1)
+		if err != nil {
+			return err
+		}
+		if mode != 3 {
+			copy(x, y)
+		}
+	}
+	return nil
+}
+
+func TestMA784ColdJournalPricing(t *testing.T) {
+	namesRaw, e := os.ReadFile(os.Getenv("MA784_NAMES"))
+	mustOK(t, e)
+	names := strings.Split(strings.TrimSpace(string(namesRaw)), "\n")
+	if len(names) != 2880 {
+		t.Fatal("real fixture")
+	}
+	t.Setenv("ZEROS3_NAMESPACE_CHECKPOINT", "off")
+	for _, arm := range []struct {
+		name, journal, compact string
+		keys, reps             int
+	}{{"flat_insert", "j1", "auto", 2880, 1}, {"flat_history", "j1", "auto", 960, 4}, {"grouped_history", "j2", "auto", 960, 4}, {"json_history", "j1", "off", 960, 4}} {
+		t.Run(arm.name, func(t *testing.T) {
+			t.Setenv("ZEROS3_JOURNAL_FORMAT", arm.journal)
+			t.Setenv("ZEROS3_JOURNAL_COMPACT", arm.compact)
+			root := t.TempDir()
+			s, e := openStoreWithFeatures(root, true, false, false, false, false, storeResearch{binary: arm.journal == "j2"})
+			mustOK(t, e)
+			mustOK(t, s.CreateBucket("b"))
+			for j := range arm.reps {
+				for i := range arm.keys {
+					key := names[i*(len(names)/arm.keys)]
+					_, e := s.PutObject("b", key, p1cBody(j*arm.keys+i, 127), []string{"application/x-test", "text/plain", "application/json"}[i%3], nil)
+					mustOK(t, e)
+				}
+			}
+			before := nsDump(t, s)
+			mustOK(t, s.Close())
+			raw, e := os.ReadFile(filepath.Join(root, "journal", "visibility.log"))
+			mustOK(t, e)
+			r, e := openStore(root, false, false)
+			mustOK(t, e)
+			if nsDump(t, r) != before {
+				t.Fatal("native replay state differs")
+			}
+			mustOK(t, r.Close())
+			tmp := make([]byte, len(raw))
+			for _, level := range []int{1} {
+				for _, sz := range []int{64 << 10, 256 << 10} {
+					w, c := time.Now(), ma784CPU()
+					blocks, e := ma784Encode(raw, sz, level)
+					mustOK(t, e)
+					encCPU := ma784CPU() - c
+					encWall := time.Since(w)
+					packaged := 64
+					for _, block := range blocks {
+						packaged += len(block) + 64
+					}
+					for mode := 1; mode <= 3; mode++ {
+						clear(tmp)
+						mustOK(t, ma784Decode(tmp, blocks, sz, mode))
+						if !bytes.Equal(raw, tmp) {
+							t.Fatal("lossless packing")
+						}
+					}
+					t.Logf("SIZE shape=%s level=%d band=%d raw=%d packaged=%d encode_cpu=%d encode_wall=%d", arm.name, level, sz, len(raw), packaged, encCPU, encWall.Microseconds())
+					for sample := range 7 {
+						for slot := range 4 {
+							mode := (sample + slot) % 4
+							w, c := time.Now(), ma784CPU()
+							for range 3 {
+								if mode != 0 {
+									mustOK(t, ma784Decode(tmp, blocks, sz, mode))
+								} else {
+									r, e := openStore(root, false, false)
+									mustOK(t, e)
+									mustOK(t, r.Close())
+								}
+							}
+							t.Logf("MA784 shape=%s level=%d band=%d r=%d mode=%d cpu=%d wall=%d", arm.name, level, sz, sample, mode, ma784CPU()-c, time.Since(w).Microseconds())
+						}
+					}
+				}
+			}
+		})
+	}
+}
