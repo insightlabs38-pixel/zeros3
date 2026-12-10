@@ -1,0 +1,124 @@
+=== RUN   TestMA860NativeParquetWholeAndReachability
+=== RUN   TestMA860NativeParquetWholeAndReachability/pa_rg500
+    ma860_test.go:78: MA860 case=pa_rg500 phase=whole r=0 mode=0 count=4 refs=0 digest=728173c0ff457ceca46eb7b17f06a7676a4d6df74d34ea14d330abd094966ae2 cpu=35289 wall=25318 B=23972600 N=153023
+    ma860_test.go:78: MA860 case=pa_rg500 phase=whole r=0 mode=1 count=4 refs=0 digest=728173c0ff457ceca46eb7b17f06a7676a4d6df74d34ea14d330abd094966ae2 cpu=44687 wall=29968 B=23812520 N=152487
+    ma860_test.go:78: MA860 case=pa_rg500 phase=whole r=1 mode=1 count=4 refs=0 digest=728173c0ff457ceca46eb7b17f06a7676a4d6df74d34ea14d330abd094966ae2 cpu=38044 wall=26688 B=23812280 N=152485
+    ma860_test.go:78: MA860 case=pa_rg500 phase=whole r=1 mode=0 count=4 refs=0 digest=728173c0ff457ceca46eb7b17f06a7676a4d6df74d34ea14d330abd094966ae2 cpu=43811 wall=30414 B=24242792 N=153023
+    ma860_test.go:78: MA860 case=pa_rg500 phase=whole r=2 mode=0 count=4 refs=0 digest=728173c0ff457ceca46eb7b17f06a7676a4d6df74d34ea14d330abd094966ae2 cpu=69447 wall=53554 B=24242656 N=153021
+    ma860_test.go:78: MA860 case=pa_rg500 phase=whole r=2 mode=1 count=4 refs=0 digest=728173c0ff457ceca46eb7b17f06a7676a4d6df74d34ea14d330abd094966ae2 cpu=348097 wall=264351 B=24082344 N=152483
+    ma860_test.go:78: MA860 case=pa_rg500 phase=whole r=3 mode=1 count=4 refs=0 digest=728173c0ff457ceca46eb7b17f06a7676a4d6df74d34ea14d330abd094966ae2 cpu=248955 wall=179173 B=24082344 N=152483
+    ma860_test.go:78: MA860 case=pa_rg500 phase=whole r=3 mode=0 count=4 refs=0 digest=728173c0ff457ceca46eb7b17f06a7676a4d6df74d34ea14d330abd094966ae2 cpu=52276 wall=34081 B=23972056 N=153018
+    ma860_test.go:78: MA860 case=pa_rg500 phase=whole r=4 mode=0 count=4 refs=0 digest=728173c0ff457ceca46eb7b17f06a7676a4d6df74d34ea14d330abd094966ae2 cpu=44523 wall=29170 B=23973048 N=153027
+    ma860_test.go:78: MA860 case=pa_rg500 phase=whole r=4 mode=1 count=4 refs=0 digest=728173c0ff457ceca46eb7b17f06a7676a4d6df74d34ea14d330abd094966ae2 cpu=40056 wall=28175 B=23811992 N=152482
+    ma860_test.go:78: MA860 case=pa_rg500 phase=whole r=5 mode=1 count=4 refs=0 digest=728173c0ff457ceca46eb7b17f06a7676a4d6df74d34ea14d330abd094966ae2 cpu=41641 wall=27923 B=24082328 N=152483
+    ma860_test.go:78: MA860 case=pa_rg500 phase=whole r=5 mode=0 count=4 refs=0 digest=728173c0ff457ceca46eb7b17f06a7676a4d6df74d34ea14d330abd094966ae2 cpu=37555 wall=27387 B=23972632 N=153023
+    ma860_test.go:78: MA860 case=pa_rg500 phase=whole r=6 mode=0 count=4 refs=0 digest=728173c0ff457ceca46eb7b17f06a7676a4d6df74d34ea14d330abd094966ae2 cpu=46784 wall=34518 B=24242392 N=153019
+    ma860_test.go:78: MA860 case=pa_rg500 phase=whole r=6 mode=1 count=4 refs=0 digest=728173c0ff457ceca46eb7b17f06a7676a4d6df74d34ea14d330abd094966ae2 cpu=38108 wall=27717 B=24082312 N=152483
+    ma860_test.go:78: MA860 case=pa_rg500 phase=expand r=0 mode=0 count=12 refs=60 digest=b564aa9e24dd2bdac7ac3be53853daa559781ecfcec078fdf0651a225b0d9a1e cpu=2958 wall=1963 B=1847664 N=5165
+    ma860_test.go:78: MA860 case=pa_rg500 phase=expand r=0 mode=1 count=12 refs=60 digest=b564aa9e24dd2bdac7ac3be53853daa559781ecfcec078fdf0651a225b0d9a1e cpu=1643 wall=1215 B=1097152 N=3556
+    ma860_test.go:78: MA860 case=pa_rg500 phase=expand r=1 mode=1 count=12 refs=60 digest=b564aa9e24dd2bdac7ac3be53853daa559781ecfcec078fdf0651a225b0d9a1e cpu=1922 wall=1284 B=1367472 N=3557
+    ma860_test.go:78: MA860 case=pa_rg500 phase=expand r=1 mode=0 count=12 refs=60 digest=b564aa9e24dd2bdac7ac3be53853daa559781ecfcec078fdf0651a225b0d9a1e cpu=1973 wall=1506 B=1577344 N=5164
+    ma860_test.go:78: MA860 case=pa_rg500 phase=expand r=2 mode=0 count=12 refs=60 digest=b564aa9e24dd2bdac7ac3be53853daa559781ecfcec078fdf0651a225b0d9a1e cpu=2293 wall=1831 B=1577344 N=5164
+    ma860_test.go:78: MA860 case=pa_rg500 phase=expand r=2 mode=1 count=12 refs=60 digest=b564aa9e24dd2bdac7ac3be53853daa559781ecfcec078fdf0651a225b0d9a1e cpu=1793 wall=1304 B=1097152 N=3556
+    ma860_test.go:78: MA860 case=pa_rg500 phase=expand r=3 mode=1 count=12 refs=60 digest=b564aa9e24dd2bdac7ac3be53853daa559781ecfcec078fdf0651a225b0d9a1e cpu=2056 wall=1564 B=1367488 N=3557
+    ma860_test.go:78: MA860 case=pa_rg500 phase=expand r=3 mode=0 count=12 refs=60 digest=b564aa9e24dd2bdac7ac3be53853daa559781ecfcec078fdf0651a225b0d9a1e cpu=2052 wall=1620 B=1847680 N=5165
+    ma860_test.go:78: MA860 case=pa_rg500 phase=expand r=4 mode=0 count=12 refs=60 digest=b564aa9e24dd2bdac7ac3be53853daa559781ecfcec078fdf0651a225b0d9a1e cpu=2327 wall=1828 B=1847680 N=5165
+    ma860_test.go:78: MA860 case=pa_rg500 phase=expand r=4 mode=1 count=12 refs=60 digest=b564aa9e24dd2bdac7ac3be53853daa559781ecfcec078fdf0651a225b0d9a1e cpu=1758 wall=1215 B=1367488 N=3557
+    ma860_test.go:78: MA860 case=pa_rg500 phase=expand r=5 mode=1 count=12 refs=60 digest=b564aa9e24dd2bdac7ac3be53853daa559781ecfcec078fdf0651a225b0d9a1e cpu=2077 wall=1354 B=1367488 N=3557
+    ma860_test.go:78: MA860 case=pa_rg500 phase=expand r=5 mode=0 count=12 refs=60 digest=b564aa9e24dd2bdac7ac3be53853daa559781ecfcec078fdf0651a225b0d9a1e cpu=2384 wall=1853 B=1577344 N=5164
+    ma860_test.go:78: MA860 case=pa_rg500 phase=expand r=6 mode=0 count=12 refs=60 digest=b564aa9e24dd2bdac7ac3be53853daa559781ecfcec078fdf0651a225b0d9a1e cpu=2218 wall=1663 B=1847664 N=5165
+    ma860_test.go:78: MA860 case=pa_rg500 phase=expand r=6 mode=1 count=12 refs=60 digest=b564aa9e24dd2bdac7ac3be53853daa559781ecfcec078fdf0651a225b0d9a1e cpu=1868 wall=1283 B=1097152 N=3556
+=== RUN   TestMA860NativeParquetWholeAndReachability/pa_zstd_v1
+    ma860_test.go:78: MA860 case=pa_zstd_v1 phase=whole r=0 mode=0 count=4 refs=0 digest=b2707b2318a30396acfc9c132d50c76f14579e7a8e5a19c4a852749c58091758 cpu=101109 wall=69848 B=132764472 N=152134
+    ma860_test.go:78: MA860 case=pa_zstd_v1 phase=whole r=0 mode=1 count=4 refs=0 digest=b2707b2318a30396acfc9c132d50c76f14579e7a8e5a19c4a852749c58091758 cpu=104064 wall=72543 B=132942216 N=151779
+    ma860_test.go:78: MA860 case=pa_zstd_v1 phase=whole r=1 mode=1 count=4 refs=0 digest=b2707b2318a30396acfc9c132d50c76f14579e7a8e5a19c4a852749c58091758 cpu=83556 wall=57415 B=132671864 N=151778
+    ma860_test.go:78: MA860 case=pa_zstd_v1 phase=whole r=1 mode=0 count=4 refs=0 digest=b2707b2318a30396acfc9c132d50c76f14579e7a8e5a19c4a852749c58091758 cpu=105609 wall=75352 B=132764472 N=152134
+    ma860_test.go:78: MA860 case=pa_zstd_v1 phase=whole r=2 mode=0 count=4 refs=0 digest=b2707b2318a30396acfc9c132d50c76f14579e7a8e5a19c4a852749c58091758 cpu=102934 wall=69241 B=132764456 N=152134
+    ma860_test.go:78: MA860 case=pa_zstd_v1 phase=whole r=2 mode=1 count=4 refs=0 digest=b2707b2318a30396acfc9c132d50c76f14579e7a8e5a19c4a852749c58091758 cpu=107705 wall=74505 B=132671880 N=151778
+    ma860_test.go:78: MA860 case=pa_zstd_v1 phase=whole r=3 mode=1 count=4 refs=0 digest=b2707b2318a30396acfc9c132d50c76f14579e7a8e5a19c4a852749c58091758 cpu=100501 wall=69670 B=132942216 N=151779
+    ma860_test.go:78: MA860 case=pa_zstd_v1 phase=whole r=3 mode=0 count=4 refs=0 digest=b2707b2318a30396acfc9c132d50c76f14579e7a8e5a19c4a852749c58091758 cpu=86988 wall=58626 B=133034760 N=152135
+    ma860_test.go:78: MA860 case=pa_zstd_v1 phase=whole r=4 mode=0 count=4 refs=0 digest=b2707b2318a30396acfc9c132d50c76f14579e7a8e5a19c4a852749c58091758 cpu=95591 wall=62683 B=133034776 N=152135
+    ma860_test.go:78: MA860 case=pa_zstd_v1 phase=whole r=4 mode=1 count=4 refs=0 digest=b2707b2318a30396acfc9c132d50c76f14579e7a8e5a19c4a852749c58091758 cpu=86341 wall=57876 B=132942216 N=151779
+    ma860_test.go:78: MA860 case=pa_zstd_v1 phase=whole r=5 mode=1 count=4 refs=0 digest=b2707b2318a30396acfc9c132d50c76f14579e7a8e5a19c4a852749c58091758 cpu=79816 wall=55355 B=132671880 N=151778
+    ma860_test.go:78: MA860 case=pa_zstd_v1 phase=whole r=5 mode=0 count=4 refs=0 digest=b2707b2318a30396acfc9c132d50c76f14579e7a8e5a19c4a852749c58091758 cpu=73408 wall=52631 B=133034760 N=152135
+    ma860_test.go:78: MA860 case=pa_zstd_v1 phase=whole r=6 mode=0 count=4 refs=0 digest=b2707b2318a30396acfc9c132d50c76f14579e7a8e5a19c4a852749c58091758 cpu=100054 wall=66516 B=132764456 N=152134
+    ma860_test.go:78: MA860 case=pa_zstd_v1 phase=whole r=6 mode=1 count=4 refs=0 digest=b2707b2318a30396acfc9c132d50c76f14579e7a8e5a19c4a852749c58091758 cpu=103588 wall=68577 B=132671944 N=151778
+    ma860_test.go:78: MA860 case=pa_zstd_v1 phase=expand r=0 mode=0 count=12 refs=60 digest=b564aa9e24dd2bdac7ac3be53853daa559781ecfcec078fdf0651a225b0d9a1e cpu=828 wall=827 B=1185768 N=4142
+    ma860_test.go:78: MA860 case=pa_zstd_v1 phase=expand r=0 mode=1 count=12 refs=60 digest=b564aa9e24dd2bdac7ac3be53853daa559781ecfcec078fdf0651a225b0d9a1e cpu=694 wall=693 B=1178472 N=3075
+    ma860_test.go:78: MA860 case=pa_zstd_v1 phase=expand r=1 mode=1 count=12 refs=60 digest=b564aa9e24dd2bdac7ac3be53853daa559781ecfcec078fdf0651a225b0d9a1e cpu=642 wall=641 B=1178472 N=3075
+    ma860_test.go:78: MA860 case=pa_zstd_v1 phase=expand r=1 mode=0 count=12 refs=60 digest=b564aa9e24dd2bdac7ac3be53853daa559781ecfcec078fdf0651a225b0d9a1e cpu=809 wall=808 B=1185768 N=4142
+    ma860_test.go:78: MA860 case=pa_zstd_v1 phase=expand r=2 mode=0 count=12 refs=60 digest=b564aa9e24dd2bdac7ac3be53853daa559781ecfcec078fdf0651a225b0d9a1e cpu=1974 wall=1470 B=1456384 N=4145
+    ma860_test.go:78: MA860 case=pa_zstd_v1 phase=expand r=2 mode=1 count=12 refs=60 digest=b564aa9e24dd2bdac7ac3be53853daa559781ecfcec078fdf0651a225b0d9a1e cpu=700 wall=699 B=908136 N=3074
+    ma860_test.go:78: MA860 case=pa_zstd_v1 phase=expand r=3 mode=1 count=12 refs=60 digest=b564aa9e24dd2bdac7ac3be53853daa559781ecfcec078fdf0651a225b0d9a1e cpu=726 wall=725 B=908136 N=3074
+    ma860_test.go:78: MA860 case=pa_zstd_v1 phase=expand r=3 mode=0 count=12 refs=60 digest=b564aa9e24dd2bdac7ac3be53853daa559781ecfcec078fdf0651a225b0d9a1e cpu=2313 wall=1574 B=1456384 N=4145
+    ma860_test.go:78: MA860 case=pa_zstd_v1 phase=expand r=4 mode=0 count=12 refs=60 digest=b564aa9e24dd2bdac7ac3be53853daa559781ecfcec078fdf0651a225b0d9a1e cpu=2244 wall=1540 B=1186048 N=4144
+    ma860_test.go:78: MA860 case=pa_zstd_v1 phase=expand r=4 mode=1 count=12 refs=60 digest=b564aa9e24dd2bdac7ac3be53853daa559781ecfcec078fdf0651a225b0d9a1e cpu=1906 wall=1141 B=908136 N=3074
+    ma860_test.go:78: MA860 case=pa_zstd_v1 phase=expand r=5 mode=1 count=12 refs=60 digest=b564aa9e24dd2bdac7ac3be53853daa559781ecfcec078fdf0651a225b0d9a1e cpu=695 wall=694 B=908136 N=3074
+    ma860_test.go:78: MA860 case=pa_zstd_v1 phase=expand r=5 mode=0 count=12 refs=60 digest=b564aa9e24dd2bdac7ac3be53853daa559781ecfcec078fdf0651a225b0d9a1e cpu=2141 wall=1519 B=1186048 N=4144
+    ma860_test.go:78: MA860 case=pa_zstd_v1 phase=expand r=6 mode=0 count=12 refs=60 digest=b564aa9e24dd2bdac7ac3be53853daa559781ecfcec078fdf0651a225b0d9a1e cpu=2213 wall=1624 B=1186032 N=4144
+    ma860_test.go:78: MA860 case=pa_zstd_v1 phase=expand r=6 mode=1 count=12 refs=60 digest=b564aa9e24dd2bdac7ac3be53853daa559781ecfcec078fdf0651a225b0d9a1e cpu=660 wall=659 B=908136 N=3074
+=== RUN   TestMA860NativeParquetWholeAndReachability/wide_snappy
+    ma860_test.go:78: MA860 case=wide_snappy phase=whole r=0 mode=0 count=4 refs=0 digest=a5fac3bc0c0ed2ebf1dc1166be53ccf50d9c33f254dbbf4a785a6e136a9aa974 cpu=1152836 wall=856211 B=483329048 N=2353283
+    ma860_test.go:78: MA860 case=wide_snappy phase=whole r=0 mode=1 count=4 refs=0 digest=a5fac3bc0c0ed2ebf1dc1166be53ccf50d9c33f254dbbf4a785a6e136a9aa974 cpu=501157 wall=394414 B=477681336 N=2339058
+    ma860_test.go:78: MA860 case=wide_snappy phase=whole r=1 mode=1 count=4 refs=0 digest=a5fac3bc0c0ed2ebf1dc1166be53ccf50d9c33f254dbbf4a785a6e136a9aa974 cpu=496925 wall=398229 B=477951952 N=2339061
+    ma860_test.go:78: MA860 case=wide_snappy phase=whole r=1 mode=0 count=4 refs=0 digest=a5fac3bc0c0ed2ebf1dc1166be53ccf50d9c33f254dbbf4a785a6e136a9aa974 cpu=469081 wall=370634 B=483331712 N=2353307
+    ma860_test.go:78: MA860 case=wide_snappy phase=whole r=2 mode=0 count=4 refs=0 digest=a5fac3bc0c0ed2ebf1dc1166be53ccf50d9c33f254dbbf4a785a6e136a9aa974 cpu=493133 wall=387618 B=483060760 N=2353301
+    ma860_test.go:78: MA860 case=wide_snappy phase=whole r=2 mode=1 count=4 refs=0 digest=a5fac3bc0c0ed2ebf1dc1166be53ccf50d9c33f254dbbf4a785a6e136a9aa974 cpu=941236 wall=723634 B=477954296 N=2339083
+    ma860_test.go:78: MA860 case=wide_snappy phase=whole r=3 mode=1 count=4 refs=0 digest=a5fac3bc0c0ed2ebf1dc1166be53ccf50d9c33f254dbbf4a785a6e136a9aa974 cpu=468981 wall=380206 B=477952760 N=2339070
+    ma860_test.go:78: MA860 case=wide_snappy phase=whole r=3 mode=0 count=4 refs=0 digest=a5fac3bc0c0ed2ebf1dc1166be53ccf50d9c33f254dbbf4a785a6e136a9aa974 cpu=425127 wall=341348 B=483329472 N=2353288
+    ma860_test.go:78: MA860 case=wide_snappy phase=whole r=4 mode=0 count=4 refs=0 digest=a5fac3bc0c0ed2ebf1dc1166be53ccf50d9c33f254dbbf4a785a6e136a9aa974 cpu=440776 wall=350157 B=483059592 N=2353291
+    ma860_test.go:78: MA860 case=wide_snappy phase=whole r=4 mode=1 count=4 refs=0 digest=a5fac3bc0c0ed2ebf1dc1166be53ccf50d9c33f254dbbf4a785a6e136a9aa974 cpu=437793 wall=340736 B=477681496 N=2339058
+    ma860_test.go:78: MA860 case=wide_snappy phase=whole r=5 mode=1 count=4 refs=0 digest=a5fac3bc0c0ed2ebf1dc1166be53ccf50d9c33f254dbbf4a785a6e136a9aa974 cpu=424560 wall=334787 B=477951816 N=2339059
+    ma860_test.go:78: MA860 case=wide_snappy phase=whole r=5 mode=0 count=4 refs=0 digest=a5fac3bc0c0ed2ebf1dc1166be53ccf50d9c33f254dbbf4a785a6e136a9aa974 cpu=1253984 wall=928799 B=483329192 N=2353283
+    ma860_test.go:78: MA860 case=wide_snappy phase=whole r=6 mode=0 count=4 refs=0 digest=a5fac3bc0c0ed2ebf1dc1166be53ccf50d9c33f254dbbf4a785a6e136a9aa974 cpu=485084 wall=376789 B=483058760 N=2353282
+    ma860_test.go:78: MA860 case=wide_snappy phase=whole r=6 mode=1 count=4 refs=0 digest=a5fac3bc0c0ed2ebf1dc1166be53ccf50d9c33f254dbbf4a785a6e136a9aa974 cpu=476667 wall=373812 B=477951704 N=2339059
+    ma860_test.go:78: MA860 case=wide_snappy phase=expand r=0 mode=0 count=12 refs=808 digest=83a38f31d22310beb25c14754ed40496fd8d3eafe22e1913b8543890cb174818 cpu=43443 wall=34890 B=41486216 N=90430
+    ma860_test.go:78: MA860 case=wide_snappy phase=expand r=0 mode=1 count=12 refs=808 digest=83a38f31d22310beb25c14754ed40496fd8d3eafe22e1913b8543890cb174818 cpu=26060 wall=20793 B=25352872 N=47750
+    ma860_test.go:78: MA860 case=wide_snappy phase=expand r=1 mode=1 count=12 refs=808 digest=83a38f31d22310beb25c14754ed40496fd8d3eafe22e1913b8543890cb174818 cpu=27066 wall=21069 B=25623208 N=47751
+    ma860_test.go:78: MA860 case=wide_snappy phase=expand r=1 mode=0 count=12 refs=808 digest=83a38f31d22310beb25c14754ed40496fd8d3eafe22e1913b8543890cb174818 cpu=87143 wall=74971 B=41756552 N=90431
+    ma860_test.go:78: MA860 case=wide_snappy phase=expand r=2 mode=0 count=12 refs=808 digest=83a38f31d22310beb25c14754ed40496fd8d3eafe22e1913b8543890cb174818 cpu=63383 wall=49465 B=41486200 N=90430
+    ma860_test.go:78: MA860 case=wide_snappy phase=expand r=2 mode=1 count=12 refs=808 digest=83a38f31d22310beb25c14754ed40496fd8d3eafe22e1913b8543890cb174818 cpu=32174 wall=24341 B=25623208 N=47751
+    ma860_test.go:78: MA860 case=wide_snappy phase=expand r=3 mode=1 count=12 refs=808 digest=83a38f31d22310beb25c14754ed40496fd8d3eafe22e1913b8543890cb174818 cpu=26393 wall=21184 B=25352608 N=47748
+    ma860_test.go:78: MA860 case=wide_snappy phase=expand r=3 mode=0 count=12 refs=808 digest=83a38f31d22310beb25c14754ed40496fd8d3eafe22e1913b8543890cb174818 cpu=49974 wall=39377 B=41756256 N=90429
+    ma860_test.go:78: MA860 case=wide_snappy phase=expand r=4 mode=0 count=12 refs=808 digest=83a38f31d22310beb25c14754ed40496fd8d3eafe22e1913b8543890cb174818 cpu=46974 wall=37506 B=41756536 N=90431
+    ma860_test.go:78: MA860 case=wide_snappy phase=expand r=4 mode=1 count=12 refs=808 digest=83a38f31d22310beb25c14754ed40496fd8d3eafe22e1913b8543890cb174818 cpu=27758 wall=23036 B=25623208 N=47751
+    ma860_test.go:78: MA860 case=wide_snappy phase=expand r=5 mode=1 count=12 refs=808 digest=83a38f31d22310beb25c14754ed40496fd8d3eafe22e1913b8543890cb174818 cpu=27607 wall=21321 B=25352856 N=47750
+    ma860_test.go:78: MA860 case=wide_snappy phase=expand r=5 mode=0 count=12 refs=808 digest=83a38f31d22310beb25c14754ed40496fd8d3eafe22e1913b8543890cb174818 cpu=47110 wall=36429 B=41486200 N=90430
+    ma860_test.go:78: MA860 case=wide_snappy phase=expand r=6 mode=0 count=12 refs=808 digest=83a38f31d22310beb25c14754ed40496fd8d3eafe22e1913b8543890cb174818 cpu=52605 wall=43011 B=41485920 N=90428
+    ma860_test.go:78: MA860 case=wide_snappy phase=expand r=6 mode=1 count=12 refs=808 digest=83a38f31d22310beb25c14754ed40496fd8d3eafe22e1913b8543890cb174818 cpu=41320 wall=36593 B=25352856 N=47750
+=== RUN   TestMA860NativeParquetWholeAndReachability/wide_plain
+    ma860_test.go:78: MA860 case=wide_plain phase=whole r=0 mode=0 count=4 refs=0 digest=2c9aa53acca6c3d1ec16270e29471e37be306a9a2f901c79226194dcae478d15 cpu=1099578 wall=870742 B=415561464 N=2286466
+    ma860_test.go:78: MA860 case=wide_plain phase=whole r=0 mode=1 count=4 refs=0 digest=2c9aa53acca6c3d1ec16270e29471e37be306a9a2f901c79226194dcae478d15 cpu=441909 wall=364675 B=410454440 N=2272244
+    ma860_test.go:78: MA860 case=wide_plain phase=whole r=1 mode=1 count=4 refs=0 digest=2c9aa53acca6c3d1ec16270e29471e37be306a9a2f901c79226194dcae478d15 cpu=421147 wall=348614 B=410454536 N=2272245
+    ma860_test.go:78: MA860 case=wide_plain phase=whole r=1 mode=0 count=4 refs=0 digest=2c9aa53acca6c3d1ec16270e29471e37be306a9a2f901c79226194dcae478d15 cpu=487678 wall=391995 B=415831784 N=2286468
+    ma860_test.go:78: MA860 case=wide_plain phase=whole r=2 mode=0 count=4 refs=0 digest=2c9aa53acca6c3d1ec16270e29471e37be306a9a2f901c79226194dcae478d15 cpu=416774 wall=337550 B=415831752 N=2286467
+    ma860_test.go:78: MA860 case=wide_plain phase=whole r=2 mode=1 count=4 refs=0 digest=2c9aa53acca6c3d1ec16270e29471e37be306a9a2f901c79226194dcae478d15 cpu=804065 wall=625432 B=410184056 N=2272242
+    ma860_test.go:78: MA860 case=wide_plain phase=whole r=3 mode=1 count=4 refs=0 digest=2c9aa53acca6c3d1ec16270e29471e37be306a9a2f901c79226194dcae478d15 cpu=415513 wall=354080 B=410454680 N=2272247
+    ma860_test.go:78: MA860 case=wide_plain phase=whole r=3 mode=0 count=4 refs=0 digest=2c9aa53acca6c3d1ec16270e29471e37be306a9a2f901c79226194dcae478d15 cpu=407119 wall=340161 B=415563944 N=2286490
+    ma860_test.go:78: MA860 case=wide_plain phase=whole r=4 mode=0 count=4 refs=0 digest=2c9aa53acca6c3d1ec16270e29471e37be306a9a2f901c79226194dcae478d15 cpu=386294 wall=320126 B=415832808 N=2286477
+    ma860_test.go:78: MA860 case=wide_plain phase=whole r=4 mode=1 count=4 refs=0 digest=2c9aa53acca6c3d1ec16270e29471e37be306a9a2f901c79226194dcae478d15 cpu=338685 wall=284896 B=410184304 N=2272244
+    ma860_test.go:78: MA860 case=wide_plain phase=whole r=5 mode=1 count=4 refs=0 digest=2c9aa53acca6c3d1ec16270e29471e37be306a9a2f901c79226194dcae478d15 cpu=332305 wall=279622 B=410184216 N=2272244
+    ma860_test.go:78: MA860 case=wide_plain phase=whole r=5 mode=0 count=4 refs=0 digest=2c9aa53acca6c3d1ec16270e29471e37be306a9a2f901c79226194dcae478d15 cpu=323930 wall=273511 B=415832792 N=2286477
+    ma860_test.go:78: MA860 case=wide_plain phase=whole r=6 mode=0 count=4 refs=0 digest=2c9aa53acca6c3d1ec16270e29471e37be306a9a2f901c79226194dcae478d15 cpu=909384 wall=712972 B=415561336 N=2286466
+    ma860_test.go:78: MA860 case=wide_plain phase=whole r=6 mode=1 count=4 refs=0 digest=2c9aa53acca6c3d1ec16270e29471e37be306a9a2f901c79226194dcae478d15 cpu=320148 wall=271886 B=410183880 N=2272242
+    ma860_test.go:78: MA860 case=wide_plain phase=expand r=0 mode=0 count=12 refs=808 digest=83a38f31d22310beb25c14754ed40496fd8d3eafe22e1913b8543890cb174818 cpu=55628 wall=48186 B=41485096 N=90422
+    ma860_test.go:78: MA860 case=wide_plain phase=expand r=0 mode=1 count=12 refs=808 digest=83a38f31d22310beb25c14754ed40496fd8d3eafe22e1913b8543890cb174818 cpu=36333 wall=28495 B=25622680 N=47747
+    ma860_test.go:78: MA860 case=wide_plain phase=expand r=1 mode=1 count=12 refs=808 digest=83a38f31d22310beb25c14754ed40496fd8d3eafe22e1913b8543890cb174818 cpu=25279 wall=21106 B=25893016 N=47748
+    ma860_test.go:78: MA860 case=wide_plain phase=expand r=1 mode=0 count=12 refs=808 digest=83a38f31d22310beb25c14754ed40496fd8d3eafe22e1913b8543890cb174818 cpu=45033 wall=36889 B=41485376 N=90424
+    ma860_test.go:78: MA860 case=wide_plain phase=expand r=2 mode=0 count=12 refs=808 digest=83a38f31d22310beb25c14754ed40496fd8d3eafe22e1913b8543890cb174818 cpu=38065 wall=30896 B=41485360 N=90424
+    ma860_test.go:78: MA860 case=wide_plain phase=expand r=2 mode=1 count=12 refs=808 digest=83a38f31d22310beb25c14754ed40496fd8d3eafe22e1913b8543890cb174818 cpu=21710 wall=18031 B=25622696 N=47747
+    ma860_test.go:78: MA860 case=wide_plain phase=expand r=3 mode=1 count=12 refs=808 digest=83a38f31d22310beb25c14754ed40496fd8d3eafe22e1913b8543890cb174818 cpu=24290 wall=19217 B=25622680 N=47747
+    ma860_test.go:78: MA860 case=wide_plain phase=expand r=3 mode=0 count=12 refs=808 digest=83a38f31d22310beb25c14754ed40496fd8d3eafe22e1913b8543890cb174818 cpu=76583 wall=69892 B=42026064 N=90426
+    ma860_test.go:78: MA860 case=wide_plain phase=expand r=4 mode=0 count=12 refs=808 digest=83a38f31d22310beb25c14754ed40496fd8d3eafe22e1913b8543890cb174818 cpu=36960 wall=31369 B=41755696 N=90425
+    ma860_test.go:78: MA860 case=wide_plain phase=expand r=4 mode=1 count=12 refs=808 digest=83a38f31d22310beb25c14754ed40496fd8d3eafe22e1913b8543890cb174818 cpu=20607 wall=17805 B=25622696 N=47747
+    ma860_test.go:78: MA860 case=wide_plain phase=expand r=5 mode=1 count=12 refs=808 digest=83a38f31d22310beb25c14754ed40496fd8d3eafe22e1913b8543890cb174818 cpu=30575 wall=25218 B=25622680 N=47747
+    ma860_test.go:78: MA860 case=wide_plain phase=expand r=5 mode=0 count=12 refs=808 digest=83a38f31d22310beb25c14754ed40496fd8d3eafe22e1913b8543890cb174818 cpu=38926 wall=33966 B=41755712 N=90425
+    ma860_test.go:78: MA860 case=wide_plain phase=expand r=6 mode=0 count=12 refs=808 digest=83a38f31d22310beb25c14754ed40496fd8d3eafe22e1913b8543890cb174818 cpu=33256 wall=28371 B=41755696 N=90425
+    ma860_test.go:78: MA860 case=wide_plain phase=expand r=6 mode=1 count=12 refs=808 digest=83a38f31d22310beb25c14754ed40496fd8d3eafe22e1913b8543890cb174818 cpu=19683 wall=17282 B=25352344 N=47746
+--- PASS: TestMA860NativeParquetWholeAndReachability (16.19s)
+    --- PASS: TestMA860NativeParquetWholeAndReachability/pa_rg500 (0.92s)
+    --- PASS: TestMA860NativeParquetWholeAndReachability/pa_zstd_v1 (1.17s)
+    --- PASS: TestMA860NativeParquetWholeAndReachability/wide_snappy (7.52s)
+    --- PASS: TestMA860NativeParquetWholeAndReachability/wide_plain (6.58s)
+PASS
+ok  	zeros3	16.201s
