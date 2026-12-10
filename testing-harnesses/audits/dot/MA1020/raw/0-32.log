@@ -1,0 +1,30 @@
+=== RUN   TestMA1020NativeFrames
+=== RUN   TestMA1020NativeFrames/jq
+    ma1020_test.go:56: MA1020 storage=jq frame=32768 total=2457600 packs=2428928 id=7e7cbb08928b32d41ab11bed9228b368b15fad6da8f7c8bfbc0defa9959956bc
+    ma1020_test.go:87: MA1020 signed=jq frame=32768 fresh=false len=100 p95_pack_calls=5 p95_pack_bytes=290729 p95_time=870989
+    ma1020_test.go:87: MA1020 signed=jq frame=32768 fresh=false len=4096 p95_pack_calls=5 p95_pack_bytes=290729 p95_time=818939
+    ma1020_test.go:87: MA1020 signed=jq frame=32768 fresh=false len=65536 p95_pack_calls=7 p95_pack_bytes=354924 p95_time=1292516
+    ma1020_test.go:87: MA1020 signed=jq frame=32768 fresh=true len=100 p95_pack_calls=5 p95_pack_bytes=294354 p95_time=885210
+    ma1020_test.go:87: MA1020 signed=jq frame=32768 fresh=true len=4096 p95_pack_calls=6 p95_pack_bytes=294354 p95_time=787432
+    ma1020_test.go:87: MA1020 signed=jq frame=32768 fresh=true len=65536 p95_pack_calls=8 p95_pack_bytes=358549 p95_time=1136690
+=== RUN   TestMA1020NativeFrames/nginx
+    ma1020_test.go:56: MA1020 storage=nginx frame=32768 total=2404352 packs=2375680 id=8b43c124f631ba83a2b853780682e8d64754e95b086f6f64526cc079cb210f37
+    ma1020_test.go:87: MA1020 signed=nginx frame=32768 fresh=false len=100 p95_pack_calls=6 p95_pack_bytes=586260 p95_time=1084732
+    ma1020_test.go:87: MA1020 signed=nginx frame=32768 fresh=false len=4096 p95_pack_calls=6 p95_pack_bytes=595114 p95_time=1272245
+    ma1020_test.go:87: MA1020 signed=nginx frame=32768 fresh=false len=65536 p95_pack_calls=10 p95_pack_bytes=709323 p95_time=1361962
+    ma1020_test.go:87: MA1020 signed=nginx frame=32768 fresh=true len=100 p95_pack_calls=7 p95_pack_bytes=589621 p95_time=1090916
+    ma1020_test.go:87: MA1020 signed=nginx frame=32768 fresh=true len=4096 p95_pack_calls=7 p95_pack_bytes=598475 p95_time=1384365
+    ma1020_test.go:87: MA1020 signed=nginx frame=32768 fresh=true len=65536 p95_pack_calls=10 p95_pack_bytes=712684 p95_time=1457531
+=== RUN   TestMA1020NativeFrames/curl
+    ma1020_test.go:56: MA1020 storage=curl frame=32768 total=6950912 packs=6922240 id=d9d274afd6f1f04b1a804dc373572ff8e65f416afa3136830e4009106b1bfbe0
+    ma1020_test.go:87: MA1020 signed=curl frame=32768 fresh=false len=100 p95_pack_calls=6 p95_pack_bytes=394333 p95_time=1225503
+    ma1020_test.go:87: MA1020 signed=curl frame=32768 fresh=false len=4096 p95_pack_calls=7 p95_pack_bytes=597327 p95_time=980383
+    ma1020_test.go:87: MA1020 signed=curl frame=32768 fresh=false len=65536 p95_pack_calls=10 p95_pack_bytes=671716 p95_time=1310291
+    ma1020_test.go:87: MA1020 signed=curl frame=32768 fresh=true len=100 p95_pack_calls=7 p95_pack_bytes=403691 p95_time=880251
+    ma1020_test.go:87: MA1020 signed=curl frame=32768 fresh=true len=4096 p95_pack_calls=8 p95_pack_bytes=606685 p95_time=873806
+    ma1020_test.go:87: MA1020 signed=curl frame=32768 fresh=true len=65536 p95_pack_calls=11 p95_pack_bytes=671716 p95_time=1117079
+--- PASS: TestMA1020NativeFrames (2.12s)
+    --- PASS: TestMA1020NativeFrames/jq (0.42s)
+    --- PASS: TestMA1020NativeFrames/nginx (0.45s)
+    --- PASS: TestMA1020NativeFrames/curl (1.25s)
+PASS

@@ -1,0 +1,3 @@
+# MA1022: exact target token filtering in the DEFLATE translation compiler
+
+Test three independent compute/footprint changes: (1) gate source token *catalog keys* on all target-reachable token seeds, without dropping the independent full source bit-position tables; (2) avoid evaluating the identical first/latest hit twice; (4) reserve known source metadata slices. Preserve the production relative token decisions, serialized plan, each staged member id/bytes, corrected distances, and verified exact full and partial output. Use actual jq and nginx public gzip histories and a controlled same-plaintext re-encode; no wire or ingest-policy changes. Do not transfer bit-patch filter gains into this different planner.
