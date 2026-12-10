@@ -136,17 +136,17 @@ import (
 //    66707    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
 //    67579    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //    86832    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    98207    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   105106    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   106192    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   107325    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   108501    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   109445    Verified decoded-window cache (B9)
-//   111731    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   113021    Windowed and estimated similarity deltas (extracted dcore)
-//   115102    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   123223    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   129495    CLI dispatch, HTTP server/startup, and main
+//    98240    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   105139    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   106225    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   107358    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   108534    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   109478    Verified decoded-window cache (B9)
+//   111764    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   113054    Windowed and estimated similarity deltas (extracted dcore)
+//   115135    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   123256    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   129528    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -89243,15 +89243,30 @@ func (c *authCtx) prefetchPieces(q *pieceSeq, off, n int64) {
 		if have || busy {
 			continue
 		}
+		span := c.sparse && c.ranged && hi-lo < p.Len
+		// A piece the store chunk cache holds is taken here: a worker would only copy a pointer, and waking
+		// one costs more than the read it saves (DF70).
+		if data, ok := c.cc.get(&p.SHA); ok && int64(len(data)) == p.Len {
+			if c.trace != nil {
+				if span {
+					c.trace('r', p.SHA, lo, hi-lo)
+				} else {
+					c.trace('r', p.SHA, 0, p.Len)
+				}
+			}
+			c.st.sharedHits.Add(1)
+			c.keepPiece(p, data, true)
+			continue
+		}
 		budget += hi - lo
 		c.pf <- struct{}{}
 		c.pfwg.Add(1)
 		go func() {
 			defer func() { <-c.pf; c.pfwg.Done() }()
-			if c.sparse && c.ranged && hi-lo < p.Len {
-				c.readPieceSpan(p, lo, hi-lo)
+			if span {
+				c.readPieceSpanVia(p, lo, hi-lo, false)
 			} else {
-				c.readPiece(p)
+				c.readPieceVia(p, false)
 			}
 		}()
 	}
@@ -89351,7 +89366,11 @@ func authSameRecord(a, b *authRecord) bool {
 
 // readPiece may be called by concurrent bodies of one closure (ZN7 window workers): the chunk cache
 // is guarded, the chunk read itself is not.
-func (c *authCtx) readPiece(p authPiece) ([]byte, error) {
+func (c *authCtx) readPiece(p authPiece) ([]byte, error) { return c.readPieceVia(p, true) }
+
+// readPieceVia is readPiece; probe is false when the caller just found the piece absent from the store
+// chunk cache (a prefetch), so the cache does not count that miss twice.
+func (c *authCtx) readPieceVia(p authPiece, probe bool) ([]byte, error) {
 	if c.trace != nil {
 		c.trace('r', p.SHA, 0, p.Len)
 	}
@@ -89375,7 +89394,11 @@ func (c *authCtx) readPiece(p authPiece) ([]byte, error) {
 		<-wait // a prefetch of this piece is in flight: use its result
 	}
 	defer func() { c.land(p.SHA, mine) }()
-	data, shared := c.cc.get(&p.SHA)
+	var data []byte
+	var shared bool
+	if probe {
+		data, shared = c.cc.get(&p.SHA)
+	}
 	if shared = shared && int64(len(data)) == p.Len; shared {
 		c.st.sharedHits.Add(1)
 	} else {
@@ -89429,6 +89452,11 @@ func (c *authCtx) keepPiece(p authPiece, data []byte, shared bool) []byte {
 // readPieceSpan returns verified bytes of piece p covering [lo, lo+n) and their offset: only the
 // covered blocks of a restartable record (kept in a request FIFO), any other record whole.
 func (c *authCtx) readPieceSpan(p authPiece, lo, n int64) ([]byte, int64, error) {
+	return c.readPieceSpanVia(p, lo, n, true)
+}
+
+// readPieceSpanVia is readPieceSpan; probe as for readPieceVia.
+func (c *authCtx) readPieceSpanVia(p authPiece, lo, n int64, probe bool) ([]byte, int64, error) {
 	if c.trace != nil {
 		c.trace('r', p.SHA, lo, n)
 	}
@@ -89460,9 +89488,11 @@ func (c *authCtx) readPieceSpan(p authPiece, lo, n int64) ([]byte, int64, error)
 		<-wait
 	}
 	defer func() { c.land(p.SHA, mine) }()
-	if data, shared := c.cc.get(&p.SHA); shared && int64(len(data)) == p.Len {
-		c.st.sharedHits.Add(1)
-		return c.keepPiece(p, data, true), 0, nil
+	if probe {
+		if data, shared := c.cc.get(&p.SHA); shared && int64(len(data)) == p.Len {
+			c.st.sharedHits.Add(1)
+			return c.keepPiece(p, data, true), 0, nil
+		}
 	}
 	// A piece this request keeps returning to, or one read recently, is read whole (and so cached).
 	if len(spans) >= authSpanPromote || c.cc.repeat(&p.SHA) {
@@ -91238,7 +91268,7 @@ type authObjReader struct {
 	off   int64
 	end   int64
 	whole bool
-	h     hash.Hash
+	h     hash.Hash // whole reads only: the object digest checked at the end
 	want  [32]byte
 	buf   []byte
 	done  bool
@@ -91357,7 +91387,10 @@ func (s *Store) authOpenServed(man manifestV1, tag [32]byte, rng byteRange) (obj
 	if wb, ok := body.(*authWinBody); ok {
 		wb.reqEnd = rng.end + 1 // frames the request covers whole are reconstructed and digest-checked
 	}
-	rd := &authObjReader{ctx: ctx, body: body, off: rng.start, end: rng.end, whole: whole, h: sha256.New(), want: sha}
+	rd := &authObjReader{ctx: ctx, body: body, off: rng.start, end: rng.end, whole: whole, want: sha}
+	if whole {
+		rd.h = sha256.New() // a range read has no object digest to check (dot MA45-001)
+	}
 	first, err := rd.next()
 	if err != nil && err != io.EOF {
 		rd.close()
@@ -103448,7 +103481,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "25902596f96b0870c65d6ef7487a8b5a0d6218704f08ecb3d32b44c86d039516"
+const rgProducerSource = "70d015f6f544a60be9c1fc0a09d1d400b42cb271a6dead47a774c4a86dce1d2e"
 
 // END rgProducerSource
 
